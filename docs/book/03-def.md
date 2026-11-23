@@ -95,6 +95,103 @@ definitions in whatever order reads best; there are no forward declarations and 
 This is the difference from a block (§2.12), whose bindings are applications, one inside the
 other, and so are ordered.
 
+Here is what that means. In a block, a name is bound on the lines below the one that binds it, to
+the block's end, and nowhere above. Use one on a line above its binding, and it is not bound there:
+
+<!-- file docs/book/code/def/no-block-order.oro -->
+```go
+export fn reversed() {
+    b = h(a, 2)
+    a = f(1)
+    b
+}
+```
+
+<!-- oro tutorial docs/book/code/def/no-block-order.oro -->
+```
+oro: docs/book/code/def/no-block-order.oro: in reversed: a is not bound — it is not a parameter, not a definition, and not a primitive on this target
+```
+
+The same two lines the other way round work. §2.12 said a block is a function applied, `{ n = e;
+body }` is `fn(n) { body }(e)`, and writing the block out that way shows why the order is the
+meaning:
+
+<!-- file docs/book/code/def/block-order.oro -->
+```go
+export fn written_in_order() {
+    a = f(1)
+    b = h(a, 2)
+    b
+}
+
+export fn as_functions() { fn(a) { fn(b) { b }(h(a, 2)) }(f(1)) }
+```
+
+<!-- oro tutorial docs/book/code/def/block-order.oro -->
+```go
+written_in_order =
+fn() { h(f(1), 2) }
+as_functions =
+fn() { h(f(1), 2) }
+```
+
+The two are one term. Each binding is a `fn` whose body is everything below it, so `h(a, 2)` sits
+inside `fn(a)`, where `a` is bound. Reversed, it would be `fn(b) { fn(a) { b }(f(1)) }(h(a, 2))`:
+`h(a, 2)` is now the *argument* of the outer function, outside `fn(a)`, and nothing there binds
+`a`.
+
+So a name used above its binding means whatever it meant outside the block. With a definition `a`
+in the file, the reversed block compiles, and its `h(a, 2)` reads the definition, not the block's
+`a`, which is then used by nothing:
+
+<!-- file docs/book/code/def/block-outer.oro -->
+```go
+a = 7
+
+export fn reversed() {
+    b = h(a, 2)
+    a = f(1)
+    b
+}
+```
+
+<!-- oro tutorial docs/book/code/def/block-outer.oro -->
+```go
+reversed =
+fn() { h(7, 2) }
+```
+
+The block's own `a = f(1)` is gone: `f` is pure, and its result is read by nothing (§2.11).
+
+The order is also what lets a block bind a name again. Each `a` below is a new, inner one, and each
+line reads the one bound above it:
+
+<!-- file docs/book/code/def/block-rebound.oro -->
+```go
+export fn rebound() {
+    a = f(1)
+    a = h(a, a)
+    a
+}
+```
+
+<!-- oro tutorial docs/book/code/def/block-rebound.oro -->
+```go
+rebound =
+fn() { a = f(1); h(a, a) }
+```
+
+A file can do neither. Its definitions are all in scope everywhere in it at once, so there is no
+"above" for a use to be on, and no "the one before" for a second definition of a name to replace:
+a name is defined once in a file, and §3.4 shows the second refused.
+
+| | a block's bindings | a file's definitions |
+|---|---|---|
+| what they are | applications, one inside the next | a set of names, each with its term |
+| a name is in scope | below its binding, to the block's end | in the whole file |
+| used before it is written | not bound there: refused, or the outer meaning | fine |
+| the same name twice | the second shadows the first, below it | refused |
+
 ## 3.3 A definition is unfolded, not stored
 
 This is the one that surprises people, so here it is early.

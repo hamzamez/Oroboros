@@ -1,0 +1,5 @@
+export fn rebound() {
+    a = f(1)
+    a = h(a, a)
+    a
+}

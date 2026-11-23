@@ -1,0 +1,5 @@
+export fn reversed() {
+    b = h(a, 2)
+    a = f(1)
+    b
+}

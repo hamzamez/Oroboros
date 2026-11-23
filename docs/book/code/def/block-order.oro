@@ -1,0 +1,7 @@
+export fn written_in_order() {
+    a = f(1)
+    b = h(a, 2)
+    b
+}
+
+export fn as_functions() { fn(a) { fn(b) { b }(h(a, 2)) }(f(1)) }

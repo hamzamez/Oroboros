@@ -121,13 +121,21 @@ func main() {
 	lines := strings.Split(strings.ReplaceAll(string(text), "\r\n", "\n"), "\n")
 	checked, unchecked, failed := 0, 0, 0
 	for i := 0; i < len(lines); i++ {
-		if !strings.HasPrefix(lines[i], "```") {
+		// A FENCE MAY BE INDENTED, as in a list item: read with its body's
+		// indentation taken off. Read only at the margin, an indented block was
+		// neither checked nor counted, a silence the count exists to prevent.
+		indent := len(lines[i]) - len(strings.TrimLeft(lines[i], " "))
+		if !strings.HasPrefix(lines[i][indent:], "```") {
 			continue
 		}
 		open := i
 		var body []string
-		for i++; i < len(lines) && !strings.HasPrefix(lines[i], "```"); i++ {
-			body = append(body, lines[i])
+		for i++; i < len(lines) && !strings.HasPrefix(strings.TrimLeft(lines[i], " "), "```"); i++ {
+			line := lines[i]
+			if len(line)-len(strings.TrimLeft(line, " ")) >= indent {
+				line = line[indent:]
+			}
+			body = append(body, line)
 		}
 		block := norm(strings.Join(body, "\n"))
 		m := []string(nil)

@@ -9,6 +9,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"go/token"
 	"os"
 	"path/filepath"
 	"runtime/pprof"
@@ -36,6 +37,7 @@ func main() {
 	flag.StringVar(&runtimeCC, "runtime", "", "print each export also at its own name, with this LLVM calling convention (`x86_stdcallcc`): the module is a triple's runtime, what its code generator calls (ADR 0123)")
 	cpuprofile := flag.String("cpuprofile", "", "write a CPU profile of this compile to `FILE` (go tool pprof)")
 	flag.StringVar(&irOut, "ir", "", "also lower what the backend receives to the IR (docs/spec/ir.md), verify it, and write its canonical text to `FILE`; a lowering or verification failure is written to FILE.err and changes nothing that is emitted")
+	flag.StringVar(&goPackage, "package", "gauntlet", "the Go package the emitted file declares, on a target whose backend is Go: an identifier, not `_` and not a keyword")
 	flag.BoolVar(&reportRequires, "report-requires", false,
 		"print the interval analysis's verdict on every contract obligation reduction left (ADR 0028, requires.go)")
 	flag.Usage = func() {
@@ -43,6 +45,11 @@ func main() {
 		flag.PrintDefaults()
 	}
 	flag.Parse()
+	flag.Visit(func(f *flag.Flag) {
+		if f.Name == "package" {
+			packageSet = true
+		}
+	})
 	if flag.NArg() != 3 {
 		flag.Usage()
 		os.Exit(2)
@@ -86,6 +93,9 @@ func run(targetDir, src, target, out, name, path string, checked bool, bigRepr s
 	// anything is reduced (target-system.md §1.1).
 	backend, err := tg.ResolveBackend()
 	if err != nil {
+		return err
+	}
+	if err := checkPackage(backend); err != nil {
 		return err
 	}
 	// AN OVERRIDE, NOT A DECISION. The target declares which representation it
@@ -389,7 +399,7 @@ func run(targetDir, src, target, out, name, path string, checked bool, bigRepr s
 			}
 		}
 	case "go":
-		text2 = emit.File("gauntlet", funcs)
+		text2 = emit.File(goPackage, funcs)
 	default:
 		return fmt.Errorf("no code generator for backend %q", backend)
 	}
@@ -408,6 +418,27 @@ var irOut string
 
 // runtimeCC is -runtime's calling convention (ADR 0123).
 var runtimeCC string
+
+// goPackage is -package's name, the Go package the emitted file declares;
+// packageSet says the flag was given. Its default is the gauntlet's package,
+// gauntlet/go, which every recorded emission declares.
+var (
+	goPackage  = "gauntlet"
+	packageSet bool
+)
+
+// checkPackage refuses a package name Go cannot declare, and the flag on a
+// target whose backend is not Go, where it would name nothing: a flag that
+// changes nothing and says so is no flag the program can be wrong about.
+func checkPackage(backend string) error {
+	if packageSet && backend != "go" {
+		return fmt.Errorf("-package names the Go package the emitted file declares, and this target's backend is %s, whose file has none", backend)
+	}
+	if !token.IsIdentifier(goPackage) || goPackage == "_" {
+		return fmt.Errorf("-package %q is not a Go package name: a package clause takes an identifier, not `_` and not a keyword", goPackage)
+	}
+	return nil
+}
 
 // writeIR is ir.WriteFile on -ir's file.
 func writeIR(tg *emit.Target, p *ir.Program, errs []string) {

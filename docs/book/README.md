@@ -18,7 +18,7 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 
 | | chapter | the one idea | state |
 |---|---|---|---|
-| 0 | [From a file to a program](00-compiling.md) | the tools, the eight stages, the targets, working outside the repository | J; 36 blocks checked 2026-11-23 (new) |
+| 0 | [From a file to a program](00-compiling.md) | the tools, the eight stages, the targets, working outside the repository | J; 38 blocks checked 2026-11-23 (new) |
 | 1 | [A tour](01-tour.md) | the map | J; 108 blocks checked 2026-11-23 |
 | | **I. How a program is reduced** | | |
 | 2 | [`fn`](02-fn.md) | β; reduction is compilation | J; 66 blocks checked 2026-11-23 |

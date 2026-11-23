@@ -525,8 +525,9 @@ build: -targets names "targets", which is not a directory; a layer named on the 
 
 Rebuild the tools after you pull a newer compiler; `go -C … run` always uses the current one.
 
-**Your own modules.** A file's own directory is searched first, so `use twice` finds `twice.oro`
-beside the file that uses it. `-path` adds more directories, separated by `;` on Windows and `:`
+**Your own modules.** The entry file's directory is searched first, so `use twice` finds
+`twice.oro` beside it, and `use util/text` finds `util/text.oro` below it; a path is always from
+there, whichever file writes the `use`. `-path` adds more directories, separated by `;` on Windows and `:`
 elsewhere:
 
 ```

@@ -1,0 +1,4 @@
+use holder
+use inner
+
+export fn run(u) { inner.k(u) }

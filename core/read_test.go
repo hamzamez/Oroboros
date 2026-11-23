@@ -479,3 +479,30 @@ func TestTheArityRefusalQuotesItsApplication(t *testing.T) {
 		t.Errorf("with the application quoted closed, the export's binder should show: %s", m)
 	}
 }
+
+// A LIBRARY FILE IS ONE MODULE (ADR 0064 item 1, the book's §4.6): a file
+// reached by `use` is the module its path names, and a `module` block belongs
+// in the entry file. Admitting a block in a library made its members' visibility
+// depend on load order: `use inner` resolved only because a file that happened
+// to hold inner had been read. PlantLibraryBlocks admits it, and the program
+// below compiles.
+func TestALibraryFileIsOneModule(t *testing.T) {
+	files := map[string]string{"holder": "module inner {\n    pub fn k(u) { u }\n}\n"}
+	load := func() error {
+		forms, err := Read("use holder\nuse inner\n\nfn t(u) { inner.k(u) }\n")
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, _, err = LoadWith(forms, snippetResolver(files))
+		return err
+	}
+	if err := load(); err == nil || !strings.Contains(err.Error(), "holder holds `module inner { … }`") || !strings.Contains(err.Error(), "put inner in a file of its own") {
+		t.Errorf("a library holding a module block should be refused naming the block and the repair: %v", err)
+	}
+	PlantLibraryBlocks = true
+	err := load()
+	PlantLibraryBlocks = false
+	if err != nil {
+		t.Errorf("with library blocks admitted, inner is reachable through holder: the witness cannot fail: %v", err)
+	}
+}

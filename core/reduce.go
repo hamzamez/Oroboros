@@ -970,41 +970,38 @@ func loadWith(forms []Form, resolve Resolver, dt TargetDefs) (*Program, []*Term,
 			if err != nil {
 				return fmt.Errorf("%s: %w", want, err)
 			}
+			// A FILE REACHED BY `use` IS ONE MODULE, the one its path names (ADR
+			// 0064 item 1): its definitions, with no header. A `module` block is
+			// the entry file's (j.md §2.1), so a library holding one is refused
+			// by the block it holds. Admitting it made a member's visibility
+			// depend on LOAD ORDER, `use extra/helper` failing alone and working
+			// after `use extra/pair` had read the file declaring both, the thing
+			// qualified imports exist to prevent (modules.md §3).
 			declared := false
-			var extra []string
+			var blocks []string
 			for _, m := range subMods {
-				if m.Path == "" && len(m.Defs) == 0 {
-					continue // the empty anonymous scope every file starts with
+				switch {
+				case m.Path == "" && len(m.Defs) == 0:
+					// the empty anonymous scope every file starts with
+				case m.Path == want:
+					declared = true
+					seen[m.Path] = true
+					mods = append(mods, m)
+				case m.Path != "" && PlantLibraryBlocks:
+					seen[m.Path] = true
+					mods = append(mods, m)
+				case m.Path != "":
+					blocks = append(blocks, m.Path)
 				}
-				if m.Path == "" {
-					return fmt.Errorf(
-						"%s: a library file is the module its path names, `module %s { … }` (ADR 0064 item 1), and holds nothing outside it", want, want)
-				}
-				// A library file declares exactly the module its path names.
-				// Adding the extras made their visibility depend on LOAD ORDER:
-				// `(use extra/helper)` failed on its own and succeeded after
-				// `(use extra/pair)` had pulled in the file that declared both.
-				// Meaning that depends on what else is in scope is the thing
-				// qualified imports exist to prevent (modules.md §3).
-				if m.Path != want {
-					extra = append(extra, m.Path)
-					continue
-				}
-				declared = true
-				seen[m.Path] = true
-				mods = append(mods, m)
 			}
-			switch {
-			case !declared && len(extra) == 1:
-				return fmt.Errorf("%s holds `module %s`; a library file's module "+
-					"is the path that imports it (ADR 0064 item 1)", want, extra[0])
-			case !declared:
-				return fmt.Errorf("%s holds no `module %s`", want, want)
-			case len(extra) > 0:
-				return fmt.Errorf("%s also holds `module %s`; a library file holds "+
-					"one module, and it is the one its path names — put %s in its own file, or its "+
-					"members are reachable only after something else has imported this one",
-					want, strings.Join(extra, ", "), extra[0])
+			if len(blocks) > 0 {
+				return fmt.Errorf("%s holds `module %s { … }`: a file reached by `use` is one module, the one its "+
+					"path names, and its definitions are that module's with no header (ADR 0064 item 1). A `module` "+
+					"block belongs in the entry file; put %s in a file of its own, %s.oro, and `use` it",
+					want, blocks[0], blocks[0], blocks[0])
+			}
+			if !declared {
+				return fmt.Errorf("%s defines nothing: a module reached by `use` is its file's definitions, and this file has none", want)
 			}
 		}
 	}

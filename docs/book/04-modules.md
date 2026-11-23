@@ -19,7 +19,7 @@ go run ./cmd/oro -j -target=tutorial docs/book/code/area.oro
 Two targets appear: `tutorial`, from chapters 2 and 3, and `tutorial-native`, which is the same
 target with one more declaration; §4.10 is what that declaration does. A file named `no-…` is
 meant to be refused. `go run docs/book/check.go docs/book/04-modules.md` re-runs every block.
-Checked 2026-11-15.
+Checked 2026-11-23.
 
 ---
 
@@ -158,8 +158,20 @@ fn(u, v) { h(u * v, 2 * (u + v)) }
 ```
 
 Two names for one module are allowed, if a little pointless. Like definitions, the `use` lines are
-part of a set: one may come after the code that needs it
-([code/late.oro](code/late.oro) puts it last, and reduces the same).
+part of a set, and one may come after the code that needs it:
+
+<!-- file docs/book/code/late.oro -->
+```go
+export fn run(u) { geometry.area(u, u) }
+
+use geometry
+```
+
+<!-- oro tutorial docs/book/code/late.oro -->
+```go
+run =
+fn(u) { u * u }
+```
 
 **Imports stay qualified.** There is no `from geometry import area`, no `import *`, and no way to
 make a bare `area` mean `geometry.area`:
@@ -278,7 +290,7 @@ when you run it directly; then it has no `export`, and nothing to print.
 
 | | entry file | library file |
 |---|---|---|
-| found by | being named | its path: beside the entry file, then on the search path (`lib/`) |
+| found by | being named | its path, from the entry file's directory, then on the search path (`lib/`, or what `-path` names, chapter 0 §0.6) |
 | its `export`s | the program's entry points | not the program's |
 | `export fn main()` | where a built program starts | ignored |
 
@@ -420,7 +432,35 @@ fn(n) { h(n * n, n + n) }
 ```
 
 That is the whole benefit of qualified names, and it is why §4.3's alias clash is the only naming
-conflict there is.
+conflict between modules there is.
+
+**Blocks are the entry file's.** A file reached by `use` is one module, the one its path names, and
+everything in it is that module's, with no header. A `module` block in it is refused:
+
+<!-- file docs/book/code/holder.oro -->
+```go
+module inner {
+    pub fn k(u) { h(u, 1) }
+}
+```
+
+<!-- file docs/book/code/no-holder.oro -->
+```go
+use holder
+use inner
+
+export fn run(u) { inner.k(u) }
+```
+
+<!-- oro tutorial docs/book/code/no-holder.oro -->
+```
+oro: docs/book/code/no-holder.oro: holder holds `module inner { … }`: a file reached by `use` is one module, the one its path names, and its definitions are that module's with no header (ADR 0064 item 1). A `module` block belongs in the entry file; put inner in a file of its own, inner.oro, and `use` it
+```
+
+Were it allowed, `use inner` would find `inner` only because `holder` had been read first, and a
+program that dropped its `use holder` would lose a module it never named. What a name means would
+depend on what else was loaded, which is the thing qualified names are for preventing. Run on its
+own, `holder.oro` is an entry file, and its block is fine.
 
 ## 4.7 Modules may use each other
 
@@ -739,7 +779,8 @@ can also write into. That is §4.10, and it is the reason modules exist.
   the host gets.
 - **The entry file is the one you name; a library is one a `use` reached.** Only the entry file's
   exports are the program's, and only its `main` starts it.
-- **The entry file may hold several modules**, each in a `module { … }` block.
+- **The entry file may hold several modules**, each in a `module { … }` block. A file reached by
+  `use` is one module, and holds none.
 - **Modules may use each other in a cycle.** Definitions still may not.
 - **Modules are resolution, not reduction.** They are gone before β and δ start, and what is left
   shows full paths.

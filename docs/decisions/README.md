@@ -30,6 +30,9 @@ What this makes easy, what it makes hard, and what it commits us to.
 
 ## Index
 
+What the decisions below left unbuilt or partly built, and what blocks each: [not-built.md](not-built.md)
+(scanned 2026-11-23).
+
 | # | Decision |
 |---|---|
 | [0001](0001-parasite-model.md) | Targets are ecosystems; portability is a program property |

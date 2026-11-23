@@ -1,0 +1,153 @@
+# What the decisions left unbuilt, and what blocks each
+
+Scanned 2026-11-23, over all 160 ADRs (hamza: "scan all our decisions and make a file, that list every
+decision that is not built and is partially built. what are the blockers"). Each ADR was searched for
+its build markers ("not built", "owed", "waits", "Built …") and every candidate read in context. The
+state is cross-checked against [spec/j.md](../spec/j.md)'s status table and CLAUDE.md's plan and
+"waiting on a trigger" list. The citation after each item is where the ADR says it.
+
+**What a blocker is**, one of six kinds:
+
+| kind | meaning |
+|---|---|
+| **trigger** | waits for a program that needs it ("the analysis grows only for a refusal a program names") |
+| **measurement** | waits for a measurement to say it pays, or which form wins |
+| **hamza** | a decision not yet taken, put to hamza |
+| **dependency** | waits on another unbuilt item, named |
+| **wall** | a primitive the language cannot state yet |
+| **plan** | scheduled: an item of the plan in force (CLAUDE.md), its number given |
+
+---
+
+## 1. Not built at all
+
+| ADR | what | blocker |
+|---|---|---|
+| [0024](0024-comments-are-erased.md) | documentation as a term, a form the reader keeps beside `sig` | **trigger**: "Nothing is built, because nothing consumes it" (§Decision) |
+| [0081](0081-concurrency-is-typed-processes.md) | concurrency: processes as Mealy machines, crash as an effect, supervisors as handlers | **trigger**: "Nothing is built until a program asks"; §7's six questions and the surface open; measurements M2–M6 are where the build starts |
+| [0136](0136-a-struct-field-is-a-value-and-its-pointer-is-the-layouts.md) | a struct's field as a value: a buffer field `= len(m)`, a nested record by pointer `&f`, an inline array `f[N]`, `Option(String)` with NULL its niche | **plan**, item 2: built with TinyRetroPad's modules |
+
+## 2. Partly built
+
+### The surface's decisions (0050–0067), built with J except these
+
+Each of these ADRs says "not built: the surface is built when it is chosen". J was chosen (ADR 0068)
+and built; what remains is j.md's not-built column.
+
+| ADR | not built | blocker |
+|---|---|---|
+| [0050](0050-the-abstract-syntax-fits-the-semantics.md) | the meanings ε (erasure) and 𝒪 (obligations) as homomorphisms on the trees (the trees, D and usage are built) | **dependency**: claims that carry sets (CLAUDE.md, primary documents) |
+| [0053](0053-the-arrow-is-a-claim-on-a-host-parameter.md) | item 5, a function a host returns, a host type with application | **hamza** (callbacks tier 1's open questions); **trigger** |
+| [0056](0056-the-surface-is-d-or-j-and-its-choice-and-iteration.md), [0076](0076-a-case-in-a-tail-is-a-tail-when-its-arms-are.md) | a pattern that is a literal, `_` or `x ∈ S`; a case arm's guard `p if φ`; loop-arm patterns | **trigger** (j.md §2.8); loop-arm patterns are on CLAUDE.md's "deliberately not next" |
+| [0057](0057-the-handled-bind-and-its-tail.md) | `try`'s handlers, `try … else` | **trigger** (j.md §2.8); "`try`'s handlers" is deliberately not next |
+| [0061](0061-separation-and-replacement-by-the-binders-place.md) | replacement `set { e : x ∈ S }`; separation inside a former other than a binder's whole set; membership `e ∈ S` as a test (χ_S) in a computation | **trigger** (j.md §2.9); ADR 0084's two segments of one buffer wait on separation with `len` in its formula |
+| [0062](0062-a-header-is-a-membership-statement-and-the-logic-has-three-definitions.md) | `spec` and `lemma` | **plan**, item 4 (ADR 0145 stages 4–6) |
+| [0063](0063-a-type-is-a-static-value-and-instantiation-is-application.md), [0066](0066-a-definition-over-sets-is-a-lambda-returning-a-lambda.md) | static argument inference (0063 item 7, 0066 item 2); a ⊆-binder in a program (built in a target's host declaration only) | **trigger**: "waits for a program that calls such a declaration" (0063) |
+| [0066](0066-a-definition-over-sets-is-a-lambda-returning-a-lambda.md) | the arrow as a binder's set, `cmp ∈ fn(a ∈ S, b ∈ S) (Int)` (item 4); `x'` in a program's `ensure` (item 7: read, then refused); a pipe | **trigger**; the arrow also blocks [0072](0072-a-declared-result-is-a-claim-decided-at-its-definition.md)'s result claim of a function-valued definition |
+| [0064](0064-a-file-is-a-theory-and-a-declaration-is-a-header-and-one-body.md) | a local *named* `fn` inside a block (the book's §2.12 shows it refused) | **trigger** |
+| [0067](0067-the-lexical-level.md) | §1.4's reservation: a word a keyword only where the grammar takes it (`spec`, `set`, `map`, `export` still accepted as names elsewhere) | **trigger** |
+| [0068](0068-j-is-the-surface.md) | print_J, the lossless printer (it was the translator's and went with it) | **trigger**: a tool that rewrites source |
+
+### The logic
+
+| ADR | not built | blocker |
+|---|---|---|
+| [0049](0049-types-are-sets-and-the-logic-never-prints.md) | the algebra of sorts, past types as static values' step 1 (ADR 0063) | **trigger**: "when a program states a set it cannot write" (CLAUDE.md) |
+| [0145](0145-the-logic-quantified-formulas-over-sets-proven-by-own-procedures.md) | stages 4–6: congruence closure and the combination (a comparator's law through a host's sort); `spec` and recursive `lemma` (L3, L4); `-checked` running a bounded ∀ as a loop (L6); a quantifier with several binders; an invariant over a buffer's elements, written in the loop, or over a cell's value. Its status line says "Not built" although stages 1–3 are | **plan**, item 4 |
+
+### Data, storage and the memory model
+
+| ADR | not built | blocker |
+|---|---|---|
+| [0021](0021-declarations-are-theories.md) | named views: instantiation along a view (C1) and views as objects (C2); the loader's program half (`const` and manifest types in a program module). Its status says "specified, not built"; theories.md says "mostly BUILT" | named views are **deliberately not next** (CLAUDE.md) |
+| [0029](0029-above-the-word-one-set-on-every-representation.md) | a declared big result narrower than the program's widest is not enforced at its own bound; ℕ's sign on the unbounded rung, O(1) | **trigger**: "No program in the corpus declares two big bounds" |
+| [0031](0031-a-builds-result-is-a-product.md) | Div64's quotient bound as a component fact, which would prove `decimal`'s loop terminates; the law is "built for each producer when a program needs it" | **trigger** |
+| [0084](0084-an-address-is-an-integer-and-ownership-is-a-view.md) | two segments of one buffer lent at once (wc's tail by `RtlMoveMemory`); a segment moved out; a product of codecs; P4, a pointer the host keeps (the mode `kept`); P6's epoch (a view lent until a named call); shared and atomic views; page tables; uninit as a typestate (U1) | P4 and the two segments: **plan**, item 2. P6: **hamza** (the scope form, scopeforms-research). Shared/atomic: **dependency** on 0081. Page tables: an OS target. U1: **measurement** |
+| [0096](0096-a-values-storage-is-chosen-by-size-class-and-released-at-its-death.md), [0097](0097-a-table-born-full-takes-a-region-with-no-zero-fill.md), [0100](0100-a-dead-region-serves-a-request-it-fits.md) | the rest of R1: the helpers' strings, a table inside a table, frame slots for a nested loop's first iteration, a token across a branch | **trigger** (input-driven programs on windows) or a **measurement** naming one |
+| [0128](0128-a-record-is-built-whole-and-a-host-struct-is-its-layout.md) | unions and bit-fields | **trigger** |
+| [0129](0129-a-struct-parameter-is-its-prototype.md) | a struct returned by value (the hidden-pointer return); struct by value on Go, the JVM and JavaScript | **trigger**: one Win32 entry point needs it; no host declaration has one |
+| [0146](0146-a-handle-is-a-host-type-and-a-failed-calls-handle-is-its-niche.md) | a struct's handle field as `Option(K)`; GetStdHandle's two sentinels (a two-point niche); pseudo-handles (`HWND_TOPMOST`); the other results' failures | **dependency** on 0136's optional field; the rest **trigger** |
+| (no ADR yet) | a table of integers of any size, `Array(Int)` with elements past the word | **plan**, item 6: a research note first, then **hamza** (windows' representation) |
+
+### Integers and representations
+
+| ADR | not built | blocker |
+|---|---|---|
+| [0082](0082-wrapping-is-the-residue-map-and-the-bits-are-the-integers.md) | the bitwise operations on fixed limbs; fusion past JavaScript's 32 bits; decision procedures beyond intervals (BAPA for popcount, Büchi arithmetic, 𝔽₂-linear lemmas) | **trigger**: "not built until a program asks" (item 7) |
+| [0083](0083-a-representation-is-an-abstraction-function-chosen-by-place.md) | integers' four old mechanisms re-declared as (H, d) data | **trigger**: the next change to any of them, or a second string encoding |
+| [0086](0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md) | exact interiors (a term of N held exactly and rounded once); the host's double as its own type, `num.of_double`, `F(p, emin, emax)` as a set, `sqrt` and fma, the directed modes, `-checked` for a rounding | **trigger**: a correctly rounded sum or dot product, an exact geometric predicate; the cost of exact interiors is a **measurement** owed (a sum 2.96× scalar) |
+| [0103](0103-an-intermediate-above-the-word-is-computed-in-the-double-word.md), [0153](0153-the-double-word-holds-a-loops-variable.md) | the same construction one width up; a π or an `if`'s result in E | **trigger** |
+| [0109](0109-a-product-is-evaluation-and-interpolation-and-its-levels-are-a-tensor-power.md) | subtractive in-place Karatsuba with the threshold re-measured, the leaf as LLVM's wide product, Toom-3, a subquadratic division at a node, printing's remaining 5–6× | **measurement**: postponed, in order (CLAUDE.md, the standing measure) |
+| [0110](0110-a-square-is-the-products-quadratic-form-by-polarization.md) | `fn sq(x) (Nat) { x * x }` for an unbounded x | **trigger**: a program claiming a square's set |
+| [0113](0113-a-programs-definitions-are-kept-as-functions-where-the-target-prints-them.md), [0155](0155-a-kept-definitions-parameter-is-no-sink.md) | a finer search when keeping refuses (one definition dropped at a time); a kept definition's parameter above the word; keeping on Go, the JVM and JavaScript | **trigger**; the other hosts **dependency**: a printer of theirs that learns functions |
+| [0102](0102-factoring-never-changes-an-answer-or-a-verdict.md) | lifted preconditions (P3) | **measurement**: "built when M-S1 and M-S2 say they pay" |
+| [0115](0115-a-rule-at-an-exports-boundary-is-its-extension.md) | a segment passed to a kept function (`pe`) | **trigger** |
+| [0127](0127-a-scalar-in-s32-is-held-in-an-i32-where-the-triple-prefers-it.md) | K(ℕ\*)'s digits in i32 on i686 (U₃₂); a 32-bit scalar on x86-64; a table's element by its set on LLVM (i16, i32) | U₃₂: **measurement** (windows32's big-integer gap). x86-64: **trigger** (a program the gauntlet's JSON does not slow). Element width: **hamza** (a change to llvm.md §4's layout) |
+| [0147](0147-int-is-the-integers-at-an-entry-point-and-decimal-renders-them.md) | an integer of any size at a windows export (a parameter, a result past the word) | **hamza**, 2026-11-21: "leave it this for now until there is demand" |
+| [0148](0148-where-the-box-forgets-a-relation-presburger-arithmetic-decides.md) | a helper's `(Int)` as the consent | **dependency**: a rung demand that prefers U |
+| [0151](0151-a-representation-holds-a-value-only-where-it-computes-its-uses.md) | JavaScript's pair: short division by a constant below 2²¹, a variable shift, a build's region; E as four 32-bit digits; a residue divided by a non-power of two | **hamza**, 2026-11-21: "optimizations for another time"; the residue **trigger** |
+| [0152](0152-the-one-set-is-checked-where-it-claims.md) | each claim at its own set's width, stricter than the one set | **trigger**: "kept as a candidate, owed to a program that meets it" |
+| [0156](0156-an-integer-constant-is-an-element-of-z.md) | a constant past JavaScript's word spelled as a BigInt literal (Horner's form today, the same value) | **trigger**: a measurement of a loop reading such a constant |
+| [0157](0157-a-constant-of-z-is-the-hosts-own.md) | a static numeral that leaves its function (a result the caller does not own); the decision's ends past 192 bits, so a closed term past 2¹⁹¹ is a point | **trigger**; the first a change to the frame rule |
+| (no ADR) | a map read with a key of any size (finding 111) | **trigger**: a program reading a map at a key computed past the word |
+| (no ADR) | `lib/num/u128.oro` in the language's own operations | **dependency**: U₆₄ ↪ ℤ, the unsigned word widened into the rung above (plan item 5) |
+
+### Strings and text
+
+| ADR | not built | blocker |
+|---|---|---|
+| [0030](0030-a-hosts-string-is-the-hosts.md) | JS and Java strings' lone surrogates read against rule 2 | **trigger**: "when a program first needs one" |
+| [0091](0091-a-c-string-is-the-kernel-of-the-nul-homomorphism.md) | a C string from Win32 into ours (the code page's decode); a list of C strings; the `W` functions' UTF-16 | **trigger**: `GetWindowTextA`'s text into a `String`, the open dialog's filter, a `W` function |
+| [0095](0095-text-from-ascii-is-the-inclusion-and-rendering-is-integers-at-every-sort.md) | ν on ι (`nulfree(ascii(b, lo, n))` from b's elements); `big_str` of a U value past 2⁶³ on windows; the general map Scalar^[0,n) → Σ\*; one integer rendering on Go, the JVM and JavaScript | **trigger**: printing's P3 for the rendering |
+| [0112](0112-os-on-windows-is-a-library-over-kernel32-and-valid-utf-8-is-recognized-by-its-monoid.md) | errors.md §4.4's `(fails (sentinel s) (error GetLastError))` | **trigger** |
+| (no ADR) | refinement sorts for `strings` over V ⊂ B\* | **trigger**: a program paying for `go.text` right after a `strings` call |
+
+### Hosts, targets and calls
+
+| ADR | not built | blocker |
+|---|---|---|
+| [0038](0038-the-irs-text-is-read-not-written.md) | the IR's file self-contained, carrying a program's own `provides` fragments; a writer outside the repository | **trigger**: "waits for the first reader outside the repository" |
+| [0039](0039-the-targets-are-go-windows-android-and-the-browser.md) | Android's toolkit: android-research's six decisions; the double word's carries on ART | **trigger**; ART an Android build owed (ADR 0149) |
+| [0088](0088-a-target-states-its-realizations-and-a-host-operation-is-declared-as-it-is.md), [0089](0089-a-realization-is-a-term-over-the-hosts-operations.md) | realizations restated for Go, JavaScript and the JVM, which "are found by spelling until each is restated"; item 8's templates: a call with two results (the overflow intrinsics), a call into ∅, pointers as values, UTF-8 validity as a claim | **trigger**: each with "a stated reason" (0089 item 8) |
+| [0118](0118-a-c-calls-arguments-are-a-linear-term-over-its-parameters.md) | `store8` of a computed byte through a pointer | **trigger**: "until a program stores a computed byte through a pointer" |
+| [0119](0119-a-store-owes-its-tables-domain.md) | each guard's proof: count-then-build as a builder; K(ℕ\*)'s carrier as a set; an `abandon` arm in a borrowed buffer's code (the state translation does not use k ∘ h = h, "a defect, owed") | **trigger**; the `abandon` arm is named a defect |
+| [0123](0123-a-triples-runtime-is-a-library-in-the-language.md) | `__chkstk`: a function whose frame passes a page does not link on windows without the C runtime | **wall**, to hamza (an assembly routine) |
+| [0125](0125-a-dead-region-crosses-a-call-as-the-callees-token.md) | the token across a call for other shapes | **trigger**: "not built until a program pays for it" |
+| [0126](0126-win32-is-by-header-and-a-c-type-name-is-its-whole-value-set.md) | the hand file's names resolved in the target against the generated | owed (§Why not) |
+| [0132](0132-a-c-functions-pointer-and-count-are-one-segment.md) | a segment with no derived variant refused by a message naming the segment | **trigger**: "waits on a program whose refusal…" |
+| [0133](0133-the-window-procedure-is-a-lambda-at-the-hosts-field-over-a-cell-in-scope.md), [0143](0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) | the middle strength's word (each element once, no order); a law a callback obeys (a comparator's strict weak order); our own higher-order definitions refusing the λ a host's `ordered` admits; a callback on another thread while the call blocks; T1-4, a buffer written in the λ; the variadic of places | middle strength and laws: **hamza** (callbacks, to discuss). Another thread: **dependency** on 0081. T1-4: **plan**, item 3. The variadic: **hamza** (sendmessage-research §6) |
+| [0158](0158-a-claimed-lambda-is-a-definition-with-a-name-of-its-own.md) | a binder's own claim as part of Γ for a lifted λ; a claimed λ capturing state; a mode on an anonymous λ's parameter | **trigger**; the second **dependency**: a result claim decided on an `inout` definition's body |
+| [0160](0160-the-language-signature-is-the-names-the-language-interprets.md) | `big_of` beside Go's `big-of`: its message shows two sets as `Int` | owed |
+
+### Smaller items named in a decision
+
+| ADR | not built | blocker |
+|---|---|---|
+| [0037](0037-a-programs-obligations-are-in-its-residual.md) | a host function's interval `where` by the IR's intervals | **trigger**: "no program refuses for want of it" |
+| [0069](0069-an-observer-at-a-host-parameter.md) | `lent`, a borrow a later call ends | **trigger**: `Peek` and `Scanner.Bytes`; borrow-research |
+| [0085](0085-a-vector-is-a-representation-of-a-table-and-a-fold-vectorizes-iff-it-is-a-homomorphism.md) | items 4–6: a GPU kernel's representation, a barrier, Go's `archsimd` | **trigger** (a program that needs one, Futhark and Dex as models); the barrier **dependency** on 0081; `archsimd` **measurement** |
+| [0108](0108-the-full-adder-is-the-triples-and-a-fold-over-a-split-domain-is-two-loops.md) | the split fold written by a program | **trigger** |
+
+## 3. Status lines that are out of date
+
+These ADRs say "not built" where the thing has since been built, wholly or as above. Each should get
+its "Built …" line, as ADRs 0131–0160 carry:
+
+| ADR | says | is |
+|---|---|---|
+| 0018, 0047 | amended by ADR 0052 or 0054 "(not built)" | 0052 built (storeorder-2026-10-15), 0054 built with J's blocks |
+| 0020 | the mode `linear` "Not built" | built (J's `b ∈ Array(V) linear`) |
+| 0050 | "Not built" | the trees and D built; ε and 𝒪 not (§2 above) |
+| 0052, 0054, 0055, 0059, 0060, 0064, 0065, 0067 | "built with the surface" | built with J (ADR 0068) |
+| 0056, 0057, 0062, 0063, 0066 | "built with the surface" | built with J except §2's items |
+| 0021 | "specified, not built" | mostly built (theories.md); named views not |
+| 0145 | "Not built" | stages 1–3 built (logic2, logic3) |
+
+And two markers no longer describe anything: ADR 0011's "a target is one file rather than a
+directory" (targets are directories, `targets/go/`), and ADR 0017's sum types "blocked on the
+product/sum allocation measurement" (variants built, ADR 0042).
+
+## 4. Superseded or reversed, for completeness
+
+0004 (by 0039); 0012's window (by 0026); 0013 (by 0020); 0060 item 2 (by 0065); 0104 (by 0106); 0129
+item 2 (by 0130); 0134's B (by 0139); 0133 item 6's spelling (by 0135).

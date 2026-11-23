@@ -194,6 +194,51 @@ func mulIV(a, b iv) iv {
 	return out.norm()
 }
 
+// A SQUARE IS ONE OPERAND TWICE (ADR 0110; ADR 0148: the box is exact only on
+// independent atoms). mulIV takes x·x for x ∈ [lo, hi] as the product of two
+// independent factors, so [−1000, 1000]² was [−10⁶, 10⁶], and a square's
+// claim `(0..1000000)` was refused. In an ordered ring x² = |x|² and t ↦ t² is
+// monotone on t ≥ 0, so the image of [lo, hi] is [m², M²]: M = max(|lo|, |hi|)
+// and m the least |x|, lo for lo > 0, −hi for hi < 0, 0 when 0 ∈ [lo, hi]. An
+// unbounded end makes M², and only M², infinite; an m² past E puts the whole
+// image above E, as mulIV's corners do. The image is exact (each square in it
+// is attained at some x) and inside mulIV's box, so never weaker.
+func sqIV(x iv) iv {
+	if x.bot {
+		return ivBot
+	}
+	abs := func(e ep) ep {
+		if e.sign() < 0 {
+			return e.neg()
+		}
+		return e
+	}
+	m := ei(0)
+	switch {
+	case !x.nlo && x.lo.sign() > 0:
+		m = x.lo
+	case !x.phi && x.hi.sign() < 0:
+		m = x.hi.neg()
+	}
+	lo, ok := m.mul(m)
+	if !ok {
+		return iv{lo: eMax, hi: eMax, phi: true}.norm()
+	}
+	if x.nlo || x.phi {
+		return iv{lo: lo, hi: eMax, phi: true}.norm()
+	}
+	big := maxE(abs(x.lo), abs(x.hi))
+	hi, ok := big.mul(big)
+	if !ok {
+		return iv{lo: lo, hi: eMax, phi: true}.norm()
+	}
+	return iv{lo: lo, hi: hi}.norm()
+}
+
+// PlantSquareBox takes x·x as two independent factors again
+// (TestASquareIsOneOperandTwice).
+var PlantSquareBox bool
+
 // mulInf is the product of two intervals one of which has an infinite end:
 // the hull of the four corner products over ℤ̄ (Hickey, Ju and van Emden
 // 2001), with (±∞)·c = ±sign(c)·∞ for c ≠ 0 and 0·(±∞) = 0. The last is sound
@@ -780,6 +825,10 @@ func (a *intervals) stmt(s *Stmt) {
 	case OSub:
 		one(fact{v: a.relate(s, a.relSub(s.Args[0], s.Args[1], subIV(args[0].v, args[1].v)))})
 	case OMul:
+		if a.pl(s.Args[0]) == a.pl(s.Args[1]) && !PlantSquareBox {
+			one(fact{v: a.relate(s, sqIV(args[0].v))}) // one operand twice: its square
+			break
+		}
 		one(fact{v: a.relate(s, mulIV(args[0].v, args[1].v))})
 	case ONeg:
 		one(fact{v: negIV(args[0].v)})

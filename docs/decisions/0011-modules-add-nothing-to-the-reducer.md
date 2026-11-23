@@ -3,6 +3,8 @@
 Date: 2026-08-15
 Status: Accepted
 
+**State, 2026-11-23:** its "still unbuilt" is obsolete: a target is a directory, `targets/go/`, its layers files (target-system.md).
+
 ## Context
 
 Three times the absence of a library mechanism pushed something into the core that did not belong

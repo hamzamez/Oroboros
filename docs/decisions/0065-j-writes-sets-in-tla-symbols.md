@@ -6,6 +6,8 @@ set {} former always has a keyword. block is headless", and on the ASCII spellin
 Supersedes item 2 of [ADR 0060](0060-j-set-operators-and-qualified-tags.md); its items 1, 3 and 4
 (membership `∈`, qualified tags, no `exposing`) stand. Not built: the surface is built when it is chosen.
 
+**State, 2026-11-23:** built with J, the surface (ADR 0068), built 2026-10-16 (jswitch-2026-10-16) and the logic's formulas (ADR 0145 stage 2).
+
 ## Context
 
 ADR 0060 gave J Python's set operators, `| & - ^ <= < *`, beside `∈`, on the argument that a set is its

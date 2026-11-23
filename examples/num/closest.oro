@@ -1,0 +1,37 @@
+// closest: THE CLOSEST PAIR OF POINTS, compared by squared distance.
+//
+// WHAT IT IS. The nearest-neighbour searches of geometry compare distances
+// without taking a square root: |p − q|² orders pairs as |p − q| does, since
+// t ↦ t² is monotone on t ≥ 0. The coordinates are bounded so the program is
+// portable, its values inside W = ±(2⁵³ − 1), the meet of the four targets'
+// words (ADR 0026): in −2²⁵..2²⁵−1 a difference lies in ±(2²⁶ − 1), so
+// dx² + dy² ≤ 2(2²⁶ − 1)² = 2⁵³ − 2²⁸ + 2, and never negative, which is the
+// claim `dist2` makes. The interval of a square is [m², M²] for one operand
+// twice (ADR 0110), where the box of two independent factors would put dx·dx
+// below zero.
+use io
+
+fn dist2(x1 ∈ -2^25..2^25-1, y1 ∈ -2^25..2^25-1, x2 ∈ -2^25..2^25-1, y2 ∈ -2^25..2^25-1) (0..2^53-1) {
+    dx = x1 - x2
+    dy = y1 - y2
+    dx * dx + dy * dy
+}
+
+fn smaller(a ∈ 0..2^53-1, b ∈ 0..2^53-1) (0..2^53-1) { if a < b { a } else { b } }
+
+export fn main() {
+    xs = array { 3, -30000000, 17, 33554431, -4, 600 }
+    ys = array { 9, 30000000, -20, -33554432, 5, -700 }
+    loop i = 0, best = 2^53 - 1 {
+        i < len(xs) -> {
+            // the nearest pair with i as its first point; `again` is the
+            // nearest loop's, so the inner loop yields and the outer continues
+            b = loop j = i + 1, b = best {
+                j < len(xs) -> again(j + 1, smaller(b, dist2(xs[i], ys[i], xs[j], ys[j])))
+                else -> b
+            }
+            again(i + 1, b)
+        }
+        else -> io.print_int(best)
+    }
+}

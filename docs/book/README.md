@@ -39,7 +39,7 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | 15 | [State](15-state.md) | `var`, buffers, maps, `inout`; why a table never changes under you | J; 78 blocks checked 2026-11-23 |
 | 16 | [Failures](16-failures.md) | `Result`, `try`, `expect`, `relevant` | J; 44 blocks checked 2026-11-23 |
 | | **IV. Claims and hosts** | | |
-| 17 | [Claims](17-claims.md) | how a header's sets are proven: intervals, zones, facts, obligations | J; 90 blocks checked 2026-11-23 |
+| 17 | [Claims](17-claims.md) | how a header's sets are proven: intervals, zones, facts, obligations | J; 92 blocks checked 2026-11-23 |
 | 18 | [Targets](18-targets.md) | host modules, writing a declaration, a function the host calls, portability computed | J; 35 blocks checked 2026-11-23 |
 | 19 | [Calling C](19-c.md) | a C function by its prototype; structs are records; a function Windows calls during a call; a window procedure; your own export as a C function | J; 51 blocks checked 2026-11-23 |
 | 20 | [A whole program](20-whole.md) | one real program read line by line | J; 24 blocks checked 2026-11-23 |

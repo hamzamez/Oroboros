@@ -8,6 +8,8 @@ Research: [declaration-surface.md](../declaration-surface.md), [theories.md](../
 [theories-b-or-c.md](../theories-b-or-c.md), [facts.md](../facts.md).
 Specifications: [spec/theories.md](../spec/theories.md), [spec/data.md](../spec/data.md).
 
+**State, 2026-11-23:** mostly built (theories.md): modules as theories, targets as models, `use`, `pub`, `export` and `provides` as morphisms. Not built: named views, C1 and C2 (deliberately not next), and the loader's program half; [not-built.md](not-built.md).
+
 ## Context
 
 Writing Go's standard library by hand (ADR 0022) made the declaration surface the thing every later

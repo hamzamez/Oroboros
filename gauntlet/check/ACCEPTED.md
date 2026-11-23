@@ -4625,3 +4625,25 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 
 - `gauntlet/differential/cases/big-bits.oro windows` 76140 → 47640 ms, 0.63x
 - `gauntlet/differential/cases/big-stein.oro windows` 69171 → 43703 ms, 0.63x
+
+## 2026-11-23 — on 8ddf1b10, with uncommitted changes
+
+**Reason:** ADR 0110: x*x is one operand twice, its interval [m^2, M^2]: new example closest.oro; big-sign and big-signed-ops on windows gain nuw on 20 additions of a square and a carry, both proven non-negative; power.oro's refusal prints [0, +inf]. -retime: the table's big-bits and big-stein were one quiet sweep's
+
+848 runs: 589 emitted, 259 refused; 12546 of 12600 integer operations bounded, 1588 of 1889 loops proven. compiler pass, differential pass, tooling pass.
+
+7 change(s):
+
+- compiler output changed — `examples/int/power.oro go`
+- new source — `examples/num/closest.oro go`
+- new source — `examples/num/closest.oro java`
+- new source — `examples/num/closest.oro js`
+- new source — `examples/num/closest.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-sign.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-signed-ops.oro windows`
+
+The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — compile time 0.98x the baseline (median of 110 compiles over 300 ms); a second sweep kept 3 of 3 suspect(s); paired serially against the baseline's binary (e8a15ff), 0 confirmed, gauntlet/differential/cases/big-bits.oro windows cleared at 0.55x paired, gauntlet/differential/cases/big-stein.oro windows cleared at 0.99x paired, gauntlet/differential/cases/utf8-widths.oro windows cleared at 1.00x paired; 1 compile(s) FASTER than the baseline — -accept records them, so a regression back to the old time is caught; the step's phases: sweep 2m5s, second sweep 2m14s, the baseline's gen extracted and built 11s, 3 pair(s) × 3 rounds 10m12s.
+
+1 compile(s) recorded FASTER:
+
+- `gauntlet/differential/cases/codecs.oro windows` 734 → 406 ms, 0.55x

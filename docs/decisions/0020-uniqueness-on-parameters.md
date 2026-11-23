@@ -15,6 +15,8 @@ mode `linear` on a parameter, not the type former `(buffer V)`, whose values are
 Research: [uniqueness.md](../uniqueness.md).
 Build: [uniqueness-2026-09-07](../../gauntlet/results/uniqueness-2026-09-07.md).
 
+**State, 2026-11-23:** the mode `linear` on a parameter is built, `b ∈ Array(V) linear`, with J, the surface (ADR 0068), built 2026-10-16 (jswitch-2026-10-16).
+
 ## Context
 
 [ADR 0018](0018-immutable-values-linear-buffers.md) made values immutable and put mutation inside

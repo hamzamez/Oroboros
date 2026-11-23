@@ -4,6 +4,8 @@ Date: 2026-11-14
 Status: Accepted (hamza, 2026-11-14: "go ahead with squaring, always mathematical and algebraic").
 Extends [ADR 0109](0109-a-product-is-evaluation-and-interpolation-and-its-levels-are-a-tensor-power.md).
 
+**State, 2026-11-23:** its owed item is closed. `fn sq(x) (Nat) { x * x }` for an unbounded x is proven by the refinement layer's square fact, 0 ≤ x·x (F12), and the IR's intervals now take a square as one operand twice, x·x on [lo, hi] the image [m², M²] where the box of two independent factors gave [−M², M²] (`ir.sqIV`, PlantSquareBox; [square](../../gauntlet/results/square-2026-11-23.md)), so a result's set claiming a square non-negative is decided; the program is `examples/num/closest.oro`, the closest pair by squared distance.
+
 ## Context
 
 After ADR 0109, fib(10⁶) by fast doubling was 1.67–1.79× Go. Its products are two squares and one

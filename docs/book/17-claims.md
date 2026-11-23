@@ -1139,12 +1139,28 @@ func ClaimsSquare(v0 int) int {
 }
 ```
 
-A square is never negative, and a child knows it. As intervals, −1000..1000 times
-−1000..1000 is −1000000..1000000, because the method does not know the two factors are the
-same number. The facts know one thing about products: `n * n` is an unknown of its own, with
-the fact `0 <= n * n` attached, a theorem stated once for every square. Intervals miss the
-claim, the facts are asked, and the fact is the claim. Any other product of two unknowns is
-still outside: the theorem is about a square, and `row * width` is none.
+A square is never negative, and a child knows it, and both methods know it now. Intervals take
+`n * n` as one number times itself: the image of −1000..1000 under squaring is 0..1000000, where
+two *independent* factors from −1000..1000 would give −1000000..1000000 (ADR 0110). The image of
+any interval lo..hi is m²..M², M the larger of |lo| and |hi| and m the smallest |n| in it, 0 when
+the interval holds 0. The facts know one thing about products: `n * n` is an unknown of its own,
+with the fact `0 <= n * n` attached, a theorem stated once for every square. So this `ensure` and
+a result's set `(0..1000000)` are both proven.
+
+Any other product of two unknowns is still outside, in both: the theorem is about a square, and
+an interval of a product of two names is the box of their corners:
+
+<!-- file docs/book/code/claims/no-product.oro -->
+```go
+export fn product(x ∈ -1000..1000, y ∈ -1000..1000) (0..1000000) { x * y }
+```
+
+<!-- gen go docs/book/code/claims/no-product.oro -->
+```
+gen: product: the body does not establish 0 <= result && result <= 1000000; its result is [-1000000, 1000000]
+```
+
+which is right: `x * y` is −1000000 at x = 1000, y = −1000.
 
 <!-- file docs/book/code/claims/no-mod.oro -->
 ```go

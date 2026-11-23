@@ -7,6 +7,8 @@ again"; then "yes, record it"). Amends [spec/abstract.md](../spec/abstract.md) ย
 the loop operator's notation. Not built: notation only, built with the surface; nothing below the reader
 changes.
 
+**State, 2026-11-23:** built with J, the surface (ADR 0068), built 2026-10-16 (jswitch-2026-10-16).
+
 ## Context
 
 abstract.md ยง2.2 listed a loop variable under the state binders, `x := e`, "x starts at e, changes on

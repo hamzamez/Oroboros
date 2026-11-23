@@ -501,7 +501,7 @@ export fn square64(n ∈ Int) (-2^63..2^63-1) { n * n }
 
 <!-- gen go docs/book/code/tour/no-word.oro -->
 ```
-gen: square64: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [-inf, +inf]
+gen: square64: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [0, +inf]
 ```
 
 The header claimed a result inside the word, and for most `n` the square is not. That is where an

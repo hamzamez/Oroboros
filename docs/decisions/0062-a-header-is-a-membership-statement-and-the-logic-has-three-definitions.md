@@ -6,6 +6,8 @@ Amends [spec/abstract.md](../spec/abstract.md): a binder list is a telescope; a 
 precondition and a conclusion, and is used by `assert`; the logic's ≐ is written with the computation's
 equality. Not built: the surface is built when it is chosen. Its quantified formulas, recursion in the logic, lemma proofs and a host's quantified promise decided by [ADR 0145](0145-the-logic-quantified-formulas-over-sets-proven-by-own-procedures.md) (hamza, 2026-11-20).
 
+**State, 2026-11-23:** built with J, the surface (ADR 0068), built 2026-10-16 (jswitch-2026-10-16), and the logic's formulas and `assert` by ADR 0145's stages 1–3; `spec` and `lemma` are not (plan item 4); [not-built.md](not-built.md).
+
 ## Context
 
 surface-design installment 5 wrote the second language of ADR 0049, the logic: a definition's claim,

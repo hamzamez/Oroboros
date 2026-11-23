@@ -4326,7 +4326,7 @@ entry:
   br label %.join1382
 .join1382:
   %v1838 = load i64, ptr %.s1383
-  %v1841 = add nsw i64 %v1818, %v1838
+  %v1841 = add nuw nsw i64 %v1818, %v1838
   %v1843 = icmp eq i64 %v1841, 0
   br i1 %v1843, label %.then1386, label %.else1387
 .then1386:
@@ -7170,7 +7170,7 @@ entry:
   br label %.join2925
 .join2925:
   %v3885 = load i64, ptr %.s2926
-  %v3888 = add nsw i64 %v3865, %v3885
+  %v3888 = add nuw nsw i64 %v3865, %v3885
   %v3890 = icmp eq i64 %v3888, 0
   br i1 %v3890, label %.then2929, label %.else2930
 .then2929:
@@ -10424,7 +10424,7 @@ entry:
   br label %.join4696
 .join4696:
   %v6236 = load i64, ptr %.s4697
-  %v6239 = add nsw i64 %v6216, %v6236
+  %v6239 = add nuw nsw i64 %v6216, %v6236
   %v6241 = icmp eq i64 %v6239, 0
   br i1 %v6241, label %.then4700, label %.else4701
 .then4700:
@@ -13325,7 +13325,7 @@ entry:
   br label %.join6270
 .join6270:
   %v8324 = load i64, ptr %.s6271
-  %v8327 = add nsw i64 %v8304, %v8324
+  %v8327 = add nuw nsw i64 %v8304, %v8324
   %v8329 = icmp eq i64 %v8327, 0
   br i1 %v8329, label %.then6274, label %.else6275
 .then6274:
@@ -14269,7 +14269,7 @@ entry:
   br label %.join6776
 .join6776:
   %v8986 = load i64, ptr %.s6777
-  %v8989 = add nsw i64 %v8966, %v8986
+  %v8989 = add nuw nsw i64 %v8966, %v8986
   %v8991 = icmp eq i64 %v8989, 0
   br i1 %v8991, label %.then6780, label %.else6781
 .then6780:
@@ -15264,7 +15264,7 @@ entry:
   br label %.join7309
 .join7309:
   %v9683 = load i64, ptr %.s7310
-  %v9686 = add nsw i64 %v9663, %v9683
+  %v9686 = add nuw nsw i64 %v9663, %v9683
   %v9688 = icmp eq i64 %v9686, 0
   br i1 %v9688, label %.then7313, label %.else7314
 .then7313:
@@ -16142,7 +16142,7 @@ entry:
   br label %.join7778
 .join7778:
   %v10292 = load i64, ptr %.s7779
-  %v10295 = add nsw i64 %v10272, %v10292
+  %v10295 = add nuw nsw i64 %v10272, %v10292
   %v10297 = icmp eq i64 %v10295, 0
   br i1 %v10297, label %.then7782, label %.else7783
 .then7782:
@@ -16997,7 +16997,7 @@ entry:
   br label %.join8236
 .join8236:
   %v10889 = load i64, ptr %.s8237
-  %v10892 = add nsw i64 %v10869, %v10889
+  %v10892 = add nuw nsw i64 %v10869, %v10889
   %v10894 = icmp eq i64 %v10892, 0
   br i1 %v10894, label %.then8240, label %.else8241
 .then8240:
@@ -19879,7 +19879,7 @@ entry:
   br label %.join9807
 .join9807:
   %v12957 = load i64, ptr %.s9808
-  %v12960 = add nsw i64 %v12937, %v12957
+  %v12960 = add nuw nsw i64 %v12937, %v12957
   %v12962 = icmp eq i64 %v12960, 0
   br i1 %v12962, label %.then9811, label %.else9812
 .then9811:
@@ -21581,7 +21581,7 @@ entry:
   br label %.join10725
 .join10725:
   %v14167 = load i64, ptr %.s10726
-  %v14170 = add nsw i64 %v14147, %v14167
+  %v14170 = add nuw nsw i64 %v14147, %v14167
   %v14172 = icmp eq i64 %v14170, 0
   br i1 %v14172, label %.then10729, label %.else10730
 .then10729:
@@ -23031,7 +23031,7 @@ entry:
   br label %.join11511
 .join11511:
   %v15196 = load i64, ptr %.s11512
-  %v15199 = add nsw i64 %v15176, %v15196
+  %v15199 = add nuw nsw i64 %v15176, %v15196
   %v15201 = icmp eq i64 %v15199, 0
   br i1 %v15201, label %.then11515, label %.else11516
 .then11515:
@@ -25964,7 +25964,7 @@ entry:
   br label %.join13098
 .join13098:
   %v17298 = load i64, ptr %.s13099
-  %v17301 = add nsw i64 %v17278, %v17298
+  %v17301 = add nuw nsw i64 %v17278, %v17298
   %v17303 = icmp eq i64 %v17301, 0
   br i1 %v17303, label %.then13102, label %.else13103
 .then13102:
@@ -28830,7 +28830,7 @@ entry:
   br label %.join14653
 .join14653:
   %v19361 = load i64, ptr %.s14654
-  %v19364 = add nsw i64 %v19341, %v19361
+  %v19364 = add nuw nsw i64 %v19341, %v19361
   %v19366 = icmp eq i64 %v19364, 0
   br i1 %v19366, label %.then14657, label %.else14658
 .then14657:
@@ -29774,7 +29774,7 @@ entry:
   br label %.join15159
 .join15159:
   %v20023 = load i64, ptr %.s15160
-  %v20026 = add nsw i64 %v20003, %v20023
+  %v20026 = add nuw nsw i64 %v20003, %v20023
   %v20028 = icmp eq i64 %v20026, 0
   br i1 %v20028, label %.then15163, label %.else15164
 .then15163:

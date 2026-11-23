@@ -411,12 +411,13 @@ export fn square64(n ∈ Int) (-2^63..2^63-1) { n * n }
 
 <!-- gen go docs/book/code/integers/no-square.oro -->
 ```
-gen: square64: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [-inf, +inf]
+gen: square64: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [0, +inf]
 ```
 
 The header claims the square is in the word, for every integer `n`, and that is false. The
-interval it printed for the product, `[-inf, +inf]`, is all the compiler knows about it. Overflow
-is not an outcome here: a value that must be held in a set it is not proven to be in is refused
+interval it printed for the product, `[0, +inf]`, is all the compiler knows about it: a square is
+never negative, so the claim's lower end holds, and it has no largest value, so its upper end does
+not. Overflow is not an outcome here: a value that must be held in a set it is not proven to be in is refused
 before the program runs. Narrow the parameter and the claim is true:
 
 <!-- file docs/book/code/integers/word.oro -->

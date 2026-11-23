@@ -6,6 +6,8 @@ the tag ' is part of the symbol why does it move to the module name. no to expos
 surface is built when it is chosen. **Item 2 superseded by [ADR 0065](0065-j-writes-sets-in-tla-symbols.md)**
 (J writes TLA+'s set symbols); items 1, 3 and 4 stand.
 
+**State, 2026-11-23:** built with J, the surface (ADR 0068), built 2026-10-16 (jswitch-2026-10-16) (item 2 superseded by ADR 0065).
+
 ## Context
 
 surface-design §4.8–4.9 asked how J writes the operations of the sets' Boolean algebra, and whether a

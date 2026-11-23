@@ -165,6 +165,9 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
      ~~Σ_L audited~~ done (ADR 0160, hamza 2026-11-23: "yes, go ahead",
      [sigma](gauntlet/results/sigma-2026-11-23.md)): `and`, `or`, `not`, `cond` interpreted by
      nothing, removed; a kept call opaque to the refinement layer;
+     ~~a square is one operand twice~~ done (ADR 0110, hamza 2026-11-23: "go ahead",
+     [square](gauntlet/results/square-2026-11-23.md)): x·x on [lo, hi] is [m², M²] in the IR's
+     intervals; the decisions' open items are listed in [not-built.md](docs/decisions/not-built.md);
 1. **the logic, stages 1–3** (ADR 0145, decided L1–L7), each stage a program first and its book
    chapter:
    - ~~a research note~~ done ([logic-research.md](docs/logic-research.md));
@@ -508,10 +511,6 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   big integer to the word on each target (whether ρ narrows at a π is the first measurement); an
   ADR amending 0147/0150, its planted fault the branch dropped; chapter 15's `lookup` then takes
   `k ∈ Int`; trigger a program reading a map at a key computed past the word;
-- **a constant past JavaScript's word spelled as a BigInt literal** (keptsink-2026-11-22): 2⁶² is
-  held exactly since midpoint-2026-11-21, written as Horner's form over 10¹⁵ in BigInt
-  (`BigInt(4611) * BigInt(10**15) + …`) where `4611686018427387904n` is the same value; cosmetic,
-  trigger a measurement of a loop reading such a constant;
 - **printing an integer on Go** (intboundary-2026-11-21): `strconv.Itoa` then `fmt.Println(s)`
   where it was `fmt.Println(n)`, 52 ns against 36 into `io.Discard`, inside the noise into a file
   (the write's system call); trigger a program printing in a measured loop;
@@ -567,9 +566,9 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
-- **Provability**: **12,504 of 12,558** integer operations proven inside their target's word, the 54 left
+- **Provability**: **12,546 of 12,600** integer operations proven inside their target's word, the 54 left
   meant to be refused (`examples/int/`, `kara`) or in a case whose `run` takes an unbounded parameter
-  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,575 of 1,876** loops proven to
+  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,588 of 1,889** loops proven to
   terminate (size-change termination; of the 301 left, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 39 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21), among
   them `wc`'s and `wc-nested`'s read loops and fourteen windows `os` cell loops whose progress is a
   count the host returns; 250 are Stein's and popcount's loops over numerals (stein's two on JavaScript proven since pairsel-2026-11-21), whose measures, a

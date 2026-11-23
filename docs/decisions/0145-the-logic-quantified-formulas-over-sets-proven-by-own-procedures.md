@@ -7,6 +7,8 @@ blockers and we implement it all"). Amends [ADR 0062](0062-a-header-is-a-members
 whose `spec`, `lemma` and `assert` it makes buildable; under [ADR 0049](0049-types-are-sets-and-the-logic-never-prints.md)'s
 two languages and its own procedures with no SMT. Not built.
 
+**State, 2026-11-23:** stages 1–3 built (logic2-2026-11-20, logic3-2026-11-20): formulas, `assert`, the array property fragment, invariants; stages 4–6 are not (plan item 4); [not-built.md](not-built.md).
+
 ## Context
 
 ADR 0049 split the language in two: a computation that reduces and prints, and a logic whose types

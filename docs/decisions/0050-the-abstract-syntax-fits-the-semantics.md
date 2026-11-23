@@ -11,6 +11,8 @@ the spelling of ADR 0049 §5, not their meaning.
 > **Item 4 amended** by ADR 0064 item 8: in a set position a value denotes its singleton
 > ([spec/j.md](../spec/j.md) §0.2, C1).
 
+**State, 2026-11-23:** the trees and D are built (`core/abs.go`, `decl.go`, `desugar.go`), and usage on the trees; the meanings ε and 𝒪 as homomorphisms are not, waiting on claims that carry sets; [not-built.md](not-built.md).
+
 ## Context
 
 notation-research and syntax-research asked which notation reads and writes best. hamza then asked

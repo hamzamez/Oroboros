@@ -8,6 +8,8 @@ now also when the other arms are the program's own handler. Amends
 [spec/abstract.md](../spec/abstract.md) §2.5 and §2.7. Not built: today's notation has no handled bind,
 so it is built with the surface.
 
+**State, 2026-11-23:** built with J, the surface (ADR 0068), built 2026-10-16 (jswitch-2026-10-16) without handlers: `try … else` is not built; [not-built.md](not-built.md).
+
 ## Context
 
 Measured (`gauntlet/surface/control.go`): of the corpus's 42 `case` forms, 38 are a two-armed choice on

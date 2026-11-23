@@ -8,6 +8,8 @@ items 8 (`array(n, f)` for a rule) and 9 (`Seq(S)` for the set).** Amends
 [spec/data.md](../spec/data.md) §2's symbols to tags. The separator inside a former (`:` or `↦`), J's set
 operators and the qualification of tags are decided separately (surface-design §4.9). Not built.
 
+**State, 2026-11-23:** built with J, the surface (ADR 0068), built 2026-10-16 (jswitch-2026-10-16).
+
 ## Context
 
 Installment 4 (surface-design §4.1–4.8) measured how the corpus writes its data

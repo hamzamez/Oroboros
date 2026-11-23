@@ -6,6 +6,8 @@ items proposed after surface-design installment 5). Builds the first step of
 [ADR 0049](0049-types-are-sets-and-the-logic-never-prints.md)'s "types are static values", as
 [abstract.md](../spec/abstract.md) §2.6 states it. Specified in [spec/typevalues.md](../spec/typevalues.md); built, [typevalues-2026-10-13](../../gauntlet/results/typevalues-2026-10-13.md).
 
+**State, 2026-11-23:** built for programs' static values with J, the surface (ADR 0068), built 2026-10-16 (jswitch-2026-10-16); static argument inference (item 7) and a ⊆-binder in a program are not; [not-built.md](not-built.md).
+
 ## Context
 
 settypes-research §8 put "types as static values and the Boolean algebra of sorts" first after the

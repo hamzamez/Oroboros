@@ -11,6 +11,8 @@ initializer rule stays as a legality condition, R0 (an element write needs a fre
 scope, whose head is `let`; a state binder's name is bound once in its region, a definitional one may
 be rebound.
 
+**State, 2026-11-23:** ADRs 0052 and 0054, the amendments it names as not built, are built with J, the surface (ADR 0068), built 2026-10-16 (jswitch-2026-10-16).
+
 ## Context
 
 Go's standard library writes through pointers: `fmt.Sscan(s, &age, &name)`, `binary.Read(r, o, &x)`,

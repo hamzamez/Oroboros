@@ -7,6 +7,8 @@ built**: it is built with the surface, behind the byte-identical gate. Amends
 [ADR 0052](0052-a-buffer-is-a-state-binder-holding-a-table.md) amended its initializer rule, and
 [spec/abstract.md](../spec/abstract.md)'s `let` and `local` operators, W2 and W5.
 
+**State, 2026-11-23:** built with J, the surface (ADR 0068), built 2026-10-16 (jswitch-2026-10-16): a block's binders, `=`, `var … :=`, state by its initializer.
+
 ## Context
 
 Abstract Oroboros has two scope operators of one arity: let(b̄; e) over definitional binders and

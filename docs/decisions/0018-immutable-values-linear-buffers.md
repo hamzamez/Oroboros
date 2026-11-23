@@ -25,6 +25,8 @@ The guarantee, immutable values and one scoped buffer updated in place, is uncha
 Research: [memory-model.md](../memory-model.md). Specification it completes:
 [tables.md §9](../spec/tables.md).
 
+**State, 2026-11-23:** ADR 0052, the amendment it names as not built, is built (storeorder-2026-10-15), with J, the surface (ADR 0068), built 2026-10-16 (jswitch-2026-10-16).
+
 ## Context
 
 [tables.md](../spec/tables.md) specified the primary data structure and deliberately left the

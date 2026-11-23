@@ -5,6 +5,8 @@ Status: Accepted (hamza, 2026-10-15, on surface-design.md §7.7–7.10: "I agree
 0063's spelling (its semantics unchanged) and abstract.md §2.6 (a host body may sit under static λs).
 Not built: the surface is built when it is chosen.
 
+**State, 2026-11-23:** built with J, the surface (ADR 0068), built 2026-10-16 (jswitch-2026-10-16), and the arrow at a host's callback parameter and field (ADR 0133, 0143); not built: the arrow as a binder's set, static argument inference, `x'` in a program's `ensure`; [not-built.md](not-built.md).
+
 ## Context
 
 surface-design installment 7 designed static parameters, the arrow and application, tested on `top`

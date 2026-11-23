@@ -9,6 +9,8 @@ are named splices, ADR 0066). Not built: the surface is built when it is chosen.
 > **`let` leaves item 2's reserved list**: J writes no scope head (ADR 0054 item 3;
 > [spec/j.md](../spec/j.md) §0.2, C2).
 
+**State, 2026-11-23:** built with J, the surface (ADR 0068), built 2026-10-16 (jswitch-2026-10-16), except §1.4's reservation of words; [not-built.md](not-built.md).
+
 ## Context
 
 surface-design installment 8 designed how names, literals, comments, operators and lines are written,

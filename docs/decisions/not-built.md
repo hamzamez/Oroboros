@@ -78,7 +78,6 @@ and built; what remains is j.md's not-built column.
 | [0086](0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md) | exact interiors (a term of N held exactly and rounded once); the host's double as its own type, `num.of_double`, `F(p, emin, emax)` as a set, `sqrt` and fma, the directed modes, `-checked` for a rounding | **trigger**: a correctly rounded sum or dot product, an exact geometric predicate; the cost of exact interiors is a **measurement** owed (a sum 2.96× scalar) |
 | [0103](0103-an-intermediate-above-the-word-is-computed-in-the-double-word.md), [0153](0153-the-double-word-holds-a-loops-variable.md) | the same construction one width up; a π or an `if`'s result in E | **trigger** |
 | [0109](0109-a-product-is-evaluation-and-interpolation-and-its-levels-are-a-tensor-power.md) | subtractive in-place Karatsuba with the threshold re-measured, the leaf as LLVM's wide product, Toom-3, a subquadratic division at a node, printing's remaining 5–6× | **measurement**: postponed, in order (CLAUDE.md, the standing measure) |
-| [0110](0110-a-square-is-the-products-quadratic-form-by-polarization.md) | `fn sq(x) (Nat) { x * x }` for an unbounded x | **trigger**: a program claiming a square's set |
 | [0113](0113-a-programs-definitions-are-kept-as-functions-where-the-target-prints-them.md), [0155](0155-a-kept-definitions-parameter-is-no-sink.md) | a finer search when keeping refuses (one definition dropped at a time); a kept definition's parameter above the word; keeping on Go, the JVM and JavaScript | **trigger**; the other hosts **dependency**: a printer of theirs that learns functions |
 | [0102](0102-factoring-never-changes-an-answer-or-a-verdict.md) | lifted preconditions (P3) | **measurement**: "built when M-S1 and M-S2 say they pay" |
 | [0115](0115-a-rule-at-an-exports-boundary-is-its-extension.md) | a segment passed to a kept function (`pe`) | **trigger** |
@@ -87,7 +86,6 @@ and built; what remains is j.md's not-built column.
 | [0148](0148-where-the-box-forgets-a-relation-presburger-arithmetic-decides.md) | a helper's `(Int)` as the consent | **dependency**: a rung demand that prefers U |
 | [0151](0151-a-representation-holds-a-value-only-where-it-computes-its-uses.md) | JavaScript's pair: short division by a constant below 2²¹, a variable shift, a build's region; E as four 32-bit digits; a residue divided by a non-power of two | **hamza**, 2026-11-21: "optimizations for another time"; the residue **trigger** |
 | [0152](0152-the-one-set-is-checked-where-it-claims.md) | each claim at its own set's width, stricter than the one set | **trigger**: "kept as a candidate, owed to a program that meets it" |
-| [0156](0156-an-integer-constant-is-an-element-of-z.md) | a constant past JavaScript's word spelled as a BigInt literal (Horner's form today, the same value) | **trigger**: a measurement of a loop reading such a constant |
 | [0157](0157-a-constant-of-z-is-the-hosts-own.md) | a static numeral that leaves its function (a result the caller does not own); the decision's ends past 192 bits, so a closed term past 2¹⁹¹ is a point | **trigger**; the first a change to the frame rule |
 | (no ADR) | a map read with a key of any size (finding 111) | **trigger**: a program reading a map at a key computed past the word |
 | (no ADR) | `lib/num/u128.oro` in the language's own operations | **dependency**: U₆₄ ↪ ℤ, the unsigned word widened into the rung above (plan item 5) |
@@ -128,24 +126,17 @@ and built; what remains is j.md's not-built column.
 | [0085](0085-a-vector-is-a-representation-of-a-table-and-a-fold-vectorizes-iff-it-is-a-homomorphism.md) | items 4–6: a GPU kernel's representation, a barrier, Go's `archsimd` | **trigger** (a program that needs one, Futhark and Dex as models); the barrier **dependency** on 0081; `archsimd` **measurement** |
 | [0108](0108-the-full-adder-is-the-triples-and-a-fold-over-a-split-domain-is-two-loops.md) | the split fold written by a program | **trigger** |
 
-## 3. Status lines that are out of date
+## 3. Status lines corrected, 2026-11-23
 
-These ADRs say "not built" where the thing has since been built, wholly or as above. Each should get
-its "Built …" line, as ADRs 0131–0160 carry:
+Twenty-one ADRs said "not built" where the thing had since been built, wholly or but for §2's items:
+0018, 0020, 0021, 0047, 0050, 0052, 0054–0057, 0059, 0060, 0062–0067 and 0145 (built with J, the
+surface, or by their own later steps), and 0011's and 0017's markers, which no longer described
+anything. Each now carries a dated **State** line above its Context saying what is built and pointing
+here for the rest.
 
-| ADR | says | is |
-|---|---|---|
-| 0018, 0047 | amended by ADR 0052 or 0054 "(not built)" | 0052 built (storeorder-2026-10-15), 0054 built with J's blocks |
-| 0020 | the mode `linear` "Not built" | built (J's `b ∈ Array(V) linear`) |
-| 0050 | "Not built" | the trees and D built; ε and 𝒪 not (§2 above) |
-| 0052, 0054, 0055, 0059, 0060, 0064, 0065, 0067 | "built with the surface" | built with J (ADR 0068) |
-| 0056, 0057, 0062, 0063, 0066 | "built with the surface" | built with J except §2's items |
-| 0021 | "specified, not built" | mostly built (theories.md); named views not |
-| 0145 | "Not built" | stages 1–3 built (logic2, logic3) |
-
-And two markers no longer describe anything: ADR 0011's "a target is one file rather than a
-directory" (targets are directories, `targets/go/`), and ADR 0017's sum types "blocked on the
-product/sum allocation measurement" (variants built, ADR 0042).
+**Closed since the scan**: ADR 0156's constant past JavaScript's word spelled as a BigInt literal,
+done by ADR 0157 (`4611686018427387904n`). ADR 0110's square of an unbounded x, proven by the facts' 0 ≤ x·x; and the
+IR's intervals take a square as one operand twice (square-2026-11-23).
 
 ## 4. Superseded or reversed, for completeness
 

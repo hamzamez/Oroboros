@@ -22,6 +22,8 @@ concurrent assignment; the growth clause goes, since a borrow's value is its res
 places), the record store `dt[s][1] := v`, and one borrow rule, under which growth is the statement
 `strconv.AppendInt(b, k, 10)` rather than this ADR's `b := f(b, …)`.
 
+**State, 2026-11-23:** built, and in force with J, the surface (ADR 0068), built 2026-10-16 (jswitch-2026-10-16).
+
 ## Context
 
 Today a buffer is a value threaded linearly. A store `(set b i v)` returns the buffer, and loop

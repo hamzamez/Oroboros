@@ -11,6 +11,8 @@ the default, and `pub` marks the interface.
 > **Item 7's sentence on `let` is corrected** by ADR 0054 item 3: J writes no scope head, so `let`
 > is no word of J ([spec/j.md](../spec/j.md) §0.2, C2).
 
+**State, 2026-11-23:** built with J, the surface (ADR 0068), built 2026-10-16 (jswitch-2026-10-16), except a local named `fn` inside a block; [not-built.md](not-built.md).
+
 ## Context
 
 surface-design installment 6 designed declarations and modules, tested on a real program,

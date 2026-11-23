@@ -411,8 +411,8 @@
    note: gen-power: 2 of 5 integer operations bounded; 1 of 1 loop(s) proven terminating
    gen: gen-power: 3 of 5 integer operation(s) cannot be proven to stay inside the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
      go.* [-inf, +inf] in go.`*`(acc, x)
-     go.* [-inf, +inf] in go.`*`(x, x)
-     go.* [-inf, +inf] in go.`*`(x, x)
+     go.* [0, +inf] in go.`*`(x, x)
+     go.* [0, +inf] in go.`*`(x, x)
      Outside its word a target's arithmetic does not compute the integer the
      program means — Go, the JVM and x86 wrap, JavaScript loses precision — so
      this is refused rather than noted (ADR 0019, ADR 0026).
@@ -1109,6 +1109,17 @@
 == examples/native/wordcount-js.oro windows refused
    gen: examples/native/wordcount-js.oro: in bump: js.put is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js` matched no file on the search path and this target provides no module js either, so every name from it is unbound. Check the path.
+== examples/num/closest.oro go emitted 0de6e86a202ab99d6095a57d0b04cd1ff1067d2b06d628eba3efa3b16866bd82
+   note: gen-main: 8 of 8 integer operations bounded; 2 of 2 loop(s) proven terminating
+== examples/num/closest.oro js emitted 4ddf7b3eac8902618b9ea9a8237fc8e08a4f0c6280d8a21aafdaedfbb55fe9f2
+   note: gen-main: 8 of 8 integer operations bounded; 2 of 2 loop(s) proven terminating
+== examples/num/closest.oro java emitted 840e36dbe362ca05b074251f727ee9a52045dfe643a7bd1b80954d31eea31c2d
+   note: gen-main: 8 of 8 integer operations bounded; 2 of 2 loop(s) proven terminating
+== examples/num/closest.oro windows emitted f44a5685b699a56b46c5cd9de1d5ca7cc568687e3acda7dd3bd57bdbc1b30e84
+   note: gen-main: 8 of 8 integer operations bounded; 2 of 2 loop(s) proven terminating
+   note: 2 definition(s) kept as functions, 0 inlined by their contracts
+   note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: win/print.print-int (kept): 9 of 9 integer operations bounded; 5 of 5 loop(s) proven terminating
 == examples/num/ledger.oro go emitted 553a70c5218b906b2911bc769a78ce534a279f21ada4b343dc06b952a628a477
    note: gen-main: 268 of 268 integer operations bounded; 7 of 7 loop(s) proven terminating
 == examples/num/ledger.oro js emitted 5311e47f6ddf95242be51ed08575c3f6bc2606fb2e66820d482e6dcbf7442af7
@@ -1450,7 +1461,7 @@
    note: gen-calc: 5 operation(s) in arbitrary precision
 == gauntlet/differential/cases/big-sign.oro java emitted 06800ad972dc62a55dac887aa1ef53fae4bdca0c5ecc9fef8de860665fbe78d8
    note: gen-calc: 5 operation(s) in arbitrary precision
-== gauntlet/differential/cases/big-sign.oro windows emitted 17f8a25189ff0a5210110b2e9f3e4cd20ed65ce671c01bb1207c93cdbaa29162
+== gauntlet/differential/cases/big-sign.oro windows emitted 7d6c5f0213d3f56982dcb2c2db85adc0fc0e635b307d813e172ca7bc76070599
    note: gen-calc: 19 operation(s) in arbitrary precision
    note: gen-calc: 160 of 160 integer operations bounded; 34 of 34 loop(s) proven terminating
 == gauntlet/differential/cases/big-signed-ops.oro go emitted 197168f45c16ec238fd9d86f3e4d4113559bc0506fae1c18ef480c60819a93c5
@@ -1462,7 +1473,7 @@
 == gauntlet/differential/cases/big-signed-ops.oro java emitted e09d74a8a4ccebadcfb64e3fadf2257fe321edc32f0a2cf0408b3b5bee2a6163
    note: gen-calc: 2 operation(s) in arbitrary precision
    note: gen-calc: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
-== gauntlet/differential/cases/big-signed-ops.oro windows emitted 9d22b4927fb66b7dbaad7e926a5a51159c8173671f21e4b3f18b4d7bbb674dae
+== gauntlet/differential/cases/big-signed-ops.oro windows emitted 9c21672c2275823a518d872590aaa9456567ee5c8f93c038de4cbb149e21e735
    note: gen-calc: 47 operation(s) in arbitrary precision
    note: gen-calc: 373 of 373 integer operations bounded; 82 of 82 loop(s) proven terminating
 == gauntlet/differential/cases/big-sqr.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9

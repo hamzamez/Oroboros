@@ -6,6 +6,8 @@ Status: Accepted
 Revisits two rejected alternatives in [ADR 0012](0012-portable-integer-range.md). That ADR's
 decision — an `int` is exact within ±(2⁵³−1) — is untouched and still stands.
 
+**State, 2026-11-23:** sum types, which it held back, are built: variants (ADR 0042), `bool` a two-element set.
+
 ## Context
 
 `and`, `or`, `not`, `true` and `false` were declared by each target. `if` was declared by each

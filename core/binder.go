@@ -1,6 +1,9 @@
 package core
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 // NO BINDER OF A LANGUAGE NAME (ADR 0159). Σ_L, the language's signature
 // (LanguageSignature), is the names J's reader writes its constructs with:
@@ -26,6 +29,15 @@ import "fmt"
 // pattern away and Load substitutes a case arm's, so neither is a λ's binder
 // in any later image. A name of the target's (`h`, a host function) is no
 // symbol of Σ_L and may be bound, as any variable may shadow another.
+
+// KeptCallPrefix starts the fresh symbol a kept call's head becomes for the
+// refinement layer (ADR 0160, ir.opaqueKeptCalls).
+const KeptCallPrefix = "#call:"
+
+// KeptCallName is a kept definition's call renamed apart: `#call:` and the
+// name with each `.` a `·`, so that no reading of the spelling, a module's
+// qualification stripped, finds an operation in it.
+func KeptCallName(n string) string { return KeptCallPrefix + strings.ReplaceAll(n, ".", "·") }
 
 // PlantLanguageBinder skips the check: a binder of `if` captures the construct
 // again (TestNoBinderOfALanguageName).

@@ -1,9 +1,9 @@
-fn both(p, q) { if p { q } else { false } }
+fn and(p, q) { if p { q } else { false } }
 
-fn either(p, q) { if p { true } else { q } }
+fn or(p, q) { if p { true } else { q } }
 
-fn inv(p) { if p { false } else { true } }
+fn not(p) { if p { false } else { true } }
 
-export fn written_out(p, q) { both(p, either(q, inv(p))) }
+export fn written_out(p, q) { and(p, or(q, not(p))) }
 
 export fn built_in(p, q) { p && (q || !p) }

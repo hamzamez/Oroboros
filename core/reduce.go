@@ -1621,8 +1621,11 @@ var LanguageSignature = map[string]bool{
 	// definition of `true` is read by nothing, accepted and ignored (book
 	// finding 20)
 	"true": true, "false": true,
-	// control and binding (ADR 0015, 0017), and the connectives D erases
-	"if": true, "let": true, "loop": true, "and": true, "or": true, "not": true, "cond": true,
+	// control and binding (ADR 0015, 0017). Not `and`, `or`, `not` or `cond`
+	// (ADR 0160): J writes the connectives `&&`, `||` and `!`, which D makes
+	// `if`, so no reader or expansion emits the names, nothing gives them a
+	// meaning, and a program may define them as any fresh name
+	"if": true, "let": true, "loop": true,
 	// the integer operators and equality (ADR 0026, match.md)
 	"=": true, "+": true, "-": true, "*": true, "/": true, "%": true,
 	"<": true, "<=": true, ">": true, ">=": true,

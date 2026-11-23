@@ -288,6 +288,13 @@ holds: nothing needed a boolean constant until a desugaring did.
 
 ### 4.2 Four new reader forms, all sugar, all erased
 
+> **Superseded as notation, 2026-11-23.** These were the s-expression reader's forms. J writes the
+> connectives `a && b`, `a || b`, `!a` and the guard chain `case { φ -> a; else -> b }`, and D makes
+> each the `if` below directly, with no name in between. Since
+> [ADR 0160](../decisions/0160-the-language-signature-is-the-names-the-language-interprets.md),
+> `and`, `or`, `not` and `cond` are no names of the language's: no reader emits them, and a program
+> may define them. The meaning below, each an `if`, is unchanged.
+
 ```lisp
 (and)          ⟶ true
 (and e)        ⟶ e

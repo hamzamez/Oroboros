@@ -832,9 +832,11 @@ Church showed that this is no limitation: each of those can be *encoded* as a fu
 `fn` and definitions, which is enough to try it, and there is a reason to try it here and not on
 paper, which the end of this section is about.
 
-The textbook names are mostly taken: `true` and `false` are literals here, and §3.4 forbids
-redefining what the language owns. So the encodings below are spelled `yes` and `no`, `inv`,
-`conj`, `disj`, `excl`. The shapes are Church's.
+Two textbook names are taken: `true` and `false` are literals here, so the encodings below are
+spelled `yes` and `no`. The connectives keep Church's names, `not`, `and` and `or`, with `xor`.
+They are free to define because the language's own connectives are not these names: chapter 5
+writes them `!`, `&&` and `||`, which are `if`, and a definition of `and` here takes nothing from
+them. The shapes are Church's.
 
 ### Booleans
 
@@ -846,23 +848,23 @@ fn yes(t, e) { t }
 
 fn no(t, e) { e }
 
-fn inv(b) { b(no, yes) }
+fn not(b) { b(no, yes) }
 
-fn conj(p, q) { p(q, no) }
+fn and(p, q) { p(q, no) }
 
-fn disj(p, q) { p(yes, q) }
+fn or(p, q) { p(yes, q) }
 
-fn excl(p, q) { p(q(no, yes), q) }
+fn xor(p, q) { p(q(no, yes), q) }
 
-export fn yes_xor_yes(a, b) { excl(yes, yes)(a, b) }
+export fn yes_xor_yes(a, b) { xor(yes, yes)(a, b) }
 
-export fn yes_xor_no(a, b) { excl(yes, no)(a, b) }
+export fn yes_xor_no(a, b) { xor(yes, no)(a, b) }
 
-export fn no_or_no(a, b) { disj(no, no)(a, b) }
+export fn no_or_no(a, b) { or(no, no)(a, b) }
 
-export fn yes_and_yes(a, b) { conj(yes, yes)(a, b) }
+export fn yes_and_yes(a, b) { and(yes, yes)(a, b) }
 
-export fn not_yes() { inv(yes) }
+export fn not_yes() { not(yes) }
 ```
 
 <!-- oro tutorial docs/book/code/def/bool.oro -->

@@ -34,6 +34,10 @@ func ShowName(n string) string {
 	if strings.HasPrefix(n, "#") {
 		return n
 	}
+	// a kept call's fresh symbol is the definition the program wrote (ADR 0160)
+	if k, ok := strings.CutPrefix(n, KeptCallPrefix); ok {
+		return ShowName(strings.ReplaceAll(k, "·", "."))
+	}
 	// a claimed λ's definition is the λ the program wrote (ADR 0158)
 	if s, ok := showLifted(n); ok {
 		return s

@@ -247,13 +247,13 @@ That is not a manner of speaking. Write them out as functions and the result is 
 
 <!-- file docs/book/code/choice/connectives.oro -->
 ```go
-fn both(p, q) { if p { q } else { false } }
+fn and(p, q) { if p { q } else { false } }
 
-fn either(p, q) { if p { true } else { q } }
+fn or(p, q) { if p { true } else { q } }
 
-fn inv(p) { if p { false } else { true } }
+fn not(p) { if p { false } else { true } }
 
-export fn written_out(p, q) { both(p, either(q, inv(p))) }
+export fn written_out(p, q) { and(p, or(q, not(p))) }
 
 export fn built_in(p, q) { p && (q || !p) }
 ```
@@ -266,8 +266,8 @@ built_in =
 fn(p, q) { p && (q || !p) }
 ```
 
-(The names `and`, `or` and `not` are the language's own, so the functions are called something
-else, §3.4.)
+The functions can take the connectives' own names because `&&`, `||` and `!` are not those names:
+each is an `if`, written with a symbol, and a definition of `and` takes nothing from `&&`.
 
 Since each is an `if`, and an `if` on a known condition reduces, the compiler can fill in the
 **truth tables** itself:

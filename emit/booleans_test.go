@@ -14,9 +14,14 @@ func TestTargetCannotDeclareTheConditional(t *testing.T) {
 	if p, ok := tg.Prims["if"]; !ok || p.Kind != "cond" {
 		t.Errorf("every target should be given `if`, got %+v", p)
 	}
-	for _, n := range []string{"and", "or", "not", "cond", "if"} {
-		if !coreNames[n] {
-			t.Errorf("%s should belong to the language", n)
+	if !coreNames["if"] {
+		t.Errorf("if should belong to the language")
+	}
+	// THE CONNECTIVES ARE NO NAMES (ADR 0160): `&&`, `||` and `!` are D's `if`,
+	// so `and`, `or`, `not` and `cond` are a target's or a program's to define
+	for _, n := range []string{"and", "or", "not", "cond"} {
+		if coreNames[n] {
+			t.Errorf("%s should be no name of the language's: J writes the connectives as `if`", n)
 		}
 	}
 	// And no target file declares booleans any more.

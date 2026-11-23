@@ -162,6 +162,9 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
      ~~a binder of `+`~~ done (ADR 0159, hamza 2026-11-23: "yes, build it now",
      [nobinder](gauntlet/results/nobinder-2026-11-23.md)): a binder of a symbol of Σ_L refused, the
      module rule's law for binders; `fn(`if`)` had compiled to `return 7`;
+     ~~Σ_L audited~~ done (ADR 0160, hamza 2026-11-23: "yes, go ahead",
+     [sigma](gauntlet/results/sigma-2026-11-23.md)): `and`, `or`, `not`, `cond` interpreted by
+     nothing, removed; a kept call opaque to the refinement layer;
 1. **the logic, stages 1–3** (ADR 0145, decided L1–L7), each stage a program first and its book
    chapter:
    - ~~a research note~~ done ([logic-research.md](docs/logic-research.md));
@@ -382,7 +385,9 @@ printed 4611686018427388000; a constant outside S is supply, held exactly where 
 result reads it. ~~JavaScript's literal table past its word read rounded~~ refused
 ([hostconst](gauntlet/results/hostconst-2026-11-23.md)): `[9223372036854775807, …]` was Numbers. ~~a binder of a language name capturing its construct~~ refused
 ([nobinder](gauntlet/results/nobinder-2026-11-23.md)): `fn(`if`) { if c { 1 } else { 2 } }(fn(x, a, b) { 7 })`
-compiled to `return 7` whatever c was.
+compiled to `return 7` whatever c was. ~~a kept definition read as the target's operation~~ fixed
+([sigma](gauntlet/results/sigma-2026-11-23.md)): `fn lt(a, b) { a > b }` kept on windows was read as
+`<`, and a table read it guarded compiled and read past the table's end.
 
 **Owed from finished steps** (each named in its result document):
 - split53: every differential case opaque (`// opaque`, inputs unknown at compile time): the
@@ -982,6 +987,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A constant of ℤ is the host's own: Go's package-level `*big.Int` (moved as a copy), the JVM's static `BigInteger`, a BigInt literal, K(ℕ\*)'s numeral in read-only data where only borrowed (the frame rule); fixed limbs keep the spine and a closed term's structure | [0157](docs/decisions/0157-a-constant-of-z-is-the-hosts-own.md) |
 | A claimed λ is a definition with a name of its own: an anonymous `fn` reads a definition's header, and D lifts a claimed one over its free variables (the enclosing definition's parameters keeping their sets), so its domain is an obligation at each application and its result is decided for every argument; at a host's callback the arrow's subsumption by composition; a mode, or a captured place, refused | [0158](docs/decisions/0158-a-claimed-lambda-is-a-definition-with-a-name-of-its-own.md) |
 | No binder binds a symbol of Σ_L: `+` and `if` are operation symbols of the abstract syntax, not variables, so bv(t) ∩ Σ_L = ∅, decided on the reader's tree for every binding operator; defects-2026-10-26's module rule stated for binders, def.md §11 reopened by its own measurement (`fn(`if`)` compiled to `return 7`) | [0159](docs/decisions/0159-no-binder-binds-a-symbol-of-the-languages-signature.md) |
+| Σ_L is the names the language interprets: `and`, `or`, `not`, `cond` removed (J's `&&`, `||`, `!` are D's `if`, no reader emits the names); a kept call is a fresh symbol, reaching the refinement layer as `#call:NAME`, an opaque atom (a kept `lt` had been read as `<`, a read past a table compiled) | [0160](docs/decisions/0160-the-language-signature-is-the-names-the-language-interprets.md) |
 
 ## Build commands
 

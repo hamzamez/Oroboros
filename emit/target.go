@@ -1328,10 +1328,10 @@ func LoadTargetLayers(name string, dirs []string, libDirs ...[]string) (*Target,
 }
 
 // coreNames are the names the LANGUAGE owns. A target may not declare any of
-// them; three are reader sugar that never reaches a target at all, and `if` is
-// injected into every target by addCore.
+// them, and `if` is injected into every target by addCore. The connectives
+// are no names of the language's (ADR 0160): `&&`, `||` and `!` are `if`.
 var coreNames = map[string]bool{
-	"if": true, "and": true, "or": true, "not": true, "cond": true,
+	"if": true,
 	// A range on a TERM. A target may not declare it for the same reason it may
 	// not declare `if`: it is the language's, and the compiler finds what it
 	// means on each host — which here is nothing, since it is erased.

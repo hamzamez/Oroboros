@@ -39,7 +39,7 @@ tested by `core/comment_test.go` and the J reader's tests.
 
 | status | count |
 |---|---:|
-| `specified` — a spec states it | 170 |
+| `specified` — a spec states it | 168 |
 | `recorded` — only research, a result document or code comments | 24 |
 | `reserved` — refused, and specified as owed | 3 |
 | `refused` — an old spelling, refused naming the new one | 11 |
@@ -110,7 +110,7 @@ text), D's output, and the module loader's dispatch.
 |---|---|---|
 | `fn` | specified — the λ, the only binder of the core; J's `fn(x) { e }` | [core-0.md](core-0.md), [state.md](state.md) |
 | `let` | specified — the flat binding form, nested applications; J writes a block, `{ x = e; b }`; injected, and a structural kind | [binding.md](binding.md), [def.md](def.md) |
-| `and`, `or`, `not`, `cond` | specified — sugar for `if`; J's `&&`, `\|\|`, `!` and `case { φ -> a; else -> b }`; `cond` is also a structural kind | [booleans.md](booleans.md) |
+| `and`, `cond` | specified — `and` is the IR's bitwise operation on integers, J's `&` (ADR 0082); `cond` a structural kind, `if`'s. J's connectives `&&`, `\|\|`, `!` and `case { φ -> a; else -> b }` are D's `if` directly, so `or` and `not` are no names of the language's since ADR 0160, nor `and` as a connective, a program's or a target's to define | [booleans.md](booleans.md) |
 | `tuple` | specified — `(fn (k) (k a b …))`, the tuple type, and a binding's left-hand side; J's `(a, b)`, `()` the unit, typed `prod()` | [data.md](data.md) §3.6, [binding.md §5](binding.md) |
 | `when`, `else` | specified — clause words of `loop`, which `match` was sugar for; J's arms `φ -> e` and `else -> e` | [match.md](match.md) |
 | `store` | specified — `store(b, i, v)`, the three-argument `set` on a threaded buffer, a transitional J spelling no corpus file uses and three tests of the core write | [j.md §7](j.md) |

@@ -1054,6 +1054,12 @@ point too, found eleven, four fixed:
      2026-11-23: "yes, build it now"): a symbol of Σ_L is an operation of the abstract syntax, not
      a variable, so no binder binds one, bv(t) ∩ Σ_L = ∅; §2.6 shows the refusal, then a parameter
      of its own name.
+123. **Church's connectives could not be named `not`, `and`, `or`.** §3.10 spelled them `inv`,
+     `conj`, `disj`, `excl`, since the three were in Σ_L, though J writes the language's connectives
+     `!`, `&&`, `||`, which D makes `if` with no name between. Found by hamza reading §3.10. **Fixed**
+     (ADR 0160, sigma-2026-11-23, hamza 2026-11-23: "yes, go ahead"): `and`, `or`, `not`, `cond` are
+     interpreted by nothing and left Σ_L; §3.10 and chapter 5 use the names. The audit found a wrong
+     answer on the way: a kept definition was read as the target's operation of its spelling.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

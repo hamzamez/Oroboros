@@ -53,6 +53,59 @@ type KeepDrop struct {
 
 func (e *KeepDrop) Error() string { return fmt.Sprintf("%s is inlined: %v", e.Name, e.Why) }
 
+// A KEPT CALL IS AN APPLICATION OF A FRESH SYMBOL (ADR 0021, 0113). A
+// definition extends the theory with a new symbol (Shoenfield 1967 §4.6), so a
+// program's `lt` is not the target's `lt`, whatever its spelling. The
+// refinement layer interprets the target's operations and the language's,
+// recognized by name (emit's isOp, which strips a module's qualification), and
+// a kept definition's call stays in the residual under the definition's name:
+// `fn lt(a, b) { a > b }` kept on windows was read as `a < b`, and a table read
+// guarded by it compiled and read past the table's end. Each kept call reaches
+// the refinement layer with its head renamed apart, `#call:lt` (`m.lt` is
+// `#call:m·lt`, since isOp reads a name after its last `.`), a name no
+// operation has and no table either (a `#` starts none). The renamed symbol is
+// registered with the kept function's own entry, its proven contract, so the
+// layer still assumes the definition's Hoare triple at the call (ADR 0113) and
+// reads nothing into its spelling; the emitted term is unchanged.
+func opaqueKeptCalls(tg *emit.Target, t *core.Term, kept []string) *core.Term {
+	if len(kept) == 0 || PlantKeptCallByName {
+		return t
+	}
+	set := make(map[string]bool, len(kept))
+	for _, n := range kept {
+		if _, aliased := tg.Prims[core.KeptCallName(n)]; aliased {
+			set[n] = true
+		}
+	}
+	var walk func(t *core.Term) *core.Term
+	walk = func(t *core.Term) *core.Term {
+		if len(t.Kids) == 0 {
+			return t
+		}
+		kids := make([]*core.Term, len(t.Kids))
+		changed := false
+		for i, k := range t.Kids {
+			kids[i] = walk(k)
+			changed = changed || kids[i] != k
+		}
+		if t.Kind == core.KApp && kids[0].Kind == core.KName && set[kids[0].Name] {
+			kids[0] = core.Name(core.KeptCallName(kids[0].Name))
+			changed = true
+		}
+		if !changed {
+			return t
+		}
+		c := *t
+		c.Kids = kids
+		return &c
+	}
+	return walk(t)
+}
+
+// PlantKeptCallByName hands the refinement layer each kept call under its own
+// name again (TestAKeptCallIsNoOperationOfTheTarget).
+var PlantKeptCallByName bool
+
 // keptOn are the definitions registered as program functions on a target, so
 // a rebuild unregisters them first.
 var keptOn = map[*emit.Target][]string{}
@@ -149,6 +202,17 @@ func Keep(tg *emit.Target, prog *core.Program, env *core.Env, reqs *emit.Require
 			tg.Prims[f.Name] = p
 		}
 		keptNumerals(tg, f)
+		// THE FRESH SYMBOL the refinement layer meets at each call
+		// (opaqueKeptCalls), carrying the kept function's entry
+		for _, k := range []string{n, f.Name} {
+			if p, ok := tg.Prims[k]; ok {
+				a := core.KeptCallName(k)
+				if _, done := tg.Prims[a]; !done {
+					tg.Prims[a] = p
+					keptOn[tg] = append(keptOn[tg], a)
+				}
+			}
+		}
 	}
 	return K, nil
 }

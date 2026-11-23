@@ -26,7 +26,7 @@ go run ./cmd/oro -j -target=tutorial docs/book/code/def/name.oro
 the opaque functions `f`, `g` (one argument) and `h` (two), the opaque values `x()`, `y()`, `z()`,
 and `shout`, which has an effect. A file named `no-…` is meant to be refused; one the reader
 itself refuses ends in `.oro.txt`. `go run docs/book/check.go docs/book/03-def.md` re-runs every
-block. Checked 2026-11-15.
+block. Checked 2026-11-23.
 
 ---
 
@@ -438,7 +438,9 @@ fn() { f(5) }
 
 Nothing warns you when this happens, and that is a decision ([def.md §11](../spec/def.md)): the
 meaning is the same on every target, and a program that shadows by mistake usually fails to type
-check a line later. Prefer distinct names.
+check a line later. Prefer distinct names. The one shadowing that is refused is of a name the
+language owns, `+` or `if`, as §2.6 showed for a parameter: that is no name being shadowed but a
+construct being captured.
 
 The third thing that can supply a name is the target, and there the order runs the other way.
 
@@ -600,6 +602,12 @@ The refusal's second sentence is for a case that has nothing to do with recursio
 fn size(v) { size(v) }
 
 export fn run() { 3 }
+```
+
+<!-- oro tutorial docs/book/code/def/no-size.oro -->
+```
+oro: docs/book/code/def/no-size.oro: size is recursive: it is defined in terms of itself, and recursion is not in the language, since δ unfolds a definition and a cycle has no normal form (ADR 0014). Iteration is `loop` with `again` (ADR 0015).
+  If the self-reference was not deliberate, this definition is shadowing the size you meant.
 ```
 
 That is rarely a recursive `size`. It is a `size` meant to call some *other* `size`, one you
@@ -1047,10 +1055,12 @@ export fn run() { exp(two, two)(g, 0) }
 
 <!-- oro tutorial docs/book/code/def/no-exp.oro -->
 ```
-oro: arity: expects 2 argument(s), given 1, in: fn() { fn(s, z) { s(s(z)) } }
+oro: arity: a function of 2 parameter(s) is applied to 1 argument(s): (fn(s, z) { s(s(z)) })(two)
 ```
 
-Nothing is lost: write the currying yourself, as `S` and `K` do above, and everything works.
+The application it quotes is `n(m)` with both numerals unfolded: `two`, a function of `s` and `z`,
+given `two` alone. Nothing is lost: write the currying yourself, as `S` and `K` do above, and
+everything works.
 Kleene's predecessor, famously the hard one, with curried numerals:
 
 <!-- file docs/book/code/def/pred.oro -->
@@ -1151,14 +1161,16 @@ the target's operations are left. The language's own tuples, variants and tables
 - **A definition with an effect in it is refused**, since copying it would repeat the effect. Make
   it a function, or bind it where it is used.
 - **A file's definitions are a set.** Order does not matter; a name is defined once; there is no
-  overloading, of names or of operators.
+  overloading, of names or of operators. A block's bindings are the opposite, applications one inside
+  the next: a name there is bound only below its line.
 - **Every definition is checked**, used or not.
 - **A parameter or a binding beats the target's own name, which beats a definition.** The last is
   the design: a definition is the fallback for a target that lacks the name.
 - **No definition may mention itself**, directly or round a cycle. An abbreviation that contains
   itself has no end; repetition is `loop`.
-- **Only `export`s reach the host.** Every other definition exists only where it was used, and a
-  definition used twice is code written twice.
+- **Only `export`s reach the host** as functions of their own. Every other definition exists only
+  where it was used, and a definition used twice is code written twice, except where windows keeps
+  a large one as a function, which changes no answer.
 - **Functions and definitions alone can encode booleans, pairs, numbers and lists**, and here the
   encodings cost nothing, because whatever takes one apart is known at compile time.
 

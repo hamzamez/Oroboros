@@ -263,7 +263,9 @@ func TestDiagnosticsUnderABinderKeepTheirNames(t *testing.T) {
 	if strings.Contains(err.Error(), "#") {
 		t.Errorf("diagnostic leaks the internal representation: %v", err)
 	}
-	for _, want := range []string{"fn(n)", "fn(a, b)", "given 1"} {
+	// the application itself, its argument n by the source's name (the
+	// export's binder is opened back, not quoted around it)
+	for _, want := range []string{"(fn(a, b) { h(a, b) })(n)", "applied to 1 argument"} {
 		if !strings.Contains(err.Error(), want) {
 			t.Errorf("error %q does not mention %q", err, want)
 		}
@@ -443,5 +445,37 @@ func TestTheStepLimitQuotesItsRedex(t *testing.T) {
 	PlantFuelInnermost = false
 	if strings.Contains(m, "k(k)") {
 		t.Errorf("with the innermost subterm quoted, the message should not show Ω: %s", m)
+	}
+}
+
+// THE ARITY REFUSAL QUOTES ITS APPLICATION: a function applied to the wrong
+// number of arguments is named by the application, opened back through the
+// binders it was closed under, so its variables have the source's names. It
+// quoted the function alone inside the export's binder, `fn() { fn(a, b) { h(a,
+// b) } }`, no term the program has. PlantArityClosed quotes it so again.
+func TestTheArityRefusalQuotesItsApplication(t *testing.T) {
+	msg := func() string {
+		forms, err := Read("export fn run(x) { fn(a, b) { h(a, x) }(1) }\n")
+		if err != nil {
+			t.Fatal(err)
+		}
+		p, _, err := Load(forms)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = Normalize(p.Defs["run"], testEnv(p, "h"), DefaultFuel)
+		if err == nil {
+			t.Fatal("a function of two parameters applied to one reduced")
+		}
+		return err.Error()
+	}
+	if m := msg(); !strings.Contains(m, "(fn(a, b) { h(a, x) })(1)") || strings.Contains(m, "fn(x) {") {
+		t.Errorf("the refusal should quote the application, x by its name: %s", m)
+	}
+	PlantArityClosed = true
+	m := msg()
+	PlantArityClosed = false
+	if !strings.Contains(m, "fn(x) {") {
+		t.Errorf("with the application quoted closed, the export's binder should show: %s", m)
 	}
 }

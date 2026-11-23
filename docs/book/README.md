@@ -22,7 +22,7 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | 1 | [A tour](01-tour.md) | the map | J; 108 blocks checked 2026-11-23 |
 | | **I. How a program is reduced** | | |
 | 2 | [`fn`](02-fn.md) | β; reduction is compilation | J; 68 blocks checked 2026-11-23 |
-| 3 | [Definitions](03-def.md) | δ; a name is an abbreviation | J; 84 blocks checked 2026-11-23 |
+| 3 | [Definitions](03-def.md) | δ; a name is an abbreviation | J; 85 blocks checked 2026-11-23 |
 | 4 | [Modules](04-modules.md) | where a name lives; the target can supply it | J; 55 blocks checked 2026-11-23 |
 | 5 | [Choice](05-choice.md) | `Bool`, `if`, guards; a known condition keeps one branch | J; 54 blocks checked 2026-11-23 |
 | 6 | [Effects](06-effects.md) | what β may not drop, copy or move; a statement is a binding nobody reads | J; 40 blocks checked 2026-11-23 |
@@ -1060,6 +1060,12 @@ point too, found eleven, four fixed:
      (ADR 0160, sigma-2026-11-23, hamza 2026-11-23: "yes, go ahead"): `and`, `or`, `not`, `cond` are
      interpreted by nothing and left Σ_L; §3.10 and chapter 5 use the names. The audit found a wrong
      answer on the way: a kept definition was read as the target's operation of its spelling.
+124. **The arity refusal quotes a term the program never had.** Chapter 3's exponentiation, `exp(two,
+     two)(g, 0)`, was refused *in: fn() { fn(s, z) { s(s(z)) } }*: the function alone, closed under the
+     export's binder as if it were the export's body, and without the application that failed; §2.8's
+     the same. The species of finding 11. Found auditing chapter 3 (hamza, 2026-11-23: "make sure
+     chapter 3 is up to date"). **Fixed**: the message quotes the application, opened back through its
+     binders so its variables keep the source's names, `(fn(s, z) { s(s(z)) })(two)`.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

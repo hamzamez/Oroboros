@@ -2469,20 +2469,37 @@ func (f *FuelError) reclose(params []string) error {
 
 // ArityError is application to the wrong number of arguments. It carries the
 // term rather than a formatted string so that reclose can put names back.
+// ArityError is a function applied to a number of arguments its parameters
+// are not. App is the application, closed again under each binder it was
+// opened beneath (reclose), Wraps of them: the message opens it back through
+// them, so its variables print with the names the source used, and the term
+// quoted is the application itself. Quoted closed, it was the function alone
+// inside the export's binder, `fn() { fn(a, b) { h(a, b) } }`, no term the
+// program has (the book's chapter 2 §2.8, chapter 3's exponentiation).
 type ArityError struct {
-	Fn          *Term
+	App         *Term
+	Wraps       int
 	Want, Given int
 }
 
+// PlantArityClosed quotes the application closed under its binders again
+// (TestTheArityRefusalQuotesItsApplication).
+var PlantArityClosed bool
+
 func (a *ArityError) Error() string {
-	// The term is printed LAST and introduced as context, because reclose may
-	// have wrapped the offending function in its enclosing binders — which is
-	// what supplies the names. "%s expects N" would then name the wrong λ.
-	return fmt.Sprintf("arity: expects %d argument(s), given %d, in: %s", a.Want, a.Given, ShowTerm(a.Fn))
+	t := a.App
+	for i := 0; i < a.Wraps && t.Kind == KFn && !PlantArityClosed; i++ {
+		t = t.Body()
+	}
+	s := ShowTerm(t)
+	if r := []rune(s); len(r) > 160 {
+		s = string(r[:157]) + "…"
+	}
+	return fmt.Sprintf("arity: a function of %d parameter(s) is applied to %d argument(s): %s", a.Want, a.Given, s)
 }
 
 func (a *ArityError) reclose(params []string) error {
-	return &ArityError{Fn: FnClosed(params, a.Fn), Want: a.Want, Given: a.Given}
+	return &ArityError{App: FnClosed(params, a.App), Wraps: a.Wraps + 1, Want: a.Want, Given: a.Given}
 }
 
 // A recloser carries a term captured mid-reduction. Under a binder, that term's
@@ -2930,7 +2947,7 @@ func normalizeStep(t *Term, e *Env, fuel *int) (*Term, error) {
 
 		if op.Kind == KFn { // β
 			if len(op.Params) != len(args) {
-				return nil, &ArityError{Fn: op, Want: len(op.Params), Given: len(args)}
+				return nil, &ArityError{App: &Term{Kind: KApp, Kids: append([]*Term{op}, args...)}, Want: len(op.Params), Given: len(args)}
 			}
 			// A RECORD ARGUMENT IS ITS COMPONENTS (ADR 0128), the currying
 			// isomorphism at β, as at a let (reduceLet).

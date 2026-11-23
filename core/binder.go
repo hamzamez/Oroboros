@@ -116,6 +116,21 @@ func bv(t Tail, f func(string)) {
 				f(e.Name)
 			}
 		case *Apply:
+			if v, ok := e.Fn.(*Var); ok {
+				switch v.Name {
+				case PatIfMark: // a pattern, then a guard, an expression
+					epat(e.Args[0], root)
+					expr(e.Args[1])
+					return
+				case PatNameMark, PatInMark:
+					if w, ok := e.Args[0].(*Var); ok {
+						f(w.Name)
+					}
+					return
+				case PatLitMark:
+					return
+				}
+			}
 			for _, a := range e.Args {
 				epat(a, false)
 			}

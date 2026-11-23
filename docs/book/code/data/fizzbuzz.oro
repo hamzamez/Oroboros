@@ -1,0 +1,17 @@
+use io
+
+fn fizz(n ∈ 1..100) (String) {
+    case n {
+        x if x % 15 == 0 -> "FizzBuzz"
+        x if x % 5 == 0  -> "Buzz"
+        x if x % 3 == 0  -> "Fizz"
+        _                -> "."
+    }
+}
+
+export fn main() {
+    io.print_line(fizz(30))
+    io.print_line(fizz(10))
+    io.print_line(fizz(9))
+    io.print_line(fizz(7))
+}

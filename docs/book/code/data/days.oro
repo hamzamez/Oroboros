@@ -1,0 +1,20 @@
+use io
+
+fn days(m ∈ 1..12, leap ∈ Bool) (28..31) {
+    case m {
+        2 if leap -> 29
+        2         -> 28
+        4         -> 30
+        6         -> 30
+        9         -> 30
+        11        -> 30
+        x ∈ 1..12 -> 31
+    }
+}
+
+export fn main() {
+    io.print_int(days(2, true))
+    io.print_int(days(2, false))
+    io.print_int(days(4, false))
+    io.print_int(days(12, false))
+}

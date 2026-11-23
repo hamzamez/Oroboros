@@ -119,6 +119,11 @@ func caseForm(t *Term, look ctorLookup) (*Term, error) {
 		return nil, fmt.Errorf("case: every clause is a pattern and a body, so the "+
 			"clause list has an even length; got %d terms", len(rest))
 	}
+	// A PATTERN PAST A TAG AND ITS BINDER is a subset of the scrutinee's set
+	// (ADR 0162, pattern.go).
+	if isPatternCase(rest) {
+		return patternCase(scrut, rest, look)
+	}
 
 	type clause struct {
 		variant string // the pattern's spelling; "" for else

@@ -174,6 +174,9 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
      operator a fresh symbol, a bare use of one not bound, `decimal` a prelude name;
      ~~a local named `fn`~~ done (ADR 0064, [localfn](gauntlet/results/localfn-2026-11-23.md)):
      the block's binding `f = fn(x̄) H { e }`, with f not free in it;
+     ~~a case's patterns~~ done (ADR 0162, hamza 2026-11-23: "go ahead. always mathematical and
+     algebraic", [patterns](gauntlet/results/patterns-2026-11-23.md)): a pattern a subset, the arms
+     a partition, `_`, a literal, `x ∈ S`, a guard; the last arm no test, its coverage proven;
 1. **the logic, stages 1–3** (ADR 0145, decided L1–L7), each stage a program first and its book
    chapter:
    - ~~a research note~~ done ([logic-research.md](docs/logic-research.md));
@@ -399,6 +402,8 @@ compiled to `return 7` whatever c was. ~~a kept definition read as the target's 
 `<`, and a table read it guarded compiled and read past the table's end. ~~a definition captured by
 a representation operator~~ fixed ([apart](gauntlet/results/apart-2026-11-23.md), ADR 0161):
 `fn big_of(x) { x + 1 }` then `decimal(big_of(5))` printed 5 on Go, and a kept `big_mod` crashed windows' limb pass.
+~~a tag inside a tag's pattern read as a binder~~ refused ([patterns](gauntlet/results/patterns-2026-11-23.md), ADR 0162):
+`'full('a)` matched `'full('b)`.
 
 **Owed from finished steps** (each named in its result document):
 - split53: every differential case opaque (`// opaque`, inputs unknown at compile time): the
@@ -574,9 +579,9 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
-- **Provability**: **12,550 of 12,604** integer operations proven inside their target's word, the 54 left
+- **Provability**: **12,652 of 12,706** integer operations proven inside their target's word, the 54 left
   meant to be refused (`examples/int/`, `kara`) or in a case whose `run` takes an unbounded parameter
-  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,590 of 1,892** loops proven to
+  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,599 of 1,901** loops proven to
   terminate (size-change termination; of the 302 left, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 39 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21), among
   them `wc`'s and `wc-nested`'s read loops and fourteen windows `os` cell loops whose progress is a
   count the host returns; 250 are Stein's and popcount's loops over numerals (stein's two on JavaScript proven since pairsel-2026-11-21), whose measures, a
@@ -996,6 +1001,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | No binder binds a symbol of Σ_L: `+` and `if` are operation symbols of the abstract syntax, not variables, so bv(t) ∩ Σ_L = ∅, decided on the reader's tree for every binding operator; defects-2026-10-26's module rule stated for binders, def.md §11 reopened by its own measurement (`fn(`if`)` compiled to `return 7`) | [0159](docs/decisions/0159-no-binder-binds-a-symbol-of-the-languages-signature.md) |
 | Σ_L is the names the language interprets: `and`, `or`, `not`, `cond` removed (J's `&&`, `||`, `!` are D's `if`, no reader emits the names); a kept call is a fresh symbol, reaching the refinement layer as `#call:NAME`, an opaque atom (a kept `lt` had been read as `<`, a read past a table compiled) | [0160](docs/decisions/0160-the-language-signature-is-the-names-the-language-interprets.md) |
 | A program and its target are a colimit over Σ_L: a definition spelled like a representation operator is a fresh symbol (`n#own`), a bare use of one is not bound, `decimal` a prelude name a module may shadow; the target's `▷` stands for what it offers | [0161](docs/decisions/0161-a-program-and-its-target-share-only-the-language.md) |
+| A pattern is a subset of the scrutinee's set and the arms a partition, Dᵢ = Pᵢ ∖ (P₁ ∪ … ∪ Pᵢ₋₁): `_`, a name, a literal, `x ∈ S`, a payload's pattern, a guard; a dead arm refused; the last arm no test, Dₙ ⊆ Pₙ decided or proven | [0162](docs/decisions/0162-a-pattern-is-a-subset-and-the-arms-a-partition.md) |
 
 ## Build commands
 

@@ -73,6 +73,10 @@ examples/callbacks/semilattice.oro go 171
 examples/callbacks/semilattice.oro js 31
 examples/callbacks/semilattice.oro java 109
 examples/callbacks/semilattice.oro windows 125
+examples/case/calendar.oro go 281
+examples/case/calendar.oro js 187
+examples/case/calendar.oro java 218
+examples/case/calendar.oro windows 984
 examples/dot.oro go 234
 examples/dot.oro js 93
 examples/dot.oro java 109
@@ -436,7 +440,7 @@ gauntlet/differential/cases/ascii.oro windows 140
 gauntlet/differential/cases/big-bits.oro go 203
 gauntlet/differential/cases/big-bits.oro js 62
 gauntlet/differential/cases/big-bits.oro java 78
-gauntlet/differential/cases/big-bits.oro windows 47640
+gauntlet/differential/cases/big-bits.oro windows 51298
 gauntlet/differential/cases/big-divmod.oro go 125
 gauntlet/differential/cases/big-divmod.oro js 62
 gauntlet/differential/cases/big-divmod.oro java 62
@@ -496,7 +500,7 @@ gauntlet/differential/cases/big-sqr.oro windows 125
 gauntlet/differential/cases/big-stein.oro go 687
 gauntlet/differential/cases/big-stein.oro js 296
 gauntlet/differential/cases/big-stein.oro java 468
-gauntlet/differential/cases/big-stein.oro windows 43703
+gauntlet/differential/cases/big-stein.oro windows 63273
 gauntlet/differential/cases/big-subdiv.oro go 156
 gauntlet/differential/cases/big-subdiv.oro js 46
 gauntlet/differential/cases/big-subdiv.oro java 46

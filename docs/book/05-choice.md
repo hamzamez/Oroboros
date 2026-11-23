@@ -701,8 +701,9 @@ sign_of =
 fn(n) { case { n < 0 -> -1; 0 < n -> 1; else -> 0 } }
 ```
 
-A `case` can do one more thing, take a value apart by what it *is* and not by a test on it. That
-needs a kind of data this book has not introduced, and is chapter 11.
+A `case` can do one more thing, take a value apart by what it *is* and not by a test on it:
+`case m { 2 -> …; 4 -> …; else -> … }`. That form needs a kind of data this book has not introduced
+and is chapter 11, which also shows it refusing `wrong_order`'s mistake (§11.8).
 
 ## 5.9 An `if` with no `else`
 

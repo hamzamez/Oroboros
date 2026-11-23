@@ -4673,3 +4673,21 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `examples/u128/inz.oro java`
 - compiler output changed — `examples/u128/inz.oro js`
 - compiler output changed — `examples/u128/inz.oro windows`
+
+## 2026-11-23 — on 5a4fa393, with uncommitted changes
+
+**Reason:** ADR 0162: a case's patterns; examples/case/calendar.oro new on four targets, no existing program changed
+
+852 runs: 593 emitted, 259 refused; 12652 of 12706 integer operations bounded, 1599 of 1901 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `examples/case/calendar.oro go`
+- new source — `examples/case/calendar.oro java`
+- new source — `examples/case/calendar.oro js`
+- new source — `examples/case/calendar.oro windows`
+
+2 compile-time entr(ies) corrected, each cleared by a pair:
+
+- `gauntlet/differential/cases/big-bits.oro windows` 47640 → 51298 ms; paired 47828 → 70187 ms, 1.47x
+- `gauntlet/differential/cases/big-stein.oro windows` 43703 → 63273 ms; paired 55156 → 59843 ms, 1.08x

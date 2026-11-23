@@ -235,6 +235,23 @@
 == examples/callbacks/semilattice.oro windows refused
    gen: examples/callbacks/semilattice.oro: in main: `java/Arrays`.anyMatch is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java/Arrays` matched no file on the search path and this target provides no module java/Arrays either, so every name from it is unbound. Check the path.
+== examples/case/calendar.oro go emitted 574292ddfdbaf505b31431b603e6b35db7104c5e156f8381b83af211aa850e5c
+   note: gen-main: 23 of 23 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: gen-main: 3 division(s) became a shift or a mask
+== examples/case/calendar.oro js emitted f13d314153b7e79b5d9217ebf566b214fe0486a086f559afa789ff265c6b7c88
+   note: gen-main: 23 of 23 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: gen-main: 3 division(s) became a shift or a mask
+== examples/case/calendar.oro java emitted fbc6c8c7cdbbf006550279b28e88668ed002afea543f75d4bd837e137f9b0bc6
+   note: gen-main: 23 of 23 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: gen-main: 3 division(s) became a shift or a mask
+== examples/case/calendar.oro windows emitted 99502cf86e8b1eddd055fa8f0d5f5d5cd1a18fdac4da46ab0cab0d55661d5354
+   note: gen-main: 9 of 9 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: 5 definition(s) kept as functions, 0 inlined by their contracts
+   note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: win/print.print-str (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: win/print.print-int (kept): 9 of 9 integer operations bounded; 5 of 5 loop(s) proven terminating
+   note: zeller (kept): 14 of 14 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: days (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/dot.oro go refused
    gen: examples/dot.oro: in `num/vec`.dot: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.

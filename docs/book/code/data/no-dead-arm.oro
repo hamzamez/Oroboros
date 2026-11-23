@@ -1,0 +1,7 @@
+export fn f(n ∈ 0..100) (Int) {
+    case n {
+        x ∈ 0..9 -> 1
+        5        -> 2
+        else     -> 3
+    }
+}

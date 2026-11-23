@@ -1,0 +1,17 @@
+use io
+
+fn describe(v) {
+    case v {
+        'some(0)         -> "zero"
+        'some(d ∈ 1..9)  -> string_of(48 + d)
+        'some(_)         -> "big"
+        'none            -> "nothing"
+    }
+}
+
+export fn main() {
+    io.print_line(describe('some(0)))
+    io.print_line(describe('some(7)))
+    io.print_line(describe('some(70)))
+    io.print_line(describe('none))
+}

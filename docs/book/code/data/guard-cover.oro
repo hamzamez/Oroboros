@@ -1,0 +1,6 @@
+export fn sign(n ∈ -9..9) (Int) {
+    case n {
+        x if x > 0  -> 1
+        x if x <= 0 -> 2
+    }
+}

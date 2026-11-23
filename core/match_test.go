@@ -120,13 +120,13 @@ fn f(s, i) { loop s = s, i = i { s == 0 -> again(1, i); else -> i } }`)
 
 // Float and string patterns are absent because the language has no portable
 // equality, and a float pattern would inherit IEEE's NaN — which is not the
-// equivalence relation a pattern needs. A `case` pattern is a constructor.
+// equivalence relation a pattern needs. An integer or a Boolean literal is a pattern.
 func TestFloatPatternIsRefused(t *testing.T) {
-	mustLoadFail(t, `fn f(a) { case a { 1.5 -> 1; else -> 0 } }`, "a clause pattern is a constructor")
+	mustLoadFail(t, `fn f(a) { case a { 1.5 -> 1; else -> 0 } }`, "is no literal pattern")
 }
 
 func TestStringPatternIsRefused(t *testing.T) {
-	mustLoadFail(t, `fn f(a) { case a { "x" -> 1; else -> 0 } }`, "a clause pattern is a constructor")
+	mustLoadFail(t, `fn f(a) { case a { "x" -> 1; else -> 0 } }`, "is no literal pattern")
 }
 
 // A scrutinee that is a bare NAME becomes the loop variable under that same

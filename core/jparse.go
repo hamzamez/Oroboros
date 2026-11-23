@@ -2032,7 +2032,7 @@ func (p *parser) caseAny() (Tail, error) {
 		if p.accept("else") {
 			pat = &Var{Name: "else"}
 		} else {
-			x, err := p.expr()
+			x, err := p.casePattern()
 			if err != nil {
 				return nil, err
 			}

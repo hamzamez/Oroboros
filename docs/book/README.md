@@ -1080,6 +1080,11 @@ point too, found eleven, four fixed:
      (ADR 0161, [apart](../../gauntlet/results/apart-2026-11-23.md)): a program and its target share
      only Σ_L, so a definition spelled like a representation operator is a fresh symbol, and a bare
      use of one is not bound; §3.7 teaches it.
+127. **A tag inside a tag's pattern was a binder: a wrong answer.** `'full('a)` matched `'full('b)`
+     and took the arm, because D spells a tag and a name alike. Found building ADR 0056's patterns
+     (hamza, 2026-11-23: "go ahead"). **Fixed** (ADR 0162,
+     [patterns](../../gauntlet/results/patterns-2026-11-23.md)): refused, naming the second `case`
+     that does it; §11.8 teaches patterns as subsets, the arms a partition.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

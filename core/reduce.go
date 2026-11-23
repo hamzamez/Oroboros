@@ -3908,6 +3908,25 @@ func freeVars(t *Term) map[string]bool {
 			}
 			walk(t.Body(), inner)
 		default:
+			// A CASE NOT YET EXPANDED binds its patterns' names in its arm
+			if headIs(t, "case") && len(t.Kids) >= 4 && len(t.Kids)%2 == 0 {
+				walk(t.Kids[1], bound)
+				for i := 2; i+1 < len(t.Kids); i += 2 {
+					inner := make(map[string]bool, len(bound)+1)
+					for k := range bound {
+						inner[k] = true
+					}
+					pat := t.Kids[i]
+					if headIs(pat, PatIfMark) {
+						patternNames(pat.Kids[1], inner)
+						walk(pat.Kids[2], inner)
+					} else {
+						patternNames(pat, inner)
+					}
+					walk(t.Kids[i+1], inner)
+				}
+				return
+			}
 			for _, k := range t.Kids {
 				walk(k, bound)
 			}
@@ -3915,6 +3934,20 @@ func freeVars(t *Term) map[string]bool {
 	}
 	walk(t, map[string]bool{})
 	return out
+}
+
+// patternNames adds the names a case's pattern binds to out.
+func patternNames(p *Term, out map[string]bool) {
+	switch {
+	case headIs(p, PatNameMark), headIs(p, PatInMark):
+		out[p.Kids[1].Name] = true
+	case p.Kind == KApp && len(p.Kids) == 2 && !headIs(p, PatLitMark):
+		if p.Kids[1].Kind == KName {
+			out[p.Kids[1].Name] = true
+		} else {
+			patternNames(p.Kids[1], out)
+		}
+	}
 }
 
 // Residual reports names in a normalised term that the target cannot express —

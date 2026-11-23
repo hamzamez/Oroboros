@@ -1,0 +1,64 @@
+// THE GREGORIAN CALENDAR BY PATTERNS. A pattern is a subset of its scrutinee's set
+// and the arms a partition of it (ADR 0162), and two old functions on dates are
+// exactly such partitions.
+//
+// days(m, y) splits 1..12 by a literal per short month, February by the leap rule
+// as a guard, and the rest by `x ∈ 1..12`. The arms cover 1..12, which the compiler
+// proves from m's set, so there is no `else`, and the last arm has no test.
+//
+// Zeller's congruence, from the 1880s: counting January and February as months 13 and 14 of
+// the year before, with K the year of the century and J the century,
+//
+//   h = (d + ⌊13(m + 1)/5⌋ + K + ⌊K/4⌋ + ⌊J/4⌋ + 5J) mod 7,    0 = Saturday.
+//
+// `name` is a function on ℤ/7, seven literals with no `else`: h ∈ 0..6 is zeller's
+// claim, what a remainder by 7 is, so the seventh arm needs no comparison. The
+// program counts the Fridays the 13th from 2000 through 2030 and the days in them.
+
+use io
+
+fn leap(y ∈ 1..9999) (Bool) { y % 4 == 0 && y % 100 != 0 || y % 400 == 0 }
+
+fn days(m ∈ 1..12, y ∈ 1..9999) (28..31) {
+    case m {
+        2 if leap(y) -> 29
+        2 -> 28
+        4 -> 30
+        6 -> 30
+        9 -> 30
+        11 -> 30
+        x ∈ 1..12 -> 31
+    }
+}
+
+fn zeller(y ∈ 2..9999, m ∈ 1..12, d ∈ 1..31) (0..6) {
+    yy = if m < 3 { y - 1 } else { y }
+    mm = if m < 3 { m + 12 } else { m }
+    k = yy % 100
+    j = yy / 100
+    (d + 13 * (mm + 1) / 5 + k + k / 4 + j / 4 + 5 * j) % 7
+}
+
+fn name(h ∈ 0..6) (String) {
+    case h {
+        0 -> "Saturday"
+        1 -> "Sunday"
+        2 -> "Monday"
+        3 -> "Tuesday"
+        4 -> "Wednesday"
+        5 -> "Thursday"
+        6 -> "Friday"
+    }
+}
+
+export fn main() {
+    (fridays, total) = loop t = 0, f = 0, n = 0 {
+        t < 372 -> again(t + 1, f + (if zeller(2000 + t / 12, t % 12 + 1, 13) == 6 { 1 } else { 0 }),
+            n + days(t % 12 + 1, 2000 + t / 12))
+        else -> (f, n)
+    }
+    io.print_int(fridays)
+    io.print_int(total)
+    io.print_line(name(zeller(2026, 11, 23)))
+    io.print_line(name(zeller(1582, 10, 15)))
+}

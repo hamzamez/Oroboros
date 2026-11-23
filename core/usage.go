@@ -139,36 +139,18 @@ func (u *UsageEnv) Of(x string, t Tail, outer bool) Usage {
 	case *Cond:
 		return u.cond(x, t.Arms, outer)
 	case *Case:
-		v := u.Of(x, t.Scrut, outer)
-		var arms Usage
+		pats, bodies := make([]Expr, len(t.Arms)), make([]Tail, len(t.Arms))
 		for i, a := range t.Arms {
-			au := unused
-			if !patBinds(a.Pat, x) {
-				au = u.Of(x, a.Body, outer)
-			}
-			if i == 0 {
-				arms = au
-			} else {
-				arms = arms.Join(au)
-			}
+			pats[i], bodies[i] = a.Pat, a.Body
 		}
-		return v.Plus(arms)
+		return u.Of(x, t.Scrut, outer).Plus(u.arms(x, pats, bodies, outer))
 	case *TCase:
 		// The eliminator's arms are additive, as a Case's are, and each a tail.
-		v := u.Of(x, t.Scrut, outer)
-		var arms Usage
+		pats, bodies := make([]Expr, len(t.Arms)), make([]Tail, len(t.Arms))
 		for i, a := range t.Arms {
-			au := unused
-			if !patBinds(a.Pat, x) {
-				au = u.Of(x, a.Body, outer)
-			}
-			if i == 0 {
-				arms = au
-			} else {
-				arms = arms.Join(au)
-			}
+			pats[i], bodies[i] = a.Pat, a.Body
 		}
-		return v.Plus(arms)
+		return u.Of(x, t.Scrut, outer).Plus(u.arms(x, pats, bodies, outer))
 	case *Monad:
 		return u.monad(x, t.Form, t.Items, t.Body, outer)
 	case *TMonad:
@@ -392,10 +374,51 @@ func patBinds(p Expr, x string) bool {
 	if !ok {
 		return false
 	}
+	if v, ok := a.Fn.(*Var); ok {
+		switch v.Name {
+		case PatIfMark:
+			return patBinds(a.Args[0], x)
+		case PatLitMark:
+			return false
+		case PatNameMark, PatInMark:
+			w, ok := a.Args[0].(*Var)
+			return ok && w.Name == x
+		}
+	}
 	for _, k := range a.Args {
 		if v, ok := k.(*Var); ok && v.Name == x {
 			return true
 		}
+		if patBinds(k, x) {
+			return true
+		}
 	}
 	return false
+}
+
+// arms is a case's arms' usage of x. The path that takes arm i has run the guards
+// above it whose patterns matched, which it may or may not have (unused ⊔ gⱼ), and
+// arm i's own guard, then its body. The last arm's guard is proven and not run
+// (ADR 0162). With no guard this is the join of the bodies.
+func (u *UsageEnv) arms(x string, pats []Expr, bodies []Tail, outer bool) Usage {
+	var out, before Usage
+	for i, p := range pats {
+		au, g := unused, unused
+		if !patBinds(p, x) {
+			au = u.Of(x, bodies[i], outer)
+			if a, ok := p.(*Apply); ok && i < len(pats)-1 {
+				if v, ok := a.Fn.(*Var); ok && v.Name == PatIfMark {
+					g = u.Of(x, a.Args[1], outer)
+				}
+			}
+		}
+		path := before.Plus(g).Plus(au)
+		if i == 0 {
+			out = path
+		} else {
+			out = out.Join(path)
+		}
+		before = before.Plus(unused.Join(g))
+	}
+	return out
 }

@@ -396,7 +396,7 @@ export fn stop(n ∈ 0..2) (Bool) {
 gen: docs/book/code/data/no-dead.oro: stop: case on light: every variant is matched, so `else` is dead code — remove it
 ```
 
-Look again at the Go for `partial.oro`: `v0 == 0`. There is no light in it. That is 10.8.
+Look again at the Go for `partial.oro`: `v0 == 0`. There is no light in it. That is 11.9.
 
 ---
 
@@ -543,7 +543,246 @@ same shape with a reason attached to the "nothing".
 
 ---
 
-## 11.8 Where did the variant go?
+## 11.8 A pattern is a set
+
+So far a pattern has been a tag. An integer has no tags, and yet the oldest choice in programming
+is a choice on a number. How many days has a month?
+
+<!-- file docs/book/code/data/days.oro -->
+```go
+use io
+
+fn days(m ∈ 1..12, leap ∈ Bool) (28..31) {
+    case m {
+        2 if leap -> 29
+        2         -> 28
+        4         -> 30
+        6         -> 30
+        9         -> 30
+        11        -> 30
+        x ∈ 1..12 -> 31
+    }
+}
+
+export fn main() {
+    io.print_int(days(2, true))
+    io.print_int(days(2, false))
+    io.print_int(days(4, false))
+    io.print_int(days(12, false))
+}
+```
+
+<!-- run go docs/book/code/data/days.oro -->
+```
+29
+28
+30
+31
+```
+
+Every form on the left of an arrow **names a subset of the value's set**:
+
+| pattern | the values it matches | |
+|---|---|---|
+| `_` | all of them | binds nothing |
+| `x` | all of them | calls the value `x` |
+| `2` | {2} | an integer or `true`/`false` |
+| `x ∈ 1..12` | those in the range | and `x` is known to be in it |
+| `'c(p)` | the tag `c`, with a payload `p` matches | `p` is one of the four above |
+| `p if φ` | those `p` matches where `φ` is true | a *guard* |
+
+Arms are tried from the top, so an arm receives what its pattern matches **minus everything the
+arms above took**. In `days`, the third line's `2` means *February in a year that is not leap*
+without saying so, and the last line's `x ∈ 1..12` means *the seven long months*. Written as sets,
+the arms cut the value's set into disjoint pieces, a **partition**, and a `case` is a function
+defined piece by piece. Two questions decide whether that definition is any good, and the compiler
+answers both.
+
+**Do the pieces cover the set?** This `case` has no `else`, and three arms for seven remainders:
+
+<!-- file docs/book/code/data/no-cover.oro -->
+```go
+export fn name(n ∈ 0..1000) (Int) {
+    case n % 7 {
+        0 -> 10
+        1 -> 20
+        5 -> 30
+    }
+}
+```
+
+<!-- gen go docs/book/code/data/no-cover.oro -->
+```
+gen: data-name: a case is not proven exhaustive: what its other arms leave is not inside its last arm: the value == 5 does not follow
+…
+  The last arm has no test, so the arms must cover the value (ADR 0162). Add the missing arm, an `else`, or narrow the value's set.
+```
+
+Write all seven and it compiles, with no `else`, because a remainder by 7 *is* one of 0 to 6. Look
+at what it compiles to:
+
+<!-- file docs/book/code/data/mod7.oro -->
+```go
+export fn name(n ∈ 0..1000) (Int) {
+    case n % 7 {
+        0 -> 10
+        1 -> 20
+        2 -> 30
+        3 -> 40
+        4 -> 50
+        5 -> 60
+        6 -> 70
+    }
+}
+```
+
+<!-- gen go docs/book/code/data/mod7.oro -->
+```go
+…
+    v37 := (v10 == 5)
+    if v37 {
+        return 60
+    }
+    return 70
+}
+```
+
+There are six comparisons for seven arms. The last arm has no test, because the compiler has
+proved that nothing else can arrive there: not 0, not 1, …, not 5, and between 0 and 6. A `switch`
+in C with no `default` would have run off the end for a value you forgot. Here the forgotten value
+is a refusal, and the one you did not forget costs nothing.
+
+**Does every piece have something in it?** An arm whose values were all taken above it can never
+run, and it is nearly always a mistake:
+
+<!-- file docs/book/code/data/no-dead-arm.oro -->
+```go
+export fn f(n ∈ 0..100) (Int) {
+    case n {
+        x ∈ 0..9 -> 1
+        5        -> 2
+        else     -> 3
+    }
+}
+```
+
+<!-- gen go docs/book/code/data/no-dead-arm.oro -->
+```
+gen: docs/book/code/data/no-dead-arm.oro: f: case: the arm 5 can never be chosen: every value it matches is taken by the arms above it
+```
+
+This is the warning chapter 5's `wrong_order` could not get. There the guards were arbitrary
+conditions. Here the patterns are sets, and "is this one inside the union of those" is a question
+with an answer.
+
+### Guards
+
+A guard is any condition, so it can say what a set cannot. Here is the old interview question, as
+a partition of 1..100:
+
+<!-- file docs/book/code/data/fizzbuzz.oro -->
+```go
+use io
+
+fn fizz(n ∈ 1..100) (String) {
+    case n {
+        x if x % 15 == 0 -> "FizzBuzz"
+        x if x % 5 == 0  -> "Buzz"
+        x if x % 3 == 0  -> "Fizz"
+        _                -> "."
+    }
+}
+
+export fn main() {
+    io.print_line(fizz(30))
+    io.print_line(fizz(10))
+    io.print_line(fizz(9))
+    io.print_line(fizz(7))
+}
+```
+
+<!-- run go docs/book/code/data/fizzbuzz.oro -->
+```
+FizzBuzz
+Buzz
+Fizz
+.
+```
+
+An arm with a guard takes only some of its pattern's values, so by itself it covers nothing for
+certain. Two guards can cover something together, and that is a claim about arithmetic, which the
+logic of chapter 17 decides. These two leave out 0:
+
+<!-- file docs/book/code/data/no-guard-cover.oro -->
+```go
+export fn sign(n ∈ -9..9) (Int) {
+    case n {
+        x if x > 0 -> 1
+        x if x < 0 -> 2
+    }
+}
+```
+
+<!-- gen go docs/book/code/data/no-guard-cover.oro -->
+```
+gen: data-sign: a case is not proven exhaustive: what its other arms leave is not inside its last arm: n < 0 does not follow
+…
+```
+
+and these two do not:
+
+<!-- file docs/book/code/data/guard-cover.oro -->
+```go
+export fn sign(n ∈ -9..9) (Int) {
+    case n {
+        x if x > 0  -> 1
+        x if x <= 0 -> 2
+    }
+}
+```
+
+### Inside a tag
+
+A tag's payload takes the same patterns, so the cases of an `'some` can be told apart in one
+`case`:
+
+<!-- file docs/book/code/data/payloads.oro -->
+```go
+use io
+
+fn describe(v) {
+    case v {
+        'some(0)         -> "zero"
+        'some(d ∈ 1..9)  -> string_of(48 + d)
+        'some(_)         -> "big"
+        'none            -> "nothing"
+    }
+}
+
+export fn main() {
+    io.print_line(describe('some(0)))
+    io.print_line(describe('some(7)))
+    io.print_line(describe('some(70)))
+    io.print_line(describe('none))
+}
+```
+
+<!-- run go docs/book/code/data/payloads.oro -->
+```
+zero
+7
+big
+nothing
+```
+
+Matching a value by its shape came from Rod Burstall's languages NPL (1977) and Hope (1980), and
+went from there into ML, Haskell and Rust. The two questions above are the ones Luc Maranget
+studied under the names *exhaustiveness* and *usefulness* (*Warnings for pattern matching*, 2007).
+Here they are ordinary questions about sets, because a type already is one.
+
+---
+
+## 11.9 Where did the variant go?
 
 Three times now the emitted code has had no trace of a variant in it. Here it is on purpose.
 
@@ -590,7 +829,7 @@ straight apart. Nobody knows while compiling which shape it will be. And still n
 ever built: the Go tests `n` and goes directly to the right formula.
 
 The reason is one law, the same one that moved a tuple pattern into the branches of an `if`
-in 10.3:
+in 11.3:
 
 > **A `case` applied to a choice is a choice between `case`s.**
 
@@ -635,10 +874,10 @@ func DataCode(v0 int) int {
 ```
 
 A light inside a maybe, two `case`s deep, and the residue is two comparisons of `n`. The
-`'amber` arm had to be written (10.5) and costs nothing: `signal` never makes an amber, so no
+`'amber` arm had to be written (11.5) and costs nothing: `signal` never makes an amber, so no
 path reaches it.
 
-`digit_of` from 10.7 compiles the same way:
+`digit_of` from 11.7 compiles the same way:
 
 <!-- file docs/book/code/data/value.oro -->
 ```go
@@ -669,7 +908,7 @@ where `c` is between 48 and 57.
 
 ---
 
-## 11.9 At the program's edge
+## 11.10 At the program's edge
 
 Inside a program a variant dissolves. It has to become something real in one place: when an
 exported function *returns* one, because the caller is not our program and cannot be reduced.
@@ -736,11 +975,11 @@ have the caller look at the error first. That is a variant spelled as a tuple: t
 where the rule "exactly one of them means something" lives in the programmer's head. Here the
 rule is in the declaration, and the tuple is what the compiler emits to honour it.
 
-On JavaScript the same three functions return `{f0: …, f1: …}`, as 10.2's tuples did.
+On JavaScript the same three functions return `{f0: …, f1: …}`, as 11.2's tuples did.
 
 ---
 
-## 11.10 Why they are called products and sums
+## 11.11 Why they are called products and sums
 
 Count values.
 
@@ -779,7 +1018,7 @@ is its `case`. Chapter 5 was this chapter with two cases and no payloads.
 
 ---
 
-## 11.11 What is not here
+## 11.12 What is not here
 
 **A variant cannot contain itself.**
 
@@ -799,6 +1038,33 @@ A list, a tree, a document: anything of unbounded size is a *table* here, and a 
 another node is a position in that table. Chapter 14 builds one. It is the layout a careful C
 programmer chooses for speed anyway (everything in one block of memory, no chasing pointers),
 and it keeps the promise that a variant is a tag and a few slots.
+
+**A tag inside a tag's pattern is not built.** A payload's pattern is a name, `_`, a literal or
+`x ∈ S`:
+
+<!-- file docs/book/code/data/no-tag-in-tag.oro.txt -->
+```go
+set Kind = 'a ∪ 'b
+set Box = 'full(Kind) ∪ 'nothing
+
+fn f(x) {
+    case x {
+        'full('a) -> 1
+        else      -> 2
+    }
+}
+
+export fn run() { f('full('b)) }
+```
+
+<!-- gen go docs/book/code/data/no-tag-in-tag.oro.txt -->
+```
+gen: docs/book/code/data/no-tag-in-tag.oro.txt: line 6: a tag inside a tag's pattern is not built: a payload's pattern is a name, `_`, a literal or `x ∈ S`. Bind the payload and take it apart with a second case, `'c(k) -> case k { … }`
+```
+
+A tuple pattern in a `case` is not built either: bind the tuple and choose on its parts. And where
+the last arm of a `case` jumps with `again`, and only a proof could show the arms cover the value,
+write that arm as `else`.
 
 **A variant has at least two cases.** One case is just what it carries:
 
@@ -860,7 +1126,7 @@ or a `'none` of their own, and the qualified tag says which is meant.
 
 ---
 
-## 11.12 What other languages do
+## 11.13 What other languages do
 
 | | "and" | "or" | must a choice cover every case? | "nothing" |
 |---|---|---|---|---|
@@ -875,7 +1141,7 @@ or a `'none` of their own, and the qualified tag says which is meant.
 Rust is the nearest again: its `enum` and `match` are this chapter, and `Option<T>` is
 `'some`/`'none`. The difference is in what remains afterwards. Rust lays an `enum` out in
 memory, a tag and a union of the payloads. Here it has no layout inside the program at all
-and is reduced away, at the price of the restrictions in 10.11: no recursion, one payload,
+and is reduced away, at the price of the restrictions in 11.12: no recursion, one payload,
 and nothing stored except in tables.
 
 C has every ingredient and none of the guarantees: an `enum` for the tag, a `union` for the
@@ -896,6 +1162,9 @@ payloads, and a comment asking you to check the tag before reading the union.
 - **`case v { 'circle(r) -> …; … }` asks which case it is** and names what it carries, in that
   arm only.
 - **A `case` must cover every tag**, or say `else`. An unreachable `else` is refused too.
+- **A pattern is a set**: `_`, a name, a literal, `x ∈ S`, a tag with one of those inside, any of
+  them with a guard `if φ`. The arms partition the value's set: they must cover it, proven if
+  need be, and an arm whose values are all taken above it is refused.
 - **`Maybe(T)`-shaped variants replace `null`.** The ready-made one is `'some(v)` and `'none`.
 - **A `case` applied to a choice is a choice between `case`s**, so a variant made and taken
   apart inside the program leaves only the test that chose it.

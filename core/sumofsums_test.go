@@ -40,7 +40,7 @@ func reduceWith(t *testing.T, src, export string, prims ...string) string {
 const sumOfSums = "use go\nset Result(T, E) = 'ok(T) ∪ 'err(E)\nset Kind = 'small ∪ 'big\nfn g(n) { if go.`>`(5, n) { 'ok(n) } else { 'err(if go.`>`(10, n) { 'small } else { 'big }) } }"
 
 func TestASumOfSumsReducesWithPureArms(t *testing.T) {
-	got := reduceWith(t, sumOfSums+`fn f(n) { case g(n) { ok(v) -> v; err(k) -> case k { small -> 1000; big -> 2000 } } }`,
+	got := reduceWith(t, sumOfSums+`fn f(n) { case g(n) { ok(v) -> v; err(k) -> case k { 'small -> 1000; 'big -> 2000 } } }`,
 		"f", "go.>", "if", "=")
 	want := "(fn (n) (if (go.> 5 n) n (if (go.> 10 n) 1000 2000)))"
 	if got != want {
@@ -52,7 +52,7 @@ func TestASumOfSumsReducesWithArmsThatHaveEffects(t *testing.T) {
 	got := reduceWith(t, sumOfSums+`fn f(n) {
     case g(n) {
         ok(v) -> go.print(v)
-        err(k) -> case k { small -> go.print(1); big -> go.print(2) }
+        err(k) -> case k { 'small -> go.print(1); 'big -> go.print(2) }
     }
 }`,
 		"f", "go.>", "if", "=", "!go.print")

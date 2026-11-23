@@ -1,0 +1,84 @@
+# 0162 — A pattern is a subset, the arms a partition, and the last arm is earned
+
+Date: 2026-11-23
+Status: Accepted (hamza, 2026-11-23: "go ahead. always mathematical and algebraic", on building ADR
+0056's patterns as one step). Builds ADR 0056 item 2's `p ⟨if φ⟩ → body` for `case`. Built the same day
+([patterns](../../gauntlet/results/patterns-2026-11-23.md)).
+
+## Context
+
+j.md's grammar has had `_`, a literal, `x ∈ S` and a guard since 2026-10-16, and the compiler refused
+all four: a pattern was a tag with one binder. Measuring them found a wrong answer:
+
+```
+set Kind = 'a ∪ 'b
+set Box = 'full(Kind) ∪ 'nothing
+fn f(x) { case x { 'full('a) -> 1; 'nothing -> 2 } }
+… f('full('b))                                          // printed 1
+```
+
+D spells a tag and a name alike, so the inner `'a` was a **binder named `a`** and the arm matched every
+`'full`.
+
+## The law
+
+Types are sets (ADR 0049), so a pattern denotes a subset of the scrutinee's set S:
+
+    ⟦_⟧ = ⟦x⟧ = S    ⟦c⟧ = {c}    ⟦x ∈ T⟧ = S ∩ T    ⟦'c(p)⟧ = ι_c(⟦p⟧)    ⟦p if φ⟧ = {v ∈ ⟦p⟧ : φ(v)}
+
+the last being Zermelo's separation. Arms are tried in order, so arm i receives
+
+    Dᵢ = Pᵢ ∖ (P₁ ∪ … ∪ Pᵢ₋₁).
+
+The Dᵢ are pairwise disjoint by construction, and the `case` is a total function on S exactly when
+they cover it. An arm means something exactly when Dᵢ ≠ ∅. These are Maranget's *exhaustiveness* and
+*usefulness* (*Warnings for pattern matching*, JFP 2007), here in the Boolean algebra the types are.
+
+**The last arm carries no test**, as a variant's always has (`expandCase`). What earns it is
+
+    Dₙ ⊆ Pₙ,   equivalently   P₁ ∪ … ∪ Pₙ ⊇ S,
+
+and that is a sequent the logic already decides: Pₙ, under the path's facts, which are the negations
+of the arms above it (ADR 0145).
+
+## Decision
+
+1. **The forms**: `_`, a name, an integer or Boolean literal, `x ∈ S` for S a range or a ∪, ∩ or ∖ of
+   ranges, a tag with one of those on its payload, and any of them under `if φ`. Each test is χ, the
+   set's characteristic function, χ_{a..b}(v) = a ≤ v ∧ v ≤ b, so a backend sees `if` and comparisons
+   and nothing new. A case with none of these keeps its elimination and its emitted text.
+2. **Coverage where the patterns decide it** (`decideArms`): the patterns with constant ends are
+   regions, finite unions of intervals of ℤ per variant, and P ⊆ Q is decided on them.
+3. **Coverage where they do not is an obligation at the last arm**, `(#reqw CaseCoverDef Pₙ body)`,
+   an assertion: proven from the facts there or the program is refused, and in Γ after it. On a
+   variant it is (⋁ⱼ t = j) ⇒ Pₙ, the tag being one of the declaration's because a variant is closed.
+   So `case n % 7 { 0 -> … 6 -> … }` needs no `else`, and six comparisons are emitted for seven arms.
+   `PlantCaseCoverDropped` is its fault: a value no arm matches runs the last arm.
+4. **An arm whose values are all taken above it is refused** (Dᵢ = ∅ on the regions).
+5. **A tag inside a tag's pattern is refused**, by the tokens, which still tell a tag from a name.
+   `PlantNestedTagBinds` restores the wrong answer.
+6. **A name in a variant's case binds the whole value**, rebuilt from its tag and slots by the
+   product's η.
+
+## Why not
+
+- **Require `else` on every case with a literal** (C's `default`, Go's `switch`). It would leave a
+  missing arm invisible and the last comparison paid. `else` is what a programmer writes when the
+  remainder is meant; a proof is what says the remainder is empty.
+- **Keep the last arm's test and trap when it fails.** A residual test for a case proven impossible,
+  and a run-time failure where a compile-time refusal is available (ADR 0019's bounded default).
+- **Decide coverage in the patterns alone.** Whether 0..6 covers `n % 7` depends on the scrutinee's
+  facts, which Load does not have and the logic does.
+- **Refuse an arm unreachable under the scrutinee's facts.** A definition is inlined at each call, and
+  at a literal argument every arm but one is unreachable. Only P ⊆ ∪Pⱼ, true of every call, is refused.
+- **A decision tree by tag** (Maranget 2008). It copies a catch-all's body into each tag's branch for a
+  saving no measurement has asked for. The arms stay a chain in written order.
+- **Literal patterns on strings and numbers.** The language has equality on integers and Booleans
+  only (book §5.7), and an F64's NaN is no equivalence.
+
+## Consequences
+
+- The book's §11.8 teaches the law on `days`, ℤ/7, FizzBuzz and a payload's patterns; chapter 11's
+  later sections move down one.
+- **Not built**: a tag inside a tag's pattern; a tuple pattern in a `case`; an obligation before a
+  jump, so a last arm that jumps and needs a proof is written `else`; loop-arm patterns.

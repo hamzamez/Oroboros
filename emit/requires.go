@@ -371,12 +371,22 @@ func (f requireFail) message(n int) string {
 	case f.param == "where" && f.literal && f.def == core.AssertDef:
 		fmt.Fprintf(&b, "an `assert` is false: %s", f.arg)
 		return b.String()
+	case f.param == "where" && f.literal && f.def == core.CaseCoverDef:
+		fmt.Fprintf(&b, "a case has no arm for its value: its last arm's pattern is false of it: %s\n"+
+			"  Add the arm, or an `else`.", core.ShowCaseCover(f.arg))
+		return b.String()
 	case f.param == "where" && f.literal:
 		fmt.Fprintf(&b, "%s's `where` is false at a call: %s", f.def, f.arg)
 	case f.param == "where" && strings.HasPrefix(f.def, "the claim "):
 		fmt.Fprintf(&b, "%s is not proven: %s does not follow\n  known: %s\n"+
 			"  A binder's claim, `b ∈ S = e`, is an obligation: proven of e, or the program is refused\n"+
 			"  (ADR 0049). Prove it — narrow what e comes from — or drop the claim.", f.def, f.arg, f.known)
+		return b.String()
+	case f.param == "where" && f.def == core.CaseCoverDef:
+		fmt.Fprintf(&b, "a case is not proven exhaustive: what its other arms leave is not inside its last arm: %s "+
+			"does not follow\n  known: %s\n"+
+			"  The last arm has no test, so the arms must cover the value (ADR 0162). Add the missing arm, an "+
+			"`else`, or narrow the value's set.", core.ShowCaseCover(f.arg), core.ShowCaseCover(f.known))
 		return b.String()
 	case f.param == "where" && f.def == core.AssertDef:
 		fmt.Fprintf(&b, "an `assert` does not follow at its point: %s\n  known: %s\n"+
@@ -795,7 +805,7 @@ func (r *refiner) requireMark(t *core.Term, f *facts) error {
 			// ≤ 0, is no linear term there; the Omega test's constants are
 			// exact (presburger.Lin), so the logic decides it before the
 			// program is refused (PlantObligationLinearOnly)
-			return r.proveCond(cond, g) || (t.Kids[1].Str == ClaimFormulaDef || t.Kids[1].Str == core.AssertDef ||
+			return r.proveCond(cond, g) || (t.Kids[1].Str == ClaimFormulaDef || core.IsAssertion(t.Kids[1].Str) ||
 				!PlantObligationLinearOnly && arithClaim(cond)) && r.formulaHolds(cond, g)
 		}
 		if r.requires != nil && !proved() {
@@ -808,7 +818,7 @@ func (r *refiner) requireMark(t *core.Term, f *facts) error {
 		}
 		// AN ASSERTION JOINS Γ after its point (spec/abstract.md §7):
 		// 𝒪_Γ(assert(φ; e)) = {Γ ⊢ φ} ∪ 𝒪_{Γ, φ}(e)
-		if t.Kids[1].Str == core.AssertDef {
+		if core.IsAssertion(t.Kids[1].Str) {
 			h := f.clone()
 			assume(h, cond)
 			return r.walk(t.Kids[3], h)

@@ -2,6 +2,7 @@ package core
 
 import (
 	"fmt"
+	"reflect"
 	"sort"
 	"strings"
 )
@@ -125,6 +126,10 @@ func (d *desugarer) liftClaimed(owner string, root *Lam, t *Term) (*Term, []*Ter
 					}
 				}
 				name := fmt.Sprintf("%s%s%d", owner, lambdaMark, lam.Line)
+				if lam.Self != "" {
+					// a local named λ's definition keeps its name for messages
+					name += "_" + lam.Self
+				}
 				for k := 2; taken[name]; k++ {
 					name = fmt.Sprintf("%s%s%d_%d", owner, lambdaMark, lam.Line, k)
 				}
@@ -210,8 +215,65 @@ func showLifted(n string) (string, bool) {
 	if i < 0 {
 		return "", false
 	}
-	line, _, _ := strings.Cut(n[i+len(lambdaMark):], "_")
+	line, rest, _ := strings.Cut(n[i+len(lambdaMark):], "_")
+	if self, _, _ := strings.Cut(rest, "_"); self != "" && strings.Trim(self, "0123456789") != "" {
+		return Spell(self) + ", the function at line " + line, true
+	}
 	return "the λ at line " + line, true
+}
+
+// PlantLocalSelfMention lets a local named λ mention its own name, which then
+// means whatever that name meant above it: `fn f(n) { f(n) * 2 }` beside a
+// top-level f compiles and calls the outer one.
+var PlantLocalSelfMention bool
+
+// noLocalRecursion is a local named λ's premise. `fn f(x̄) { e }` in a block is
+// the binding f = fn(x̄) { e } only when f ∉ FV(fn(x̄) { e }): a let's bound name
+// is not in scope in its value, so a mention of f there would be some earlier f,
+// where the form says a definition, which by ADR 0014 may not mention itself.
+// The binding form states the other reading, and is how to wrap an earlier f.
+func (d *desugarer) noLocalRecursion(decls []Decl) error {
+	var err error
+	var walk func(v reflect.Value)
+	walk = func(v reflect.Value) {
+		if err != nil || !v.IsValid() {
+			return
+		}
+		switch v.Kind() {
+		case reflect.Interface, reflect.Pointer:
+			if v.IsNil() {
+				return
+			}
+			if l, ok := v.Interface().(*Lam); ok && l.Self != "" && !PlantLocalSelfMention && freeVars(d.term(l))[l.Self] {
+				n := Spell(l.Self)
+				err = fmt.Errorf("line %d: %s is recursive: it is defined in terms of itself, and recursion is "+
+					"not in the language, since δ unfolds a definition and a cycle has no normal form (ADR 0014). "+
+					"Iteration is `loop` with `again` (ADR 0015).\n  To call an earlier %s from a new one, bind "+
+					"it: `%s = fn(…) { … }`", l.Line, n, n, n)
+				return
+			}
+			walk(v.Elem())
+		case reflect.Struct:
+			for i := 0; i < v.NumField(); i++ {
+				if v.Type().Field(i).IsExported() {
+					walk(v.Field(i))
+				}
+			}
+		case reflect.Slice:
+			for i := 0; i < v.Len(); i++ {
+				walk(v.Index(i))
+			}
+		}
+	}
+	for _, dc := range decls {
+		switch dc := dc.(type) {
+		case *DefDecl:
+			walk(reflect.ValueOf(dc.Value))
+		case *TermDecl:
+			walk(reflect.ValueOf(dc.E))
+		}
+	}
+	return err
 }
 
 // ShowLifted is a definition's name as a refusal writes it: a lifted λ's as

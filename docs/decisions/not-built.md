@@ -44,7 +44,6 @@ and built; what remains is j.md's not-built column.
 | [0062](0062-a-header-is-a-membership-statement-and-the-logic-has-three-definitions.md) | `spec` and `lemma` | **plan**, item 4 (ADR 0145 stages 4–6) |
 | [0063](0063-a-type-is-a-static-value-and-instantiation-is-application.md), [0066](0066-a-definition-over-sets-is-a-lambda-returning-a-lambda.md) | static argument inference (0063 item 7, 0066 item 2); a ⊆-binder in a program (built in a target's host declaration only) | **trigger**: "waits for a program that calls such a declaration" (0063) |
 | [0066](0066-a-definition-over-sets-is-a-lambda-returning-a-lambda.md) | the arrow as a binder's set, `cmp ∈ fn(a ∈ S, b ∈ S) (Int)` (item 4); `x'` in a program's `ensure` (item 7: read, then refused); a pipe | **trigger**; the arrow also blocks [0072](0072-a-declared-result-is-a-claim-decided-at-its-definition.md)'s result claim of a function-valued definition |
-| [0064](0064-a-file-is-a-theory-and-a-declaration-is-a-header-and-one-body.md) | a local *named* `fn` inside a block (the book's §2.12 shows it refused) | **trigger** |
 | [0067](0067-the-lexical-level.md) | §1.4's reservation: a word a keyword only where the grammar takes it (`spec`, `set`, `map`, `export` still accepted as names elsewhere) | **trigger** |
 | [0068](0068-j-is-the-surface.md) | print_J, the lossless printer (it was the translator's and went with it) | **trigger**: a tool that rewrites source |
 

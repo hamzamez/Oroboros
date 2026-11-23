@@ -1,0 +1,5 @@
+export fn run() {
+    fn first(n) { second(n) }
+    fn second(n) { n }
+    first(1)
+}

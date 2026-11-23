@@ -59,6 +59,10 @@ type Lam struct {
 	// program order. The λ's value is then these buffers first, then the body's.
 	// Only a rendering in program order builds one; today's notation threads.
 	Borrows []string
+	// Self is the name of a local named λ, `fn f(x) { e }` in a block (ADR 0064):
+	// the binding f = fn(x) { e } with the premise that f is not free in it, a
+	// definition's law (ADR 0014, lamclaim.go's noLocalRecursion).
+	Self string
 }
 
 // Claim is what a λ claims (ADR 0051, D2): each parameter's set, the result's

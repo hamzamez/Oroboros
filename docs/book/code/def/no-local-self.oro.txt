@@ -1,0 +1,6 @@
+fn step(x) { x + 1 }
+
+export fn run() {
+    fn step(n) { step(n) * 2 }
+    step(3)
+}

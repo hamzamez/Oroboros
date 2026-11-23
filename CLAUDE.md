@@ -172,6 +172,8 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
      ahead always mathematical and algebraic", [apart](gauntlet/results/apart-2026-11-23.md)): a
      program and its target are a colimit over Σ_L, a definition spelled like a representation
      operator a fresh symbol, a bare use of one not bound, `decimal` a prelude name;
+     ~~a local named `fn`~~ done (ADR 0064, [localfn](gauntlet/results/localfn-2026-11-23.md)):
+     the block's binding `f = fn(x̄) H { e }`, with f not free in it;
 1. **the logic, stages 1–3** (ADR 0145, decided L1–L7), each stage a program first and its book
    chapter:
    - ~~a research note~~ done ([logic-research.md](docs/logic-research.md));

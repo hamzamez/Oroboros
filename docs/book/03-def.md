@@ -627,6 +627,44 @@ export fn run() { 1 }
 oro: docs/book/code/def/no-cycle.oro: a, b are mutually recursive, and recursion is not in the language, since δ unfolds a definition and a cycle has no normal form (ADR 0014). Iteration is `loop` with `again` (ADR 0015)
 ```
 
+A local function (§2.12) is held to the same rule, though its name could mean something else:
+
+<!-- file docs/book/code/def/no-local-self.oro.txt -->
+```go
+fn step(x) { x + 1 }
+
+export fn run() {
+    fn step(n) { step(n) * 2 }
+    step(3)
+}
+```
+
+<!-- oro tutorial docs/book/code/def/no-local-self.oro.txt -->
+```
+oro: docs/book/code/def/no-local-self.oro.txt: line 4: step is recursive: it is defined in terms of itself, and recursion is not in the language, since δ unfolds a definition and a cycle has no normal form (ADR 0014). Iteration is `loop` with `again` (ADR 0015).
+  To call an earlier step from a new one, bind it: `step = fn(…) { … }`
+```
+
+A binding's name is not in scope in its own value, so this program could have been read as calling
+the outer `step`. Someone reading `fn step` expects a function that calls itself, so that reading
+is refused and the other is spelled out. With `=`, the inner `step` is the earlier one:
+
+<!-- file docs/book/code/def/local-wrap.oro -->
+```go
+fn step(x) { x + 1 }
+
+export fn run() {
+    step = fn(n) { step(n) * 2 }
+    step(3)
+}
+```
+
+<!-- oro tutorial docs/book/code/def/local-wrap.oro -->
+```go
+run =
+fn() { 8 }
+```
+
 There is a second reason, about the hosts. A recursive function emitted as a host function that
 calls itself can go only as deep as that host's stack, and that depth differs by orders of
 magnitude between Go, the JVM and a browser, none of which promises tail calls. One program and

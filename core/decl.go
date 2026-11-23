@@ -72,12 +72,19 @@ func (d *desugarer) placed(decls []Decl) ([]*Term, error) {
 		return nil, err
 	}
 	for _, dc := range decls {
-		switch dc := dc.(type) {
-		case *DefDecl:
-			root, ok := dc.Value.(*Lam)
-			if ok {
+		if dd, ok := dc.(*DefDecl); ok {
+			if root, ok := dd.Value.(*Lam); ok {
 				d.roots[root] = true
 			}
+		}
+	}
+	if err := d.noLocalRecursion(decls); err != nil {
+		return nil, err
+	}
+	for _, dc := range decls {
+		switch dc := dc.(type) {
+		case *DefDecl:
+			root, _ := dc.Value.(*Lam)
 			body, lifted, err := d.liftClaimed(dc.Name, root, d.term(dc.Value))
 			if err != nil {
 				return nil, err

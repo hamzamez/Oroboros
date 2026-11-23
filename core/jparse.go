@@ -16,6 +16,9 @@ import (
 // whose D-image is the same (spec/j.md §7); today's reader is deleted (step 5b).
 
 type parser struct {
+	// localFn is the local named λ whose header is being read, for its refusals
+	localFn string
+
 	// mods are the `module { }` blocks the parser is inside, innermost last:
 	// a block's scope is its braces (j.md §2.1), so its close restores the
 	// enclosing module (book finding 15)
@@ -510,6 +513,9 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 		}
 		mode := ""
 		if p.is("linear") || p.is("inout") {
+			if anon && p.localFn != "" {
+				return nil, p.errorf("`%s` on the parameter %s of the local function %s: a parameter passed as a place is a top-level definition's, `fn f(%s ∈ S %s)`", p.peek().text, Spell(n), Spell(p.localFn), Spell(n), p.peek().text)
+			}
 			if anon {
 				// A MODE IS HOW A PLACE IS PASSED (ADR 0135): an anonymous λ is
 				// applied where it is written or lent to a host, and a borrow
@@ -1004,6 +1010,21 @@ func (p *parser) statement() (stmt, error) {
 		}
 		w, err := p.expr()
 		return stmt{kind: "expect", items: []Expr{pat, v, w}}, err
+	case p.is("fn") && (p.peekN(1).kind == tIdent || p.peekN(1).kind == tQuoted):
+		// A LOCAL NAMED λ (ADR 0064, j.md §2.6): a definition is a name bound to
+		// a λ (ADR 0051), and in a block the binding is the block's, so this is
+		// `f = fn(x̄) H { e }`. A header goes where any λ's goes: D lifts a claimed
+		// one (ADR 0158). f is not in scope in its own body (noLocalRecursion).
+		p.next()
+		name := p.name()
+		p.localFn = name
+		lam, err := p.lamHeader(true)
+		p.localFn = ""
+		if err != nil {
+			return stmt{}, err
+		}
+		lam.Self = name
+		return stmt{kind: "bind", pat: &PVar{Name: name}, value: lam}, nil
 	case (t.kind == tIdent || t.kind == tQuoted) && p.peekN(1).text == "linear" && p.peekN(2).text == "=":
 		name := p.name()
 		p.next()

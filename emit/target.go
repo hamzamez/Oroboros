@@ -2069,6 +2069,31 @@ func isBackend(n string) bool {
 	return false
 }
 
+// Library is D_T, the definitions this target contributes.
+func (tg *Target) Library() core.TargetDefs { return tg.Defs }
+
+// PlantRealizationCaptures makes no name a target's realization, as before ADR
+// 0161: `fn big_of(x) { x + 1 }` is then captured by the target's inclusion, and
+// `decimal(big_of(5))` prints 5.
+var PlantRealizationCaptures bool
+
+// Realizes is R_T (ADR 0161): the bare names of a target that PRINTS, outside
+// Σ_L. A printing target offers a program its host through module paths (ADR
+// 0025), so what it declares bare is how it realizes the language, the operators
+// ρ writes after the program's meaning is fixed. A target with no backend is a
+// value of the normal form's parameter (ADR 0002): its bare names ARE what it
+// offers, so a definition of one stays the fallback the book's §3.7 teaches.
+func (tg *Target) Realizes(n string) bool {
+	if PlantRealizationCaptures || core.LanguageSignature[n] || strings.HasPrefix(n, "#") {
+		return false
+	}
+	if _, ok := tg.Prims[n]; !ok && !core.CompilerOps[n] {
+		return false
+	}
+	_, err := tg.ResolveBackend()
+	return err == nil
+}
+
 // ResolveBackend answers which code generator compiles this target.
 //
 // Declared wins. Otherwise the target's own name, when that names a backend —
@@ -4990,7 +5015,7 @@ func (tg *Target) checkExterns() error {
 // (retract.go), a program loaded without D_T no longer sees them.
 func (tg *Target) LoadProgram(forms []core.Form, dirs ...string) (*core.Program, []*core.Term, error) {
 	all := append(append([]string(nil), dirs...), tg.LibDirs...)
-	return core.LoadWithDefs(forms, core.SearchPath(all), tg.Defs)
+	return core.LoadWithDefs(forms, core.SearchPath(all), tg)
 }
 
 // showSets renders a list of sets as J writes them, for a message.

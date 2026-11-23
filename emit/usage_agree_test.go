@@ -78,6 +78,11 @@ func TestRelevantUsageAgreesOnTheCorpus(t *testing.T) {
 					if m.path != "" {
 						q = m.path + "." + n
 					}
+					// a root definition spelled like a representation operator
+					// is the program's under its fresh symbol (ADR 0161)
+					if _, own := prog.Defs[q+core.OwnSuffix]; own {
+						q += core.OwnSuffix
+					}
 					for j := range m.defs[n].Params {
 						tree := u.ParamUsage(n, j).Relevant()
 						today := env.ParamUsed(q, j)

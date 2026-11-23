@@ -513,9 +513,69 @@ That is how one source file becomes idiomatic code on four hosts without a line 
 a host. It is reported as a note, not an error, because being overridden is the intended outcome;
 and it is reported at all because the file that decides it is one your program never names.
 
+**One family of names is not the target's to offer.** A target that prints code also declares how
+it *represents* integers. Go's has a function spelled `big_of`, the inclusion of a machine word into
+its big integers, and the compiler writes calls to it after your program's meaning is fixed. It is
+how the target works, not something it offers you, so a program cannot reach it:
+
+<!-- file docs/book/code/def/no-realization.oro -->
+```go
+use io
+
+export fn main() { io.print_int(big_of(5)) }
+```
+
+<!-- build go docs/book/code/def/no-realization.oro -->
+```
+build: docs/book/code/def/no-realization.oro: main: big_of is not bound — it is not a parameter, not a definition, and not a primitive on this target
+```
+
+And a program that happens to choose that spelling has simply chosen a name:
+
+<!-- file docs/book/code/def/own-name.oro -->
+```go
+use io
+
+fn big_of(x) { x + 1 }
+
+export fn main() { io.print_int(big_of(5)) }
+```
+
+<!-- run go docs/book/code/def/own-name.oro -->
+```
+6
+```
+
+Two theories are being combined here, the program's and the target's, and they share only the
+language's names. Burstall and Goguen's specification language Clear (1977) made this a rule: when
+theories are put together, a symbol of one is the same as a symbol of the other only if both came
+from a part they share. Two authors who used one word by accident have agreed on nothing.
+`geometry.area` above is different because the target offers that name on purpose, at that path.
+
+`decimal`, the language's function from an integer to its text (§7.10), is the one name of this kind
+you may call without defining it. It works like a name in another language's *prelude*, the library
+every program starts with: your own definition replaces it in your module, and nowhere else.
+
+<!-- file docs/book/code/def/own-decimal.oro -->
+```go
+use io
+
+fn decimal(n) { n * 10 }
+
+export fn main() { io.print_int(2^70 + decimal(4)) }
+```
+
+<!-- run go docs/book/code/def/own-decimal.oro -->
+```
+1180591620717411303464
+```
+
+The `40` is your `decimal`. The 22 digits are the language's, which `io.print_int` calls inside its
+own module and which your definition did not disturb.
+
 So the full order is:
 
-> **parameter or binding**, then **the target**, then **definition**.
+> **parameter or binding**, then **what the target offers**, then **definition**.
 
 ## 3.8 A definition may not mention itself
 

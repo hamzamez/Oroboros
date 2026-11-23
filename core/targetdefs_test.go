@@ -41,7 +41,7 @@ t = h.twice(3)`, "go")
 		t.Fatal(err)
 	}
 	dt := TargetDefs{"h": {{Kind: "def", Name: "twice", Term: dtTwice}}}
-	prog, terms, err := LoadWithDefs(forms, noLibraries, dt)
+	prog, terms, err := LoadWithDefs(forms, noLibraries, PlainTheory(dt))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -83,7 +83,7 @@ t = add(1, 2)`, "go")
 		t.Fatal(err)
 	}
 	dt := TargetDefs{"h": {{Kind: "def", Name: "f", Term: body}}}
-	prog, terms, err := LoadWithDefs(forms, noLibraries, dt)
+	prog, terms, err := LoadWithDefs(forms, noLibraries, PlainTheory(dt))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -111,7 +111,7 @@ t = h.twice(3)`, "go")
 		t.Fatal(err)
 	}
 	dt := TargetDefs{"h": {{Kind: "def", Name: "twice", Term: body}}}
-	prog, terms, err := LoadWithDefs(forms, resolve, dt)
+	prog, terms, err := LoadWithDefs(forms, resolve, PlainTheory(dt))
 	if err != nil {
 		t.Fatal(err)
 	}

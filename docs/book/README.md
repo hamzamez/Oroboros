@@ -1073,6 +1073,13 @@ point too, found eleven, four fixed:
      2026-11-23: "make sure it is up to date"). **Fixed**: one refusal, by the block, naming the
      repair (*put inner in a file of its own, inner.oro, and `use` it*); §4.6 shows it, and
      chapter 0 §0.6 says a module path is from the entry file's directory.
+126. **A program's definition was captured by the target's representation operator: a wrong
+     answer.** `fn big_of(x) { x + 1 }` then `decimal(big_of(5))` printed 5 on Go, the target's
+     inclusion used in place of the definition, with only a note; on windows a kept `big_mod` crashed
+     the limb pass. Found closing ADR 0160's owed message (hamza, 2026-11-23: "go ahead"). **Fixed**
+     (ADR 0161, [apart](../../gauntlet/results/apart-2026-11-23.md)): a program and its target share
+     only Σ_L, so a definition spelled like a representation operator is a fresh symbol, and a bare
+     use of one is not bound; §3.7 teaches it.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

@@ -1,0 +1,5 @@
+use io
+
+fn big_of(x) { x + 1 }
+
+export fn main() { io.print_int(big_of(5)) }

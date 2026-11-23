@@ -50,7 +50,7 @@ func lowerUnselectedAs(src, target, repr string) (*emit.Target, []bigUnit, error
 	if err != nil {
 		return nil, nil, err
 	}
-	prog, _, err := core.LoadWithDefs(forms, resolver(dirs), tg.Defs)
+	prog, _, err := core.LoadWithDefs(forms, resolver(dirs), tg)
 	if err != nil {
 		return nil, nil, err
 	}

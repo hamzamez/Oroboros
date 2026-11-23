@@ -56,7 +56,7 @@ func eachEntry(src, target string, use func(*emit.Target, string, *core.Sig, *co
 	if err != nil {
 		return err
 	}
-	prog, _, err := core.LoadWithDefs(forms, resolver(dirs), tg.Defs)
+	prog, _, err := core.LoadWithDefs(forms, resolver(dirs), tg)
 	if err != nil {
 		return err
 	}

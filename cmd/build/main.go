@@ -106,7 +106,7 @@ func run(targetDir, src, target, out, path string, keep, checked bool, bigRepr s
 	if b, _ := tg.ResolveBackend(); b == "llvm" {
 		forms = append([]core.Form{{Kind: "use", Name: "llvm/os", Alias: "#llvm-os"}}, forms...)
 	}
-	prog, _, err := core.LoadWithDefs(forms, core.SearchPath(libDirs(src, path)), tg.Defs)
+	prog, _, err := core.LoadWithDefs(forms, core.SearchPath(libDirs(src, path)), tg)
 	if err != nil {
 		return fmt.Errorf("%s: %w", src, err)
 	}

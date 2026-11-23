@@ -37,7 +37,7 @@ func print(t *testing.T, src, class string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	prog, _, err := core.LoadWithDefs(forms, core.SearchPath(dirs), tg.Defs)
+	prog, _, err := core.LoadWithDefs(forms, core.SearchPath(dirs), tg)
 	if err != nil {
 		t.Fatal(err)
 	}

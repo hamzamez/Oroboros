@@ -809,6 +809,13 @@ type Module struct {
 	Order  []string
 	Sigs   map[string]*Sig
 	Sums   map[string]*Sum
+
+	// glued is whether a target's library was glued into this module; apart the
+	// definitions renamed off the target's realization, and hidden that
+	// realization for a module that may not name it (ADR 0161, core/apart.go)
+	glued  bool
+	apart  map[string]bool
+	hidden func(string) bool
 }
 
 // qualify joins a module path to a local name. The root module has no path, so
@@ -903,8 +910,12 @@ type TargetDefs map[string][]Form
 // The defs are injected AFTER the import fixpoint, and that is not an
 // implementation detail: declaring the module up front would put its path in
 // `seen`, and the library file that really defines it would never be read.
-func LoadWithDefs(forms []Form, resolve Resolver, dt TargetDefs) (*Program, []*Term, error) {
-	return loadWith(forms, resolve, dt)
+//
+// It takes the target's theory and not its library alone, so no caller can load a
+// program for a target and forget which names are that target's realization
+// (ADR 0161, core/apart.go).
+func LoadWithDefs(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Term, error) {
+	return loadWith(forms, resolve, th)
 }
 
 // LoadWith reads an entry source and follows its imports, transitively.
@@ -916,7 +927,11 @@ func LoadWith(forms []Form, resolve Resolver) (*Program, []*Term, error) {
 	return loadWith(forms, resolve, nil)
 }
 
-func loadWith(forms []Form, resolve Resolver, dt TargetDefs) (*Program, []*Term, error) {
+func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Term, error) {
+	var dt TargetDefs
+	if th != nil {
+		dt = th.Library()
+	}
 	mods, entries, err := partition(forms)
 	if err != nil {
 		return nil, nil, err
@@ -1070,6 +1085,7 @@ func loadWith(forms []Form, resolve Resolver, dt TargetDefs) (*Program, []*Term,
 				byPath[path] = m
 			}
 			glued[path] = true
+			m.glued = true
 			progress = true
 			for _, f := range dt[path] {
 				switch f.Kind {
@@ -1351,13 +1367,17 @@ func loadWith(forms []Form, resolve Resolver, dt TargetDefs) (*Program, []*Term,
 		p.Defs[n] = langDefs[n]
 		p.Order = append(p.Order, n)
 	}
+	// THE PROGRAM'S SIGNATURE AND THE TARGET'S REALIZATION ARE KEPT APART (ADR 0161).
+	for _, m := range mods {
+		m.keepApart(th)
+	}
 	for _, m := range mods {
 		for _, n := range m.Order {
 			body, err := m.resolve(m.Defs[n], map[string]bool{}, mods)
 			if err != nil {
 				return nil, nil, fmt.Errorf("%s: %w", qualify(m.Path, n), err)
 			}
-			q := qualify(m.Path, n)
+			q := m.qualified(n)
 			if _, own := langDefs[q]; own {
 				return nil, nil, fmt.Errorf("%s defines %s, which is the language's own. The main "+
 					"module's names are unqualified, like the language's, so they would be one "+
@@ -1373,7 +1393,7 @@ func loadWith(forms []Form, resolve Resolver, dt TargetDefs) (*Program, []*Term,
 	}
 	for _, m := range mods {
 		for n, sig := range m.Sigs {
-			p.Sigs[qualify(m.Path, n)] = m.qualifySig(sig)
+			p.Sigs[m.qualified(n)] = m.qualifySig(sig)
 		}
 	}
 	for _, m := range mods {
@@ -1382,13 +1402,13 @@ func loadWith(forms []Form, resolve Resolver, dt TargetDefs) (*Program, []*Term,
 		}
 		for _, n := range m.Order {
 			if m.Exports[n] {
-				p.Exports = append(p.Exports, qualify(m.Path, n))
+				p.Exports = append(p.Exports, m.qualified(n))
 				// AN ENTRY POINT'S HEADER IS THE HOST'S INTERFACE (integers-boundary
 				// §2): its parameters are what the host passes, nothing proved
-				if sig := p.Sigs[qualify(m.Path, n)]; sig != nil {
+				if sig := p.Sigs[m.qualified(n)]; sig != nil {
 					c := *sig
 					c.Entry = true
-					p.Sigs[qualify(m.Path, n)] = &c
+					p.Sigs[m.qualified(n)] = &c
 				}
 			}
 		}
@@ -1786,7 +1806,14 @@ func (m *Module) resolve(t *Term, bound map[string]bool, mods []*Module) (*Term,
 			return Name(qualify(path, rest)), nil
 		}
 		if _, ok := m.Defs[t.Name]; ok {
-			return Name(qualify(m.Path, t.Name)), nil
+			return Name(m.qualified(t.Name)), nil
+		}
+		if m.hidden != nil && m.hidden(t.Name) {
+			// the same refusal on a target that holds the name and on one that
+			// does not: R_T is not in the program's signature, so to the program
+			// the two are one case
+			return nil, fmt.Errorf("%s is not bound — it is not a parameter, not a definition, "+
+				"and not a primitive on this target", ShowName(t.Name))
 		}
 		return t, nil // a primitive, or free
 
@@ -5342,8 +5369,8 @@ func (m *Module) qualifySig(sig *Sig) *Sig {
 		}
 		switch t.Kind {
 		case KName:
-			if _, own := m.Defs[t.Name]; own && m.Path != "" && !bound[t.Name] && !params[t.Name] {
-				return Name(qualify(m.Path, t.Name))
+			if _, own := m.Defs[t.Name]; own && (m.Path != "" || m.apart[t.Name]) && !bound[t.Name] && !params[t.Name] {
+				return Name(m.qualified(t.Name))
 			}
 			// AN IMPORTED NAME, `alias.f`, is the alias's module's f, as
 			// `resolve` reads it in a body: a `where` reading llvm/os's

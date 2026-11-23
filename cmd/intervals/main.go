@@ -57,7 +57,7 @@ func run(targetDir, src, target, path string, verbose bool) error {
 	if err != nil {
 		return err
 	}
-	prog, terms, err := core.LoadWithDefs(forms, core.SearchPath(ds), tg.Defs)
+	prog, terms, err := core.LoadWithDefs(forms, core.SearchPath(ds), tg)
 	if err != nil {
 		return err
 	}

@@ -1,0 +1,5 @@
+use io
+
+fn decimal(n) { n * 10 }
+
+export fn main() { io.print_int(2^70 + decimal(4)) }

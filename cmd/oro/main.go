@@ -60,7 +60,7 @@ func run(targetDir, src, target string, fuel int, steps bool, path string, asJ b
 	if err != nil {
 		return err
 	}
-	prog, terms, err := core.LoadWithDefs(forms, core.SearchPath(libDirs(src, path)), tg.Defs)
+	prog, terms, err := core.LoadWithDefs(forms, core.SearchPath(libDirs(src, path)), tg)
 	if err != nil {
 		return fmt.Errorf("%s: %w", src, err)
 	}

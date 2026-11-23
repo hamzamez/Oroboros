@@ -126,7 +126,7 @@ func run(targetDir, src, target, out, name, path string, checked bool, bigRepr s
 	if err != nil {
 		return fmt.Errorf("%s: %w", src, err)
 	}
-	prog, terms, err := core.LoadWithDefs(forms, core.SearchPath(libDirs(src, path)), tg.Defs)
+	prog, terms, err := core.LoadWithDefs(forms, core.SearchPath(libDirs(src, path)), tg)
 	if err != nil {
 		return fmt.Errorf("%s: %w", src, err)
 	}
@@ -183,6 +183,8 @@ func run(targetDir, src, target, out, name, path string, checked bool, bigRepr s
 		if i := strings.LastIndex(local, "."); i >= 0 {
 			local = local[i+1:]
 		}
+		// an entry point's host name is the one the program wrote (ADR 0161)
+		local = strings.TrimSuffix(local, core.OwnSuffix)
 		units = append(units, unit{name: prefix + "-" + local, qual: q, term: prog.Defs[q], local: local})
 	}
 	if len(units) == 0 {

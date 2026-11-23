@@ -50,7 +50,7 @@ func compilePath(src, target string, opt Options) (*emit.Target, *Program, error
 	if err != nil {
 		return nil, nil, err
 	}
-	prog, _, err := core.LoadWithDefs(forms, resolver(dirs), tg.Defs)
+	prog, _, err := core.LoadWithDefs(forms, resolver(dirs), tg)
 	if err != nil {
 		return nil, nil, err
 	}

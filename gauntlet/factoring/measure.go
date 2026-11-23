@@ -249,7 +249,7 @@ func load(src, target string) (*loaded, error) {
 	if err != nil {
 		return nil, err
 	}
-	prog, terms, err := core.LoadWithDefs(forms, core.SearchPath(ds), tg.Defs)
+	prog, terms, err := core.LoadWithDefs(forms, core.SearchPath(ds), tg)
 	if err != nil {
 		return nil, err
 	}

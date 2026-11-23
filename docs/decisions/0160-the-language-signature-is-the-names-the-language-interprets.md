@@ -85,4 +85,5 @@ reads (`lt`, `le`, `eq`, `ne`, `div`, `rem`, `add`, …) was open to it.
   `and` is the IR's bitwise operation, J's `&`, and `or`, `not` no names.
 - A program's `big_of` beside Go's primitive `big-of` is still refused, by §3.7's rule that the
   target's own beats a definition. Its message, *target go returns Int, but its header declares
-  Int*, shows two different sets under one name, and is owed.
+  Int*, shows two different sets under one name, and is owed. **Closed by ADR 0161**: the message
+  hid a wrong answer, and §3.7's rule does not apply to a representation operator.

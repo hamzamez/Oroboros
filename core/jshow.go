@@ -46,6 +46,9 @@ func ShowName(n string) string {
 	// definition and the cell the program wrote (core/slot.go, ADR 0133)
 	n = strings.TrimSuffix(n, ValueVariantSuffix)
 	n = strings.TrimSuffix(n, "#in")
+	// a definition kept apart from the target's realization is the one the
+	// program wrote (ADR 0161)
+	n = strings.TrimSuffix(n, OwnSuffix)
 	return Spell(n)
 }
 

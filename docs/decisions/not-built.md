@@ -115,7 +115,6 @@ and built; what remains is j.md's not-built column.
 | [0132](0132-a-c-functions-pointer-and-count-are-one-segment.md) | a segment with no derived variant refused by a message naming the segment | **trigger**: "waits on a program whose refusal…" |
 | [0133](0133-the-window-procedure-is-a-lambda-at-the-hosts-field-over-a-cell-in-scope.md), [0143](0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) | the middle strength's word (each element once, no order); a law a callback obeys (a comparator's strict weak order); our own higher-order definitions refusing the λ a host's `ordered` admits; a callback on another thread while the call blocks; T1-4, a buffer written in the λ; the variadic of places | middle strength and laws: **hamza** (callbacks, to discuss). Another thread: **dependency** on 0081. T1-4: **plan**, item 3. The variadic: **hamza** (sendmessage-research §6) |
 | [0158](0158-a-claimed-lambda-is-a-definition-with-a-name-of-its-own.md) | a binder's own claim as part of Γ for a lifted λ; a claimed λ capturing state; a mode on an anonymous λ's parameter | **trigger**; the second **dependency**: a result claim decided on an `inout` definition's body |
-| [0160](0160-the-language-signature-is-the-names-the-language-interprets.md) | `big_of` beside Go's `big-of`: its message shows two sets as `Int` | owed |
 
 ### Smaller items named in a decision
 

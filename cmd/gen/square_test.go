@@ -22,7 +22,7 @@ func TestASquareIsOneOperandTwice(t *testing.T) {
 		t.Errorf("each square's exact image should be proven: %v", err)
 	}
 	for _, src := range []string{
-		"export fn wide(x ∈ -5..3) (1..25) { x * x }\n",              // 0·0 = 0
+		"export fn wide(x ∈ -5..3) (1..25) { x * x }\n",            // 0·0 = 0
 		"export fn prod(x ∈ -5..3, y ∈ -5..3) (0..25) { x * y }\n", // independent: −15
 	} {
 		if _, err := surfaceGen(t, "go", map[string]string{"p.oro": src}); err == nil || !strings.Contains(err.Error(), "does not establish") {

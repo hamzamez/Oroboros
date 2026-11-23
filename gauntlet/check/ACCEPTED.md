@@ -4660,3 +4660,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - `gauntlet/differential/cases/codecs.oro windows` 406 → 683 ms; paired 281 → 296 ms, 1.06x
 - `gauntlet/differential/cases/utf8-widths.oro windows` 359 → 661 ms; paired 265 → 265 ms, 1.00x
 - `lib/os.oro windows` 140 → 420 ms; paired 125 → 125 ms, 1.00x
+
+## 2026-11-23 — on d2a5487c, with uncommitted changes
+
+**Reason:** ADR 0161: a program's definition is a fresh symbol; inz's override note gone, its JavaScript refusal the true one, no emitted program changed
+
+848 runs: 589 emitted, 259 refused; 12550 of 12604 integer operations bounded, 1590 of 1892 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- compiler output changed — `examples/u128/inz.oro go`
+- compiler output changed — `examples/u128/inz.oro java`
+- compiler output changed — `examples/u128/inz.oro js`
+- compiler output changed — `examples/u128/inz.oro windows`

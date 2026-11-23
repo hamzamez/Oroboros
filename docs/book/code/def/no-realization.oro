@@ -1,0 +1,3 @@
+use io
+
+export fn main() { io.print_int(big_of(5)) }

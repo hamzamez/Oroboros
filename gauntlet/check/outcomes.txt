@@ -1357,16 +1357,19 @@
    gen: examples/u128/factorials.oro: in main: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
 == examples/u128/inz.oro go refused
-   note: decimal is defined here and provided natively by target "go"; the target's is used
    gen: add: an operand is [0, 18446744073709551615], which is not inside target go's signed word [-9223372036854775808, 9223372036854775807], and only a value in the signed word widens into arbitrary precision (`big-of`); compute it exactly, or prove it inside the word
 == examples/u128/inz.oro js refused
-   note: decimal is defined here and provided natively by target "js"; the target's is used
-   gen: decimal: target js provides it with 1 argument(s), but its header declares 2
+   note: gen-add: 13 operation(s) in arbitrary precision
+   note: gen-decimal: 12 operation(s) in arbitrary precision
+   note: gen-decimal: 4 of 4 integer operations bounded; 2 of 3 loop(s) proven terminating
+   note: gen-divw: 9 operation(s) in arbitrary precision
+   gen: gen-mulw: the claim p ∈ 0..6.277e57 (58 digits) is not proven of (ah * 18446744073709551616 + al) * w
+     known: assumed -ah <= 0, assumed -al <= 0, assumed -w <= 0
+     A binder's claim, `b ∈ S = e`, is an obligation: proven of e, or the program is refused
+     (ADR 0049). Prove it — narrow what e comes from — or drop the claim.
 == examples/u128/inz.oro java refused
-   note: decimal is defined here and provided natively by target "java"; the target's is used
    gen: add: an operand is [0, 18446744073709551615], which is not inside target java's signed word [-9223372036854775808, 9223372036854775807], and only a value in the signed word widens into arbitrary precision (`big-of`); compute it exactly, or prove it inside the word
 == examples/u128/inz.oro windows refused
-   note: decimal is defined here and provided natively by target "windows"; the target's is used
    gen: add: an operand is [0, 18446744073709551615], which is not inside target windows's signed word [-9223372036854775808, 9223372036854775807], and only a value in the signed word widens into arbitrary precision (`big-of`); compute it exactly, or prove it inside the word
 == gauntlet/differential/cases/alloc-copies.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == gauntlet/differential/cases/alloc-copies.oro js emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0

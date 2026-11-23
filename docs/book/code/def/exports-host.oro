@@ -1,0 +1,5 @@
+export limit = 64
+
+export fn double(n ∈ 0..100) (Int) { n * 2 }
+
+export fn run() (Int) { limit + 1 }

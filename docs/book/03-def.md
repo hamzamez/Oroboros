@@ -635,7 +635,42 @@ fn() { h(1, 64) }
 ```
 
 `used` is inside `run`, unfolded. `never_used` is nowhere. **A definition that is not exported
-exists only in the places it was used.** Compiled for Go:
+exists only in the places it was used.**
+
+That file is the tutorial target's: `h` and `g` are names only it has, so a real target refuses it at
+`never_used`, which is checked though nothing calls it (§3.5). The same exports in a file of the
+language's own operations, compiled for Go:
+
+<!-- file docs/book/code/def/exports-host.oro -->
+```go
+export limit = 64
+
+export fn double(n ∈ 0..100) (Int) { n * 2 }
+
+export fn run() (Int) { limit + 1 }
+```
+
+<!-- gen go docs/book/code/def/exports-host.oro -->
+```go
+func DefDouble(v0 int) int {
+    v10 := (v0 * 2)
+    return v10
+}
+
+func DefLimit() int {
+    return 64
+}
+
+func DefRun() int {
+    return 65
+}
+```
+
+One host function per export. An exported value is a function of no arguments that returns it,
+`DefLimit()`. And on a real target an export's parameter carries its set, `n ∈ 0..100`: the host
+calls it with an argument nothing in the program has seen, and the set is what the compiler knows
+of it. Without one, `n * 2` could be any integer, and the word cannot be shown to hold it
+(chapter 7, §7.12). Here is what becomes of definitions that are not exported, compiled for Go:
 
 <!-- file docs/book/code/def/emitted.oro -->
 ```go
@@ -725,6 +760,49 @@ large definition as one host function, on a target and for a definition where it
 changes no answer and no verdict
 ([ADR 0113](../decisions/0113-a-programs-definitions-are-kept-as-functions-where-the-target-prints-them.md));
 the source says nothing either way, and means the same.
+
+Today that target is windows, whose LLVM IR the compiler writes with functions of its own; Go,
+JavaScript and Java get every copy. Among ADR 0113's conditions, a definition is kept only when its
+size times its uses after the first passes a threshold, 64 nodes. `sum_below` used twice, above, is under it, so even windows
+copies it. Used four times, it is over:
+
+<!-- file docs/book/code/def/kept.oro -->
+```go
+fn sum_below(n ∈ 0..65536) (Int) {
+    loop i = 0, acc = 0 {
+        i < n -> again(i + 1, acc + i)
+        else  -> acc
+    }
+}
+
+export fn four(a ∈ 0..65536, b ∈ 0..65536, c ∈ 0..65536, d ∈ 0..65536) (Int) {
+    sum_below(a) + sum_below(b) + sum_below(c) + sum_below(d)
+}
+```
+
+<!-- gen windows docs/book/code/def/kept.oro -->
+```llvm
+note: 1 definition(s) kept as functions, 0 inlined by their contracts
+note: sum-below (kept): 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
+…
+  %v63 = call i64 @sum_below(i64 %v0)
+  %v64 = call i64 @sum_below(i64 %v1)
+  %v65 = add nuw nsw i64 %v63, %v64
+  %v66 = call i64 @sum_below(i64 %v2)
+  %v67 = add nuw nsw i64 %v65, %v66
+  %v68 = call i64 @sum_below(i64 %v3)
+…
+define range(i64 0, 4294901761) i64 @sum_below(i64 range(i64 0, 65537) %v0) #0 {
+```
+
+One function, four calls. Its header states what was proven of it, an argument in `0..65536` and a
+result in `0..4294901760`, so each caller still knows the result's range without looking inside.
+The same file for Go is four loops in one function:
+
+<!-- gen go docs/book/code/def/kept.oro -->
+```go
+note: def-four: 11 of 11 integer operations bounded; 4 of 4 loop(s) proven terminating
+```
 
 A definition can also be an alias, which costs nothing and leaves no trace:
 

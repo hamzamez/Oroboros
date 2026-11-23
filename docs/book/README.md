@@ -22,7 +22,7 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | 1 | [A tour](01-tour.md) | the map | J; 108 blocks checked 2026-11-23 |
 | | **I. How a program is reduced** | | |
 | 2 | [`fn`](02-fn.md) | β; reduction is compilation | J; 68 blocks checked 2026-11-23 |
-| 3 | [Definitions](03-def.md) | δ; a name is an abbreviation | J; 79 blocks checked 2026-11-23 |
+| 3 | [Definitions](03-def.md) | δ; a name is an abbreviation | J; 84 blocks checked 2026-11-23 |
 | 4 | [Modules](04-modules.md) | where a name lives; the target can supply it | J; 55 blocks checked 2026-11-23 |
 | 5 | [Choice](05-choice.md) | `Bool`, `if`, guards; a known condition keeps one branch | J; 54 blocks checked 2026-11-23 |
 | 6 | [Effects](06-effects.md) | what β may not drop, copy or move; a statement is a binding nobody reads | J; 40 blocks checked 2026-11-23 |

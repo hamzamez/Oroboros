@@ -217,41 +217,13 @@ func (c *checker) timeCompile(gen, root string, key timeKey) (time.Duration, err
 // the ones the pair confirms, the ones it clears, and a sentence for the note.
 // When no pair can be made the suspects stand, and the note says why.
 func (c *checker) pairSuspects(suspects []slowCompile) (kept, cleared []slowCompile, note string) {
-	commit, err := baselineCommit(c.root, c.baseRel())
-	if err != nil {
-		return suspects, nil, "; not paired against the baseline's binary: " + err.Error()
-	}
-	tb := time.Now()
-	tree := filepath.Join(c.work, "baseline-tree")
-	defer os.RemoveAll(tree)
-	if err := extractCommit(c.root, commit, tree); err != nil {
-		return suspects, nil, "; not paired: extracting " + commit[:7] + ": " + err.Error()
-	}
-	baseGen := filepath.Join(c.work, "bin", "gen-baseline")
-	if runtime.GOOS == "windows" {
-		baseGen += ".exe"
-	}
-	build := exec.Command("go", "build", "-o", baseGen, "./cmd/gen")
-	build.Dir = tree
-	if out, err := build.CombinedOutput(); err != nil {
-		return suspects, nil, fmt.Sprintf("; not paired: building gen at %s: %v %s", commit[:7], err, strings.TrimSpace(string(out)))
-	}
-	c.phases = append(c.phases, fmt.Sprintf("the baseline's gen extracted and built %s", time.Since(tb).Round(time.Second)))
-	gen := filepath.Join(c.work, "bin", "gen")
-	if runtime.GOOS == "windows" {
-		gen += ".exe"
-	}
-	if err := os.MkdirAll(filepath.Join(c.work, "paired"), 0o755); err != nil {
-		return suspects, nil, "; not paired: " + err.Error()
-	}
 	var keys []timeKey
 	for _, s := range suspects {
 		keys = append(keys, s.key)
 	}
-	sort.Slice(keys, func(i, j int) bool { return keys[i].String() < keys[j].String() })
-	pairs, err := pairedTimes(c.timeCompile, baseGen, tree, gen, c.root, keys, pairRounds)
-	if err != nil {
-		return suspects, nil, "; not paired: " + err.Error()
+	pairs, commit, why := c.pairMeasure(keys)
+	if pairs == nil {
+		return suspects, nil, why
 	}
 	kept, cleared = pairedVerdict(suspects, pairs)
 	note = fmt.Sprintf("; paired serially against the baseline's binary (%s), %d confirmed",
@@ -260,6 +232,44 @@ func (c *checker) pairSuspects(suspects []slowCompile) (kept, cleared []slowComp
 		note += fmt.Sprintf(", %s cleared at %.2fx paired", s.key, s.pairRatio())
 	}
 	return kept, cleared, note
+}
+
+// pairMeasure times keys on the baseline's binary and this one. With no pair to
+// be made it returns nil and a sentence saying why.
+func (c *checker) pairMeasure(keys []timeKey) (pairs map[timeKey]pairedSide, commit, why string) {
+	commit, err := baselineCommit(c.root, c.baseRel())
+	if err != nil {
+		return nil, "", "; not paired against the baseline's binary: " + err.Error()
+	}
+	tb := time.Now()
+	tree := filepath.Join(c.work, "baseline-tree")
+	defer os.RemoveAll(tree)
+	if err := extractCommit(c.root, commit, tree); err != nil {
+		return nil, "", "; not paired: extracting " + commit[:7] + ": " + err.Error()
+	}
+	baseGen := filepath.Join(c.work, "bin", "gen-baseline")
+	if runtime.GOOS == "windows" {
+		baseGen += ".exe"
+	}
+	build := exec.Command("go", "build", "-o", baseGen, "./cmd/gen")
+	build.Dir = tree
+	if out, err := build.CombinedOutput(); err != nil {
+		return nil, "", fmt.Sprintf("; not paired: building gen at %s: %v %s", commit[:7], err, strings.TrimSpace(string(out)))
+	}
+	c.phases = append(c.phases, fmt.Sprintf("the baseline's gen extracted and built %s", time.Since(tb).Round(time.Second)))
+	gen := filepath.Join(c.work, "bin", "gen")
+	if runtime.GOOS == "windows" {
+		gen += ".exe"
+	}
+	if err := os.MkdirAll(filepath.Join(c.work, "paired"), 0o755); err != nil {
+		return nil, "", "; not paired: " + err.Error()
+	}
+	sort.Slice(keys, func(i, j int) bool { return keys[i].String() < keys[j].String() })
+	pairs, err = pairedTimes(c.timeCompile, baseGen, tree, gen, c.root, keys, pairRounds)
+	if err != nil {
+		return nil, "", "; not paired: " + err.Error()
+	}
+	return pairs, commit, ""
 }
 
 // pairedText is the pair's figure for a report line, or nothing if none was made.

@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"sort"
@@ -31,13 +32,20 @@ import (
 // and a suspect it keeps twice is decided by a pair against the baseline's own
 // binary (paired.go).
 //
-// THE NOISE MODEL. An observation is t·m·(1+ε), where m is the machine's speed
-// that day (the same binary measured 7.0 s on 2026-09-17 and 8.8 s on
-// 2026-09-21: m moved 26%) and ε ≥ 0, because interference only ever ADDS time —
-// an E-core, a cache miss, a neighbour's GC. Under positive noise the MINIMUM over
-// repeated observations is the consistent estimator of t·m (Chen & Revels,
-// "Robust benchmarking in noisy environments", 2016), which is why a baseline is
-// the minimum of two sweeps and why a suspect is confirmed by a second one.
+// THE NOISE MODEL. An observation is t(c)·m·κ·(1+ε): the compiler's work, the
+// machine's speed that day (the same binary measured 7.0 s on 2026-09-17 and
+// 8.8 s on 2026-09-21: m moved 26%), this compile's MODE in the sweep, and ε ≥ 0,
+// the interference that only ever adds time. Within one mode the MINIMUM over
+// repeated observations is the consistent estimator (Chen & Revels, "Robust
+// benchmarking in noisy environments", 2016), which is why a suspect must survive
+// a second sweep. Across modes it is not: κ takes two values about 1.5× apart,
+// P-cores and E-cores, and the table's own history shows them, big-bits on windows
+// recorded at 83, 86, 58, 85, 76 and 48 s with no change to explain it
+// (gaterule-2026-11-23). The rule's ratio is 1.5, so a baseline taken in the low
+// mode calls every ordinary run a regression.
+//
+// So THE TABLE MOVES ONLY ON EVIDENCE about t(c), and a pair is that evidence: it
+// measures r = t(now)/t(base) with m and κ cancelled. recordTimes is the rule.
 
 const (
 	// A compile is SLOWER when both hold. Measured, not chosen:
@@ -114,8 +122,8 @@ func sortedKeys(m map[timeKey]time.Duration) []timeKey {
 }
 
 const timesHeader = "# Compile time per source and target: the CPU time of the gen process in the\n" +
-	"# emission sweep, in milliseconds, the minimum of two sweeps. Written by -accept;\n" +
-	"# the rule is in README.md, \"The rule for compile time\".\n"
+	"# emission sweep, in milliseconds. Written by -accept, which moves an entry only on\n" +
+	"# evidence; the rule is in README.md, \"The rule for compile time\".\n"
 
 func formatTimes(m map[timeKey]time.Duration) string {
 	var b strings.Builder
@@ -205,9 +213,9 @@ func slower(base, now map[timeKey]time.Duration) []slowCompile {
 // compile is not a failure; it is reported, and -accept records it.
 //
 // The same two thresholds, for the same reasons, applied from the other side.
-// Positive noise makes a faster observation MORE trustworthy than a slower one —
-// interference cannot make a compile quicker than it is — so no second sweep is
-// needed to believe it; -accept takes the per-compile minimum of two anyway.
+// This is the SCREEN. A faster reading is no more evidence than a slower one: a
+// compile that lands in the low mode reads 0.63× with the compiler unchanged, so
+// -accept records one only when confirmFaster has confirmed it.
 func faster(base, now map[timeKey]time.Duration) []slowCompile {
 	var out []slowCompile
 	for _, k := range sortedKeys(now) {
@@ -246,6 +254,157 @@ func drift(base, now map[timeKey]time.Duration) (float64, int) {
 	return (rs[len(rs)/2-1] + rs[len(rs)/2]) / 2, len(rs)
 }
 
+// maxTimes is the per-compile maximum of two sweeps: a compile is called faster
+// only if it was faster in both, the mirror of a slower one surviving the minimum.
+func maxTimes(a, b map[timeKey]time.Duration) map[timeKey]time.Duration {
+	out := make(map[timeKey]time.Duration, len(a))
+	for k, v := range a {
+		out[k] = v
+		if w, ok := b[k]; ok && w > v {
+			out[k] = w
+		}
+	}
+	for k, w := range b {
+		if _, ok := a[k]; !ok {
+			out[k] = w
+		}
+	}
+	return out
+}
+
+// fastCandidates are the compiles still faster in the larger of two sweeps, with
+// the machine's own speed taken out: when the median says the whole machine is
+// quicker (d < 1), that is m and no compile's gain.
+func fastCandidates(base, high map[timeKey]time.Duration, d float64) []slowCompile {
+	scaled := high
+	if d > 0 && d < 1 {
+		scaled = make(map[timeKey]time.Duration, len(high))
+		for k, v := range high {
+			scaled[k] = time.Duration(float64(v) / d)
+		}
+	}
+	return faster(base, scaled)
+}
+
+// pairedFaster keeps the candidates the pair also calls faster.
+func pairedFaster(candidates []slowCompile, pairs map[timeKey]pairedSide) (confirmed, cleared []slowCompile) {
+	for _, s := range candidates {
+		p, ok := pairs[s.key]
+		if !ok {
+			cleared = append(cleared, s)
+			continue
+		}
+		s.pairBase, s.pairNow = p.base, p.now
+		if len(faster(map[timeKey]time.Duration{s.key: p.base}, map[timeKey]time.Duration{s.key: p.now})) > 0 {
+			confirmed = append(confirmed, s)
+		} else {
+			cleared = append(cleared, s)
+		}
+	}
+	return confirmed, cleared
+}
+
+// corrected is a cleared suspect's new entry. The pair found the compiler's own
+// change r small, so the sweep's excess over the baseline is the mode's or the
+// machine's. N/r is what the BASELINE's compiler would read in this sweep, so a
+// real slowdown the pair measured stays outside the entry; dividing by the median
+// drift d (when the machine is slower) keeps a loaded afternoon from widening the
+// gate. r is at least 1 here: an r below 1 is a gain or a clock tick (281 against
+// 234 ms), and dividing by it would raise the entry past anything observed. An
+// entry never falls here: that takes a confirmed gain.
+func corrected(base, now time.Duration, r, d float64) time.Duration {
+	if r <= 0 {
+		return base
+	}
+	e := time.Duration(float64(now) / (math.Max(r, 1) * math.Max(d, 1)))
+	if e < base {
+		return base
+	}
+	return e
+}
+
+// plantSweepIsTheTable records the sweep's minimum for every compile, as before
+// gaterule-2026-11-23: a low-mode reading then becomes the baseline
+// (TestTheTableMovesOnlyOnEvidence).
+var plantSweepIsTheTable bool
+
+// recordTimes is what -accept writes. An entry moves only on evidence:
+//   - a new compile takes the sweep's time;
+//   - a compile accepted slower, or confirmed faster, takes the sweep's time;
+//   - a suspect the pair cleared is corrected (above);
+//   - every other compile keeps its entry, so a run in the low mode changes
+//     nothing, and a slowdown under the rule accumulates against a fixed entry
+//     where re-recording every accept hid it;
+//   - -retime corrects every entry with r = 1, so an entry taken in the low mode
+//     rises to the ordinary one. It never lowers one: a retime in the low mode
+//     took stein from 131 s to 89 s, inside the band, with the compiler unchanged.
+func recordTimes(base, sweep map[timeKey]time.Duration, slow, cleared, fast []slowCompile, d float64, retime bool) map[timeKey]time.Duration {
+	if plantSweepIsTheTable {
+		return sweep
+	}
+	out := make(map[timeKey]time.Duration, len(sweep))
+	for k, n := range sweep {
+		b, known := base[k]
+		switch {
+		case !known:
+			out[k] = n
+		case retime:
+			out[k] = corrected(b, n, 1, d)
+		default:
+			out[k] = b
+		}
+	}
+	for _, s := range slow {
+		out[s.key] = sweep[s.key]
+	}
+	for _, s := range fast {
+		out[s.key] = sweep[s.key]
+	}
+	for _, s := range cleared {
+		if n, ok := sweep[s.key]; ok {
+			out[s.key] = corrected(s.base, n, s.pairRatio(), d)
+		}
+	}
+	return out
+}
+
+// confirmFaster decides, for -accept, which of the screen's faster compiles are
+// real: faster in both sweeps, the machine's speed taken out, and faster in a pair
+// against the baseline's own binary. Only those are recorded.
+func (c *checker) confirmFaster() error {
+	if len(c.fast) == 0 {
+		return nil
+	}
+	if err := c.secondSweep(c.emitted); err != nil {
+		return err
+	}
+	candidates := fastCandidates(c.timeBase, c.timesHigh, c.medDrift)
+	screened := len(c.fast)
+	c.fast = nil
+	if len(candidates) == 0 {
+		c.timeNote += fmt.Sprintf("; none of the %d faster compile(s) was faster in both sweeps", screened)
+		return nil
+	}
+	keys := make([]timeKey, 0, len(candidates))
+	for _, s := range candidates {
+		keys = append(keys, s.key)
+	}
+	t0 := time.Now()
+	pairs, commit, why := c.pairMeasure(keys)
+	if pairs == nil {
+		c.timeNote += "; a faster compile is recorded only when a pair confirms it, and none was made" + why
+		return nil
+	}
+	c.phases = append(c.phases, fmt.Sprintf("%d faster pair(s) × %d rounds %s", len(keys), pairRounds, time.Since(t0).Round(time.Second)))
+	var notReal []slowCompile
+	c.fast, notReal = pairedFaster(candidates, pairs)
+	c.timeNote += fmt.Sprintf("; of %d faster compile(s), %d confirmed against the baseline's binary (%s)", screened, len(c.fast), commit[:7])
+	for _, s := range notReal {
+		c.timeNote += fmt.Sprintf(", %s not faster at %.2fx paired", s.key, s.pairRatio())
+	}
+	return nil
+}
+
 // compileTime screens this run against the baseline, confirms any suspect with a
 // second sweep, and leaves the estimate -accept would record in c.times.
 func (c *checker) compileTime(baseDir string, outs []outcome) (note string, slow []slowCompile, err error) {
@@ -266,6 +425,7 @@ func (c *checker) compileTime(baseDir string, outs []outcome) (note string, slow
 	if err != nil {
 		return "", nil, err
 	}
+	c.timeBase = base
 	confirmed := ""
 	if first := len(slower(base, now)); first > 0 {
 		// A SUSPECT EXPLAINS ITSELF before it is recorded: the same sweep again, the
@@ -290,15 +450,14 @@ func (c *checker) compileTime(baseDir string, outs []outcome) (note string, slow
 		slow, cleared, pnote = c.pairSuspects(slow)
 		c.phases = append(c.phases, fmt.Sprintf("%d pair(s) × %d rounds %s", n, pairRounds, time.Since(t1).Round(time.Second)))
 		confirmed += pnote
-		// A cleared compile keeps its baseline time. The sweep's was inflated by
-		// whatever the pair cancelled, and -accept recording it would widen the
-		// gate by exactly the noise it just refused to report.
-		for _, s := range cleared {
-			c.times[s.key] = s.base
-		}
+		// A cleared compile's entry is the one the pair showed to be wrong for
+		// this sweep: -accept corrects it (recordTimes), and it stops being a
+		// suspect every run pays for.
+		c.cleared = cleared
 	}
 	c.fast = faster(base, now)
 	med, n := drift(base, now)
+	c.medDrift = med
 	note = fmt.Sprintf("compile time %.2fx the baseline (median of %d compiles over %d ms)%s",
 		med, n, gatedFloor/time.Millisecond, confirmed)
 	if med >= driftNote {
@@ -306,8 +465,8 @@ func (c *checker) compileTime(baseDir string, outs []outcome) (note string, slow
 			"taken; re-run idle and on mains power before reading the list as regressions", med)
 	}
 	if len(c.fast) > 0 {
-		note += fmt.Sprintf("; %d compile(s) FASTER than the baseline — -accept records them, so a "+
-			"regression back to the old time is caught", len(c.fast))
+		note += fmt.Sprintf("; %d compile(s) read FASTER than the baseline — -accept records those a "+
+			"pair confirms, so a regression back to the old time is caught", len(c.fast))
 	}
 	return note, slow, nil
 }
@@ -327,6 +486,7 @@ func (c *checker) secondSweep(first []outcome) error {
 		return fmt.Errorf("emission is not deterministic: two sweeps of one tree differ on %s (%s)",
 			diff[0].key, diff[0].kind)
 	}
+	c.timesHigh = maxTimes(c.times, timesOf(again))
 	c.times = minTimes(c.times, timesOf(again))
 	c.swept2 = true
 	return nil

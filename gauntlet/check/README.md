@@ -124,11 +124,18 @@ Under load, freq read 1.63× in two consecutive sweeps with the compiler unchang
 screens, and a pair decides.** This run's times, with wall time beside them, are in
 `.check/compiletime.txt`.
 
-**Noise only adds time** — an E-core, a cache miss, a neighbour's GC — so the minimum over repeated
-observations is the estimate (Chen & Revels, *Robust benchmarking in noisy environments*, 2016).
-Three consequences:
+**Within one mode, noise only adds time** — a cache miss, a neighbour's GC — so the minimum over
+repeated observations is the estimate (Chen & Revels, *Robust benchmarking in noisy environments*,
+2016). **Across modes it is not.** A heavy compile's sweep time has two modes about 1.5× apart, P-cores
+and E-cores: `big-bits` on windows was recorded at 83, 86, 58, 85, 76 and 48 s with nothing to explain
+it ([gaterule-2026-11-23](../results/gaterule-2026-11-23.md)). The rule's ratio is 1.5, so an entry
+taken in the low mode makes every ordinary run a suspect. Hence:
 
-- **the baseline is the minimum of two sweeps**, because one slow baseline would hide a regression;
+- **what a compile takes from a sweep is the minimum of two**, because one slow reading would hide a
+  regression;
+- **the table moves only on evidence about the compiler** (`recordTimes`). A compile inside the band
+  keeps its entry, so a run in the low mode changes nothing, and a slowdown under the rule accumulates
+  against a fixed entry;
 - **a suspect explains itself before it is reported**: the sweep runs again and the rule is applied
   to the per-compile minimum. A clean run pays nothing for this. The second sweep also compares the
   two sweeps' emission, which is the only place the check runs the emitter twice;
@@ -141,8 +148,12 @@ Three consequences:
   - The rule is applied to the ratio of the two minima. Whatever the machine is doing, it does to
     both.
 
-  A suspect the pair clears is **not reported** and **keeps its baseline time**, so `-accept` never
-  records the inflated one. A suspect it confirms is listed with both figures. When no pair can be
+  A suspect the pair clears is **not reported**, and `-accept` **corrects its entry** to
+  max(B, N / (r · max(d, 1))): B the entry, N the sweep's time, r the pair's ratio and d the median
+  drift. N/r is what the baseline's compiler would read in this sweep, so a real slowdown the pair
+  measured stays out of the entry, and dividing by d keeps a loaded afternoon from widening the gate.
+  The suspect then stops costing a pair on every run. A suspect it confirms is listed with both
+  figures. When no pair can be
   made, the suspect stands and the note says why: `compiletime.txt` has uncommitted changes, or the
   baseline commit does not build.
 
@@ -160,11 +171,17 @@ listed with their ratios, and kept only with `-accept "reason"`, which logs ever
 compile in [ACCEPTED.md](ACCEPTED.md).
 
 **A FASTER compile is the mirror**: at most 1/1.5 of the baseline and at least 250 ms quicker. It is
-reported, not a failure, and `-accept` records it — the baseline used to move only when something
-else was accepted, so a buy-back could never be locked in and a regression all the way back would
-have passed ([tokenize-compile-2026-09-23](../results/tokenize-compile-2026-09-23.md)). A real gain
-below the rule's resolution — the memos' 1.78× serial measured 1.48× in the sweep — is recorded
-deliberately with `-accept "reason" -retime`, which re-records the time baseline from two sweeps.
+reported, not a failure, and `-accept` records it **once it is confirmed the way a slower one is**:
+faster in both sweeps (the larger of the two), with the machine's median speed taken out, and faster
+in a pair against the baseline's binary. A buy-back is then locked in, so a regression all the way
+back is caught ([tokenize-compile-2026-09-23](../results/tokenize-compile-2026-09-23.md)), and a run
+that merely landed on P-cores records nothing.
+
+**`-accept "reason" -retime` raises entries and never lowers one**: each becomes max(B, N / max(d, 1)),
+so an entry taken in the low mode rises to the ordinary one, and a retime that itself ran in the low
+mode changes nothing. A real gain below the rule's resolution (the memos' 1.78× serial measured 1.48×
+in the sweep) is therefore **not recorded**: a sweep cannot tell it from the low mode. Its only cost is
+that a regression back to the old time passes the screen.
 
 **What this does not catch**: a slowdown under 1.5× on one program (freq on the JVM moved 1.30× at
 7e36002 and would pass), and a uniform slowdown of the whole compiler under the machine's own drift.

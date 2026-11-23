@@ -98,9 +98,13 @@ type checker struct {
 	emissionRan bool
 
 	// What the compile-time gate found (compiletime.go).
-	times          map[timeKey]time.Duration // the estimate -accept records
+	times          map[timeKey]time.Duration // the per-compile minimum of this run's sweeps
+	timesHigh      map[timeKey]time.Duration // their maximum, once two sweeps have run
+	timeBase       map[timeKey]time.Duration // the table this run was screened against
+	medDrift       float64                   // the median of now/base, the machine's speed
 	slow           []slowCompile
-	fast           []slowCompile // compiles faster than the baseline, which -accept records
+	cleared        []slowCompile // suspects a pair cleared, whose entries -accept corrects
+	fast           []slowCompile // compiles read faster; at -accept, those a pair confirmed
 	retime         bool          // -retime: re-record the time baseline though nothing crossed the rule
 	timeNote       string
 	noTimeBaseline bool
@@ -175,7 +179,7 @@ func main() {
 	// measured 1.48x (tokenize-compile-2026-09-23). Left alone, the baseline would
 	// keep the old cost, and a regression all the way back would pass unflagged.
 	regen := flag.String("regen", "", "write the gauntlet's generated files (gauntlet/regen.txt) under this directory, `.` for the gauntlet itself, and exit")
-	retime := flag.Bool("retime", false, "with -accept: re-record the compile-time baseline even when no compile crossed the rule")
+	retime := flag.Bool("retime", false, "with -accept: raise each compile-time entry to this run's time, the machine's drift taken out, even when no compile crossed the rule; an entry falls only when a pair confirms it")
 	tier2 := flag.Bool("tier2", false, "add the second tier, windows32: its emission against gauntlet/check/windows32/ and its differential")
 	testProcs := flag.Int("testprocs", max(runtime.NumCPU()/2, 1), "m, the processes the compiler step's tests are scheduled onto (cmd/check/groups.go)")
 	flag.Usage = func() {
@@ -382,6 +386,14 @@ func main() {
 func (c *checker) acceptRun(reason string) {
 	es := c.emissionStep()
 	r := c.results[es]
+	// A FASTER COMPILE IS CONFIRMED BEFORE ANYTHING IS RECORDED (compiletime.go),
+	// here, with every other step finished and the machine quiet for the pair
+	if c.emissionRan && r.status != fail {
+		if err := c.confirmFaster(); err != nil {
+			c.results[es] = result{status: fail, detail: "confirming a faster compile: " + err.Error()}
+			return
+		}
+	}
 	switch {
 	case !c.emissionRan:
 		fmt.Println("\n── accept: refused — the emission step did not run")
@@ -390,7 +402,7 @@ func (c *checker) acceptRun(reason string) {
 	case r.status == fail:
 		fmt.Println("\n── accept: refused — the emission step failed")
 		return
-	case len(c.changes) == 0 && !c.noBaseline && len(c.slow) == 0 && len(c.fast) == 0 && !c.noTimeBaseline && !c.retime:
+	case len(c.changes) == 0 && !c.noBaseline && len(c.slow) == 0 && len(c.fast) == 0 && len(c.cleared) == 0 && !c.noTimeBaseline && !c.retime:
 		fmt.Println("\n── accept: nothing to accept — emission is byte-identical to the baseline and no compile is slower or faster")
 		return
 	}
@@ -425,6 +437,9 @@ func (c *checker) acceptRun(reason string) {
 	}
 	if len(c.slow) > 0 {
 		what += fmt.Sprintf(" and %d slower compile(s)", len(c.slow))
+	}
+	if len(c.cleared) > 0 {
+		what += fmt.Sprintf(", %d compile-time entr(ies) corrected", len(c.cleared))
 	}
 	if c.noBaseline {
 		what = "ACCEPTED as the initial baseline"

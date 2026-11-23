@@ -498,14 +498,16 @@ func (c *checker) acceptBaseline(reason string, tooling status) error {
 	if err := os.WriteFile(filepath.Join(baseDir, "outcomes.txt"), []byte(formatOutcomes(c.emitted)), 0o644); err != nil {
 		return err
 	}
-	// THE COMPILE-TIME BASELINE IS A MINIMUM OF TWO SWEEPS. One sweep is an upper
-	// bound under positive noise, and a baseline that happens to be slow HIDES a
-	// regression: at the 1.21x noise measured between identical sweeps, a single
-	// slow baseline would let freq's 1.67x through the 1.5 rule.
+	// THE COMPILE-TIME TABLE MOVES ONLY ON EVIDENCE (recordTimes). What a compile
+	// does take from a sweep is the minimum of two: one sweep is an upper bound
+	// under positive noise, and a baseline that happens to be slow HIDES a
+	// regression (at the 1.21x measured between identical sweeps, a single slow
+	// baseline would let freq's 1.67x through the 1.5 rule).
 	if err := c.secondSweep(c.emitted); err != nil {
 		return err
 	}
-	if err := os.WriteFile(filepath.Join(baseDir, "compiletime.txt"), []byte(formatTimes(c.times)), 0o644); err != nil {
+	recorded := recordTimes(c.timeBase, c.times, c.slow, c.cleared, c.fast, c.medDrift, c.retime)
+	if err := os.WriteFile(filepath.Join(baseDir, "compiletime.txt"), []byte(formatTimes(recorded)), 0o644); err != nil {
 		return err
 	}
 
@@ -542,9 +544,15 @@ func (c *checker) acceptBaseline(reason string, tooling status) error {
 		}
 	}
 	if len(c.fast) > 0 {
-		fmt.Fprintf(&b, "\n%d compile(s) recorded FASTER:\n\n", len(c.fast))
+		fmt.Fprintf(&b, "\n%d compile(s) recorded FASTER, each confirmed by a pair:\n\n", len(c.fast))
 		for _, s := range c.fast {
-			fmt.Fprintf(&b, "- `%s` %d → %d ms, %.2fx\n", s.key, s.base/time.Millisecond, s.now/time.Millisecond, s.ratio())
+			fmt.Fprintf(&b, "- `%s` %d → %d ms, %.2fx%s\n", s.key, s.base/time.Millisecond, recorded[s.key]/time.Millisecond, s.ratio(), s.pairedText())
+		}
+	}
+	if len(c.cleared) > 0 {
+		fmt.Fprintf(&b, "\n%d compile-time entr(ies) corrected, each cleared by a pair:\n\n", len(c.cleared))
+		for _, s := range c.cleared {
+			fmt.Fprintf(&b, "- `%s` %d → %d ms%s\n", s.key, s.base/time.Millisecond, recorded[s.key]/time.Millisecond, s.pairedText())
 		}
 	}
 	logPath := filepath.Join(baseDir, "ACCEPTED.md")

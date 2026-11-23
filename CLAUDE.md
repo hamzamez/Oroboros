@@ -56,7 +56,8 @@ program may or may not have, and the compiler computes it.
   steps passing in the same run, and is logged in `ACCEPTED.md`); otherwise fix the code. **An accept
   that changes a count updates every document quoting it.**
 - **Compile time is gated** (gauntlet/check/README.md): 1.5× the baseline and 250 ms slower is a change
-  for review, confirmed by a second sweep and a serial pair against `gen` built at the baseline's commit.
+  for review, confirmed by a second sweep and a serial pair, pinned to one P-core, against `gen` built at
+  the baseline's commit.
   To say how long one program compiles, time its binary serially and warm.
 - **Every soundness rule gets a planted fault** that fails before its witness is trusted, the bug that
   shipped included; a refusal test states its reason, is checked for it, and computes its premise; a
@@ -612,8 +613,8 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
 
 `go run ./cmd/check` passes every step: vet, endings, compiler, emission, gauntlet, ir, assemble,
 differential, book, tooling;
-emission first and alone (its gate times compiles), the rest at once, about 14–15 minutes (the compiler step a schedule of 10 processes, `cmd/check/groups.go`, and the book the two poles, 2026-11-21; an `-accept` of a tree whose last run passed reuses its verdicts, about 3 minutes), plus 7 s for
-each suspect the compile-time gate pairs (differential-2026-11-13).
+emission first and alone (its gate times compiles), the rest at once, about 14–15 minutes (the compiler step a schedule of 10 processes, `cmd/check/groups.go`, and the book the two poles, 2026-11-21; an `-accept` of a tree whose last run passed reuses its verdicts, about 3 minutes), plus four compiles on a
+P-core for each suspect the compile-time gate pairs ([pinned](gauntlet/results/pinned-2026-11-23.md)).
 
 **The pipeline.** J's reader (`core/jlex.go`, `jparse.go`, `jreadtarget.go`) builds abstract Oroboros's
 trees, and D (`core/desugar.go`) makes the core term; `Load` resolves modules, expands `case`, `try` and

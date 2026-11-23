@@ -30,7 +30,7 @@ func suspect(base, now time.Duration) []slowCompile {
 
 func verdict(t *testing.T, m *fakeMachine, sweepBase, sweepNow time.Duration) (kept, cleared []slowCompile) {
 	t.Helper()
-	pairs, err := pairedTimes(m.run, "old", "base-tree", "new", "tree", []timeKey{freqGo}, pairRounds)
+	pairs, err := pairedTimes(m.run, "old", "base-tree", "new", "tree", []timeKey{freqGo}, pairRounds, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

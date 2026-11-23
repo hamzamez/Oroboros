@@ -142,11 +142,16 @@ taken in the low mode makes every ordinary run a suspect. Hence:
 - **a suspect both sweeps keep is PAIRED against the baseline's own binary.**
   - That binary is `gen` built from the commit that last wrote `compiletime.txt`, in a tree extracted
     with `git archive`, so it reads its own targets and sources.
-  - It and this run's `gen` compile the suspect alternately and serially, three pairs each, with
-    `GOMAXPROCS=1`. gen is single-threaded, so one P changes only how its collector is scheduled,
-    and CPU time becomes the compile's work.
-  - The rule is applied to the ratio of the two minima. Whatever the machine is doing, it does to
-    both.
+  - It and this run's `gen` compile the suspect alternately and serially, with `GOMAXPROCS=1`. gen is
+    single-threaded, so one P changes only how its collector is scheduled, and CPU time becomes the
+    compile's work.
+  - **Both are pinned to one logical processor of the fastest class** (`cmd/check/affinity.go`). The
+    kind of core is a factor κ of the observation, and on this machine a large one: `big-bits` costs
+    38.0 s on a P-core and 73–75 s left to the scheduler. On one core κ is the same on both sides and
+    cancels in the ratio ([pinned](../results/pinned-2026-11-23.md)).
+  - A pinned pair stops after two rounds whose ratios agree within 2%, and takes a third otherwise.
+    One that could not be pinned takes all three, and the note says so.
+  - The rule is applied to the ratio of the two minima.
 
   A suspect the pair clears is **not reported**, and `-accept` **corrects its entry** to
   max(B, N / (r · max(d, 1))): B the entry, N the sweep's time, r the pair's ratio and d the median
@@ -158,8 +163,9 @@ taken in the low mode makes every ordinary run a suspect. Hence:
   baseline commit does not build.
 
   **Serial alone would not do.** freq costs 0.68× its sweep time serially, so a serial time held
-  against the sweep's baseline would let a 1.47× regression through. The pair costs minutes (6 to 8
-  with freq's three targets), and only on a run the sweep flagged twice.
+  against the sweep's baseline would let a 1.47× regression through. A pair costs four compiles on a
+  P-core when its rounds agree (`big-bits`, the largest suspect, under 3 minutes), and only on a run
+  the sweep flagged twice.
 
 **The machine moves too.** The same binary measured 7.0 s on 2026-09-17 and 8.8 s on 2026-09-21. So
 the verdict carries the **median ratio** over the compiles above 300 ms: one regression moves a few

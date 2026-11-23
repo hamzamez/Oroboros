@@ -80,6 +80,11 @@ type step struct {
 }
 
 type checker struct {
+	// pairCPU is the logical processor a pair is pinned to, -1 for none, and
+	// pinNote how the report says so (affinity.go)
+	pairCPU int
+	pinNote string
+
 	root    string // the repository root
 	work    string // .check/, git-ignored: this run's emission and every log
 	base    string // the baseline's directory under root; "" is gauntlet/check

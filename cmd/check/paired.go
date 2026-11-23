@@ -4,6 +4,7 @@ import (
 	"archive/tar"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -39,9 +40,14 @@ import (
 // compiletime.txt — the commit whose compiler those numbers are of — in a tree
 // extracted from it, where it reads its own target files and its own sources.
 
-// pairRounds is how many (baseline, this) pairs are timed; the estimate for each
-// side is the minimum, as everywhere else in this gate.
+// pairRounds is how many (baseline, this) pairs are timed at most; the estimate
+// for each side is the minimum, as everywhere else in this gate.
 const pairRounds = 3
+
+// pinnedAgreement is how close two rounds' ratios must be for a PINNED pair to
+// stop after them. Four pinned rounds of big-bits lay within 0.2%, so 2% is a
+// disturbance's width and not the measurement's (affinity.go).
+const pinnedAgreement = 0.02
 
 // pairEnv is the environment of a paired compile. gen is single-threaded, so one
 // P changes how its collector is scheduled and not what it computes, and the
@@ -57,11 +63,18 @@ type pairTimer func(gen, root string, key timeKey) (time.Duration, error)
 type pairedSide struct{ base, now time.Duration }
 
 // pairedTimes alternates the baseline's binary and this one over the suspects,
-// round by round, and keeps each side's minimum.
-func pairedTimes(run pairTimer, baseGen, baseRoot, gen, root string, keys []timeKey, rounds int) (map[timeKey]pairedSide, error) {
+// round by round, and keeps each side's minimum. agree, when it is not nil, is how
+// close two consecutive rounds' ratios must be for that compile to stop: it reads
+// the pair's state at each round, so a pin that fails takes every round after it.
+func pairedTimes(run pairTimer, baseGen, baseRoot, gen, root string, keys []timeKey, rounds int, agree func() float64) (map[timeKey]pairedSide, error) {
 	out := map[timeKey]pairedSide{}
+	last := map[timeKey]float64{}
+	settled := map[timeKey]bool{}
 	for r := 0; r < rounds; r++ {
 		for _, k := range keys {
+			if settled[k] {
+				continue
+			}
 			b, err := run(baseGen, baseRoot, k)
 			if err != nil {
 				return nil, fmt.Errorf("the baseline's binary on %s: %v", k, err)
@@ -78,6 +91,13 @@ func pairedTimes(run pairTimer, baseGen, baseRoot, gen, root string, keys []time
 				p.now = n
 			}
 			out[k] = p
+			if b > 0 {
+				ratio := float64(n) / float64(b)
+				if q, ok := last[k]; ok && agree != nil && agree() > 0 && math.Abs(ratio/q-1) <= agree() {
+					settled[k] = true
+				}
+				last[k] = ratio
+			}
 		}
 	}
 	return out, nil
@@ -206,7 +226,17 @@ func (c *checker) timeCompile(gen, root string, key timeKey) (time.Duration, err
 	cmd := exec.Command(gen, args...)
 	cmd.Dir = root
 	cmd.Env = append(os.Environ(), pairEnv...)
-	_ = cmd.Run() // a refusal costs time too, and the sweep has already judged the outcome
+	if err := cmd.Start(); err != nil {
+		return 0, fmt.Errorf("did not run: %v", err)
+	}
+	// ONE CORE FOR BOTH SIDES (affinity.go). A pin that fails leaves a pair the
+	// old kind: it is noted, and it takes all of its rounds.
+	if c.pairCPU >= 0 {
+		if err := pinProcess(cmd.Process.Pid, c.pairCPU); err != nil {
+			c.pairCPU, c.pinNote = -1, "; unpinned: "+err.Error()
+		}
+	}
+	_ = cmd.Wait() // a refusal costs time too, and the sweep has already judged the outcome
 	if cmd.ProcessState == nil {
 		return 0, fmt.Errorf("did not run")
 	}
@@ -226,8 +256,8 @@ func (c *checker) pairSuspects(suspects []slowCompile) (kept, cleared []slowComp
 		return suspects, nil, why
 	}
 	kept, cleared = pairedVerdict(suspects, pairs)
-	note = fmt.Sprintf("; paired serially against the baseline's binary (%s), %d confirmed",
-		commit[:7], len(kept))
+	note = fmt.Sprintf("; paired serially against the baseline's binary (%s)%s, %d confirmed",
+		commit[:7], c.pinNote, len(kept))
 	for _, s := range cleared {
 		note += fmt.Sprintf(", %s cleared at %.2fx paired", s.key, s.pairRatio())
 	}
@@ -265,7 +295,17 @@ func (c *checker) pairMeasure(keys []timeKey) (pairs map[timeKey]pairedSide, com
 		return nil, "", "; not paired: " + err.Error()
 	}
 	sort.Slice(keys, func(i, j int) bool { return keys[i].String() < keys[j].String() })
-	pairs, err = pairedTimes(c.timeCompile, baseGen, tree, gen, c.root, keys, pairRounds)
+	c.pairCPU, c.pinNote = -1, "; unpinned: the system listed no processor"
+	if cpu, ok := chooseCPU(systemCPUSets()); ok {
+		c.pairCPU, c.pinNote = cpu, fmt.Sprintf(" on logical processor %d", cpu)
+	}
+	agree := func() float64 {
+		if c.pairCPU < 0 {
+			return 0
+		}
+		return pinnedAgreement
+	}
+	pairs, err = pairedTimes(c.timeCompile, baseGen, tree, gen, c.root, keys, pairRounds, agree)
 	if err != nil {
 		return nil, "", "; not paired: " + err.Error()
 	}

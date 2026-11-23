@@ -395,7 +395,7 @@ func (c *checker) confirmFaster() error {
 		c.timeNote += "; a faster compile is recorded only when a pair confirms it, and none was made" + why
 		return nil
 	}
-	c.phases = append(c.phases, fmt.Sprintf("%d faster pair(s) × %d rounds %s", len(keys), pairRounds, time.Since(t0).Round(time.Second)))
+	c.phases = append(c.phases, fmt.Sprintf("%d faster pair(s), at most %d rounds, %s", len(keys), pairRounds, time.Since(t0).Round(time.Second)))
 	var notReal []slowCompile
 	c.fast, notReal = pairedFaster(candidates, pairs)
 	c.timeNote += fmt.Sprintf("; of %d faster compile(s), %d confirmed against the baseline's binary (%s)", screened, len(c.fast), commit[:7])
@@ -448,7 +448,7 @@ func (c *checker) compileTime(baseDir string, outs []outcome) (note string, slow
 		t1 := time.Now()
 		n := len(slow)
 		slow, cleared, pnote = c.pairSuspects(slow)
-		c.phases = append(c.phases, fmt.Sprintf("%d pair(s) × %d rounds %s", n, pairRounds, time.Since(t1).Round(time.Second)))
+		c.phases = append(c.phases, fmt.Sprintf("%d pair(s), at most %d rounds, %s", n, pairRounds, time.Since(t1).Round(time.Second)))
 		confirmed += pnote
 		// A cleared compile's entry is the one the pair showed to be wrong for
 		// this sweep: -accept corrects it (recordTimes), and it stops being a

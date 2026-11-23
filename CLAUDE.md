@@ -828,7 +828,8 @@ Each has bitten more than once; the instances are in the results named.
   shared processes, eliminated work, two things changed at once, a modified input, comparing against
   HEAD after a regression, timing among parallel jobs, a stopped run still running, one megamorphic call
   site, a baseline built from `git stash`, a process's age (about 3 s in, any code on this hybrid
-  laptop runs about 3× slower, jsontok-2026-11-19). Time a baseline in a worktree, and compare forms
+  laptop runs about 3× slower, jsontok-2026-11-19), one process's gain measured alone (2.4× alone, none in
+a check that fills the machine, qos-2026-11-23). Time a baseline in a worktree, and compare forms
   measured in the same window. Make a suspicious result explain
   itself before recording it.
 - **A refusal can hide a wrong answer**, and **a program finds what a construct suite cannot**.

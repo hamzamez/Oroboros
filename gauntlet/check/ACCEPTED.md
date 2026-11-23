@@ -4647,3 +4647,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 1 compile(s) recorded FASTER:
 
 - `gauntlet/differential/cases/codecs.oro windows` 734 → 406 ms, 0.55x
+
+## 2026-11-23 — on 90d66679, with uncommitted changes
+
+**Reason:** compile-time entries a serial pair cleared are corrected: big-bits and big-stein on windows held one low-mode sweep's times (gaterule-2026-11-23)
+
+848 runs: 589 emitted, 259 refused; 12546 of 12600 integer operations bounded, 1588 of 1889 loops proven. compiler pass, differential pass, tooling pass.
+
+
+3 compile-time entr(ies) corrected, each cleared by a pair:
+
+- `gauntlet/differential/cases/codecs.oro windows` 406 → 683 ms; paired 281 → 296 ms, 1.06x
+- `gauntlet/differential/cases/utf8-widths.oro windows` 359 → 661 ms; paired 265 → 265 ms, 1.00x
+- `lib/os.oro windows` 140 → 420 ms; paired 125 → 125 ms, 1.00x

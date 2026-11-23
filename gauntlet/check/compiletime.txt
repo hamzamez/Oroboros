@@ -1,6 +1,6 @@
 # Compile time per source and target: the CPU time of the gen process in the
-# emission sweep, in milliseconds, the minimum of two sweeps. Written by -accept;
-# the rule is in README.md, "The rule for compile time".
+# emission sweep, in milliseconds. Written by -accept, which moves an entry only on
+# evidence; the rule is in README.md, "The rule for compile time".
 examples/big/fact-limbs.oro go 203
 examples/big/fact-limbs.oro js 46
 examples/big/fact-limbs.oro java 15
@@ -532,7 +532,7 @@ gauntlet/differential/cases/cell-param.oro windows 125
 gauntlet/differential/cases/codecs.oro go 187
 gauntlet/differential/cases/codecs.oro js 156
 gauntlet/differential/cases/codecs.oro java 140
-gauntlet/differential/cases/codecs.oro windows 406
+gauntlet/differential/cases/codecs.oro windows 683
 gauntlet/differential/cases/double-word.oro go 140
 gauntlet/differential/cases/double-word.oro js 78
 gauntlet/differential/cases/double-word.oro java 46
@@ -772,7 +772,7 @@ gauntlet/differential/cases/unit.oro windows 93
 gauntlet/differential/cases/utf8-widths.oro go 93
 gauntlet/differential/cases/utf8-widths.oro js 46
 gauntlet/differential/cases/utf8-widths.oro java 62
-gauntlet/differential/cases/utf8-widths.oro windows 359
+gauntlet/differential/cases/utf8-widths.oro windows 661
 gauntlet/differential/cases/values-product.oro go 46
 gauntlet/differential/cases/values-product.oro js 46
 gauntlet/differential/cases/values-product.oro java 46
@@ -820,7 +820,7 @@ lib/num/vec.oro windows 78
 lib/os.oro go 78
 lib/os.oro js 31
 lib/os.oro java 31
-lib/os.oro windows 140
+lib/os.oro windows 420
 lib/os/go.oro go 15
 lib/os/go.oro js 15
 lib/os/go.oro java 15

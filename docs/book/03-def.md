@@ -365,9 +365,11 @@ export fn run() { len }
 oro: docs/book/code/def/no-language.oro: the program defines len, which is the language's own: J's reader writes its constructs with these names (`if c { a } else { b }` is `if`, `a + b` is `+`), so a definition would capture them in its module or be ignored beside the target's. A definition introduces a fresh name; choose another
 ```
 
-That includes the operators. §2.6 refused a *parameter* named `` `+` ``, which would have changed
-what `a + b` means inside one function. A *definition* of `+` would change it in every line of the
-file, and is refused for the same reason: a definition introduces a fresh name, as a binder does.
+That includes the operators. The backquotes in `` `+` `` are only its spelling, so `` `+` `` is the
+very name `a + b` is written with (§2.6 shows `` `+`(1, 2) `` is `3`). §2.6 refused a *parameter*
+named `` `+` ``, which would have changed what `a + b` means inside one function. A *definition* of
+`+` would change it in every line of the file, and is refused for the same reason: a definition
+introduces a fresh name, as a binder does.
 
 <!-- file docs/book/code/def/no-operator.oro -->
 ```go

@@ -994,8 +994,11 @@ point too, found eleven, four fixed:
      *IR_P does not verify: W5: %1 is int 0 9223372036854775807 and flows into (eq …), which is
      int*, and the same for `/` and `<=`: a parameter past ±(2⁵³ − 1) reaches a word's operator
      with no widening. A refusal by the compiler's own check, not a wrong answer; Go, the JVM and
-     windows compile it. Found comparing the designs of sets-are-claims-research (2026-11-21). Not
-     fixed.
+     windows compile it. Found comparing the designs of sets-are-claims-research (2026-11-21).
+     **Fixed** (2026-11-24, [seed](../../gauntlet/results/seed-2026-11-24.md)): the pair pass seeded
+     the values of U past the word that statements and loops produce, and not the function's own
+     parameters, so a parameter only compared was typed the caller's BigInt and never split, and one
+     divided by 10⁶ never left for ℤ. Every such value is now a seed.
 118. **Go and the JVM refuse what windows computes in the double word.** An intermediate past
      every word and inside E = [−2¹²⁷, 2¹²⁷) is computed exactly on windows as LLVM's `i128`
      (ADR 0103): `(lo + hi) / 2` over S₆₄, a comparator `a - b`, `x * 3 / 4`, `w * h <= N`,

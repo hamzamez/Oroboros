@@ -149,8 +149,15 @@ them and checked against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-11-22.* The latest assessment is [docs/assessment-2026-11-20.md](docs/assessment-2026-11-20.md);
+*Updated 2026-11-24.* The latest assessment is [docs/assessment-2026-11-24.md](docs/assessment-2026-11-24.md);
 each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
+
+**How the next item is chosen** (hamza, 2026-11-24): from the plan below and from
+[the list of decisions not yet built](docs/decisions/not-built.md) together, by what is easiest to do,
+by what the mathematics points to, or by what a program needs. A wrong answer, or a check of the
+compiler's own failing, goes first. Done under this rule: a parameter of a JavaScript entry point
+that only a comparison reads, past 2⁵³, compiles (the book's finding 117,
+[seed](gauntlet/results/seed-2026-11-24.md)).
 
 **The plan in force** (hamza, 2026-11-20), in order. Ahead of it, **the check shortened**, done
 (2026-11-21, [checktime](gauntlet/results/checktime-2026-11-21.md)): the compiler's own tests

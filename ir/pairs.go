@@ -117,6 +117,11 @@ func (p *pairs) isEntry(x V) bool {
 	return false
 }
 
+// PlantEntryParamUnseeded seeds no parameter as a pair, as before book finding
+// 117: `h == 0` over h ∈ 0..2^63-1 on JavaScript is then refused by the verifier
+// (TestAParameterOnlyComparedIsAPair).
+var PlantEntryParamUnseeded bool
+
 // PlantPairEntryAsWord splits an entry point's parameter past the word as a
 // word again: next-u's `n + 1` over 0..2^63-1 is then refused on JavaScript
 // (TestAnEntryParameterInUIsAPair).
@@ -449,6 +454,18 @@ func (p *pairs) classify() {
 		}
 	}
 	p.resPar = make([]bool, len(f.Results))
+	// THE SEED IS EVERY VALUE OF U PAST THE WORD, the function's own parameters
+	// among them (book finding 117): an entry point's parameter there is its
+	// caller's BigInt, split once into its digits (entryParams), and is a pair
+	// whatever uses it. Seeded only where an operation or a loop produced one, a
+	// parameter used by nothing but a comparison was typed the BigInt and left
+	// at a word's comparison, which the verifier refused (W5); and one divided by
+	// a non-power of two never left for ℤ, PairsLeaving seeing no pair to leave.
+	for _, x := range f.Params {
+		if f.Types[x] != core.BigType && p.inU(x) && p.above(x) && !PlantEntryParamUnseeded {
+			p.pair[x] = true
+		}
+	}
 	walk(f.Body, recv{fn: true}, recv{}, recv{})
 	p.flows = flows
 	// A JOIN WITH A PAIR COMING IN IS A PAIR: the least fixed point.

@@ -64,3 +64,49 @@ console.log(n + ' ' + bad);
 		t.Error("with the parameter split as a word, the exports still compile: the witness cannot fail")
 	}
 }
+
+// A PARAMETER ONLY COMPARED IS A PAIR (book finding 117): the seed is every value of
+// U past the word, the parameters included. `fits` is the finding's program, its
+// h divided by a non-power of two and so in ℤ; `zero` and `le` only compare.
+func TestAParameterOnlyComparedIsAPair(t *testing.T) {
+	node, err := exec.LookPath("node")
+	if err != nil {
+		t.Skip("no node")
+	}
+	const src = "export fn fits(w ∈ 0..2^63-1, h ∈ 0..2^63-1) (Bool) { h == 0 || w <= 1000000 / h }\n\n" +
+		"export fn zero(h ∈ 0..2^63-1) (Bool) { h == 0 }\n\n" +
+		"export fn le(w ∈ 0..2^63-1, h ∈ 0..2^63-1) (Bool) { w <= h }\n"
+	code, err := surfaceGen(t, "js", map[string]string{"p.oro": src})
+	if err != nil {
+		t.Fatalf("a parameter in U compared on JavaScript: %v", err)
+	}
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "p.mjs"), []byte(code), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	const driver = `import { genFits, genZero, genLe } from './p.mjs';
+const T = 2n ** 63n - 1n;
+const xs = [0n, 1n, 7n, 1000000n, 1000001n, 2n ** 32n, 2n ** 53n, 2n ** 53n + 1n, 2n ** 62n + 12345n, T - 1n, T];
+let n = 0, bad = 0;
+const eq = (got, want) => { n++; if (got !== want) { bad++; console.log('WRONG', String(got), String(want)); } };
+for (const h of xs) eq(genZero(h), h === 0n);
+for (const w of xs) for (const h of xs) {
+  eq(genLe(w, h), w <= h);
+  eq(genFits(w, h), h === 0n || w <= 1000000n / h);
+}
+console.log(n + ' ' + bad);
+`
+	if err := os.WriteFile(filepath.Join(dir, "d.mjs"), []byte(driver), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	out, err := exec.Command(node, filepath.Join(dir, "d.mjs")).CombinedOutput()
+	if err != nil || !strings.HasSuffix(strings.TrimSpace(string(out)), " 0") {
+		t.Errorf("the three exports on JavaScript: %v\n%s", err, out)
+	}
+	ir.PlantEntryParamUnseeded = true
+	_, err = surfaceGen(t, "js", map[string]string{"p.oro": "export fn zero(h ∈ 0..2^63-1) (Bool) { h == 0 }\n"})
+	ir.PlantEntryParamUnseeded = false
+	if err == nil || !strings.Contains(err.Error(), "W5") {
+		t.Errorf("with the parameters unseeded the verifier should refuse zero: %v", err)
+	}
+}

@@ -103,7 +103,12 @@ ADRs, [spec/state.md](docs/spec/state.md), and the current assessment. Measureme
 wrong about half the time.
 
 **The current assessment is [assessment-2026-11-24.md](docs/assessment-2026-11-24.md)**; read it
-before planning. **The plan in force** (hamza, 2026-11-20: "yes, reorder", the logic first, since
+before planning. **How the next item is chosen** (hamza, 2026-11-24: "I suggest the plan to continue,
+the not built and the items of the plan. choosing the easiest to do, or what the algebra points to, or
+demand"): the items below and [not-built.md](docs/decisions/not-built.md) together, by ease, by the
+algebra, or by demand; a wrong answer or a failing check of the compiler's own first. Done so:
+~~finding 117~~ ([seed](gauntlet/results/seed-2026-11-24.md)): every value of U past the word is a
+pair's seed, an entry point's parameters included. **The plan in force** (hamza, 2026-11-20: "yes, reorder", the logic first, since
 TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in order:
 0. ~~**the check, shortened**~~ done ([checktime](gauntlet/results/checktime-2026-11-21.md)): the
    compiler step a schedule, its 926 tests by measured weight onto `-testprocs` processes by Graham's

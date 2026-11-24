@@ -235,6 +235,22 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
    - P4, a pointer the host keeps, the mode `kept` (hamza), §14.18's protocol over ADR 0133's slot;
      TinyRetroPad's find and replace;
    with TinyRetroPad's modules;
+2′. **the windows toolchain, LLVM's alone** (hamza, 2026-11-24: "I agree, to both the link and
+   dropping the sdk library, so a user will not need to download the sdk to compile windows
+   programs. we can still use for the work because we need to cover the entire windows api
+   eventually, and having the sdk on the machine helps I suppose. add to the plan."), an ADR
+   amending ADR 0122's toolchain, in two steps:
+   - **`lld-link` for MSVC's `link`**, the build script's `vcvars` search dropped: measured on both
+     triples, the same output and the UTF-8 manifest embedded, 5,632 → 5,120 bytes on x86_64 and
+     7,680 on i686 either way; a windows build 2,070–2,116 ms with `vcvars` against 201–247 ms
+     (clang alone 124), the `vswhere` line in every build gone. The SDK's `um\x64` or `um\x86`
+     its library path until the next step;
+   - **the import libraries from the program's own declarations**: each declaration states its
+     DLL and its symbol (stdcall's `@N` on i686), so a `.def` per DLL and `llvm-dlltool` make the
+     import library the link reads, and compiling a windows program needs only LLVM. The SDK
+     stays on the development machine for the work: the layout checks against clang, the
+     declarations checked against their prototypes, and the surveys toward the whole Windows API.
+     The gauntlet's hand-written C references keep MSVC's C runtime, the comparison's own;
 3. **T1-4, a buffer written in a λ under an ordered host**: designed, a borrow through the call
    returning the buffer's next version (callbacks-written §"Not built"); a research note, then the
    build, the program counting sort;

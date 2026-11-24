@@ -194,6 +194,11 @@ otherwise, so a program every other platform compiles compiles there too (done 2
    (2026-11-20, [handle](gauntlet/results/handle-2026-11-20.md): TinyRetroPad's file save and load);
    two parts of one buffer lent at once, where they are proven apart; memory Windows keeps past a
    call, the mode `kept` (TinyRetroPad's find and replace).
+2′. **Windows programs built with LLVM alone** (added 2026-11-24): LLVM's linker for Microsoft's,
+   a build about ten times faster (2.1 s to 0.2 s), and then the import libraries made from the
+   program's own declarations, so compiling a Windows program needs neither Visual Studio nor the
+   Windows SDK. The SDK stays on the development machine, where the declarations are checked
+   against it.
 3. **A table written by a function a platform calls during a call** (counting sort through
    `forEach`): designed, the call lending the table and handing back its next version.
 4. **The logic, its last three stages**: a comparator's law through a platform's sort, one answer

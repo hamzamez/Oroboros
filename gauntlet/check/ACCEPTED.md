@@ -4691,3 +4691,14 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 
 - `gauntlet/differential/cases/big-bits.oro windows` 47640 → 51298 ms; paired 47828 → 70187 ms, 1.47x
 - `gauntlet/differential/cases/big-stein.oro windows` 43703 → 63273 ms; paired 55156 → 59843 ms, 1.08x
+
+## 2026-11-24 — on 5d583825, with uncommitted changes
+
+**Reason:** the first calibration, on a quiet machine
+
+852 runs: 593 emitted, 259 refused; 12652 of 12706 integer operations bounded, 1599 of 1901 loops proven. compiler pass, differential pass, tooling skip.
+
+
+1 compile-time entr(ies) corrected, each cleared by a pair:
+
+- `gauntlet/differential/cases/nulfree.oro windows` 437 → 714 ms; paired 265 → 265 ms, 1.00x

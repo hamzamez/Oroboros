@@ -1,0 +1,4 @@
+use mod-1 as dash
+use mod_1 as under
+
+export fn run(n) { dash.k(n) + under.k(n) }

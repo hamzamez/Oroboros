@@ -1,0 +1,4 @@
+use mod-1
+use mod_1
+
+export fn run(n) { mod_1.k(n) }

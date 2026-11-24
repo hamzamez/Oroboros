@@ -113,9 +113,10 @@ fn(r, a) { r * `math/trig`.cos(a) }
   different characters doing different jobs, which is why chapters 2 and 3 refused `a.b` as a
   parameter and as a definition's name: it already means *member b of module a*.
 
-One spelling rule, because you will meet it. A file's name may hold a hyphen; a name in a program
-may not, since `-` there is subtraction. So a `-` in a path is written `_` wherever the program
-uses the name:
+One spelling rule, because you will meet it. **A path is a file's name, and a name in a program is
+an identifier**, and the two are not the same set: a file's name may hold a hyphen, and a name may
+not, since `-` there is subtraction. So the name a `use` gives a module is its path's last segment
+with each `-` written `_`:
 
 <!-- file docs/book/code/noisy-prog.oro -->
 ```go
@@ -131,6 +132,12 @@ fn() { x() * 3 }
 ```
 
 The `use` spells the path as the file system does, `noisy-lib`; the program calls it `noisy_lib`.
+
+**Name your own files as identifiers**, `noisy_lib.oro`, and the file and the program say the same
+thing. The hyphen is allowed for a module you did not name: a path is the name its owner gave it,
+and a host's packages have hyphens in theirs, a Go module path or an npm package (§4.9's modules
+come from the target, and keep their host's names). §4.3 shows the one thing the rule can collide
+on.
 
 ## 4.3 `use`
 
@@ -222,6 +229,48 @@ oro: docs/book/code/no-clash.oro: the program binds g to both geometry and shape
 
 Both modules really do have an `area`, so `g.area` would have meant whichever import was noticed
 first.
+
+§4.2's spelling rule can make the same conflict by itself. `mod-1.oro` and `mod_1.oro` are two files,
+so two modules, and the program would call both `mod_1`:
+
+<!-- file docs/book/code/mod-1.oro -->
+```go
+pub fn k(n) { n * 3 }
+```
+
+<!-- file docs/book/code/mod_1.oro -->
+```go
+pub fn k(n) { n * 5 }
+```
+
+<!-- file docs/book/code/no-twins.oro -->
+```go
+use mod-1
+use mod_1
+
+export fn run(n) { mod_1.k(n) }
+```
+
+<!-- oro tutorial docs/book/code/no-twins.oro -->
+```
+oro: docs/book/code/no-twins.oro: the program binds mod_1 to both mod-1 and mod_1 — give one of them a different alias, `use … as …`
+```
+
+`as` gives each its own name, and each is the module its file holds:
+
+<!-- file docs/book/code/twins.oro -->
+```go
+use mod-1 as dash
+use mod_1 as under
+
+export fn run(n) { dash.k(n) + under.k(n) }
+```
+
+<!-- oro tutorial docs/book/code/twins.oro -->
+```go
+run =
+fn(n) { n * 3 + n * 5 }
+```
 
 ## 4.4 `pub`: what another module may name
 

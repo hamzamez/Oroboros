@@ -153,6 +153,7 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 		}
 	}
 	sources := map[V]tclass{} // a source's own contribution
+	structRefs := map[V][]V{} // a struct cell's reference, its leaves
 	intConsts := map[V]*core.Term{}
 	f.Walk(func(r *Region) {
 		for _, pi := range r.Pis {
@@ -178,6 +179,32 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 				}
 			case OThe:
 				union(s.Res[0], s.Args[0])
+			case OCellRef, OCellGet:
+				// A STRUCT'S TABLE FIELD (ADR 0136 item 1) is its field's set, as
+				// a C parameter's: the copy written into the struct and the table
+				// read back are one storage, the host's char * between them
+				if PlantTableFieldWide {
+					break
+				}
+				if s.Op == OCellRef && s.Type != "" {
+					if _, rec, ok := tg.CStruct(s.Type); ok {
+						ts := core.RecordLeafTypes(rec)
+						for j, a := range s.Args {
+							if j < len(ts) && core.ArrayElem(ts[j]) != "" {
+								fix(a, ts[j])
+							}
+						}
+						structRefs[s.Res[0]] = s.Args
+					}
+				}
+				if s.Op == OCellGet && s.Lit != nil {
+					if lt := structLeafType(tg, f, s); core.ArrayElem(lt) != "" {
+						fix(s.Res[0], lt)
+						if args, ok := structRefs[s.Args[0]]; ok && int(s.Lit.Int) < len(args) {
+							union(s.Res[0], args[s.Lit.Int])
+						}
+					}
+				}
 			case OSet, OInsert, ORestrict:
 				union(s.Res[0], s.Args[0]) // a restriction is a view: one representation
 			case OCall:
@@ -339,6 +366,13 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 			case OCall, OKeys, OGlobal:
 				for _, v := range s.Res {
 					if isTable(v) && !(s.Op == OCall && tg.Prims[s.Name].Kind == "stmt") {
+						outside(v)
+					}
+				}
+			case OCellGet:
+				// what the host wrote into a struct's table field: its set's
+				for _, v := range s.Res {
+					if isTable(v) {
 						outside(v)
 					}
 				}

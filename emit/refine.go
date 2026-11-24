@@ -42,7 +42,8 @@ type refiner struct {
 	// the loop under it, loopInv and peelInv set around that loop's Houdini
 	// calls, and invKept says whether every conjunct survived them.
 	nextInv, loopInv, peelInv *core.Term
-	cellSets                  map[string]string // a fresh cell's set, by its reference's name
+	cellSets                  map[string]string       // a fresh cell's set, by its reference's name
+	structRefs                map[string][]*core.Term // a struct reference's leaves, by its name (ADR 0136 item 1)
 	invKept                   bool
 
 	// mapBinders are the names bound to a map, a build-map's binder and the

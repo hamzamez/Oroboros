@@ -61,6 +61,16 @@ type CellDecl struct {
 	Outs    []int
 	OutSets []string
 	NArgs   int
+	// Lens are the determined lengths of the struct cells' table fields (ADR
+	// 0136 item 1): each leaf's length is claimed in its field's C type.
+	Lens []LenClaim
+}
+
+// LenClaim is a determined length, `= len(m)`: the struct cell at argument
+// Param, its table leaf Leaf, and the C type Set its length is claimed in.
+type LenClaim struct {
+	Param, Leaf int
+	Set         string
 }
 
 // CellDeclTerm is the form a target hands the loader, (cells ARITY LIST i…).
@@ -79,6 +89,13 @@ func CellDeclTerm(d CellDecl) *Term {
 		}
 		kids = append(kids, &Term{Kind: KApp, Kids: outs})
 	}
+	if len(d.Lens) > 0 {
+		lens := []*Term{Name("lens")}
+		for _, l := range d.Lens {
+			lens = append(lens, Int(int64(l.Param)), Int(int64(l.Leaf)), Str(l.Set))
+		}
+		kids = append(kids, &Term{Kind: KApp, Kids: lens})
+	}
 	return &Term{Kind: KApp, Kids: kids}
 }
 
@@ -88,11 +105,13 @@ func readCellDecl(t *Term) (CellDecl, error) {
 	}
 	var ints []int
 	var strs []string
-	var outs *Term
+	var outs, lens *Term
 	for _, k := range t.Kids[1:] {
 		switch {
 		case k.Kind == KApp && len(k.Kids) >= 2 && k.Kids[0].Kind == KName && k.Kids[0].Name == "outs":
 			outs = k
+		case k.Kind == KApp && len(k.Kids) >= 1 && k.Kids[0].Kind == KName && k.Kids[0].Name == "lens":
+			lens = k
 		case k.Kind == KStr:
 			strs = append(strs, k.Str)
 		case k.Kind == KInt && strs == nil:
@@ -109,6 +128,11 @@ func readCellDecl(t *Term) (CellDecl, error) {
 		d.NArgs = int(outs.Kids[1].Int)
 		for j := 2; j+1 < len(outs.Kids); j += 2 {
 			d.Outs, d.OutSets = append(d.Outs, int(outs.Kids[j].Int)), append(d.OutSets, outs.Kids[j+1].Str)
+		}
+	}
+	if lens != nil {
+		for j := 1; j+2 < len(lens.Kids); j += 3 {
+			d.Lens = append(d.Lens, LenClaim{Param: int(lens.Kids[j].Int), Leaf: int(lens.Kids[j+1].Int), Set: lens.Kids[j+2].Str})
 		}
 	}
 	return d, nil
@@ -212,8 +236,12 @@ func (c *cellTr) translateCall(call *Term, d CellDecl, k *Term, inLoop bool, car
 			// region the printer lays out, written with the record's leaves in
 			// canonical order, and read back leaf by leaf.
 			ref := []*Term{Name(RefName), Str(st)}
-			for _, lf := range recordLeaves("", rec, nil) {
-				ref = append(ref, lf.read(a))
+			for j, lf := range recordLeaves("", rec, nil) {
+				v := lf.read(a)
+				if ArrayElem(lf.ty) != "" && !PlantTableFieldUncopied {
+					v = c.tableCopy(v, lf, d.lenAt(i, j))
+				}
+				ref = append(ref, v)
 			}
 			kids = append(kids, &Term{Kind: KApp, Kids: ref})
 			cellAt, cellNames = append(cellAt, i), append(cellNames, a.Name)
@@ -331,6 +359,44 @@ func (c *cellTr) translateCall(call *Term, d CellDecl, k *Term, inLoop bool, car
 		return App(Fn([]string{y}, rest), call)
 	})
 }
+
+// A TABLE FIELD IS A VALUE, COPIED WITH ITS STRUCT (ADR 0136 item 1, ADR
+// 0048): the host writes the region the field points to, so the field is a
+// fresh copy of the table, alloc(table(n, k ↦ t[k])), extensionally t, its
+// storage a birth the IR places and the call's own. A determined length is
+// the copy's length, n = len(t), claimed in the field's C type: the encoding
+// is defined only where len(t) ∈ ⟦DWORD⟧, so the claim is the call's
+// obligation. After the call the leaf is read back as the copy the host
+// wrote, its length unchanged.
+func (c *cellTr) tableCopy(t *Term, lf leaf, set string) *Term {
+	n := App(Name("len"), t)
+	if set != "" && !PlantTableLengthUnclaimed {
+		n = &Term{Kind: KApp, Kids: []*Term{Name(RequireName), Str(ClaimDef),
+			Str("len(" + strings.Join(lf.path, ".") + ")"), Str(set), n}}
+	}
+	k := c.fresh()
+	return App(Name("alloc"), App(Name("table"), n, Fn([]string{k}, App(t, Name(k)))))
+}
+
+// lenAt is the set the length of leaf j of the struct cell at argument i is
+// claimed in, or "".
+func (d CellDecl) lenAt(i, j int) string {
+	for _, l := range d.Lens {
+		if l.Param == i && l.Leaf == j {
+			return l.Set
+		}
+	}
+	return ""
+}
+
+// PlantTableLengthUnclaimed writes a determined length unclaimed: a table
+// whose length may pass the field's C type then reaches the host truncated.
+var PlantTableLengthUnclaimed bool
+
+// PlantTableFieldUncopied passes a table field's own storage, not a copy: the
+// host then writes a table the program still reads as it was
+// (TestATableFieldIsCopiedWithItsStruct).
+var PlantTableFieldUncopied bool
 
 // derefStruct is what a struct's cell holds after the call, the record of its
 // leaves each read back, (#deref r j) for leaf j in canonical order: the

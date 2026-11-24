@@ -33,7 +33,40 @@ module windows/commdlg {
     // BOOL PrintDlgA(_Inout_ LPPRINTDLGA pPD): with PD_RETURNDEFAULT (0x400)
     // the default printer's, and no dialog shown.
     fn PrintDlgA(pd ∈ PRINTDLGA inout) (r ∈ minwindef.BOOL) { host expr call PrintDlgA stdcall lib "comdlg32" }
+    // typedef struct tagOFNA { DWORD lStructSize; HWND hwndOwner; HINSTANCE
+    // hInstance; LPCSTR lpstrFilter; LPSTR lpstrCustomFilter; DWORD
+    // nMaxCustFilter; DWORD nFilterIndex; LPSTR lpstrFile; DWORD nMaxFile;
+    // LPSTR lpstrFileTitle; DWORD nMaxFileTitle; LPCSTR lpstrInitialDir;
+    // LPCSTR lpstrTitle; DWORD Flags; WORD nFileOffset; WORD nFileExtension;
+    // LPCSTR lpstrDefExt; LPARAM lCustData; LPOFNHOOKPROC lpfnHook; LPCSTR
+    // lpTemplateName; void *pvReserved; DWORD dwReserved; DWORD FlagsEx; }
+    // OPENFILENAMEA. lpstrFile is the buffer the dialog writes the chosen path
+    // into and nMaxFile its capacity, a table field and its determined length
+    // (ADR 0136 item 1). The filter, the custom filter, the file title and the
+    // three optional strings are NULL, each determined, until their sets: the
+    // filter's a regular language of strings, the rest Option(String) (ADR
+    // 0136 item 4); the hook and the template wait on callbacks.
+    set OPENFILENAMEA = record {
+        hwndOwner ∈ ptr, // the layout's pointer until ADR 0136's Option(K) fields
+        nFilterIndex ∈ minwindef.DWORD, lpstrFile ∈ Array(0..255), Flags ∈ minwindef.DWORD,
+        nFileOffset ∈ minwindef.WORD, nFileExtension ∈ minwindef.WORD, FlagsEx ∈ minwindef.DWORD
+    }
+    repr OPENFILENAMEA c(lStructSize ∈ minwindef.DWORD = size, hwndOwner, hInstance ∈ ptr = 0,
+        lpstrFilter ∈ ptr = 0, lpstrCustomFilter ∈ ptr = 0, nMaxCustFilter ∈ minwindef.DWORD = 0, nFilterIndex,
+        lpstrFile, nMaxFile ∈ minwindef.DWORD = len(lpstrFile), lpstrFileTitle ∈ ptr = 0,
+        nMaxFileTitle ∈ minwindef.DWORD = 0, lpstrInitialDir ∈ ptr = 0, lpstrTitle ∈ ptr = 0, Flags,
+        nFileOffset, nFileExtension, lpstrDefExt ∈ ptr = 0, lCustData ∈ minwindef.LPARAM = 0,
+        lpfnHook ∈ ptr = 0, lpTemplateName ∈ ptr = 0, pvReserved ∈ ptr = 0, dwReserved ∈ minwindef.DWORD = 0,
+        FlagsEx) pack(ILP32 : 1)
+
+    // BOOL GetOpenFileNameA(LPOPENFILENAMEA) and GetSaveFileNameA: the
+    // dialog, and on OK the chosen path in lpstrFile, NUL-terminated, with
+    // nFileOffset and nFileExtension its name's and extension's offsets; 0 on
+    // cancel or failure, CommDlgExtendedError saying which.
+    fn GetOpenFileNameA(o ∈ OPENFILENAMEA inout) (r ∈ minwindef.BOOL) { host expr call GetOpenFileNameA stdcall lib "comdlg32" }
+    fn GetSaveFileNameA(o ∈ OPENFILENAMEA inout) (r ∈ minwindef.BOOL) { host expr call GetSaveFileNameA stdcall lib "comdlg32" }
     // DWORD CommDlgExtendedError(VOID): why the last dialog failed, cderr.h's
-    // code: CDERR_STRUCTSIZE 1 is a wrong lStructSize, PDERR_NODEFAULTPRN 0x1008 no printer.
+    // code: CDERR_STRUCTSIZE 1 is a wrong lStructSize, CDERR_LOCKRESFAILURE 8 a
+    // template handle that holds no template, PDERR_NODEFAULTPRN 0x1008 no printer.
     fn CommDlgExtendedError() (r ∈ minwindef.DWORD) { host expr call CommDlgExtendedError stdcall lib "comdlg32" }
 }

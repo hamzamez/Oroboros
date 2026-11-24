@@ -489,6 +489,7 @@ func (r *refiner) letInner(v *core.Term, x string, f *facts) *facts {
 // reference to a copy, (#ref v), holds what the host wrote, typed by the
 // parameter's set, which this does not assume.
 func (r *refiner) assumeCellValue(inner *facts, x string, v *core.Term) {
+	r.assumeTableField(inner, x, v)
 	if v == nil || v.Kind != core.KApp || len(v.Kids) != 2 || v.Op().Kind != core.KName {
 		return
 	}
@@ -517,6 +518,73 @@ func (r *refiner) assumeCellValue(inner *facts, x string, v *core.Term) {
 		}
 	}
 }
+
+// A TABLE FIELD COMES BACK WITH ITS LENGTH (ADR 0136 item 1). A struct's
+// reference holds a table leaf as its copy, (alloc (table n f)) (core/outcell.go),
+// and the host writes the bytes the field points to and no length: the length
+// is the table's header, outside the struct, and the layout reads it back
+// from there. So a leaf read after the call, (#deref r j), has the copy's
+// length, len(x) = n, or len(x) = len(c) where the copy is let-bound to c.
+func (r *refiner) assumeTableField(inner *facts, x string, v *core.Term) {
+	if v == nil || v.Kind != core.KApp || len(v.Kids) < 2 || v.Op().Kind != core.KName {
+		return
+	}
+	switch {
+	case v.Op().Name == core.RefName && v.Kids[1].Kind == core.KStr && len(v.Kids) > 2:
+		// only a struct's table leaves, each as written into the reference
+		_, rec, ok := r.tgt.CStruct(v.Kids[1].Str)
+		if !ok {
+			return
+		}
+		ts := core.RecordLeafTypes(rec)
+		leaves := make([]*core.Term, len(v.Kids)-2)
+		for j, c := range v.Kids[2:] {
+			if j < len(ts) && core.ArrayElem(ts[j]) != "" {
+				leaves[j] = c
+			}
+		}
+		if r.structRefs == nil {
+			r.structRefs = map[string][]*core.Term{}
+		}
+		r.structRefs[x] = leaves
+	case v.Op().Name == core.DerefName && len(v.Kids) == 3 && v.Kids[1].Kind == core.KName && v.Kids[2].Kind == core.KInt && !PlantTableFieldLengthLost:
+		leaves := r.structRefs[v.Kids[1].Name]
+		j := int(v.Kids[2].Int)
+		if j < 0 || j >= len(leaves) {
+			return
+		}
+		c := leaves[j]
+		if c == nil {
+			return // no table leaf
+		}
+		if c.Kind == core.KName {
+			// the copy let-bound before the reference: its length is its name's
+			if e, ok := inner.lin(core.App(core.Name("len"), c)); ok {
+				inner.assumeEQ(lengthVar("len", core.Name(x)), e)
+			}
+			return
+		}
+		if c.Kind != core.KApp || len(c.Kids) != 2 || c.Op().Kind != core.KName || c.Op().Name != "alloc" {
+			return
+		}
+		rule := c.Kids[1]
+		if rule.Kind != core.KApp || len(rule.Kids) != 3 || rule.Op().Kind != core.KName || rule.Op().Name != "table" {
+			return
+		}
+		n := rule.Kids[1]
+		for n.Kind == core.KApp && len(n.Kids) == 5 && n.Op().Kind == core.KName && n.Op().Name == core.RequireName {
+			n = n.Kids[4]
+		}
+		if e, ok := inner.lin(n); ok {
+			inner.assumeEQ(lengthVar("len", core.Name(x)), e)
+		}
+	}
+}
+
+// PlantTableFieldLengthLost forgets a table field's length at its read: the
+// table read back from GetMenuItemInfoA is then of no known length, and its
+// first byte is refused as an indexing that may leave it.
+var PlantTableFieldLengthLost bool
 
 // PlantCellValueUnbounded forgets a cell's set at its read, so readinto's
 // count from ReadFile is unbounded below and its invariant 0 <= lo is lost.

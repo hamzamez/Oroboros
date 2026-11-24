@@ -533,6 +533,18 @@ var trpSurface = []string{"1", "5", "1", "3", "1", "1", "1", "0", "8", "42949672
 // prototype above and called by a program, must be callable by it; and two
 // UTF-16 functions, whose wide strings are not built, must not be: the model
 // refuses something false before it is trusted to pass what is true.
+//
+// A PROTOTYPE WITH NO SAL is the one exception, and it is named: the SDK
+// declares `BOOL GetOpenFileNameA(LPOPENFILENAMEA)` bare, so the model, which
+// reads a pointer's direction off SAL alone, cannot say it is a cell, and
+// counts it not callable. The target declares it `inout` from the function's
+// page ("lpofn: A pointer to an OPENFILENAME structure that contains
+// information used to initialize the dialog box. When GetOpenFileName
+// returns, this structure contains information about the user's file
+// selection"), written by hand (ADR 0022). The model is held to its own rule
+// there: it must still say not callable, for no other reason than that argument.
+var undirected = map[string]bool{"GetOpenFileNameA": true, "GetSaveFileNameA": true}
+
 func TestTheSurveysModelCallsWhatTheTargetDeclares(t *testing.T) {
 	surveyOf(t, "win32") // the SDK is installed, or the test is skipped
 	hand, err := emit.LoadTarget(filepath.Join(root, "targets", "windows"))
@@ -562,12 +574,12 @@ func TestTheSurveysModelCallsWhatTheTargetDeclares(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	verdict := map[string]string{}
+	verdict, reason := map[string]string{}, map[string]string{}
 	for _, line := range strings.Split(string(out), "\n") {
 		f := strings.Split(line, "\t")
 		switch {
 		case len(f) == 6:
-			verdict[f[0]] = f[5]
+			verdict[f[0]], reason[f[0]] = f[5], f[2]
 		case len(f) == 5 && strings.HasPrefix(f[2], "not among"):
 			verdict[f[0]] = "absent"
 		}
@@ -577,6 +589,13 @@ func TestTheSurveysModelCallsWhatTheTargetDeclares(t *testing.T) {
 		// its DLL: outside the survey's universe of declared functions
 		if verdict[n] == "absent" {
 			t.Logf("%s: not among the SDK's declared functions, outside the survey's universe", n)
+			continue
+		}
+		if undirected[n] {
+			if verdict[n] != "not callable" || !strings.Contains(reason[n], "an argument it cannot pass, LPOPENFILENAMEA") {
+				t.Errorf("%s's prototype has no SAL, and the survey's model says %q (%s): it reads a direction it was not given",
+					n, verdict[n], reason[n])
+			}
 			continue
 		}
 		if verdict[n] != "callable" {

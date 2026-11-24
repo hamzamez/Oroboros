@@ -531,8 +531,21 @@ back is ADR 0091's C string into ours, not built.
 **Zero.** A pointer's zero is null, the all-zero encoding, so `zero(T)` exists for a struct whose
 pointers are handles.
 
-Not yet (ADR 0128 item 13): a buffer field the host fills and its determined length, a nested
-record by pointer, and a struct returned by value (one entry point, structval-2026-09-12).
+**A table field** (ADR 0136 item 1), `dwTypeData ∈ Array(0..255)`, is laid out as a pointer, C's
+`char *`, and its size beside it is a determined length, `cch ∈ minwindef.UINT = len(dwTypeData)`.
+At a struct's cell the field is a fresh copy, `alloc(table(n, k ↦ t[k]))` (core/outcell.go), a
+birth the IR places, typed by the field's set as a C parameter's table is (Theorem D′'s class, the
+copy and the table read back one storage), and written as its bytes, t + 8. Its length n = len(t) is
+claimed in the field's C type, an obligation of the call: the encoding is defined only where the
+length is a `UINT`. The pointer is the layout's, so the table read back after the call is the copy
+the reference was written with, whatever the host left in the field (GetMenuItemInfoA with `cch` 0
+rewrites it), and its length is the copy's, a fact derived from the reference's term: the host
+writes bytes, never the header. The read stays opaque on the IR, so the host's writes into the copy
+are never assumed away. The copy is not released (a leak of one region per call, never a use after
+free; ADR 0096's rule for a table nothing proves owned).
+
+Not yet (ADR 0128 item 13, ADR 0136 items 2–4): a nested record by pointer, an inline array, an
+optional C string, and a struct returned by value (one entry point, structval-2026-09-12).
 
 ## 6c. A callback: a function of ours at C's convention (ADR 0133)
 

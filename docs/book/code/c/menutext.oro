@@ -1,0 +1,23 @@
+use win/print
+use windows/winuser
+use windows/fileapi
+use windows/processenv
+use llvm
+
+export fn main() {
+    m = winuser.CreateMenu()
+    ignore(winuser.AppendMenuA(m, 0, 7, "Open"))
+    text = alloc(array { 0 : k ∈ 0..15 })
+    var item := record { fMask : 64, fType : 0, fState : 0, wID : 0, hSubMenu : llvm.null(),
+        hbmpChecked : llvm.null(), hbmpUnchecked : llvm.null(), dwItemData : 0,
+        dwTypeData : text, hbmpItem : llvm.null() }
+    ok = winuser.GetMenuItemInfoA(m, 7, 0, item)
+    got = item.dwTypeData
+    print.print_int(ok)
+    print.print_int(len(got))
+    (put, w) = fileapi.WriteFile(processenv.GetStdHandle(4294967285), got[0:4])
+    ignore(put)
+    ignore(w)
+    print.print_str("")
+    print.print_int(text[0])
+}

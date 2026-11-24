@@ -180,7 +180,11 @@ otherwise, so a program every other platform compiles compiles there too (done 2
    loop's invariant, binary search, and a window's text read back from Windows as a C string by its
    documented promise, TinyRetroPad's window text).
 2. **C structs' remaining kinds of field** (a buffer with its length, a record by pointer, an array
-   inside the struct, a C string that may be NULL) and **the memory model's decided parts**: a
+   inside the struct, a C string that may be NULL), TinyRetroPad's Open and Save As dialogs first: a
+   buffer with its length **done** (2026-11-24, [tablefield](gauntlet/results/tablefield-2026-11-24.md):
+   a menu item's text read back from Windows on 32- and 64-bit, the file dialogs' struct declared and
+   checked against the C compiler); next the dialog's filter and its optional strings. And **the
+   memory model's decided parts**: a
    handle as a type of its own, compared with `==`, a failed call's handle an `Option`, **done**
    (2026-11-20, [handle](gauntlet/results/handle-2026-11-20.md): TinyRetroPad's file save and load);
    two parts of one buffer lent at once, where they are proven apart; memory Windows keeps past a

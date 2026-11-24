@@ -420,9 +420,10 @@ var published = map[string][]string{
 		"the model of 2026-09-08, wide strings out: 3266 26.4%",
 		// a handle a kind of its own (ADR 0146, handle-2026-11-20): an _Out_
 		// pointer to a handle is no word's cell, which no C call passes
-		"callable, structs the target declares: 4413 35.7%",
+		// MENUITEMINFOA declared (tablefield-2026-11-24): one more by it
+		"callable, structs the target declares: 4414 35.7%",
 		"callable, every struct the SDK defines: 5771 46.6%",
-		"CALLABLE AND IT LINKS, today's model: 3782 30.6% of the flat API",
+		"CALLABLE AND IT LINKS, today's model: 3783 30.6% of the flat API",
 	},
 	"jvm": { // surveys-2026-09-10, corrected by tooling-2026-09-11
 		"4508 public types",

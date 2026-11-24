@@ -135,6 +135,18 @@ type LeafLayout struct {
 	// CStr is a C string field, `const char *` (Theorem P′): the string's
 	// bytes, s + 8 (llvm.md §4), lent for the call; never read back.
 	CStr bool
+	// Elems is a table field (ADR 0136 item 1): a pointer to the bytes of the
+	// table's copy, t + 8, and read back as that copy, the pointer − 8.
+	Elems bool
+}
+
+// LenLeaf is a determined length, `= len(m)` (ADR 0136 item 1): at Offset, of
+// C type LL, the length of the table leaf Of, read off the table's header.
+type LenLeaf struct {
+	Offset int64
+	LL     string
+	Of     int
+	Set    string // the field's C type, the set its length is claimed in
 }
 
 // StructLayout is a struct's size N, alignment A, its leaves, and the
@@ -143,6 +155,7 @@ type StructLayout struct {
 	Size, Align int64
 	Leaves      []LeafLayout
 	Consts      []ConstLeaf
+	Lens        []LenLeaf
 }
 
 // ConstLeaf is a determined field at an offset and its value.
@@ -184,32 +197,31 @@ func (tg *Target) Layout(name string) (StructLayout, error) {
 		return StructLayout{}, err
 	}
 	var leaves []LeafLayout
+	var consts []ConstLeaf
+	var lens []LenLeaf
 	var walk func(f folded, base int64)
 	walk = func(f folded, base int64) {
+		at := map[string]int{} // a label of this struct's own to its leaf
 		for _, i := range f.canonical {
 			fl := f.fields[i]
 			if fl.sub != nil {
 				walk(*fl.sub, base+fl.off)
 				continue
 			}
-			leaves = append(leaves, LeafLayout{Offset: base + fl.off, LL: fl.ll, Trunc: fl.trunc, Signed: fl.signed, CStr: fl.cstr})
+			at[fl.label] = len(leaves)
+			leaves = append(leaves, LeafLayout{Offset: base + fl.off, LL: fl.ll, Trunc: fl.trunc, Signed: fl.signed, CStr: fl.cstr, Elems: fl.elems})
 		}
-	}
-	walk(f, 0)
-	var consts []ConstLeaf
-	var walkConsts func(f folded, base int64)
-	walkConsts = func(f folded, base int64) {
 		for _, fl := range f.fields {
-			switch {
-			case fl.sub != nil:
-				walkConsts(*fl.sub, base+fl.off)
-			case fl.det == "size":
+			switch fl.det {
+			case "size":
 				consts = append(consts, ConstLeaf{Offset: base + fl.off, LL: fl.ll, Value: f.size})
+			case "len":
+				lens = append(lens, LenLeaf{Offset: base + fl.off, LL: fl.ll, Of: at[fl.lenOf], Set: fl.lenSet})
 			}
 		}
 	}
-	walkConsts(f, 0)
-	return StructLayout{Size: f.size, Align: f.align, Leaves: leaves, Consts: consts}, nil
+	walk(f, 0)
+	return StructLayout{Size: f.size, Align: f.align, Leaves: leaves, Consts: consts, Lens: lens}, nil
 }
 
 type foldedField struct {
@@ -218,7 +230,9 @@ type foldedField struct {
 	trunc, signed    bool
 	sub              *folded
 	det              string // a determined field's kind, "" for a record's
-	cstr             bool
+	cstr, elems      bool
+	label, lenOf     string // the field's label, and a determined length's table
+	lenSet           string // a determined length's C type
 }
 
 type folded struct {
@@ -258,8 +272,13 @@ func (tg *Target) fold(k string) (folded, error) {
 				"determined field is not data, so the record has no such label (Theorem F)", k, core.Spell(l))
 		}
 		if d.Kind == "len" {
-			return folded{}, fmt.Errorf("%s's %s = len(%s): a buffer's length waits for a buffer field "+
-				"(ADR 0128 item 13)", k, core.Spell(l), core.Spell(d.Arg))
+			// A DETERMINED LENGTH IS ITS TABLE'S (ADR 0136 item 1): m a label
+			// of the record whose set is a table of bytes
+			mt, in := typeOf[d.Arg]
+			if _, cross, _, ok := tg.CType(tg.resolveSet(mod, mt)); !in || !ok || cross != "elems" {
+				return folded{}, fmt.Errorf("%s's %s = len(%s): a determined length is a table field's, and %s "+
+					"is no table of bytes of the record (ADR 0136 item 1)", k, core.Spell(l), core.Spell(d.Arg), core.Spell(d.Arg))
+			}
 		}
 		typeOf[l] = d.Type
 	}
@@ -278,9 +297,12 @@ func (tg *Target) fold(k string) (folded, error) {
 		if !ok {
 			return folded{}, fmt.Errorf("%s's layout names %s, which its record does not have", k, core.Spell(l))
 		}
-		var fl foldedField
+		fl := foldedField{label: l}
 		if d, ok := lay.Det[l]; ok {
 			fl.det = d.Kind
+			if d.Kind == "len" {
+				fl.lenOf, fl.lenSet = d.Arg, tg.resolveSet(mod, d.Type)
+			}
 		}
 		if n, _, ok := tg.CStruct(tg.qualifyName(mod, ct)); ok && fl.det == "" {
 			sub, err := tg.fold(n)
@@ -291,11 +313,13 @@ func (tg *Target) fold(k string) (folded, error) {
 		} else {
 			u := tg.resolveSet(mod, ct)
 			cll, cross, signed, ok := tg.CType(u)
-			if !ok || cll == "void" || cross == "elems" {
+			if !ok || cll == "void" || cross == "elems" && fl.det != "" {
 				return folded{}, fmt.Errorf("%s's field %s ∈ %s is no C scalar type this layout holds "+
 					"(llvm.md §6b)", k, core.Spell(l), core.ShowSet(u))
 			}
-			fl.ll, fl.trunc, fl.signed, fl.cstr = cll, cross == "trunc", signed, cross == "cstr"
+			// A TABLE FIELD IS A VALUE, its pointer the layout's (ADR 0136
+			// item 1): C's char *, the bytes of the table's copy
+			fl.ll, fl.trunc, fl.signed, fl.cstr, fl.elems = cll, cross == "trunc", signed, cross == "cstr", cross == "elems"
 			sz, err := tg.cSize(cll)
 			if err != nil {
 				return folded{}, err

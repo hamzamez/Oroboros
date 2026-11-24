@@ -1097,6 +1097,14 @@ point too, found eleven, four fixed:
      (hamza, 2026-11-23: "go ahead"). **Fixed** (ADR 0162,
      [patterns](../../gauntlet/results/patterns-2026-11-23.md)): refused, naming the second `case`
      that does it; §11.8 teaches patterns as subsets, the arms a partition.
+129. **A determined length's refusal names a binder the program never wrote.** A table field whose
+     length may pass its C type (§19.5, `dwTypeData : alloc(array { 0 : k ∈ 0..n })` with `n` twice a
+     DWORD) is refused as *the claim `len(dwTypeData)` ∈ 0..2^32-1 is not proven: len(#rc8#a) <=
+     4294967295 does not follow*, `#rc8#a` the record literal's component bound by a β-redex no
+     program can name (core/jrecord.go), and its advice is a binder's claim, `b ∈ S = e`, where the
+     claim is the layout's. The verdict is right; the message is finding 110's other half, a term a
+     message quotes shown as the reducer left it. Found writing §19.5's buffer field (2026-11-24,
+     [tablefield](../../gauntlet/results/tablefield-2026-11-24.md)). **Open.**
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

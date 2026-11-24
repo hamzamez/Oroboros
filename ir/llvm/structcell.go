@@ -48,6 +48,10 @@ var PlantCStringHeader bool
 // GlobalMemoryStatusEx must refuse a MEMORYSTATUSEX whose dwLength is 0.
 var PlantNoDeterminedSize bool
 
+// PlantNoDeterminedLength leaves a determined length unwritten, the zero
+// fill's 0: GetMenuItemInfoA then copies no text into a buffer of capacity 0.
+var PlantNoDeterminedLength bool
+
 // PlantStructUnread reads a struct cell's leaves from a fresh zeroed region,
 // as if the host's write were lost: TestAStructIsWrittenByTheHost must see
 // GetClientRect's desktop come back 0 by 0.
@@ -87,8 +91,17 @@ func (p *printer) structCell(s *ir.Stmt) bool {
 				p.fail("a struct cell written with %d values, and %s has %d leaves", len(s.Args), core.ShowSet(s.Type), len(lay.Leaves))
 				return true
 			}
+			vals := make([]string, len(lay.Leaves))
 			for j, lf := range lay.Leaves {
 				v := p.val(s.Args[j])
+				vals[j] = v
+				if lf.Elems {
+					// a table field (ADR 0136 item 1): the bytes of its copy, after
+					// its length (llvm.md §4)
+					r := "%" + p.fresh("c")
+					p.line("%s = getelementptr inbounds i8, ptr %s, i64 8", r, v)
+					v = r
+				}
 				if lf.CStr && !PlantCStringHeader {
 					// a C string field: the string's bytes, after its length
 					// (llvm.md §4), as a C-string parameter's (§6a)
@@ -104,6 +117,23 @@ func (p *printer) structCell(s *ir.Stmt) bool {
 				g := "%" + p.fresh("f")
 				p.line("%s = getelementptr i8, ptr %s, i64 %d", g, c, lf.Offset)
 				p.line("store %s %s, ptr %s, align %d", lf.LL, v, g, p.alignOf(lay.Align, lf))
+			}
+			// A DETERMINED LENGTH (ADR 0136 item 1): its table's, the header's
+			// i64, claimed inside the field's C type at the call (core/outcell.go)
+			for _, k := range lay.Lens {
+				if PlantNoDeterminedLength {
+					break
+				}
+				n := "%" + p.fresh("c")
+				p.line("%s = load i64, ptr %s, align 8", n, vals[k.Of])
+				if k.LL != "i64" {
+					r := "%" + p.fresh("c")
+					p.line("%s = trunc i64 %s to %s", r, n, k.LL)
+					n = r
+				}
+				g := "%" + p.fresh("f")
+				p.line("%s = getelementptr i8, ptr %s, i64 %d", g, c, k.Offset)
+				p.line("store %s %s, ptr %s, align %d", k.LL, n, g, leafAlign(lay.Align, k.Offset))
 			}
 		}
 		p.line("%%v%d = getelementptr i8, ptr %s, i64 0", s.Res[0], c)
@@ -132,6 +162,26 @@ func (p *printer) structCell(s *ir.Stmt) bool {
 			p.allocas = append(p.allocas, fmt.Sprintf("  %s = alloca [%d x i8], align %d", from, lay.Size, lay.Align))
 			p.line("store [%d x i8] zeroinitializer, ptr %s, align %d", lay.Size, from, lay.Align)
 		}
+		if lf.Elems {
+			// A TABLE FIELD IS READ BACK AS ITS COPY (ADR 0136 item 1): the
+			// pointer is the layout's, not data, so the table is the one at the
+			// region the layout chose, the copy the reference was written with,
+			// whatever the host left in the field. The read stays opaque on the
+			// IR, so the host's writes into the copy are never assumed away.
+			// Loaded from the field, a host that rewrites the pointer
+			// (GetMenuItemInfoA with cch 0) handed the program its own address.
+			ref := p.structRef(s.Args[0])
+			if ref == nil || j >= len(ref.Args) || PlantTableFieldPointerRead {
+				g := "%" + p.fresh("f")
+				p.line("%s = getelementptr i8, ptr %s, i64 %d", g, from, lf.Offset)
+				r := "%" + p.fresh("c")
+				p.line("%s = load ptr, ptr %s, align %d", r, g, p.alignOf(lay.Align, lf))
+				p.line("%%v%d = getelementptr inbounds i8, ptr %s, i64 -8", s.Res[0], r)
+				return true
+			}
+			p.line("%%v%d = getelementptr i8, ptr %s, i64 0", s.Res[0], p.val(ref.Args[j]))
+			return true
+		}
 		g := "%" + p.fresh("f")
 		p.line("%s = getelementptr i8, ptr %s, i64 %d", g, from, lf.Offset)
 		if !lf.Trunc {
@@ -149,6 +199,25 @@ func (p *printer) structCell(s *ir.Stmt) bool {
 	}
 	return false
 }
+
+// structRef is the statement that made a struct cell's reference v, or nil.
+func (p *printer) structRef(v ir.V) *ir.Stmt {
+	var found *ir.Stmt
+	p.f.Walk(func(r *ir.Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if s.Op == ir.OCellRef && s.Type != "" && len(s.Res) == 1 && s.Res[0] == v {
+				found = s
+			}
+		}
+	})
+	return found
+}
+
+// PlantTableFieldPointerRead reads a table field back through the pointer the
+// struct holds after the call: a host that rewrites it hands the program
+// another region (TestATableFieldIsCopiedWithItsStruct, cch 0).
+var PlantTableFieldPointerRead bool
 
 func (p *printer) alignOf(a int64, lf emit.LeafLayout) int64 {
 	if PlantLeafAlignNatural {

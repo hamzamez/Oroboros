@@ -141,6 +141,23 @@ module windows/winuser {
     fn SetMenu(w ∈ windef.HWND, m ∈ Option(windef.HMENU)) (r ∈ minwindef.BOOL) { host expr call SetMenu stdcall lib "user32" }
     fn GetSystemMenu(w ∈ windef.HWND, revert ∈ minwindef.BOOL) (r ∈ windef.HMENU) { host expr call GetSystemMenu stdcall lib "user32" }
     fn TrackPopupMenu(m ∈ windef.HMENU, f ∈ minwindef.UINT, x ∈ minwindef.INT, y ∈ minwindef.INT, z ∈ minwindef.INT, w ∈ windef.HWND, rc ∈ ptr) (r ∈ minwindef.BOOL) { host expr call TrackPopupMenu stdcall lib "user32" }
+    // typedef struct tagMENUITEMINFOA { UINT cbSize; UINT fMask; UINT fType;
+    // UINT fState; UINT wID; HMENU hSubMenu; HBITMAP hbmpChecked; HBITMAP
+    // hbmpUnchecked; ULONG_PTR dwItemData; LPSTR dwTypeData; UINT cch; HBITMAP
+    // hbmpItem; } MENUITEMINFOA. dwTypeData is a buffer the host writes and cch
+    // its capacity, a table field and its determined length (ADR 0136 item 1):
+    // the call passes a copy of the table, which comes back with the struct.
+    set MENUITEMINFOA = record {
+        fMask ∈ minwindef.UINT, fType ∈ minwindef.UINT, fState ∈ minwindef.UINT, wID ∈ minwindef.UINT,
+        hSubMenu ∈ ptr, hbmpChecked ∈ ptr, hbmpUnchecked ∈ ptr, // the layout's pointers until ADR 0136's Option(K) fields
+        dwItemData ∈ basetsd.ULONG_PTR, dwTypeData ∈ Array(0..255), hbmpItem ∈ ptr
+    }
+    repr MENUITEMINFOA c(cbSize ∈ minwindef.UINT = size, fMask, fType, fState, wID, hSubMenu, hbmpChecked,
+        hbmpUnchecked, dwItemData, dwTypeData, cch ∈ minwindef.UINT = len(dwTypeData), hbmpItem)
+    // BOOL GetMenuItemInfoA(_In_ HMENU hmenu, _In_ UINT item, _In_ BOOL
+    // fByPosition, _Inout_ LPMENUITEMINFOA lpmii): with MIIM_STRING (0x40) the
+    // item's text copied into dwTypeData, NUL-terminated within cch.
+    fn GetMenuItemInfoA(m ∈ windef.HMENU, item ∈ minwindef.UINT, byPos ∈ minwindef.BOOL, mii ∈ MENUITEMINFOA inout) (r ∈ minwindef.BOOL) { host expr call GetMenuItemInfoA stdcall lib "user32" }
 
     // DIALOGS AND THE REST. GetDlgItemInt's BOOL* is whether the text was a
     // number, a result (ADR 0131); EndDialog's result is an INT_PTR, the data

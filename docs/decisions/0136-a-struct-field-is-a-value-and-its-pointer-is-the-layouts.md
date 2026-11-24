@@ -4,8 +4,9 @@ Date: 2026-11-19
 Status: Accepted (hamza, 2026-11-19: "let's try to derive it from our memory model, see where it
 lands"; the derivation decides it, CLAUDE.md's rule). Settles TinyRetroPad's four remaining struct
 walls (assessment-2026-11-18 §4), extends [ADR 0128](0128-a-record-is-built-whole-and-a-host-struct-is-its-layout.md)'s
-layout and [ADR 0131](0131-an-out-parameter-is-a-result.md)'s C notation to it. **Not built**; built
-with TinyRetroPad's modules (plan item 1).
+layout and [ADR 0131](0131-an-out-parameter-is-a-result.md)'s C notation to it. **Item 1 built**
+(2026-11-24, [tablefield](../../gauntlet/results/tablefield-2026-11-24.md)); items 2–4 with
+TinyRetroPad's modules (plan item 2).
 
 ## Context
 
@@ -43,6 +44,20 @@ Four struct shapes were open: a buffer and its length in a struct (OPENFILENAMEA
 4. **An optional C string is `Option(String)`**, `'none` the null pointer, a niche, and `'some(s)`
    s's bytes under `nulfree(s)` (ADR 0091): DOCINFOA's `lpszOutput ∈ Option(String)`.
 
+## Built (item 1, 2026-11-24)
+
+What building it decided, each a consequence of the derivation above:
+- **The copy is the language's own**, alloc(table(n, k ↦ t[k])), so the IR places its storage and
+  its release is the release pass's; it is typed by the field's set, the copy and the table read
+  back one class (Theorem D′), as a C parameter's table is.
+- **The determined length is claimed in its C type**: the copy's n is (#req … "len(m)" DWORD
+  (len t)), an obligation decided at the call. The encoding is defined only there.
+- **The table read back is the copy, not the field's pointer.** The pointer is representation, so
+  the program observes the region the layout chose; a host may rewrite the field (GetMenuItemInfoA
+  with `cch` 0 does), and a read through it handed the program the host's address.
+- **Its length is the copy's**, a fact derived from the reference's term: the host writes the
+  bytes, and the length is the table's header, outside the struct.
+
 ## Why not
 
 - **A linear buffer as a record field** (`lpstrFile ∈ Array(0..255) linear` in a record): a place
@@ -52,7 +67,12 @@ Four struct shapes were open: a buffer and its length in a struct (OPENFILENAMEA
   declaration form for every struct field. Measured if a program pays for the copy.
 - **An opaque field for PAINTSTRUCT's bytes**: a new determined kind, where a table field is already
   a value the layout can carry.
-- **`= 0` for an optional string**: makes the declaration less general.
+- **`= 0` for an optional string**: makes the declaration less general. (OPENFILENAMEA declares its
+  filter and optional strings `= 0` until items 4 and the filter's set are built, the first step
+  of TinyRetroPad's dialogs: NULL is the API's own default for each.)
+- **The table read back through the struct's pointer field** (built first, 2026-11-24): the
+  pointer is the layout's, and the host may rewrite it; `PlantTableFieldPointerRead` restores it
+  and the program crashes.
 
 ## Consequences
 

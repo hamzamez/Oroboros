@@ -512,6 +512,19 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 			case OCellRef:
 				if s.Type != "" {
 					is(s.Res[0], "cell "+s.Type) // a struct's: its leaves are its own
+					// A TABLE FIELD IS C's char * (ADR 0136 item 1): its copy is a
+					// table of its field's set, bytes, as a C parameter's argument is
+					if _, rec, ok := tg.CStruct(s.Type); ok && !PlantTableFieldWide {
+						ts := core.RecordLeafTypes(rec)
+						for j, a := range s.Args {
+							if j < len(ts) && core.ArrayElem(ts[j]) != "" {
+								demands = append(demands, struct {
+									v  V
+									ty string
+								}{a, ts[j]})
+							}
+						}
+					}
 				} else {
 					u.unify(node[s.Res[0]], u.mk("cell", node[s.Args[0]]))
 				}
@@ -1033,6 +1046,11 @@ func roundsToZ(ty string) bool {
 	}
 	return ty == "int"
 }
+
+// PlantTableFieldWide leaves a table field's copy untyped by its field, so
+// the copy is laid out at the word: GetMenuItemInfoA's text then reads back as
+// one 64-bit element (TestATableFieldIsCopiedWithItsStruct).
+var PlantTableFieldWide bool
 
 // structLeafType is the set leaf Lit of a struct cell holds, read off the
 // statement that made the cell's reference.

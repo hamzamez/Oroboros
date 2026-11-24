@@ -207,9 +207,15 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
      ends, a table's maximum, binary search; L5, a host's `ensure` a formula believed with its
      sentence (`host-ensures-evidence.txt`), GetWindowTextA's text a C string, strnlen proven its
      count, on both windows triples;
-2. **ADR 0136's struct forms**: a buffer field `= len(m)`, a nested record by pointer `&f`, an
-   inline array `f[N]`, an optional C string `Option(String)` its NULL the niche; and **the memory
-   model's decided parts** ([views-finish-research.md](docs/views-finish-research.md)):
+2. **ADR 0136's struct forms** (hamza, 2026-11-24: "go ahead", TinyRetroPad's Open and Save As
+   dialogs first): ~~a buffer field `= len(m)`~~ done ([tablefield](gauntlet/results/tablefield-2026-11-24.md)):
+   a table field the call's copy, typed by its field, its length claimed in the C type and read
+   back with it, the table the copy whatever the host leaves in the pointer; MENUITEMINFOA run on
+   both triples, OPENFILENAMEA and GetOpenFileNameA/GetSaveFileNameA declared, its filter and
+   optional strings NULL; next the filter's set (a regular language of strings, recognized by a
+   finite monoid as `nulfree` and UTF-8 are) and `Option(String)`; then a nested record by
+   pointer `&f`, an inline array `f[N]`; and **the memory model's decided parts**
+   ([views-finish-research.md](docs/views-finish-research.md)):
    - ~~P3, a handle a host type~~ done ([handle](gauntlet/results/handle-2026-11-20.md), ADR 0146):
      `set HWND = host "HWND__*"`, `==` within a kind, a failed call's handle the declaration's
      `niche` (−1, NULL) of an `Option`, an `_In_opt_` handle an `Option` (held to the SDK's SAL);

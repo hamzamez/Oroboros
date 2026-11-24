@@ -860,12 +860,20 @@ func (tg *Target) cellForms() {
 		// A SCALAR'S CELL of a range (a DWORD's): its set, which a program's
 		// cell passed there is claimed in (core/outcell.go).
 		var ctypes, records, sets []string
+		var lens []core.LenClaim
 		some := false
 		for _, i := range p.CellParams {
 			c, r, s := "", "", ""
 			if i < len(p.Args) {
 				if n, rec, ok := tg.CStruct(core.CellElem(p.Args[i])); ok {
 					c, r, some = n, rec, true
+					// a determined length's claim (ADR 0136 item 1), made on the
+					// table's copy at the call
+					if lay, err := tg.Layout(n); err == nil {
+						for _, k := range lay.Lens {
+							lens = append(lens, core.LenClaim{Param: i, Leaf: k.Of, Set: k.Set})
+						}
+					}
 				} else if e := core.CellElem(p.Args[i]); e != "" {
 					if _, _, ok := core.IntRangeBig(e); ok {
 						s, some = e, true
@@ -879,7 +887,7 @@ func (tg *Target) cellForms() {
 		}
 		tg.Defs[mod] = append(tg.Defs[mod], core.Form{Kind: "cells", Name: local,
 			Term: core.CellDeclTerm(core.CellDecl{Params: p.CellParams, List: p.CellList, Arity: p.Arity,
-				CTypes: ctypes, Records: records, Sets: sets, Outs: p.Outs, OutSets: outSets(p), NArgs: len(p.Args)})})
+				CTypes: ctypes, Records: records, Sets: sets, Outs: p.Outs, OutSets: outSets(p), NArgs: len(p.Args), Lens: lens})})
 	}
 }
 

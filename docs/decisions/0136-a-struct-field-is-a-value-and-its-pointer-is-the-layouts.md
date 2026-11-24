@@ -59,6 +59,10 @@ What building it decided, each a consequence of the derivation above:
   with `cch` 0 does), and a read through it handed the program the host's address.
 - **Its length is the copy's**, a fact derived from the reference's term: the host writes the
   bytes, and the length is the table's header, outside the struct.
+- **The copy is released** (2026-11-25, [fieldfree](../../gauntlet/results/fieldfree-2026-11-25.md)):
+  moved into the cell at the reference and out at the cell's one read of that leaf, so the read is the
+  copy's one owner and the release pass frees it after its last use; a loop of 100,000 calls with a
+  4 KiB field peaked at 772 MB, and now at 4–6 MB.
 
 ## Why not
 

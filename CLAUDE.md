@@ -122,8 +122,9 @@ five results (hamza's to schedule); 3. ~~TinyRetroPad's LoadStartupFile~~ done (
 [trpload](gauntlet/results/trpload-2026-11-25.md)): the algebra's better form, a buffer holding a 0
 is a C string, e_B(b) = b[0, μ(b)), taken at every C-string parameter by a derived variant, where the
 plan's decode into a `String` is partial and no program needs it; GetOpenFileNameA's `ensure` on its
-field, an ∃ decided by a witness; 4. the table field's copy released, a move
-into the cell and back; 5. the import libraries from the program's own declarations (item 2′'s second
+field, an ∃ decided by a witness; 4. ~~the table field's copy released~~ done
+([fieldfree](gauntlet/results/fieldfree-2026-11-25.md)): moved into the cell and out at its one read,
+100,000 calls 772 MB → 4–6 MB and 278 → 33 ms; 5. the import libraries from the program's own declarations (item 2′'s second
 step); 6. the plan in force's items 3, 4 and 6. **The plan in force** (hamza, 2026-11-20: "yes, reorder", the logic first, since
 TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in order:
 0. ~~**the check, shortened**~~ done ([checktime](gauntlet/results/checktime-2026-11-21.md)): the

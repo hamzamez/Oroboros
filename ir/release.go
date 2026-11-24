@@ -382,6 +382,23 @@ func newRelCtx(tg *emit.Target, f *Func) *relCtx {
 				for _, a := range s.Args {
 					add(a, use{at: at, kind: map[bool]int{true: useEscape, false: useBorrow}[ret]})
 				}
+			case OCellRef:
+				// A STRUCT'S TABLE FIELD IS MOVED INTO ITS CELL AND OUT AT ITS
+				// READ (ADR 0136 item 1): the copy is written into the struct and
+				// read back as the same storage, so where the cell's one read of
+				// that leaf follows in this region, and the cell meets nothing but
+				// the host's call and its reads, the read is the copy's one owner,
+				// a move as a π's renaming is, across the call that borrows the
+				// cell. Any other use keeps the copy escaping: a leak, never a
+				// use after free.
+				for j, a := range s.Args {
+					if g, ok := c.fieldRead(r, i, j); ok && !PlantFieldCopyEscapes {
+						add(a, use{at: at, kind: useMove, to: g})
+						edge(g, a)
+						continue
+					}
+					add(a, use{at: at, kind: useEscape})
+				}
 			case OThe:
 				add(s.Args[0], use{at: at, kind: useMove, to: s.Res[0]})
 				edge(s.Res[0], s.Args[0])
@@ -455,6 +472,74 @@ func newRelCtx(tg *emit.Target, f *Func) *relCtx {
 	walk(f.Body)
 	return c
 }
+
+// fieldRead is the one read of leaf j of the struct cell statement i of r
+// makes, where the cell is used by nothing but host calls and its reads, all
+// in r after it, and leaf j is a table read once: ok is false otherwise.
+func (c *relCtx) fieldRead(r *Region, i, j int) (V, bool) {
+	s := &r.Stmts[i]
+	if s.Type == "" || len(s.Res) != 1 || j >= len(s.Args) || !c.table(s.Args[j]) {
+		return 0, false
+	}
+	if _, _, ok := c.tg.CStruct(s.Type); !ok {
+		return 0, false
+	}
+	cell := s.Res[0]
+	var read V
+	reads := 0
+	var scan func(sub *Region, top bool) bool
+	scan = func(sub *Region, top bool) bool {
+		for k := range sub.Stmts {
+			t := &sub.Stmts[k]
+			if top && k <= i {
+				continue
+			}
+			for _, a := range t.Args {
+				if a != cell {
+					continue
+				}
+				switch {
+				case !top:
+					return false // the cell inside a nested region
+				case t.Op == OCellGet && t.Lit != nil && int(t.Lit.Int) == j && len(t.Res) == 1:
+					reads++
+					read = t.Res[0]
+				case t.Op == OCellGet:
+				case t.Op == OCall && !c.tg.Prims[t.Name].Program:
+				default:
+					return false
+				}
+			}
+			for _, x := range t.Sub {
+				if !scan(x, false) {
+					return false
+				}
+			}
+		}
+		for _, a := range sub.Args {
+			if a == cell {
+				return false // yielded or carried on
+			}
+		}
+		if sub.T == TBranch {
+			return scan(sub.Then, false) && scan(sub.Else, false)
+		}
+		return true
+	}
+	if !scan(r, true) || (reads != 1 && !PlantFieldReadTwice) || reads == 0 || !c.table(read) {
+		return 0, false
+	}
+	return read, true
+}
+
+// PlantFieldCopyEscapes keeps every struct's table field escaping, as before:
+// TestATableFieldsCopyIsReleased must see the menu program's copy unreleased.
+var PlantFieldCopyEscapes bool
+
+// PlantFieldReadTwice moves a table field into a read though the cell reads it
+// twice: two owners of one storage, the first's release freeing what the
+// second reads (TestATableFieldsCopyIsReleased, a hand-built function).
+var PlantFieldReadTwice bool
 
 // recorded reports a terminator's argument a move already records.
 func (c *relCtx) recorded(v V, at loc) bool {

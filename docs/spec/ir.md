@@ -380,7 +380,9 @@ a verifier, run after lowering and after every pass that rewrites the IR.
   every reference to it dead, which the verifier re-derives independently of the pass that placed it:
   - t is **owned**: a `build`, `tabulate` or array literal with its storage, a `the` of an owned value,
     or a parameter or result every one of whose incoming values is owned and moved in, moved once,
-    with no loop between its definition and that move;
+    with no loop between its definition and that move; a struct's table field is moved into its
+    `cell-ref` and out at the cell's one `cell-get` of that leaf, in the same region, where the cell
+    meets nothing but host calls and its reads (ADR 0136 item 1);
   - t itself is **moved nowhere**: no `init`, `continue`, `break`, `yield` or `the` passes it on;
   - **nothing uses t after the release**, on any path: no later operation in its region, none after
     it in an enclosing region, and the release is not inside a loop that t's definition is outside of;

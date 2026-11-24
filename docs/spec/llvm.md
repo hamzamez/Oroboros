@@ -542,8 +542,11 @@ length is a `UINT`. The pointer is the layout's, so the table read back after th
 the reference was written with, whatever the host left in the field (GetMenuItemInfoA with `cch` 0
 rewrites it), and its length is the copy's, a fact derived from the reference's term: the host
 writes bytes, never the header. The read stays opaque on the IR, so the host's writes into the copy
-are never assumed away. The copy is not released (a leak of one region per call, never a use after
-free; ADR 0096's rule for a table nothing proves owned).
+are never assumed away. **The copy is moved into the cell and out at its read**
+([fieldfree](../../gauntlet/results/fieldfree-2026-11-25.md)): where the cell's one read of that leaf
+follows the reference in its region and the cell meets nothing but host calls and its reads, the read
+is the copy's one owner, released after its last use as any owned table is; otherwise the copy
+escapes, a leak of one region per call and never a use after free.
 
 **A list of C strings** (ADR 0163), a field whose set is a table of strings or of tuples of strings,
 `lpstrFilter ∈ Array((String, String))`, `pFrom ∈ Array(String)`, is C's `PCZZSTR`: laid out as a

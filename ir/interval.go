@@ -693,6 +693,27 @@ func joinAll(acc []fact, has bool, fs []fact) []fact {
 	return acc
 }
 
+// never gives the results of a statement that never completes the fact ⊥: the
+// join of its exits, of which none is reached, is the join's identity (book
+// finding 128). What follows it is unreachable, every transfer function is
+// strict in ⊥, and each operation there is proven, ⊥ being inside every set,
+// as an unreachable region's are (dead). Read as ⊤, the code after a loop that
+// only crashes was refused on windows and computed in ℤ on Go.
+func (a *intervals) never(res []V) {
+	if PlantNeverIsTop {
+		a.set(res, nil)
+		return
+	}
+	for _, v := range res {
+		a.fs[v] = fact{v: ivBot, ln: ivBot, el: ivBot, hasLn: true, hasEl: true}
+	}
+}
+
+// PlantNeverIsTop gives a statement that never completes ⊤, as before: the code
+// after a loop that only crashes is then refused on windows
+// (TestWhatFollowsALoopThatNeverExitsIsUnreachable).
+var PlantNeverIsTop bool
+
 func (a *intervals) set(res []V, fs []fact) {
 	for i, v := range res {
 		if i < len(fs) {
@@ -1110,7 +1131,7 @@ func (a *intervals) stmt(s *Stmt) {
 		case ok2:
 			a.set(s.Res, y2)
 		default:
-			a.set(s.Res, nil)
+			a.never(s.Res) // neither arm yields: the join of no exits
 		}
 	case OBuild:
 		body := s.Sub[0]
@@ -1128,12 +1149,18 @@ func (a *intervals) stmt(s *Stmt) {
 			el = joinIV(el, w)
 		}
 		a.fs[body.Params[0]] = fact{v: ivTop, hasLn: true, ln: ln, hasEl: true, el: el}
-		y, _ := a.region(body)
-		a.set(s.Res, y)
+		if y, ok := a.region(body); ok {
+			a.set(s.Res, y)
+		} else {
+			a.never(s.Res)
+		}
 	case OBuildMap:
 		a.fs[s.Sub[0].Params[0]] = fact{v: ivTop, el: ivBot, hasEl: true} // empty: no cells
-		y, _ := a.region(s.Sub[0])
-		a.set(s.Res, y)
+		if y, ok := a.region(s.Sub[0]); ok {
+			a.set(s.Res, y)
+		} else {
+			a.never(s.Res)
+		}
 	case OTabulate:
 		body := s.Sub[0]
 		n := meetIV(args[0].v, rangeIV(0, a.maxLen))
@@ -1380,7 +1407,11 @@ func (a *intervals) loop(s *Stmt) {
 	a.exitsNarrow(body, contRecv, nil)
 	a.halts[s] = a.terminates(s, cur, lc)
 	a.loops = a.loops[:len(a.loops)-1]
-	a.set(s.Res, lc.brk)
+	if lc.hasBrk {
+		a.set(s.Res, lc.brk)
+	} else {
+		a.never(s.Res) // no exit is reached: the loop never yields
+	}
 }
 
 // assume is the abstract semantics of `assume c` (Theorem E's reasoning):

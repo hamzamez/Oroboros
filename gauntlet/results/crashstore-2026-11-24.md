@@ -65,4 +65,5 @@ whatever the pattern's arity.
 
 - The guarded stores of `lib/` and of the numeral library rewritten as `expect`: each guard stands for a
   proof owed, not an error, and changing them changes emitted code.
-- Finding 128, the facts of code after a loop that never exits.
+- Finding 128, the facts of code after a loop that never exits: fixed the same day,
+  [never](never-2026-11-24.md).

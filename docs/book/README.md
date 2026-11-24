@@ -1004,7 +1004,10 @@ point too, found eleven, four fixed:
      then `n + n`: the decision proves the loop never exits, so `n` is ⊥, and on windows the unsigned
      word's selection refuses *a lt of [-inf, +inf]*. Go compiles it. A refusal with a false reason, not
      a wrong answer; found building ADR 0119's crash arm (2026-11-24,
-     [crashstore](../../gauntlet/results/crashstore-2026-11-24.md)). Not fixed.
+     [crashstore](../../gauntlet/results/crashstore-2026-11-24.md)). **Fixed** (2026-11-24,
+     [never](../../gauntlet/results/never-2026-11-24.md)): a statement that never completes, a loop
+     with no reachable exit or an `if` whose arms never yield, has the fact ⊥, the join of no exits,
+     where a missing fact read as ⊤; on Go `n + n` is now in the word too.
 118. **Go and the JVM refuse what windows computes in the double word.** An intermediate past
      every word and inside E = [−2¹²⁷, 2¹²⁷) is computed exactly on windows as LLVM's `i128`
      (ADR 0103): `(lo + hi) / 2` over S₆₄, a comparator `a - b`, `x * 3 / 4`, `w * h <= N`,

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -9,6 +10,7 @@ import (
 
 	"oroboros/core"
 	"oroboros/emit"
+	"oroboros/ir"
 )
 
 // A CRASH BESIDE A STORE LEAVES THE BUFFER AS IT IS (ADR 0090, 0119): 0 is initial,
@@ -110,4 +112,77 @@ func crashOn(t *testing.T, src, target string) (string, error) {
 	}
 	b, err := cmd.Output()
 	return strings.Join(strings.Fields(string(b)), " "), err
+}
+
+// WHAT FOLLOWS A LOOP THAT NEVER EXITS IS UNREACHABLE (book finding 128): the loop's
+// result is the join of no exits, ⊥, and every operation after it is proven. Read
+// as ⊤, windows refused the program and Go computed n + n in ℤ. Both loops below
+// only leave by their crash; each program stops with its reason on four targets.
+func TestWhatFollowsALoopThatNeverExitsIsUnreachable(t *testing.T) {
+	if testing.Short() {
+		t.Skip("builds programs on four targets")
+	}
+	const sum = `use io
+
+export fn main() {
+    n = loop i = 0, s = 0 {
+        i < 4 && i <= 2 -> again(i + 1, s + i)
+        i < 4 -> abandon("past two")
+        else -> s
+    }
+    io.print_int(n + n)
+}
+`
+	const store = `use io
+
+export fn main() {
+    var b := array { 0, 0, 0 }
+    loop i = 0 {
+        i < 4 -> {
+            if i ∈ 0..len(b)-1 { b[i] := i * 10 } else { abandon("out of range") }
+            again(i + 1)
+        }
+        else -> ()
+    }
+    io.print_int(b[1] + b[2])
+}
+`
+	for _, src := range []string{sum, store} {
+		for _, target := range []string{"go", "windows", "js", "java"} {
+			got, err := crashOn(t, src, target)
+			if err == nil || got != "" {
+				t.Errorf("%s: the program should stop before printing: %q, %v", target, got, err)
+			}
+			if ee, ok := err.(*exec.ExitError); !ok || ee.ExitCode() == 0 {
+				t.Errorf("%s: want the crash's exit, got %v", target, err)
+			}
+		}
+	}
+	code, err := genGo(t, sum)
+	if err != nil || strings.Contains(code, "big.Int") {
+		t.Errorf("on Go n + n should be in the word: %v\n%s", err, code)
+	}
+	ir.PlantNeverIsTop = true
+	_, err = crashOn(t, sum, "windows")
+	ir.PlantNeverIsTop = false
+	if _, built := err.(*exec.ExitError); built || err == nil {
+		t.Errorf("with a loop that never exits read as ⊤, windows should refuse it again: %v", err)
+	}
+}
+
+// genGo is gen's Go text for src.
+func genGo(t *testing.T, src string) (string, error) {
+	t.Helper()
+	dir := t.TempDir()
+	path := filepath.Join(dir, "p.oro")
+	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	out := filepath.Join(dir, "p.go")
+	c := exec.Command("go", "run", "../gen", "-targets", "../../targets", "-path", "../../lib", path, "go", out)
+	if b, err := c.CombinedOutput(); err != nil {
+		return "", fmt.Errorf("%v: %s", err, b)
+	}
+	b, err := os.ReadFile(out)
+	return string(b), err
 }

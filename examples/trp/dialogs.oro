@@ -1,0 +1,64 @@
+// TINYRETROPAD'S FILE DIALOGS in J: PickOpenFile and PickSaveFile
+// (TinyRetroPad 42f4c6c, trpad.asm 563–613), the first of its modules (plan
+// item 5).
+//
+// THE ALGEBRA. GetOpenFileNameA and GetSaveFileNameA answer a BOOL and write
+// the chosen path into the buffer they were lent: (BOOL, buffer), a fallible
+// host's product. Composed with ADR 0040's retraction, r(FALSE, _) = none and
+// r(TRUE, b) = some(b), each dialog is a function into 1 + Path, Path the
+// 128-byte table holding a C string, MAX_CMD_PATH long:
+//
+//   pick_open : 1 → 1 + Path          pick_save : Path → 1 + Path
+//
+// the save dialog's argument its initial name. TinyRetroPad writes both into
+// one global buffer, CmdFile, and PickOpenFile clears it before the dialog, so
+// a cancelled Open leaves the document with no file name; here the caller
+// keeps its path on 'none, because the old value is never written over.
+use windows/commdlg
+use windows/windef
+
+// MAX_CMD_PATH, the buffer's length
+pub cap = 128
+
+// OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_HIDEREADONLY, and
+// OFN_PATHMUSTEXIST | OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT (commdlg.h)
+pub open_flags = 6148
+pub save_flags = 2054
+
+// TinyRetroPad's FileFilter, "All Files",0,"*.*",0,0: one pair (ADR 0163)
+fn ofn(owner ∈ Option(windef.HWND), flags ∈ 0..2^32-1, file ∈ Array(0..255)) where len(file) == cap {
+    record { hwndOwner : owner, lpstrFilter : array { ("All Files", "*.*") }, nFilterIndex : 0,
+        lpstrFile : file, lpstrInitialDir : 'none, lpstrTitle : 'none, Flags : flags,
+        nFileOffset : 0, nFileExtension : 0, lpstrDefExt : 'none, FlagsEx : 0 }
+}
+
+// The open dialog with the flags given, on a buffer of cap bytes: the path
+// chosen, or 'none for a cancel or a failure (CommDlgExtendedError says which).
+pub fn open_with(owner ∈ Option(windef.HWND), flags ∈ 0..2^32-1, file ∈ Array(0..255)) (Option(Array(0..255)))
+    where len(file) == cap
+{
+    var o := ofn(owner, flags, file)
+    r = commdlg.GetOpenFileNameA(o)
+    if r != 0 { 'some(o.lpstrFile) } else { 'none }
+}
+
+// The save dialog likewise, the buffer its initial name.
+pub fn save_with(owner ∈ Option(windef.HWND), flags ∈ 0..2^32-1, file ∈ Array(0..255)) (Option(Array(0..255)))
+    where len(file) == cap
+{
+    var o := ofn(owner, flags, file)
+    r = commdlg.GetSaveFileNameA(o)
+    if r != 0 { 'some(o.lpstrFile) } else { 'none }
+}
+
+// PickOpenFile: an empty name, CmdFile[0] = 0, and TinyRetroPad's flags.
+pub fn pick_open(owner ∈ Option(windef.HWND)) (Option(Array(0..255))) {
+    open_with(owner, open_flags, alloc(array { 0 : k ∈ 0..cap - 1 }))
+}
+
+// PickSaveFile: the current name as the dialog's initial one.
+pub fn pick_save(owner ∈ Option(windef.HWND), current ∈ Array(0..255)) (Option(Array(0..255)))
+    where len(current) == cap
+{
+    save_with(owner, save_flags, current)
+}

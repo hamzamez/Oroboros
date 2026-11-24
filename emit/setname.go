@@ -88,6 +88,10 @@ func (tg *Target) unboundSet(ty string) string {
 		}
 		return ""
 	}
+	// THE LANGUAGE'S OPTION is a set where its argument is one, 1 + X (ADR 0164)
+	if x := core.OptionElem(ty); x != "" {
+		return tg.unboundSet(x)
+	}
 	if head, _, ok := core.Applied(ty); ok {
 		return head // a type constructor applied: no program declares one (above)
 	}

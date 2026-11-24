@@ -220,9 +220,11 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
    r ∘ s = id, `cmd.exe /c exit 3` through ShellExecuteExA's Options on both triples; ~~the handle
    fields~~ swept ([optsweep](gauntlet/results/optsweep-2026-11-24.md)): every struct's handle field
    an `Option(K)`, an `_In_` copy's section too, the retraction one value with a computed tag
-   (a conditional of sums cost 13× the reduction); next TinyRetroPad's PickOpenFile and
-   PickSaveFile in J; then a nested record by pointer `&f`, an inline array `f[N]`; and **the
-   memory model's decided parts**
+   (a conditional of sums cost 13× the reduction); ~~TinyRetroPad's PickOpenFile and
+   PickSaveFile in J~~ done (ADR 0165, [trpdialogs](gauntlet/results/trpdialogs-2026-11-24.md)):
+   `examples/trp/dialogs.oro`, each dialog a function into 1 + Path, a cancel keeping the name
+   TinyRetroPad's clears; a definition may take a sum, an entry point not; then a nested record
+   by pointer `&f`, an inline array `f[N]`; and **the memory model's decided parts**
    ([views-finish-research.md](docs/views-finish-research.md)):
    - ~~P3, a handle a host type~~ done ([handle](gauntlet/results/handle-2026-11-20.md), ADR 0146):
      `set HWND = host "HWND__*"`, `==` within a kind, a failed call's handle the declaration's
@@ -738,7 +740,8 @@ option (b), jswitch5b-2026-10-16).
   point; an `again` after it is a back edge of the enclosing loop (ADR 0139). Tuples `(a, b)` and the unit `()`; a table of tuples is
   flattened by currying ([products.md](docs/spec/products.md)).
 - **Variants**: `set S = 'a ∪ 'c(T)`, closed, finite, non-recursive, with type arguments; at a boundary its
-  tag and one slot per payload type (ADR 0042, 0059).
+  tag and one slot per payload type (ADR 0042, 0059); a definition's parameter may be one, an entry
+  point's not (ADR 0165).
 - **Strings** are the free monoid over Unicode scalars, `++` and `string_of`; a host's string is the
   host's (`go.bytestring`), entered by one total decode, `go.text` (ADR 0030,
   [strings.md](docs/spec/strings.md)). **A C string is the kernel of ν** (ADR 0091, strings.md §9):
@@ -1038,6 +1041,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A pattern is a subset of the scrutinee's set and the arms a partition, Dᵢ = Pᵢ ∖ (P₁ ∪ … ∪ Pᵢ₋₁): `_`, a name, a literal, `x ∈ S`, tags and tuples at any depth, a guard; decided by Maranget's usefulness, a dead arm refused, a missing value named; the last arm no test, Dₙ ⊆ Pₙ decided or proven | [0162](docs/decisions/0162-a-pattern-is-a-subset-and-the-arms-a-partition.md) |
 | A list of C strings is a prefix code's concatenation, s₁ 0 ⋯ sₙ 0 0, injective because {s 0 : s ∈ (Σ∖0)⁺} is a prefix code, so each part is `nulfree(s) && nonempty(s)`; `nonempty` is λ, the homomorphism into (𝔹, ∨) true on every generator, decided as ν is (a read of a literal table by its entries); a struct field holds the list, `Array((String, String))` for the open dialog's filter, the empty list NULL's meaning, and a `const char *` field round-trips as the identity; amends 0091 | [0163](docs/decisions/0163-a-list-of-c-strings-is-a-prefix-codes-concatenation.md) |
 | An Option at a pointer field is a niche at NULL: Option(X) = 1 + X with X's encoding never NULL (a string's bytes, a handle), the section s(none) = NULL written and the retraction r(NULL) = none read, r ∘ s = id; an Option(String) is `const char *`, not read back; a leaf the IR reads is its C value; a record's component may be a sum; builds 0136 item 4 and 0146's handle field | [0164](docs/decisions/0164-an-option-at-a-pointer-field-is-a-niche-at-null.md) |
+| A sum at a definition's parameter is reduced away, its set a claim at each call (ADR 0154); only an entry point is a boundary, where its sum parameter stays refused, the tag and slots curried its representation, not built; `Option(X)` a set where X is | [0165](docs/decisions/0165-a-sum-at-a-definitions-parameter-is-reduced-away.md) |
 
 ## Build commands
 

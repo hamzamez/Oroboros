@@ -1,0 +1,1 @@
+export fn first_or(x ∈ Option(Int), d ∈ Int) (Int) { case x { 'some(v) -> v; 'none -> d } }

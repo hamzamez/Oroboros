@@ -213,6 +213,11 @@ func SumStep(a int, b int) (int, int) {
 **Measured at 1.00× against hand-written, zero allocations** —
 [sums-2026-08-22](../../gauntlet/results/sums-2026-08-22.md).
 
+**A sum at a definition's parameter** is reduced away with the definition, its set a claim at
+each call ([ADR 0165](../decisions/0165-a-sum-at-a-definitions-parameter-is-reduced-away.md)); only an
+entry point's sum parameter is refused, its representation the tag and slots curried into several
+parameters, not built.
+
 **A sum crossing a boundary is its tag and its slots** ([ADR 0042](../decisions/0042-a-variants-value-is-its-tag-and-its-slots.md)):
 one slot per distinct payload type of the declaration, each constructor writing `#any`, the zero of the
 slot's type, into the slots its tag does not select. The same holds at a loop's exit and a scope's.

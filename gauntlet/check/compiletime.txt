@@ -417,6 +417,10 @@ examples/tally/tally.oro go 187
 examples/tally/tally.oro js 31
 examples/tally/tally.oro java 46
 examples/tally/tally.oro windows 125
+examples/trp/dialogs.oro go 109
+examples/trp/dialogs.oro js 31
+examples/trp/dialogs.oro java 31
+examples/trp/dialogs.oro windows 93
 examples/u128/factorials.oro go 640
 examples/u128/factorials.oro js 31
 examples/u128/factorials.oro java 46

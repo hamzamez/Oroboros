@@ -1260,12 +1260,18 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 	for _, m := range mods {
 		for n, sig := range m.Sigs {
 			q := qualify(m.Path, n)
-			// An applied type in a PARAMETER is not built: a variant crosses a
-			// boundary as a result (sums.md §6).
+			// A SUM AT AN ENTRY POINT'S PARAMETER is not built: there the tag
+			// crosses to a caller of another language, as the tag and its slots
+			// curried into several parameters, an ABI of its own (sums.md §6).
+			// A definition that is no entry point is reduced away, and a sum
+			// with it, as any value is: its parameter's set is a membership claim
+			// at each call (ADR 0154), and a sum needs no representation there.
 			for _, pm := range sig.Params {
-				if _, _, applied := Applied(pm.Type); applied {
-					return nil, nil, fmt.Errorf("%s takes a %s. A variant type crosses a boundary "+
-						"as a RESULT today; as a parameter it is not built", q, pm.Type)
+				if _, _, applied := Applied(pm.Type); applied && (m.Exports[n] || PlantSumParamRefused) {
+					return nil, nil, fmt.Errorf("%s's parameter %s ∈ %s is a variant, and %s is an entry point: a "+
+						"variant crosses an entry point as a result, its tag and its slots, and as a parameter it is "+
+						"not built. Inside the program a definition may take one", ShowName(q), ShowName(pm.Name),
+						ShowSet(pm.Type), ShowName(q))
 				}
 			}
 			if len(sig.Results) > 0 {
@@ -6302,3 +6308,8 @@ func segmentCalls(t *Term, segs map[string][]SegmentArg) *Term {
 // state translation: a borrowed buffer's segment then is not threaded
 // (TestASegmentIsACArgument).
 var PlantSegmentsLate bool
+
+// PlantSumParamRefused refuses a sum at any definition's parameter, as before:
+// TinyRetroPad's dialogs, which take the owner as an Option, are then refused
+// (TestADefinitionTakesAnOption).
+var PlantSumParamRefused bool

@@ -68,8 +68,13 @@ func TestTypeArgumentsAreWrittenAndCounted(t *testing.T) {
 	mustLoadFail(t, decl+"fn f(n ∈ Int) (Result(Int)) { 'ok(n) }", "takes 2 type arguments, not 1")
 	mustLoadFail(t, "fn f(n ∈ Int) (nothing(Int)) { n }",
 		"not a parameterised variant type in scope")
-	mustLoadFail(t, decl+"fn g(r ∈ result(Int, Int)) (Int) { 0 }",
+	// A SUM AT A PARAMETER (ADR 0165): an entry point's is not built, and a
+	// definition's is reduced away with it
+	mustLoadFail(t, decl+"export fn g(r ∈ result(Int, Int)) (Int) { 0 }",
 		"not built")
+	if _, err := loadSrc(t, decl+"fn g(r ∈ result(Int, Int)) (Int) { 0 }"); err != nil {
+		t.Errorf("a definition taking a sum: %v, want it loaded", err)
+	}
 	// k > 1 is Theorem R's encoding: the declaration's slots under the
 	// substitution, which stay two when the instance makes them equal.
 	for ty, want := range map[string][]string{

@@ -4725,3 +4725,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 1 change(s):
 
 - emitted text changed — `examples/native/wndproc-win.oro windows`
+
+## 2026-11-24 — on fdd3f1c4, with uncommitted changes
+
+**Reason:** examples/trp/dialogs.oro, TinyRetroPad's file dialogs in J (ADR 0165), new on four targets: windows emits no function (no entry point), the hosts without Win32 refuse it; no existing program changed
+
+860 runs: 598 emitted, 262 refused; 12660 of 12714 integer operations bounded, 1600 of 1902 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `examples/trp/dialogs.oro go`
+- new source — `examples/trp/dialogs.oro java`
+- new source — `examples/trp/dialogs.oro js`
+- new source — `examples/trp/dialogs.oro windows`

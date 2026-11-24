@@ -186,7 +186,9 @@ otherwise, so a program every other platform compiles compiles there too (done 2
    checked against the C compiler); the dialog's filter, a list of strings each proven non-empty
    and free of 0, **done** (2026-11-24, [cstrings](gauntlet/results/cstrings-2026-11-24.md)); its
    optional strings and window, a value or none, **done** (2026-11-24,
-   [optfield](gauntlet/results/optfield-2026-11-24.md)). And **the
+   [optfield](gauntlet/results/optfield-2026-11-24.md)); the two dialogs written in the language,
+   TinyRetroPad's first module, **done** (2026-11-24, [trpdialogs](gauntlet/results/trpdialogs-2026-11-24.md)).
+   And **the
    memory model's decided parts**: a
    handle as a type of its own, compared with `==`, a failed call's handle an `Option`, **done**
    (2026-11-20, [handle](gauntlet/results/handle-2026-11-20.md): TinyRetroPad's file save and load);

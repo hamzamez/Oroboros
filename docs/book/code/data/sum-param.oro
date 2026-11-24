@@ -1,0 +1,8 @@
+use io
+
+fn first_or(x ∈ Option(Int), d ∈ Int) (Int) { case x { 'some(v) -> v; 'none -> d } }
+
+export fn main() {
+    io.print_int(first_or('some(7), 0))
+    io.print_int(first_or('none, 0))
+}

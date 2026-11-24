@@ -1155,6 +1155,40 @@ rule is in the declaration, and the tuple is what the compiler emits to honour i
 
 On JavaScript the same three functions return `{f0: …, f1: …}`, as 11.2's tuples did.
 
+**Into an exported function, a variant does not go.** A caller outside the program would have to
+send the tag and the slots itself, and that is not built:
+
+<!-- file docs/book/code/data/no-sum-param.oro -->
+```go
+export fn first_or(x ∈ Option(Int), d ∈ Int) (Int) { case x { 'some(v) -> v; 'none -> d } }
+```
+
+<!-- gen go docs/book/code/data/no-sum-param.oro -->
+```
+gen: docs/book/code/data/no-sum-param.oro: first_or's parameter x ∈ Option(Int) is a variant, and first_or is an entry point: a variant crosses an entry point as a result, its tag and its slots, and as a parameter it is not built. Inside the program a definition may take one
+```
+
+Inside the program there is no edge. The same function, not exported, is inlined at each call
+and its variant dissolves with it; `x ∈ Option(Int)` is a claim each call's argument must meet:
+
+<!-- file docs/book/code/data/sum-param.oro -->
+```go
+use io
+
+fn first_or(x ∈ Option(Int), d ∈ Int) (Int) { case x { 'some(v) -> v; 'none -> d } }
+
+export fn main() {
+    io.print_int(first_or('some(7), 0))
+    io.print_int(first_or('none, 0))
+}
+```
+
+<!-- run go docs/book/code/data/sum-param.oro -->
+```
+7
+0
+```
+
 ---
 
 ## 11.11 Why they are called products and sums

@@ -217,9 +217,12 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
    `nulfree ∧ nonempty`, λ the second homomorphism into (𝔹, ∨), SHFileOperationA's `pFrom` run on
    both triples; ~~`Option(String)`~~ done (ADR 0164, [optfield](gauntlet/results/optfield-2026-11-24.md)):
    an Option at a pointer field a niche at NULL, the section written and a handle's retraction read,
-   r ∘ s = id, `cmd.exe /c exit 3` through ShellExecuteExA's Options on both triples; next the
-   handle fields still `ptr` (WNDCLASSA, MSG, PRINTDLGA) as `Option(K)`; then a nested record by
-   pointer `&f`, an inline array `f[N]`; and **the memory model's decided parts**
+   r ∘ s = id, `cmd.exe /c exit 3` through ShellExecuteExA's Options on both triples; ~~the handle
+   fields~~ swept ([optsweep](gauntlet/results/optsweep-2026-11-24.md)): every struct's handle field
+   an `Option(K)`, an `_In_` copy's section too, the retraction one value with a computed tag
+   (a conditional of sums cost 13× the reduction); next TinyRetroPad's PickOpenFile and
+   PickSaveFile in J; then a nested record by pointer `&f`, an inline array `f[N]`; and **the
+   memory model's decided parts**
    ([views-finish-research.md](docs/views-finish-research.md)):
    - ~~P3, a handle a host type~~ done ([handle](gauntlet/results/handle-2026-11-20.md), ADR 0146):
      `set HWND = host "HWND__*"`, `==` within a kind, a failed call's handle the declaration's

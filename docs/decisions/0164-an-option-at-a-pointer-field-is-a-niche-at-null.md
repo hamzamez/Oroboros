@@ -32,7 +32,15 @@ handle field so far was declared `ptr` "until ADR 0136's Option(K) fields".
    hold s's pointer. So the leaf the IR reads is typed X for a kind and `ptr` for a string, and r
    makes the record's value from it: the record set is the program's, the C type the layout's
    (ADR 0128's two statements of a struct, here at a leaf).
-6. **A record's component may be a sum.** `record { hwnd ∈ Option(windef.HWND) }` was refused: a
+6. **The retraction is one value with a computed tag** (amended 2026-11-24, the sweep,
+   [optsweep](../../gauntlet/results/optsweep-2026-11-24.md)). A variant is its tag and its slots
+   (ADR 0042), so r(h) = ⟨if NULL?(h) then none's tag else some's tag, h⟩, a single tuple, and not
+   `if NULL?(h) then none else some(h)`, a conditional whose value is a sum. Case-of-case pushes
+   every elimination of the record into both branches of such a conditional, and MENUITEMINFOA's four
+   handle fields took §19.5's menu program, everything inlined, from 102 thousand reduction steps
+   to 1.31 million; with the tag computed, 102 thousand. The section is a conditional too, but of
+   two pointers, which nothing eliminates.
+7. **A record's component may be a sum.** `record { hwnd ∈ Option(windef.HWND) }` was refused: a
    component was read as a type name, and an applied sum is a type term. A record is a product, and
    a product of sets has any set as a factor; only a product factor is flattened (data.md §4).
 
@@ -60,7 +68,11 @@ handle field so far was declared `ptr` "until ADR 0136's Option(K) fields".
 
 ## Consequences
 
-- WNDCLASSA's instance, icon, cursor and brush, MSG's window and PRINTDLGA's handles are still
-  `ptr`: each is now declarable as `Option(K)` once its kind is a host type, a sweep of the
-  declarations and of the programs that write them (next).
-- An Option of a table field, or of a record, at a pointer field is not built; nothing asks.
+- **Swept** (2026-11-24, [optsweep](../../gauntlet/results/optsweep-2026-11-24.md)): WNDCLASSA's
+  instance, icon, cursor and brush, MSG's window, PRINTDLGA's owner, device mode and names and
+  context, SHFILEOPSTRUCTA's window and MENUITEMINFOA's submenu and bitmaps are `Option(K)`, HBITMAP
+  declared; an `_In_` struct's copy takes the section as a cell does.
+- **Not built, the same construction's next cases**: an Option of a struct at a `const T*`
+  argument (CreateFileA's security attributes, still `ptr`); a brush or a system colour,
+  `(HBRUSH)(COLOR_WINDOW + 1)`, a sum whose encoding is injective because no handle lies in the
+  first page; an Option of a table field. Each waits on a program.

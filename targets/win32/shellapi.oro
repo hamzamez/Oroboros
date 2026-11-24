@@ -18,7 +18,7 @@ module windows/shellapi {
     // list of C strings, PCZZSTR, its value the paths and its pointer the
     // layout's (ADR 0163); pTo is NULL, the operations here taking none.
     set SHFILEOPSTRUCTA = record {
-        hwnd ∈ ptr, wFunc ∈ minwindef.UINT, pFrom ∈ Array(String), fFlags ∈ minwindef.WORD,
+        hwnd ∈ Option(windef.HWND), wFunc ∈ minwindef.UINT, pFrom ∈ Array(String), fFlags ∈ minwindef.WORD,
         fAnyOperationsAborted ∈ minwindef.BOOL
     }
     repr SHFILEOPSTRUCTA c(hwnd, wFunc, pFrom, pTo ∈ ptr = 0, fFlags, fAnyOperationsAborted,

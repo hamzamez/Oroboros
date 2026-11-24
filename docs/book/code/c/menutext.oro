@@ -2,15 +2,14 @@ use win/print
 use windows/winuser
 use windows/fileapi
 use windows/processenv
-use llvm
 
 export fn main() {
     m = winuser.CreateMenu()
     ignore(winuser.AppendMenuA(m, 0, 7, "Open"))
     text = alloc(array { 0 : k ∈ 0..15 })
-    var item := record { fMask : 64, fType : 0, fState : 0, wID : 0, hSubMenu : llvm.null(),
-        hbmpChecked : llvm.null(), hbmpUnchecked : llvm.null(), dwItemData : 0,
-        dwTypeData : text, hbmpItem : llvm.null() }
+    var item := record { fMask : 64, fType : 0, fState : 0, wID : 0, hSubMenu : 'none,
+        hbmpChecked : 'none, hbmpUnchecked : 'none, dwItemData : 0,
+        dwTypeData : text, hbmpItem : 'none }
     ok = winuser.GetMenuItemInfoA(m, 7, 0, item)
     got = item.dwTypeData
     print.print_int(ok)

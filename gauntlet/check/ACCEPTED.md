@@ -4715,3 +4715,13 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `gauntlet/differential/cases/nonempty.oro java`
 - new source — `gauntlet/differential/cases/nonempty.oro js`
 - new source — `gauntlet/differential/cases/nonempty.oro windows`
+
+## 2026-11-24 — on deb4a50a, with uncommitted changes
+
+**Reason:** wndproc-win's MSG.hwnd an Option (ADR 0164's sweep): read back by the retraction, written to TranslateMessage and DispatchMessageA by the section; s . r = id on pointers, and clang -O2 emits byte-identical assembly (550 lines, 0 differing)
+
+856 runs: 597 emitted, 259 refused; 12660 of 12714 integer operations bounded, 1600 of 1902 loops proven. compiler pass, differential pass, tooling pass.
+
+1 change(s):
+
+- emitted text changed — `examples/native/wndproc-win.oro windows`

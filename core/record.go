@@ -949,6 +949,16 @@ func (e *Env) inStructArgs(op *Term, args []*Term, fuel *int) (*Term, bool, erro
 			return true
 		}
 		if flat(a, in.Rec) {
+			// AN OPTION LEAF IS ITS SECTION'S POINTER (ADR 0164), NULL for none,
+			// in a copy passed as in a cell written: the encoding's, wherever
+			// the struct is encoded
+			for j, lf := range recordLeaves("", in.Rec, nil) {
+				if j < len(leaves) && OptionElem(lf.ty) != "" && !PlantInStructOptionRaw {
+					ns := e.freshNames(2, leaves[j])
+					k := 0
+					leaves[j] = optionSectionTerm(leaves[j], lf.ty, lf.path, func() string { k++; return ns[k-1] })
+				}
+			}
 			// A CALLBACK'S LEAF IS A FUNCTION OF OURS (ADR 0133): the λ there,
 			// or a definition's η-expansion, lifted, and the leaf its address.
 			for j, lt := range in.LeafTypes {
@@ -1128,3 +1138,8 @@ var PlantCallbackOpen bool
 // leaf, as before: MSG's pt is then one value where the struct has two
 // (TestAWindowRunsItsMessageLoop).
 var PlantNestedLeafUnprojected bool
+
+// PlantInStructOptionRaw passes an `_In_` struct's Option leaf as the sum it
+// is, its tag and its slot, where the C value is one pointer: RegisterClassA's
+// WNDCLASSA then does not lower (TestAnInStructsOptionIsItsSection).
+var PlantInStructOptionRaw bool

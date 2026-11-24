@@ -577,13 +577,20 @@ func IsNullName(k string) string { return "#null?:" + strings.ReplaceAll(k, ".",
 
 // optionSection is s on a struct cell's Option leaf: the C value, a pointer.
 func (c *cellTr) optionSection(v *Term, lf leaf) *Term {
-	x := OptionElem(lf.ty)
-	t, p := c.fresh(), c.fresh()
+	return optionSectionTerm(v, lf.ty, lf.path, c.fresh)
+}
+
+// optionSectionTerm is s on an Option leaf of set ty, the label path its
+// claim names, wherever a struct is encoded: a cell's reference at an
+// `inout` call, or an `_In_` struct's fresh copy (record.go).
+func optionSectionTerm(v *Term, ty string, path []string, fresh func() string) *Term {
+	x := OptionElem(ty)
+	t, p := fresh(), fresh()
 	var some, none *Term
 	if x == "string" {
 		some = App(Name(CStringBytesName), Name(p))
 		if !PlantOptionStringUnclaimed {
-			some = &Term{Kind: KApp, Kids: []*Term{Name(RequireWhereName), Str(strings.Join(lf.path, ".")),
+			some = &Term{Kind: KApp, Kids: []*Term{Name(RequireWhereName), Str(strings.Join(path, ".")),
 				App(Name("nulfree"), Name(p)), some}}
 		}
 		none = App(Name(NullName("ptr")))
@@ -593,20 +600,44 @@ func (c *cellTr) optionSection(v *Term, lf leaf) *Term {
 	if PlantOptionNoneNotNull {
 		none = some
 	}
+	if PlantOptionSomeNull {
+		some = none
+	}
 	body := App(Name("if"), App(Name("="), Name(t), Name("some#tag")), some, none)
 	return App(v, Fn([]string{t, p}, body))
 }
 
 // optionRetraction is r on a struct cell's Option leaf read back: NULL is
-// none, any other pointer some of it.
+// none, any other pointer some of it. A variant is its tag and its slots (ADR
+// 0042), so r(h) is one value with a computed tag,
+//
+//	r(h) = ⟨if NULL?(h) then none's tag else some's tag, h⟩
+//
+// and not `if NULL?(h) then none else some(h)`, a conditional whose value is a
+// sum: case-of-case pushes every elimination of the record into both of its
+// branches, and four handle fields reduced the rest of the program up to 2⁴
+// times (13× the steps, optfield's sweep). With the tag computed, a `case` on
+// the field is the one test of its tag, and its slot is h whatever the tag.
 func optionRetraction(read *Term, x string, fresh func() string) *Term {
 	h := fresh()
 	test := App(Name(IsNullName(x)), Name(h))
 	if PlantOptionReadSome {
 		test = Bool(false)
 	}
-	return App(Fn([]string{h}, App(Name("if"), test, Name("none"), App(Name("some"), Name(h)))), read)
+	var value *Term
+	if PlantOptionRetractionBranches {
+		value = App(Name("if"), test, Name("none"), App(Name("some"), Name(h)))
+	} else {
+		tag := App(Name("if"), test, Name("none#tag"), Name("some#tag"))
+		value = Fn([]string{TupleBinder}, App(Name(TupleBinder), tag, Name(h)))
+	}
+	return App(Fn([]string{h}, value), read)
 }
+
+// PlantOptionRetractionBranches writes the retraction as the conditional of
+// two sums, as first built: the message loop's and the menu's programs then
+// reduce their continuations once per branch (TestARetractionIsOneValue).
+var PlantOptionRetractionBranches bool
 
 // PlantOptionStringUnclaimed passes some(s) with no claim that s is NUL-free.
 var PlantOptionStringUnclaimed bool
@@ -614,6 +645,11 @@ var PlantOptionStringUnclaimed bool
 // PlantOptionNoneNotNull encodes none as some's term, the slot's unset value,
 // where it is NULL: ShellExecuteExA then reads a directory it was not given.
 var PlantOptionNoneNotNull bool
+
+// PlantOptionSomeNull encodes some(x) as NULL, the section's none: a class
+// registered under an instance is then registered under none, and
+// UnregisterClassA under the instance finds nothing.
+var PlantOptionSomeNull bool
 
 // PlantOptionReadSome reads a handle field back as some whatever it holds: the
 // retraction without its niche, so a NULL the host left is a handle.

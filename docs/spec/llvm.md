@@ -554,7 +554,9 @@ after an `inout` call: const is the host's promise, so the field is the value wr
 **An Option at a pointer field** (ADR 0164), `Option(String)` or `Option(K)` for a pointer kind K,
 is a niche at NULL: written by the section s(none) = NULL, s(some(x)) = x's pointer (a string's
 bytes, s + 8, claimed `nulfree`), and a kind's read back by the retraction r(NULL) = none, r(p) =
-some(p), r ∘ s = id because NULL is no value's encoding. The leaf the IR reads is its C value, K or
+some(p), r ∘ s = id because NULL is no value's encoding, written as one variant with a computed tag,
+⟨if NULL?(p) then none's tag else some's tag, p⟩ (ADR 0042), never a conditional of two sums. An
+`_In_` struct's copy takes the section as a cell's reference does. The leaf the IR reads is its C value, K or
 `ptr` (`core.CLeafType`); an Option(String), `const char *`, is not read back. The loader's own
 primitives carry it: `#cstr-bytes`, `#null:K` and `#null?:K`, the LLVM layer's `null` and `is_null`
 typed at the kind.

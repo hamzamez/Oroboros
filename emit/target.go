@@ -664,6 +664,13 @@ func (tg *Target) finish(wrap func(error) error) error {
 	}
 	tg.variadicForms()
 	tg.cellForms()
+	// AN OPTION LEAF'S PRIMITIVES, for every struct laid out, a cell's and an
+	// `_In_` copy's alike (ADR 0164)
+	for k := range tg.Layouts {
+		if _, rec, ok := tg.CStruct(k); ok {
+			tg.optionPrims(rec)
+		}
+	}
 	tg.borrowForms()
 	tg.callbackForms()
 	return nil

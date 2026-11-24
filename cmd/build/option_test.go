@@ -103,3 +103,49 @@ func TestAnOptionAtAPointerFieldIsANicheAtNull(t *testing.T) {
 		t.Errorf("with the reference unresolved the `where nulfree(e.lpFile)` is still decided: %v", err)
 	}
 }
+
+// AN `_In_` STRUCT'S OPTION IS ITS SECTION TOO (ADR 0164): WNDCLASSA, passed by
+// its fresh copy, is encoded by the same s as a cell. A class registered under
+// 'some(h), kernel32's module, is found by UnregisterClassA under h, and then
+// under none no more: 1 1 0, on both triples. Registered under NULL it is the
+// other way, 1 0 1, which the fault that writes NULL for some must give; and
+// the copy's Option passed raw, its tag and slot, does not lower.
+func TestAnInStructsOptionIsItsSection(t *testing.T) {
+	const src = `use win/print
+use windows/winuser
+use windows/libloaderapi
+
+export fn main() {
+    case libloaderapi.LoadLibraryA("kernel32.dll") {
+        'some(h) -> {
+            wc = record { style : 0, lpfnWndProc : winuser.DefWindowProcA, cbClsExtra : 0, cbWndExtra : 0,
+                hInstance : 'some(h), hIcon : 'none, hCursor : 'none, hbrBackground : 'none, lpszClassName : "OroOptClass" }
+            a = winuser.RegisterClassA(wc)
+            ignore(print.print_int(if a > 0 { 1 } else { 0 }))
+            ignore(print.print_int(winuser.UnregisterClassA("OroOptClass", 'some(h))))
+            ignore(print.print_int(winuser.UnregisterClassA("OroOptClass", 'none)))
+        }
+        'none -> ignore(print.print_int(-1))
+    }
+}
+`
+	for _, target := range []string{"windows", "windows32"} {
+		if n := numbers(t, src, target, 3); n[0] != 1 || n[1] != 1 || n[2] != 0 {
+			t.Errorf("%s: RegisterClassA %d, UnregisterClassA under the instance %d, under none %d, want 1 1 0", target, n[0], n[1], n[2])
+		}
+	}
+	core.PlantOptionSomeNull = true
+	defer func() { core.PlantOptionSomeNull = false }()
+	n := numbers(t, src, "windows", 3)
+	core.PlantOptionSomeNull = false
+	if n[1] == 1 {
+		t.Errorf("with some written as NULL the class is still found under its instance (%v): the case cannot fail", n)
+	}
+	core.PlantInStructOptionRaw = true
+	defer func() { core.PlantInStructOptionRaw = false }()
+	_, err := buildAndRunNoExec(t, src, "windows")
+	core.PlantInStructOptionRaw = false
+	if err == nil {
+		t.Errorf("with the copy's Option passed raw the program still builds: the case cannot fail")
+	}
+}

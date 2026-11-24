@@ -30,8 +30,8 @@ export fn main() {
     m = winuser.CreateMenu()
     ignore(winuser.AppendMenuA(m, 0, 7, "Open"))
     buf = alloc(array { 0 : k ∈ 0..63 })
-    var mii := record { fMask : 64, fType : 0, fState : 0, wID : 0, hSubMenu : llvm.null(), hbmpChecked : llvm.null(),
-        hbmpUnchecked : llvm.null(), dwItemData : 0, dwTypeData : buf, hbmpItem : llvm.null() }
+    var mii := record { fMask : 64, fType : 0, fState : 0, wID : 0, hSubMenu : 'none, hbmpChecked : 'none,
+        hbmpUnchecked : 'none, dwItemData : 0, dwTypeData : buf, hbmpItem : 'none }
     r = winuser.GetMenuItemInfoA(m, 7, 0, mii)
     t = mii.dwTypeData
     ignore(print.print_int(r))
@@ -113,8 +113,8 @@ use llvm
 export fn main() {
     m = winuser.CreateMenu()
     n = errhandlingapi.GetLastError() * 2
-    var mii := record { fMask : 64, fType : 0, fState : 0, wID : 0, hSubMenu : llvm.null(), hbmpChecked : llvm.null(),
-        hbmpUnchecked : llvm.null(), dwItemData : 0, dwTypeData : alloc(array { 0 : k ∈ 0..n }), hbmpItem : llvm.null() }
+    var mii := record { fMask : 64, fType : 0, fState : 0, wID : 0, hSubMenu : 'none, hbmpChecked : 'none,
+        hbmpUnchecked : 'none, dwItemData : 0, dwTypeData : alloc(array { 0 : k ∈ 0..n }), hbmpItem : 'none }
     ignore(print.print_int(winuser.GetMenuItemInfoA(m, 7, 0, mii)))
 }
 `

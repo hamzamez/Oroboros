@@ -1083,7 +1083,7 @@
 == examples/native/wndproc-win.oro java refused
    gen: examples/native/wndproc-win.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
-== examples/native/wndproc-win.oro windows emitted f83a0616264fb98a187150e9e93cdcd963e51ef657bfe001481ccf132c54c440
+== examples/native/wndproc-win.oro windows emitted 600e2999199e6057cfb58cd12c2067129536c54bdcbc01fcbdd06731f5454ea3
    note: gen-main: 7 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: 3 definition(s) kept as functions, 0 inlined by their contracts

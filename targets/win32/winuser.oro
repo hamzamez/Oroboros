@@ -48,12 +48,15 @@ module windows/winuser {
     // (ADR 0133), and the class menu 0, determined (Theorem F). lpszClassName
     // is a C string the call lends (Theorem P′), NUL-free by the declaration's
     // `where`.
-    // A STRUCT'S HANDLE FIELD that may be NULL is Option(K), NULL its niche
-    // (ADR 0146), an optional field of ADR 0136's struct forms, not built:
-    // until then it is the layout's pointer, and no program reads it as a kind.
+    // A STRUCT'S HANDLE FIELD that may be NULL is Option(K), NULL its none
+    // (ADR 0146, 0164): the instance, the icon, the cursor (HCURSOR is HICON,
+    // windef.h's typedef) and the background brush. The brush may also be a
+    // system colour, (HBRUSH)(COLOR_WINDOW + 1), a sum the declaration does
+    // not state yet.
     set WNDCLASSA = record {
-        style ∈ minwindef.UINT, lpfnWndProc ∈ WNDPROC, cbClsExtra ∈ minwindef.INT, cbWndExtra ∈ minwindef.INT, hInstance ∈ ptr,
-        hIcon ∈ ptr, hCursor ∈ ptr, hbrBackground ∈ ptr, lpszClassName ∈ String
+        style ∈ minwindef.UINT, lpfnWndProc ∈ WNDPROC, cbClsExtra ∈ minwindef.INT, cbWndExtra ∈ minwindef.INT,
+        hInstance ∈ Option(minwindef.HINSTANCE), hIcon ∈ Option(windef.HICON), hCursor ∈ Option(windef.HCURSOR),
+        hbrBackground ∈ Option(windef.HBRUSH), lpszClassName ∈ String
     }
     repr WNDCLASSA c(style, lpfnWndProc, cbClsExtra, cbWndExtra, hInstance, hIcon, hCursor,
         hbrBackground, lpszMenuName ∈ ptr = 0, lpszClassName)
@@ -105,8 +108,9 @@ module windows/winuser {
 
     // THE MESSAGE LOOP. typedef struct tagMSG { HWND hwnd; UINT message; WPARAM
     // wParam; LPARAM lParam; DWORD time; POINT pt; } MSG (lPrivate is _MAC's).
+    // hwnd is NULL for a message posted to the thread, none (ADR 0164).
     set MSG = record {
-        hwnd ∈ ptr, message ∈ minwindef.UINT, wParam ∈ minwindef.WPARAM, lParam ∈ minwindef.LPARAM,
+        hwnd ∈ Option(windef.HWND), message ∈ minwindef.UINT, wParam ∈ minwindef.WPARAM, lParam ∈ minwindef.LPARAM,
         time ∈ minwindef.DWORD, pt ∈ windef.POINT
     }
     repr MSG c(hwnd, message, wParam, lParam, time, pt)
@@ -149,8 +153,8 @@ module windows/winuser {
     // the call passes a copy of the table, which comes back with the struct.
     set MENUITEMINFOA = record {
         fMask ∈ minwindef.UINT, fType ∈ minwindef.UINT, fState ∈ minwindef.UINT, wID ∈ minwindef.UINT,
-        hSubMenu ∈ ptr, hbmpChecked ∈ ptr, hbmpUnchecked ∈ ptr, // the layout's pointers until ADR 0136's Option(K) fields
-        dwItemData ∈ basetsd.ULONG_PTR, dwTypeData ∈ Array(0..255), hbmpItem ∈ ptr
+        hSubMenu ∈ Option(windef.HMENU), hbmpChecked ∈ Option(windef.HBITMAP), hbmpUnchecked ∈ Option(windef.HBITMAP),
+        dwItemData ∈ basetsd.ULONG_PTR, dwTypeData ∈ Array(0..255), hbmpItem ∈ Option(windef.HBITMAP)
     }
     repr MENUITEMINFOA c(cbSize ∈ minwindef.UINT = size, fMask, fType, fState, wID, hSubMenu, hbmpChecked,
         hbmpUnchecked, dwItemData, dwTypeData, cch ∈ minwindef.UINT = len(dwTypeData), hbmpItem)

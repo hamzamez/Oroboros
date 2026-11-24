@@ -9,8 +9,7 @@ module windows/minwindef {
     use windows/winnt
 
     set DWORD = 0..2^32-1          // typedef unsigned long DWORD (long is 32 bits on both models)
-
-    set ULONG = 0..2^32-1             // typedef unsigned long ULONG
+    set ULONG = 0..2^32-1          // typedef unsigned long ULONG
     set BOOL = -2^31..2^31-1       // typedef int BOOL
     set BYTE = 0..255              // typedef unsigned char BYTE
     set WORD = 0..2^16-1           // typedef unsigned short WORD

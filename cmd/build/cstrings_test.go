@@ -23,7 +23,7 @@ func TestAListOfCStringsIsAPrefixCode(t *testing.T) {
 	lit := func(p string) string { return `"` + strings.ReplaceAll(p, `\`, `\\`) + `"` }
 	src := func(q ...string) string {
 		return "use win/print\nuse windows/shellapi\nuse llvm\n\nexport fn main() {\n" +
-			"    var op := record { hwnd : llvm.null(), wFunc : 3, pFrom : array { " + strings.Join(q, ", ") + " },\n" +
+			"    var op := record { hwnd : 'none, wFunc : 3, pFrom : array { " + strings.Join(q, ", ") + " },\n" +
 			"        fFlags : 1556, fAnyOperationsAborted : 0 }\n" +
 			"    ignore(print.print_int(shellapi.SHFileOperationA(op)))\n}\n"
 	}

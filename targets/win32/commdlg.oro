@@ -20,7 +20,8 @@ module windows/commdlg {
     // 0, each determined (Theorem F): no hook can be passed before callbacks,
     // and no template is used.
     set PRINTDLGA = record {
-        hwndOwner ∈ ptr, hDevMode ∈ ptr, hDevNames ∈ ptr, hDC ∈ ptr, // the layout's pointers until ADR 0136's Option(K) fields (ADR 0146)
+        hwndOwner ∈ Option(windef.HWND), hDevMode ∈ Option(minwindef.HGLOBAL), hDevNames ∈ Option(minwindef.HGLOBAL),
+        hDC ∈ Option(windef.HDC), // each NULL its none (ADR 0164), the last three the dialog's to write
         Flags ∈ minwindef.DWORD, nFromPage ∈ minwindef.WORD, nToPage ∈ minwindef.WORD, nMinPage ∈ minwindef.WORD,
         nMaxPage ∈ minwindef.WORD, nCopies ∈ minwindef.WORD
     }

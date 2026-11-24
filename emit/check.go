@@ -33,6 +33,12 @@ type checker struct {
 	// maybe caches maybeNum on an application, so the test is linear in the
 	// term however deep its arithmetic nests.
 	maybe map[*core.Term]bool
+	// cbuf, when not nil, collects each call of a C declaration whose C-string
+	// argument is a byte table, by the arguments' mask, keyed by the call's head:
+	// opening a binder copies the applications under it and keeps each name's
+	// node, so the head is what the residual and the walk share (CStringBuffers,
+	// ADR 0168)
+	cbuf map[*core.Term]uint
 }
 
 // bind gives a binder's names their types for the walk of ITS body, and returns
@@ -523,6 +529,20 @@ func (c *checker) walk(t *core.Term, want string) (string, error) {
 			return "", fmt.Errorf("in argument %d of `==`: %s is a tuple or a record, several values, and "+
 				"`==` is the language's integer equality only: compare the parts, a.x == b.x && a.y == b.y",
 				i+1, core.ShowTerm(a))
+		}
+		// A BUFFER HOLDING A C STRING AT A C-STRING PARAMETER (ADR 0168): the
+		// call is the declaration's buffer variant, which CStringBuffers puts at
+		// its head; here it is only found
+		if c.cbuf != nil && d == "string" && c.tgt.cstrParam(op.Name, i) {
+			// never demanded a String here: the demand would give a name not yet
+			// typed the sort this walk is finding out, and the second walk read it
+			// a byte table, or a table the byte table's type agrees with (a
+			// literal's, its elements' range the IR's to decide)
+			if got, err := c.walk(a, ""); err == nil && core.ArrayElem(got) != "" &&
+				(isByteTable(got) || c.agree(core.ShowTerm(a), got, "array int 0 255") == nil) {
+				c.cbuf[op] |= 1 << uint(i)
+			}
+			continue
 		}
 		// A λ AT A CALLBACK PARAMETER IS CHECKED UNDER ITS CLAIM (ADR 0053
 		// item 4, ADR 0143): its parameters are the claim's sets, assumed, and
@@ -1137,7 +1157,10 @@ func CheckAgainstSig(tgt *Target, name string, sig *core.Sig, t *core.Term) erro
 		return fmt.Errorf("%s takes %d argument(s), but its header declares %d",
 			core.ShowName(name), len(t.Params), len(sig.Params))
 	}
-	c := &checker{tgt: tgt, types: map[string]string{}}
+	// a byte table at a C-string parameter is taken, unretargeted here: the
+	// call is its buffer variant once the residual is typed (ADR 0168), and the
+	// pipeline's check of that call is the one that decides it
+	c := &checker{tgt: tgt, types: map[string]string{}, cbuf: map[*core.Term]uint{}}
 	for i, p := range t.Params {
 		if ty := sig.Params[i].Type; ty != "" && ty != "any" {
 			c.types[p] = ty

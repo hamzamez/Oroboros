@@ -790,6 +790,16 @@ func recordLeaves(name, ty string, path []string) []leaf {
 	return out
 }
 
+// RecordLeafPaths are a record set's leaves' paths, `a.b`, in RecordLeafTypes'
+// order: the projection leaf j of a struct's cell is.
+func RecordLeafPaths(ty string) []string {
+	var out []string
+	for _, lf := range recordLeaves("", ty, nil) {
+		out = append(out, strings.Join(lf.path, "."))
+	}
+	return out
+}
+
 // RecordLeafTypes are a record set's leaves' sets, depth first in canonical
 // order: what leaf j of a struct's cell holds (llvm.md §6b).
 func RecordLeafTypes(ty string) []string {

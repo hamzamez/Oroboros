@@ -1,0 +1,8 @@
+use io
+
+fn last_zero(a ∈ Array(Int)) (Int) where len(a) >= 2 && a[len(a) - 1] == 0 {
+    assert ∃ i ∈ 0..len(a) - 1 : a[i] == 0
+    len(a)
+}
+
+export fn main() { io.print_int(last_zero(array { 3, 1, 0 })) }

@@ -511,6 +511,9 @@ type Target struct {
 		SegmentVariant
 	}
 	Layouts map[string]CLayout
+	// CStrVariants are the C declarations' buffer variants (ADR 0168), by the
+	// declaration's name.
+	CStrVariants map[string][]CStrVariant
 	// Callbacks are the named claims a header declares as callback types,
 	// `set Q = fn(x ∈ S, …) (r ∈ R)` with `repr Q c(x, …) stdcall` (ADR 0133,
 	// llvm.md §6c), by Q qualified. Q's set is `callback Q`.
@@ -673,6 +676,9 @@ func (tg *Target) finish(wrap func(error) error) error {
 	}
 	tg.borrowForms()
 	tg.callbackForms()
+	// A BUFFER HOLDING A C STRING IS ONE (ADR 0168): each C-string
+	// parameter's variant over a byte table, last, on the raw calls too
+	tg.cstringVariants()
 	return nil
 }
 

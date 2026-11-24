@@ -1,0 +1,41 @@
+use windows/winuser
+use windows/windef
+use windows/fileapi
+use windows/handleapi
+use llvm as x
+use win/print
+
+fn bit(c ∈ Bool) { if c { 1 } else { 0 } }
+
+fn touch(w ∈ windef.HWND) {
+    (b, r) = {
+        var t := array { 0 : _ ∈ 0..63 }
+        n = winuser.GetWindowTextA(w, t)
+        (t, n)
+    }
+    ignore(print.print_int(r))
+    case {
+        r >= 0 -> {
+            made = case fileapi.CreateFileA(b, 2^30, 0, x.null(), 2, 128, 'none) {
+                'some(h) -> {
+                    ignore(handleapi.CloseHandle(h))
+                    1
+                }
+                'none -> 0
+            }
+            ignore(print.print_int(made))
+            ignore(print.print_int(bit(fileapi.DeleteFileA(b) != 0)))
+        }
+        else -> ignore(print.print_int(-1))
+    }
+}
+
+export fn main() {
+    case winuser.CreateWindowExA(0, "STATIC", "trp-name.txt", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, x.null()) {
+        'some(w) -> {
+            touch(w)
+            ignore(winuser.DestroyWindow(w))
+        }
+        'none -> ignore(print.print_int(0))
+    }
+}

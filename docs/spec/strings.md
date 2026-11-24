@@ -300,9 +300,25 @@ reader decodes it from the left to the first empty part; each part is therefore 
 struct field (llvm.md §6b) a table of strings, or of tuples of strings flattened in order, is such a
 list, E computed at the call.
 
+**A buffer holding a C string is one** ([ADR 0168](../decisions/0168-a-buffer-holding-a-c-string-is-one.md)).
+A C-string parameter's set is K = (B ∖ {0})*, the bytes before the first NUL, passed as their
+address. Two maps reach it, and both pass the same address, a table's s + 8 (llvm.md §4):
+
+    e_S : {s ∈ String : nulfree(s)} → K,                    s ↦ enc(s), its NUL outside its length
+    e_B : {b ∈ Array(0..255) : ∃ i ∈ 0..len(b)−1 : b[i] = 0} → K,   b ↦ b[0, μ(b)), μ(b) its first NUL
+
+e_B is total on its domain and copies nothing; the bytes after the first NUL are the table's and not
+the string's. So a C declaration's parameter `p ∈ String where nulfree(p)` takes a byte table too, the
+call then the declaration's variant over a table, its `nulfree(p)` replaced by the `∃`, decided by
+the logic (ADR 0145): a witness from the index set, a host's promise (GetWindowTextA's `b[r] == 0`,
+GetOpenFileNameA's NUL inside `lpstrFile`) or the program's own store. Which map a call uses is its
+argument's sort, chosen once the residual is typed. Nothing is declared twice: each declaration's
+variants are derived, one per subset of its C-string parameters.
+
 **Not built, each with its trigger:**
-- A C string from Win32 into ours: `strlen` and a copy, total, landing in the kernel. Trigger: a call
-  returning or filling one (TinyRetroPad's `GetWindowTextA`).
+- A C string from Win32 into a `String`, dec ∘ e_B, partial (its bytes need not be UTF-8). The bytes
+  reach Windows again by e_B, so no program has needed it. Trigger: a program using Windows' text as
+  text, comparing it or joining it to a string.
 - ~~The list of C strings~~ built (ADR 0163), its parts in (Σ ∖ {0})⁺, not (B*₀)*, which is not
   injective; at a struct field. A list read back from a host (`REG_MULTI_SZ`, an environment
   block) is the C string into ours, above.

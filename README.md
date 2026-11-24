@@ -165,8 +165,11 @@ characteristic function ([member](gauntlet/results/member-2026-11-24.md)).
    [lldlink](gauntlet/results/lldlink-2026-11-24.md)): a build about ten times faster, and Visual
    Studio no longer needed to compile one.
 2. **A timing run on a quiet machine**, which five results owe.
-3. **TinyRetroPad's next module**, opening the file the dialog chose: Windows' promise that the
-   path it wrote ends in a 0, and its text taken into the language's strings.
+3. **TinyRetroPad's next module**, opening the file the dialog chose, **done** (2026-11-25,
+   [trpload](gauntlet/results/trpload-2026-11-25.md)): Windows' promise that the path it wrote holds
+   its 0, and the path handed back to Windows as it is. Taking it into the language's strings turned
+   out to be unneeded: the bytes go from Windows to Windows, so a buffer holding a 0 is now passed
+   wherever Windows takes a string.
 4. **The copy a struct's buffer field makes, released** after the call (today one is kept per call).
 5. **The import libraries made from the program's own declarations**, so compiling a Windows
    program needs only LLVM.

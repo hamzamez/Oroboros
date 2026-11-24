@@ -105,7 +105,7 @@ and built; what remains is j.md's not-built column.
 | ADR | not built | blocker |
 |---|---|---|
 | [0030](0030-a-hosts-string-is-the-hosts.md) | JS and Java strings' lone surrogates read against rule 2 | **trigger**: "when a program first needs one" |
-| [0091](0091-a-c-string-is-the-kernel-of-the-nul-homomorphism.md) | a C string from Win32 into ours (the code page's decode); a list of C strings read back from a host; the `W` functions' UTF-16 (the list passed to C built by ADR 0163) | **trigger**: `GetWindowTextA`'s text into a `String`, an environment block or `REG_MULTI_SZ` read, a `W` function |
+| [0091](0091-a-c-string-is-the-kernel-of-the-nul-homomorphism.md) | a C string from Win32 into a `String` (the code page's decode, partial; its bytes back to Windows built by ADR 0168, e_B); a list of C strings read back from a host; the `W` functions' UTF-16 (the list passed to C built by ADR 0163) | **trigger**: a program using Windows' text as text, an environment block or `REG_MULTI_SZ` read, a `W` function |
 | [0095](0095-text-from-ascii-is-the-inclusion-and-rendering-is-integers-at-every-sort.md) | ν on ι (`nulfree(ascii(b, lo, n))` from b's elements); `big_str` of a U value past 2⁶³ on windows; the general map Scalar^[0,n) → Σ\*; one integer rendering on Go, the JVM and JavaScript | **trigger**: printing's P3 for the rendering |
 | [0112](0112-os-on-windows-is-a-library-over-kernel32-and-valid-utf-8-is-recognized-by-its-monoid.md) | errors.md §4.4's `(fails (sentinel s) (error GetLastError))` | **trigger** |
 | (no ADR) | refinement sorts for `strings` over V ⊂ B\* | **trigger**: a program paying for `go.text` right after a `strings` call |

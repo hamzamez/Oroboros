@@ -6,8 +6,12 @@
 # and has no rows of its own. Microsoft Learn's pages were read 2026-11-20 with hamza's permission and
 # kept as data: their sentences are checked against nothing on this machine. A conjunct is as J in
 # messages shows it, the result r, a read b(i) (a table's read is its application).
+# The commdlg rows (ADR 0168) are OPENFILENAMEA's nMaxFile, read 2026-11-25: a buffer too small is a
+# failure, so on success the path and its NUL lie inside it.
 # Columns, tab-separated: declaration, conjunct, source, sentence.
 windows/winuser.GetWindowTextA	0 <= r	https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getwindowtexta	the return value is the length, in characters, of the copied string
 windows/winuser.GetWindowTextA	r <= len(b) - 1	https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getwindowtexta	the string is truncated and terminated with a null character
 windows/winuser.GetWindowTextA	∀ i ∈ 0..r - 1 : !(b(i) == 0)	https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getwindowtexta	the length, in characters, of the copied string, not including the terminating null character
 windows/winuser.GetWindowTextA	r > 0 ⇒ b(r) == 0	https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getwindowtexta	the length, in characters, of the copied string, not including the terminating null character
+windows/commdlg.GetOpenFileNameA	!(r == 0) ⇒ (∃ i ∈ 0..len(o.lpstrFile) - 1 : o.lpstrFile(i) == 0)	https://learn.microsoft.com/en-us/windows/win32/api/commdlg/ns-commdlg-openfilenamea	The buffer must be large enough to store the path and file name string or strings, including the terminating NULL character.
+windows/commdlg.GetSaveFileNameA	!(r == 0) ⇒ (∃ i ∈ 0..len(o.lpstrFile) - 1 : o.lpstrFile(i) == 0)	https://learn.microsoft.com/en-us/windows/win32/api/commdlg/ns-commdlg-openfilenamea	The buffer must be large enough to store the path and file name string or strings, including the terminating NULL character.

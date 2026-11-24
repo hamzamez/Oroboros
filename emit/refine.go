@@ -47,6 +47,7 @@ type refiner struct {
 	strChoices                map[string][]*core.Term // a name's finitely many values, a literal table's entries (ADR 0163)
 	litTables                 map[string]*core.Term   // a name bound to a literal table, by a let (ADR 0163)
 	refTerms                  map[string]*core.Term   // a name bound to a struct's reference, the whole term (ADR 0164)
+	structCalls               map[string]structCall   // a host call a struct's reference was lent to, by the reference's name (ADR 0168)
 	invKept                   bool
 
 	// mapBinders are the names bound to a map, a build-map's binder and the
@@ -906,6 +907,11 @@ func (r *refiner) ensuresOf(call *core.Term, result *core.Term, f *facts) *core.
 	return q
 }
 
+// PlantHostFormulaUnread leaves a host's quantified `where` to the opaque
+// route: a buffer holding a NUL is then refused at CreateFileA
+// (TestABufferHoldingACStringIsOne).
+var PlantHostFormulaUnread bool
+
 // PlantBoundsUnproven assumes a host call's postcondition without its moved
 // bounds, as before: EncodedLen's ensure then proves its own precondition
 // (TestAGuaranteeNeedsItsPrecondition).
@@ -1575,6 +1581,11 @@ func (r *refiner) discharge(name string, p Prim, args []*core.Term, f *facts) (b
 		if f.entailsOpaque(opaqueKey(want)) {
 			return true, nil
 		}
+		// A QUANTIFIED `where`, a buffer's C string ∃ i : b[i] == 0 (ADR 0168),
+		// is the logic's, decided as an `assert` is (ADR 0145)
+		if core.HasFormula(want) && !PlantHostFormulaUnread && r.formulaHolds(want, f.clone()) {
+			return true, nil
+		}
 		// A CLOSED COMPARISON IS DECIDED BY EVALUATING IT: `(!= 3.0 0)` compares
 		// two literals, which is exact on every host (refinements.md §3a, route 3).
 		if v, closed := closedComparison(want); closed {
@@ -1592,6 +1603,14 @@ func (r *refiner) discharge(name string, p Prim, args []*core.Term, f *facts) (b
 		// only reports that it did not prove.
 		if r.probe {
 			return false, nil
+		}
+		if base, i, ok := cstrVariantOf(name); ok && i < len(p.Names) {
+			// A BUFFER AT A C-STRING PARAMETER (ADR 0168), said in the
+			// declaration's terms: its parameter, not the residual's binder
+			return false, fmt.Errorf("%s's argument %d is a table where a C string is wanted, and a table is one "+
+				"only where it holds a 0, its first 0 ending the string: it requires %s (ADR 0168), which does not "+
+				"follow at this call. A guard proves it, or the promise of the host that wrote the table.",
+				core.ShowName(base), i+1, core.ShowTerm(holdsNul(p.Names[i])))
 		}
 		return false, fmt.Errorf("%s requires %s, which is outside the decided fragment and does "+
 			"not follow\n  known: %s\n  An obligation is discharged by a proof, by an assumption that "+

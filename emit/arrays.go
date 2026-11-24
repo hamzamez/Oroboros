@@ -27,6 +27,7 @@ package emit
 
 import (
 	"fmt"
+	"sort"
 
 	"oroboros/core"
 	"oroboros/presburger"
@@ -54,6 +55,11 @@ type sequent struct {
 func (r *refiner) arrayHolds(cond *core.Term, f *facts) bool {
 	pr := &prepare{r: r}
 	hyps := append(append([]*core.Term(nil), f.formulas...), f.guards...)
+	if !PlantHypExistsKept {
+		for i, h := range hyps {
+			hyps[i] = pr.skolem(h)
+		}
+	}
 	seqs := pr.split(sequent{hyps: hyps, goal: cond})
 	for _, s := range seqs {
 		// THREE TIERS, each a weaker Γ than the next, so each answer "proven"
@@ -78,6 +84,54 @@ func (pr *prepare) fresh() string {
 	pr.n++
 	return fmt.Sprintf("#sk%d", pr.n)
 }
+
+// skolem takes the ∃s of a hypothesis that stand in positive position under no
+// ∀ to fresh constants: ∃ x ∈ S : φ is x ∈ S ∧ φ(c), through a conjunction
+// and an implication's consequent, A ⇒ ∃ x : φ being A ⇒ φ(c). Γ, A ⇒ ∃x φ ⊢ ψ
+// iff Γ, A ⇒ φ(c) ⊢ ψ for c fresh (Skolem's normal form; c occurs nowhere
+// else). GetOpenFileNameA's promise names the NUL's index so (ADR 0168).
+func (pr *prepare) skolem(h *core.Term) *core.Term {
+	g := stripMarks(h)
+	if g.Kind != core.KApp || len(g.Kids) == 0 || g.Kids[0].Kind != core.KName {
+		return h
+	}
+	switch {
+	case g.Kids[0].Name == core.ExistsName && len(g.Kids) == 3 && g.Kids[2].Kind == core.KFn && len(g.Kids[2].Params) == 1:
+		c := core.Name(pr.fresh())
+		if PlantSkolemShared {
+			c = core.Name("#sk0")
+		}
+		return core.App(core.Name("if"), memberTerm(g.Kids[1], c), pr.skolem(g.Kids[2].OpenWith([]*core.Term{c})), core.Bool(false))
+	case g.Kids[0].Name == core.ImpliesName && len(g.Kids) == 3:
+		if b := pr.skolem(g.Kids[2]); b != g.Kids[2] {
+			return core.App(core.Name(core.ImpliesName), g.Kids[1], b)
+		}
+	}
+	if a, b, ok := conjunction(g); ok {
+		a2, b2 := pr.skolem(a), pr.skolem(b)
+		if a2 != a || b2 != b {
+			return core.App(core.Name("if"), a2, b2, core.Bool(false))
+		}
+	}
+	return h
+}
+
+// PlantSkolemShared names every Skolem constant alike: two ∃s in Γ then share
+// a witness, and ∃ i : b[i] = 0 ∧ d[i] = 0 follows from one for each table
+// (TestAnExistentialIsDecidedByAWitness).
+var PlantSkolemShared bool
+
+// PlantWitnessUnbounded takes an ∃ goal's witness without its membership: a
+// 0 past the set's end then proves the claim (TestAnExistentialIsDecidedByAWitness).
+var PlantWitnessUnbounded bool
+
+// PlantHypExistsKept leaves a hypothesis's ∃ whole: the dialog's promise then
+// proves no NUL, and CreateFileA refuses its path (TestABufferHoldingACStringIsOne).
+var PlantHypExistsKept bool
+
+// PlantGoalExistsUninstantiated decides an ∃ goal without witnesses: the
+// dialog's path is then refused at CreateFileA (TestABufferHoldingACStringIsOne).
+var PlantGoalExistsUninstantiated bool
 
 // split takes a sequent's goal apart by its polarity: a premise into Γ, a ∀
 // to a fresh name, a conjunction into one sequent each.
@@ -273,6 +327,34 @@ func (r *refiner) groundHolds(pr *prepare, s sequent, f *facts, expand, full boo
 		each(0)
 	}
 	all := append(append([]*core.Term(nil), ground...), instances...)
+	// AN ∃ GOAL BY A WITNESS (Herbrand): Γ ⊢ ∃ x ∈ S : ψ where Γ ⊢ t ∈ S ∧ ψ(t)
+	// for a t of the index set, the reads' indices and a Skolem constant
+	// among them, and the ends of S (a NUL known to be last). Each witness is
+	// its own ground sequent, decided as below; none proving it, the goal is
+	// the procedure's whole, as before.
+	if g := stripMarks(goal); !PlantGoalExistsUninstantiated && g.Kind == core.KApp && len(g.Kids) == 3 &&
+		g.Kids[0].Kind == core.KName && g.Kids[0].Name == core.ExistsName && g.Kids[2].Kind == core.KFn && len(g.Kids[2].Params) == 1 {
+		cands := map[string]*core.Term{}
+		for k, t := range idx {
+			cands[k] = t
+		}
+		if set := g.Kids[1]; set.Kind == core.KApp && set.Op().Kind == core.KName && set.Op().Name == ".." && len(set.Args()) == 2 {
+			for _, e := range set.Args() {
+				if !(e.Kind == core.KName && (e.Name == "-inf" || e.Name == "+inf")) && !hasBoundIndex(e) {
+					cands[core.ShowTerm(e)] = e
+				}
+			}
+		}
+		for _, t := range sortedTerms(cands) {
+			w := core.App(core.Name("if"), memberTerm(g.Kids[1], t), lit(g.Kids[2].OpenWith([]*core.Term{t})), core.Bool(false))
+			if PlantWitnessUnbounded {
+				w = lit(g.Kids[2].OpenWith([]*core.Term{t}))
+			}
+			if r.groundHolds(pr, sequent{hyps: s.hyps, goal: w}, f, expand, full) {
+				return true
+			}
+		}
+	}
 	// ACKERMANN: two reads of one table at equal indices are one value
 	if !PlantReadsNotCongruent {
 		var rds []*core.Term
@@ -493,4 +575,19 @@ func small(l *linear) bool {
 		}
 	}
 	return true
+}
+
+// sortedTerms are a set of terms by their printed forms, so the witnesses are
+// tried in an order that is a function of the program.
+func sortedTerms(m map[string]*core.Term) []*core.Term {
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	out := make([]*core.Term, len(keys))
+	for i, k := range keys {
+		out[i] = m[k]
+	}
+	return out
 }

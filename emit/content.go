@@ -3,6 +3,7 @@ package emit
 import (
 	"fmt"
 	"sort"
+	"strings"
 
 	"oroboros/core"
 )
@@ -489,6 +490,8 @@ func (r *refiner) letInner(v *core.Term, x string, f *facts) *facts {
 // reference to a copy, (#ref v), holds what the host wrote, typed by the
 // parameter's set, which this does not assume.
 func (r *refiner) assumeCellValue(inner *facts, x string, v *core.Term) {
+	r.noteStructCall(x, v)
+	r.assumeCResult(inner, x, v)
 	r.assumeTableField(inner, x, v)
 	if v == nil || v.Kind != core.KApp || len(v.Kids) != 2 || v.Op().Kind != core.KName {
 		return
@@ -554,6 +557,7 @@ func (r *refiner) assumeTableField(inner *facts, x string, v *core.Term) {
 		if j < 0 || j >= len(leaves) {
 			return
 		}
+		r.assumeStructEnsure(inner, x, v.Kids[1].Name, j)
 		c := leaves[j]
 		if c == nil {
 			return // no table leaf
@@ -581,6 +585,112 @@ func (r *refiner) assumeTableField(inner *facts, x string, v *core.Term) {
 		}
 	}
 }
+
+// assumeCResult gives x = F(…), F a C function whose result is a C integer,
+// its type's whole value set (ADR 0126): a theorem of the prototype, checked
+// against the SDK's (TestWin32DeclarationsAreTheirPrototypes), as a cell's set
+// is the host's write. GetFileSize's low DWORD is so 0..2^32−1, which a
+// segment of that length owes (examples/trp/file.oro). A pure operation's
+// result is seeded where it is applied (seedResultSets).
+func (r *refiner) assumeCResult(inner *facts, x string, v *core.Term) {
+	if PlantCResultUnbounded || v == nil || v.Kind != core.KApp || v.Op().Kind != core.KName {
+		return
+	}
+	p, ok := r.tgt.Prims[v.Op().Name]
+	if !ok || p.CSym == "" || p.Pure || len(p.Results) != 0 {
+		return
+	}
+	lo, hi, haveLo, haveHi := core.RangeBounds(r.tgt.UnfoldType("", p.Result))
+	if haveLo {
+		inner.assumeLE(constant(lo).addScaled(variable(x), -1), fmt.Sprintf("%d <= %s (its C result's set)", lo, x))
+	}
+	if haveHi {
+		inner.assumeLE(variable(x).addScaled(constant(hi), -1), fmt.Sprintf("%s <= %d (its C result's set)", x, hi))
+	}
+}
+
+// PlantCResultUnbounded gives a C function's result no set: GetFileSize's
+// count is then not known to be a natural, and the load's segment is refused
+// (TestTinyRetroPadLoadsAFile).
+var PlantCResultUnbounded bool
+
+// structCall is a host call a struct's reference was lent to: the primitive,
+// the parameter the reference is, and the name its result is bound to.
+type structCall struct {
+	prim   Prim
+	param  int
+	result string
+}
+
+// noteStructCall records x = F(…, ref, …), a host call with an `ensure` lent
+// a struct's reference (ADR 0168): its promise is about the struct after the
+// call, whose leaves are read later, each by its own binder.
+func (r *refiner) noteStructCall(x string, v *core.Term) {
+	if v == nil || v.Kind != core.KApp || v.Op().Kind != core.KName || r.structRefs == nil {
+		return
+	}
+	p, ok := r.tgt.Prims[v.Op().Name]
+	if !ok || p.Ensures == nil {
+		return
+	}
+	for i, a := range v.Args() {
+		if _, isRef := r.structRefs[a.Name]; a.Kind == core.KName && isRef && i < len(p.Names) && p.Names[i] != "" {
+			if r.structCalls == nil {
+				r.structCalls = map[string]structCall{}
+			}
+			r.structCalls[a.Name] = structCall{prim: p, param: i, result: x}
+		}
+	}
+}
+
+// assumeStructEnsure assumes, at x = (#deref ref j), the `ensure` of the host
+// call ref was lent to, its projection of leaf j the binder x and its result
+// the call's (ADR 0168): GetOpenFileNameA's r ≠ 0 ⇒ ∃ i : o.lpstrFile[i] = 0
+// is then of the path the program reads. A promise naming a leaf not read
+// here is not assumed: each projection must be a binder.
+func (r *refiner) assumeStructEnsure(inner *facts, x, ref string, j int) {
+	sc, ok := r.structCalls[ref]
+	if !ok || PlantStructEnsureUnread {
+		return
+	}
+	v := r.refTerms[ref]
+	if v == nil || len(v.Kids) < 2 || v.Kids[1].Kind != core.KStr {
+		return
+	}
+	_, rec, ok := r.tgt.CStruct(v.Kids[1].Str)
+	if !ok {
+		return
+	}
+	paths := core.RecordLeafPaths(rec)
+	if j < 0 || j >= len(paths) {
+		return
+	}
+	o := sc.prim.Names[sc.param]
+	sub := map[string]*core.Term{o + "." + paths[j]: core.Name(x), core.ResultName: core.Name(sc.result)}
+	q := core.Rename2(sc.prim.Ensures, sub)
+	unread := false
+	var scan func(t *core.Term)
+	scan = func(t *core.Term) {
+		if t == nil {
+			return
+		}
+		if t.Kind == core.KName && strings.HasPrefix(t.Name, o+".") {
+			unread = true
+		}
+		for _, k := range t.Kids {
+			scan(k)
+		}
+	}
+	scan(q)
+	if !unread {
+		assume(inner, q)
+	}
+}
+
+// PlantStructEnsureUnread assumes no host promise about a struct's leaf: the
+// dialog's path is then not known to hold its NUL, and CreateFileA refuses it
+// (TestABufferHoldingACStringIsOne).
+var PlantStructEnsureUnread bool
 
 // PlantTableFieldLengthLost forgets a table field's length at its read: the
 // table read back from GetMenuItemInfoA is then of no known length, and its

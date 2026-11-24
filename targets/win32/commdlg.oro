@@ -67,9 +67,21 @@ module windows/commdlg {
     // BOOL GetOpenFileNameA(LPOPENFILENAMEA) and GetSaveFileNameA: the
     // dialog, and on OK the chosen path in lpstrFile, NUL-terminated, with
     // nFileOffset and nFileExtension its name's and extension's offsets; 0 on
-    // cancel or failure, CommDlgExtendedError saying which.
-    fn GetOpenFileNameA(o ∈ OPENFILENAMEA inout) (r ∈ minwindef.BOOL) { host expr call GetOpenFileNameA stdcall lib "comdlg32" }
-    fn GetSaveFileNameA(o ∈ OPENFILENAMEA inout) (r ∈ minwindef.BOOL) { host expr call GetSaveFileNameA stdcall lib "comdlg32" }
+    // cancel or failure, CommDlgExtendedError saying which. ON OK THE BUFFER
+    // HOLDS A C STRING (ADR 0145's L5, ADR 0168): nMaxFile is the buffer's size
+    // "including the terminating NULL character", and a buffer too small is a
+    // failure (FNERR_BUFFERTOOSMALL), so a NUL lies inside it; its sentence is
+    // in host-ensures-evidence.txt.
+    fn GetOpenFileNameA(o ∈ OPENFILENAMEA inout) (r ∈ minwindef.BOOL)
+        ensure r != 0 ⇒ (∃ i ∈ 0..len(o.lpstrFile) - 1 : o.lpstrFile[i] == 0)
+    {
+        host expr call GetOpenFileNameA stdcall lib "comdlg32"
+    }
+    fn GetSaveFileNameA(o ∈ OPENFILENAMEA inout) (r ∈ minwindef.BOOL)
+        ensure r != 0 ⇒ (∃ i ∈ 0..len(o.lpstrFile) - 1 : o.lpstrFile[i] == 0)
+    {
+        host expr call GetSaveFileNameA stdcall lib "comdlg32"
+    }
     // DWORD CommDlgExtendedError(VOID): why the last dialog failed, cderr.h's
     // code: CDERR_STRUCTSIZE 1 is a wrong lStructSize, CDERR_LOCKRESFAILURE 8 a
     // template handle that holds no template, PDERR_NODEFAULTPRN 0x1008 no printer.

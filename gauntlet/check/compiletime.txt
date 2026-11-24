@@ -421,6 +421,10 @@ examples/trp/dialogs.oro go 109
 examples/trp/dialogs.oro js 31
 examples/trp/dialogs.oro java 31
 examples/trp/dialogs.oro windows 93
+examples/trp/file.oro go 156
+examples/trp/file.oro js 62
+examples/trp/file.oro java 31
+examples/trp/file.oro windows 109
 examples/u128/factorials.oro go 640
 examples/u128/factorials.oro js 31
 examples/u128/factorials.oro java 46

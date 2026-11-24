@@ -1105,6 +1105,53 @@ Binary search, whose claim is "found at r, or in no position at all", is proven 
 from the sortedness and an invariant with a `∀` on each side of the part still searched; it is
 `examples/logic/bsearch.oro`.
 
+A "there is" over a table's positions goes the other way. To prove one, the compiler looks for a
+position that works: one of the positions the claim and the facts read, or an end of the range,
+and proves the claim there. Here the 0 is promised at the last position, and the claim looks for it
+one position short:
+
+<!-- file docs/book/code/claims/no-zero.oro -->
+```go
+use io
+
+fn last_zero(a ∈ Array(Int)) (Int) where len(a) >= 2 && a[len(a) - 1] == 0 {
+    assert ∃ i ∈ 0..len(a) - 2 : a[i] == 0
+    len(a)
+}
+
+export fn main() { io.print_int(last_zero(array { 3, 1, 0 })) }
+```
+
+<!-- gen go docs/book/code/claims/no-zero.oro -->
+```
+gen: claims-main: an `assert` does not follow at its point: ∃ i ∈ 0..len(a) - 2 : a(i) == 0
+  known: assumed -len(a) <= 0 (fact len-nonneg), assumed (utf8-valid a)
+  An assertion is a claim the program makes there (ADR 0062, 0145), decided from the facts in scope, every quantifier by its polarity: proven, or the program is refused.
+```
+
+Over the whole table, the last position is the range's end, and there the `where` gives the 0:
+
+<!-- file docs/book/code/claims/zero.oro -->
+```go
+use io
+
+fn last_zero(a ∈ Array(Int)) (Int) where len(a) >= 2 && a[len(a) - 1] == 0 {
+    assert ∃ i ∈ 0..len(a) - 1 : a[i] == 0
+    len(a)
+}
+
+export fn main() { io.print_int(last_zero(array { 3, 1, 0 })) }
+```
+
+<!-- run go docs/book/code/claims/zero.oro -->
+```
+3
+```
+
+A "there is" that is *known*, as a promise of one, names its position: a position about which
+exactly that is known, and nothing else. The C chapter's buffers are proven so (19.9): Windows
+promises a 0 somewhere in the path it wrote, and that position is the one the claim is proven at.
+
 ---
 
 ## 17.8 The edge of the method

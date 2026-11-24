@@ -1,0 +1,62 @@
+// TINYRETROPAD'S LOADSTARTUPFILE in J (TinyRetroPad 42f4c6c, trpad.asm
+// 1612–1703), the second of its modules (plan item 5).
+//
+// THE ALGEBRA. A file's name is a C string, and the path PickOpenFile chose is
+// a buffer holding one: the bytes before its first 0 (ADR 0168). That buffer is
+// handed back to Windows as it is, e_B(b) = b[0, μ(b)), with no copy and no
+// decode, so `path` owes only that it holds a 0, which GetOpenFileNameA
+// promises on OK. The text read is a buffer of size + 1 bytes, its NUL stored
+// after the bytes ReadFile wrote, at got ≤ size: so it too is a C string, and
+// SetWindowTextA takes it as one. Nothing here is a `String`: the bytes go
+// from Windows to Windows.
+//
+// Where it differs from TinyRetroPad: a file of 4 GiB or more (GetFileSize's
+// high word nonzero) is not loaded, where TinyRetroPad passed NULL for it and
+// read the low word alone; and a file whose text and NUL do not fit the
+// longest table the address space holds (los.max_len, 2^31 − 9 on i686) is
+// not loaded, where TinyRetroPad's GlobalAlloc would fail. The Rich Edit font
+// (EM_SETCHARFORMAT with RichFont) waits on ChooseFontDlg's module, which
+// builds the CHARFORMAT.
+use windows/fileapi
+use windows/handleapi
+use windows/winuser
+use windows/windef
+use llvm as x
+use llvm/os as los
+
+// GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL (winnt.h, fileapi.h)
+generic_read = 2^31
+share_read = 1
+open_existing = 3
+attribute_normal = 128
+
+// INVALID_FILE_SIZE, GetFileSize's failure
+invalid_size = 4294967295
+
+// LoadStartupFile: the file `path` names into the edit control's text; true
+// where it was opened, read and set.
+pub fn load_file(edit ∈ windef.HWND, path ∈ Array(0..255)) (Bool)
+    where ∃ i ∈ 0..len(path) - 1 : path[i] == 0
+{
+    case fileapi.CreateFileA(path, generic_read, share_read, x.null(), open_existing, attribute_normal, 'none) {
+        'some(h) -> {
+            (hi, size) = fileapi.GetFileSize(h)
+            done = case {
+                hi == 0 && size != invalid_size && size < los.max_len() -> {
+                    text = {
+                        var t := array { 0 : _ ∈ 0..size }
+                        (got, ok) = fileapi.ReadFile(h, t[0:size])
+                        ignore(ok)
+                        t[got] := 0
+                        t
+                    }
+                    winuser.SetWindowTextA(edit, text) != 0
+                }
+                else -> false
+            }
+            ignore(handleapi.CloseHandle(h))
+            done
+        }
+        'none -> false
+    }
+}

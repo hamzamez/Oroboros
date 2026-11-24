@@ -4738,3 +4738,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/trp/dialogs.oro java`
 - new source — `examples/trp/dialogs.oro js`
 - new source — `examples/trp/dialogs.oro windows`
+
+## 2026-11-24 — on 18d4508e, with uncommitted changes
+
+**Reason:** examples/trp/file.oro, TinyRetroPad's LoadStartupFile in J, new on four targets (ADR 0168); no existing program's emission changed
+
+864 runs: 599 emitted, 265 refused; 12660 of 12714 integer operations bounded, 1600 of 1902 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `examples/trp/file.oro go`
+- new source — `examples/trp/file.oro java`
+- new source — `examples/trp/file.oro js`
+- new source — `examples/trp/file.oro windows`

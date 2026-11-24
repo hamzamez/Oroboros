@@ -39,9 +39,9 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | 15 | [State](15-state.md) | `var`, buffers, maps, `inout`; why a table never changes under you | J; 78 blocks checked 2026-11-23 |
 | 16 | [Failures](16-failures.md) | `Result`, `try`, `expect`, `relevant` | J; 44 blocks checked 2026-11-23 |
 | | **IV. Claims and hosts** | | |
-| 17 | [Claims](17-claims.md) | how a header's sets are proven: intervals, zones, facts, obligations | J; 92 blocks checked 2026-11-23 |
+| 17 | [Claims](17-claims.md) | how a header's sets are proven: intervals, zones, facts, obligations | J; 96 blocks checked 2026-11-25 |
 | 18 | [Targets](18-targets.md) | host modules, writing a declaration, a function the host calls, portability computed | J; 35 blocks checked 2026-11-23 |
-| 19 | [Calling C](19-c.md) | a C function by its prototype; structs are records; a function Windows calls during a call; a window procedure; your own export as a C function | J; 51 blocks checked 2026-11-23 |
+| 19 | [Calling C](19-c.md) | a C function by its prototype; structs are records; a function Windows calls during a call; a window procedure; your own export as a C function | J; 70 blocks checked 2026-11-25 |
 | 20 | [A whole program](20-whole.md) | one real program read line by line | J; 24 blocks checked 2026-11-23 |
 
 **Renumbered twice.** On 2026-11-20 two chapters were added, Records and Calling C, and the
@@ -1124,6 +1124,19 @@ point too, found eleven, four fixed:
      bijection on J's identifiers and the path is the file's name; one map, read by the `define`
      and the calls alike. Messages were already injective: σ_J quotes a segment it cannot spell,
      `` `mod_1`.k `` beside `mod_1.k`.
+131. **A C function's result had no set where the call was impure.** TinyRetroPad's LoadStartupFile
+     reads a file of GetFileSize's count into `t[0:size]`, and the segment was refused, *ReadFile#seg
+     requires -size <= 0*: the C result's set, DWORD's 0..2³²−1 by its type (ADR 0126), reached the
+     refinement layer only for a pure operation, and an impure call's result is let-bound. A correct
+     program refused. Found writing `examples/trp/file.oro` (2026-11-25,
+     [trpload](../../gauntlet/results/trpload-2026-11-25.md)). **Fixed**: an impure C call's
+     let-bound result is in its C type's set, a theorem of the prototype.
+132. **A path through `alloc` does not show its 0 at a definition's `where`.** `load_file(w,
+     alloc(array { 116, …, 0 }))` is refused (*requires ∃ i ∈ 0..len(path) - 1 : path(i) == 0 at a
+     call*), where `load_file(w, array { 116, …, 0 })` is proven: the facts at the call have neither
+     the allocated literal's length nor its entries. A correct program refused, no wrong answer.
+     Found writing trpload's test (2026-11-25). **Open**: `alloc`'s value is its argument's,
+     extensionally (ADR 0115), so its reads and length are the literal's.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

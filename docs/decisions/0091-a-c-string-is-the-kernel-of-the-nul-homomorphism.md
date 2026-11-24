@@ -64,7 +64,10 @@ the program's manifest makes the bytes UTF-8 (llvm.md §2). Nothing stated the f
   `string_of` and `++`, all proven.
 - `nulfree` is a word of Σ_L, in the inventory, with a realization on four targets.
 - Still to build, each when a program needs it:
-  - a C string returned or filled by Win32, decoded by `strlen` and a copy, total, into the kernel;
+  - a C string returned or filled by Win32, decoded by `strlen` and a copy, total, into the kernel
+    (**amended by [ADR 0168](0168-a-buffer-holding-a-c-string-is-one.md)**, 2026-11-25: the buffer
+    holding it is itself a C string at a C-string parameter, e_B; into a `String` the decode is
+    partial, its bytes need not be UTF-8, and it waits on a program using the text as text);
   - the list of C strings (a filter, `REG_MULTI_SZ`), (B*₀)* → bytes, s₁ 0 … sₙ 0 0;
   - the `W` functions' UTF-16;
   - `string_of` and `++` on windows as terms over the bytes, which need the valid-UTF-8 refinement

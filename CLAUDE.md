@@ -118,8 +118,11 @@ application's head, a crash every component of an exit; ~~finding 128~~
 empty join. **The plan of [assessment-2026-11-24b](docs/assessment-2026-11-24b.md) §5** (hamza,
 2026-11-24: "plan approved, go ahead"), in order: 1. ~~`lld-link`~~ done (ADR 0167,
 [lldlink](gauntlet/results/lldlink-2026-11-24.md)); 2. a `-timing` run on a quiet machine, owed by
-five results (hamza's to schedule); 3. TinyRetroPad's LoadStartupFile, with GetOpenFileNameA's
-`ensure` (L5) and the C string from Win32 into a `String`; 4. the table field's copy released, a move
+five results (hamza's to schedule); 3. ~~TinyRetroPad's LoadStartupFile~~ done (ADR 0168,
+[trpload](gauntlet/results/trpload-2026-11-25.md)): the algebra's better form, a buffer holding a 0
+is a C string, e_B(b) = b[0, μ(b)), taken at every C-string parameter by a derived variant, where the
+plan's decode into a `String` is partial and no program needs it; GetOpenFileNameA's `ensure` on its
+field, an ∃ decided by a witness; 4. the table field's copy released, a move
 into the cell and back; 5. the import libraries from the program's own declarations (item 2′'s second
 step); 6. the plan in force's items 3, 4 and 6. **The plan in force** (hamza, 2026-11-20: "yes, reorder", the logic first, since
 TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in order:
@@ -488,7 +491,7 @@ a representation operator~~ fixed ([apart](gauntlet/results/apart-2026-11-23.md)
   reduction's step limit (lib/os's `open`, eliminated at its introduction instead); the book's
   finding 107, a wrong argument refused first by the facts;
 - logic3: a C string from Win32 into a `String`, the code page's
-  decode; reads over writes under a ∀ (an invariant over a buffer written in the loop); a
+  decode (since ADR 0168 needed by no program: a buffer holding a 0 goes back to Windows as one); reads over writes under a ∀ (an invariant over a buffer written in the loop); a
   quantifier with several binders; a read and a literal table printed as J writes them (finding 104);
 - callbacks (ADR 0133): a slot's facts between two reads; the words audit's full pass ([words-audit.md](docs/words-audit.md): `inout`, `jump`,
   `underlying`, `cdecl` for hamza);
@@ -565,9 +568,10 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   and `num.of_double`; N's subsets at the checker's boundaries; `F(p, emin, emax)` as a set a program
   names; `sqrt` and fma as realizations, the directed modes, `-checked` for a rounding; F and D's
   definitions in `lib/num.oro` (ADR 0061's replacement sets); each its trigger in its result;
-- **Win32's strings, the rest of ADR 0091**: a C string from Win32 into ours (trigger
-  `GetWindowTextA`), a list of C strings (trigger the open dialog's filter), the `W` functions'
-  UTF-16 (trigger a `W` function);
+- **Win32's strings, the rest of ADR 0091**: a C string from Win32 into a `String`, dec ∘ e_B,
+  partial (trigger a program using Windows' text as text: ADR 0168 sends its bytes back as a C
+  string, the trigger `GetWindowTextA` named met without it), a list of C strings read back from a
+  host, the `W` functions' UTF-16 (trigger a `W` function);
 - **one integer rendering on every target** (ADR 0095): since ADR 0147 a word is rendered by the
   host's own (`strconv.Itoa`, `Long.toString`, `String(n)`) and a value above it by its bignum, two
   renderings where the ADR has one; trigger printing's P3;
@@ -1065,6 +1069,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A sum at a definition's parameter is reduced away, its set a claim at each call (ADR 0154); only an entry point is a boundary, where its sum parameter stays refused, the tag and slots curried its representation, not built; `Option(X)` a set where X is | [0165](docs/decisions/0165-a-sum-at-a-definitions-parameter-is-reduced-away.md) |
 | A block in a library file P is its child P/X, paths a tree and a file a node of it, reached by `use P/X` whatever else is loaded; a path names one module, a file P/X.oro beside a block X of P.oro refused; the entry file's blocks absolute | [0166](docs/decisions/0166-a-block-in-a-library-file-is-its-child.md) |
 | The windows toolchain is a function of the triple: `clang --target=t` and LLVM's `lld-link`, the library path the SDK's `um\arch` for the ISA, no compiler's environment entered; amends 0122 | [0167](docs/decisions/0167-the-windows-toolchain-is-a-function-of-the-triple.md) |
+| A buffer holding a C string is one: e_B(b) = b[0, μ(b)) at the address a string's bytes cross at, so a C-string parameter takes a byte table owing ∃ i ∈ 0..len(b)−1 : b[i] == 0, a derived variant chosen by the argument's sort; the logic Skolemizes a hypothesis's positive ∃ and proves an ∃ goal by a witness; a host `ensure` on an `inout` struct's field, assumed at its read; an impure C result in its C type's set; amends 0091 | [0168](docs/decisions/0168-a-buffer-holding-a-c-string-is-one.md) |
 
 ## Build commands
 

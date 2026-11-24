@@ -1,2 +1,5 @@
 use cyc/b
-pub fn f(n) { b.g(n) }
+
+pub fn f(n) { b.g(n) + 1 }
+
+pub fn base(n) { n * 10 }

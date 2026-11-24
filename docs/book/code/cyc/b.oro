@@ -1,2 +1,3 @@
 use cyc/a
-pub fn g(n) { n * 2 }
+
+pub fn g(n) { a.base(n) * 2 }

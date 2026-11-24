@@ -1,0 +1,3 @@
+use mutual/a
+
+pub fn g(n) { a.f(n) }

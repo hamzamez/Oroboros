@@ -1,0 +1,3 @@
+use mutual/a
+
+export fn run(u) { a.f(u) }

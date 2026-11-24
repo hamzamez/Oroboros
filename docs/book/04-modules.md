@@ -537,16 +537,22 @@ block is the module `inner`.
 
 ## 4.7 Modules may use each other
 
+Two modules may each call the other:
+
 <!-- file docs/book/code/cyc/a.oro -->
 ```go
 use cyc/b
-pub fn f(n) { b.g(n) }
+
+pub fn f(n) { b.g(n) + 1 }
+
+pub fn base(n) { n * 10 }
 ```
 
 <!-- file docs/book/code/cyc/b.oro -->
 ```go
 use cyc/a
-pub fn g(n) { n * 2 }
+
+pub fn g(n) { a.base(n) * 2 }
 ```
 
 <!-- file docs/book/code/cycle.oro -->
@@ -559,16 +565,47 @@ export fn run(u) { a.f(u) }
 <!-- oro tutorial docs/book/code/cycle.oro -->
 ```go
 run =
-fn(u) { u * 2 }
+fn(u) { u * 10 * 2 + 1 }
 ```
 
-`cyc/a` uses `cyc/b`, which uses `cyc/a`. Imports are followed until nothing new is found, and a
-module already loaded is not read again, so the cycle ends by itself. There are no header guards,
-no forward declarations, and no order to get right.
+`cyc/a` uses `cyc/b`, which uses `cyc/a`: `a.f` calls `b.g`, and `b.g` calls `a.base`. Imports are
+followed until nothing new is found, and a module already loaded is not read again, so the cycle
+ends by itself. There are no header guards, no forward declarations, and no order to get right.
 
-Two modules that *use* each other are fine. Two definitions that *mention* each other are still
-recursion, and still refused (§3.8). They are different questions: one is about where names are
-found, the other about whether unfolding ends.
+What may not form a cycle is the calls. Two modules can be arranged the same way with the calls
+closing on themselves, `a.f` calling `b.g` and `b.g` calling `a.f`:
+
+<!-- file docs/book/code/mutual/a.oro -->
+```go
+use mutual/b
+
+pub fn f(n) { b.g(n) }
+```
+
+<!-- file docs/book/code/mutual/b.oro -->
+```go
+use mutual/a
+
+pub fn g(n) { a.f(n) }
+```
+
+<!-- file docs/book/code/no-mutual.oro -->
+```go
+use mutual/a
+
+export fn run(u) { a.f(u) }
+```
+
+<!-- oro tutorial docs/book/code/no-mutual.oro -->
+```
+oro: docs/book/code/no-mutual.oro: mutual/a.f, mutual/b.g are mutually recursive, and recursion is not in the language, since δ unfolds a definition and a cycle has no normal form (ADR 0014). Iteration is `loop` with `again` (ADR 0015)
+```
+
+That is recursion (§3.8), whichever modules the definitions live in. So there are two graphs, and
+they answer different questions. The graph of `use`s says where names are found, and it may have
+cycles. The graph of which definition mentions which says whether unfolding ends, and it may not:
+in the first program it is `a.f → b.g → a.base`, which stops, and in the second `a.f → b.g → a.f`,
+which does not.
 
 ## 4.8 What reduction sees: nothing
 

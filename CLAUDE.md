@@ -191,7 +191,9 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
      algebraic", [patterns](gauntlet/results/patterns-2026-11-23.md)): a pattern a subset, the arms
      a partition, `_`, a literal, `x ∈ S`, a guard; the last arm no test, its coverage proven;
      ~~a tuple pattern~~ done (ADR 0162 item 7, [tuples](gauntlet/results/tuples-2026-11-24.md)): a
-     product of patterns, decided on unions of boxes in ℤⁿ;
+     product of patterns; ~~a tag in a tag's or a tuple's pattern~~ done (ADR 0162 item 8,
+     [nested](gauntlet/results/nested-2026-11-24.md)): the arms decided by Maranget's usefulness, a value
+     no arm matches named;
 1. **the logic, stages 1–3** (ADR 0145, decided L1–L7), each stage a program first and its book
    chapter:
    - ~~a research note~~ done ([logic-research.md](docs/logic-research.md));
@@ -1018,7 +1020,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | No binder binds a symbol of Σ_L: `+` and `if` are operation symbols of the abstract syntax, not variables, so bv(t) ∩ Σ_L = ∅, decided on the reader's tree for every binding operator; defects-2026-10-26's module rule stated for binders, def.md §11 reopened by its own measurement (`fn(`if`)` compiled to `return 7`) | [0159](docs/decisions/0159-no-binder-binds-a-symbol-of-the-languages-signature.md) |
 | Σ_L is the names the language interprets: `and`, `or`, `not`, `cond` removed (J's `&&`, `||`, `!` are D's `if`, no reader emits the names); a kept call is a fresh symbol, reaching the refinement layer as `#call:NAME`, an opaque atom (a kept `lt` had been read as `<`, a read past a table compiled) | [0160](docs/decisions/0160-the-language-signature-is-the-names-the-language-interprets.md) |
 | A program and its target are a colimit over Σ_L: a definition spelled like a representation operator is a fresh symbol (`n#own`), a bare use of one is not bound, `decimal` a prelude name a module may shadow; the target's `▷` stands for what it offers | [0161](docs/decisions/0161-a-program-and-its-target-share-only-the-language.md) |
-| A pattern is a subset of the scrutinee's set and the arms a partition, Dᵢ = Pᵢ ∖ (P₁ ∪ … ∪ Pᵢ₋₁): `_`, a name, a literal, `x ∈ S`, a payload's pattern, a guard; a dead arm refused; the last arm no test, Dₙ ⊆ Pₙ decided or proven | [0162](docs/decisions/0162-a-pattern-is-a-subset-and-the-arms-a-partition.md) |
+| A pattern is a subset of the scrutinee's set and the arms a partition, Dᵢ = Pᵢ ∖ (P₁ ∪ … ∪ Pᵢ₋₁): `_`, a name, a literal, `x ∈ S`, tags and tuples at any depth, a guard; decided by Maranget's usefulness, a dead arm refused, a missing value named; the last arm no test, Dₙ ⊆ Pₙ decided or proven | [0162](docs/decisions/0162-a-pattern-is-a-subset-and-the-arms-a-partition.md) |
 
 ## Build commands
 

@@ -380,6 +380,13 @@ func patBinds(p Expr, x string) bool {
 			return patBinds(a.Args[0], x)
 		case PatLitMark:
 			return false
+		case PatTagMark: // the tag is no binder; its payload's pattern may be
+			for _, k := range a.Args[1:] {
+				if v, ok := k.(*Var); ok && v.Name == x || patBinds(k, x) {
+					return true
+				}
+			}
+			return false
 		case PatNameMark, PatInMark:
 			w, ok := a.Args[0].(*Var)
 			return ok && w.Name == x

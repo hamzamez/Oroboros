@@ -68,6 +68,18 @@ of the arms above it (ADR 0145).
    function of its parts, the product's own eliminator, and a name for the whole is rebuilt by η.
    `PlantBoxDifferenceLosesAnEdge` is its fault: one value lost from a difference is then covered.
 
+8. **A tag inside a tag's or a tuple's pattern, decided by usefulness** (amended 2026-11-24, hamza: "go
+   ahead. always mathematical and algebraic"): ⟦'c(p)⟧ = ι_c(⟦p⟧) whatever p is, and below the root a
+   tag's value and a tuple's are taken apart by application, their own eliminators. Items 2 and 4 are
+   then Maranget's usefulness on the arms as a pattern matrix (*Warnings for pattern matching*, 2007):
+   a row is useful after rows P when a value matches it and no row of P; a column is split by its tags,
+   its tuple's parts, or the pieces its integer patterns' ends cut ℤ into, finitely many, each inside or
+   outside every pattern. Item 7's boxes are the case of a flat tuple. Where every arm is decided there
+   and the case is not complete, Maranget's algorithm I names a value no arm matches; one that differs
+   in its tags alone is refused with it (*'full('b) is matched by no arm*), one that differs in an
+   integer is left to the obligation. `PlantSinglePieceDropped` is the cut's fault, and
+   `PlantNestedTagBinds` restores the inner tag read as a binder.
+
 ## Why not
 
 - **Require `else` on every case with a literal** (C's `default`, Go's `switch`). It would leave a
@@ -88,5 +100,5 @@ of the arms above it (ADR 0145).
 
 - The book's §11.8 teaches the law on `days`, ℤ/7, FizzBuzz and a payload's patterns; chapter 11's
   later sections move down one.
-- **Not built**: a tag inside a tag's or a tuple's pattern; an obligation before a
+- **Not built**: an obligation before a
   jump, so a last arm that jumps and needs a proof is written `else`; loop-arm patterns.

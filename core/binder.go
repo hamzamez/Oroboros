@@ -129,6 +129,11 @@ func bv(t Tail, f func(string)) {
 					return
 				case PatLitMark:
 					return
+				case PatTagMark: // a tag binds nothing; its payload's pattern may
+					for _, a := range e.Args[1:] {
+						epat(a, false)
+					}
+					return
 				}
 			}
 			for _, a := range e.Args {

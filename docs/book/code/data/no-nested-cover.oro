@@ -4,8 +4,8 @@ set Box = 'full(Kind) ∪ 'nothing
 fn f(x) {
     case x {
         'full('a) -> 1
-        else      -> 2
+        'nothing  -> 3
     }
 }
 
-export fn run() { f('full('b)) }
+export fn run() { f('nothing) }

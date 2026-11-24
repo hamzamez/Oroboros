@@ -777,10 +777,10 @@ Fizz
 .
 ```
 
-The arms are now rectangles in the plane of (n % 3, n % 5), and what they leave is a union of
-rectangles. Taking one rectangle out of another leaves at most two pieces per coordinate, the part
-before and the part after, so the compiler can follow exactly what is left, and refuse a rectangle
-that lies inside the ones above it, as it refused the `5` above.
+The arms are now rectangles in the plane of (n % 3, n % 5). The compiler cuts each coordinate at
+every end a pattern names, which leaves finitely many pieces, each wholly inside or wholly outside
+every pattern, and it checks them piece by piece. So it knows exactly what the arms above leave, and
+refuses a rectangle that lies inside them, as it refused the `5` above.
 
 With no `_` at all, the arms must cover every pair the value can be. Here are the six pairs of a
 remainder by 2 and a remainder by 3, each sent to the remainder by 6 it comes from:
@@ -884,6 +884,74 @@ zero
 big
 nothing
 ```
+
+A payload's pattern may be a tag too, and so may a tuple's parts. Leave a combination out and the
+compiler names it:
+
+<!-- file docs/book/code/data/no-nested-cover.oro -->
+```go
+set Kind = 'a ∪ 'b
+set Box = 'full(Kind) ∪ 'nothing
+
+fn f(x) {
+    case x {
+        'full('a) -> 1
+        'nothing  -> 3
+    }
+}
+
+export fn run() { f('nothing) }
+```
+
+<!-- gen go docs/book/code/data/no-nested-cover.oro -->
+```
+gen: docs/book/code/data/no-nested-cover.oro: f: case is not exhaustive: 'full('b) is matched by no arm. Add the arm, or an `else`
+```
+
+With every combination there, no `else` is needed:
+
+<!-- file docs/book/code/data/tag-in-tag.oro -->
+```go
+use io
+
+set Kind = 'a ∪ 'b
+set Box = 'full(Kind) ∪ 'nothing
+
+fn f(x) {
+    case x {
+        'full('a) -> 1
+        'full('b) -> 2
+        'nothing  -> 3
+    }
+}
+
+fn add(a, b) {
+    case (a, b) {
+        ('some(x), 'some(y)) -> x + y
+        ('some(x), 'none)    -> x
+        ('none, 'some(y))    -> y
+        ('none, 'none)       -> 0
+    }
+}
+
+export fn main() {
+    io.print_int(f('full('b)))
+    io.print_int(add('some(2), 'some(3)))
+    io.print_int(add('none, 'some(7)))
+}
+```
+
+<!-- run go docs/book/code/data/tag-in-tag.oro -->
+```
+2
+5
+7
+```
+
+The compiler decides this the way it decides integers, one column at a time. A column of tags is
+split by its tags; a tuple's column becomes one column per part; and the arms that do not look at
+a column (`_`, or a name) go along with every case. That recursion is Luc Maranget's, and the same
+recursion finds the value no arm matches, which is how the refusal above knew to say `'full('b)`.
 
 Matching a value by its shape came from Rod Burstall's languages NPL (1977) and Hope (1980), and
 went from there into ML, Haskell and Rust. The two questions above are the ones Luc Maranget
@@ -1149,32 +1217,8 @@ another node is a position in that table. Chapter 14 builds one. It is the layou
 programmer chooses for speed anyway (everything in one block of memory, no chasing pointers),
 and it keeps the promise that a variant is a tag and a few slots.
 
-**A tag inside a tag's pattern is not built.** A payload's pattern is a name, `_`, a literal or
-`x ∈ S`:
-
-<!-- file docs/book/code/data/no-tag-in-tag.oro.txt -->
-```go
-set Kind = 'a ∪ 'b
-set Box = 'full(Kind) ∪ 'nothing
-
-fn f(x) {
-    case x {
-        'full('a) -> 1
-        else      -> 2
-    }
-}
-
-export fn run() { f('full('b)) }
-```
-
-<!-- gen go docs/book/code/data/no-tag-in-tag.oro.txt -->
-```
-gen: docs/book/code/data/no-tag-in-tag.oro.txt: line 6: a tag inside a tag's pattern is not built: a payload's pattern is a name, `_`, a literal or `x ∈ S`. Bind the payload and take it apart with a second case, `'c(k) -> case k { … }`
-```
-
-A tag inside a tuple pattern is not built either: a part's pattern is a name, `_`, a literal or
-`x ∈ S`. And where the last arm of a `case` jumps with `again`, and only a proof could show the arms
-cover the value, write that arm as `else`.
+**A last arm that jumps and needs a proof.** Where the last arm of a `case` jumps with `again`, and
+only a proof could show the arms cover the value, write that arm as `else`.
 
 **A variant has at least two cases.** One case is just what it carries:
 

@@ -43,6 +43,8 @@ const (
 	PatIfMark = "#pat-if"
 	// PatTupleMark is a product of patterns, (#pat-tuple p₁ … pₙ): ⟦p₁⟧ × … × ⟦pₙ⟧.
 	PatTupleMark = "#pat-tuple"
+	// PatTagMark is a tag below the root, (#pat-tag c) or (#pat-tag c p): ι_c(⟦p⟧).
+	PatTagMark = "#pat-tag"
 	// CaseCoverDef labels the last arm's obligation, (#reqw CaseCoverDef Pₙ body).
 	CaseCoverDef = "a case's last arm"
 )
@@ -55,23 +57,25 @@ func IsAssertion(def string) bool { return def == AssertDef || def == CaseCoverD
 // matches then runs the last arm's body (TestTheLastArmIsEarned).
 var PlantCaseCoverDropped bool
 
-// PlantBoxDifferenceLosesAnEdge starts the part above at hi + 2, losing one value
-// in a box difference: the arms then seem to cover it, and that value runs the
-// last arm (TestAProductOfPatternsIsDecidedOnBoxes).
-var PlantBoxDifferenceLosesAnEdge bool
+// PlantSinglePieceDropped loses every piece of one integer when a column of
+// integers is cut at its patterns' ends: the arms then seem to cover the value,
+// and it runs the last arm (TestAProductOfPatternsIsDecided).
+var PlantSinglePieceDropped bool
 
-// PlantNestedTagBinds reads a tag inside a tag's pattern as a binder, as before
+// PlantNestedTagBinds reads a tag below a pattern's root as a binder, as before
 // ADR 0162: `'full('a)` matched every 'full (TestATagInATagIsNoBinder).
 var PlantNestedTagBinds bool
 
 var (
 	casePartName  = regexp.MustCompile(`#v(-[0-9]+-)?([0-9]+)\b`)
+	caseInnerName = regexp.MustCompile(`#q[0-9]+-[0-9]+`)
 	caseValueName = regexp.MustCompile(`#v(-[0-9]+)?`)
 )
 
 // ShowCaseCover is an obligation's text with the case's binders named: the value,
 // or a part of a tuple.
 func ShowCaseCover(s string) string {
+	s = caseInnerName.ReplaceAllString(s, "a part")
 	s = casePartName.ReplaceAllString(s, "part $2")
 	return caseValueName.ReplaceAllString(s, "the value")
 }
@@ -79,26 +83,15 @@ func ShowCaseCover(s string) string {
 // ---- the reader's side ----
 
 // casePattern reads j.md §2.8's pattern and optional guard. A pattern is read as
-// an expression, then taken apart, with the tokens saying what D would erase: a
-// tag and a name are one term kind.
+// an expression, then taken apart; a tag and a name are told apart by the token,
+// which D would erase (Var.Tag).
 func (p *parser) casePattern() (Expr, error) {
-	start, line := p.i, p.peek().line
+	line := p.peek().line
 	x, err := p.expr()
 	if err != nil {
 		return nil, err
 	}
-	tags := 0
-	for _, t := range p.toks[start:p.i] {
-		if t.kind == tTag {
-			tags++
-		}
-	}
-	if tags > 1 && !PlantNestedTagBinds {
-		return nil, fmt.Errorf("line %d: a tag inside a tag's pattern is not built: a payload's pattern is a name, "+
-			"`_`, a literal or `x ∈ S`. Bind the payload and take it apart with a second case, "+
-			"`'c(k) -> case k { … }`", line)
-	}
-	pat, err := p.patternOf(x, tags > 0, true, line)
+	pat, err := p.patternOf(x, true, line)
 	if err != nil {
 		return nil, err
 	}
@@ -112,19 +105,43 @@ func (p *parser) casePattern() (Expr, error) {
 	return pat, nil
 }
 
-func (p *parser) patternOf(x Expr, tagged, root bool, line int) (Expr, error) {
+// patternOf is the pattern x is. At the root a tag keeps the spelling every case
+// had, so a case of tags alone keeps its elimination; below it, a tag is
+// (#pat-tag c p), and a name is a binder.
+func (p *parser) patternOf(x Expr, root bool, line int) (Expr, error) {
+	tagAt := func(c *Var, payload []Expr) (Expr, error) {
+		if root {
+			if len(payload) == 0 {
+				return c, nil
+			}
+		}
+		args := []Expr{&Var{Name: c.Name}}
+		for _, a := range payload {
+			sub, err := p.patternOf(a, false, line)
+			if err != nil {
+				return nil, err
+			}
+			args = append(args, sub)
+		}
+		if root {
+			return &Apply{Fn: c, Args: args[1:]}, nil
+		}
+		return &Apply{Fn: &Var{Name: PatTagMark}, Args: args}, nil
+	}
 	switch e := x.(type) {
 	case *Var:
-		if tagged && root {
-			return e, nil
+		if e.Tag && !(PlantNestedTagBinds && !root) {
+			return tagAt(e, nil)
 		}
-		if strings.Contains(e.Name, ".") {
+		if root && !e.Tag && strings.Contains(e.Name, ".") {
 			return nil, fmt.Errorf("line %d: %s is no pattern: a pattern's name binds, so it is a plain name", line, ShowName(e.Name))
 		}
-		if !root || e.Name == "_" {
-			return e, nil // a payload's binder, or `_`
+		if root && e.Name != "_" {
+			// a bare name at the root binds; a core test's unquoted constructor
+			// is read as the name it is spelled as, and Load resolves it
+			return &Apply{Fn: &Var{Name: PatNameMark}, Args: []Expr{&Var{Name: e.Name}}}, nil
 		}
-		return &Apply{Fn: &Var{Name: PatNameMark}, Args: []Expr{e}}, nil
+		return &Var{Name: e.Name}, nil // a binder below the root, or `_`
 	case *Lit:
 		_, integer := closedBig(e.T)
 		if !integer && e.T.Kind != KBool {
@@ -137,26 +154,18 @@ func (p *parser) patternOf(x Expr, tagged, root bool, line int) (Expr, error) {
 		if !ok {
 			break
 		}
-		if v.Name == "∈" && len(e.Args) == 2 && !tagged {
+		if v.Name == "∈" && len(e.Args) == 2 && !v.Tag {
 			n, ok := e.Args[0].(*Var)
-			if !ok || strings.Contains(n.Name, ".") {
+			if !ok || n.Tag || strings.Contains(n.Name, ".") {
 				return nil, fmt.Errorf("line %d: the left of a pattern's `∈` is the name it binds", line)
 			}
-			return &Apply{Fn: &Var{Name: PatInMark}, Args: []Expr{n, p.toSet(e.Args[1], "")}}, nil
+			return &Apply{Fn: &Var{Name: PatInMark}, Args: []Expr{&Var{Name: n.Name}, p.toSet(e.Args[1], "")}}, nil
 		}
-		if v.Name == "tuple" && root {
-			// A PRODUCT OF PATTERNS, ⟦p₁⟧ × … × ⟦pₙ⟧: each part is a payload's
-			// pattern, a name, `_`, a literal or `x ∈ S`
-			if tagged {
-				return nil, fmt.Errorf("line %d: a tag inside a tuple pattern is not built: a part's pattern is a name, "+
-					"`_`, a literal or `x ∈ S`", line)
-			}
+		if v.Name == "tuple" && !v.Tag {
+			// A PRODUCT OF PATTERNS, ⟦p₁⟧ × … × ⟦pₙ⟧
 			parts := make([]Expr, len(e.Args))
 			for i, a := range e.Args {
-				if b, ok := a.(*Apply); ok && !isPatternSub(b) {
-					return nil, fmt.Errorf("line %d: %s is no part of a tuple pattern: it is a name, `_`, a literal or `x ∈ S`", line, ShowTerm(Desugar(a)))
-				}
-				sub, err := p.patternOf(a, false, false, line)
+				sub, err := p.patternOf(a, false, line)
 				if err != nil {
 					return nil, err
 				}
@@ -164,21 +173,13 @@ func (p *parser) patternOf(x Expr, tagged, root bool, line int) (Expr, error) {
 			}
 			return &Apply{Fn: &Var{Name: PatTupleMark}, Args: parts}, nil
 		}
-		if root && !LanguageSignature[v.Name] {
+		if v.Tag || root && !LanguageSignature[v.Name] {
 			// a constructor applied to its payload's pattern, written with its
 			// tag or, in a core test's source, by its bare name
-			args := make([]Expr, len(e.Args))
-			for i, a := range e.Args {
-				if b, ok := a.(*Apply); ok && !isPatternSub(b) {
-					return nil, fmt.Errorf("line %d: %s is no payload pattern: it is a name, `_`, a literal or `x ∈ S`", line, ShowTerm(Desugar(a)))
-				}
-				sub, err := p.patternOf(a, false, false, line)
-				if err != nil {
-					return nil, err
-				}
-				args[i] = sub
+			if PlantNestedTagBinds && !root {
+				break
 			}
-			return &Apply{Fn: e.Fn, Args: args}, nil
+			return tagAt(&Var{Name: v.Name, Tag: true}, e.Args)
 		}
 	}
 	return nil, fmt.Errorf("line %d: %s is no pattern: a pattern is a tag, a tuple, a name, `_`, a literal or `x ∈ S`",
@@ -232,74 +233,6 @@ func adjoins(hi, lo *big.Int) bool {
 		return true
 	}
 	return new(big.Int).Add(hi, big.NewInt(1)).Cmp(lo) >= 0
-}
-
-// A BOX IS A PRODUCT OF INTERVALS, one per part of the value, and a pattern on a
-// tuple denotes a finite union of boxes: P × Q with P and Q unions of intervals.
-// What the arms leave is kept as a union of boxes, and an arm takes its region out
-// of it by box difference: a box minus a box is at most two boxes per dimension,
-// the part below and the part above in each coordinate, so the algebra stays in
-// finite unions of boxes and P ⊆ Q is decided exactly on constant patterns.
-type box []interval
-
-// meets is a ∩ b ≠ ∅.
-func (a box) meets(b box) bool {
-	for d := range a {
-		lo, hi := a[d].lo, a[d].hi
-		if b[d].lo != nil && (lo == nil || b[d].lo.Cmp(lo) > 0) {
-			lo = b[d].lo
-		}
-		if b[d].hi != nil && (hi == nil || b[d].hi.Cmp(hi) < 0) {
-			hi = b[d].hi
-		}
-		if lo != nil && hi != nil && lo.Cmp(hi) > 0 {
-			return false
-		}
-	}
-	return true
-}
-
-// minus is a ∖ b as disjoint boxes.
-func (a box) minus(b box) []box {
-	if !a.meets(b) {
-		return []box{a}
-	}
-	var out []box
-	cur := append(box(nil), a...)
-	one := big.NewInt(1)
-	for d := range cur {
-		if b[d].lo != nil && (cur[d].lo == nil || cur[d].lo.Cmp(b[d].lo) < 0) {
-			below := append(box(nil), cur...)
-			below[d] = interval{cur[d].lo, new(big.Int).Sub(b[d].lo, one)}
-			out = append(out, below)
-			cur[d] = interval{b[d].lo, cur[d].hi}
-		}
-		if b[d].hi != nil && (cur[d].hi == nil || cur[d].hi.Cmp(b[d].hi) > 0) {
-			above := append(box(nil), cur...)
-			above[d] = interval{new(big.Int).Add(b[d].hi, one), cur[d].hi}
-			if PlantBoxDifferenceLosesAnEdge {
-				above[d].lo.Add(above[d].lo, one)
-			}
-			out = append(out, above)
-			cur[d] = interval{cur[d].lo, b[d].hi}
-		}
-	}
-	return out
-}
-
-// boxesOf is the product of each part's region.
-func boxesOf(parts []region) []box {
-	out := []box{{}}
-	for _, r := range parts {
-		var next []box
-		for _, b := range out {
-			for _, iv := range r {
-				next = append(next, append(append(box(nil), b...), iv))
-			}
-		}
-		out = next
-	}
-	return out
 }
 
 // setRegion is an integer set's region, if its ends are constants.
@@ -479,32 +412,129 @@ func (s scalar) show() string {
 	return "_"
 }
 
+// ---- a pattern as a tree ----
+
+type pkind int
+
+const (
+	pWild   pkind = iota // `_`, or a name binding the value
+	pScalar              // a literal or `x ∈ S`, with an optional name
+	pTag                 // ι_c(p), its payload's pattern p or none
+	pTuple               // p₁ × … × pₙ
+)
+
+// pnode is a pattern after its constructors are resolved.
+type pnode struct {
+	kind pkind
+	sc   scalar   // pScalar's test, and pWild's or pScalar's name
+	ref  ctorRef  // pTag's constructor
+	idx  int      // pTag's variant: its index in the declaration
+	kids []*pnode // pTag: its payload's pattern, or none; pTuple: the parts
+}
+
+func (n *pnode) show() string {
+	switch n.kind {
+	case pTag:
+		s := "'" + ShowName(n.ref.local)
+		if len(n.kids) == 1 {
+			s += "(" + n.kids[0].show() + ")"
+		}
+		return s
+	case pTuple:
+		var ps []string
+		for _, k := range n.kids {
+			ps = append(ps, k.show())
+		}
+		return "(" + strings.Join(ps, ", ") + ")"
+	}
+	return n.sc.show()
+}
+
+// known: every constant the pattern holds is one the reader folded, so its
+// region is decided here; a set with a variable end is decided by the logic.
+func (n *pnode) known() bool {
+	if n.kind == pScalar {
+		_, ok := n.sc.region()
+		return ok
+	}
+	for _, k := range n.kids {
+		if !k.known() {
+			return false
+		}
+	}
+	return true
+}
+
+// readPat is a pattern's tree. At the root a name is a tag (the spelling every
+// case had); below it, a name binds and a tag is (#pat-tag c p).
+func readPat(t *Term, look ctorLookup, root bool) (*pnode, error) {
+	tag := func(head *Term, sub *Term) (*pnode, error) {
+		if head.Kind != KName {
+			return nil, fmt.Errorf("case: %s is no pattern", ShowTerm(head))
+		}
+		ctor, err := look(head.Name)
+		if err != nil {
+			return nil, err
+		}
+		n := &pnode{kind: pTag, ref: ctor, idx: variantIndex(ctor.ref.sum, ctor.local)}
+		payload := ctor.ref.sum.payloadOf(ctor.local) != ""
+		if sub != nil {
+			if !payload {
+				return nil, fmt.Errorf("case: %s carries no payload, so it has nothing to match — write `%s`", head.Name, head.Name)
+			}
+			k, err := readPat(sub, look, false)
+			if err != nil {
+				return nil, err
+			}
+			n.kids = []*pnode{k}
+		}
+		return n, nil
+	}
+	switch {
+	case t.Kind == KName && t.Name == "_":
+		return &pnode{kind: pWild}, nil
+	case t.Kind == KName && !root:
+		return &pnode{kind: pWild, sc: scalar{name: t.Name}}, nil
+	case t.Kind == KName:
+		return tag(t, nil)
+	case headIs(t, PatNameMark):
+		return &pnode{kind: pWild, sc: scalar{name: t.Kids[1].Name}}, nil
+	case headIs(t, PatLitMark), headIs(t, PatInMark):
+		s, _ := readScalar(t)
+		return &pnode{kind: pScalar, sc: s}, nil
+	case headIs(t, PatTupleMark):
+		n := &pnode{kind: pTuple}
+		for _, k := range t.Kids[1:] {
+			c, err := readPat(k, look, false)
+			if err != nil {
+				return nil, err
+			}
+			n.kids = append(n.kids, c)
+		}
+		return n, nil
+	case headIs(t, PatTagMark) && (len(t.Kids) == 2 || len(t.Kids) == 3):
+		var sub *Term
+		if len(t.Kids) == 3 {
+			sub = t.Kids[2]
+		}
+		return tag(t.Kids[1], sub)
+	case t.Kind == KApp && len(t.Kids) == 2 && root:
+		return tag(t.Kids[0], t.Kids[1])
+	case t.Kind == KApp && len(t.Kids) > 2 && root:
+		return nil, fmt.Errorf("case: a clause pattern is a tag with one pattern for its payload; got %s", t)
+	}
+	return nil, fmt.Errorf("case: %s is no pattern", ShowTerm(t))
+}
+
 type patArm struct {
-	isElse  bool
-	variant string // "" where the pattern is on the whole value
-	local   string
-	tag     string
-	sub     scalar
-	parts   []scalar // a tuple pattern's, one per part
-	guard   *Term
-	body    *Term
+	isElse bool
+	pat    *pnode
+	guard  *Term
+	body   *Term
 }
 
 func (a patArm) show() string {
-	s := a.sub.show()
-	if a.parts != nil {
-		var ps []string
-		for _, p := range a.parts {
-			ps = append(ps, p.show())
-		}
-		s = "(" + strings.Join(ps, ", ") + ")"
-	}
-	if a.variant != "" {
-		s = "'" + ShowName(a.local)
-		if a.sub.name != "" || a.sub.lit != nil || a.sub.set != nil {
-			s += "(" + a.sub.show() + ")"
-		}
-	}
+	s := a.pat.show()
 	if a.guard != nil {
 		s += " if …"
 	}
@@ -516,7 +546,7 @@ func (a patArm) show() string {
 func isPatternCase(rest []*Term) bool {
 	marked := func(t *Term) bool {
 		return headIs(t, PatNameMark) || headIs(t, PatLitMark) || headIs(t, PatInMark) || headIs(t, PatIfMark) ||
-			headIs(t, PatTupleMark)
+			headIs(t, PatTupleMark) || headIs(t, PatTagMark)
 	}
 	for i := 0; i < len(rest); i += 2 {
 		p := rest[i]
@@ -531,8 +561,6 @@ func isPatternCase(rest []*Term) bool {
 // arms' order, its last arm earned (see the head of this file).
 func patternCase(scrut *Term, rest []*Term, look ctorLookup) (*Term, error) {
 	var arms []patArm
-	var on *sumRef
-	var boolLit, intLit bool
 	for i := 0; i < len(rest); i += 2 {
 		pat := rest[i]
 		body, err := expandCase(rest[i+1], look)
@@ -546,121 +574,61 @@ func patternCase(scrut *Term, rest []*Term, look ctorLookup) (*Term, error) {
 			}
 			pat = pat.Kids[1]
 		}
-		s, plain := readScalar(pat)
-		switch {
-		case headIs(pat, PatTupleMark):
-			for _, k := range pat.Kids[1:] {
-				part, ok := readScalar(k)
-				if !ok {
-					return nil, fmt.Errorf("case: %s is no part of a tuple pattern", ShowTerm(k))
-				}
-				a.parts = append(a.parts, part)
-			}
-		case pat.Kind == KName && pat.Name == "else":
+		if pat.Kind == KName && pat.Name == "else" {
 			if i+2 != len(rest) {
 				return nil, fmt.Errorf("case: `else` must be the last clause; the ones after it could never be reached")
 			}
 			a.isElse = true
-		case plain && !(pat.Kind == KName && pat.Name != "_"):
-			a.sub = s
-		default:
-			// a tag, with its payload's pattern
-			head := pat
-			if pat.Kind == KApp {
-				if len(pat.Kids) != 2 {
-					return nil, fmt.Errorf("case: a clause pattern is a tag with one pattern for its payload; got %s", pat)
-				}
-				head = pat.Kids[0]
-				sub, ok := readScalar(pat.Kids[1])
-				if !ok {
-					return nil, fmt.Errorf("case: %s is no payload pattern", ShowTerm(pat.Kids[1]))
-				}
-				a.sub = sub
-			}
-			if head.Kind != KName {
-				return nil, fmt.Errorf("case: %s is no pattern", ShowTerm(head))
-			}
-			ctor, err := look(head.Name)
-			if err != nil {
-				return nil, err
-			}
-			if on != nil && ctor.ref.key != on.key {
-				return nil, fmt.Errorf("case: %s is a constructor of %s, but this case is on %s — one case "+
-					"eliminates one variant type", head.Name, ctor.ref.key, on.key)
-			}
-			on = &ctor.ref
-			a.variant, a.local, a.tag = head.Name, ctor.local, ctor.tag
-			if pat.Kind == KApp && ctor.ref.sum.payloadOf(ctor.local) == "" {
-				return nil, fmt.Errorf("case: %s carries no payload, so it has nothing to match — write `%s`", head.Name, head.Name)
-			}
-		}
-		if a.variant == "" && a.sub.lit != nil {
-			if a.sub.lit.Kind == KBool {
-				boolLit = true
-			} else {
-				intLit = true
-			}
+			a.pat = &pnode{kind: pWild}
+		} else if a.pat, err = readPat(pat, look, true); err != nil {
+			return nil, err
 		}
 		arms = append(arms, a)
 	}
-	// A TUPLE'S PARTS each have a set, an integer's or a Boolean's, read off the
-	// literals in that position, and every tuple pattern has the same arity.
-	arity := -1
-	var boolPart []bool
+
+	// THE REGIME is the root's: a variant, a tuple or a scalar
+	var on *sumRef
+	arity, isBool, isInt := -1, false, false
 	for _, a := range arms {
-		if a.parts == nil {
-			continue
-		}
-		if arity >= 0 && len(a.parts) != arity {
-			return nil, fmt.Errorf("case: %s has %d parts and another arm %d: one case takes one tuple apart", a.show(), len(a.parts), arity)
-		}
-		arity = len(a.parts)
-		if boolPart == nil {
-			boolPart = make([]bool, arity)
+		switch n := a.pat; n.kind {
+		case pTag:
+			if on != nil && n.ref.ref.key != on.key {
+				return nil, fmt.Errorf("case: %s is a constructor of %s, but this case is on %s — one case "+
+					"eliminates one variant type", ShowName(n.ref.local), n.ref.ref.key, on.key)
+			}
+			r := n.ref.ref
+			on = &r
+		case pTuple:
+			if arity >= 0 && len(n.kids) != arity {
+				return nil, fmt.Errorf("case: %s has %d parts and another arm %d: one case takes one tuple apart", n.show(), len(n.kids), arity)
+			}
+			arity = len(n.kids)
+		case pScalar:
+			if n.sc.lit != nil && n.sc.lit.Kind == KBool {
+				isBool = true
+			} else {
+				isInt = true
+			}
+			if n.sc.set != nil && isBool {
+				return nil, fmt.Errorf("case: %s is a pattern on an integer, and this case is on a Boolean", n.show())
+			}
 		}
 	}
-	if arity >= 0 {
-		if on != nil || boolLit || intLit {
-			return nil, fmt.Errorf("case: a tuple pattern and a pattern on a tag, an integer or a Boolean do not mix: the case is on a tuple")
-		}
-		for j := 0; j < arity; j++ {
-			isInt, isBool := false, false
-			for _, a := range arms {
-				if a.parts == nil {
-					continue
-				}
-				switch p := a.parts[j]; {
-				case p.lit != nil && p.lit.Kind == KBool:
-					isBool = true
-				case p.lit != nil, p.set != nil:
-					isInt = true
-				}
-			}
-			if isInt && isBool {
-				return nil, fmt.Errorf("case: part %d of the tuple is matched by an integer and by a Boolean", j+1)
-			}
-			boolPart[j] = isBool
-		}
+	switch {
+	case arity >= 0 && (on != nil || isBool || isInt):
+		return nil, fmt.Errorf("case: a tuple pattern and a pattern on a tag, an integer or a Boolean do not mix: the case is on a tuple")
+	case on != nil && (isBool || isInt):
 		for _, a := range arms {
-			if a.parts == nil && !a.isElse && (a.sub.lit != nil || a.sub.set != nil) {
-				return nil, fmt.Errorf("case: %s is a pattern on an integer, and this case is on a tuple", a.sub.show())
+			if a.pat.kind == pScalar {
+				return nil, fmt.Errorf("case: %s is a pattern on an integer, and this case is on the variant %s", a.pat.show(), on.key)
 			}
 		}
-	}
-	if boolLit && (intLit || on != nil) || intLit && on != nil {
+	case isBool && isInt:
 		return nil, fmt.Errorf("case: its patterns are of different sets: tags, integers and Booleans do not mix")
-	}
-	for _, a := range arms {
-		if on != nil && a.variant == "" && !a.isElse && (a.sub.lit != nil || a.sub.set != nil) {
-			return nil, fmt.Errorf("case: %s is a pattern on an integer, and this case is on the variant %s", a.sub.show(), on.key)
-		}
-		if boolLit && a.sub.set != nil {
-			return nil, fmt.Errorf("case: %s is a pattern on an integer, and this case is on a Boolean", a.sub.show())
-		}
 	}
 
 	last := arms[len(arms)-1]
-	complete, err := decideArms(arms, on, boolLit, boolPart)
+	complete, err := decideArms(arms, on)
 	if err != nil {
 		return nil, err
 	}
@@ -690,7 +658,6 @@ func patternCase(scrut *Term, rest []*Term, look ctorLookup) (*Term, error) {
 	for j := 1; seen[valueName]; j++ {
 		valueName = fmt.Sprintf("#v-%d", j)
 	}
-	// a tuple's parts, #v1 … #vn, apart from every name the arms hold
 	partName := func(j int) string { return fmt.Sprintf("#v%d", j+1) }
 	for g := 1; ; g++ {
 		clash := false
@@ -703,77 +670,84 @@ func patternCase(scrut *Term, rest []*Term, look ctorLookup) (*Term, error) {
 		gen := g
 		partName = func(j int) string { return fmt.Sprintf("#v-%d-%d", gen, j+1) }
 	}
-
-	// what an arm's name means, and the arm's test
-	bindIn := func(a patArm, t *Term) *Term {
-		if a.parts != nil {
-			names := map[string]string{}
-			for j, p := range a.parts {
-				if p.name != "" {
-					names[p.name] = partName(j)
-				}
+	// the names a pattern below the root takes a value apart into
+	gq := 0
+	for {
+		clash := false
+		for n := range seen {
+			if strings.HasPrefix(n, fmt.Sprintf("#q%d-", gq)) {
+				clash = true
+				break
 			}
-			return renameFree(t, names)
 		}
-		if a.sub.name == "" {
-			return t
+		if !clash {
+			break
 		}
+		gq++
+	}
+	inner := 0
+	fresh := func() string { inner++; return fmt.Sprintf("#q%d-%d", gq, inner) }
+	m := &matcher{fresh: fresh}
+
+	// what an arm tests and binds: at the root the value is already taken apart
+	armOf := func(a patArm, claim bool) (*Term, func(*Term) *Term, error) {
+		m.claim = claim
+		n := a.pat
 		switch {
-		case arity >= 0:
-			// the whole tuple, rebuilt by the product's η
+		case a.isElse:
+			return nil, idWrap, nil
+		case arity >= 0 && n.kind == pTuple:
+			var vals []*Term
+			for j := range n.kids {
+				vals = append(vals, Name(partName(j)))
+			}
+			return m.all(n.kids, vals)
+		case on != nil && n.kind == pTag:
+			eq := m.tagTest(Name(tagName(k)), n)
+			if len(n.kids) == 0 {
+				return eq, idWrap, nil
+			}
+			t, w, err := m.node(n.kids[0], Name(slotName(on.sum.SlotOf(n.ref.local), k)))
+			return andTerm(eq, t), w, err
+		case n.kind == pWild && n.sc.name != "" && (arity >= 0 || on != nil):
+			// the whole value, rebuilt by the product's η
 			kids := []*Term{Name("#k")}
-			for j := 0; j < arity; j++ {
-				kids = append(kids, Name(partName(j)))
-			}
-			return App(Fn([]string{a.sub.name}, t), Fn([]string{"#k"}, &Term{Kind: KApp, Kids: kids}))
-		case on == nil:
-			return renameFree(t, map[string]string{a.sub.name: valueName})
-		case a.variant != "":
-			return renameFree(t, map[string]string{a.sub.name: slotName(on.sum.SlotOf(a.local), k)})
-		}
-		// the whole value of a variant, rebuilt by the product's η
-		kids := []*Term{Name("#k"), Name(tagName(k))}
-		for j := 0; j < slots; j++ {
-			kids = append(kids, Name(slotName(j, k)))
-		}
-		return App(Fn([]string{a.sub.name}, t), Fn([]string{"#k"}, &Term{Kind: KApp, Kids: kids}))
-	}
-	// testOf is the arm's χ. In an obligation a tag is its integer, the index of
-	// its variant: a claim's term is not unfolded, so `c#tag` would stay opaque.
-	testOf := func(a patArm, claim bool) (*Term, error) {
-		var on1 *Term
-		v := Name(valueName)
-		if arity >= 0 {
-			var t *Term
-			for j, p := range a.parts {
-				pt, err := p.test(Name(partName(j)))
-				if err != nil {
-					return nil, err
+			if on != nil {
+				kids = append(kids, Name(tagName(k)))
+				for j := 0; j < slots; j++ {
+					kids = append(kids, Name(slotName(j, k)))
 				}
-				t = andTerm(t, pt)
+			} else {
+				for j := 0; j < arity; j++ {
+					kids = append(kids, Name(partName(j)))
+				}
 			}
-			return andTerm(t, guardOf(a, bindIn)), nil
+			whole := Fn([]string{"#k"}, &Term{Kind: KApp, Kids: kids})
+			x := n.sc.name
+			return nil, func(b *Term) *Term { return App(Fn([]string{x}, b), whole) }, nil
+		case n.kind == pWild && (arity >= 0 || on != nil):
+			return nil, idWrap, nil
 		}
-		if on != nil {
-			if a.variant == "" {
-				return guardOf(a, bindIn), nil
-			}
-			on1 = App(Name("="), Name(tagName(k)), Name(a.tag))
-			if claim {
-				on1 = App(Name("="), Name(tagName(k)), Int(int64(variantIndex(on.sum, a.local))))
-			}
-			v = Name(slotName(on.sum.SlotOf(a.local), k))
-		}
-		t, err := a.sub.test(v)
+		return m.node(n, Name(valueName))
+	}
+	full := func(a patArm, claim bool) (*Term, func(*Term) *Term, error) {
+		t, w, err := armOf(a, claim)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
-		return andTerm(andTerm(on1, t), guardOf(a, bindIn)), nil
+		if a.guard != nil {
+			t = andTerm(t, w(a.guard))
+		}
+		return t, w, nil
 	}
 
-	body := bindIn(last, last.body)
+	_, lw, err := full(last, false)
+	if err != nil {
+		return nil, err
+	}
+	body := lw(last.body)
 	if !last.isElse && !complete && !PlantCaseCoverDropped {
-		o, err := testOf(last, true)
+		o, _, err := full(last, true)
 		if err != nil {
 			return nil, err
 		}
@@ -795,21 +769,21 @@ func patternCase(scrut *Term, rest []*Term, look ctorLookup) (*Term, error) {
 		}
 	}
 	for i := len(arms) - 2; i >= 0; i-- {
-		t, err := testOf(arms[i], false)
+		t, w, err := full(arms[i], false)
 		if err != nil {
 			return nil, err
 		}
-		body = App(Name("if"), t, bindIn(arms[i], arms[i].body), body)
+		body = App(Name("if"), t, w(arms[i].body), body)
 	}
-	if arity >= 0 {
+	switch {
+	case arity >= 0:
 		// a tuple is eliminated by application to a function of its parts
 		params := make([]string, arity)
 		for j := range params {
 			params[j] = partName(j)
 		}
 		return &Term{Kind: KApp, Kids: []*Term{scrut, Fn(params, body)}}, nil
-	}
-	if on == nil {
+	case on == nil:
 		return App(Fn([]string{valueName}, body), scrut), nil
 	}
 	params := []string{tagName(k)}
@@ -819,11 +793,120 @@ func patternCase(scrut *Term, rest []*Term, look ctorLookup) (*Term, error) {
 	return &Term{Kind: KApp, Kids: []*Term{scrut, Fn(params, body)}}, nil
 }
 
-func guardOf(a patArm, bindIn func(patArm, *Term) *Term) *Term {
-	if a.guard == nil {
-		return nil
+func idWrap(b *Term) *Term { return b }
+
+// matcher writes a pattern's test and the binding of its names over a value term.
+// Below the root a tag's value and a tuple's are taken apart by application, the
+// product's own eliminator: (v (fn (t s…) …)) and (v (fn (x₁ … xₙ) …)).
+type matcher struct {
+	claim bool // in an obligation a tag is its integer, which a claim's term keeps
+	fresh func() string
+}
+
+func (m *matcher) tagTest(t *Term, n *pnode) *Term {
+	if m.claim {
+		return App(Name("="), t, Int(int64(n.idx)))
 	}
-	return bindIn(a, a.guard)
+	return App(Name("="), t, Name(n.ref.tag))
+}
+
+// node is n's test on v, nil where it holds of every value, and the binding of
+// its names around a body.
+func (m *matcher) node(n *pnode, v *Term) (*Term, func(*Term) *Term, error) {
+	bind := func(name string) func(*Term) *Term {
+		if name == "" {
+			return idWrap
+		}
+		// a value a pattern takes apart is a variable, the elimination's binder,
+		// so the name is that variable: substituted, the atoms a claim reads stay
+		// as the program wrote them
+		if v.Kind == KName {
+			return func(b *Term) *Term { return renameFree(b, map[string]string{name: v.Name}) }
+		}
+		return func(b *Term) *Term { return App(Fn([]string{name}, b), v) }
+	}
+	switch n.kind {
+	case pWild:
+		return nil, bind(n.sc.name), nil
+	case pScalar:
+		t, err := n.sc.test(v)
+		return t, bind(n.sc.name), err
+	case pTag:
+		sum := n.ref.ref.sum
+		t := m.fresh()
+		params := []string{t}
+		for range sum.Slots() {
+			params = append(params, m.fresh())
+		}
+		test := m.tagTest(Name(t), n)
+		w := idWrap
+		if len(n.kids) == 1 {
+			kt, kw, err := m.node(n.kids[0], Name(params[1+sum.SlotOf(n.ref.local)]))
+			if err != nil {
+				return nil, nil, err
+			}
+			test = andTerm(test, kt)
+			w = kw
+		}
+		out := App(v, Fn(params, test))
+		if !n.binds() {
+			return out, idWrap, nil
+		}
+		return out, func(b *Term) *Term { return App(v, Fn(params, w(b))) }, nil
+	case pTuple:
+		params := make([]string, len(n.kids))
+		vals := make([]*Term, len(n.kids))
+		for j := range params {
+			params[j] = m.fresh()
+			vals[j] = Name(params[j])
+		}
+		t, w, err := m.all(n.kids, vals)
+		if err != nil {
+			return nil, nil, err
+		}
+		var test *Term
+		if t != nil {
+			test = App(v, Fn(params, t))
+		}
+		if !n.binds() {
+			return test, idWrap, nil
+		}
+		return test, func(b *Term) *Term { return App(v, Fn(params, w(b))) }, nil
+	}
+	return nil, idWrap, nil
+}
+
+// binds: the pattern names a part of the value, so a body needs it taken apart.
+func (n *pnode) binds() bool {
+	if n.sc.name != "" {
+		return true
+	}
+	for _, k := range n.kids {
+		if k.binds() {
+			return true
+		}
+	}
+	return false
+}
+
+// all is the conjunction of each pattern's test on its value, and their bindings.
+func (m *matcher) all(ns []*pnode, vs []*Term) (*Term, func(*Term) *Term, error) {
+	var test *Term
+	var ws []func(*Term) *Term
+	for j, n := range ns {
+		t, w, err := m.node(n, vs[j])
+		if err != nil {
+			return nil, nil, err
+		}
+		test = andTerm(test, t)
+		ws = append(ws, w)
+	}
+	return test, func(b *Term) *Term {
+		for j := len(ws) - 1; j >= 0; j-- {
+			b = ws[j](b)
+		}
+		return b
+	}, nil
 }
 
 // variantIndex is a constructor's tag, its position in the declaration (read.go).
@@ -836,48 +919,23 @@ func variantIndex(s *Sum, local string) int {
 	return -1
 }
 
-// decideArms is the Boolean algebra's half. What the arms above leave is a union of
-// boxes, per variant on a variant's case; an arm whose region meets none of it is
-// refused, an unguarded arm with constant patterns takes its region out, a variant
-// no arm can reach is refused, and it reports whether nothing is left.
-func decideArms(arms []patArm, on *sumRef, isBool bool, boolPart []bool) (bool, error) {
-	ints := interval{}
-	bools := interval{big.NewInt(0), big.NewInt(1)}
-	universe := box{ints}
-	switch {
-	case boolPart != nil:
-		universe = make(box, len(boolPart))
-		for j, isB := range boolPart {
-			universe[j] = ints
-			if isB {
-				universe[j] = bools
-			}
-		}
-	case isBool:
-		universe = box{bools}
-	}
-	names := []string{""} // the variants on a variant's case; "" otherwise
-	if on != nil {
-		names = names[:0]
-		for _, v := range on.sum.Variants {
-			names = append(names, v.Name)
-		}
-	}
-	left := map[string][]box{}
-	for _, n := range names {
-		left[n] = []box{universe}
-	}
-	empty := func() bool {
-		for _, n := range names {
-			if len(left[n]) > 0 {
-				return false
-			}
-		}
-		return true
-	}
+// ---- usefulness: what the patterns alone decide ----
+
+// decideArms is Maranget's usefulness (*Warnings for pattern matching*, JFP 2007)
+// on the arms as a pattern matrix. A row q is useful after rows P when some value
+// matches q and no row of P: U(P, q). Then an arm i is dead when U(P₁…ᵢ₋₁, pᵢ) is
+// false, the arms cover the set when U(P, _) is false, and `else` is dead when the
+// arms before it cover it. The recursion takes a column apart by its head
+// constructors: a variant by its tags, a tuple by its parts, and a column of
+// integers by the pieces its patterns' ends cut ℤ into, finitely many, each inside
+// or outside every pattern. A guarded row, or one whose set has a variable end,
+// covers nothing here; the last arm's obligation decides what this does not.
+func decideArms(arms []patArm, on *sumRef) (bool, error) {
+	d := &decider{}
+	var rows [][]*pnode
 	for _, a := range arms {
 		if a.isElse {
-			if empty() {
+			if !d.useful(rows, []*pnode{{kind: pWild}}) {
 				if on != nil {
 					return false, fmt.Errorf("case on %s: every variant is matched, so `else` is dead code — remove it", on.sum.Name)
 				}
@@ -885,72 +943,42 @@ func decideArms(arms []patArm, on *sumRef, isBool bool, boolPart []bool) (bool, 
 			}
 			continue
 		}
-		var taken []box
-		known := true
-		switch {
-		case a.parts != nil:
-			var rs []region
-			for _, p := range a.parts {
-				r, ok := p.region()
-				known = known && ok
-				rs = append(rs, r)
+		if !d.useful(rows, []*pnode{a.pat}) {
+			if d.err != nil {
+				return false, d.err
 			}
-			if known {
-				taken = boxesOf(rs)
-			}
-		case boolPart != nil:
-			taken = []box{universe} // `_` or a name, the whole tuple
-		default:
-			r, ok := a.sub.region()
-			known = ok
-			taken = boxesOf([]region{r})
+			return false, fmt.Errorf("case: the arm %s can never be chosen: every value it matches is taken by the arms above it", a.pat.show())
 		}
-		of := names
-		if a.variant != "" {
-			of = []string{a.local}
+		if d.err != nil {
+			return false, d.err
 		}
-		if !known {
-			continue
-		}
-		dead := true
-		for _, n := range of {
-			for _, l := range left[n] {
-				for _, r := range taken {
-					if l.meets(r) {
-						dead = false
-					}
-				}
-			}
-		}
-		if dead {
-			return false, fmt.Errorf("case: the arm %s can never be chosen: every value it matches is taken by the arms above it", a.show())
-		}
-		if a.guard == nil {
-			for _, n := range of {
-				for _, r := range taken {
-					var next []box
-					for _, l := range left[n] {
-						next = append(next, l.minus(r)...)
-					}
-					left[n] = next
-				}
-			}
+		if a.guard == nil && a.pat.known() {
+			rows = append(rows, []*pnode{a.pat})
 		}
 	}
-	if empty() {
+	complete := !d.useful(rows, []*pnode{{kind: pWild}})
+	if d.err != nil {
+		return false, d.err
+	}
+	if complete {
 		return true, nil
 	}
 	last := arms[len(arms)-1]
+	decided := true // every arm is in rows: none guarded, none with a variable end
+	for _, a := range arms {
+		decided = decided && (a.isElse || a.guard == nil && a.pat.known())
+	}
 	if on != nil && !last.isElse {
 		// A VARIANT NO ARM NAMES has no way to be proven: the old count's message
 		var missing []string
 		catchAll := false
 		named := map[string]bool{}
 		for _, a := range arms {
-			if a.variant == "" {
+			if a.pat.kind != pTag {
 				catchAll = true
+			} else {
+				named[a.pat.ref.local] = true
 			}
-			named[a.local] = true
 		}
 		for _, v := range on.sum.Variants {
 			if !named[v.Name] {
@@ -963,5 +991,384 @@ func decideArms(arms []patArm, on *sumRef, isBool bool, boolPart []bool) (bool, 
 				on.sum.Name, strings.Join(missing, ", "), plural(len(missing), "is", "are"), plural(len(missing), "it", "them"))
 		}
 	}
+	// A VALUE NO ARM MATCHES, named (Maranget's algorithm I): where every arm is
+	// decided here and the value differs from them in its tags alone, no fact about
+	// the scrutinee can cover it, so the case is refused with it. A value that
+	// differs in an integer is left to the obligation, which the facts may prove.
+	if decided && !last.isElse {
+		if w := witness(rows, 1); w != nil && !w[0].hasPiece() {
+			return false, fmt.Errorf("case is not exhaustive: %s is matched by no arm. Add the arm, or an `else`", w[0].show())
+		}
+	}
 	return false, nil
+}
+
+// hasPiece: the witness names an integer, which the scrutinee's facts may exclude.
+func (n *pnode) hasPiece() bool {
+	if n.kind == pScalar {
+		return true
+	}
+	for _, k := range n.kids {
+		if k.hasPiece() {
+			return true
+		}
+	}
+	return false
+}
+
+// witness is Maranget's I(P, n): a vector of n patterns matched by no row of P, or
+// nil when every value is matched.
+func witness(P [][]*pnode, n int) []*pnode {
+	if n == 0 {
+		if len(P) == 0 {
+			return []*pnode{}
+		}
+		return nil
+	}
+	var sum *Sum
+	var proto *pnode
+	tuple, ints, bools := -1, false, false
+	for _, h := range heads(P) {
+		switch h.kind {
+		case pTag:
+			sum, proto = h.ref.ref.sum, h
+		case pTuple:
+			tuple = len(h.kids)
+		case pScalar:
+			if h.sc.lit != nil && h.sc.lit.Kind == KBool {
+				bools = true
+			} else if h.known() {
+				ints = true
+			}
+		}
+	}
+	prepend := func(h *pnode, w []*pnode) []*pnode { return append([]*pnode{h}, w...) }
+	switch {
+	case tuple >= 0:
+		w := witness(specTuple(P, tuple), tuple+n-1)
+		if w == nil {
+			return nil
+		}
+		return prepend(&pnode{kind: pTuple, kids: w[:tuple]}, w[tuple:])
+	case sum != nil:
+		arity := func(c int) int {
+			if sum.payloadOf(sum.Variants[c].Name) != "" {
+				return 1
+			}
+			return 0
+		}
+		tagged := func(c int, kids []*pnode) *pnode {
+			v := sum.Variants[c].Name
+			r := proto.ref
+			r.tag = strings.TrimSuffix(r.tag, r.local) + v
+			r.local = v
+			t := &pnode{kind: pTag, ref: r, idx: c}
+			if arity(c) == 1 {
+				t.kids = []*pnode{{kind: pWild}}
+				if len(kids) == 1 {
+					t.kids = kids
+				}
+			}
+			return t
+		}
+		present := map[int]bool{}
+		for _, h := range heads(P) {
+			if h.kind == pTag {
+				present[h.idx] = true
+			}
+		}
+		if len(present) == len(sum.Variants) {
+			for c := range sum.Variants {
+				if w := witness(specTag(P, c, arity(c)), arity(c)+n-1); w != nil {
+					return prepend(tagged(c, w[:arity(c)]), w[arity(c):])
+				}
+			}
+			return nil
+		}
+		w := witness(defaultRows(P), n-1)
+		if w == nil {
+			return nil
+		}
+		for c := range sum.Variants {
+			if !present[c] {
+				return prepend(tagged(c, nil), w)
+			}
+		}
+	case ints || bools:
+		universe := interval{}
+		if bools {
+			universe = interval{big.NewInt(0), big.NewInt(1)}
+		}
+		for _, p := range cut(heads(P), universe) {
+			if w := witness(specInt(P, p), n-1); w != nil {
+				lo := p.lo
+				if lo == nil {
+					lo = p.hi
+				}
+				lit := IntLiteral(lo.String())
+				if bools {
+					lit = Bool(lo.Sign() != 0)
+				}
+				return prepend(&pnode{kind: pScalar, sc: scalar{lit: lit}}, w)
+			}
+		}
+		return nil
+	}
+	w := witness(defaultRows(P), n-1)
+	if w == nil {
+		return nil
+	}
+	return prepend(&pnode{kind: pWild}, w)
+}
+
+type decider struct{ err error }
+
+func wilds(n int) []*pnode {
+	out := make([]*pnode, n)
+	for i := range out {
+		out[i] = &pnode{kind: pWild}
+	}
+	return out
+}
+
+func isWild(n *pnode) bool { return n.kind == pWild || n.kind == pScalar && !n.known() }
+
+// useful is U(P, q).
+func (d *decider) useful(P [][]*pnode, q []*pnode) bool {
+	if d.err != nil {
+		return true
+	}
+	if len(q) == 0 {
+		return len(P) == 0
+	}
+	h := q[0]
+	// the column's kind, from its heads
+	var sum *Sum
+	var key string
+	tuple, ints, bools := -1, false, false
+	for _, n := range append(heads(P), h) {
+		switch n.kind {
+		case pTag:
+			if sum != nil && n.ref.ref.key != key {
+				d.err = fmt.Errorf("case: %s is a constructor of %s, and another pattern in its place is of %s", n.show(), n.ref.ref.key, key)
+				return true
+			}
+			sum, key = n.ref.ref.sum, n.ref.ref.key
+		case pTuple:
+			tuple = len(n.kids)
+		case pScalar:
+			if n.sc.lit != nil && n.sc.lit.Kind == KBool {
+				bools = true
+			} else {
+				ints = true
+			}
+		}
+	}
+	if (sum != nil && (tuple >= 0 || ints || bools)) || (tuple >= 0 && (ints || bools)) || ints && bools {
+		d.err = fmt.Errorf("case: its patterns are of different sets in one place: tags, tuples, integers and Booleans do not mix")
+		return true
+	}
+	rest := q[1:]
+	switch {
+	case tuple >= 0:
+		args := wilds(tuple)
+		if h.kind == pTuple {
+			args = h.kids
+		}
+		return d.useful(specTuple(P, tuple), append(append([]*pnode(nil), args...), rest...))
+	case sum != nil:
+		arity := func(c int) int {
+			if sum.payloadOf(sum.Variants[c].Name) != "" {
+				return 1
+			}
+			return 0
+		}
+		if h.kind == pTag {
+			args := wilds(arity(h.idx))
+			if len(h.kids) == 1 {
+				args = h.kids
+			}
+			return d.useful(specTag(P, h.idx, arity(h.idx)), append(append([]*pnode(nil), args...), rest...))
+		}
+		present := map[int]bool{}
+		for _, n := range heads(P) {
+			if n.kind == pTag {
+				present[n.idx] = true
+			}
+		}
+		if len(present) == len(sum.Variants) {
+			for c := range sum.Variants {
+				if d.useful(specTag(P, c, arity(c)), append(wilds(arity(c)), rest...)) {
+					return true
+				}
+			}
+			return false
+		}
+		return d.useful(defaultRows(P), rest)
+	case ints || bools:
+		universe := interval{}
+		if bools {
+			universe = interval{big.NewInt(0), big.NewInt(1)}
+		}
+		pieces := cut(append(heads(P), h), universe)
+		if !isWild(h) {
+			r, _ := h.sc.region()
+			for _, p := range pieces {
+				if region(r).holds(p) && d.useful(specInt(P, p), rest) {
+					return true
+				}
+			}
+			return false
+		}
+		covered := true
+		for _, p := range pieces {
+			in := false
+			for _, n := range heads(P) {
+				if !isWild(n) {
+					if r, _ := n.sc.region(); region(r).holds(p) {
+						in = true
+						break
+					}
+				}
+			}
+			covered = covered && in
+		}
+		if covered {
+			for _, p := range pieces {
+				if d.useful(specInt(P, p), rest) {
+					return true
+				}
+			}
+			return false
+		}
+		return d.useful(defaultRows(P), rest)
+	}
+	return d.useful(defaultRows(P), rest)
+}
+
+func heads(P [][]*pnode) []*pnode {
+	out := make([]*pnode, 0, len(P))
+	for _, r := range P {
+		out = append(out, r[0])
+	}
+	return out
+}
+
+// specTag is S(c, P): the rows whose head admits tag c, its payload's pattern first.
+func specTag(P [][]*pnode, c, arity int) [][]*pnode {
+	var out [][]*pnode
+	for _, r := range P {
+		switch n := r[0]; {
+		case n.kind == pTag && n.idx == c:
+			args := wilds(arity)
+			if len(n.kids) == 1 {
+				args = n.kids
+			}
+			out = append(out, append(append([]*pnode(nil), args...), r[1:]...))
+		case isWild(n):
+			out = append(out, append(wilds(arity), r[1:]...))
+		}
+	}
+	return out
+}
+
+// specTuple is the rows with their head tuple's parts in its place.
+func specTuple(P [][]*pnode, n int) [][]*pnode {
+	var out [][]*pnode
+	for _, r := range P {
+		if r[0].kind == pTuple {
+			out = append(out, append(append([]*pnode(nil), r[0].kids...), r[1:]...))
+		} else {
+			out = append(out, append(wilds(n), r[1:]...))
+		}
+	}
+	return out
+}
+
+// specInt is the rows whose head holds the piece p.
+func specInt(P [][]*pnode, p interval) [][]*pnode {
+	var out [][]*pnode
+	for _, r := range P {
+		n := r[0]
+		if isWild(n) {
+			out = append(out, r[1:])
+			continue
+		}
+		if reg, _ := n.sc.region(); region(reg).holds(p) {
+			out = append(out, r[1:])
+		}
+	}
+	return out
+}
+
+// defaultRows is D(P): the rows whose head admits every value.
+func defaultRows(P [][]*pnode) [][]*pnode {
+	var out [][]*pnode
+	for _, r := range P {
+		if isWild(r[0]) {
+			out = append(out, r[1:])
+		}
+	}
+	return out
+}
+
+// cut is the pieces the patterns' ends cut the universe into: every pattern
+// holds each piece wholly or not at all.
+func cut(ns []*pnode, universe interval) []interval {
+	var at []*big.Int
+	for _, n := range ns {
+		if isWild(n) {
+			continue
+		}
+		r, _ := n.sc.region()
+		for _, iv := range r {
+			if iv.lo != nil {
+				at = append(at, iv.lo)
+			}
+			if iv.hi != nil {
+				at = append(at, new(big.Int).Add(iv.hi, big.NewInt(1)))
+			}
+		}
+	}
+	if universe.lo != nil {
+		at = append(at, universe.lo)
+	}
+	if universe.hi != nil {
+		at = append(at, new(big.Int).Add(universe.hi, big.NewInt(1)))
+	}
+	sort.Slice(at, func(i, j int) bool { return at[i].Cmp(at[j]) < 0 })
+	var cuts []*big.Int
+	for _, c := range at {
+		if len(cuts) == 0 || cuts[len(cuts)-1].Cmp(c) != 0 {
+			cuts = append(cuts, c)
+		}
+	}
+	var pieces []interval
+	lo := (*big.Int)(nil)
+	for _, c := range cuts {
+		pieces = append(pieces, interval{lo, new(big.Int).Sub(c, big.NewInt(1))})
+		lo = c
+	}
+	pieces = append(pieces, interval{lo, nil})
+	var out []interval
+	for _, p := range pieces {
+		if !(region{universe}).holds(p) {
+			continue
+		}
+		if PlantSinglePieceDropped && p.lo != nil && p.hi != nil && p.lo.Cmp(p.hi) == 0 {
+			continue
+		}
+		out = append(out, p)
+	}
+	return out
+}
+
+// holds is p ⊆ r.
+func (r region) holds(p interval) bool {
+	for _, o := range r {
+		if (o.lo == nil || p.lo != nil && o.lo.Cmp(p.lo) <= 0) && (o.hi == nil || p.hi != nil && p.hi.Cmp(o.hi) <= 0) {
+			return true
+		}
+	}
+	return false
 }

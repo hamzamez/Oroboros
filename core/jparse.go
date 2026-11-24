@@ -1705,7 +1705,7 @@ func (p *parser) primary() (Expr, error) {
 		return &Lit{T: Str(t.text)}, nil
 	case tTag:
 		p.next()
-		return &Var{Name: Unspell(t.text)}, nil
+		return &Var{Name: Unspell(t.text), Tag: true}, nil
 	case tQuoted:
 		if t.text == "+inf" || t.text == "-inf" {
 			// AN ABSENT BOUND IS NO ELEMENT (ADR 0077): ↑a is a set of integers,
@@ -1835,9 +1835,11 @@ func (p *parser) primary() (Expr, error) {
 // qualified reads the rest of a qualified name, `a.b`, `go.\`+\“, `result.'ok`.
 func (p *parser) qualified(first string) (Expr, error) {
 	name := first
+	tag := false
 	for p.is(".") && !p.peek().nl {
 		p.next()
 		m := p.next()
+		tag = m.kind == tTag
 		switch m.kind {
 		case tIdent, tTag:
 			name += "." + Unspell(m.text)
@@ -1847,7 +1849,7 @@ func (p *parser) qualified(first string) (Expr, error) {
 			return nil, p.errorf("%s after `.`", m)
 		}
 	}
-	return &Var{Name: name}, nil
+	return &Var{Name: name, Tag: tag}, nil
 }
 
 func (p *parser) lambda() (Expr, error) {

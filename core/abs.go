@@ -36,7 +36,12 @@ type Pat interface{ patSort() }
 // ---- Expressions: the primitive operators (abstract.md §2.4) ----
 
 // Var is a name: a variable, a definition, an owned name of Σ₀, or a host's.
-type Var struct{ Name string }
+type Var struct {
+	Name string
+	// Tag is a name written as a tag, `'c` or `alias.'c`: D spells a tag and a
+	// name alike, and a pattern needs the difference (pattern.go)
+	Tag bool
+}
 
 // Lit is a literal: an integer, a float, a string, a boolean, or an integer past
 // the word, which the reader writes as Horner's form over 10¹⁵ (bigLiteral).

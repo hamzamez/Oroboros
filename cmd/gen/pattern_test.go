@@ -15,7 +15,9 @@ func TestAPatternsRefusals(t *testing.T) {
 		{"arms that do not cover", "export fn f(n ∈ 0..1000) (Int) {\n    case n % 7 {\n        0 -> 1\n        1 -> 2\n        5 -> 3\n    }\n}\n", "not proven exhaustive"},
 		{"a guard that does not cover", "export fn f(n ∈ 0..100) (Int) {\n    case n {\n        x if x > 10 -> 1\n        x if x < 5 -> 2\n    }\n}\n", "not proven exhaustive"},
 		{"a variant no arm names", "set S = 'a(Int) ∪ 'b\n\nfn g(s) {\n    case s {\n        'a(x) if x > 0 -> 1\n        'a(_) -> 2\n    }\n}\n\nexport fn f() (Int) { g('b) }\n", "b is unmatched"},
-		{"a tag in a tag", "set K = 'a ∪ 'b\nset B = 'full(K) ∪ 'none2\n\nfn g(x) {\n    case x {\n        'full('a) -> 1\n        else -> 2\n    }\n}\n\nexport fn f() (Int) { g('none2) }\n", "a tag inside a tag's pattern"},
+		{"a nested value no arm matches", "set K = 'a ∪ 'b\nset B = 'full(K) ∪ 'none2\n\nfn g(x) {\n    case x {\n        'full('a) -> 1\n        'none2 -> 2\n    }\n}\n\nexport fn f() (Int) { g('none2) }\n", "'full('b) is matched by no arm"},
+		{"a pair no arm matches", "fn g(a, b) {\n    case (a, b) {\n        ('some(x), 'some(y)) -> x + y\n        ('none, _) -> 0\n    }\n}\n\nexport fn f() (Int) { g('none, 'none) }\n", "('some(_), 'none) is matched by no arm"},
+		{"a nested arm the arms above take", "set K = 'a ∪ 'b\nset B = 'full(K) ∪ 'none2\n\nfn g(x) {\n    case x {\n        'full(_) -> 1\n        'full('a) -> 2\n        'none2 -> 3\n    }\n}\n\nexport fn f() (Int) { g('none2) }\n", "the arm 'full('a) can never be chosen"},
 		{"a number", "export fn f(n ∈ 0..100) (Int) {\n    case n {\n        1.5 -> 1\n        else -> 2\n    }\n}\n", "is no literal pattern"},
 		{"a string", "export fn f(n ∈ 0..100) (Int) {\n    case n {\n        \"x\" -> 1\n        else -> 2\n    }\n}\n", "is no literal pattern"},
 		{"an expression", "export fn f(n ∈ 0..100) (Int) {\n    case n {\n        n + 1 -> 1\n        else -> 2\n    }\n}\n", "is no pattern"},
@@ -24,7 +26,6 @@ func TestAPatternsRefusals(t *testing.T) {
 		{"a box the arms above cover", "export fn f(a ∈ 0..9, b ∈ 0..9) (Int) {\n    case (a, b) {\n        (0, _) -> 1\n        (_, 0) -> 2\n        (0, 0) -> 3\n        _ -> 4\n    }\n}\n", "the arm (0, 0) can never be chosen"},
 		{"`else` after a full product", "export fn f(p ∈ Bool, q ∈ Bool) (1..4) {\n    case (p, q) {\n        (true, _) -> 1\n        (false, _) -> 2\n        else -> 3\n    }\n}\n", "`else` is dead code"},
 		{"two arities", "export fn f(a ∈ 0..9, b ∈ 0..9) (Int) {\n    case (a, b) {\n        (0, 0) -> 1\n        (x, y, z) -> 2\n    }\n}\n", "one case takes one tuple apart"},
-		{"a tag in a tuple", "export fn f(a ∈ 0..9) (Int) {\n    case ('some(a), a) {\n        ('some(0), 0) -> 1\n        else -> 2\n    }\n}\n", "a tag inside a tuple pattern"},
 		{"a last arm that jumps, unproven here", "export fn f(n ∈ 0..100) (Int) {\n    loop i = 0 {\n        i < n -> case i % 2 {\n            0 -> again(i + 1)\n            1 -> again(i + 2)\n        }\n        else -> i\n    }\n}\n", "write it as `else`"},
 	} {
 		if _, err := onGo(t, c.src); err == nil || !strings.Contains(err.Error(), c.why) {
@@ -49,6 +50,8 @@ func TestWhatAPatternProves(t *testing.T) {
 		"export fn quadrant(x ∈ -9..9, y ∈ -9..9) (0..4) {\n    case (x, y) {\n        (0, _) -> 0\n        (_, 0) -> 0\n        (a ∈ 1..9, b ∈ 1..9) -> 1\n        (a ∈ -9..-1, b ∈ 1..9) -> 2\n        (a ∈ -9..-1, b ∈ -9..-1) -> 3\n        (a ∈ 1..9, b ∈ -9..-1) -> 4\n    }\n}\n",
 		"fn add(p) { (a, b) = p; a + b }\n\nexport fn f(a ∈ 0..9, b ∈ 0..9) (0..100) {\n    case (a, b) {\n        (0, 0) -> 100\n        t -> add(t)\n    }\n}\n",
 		"export fn f(a ∈ 0..9, b ∈ 0..9) (0..2) {\n    case (a, b) {\n        (x, y) if x < y -> 0\n        (x, y) if x == y -> 1\n        (x, y) if x > y -> 2\n    }\n}\n",
+		"set K = 'a ∪ 'b\nset B = 'full(K) ∪ 'none2\n\nfn g(x) {\n    case x {\n        'full('a) -> 1\n        'full('b) -> 2\n        'none2 -> 3\n    }\n}\n\nexport fn f(i ∈ 0..1) (1..3) { g(if i == 0 { 'full('a) } else { 'none2 }) }\n",
+		"export fn f(a ∈ 0..9) (1..2) {\n    case ('some(a), a) {\n        ('some(0), 0) -> 1\n        else -> 2\n    }\n}\n",
 		"fn pair(n) { (n / 10, n % 10) }\n\nexport fn f(n ∈ 0..99) (0..2) {\n    p = pair(n)\n    case p {\n        (0, _) -> 0\n        (_, 0) -> 1\n        _ -> 2\n    }\n}\n",
 	} {
 		if _, err := onGo(t, src); err != nil {

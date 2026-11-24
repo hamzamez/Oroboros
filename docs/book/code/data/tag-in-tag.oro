@@ -1,0 +1,27 @@
+use io
+
+set Kind = 'a ∪ 'b
+set Box = 'full(Kind) ∪ 'nothing
+
+fn f(x) {
+    case x {
+        'full('a) -> 1
+        'full('b) -> 2
+        'nothing  -> 3
+    }
+}
+
+fn add(a, b) {
+    case (a, b) {
+        ('some(x), 'some(y)) -> x + y
+        ('some(x), 'none)    -> x
+        ('none, 'some(y))    -> y
+        ('none, 'none)       -> 0
+    }
+}
+
+export fn main() {
+    io.print_int(f('full('b)))
+    io.print_int(add('some(2), 'some(3)))
+    io.print_int(add('none, 'some(7)))
+}

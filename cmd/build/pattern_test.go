@@ -139,7 +139,8 @@ export fn main() { io.print_int(f(3)) }
 }
 
 // A TAG IN A TAG IS NO BINDER: `'full('a)` matched every 'full and printed 1 for
-// 'full('b), the wrong answer this step found.
+// 'full('b), the wrong answer ADR 0162 found. Built since, it matches 'full('a)
+// alone, and 'full('b) takes `else`.
 func TestATagInATagIsNoBinder(t *testing.T) {
 	if testing.Short() {
 		t.Skip("builds a program")
@@ -152,14 +153,14 @@ set Box = 'full(Kind) ∪ 'nothing
 fn f(x) {
     case x {
         'full('a) -> 1
-        'nothing -> 2
+        else -> 2
     }
 }
 
 export fn main() { io.print_int(f('full('b))) }
 `
-	if _, err := runOnMayFail(t, src, "go"); err == nil || !strings.Contains(err.Error(), "a tag inside a tag's pattern") {
-		t.Errorf("a nested tag should be refused: %v", err)
+	if got, err := runOnMayFail(t, src, "go"); err != nil || got != "2" {
+		t.Errorf("'full('b) should take else: %q, %v", got, err)
 	}
 	core.PlantNestedTagBinds = true
 	got, err := runOnMayFail(t, src, "go")
@@ -169,11 +170,11 @@ export fn main() { io.print_int(f('full('b))) }
 	}
 }
 
-// A PRODUCT OF PATTERNS IS DECIDED ON BOXES: FizzBuzz as (n mod 3, n mod 5), on four
-// targets, and a product the arms leave a box of refused. The two arms below cover
-// ℤ but 1; with box difference losing an edge they seem to cover it, the last arm
-// needs no proof, and (1, 0) runs it.
-func TestAProductOfPatternsIsDecidedOnBoxes(t *testing.T) {
+// A PRODUCT OF PATTERNS IS DECIDED BY USEFULNESS: FizzBuzz as (n mod 3, n mod 5), on
+// four targets, and a product the arms leave a value of refused. The two arms below
+// cover ℤ but 1; with the one-integer piece lost when ℤ is cut at the patterns' ends,
+// they seem to cover it, the last arm needs no proof, and (1, 0) runs it.
+func TestAProductOfPatternsIsDecided(t *testing.T) {
 	if testing.Short() {
 		t.Skip("builds programs on four targets")
 	}
@@ -210,10 +211,56 @@ export fn main() { io.print_int(f(1)) }
 	if _, err := runOnMayFail(t, short, "go"); err == nil || !strings.Contains(err.Error(), "no arm for its value") {
 		t.Errorf("(1, 0) has no arm and should be refused: %v", err)
 	}
-	core.PlantBoxDifferenceLosesAnEdge = true
+	core.PlantSinglePieceDropped = true
 	got, err := runOnMayFail(t, short, "go")
-	core.PlantBoxDifferenceLosesAnEdge = false
+	core.PlantSinglePieceDropped = false
 	if err != nil || got != "20" {
 		t.Errorf("with the difference losing an edge, (1, 0) should run the last arm: %q, %v", got, err)
 	}
+}
+
+// NESTED PATTERNS ON EVERY TARGET (ADR 0162 item 8): a tag inside a tag, decided
+// complete with no `else`, and tags inside a tuple, each combination of two Options.
+func TestNestedPatternsOnEveryTarget(t *testing.T) {
+	if testing.Short() {
+		t.Skip("builds programs on four targets")
+	}
+	const src = `use io
+
+set Kind = 'a ∪ 'b
+set Box = 'full(Kind) ∪ 'nothing
+
+fn f(x) {
+    case x {
+        'full('a) -> 1
+        'full('b) -> 2
+        'nothing -> 3
+    }
+}
+
+fn pick(i ∈ 0..2) { if i == 0 { 'full('a) } else { if i == 1 { 'full('b) } else { 'nothing } } }
+
+fn add(a, b) {
+    case (a, b) {
+        ('some(x), 'some(y)) -> x + y
+        ('some(x), 'none) -> x
+        ('none, 'some(y)) -> 100 + y
+        ('none, 'none) -> 0
+    }
+}
+
+fn opt(i ∈ 0..9) { if i < 5 { 'some(i) } else { 'none } }
+
+export fn main() {
+    loop i = 0 {
+        i < 3 -> { io.print_int(f(pick(i))); again(i + 1) }
+        else -> ()
+    }
+    io.print_int(add(opt(2), opt(3)))
+    io.print_int(add(opt(4), opt(7)))
+    io.print_int(add(opt(8), opt(1)))
+    io.print_int(add(opt(8), opt(9)))
+}
+`
+	onFour(t, src, "1 2 3 5 4 101 0")
 }

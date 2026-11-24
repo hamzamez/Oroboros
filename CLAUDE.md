@@ -104,8 +104,8 @@ ADRs, [spec/state.md](docs/spec/state.md), and the current assessment. Measureme
 [gauntlet/results/](gauntlet/results/) are the authority: every design claim here not measured has been
 wrong about half the time.
 
-**The current assessment is [assessment-2026-11-24.md](docs/assessment-2026-11-24.md)**; read it
-before planning. **How the next item is chosen** (hamza, 2026-11-24: "I suggest the plan to continue,
+**The current assessment is [assessment-2026-11-24b.md](docs/assessment-2026-11-24b.md)** (the day's
+second, after [the morning's](docs/assessment-2026-11-24.md)); read it before planning. **How the next item is chosen** (hamza, 2026-11-24: "I suggest the plan to continue,
 the not built and the items of the plan. choosing the easiest to do, or what the algebra points to, or
 demand"): the items below and [not-built.md](docs/decisions/not-built.md) together, by ease, by the
 algebra, or by demand; a wrong answer or a failing check of the compiler's own first. Done so:
@@ -1068,7 +1068,7 @@ Module path is `oroboros` (local).
 go run ./cmd/check                 # every check (gauntlet/check/README.md)
 go run ./cmd/check -skip tooling   # everything but the host surveys
 go run ./cmd/check -accept "why"   # keep this run's emission as the baseline, and log why
-go test ./core/ ./emit/ ./ir/...   # the compiler
+go test -timeout 40m ./core/ ./emit/ ./ir/...   # the compiler (ir passes go test's default 10 minutes)
 go run ./cmd/build -target=go -o hello.exe examples/hello.oro   # a real binary
 go run ./cmd/oro -target=go examples/native/dot.oro          # reduce to normal form
 go run ./cmd/gen -ir dot.ir -name native examples/native/dot.oro go dot.go   # emit, and write the IR

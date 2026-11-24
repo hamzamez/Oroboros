@@ -149,7 +149,7 @@ them and checked against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-11-24.* The latest assessment is [docs/assessment-2026-11-24.md](docs/assessment-2026-11-24.md);
+*Updated 2026-11-24.* The latest assessment is [docs/assessment-2026-11-24b.md](docs/assessment-2026-11-24b.md), the day's second;
 each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
 
 **How the next item is chosen** (hamza, 2026-11-24): from the plan below and from

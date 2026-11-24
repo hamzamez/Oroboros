@@ -86,6 +86,10 @@ func (d *desugarer) build(a Tail) *Term {
 		}
 		return Fn(a.Params, body)
 	case *Apply:
+		// MEMBERSHIP IS THE SET'S CHARACTERISTIC FUNCTION (ADR 0061, member.go)
+		if v, ok := a.Fn.(*Var); ok && (v.Name == "∈" || v.Name == "∉") && len(a.Args) == 2 {
+			return membership(v.Name == "∉", d.term(a.Args[0]), d.term(a.Args[1]))
+		}
 		// THE PRODUCT FORMER, Σ₀'s `tuple`: a tuple is a function on Fin n, and
 		// its Church presentation makes the eliminator β itself (data.md §1).
 		// `#k` starts no identifier, so nothing a program writes is captured.

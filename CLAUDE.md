@@ -108,7 +108,8 @@ the not built and the items of the plan. choosing the easiest to do, or what the
 demand"): the items below and [not-built.md](docs/decisions/not-built.md) together, by ease, by the
 algebra, or by demand; a wrong answer or a failing check of the compiler's own first. Done so:
 ~~finding 117~~ ([seed](gauntlet/results/seed-2026-11-24.md)): every value of U past the word is a
-pair's seed, an entry point's parameters included. **The plan in force** (hamza, 2026-11-20: "yes, reorder", the logic first, since
+pair's seed, an entry point's parameters included; ~~membership as a test~~ (ADR 0061,
+[member](gauntlet/results/member-2026-11-24.md)): `e ∈ S` is χ_S(e) on a set of integers. **The plan in force** (hamza, 2026-11-20: "yes, reorder", the logic first, since
 TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in order:
 0. ~~**the check, shortened**~~ done ([checktime](gauntlet/results/checktime-2026-11-21.md)): the
    compiler step a schedule, its 926 tests by measured weight onto `-testprocs` processes by Graham's

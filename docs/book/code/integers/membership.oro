@@ -1,0 +1,5 @@
+export fn in_range(n ∈ -2^63..2^63-1) (Int) { if n ∈ 0..999 { n * n } else { 0 } }
+
+export fn outside(n ∈ -2^63..2^63-1) (Int) { if n ∉ 0..999 { 0 } else { n * n } }
+
+export fn teen_or_digit(n ∈ 0..100) (Bool) { n ∈ 0..9 ∪ 13..19 }

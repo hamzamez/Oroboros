@@ -5378,8 +5378,8 @@ func setOperatorIn(t *Term) string {
 // be (resolve). Membership as a test is the characteristic function χ_S, not
 // built: for a range it is the derived lo ≤ e ∧ e ≤ hi.
 var setOperators = map[string]string{
-	"∈":     "membership, the test χ_S(e), which is not built; for a range write `lo <= e && e <= hi`",
-	"∉":     "non-membership, ¬χ_S(e), which is not built; for a range write `e < lo || e > hi`",
+	"∈":     "membership, the test χ_S(e), built for a set of integers: a range, or a union, intersection or difference of ranges",
+	"∉":     "non-membership, ¬χ_S(e), built for a set of integers: a range, or a union, intersection or difference of ranges",
 	"..":    "a range, a set of integers",
 	SepName: "a separation, the set { x ∈ S : φ } of S's elements for which φ holds",
 	"∪":     "union, an operation of the set algebra",

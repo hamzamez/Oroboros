@@ -157,7 +157,8 @@ each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
 by what the mathematics points to, or by what a program needs. A wrong answer, or a check of the
 compiler's own failing, goes first. Done under this rule: a parameter of a JavaScript entry point
 that only a comparison reads, past 2⁵³, compiles (the book's finding 117,
-[seed](gauntlet/results/seed-2026-11-24.md)).
+[seed](gauntlet/results/seed-2026-11-24.md)); `x ∈ 0..9` in a computation is a test, the set's
+characteristic function ([member](gauntlet/results/member-2026-11-24.md)).
 
 **The plan in force** (hamza, 2026-11-20), in order. Ahead of it, **the check shortened**, done
 (2026-11-21, [checktime](gauntlet/results/checktime-2026-11-21.md)): the compiler's own tests

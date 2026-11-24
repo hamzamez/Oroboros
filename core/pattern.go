@@ -352,6 +352,10 @@ func orTerm(a, b *Term) *Term {
 	return App(Name("if"), a, Bool(true), b)
 }
 
+// PlantChiOpenAbove tests a range's upper end strictly, χ_{a..b}(v) = a ≤ v ∧ v <
+// b: then 9 ∉ 0..9 (TestMembershipIsTheCharacteristicFunction).
+var PlantChiOpenAbove bool
+
 // chi is χ_S(v), nil where it is true of every integer.
 func chi(s, v *Term) (*Term, error) {
 	switch {
@@ -364,6 +368,9 @@ func chi(s, v *Term) (*Term, error) {
 		}
 		if k := s.Kids[2]; !(k.Kind == KName && k.Name == "+inf") {
 			hi = App(Name("<="), v, k)
+			if PlantChiOpenAbove {
+				hi = App(Name("<"), v, k)
+			}
 		}
 		return andTerm(lo, hi), nil
 	case (headIs(s, "∪") || headIs(s, "∩") || headIs(s, "∖")) && len(s.Kids) == 3:

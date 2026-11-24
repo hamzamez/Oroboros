@@ -1047,11 +1047,20 @@ func (p *parser) statement() (stmt, error) {
 		// a claim on the value, an obligation discharged as a declared range is
 		// (ADR 0028, desugar.go), and once proven the set the IR reads of b
 		// (ownbuf-2026-10-21). Today's reader had the form; J's reader lacked it.
+		// WITH NO `=` IT IS MEMBERSHIP, a statement's value `x ∈ S` (ADR 0061):
+		// the binder's set is read, and the reader goes back to read the line as
+		// an expression
+		save := p.i
 		name := p.name()
 		p.next()
 		set, err := p.expr()
 		if err != nil {
 			return stmt{}, err
+		}
+		if !p.is("=") {
+			p.i = save
+			e, err := p.tail()
+			return stmt{kind: "expr", value: e}, err
 		}
 		if err := p.expect("="); err != nil {
 			return stmt{}, err
@@ -1370,6 +1379,10 @@ func (p *parser) combine(op string, l, r Expr) Expr {
 	lv, lf := p.folded[l]
 	rv, rf := p.literal(r)
 	switch {
+	case op == "∈" || op == "∉":
+		// MEMBERSHIP'S RIGHT IS A SET (ADR 0061, member.go): read as one, its
+		// definitions unfolded, so D can write its characteristic function
+		return &Apply{Fn: &Var{Name: op}, Args: []Expr{l, p.toSet(r, "")}}
 	case op == "^":
 		// A NEGATIVE OR ABSURD EXPONENT IS NOT FOLDED, so a bound written with
 		// one is refused as no compile-time integer: big.Int's Exp gives 1 for a

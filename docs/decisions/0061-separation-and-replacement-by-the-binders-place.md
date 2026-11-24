@@ -2,6 +2,8 @@
 
 Date: 2026-10-12
 Status: Accepted (hamza, 2026-10-12, on surface-design.md §4.10: "agree"). Completes
+
+**State, 2026-11-24:** membership `e ∈ S` as a test, χ_S(e), built for a set of integers ([member](../../gauntlet/results/member-2026-11-24.md)); replacement and separation inside a former are not.
 [ADR 0059](0059-a-tag-is-a-quoted-symbol-and-collections-have-one-former.md)'s former shape, whose
 separator it left open. Amends [spec/abstract.md](../spec/abstract.md): the logic gains the image of a
 set. Not built.

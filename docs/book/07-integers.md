@@ -559,6 +559,49 @@ func IntegersBothSides(v0 int) int {
 - `through_a_name`: the condition may be computed first and tested later. The fact follows the
   value.
 
+A condition on a range can say so. `n ∈ 0..999` in a computation is not the set 0..999, which has
+no representation. It is a question with a yes or no answer, the set's **characteristic function**,
+true on its members and false elsewhere:
+
+<!-- file docs/book/code/integers/membership.oro -->
+```go
+export fn in_range(n ∈ -2^63..2^63-1) (Int) { if n ∈ 0..999 { n * n } else { 0 } }
+
+export fn outside(n ∈ -2^63..2^63-1) (Int) { if n ∉ 0..999 { 0 } else { n * n } }
+
+export fn teen_or_digit(n ∈ 0..100) (Bool) { n ∈ 0..9 ∪ 13..19 }
+```
+
+<!-- gen go docs/book/code/integers/membership.oro -->
+```go
+…
+func IntegersInRange(v0 int) int {
+    v12 := (0 <= v0)
+    v13 := (v12 && (v0 <= 999))
+    if v13 {
+        v21 := (v0 * v0)
+        return v21
+    }
+    return 0
+}
+…
+func IntegersTeenOrDigit(v0 int) bool {
+    v12 := (0 <= v0)
+    v13 := (v12 && (v0 <= 9))
+    if v13 {
+        return true
+    }
+    v23 := (13 <= v0)
+    return (v23 && (v0 <= 19))
+}
+```
+
+`in_range` is `both_sides` again, and compiles to the same comparisons: `x ∈ lo..hi` is
+`lo <= x && x <= hi`, a union is `||` of its parts, an intersection `&&`, a difference `&&` with a
+`!`, and `∉` is the `!` of `∈`. `outside` is the same function written from the other side. The
+expression on the left is computed once, however many comparisons read it. The same test works
+in a claim, `where x ∈ 0..9`, where the compiler reads it as the two comparisons it is.
+
 A fact also survives a function, since functions are reduced away (§2.2):
 
 <!-- file docs/book/code/integers/clamp.oro -->
@@ -1577,6 +1620,9 @@ say what your numbers are.
 ---
 
 ## What to remember
+
+- **`x ∈ S` in a computation is a test**, the set's characteristic function, on a set of integers:
+  a range, or a union, intersection or difference of ranges. `x ∉ S` is its negation.
 
 - **An integer is an integer.** `Int` is ℤ, everywhere, an `export` included. An operation
   computes the integer it means; a value that must be held in a set it is not proven in is

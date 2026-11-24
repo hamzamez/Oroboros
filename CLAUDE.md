@@ -102,7 +102,7 @@ ADRs, [spec/state.md](docs/spec/state.md), and the current assessment. Measureme
 [gauntlet/results/](gauntlet/results/) are the authority: every design claim here not measured has been
 wrong about half the time.
 
-**The current assessment is [assessment-2026-11-20.md](docs/assessment-2026-11-20.md)**; read it
+**The current assessment is [assessment-2026-11-24.md](docs/assessment-2026-11-24.md)**; read it
 before planning. **The plan in force** (hamza, 2026-11-20: "yes, reorder", the logic first, since
 TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in order:
 0. ~~**the check, shortened**~~ done ([checktime](gauntlet/results/checktime-2026-11-21.md)): the

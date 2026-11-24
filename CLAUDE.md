@@ -55,9 +55,11 @@ program may or may not have, and the compiler computes it.
   only when correct and no slower, with `-accept "reason"` (which needs the compiler and differential
   steps passing in the same run, and is logged in `ACCEPTED.md`); otherwise fix the code. **An accept
   that changes a count updates every document quoting it.**
-- **Compile time is gated** (gauntlet/check/README.md): 1.5× the baseline and 250 ms slower is a change
-  for review, confirmed by a second sweep and a serial pair, pinned to one P-core, against `gen` built at
-  the baseline's commit.
+- **Compile time is judged apart from correctness** (hamza, 2026-11-24, gauntlet/check/README.md): the
+  plain `cmd/check` notes compile times and judges nothing; `cmd/check -timing`, on a machine its
+  calibration shows quiet, judges them: 1.5× the baseline and 250 ms slower is a change for review,
+  confirmed by a second sweep and a serial pair, pinned to one P-core, against `gen` built at the
+  baseline's commit.
   To say how long one program compiles, time its binary serially and warm.
 - **Every soundness rule gets a planted fault** that fails before its witness is trusted, the bug that
   shipped included; a refusal test states its reason, is checked for it, and computes its premise; a
@@ -111,7 +113,9 @@ algebra, or by demand; a wrong answer or a failing check of the compiler's own f
 pair's seed, an entry point's parameters included; ~~membership as a test~~ (ADR 0061,
 [member](gauntlet/results/member-2026-11-24.md)): `e ∈ S` is χ_S(e) on a set of integers; ~~a crash beside a
 store~~ (ADR 0119's defect, [crashstore](gauntlet/results/crashstore-2026-11-24.md)): k ∘ h = h at an
-application's head, a crash every component of an exit. **The plan in force** (hamza, 2026-11-20: "yes, reorder", the logic first, since
+application's head, a crash every component of an exit; ~~finding 128~~
+([never](gauntlet/results/never-2026-11-24.md)): a statement that never completes has the fact ⊥, the
+empty join. **The plan in force** (hamza, 2026-11-20: "yes, reorder", the logic first, since
 TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in order:
 0. ~~**the check, shortened**~~ done ([checktime](gauntlet/results/checktime-2026-11-21.md)): the
    compiler step a schedule, its 926 tests by measured weight onto `-testprocs` processes by Graham's
@@ -623,7 +627,7 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
 ## The compiler
 
 `go run ./cmd/check` passes every step: vet, endings, compiler, emission, gauntlet, ir, assemble,
-differential, book, tooling;
+differential, book, tooling, compile time noted and not judged (`-timing` judges it, on a quiet machine);
 emission first and alone (its gate times compiles), the rest at once, about 14–15 minutes (the compiler step a schedule of 10 processes, `cmd/check/groups.go`, and the book the two poles, 2026-11-21; an `-accept` of a tree whose last run passed reuses its verdicts, about 3 minutes), plus four compiles on a
 P-core for each suspect the compile-time gate pairs ([pinned](gauntlet/results/pinned-2026-11-23.md)).
 

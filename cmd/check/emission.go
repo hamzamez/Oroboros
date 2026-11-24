@@ -461,6 +461,9 @@ func (c *checker) emission() result {
 	if c.noTimeBaseline {
 		why = append(why, "no compile-time baseline yet")
 	}
+	if c.unquiet != "" {
+		why = append(why, "the machine is not quiet, so compile time was not judged")
+	}
 	if len(why) > 0 {
 		return result{status: review, detail: summary + " — " + strings.Join(why, "; ")}
 	}
@@ -507,6 +510,12 @@ func (c *checker) acceptBaseline(reason string, tooling status) error {
 		return err
 	}
 	recorded := recordTimes(c.timeBase, c.times, c.slow, c.cleared, c.fast, c.medDrift, c.retime)
+	// THE CALIBRATION'S REFERENCE, recorded by a timing accept on a quiet machine
+	if c.timing && c.unquiet == "" && c.calibration > 0 {
+		if err := c.writeCalibration(c.calibration); err != nil {
+			return err
+		}
+	}
 	if err := os.WriteFile(filepath.Join(baseDir, "compiletime.txt"), []byte(formatTimes(recorded)), 0o644); err != nil {
 		return err
 	}

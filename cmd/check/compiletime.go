@@ -426,7 +426,31 @@ func (c *checker) compileTime(baseDir string, outs []outcome) (note string, slow
 		return "", nil, err
 	}
 	c.timeBase = base
-	confirmed := ""
+	// THE PLAIN CHECK NOTES compile time and judges nothing (quiet.go): no second
+	// sweep, no pair, no entry moved; what read far from the table is listed
+	if !c.timing {
+		med, n := drift(base, now)
+		c.medDrift = med
+		note = fmt.Sprintf("compile time %.2fx the baseline (median of %d compiles over %d ms), noted and not judged; "+
+			"`check -timing` judges it on a quiet machine", med, n, gatedFloor/time.Millisecond)
+		if s := slower(base, now); len(s) > 0 {
+			note += fmt.Sprintf("; %d compile(s) read %.1fx or more", len(s), slowRatio)
+		}
+		return note, nil, nil
+	}
+	// THE TIMING CHECK FIRST ASKS WHETHER THE MACHINE IS QUIET
+	calib, err := c.calibrate()
+	if err != nil {
+		return "", nil, fmt.Errorf("the calibration: %v", err)
+	}
+	c.calibration = calib
+	med0, _ := drift(base, now)
+	if why := quietVerdict(calib, c.readCalibration(), med0); why != "" {
+		c.unquiet = why
+		c.medDrift = med0
+		return "the machine is not quiet, so compile time is not judged: " + why, nil, nil
+	}
+	confirmed := fmt.Sprintf("; the calibration %d ms on one P-core", calib/time.Millisecond)
 	if first := len(slower(base, now)); first > 0 {
 		// A SUSPECT EXPLAINS ITSELF before it is recorded: the same sweep again, the
 		// per-compile minimum, and the rule applied to that. A real regression
@@ -437,7 +461,7 @@ func (c *checker) compileTime(baseDir string, outs []outcome) (note string, slow
 		}
 		now = c.times
 		c.phases = append(c.phases, fmt.Sprintf("second sweep %s", time.Since(t0).Round(time.Second)))
-		confirmed = fmt.Sprintf("; a second sweep kept %d of %d suspect(s)", len(slower(base, now)), first)
+		confirmed += fmt.Sprintf("; a second sweep kept %d of %d suspect(s)", len(slower(base, now)), first)
 	}
 	slow = slower(base, now)
 	if len(slow) > 0 {

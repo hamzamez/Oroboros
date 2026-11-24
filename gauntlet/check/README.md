@@ -98,6 +98,29 @@ Two conventions the sweep reads rather than guesses (ADR 0023):
 
 ## The rule for compile time
 
+**Two checks, one for each kind of quantity** (hamza, 2026-11-24, [timing](../results/timing-2026-11-24.md)).
+Correctness is a function of the tree: emitted bytes, proofs, refusals and test verdicts are the same
+on any machine at any time. Compile time is a function of the tree and of the machine's state,
+T = t(c) · m · κ · (1 + ε), and a verdict on it is only as good as the conditions it was taken under.
+
+- **`go run ./cmd/check`** judges correctness. It sweeps once, and **notes** the compile times: the
+  median against the table, and how many compiles read past the rule. It never runs a second sweep or a
+  pair, never fails on time, and its `-accept` moves no entry of the table; a new compile gets its first
+  entry.
+- **`go run ./cmd/check -timing`** judges compile time, the emission step alone, by the rule below. It
+  first asks whether the machine is quiet: a fixed integer workload pinned to one P-core
+  (`cmd/check/quiet.go`, about 0.7 s, steady to 2%) within 1.15× of its recorded reference
+  ([calibration.txt](calibration.txt)), and the sweep's median compile within 1.25× of the table. If not,
+  it says why and judges nothing. `-timing -accept "why"` moves the table on evidence, and records the
+  calibration's reference; it needs no other step, its tree's emission being the baseline's. `-retime`
+  goes with `-timing`.
+
+Run `-timing` when the machine is quiet: before an assessment, after a change to a compile's hot path,
+or when the plain check notes compiles far from the table. A regression under the plain check's notice
+is found at the next timing check and placed by its pair, which is against the baseline's commit.
+
+What follows is the timing check's rule.
+
 **A compile is SLOWER than the baseline when it takes at least 1.5× the time and at least 250 ms
 more.** Either half alone is wrong, and both were measured rather than chosen
 ([compiletime-2026-09-21](../results/compiletime-2026-09-21.md)):

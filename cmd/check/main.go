@@ -5,6 +5,7 @@
 //	go run ./cmd/check -skip tooling     every step but the host surveys
 //	go run ./cmd/check -only emission    one step, or a comma-separated list
 //	go run ./cmd/check -accept "why"     keep this run's emission as the baseline, and log why
+//	go run ./cmd/check -timing           judge compile time, on a quiet machine (quiet.go)
 //	go run ./cmd/check -regen DIR        write the gauntlet's generated files under DIR, and exit
 //
 // THE STEPS. Every step runs, whatever the others did, so one run reports
@@ -111,6 +112,9 @@ type checker struct {
 	cleared        []slowCompile // suspects a pair cleared, whose entries -accept corrects
 	fast           []slowCompile // compiles read faster; at -accept, those a pair confirmed
 	retime         bool          // -retime: re-record the time baseline though nothing crossed the rule
+	timing         bool          // -timing: judge compile time; the plain check only notes it (quiet.go)
+	unquiet        string        // in -timing, why the machine is not quiet, and so nothing was judged
+	calibration    time.Duration // in -timing, the calibration's CPU on one P-core
 	timeNote       string
 	noTimeBaseline bool
 	swept2         bool     // a second sweep has run, so c.times is a minimum of two
@@ -186,13 +190,25 @@ func main() {
 	regen := flag.String("regen", "", "write the gauntlet's generated files (gauntlet/regen.txt) under this directory, `.` for the gauntlet itself, and exit")
 	retime := flag.Bool("retime", false, "with -accept: raise each compile-time entry to this run's time, the machine's drift taken out, even when no compile crossed the rule; an entry falls only when a pair confirms it")
 	tier2 := flag.Bool("tier2", false, "add the second tier, windows32: its emission against gauntlet/check/windows32/ and its differential")
+	timing := flag.Bool("timing", false, "judge compile time, and run only the emission step: two sweeps, a calibration that the machine is quiet, the pairs, and with -accept the table moved on evidence; the plain check only notes the times (cmd/check/quiet.go)")
 	testProcs := flag.Int("testprocs", max(runtime.NumCPU()/2, 1), "m, the processes the compiler step's tests are scheduled onto (cmd/check/groups.go)")
 	flag.Usage = func() {
 		fmt.Fprintf(os.Stderr, "usage: check [-skip S,…] [-only S,…] [-accept REASON]\n"+
 			"steps: %s\n", strings.Join(stepNames, ", "))
 		flag.PrintDefaults()
 	}
+	if os.Getenv(calibrateEnv) == "1" {
+		calibrationWork() // the timing check's calibration, run pinned (quiet.go)
+		return
+	}
 	flag.Parse()
+	if *retime && !*timing {
+		fmt.Fprintln(os.Stderr, "check: -retime moves the compile-time table, which only -timing judges")
+		os.Exit(2)
+	}
+	if *timing && *onlyList == "" {
+		*onlyList = "emission"
+	}
 
 	root, err := repoRoot()
 	if err != nil {
@@ -205,6 +221,7 @@ func main() {
 		jobs:    *jobs,
 		results: map[string]result{},
 		retime:  *retime,
+		timing:  *timing,
 
 		testProcs: *testProcs,
 	}
@@ -393,7 +410,7 @@ func (c *checker) acceptRun(reason string) {
 	r := c.results[es]
 	// A FASTER COMPILE IS CONFIRMED BEFORE ANYTHING IS RECORDED (compiletime.go),
 	// here, with every other step finished and the machine quiet for the pair
-	if c.emissionRan && r.status != fail {
+	if c.emissionRan && r.status != fail && c.timing && c.unquiet == "" {
 		if err := c.confirmFaster(); err != nil {
 			c.results[es] = result{status: fail, detail: "confirming a faster compile: " + err.Error()}
 			return
@@ -407,11 +424,30 @@ func (c *checker) acceptRun(reason string) {
 	case r.status == fail:
 		fmt.Println("\n── accept: refused — the emission step failed")
 		return
-	case len(c.changes) == 0 && !c.noBaseline && len(c.slow) == 0 && len(c.fast) == 0 && len(c.cleared) == 0 && !c.noTimeBaseline && !c.retime:
+	case len(c.changes) == 0 && !c.noBaseline && len(c.slow) == 0 && len(c.fast) == 0 && len(c.cleared) == 0 && !c.noTimeBaseline && !c.retime &&
+		!(c.timing && c.readCalibration() == 0):
 		fmt.Println("\n── accept: nothing to accept — emission is byte-identical to the baseline and no compile is slower or faster")
 		return
 	}
+	// A TIMING ACCEPT MOVES ONLY THE TABLE, on a tree whose emission is the
+	// baseline's: its correctness is the last plain check's, so it needs no other
+	// step, and it is refused on a machine that is not quiet
+	if c.timing {
+		switch {
+		case len(c.changes) > 0 || c.noBaseline:
+			fmt.Println("\n── accept: refused — -timing accepts compile times only, on a tree whose emission is the baseline's; accept the emission with a plain check first")
+			c.results[es] = result{status: review, detail: r.detail + " — NOT accepted: emission changed"}
+			return
+		case c.unquiet != "":
+			fmt.Println("\n── accept: refused — the machine is not quiet: " + c.unquiet)
+			c.results[es] = result{status: review, detail: r.detail + " — NOT accepted: the machine is not quiet"}
+			return
+		}
+	}
 	for _, need := range []string{"compiler", c.differentialStep()} {
+		if c.timing {
+			break
+		}
 		if got := c.results[need]; got.status != pass {
 			fmt.Printf("\n── accept: refused — %s must pass in the same run, and it is %s\n", need, got.status)
 			c.results[es] = result{status: review,

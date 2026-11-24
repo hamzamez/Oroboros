@@ -45,19 +45,21 @@ module windows/commdlg {
     // (ADR 0136 item 1). The filter is its value, the list of (description,
     // pattern) pairs, and its pointer the layout's: C's double-NUL list,
     // d₁ 0 p₁ 0 … 0, each part non-empty and NUL-free (ADR 0163), the empty
-    // list NULL's meaning, no filter. The custom filter, the file title and
-    // the three optional strings are NULL, each determined, until ADR 0136
-    // item 4's Option(String); the hook and the template wait on callbacks.
+    // list NULL's meaning, no filter. The owner window, the starting folder,
+    // the title and the default extension are Options, NULL each one's none,
+    // the system's default (ADR 0164). The custom filter and the file title are
+    // NULL, each determined; the hook and the template wait on callbacks.
     set OPENFILENAMEA = record {
-        hwndOwner ∈ ptr, // the layout's pointer until ADR 0136's Option(K) fields
-        lpstrFilter ∈ Array((String, String)), nFilterIndex ∈ minwindef.DWORD, lpstrFile ∈ Array(0..255),
-        Flags ∈ minwindef.DWORD, nFileOffset ∈ minwindef.WORD, nFileExtension ∈ minwindef.WORD, FlagsEx ∈ minwindef.DWORD
+        hwndOwner ∈ Option(windef.HWND), lpstrFilter ∈ Array((String, String)), nFilterIndex ∈ minwindef.DWORD,
+        lpstrFile ∈ Array(0..255), lpstrInitialDir ∈ Option(String), lpstrTitle ∈ Option(String),
+        Flags ∈ minwindef.DWORD, nFileOffset ∈ minwindef.WORD, nFileExtension ∈ minwindef.WORD,
+        lpstrDefExt ∈ Option(String), FlagsEx ∈ minwindef.DWORD
     }
     repr OPENFILENAMEA c(lStructSize ∈ minwindef.DWORD = size, hwndOwner, hInstance ∈ ptr = 0,
         lpstrFilter, lpstrCustomFilter ∈ ptr = 0, nMaxCustFilter ∈ minwindef.DWORD = 0, nFilterIndex,
         lpstrFile, nMaxFile ∈ minwindef.DWORD = len(lpstrFile), lpstrFileTitle ∈ ptr = 0,
-        nMaxFileTitle ∈ minwindef.DWORD = 0, lpstrInitialDir ∈ ptr = 0, lpstrTitle ∈ ptr = 0, Flags,
-        nFileOffset, nFileExtension, lpstrDefExt ∈ ptr = 0, lCustData ∈ minwindef.LPARAM = 0,
+        nMaxFileTitle ∈ minwindef.DWORD = 0, lpstrInitialDir, lpstrTitle, Flags,
+        nFileOffset, nFileExtension, lpstrDefExt, lCustData ∈ minwindef.LPARAM = 0,
         lpfnHook ∈ ptr = 0, lpTemplateName ∈ ptr = 0, pvReserved ∈ ptr = 0, dwReserved ∈ minwindef.DWORD = 0,
         FlagsEx) pack(ILP32 : 1)
 

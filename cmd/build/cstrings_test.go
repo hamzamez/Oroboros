@@ -88,7 +88,7 @@ func TestAListOfCStringsIsAPrefixCode(t *testing.T) {
 func TestAFilterIsAListOfPairs(t *testing.T) {
 	src := func(filter string) string {
 		return "use win/print\nuse windows/commdlg\nuse llvm\n\nexport fn main() {\n" +
-			"    var o := record { hwndOwner : llvm.null(), lpstrFilter : array { " + filter + " },\n" +
+			"    var o := record { hwndOwner : 'none, lpstrInitialDir : 'none, lpstrTitle : 'none, lpstrDefExt : 'none, lpstrFilter : array { " + filter + " },\n" +
 			"        nFilterIndex : 0, lpstrFile : alloc(array { 0 : k ∈ 0..259 }),\n" +
 			"        Flags : 128, nFileOffset : 0, nFileExtension : 0, FlagsEx : 0 }\n" +
 			"    r = commdlg.GetOpenFileNameA(o)\n" +

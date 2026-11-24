@@ -412,7 +412,8 @@ func (c *checker) walk(t *core.Term, want string) (string, error) {
 			_, rec, _ := c.tgt.CStruct(core.CellElem(ty))
 			ts := core.RecordLeafTypes(rec)
 			if j := int(args[1].Int); j >= 0 && j < len(ts) {
-				return ts[j], c.agree(core.ShowName(op.Name), ts[j], want)
+				lt := core.CLeafType(ts[j])
+				return lt, c.agree(core.ShowName(op.Name), lt, want)
 			}
 			return "", nil
 		}

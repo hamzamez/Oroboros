@@ -551,8 +551,16 @@ tuple's components flattened in order, each part claimed `nulfree(s) && nonempty
 own trailing 0 ends the list. **A `const char *` field**, a String or such a list, is not read back
 after an `inout` call: const is the host's promise, so the field is the value written.
 
-Not yet (ADR 0128 item 13, ADR 0136 items 2–4): a nested record by pointer, an inline array, an
-optional C string, and a struct returned by value (one entry point, structval-2026-09-12).
+**An Option at a pointer field** (ADR 0164), `Option(String)` or `Option(K)` for a pointer kind K,
+is a niche at NULL: written by the section s(none) = NULL, s(some(x)) = x's pointer (a string's
+bytes, s + 8, claimed `nulfree`), and a kind's read back by the retraction r(NULL) = none, r(p) =
+some(p), r ∘ s = id because NULL is no value's encoding. The leaf the IR reads is its C value, K or
+`ptr` (`core.CLeafType`); an Option(String), `const char *`, is not read back. The loader's own
+primitives carry it: `#cstr-bytes`, `#null:K` and `#null?:K`, the LLVM layer's `null` and `is_null`
+typed at the kind.
+
+Not yet (ADR 0128 item 13, ADR 0136 items 2–3): a nested record by pointer, an inline array, and a
+struct returned by value (one entry point, structval-2026-09-12).
 
 ## 6c. A callback: a function of ours at C's convention (ADR 0133)
 

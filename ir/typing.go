@@ -1062,7 +1062,7 @@ func structLeafType(tg *emit.Target, f *Func, s *Stmt) string {
 	_, rec, _ := tg.CStruct(st)
 	ts := core.RecordLeafTypes(rec)
 	if j := int(s.Lit.Int); j >= 0 && j < len(ts) {
-		return ts[j]
+		return core.CLeafType(ts[j])
 	}
 	return ""
 }

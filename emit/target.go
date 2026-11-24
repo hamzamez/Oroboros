@@ -874,6 +874,7 @@ func (tg *Target) cellForms() {
 							lens = append(lens, core.LenClaim{Param: i, Leaf: k.Of, Set: k.Set})
 						}
 					}
+					tg.optionPrims(rec)
 				} else if e := core.CellElem(p.Args[i]); e != "" {
 					if _, _, ok := core.IntRangeBig(e); ok {
 						s, some = e, true

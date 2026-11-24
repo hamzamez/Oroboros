@@ -55,6 +55,14 @@ func recordTypeName(t *Term) (string, bool) {
 	for i, l := range labels {
 		ty := TypeName(t.Kids[2+i])
 		if ty == "" {
+			// A COMPONENT MAY BE AN APPLIED SUM, `Option(windef.HWND)` (ADR
+			// 0136 item 4, 0164), which TypeTerm reads; a product is not one,
+			// a record's labels being its positions
+			if ty = TypeTerm(t.Kids[2+i]); IsProd(ty) {
+				ty = ""
+			}
+		}
+		if ty == "" {
 			return "", false
 		}
 		parts[i] = l + ": " + ty

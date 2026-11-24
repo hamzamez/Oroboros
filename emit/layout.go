@@ -3,6 +3,7 @@ package emit
 import (
 	"fmt"
 	"math/big"
+	"sort"
 	"strings"
 
 	"oroboros/core"
@@ -319,6 +320,13 @@ func (tg *Target) fold(k string) (folded, error) {
 			if core.IsCStringList(u) && fl.det == "" {
 				cll, cross, signed, ok = "ptr", "cstr", false, true
 			}
+			// AN OPTION AT A POINTER FIELD (ADR 0164): its C value is the
+			// section's pointer, NULL for none, computed at the call
+			if x := core.OptionElem(u); x != "" && fl.det == "" {
+				if xl, _, _, xok := tg.CType(x); xok && xl == "ptr" {
+					cll, cross, signed, ok = "ptr", "", false, true
+				}
+			}
 			if !ok || cll == "void" || cross == "elems" && fl.det != "" {
 				return folded{}, fmt.Errorf("%s's field %s ∈ %s is no C scalar type this layout holds "+
 					"(llvm.md §6b)", k, core.Spell(l), core.ShowSet(u))
@@ -433,4 +441,38 @@ func (tg *Target) FieldLayout(name string) ([]string, []int64, int64, int64, err
 		offs[i] = fl.off
 	}
 	return tg.Layouts[k].Fields, offs, f.size, f.align, nil
+}
+
+// optionPrims registers the loader's primitives an Option leaf of the record
+// rec needs at a C struct (ADR 0164, core/outcell.go): a C string's bytes, NULL
+// at each kind, and NULL's test, the LLVM layer's own `null` and `is_null`
+// typed at the kind.
+func (tg *Target) optionPrims(rec string) {
+	null, ok1 := tg.Prims["llvm.null"]
+	isNull, ok2 := tg.Prims["llvm.is-null"]
+	if !ok1 || !ok2 {
+		return
+	}
+	add := func(p Prim) {
+		if _, have := tg.Prims[p.Name]; !have {
+			tg.Prims[p.Name] = p
+			tg.Names = append(tg.Names, p.Name)
+		}
+	}
+	for _, ty := range core.RecordLeafTypes(rec) {
+		x := core.OptionElem(ty)
+		switch {
+		case x == "":
+		case x == "string":
+			// s ↦ s + 8, the string's bytes (llvm.md §4), a C string's pointer
+			add(Prim{Name: core.CStringBytesName, Args: []string{"string"}, Names: []string{"s"}, Result: "ptr",
+				Kind: "expr", Form: "getelementptr inbounds i8, %1, i64 8", Pure: true})
+			add(Prim{Name: core.NullName("ptr"), Result: "ptr", Kind: "expr", Form: null.Form, Pure: true})
+		default:
+			add(Prim{Name: core.NullName(x), Result: x, Kind: "expr", Form: null.Form, Pure: true})
+			add(Prim{Name: core.IsNullName(x), Args: []string{x}, Names: isNull.Names, Result: "bool",
+				Kind: "expr", Form: isNull.Form, Pure: true})
+		}
+	}
+	sort.Strings(tg.Names)
 }

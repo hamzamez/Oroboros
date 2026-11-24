@@ -1,7 +1,11 @@
 // processthreadsapi.h (ADR 0126): the process's end. UINT → ∅: it ends the
-// process, and never returns (ADR 0090).
+// process, and never returns (ADR 0090). A process's exit code, its _Out_
+// LPDWORD a result (ADR 0131).
 module windows/processthreadsapi {
     use windows/minwindef
+    use windows/winnt
 
     fn ExitProcess(a ∈ minwindef.UINT) (∅) { host expr call ExitProcess stdcall lib "kernel32" }
+    // BOOL GetExitCodeProcess(_In_ HANDLE hProcess, _Out_ LPDWORD lpExitCode)
+    fn GetExitCodeProcess(h ∈ winnt.HANDLE) (code ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetExitCodeProcess(h, &code) stdcall lib "kernel32" }
 }

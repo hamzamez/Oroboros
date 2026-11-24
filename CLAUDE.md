@@ -215,8 +215,11 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
    (ADR 0163, [cstrings](gauntlet/results/cstrings-2026-11-24.md)): a list of C strings is a prefix
    code's concatenation, the field holds the list (`Array((String, String))`), each part
    `nulfree ∧ nonempty`, λ the second homomorphism into (𝔹, ∨), SHFileOperationA's `pFrom` run on
-   both triples; next `Option(String)`; then a nested record by pointer `&f`, an inline array
-   `f[N]`; and **the memory model's decided parts**
+   both triples; ~~`Option(String)`~~ done (ADR 0164, [optfield](gauntlet/results/optfield-2026-11-24.md)):
+   an Option at a pointer field a niche at NULL, the section written and a handle's retraction read,
+   r ∘ s = id, `cmd.exe /c exit 3` through ShellExecuteExA's Options on both triples; next the
+   handle fields still `ptr` (WNDCLASSA, MSG, PRINTDLGA) as `Option(K)`; then a nested record by
+   pointer `&f`, an inline array `f[N]`; and **the memory model's decided parts**
    ([views-finish-research.md](docs/views-finish-research.md)):
    - ~~P3, a handle a host type~~ done ([handle](gauntlet/results/handle-2026-11-20.md), ADR 0146):
      `set HWND = host "HWND__*"`, `==` within a kind, a failed call's handle the declaration's
@@ -626,7 +629,7 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   **Supported** (declared by hand, checked against the host, exercised by a program, ADR 0022):
   `unicode/utf8`, `encoding/hex`, `strconv`, `encoding/binary`'s varints, `math/bits`, `io`'s
   interfaces; **partial and checked**: `os`, `strings`, `io`, `fmt`, `errors`, `io/fs`,
-  `path/filepath`, `time`, `bufio` and its `Reader`, `unicode`; Win32 by header, 78 declarations in 18
+  `path/filepath`, `time`, `bufio` and its `Reader`, `unicode`; Win32 by header, 81 declarations in 18
   headers checked against their prototypes, 8 exempt (ADR 0126, `TestWin32DeclarationsAreTheirPrototypes`,
   2026-11-24). The portable `os` (`lib/os.oro`) runs
   on Go, JavaScript and Java with one output.
@@ -1031,6 +1034,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A program and its target are a colimit over Σ_L: a definition spelled like a representation operator is a fresh symbol (`n#own`), a bare use of one is not bound, `decimal` a prelude name a module may shadow; the target's `▷` stands for what it offers | [0161](docs/decisions/0161-a-program-and-its-target-share-only-the-language.md) |
 | A pattern is a subset of the scrutinee's set and the arms a partition, Dᵢ = Pᵢ ∖ (P₁ ∪ … ∪ Pᵢ₋₁): `_`, a name, a literal, `x ∈ S`, tags and tuples at any depth, a guard; decided by Maranget's usefulness, a dead arm refused, a missing value named; the last arm no test, Dₙ ⊆ Pₙ decided or proven | [0162](docs/decisions/0162-a-pattern-is-a-subset-and-the-arms-a-partition.md) |
 | A list of C strings is a prefix code's concatenation, s₁ 0 ⋯ sₙ 0 0, injective because {s 0 : s ∈ (Σ∖0)⁺} is a prefix code, so each part is `nulfree(s) && nonempty(s)`; `nonempty` is λ, the homomorphism into (𝔹, ∨) true on every generator, decided as ν is (a read of a literal table by its entries); a struct field holds the list, `Array((String, String))` for the open dialog's filter, the empty list NULL's meaning, and a `const char *` field round-trips as the identity; amends 0091 | [0163](docs/decisions/0163-a-list-of-c-strings-is-a-prefix-codes-concatenation.md) |
+| An Option at a pointer field is a niche at NULL: Option(X) = 1 + X with X's encoding never NULL (a string's bytes, a handle), the section s(none) = NULL written and the retraction r(NULL) = none read, r ∘ s = id; an Option(String) is `const char *`, not read back; a leaf the IR reads is its C value; a record's component may be a sum; builds 0136 item 4 and 0146's handle field | [0164](docs/decisions/0164-an-option-at-a-pointer-field-is-a-niche-at-null.md) |
 
 ## Build commands
 

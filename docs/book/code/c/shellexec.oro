@@ -1,0 +1,23 @@
+use win/print
+use windows/shellapi
+use windows/synchapi
+use windows/processthreadsapi
+use windows/handleapi
+
+// SEE_MASK_NOCLOSEPROCESS | SEE_MASK_NOASYNC | SEE_MASK_FLAG_NO_UI, 1344:
+// hand back the started process; nShow 0 starts it hidden
+export fn main() {
+    var e := record { fMask : 1344, hwnd : 'none, lpVerb : 'none, lpFile : "cmd.exe",
+        lpParameters : 'some("/c exit 3"), lpDirectory : 'none, nShow : 0, hProcess : 'none }
+    print.print_int(shellapi.ShellExecuteExA(e))
+    case e.hProcess {
+        'some(h) -> {
+            print.print_int(synchapi.WaitForSingleObject(h, 10000))
+            (code, ok) = processthreadsapi.GetExitCodeProcess(h)
+            ignore(ok)
+            print.print_int(code)
+            ignore(handleapi.CloseHandle(h))
+        }
+        'none -> ignore(print.print_str("no process"))
+    }
+}

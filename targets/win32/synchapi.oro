@@ -28,4 +28,9 @@ module windows/synchapi {
     fn InitOnceExecuteOnce(once ∈ INIT_ONCE inout, f ∈ INIT_ONCE_FN) (r ∈ minwindef.BOOL) {
         host expr call InitOnceExecuteOnce(&once, f, ctx(f), NULL) stdcall lib "kernel32"
     }
+
+    // DWORD WaitForSingleObject(_In_ HANDLE hHandle, _In_ DWORD
+    // dwMilliseconds): WAIT_OBJECT_0, 0, when the object is signalled, a
+    // process when it ends; INFINITE is 2³² − 1.
+    fn WaitForSingleObject(h ∈ winnt.HANDLE, ms ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call WaitForSingleObject stdcall lib "kernel32" }
 }

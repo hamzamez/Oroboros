@@ -331,6 +331,9 @@ A record is a function on its label set. Each rule below is what that sentence m
   and the domain is known statically.
 - **A label is an identifier, never computed** (X4). A label computed at run time would be a dynamic
   index, which forces homogeneity (§3.2): that is a `map`.
+- **A component may be any set**, a variant's included, `record { hwnd ∈ Option(windef.HWND) }`
+  ([ADR 0164](../decisions/0164-an-option-at-a-pointer-field-is-a-niche-at-null.md)): a record is a
+  product, whose factors are sets; a product factor alone is flattened (§4.7).
 
 ### 4.3 Update is override, along paths
 

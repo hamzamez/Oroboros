@@ -25,7 +25,7 @@ state is cross-checked against [spec/j.md](../spec/j.md)'s status table and CLAU
 |---|---|---|
 | [0024](0024-comments-are-erased.md) | documentation as a term, a form the reader keeps beside `sig` | **trigger**: "Nothing is built, because nothing consumes it" (§Decision) |
 | [0081](0081-concurrency-is-typed-processes.md) | concurrency: processes as Mealy machines, crash as an effect, supervisors as handlers | **trigger**: "Nothing is built until a program asks"; §7's six questions and the surface open; measurements M2–M6 are where the build starts |
-| [0136](0136-a-struct-field-is-a-value-and-its-pointer-is-the-layouts.md) | a struct's field as a value: a nested record by pointer `&f`, an inline array `f[N]`, `Option(String)` with NULL its niche (the buffer field `= len(m)` built, tablefield-2026-11-24); the copy's release | **plan**, item 2: built with TinyRetroPad's modules |
+| [0136](0136-a-struct-field-is-a-value-and-its-pointer-is-the-layouts.md) | a struct's field as a value: a nested record by pointer `&f`, an inline array `f[N]` (the buffer field `= len(m)` built, tablefield-2026-11-24; `Option(String)` built by ADR 0164); the copy's release | **plan**, item 2: built with TinyRetroPad's modules |
 
 ## 2. Partly built
 
@@ -65,7 +65,7 @@ and built; what remains is j.md's not-built column.
 | [0096](0096-a-values-storage-is-chosen-by-size-class-and-released-at-its-death.md), [0097](0097-a-table-born-full-takes-a-region-with-no-zero-fill.md), [0100](0100-a-dead-region-serves-a-request-it-fits.md) | the rest of R1: the helpers' strings, a table inside a table, frame slots for a nested loop's first iteration, a token across a branch | **trigger** (input-driven programs on windows) or a **measurement** naming one |
 | [0128](0128-a-record-is-built-whole-and-a-host-struct-is-its-layout.md) | unions and bit-fields | **trigger** |
 | [0129](0129-a-struct-parameter-is-its-prototype.md) | a struct returned by value (the hidden-pointer return); struct by value on Go, the JVM and JavaScript | **trigger**: one Win32 entry point needs it; no host declaration has one |
-| [0146](0146-a-handle-is-a-host-type-and-a-failed-calls-handle-is-its-niche.md) | a struct's handle field as `Option(K)`; GetStdHandle's two sentinels (a two-point niche); pseudo-handles (`HWND_TOPMOST`); the other results' failures | **dependency** on 0136's optional field; the rest **trigger** |
+| [0146](0146-a-handle-is-a-host-type-and-a-failed-calls-handle-is-its-niche.md) | WNDCLASSA's, MSG's and PRINTDLGA's handle fields still `ptr` (an `Option(K)` field built by ADR 0164, each kind to declare); GetStdHandle's two sentinels (a two-point niche); pseudo-handles (`HWND_TOPMOST`); the other results' failures | **plan**: the sweep next; the rest **trigger** |
 | [0163](0163-a-list-of-c-strings-is-a-prefix-codes-concatenation.md) | an empty literal list (`array {}`), its vacuous join not reached through the cell; a literal list folded at compile time | **trigger**: a program passing an empty list; a measurement of the encoding's loop |
 | (no ADR yet) | a table of integers of any size, `Array(Int)` with elements past the word | **plan**, item 6: a research note first, then **hamza** (windows' representation) |
 

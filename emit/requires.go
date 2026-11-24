@@ -827,6 +827,18 @@ func (r *refiner) requireMark(t *core.Term, f *facts) error {
 			fail := requireFail{def: t.Kids[1].Str, param: "where",
 				arg: core.ShowTerm(cond), known: f.known(), raw: raw, cond: cond}
 			fail.why, fail.may = r.literalFalse(cond)
+			// A BINDER NO PROGRAM WROTE is said as what it is, a part of the
+			// list, not by its compiler name (the book's finding 129)
+			if fail.may {
+				for _, c := range conjuncts(cond) {
+					for _, pred := range []string{"nonempty", "nulfree"} {
+						if s, ok := strPredArg(c, pred); ok && s.Kind == core.KName && strings.HasPrefix(s.Name, "#") {
+							fail.arg = strings.ReplaceAll(fail.arg, core.ShowTerm(s), "part")
+							fail.why = strings.ReplaceAll(fail.why, core.ShowTerm(s)+" is read", "each part is read")
+						}
+					}
+				}
+			}
 			*r.requires = append(*r.requires, fail)
 		}
 		// AN ASSERTION JOINS Γ after its point (spec/abstract.md §7):
@@ -1441,6 +1453,13 @@ func (r *refiner) projected(s *core.Term) (*core.Term, bool) {
 	if c, ok := r.projected(v); ok {
 		v = c
 	}
+	// AN `inout` STRUCT'S REFERENCE, let-bound before the call (ADR 0164): its
+	// leaves are the ones written into it
+	if v.Kind == core.KName && !PlantRefUnresolved {
+		if t, ok := r.refTerms[v.Name]; ok {
+			v = t
+		}
+	}
 	if v.Kind != core.KApp || len(v.Kids) < 2 || v.Kids[0].Kind != core.KName {
 		return nil, false
 	}
@@ -1672,3 +1691,7 @@ func (r *refiner) literalFalse(cond *core.Term) (string, bool) {
 	}
 	return "", false
 }
+
+// PlantRefUnresolved leaves a projection of an `inout` struct's reference
+// unresolved: ShellExecuteExA's `where nulfree(e.lpFile)` is then undecided.
+var PlantRefUnresolved bool

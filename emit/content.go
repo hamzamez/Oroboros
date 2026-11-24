@@ -544,9 +544,10 @@ func (r *refiner) assumeTableField(inner *facts, x string, v *core.Term) {
 			}
 		}
 		if r.structRefs == nil {
-			r.structRefs = map[string][]*core.Term{}
+			r.structRefs, r.refTerms = map[string][]*core.Term{}, map[string]*core.Term{}
 		}
 		r.structRefs[x] = leaves
+		r.refTerms[x] = v
 	case v.Op().Name == core.DerefName && len(v.Kids) == 3 && v.Kids[1].Kind == core.KName && v.Kids[2].Kind == core.KInt && !PlantTableFieldLengthLost:
 		leaves := r.structRefs[v.Kids[1].Name]
 		j := int(v.Kids[2].Int)

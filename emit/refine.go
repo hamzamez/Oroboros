@@ -46,6 +46,7 @@ type refiner struct {
 	structRefs                map[string][]*core.Term // a struct reference's leaves, by its name (ADR 0136 item 1)
 	strChoices                map[string][]*core.Term // a name's finitely many values, a literal table's entries (ADR 0163)
 	litTables                 map[string]*core.Term   // a name bound to a literal table, by a let (ADR 0163)
+	refTerms                  map[string]*core.Term   // a name bound to a struct's reference, the whole term (ADR 0164)
 	invKept                   bool
 
 	// mapBinders are the names bound to a map, a build-map's binder and the

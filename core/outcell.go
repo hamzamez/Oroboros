@@ -239,6 +239,8 @@ func (c *cellTr) translateCall(call *Term, d CellDecl, k *Term, inLoop bool, car
 			for j, lf := range recordLeaves("", rec, nil) {
 				v := lf.read(a)
 				switch {
+				case OptionElem(lf.ty) != "":
+					v = c.optionSection(v, lf)
 				case IsCStringList(lf.ty):
 					v = c.cstringList(v, lf)
 				case ArrayElem(lf.ty) != "" && !PlantTableFieldUncopied:
@@ -316,7 +318,7 @@ func (c *cellTr) translateCall(call *Term, d CellDecl, k *Term, inLoop bool, car
 			out := make([]*Term, len(at))
 			for j, i := range at {
 				if st, rec := d.structAt(i); st != "" {
-					out[j] = derefStruct(vs[i], rec, written[i])
+					out[j] = derefStruct(vs[i], rec, written[i], c.fresh)
 					continue
 				}
 				out[j] = App(Name(DerefName), vs[i])
@@ -408,7 +410,7 @@ var PlantTableFieldUncopied bool
 // passes as `const char *`, a String or a list of them, is the value written,
 // read off before, the cell before the call: const is the host's promise not
 // to write through it, so the round trip is the identity there (ADR 0163).
-func derefStruct(r *Term, ty string, before *Term) *Term {
+func derefStruct(r *Term, ty string, before *Term, fresh func() string) *Term {
 	j := 0
 	var build func(ty string, path []string) *Term
 	build = func(ty string, path []string) *Term {
@@ -420,9 +422,12 @@ func derefStruct(r *Term, ty string, before *Term) *Term {
 				kids = append(kids, build(ct, p))
 				continue
 			}
-			if (ct == "string" || IsCStringList(ct)) && before != nil && !PlantConstFieldReadBack {
+			switch x := OptionElem(ct); {
+			case (ct == "string" || x == "string" || IsCStringList(ct)) && before != nil && !PlantConstFieldReadBack:
 				kids = append(kids, leaf{path: p}.read(before))
-			} else {
+			case x != "":
+				kids = append(kids, optionRetraction(App(Name(DerefName), r, Int(int64(j))), x, fresh))
+			default:
 				kids = append(kids, App(Name(DerefName), r, Int(int64(j))))
 			}
 			j++
@@ -542,3 +547,89 @@ func (d CellDecl) fillOuts(call *Term) *Term {
 // before ADR 0131: GetClientRect(w) is then a call of too few arguments
 // (TestAnOutParameterIsAResult).
 var PlantOutsUnfilled bool
+
+// OptionElem is X where ty is Option(X), or "".
+func OptionElem(ty string) string {
+	if strings.HasPrefix(ty, "option(") && strings.HasSuffix(ty, ")") {
+		return ty[len("option(") : len(ty)-1]
+	}
+	return ""
+}
+
+// AN OPTION AT A POINTER FIELD IS A NICHE AT NULL (ADR 0164). Option(X) is
+// 1 + X, and where X's C encoding is a pointer that is never NULL (a C
+// string's bytes, s + 8; a handle, whose failure is NULL by its declaration's
+// niche, ADR 0146) the encoding extends to 1 + X by none ↦ NULL: the section
+// s(none) = NULL, s(some(x)) = x's pointer, and the retraction r(NULL) =
+// none, r(p) = some(p), with r ∘ s = id exactly because NULL is no x's
+// encoding. A `const char *` is never read back, so an Option(String) field
+// takes s alone; a handle the host writes takes r after the call.
+//
+// The loader's primitives, a `#` keeping them from a program: the C string's
+// bytes, NULL at a kind, and NULL's test at a kind (emit/layout.go).
+const CStringBytesName = "#cstr-bytes"
+
+// NullName is NULL typed at the kind k, `ptr` for a string's pointer.
+func NullName(k string) string { return "#null:" + strings.ReplaceAll(k, ".", ":") }
+
+// IsNullName is the test of a kind's value against NULL.
+func IsNullName(k string) string { return "#null?:" + strings.ReplaceAll(k, ".", ":") }
+
+// optionSection is s on a struct cell's Option leaf: the C value, a pointer.
+func (c *cellTr) optionSection(v *Term, lf leaf) *Term {
+	x := OptionElem(lf.ty)
+	t, p := c.fresh(), c.fresh()
+	var some, none *Term
+	if x == "string" {
+		some = App(Name(CStringBytesName), Name(p))
+		if !PlantOptionStringUnclaimed {
+			some = &Term{Kind: KApp, Kids: []*Term{Name(RequireWhereName), Str(strings.Join(lf.path, ".")),
+				App(Name("nulfree"), Name(p)), some}}
+		}
+		none = App(Name(NullName("ptr")))
+	} else {
+		some, none = Name(p), App(Name(NullName(x)))
+	}
+	if PlantOptionNoneNotNull {
+		none = some
+	}
+	body := App(Name("if"), App(Name("="), Name(t), Name("some#tag")), some, none)
+	return App(v, Fn([]string{t, p}, body))
+}
+
+// optionRetraction is r on a struct cell's Option leaf read back: NULL is
+// none, any other pointer some of it.
+func optionRetraction(read *Term, x string, fresh func() string) *Term {
+	h := fresh()
+	test := App(Name(IsNullName(x)), Name(h))
+	if PlantOptionReadSome {
+		test = Bool(false)
+	}
+	return App(Fn([]string{h}, App(Name("if"), test, Name("none"), App(Name("some"), Name(h)))), read)
+}
+
+// PlantOptionStringUnclaimed passes some(s) with no claim that s is NUL-free.
+var PlantOptionStringUnclaimed bool
+
+// PlantOptionNoneNotNull encodes none as some's term, the slot's unset value,
+// where it is NULL: ShellExecuteExA then reads a directory it was not given.
+var PlantOptionNoneNotNull bool
+
+// PlantOptionReadSome reads a handle field back as some whatever it holds: the
+// retraction without its niche, so a NULL the host left is a handle.
+var PlantOptionReadSome bool
+
+// CLeafType is the set a struct cell's leaf holds in the region, its C value:
+// for Option(X) the section's pointer, X for a kind and `ptr` for a string
+// (ADR 0164); a list of C strings its String; any other leaf its record set.
+func CLeafType(ty string) string {
+	switch x := OptionElem(ty); {
+	case x == "string":
+		return "ptr"
+	case x != "":
+		return x
+	case IsCStringList(ty):
+		return "string"
+	}
+	return ty
+}

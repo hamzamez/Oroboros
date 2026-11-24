@@ -1104,7 +1104,10 @@ point too, found eleven, four fixed:
      program can name (core/jrecord.go), and its advice is a binder's claim, `b ∈ S = e`, where the
      claim is the layout's. The verdict is right; the message is finding 110's other half, a term a
      message quotes shown as the reducer left it. Found writing §19.5's buffer field (2026-11-24,
-     [tablefield](../../gauntlet/results/tablefield-2026-11-24.md)). **Open.**
+     [tablefield](../../gauntlet/results/tablefield-2026-11-24.md)). Met again writing §19.5's filter:
+     a list part's binder, `#s4`, became `#s8` when the Options took fresh names, and the chapter's
+     text broke. **Settled for a list's parts** ([optfield](../../gauntlet/results/optfield-2026-11-24.md)):
+     a binder no program wrote is said as "part"; the record literal's `#rc8#a` **open**.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

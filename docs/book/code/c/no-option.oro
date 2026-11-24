@@ -1,0 +1,8 @@
+use win/print
+use windows/shellapi
+
+export fn main() {
+    var e := record { fMask : 1344, hwnd : 'none, lpVerb : 'none, lpFile : "cmd.exe",
+        lpParameters : 'some("/c exit 3\u{0}rm -rf"), lpDirectory : 'none, nShow : 0, hProcess : 'none }
+    print.print_int(shellapi.ShellExecuteExA(e))
+}

@@ -5,7 +5,9 @@ Status: Accepted (hamza, 2026-11-19: "let's try to derive it from our memory mod
 lands"; the derivation decides it, CLAUDE.md's rule). Settles TinyRetroPad's four remaining struct
 walls (assessment-2026-11-18 §4), extends [ADR 0128](0128-a-record-is-built-whole-and-a-host-struct-is-its-layout.md)'s
 layout and [ADR 0131](0131-an-out-parameter-is-a-result.md)'s C notation to it. **Item 1 built**
-(2026-11-24, [tablefield](../../gauntlet/results/tablefield-2026-11-24.md)); items 2–4 with
+(2026-11-24, [tablefield](../../gauntlet/results/tablefield-2026-11-24.md)); **item 4 built** by
+[ADR 0164](0164-an-option-at-a-pointer-field-is-a-niche-at-null.md) (2026-11-24,
+[optfield](../../gauntlet/results/optfield-2026-11-24.md)), a handle's Option with it; items 2–3 with
 TinyRetroPad's modules (plan item 2).
 
 ## Context

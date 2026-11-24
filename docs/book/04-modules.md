@@ -19,7 +19,7 @@ go run ./cmd/oro -j -target=tutorial docs/book/code/area.oro
 Two targets appear: `tutorial`, from chapters 2 and 3, and `tutorial-native`, which is the same
 target with one more declaration; §4.10 is what that declaration does. A file named `no-…` is
 meant to be refused. `go run docs/book/check.go docs/book/04-modules.md` re-runs every block.
-Checked 2026-11-23.
+Checked 2026-11-24.
 
 ---
 
@@ -212,7 +212,8 @@ export fn run(u, v) { geometry.area(u, v) }
 oro: docs/book/code/no-import.oro: run: geometry is not imported: add `use geometry` or `use PATH as geometry`
 ```
 
-And one local name for two modules is the one naming conflict the system can produce:
+And one local name for two modules is one of the two naming conflicts the system can produce (the
+other, one path naming two modules, is at the end of §4.6):
 
 <!-- file docs/book/code/no-clash.oro -->
 ```go
@@ -339,7 +340,7 @@ when you run it directly; then it has no `export`, and nothing to print.
 
 | | entry file | library file |
 |---|---|---|
-| found by | being named | its path, from the entry file's directory, then on the search path (`lib/`, or what `-path` names, chapter 0 §0.6) |
+| found by | being named | its path, from the entry file's directory, then on the search path (`lib/`, or what `-path` names, chapter 0 §0.6); or as a block of its parent's file (§4.6) |
 | its `export`s | the program's entry points | not the program's |
 | `export fn main()` | where a built program starts | ignored |
 
@@ -481,8 +482,8 @@ top.both =
 fn(n) { h(n * n, n + n) }
 ```
 
-That is the whole benefit of qualified names, and it is why §4.3's alias clash is the only naming
-conflict between modules there is.
+That is the whole benefit of qualified names, and it is why the naming conflicts between modules
+are only two: §4.3's alias clash, and one path naming two modules, below.
 
 **A block in a library file is a child of the file.** A file reached by `use` is the module its path
 names, and a block inside it is that module's child: `module inner { … }` in `holder.oro` is the

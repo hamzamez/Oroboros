@@ -23,7 +23,7 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | | **I. How a program is reduced** | | |
 | 2 | [`fn`](02-fn.md) | β; reduction is compilation | J; 68 blocks checked 2026-11-23 |
 | 3 | [Definitions](03-def.md) | δ; a name is an abbreviation | J; 85 blocks checked 2026-11-23 |
-| 4 | [Modules](04-modules.md) | where a name lives; the target can supply it | J; 60 blocks checked 2026-11-23 |
+| 4 | [Modules](04-modules.md) | where a name lives; the target can supply it | J; 72 blocks checked 2026-11-24 |
 | 5 | [Choice](05-choice.md) | `Bool`, `if`, guards; a known condition keeps one branch | J; 54 blocks checked 2026-11-23 |
 | 6 | [Effects](06-effects.md) | what β may not drop, copy or move; a statement is a binding nobody reads | J; 40 blocks checked 2026-11-23 |
 | | **II. What a program computes with** | | |
@@ -1084,7 +1084,9 @@ point too, found eleven, four fixed:
      no header; with only a block, a message about load order. Found auditing chapter 4 (hamza,
      2026-11-23: "make sure it is up to date"). **Fixed**: one refusal, by the block, naming the
      repair (*put inner in a file of its own, inner.oro, and `use` it*); §4.6 shows it, and
-     chapter 0 §0.6 says a module path is from the entry file's directory.
+     chapter 0 §0.6 says a module path is from the entry file's directory. **Superseded** (2026-11-24,
+     ADR 0166, [childmod](../../gauntlet/results/childmod-2026-11-24.md)): a library's block is the
+     file's child, `use holder/inner`, the refusal's load-order hazard removed by the path.
 126. **A program's definition was captured by the target's representation operator: a wrong
      answer.** `fn big_of(x) { x + 1 }` then `decimal(big_of(5))` printed 5 on Go, the target's
      inclusion used in place of the definition, with only a note; on windows a kept `big_mod` crashed

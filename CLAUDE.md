@@ -115,7 +115,13 @@ pair's seed, an entry point's parameters included; ~~membership as a test~~ (ADR
 store~~ (ADR 0119's defect, [crashstore](gauntlet/results/crashstore-2026-11-24.md)): k ∘ h = h at an
 application's head, a crash every component of an exit; ~~finding 128~~
 ([never](gauntlet/results/never-2026-11-24.md)): a statement that never completes has the fact ⊥, the
-empty join. **The plan in force** (hamza, 2026-11-20: "yes, reorder", the logic first, since
+empty join. **The plan of [assessment-2026-11-24b](docs/assessment-2026-11-24b.md) §5** (hamza,
+2026-11-24: "plan approved, go ahead"), in order: 1. ~~`lld-link`~~ done (ADR 0167,
+[lldlink](gauntlet/results/lldlink-2026-11-24.md)); 2. a `-timing` run on a quiet machine, owed by
+five results (hamza's to schedule); 3. TinyRetroPad's LoadStartupFile, with GetOpenFileNameA's
+`ensure` (L5) and the C string from Win32 into a `String`; 4. the table field's copy released, a move
+into the cell and back; 5. the import libraries from the program's own declarations (item 2′'s second
+step); 6. the plan in force's items 3, 4 and 6. **The plan in force** (hamza, 2026-11-20: "yes, reorder", the logic first, since
 TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in order:
 0. ~~**the check, shortened**~~ done ([checktime](gauntlet/results/checktime-2026-11-21.md)): the
    compiler step a schedule, its 926 tests by measured weight onto `-testprocs` processes by Graham's
@@ -240,11 +246,10 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
    programs. we can still use for the work because we need to cover the entire windows api
    eventually, and having the sdk on the machine helps I suppose. add to the plan."), an ADR
    amending ADR 0122's toolchain, in two steps:
-   - **`lld-link` for MSVC's `link`**, the build script's `vcvars` search dropped: measured on both
-     triples, the same output and the UTF-8 manifest embedded, 5,632 → 5,120 bytes on x86_64 and
-     7,680 on i686 either way; a windows build 2,070–2,116 ms with `vcvars` against 201–247 ms
-     (clang alone 124), the `vswhere` line in every build gone. The SDK's `um\x64` or `um\x86`
-     its library path until the next step;
+   - ~~**`lld-link` for MSVC's `link`**~~ done (ADR 0167,
+     [lldlink](gauntlet/results/lldlink-2026-11-24.md)): the toolchain a function of the triple, no
+     environment entered; a build's script 1.8–2.0 s → 0.12–0.25 s, every program's output the same,
+     the manifest embedded; the SDK's `um\x64` or `um\x86` its library path until the next step;
    - **the import libraries from the program's own declarations**: each declaration states its
      DLL and its symbol (stdcall's `@N` on i686), so a `.def` per DLL and `llvm-dlltool` make the
      import library the link reads, and compiling a windows program needs only LLVM. The SDK
@@ -1059,6 +1064,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | An Option at a pointer field is a niche at NULL: Option(X) = 1 + X with X's encoding never NULL (a string's bytes, a handle), the section s(none) = NULL written and the retraction r(NULL) = none read, r ∘ s = id; an Option(String) is `const char *`, not read back; a leaf the IR reads is its C value; a record's component may be a sum; builds 0136 item 4 and 0146's handle field | [0164](docs/decisions/0164-an-option-at-a-pointer-field-is-a-niche-at-null.md) |
 | A sum at a definition's parameter is reduced away, its set a claim at each call (ADR 0154); only an entry point is a boundary, where its sum parameter stays refused, the tag and slots curried its representation, not built; `Option(X)` a set where X is | [0165](docs/decisions/0165-a-sum-at-a-definitions-parameter-is-reduced-away.md) |
 | A block in a library file P is its child P/X, paths a tree and a file a node of it, reached by `use P/X` whatever else is loaded; a path names one module, a file P/X.oro beside a block X of P.oro refused; the entry file's blocks absolute | [0166](docs/decisions/0166-a-block-in-a-library-file-is-its-child.md) |
+| The windows toolchain is a function of the triple: `clang --target=t` and LLVM's `lld-link`, the library path the SDK's `um\arch` for the ISA, no compiler's environment entered; amends 0122 | [0167](docs/decisions/0167-the-windows-toolchain-is-a-function-of-the-triple.md) |
 
 ## Build commands
 
@@ -1081,7 +1087,9 @@ cd gauntlet/go && go test -bench='TreeGen|TreeFlat$' -benchtime=20000x -count=5 
 - `gauntlet/go`, `gauntlet/js`, `gauntlet/java` and `experiments/legibility` are separate modules: `cd`
   into them first. `gauntlet/fmt/*.go` are `//go:build ignore` scripts run with `go run`.
 - LLVM 23.1.4, the official release, is installed at `%LOCALAPPDATA%\Programs\LLVM` (2026-10-27);
-  MSVC 2022 Community supplies `link`, `vcvars64.bat` and `vcvars32.bat`.
+  it supplies `clang`, `lld-link` and `llvm-dlltool`, and a windows build reads the Windows SDK's
+  import libraries (ADR 0167). MSVC 2022 Community is for the gauntlet's C references
+  (`gauntlet/windows/*.bat`) and the survey's prototype checks, not a program's build.
 - On Windows, Git Bash's `/tmp` is not visible to native tools: use the session scratchpad. A heredoc
   eats backslashes: write a script containing `\n` with the Write tool, not through bash.
 - **Line endings are LF** (`.gitattributes`); the four Windows scripts are CRLF and the emission baseline

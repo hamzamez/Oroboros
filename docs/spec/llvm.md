@@ -73,10 +73,11 @@ defined without itself: compiled, it calls none of its symbols.
 
 `lib/win/print.oro` prints integers and strings in the language's own operators over a byte table.
 
-The build compiles with `clang -O2 -c` and links with MSVC's `link`, the libraries of the link line,
-and `-entry:main`. **The program's manifest declares UTF-8 its code page**
-(`<activeCodePage>UTF-8</activeCodePage>`, Windows 10 1903 and later), embedded by `link
-/MANIFEST:EMBED`: Win32's `A` functions read their bytes in the process's code page, so with it a
+The build compiles with `clang --target=t -O2 -c` and links with LLVM's `lld-link`, the libraries of
+the link line from the Windows SDK's `um` directory for the triple's ISA, and `-entry:main`: the
+toolchain is a function of the triple, no compiler's environment entered (ADR 0167). **The program's manifest declares UTF-8 its code page**
+(`<activeCodePage>UTF-8</activeCodePage>`, Windows 10 1903 and later), embedded by `lld-link
+-manifest:embed`: Win32's `A` functions read their bytes in the process's code page, so with it a
 string's bytes are the text the language means, and without it `CreateFileA("tést.txt")` named a file
 `tÃ©st.txt` (code page 1252, mastretire-2026-11-03). The language's strings are UTF-8 (strings.md),
 and this makes the identity s ↦ s + 8 the `A` functions' encoding on every string without a NUL. No C runtime is linked unless a primitive names one, and

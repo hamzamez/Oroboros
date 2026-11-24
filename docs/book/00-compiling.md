@@ -23,8 +23,8 @@ host's own tools, since a target's output is that host's source and the host com
 | `go` | a Go file | `go build` | Go |
 | `js` | an ES module (`.mjs`) | `node` | Node.js |
 | `java` | a Java class | `javac`, `java` | a JDK |
-| `windows` | LLVM IR (`.ll`) for x86-64 | `clang`, `link` | LLVM, and MSVC's linker |
-| `windows32` | LLVM IR for i686 | `clang`, `link` | the same |
+| `windows` | LLVM IR (`.ll`) for x86-64 | `clang`, `lld-link` | LLVM, and the Windows SDK's import libraries |
+| `windows32` | LLVM IR for i686 | `clang`, `lld-link` | the same |
 | `tutorial` | nothing | `oro` alone | nothing more |
 
 You need Go for anything, and the others only for the targets you build. Check what you have:
@@ -301,7 +301,7 @@ define i64 @compile_twice_plus(i64 range(i64 0, 101) %v0) #0 {
 `range(i64 0, 101)` is the proof from stage 6 handed to LLVM, so its optimizer may use it too.
 
 **8. The host's own compiler.** `build` hands the printed source to `go build`, to `javac`, to
-`clang` and `link`, or, for JavaScript, writes the module `node` will run. Nothing of the language's
+`clang` and `lld-link`, or, for JavaScript, writes the module `node` will run. Nothing of the language's
 is left at run time: no runtime library, no garbage collector of its own.
 
 ## 0.4 Targets

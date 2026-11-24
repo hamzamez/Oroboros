@@ -160,7 +160,19 @@ that only a comparison reads, past 2⁵³, compiles (the book's finding 117,
 [seed](gauntlet/results/seed-2026-11-24.md)); `x ∈ 0..9` in a computation is a test, the set's
 characteristic function ([member](gauntlet/results/member-2026-11-24.md)).
 
-**The plan in force** (hamza, 2026-11-20), in order. Ahead of it, **the check shortened**, done
+**The plan of the latest assessment** (approved 2026-11-24), in order:
+1. **Windows programs linked by LLVM's linker**, **done** (2026-11-24,
+   [lldlink](gauntlet/results/lldlink-2026-11-24.md)): a build about ten times faster, and Visual
+   Studio no longer needed to compile one.
+2. **A timing run on a quiet machine**, which five results owe.
+3. **TinyRetroPad's next module**, opening the file the dialog chose: Windows' promise that the
+   path it wrote ends in a 0, and its text taken into the language's strings.
+4. **The copy a struct's buffer field makes, released** after the call (today one is kept per call).
+5. **The import libraries made from the program's own declarations**, so compiling a Windows
+   program needs only LLVM.
+6. Then items 3, 4 and 6 of the plan below.
+
+**The plan in force before it** (hamza, 2026-11-20), in order. Ahead of it, **the check shortened**, done
 (2026-11-21, [checktime](gauntlet/results/checktime-2026-11-21.md)): the compiler's own tests
 scheduled across processes by their measured times, and a change accepted from a passing run of the
 same tree rather than a second run, a full run 62 → 14–15 minutes and an accept after it under 3.
@@ -195,7 +207,8 @@ otherwise, so a program every other platform compiles compiles there too (done 2
    two parts of one buffer lent at once, where they are proven apart; memory Windows keeps past a
    call, the mode `kept` (TinyRetroPad's find and replace).
 2′. **Windows programs built with LLVM alone** (added 2026-11-24): LLVM's linker for Microsoft's,
-   a build about ten times faster (2.1 s to 0.2 s), and then the import libraries made from the
+   a build about ten times faster (2.1 s to 0.2 s), **done** (2026-11-24,
+   [lldlink](gauntlet/results/lldlink-2026-11-24.md)), and then the import libraries made from the
    program's own declarations, so compiling a Windows program needs neither Visual Studio nor the
    Windows SDK. The SDK stays on the development machine, where the declarations are checked
    against it.
@@ -261,7 +274,8 @@ it. **The standing measure** is Windows faster than Go, the gap work owed.
 You need Go 1.26 or newer (checked with 1.27). For the other platforms:
 - Node (checked with 26), which runs the JavaScript output in the tests;
 - a JDK (checked with 17), and for Android the SDK's `d8` and an emulator or a device;
-- for Windows, Visual Studio's C++ tools (for `link`) and LLVM's `clang` (checked with 23.1).
+- for Windows, LLVM's `clang` and `lld-link` (checked with 23.1) and the Windows SDK's import
+  libraries; Visual Studio is not needed.
 
 Commands are one per line and a built program is named `.exe`, so they run unchanged in bash, zsh
 and PowerShell. (Windows runs nothing without the extension; Linux and macOS do not mind it.)

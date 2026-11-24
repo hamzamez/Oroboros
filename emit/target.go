@@ -4512,7 +4512,7 @@ func (tg *Target) WriteProgram(dir, code, entry string) error {
 
 	case "windows", "windows32":
 		// One module and one batch file: clang compiles the module
-		// (docs/spec/llvm.md §2) and MSVC's link links it with no C runtime. The
+		// (docs/spec/llvm.md §2) and LLVM's lld-link links it with no C runtime. The
 		// batch file exists because Build is split on whitespace and run without
 		// a shell, and the Windows toolchains live under paths with spaces in
 		// them (windows-target.md 6), so discovery moves into the script.
@@ -4534,29 +4534,38 @@ func (tg *Target) WriteProgram(dir, code, entry string) error {
 				return err
 			}
 		}
-		return os.WriteFile(filepath.Join(dir, "build.bat"), []byte(buildScript(tg.Triple, tg.Link, LLVMLibs, runtime)), 0o644)
+		script, err := buildScript(tg.Triple, tg.Link, LLVMLibs, runtime)
+		if err != nil {
+			return fmt.Errorf("target %s: %w", tg.Name, err)
+		}
+		return os.WriteFile(filepath.Join(dir, "build.bat"), []byte(script), 0o644)
 	}
 	return fmt.Errorf("target %q has no program layout", tg.Name)
 }
 
-// buildBat finds MSVC's link and clang, then runs them: clang where the official
-// LLVM release installs it, or else on PATH.
+// buildBat finds LLVM's clang and lld-link, then runs them: where the official
+// LLVM release installs them, or else on PATH. The toolchain is a function of
+// the triple (ADR 0167): clang is told it, lld-link reads the machine off the
+// objects, and the one thing found on the machine is the import libraries,
+// the SDK's um directory for the ISA's architecture, the newest version that
+// has kernel32.lib. No compiler's environment is entered: nothing of MSVC's
+// is linked, since the program links no C runtime (llvm.md §2).
 const buildBat = `@echo off
 setlocal enabledelayedexpansion
-set "VCV="
-for %%p in ("%ProgramFiles%\Microsoft Visual Studio" "%ProgramFiles(x86)%\Microsoft Visual Studio") do (
-  for /d %%v in ("%%~p\*") do (
-    for /d %%e in ("%%~v\*") do (
-      if exist "%%~e\VC\Auxiliary\Build\{{VCVARS}}" set "VCV=%%~e\VC\Auxiliary\Build\{{VCVARS}}"
-    )
+set "LLVM=%LOCALAPPDATA%\Programs\LLVM\bin"
+set "CLANG=!LLVM!\clang.exe"
+if not exist "!CLANG!" set "CLANG=clang"
+set "LLD=!LLVM!\lld-link.exe"
+if not exist "!LLD!" set "LLD=lld-link"
+set "UM="
+for %%k in ("%ProgramFiles(x86)%\Windows Kits\10\Lib" "%ProgramFiles%\Windows Kits\10\Lib") do (
+  for /d %%v in ("%%~k\*") do (
+    if exist "%%~v\um\{{ARCH}}\kernel32.lib" set "UM=%%~v\um\{{ARCH}}"
   )
 )
-if not defined VCV (echo build.bat: no MSVC toolchain with link was found & exit /b 1)
-set "CLANG=%LOCALAPPDATA%\Programs\LLVM\bin\clang.exe"
-if not exist "!CLANG!" set "CLANG=clang"
-call "!VCV!" >nul || exit /b 1
+if not defined UM (echo build.bat: no Windows SDK import libraries for {{ARCH}} were found & exit /b 1)
 "!CLANG!" --target={{TRIPLE}} -O2 -Wno-override-module -c -o main.obj main.ll || exit /b 1
-{{RUNTIME}}link -nologo -subsystem:console -entry:main -manifest:embed -manifestinput:main.manifest main.obj {{OBJS}}{{LIBS}} -out:main.exe || exit /b 1
+{{RUNTIME}}"!LLD!" -nologo -subsystem:console -entry:main -manifest:embed -manifestinput:main.manifest "-libpath:!UM!" main.obj {{OBJS}}{{LIBS}} -out:main.exe || exit /b 1
 `
 
 // Manifest declares UTF-8 the process's code page (llvm.md §2): Win32's `A`
@@ -4581,13 +4590,13 @@ const Manifest = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 // Windows library names are case-insensitive, so presence is decided on the
 // lowercase spelling; the declared spelling is what is written.
 //
-// THE TOOLCHAIN IS THE TRIPLE'S (ADR 0122 item 6): MSVC's environment for its
-// architecture, vcvars32 for i686 and vcvars64 otherwise, and clang told the
-// triple, since its default target overrides the module's own (the warning
-// -Wno-override-module silences; triple-research §2 item 1).
+// THE TOOLCHAIN IS A FUNCTION OF THE TRIPLE (ADR 0167, amending ADR 0122 item
+// 6): clang told the triple, since its default target overrides the module's
+// own (the warning -Wno-override-module silences; triple-research §2 item 1),
+// and the import libraries the SDK's for the ISA's architecture, SDKArch.
 //
 // A RUNTIME (ADR 0123) is compiled by the same clang and linked first.
-func buildScript(triple string, link []string, used map[string]bool, runtime bool) string {
+func buildScript(triple string, link []string, used map[string]bool, runtime bool) (string, error) {
 	var libs []string
 	have := map[string]bool{}
 	for _, l := range link {
@@ -4607,12 +4616,12 @@ func buildScript(triple string, link []string, used map[string]bool, runtime boo
 	for _, l := range extra {
 		libs = append(libs, l+".lib")
 	}
-	vcvars := "vcvars64.bat"
-	if strings.HasPrefix(triple, "i686") || strings.HasPrefix(triple, "i386") {
-		vcvars = "vcvars32.bat"
-	}
 	if triple == "" {
 		triple = "x86_64-pc-windows-msvc"
+	}
+	arch, err := SDKArch(triple)
+	if err != nil {
+		return "", err
 	}
 	s := strings.Replace(buildBat, "{{LIBS}}", strings.Join(libs, " "), 1)
 	rt, objs := "", ""
@@ -4622,8 +4631,25 @@ func buildScript(triple string, link []string, used map[string]bool, runtime boo
 	}
 	s = strings.Replace(s, "{{RUNTIME}}", rt, 1)
 	s = strings.Replace(s, "{{OBJS}}", objs, 1)
-	s = strings.ReplaceAll(s, "{{VCVARS}}", vcvars)
-	return strings.ReplaceAll(s, "{{TRIPLE}}", triple)
+	s = strings.ReplaceAll(s, "{{ARCH}}", arch)
+	return strings.ReplaceAll(s, "{{TRIPLE}}", triple), nil
+}
+
+// SDKArch is the SDK's name for a triple's ISA, the directory its import
+// libraries are under: a function of the triple's first component, as
+// DigitBits is. A triple whose ISA it does not know has no libraries, and its
+// build is refused rather than linked against another ISA's.
+func SDKArch(triple string) (string, error) {
+	isa, _, _ := strings.Cut(triple, "-")
+	switch isa {
+	case "x86_64":
+		return "x64", nil
+	case "i686", "i386":
+		return "x86", nil
+	case "aarch64":
+		return "arm64", nil
+	}
+	return "", fmt.Errorf("the triple %q names an ISA whose import libraries are not known (ADR 0167)", triple)
 }
 
 // DigitBits is the bits of K(ℕ*)'s digit on this target (ADR 0124): the

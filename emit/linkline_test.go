@@ -16,8 +16,11 @@ func TestALinkLineWithNoLibsIsTheOldConstant(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	const old = "link -nologo -subsystem:console -entry:main -manifest:embed -manifestinput:main.manifest main.obj kernel32.lib -out:main.exe || exit /b 1"
-	got := buildScript(tg.Triple, tg.Link, map[string]bool{}, false)
+	const old = `"!LLD!" -nologo -subsystem:console -entry:main -manifest:embed -manifestinput:main.manifest "-libpath:!UM!" main.obj kernel32.lib -out:main.exe || exit /b 1`
+	got, err := buildScript(tg.Triple, tg.Link, map[string]bool{}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if !strings.Contains(got, old+"\n") {
 		t.Fatalf("a program using no lib does not get the target's own link line:\n%s", got)
 	}
@@ -32,16 +35,42 @@ func TestALinkLineWithNoLibsIsTheOldConstant(t *testing.T) {
 func TestUsedLibrariesJoinTheLineSortedAndOnce(t *testing.T) {
 	link := []string{"kernel32", "msvcrt"}
 	used := map[string]bool{"user32": true, "advapi32": true, "KERNEL32": true}
-	got := buildScript("", link, used, false)
+	got, _ := buildScript("", link, used, false)
 	want := "main.obj kernel32.lib msvcrt.lib advapi32.lib user32.lib -out:main.exe"
 	if !strings.Contains(got, want) {
 		t.Fatalf("want %q in:\n%s", want, got)
 	}
 	// And it is a function of its input: map order must not reach the output.
 	for i := 0; i < 20; i++ {
-		if buildScript("", link, used, false) != got {
+		if again, _ := buildScript("", link, used, false); again != got {
 			t.Fatal("two calls with the same input built different scripts")
 		}
+	}
+}
+
+// THE TOOLCHAIN IS A FUNCTION OF THE TRIPLE (ADR 0167): each windows member's
+// script names its ISA's import libraries and no compiler's environment, and a
+// triple whose ISA has none is refused, not linked against another's.
+func TestTheToolchainIsAFunctionOfTheTriple(t *testing.T) {
+	for _, c := range []struct{ dir, arch string }{{"../targets/windows", "x64"}, {"../targets/windows32", "x86"}} {
+		tg, err := LoadTarget(c.dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := buildScript(tg.Triple, tg.Link, map[string]bool{}, tg.Runtime != "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(got, `\um\`+c.arch+`\kernel32.lib`) || !strings.Contains(got, "--target="+tg.Triple+" ") {
+			t.Fatalf("%s: the script does not name %s's libraries and its triple:\n%s", c.dir, c.arch, got)
+		}
+		if strings.Contains(strings.ToLower(got), "vcvars") || strings.Contains(got, "Visual Studio") {
+			t.Fatalf("%s: the script still enters MSVC's environment:\n%s", c.dir, got)
+		}
+	}
+	if _, err := buildScript("riscv64-unknown-windows", []string{"kernel32"}, nil, false); err == nil ||
+		!strings.Contains(err.Error(), "ADR 0167") {
+		t.Fatalf("a triple with no known libraries was built: %v", err)
 	}
 }
 

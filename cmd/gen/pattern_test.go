@@ -20,6 +20,11 @@ func TestAPatternsRefusals(t *testing.T) {
 		{"a string", "export fn f(n ∈ 0..100) (Int) {\n    case n {\n        \"x\" -> 1\n        else -> 2\n    }\n}\n", "is no literal pattern"},
 		{"an expression", "export fn f(n ∈ 0..100) (Int) {\n    case n {\n        n + 1 -> 1\n        else -> 2\n    }\n}\n", "is no pattern"},
 		{"integers and Booleans", "export fn f(n ∈ 0..100) (Int) {\n    case n {\n        1 -> 1\n        true -> 2\n        else -> 3\n    }\n}\n", "do not mix"},
+		{"a product the arms do not cover", "export fn f(n ∈ 0..1000) (Int) {\n    case (n % 2, n % 3) {\n        (0, 0) -> 1\n        (0, 1) -> 2\n        (1, 0) -> 4\n        (1, 1) -> 5\n        (1, 2) -> 6\n    }\n}\n", "part 1 == 1 && part 2 == 2 does not follow"},
+		{"a box the arms above cover", "export fn f(a ∈ 0..9, b ∈ 0..9) (Int) {\n    case (a, b) {\n        (0, _) -> 1\n        (_, 0) -> 2\n        (0, 0) -> 3\n        _ -> 4\n    }\n}\n", "the arm (0, 0) can never be chosen"},
+		{"`else` after a full product", "export fn f(p ∈ Bool, q ∈ Bool) (1..4) {\n    case (p, q) {\n        (true, _) -> 1\n        (false, _) -> 2\n        else -> 3\n    }\n}\n", "`else` is dead code"},
+		{"two arities", "export fn f(a ∈ 0..9, b ∈ 0..9) (Int) {\n    case (a, b) {\n        (0, 0) -> 1\n        (x, y, z) -> 2\n    }\n}\n", "one case takes one tuple apart"},
+		{"a tag in a tuple", "export fn f(a ∈ 0..9) (Int) {\n    case ('some(a), a) {\n        ('some(0), 0) -> 1\n        else -> 2\n    }\n}\n", "a tag inside a tuple pattern"},
 		{"a last arm that jumps, unproven here", "export fn f(n ∈ 0..100) (Int) {\n    loop i = 0 {\n        i < n -> case i % 2 {\n            0 -> again(i + 1)\n            1 -> again(i + 2)\n        }\n        else -> i\n    }\n}\n", "write it as `else`"},
 	} {
 		if _, err := onGo(t, c.src); err == nil || !strings.Contains(err.Error(), c.why) {
@@ -38,6 +43,13 @@ func TestWhatAPatternProves(t *testing.T) {
 		"export fn f(n ∈ 0..100) (1..2) {\n    case n {\n        x if x > 10 -> 1\n        x if x <= 10 -> 2\n    }\n}\n",
 		"set S = 'c(Int) ∪ 'd(Int)\n\nfn g(s) {\n    case s {\n        'c(r) if r > 10 -> 1\n        'c(r) if r <= 10 -> 2\n        'd(a) if a > 0 -> 3\n        'd(a) if a <= 0 -> 4\n    }\n}\n\nexport fn f(p ∈ Bool, n ∈ 0..100) (1..4) { g(if p { 'c(n) } else { 'd(n) }) }\n",
 		"export fn f(x ∈ 0..9, n ∈ 0..9) (0..10) {\n    case n {\n        0 -> x\n        x -> x + 1\n    }\n}\n",
+		// products: every pair of ℤ/2 × ℤ/3, Booleans, quadrants, the whole tuple, guards, a tuple value
+		"export fn f(n ∈ 0..1000) (1..6) {\n    case (n % 2, n % 3) {\n        (0, 0) -> 1\n        (0, 1) -> 2\n        (0, 2) -> 3\n        (1, 0) -> 4\n        (1, 1) -> 5\n        (1, 2) -> 6\n    }\n}\n",
+		"export fn f(p ∈ Bool, q ∈ Bool) (1..4) {\n    case (p, q) {\n        (true, true) -> 1\n        (true, false) -> 2\n        (false, true) -> 3\n        (false, false) -> 4\n    }\n}\n",
+		"export fn quadrant(x ∈ -9..9, y ∈ -9..9) (0..4) {\n    case (x, y) {\n        (0, _) -> 0\n        (_, 0) -> 0\n        (a ∈ 1..9, b ∈ 1..9) -> 1\n        (a ∈ -9..-1, b ∈ 1..9) -> 2\n        (a ∈ -9..-1, b ∈ -9..-1) -> 3\n        (a ∈ 1..9, b ∈ -9..-1) -> 4\n    }\n}\n",
+		"fn add(p) { (a, b) = p; a + b }\n\nexport fn f(a ∈ 0..9, b ∈ 0..9) (0..100) {\n    case (a, b) {\n        (0, 0) -> 100\n        t -> add(t)\n    }\n}\n",
+		"export fn f(a ∈ 0..9, b ∈ 0..9) (0..2) {\n    case (a, b) {\n        (x, y) if x < y -> 0\n        (x, y) if x == y -> 1\n        (x, y) if x > y -> 2\n    }\n}\n",
+		"fn pair(n) { (n / 10, n % 10) }\n\nexport fn f(n ∈ 0..99) (0..2) {\n    p = pair(n)\n    case p {\n        (0, _) -> 0\n        (_, 0) -> 1\n        _ -> 2\n    }\n}\n",
 	} {
 		if _, err := onGo(t, src); err != nil {
 			t.Errorf("%q should compile: %v", src, err)

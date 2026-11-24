@@ -178,6 +178,8 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
      ~~a case's patterns~~ done (ADR 0162, hamza 2026-11-23: "go ahead. always mathematical and
      algebraic", [patterns](gauntlet/results/patterns-2026-11-23.md)): a pattern a subset, the arms
      a partition, `_`, a literal, `x ∈ S`, a guard; the last arm no test, its coverage proven;
+     ~~a tuple pattern~~ done (ADR 0162 item 7, [tuples](gauntlet/results/tuples-2026-11-24.md)): a
+     product of patterns, decided on unions of boxes in ℤⁿ;
 1. **the logic, stages 1–3** (ADR 0145, decided L1–L7), each stage a program first and its book
    chapter:
    - ~~a research note~~ done ([logic-research.md](docs/logic-research.md));

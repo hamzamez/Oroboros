@@ -168,3 +168,52 @@ export fn main() { io.print_int(f('full('b))) }
 		t.Errorf("with the fault planted 'a binds and the arm is taken for 'b: %q, %v", got, err)
 	}
 }
+
+// A PRODUCT OF PATTERNS IS DECIDED ON BOXES: FizzBuzz as (n mod 3, n mod 5), on four
+// targets, and a product the arms leave a box of refused. The two arms below cover
+// ℤ but 1; with box difference losing an edge they seem to cover it, the last arm
+// needs no proof, and (1, 0) runs it.
+func TestAProductOfPatternsIsDecidedOnBoxes(t *testing.T) {
+	if testing.Short() {
+		t.Skip("builds programs on four targets")
+	}
+	const fizz = `use io
+
+fn fizz(n ∈ 1..100) (String) {
+    case (n % 3, n % 5) {
+        (0, 0) -> "FizzBuzz"
+        (0, _) -> "Fizz"
+        (_, 0) -> "Buzz"
+        _      -> "."
+    }
+}
+
+export fn main() {
+    loop i = 1 {
+        i <= 15 -> { io.print_line(fizz(i)); again(i + 1) }
+        else -> ()
+    }
+}
+`
+	onFour(t, fizz, ". . Fizz . Buzz Fizz . . Fizz Buzz . Fizz . . FizzBuzz")
+	const short = `use io
+
+fn f(n ∈ 0..1000) (Int) {
+    case (n % 3, 0) {
+        (a ∈ ..0, _) -> 10
+        (b ∈ 2.., _) -> 20
+    }
+}
+
+export fn main() { io.print_int(f(1)) }
+`
+	if _, err := runOnMayFail(t, short, "go"); err == nil || !strings.Contains(err.Error(), "no arm for its value") {
+		t.Errorf("(1, 0) has no arm and should be refused: %v", err)
+	}
+	core.PlantBoxDifferenceLosesAnEdge = true
+	got, err := runOnMayFail(t, short, "go")
+	core.PlantBoxDifferenceLosesAnEdge = false
+	if err != nil || got != "20" {
+		t.Errorf("with the difference losing an edge, (1, 0) should run the last arm: %q, %v", got, err)
+	}
+}

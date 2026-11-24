@@ -3941,6 +3941,14 @@ func patternNames(p *Term, out map[string]bool) {
 	switch {
 	case headIs(p, PatNameMark), headIs(p, PatInMark):
 		out[p.Kids[1].Name] = true
+	case headIs(p, PatTupleMark):
+		for _, k := range p.Kids[1:] {
+			if k.Kind == KName {
+				out[k.Name] = true
+			} else {
+				patternNames(k, out)
+			}
+		}
 	case p.Kind == KApp && len(p.Kids) == 2 && !headIs(p, PatLitMark):
 		if p.Kids[1].Kind == KName {
 			out[p.Kids[1].Name] = true

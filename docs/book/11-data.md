@@ -589,6 +589,7 @@ Every form on the left of an arrow **names a subset of the value's set**:
 | `2` | {2} | an integer or `true`/`false` |
 | `x ∈ 1..12` | those in the range | and `x` is known to be in it |
 | `'c(p)` | the tag `c`, with a payload `p` matches | `p` is one of the four above |
+| `(p, q)` | the pairs whose parts `p` and `q` match | the product of the two sets |
 | `p if φ` | those `p` matches where `φ` is true | a *guard* |
 
 Arms are tried from the top, so an arm receives what its pattern matches **minus everything the
@@ -740,6 +741,115 @@ export fn sign(n ∈ -9..9) (Int) {
     }
 }
 ```
+
+### Products
+
+A pattern on a pair is a pair of patterns, and it matches the product of their sets: `(0, _)` is
+{0} × ℤ, a row, and `(0, 0)` one point. FizzBuzz is usually told as two questions at once, so ask
+them at once:
+
+<!-- file docs/book/code/data/fizzbuzz-pair.oro -->
+```go
+use io
+
+fn fizz(n ∈ 1..100) (String) {
+    case (n % 3, n % 5) {
+        (0, 0) -> "FizzBuzz"
+        (0, _) -> "Fizz"
+        (_, 0) -> "Buzz"
+        _      -> "."
+    }
+}
+
+export fn main() {
+    io.print_line(fizz(30))
+    io.print_line(fizz(10))
+    io.print_line(fizz(9))
+    io.print_line(fizz(7))
+}
+```
+
+<!-- run go docs/book/code/data/fizzbuzz-pair.oro -->
+```
+FizzBuzz
+Buzz
+Fizz
+.
+```
+
+The arms are now rectangles in the plane of (n % 3, n % 5), and what they leave is a union of
+rectangles. Taking one rectangle out of another leaves at most two pieces per coordinate, the part
+before and the part after, so the compiler can follow exactly what is left, and refuse a rectangle
+that lies inside the ones above it, as it refused the `5` above.
+
+With no `_` at all, the arms must cover every pair the value can be. Here are the six pairs of a
+remainder by 2 and a remainder by 3, each sent to the remainder by 6 it comes from:
+
+<!-- file docs/book/code/data/crt.oro -->
+```go
+use io
+
+fn six(n ∈ 0..1000) (0..5) {
+    case (n % 2, n % 3) {
+        (0, 0) -> 0
+        (1, 1) -> 1
+        (0, 2) -> 2
+        (1, 0) -> 3
+        (0, 1) -> 4
+        (1, 2) -> 5
+    }
+}
+
+export fn main() {
+    loop n = 0 {
+        n < 12 -> { io.print_int(six(n)); again(n + 1) }
+        else -> ()
+    }
+}
+```
+
+<!-- run go docs/book/code/data/crt.oro -->
+```
+0
+1
+2
+3
+4
+5
+0
+1
+2
+3
+4
+5
+```
+
+Leave one pair out and the case is refused:
+
+<!-- file docs/book/code/data/no-crt.oro -->
+```go
+export fn six(n ∈ 0..1000) (0..5) {
+    case (n % 2, n % 3) {
+        (0, 0) -> 0
+        (1, 1) -> 1
+        (1, 0) -> 3
+        (0, 1) -> 4
+        (1, 2) -> 5
+    }
+}
+```
+
+<!-- gen go docs/book/code/data/no-crt.oro -->
+```
+gen: data-six: a case is not proven exhaustive: what its other arms leave is not inside its last arm: part 1 == 1 && part 2 == 2 does not follow
+…
+```
+
+That the six pairs and the six remainders correspond one to one is the **Chinese remainder theorem**:
+when m and n share no factor, a number below m·n is determined by its remainders by m and by n. It
+first appears in Sunzi's *Mathematical Classic*, written in China between the third and fifth
+centuries, as a puzzle about counting soldiers. The `case` above is that correspondence as a table,
+and the compiler proved the table has no gap.
 
 ### Inside a tag
 
@@ -1062,9 +1172,9 @@ export fn run() { f('full('b)) }
 gen: docs/book/code/data/no-tag-in-tag.oro.txt: line 6: a tag inside a tag's pattern is not built: a payload's pattern is a name, `_`, a literal or `x ∈ S`. Bind the payload and take it apart with a second case, `'c(k) -> case k { … }`
 ```
 
-A tuple pattern in a `case` is not built either: bind the tuple and choose on its parts. And where
-the last arm of a `case` jumps with `again`, and only a proof could show the arms cover the value,
-write that arm as `else`.
+A tag inside a tuple pattern is not built either: a part's pattern is a name, `_`, a literal or
+`x ∈ S`. And where the last arm of a `case` jumps with `again`, and only a proof could show the arms
+cover the value, write that arm as `else`.
 
 **A variant has at least two cases.** One case is just what it carries:
 
@@ -1162,8 +1272,8 @@ payloads, and a comment asking you to check the tag before reading the union.
 - **`case v { 'circle(r) -> …; … }` asks which case it is** and names what it carries, in that
   arm only.
 - **A `case` must cover every tag**, or say `else`. An unreachable `else` is refused too.
-- **A pattern is a set**: `_`, a name, a literal, `x ∈ S`, a tag with one of those inside, any of
-  them with a guard `if φ`. The arms partition the value's set: they must cover it, proven if
+- **A pattern is a set**: `_`, a name, a literal, `x ∈ S`, a tag or a tuple with those inside, any
+  of them with a guard `if φ`. The arms partition the value's set: they must cover it, proven if
   need be, and an arm whose values are all taken above it is refused.
 - **`Maybe(T)`-shaped variants replace `null`.** The ready-made one is `'some(v)` and `'none`.
 - **A `case` applied to a choice is a choice between `case`s**, so a variant made and taken

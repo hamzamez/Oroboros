@@ -60,6 +60,14 @@ of the arms above it (ADR 0145).
 6. **A name in a variant's case binds the whole value**, rebuilt from its tag and slots by the
    product's η.
 
+7. **A tuple pattern is a product** (amended 2026-11-24, hamza: "go ahead always mathematical and
+   algebraic"): ⟦(p₁, …, pₙ)⟧ = ⟦p₁⟧ × … × ⟦pₙ⟧, each part one of item 1's forms but a tag. A union of
+   them is a finite union of boxes in ℤⁿ, a Boolean part's coordinate in {0, 1}, and what the arms
+   leave is kept as one: a box minus a box is at most 2n boxes, the parts below and above in each
+   coordinate, so items 2 and 4 stay exact (`box.minus`). The tuple is eliminated by application to a
+   function of its parts, the product's own eliminator, and a name for the whole is rebuilt by η.
+   `PlantBoxDifferenceLosesAnEdge` is its fault: one value lost from a difference is then covered.
+
 ## Why not
 
 - **Require `else` on every case with a literal** (C's `default`, Go's `switch`). It would leave a
@@ -80,5 +88,5 @@ of the arms above it (ADR 0145).
 
 - The book's §11.8 teaches the law on `days`, ℤ/7, FizzBuzz and a payload's patterns; chapter 11's
   later sections move down one.
-- **Not built**: a tag inside a tag's pattern; a tuple pattern in a `case`; an obligation before a
+- **Not built**: a tag inside a tag's or a tuple's pattern; an obligation before a
   jump, so a last arm that jumps and needs a proof is written `else`; loop-arm patterns.

@@ -260,8 +260,8 @@ These are not language, but they decide what is legal.
   target's, with a note.
 - **A set has no representation** (ADR 0049): a set operator (`∈ ∉ .. ∪ ∩ ∖ × ⊆ ⊂`) in a computation or a
   claim's formula is refused saying what it is; a set stands in a binder, a binder's claim, a former or
-  a `set` declaration. Membership as a test, χ_S(e), is not built; for a range the message gives the
-  derived `lo <= e && e <= hi`.
+  a `set` declaration. Membership as a test, χ_S(e), is built for a set of integers (ADR 0061,
+  member-2026-11-24); on another sort it is refused saying what it is.
 - **An integer operation not proven inside its target's word is a compile error on that target**
   (ADR 0026: the word is data, `repr LO..HI word`; Go also realizes 0..2^64-1 as `uint64`,
   ir/words.go). It is cleared by narrowing a range, declaring one above the word, or `-checked`.
@@ -273,10 +273,10 @@ These are not language, but they decide what is legal.
   ([callbacks.md](callbacks.md)), with one exception: a λ at a host struct's field whose set is a
   named callback claim, a window procedure at `WNDCLASSA.lpfnWndProc`, lifted to a function of its
   own at that convention, its state a `var` cell of the enclosing scope (ADR 0133). A callback a host
-  calls only during a call is specified and not built.
+  calls only during a call is built on every target (ADR 0143).
 - **`lemma` and `forall` are reserved** in a target file's facts: facts beyond F-B are specified and
-  not built ([theories.md §7](theories.md)). A program's `spec`, `lemma` and `assert` (ADR 0062) are not
-  built.
+  not built ([theories.md §7](theories.md)). A program's `assert` is built (ADR 0145 stage 2); its `spec` and `lemma`
+  (ADR 0062) are not (plan item 4).
 
 ## 3. What is absent, and deliberately
 

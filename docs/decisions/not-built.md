@@ -1,7 +1,11 @@
 # What the decisions left unbuilt, and what blocks each
 
 Scanned 2026-11-23, over all 160 ADRs (hamza: "scan all our decisions and make a file, that list every
-decision that is not built and is partially built. what are the blockers"). Each ADR was searched for
+decision that is not built and is partially built. what are the blockers"). **Re-scanned 2026-11-24
+over the specifications and the research and design notes** (hamza: "fix them now and re-scan the
+specs and research notes"), after the numbers were found thin: an item recorded only in a spec, a
+result or a note was outside the first scan's method, which read the ADRs' markers. §5 holds what
+that found, §6 the stale lines it corrected. Each ADR was searched for
 its build markers ("not built", "owed", "waits", "Built …") and every candidate read in context. The
 state is cross-checked against [spec/j.md](../spec/j.md)'s status table and CLAUDE.md's plan and
 "waiting on a trigger" list. The citation after each item is where the ADR says it.
@@ -77,7 +81,11 @@ and built; what remains is j.md's not-built column.
 |---|---|---|
 | [0082](0082-wrapping-is-the-residue-map-and-the-bits-are-the-integers.md) | the bitwise operations on fixed limbs; fusion past JavaScript's 32 bits; decision procedures beyond intervals (BAPA for popcount, Büchi arithmetic, 𝔽₂-linear lemmas) | **trigger**: "not built until a program asks" (item 7) |
 | [0083](0083-a-representation-is-an-abstraction-function-chosen-by-place.md) | integers' four old mechanisms re-declared as (H, d) data | **trigger**: the next change to any of them, or a second string encoding |
-| [0086](0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md) | exact interiors (a term of N held exactly and rounded once); the host's double as its own type, `num.of_double`, `F(p, emin, emax)` as a set, `sqrt` and fma, the directed modes, `-checked` for a rounding | **trigger**: a correctly rounded sum or dot product, an exact geometric predicate; the cost of exact interiors is a **measurement** owed (a sum 2.96× scalar) |
+| [0086](0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md) | exact interiors (a term of N held exactly and rounded once); `F(p, emin, emax)` as a set; `sqrt` and fma; the directed modes; `-checked` for a rounding | **trigger**: a correctly rounded sum or dot product, an exact geometric predicate; the cost of exact interiors is a **measurement** owed (a sum 2.96× scalar) |
+| [0086](0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md), numbers.md §6.3 | the host's double as its own type, every target's float declarations and the surveys' `float64 → F64` moved to it, and its decode, letting NaN in where a program asks (Java's and JavaScript's need an option of a double); `num.of_double` | **trigger**: a program reading a host's double into N (doubles-2026-11-01) |
+| numbers.md §6, §7 | F32; a rounding onto F64 of a decimal; the transcendentals (refused, "not built"); `f64 → int` (integers.md §13, not declared) | **trigger** each |
+| numbers.md §2, ADR 0061 | F64 and D(k, R) defined in `lib/num.oro` as sets, {m·2^(e−p+1)} and 10⁻ᵏℤ ∩ R, which needs ADR 0061's replacement (or ∃); N's subsets at the checker's boundaries (grids-2026-11-01) | **dependency** on 0061's replacement |
+| printing-research §2.3, gauntlet.md | **an F64 printed on windows**: the gauntlet's program 5 does not run there; the digits are the shortest decimal that rounds back, the closest among the shortest (Steele and White 1990; Ryū, Schubfach), written once in the language; and the hosts disagree on the digits today (2e23 is `1.9999999999999998E23` on JDK 17 and ART, `2.0E23` on JDK 21; −0 is `0` in JavaScript), so one rendering on every target is owed too | **wall** on windows (CLAUDE.md, the gauntlet); printing's P3, its portable rendering library, a **hamza** decision (printing-research §5) |
 | [0103](0103-an-intermediate-above-the-word-is-computed-in-the-double-word.md), [0153](0153-the-double-word-holds-a-loops-variable.md) | the same construction one width up; a π or an `if`'s result in E | **trigger** |
 | [0109](0109-a-product-is-evaluation-and-interpolation-and-its-levels-are-a-tensor-power.md) | subtractive in-place Karatsuba with the threshold re-measured, the leaf as LLVM's wide product, Toom-3, a subquadratic division at a node, printing's remaining 5–6× | **measurement**: postponed, in order (CLAUDE.md, the standing measure) |
 | [0113](0113-a-programs-definitions-are-kept-as-functions-where-the-target-prints-them.md), [0155](0155-a-kept-definitions-parameter-is-no-sink.md) | a finer search when keeping refuses (one definition dropped at a time); a kept definition's parameter above the word; keeping on Go, the JVM and JavaScript | **trigger**; the other hosts **dependency**: a printer of theirs that learns functions |
@@ -143,3 +151,63 @@ IR's intervals take a square as one operand twice (square-2026-11-23).
 
 0004 (by 0039); 0012's window (by 0026); 0013 (by 0020); 0060 item 2 (by 0065); 0104 (by 0106); 0129
 item 2 (by 0130); 0134's B (by 0139); 0133 item 6's spelling (by 0135).
+
+## 5. Found in the specifications and the notes (scanned 2026-11-24)
+
+Each item is unbuilt where its document says so, read in context; an item another row covers is not
+repeated. A research note's open list is the note's date's, so each item was checked against the
+code or a result before it was kept.
+
+| where | what | blocker |
+|---|---|---|
+| build.md (its head; §7) | the doctor: a command that says what a machine lacks for each target's build | **trigger** |
+| data.md §5.4, state.md | a constructor's payload of several parts, `'point(Int, Int)` destructured as two | **trigger** |
+| data.md §5.5.2 | the two-spelling type error, which needs typed variant values at a boundary | **trigger** |
+| data.md §5.5.5 | the sharing corollary: two slots of one type in a sum's encoding merged | **measurement** |
+| data.md §0, state.md | symbols: a label `'x` as data, a function on a static set of labels (records built, ADR 0128) | **trigger** |
+| data.md §10 | the heterogeneous `array { a, b }` literal's refusal by the checker | **trigger** |
+| integers.md §1a | a value held on fixed limbs taken to the word: refused by name, owed | **trigger** |
+| integers.md §1b | a negative divisor of a fixed-limb value by a constant (signlimbs-2026-11-09) | **trigger** |
+| ir.md §10.4 | a program's own primitive (a `provides` fragment) carried in the IR file, so the printer reads the file alone | **trigger**: no swept program has one |
+| local.md §1 | a table copied in place where its source is dead when the scope begins (`thaw`; Perceus' reuse) | **measurement** |
+| local.md §5 | a host's scalar cell as a stack slot on windows, where a loop passes its address | **measurement** |
+| maps.md §2.1 | a header's declared `Map(K, A × B)`; a hull per component of a map's slot | **trigger**: a program the one hull refuses |
+| maps.md §7.4–7.5 | a commutative fold over a map skipping the key sort; windows' keys by a counting sort, not rank | **measurement** |
+| postconditions.md §3, §7 | a contract over a function, decided per instance; ⊢ e ≥ v, the small syntactic rule set "the next thing" | **trigger** |
+| refinements.md §3a | an unread binder's claim whose set is no range, `s ∈ String = n`: decided by nothing | **trigger** (owed) |
+| sums.md, "The unification" | `case` and `match`, two eliminators, merged | **trigger**: a parser whose state is a sum, `again` over a sum |
+| tables.md §2.5 | a scope whose value is a function term (a variant or a closure carrying a buffer, R1); a tuple-valued loop or scope as an export's result | **trigger** |
+| tables.md §14.3 | the growable table, a second construct beside `array {}` | **trigger**: a real program |
+| target-system.md §11 (its §5.4) | the interface/implementation split of a target family | **hamza**: its trigger, "a second Windows ISA", is met by windows32; whether to build it |
+| target-system.md §8, modules.md §6 | a portable library outside every target's folder | **trigger** |
+| theories.md §8.3, §5.4 | `const` and manifest types in a program module; "a target-provided module may not declare a new name" | **trigger** |
+| theories.md §7 | F3/F4 (`isqrt`, reserved); `length` respelled as `ensures`; facts in target layers beyond `max-len`; a proof that used one target's fact reported as not portable (§7.7; facts.md) | **trigger** each |
+| theories.md §10.6 | positions on terms, owed as a decision of their own | **hamza** |
+| types.md §3.1, §3.2 | a table whose first constraint is a read and second a store, solved by the store; a map's value type solved where it is read; a join of a concrete type and its interface held at the interface | **trigger** each |
+| values.md §5 | a multi-result signature's types checked, not only its arity | **trigger** |
+| data-structures.md D-D | a named record whose layout the target chooses, array of structs or struct of arrays (aossoa-2026-09-11) | **trigger** |
+| typevars-research.md | type inference, and a program's parametric `sig` | **trigger** |
+| callbacks-sketches.md | per-window state at `GWLP_USERDATA` (two windows that share none; ADR 0084 item 5); a host object holding our code (`bufio.Scanner.Split`); Win32's documentation pages kept as evidence for a callback's marker, fetched with permission | **trigger** each |
+| pointers-research.md §20–22 | uninitialized memory, U1 (a region not zeroed), on a measured trigger; a typestate in the surface; a segment as a moved result, (base, offset, length) on LLVM; sums in codecs (file formats, Win32's unions) | **measurement** for U1; **trigger** the rest |
+| outparams-research.md | the JVM's out-cell as a holder the escape analysis replaces | **trigger**: a JDK or Android API that needs it |
+| integers-boundary-research.md §8 | `io.print_int` as `print_line(decimal(n))` timed against the direct call; an export's parameter above the word accepting the host's word | **measurement**; **hamza** |
+| design-direction.md §1 | `i32`/`u8` as sugar for ranges, and wrapping operations as a type ℤ/2ⁿ | deliberately **not next** (ADR 0082: wrapping is the residue map) |
+| inventory.md, j.md | `spec` and `lemma` (plan item 4, ADR 0145); §1.4's reservation of J's words; a quantifier with several binders; `print_J`, the lossless printer; static argument inference (ADR 0066 item 2) | **plan** item 4 for `spec` and `lemma`; **trigger** the rest |
+
+## 6. Stale lines corrected, 2026-11-24
+
+The same scan found documents saying "not built" of what has been built, each corrected with a dated
+note where it stood (a research note keeps its text, its status line updated):
+- **specifications**: abstract.md (ADR 0052, 0054 and records), data.md (`option`, `k > 1`, an
+  applied type at a parameter, records and `with`), integers.md §11 (constant folding, ADR 0156),
+  llvm.md §6b (`= len(m)`), modules.md (a target is a directory), products.md (records), state.md
+  (membership as a test, callbacks during a call, `assert`), sums.md (several payload types at a
+  boundary, the niche encoding), theories.md (its status line, a library file's header),
+  typevalues.md (membership in a computation), inventory.md (`assert` and `invariant`);
+- **research notes**: records-research (ADR 0128 built), arrow-research (ADR 0053 built at a
+  host's callback), bits-research (ADR 0082 built), storeorder-research (ADR 0052 built),
+  joinjump-research (ADR 0139), views-finish-research (the LLVM niche, ADR 0146),
+  sets-are-claims-research §10 (E and A built), precision-by-declaration (ranges, ℤ and the rung
+  built), products.md §10, integers-boundary-research §7 (ADR 0150);
+- windows-target.md's "not built" row is the retired MASM target's (mastretire-2026-11-03), and the
+  document already says so at its head.

@@ -33,7 +33,7 @@ lowers to. The design came from [theories.md](../theories.md) §4 and
 | `(array V)` | a function on `[0, len)`, homogeneous, length known at run time | built ([tables.md](tables.md)) |
 | `(map K V)` | a function on a finite subset of `K`, known at run time | built ([maps.md](maps.md)) |
 | `(tuple A B …)` | a function on `{0, …, n−1}`, known statically | built as `values` and as `(array A B)` |
-| `(record ('x A) …)` | a function on a static set of labels | **not built** |
+| `(record ('x A) …)` | a function on a static set of labels | built (ADR 0128), J's `record { l ∈ S }` |
 | `(variant NAME (c A) …)` | a function defined at **exactly one** label | built as `sum` ([sums.md](sums.md)) |
 | `'x` | a label: a name used as data | **not built** |
 
@@ -477,7 +477,7 @@ variants*, 1998), which this language does not have.
 
 **Type parameters**, `(variant (option T) none (some T))`, make a family of variant types, one per
 argument. Staging makes every use monomorphic, so no parameter survives to the checker.
-**Not built:** today `option` exists as maps.md's result type, not as a user declaration.
+**Built since:** `option` is one declaration in `lang`, and a module's own declaration shadows it (§5.5.2) (stale line corrected 2026-11-24, not-built.md §6).
 
 ### 5.4 Payloads
 
@@ -567,8 +567,9 @@ paragraph, which needs typed variant values at a boundary, and type arguments (�
 > `(variant (F T…) …)` declares a constructor, an instance is the substitution `[A⃗/T⃗]` on its
 > payloads, spelled `F(A, B)` and keyed applicatively. `option` is `(option T)`, so `(sig f … (option
 > int))` is expressible for the first time. §5.5.4's rules and this section's errors are refused by
-> name. **Not built**: `k > 1` (§5.5.5, reported as a compiler limitation), an applied type in a
-> parameter, and a payload that is itself an applied type.
+> name. **Built since**: `k > 1` (sumrep-2026-10-06), and an applied type at a definition's
+> parameter (ADR 0165; at an entry point's not). **Not built**: a payload that is itself an applied
+> type (stale line corrected 2026-11-24, not-built.md §6).
 >
 > **The grammar is ambiguous without position.** A parameter is `TYPE | (NAME TYPE)`, and `(i int)` is
 > both a named parameter and `i` applied to `int`. So the applied production is admitted only where a
@@ -730,8 +731,9 @@ against the bug it exists for:
 
 > **Built 2026-09-15** ([respell-2026-09-15](../../gauntlet/results/respell-2026-09-15.md)): `variant`,
 > `tuple` as term and type, and `(tuple A B)` for several results in a program's `sig` and a target's.
-> The old spellings are refused with the message below. Records, symbols, `with` and the heterogeneous
-> `(array a b)` *literal* refusal (which needs types, so it belongs to the checker) are not built.
+> The old spellings are refused with the message below. Records and `with` are built since (ADR 0128);
+> symbols and the heterogeneous `(array a b)` *literal* refusal (which needs types, so it belongs to the
+> checker) are not (stale line corrected 2026-11-24, not-built.md §6).
 
 | old | new | refused with |
 |---|---|---|

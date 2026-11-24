@@ -3,7 +3,8 @@
 **Status, 2026-09-17: specification, draft — and mostly BUILT.** Steps 2–8 of the build order are built
 in target layers (loader, respell, ownedtypes, constendpoint, manifest, dt, companions, langfacts,
 lengthensures — see [assessment-2026-09-17](../assessment-2026-09-17.md) §1). Not built: the loader's
-program half (`const` and manifest types in a program module), records, named views. Written as build-order step 1 of
+program half (`const` and manifest types in a program module), named views; records are built since
+(ADR 0128) (stale line corrected 2026-11-24, not-built.md §6). Written as build-order step 1 of
 [theories-b-or-c.md](../theories-b-or-c.md) §9. It specifies what that research recommends, **C₁₂**:
 theories, models, instantiation along the ambient view, and named views reserved but not built.
 The research, the literature and the rejected candidates are in [theories.md](../theories.md) and
@@ -77,9 +78,8 @@ declaration (modules.md §5, target-system.md §4).
 
 A **library file's** module path is the path it was found at: `lib/text/regex.oro` is module
 `text/regex`. It declares no header, because modules.md already requires a library file to declare
-exactly the module its path names, and a header would be redundancy the loader checks. **Not built**:
-the loader requires the header and refuses any other path (`core/reduce.go`); the surface's
-installment 6 removes it (surface-design.md §6.4, Finding 1).
+exactly the module its path names, and a header would be redundancy the loader checks. **Built**
+with J: a library file declares no header (`lib/result.oro`), its path its module (stale line corrected 2026-11-24, not-built.md §6).
 
 The **entry file** is the anonymous root module, and may contain `(module NAME …)` blocks.
 

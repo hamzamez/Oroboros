@@ -143,7 +143,8 @@ not touched.
 
 **Built** (2026-11-21, ADR 0147, [intboundary](../gauntlet/results/intboundary-2026-11-21.md)) for an
 entry point's parameters and results, for printing and for a host's word. **Not built** for an
-intermediate whose every consumer is bounded: the word midpoint's `lo + hi` is still refused, and
+intermediate whose every consumer is bounded, then; **built since** by ADR 0150 (exact-2026-11-21),
+the midpoint computed in the double word (status corrected 2026-11-24, not-built.md §6). As written: the word midpoint's `lo + hi` is still refused, and
 taking §7's sentence whole would make an accumulator whose fact is unbounded only because a table's
 length is a big integer silently (the book's finding 108), a question for hamza.
 

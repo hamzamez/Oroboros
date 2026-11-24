@@ -5,7 +5,7 @@ program order, and counted it as notation-research §4.5's decision. That decisi
 so hamza asked: *"research it first. the math the algebra and the literature."* **Decided**:
 all four of §6's recommendations (hamza, 2026-10-11), as
 [ADR 0052](decisions/0052-a-buffer-is-a-state-binder-holding-a-table.md), which adds R0, the
-freshness of a buffer's value, the inbound half of uniqueness this research left implicit. Not built.
+freshness of a buffer's value, the inbound half of uniqueness this research left implicit. Built since (storeorder-2026-10-15) (status corrected 2026-11-24, not-built.md §6).
 
 ## 0. The answer, in brief
 

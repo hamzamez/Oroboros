@@ -66,6 +66,8 @@ hold, and the range picks* — extended past the machine word instead of stoppin
 
 **Yes, and most of the mechanism exists.** What is missing is small and specific.
 
+**Status corrected 2026-11-24** (not-built.md §6): the rows below marked not built are built since: a value's representation follows its proven range (ADR 0079), ℤ is spelled `Int` and `lo..` (ADR 0026, 0077), and a bignum is declared per target with the rung above the word (ADR 0034).
+
 | | state |
 |---|---|
 | a range is a type | **built** — `core.TypeName` accepts `(int LO HI)` |

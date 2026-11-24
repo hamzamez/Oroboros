@@ -340,6 +340,8 @@ other direction.
 
 ## 10. The status this leaves
 
+**Built since**: tuples on four targets and records (ADR 0128) (status corrected 2026-11-24, not-built.md §6).
+
 This is not a new proposal. It is the oldest unbuilt item in the language's own plan, and
 type-algebra.md §8 already said what would be hard about it:
 

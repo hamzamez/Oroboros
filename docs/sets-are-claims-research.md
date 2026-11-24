@@ -179,6 +179,8 @@ paid, and the `where` that removes it. It is written with the build, from progra
 
 ## 10. Not built, owed
 
+**Since built**: E on Go and the JVM (ADR 0149), A (ADR 0150), finding 117 (seed-2026-11-24) (status corrected 2026-11-24, not-built.md §6).
+
 - E on Go and the JVM (§6); on windows, E's timings against the algebraic forms.
 - The JavaScript verifier refusal of `fits`'s rewrite (finding 117).
 - The corpus's language-operation verdicts A changes, each read (§6).

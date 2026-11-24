@@ -130,7 +130,7 @@ Bind ::= p = e            definitional:  p denotes e's value           (let; a l
        | f ∈ λ(b̄; r; φ; ψ)  ranging over operators: f ∈ Π(P). R, a claim used as a set (ADR 0053)
 ```
 
-> **Amended by [ADR 0052](../decisions/0052-a-buffer-is-a-state-binder-holding-a-table.md), not built.**
+> **Amended by [ADR 0052](../decisions/0052-a-buffer-is-a-state-binder-holding-a-table.md), built** (storeorder-2026-10-15, with J) (stale line corrected 2026-11-24, not-built.md §6).
 > A buffer is a **state** binder whose value is a table, `b := table(n; f)`, written in program order:
 > `assign(b[i]; e)` writes an element, `assign(b; e)` the whole value. A definitional binder holding a
 > table is an immutable table. `linear` is written only on a ranging binder, a parameter, where it is
@@ -178,10 +178,10 @@ The thirteen primitive operators, with arities written as in §1.1, and a name f
 | **lam**(b̄; r; φ; ψ; e) | (Bind*. (Bind. (Formula, Formula, Expr))) → Expr | the λ; its binders are ranging, with an optional set and mode, and it carries what it claims: the result binder r with its set, a precondition φ and a postcondition ψ (ADR 0051). The binders are a telescope: bᵢ's names are bound in the sets of bᵢ₊₁ … (ADR 0062). Static: erased by staging (closures-direction.md) |
 | **app**(e; ā) | (Expr, Arg*) → Expr | application, of a definition, a host name, a λ, or an owned name |
 | **index**(e; e′) | (Expr, Expr) → Expr | a table's or map's application to a point (fit-research §3.8, decision 6, ADR 0050) |
-| **let**(b̄; e) | (Bind*. Expr) → Expr | definitional binders, sequential: bᵢ's names are bound in bᵢ₊₁ … and in e. ADR 0054 (not built): `let` and `local` are one scope, scope(b̄; e), whose binders are definitional or state, each by its operator; a scope is the free monoid of binder words acting on expressions |
+| **let**(b̄; e) | (Bind*. Expr) → Expr | definitional binders, sequential: bᵢ's names are bound in bᵢ₊₁ … and in e. ADR 0054 (built with J): `let` and `local` are one scope, scope(b̄; e), whose binders are definitional or state, each by its operator; a scope is the free monoid of binder words acting on expressions |
 | **case**(e; ā) | (Expr, Arm*) → Expr | choice: the first arm whose pattern matches e's value and whose guard holds |
 | **loop**(s̄; I; ā) | (Bind*. (Formula, Arm*)) → Expr | iteration: definitional binders s̄, bound at entry by their initializers and at each again by its arguments, by application (ADR 0055); invariant I; arms with Tail bodies (ADR 0015) |
-| **local**(b̄; e) | (Bind*. Expr) → Expr | local state: buffer binders (definitional, linear) and cell binders (state); ADR 0047. ADR 0052 (not built): both are state binders, a buffer the one whose value is a fresh table. ADR 0054 (not built): merged into `let`'s scope |
+| **local**(b̄; e) | (Bind*. Expr) → Expr | local state: buffer binders (definitional, linear) and cell binders (state); ADR 0047. ADR 0052 (built): both are state binders, a buffer the one whose value is a fresh table. ADR 0054 (not built): merged into `let`'s scope |
 | **assign**(x; e) | (𝒩, Expr) → Expr | a cell's write in program order; value the unit (local.md §3) |
 | **compr**(p ∈ S; φ) | (Expr, Pat. Formula) → Expr | the set {p ∈ S : φ}, a static value: separation |
 | **image**(p̄ ∈ S̄; e) | (Expr*, Pat*. Expr) → Expr | the set {e : p̄ ∈ S̄}, a static value: replacement (ADR 0061) |
@@ -257,7 +257,7 @@ Module ::= module(path; decl*) | use(path; alias?) | export(f̄) | provides(targ
   ```
   which is a Z schema (Spivey 1992) in its declarations and predicate. **A host declaration is the same
   operator with a host body**, an axiom checked against the host (ADR 0022).
-- **A function-space claim is a claim used as a set** (ADR 0053, not built). A host's callback
+- **A function-space claim is a claim used as a set** (ADR 0053, built at a host's callback parameter and field, ADR 0133 and 0143; a function a host returns not). A host's callback
   parameter ranges over operators: `less ∈ λ(i ∈ int, j ∈ int; r ∈ bool)`, meaning
   less ∈ Π(P). R, P the parameters' comprehension and R the result's, intersected with what the
   claim's markers require (call count, escape, no captured buffer, decided with callbacks tier 1).
@@ -862,7 +862,7 @@ position, structure by parity, uniform application) and why each was rejected ar
 
 ## 14. Not here
 
-- **Records**, `with` and views (data.md, not built): one more product with field names, a Σ₀ name and
+- **Records**, `with` and views (data.md; records and `with` built by ADR 0128, views not): one more product with field names, a Σ₀ name and
   a pattern.
 - **Nested patterns**: compiled to decision trees by the standard algorithms (Wadler 1987; Maranget,
   "Compiling pattern matching to good decision trees", ML Workshop 2008). They need no new operator,

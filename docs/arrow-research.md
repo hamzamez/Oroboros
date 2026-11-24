@@ -4,8 +4,9 @@ Research, 2026-10-11. surface-design.md §1.9 recorded hamza's decision *"functi
 and the correction pass found that no ADR records it and that abstract.md lacks the arrow. hamza
 asked: *"discuss 1. the arrow, function set formers. do we need or not. always mathematical and
 algebraic."* Then: *"go ahead, I agree to the recommendations. document the reasoning behind it."*
-**Decided** as [ADR 0053](decisions/0053-the-arrow-is-a-claim-on-a-host-parameter.md). Not built: it is
-built with callbacks tier 1.
+**Decided** as [ADR 0053](decisions/0053-the-arrow-is-a-claim-on-a-host-parameter.md). Built since at a
+host's callback parameter and field (ADR 0133, 0143, callbacks-2026-11-20); a function a host returns
+not (status corrected 2026-11-24, not-built.md §6).
 
 ## 0. The answer, in brief
 

@@ -32,7 +32,7 @@ Written before the code, per [state.md §6](state.md).
 >   and failed later, on the member. `Program.Unresolved` now carries which imports matched nothing,
 >   so the error can say the path is the problem when the target provides no such module either.
 >
-> Not yet built: a target is still one file rather than a directory (§4).
+> Built since: a target is a directory of files glued in its layers (`targets/win32/`, ADR 0122) (stale line corrected 2026-11-24, not-built.md §6).
 
 ## 0. Entry file and library file
 

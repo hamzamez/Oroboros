@@ -518,7 +518,9 @@ does. On `int` there is no such problem and none of this applies.
 
 ## 11. Constant folding
 
-Not built, and this is the specification for building it.
+**Superseded by [ADR 0156](../decisions/0156-an-integer-constant-is-an-element-of-z.md)** (intconst-2026-11-22): an
+integer constant is an element of ℤ, folded exactly at every size, a value past the word its numeral,
+not left alone outside the window as below. The section is kept as the specification first built (stale line corrected 2026-11-24, not-built.md §6).
 
 **Decision: fold when every operand is a literal AND the result is inside the window. Otherwise
 leave the term alone.**

@@ -6,7 +6,7 @@
 > [respell-2026-09-15](../../gauntlet/results/respell-2026-09-15.md).** `sum` is now `variant`, the
 > textbook pair of `record`; read `variant` wherever this document writes `(sum …)`. **Type
 > parameters are built** (data.md §5.5.3, `(variant (result T E) …)`, instantiated by substitution at a
-> boundary); several distinct payload types at a boundary are specified there and not built. Everything below about meaning, reduction and representation is unchanged.
+> boundary); several distinct payload types at a boundary are built since (sumrep-2026-10-06) (stale line corrected 2026-11-24, not-built.md §6). Everything below about meaning, reduction and representation is unchanged.
 >
 > **A bug in this document's implementation, found and fixed 2026-09-15 —
 > [data.md §5.5.2](data.md).** Sums were kept in one table keyed by the bare name, so two modules each
@@ -248,8 +248,9 @@ is reported as dead code.
 
 **The niche encoding.** `(option ptr)` where `none` is `0` — NULL, −1 and HRESULT's sign bit are
 all sums encoded in the payload's own value space, so declaring the niche *names* the
-representation a host API already uses rather than adding one. Not built; it is a representation
-choice under an unchanged semantics, which is the right shape for a later step.
+representation a host API already uses rather than adding one. **Built since** (niche-2026-10-06,
+ADR 0146, 0164): Go's `error` niche, a declaration's `niche NULL` or `-1`, and an Option at a pointer
+field (stale line corrected 2026-11-24, not-built.md §6).
 
 **`try` as bind.** Sugar over `case`, per [sums-research §3.1](../sums-research.md).
 

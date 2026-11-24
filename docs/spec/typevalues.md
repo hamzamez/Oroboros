@@ -107,8 +107,8 @@ They are δ-rules of the reducer, static: no target realizes them, and a residua
 range, or an `inf` or `sup` of something that is not one, is refused by Law S below. A range is free to
 copy, as a λ is, so β substitutes it where `inf` and `sup` can read it. A comparison of two closed
 integers folds exactly in ℤ, a literal past the word included, since its value is a Boolean every
-target holds (ADR 0009 governs the integers a fold would produce). Only ranges pass: membership and the
-other set operators in a computation are still refused, and a program's own sets beyond ranges and
+target holds (ADR 0009 governs the integers a fold would produce). Only ranges pass: membership on a set of
+integers is a test since (ADR 0061), and the other set operators in a computation are still refused, and a program's own sets beyond ranges and
 separations wait for §10's step 2.
 
 ## 2. One namespace

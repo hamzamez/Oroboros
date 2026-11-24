@@ -59,7 +59,8 @@ its own (`repr error niche host expr "%s == nil"`):
 The program writes `case fileapi.CreateFileA(…) { 'some(h) -> …; 'none -> … }`. That replaces
 `lib/os`'s `llvm.is_all_ones(h)`, a test on a `ptr` that any program can apply to any pointer.
 **Built for Go only** (`emit/retract.go`, niche-2026-10-06). On LLVM it is owed: the sum's tag is
-the comparison with the niche at the call, and the payload the value.
+the comparison with the niche at the call, and the payload the value. **Built since** on LLVM (ADR
+0146, handle-2026-11-20; a struct's field, ADR 0164) (status corrected 2026-11-24, not-built.md §6).
 
 **Program**: TinyRetroPad's LoadStartupFile and SaveFile:
 - CreateFileA, `'none` its −1;

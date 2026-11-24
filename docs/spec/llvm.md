@@ -501,7 +501,7 @@ repr PRINTDLGA c(lStructSize ∈ minwindef.DWORD = size, hwndOwner, …, lpfnPri
 
 `= size` is the layout's N, which the printer writes after the zero fill, into a fresh cell too, since
 a host reads it before it writes. `= 0` is the zero fill's, and so are a hook and a template never
-passed. `= len(m)`, a sibling buffer's length, waits for a buffer field and is refused naming it.
+passed. `= len(m)`, a sibling table field's length, is built (ADR 0136 item 1, below).
 
 **A packing the data model states**, `pack(ILP32 : 1)`, is a function of the triple's model, ILP32
 or LLP64 by its pointer's size: commdlg.h's `#if !defined(_WIN64)` pack(1), a definition reaching

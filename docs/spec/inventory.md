@@ -67,7 +67,8 @@ loop again case if else try expect assert use module provides pub export axiom t
 variadic inout out linear as host expr stmt import lib checked jump comma_ok success relevant`), and
 **the model's data words** of a target file (`repr`, `fact`, `backend`, …, j.md §2.12).
 
-Three of them are not built, and are named in j.md's status: `spec`, `assert` and `invariant`. And the
+Two of them are not built, and are named in j.md's status: `spec` and `lemma`; `assert` and
+`invariant` are built (ADR 0145 stages 2–3). And the
 reservation itself is not: J's reader takes a word as a keyword only where its grammar meets it, so
 `set` or `map` is accepted as a parameter's name.
 

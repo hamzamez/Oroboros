@@ -109,7 +109,9 @@ demand"): the items below and [not-built.md](docs/decisions/not-built.md) togeth
 algebra, or by demand; a wrong answer or a failing check of the compiler's own first. Done so:
 ~~finding 117~~ ([seed](gauntlet/results/seed-2026-11-24.md)): every value of U past the word is a
 pair's seed, an entry point's parameters included; ~~membership as a test~~ (ADR 0061,
-[member](gauntlet/results/member-2026-11-24.md)): `e ∈ S` is χ_S(e) on a set of integers. **The plan in force** (hamza, 2026-11-20: "yes, reorder", the logic first, since
+[member](gauntlet/results/member-2026-11-24.md)): `e ∈ S` is χ_S(e) on a set of integers; ~~a crash beside a
+store~~ (ADR 0119's defect, [crashstore](gauntlet/results/crashstore-2026-11-24.md)): k ∘ h = h at an
+application's head, a crash every component of an exit. **The plan in force** (hamza, 2026-11-20: "yes, reorder", the logic first, since
 TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in order:
 0. ~~**the check, shortened**~~ done ([checktime](gauntlet/results/checktime-2026-11-21.md)): the
    compiler step a schedule, its 926 tests by measured weight onto `-testprocs` processes by Graham's
@@ -465,8 +467,9 @@ a representation operator~~ fixed ([apart](gauntlet/results/apart-2026-11-23.md)
 - harness: `u128-fact` and `u128-ops` run everywhere once `lib/num/u128.oro` is rewritten in the
   language (hamza, 2026-11-19), which waits on U₆₄ ↪ ℤ (u128-2026-11-19);
 - u128: a constant above the word, unclaimed, under `-checked` reached Go's printer as an `int`
-  (Lemma C's gap, no wrong answer); print: an exit into ∅ under a tuple pattern refused by
-  `CheckJoins`' arity rule, which ADR 0090 makes compose (tried 2026-11-19: with the exit's
+  (Lemma C's gap, no wrong answer); print: ~~an exit into ∅ under a tuple pattern refused by
+  `CheckJoins`' arity rule~~ built (crashstore-2026-11-24: the crash its own component, the joined
+  facts kept, `sum`'s `(0..200)` proven; tried 2026-11-19: with the exit's
   projection itself, `CheckJoins` accepts it and the joined values' facts are lost, `a + b` ⊤
   where a tuple exit in its place proves it; not built);
 - bigbits (ADR 0082 above the word, [bigbits](gauntlet/results/bigbits-2026-11-19.md)): a frame

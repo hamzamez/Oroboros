@@ -1,0 +1,16 @@
+use io
+
+fn slot(n ∈ Nat, i ∈ Int) { if i ∈ 0..n-1 { 'some(i) } else { 'none } }
+
+fn put(b ∈ Array(Int) linear, i ∈ Int, v ∈ 0..255) {
+    expect 'some(k) = slot(len(b), i) else "put: index out of range"
+    b[k] := v
+}
+
+export fn main() {
+    var b := array { 0, 0, 0 }
+    put(b, 1, 7)
+    io.print_int(b[1])
+    put(b, 4, 9)
+    io.print_int(b[2])
+}

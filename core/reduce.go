@@ -2867,6 +2867,20 @@ func normalizeStep(t *Term, e *Env, fuel *int) (*Term, error) {
 		// THROUGH ANYTHING β CAN LEAVE IN OPERATOR POSITION, which in this
 		// language is `if`, `let` — and a host call with several results,
 		// below, which was missed.
+		// A CRASH IN OPERATOR POSITION IS ITS OWN VALUE (ADR 0090, 0119):
+		//
+		//	((h w) k…)  ⟶  (h w)      h into ∅, every k pure
+		//
+		// the commuting conversion at the empty coproduct, k ∘ h = h, at the
+		// head where `absorb` takes it at an argument. The state translation hands
+		// a crash the continuation that takes a buffer's next version apart,
+		// ((abandon w) (fn (b′ v) …)), and stuck there b′ was read from a crash:
+		// a borrowed buffer's code with an `abandon` arm was refused as a store
+		// into a frozen table. A pure k is weakened as β weakens it; an impure
+		// one is not moved past the crash.
+		if e.crashAtHead(op, args) {
+			return op, nil
+		}
 		if isLetApp(op, e) && allPure(args, e) {
 			lam := op.Kids[2]
 			// THE BINDER KEEPS ITS NAME unless that would capture a free name of
@@ -4621,6 +4635,21 @@ func (t *Term) withKid(i int, k *Term) *Term {
 	kids[i] = k
 	return &Term{Kind: KApp, Kids: kids}
 }
+
+// crashAtHead is the head rule's premise: op an application into ∅, every
+// argument pure. Out of normalizeStep, so its frame stays small: Ω's reduction
+// recurses through that frame until the step limit, and the frame is within a
+// few bytes of the stack at MaxDepth (recordClaim's reason).
+//
+//go:noinline
+func (e *Env) crashAtHead(op *Term, args []*Term) bool {
+	return isAbandon(op, e) && allPure(args, e) && !PlantCrashAtHeadStuck
+}
+
+// PlantCrashAtHeadStuck leaves a crash applied to a continuation, as before:
+// `put` with an `abandon` arm beside its store is refused again
+// (TestACrashBesideAStoreLeavesTheBufferAsItIs).
+var PlantCrashAtHeadStuck bool
 
 // isAbandon reports whether t is an application of an operation into ∅: the
 // language's crash, or a host operation declared never to return (ADR 0090).

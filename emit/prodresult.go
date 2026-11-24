@@ -116,6 +116,11 @@ func projectTail(tg *Target, t *core.Term, j, m int) (*core.Term, bool) {
 	if op.Kind != core.KName {
 		return nil, false
 	}
+	// AN EXIT INTO ∅ IS IN EVERY PRODUCT (ADR 0090): πⱼ ∘ h = h for h into the
+	// initial object, so a crash is its own j-th component, whatever m is
+	if tg.IsBottom(op.Name) && !PlantCrashExitHasNoComponents {
+		return t, true
+	}
 	if op.Name == core.RequireWhereName && len(t.Kids) == 4 {
 		inner, ok := projectTail(tg, t.Kids[3], j, m)
 		if !ok {
@@ -205,6 +210,11 @@ func withKid(t *core.Term, i int, k *core.Term) *core.Term {
 	c.Kids[i] = k
 	return &c
 }
+
+// PlantCrashExitHasNoComponents refuses a crash at an exit a tuple pattern takes
+// apart, as before: a loop writing a buffer with an `abandon` arm is refused by
+// CheckJoins (TestACrashBesideAStoreLeavesTheBufferAsItIs).
+var PlantCrashExitHasNoComponents bool
 
 // PlantJoinTailUnread leaves a tuple pattern over a loop unread by
 // projectTail, as before: a scope whose tail is one is refused by CheckJoins.

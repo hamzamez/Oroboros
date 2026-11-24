@@ -999,6 +999,12 @@ point too, found eleven, four fixed:
      the values of U past the word that statements and loops produce, and not the function's own
      parameters, so a parameter only compared was typed the caller's BigInt and never split, and one
      divided by 10⁶ never left for ℤ. Every such value is now a seed.
+128. **The code after a loop that always crashes is refused, its facts ⊥ read as ⊤.**
+     `loop i = 0, s = 0 { i < 4 && i <= 2 -> again(…); i < 4 -> abandon("past two"); else -> s }`
+     then `n + n`: the decision proves the loop never exits, so `n` is ⊥, and on windows the unsigned
+     word's selection refuses *a lt of [-inf, +inf]*. Go compiles it. A refusal with a false reason, not
+     a wrong answer; found building ADR 0119's crash arm (2026-11-24,
+     [crashstore](../../gauntlet/results/crashstore-2026-11-24.md)). Not fixed.
 118. **Go and the JVM refuse what windows computes in the double word.** An intermediate past
      every word and inside E = [−2¹²⁷, 2¹²⁷) is computed exactly on windows as LLVM's `i128`
      (ADR 0103): `(lo + hi) / 2` over S₆₄, a comparator `a - b`, `x * 3 / 4`, `w * h <= N`,

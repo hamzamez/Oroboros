@@ -617,6 +617,41 @@ break on the rule "let it crash": a part that finds itself confused stops at onc
 something outside it starts a fresh copy. The alternative, a part that keeps running on
 values it knows are wrong, is how small faults become large ones.
 
+`expect` may stand beside a buffer's writes too (chapter 15). `put` writes an element only
+where the index is inside the buffer, and gives up otherwise:
+
+<!-- file docs/book/code/fail/put.oro -->
+```go
+use io
+
+fn slot(n ∈ Nat, i ∈ Int) { if i ∈ 0..n-1 { 'some(i) } else { 'none } }
+
+fn put(b ∈ Array(Int) linear, i ∈ Int, v ∈ 0..255) {
+    expect 'some(k) = slot(len(b), i) else "put: index out of range"
+    b[k] := v
+}
+
+export fn main() {
+    var b := array { 0, 0, 0 }
+    put(b, 1, 7)
+    io.print_int(b[1])
+    put(b, 4, 9)
+    io.print_int(b[2])
+}
+```
+
+<!-- run windows docs/book/code/fail/put.oro -->
+```
+7
+put: index out of range
+```
+
+A function that writes a buffer hands the buffer's next version back to its caller, and a
+crash has no next version to hand back. It needs none, because it never returns. The crash is
+a value of the empty set, and there is exactly one way to go from the empty set to anything
+else, so whatever was to happen after it is the crash itself. The buffer is left as it was,
+and the program stops.
+
 ---
 
 ## 16.7 Failure in a loop

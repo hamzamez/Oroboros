@@ -2,6 +2,8 @@
 
 Date: 2026-11-16
 Status: Accepted (hamza, 2026-11-16: "do what you recommend", option 1 of three). Built with
+
+**State, 2026-11-24:** The `abandon` arm in a borrowed buffer's code compiles since 2026-11-24: k ∘ h = h at an application's head, and a crash every component of an exit ([crashstore](../../gauntlet/results/crashstore-2026-11-24.md)).
 [store-2026-11-16](../../gauntlet/results/store-2026-11-16.md).
 
 ## Context

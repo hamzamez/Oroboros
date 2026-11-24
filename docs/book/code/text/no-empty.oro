@@ -1,0 +1,3 @@
+fn part(s ∈ String) (String) where nulfree(s) && nonempty(s) { s ++ "/" }
+
+export fn blank() (String) { part("") }

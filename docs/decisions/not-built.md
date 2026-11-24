@@ -66,6 +66,7 @@ and built; what remains is j.md's not-built column.
 | [0128](0128-a-record-is-built-whole-and-a-host-struct-is-its-layout.md) | unions and bit-fields | **trigger** |
 | [0129](0129-a-struct-parameter-is-its-prototype.md) | a struct returned by value (the hidden-pointer return); struct by value on Go, the JVM and JavaScript | **trigger**: one Win32 entry point needs it; no host declaration has one |
 | [0146](0146-a-handle-is-a-host-type-and-a-failed-calls-handle-is-its-niche.md) | a struct's handle field as `Option(K)`; GetStdHandle's two sentinels (a two-point niche); pseudo-handles (`HWND_TOPMOST`); the other results' failures | **dependency** on 0136's optional field; the rest **trigger** |
+| [0163](0163-a-list-of-c-strings-is-a-prefix-codes-concatenation.md) | an empty literal list (`array {}`), its vacuous join not reached through the cell; a literal list folded at compile time | **trigger**: a program passing an empty list; a measurement of the encoding's loop |
 | (no ADR yet) | a table of integers of any size, `Array(Int)` with elements past the word | **plan**, item 6: a research note first, then **hamza** (windows' representation) |
 
 ### Integers and representations
@@ -94,7 +95,7 @@ and built; what remains is j.md's not-built column.
 | ADR | not built | blocker |
 |---|---|---|
 | [0030](0030-a-hosts-string-is-the-hosts.md) | JS and Java strings' lone surrogates read against rule 2 | **trigger**: "when a program first needs one" |
-| [0091](0091-a-c-string-is-the-kernel-of-the-nul-homomorphism.md) | a C string from Win32 into ours (the code page's decode); a list of C strings; the `W` functions' UTF-16 | **trigger**: `GetWindowTextA`'s text into a `String`, the open dialog's filter, a `W` function |
+| [0091](0091-a-c-string-is-the-kernel-of-the-nul-homomorphism.md) | a C string from Win32 into ours (the code page's decode); a list of C strings read back from a host; the `W` functions' UTF-16 (the list passed to C built by ADR 0163) | **trigger**: `GetWindowTextA`'s text into a `String`, an environment block or `REG_MULTI_SZ` read, a `W` function |
 | [0095](0095-text-from-ascii-is-the-inclusion-and-rendering-is-integers-at-every-sort.md) | ν on ι (`nulfree(ascii(b, lo, n))` from b's elements); `big_str` of a U value past 2⁶³ on windows; the general map Scalar^[0,n) → Σ\*; one integer rendering on Go, the JVM and JavaScript | **trigger**: printing's P3 for the rendering |
 | [0112](0112-os-on-windows-is-a-library-over-kernel32-and-valid-utf-8-is-recognized-by-its-monoid.md) | errors.md §4.4's `(fails (sentinel s) (error GetLastError))` | **trigger** |
 | (no ADR) | refinement sorts for `strings` over V ⊂ B\* | **trigger**: a program paying for `go.text` right after a `strings` call |

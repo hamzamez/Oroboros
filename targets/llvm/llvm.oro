@@ -88,6 +88,7 @@ realize `<<` = lang.shl, llvm.shl checked lang.shl_checked
 realize `>>` = lang.ashr, llvm.ashr
 realize mod = lang.emod
 realize nulfree = lang.no_nul
+realize nonempty = lang.not_empty
 realize utf8_valid = lang.v_accepts
 realize abandon = lang.crash
 realize trap_if = lang.trap_if

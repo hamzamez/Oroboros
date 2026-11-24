@@ -641,6 +641,10 @@ gauntlet/differential/cases/negative-zero.oro go 109
 gauntlet/differential/cases/negative-zero.oro js 46
 gauntlet/differential/cases/negative-zero.oro java 62
 gauntlet/differential/cases/negative-zero.oro windows 109
+gauntlet/differential/cases/nonempty.oro go 171
+gauntlet/differential/cases/nonempty.oro js 46
+gauntlet/differential/cases/nonempty.oro java 93
+gauntlet/differential/cases/nonempty.oro windows 687
 gauntlet/differential/cases/nulfree.oro go 125
 gauntlet/differential/cases/nulfree.oro js 31
 gauntlet/differential/cases/nulfree.oro java 31

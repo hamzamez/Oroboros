@@ -4702,3 +4702,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 1 compile-time entr(ies) corrected, each cleared by a pair:
 
 - `gauntlet/differential/cases/nulfree.oro windows` 437 → 714 ms; paired 265 → 265 ms, 1.00x
+
+## 2026-11-24 — on 458583b0, with uncommitted changes
+
+**Reason:** nonempty.oro, the differential case of ADR 0163's nonempty, new on four targets; no existing program's text or refusal changed
+
+856 runs: 597 emitted, 259 refused; 12660 of 12714 integer operations bounded, 1600 of 1902 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `gauntlet/differential/cases/nonempty.oro go`
+- new source — `gauntlet/differential/cases/nonempty.oro java`
+- new source — `gauntlet/differential/cases/nonempty.oro js`
+- new source — `gauntlet/differential/cases/nonempty.oro windows`

@@ -1411,7 +1411,8 @@ var coreNames = map[string]bool{
 	"string-of": true,
 	// AND ¬ν, the C strings' predicate (ADR 0091): the kernel of the monoid
 	// homomorphism ν : Σ* → (𝔹, ∨) true exactly on U+0000.
-	"nulfree": true,
+	"nulfree":  true,
+	"nonempty": true,
 	// AND ι : (B₇)* ↪ Σ*, ASCII's inclusion (ADR 0095): the free monoid on
 	// the scalars below 128 is a submonoid of Σ*, and its words are tables of
 	// those scalars, so a renderer's digits become text at once.
@@ -1620,6 +1621,18 @@ func (tg *Target) addCore() {
 			c.Pure = true
 			tg.Prims["nulfree"] = c
 			tg.Names = append(tg.Names, "nulfree")
+		}
+	}
+	// λ, the other homomorphism Σ* → (𝔹, ∨, false) a C string needs: true on
+	// every generator, so true exactly on a non-empty string (ADR 0163)
+	if _, have := tg.Prims["nonempty"]; !have {
+		if c, ok := tg.lookup("nonempty", func() (Prim, bool) { return tg.findBySpelling("nonempty", 1) }); ok {
+			c.Name = "nonempty"
+			c.Args = []string{"string"}
+			c.Result = "bool"
+			c.Pure = true
+			tg.Prims["nonempty"] = c
+			tg.Names = append(tg.Names, "nonempty")
 		}
 	}
 	if _, have := tg.Prims["utf8-valid"]; !have {
@@ -5194,7 +5207,7 @@ func (tg *Target) statedRealizations(op string) {
 // checkRealized refuses a stated realization that names a declaration the
 // target does not have, or a name the language does not have.
 func (tg *Target) checkRealized() error {
-	known := map[string]bool{"=": true, "string-of": true, "concat": true, "nulfree": true, "ascii": true, "utf8-valid": true, "utf8-text": true, "abandon": true, "alloc": true, "release": true, "reuse": true, "discard": true, "alloc-raw": true, "reuse-raw": true, "reuse-fit": true, "reuse-fit-raw": true, "decimal": true,
+	known := map[string]bool{"=": true, "string-of": true, "concat": true, "nulfree": true, "nonempty": true, "ascii": true, "utf8-valid": true, "utf8-text": true, "abandon": true, "alloc": true, "release": true, "reuse": true, "discard": true, "alloc-raw": true, "reuse-raw": true, "reuse-fit": true, "reuse-fit-raw": true, "decimal": true,
 		// the map's operations, realized as terms over the table of its cells (ADR 0120)
 		"build-map": true, "insert": true, "read": true, "keys": true, "map-len": true, "map": true}
 	for _, op := range langOps {

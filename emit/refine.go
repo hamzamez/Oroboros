@@ -44,6 +44,8 @@ type refiner struct {
 	nextInv, loopInv, peelInv *core.Term
 	cellSets                  map[string]string       // a fresh cell's set, by its reference's name
 	structRefs                map[string][]*core.Term // a struct reference's leaves, by its name (ADR 0136 item 1)
+	strChoices                map[string][]*core.Term // a name's finitely many values, a literal table's entries (ADR 0163)
+	litTables                 map[string]*core.Term   // a name bound to a literal table, by a let (ADR 0163)
 	invKept                   bool
 
 	// mapBinders are the names bound to a map, a build-map's binder and the
@@ -537,6 +539,7 @@ func (r *refiner) walk(t *core.Term, f *facts) error {
 						return err
 					}
 				}
+				r.readChoices(op, t.Args()[0])
 				return r.walk(t.Args()[0], f)
 			}
 		}
@@ -1004,6 +1007,22 @@ func (r *refiner) let(args []*core.Term, f *facts) error {
 	}
 	r.assumeLength(inner, k.Params[0], args[0])
 	r.assumeCellValue(inner, k.Params[0], args[0])
+	// A READ OF A LITERAL TABLE, let-bound: one of its entries (readChoices)
+	if args[0].Kind == core.KApp && len(args[0].Kids) == 2 && args[0].Kids[1].Kind != core.KFn {
+		if es := r.literalEntries(args[0].Kids[0]); es != nil {
+			if r.strChoices == nil {
+				r.strChoices = map[string][]*core.Term{}
+			}
+			r.strChoices[k.Params[0]] = es
+		}
+	}
+	// A LITERAL TABLE IS ITS NAME'S VALUE, its entries known (readChoices)
+	if r.literalEntries(args[0]) != nil {
+		if r.litTables == nil {
+			r.litTables = map[string]*core.Term{}
+		}
+		r.litTables[k.Params[0]] = args[0]
+	}
 	r.joinConditional(inner, k.Params[0], args[0], f)
 	r.summarizeLoop(inner, k.Params[0], args[0])
 	r.bindContent(inner, k.Params[0], args[0], f)
@@ -1468,6 +1487,19 @@ func (r *refiner) discharge(name string, p Prim, args []*core.Term, f *facts) (b
 	// definition's `where` reads too (requires.go's proveCond).
 	if s, ok := nulfreeArg(want); ok && r.nulFree(s, f) {
 		return true, nil
+	}
+	if s, ok := nonemptyArg(want); ok && r.nonEmpty(s, f) {
+		return true, nil
+	}
+	// A LITERAL IS DECIDED EXACTLY, alone or as a conjunct: "" is false for
+	// λ, as a literal holding U+0000 is for ¬ν, said with why
+	if !r.probe {
+		for _, c := range conjuncts(want) {
+			if s, ok := nonemptyArg(c); ok && s.Kind == core.KStr && s.Str == "" {
+				return false, fmt.Errorf("%s requires %s, which is false at this call: %s is the empty string, "+
+					"and a C string list ends at its first empty part (ADR 0163)", core.ShowName(name), core.ShowTerm(want), core.ShowTerm(c))
+			}
+		}
 	}
 	// A LITERAL IS DECIDED EXACTLY, by its scalars: one holding U+0000 is
 	// false at this call, said with where, not "outside the fragment"
@@ -3911,3 +3943,60 @@ func renameAll(ts []*core.Term, ren map[string]*core.Term) []*core.Term {
 // segment's formation, and the save program's WriteFile(h, b[0:r]) is refused
 // (TestAHandleIsAHostTypeAndItsFailureANiche).
 var PlantFormulaConjunctionWhole bool
+
+// A READ OF A LITERAL TABLE IS ONE OF ITS ENTRIES (ADR 0163, the n-way choice
+// of finding 101): ((t i) (fn (x₁ … xₘ) body)) with t a literal table of
+// tuples, each entry (fn (#k) (#k c₁ … cₘ)), binds xⱼ to one of the entries'
+// j-th components, whatever i is. A homomorphism of strings decided on xⱼ is
+// then decided on each of them, their join (strHolds): ν over a filter's
+// descriptions, every one a literal.
+func (r *refiner) readChoices(read, k *core.Term) {
+	if read.Kind != core.KApp || len(read.Kids) != 2 || k.Kind != core.KFn {
+		return
+	}
+	entries := r.literalEntries(read.Kids[0])
+	if entries == nil {
+		return
+	}
+	choices := make([][]*core.Term, len(k.Params))
+	for _, e := range entries {
+		if e.Kind != core.KFn || len(e.Params) != 1 {
+			return
+		}
+		body := e.Body()
+		if body.Kind != core.KApp || len(body.Kids) != len(k.Params)+1 || body.Kids[0].Kind != core.KName || body.Kids[0].Name != e.Params[0] {
+			return
+		}
+		for j := range k.Params {
+			choices[j] = append(choices[j], body.Kids[j+1])
+		}
+	}
+	if r.strChoices == nil {
+		r.strChoices = map[string][]*core.Term{}
+	}
+	for j, x := range k.Params {
+		r.strChoices[x] = choices[j]
+	}
+}
+
+// literalEntries are a table's entries where it is a literal, written in place
+// or bound to a name by a pure `let`, or nil.
+func (r *refiner) literalEntries(t *core.Term) []*core.Term {
+	for i := 0; i < 8 && t.Kind == core.KName; i++ {
+		d, ok := r.litTables[t.Name]
+		if !ok {
+			d, ok = r.letDefs[t.Name]
+		}
+		if !ok {
+			return nil
+		}
+		t = d
+	}
+	if t.Kind != core.KApp || len(t.Kids) < 2 || t.Kids[0].Kind != core.KName {
+		return nil
+	}
+	if p, ok := r.tgt.Prims[t.Kids[0].Name]; !ok || p.Kind != "array" {
+		return nil
+	}
+	return t.Kids[1:]
+}

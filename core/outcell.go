@@ -238,7 +238,10 @@ func (c *cellTr) translateCall(call *Term, d CellDecl, k *Term, inLoop bool, car
 			ref := []*Term{Name(RefName), Str(st)}
 			for j, lf := range recordLeaves("", rec, nil) {
 				v := lf.read(a)
-				if ArrayElem(lf.ty) != "" && !PlantTableFieldUncopied {
+				switch {
+				case IsCStringList(lf.ty):
+					v = c.cstringList(v, lf)
+				case ArrayElem(lf.ty) != "" && !PlantTableFieldUncopied:
 					v = c.tableCopy(v, lf, d.lenAt(i, j))
 				}
 				ref = append(ref, v)
@@ -306,13 +309,14 @@ func (c *cellTr) translateCall(call *Term, d CellDecl, k *Term, inLoop bool, car
 	}
 	// The head stays where it is: the loader's variadic rewrite reads the
 	// call by its declaration's name, so only the arguments are threaded.
+	written := call.Kids[1:] // each cell as it is before the call
 	return c.thread(kids[1:], inLoop, carried, true, func(vs []*Term) *Term {
 		call := App(head, vs...)
 		deref := func(at []int) []*Term {
 			out := make([]*Term, len(at))
 			for j, i := range at {
 				if st, rec := d.structAt(i); st != "" {
-					out[j] = derefStruct(vs[i], rec)
+					out[j] = derefStruct(vs[i], rec, written[i])
 					continue
 				}
 				out[j] = App(Name(DerefName), vs[i])
@@ -400,25 +404,120 @@ var PlantTableFieldUncopied bool
 
 // derefStruct is what a struct's cell holds after the call, the record of its
 // leaves each read back, (#deref r j) for leaf j in canonical order: the
-// isomorphism's inverse, recordOfLeaves, over the reads.
-func derefStruct(r *Term, ty string) *Term {
+// isomorphism's inverse, recordOfLeaves, over the reads. A leaf the layout
+// passes as `const char *`, a String or a list of them, is the value written,
+// read off before, the cell before the call: const is the host's promise not
+// to write through it, so the round trip is the identity there (ADR 0163).
+func derefStruct(r *Term, ty string, before *Term) *Term {
 	j := 0
-	var build func(ty string) *Term
-	build = func(ty string) *Term {
+	var build func(ty string, path []string) *Term
+	build = func(ty string, path []string) *Term {
 		labels, types := RecordFields(ty)
 		kids := []*Term{Name(RecName), Str(strings.Join(labels, " "))}
-		for _, ct := range types {
+		for i, ct := range types {
+			p := append(append([]string{}, path...), labels[i])
 			if IsRecord(ct) {
-				kids = append(kids, build(ct))
+				kids = append(kids, build(ct, p))
 				continue
 			}
-			kids = append(kids, App(Name(DerefName), r, Int(int64(j))))
+			if (ct == "string" || IsCStringList(ct)) && before != nil && !PlantConstFieldReadBack {
+				kids = append(kids, leaf{path: p}.read(before))
+			} else {
+				kids = append(kids, App(Name(DerefName), r, Int(int64(j))))
+			}
 			j++
 		}
 		return &Term{Kind: KApp, Kids: kids}
 	}
-	return build(ty)
+	return build(ty, nil)
 }
+
+// PlantConstFieldReadBack reads a `const char *` field back from the host's
+// copy, as every other leaf: the printer then refuses the struct, a C string
+// read back being ADR 0091's C string into ours (TestAFilterIsAListOfPairs).
+var PlantConstFieldReadBack bool
+
+// IsCStringList reports a set of tables whose elements are strings or tuples
+// of strings: a list of C strings, `const char *` to s₁ 0 s₂ 0 … sₙ 0 0
+// (ADR 0163), C's PCZZSTR. A tuple's components are flattened in order, so an
+// open dialog's (description, pattern) pairs are d₁ 0 p₁ 0 … 0.
+func IsCStringList(ty string) bool {
+	e := ArrayElem(ty)
+	if e == "string" {
+		return true
+	}
+	cs, ok := ProdTypes(e), true
+	if !ok || len(cs) == 0 {
+		return false
+	}
+	for _, c := range cs {
+		if c != "string" {
+			return false
+		}
+	}
+	return true
+}
+
+// A LIST OF C STRINGS IS A PREFIX CODE'S CONCATENATION (ADR 0163). Each part s
+// of the list is encoded s·0, and {s·0 : s ∈ (Σ ∖ {0})⁺} is a prefix code:
+// every codeword ends in its only NUL, and none begins with one. A prefix
+// code generates a free submonoid (Berstel and Perrin), so the encoding
+//
+//	E(s₁, …, sₙ) = s₁·0 ⋯ sₙ·0,   then the table's own trailing 0
+//
+// is injective and a C reader decodes it from the left, stopping at the
+// first empty part, the double NUL. So each part is claimed in ker ν ∩
+// λ⁻¹(true), `nulfree(s) && nonempty(s)`: an empty part would end the list
+// early, and a NUL split a part in two. The empty list is the one NUL, which a
+// reader reads as no part at all, NULL's meaning.
+//
+// cstringList is E(t) as a term, the J loop
+//
+//	loop i = 0, acc = "" { i < len(t) -> again(i + 1, acc ++ part(t[i]…)); else -> acc }
+func (c *cellTr) cstringList(t *Term, lf leaf) *Term {
+	// t is a projection of the cell, pure, so it is written where it is read:
+	// a binder for it is shadowed by, or shadows, the cell's own threaded
+	// name, and a residual's binders are named apart (ADR 0036)
+	i, acc := c.fresh(), c.fresh()
+	def := strings.Join(lf.path, ".")
+	part := func(s *Term) *Term {
+		body := App(Name("concat"), s, Str("\x00"))
+		if PlantCStringNulDropped {
+			body = s
+		}
+		if PlantCStringPartUnclaimed {
+			return body
+		}
+		body = &Term{Kind: KApp, Kids: []*Term{Name(RequireWhereName), Str(def), App(Name("nonempty"), s), body}}
+		return &Term{Kind: KApp, Kids: []*Term{Name(RequireWhereName), Str(def), App(Name("nulfree"), s), body}}
+	}
+	var next *Term
+	read := App(t, Name(i))
+	if cs := ProdTypes(ArrayElem(lf.ty)); len(cs) > 0 {
+		ps := make([]string, len(cs))
+		val := Name(acc)
+		for k := range cs {
+			ps[k] = c.fresh()
+			val = App(Name("concat"), val, part(Name(ps[k])))
+		}
+		next = App(read, Fn(ps, App(Name("again"), App(Name("+"), Name(i), Int(1)), val)))
+	} else {
+		// the element bound by a let, so each part's claim names it: a claim
+		// on the projection itself is erased otherwise than the body is
+		x := c.fresh()
+		next = App(Fn([]string{x}, App(Name("again"), App(Name("+"), Name(i), Int(1)), App(Name("concat"), Name(acc), part(Name(x))))), read)
+	}
+	body := App(Name("if"), App(Name("<"), Name(i), App(Name("len"), t)), next, Name(acc))
+	return App(Name("loop"), Fn([]string{i, acc}, body), Int(0), Str(""))
+}
+
+// PlantCStringNulDropped encodes each part without its NUL: the parts run
+// together into one, and SHFileOperationA deletes no file of the list.
+var PlantCStringNulDropped bool
+
+// PlantCStringPartUnclaimed encodes a list of C strings with no claim on its
+// parts: an empty description then ends the open dialog's filter early.
+var PlantCStringPartUnclaimed bool
 
 // PlantCellSetUnclaimed passes a scalar cell at a host's cell of T with no
 // claim that its value is in T: a value outside T then reaches the host

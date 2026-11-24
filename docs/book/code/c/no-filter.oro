@@ -1,0 +1,10 @@
+use win/print
+use windows/commdlg
+use llvm
+
+export fn main() {
+    var o := record { hwndOwner : llvm.null(), lpstrFilter : array { ("", "*.*") },
+        nFilterIndex : 0, lpstrFile : alloc(array { 0 : k ∈ 0..259 }),
+        Flags : 128, nFileOffset : 0, nFileExtension : 0, FlagsEx : 0 }
+    print.print_int(commdlg.GetOpenFileNameA(o))
+}

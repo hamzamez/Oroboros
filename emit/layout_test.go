@@ -36,7 +36,7 @@ func TestAStructsLayoutIsTheCCompilers(t *testing.T) {
 		}
 		sort.Strings(names)
 		var b strings.Builder
-		b.WriteString("#define WIN32_LEAN_AND_MEAN\n#include <windows.h>\n#include <commdlg.h>\n#include <richedit.h>\n#include <stddef.h>\n")
+		b.WriteString("#define WIN32_LEAN_AND_MEAN\n#include <windows.h>\n#include <commdlg.h>\n#include <richedit.h>\n#include <shellapi.h>\n#include <stddef.h>\n")
 		for _, n := range names {
 			// the struct's C name, as the header spells it: INIT_ONCE, whose
 			// core name is INIT-ONCE (σ_J's inverse, as each label is)

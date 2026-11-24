@@ -539,7 +539,7 @@ func (r *refiner) assumeTableField(inner *facts, x string, v *core.Term) {
 		ts := core.RecordLeafTypes(rec)
 		leaves := make([]*core.Term, len(v.Kids)-2)
 		for j, c := range v.Kids[2:] {
-			if j < len(ts) && core.ArrayElem(ts[j]) != "" {
+			if j < len(ts) && core.ArrayElem(ts[j]) != "" && !core.IsCStringList(ts[j]) {
 				leaves[j] = c
 			}
 		}

@@ -142,7 +142,7 @@ use windows/commdlg
 use llvm
 
 export fn main() {
-    var o := record { hwndOwner : llvm.null(), nFilterIndex : 0, lpstrFile : alloc(array { 0 : k ∈ 0..259 }),
+    var o := record { hwndOwner : llvm.null(), lpstrFilter : array { ("All Files", "*.*") }, nFilterIndex : 0, lpstrFile : alloc(array { 0 : k ∈ 0..259 }),
         Flags : 128, nFileOffset : 0, nFileExtension : 0, FlagsEx : 0 }
     r = commdlg.GetOpenFileNameA(o)
     ignore(print.print_int(r))

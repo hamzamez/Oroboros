@@ -36,6 +36,11 @@ type RequireSet struct {
 type requireFail struct {
 	def, param, ty, arg, got, known string
 	literal                         bool
+	// why is a conjunct a string homomorphism decides false on its literal
+	// (ADR 0091, 0163), said instead of "does not follow"; may, that the
+	// literal is only one of the values the argument may take
+	why string
+	may bool
 	// raw is the definition whose contract the mark is, as the program names
 	// it, and cond the obligation as a term: what a kept definition's lifting
 	// reads (ADR 0113, Theorem 4), and what names the definition P4 inlines.
@@ -399,6 +404,12 @@ func (f requireFail) message(n int) string {
 			"  A declared result is a claim decided at its definition (ADR 0072), a formula by the logic's own "+
 			"procedures (ADR 0145): every quantifier taken by its polarity, the rest by the Omega test. Fix the "+
 			"body, or the claim, or narrow a parameter's set.", f.arg, f.known)
+		return b.String()
+	case f.param == "where" && f.why != "" && f.may:
+		fmt.Fprintf(&b, "%s requires %s at a call, which does not follow: %s", f.def, f.arg, f.why)
+		return b.String()
+	case f.param == "where" && f.why != "":
+		fmt.Fprintf(&b, "%s requires %s at a call, which is false there: %s", f.def, f.arg, f.why)
 		return b.String()
 	case f.param == "where":
 		fmt.Fprintf(&b, "%s requires %s at a call, which does not follow\n  known: %s", f.def, f.arg, f.known)
@@ -813,8 +824,10 @@ func (r *refiner) requireMark(t *core.Term, f *facts) error {
 			if r.rangeDef != "" {
 				raw = r.rangeDef
 			}
-			*r.requires = append(*r.requires, requireFail{def: t.Kids[1].Str, param: "where",
-				arg: core.ShowTerm(cond), known: f.known(), raw: raw, cond: cond})
+			fail := requireFail{def: t.Kids[1].Str, param: "where",
+				arg: core.ShowTerm(cond), known: f.known(), raw: raw, cond: cond}
+			fail.why, fail.may = r.literalFalse(cond)
+			*r.requires = append(*r.requires, fail)
 		}
 		// AN ASSERTION JOINS Γ after its point (spec/abstract.md §7):
 		// 𝒪_Γ(assert(φ; e)) = {Γ ⊢ φ} ∪ 𝒪_{Γ, φ}(e)
@@ -968,8 +981,12 @@ func invariantPositions(inv *core.Term, params []string) []int {
 // atom by an identical assumption. It proves or it does not; it never refuses.
 func (r *refiner) proveCond(cond *core.Term, f *facts) bool {
 	f = claimBounds(cond, f)
-	// A C STRING (ADR 0091): nulfree(s) is ν(s) = false, decided on s's term.
+	// A C STRING (ADR 0091): nulfree(s) is ν(s) = false, decided on s's term;
+	// and nonempty(s) is λ(s) = true (ADR 0163), the same decision.
 	if s, ok := nulfreeArg(cond); ok && r.nulFree(s, f) {
+		return true
+	}
+	if s, ok := nonemptyArg(cond); ok && r.nonEmpty(s, f) {
 		return true
 	}
 	// VALID UTF-8 (ADR 0112): φ on an array literal, else an identical guard.
@@ -1018,10 +1035,13 @@ func conjunction(cond *core.Term) (*core.Term, *core.Term, bool) {
 	return nil, nil, false
 }
 
-// hasAtom reports a conjunct that is one of the decision's atoms: `nulfree` or
-// `utf8_valid`, or a conjunction holding one.
+// hasAtom reports a conjunct that is one of the decision's atoms: `nulfree`,
+// `nonempty` or `utf8_valid`, or a conjunction holding one.
 func hasAtom(t *core.Term) bool {
 	if _, ok := nulfreeArg(t); ok {
+		return true
+	}
+	if _, ok := nonemptyArg(t); ok {
 		return true
 	}
 	if _, ok := utf8ValidArg(t); ok {
@@ -1163,12 +1183,126 @@ func isLen(t *core.Term) bool {
 func sameTerm(a, b *core.Term) bool { return a.String() == b.String() }
 
 // nulfreeArg is s when cond is `nulfree(s)`.
-func nulfreeArg(cond *core.Term) (*core.Term, bool) {
-	if cond.Kind == core.KApp && len(cond.Kids) == 2 && cond.Kids[0].Kind == core.KName && cond.Kids[0].Name == "nulfree" {
+func nulfreeArg(cond *core.Term) (*core.Term, bool) { return strPredArg(cond, "nulfree") }
+
+// nonemptyArg is s when cond is `nonempty(s)`.
+func nonemptyArg(cond *core.Term) (*core.Term, bool) { return strPredArg(cond, "nonempty") }
+
+func strPredArg(cond *core.Term, name string) (*core.Term, bool) {
+	if cond.Kind == core.KApp && len(cond.Kids) == 2 && cond.Kids[0].Kind == core.KName && cond.Kids[0].Name == name {
 		return cond.Kids[1], true
 	}
 	return nil, false
 }
+
+// A HOMOMORPHISM Σ* → (𝔹, ∨, false) IS FIXED BY ITS GENERATORS (ADR 0163): by
+// the free monoid's universal property each subset G ⊆ Σ gives exactly one,
+// h_G(s) = "s holds a scalar of G", and every one is decided on a term the
+// same way. Two are the language's: ν = h_{U+0000}, whose kernel is the C
+// strings (`nulfree` is ¬ν), and λ = h_Σ, true exactly on a non-empty string
+// (`nonempty`). A C string list's part is ker ν ∩ λ⁻¹(true).
+//
+// strHom proves h(s) = want, h given by its value on a literal and on η(c):
+//
+//	h(literal)       its scalars
+//	h(a ++ b)        h(a) ∨ h(b): false needs both false, true either true
+//	h(string_of(c))  h(⟨c⟩), by the facts on c
+//	h(if c a b)      both arms
+//	h(x)             each value x may be: a record's leaf, a literal table's
+//	                 entries where x was read from one (strChoices)
+//
+// and any other term only by an identical assumption, a guard on its arm.
+type strHom struct {
+	name string
+	want bool
+	lit  func(s string) bool // h on a literal
+}
+
+var (
+	homNul      = strHom{name: "nulfree", want: false, lit: func(s string) bool { return strings.ContainsRune(s, 0) }}
+	homNonempty = strHom{name: "nonempty", want: true, lit: func(s string) bool { return s != "" }}
+)
+
+// eta proves h(⟨c⟩) = want: ν(⟨c⟩) = [c = 0], so c ≠ 0 from the facts; λ(⟨c⟩)
+// is true for every c.
+func (r *refiner) eta(h strHom, c *core.Term, f *facts) bool {
+	if h.name != "nulfree" {
+		return true
+	}
+	ne := core.App(core.Name("if"), core.App(core.Name("="), c, core.Int(0)), core.Bool(false), core.Bool(true))
+	return r.proveCond(ne, f)
+}
+
+func (r *refiner) strHolds(h strHom, s *core.Term, f *facts) bool {
+	if core.IsRequire(s) {
+		s = s.Kids[4]
+	}
+	// A RECORD'S COMPONENT, `wc.lpszClassName` (ADR 0128): h of the leaf the
+	// projection reads, of a record value or of an `_In_` struct's reference.
+	if leaf, ok := r.projected(s); ok {
+		return r.strHolds(h, leaf, f)
+	}
+	switch s.Kind {
+	case core.KStr:
+		if h.name == "nulfree" && PlantNulFault {
+			return true
+		}
+		return h.lit(s.Str) == h.want
+	case core.KName:
+		// A NAME WITH FINITELY MANY VALUES, one of a literal table's entries
+		// (strChoices): h of each, their join; of none, read from an empty
+		// table, vacuously true, the read being one that never runs
+		if cs, ok := r.strChoices[s.Name]; ok && !PlantChoicesUnread {
+			all := true
+			for _, c := range cs {
+				all = all && r.strHolds(h, c, f)
+			}
+			if all {
+				return true
+			}
+		}
+	case core.KApp:
+		// A READ OF A LITERAL TABLE, t[i] with t written in place or bound to
+		// one: one of its entries, whatever i is, so their join
+		if len(s.Kids) == 2 && s.Kids[1].Kind != core.KFn && !PlantChoicesUnread {
+			if es := r.literalEntries(s.Kids[0]); es != nil {
+				all := true
+				for _, e := range es {
+					all = all && r.strHolds(h, e, f)
+				}
+				if all {
+					return true
+				}
+			}
+		}
+		if op := s.Kids[0]; op.Kind == core.KName {
+			switch {
+			case op.Name == "concat" && len(s.Kids) == 3:
+				if h.want {
+					return r.strHolds(h, s.Kids[1], f) || r.strHolds(h, s.Kids[2], f)
+				}
+				return r.strHolds(h, s.Kids[1], f) && r.strHolds(h, s.Kids[2], f)
+			case op.Name == "string-of" && len(s.Kids) == 2:
+				c := s.Kids[1]
+				if core.IsRequire(c) {
+					c = c.Kids[4]
+				}
+				return r.eta(h, c, f)
+			case op.Name == "if" && len(s.Kids) == 4:
+				return r.strHolds(h, s.Kids[2], f) && r.strHolds(h, s.Kids[3], f)
+			}
+		}
+	}
+	return f.entailsOpaque(opaqueKey(core.App(core.Name(h.name), s)))
+}
+
+// PlantChoicesUnread forgets a name's finitely many values: the parts of a
+// literal table of strings are then unknown, and the file dialog's filter
+// refused (TestAFilterIsAListOfPairs).
+var PlantChoicesUnread bool
+
+// nonEmpty proves λ(s) = true, s a non-empty string (ADR 0163).
+func (r *refiner) nonEmpty(s *core.Term, f *facts) bool { return r.strHolds(homNonempty, s, f) }
 
 // nulFree proves ν(s) = false, ν : Σ* → (𝔹, ∨, false) the monoid homomorphism
 // true exactly on U+0000 (ADR 0091). Because ν is a homomorphism the decision
@@ -1181,37 +1315,7 @@ func nulfreeArg(cond *core.Term) (*core.Term, bool) {
 //
 // and any other term is the atom nulfree(s), proven only by an identical
 // assumption: a guard `if nulfree(s)` on the arm it enters (Theorem E).
-func (r *refiner) nulFree(s *core.Term, f *facts) bool {
-	if core.IsRequire(s) {
-		s = s.Kids[4]
-	}
-	// A RECORD'S COMPONENT, `wc.lpszClassName` (ADR 0128): ν of the leaf the
-	// projection reads, of a record value or of an `_In_` struct's reference.
-	if leaf, ok := r.projected(s); ok {
-		return r.nulFree(leaf, f)
-	}
-	switch s.Kind {
-	case core.KStr:
-		return PlantNulFault || !strings.ContainsRune(s.Str, 0)
-	case core.KApp:
-		if op := s.Kids[0]; op.Kind == core.KName {
-			switch {
-			case op.Name == "concat" && len(s.Kids) == 3:
-				return r.nulFree(s.Kids[1], f) && r.nulFree(s.Kids[2], f)
-			case op.Name == "string-of" && len(s.Kids) == 2:
-				c := s.Kids[1]
-				if core.IsRequire(c) {
-					c = c.Kids[4]
-				}
-				ne := core.App(core.Name("if"), core.App(core.Name("="), c, core.Int(0)), core.Bool(false), core.Bool(true))
-				return r.proveCond(ne, f)
-			case op.Name == "if" && len(s.Kids) == 4:
-				return r.nulFree(s.Kids[2], f) && r.nulFree(s.Kids[3], f)
-			}
-		}
-	}
-	return f.entailsOpaque(opaqueKey(core.App(core.Name("nulfree"), s)))
-}
+func (r *refiner) nulFree(s *core.Term, f *facts) bool { return r.strHolds(homNul, s, f) }
 
 // PlantNulFault reads every literal as NUL-free, the decision without ν's
 // generator case: TestACStringIsTheKernelOfNu must then accept "a\u{0}b".
@@ -1530,3 +1634,41 @@ func loopTails(t *core.Term, leaf func(*core.Term) *core.Term) *core.Term {
 // alone, as before: an obligation whose constants pass int64 is then refused,
 // `mid(bot + n, top - n)` at S₆₄'s ends (TestAnObligationPastInt64IsDecided).
 var PlantObligationLinearOnly bool
+
+// literalFalse is why a conjunct of cond is false on a literal, or "": an
+// empty string where λ is required, a NUL where ¬ν is (ADR 0091, 0163); the
+// literal the argument is, or one of the literal table entries it is read
+// from (strChoices).
+func (r *refiner) literalFalse(cond *core.Term) (string, bool) {
+	why := func(s *core.Term, pred string) string {
+		switch {
+		case pred == "nonempty" && s.Kind == core.KStr && s.Str == "":
+			return "the string is empty, and a part of a C string list may not be (ADR 0163)"
+		case pred == "nulfree" && s.Kind == core.KStr && strings.ContainsRune(s.Str, 0):
+			return fmt.Sprintf("%s holds U+0000 after %d byte(s), and a C string ends at its first NUL (ADR 0091)",
+				core.ShowTerm(s), strings.IndexRune(s.Str, 0))
+		}
+		return ""
+	}
+	for _, c := range conjuncts(cond) {
+		for _, pred := range []string{"nonempty", "nulfree"} {
+			s, ok := strPredArg(c, pred)
+			if !ok {
+				continue
+			}
+			if w := why(s, pred); w != "" {
+				return w, false
+			}
+			if s.Kind != core.KName {
+				continue
+			}
+			for _, e := range r.strChoices[s.Name] {
+				if w := why(e, pred); w != "" {
+					return fmt.Sprintf("%s is read from a literal table, one of whose entries is %s: %s",
+						core.ShowTerm(s), core.ShowTerm(e), w), true
+				}
+			}
+		}
+	}
+	return "", false
+}

@@ -190,7 +190,7 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 					if _, rec, ok := tg.CStruct(s.Type); ok {
 						ts := core.RecordLeafTypes(rec)
 						for j, a := range s.Args {
-							if j < len(ts) && core.ArrayElem(ts[j]) != "" {
+							if j < len(ts) && core.ArrayElem(ts[j]) != "" && !core.IsCStringList(ts[j]) {
 								fix(a, ts[j])
 							}
 						}

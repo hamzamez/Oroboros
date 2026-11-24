@@ -313,6 +313,12 @@ func (tg *Target) fold(k string) (folded, error) {
 		} else {
 			u := tg.resolveSet(mod, ct)
 			cll, cross, signed, ok := tg.CType(u)
+			// A LIST OF C STRINGS (ADR 0163) is C's PCZZSTR, a const char * to
+			// the prefix code's concatenation, which the call computes
+			// (core/outcell.go): the field holds that String's bytes
+			if core.IsCStringList(u) && fl.det == "" {
+				cll, cross, signed, ok = "ptr", "cstr", false, true
+			}
 			if !ok || cll == "void" || cross == "elems" && fl.det != "" {
 				return folded{}, fmt.Errorf("%s's field %s ∈ %s is no C scalar type this layout holds "+
 					"(llvm.md §6b)", k, core.Spell(l), core.ShowSet(u))

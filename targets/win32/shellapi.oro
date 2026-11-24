@@ -9,4 +9,20 @@ module windows/shellapi {
     fn ShellExecuteA(w ∈ Option(windef.HWND), op ∈ String, f ∈ String, a ∈ String, d ∈ String, show ∈ minwindef.INT) (r ∈ minwindef.HINSTANCE) where nulfree(op) && nulfree(f) && nulfree(a) && nulfree(d) {
         host expr call ShellExecuteA stdcall lib "shell32"
     }
+
+    // typedef struct _SHFILEOPSTRUCTA { HWND hwnd; UINT wFunc; PCZZSTR pFrom;
+    // PCZZSTR pTo; FILEOP_FLAGS fFlags; BOOL fAnyOperationsAborted; LPVOID
+    // hNameMappings; PCSTR lpszProgressTitle; } SHFILEOPSTRUCTA, under
+    // shellapi.h's `#if !defined(_WIN64) #include <pshpack1.h>`. pFrom is a
+    // list of C strings, PCZZSTR, its value the paths and its pointer the
+    // layout's (ADR 0163); pTo is NULL, the operations here taking none.
+    set SHFILEOPSTRUCTA = record {
+        hwnd ∈ ptr, wFunc ∈ minwindef.UINT, pFrom ∈ Array(String), fFlags ∈ minwindef.WORD,
+        fAnyOperationsAborted ∈ minwindef.BOOL
+    }
+    repr SHFILEOPSTRUCTA c(hwnd, wFunc, pFrom, pTo ∈ ptr = 0, fFlags, fAnyOperationsAborted,
+        hNameMappings ∈ ptr = 0, lpszProgressTitle ∈ ptr = 0) pack(ILP32 : 1)
+    // int SHFileOperationA(_Inout_ LPSHFILEOPSTRUCTA lpFileOp): 0 on success.
+    // FO_DELETE is 3; FOF_NO_UI, 0x614, shows nothing.
+    fn SHFileOperationA(op ∈ SHFILEOPSTRUCTA inout) (r ∈ minwindef.INT) { host expr call SHFileOperationA stdcall lib "shell32" }
 }

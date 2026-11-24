@@ -282,11 +282,30 @@ So a string from input reaches C through the guard, which scans it once; there i
 conversion, because the map into C strings is the identity on its domain (llvm.md §4). `-checked`
 does not apply: an unproven `where` is refused.
 
+**A homomorphism into (𝔹, ∨, false) is fixed by its generators** ([ADR 0163](../decisions/0163-a-list-of-c-strings-is-a-prefix-codes-concatenation.md)):
+for G ⊆ Σ, h_G(s) is "s holds a scalar of G", and ν = h_{U+0000}. The other the language names is
+λ = h_Σ, true exactly on a non-empty string:
+
+    nonempty(s ∈ String) ∈ Bool          λ(s): λ(ε) = false, λ(a ++ b) = λ(a) ∨ λ(b), λ(⟨c⟩) = true
+
+total and pure, Go's `len(s) > 0`, the JVM's `!s.isEmpty()`, JavaScript's `s.length > 0`, windows its
+UTF-8's length. It is decided at a `where` by the same procedure as ν, h_G on the argument's term:
+`a ++ b` by either side, `string_of(c)` always, and a read of a literal table, `t[i]`, by each of
+t's entries, whatever i is.
+
+**A list of C strings** (ADR 0163) is C's double-NUL list, `PCZZSTR`: E(s₁, …, sₙ) = s₁ 0 ⋯ sₙ 0,
+then the table's trailing 0. {s 0 : s ∈ (Σ ∖ {0})⁺} is a prefix code, so E is injective and a C
+reader decodes it from the left to the first empty part; each part is therefore claimed
+`nulfree(s) && nonempty(s)`, ker ν ∩ λ⁻¹(true), and the empty list is the one NUL, "none". At a
+struct field (llvm.md §6b) a table of strings, or of tuples of strings flattened in order, is such a
+list, E computed at the call.
+
 **Not built, each with its trigger:**
 - A C string from Win32 into ours: `strlen` and a copy, total, landing in the kernel. Trigger: a call
   returning or filling one (TinyRetroPad's `GetWindowTextA`).
-- The list of C strings, (B*₀)* → bytes, s₁ 0 … sₙ 0 0 (`lpstrFilter`, `REG_MULTI_SZ`, an environment
-  block). Trigger: TinyRetroPad's open dialog.
+- ~~The list of C strings~~ built (ADR 0163), its parts in (Σ ∖ {0})⁺, not (B*₀)*, which is not
+  injective; at a struct field. A list read back from a host (`REG_MULTI_SZ`, an environment
+  block) is the C string into ours, above.
 - The `W` functions' UTF-16, a codec on the kernel. Trigger: a `W` function.
 
 ## 10. Text from ASCII ([ADR 0095](../decisions/0095-text-from-ascii-is-the-inclusion-and-rendering-is-integers-at-every-sort.md))

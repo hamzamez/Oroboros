@@ -1,0 +1,121 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"oroboros/core"
+	"oroboros/emit"
+)
+
+// A LIST OF C STRINGS IS A PREFIX CODE'S CONCATENATION (ADR 0163):
+// SHFILEOPSTRUCTA's pFrom is `Array(String)`, its pointer the layout's,
+// C's s₁ 0 s₂ 0 0. SHFileOperationA with FO_DELETE and FOF_NO_UI decodes the
+// list as any C reader does, to its first empty part, and deletes each file:
+// both gone, on both triples. The faults: each part's NUL dropped (one name
+// made of the two, nothing deleted); an empty part, which would end the list,
+// refused naming nonempty, and with the claim dropped it builds; a part
+// holding a NUL refused naming nulfree.
+func TestAListOfCStringsIsAPrefixCode(t *testing.T) {
+	// lit is a path as a J literal, its backslashes escaped
+	lit := func(p string) string { return `"` + strings.ReplaceAll(p, `\`, `\\`) + `"` }
+	src := func(q ...string) string {
+		return "use win/print\nuse windows/shellapi\nuse llvm\n\nexport fn main() {\n" +
+			"    var op := record { hwnd : llvm.null(), wFunc : 3, pFrom : array { " + strings.Join(q, ", ") + " },\n" +
+			"        fFlags : 1556, fAnyOperationsAborted : 0 }\n" +
+			"    ignore(print.print_int(shellapi.SHFileOperationA(op)))\n}\n"
+	}
+	two := func() (string, string, string) {
+		dir := filepath.Join(t.TempDir(), "del")
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		a, b := filepath.Join(dir, "one.txt"), filepath.Join(dir, "two.txt")
+		for _, p := range []string{a, b} {
+			if err := os.WriteFile(p, []byte("x"), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return dir, a, b
+	}
+	gone := func(p string) bool { _, err := os.Stat(p); return os.IsNotExist(err) }
+	for _, target := range []string{"windows", "windows32"} {
+		_, a, b := two()
+		if n := numbers(t, src(lit(a), lit(b)), target, 1); n[0] != 0 || !gone(a) || !gone(b) {
+			t.Errorf("%s: SHFileOperationA answered %d, %s gone %v, %s gone %v", target, n[0], a, gone(a), b, gone(b))
+		}
+	}
+	core.PlantCStringNulDropped = true
+	defer func() { core.PlantCStringNulDropped = false }()
+	_, a, b := two()
+	exe, err := buildAndRunNoExec(t, src(lit(a), lit(b)), "windows")
+	core.PlantCStringNulDropped = false
+	if err != nil {
+		t.Fatalf("with each part's NUL dropped: %v", err)
+	}
+	_, _ = program(exe).CombinedOutput()
+	if gone(a) || gone(b) {
+		t.Errorf("with each part's NUL dropped a file is still deleted: the case cannot fail")
+	}
+	_, a, _ = two()
+	empty := src(lit(a), `""`)
+	if _, err := buildAndRunNoExec(t, empty, "windows"); err == nil || !strings.Contains(err.Error(), "nonempty") {
+		t.Errorf("a list with an empty part: %v, want a refusal naming nonempty", err)
+	}
+	core.PlantCStringPartUnclaimed = true
+	defer func() { core.PlantCStringPartUnclaimed = false }()
+	_, err = buildAndRunNoExec(t, empty, "windows")
+	core.PlantCStringPartUnclaimed = false
+	if err != nil {
+		t.Errorf("with the parts unclaimed the empty part is still refused (%v): the case cannot fail", err)
+	}
+	if _, err := buildAndRunNoExec(t, src(lit(a), `"x\u{0}y"`), "windows"); err == nil || !strings.Contains(err.Error(), "nulfree") {
+		t.Errorf("a part holding a NUL: %v, want a refusal naming nulfree", err)
+	}
+}
+
+// AN OPEN DIALOG'S FILTER IS A LIST OF PAIRS (ADR 0163, 0136): OPENFILENAMEA's
+// lpstrFilter is `Array((String, String))`, (description, pattern), encoded
+// d₁ 0 p₁ 0 … 0 by the layout, each part claimed non-empty and NUL-free and
+// decided on the literal table's entries; a `const char *` field comes back as
+// the value written. GetOpenFileNameA fails before any dialog, past its size
+// check (CDERR_LOCKRESFAILURE, 8), on both triples, the filter still two
+// pairs. The faults: the table's entries unread (the parts unknown, refused);
+// the filter read back from the host's copy (a C string into ours, refused);
+// and an empty description refused, naming nonempty.
+func TestAFilterIsAListOfPairs(t *testing.T) {
+	src := func(filter string) string {
+		return "use win/print\nuse windows/commdlg\nuse llvm\n\nexport fn main() {\n" +
+			"    var o := record { hwndOwner : llvm.null(), lpstrFilter : array { " + filter + " },\n" +
+			"        nFilterIndex : 0, lpstrFile : alloc(array { 0 : k ∈ 0..259 }),\n" +
+			"        Flags : 128, nFileOffset : 0, nFileExtension : 0, FlagsEx : 0 }\n" +
+			"    r = commdlg.GetOpenFileNameA(o)\n" +
+			"    ignore(print.print_int(r))\n    ignore(print.print_int(commdlg.CommDlgExtendedError()))\n" +
+			"    ignore(print.print_int(len(o.lpstrFilter)))\n}\n"
+	}
+	ok := src(`("All Files", "*.*"), ("Text", "*.txt")`)
+	for _, target := range []string{"windows", "windows32"} {
+		if n := numbers(t, ok, target, 3); n[0] != 0 || n[1] != 8 || n[2] != 2 {
+			t.Errorf("%s: GetOpenFileNameA answered %d, error %d, a filter of %d pairs", target, n[0], n[1], n[2])
+		}
+	}
+	emit.PlantChoicesUnread = true
+	defer func() { emit.PlantChoicesUnread = false }()
+	_, err := buildAndRunNoExec(t, ok, "windows")
+	emit.PlantChoicesUnread = false
+	if err == nil {
+		t.Errorf("with the table's entries unread the filter's parts are still proven: the case cannot fail")
+	}
+	core.PlantConstFieldReadBack = true
+	defer func() { core.PlantConstFieldReadBack = false }()
+	_, err = buildAndRunNoExec(t, ok, "windows")
+	core.PlantConstFieldReadBack = false
+	if err == nil {
+		t.Errorf("with the filter read back from the host's copy the program still builds: the case cannot fail")
+	}
+	if _, err := buildAndRunNoExec(t, src(`("", "*.*")`), "windows"); err == nil || !strings.Contains(err.Error(), "nonempty") {
+		t.Errorf("an empty description: %v, want a refusal naming nonempty", err)
+	}
+}

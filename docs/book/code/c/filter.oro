@@ -1,0 +1,15 @@
+use win/print
+use windows/commdlg
+use llvm
+
+// OFN_ENABLETEMPLATEHANDLE (128) with no template: the dialog fails at once,
+// after checking the struct, so this runs without anyone to click
+export fn main() {
+    var o := record { hwndOwner : llvm.null(),
+        lpstrFilter : array { ("All Files", "*.*"), ("Text", "*.txt") },
+        nFilterIndex : 0, lpstrFile : alloc(array { 0 : k ∈ 0..259 }),
+        Flags : 128, nFileOffset : 0, nFileExtension : 0, FlagsEx : 0 }
+    print.print_int(commdlg.GetOpenFileNameA(o))
+    print.print_int(commdlg.CommDlgExtendedError())
+    print.print_int(len(o.lpstrFilter))
+}

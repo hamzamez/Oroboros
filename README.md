@@ -102,8 +102,8 @@ rejected and why.
 | | how | the numbers |
 |---|---|---|
 | **as fast as hand-written code** | seven benchmark programs against hand-written Go, JavaScript, Java, and C on Windows compiled by the same compiler | generated over hand-written: **1.001** on Go, **0.965** on JavaScript, **1.012** on Java, **0.978** on Windows (geometric means, 45 comparisons from 0.85× to 1.18×, each above 1.05× explained) ([gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md)) |
-| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused where a word is required | **12,652 of 12,706** integer operations in the corpus proven; the rest are meant to be refused, or are proven where the test harness builds them |
-| **loops stop** | size-change termination | **1,599 of 1,901** loops proven; the rest read input or the file system, count through numbers past the word (a halving, a bit cleared), or shrink a range from both ends (binary search), in a way the check does not see |
+| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused where a word is required | **12,660 of 12,714** integer operations in the corpus proven; the rest are meant to be refused, or are proven where the test harness builds them |
+| **loops stop** | size-change termination | **1,600 of 1,902** loops proven; the rest read input or the file system, count through numbers past the word (a halving, a bit cleared), or shrink a range from both ends (binary search), in a way the check does not see |
 | **every platform agrees** | 91 test programs built and run on every platform that accepts them, each required to print the same, correct answer | 89 on all four (2026-11-22), every one on 32-bit Windows ([gauntlet/differential/](gauntlet/differential/)) |
 | **each rule is tested broken** | a fault is planted in every rule that decides what is legal, and its test must fail | listed with each result in [gauntlet/results/](gauntlet/results/) |
 | **nothing drifts by accident** | every emitted file, proof count and error message, on five platform targets, compared with a committed baseline | `go run ./cmd/check` |
@@ -183,7 +183,9 @@ otherwise, so a program every other platform compiles compiles there too (done 2
    inside the struct, a C string that may be NULL), TinyRetroPad's Open and Save As dialogs first: a
    buffer with its length **done** (2026-11-24, [tablefield](gauntlet/results/tablefield-2026-11-24.md):
    a menu item's text read back from Windows on 32- and 64-bit, the file dialogs' struct declared and
-   checked against the C compiler); next the dialog's filter and its optional strings. And **the
+   checked against the C compiler); the dialog's filter, a list of strings each proven non-empty
+   and free of 0, **done** (2026-11-24, [cstrings](gauntlet/results/cstrings-2026-11-24.md)); next
+   its optional strings. And **the
    memory model's decided parts**: a
    handle as a type of its own, compared with `==`, a failed call's handle an `Option`, **done**
    (2026-11-20, [handle](gauntlet/results/handle-2026-11-20.md): TinyRetroPad's file save and load);

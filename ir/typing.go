@@ -517,7 +517,7 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 					if _, rec, ok := tg.CStruct(s.Type); ok && !PlantTableFieldWide {
 						ts := core.RecordLeafTypes(rec)
 						for j, a := range s.Args {
-							if j < len(ts) && core.ArrayElem(ts[j]) != "" {
+							if j < len(ts) && core.ArrayElem(ts[j]) != "" && !core.IsCStringList(ts[j]) {
 								demands = append(demands, struct {
 									v  V
 									ty string

@@ -1,0 +1,17 @@
+// λ ON EVERY TARGET (ADR 0163): `nonempty(s)` is true iff s holds a scalar,
+// λ the homomorphism Σ* → (𝔹, ∨, false) true on every generator, realized by
+// each host's own length (Go's len, JavaScript's length, the JVM's isEmpty)
+// and on windows by its UTF-8's.
+//
+// run(n) = [nonempty(η(n) ++ "")] + 10·[nonempty("" ++ s)] + 100·[nonempty(t)]
+// with s the empty string at n = 0 and "x" otherwise, and t "" ++ "".
+//
+// The first always holds; the second fails exactly at n = 0; the third never.
+// expect: 1 11 11 11 11 11 11 11 11
+export fn run(n ∈ 0..100) {
+    s = if n == 0 { "" } else { "x" }
+    a = if nonempty(string_of(n) ++ "") { 1 } else { 0 }
+    b = if nonempty("" ++ s) { 10 } else { 0 }
+    c = if nonempty("" ++ "") { 100 } else { 0 }
+    a + b + c
+}

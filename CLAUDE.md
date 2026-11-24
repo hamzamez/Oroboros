@@ -211,10 +211,12 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
    dialogs first): ~~a buffer field `= len(m)`~~ done ([tablefield](gauntlet/results/tablefield-2026-11-24.md)):
    a table field the call's copy, typed by its field, its length claimed in the C type and read
    back with it, the table the copy whatever the host leaves in the pointer; MENUITEMINFOA run on
-   both triples, OPENFILENAMEA and GetOpenFileNameA/GetSaveFileNameA declared, its filter and
-   optional strings NULL; next the filter's set (a regular language of strings, recognized by a
-   finite monoid as `nulfree` and UTF-8 are) and `Option(String)`; then a nested record by
-   pointer `&f`, an inline array `f[N]`; and **the memory model's decided parts**
+   both triples, OPENFILENAMEA and GetOpenFileNameA/GetSaveFileNameA declared; ~~the filter~~ done
+   (ADR 0163, [cstrings](gauntlet/results/cstrings-2026-11-24.md)): a list of C strings is a prefix
+   code's concatenation, the field holds the list (`Array((String, String))`), each part
+   `nulfree ∧ nonempty`, λ the second homomorphism into (𝔹, ∨), SHFileOperationA's `pFrom` run on
+   both triples; next `Option(String)`; then a nested record by pointer `&f`, an inline array
+   `f[N]`; and **the memory model's decided parts**
    ([views-finish-research.md](docs/views-finish-research.md)):
    - ~~P3, a handle a host type~~ done ([handle](gauntlet/results/handle-2026-11-20.md), ADR 0146):
      `set HWND = host "HWND__*"`, `==` within a kind, a failed call's handle the declaration's
@@ -603,9 +605,9 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
-- **Provability**: **12,652 of 12,706** integer operations proven inside their target's word, the 54 left
+- **Provability**: **12,660 of 12,714** integer operations proven inside their target's word, the 54 left
   meant to be refused (`examples/int/`, `kara`) or in a case whose `run` takes an unbounded parameter
-  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,599 of 1,901** loops proven to
+  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,600 of 1,902** loops proven to
   terminate (size-change termination; of the 302 left, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 39 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21), among
   them `wc`'s and `wc-nested`'s read loops and fourteen windows `os` cell loops whose progress is a
   count the host returns; 250 are Stein's and popcount's loops over numerals (stein's two on JavaScript proven since pairsel-2026-11-21), whose measures, a
@@ -624,8 +626,9 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   **Supported** (declared by hand, checked against the host, exercised by a program, ADR 0022):
   `unicode/utf8`, `encoding/hex`, `strconv`, `encoding/binary`'s varints, `math/bits`, `io`'s
   interfaces; **partial and checked**: `os`, `strings`, `io`, `fmt`, `errors`, `io/fs`,
-  `path/filepath`, `time`, `bufio` and its `Reader`, `unicode`; Win32 by header, 81 declarations in 18
-  headers (ADR 0126, `TestWin32DeclarationsAreTheirPrototypes`). The portable `os` (`lib/os.oro`) runs
+  `path/filepath`, `time`, `bufio` and its `Reader`, `unicode`; Win32 by header, 78 declarations in 18
+  headers checked against their prototypes, 8 exempt (ADR 0126, `TestWin32DeclarationsAreTheirPrototypes`,
+  2026-11-24). The portable `os` (`lib/os.oro`) runs
   on Go, JavaScript and Java with one output.
 - **The balance**, named in every assessment: the compiler grows faster than the code written in the
   language. `python gauntlet/balance.py [--nodes] [REV…]` reproduces every assessment's table; the
@@ -1027,6 +1030,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | Σ_L is the names the language interprets: `and`, `or`, `not`, `cond` removed (J's `&&`, `||`, `!` are D's `if`, no reader emits the names); a kept call is a fresh symbol, reaching the refinement layer as `#call:NAME`, an opaque atom (a kept `lt` had been read as `<`, a read past a table compiled) | [0160](docs/decisions/0160-the-language-signature-is-the-names-the-language-interprets.md) |
 | A program and its target are a colimit over Σ_L: a definition spelled like a representation operator is a fresh symbol (`n#own`), a bare use of one is not bound, `decimal` a prelude name a module may shadow; the target's `▷` stands for what it offers | [0161](docs/decisions/0161-a-program-and-its-target-share-only-the-language.md) |
 | A pattern is a subset of the scrutinee's set and the arms a partition, Dᵢ = Pᵢ ∖ (P₁ ∪ … ∪ Pᵢ₋₁): `_`, a name, a literal, `x ∈ S`, tags and tuples at any depth, a guard; decided by Maranget's usefulness, a dead arm refused, a missing value named; the last arm no test, Dₙ ⊆ Pₙ decided or proven | [0162](docs/decisions/0162-a-pattern-is-a-subset-and-the-arms-a-partition.md) |
+| A list of C strings is a prefix code's concatenation, s₁ 0 ⋯ sₙ 0 0, injective because {s 0 : s ∈ (Σ∖0)⁺} is a prefix code, so each part is `nulfree(s) && nonempty(s)`; `nonempty` is λ, the homomorphism into (𝔹, ∨) true on every generator, decided as ν is (a read of a literal table by its entries); a struct field holds the list, `Array((String, String))` for the open dialog's filter, the empty list NULL's meaning, and a `const char *` field round-trips as the identity; amends 0091 | [0163](docs/decisions/0163-a-list-of-c-strings-is-a-prefix-codes-concatenation.md) |
 
 ## Build commands
 

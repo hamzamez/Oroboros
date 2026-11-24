@@ -961,7 +961,7 @@ export fn hidden() (String) { open_name("report\u{0}.txt") }
 
 <!-- gen go docs/book/code/text/no-cname.oro -->
 ```
-gen: text-hidden: open_name requires nulfree("report\u{0}.txt") at a call, which does not follow
+gen: text-hidden: open_name requires nulfree("report\u{0}.txt") at a call, which is false there: "report\u{0}.txt" holds U+0000 after 6 byte(s), and a C string ends at its first NUL (ADR 0091)
 ```
 
 and a string nobody tested is not assumed good:
@@ -977,6 +977,60 @@ export fn unknown(s ∈ String) (String) { open_name(s) }
 ```
 gen: text-unknown: open_name requires nulfree(s) at a call, which does not follow
 ```
+
+There is a second homomorphism of the same kind. **`nonempty(s)`** says `s` has at least one
+character, and
+
+> **`nonempty(a ++ b)` is exactly `nonempty(a) || nonempty(b)`.**
+
+A joined string is empty only if both pieces are. `nulfree` turns `++` into `&&`, and `nonempty`
+turns it into `||`. Both look at each character and ask one question of it: "is it 0?" for
+`nulfree`, and "is it a character at all?", always yes, for `nonempty`. A homomorphism from
+strings into true and false is fixed by which characters it says yes to, so these two are the
+same idea with different answers.
+
+Chapter 19 needs both at once. Some C functions take a list of strings, each followed by its own
+0, the list ending where two 0s meet. A piece of that list may not hold a 0, which would split it,
+and may not be empty, which would end the list early:
+
+<!-- file docs/book/code/text/no-empty.oro -->
+```go
+fn part(s ∈ String) (String) where nulfree(s) && nonempty(s) { s ++ "/" }
+
+export fn blank() (String) { part("") }
+```
+
+<!-- gen go docs/book/code/text/no-empty.oro -->
+```
+gen: text-blank: part requires nulfree("") && nonempty("") at a call, which is false there: the string is empty, and a part of a C string list may not be (ADR 0163)
+```
+
+A piece built from a non-empty one, or read from a table whose every entry is non-empty, is
+proven so whichever entry is read:
+
+<!-- file docs/book/code/text/nonempty.oro -->
+```go
+use io
+
+fn part(s ∈ String) (String) where nulfree(s) && nonempty(s) { s ++ "/" }
+
+fn path(i ∈ 0..2) (String) {
+    names = array { "usr", "local", "bin" }
+    part(names[i])
+}
+
+export fn main() {
+    io.print_line(part("" ++ "home") ++ path(0) ++ path(2))
+}
+```
+
+<!-- run go docs/book/code/text/nonempty.oro -->
+```
+home/usr/bin/
+```
+
+`"" ++ "home"` is non-empty because one side is. `names[i]` is non-empty for every `i` because
+each of the three entries is, so the compiler checks the table's entries rather than knowing `i`.
 
 ---
 
@@ -1090,7 +1144,8 @@ far from where it was made.
 - **`utf8_text(bytes)` and `ascii(bytes, start, count)`** make a `String` from bytes;
   `utf8_valid(bytes)` says whether bytes are well-formed. A `String` is always well-formed.
 - **`nulfree(s)`** says `s` has no character 0, and `nulfree(a ++ b)` is `nulfree(a) &&
-  nulfree(b)`: a property proven piece by piece.
+  nulfree(b)`: a property proven piece by piece. **`nonempty(s)`** says it has a character, and
+  `nonempty(a ++ b)` is `nonempty(a) || nonempty(b)`.
 - **A host's string is the host's** (`go.bytestring`); `go.text` brings one into `String`.
 
 Next: [chapter 11](11-data.md), Tuples and variants. Two values at once, and one value out of several

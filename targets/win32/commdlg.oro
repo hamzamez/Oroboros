@@ -42,17 +42,19 @@ module windows/commdlg {
     // lpTemplateName; void *pvReserved; DWORD dwReserved; DWORD FlagsEx; }
     // OPENFILENAMEA. lpstrFile is the buffer the dialog writes the chosen path
     // into and nMaxFile its capacity, a table field and its determined length
-    // (ADR 0136 item 1). The filter, the custom filter, the file title and the
-    // three optional strings are NULL, each determined, until their sets: the
-    // filter's a regular language of strings, the rest Option(String) (ADR
-    // 0136 item 4); the hook and the template wait on callbacks.
+    // (ADR 0136 item 1). The filter is its value, the list of (description,
+    // pattern) pairs, and its pointer the layout's: C's double-NUL list,
+    // d₁ 0 p₁ 0 … 0, each part non-empty and NUL-free (ADR 0163), the empty
+    // list NULL's meaning, no filter. The custom filter, the file title and
+    // the three optional strings are NULL, each determined, until ADR 0136
+    // item 4's Option(String); the hook and the template wait on callbacks.
     set OPENFILENAMEA = record {
         hwndOwner ∈ ptr, // the layout's pointer until ADR 0136's Option(K) fields
-        nFilterIndex ∈ minwindef.DWORD, lpstrFile ∈ Array(0..255), Flags ∈ minwindef.DWORD,
-        nFileOffset ∈ minwindef.WORD, nFileExtension ∈ minwindef.WORD, FlagsEx ∈ minwindef.DWORD
+        lpstrFilter ∈ Array((String, String)), nFilterIndex ∈ minwindef.DWORD, lpstrFile ∈ Array(0..255),
+        Flags ∈ minwindef.DWORD, nFileOffset ∈ minwindef.WORD, nFileExtension ∈ minwindef.WORD, FlagsEx ∈ minwindef.DWORD
     }
     repr OPENFILENAMEA c(lStructSize ∈ minwindef.DWORD = size, hwndOwner, hInstance ∈ ptr = 0,
-        lpstrFilter ∈ ptr = 0, lpstrCustomFilter ∈ ptr = 0, nMaxCustFilter ∈ minwindef.DWORD = 0, nFilterIndex,
+        lpstrFilter, lpstrCustomFilter ∈ ptr = 0, nMaxCustFilter ∈ minwindef.DWORD = 0, nFilterIndex,
         lpstrFile, nMaxFile ∈ minwindef.DWORD = len(lpstrFile), lpstrFileTitle ∈ ptr = 0,
         nMaxFileTitle ∈ minwindef.DWORD = 0, lpstrInitialDir ∈ ptr = 0, lpstrTitle ∈ ptr = 0, Flags,
         nFileOffset, nFileExtension, lpstrDefExt ∈ ptr = 0, lCustData ∈ minwindef.LPARAM = 0,

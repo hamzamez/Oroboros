@@ -1654,7 +1654,7 @@ var LanguageSignature = map[string]bool{
 	"array": true, "table": true, "len": true, "alloc": true, "build": true, "set": true,
 	"map": true, "build-map": true, "insert": true, "keys": true,
 	// strings (string-operations.md)
-	"concat": true, "string-of": true, "nulfree": true, "ascii": true,
+	"concat": true, "string-of": true, "nulfree": true, "nonempty": true, "ascii": true,
 	// valid UTF-8 and its inclusion into Σ* (ADR 0112, strings.md §11)
 	"utf8-valid": true, "utf8-text": true,
 	// a range on a term, the discard, and the crash `expect` expands into

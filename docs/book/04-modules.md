@@ -391,7 +391,8 @@ Otherwise adding a dependency could change where your program begins.
 
 ## 4.6 Several modules in one file
 
-A file reached by `use` is one module. The entry file may hold several, each in a `module` block:
+The entry file may hold several modules, each in a `module` block (a file reached by `use` may hold
+blocks too, as its children, at the end of this section):
 
 <!-- file docs/book/code/diamond.oro -->
 ```go
@@ -483,8 +484,9 @@ fn(n) { h(n * n, n + n) }
 That is the whole benefit of qualified names, and it is why §4.3's alias clash is the only naming
 conflict between modules there is.
 
-**Blocks are the entry file's.** A file reached by `use` is one module, the one its path names, and
-everything in it is that module's, with no header. A `module` block in it is refused:
+**A block in a library file is a child of the file.** A file reached by `use` is the module its path
+names, and a block inside it is that module's child: `module inner { … }` in `holder.oro` is the
+module `holder/inner`, one level down the path, as a file `holder/inner.oro` would be.
 
 <!-- file docs/book/code/holder.oro -->
 ```go
@@ -492,6 +494,8 @@ module inner {
     pub fn k(u) { h(u, 1) }
 }
 ```
+
+Named by its own name it is not found, even after `holder` is read:
 
 <!-- file docs/book/code/no-holder.oro -->
 ```go
@@ -503,13 +507,33 @@ export fn run(u) { inner.k(u) }
 
 <!-- oro tutorial docs/book/code/no-holder.oro -->
 ```
-oro: docs/book/code/no-holder.oro: holder holds `module inner { … }`: a file reached by `use` is one module, the one its path names, and its definitions are that module's with no header (ADR 0064 item 1). A `module` block belongs in the entry file; put inner in a file of its own, inner.oro, and `use` it
+oro: docs/book/code/no-holder.oro: in run: inner.k is not bound — it is not a parameter, not a definition, and not a primitive on this target
+  `use inner` matched no file on the search path; the block `module inner { … }` of holder.oro is the module holder/inner, a child of its file (ADR 0166): write `use holder/inner`.
 ```
 
-Were it allowed, `use inner` would find `inner` only because `holder` had been read first, and a
-program that dropped its `use holder` would lose a module it never named. What a name means would
-depend on what else was loaded, which is the thing qualified names are for preventing. Run on its
-own, `holder.oro` is an entry file, and its block is fine.
+Named by its path it is, and the `use` alone says which file to read:
+
+<!-- file docs/book/code/holder-child.oro -->
+```go
+use holder/inner
+
+export fn run(u) { inner.k(u) }
+```
+
+<!-- oro tutorial docs/book/code/holder-child.oro -->
+```go
+run =
+fn(u) { h(u, 1) }
+```
+
+The path is what makes this safe. Were the block named `inner` outright, `use inner` would find it
+only because `holder` had been read first, and a program that dropped its `use holder` would lose a
+module it never named: what a name meant would depend on what else was loaded, which is the thing
+qualified names are for preventing. As a child, `holder/inner` names the file to read, whatever else
+the program uses. And a path names one module, so a file `holder/inner.oro` beside a block `inner`
+in `holder.oro` would be two modules under one path, and the program is refused, naming both. Run
+on its own, `holder.oro` is an entry file, and an entry file has no path of its own, so there its
+block is the module `inner`.
 
 ## 4.7 Modules may use each other
 
@@ -828,8 +852,8 @@ can also write into. That is §4.10, and it is the reason modules exist.
   the host gets.
 - **The entry file is the one you name; a library is one a `use` reached.** Only the entry file's
   exports are the program's, and only its `main` starts it.
-- **The entry file may hold several modules**, each in a `module { … }` block. A file reached by
-  `use` is one module, and holds none.
+- **The entry file may hold several modules**, each in a `module { … }` block. In a file reached by
+  `use`, a block is the file's child: `module inner` in `holder.oro` is `use holder/inner`.
 - **Modules may use each other in a cycle.** Definitions still may not.
 - **Modules are resolution, not reduction.** They are gone before β and δ start, and what is left
   shows full paths.

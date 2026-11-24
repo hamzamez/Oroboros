@@ -977,43 +977,75 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 			if err != nil {
 				return fmt.Errorf("use %s: %w", want, err)
 			}
+			// A CHILD MODULE IS A BLOCK OF ITS PARENT'S FILE (ADR 0166): paths are
+			// a tree, Seg* under the prefix order (ADR 0025), and a file is a node
+			// of it, so a block `module X { … }` in the file of P is the child
+			// P/X. A path names one module, so P/X is the file P/X.oro or the
+			// block X of P.oro, never both.
+			file := want
+			if !found {
+				if k := strings.LastIndex(want, "/"); k > 0 && !PlantChildUnresolved {
+					psub, pfound, perr := resolve(want[:k])
+					if perr != nil {
+						return fmt.Errorf("use %s: %w", want, perr)
+					}
+					if pfound && hasBlock(psub, want[k+1:]) {
+						sub, found, file = psub, true, want[:k]
+						seen[file] = true
+					}
+				}
+			}
 			if !found {
 				unresolved = append(unresolved, want)
 				continue // provided by the target, not by a library
 			}
 			subMods, _, err := partition(sub)
 			if err != nil {
-				return fmt.Errorf("%s: %w", want, err)
+				return fmt.Errorf("%s: %w", file, err)
 			}
-			// A FILE REACHED BY `use` IS ONE MODULE, the one its path names (ADR
-			// 0064 item 1): its definitions, with no header. A `module` block is
-			// the entry file's (j.md §2.1), so a library holding one is refused
-			// by the block it holds. Admitting it made a member's visibility
-			// depend on LOAD ORDER, `use extra/helper` failing alone and working
-			// after `use extra/pair` had read the file declaring both, the thing
-			// qualified imports exist to prevent (modules.md §3).
+			// THE FILE'S OWN MODULE, its top-level definitions with no header, and
+			// its blocks, each the child file/X. The entry file has no path (a
+			// program is no module, ADR 0025), so its blocks are absolute.
+			// Absolute in a library, a block's visibility depended on LOAD ORDER,
+			// `use inner` working only after another `use` had read the file
+			// holding it, which a qualified import exists to prevent; relative,
+			// `use holder/inner` names the file it reads.
 			declared := false
-			var blocks []string
 			for _, m := range subMods {
 				switch {
 				case m.Path == "" && len(m.Defs) == 0:
 					// the empty anonymous scope every file starts with
-				case m.Path == want:
+				case m.Path == file:
 					declared = true
-					seen[m.Path] = true
-					mods = append(mods, m)
-				case m.Path != "" && PlantLibraryBlocks:
-					seen[m.Path] = true
 					mods = append(mods, m)
 				case m.Path != "":
-					blocks = append(blocks, m.Path)
+					child := file + "/" + m.Path
+					if PlantChildAbsolute {
+						child = m.Path
+					}
+					// THE PATH IS A FUNCTION: a child that is also a file is two
+					// modules under one path, refused naming both
+					if !PlantChildTwiceUnchecked {
+						if _, both, err := resolve(file + "/" + m.Path); err == nil && both {
+							return fmt.Errorf("%s is two modules: the file %s.oro, and the block `module %s { … }` in %s.oro. "+
+								"A path names one module (ADR 0166); rename the block or the file", file+"/"+m.Path, file+"/"+m.Path, m.Path, file)
+						}
+					}
+					m.Path = child
+					seen[child] = true
+					declared = true
+					mods = append(mods, m)
 				}
 			}
-			if len(blocks) > 0 {
-				return fmt.Errorf("%s holds `module %s { … }`: a file reached by `use` is one module, the one its "+
-					"path names, and its definitions are that module's with no header (ADR 0064 item 1). A `module` "+
-					"block belongs in the entry file; put %s in a file of its own, %s.oro, and `use` it",
-					want, blocks[0], blocks[0], blocks[0])
+			// and from the other side: a file P/X.oro whose parent P.oro holds
+			// a block X
+			if file == want && !PlantChildTwiceUnchecked {
+				if k := strings.LastIndex(want, "/"); k > 0 {
+					if psub, pfound, perr := resolve(want[:k]); perr == nil && pfound && hasBlock(psub, want[k+1:]) {
+						return fmt.Errorf("%s is two modules: the file %s.oro, and the block `module %s { … }` in %s.oro. "+
+							"A path names one module (ADR 0166); rename the block or the file", want, want, want[k+1:], want[:k])
+					}
+				}
 			}
 			if !declared {
 				return fmt.Errorf("%s defines nothing: a module reached by `use` is its file's definitions, and this file has none", want)
@@ -4241,6 +4273,21 @@ func (e *Env) importHint(name string) string {
 			return "" // the target does provide this module, just not this member
 		}
 	}
+	// A CHILD OF A FILE READ (ADR 0166): a block `module X { … }` in a
+	// library file P.oro is P/X, so a bare `use X` names another module
+	var children []string
+	for d := range e.Defs {
+		if k := strings.LastIndex(d, "."); k > 0 && strings.HasSuffix(d[:k], "/"+path) {
+			children = append(children, d[:k])
+		}
+	}
+	sort.Strings(children)
+	if len(children) > 0 {
+		child := children[0]
+		return fmt.Sprintf("\n  `use %s` matched no file on the search path; the block `module %s { … }` "+
+			"of %s.oro is the module %s, a child of its file (ADR 0166): write `use %s`.",
+			path, path, child[:len(child)-len(path)-1], child, child)
+	}
 	return fmt.Sprintf("\n  `use %s` matched no file on the search path and this target "+
 		"provides no module %s either, so every name from it is unbound. Check the path.",
 		path, path)
@@ -6313,3 +6360,26 @@ var PlantSegmentsLate bool
 // TinyRetroPad's dialogs, which take the owner as an Option, are then refused
 // (TestADefinitionTakesAnOption).
 var PlantSumParamRefused bool
+
+// hasBlock reports a block `module name { … }` among a file's forms.
+func hasBlock(forms []Form, name string) bool {
+	for _, f := range forms {
+		if f.Kind == "module" && f.Name == name {
+			return true
+		}
+	}
+	return false
+}
+
+// PlantChildAbsolute names a library file's block absolutely, as before ADR
+// 0166: `use holder/inner` then finds no module holder/inner, and a bare
+// `use inner` works only after `use holder` read the file.
+var PlantChildAbsolute bool
+
+// PlantChildUnresolved never looks for a child in its parent's file: `use
+// holder/inner` is then unresolved.
+var PlantChildUnresolved bool
+
+// PlantChildTwiceUnchecked admits a path that is both a file and a block: the
+// one read first wins (TestAChildModuleIsABlockOfItsParent).
+var PlantChildTwiceUnchecked bool

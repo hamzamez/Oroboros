@@ -245,7 +245,8 @@ provides    ::= "provides" ident path "{" item* "}"
 ```
 
 - **A library or entry file is one theory, named by its path**: it has no header (ADR 0064 item 1). A
-  `module` inside it is a child: a companion (§2.3) or an entry file's further module.
+  `module` inside it is a child: a companion (§2.3), an entry file's further module, or in a library
+  file P its child P/X, reached by `use P/X`, a path naming one module (ADR 0166).
 - **A target file is a set of fragments**: its outermost `module` names its module by absolute path, and
   the target is its directory; elsewhere a fragment is `provides TARGET PATH { … }` (ADR 0064 item 2).
 - **`use p` binds p's last segment; `use p as a` binds a.** The tree always carries the alias; print_J

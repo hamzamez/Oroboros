@@ -39,10 +39,6 @@ const KeptCallPrefix = "#call:"
 // qualification stripped, finds an operation in it.
 func KeptCallName(n string) string { return KeptCallPrefix + strings.ReplaceAll(n, ".", "·") }
 
-// PlantLibraryBlocks admits a `module` block in a file reached by `use`, its
-// members then visible only once that file has been read
-// (TestALibraryFileIsOneModule).
-var PlantLibraryBlocks bool
 
 // PlantLanguageBinder skips the check: a binder of `if` captures the construct
 // again (TestNoBinderOfALanguageName).

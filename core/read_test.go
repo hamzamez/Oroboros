@@ -480,29 +480,57 @@ func TestTheArityRefusalQuotesItsApplication(t *testing.T) {
 	}
 }
 
-// A LIBRARY FILE IS ONE MODULE (ADR 0064 item 1, the book's §4.6): a file
-// reached by `use` is the module its path names, and a `module` block belongs
-// in the entry file. Admitting a block in a library made its members' visibility
-// depend on load order: `use inner` resolved only because a file that happened
-// to hold inner had been read. PlantLibraryBlocks admits it, and the program
-// below compiles.
-func TestALibraryFileIsOneModule(t *testing.T) {
-	files := map[string]string{"holder": "module inner {\n    pub fn k(u) { u }\n}\n"}
-	load := func() error {
-		forms, err := Read("use holder\nuse inner\n\nfn t(u) { inner.k(u) }\n")
+// A CHILD MODULE IS A BLOCK OF ITS PARENT'S FILE (ADR 0166, the book's §4.6):
+// paths are a tree, a file a node of it, so `module inner { … }` in holder.oro
+// is holder/inner, reached by `use holder/inner` whatever else is loaded. A
+// path names one module: a file holder/inner.oro beside the block is refused
+// from either side. The faults: the block named absolutely, as before (then a
+// bare `use inner` works only after `use holder` read the file, the load-order
+// dependence the rule removes); the child never looked for in its parent; the
+// path both a file and a block, admitted.
+func TestAChildModuleIsABlockOfItsParent(t *testing.T) {
+	block := map[string]string{"holder": "module inner {\n    pub fn k(u) { u }\n}\n"}
+	load := func(src string, files map[string]string) (*Program, error) {
+		forms, err := Read(src)
 		if err != nil {
 			t.Fatal(err)
 		}
-		_, _, err = LoadWith(forms, snippetResolver(files))
-		return err
+		p, _, err := LoadWith(forms, snippetResolver(files))
+		return p, err
 	}
-	if err := load(); err == nil || !strings.Contains(err.Error(), "holder holds `module inner { … }`") || !strings.Contains(err.Error(), "put inner in a file of its own") {
-		t.Errorf("a library holding a module block should be refused naming the block and the repair: %v", err)
+	has := func(p *Program, d string) bool { _, ok := p.Defs[d]; return p != nil && ok }
+	const child = "use holder/inner\n\nfn t(u) { inner.k(u) }\n"
+	p, err := load(child, block)
+	if err != nil || !has(p, "holder/inner.k") {
+		t.Fatalf("`use holder/inner` should load the block as holder/inner: %v", err)
 	}
-	PlantLibraryBlocks = true
-	err := load()
-	PlantLibraryBlocks = false
+	// a bare `use inner` is another module, and the block is not it
+	p, err = load("use holder\nuse inner\n\nfn t(u) { inner.k(u) }\n", block)
+	if err != nil || has(p, "inner.k") || !has(p, "holder/inner.k") {
+		t.Errorf("after `use holder` the block is holder/inner and no module inner: %v", err)
+	}
+	PlantChildAbsolute = true
+	p, err = load("use holder\nuse inner\n\nfn t(u) { inner.k(u) }\n", block)
+	PlantChildAbsolute = false
+	if err != nil || !has(p, "inner.k") {
+		t.Errorf("with the block named absolutely, inner is reachable through holder: the witness cannot fail: %v", err)
+	}
+	PlantChildUnresolved = true
+	p, err = load(child, block)
+	PlantChildUnresolved = false
+	if err == nil && has(p, "holder/inner.k") {
+		t.Errorf("with the parent never read, holder/inner is still found: the case cannot fail")
+	}
+	both := map[string]string{"holder": block["holder"], "holder/inner": "pub fn k(u) { u * 2 }\n"}
+	for _, src := range []string{child, "use holder\n\nfn t(u) { u }\n"} {
+		if _, err := load(src, both); err == nil || !strings.Contains(err.Error(), "holder/inner is two modules") {
+			t.Errorf("a path that is a file and a block: %v, want it refused naming both", err)
+		}
+	}
+	PlantChildTwiceUnchecked = true
+	_, err = load(child, both)
+	PlantChildTwiceUnchecked = false
 	if err != nil {
-		t.Errorf("with library blocks admitted, inner is reachable through holder: the witness cannot fail: %v", err)
+		t.Errorf("with the path's two modules unchecked the program is still refused (%v): the case cannot fail", err)
 	}
 }

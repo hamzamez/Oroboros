@@ -735,7 +735,7 @@ option (b), jswitch5b-2026-10-16).
   0143): an `fn` statement whose one use is the call (W16), decided under its claim, pure unless the
   host is `ordered`, a written cell threaded by a reference; built on every target. A λ at a callback's field
   is the window procedure's (ADR 0133).
-- **Modules**: a file is a theory named by its path (ADR 0064); `use p as a`; **`pub` marks the
+- **Modules**: a file is a theory named by its path (ADR 0064), a block in a library file its child P/X (ADR 0166); `use p as a`; **`pub` marks the
   interface, private the default, `export` an entry point** (ADR 0078); **no module defines a name of
   Σ_L**, the language's signature (`core.LanguageSignature`, defects-2026-10-26), **and no binder
   binds one** (ADR 0159: an operation symbol is no variable, bv(t) ∩ Σ_L = ∅).
@@ -1058,6 +1058,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A list of C strings is a prefix code's concatenation, s₁ 0 ⋯ sₙ 0 0, injective because {s 0 : s ∈ (Σ∖0)⁺} is a prefix code, so each part is `nulfree(s) && nonempty(s)`; `nonempty` is λ, the homomorphism into (𝔹, ∨) true on every generator, decided as ν is (a read of a literal table by its entries); a struct field holds the list, `Array((String, String))` for the open dialog's filter, the empty list NULL's meaning, and a `const char *` field round-trips as the identity; amends 0091 | [0163](docs/decisions/0163-a-list-of-c-strings-is-a-prefix-codes-concatenation.md) |
 | An Option at a pointer field is a niche at NULL: Option(X) = 1 + X with X's encoding never NULL (a string's bytes, a handle), the section s(none) = NULL written and the retraction r(NULL) = none read, r ∘ s = id; an Option(String) is `const char *`, not read back; a leaf the IR reads is its C value; a record's component may be a sum; builds 0136 item 4 and 0146's handle field | [0164](docs/decisions/0164-an-option-at-a-pointer-field-is-a-niche-at-null.md) |
 | A sum at a definition's parameter is reduced away, its set a claim at each call (ADR 0154); only an entry point is a boundary, where its sum parameter stays refused, the tag and slots curried its representation, not built; `Option(X)` a set where X is | [0165](docs/decisions/0165-a-sum-at-a-definitions-parameter-is-reduced-away.md) |
+| A block in a library file P is its child P/X, paths a tree and a file a node of it, reached by `use P/X` whatever else is loaded; a path names one module, a file P/X.oro beside a block X of P.oro refused; the entry file's blocks absolute | [0166](docs/decisions/0166-a-block-in-a-library-file-is-its-child.md) |
 
 ## Build commands
 

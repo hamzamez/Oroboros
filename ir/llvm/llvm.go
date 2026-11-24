@@ -76,15 +76,7 @@ func Func(tg *emit.Target, f *ir.Func) (string, error) {
 
 // Name is a function's LLVM name: its IR name with `-` made `_` (llvm.md §8),
 // so a C driver can name it, and quoted where it holds anything else.
-func Name(n string) string {
-	n = strings.ReplaceAll(n, "-", "_")
-	for _, c := range n {
-		if !(c == '_' || c == '.' || c == '$' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9') {
-			return "@" + strconv.Quote(n)
-		}
-	}
-	return "@" + n
-}
+func Name(n string) string { return ir.LLVMName(n) }
 
 // File writes a module: the target's triple (ADR 0093 item 5), the module lines
 // the functions' templates named, their string literals, the functions, and,

@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"oroboros/core"
+	"oroboros/ir"
 )
 
 // A DEFINITION TAKES AN OPTION (ADR 0165): a sum at a definition's parameter
@@ -127,4 +128,73 @@ export fn main() {
 }
 `
 	besideDialogs(t, picks, "windows32", false)
+}
+
+// TWO PATHS ARE TWO SYMBOLS (the book's finding 130): `mod-1.oro` and
+// `mod_1.oro` in one folder are two modules, their paths the files' names,
+// and a program using both aliases each. Their `k`s, big enough that windows
+// keeps each as a function (ADR 0113), were printed as one LLVM symbol, σ_J
+// spelling the path's `-` as `_`: clang refused the second `define`, and with
+// the define fixed alone the call template's own copy of the spelling sent
+// every call to one module, a wrong answer. A symbol is the path as written
+// and the member in J's spelling, one map for definitions and calls. Windows
+// answers Go's on both triples; the fault, the path spelled again, does not.
+func TestTwoPathsAreTwoSymbols(t *testing.T) {
+	dir := t.TempDir()
+	body := func(m string) string {
+		return "pub fn k(n ∈ 0..1000) (Int) {\n" +
+			"    loop i = 0, s = 0 {\n" +
+			"        i < n -> {\n" +
+			"            a = (s + i * " + m + ") % 1000003\n" +
+			"            b = (a * 7 + i) % 1000003\n" +
+			"            c = (b * 11 + a) % 1000003\n" +
+			"            d = (c * 13 + b) % 1000003\n" +
+			"            again(i + 1, (d * 17 + c) % 1000003)\n" +
+			"        }\n" +
+			"        else -> s\n" +
+			"    }\n" +
+			"}\n"
+	}
+	for name, m := range map[string]string{"mod-1.oro": "3", "mod_1.oro": "5"} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(body(m)), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	const src = `use io
+use mod-1 as dash
+use mod_1 as under
+
+export fn main() {
+    io.print_int(dash.k(10) + dash.k(11) + dash.k(12) + dash.k(13))
+    io.print_int(under.k(10) + under.k(11) + under.k(12) + under.k(13))
+}
+`
+	path := filepath.Join(dir, "main.oro")
+	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	build := func(target string) (string, error) {
+		exe := filepath.Join(dir, target+".exe")
+		if err := run("../../targets", path, target, exe, "../../lib", false, false, ""); err != nil {
+			return "", err
+		}
+		out, err := program(exe).CombinedOutput()
+		return strings.Join(strings.Fields(string(out)), " "), err
+	}
+	want, err := build("go")
+	if err != nil || len(strings.Fields(want)) != 2 || strings.Fields(want)[0] == strings.Fields(want)[1] {
+		t.Fatalf("go: %q, %v: the two modules' answers", want, err)
+	}
+	for _, target := range []string{"windows", "windows32"} {
+		if got, err := build(target); err != nil || got != want {
+			t.Errorf("%s: %q, %v, want Go's %q", target, got, err, want)
+		}
+	}
+	ir.PlantPathSpelled = true
+	defer func() { ir.PlantPathSpelled = false }()
+	got, err := build("windows")
+	ir.PlantPathSpelled = false
+	if err == nil && got == want {
+		t.Errorf("with the path spelled by σ_J windows still answers Go's %q: the case cannot fail", want)
+	}
 }

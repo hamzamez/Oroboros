@@ -1109,6 +1109,20 @@ point too, found eleven, four fixed:
      text broke. **Settled for a list's parts** ([optfield](../../gauntlet/results/optfield-2026-11-24.md)):
      a binder no program wrote is said as "part"; the record literal's `#rc8#a` **open**.
 
+130. **Two modules whose paths differ by `-` and `_` were one symbol on windows: a wrong answer.**
+     `mod-1.oro` and `mod_1.oro` in one folder are two modules, and `use mod-1 as dash`, `use mod_1 as
+     under` names each (without `as` the two aliases collide, refused, which is right). Where each
+     `k` was big enough to be kept as a function (ADR 0113), the LLVM printer spelled the path by
+     σ_J, `-` as `_`: clang refused the second `define @mod_1.k`; and a program function's call
+     template had its own copy of that spelling, so once the `define` was fixed every call went to
+     one module, `dash.k` answering `under.k`'s 1924954 for Go's 2042667. Found answering hamza's
+     question on §4.2 (2026-11-24: "what if there are two files in the same folder mod_1.oro and
+     mod-1.oro?"). **Fixed** (2026-11-24, [twopaths](../../gauntlet/results/twopaths-2026-11-24.md)):
+     a symbol is the path as written and the member in J's spelling, injective because σ_J is a
+     bijection on J's identifiers and the path is the file's name; one map, read by the `define`
+     and the calls alike. Messages were already injective: σ_J quotes a segment it cannot spell,
+     `` `mod_1`.k `` beside `mod_1.k`.
+
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter
 4's is ML functors, because it turns out we already have them and did not notice; chapter 5's is

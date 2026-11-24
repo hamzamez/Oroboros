@@ -290,11 +290,28 @@ func llvmType(t string) string {
 	return "ptr"
 }
 
-// llvmName is ir/llvm.Name, here because ir/llvm imports ir: `-` made `_`,
-// and quoted where the name holds anything else (a qualified definition's
-// `os/host.ReadFile`, ADR 0113).
-func llvmName(n string) string {
-	n = strings.ReplaceAll(n, "-", "_")
+func llvmName(n string) string { return LLVMName(n) }
+
+// LLVMName is a program name's LLVM symbol, the one map ir/llvm's Name and a
+// program function's call template both read: two copies of it had drifted,
+// and a definition's `define` and its calls named two symbols. It is quoted
+// where the name holds anything an LLVM identifier does not (a qualified
+// definition's `os/host.ReadFile`, ADR 0113).
+//
+// THE SYMBOL IS INJECTIVE ON THE PROGRAM'S NAMES: a qualified name is its
+// module's path, kept as written, and a member spelled as J spells it, σ_J's
+// `-` → `_`. σ_J is a bijection on J's identifiers, so a member, or a main
+// module's name (a C export's, book §19.10), is its J spelling; a path is a
+// file's name, outside J's identifiers, where `mod-1` and `mod_1` are two
+// modules, and spelled by σ_J both were `mod_1`: clang refused the second
+// `define` as a redefinition, and a call template's copy sent both modules'
+// calls to one of them.
+func LLVMName(n string) string {
+	if i := strings.LastIndex(n, "."); i >= 0 && !PlantPathSpelled {
+		n = n[:i+1] + strings.ReplaceAll(n[i+1:], "-", "_")
+	} else {
+		n = strings.ReplaceAll(n, "-", "_")
+	}
 	for _, c := range n {
 		if !(c == '_' || c == '.' || c == '$' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9') {
 			return "@" + strconv.Quote(n)
@@ -302,6 +319,11 @@ func llvmName(n string) string {
 	}
 	return "@" + n
 }
+
+// PlantPathSpelled spells a qualified name's path by σ_J too, as first built:
+// two modules whose paths differ by `-` and `_` then print one symbol
+// (TestTwoPathsAreTwoSymbols).
+var PlantPathSpelled bool
 
 // IsProgramFunc says name is a program function's: K(ℕ*)'s, or a kept
 // definition's (ADR 0113).

@@ -1,0 +1,11 @@
+use io
+use sort
+
+export fn main() {
+    t = array { 13, 22, 3, 41, 5, 3, 31, 12 }
+    r = sort.by(t, fn(x, y) { x % 10 - y % 10 })
+    loop i = 0 {
+        i < len(r) -> { io.print_int(r[i]); again(i + 1) }
+        else -> io.print_line("by the last digit")
+    }
+}

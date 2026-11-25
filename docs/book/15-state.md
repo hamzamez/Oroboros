@@ -868,7 +868,7 @@ call sees the buffer as it is at that moment: 5, then 5 + 6, then 0 + 6.
 A function that only reads a buffer takes it like any table. A function that *writes* one
 has to say so in its header:
 
-<!-- file docs/book/code/state/sort.oro -->
+<!-- file docs/book/code/state/insertion.oro -->
 ```go
 use io
 
@@ -902,7 +902,7 @@ export fn main() {
 }
 ```
 
-<!-- run go docs/book/code/state/sort.oro -->
+<!-- run go docs/book/code/state/insertion.oro -->
 ```
 1
 1
@@ -932,6 +932,61 @@ which stays what it was when `b[j]` is overwritten on the next line: 14.2 again.
 `sink`'s first arm is its guard and its proof: below it `0 < j` and `j < len(b)`, so both
 `b[j]` and `b[j - 1]` are positions.
 
+Sorting by another order is the library's. `sort.by(t, c)` takes the order as a function: `c(x,
+y)` negative when `x` goes first, positive when `y` does, and zero when either may. It answers a
+new table and leaves `t` as it was. By the last digit:
+
+<!-- file docs/book/code/state/by-digit.oro -->
+```go
+use io
+use sort
+
+export fn main() {
+    t = array { 13, 22, 3, 41, 5, 3, 31, 12 }
+    r = sort.by(t, fn(x, y) { x % 10 - y % 10 })
+    loop i = 0 {
+        i < len(r) -> { io.print_int(r[i]); again(i + 1) }
+        else -> io.print_line("by the last digit")
+    }
+}
+```
+
+<!-- run go docs/book/code/state/by-digit.oro -->
+```
+41
+31
+22
+12
+13
+3
+3
+5
+by the last digit
+```
+
+`41` and `31` both end in 1, and the order cannot tell them apart: it says zero. They come out
+as they went in, `41` first, and so do `22` before `12` and `13` before the two `3`s. A sort
+that keeps that is **stable**, and this one is. It is why the answer is the same everywhere:
+
+<!-- run js docs/book/code/state/by-digit.oro -->
+```
+41
+31
+22
+12
+13
+3
+3
+5
+by the last digit
+```
+
+A sort that is not stable may put `31` before `41` and still be sorted, and which one it does is
+its algorithm's choice. Go's own `slices.SortFunc` is such a sort; on forty numbers by their last
+digit it put 34 of them somewhere else than its stable sort did. `sort.by` is written in the
+language, a merge sort (one step merges two sorted halves, the left one winning a tie), so it is
+one program on every target, and its answer is the program's.
+
 Lending obeys the one-name rule. The same buffer cannot be lent twice in one call:
 
 <!-- file docs/book/code/state/no-twice.oro -->
@@ -952,7 +1007,7 @@ gen: docs/book/code/state/no-twice.oro: both: R2: the buffer b is handed to one 
 Inside `mix`, `a` and `c` would be two names for one buffer: 14.5's alias, arriving through
 the parameter list.
 
-<!-- run js docs/book/code/state/sort.oro -->
+<!-- run js docs/book/code/state/insertion.oro -->
 ```
 1
 1
@@ -965,7 +1020,7 @@ the parameter list.
 sorted
 ```
 
-<!-- run windows docs/book/code/state/sort.oro -->
+<!-- run windows docs/book/code/state/insertion.oro -->
 ```
 1
 1

@@ -247,6 +247,11 @@ var relWord = map[string]bool{"u64-of": true, "int-of-u64": true, "big-of": true
 // refused on every target (TestBlochsMidpointIsProven).
 var PlantRelateOff bool
 
+// PlantRelateGuardOtherOpaque reads a guard only where its other side is an
+// atom of the term, as before: lo + d under d < n − lo is then held above the
+// word, and the library's sort refused on Go (TestAGuardsOtherSideIsItsTerm).
+var PlantRelateGuardOtherOpaque bool
+
 // PlantRelateGuardAnyArm reads a π's guard as holding of its source on every
 // arm, so the ELSE arm of `if lo <= hi` is believed lo ≤ hi too
 // (TestRelateReadsAGuardOnItsArm).
@@ -263,6 +268,10 @@ type relTr struct {
 	fresh  int
 	nodes  int
 	failed bool
+	// the pairs, computed once: reading a guard may unfold its other side,
+	// which adds atoms
+	pairsDone bool
+	pairsOut  []*presburger.Formula
 }
 
 const relateNodes = 24 // a term's size, past which the box stands
@@ -414,6 +423,15 @@ func (tr *relTr) related() bool {
 // assumption's (assumeDiff), keyed by place, and the guard of each π a name
 // read lies under, on that name's chain (guardDiff's reading).
 func (tr *relTr) pairs() []*presburger.Formula {
+	if tr.pairsDone {
+		return tr.pairsOut
+	}
+	tr.pairsDone = true
+	tr.pairsOut = tr.computePairs()
+	return tr.pairsOut
+}
+
+func (tr *relTr) computePairs() []*presburger.Formula {
 	a := tr.a
 	var out []*presburger.Formula
 	diff := func(x, y V, d iv) {
@@ -427,11 +445,22 @@ func (tr *relTr) pairs() []*presburger.Formula {
 			}
 		}
 	}
-	for _, v := range tr.seen {
+	seen := append([]V(nil), tr.seen...) // reading a guard below may add to it
+	for _, v := range seen {
 		for u, n := v, 0; n < 8; n++ {
 			if pi, ok := a.piRel[u]; ok && !pi.Len {
 				if _, in := tr.bound[a.pl(pi.Other)]; in && a.pl(pi.Other) != a.pl(v) {
 					diff(a.pl(v), a.pl(pi.Other), diffOf(pi.Rel))
+				} else if !in && !PlantRelateGuardOtherOpaque {
+					// A GUARD AGAINST A VALUE THE TERM DOES NOT READ, d < n − lo:
+					// its other side unfolded to its atoms as the term's are, so
+					// d − (n − lo) < 0 relates d to n and lo, and lo + d < n
+					// follows; the value is its definition, the guard holds on
+					// the π's arm, so the hypothesis is sound where the term runs
+					other := tr.lin(pi.Other, false)
+					if !tr.failed {
+						out = append(out, boundF(presburger.Var(atomName(a.pl(v))).Add(other, -1), diffOf(pi.Rel))...)
+					}
 				}
 			}
 			src, ok := a.piOf[u]
@@ -467,11 +496,12 @@ func (tr *relTr) anyArm() []*presburger.Formula {
 // hyps is the term's premises: each atom's bound, the related pairs, and the
 // divisions' definitions.
 func (tr *relTr) hyps() []*presburger.Formula {
+	ps := tr.pairs() // first: a guard's other side may add atoms and definitions
 	out := append([]*presburger.Formula(nil), tr.defs...)
 	for p, b := range tr.bound {
 		out = append(out, boundF(presburger.Var(atomName(p)), b)...)
 	}
-	return append(out, tr.pairs()...)
+	return append(out, ps...)
 }
 
 // boundF is l ∈ b, a finite end each an inequality.

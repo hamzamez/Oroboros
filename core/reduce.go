@@ -3437,6 +3437,15 @@ func normalizeStep(t *Term, e *Env, fuel *int) (*Term, error) {
 			if out, ok := e.absorb([]*Term{op, a, b}); ok {
 				return out, nil
 			}
+			// A DIFFERENCE COMPARED WITH 0 IS ITS TERMS COMPARED: ℤ is an ordered
+			// group, < invariant under translation, so x − y R 0 ⇔ x R y and
+			// 0 R x − y ⇔ y R x for R among < <= > >= =, exactly, an equation
+			// between pure terms (ADR 0114). The difference need not exist: a
+			// comparator's x − y past the word was the double word on Go and a
+			// BigInt per comparison on JavaScript, where x < y is the word's
+			if out, ok := e.differenceCompared(op.Name, a, b); ok {
+				return normalize(out, e, fuel)
+			}
 			return &Term{Kind: KApp, Kids: []*Term{op, a, b}}, nil
 		}
 		// inf and sup ARE A RANGE'S ENDS: on lo..hi with literal ends, the least
@@ -4485,6 +4494,42 @@ func allPure(ts []*Term, e *Env) bool {
 // Without the rule the crash's "value", argument 0 by the statement rule, reached
 // what followed it: a string flowed into the integer a driver printed (W5), and
 // javac refused the statement after the throw as unreachable.
+// differenceCompared is (R x y) for (R (- x y) 0), and (R y x) for
+// (R 0 (- x y)), R a comparison and − the language's pure one; false otherwise.
+func (e *Env) differenceCompared(op string, a, b *Term) (*Term, bool) {
+	if PlantDifferenceKept {
+		return nil, false
+	}
+	switch op {
+	case "<", "<=", ">", ">=", "=":
+	default:
+		return nil, false
+	}
+	isZero := func(t *Term) bool { return t.Kind == KInt && t.Int == 0 }
+	diff := func(t *Term) (*Term, *Term, bool) {
+		if t.Kind == KApp && len(t.Kids) == 3 && t.Kids[0].Kind == KName && t.Kids[0].Name == "-" &&
+			e.Prim["-"] && e.Pure["-"] {
+			return t.Kids[1], t.Kids[2], true
+		}
+		return nil, nil, false
+	}
+	switch {
+	case isZero(b):
+		if x, y, ok := diff(a); ok {
+			return App(Name(op), x, y), true
+		}
+	case isZero(a):
+		if x, y, ok := diff(b); ok {
+			return App(Name(op), y, x), true
+		}
+	}
+	return nil, false
+}
+
+// PlantDifferenceKept leaves x − y R 0 as it is: a comparator's difference past
+// the word is a BigInt again on JavaScript (TestADifferenceComparedIsItsTerms).
+var PlantDifferenceKept bool
+
 func (e *Env) absorb(kids []*Term) (*Term, bool) {
 	if len(kids) < 2 || kids[0].Kind != KName || !e.Prim[kids[0].Name] {
 		return nil, false

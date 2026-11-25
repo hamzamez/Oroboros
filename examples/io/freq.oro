@@ -39,6 +39,7 @@
 use os
 use io
 use result
+use sort
 
 // --- the stated limits ------------------------------------------------------
 //
@@ -167,71 +168,19 @@ fn pat(t, n, i) { t[i] }
 
 // --- the sort ---------------------------------------------------------------
 //
-// BOTTOM-UP MERGE SORT: no recursion, no stack, and the shape is a function of
-// the length alone. Width 1, 2, 4, … and at each width every adjacent pair of
-// runs is merged from one buffer into the other; then the two swap. That is
-// karatsuba-2026-08-30's *"a balanced, data-independent recursion is a loop over
-// levels"* on the algorithm it names first.
+// THE LANGUAGE'S SORT (lib/sort.oro, sort-research §5): a stable bottom-up
+// merge sort by a comparator, its λ expanded at each call, so the program's two
+// comparators are two copies of the loop, monomorphisation by reduction. This
+// program wrote its own until 2026-11-25; the library is the same shape, and
+// STABLE, which is what makes the report's tie-break the alphabetical order
+// established by the first sort rather than an accident of the merge.
 //
 // It sorts a PERMUTATION -- a table of indices -- so nothing large moves and the
 // same sort serves both passes below.
-//
-// `less` is a comparator supplied by the caller. It survives because it is a
-// STATIC-level function: δ unfolds `msort` and β substitutes the lambda, so no
-// closure reaches the residual and callbacks.md tier 3 is not touched. The
-// program has two comparators and therefore two copies of this loop, which is
-// monomorphisation by reduction rather than by a pass.
 fn mmin(a, b) { if a < b { a } else { b } }
 
-// One merge of a[lo,mid) and a[mid,hi) into b. Stable: the left run wins ties,
-// which is what makes the report's tie-break the alphabetical order established
-// by the first sort rather than an accident of the merge. Its indices are not
-// clamped: each step advances i or j and always k, so i + j − k = mid at every
-// iteration, a translation invariant (claimsdemand-2026-10-13), and with it
-// j < hi when i has reached mid.
-fn merge1(less, a, b linear, n, lo, mid, hi) {
-    loop i = lo, j = mid, k = lo {
-        k >= hi -> ()
-        i >= mid -> { b[k] := a[j]; again(i, j + 1, k + 1) }
-        j >= hi -> { b[k] := a[i]; again(i + 1, j, k + 1) }
-        less(pat(a, n, j), pat(a, n, i)) -> { b[k] := a[j]; again(i, j + 1, k + 1) }
-        else -> { b[k] := a[i]; again(i + 1, j, k + 1) }
-    }
-}
-
-// One pass at width w over the whole table.
-fn mpass(less, a, b linear, n, w) {
-    loop lo = 0 {
-        lo >= n -> ()
-        else -> {
-            mid = mmin(n, lo + w)
-            hi = mmin(n, lo + 2 * w)
-            merge1(less, a, b, n, lo, mid, hi)
-            again(hi)
-        }
-    }
-}
-
-// THE WORKSPACE, THREADED. Two buffers alternate: `a` is what is sorted so far
-// and `b` is where this pass writes, and the `again` hands each one to the
-// other's place. This is the whole of ADR 0020's ergonomics question in four
-// tokens -- `(again (mpass …) a …)` -- and the answer is in the result document.
-//
-// `a` is READ inside the pass and MOVED afterwards, in that order, which is
-// exactly what ADR 0018's linearity permits: a read does not consume.
-fn msort(less, n) {
-    var a := array { 0 : _ ∈ 0..n-1 }
-    var b := array { 0 : _ ∈ 0..n-1 }
-    iota(a, n)
-    loop w = 1 {
-        w >= n -> a
-        w >= wmax -> a
-        else -> { mpass(less, a, b, n, w); a, b := b, a; again(2 * w) }
-    }
-}
-
-// `build` zero-fills, so the identity permutation has to be written.
-fn iota(a linear, n) { loop k = 0 { k >= n -> (); else -> { a[k] := k; again(k + 1) } } }
+// the identity permutation of 0..n-1, the table both sorts permute
+fn iota(n) { array { k : k ∈ 0..n - 1 } }
 
 // --- distinct words and their counts ----------------------------------------
 //
@@ -440,12 +389,10 @@ fn report(src, sp, dt, ord2, nd) {
 fn freq(src) {
     nw = nwords(src)
     sp = spans(src, nw)
-    ord = msort(fn(u, v) {
-            if 0 <= u && u < nw && 0 <= v && v < nw { wcmp(src, sp, u, v) < 0 } else { false }
-        }, nw)
+    ord = sort.by(iota(nw), fn(u, v) { wcmp(src, sp, u, v) })
     nd = ndist(src, sp, ord, nw)
     dt = dists(src, sp, ord, nw, nd)
-    ord2 = msort(fn(u, v) { dcount(dt, u) > dcount(dt, v) }, nd)
+    ord2 = sort.by(iota(nd), fn(u, v) { dcount(dt, v) - dcount(dt, u) })
     // A GUARD on each word index, which is a value read out of the sort's own
     // permutation table: that it lies in [0, nw) is an invariant over the table's
     // slots, and no analysis here states one (frozen-2026-08-28). Unchecked until

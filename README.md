@@ -102,7 +102,7 @@ rejected and why.
 | | how | the numbers |
 |---|---|---|
 | **as fast as hand-written code** | seven benchmark programs against hand-written Go, JavaScript, Java, and C on Windows compiled by the same compiler | generated over hand-written: **1.001** on Go, **0.965** on JavaScript, **1.012** on Java, **0.978** on Windows (geometric means, 45 comparisons from 0.85× to 1.18×, each above 1.05× explained) ([gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md)) |
-| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused where a word is required | **12,795 of 12,849** integer operations in the corpus proven; the rest are meant to be refused, or are proven where the test harness builds them |
+| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused where a word is required | **12,754 of 12,808** integer operations in the corpus proven; the rest are meant to be refused, or are proven where the test harness builds them |
 | **loops stop** | size-change termination | **1,654 of 1,956** loops proven; the rest read input or the file system, count through numbers past the word (a halving, a bit cleared), or shrink a range from both ends (binary search), in a way the check does not see |
 | **every platform agrees** | 91 test programs built and run on every platform that accepts them, each required to print the same, correct answer | 89 on all four (2026-11-22), every one on 32-bit Windows ([gauntlet/differential/](gauntlet/differential/)) |
 | **each rule is tested broken** | a fault is planted in every rule that decides what is legal, and its test must fail | listed with each result in [gauntlet/results/](gauntlet/results/) |
@@ -237,7 +237,9 @@ otherwise, so a program every other platform compiles compiles there too (done 2
    (2026-11-25, [sort-research.md](docs/sort-research.md)): the law turns out to need nothing new,
    and one answer everywhere comes from the sort, not the law. The language's own sort is the same
    on every platform for any comparator, and measured faster than each platform's own comparator
-   sort.
+   sort. Its first step **done** (2026-11-25, [sortby](gauntlet/results/sortby-2026-11-25.md)):
+   `sort.by` in the language's library, the same answer on all four platforms, and the word
+   frequency tool's own sort replaced by it.
 5. **[TinyRetroPad](https://github.com/plummersSoftwareLLC/TinyRetroPad)'s body in the language**, a
    Notepad-style editor in about 2.5 KB of hand-written assembly, module by module; then 128-bit
    integers written in the language itself.

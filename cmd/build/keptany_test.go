@@ -18,7 +18,7 @@ func TestAKeptParameterOfNoSetIsInlined(t *testing.T) {
 	if testing.Short() {
 		t.Skip("builds a windows program twice")
 	}
-	src := "../../docs/book/code/state/sort.oro"
+	src := "../../docs/book/code/state/insertion.oro"
 	if err := run("../../targets", src, "windows", t.TempDir()+"/p.exe", "../../lib", false, false, ""); err != nil {
 		t.Fatalf("sort on windows: %v", err)
 	}

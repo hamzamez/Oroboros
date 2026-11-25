@@ -725,6 +725,10 @@ gauntlet/differential/cases/shift-div.oro go 156
 gauntlet/differential/cases/shift-div.oro js 46
 gauntlet/differential/cases/shift-div.oro java 62
 gauntlet/differential/cases/shift-div.oro windows 218
+gauntlet/differential/cases/sort-by.oro go 281
+gauntlet/differential/cases/sort-by.oro js 93
+gauntlet/differential/cases/sort-by.oro java 93
+gauntlet/differential/cases/sort-by.oro windows 234
 gauntlet/differential/cases/string-escapes.oro go 125
 gauntlet/differential/cases/string-escapes.oro js 46
 gauntlet/differential/cases/string-escapes.oro java 62
@@ -865,6 +869,10 @@ lib/rt/i686.oro go 78
 lib/rt/i686.oro js 31
 lib/rt/i686.oro java 31
 lib/rt/i686.oro windows 78
+lib/sort.oro go 171
+lib/sort.oro js 62
+lib/sort.oro java 78
+lib/sort.oro windows 109
 lib/win/print.oro go 78
 lib/win/print.oro js 31
 lib/win/print.oro java 31

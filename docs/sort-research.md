@@ -3,7 +3,9 @@
 2026-11-25. hamza: "Go ahead, always mathematical and algebraic, if the algebra points somewhere
 better follow it", on the plan's item 4, whose first stage reads "congruence closure and the
 combination, with a comparator's law through a host's sort, one answer on every target"
-(logic-research §4.3–§4.5, §7). **Research; one defect found on the way fixed, nothing else built.**
+(logic-research §4.3–§4.5, §7). **Research; one defect found on the way fixed, nothing else built**
+when written. **Decided** (hamza, 2026-11-25: "Agreed", decisions 1–5, ADR 0173); step 1 built
+([sortby](../gauntlet/results/sortby-2026-11-25.md)).
 The probes and benchmarks were run at 84c6f886 on this machine, their sources in the session's
 scratchpad, quoted below where they matter. Time limit: one working session, kept.
 

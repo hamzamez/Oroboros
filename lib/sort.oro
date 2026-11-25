@@ -1,0 +1,74 @@
+// sort: a table sorted by a comparator, one answer on every target
+// (docs/sort-research.md, decision 1).
+//
+//   use sort
+//   r = sort.by(t, fn(x, y) { x % 10 - y % 10 })
+//
+// THE ALGEBRA. A comparator c : X × X → ℤ is read through its sign, and
+// x ≲ y :⇔ c(x, y) ≤ 0. Where ≲ is a total preorder (antisymmetric in sign,
+// transitive, its zero an equivalence), a table sorted by it is a
+// permutation r of t with c(r(i), r(i + 1)) ≤ 0, and a STABLE one keeps t's
+// order within each class of c's zero: of the sorted permutations, the one
+// that is a function of the list and not only of its bag (sort-research §4).
+// Under a total order every sort computes it; under ties only a stable one
+// does, so this is the one every target gives.
+//
+// IT IS WRITTEN IN THE LANGUAGE, so it is one function on every target for
+// every comparator, an order or not: the same program. And measured, with a
+// total comparator, it is the fastest stable comparator sort on Go, the JVM
+// and JavaScript (sort-research §5.2): each host's own is 1.7–2.9× slower,
+// the JVM's a boxing of every element.
+//
+// THE SHAPE: a bottom-up merge sort, the balanced recursion as a loop over
+// levels (karatsuba-2026-08-30). At width w every adjacent pair of runs of
+// a is merged into b, the left run winning ties, which is the stability;
+// then the two buffers trade places, and after ⌈log₂ n⌉ passes a holds the
+// sorted table. The comparator is a λ, expanded at each call by staging.
+
+// One merge of a[lo, mid) and a[mid, hi) into b[lo, hi), the left run
+// winning a tie. The output's index is i + j − mid, the translation invariant
+// itself, not a third counter: each arm advances the run its guard says is
+// unfinished, so i ≤ mid and j ≤ hi by the guards alone, and where the left
+// run is unfinished, i < mid, the index i + j − mid is below j ≤ hi. It is
+// i + (j − mid), not (i + j) − mid: i + j reaches 2n, past JavaScript's word
+// for a table past 2⁵², where j − mid stays in [−n, n].
+fn merge(a, b ∈ Array(Int) linear, lo, mid, hi, c) {
+    loop i = lo, j = mid {
+        i < mid && j < hi && c(a[j], a[i]) < 0 -> { b[i + (j - mid)] := a[j]; again(i, j + 1) }
+        i < mid -> { b[i + (j - mid)] := a[i]; again(i + 1, j) }
+        // the left run done, i = mid, so the output's index is j itself
+        j < hi -> { b[j] := a[j]; again(i, j + 1) }
+        else -> ()
+    }
+}
+
+// lo + d where it is below n, else n: min(n, lo + d), computed so that no
+// intermediate passes n. Written min(n, lo + d), lo + d reaches 2n − 2 for a
+// table past 2⁶², outside the word, a hand-written Go sort's overflow.
+fn upto(lo, d, n) { if d < n - lo { lo + d } else { n } }
+
+// One pass at width w over the first n elements.
+fn pass(a, b ∈ Array(Int) linear, n, w, c) {
+    loop lo = 0 {
+        lo >= n -> ()
+        else -> {
+            mid = upto(lo, w, n)
+            hi = upto(mid, w, n)
+            merge(a, b, lo, mid, hi, c)
+            again(hi)
+        }
+    }
+}
+
+// t sorted by c, stably: a new table, t as it was.
+pub fn by(t ∈ Array(Int), c) (Array(Int)) {
+    n = len(t)
+    var a := array { t[k] : k ∈ 0..n - 1 }
+    var b := array { 0 : _ ∈ 0..n - 1 }
+    loop w = 1 {
+        w >= n -> a
+        // the next width 2w, or n where 2w would reach it, the last level:
+        // w < n − w is 2w < n with no product past n and no division
+        else -> { pass(a, b, n, w, c); a, b := b, a; again(if w < n - w { 2 * w } else { n }) }
+    }
+}

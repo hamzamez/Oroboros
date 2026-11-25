@@ -4764,3 +4764,34 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/callbacks/csort.oro java`
 - new source — `examples/callbacks/csort.oro js`
 - new source — `examples/callbacks/csort.oro windows`
+
+## 2026-11-25 — on f58a4f17, with uncommitted changes
+
+**Reason:** sort.by (ADR 0173): lib/sort.oro new; freq sorts with the library's sort, its output unchanged; a difference compared with 0 is its terms compared (an ordered group's translation), so stein, big-bits and big-stein on windows lose 5-28 subs each, every icmp kept, the 49 operations folded away
+
+876 runs: 611 emitted, 265 refused; 12754 of 12808 integer operations bounded, 1654 of 1956 loops proven. compiler pass, differential pass, tooling pass.
+
+22 change(s):
+
+- emitted text changed — `examples/big/stein.oro windows`
+- compiler output changed — `examples/big/stein.oro windows`
+- emitted text changed — `examples/io/freq.oro go`
+- compiler output changed — `examples/io/freq.oro go`
+- emitted text changed — `examples/io/freq.oro java`
+- compiler output changed — `examples/io/freq.oro java`
+- emitted text changed — `examples/io/freq.oro js`
+- compiler output changed — `examples/io/freq.oro js`
+- emitted text changed — `examples/io/freq.oro windows`
+- compiler output changed — `examples/io/freq.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-bits.oro windows`
+- compiler output changed — `gauntlet/differential/cases/big-bits.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-stein.oro windows`
+- compiler output changed — `gauntlet/differential/cases/big-stein.oro windows`
+- new source — `gauntlet/differential/cases/sort-by.oro go`
+- new source — `gauntlet/differential/cases/sort-by.oro java`
+- new source — `gauntlet/differential/cases/sort-by.oro js`
+- new source — `gauntlet/differential/cases/sort-by.oro windows`
+- new source — `lib/sort.oro go`
+- new source — `lib/sort.oro java`
+- new source — `lib/sort.oro js`
+- new source — `lib/sort.oro windows`

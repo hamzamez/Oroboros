@@ -294,8 +294,12 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
    Ackermann's reduction already on reads; one answer is the sort's (a total order factors through
    the bag, a preorder needs a stable sort; Go's `SortFunc` moved 34 of 40 ties), and the
    language's own stable merge sort is one function everywhere and the fastest stable comparator
-   sort measured on all three hosts (1.7–2.9×), the law its `ensure`'s premise; decisions 1–6 for
-   hamza. ~~finding 140, a valid assertion refused after a proven one~~ fixed on the way
+   sort measured on all three hosts (1.7–2.9×), the law its `ensure`'s premise; decisions 1–5
+   approved (hamza, 2026-11-25: "Agreed", ADR 0173). ~~step 1, `lib/sort.oro`~~ done
+   ([sortby](gauntlet/results/sortby-2026-11-25.md)): `sort.by(t, c)` stable on every target, a
+   table of any length, freq's own sort replaced; a guard's other side unfolded in `relate`, a
+   difference compared with 0 its terms compared; next step 2, the law as a separation, then the
+   plain sort by proof and the `ensure`. ~~finding 140, a valid assertion refused after a proven one~~ fixed on the way
    ([factors](gauntlet/results/factors-2026-11-25.md)): Γ ∧ ¬φ decided factor by factor;
 5. **TinyRetroPad's body in J** (the 11-18 plan's item 1), module by module; then
    `lib/num/u128.oro` in the language's own operations (blocked on U₆₄ ↪ ℤ);
@@ -677,7 +681,7 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
-- **Provability**: **12,795 of 12,849** integer operations proven inside their target's word, the 54 left
+- **Provability**: **12,754 of 12,808** integer operations proven inside their target's word, the 54 left
   meant to be refused (`examples/int/`, `kara`) or in a case whose `run` takes an unbounded parameter
   (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,654 of 1,956** loops proven to
   terminate (size-change termination; of the 302 left, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 39 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21), among
@@ -1115,6 +1119,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A table's set is a formula: t ∈ Array(lo..hi) is ∀ k ∈ 0..len(t) − 1 : lo <= t(k) <= hi, assumed at a definition's root (a literal's set its entries' hull) and owed at a call as a where-mark beside ADR 0154's typing mark, decided by the IR's element intervals (on the flattened residual where only that lowers), then by the logic; amends 0154 | [0170](docs/decisions/0170-a-tables-set-is-a-formula-at-a-call-and-in-a-body.md) |
 | A buffer written in an ordered host's λ is lent to the call: a derived lending variant F#lend (the buffer `buffer any`, its claim taking and handing back the buffer), S threading it as a borrow; on the IR the `fn`'s operand the buffer, its region's last parameter, b′ the call's own value, the region's fixpoint; printed closing over the caller's table; a host cell beside it the product state B × C | [0171](docs/decisions/0171-a-buffer-written-in-an-ordered-hosts-lambda-is-lent-to-the-call.md) |
 | A callback over a table is a fold over a prefix of it: `f ∈ Q over a` (or `over (a, b)`) on the declaration's parameter, the host's j-th call on a(j); the λ's parameters take a's set, its activations at most B = len(a), a state it raises by Δ within (B − 1)·Δ when read and B·Δ after, a buffer's or a cell's; each `over` its host's sentence; replaces the note's `calls 0..len(a)` and `elems(a)`; amends 0143 | [0172](docs/decisions/0172-a-callback-over-a-table-is-a-fold-over-a-prefix-of-it.md) |
+| A sort by a comparator is the language's, `lib/sort.oro`'s stable merge sort, one function on every target for every comparator; the law a separation `Preorder(S)` at its parameter; the host's plain sort its realization where c is proven ℤ's order; its `ensure` in stages; congruence closure deferred to a trigger, then Ackermann's reduction | [0173](docs/decisions/0173-a-sort-by-a-comparator-is-the-languages-and-stable.md) |
 
 ## Build commands
 

@@ -1,0 +1,26 @@
+// THE LANGUAGE'S SORT, BY A COMPARATOR, STABLE, ON FOUR TARGETS.
+// inputs: 0 1 2
+// expect: 338756 341404 357240
+//
+// lib/sort.oro's merge sort (sort-research §5, decision 1) by the last digit:
+// forty keys, four of each digit, so every class of the comparator's zero has
+// ties, and the answer is a function of the list only because the sort is
+// stable (§4: Go's unstable SortFunc puts most of such a table elsewhere). The
+// checksum weights each key by its position, and the keys of one class are
+// distinct, so STABILITY IS OBSERVABLE here, where merge-sort.oro deliberately
+// keeps it not: each class reversed gives 335416, 339184 and 356140. The
+// expectation is Go's slices.SortStableFunc on the same keys.
+//
+// The comparator's x % 10 − y % 10 compared with 0 is x % 10 < y % 10, the
+// ordered group's translation (core's differenceCompared): no difference made.
+use sort
+
+cap = 40
+
+fn key(s, k) { (37 * (k + s) + 11) % 1009 }
+
+fn run(s) {
+    t = array { key(s, k) : k ∈ 0..cap - 1 }
+    r = sort.by(t, fn(x, y) { x % 10 - y % 10 })
+    loop acc = 0, i = 0 { i >= cap -> acc; else -> again(acc + (i + 1) * r[i], i + 1) }
+}

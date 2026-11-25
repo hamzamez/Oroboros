@@ -171,6 +171,9 @@ type Env struct {
 	// where-mark on the call's result whose condition is the membership
 	// (#in "S" a "i") (markSorts), decided by the type checker.
 	Sorts map[string][]string
+	// Arrows are each definition's parameters whose set is a pure arrow, by
+	// position (ADR 0178): a λ given for one owes its purity at the call.
+	Arrows map[string]map[int]string
 
 	// unresolvedPaths carries Program.Unresolved through to diagnostics.
 	unresolvedPaths map[string]bool
@@ -501,6 +504,109 @@ func (e *Env) markSorts(def string, subs, args []*Term, body *Term, fuel *int) (
 	return body, nil
 }
 
+// PureArrows are the positions of def's parameters whose set is a pure arrow.
+func PureArrows(sig *Sig) map[int]string {
+	if sig == nil {
+		return nil
+	}
+	var out map[int]string
+	for i, p := range sig.Params {
+		if p.Arrow == nil {
+			continue
+		}
+		if _, _, pure := ArrowParts(p.Arrow); pure {
+			if out == nil {
+				out = map[int]string{}
+			}
+			out[i] = p.Name
+		}
+	}
+	return out
+}
+
+// pureArrowArgs refuses a λ that writes a place it captures, `(set x …)` with
+// x free in it, given for a parameter whose set is a pure arrow (ADR 0178):
+// the arrow claims c(x̄) is a function of x̄, and a λ writing state answers by
+// the state, its two applications at one argument two values.
+func pureArrowArgs(t *Term, sigs map[string]*Sig) error {
+	if PlantArrowArgPurityUnowed {
+		return nil
+	}
+	// outer are the binders' names around t, innermost last, so a captured
+	// index is named as the program wrote it
+	var outer [][]string
+	var walk func(t *Term) error
+	walk = func(t *Term) error {
+		if t == nil {
+			return nil
+		}
+		if t.Kind == KFn {
+			outer = append(outer, t.Params)
+			err := walk(t.Body())
+			outer = outer[:len(outer)-1]
+			return err
+		}
+		if t.Kind == KApp && len(t.Kids) > 1 && t.Kids[0].Kind == KName {
+			for i, name := range PureArrows(sigs[t.Kids[0].Name]) {
+				if i+1 < len(t.Kids) && t.Kids[1+i].Kind == KFn {
+					if x, up, ok := writesFree(t.Kids[1+i]); ok {
+						shown := "a cell it captures"
+						if x.Kind == KName {
+							shown = ShowName(x.Name)
+						} else if j := len(outer) - 1 - up; j >= 0 && x.Index < len(outer[j]) {
+							shown = ShowName(outer[j][x.Index])
+						}
+						return fmt.Errorf("the argument for %s of %s writes %s, and %s's set is a pure arrow (ADR 0178): "+
+							"a pure function's two applications at one argument are one value, and a λ writing state "+
+							"answers by the state. Drop `pure` from the arrow, or pass a λ that writes nothing",
+							ShowName(name), ShowName(t.Kids[0].Name), shown, ShowName(name))
+					}
+				}
+			}
+		}
+		for _, k := range t.Kids {
+			if err := walk(k); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	return walk(t)
+}
+
+// writesFree is a place t writes that t does not bind: a `(set x …)` whose x is
+// a name, or an index past the binders between it and t (the term is locally
+// nameless, so a captured cell is #d.i with d at least that count), with how
+// many binders outside t its own is (0 the nearest).
+func writesFree(t *Term) (*Term, int, bool) {
+	var walk func(u *Term, depth int) (*Term, int, bool)
+	walk = func(u *Term, depth int) (*Term, int, bool) {
+		if u == nil {
+			return nil, 0, false
+		}
+		if u.Kind == KFn {
+			return walk(u.Body(), depth+1)
+		}
+		if headIs(u, "set") && len(u.Kids) >= 3 {
+			if x := u.Kids[1]; x.Kind == KName || x.Kind == KBound && x.Depth >= depth {
+				return x, x.Depth - depth, true
+			}
+		}
+		for _, k := range u.Kids {
+			if x, up, ok := walk(k, depth); ok {
+				return x, up, true
+			}
+		}
+		return nil, 0, false
+	}
+	return walk(t, 0)
+}
+
+// PlantArrowArgPurityUnowed accepts a λ writing a cell for a pure arrow's
+// parameter: max3's comparator counting its calls then compiles
+// (TestAComparatorIsAPureArrow).
+var PlantArrowArgPurityUnowed bool
+
 // contracted is the name of a definition whose calls β marks, with a `where`
 // (Wheres) or a sort claim (Sorts), or "". Out of line, as keptCall is, so
 // normalizeStep's recursive frame stays small (MaxDepth's stack).
@@ -511,7 +617,7 @@ func (e *Env) contracted(op *Term) string {
 	if _, ok := e.Wheres[op.Name]; ok {
 		return op.Name
 	}
-	if len(e.Sorts[op.Name]) > 0 {
+	if len(e.Sorts[op.Name]) > 0 || len(e.Arrows[op.Name]) > 0 {
 		return op.Name
 	}
 	return ""
@@ -520,6 +626,33 @@ func (e *Env) contracted(op *Term) string {
 // markCall marks a call of def's result with its `where` and its sort claims.
 func (e *Env) markCall(def string, subs, args []*Term, body *Term, fuel *int) (*Term, error) {
 	var err error
+	// A PURE ARROW'S ARGUMENT IS PURE (ADR 0178): a λ whose body runs an
+	// effect answers by the effect's order, not by its arguments alone. A λ
+	// writing a captured cell was refused before the state translation
+	// (pureArrowArgs); this is the effect discipline's own: an impure call.
+	for i, name := range e.Arrows[def] {
+		if i >= len(args) || PlantArrowArgPurityUnowed {
+			continue
+		}
+		// a definition's name passed for the parameter is its λ
+		arg := args[i]
+		if arg.Kind == KName {
+			if d, ok := e.Defs[arg.Name]; ok && d.Kind == KFn {
+				arg = d
+			}
+		}
+		if arg.Kind == KFn {
+			b := arg
+			for b.Kind == KFn {
+				b = b.Body()
+			}
+			if !e.pureTerm(b, map[string]bool{}) {
+				return nil, fmt.Errorf("the argument for %s of %s runs an effect, %s, and %s's set is a pure arrow "+
+					"(ADR 0178): a pure function's two applications at one argument are one value. Drop `pure` "+
+					"from the arrow, or pass a λ that runs none", ShowName(name), ShowName(def), ShowTerm(args[i]), ShowName(name))
+			}
+		}
+	}
 	if _, ok := e.Wheres[def]; ok {
 		if body, err = e.markWhere(def, subs, args, body, fuel); err != nil {
 			return nil, err
@@ -1521,6 +1654,19 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 		}
 		for i, t := range terms {
 			terms[i] = segmentCalls(t, segs)
+		}
+	}
+	// A PURE ARROW'S ARGUMENT IS PURE (ADR 0178), checked before the state
+	// translation expands a definition applied to a λ that writes a cell
+	// (ADR 0144), after which no λ is left to ask
+	for _, q := range p.Order {
+		if err := pureArrowArgs(p.Defs[q], p.Sigs); err != nil {
+			return nil, nil, fmt.Errorf("%s: %w", q, err)
+		}
+	}
+	for _, t := range terms {
+		if err := pureArrowArgs(t, p.Sigs); err != nil {
+			return nil, nil, err
 		}
 	}
 	for _, q := range p.Order {

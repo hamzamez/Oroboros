@@ -4,8 +4,9 @@ Date: 2026-11-25
 Status: Accepted (hamza, 2026-11-25: "I agree in principle", then "Go ahead, always mathematical and
 algebraic, follow the algebra", on [sorted-research.md](../sorted-research.md) §6, decisions 1–4;
 decision 4 as amended by the words audit, no `ghost` keyword). Extends [ADR 0173](0173-a-sort-by-a-comparator-is-the-languages-and-stable.md)
-items 2 and 4. **Built**: item 3 ([bufinv](../../gauntlet/results/bufinv-2026-11-25.md)); items 1, 2 and 4
-are the steps after it.
+items 2 and 4. **Built**: item 3 ([bufinv](../../gauntlet/results/bufinv-2026-11-25.md)); item 2's procedure and
+item 1's arrow (ADR 0178, [puresym](../../gauntlet/results/puresym-2026-11-25.md)); the merge's
+contract (item 1) and the run table (item 4) are the steps after it.
 
 ## Context
 

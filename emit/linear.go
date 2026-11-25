@@ -924,8 +924,46 @@ func (f *facts) known() string {
 	if len(f.log) == 0 {
 		return "nothing"
 	}
-	return strings.Join(f.log, ", ")
+	return shownApps(strings.Join(f.log, ", "))
 }
+
+// shownApps is s with each pure application's variable, `app` and the term's
+// core text (appVar), shown as J writes the application: a message names what
+// the program wrote (the book's finding 129), `c(x, y)` and not `app(c x y)`.
+func shownApps(s string) string {
+	var out strings.Builder
+	for {
+		i := strings.Index(s, "app(")
+		if i < 0 || PlantAppsShownRaw {
+			out.WriteString(s)
+			return out.String()
+		}
+		depth, j := 0, i+3
+		for ; j < len(s); j++ {
+			if s[j] == '(' {
+				depth++
+			} else if s[j] == ')' {
+				depth--
+				if depth == 0 {
+					break
+				}
+			}
+		}
+		ts, err := core.ReadRaw(s[i+3 : min(j+1, len(s))])
+		if j >= len(s) || err != nil || len(ts) != 1 {
+			out.WriteString(s[:i+4])
+			s = s[i+4:]
+			continue
+		}
+		out.WriteString(s[:i])
+		out.WriteString(core.ShowTerm(ts[0]))
+		s = s[j+1:]
+	}
+}
+
+// PlantAppsShownRaw shows a pure application's variable as its key, as before:
+// the book's 17.7 then prints `app(c x y)` (docs/book/check.go).
+var PlantAppsShownRaw bool
 
 // ---------------------------------------------------------------- reading terms
 

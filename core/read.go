@@ -115,7 +115,27 @@ func (s *Sig) Stated() *Term {
 	return s.Ensures
 }
 
-type SigParam struct{ Name, Type string }
+type SigParam struct {
+	Name, Type string
+	// Arrow is the parameter's set when it is an arrow (ADR 0178), (#arrow
+	// (#params S₁ … Sₙ) R pure): a set of functions, which no type string
+	// spells. As a value the parameter claims nothing, Type `any`, as before;
+	// the logic reads a `pure` arrow's parameter as a function symbol, and a
+	// call owes the argument's membership.
+	Arrow *Term
+}
+
+// IsArrowSet recognises an arrow written as a parameter's set.
+func IsArrowSet(t *Term) bool {
+	return t != nil && t.Kind == KApp && len(t.Kids) >= 4 && t.Kids[0].Kind == KName && t.Kids[0].Name == ArrowSetName &&
+		t.Kids[1].Kind == KApp && len(t.Kids[1].Kids) >= 1 && t.Kids[3].Kind == KBool
+}
+
+// ArrowParts are an arrow's parameters' sets, its result's set and whether it
+// claims purity.
+func ArrowParts(t *Term) (params []*Term, result *Term, pure bool) {
+	return t.Kids[1].Kids[1:], t.Kids[2], t.Kids[3].Int == 1
+}
 
 type Form struct {
 	Kind  string // "def", "sig", "module", "use", "export", "prim", "target", or "term"
@@ -461,12 +481,14 @@ func toForm(t *Term) (Form, error) {
 					sig.Params = append(sig.Params, SigParam{Type: TypeName(a)})
 				case a.Kind == KApp && len(a.Kids) == 2 &&
 					a.Kids[0].Kind == KName && a.Kids[1].Kind == KName:
-					sig.Params = append(sig.Params, SigParam{a.Kids[0].Name, a.Kids[1].Name})
+					sig.Params = append(sig.Params, SigParam{Name: a.Kids[0].Name, Type: a.Kids[1].Name})
+				case a.Kind == KApp && len(a.Kids) == 2 && a.Kids[0].Kind == KName && IsArrowSet(a.Kids[1]):
+					sig.Params = append(sig.Params, SigParam{Name: a.Kids[0].Name, Type: "any", Arrow: a.Kids[1]})
 				case a.Kind == KApp && len(a.Kids) == 2 &&
 					a.Kids[0].Kind == KName && a.Kids[1].Kind != KName:
 					// (name (array f64)) — named, with a compound type.
 					if ty := TypeTerm(a.Kids[1]); ty != "" {
-						sig.Params = append(sig.Params, SigParam{a.Kids[0].Name, ty})
+						sig.Params = append(sig.Params, SigParam{Name: a.Kids[0].Name, Type: ty})
 						continue
 					}
 					return Form{}, notAType(t.Kids[1].Name, a.Kids[1])
@@ -521,6 +543,27 @@ func toForm(t *Term) (Form, error) {
 				sig.Where = c
 			} else {
 				sig.Where = conj(sig.Where, c)
+			}
+		}
+		// AN ARROW'S CODOMAIN IS A SENTENCE OF THE `where` (ADR 0178): c ∈
+		// Π(ū ∈ S̄). R is ∀ ū ∈ S̄ : c(ū) ∈ R, so the claim is a conjunct the
+		// definition assumes, a schema guarded by S̄, and each call owes with c
+		// the argument, decided by the logic. R that bounds nothing (Int, any)
+		// adds none.
+		if !PlantArrowCodomainDropped {
+			for _, pm := range sig.Params {
+				if c := arrowCodomain(pm); c != nil {
+					if sig.Where == nil {
+						sig.Where = c
+					} else {
+						sig.Where = conj(sig.Where, c)
+					}
+					if sig.Written == nil {
+						sig.Written = c
+					} else {
+						sig.Written = conj(sig.Written, c)
+					}
+				}
 			}
 		}
 		// AND THE RESULT'S RANGE IS THE DUAL — a GUARANTEE, desugaring into the
@@ -1638,6 +1681,60 @@ func RangeBounds(ty string) (lo, hi int64, haveLo, haveHi bool) {
 // rangePremise is what a range says about a name, as a term — the conjunction
 // of whichever halves RangeBounds could read. It returns nil when the range
 // says nothing expressible, which `(int -inf +inf)` does.
+// arrowCodomain is ∀ u₁ ∈ S₁ : … ∀ uₙ ∈ Sₙ : c(ū) ∈ R for a parameter c whose
+// set is an arrow with a result R that bounds, or nil.
+func arrowCodomain(pm SigParam) *Term {
+	if pm.Arrow == nil {
+		return nil
+	}
+	sets, r, _ := ArrowParts(pm.Arrow)
+	// the quantifier's binders are the arrow's own parameters, as written,
+	// apart from the parameter c itself
+	us := make([]*Term, len(sets))
+	for i := range sets {
+		n := fmt.Sprintf("#u%d", i+1)
+		if len(pm.Arrow.Kids) == 5 && i+1 < len(pm.Arrow.Kids[4].Kids) && pm.Arrow.Kids[4].Kids[i+1].Kind == KStr {
+			if w := pm.Arrow.Kids[4].Kids[i+1].Str; w != pm.Name {
+				n = w
+			}
+		}
+		us[i] = Name(n)
+	}
+	in := rangePremise(TypeName(r), App(Name(pm.Name), us...))
+	if in == nil {
+		return nil
+	}
+	for i := len(sets) - 1; i >= 0; i-- {
+		in = App(Name(ForallName), quantifierSet(sets[i]), Fn([]string{us[i].Name}, in))
+	}
+	return in
+}
+
+// quantifierSet is a parameter's set as a formula's quantifier writes it: a
+// range lo..hi, an infinite end `-inf` or `+inf`; any other set as it is.
+func quantifierSet(s *Term) *Term {
+	lo, hi, haveLo, haveHi := RangeBounds(TypeName(s))
+	if !haveLo && !haveHi {
+		if TypeName(s) == "int" {
+			return Name("Int") // ℤ, as a program's formula spells it
+		}
+		return s
+	}
+	l, h := Name("-inf"), Name("+inf")
+	if haveLo {
+		l = Int(lo)
+	}
+	if haveHi {
+		h = Int(hi)
+	}
+	return App(Name(".."), l, h)
+}
+
+// PlantArrowCodomainDropped reads an arrow's result set as no claim: a
+// comparator's codomain is then neither assumed nor owed, and a call with a λ
+// outside it compiles (TestAComparatorIsAPureArrow).
+var PlantArrowCodomainDropped bool
+
 func rangePremise(ty string, n *Term) *Term {
 	lo, hi, haveLo, haveHi := RangeBounds(ty)
 	var out *Term

@@ -1238,6 +1238,99 @@ A "there is" that is *known*, as a promise of one, names its position: a positio
 exactly that is known, and nothing else. The C chapter's buffers are proven so (19.9): Windows
 promises a 0 somewhere in the path it wrote, and that position is the one the claim is proven at.
 
+### Claims about a function
+
+A parameter may be a function. Its set is written the way a λ's header is, without the body: `c ∈
+fn(u ∈ Int, v ∈ Int) (Int) pure` is every function from two integers to an integer, and `pure` keeps
+only those that give the same answer whenever they are given the same arguments. A comparison is
+such a function: it answers above 0, 0 or below 0 as its first argument comes after, beside or before
+its second. Here is the larger of two values under a comparison:
+
+<!-- file docs/book/code/claims/no-larger.oro -->
+```go
+use io
+
+fn larger(x ∈ Int, y ∈ Int, c ∈ fn(u ∈ Int, v ∈ Int) (Int) pure) (r ∈ Int)
+    ensure c(r, x) >= 0 && c(r, y) >= 0
+{
+    if c(x, y) >= 0 { x } else { y }
+}
+
+export fn main() {
+    io.print_int(larger(3, 7, fn(u, v) { u - v }))
+    io.print_int(larger(3, 7, fn(u, v) { v - u }))
+}
+```
+
+<!-- gen go docs/book/code/claims/no-larger.oro -->
+```
+gen: larger: larger: the body does not establish its `ensure`: c(x, x) >= 0 && c(x, y) >= 0 does not follow from the parameters' sets and its `where`
+  known: assumed -c(x, y) <= 0, assumed -c(x, y) <= 0
+```
+
+The `ensure` is decided once, at the definition, for every function the set holds, so the compiler
+knows nothing of c but its name. When `x` wins, the claim needs c(x, x) ≥ 0, and a function could
+answer anything there. What every comparison obeys is a law: comparing the other way round turns
+the answer over. State it, and it is assumed:
+
+<!-- file docs/book/code/claims/larger.oro -->
+```go
+use io
+
+fn larger(x ∈ Int, y ∈ Int, c ∈ fn(u ∈ Int, v ∈ Int) (Int) pure) (r ∈ Int)
+    where ∀ u ∈ Int : ∀ v ∈ Int : c(u, v) == -c(v, u)
+    ensure c(r, x) >= 0 && c(r, y) >= 0
+{
+    if c(x, y) >= 0 { x } else { y }
+}
+
+export fn main() {
+    io.print_int(larger(3, 7, fn(u, v) { u - v }))
+    io.print_int(larger(3, 7, fn(u, v) { v - u }))
+}
+```
+
+<!-- run go docs/book/code/claims/larger.oro -->
+```
+7
+3
+```
+
+With u and v both x, the law says c(x, x) is its own negative, so 0. The compiler reads the law at
+every pair of the values c is applied to in the step, x and y here, and that is all it needs (with a
+third law, "after and after is after", it reads every three). The second call passes a comparison
+that turns the order over, so the larger is 3.
+
+A call owes the `where` with c the function it passes, as it owes any `where`. A "comparison" that
+answers its first argument breaks the law:
+
+<!-- file docs/book/code/claims/no-larger-call.oro -->
+```go
+use io
+
+fn larger(x ∈ Int, y ∈ Int, c ∈ fn(u ∈ Int, v ∈ Int) (Int) pure) (r ∈ Int)
+    where ∀ u ∈ Int : ∀ v ∈ Int : c(u, v) == -c(v, u)
+    ensure c(r, x) >= 0 && c(r, y) >= 0
+{
+    if c(x, y) >= 0 { x } else { y }
+}
+
+export fn main() {
+    io.print_int(larger(3, 7, fn(u, v) { u - v }))
+    io.print_int(larger(3, 7, fn(u, v) { u }))
+}
+```
+
+<!-- gen go docs/book/code/claims/no-larger-call.oro -->
+```
+gen: claims-main: larger requires ∀ u ∈ `Int` : ∀ v ∈ `Int` : u == 0 - v at a call, which does not follow
+```
+
+The call also owes `pure`: a λ that writes a cell, or prints, is refused there, since its two answers
+to the same arguments could differ. A result set on the function, `(0..9)`, is a claim of the same
+kind: every answer for every argument in its parameters' sets, owed by the λ at the call and assumed
+in the body wherever c is applied inside those sets.
+
 ---
 
 ## 17.8 The edge of the method

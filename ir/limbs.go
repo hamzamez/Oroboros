@@ -774,6 +774,12 @@ func checkResultClaim(tg *emit.Target, name string, sig *core.Sig, nf *core.Term
 	// which is not built either. Refused with that reason, not with the [-inf,
 	// +inf] an opaque application of the parameter would give.
 	if p, ok := appliedParam(nf); ok {
+		// AN ARROW IS THE FUNCTION'S SET (ADR 0178): a parameter claimed by
+		// one quantifies the claim over the arrow's members, c a symbol of
+		// the logic, so the claim is the logic's sequent (DecideRangeClaim)
+		if arrowParam(sig, p) && !PlantArrowClaimRefused {
+			return emit.DecideRangeClaim(tg, name, sig, nf)
+		}
 		return fmt.Errorf("its declared result is a claim for every function its parameter %s may be, "+
 			"and a function has no set to decide it over (ADR 0053, not built); a result claim on a "+
 			"definition over a function is decided per instance, which is not built either (ADR 0072). "+
@@ -839,6 +845,21 @@ func checkResultClaim(tg *emit.Target, name string, sig *core.Sig, nf *core.Term
 // argument being no λ: a static function is applied to one at least once
 // where it is handed a continuation, and else to anything; so only a
 // parameter applied to a λ, or to several arguments, is taken for a function.
+// arrowParam is whether p is a parameter of sig whose set is an arrow.
+func arrowParam(sig *core.Sig, p string) bool {
+	for _, sp := range sig.Params {
+		if sp.Name == p && sp.Arrow != nil {
+			return true
+		}
+	}
+	return false
+}
+
+// PlantArrowClaimRefused refuses a result claim over an arrow's parameter as
+// over an unclaimed function, as before ADR 0178: the three-point cycle's
+// `ensure r < 0` is then refused (TestAComparatorIsAPureArrow).
+var PlantArrowClaimRefused bool
+
 func appliedParam(t *core.Term) (string, bool) {
 	if t == nil || t.Kind != core.KFn {
 		return "", false

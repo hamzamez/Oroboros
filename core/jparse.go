@@ -507,7 +507,15 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 		lam.Params = append(lam.Params, n)
 		cp := ClaimParam{Name: n}
 		if p.accept("∈") {
-			s, err := p.expr()
+			var s Expr
+			var err error
+			if !anon && p.is("fn") && p.peekN(1).text == "(" {
+				// THE ARROW AS A BINDER'S SET (j.md §2.4, ADR 0178): a set of
+				// functions, Π(ū ∈ S̄). R
+				s, err = p.arrowSet()
+			} else {
+				s, err = p.expr()
+			}
 			if err != nil {
 				return nil, err
 			}
@@ -663,6 +671,72 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 		lam.Body = &Apply{Fn: &Var{Name: OwnedName}, Args: []Expr{e}}
 	}
 	return lam, nil
+}
+
+// ArrowSetName heads an arrow written as a definition's parameter set (ADR
+// 0178), (#arrow (#params S₁ … Sₙ) R pure (#names "u₁" … "uₙ")), the set of
+// functions Π(u₁ ∈ S₁, …, uₙ ∈ Sₙ). R, pure a Boolean: the functions that are
+// pure. Its parameters' names bind nothing outside it; they name the
+// codomain's quantifier, as the program wrote them.
+const ArrowSetName = "#arrow"
+
+// arrowSet reads `fn(u ∈ S, …) (R) pure` in a binder's set position: the
+// parameters' sets, the result's (unstated, it claims nothing: `any`), and
+// the marker `pure`.
+func (p *parser) arrowSet() (Expr, error) {
+	p.next() // fn
+	if err := p.expect("("); err != nil {
+		return nil, err
+	}
+	p.open(true)
+	var sets []Expr
+	var names []string
+	for !p.is(")") {
+		n := p.name()
+		names = append(names, n)
+		if err := p.expect("∈"); err != nil {
+			p.close()
+			return nil, err
+		}
+		s, err := p.expr()
+		if err != nil {
+			p.close()
+			return nil, err
+		}
+		sets = append(sets, s)
+		if !p.accept(",") {
+			break
+		}
+	}
+	p.close()
+	if err := p.expect(")"); err != nil {
+		return nil, err
+	}
+	if err := distinct(names, "fn", p.peek().line); err != nil {
+		return nil, err
+	}
+	var result Expr = &Var{Name: "any"}
+	if p.is("(") {
+		p.next()
+		p.open(true)
+		r, err := p.expr()
+		p.close()
+		if err != nil {
+			return nil, err
+		}
+		if err := p.expect(")"); err != nil {
+			return nil, err
+		}
+		result = r
+	}
+	pure := p.accept("pure")
+	ns := make([]Expr, len(names))
+	for i, n := range names {
+		ns[i] = &Lit{T: Str(n)}
+	}
+	return &Apply{Fn: &Var{Name: ArrowSetName}, Args: []Expr{
+		&Apply{Fn: &Var{Name: "#params"}, Args: sets}, result, &Lit{T: Bool(pure)},
+		&Apply{Fn: &Var{Name: "#names"}, Args: ns}}}, nil
 }
 
 // variant reads `set N(T…) = 'a ∪ 'c(S) … success 'a relevant` (ADR 0064 item 8).

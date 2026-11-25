@@ -5,7 +5,8 @@ better follow it", on the order proposed after ADR 0173's step 1: the `ensure` f
 premise, `ensure law(c) ⇒ sorted(r)`, "a short research step on the loop invariants" before the
 build. **Research, no decision; nothing built** when written; **decided** (hamza, 2026-11-25, ADR 0177),
 decision 3 built ([bufinv](../gauntlet/results/bufinv-2026-11-25.md)); §3's locality proven, which
-corrects its first statement. Probes at d021c33b, their sources in the session's
+corrects its first statement; decision 2's procedure and decision 1's arrow built (ADR 0178,
+[puresym](../gauntlet/results/puresym-2026-11-25.md)). Probes at d021c33b, their sources in the session's
 scratchpad. Time limit: one working session, kept.
 
 **The short version:**

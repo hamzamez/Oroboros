@@ -24,6 +24,10 @@ type refiner struct {
 	tgt   *Target
 	notes []string // refinements propagated rather than proven
 
+	// syms are the parameters whose set is a pure arrow, function symbols of
+	// the logic (ArrowSymbols, ADR 0178)
+	syms map[string]bool
+
 	// letDefs are the pure definitions of let-bound names, x ≐ e, for the
 	// logic's translation (ADR 0145)
 	letDefs map[string]*core.Term
@@ -161,13 +165,48 @@ func pureAtomsFor(tgt *Target, sig *core.Sig, t *core.Term) atoms {
 		return base
 	}
 	nums := NumNames(tgt, sig, t)
+	syms := ArrowSymbols(sig)
 	return func(op string) bool {
 		if name, ok := strings.CutPrefix(op, numQuery); ok {
 			return nums[name]
 		}
+		if syms[op] {
+			return true
+		}
 		return base(op)
 	}
 }
+
+// ArrowSymbols are a definition's parameters whose set is a `pure` arrow (ADR
+// 0178): each a function symbol of the logic, uninterpreted, so its two
+// applications at equal arguments are one value (congruence), a ∀ over its
+// arguments is instantiated at them (sorted-research §3.1), and a let of its
+// application is its name's meaning. An arrow that does not claim purity
+// gives none of this: two of its applications are two evaluations, which a
+// λ writing a cell (ADR 0144) tells apart.
+func ArrowSymbols(sig *core.Sig) map[string]bool {
+	if sig == nil || PlantArrowPurityIgnored {
+		return nil
+	}
+	var out map[string]bool
+	for _, p := range sig.Params {
+		if p.Arrow == nil {
+			continue
+		}
+		if _, _, pure := core.ArrowParts(p.Arrow); pure {
+			if out == nil {
+				out = map[string]bool{}
+			}
+			out[p.Name] = true
+		}
+	}
+	return out
+}
+
+// PlantArrowPurityIgnored reads no parameter as a function symbol: a pure
+// comparator's laws then prove nothing at its definition, and max2's `ensure`
+// is refused (TestAComparatorIsAPureArrow).
+var PlantArrowPurityIgnored bool
 
 func pureAtoms(tgt *Target) atoms {
 	if tgt == nil {

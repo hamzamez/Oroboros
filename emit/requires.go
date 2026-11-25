@@ -104,6 +104,7 @@ func installContracts(env *core.Env, prog *core.Program, tg *Target) {
 	}
 	env.Wheres = map[string]core.WhereContract{}
 	env.Sorts = map[string][]string{}
+	env.Arrows = map[string]map[int]string{}
 	for _, m := range []string{core.RequireName, core.RequireWhereName, core.RequireFalseName, core.ClaimName, core.SortClaimName} {
 		env.Prim[m], env.Pure[m] = true, true
 	}
@@ -152,6 +153,9 @@ func installContracts(env *core.Env, prog *core.Program, tg *Target) {
 		}
 		if sorted {
 			env.Sorts[name] = sorts
+		}
+		if pa := core.PureArrows(sig); len(pa) > 0 {
+			env.Arrows[name] = pa
 		}
 		// THE CALL'S OWN OBLIGATION: the `where` as written, and each range the
 		// argument mark cannot carry — one with an infinite endpoint, whose finite
@@ -291,7 +295,7 @@ func DischargeRequires(set *RequireSet, tgt *Target, what string, sig *core.Sig,
 		// when every mark left is one of those, the refinement walk, which reads
 		// the facts at every point of the program, is not run.
 		if hasRequireMarks(rest) && !closedWheresHold(tgt, rest) {
-			r := &refiner{tgt: tgt, pure: pureAtomsFor(tgt, sig, rest), probe: true, requires: &[]requireFail{},
+			r := &refiner{tgt: tgt, pure: pureAtomsFor(tgt, sig, rest), syms: ArrowSymbols(sig), probe: true, requires: &[]requireFail{},
 				memo: &refineMemo{houdini: map[string][]*core.Term{}, summary: map[string]summaryMemo{}}}
 			f := newFacts()
 			f.pure = r.pure

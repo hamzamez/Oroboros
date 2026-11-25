@@ -316,8 +316,13 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
    `ensure`'s decisions approved (hamza, 2026-11-25: "I agree in principle", ADR 0177);
    ~~item 3, an invariant over a buffer the loop writes~~ done ([bufinv](gauntlet/results/bufinv-2026-11-25.md)):
    its version at the head, McCarthy's read over write, a product's congruence, a claim at the
-   loop's exits through the buffer's scope; next the locality proof and the procedure (item 2),
-   one merge's contract proven once (item 1), the run table (item 4), binary search after the sort. ~~finding 140, a valid assertion refused after a proven one~~ fixed on the way
+   loop's exits through the buffer's scope; ~~the locality proof~~ (sorted-research §3.1: the laws
+   instantiated at every triple of c's arguments, Ψ-local; at the terms present, not) and ~~the
+   procedure~~ done (ADR 0178, [puresym](gauntlet/results/puresym-2026-11-25.md)): a parameter's set
+   an arrow, `c ∈ fn(u ∈ S, v ∈ S) (R) pure`, its codomain a `where` sentence, a pure one a function
+   symbol of the logic (congruence, instances at its arguments, its lets ground equations), a call
+   owing its argument's purity; max3 proven once from (A) and (T); next one merge's contract proven
+   once (item 1), the run table (item 4), binary search after the sort. ~~finding 140, a valid assertion refused after a proven one~~ fixed on the way
    ([factors](gauntlet/results/factors-2026-11-25.md)): Γ ∧ ¬φ decided factor by factor;
 5. **TinyRetroPad's body in J** (the 11-18 plan's item 1), module by module; then
    `lib/num/u128.oro` in the language's own operations (blocked on U₆₄ ↪ ℤ);
@@ -801,7 +806,9 @@ option (b), jswitch5b-2026-10-16).
   discard. **Failures are values of a marked sum** (ADR 0040): `lib/result`, `try`, `expect`, the host's
   encoding a niche of its error type.
 - **A λ carries a definition's header** (ADR 0051, 0158): a claimed `fn(x ∈ S) (R) { e }` is lifted
-  to a definition `f#λN` over its free variables, its claim a definition's.
+  to a definition `f#λN` over its free variables, its claim a definition's. **A definition's
+  parameter may be a function**, its set an arrow `fn(u ∈ S) (R) pure` (ADR 0178): the codomain a
+  `where` sentence, a pure one a symbol of the logic, its argument owing purity.
 - **Closures** may not survive staging. A λ at a host's callback parameter is second-class (ADR
   0143): an `fn` statement whose one use is the call (W16), decided under its claim, pure unless the
   host is `ordered`, a written cell threaded by a reference, a written buffer lent to the call (ADR
@@ -1143,6 +1150,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A callback's tables are its arrow's sets: `f ∈ fn(x ∈ elems(a)) (…) ordered calls 0..len(a)` at a host parameter (j.md §2.4's telescope), the loader's `(over …)` and `(calls-len …)`; `over` refused; reverses 0172's spelling | [0175](docs/decisions/0175-a-callbacks-tables-are-its-arrows-sets.md) |
 | A rule at a host's argument is its extension, `alloc(rule)`, ADR 0115 at the other boundary; a claim is read modulo its folding (∀ k ∈ 0..c over a literal of c + 1 entries is the element claim); `alloc` the author's in the interior | [0176](docs/decisions/0176-a-rule-at-a-hosts-argument-is-its-extension.md) |
 | The sort's `ensure` is a theorem in the theory of a total preorder, proven once with c uninterpreted, a call owing c's laws; stage 4 as congruence and the axioms' instances at the ground terms (locality proven first); an invariant may read a buffer the loop writes, its version at the head, McCarthy's read over write; the run table an ordinary `var`, erased | [0177](docs/decisions/0177-the-sorts-ensure-is-a-theorem-in-the-theory-of-a-preorder.md) |
+| A function parameter's set is an arrow, `c ∈ fn(u ∈ S, …) (R) pure`, its codomain the `where` sentence ∀ ū ∈ S̄ : c(ū) ∈ R; a pure arrow's parameter is a function symbol of the logic, congruence over every arity, a ∀ over its arguments instantiated at the sequent's argument terms, a let of its application a ground equation; a call owes its argument's purity (no captured cell written, no effect) | [0178](docs/decisions/0178-a-function-parameters-set-is-an-arrow-and-a-pure-one-is-a-symbol-of-the-logic.md) |
 
 ## Build commands
 

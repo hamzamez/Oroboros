@@ -452,8 +452,10 @@ func (r *refiner) pureTerm(t *core.Term) bool {
 	if op.Kind != core.KName {
 		return false
 	}
-	switch op.Name {
-	case core.RequireWhereName, core.RequireName, core.AscribeName:
+	switch {
+	case op.Name == core.RequireWhereName || op.Name == core.RequireName || op.Name == core.AscribeName:
+	case r.syms[op.Name]:
+		// a pure arrow's parameter, a function symbol (ADR 0178)
 	default:
 		if r.tgt == nil {
 			return false

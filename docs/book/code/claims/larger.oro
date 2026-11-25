@@ -1,0 +1,13 @@
+use io
+
+fn larger(x ∈ Int, y ∈ Int, c ∈ fn(u ∈ Int, v ∈ Int) (Int) pure) (r ∈ Int)
+    where ∀ u ∈ Int : ∀ v ∈ Int : c(u, v) == -c(v, u)
+    ensure c(r, x) >= 0 && c(r, y) >= 0
+{
+    if c(x, y) >= 0 { x } else { y }
+}
+
+export fn main() {
+    io.print_int(larger(3, 7, fn(u, v) { u - v }))
+    io.print_int(larger(3, 7, fn(u, v) { v - u }))
+}

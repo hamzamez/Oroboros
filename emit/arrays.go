@@ -265,6 +265,13 @@ func (r *refiner) groundHolds(pr *prepare, s sequent, f *facts, expand, full boo
 			ground = append(ground, c)
 		}
 	}
+	// A LET'S DEFINITION OVER A FUNCTION SYMBOL IS A GROUND EQUATION, x = v
+	// (𝒪's let clause): the translation unfolds a let-bound name only where v
+	// is linear, and max3's m = (c(x, y) >= 0 ? x : y) is not, so its
+	// equation joins Γ, its c-terms the index set and the congruence
+	if len(r.syms) > 0 && !PlantSymbolLetsUnread {
+		ground = append(ground, r.symbolLets(append(append([]*core.Term(nil), ground...), s.goal))...)
+	}
 	goal := readOverWrite(lit(s.goal), f.zero)
 	for i := range ground {
 		ground[i] = readOverWrite(lit(ground[i]), f.zero)
@@ -280,7 +287,9 @@ func (r *refiner) groundHolds(pr *prepare, s sequent, f *facts, expand, full boo
 	if !PlantIndexSetShort {
 		for _, t := range append(append([]*core.Term(nil), ground...), goal) {
 			for _, rd := range r.reads(t) {
-				add(rd.Kids[1])
+				for _, a := range rd.Kids[1:] {
+					add(a)
+				}
 			}
 		}
 	}
@@ -396,12 +405,20 @@ func (r *refiner) groundHolds(pr *prepare, s sequent, f *facts, expand, full boo
 		}
 		for i := 0; i < len(rds); i++ {
 			for j := i + 1; j < len(rds); j++ {
-				if core.ShowTerm(rds[i].Kids[0]) != core.ShowTerm(rds[j].Kids[0]) {
+				if core.ShowTerm(rds[i].Kids[0]) != core.ShowTerm(rds[j].Kids[0]) || len(rds[i].Kids) != len(rds[j].Kids) {
 					continue
 				}
-				all = append(all, core.App(core.Name(core.ImpliesName),
-					core.App(core.Name("="), rds[i].Kids[1], rds[j].Kids[1]),
-					core.App(core.Name("="), rds[i], rds[j])))
+				// x̄ = ȳ ⇒ f(x̄) = f(ȳ), the conjunction of the arguments' equalities
+				var same *core.Term
+				for k := len(rds[i].Kids) - 1; k >= 1; k-- {
+					e := core.App(core.Name("="), rds[i].Kids[k], rds[j].Kids[k])
+					if same == nil {
+						same = e
+					} else {
+						same = core.App(core.Name("if"), e, same, core.Bool(false))
+					}
+				}
+				all = append(all, core.App(core.Name(core.ImpliesName), same, core.App(core.Name("="), rds[i], rds[j])))
 			}
 		}
 	}
@@ -481,9 +498,18 @@ func (tr *formulaTr) hypothesis(h *core.Term) (out *presburger.Formula, ok bool)
 }
 
 // isRead reports a table's read, (t e): t a name no primitive, mark or former
-// is, applied to one index.
+// is, applied to one index; or AN UNINTERPRETED SYMBOL'S APPLICATION, (c x̄),
+// c a parameter whose set is a `pure` arrow (ArrowSymbols, ADR 0178) applied
+// to two or more arguments, the comparator of sorted-research §3. A table is a
+// function symbol of arity one and c one of arity two, so both are one
+// algebra, congruence and the schemas' instances over their arguments. Any
+// other application is no symbol's: an impure one is two evaluations where it
+// is written twice.
 func (r *refiner) isRead(t *core.Term) bool {
-	if t.Kind != core.KApp || len(t.Kids) != 2 || t.Kids[0].Kind != core.KName {
+	if t.Kind != core.KApp || len(t.Kids) < 2 || t.Kids[0].Kind != core.KName {
+		return false
+	}
+	if len(t.Kids) > 2 && (PlantUninterpretedOpaque || !r.syms[t.Kids[0].Name]) {
 		return false
 	}
 	n := t.Kids[0].Name
@@ -506,8 +532,14 @@ func (r *refiner) reads(t *core.Term) []*core.Term {
 		if u == nil || u.Kind != core.KApp {
 			return
 		}
-		if r.isRead(u) && !hasBoundIndex(u.Kids[1]) {
-			out = append(out, u)
+		if r.isRead(u) {
+			free := true
+			for _, a := range u.Kids[1:] {
+				free = free && !hasBoundIndex(a)
+			}
+			if free {
+				out = append(out, u)
+			}
 		}
 		for _, k := range u.Kids {
 			walk(k)
@@ -556,6 +588,64 @@ func readOverWrite(t *core.Term, zero map[string]bool) *core.Term {
 	out.Kids = kids
 	return &out
 }
+
+// symbolLets are the equations x = v of the let-bound names the terms mention,
+// transitively, whose definition applies a function symbol (ADR 0178).
+func (r *refiner) symbolLets(ts []*core.Term) []*core.Term {
+	var out []*core.Term
+	seen := map[string]bool{}
+	var visit func(t *core.Term)
+	visit = func(t *core.Term) {
+		if t == nil || len(out) > 64 {
+			return
+		}
+		if t.Kind == core.KName {
+			if d, ok := r.letDefs[t.Name]; ok && !seen[t.Name] {
+				seen[t.Name] = true
+				if r.appliesSymbol(d) {
+					out = append(out, core.App(core.Name("="), t, d))
+				}
+				visit(d)
+			}
+			return
+		}
+		for _, k := range t.Kids {
+			visit(k)
+		}
+	}
+	for _, t := range ts {
+		visit(t)
+	}
+	return out
+}
+
+// appliesSymbol is whether t applies a function symbol, a pure arrow's
+// parameter, outside any binder.
+func (r *refiner) appliesSymbol(t *core.Term) bool {
+	if t == nil || t.Kind != core.KApp {
+		return false
+	}
+	if len(t.Kids) > 2 && r.isRead(t) {
+		return true
+	}
+	for _, k := range t.Kids {
+		if r.appliesSymbol(k) {
+			return true
+		}
+	}
+	return false
+}
+
+// PlantSymbolLetsUnread leaves a let over a function symbol's application
+// unfolded only where linear, as before: max3's m is then unconstrained and
+// its `ensure` refused (TestAComparatorIsAPureArrow).
+var PlantSymbolLetsUnread bool
+
+// PlantUninterpretedOpaque reads an application of a function parameter to two
+// or more arguments as an atom of its text, as before: no congruence over it
+// and no schema instantiated at its arguments, so a comparator's laws prove
+// nothing (TestAComparatorsLawsAreInstantiated).
+var PlantUninterpretedOpaque bool
 
 // PlantZeroFillUnread leaves a zero-filled buffer's read an unknown, the store
 // chain's base case dropped: `invariant b[0] == 0` over `array { 0 : _ ∈ 0..3 }`
@@ -611,7 +701,7 @@ func mentionsRead(r *refiner, t *core.Term) bool {
 		if u == nil || found {
 			return
 		}
-		if u.Kind == core.KApp && len(u.Kids) == 2 && u.Kids[0].Kind == core.KName && r.isRead(u) {
+		if u.Kind == core.KApp && u.Kids[0].Kind == core.KName && r.isRead(u) {
 			found = true
 			return
 		}

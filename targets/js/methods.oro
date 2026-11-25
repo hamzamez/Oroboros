@@ -45,20 +45,25 @@ module js/Array {
     // once for each element present in the array, in ascending order", and
     // some, every and findIndex the same "until" their answer is known. So
     // each claim is `ordered`, and a λ given to one may write a cell, threaded
-    // in that order (Theorem T₁). And each is OVER its table: its j-th call
-    // is on a[j], j in a prefix of the table's indices (callbacks-buffer-
-    // research step 5), so the λ's x is an element of a, and its calls at
-    // most len(a).
-    set NumPred = fn(x ∈ Int) (b ∈ Bool) ordered
-    set NumAct = fn(x ∈ Int) () ordered
+    // in that order (Theorem T₁). And each calls it once for each element, so
+    // the claim is the arrow over a (j.md §2.4, ADR 0175): its x an element of
+    // a, `x ∈ elems(a)`, and its calls at most len(a), `calls 0..len(a)`.
     fn `map`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a}.map(${b})" }
     fn filter(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a}.filter(${b})" }
     fn reduce(a ∈ Any, b ∈ Any, c ∈ Any) (Any) pure { host expr "${a}.reduce(${b}, ${c})" }
-    fn forEach(a ∈ Array(Int), f ∈ NumAct over a) (Any) { host stmt "${a}.forEach(${f})" }
-    fn some(a ∈ Array(Int), p ∈ NumPred over a) (Bool) pure { host expr "${a}.some(${p})" }
-    fn every(a ∈ Array(Int), p ∈ NumPred over a) (Bool) pure { host expr "${a}.every(${p})" }
+    fn forEach(a ∈ Array(Int), f ∈ fn(x ∈ elems(a)) () ordered calls 0..len(a)) (Any) {
+        host stmt "${a}.forEach(${f})"
+    }
+    fn some(a ∈ Array(Int), p ∈ fn(x ∈ elems(a)) (b ∈ Bool) ordered calls 0..len(a)) (Bool) pure {
+        host expr "${a}.some(${p})"
+    }
+    fn every(a ∈ Array(Int), p ∈ fn(x ∈ elems(a)) (b ∈ Bool) ordered calls 0..len(a)) (Bool) pure {
+        host expr "${a}.every(${p})"
+    }
     fn find(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a}.find(${b})" }
-    fn findIndex(a ∈ Array(Int), p ∈ NumPred over a) (-1..2^53-1) pure { host expr "${a}.findIndex(${p})" }
+    fn findIndex(a ∈ Array(Int), p ∈ fn(x ∈ elems(a)) (b ∈ Bool) ordered calls 0..len(a)) (-1..2^53-1) pure {
+        host expr "${a}.findIndex(${p})"
+    }
     fn sort(a ∈ Any, b ∈ Any) (Any) { host stmt "${a}.sort(${b})" }
 }
 

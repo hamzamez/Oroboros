@@ -322,7 +322,7 @@ func (r *refiner) lendCall(t *core.Term, f *facts) (bool, error) {
 		// it: the universal instantiated at the element the host passes
 		if ks, over := p.Over[i]; over && !PlantOverIgnored {
 			for j, k := range ks {
-				if j >= len(a.Params) || k+1 >= len(t.Kids) {
+				if j >= len(a.Params) || k < 0 || k+1 >= len(t.Kids) {
 					continue
 				}
 				x := core.Name(a.Params[j])

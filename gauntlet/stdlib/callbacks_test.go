@@ -215,7 +215,7 @@ func TestEveryCallbackMarkerIsItsHostsSentence(t *testing.T) {
 		}
 	}
 	if len(checkMarkers(tgs, less, src)) == 0 {
-		t.Error("an `over (a, b)` with no row was accepted: the check cannot fail")
+		t.Error("EqualFunc's `elems(a)`, `elems(b)` and `calls 0..len(a)` with no row were accepted: the check cannot fail")
 	}
 }
 
@@ -269,23 +269,35 @@ func markerOf(c emit.CallbackSig) []string {
 	return out
 }
 
-// overOf is a declaration's `over` markers as an evidence row writes them,
-// `over a` or `over (a, b)` in the declaration's parameter names.
+// overOf is a declaration's arrow markers over its tables as an evidence row
+// writes them (ADR 0175): `elems(a)` for each claim parameter that is a's
+// element, `calls 0..len(a)` for a count a's length bounds, in the
+// declaration's parameter names.
 func overOf(p emit.Prim) []string {
+	name := func(k int) string {
+		if k < len(p.Names) {
+			return p.Names[k]
+		}
+		return fmt.Sprint(k)
+	}
+	seen := map[string]bool{}
 	var out []string
+	add := func(m string) {
+		if !seen[m] {
+			seen[m] = true
+			out = append(out, m)
+		}
+	}
 	for _, ks := range p.Over {
-		var ns []string
 		for _, k := range ks {
-			if k < len(p.Names) {
-				ns = append(ns, p.Names[k])
-			} else {
-				ns = append(ns, fmt.Sprint(k))
+			if k >= 0 {
+				add("elems(" + name(k) + ")")
 			}
 		}
-		if len(ns) == 1 {
-			out = append(out, "over "+ns[0])
-		} else {
-			out = append(out, "over ("+strings.Join(ns, ", ")+")")
+	}
+	for _, ks := range p.CallsLen {
+		for _, k := range ks {
+			add("calls 0..len(" + name(k) + ")")
 		}
 	}
 	sort.Strings(out)

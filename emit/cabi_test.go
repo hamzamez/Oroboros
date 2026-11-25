@@ -31,7 +31,7 @@ func TestACFunctionIsItsPrototype(t *testing.T) {
 		"an int, a DWORD, a pointer and a SIZE_T":     `    fn F(a ∈ -2^31..2^31-1, b ∈ 0..2^32-1, c ∈ ptr, d ∈ 0..2^64-1) (r ∈ -2^15..2^15-1) { host expr call F stdcall }`,
 		"a SIZE_T result":                             `    fn H(a ∈ ptr) (r ∈ 0..2^64-1) { host expr call H stdcall }`,
 		"a C string with its obligation":              `    fn S(s ∈ String) (r ∈ 0..2^8-1) where nulfree(s) { host expr call S }`,
-		"a void function":                             `    fn V(a ∈ 0..2^32-1) (0..2^32-1) { host stmt call V cdecl }`,
+		"a void function":                             `    fn V(a ∈ 0..2^32-1) (0..2^32-1) { host stmt call V }`,
 		"a C string among other obligations, by name": `    fn T(n ∈ 0..2^32-1, s ∈ String) (ptr) where n >= 1 && nulfree(s) { host expr call T }`,
 	} {
 		if err := load(decl); err != nil {

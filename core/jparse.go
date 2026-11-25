@@ -16,6 +16,12 @@ import (
 // whose D-image is the same (spec/j.md §7); today's reader is deleted (step 5b).
 
 type parser struct {
+	// claims are the named claims a target file declares, `set Q = fn(…)`,
+	// so a later `repr Q c(…)` is Q's C signature (ADR 0174)
+	claims map[string]bool
+	// pending are forms a declaration makes beside itself, an inline claim's
+	// own declaration (ADR 0175), emitted before it
+	pending []*Term
 	// localFn is the local named λ whose header is being read, for its refusals
 	localFn string
 

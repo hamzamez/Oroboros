@@ -35,11 +35,11 @@ is dispatched on: the token classes, and **comments**, which are gap rather than
 ([comments.md](comments.md), [ADR 0024](../decisions/0024-comments-are-erased.md), j.md §1.2). It is
 tested by `core/comment_test.go` and the J reader's tests.
 
-**Result: 208 words of the core**, and j.md §1.4's keywords.
+**Result: 209 words of the core**, and j.md §1.4's keywords.
 
 | status | count |
 |---|---:|
-| `specified` — a spec states it | 170 |
+| `specified` — a spec states it | 171 |
 | `recorded` — only research, a result document or code comments | 24 |
 | `reserved` — refused, and specified as owed | 3 |
 | `refused` — an old spelling, refused naming the new one | 11 |
@@ -233,7 +233,9 @@ From `core/jreadtarget.go`, which reads a target file's J into these forms, and 
 | `conv` | specified — the reader's form of a callback's convention after its C signature, `repr Q c(x, …) stdcall`, read (conv "stdcall") | [llvm.md](llvm.md) §6c |
 | `calls` | specified — a callback claim's count, `set Q = fn(…) (r ∈ R) calls K`, K a set of naturals written as a range (`1`, `0..1`, `0..`), the host's promise of how many times it applies the λ: a name used in the λ is used k times its use there (ADR 0143); the default `0..` | [ADR 0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) |
 | `ordered` | specified — a callback claim's promise that the host's activations are a sequence its documentation fixes (ADR 0143): an effect in the λ, a cell written or a host's IO, is admitted only under it, or under a count of at most one (Theorem D) | [ADR 0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) |
-| `over` | specified — after a host declaration's callback parameter, `f ∈ Q over a` or `over (a, b)`, naming tables among its parameters: the host's j-th call is on a(j) (on (a(j), b(j))), j in a prefix of the domain, so each claim parameter is an element of its table and the activations are at most the least length; read (over i k…) | [ADR 0172](../decisions/0172-a-callback-over-a-table-is-a-fold-over-a-prefix-of-it.md) |
+| `over` | specified — the loader's form `(over i k…)`: the callback parameter i's claim parameters, each an element of the table k (−1 for none), read from an arrow's `x ∈ elems(a)` (ADR 0175); J's word `over`, ADR 0172's spelling, is refused naming the arrow | [ADR 0175](../decisions/0175-a-callbacks-tables-are-its-arrows-sets.md) |
+| `elems` | specified — `elems(a)`, the image of the table a, {a(k) : k ∈ 0..len(a) − 1}, as a set in an arrow written as a host parameter's set (j.md §2.4, a telescope over the declaration's earlier binders): the claim parameter is an element of a, its set a's element set | [ADR 0175](../decisions/0175-a-callbacks-tables-are-its-arrows-sets.md) |
+| `calls-len` | specified — the loader's form `(calls-len i k…)`: the callback parameter i's count at most the length of each table k, read from the arrow's `calls 0..len(a)` (ADR 0175) | [ADR 0175](../decisions/0175-a-callbacks-tables-are-its-arrows-sets.md) |
 | `ctx` | specified — among a C call's arguments, `ctx(f)`, the address of the callback parameter f's environment, and in a callback's C signature, `repr Q c(x, ctx) stdcall`, where the host hands it back: the context word (ADR 0143) | [ADR 0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) |
 | `callbacks` | specified — the loader's form for a host operation's callback parameters, `(callbacks i o …)`, each index and 1 where its host promises its order, handed from the target as `cells` is: the state translation threads a cell a λ there writes only under the promise | [ADR 0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) |
 | `cells` | specified — the loader's form for a declaration's cell parameters, `(cells ARITY LIST i…)`, handed from the target as `variadic` is | [local.md](local.md) §5 |
@@ -241,7 +243,7 @@ From `core/jreadtarget.go`, which reads a target file's J into these forms, and 
 | `index` | specified | [target-files.md](target-files.md) |
 | `import` | specified | [target-files.md](target-files.md) |
 | `lib` | specified | [target-files.md](target-files.md) |
-| `call` | specified — `host KIND call F[(a…)] [stdcall \| cdecl]`, a C function by its prototype, its call derived by the C ABI on the triple, its arguments written as C writes them (ADR 0131) | [ADR 0094](../decisions/0094-a-c-function-is-declared-by-its-prototype-and-the-c-abi-is-derived.md), [llvm.md](llvm.md) §6a |
+| `call` | specified — `host KIND call F[(a…)] [stdcall]`, C's default convention by naming none (ADR 0174), a C function by its prototype, its call derived by the C ABI on the triple, its arguments written as C writes them (ADR 0131) | [ADR 0094](../decisions/0094-a-c-function-is-declared-by-its-prototype-and-the-c-abi-is-derived.md), [llvm.md](llvm.md) §6a |
 | `args` | specified — the reader's form for a C call's written arguments, `(call "F" (args t…) CONV)`, each t a parameter, `(amp x)`, `(elem b lo)`, `(len s)` or `null`, every parameter in exactly one | [ADR 0118](../decisions/0118-a-c-calls-arguments-are-a-linear-term-over-its-parameters.md), [llvm.md](llvm.md) §6a |
 | `elem` | specified — the reader's form `(elem b lo)` of C's `&b[lo]`, a table of bytes decayed and offset by lo, defined where the `where` states lo ≤ len(b); written `elem(b, lo)` it is refused naming `&b[lo]` (ADR 0131) | [ADR 0118](../decisions/0118-a-c-calls-arguments-are-a-linear-term-over-its-parameters.md), [llvm.md](llvm.md) §6a |
 | `null` | specified — the reader's form of C's `NULL` among a C call's arguments; written `null` there it is refused naming `NULL` (ADR 0131) | [ADR 0118](../decisions/0118-a-c-calls-arguments-are-a-linear-term-over-its-parameters.md), [llvm.md](llvm.md) §6a |
@@ -249,7 +251,6 @@ From `core/jreadtarget.go`, which reads a target file's J into these forms, and 
 | `outs` | specified — a C declaration's header clause `(outs i…)`, the positions of the results written `&r`, each a trailing cell parameter the loader fills with `out T` | [ADR 0131](../decisions/0131-an-out-parameter-is-a-result.md), [llvm.md](llvm.md) §6a |
 | `segments` | specified — the loader's form `(segments i "F#seg")`: a call whose argument i is a segment b[lo:hi] is the declaration's segment variant's, rewritten before the state translation | [ADR 0132](../decisions/0132-a-c-functions-pointer-and-count-are-one-segment.md), [llvm.md](llvm.md) §6a |
 | `checked` | specified | [target-files.md](target-files.md) |
-| `jump` | specified | [windows-target.md](windows-target.md) |
 | `comma-ok` | specified — J's `comma_ok`: the host gives a declared `(option E)` as Go's pair (v, ok): H = [E, bool], r(e, b) = `some e` if b, else `none` | [typevalues.md](typevalues.md) §7 |
 | `NULL` | specified — in a C declaration's host clause, `niche NULL`: the declaration's failure is C's NULL, its `Option` result's none (ADR 0146 item 4); among a C call's arguments the written form of `null` | [ADR 0146](../decisions/0146-a-handle-is-a-host-type-and-a-failed-calls-handle-is-its-niche.md) |
 | `subsets` | specified — a static parameter's set in a declaration's head, `(E (subsets T))`, J's `E ⊆ T`, ranging over 𝒫(⟦T⟧); abstract.md's Σ₀ constant | [typevalues.md](typevalues.md) §4 |

@@ -569,13 +569,14 @@ is copied. A λ that wrote `class` here would be refused, as the count above is.
 
 A host that does promise its order says so in its declaration. `slices.EqualFunc`'s
 documentation says "the elements are compared in increasing index order, and the comparison
-stops at the first index for which eq returns false":
+stops at the first index for which eq returns false", and its declaration's function is:
 
 ```go
-set IntEq = fn(x ∈ Int, y ∈ Int) (b ∈ Bool) ordered
+eq ∈ fn(x ∈ elems(a), y ∈ elems(b)) (r ∈ Bool) ordered calls 0..len(a)
 ```
 
-Under `ordered` the cell is threaded through the calls in that order, as a loop threads a
+The parameter's set is an arrow, a function's header without its body, as `RuneMap` is above,
+written where the parameter is, and `ordered` is the promise. Under `ordered` the cell is threaded through the calls in that order, as a loop threads a
 cell through its iterations (chapter 15):
 
 <!-- file docs/book/code/hosts/compared.oro -->
@@ -601,24 +602,20 @@ different
 ```
 
 Four comparisons: the three equal pairs, then (1, 2), where it stopped. And `k + 1` needs no
-guard, because the declaration says one more thing, what each call is given:
-
-```go
-fn EqualFunc(a ∈ Array(Int), b ∈ Array(Int), eq ∈ IntEq over (a, b)) (Bool) pure
-```
-
-`over (a, b)` says the host's j-th call is on the pair (a[j], b[j]), for j from 0 up to some
-point it chooses. So there are at most as many calls as the shorter table has elements, here
-five, and the j-th call reads `k` after j − 1 of them: `k` is at most 4 when read, and `k + 1`
-at most 5. It is the documentation's "on each pair of elements" and "in increasing index
-order", kept beside the declaration as `ordered`'s sentence is. A host with no `over` promises
+guard, because the arrow says two more things. `x ∈ elems(a)` says each call's `x` is an
+element of `a`: `elems(a)` is the set of `a`'s values, and the arrow may name `a` because it
+comes after it, as a header's set may name the parameters before it (`i ∈ 0..len(a)-1`).
+And `calls 0..len(a)` says there are at most as many calls as `a` has elements, here five.
+The j-th call reads `k` after j − 1 of them, so `k` is at most 4 when read, and `k + 1` at most
+5. Each is the documentation's "on each pair of elements" and "in increasing index order",
+kept beside the declaration as `ordered`'s sentence is. A host whose count is `0..` promises
 no bound, and its count needs the guard a loop of unknown length needs.
 
 A buffer is threaded the same way. JavaScript's `forEach` calls its function on each element
-"in ascending order", and it is declared `over` its table:
+"in ascending order", and it is declared so:
 
 ```go
-fn forEach(a ∈ Array(Int), f ∈ NumAct over a) (Any)
+fn forEach(a ∈ Array(Int), f ∈ fn(x ∈ elems(a)) () ordered calls 0..len(a)) (Any)
 ```
 
 So the function may count into a table of the program's, and its `x` is an element of `t`.
@@ -680,7 +677,8 @@ export fn main() {
 ```
 
 No guard: `x` is in 0..15 because `t`'s elements are, and each count is at most the number of
-calls, at most `len(t)`, so `h[x] + 1` stays inside the word whatever the table's length. (The
+calls, at most `len(t)` by `calls 0..len(a)`, so `h[x] + 1` stays inside the word whatever the
+table's length. (The
 `where` is written out because a host's table fixes how its elements are stored: `t ∈
 Array(0..15)` at `forEach`'s `Array(Int)` is refused.) The compiler reads the call as a loop
 over the host's calls, with the table as its variable: each call takes the table as the last one

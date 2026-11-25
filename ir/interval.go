@@ -1516,20 +1516,22 @@ func (a *intervals) overOf(s *Stmt) ([]V, *big.Int) {
 			at = j
 		}
 	}
-	ks, ok := p.Over[at]
-	if !ok {
-		return nil, nil
+	var over []V
+	if ks, ok := p.Over[at]; ok {
+		over = make([]V, len(ks))
+		for j, k := range ks {
+			over[j] = -1
+			if k >= 0 && k < len(call.Args) {
+				over[j] = call.Args[k]
+			}
+		}
 	}
-	over := make([]V, len(ks))
 	var trips *big.Int
-	for j, k := range ks {
-		over[j] = -1
-		if k >= len(call.Args) {
+	for _, k := range p.CallsLen[at] {
+		if k < 0 || k >= len(call.Args) {
 			continue
 		}
-		t := call.Args[k]
-		over[j] = t
-		if f := a.fs[t]; f.hasLn && !f.ln.bot && !f.ln.phi {
+		if f := a.fs[call.Args[k]]; f.hasLn && !f.ln.bot && !f.ln.phi {
 			if n := f.ln.hi.big(); trips == nil || n.Cmp(trips) < 0 {
 				trips = n
 			}

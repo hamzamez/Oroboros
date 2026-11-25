@@ -13,10 +13,10 @@
 // longest prefix eq relates. That is `ordered`, and a λ given to it may write
 // a cell of its caller's, threaded in that order (Theorem T₁).
 module go/slices {
-    set IntEq = fn(x ∈ Int, y ∈ Int) (b ∈ Bool) ordered
-    // OVER the two tables: the j-th call is on (a[j], b[j]), j in a prefix of
-    // the indices (callbacks-buffer-research step 5)
-    fn EqualFunc(a ∈ Array(Int), b ∈ Array(Int), eq ∈ IntEq over (a, b)) (Bool) pure {
+    // Each pair of elements in turn: the arrow over a and b (j.md §2.4, ADR
+    // 0175), x an element of a and y of b, at most len(a) calls
+    fn EqualFunc(a ∈ Array(Int), b ∈ Array(Int),
+        eq ∈ fn(x ∈ elems(a), y ∈ elems(b)) (r ∈ Bool) ordered calls 0..len(a)) (Bool) pure {
         host expr "slices.EqualFunc(${a}, ${b}, ${eq})" import "slices"
     }
 }

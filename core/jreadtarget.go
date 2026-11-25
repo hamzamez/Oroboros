@@ -52,6 +52,9 @@ func (p *parser) targetItems() ([]*Term, error) {
 		if err != nil {
 			return nil, err
 		}
+		// AN INLINE CLAIM's own declaration, before the signature that names it
+		out = append(out, p.pending...)
+		p.pending = nil
 		// A DEFINITION WITH A HEADER is two forms, its `sig` and its `def`.
 		if t.Kind == KApp && len(t.Kids) > 0 && t.Kids[0].Kind == KName && t.Kids[0].Name == programGroup {
 			out = append(out, t.Kids[1:]...)
@@ -352,25 +355,46 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 		at   int
 	}
 	var linear []borrowed
-	// A CALLBACK OVER TABLES (callbacks-buffer-research step 5): `f ∈ Q over a`
-	// says the host's j-th call of f is on a(j), j in a prefix of 0..len(a)-1,
-	// and `over (a, b)` on (a(j), b(j)): the host is each(a, f), stopped early
-	// or not. Recorded (over i k…), i the callback's index and k… the tables',
-	// one per claim parameter, the names resolved once every one is read.
+	// AN ARROW AS A BINDER'S SET (j.md §2.4, ADR 0066 item 4; ADR 0175): a
+	// callback parameter `f ∈ fn(x ∈ elems(a), …) (R) ordered calls 0..len(a)`,
+	// a telescope, its sets naming the declaration's earlier binders. It is a
+	// claim of its own, declared before this signature (p.pending), and two
+	// facts recorded here: each claim parameter `x ∈ elems(a)` an element of the
+	// table a, read (over i k…) with k −1 where a parameter is no table's
+	// element; and `calls lo..len(a)`, the host's count at most a's length,
+	// read (calls-len i k…).
 	type overs struct {
 		at     int
 		tables []string
 	}
-	var over []overs
+	var over, callsLen []overs
 	for !p.is(")") {
 		n := p.name()
 		names = append(names, n)
 		if err := p.expect("∈"); err != nil {
 			return nil, err
 		}
-		s, err := p.expr()
-		if err != nil {
-			return nil, err
+		var s Expr
+		if p.is("fn") && p.peekN(1).text == "(" {
+			cname := declName(head) + "~" + Unspell(n) // `~` is no J name's character, and an IR identifier's
+			claim, elems, counts, err := p.inlineClaim(cname, names[:len(names)-1], params)
+			if err != nil {
+				return nil, err
+			}
+			p.pending = append(p.pending, claim)
+			if len(elems) > 0 {
+				over = append(over, overs{len(names) - 1, elems})
+			}
+			if len(counts) > 0 {
+				callsLen = append(callsLen, overs{len(names) - 1, counts})
+			}
+			s = &Var{Name: cname}
+		} else {
+			e, err := p.expr()
+			if err != nil {
+				return nil, err
+			}
+			s = e
 		}
 		if err := p.coreFormer(s); err != nil {
 			return nil, err
@@ -383,22 +407,8 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 			linear = append(linear, borrowed{n, p.toSet(s, "linear"), len(names) - 1})
 		}
 		if p.is("over") {
-			p.next()
-			var ts []string
-			if p.accept("(") {
-				for !p.is(")") {
-					ts = append(ts, p.name())
-					if !p.accept(",") {
-						break
-					}
-				}
-				if err := p.expect(")"); err != nil {
-					return nil, err
-				}
-			} else {
-				ts = append(ts, p.name())
-			}
-			over = append(over, overs{len(names) - 1, ts})
+			return nil, p.errorf("`over a` is j.md §2.4's arrow, the parameter's set: write " +
+				"`f ∈ fn(x ∈ elems(a)) (…) calls 0..len(a)` (ADR 0175)")
 		}
 		params = append(params, app(Name(n), p.setDatum(s, mode)))
 		if !p.accept(",") {
@@ -562,21 +572,26 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 	if outsClause != nil {
 		sig = append(sig, outsClause)
 	}
-	for _, o := range over {
-		kids := []*Term{Name("over"), Int(int64(o.at))}
-		for _, tn := range o.tables {
-			k := -1
-			for j, n := range names {
-				if n == tn {
-					k = j
+	for _, w := range []struct {
+		word string
+		of   []overs
+	}{{"over", over}, {"calls-len", callsLen}} {
+		for _, o := range w.of {
+			kids := []*Term{Name(w.word), Int(int64(o.at))}
+			for _, tn := range o.tables {
+				k := -1
+				for j, n := range names {
+					if n == tn {
+						k = j
+					}
 				}
+				if k < 0 && tn != "" {
+					return nil, p.errorf("`elems(%s)` or `len(%s)` names no earlier parameter of this declaration", tn, tn)
+				}
+				kids = append(kids, Int(int64(k)))
 			}
-			if k < 0 {
-				return nil, p.errorf("`over %s` names no parameter of this declaration", tn)
-			}
-			kids = append(kids, Int(int64(k)))
+			sig = append(sig, app(kids...))
 		}
-		sig = append(sig, app(kids...))
 	}
 	p.close()
 	if err := p.expect(")"); err != nil {
@@ -646,7 +661,7 @@ func (p *parser) hostBodyDatum(params, statics []string, result string) (*Term, 
 		out = append(out, Name(p.next().text))
 	}
 	// A C FUNCTION BY ITS CALL, AS C WRITES IT (ADR 0094, 0131): `call F(a…)
-	// [stdcall | cdecl]`, F the C identifier, each argument one of five forms
+	// [stdcall]`, F the C identifier, each argument one of five forms
 	// read as a term over the parameters and results (llvm.md §6a):
 	//   x          the parameter by its C type
 	//   &x         (amp x): a struct parameter's const T*, or a cell's address
@@ -749,7 +764,11 @@ func (p *parser) hostBodyDatum(params, statics []string, result string) (*Term, 
 			}
 			c = append(c, app(args...))
 		}
-		if p.is("stdcall") || p.is("cdecl") {
+		if p.is("cdecl") {
+			return nil, p.errorf("`cdecl` is C's default convention, which a C call states by naming none: " +
+				"write `call F(…)` (the words audit's second pass, ADR 0174)")
+		}
+		if p.is("stdcall") {
 			c = append(c, Name(p.next().text))
 		}
 		out = append(out, app(c...))
@@ -758,7 +777,10 @@ func (p *parser) hostBodyDatum(params, statics []string, result string) (*Term, 
 	}
 	for !p.is("}") && !p.lineEnds() {
 		switch {
-		case p.is("import") || p.is("lib") || p.is("checked") || p.is("jump"):
+		case p.is("jump"):
+			return nil, p.errorf("`jump` was the MASM backend's branching predicate, retired with it " +
+				"(ADR 0080; ADR 0174): no target reads it")
+		case p.is("import") || p.is("lib") || p.is("checked"):
 			word := p.next().text
 			c := []*Term{Name(word)}
 			for !p.is("}") && !p.lineEnds() && (p.peek().kind == tString || (word == "checked" && p.peek().kind == tIdent)) {
@@ -982,6 +1004,158 @@ func (p *parser) hostSet() (*Term, error) {
 	return app(Name("type"), head, p.setDatum(s, "")), nil
 }
 
+// declName is a signature head's name, its static parameters aside.
+func declName(head *Term) string {
+	if head.Kind == KApp && len(head.Kids) > 0 {
+		head = head.Kids[0]
+	}
+	return head.Name
+}
+
+// inlineClaim reads an arrow written as a parameter's set, `fn(x ∈ S, …) (R)
+// markers`, into a claim named cname, (callback-set cname …): a parameter's set
+// `elems(a)`, a an earlier binder of the declaration, is a's element set, and
+// the parameter is recorded as a's element (elems, one entry per claim
+// parameter, "" for none); `calls lo..len(a)` is the count `lo..` with a's
+// length its bound (counts). Every other set and marker is claimSet's.
+func (p *parser) inlineClaim(cname string, earlier []string, params []*Term) (*Term, []string, []string, error) {
+	p.next() // fn
+	if err := p.expect("("); err != nil {
+		return nil, nil, nil, err
+	}
+	if p.claims == nil {
+		p.claims = map[string]bool{}
+	}
+	p.claims[cname] = true
+	elemOf := func(e Expr) (string, *Term, bool) {
+		ap, ok := e.(*Apply)
+		if !ok || len(ap.Args) != 1 {
+			return "", nil, false
+		}
+		f, ok := ap.Fn.(*Var)
+		if !ok || f.Name != "elems" {
+			return "", nil, false
+		}
+		v, ok := ap.Args[0].(*Var)
+		if !ok {
+			return "", nil, false
+		}
+		for j, n := range earlier {
+			if Unspell(n) == Unspell(v.Name) {
+				// a table's element set: Array(S)'s S; a host's table type,
+				// its host's integers, the set its claim had before
+				if d := params[j].Kids[1]; d.Kind == KApp && len(d.Kids) == 2 && d.Kids[0].Kind == KName && d.Kids[0].Name == "array" {
+					return n, d.Kids[1], true
+				}
+				return n, Name("int"), true
+			}
+		}
+		return v.Name, nil, true
+	}
+	p.open(true)
+	kids := []*Term{Name("callback-set"), Name(cname)}
+	var elems []string
+	for !p.is(")") {
+		n := p.name()
+		if err := p.expect("∈"); err != nil {
+			p.close()
+			return nil, nil, nil, err
+		}
+		s, err := p.expr()
+		if err != nil {
+			p.close()
+			return nil, nil, nil, err
+		}
+		if tab, set, ok := elemOf(s); ok {
+			if set == nil {
+				p.close()
+				return nil, nil, nil, p.errorf("`elems(%s)` names no earlier parameter of this declaration", tab)
+			}
+			elems = append(elems, tab)
+			kids = append(kids, app(Name(n), set))
+		} else {
+			elems = append(elems, "")
+			kids = append(kids, app(Name(n), p.setDatum(s, "")))
+		}
+		if !p.accept(",") {
+			break
+		}
+	}
+	p.close()
+	if err := p.expect(")"); err != nil {
+		return nil, nil, nil, err
+	}
+	if err := p.expect("("); err != nil {
+		return nil, nil, nil, p.errorf("a claim states its result, `fn(x ∈ S, …) (r ∈ R)` (ADR 0053)")
+	}
+	if p.accept(")") {
+		kids = append(kids, app(Name("#result"), Name("prod()")))
+	} else {
+		p.open(true)
+		r := "#result"
+		if t := p.peek(); t.kind == tIdent && p.peekN(1).text == "∈" {
+			r = p.name()
+			p.next()
+		}
+		s, err := p.expr()
+		if err != nil {
+			p.close()
+			return nil, nil, nil, err
+		}
+		p.close()
+		if err := p.expect(")"); err != nil {
+			return nil, nil, nil, p.errorf("a claim has one result, `(r ∈ R)`")
+		}
+		kids = append(kids, app(Name(r), p.setDatum(s, "")))
+	}
+	// THE MARKERS, `calls K` with K's upper end a table's length among them
+	var counts []string
+	for !p.peek().nl && !p.is(",") && !p.is(")") {
+		switch {
+		case p.is("calls"):
+			p.next()
+			k, err := p.exprAt(pCmp + 1)
+			if err != nil {
+				return nil, nil, nil, err
+			}
+			if ap, ok := k.(*Apply); ok && len(ap.Args) == 2 {
+				if f, ok := ap.Fn.(*Var); ok && f.Name == ".." {
+					if lap, ok := ap.Args[1].(*Apply); ok && len(lap.Args) == 1 {
+						if lf, ok := lap.Fn.(*Var); ok && lf.Name == "len" {
+							if v, ok := lap.Args[0].(*Var); ok {
+								// the count's lower end is the default's, 0, so only the
+								// bound is recorded; another lower end waits on a host
+								// that promises one
+								if lo, ok := ap.Args[0].(*Lit); !ok || lo.T.Kind != KInt || lo.T.Int != 0 {
+									return nil, nil, nil, p.errorf("a count bounded by a table's length is `calls 0..len(%s)`", v.Name)
+								}
+								counts = append(counts, v.Name)
+								continue
+							}
+						}
+					}
+				}
+			}
+			kids = append(kids, app(Name("calls"), p.setDatum(k, "")))
+		case p.is("ordered"):
+			p.next()
+			kids = append(kids, app(Name("ordered")))
+		default:
+			return nil, nil, nil, p.errorf("a claim's marker is `ordered` or `calls K`, not %s", p.peek())
+		}
+	}
+	allNone := true
+	for _, e := range elems {
+		if e != "" {
+			allNone = false
+		}
+	}
+	if allNone {
+		elems = nil
+	}
+	return app(kids...), elems, counts, nil
+}
+
 // claimSet reads a named claim's header after `set Q =`: its parameters,
 // each with its set, and its one result, `(r ∈ R)` or `(R)`.
 func (p *parser) claimSet(name *Term) (*Term, error) {
@@ -989,6 +1163,10 @@ func (p *parser) claimSet(name *Term) (*Term, error) {
 	if err := p.expect("("); err != nil {
 		return nil, err
 	}
+	if p.claims == nil {
+		p.claims = map[string]bool{}
+	}
+	p.claims[name.Name] = true
 	p.open(true)
 	kids := []*Term{Name("callback-set"), name}
 	for !p.is(")") {
@@ -1339,9 +1517,18 @@ func (p *parser) cLayout() (*Term, error) {
 		}
 	}
 	// A CALLBACK'S C SIGNATURE, `repr Q c(x, …) stdcall` (llvm.md §6c): its
-	// convention after the parameters, read (conv "stdcall") last.
-	if (p.is("stdcall") || p.is("cdecl")) && !p.peek().nl {
+	// convention after the parameters, read (conv "stdcall") last. Q a claim
+	// this file declares is a callback whatever follows, so a signature with
+	// no convention has C's default (ADR 0174): the kind of Q says signature
+	// or layout, where the convention's presence said it before
+	if p.is("cdecl") && !p.peek().nl {
+		return nil, p.errorf("`cdecl` is C's default convention, which a callback's C signature states by "+
+			"naming none: write `repr %s c(…)` (ADR 0174)", ShowName(name.Name))
+	}
+	if p.is("stdcall") && !p.peek().nl {
 		kids = append(kids, app(Name("conv"), Str(p.next().text)))
+	} else if p.claims[name.Name] {
+		kids = append(kids, app(Name("conv"), Str("cdecl")))
 	}
 	return app(kids...), nil
 }

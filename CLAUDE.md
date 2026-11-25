@@ -793,8 +793,8 @@ option (b), jswitch5b-2026-10-16).
 - **Closures** may not survive staging. A λ at a host's callback parameter is second-class (ADR
   0143): an `fn` statement whose one use is the call (W16), decided under its claim, pure unless the
   host is `ordered`, a written cell threaded by a reference, a written buffer lent to the call (ADR
-  0171); a host declared `f ∈ Q over a` calls f on a's elements, so the λ's parameters have a's set
-  and its activations are at most len(a) (ADR 0172); a λ's latent effect is its call's; built on
+  0171); a host's arrow `f ∈ fn(x ∈ elems(a)) (…) calls 0..len(a)` gives the λ's parameters a's set
+  and bounds its activations by len(a) (ADR 0172, its spelling ADR 0175's); a λ's latent effect is its call's; built on
   every target. A λ at a callback's field is the window procedure's (ADR 0133).
 - **Modules**: a file is a theory named by its path (ADR 0064), a block in a library file its child P/X (ADR 0166); `use p as a`; **`pub` marks the
   interface, private the default, `export` an entry point** (ADR 0078); **no module defines a name of
@@ -1127,6 +1127,8 @@ Read the ADR, and its "Why not", before relitigating one.
 | A buffer written in an ordered host's λ is lent to the call: a derived lending variant F#lend (the buffer `buffer any`, its claim taking and handing back the buffer), S threading it as a borrow; on the IR the `fn`'s operand the buffer, its region's last parameter, b′ the call's own value, the region's fixpoint; printed closing over the caller's table; a host cell beside it the product state B × C | [0171](docs/decisions/0171-a-buffer-written-in-an-ordered-hosts-lambda-is-lent-to-the-call.md) |
 | A callback over a table is a fold over a prefix of it: `f ∈ Q over a` (or `over (a, b)`) on the declaration's parameter, the host's j-th call on a(j); the λ's parameters take a's set, its activations at most B = len(a), a state it raises by Δ within (B − 1)·Δ when read and B·Δ after, a buffer's or a cell's; each `over` its host's sentence; replaces the note's `calls 0..len(a)` and `elems(a)`; amends 0143 | [0172](docs/decisions/0172-a-callback-over-a-table-is-a-fold-over-a-prefix-of-it.md) |
 | A sort by a comparator is the language's, `lib/sort.oro`'s stable merge sort, one function on every target for every comparator; the law a separation `Preorder(S)` at its parameter; the host's plain sort its realization where c is proven ℤ's order; its `ensure` in stages; congruence closure deferred to a trigger, then Ackermann's reduction | [0173](docs/decisions/0173-a-sort-by-a-comparator-is-the-languages-and-stable.md) |
+| `cdecl` and `jump` are withdrawn (C's default convention is no word; MASM retired); a callback claim's `repr Q c(…)` is its signature by Q's kind; `underlying` found in use | [0174](docs/decisions/0174-cdecl-and-jump-are-withdrawn.md) |
+| A callback's tables are its arrow's sets: `f ∈ fn(x ∈ elems(a)) (…) ordered calls 0..len(a)` at a host parameter (j.md §2.4's telescope), the loader's `(over …)` and `(calls-len …)`; `over` refused; reverses 0172's spelling | [0175](docs/decisions/0175-a-callbacks-tables-are-its-arrows-sets.md) |
 
 ## Build commands
 

@@ -85,24 +85,6 @@ type Prim struct {
 	// declared rather than read off an argument's type — `targets/js/` types every
 	// argument `any` — are unchanged.
 
-	// Jump is a BRANCH form: the host's own condition code for this predicate,
-	// so a conditional can test it directly instead of materialising a boolean
-	// and comparing that against zero. Empty on every host with expressions —
-	// Go writes `if a < b` and its own compiler does this. It exists because
-	// assembly has no expressions: `cmp; setl; cmp; je` is two compares where
-	// hand-written code has one (docs/spec/windows-target.md §4).
-	//
-	// It once carried two pseudo-codes, "and" and "or", and ADR 0017 removed
-	// them: they made short-circuiting a claim a target author makes, and on
-	// the windows target they made ONE name mean the strict instruction as a
-	// value and a branch as a guard. The connectives are the language's.
-	Jump string
-	// JumpForm is the comparison that sets the flags for Jump, when the default
-	// — `cmp %1, %2` for integers, `comisd %1, %2` for floats — is not it.
-	// `(jump "ne" "cmp byte ptr [%1+%2], 0")` is a predicate over a container
-	// and an index, and it is the fused test x86 actually has.
-	JumpForm string
-
 	// Checked is the primitive to use when the compiler CANNOT prove this
 	// operation's result stays inside the portable window — the representation
 	// a declared range selects (sct-2026-08-19, data-model.md §1.5).
@@ -140,11 +122,11 @@ type Prim struct {
 	// LendArg its lent buffer's argument (lend.go): "" and 0 for every other.
 	LendOf  string
 	LendArg int
-	// Over is, for a callback parameter declared `over a` or `over (a, b)`, the
-	// tables its claim's parameters traverse, one per parameter (lend.go):
-	// the host's j-th call is on a(j), j in a prefix of 0..len(a)-1. Nil for
-	// every other.
-	Over map[int][]int
+	// Over is, for a callback parameter whose arrow writes `x ∈ elems(a)`, the
+	// table each claim parameter is an element of, −1 for none; CallsLen, for
+	// one whose arrow writes `calls lo..len(a)`, the tables whose length bounds
+	// its count (j.md §2.4, ADR 0175). Nil for every other.
+	Over, CallsLen map[int][]int
 
 	// Where is a refinement: a boolean term over the primitive's parameter
 	// names, discharged at every call site (docs/spec/refinements.md).
@@ -3378,8 +3360,8 @@ var respelled = map[string]string{
 // about, one host (theories.md §5.2). Keeping the second set inside `(host …)` is
 // what makes "no host clause" mean "no claim about any host".
 var (
-	sigWords  = map[string]bool{"pure": true, "variadic": true, "index": true, "where": true, "ensures": true, "length": true, "length-of": true, "inplace": true, "outs": true, "over": true}
-	hostWords = map[string]bool{"import": true, "lib": true, "checked": true, "jump": true, "comma-ok": true, "call": true, "niche": true}
+	sigWords  = map[string]bool{"pure": true, "variadic": true, "index": true, "where": true, "ensures": true, "length": true, "length-of": true, "inplace": true, "outs": true, "over": true, "calls-len": true}
+	hostWords = map[string]bool{"import": true, "lib": true, "checked": true, "comma-ok": true, "call": true, "niche": true}
 )
 
 // constSig elaborates a constant to the declaration it means (theories.md §8.3):
@@ -3721,33 +3703,33 @@ func primOf(nameT, argsT, resultT, kindT *core.Term, rest []*core.Term, path str
 					p.Outs = append(p.Outs, int(k.Int))
 				}
 			}
-		case rest.Kind == core.KApp && rest.Kids[0].Kind == core.KName && rest.Kids[0].Name == "over" &&
+		case rest.Kind == core.KApp && rest.Kids[0].Kind == core.KName &&
+			(rest.Kids[0].Name == "over" || rest.Kids[0].Name == "calls-len") &&
 			len(rest.Kids) >= 3 && rest.Kids[1].Kind == core.KInt:
-			// a callback over tables (lend.go's Over): the callback's index, then
-			// each claim parameter's table
+			// a callback's parameters a table's elements (Over), or its count at
+			// most a table's length (CallsLen): the callback's index, then the
+			// tables, −1 for a claim parameter that is no table's element
 			var ks []int
 			for _, k := range rest.Kids[2:] {
 				if k.Kind == core.KInt {
 					ks = append(ks, int(k.Int))
 				}
 			}
-			if p.Over == nil {
-				p.Over = map[int][]int{}
+			if rest.Kids[0].Name == "over" {
+				if p.Over == nil {
+					p.Over = map[int][]int{}
+				}
+				p.Over[int(rest.Kids[1].Int)] = ks
+			} else {
+				if p.CallsLen == nil {
+					p.CallsLen = map[int][]int{}
+				}
+				p.CallsLen[int(rest.Kids[1].Int)] = ks
 			}
-			p.Over[int(rest.Kids[1].Int)] = ks
 		case rest.Kind == core.KApp && rest.Kids[0].Kind == core.KName &&
 			rest.Kids[0].Name == "checked" && len(rest.Kids) == 2 &&
 			rest.Kids[1].Kind == core.KName:
 			p.Checked = rest.Kids[1].Name
-		case rest.Kind == core.KApp && rest.Kids[0].Kind == core.KName &&
-			rest.Kids[0].Name == "jump" && len(rest.Kids) >= 2 && rest.Kids[1].Kind == core.KStr:
-			p.Jump = rest.Kids[1].Str
-			if len(rest.Kids) == 3 && rest.Kids[2].Kind == core.KStr {
-				p.JumpForm = rest.Kids[2].Str
-			} else if len(rest.Kids) != 2 {
-				return Prim{}, fmt.Errorf("%s: %s: `jump \"cc\" [\"compare form\"]`, got %s",
-					path, core.ShowName(p.Name), rest)
-			}
 		case rest.Kind == core.KApp && rest.Kids[0].Kind == core.KName &&
 			(rest.Kids[0].Name == "length" || rest.Kids[0].Name == "length-of"):
 			// RESPELLED as the postcondition it always was (theories.md §8.4), and

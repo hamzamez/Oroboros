@@ -98,9 +98,8 @@ module java/Arrays {
     // javadoc, kept in gauntlet/stdlib/callbacks-hosts-evidence.txt and
     // checked against src.zip). So the claim is `ordered`, and a λ given to it
     // may write a cell, threaded in that order (ADR 0143, Theorem T₁).
-    set LongAct = fn(x ∈ Int) () ordered
-    // OVER its table: the j-th call is on a[j], every element once (step 5)
-    fn forEachOrdered(a ∈ long_array, f ∈ LongAct over a) (Any) {
+    // And every element once: the arrow over a (j.md §2.4, ADR 0175)
+    fn forEachOrdered(a ∈ long_array, f ∈ fn(x ∈ elems(a)) () ordered calls 0..len(a)) (Any) {
         host stmt "java.util.Arrays.stream(${a}).forEachOrdered(${f})"
     }
 }

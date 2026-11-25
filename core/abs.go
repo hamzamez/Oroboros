@@ -408,9 +408,11 @@ type HostBody struct {
 	InPlace [][2]int
 	// Outs are a C call's out-results, cell parameters a caller omits (ADR 0131).
 	Outs []int
-	// Over are the callbacks over tables, each its index and then each claim
-	// parameter's table (emit's Prim.Over, `f ∈ Q over a`).
-	Over [][]int
+	// Over are the callbacks whose parameters are a table's elements, each its
+	// index and then each claim parameter's table, −1 for none (emit's
+	// Prim.Over, `x ∈ elems(a)` in an arrow, ADR 0175); CallsLen those whose
+	// count is at most a table's length, `calls lo..len(a)`.
+	Over, CallsLen [][]int
 }
 
 // ClaimDecl is a claim written for a name with no λ to carry it: a `sig` whose

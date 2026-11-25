@@ -5,6 +5,8 @@ Status: Accepted (hamza, 2026-11-25: "Go ahead, always mathematical and algebrai
 points somewhere better follow it", step 5 of [callbacks-buffer-research](../callbacks-buffer-research.md)
 §7, whose decision 3, `calls 0..len(a)` and `elems(a)`, this replaces by the one promise both are
 consequences of). Amends ADR 0143's markers. **Built** ([over](../../gauntlet/results/over-2026-11-25.md)).
+**Its spelling reversed by [ADR 0175](0175-a-callbacks-tables-are-its-arrows-sets.md)**: `over a` restated
+j.md §2.4's arrow, `f ∈ fn(x ∈ elems(a)) (…) calls 0..len(a)`; the derivation and the analysis stand.
 
 ## Context
 

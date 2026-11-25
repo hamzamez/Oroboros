@@ -878,7 +878,7 @@ func main() {
 				ps, va := parseParams(m[4])
 				conv := "stdcall"
 				if m[2] == "WINAPIV" {
-					conv = "cdecl"
+					conv = "" // C's default, which a declaration states by naming none (ADR 0174)
 				}
 				fns = append(fns, fn{base, m[3], r, ps, va, conv})
 			}

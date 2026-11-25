@@ -176,7 +176,7 @@ The measurement: `gauntlet/surface/words.py`'s count with the words added since 
 | `alloc(…)` at a host's argument | R3 | a rule's table written to storage | ADR 0115's own argument: at a boundary the representation is fixed, so a rule's only meaning there is its extension. ADR 0115 applied it to an export's result, and a host's argument is the same boundary. In the interior, where materializing is a choice whose cost is the point, `alloc` stays. **Found with it**: without the `alloc`, the book's histogram is refused for a lost fact (*known: nothing*: the literal's hull does not reach the λ through the definition), a defect of its own | 14 |
 | `cdecl` | R4 (first pass) | C's default convention | its absence: every convention but `stdcall` prints the same | 0 |
 | `jump` | R4 (first pass) | MASM's branching predicate | nothing: MASM retired (ADR 0080) | 0 |
-| `underlying` | R4 (first pass) | a named host type over an integer set, read by the declaration checker only | no declaration writes it | 0 |
+| ~~`underlying`~~ | — | a named host type over an integer set, read by the declaration checker | **in use, corrected 2026-11-25 (ADR 0174)**: the Go survey generator writes it into its declarations, and the checker's fourth justified difference reads it; this count read `.oro` files only, and a word's uses include generated text | 0 in `.oro` |
 
 ### 6.3 Necessary, and named for a law
 
@@ -214,12 +214,13 @@ The measurement: `gauntlet/surface/words.py`'s count with the words added since 
 ### 6.5 For hamza
 
 1. **`over`**: a reversal ADR to j.md §2.4's arrow, with `elems(a)` and `calls K` over a term built;
-   the analysis it fed unchanged.
+   the analysis it fed unchanged. *Built 2026-11-25 (ADR 0175)*.
 2. **`ascii`**: folded into `utf8_text`, once `utf8_valid` is decided from an element set (φ is the
    identity on (B₇)*), the ASCII realization chosen by the facts.
 3. **`set N = S` and the parameterized sets**: one mechanism, a definition over sets, with
    typevalues.md §10's step 2; the variant former kept.
 4. **No `ghost`**: ε and dead-buffer elimination, with a note naming what was erased.
 5. **`alloc` at a host's argument**: ADR 0115 extended to that boundary; the lost hull fixed first.
-6. **`cdecl`, `jump`, `underlying`**: still unused; withdraw, or keep as on 2026-11-19.
+6. **`cdecl`, `jump`, `underlying`**: still unused; withdraw, or keep as on 2026-11-19. *Built
+   2026-11-25 (ADR 0174)*: `cdecl` and `jump` withdrawn, `underlying` found in use and kept.
 7. **`axiom`/`fact`, `include`/`glue`, the retired layer**: noted; no program pays for them.

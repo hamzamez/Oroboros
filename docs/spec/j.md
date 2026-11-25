@@ -144,8 +144,8 @@ a tag and must be.
 assert use module provides pub export axiom true false`.
 
 **Contextual**, keywords only in the clause positions the grammar gives them, identifiers everywhere
-else: `where ensure invariant pure index variadic inout out linear as host expr stmt call stdcall cdecl import lib checked
-jump comma_ok success relevant calls ordered ctx over`, `over` after a host declaration's callback parameter naming the tables it traverses (ADR 0172); `mod`, an operator only between two operands (ADR 0082); `record`
+else: `where ensure invariant pure index variadic inout out linear as host expr stmt call stdcall import lib checked
+comma_ok success relevant calls ordered ctx`; `mod`, an operator only between two operands (ADR 0082); `record`
 before a brace, a record's former, and `with` between a value and a brace, override (ADR 0128); and the
 model's data words (`repr word niche narrow structural backend link build artifact data include fact
 underlying read write realize glue triple cpu runtime c pack size len`, §2.12; `NULL` among a C call's arguments, C's null pointer (ADR 0131); `realize` states which declarations
@@ -156,7 +156,10 @@ into, ADR 0123).
 **Read and refused**, each with a message naming what replaced it (inventory.md §4): `the`, the core's
 ascription, refused for a binder's claim (ADR 0069); `private`, the default since ADR 0078; the
 model's old words `max_len big_repr int_repr`; and among a C call's arguments `elem`, `ref` and
-`null`, which C's notation replaced, &b[lo], &x and `NULL` (ADR 0131). And `_` is the wildcard (§1.5).
+`null`, which C's notation replaced, &b[lo], &x and `NULL` (ADR 0131); `cdecl`, C's default
+convention, which a declaration states by naming none, and `jump`, MASM's predicate retired with it
+(ADR 0174, the words audit's second pass); and `over`, ADR 0172's spelling of the arrow §2.4 already
+decided, refused naming it (ADR 0175). And `_` is the wildcard (§1.5).
 
 These three paragraphs are the reader's words: `TestJsKeywordsAreTheReadersKeywords`
 (emit/inventory_test.go) reads every word a token is compared against in core/jparse.go and
@@ -315,7 +318,10 @@ arrow       ::= "fn" params result? clause*
   parameter (ADR 0052). A mode is what a program observes of a binder; how a C function receives a
   struct, its value or `const T*`, is not, and is the call's argument term `ref(x)` (ADR 0130).
 - **The arrow is a λ's header without its body**, used as a binder's set:
-  `cmp ∈ fn(a ∈ elems(x), b ∈ elems(x)) (Int) pure` (ADR 0066 item 4).
+  `cmp ∈ fn(a ∈ elems(x), b ∈ elems(x)) (Int) pure` (ADR 0066 item 4). **Built at a host
+  declaration's callback parameter** (ADR 0175): `f ∈ fn(x ∈ elems(a)) () ordered calls 0..len(a)`,
+  `elems(a)` the image of an earlier binder a, its set a's element set, and `calls 0..len(a)` the
+  host's count bounded by a's length; a program's own definition taking an arrow is not built.
 
 ### 2.5 Bodies
 
@@ -323,7 +329,7 @@ arrow       ::= "fn" params result? clause*
 body        ::= block | "{" host_body "}"
 host_body   ::= "host" ( "expr" | "stmt" )? ( string | c_call ) host_clause*
 host_clause ::= "import" string+ | "lib" string | "checked" ident | "jump" string string? | "comma_ok"
-c_call      ::= "call" ident ( "(" ( c_arg ( "," c_arg )* )? ")" )? ( "stdcall" | "cdecl" )?
+c_call      ::= "call" ident ( "(" ( c_arg ( "," c_arg )* )? ")" )? "stdcall"?
 c_arg       ::= ident | "&" ident | "&" ident "[" ident "]" | "len" "(" ident ")" | "NULL"
 ```
 

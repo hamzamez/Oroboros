@@ -377,7 +377,7 @@ A `where` is an obligation (ADR 0080 item 7). A primitive the language cannot st
 
 ## 6a. A C function: its call derived from its prototype (ADR 0094)
 
-`fn F(a ∈ S₁, …) (r ∈ S) { host expr call "F" [stdcall | cdecl] }` declares a C function by its
+`fn F(a ∈ S₁, …) (r ∈ S) { host expr call "F" [stdcall] }` declares a C function by its
 symbol, and the sets are its prototype: over C's integer types the whole value set determines the
 type, so a C integer's set is its type's whole value set, at an argument as at a result, and a
 narrower domain is a `where` (ADR 0126). On Win32 the sets are the header's own type names
@@ -586,8 +586,9 @@ repr WNDPROC c(h, m, w, l) stdcall
   `(callback "Q")` after its results, so a printer reads its signature off the target (ADR 0038).
 - **The set** is `callback Q` for the claim Q, opaque to every set operation, and at a C boundary a
   `ptr`, so a struct field of it is the triple's pointer in the layout (§6b).
-- **The `repr`** lists the claim's parameters in C's order, each once, and the convention, `stdcall`
-  or `cdecl`. Each parameter's set is a C type, as a prototype's is (§6a), and so is the result's.
+- **The `repr`** lists the claim's parameters in C's order, each once, and the convention, `stdcall`,
+  or none for C's default (ADR 0174: Q's kind says signature, where a layout is a record set's).
+  Each parameter's set is a C type, as a prototype's is (§6a), and so is the result's.
 - **A value at the field** is a closed λ of the claim's arity, or a definition's name, its
   η-expansion. Anything else is refused, naming what the λ captures.
 - **The λ is lifted** to a program function `F~cb`, built as a kept definition is (ADR 0113): its

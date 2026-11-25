@@ -122,7 +122,7 @@ func callbackSig(tg *emit.Target, q string, cs emit.CallbackSig, d core.Callback
 		info.Conv = "cdecl"
 	}
 	if cs.Conv == "" {
-		return info, fmt.Errorf("%s has no C signature: its header states `repr %s c(…) stdcall|cdecl` (llvm.md §6c)",
+		return info, fmt.Errorf("%s has no C signature: its header states `repr %s c(…)`, `stdcall` after it where the callee is (llvm.md §6c)",
 			core.ShowSet(q), core.ShowSet(q))
 	}
 	// A LENDING CLAIM'S C SIGNATURE is its claim's (emit/lend.go): the lent

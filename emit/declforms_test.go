@@ -29,7 +29,7 @@ func TestASigSeparatesItsTwoKindsOfClaim(t *testing.T) {
 	tg, err := loadOne(t, `fn g(a ∈ Int, b ∈ Int) (r ∈ Int) pure
     where 0 <= a
     ensure 0 <= r {
-    host expr "G(${a}, ${b})" import "g" checked g jump "l"
+    host expr "G(${a}, ${b})" import "g" checked g
 }
 fn null() (ptr) pure { host expr "0" }`)
 	if err != nil {
@@ -37,11 +37,36 @@ fn null() (ptr) pure { host expr "0" }`)
 	}
 	g := tg.Prims["g"]
 	if !g.Pure || g.Where == nil || g.Ensures == nil || g.Import != "g" || g.Checked != "g" ||
-		g.Jump != "l" || g.Form != "G(%s, %s)" || len(g.Args) != 2 {
+		g.Form != "G(%s, %s)" || len(g.Args) != 2 {
 		t.Errorf("a clause was lost: %+v", g)
 	}
 	if n := tg.Prims["null"]; len(n.Args) != 0 || !n.Pure {
 		t.Errorf("() must be arity zero: %+v", n)
+	}
+}
+
+// TWO WORDS WITHDRAWN (ADR 0174, the words audit's second pass): `cdecl`, C's
+// default convention, which a declaration states by naming none, refused at a
+// C call and at a callback's C signature, each naming the form without it;
+// and `jump`, MASM's branching predicate, retired with its backend. And a
+// callback claim's `repr Q c(…)` with no convention is its C signature at C's
+// default, Q's kind saying signature where the convention's presence did.
+func TestTwoWordsAreWithdrawn(t *testing.T) {
+	for _, c := range []struct{ src, says string }{
+		{`fn V(a ∈ 0..2^32-1) (0..2^32-1) { host stmt call V cdecl }`, "write `call F(…)`"},
+		{mod("set Q = fn(x ∈ 0..2^32-1) (r ∈ 0..2^32-1)\nrepr Q c(x) cdecl"), "write `repr Q c(…)`"},
+		{`fn g(a ∈ Int) (Int) pure { host expr "G(${a})" jump "l" }`, "retired with it"},
+	} {
+		if _, err := loadOne(t, c.src); err == nil || !strings.Contains(err.Error(), c.says) {
+			t.Errorf("%q: want a refusal saying %q, got %v", c.src, c.says, err)
+		}
+	}
+	tg, err := loadOne(t, mod("set Q = fn(x ∈ 0..2^32-1) (r ∈ 0..2^32-1)\nrepr Q c(x)"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cs := tg.Callbacks["m.Q"]; cs.Conv != "cdecl" || len(cs.Order) != 1 {
+		t.Errorf("a callback's c(…) with no convention should be its C signature at C's default: %+v", cs)
 	}
 }
 

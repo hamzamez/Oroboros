@@ -312,7 +312,12 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
    a claim read modulo its folding (ADR 0176, pe on windows compiles); a table of ASCII valid UTF-8
    ([asciiv](gauntlet/results/asciiv-2026-11-25.md)), the word `ascii` kept until a host's table
    parameter takes a narrower element set and a segment reaches a pure host as a view; no `ghost`,
-   dead-buffer elimination with the merge's run table; `set` aliases with typevalues' step 2. ~~finding 140, a valid assertion refused after a proven one~~ fixed on the way
+   dead-buffer elimination with the merge's run table; `set` aliases with typevalues' step 2. The
+   `ensure`'s decisions approved (hamza, 2026-11-25: "I agree in principle", ADR 0177);
+   ~~item 3, an invariant over a buffer the loop writes~~ done ([bufinv](gauntlet/results/bufinv-2026-11-25.md)):
+   its version at the head, McCarthy's read over write, a product's congruence, a claim at the
+   loop's exits through the buffer's scope; next the locality proof and the procedure (item 2),
+   one merge's contract proven once (item 1), the run table (item 4), binary search after the sort. ~~finding 140, a valid assertion refused after a proven one~~ fixed on the way
    ([factors](gauntlet/results/factors-2026-11-25.md)): Γ ∧ ¬φ decided factor by factor;
 5. **TinyRetroPad's body in J** (the 11-18 plan's item 1), module by module; then
    `lib/num/u128.oro` in the language's own operations (blocked on U₆₄ ↪ ℤ);
@@ -547,14 +552,14 @@ JavaScript's `every` likewise, since callbacks-written; a λ's latent effect is 
   reduction's step limit (lib/os's `open`, eliminated at its introduction instead); the book's
   finding 107, a wrong argument refused first by the facts;
 - logic3: a C string from Win32 into a `String`, the code page's
-  decode (since ADR 0168 needed by no program: a buffer holding a 0 goes back to Windows as one); reads over writes under a ∀ (an invariant over a buffer written in the loop); a
+  decode (since ADR 0168 needed by no program: a buffer holding a 0 goes back to Windows as one); ~~reads over writes under a ∀ (an invariant over a buffer written in the loop)~~ (ADR 0177); a
   quantifier with several binders; a read and a literal table printed as J writes them (finding 104);
 - callbacks (ADR 0133): a slot's facts between two reads; the words audit's full pass ([words-audit.md](docs/words-audit.md): `inout`, `jump`,
   `underlying`, `cdecl` for hamza);
 - ccall: a local buffer lent to a host in a scope that ends in further host statements is refused
   as a function term (R1), older than ADR 0131; a segment with no derived variant refused by
   the borrow's arity, not by a message naming the segment;
-- invariant: an invariant over a buffer's elements or a cell's value;
+- invariant: ~~an invariant over a buffer's elements~~ (ADR 0177), a cell's value;
 - checks: a witness for per-loop widening thresholds (`PlantLoopThresholdFault` reaches no
   program, a constructed one included, [probes-2026-11-19](gauntlet/results/probes-2026-11-19.md)),
   the plant audit done (probes §3: four baselines, `PlantResultUnproven` witnessed by a hand-built
@@ -1137,6 +1142,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | `cdecl` and `jump` are withdrawn (C's default convention is no word; MASM retired); a callback claim's `repr Q c(…)` is its signature by Q's kind; `underlying` found in use | [0174](docs/decisions/0174-cdecl-and-jump-are-withdrawn.md) |
 | A callback's tables are its arrow's sets: `f ∈ fn(x ∈ elems(a)) (…) ordered calls 0..len(a)` at a host parameter (j.md §2.4's telescope), the loader's `(over …)` and `(calls-len …)`; `over` refused; reverses 0172's spelling | [0175](docs/decisions/0175-a-callbacks-tables-are-its-arrows-sets.md) |
 | A rule at a host's argument is its extension, `alloc(rule)`, ADR 0115 at the other boundary; a claim is read modulo its folding (∀ k ∈ 0..c over a literal of c + 1 entries is the element claim); `alloc` the author's in the interior | [0176](docs/decisions/0176-a-rule-at-a-hosts-argument-is-its-extension.md) |
+| The sort's `ensure` is a theorem in the theory of a total preorder, proven once with c uninterpreted, a call owing c's laws; stage 4 as congruence and the axioms' instances at the ground terms (locality proven first); an invariant may read a buffer the loop writes, its version at the head, McCarthy's read over write; the run table an ordinary `var`, erased | [0177](docs/decisions/0177-the-sorts-ensure-is-a-theorem-in-the-theory-of-a-preorder.md) |
 
 ## Build commands
 

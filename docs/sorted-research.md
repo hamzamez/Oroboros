@@ -3,7 +3,9 @@
 2026-11-25. hamza: "Go ahead, always mathematical and algebraic, if the algebra points somewhere
 better follow it", on the order proposed after ADR 0173's step 1: the `ensure` first, the law its
 premise, `ensure law(c) ⇒ sorted(r)`, "a short research step on the loop invariants" before the
-build. **Research, no decision; nothing built.** Probes at d021c33b, their sources in the session's
+build. **Research, no decision; nothing built** when written; **decided** (hamza, 2026-11-25, ADR 0177),
+decision 3 built ([bufinv](../gauntlet/results/bufinv-2026-11-25.md)); §3's locality proven, which
+corrects its first statement. Probes at d021c33b, their sources in the session's
 scratchpad. Time limit: one working session, kept.
 
 **The short version:**
@@ -18,8 +20,11 @@ scratchpad. Time limit: one working session, kept.
   c(a[i], a[j]) with c uninterpreted, equal arguments giving equal values, and the axioms as
   ∀-hypotheses over c's arguments. Where the axioms make a **local theory extension**
   (Sofronie-Stokkermans 2005), instantiating them at the ground terms the sequent already holds is
-  complete; for these three that is likely and **owed as a proof** before the build. The procedure is Ackermann's congruence over c's applications, that instantiation, and
-  the Omega test. sort-research §3's deferral reverses, its trigger met: a law whose proof needs
+  complete. **Proven** (§3.1), corrected: complete when the axioms are instantiated over every
+  triple of c's ground arguments, c(x, y) a fresh unknown for every pair (Ψ-locality, Ihlemann,
+  Jacobs and Sofronie-Stokkermans 2008); at the c-terms present alone it is not (a counterexample
+  in three points). The procedure is Ackermann's congruence over c's applications, that
+  instantiation, and the Omega test. sort-research §3's deferral reverses, its trigger met: a law whose proof needs
   x = y ⇒ c(x, ·) = c(y, ·).
 - **A buffer written in a loop is the first gap** (§4), refused today ("a loop's invariant mentions
   b other than through its length"): the read-over-write axiom (McCarthy 1962) on each store,
@@ -84,14 +89,63 @@ verification", TACAS 2008). (A), (T) and (E) are flat universal clauses whose va
 under c, the shape the locality results are stated for, and the criterion is Sofronie-Stokkermans':
 the extension is local iff every partial model, c defined on the ground terms only, embeds into a
 total one. For a total preorder that is the familiar extension of a preorder on finitely many
-points to all of X (adjoin each new point to a class, or between two), which suggests it holds;
-**the proof is owed**, written before the build, and a planted fault (an instance dropped) must
-show the procedure refusing what the instances prove. So the procedure is:
-1. Ackermann's congruence over c's applications;
-2. (A), (T), (E) instantiated at every pair and triple of the ground arguments c is applied to;
-3. the Omega test.
+points to all of X (adjoin each new point to a class, or between two). The proof follows, and
+it corrects which ground terms.
 
-Quadratic and cubic in the c-terms, bounded by the sequent's size. This is stage 4's procedure, its
+### 3.1 The locality, proven
+
+**Instantiation at the c-terms present is incomplete.** Let G have arguments a, b, d and c(a, b) >
+0, c(b, d) > 0, c(d, a) > 0. Every instance of (A), (T), (E) whose c-terms are all among these three
+is satisfied by them (no instance of (T) has both premises and its conclusion present, and (A)
+pairs each with its reverse, absent). Yet G has no model in T≲: (T) at (a, b, d) gives c(a, d) > 0,
+and (A) then c(d, a) < 0. The instance needs c(a, d), a term G does not have. So the partial model
+c defined on G's terms does not embed into a total one, and the extension is not local in the plain
+sense.
+
+**The theorem.** Let G be a set of ground formulas over ℤ's linear arithmetic, the tables' reads and
+c, and A the set of ground terms c is applied to in G. Let G′ be G with:
+- c(x, y) for every (x, y) ∈ A², each a fresh unknown of the base theory;
+- Ackermann's congruence over them, x = x′ ∧ y = y′ ⇒ c(x, y) = c(x′, y′);
+- (A), (T) and (E) instantiated at every (x, y, z) ∈ A³.
+
+Then G is satisfiable in T≲ iff G′ is satisfiable in the base theory.
+
+*Proof.* (⇒) Every clause G′ adds is an instance of an axiom or of congruence, true in every model
+of T≲. (⇐) Let M be a base model of G′, and V = {M(x) : x ∈ A}, finite. Define ĉ on V² by ĉ(M(x),
+M(y)) = M(c(x, y)), well defined by the congruence instances; ĉ satisfies (A), (T) and (E) on V,
+each instance at representatives being in G′.
+
+*Lemma: a function ĉ on a finite V satisfying (A), (T), (E) has a rank r : V → ℤ with sgn ĉ(u, v) =
+sgn(r(u) − r(v)).* Let u ∼ v iff ĉ(u, v) = 0. It is reflexive by (A) at u = v (a sign equal to
+its negation is 0), symmetric by (A), and transitive by (E). By (E), sgn ĉ(u, w) depends only on
+u's class, and by (A) only on w's. On the classes, ĉ > 0 is total between distinct classes by (A),
+irreflexive, and transitive by (T): a strict total order on finitely many points, a chain. Let r
+be the position in it. ∎
+
+Extend r to ℤ by r(u) = max r + 1 for u ∉ V, and define c\*(u, v) = ĉ(u, v) on V² and sgn(r(u) −
+r(v)) elsewhere. Then sgn c\* = sgn(r(u) − r(v)) on all of ℤ², and any such function satisfies (A),
+(T), (E): it is the pullback of ℤ's order along r (sort-research §2). And c\* is ĉ on V², so it
+takes exactly M's values at G's c-terms, not only their signs, which G's arithmetic over c's
+values (c(a, b) + 1 > 0) needs. So M with c := c\* is a model of G in T≲. ∎
+
+This is Ψ-locality (Ihlemann, Jacobs and Sofronie-Stokkermans 2008): complete instantiation at the
+terms Ψ(G) = {c(x, y) : x, y ∈ A}, closed under the axioms, in place of G's own terms. The proof is
+the embedding criterion with that Ψ, where the extension of a finite preorder to ℤ is the whole of
+the embedding.
+
+**The procedure**, for a sequent Γ ⊢ φ with c uninterpreted:
+1. the reads Ackermannized and McCarthy's case split taken, as built (arrays.go), so A's terms are
+   base terms;
+2. c(x, y) for every pair of A, Ackermann's congruence over them;
+3. (A), (T), (E) at every triple of A: |A|³ instances, 3 clauses each;
+4. the Omega test on Γ ∧ ¬φ with those.
+
+Cubic in |A|, bounded by the sequent's size; the merge's sequents read a run's head, the output's
+last and an index's neighbour, so |A| ≤ 6 and 216 instances, inside arrays.go's schema budget of
+4,096. **The planted faults** owed with the build: the instances only at the c-terms present, which
+must leave c(d, a) ≤ 0 unproven from c(a, b) > 0 and c(b, d) > 0, the three-point cycle's
+refutation, which the full instances prove; and congruence dropped, which must leave a merge step
+unproven where a[i] = b[k − 1]. This is stage 4's procedure, its
 program the sort's theorem, and sort-research decision 5's trigger met: the theorem's steps need
 x = y ⇒ c(x, z) = c(y, z) with c no table.
 

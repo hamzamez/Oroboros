@@ -979,23 +979,44 @@ func (c *cellTr) stLoop(t *Term, inLoop bool, carried []string) (*Term, error) {
 	}
 
 	// A LOOP'S INVARIANT (j.md §2.8) is logic over the loop's state, decided and
-	// never run. A cell or buffer in scope may appear in it only under `len`,
-	// which no store changes (len ∘ set = len ∘ π₁, the store law), so len(b)
-	// at the loop head is len of every version and the λ is kept as written;
-	// only its body, the loop, is translated. An element of a buffer would need
-	// the loop head's version, which is not built.
+	// never run. A cell or buffer in scope may appear under `len`, which no store
+	// changes (len ∘ set = len ∘ π₁, the store law), so len(b) at the loop head is
+	// len of every version. AND A BUFFER THE LOOP WRITES may appear whole: after
+	// the translation it is one of the loop's variables, its version at the loop
+	// head (spec/local.md §2.1, a loop carries what it writes, first), so the
+	// invariant is over it as over any loop variable. The λ takes the places the
+	// loop writes as parameters before its own, in the loop's order, each read by
+	// its threaded name, the renaming the loop's body gets; Hoare's rule then
+	// assumes I at the head and owes it at each `again`, whose argument is the
+	// buffer's next version, a store chain McCarthy's axiom reads.
 	if headIs(t, RequireWhereName) && len(t.Kids) == 4 && t.Kids[1].Kind == KStr && t.Kids[1].Str == LoopInvariantDef &&
 		t.Kids[2].Kind == KFn && !PlantMarkIsAClosure {
-		if bad := c.cellOffLen(t.Kids[2].Body()); bad != "" {
+		inv := t.Kids[2]
+		var touched []string
+		// only an invariant that reads a buffer's elements needs its version: one
+		// that reads len(b) alone is the same at every version, kept as written
+		if lp := t.Kids[3]; c.cellOffLen(inv.Body()) != "" && headIs(lp, "loop") && len(lp.Kids) >= 2 &&
+			lp.Kids[1].Kind == KFn && !PlantBufferInvariantRefused {
+			for _, x := range c.xs {
+				if c.writes(lp.Kids[1], c.userOf(x)) && c.places[c.userOf(x)] {
+					touched = append(touched, x)
+				}
+			}
+		}
+		if len(touched) > 0 {
+			params := append(append([]string(nil), touched...), inv.Params...)
+			inv = Fn(params, c.renamePlaces(inv.Body()))
+		}
+		if bad := c.cellOffLen(inv.Body()); bad != "" {
 			return nil, fmt.Errorf("a loop's invariant mentions %s other than through its length: an invariant is a "+
-				"formula over the loop's variables, and a buffer or cell in scope may appear in it only as "+
-				"len(%s), which no store changes (j.md §2.8)", ShowName(bad), ShowName(bad))
+				"formula over the loop's variables, and a buffer the loop writes or a buffer's or cell's len(%s) "+
+				"may appear in it, not a cell or a buffer it only reads (j.md §2.8)", ShowName(bad), ShowName(bad))
 		}
 		body, err := c.stLoop(t.Kids[3], inLoop, carried)
 		if err != nil {
 			return nil, err
 		}
-		return &Term{Kind: KApp, Kids: []*Term{t.Kids[0], t.Kids[1], t.Kids[2], body}}, nil
+		return &Term{Kind: KApp, Kids: []*Term{t.Kids[0], t.Kids[1], inv, body}}, nil
 	}
 	// A λ THE HOST APPLIES DURING THE CALL (ADR 0143) that mentions a cell.
 	if h := t.Kids[0]; h.Kind == KName && c.cbs[h.Name] != nil && !PlantCallbackCellRefused {
@@ -1663,3 +1684,8 @@ func loadStore(lam *Term, x, r string) *Term {
 	scope := App(Name(CellName), App(Name(DerefName), Name(r)), Fn([]string{x}, inner))
 	return Fn(lam.Params, scope)
 }
+
+// PlantBufferInvariantRefused keeps a buffer the loop writes out of its
+// invariant, as before: the squares' invariant is refused again
+// (TestABuffersInvariantIsItsVersionAtTheHead).
+var PlantBufferInvariantRefused bool

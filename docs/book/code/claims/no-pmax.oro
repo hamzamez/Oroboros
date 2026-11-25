@@ -1,0 +1,25 @@
+use io
+
+fn pmax(t ∈ Array(Int)) (r ∈ Array(Int))
+    where len(t) >= 1
+    ensure len(r) == len(t) && (∀ j ∈ 0..len(r) - 1 : r[j] >= t[j])
+{
+    var m := array { 0 : _ ∈ 0..len(t) - 1 }
+    m[0] := t[0]
+    loop i = 1 invariant ∀ j ∈ 0..i - 1 : m[j] >= t[j] {
+        i < len(t) -> {
+            c = m[i - 1]
+            m[i] := if t[i] > c { c } else { t[i] }
+            again(i + 1)
+        }
+        else -> m
+    }
+}
+
+export fn main() {
+    m = pmax(array { 3, 1, 4, 1, 5 })
+    loop i = 0 {
+        i < len(m) -> { io.print_int(m[i]); again(i + 1) }
+        else -> ()
+    }
+}

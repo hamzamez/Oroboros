@@ -694,8 +694,8 @@ what is true every time round, and whether the `known:` line has it.
 
 An invariant here is linear arithmetic over the loop's variables, like every fact in this
 chapter. The factorial's real invariant, "`p` is the factorial of `i - 1`", is not that, so
-chapter 13's guard stays a guard. And an invariant cannot yet speak of what a buffer
-*holds*, only of its length.
+chapter 13's guard stays a guard. An invariant may also speak of what a buffer the loop fills
+*holds*, which needs a `∀` over its positions, so it waits for 17.7.
 
 ---
 
@@ -1104,6 +1104,92 @@ Three things are proven, each with the invariant applied at the positions read:
 Binary search, whose claim is "found at r, or in no position at all", is proven the same way,
 from the sortedness and an invariant with a `∀` on each side of the part still searched; it is
 `examples/logic/bsearch.oro`.
+
+The table may also be one the loop is filling, a buffer (chapter 15). Its invariant speaks of the
+part already written. A running maximum stores, at each position, the greatest element so far,
+and its `ensure` says each stored value is at least the element there. Store the smaller one by
+mistake:
+
+<!-- file docs/book/code/claims/no-pmax.oro -->
+```go
+use io
+
+fn pmax(t ∈ Array(Int)) (r ∈ Array(Int))
+    where len(t) >= 1
+    ensure len(r) == len(t) && (∀ j ∈ 0..len(r) - 1 : r[j] >= t[j])
+{
+    var m := array { 0 : _ ∈ 0..len(t) - 1 }
+    m[0] := t[0]
+    loop i = 1 invariant ∀ j ∈ 0..i - 1 : m[j] >= t[j] {
+        i < len(t) -> {
+            c = m[i - 1]
+            m[i] := if t[i] > c { c } else { t[i] }
+            again(i + 1)
+        }
+        else -> m
+    }
+}
+
+export fn main() {
+    m = pmax(array { 3, 1, 4, 1, 5 })
+    loop i = 0 {
+        i < len(m) -> { io.print_int(m[i]); again(i + 1) }
+        else -> ()
+    }
+}
+```
+
+<!-- gen go docs/book/code/claims/no-pmax.oro -->
+```
+gen: pmax: pmax: a loop's invariant does not hold at every iteration: it is not kept by every `again`, ∀ j ∈ 0..i - 1 : m(j) >= t(j)
+```
+
+With the greater one stored:
+
+<!-- file docs/book/code/claims/pmax.oro -->
+```go
+use io
+
+fn pmax(t ∈ Array(Int)) (r ∈ Array(Int))
+    where len(t) >= 1
+    ensure len(r) == len(t) && (∀ j ∈ 0..len(r) - 1 : r[j] >= t[j])
+{
+    var m := array { 0 : _ ∈ 0..len(t) - 1 }
+    m[0] := t[0]
+    loop i = 1 invariant ∀ j ∈ 0..i - 1 : m[j] >= t[j] {
+        i < len(t) -> {
+            c = m[i - 1]
+            m[i] := if t[i] > c { t[i] } else { c }
+            again(i + 1)
+        }
+        else -> m
+    }
+}
+
+export fn main() {
+    m = pmax(array { 3, 1, 4, 1, 5 })
+    loop i = 0 {
+        i < len(m) -> { io.print_int(m[i]); again(i + 1) }
+        else -> ()
+    }
+}
+```
+
+<!-- run go docs/book/code/claims/pmax.oro -->
+```
+3
+3
+4
+4
+5
+```
+
+The `m` in the invariant is the buffer as it is at the top of each turn, the version the loop
+carries. The step stores at `i`, so the buffer after it differs from the one before only there:
+reading position j of it gives the stored value if j is `i`, and the old `m[j]` otherwise (John
+McCarthy's rule for an update, 1962). So the invariant one position longer splits into the old
+positions, where it held before, and the new one, where the stored value is at least `t[i]`. At
+the end `i` is `len(t)`, and the invariant is the `ensure`.
 
 A "there is" over a table's positions goes the other way. To prove one, the compiler looks for a
 position that works: one of the positions the claim and the facts read, or an end of the range,

@@ -265,9 +265,9 @@ func (r *refiner) groundHolds(pr *prepare, s sequent, f *facts, expand, full boo
 			ground = append(ground, c)
 		}
 	}
-	goal := lit(s.goal)
+	goal := readOverWrite(lit(s.goal), f.zero)
 	for i := range ground {
-		ground[i] = lit(ground[i])
+		ground[i] = readOverWrite(lit(ground[i]), f.zero)
 	}
 	// THE INDEX SET: every read's index in the ground part and the goal, every
 	// bound of a schema's sets, and 0
@@ -316,7 +316,7 @@ func (r *refiner) groundHolds(pr *prepare, s sequent, f *facts, expand, full boo
 		var each func(i int)
 		each = func(i int) {
 			if i == k {
-				instances = append(instances, lit(sc.body(append([]*core.Term(nil), ts...))))
+				instances = append(instances, readOverWrite(lit(sc.body(append([]*core.Term(nil), ts...))), f.zero))
 				return
 			}
 			for _, t := range I {
@@ -352,6 +352,33 @@ func (r *refiner) groundHolds(pr *prepare, s sequent, f *facts, expand, full boo
 			}
 			if r.groundHolds(pr, sequent{hyps: s.hyps, goal: w}, f, expand, full) {
 				return true
+			}
+		}
+	}
+	// ACKERMANN FOR A PRODUCT OF VARIABLES: x·y is a term the procedures do not
+	// interpret, so two of them are one value where their factors are equal,
+	// in either order since ℤ's product commutes: (x₁ = x₂ ∧ y₁ = y₂) ∨
+	// (x₁ = y₂ ∧ y₁ = x₂) ⇒ x₁·y₁ = x₂·y₂, congruence closure's one law for an
+	// uninterpreted symbol (the logic's stage 4, sorted-research §3). A loop
+	// whose invariant reads b(j) = j·j owes i·i = j·j where j = i
+	if !PlantProductsNotCongruent {
+		var ps []*core.Term
+		seen := map[string]bool{}
+		for _, t := range append(append([]*core.Term(nil), all...), goal) {
+			for _, p := range products(t) {
+				if k := core.ShowTerm(p); !seen[k] {
+					seen[k] = true
+					ps = append(ps, p)
+				}
+			}
+		}
+		eq := func(a, b *core.Term) *core.Term { return core.App(core.Name("="), a, b) }
+		and := func(a, b *core.Term) *core.Term { return core.App(core.Name("if"), a, b, core.Bool(false)) }
+		for i := 0; i < len(ps); i++ {
+			for j := i + 1; j < len(ps); j++ {
+				x1, y1, x2, y2 := ps[i].Kids[1], ps[i].Kids[2], ps[j].Kids[1], ps[j].Kids[2]
+				same := core.App(core.Name("if"), and(eq(x1, x2), eq(y1, y2)), core.Bool(true), and(eq(x1, y2), eq(y1, x2)))
+				all = append(all, core.App(core.Name(core.ImpliesName), same, eq(ps[i], ps[j])))
 			}
 		}
 	}
@@ -480,6 +507,79 @@ func (r *refiner) reads(t *core.Term) []*core.Term {
 			return
 		}
 		if r.isRead(u) && !hasBoundIndex(u.Kids[1]) {
+			out = append(out, u)
+		}
+		for _, k := range u.Kids {
+			walk(k)
+		}
+	}
+	walk(t)
+	return out
+}
+
+// readOverWrite is t with each read of a store read by McCarthy's axiom (1962):
+// set(b, k, v)(e) = (e = k ? v : b(e)), a store chain read down to the table it
+// began from; the array property fragment takes updates by exactly this
+// reduction (Bradley, Manna and Sipma 2006, §5). So an invariant over a buffer
+// the loop writes is owed at an `again` whose argument is the buffer's next
+// version, a store.
+func readOverWrite(t *core.Term, zero map[string]bool) *core.Term {
+	if t == nil || t.Kind != core.KApp || PlantStoreReadOpaque {
+		return t
+	}
+	kids := make([]*core.Term, len(t.Kids))
+	changed := false
+	for i, k := range t.Kids {
+		kids[i] = readOverWrite(k, zero)
+		changed = changed || kids[i] != k
+	}
+	if len(kids) == 2 {
+		if st := kids[0]; st.Kind == core.KApp && len(st.Kids) == 4 && st.Kids[0].Kind == core.KName && st.Kids[0].Name == "set" {
+			e := kids[1]
+			older := readOverWrite(core.App(st.Kids[1], e), zero)
+			return core.App(core.Name("if"), core.App(core.Name("="), e, st.Kids[2]), st.Kids[3], older)
+		}
+		// THE CHAIN'S BASE, THEOREM S: a `build`'s binder still at its zero
+		// fill is the constant function 0 on [0, len b), so a read inside the
+		// domain is 0 and one outside it stays the read, whose own obligation
+		// (ADR 0119) refuses it elsewhere: b(e) = (0 <= e < len b ? 0 : b(e)).
+		if bt := kids[0]; bt.Kind == core.KName && zero[bt.Name] && !PlantZeroFillUnread {
+			e, read := kids[1], core.App(bt, kids[1])
+			inside := core.App(core.Name("if"), core.App(core.Name("<"), e, core.App(core.Name("len"), bt)), core.Int(0), read)
+			return core.App(core.Name("if"), core.App(core.Name("<"), e, core.Int(0)), read, inside)
+		}
+	}
+	if !changed {
+		return t
+	}
+	out := *t
+	out.Kids = kids
+	return &out
+}
+
+// PlantZeroFillUnread leaves a zero-filled buffer's read an unknown, the store
+// chain's base case dropped: `invariant b[0] == 0` over `array { 0 : _ ∈ 0..3 }`
+// is refused on entry (TestALoopsInvariantIsHoaresRule).
+var PlantZeroFillUnread bool
+
+// PlantStoreReadOpaque reads a store's read as an unknown, as before: the
+// squares' invariant is not kept at its `again` (TestABuffersInvariantIsItsVersionAtTheHead).
+var PlantStoreReadOpaque bool
+
+// PlantProductsNotCongruent omits the congruence of a product of variables: the
+// squares' invariant is not kept where j = i (TestABuffersInvariantIsItsVersionAtTheHead).
+var PlantProductsNotCongruent bool
+
+// products are t's products of two non-constant factors, not under a binder.
+func products(t *core.Term) []*core.Term {
+	var out []*core.Term
+	var walk func(u *core.Term)
+	walk = func(u *core.Term) {
+		if u == nil || u.Kind != core.KApp {
+			return
+		}
+		if len(u.Kids) == 3 && u.Kids[0].Kind == core.KName && u.Kids[0].Name == "*" &&
+			u.Kids[1].Kind != core.KInt && u.Kids[2].Kind != core.KInt && !hasBoundIndex(u) {
 			out = append(out, u)
 		}
 		for _, k := range u.Kids {

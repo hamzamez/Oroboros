@@ -924,8 +924,16 @@ func (r *refiner) invariantMark(t *core.Term, f *facts) error {
 	inv, body := t.Kids[2], t.Kids[3]
 	fail := func(what string, cond *core.Term) {
 		if r.requires != nil {
+			// a buffer the loop writes is named by its version, #vb; the program
+			// wrote b (the book's finding 129's rule: no binder no program wrote)
+			shown := core.ShowTerm(cond)
+			for _, p := range inv.Params {
+				if u, ok := strings.CutPrefix(p, core.VersionPrefix); ok {
+					shown = strings.ReplaceAll(shown, core.ShowName(p), core.ShowName(u))
+				}
+			}
 			*r.requires = append(*r.requires, requireFail{def: core.LoopInvariantDef, param: "where",
-				arg: what + core.ShowTerm(cond), known: f.known(), raw: core.LoopInvariantDef, cond: cond})
+				arg: what + shown, known: f.known(), raw: core.LoopInvariantDef, cond: cond})
 		}
 	}
 	if body.Kind == core.KApp && body.Op().Kind == core.KName && loopKinds[body.Op().Name] &&
@@ -948,7 +956,10 @@ func (r *refiner) invariantMark(t *core.Term, f *facts) error {
 		// congruence, which Houdini's linear facts do not hold; the logic's
 		// sequents read the linear facts too, so nothing the old route proved
 		// is lost
-		if core.HasFormula(inv.Body()) || len(f.formulas) > 0 && !PlantInvariantLinearWithFormulas {
+		// AND AN INVARIANT THAT READS A BUFFER'S ELEMENTS, quantified or not, is
+		// a formula of the array theory: its reads are McCarthy's, which the
+		// linear facts read as opaque atoms
+		if core.HasFormula(inv.Body()) || readsVersion(inv) || len(f.formulas) > 0 && !PlantInvariantLinearWithFormulas {
 			if !r.formulaHolds(inv.OpenWith(zs), f.clone()) {
 				fail("on entry: ", inv.OpenWith(zs))
 			}
@@ -986,6 +997,44 @@ func (r *refiner) invariantMark(t *core.Term, f *facts) error {
 	}
 	return r.walk(body, f)
 }
+
+// readsVersion is whether an invariant reads a buffer's elements: the state
+// translation gives it the buffer's version, `#v…`, as a parameter exactly
+// then (core/cell.go), and its body applies it.
+func readsVersion(inv *core.Term) bool {
+	if PlantVersionReadLinear {
+		return false
+	}
+	vs := map[string]bool{}
+	for _, p := range inv.Params {
+		if strings.HasPrefix(p, core.VersionPrefix) {
+			vs[p] = true
+		}
+	}
+	found := false
+	var walk func(t *core.Term)
+	walk = func(t *core.Term) {
+		if t == nil || found || t.Kind != core.KApp {
+			return
+		}
+		if op := t.Op(); op.Kind == core.KName && vs[op.Name] {
+			found = true
+			return
+		}
+		for _, k := range t.Kids {
+			walk(k)
+		}
+	}
+	if len(vs) > 0 {
+		walk(inv.Body())
+	}
+	return found
+}
+
+// PlantVersionReadLinear sends an invariant over a buffer's elements with no
+// quantifier to the linear facts, which read b(0) as an opaque atom:
+// `invariant b[0] == 0` is refused on entry (TestALoopsInvariantIsHoaresRule).
+var PlantVersionReadLinear bool
 
 // invariantPositions is, for each of a stated invariant's variables, the
 // position of the loop's parameter it is: the one of the same name, since the
@@ -1727,6 +1776,12 @@ func mapTails(t *core.Term, leaf func(*core.Term) *core.Term) *core.Term {
 			return &core.Term{Kind: core.KApp, Kids: kids}
 		case n == "again":
 			return t
+		case n == "build" && len(args) == 2 && args[1].Kind == core.KFn && !PlantBuildTailsOpaque:
+			// A BUFFER'S SCOPE is its body's value, the buffer frozen (ADR 0031),
+			// and freezing changes no element: its tails are its body's, so a
+			// claim on a table a loop fills is decided at the loop's exits, its
+			// invariant in scope
+			return core.App(t.Kids[0], args[0], core.Fn(args[1].Params, mapTails(args[1].Body(), leaf)))
 		case n == core.AscribeName && len(args) == 2 && args[0].Kind == core.KStr:
 			// (the S e) is e's value, its claim decided apart (desugar.go), so
 			// its tails are e's: a result wrapped by its set above the word
@@ -1744,6 +1799,11 @@ func mapTails(t *core.Term, leaf func(*core.Term) *core.Term) *core.Term {
 	}
 	return leaf(t)
 }
+
+// PlantBuildTailsOpaque leaves a buffer's scope a value, as before: a claim on
+// the table a loop fills is decided on the whole scope's term, and the prefix
+// maximum's `ensure` is refused (TestABuffersInvariantIsItsVersionAtTheHead).
+var PlantBuildTailsOpaque bool
 
 // loopTails maps a loop body's tails, its `again`s left as they are.
 func loopTails(t *core.Term, leaf func(*core.Term) *core.Term) *core.Term {

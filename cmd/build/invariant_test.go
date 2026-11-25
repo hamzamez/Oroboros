@@ -48,13 +48,35 @@ func TestALoopsInvariantIsHoaresRule(t *testing.T) {
 			t.Errorf("%s: with no invariant t[s] should be unproven, so the invariant is what proves it", target)
 		}
 	}
+	// A BUFFER'S ELEMENT (ADR 0177 item 3): b starts as the zero fill, the
+	// constant function 0 on [0, 4) (Theorem S), the base of McCarthy's chain,
+	// and the one store at 0 writes 0, so b[0] == 0 holds at every iteration.
+	// An invariant reading a buffer's elements is the array theory's formula,
+	// quantified or not. THE PLANTED FAULTS: the zero fill's read an unknown,
+	// and the invariant sent to the linear facts, which read b(0) opaquely.
+	const elem = "use io\n\nexport fn main() {\n    var b := array { 0 : _ ∈ 0..3 }\n" +
+		"    loop i = 0 invariant b[0] == 0 {\n        i >= 4 -> io.print_int(b[0])\n" +
+		"        else -> { b[i] := i; again(i + 1) }\n    }\n}\n"
+	for _, target := range []string{"go", "windows"} {
+		if out, err := buildAndRun(t, elem, target, ""); err != nil || strings.TrimSpace(out) != "0" {
+			t.Errorf("%s: b[0] == 0 over the zero fill: %q, %v; want 0", target, out, err)
+		}
+	}
+	for _, plant := range []*bool{&emit.PlantZeroFillUnread, &emit.PlantVersionReadLinear} {
+		*plant = true
+		_, err := buildAndRunNoExec(t, elem, "go")
+		*plant = false
+		if err == nil || !strings.Contains(err.Error(), "on entry") {
+			t.Errorf("a planted fault should refuse b[0] == 0 on entry: %v", err)
+		}
+	}
 	refused := map[string]struct{ src, says string }{
 		"not inductive": {loop(" invariant 0 <= s && s <= i"), "at every iteration"},
 		"false on entry": {"use io\n\nexport fn main() {\n    loop i = 0, s = 1 invariant s == 0 {\n" +
 			"        i >= 3 -> io.print_int(s)\n        else -> again(i + 1, s)\n    }\n}\n", "on entry"},
-		"a buffer's element": {"use io\n\nexport fn main() {\n    var b := array { 0 : _ ∈ 0..3 }\n" +
-			"    loop i = 0 invariant b[0] == 0 {\n        i >= 4 -> io.print_int(b[0])\n" +
-			"        else -> { b[i] := i; again(i + 1) }\n    }\n}\n", "other than through its length"},
+		"a buffer's element, false on entry": {strings.Replace(elem, "b[0] == 0", "b[0] == 1", 1), "on entry"},
+		"a buffer's element, not kept":       {strings.Replace(elem, "b[0] == 0", "b[1] == 0", 1), "at every iteration"},
+		"a buffer's element, outside it":     {strings.Replace(elem, "b[0] == 0", "b[5] == 0", 1), "on entry"},
 	}
 	for _, target := range []string{"go", "windows"} {
 		for what, c := range refused {

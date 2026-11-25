@@ -209,6 +209,24 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 				union(s.Res[0], s.Args[0]) // a restriction is a view: one representation
 			case OCall:
 				p := tg.Prims[s.Name]
+				// A LENDING VARIANT (emit/lend.go): b′ is its lent buffer's last
+				// version, one class with it, which the λ writes and no
+				// declaration fixes; the host's own results follow
+				if p.LendOf != "" && p.LendArg < len(s.Args) && len(s.Res) > 0 {
+					union(s.Res[0], s.Args[p.LendArg])
+					for j, a := range s.Args {
+						if j != p.LendArg && j < len(p.Args) {
+							fix(a, p.Args[j])
+						}
+					}
+					for j := 1; j < len(s.Res) && j < len(p.Results); j++ {
+						fix(s.Res[j], p.Results[j])
+					}
+					if p.Kind == "stmt" && len(s.Res) > 1 && len(s.Args) > 0 {
+						union(s.Res[1], s.Args[0])
+					}
+					break
+				}
 				if p.Kind == "stmt" && len(s.Args) > 0 {
 					union(s.Res[0], s.Args[0])
 				}
@@ -229,6 +247,17 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 						fix(v, p.Results[j])
 					} else if len(p.Results) < 2 && p.Kind != "stmt" {
 						fix(v, p.Result)
+					}
+				}
+			case OFn:
+				// the lent region's last parameter is the operand's version,
+				// and each exit hands its own back first (lend.go)
+				if len(s.Args) == 1 && len(s.Sub) == 1 && len(s.Sub[0].Params) > 0 {
+					union(s.Sub[0].Params[len(s.Sub[0].Params)-1], s.Args[0])
+					for _, ys := range exitsOf(s.Sub[0], TYield) {
+						if len(ys) > 0 {
+							union(ys[0], s.Args[0])
+						}
 					}
 				}
 			case OIf:
@@ -364,7 +393,10 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 					}
 				}
 			case OCall, OKeys, OGlobal:
-				for _, v := range s.Res {
+				for j, v := range s.Res {
+					if s.Op == OCall && j == 0 && tg.Prims[s.Name].LendOf != "" {
+						continue // b′: the lent buffer's own class, its stores the λ's
+					}
 					if isTable(v) && !(s.Op == OCall && tg.Prims[s.Name].Kind == "stmt") {
 						outside(v)
 					}

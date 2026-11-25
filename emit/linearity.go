@@ -2,6 +2,7 @@ package emit
 
 import (
 	"fmt"
+	"strings"
 
 	"oroboros/core"
 )
@@ -116,8 +117,8 @@ func (c *linChecker) scan(t *core.Term, env, taken map[string]bool) error {
 	// A host call with several results: a continuation parameter declared a
 	// buffer is the buffer the host handed back.
 	if p, as, k, ok := multiPrimCall(c.tgt, t); ok {
-		for _, a := range as {
-			if err := c.scan(a, env, taken); err != nil {
+		for i, a := range as {
+			if err := c.scanArg(p, i, a, env, taken); err != nil {
 				return err
 			}
 		}
@@ -189,8 +190,19 @@ func (c *linChecker) scan(t *core.Term, env, taken map[string]bool) error {
 		defer bindBufs(env, raw, bufs)()
 		return c.scan(body, env, taken)
 	}
-	for _, k := range t.Kids {
-		if err := c.scan(k, env, taken); err != nil {
+	lp, lent := Prim{}, false
+	if t.Kind == core.KApp && len(t.Kids) > 0 && t.Kids[0].Kind == core.KName {
+		lp, lent = c.tgt.Prims[t.Kids[0].Name]
+		lent = lent && lp.LendOf != ""
+	}
+	for i, k := range t.Kids {
+		var err error
+		if lent && i > 0 {
+			err = c.scanArg(lp, i-1, k, env, taken)
+		} else {
+			err = c.scan(k, env, taken)
+		}
+		if err != nil {
 			return err
 		}
 	}
@@ -203,6 +215,24 @@ func (c *linChecker) scan(t *core.Term, env, taken map[string]bool) error {
 		}
 	}
 	return nil
+}
+
+// scanArg scans argument i of a call of p: at a lending variant's callback
+// (lend.go) the λ's last parameter is the buffer the call lends, live in its
+// body and handed back by it, checked as a loop's buffer variable is; any
+// other argument as scan has it.
+func (c *linChecker) scanArg(p Prim, i int, a *core.Term, env, taken map[string]bool) error {
+	if p.LendOf == "" || a.Kind != core.KFn || i >= len(p.Args) || !strings.HasPrefix(p.Args[i], CallbackPrefix) || len(a.Params) == 0 {
+		return c.scan(a, env, taken)
+	}
+	body, raw, _ := openFresh(a, taken, sameName)
+	bufs := make([]bool, len(raw))
+	bufs[len(raw)-1] = true
+	if err := c.walk(body, raw[len(raw)-1], &linState{origin: "a λ the call lends a buffer"}); err != nil {
+		return err
+	}
+	defer bindBufs(env, raw, bufs)()
+	return c.scan(body, env, taken)
 }
 
 // storeTarget refuses a store into a value that is not a live buffer — S in

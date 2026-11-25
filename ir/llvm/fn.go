@@ -8,6 +8,7 @@ import (
 	"oroboros/core"
 	"oroboros/emit"
 	"oroboros/ir"
+	"oroboros/ir/plan"
 )
 
 // A λ THE HOST APPLIES DURING A CALL IS CLOSURE-CONVERTED (ADR 0143 item 6;
@@ -38,6 +39,25 @@ func (p *printer) fnOutline(s *ir.Stmt) {
 	}
 	d, _, _ := p.tg.CallbackDecl(q)
 	caps := p.captures(body)
+	// A LENDING VARIANT'S λ (plan.LentFn): the buffer it is lent is no C
+	// parameter but a capture, its pointer in E like any value the region
+	// reads, and the region's last parameter is that capture (plan.Alias);
+	// its exits return the claim's own result, the buffer's version dropped
+	lent := plan.LentFn(s)
+	ps := body.Params
+	if lent {
+		ps = ps[:len(ps)-1]
+		d.Result = emit.UnlentResult(d.Result)
+		in := false
+		for _, v := range caps {
+			if p.pl.Res(v) == p.pl.Res(s.Args[0]) {
+				in = true
+			}
+		}
+		if !in {
+			caps = append(caps, s.Args[0])
+		}
+	}
 	p.fns++
 	name := fmt.Sprintf("%s~fn%d", p.f.Name, p.fns)
 	env := "null"
@@ -71,7 +91,7 @@ func (p *printer) fnOutline(s *ir.Stmt) {
 	fc := *p.f
 	fc.Results = []string{d.Result}
 	sub := &printer{tg: p.tg, f: &fc, pl: p.pl, slots: map[ir.V]string{}, names: map[ir.V]string{},
-		dbl: p.dbl, wideNow: map[ir.V]bool{}, adder: p.adder, absorbed: p.absorbed, own: p.own}
+		dbl: p.dbl, wideNow: map[ir.V]bool{}, adder: p.adder, absorbed: p.absorbed, own: p.own, lentRet: lent}
 	envp := "%ctx"
 	if !info.Ctx {
 		envp = "%envp"
@@ -82,7 +102,7 @@ func (p *printer) fnOutline(s *ir.Stmt) {
 	}
 	// A PARAMETER IN S₃₂ is the word at the boundary and an i32 inside it,
 	// narrowed once at entry, as a function's is (ADR 0127)
-	for _, v := range body.Params {
+	for _, v := range ps {
 		if sub.s32(v) {
 			n := fmt.Sprintf("%%v%d.n", v)
 			sub.line("%s = trunc i64 %%v%d to i32", n, v)
@@ -100,7 +120,7 @@ func (p *printer) fnOutline(s *ir.Stmt) {
 		return
 	}
 	var params []string
-	for _, v := range body.Params {
+	for _, v := range ps {
 		params = append(params, fmt.Sprintf("%s %%v%d", p.llty(p.f.Types[v]), v))
 	}
 	if info.Ctx {

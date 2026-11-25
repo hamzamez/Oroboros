@@ -417,6 +417,11 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 			case OCall:
 				p := tg.Prims[s.Name]
 				for j, a := range s.Args {
+					// a lending variant's buffer is the λ's, its type the
+					// operand's own: `buffer any` demands nothing (lend.go)
+					if p.LendOf != "" && j == p.LendArg {
+						continue
+					}
 					if j < len(p.Args) {
 						demands = append(demands, struct {
 							v  V
@@ -425,6 +430,17 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 					}
 				}
 				switch {
+				case p.LendOf != "" && p.LendArg < len(s.Args) && len(s.Res) > 0:
+					// b′ is the lent buffer's last version, of its type; the
+					// host's own results follow it
+					eq(s.Res[0], s.Args[p.LendArg])
+					for j := 1; j < len(s.Res) && j < len(p.Results); j++ {
+						is(s.Res[j], p.Results[j])
+					}
+					// a host statement's value is its argument 0, as before
+					if p.Kind == "stmt" && len(s.Res) > 1 && len(s.Args) > 0 {
+						eq(s.Res[1], s.Args[0])
+					}
 				case p.Kind == "stmt" && len(s.Args) > 0:
 					eq(s.Res[0], s.Args[0]) // a statement's value is argument 0
 				case len(p.Results) >= 2:
@@ -435,6 +451,12 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 					}
 				case len(s.Res) == 1:
 					is(s.Res[0], p.Result)
+				}
+			case OFn:
+				// a lending variant's λ: its last parameter is the lent
+				// buffer, of the operand's type (lend.go)
+				if len(s.Args) == 1 && len(s.Sub) == 1 && len(s.Sub[0].Params) > 0 {
+					eq(s.Sub[0].Params[len(s.Sub[0].Params)-1], s.Args[0])
 				}
 			case OIndex:
 				u.unify(node[s.Res[0]], elem(s.Args[0]))
@@ -778,8 +800,17 @@ func buffers(tg *emit.Target, f *Func) []bool {
 				case OSet, OInsert:
 					set(s.Res[0], true)
 				case OCall:
-					if len(s.Args) > 0 && len(s.Res) == 1 {
+					if p := tg.Prims[s.Name]; p.LendOf != "" && p.LendArg < len(s.Args) && len(s.Res) > 0 {
+						// b′, the lent buffer's last version, is the buffer
+						// still, in the scope that lent it (lend.go)
+						set(s.Res[0], b[s.Args[p.LendArg]])
+					} else if len(s.Args) > 0 && len(s.Res) == 1 {
 						set(s.Res[0], b[s.Args[0]] && tg.Prims[s.Name].Kind == "stmt")
+					}
+				case OFn:
+					// a lent region's parameter is the buffer, lent (lend.go)
+					if len(s.Args) == 1 && len(s.Sub[0].Params) > 0 {
+						set(s.Sub[0].Params[len(s.Sub[0].Params)-1], b[s.Args[0]])
 					}
 				case OThe:
 					set(s.Res[0], b[s.Args[0]])

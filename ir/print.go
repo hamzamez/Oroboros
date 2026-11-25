@@ -252,8 +252,13 @@ func (pr *printer) op(s *Stmt) []string {
 	case OBuild, OBuildMap, OTabulate:
 		return wrap("("+name+pr.store(s)+" "+pr.vs(s.Args), pr.region(s.Sub[0]))
 	case OFn:
-		// a λ during a call, (fn τ REGION): its callback type, then its body
-		return wrap("(fn "+TypeText(s.Type), pr.region(s.Sub[0]))
+		// a λ during a call, (fn τ REGION): its callback type, then its body;
+		// a lending variant's, (fn τ %b REGION), the buffer it is lent first
+		head := "(fn " + TypeText(s.Type)
+		if len(s.Args) > 0 {
+			head += " " + pr.vs(s.Args)
+		}
+		return wrap(head, pr.region(s.Sub[0]))
 	}
 	if s.Op == OArray && len(s.Store) > 0 {
 		return []string{"(" + name + pr.store(s) + " " + pr.vs(s.Args) + ")"}

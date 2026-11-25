@@ -604,6 +604,48 @@ Four comparisons: the three equal pairs, then (1, 2), where it stopped. The guar
 there for the reason a loop of unknown length needs one. The host promises no bound on how
 many times it calls, so `k + 1` is proven inside the word only under `k < 1000000`.
 
+A buffer is threaded the same way. JavaScript's `forEach` calls its function on each element
+"in ascending order", so the function may count into a table of the program's:
+
+<!-- file docs/book/code/hosts/histogram-js.oro -->
+```go
+use io
+use js/Array
+
+fn histogram(t ∈ Array(Int)) {
+    var h := array { 0 : _ ∈ 0..15 }
+    Array.forEach(t, fn(x) {
+        if 0 <= x && x < 16 {
+            c = h[x]
+            if c < 1000000 { h[x] := c + 1 }
+        }
+    })
+    h
+}
+
+export fn main() {
+    h = histogram(alloc(array { 3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5 }))
+    io.print_int(h[1])
+    io.print_int(h[5])
+    io.print_int(h[7])
+}
+```
+
+<!-- run js docs/book/code/hosts/histogram-js.oro -->
+```
+2
+3
+0
+```
+
+The compiler reads the call as a loop over the host's calls, with the table as its variable:
+each call takes the table as the last one left it and hands it on. So what is known after
+`forEach` is what every call keeps, here each count in 0 to 1000000, and that is how the table
+is stored, a `Uint32Array`. The emitted function closes over the table and writes it in place,
+as a person would write it; nothing is copied. The count is read once, `c = h[x]`, so the guard
+bounds the value that is stored: the compiler relates a name to a test on it, and two reads of
+`h[x]` are two values to it.
+
 The same λ is written for any host that takes one. JavaScript's `every` and the JVM's `allMatch`
 are both ∀ over a table, each declared with its own claim, and each prints the λ as its host's own
 function value, an arrow function and a lambda:

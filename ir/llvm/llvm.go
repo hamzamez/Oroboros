@@ -182,6 +182,8 @@ func cbytes(s string) string {
 }
 
 type printer struct {
+	// lentRet: printing a lent λ's exits, which drop the buffer's version
+	lentRet bool
 	tg      *emit.Target
 	f       *ir.Func
 	pl      *plan.Plan
@@ -550,6 +552,11 @@ func (p *printer) retType() string {
 }
 
 func (p *printer) ret(args []ir.V) {
+	// A LENT λ'S EXIT hands the buffer's version back first, the caller's
+	// table written in place through E (plan.LentFn): it returns the rest
+	if p.lentRet && len(args) > 0 {
+		args = args[1:]
+	}
 	switch len(args) {
 	case 0:
 		p.line("ret void")
@@ -1163,6 +1170,11 @@ func (p *printer) hi(v ir.V) float64 {
 }
 
 func (p *printer) call(s *ir.Stmt) {
+	// a lending variant is its host's own call (plan.HostCall): its C
+	// function's prototype, the lent table reached through E, never passed
+	if h := plan.HostCall(p.tg, s); h.Name != s.Name {
+		s = &h
+	}
 	q, ok := p.tg.Prims[s.Name]
 	if !ok || (q.Kind != "expr" && q.Kind != "stmt") {
 		p.fail("(call %s) has no template on target %s", s.Name, p.tg.Name)

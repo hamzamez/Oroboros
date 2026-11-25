@@ -795,7 +795,7 @@ var sigma = map[Op][2]int{
 	OThe: {1, 1}, ORequire: {1, 0},
 	ORestrict: {2, 1}, OAssume: {1, 0}, OZero: {0, 1},
 	OCellRef: {-1, 1}, OCellFresh: {0, 1}, OCellGet: {1, 1}, OStorage: {1, 1},
-	OFn: {0, 1}, OCellSet: {2, 0},
+	OFn: {-1, 1}, OCellSet: {2, 0},
 }
 
 var subs = map[Op]int{OIf: 2, OLoop: 1, OBuild: 1, OBuildMap: 1, OTabulate: 1, OFn: 1}
@@ -832,6 +832,15 @@ func (v *verifier) stmt(s *Stmt) {
 				v.add("W4: %s has %d results, bound to %d", s.Name, want, len(s.Res))
 			}
 			for j, a := range s.Args {
+				// A LENDING VARIANT'S BUFFER (emit/lend.go) is the λ's, declared
+				// `buffer any`: its type is checked as one with b′, which is
+				// its last version, and with the region's parameter (fnRegion)
+				if p.LendOf != "" && j == p.LendArg {
+					if len(s.Res) > 0 && v.f.Types[s.Res[0]] != v.f.Types[a] {
+						v.add("W5: %s's b′ %%%d is %s, and the buffer it lends %%%d is %s", s.Name, s.Res[0], v.f.Types[s.Res[0]], a, v.f.Types[a])
+					}
+					continue
+				}
 				if j < len(p.Args) {
 					v.flowDeclared(a, p.Args[j], fmt.Sprintf("%s's argument %d", s.Name, j+1))
 				}
@@ -1117,18 +1126,36 @@ func isWordRep(sort string) bool { return sort == "int" || sort == "u64" }
 // leave, as a loop's body is.
 func (v *verifier) fnRegion(s *Stmt, where string) {
 	q := strings.TrimPrefix(s.Type, core.CallbackPrefix)
-	d, _, ok := v.tg.CallbackDecl(q)
+	d, cs, ok := v.tg.CallbackDecl(q)
 	if !strings.HasPrefix(s.Type, core.CallbackPrefix) || !ok {
 		v.add("W4: %s's type %s is no callback type", where, s.Type)
 		return
 	}
+	// A LENDING VARIANT'S λ (emit/lend.go) takes the lent buffer as its one
+	// operand and its last parameter, and each exit hands its version back
+	// first, then the claim's own result if it has one; any other takes none
+	operands, yields := 0, 1
+	if cs.Lent {
+		operands = 1
+		if strings.HasPrefix(d.Result, "prod(") {
+			yields = 2
+		}
+	}
+	if len(s.Args) != operands {
+		v.add("W4: %s of %s takes %d operand(s), given %d", where, q, operands, len(s.Args))
+	}
 	body := s.Sub[0]
+	if operands == 1 && len(s.Args) == 1 && len(body.Params) > 0 {
+		if lp := body.Params[len(body.Params)-1]; v.f.Types[lp] != v.f.Types[s.Args[0]] {
+			v.add("W5: %s's lent parameter %%%d is %s, and the buffer it is lent %%%d is %s", where, lp, v.f.Types[lp], s.Args[0], v.f.Types[s.Args[0]])
+		}
+	}
 	if len(body.Params) != len(d.Params) {
 		v.add("W4: %s's region has %d parameters, and %s has %d", where, len(body.Params), q, len(d.Params))
 	}
 	for _, exit := range v.region(body, ctx{kind: kScope}) {
-		if len(exit) != 1 {
-			v.add("W4: %s's region yields %d values, not 1", where, len(exit))
+		if len(exit) != yields {
+			v.add("W4: %s's region yields %d values, not %d", where, len(exit), yields)
 		}
 	}
 }

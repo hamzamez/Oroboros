@@ -44,6 +44,8 @@ func Func(tg *emit.Target, f *ir.Func) (string, error) {
 }
 
 type printer struct {
+	// lentRet: printing a lent λ's exits, which drop the buffer's version
+	lentRet bool
 	tg      *emit.Target
 	f       *ir.Func
 	pl      *plan.Plan
@@ -183,6 +185,11 @@ func (p *printer) tailLoop() *ir.Stmt {
 
 // ret is the return of the function's results.
 func (p *printer) ret(vs []ir.V) {
+	// A LENT λ'S EXIT hands the buffer's version back first, which is the
+	// caller's variable written in place: the arrow returns what follows it
+	if p.lentRet && len(vs) > 0 {
+		vs = vs[1:]
+	}
 	if len(vs) == 1 && len(p.f.Results) == 1 && p.f.Results[0] == "prod()" {
 		p.line("return;") // the unit's value: a callback whose host ignores it
 		return
@@ -451,6 +458,10 @@ func (p *printer) stmt(s *ir.Stmt) {
 }
 
 func (p *printer) call(s *ir.Stmt) {
+	// a lending variant is its host's own call (plan.HostCall)
+	if h := plan.HostCall(p.tg, s); h.Name != s.Name {
+		s = &h
+	}
 	q, ok := p.tg.Prims[s.Name]
 	if !ok {
 		p.fail("%s is not a primitive of target %s", s.Name, p.tg.Name)
@@ -746,23 +757,32 @@ func FromFunc(tg *emit.Target, f *ir.Func) (string, error) {
 // function's variables, which the arrow reads in place.
 func (p *printer) fnLit(s *ir.Stmt) {
 	body := s.Sub[0]
-	params := make([]string, len(body.Params))
-	for j, q := range body.Params {
+	ps := body.Params
+	lent := plan.LentFn(s)
+	if lent {
+		ps = ps[:len(ps)-1] // the lent buffer: the caller's variable (plan.Alias)
+	}
+	params := make([]string, len(ps))
+	for j, q := range ps {
 		params[j] = p.name(q)
 	}
 	p.line("const %s = (%s) => {", p.name(s.Res[0]), strings.Join(params, ", "))
 	p.ind++
-	savedTo, savedTail, savedF := p.yieldTo, p.tailOp, p.f
+	savedTo, savedTail, savedF, savedLent := p.yieldTo, p.tailOp, p.f, p.lentRet
 	p.yieldTo, p.tailOp = nil, nil
 	// the λ's own exits return from the arrow: a function of one result
 	fc := *p.f
 	fc.Body = body
 	if d, _, ok := p.tg.CallbackDecl(strings.TrimPrefix(s.Type, core.CallbackPrefix)); ok {
 		fc.Results = []string{d.Result}
+		if lent {
+			fc.Results = []string{plan.UnlentResult(d.Result)}
+		}
 	}
 	p.f = &fc
+	p.lentRet = lent
 	p.region(body, nil, true)
-	p.yieldTo, p.tailOp, p.f = savedTo, savedTail, savedF
+	p.yieldTo, p.tailOp, p.f, p.lentRet = savedTo, savedTail, savedF, savedLent
 	p.ind--
 	p.line("};")
 }

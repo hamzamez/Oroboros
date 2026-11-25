@@ -8,7 +8,9 @@ Built 2026-11-20 on every target ([callbacks](../../gauntlet/results/callbacks-2
 Go a pure λ and a cell threaded under `ordered`; on windows closure conversion into the context
 word and the slot; on JavaScript an arrow function and on the JVM a lambda; with the evidence
 check. A written cell is threaded on Go only, the one target with an `ordered` host, and refused
-explicitly elsewhere.
+explicitly elsewhere. Since: a written cell on every target (callbacks-written-2026-11-20); a buffer
+only read, under any host (bufread-2026-11-25); a buffer written, under an ordered host, lent to the
+call by its lending variant (ADR 0171, lendbuf-2026-11-25).
 
 ## Context
 

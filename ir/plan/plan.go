@@ -59,8 +59,21 @@ func New(tg *emit.Target, f *ir.Func) *Plan {
 			case ir.OSet, ir.OInsert:
 				p.Alias[s.Res[0]] = s.Args[0]
 			case ir.OCall:
-				if tg.Prims[s.Name].Kind == "stmt" && len(s.Args) > 0 {
+				// A LENDING VARIANT'S b′ is its lent buffer (emit/lend.go): the
+				// stores were in place, so the version is the same variable
+				if q := tg.Prims[s.Name]; q.LendOf != "" && q.LendArg < len(s.Args) && len(s.Res) > 0 {
+					p.Alias[s.Res[0]] = s.Args[q.LendArg]
+					if q.Kind == "stmt" && len(s.Res) > 1 && len(s.Args) > 0 {
+						p.Alias[s.Res[1]] = s.Args[0] // the statement's value
+					}
+				} else if q.Kind == "stmt" && len(s.Args) > 0 {
 					p.Alias[s.Res[0]] = s.Args[0]
+				}
+			case ir.OFn:
+				// and its λ's last parameter is the buffer it is lent, which
+				// the host never passes: the caller's variable, closed over
+				if LentFn(s) {
+					p.Alias[s.Sub[0].Params[len(s.Sub[0].Params)-1]] = s.Args[0]
 				}
 			}
 		}
@@ -68,6 +81,32 @@ func New(tg *emit.Target, f *ir.Func) *Plan {
 	p.Spell = Spellings(tg)
 	p.CountUses()
 	return p
+}
+
+// LentFn says s is a lending variant's λ (emit/lend.go): its operand the
+// buffer the call lends, its last parameter that buffer, each exit handing its
+// version back first. A printer prints the claim's own parameters, the last
+// one the caller's variable (Alias), and returns what follows the version.
+func LentFn(s *ir.Stmt) bool {
+	return s.Op == ir.OFn && len(s.Args) == 1 && len(s.Sub) == 1 && len(s.Sub[0].Params) > 0
+}
+
+// UnlentResult is a lending claim's own result (emit.UnlentResult).
+func UnlentResult(r string) string { return emit.UnlentResult(r) }
+
+// HostCall is a lending variant's call as its host makes it: the operation
+// it derives from, its arguments without the lent buffer, its results without
+// b′, which is the buffer itself (Alias). Any other call is itself.
+func HostCall(tg *emit.Target, s *ir.Stmt) ir.Stmt {
+	q, ok := tg.Prims[s.Name]
+	if !ok || q.LendOf == "" || q.LendArg >= len(s.Args) || len(s.Res) == 0 {
+		return *s
+	}
+	h := *s
+	h.Name = q.LendOf
+	h.Args = append(append([]ir.V(nil), s.Args[:q.LendArg]...), s.Args[q.LendArg+1:]...)
+	h.Res = append([]ir.V(nil), s.Res[1:]...)
+	return h
 }
 
 // Res is a value's representative.
@@ -248,7 +287,7 @@ func (p *Plan) CountUses() {
 		}
 		gate := func(vs, res []ir.V) {
 			for j, v := range vs {
-				if v >= 0 && (res == nil || j < len(res) && prev[p.Res(res[j])] > 0) {
+				if v >= 0 && (res == nil || j < len(res) && res[j] >= 0 && prev[p.Res(res[j])] > 0) {
 					p.Uses[p.Res(v)]++
 				}
 			}
@@ -267,6 +306,20 @@ func (p *Plan) CountUses() {
 						region(sub, nil, s.Res)
 					case ir.OTabulate:
 						region(sub, nil, breakRes) // its yield is stored, always read
+					case ir.OFn:
+						// A LENT λ'S EXITS (LentFn): the buffer's version first,
+						// which the printer drops, the λ's result after it,
+						// live with the λ itself
+						if LentFn(s) {
+							res := make([]ir.V, 8)
+							res[0] = -1
+							for j := 1; j < len(res); j++ {
+								res[j] = s.Res[0]
+							}
+							region(sub, res, breakRes)
+							continue
+						}
+						region(sub, s.Res, breakRes)
 					default:
 						region(sub, s.Res, breakRes)
 					}

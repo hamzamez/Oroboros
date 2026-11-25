@@ -277,6 +277,47 @@ func Refine(tgt *Target, what string, sig *core.Sig, t *core.Term) ([]string, er
 	return r.notes, nil
 }
 
+// lendCall walks a call of a lending variant (lend.go): its arguments, the λ
+// at its callback parameter with its last parameter, the lent buffer, of the
+// lent operand's length, since every store is len-preserving (len ∘ set = len
+// ∘ π₁, the store law), so a store into it owes the operand's domain. done is
+// false for any other term.
+func (r *refiner) lendCall(t *core.Term, f *facts) (bool, error) {
+	if t.Kind != core.KApp || len(t.Kids) == 0 || t.Kids[0].Kind != core.KName {
+		return false, nil
+	}
+	p, ok := r.tgt.Prims[t.Kids[0].Name]
+	if !ok || p.LendOf == "" || p.LendArg+1 >= len(t.Kids) {
+		return false, nil
+	}
+	lent := t.Kids[p.LendArg+1]
+	for i, a := range t.Kids[1:] {
+		if a.Kind != core.KFn || i >= len(p.Args) || !strings.HasPrefix(p.Args[i], CallbackPrefix) || len(a.Params) == 0 {
+			if err := r.walk(a, f); err != nil {
+				return true, err
+			}
+			continue
+		}
+		g := f
+		if !PlantLentLengthDropped {
+			g = f.clone()
+			r.assumeLength(g, a.Params[len(a.Params)-1], lent)
+		}
+		for _, n := range a.Params {
+			r.markName(n)
+		}
+		if err := r.walk(a.Body(), g); err != nil {
+			return true, err
+		}
+	}
+	return true, nil
+}
+
+// PlantLentLengthDropped gives the lent buffer no length, in the λ and after
+// the call: TestABufferWrittenInAnOrderedHost must see the histogram's store
+// refused again, its domain unknown.
+var PlantLentLengthDropped bool
+
 // tableSetFormula is the formula of t ∈ Array(S), S an integer range with at
 // least one end: ∀ k ∈ 0..len(t) − 1 : lo <= t(k) && t(k) <= hi, each
 // unbounded end's conjunct left out. Nil for any other set, a table of tables
@@ -569,6 +610,9 @@ func (r *refiner) walk(t *core.Term, f *facts) error {
 	if core.IsRequire(t) || core.IsRequireWhere(t) {
 		return r.requireMark(t, f)
 	}
+	if done, err := r.lendCall(t, f); done {
+		return err
+	}
 	op := t.Op()
 	// A TABLE WRITTEN AS ITS GRAPH, INDEXED: ((array e…) i) is an indexing,
 	// whatever the table's spelling, so its domain condition 0 ≤ i < len is
@@ -627,6 +671,11 @@ func (r *refiner) walk(t *core.Term, f *facts) error {
 				return err
 			}
 			g := r.hostCallFacts(pr, args, k, f)
+			// A LENT BUFFER'S VERSION AFTER THE CALL has its length (lend.go):
+			// every store the λ made is len-preserving, len ∘ set = len ∘ π₁
+			if pr.LendOf != "" && pr.LendArg < len(args) && len(k.Params) > 0 && !PlantLentLengthDropped {
+				r.assumeLength(g, k.Params[0], args[pr.LendArg])
+			}
 			for _, n := range k.Params {
 				r.markName(n)
 			}

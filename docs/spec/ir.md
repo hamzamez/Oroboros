@@ -103,6 +103,7 @@ central.
 | `build` | 1 → m | no | 1 | a scope with one fresh zero-filled buffer (ADR 0018, 0031) |
 | `build-map` | 1 → m | no | 1 | a scope with one fresh empty map buffer, of a capacity |
 | `tabulate` | 1 → 1 | as its body | 1 | the table `Fin n → V` given by its rule: `alloc (table n f)` |
+| `fn τ` | 0 or 1 → 1 | yes | 1 | a λ the host applies during one call (ADR 0143), of callback type τ, its value second-class (W16): used once, as that call's argument. With an operand, `(fn τ %b REGION)`, a lending variant's λ (ADR 0171): its region's last parameter is the lent buffer %b, each exit hands that buffer's version first, and the call's first result b′ is its last version, one type with %b (W4, W5) |
 | `the τ` | 1 → 1 | yes | | ascription: the identity on ⟦τ⟧ (IR_A only, §7) |
 | `require` | 1 → 0 | yes | | an obligation: no runtime meaning (IR_A only, §7) |
 | `assume` | 1 → 0 | yes | | an assumption, the dual of `require`: `if c then skip else ⊥`. An export's `where` (ADR 0028). No runtime code; an analysis may use c after it |
@@ -1213,9 +1214,6 @@ programs with one text print to one file.
   without a measurement after the host's own passes.
 - **One analysis engine, or domains in a fixed order with reduction** (research §5). This
   specification fixes what a domain is a model *of*, and leaves the engine open.
-- **Host callbacks** (callbacks.md, tier 1). They would add a `call` owning a region: the host's
-  lambda, printed in the host's syntax. They are not built, and the operation is reserved rather than
-  specified.
 - **The retired portable layer's kinds** (`loop`, `loop2`, `build` as a vector constructor). They
   stay on the old path with the old benchmarks and never reach L.
 - **What stays on terms**: `FlattenProducts`, which rewrites a residual's products before lowering.

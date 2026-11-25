@@ -95,7 +95,12 @@ func checkOrdered(tg *emit.Target, rows map[string]markerRow, doc func(string) (
 	var errs []string
 	declared := map[string]bool{}
 	var names []string
-	for n := range tg.Prims {
+	for n, p := range tg.Prims {
+		// a lending variant's promises are its operation's, derived from it
+		// (emit/lend.go): its operation is checked in its place
+		if p.LendOf != "" {
+			continue
+		}
 		names = append(names, n)
 	}
 	sort.Strings(names)
@@ -257,7 +262,10 @@ func checkMarkers(tgs []*emit.Target, rows []evidenceRow, src func(string) (stri
 	declared := map[string]bool{} // decl + "\x00" + marker
 	for _, tg := range tgs {
 		var names []string
-		for n := range tg.Prims {
+		for n, p := range tg.Prims {
+			if p.LendOf != "" {
+				continue // a lending variant: its operation's sentence (emit/lend.go)
+			}
 			names = append(names, n)
 		}
 		sort.Strings(names)

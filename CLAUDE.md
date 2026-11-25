@@ -277,8 +277,10 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
    [elemclaim](gauntlet/results/elemclaim-2026-11-25.md)); ~~step 2, ADR 0144 for a buffer~~ done
    ([eachbuf](gauntlet/results/eachbuf-2026-11-25.md)): `examples/callbacks/csort.oro`, finding 137
    on windows' `build` open; ~~step 3, a buffer only read under any host~~ done
-   ([bufread](gauntlet/results/bufread-2026-11-25.md)); next step 4, B, a buffer written in a λ
-   under an `ordered` host;
+   ([bufread](gauntlet/results/bufread-2026-11-25.md)); ~~step 4, B, a buffer written in a λ
+   under an `ordered` host~~ done (ADR 0171, [lendbuf](gauntlet/results/lendbuf-2026-11-25.md)):
+   the call a borrow of its lending variant F#lend, b′ the region's fixpoint, a host cell beside it
+   the product state B × C, on every target; next step 5, `calls 0..len(a)` and `elems(a)`;
 4. **the logic, stages 4–6**: congruence closure and the combination, with a comparator's law
    through a host's sort, one answer on every target; `spec` and recursive `lemma` (L3, L4), with a
    table's sum proven by induction; `-checked` running a bounded ∀ as a loop (L6);
@@ -357,7 +359,8 @@ ADR 0135, 0139, the pairs, windows32's tier, 0138, 0137; ADR 0140 and 0141 built
   JavaScript's variable, the JVM's final holder, 1.6–1.7× a loop and the static slot rejected as a
   race, LLVM's alloca reached through E), every marker's host sentence kept and checked both ways; a
   definition of the program's applied to a λ that writes a cell expanded before the state translation
-  (ADR 0144). Not built: a buffer written in the λ (T1-4, refused by R3; its design in the result).
+  (ADR 0144). A buffer written in the λ (T1-4) built since (ADR 0171), and one only read under
+  any host (bufread-2026-11-25).
   For hamza: the middle strength's word (each element once, no order: a bag's commutative monoid,
   formers-research §5), a law a callback obeys (a comparator's strict weak order, a lemma), a
   function a host returns (ADR 0053 item 5, a host type with application). A callback on another
@@ -1092,6 +1095,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A buffer holding a C string is one: e_B(b) = b[0, μ(b)) at the address a string's bytes cross at, so a C-string parameter takes a byte table owing ∃ i ∈ 0..len(b)−1 : b[i] == 0, a derived variant chosen by the argument's sort; the logic Skolemizes a hypothesis's positive ∃ and proves an ∃ goal by a witness; a host `ensure` on an `inout` struct's field, assumed at its read; an impure C result in its C type's set; amends 0091 | [0168](docs/decisions/0168-a-buffer-holding-a-c-string-is-one.md) |
 | An import library is a function of the program: one `.def` per DLL the module's `declare dllimport` lines name, each symbol's DLL its declaration's `lib`, decorated F@N on i686 by its parameters' stack bytes, made by `llvm-dlltool`; a windows build reads nothing installed but LLVM | [0169](docs/decisions/0169-an-import-library-is-a-function-of-the-program.md) |
 | A table's set is a formula: t ∈ Array(lo..hi) is ∀ k ∈ 0..len(t) − 1 : lo <= t(k) <= hi, assumed at a definition's root (a literal's set its entries' hull) and owed at a call as a where-mark beside ADR 0154's typing mark, decided by the IR's element intervals (on the flattened residual where only that lowers), then by the logic; amends 0154 | [0170](docs/decisions/0170-a-tables-set-is-a-formula-at-a-call-and-in-a-body.md) |
+| A buffer written in an ordered host's λ is lent to the call: a derived lending variant F#lend (the buffer `buffer any`, its claim taking and handing back the buffer), S threading it as a borrow; on the IR the `fn`'s operand the buffer, its region's last parameter, b′ the call's own value, the region's fixpoint; printed closing over the caller's table; a host cell beside it the product state B × C | [0171](docs/decisions/0171-a-buffer-written-in-an-ordered-hosts-lambda-is-lent-to-the-call.md) |
 
 ## Build commands
 

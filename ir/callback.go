@@ -125,13 +125,21 @@ func callbackSig(tg *emit.Target, q string, cs emit.CallbackSig, d core.Callback
 		return info, fmt.Errorf("%s has no C signature: its header states `repr %s c(…) stdcall|cdecl` (llvm.md §6c)",
 			core.ShowSet(q), core.ShowSet(q))
 	}
+	// A LENDING CLAIM'S C SIGNATURE is its claim's (emit/lend.go): the lent
+	// buffer is no C parameter, the caller's table reached through E, and the
+	// C result is the claim's own, beneath the buffer's version
+	params := cs.Params
+	if cs.Lent && len(params) > 0 {
+		params = params[:len(params)-1]
+		d.Result = emit.UnlentResult(d.Result)
+	}
 	ctxs := 0
 	for _, o := range cs.Order {
 		if o == "ctx" {
 			ctxs++
 		}
 	}
-	if len(cs.Order)-ctxs != len(cs.Params) || ctxs > 1 {
+	if len(cs.Order)-ctxs != len(params) || ctxs > 1 {
 		return info, fmt.Errorf("%s's C signature lists %d parameter(s), and its claim %d", core.ShowSet(q), len(cs.Order), len(cs.Params))
 	}
 	seen := map[int]bool{}
@@ -140,12 +148,12 @@ func callbackSig(tg *emit.Target, q string, cs emit.CallbackSig, d core.Callback
 		// ABI-identical to the LPARAM or void* C declares on both triples
 		if o == "ctx" {
 			info.Ctx = true
-			info.Order = append(info.Order, len(cs.Params))
+			info.Order = append(info.Order, len(params))
 			info.CParams = append(info.CParams, CScalar{"ptr", false})
 			continue
 		}
 		i := -1
-		for j, p := range cs.Params {
+		for j, p := range params {
 			if p == o {
 				i = j
 			}

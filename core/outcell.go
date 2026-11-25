@@ -229,45 +229,10 @@ func (c *cellTr) translateCall(call *Term, d CellDecl, k *Term, inLoop bool, car
 			kids = append(kids, a)
 			continue
 		}
-		st, rec := d.structAt(i)
+		st, _ := d.structAt(i)
 		switch {
-		case a.Kind == KName && c.isCell(a.Name) && st != "":
-			// A STRUCT'S CELL IS A REFERENCE TO ITS LEAVES (llvm.md §6b): the
-			// region the printer lays out, written with the record's leaves in
-			// canonical order, and read back leaf by leaf.
-			ref := []*Term{Name(RefName), Str(st)}
-			for j, lf := range recordLeaves("", rec, nil) {
-				v := lf.read(a)
-				switch {
-				case OptionElem(lf.ty) != "":
-					v = c.optionSection(v, lf)
-				case IsCStringList(lf.ty):
-					v = c.cstringList(v, lf)
-				case ArrayElem(lf.ty) != "" && !PlantTableFieldUncopied:
-					v = c.tableCopy(v, lf, d.lenAt(i, j))
-				}
-				ref = append(ref, v)
-			}
-			kids = append(kids, &Term{Kind: KApp, Kids: ref})
-			cellAt, cellNames = append(cellAt, i), append(cellNames, a.Name)
 		case a.Kind == KName && c.isCell(a.Name):
-			// A SCALAR CELL AT A HOST'S CELL OF SET T (ADR 0048, 0126): the host
-			// reads the value and writes one back, so the cell fits iff its value
-			// is in T at the call, a claim decided as any is, and T is within the
-			// cell's own set, which a cell's ℤ always holds. The reference is to a
-			// fresh copy of the claimed value, a cell of T.
-			// Written (#ref "T" v), as a struct's cell names its set: a word's
-			// ascription is erased before lowering, and the reference's set is
-			// what a read after the call is known to hold.
-			ref := App(Name(RefName), a)
-			if ty := d.setAt(i); ty != "" {
-				var v *Term = &Term{Kind: KApp, Kids: []*Term{Name(RequireName), Str(ClaimDef), Str(a.Name), Str(ty), a}}
-				if PlantCellSetUnclaimed {
-					v = a
-				}
-				ref = App(Name(RefName), Str(ty), v)
-			}
-			kids = append(kids, ref)
+			kids = append(kids, c.hostCellRef(d, i, a))
 			cellAt, cellNames = append(cellAt, i), append(cellNames, a.Name)
 		case isOut(a):
 			ty := TypeName(a.Kids[1])
@@ -317,11 +282,7 @@ func (c *cellTr) translateCall(call *Term, d CellDecl, k *Term, inLoop bool, car
 		deref := func(at []int) []*Term {
 			out := make([]*Term, len(at))
 			for j, i := range at {
-				if st, rec := d.structAt(i); st != "" {
-					out[j] = derefStruct(vs[i], rec, written[i], c.fresh)
-					continue
-				}
-				out[j] = App(Name(DerefName), vs[i])
+				out[j] = c.hostCellBack(d, i, vs[i], written[i])
 			}
 			return out
 		}
@@ -364,6 +325,56 @@ func (c *cellTr) translateCall(call *Term, d CellDecl, k *Term, inLoop bool, car
 		rest := after(c.tup(value), cellNames, cells)
 		return App(Fn([]string{y}, rest), call)
 	})
+}
+
+// hostCellRef is the argument a host's cell parameter i takes for the cell a in
+// scope: a struct's, a reference to its leaves; a scalar's, a reference to a
+// fresh copy of its claimed value. hostCellBack is the cell's value after the
+// call, read back through the reference r.
+func (c *cellTr) hostCellRef(d CellDecl, i int, a *Term) *Term {
+	if st, rec := d.structAt(i); st != "" {
+		// A STRUCT'S CELL IS A REFERENCE TO ITS LEAVES (llvm.md §6b): the
+		// region the printer lays out, written with the record's leaves in
+		// canonical order, and read back leaf by leaf.
+		ref := []*Term{Name(RefName), Str(st)}
+		for j, lf := range recordLeaves("", rec, nil) {
+			v := lf.read(a)
+			switch {
+			case OptionElem(lf.ty) != "":
+				v = c.optionSection(v, lf)
+			case IsCStringList(lf.ty):
+				v = c.cstringList(v, lf)
+			case ArrayElem(lf.ty) != "" && !PlantTableFieldUncopied:
+				v = c.tableCopy(v, lf, d.lenAt(i, j))
+			}
+			ref = append(ref, v)
+		}
+		return &Term{Kind: KApp, Kids: ref}
+	}
+	// A SCALAR CELL AT A HOST'S CELL OF SET T (ADR 0048, 0126): the host
+	// reads the value and writes one back, so the cell fits iff its value
+	// is in T at the call, a claim decided as any is, and T is within the
+	// cell's own set, which a cell's ℤ always holds. The reference is to a
+	// fresh copy of the claimed value, a cell of T.
+	// Written (#ref "T" v), as a struct's cell names its set: a word's
+	// ascription is erased before lowering, and the reference's set is
+	// what a read after the call is known to hold.
+	ref := App(Name(RefName), a)
+	if ty := d.setAt(i); ty != "" {
+		var v *Term = &Term{Kind: KApp, Kids: []*Term{Name(RequireName), Str(ClaimDef), Str(a.Name), Str(ty), a}}
+		if PlantCellSetUnclaimed {
+			v = a
+		}
+		ref = App(Name(RefName), Str(ty), v)
+	}
+	return ref
+}
+
+func (c *cellTr) hostCellBack(d CellDecl, i int, r, written *Term) *Term {
+	if st, rec := d.structAt(i); st != "" {
+		return derefStruct(r, rec, written, c.fresh)
+	}
+	return App(Name(DerefName), r)
 }
 
 // A TABLE FIELD IS A VALUE, COPIED WITH ITS STRUCT (ADR 0136 item 1, ADR

@@ -1634,10 +1634,10 @@ What maps do not do today, plainly:
 - **A function captures a cell or a buffer only where its caller is predictable.** A `fn` bound
   to a name cannot write the block's `var`; one handed straight to a definition can write a cell
   (15.2) or a buffer (15.3), and one handed to a platform that promises the order of its calls a
-  cell (chapter 18). One handed to any platform may read a buffer (18.6). A buffer written
-  through a platform's callback is not here yet. State is otherwise passed: a buffer is lent with `linear`, and a cell with
-  `inout`. (A window procedure, a function Windows calls back with each message, keeps its state
-  in a cell of the block around it. Chapter 19.)
+  cell or a buffer (18.6). One handed to any platform may read a buffer (18.6). State is
+  otherwise passed: a buffer is lent with `linear`, and a cell with `inout`. (A window
+  procedure, a function Windows calls back with each message, keeps its state in a cell of the
+  block around it. Chapter 19.)
 - **No growing.** A buffer's length is fixed where it is made (14.8). Appending to a table
   that grows is not in the language.
 - **One loop fills a buffer, or functions are lent it.** Today a buffer written by a loop

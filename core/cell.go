@@ -1466,6 +1466,15 @@ type CallbackArg struct {
 	Ordered bool
 }
 
+// LendSuffix names a host operation's lending variant (emit/lend.go): the
+// operation with one more argument, the buffer its λ writes, lent to the call.
+const LendSuffix = "#lend"
+
+// PlantBufferLendRefused lends no buffer to an ordered host's λ: the
+// histogram through forEach is refused as a closure again
+// (TestABufferWrittenInAnOrderedHost).
+var PlantBufferLendRefused bool
+
 // PlantCallbackCellOrderUnchecked threads a cell written under a host that
 // promises no order, Theorem D unchecked: strings.Map's count is then the
 // host's (TestACellWrittenInACallbackIsThreadedInTheHostsOrder).
@@ -1497,6 +1506,7 @@ func (c *cellTr) callbackCells(t *Term, cbs []CallbackArg) (*Term, bool, error) 
 		written bool
 	}
 	var uses []use
+	lent, lentAt := "", -1 // a buffer the λ writes, lent to the call, and its λ's argument
 	var bufs []string // each buffer read only, by its current name, in uses' order among places
 	seen := map[string]bool{}
 	ordered := map[int]bool{}
@@ -1514,7 +1524,19 @@ func (c *cellTr) callbackCells(t *Term, cbs []CallbackArg) (*Term, bool, error) 
 			// R3 admits it, under any host): x itself, substituted for its name
 			// in the λ, so the λ reads the value no store reaches during the call
 			if c.places[u] {
-				if writesBuffer(args[cb.Index], u) || PlantBufferReadRefused {
+				// A BUFFER THE λ WRITES under a host that promises its order is
+				// lent to the call (lend.go, callbacks-buffer-research §3.3):
+				// one per call, through the operation's lending variant
+				if writesBuffer(args[cb.Index], u) {
+					if cb.Ordered && lent == "" && !PlantBufferLendRefused {
+						if _, ok := c.borrows[t.Kids[0].Name+LendSuffix]; ok {
+							lent, lentAt = u, cb.Index
+							seen[u] = true
+						}
+					}
+					continue
+				}
+				if PlantBufferReadRefused {
 					continue
 				}
 				seen[u] = true
@@ -1533,7 +1555,7 @@ func (c *cellTr) callbackCells(t *Term, cbs []CallbackArg) (*Term, bool, error) 
 			uses = append(uses, use{u, w})
 		}
 	}
-	if len(uses) == 0 {
+	if len(uses) == 0 && lent == "" {
 		return nil, false, nil
 	}
 	kids := append([]*Term(nil), t.Kids...)
@@ -1558,6 +1580,22 @@ func (c *cellTr) callbackCells(t *Term, cbs []CallbackArg) (*Term, bool, error) 
 		}
 	}
 	c.n += len(uses)
+	// THE LENT BUFFER: the call is F#lend's, the place its last argument, and
+	// the λ λ_S, a borrow scope over a parameter of its own, p, the buffer
+	// written in it as p: fn(x̄, p) { (#borrow p (fn (p) body[b ↦ p])) }, whose
+	// value is p's last version, then the body's (core/place.go). The host's
+	// sequence threads it, Theorem T₁ with the state a table.
+	if lent != "" {
+		j := lentAt + 1
+		lam := kids[j]
+		c.n++
+		lp := fmt.Sprintf("#lp%d", c.n)
+		body := substFree(lam.Body(), lent, Name(lp))
+		kids[j] = Fn(append(append([]string(nil), lam.Params...), lp),
+			App(Name(BorrowName), Name(lp), Fn([]string{lp}, body)))
+		kids[0] = Name(kids[0].Name + LendSuffix)
+		kids = append(kids, Name(lent))
+	}
 	// EACH λ′ IS ITS OWN SCOPE NOW, the cells it binds its own: translated
 	// here, since a λ is otherwise passed on as it stands
 	for _, cb := range cbs {

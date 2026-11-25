@@ -51,6 +51,10 @@ type CallbackSig struct {
 	// Ordered that the activations are a sequence its documentation fixes.
 	Calls   string
 	Ordered bool
+	// Lent says the claim is a lending variant's (lend.go): its last parameter
+	// and its result's first component the buffer the call lends, which the
+	// host never passes; a printer binds it to the lent buffer.
+	Lent bool
 }
 
 // CallsAtMostOne reports whether the claim's count is at most one, which makes

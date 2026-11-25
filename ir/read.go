@@ -464,13 +464,19 @@ func (rd *reader) op(t *core.Term) (Stmt, error) {
 		s.Sub = []*Region{r}
 		return s, nil
 	case OFn:
-		if len(args) != 2 {
-			return s, fmt.Errorf("(fn τ REGION)")
+		if len(args) != 2 && len(args) != 3 {
+			return s, fmt.Errorf("(fn τ REGION) or (fn τ %%b REGION)")
 		}
 		if s.Type, err = typeOf(args[0]); err != nil {
 			return s, err
 		}
-		r, err := rd.region(args[1])
+		if len(args) == 3 {
+			// a lending variant's λ: the buffer it is lent (emit/lend.go)
+			if s.Args, err = rd.values(args[1:2]); err != nil {
+				return s, err
+			}
+		}
+		r, err := rd.region(args[len(args)-1])
 		if err != nil {
 			return s, err
 		}

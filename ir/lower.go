@@ -749,34 +749,7 @@ func (l *lowerer) value(t *core.Term, r *Region) []V {
 	// argument at that position, so a call's arguments stay its declaration's
 	// parameters, one for one. The value is second-class (W16): used once, by
 	// that call, which is where the region runs.
-	if cb := callbackParams(p); len(cb) > 0 {
-		vs := make([]V, len(args))
-		for i, a := range args {
-			if !cb[i] {
-				vs[i] = l.single(a, r)
-				continue
-			}
-			if a.Kind != core.KFn {
-				l.fail("a callback parameter takes a λ written at the call (ADR 0143), not %s", core.ShowTerm(l.named(a)))
-			}
-			// THE CLAIM'S SETS ARE THE HOST'S PROMISE (ADR 0053 item 4): each
-			// parameter is declared in its set, as an export's parameter is
-			// (ADR 0028), and nothing else bounds what the host passes.
-			d, _, ok := l.tg.CallbackDecl(strings.TrimPrefix(p.Args[i], core.CallbackPrefix))
-			if !ok || len(d.Params) != len(a.Params) {
-				l.fail("%s's callback %s takes %d parameter(s), and the λ %d", core.ShowName(op.Name), p.Args[i], len(d.Params), len(a.Params))
-			}
-			body := &Region{Params: l.freshN(len(a.Params))}
-			for j, q := range body.Params {
-				l.decl[q] = d.Params[j]
-			}
-			l.push(body.Params, a.Params)
-			l.tail(a.Closed(), body, false)
-			l.pop()
-			f := l.one(r, Stmt{Op: OFn, Type: p.Args[i], Sub: []*Region{body}, Src: l.named(a)})
-			l.decl[f] = p.Args[i]
-			vs[i] = f
-		}
+	if vs, ok := l.callbackArgs(r, op.Name, p, args); ok {
 		v := l.call(r, op.Name, p, vs)
 		r.Stmts[len(r.Stmts)-1].Src = l.named(t)
 		return []V{v}
@@ -873,6 +846,70 @@ func (l *lowerer) threadedCall(r *Region, name string, p emit.Prim, args []V) []
 	return out
 }
 
+// callbackArgs lowers the arguments of a call of p with a callback parameter
+// (ADR 0143): each λ there an `fn` statement, its region the λ's body, its
+// parameters the λ's, its yield the λ's result, and its free values the
+// caller's, read in place. Its value, of the callback type, is the call's
+// argument at that position, so a call's arguments stay its declaration's
+// parameters, one for one. The value is second-class (W16): used once, by
+// that call, which is where the region runs. ok is false for a p with no
+// callback parameter.
+//
+// A LENDING VARIANT'S λ (emit/lend.go) is lent the call's buffer: its region's
+// last parameter is the buffer, each of its exits hands back that parameter's
+// version first, and the `fn` statement's operand is the lent buffer itself,
+// so the region is a loop over the host's activations whose state is the
+// buffer, and the call's first result b′ its last version.
+func (l *lowerer) callbackArgs(r *Region, name string, p emit.Prim, args []*core.Term) ([]V, bool) {
+	cb := callbackParams(p)
+	if len(cb) == 0 {
+		return nil, false
+	}
+	vs := make([]V, len(args))
+	lent := V(-1)
+	if p.LendOf != "" && p.LendArg < len(args) {
+		lent = l.single(args[p.LendArg], r)
+		vs[p.LendArg] = lent
+	}
+	for i, a := range args {
+		if p.LendOf != "" && i == p.LendArg {
+			continue
+		}
+		if !cb[i] {
+			vs[i] = l.single(a, r)
+			continue
+		}
+		if a.Kind != core.KFn {
+			l.fail("a callback parameter takes a λ written at the call (ADR 0143), not %s", core.ShowTerm(l.named(a)))
+		}
+		// THE CLAIM'S SETS ARE THE HOST'S PROMISE (ADR 0053 item 4): each
+		// parameter is declared in its set, as an export's parameter is
+		// (ADR 0028), and nothing else bounds what the host passes.
+		d, _, ok := l.tg.CallbackDecl(strings.TrimPrefix(p.Args[i], core.CallbackPrefix))
+		if !ok || len(d.Params) != len(a.Params) {
+			l.fail("%s's callback %s takes %d parameter(s), and the λ %d", core.ShowName(name), p.Args[i], len(d.Params), len(a.Params))
+		}
+		body := &Region{Params: l.freshN(len(a.Params))}
+		for j, q := range body.Params {
+			if p.LendOf != "" && j == len(body.Params)-1 {
+				continue // the lent buffer: its type is the operand's
+			}
+			l.decl[q] = d.Params[j]
+		}
+		l.push(body.Params, a.Params)
+		l.tail(a.Closed(), body, false)
+		l.pop()
+		st := Stmt{Op: OFn, Type: p.Args[i], Sub: []*Region{body}, Src: l.named(a)}
+		if lent >= 0 {
+			st.Args = []V{lent}
+		}
+		f := l.one(r, st)
+		l.decl[f] = p.Args[i]
+		vs[i] = f
+	}
+	return vs, true
+}
+
 // call emits a primitive call with its declared number of results.
 func (l *lowerer) call(r *Region, name string, p emit.Prim, args []V) V {
 	// A call writing a buffer in place is lowered only by its continuation
@@ -897,6 +934,9 @@ func (l *lowerer) call(r *Region, name string, p emit.Prim, args []V) V {
 	res := l.freshN(n)
 	for i, v := range res {
 		switch {
+		case p.LendOf != "" && i == 0:
+			// b′, the lent buffer's version: the operand's type, which typing
+			// equates (lend.go); `buffer any` declares nothing of it
 		case n >= 2 && declares(p.Results[i]):
 			l.decl[v] = p.Results[i]
 		case n == 1 && p.Kind != "stmt" && declares(p.Result):
@@ -1075,7 +1115,10 @@ func (l *lowerer) eliminator(t *core.Term, r *Region, then func(*core.Term) []V)
 	k := args[0]
 	if op.Kind == core.KApp && op.Kids[0].Kind == core.KName {
 		if p, ok := l.prim(op.Kids[0].Name); ok && len(p.Results) >= 2 && len(k.Params) == len(p.Results) {
-			vs := l.values(op.Kids[1:], r)
+			vs, cb := l.callbackArgs(r, op.Kids[0].Name, p, op.Kids[1:])
+			if !cb {
+				vs = l.values(op.Kids[1:], r)
+			}
 			res := l.threadedCall(r, op.Kids[0].Name, p, vs)
 			l.push(res, k.Params)
 			out := then(k.Closed())

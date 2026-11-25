@@ -353,20 +353,39 @@ func (c *cellTr) translateBorrow(call *Term, d BorrowDecl, k *Term, inLoop bool,
 	// keeping no address, is observably B × X × T → B × T × R, so the call's
 	// value is the lent buffers' versions, then the out-cells' values, then the
 	// declared result's components. Each `out S` is a fresh cell, read after
-	// the call; a cell in scope beside a borrow is not built.
+	// the call.
+	//
+	// AND A CELL IN SCOPE BESIDE A BORROW (callbacks-buffer-research step 4,
+	// InitOnceExecuteOnce's block beside a lent table): the state is the
+	// product B × C, threaded as its factors are. The cell's argument is ADR
+	// 0048's reference to a fresh copy of its value, (#ref x), and after the
+	// call x is rebound to (#deref r): f : B × X × C → B × C × R.
 	var outAt []int
+	type inout struct {
+		at      int
+		cell    string
+		written *Term // the cell before the call, which a struct's read-back reads
+	}
+	var inouts []inout
+	var cd CellDecl
 	if cd, ok := c.cellCall(call); ok {
 		call = cd.fillOuts(call)
 	}
 	args := append([]*Term(nil), call.Kids[1:]...)
-	if cd, ok := c.cellCall(call); ok {
+	if d0, ok := c.cellCall(call); ok {
+		cd = d0
 		for i, a := range args {
 			if !cd.at(i) {
 				continue
 			}
 			if !isOut(a) {
+				if a.Kind == KName && c.isCell(a.Name) && !c.places[a.Name] && !PlantBorrowCellRefused {
+					inouts = append(inouts, inout{i, a.Name, a})
+					args[i] = c.hostCellRef(cd, i, a)
+					continue
+				}
 				return nil, fmt.Errorf("%s lends a buffer and fills a cell; beside a borrow a cell argument is "+
-					"`out S` (a cell in scope there is not built, ADR 0112)", ShowTerm(call))
+					"`out S` or a cell in scope (spec/local.md §6, ADR 0112)", ShowTerm(call))
 			}
 			ty := TypeName(a.Kids[1])
 			if a.Kids[1].Kind == KStr { // a filled out-result's set (ADR 0131)
@@ -409,6 +428,11 @@ func (c *cellTr) translateBorrow(call *Term, d BorrowDecl, k *Term, inLoop bool,
 				binders[j] = c.in(b) // the place's state, rebound to the handed-back version
 			}
 			inner := body
+			// each cell in scope takes its reference's value, after the call
+			for j := len(inouts) - 1; j >= 0; j-- {
+				io := inouts[j]
+				inner = App(Fn([]string{c.in(io.cell)}, inner), c.hostCellBack(cd, io.at, vs[io.at], io.written))
+			}
 			if len(outAt) > 0 {
 				// AFTER THE CALL, each out-cell's value, read through its reference.
 				outs := make([]*Term, len(outAt))
@@ -419,7 +443,17 @@ func (c *cellTr) translateBorrow(call *Term, d BorrowDecl, k *Term, inLoop bool,
 			}
 			return App(call, Fn(append(binders, resParams...), inner))
 		}
-		if d.Results == 0 && len(lent) == 1 {
+		// a cell in scope: its slot of the state is its reference's value
+		cellsAfter := func(after []*Term) {
+			for _, io := range inouts {
+				for i, x := range c.xs {
+					if c.userOf(x) == io.cell {
+						after[i] = c.hostCellBack(cd, io.at, vs[io.at], io.written)
+					}
+				}
+			}
+		}
+		if d.Results == 0 && len(lent) == 1 && len(inouts) == 0 {
 			// THE HANDED-BACK BUFFER ALONE goes in its place's slot of the state,
 			// as an element write's store does (cell.go).
 			after := c.state()
@@ -453,6 +487,7 @@ func (c *cellTr) translateBorrow(call *Term, d BorrowDecl, k *Term, inLoop bool,
 				}
 			}
 		}
+		cellsAfter(after)
 		names := append(nv, rs...)
 		if len(names) == 1 {
 			return App(Fn(names, tupOf(value, after)), call)
@@ -460,6 +495,11 @@ func (c *cellTr) translateBorrow(call *Term, d BorrowDecl, k *Term, inLoop bool,
 		return App(call, Fn(names, tupOf(value, after)))
 	})
 }
+
+// PlantBorrowCellRefused refuses a cell in scope beside a borrow, as before:
+// TestABufferWrittenInAnOrderedHost must see InitOnceExecuteOnce's squares
+// refused again.
+var PlantBorrowCellRefused bool
 
 // checkPlace decides R0–R4 for the place b over its scope's body (spec/local.md
 // §2.1). borrowed says b is a λ's borrowed parameter, the caller's, which the
@@ -650,7 +690,11 @@ func (pc *placeCheck) walk(t *Term, tail bool) error {
 			// so it is sound under any host, by Theorem D, with no order and no
 			// count. Its body is walked for R1; R3's reason, a buffer two
 			// threads could hold, is an escaping callback's.
-			if a.Kind == KFn && !PlantBufferReadRefused && pc.c.callbackArg(op, i) && !writesBuffer(a, pc.b) {
+			// AND ONE THAT WRITES b under a host that promises its order, which
+			// lends b to the call through its lending variant (emit/lend.go):
+			// the host's sequence threads it, Theorem T₁ with a table
+			lends := writesBuffer(a, pc.b) && pc.c.lendsTo(op, i)
+			if a.Kind == KFn && pc.c.callbackArg(op, i) && (lends || !PlantBufferReadRefused && !writesBuffer(a, pc.b)) {
 				if err := pc.walk(a.Body(), false); err != nil {
 					return err
 				}
@@ -677,6 +721,23 @@ func (c *cellTr) callbackArg(op *Term, i int) bool {
 	}
 	for _, cb := range c.cbs[op.Name] {
 		if cb.Index == i {
+			return true
+		}
+	}
+	return false
+}
+
+// lendsTo says the call's i-th argument is a callback its host calls in an
+// order it promises, and the host has a lending variant (emit/lend.go).
+func (c *cellTr) lendsTo(op *Term, i int) bool {
+	if op.Kind != KName || PlantBufferLendRefused {
+		return false
+	}
+	if _, ok := c.borrows[op.Name+LendSuffix]; !ok {
+		return false
+	}
+	for _, cb := range c.cbs[op.Name] {
+		if cb.Index == i && cb.Ordered {
 			return true
 		}
 	}

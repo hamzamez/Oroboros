@@ -195,20 +195,15 @@ func (c *checker) walk(t *core.Term, want string) (string, error) {
 		// would not have been caught at all on a target that types everything
 		// `any`.
 		if p, as, k, ok := multiPrimCall(c.tgt, t); ok {
-			for i, a := range as {
-				d := ""
-				if i < len(p.Args) {
-					d = p.Args[i]
-				}
-				if _, err := c.walk(a, d); err != nil {
-					return "", fmt.Errorf("in %s's argument %d: %w", core.ShowName(spelled(p.Name)), i+1, err)
-				}
+			res, err := c.callArgs(p, as)
+			if err != nil {
+				return "", err
 			}
 			// The continuation's parameters are the declared results, and the
 			// whole term has the type of its body.
 			body, raw, _ := openFresh(k, map[string]bool{},
 				func(s string) string { return s })
-			defer c.bind(raw, p.Results[:len(raw)])()
+			defer c.bind(raw, res[:len(raw)])()
 			return c.walk(body, want)
 		}
 		// A TUPLE FROM A LOOP OR A SCOPE, under its eliminator (prodresult.go,
@@ -857,6 +852,28 @@ func (c *checker) iterate(args []*core.Term, want string) (string, error) {
 	return ty, err
 }
 
+// callArgs checks a multi-result call's arguments against its parameters and
+// gives the results its continuation binds: the declared ones, but for a
+// lending variant (lend.go) whose first result, b′, is its lent buffer's last
+// version, of that buffer's type, which `buffer any` neither demands nor states.
+func (c *checker) callArgs(p Prim, as []*core.Term) ([]string, error) {
+	res := p.Results
+	for i, a := range as {
+		d := ""
+		if i < len(p.Args) && !(p.LendOf != "" && i == p.LendArg) {
+			d = p.Args[i]
+		}
+		ty, err := c.walk(a, d)
+		if err != nil {
+			return nil, fmt.Errorf("in %s's argument %d: %w", core.ShowName(spelled(p.Name)), i+1, err)
+		}
+		if p.LendOf != "" && i == p.LendArg && len(res) > 0 && ty != "" {
+			res = append([]string{ty}, res[1:]...)
+		}
+	}
+	return res, nil
+}
+
 // loopBody walks the clause chain: `again` leaves check their arguments, other
 // leaves are the loop's value.
 //
@@ -867,17 +884,12 @@ func (c *checker) iterate(args []*core.Term, want string) (string, error) {
 // could not hold an `again` at all.
 func (c *checker) loopBody(t *core.Term, params, tys []string, want string) (string, error) {
 	if p, as, k, ok := multiPrimCall(c.tgt, t); ok {
-		for i, a := range as {
-			d := ""
-			if i < len(p.Args) {
-				d = p.Args[i]
-			}
-			if _, err := c.walk(a, d); err != nil {
-				return "", fmt.Errorf("in %s's argument %d: %w", core.ShowName(spelled(p.Name)), i+1, err)
-			}
+		res, err := c.callArgs(p, as)
+		if err != nil {
+			return "", err
 		}
 		body, raw, _ := openFresh(k, map[string]bool{}, func(s string) string { return s })
-		defer c.bind(raw, p.Results[:len(raw)])()
+		defer c.bind(raw, res[:len(raw)])()
 		return c.loopBody(body, params, tys, want)
 	}
 	// A TUPLE PATTERN OVER A LOOP WHOSE BODY JUMPS OUT (ADR 0139): the loop is

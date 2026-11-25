@@ -61,6 +61,8 @@ func (p *printer) importsOf(q emit.Prim) {
 }
 
 type printer struct {
+	// lentRet: printing a lent λ's exits, which drop the buffer's version
+	lentRet bool
 	tg   *emit.Target
 	f    *ir.Func
 	pl   *plan.Plan // the host-independent decisions (ir/plan)
@@ -343,6 +345,24 @@ func (p *printer) region(r *ir.Region, lp *loopCtx, top bool) {
 	switch r.T {
 	case ir.TYield:
 		if top {
+			args := r.Args
+			// A LENT λ'S EXIT hands the buffer's version back first, the
+			// caller's slice written in place (plan.LentFn): it returns the rest
+			if p.lentRet && len(args) > 0 {
+				args = args[1:]
+				if len(args) == 0 {
+					p.line("return")
+					return
+				}
+			}
+			if p.retConv != "" && len(args) == 1 {
+				p.line("return %s(%s)", p.retConv, p.ref(args[0]))
+				return
+			}
+			if p.lentRet {
+				p.line("return %s", strings.Join(p.refs(args), ", "))
+				return
+			}
 			if p.retConv != "" && len(r.Args) == 1 {
 				p.line("return %s(%s)", p.retConv, p.ref(r.Args[0]))
 				return
@@ -597,6 +617,10 @@ func (p *printer) elements(s *ir.Stmt) []string {
 }
 
 func (p *printer) call(s *ir.Stmt) {
+	// a lending variant is its host's own call (plan.HostCall)
+	if h := plan.HostCall(p.tg, s); h.Name != s.Name {
+		s = &h
+	}
 	q, ok := p.tg.Prims[s.Name]
 	if !ok {
 		p.fail("%s is not a primitive of target %s", s.Name, p.tg.Name)
@@ -994,6 +1018,13 @@ func (p *printer) fnLit(s *ir.Stmt) {
 		p.fail("%s is no callback type of %d parameter(s)", s.Type, len(body.Params))
 		return
 	}
+	lent := plan.LentFn(s)
+	ps := body.Params
+	if lent {
+		// the lent buffer: the caller's slice, closed over (plan.Alias)
+		ps = ps[:len(ps)-1]
+		d.Result = plan.UnlentResult(d.Result)
+	}
 	host := func(set string) (string, bool) {
 		if _, _, ok := core.IntRangeBig(set); ok {
 			h := p.tg.HostType(set)
@@ -1001,9 +1032,9 @@ func (p *printer) fnLit(s *ir.Stmt) {
 		}
 		return p.hostTy(set), false
 	}
-	params := make([]string, len(body.Params))
+	params := make([]string, len(ps))
 	var convs []string
-	for j, q := range body.Params {
+	for j, q := range ps {
 		h, narrow := host(d.Params[j])
 		if p.pl.Uses[p.pl.Res(q)] == 0 {
 			params[j] = "_ " + h // a parameter the λ ignores: Go refuses an unused variable
@@ -1017,18 +1048,21 @@ func (p *printer) fnLit(s *ir.Stmt) {
 		}
 	}
 	rt, narrow := host(d.Result)
+	if lent && d.Result == core.UnitType {
+		rt = "" // a callback whose host ignores its value
+	}
 	p.line("%s := func(%s) %s {", p.name(s.Res[0]), strings.Join(params, ", "), rt)
 	p.ind++
 	for _, c := range convs {
 		p.line("%s", c)
 	}
-	saved, savedTo := p.retConv, p.yieldTo
-	p.retConv, p.yieldTo = "", nil
+	saved, savedTo, savedLent := p.retConv, p.yieldTo, p.lentRet
+	p.retConv, p.yieldTo, p.lentRet = "", nil, lent
 	if narrow {
 		p.retConv = rt
 	}
 	p.region(body, nil, true)
-	p.retConv, p.yieldTo = saved, savedTo
+	p.retConv, p.yieldTo, p.lentRet = saved, savedTo, savedLent
 	p.ind--
 	p.line("}")
 }

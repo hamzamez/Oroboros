@@ -530,6 +530,9 @@ type intervals struct {
 	// receives it, ADR 0143), what it holds: the join of its initial value and
 	// every value stored through it. A read of it is that join.
 	held map[V]iv
+	// lentOut is, for each lent region's `fn` value, its buffer's fixpoint,
+	// which the call it is given to hands back as b′ (emit/lend.go)
+	lentOut map[V]fact
 	// assumed is what the entry's assumptions say of differences: for a
 	// conjunct x rel y of a `where`, the half-line x − y lies in, keyed by the
 	// two values' places. It is the zone domain's entry (Miné 2001) that an
@@ -979,6 +982,19 @@ func (a *intervals) stmt(s *Stmt) {
 			}
 			a.fs[v] = a.declared(ty)
 		}
+		// A LENT BUFFER'S LAST VERSION, b′, the call's first result: the
+		// fixpoint of its region (fn), never the operand's fact
+		if p.LendOf != "" && len(s.Res) > 0 {
+			for _, x := range s.Args {
+				if out, ok := a.lentOut[x]; ok {
+					a.fs[s.Res[0]] = out
+				}
+			}
+			// the fault: b′ read as the buffer before the call, its zero fill
+			if PlantLentSuccessorStale && p.LendArg < len(s.Args) {
+				a.fs[s.Res[0]] = a.fs[s.Args[p.LendArg]]
+			}
+		}
 		// A PRIMITIVE'S `ensures` holds at every call the IR sees: it is assumed
 		// where the primitive's `where` was discharged (ADR 0028), and every one
 		// was, or the program was refused. `hex.EncodedLen`'s (= result (* 2 n))
@@ -1208,8 +1224,22 @@ func (a *intervals) stmt(s *Stmt) {
 // round's, under the fixed point.
 func (a *intervals) fn(s *Stmt) {
 	body := s.Sub[0]
+	// A LENT BUFFER (emit/lend.go) is the region's last parameter and the
+	// first value of each exit: the loop variable of the host's activations,
+	// its fact the operand's joined with every exit's, widened as the held
+	// references are, and the call's b′ its fixpoint (lentOut)
+	lentAt := -1
+	var lent fact
+	if len(s.Args) == 1 && len(body.Params) > 0 && !PlantLentFactFromOperand {
+		lentAt = len(body.Params) - 1
+		lent = a.fs[s.Args[0]]
+	}
 	seed := func() {
-		for _, q := range body.Params {
+		for i, q := range body.Params {
+			if i == lentAt {
+				a.fs[q] = lent
+				continue
+			}
 			if !PlantCallbackParamUndeclared {
 				a.fs[q] = a.declared(a.f.Types[q])
 			}
@@ -1230,8 +1260,21 @@ func (a *intervals) fn(s *Stmt) {
 			before[r] = h
 		}
 		seed()
-		a.region(body)
+		y, ok := a.region(body)
 		same := true
+		if lentAt >= 0 && ok && len(y) > 0 {
+			next := joinF(lent, y[0])
+			if next.hasEl && lent.hasEl && next.el != lent.el {
+				same = false
+				switch {
+				case it >= 3+thresholdRounds || it >= 3 && lt == nil:
+					next.el = widenIV(lent.el, next.el)
+				case it >= 3:
+					next.el = widenIVT(lent.el, next.el, lt)
+				}
+			}
+			lent = next
+		}
 		for r, h := range a.held {
 			if h != before[r] {
 				same = false
@@ -1250,6 +1293,9 @@ func (a *intervals) fn(s *Stmt) {
 			for r := range a.held {
 				a.held[r] = ivTop // not a post-fixpoint: nothing is known
 			}
+			if lentAt >= 0 {
+				lent = topOf(lent)
+			}
 			seed()
 			a.region(body)
 		}
@@ -1257,7 +1303,24 @@ func (a *intervals) fn(s *Stmt) {
 	for _, v := range s.Res {
 		a.fs[v] = topFact
 	}
+	if lentAt >= 0 {
+		if a.lentOut == nil {
+			a.lentOut = map[V]fact{}
+		}
+		a.lentOut[s.Res[0]] = lent
+	}
 }
+
+// PlantLentSuccessorStale gives b′ the lent buffer's fact from before the
+// call, the first attempt's stale "all zero" (callbacks-written-2026-11-20):
+// a product of a count after the call is then proven inside the word, and Go
+// wraps it (TestABufferWrittenInAnOrderedHost sees the wrong answer).
+var PlantLentSuccessorStale bool
+
+// PlantLentFactFromOperand gives a lent region's buffer no fixpoint: its
+// parameter and the call's b′ are the claim's ⊤, so the histogram's h[x] + 1
+// is refused again (TestABufferWrittenInAnOrderedHost).
+var PlantLentFactFromOperand bool
 
 // OwnReferences are the references a function makes that no host call
 // receives: only read and written through, by the function and the λs its
@@ -2522,6 +2585,12 @@ func (a *intervals) hostWrites(r *Region) (iv, bool) {
 			if !known || !p.Pure {
 				for j, x := range s.Args {
 					if x < 0 || int(x) >= len(a.f.Types) || !strings.HasPrefix(a.f.Types[x], "buffer") {
+						continue
+					}
+					// A LENT BUFFER is written by the λ, not the host (lend.go):
+					// its stores are the region's, analysed there, and the
+					// call's b′ is its fixpoint; the host writes none of it
+					if known && p.LendOf != "" && j == p.LendArg {
 						continue
 					}
 					el := ivTop

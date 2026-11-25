@@ -48,6 +48,8 @@ func Func(tg *emit.Target, f *ir.Func) (string, error) {
 }
 
 type printer struct {
+	// lentRet: printing a lent λ's exits, which drop the buffer's version
+	lentRet     bool
 	tg          *emit.Target
 	f           *ir.Func
 	pl          *plan.Plan
@@ -321,6 +323,11 @@ func (p *printer) resultTy(t string) string {
 }
 
 func (p *printer) ret(vs []ir.V) {
+	// A LENT λ'S EXIT hands the buffer's version back first, the caller's
+	// array written in place (plan.LentFn): the lambda returns what follows
+	if p.lentRet && len(vs) > 0 {
+		vs = vs[1:]
+	}
 	switch {
 	case len(vs) == 0, len(p.f.Results) == 1 && p.f.Results[0] == "prod()":
 		// no value, or the unit's, which a void method or lambda returns as
@@ -731,6 +738,10 @@ func (p *printer) read(s *ir.Stmt) {
 }
 
 func (p *printer) call(s *ir.Stmt) {
+	// a lending variant is its host's own call (plan.HostCall)
+	if h := plan.HostCall(p.tg, s); h.Name != s.Name {
+		s = &h
+	}
 	q, ok := p.tg.Prims[s.Name]
 	if !ok {
 		p.fail("%s is not a primitive of target %s", s.Name, p.tg.Name)
@@ -1066,15 +1077,23 @@ func (p *printer) fnLambda(s *ir.Stmt) {
 	}
 	fc := *p.f
 	fc.Results = []string{d.Result}
+	lent := plan.LentFn(s)
+	if lent {
+		fc.Results = []string{plan.UnlentResult(d.Result)}
+	}
 	sub := &printer{tg: p.tg, f: &fc, pl: p.pl, ind: p.ind + 1, int32: p.int32, word: p.word,
-		spare: p.spare, names: inner, own: p.own, dbl: p.dbl, highs: p.highs}
+		spare: p.spare, names: inner, own: p.own, dbl: p.dbl, highs: p.highs, lentRet: lent}
 	sub.region(body, nil, true)
 	if sub.err != nil {
 		p.fail("%v", sub.err)
 		return
 	}
-	params := make([]string, len(body.Params))
-	for j, q := range body.Params {
+	ps := body.Params
+	if lent {
+		ps = ps[:len(ps)-1] // the lent buffer: the caller's array (plan.Alias)
+	}
+	params := make([]string, len(ps))
+	for j, q := range ps {
 		params[j] = p.name(q)
 	}
 	text := "(" + strings.Join(params, ", ") + ") -> {\n" + sub.b.String() + strings.Repeat("\t", p.ind) + "}"

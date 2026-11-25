@@ -136,6 +136,10 @@ type Prim struct {
 	// not empty: the same template and arguments, its results the threaded ones
 	// without the in-place components (Target.hostPrims).
 	Host string
+	// LendOf names the operation a lending variant F#lend derives from, and
+	// LendArg its lent buffer's argument (lend.go): "" and 0 for every other.
+	LendOf  string
+	LendArg int
 
 	// Where is a refinement: a boolean term over the primitive's parameter
 	// names, discharged at every call site (docs/spec/refinements.md).
@@ -665,6 +669,9 @@ func (tg *Target) finish(wrap func(error) error) error {
 	if err := tg.hostPrims(); err != nil {
 		return wrap(err)
 	}
+	// A BUFFER WRITTEN IN A λ UNDER AN ORDERED HOST (lend.go): each such
+	// operation's lending variant, before its cell, borrow and callback forms
+	tg.lendVariants()
 	tg.variadicForms()
 	tg.cellForms()
 	// AN OPTION LEAF'S PRIMITIVES, for every struct laid out, a cell's and an

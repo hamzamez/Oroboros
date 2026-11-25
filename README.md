@@ -164,7 +164,9 @@ characteristic function ([member](gauntlet/results/member-2026-11-24.md)).
 1. **Windows programs linked by LLVM's linker**, **done** (2026-11-24,
    [lldlink](gauntlet/results/lldlink-2026-11-24.md)): a build about ten times faster, and Visual
    Studio no longer needed to compile one.
-2. **A timing run on a quiet machine**, which five results owe.
+2. **A timing run on a quiet machine**, which five results owe, **done** (2026-11-25,
+   [timing](gauntlet/results/timing-2026-11-25.md)): no program compiles slower; what the ordinary
+   checks had noted was the machine's load.
 3. **TinyRetroPad's next module**, opening the file the dialog chose, **done** (2026-11-25,
    [trpload](gauntlet/results/trpload-2026-11-25.md)): Windows' promise that the path it wrote holds
    its 0, and the path handed back to Windows as it is. Taking it into the language's strings turned

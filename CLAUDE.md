@@ -117,8 +117,10 @@ application's head, a crash every component of an exit; ~~finding 128~~
 ([never](gauntlet/results/never-2026-11-24.md)): a statement that never completes has the fact ⊥, the
 empty join. **The plan of [assessment-2026-11-24b](docs/assessment-2026-11-24b.md) §5** (hamza,
 2026-11-24: "plan approved, go ahead"), in order: 1. ~~`lld-link`~~ done (ADR 0167,
-[lldlink](gauntlet/results/lldlink-2026-11-24.md)); 2. a `-timing` run on a quiet machine, owed by
-five results (hamza's to schedule); 3. ~~TinyRetroPad's LoadStartupFile~~ done (ADR 0168,
+[lldlink](gauntlet/results/lldlink-2026-11-24.md)); 2. ~~a `-timing` run on a quiet machine~~ done
+([timing](gauntlet/results/timing-2026-11-25.md)): 1.08× the table, the calibration 718 ms against
+734, the first sweep's 8 suspects none in the second, so no compile is slower and the plain checks'
+1.15–1.27× was the machine's load; 3. ~~TinyRetroPad's LoadStartupFile~~ done (ADR 0168,
 [trpload](gauntlet/results/trpload-2026-11-25.md)): the algebra's better form, a buffer holding a 0
 is a C string, e_B(b) = b[0, μ(b)), taken at every C-string parameter by a derived variant, where the
 plan's decode into a `String` is partial and no program needs it; GetOpenFileNameA's `ensure` on its

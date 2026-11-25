@@ -94,7 +94,7 @@ fresh copy of its encoding (ADR 0048), and the table is part of that encoding. S
 
 | | |
 |---|---|
-| compile time | §19.5's menu program 261–278 ms warm and serial on windows, 259–262 on windows32, beside PtInRect's 245–254: a struct cell and a copy, no measurable cost; the full check noted 1.16× the baseline's median (not judged; a `-timing` run on a quiet machine is owed, as after nested-2026-11-24) |
+| compile time | §19.5's menu program 261–278 ms warm and serial on windows, 259–262 on windows32, beside PtInRect's 245–254: a struct cell and a copy, no measurable cost; the full check noted 1.16× the baseline's median (not judged; a `-timing` run on a quiet machine is owed, as after nested-2026-11-24; made: [timing-2026-11-25](timing-2026-11-25.md), 1.08×, nothing slower) |
 | run time | one copy of the table per call, the bytes of its length (16 to 260 here); not measured against a hand-written C call, which writes the buffer in place |
 | code size, emitted text changed | none: the emission step byte-identical on 852 runs (12,652 of 12,706 operations, 1,599 of 1,901 loops, unchanged); the menu program 2,915 lines of LLVM IR on windows |
 | proofs | one obligation per determined length, decided at the call |

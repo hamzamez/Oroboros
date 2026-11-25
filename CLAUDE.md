@@ -469,7 +469,10 @@ compiled to `return 7` whatever c was. ~~a kept definition read as the target's 
 a representation operator~~ fixed ([apart](gauntlet/results/apart-2026-11-23.md), ADR 0161):
 `fn big_of(x) { x + 1 }` then `decimal(big_of(5))` printed 5 on Go, and a kept `big_mod` crashed windows' limb pass.
 ~~a tag inside a tag's pattern read as a binder~~ refused ([patterns](gauntlet/results/patterns-2026-11-23.md), ADR 0162):
-`'full('a)` matched `'full('b)`.
+`'full('a)` matched `'full('b)`. ~~a dropped argument taking its marks~~ fixed ([tableset](gauntlet/results/tableset-2026-11-25.md)):
+`fn g(x ∈ 0..15) { 0 }` accepted g(20), and `array { 0 : k ∈ 0..15 }` read at 20 compiled to 0.
+~~a table's element set unowed at a call~~ fixed ([elemclaim](gauntlet/results/elemclaim-2026-11-25.md), ADR
+0170): `fn g(t ∈ Array(0..9))` accepted `g(array { 3, 10 })`.
 
 **Owed from finished steps** (each named in its result document):
 - split53: every differential case opaque (`// opaque`, inputs unknown at compile time): the
@@ -1080,6 +1083,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | The windows toolchain is a function of the triple: `clang --target=t` and LLVM's `lld-link`, the library path the SDK's `um\arch` for the ISA, no compiler's environment entered; amends 0122 | [0167](docs/decisions/0167-the-windows-toolchain-is-a-function-of-the-triple.md) |
 | A buffer holding a C string is one: e_B(b) = b[0, μ(b)) at the address a string's bytes cross at, so a C-string parameter takes a byte table owing ∃ i ∈ 0..len(b)−1 : b[i] == 0, a derived variant chosen by the argument's sort; the logic Skolemizes a hypothesis's positive ∃ and proves an ∃ goal by a witness; a host `ensure` on an `inout` struct's field, assumed at its read; an impure C result in its C type's set; amends 0091 | [0168](docs/decisions/0168-a-buffer-holding-a-c-string-is-one.md) |
 | An import library is a function of the program: one `.def` per DLL the module's `declare dllimport` lines name, each symbol's DLL its declaration's `lib`, decorated F@N on i686 by its parameters' stack bytes, made by `llvm-dlltool`; a windows build reads nothing installed but LLVM | [0169](docs/decisions/0169-an-import-library-is-a-function-of-the-program.md) |
+| A table's set is a formula: t ∈ Array(lo..hi) is ∀ k ∈ 0..len(t) − 1 : lo <= t(k) <= hi, assumed at a definition's root (a literal's set its entries' hull) and owed at a call as a where-mark beside ADR 0154's typing mark, decided by the IR's element intervals (on the flattened residual where only that lowers), then by the logic; amends 0154 | [0170](docs/decisions/0170-a-tables-set-is-a-formula-at-a-call-and-in-a-body.md) |
 
 ## Build commands
 

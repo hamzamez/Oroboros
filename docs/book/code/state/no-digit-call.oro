@@ -1,0 +1,14 @@
+use io
+
+fn histogram(t ∈ Array(0..9)) {
+    var h := array { 0 : _ ∈ 0..9 }
+    loop i = 0 {
+        i >= len(t) -> h
+        else -> { h[t[i]] := h[t[i]] + 1; again(i + 1) }
+    }
+}
+
+export fn main() {
+    h = histogram(array { 3, 10 })
+    io.print_int(h[5])
+}

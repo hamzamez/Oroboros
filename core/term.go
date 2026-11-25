@@ -363,3 +363,7 @@ func termOfText(t *Term) (*Term, error) {
 	}
 	return App(kids[0], kids[1:]...), nil
 }
+
+// Shift is shift for a caller outside the package: t moved under `by` more
+// binders, every bound variable at or beyond cutoff raised.
+func Shift(t *Term, cutoff, by int) *Term { return shift(t, cutoff, by) }

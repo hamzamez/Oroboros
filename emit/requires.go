@@ -347,6 +347,14 @@ func (f requireFail) message(n int) string {
 		f.def = d
 	}
 	f.def = showDef(f.def)
+	if a, lo, hi, ok := ElementsOf(f.cond); ok {
+		set := "Array(" + rangeText(lo) + ".." + rangeText(hi) + ")"
+		fmt.Fprintf(&b, "%s takes a table in %s, and an element of %s is not proven in %s..%s at a call\n"+
+			"  A table's set is a claim on every element: t ∈ Array(S) is ∀ k ∈ 0..len(t) - 1 : t[k] ∈ S,\n"+
+			"  owed of the argument at the call, whatever the body reads (the book's finding 135).",
+			f.def, set, core.ShowTerm(a), rangeText(lo), rangeText(hi))
+		return b.String()
+	}
 	switch {
 	case f.def == showDef(core.ClaimDef) && f.literal:
 		fmt.Fprintf(&b, "the claim %s ∈ %s is false: its value is %s", core.ShowName(f.param), core.ShowSet(f.ty), f.arg)
@@ -443,6 +451,13 @@ func hasRangeMarks(t *core.Term) bool {
 	}
 	if core.IsRequire(t) {
 		return true
+	}
+	// an element claim is a range of each element, the IR's to decide first
+	// (elemclaim.go)
+	if core.IsRequireWhere(t) {
+		if _, _, _, ok := ElementsOf(t.Kids[2]); ok {
+			return true
+		}
 	}
 	if t.Kind == core.KFn {
 		return hasRangeMarks(t.Kids[0])

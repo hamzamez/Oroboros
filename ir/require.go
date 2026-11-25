@@ -76,11 +76,16 @@ func decideMarks(tg *emit.Target, sig *core.Sig, t *core.Term) (map[*core.Term]*
 	if sig != nil {
 		sig, _ = lentSig(sig)
 	}
-	f, err := Lower(tg, "require", sig, t, Options{})
+	f, err := Lower(tg, "require", sig, t, Options{Elements: true})
 	if err != nil {
-		return nil, nil, fmt.Errorf("the residual does not lower: %v", err)
+		// THE ELEMENT CLAIMS ON THE FLATTENED RESIDUAL: a store of a product
+		// lowers only after FlattenProducts, which ir.Entry runs after the
+		// marks are decided. A mark is logic, carried through flattening as
+		// it is, so its claim is decided there and handed back to the mark it
+		// came from; the other marks fall to the logic, as before.
+		return elementsFlattened(tg, sig, t), nil, fmt.Errorf("the residual does not lower: %v", err)
 	}
-	if len(f.marks) == 0 {
+	if len(f.marks) == 0 && len(f.elemMarks) == 0 {
 		return nil, nil, nil
 	}
 	// A mark's argument computed from numbers of N is decided on their
@@ -95,6 +100,14 @@ func decideMarks(tg *emit.Target, sig *core.Sig, t *core.Term) (map[*core.Term]*
 	var reals *dfacts
 	out := map[*core.Term]*core.Term{}
 	var verdicts []RangeVerdict
+	// AN ELEMENT CLAIM (emit.ElementsOf, the book's finding 135): ∀ k ∈
+	// 0..len(a) − 1 : lo <= a(k) <= hi holds when every value a became has an
+	// element interval inside [lo, hi], since each element lies in its table's
+	// (array smashing: el over-approximates every element). Proven, the mark
+	// is its body; unproven, it stays for the logic.
+	for m := range provenElements(f, fs) {
+		out[m] = m.Kids[3]
+	}
 	for m, vs := range f.marks {
 		if len(vs) == 0 || m.Kids[3].Kind != core.KStr {
 			continue
@@ -170,6 +183,9 @@ func replaceMarks(t *core.Term, out map[*core.Term]*core.Term) *core.Term {
 		return nil
 	}
 	if r, ok := out[t]; ok {
+		if core.IsRequireWhere(t) {
+			return replaceMarks(r, out) // an element claim, decided: its body
+		}
 		if r == t.Kids[4] {
 			return replaceMarks(r, out)
 		}
@@ -213,6 +229,113 @@ func argumentFact(fs []fact, vs []V) (iv, bool) {
 	}
 	return x, true
 }
+
+// provenElements are f's element claims every value of whose table has an
+// element interval inside the claim's ends.
+func provenElements(f *Func, fs []fact) map[*core.Term]bool {
+	out := map[*core.Term]bool{}
+	for m, vs := range f.elemMarks {
+		_, lo, hi, ok := emit.ElementsOf(m.Kids[2])
+		if !ok || len(vs) == 0 {
+			continue
+		}
+		proven := true
+		for _, v := range vs {
+			if v < 0 || int(v) >= len(fs) || !fs[v].hasEl || !elemWithin(fs[v].el, lo, hi) {
+				proven = false
+				break
+			}
+		}
+		if proven {
+			out[m] = true
+		}
+	}
+	return out
+}
+
+// elementsFlattened decides t's element claims on FlattenProducts(t), each
+// mark of t paired with the flattened term's in the order a walk meets them,
+// the pairing kept only where every pair has one label and one pair of ends;
+// nil where flattening changes nothing, fails, or does not lower.
+func elementsFlattened(tg *emit.Target, sig *core.Sig, t *core.Term) map[*core.Term]*core.Term {
+	if PlantElementsUnflattened {
+		return nil
+	}
+	fl, fsig, k, err := emit.FlattenProducts(tg, sig, t)
+	if err != nil || k == 0 {
+		return nil
+	}
+	if fsig != nil {
+		fsig, _ = lentSig(fsig)
+	}
+	f, err := Lower(tg, "require", fsig, fl, Options{Elements: true})
+	if err != nil || len(f.elemMarks) == 0 {
+		return nil
+	}
+	proven := provenElements(f, analyse(tg, f))
+	orig, got := elementMarks(t, nil), elementMarks(fl, nil)
+	if len(orig) != len(got) {
+		return nil
+	}
+	for i := range orig {
+		_, lo1, hi1, _ := emit.ElementsOf(orig[i].Kids[2])
+		_, lo2, hi2, _ := emit.ElementsOf(got[i].Kids[2])
+		if !orig[i].Kids[1].Equal(got[i].Kids[1]) || !sameEnd(lo1, lo2) || !sameEnd(hi1, hi2) {
+			return nil
+		}
+	}
+	out := map[*core.Term]*core.Term{}
+	for i := range orig {
+		if proven[got[i]] {
+			out[orig[i]] = orig[i].Kids[3]
+		}
+	}
+	return out
+}
+
+// PlantElementsUnflattened decides no element claim on a flattened residual:
+// TestATablesSetIsOwedAtACall must see a table of pairs' program refuse a
+// host-filled buffer's claim again.
+var PlantElementsUnflattened bool
+
+// elementMarks are t's element claims in the order a walk meets them.
+func elementMarks(t *core.Term, out []*core.Term) []*core.Term {
+	if t == nil {
+		return out
+	}
+	if core.IsRequireWhere(t) {
+		if _, _, _, ok := emit.ElementsOf(t.Kids[2]); ok {
+			out = append(out, t)
+		}
+	}
+	for _, k := range t.Kids {
+		out = elementMarks(k, out)
+	}
+	return out
+}
+
+func sameEnd(a, b *big.Int) bool {
+	return a == nil && b == nil || a != nil && b != nil && a.Cmp(b) == 0
+}
+
+// elemWithin says an element interval lies in [lo, hi], each nil end open.
+func elemWithin(x iv, lo, hi *big.Int) bool {
+	if x.bot {
+		return true // a table with no element: the universal is vacuous
+	}
+	if lo != nil && (x.nlo || x.lo.big().Cmp(lo) < 0) {
+		return false
+	}
+	if hi != nil && (x.phi || x.hi.big().Cmp(hi) > 0) {
+		return false
+	}
+	return true
+}
+
+// PlantElementsByIROff decides no element claim on the IR: the logic alone
+// then refuses a correct program whose table only the IR's facts bound
+// (TestATablesSetIsOwedAtACall).
+var PlantElementsByIROff bool
 
 // decideMark is the obligation ⟦a⟧ ∈ ⟦τ⟧ on the argument's fact x, by the
 // shared definition of the sets (emit.DecideRange). An infinite end of x is

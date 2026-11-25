@@ -36,7 +36,7 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | | **III. Repetition and storage** | | |
 | 13 | [`loop`](13-loop.md) | the one iteration; termination | J; 61 blocks checked 2026-11-23 |
 | 14 | [Tables](14-tables.md) | a table is a function on `0..len-1`; an index is proven; fusion | J; 69 blocks checked 2026-11-23 |
-| 15 | [State](15-state.md) | `var`, buffers, maps, `inout`; why a table never changes under you | J; 84 blocks checked 2026-11-25 |
+| 15 | [State](15-state.md) | `var`, buffers, maps, `inout`; why a table never changes under you | J; 86 blocks checked 2026-11-25 |
 | 16 | [Failures](16-failures.md) | `Result`, `try`, `expect`, `relevant` | J; 44 blocks checked 2026-11-23 |
 | | **IV. Claims and hosts** | | |
 | 17 | [Claims](17-claims.md) | how a header's sets are proven: intervals, zones, facts, obligations | J; 96 blocks checked 2026-11-25 |
@@ -1154,10 +1154,11 @@ point too, found eleven, four fixed:
      `fn g(t ∈ Array(0..9))` accepts `g(array { 3, 10 })`, `g(alloc(array { 3, 10 }))` and
      `g(alloc(array { k + 10 : k ∈ 0..n - 1 }))`, where an argument declared `Array(0..20)` is
      refused: the type checker compares sorts, and a literal's or a rule's elements are an
-     unranged `int` to it. A false claim accepted. Found writing §15.3 (2026-11-25). **Open**,
-     ahead of the plan: the claim at a call is the same ∀, owed of the argument, decided where
-     its elements' facts are (the IR's types), with no copy of the argument and no rule's fusion
-     blocked.
+     unranged `int` to it. A false claim accepted. Found writing §15.3 (2026-11-25). **Fixed**
+     2026-11-25 ([elemclaim](../../gauntlet/results/elemclaim-2026-11-25.md)): the claim at a call
+     is the same ∀, a where-mark beside the typing mark, decided on the IR by the argument's
+     element intervals (on the flattened residual where only that lowers), then by the logic; no
+     copy at run time and no rule's fusion blocked. §15.3 shows the refusal at the call.
 136. **JavaScript has no `max_len`**, so a count bounded by a table's length is unbounded there:
      `h[3] := h[3] + 1` in a loop over `t` is refused on JavaScript alone. ECMA-262 keeps an
      `Array`'s length below 2³², but the fact is about every table, a host's typed arrays

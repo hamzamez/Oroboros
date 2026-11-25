@@ -560,7 +560,36 @@ export fn main() {
 
 `t ∈ Array(0..9)` says every value of `t` is in 0..9, which is the same as saying "for every
 position k of `t`, `t[k]` is in 0..9". The compiler reads it that second way, so `t[i]` is a
-digit at whatever `i` the loop reaches, and `h[t[i]]` is inside `h`.
+digit at whatever `i` the loop reaches, and `h[t[i]]` is inside `h`. The burden moves to the
+caller, where the table is written:
+
+<!-- file docs/book/code/state/no-digit-call.oro -->
+```go
+use io
+
+fn histogram(t ∈ Array(0..9)) {
+    var h := array { 0 : _ ∈ 0..9 }
+    loop i = 0 {
+        i >= len(t) -> h
+        else -> { h[t[i]] := h[t[i]] + 1; again(i + 1) }
+    }
+}
+
+export fn main() {
+    h = histogram(array { 3, 10 })
+    io.print_int(h[5])
+}
+```
+
+<!-- gen go docs/book/code/state/no-digit-call.oro -->
+```
+gen: state-main: histogram takes a table in Array(0..9), and an element of `array`(3, 10) is not proven in 0..9 at a call
+  A table's set is a claim on every element: t ∈ Array(S) is ∀ k ∈ 0..len(t) - 1 : t[k] ∈ S,
+  owed of the argument at the call, whatever the body reads (the book's finding 135).
+```
+
+The claim is checked whether or not `histogram` would ever reach the 10: a set in a header is a
+promise about every value, not about the ones a body happens to read.
 
 <!-- run js docs/book/code/state/digits.oro -->
 ```

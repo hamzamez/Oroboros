@@ -309,6 +309,9 @@ type Func struct {
 	// lowered, the values its argument became (DischargeRanges). In memory
 	// only; a value numbering dropped is −1, and decides nothing.
 	marks map[*core.Term][]V
+	// elemMarks is, for each element claim the decision's lowering met, the
+	// values its table became (DischargeRanges). In memory only.
+	elemMarks map[*core.Term][]V
 	// undecided counts the contract marks, of either kind, the residual still
 	// carried when it was lowered. A function with one is not printed (ToP):
 	// lowering is transparent to a mark, so without this an obligation nothing

@@ -28,6 +28,12 @@ type Options struct {
 	// writes each operation's mode, `exact` or `trap` (spec §4.4). Without it,
 	// modes are left undecided, which is IR_A's normal state.
 	Decided bool
+	// Elements: the decision's own lowering (DischargeRanges), which lowers
+	// an element claim's table, (#reqw d φ b) with φ emit.ElementsOf's, and
+	// records the values it became, so the claim is decided on their element
+	// intervals. Never set for the lowering that is printed: the table is a
+	// copy of the argument there, which only the decision may compute.
+	Elements bool
 }
 
 // Lower lowers one exported definition's residual.
@@ -172,7 +178,7 @@ func Lower(tg *emit.Target, name string, sig *core.Sig, t *core.Term, opt Option
 	// yields carry no equation (typing.go), only a demand, so the signature is
 	// what types it.
 	settleZeros(f, declared)
-	f.marks, f.undecided = l.marks, l.undecided
+	f.marks, f.elemMarks, f.undecided = l.marks, l.elemMarks, l.undecided
 	Canonicalize(f)
 	return f, nil
 }
@@ -232,6 +238,9 @@ type lowerer struct {
 	sig   *core.Sig
 	top   []string // the function's parameter hints, which the interval analysis keys its signature by
 	marks map[*core.Term][]V
+	// elemMarks are the element claims met under Options.Elements, each with
+	// the values its table became (Func.elemMarks).
+	elemMarks map[*core.Term][]V
 	// undecided counts the contract marks met (Func.undecided).
 	undecided int
 	// lenOfV maps a value defined as (len x), x a bound table, to x's frame
@@ -365,6 +374,59 @@ func mentions(t *core.Term, depth int) bool {
 	return false
 }
 
+// elementClaim lowers an element claim's table where the where-mark m stands,
+// under Options.Elements, and records the values it became (DischargeRanges):
+// in value position and in a tail alike, since a mark on a call's result is
+// in whichever position the call is. The table is a copy of the argument, so
+// A RULE IS LOWERED AS ITS ALLOCATION, tabulate n f, whose element interval is
+// its body's: the decision's own lowering is thrown away, and a rule has no
+// value of its own (tables.md §2; a segment b[lo:hi] is the rule k ↦ b(lo +
+// k)). And IT IS SPECULATIVE, as an assumption is: a copy that does not lower
+// (a product where one value is wanted) is rolled back and decides nothing,
+// so the claim falls to the logic and no other mark loses its decision.
+func (l *lowerer) elementClaim(m *core.Term, r *Region) {
+	a, _, _, ok := emit.ElementsOf(m.Kids[2])
+	if !ok || !l.opt.Elements || PlantElementsByIROff {
+		return
+	}
+	mark, nv := len(r.Stmts), l.nv
+	frames, names, undecided := append([][]V(nil), l.frames...), append([][]string(nil), l.names...), l.undecided
+	defer func() {
+		if x := recover(); x != nil {
+			if _, ok := x.(lowerError); !ok {
+				panic(x)
+			}
+			r.Stmts, l.nv = r.Stmts[:mark], nv
+			l.frames, l.names, l.undecided = frames, names, undecided
+			for v := range l.decl {
+				if int(v) >= nv {
+					delete(l.decl, v)
+				}
+			}
+			for v := range l.lenOfV {
+				if int(v) >= nv {
+					delete(l.lenOfV, v)
+				}
+			}
+		}
+	}()
+	var vs []V
+	if rule, n, isRule := l.tableRule(a); isRule {
+		nv := l.single(n, r)
+		body := &Region{Params: l.freshN(1)}
+		l.push(body.Params, rule.Params)
+		l.tail(rule.Closed(), body, false)
+		l.pop()
+		vs = []V{l.one(r, Stmt{Op: OTabulate, Args: []V{nv}, Sub: []*Region{body}})}
+	} else {
+		vs = l.value(a, r)
+	}
+	if l.elemMarks == nil {
+		l.elemMarks = map[*core.Term][]V{}
+	}
+	l.elemMarks[m] = append(l.elemMarks[m], vs...)
+}
+
 // value lowers a term in value position and returns its values: several for a
 // tuple.
 func (l *lowerer) value(t *core.Term, r *Region) []V {
@@ -386,6 +448,7 @@ func (l *lowerer) value(t *core.Term, r *Region) []V {
 	}
 	if core.IsRequireWhere(t) {
 		l.undecided++
+		l.elementClaim(t, r)
 		return l.value(t.Kids[3], r)
 	}
 	switch t.Kind {
@@ -1087,6 +1150,7 @@ func (l *lowerer) tail(t *core.Term, r *Region, loop bool) {
 	}
 	if core.IsRequireWhere(t) {
 		l.undecided++
+		l.elementClaim(t, r)
 		l.tail(t.Kids[3], r, loop)
 		return
 	}
@@ -1294,11 +1358,13 @@ func (l *lowerer) assume(term *core.Term, r *Region) {
 					delete(l.lenOfV, v)
 				}
 			}
-			for k, vs := range l.marks {
-				for _, v := range vs {
-					if int(v) >= nv {
-						delete(l.marks, k)
-						break
+			for _, ms := range []map[*core.Term][]V{l.marks, l.elemMarks} {
+				for k, vs := range ms {
+					for _, v := range vs {
+						if int(v) >= nv {
+							delete(ms, k)
+							break
+						}
 					}
 				}
 			}

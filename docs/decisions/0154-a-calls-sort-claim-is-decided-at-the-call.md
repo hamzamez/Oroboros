@@ -6,6 +6,9 @@ book's finding 110, option A: the typing mark at the call). Completes
 [ADR 0028](0028-a-definitions-contract-is-checked-at-its-calls.md) (a header's sets are obligations at
 every call) for a set that is no range, with [ADR 0137](0137-an-unread-binders-typing-claim-is-checked.md)'s
 mark. **Built 2026-11-22** ([sortclaim](../../gauntlet/results/sortclaim-2026-11-22.md)).
+**Amended 2026-11-25** by [ADR 0170](0170-a-tables-set-is-a-formula-at-a-call-and-in-a-body.md): for a
+table of an integer range the checker decides the sort and the elements are a formula beside it,
+decided by the IR and the logic, since the checker read a literal's elements as an unranged `int`.
 
 ## Context
 

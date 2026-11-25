@@ -1122,6 +1122,18 @@ func (r *refiner) let(args []*core.Term, f *facts) error {
 			assume(inner, phi)
 		}
 	}
+	// A HOST'S TABLE RESULT IS IN ITS DECLARED SET (ADR 0022), as an integer
+	// result is (seedResultSets): `u = str.utf8(s)`, declared (r ∈
+	// Array(0..255)), is ∀ k : 0 <= u(k) <= 255, so a table claim on u is
+	// decided by the logic too, where the IR's route cannot lower the residual
+	// (a program refused for its type, whose refusal the claim then preempted)
+	if a := args[0]; a.Kind == core.KApp && a.Kids[0].Kind == core.KName && !PlantTableSetUnassumed {
+		if p, ok := r.tgt.Prims[a.Kids[0].Name]; ok && len(p.Results) == 0 {
+			if phi := tableSetFormula(r.tgt, p.Result, k.Params[0]); phi != nil {
+				assume(inner, phi)
+			}
+		}
+	}
 	if r.literalEntries(args[0]) != nil {
 		if r.litTables == nil {
 			r.litTables = map[string]*core.Term{}

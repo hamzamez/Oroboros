@@ -392,15 +392,17 @@ func Canonicalize(f *Func) {
 			r.Cond = m(r.Cond)
 		}
 	})
-	for t, vs := range f.marks {
-		out := make([]V, len(vs))
-		for i, v := range vs {
-			out[i] = -1
-			if v >= 0 && int(v) < len(pr.num) && pr.num[v] >= 0 {
-				out[i] = V(pr.num[v])
+	for _, ms := range []map[*core.Term][]V{f.marks, f.elemMarks} {
+		for t, vs := range ms {
+			out := make([]V, len(vs))
+			for i, v := range vs {
+				out[i] = -1
+				if v >= 0 && int(v) < len(pr.num) && pr.num[v] >= 0 {
+					out[i] = V(pr.num[v])
+				}
 			}
+			ms[t] = out
 		}
-		f.marks[t] = out
 	}
 	f.Types = types
 }

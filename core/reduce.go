@@ -3193,7 +3193,17 @@ func normalizeStep(t *Term, e *Env, fuel *int) (*Term, error) {
 					// The call is marked only as it reduces, so it is reduced here,
 					// and only where it names a contract: no other dead argument
 					// is normalized.
-					if n == 0 && (holdsClaim(args[i]) || e.callsContract(args[i]) && !PlantDeadCallContractDropped) && !PlantDeadClaimDropped {
+					// ANY MARK IN IT, not only a binder's claim: a mark is logic,
+					// decided and never run (ADR 0049), so β's weakening of an
+					// unread argument drops its computation and keeps its marks,
+					// as the IR's L7 removes only an operation with no obligation
+					// left. A definition's parameter range on an argument it never
+					// reads, `fn g(x ∈ 0..15) { 0 }` at g(20), and a rule's
+					// index range on a binder it never reads, `array { 0 : k ∈
+					// 0..15 }` at 20, each rode their argument and went with it
+					// (callbacks-buffer-research §2's probes).
+					if n == 0 && (holdsClaim(args[i]) || !PlantDeadMarkDropped && holdsMark(args[i]) ||
+						e.callsContract(args[i]) && !PlantDeadCallContractDropped) && !PlantDeadClaimDropped {
 						na, err := normalize(args[i], e, fuel)
 						if err != nil {
 							return nil, err
@@ -4991,6 +5001,13 @@ func (e *Env) betaTab(op *Term, args []*Term, fuel *int) (*Term, bool) {
 		return nil, false
 	}
 	if isForm(op, e, "table") && len(op.Kids) == 3 {
+		// A FILL IS THE CONSTANT RULE: (table n c), c a literal, is the table
+		// k ↦ c (the reader's `array { c : _ ∈ 0..n-1 }`), so it is applied as
+		// (fn (_) c). Read as a rule itself it was (c i), an application of 0
+		// the lowering refused, on every target.
+		if f := op.Kids[2]; !PlantFillApplied && (f.Kind == KInt || f.Kind == KDec || f.Kind == KStr || f.Kind == KBool) {
+			op = &Term{Kind: KApp, Kids: []*Term{op.Kids[0], op.Kids[1], Fn([]string{"#fill"}, f)}}
+		}
 		body := &Term{Kind: KApp, Kids: []*Term{op.Kids[2], args[0]}}
 		i := StripRequires(args[0])
 		cond := App(Name("if"), App(Name("<="), Int(0), i), App(Name("<"), i, op.Kids[1]), Bool(false))
@@ -6196,6 +6213,34 @@ func holdsClaim(t *Term) bool {
 	}
 	return false
 }
+
+// PlantFillApplied reads a fill as a rule, as before: `array { 0 : _ ∈
+// 0..15 }` read at an index the program computes fails to lower again
+// (TestADroppedArgumentKeepsItsMarks).
+var PlantFillApplied bool
+
+// holdsMark says whether t holds an obligation mark outside a λ, a range mark
+// (#req …) or a where-mark (#reqw …) other than a loop's invariant: what
+// hoistObligations moves onto the body when t is dropped.
+func holdsMark(t *Term) bool {
+	if t == nil || t.Kind != KApp {
+		return false
+	}
+	if IsRequire(t) || IsRequireWhere(t) && !IsInvariantMark(t) {
+		return true
+	}
+	for _, k := range t.Kids {
+		if holdsMark(k) {
+			return true
+		}
+	}
+	return false
+}
+
+// PlantDeadMarkDropped keeps only a binder's claim of an unread argument, as
+// before: `array { 0 : k ∈ 0..15 }` read at 20 compiles to 0 again, and
+// `fn g(x ∈ 0..15) { 0 }` accepts g(20) (TestADroppedArgumentKeepsItsMarks).
+var PlantDeadMarkDropped bool
 
 // PlantClaimEndsDropped drops a claim whose range has a term at an end, as
 // before: `k ∈ 0..n = i` compiles again (TestEveryClaimIsDecidedWhereWritten).

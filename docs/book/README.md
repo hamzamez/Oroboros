@@ -36,7 +36,7 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | | **III. Repetition and storage** | | |
 | 13 | [`loop`](13-loop.md) | the one iteration; termination | J; 61 blocks checked 2026-11-23 |
 | 14 | [Tables](14-tables.md) | a table is a function on `0..len-1`; an index is proven; fusion | J; 69 blocks checked 2026-11-23 |
-| 15 | [State](15-state.md) | `var`, buffers, maps, `inout`; why a table never changes under you | J; 78 blocks checked 2026-11-23 |
+| 15 | [State](15-state.md) | `var`, buffers, maps, `inout`; why a table never changes under you | J; 84 blocks checked 2026-11-25 |
 | 16 | [Failures](16-failures.md) | `Result`, `try`, `expect`, `relevant` | J; 44 blocks checked 2026-11-23 |
 | | **IV. Claims and hosts** | | |
 | 17 | [Claims](17-claims.md) | how a header's sets are proven: intervals, zones, facts, obligations | J; 96 blocks checked 2026-11-25 |
@@ -1137,6 +1137,32 @@ point too, found eleven, four fixed:
      the allocated literal's length nor its entries. A correct program refused, no wrong answer.
      Found writing trpload's test (2026-11-25). **Open**: `alloc`'s value is its argument's,
      extensionally (ADR 0115), so its reads and length are the literal's.
+133. **A table's set is no fact at a read's or a store's position.** `export fn run(t ∈
+     Array(0..15))` storing `h[t[i]] := …` into 16 elements, and a let-bound literal's elements
+     indexing a store, were refused (*0 <= t(i) does not follow*) on every target, while the IR's
+     intervals proved `s + t[i]`. The book's histogram carried a guard arm for it. **Fixed**
+     2026-11-25 ([tableset](../../gauntlet/results/tableset-2026-11-25.md)): t ∈ Array(lo..hi) is
+     ∀ k ∈ 0..len(t) − 1 : lo <= t(k) <= hi, assumed where a `where` is, and a literal's set is
+     its entries' hull; §15.3 shows the header's set.
+134. **A dropped argument took its marks with it: a false claim accepted, and a read past a
+     table.** `fn g(x ∈ 0..15) { 0 }` accepted g(20), and `array { 0 : k ∈ 0..15 }` read at an
+     index up to 20 compiled to 0: β's weakening of an unread argument dropped the range marks
+     it carried. And `array { 0 : _ ∈ 0..15 }` read at a computed index failed to lower (*an
+     application of 0*). **Fixed** 2026-11-25 (tableset): a mark is logic, kept when its value
+     is dropped (the IR's L7), and a fill is the constant rule.
+135. **A table's element set is not decided at a call whose argument's elements are computed.**
+     `fn g(t ∈ Array(0..9))` accepts `g(array { 3, 10 })`, `g(alloc(array { 3, 10 }))` and
+     `g(alloc(array { k + 10 : k ∈ 0..n - 1 }))`, where an argument declared `Array(0..20)` is
+     refused: the type checker compares sorts, and a literal's or a rule's elements are an
+     unranged `int` to it. A false claim accepted. Found writing §15.3 (2026-11-25). **Open**,
+     ahead of the plan: the claim at a call is the same ∀, owed of the argument, decided where
+     its elements' facts are (the IR's types), with no copy of the argument and no rule's fusion
+     blocked.
+136. **JavaScript has no `max_len`**, so a count bounded by a table's length is unbounded there:
+     `h[3] := h[3] + 1` in a loop over `t` is refused on JavaScript alone. ECMA-262 keeps an
+     `Array`'s length below 2³², but the fact is about every table, a host's typed arrays
+     included. **Open**: measured with callbacks-buffer-research's step 5, where a count is
+     bounded by a length.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

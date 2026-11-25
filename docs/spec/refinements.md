@@ -216,9 +216,21 @@ wherever the facts reach because a residual's binders are named apart (ADR 0036)
 | `(make-vec n f)` binding `i` | `0 ≤ i` and `i < n` |
 | a `let` binding `x` to a linear term `e` | `x = e` |
 | the enclosing `sig`'s own `where` | assumed |
+| the enclosing `sig`'s parameter `t ∈ Array(lo..hi)` | `∀ k ∈ 0..len(t) − 1 : lo <= t(k) <= hi`, a formula of the logic (ADR 0145), assumed as the `where` is (2026-11-25) |
+| a `let` binding `t` to a literal table of integers | its entries' hull, the same formula with lo and hi their least and greatest (2026-11-25) |
 | `alen`, `slen` | `0 ≤ alen v` |
 
 That last one is free and worth having: a length is never negative on any target.
+
+**A table's set is a formula** ([tableset-2026-11-25](../../gauntlet/results/tableset-2026-11-25.md)).
+t ∈ Array(S) is the function t on [0, len t) with its image in S, so for S = lo..hi it is the
+universal above, the array property fragment's (Bradley, Manna and Sipma 2006), instantiated at each
+read the goal names. The IR's intervals read the same set off t's type, so the two routes decide on
+one premise, as a host result's declared set is assumed of every application (`seedResultSets`).
+A store `h[t[i]] := …` into a table of hi + 1 elements was refused here while `s + t[i]` was proven
+there. A definition's set is assumed only at its own root, an entry point (its sets are its
+caller's, ADR 0028) or a definition kept as a function (its calls decided on the IR, ir.md §2.5);
+an inlined definition's table claim is the call's, whose decision is the book's finding 135.
 
 ### 5a. A name bound to a value is bounded by the value's tails (2026-10-01)
 

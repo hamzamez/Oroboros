@@ -236,6 +236,22 @@ func Refine(tgt *Target, what string, sig *core.Sig, t *core.Term) ([]string, er
 		if sig.Where != nil {
 			assume(f, core.Rename2(sig.Where, sub))
 		}
+		// A TABLE'S SET IS A FORMULA (callbacks-buffer-research §2): a
+		// parameter t ∈ Array(lo..hi) is ∀ k ∈ 0..len(t) − 1 : lo <= t(k) <=
+		// hi, the array property fragment's universal (Bradley, Manna and
+		// Sipma 2006), assumed where a `where` is, since an entry point's sets
+		// are assumed and a kept definition's are each call's obligation (ADR
+		// 0028). The IR's intervals read the same set off the parameter's type,
+		// so the two routes decide on one premise, as seedResultSets makes them
+		// for a host's result: `h[t[i]]` was refused here while `s + t[i]` was
+		// proven there.
+		for i, name := range t.Params {
+			if i < len(sig.Params) {
+				if phi := tableSetFormula(tgt, sig.Params[i].Type, name); phi != nil {
+					assume(f, phi)
+				}
+			}
+		}
 	}
 	// `lang`'S FACTS, INSTANTIATED ONCE AT THE ROOT on every term of the program
 	// (emit/fact.go, lang-facts.oro). A DECLARED SOUND AXIOM, NEVER A SEARCH —
@@ -260,6 +276,61 @@ func Refine(tgt *Target, what string, sig *core.Sig, t *core.Term) ([]string, er
 	}
 	return r.notes, nil
 }
+
+// tableSetFormula is the formula of t ∈ Array(S), S an integer range with at
+// least one end: ∀ k ∈ 0..len(t) − 1 : lo <= t(k) && t(k) <= hi, each
+// unbounded end's conjunct left out. Nil for any other set, a table of tables
+// included, whose element is no integer.
+func tableSetFormula(tg *Target, ty, t string) *core.Term {
+	if PlantTableSetUnassumed {
+		return nil
+	}
+	elem, ok := tg.tableElem(ty)
+	if !ok {
+		return nil
+	}
+	lo, hi, ok := core.RangeEnds(elem)
+	if !ok {
+		return nil
+	}
+	if PlantTableSetNarrowed && hi != nil && hi.Sign() > 0 {
+		hi = new(big.Int).Sub(hi, big.NewInt(1))
+	}
+	return elementsIn(core.Name(t), lo, hi)
+}
+
+// elementsIn is ∀ k ∈ 0..len(t) − 1 : lo <= t(k) && t(k) <= hi, the formula of
+// t ∈ Array(lo..hi), each nil end's conjunct left out; nil where both are nil
+// or an end is past int64.
+func elementsIn(t *core.Term, lo, hi *big.Int) *core.Term {
+	if lo == nil && hi == nil || lo != nil && !lo.IsInt64() || hi != nil && !hi.IsInt64() {
+		return nil
+	}
+	const k = "#tk"
+	read := core.App(t, core.Name(k))
+	var parts []*core.Term
+	if lo != nil {
+		parts = append(parts, core.App(core.Name("<="), core.Int(lo.Int64()), read))
+	}
+	if hi != nil {
+		parts = append(parts, core.App(core.Name("<="), read, core.Int(hi.Int64())))
+	}
+	body := parts[0]
+	if len(parts) == 2 {
+		body = core.App(core.Name("if"), parts[0], parts[1], core.Bool(false))
+	}
+	set := core.App(core.Name(".."), core.Int(0), core.App(core.Name("-"), core.App(core.Name("len"), t), core.Int(1)))
+	return core.App(core.Name(core.ForallName), set, core.Fn([]string{k}, body))
+}
+
+// PlantTableSetUnassumed assumes no table parameter's element set, as before:
+// TestATablesSetIsAFormula must see `h[t[i]]` refused again.
+var PlantTableSetUnassumed bool
+
+// PlantTableSetNarrowed assumes each table parameter's elements one below
+// their declared top: TestATablesSetIsAFormula must see a store past h's end,
+// t ∈ Array(0..16) into 16 elements, accepted, which is false.
+var PlantTableSetNarrowed bool
 
 // assume records a `where` clause as facts. An EQUALITY becomes a
 // substitution rather than two inequalities, which is what lets
@@ -1023,7 +1094,34 @@ func (r *refiner) let(args []*core.Term, f *facts) error {
 			r.strChoices[k.Params[0]] = es
 		}
 	}
-	// A LITERAL TABLE IS ITS NAME'S VALUE, its entries known (readChoices)
+	// A LITERAL TABLE IS ITS NAME'S VALUE, its entries known (readChoices),
+	// AND ITS SET THEIR HULL: a graph's image is the finite set of its
+	// entries, inside [min, max], so t ∈ Array(min..max), assumed as the
+	// parameter's set is (tableSetFormula): a store at t(i), which only this
+	// layer decides, was refused where a read at it, decided by the IR's
+	// intervals, was proven
+	if es := r.literalEntries(args[0]); es != nil && !PlantTableSetUnassumed {
+		var lo, hi *big.Int
+		for _, e := range es {
+			if e.Kind != core.KInt {
+				lo, hi = nil, nil
+				break
+			}
+			v := big.NewInt(e.Int)
+			if lo == nil || v.Cmp(lo) < 0 {
+				lo = v
+			}
+			if hi == nil || v.Cmp(hi) > 0 {
+				hi = new(big.Int).Set(v)
+			}
+		}
+		if lo != nil && PlantTableSetNarrowed && hi.Sign() > 0 {
+			hi.Sub(hi, big.NewInt(1))
+		}
+		if phi := elementsIn(core.Name(k.Params[0]), lo, hi); phi != nil {
+			assume(inner, phi)
+		}
+	}
 	if r.literalEntries(args[0]) != nil {
 		if r.litTables == nil {
 			r.litTables = map[string]*core.Term{}

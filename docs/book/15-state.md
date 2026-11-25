@@ -495,6 +495,87 @@ years. Here it is not a program.
 That is why `histogram` has its second arm, and why every store in this chapter stands
 under a test that puts its position inside.
 
+A test is one proof that a position is inside. Here is `histogram` without its second arm,
+given a table whose last value is 10:
+
+<!-- file docs/book/code/state/no-digits.oro -->
+```go
+use io
+
+fn histogram(t) {
+    var h := array { 0 : _ ∈ 0..9 }
+    loop i = 0 {
+        i >= len(t) -> h
+        else -> { h[t[i]] := h[t[i]] + 1; again(i + 1) }
+    }
+}
+
+export fn main() {
+    h = histogram(array { 3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 10 })
+    io.print_int(h[5])
+}
+```
+
+<!-- gen go docs/book/code/state/no-digits.oro -->
+```
+gen: state-main: #vh[t(i)] := … is a store, defined only on its table's domain, and t(i) < len(#vh) does not follow
+  known: assumed -len(t) <= 0 (fact len-nonneg), assumed (utf8-valid t), 0 <= i, assumed i + -len(t) + +1 <= 0, assumed i + -len(t) + +1 <= 0
+  A table is a function with a finite domain, so 0 <= i < len is the
+  condition for the application to be DEFINED — not a check bolted on
+  (docs/spec/tables.md §6).
+```
+
+`histogram` is a definition, so it is checked where it is unfolded (§3.3), here at one table
+written out. The compiler reads that table's values, 1 to 10, and 10 has no position in `h`.
+Drop the 10 and this program compiles as it stands, because every value written is a digit. A
+test inside the loop says it for every table, whatever the caller passes. So does a set in the
+header, the one §14.3 put on a table:
+
+<!-- file docs/book/code/state/digits.oro -->
+```go
+use io
+
+fn histogram(t ∈ Array(0..9)) {
+    var h := array { 0 : _ ∈ 0..9 }
+    loop i = 0 {
+        i >= len(t) -> h
+        else -> { h[t[i]] := h[t[i]] + 1; again(i + 1) }
+    }
+}
+
+export fn main() {
+    h = histogram(array { 3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5 })
+    io.print_int(h[1])
+    io.print_int(h[5])
+    io.print_int(h[7])
+}
+```
+
+<!-- run go docs/book/code/state/digits.oro -->
+```
+2
+3
+0
+```
+
+`t ∈ Array(0..9)` says every value of `t` is in 0..9, which is the same as saying "for every
+position k of `t`, `t[k]` is in 0..9". The compiler reads it that second way, so `t[i]` is a
+digit at whatever `i` the loop reaches, and `h[t[i]]` is inside `h`.
+
+<!-- run js docs/book/code/state/digits.oro -->
+```
+2
+3
+0
+```
+
+<!-- run windows docs/book/code/state/digits.oro -->
+```
+2
+3
+0
+```
+
 ---
 
 ## 15.4 Freezing

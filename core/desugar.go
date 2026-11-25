@@ -386,17 +386,28 @@ func ElementsOf(cond *Term) (a *Term, lo, hi *big.Int, ok bool) {
 		return nil, nil, nil, false
 	}
 	top := set.Kids[2]
-	if top.Kind != KApp || len(top.Kids) != 3 || top.Kids[0].Kind != KName || top.Kids[0].Name != "-" ||
-		top.Kids[2].Kind != KInt || top.Kids[2].Int != 1 {
-		return nil, nil, nil, false
-	}
-	ln := top.Kids[1]
-	if ln.Kind != KApp || len(ln.Kids) != 2 || ln.Kids[0].Kind != KName || ln.Kids[0].Name != "len" {
-		return nil, nil, nil, false
-	}
-	a = ln.Kids[1]
 	body := cond.Kids[2].Closed()
-	under := shift(a, 0, 1)
+	var under *Term
+	switch {
+	case top.Kind == KApp && len(top.Kids) == 3 && top.Kids[0].Kind == KName && top.Kids[0].Name == "-" &&
+		top.Kids[2].Kind == KInt && top.Kids[2].Int == 1 && len(top.Kids[1].Kids) == 2 &&
+		top.Kids[1].Kind == KApp && top.Kids[1].Kids[0].Kind == KName && top.Kids[1].Kids[0].Name == "len":
+		a = top.Kids[1].Kids[1]
+		under = shift(a, 0, 1)
+	case top.Kind == KInt && !PlantElementsUnfolded:
+		// THE CLAIM MODULO THE REDUCER'S EQUATIONS: β puts a literal table where
+		// the parameter stood and δ folds len(a) − 1 to its constant, so
+		// ∀ k ∈ 0..len(a) − 1 : φ reaches here as ∀ k ∈ 0..c : φ. It is the same
+		// formula exactly when a, the table the body reads at k, is a literal of
+		// c + 1 entries: len((array e₀ … e_c)) = c + 1
+		under = literalReadIn(body)
+		if under == nil || !headIs(under, "array") || int64(len(under.Kids)-1) != top.Int+1 {
+			return nil, nil, nil, false
+		}
+		a = under // a literal table is closed: no binder to shift past
+	default:
+		return nil, nil, nil, false
+	}
 	isRead := func(t *Term) bool {
 		return t.Kind == KApp && len(t.Kids) == 2 && t.Kids[0].Equal(under) &&
 			t.Kids[1].Kind == KBound && t.Kids[1].Depth == 0 && t.Kids[1].Index == 0
@@ -420,6 +431,33 @@ func ElementsOf(cond *Term) (a *Term, lo, hi *big.Int, ok bool) {
 	}
 	return a, lo, hi, lo != nil || hi != nil
 }
+
+// literalReadIn is the table a claim's body reads at its binder, (t #0.0), the
+// first comparison's operand, where that table is a literal; nil otherwise.
+func literalReadIn(body *Term) *Term {
+	parts := []*Term{body}
+	if headIs(body, "if") && len(body.Kids) == 4 {
+		parts = []*Term{body.Kids[1], body.Kids[2]}
+	}
+	for _, p := range parts {
+		if p.Kind != KApp || len(p.Kids) != 3 {
+			continue
+		}
+		for _, side := range p.Kids[1:] {
+			if side.Kind == KApp && len(side.Kids) == 2 && side.Kids[1].Kind == KBound &&
+				side.Kids[1].Depth == 0 && side.Kids[1].Index == 0 && headIs(side.Kids[0], "array") {
+				return side.Kids[0]
+			}
+		}
+	}
+	return nil
+}
+
+// PlantElementsUnfolded reads an element claim only in its unfolded form,
+// 0..len(a) − 1, as before: a literal passed through a definition to a host
+// loses its elements' set, and the book's histogram without its `alloc` is
+// refused again (TestAClaimIsReadModuloItsFolding).
+var PlantElementsUnfolded bool
 
 // IsInvariantMark says whether t is an invariant's mark, decided or not.
 func IsInvariantMark(t *Term) bool {

@@ -21,6 +21,7 @@ import (
 	"fmt"
 	"math"
 	"math/big"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -100,14 +101,35 @@ func File(tg *emit.Target, funcs map[string]string, entry string) string {
 		}
 		return lines[i] < lines[j]
 	})
+	names := make([]string, 0, len(funcs))
+	for n := range funcs {
+		names = append(names, n)
+	}
+	sort.Strings(names)
+	// THE GLOBALS NUMBERED BY THE MODULE, NOT BY THE PRINTING: a string's or a
+	// numeral's global was numbered as the printer met it, so the module
+	// depended on the order its functions were printed in, entry points first
+	// in cmd/gen and the text's order (by name) when reprinted from IR_P, and
+	// pe on windows, the first program with strings in a kept function,
+	// printed two modules (ADR 0038: the printer is a function of the text).
+	// Renumbered by first appearance in the module's own order, the functions
+	// by name, then the helpers, the file is a function of its functions.
+	rename := canonicalGlobals(names, funcs, lines)
+	for k, v := range funcs {
+		funcs[k] = rename(v)
+	}
+	for i, l := range lines {
+		lines[i] = rename(l)
+	}
 	strs := make([]string, 0, len(emit.LLVMStrings))
 	for s, name := range emit.LLVMStrings {
+		name = rename(name)
 		// A STRING CARRIES A NUL AFTER ITS BYTES (llvm.md §4), outside its length.
 		strs = append(strs, fmt.Sprintf("%s = private unnamed_addr constant { i64, [%d x i8] } { i64 %d, [%d x i8] c\"%s\\00\" }, align 8",
 			name, len(s)+1, len(s), len(s)+1, cbytes(s)))
 	}
 	for _, n := range emit.LLVMNumerals {
-		strs = append(strs, n[1])
+		strs = append(strs, rename(n[1]))
 	}
 	sort.Strings(strs)
 	for _, l := range lines {
@@ -124,11 +146,6 @@ func File(tg *emit.Target, funcs map[string]string, entry string) string {
 			b.WriteString(l + "\n\n")
 		}
 	}
-	names := make([]string, 0, len(funcs))
-	for n := range funcs {
-		names = append(names, n)
-	}
-	sort.Strings(names)
 	for _, n := range names {
 		fn := funcs[n]
 		// A MODULE WITH NO ENTRY POINT IS A LIBRARY a driver links (the
@@ -373,6 +390,67 @@ func (p *printer) numeral(c *big.Int) string {
 	emit.LLVMNumerals[key] = [2]string{n, line}
 	return n
 }
+
+// globalRef is a string's or a numeral's global, `@.str.N` or `@.num.N`.
+var globalRef = regexp.MustCompile(`@\.(str|num)\.([0-9]+)\b`)
+
+// canonicalGlobals is the renaming that numbers each kind of global by its
+// first appearance in the functions, by name, then in the helpers' lines,
+// a global no one reads numbered after; PlantGlobalsByPrinting keeps the
+// printer's numbers.
+func canonicalGlobals(names []string, funcs map[string]string, lines []string) func(string) string {
+	if PlantGlobalsByPrinting {
+		return func(s string) string { return s }
+	}
+	next := map[string]int{}
+	m := map[string]string{}
+	see := func(text string) {
+		for _, g := range globalRef.FindAllStringSubmatch(text, -1) {
+			if _, ok := m[g[0]]; !ok {
+				m[g[0]] = fmt.Sprintf("@.%s.%d", g[1], next[g[1]])
+				next[g[1]]++
+			}
+		}
+	}
+	for _, n := range names {
+		see(funcs[n])
+	}
+	for _, l := range lines {
+		see(l)
+	}
+	var rest []string
+	for _, name := range emit.LLVMStrings {
+		rest = append(rest, name)
+	}
+	for _, n := range emit.LLVMNumerals {
+		rest = append(rest, n[0])
+	}
+	sort.Slice(rest, func(i, j int) bool {
+		a, b := globalRef.FindStringSubmatch(rest[i]), globalRef.FindStringSubmatch(rest[j])
+		if a[1] != b[1] {
+			return a[1] < b[1]
+		}
+		x, _ := strconv.Atoi(a[2])
+		y, _ := strconv.Atoi(b[2])
+		return x < y
+	})
+	for _, r := range rest {
+		see(r)
+	}
+	return func(s string) string {
+		return globalRef.ReplaceAllStringFunc(s, func(g string) string {
+			if n, ok := m[g]; ok {
+				return n
+			}
+			return g
+		})
+	}
+}
+
+// PlantGlobalsByPrinting numbers the globals as the printer met them, as
+// before: pe on windows is then printed differently from its IR text
+// (TestTheModuleIsAFunctionOfItsFunctions).
+var PlantGlobalsByPrinting bool
 
 // str is a string literal's global, a table of its UTF-8 bytes, one per
 // distinct content in the module.

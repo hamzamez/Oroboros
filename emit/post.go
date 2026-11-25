@@ -238,6 +238,65 @@ func MaterializeResult(t *core.Term) *core.Term {
 // then refuses it as never allocated (TestARuleAtTheBoundaryIsItsExtension).
 var PlantRuleAtBoundary bool
 
+// A RULE AT A HOST'S ARGUMENT IS ITS EXTENSION (ADR 0115 extended, the words
+// audit's second pass): a host operation's parameter is the host's, so a table
+// handed to one has the host's representation, fixed there as an export's
+// result is, and a rule's only meaning at it is its extension. So
+// `F(…, table(n, f), …)`, F a host operation (a template or a C function), is
+// `F(…, alloc(table(n, f)), …)`, through the where-marks that wrap an
+// argument; the language's own operations, where a rule fuses, are not
+// rewritten. `alloc` stays in the interior, a cost the author chooses.
+func MaterializeHostArgs(tg *Target, t *core.Term) *core.Term {
+	if PlantRuleAtHostArg || t == nil {
+		return t
+	}
+	var walk func(t *core.Term) *core.Term
+	var arg func(a *core.Term) *core.Term
+	arg = func(a *core.Term) *core.Term {
+		switch {
+		case a.Kind == core.KApp && a.Op().Kind == core.KName && a.Op().Name == "table" && len(a.Args()) == 2:
+			return core.App(core.Name("alloc"), walk(a))
+		case core.IsRequireWhere(a) || core.IsRequire(a):
+			kids := append([]*core.Term(nil), a.Kids...)
+			kids[len(kids)-1] = arg(kids[len(kids)-1])
+			return &core.Term{Kind: core.KApp, Kids: kids}
+		}
+		return walk(a)
+	}
+	walk = func(t *core.Term) *core.Term {
+		if t == nil || len(t.Kids) == 0 {
+			return t
+		}
+		host := false
+		if t.Kind == core.KApp && t.Kids[0].Kind == core.KName {
+			if p, ok := tg.Prims[t.Kids[0].Name]; ok && (p.Form != "" || p.CSym != "") {
+				host = true
+			}
+		}
+		kids := make([]*core.Term, len(t.Kids))
+		changed := false
+		for i, k := range t.Kids {
+			if host && i > 0 {
+				kids[i] = arg(k)
+			} else {
+				kids[i] = walk(k)
+			}
+			changed = changed || kids[i] != k
+		}
+		if !changed {
+			return t
+		}
+		out := *t
+		out.Kids = kids
+		return &out
+	}
+	return walk(t)
+}
+
+// PlantRuleAtHostArg leaves a rule at a host's argument as it is: lowering
+// then refuses it as never allocated (TestARuleAtAHostsArgumentIsItsExtension).
+var PlantRuleAtHostArg bool
+
 func materialize(t *core.Term) *core.Term {
 	if t == nil {
 		return t

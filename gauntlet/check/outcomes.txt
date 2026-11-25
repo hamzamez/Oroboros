@@ -1227,13 +1227,30 @@
    note: gen-main: 14 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 341 of 341 integer operations bounded; 20 of 20 loop(s) proven terminating
    note: gen-main: 44 division(s) became a shift or a mask
-== examples/pe/pe.oro windows refused
+== examples/pe/pe.oro windows emitted a8f02d60530f0f7b323898e7a43621599468cd78d39c3991252340b184498418
    note: bytes.codec is inlined: inf takes a range with literal ends, lo..hi, and gives its least element at compile time; here its argument is not one, so it has no value
    note: bytes.get is inlined: bytes.get: the claim v ∈ 0..255 is not proven: 0 <= b(a) && b(a) <= 255 does not follow
    note: bytes.put is inlined: bytes.put: bytes.maxu's parameter k, declared in 1..8, requires 1 <= k && k <= 8 at a call, which does not follow
    note: os/host.argv is inlined: os/host.argv: 14 of 34 integer operation(s) cannot be proven to stay inside the word of target windows, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
-   note: every definition inlined: kept, gen-main: lowering: a table rule that was never allocated (tables.md §2): table(#0.1 - 0, fn(#nl388) { #1.0(0 + #nl388) })
-   gen: reduction did not terminate within the step limit, reducing fn() { av = os.Args(); if len(av) < 2 { io.print_line("usage: pe FILE [OUT]"); 0 } else { build(4096, fn(buf) { #s4 = buf; #vbuf = #s4; (#s3, #vbuf) = { (rea…
+   note: gen-main: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: 17 definition(s) kept as functions, 4 inlined by their contracts
+   note: os/host.failed (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: os/host.readinto (kept): 3 of 3 integer operations bounded; 0 of 1 loop(s) proven terminating
+   note: os/host.writeall (kept): 3 of 3 integer operations bounded; 0 of 1 loop(s) proven terminating
+   note: bytes.width-of (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: os/host.readfile (kept): 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: os/host.put (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: win/print.print-str (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: os/host.repair (kept): 35 of 35 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: io.print-line (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: hex (kept): 4 of 4 integer operations bounded; 3 of 3 loop(s) proven terminating
+   note: checksum (kept): 21 of 21 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: os/host.readat (kept): 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: sections (kept): 60 of 60 integer operations bounded; 3 of 3 loop(s) proven terminating
+   note: check (kept): 8 of 8 integer operations bounded; 3 of 3 loop(s) proven terminating
+   note: os/host.Args (kept): 39 of 39 integer operations bounded; 5 of 5 loop(s) proven terminating
+   note: report (kept): 103 of 103 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/smooth.oro go refused
    gen: examples/smooth.oro: in `num/vec`.dot: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.

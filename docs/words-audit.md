@@ -221,6 +221,7 @@ The measurement: `gauntlet/surface/words.py`'s count with the words added since 
    typevalues.md §10's step 2; the variant former kept.
 4. **No `ghost`**: ε and dead-buffer elimination, with a note naming what was erased.
 5. **`alloc` at a host's argument**: ADR 0115 extended to that boundary; the lost hull fixed first.
+   *Built 2026-11-25 (ADR 0176)*.
 6. **`cdecl`, `jump`, `underlying`**: still unused; withdraw, or keep as on 2026-11-19. *Built
    2026-11-25 (ADR 0174)*: `cdecl` and `jump` withdrawn, `underlying` found in use and kept.
 7. **`axiom`/`fact`, `include`/`glue`, the retired layer**: noted; no program pays for them.

@@ -254,6 +254,7 @@ func run(targetDir, src, target, out, name, path string, checked bool, bigRepr s
 				// producer's exit become the tuple a tuple pattern takes apart.
 				nf = emit.EtaTails(tg, nf)
 				nf = emit.MaterializeResult(nf)
+				nf = emit.MaterializeHostArgs(tg, nf)
 				if err := emit.CheckJoins(tg, nf); err != nil {
 					return fmt.Errorf("%s: %w", u.name, err)
 				}

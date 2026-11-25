@@ -558,8 +558,9 @@ JavaScript's `every` likewise, since callbacks-written; a λ's latent effect is 
   so they wait on a refusing program);
 - store: the builder, K(ℕ\*)'s carrier as a set, the `abandon` arm in a borrowed buffer's code;
 - strings (ADR 0117): ι_V as the identity, large string terms called as functions;
-- P8 (ADR 0113): a segment at a kept boundary (`pe`), affine templates, instances for U, per-call
-  fallback;
+- P8 (ADR 0113): ~~a segment at a kept boundary (`pe`)~~ (pe on windows compiles since ADR 0176, its
+  rule at a host's argument), affine templates, instances for U, per-call fallback; a rule inside a
+  record's field at a C call (ADR 0176);
 - harness: `u128-fact` and `u128-ops` run everywhere once `lib/num/u128.oro` is rewritten in the
   language (hamza, 2026-11-19), which waits on U₆₄ ↪ ℤ (u128-2026-11-19);
 - u128: a constant above the word, unclaimed, under `-checked` reached Go's printer as an `int`
@@ -688,10 +689,10 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
-- **Provability**: **12,754 of 12,808** integer operations proven inside their target's word, the 54 left
+- **Provability**: **13,033 of 13,087** integer operations proven inside their target's word, the 54 left
   meant to be refused (`examples/int/`, `kara`) or in a case whose `run` takes an unbounded parameter
-  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,654 of 1,956** loops proven to
-  terminate (size-change termination; of the 302 left, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 39 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21), among
+  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,672 of 1,976** loops proven to
+  terminate (size-change termination; of the 304 left, two are `pe`'s on windows, which compiles there since ADR 0176, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 39 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21), among
   them `wc`'s and `wc-nested`'s read loops and fourteen windows `os` cell loops whose progress is a
   count the host returns; 250 are Stein's and popcount's loops over numerals (stein's two on JavaScript proven since pairsel-2026-11-21), whose measures, a
   halving, a falling maximum, a bit cleared, size-change termination does not see, each counted
@@ -1129,6 +1130,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A sort by a comparator is the language's, `lib/sort.oro`'s stable merge sort, one function on every target for every comparator; the law a separation `Preorder(S)` at its parameter; the host's plain sort its realization where c is proven ℤ's order; its `ensure` in stages; congruence closure deferred to a trigger, then Ackermann's reduction | [0173](docs/decisions/0173-a-sort-by-a-comparator-is-the-languages-and-stable.md) |
 | `cdecl` and `jump` are withdrawn (C's default convention is no word; MASM retired); a callback claim's `repr Q c(…)` is its signature by Q's kind; `underlying` found in use | [0174](docs/decisions/0174-cdecl-and-jump-are-withdrawn.md) |
 | A callback's tables are its arrow's sets: `f ∈ fn(x ∈ elems(a)) (…) ordered calls 0..len(a)` at a host parameter (j.md §2.4's telescope), the loader's `(over …)` and `(calls-len …)`; `over` refused; reverses 0172's spelling | [0175](docs/decisions/0175-a-callbacks-tables-are-its-arrows-sets.md) |
+| A rule at a host's argument is its extension, `alloc(rule)`, ADR 0115 at the other boundary; a claim is read modulo its folding (∀ k ∈ 0..c over a literal of c + 1 entries is the element claim); `alloc` the author's in the interior | [0176](docs/decisions/0176-a-rule-at-a-hosts-argument-is-its-extension.md) |
 
 ## Build commands
 

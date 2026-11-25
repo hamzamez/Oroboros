@@ -1196,6 +1196,12 @@ point too, found eleven, four fixed:
      (2026-11-25). **Fixed** 2026-11-25 ([factors](../../gauntlet/results/factors-2026-11-25.md)):
      Γ ∧ ¬φ decided factor by factor, the classes of shared symbols, a closed factor by its
      negation.
+141. **A literal handed through a definition to a host lost its elements' set.** `histogram(array
+     { 3, 1, 4, … })`, its `where ∀ k ∈ 0..len(t) - 1 : 0 <= t[k] && t[k] <= 15`, was refused at
+     the λ's store (*known: nothing*) unless the literal was `alloc`ed: β and δ fold the claim's
+     `len(t) - 1` to 10, and the recognizer read only the unfolded form. Found by the words audit's
+     second pass (2026-11-25). **Fixed** 2026-11-25 ([hostarg](../../gauntlet/results/hostarg-2026-11-25.md),
+     ADR 0176): a claim is read modulo its folding; §18.6's histogram has no `alloc`.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

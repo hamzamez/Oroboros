@@ -4795,3 +4795,23 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `lib/sort.oro java`
 - new source — `lib/sort.oro js`
 - new source — `lib/sort.oro windows`
+
+## 2026-11-25 — on 51000922, with uncommitted changes
+
+**Reason:** ADR 0176: a rule at a host's argument is its extension, so examples/pe/pe.oro now compiles on windows (its output and its checksummed copy Go's, byte for byte, on two executables); every other program byte-identical
+
+876 runs: 612 emitted, 264 refused; 13033 of 13087 integer operations bounded, 1672 of 1976 loops proven. compiler pass, differential pass, tooling pass.
+
+1 change(s):
+
+- now emits — `examples/pe/pe.oro windows`
+
+## 2026-11-25 — on 51000922, with uncommitted changes
+
+**Reason:** ADR 0176: examples/pe/pe.oro on windows, now compiled, its string globals numbered by first appearance in the module's own order so the printer is a function of the text (ADR 0038)
+
+876 runs: 612 emitted, 264 refused; 13033 of 13087 integer operations bounded, 1672 of 1976 loops proven. compiler pass, differential pass, tooling pass.
+
+1 change(s):
+
+- emitted text changed — `examples/pe/pe.oro windows`

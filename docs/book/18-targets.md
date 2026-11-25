@@ -633,7 +633,7 @@ fn histogram(t ∈ Array(Int)) {
 }
 
 export fn main() {
-    h = histogram(alloc(array { 3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5 }))
+    h = histogram(array { 3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5 })
     io.print_int(h[1])
 }
 ```
@@ -641,7 +641,7 @@ export fn main() {
 <!-- gen js docs/book/code/hosts/histogram-any.oro -->
 ```
 gen: hosts-main: h[x] := … is a store, defined only on its table's domain, and 0 <= x does not follow
-  known: assumed (utf8-valid t)
+  known: nothing
   A table is a function with a finite domain, so 0 <= i < len is the
   condition for the application to be DEFINED — not a check bolted on
   (docs/spec/tables.md §6).
@@ -662,7 +662,7 @@ fn histogram(t ∈ Array(Int)) where ∀ k ∈ 0..len(t) - 1 : 0 <= t[k] && t[k]
 }
 
 export fn main() {
-    h = histogram(alloc(array { 3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5 }))
+    h = histogram(array { 3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5 })
     io.print_int(h[1])
     io.print_int(h[5])
     io.print_int(h[7])

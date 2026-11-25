@@ -1146,7 +1146,84 @@ func (r *refiner) utf8Valid(b *core.Term, f *facts) bool {
 		}
 		return PlantUTF8Fault || utf8.Valid(bs)
 	}
+	// A TABLE OF ASCII IS IN V: every byte below 128 takes the automaton's start
+	// state to itself, so φ is the identity on (B₇)* and φ(b)(q₀) = q₀ ∈ F, and
+	// (B₇)* ⊆ V. So b is valid UTF-8 where its elements are proven in 0..127,
+	// whatever else is known of it (the words audit's item 2: `ascii`'s domain is
+	// inside `utf8_text`'s).
+	if !PlantASCIINotInV && r.elemsWithin(b, 0, 127, f, 4) {
+		return true
+	}
 	return f.entailsOpaque(opaqueKey(core.App(core.Name("utf8-valid"), b)))
+}
+
+// PlantASCIINotInV leaves a table of ASCII to the atom utf8_valid(b), as
+// before: a table proven in 0..127 is then refused at `utf8_text`
+// (TestATableOfASCIIIsValidUTF8).
+var PlantASCIINotInV bool
+
+// elemsWithin says every element of the table term b is proven in lo..hi: by
+// an element claim in Γ on b (a parameter's `Array(lo..hi)`, a literal's hull,
+// a definition's `where ∀`, ADR 0170), by its content facts (array smashing),
+// or through a rule that reads another table at an index, a copy or a segment,
+// table(n, k ↦ x(e)), whose elements are x's.
+func (r *refiner) elemsWithin(b *core.Term, lo, hi int64, f *facts, depth int) bool {
+	if depth < 0 || b == nil {
+		return false
+	}
+	if core.IsRequire(b) {
+		b = b.Kids[4]
+	}
+	for core.IsRequireWhere(b) {
+		b = b.Kids[3]
+	}
+	if b.Kind == core.KApp && len(b.Kids) == 2 && b.Kids[0].Kind == core.KName && b.Kids[0].Name == "alloc" {
+		return r.elemsWithin(b.Kids[1], lo, hi, f, depth-1)
+	}
+	if b.Kind == core.KApp && len(b.Kids) == 3 && b.Kids[0].Kind == core.KName && b.Kids[0].Name == "table" {
+		if rule := b.Kids[2]; rule.Kind == core.KFn && len(rule.Params) == 1 {
+			e := rule.Body()
+			if e.Kind == core.KApp && len(e.Kids) == 2 && e.Kids[0].Kind == core.KName &&
+				r.elemsWithin(e.Kids[0], lo, hi, f, depth-1) {
+				return true
+			}
+			// a rule's elements are its body's values over k ∈ 0..n − 1
+			g := f.clone()
+			k := core.Name(rule.Params[0])
+			assume(g, core.App(core.Name("<="), core.Int(0), k))
+			assume(g, core.App(core.Name("<"), k, b.Kids[1]))
+			return r.proveCond(core.App(core.Name("<="), core.Int(lo), e), g) &&
+				r.proveCond(core.App(core.Name("<="), e, core.Int(hi)), g)
+		}
+		return false
+	}
+	if b.Kind == core.KApp && len(b.Kids) >= 1 && b.Kids[0].Kind == core.KName && b.Kids[0].Name == "array" {
+		for _, k := range b.Kids[1:] {
+			if k.Kind != core.KInt || k.Int < lo || k.Int > hi {
+				return false
+			}
+		}
+		return true
+	}
+	for _, phi := range f.formulas {
+		tab, l, h, ok := ElementsOf(phi)
+		if ok && tab.Equal(b) && l != nil && h != nil && l.IsInt64() && h.IsInt64() && l.Int64() >= lo && h.Int64() <= hi {
+			return true
+		}
+	}
+	if b.Kind == core.KName && len(f.content[b.Name]) > 0 {
+		g := f.clone()
+		e := core.Name("#u8e")
+		for _, phi := range f.content[b.Name] {
+			if _, _, isRec := splitRec(phi); isRec {
+				continue
+			}
+			assume(g, instance(phi, e))
+		}
+		return r.proveCond(core.App(core.Name("<="), core.Int(lo), e), g) &&
+			r.proveCond(core.App(core.Name("<="), e, core.Int(hi)), g)
+	}
+	return false
 }
 
 // PlantUTF8Fault reads every byte literal as valid UTF-8, the decision without

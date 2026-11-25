@@ -306,7 +306,13 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
    owes; stage 4's procedure its program after all (congruence, the axioms instantiated at the
    ground terms where the extension is local, owed as a proof); a buffer's invariant through its
    stores (McCarthy); the runs at multiples of w outside Presburger, a ghost table erased by ε;
-   decisions 1–4 for hamza. ~~finding 140, a valid assertion refused after a proven one~~ fixed on the way
+   decisions 1–4 for hamza. The words audit's second pass (hamza, 2026-11-25: "Agreed to all"),
+   built: `cdecl`, `jump` withdrawn (ADR 0174, `underlying` in use); `over` reversed to j.md §2.4's
+   arrow, `elems(a)` and `calls 0..len(a)` (ADR 0175); a rule at a host's argument its extension and
+   a claim read modulo its folding (ADR 0176, pe on windows compiles); a table of ASCII valid UTF-8
+   ([asciiv](gauntlet/results/asciiv-2026-11-25.md)), the word `ascii` kept until a host's table
+   parameter takes a narrower element set and a segment reaches a pure host as a view; no `ghost`,
+   dead-buffer elimination with the merge's run table; `set` aliases with typevalues' step 2. ~~finding 140, a valid assertion refused after a proven one~~ fixed on the way
    ([factors](gauntlet/results/factors-2026-11-25.md)): Γ ∧ ¬φ decided factor by factor;
 5. **TinyRetroPad's body in J** (the 11-18 plan's item 1), module by module; then
    `lib/num/u128.oro` in the language's own operations (blocked on U₆₄ ↪ ℤ);

@@ -29,7 +29,10 @@ handed through a definition to a host lost its elements' set.
 
 1. `F(…, table(n, f), …)`, F a host operation (a template or a C function), is `F(…,
    alloc(table(n, f)), …)`, through the where-marks around an argument (`emit.MaterializeHostArgs`);
-   the language's own operations, where a rule fuses, are not rewritten.
+   the language's own operations, where a rule fuses, are not rewritten. A language operation a
+   target realizes by a stated term (ADR 0088, 0089: windows' `utf8_text` by `lang.text_v`) is a
+   boundary too, since its argument reaches that term's host operations on the IR, after lowering;
+   `alloc`, itself so realized, is the materialization and is never rewritten (asciiv-2026-11-25).
 2. `ElementsOf` reads ∀ k ∈ 0..c : φ as an element claim on a literal table of c + 1 entries read
    in φ at k.
 3. `alloc` stays the author's in the interior, and inside a record's field (a C struct's buffer

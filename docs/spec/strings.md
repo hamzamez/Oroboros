@@ -385,9 +385,12 @@ and owing k ≥ 1, a byte in [lo, hi] goes to (k − 1, 80, BF) and any other is
 (the core's `utf8-valid` and `utf8-text`, J's spelling by σ_J.)
 
 utf8_text is ι_V = e⁻¹ on V, the inverse of the representation, one copy on every target. Its
-obligation is decided as `nulfree`'s (§9): on an array literal by φ, its bytes run through A, and on
-anything else only by an identical assumption, a guard `if utf8_valid(b)` on its arm. `-checked` does
-not apply.
+obligation is decided as `nulfree`'s (§9): on an array literal by φ, its bytes run through A; on a
+table whose elements are proven in 0..127 by (B₇)* ⊆ V, since each byte below 128 takes A's start
+state to itself, so φ is the identity on (B₇)* (asciiv-2026-11-25: an element claim in Γ, content
+facts, a copy or segment read from such a table, or a rule whose body is proven in 0..127 over its
+index); and on anything else only by an identical assumption, a guard `if utf8_valid(b)` on its arm.
+`-checked` does not apply.
 
 | target | `utf8_valid` | `utf8_text` |
 |---|---|---|

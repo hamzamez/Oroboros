@@ -272,6 +272,19 @@ func MaterializeHostArgs(tg *Target, t *core.Term) *core.Term {
 			if p, ok := tg.Prims[t.Kids[0].Name]; ok && (p.Form != "" || p.CSym != "") {
 				host = true
 			}
+			// a language operation the target realizes by a stated term over its
+			// host's (ADR 0088, 0089; windows' utf8_text by lang.text_v): its
+			// argument reaches that term's host operations, after the decision,
+			// on the IR, so the boundary is here
+			if _, stated := tg.Realized[t.Kids[0].Name]; stated {
+				host = true
+			}
+			// alloc is the materialization itself, realized by a term too: a rule
+			// under it is its extension already, and wrapped again it was stored
+			// twice (idot on windows)
+			if n := t.Kids[0].Name; n == "alloc" || strings.HasPrefix(n, "alloc-") || strings.HasPrefix(n, "alloc_") {
+				host = false
+			}
 		}
 		kids := make([]*core.Term, len(t.Kids))
 		changed := false

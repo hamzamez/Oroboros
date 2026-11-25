@@ -858,6 +858,32 @@ A piece: `ascii(text, 1, 3)` is three bytes from position 1. Comparison is `==` 
 They are all definite, because a byte table has no question of encoding left in it: its
 length is its number of bytes, on every target.
 
+A piece is also `utf8_text(text[1:4])`, the segment's bytes as text. Chapter 10's `utf8_text`
+needs bytes that are valid UTF-8, and here nothing was tested: the compiler knows every byte of
+`text` is below 128, and a byte below 128 is a whole character by itself, so any bytes below 128
+are valid UTF-8, a segment's or a rule's:
+
+<!-- file docs/book/code/tables/ascii-text.oro -->
+```go
+use io
+
+export fn main() {
+    text = array { 104, 101, 108, 108, 111 }
+    io.print_line(utf8_text(text[1:4]))
+    io.print_line(utf8_text(array { 97 + k : k ∈ 0..5 }))
+}
+```
+
+<!-- run go docs/book/code/tables/ascii-text.oro -->
+```
+ell
+abcdef
+```
+
+The rule's bytes are `97 + k` for `k` from 0 to 5, so 97 to 102, all below 128. A rule that
+could reach 128, `array { 120 + k : k ∈ 0..9 }`, is refused there, as an unchecked byte from a
+file is: it may be the start of a longer character.
+
 <!-- file docs/book/code/tables/word.oro -->
 ```go
 export fn first_space(b ∈ Array(0..255)) (Int) {

@@ -216,10 +216,20 @@ The measurement: `gauntlet/surface/words.py`'s count with the words added since 
 1. **`over`**: a reversal ADR to j.md §2.4's arrow, with `elems(a)` and `calls K` over a term built;
    the analysis it fed unchanged. *Built 2026-11-25 (ADR 0175)*.
 2. **`ascii`**: folded into `utf8_text`, once `utf8_valid` is decided from an element set (φ is the
-   identity on (B₇)*), the ASCII realization chosen by the facts.
+   identity on (B₇)*), the ASCII realization chosen by the facts. *Half built 2026-11-25*
+   ([asciiv](../gauntlet/results/asciiv-2026-11-25.md)): `utf8_valid` is decided from an element
+   set, so `utf8_text` takes every table `ascii` did. The word stays until two more are built: a
+   host's table parameter taking a narrower element set (`b ∈ Array(0..127)` at `utf8_text`'s
+   `Array(0..255)`, refused by the type checker today), and a segment handed to a pure host as a view
+   (ADR 0074 at a host), without which `utf8_text(b[lo:hi])` copies where `ascii(b, lo, n)` does not,
+   windows' `print_int` among its callers.
 3. **`set N = S` and the parameterized sets**: one mechanism, a definition over sets, with
-   typevalues.md §10's step 2; the variant former kept.
-4. **No `ghost`**: ε and dead-buffer elimination, with a note naming what was erased.
+   typevalues.md §10's step 2; the variant former kept. *Decided 2026-11-25*: step 2 is the algebra of
+   sorts, a primary document's next item, which takes its research note first; `set` stays until it.
+4. **No `ghost`**: ε and dead-buffer elimination, with a note naming what was erased. *Decided
+   2026-11-25*: no keyword; dead-buffer elimination, a new IR transformation (`deadBuild` decides the
+   buffer dead today only to release it, W11), is built with its first program, the merge's run
+   table (sorted-research §5 (a)), as the plan's rule for IR passes asks.
 5. **`alloc` at a host's argument**: ADR 0115 extended to that boundary; the lost hull fixed first.
    *Built 2026-11-25 (ADR 0176)*.
 6. **`cdecl`, `jump`, `underlying`**: still unused; withdraw, or keep as on 2026-11-19. *Built

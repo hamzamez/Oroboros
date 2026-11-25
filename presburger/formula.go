@@ -190,7 +190,137 @@ func Iff(a, b *Formula) *Formula { return And(Or(Not(a), b), Or(a, Not(b))) }
 // ¬goal), Sat when a countermodel exists, Unknown when the work overflowed or
 // ran past its budget.
 func Valid(hyps []*Formula, goal *Formula) Result {
-	return Satisfies(And(append(append([]*Formula(nil), hyps...), Not(goal))...))
+	if PlantRelevanceOff {
+		return Satisfies(And(append(append([]*Formula(nil), hyps...), Not(goal))...))
+	}
+	return SatisfiesAll(append(append([]*Formula(nil), hyps...), Not(goal)))
+}
+
+// SatisfiesAll decides whether the conjunction of fs has a model, FACTOR BY
+// FACTOR: fs split into the classes of the relation "shares a free symbol"
+// (a variable or a propositional atom), transitively closed, and the factors
+// have pairwise disjoint symbols, so models of each combine into one of the
+// whole: ∧ fs is satisfiable iff every factor is. So Unsat if one factor is,
+// Sat if all are, Unknown otherwise; the factor holding the last formula,
+// Valid's negated goal, is decided first. A closed ∀ an earlier `assert`
+// proved is then a factor of its own, decided alone, where it was one more
+// block of Cooper's elimination beside the goal's: a valid goal was refused,
+// past the budget, once a true hypothesis joined it, and a false one took the
+// budget's whole time to refuse.
+func SatisfiesAll(fs []*Formula) Result {
+	if len(fs) == 0 {
+		return Sat
+	}
+	syms := make([]map[string]bool, len(fs))
+	for i, f := range fs {
+		syms[i] = map[string]bool{}
+		f.free(map[string]bool{}, syms[i])
+	}
+	// the classes, by union–find over the formulas
+	parent := make([]int, len(fs))
+	for i := range parent {
+		parent[i] = i
+	}
+	var find func(int) int
+	find = func(i int) int {
+		for parent[i] != i {
+			parent[i] = parent[parent[i]]
+			i = parent[i]
+		}
+		return i
+	}
+	owner := map[string]int{}
+	for i := range fs {
+		for s := range syms[i] {
+			if j, ok := owner[s]; ok {
+				parent[find(i)] = find(j)
+			} else {
+				owner[s] = i
+			}
+		}
+	}
+	classes := map[int][]*Formula{}
+	var order []int
+	last := find(len(fs) - 1)
+	order = append(order, last)
+	for i, f := range fs {
+		r := find(i)
+		if _, ok := classes[r]; !ok && r != last {
+			order = append(order, r)
+		}
+		classes[r] = append(classes[r], f)
+	}
+	closed := map[int]bool{}
+	for i := range fs {
+		if r := find(i); len(syms[i]) > 0 {
+			closed[r] = false
+		} else if _, seen := closed[r]; !seen {
+			closed[r] = true
+		}
+	}
+	unknown := false
+	for _, r := range order {
+		res := Unknown
+		if closed[r] && r != last {
+			// A FACTOR WITH NO FREE SYMBOL IS A SENTENCE, true or false in ℤ,
+			// so it has a model iff its negation has none: a hypotheses'
+			// factor, ∀s assumed, is decided through ¬C, whose ∃s are
+			// Skolemized, where C's ∀s would each be eliminated by Cooper's
+			// algorithm. The goal's factor, ¬φ, is in that direction already. Exact, and only a cost: no
+			// verdict of a program accepted rests on it (no false sentence is
+			// in its Γ), so it has no planted fault; a refused program's later
+			// claims, decided with the false one in Γ, took 26 s and take 5
+			switch Satisfies(Not(And(classes[r]...))) {
+			case Unsat:
+				res = Sat
+			case Sat:
+				res = Unsat
+			}
+		} else {
+			res = Satisfies(And(classes[r]...))
+		}
+		switch res {
+		case Unsat:
+			return Unsat
+		case Unknown:
+			unknown = true
+		}
+	}
+	if unknown {
+		return Unknown
+	}
+	return Sat
+}
+
+// PlantRelevanceOff decides the conjunction whole: an assertion's ∀ after an
+// earlier one is refused again (TestAProvenAssertionCostsNothing).
+var PlantRelevanceOff bool
+
+// free adds f's free symbols to out: each variable with a coefficient, not
+// bound by a quantifier around it, and each propositional atom, "?" before
+// its name.
+func (f *Formula) free(bound, out map[string]bool) {
+	switch f.Kind {
+	case FGe, FEq, FDiv, FNDiv:
+		for x, c := range f.T.Coef {
+			if c != 0 && !bound[x] {
+				out[x] = true
+			}
+		}
+	case FProp, FNProp:
+		out["?"+f.Name] = true
+	case FExists, FForall:
+		was := bound[f.Var]
+		bound[f.Var] = true
+		for _, x := range f.Xs {
+			x.free(bound, out)
+		}
+		bound[f.Var] = was
+	default:
+		for _, x := range f.Xs {
+			x.free(bound, out)
+		}
+	}
 }
 
 // PlantSkolemShared names every Skolem constant alike, so two existentials

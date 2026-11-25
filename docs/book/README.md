@@ -1189,6 +1189,13 @@ point too, found eleven, four fixed:
      callbacks-written-2026-11-20; found writing §18.6's count without its guard (2026-11-25).
      **Fixed** 2026-11-25 ([over](../../gauntlet/results/over-2026-11-25.md)): a λ's latent effect
      is its call's (Lucassen and Gifford), so the call is kept and never moved.
+140. **A valid assertion was refused after a proven one.** A comparator's laws over 0..999, each
+     proven alone, were refused in sequence: an `assert` joins Γ after its point, and the first
+     law's closed ∀ was one more quantifier block beside the second's goal, past the procedure's
+     budget. Weakening broken: a true hypothesis lost a proof. Found probing stage 4
+     (2026-11-25). **Fixed** 2026-11-25 ([factors](../../gauntlet/results/factors-2026-11-25.md)):
+     Γ ∧ ¬φ decided factor by factor, the classes of shared symbols, a closed factor by its
+     negation.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

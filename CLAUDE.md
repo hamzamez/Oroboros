@@ -266,7 +266,11 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
      The gauntlet's hand-written C references keep MSVC's C runtime, the comparison's own;
 3. **T1-4, a buffer written in a λ under an ordered host**: designed, a borrow through the call
    returning the buffer's next version (callbacks-written §"Not built"); a research note, then the
-   build, the program counting sort;
+   build, the program counting sort. The note written
+   ([callbacks-buffer-research.md](docs/callbacks-buffer-research.md), 2026-11-25): the state passed
+   on the IR, the region's buffer parameter and the call's successor (Schmidt's single-threading, a
+   buffer its own location); five steps, the first a finding (a table's element set at a parameter
+   no fact at an index obligation); decisions 1–5 for hamza;
 4. **the logic, stages 4–6**: congruence closure and the combination, with a comparator's law
    through a host's sort, one answer on every target; `spec` and recursive `lemma` (L3, L4), with a
    table's sum proven by induction; `-checked` running a bounded ∀ as a loop (L6);

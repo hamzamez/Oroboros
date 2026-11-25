@@ -1,4 +1,4 @@
-# The words audit, first pass: which words bought nothing
+# The words audit: which words bought nothing (first pass 2026-11-19, second 2026-11-25)
 
 2026-11-19. Plan item 6 of [assessment-2026-11-18](assessment-2026-11-18.md) §5 (hamza, 2026-11-18: "ask
 what other words did we add, that didn't need to be, didn't buy us anything"). **Research: verdicts,
@@ -139,3 +139,87 @@ ADR 0133's work in progress. Columns are uses outside comments and strings, by a
 | `out` (the word, and a parameter so named) | 0 | 0 | 68 | 0 | 8 |
 | `linear` | 40 | 10 | 23 | 6 | 0 |
 | `pure` | 724 | 12 | 0 | 0 | 0 |
+
+## 6. The second pass, 2026-11-25: every word, by the algebra
+
+hamza, 2026-11-25: "what other things that we added to the surface that are not necessary, make an
+full audit, see what the algebra says", after `over` (ADR 0172) turned out to restate j.md §2.4's
+decided arrow. **Research: verdicts, nothing withdrawn**; each withdrawal is a reversal ADR, hamza's
+(§6.5).
+
+### 6.1 The test
+
+The first pass asked what a program loses without a word. This one asks what the word **denotes**,
+and whether a term over the other words already denotes it. A word is necessary when it names an
+operation, a relation or a promise with a law of its own that no such term states. It is
+unnecessary when:
+- **R1, a second spelling**: a form already decided states the same meaning (`over`, j.md §2.4's
+  arrow);
+- **R2, a special case**: its meaning is another word's restricted to a subset the facts can
+  recognize, so one meaning and a realization chosen by the facts (ADR 0088, ρ);
+- **R3, representation where meaning goes**: it changes no value a program observes (ADR 0130's
+  test) and stands in a computation, not in the host clause, a `repr` or a target file;
+- **R4, dead**: nothing writes it, or its subject is gone.
+
+The measurement: `gauntlet/surface/words.py`'s count with the words added since the first pass
+(`calls ordered ctx over cpu`) and the language's named operations a program writes, on d021c33b.
+
+### 6.2 Unnecessary, by the test
+
+| word | rule | what it denotes | what already denotes it | uses (files) |
+|---|---|---|---|---:|
+| `over a` (ADR 0172) | R1 | a callback's parameters are elements of a, and its calls at most len(a) | j.md §2.4's arrow as a binder's set in a telescope (ADR 0062 item 2, ADR 0066 item 4): `f ∈ fn(x ∈ elems(a)) () ordered calls 0..len(a)`. Missing from what is built: `elems(a)` and `calls K` with K a term over earlier binders. The ordering and pairing `over` also said no analysis reads | 6 |
+| `ascii(b, lo, n)` (ADR 0095) | R2 | ι : (B₇)* ↪ Σ*, a byte table in 0..127 as text | `utf8_text` (ADR 0112), ι_V : V ↪ Σ*. UTF-8's automaton sends every byte below 128 from the start state to itself, so its transition-monoid homomorphism φ is the identity on (B₇)*, so (B₇)* ⊆ V and ι_V restricted to it is ι. One meaning, ι_V; where the elements are proven in 0..127 the realization is the ASCII one, chosen by the facts. Missing: `utf8_valid` decided from an element set (today a literal by φ, else a guard), and `utf8_text` on a segment | 6 |
+| `set N = S`, an alias | R1 | a name for a set, unfolded where used | a value binding, `N = S`: a set is a static value (ADR 0063), bound as `cap = 65536` binds an integer. Today a definition naming a set is refused at a header (*a program cannot yet name its own set*, typevalues.md §1), and `set N = S` is a second mechanism standing in for it. Both are typevalues.md §10's step 2 | — |
+| `set P(S) = …`, proposed for `Preorder` (never added) | R1 | a set taking a set | a definition over sets, `fn Preorder(S) { set { c ∈ … : φ } }` (ADR 0066), its `pub` the module rule's, so it crosses modules where `pub set` is refused. A variant, `set R(T, E) = 'ok(T) ∪ 'err(E)`, stays: it introduces tags, a former of its own | — |
+| `ghost`, proposed for the merge's runs (never added) | R1 | a value only the logic reads, erased | a usage: a binder with no use in ε's image is dead after ε (abstract.md's 𝒰). No keyword needed for non-interference, which holds by construction. Missing: dead-buffer elimination (probed: an unread buffer keeps its `make` and a store per iteration on Go) | — |
+| `alloc(…)` at a host's argument | R3 | a rule's table written to storage | ADR 0115's own argument: at a boundary the representation is fixed, so a rule's only meaning there is its extension. ADR 0115 applied it to an export's result, and a host's argument is the same boundary. In the interior, where materializing is a choice whose cost is the point, `alloc` stays. **Found with it**: without the `alloc`, the book's histogram is refused for a lost fact (*known: nothing*: the literal's hull does not reach the λ through the definition), a defect of its own | 14 |
+| `cdecl` | R4 (first pass) | C's default convention | its absence: every convention but `stdcall` prints the same | 0 |
+| `jump` | R4 (first pass) | MASM's branching predicate | nothing: MASM retired (ADR 0080) | 0 |
+| `underlying` | R4 (first pass) | a named host type over an integer set, read by the declaration checker only | no declaration writes it | 0 |
+
+### 6.3 Necessary, and named for a law
+
+| word | what it denotes, and why no term over the others does |
+|---|---|
+| `ordered` | the host's activations are one sequence its documentation fixes: a promise about the host, unobservable from its type (Theorem D needs it for an effect) |
+| `calls K` | the number of activations, a usage grade in 𝕌; the promise the B bound and `calls 0..1`'s effect rest on. Incomplete, not redundant: K should be a term over earlier binders (`over`'s other half) |
+| `ctx` | the C context word, `ctx(f)` among a C call's arguments: representation in the host clause, where ADR 0130 puts it |
+| `niche`, `NULL`, `niche -1` | the host's failure value inside its own type, the retraction r : P → Option(K): representation in the host clause |
+| `nulfree`, `nonempty` | the kernels of two homomorphisms Σ* → (𝔹, ∨): strings have no length in the core (length means three things, strings.md §2), so neither is `len(s) > 0`; each is the portable statement of its predicate |
+| `string_of` | the free monoid's generator, a scalar to a one-scalar string; not a rendering |
+| `decimal` | ℤ's rendering, the one (ADR 0147) |
+| `utf8_text`, `utf8_valid` | ι_V and V's predicate, V = φ⁻¹(F): the inclusion bytes have into text, and its domain |
+| `ignore` | !_A : A → 1, the discard a relevant type's weakening needs (ADR 0043) |
+| `zero(T)` | a set's chosen element, a function over sets (data.md §4.6), as Q3's `Preorder(S)` is |
+| `record`, `with`, `.l` | the product's former, the lens's put, its get (ADR 0128): `r with { l : e }` is a term over the former and the projections, but a path's override is the lens law's, decided whole |
+| `mod` | the residue map ℤ → ℤ/2ⁿ (ADR 0082), not `%`'s truncated remainder |
+| `inf`, `sup` | a range's ends, functions over sets: generic code over a range parameter needs them |
+| `invariant`, `assert`, `where`, `ensure` | Hoare's rule, a sequent, a definition's domain and postcondition |
+| `linear`, `inout`, `out`, `pure` | the first pass's verdicts (§3), unchanged |
+| the host clause's and the model's words | representation in representation's places (§3), unchanged |
+
+### 6.4 Overlaps the algebra notices, below a verdict
+
+- **`axiom` and `fact` are named the other way round.** `axiom T ⊆ I` is `implements`, a view the
+  compiler **checks** (theories.md §6.1, V1–V2); `fact max_len …` is an axiom schema it **assumes**,
+  believed with its evidence (§7). In logic an axiom is assumed. And `T ⊆ I` is itself a formula,
+  ∀ x ∈ T : x ∈ I, so one word for an assumed formula and one for a checked one would do.
+- **`include` and `glue` are one operation at two levels.** A companion's `include` and a target's
+  `glue` are each the colimit of theories agreeing on their shared symbols (theories.md §6.2,
+  target-system.md §2.1).
+- **`structural`, `loop2`, `iterate`**: the retired portable layer's, alive in the book's tutorial
+  targets and `blas.oro` (`loop2` "kept for old benchmarks", one use).
+
+### 6.5 For hamza
+
+1. **`over`**: a reversal ADR to j.md §2.4's arrow, with `elems(a)` and `calls K` over a term built;
+   the analysis it fed unchanged.
+2. **`ascii`**: folded into `utf8_text`, once `utf8_valid` is decided from an element set (φ is the
+   identity on (B₇)*), the ASCII realization chosen by the facts.
+3. **`set N = S` and the parameterized sets**: one mechanism, a definition over sets, with
+   typevalues.md §10's step 2; the variant former kept.
+4. **No `ghost`**: ε and dead-buffer elimination, with a note naming what was erased.
+5. **`alloc` at a host's argument**: ADR 0115 extended to that boundary; the lost hull fixed first.
+6. **`cdecl`, `jump`, `underlying`**: still unused; withdraw, or keep as on 2026-11-19.
+7. **`axiom`/`fact`, `include`/`glue`, the retired layer**: noted; no program pays for them.

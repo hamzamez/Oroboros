@@ -298,8 +298,15 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
    approved (hamza, 2026-11-25: "Agreed", ADR 0173). ~~step 1, `lib/sort.oro`~~ done
    ([sortby](gauntlet/results/sortby-2026-11-25.md)): `sort.by(t, c)` stable on every target, a
    table of any length, freq's own sort replaced; a guard's other side unfolded in `relate`, a
-   difference compared with 0 its terms compared; next step 2, the law as a separation, then the
-   plain sort by proof and the `ensure`. ~~finding 140, a valid assertion refused after a proven one~~ fixed on the way
+   difference compared with 0 its terms compared. The law owed at a call would refuse freq (its
+   `wcmp` is a loop, its law needs induction), so the `ensure` comes next with the law its premise
+   (hamza, 2026-11-25: "Go ahead"), then the plain sort by proof, then `Preorder(S)` named once the
+   algebra of sorts is built. The `ensure`'s note written ([sorted-research.md](docs/sorted-research.md)):
+   the theorem once in the theory of a total preorder, c uninterpreted, the law the interface a call
+   owes; stage 4's procedure its program after all (congruence, the axioms instantiated at the
+   ground terms where the extension is local, owed as a proof); a buffer's invariant through its
+   stores (McCarthy); the runs at multiples of w outside Presburger, a ghost table erased by ε;
+   decisions 1–4 for hamza. ~~finding 140, a valid assertion refused after a proven one~~ fixed on the way
    ([factors](gauntlet/results/factors-2026-11-25.md)): Γ ∧ ¬φ decided factor by factor;
 5. **TinyRetroPad's body in J** (the 11-18 plan's item 1), module by module; then
    `lib/num/u128.oro` in the language's own operations (blocked on U₆₄ ↪ ℤ);

@@ -45,6 +45,10 @@ examples/callbacks/caesar.oro go 187
 examples/callbacks/caesar.oro js 46
 examples/callbacks/caesar.oro java 62
 examples/callbacks/caesar.oro windows 125
+examples/callbacks/csort.oro go 375
+examples/callbacks/csort.oro js 218
+examples/callbacks/csort.oro java 281
+examples/callbacks/csort.oro windows 2500
 examples/callbacks/dyck.oro go 203
 examples/callbacks/dyck.oro js 125
 examples/callbacks/dyck.oro java 46

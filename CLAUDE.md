@@ -270,7 +270,13 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
    ([callbacks-buffer-research.md](docs/callbacks-buffer-research.md), 2026-11-25): the state passed
    on the IR, the region's buffer parameter and the call's successor (Schmidt's single-threading, a
    buffer its own location); five steps, the first a finding (a table's element set at a parameter
-   no fact at an index obligation); decisions 1–5 for hamza;
+   no fact at an index obligation); decisions 1–5 for hamza. Approved (hamza, 2026-11-25: "go
+   ahead"), decisions 1–3 as recommended: ~~step 1, a table's set a formula~~ done
+   ([tableset](gauntlet/results/tableset-2026-11-25.md)), with a dropped value keeping its marks;
+   ~~finding 135, a table's set owed at a call~~ done (ADR 0170,
+   [elemclaim](gauntlet/results/elemclaim-2026-11-25.md)); ~~step 2, ADR 0144 for a buffer~~ done
+   ([eachbuf](gauntlet/results/eachbuf-2026-11-25.md)): `examples/callbacks/csort.oro`, finding 137
+   on windows' `build` open; next step 3, a buffer only read under any host;
 4. **the logic, stages 4–6**: congruence closure and the combination, with a comparator's law
    through a host's sort, one answer on every target; `spec` and recursive `lemma` (L3, L4), with a
    table's sum proven by induction; `-checked` running a bounded ∀ as a loop (L6);
@@ -650,9 +656,9 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
-- **Provability**: **12,660 of 12,714** integer operations proven inside their target's word, the 54 left
+- **Provability**: **12,795 of 12,849** integer operations proven inside their target's word, the 54 left
   meant to be refused (`examples/int/`, `kara`) or in a case whose `run` takes an unbounded parameter
-  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,600 of 1,902** loops proven to
+  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,654 of 1,956** loops proven to
   terminate (size-change termination; of the 302 left, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 39 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21), among
   them `wc`'s and `wc-nested`'s read loops and fourteen windows `os` cell loops whose progress is a
   count the host returns; 250 are Stein's and popcount's loops over numerals (stein's two on JavaScript proven since pairsel-2026-11-21), whose measures, a

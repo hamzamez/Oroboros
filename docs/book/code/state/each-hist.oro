@@ -1,0 +1,21 @@
+use io
+
+fn each(a, f) {
+    loop i = 0 {
+        i < len(a) -> { f(a[i]); again(i + 1) }
+        else -> ()
+    }
+}
+
+fn histogram(t ∈ Array(0..9)) {
+    var h := array { 0 : _ ∈ 0..9 }
+    each(t, fn(x) { h[x] := h[x] + 1 })
+    h
+}
+
+export fn main() {
+    h = histogram(array { 3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5 })
+    io.print_int(h[1])
+    io.print_int(h[5])
+    io.print_int(h[7])
+}

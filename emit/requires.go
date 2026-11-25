@@ -453,8 +453,8 @@ func hasRangeMarks(t *core.Term) bool {
 		return true
 	}
 	// an element claim is a range of each element, the IR's to decide first
-	// (elemclaim.go)
-	if core.IsRequireWhere(t) {
+	// (elemclaim.go); a proven one is a fact
+	if core.IsRequireWhere(t) && !core.IsProvenFact(t) {
 		if _, _, _, ok := ElementsOf(t.Kids[2]); ok {
 			return true
 		}
@@ -539,7 +539,7 @@ func hasRequireMarks(t *core.Term) bool {
 	if t == nil {
 		return false
 	}
-	if core.IsProvenInvariant(t) {
+	if core.IsProvenFact(t) {
 		return hasRequireMarks(t.Kids[3]) // decided: a fact, no obligation
 	}
 	if core.IsRequire(t) || core.IsRequireWhere(t) {
@@ -806,6 +806,13 @@ func (r *refiner) requireMark(t *core.Term, f *facts) error {
 	if core.IsInvariantMark(t) {
 		return r.invariantMark(t, f)
 	}
+	// A PROVEN CLAIM KEPT AS A FACT (core.ProvenFactDef) is assumed in its
+	// body, as an assertion joins Γ after its point
+	if core.IsProvenFact(t) {
+		h := f.clone()
+		assume(h, t.Kids[2])
+		return r.walk(t.Kids[3], h)
+	}
 	// A CALL'S ARGUMENTS ARE EVALUATED BEFORE IT, so the guarantees of the pure
 	// calls inside them are in scope — collected on a copy, as `walk` collects
 	// them before a primitive's `where` (refine.go), so they reach this goal and
@@ -858,7 +865,9 @@ func (r *refiner) requireMark(t *core.Term, f *facts) error {
 		}
 		// AN ASSERTION JOINS Γ after its point (spec/abstract.md §7):
 		// 𝒪_Γ(assert(φ; e)) = {Γ ⊢ φ} ∪ 𝒪_{Γ, φ}(e)
-		if core.IsAssertion(t.Kids[1].Str) {
+		// AND AN ELEMENT CLAIM (ADR 0170): decided at the call, or the program
+		// refused, so its formula holds of the argument in the call's body
+		if _, _, _, isElems := core.ElementsOf(cond); core.IsAssertion(t.Kids[1].Str) || isElems && !core.PlantElementFactErased {
 			h := f.clone()
 			assume(h, cond)
 			return r.walk(t.Kids[3], h)

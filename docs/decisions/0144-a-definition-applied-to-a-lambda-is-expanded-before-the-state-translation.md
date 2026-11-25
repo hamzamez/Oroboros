@@ -4,6 +4,10 @@ Date: 2026-11-20
 Status: Accepted (hamza, 2026-11-20, asking why `twice(fn(x) { n := n + x })` was refused when a
 host's `ordered` call is not: "why? Our own higher-order definitions: they still refuse a λ that an
 ordered host would accept." The derivation below answers it, and the algebra decides it.)
+**Extended to a buffer 2026-11-25** (callbacks-buffer-research step 2,
+[eachbuf](../../gauntlet/results/eachbuf-2026-11-25.md)): the derivation reads nothing of the state's
+sort, so a definition applied to a λ that mentions a buffer is expanded before R0–R4 are decided, and
+counting sort's histogram is written by a λ through `each`.
 
 ## Context
 

@@ -303,7 +303,7 @@ func elementMarks(t *core.Term, out []*core.Term) []*core.Term {
 	if t == nil {
 		return out
 	}
-	if core.IsRequireWhere(t) {
+	if core.IsRequireWhere(t) && !core.IsProvenFact(t) {
 		if _, _, _, ok := emit.ElementsOf(t.Kids[2]); ok {
 			out = append(out, t)
 		}

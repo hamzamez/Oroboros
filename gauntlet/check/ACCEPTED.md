@@ -4751,3 +4751,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/trp/file.oro java`
 - new source — `examples/trp/file.oro js`
 - new source — `examples/trp/file.oro windows`
+
+## 2026-11-25 — on ce019d5e, with uncommitted changes
+
+**Reason:** csort, counting sort with its histogram written by a λ through a definition (ADR 0144 for a buffer, eachbuf-2026-11-25): a new program on go, js, java and windows, every other file byte-identical
+
+868 runs: 603 emitted, 265 refused; 12795 of 12849 integer operations bounded, 1654 of 1956 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `examples/callbacks/csort.oro go`
+- new source — `examples/callbacks/csort.oro java`
+- new source — `examples/callbacks/csort.oro js`
+- new source — `examples/callbacks/csort.oro windows`

@@ -591,6 +591,72 @@ gen: state-main: histogram takes a table in Array(0..9), and an element of `arra
 The claim is checked whether or not `histogram` would ever reach the 10: a set in a header is a
 promise about every value, not about the ones a body happens to read.
 
+A function may not write a buffer any more than §15.2's `add` could write a cell:
+
+<!-- file docs/book/code/state/no-count.oro -->
+```go
+use io
+
+export fn main() {
+    var h := array { 0 : _ ∈ 0..9 }
+    count = fn(x) { h[x] := h[x] + 1 }
+    count(3)
+    io.print_int(h[3])
+}
+```
+
+<!-- gen go docs/book/code/state/no-count.oro -->
+```
+gen: docs/book/code/state/no-count.oro: main: R3: the buffer h is mentioned by a function (no closure over a buffer; spec/local.md §2.1, ADR 0052): fn(x) { h := store(h, x, h(x) + 1) }
+```
+
+and for `twice`'s reason it may when it is handed straight to a definition. `each` applies its
+function to every element of a table, in order, as its loop says, and the function counts:
+
+<!-- file docs/book/code/state/each-hist.oro -->
+```go
+use io
+
+fn each(a, f) {
+    loop i = 0 {
+        i < len(a) -> { f(a[i]); again(i + 1) }
+        else -> ()
+    }
+}
+
+fn histogram(t ∈ Array(0..9)) {
+    var h := array { 0 : _ ∈ 0..9 }
+    each(t, fn(x) { h[x] := h[x] + 1 })
+    h
+}
+
+export fn main() {
+    h = histogram(array { 3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5 })
+    io.print_int(h[1])
+    io.print_int(h[5])
+    io.print_int(h[7])
+}
+```
+
+<!-- run go docs/book/code/state/each-hist.oro -->
+```
+2
+3
+0
+```
+
+Before the compiler reads the buffer it puts `each`'s body where the call is, so the function's
+store is a store in `each`'s loop, one per element, in the loop's order, and every rule of this
+section decides it there. Its position `x` is `t[i]`, a digit by `histogram`'s header. Nothing is
+copied: `h` is written in place, as in the loop above.
+
+<!-- run js docs/book/code/state/each-hist.oro -->
+```
+2
+3
+0
+```
+
 <!-- run js docs/book/code/state/digits.oro -->
 ```
 2
@@ -1565,10 +1631,10 @@ What maps do not do today, plainly:
 
 ## 15.10 What is not here
 
-- **A function does not capture a buffer, and captures a cell only where its caller is
-  predictable.** A `fn` bound to a name cannot write the block's `var`; one handed straight to a
-  definition can (14.2), and so can one handed to a platform that promises the order of its calls
-  (chapter 18). State is otherwise passed: a buffer is lent with `linear`, and a cell with
+- **A function captures a cell or a buffer only where its caller is predictable.** A `fn` bound
+  to a name cannot write the block's `var`; one handed straight to a definition can write a cell
+  (15.2) or a buffer (15.3), and one handed to a platform that promises the order of its calls a
+  cell (chapter 18). A buffer written through a platform's callback is not here yet. State is otherwise passed: a buffer is lent with `linear`, and a cell with
   `inout`. (A window procedure, a function Windows calls back with each message, keeps its state
   in a cell of the block around it. Chapter 19.)
 - **No growing.** A buffer's length is fixed where it is made (14.8). Appending to a table

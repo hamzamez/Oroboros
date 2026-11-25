@@ -1,6 +1,9 @@
 package core
 
-import "fmt"
+import (
+	"fmt"
+	"math/big"
+)
 
 // D, DESUGARING — docs/spec/abstract.md §6.
 //
@@ -352,6 +355,70 @@ const LoopInvariantProven = "a loop's invariant, proven"
 // IsProvenInvariant says whether t is a decided invariant's mark.
 func IsProvenInvariant(t *Term) bool {
 	return IsRequireWhere(t) && t.Kids[1].Kind == KStr && t.Kids[1].Str == LoopInvariantProven
+}
+
+// ProvenFactDef labels a decided claim kept as a fact: an element claim
+// (ElementsOf) proven at a call is assumed in the call's body, as an assertion
+// joins Γ after its point (spec/abstract.md §7), so StripRequires keeps it,
+// the refinement layer reads it, and lowering reads it as its body (ADR 0170).
+const ProvenFactDef = "a proven claim"
+
+// IsProvenFact says whether t is a decided claim kept as a fact: a proven
+// invariant, or a proven element claim.
+func IsProvenFact(t *Term) bool {
+	return IsProvenInvariant(t) || IsRequireWhere(t) && t.Kids[1].Kind == KStr && t.Kids[1].Str == ProvenFactDef
+}
+
+// ElementsOf reads an element claim (ADR 0170), the formula of a ∈
+// Array(lo..hi): (#forall (.. 0 (- (len a) 1)) (fn (k) φ)), φ lo <= a(k),
+// a(k) <= hi, or both conjoined, giving a and the ends, nil where unbounded.
+// The body is read closed, its read (a′ #0.0) with a′ the set's table under
+// one more binder (a residual is locally nameless), and compared exactly,
+// since a program's own `where` of this shape may read another table.
+func ElementsOf(cond *Term) (a *Term, lo, hi *big.Int, ok bool) {
+	if cond == nil || cond.Kind != KApp || len(cond.Kids) != 3 || cond.Kids[0].Kind != KName ||
+		cond.Kids[0].Name != ForallName || cond.Kids[2].Kind != KFn || len(cond.Kids[2].Params) != 1 {
+		return nil, nil, nil, false
+	}
+	set := cond.Kids[1]
+	if set.Kind != KApp || len(set.Kids) != 3 || set.Kids[0].Kind != KName || set.Kids[0].Name != ".." ||
+		set.Kids[1].Kind != KInt || set.Kids[1].Int != 0 {
+		return nil, nil, nil, false
+	}
+	top := set.Kids[2]
+	if top.Kind != KApp || len(top.Kids) != 3 || top.Kids[0].Kind != KName || top.Kids[0].Name != "-" ||
+		top.Kids[2].Kind != KInt || top.Kids[2].Int != 1 {
+		return nil, nil, nil, false
+	}
+	ln := top.Kids[1]
+	if ln.Kind != KApp || len(ln.Kids) != 2 || ln.Kids[0].Kind != KName || ln.Kids[0].Name != "len" {
+		return nil, nil, nil, false
+	}
+	a = ln.Kids[1]
+	body := cond.Kids[2].Closed()
+	under := shift(a, 0, 1)
+	isRead := func(t *Term) bool {
+		return t.Kind == KApp && len(t.Kids) == 2 && t.Kids[0].Equal(under) &&
+			t.Kids[1].Kind == KBound && t.Kids[1].Depth == 0 && t.Kids[1].Index == 0
+	}
+	parts := []*Term{body}
+	if headIs(body, "if") && len(body.Kids) == 4 && body.Kids[3].Kind == KBool && !body.Kids[3].IsTrue() {
+		parts = []*Term{body.Kids[1], body.Kids[2]}
+	}
+	for _, p := range parts {
+		if p.Kind != KApp || len(p.Kids) != 3 || p.Kids[0].Kind != KName || p.Kids[0].Name != "<=" {
+			return nil, nil, nil, false
+		}
+		switch {
+		case p.Kids[1].Kind == KInt && isRead(p.Kids[2]) && lo == nil:
+			lo = big.NewInt(p.Kids[1].Int)
+		case isRead(p.Kids[1]) && p.Kids[2].Kind == KInt && hi == nil:
+			hi = big.NewInt(p.Kids[2].Int)
+		default:
+			return nil, nil, nil, false
+		}
+	}
+	return a, lo, hi, lo != nil || hi != nil
 }
 
 // IsInvariantMark says whether t is an invariant's mark, decided or not.

@@ -714,6 +714,11 @@ func (e *Env) markWhere(def string, subs, args []*Term, body *Term, fuel *int) (
 // A loop's invariant, decided, stays as its proven mark (LoopInvariantProven).
 func StripRequires(t *Term) *Term { return stripMarks(t, !PlantInvariantErased) }
 
+// PlantElementFactErased erases a decided element claim with the other marks,
+// so the call's body no longer assumes it: TestADefinitionIsABuffersHost must
+// see the histogram's store refused inside an inlined call.
+var PlantElementFactErased bool
+
 // PlantInvariantErased erases a decided invariant with the other marks, so the
 // refinement layer's walk no longer assumes it in the loop's body.
 var PlantInvariantErased bool
@@ -729,6 +734,13 @@ func stripMarks(t *Term, keepInv bool) *Term {
 		}
 		if IsInvariantMark(t) && keepInv {
 			return &Term{Kind: KApp, Kids: []*Term{t.Kids[0], Str(LoopInvariantProven), t.Kids[2], stripMarks(t.Kids[3], keepInv)}}
+		}
+		// AN ELEMENT CLAIM, decided (every mark left at StripRequires is), is a
+		// fact of the call's body (ProvenFactDef)
+		if IsRequireWhere(t) && keepInv && !PlantElementFactErased {
+			if _, _, _, ok := ElementsOf(t.Kids[2]); ok {
+				return &Term{Kind: KApp, Kids: []*Term{t.Kids[0], Str(ProvenFactDef), t.Kids[2], stripMarks(t.Kids[3], keepInv)}}
+			}
 		}
 		if IsRequireWhere(t) {
 			return stripMarks(t.Kids[3], keepInv)

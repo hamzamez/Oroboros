@@ -1,0 +1,85 @@
+// csort: COUNTING SORT, ITS HISTOGRAM WRITTEN BY A λ THROUGH A DEFINITION.
+//
+// WHAT IT IS. For a table a over 0..m−1 the histogram is
+//     h(v) = |{ i : a(i) = v }|,
+// and counting sort (Seward 1954; Knuth, TAOCP vol. 3, §5.2) writes each v
+// h(v) times in ascending order: linear in len(a) + m, and stable.
+//
+// THE λ WRITES A BUFFER (callbacks-buffer-research, step 2). `each` applies
+// its λ to a[0], a[1], … in program order, as its loop says, so a λ given to
+// it may write a buffer of the caller's: the definition is expanded before
+// the state translation (ADR 0144, a buffer as a cell), and the λ's store
+// h[x] := h[x] + 1 is a store in each's loop, decided as any is. Its index is
+// proven by the parameter's set (ADR 0170: t ∈ Array(0..15) is a formula,
+// instantiated at the read a[i] that x is), and its increment by the loop's
+// trip count, at most len(t).
+//
+// The program sorts the digits of π's first eleven places, then 100 tables
+// of 20 values, and prints how many come out sorted and with the histogram
+// of their input: 100.
+use io
+
+// each element of a, in order, to f
+fn each(a, f) {
+    loop i = 0 {
+        i < len(a) -> {
+            f(a[i])
+            again(i + 1)
+        }
+        else -> ()
+    }
+}
+
+// the histogram, its stores the λ's
+fn histogram(t ∈ Array(0..15)) {
+    var h := array { 0 : _ ∈ 0..15 }
+    each(t, fn(x) { h[x] := h[x] + 1 })
+    h
+}
+
+// each value v written h(v) times, in order
+fn csort(t ∈ Array(0..15)) {
+    h = histogram(t)
+    var out := array { 0 : _ ∈ 0..len(t) - 1 }
+    loop v = 0, k = 0, c = 0 {
+        v >= 16 -> out
+        c < h[v] && k < len(out) -> { out[k] := v; again(v, k + 1, c + 1) }
+        else -> again(v + 1, k, 0)
+    }
+}
+
+// ascending, each element no greater than the next: the conjunction over
+// every adjacent pair, folded
+fn sorted(o) {
+    loop i = 1, ok = true {
+        i >= len(o) -> ok
+        else -> again(i + 1, ok && o[i - 1] <= o[i])
+    }
+}
+
+// two tables over 0..15 with one histogram
+fn same(a ∈ Array(0..15), b ∈ Array(0..15)) {
+    ha = histogram(a)
+    hb = histogram(b)
+    loop v = 0, ok = true {
+        v >= 16 -> ok
+        else -> again(v + 1, ok && ha[v] == hb[v])
+    }
+}
+
+export fn main() {
+    s = csort(array { 3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5 })
+    loop i = 0 {
+        i < len(s) -> { io.print_int(s[i]); again(i + 1) }
+        else -> ()
+    }
+    loop k = 0, agree = 0 {
+        k < 100 -> {
+            a = alloc(array { (i * 7 + k * 13) % 16 : i ∈ 0..19 })
+            o = csort(a)
+            ok = sorted(o) && same(a, o)
+            again(k + 1, if ok && agree < 100 { agree + 1 } else { agree })
+        }
+        else -> io.print_int(agree)
+    }
+}

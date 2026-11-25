@@ -1071,23 +1071,33 @@ func (r *refiner) let(args []*core.Term, f *facts) error {
 		return nil
 	}
 	inner := f.clone()
-	if e, ok := f.lin(args[0]); ok {
+	// A VALUE UNDER PROVEN FACTS (core.ProvenFactDef) is the value: a decided
+	// element claim kept on a call's result is logic, assumed in its body by
+	// the walk above, and every shape this binding reads (a length, a loop's
+	// summary, a literal's entries) is the value's beneath it. The facts are
+	// of names in scope here, so they are the binding's too.
+	val := args[0]
+	for core.IsProvenFact(val) && !core.IsProvenInvariant(val) {
+		assume(inner, val.Kids[2])
+		val = val.Kids[3]
+	}
+	if e, ok := f.lin(val); ok {
 		inner.assumeEQ(k.Params[0], e)
 	}
 	// A PURE DEFINITION IS ITS NAME'S MEANING for the logic, x ≐ e (𝒪's let
 	// clause, spec/abstract.md §7): kept by name, the binders named apart
 	// (ADR 0036), and unfolded where a formula reads x (emit/formula.go)
-	if r.pureTerm(args[0]) {
+	if r.pureTerm(val) {
 		if r.letDefs == nil {
 			r.letDefs = map[string]*core.Term{}
 		}
-		r.letDefs[k.Params[0]] = args[0]
+		r.letDefs[k.Params[0]] = val
 	}
-	r.assumeLength(inner, k.Params[0], args[0])
-	r.assumeCellValue(inner, k.Params[0], args[0])
+	r.assumeLength(inner, k.Params[0], val)
+	r.assumeCellValue(inner, k.Params[0], val)
 	// A READ OF A LITERAL TABLE, let-bound: one of its entries (readChoices)
-	if args[0].Kind == core.KApp && len(args[0].Kids) == 2 && args[0].Kids[1].Kind != core.KFn {
-		if es := r.literalEntries(args[0].Kids[0]); es != nil {
+	if val.Kind == core.KApp && len(val.Kids) == 2 && val.Kids[1].Kind != core.KFn {
+		if es := r.literalEntries(val.Kids[0]); es != nil {
 			if r.strChoices == nil {
 				r.strChoices = map[string][]*core.Term{}
 			}
@@ -1100,7 +1110,7 @@ func (r *refiner) let(args []*core.Term, f *facts) error {
 	// parameter's set is (tableSetFormula): a store at t(i), which only this
 	// layer decides, was refused where a read at it, decided by the IR's
 	// intervals, was proven
-	if es := r.literalEntries(args[0]); es != nil && !PlantTableSetUnassumed {
+	if es := r.literalEntries(val); es != nil && !PlantTableSetUnassumed {
 		var lo, hi *big.Int
 		for _, e := range es {
 			if e.Kind != core.KInt {
@@ -1127,25 +1137,43 @@ func (r *refiner) let(args []*core.Term, f *facts) error {
 	// Array(0..255)), is ∀ k : 0 <= u(k) <= 255, so a table claim on u is
 	// decided by the logic too, where the IR's route cannot lower the residual
 	// (a program refused for its type, whose refusal the claim then preempted)
-	if a := args[0]; a.Kind == core.KApp && a.Kids[0].Kind == core.KName && !PlantTableSetUnassumed {
+	if a := val; a.Kind == core.KApp && a.Kids[0].Kind == core.KName && !PlantTableSetUnassumed {
 		if p, ok := r.tgt.Prims[a.Kids[0].Name]; ok && len(p.Results) == 0 {
 			if phi := tableSetFormula(r.tgt, p.Result, k.Params[0]); phi != nil {
 				assume(inner, phi)
 			}
 		}
 	}
-	if r.literalEntries(args[0]) != nil {
+	// A NAME BOUND TO A READ OF A TABLE WHOSE SET IS KNOWN is in that set: x =
+	// t(i) with ∀ k ∈ 0..len(t) − 1 : lo <= t(k) <= hi in Γ is the universal
+	// instantiated at the read the program made (Theorem A, logic3), as a goal
+	// naming t(i) instantiates it. β leaves the read let-bound where a λ's
+	// parameter took it, `each(t, fn(x) { h[x] := … })` expanded (ADR 0144)
+	if a := val; a.Kind == core.KApp && len(a.Kids) == 2 && !PlantTableSetUnassumed {
+		for _, phi := range f.formulas {
+			if t, lo, hi, ok := ElementsOf(phi); ok && t.Equal(a.Kids[0]) {
+				x := core.Name(k.Params[0])
+				if lo != nil {
+					assume(inner, core.App(core.Name("<="), core.Int(lo.Int64()), x))
+				}
+				if hi != nil {
+					assume(inner, core.App(core.Name("<="), x, core.Int(hi.Int64())))
+				}
+			}
+		}
+	}
+	if r.literalEntries(val) != nil {
 		if r.litTables == nil {
 			r.litTables = map[string]*core.Term{}
 		}
-		r.litTables[k.Params[0]] = args[0]
+		r.litTables[k.Params[0]] = val
 	}
-	r.joinConditional(inner, k.Params[0], args[0], f)
-	r.summarizeLoop(inner, k.Params[0], args[0])
-	r.bindContent(inner, k.Params[0], args[0], f)
+	r.joinConditional(inner, k.Params[0], val, f)
+	r.summarizeLoop(inner, k.Params[0], val)
+	r.bindContent(inner, k.Params[0], val, f)
 	// A NAME BOUND TO A TERM IN V IS IN V (strings-2026-11-16): the structural
 	// decision, made once on the bound term, is the name's from here on.
-	if !PlantCatValid && r.utf8Valid(args[0], f) {
+	if !PlantCatValid && r.utf8Valid(val, f) {
 		assume(inner, core.App(core.Name("utf8-valid"), core.Name(k.Params[0])))
 	}
 	// A POSTCONDITION ATTACHES TO THE NAME, not to the call (Lemma 2). Two
@@ -1153,7 +1181,7 @@ func (r *refiner) let(args []*core.Term, f *facts) error {
 	// is keyed by printed term, so the only sound anchor is the binder — which
 	// ADR 0010 guarantees exists, because an impure argument is never
 	// substituted and is let-bound at the application site.
-	if q := r.ensuresOf(args[0], core.Name(k.Params[0]), f); q != nil {
+	if q := r.ensuresOf(val, core.Name(k.Params[0]), f); q != nil {
 		r.markName(k.Params[0])
 		assume(inner, q)
 	}
@@ -1166,7 +1194,7 @@ func (r *refiner) let(args []*core.Term, f *facts) error {
 	// Each end in the word is a fact by itself: Nat's claim, `the "int 0
 	// +inf"`, is the half-line 0 <= x, which a definition over Nat requires
 	// of x at its call.
-	if lo, hi, ok := ascribedRange(args[0]); ok {
+	if lo, hi, ok := ascribedRange(val); ok {
 		x := core.Name(k.Params[0])
 		var ends []*core.Term
 		if lo != nil && lo.IsInt64() {
@@ -1189,7 +1217,7 @@ func (r *refiner) let(args []*core.Term, f *facts) error {
 	// and past the word its sign, a ≥ 1 for `a = 3^100`, which `mod a` owes.
 	// Not the word's end it lies beyond: a ≥ 2^63 − 1 overflows the linear
 	// layer's own arithmetic, which then concludes nothing.
-	if v, ok := closedZ(args[0]); ok && !PlantClosedLetOpaque {
+	if v, ok := closedZ(val); ok && !PlantClosedLetOpaque {
 		x := core.Name(k.Params[0])
 		switch {
 		case v.IsInt64():
@@ -3196,6 +3224,10 @@ func (r *refiner) valueLength(t *core.Term, env lenEnv, depth int) (*linear, boo
 	case core.KApp:
 	default:
 		return nil, false
+	}
+	// a value under proven facts is the value (core.ProvenFactDef)
+	if core.IsProvenFact(t) && !core.IsProvenInvariant(t) {
+		return r.valueLength(t.Kids[3], env, depth+1)
 	}
 	if t.Op().Kind != core.KName {
 		return nil, false

@@ -567,6 +567,16 @@ func (c *cellTr) stLoop(t *Term, inLoop bool, carried []string) (*Term, error) {
 			return nil, err
 		}
 		place := headIs(t, PlaceName) || headIs(t, MapPlaceName)
+		if place && !PlantBufferHigherNotExpanded {
+			// A DEFINITION OF THE PROGRAM'S APPLIED TO A λ THAT MENTIONS THE
+			// BUFFER is expanded before R0–R4 are decided (ADR 0144, for a
+			// buffer as for a cell: its derivation does not read the state's
+			// sort). The definition's body is the traversal, in program order,
+			// so the λ's stores become the buffer's stores in that body, which
+			// the rules then decide; checked first, the λ was a closure over a
+			// buffer (R3), and `each(t, fn(x) { h[x] := h[x] + 1 })` refused.
+			body = c.expandFor(body, y, 0)
+		}
 		if place {
 			if err := c.checkPlace(body, y, false); err != nil {
 				return nil, err
@@ -1207,6 +1217,11 @@ var PlantLetLambdaCellUnchecked bool
 // (ADR 0010, 0071). The definition is locally nameless (its binders are
 // indices), so the substitution captures nothing.
 func (c *cellTr) expandHigher(t *Term) (*Term, bool) {
+	return c.expandHigherIf(t, c.mentionsCells)
+}
+
+// expandHigherIf is expandHigher for a λ argument the predicate picks.
+func (c *cellTr) expandHigherIf(t *Term, picks func(*Term) bool) (*Term, bool) {
 	if PlantHigherNotExpanded || t.Kind != KApp || len(t.Kids) < 2 || t.Kids[0].Kind != KName {
 		return nil, false
 	}
@@ -1217,7 +1232,7 @@ func (c *cellTr) expandHigher(t *Term) (*Term, bool) {
 	}
 	cellLam := false
 	for _, a := range args {
-		if a.Kind == KFn && c.mentionsCells(a) {
+		if a.Kind == KFn && picks(a) {
 			cellLam = true
 		}
 	}
@@ -1242,6 +1257,42 @@ func (c *cellTr) expandHigher(t *Term) (*Term, bool) {
 	}
 	return body, true
 }
+
+// expandFor is t with every application of a definition of the program's to a
+// λ that mentions the place b expanded (expandHigherIf), inner ones first and
+// again in what an expansion produced, at most a depth the definitions' own
+// nesting bounds: no recursion (ADR 0014), so each expansion removes one
+// definition from the call's chain.
+func (c *cellTr) expandFor(t *Term, b string, depth int) *Term {
+	if t == nil || depth > 64 {
+		return t
+	}
+	if t.Kind == KFn {
+		return Fn(t.Params, c.expandFor(t.Body(), b, depth))
+	}
+	if t.Kind != KApp {
+		return t
+	}
+	kids := make([]*Term, len(t.Kids))
+	changed := false
+	for i, k := range t.Kids {
+		kids[i] = c.expandFor(k, b, depth)
+		changed = changed || kids[i] != k
+	}
+	u := t
+	if changed {
+		u = &Term{Kind: KApp, Kids: kids}
+	}
+	if e, ok := c.expandHigherIf(u, func(a *Term) bool { return mentionsName(a, b) }); ok {
+		return c.expandFor(e, b, depth+1)
+	}
+	return u
+}
+
+// PlantBufferHigherNotExpanded decides R0–R4 before a definition applied to a
+// λ that mentions the buffer is expanded, as before: TestADefinitionIsABuffersHost
+// must see the histogram through `each` refused by R3 again.
+var PlantBufferHigherNotExpanded bool
 
 // betaLams rewrites each application of a λ to as many arguments as it has
 // parameters into lets, innermost first: ((fn (x y) b) a₁ a₂) is let x = a₁ in

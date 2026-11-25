@@ -1,0 +1,8 @@
+use io
+
+export fn main() {
+    var h := array { 0 : _ ∈ 0..9 }
+    count = fn(x) { h[x] := h[x] + 1 }
+    count(3)
+    io.print_int(h[3])
+}

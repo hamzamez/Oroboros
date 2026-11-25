@@ -17,17 +17,19 @@ import (
 // elements. THE PLANTED FAULTS: the set unassumed, which refuses the histogram
 // again, and the set narrowed by one, which accepts the store past h's end.
 func TestATablesSetIsAFormula(t *testing.T) {
-	const hist = "fn histogram(t ∈ Array(%s)) {\n" +
-		"    var h := array { 0 : _ ∈ 0..15 }\n" +
+	// the histogram's loop in the export itself, so no call's claim is a
+	// second route to its store's index: the parameter's set, or the let's
+	// literal, alone
+	const loop = "    var h := array { 0 : _ ∈ 0..15 }\n" +
 		"    loop i = 0 {\n" +
-		"        i >= len(t) -> h\n" +
+		"        i >= len(t) -> h[3]\n" +
 		"        else -> { h[t[i]] := h[t[i]] + 1; again(i + 1) }\n" +
-		"    }\n}\n\n"
+		"    }\n}\n"
 	param := func(s string) string {
-		return strings.Replace(hist, "%s", s, 1) + "export fn run(t ∈ Array(" + s + ")) (Int) {\n    h = histogram(t)\n    h[3] + h[5]\n}\n"
+		return "export fn run(t ∈ Array(" + s + ")) (Int) {\n" + loop
 	}
 	lit := func(es string) string {
-		return strings.Replace(hist, "%s", "0..16", 1) + "export fn run() (Int) {\n    h = histogram(array { " + es + " })\n    h[1] + h[5]\n}\n"
+		return "export fn run() (Int) {\n    t = array { " + es + " }\n" + loop
 	}
 	// and a host's table result, its declared set (ADR 0022), as an integer
 	// result's is assumed

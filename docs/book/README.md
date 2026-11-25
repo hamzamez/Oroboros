@@ -36,7 +36,7 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | | **III. Repetition and storage** | | |
 | 13 | [`loop`](13-loop.md) | the one iteration; termination | J; 61 blocks checked 2026-11-23 |
 | 14 | [Tables](14-tables.md) | a table is a function on `0..len-1`; an index is proven; fusion | J; 69 blocks checked 2026-11-23 |
-| 15 | [State](15-state.md) | `var`, buffers, maps, `inout`; why a table never changes under you | J; 86 blocks checked 2026-11-25 |
+| 15 | [State](15-state.md) | `var`, buffers, maps, `inout`; why a table never changes under you | J; 91 blocks checked 2026-11-25 |
 | 16 | [Failures](16-failures.md) | `Result`, `try`, `expect`, `relevant` | J; 44 blocks checked 2026-11-23 |
 | | **IV. Claims and hosts** | | |
 | 17 | [Claims](17-claims.md) | how a header's sets are proven: intervals, zones, facts, obligations | J; 96 blocks checked 2026-11-25 |
@@ -1164,6 +1164,20 @@ point too, found eleven, four fixed:
      `Array`'s length below 2³², but the fact is about every table, a host's typed arrays
      included. **Open**: measured with callbacks-buffer-research's step 5, where a count is
      bounded by a length.
+137. **windows' `build` refuses a definition kept as a function whose result is a table of
+     counts**: *a table takes the declared element 0..max_len, but its elements are only known to
+     lie in [0, max_len + 1]*, for §15.3's `histogram` through `each` and the same histogram as a
+     loop. Each count is at most the trip count, at most len(t) ≤ max_len; the intervals reach one
+     more. `gen` compiles it; `cmd/build`, which keeps the definition (ADR 0113), refuses it. A
+     correct program refused, found 2026-11-25 ([eachbuf](../../gauntlet/results/eachbuf-2026-11-25.md)).
+     **Open**: the trip bound, most likely read off i ∈ 0..len(t) with its exit value.
+138. **A guard chain with a Boolean arm beside an `again` is shown as J that does not read
+     back.** `loop i = 1 { i >= len(o) -> true; o[i - 1] > o[i] -> false; else -> again(i + 1) }`
+     reduces to `i >= len(o) || (if o(i - 1) > o(i) { false } else { again(i + 1) })`, an `again`
+     under an `if` (ADR 0015), which `TestShowTermReadsBackToItsTerm` refuses for every definition
+     of the corpus. The program compiles; only its display is wrong. Found writing csort
+     (2026-11-25), which folds a Boolean instead. **Open**: the printer writes the disjunction's
+     arms back as a chain.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

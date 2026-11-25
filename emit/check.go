@@ -109,6 +109,13 @@ func (e *ClaimAtError) Unwrap() error { return e.Err }
 
 // walk checks a term and returns its type, or "" for unknown.
 func (c *checker) walk(t *core.Term, want string) (string, error) {
+	// A PROVEN FACT KEPT ON A VALUE (core.ProvenFactDef) is logic, decided and
+	// never run (ADR 0049): its type is its body's, and its formula is no term
+	// the checker types. Typed, `path(k) <= 255` unified a C-string buffer's
+	// elements with an unranged int, and ADR 0168's variant was not chosen.
+	if core.IsProvenFact(t) && !core.IsProvenInvariant(t) {
+		return c.walk(t.Kids[3], want)
+	}
 	switch t.Kind {
 	case core.KInt:
 		// AN INTEGER LITERAL IS DECLARED AT ℤ AND SO AT N (numbers.md §1), and

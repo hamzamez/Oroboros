@@ -1354,9 +1354,6 @@ func (p *printer) cCall(q emit.Prim, s *ir.Stmt) {
 		cc = "x86_stdcallcc "
 	}
 	emit.LLVMImports[fmt.Sprintf("declare %s%s%s @%s(%s)", storage, cc, ret, q.CSym, strings.Join(tys, ", "))] = true
-	if q.Lib != "" {
-		emit.LLVMLibs[q.Lib] = true
-	}
 	call := fmt.Sprintf("call %s%s @%s(%s)", cc, ret, q.CSym, strings.Join(ops, ", "))
 	// A CALLBACK WITH NO CONTEXT WORD finds E through its slot (fn.go):
 	// written here, and restored after, so a nested call sees its own
@@ -1398,9 +1395,6 @@ func (p *printer) imports(q emit.Prim) {
 	}
 	for _, x := range q.Externs {
 		emit.LLVMImports[x] = true
-	}
-	if q.Lib != "" {
-		emit.LLVMLibs[q.Lib] = true
 	}
 }
 

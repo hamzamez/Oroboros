@@ -4540,7 +4540,18 @@ func (tg *Target) WriteProgram(dir, code, entry string) error {
 				return err
 			}
 		}
-		script, err := buildScript(tg.Triple, tg.Link, LLVMLibs, runtime)
+		// THE IMPORT LIBRARIES, from the module itself (ADR 0169): one `.def`
+		// per DLL its declarations name
+		defs, err := tg.ImportDefs(tg.Triple, code)
+		if err != nil {
+			return fmt.Errorf("target %s: %w", tg.Name, err)
+		}
+		for _, d := range defs {
+			if err := os.WriteFile(filepath.Join(dir, d.DLL+".def"), []byte(d.DefText()), 0o644); err != nil {
+				return err
+			}
+		}
+		script, err := buildScript(tg.Triple, defs, runtime)
 		if err != nil {
 			return fmt.Errorf("target %s: %w", tg.Name, err)
 		}
@@ -4549,13 +4560,11 @@ func (tg *Target) WriteProgram(dir, code, entry string) error {
 	return fmt.Errorf("target %q has no program layout", tg.Name)
 }
 
-// buildBat finds LLVM's clang and lld-link, then runs them: where the official
-// LLVM release installs them, or else on PATH. The toolchain is a function of
-// the triple (ADR 0167): clang is told it, lld-link reads the machine off the
-// objects, and the one thing found on the machine is the import libraries,
-// the SDK's um directory for the ISA's architecture, the newest version that
-// has kernel32.lib. No compiler's environment is entered: nothing of MSVC's
-// is linked, since the program links no C runtime (llvm.md §2).
+// buildBat finds LLVM's clang, llvm-dlltool and lld-link, then runs them:
+// where the official LLVM release installs them, or else on PATH. The
+// toolchain is a function of the triple (ADR 0167) and the import libraries a
+// function of the program (ADR 0169): each DLL's is made from its `.def`, which
+// WriteProgram derives from the module, so nothing installed but LLVM is read.
 const buildBat = `@echo off
 setlocal enabledelayedexpansion
 set "LLVM=%LOCALAPPDATA%\Programs\LLVM\bin"
@@ -4563,15 +4572,10 @@ set "CLANG=!LLVM!\clang.exe"
 if not exist "!CLANG!" set "CLANG=clang"
 set "LLD=!LLVM!\lld-link.exe"
 if not exist "!LLD!" set "LLD=lld-link"
-set "UM="
-for %%k in ("%ProgramFiles(x86)%\Windows Kits\10\Lib" "%ProgramFiles%\Windows Kits\10\Lib") do (
-  for /d %%v in ("%%~k\*") do (
-    if exist "%%~v\um\{{ARCH}}\kernel32.lib" set "UM=%%~v\um\{{ARCH}}"
-  )
-)
-if not defined UM (echo build.bat: no Windows SDK import libraries for {{ARCH}} were found & exit /b 1)
+set "DLLTOOL=!LLVM!\llvm-dlltool.exe"
+if not exist "!DLLTOOL!" set "DLLTOOL=llvm-dlltool"
 "!CLANG!" --target={{TRIPLE}} -O2 -Wno-override-module -c -o main.obj main.ll || exit /b 1
-{{RUNTIME}}"!LLD!" -nologo -subsystem:console -entry:main -manifest:embed -manifestinput:main.manifest "-libpath:!UM!" main.obj {{OBJS}}{{LIBS}} -out:main.exe || exit /b 1
+{{RUNTIME}}{{IMPLIBS}}"!LLD!" -nologo -subsystem:console -entry:main -manifest:embed -manifestinput:main.manifest main.obj {{OBJS}}{{LIBS}} -out:main.exe || exit /b 1
 `
 
 // Manifest declares UTF-8 the process's code page (llvm.md §2): Win32's `A`
@@ -4588,46 +4592,33 @@ const Manifest = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 </assembly>
 `
 
-// buildScript fills the link line. It is `link` in declared order, then each
-// library a USED primitive names that is not already there, sorted — so the
-// script is a function of the program and the target, and a program that calls
-// nothing new gets exactly the line it always had.
-//
-// Windows library names are case-insensitive, so presence is decided on the
-// lowercase spelling; the declared spelling is what is written.
+// buildScript fills the build: clang told the triple, each import library made
+// from its DLL's `.def` by llvm-dlltool at the triple's machine (`-k` on i686,
+// the stdcall decoration killed in the export's name), and lld-link given
+// them, sorted, so the script is a function of the program and the target.
 //
 // THE TOOLCHAIN IS A FUNCTION OF THE TRIPLE (ADR 0167, amending ADR 0122 item
 // 6): clang told the triple, since its default target overrides the module's
-// own (the warning -Wno-override-module silences; triple-research §2 item 1),
-// and the import libraries the SDK's for the ISA's architecture, SDKArch.
+// own (the warning -Wno-override-module silences; triple-research §2 item 1).
 //
 // A RUNTIME (ADR 0123) is compiled by the same clang and linked first.
-func buildScript(triple string, link []string, used map[string]bool, runtime bool) (string, error) {
-	var libs []string
-	have := map[string]bool{}
-	for _, l := range link {
-		if k := strings.ToLower(l); !have[k] {
-			have[k] = true
-			libs = append(libs, l+".lib")
-		}
-	}
-	var extra []string
-	for l := range used {
-		if k := strings.ToLower(l); !have[k] {
-			have[k] = true
-			extra = append(extra, l)
-		}
-	}
-	sort.Strings(extra)
-	for _, l := range extra {
-		libs = append(libs, l+".lib")
-	}
+func buildScript(triple string, defs []ImportDef, runtime bool) (string, error) {
 	if triple == "" {
 		triple = "x86_64-pc-windows-msvc"
 	}
-	arch, err := SDKArch(triple)
+	machine, kill, err := DlltoolMachine(triple)
 	if err != nil {
 		return "", err
+	}
+	var libs []string
+	var imp strings.Builder
+	for _, d := range defs {
+		k := ""
+		if kill {
+			k = " -k"
+		}
+		fmt.Fprintf(&imp, "\"!DLLTOOL!\" -m %s%s -d %s.def -l %s.lib || exit /b 1\n", machine, k, d.DLL, d.DLL)
+		libs = append(libs, d.DLL+".lib")
 	}
 	s := strings.Replace(buildBat, "{{LIBS}}", strings.Join(libs, " "), 1)
 	rt, objs := "", ""
@@ -4636,26 +4627,27 @@ func buildScript(triple string, link []string, used map[string]bool, runtime boo
 		objs = "rt.obj "
 	}
 	s = strings.Replace(s, "{{RUNTIME}}", rt, 1)
+	s = strings.Replace(s, "{{IMPLIBS}}", imp.String(), 1)
 	s = strings.Replace(s, "{{OBJS}}", objs, 1)
-	s = strings.ReplaceAll(s, "{{ARCH}}", arch)
 	return strings.ReplaceAll(s, "{{TRIPLE}}", triple), nil
 }
 
-// SDKArch is the SDK's name for a triple's ISA, the directory its import
-// libraries are under: a function of the triple's first component, as
-// DigitBits is. A triple whose ISA it does not know has no libraries, and its
-// build is refused rather than linked against another ISA's.
-func SDKArch(triple string) (string, error) {
+// DlltoolMachine is llvm-dlltool's name for a triple's ISA, and whether its
+// stdcall decoration is killed in the export's name (i686, whose symbols are
+// F@N where the DLL exports F): a function of the triple's first component, as
+// DigitBits is. A triple whose ISA it does not know is refused rather than
+// given another ISA's libraries.
+func DlltoolMachine(triple string) (string, bool, error) {
 	isa, _, _ := strings.Cut(triple, "-")
 	switch isa {
 	case "x86_64":
-		return "x64", nil
+		return "i386:x86-64", false, nil
 	case "i686", "i386":
-		return "x86", nil
+		return "i386", true, nil
 	case "aarch64":
-		return "arm64", nil
+		return "arm64", false, nil
 	}
-	return "", fmt.Errorf("the triple %q names an ISA whose import libraries are not known (ADR 0167)", triple)
+	return "", false, fmt.Errorf("the triple %q names an ISA whose import libraries are not known (ADR 0169)", triple)
 }
 
 // DigitBits is the bits of K(ℕ*)'s digit on this target (ADR 0124): the

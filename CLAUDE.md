@@ -124,8 +124,9 @@ is a C string, e_B(b) = b[0, μ(b)), taken at every C-string parameter by a deri
 plan's decode into a `String` is partial and no program needs it; GetOpenFileNameA's `ensure` on its
 field, an ∃ decided by a witness; 4. ~~the table field's copy released~~ done
 ([fieldfree](gauntlet/results/fieldfree-2026-11-25.md)): moved into the cell and out at its one read,
-100,000 calls 772 MB → 4–6 MB and 278 → 33 ms; 5. the import libraries from the program's own declarations (item 2′'s second
-step); 6. the plan in force's items 3, 4 and 6. **The plan in force** (hamza, 2026-11-20: "yes, reorder", the logic first, since
+100,000 calls 772 MB → 4–6 MB and 278 → 33 ms; 5. ~~the import libraries from the program's own
+declarations~~ done (ADR 0169, [implib](gauntlet/results/implib-2026-11-25.md)): a `.def` per DLL
+from the module's imports, `llvm-dlltool`, a windows build reading nothing but LLVM; 6. the plan in force's items 3, 4 and 6. **The plan in force** (hamza, 2026-11-20: "yes, reorder", the logic first, since
 TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in order:
 0. ~~**the check, shortened**~~ done ([checktime](gauntlet/results/checktime-2026-11-21.md)): the
    compiler step a schedule, its 926 tests by measured weight onto `-testprocs` processes by Graham's
@@ -254,7 +255,8 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
      [lldlink](gauntlet/results/lldlink-2026-11-24.md)): the toolchain a function of the triple, no
      environment entered; a build's script 1.8–2.0 s → 0.12–0.25 s, every program's output the same,
      the manifest embedded; the SDK's `um\x64` or `um\x86` its library path until the next step;
-   - **the import libraries from the program's own declarations**: each declaration states its
+   - ~~**the import libraries from the program's own declarations**~~ done (ADR 0169,
+     [implib](gauntlet/results/implib-2026-11-25.md)): each declaration states its
      DLL and its symbol (stdcall's `@N` on i686), so a `.def` per DLL and `llvm-dlltool` make the
      import library the link reads, and compiling a windows program needs only LLVM. The SDK
      stays on the development machine for the work: the layout checks against clang, the
@@ -1071,6 +1073,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A block in a library file P is its child P/X, paths a tree and a file a node of it, reached by `use P/X` whatever else is loaded; a path names one module, a file P/X.oro beside a block X of P.oro refused; the entry file's blocks absolute | [0166](docs/decisions/0166-a-block-in-a-library-file-is-its-child.md) |
 | The windows toolchain is a function of the triple: `clang --target=t` and LLVM's `lld-link`, the library path the SDK's `um\arch` for the ISA, no compiler's environment entered; amends 0122 | [0167](docs/decisions/0167-the-windows-toolchain-is-a-function-of-the-triple.md) |
 | A buffer holding a C string is one: e_B(b) = b[0, μ(b)) at the address a string's bytes cross at, so a C-string parameter takes a byte table owing ∃ i ∈ 0..len(b)−1 : b[i] == 0, a derived variant chosen by the argument's sort; the logic Skolemizes a hypothesis's positive ∃ and proves an ∃ goal by a witness; a host `ensure` on an `inout` struct's field, assumed at its read; an impure C result in its C type's set; amends 0091 | [0168](docs/decisions/0168-a-buffer-holding-a-c-string-is-one.md) |
+| An import library is a function of the program: one `.def` per DLL the module's `declare dllimport` lines name, each symbol's DLL its declaration's `lib`, decorated F@N on i686 by its parameters' stack bytes, made by `llvm-dlltool`; a windows build reads nothing installed but LLVM | [0169](docs/decisions/0169-an-import-library-is-a-function-of-the-program.md) |
 
 ## Build commands
 
@@ -1093,9 +1096,10 @@ cd gauntlet/go && go test -bench='TreeGen|TreeFlat$' -benchtime=20000x -count=5 
 - `gauntlet/go`, `gauntlet/js`, `gauntlet/java` and `experiments/legibility` are separate modules: `cd`
   into them first. `gauntlet/fmt/*.go` are `//go:build ignore` scripts run with `go run`.
 - LLVM 23.1.4, the official release, is installed at `%LOCALAPPDATA%\Programs\LLVM` (2026-10-27);
-  it supplies `clang`, `lld-link` and `llvm-dlltool`, and a windows build reads the Windows SDK's
-  import libraries (ADR 0167). MSVC 2022 Community is for the gauntlet's C references
-  (`gauntlet/windows/*.bat`) and the survey's prototype checks, not a program's build.
+  it supplies `clang`, `lld-link` and `llvm-dlltool`, and a windows build reads nothing else: the
+  import libraries are made from the program's own declarations (ADR 0167, 0169). The Windows SDK
+  and MSVC 2022 Community are for the work, not a program's build: the layout checks, the
+  declarations' prototypes, the surveys, and the gauntlet's C references (`gauntlet/windows/*.bat`).
 - On Windows, Git Bash's `/tmp` is not visible to native tools: use the session scratchpad. A heredoc
   eats backslashes: write a script containing `\n` with the Write tool, not through bash.
 - **Line endings are LF** (`.gitattributes`); the four Windows scripts are CRLF and the emission baseline

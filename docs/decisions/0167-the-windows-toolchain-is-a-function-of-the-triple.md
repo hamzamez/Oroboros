@@ -7,7 +7,9 @@ ahead", on [assessment-2026-11-24b](../assessment-2026-11-24b.md) §5 item 1). A
 [ADR 0122](0122-the-windows-family-is-a-fibration-and-a-triple-is-a-model.md) item 1's
 `vcvars64`/`vcvars32` and item 6's "its toolchain environment". Built
 ([lldlink](../../gauntlet/results/lldlink-2026-11-24.md)). Its second step, the import libraries
-from the program's own declarations, is the plan's and not this ADR's.
+from the program's own declarations, is the plan's and not this ADR's: built by
+[ADR 0169](0169-an-import-library-is-a-function-of-the-program.md) (2026-11-25), and the SDK's
+library path below is gone.
 
 ## Context
 

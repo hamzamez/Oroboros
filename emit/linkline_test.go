@@ -1,76 +1,89 @@
 package emit
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
 	"oroboros/core"
 )
 
-// THE LINK LINE IS DATA, and a program that calls no primitive naming a `lib`
-// gets the target's own line: kernel32 and nothing else, no C runtime
-// (docs/spec/llvm.md §2). The literal is copied rather than derived, because a
-// test that computes its expectation from the code under test cannot fail.
-func TestALinkLineWithNoLibsIsTheOldConstant(t *testing.T) {
-	tg, err := LoadTarget("../targets/windows")
-	if err != nil {
-		t.Fatal(err)
-	}
-	const old = `"!LLD!" -nologo -subsystem:console -entry:main -manifest:embed -manifestinput:main.manifest "-libpath:!UM!" main.obj kernel32.lib -out:main.exe || exit /b 1`
-	got, err := buildScript(tg.Triple, tg.Link, map[string]bool{}, false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !strings.Contains(got, old+"\n") {
-		t.Fatalf("a program using no lib does not get the target's own link line:\n%s", got)
-	}
-	if strings.Contains(got, "{{LIBS}}") {
-		t.Fatalf("the placeholder survived:\n%s", got)
-	}
-}
+// A module's imports, as ir/llvm prints them: kernel32's and user32's, a
+// struct by value among them.
+const importModule64 = `declare dllimport i32 @AppendMenuA(ptr, i32, i64, ptr)
+declare dllimport ptr @GetStdHandle(i32)
+declare dllimport void @ExitProcess(i32)
+declare void @llvm.trap()
+`
 
-// A used library joins the line after the target's own, sorted, once — and a
-// library the target already links is not repeated, in any spelling, because
-// Windows library names are case-insensitive.
-func TestUsedLibrariesJoinTheLineSortedAndOnce(t *testing.T) {
-	link := []string{"kernel32", "msvcrt"}
-	used := map[string]bool{"user32": true, "advapi32": true, "KERNEL32": true}
-	got, _ := buildScript("", link, used, false)
-	want := "main.obj kernel32.lib msvcrt.lib advapi32.lib user32.lib -out:main.exe"
-	if !strings.Contains(got, want) {
-		t.Fatalf("want %q in:\n%s", want, got)
-	}
-	// And it is a function of its input: map order must not reach the output.
-	for i := 0; i < 20; i++ {
-		if again, _ := buildScript("", link, used, false); again != got {
-			t.Fatal("two calls with the same input built different scripts")
-		}
-	}
-}
+const importModule32 = `declare dllimport x86_stdcallcc i32 @AppendMenuA(ptr, i32, i32, ptr)
+declare dllimport x86_stdcallcc ptr @GetStdHandle(i32)
+declare dllimport x86_stdcallcc i32 @PtInRect(ptr, ptr byval([8 x i8]) align 4)
+declare dllimport x86_stdcallcc void @ExitProcess(i32)
+`
 
-// THE TOOLCHAIN IS A FUNCTION OF THE TRIPLE (ADR 0167): each windows member's
-// script names its ISA's import libraries and no compiler's environment, and a
-// triple whose ISA has none is refused, not linked against another's.
-func TestTheToolchainIsAFunctionOfTheTriple(t *testing.T) {
-	for _, c := range []struct{ dir, arch string }{{"../targets/windows", "x64"}, {"../targets/windows32", "x86"}} {
+// AN IMPORT LIBRARY IS A FUNCTION OF THE PROGRAM (ADR 0169): one `.def` per DLL
+// the module's declarations name, each export its symbol, decorated on i686
+// with its stack bytes (a struct by value its size rounded to 4) and the
+// decoration killed in the DLL's export by llvm-dlltool's -k. The expectations
+// are literals, copied, not derived. The script reads nothing installed but
+// LLVM: no SDK directory and no compiler environment; a symbol no declaration
+// gives a DLL, and a triple whose ISA llvm-dlltool is not told, are refused.
+func TestAnImportLibraryIsAFunctionOfTheProgram(t *testing.T) {
+	for _, c := range []struct {
+		dir, module string
+		want        []ImportDef
+		dlltool     string
+	}{
+		{"../targets/windows", importModule64, []ImportDef{
+			{DLL: "kernel32", Exports: []string{"ExitProcess", "GetStdHandle"}},
+			{DLL: "user32", Exports: []string{"AppendMenuA"}}},
+			`"!DLLTOOL!" -m i386:x86-64 -d kernel32.def -l kernel32.lib || exit /b 1`},
+		{"../targets/windows32", importModule32, []ImportDef{
+			{DLL: "kernel32", Exports: []string{"ExitProcess@4", "GetStdHandle@4"}},
+			{DLL: "user32", Exports: []string{"AppendMenuA@16", "PtInRect@12"}}},
+			`"!DLLTOOL!" -m i386 -k -d user32.def -l user32.lib || exit /b 1`},
+	} {
 		tg, err := LoadTarget(c.dir)
 		if err != nil {
 			t.Fatal(err)
 		}
-		got, err := buildScript(tg.Triple, tg.Link, map[string]bool{}, tg.Runtime != "")
+		defs, err := tg.ImportDefs(tg.Triple, c.module)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !strings.Contains(got, `\um\`+c.arch+`\kernel32.lib`) || !strings.Contains(got, "--target="+tg.Triple+" ") {
-			t.Fatalf("%s: the script does not name %s's libraries and its triple:\n%s", c.dir, c.arch, got)
+		if got, want := fmt.Sprint(defs), fmt.Sprint(c.want); got != want {
+			t.Errorf("%s: defs %s, want %s", c.dir, got, want)
 		}
-		if strings.Contains(strings.ToLower(got), "vcvars") || strings.Contains(got, "Visual Studio") {
-			t.Fatalf("%s: the script still enters MSVC's environment:\n%s", c.dir, got)
+		got, err := buildScript(tg.Triple, defs, tg.Runtime != "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, w := range []string{c.dlltool, "main.obj " + map[bool]string{true: "rt.obj ", false: ""}[tg.Runtime != ""] +
+			"kernel32.lib user32.lib -out:main.exe", "--target=" + tg.Triple + " "} {
+			if !strings.Contains(got, w) {
+				t.Errorf("%s: want %q in:\n%s", c.dir, w, got)
+			}
+		}
+		for _, w := range []string{"Windows Kits", "-libpath", "vcvars", "Visual Studio", "{{"} {
+			if strings.Contains(got, w) {
+				t.Errorf("%s: the script reads %q:\n%s", c.dir, w, got)
+			}
+		}
+		if again, _ := buildScript(tg.Triple, defs, tg.Runtime != ""); again != got {
+			t.Errorf("%s: two calls with the same input built different scripts", c.dir)
 		}
 	}
-	if _, err := buildScript("riscv64-unknown-windows", []string{"kernel32"}, nil, false); err == nil ||
-		!strings.Contains(err.Error(), "ADR 0167") {
-		t.Fatalf("a triple with no known libraries was built: %v", err)
+	tg, err := LoadTarget("../targets/windows")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tg.ImportDefs(tg.Triple, "declare dllimport i32 @NoSuchFunction(i32)\n"); err == nil ||
+		!strings.Contains(err.Error(), "ADR 0169") {
+		t.Errorf("a symbol no declaration names was given a DLL: %v", err)
+	}
+	if _, err := buildScript("riscv64-unknown-windows", nil, false); err == nil || !strings.Contains(err.Error(), "ADR 0169") {
+		t.Errorf("a triple with no known machine was built: %v", err)
 	}
 }
 

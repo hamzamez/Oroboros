@@ -73,9 +73,12 @@ defined without itself: compiled, it calls none of its symbols.
 
 `lib/win/print.oro` prints integers and strings in the language's own operators over a byte table.
 
-The build compiles with `clang --target=t -O2 -c` and links with LLVM's `lld-link`, the libraries of
-the link line from the Windows SDK's `um` directory for the triple's ISA, and `-entry:main`: the
-toolchain is a function of the triple, no compiler's environment entered (ADR 0167). **The program's manifest declares UTF-8 its code page**
+The build compiles with `clang --target=t -O2 -c` and links with LLVM's `lld-link` and `-entry:main`:
+the toolchain is a function of the triple, no compiler's environment entered (ADR 0167). The import
+libraries are a function of the program (ADR 0169): one module-definition file per DLL the module's
+`declare dllimport` lines name, each symbol's DLL its declaration's `lib` (the target's one `link`
+library where it has none), decorated F@N on i686 by its parameters' stack bytes, each made by
+`llvm-dlltool` at the triple's machine; nothing installed but LLVM is read. **The program's manifest declares UTF-8 its code page**
 (`<activeCodePage>UTF-8</activeCodePage>`, Windows 10 1903 and later), embedded by `lld-link
 -manifest:embed`: Win32's `A` functions read their bytes in the process's code page, so with it a
 string's bytes are the text the language means, and without it `CreateFileA("tést.txt")` named a file

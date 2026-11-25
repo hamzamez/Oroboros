@@ -29,7 +29,6 @@ func ResetImports() {
 	clear(JavaRecords)
 	clear(LLVMImports)
 	clear(LLVMStrings)
-	clear(LLVMLibs)
 	clear(GoBigConsts)
 	clear(JavaBigConsts)
 	clear(LLVMNumerals)
@@ -112,11 +111,11 @@ func JavaConstDecls() string {
 // LLVMImports are the module lines an LLVM program's templates named (a
 // `declare`, a global, a helper's `define`), each written once, and
 // LLVMStrings its string literals' globals, keyed by content (ir/llvm,
-// docs/spec/llvm.md §6). LLVMLibs are the libraries a used primitive names.
+// docs/spec/llvm.md §6). The import libraries are the module's own declarations'
+// DLLs, derived from its text (ImportDefs, ADR 0169).
 var (
 	LLVMImports = map[string]bool{}
 	LLVMStrings = map[string]string{}
-	LLVMLibs    = map[string]bool{}
 )
 
 func contains(xs []string, s string) bool {

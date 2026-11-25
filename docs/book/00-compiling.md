@@ -23,8 +23,8 @@ host's own tools, since a target's output is that host's source and the host com
 | `go` | a Go file | `go build` | Go |
 | `js` | an ES module (`.mjs`) | `node` | Node.js |
 | `java` | a Java class | `javac`, `java` | a JDK |
-| `windows` | LLVM IR (`.ll`) for x86-64 | `clang`, `lld-link` | LLVM, and the Windows SDK's import libraries |
-| `windows32` | LLVM IR for i686 | `clang`, `lld-link` | the same |
+| `windows` | LLVM IR (`.ll`) for x86-64 | `clang`, `llvm-dlltool`, `lld-link` | LLVM |
+| `windows32` | LLVM IR for i686 | `clang`, `llvm-dlltool`, `lld-link` | the same |
 | `tutorial` | nothing | `oro` alone | nothing more |
 
 You need Go for anything, and the others only for the targets you build. Check what you have:
@@ -36,8 +36,9 @@ javac -version
 clang --version
 ```
 
-A windows program links against `kernel32` alone, with no C runtime, so nothing else has to be
-installed where it runs.
+A windows program links against the system's own DLLs, `kernel32` and those it calls, with no C
+runtime, so nothing else has to be installed where it runs; and the libraries it links with are made
+from its own declarations, so nothing but LLVM has to be installed where it is built.
 
 ## 0.2 One file, five tools
 

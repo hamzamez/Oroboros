@@ -276,7 +276,9 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
    ~~finding 135, a table's set owed at a call~~ done (ADR 0170,
    [elemclaim](gauntlet/results/elemclaim-2026-11-25.md)); ~~step 2, ADR 0144 for a buffer~~ done
    ([eachbuf](gauntlet/results/eachbuf-2026-11-25.md)): `examples/callbacks/csort.oro`, finding 137
-   on windows' `build` open; next step 3, a buffer only read under any host;
+   on windows' `build` open; ~~step 3, a buffer only read under any host~~ done
+   ([bufread](gauntlet/results/bufread-2026-11-25.md)); next step 4, B, a buffer written in a λ
+   under an `ordered` host;
 4. **the logic, stages 4–6**: congruence closure and the combination, with a comparator's law
    through a host's sort, one answer on every target; `spec` and recursive `lemma` (L3, L4), with a
    table's sum proven by induction; `-checked` running a bounded ∀ as a loop (L6);

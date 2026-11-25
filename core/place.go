@@ -639,8 +639,21 @@ func (pc *placeCheck) walk(t *Term, tail bool) error {
 		if err := pc.walk(op, false); err != nil {
 			return err
 		}
-		for _, a := range args {
+		for i, a := range args {
 			if pc.is(a) {
+				continue
+			}
+			// A λ THE HOST APPLIES DURING THE CALL THAT ONLY READS b (ADR 0143,
+			// callbacks-buffer-research §3.6): b's version at the call is a
+			// value, no store reaches it while the host runs (the λ writes
+			// nothing and the host holds nothing of ours), and the body is pure,
+			// so it is sound under any host, by Theorem D, with no order and no
+			// count. Its body is walked for R1; R3's reason, a buffer two
+			// threads could hold, is an escaping callback's.
+			if a.Kind == KFn && !PlantBufferReadRefused && pc.c.callbackArg(op, i) && !writesBuffer(a, pc.b) {
+				if err := pc.walk(a.Body(), false); err != nil {
+					return err
+				}
 				continue
 			}
 			if err := pc.walk(a, false); err != nil {
@@ -650,6 +663,41 @@ func (pc *placeCheck) walk(t *Term, tail bool) error {
 		return nil
 	}
 	return pc.walks(t.Kids)
+}
+
+// PlantBufferReadRefused refuses a λ at a host's callback parameter that only
+// reads a buffer, by R3, as before: TestABufferOnlyReadIsAValueAtTheCall must
+// see the delimiter search refused again.
+var PlantBufferReadRefused bool
+
+// callbackArg says the call's i-th argument is at a host's callback parameter.
+func (c *cellTr) callbackArg(op *Term, i int) bool {
+	if op.Kind != KName {
+		return false
+	}
+	for _, cb := range c.cbs[op.Name] {
+		if cb.Index == i {
+			return true
+		}
+	}
+	return false
+}
+
+// writesBuffer says t writes the buffer b: its element write `b := set(b, …)`,
+// a store into it, or a move of it.
+func writesBuffer(t *Term, b string) bool {
+	if t == nil {
+		return false
+	}
+	if headIs(t, "set") && len(t.Kids) >= 3 && t.Kids[1].Kind == KName && t.Kids[1].Name == b {
+		return true
+	}
+	for _, k := range t.Kids {
+		if writesBuffer(k, b) {
+			return true
+		}
+	}
+	return false
 }
 
 func (pc *placeCheck) walks(ts []*Term) error {

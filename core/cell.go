@@ -1497,6 +1497,7 @@ func (c *cellTr) callbackCells(t *Term, cbs []CallbackArg) (*Term, bool, error) 
 		written bool
 	}
 	var uses []use
+	var bufs []string // each buffer read only, by its current name, in uses' order among places
 	seen := map[string]bool{}
 	ordered := map[int]bool{}
 	for _, cb := range cbs {
@@ -1506,7 +1507,19 @@ func (c *cellTr) callbackCells(t *Term, cbs []CallbackArg) (*Term, bool, error) 
 		ordered[cb.Index] = cb.Ordered
 		for _, x := range c.xs {
 			u := c.userOf(x)
-			if c.places[u] || seen[u] || !mentionsName(args[cb.Index], u) {
+			if seen[u] || !mentionsName(args[cb.Index], u) {
+				continue
+			}
+			// A BUFFER THE λ ONLY READS is its version at the call (place.go's
+			// R3 admits it, under any host): x itself, substituted for its name
+			// in the λ, so the λ reads the value no store reaches during the call
+			if c.places[u] {
+				if writesBuffer(args[cb.Index], u) || PlantBufferReadRefused {
+					continue
+				}
+				seen[u] = true
+				uses = append(uses, use{u, false})
+				bufs = append(bufs, x)
 				continue
 			}
 			w := writesName(args[cb.Index], u)
@@ -1525,8 +1538,14 @@ func (c *cellTr) callbackCells(t *Term, cbs []CallbackArg) (*Term, bool, error) 
 	}
 	kids := append([]*Term(nil), t.Kids...)
 	var refs []string
+	bi := 0
 	for i, u := range uses {
 		r := fmt.Sprintf("#cbr%d", c.n+i+1)
+		if c.places[u.x] {
+			// a buffer read only: its current version, no reference
+			r = bufs[bi]
+			bi++
+		}
 		refs = append(refs, r)
 		for _, cb := range cbs {
 			if j := cb.Index + 1; j < len(kids) && kids[j].Kind == KFn {
@@ -1561,6 +1580,9 @@ func (c *cellTr) callbackCells(t *Term, cbs []CallbackArg) (*Term, bool, error) 
 	}
 	out := App(Fn([]string{v}, body), call)
 	for i := len(uses) - 1; i >= 0; i-- {
+		if c.places[uses[i].x] {
+			continue // a buffer read only is its own name, bound nowhere new
+		}
 		init := Name(uses[i].x) // a read cell: its value at the call
 		if uses[i].written {
 			init = App(Name(RefName), Name(uses[i].x))

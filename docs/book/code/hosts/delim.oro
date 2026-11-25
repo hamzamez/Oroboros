@@ -1,0 +1,16 @@
+use io
+use go
+use go/strings
+
+fn first_delim(s ∈ go.bytestring) (Int) {
+    var class := array { 0 : _ ∈ 0..255 }
+    class[44] := 1
+    class[59] := 1
+    class[58] := 1
+    strings.IndexFunc(s, fn(r) { 0 <= r && r < 256 && class[r] == 1 })
+}
+
+export fn main() {
+    io.print_int(first_delim("abc;de,f"))
+    io.print_int(first_delim("no delimiter"))
+}

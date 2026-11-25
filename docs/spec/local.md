@@ -115,7 +115,7 @@ also holds of cells: §3's translation carried a cell the loop only read, append
 | R0 | a buffer's value is fresh | as a binder's fresh table, or moved by a concurrent assignment that also writes b (the moves a permutation of places, so the map from tables to places stays injective) |
 | R1 | a buffer is named only by its binder | as an index's head `b[i]`, a write's place, or a call's argument |
 | R2 | a call borrows a buffer for its duration | once per call |
-| R3 | no closure over a buffer | outside a λ, as §3 has it for cells; R0–R4 are decided after each definition of the program's applied to a λ that mentions b is expanded, its body the traversal (ADR 0144 for a buffer, 2026-11-25), so such a λ's occurrences are the definition's body's |
+| R3 | no closure over a buffer | outside a λ, as §3 has it for cells; R0–R4 are decided after each definition of the program's applied to a λ that mentions b is expanded, its body the traversal (ADR 0144 for a buffer, 2026-11-25), so such a λ's occurrences are the definition's body's; and a λ at a host's callback parameter that only reads b is legal under any host, b's version at the call a value no store reaches while the host runs (Theorem D; callbacks-buffer-research §3.6, 2026-11-25) |
 | R4 | the scope's value freezes the buffer | at the scope's tail, alone or in a tuple; a borrowed place never, since it is the caller's |
 
 `again(b)`, `d = b` and `(b, n)` inside the scope are R1's refusals; the jump carries b itself.

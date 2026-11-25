@@ -533,6 +533,40 @@ for every scalar, and now calls it once, and its documentation never promised ei
 written in it would give one answer on one Go release and another on the next. A pure λ cannot
 tell: whatever order and however many calls, `Map` sees the same answers.
 
+Reading is not doing. A λ may read a buffer of the program's (chapter 15) under any host, a table
+built by stores before the call:
+
+<!-- file docs/book/code/hosts/delim.oro -->
+```go
+use io
+use go
+use go/strings
+
+fn first_delim(s ∈ go.bytestring) (Int) {
+    var class := array { 0 : _ ∈ 0..255 }
+    class[44] := 1
+    class[59] := 1
+    class[58] := 1
+    strings.IndexFunc(s, fn(r) { 0 <= r && r < 256 && class[r] == 1 })
+}
+
+export fn main() {
+    io.print_int(first_delim("abc;de,f"))
+    io.print_int(first_delim("no delimiter"))
+}
+```
+
+<!-- run go docs/book/code/hosts/delim.oro -->
+```
+3
+-1
+```
+
+While `IndexFunc` runs nothing writes `class`: the λ writes nothing, and Go holds nothing of
+the program's. So every call reads the table as it was at the call, in whatever order Go
+chooses, and the λ is as pure as `rot` is. The emitted Go closure reads the table itself; nothing
+is copied. A λ that wrote `class` here would be refused, as the count above is.
+
 A host that does promise its order says so in its declaration. `slices.EqualFunc`'s
 documentation says "the elements are compared in increasing index order, and the comparison
 stops at the first index for which eq returns false":

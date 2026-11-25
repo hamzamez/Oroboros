@@ -198,6 +198,17 @@ a loop's buffer variable. In a sketch (the IR's syntax for it is the build's to 
   reference copy where the variable is reassigned, no clone); LLVM puts the table's pointer in E, no
   `alloca` of a pointer.
 
+**Why not the IR's write-borrow convention** (added 2026-11-25, reading the IR before step 4). A
+host call that writes a buffer in place (ADR 0070, `emit/inplace.go`) is B ⊸ B ⊗ R in the core and,
+in the IR, a call that takes `%b` and yields R alone: b′ is identified with b, Schmidt's theorem
+applied at lowering, and the interval analysis joins the host's declared element set into the
+build's buffer fact before the body is analysed (`hostWrites`). That is sound because the host's
+writes are bounded by a constant, its parameter's declared set. A λ's stores are not: their values
+are computed, a fixpoint over the activations, so the fact after the call is known only after the
+region is analysed. With b′ = b the reads after the call would read the fact from before it, the
+first attempt's stale "all zero". So the call yields b′ as its own value, as above, and the
+write-borrow's identification is the printers' coalescing, not the IR's.
+
 **Why not a reference of a table on the IR** (a `lend`/`unlend` pair around `buf-get`/`buf-set`
 statements, the cell's shape for a table, and the shape fieldfree-2026-11-25 gave a struct's table
 field): it makes the order of the stores a matter of statement position (W8) where the IR carries a

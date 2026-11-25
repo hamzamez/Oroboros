@@ -233,7 +233,11 @@ otherwise, so a program every other platform compiles compiles there too (done 2
    count written by such a function was lost when the call's own result went unread.
 4. **The logic, its last three stages**: a comparator's law through a platform's sort, one answer
    everywhere; definitions and lemmas by induction, a table's sum; `-checked` running a bounded
-   claim as a loop.
+   claim as a loop. The first stage's research note is written, its decisions for hamza
+   (2026-11-25, [sort-research.md](docs/sort-research.md)): the law turns out to need nothing new,
+   and one answer everywhere comes from the sort, not the law. The language's own sort is the same
+   on every platform for any comparator, and measured faster than each platform's own comparator
+   sort.
 5. **[TinyRetroPad](https://github.com/plummersSoftwareLLC/TinyRetroPad)'s body in the language**, a
    Notepad-style editor in about 2.5 KB of hand-written assembly, module by module; then 128-bit
    integers written in the language itself.

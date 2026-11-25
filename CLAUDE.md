@@ -287,7 +287,16 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
    histogram and EqualFunc's count without a guard; finding 139, a wrong answer, fixed with it;
 4. **the logic, stages 4–6**: congruence closure and the combination, with a comparator's law
    through a host's sort, one answer on every target; `spec` and recursive `lemma` (L3, L4), with a
-   table's sum proven by induction; `-checked` running a bounded ∀ as a loop (L6);
+   table's sum proven by induction; `-checked` running a bounded ∀ as a loop (L6). Stage 4's note
+   written ([sort-research.md](docs/sort-research.md), 2026-11-25, hamza: "Go ahead"): a
+   comparator's law is a Presburger sentence over the λ's body, decided by what is built; a key
+   comparator obeys it over atoms (the pullback of an order), so congruence closure has no program,
+   Ackermann's reduction already on reads; one answer is the sort's (a total order factors through
+   the bag, a preorder needs a stable sort; Go's `SortFunc` moved 34 of 40 ties), and the
+   language's own stable merge sort is one function everywhere and the fastest stable comparator
+   sort measured on all three hosts (1.7–2.9×), the law its `ensure`'s premise; decisions 1–6 for
+   hamza. ~~finding 140, a valid assertion refused after a proven one~~ fixed on the way
+   ([factors](gauntlet/results/factors-2026-11-25.md)): Γ ∧ ¬φ decided factor by factor;
 5. **TinyRetroPad's body in J** (the 11-18 plan's item 1), module by module; then
    `lib/num/u128.oro` in the language's own operations (blocked on U₆₄ ↪ ℤ);
 6. **a table of integers of any size, a research note first** (hamza, 2026-11-22: "put the

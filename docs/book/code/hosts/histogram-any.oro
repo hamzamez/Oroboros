@@ -1,0 +1,13 @@
+use io
+use js/Array
+
+fn histogram(t ∈ Array(Int)) {
+    var h := array { 0 : _ ∈ 0..15 }
+    Array.forEach(t, fn(x) { h[x] := h[x] + 1 })
+    h
+}
+
+export fn main() {
+    h = histogram(alloc(array { 3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5 }))
+    io.print_int(h[1])
+}

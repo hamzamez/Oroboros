@@ -63,6 +63,15 @@ func hostDef(f *core.Term, p Prim, path string) (*core.DefDecl, error) {
 			} else {
 				c.Post = e
 			}
+		case w == "over":
+			// a callback over tables (lend.go), carried to the target loader
+			var o []int
+			for _, x := range k.Kids[1:] {
+				if x.Kind == core.KInt {
+					o = append(o, int(x.Int))
+				}
+			}
+			h.Over = append(h.Over, o)
 		case w == "outs":
 			// a C call's out-results, cell parameters a caller omits (ADR 0131)
 			for _, x := range k.Kids[1:] {

@@ -149,7 +149,7 @@ them and checked against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-11-24.* The latest assessment is [docs/assessment-2026-11-24b.md](docs/assessment-2026-11-24b.md), the day's second;
+*Updated 2026-11-25.* The latest assessment is [docs/assessment-2026-11-24b.md](docs/assessment-2026-11-24b.md), the day's second;
 each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
 
 **How the next item is chosen** (hamza, 2026-11-24): from the plan below and from
@@ -221,7 +221,16 @@ otherwise, so a program every other platform compiles compiles there too (done 2
    Windows SDK. The SDK stays on the development machine, where the declarations are checked
    against it.
 3. **A table written by a function a platform calls during a call** (counting sort through
-   `forEach`): designed, the call lending the table and handing back its next version.
+   `forEach`), **done** (2026-11-25, [the research note](docs/callbacks-buffer-research.md) and its
+   five steps): a table's declared set a claim on every element, checked at each call
+   ([tableset](gauntlet/results/tableset-2026-11-25.md), [elemclaim](gauntlet/results/elemclaim-2026-11-25.md));
+   counting sort through a function of the program's ([eachbuf](gauntlet/results/eachbuf-2026-11-25.md));
+   a table only read, under any platform ([bufread](gauntlet/results/bufread-2026-11-25.md)); the
+   table lent to the call and handed back, stored in place on every target
+   ([lendbuf](gauntlet/results/lendbuf-2026-11-25.md)); and the platform's promise that it calls
+   the function on each element of a table, so the histogram needs no guard and a count none
+   either ([over](gauntlet/results/over-2026-11-25.md)). Writing it found a wrong answer, fixed: a
+   count written by such a function was lost when the call's own result went unread.
 4. **The logic, its last three stages**: a comparator's law through a platform's sort, one answer
    everywhere; definitions and lemmas by induction, a table's sum; `-checked` running a bounded
    claim as a loop.

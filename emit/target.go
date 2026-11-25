@@ -140,6 +140,11 @@ type Prim struct {
 	// LendArg its lent buffer's argument (lend.go): "" and 0 for every other.
 	LendOf  string
 	LendArg int
+	// Over is, for a callback parameter declared `over a` or `over (a, b)`, the
+	// tables its claim's parameters traverse, one per parameter (lend.go):
+	// the host's j-th call is on a(j), j in a prefix of 0..len(a)-1. Nil for
+	// every other.
+	Over map[int][]int
 
 	// Where is a refinement: a boolean term over the primitive's parameter
 	// names, discharged at every call site (docs/spec/refinements.md).
@@ -3373,7 +3378,7 @@ var respelled = map[string]string{
 // about, one host (theories.md §5.2). Keeping the second set inside `(host …)` is
 // what makes "no host clause" mean "no claim about any host".
 var (
-	sigWords  = map[string]bool{"pure": true, "variadic": true, "index": true, "where": true, "ensures": true, "length": true, "length-of": true, "inplace": true, "outs": true}
+	sigWords  = map[string]bool{"pure": true, "variadic": true, "index": true, "where": true, "ensures": true, "length": true, "length-of": true, "inplace": true, "outs": true, "over": true}
 	hostWords = map[string]bool{"import": true, "lib": true, "checked": true, "jump": true, "comma-ok": true, "call": true, "niche": true}
 )
 
@@ -3716,6 +3721,20 @@ func primOf(nameT, argsT, resultT, kindT *core.Term, rest []*core.Term, path str
 					p.Outs = append(p.Outs, int(k.Int))
 				}
 			}
+		case rest.Kind == core.KApp && rest.Kids[0].Kind == core.KName && rest.Kids[0].Name == "over" &&
+			len(rest.Kids) >= 3 && rest.Kids[1].Kind == core.KInt:
+			// a callback over tables (lend.go's Over): the callback's index, then
+			// each claim parameter's table
+			var ks []int
+			for _, k := range rest.Kids[2:] {
+				if k.Kind == core.KInt {
+					ks = append(ks, int(k.Int))
+				}
+			}
+			if p.Over == nil {
+				p.Over = map[int][]int{}
+			}
+			p.Over[int(rest.Kids[1].Int)] = ks
 		case rest.Kind == core.KApp && rest.Kids[0].Kind == core.KName &&
 			rest.Kids[0].Name == "checked" && len(rest.Kids) == 2 &&
 			rest.Kids[1].Kind == core.KName:

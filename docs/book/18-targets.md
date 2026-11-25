@@ -586,7 +586,7 @@ use go/slices
 export fn main() {
     var k := 0
     same = slices.EqualFunc(array { 3, 1, 4, 1, 5 }, array { 3, 1, 4, 2, 5 }, fn(x, y) {
-        if k < 1000000 { k := k + 1 }
+        k := k + 1
         x == y
     })
     io.print_line(if same { "equal" } else { "different" })
@@ -600,26 +600,67 @@ different
 4
 ```
 
-Four comparisons: the three equal pairs, then (1, 2), where it stopped. The guard on `k` is
-there for the reason a loop of unknown length needs one. The host promises no bound on how
-many times it calls, so `k + 1` is proven inside the word only under `k < 1000000`.
+Four comparisons: the three equal pairs, then (1, 2), where it stopped. And `k + 1` needs no
+guard, because the declaration says one more thing, what each call is given:
+
+```go
+fn EqualFunc(a ∈ Array(Int), b ∈ Array(Int), eq ∈ IntEq over (a, b)) (Bool) pure
+```
+
+`over (a, b)` says the host's j-th call is on the pair (a[j], b[j]), for j from 0 up to some
+point it chooses. So there are at most as many calls as the shorter table has elements, here
+five, and the j-th call reads `k` after j − 1 of them: `k` is at most 4 when read, and `k + 1`
+at most 5. It is the documentation's "on each pair of elements" and "in increasing index
+order", kept beside the declaration as `ordered`'s sentence is. A host with no `over` promises
+no bound, and its count needs the guard a loop of unknown length needs.
 
 A buffer is threaded the same way. JavaScript's `forEach` calls its function on each element
-"in ascending order", so the function may count into a table of the program's:
+"in ascending order", and it is declared `over` its table:
 
-<!-- file docs/book/code/hosts/histogram-js.oro -->
+```go
+fn forEach(a ∈ Array(Int), f ∈ NumAct over a) (Any)
+```
+
+So the function may count into a table of the program's, and its `x` is an element of `t`.
+What is known of `t`'s elements is then known of `x`, and here nothing is:
+
+<!-- file docs/book/code/hosts/histogram-any.oro -->
 ```go
 use io
 use js/Array
 
 fn histogram(t ∈ Array(Int)) {
     var h := array { 0 : _ ∈ 0..15 }
-    Array.forEach(t, fn(x) {
-        if 0 <= x && x < 16 {
-            c = h[x]
-            if c < 1000000 { h[x] := c + 1 }
-        }
-    })
+    Array.forEach(t, fn(x) { h[x] := h[x] + 1 })
+    h
+}
+
+export fn main() {
+    h = histogram(alloc(array { 3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5 }))
+    io.print_int(h[1])
+}
+```
+
+<!-- gen js docs/book/code/hosts/histogram-any.oro -->
+```
+gen: hosts-main: h[x] := … is a store, defined only on its table's domain, and 0 <= x does not follow
+  known: assumed (utf8-valid t)
+  A table is a function with a finite domain, so 0 <= i < len is the
+  condition for the application to be DEFINED — not a check bolted on
+  (docs/spec/tables.md §6).
+```
+
+`t`'s elements are any integers, so `x` may be −1 or 16. The header says which they are, a
+claim on every element as chapter 17 writes one:
+
+<!-- file docs/book/code/hosts/histogram-js.oro -->
+```go
+use io
+use js/Array
+
+fn histogram(t ∈ Array(Int)) where ∀ k ∈ 0..len(t) - 1 : 0 <= t[k] && t[k] <= 15 {
+    var h := array { 0 : _ ∈ 0..15 }
+    Array.forEach(t, fn(x) { h[x] := h[x] + 1 })
     h
 }
 
@@ -638,13 +679,15 @@ export fn main() {
 0
 ```
 
-The compiler reads the call as a loop over the host's calls, with the table as its variable:
-each call takes the table as the last one left it and hands it on. So what is known after
-`forEach` is what every call keeps, here each count in 0 to 1000000, and that is how the table
-is stored, a `Uint32Array`. The emitted function closes over the table and writes it in place,
-as a person would write it; nothing is copied. The count is read once, `c = h[x]`, so the guard
-bounds the value that is stored: the compiler relates a name to a test on it, and two reads of
-`h[x]` are two values to it.
+No guard: `x` is in 0..15 because `t`'s elements are, and each count is at most the number of
+calls, at most `len(t)`, so `h[x] + 1` stays inside the word whatever the table's length. (The
+`where` is written out because a host's table fixes how its elements are stored: `t ∈
+Array(0..15)` at `forEach`'s `Array(Int)` is refused.) The compiler reads the call as a loop
+over the host's calls, with the table as its variable: each call takes the table as the last one
+left it and hands it on. So what is known after `forEach` is what every call keeps, here each
+count in 0 to 11, the literal's length, and that is how the table is stored, a `Uint8Array`. The
+emitted function closes over the table and writes it in place, as a person would write it;
+nothing is copied.
 
 The same λ is written for any host that takes one. JavaScript's `every` and the JVM's `allMatch`
 are both ∀ over a table, each declared with its own claim, and each prints the λ as its host's own

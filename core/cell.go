@@ -1507,7 +1507,7 @@ func (c *cellTr) callbackCells(t *Term, cbs []CallbackArg) (*Term, bool, error) 
 	}
 	var uses []use
 	lent, lentAt := "", -1 // a buffer the λ writes, lent to the call, and its λ's argument
-	var bufs []string // each buffer read only, by its current name, in uses' order among places
+	var bufs []string      // each buffer read only, by its current name, in uses' order among places
 	seen := map[string]bool{}
 	ordered := map[int]bool{}
 	for _, cb := range cbs {

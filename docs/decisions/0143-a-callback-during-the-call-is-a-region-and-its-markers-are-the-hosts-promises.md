@@ -10,7 +10,9 @@ word and the slot; on JavaScript an arrow function and on the JVM a lambda; with
 check. A written cell is threaded on Go only, the one target with an `ordered` host, and refused
 explicitly elsewhere. Since: a written cell on every target (callbacks-written-2026-11-20); a buffer
 only read, under any host (bufread-2026-11-25); a buffer written, under an ordered host, lent to the
-call by its lending variant (ADR 0171, lendbuf-2026-11-25).
+call by its lending variant (ADR 0171, lendbuf-2026-11-25). **Amended by ADR 0172**: a third
+promise, `over a` on the declaration's callback parameter, the host's j-th call on a(j), which
+bounds the activations by len(a) and gives the λ's parameters the table's set (over-2026-11-25).
 
 ## Context
 

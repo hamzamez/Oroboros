@@ -338,6 +338,13 @@ func HostSig(def *DefDecl) *Term {
 		}
 		t.Kids = append(t.Kids, App(outs[0], outs[1:]...))
 	}
+	for _, o := range h.Over {
+		kids := []*Term{Name("over")}
+		for _, i := range o {
+			kids = append(kids, Int(int64(i)))
+		}
+		t.Kids = append(t.Kids, App(kids[0], kids[1:]...))
+	}
 	host := App(Name("host"), Name(h.Kind), Str(h.Template))
 	for _, k := range h.Clauses {
 		host.Kids = append(host.Kids, d.term(k))

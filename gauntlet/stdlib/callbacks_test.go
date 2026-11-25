@@ -155,23 +155,26 @@ func checkOrdered(tg *emit.Target, rows map[string]markerRow, doc func(string) (
 }
 
 // EVERY MARKER OF THE OTHER HOSTS IS ITS HOST'S SENTENCE (ADR 0143): `ordered`
-// and `calls K` on targets/js, targets/java and the windows family, against
+// and `calls K` on targets/js, targets/java and the windows family, and `over
+// a` (callbacks-buffer-research step 5) on those and targets/go, against
 // callbacks-hosts-evidence.txt. Checked both ways:
 //   - every callback claim declared `ordered`, or with a count other than the
-//     default 0.., has rows giving that marker, and every row names a
-//     declaration whose claim carries the marker it gives;
+//     default 0.., and every callback parameter declared `over`, has rows
+//     giving that marker, and every row names a declaration carrying it;
 //   - a row whose source is the JDK's src.zip has its sentence in that file's
-//     javadoc. ECMA-262's and Microsoft Learn's are web pages, kept as data.
+//     javadoc, and one whose source is `go doc NAME` in Go's documentation of
+//     NAME. ECMA-262's and Microsoft Learn's are web pages, kept as data.
 //
-// The faults: a JDK sentence its file does not contain, and a marker with its
-// rows removed, each of which must be refused.
+// The faults: a JDK sentence its file does not contain, a marker with its
+// rows removed, and an `over` with its rows removed, each of which must be
+// refused.
 func TestEveryCallbackMarkerIsItsHostsSentence(t *testing.T) {
 	rows, err := evidenceRows(filepath.Join(root, "gauntlet", "stdlib", "callbacks-hosts-evidence.txt"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	var tgs []*emit.Target
-	for _, d := range []string{"js", "java", "windows"} {
+	for _, d := range []string{"js", "java", "windows", "go"} {
 		tg, err := emit.LoadTarget(filepath.Join(root, "targets", d))
 		if err != nil {
 			t.Fatal(err)
@@ -204,6 +207,15 @@ func TestEveryCallbackMarkerIsItsHostsSentence(t *testing.T) {
 	}
 	if len(checkMarkers(tgs, less, src)) == 0 {
 		t.Error("a `calls 0..1` with no row was accepted: the check cannot fail")
+	}
+	less = nil
+	for _, r := range rows {
+		if r.decl != "go/slices.EqualFunc" {
+			less = append(less, r)
+		}
+	}
+	if len(checkMarkers(tgs, less, src)) == 0 {
+		t.Error("an `over (a, b)` with no row was accepted: the check cannot fail")
 	}
 }
 
@@ -257,6 +269,29 @@ func markerOf(c emit.CallbackSig) []string {
 	return out
 }
 
+// overOf is a declaration's `over` markers as an evidence row writes them,
+// `over a` or `over (a, b)` in the declaration's parameter names.
+func overOf(p emit.Prim) []string {
+	var out []string
+	for _, ks := range p.Over {
+		var ns []string
+		for _, k := range ks {
+			if k < len(p.Names) {
+				ns = append(ns, p.Names[k])
+			} else {
+				ns = append(ns, fmt.Sprint(k))
+			}
+		}
+		if len(ns) == 1 {
+			out = append(out, "over "+ns[0])
+		} else {
+			out = append(out, "over ("+strings.Join(ns, ", ")+")")
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
 func checkMarkers(tgs []*emit.Target, rows []evidenceRow, src func(string) (string, error)) []string {
 	var errs []string
 	declared := map[string]bool{} // decl + "\x00" + marker
@@ -270,6 +305,12 @@ func checkMarkers(tgs []*emit.Target, rows []evidenceRow, src func(string) (stri
 		}
 		sort.Strings(names)
 		for _, n := range names {
+			for _, m := range overOf(tg.Prims[n]) {
+				declared[n+"\x00"+m] = true
+			}
+			if strings.HasPrefix(n, "go/") {
+				continue // Go's `ordered` is callbacks-go-markers.txt's
+			}
 			for _, a := range tg.Prims[n].Args {
 				q, ok := strings.CutPrefix(a, emit.CallbackPrefix)
 				if !ok {
@@ -296,8 +337,17 @@ func checkMarkers(tgs []*emit.Target, rows []evidenceRow, src func(string) (stri
 			if !strings.Contains(text, strings.Join(strings.Fields(r.sentence), " ")) {
 				errs = append(errs, fmt.Sprintf("%s: the sentence %q is not in the JDK's %s", r.decl, r.sentence, file))
 			}
+		} else if name, ok := strings.CutPrefix(r.source, "go doc "); ok {
+			text, err := goDoc(name)
+			if err != nil {
+				errs = append(errs, err.Error())
+				continue
+			}
+			if !strings.Contains(text, strings.Join(strings.Fields(r.sentence), " ")) {
+				errs = append(errs, fmt.Sprintf("%s: the sentence %q is not in go doc %s", r.decl, r.sentence, name))
+			}
 		} else if !strings.HasPrefix(r.source, "https://") {
-			errs = append(errs, fmt.Sprintf("%s: a source is the JDK's src.zip or a page's URL, not %q", r.decl, r.source))
+			errs = append(errs, fmt.Sprintf("%s: a source is the JDK's src.zip, `go doc NAME` or a page's URL, not %q", r.decl, r.source))
 		}
 	}
 	var keys []string

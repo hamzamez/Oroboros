@@ -32,6 +32,11 @@ type refiner struct {
 	// store and not indexing (indexWhat).
 	storing bool
 
+	// lentAs is, for a lent λ's buffer parameter (emit/lend.go), the buffer it
+	// stands for at the call: a message names the program's h, not #lp1, a
+	// binder no program wrote (the book's finding 129's rule)
+	lentAs map[string]*core.Term
+
 	// A FORMULA INVARIANT (ADR 0145 stage 3): handed from its mark to the loop
 	// under it (nextFInv), assumed in the body, and owed at every `again` of
 	// that loop, the innermost formula invariant first (fInvs, by depth)
@@ -287,10 +292,13 @@ func (r *refiner) lendCall(t *core.Term, f *facts) (bool, error) {
 		return false, nil
 	}
 	p, ok := r.tgt.Prims[t.Kids[0].Name]
-	if !ok || p.LendOf == "" || p.LendArg+1 >= len(t.Kids) {
+	if !ok || p.LendOf == "" && len(p.Over) == 0 || p.LendOf != "" && p.LendArg+1 >= len(t.Kids) {
 		return false, nil
 	}
-	lent := t.Kids[p.LendArg+1]
+	var lent *core.Term
+	if p.LendOf != "" {
+		lent = t.Kids[p.LendArg+1]
+	}
 	for i, a := range t.Kids[1:] {
 		if a.Kind != core.KFn || i >= len(p.Args) || !strings.HasPrefix(p.Args[i], CallbackPrefix) || len(a.Params) == 0 {
 			if err := r.walk(a, f); err != nil {
@@ -298,10 +306,39 @@ func (r *refiner) lendCall(t *core.Term, f *facts) (bool, error) {
 			}
 			continue
 		}
-		g := f
-		if !PlantLentLengthDropped {
-			g = f.clone()
+		g := f.clone()
+		if lent != nil && !PlantLentLengthDropped {
 			r.assumeLength(g, a.Params[len(a.Params)-1], lent)
+		}
+		if lent != nil && lent.Kind == core.KName {
+			if r.lentAs == nil {
+				r.lentAs = map[string]*core.Term{}
+			}
+			r.lentAs[a.Params[len(a.Params)-1]] = lent
+		}
+		// A CALLBACK OVER TABLES (Prim.Over): its j-th parameter is an element
+		// of its table, a(j) at some index, so the table's set, a formula in Γ
+		// (a parameter's, a literal's hull, a host's declared result), holds of
+		// it: the universal instantiated at the element the host passes
+		if ks, over := p.Over[i]; over && !PlantOverIgnored {
+			for j, k := range ks {
+				if j >= len(a.Params) || k+1 >= len(t.Kids) {
+					continue
+				}
+				x := core.Name(a.Params[j])
+				for _, phi := range f.formulas {
+					tab, lo, hi, ok := ElementsOf(phi)
+					if !ok || !tab.Equal(t.Kids[k+1]) {
+						continue
+					}
+					if lo != nil {
+						assume(g, core.App(core.Name("<="), core.Int(lo.Int64()), x))
+					}
+					if hi != nil {
+						assume(g, core.App(core.Name("<="), x, core.Int(hi.Int64())))
+					}
+				}
+			}
 		}
 		for _, n := range a.Params {
 			r.markName(n)
@@ -312,6 +349,10 @@ func (r *refiner) lendCall(t *core.Term, f *facts) (bool, error) {
 	}
 	return true, nil
 }
+
+// PlantOverIgnored reads no callback's `over` in the refinement layer: its
+// parameters bound by nothing of their tables (TestACallbackOverATable).
+var PlantOverIgnored bool
 
 // PlantLentLengthDropped gives the lent buffer no length, in the λ and after
 // the call: TestABufferWrittenInAnOrderedHost must see the histogram's store
@@ -3739,6 +3780,9 @@ var PlantNoLocalInstances bool
 // indexWhat names the application whose domain is owed: a read t[i], or a
 // store into it, f[i ↦ x], whose domain is the same.
 func (r *refiner) indexWhat(tab, idx *core.Term) string {
+	if tab.Kind == core.KName && r.lentAs[tab.Name] != nil {
+		tab = r.lentAs[tab.Name]
+	}
 	if r.storing {
 		return core.ShowIndex(tab, idx) + " := … is a store, defined only on its table's domain"
 	}

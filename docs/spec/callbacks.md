@@ -280,3 +280,25 @@ cell passed to no cell parameter, whose set nothing states; a λ of the wrong ar
 that is no λ. An ordinary cell, one no λ at a field captures, may be passed to a step too: local.md
 §5. A message after the cell's scope runs the λ on the state the scope left, the slot being
 static (ADR 0133's question set aside for hamza).
+
+## 8. Tier 1's markers, as decided (ADR 0143, 0172)
+
+A λ written at a host's callback parameter is a region of the call: the host's activations are a
+loop whose trip count is the host's (ADR 0143). What may be done in it, and what is known in it,
+is what the declaration promises of the host, each promise kept with its host's sentence in
+`gauntlet/stdlib/callbacks-hosts-evidence.txt` (Go's `ordered` in `callbacks-go-markers.txt`) and
+checked both ways by the tooling step:
+
+| marker | where | the promise | what it gives the λ |
+|---|---|---|---|
+| `ordered` | on the claim, `set Q = fn(…) (r ∈ R) ordered` | the activations are a sequence the documentation fixes | an effect: a cell written (threaded through a reference, ADR 0048), a buffer written (lent to the call, ADR 0171), a host's IO |
+| `calls K` | on the claim, K a range of naturals | the number of activations is in K | K ⊆ 0..1: an effect as under `ordered` (Theorem D: one activation has one order) |
+| `over a`, `over (a, b)` | after the callback parameter, naming tables of the same declaration | the host's j-th call is on a(j) (on (a(j), b(j))), j in a prefix of a's domain: the host is a left fold of f over take(n, a), n ≤ len(a) its choice | each claim parameter an element of its table, so the table's set (`∀ k ∈ 0..len(a) − 1 : a[k] ∈ S`, ADR 0170) holds of it; the activations at most B, the least length; a state the λ raises by at most Δ a call within (B − 1)·Δ of its start when read and B·Δ after the call (Theorem 1 over the activations), a buffer's elements and a cell alike |
+
+With none, the λ is pure (Theorem D): read-only state is a value at the call under any host
+(bufread-2026-11-25), and a λ's parameters are its claim's sets. **On every target the same**:
+the markers are facts the analysis uses, and no printer reads them; each target prints the λ as its
+host's own function value. **A λ's latent effect is its call's**: a call given a λ that writes
+state has that effect, so it is never dropped or moved, though its host is `pure` (the book's
+finding 139). **Not built**: a count with a lower end (the middle strength's exact n = len(a),
+§3.7 of callbacks-buffer-research), a host table parameter polymorphic in its element set.

@@ -41,7 +41,9 @@ func ElementsClaim(ty string, a *core.Term) *core.Term {
 var PlantElementClaimUnowed bool
 
 // ElementsOf reads back an element claim (core.ElementsOf).
-func ElementsOf(cond *core.Term) (a *core.Term, lo, hi *big.Int, ok bool) { return core.ElementsOf(cond) }
+func ElementsOf(cond *core.Term) (a *core.Term, lo, hi *big.Int, ok bool) {
+	return core.ElementsOf(cond)
+}
 
 // rangeText is a range's end as J writes it, nothing for an open end.
 func rangeText(v *big.Int) string {

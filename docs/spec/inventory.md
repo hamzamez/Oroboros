@@ -35,11 +35,11 @@ is dispatched on: the token classes, and **comments**, which are gap rather than
 ([comments.md](comments.md), [ADR 0024](../decisions/0024-comments-are-erased.md), j.md §1.2). It is
 tested by `core/comment_test.go` and the J reader's tests.
 
-**Result: 180 words of the core**, and j.md §1.4's keywords.
+**Result: 208 words of the core**, and j.md §1.4's keywords.
 
 | status | count |
 |---|---:|
-| `specified` — a spec states it | 169 |
+| `specified` — a spec states it | 170 |
 | `recorded` — only research, a result document or code comments | 24 |
 | `reserved` — refused, and specified as owed | 3 |
 | `refused` — an old spelling, refused naming the new one | 11 |
@@ -233,6 +233,7 @@ From `core/jreadtarget.go`, which reads a target file's J into these forms, and 
 | `conv` | specified — the reader's form of a callback's convention after its C signature, `repr Q c(x, …) stdcall`, read (conv "stdcall") | [llvm.md](llvm.md) §6c |
 | `calls` | specified — a callback claim's count, `set Q = fn(…) (r ∈ R) calls K`, K a set of naturals written as a range (`1`, `0..1`, `0..`), the host's promise of how many times it applies the λ: a name used in the λ is used k times its use there (ADR 0143); the default `0..` | [ADR 0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) |
 | `ordered` | specified — a callback claim's promise that the host's activations are a sequence its documentation fixes (ADR 0143): an effect in the λ, a cell written or a host's IO, is admitted only under it, or under a count of at most one (Theorem D) | [ADR 0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) |
+| `over` | specified — after a host declaration's callback parameter, `f ∈ Q over a` or `over (a, b)`, naming tables among its parameters: the host's j-th call is on a(j) (on (a(j), b(j))), j in a prefix of the domain, so each claim parameter is an element of its table and the activations are at most the least length; read (over i k…) | [ADR 0172](../decisions/0172-a-callback-over-a-table-is-a-fold-over-a-prefix-of-it.md) |
 | `ctx` | specified — among a C call's arguments, `ctx(f)`, the address of the callback parameter f's environment, and in a callback's C signature, `repr Q c(x, ctx) stdcall`, where the host hands it back: the context word (ADR 0143) | [ADR 0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) |
 | `callbacks` | specified — the loader's form for a host operation's callback parameters, `(callbacks i o …)`, each index and 1 where its host promises its order, handed from the target as `cells` is: the state translation threads a cell a λ there writes only under the promise | [ADR 0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) |
 | `cells` | specified — the loader's form for a declaration's cell parameters, `(cells ARITY LIST i…)`, handed from the target as `variadic` is | [local.md](local.md) §5 |

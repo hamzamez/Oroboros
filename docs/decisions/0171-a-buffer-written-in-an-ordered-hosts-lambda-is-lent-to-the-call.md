@@ -70,5 +70,5 @@ pre-call facts kept (callbacks-written-2026-11-20).
   holder (the cell's cost 1.6–1.7× a loop).
 - The region's fixpoint chooses the table's representation: a Uint32Array where its elements are
   proven in [0, 10⁶].
-- A count bounded by the host's number of calls, `calls 0..len(a)`, and the λ's domain `elems(a)`
-  remain step 5: a guard on a name read once is the program's today.
+- A count bounded by the host's number of calls and the λ's domain were step 5, built as one
+  marker, `f ∈ Q over a` (ADR 0172): the histogram has no guard.

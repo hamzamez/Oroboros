@@ -99,7 +99,8 @@ module java/Arrays {
     // checked against src.zip). So the claim is `ordered`, and a λ given to it
     // may write a cell, threaded in that order (ADR 0143, Theorem T₁).
     set LongAct = fn(x ∈ Int) () ordered
-    fn forEachOrdered(a ∈ long_array, f ∈ LongAct) (Any) {
+    // OVER its table: the j-th call is on a[j], every element once (step 5)
+    fn forEachOrdered(a ∈ long_array, f ∈ LongAct over a) (Any) {
         host stmt "java.util.Arrays.stream(${a}).forEachOrdered(${f})"
     }
 }

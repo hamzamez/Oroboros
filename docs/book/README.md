@@ -1162,8 +1162,12 @@ point too, found eleven, four fixed:
 136. **JavaScript has no `max_len`**, so a count bounded by a table's length is unbounded there:
      `h[3] := h[3] + 1` in a loop over `t` is refused on JavaScript alone. ECMA-262 keeps an
      `Array`'s length below 2³², but the fact is about every table, a host's typed arrays
-     included. **Open**: measured with callbacks-buffer-research's step 5, where a count is
-     bounded by a length.
+     included. **Through a host, fixed** 2026-11-25 ([over](../../gauntlet/results/over-2026-11-25.md),
+     ADR 0172): a count a λ increments under a host `over` its table is at most len(t) − 1 when
+     read, so its + 1 stays in the word without `max_len`; §18.6's histogram has no guard.
+     **Open for a loop**: `h[3] := h[3] + 1` in `loop i = 0 { i < len(t) -> … }` is still refused
+     on JavaScript, measured 2026-11-25 (two operations past the word in the pair's `mul` and
+     `add`).
 137. **windows' `build` refuses a definition kept as a function whose result is a table of
      counts**: *a table takes the declared element 0..max_len, but its elements are only known to
      lie in [0, max_len + 1]*, for §15.3's `histogram` through `each` and the same histogram as a
@@ -1178,6 +1182,13 @@ point too, found eleven, four fixed:
      of the corpus. The program compiles; only its display is wrong. Found writing csort
      (2026-11-25), which folds a Boolean instead. **Open**: the printer writes the disjunction's
      arms back as a chain.
+139. **An unread call whose λ writes a cell was dropped: a wrong answer.** `same =
+     slices.EqualFunc(a, b, fn(x, y) { k := k + 1; x == y })` with `same` never read printed `k`
+     as 0, and JavaScript's `Array.every` likewise: both are declared pure, and the printers
+     dropped an unread pure call without counting the λ it applies. Shipped with
+     callbacks-written-2026-11-20; found writing §18.6's count without its guard (2026-11-25).
+     **Fixed** 2026-11-25 ([over](../../gauntlet/results/over-2026-11-25.md)): a λ's latent effect
+     is its call's (Lucassen and Gifford), so the call is kept and never moved.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

@@ -533,6 +533,8 @@ type intervals struct {
 	// lentOut is, for each lent region's `fn` value, its buffer's fixpoint,
 	// which the call it is given to hands back as b′ (emit/lend.go)
 	lentOut map[V]fact
+	// fnCall is each value's consuming call, for a callback region's `over`
+	fnCall map[V]*Stmt
 	// assumed is what the entry's assumptions say of differences: for a
 	// conjunct x rel y of a `where`, the half-line x − y lies in, keyed by the
 	// two values' places. It is the zone domain's entry (Miné 2001) that an
@@ -1234,6 +1236,11 @@ func (a *intervals) fn(s *Stmt) {
 		lentAt = len(body.Params) - 1
 		lent = a.fs[s.Args[0]]
 	}
+	// A CALLBACK OVER TABLES (emit's Prim.Over, `f ∈ Q over a`): the host's
+	// j-th call is on a(j), j in a prefix of 0..len(a)−1, so each claim
+	// parameter is an element of its table, and the activations are at most
+	// B = len(a), the least over the tables
+	over, trips := a.overOf(s)
 	seed := func() {
 		for i, q := range body.Params {
 			if i == lentAt {
@@ -1243,7 +1250,18 @@ func (a *intervals) fn(s *Stmt) {
 			if !PlantCallbackParamUndeclared {
 				a.fs[q] = a.declared(a.f.Types[q])
 			}
+			if i < len(over) && over[i] >= 0 {
+				if t := a.fs[over[i]]; t.hasEl {
+					a.fs[q].v = meetIV(a.fs[q].v, t.el)
+				}
+			}
 		}
+	}
+	init := lent
+	// each cell's value at the call, for the trip bound below
+	entry := make(map[V]iv, len(a.held))
+	for r, h := range a.held {
+		entry[r] = h
 	}
 	// THE λ IS A LOOP OF THE HOST'S COUNT (ADR 0143), so it widens as a loop
 	// does (Blanchet et al. 2003): up to its own thresholds, its constants and
@@ -1303,6 +1321,54 @@ func (a *intervals) fn(s *Stmt) {
 	for _, v := range s.Res {
 		a.fs[v] = topFact
 	}
+	// THEOREM 1 OVER THE ACTIVATIONS (trip.go): activation k reads the state
+	// after k − 1 activations, so the region's buffer is within B − 1 steps of
+	// the operand, and b′, after all B, within B: a count incremented once per
+	// call is at most B − 1 when read, B after. A cell the λ writes is a
+	// buffer of one element, bounded alike (cellBound). The region is analysed
+	// again under the bounds, so its reads have them.
+	if trips != nil && trips.Sign() > 0 && !PlantRegionTripsIgnored {
+		exits := exitsOf(body, TYield)
+		before := new(big.Int).Sub(trips, big.NewInt(1))
+		if PlantRegionTripsLoose {
+			before = trips
+		}
+		rerun, lentNarrowed := false, false
+		var lp V
+		if lentAt >= 0 && lent.hasEl && init.hasEl {
+			lp = body.Params[lentAt]
+			if m := meetIV(lent.el, a.elemInterval(exits, 0, lp, init.el, before)); m != lent.el {
+				lent.el = m
+				rerun, lentNarrowed = true, true
+			}
+		}
+		cells := map[V]iv{}
+		for r, z := range entry {
+			if c, ok := a.cellBound(body, r, z, before); ok && !PlantCellTripsIgnored {
+				if m := meetIV(a.held[r], c); m != a.held[r] {
+					a.held[r] = m
+					cells[r] = z
+					rerun = true
+				}
+			}
+		}
+		if rerun {
+			seed()
+			y, ok := a.region(body)
+			if lentNarrowed && ok && len(y) > 0 {
+				after := joinF(init, y[0])
+				if after.hasEl {
+					after.el = meetIV(after.el, a.elemInterval(exits, 0, lp, init.el, trips))
+				}
+				lent = after
+			}
+			for r, z := range cells {
+				if c, ok := a.cellBound(body, r, z, trips); ok {
+					a.held[r] = meetIV(a.held[r], c)
+				}
+			}
+		}
+	}
 	if lentAt >= 0 {
 		if a.lentOut == nil {
 			a.lentOut = map[V]fact{}
@@ -1310,6 +1376,181 @@ func (a *intervals) fn(s *Stmt) {
 		a.lentOut[s.Res[0]] = lent
 	}
 }
+
+// cellBound is Theorem 3 for a cell r the λ writes, a buffer of one element:
+// its value after at most b activations, from z at the call, when the body
+// stores into r at most once on every path and never inside a loop of its
+// own (each activation one store: the state translation threads a cell's value
+// through an activation and stores it once, so no program has met the other
+// shape, and it is refused here unbounded), and each stored value is FRESH (bounded
+// on its side) or an INCREMENT of a read of r, w − e ∈ Δ. Every read in an
+// activation precedes that activation's one store, since the stored value is
+// computed before it, so a read is the activation's starting value, and the
+// cell after k activations is within z + k·Δ. False where nothing is stored
+// or the shape is not this one.
+func (a *intervals) cellBound(body *Region, r V, z iv, b *big.Int) (iv, bool) {
+	var ws []V
+	n, ok := a.cellStores(body, r, &ws)
+	if !ok || n != 1 || z.bot {
+		return iv{}, false
+	}
+	readOfR := func(x V) bool {
+		d := a.def[x]
+		return d != nil && d.Op == OCellGet && d.Lit == nil && len(d.Args) == 1 && d.Args[0] == r
+	}
+	lo, hi := z, z
+	step := exactIV(0)
+	for _, w := range ws {
+		f, d := a.fs[w].v, a.deltaFrom(w, readOfR, 4)
+		if f.bot {
+			continue
+		}
+		switch {
+		case !f.phi:
+			hi = joinIV(hi, iv{lo: f.hi, hi: f.hi})
+		case !d.phi && !d.bot:
+			step.hi = maxE(step.hi, d.hi)
+		default:
+			return iv{}, false
+		}
+		switch {
+		case !f.nlo:
+			lo = joinIV(lo, iv{lo: f.lo, hi: f.lo})
+		case !d.nlo && !d.bot:
+			step.lo = minE(step.lo, d.lo)
+		default:
+			return iv{}, false
+		}
+	}
+	if PlantCellStepUnit && !step.phi && step.hi.cmp(ei(1)) > 0 {
+		step.hi = ei(1)
+	}
+	return tripInterval(iv{lo: lo.lo, nlo: lo.nlo, hi: hi.hi, phi: hi.phi}, step, b), true
+}
+
+// cellStores is the most stores into cell r on any path through region g,
+// each stored value appended to ws; false where one lies under a loop, a
+// tabulation or a λ of g's own, which may run it more than once.
+func (a *intervals) cellStores(g *Region, r V, ws *[]V) (int, bool) {
+	n := 0
+	for i := range g.Stmts {
+		s := &g.Stmts[i]
+		switch {
+		case s.Op == OCellSet && len(s.Args) >= 2 && s.Args[0] == r:
+			if s.Lit != nil {
+				return 0, false
+			}
+			*ws = append(*ws, s.Args[1])
+			n++
+		case s.Op == OIf:
+			most := 0
+			for _, arm := range s.Sub {
+				k, ok := a.cellStores(arm, r, ws)
+				if !ok {
+					return 0, false
+				}
+				if k > most {
+					most = k
+				}
+			}
+			n += most
+		default:
+			for _, sub := range s.Sub {
+				var none []V
+				if k, ok := a.cellStores(sub, r, &none); !ok || k > 0 {
+					return 0, false
+				}
+			}
+		}
+	}
+	if g.T == TBranch {
+		k1, ok1 := a.cellStores(g.Then, r, ws)
+		k2, ok2 := a.cellStores(g.Else, r, ws)
+		if !ok1 || !ok2 {
+			return 0, false
+		}
+		n += max(k1, k2)
+	}
+	return n, true
+}
+
+// PlantCellStepUnit takes each activation's increment of a cell for at most
+// 1: a count raised by 2 a call is bounded by B, half of it, and a product of
+// the count proven inside the word wraps (TestACallbackOverATable).
+var PlantCellStepUnit bool
+
+// PlantCellTripsIgnored bounds no cell a λ writes by its host's activations:
+// the count in EqualFunc's λ is unbounded again, and its + 1 refused without
+// its guard (TestACallbackOverATable).
+var PlantCellTripsIgnored bool
+
+// overOf is, for a callback region s, each claim parameter's table (−1 for
+// none) and the bound on its activations, the least length of its tables,
+// read off the one call s is given to (W16) when its declaration says the
+// callback is over them (emit's Prim.Over). Both empty where it says nothing.
+func (a *intervals) overOf(s *Stmt) ([]V, *big.Int) {
+	if PlantOverIgnored || len(s.Res) == 0 {
+		return nil, nil
+	}
+	if a.fnCall == nil {
+		a.fnCall = map[V]*Stmt{}
+		a.f.Walk(func(r *Region) {
+			for i := range r.Stmts {
+				c := &r.Stmts[i]
+				if c.Op == OCall {
+					for _, x := range c.Args {
+						a.fnCall[x] = c
+					}
+				}
+			}
+		})
+	}
+	call := a.fnCall[s.Res[0]]
+	if call == nil {
+		return nil, nil
+	}
+	p := a.tg.Prims[call.Name]
+	at := -1
+	for j, x := range call.Args {
+		if x == s.Res[0] {
+			at = j
+		}
+	}
+	ks, ok := p.Over[at]
+	if !ok {
+		return nil, nil
+	}
+	over := make([]V, len(ks))
+	var trips *big.Int
+	for j, k := range ks {
+		over[j] = -1
+		if k >= len(call.Args) {
+			continue
+		}
+		t := call.Args[k]
+		over[j] = t
+		if f := a.fs[t]; f.hasLn && !f.ln.bot && !f.ln.phi {
+			if n := f.ln.hi.big(); trips == nil || n.Cmp(trips) < 0 {
+				trips = n
+			}
+		}
+	}
+	return over, trips
+}
+
+// PlantOverIgnored reads no callback's `over`: its parameters are the claim's
+// sets and its activations unbounded, so the histogram through forEach, its
+// guards gone, is refused again (TestACallbackOverATable).
+var PlantOverIgnored bool
+
+// PlantRegionTripsIgnored applies no trip bound to a lent region: its count
+// is unbounded, so h[x] + 1 is refused again (TestACallbackOverATable).
+var PlantRegionTripsIgnored bool
+
+// PlantRegionTripsLoose bounds a lent region's reads by B, not B − 1: a count
+// read is then 2⁵³ − 1 at most on JavaScript, and its + 1 leaves the word
+// (TestACallbackOverATable).
+var PlantRegionTripsLoose bool
 
 // PlantLentSuccessorStale gives b′ the lent buffer's fact from before the
 // call, the first attempt's stale "all zero" (callbacks-written-2026-11-20):

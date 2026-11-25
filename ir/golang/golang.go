@@ -63,12 +63,12 @@ func (p *printer) importsOf(q emit.Prim) {
 type printer struct {
 	// lentRet: printing a lent λ's exits, which drop the buffer's version
 	lentRet bool
-	tg   *emit.Target
-	f    *ir.Func
-	pl   *plan.Plan // the host-independent decisions (ir/plan)
-	b    strings.Builder
-	ind  int
-	imps map[string]bool
+	tg      *emit.Target
+	f       *ir.Func
+	pl      *plan.Plan // the host-independent decisions (ir/plan)
+	b       strings.Builder
+	ind     int
+	imps    map[string]bool
 	// moving is set while a terminator prints: its values are moved, and a
 	// shared constant moves as a copy (ref)
 	moving bool

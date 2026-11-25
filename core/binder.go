@@ -39,7 +39,6 @@ const KeptCallPrefix = "#call:"
 // qualification stripped, finds an operation in it.
 func KeptCallName(n string) string { return KeptCallPrefix + strings.ReplaceAll(n, ".", "·") }
 
-
 // PlantLanguageBinder skips the check: a binder of `if` captures the construct
 // again (TestNoBinderOfALanguageName).
 var PlantLanguageBinder bool

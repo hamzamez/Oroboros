@@ -280,7 +280,11 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
    ([bufread](gauntlet/results/bufread-2026-11-25.md)); ~~step 4, B, a buffer written in a λ
    under an `ordered` host~~ done (ADR 0171, [lendbuf](gauntlet/results/lendbuf-2026-11-25.md)):
    the call a borrow of its lending variant F#lend, b′ the region's fixpoint, a host cell beside it
-   the product state B × C, on every target; next step 5, `calls 0..len(a)` and `elems(a)`;
+   the product state B × C, on every target; ~~step 5, the count and the domain~~ done (ADR 0172,
+   [over](gauntlet/results/over-2026-11-25.md)): the algebra's one promise for the note's two
+   markers, `f ∈ Q over a`, the host a fold over a prefix of a, so the λ's parameter has a's set
+   and its activations are at most len(a), a count (a buffer's or a cell's) B − 1 when read; the
+   histogram and EqualFunc's count without a guard; finding 139, a wrong answer, fixed with it;
 4. **the logic, stages 4–6**: congruence closure and the combination, with a comparator's law
    through a host's sort, one answer on every target; `spec` and recursive `lemma` (L3, L4), with a
    table's sum proven by induction; `-checked` running a bounded ∀ as a loop (L6);
@@ -360,7 +364,7 @@ ADR 0135, 0139, the pairs, windows32's tier, 0138, 0137; ADR 0140 and 0141 built
   race, LLVM's alloca reached through E), every marker's host sentence kept and checked both ways; a
   definition of the program's applied to a λ that writes a cell expanded before the state translation
   (ADR 0144). A buffer written in the λ (T1-4) built since (ADR 0171), and one only read under
-  any host (bufread-2026-11-25).
+  any host (bufread-2026-11-25); a host's `over a`, its calls on a's elements, since (ADR 0172).
   For hamza: the middle strength's word (each element once, no order: a bag's commutative monoid,
   formers-research §5), a law a callback obeys (a comparator's strict weak order, a lemma), a
   function a host returns (ADR 0053 item 5, a host type with application). A callback on another
@@ -483,7 +487,10 @@ a representation operator~~ fixed ([apart](gauntlet/results/apart-2026-11-23.md)
 `'full('a)` matched `'full('b)`. ~~a dropped argument taking its marks~~ fixed ([tableset](gauntlet/results/tableset-2026-11-25.md)):
 `fn g(x ∈ 0..15) { 0 }` accepted g(20), and `array { 0 : k ∈ 0..15 }` read at 20 compiled to 0.
 ~~a table's element set unowed at a call~~ fixed ([elemclaim](gauntlet/results/elemclaim-2026-11-25.md), ADR
-0170): `fn g(t ∈ Array(0..9))` accepted `g(array { 3, 10 })`.
+0170): `fn g(t ∈ Array(0..9))` accepted `g(array { 3, 10 })`. ~~an unread call whose λ writes a cell
+dropped~~ fixed ([over](gauntlet/results/over-2026-11-25.md), the book's finding 139): `same =
+slices.EqualFunc(a, b, fn(x, y) { k := k + 1; x == y })`, `same` unread, printed k as 0 on Go and
+JavaScript's `every` likewise, since callbacks-written; a λ's latent effect is its call's.
 
 **Owed from finished steps** (each named in its result document):
 - split53: every differential case opaque (`// opaque`, inputs unknown at compile time): the
@@ -765,8 +772,10 @@ option (b), jswitch5b-2026-10-16).
   to a definition `f#λN` over its free variables, its claim a definition's.
 - **Closures** may not survive staging. A λ at a host's callback parameter is second-class (ADR
   0143): an `fn` statement whose one use is the call (W16), decided under its claim, pure unless the
-  host is `ordered`, a written cell threaded by a reference; built on every target. A λ at a callback's field
-  is the window procedure's (ADR 0133).
+  host is `ordered`, a written cell threaded by a reference, a written buffer lent to the call (ADR
+  0171); a host declared `f ∈ Q over a` calls f on a's elements, so the λ's parameters have a's set
+  and its activations are at most len(a) (ADR 0172); a λ's latent effect is its call's; built on
+  every target. A λ at a callback's field is the window procedure's (ADR 0133).
 - **Modules**: a file is a theory named by its path (ADR 0064), a block in a library file its child P/X (ADR 0166); `use p as a`; **`pub` marks the
   interface, private the default, `export` an entry point** (ADR 0078); **no module defines a name of
   Σ_L**, the language's signature (`core.LanguageSignature`, defects-2026-10-26), **and no binder
@@ -1096,6 +1105,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | An import library is a function of the program: one `.def` per DLL the module's `declare dllimport` lines name, each symbol's DLL its declaration's `lib`, decorated F@N on i686 by its parameters' stack bytes, made by `llvm-dlltool`; a windows build reads nothing installed but LLVM | [0169](docs/decisions/0169-an-import-library-is-a-function-of-the-program.md) |
 | A table's set is a formula: t ∈ Array(lo..hi) is ∀ k ∈ 0..len(t) − 1 : lo <= t(k) <= hi, assumed at a definition's root (a literal's set its entries' hull) and owed at a call as a where-mark beside ADR 0154's typing mark, decided by the IR's element intervals (on the flattened residual where only that lowers), then by the logic; amends 0154 | [0170](docs/decisions/0170-a-tables-set-is-a-formula-at-a-call-and-in-a-body.md) |
 | A buffer written in an ordered host's λ is lent to the call: a derived lending variant F#lend (the buffer `buffer any`, its claim taking and handing back the buffer), S threading it as a borrow; on the IR the `fn`'s operand the buffer, its region's last parameter, b′ the call's own value, the region's fixpoint; printed closing over the caller's table; a host cell beside it the product state B × C | [0171](docs/decisions/0171-a-buffer-written-in-an-ordered-hosts-lambda-is-lent-to-the-call.md) |
+| A callback over a table is a fold over a prefix of it: `f ∈ Q over a` (or `over (a, b)`) on the declaration's parameter, the host's j-th call on a(j); the λ's parameters take a's set, its activations at most B = len(a), a state it raises by Δ within (B − 1)·Δ when read and B·Δ after, a buffer's or a cell's; each `over` its host's sentence; replaces the note's `calls 0..len(a)` and `elems(a)`; amends 0143 | [0172](docs/decisions/0172-a-callback-over-a-table-is-a-fold-over-a-prefix-of-it.md) |
 
 ## Build commands
 

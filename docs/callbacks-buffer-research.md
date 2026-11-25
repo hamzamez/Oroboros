@@ -3,8 +3,19 @@
 2026-11-25. hamza: "yes, write the research note. always mathematical and algebraic, and the algebra
 leads somewhere better, follow it." The plan's item 3 (CLAUDE.md, the plan in force): "T1-4, a buffer
 written in a λ under an ordered host … a research note, then the build, the program counting sort".
-**Research, no decision; nothing built.** The probes in §2 were run at HEAD 2e564f31 on this machine,
-their sources in the session's scratchpad, each quoted below in full where it matters.
+**Research, no decision; nothing built** when written. The probes in §2 were run at HEAD 2e564f31 on
+this machine, their sources in the session's scratchpad, each quoted below in full where it matters.
+
+> **Status, 2026-11-25: decided and built, all five steps of §7** (hamza: "go ahead", decisions 1–3
+> as recommended): step 1 [tableset](../gauntlet/results/tableset-2026-11-25.md) (with
+> [elemclaim](../gauntlet/results/elemclaim-2026-11-25.md), ADR 0170), step 2
+> [eachbuf](../gauntlet/results/eachbuf-2026-11-25.md), step 3
+> [bufread](../gauntlet/results/bufread-2026-11-25.md), step 4 [lendbuf](../gauntlet/results/lendbuf-2026-11-25.md)
+> (ADR 0171), step 5 [over](../gauntlet/results/over-2026-11-25.md) (ADR 0172). **Decision 3 was built
+> as one marker, not two**: `calls 0..len(a)` and `elems(a)` are both consequences of the host's
+> one promise, its j-th call on a(j) for j in a prefix of a's domain, written `f ∈ Q over a` on the
+> declaration's parameter, since the claim Q cannot name the declaration's a (ADR 0172's "Why
+> not"). Decisions 4 and 5 stay as written.
 
 **The short version:**
 - **The state is the table, threaded** (§3.1). After the state translation S, the λ is

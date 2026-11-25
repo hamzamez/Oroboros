@@ -352,6 +352,16 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 		at   int
 	}
 	var linear []borrowed
+	// A CALLBACK OVER TABLES (callbacks-buffer-research step 5): `f ∈ Q over a`
+	// says the host's j-th call of f is on a(j), j in a prefix of 0..len(a)-1,
+	// and `over (a, b)` on (a(j), b(j)): the host is each(a, f), stopped early
+	// or not. Recorded (over i k…), i the callback's index and k… the tables',
+	// one per claim parameter, the names resolved once every one is read.
+	type overs struct {
+		at     int
+		tables []string
+	}
+	var over []overs
 	for !p.is(")") {
 		n := p.name()
 		names = append(names, n)
@@ -371,6 +381,24 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 		}
 		if mode == "linear" {
 			linear = append(linear, borrowed{n, p.toSet(s, "linear"), len(names) - 1})
+		}
+		if p.is("over") {
+			p.next()
+			var ts []string
+			if p.accept("(") {
+				for !p.is(")") {
+					ts = append(ts, p.name())
+					if !p.accept(",") {
+						break
+					}
+				}
+				if err := p.expect(")"); err != nil {
+					return nil, err
+				}
+			} else {
+				ts = append(ts, p.name())
+			}
+			over = append(over, overs{len(names) - 1, ts})
 		}
 		params = append(params, app(Name(n), p.setDatum(s, mode)))
 		if !p.accept(",") {
@@ -533,6 +561,22 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 	sig = append(sig, inplace...)
 	if outsClause != nil {
 		sig = append(sig, outsClause)
+	}
+	for _, o := range over {
+		kids := []*Term{Name("over"), Int(int64(o.at))}
+		for _, tn := range o.tables {
+			k := -1
+			for j, n := range names {
+				if n == tn {
+					k = j
+				}
+			}
+			if k < 0 {
+				return nil, p.errorf("`over %s` names no parameter of this declaration", tn)
+			}
+			kids = append(kids, Int(int64(k)))
+		}
+		sig = append(sig, app(kids...))
 	}
 	p.close()
 	if err := p.expect(")"); err != nil {

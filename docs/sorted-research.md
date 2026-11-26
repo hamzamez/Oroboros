@@ -150,6 +150,41 @@ unproven where a[i] = b[k − 1]. This is stage 4's procedure, its
 program the sort's theorem, and sort-research decision 5's trigger met: the theorem's steps need
 x = y ⇒ c(x, z) = c(y, z) with c no table.
 
+### 3.2 The merge, measured: (T)'s instances pass the budget, and the rank is the way out
+
+2026-11-26, the first merge (`merge(x, y, c)`, two sorted tables into a sorted one; the session's
+scratchpad). Its invariant is the classic one, the written prefix sorted and below both
+remainders. Proven once at the definition, its entry and every step were sequents of three kinds of
+schema: the runs' sortedness and the invariant over the index sort, the laws over the element sort.
+Instantiated in the hierarchy's order (the arrays first, then c's arguments, two sorts), each
+`again` holds 17 to 26 element terms, so (T)'s |V|³ is 4,913 to 17,576 instances against the
+budget of 4,096, in 44 sequents. (T) is not assumed, and the steps that need it fail.
+
+The sorted copy, the merge's other half without (T), is proven once and runs; it is the step's
+program. The merge needs a cheaper decision for the preorder, and the algebra has one.
+
+**A total preorder is the pullback of ℤ's order along a rank** (§3.1's lemma, sort-research §2):
+c obeys (A), (T), (E) on a finite set V iff there is ρ : V → ℤ with sgn c(u, v) = sgn(ρ(u) −
+ρ(v)). So where every occurrence of c in a sequent is a comparison with 0, c(s, t) ⋈ 0, the
+sequent over c and the laws is equisatisfiable with the sequent over a unary uninterpreted ρ,
+each c(s, t) ⋈ 0 read as ρ(s) ⋈ ρ(t), and no law at all: transitivity is ℤ's own, decided by the
+Omega test, and congruence on ρ is |V|². *Sound*: a model ρ gives c(u, v) = ρ(u) − ρ(v), which obeys
+the laws and agrees on every sign. *Complete*: a model of the laws on the ground set's finitely
+many values has a rank there by the lemma. *Its premise*: c only compared with 0. A sequent using
+c's value otherwise (c(a, b) + 1) keeps the instances, since the ranks' differences are additive
+and the laws' models are not.
+
+**The trigger is the decision.** The procedure must know c's set is the preorders:
+- **(a) `Preorder(S)`, the named set** ADR 0173 chose, `c ∈ Preorder(Int)`, with the laws its
+  definition: the call owes them as today, and the definition reads c through its rank. It waits
+  on the algebra of sorts (typevalues step 2: a set defined by a separation over a parameter), so
+  the merge waits on it too. Recommended.
+- **(b) the laws recognized in a `where`** by their shape, (A) and (T) over c: works now, but a
+  list of shapes in place of a set the program names, and a law written another way
+  (`c(u, v) > 0 ⇒ c(v, u) < 0`) is not recognized.
+- **(c) a larger budget**: 17,576 instances of (T) per sequent, each a clause for the Omega test,
+  where the copy already takes 28 s.
+
 ## 4. A buffer written in a loop
 
 A merge writes b at k and its invariant speaks of b[lo, k): "the output prefix is sorted, and its

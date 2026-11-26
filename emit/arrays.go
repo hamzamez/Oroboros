@@ -287,8 +287,10 @@ func (r *refiner) groundHolds(pr *prepare, s sequent, f *facts, expand, full boo
 	if !PlantIndexSetShort {
 		for _, t := range append(append([]*core.Term(nil), ground...), goal) {
 			for _, rd := range r.reads(t) {
-				for _, a := range rd.Kids[1:] {
-					add(a)
+				if len(rd.Kids) == 2 || PlantOneSort {
+					for _, a := range rd.Kids[1:] {
+						add(a)
+					}
 				}
 			}
 		}
@@ -307,19 +309,35 @@ func (r *refiner) groundHolds(pr *prepare, s sequent, f *facts, expand, full boo
 			}
 		}
 	}
-	var I []*core.Term
-	for _, t := range idx {
-		I = append(I, t)
+	I := sortedTerms(idx)
+	// TWO SORTS, INSTANTIATED IN THE HIERARCHY'S ORDER (Bradley, Manna and
+	// Sipma's index and element sorts; Sofronie-Stokkermans' hierarchic
+	// reasoning): a schema's binder used as a function symbol's argument
+	// (ADR 0178), a comparator's law's u, ranges over the symbol's ground
+	// arguments; every other binder, a read's index, over the index set. The
+	// index schemas are instantiated first, and the reads they make, x[p],
+	// become the symbol's arguments the element schemas are then instantiated
+	// at: the Ψ-local extension (sorted-research §3.1) over the ground set the
+	// arrays give. A schema past the budget is not assumed, which is sound: a
+	// hypothesis dropped makes the sequent weaker, and a vacuous goal or one
+	// the other hypotheses prove is still proven.
+	sorts := make([][]bool, len(schemas))
+	for n, sc := range schemas {
+		sorts[n] = r.valueBinders(sc)
 	}
 	var instances []*core.Term
-	for _, sc := range schemas {
+	instantiate := func(sc schema, value []bool, V []*core.Term) {
 		k := len(sc.sets)
 		n := 1
 		for i := 0; i < k; i++ {
-			n *= len(I)
+			if value[i] {
+				n *= len(V)
+			} else {
+				n *= len(I)
+			}
 		}
-		if n > 4096 {
-			return false // past the budget: not proven
+		if n > 4096 || n == 0 {
+			return // past the budget, or no term of a sort: not assumed
 		}
 		ts := make([]*core.Term, k)
 		var each func(i int)
@@ -328,12 +346,65 @@ func (r *refiner) groundHolds(pr *prepare, s sequent, f *facts, expand, full boo
 				instances = append(instances, readOverWrite(lit(sc.body(append([]*core.Term(nil), ts...))), f.zero))
 				return
 			}
-			for _, t := range I {
+			dom := I
+			if value[i] {
+				dom = V
+			}
+			for _, t := range dom {
 				ts[i] = t
 				each(i + 1)
 			}
 		}
 		each(0)
+	}
+	hasValue := func(v []bool) bool {
+		for _, x := range v {
+			if x {
+				return true
+			}
+		}
+		return false
+	}
+	for n, sc := range schemas {
+		if !hasValue(sorts[n]) {
+			instantiate(sc, sorts[n], nil)
+		}
+	}
+	// PURIFICATION (Nelson and Oppen 1979; congruence closure's flattening):
+	// each argument of a symbol's application that is no name or constant is
+	// a fresh constant a with its equation a = e in Γ, so c(b(p), b(q)) over a
+	// zero-filled b, whose reads McCarthy's base case made conditionals, is
+	// c(a₁, a₂), the conditionals lifted where the translation lifts them,
+	// and congruence and the element sort read c over constants
+	var defs []*core.Term
+	if len(r.syms) > 0 && !PlantSymbolArgsImpure {
+		memo := map[string]*core.Term{}
+		goal = r.purify(goal, memo, &defs)
+		for i := range ground {
+			ground[i] = r.purify(ground[i], memo, &defs)
+		}
+		for i := range instances {
+			instances[i] = r.purify(instances[i], memo, &defs)
+		}
+		ground = append(ground, defs...)
+	}
+	if len(r.syms) > 0 {
+		vals := map[string]*core.Term{}
+		for _, t := range append(append(append([]*core.Term(nil), ground...), goal), instances...) {
+			for _, rd := range r.reads(t) {
+				if len(rd.Kids) > 2 {
+					for _, a := range rd.Kids[1:] {
+						vals[core.ShowTerm(a)] = a
+					}
+				}
+			}
+		}
+		V := sortedTerms(vals)
+		for n, sc := range schemas {
+			if hasValue(sorts[n]) {
+				instantiate(sc, sorts[n], V)
+			}
+		}
 	}
 	all := append(append([]*core.Term(nil), ground...), instances...)
 	// AN ∃ GOAL BY A WITNESS (Herbrand): Γ ⊢ ∃ x ∈ S : ψ where Γ ⊢ t ∈ S ∧ ψ(t)
@@ -588,6 +659,88 @@ func readOverWrite(t *core.Term, zero map[string]bool) *core.Term {
 	out.Kids = kids
 	return &out
 }
+
+// purify is t with each argument of a function symbol's application that is
+// no name or integer replaced by a constant naming it, its equation appended
+// to defs once per distinct argument (memo).
+func (r *refiner) purify(t *core.Term, memo map[string]*core.Term, defs *[]*core.Term) *core.Term {
+	if t == nil || t.Kind != core.KApp {
+		return t
+	}
+	kids := make([]*core.Term, len(t.Kids))
+	changed := false
+	for i, k := range t.Kids {
+		kids[i] = r.purify(k, memo, defs)
+		changed = changed || kids[i] != k
+	}
+	if len(kids) > 2 && r.isRead(&core.Term{Kind: core.KApp, Kids: kids}) {
+		for i := 1; i < len(kids); i++ {
+			a := kids[i]
+			if a.Kind == core.KName || a.Kind == core.KInt || hasBoundIndex(a) {
+				continue
+			}
+			key := core.ShowTerm(a)
+			c, ok := memo[key]
+			if !ok {
+				c = core.Name(fmt.Sprintf("#arg%d", len(memo)))
+				memo[key] = c
+				*defs = append(*defs, core.App(core.Name("="), c, a))
+			}
+			kids[i], changed = c, true
+		}
+	}
+	if !changed {
+		return t
+	}
+	out := *t
+	out.Kids = kids
+	return &out
+}
+
+// PlantSymbolArgsImpure leaves a symbol's arguments as they are: c over a
+// zero-filled buffer's reads is then a conditional inside an application, and
+// the sorted copy is refused (TestASortedCopyIsProvenOnce).
+var PlantSymbolArgsImpure bool
+
+// valueBinders is, for each of a schema's binders, whether it is of the element
+// sort: the binder itself an argument of a function symbol's application in
+// the schema's body (ADR 0178). With no symbols, or under PlantOneSort, every
+// binder is the index sort, as before.
+func (r *refiner) valueBinders(sc schema) []bool {
+	out := make([]bool, len(sc.sets))
+	if len(r.syms) == 0 || PlantOneSort {
+		return out
+	}
+	marks := make([]*core.Term, len(sc.sets))
+	for i := range marks {
+		marks[i] = core.Name(fmt.Sprintf("#σ%d", i))
+	}
+	var walk func(t *core.Term)
+	walk = func(t *core.Term) {
+		if t == nil || t.Kind != core.KApp {
+			return
+		}
+		if len(t.Kids) > 2 && r.isRead(t) {
+			for _, a := range t.Kids[1:] {
+				for i, m := range marks {
+					if a.Kind == core.KName && a.Name == m.Name {
+						out[i] = true
+					}
+				}
+			}
+		}
+		for _, k := range t.Kids {
+			walk(k)
+		}
+	}
+	walk(sc.body(marks))
+	return out
+}
+
+// PlantOneSort instantiates every schema over one set, every read's index and
+// every symbol's argument, as the first build did: the sorted copy is then
+// refused (TestASortedCopyIsProvenOnce).
+var PlantOneSort bool
 
 // symbolLets are the equations x = v of the let-bound names the terms mention,
 // transitively, whose definition applies a function symbol (ADR 0178).

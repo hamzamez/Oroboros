@@ -602,6 +602,39 @@ func writesFree(t *Term) (*Term, int, bool) {
 	return walk(t, 0)
 }
 
+// provenClaims is t with each loop invariant and assertion it carries marked
+// decided: an invariant its proven mark, an assertion a proven fact.
+func provenClaims(t *Term) *Term {
+	if t == nil || (t.Kind != KApp && t.Kind != KFn) {
+		return t
+	}
+	kids := make([]*Term, len(t.Kids))
+	changed := false
+	for i, k := range t.Kids {
+		kids[i] = provenClaims(k)
+		changed = changed || kids[i] != k
+	}
+	if IsRequireWhere(t) && t.Kids[1].Kind == KStr {
+		switch t.Kids[1].Str {
+		case LoopInvariantDef:
+			kids[1], changed = Str(LoopInvariantProven), true
+		case AssertDef:
+			kids[1], changed = Str(ProvenFactDef), true
+		}
+	}
+	if !changed {
+		return t
+	}
+	out := *t
+	out.Kids = kids
+	return &out
+}
+
+// PlantInstanceRedecided decides an instance's claims again, as before: the
+// sorted copy's invariant, proven at the definition, is refused in main
+// (TestASortedCopyIsProvenOnce).
+var PlantInstanceRedecided bool
+
 // PlantArrowArgPurityUnowed accepts a λ writing a cell for a pure arrow's
 // parameter: max3's comparator counting its calls then compiles
 // (TestAComparatorIsAPureArrow).
@@ -626,6 +659,13 @@ func (e *Env) contracted(op *Term) string {
 // markCall marks a call of def's result with its `where` and its sort claims.
 func (e *Env) markCall(def string, subs, args []*Term, body *Term, fuel *int) (*Term, error) {
 	var err error
+	// HOARE'S PROCEDURE RULE (ADR 0177 item 1): a definition over a pure arrow is
+	// proven once, for every c its `where` admits, so an instance owes the
+	// `where`, marked below, and its body's own claims are true of it by
+	// substitution: its invariants proven, its assertions facts
+	if len(e.Arrows[def]) > 0 && !PlantInstanceRedecided {
+		body = provenClaims(body)
+	}
 	// A PURE ARROW'S ARGUMENT IS PURE (ADR 0178): a λ whose body runs an
 	// effect answers by the effect's order, not by its arguments alone. A λ
 	// writing a captured cell was refused before the state translation

@@ -25,6 +25,9 @@ const cycleSrc = "use io\n\nfn cyc(a ∈ Int, b ∈ Int, d ∈ Int, c ∈ fn(u �
 	"          c(a, b) > 0 && c(b, d) > 0\n    ensure r < 0\n{\n    c(d, a)\n}\n\n" +
 	"export fn main() {\n    io.print_int(cyc(9, 5, 1, fn(u, v) { u - v }))\n}\n"
 
+const pickSrc = "use io\n\nfn pick(x ∈ 0..9, f ∈ fn(u ∈ Int, v ∈ Int) (Int)) (r ∈ Int) ensure r < 10 {\n" +
+	"    if f(x, x) > 0 { x } else { 0 }\n}\n\nexport fn main() { io.print_int(pick(7, fn(u, v) { u - 3 })) }\n"
+
 const codomainSrc = "use io\n\nfn twice(x ∈ 0..1000, f ∈ fn(u ∈ Nat) (0..9) pure) (r ∈ 0..18) {\n" +
 	"    f(x) + f(x + 1)\n}\n\nexport fn main() {\n    io.print_int(twice(3, fn(u) { u % 10 }))\n}\n"
 
@@ -83,6 +86,18 @@ func TestAComparatorIsAPureArrow(t *testing.T) {
 			t.Errorf("%s: want a refusal saying %q, got %v", c.name, c.says, err)
 		}
 	}
+	// A CONSTANT BOUND OVER A PURE ARROW IS THE LOGIC'S, and a false one is
+	// refused: before, it was decided by nothing and compiled (the cycle's
+	// `ensure r > 0`, printing -8). Over an arrow without `pure`, a claim
+	// that does not rest on f's value is the logic's by the IR's route, where
+	// an unclaimed function's is refused for having no set (pick).
+	falseBound := strings.Replace(cycleSrc, "ensure r < 0", "ensure r > 0", 1)
+	if _, err := buildAndRunNoExec(t, falseBound, "go"); err == nil || !strings.Contains(err.Error(), "does not establish its `ensure`") {
+		t.Errorf("a false bound over a pure arrow should be refused: %v", err)
+	}
+	if out, err := runOn(t, pickSrc, "go"); err != nil || out != "7" {
+		t.Errorf("a claim over an impure arrow: %q, %v; want 7", out, err)
+	}
 	for _, f := range []struct {
 		name string
 		on   *bool
@@ -92,9 +107,10 @@ func TestAComparatorIsAPureArrow(t *testing.T) {
 		{"the arrow's purity ignored", &emit.PlantArrowPurityIgnored, max3Src, "does not establish its `ensure`"},
 		{"a symbol's let unread", &emit.PlantSymbolLetsUnread, max3Src, "does not establish its `ensure`"},
 		{"the symbol's applications opaque", &emit.PlantUninterpretedOpaque, max3Src, "does not establish its `ensure`"},
-		{"the claim refused as over an unclaimed function", &ir.PlantArrowClaimRefused, cycleSrc, "no set to decide it over"},
+		{"the claim refused as over an unclaimed function", &ir.PlantArrowClaimRefused, pickSrc, "no set to decide it over"},
 		{"the codomain dropped", &core.PlantArrowCodomainDropped, codomainSrc, "does not establish"},
 		{"the argument's purity unowed", &core.PlantArrowArgPurityUnowed, refused[3].src, ""},
+		{"a pure arrow's bounds left to the intervals", &emit.PlantArrowBoundsToIntervals, falseBound, ""},
 		{"a fact over c shown raw", &emit.PlantAppsShownRaw, strings.Replace(max3Src, arrowLaws, "", 1), "app(c m z)"},
 	} {
 		*f.on = true
@@ -102,7 +118,7 @@ func TestAComparatorIsAPureArrow(t *testing.T) {
 		*f.on = false
 		switch {
 		case f.says == "" && err != nil:
-			t.Errorf("%s: the fault should accept the impure λ: %v", f.name, err)
+			t.Errorf("%s: the fault should accept what is refused: %v", f.name, err)
 		case f.says != "" && (err == nil || !strings.Contains(err.Error(), f.says)):
 			t.Errorf("%s: want a refusal saying %q, got %v", f.name, f.says, err)
 		}

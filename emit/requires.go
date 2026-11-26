@@ -964,14 +964,17 @@ func (r *refiner) invariantMark(t *core.Term, f *facts) error {
 		// a formula of the array theory: its reads are McCarthy's, which the
 		// linear facts read as opaque atoms
 		if core.HasFormula(inv.Body()) || readsVersion(inv) || len(f.formulas) > 0 && !PlantInvariantLinearWithFormulas {
-			if !r.formulaHolds(inv.OpenWith(zs), f.clone()) {
+			// a PROVEN invariant (an instance of a definition proven once, ADR
+			// 0177 item 1) is assumed in the body and owes nothing
+			provenF := core.IsProvenInvariant(t)
+			if !provenF && !r.formulaHolds(inv.OpenWith(zs), f.clone()) {
 				fail("on entry: ", inv.OpenWith(zs))
 			}
 			fi := &fInv{inv: inv, at: at, kept: true}
 			r.nextFInv = fi
 			err := r.walk(body, f)
 			r.nextFInv = nil
-			if err == nil && !fi.kept {
+			if err == nil && !fi.kept && !provenF {
 				fail("at every iteration: it is not kept by every `again`, ", inv.Body())
 			}
 			return err
@@ -1677,15 +1680,25 @@ func DecideRangeClaim(tg *Target, name string, sig *core.Sig, nf *core.Term) err
 var PlantRangeClaimUnread bool
 
 func decideClaim(tg *Target, name string, sig *core.Sig, nf *core.Term, bounds bool) error {
-	if sig == nil || sig.Ensures == nil {
+	if sig == nil {
 		return nil
 	}
-	st := sig.Stated()
-	if st == nil {
-		return nil
+	arrows := len(core.PureArrows(sig)) > 0 && !PlantArrowBodyPerInstance
+	var st *core.Term
+	if sig.Ensures != nil {
+		st = sig.Stated()
 	}
-	if _, _, ok := EnsuresBounds(tg, st); ok && !core.HasFormula(st) && !bounds {
-		return nil // constant bounds: the interval route's
+	// constant bounds are the interval route's, except over a pure arrow: its
+	// caller then hands the route the result's range alone, and a value that
+	// applies c is the logic's (an `ensure r > 0` over c(d, a) was decided by
+	// nothing, and a false one compiled)
+	if st != nil && (!arrows || PlantArrowBoundsToIntervals) {
+		if _, _, ok := EnsuresBounds(tg, st); ok && !core.HasFormula(st) && !bounds {
+			st = nil
+		}
+	}
+	if st == nil && !arrows {
+		return nil
 	}
 	body, params := nf, []string(nil)
 	if nf.Kind == core.KFn {
@@ -1695,13 +1708,16 @@ func decideClaim(tg *Target, name string, sig *core.Sig, nf *core.Term, bounds b
 	// each value v is given, a loop's exits among them, so a loop's invariant
 	// and its exit's guard are in scope where the claim is decided; Γ₀'s
 	// `where` a premise of each, φ ⇒ ψ[v/result], read exactly by the logic
-	mark := mapTails(body, func(v *core.Term) *core.Term {
-		cond := core.Rename2(st, map[string]*core.Term{core.ResultName: v})
-		if sig.Where != nil {
-			cond = &core.Term{Kind: core.KApp, Kids: []*core.Term{core.Name(core.ImpliesName), sig.Where, cond}}
-		}
-		return &core.Term{Kind: core.KApp, Kids: []*core.Term{core.Name(core.RequireWhereName), core.Str(ClaimFormulaDef), cond, v}}
-	})
+	mark := body // a pure arrow's body alone: its own claims, decided once
+	if st != nil {
+		mark = mapTails(body, func(v *core.Term) *core.Term {
+			cond := core.Rename2(st, map[string]*core.Term{core.ResultName: v})
+			if sig.Where != nil {
+				cond = &core.Term{Kind: core.KApp, Kids: []*core.Term{core.Name(core.ImpliesName), sig.Where, cond}}
+			}
+			return &core.Term{Kind: core.KApp, Kids: []*core.Term{core.Name(core.RequireWhereName), core.Str(ClaimFormulaDef), cond, v}}
+		})
+	}
 	t := mark
 	if params != nil {
 		t = core.Fn(params, mark)
@@ -1710,9 +1726,27 @@ func decideClaim(tg *Target, name string, sig *core.Sig, nf *core.Term, bounds b
 	return err
 }
 
+// PlantArrowBoundsToIntervals leaves a pure arrow's constant-bound `ensure` to
+// the interval route, which its caller then never hands it: the three-point
+// cycle's false `ensure r > 0` compiles (TestAComparatorIsAPureArrow).
+var PlantArrowBoundsToIntervals bool
+
+// PlantArrowBodyPerInstance decides a pure arrow's definition at each
+// instance alone, as before: the sorted copy's invariant is re-decided in main
+// with the λ unreduced under its binder, and refused
+// (TestASortedCopyIsProvenOnce).
+var PlantArrowBodyPerInstance bool
+
 // FormulaClaim reports an `ensure` the interval route does not decide, which
 // DecideClaim does: a formula, or a relation to the parameters.
 func FormulaClaim(tg *Target, sig *core.Sig) bool {
+	// A DEFINITION OVER A PURE ARROW IS PROVEN ONCE (ADR 0177 item 1):
+	// its body's claims are decided here, for every c the `where` admits, and
+	// its instances carry them proven, so the logic decides it whatever it
+	// states of its result
+	if sig != nil && len(core.PureArrows(sig)) > 0 && !PlantArrowBodyPerInstance {
+		return true
+	}
 	if sig == nil || sig.Ensures == nil {
 		return false
 	}

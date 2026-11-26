@@ -1327,7 +1327,9 @@ gen: claims-main: larger requires ∀ u ∈ `Int` : ∀ v ∈ `Int` : u == 0 - v
 ```
 
 The call also owes `pure`: a λ that writes a cell, or prints, is refused there, since its two answers
-to the same arguments could differ. A result set on the function, `(0..9)`, is a claim of the same
+to the same arguments could differ. And the call owes nothing else of the body: whatever the
+definition proves inside it, a loop's invariant included, is proven once for every function its
+`where` admits, so it holds for the one the call passes. A result set on the function, `(0..9)`, is a claim of the same
 kind: every answer for every argument in its parameters' sets, owed by the λ at the call and assumed
 in the body wherever c is applied inside those sets.
 

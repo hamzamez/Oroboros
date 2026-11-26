@@ -112,6 +112,10 @@ module go {
     // as unary `^`, and has no Euclidean remainder: r + m on a negative r lies
     // in (0, m), so it does not overflow.
     fn `~`(a ∈ Int) (Int) pure { host expr "^${a}" }
+    // `mod` IS THE LANGUAGE'S DEFINITION OVER `%` (ADR 0182, ir/mod.go), expanded
+    // on the IR for every word instance, so this declaration binds the name and
+    // its template is reached by no program; it is printed only where the
+    // expansion is planted off (PlantModPrimitive).
     fn emod(a ∈ Word, m ∈ Word) (Word) pure where m > 0 {
         host expr "func(a, m int) int { r := a % m; if r < 0 { r += m }; return r }(${a}, ${m})"
     }

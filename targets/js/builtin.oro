@@ -265,6 +265,10 @@ module js {
     // below 2³², a Number exactly.
     fn pair_hi(x ∈ big) (0..2^32-1) pure { host expr "Number(${x} >> 32n)" }
     fn pair_lo(x ∈ big) (0..2^32-1) pure { host expr "Number(${x} & 4294967295n)" }
+    // `mod` IS THE LANGUAGE'S DEFINITION OVER `%` (ADR 0182, ir/mod.go), expanded
+    // on the IR for every word instance, so this declaration binds the name and
+    // its template is reached by no program; it is printed only where the
+    // expansion is planted off (PlantModPrimitive).
     fn emod(a ∈ Word, m ∈ Word) (Word) pure where m > 0 {
         host expr "((a, m) => { const r = a % m; return r < 0 ? r + m : r + 0; })(${a}, ${m})"
     }

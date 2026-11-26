@@ -677,8 +677,8 @@ export fn sum_to(n ∈ 0..2^40) (Int) {
             v19h := v13h + uint64(v12 >> 63) + v19c
             v13h, v13l = v19h, v19l
 …
-    v35 := (new(big.Int).Add(v34, v29))
-    return v35
+    v36 := (new(big.Int).Add(v35, v30))
+    return v36
 }
 ```
 

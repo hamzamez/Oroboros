@@ -5,3 +5,5 @@ export fn is_even(n ∈ Int) (Bool) { n % 2 == 0 }
 export fn last_digit(n ∈ Nat) (0..9) { n % 10 }
 
 export fn clock(hour ∈ -1000..1000) (0..23) { hour mod 24 }
+
+export fn weekday(day ∈ 0..100000) (0..6) { day mod 7 }

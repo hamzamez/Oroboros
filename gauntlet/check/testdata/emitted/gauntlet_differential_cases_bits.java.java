@@ -16,12 +16,20 @@ public final class gauntlet_differential_cases_bits.java {
 		final long v26 = (v21 + v25);
 		final int v28 = (int) ((((long) v10) >> Math.min(3, 63)));
 		final long v29 = (v26 + v28);
-		final int v31 = (Math.floorMod(v10, 1000));
-		final long v32 = (v29 + v31);
-		final int v34 = (v13 & 65535);
-		final long v36 = (v34 ^ 4294967295L);
-		final long v37 = (v32 + v36);
-		return v37;
+		final int v31 = (v10 % 1000);
+		final boolean v33 = (v31 < 0);
+		int v34 = 0;
+		if (v33) {
+			final int v35 = (v31 + 1000);
+			v34 = v35;
+		} else {
+			v34 = v31;
+		}
+		final long v36 = (v29 + v34);
+		final int v38 = (v13 & 65535);
+		final long v40 = (v38 ^ 4294967295L);
+		final long v41 = (v36 + v40);
+		return v41;
 	}
 
 }

@@ -142,8 +142,11 @@ module lang {
     // ⌊a/2ᵇ⌋ for every b ≥ 0: past 63 it is 0 or −1, which is ⌊a/2⁶³⌋.
     fn ashr(a ∈ Int, b ∈ Nat) (Int) { if b <= 63 { llvm.ashr(a, b) } else { llvm.ashr(a, 63) } }
 
-    // THE EUCLIDEAN REMAINDER for a positive divisor (ADR 0082): srem takes the
-    // dividend's sign, and a negative one is moved up by m.
+    // THE EUCLIDEAN REMAINDER for a positive divisor, the language's definition
+    // over `%` (ADR 0182): srem takes the dividend's sign, and a negative one is
+    // moved up by m. Where the dividend is proven non-negative the remainder is
+    // the whole of it, `%`'s own realizations on ℕ (ADR 0138), chosen per
+    // instance after this term (llvm.oro).
     fn emod(a ∈ Int, m ∈ Int) (Int) where m > 0 {
         r = llvm.srem(a, m)
         if r < 0 { r + m } else { r }

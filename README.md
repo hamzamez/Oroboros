@@ -179,8 +179,9 @@ characteristic function ([member](gauntlet/results/member-2026-11-24.md)).
    in 15 seconds where it took 20 minutes, and run on every platform. Then the sort's promise that
    its result is sorted.
 3. **`mod` defined in the language** from the platforms' remainder, so it prints as the code one
-   would write and disappears where the value is known to be non-negative; then the other 25
-   platform templates written as closures.
+   would write and disappears where the value is known to be non-negative, **done** (2026-11-26,
+   [mod](gauntlet/results/mod-2026-11-26.md)); then the other 25 platform templates written as
+   closures.
 4. **`^` at run time**, not only on constants, its range known to the compiler.
 5. **`==` on every kind of value but functions**: strings, tables, records, variants, `Bool`, each
    by how the kind is built.

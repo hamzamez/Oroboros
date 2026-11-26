@@ -42,7 +42,7 @@ func GenMain() int {
 					break
 				}
 				v50 := (v39 * 825)
-				v52 := (func(a, m int) int { r := a % m; if r < 0 { r += m }; return r }(v50, 10000))
+				v52 := (v50 % 10000)
 				v53 := (v50 - v52)
 				v54 := (v53 / 10000)
 				v57 := (v52 * 2)
@@ -70,7 +70,7 @@ func GenMain() int {
 					v60 = v62
 				}
 				v69 := (v39 * 100)
-				v71 := (func(a, m int) int { r := a % m; if r < 0 { r += m }; return r }(v69, 100))
+				v71 := (v69 % 100)
 				v72 := (v69 - v71)
 				v73 := (v72 / 100)
 				v76 := (v71 * 2)
@@ -148,7 +148,7 @@ func GenMain() int {
 				v173 := ("subtotal " + v172)
 				fmt.Println(v173)
 				v177 := (v60 * 100)
-				v179 := (func(a, m int) int { r := a % m; if r < 0 { r += m }; return r }(v177, 100))
+				v179 := (v177 % 100)
 				v180 := (v177 - v179)
 				v181 := (v180 / 100)
 				v184 := (v179 * 2)
@@ -227,7 +227,7 @@ func GenMain() int {
 				fmt.Println(v281)
 				v284 := (v39 + v60)
 				v286 := (v284 * 100)
-				v288 := (func(a, m int) int { r := a % m; if r < 0 { r += m }; return r }(v286, 100))
+				v288 := (v286 % 100)
 				v289 := (v286 - v288)
 				v290 := (v289 / 100)
 				v293 := (v288 * 2)

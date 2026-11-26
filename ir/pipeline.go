@@ -330,6 +330,12 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 	} else if n > 0 {
 		leg = Decide(tg, f, checked)
 	}
+	// `mod` BY ITS DEFINITION OVER `%` (ADR 0182), once the analyses have read
+	// it as the residue map: per instance, the remainder alone where the
+	// dividend is proven non-negative, else the term
+	if ExpandMod(tg, f) > 0 {
+		leg = Decide(tg, f, checked)
+	}
 	// THE TARGET'S INTERPRETATION OF THE LANGUAGE (ADR 0089), on the decided
 	// function: each operation by the narrowest stated realization its facts
 	// prove, a term's instance inlined; the decision taken again decides the

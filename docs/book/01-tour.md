@@ -661,7 +661,7 @@ export function tourExact() {
 …
 export function tourTax(v0) {
     const v10 = (v0 * 825);
-    const v12 = (((a, m) => { const r = a % m; return r < 0 ? r + m : r + 0; })(v10, 10000));
+    const v12 = (((v10 % 10000) + 0));
     const v14 = ((Math.trunc((v10 - v12) / 10000) + 0));
     const v17 = (v12 * 2);
     const v19 = (v17 === 10000);

@@ -802,7 +802,7 @@ export fn tax(cents ∈ 0..10^9) (0..10^9) {
 ```go
 func NumbersTax(v0 int) int {
     v10 := (v0 * 8)
-    v12 := (func(a, m int) int { r := a % m; if r < 0 { r += m }; return r }(v10, 100))
+    v12 := (v10 % 100)
     v13 := (v10 - v12)
     v14 := (v13 / 100)
     return v14
@@ -810,7 +810,9 @@ func NumbersTax(v0 int) int {
 ```
 
 `cents * 0.08` is the numerator `cents * 8` at scale 2. Rounding it down onto the integers is
-dividing by 100 and keeping the floor: take off the remainder, then divide.
+dividing by 100 and keeping the floor: take off the remainder, then divide. The remainder is
+`mod`'s, Euclid's, and the numerator is never negative, so it is the platform's `%` alone (chapter
+7, §7.2).
 
 ### The numerators and the machine's readings
 

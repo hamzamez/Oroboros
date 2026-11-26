@@ -43,7 +43,7 @@ public final class examples_num_ledger.java {
 						break;
 					}
 					final long v50 = (v39 * 825);
-					final int v52 = (int) ((Math.floorMod(v50, 10000)));
+					final int v52 = (int) ((v50 % 10000));
 					final long v53 = (v50 - v52);
 					final long v54 = (v53 / 10000);
 					final int v57 = (v52 * 2);
@@ -71,7 +71,7 @@ public final class examples_num_ledger.java {
 						v60 = v62;
 					}
 					final long v69 = (v39 * 100);
-					final int v71 = (int) ((Math.floorMod(v69, 100)));
+					final int v71 = (int) ((v69 % 100));
 					final long v72 = (v69 - v71);
 					final long v73 = (v72 / 100);
 					final int v76 = (v71 * 2);
@@ -151,7 +151,7 @@ public final class examples_num_ledger.java {
 					final String v173 = ("subtotal ".concat(v172));
 					((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v173 + "\n");
 					final long v177 = (v60 * 100);
-					final int v179 = (int) ((Math.floorMod(v177, 100)));
+					final int v179 = (int) ((v177 % 100));
 					final long v180 = (v177 - v179);
 					final long v181 = (v180 / 100);
 					final int v184 = (v179 * 2);
@@ -232,7 +232,7 @@ public final class examples_num_ledger.java {
 					((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v281 + "\n");
 					final long v284 = (v39 + v60);
 					final long v286 = (v284 * 100);
-					final int v288 = (int) ((Math.floorMod(v286, 100)));
+					final int v288 = (int) ((v286 % 100));
 					final long v289 = (v286 - v288);
 					final long v290 = (v289 / 100);
 					final int v293 = (v288 * 2);

@@ -152,10 +152,15 @@ module java {
     // more with a non-zero a is never proven). Java masks a shift's count by 63
     // (JLS §15.19), so ⌊a/2ᵏ⌋ for k ≥ 64, which is a's sign, is `>> 63`: the
     // language's `>>` clamps the count. `Math.floorMod` is the Euclidean
-    // remainder for a positive divisor.
+    // remainder for a positive divisor, measured no faster than the language's
+    // definition (mod-2026-11-26), so not used.
     // A scalar the IR holds in an `int` (indextype) would have its count masked
     // by 31: the printer widens the operand first (ir/java's arith).
     fn sar(a ∈ Word, b ∈ Word) (Word) pure where b >= 0 { host expr "${a} >> Math.min(${b}, 63)" }
+    // `mod` IS THE LANGUAGE'S DEFINITION OVER `%` (ADR 0182, ir/mod.go), expanded
+    // on the IR for every word instance, so this declaration binds the name and
+    // its template is reached by no program; it is printed only where the
+    // expansion is planted off (PlantModPrimitive).
     fn emod(a ∈ Word, m ∈ Word) (Word) pure where m > 0 { host expr "Math.floorMod(${a}, ${m})" }
 
     // ---- comparison

@@ -353,9 +353,9 @@ note: tables-total: 2 operation(s) in arbitrary precision
             continue
         }
 …
-    v28 := (new(big.Int).Mul(v26, v27))
-    v29 := (new(big.Int).Add(v28, v23))
-    return v29
+    v29 := (new(big.Int).Mul(v27, v28))
+    v30 := (new(big.Int).Add(v29, v24))
+    return v30
 }
 ```
 

@@ -34,10 +34,7 @@ entry:
   %.s232 = alloca i64
   %.s241 = alloca i64
   %.s249 = alloca i64
-  %.s259 = alloca i64
-  %.s279 = alloca i64
-  %.s290 = alloca i64
-  %.s299 = alloca i64
+  %.s276 = alloca i64
   %v2 = icmp samesign sle i64 0, %v0
   br i1 %v2, label %.then2, label %.else3
 .then2:
@@ -456,75 +453,39 @@ entry:
   %v310 = load i64, ptr %.s249
   %v314 = add nuw nsw i64 %v300, %v310
   %v316 = and i64 %v132, 1099511627775
-  %v319 = icmp samesign sgt i64 1000000007, 0
-  %v320 = srem i64 %v316, 1000000007
-  %v322 = icmp samesign slt i64 %v320, 0
-  br i1 %v322, label %.then255, label %.else256
-.then255:
-  %v325 = add nsw i64 %v320, 1000000007
-  store i64 %v325, ptr %.s259
-  br label %.join257
-.else256:
-  store i64 %v320, ptr %.s259
-  br label %.join257
-.join257:
-  %v323 = load i64, ptr %.s259
-  %v327 = add nuw nsw i64 %v314, %v323
-  %v328 = add nuw nsw i64 %v293, %v327
-  %v330 = and i64 %v132, 65535
-  %v332 = and i64 %v132, 65535
-  %v334 = or i64 %v332, 65536
-  %v335 = add nuw nsw i64 %v330, %v334
-  %v337 = and i64 %v132, 16777215
-  %v339 = xor i64 %v337, 1193046
-  %v340 = add nuw nsw i64 %v335, %v339
-  %v341 = add nuw nsw i64 %v328, %v340
-  %v343 = and i64 %v132, 4294967295
-  %v345 = xor i64 %v343, 2147483648
-  %v348 = icmp samesign sgt i64 1000000007, 0
-  %v349 = srem i64 %v345, 1000000007
-  %v351 = icmp samesign slt i64 %v349, 0
-  br i1 %v351, label %.then275, label %.else276
-.then275:
-  %v354 = add nsw i64 %v349, 1000000007
-  store i64 %v354, ptr %.s279
-  br label %.join277
-.else276:
-  store i64 %v349, ptr %.s279
-  br label %.join277
-.join277:
-  %v352 = load i64, ptr %.s279
-  %v356 = add nuw nsw i64 %v341, %v352
-  %v358 = ashr i64 %v132, 20
-  %v360 = shl nsw i64 %v358, 3
-  %v363 = icmp samesign sgt i64 1000000007, 0
-  %v364 = srem i64 %v360, 1000000007
-  %v366 = icmp slt i64 %v364, 0
-  br i1 %v366, label %.then286, label %.else287
-.then286:
-  %v369 = add nsw i64 %v364, 1000000007
-  store i64 %v369, ptr %.s290
-  br label %.join288
-.else287:
-  store i64 %v364, ptr %.s290
-  br label %.join288
-.join288:
-  %v367 = load i64, ptr %.s290
-  %v371 = add nuw nsw i64 %v356, %v367
-  %v374 = icmp samesign sgt i64 1000000007, 0
-  %v375 = srem i64 %v371, 1000000007
-  %v377 = icmp samesign slt i64 %v375, 0
-  br i1 %v377, label %.then295, label %.else296
-.then295:
-  %v380 = add nsw i64 %v375, 1000000007
-  store i64 %v380, ptr %.s299
-  br label %.join297
-.else296:
-  store i64 %v375, ptr %.s299
-  br label %.join297
-.join297:
-  %v378 = load i64, ptr %.s299
-  ret i64 %v378
+  %v318 = srem i64 %v316, 1000000007
+  %v319 = add nuw nsw i64 %v314, %v318
+  %v320 = add nuw nsw i64 %v293, %v319
+  %v322 = and i64 %v132, 65535
+  %v324 = and i64 %v132, 65535
+  %v326 = or i64 %v324, 65536
+  %v327 = add nuw nsw i64 %v322, %v326
+  %v329 = and i64 %v132, 16777215
+  %v331 = xor i64 %v329, 1193046
+  %v332 = add nuw nsw i64 %v327, %v331
+  %v333 = add nuw nsw i64 %v320, %v332
+  %v335 = and i64 %v132, 4294967295
+  %v337 = xor i64 %v335, 2147483648
+  %v339 = srem i64 %v337, 1000000007
+  %v340 = add nuw nsw i64 %v333, %v339
+  %v342 = ashr i64 %v132, 20
+  %v344 = shl nsw i64 %v342, 3
+  %v347 = icmp samesign sgt i64 1000000007, 0
+  %v348 = srem i64 %v344, 1000000007
+  %v350 = icmp slt i64 %v348, 0
+  br i1 %v350, label %.then272, label %.else273
+.then272:
+  %v353 = add nsw i64 %v348, 1000000007
+  store i64 %v353, ptr %.s276
+  br label %.join274
+.else273:
+  store i64 %v348, ptr %.s276
+  br label %.join274
+.join274:
+  %v351 = load i64, ptr %.s276
+  %v355 = add nuw nsw i64 %v340, %v351
+  %v357 = srem i64 %v355, 1000000007
+  ret i64 %v357
 }
 
 attributes #0 = { nounwind "no-builtins" }

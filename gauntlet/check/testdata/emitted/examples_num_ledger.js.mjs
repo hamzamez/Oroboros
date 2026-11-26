@@ -30,13 +30,13 @@ export function genMain() {
 					break;
 				}
 				const v50 = (v39 * 825);
-				const v52 = (((a, m) => { const r = a % m; return r < 0 ? r + m : r + 0; })(v50, 10000));
+				const v52 = (((v50 % 10000) + 0));
 				const v54 = ((Math.trunc((v50 - v52) / 10000) + 0));
 				const v57 = (v52 * 2);
 				const v59 = (v57 === 10000);
 				const v60 = ((v57 > 10000) ? (v54 + 1) : (v59 ? ((v50 >= 0) ? (v54 + 1) : v54) : v54));
 				const v69 = (v39 * 100);
-				const v71 = (((a, m) => { const r = a % m; return r < 0 ? r + m : r + 0; })(v69, 100));
+				const v71 = (((v69 % 100) + 0));
 				const v73 = ((Math.trunc((v69 - v71) / 100) + 0));
 				const v76 = (v71 * 2);
 				const v78 = (v76 === 100);
@@ -66,7 +66,7 @@ export function genMain() {
 				}
 				console.log(("subtotal " + (((((v79 < 0) ? "-" : "") + v106) + ".") + v144)));
 				const v177 = (v60 * 100);
-				const v179 = (((a, m) => { const r = a % m; return r < 0 ? r + m : r + 0; })(v177, 100));
+				const v179 = (((v177 % 100) + 0));
 				const v181 = ((Math.trunc((v177 - v179) / 100) + 0));
 				const v184 = (v179 * 2);
 				const v186 = (v184 === 100);
@@ -96,7 +96,7 @@ export function genMain() {
 				}
 				console.log(("tax      " + (((((v187 < 0) ? "-" : "") + v214) + ".") + v252)));
 				const v286 = ((v39 + v60) * 100);
-				const v288 = (((a, m) => { const r = a % m; return r < 0 ? r + m : r + 0; })(v286, 100));
+				const v288 = (((v286 % 100) + 0));
 				const v290 = ((Math.trunc((v286 - v288) / 100) + 0));
 				const v293 = (v288 * 2);
 				const v295 = (v293 === 100);

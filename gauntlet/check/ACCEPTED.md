@@ -4928,3 +4928,36 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 
 884 runs: 621 emitted, 263 refused; 14287 of 14341 integer operations bounded, 1861 of 2165 loops proven. compiler pass, differential pass, tooling pass.
 
+
+## 2026-11-26 — on 1ba73da8, with uncommitted changes
+
+**Reason:** mod is the language's definition over % (ADR 0182, mod-2026-11-26): the term in place of Go's and JavaScript's closures and the JVM's floorMod, and the remainder alone where the dividend is proven non-negative, on four targets
+
+884 runs: 621 emitted, 263 refused; 14287 of 14341 integer operations bounded, 1861 of 2165 loops proven. compiler pass, differential pass, tooling pass.
+
+13 change(s):
+
+- emitted text changed — `examples/num/ledger.oro go`
+- emitted text changed — `examples/num/ledger.oro java`
+- emitted text changed — `examples/num/ledger.oro js`
+- emitted text changed — `examples/num/ledger.oro windows`
+- emitted text changed — `gauntlet/differential/cases/bits-edges.oro go`
+- emitted text changed — `gauntlet/differential/cases/bits-edges.oro java`
+- emitted text changed — `gauntlet/differential/cases/bits-edges.oro js`
+- emitted text changed — `gauntlet/differential/cases/bits-edges.oro windows`
+- emitted text changed — `gauntlet/differential/cases/bits.oro go`
+- emitted text changed — `gauntlet/differential/cases/bits.oro java`
+- emitted text changed — `gauntlet/differential/cases/bits.oro js`
+- emitted text changed — `gauntlet/differential/cases/double-word.oro go`
+- emitted text changed — `gauntlet/differential/cases/double-word.oro java`
+
+## 2026-11-26 — on 1ba73da8, with uncommitted changes
+
+**Reason:** mod is the language's definition over % (ADR 0182, mod-2026-11-26): a double word's mod the printer's again, double-word's two files as before
+
+884 runs: 621 emitted, 263 refused; 14287 of 14341 integer operations bounded, 1861 of 2165 loops proven. compiler pass, differential pass, tooling pass.
+
+2 change(s):
+
+- emitted text changed — `gauntlet/differential/cases/double-word.oro go`
+- emitted text changed — `gauntlet/differential/cases/double-word.oro java`

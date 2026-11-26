@@ -181,6 +181,8 @@ export fn is_even(n ∈ Int) (Bool) { n % 2 == 0 }
 export fn last_digit(n ∈ Nat) (0..9) { n % 10 }
 
 export fn clock(hour ∈ -1000..1000) (0..23) { hour mod 24 }
+
+export fn weekday(day ∈ 0..100000) (0..6) { day mod 7 }
 ```
 
 <!-- gen go docs/book/code/integers/euclid.oro -->
@@ -195,14 +197,30 @@ func IntegersBackAgain(v0 int, v1 int) int {
 }
 
 func IntegersClock(v0 int) int {
-    v10 := (func(a, m int) int { r := a % m; if r < 0 { r += m }; return r }(v0, 24))
+    v10 := (v0 % 24)
+    v12 := (v10 < 0)
+    var v13 int
+    if v12 {
+        v14 := (v10 + 24)
+        v13 = v14
+    } else {
+        v13 = v10
+    }
+    return v13
+}
+…
+func IntegersWeekday(v0 int) int {
+    v10 := (v0 % 7)
     return v10
 }
 …
 ```
 
-`back_again` is Euclid's equation, and always returns `a`. `clock` shows what `mod` costs on a
-host that lacks it: the host's remainder, and a correction when it came out negative. The
+`back_again` is Euclid's equation, and always returns `a`. `mod` is not an instruction of any of
+the four platforms; the language defines it from `%`: a mod m is a % m, moved up by m where that
+came out negative. `clock` is that definition, the remainder and a correction. `weekday`'s left
+side is never negative, so its remainder is never negative either and `mod` is `%` alone: the
+compiler applies the definition at each use, with what it knows there (ADR 0182). The
 notation `a ∈ -1000..1000` in those headers has been used since chapter 1 without explanation.
 It is next.
 

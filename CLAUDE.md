@@ -324,10 +324,12 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
    owing its argument's purity; max3 proven once from (A) and (T); ~~a sorted copy proven once~~
    ([sortedcopy](gauntlet/results/sortedcopy-2026-11-26.md)): two sorts in the hierarchy's order,
    purification, Hoare's procedure rule (an instance owes the `where`, its body's claims proven);
-   **the merge waits on a decision for hamza** (sorted-research §3.2): (T)'s instances pass the
-   budget (|V|³ to 17,576), and a total preorder is ρ's pullback of ℤ's order, c(s, t) ⋈ 0 read as
-   ρ(s) ⋈ ρ(t) with no law instantiated, triggered by `Preorder(S)` named (the algebra of sorts
-   first) or by the laws recognized in a `where`; then the run table (item 4), binary search. ~~finding 140, a valid assertion refused after a proven one~~ fixed on the way
+   the merge refused (sorted-research §3.2): (T)'s instances pass the budget (|V|³ to 17,576), and
+   a total preorder is ρ's pullback of ℤ's order, c(s, t) ⋈ 0 read as ρ(s) ⋈ ρ(t) with no law
+   instantiated. hamza (2026-11-26): "Preorder(S) named"; the note written
+   ([preorder-research.md](docs/preorder-research.md)): the rank keyed on the proof φ ⊨ T≲, the
+   name the program's abbreviation; a separation over an arrow, `set F(x̄) = e` (j.md, specified),
+   `lib/order.oro`; decisions 1–3 for hamza; then the run table (item 4), binary search. ~~finding 140, a valid assertion refused after a proven one~~ fixed on the way
    ([factors](gauntlet/results/factors-2026-11-25.md)): Γ ∧ ¬φ decided factor by factor;
 5. **TinyRetroPad's body in J** (the 11-18 plan's item 1), module by module; then
    `lib/num/u128.oro` in the language's own operations (blocked on U₆₄ ↪ ℤ);

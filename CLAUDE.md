@@ -121,8 +121,10 @@ bits for `wide`'s 0..2⁸⁰: a soundness defect); 2. **`Preorder(S)`**: ~~a sep
 [preorder](gauntlet/results/preorder-2026-11-26.md)); ~~the merge proven once~~ done
 ([merge](gauntlet/results/merge-2026-11-26.md), `examples/logic/merge.oro`): 1,221 s → 15 s, each of
 the search's conjunctions decided by its factor, a loop's thresholds reading a table's length;
-`sort.by`'s `ensure` (its note, [sortensure-research.md](docs/sortensure-research.md): owing the law
-refuses freq, whose `wcmp` is a pullback of the string order; decisions 1–3 for hamza); 3. **`mod` the language's definition** over `%`, a mod m = rem + m·[rem < 0], folding per
+`sort.by`'s `ensure` (its note, [sortensure-research.md](docs/sortensure-research.md); ADR 0181,
+hamza 2026-11-26: "(A) Law at parameter", "Both"): the law owed over t's element set, the rank
+guarded by membership (next), the order on strings with item 5 (freq's `wcmp` a pullback of it),
+then the `ensure` with the run table; 3. **`mod` the language's definition** over `%`, a mod m = rem + m·[rem < 0], folding per
 instance, then the 26 closure templates (12 Go, 10 JavaScript, 4 JVM, of 731) each a primitive or a
 term; 4. **`^` an IR operation**, the monoid homomorphism ℕ → (ℤ, ·), `where n >= 0`, its interval
 rule; 5. **equality the diagonal**, derived for every first-order sort, refused on functions; 6.
@@ -1181,6 +1183,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | The sort's `ensure` is a theorem in the theory of a total preorder, proven once with c uninterpreted, a call owing c's laws; stage 4 as congruence and the axioms' instances at the ground terms (locality proven first); an invariant may read a buffer the loop writes, its version at the head, McCarthy's read over write; the run table an ordinary `var`, erased | [0177](docs/decisions/0177-the-sorts-ensure-is-a-theorem-in-the-theory-of-a-preorder.md) |
 | A claim above the word is decided like any other: every finite end of a result's set a conjunct, proven at the definition or refused, the run-time fit at a claim removed; an interval's end exact at any size (∞ past 2^(2²⁰)); ℤ's bit operators and `mod` folded on closed integers; a product along a loop bounded, the exact product of an arithmetic progression for a counter factor (Theorem 3); a linear term whose arithmetic leaves int64 no linear term; amends 0029, 0087, 0105, 0152 | [0179](docs/decisions/0179-a-claim-above-the-word-is-decided-like-any-other.md) |
 | A total preorder is read through its rank, c(s, t) ⋈ 0 as ρ(s) ⋈ ρ(t), licensed by a proof from c's quantified laws alone that they give (A′) and (T), over ℤ only; `set F(x̄) = e` an abbreviation unfolded by substitution, `pub` across modules; a separation over an arrow; `lib/order.oro`'s `Preorder(S)` | [0180](docs/decisions/0180-a-preorder-is-read-through-its-rank-licensed-by-a-proof.md) |
+| A sort owes its comparator's law over its elements, `sort.by(t ∈ Array(S), c ∈ order.Preorder(S))`; the rank guarded by membership, (s ∈ S ∧ t ∈ S) ⇒ ρ(s) ⋈ ρ(t) assumed, s ∈ S ∧ t ∈ S ∧ ρ(s) ⋈ ρ(t) owed; the order on strings derived with equality, freq's `wcmp` a pullback of it (not built) | [0181](docs/decisions/0181-a-sort-owes-its-comparators-law-over-its-elements.md) |
 | A function parameter's set is an arrow, `c ∈ fn(u ∈ S, …) (R) pure`, its codomain the `where` sentence ∀ ū ∈ S̄ : c(ū) ∈ R; a pure arrow's parameter is a function symbol of the logic, congruence over every arity, a ∀ over its arguments instantiated at the sequent's argument terms, a let of its application a ground equation; a call owes its argument's purity (no captured cell written, no effect) | [0178](docs/decisions/0178-a-function-parameters-set-is-an-arrow-and-a-pure-one-is-a-symbol-of-the-logic.md) |
 
 ## Build commands

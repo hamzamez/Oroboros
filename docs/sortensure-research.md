@@ -1,8 +1,8 @@
 # Research: `sort.by`'s `ensure`, what a call owes, and a comparator's domain
 
 2026-11-26. The plan of [assessment-2026-11-26](assessment-2026-11-26.md) §5, item 2's last piece,
-after the merge ([merge-2026-11-26](../gauntlet/results/merge-2026-11-26.md)). **Research, no
-decision; nothing built.** Probes at e00f840e, `lib/sort.oro` copied with its parameter changed,
+after the merge ([merge-2026-11-26](../gauntlet/results/merge-2026-11-26.md)). **Research; decided
+(hamza, 2026-11-26: "(A) Law at parameter", decisions 2 and 3 "Both"), ADR 0181; nothing built.** Probes at e00f840e, `lib/sort.oro` copied with its parameter changed,
 in the session's scratchpad. Time limit: one hour.
 
 **The short version:**

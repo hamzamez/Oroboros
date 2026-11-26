@@ -51,8 +51,7 @@ public final class gauntlet_differential_cases_big-signed-ops.java {
 				}
 			}
 		}
-		final java.math.BigInteger v88 = (((java.util.function.BiFunction<java.math.BigInteger,Long,java.math.BigInteger>)((oro$z, oro$k) -> { if (oro$z.bitLength() > oro$k || (oro$z.signum() < 0 && oro$z.bitLength() == oro$k && oro$z.getLowestSetBit() == oro$k)) throw new ArithmeticException("bignum overflow: the declared range is too small"); return oro$z; })).apply(v31, (long)(201)));
-		return v88;
+		return v31;
 	}
 
 }

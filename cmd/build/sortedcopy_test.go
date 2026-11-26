@@ -49,21 +49,35 @@ func TestASortedCopyIsProvenOnce(t *testing.T) {
 			t.Errorf("%s: want a refusal saying %q, got %v", c.name, c.says, err)
 		}
 	}
-	for _, f := range []struct {
-		name string
-		on   *bool
-	}{
-		{"the instance re-decided", &core.PlantInstanceRedecided},
-		{"the symbol's arguments impure", &emit.PlantSymbolArgsImpure},
-		{"one sort", &emit.PlantOneSort},
-	} {
-		*f.on = true
-		_, err := buildAndRunNoExec(t, sortedCopySrc, "go")
-		*f.on = false
-		if err == nil {
-			t.Errorf("%s: the fault should refuse the sorted copy", f.name)
-		}
+}
+
+// sortedCopyFault plants one fault and asks that the sorted copy be refused.
+func sortedCopyFault(t *testing.T, name string, on *bool) {
+	*on = true
+	_, err := buildAndRunNoExec(t, sortedCopySrc, "go")
+	*on = false
+	if err == nil {
+		t.Errorf("%s: the fault should refuse the sorted copy", name)
 	}
+}
+
+// The sorted copy's faults, a test apart from it so the compiler step's
+// schedule (cmd/check/groups.go) can place each: the instance re-decided and
+// one sort here, the symbol's arguments impure (three minutes) below.
+func TestASortedCopysFaults(t *testing.T) {
+	sortedCopyFault(t, "the instance re-decided", &core.PlantInstanceRedecided)
+	sortedCopyFault(t, "one sort", &emit.PlantOneSort)
+}
+
+func TestASortedCopyNeedsItsArgumentsPurified(t *testing.T) {
+	sortedCopyFault(t, "the symbol's arguments impure", &emit.PlantSymbolArgsImpure)
+}
+
+// A DEFINITION OVER A PURE ARROW WITH NO `ensure` IS DECIDED AT IT (ADR 0177
+// item 1): its instances carry its claims proven, so nothing else would decide
+// them. A false invariant there is refused; decided per instance only, the
+// fault, it is accepted.
+func TestAPureArrowsDefinitionWithNoEnsureIsDecided(t *testing.T) {
 	// WITH NO `ensure`, the body is still decided at the definition: its
 	// instances carry its claims proven, so nothing else would decide them. A
 	// false invariant there is refused; decided per instance only, the fault,

@@ -14,24 +14,24 @@ export function genRender(v0) {
 		if ((v10 >= 32)) {
 			break;
 		}
-		const v22 = ((function(oroZ, oroK){ if ((oroZ >> BigInt(oroK)) !== 0n) throw new Error("bignum overflow: the declared range is too small"); return oroZ; })(((v9 / (BigInt(100000000)))), 201));
-		const v25 = ((v22 > (BigInt(0))));
-		let v31 = "";
-		let v32 = 0;
-		let v33 = (Number(v9 % BigInt(100000000)));
-		for (;; v32 = (v32 + 1)) {
-			if ((v32 >= 8)) {
+		const v20 = ((v9 / (BigInt(100000000))));
+		const v23 = ((v20 > (BigInt(0))));
+		let v29 = "";
+		let v30 = 0;
+		let v31 = (Number(v9 % BigInt(100000000)));
+		for (;; v30 = (v30 + 1)) {
+			if ((v30 >= 8)) {
 				break;
 			}
-			if (((!v25) && ((v33 === 0) && (v32 > 0)))) {
+			if (((!v23) && ((v31 === 0) && (v30 > 0)))) {
 				break;
 			}
-			v31 = ((String.fromCodePoint((48 + (((v33 % 10) + 0))))) + v31);
-			v33 = ((Math.trunc(v33 / 10) + 0));
+			v29 = ((String.fromCodePoint((48 + (((v31 % 10) + 0))))) + v29);
+			v31 = ((Math.trunc(v31 / 10) + 0));
 			continue;
 		}
-		v8 = (v31 + v8);
-		v9 = v22;
+		v8 = (v29 + v8);
+		v9 = v20;
 		continue;
 	}
 	return v8;

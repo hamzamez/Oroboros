@@ -27,12 +27,10 @@ export function genCalc(v0) {
 									v49 = ((~-867361737988403547205962240695953369140625n));
 								} else {
 									if ((v0 === 8)) {
-										const v94 = ((function(oroZ, oroK){ if (((oroZ < 0n ? -oroZ : oroZ) >> BigInt(oroK)) !== 0n) throw new Error("bignum overflow: the declared range is too small"); return oroZ; })(((515377520732011331036461129765621272702107522001n << BigInt(77))), 301));
-										v49 = v94;
+										v49 = ((515377520732011331036461129765621272702107522001n << BigInt(77)));
 									} else {
 										if ((v0 === 9)) {
-											const v102 = ((function(oroZ, oroK){ if (((oroZ < 0n ? -oroZ : oroZ) >> BigInt(oroK)) !== 0n) throw new Error("bignum overflow: the declared range is too small"); return oroZ; })(((-867361737988403547205962240695953369140625n << BigInt(77))), 301));
-											v49 = v102;
+											v49 = ((-867361737988403547205962240695953369140625n << BigInt(77)));
 										} else {
 											if ((v0 === 10)) {
 												v49 = ((515377520732011331036461129765621272702107522001n >> BigInt(70)));
@@ -67,8 +65,7 @@ export function genCalc(v0) {
 																					if ((v0 === 20)) {
 																						v49 = ((((515377520732011331036461129765621272702107522001n | -1798465042647412146620280340569649349251249n)) >> BigInt(3)));
 																					} else {
-																						const v193 = ((function(oroZ, oroK){ if (((oroZ < 0n ? -oroZ : oroZ) >> BigInt(oroK)) !== 0n) throw new Error("bignum overflow: the declared range is too small"); return oroZ; })(((((-867361737988403547205962240695953369140625n ^ 515377520732011331036461129765621272702107522001n)) << BigInt(64))), 301));
-																						v49 = v193;
+																						v49 = ((((-867361737988403547205962240695953369140625n ^ 515377520732011331036461129765621272702107522001n)) << BigInt(64)));
 																					}
 																				}
 																			}
@@ -90,7 +87,6 @@ export function genCalc(v0) {
 			}
 		}
 	}
-	const v195 = ((function(oroZ, oroK){ if (((oroZ < 0n ? -oroZ : oroZ) >> BigInt(oroK)) !== 0n) throw new Error("bignum overflow: the declared range is too small"); return oroZ; })(v49, 301));
-	return v195;
+	return v49;
 }
 

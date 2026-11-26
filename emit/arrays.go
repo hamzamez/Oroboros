@@ -699,7 +699,7 @@ func (r *refiner) purify(t *core.Term, memo map[string]*core.Term, defs *[]*core
 
 // PlantSymbolArgsImpure leaves a symbol's arguments as they are: c over a
 // zero-filled buffer's reads is then a conditional inside an application, and
-// the sorted copy is refused (TestASortedCopyIsProvenOnce).
+// the sorted copy is refused (TestASortedCopyNeedsItsArgumentsPurified).
 var PlantSymbolArgsImpure bool
 
 // valueBinders is, for each of a schema's binders, whether it is of the element
@@ -739,7 +739,7 @@ func (r *refiner) valueBinders(sc schema) []bool {
 
 // PlantOneSort instantiates every schema over one set, every read's index and
 // every symbol's argument, as the first build did: the sorted copy is then
-// refused (TestASortedCopyIsProvenOnce).
+// refused (TestASortedCopysFaults).
 var PlantOneSort bool
 
 // symbolLets are the equations x = v of the let-bound names the terms mention,

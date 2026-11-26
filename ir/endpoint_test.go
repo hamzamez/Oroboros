@@ -6,9 +6,11 @@ import (
 	"testing"
 )
 
-// THE END IS ℤ ON E = (−2¹²⁶, 2¹²⁶), checked against math/big on values chosen
-// where two's complement goes wrong: either side of every word boundary the
-// analysis meets (2³¹, 2⁵³, 2⁶³, 2⁶⁴), and E's edge.
+// THE END IS ℤ, checked against math/big on values chosen where two's
+// complement goes wrong: either side of every word boundary the analysis meets
+// (2³¹, 2⁵³, 2⁶³, 2⁶⁴), and the three words' edge E = (−2¹⁹⁰, 2¹⁹⁰). Past E an
+// end is exact too (ADR 0179), so every operation's result is the integer;
+// under PlantEndsSaturate, as ADR 0105 had it, a result past E is no end.
 func endpointValues() []*big.Int {
 	one := big.NewInt(1)
 	pow := func(k uint) *big.Int { return new(big.Int).Lsh(one, k) }
@@ -63,7 +65,7 @@ func TestTheEndIsTheIntegers(t *testing.T) {
 			}
 			check := func(op string, got ep, ok bool, want *big.Int) {
 				t.Helper()
-				if ok != inE(want) || (ok && got.big().Cmp(want) != 0) {
+				if !ok || got.big().Cmp(want) != 0 {
 					t.Fatalf("%s %s %s: got %s ok=%v, want %s", x, op, y, got, ok, want)
 				}
 			}
@@ -80,5 +82,29 @@ func TestTheEndIsTheIntegers(t *testing.T) {
 				check("ceil", ceilDivE(a, b), true, c)
 			}
 		}
+	}
+}
+
+// AN END PAST E IS EXACT, and comparable by value (ADR 0179): two ends past
+// 2¹⁹⁰ built apart are ==, as a loop's fixpoint test needs; under the planted
+// fault an end past E is no end, as before.
+func TestAnEndPastEIsExact(t *testing.T) {
+	big1 := new(big.Int).Lsh(big.NewInt(3), 300)
+	a, ok1 := fromBig(big1)
+	b, ok2 := fromBig(new(big.Int).Set(big1))
+	if !ok1 || !ok2 || a != b || a.big().Cmp(big1) != 0 {
+		t.Fatalf("3·2³⁰⁰: %v %v, ==%v, %s", ok1, ok2, a == b, a)
+	}
+	if s, ok := a.add(a.neg()); !ok || s.sign() != 0 {
+		t.Errorf("x − x past E: %s %v", s, ok)
+	}
+	if a.neg().sign() >= 0 || a.neg().abs() != a {
+		t.Errorf("the sign of −x past E: %d", a.neg().sign())
+	}
+	PlantEndsSaturate = true
+	_, ok := fromBig(big1)
+	PlantEndsSaturate = false
+	if ok {
+		t.Error("with ends saturating, 3·2³⁰⁰ is still an end: the witness cannot fail")
 	}
 }

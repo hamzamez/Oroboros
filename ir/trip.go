@@ -167,8 +167,168 @@ func (a *intervals) tripRefine(s *Stmt, init, cur []fact, lc *exitFacts) bool {
 	if a.pairRefine(body, init, cur, lc, best) {
 		refined = true
 	}
+	if !PlantNoProductBound {
+		for j := range body.Params {
+			if m := meetIV(cur[j].v, a.productInterval(body, init, steps, lc, j, best)); m != cur[j].v {
+				cur[j].v = m
+				refined = true
+			}
+		}
+	}
 	return refined
 }
+
+// THEOREM 3, A PRODUCT ALONG A LOOP (ADR 0179). If p ≥ 0 at entry and every
+// continue passes for p either p itself or p · f with f ≥ 0, then after k ≤ B
+// back edges
+//
+//	p_k ≤ z.hi · Π_{i<k} uᵢ,    uᵢ ≥ the factor at the i-th back edge,
+//
+// by induction, each factor and p being non-negative so a product of upper
+// bounds bounds the product; and p_k ≥ z.lo when every factor is at least 1
+// (p never falls), p_k ≥ 0 otherwise. uᵢ is the factor's fact at its continue,
+// F, the geometric bound z.hi · F^B; and where the factor is a loop parameter
+// q that steps by at most d ≥ 0, uᵢ = min(q₀.hi + i·d, F), Theorem 1 at the
+// i-th edge: acc · i over i = 2, 3, … is then the exact product of an
+// arithmetic progression, 50!, 40! or 200!, where F^B is 50⁴⁹, 40³⁹ or 200¹⁹⁹.
+// The product is computed exactly; past 2^(2²⁰) bits, or with B unbounded and
+// some uᵢ > 1, the upper end is ∞.
+func (a *intervals) productInterval(body *Region, init []fact, steps []iv, lc *exitFacts, j int, best *big.Int) iv {
+	z := init[j].v
+	if z.bot || z.nlo || z.phi || z.lo.sign() < 0 {
+		return ivTop
+	}
+	p := body.Params[j]
+	// per continue: a factor, its fact there, and the parameter it is, if any
+	type factor struct {
+		f   iv
+		par int // index of the loop parameter the factor is, or −1
+	}
+	var fs []factor
+	for _, cr := range exitRegions(body, TContinue) {
+		rec, taken := lc.at[cr]
+		if !taken {
+			continue
+		}
+		arg := cr.Args[j]
+		if a.pl(arg) == a.pl(p) {
+			fs = append(fs, factor{f: exactIV(1), par: -1})
+			continue
+		}
+		d := a.def[arg]
+		for d != nil && d.Op == OThe && len(d.Args) == 1 {
+			arg = d.Args[0]
+			d = a.def[arg]
+		}
+		if d == nil || d.Op != OMul || d.Name != "" || len(d.Args) != 2 {
+			return ivTop
+		}
+		var fv V
+		switch {
+		case a.pl(d.Args[0]) == a.pl(p):
+			fv = d.Args[1]
+		case a.pl(d.Args[1]) == a.pl(p):
+			fv = d.Args[0]
+		default:
+			return ivTop
+		}
+		undo := a.atContinue(body.Params, rec[1])
+		fiv := a.fs[fv].v
+		par := -1
+		for k, q := range body.Params {
+			if a.pl(q) == a.pl(fv) {
+				par = k
+				fiv = meetIV(fiv, rec[1][k].v)
+			}
+		}
+		undo()
+		if fiv.bot {
+			continue
+		}
+		if fiv.nlo || fiv.lo.sign() < 0 {
+			return ivTop
+		}
+		fs = append(fs, factor{f: fiv, par: par})
+	}
+	if len(fs) == 0 {
+		return ivTop
+	}
+	out := iv{lo: ep{}, phi: true}
+	grows, rises := false, true
+	for _, f := range fs {
+		if f.f.lo.big().Cmp(big.NewInt(1)) < 0 {
+			rises = false
+		}
+		if f.f.phi || f.f.hi.big().Cmp(big.NewInt(1)) > 0 {
+			grows = true
+		}
+	}
+	if rises {
+		out.lo = z.lo
+	}
+	if !grows {
+		out.hi, out.phi = z.hi, false
+		return out.norm()
+	}
+	if best == nil {
+		return out.norm()
+	}
+	// uᵢ: the largest factor's bound at the i-th edge over every continue
+	bound := func(i int64) *big.Int {
+		var u *big.Int
+		for _, f := range fs {
+			var ui *big.Int
+			if !f.f.phi {
+				ui = f.f.hi.big()
+			}
+			if f.par >= 0 {
+				q0, st := init[f.par].v, steps[f.par]
+				if !q0.phi && !st.phi && st.hi.sign() >= 0 {
+					c := new(big.Int).Mul(big.NewInt(i), st.hi.big())
+					c.Add(c, q0.hi.big())
+					if ui == nil || c.Cmp(ui) < 0 {
+						ui = c
+					}
+				}
+			}
+			if ui == nil {
+				return nil
+			}
+			if u == nil || ui.Cmp(u) > 0 {
+				u = ui
+			}
+		}
+		return u
+	}
+	prod := z.hi.big()
+	if !best.IsInt64() || best.Int64() > 1<<16 {
+		// past 2¹⁶ edges, the geometric bound F^B alone
+		u := bound(0)
+		if u == nil || int64(u.BitLen())*best.Int64() >= endCap || !best.IsInt64() {
+			return out.norm()
+		}
+		prod.Mul(prod, new(big.Int).Exp(u, best, nil))
+	} else {
+		for i := int64(0); i < best.Int64(); i++ {
+			u := bound(i)
+			if u == nil {
+				return out.norm()
+			}
+			prod.Mul(prod, u)
+			if prod.BitLen() >= endCap {
+				return out.norm()
+			}
+		}
+	}
+	if v, ok := fromBig(prod); ok {
+		out.hi, out.phi = v, false
+	}
+	return out.norm()
+}
+
+// PlantNoProductBound bounds no product along a loop: `fact`'s acc · i is then
+// unbounded above, and its claim 0..2^300 refused (TestAProductAlongALoopIsBounded).
+var PlantNoProductBound bool
 
 // THEOREM 1 ON A DIFFERENCE. φ = p − q is a function of the parameters, so
 // Theorem 1 applies to it as to a parameter: φ ∈ [φ₀.lo + B·min(Δφ.lo, 0),

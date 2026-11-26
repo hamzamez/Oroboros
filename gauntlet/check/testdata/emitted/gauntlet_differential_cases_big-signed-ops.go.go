@@ -54,7 +54,6 @@ func GenCalc(v0 int) *big.Int {
 			}
 		}
 	}
-	v88 := (func(oroZ *big.Int, oroK int) *big.Int { if oroZ.BitLen() > oroK { panic("bignum overflow: the declared range is too small") }; return oroZ }(v31, 201))
-	return v88
+	return v31
 }
 

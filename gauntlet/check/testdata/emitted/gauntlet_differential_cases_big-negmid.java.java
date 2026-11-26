@@ -9,8 +9,7 @@ public final class gauntlet_differential_cases_big-negmid.java {
 		final java.math.BigInteger v13 = (oroBig0.multiply(v12));
 		final java.math.BigInteger v17 = (oroBig1.subtract(v13));
 		final java.math.BigInteger v18 = (v17.add(v13));
-		final java.math.BigInteger v20 = (((java.util.function.BiFunction<java.math.BigInteger,Long,java.math.BigInteger>)((oro$z, oro$k) -> { if (oro$z.signum() < 0 || oro$z.bitLength() > oro$k) throw new ArithmeticException("bignum overflow: the declared range is too small"); return oro$z; })).apply(v18, (long)(201)));
-		return v20;
+		return v18;
 	}
 
 }

@@ -473,6 +473,8 @@ func (r *refiner) letInner(v *core.Term, x string, f *facts) *facts {
 	inner := f.clone()
 	if e, ok := f.lin(v); ok {
 		inner.assumeEQ(x, e)
+	} else {
+		assumeBigOffset(inner, x, v)
 	}
 	r.assumeLength(inner, x, v)
 	r.assumeCellValue(inner, x, v)

@@ -12,7 +12,6 @@ func GenCalc(v0 int) *big.Int {
 	v13 := (new(big.Int).Mul(oroBig0, v12))
 	v17 := (new(big.Int).Sub(oroBig1, v13))
 	v18 := (new(big.Int).Add(v17, v13))
-	v20 := (func(oroZ *big.Int, oroK int) *big.Int { if oroZ.Sign() < 0 || oroZ.BitLen() > oroK { panic("bignum overflow: the declared range is too small") }; return oroZ }(v18, 201))
-	return v20
+	return v18
 }
 

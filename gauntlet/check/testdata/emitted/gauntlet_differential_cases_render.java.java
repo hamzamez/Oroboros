@@ -13,63 +13,60 @@ public final class gauntlet_differential_cases_render.java {
 			}
 			final java.math.BigInteger v22 = (java.math.BigInteger.valueOf(v16));
 			final java.math.BigInteger v23 = (v15.multiply(v22));
-			final java.math.BigInteger v25 = (((java.util.function.BiFunction<java.math.BigInteger,Long,java.math.BigInteger>)((oro$z, oro$k) -> { if (oro$z.signum() < 0 || oro$z.bitLength() > oro$k) throw new ArithmeticException("bignum overflow: the declared range is too small"); return oro$z; })).apply(v23, (long)(201)));
-			v15 = v25;
+			v15 = v23;
 			continue;
 		}
-		final java.math.BigInteger v29 = (((java.util.function.BiFunction<java.math.BigInteger,Long,java.math.BigInteger>)((oro$z, oro$k) -> { if (oro$z.signum() < 0 || oro$z.bitLength() > oro$k) throw new ArithmeticException("bignum overflow: the declared range is too small"); return oro$z; })).apply(v15, (long)(201)));
-		final java.math.BigInteger v31 = (java.math.BigInteger.valueOf(0));
-		final boolean v32 = (v29.compareTo(v31) == 0);
-		if (v32) {
+		final java.math.BigInteger v27 = (java.math.BigInteger.valueOf(0));
+		final boolean v28 = (v15.compareTo(v27) == 0);
+		if (v28) {
 			return "0";
 		}
-		String v37 = "";
-		java.math.BigInteger v38 = v29;
-		int v39 = 0;
-		for (;; v39 = (v39 + 1)) {
-			final java.math.BigInteger v41 = (java.math.BigInteger.valueOf(0));
-			final boolean v42 = (v38.compareTo(v41) == 0);
-			if (v42) {
+		String v33 = "";
+		java.math.BigInteger v34 = v15;
+		int v35 = 0;
+		for (;; v35 = (v35 + 1)) {
+			final java.math.BigInteger v37 = (java.math.BigInteger.valueOf(0));
+			final boolean v38 = (v34.compareTo(v37) == 0);
+			if (v38) {
 				break;
 			}
-			final boolean v44 = (v39 >= 32);
-			if (v44) {
+			final boolean v40 = (v35 >= 32);
+			if (v40) {
 				break;
 			}
-			final java.math.BigInteger v48 = (java.math.BigInteger.valueOf(100000000));
-			final java.math.BigInteger v49 = (v38.divide(v48));
-			final java.math.BigInteger v51 = (((java.util.function.BiFunction<java.math.BigInteger,Long,java.math.BigInteger>)((oro$z, oro$k) -> { if (oro$z.signum() < 0 || oro$z.bitLength() > oro$k) throw new ArithmeticException("bignum overflow: the declared range is too small"); return oro$z; })).apply(v49, (long)(201)));
-			final java.math.BigInteger v53 = (java.math.BigInteger.valueOf(0));
-			final boolean v54 = (v51.compareTo(v53) > 0);
-			final int v58 = (int) (v38.remainder(java.math.BigInteger.valueOf(100000000)).longValue());
-			String v60 = "";
-			int v61 = 0;
-			int v62 = v58;
-			for (;; v61 = (v61 + 1)) {
-				final boolean v64 = (v61 >= 8);
-				if (v64) {
+			final java.math.BigInteger v44 = (java.math.BigInteger.valueOf(100000000));
+			final java.math.BigInteger v45 = (v34.divide(v44));
+			final java.math.BigInteger v47 = (java.math.BigInteger.valueOf(0));
+			final boolean v48 = (v45.compareTo(v47) > 0);
+			final int v52 = (int) (v34.remainder(java.math.BigInteger.valueOf(100000000)).longValue());
+			String v54 = "";
+			int v55 = 0;
+			int v56 = v52;
+			for (;; v55 = (v55 + 1)) {
+				final boolean v58 = (v55 >= 8);
+				if (v58) {
 					break;
 				}
-				final boolean v69 = (!v54);
-				final boolean v72 = (v69 && ((v62 == 0) && (v61 > 0)));
-				if (v72) {
+				final boolean v63 = (!v48);
+				final boolean v66 = (v63 && ((v56 == 0) && (v55 > 0)));
+				if (v66) {
 					break;
 				}
-				final int v85 = (v62 % 10);
-				final int v86 = (48 + v85);
-				final String v87 = (new String(Character.toChars((int) v86)));
-				final String v88 = (v87.concat(v60));
-				final int v92 = (v62 / 10);
-				v60 = v88;
-				v62 = v92;
+				final int v79 = (v56 % 10);
+				final int v80 = (48 + v79);
+				final String v81 = (new String(Character.toChars((int) v80)));
+				final String v82 = (v81.concat(v54));
+				final int v86 = (v56 / 10);
+				v54 = v82;
+				v56 = v86;
 				continue;
 			}
-			final String v93 = (v60.concat(v37));
-			v37 = v93;
-			v38 = v51;
+			final String v87 = (v54.concat(v33));
+			v33 = v87;
+			v34 = v45;
 			continue;
 		}
-		return v37;
+		return v33;
 	}
 
 }

@@ -80,92 +80,91 @@ public final class gauntlet_differential_cases_codecs.java {
 		if (v111) {
 			v74 = (int) (0);
 		} else {
-			final long v117 = (3735928559L & 4294967295L);
-			byte[] v120 = v79;
-			int v121 = 0;
-			for (;; v121 = (v121 + 1)) {
-				final boolean v123 = (v121 < 4);
-				if (v123) {
-					final int v126 = (0 + v121);
-					final int v128 = (8 * v121);
-					final long v129 = (v117 >> Math.min(v128, 63));
-					final int v131 = (int) ((v129 & 255));
-					v120[v126] = (byte) v131;
+			byte[] v117 = v79;
+			int v118 = 0;
+			for (;; v118 = (v118 + 1)) {
+				final boolean v120 = (v118 < 4);
+				if (v120) {
+					final int v123 = (0 + v118);
+					final int v126 = (8 * v118);
+					final long v127 = (3735928559L >> Math.min(v126, 63));
+					final int v129 = (int) ((v127 & 255));
+					v117[v123] = (byte) v129;
 					continue;
 				}
 				break;
 			}
-			final int v137 = (v120[0] & 0xFF);
-			final int v139 = (v120[3] & 0xFF);
-			final int v141 = (v139 * 256);
-			final int v142 = (v137 + v141);
-			final int v144 = (v92[0] & 0xFF);
-			final int v146 = (v144 * 65536);
-			final int v147 = (v142 + v146);
-			v74 = v147;
+			final int v135 = (v117[0] & 0xFF);
+			final int v137 = (v117[3] & 0xFF);
+			final int v139 = (v137 * 256);
+			final int v140 = (v135 + v139);
+			final int v142 = (v92[0] & 0xFF);
+			final int v144 = (v142 * 65536);
+			final int v145 = (v140 + v144);
+			v74 = v145;
 		}
-		final int v149 = (v10[0] & 0xFF);
-		final int v151 = (v10[1] & 0xFF);
-		final int v153 = (v151 << 8);
-		final int v154 = (v149 + v153);
-		final int v156 = (v10[1] & 0xFF);
-		final int v158 = (v156 << 8);
-		final int v160 = (v10[2] & 0xFF);
-		final int v161 = (v158 + v160);
-		final long v162 = (((long) v154) ^ v161);
-		final int v164 = (v10[2] & 0xFF);
-		final int v166 = (v10[3] & 0xFF);
-		final int v168 = (v166 << 8);
-		final int v169 = (v164 + v168);
-		final int v171 = (v169 ^ 32768);
-		final int v173 = (v171 - 32768);
-		final long v175 = (((long) v173) + 32768);
-		final long v176 = (v162 ^ v175);
-		final int v178 = (v10[4] & 0xFF);
-		final int v180 = (v10[5] & 0xFF);
-		final int v182 = (v180 << 8);
-		final int v183 = (v178 + v182);
-		final int v185 = (v10[6] & 0xFF);
-		final int v187 = (v185 << 16);
-		final int v188 = (v183 + v187);
-		final int v190 = (v10[7] & 0xFF);
-		final long v192 = (((long) v190) << 24);
-		final long v193 = (v188 + v192);
-		final long v194 = (v176 ^ v193);
-		final long v196 = ((32 >= 64 ? 0L : v72 >>> 32));
-		final long v197 = (v196);
-		final long v198 = (v194 ^ v197);
-		final long v200 = (v72);
-		final long v201 = (v200 & 4294967295L);
-		final long v202 = (v198 ^ v201);
-		final int v204 = (v10[3] & 0xFF);
-		final boolean v208 = (0 <= v204);
-		final boolean v209 = (v208 && (v204 <= 9));
-		int v215 = 0;
-		if (v209) {
-			v215 = v204;
+		final int v147 = (v10[0] & 0xFF);
+		final int v149 = (v10[1] & 0xFF);
+		final int v151 = (v149 << 8);
+		final int v152 = (v147 + v151);
+		final int v154 = (v10[1] & 0xFF);
+		final int v156 = (v154 << 8);
+		final int v158 = (v10[2] & 0xFF);
+		final int v159 = (v156 + v158);
+		final long v160 = (((long) v152) ^ v159);
+		final int v162 = (v10[2] & 0xFF);
+		final int v164 = (v10[3] & 0xFF);
+		final int v166 = (v164 << 8);
+		final int v167 = (v162 + v166);
+		final int v169 = (v167 ^ 32768);
+		final int v171 = (v169 - 32768);
+		final long v173 = (((long) v171) + 32768);
+		final long v174 = (v160 ^ v173);
+		final int v176 = (v10[4] & 0xFF);
+		final int v178 = (v10[5] & 0xFF);
+		final int v180 = (v178 << 8);
+		final int v181 = (v176 + v180);
+		final int v183 = (v10[6] & 0xFF);
+		final int v185 = (v183 << 16);
+		final int v186 = (v181 + v185);
+		final int v188 = (v10[7] & 0xFF);
+		final long v190 = (((long) v188) << 24);
+		final long v191 = (v186 + v190);
+		final long v192 = (v174 ^ v191);
+		final long v194 = ((32 >= 64 ? 0L : v72 >>> 32));
+		final long v195 = (v194);
+		final long v196 = (v192 ^ v195);
+		final long v198 = (v72);
+		final long v199 = (v198 & 4294967295L);
+		final long v200 = (v196 ^ v199);
+		final int v202 = (v10[3] & 0xFF);
+		final boolean v206 = (0 <= v202);
+		final boolean v207 = (v206 && (v202 <= 9));
+		int v213 = 0;
+		if (v207) {
+			v213 = v202;
 		} else {
-			v215 = 77;
+			v213 = 77;
 		}
-		final long v219 = (v202 ^ v215);
-		int v223 = 0;
-		int v224 = 0;
-		for (;; v223 = (v223 + 1)) {
-			final boolean v228 = (v223 < 8);
-			final boolean v229 = (v228 && (v223 < 256));
-			if (v229) {
-				final int v240 = (4 + v223);
-				final int v241 = (v10[v240] & 0xFF);
-				final int v242 = (v224 + v241);
-				v224 = v242;
+		final long v217 = (v200 ^ v213);
+		int v221 = 0;
+		int v222 = 0;
+		for (;; v221 = (v221 + 1)) {
+			final boolean v226 = (v221 < 8);
+			final boolean v227 = (v226 && (v221 < 256));
+			if (v227) {
+				final int v238 = (4 + v221);
+				final int v239 = (v10[v238] & 0xFF);
+				final int v240 = (v222 + v239);
+				v222 = v240;
 				continue;
 			}
 			break;
 		}
-		final long v243 = (v219 ^ v224);
-		final long v244 = (v243 ^ v74);
-		final long v246 = (v244 & 4294967295L);
-		return v246;
+		final long v241 = (v217 ^ v222);
+		final long v242 = (v241 ^ v74);
+		final long v244 = (v242 & 4294967295L);
+		return v244;
 	}
 
 }

@@ -1370,7 +1370,7 @@ entry:
   br label %.join330
 .join330:
   %v443 = load i64, ptr %.s331
-  %v450 = icmp samesign slt i64 %v443, 512
+  %v450 = icmp samesign slt i64 %v443, 2048
   br i1 %v450, label %.then334, label %.else335
 .then334:
   store i64 0, ptr %.s337
@@ -1626,7 +1626,7 @@ entry:
   br label %.join474
 .join474:
   %v630 = load i64, ptr %.s475
-  %v637 = icmp samesign slt i64 %v630, 512
+  %v637 = icmp samesign slt i64 %v630, 2048
   br i1 %v637, label %.then478, label %.else479
 .then478:
   store i64 0, ptr %.s481
@@ -1938,7 +1938,7 @@ entry:
   br label %.join646
 .join646:
   %v858 = load i64, ptr %.s647
-  %v865 = icmp samesign slt i64 %v858, 512
+  %v865 = icmp samesign slt i64 %v858, 2048
   br i1 %v865, label %.then650, label %.else651
 .then650:
   store i64 0, ptr %.s653
@@ -3296,7 +3296,7 @@ entry:
   br label %.join1376
 .join1376:
   %v1830 = load i64, ptr %.s1377
-  %v1837 = icmp samesign slt i64 %v1830, 512
+  %v1837 = icmp samesign slt i64 %v1830, 2048
   br i1 %v1837, label %.then1380, label %.else1381
 .then1380:
   store i64 0, ptr %.s1383
@@ -4189,7 +4189,7 @@ entry:
   br label %.join1859
 .join1859:
   %v2472 = load i64, ptr %.s1860
-  %v2479 = icmp samesign slt i64 %v2472, 512
+  %v2479 = icmp samesign slt i64 %v2472, 2048
   br i1 %v2479, label %.then1863, label %.else1864
 .then1863:
   store i64 0, ptr %.s1866
@@ -4445,7 +4445,7 @@ entry:
   br label %.join2003
 .join2003:
   %v2659 = load i64, ptr %.s2004
-  %v2666 = icmp samesign slt i64 %v2659, 512
+  %v2666 = icmp samesign slt i64 %v2659, 2048
   br i1 %v2666, label %.then2007, label %.else2008
 .then2007:
   store i64 0, ptr %.s2010
@@ -4757,7 +4757,7 @@ entry:
   br label %.join2175
 .join2175:
   %v2887 = load i64, ptr %.s2176
-  %v2894 = icmp samesign slt i64 %v2887, 512
+  %v2894 = icmp samesign slt i64 %v2887, 2048
   br i1 %v2894, label %.then2179, label %.else2180
 .then2179:
   store i64 0, ptr %.s2182
@@ -6140,7 +6140,7 @@ entry:
   br label %.join2919
 .join2919:
   %v3877 = load i64, ptr %.s2920
-  %v3884 = icmp samesign slt i64 %v3877, 512
+  %v3884 = icmp samesign slt i64 %v3877, 2048
   br i1 %v3884, label %.then2923, label %.else2924
 .then2923:
   store i64 0, ptr %.s2926
@@ -7033,7 +7033,7 @@ entry:
   br label %.join3402
 .join3402:
   %v4519 = load i64, ptr %.s3403
-  %v4526 = icmp samesign slt i64 %v4519, 512
+  %v4526 = icmp samesign slt i64 %v4519, 2048
   br i1 %v4526, label %.then3406, label %.else3407
 .then3406:
   store i64 0, ptr %.s3409
@@ -7289,7 +7289,7 @@ entry:
   br label %.join3546
 .join3546:
   %v4706 = load i64, ptr %.s3547
-  %v4713 = icmp samesign slt i64 %v4706, 512
+  %v4713 = icmp samesign slt i64 %v4706, 2048
   br i1 %v4713, label %.then3550, label %.else3551
 .then3550:
   store i64 0, ptr %.s3553
@@ -7601,7 +7601,7 @@ entry:
   br label %.join3718
 .join3718:
   %v4934 = load i64, ptr %.s3719
-  %v4941 = icmp samesign slt i64 %v4934, 512
+  %v4941 = icmp samesign slt i64 %v4934, 2048
   br i1 %v4941, label %.then3722, label %.else3723
 .then3722:
   store i64 0, ptr %.s3725
@@ -9041,7 +9041,7 @@ entry:
   br label %.join4493
 .join4493:
   %v5965 = load i64, ptr %.s4494
-  %v5972 = icmp samesign slt i64 %v5965, 512
+  %v5972 = icmp samesign slt i64 %v5965, 2048
   br i1 %v5972, label %.then4497, label %.else4498
 .then4497:
   store i64 0, ptr %.s4500
@@ -10134,7 +10134,7 @@ entry:
   br label %.join5083
 .join5083:
   %v6738 = load i64, ptr %.s5084
-  %v6745 = icmp samesign slt i64 %v6738, 512
+  %v6745 = icmp samesign slt i64 %v6738, 2048
   br i1 %v6745, label %.then5087, label %.else5088
 .then5087:
   store i64 0, ptr %.s5090
@@ -11499,7 +11499,7 @@ entry:
   br label %.join5827
 .join5827:
   %v7712 = load i64, ptr %.s5828
-  %v7719 = icmp samesign slt i64 %v7712, 512
+  %v7719 = icmp samesign slt i64 %v7712, 2048
   br i1 %v7719, label %.then5831, label %.else5832
 .then5831:
   store i64 0, ptr %.s5834
@@ -12506,7 +12506,7 @@ entry:
   br label %.join6363
 .join6363:
   %v8416 = load i64, ptr %.s6364
-  %v8423 = icmp samesign slt i64 %v8416, 512
+  %v8423 = icmp samesign slt i64 %v8416, 2048
   br i1 %v8423, label %.then6367, label %.else6368
 .then6367:
   store i64 0, ptr %.s6370

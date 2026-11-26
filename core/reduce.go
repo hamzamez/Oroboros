@@ -632,7 +632,7 @@ func provenClaims(t *Term) *Term {
 
 // PlantInstanceRedecided decides an instance's claims again, as before: the
 // sorted copy's invariant, proven at the definition, is refused in main
-// (TestASortedCopyIsProvenOnce).
+// (TestASortedCopysFaults).
 var PlantInstanceRedecided bool
 
 // PlantArrowArgPurityUnowed accepts a λ writing a cell for a pure arrow's
@@ -2469,6 +2469,8 @@ func (e *Env) pureName(n string, seen map[string]bool) bool {
 var langFoldable = map[string]bool{
 	"+": true, "-": true, "*": true, "/": true, "%": true,
 	"<": true, "<=": true, ">": true, ">=": true, "=": true,
+	// ℤ's 2-adic operations, the shifts and the Euclidean remainder (ADR 0082)
+	"&": true, "|": true, "⊕": true, "<<": true, ">>": true, "mod": true,
 }
 
 // Evaluate decides a closed obligation by evaluation, the third route an
@@ -2543,6 +2545,48 @@ func (e *Env) foldExact(op string, a, b *Term) (*Term, bool) {
 		} else {
 			v.Rem(x, y)
 		}
+	// THE BIT OPERATORS ARE ℤ'S (ADR 0082), 2-adic: x & y, x | y and x ⊕ y on
+	// the infinite two's complement, which math/big's And, Or and Xor compute;
+	// x << k = x·2ᵏ and x >> k = ⌊x / 2ᵏ⌋ for k ≥ 0; x mod m Euclidean for
+	// m > 0. Each is an equation of ℤ, so the fold changes no answer (ADR
+	// 0009, 0114). A negative count or modulus is an obligation, not folded;
+	// a shift past 2²⁰ bits is left to the program, as a power past 10⁶ is.
+	case "&", "|", "⊕":
+		if PlantBitsUnfolded {
+			return nil, false
+		}
+		switch op {
+		case "&":
+			v.And(x, y)
+		case "|":
+			v.Or(x, y)
+		default:
+			v.Xor(x, y)
+		}
+	case "<<", ">>":
+		if PlantBitsUnfolded || y.Sign() < 0 {
+			return nil, false
+		}
+		if op == ">>" {
+			if !y.IsInt64() || y.Int64() > 1<<20 {
+				// past every bit of x: ⌊x / 2ᵏ⌋ is 0 or −1
+				if x.Sign() < 0 {
+					v.SetInt64(-1)
+				}
+				break
+			}
+			v.Rsh(x, uint(y.Int64()))
+			break
+		}
+		if !y.IsInt64() || y.Int64() > 1<<20 {
+			return nil, false
+		}
+		v.Lsh(x, uint(y.Int64()))
+	case "mod":
+		if PlantBitsUnfolded || y.Sign() <= 0 {
+			return nil, false
+		}
+		v.Mod(x, y)
 	default:
 		return nil, false
 	}
@@ -2551,6 +2595,27 @@ func (e *Env) foldExact(op string, a, b *Term) (*Term, bool) {
 	}
 	return Numeral(v, e.Word), true
 }
+
+// foldNot is ~x on a closed integer, −x − 1, ℤ's complement (ADR 0082).
+func (e *Env) foldNot(a *Term) (*Term, bool) {
+	if e.Word == (Word{}) || PlantBitsUnfolded {
+		return nil, false
+	}
+	x, ok := closedInt(a, e.Word)
+	if !ok {
+		return nil, false
+	}
+	v := new(big.Int).Not(x)
+	if v.IsInt64() {
+		return Int(v.Int64()), true
+	}
+	return Numeral(v, e.Word), true
+}
+
+// PlantBitsUnfolded leaves ℤ's bit operators on closed integers unfolded, as
+// before: big-bits' `calc` on 3¹⁰⁰, −5⁶⁰ and −7⁵⁰ has no fact, and its claim
+// −2³⁰⁰..2³⁰⁰ is refused (TestAClaimAboveTheWordIsDecided).
+var PlantBitsUnfolded bool
 
 // Numeral is the normal form of an integer v past int64 on the word w: the
 // numeral the reader writes for its literal (bigLiteral), each of its
@@ -3587,6 +3652,16 @@ func normalizeStep(t *Term, e *Env, fuel *int) (*Term, error) {
 		// value, so folding it erased its effect. A target declaring `*` impure
 		// had `1 * 2` folded to 2 and `fn(n) { 7 }(3 * 4)` left binding 12, the
 		// call gone and its binding kept (book, the 10-06 pass's finding 3).
+		if op.Kind == KName && op.Name == "~" && e.Prim[op.Name] && (e.Pure[op.Name] || PlantFoldImpure) && len(args) == 1 {
+			a, err := normalize(args[0], e, fuel)
+			if err != nil {
+				return nil, err
+			}
+			if out, ok := e.foldNot(a); ok {
+				return out, nil
+			}
+			return &Term{Kind: KApp, Kids: []*Term{op, a}}, nil
+		}
 		if op.Kind == KName && langFoldable[op.Name] && e.Prim[op.Name] && (e.Pure[op.Name] || PlantFoldImpure) && len(args) == 2 {
 			a, err := normalize(args[0], e, fuel)
 			if err != nil {

@@ -4,37 +4,25 @@ package gauntlet
 
 import "math/big"
 
-var oroBig0, _ = new(big.Int).SetString("1606938044258990275541962092341162602522202993", 10)
+var oroBig0, _ = new(big.Int).SetString("1606938044258990275541962092341162602522202993782792835301375", 10)
+var oroBig1, _ = new(big.Int).SetString("1606938044258990275541962092341162602522202993782792835301376", 10)
+var oroBig2, _ = new(big.Int).SetString("-1606938044258990275541962092341162602522202993782792835301376", 10)
 
 func GenCalc(v0 int) *big.Int {
-	v19 := (big.NewInt(int64(1000000000000000)))
-	v20 := (new(big.Int).Mul(oroBig0, v19))
-	v22 := (func(oroZ *big.Int, oroK int) *big.Int { if oroZ.BitLen() > oroK { panic("bignum overflow: the declared range is too small") }; return oroZ }(v20, 201))
-	v24 := (big.NewInt(int64(782792835301376)))
-	v25 := (new(big.Int).Add(v22, v24))
-	v27 := (func(oroZ *big.Int, oroK int) *big.Int { if oroZ.BitLen() > oroK { panic("bignum overflow: the declared range is too small") }; return oroZ }(v25, 201))
-	v29 := (big.NewInt(int64(0)))
-	v30 := (new(big.Int).Sub(v29, v27))
-	v32 := (func(oroZ *big.Int, oroK int) *big.Int { if oroZ.BitLen() > oroK { panic("bignum overflow: the declared range is too small") }; return oroZ }(v30, 201))
-	v34 := (v0 == 0)
-	var v35 *big.Int
-	if v34 {
-		v38 := (big.NewInt(int64(0)))
-		v35 = v38
+	v25 := (v0 == 0)
+	var v26 *big.Int
+	if v25 {
+		v29 := (big.NewInt(int64(0)))
+		v26 = v29
 	} else {
-		v41 := (v0 == 1)
-		if v41 {
-			v44 := (big.NewInt(int64(1)))
-			v45 := (new(big.Int).Sub(v27, v44))
-			v47 := (func(oroZ *big.Int, oroK int) *big.Int { if oroZ.BitLen() > oroK { panic("bignum overflow: the declared range is too small") }; return oroZ }(v45, 201))
-			v35 = v47
+		v32 := (v0 == 1)
+		if v32 {
+			v26 = new(big.Int).Set(oroBig0)
 		} else {
-			v35 = v27
+			v26 = new(big.Int).Set(oroBig1)
 		}
 	}
-	v49 := (new(big.Int).Sub(v32, v35))
-	v51 := (func(oroZ *big.Int, oroK int) *big.Int { if oroZ.BitLen() > oroK { panic("bignum overflow: the declared range is too small") }; return oroZ }(v49, 201))
-	v53 := (func(oroZ *big.Int, oroK int) *big.Int { if oroZ.BitLen() > oroK { panic("bignum overflow: the declared range is too small") }; return oroZ }(v51, 201))
-	return v53
+	v37 := (new(big.Int).Sub(oroBig2, v26))
+	return v37
 }
 

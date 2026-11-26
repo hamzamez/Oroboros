@@ -39,12 +39,19 @@ func TestASignedSumIsTheGroupCompletions(t *testing.T) {
 // AN UNBOUNDED DIFFERENCE IS K(ℕ*)'s (ADR 0099): on windows, with ℤ as the set,
 // 3^200 − 7^90 is a numeral of any length, and prints Python's. THE PLANTED
 // FAULT takes the library's sum for the difference, and must print another.
+// The operands are opaque, z a loop's 0: closed, the difference is a point the
+// decision computes exactly since ADR 0179, and the library would not run.
 func TestAnUnboundedDifferenceIsTheNumeralsOfAnyLength(t *testing.T) {
 	const src = "use win/print\n" +
-		"fn calc(n ∈ 0..1) (Int) { if n == 0 { 3^200 - 7^90 } else { 0 - 7^90 - 3^200 } }\n" +
+		"fn calc(n ∈ 0..1, z ∈ 0..1) (Int) {\n" +
+		"    a = 3^200 + z\n" +
+		"    b = 7^90 + z\n" +
+		"    if n == 0 { a - b } else { 0 - b - a }\n}\n" +
 		"export fn main() {\n" +
-		"    print.print_str(decimal(calc(0)))\n" +
-		"    print.print_str(decimal(calc(1)))\n}\n"
+		"    loop i = 0 {\n" +
+		"        i < 2 -> { print.print_str(decimal(calc(i, i - i))); again(i + 1) }\n" +
+		"        else -> ()\n" +
+		"    }\n}\n"
 	want := "265613988875874769327330844441458582469893325939849349897520956915807512043087616622264459016752 " +
 		"-265613988875874769350231799630100671188573579366939642051628966562377469759516749366504939071250"
 	out, err := buildAndRun(t, src, "windows", "")
@@ -84,6 +91,15 @@ func TestAQuotientByANumeralIsAlgorithmDs(t *testing.T) {
 	if err != nil || strings.Join(strings.Fields(out), " ") != want {
 		t.Errorf("Algorithm D on windows: %q, %v; want %s", out, err, want)
 	}
+	// y = 3.1·10⁵⁷ + z is not 0, which `/` owes: its exact form is past the
+	// linear fragment's int64, so the fragment holds its weakening, y ≥ 2⁶³ − 1
+	// (assumeBigOffset, ADR 0179); without it the division is refused
+	emit.PlantBigOffsetDropped = true
+	_, err = buildAndRunNoExec(t, src, "windows")
+	emit.PlantBigOffsetDropped = false
+	if err == nil || !strings.Contains(err.Error(), "!(y == 0)") {
+		t.Errorf("with no weakening of y, its division should be refused: %v", err)
+	}
 	emit.PlantNoAddBack = true
 	defer func() { emit.PlantNoAddBack = false }()
 	out, err = buildAndRun(t, src, "windows", "")
@@ -93,14 +109,17 @@ func TestAQuotientByANumeralIsAlgorithmDs(t *testing.T) {
 }
 
 // A BOUNDED QUOTIENT MOVES TO THE NUMERALS OF ANY LENGTH (ADR 0099, R3c): on
-// windows, which has no bignum, a program in 0..2^300 that divides by a big
-// value is beyond the fixed limbs, and K(ℕ*) takes it whole, its one set
-// enforced by sign and bit length: the quotients print Python's numerals, and
-// a value past 2^300 crashes with the bound's reason. THE PLANTED FAULT keeps
-// the program on the fixed limbs, where it must be refused.
+// windows, which has no bignum, a program in 0..2^460 that divides by a big
+// value is beyond the fixed limbs, and K(ℕ*) takes it whole: the quotients
+// print Python's numerals. Its claim is decided at the definition (ADR 0179):
+// 3³⁶⁰ / 7⁴⁰ has 459 bits, so 0..2^460 holds, where the case first claimed
+// 0..2^300, false at n = 2, and relied on the run-time check's crash. Under
+// the old rule that claim is refused now (cmd/build's
+// TestAClaimAboveTheWordIsDecided covers the rule). THE PLANTED FAULT keeps the
+// program on the fixed limbs, where it must not run.
 func TestABoundedQuotientMovesToTheNumeralsOfAnyLength(t *testing.T) {
 	const src = "use win/print\n" +
-		"fn calc(n ∈ 0..2) (0..2^300) {\n" +
+		"fn calc(n ∈ 0..2) (0..2^460) {\n" +
 		"    a = 3^180\n" +
 		"    b = 7^40 + n\n" +
 		"    if n == 2 { a * a / b } else { a / b + a % b }\n}\n" +
@@ -109,15 +128,19 @@ func TestABoundedQuotientMovesToTheNumeralsOfAnyLength(t *testing.T) {
 		"    print.print_str(decimal(calc(1)))\n" +
 		"    print.print_str(decimal(calc(2)))\n}\n"
 	want := "11964767091463786734584556628644403953403431640331601 " +
-		"11964767091463786734582602581825694949127182091174155"
-	out, built, err := buildAndCrash(t, src)
-	if !built || err == nil || !strings.HasPrefix(strings.Join(strings.Fields(out), " "), want) ||
-		!strings.Contains(out, "the declared range is too small") {
-		t.Errorf("a bounded quotient on windows: %q, built %v, %v; want %s, then the bound's crash", out, built, err, want)
+		"11964767091463786734582602581825694949127182091174155 " +
+		"911444227014165413108911169253664278574575681004616403909795251904164104773714505631712260392445266208660746134844992344224483943039240123"
+	out, err := buildAndRun(t, src, "windows", "")
+	if err != nil || strings.Join(strings.Fields(out), " ") != want {
+		t.Errorf("a bounded quotient on windows: %q, %v; want %s", out, err, want)
+	}
+	if _, err := buildAndRunNoExec(t, strings.Replace(src, "(0..2^460)", "(0..2^300)", 1), "windows"); err == nil ||
+		!strings.Contains(err.Error(), "does not establish") {
+		t.Errorf("the claim 0..2^300, false at n = 2, should be refused at the definition: %v", err)
 	}
 	ir.PlantNoNatFallback = true
 	defer func() { ir.PlantNoNatFallback = false }()
-	if out, built, _ := buildAndCrash(t, src); built && strings.HasPrefix(strings.Join(strings.Fields(out), " "), want) {
+	if out, built, _ := buildAndCrash(t, src); built && strings.Join(strings.Fields(out), " ") == want {
 		t.Errorf("kept on the fixed limbs, the quotient still runs: the witness cannot fail")
 	}
 }

@@ -685,11 +685,11 @@ export fn sum_to(n ∈ 0..2^40) (Int) {
 The end takes the two words apart into three pieces of 32 bits and puts them together as an
 integer, `h·2⁶⁴ + m·2³² + l`, which is the same number written in base 2³².
 
-It does not work for products:
+It works for products too, by an argument of its own. Claim more than is true, and see it:
 
 <!-- file docs/book/code/loop/no-fact.oro -->
 ```go
-export fn fact(n ∈ 0..20) (-2^63..2^63-1) {
+export fn fact(n ∈ 0..21) (-2^63..2^63-1) {
     loop i = 1, p = 1 {
         i <= n -> again(i + 1, p * i)
         else -> p
@@ -699,24 +699,20 @@ export fn fact(n ∈ 0..20) (-2^63..2^63-1) {
 
 <!-- gen go docs/book/code/loop/no-fact.oro -->
 ```
-gen: fact: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [1, +inf]
+gen: fact: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [1, 51090942171709440000]
 ```
 
-20 factorial is 2432902008176640000, which fits Go's word with a little to spare, and 21
-factorial does not. You know that because you can multiply twenty numbers. The compiler's
-method is to reason about one trip round and how values change across it, and "multiplied by
-at most 20, at most 20 times" gives 20²⁰, far past the word. It cannot see that the factors
-are 1, 2, 3, … and not 20 every time.
-
-There are two honest ways out, and they mean different things.
-
-**Say the bound in the loop.** If you know `p` never needs to pass a certain size, test it:
+21 factorial is 51090942171709440000, past Go's word, and the refusal names it. The compiler
+counts the trips: `i` starts at 1, rises by one each time round and must stay at most `n`, so the
+loop goes round at most 21 times. Each time round `p` is multiplied by `i`, which on the k-th trip
+is at most k. So `p` is at most 1 · 2 · … · 21, and that product is computed exactly. With `n` at
+most 20 the same product is 20!, 2432902008176640000, which fits with a little to spare:
 
 <!-- file docs/book/code/loop/fact.oro -->
 ```go
-export fn fact(n ∈ 0..20) (Int) {
+export fn fact(n ∈ 0..20) (-2^63..2^63-1) {
     loop i = 1, p = 1 {
-        i <= n && p <= 4 * 10^17 -> again(i + 1, p * i)
+        i <= n -> again(i + 1, p * i)
         else -> p
     }
 }
@@ -730,11 +726,10 @@ func LoopFact(v0 int) int {
     var v12 int = 1
     var v13 int = 1
     for ; ; v12 = (v12 + 1) {
-        v15 := (v12 <= v0)
-        v16 := (v15 && (v13 <= 400000000000000000))
-        if v16 {
-            v29 := (v13 * v12)
-            v13 = v29
+        v14 := (v12 <= v0)
+        if v14 {
+            v19 := (v13 * v12)
+            v13 = v19
             continue
         }
         break
@@ -743,19 +738,11 @@ func LoopFact(v0 int) int {
 }
 ```
 
-Now inside the arm `p` is at most 4 × 10¹⁷ and `i` at most 20, so `p * i` is at most 8 × 10¹⁸,
-inside the word. The test is real: it is in the Go, and it runs. For `n` up to 20 it is never
-false (19 factorial is about 1.2 × 10¹⁷), so the answers are right. It is a guard you are sure
-of, written where the compiler can lean on it. That is what `b <= 4 * 10^18` was doing in
-`fib`, and `d > 10^6` in `smallest_divisor`.
-
-Be honest with yourself about such a guard. If it *could* be false, the loop stops early and
-returns a wrong answer without a word. Writing it is a claim that it cannot, and the claim is
-yours.
-
-(Chapter 17 has the other tool: a loop may state an *invariant*, which the compiler proves
-and which never runs. It is for statements about sums. This one is about a product, and
-stays a guard.)
+The function is the loop as written, and `p * i` is a machine multiplication, proven not to
+overflow. Where a step's size is not counted like this, a bound you are sure of can be written
+into the loop as a guard, as `fib`'s `b <= 4 * 10^18` and `smallest_divisor`'s `d > 10^6` were. Be
+honest with yourself about such a guard. If it *could* be false, the loop stops early and returns
+a wrong answer without a word. Writing it is a claim that it cannot, and the claim is yours.
 
 **Or leave the word.** Chapter 7's other answer: claim `Int`, or a result that does not fit,
 and the value is held with as many digits as it needs.
@@ -766,7 +753,7 @@ use io
 
 fn fact(n ∈ 0..20) (Int) {
     loop i = 1, p = 1 {
-        i <= n && p <= 4 * 10^17 -> again(i + 1, p * i)
+        i <= n -> again(i + 1, p * i)
         else -> p
     }
 }
@@ -977,7 +964,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/loop/ones.oro -->
 ```
-note: loop-main: 60 operation(s) in arbitrary precision
+note: loop-main: 4 operation(s) in arbitrary precision
 note: loop-main: 2 of 2 integer operations bounded; 0 of 2 loop(s) proven terminating
 …
 ```

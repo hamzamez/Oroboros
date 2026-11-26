@@ -16,60 +16,57 @@ func GenRun(v0 int) string {
 		}
 		v22 := (big.NewInt(int64(v16)))
 		v23 := (v15.Mul(v15, v22))
-		v25 := (func(oroZ *big.Int, oroK int) *big.Int { if oroZ.Sign() < 0 || oroZ.BitLen() > oroK { panic("bignum overflow: the declared range is too small") }; return oroZ }(v23, 201))
-		v15 = v25
+		v15 = v23
 		continue
 	}
-	v29 := (func(oroZ *big.Int, oroK int) *big.Int { if oroZ.Sign() < 0 || oroZ.BitLen() > oroK { panic("bignum overflow: the declared range is too small") }; return oroZ }(v15, 201))
-	v31 := (big.NewInt(int64(0)))
-	v32 := (v29.Cmp(v31) == 0)
-	if v32 {
+	v27 := (big.NewInt(int64(0)))
+	v28 := (v15.Cmp(v27) == 0)
+	if v28 {
 		return "0"
 	}
-	var v37 string = ""
-	v38 := v29
-	var v39 int = 0
-	for ; ; v39 = (v39 + 1) {
-		v41 := (big.NewInt(int64(0)))
-		v42 := (v38.Cmp(v41) == 0)
-		if v42 {
+	var v33 string = ""
+	v34 := v15
+	var v35 int = 0
+	for ; ; v35 = (v35 + 1) {
+		v37 := (big.NewInt(int64(0)))
+		v38 := (v34.Cmp(v37) == 0)
+		if v38 {
 			break
 		}
-		v44 := (v39 >= 32)
-		if v44 {
+		v40 := (v35 >= 32)
+		if v40 {
 			break
 		}
-		v48 := (big.NewInt(int64(100000000)))
-		v49 := (new(big.Int).Quo(v38, v48))
-		v51 := (func(oroZ *big.Int, oroK int) *big.Int { if oroZ.Sign() < 0 || oroZ.BitLen() > oroK { panic("bignum overflow: the declared range is too small") }; return oroZ }(v49, 201))
-		v53 := (big.NewInt(int64(0)))
-		v54 := (v51.Cmp(v53) > 0)
-		v58 := (int(new(big.Int).Rem(v38, big.NewInt(int64(100000000))).Int64()))
-		var v60 string = ""
-		var v61 int = 0
-		var v62 int = v58
-		for ; ; v61 = (v61 + 1) {
-			v64 := (v61 >= 8)
-			if v64 {
+		v44 := (big.NewInt(int64(100000000)))
+		v45 := (new(big.Int).Quo(v34, v44))
+		v47 := (big.NewInt(int64(0)))
+		v48 := (v45.Cmp(v47) > 0)
+		v52 := (int(new(big.Int).Rem(v34, big.NewInt(int64(100000000))).Int64()))
+		var v54 string = ""
+		var v55 int = 0
+		var v56 int = v52
+		for ; ; v55 = (v55 + 1) {
+			v58 := (v55 >= 8)
+			if v58 {
 				break
 			}
-			v69 := (!v54)
-			v72 := (v69 && ((v62 == 0) && (v61 > 0)))
-			if v72 {
+			v63 := (!v48)
+			v66 := (v63 && ((v56 == 0) && (v55 > 0)))
+			if v66 {
 				break
 			}
-			v85 := (v62 % 10)
-			v86 := (48 + v85)
-			v87 := (string(rune(v86)))
-			v88 := (v87 + v60)
-			v92 := (v62 / 10)
-			v60, v62 = v88, v92
+			v79 := (v56 % 10)
+			v80 := (48 + v79)
+			v81 := (string(rune(v80)))
+			v82 := (v81 + v54)
+			v86 := (v56 / 10)
+			v54, v56 = v82, v86
 			continue
 		}
-		v93 := (v60 + v37)
-		v37, v38 = v93, v51
+		v87 := (v54 + v33)
+		v33, v34 = v87, v45
 		continue
 	}
-	return v37
+	return v33
 }
 

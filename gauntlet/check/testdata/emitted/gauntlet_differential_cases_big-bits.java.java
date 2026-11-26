@@ -52,89 +52,86 @@ public final class gauntlet_differential_cases_big-bits.java {
 										final boolean v82 = (v0 == 8);
 										if (v82) {
 											final java.math.BigInteger v85 = (oroBig0.shiftLeft((int) Math.min(77, 2147483647L)));
-											final java.math.BigInteger v87 = (((java.util.function.BiFunction<java.math.BigInteger,Long,java.math.BigInteger>)((oro$z, oro$k) -> { if (oro$z.bitLength() > oro$k || (oro$z.signum() < 0 && oro$z.bitLength() == oro$k && oro$z.getLowestSetBit() == oro$k)) throw new ArithmeticException("bignum overflow: the declared range is too small"); return oro$z; })).apply(v85, (long)(301)));
-											v42 = v87;
+											v42 = v85;
 										} else {
-											final boolean v90 = (v0 == 9);
-											if (v90) {
-												final java.math.BigInteger v93 = (oroBig1.shiftLeft((int) Math.min(77, 2147483647L)));
-												final java.math.BigInteger v95 = (((java.util.function.BiFunction<java.math.BigInteger,Long,java.math.BigInteger>)((oro$z, oro$k) -> { if (oro$z.bitLength() > oro$k || (oro$z.signum() < 0 && oro$z.bitLength() == oro$k && oro$z.getLowestSetBit() == oro$k)) throw new ArithmeticException("bignum overflow: the declared range is too small"); return oro$z; })).apply(v93, (long)(301)));
-												v42 = v95;
+											final boolean v88 = (v0 == 9);
+											if (v88) {
+												final java.math.BigInteger v91 = (oroBig1.shiftLeft((int) Math.min(77, 2147483647L)));
+												v42 = v91;
 											} else {
-												final boolean v98 = (v0 == 10);
-												if (v98) {
-													final java.math.BigInteger v101 = (oroBig0.shiftRight((int) Math.min(70, 2147483647L)));
-													v42 = v101;
+												final boolean v94 = (v0 == 10);
+												if (v94) {
+													final java.math.BigInteger v97 = (oroBig0.shiftRight((int) Math.min(70, 2147483647L)));
+													v42 = v97;
 												} else {
-													final boolean v104 = (v0 == 11);
-													if (v104) {
-														final java.math.BigInteger v107 = (oroBig1.shiftRight((int) Math.min(70, 2147483647L)));
-														v42 = v107;
+													final boolean v100 = (v0 == 11);
+													if (v100) {
+														final java.math.BigInteger v103 = (oroBig1.shiftRight((int) Math.min(70, 2147483647L)));
+														v42 = v103;
 													} else {
-														final boolean v110 = (v0 == 12);
-														if (v110) {
-															final java.math.BigInteger v113 = (oroBig1.shiftRight((int) Math.min(1000, 2147483647L)));
-															final long v114 = (v113.longValue());
-															final java.math.BigInteger v115 = (java.math.BigInteger.valueOf(v114));
-															v42 = v115;
+														final boolean v106 = (v0 == 12);
+														if (v106) {
+															final java.math.BigInteger v109 = (oroBig1.shiftRight((int) Math.min(1000, 2147483647L)));
+															final long v110 = (v109.longValue());
+															final java.math.BigInteger v111 = (java.math.BigInteger.valueOf(v110));
+															v42 = v111;
 														} else {
-															final boolean v118 = (v0 == 13);
-															if (v118) {
-																final java.math.BigInteger v121 = (oroBig0.shiftRight((int) Math.min(1000, 2147483647L)));
-																final long v122 = (v121.longValue());
-																final java.math.BigInteger v123 = (java.math.BigInteger.valueOf(v122));
-																v42 = v123;
+															final boolean v114 = (v0 == 13);
+															if (v114) {
+																final java.math.BigInteger v117 = (oroBig0.shiftRight((int) Math.min(1000, 2147483647L)));
+																final long v118 = (v117.longValue());
+																final java.math.BigInteger v119 = (java.math.BigInteger.valueOf(v118));
+																v42 = v119;
 															} else {
-																final boolean v126 = (v0 == 14);
-																if (v126) {
-																	final java.math.BigInteger v129 = (java.math.BigInteger.valueOf(1000003));
-																	final java.math.BigInteger v130 = (oroBig1.mod(v129));
-																	final long v131 = (v130.longValue());
-																	final java.math.BigInteger v132 = (java.math.BigInteger.valueOf(v131));
-																	v42 = v132;
+																final boolean v122 = (v0 == 14);
+																if (v122) {
+																	final java.math.BigInteger v125 = (java.math.BigInteger.valueOf(1000003));
+																	final java.math.BigInteger v126 = (oroBig1.mod(v125));
+																	final long v127 = (v126.longValue());
+																	final java.math.BigInteger v128 = (java.math.BigInteger.valueOf(v127));
+																	v42 = v128;
 																} else {
-																	final boolean v135 = (v0 == 15);
-																	if (v135) {
-																		final java.math.BigInteger v137 = (oroBig1.mod(oroBig0));
-																		v42 = v137;
+																	final boolean v131 = (v0 == 15);
+																	if (v131) {
+																		final java.math.BigInteger v133 = (oroBig1.mod(oroBig0));
+																		v42 = v133;
 																	} else {
-																		final boolean v140 = (v0 == 16);
-																		if (v140) {
-																			final java.math.BigInteger v144 = (oroBig0.mod(oroBig3));
-																			v42 = v144;
+																		final boolean v136 = (v0 == 16);
+																		if (v136) {
+																			final java.math.BigInteger v140 = (oroBig0.mod(oroBig3));
+																			v42 = v140;
 																		} else {
-																			final boolean v147 = (v0 == 17);
-																			if (v147) {
-																				final java.math.BigInteger v150 = (java.math.BigInteger.valueOf(255));
-																				final java.math.BigInteger v151 = (oroBig0.and(v150));
-																				final long v152 = (v151.longValue());
-																				final java.math.BigInteger v153 = (java.math.BigInteger.valueOf(v152));
-																				v42 = v153;
+																			final boolean v143 = (v0 == 17);
+																			if (v143) {
+																				final java.math.BigInteger v146 = (java.math.BigInteger.valueOf(255));
+																				final java.math.BigInteger v147 = (oroBig0.and(v146));
+																				final long v148 = (v147.longValue());
+																				final java.math.BigInteger v149 = (java.math.BigInteger.valueOf(v148));
+																				v42 = v149;
 																			} else {
-																				final boolean v156 = (v0 == 18);
-																				if (v156) {
-																					final java.math.BigInteger v159 = (java.math.BigInteger.valueOf(65535));
-																					final java.math.BigInteger v160 = (oroBig1.and(v159));
-																					final long v161 = (v160.longValue());
-																					final java.math.BigInteger v162 = (java.math.BigInteger.valueOf(v161));
-																					v42 = v162;
+																				final boolean v152 = (v0 == 18);
+																				if (v152) {
+																					final java.math.BigInteger v155 = (java.math.BigInteger.valueOf(65535));
+																					final java.math.BigInteger v156 = (oroBig1.and(v155));
+																					final long v157 = (v156.longValue());
+																					final java.math.BigInteger v158 = (java.math.BigInteger.valueOf(v157));
+																					v42 = v158;
 																				} else {
-																					final boolean v165 = (v0 == 19);
-																					if (v165) {
-																						final java.math.BigInteger v168 = (oroBig0.shiftLeft((int) Math.min(5, 2147483647L)));
-																						final java.math.BigInteger v173 = (v168.and(oroBig4));
-																						v42 = v173;
+																					final boolean v161 = (v0 == 19);
+																					if (v161) {
+																						final java.math.BigInteger v164 = (oroBig0.shiftLeft((int) Math.min(5, 2147483647L)));
+																						final java.math.BigInteger v169 = (v164.and(oroBig4));
+																						v42 = v169;
 																					} else {
-																						final boolean v176 = (v0 == 20);
-																						if (v176) {
-																							final java.math.BigInteger v178 = (oroBig0.or(oroBig2));
-																							final java.math.BigInteger v180 = (v178.shiftRight((int) Math.min(3, 2147483647L)));
-																							v42 = v180;
+																						final boolean v172 = (v0 == 20);
+																						if (v172) {
+																							final java.math.BigInteger v174 = (oroBig0.or(oroBig2));
+																							final java.math.BigInteger v176 = (v174.shiftRight((int) Math.min(3, 2147483647L)));
+																							v42 = v176;
 																						} else {
-																							final java.math.BigInteger v182 = (oroBig1.xor(oroBig0));
-																							final java.math.BigInteger v184 = (v182.shiftLeft((int) Math.min(64, 2147483647L)));
-																							final java.math.BigInteger v186 = (((java.util.function.BiFunction<java.math.BigInteger,Long,java.math.BigInteger>)((oro$z, oro$k) -> { if (oro$z.bitLength() > oro$k || (oro$z.signum() < 0 && oro$z.bitLength() == oro$k && oro$z.getLowestSetBit() == oro$k)) throw new ArithmeticException("bignum overflow: the declared range is too small"); return oro$z; })).apply(v184, (long)(301)));
-																							v42 = v186;
+																							final java.math.BigInteger v178 = (oroBig1.xor(oroBig0));
+																							final java.math.BigInteger v180 = (v178.shiftLeft((int) Math.min(64, 2147483647L)));
+																							v42 = v180;
 																						}
 																					}
 																				}
@@ -156,8 +153,7 @@ public final class gauntlet_differential_cases_big-bits.java {
 				}
 			}
 		}
-		final java.math.BigInteger v188 = (((java.util.function.BiFunction<java.math.BigInteger,Long,java.math.BigInteger>)((oro$z, oro$k) -> { if (oro$z.bitLength() > oro$k || (oro$z.signum() < 0 && oro$z.bitLength() == oro$k && oro$z.getLowestSetBit() == oro$k)) throw new ArithmeticException("bignum overflow: the declared range is too small"); return oro$z; })).apply(v42, (long)(301)));
-		return v188;
+		return v42;
 	}
 
 }

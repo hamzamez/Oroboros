@@ -101,10 +101,12 @@ func TestAKeptNumeralIsReadByItsAbstractionFunction(t *testing.T) {
 	// reads it by K(ℕ*)'s d: LowerLimbs refuses the numeral on its limbs, and
 	// `outer` leaves them for K(ℕ*) whole, as for an operation with no
 	// instance. Read as its own limbs (PlantNumeralOnFixedLimbs), the numeral's
-	// digits gave a wrong answer
+	// digits gave a wrong answer. a depends on n: as a constant, 3^100 & … and
+	// 3^100 >> 7 are points since the decision is exact past 2¹⁹⁰ (ADR 0179),
+	// and no numeral is read at run time
 	const outer = "use win/print\n\n" +
 		"fn calc(n ∈ 0..1) (0..2^300) {\n" +
-		"    a = 3^100\n" +
+		"    a = 3^100 + n\n" +
 		"    case {\n" +
 		"        n == 0 -> a & (2^200 - 1)\n" +
 		"        else -> a >> 7\n" +
@@ -125,6 +127,14 @@ func TestAKeptNumeralIsReadByItsAbstractionFunction(t *testing.T) {
 	}
 	if !keptHere("calc") || !keptHere("outer") {
 		t.Errorf("calc and outer are not both kept: %v", ir.LastKept())
+	}
+	// calc's declared set is its kept post (ADR 0179): without it the call is
+	// [−∞, +∞] and outer's claim, decided at its definition, does not hold kept
+	ir.PlantKeptRangeDropped = true
+	_, _ = runOnMayFail(t, outer, "windows")
+	ir.PlantKeptRangeDropped = false
+	if keptHere("outer") {
+		t.Error("with calc's range out of its post, outer is still kept: the witness cannot fail")
 	}
 	ir.PlantNumeralOnFixedLimbs = true
 	got, err = runOnMayFail(t, outer, "windows")

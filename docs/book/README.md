@@ -506,8 +506,9 @@ Chapter 13, `loop` (2026-11-16), found five, none fixed, each avoided in the cha
     that runs (§13.7's `p <= 4 * 10^17`), which is CLAUDE.md's "a clamp in a program is a
     missing proof", taught as the tool there is. **Fixed** 2026-11-16
     ([invariant-2026-11-16](../../gauntlet/results/invariant-2026-11-16.md)): `invariant I` is read
-    and decided by Hoare's rule. §13.7's bound stays a guard, because p · i ≤ N does not follow
-    from p ≤ N: the invariant that carries it is p = (i − 1)!, outside the linear fragment.
+    and decided by Hoare's rule. §13.7's bound stayed a guard, because p · i ≤ N does not follow
+    from p ≤ N: the invariant that carries it is p = (i − 1)!, outside the linear fragment;
+    since ADR 0179 the product is bounded without it (item 63).
 61. **A `case` on a loop's variant result must have arms of one type**, where the same `case`
     on a function's variant result need not: `'some(r) -> io.print_int(r); 'none ->
     io.print_line("no")` is accepted after `digit_of` (chapter 11's `maybe.oro`, where
@@ -520,7 +521,11 @@ Chapter 13, `loop` (2026-11-16), found five, none fixed, each avoided in the cha
 63. **The compiler's method for a product is the product of the bounds**, 20²⁰ for `fact(20)`,
     so `p * i` over `n ∈ 0..20` is refused though 20! fits. Not a defect (the result is a claim
     the analysis cannot make), and the chapter says so; recorded because the natural first
-    loop after a sum is a product, and the reader meets the refusal on page two.
+    loop after a sum is a product, and the reader meets the refusal on page two. **Fixed**
+    2026-11-26 (ADR 0179, [claimabove](../../gauntlet/results/claimabove-2026-11-26.md)): a
+    product along a loop is bounded by Theorem 3, the exact product of an arithmetic progression
+    where the factor is a counter, so `fact(n ∈ 0..20)` in the word is proven and 0..21 refused
+    with 21! as its bound; §13.7 rewritten, its guard gone.
 
 Teaching: termination is reported and not required (*n of m loop(s) proven terminating*), and
 the chapter shows a stuck loop compiling with *0 of 1* beside the halting problem. A loop of

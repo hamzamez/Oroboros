@@ -452,7 +452,11 @@ func CheckEnsures(tg *emit.Target, f *Func, sig *core.Sig) error {
 			"discharged or the program is refused (refinements.md §3a)", core.ShowTerm(ens))
 	}
 	if r, ok := resultWithin(tg, f, 0, lo, hi); !ok {
-		if !signAtRunTime(tg, sig, r) {
+		// A CLAIM IS DECIDED HERE OR REFUSED, past the word as inside it (ADR
+		// 0179): the run-time check this left to ADR 0029 tested the program's
+		// one set by sign and bit length, not the claim, and where the result
+		// was inlined it tested nothing (`(0..2^80)` returned 2⁸²)
+		if !PlantClaimAtRunTime || !signAtRunTime(tg, sig, r) {
 			return fmt.Errorf("the body does not establish %s; its result is %s", core.ShowTerm(ens), termShow(r))
 		}
 		// The range's sign end is ADR 0029's at run time; what the author
@@ -486,6 +490,11 @@ func signAtRunTime(tg *emit.Target, sig *core.Sig, r iv) bool {
 	}
 	return plantSignFault || !r.within(ei(tg.Word.Lo), ei(tg.Word.Hi))
 }
+
+// PlantClaimAtRunTime leaves a bounded claim above the word that the facts do
+// not establish to the run time, as before ADR 0179: `(0..2^80)` over n · n,
+// n ∈ Nat, compiles again (TestAClaimAboveTheWordIsDecided).
+var PlantClaimAtRunTime bool
 
 // plantSignFault: the run time taken to check a value the facts keep in the
 // word, where no check runs, so `(0..2^100)` returned −5.

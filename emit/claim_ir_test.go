@@ -116,12 +116,12 @@ func TestAResultClaimIsAnObligation(t *testing.T) {
 	// THE CONTRACT IS P ⟹ Q: the `where` is assumed where the claim is decided.
 	accepted("under its where", "fn half(x ∈ Int) (0..50) where 0 <= x && x <= 100 { x / 2 }"+main)
 	refused("without it", "fn half(x ∈ Int) (0..50) { x / 2 }"+main, "does not establish")
-	// A RESULT IN THE UNSIGNED WORD, which the reader makes no postcondition
-	// of (its ends are past int64), is decided on a target that holds it in a
-	// word: U, on Go.
+	// A RESULT IN THE UNSIGNED WORD, whose ends past int64 the reader makes a
+	// postcondition of since ADR 0179 (a claim's every end), is decided as any
+	// claim: on Go, U holds it in a word.
 	accepted("unsigned", "fn near(n ∈ 0..100) (0..2^64-1) { (2^64-1) - n }"+main)
 	refused("unsigned, false", "fn near(n ∈ 0..100) (0..2^64-100) { (2^64-1) - n }"+main,
-		"its result is in 0..18446744073709551516")
+		"result <= 18446744073709551516")
 	// A TABLE'S READ IS APPLICATION: a claimed table parameter's elements are
 	// in its set, and its read is no function's application.
 	accepted("a table's read", "fn first(a ∈ Array(0..5)) (0..5) { if len(a) > 0 { a[0] } else { 0 } }"+main)

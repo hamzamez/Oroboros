@@ -19,14 +19,16 @@ const s64 = "-2^63..2^63-1"
 //     (core.AscribedSet): PlantZAscribedAsWord leaves it the word's spelling,
 //     and Go refuses the sum, where windows accepted it. A helper asks with a
 //     set above the word, `(-2^64..2^64)`, on every target; its `(Int)` is a
-//     claim and no demand (finding 116).
+//     claim and no demand (finding 116). The helper's parameters are words:
+//     its claim is decided at the definition since ADR 0179, and over `Int`
+//     arguments a + b passes 2^64, a false claim the old rule never decided.
 func TestIntIsAConsentOnEveryTarget(t *testing.T) {
 	// THE WORDS' AND E'S OWN RULE, as -words decides it: past them a value
 	// is ℤ's under ADR 0150, and this witness is about the readings
 	ir.WordsOnly = true
 	defer func() { ir.WordsOnly = false }()
 	binder := "export fn mid(lo ∈ " + s64 + ", hi ∈ " + s64 + ") (" + s64 + ") {\n    sum ∈ Int = lo + hi\n    sum / 2\n}\n"
-	helper := "fn add(a ∈ Int, b ∈ Int) (-2^64..2^64) { a + b }\n\nexport fn mid(lo ∈ " + s64 + ", hi ∈ " + s64 + ") (" + s64 + ") { add(lo, hi) / 2 }\n"
+	helper := "fn add(a ∈ " + s64 + ", b ∈ " + s64 + ") (-2^64..2^64) { a + b }\n\nexport fn mid(lo ∈ " + s64 + ", hi ∈ " + s64 + ") (" + s64 + ") { add(lo, hi) / 2 }\n"
 	for what, src := range map[string]string{"a binder": binder, "a helper": helper} {
 		for _, tg := range []string{"go", "java", "js", "windows"} {
 			if _, err := surfaceGen(t, tg, map[string]string{"p.oro": src}); err != nil {

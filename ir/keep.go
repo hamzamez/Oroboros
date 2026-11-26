@@ -833,11 +833,23 @@ func derivePost(tg *emit.Target, sig *core.Sig, nf *core.Term, f *Func, k int) k
 		one = 0
 	}
 	out := keptPost{names: append([]string(nil), nf.Params...), core: emit.Proven(cands, holds, comps, one)}
+	// THE DECLARED RESULT SET IS THE TRIPLE'S POST TOO: decided at the
+	// definition, every end of it (ADR 0072, 0179), so a call assumes it. A
+	// kept function's primitive carries its representation's type, and a call
+	// of `calc ∈ … → 0..2^300` read [−∞, +∞] where the theorem gave 0..2^300
+	if comps == 1 && sig != nil && sig.ResultRange != nil && !PlantKeptRangeDropped {
+		out.core = conjoin(out.core, sig.ResultRange)
+	}
 	if k > 0 && len(f.Results) == 1 {
 		out.ir = emit.Proven(cands, holds, comps, k)
 	}
 	return out
 }
+
+// PlantKeptRangeDropped leaves a kept definition's declared result set out of
+// its post: a caller then reads the call as [−∞, +∞], and `outer` over a kept
+// `calc` in 0..2^300 is not kept (TestAKeptNumeralIsReadByItsAbstractionFunction).
+var PlantKeptRangeDropped bool
 
 // PlantNotInPlace accepts a kept definition's handed-back buffer without asking
 // whether it is the parameter's own storage: TestALentBufferIsWrittenInPlace

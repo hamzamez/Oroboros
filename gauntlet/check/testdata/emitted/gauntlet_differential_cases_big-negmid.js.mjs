@@ -2,7 +2,6 @@
 
 export function genCalc(v0) {
 	const v13 = ((1000000000000000000000000000000n * (BigInt(v0))));
-	const v20 = ((function(oroZ, oroK){ if ((oroZ >> BigInt(oroK)) !== 0n) throw new Error("bignum overflow: the declared range is too small"); return oroZ; })(((((5000000000000000000000000000000n - v13)) + v13)), 201));
-	return v20;
+	return ((((5000000000000000000000000000000n - v13)) + v13));
 }
 

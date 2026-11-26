@@ -31,7 +31,6 @@ export function genCalc(v0) {
 			}
 		}
 	}
-	const v95 = ((function(oroZ, oroK){ if (((oroZ < 0n ? -oroZ : oroZ) >> BigInt(oroK)) !== 0n) throw new Error("bignum overflow: the declared range is too small"); return oroZ; })(v38, 201));
-	return v95;
+	return v38;
 }
 

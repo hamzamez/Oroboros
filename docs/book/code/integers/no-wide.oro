@@ -1,0 +1,5 @@
+use io
+
+fn square(n ∈ Nat) (0..2^80) { n * n }
+
+export fn main() { io.print_line(decimal(square(2^41))) }

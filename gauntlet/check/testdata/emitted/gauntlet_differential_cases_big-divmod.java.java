@@ -13,39 +13,34 @@ public final class gauntlet_differential_cases_big-divmod.java {
 			}
 			final java.math.BigInteger v21 = (java.math.BigInteger.valueOf(999983));
 			final java.math.BigInteger v22 = (v14.multiply(v21));
-			final java.math.BigInteger v24 = (((java.util.function.BiFunction<java.math.BigInteger,Long,java.math.BigInteger>)((oro$z, oro$k) -> { if (oro$z.signum() < 0 || oro$z.bitLength() > oro$k) throw new ArithmeticException("bignum overflow: the declared range is too small"); return oro$z; })).apply(v22, (long)(201)));
-			v14 = v24;
+			v14 = v22;
 			continue;
 		}
-		final java.math.BigInteger v28 = (((java.util.function.BiFunction<java.math.BigInteger,Long,java.math.BigInteger>)((oro$z, oro$k) -> { if (oro$z.signum() < 0 || oro$z.bitLength() > oro$k) throw new ArithmeticException("bignum overflow: the declared range is too small"); return oro$z; })).apply(v14, (long)(201)));
-		final java.math.BigInteger v30 = (java.math.BigInteger.valueOf(100000000));
-		final java.math.BigInteger v31 = (v28.divide(v30));
-		final java.math.BigInteger v33 = (((java.util.function.BiFunction<java.math.BigInteger,Long,java.math.BigInteger>)((oro$z, oro$k) -> { if (oro$z.signum() < 0 || oro$z.bitLength() > oro$k) throw new ArithmeticException("bignum overflow: the declared range is too small"); return oro$z; })).apply(v31, (long)(201)));
-		final int v35 = (int) (v33.remainder(java.math.BigInteger.valueOf(100000000)).longValue());
-		final java.math.BigInteger v37 = (java.math.BigInteger.valueOf(11));
-		java.math.BigInteger v40 = v37;
-		int v41 = 0;
-		for (;; v41 = (v41 + 1)) {
-			final boolean v43 = (v41 >= 6);
-			if (v43) {
+		final java.math.BigInteger v26 = (java.math.BigInteger.valueOf(100000000));
+		final java.math.BigInteger v27 = (v14.divide(v26));
+		final int v29 = (int) (v27.remainder(java.math.BigInteger.valueOf(100000000)).longValue());
+		final java.math.BigInteger v31 = (java.math.BigInteger.valueOf(11));
+		java.math.BigInteger v34 = v31;
+		int v35 = 0;
+		for (;; v35 = (v35 + 1)) {
+			final boolean v37 = (v35 >= 6);
+			if (v37) {
 				break;
 			}
-			final java.math.BigInteger v47 = (java.math.BigInteger.valueOf(999983));
-			final java.math.BigInteger v48 = (v40.multiply(v47));
-			final java.math.BigInteger v50 = (((java.util.function.BiFunction<java.math.BigInteger,Long,java.math.BigInteger>)((oro$z, oro$k) -> { if (oro$z.signum() < 0 || oro$z.bitLength() > oro$k) throw new ArithmeticException("bignum overflow: the declared range is too small"); return oro$z; })).apply(v48, (long)(201)));
-			v40 = v50;
+			final java.math.BigInteger v41 = (java.math.BigInteger.valueOf(999983));
+			final java.math.BigInteger v42 = (v34.multiply(v41));
+			v34 = v42;
 			continue;
 		}
-		final java.math.BigInteger v54 = (((java.util.function.BiFunction<java.math.BigInteger,Long,java.math.BigInteger>)((oro$z, oro$k) -> { if (oro$z.signum() < 0 || oro$z.bitLength() > oro$k) throw new ArithmeticException("bignum overflow: the declared range is too small"); return oro$z; })).apply(v40, (long)(201)));
-		final boolean v55 = (v28.compareTo(v54) > 0);
-		long v56 = 0;
-		if (v55) {
-			v56 = 1000000000000L;
+		final boolean v45 = (v14.compareTo(v34) > 0);
+		long v46 = 0;
+		if (v45) {
+			v46 = 1000000000000L;
 		} else {
-			v56 = 0;
+			v46 = 0;
 		}
-		final long v59 = (v35 + v56);
-		return v59;
+		final long v49 = (v29 + v46);
+		return v49;
 	}
 
 }

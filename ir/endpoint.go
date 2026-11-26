@@ -25,35 +25,54 @@ import (
 // (|v| < 2¹⁹⁰ in a 192-bit word) mean the sum of two ends and the negation of
 // one never overflow the REPRESENTATION, so each operation only decides
 // whether its result is still an end.
+//
+// AND PAST E THE END IS EXACT (ADR 0179): an integer of any size, its digits in
+// x, the three words zero. A claim above the word is decided on these facts,
+// so an end past 2¹⁹⁰ replaced by ∞ left a true claim refused: `sq`'s
+// c·(c + n), c ≈ 2⁹⁷, is about 2¹⁹³, and 3¹⁰⁰ << 77 about 2²³⁶. The digits are
+// a string so that an end is a value Go compares with ==, as a loop's
+// fixpoint test does (iv.norm). Only an end past 2^(2²⁰) is still replaced by
+// ∞ (sound, γ grows), so a chain of squarings in a loop's first rounds, before
+// its widening, cannot fill memory.
 type ep struct {
 	h    int64
 	m, l uint64
+	x    string // the exact value where |v| ≥ 2¹⁹⁰, decimal; "" otherwise
 }
+
+// endCap is 2^(2²⁰) in bits: an end at least that large is ∞.
+const endCap = 1 << 20
 
 // ei is an int64 as an end.
 func ei(v int64) ep {
 	if v < 0 {
-		return ep{-1, math.MaxUint64, uint64(v)}
+		return ep{h: -1, m: math.MaxUint64, l: uint64(v)}
 	}
-	return ep{0, 0, uint64(v)}
+	return ep{h: 0, m: 0, l: uint64(v)}
 }
 
 var (
-	two63  = ep{0, 0, 1 << 63}
-	u64Max = ep{0, 0, math.MaxUint64}                      // 2⁶⁴ − 1
-	two64  = ep{0, 1, 0}                                   // 2⁶⁴
-	eMax   = ep{1<<62 - 1, math.MaxUint64, math.MaxUint64} // 2¹⁹⁰ − 1, the greatest end
-	u128   = ep{0, math.MaxUint64, math.MaxUint64}         // 2¹²⁸ − 1, the double word's top, read unsigned
-	s128   = ep{0, math.MaxInt64, math.MaxUint64}          // 2¹²⁷ − 1, its top read signed
+	two63  = ep{h: 0, m: 0, l: 1 << 63}
+	u64Max = ep{h: 0, m: 0, l: math.MaxUint64}                      // 2⁶⁴ − 1
+	two64  = ep{h: 0, m: 1, l: 0}                                   // 2⁶⁴
+	eMax   = ep{h: 1<<62 - 1, m: math.MaxUint64, l: math.MaxUint64} // 2¹⁹⁰ − 1, the greatest 192-bit end
+	u128   = ep{h: 0, m: math.MaxUint64, l: math.MaxUint64}         // 2¹²⁸ − 1, the double word's top, read unsigned
+	s128   = ep{h: 0, m: math.MaxInt64, l: math.MaxUint64}          // 2¹²⁷ − 1, its top read signed
 )
 
-// ok reports whether a 192-bit value is an end: |v| < 2¹⁹⁰.
+// ok reports whether a 192-bit value is an end: |v| < 2¹⁹⁰; an exact end is.
 func (a ep) ok() bool {
+	if a.x != "" {
+		return true
+	}
 	return a.h < 1<<62 && (a.h > -(1<<62) || a.h == -(1<<62) && (a.m|a.l) != 0)
 }
 
 // i64 is the end as an int64, when it is one.
 func (a ep) i64() (int64, bool) {
+	if a.x != "" {
+		return 0, false
+	}
 	if (a.h == 0 && a.m == 0 && a.l <= math.MaxInt64) || (a.h == -1 && a.m == math.MaxUint64 && a.l > math.MaxInt64) {
 		return int64(a.l), true
 	}
@@ -61,6 +80,12 @@ func (a ep) i64() (int64, bool) {
 }
 
 func (a ep) sign() int {
+	if a.x != "" {
+		if a.x[0] == '-' {
+			return -1
+		}
+		return 1
+	}
 	switch {
 	case a.h < 0:
 		return -1
@@ -71,6 +96,9 @@ func (a ep) sign() int {
 }
 
 func (a ep) cmp(b ep) int {
+	if a.x != "" || b.x != "" {
+		return a.big().Cmp(b.big())
+	}
 	switch {
 	case a.h < b.h:
 		return -1
@@ -107,23 +135,34 @@ func maxE(a, b ep) ep {
 
 // add is exact in the representation; ok says whether the sum is an end.
 func (a ep) add(b ep) (ep, bool) {
+	if a.x != "" || b.x != "" {
+		return fromBig(new(big.Int).Add(a.big(), b.big()))
+	}
 	l, c := bits.Add64(a.l, b.l, 0)
 	m, c2 := bits.Add64(a.m, b.m, c)
-	out := ep{a.h + b.h + int64(c2), m, l}
-	return out, out.ok()
+	out := ep{h: a.h + b.h + int64(c2), m: m, l: l}
+	if !out.ok() {
+		// past E: the exact sum, two ends' sum being exact in 192 bits
+		return fromBig(new(big.Int).Add(a.big(), b.big()))
+	}
+	return out, true
 }
 
-// neg is total on E, which is symmetric.
+// neg is total on E, which is symmetric, and on an exact end.
 func (a ep) neg() ep {
+	if a.x != "" {
+		out, _ := fromBig(new(big.Int).Neg(a.big()))
+		return out
+	}
 	l, b := bits.Sub64(0, a.l, 0)
 	m, b2 := bits.Sub64(0, a.m, b)
-	return ep{-a.h - int64(b2), m, l}
+	return ep{h: -a.h - int64(b2), m: m, l: l}
 }
 
 func (a ep) sub(b ep) (ep, bool) { return a.add(b.neg()) }
 
 func (a ep) abs() ep {
-	if a.h < 0 {
+	if a.sign() < 0 {
 		return a.neg()
 	}
 	return a
@@ -143,7 +182,7 @@ func (a ep) mul(b ep) (ep, bool) {
 			uy = uint64(-y)
 		}
 		hi, lo := bits.Mul64(ux, uy)
-		out := ep{0, hi, lo}
+		out := ep{h: 0, m: hi, l: lo}
 		if (x < 0) != (y < 0) {
 			out = out.neg()
 		}
@@ -165,6 +204,10 @@ func (a ep) quo(b ep) ep {
 }
 
 func (a ep) big() *big.Int {
+	if a.x != "" {
+		v, _ := new(big.Int).SetString(a.x, 10)
+		return v
+	}
 	if v, ok := a.i64(); ok {
 		return big.NewInt(v)
 	}
@@ -182,25 +225,34 @@ func (a ep) big() *big.Int {
 
 var bigSat = new(big.Int).Lsh(big.NewInt(1), 190)
 
-// fromBig is an integer as an end, when it is one.
+// fromBig is an integer as an end: in the three words inside E, exact past it,
+// and none only past 2^(2²⁰) or, under PlantEndsSaturate, past E as before.
 func fromBig(v *big.Int) (ep, bool) {
 	if v.IsInt64() {
 		return ei(v.Int64()), true
 	}
 	if v.CmpAbs(bigSat) >= 0 {
-		return ep{}, false
+		if PlantEndsSaturate || v.BitLen() >= endCap {
+			return ep{}, false
+		}
+		return ep{x: v.String()}, true
 	}
 	mag := new(big.Int).Abs(v)
 	mask := new(big.Int).SetUint64(math.MaxUint64)
 	lo := new(big.Int).And(mag, mask).Uint64()
 	mid := new(big.Int).And(new(big.Int).Rsh(mag, 64), mask).Uint64()
 	hi := new(big.Int).Rsh(mag, 128).Uint64()
-	out := ep{int64(hi), mid, lo}
+	out := ep{h: int64(hi), m: mid, l: lo}
 	if v.Sign() < 0 {
 		out = out.neg()
 	}
 	return out, true
 }
+
+// PlantEndsSaturate replaces an end past 2¹⁹⁰ by ∞, as ADR 0105 did: `sq`'s
+// c·(c + n) ≈ 2¹⁹³ is then unbounded above, and its claim 0..2^400 refused
+// (TestAClaimAboveTheWordIsDecided).
+var PlantEndsSaturate bool
 
 func (a ep) String() string { return a.big().String() }
 

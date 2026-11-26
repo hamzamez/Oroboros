@@ -353,6 +353,10 @@ const naturalProgram = `export fn f(n ∈ 0..10) (0..2^200) { (2^200) + n }`
 // completion over it (ADR 0098). Both are limb tables; the values are
 // TestASignedSumIsTheGroupCompletions' (cmd/build) and the differential's.
 func TestTheLimbsHoldASignedSetByTheGroupCompletion(t *testing.T) {
+	// a claim's fit is the old rule's since ADR 0179 (a claim is decided at
+	// its definition), so the fit's sign is read on the path it is kept on
+	ir.PlantClaimAtRunTime = true
+	defer func() { ir.PlantClaimAtRunTime = false }()
 	f, err := rungOn(t, goNative(t), signedProgram)
 	if err != nil || !strings.Contains(printed(f), "big-fit-signed") {
 		t.Errorf("a signed program is enforced by big-fit-signed: %v", err)
@@ -406,23 +410,30 @@ func TestAnUnsupportedLimbOperationIsRefusedByName(t *testing.T) {
 	}
 }
 
-// WITHOUT THE DECLARATION THE MAGNITUDE IS NOT DERIVABLE: the same accumulator
-// that a declared range above the word holds exactly is, undeclared, a word
-// multiply no fact bounds, and the decision says so.
-func TestWithoutTheDeclarationTheMagnitudeIsNotDerivable(t *testing.T) {
+// THE MAGNITUDE OF A PRODUCT ALONG A LOOP IS DERIVED (Theorem 3, ADR 0179). This
+// test was "without the declaration the magnitude is not derivable", and said
+// that if the analysis could derive it, it had done its job: it can. acc starts
+// in [7, 57] and is multiplied by 999983 at most six times, so it is at most
+// 57 · 999983⁶ ≈ 2¹²⁶, a finite fact past the word, the multiply still
+// unproven in it. Under PlantNoProductBound it is unbounded above, as before.
+func TestTheMagnitudeOfAProductAlongALoopIsDerived(t *testing.T) {
 	tg, nf, sig := normGo(t, `export fn run(n ∈ 0..50) (Int) {
     loop acc = n + 7, i = 0 { i >= 6 -> acc; else -> again(acc * 999983, i + 1) } % 100000000
 }
 `)
 	rep := decideOn(t, tg, sig, nf)
 	if rep.Proven == rep.Ops {
-		t.Fatal("the multiply was proven in the word without any declaration; if the " +
-			"analysis can now derive it, this test has done its job")
+		t.Fatal("the multiply was proven in the word; 57 · 999983⁶ is past it")
 	}
-	// Unbounded above: its lower end is kept, since every factor is positive
-	// (mulInf, resultclaim-2026-11-02), but nothing bounds its magnitude.
+	un := strings.Join(rep.Unproven, "\n")
+	if strings.Contains(un, ", +inf]") || !strings.Contains(un, "56994186247089399251409969410281841433]") {
+		t.Errorf("expected the multiply bounded by 57 · 999983⁶, got %v", rep.Unproven)
+	}
+	ir.PlantNoProductBound = true
+	rep = decideOn(t, tg, sig, nf)
+	ir.PlantNoProductBound = false
 	if !strings.Contains(strings.Join(rep.Unproven, "\n"), ", +inf]") {
-		t.Errorf("expected the multiply to be unbounded above, got %v", rep.Unproven)
+		t.Errorf("with no product bound, the multiply should be unbounded above: %v", rep.Unproven)
 	}
 }
 

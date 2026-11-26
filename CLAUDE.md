@@ -105,7 +105,10 @@ ADRs, [spec/state.md](docs/spec/state.md), and the current assessment. Measureme
 wrong about half the time.
 
 **The current assessment is [assessment-2026-11-26.md](docs/assessment-2026-11-26.md)**; read it before
-planning. **Its plan, §5** (set 2026-11-26, from hamza's four decisions on chapters 5 and 7: "agree",
+planning. **Its plan, §5** (set 2026-11-26, item 1 ~~done~~: ADR 0179,
+[claimabove](gauntlet/results/claimabove-2026-11-26.md), every end of a result's set a claim,
+decided at the definition, the decision exact at every size, ℤ's bit operators folded, a product
+along a loop bounded (Theorem 3), a wrapped linear term refused; from hamza's four decisions on chapters 5 and 7: "agree",
 "agree, the IR operation", "agree", "agree, the uniform rule"; and preorder-research's three: "Agreed
 to all three"), in order: 1. **a claim above the word decided uniformly**, every end of a result's
 set on the IR's ℤ̄ intervals then the logic, a proven claim's fit removed, an unproven one refused
@@ -724,9 +727,9 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
-- **Provability**: **13,033 of 13,087** integer operations proven inside their target's word, the 54 left
+- **Provability**: **14,197 of 14,251** integer operations proven inside their target's word, the 54 left
   meant to be refused (`examples/int/`, `kara`) or in a case whose `run` takes an unbounded parameter
-  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,672 of 1,976** loops proven to
+  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,840 of 2,144** loops proven to
   terminate (size-change termination; of the 304 left, two are `pe`'s on windows, which compiles there since ADR 0176, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 39 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21), among
   them `wc`'s and `wc-nested`'s read loops and fourteen windows `os` cell loops whose progress is a
   count the host returns; 250 are Stein's and popcount's loops over numerals (stein's two on JavaScript proven since pairsel-2026-11-21), whose measures, a
@@ -1169,6 +1172,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A callback's tables are its arrow's sets: `f ∈ fn(x ∈ elems(a)) (…) ordered calls 0..len(a)` at a host parameter (j.md §2.4's telescope), the loader's `(over …)` and `(calls-len …)`; `over` refused; reverses 0172's spelling | [0175](docs/decisions/0175-a-callbacks-tables-are-its-arrows-sets.md) |
 | A rule at a host's argument is its extension, `alloc(rule)`, ADR 0115 at the other boundary; a claim is read modulo its folding (∀ k ∈ 0..c over a literal of c + 1 entries is the element claim); `alloc` the author's in the interior | [0176](docs/decisions/0176-a-rule-at-a-hosts-argument-is-its-extension.md) |
 | The sort's `ensure` is a theorem in the theory of a total preorder, proven once with c uninterpreted, a call owing c's laws; stage 4 as congruence and the axioms' instances at the ground terms (locality proven first); an invariant may read a buffer the loop writes, its version at the head, McCarthy's read over write; the run table an ordinary `var`, erased | [0177](docs/decisions/0177-the-sorts-ensure-is-a-theorem-in-the-theory-of-a-preorder.md) |
+| A claim above the word is decided like any other: every finite end of a result's set a conjunct, proven at the definition or refused, the run-time fit at a claim removed; an interval's end exact at any size (∞ past 2^(2²⁰)); ℤ's bit operators and `mod` folded on closed integers; a product along a loop bounded, the exact product of an arithmetic progression for a counter factor (Theorem 3); a linear term whose arithmetic leaves int64 no linear term; amends 0029, 0087, 0105, 0152 | [0179](docs/decisions/0179-a-claim-above-the-word-is-decided-like-any-other.md) |
 | A function parameter's set is an arrow, `c ∈ fn(u ∈ S, …) (R) pure`, its codomain the `where` sentence ∀ ū ∈ S̄ : c(ū) ∈ R; a pure arrow's parameter is a function symbol of the logic, congruence over every arity, a ∀ over its arguments instantiated at the sequent's argument terms, a let of its application a ground equation; a call owes its argument's purity (no captured cell written, no effect) | [0178](docs/decisions/0178-a-function-parameters-set-is-an-arrow-and-a-pure-one-is-a-symbol-of-the-logic.md) |
 
 ## Build commands

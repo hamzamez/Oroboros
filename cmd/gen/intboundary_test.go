@@ -47,7 +47,10 @@ func TestIntIsTheIntegersAtTheBoundary(t *testing.T) {
 	emit.PlantEntryIntIsTheWord = false
 
 	const wide = "export fn wide(n ∈ 0..2^63-1) (0..2^126) { n * n }\n"
-	if code, err := surfaceGen(t, "js", map[string]string{"p.oro": wide}); err != nil || !strings.Contains(code, "BigInt") ||
+	// taken whole: the product of the parameter itself, no split into the
+	// pair's digits (the BigInt the text once showed was the claim's run-time
+	// fit, gone since ADR 0179: the claim is proven at the definition)
+	if code, err := surfaceGen(t, "js", map[string]string{"p.oro": wide}); err != nil || !strings.Contains(code, "(v0 * v0)") ||
 		strings.Contains(code, ">> 32n") {
 		t.Fatalf("wide on JavaScript: want its BigInt taken whole, no split: %v\n%s", err, code)
 	}

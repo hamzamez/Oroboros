@@ -605,7 +605,13 @@ func toForm(t *Term) (Form, error) {
 		//
 		// This runs as the file is READ, before any target is known, so "the
 		// word" here is int64's, the widest any target declares (ADR 0026).
-		if c := rangePremise(sig.Result, Name(ResultName)); c != nil {
+		//
+		// EVERY FINITE END, past the word included (ADR 0179): a result's set is
+		// a CLAIM, and half of a claim is an obligation not checked, where half
+		// of a premise is a weaker assumption. Read as a premise, its end past
+		// int64 was dropped and decided by nothing: `fn h(n ∈ Nat) (0..2^80)
+		// { n * n }` returned 2⁸² at h(2⁴¹).
+		if c := rangeClaim(sig.Result, Name(ResultName)); c != nil {
 			sig.ResultRange = c
 			if sig.Ensures == nil {
 				sig.Ensures = c
@@ -1678,9 +1684,6 @@ func RangeBounds(ty string) (lo, hi int64, haveLo, haveHi bool) {
 	return lo, hi, haveLo, haveHi
 }
 
-// rangePremise is what a range says about a name, as a term — the conjunction
-// of whichever halves RangeBounds could read. It returns nil when the range
-// says nothing expressible, which `(int -inf +inf)` does.
 // arrowCodomain is ∀ u₁ ∈ S₁ : … ∀ uₙ ∈ Sₙ : c(ū) ∈ R for a parameter c whose
 // set is an arrow with a result R that bounds, or nil.
 func arrowCodomain(pm SigParam) *Term {
@@ -1700,7 +1703,7 @@ func arrowCodomain(pm SigParam) *Term {
 		}
 		us[i] = Name(n)
 	}
-	in := rangePremise(TypeName(r), App(Name(pm.Name), us...))
+	in := rangeClaim(TypeName(r), App(Name(pm.Name), us...))
 	if in == nil {
 		return nil
 	}
@@ -1735,6 +1738,11 @@ func quantifierSet(s *Term) *Term {
 // outside it compiles (TestAComparatorIsAPureArrow).
 var PlantArrowCodomainDropped bool
 
+// rangePremise is what a range says about a name, as a term — the conjunction
+// of whichever halves RangeBounds could read. It returns nil when the range
+// says nothing expressible, which `(int -inf +inf)` does. It is a PREMISE's
+// reading: an end past int64 is dropped, a weaker assumption and so sound
+// (TestAHalfOpenRangeIsStillAPremise). A claim's is rangeClaim.
 func rangePremise(ty string, n *Term) *Term {
 	lo, hi, haveLo, haveHi := RangeBounds(ty)
 	var out *Term
@@ -1751,6 +1759,42 @@ func rangePremise(ty string, n *Term) *Term {
 	}
 	return out
 }
+
+// rangeClaim is what a range CLAIMS of a name: every finite end, each an
+// element of ℤ (ADR 0156), past int64 the constant's Horner form (IntLiteral),
+// and only an infinite end omitted. A claim is an obligation, and dropping an
+// end of one is a claim unchecked (ADR 0179); under PlantResultEndsDropped it
+// is read as a premise, as before.
+func rangeClaim(ty string, n *Term) *Term {
+	if PlantResultEndsDropped {
+		return rangePremise(ty, n)
+	}
+	if !strings.HasPrefix(ty, "int ") {
+		return nil
+	}
+	f := strings.Fields(ty)
+	if len(f) != 3 {
+		return nil
+	}
+	var out *Term
+	if v, ok := new(big.Int).SetString(f[1], 10); ok {
+		out = App(Name("<="), IntLiteral(v.String()), n)
+	}
+	if v, ok := new(big.Int).SetString(f[2], 10); ok {
+		c := App(Name("<="), n, IntLiteral(v.String()))
+		if out == nil {
+			out = c
+		} else {
+			out = conj(out, c)
+		}
+	}
+	return out
+}
+
+// PlantResultEndsDropped reads a result's set as a premise, its ends past int64
+// dropped: `(0..2^80)` claims only 0 <= result, and h(2⁴¹) returns 2⁸²
+// (TestAClaimAboveTheWordIsDecided).
+var PlantResultEndsDropped bool
 
 // ShowType renders a type for a human. It exists for exactly one case: a range
 // above the portable window can have hundreds of digits in it, and a diagnostic

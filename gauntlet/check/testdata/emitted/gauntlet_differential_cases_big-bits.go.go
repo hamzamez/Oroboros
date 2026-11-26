@@ -55,89 +55,86 @@ func GenCalc(v0 int) *big.Int {
 									v82 := (v0 == 8)
 									if v82 {
 										v85 := (new(big.Int).Lsh(oroBig0, uint(77)))
-										v87 := (func(oroZ *big.Int, oroK int) *big.Int { if oroZ.BitLen() > oroK { panic("bignum overflow: the declared range is too small") }; return oroZ }(v85, 301))
-										v42 = v87
+										v42 = v85
 									} else {
-										v90 := (v0 == 9)
-										if v90 {
-											v93 := (new(big.Int).Lsh(oroBig1, uint(77)))
-											v95 := (func(oroZ *big.Int, oroK int) *big.Int { if oroZ.BitLen() > oroK { panic("bignum overflow: the declared range is too small") }; return oroZ }(v93, 301))
-											v42 = v95
+										v88 := (v0 == 9)
+										if v88 {
+											v91 := (new(big.Int).Lsh(oroBig1, uint(77)))
+											v42 = v91
 										} else {
-											v98 := (v0 == 10)
-											if v98 {
-												v101 := (new(big.Int).Rsh(oroBig0, uint(70)))
-												v42 = v101
+											v94 := (v0 == 10)
+											if v94 {
+												v97 := (new(big.Int).Rsh(oroBig0, uint(70)))
+												v42 = v97
 											} else {
-												v104 := (v0 == 11)
-												if v104 {
-													v107 := (new(big.Int).Rsh(oroBig1, uint(70)))
-													v42 = v107
+												v100 := (v0 == 11)
+												if v100 {
+													v103 := (new(big.Int).Rsh(oroBig1, uint(70)))
+													v42 = v103
 												} else {
-													v110 := (v0 == 12)
-													if v110 {
-														v113 := (new(big.Int).Rsh(oroBig1, uint(1000)))
-														v114 := (int(v113.Int64()))
-														v115 := (big.NewInt(int64(v114)))
-														v42 = v115
+													v106 := (v0 == 12)
+													if v106 {
+														v109 := (new(big.Int).Rsh(oroBig1, uint(1000)))
+														v110 := (int(v109.Int64()))
+														v111 := (big.NewInt(int64(v110)))
+														v42 = v111
 													} else {
-														v118 := (v0 == 13)
-														if v118 {
-															v121 := (new(big.Int).Rsh(oroBig0, uint(1000)))
-															v122 := (int(v121.Int64()))
-															v123 := (big.NewInt(int64(v122)))
-															v42 = v123
+														v114 := (v0 == 13)
+														if v114 {
+															v117 := (new(big.Int).Rsh(oroBig0, uint(1000)))
+															v118 := (int(v117.Int64()))
+															v119 := (big.NewInt(int64(v118)))
+															v42 = v119
 														} else {
-															v126 := (v0 == 14)
-															if v126 {
-																v129 := (big.NewInt(int64(1000003)))
-																v130 := (new(big.Int).Mod(oroBig1, v129))
-																v131 := (int(v130.Int64()))
-																v132 := (big.NewInt(int64(v131)))
-																v42 = v132
+															v122 := (v0 == 14)
+															if v122 {
+																v125 := (big.NewInt(int64(1000003)))
+																v126 := (new(big.Int).Mod(oroBig1, v125))
+																v127 := (int(v126.Int64()))
+																v128 := (big.NewInt(int64(v127)))
+																v42 = v128
 															} else {
-																v135 := (v0 == 15)
-																if v135 {
-																	v137 := (new(big.Int).Mod(oroBig1, oroBig0))
-																	v42 = v137
+																v131 := (v0 == 15)
+																if v131 {
+																	v133 := (new(big.Int).Mod(oroBig1, oroBig0))
+																	v42 = v133
 																} else {
-																	v140 := (v0 == 16)
-																	if v140 {
-																		v144 := (new(big.Int).Mod(oroBig0, oroBig3))
-																		v42 = v144
+																	v136 := (v0 == 16)
+																	if v136 {
+																		v140 := (new(big.Int).Mod(oroBig0, oroBig3))
+																		v42 = v140
 																	} else {
-																		v147 := (v0 == 17)
-																		if v147 {
-																			v150 := (big.NewInt(int64(255)))
-																			v151 := (new(big.Int).And(oroBig0, v150))
-																			v152 := (int(v151.Int64()))
-																			v153 := (big.NewInt(int64(v152)))
-																			v42 = v153
+																		v143 := (v0 == 17)
+																		if v143 {
+																			v146 := (big.NewInt(int64(255)))
+																			v147 := (new(big.Int).And(oroBig0, v146))
+																			v148 := (int(v147.Int64()))
+																			v149 := (big.NewInt(int64(v148)))
+																			v42 = v149
 																		} else {
-																			v156 := (v0 == 18)
-																			if v156 {
-																				v159 := (big.NewInt(int64(65535)))
-																				v160 := (new(big.Int).And(oroBig1, v159))
-																				v161 := (int(v160.Int64()))
-																				v162 := (big.NewInt(int64(v161)))
-																				v42 = v162
+																			v152 := (v0 == 18)
+																			if v152 {
+																				v155 := (big.NewInt(int64(65535)))
+																				v156 := (new(big.Int).And(oroBig1, v155))
+																				v157 := (int(v156.Int64()))
+																				v158 := (big.NewInt(int64(v157)))
+																				v42 = v158
 																			} else {
-																				v165 := (v0 == 19)
-																				if v165 {
-																					v168 := (new(big.Int).Lsh(oroBig0, uint(5)))
-																					v173 := (new(big.Int).And(v168, oroBig4))
-																					v42 = v173
+																				v161 := (v0 == 19)
+																				if v161 {
+																					v164 := (new(big.Int).Lsh(oroBig0, uint(5)))
+																					v169 := (new(big.Int).And(v164, oroBig4))
+																					v42 = v169
 																				} else {
-																					v176 := (v0 == 20)
-																					if v176 {
-																						v178 := (new(big.Int).Or(oroBig0, oroBig2))
-																						v180 := (new(big.Int).Rsh(v178, uint(3)))
-																						v42 = v180
+																					v172 := (v0 == 20)
+																					if v172 {
+																						v174 := (new(big.Int).Or(oroBig0, oroBig2))
+																						v176 := (new(big.Int).Rsh(v174, uint(3)))
+																						v42 = v176
 																					} else {
-																						v182 := (new(big.Int).Xor(oroBig1, oroBig0))
-																						v184 := (new(big.Int).Lsh(v182, uint(64)))
-																						v186 := (func(oroZ *big.Int, oroK int) *big.Int { if oroZ.BitLen() > oroK { panic("bignum overflow: the declared range is too small") }; return oroZ }(v184, 301))
-																						v42 = v186
+																						v178 := (new(big.Int).Xor(oroBig1, oroBig0))
+																						v180 := (new(big.Int).Lsh(v178, uint(64)))
+																						v42 = v180
 																					}
 																				}
 																			}
@@ -159,7 +156,6 @@ func GenCalc(v0 int) *big.Int {
 			}
 		}
 	}
-	v188 := (func(oroZ *big.Int, oroK int) *big.Int { if oroZ.BitLen() > oroK { panic("bignum overflow: the declared range is too small") }; return oroZ }(v42, 301))
-	return v188
+	return v42
 }
 

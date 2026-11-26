@@ -8,44 +8,42 @@ export function genRun(v0) {
 		if ((v16 > v10)) {
 			break;
 		}
-		const v25 = ((function(oroZ, oroK){ if ((oroZ >> BigInt(oroK)) !== 0n) throw new Error("bignum overflow: the declared range is too small"); return oroZ; })(((v15 * (BigInt(v16)))), 201));
-		v15 = v25;
+		v15 = ((v15 * (BigInt(v16))));
 		continue;
 	}
-	const v29 = ((function(oroZ, oroK){ if ((oroZ >> BigInt(oroK)) !== 0n) throw new Error("bignum overflow: the declared range is too small"); return oroZ; })(v15, 201));
-	if (((v29 === (BigInt(0))))) {
+	if (((v15 === (BigInt(0))))) {
 		return "0";
 	}
-	let v37 = "";
-	let v38 = v29;
-	let v39 = 0;
-	for (;; v39 = (v39 + 1)) {
-		if (((v38 === (BigInt(0))))) {
+	let v33 = "";
+	let v34 = v15;
+	let v35 = 0;
+	for (;; v35 = (v35 + 1)) {
+		if (((v34 === (BigInt(0))))) {
 			break;
 		}
-		if ((v39 >= 32)) {
+		if ((v35 >= 32)) {
 			break;
 		}
-		const v51 = ((function(oroZ, oroK){ if ((oroZ >> BigInt(oroK)) !== 0n) throw new Error("bignum overflow: the declared range is too small"); return oroZ; })(((v38 / (BigInt(100000000)))), 201));
-		const v54 = ((v51 > (BigInt(0))));
-		let v60 = "";
-		let v61 = 0;
-		let v62 = (Number(v38 % BigInt(100000000)));
-		for (;; v61 = (v61 + 1)) {
-			if ((v61 >= 8)) {
+		const v45 = ((v34 / (BigInt(100000000))));
+		const v48 = ((v45 > (BigInt(0))));
+		let v54 = "";
+		let v55 = 0;
+		let v56 = (Number(v34 % BigInt(100000000)));
+		for (;; v55 = (v55 + 1)) {
+			if ((v55 >= 8)) {
 				break;
 			}
-			if (((!v54) && ((v62 === 0) && (v61 > 0)))) {
+			if (((!v48) && ((v56 === 0) && (v55 > 0)))) {
 				break;
 			}
-			v60 = ((String.fromCodePoint((48 + (((v62 % 10) + 0))))) + v60);
-			v62 = ((Math.trunc(v62 / 10) + 0));
+			v54 = ((String.fromCodePoint((48 + (((v56 % 10) + 0))))) + v54);
+			v56 = ((Math.trunc(v56 / 10) + 0));
 			continue;
 		}
-		v37 = (v60 + v37);
-		v38 = v51;
+		v33 = (v54 + v33);
+		v34 = v45;
 		continue;
 	}
-	return v37;
+	return v33;
 }
 

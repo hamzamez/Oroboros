@@ -1731,10 +1731,10 @@ func decideClaim(tg *Target, name string, sig *core.Sig, nf *core.Term, bounds b
 // cycle's false `ensure r > 0` compiles (TestAComparatorIsAPureArrow).
 var PlantArrowBoundsToIntervals bool
 
-// PlantArrowBodyPerInstance decides a pure arrow's definition at each
-// instance alone, as before: the sorted copy's invariant is re-decided in main
-// with the λ unreduced under its binder, and refused
-// (TestASortedCopyIsProvenOnce).
+// PlantArrowBodyPerInstance decides a pure arrow's definition only where it
+// states an `ensure`, as before: one stating none is then decided by nothing,
+// its instances carrying its claims proven, and a false invariant in it is
+// accepted (TestAPureArrowsDefinitionWithNoEnsureIsDecided).
 var PlantArrowBodyPerInstance bool
 
 // FormulaClaim reports an `ensure` the interval route does not decide, which

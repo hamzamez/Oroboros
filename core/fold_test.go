@@ -190,3 +190,48 @@ func TestFoldingOnAFullWordIsExact(t *testing.T) {
 		}
 	}
 }
+
+// ℤ'S BIT OPERATORS FOLD AS ITS RING OPERATIONS DO (ADR 0082, 0179): on closed
+// integers each is an equation of ℤ, 2-adic on the infinite two's complement,
+// so its fold at any size changes no answer. A negative count or modulus is an
+// obligation, not folded. THE PLANTED FAULT: the bit operators unfolded.
+func TestTheBitOperatorsFoldInTheIntegers(t *testing.T) {
+	norm := func(src string) string {
+		t.Helper()
+		out := normCore(t, src, Word{}, "+", "-", "*", "/", "%", "&", "|", "⊕", "~", "<<", ">>", "mod")
+		if term, err := ParseTerm(out); err == nil && term.Kind != KInt {
+			if v, ok := EvalEndpoint(term); ok {
+				return v.String()
+			}
+		}
+		return out
+	}
+	for _, c := range []struct{ src, want string }{
+		{"(& 12 10)", "8"},
+		{"(| 12 10)", "14"},
+		{"(⊕ 12 10)", "6"},
+		{"(~ 5)", "-6"},
+		{"(& -1 255)", "255"},
+		{"(<< 1 100)", "1267650600228229401496703205376"},
+		{"(>> (<< 1 100) 99)", "2"},
+		{"(>> -1 5000000)", "-1"},
+		{"(>> 7 5000000)", "0"},
+		{"(mod -7 3)", "2"},
+		{"(| (* 4611686018427387904 4) 1)", "18446744073709551617"},
+	} {
+		if got := norm(c.src); got != c.want {
+			t.Errorf("%s folded to %s, want %s", c.src, got, c.want)
+		}
+	}
+	for _, src := range []string{"(<< 1 -1)", "(>> 1 -1)", "(mod 5 0)", "(mod 5 -3)"} {
+		if got := norm(src); got != src {
+			t.Errorf("%s folded to %s; a negative count or modulus is the decision's", src, got)
+		}
+	}
+	PlantBitsUnfolded = true
+	got := norm("(& 12 10)")
+	PlantBitsUnfolded = false
+	if got != "(& 12 10)" {
+		t.Errorf("with the bit operators unfolded, (& 12 10) still folded to %s: the witness cannot fail", got)
+	}
+}

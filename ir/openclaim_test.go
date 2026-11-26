@@ -33,10 +33,11 @@ func TestAnOpenRangeOnAResultIsAClaim(t *testing.T) {
 			t.Errorf("%s: a true claim was refused: %v", strings.TrimSpace(src), err)
 		}
 	}
-	// Planted: the run time taken to check a value the facts keep in the word.
-	plantSignFault = true
+	// Planted: the run time taken to check a value the facts keep in the word,
+	// on the run-time path ADR 0179 closed, opened again with it
+	plantSignFault, PlantClaimAtRunTime = true, true
 	_, err := doublesOn(t, "go", "export fn h(y ∈ -5..5) (0..2^100) { y }\n")
-	plantSignFault = false
+	plantSignFault, PlantClaimAtRunTime = false, false
 	if err != nil {
 		t.Errorf("the planted fault (the run time taken for a word-held value) still refused: %v", err)
 	}

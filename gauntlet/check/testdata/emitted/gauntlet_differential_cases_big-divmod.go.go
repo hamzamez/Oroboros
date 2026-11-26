@@ -16,38 +16,33 @@ func GenRun(v0 int) int {
 		}
 		v21 := (big.NewInt(int64(999983)))
 		v22 := (v14.Mul(v14, v21))
-		v24 := (func(oroZ *big.Int, oroK int) *big.Int { if oroZ.Sign() < 0 || oroZ.BitLen() > oroK { panic("bignum overflow: the declared range is too small") }; return oroZ }(v22, 201))
-		v14 = v24
+		v14 = v22
 		continue
 	}
-	v28 := (func(oroZ *big.Int, oroK int) *big.Int { if oroZ.Sign() < 0 || oroZ.BitLen() > oroK { panic("bignum overflow: the declared range is too small") }; return oroZ }(v14, 201))
-	v30 := (big.NewInt(int64(100000000)))
-	v31 := (new(big.Int).Quo(v28, v30))
-	v33 := (func(oroZ *big.Int, oroK int) *big.Int { if oroZ.Sign() < 0 || oroZ.BitLen() > oroK { panic("bignum overflow: the declared range is too small") }; return oroZ }(v31, 201))
-	v35 := (int(new(big.Int).Rem(v33, big.NewInt(int64(100000000))).Int64()))
-	v37 := (big.NewInt(int64(11)))
-	v40 := v37
-	var v41 int = 0
-	for ; ; v41 = (v41 + 1) {
-		v43 := (v41 >= 6)
-		if v43 {
+	v26 := (big.NewInt(int64(100000000)))
+	v27 := (new(big.Int).Quo(v14, v26))
+	v29 := (int(new(big.Int).Rem(v27, big.NewInt(int64(100000000))).Int64()))
+	v31 := (big.NewInt(int64(11)))
+	v34 := v31
+	var v35 int = 0
+	for ; ; v35 = (v35 + 1) {
+		v37 := (v35 >= 6)
+		if v37 {
 			break
 		}
-		v47 := (big.NewInt(int64(999983)))
-		v48 := (v40.Mul(v40, v47))
-		v50 := (func(oroZ *big.Int, oroK int) *big.Int { if oroZ.Sign() < 0 || oroZ.BitLen() > oroK { panic("bignum overflow: the declared range is too small") }; return oroZ }(v48, 201))
-		v40 = v50
+		v41 := (big.NewInt(int64(999983)))
+		v42 := (v34.Mul(v34, v41))
+		v34 = v42
 		continue
 	}
-	v54 := (func(oroZ *big.Int, oroK int) *big.Int { if oroZ.Sign() < 0 || oroZ.BitLen() > oroK { panic("bignum overflow: the declared range is too small") }; return oroZ }(v40, 201))
-	v55 := (v28.Cmp(v54) > 0)
-	var v56 int
-	if v55 {
-		v56 = 1000000000000
+	v45 := (v14.Cmp(v34) > 0)
+	var v46 int
+	if v45 {
+		v46 = 1000000000000
 	} else {
-		v56 = 0
+		v46 = 0
 	}
-	v59 := (v35 + v56)
-	return v59
+	v49 := (v29 + v46)
+	return v49
 }
 

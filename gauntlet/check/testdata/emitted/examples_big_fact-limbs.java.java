@@ -12,12 +12,10 @@ public final class examples_big_fact-limbs.java {
 			}
 			final java.math.BigInteger v20 = (java.math.BigInteger.valueOf(v14));
 			final java.math.BigInteger v21 = (v13.multiply(v20));
-			final java.math.BigInteger v23 = (((java.util.function.BiFunction<java.math.BigInteger,Long,java.math.BigInteger>)((oro$z, oro$k) -> { if (oro$z.signum() < 0 || oro$z.bitLength() > oro$k) throw new ArithmeticException("bignum overflow: the declared range is too small"); return oro$z; })).apply(v21, (long)(1301)));
-			v13 = v23;
+			v13 = v21;
 			continue;
 		}
-		final java.math.BigInteger v27 = (((java.util.function.BiFunction<java.math.BigInteger,Long,java.math.BigInteger>)((oro$z, oro$k) -> { if (oro$z.signum() < 0 || oro$z.bitLength() > oro$k) throw new ArithmeticException("bignum overflow: the declared range is too small"); return oro$z; })).apply(v13, (long)(1301)));
-		return v27;
+		return v13;
 	}
 
 }

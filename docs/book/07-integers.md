@@ -739,7 +739,7 @@ func IntegersWide(v0 int) *big.Int {
 `small` claims `Int` and is one multiplication on an `int`: a result claimed in ℤ is held as its
 value needs, and −1000..1000 squared fits the word. `wide` takes an `int`, since 2⁴⁰ fits one,
 and returns Go's `*big.Int`, because its result does not. Write `(Int)` for `wide`'s result and
-it is the same function; `(0..2^80)` says more, and §7.10 shows what that costs.
+it is the same function; `(0..2^80)` says more, and the compiler proves it (§7.10).
 
 **Or ask for the trap.** `-checked` is a flag of the compiler, and it applies where a value must
 be held in a word by something other than a claim: an element of a table (chapter 14) or a
@@ -1157,8 +1157,8 @@ func IntegersNatural(v0 *big.Int) *big.Int {
 Here, at last, `n + 1` is the next integer with no "unless". `Int` at an entry point is the
 same: §7.3's `any` and §7.4's `square` take a `*big.Int`, since a host may pass them any integer.
 
-**A bounded claim above the word is checked when the program runs**, where the compiler could
-not prove it. `wide` of §7.8, in full:
+**A claim above the word is decided when the program is compiled**, as one inside it is (§7.12):
+proven, or the program is refused. Nothing about it is left to the run. `wide` of §7.8, in full:
 
 <!-- gen go docs/book/code/integers/above.oro -->
 ```go
@@ -1167,10 +1167,31 @@ func IntegersWide(v0 int) *big.Int {
     v9 := (big.NewInt(int64(v0)))
     v10 := (big.NewInt(int64(v0)))
     v11 := (new(big.Int).Mul(v9, v10))
-    v13 := (func(oroZ *big.Int, oroK int) *big.Int { if oroZ.Sign() < 0 || oroZ.BitLen() > oroK { panic("bignum overflow: the declared range is too small") }; return oroZ }(v11, 81))
-    return v13
+    return v11
 }
 ```
+
+n is at most 2⁴⁰, so n · n is at most 2⁸⁰: the claim holds for every n the parameter admits, and
+the function is the multiplication alone. The compiler's arithmetic on the bounds is exact at
+every size, as its arithmetic on constants is. Claim the same of every natural number, and the
+claim is false:
+
+<!-- file docs/book/code/integers/no-wide.oro -->
+```go
+use io
+
+fn square(n ∈ Nat) (0..2^80) { n * n }
+
+export fn main() { io.print_line(decimal(square(2^41))) }
+```
+
+<!-- gen go docs/book/code/integers/no-wide.oro -->
+```
+gen: square: the body does not establish 0 <= result && result <= 1208925819614629174706176; its result is [0, +inf]
+```
+
+`square(2^41)` would be 2⁸², past the claim. The claim is about every argument, so the call that
+breaks it need not be written for the program to be refused.
 
 **A value above the word comes back down where it is proven to fit.** Squaring and then
 dividing gives a number in [0, 2⁴⁰], and the compiler brings it back into the word by the

@@ -3,6 +3,7 @@ package emit
 import (
 	"fmt"
 	"math"
+	"math/big"
 	"sort"
 	"strings"
 
@@ -27,6 +28,13 @@ import (
 type linear struct {
 	coef  map[string]int64
 	konst int64
+	// bad marks a term whose arithmetic left int64: a coefficient or the
+	// constant wrapped, so the term is no linear form of the value it was
+	// read from. Such a term is outside the fragment: asLinear and an
+	// obligation's reading refuse it, and an assumption of it is dropped
+	// (ADR 0179: `p = 2^200` read as its wrapped Horner form let the logic
+	// prove −p − p ≥ −2²⁰⁰).
+	bad bool
 }
 
 func constant(k int64) *linear { return &linear{coef: map[string]int64{}, konst: k} }
@@ -36,7 +44,7 @@ func variable(name string) *linear {
 }
 
 func (l *linear) clone() *linear {
-	c := &linear{coef: make(map[string]int64, len(l.coef)), konst: l.konst}
+	c := &linear{coef: make(map[string]int64, len(l.coef)), konst: l.konst, bad: l.bad}
 	for k, v := range l.coef {
 		c.coef[k] = v
 	}
@@ -45,15 +53,115 @@ func (l *linear) clone() *linear {
 
 func (l *linear) addScaled(o *linear, s int64) *linear {
 	out := l.clone()
+	out.bad = out.bad || o.bad
 	for k, v := range o.coef {
-		out.coef[k] += v * s
+		p, ok1 := mulInt64(v, s)
+		q, ok2 := addInt64(out.coef[k], p)
+		if !ok1 || !ok2 {
+			out.bad = true
+		}
+		out.coef[k] = q
 		if out.coef[k] == 0 {
 			delete(out.coef, k)
 		}
 	}
-	out.konst += o.konst * s
+	p, ok1 := mulInt64(o.konst, s)
+	q, ok2 := addInt64(out.konst, p)
+	if (!ok1 || !ok2) && !PlantLinearWraps {
+		out.bad = true
+	}
+	out.konst = q
 	return out
 }
+
+// assumeBigOffset is a let's value past the fragment, x = C + R with C a
+// closed integer past int64 and R a linear term with a variable, held as its
+// sign's weakening (ADR 0179): C ≥ 1 gives x − R ≥ 1, and C ≤ −1 gives
+// x − R ≤ −1, as the closed let's rule holds a ≥ 1 for a = 3^100 (refine.go's
+// closedZ): the sign is what a division owes, and a bound at the word's end
+// would overflow the fragment's own combinations. The exact form overflows
+// int64 and is no linear term: y = 3.1·10⁵⁷ + z, z ≥ 0, is still not 0. A
+// closed C alone is the closed let's rule.
+func assumeBigOffset(f *facts, x string, v *core.Term) {
+	if PlantBigOffsetDropped {
+		return
+	}
+	c, r, ok := bigOffset(f, v)
+	if !ok || c.IsInt64() || len(r.coef) == 0 {
+		return
+	}
+	d := r.addScaled(variable(x), -1) // R − x
+	if c.Sign() > 0 {
+		// x − R ≥ 1:  1 − x + R ≤ 0
+		f.assumeLE(d.addScaled(constant(1), 1), x+" − ("+r.String()+") ≥ 1 (a constant past the word)")
+		return
+	}
+	// x − R ≤ −1:  x − R + 1 ≤ 0
+	f.assumeLE(constant(1).addScaled(d, -1), x+" − ("+r.String()+") ≤ −1 (a constant past the word)")
+}
+
+// bigOffset reads v as C + R: a closed integer C and a linear term R, through
+// a sum or a difference with one side closed.
+func bigOffset(f *facts, v *core.Term) (*big.Int, *linear, bool) {
+	if c, ok := closedInt(v); ok {
+		return c, constant(0), true
+	}
+	if v.Kind != core.KApp || v.Op().Kind != core.KName || len(v.Args()) != 2 {
+		return nil, nil, false
+	}
+	a, b := v.Args()[0], v.Args()[1]
+	op := v.Op().Name
+	switch {
+	case isOp(op, "add"):
+		if c, ok := closedInt(a); ok {
+			if r, ok := f.lin(b); ok {
+				return c, r, true
+			}
+		}
+		if c, ok := closedInt(b); ok {
+			if r, ok := f.lin(a); ok {
+				return c, r, true
+			}
+		}
+	case isOp(op, "sub"):
+		if c, ok := closedInt(a); ok {
+			if r, ok := f.lin(b); ok {
+				return c, constant(0).addScaled(r, -1), true
+			}
+		}
+		if c, ok := closedInt(b); ok {
+			if r, ok := f.lin(a); ok {
+				return new(big.Int).Neg(c), r, true
+			}
+		}
+	}
+	return nil, nil, false
+}
+
+// PlantBigOffsetDropped assumes nothing of a let past the fragment, as just
+// after the wrapped form was refused: y = 3.1·10⁵⁷ + z is then not known to be
+// nonzero, and Algorithm D's division on windows is refused
+// (TestAQuotientByANumeralIsAlgorithmDs).
+var PlantBigOffsetDropped bool
+
+// mulInt64 and addInt64 are int64's product and sum, and whether they are
+// exact.
+func mulInt64(a, b int64) (int64, bool) {
+	if a == 0 || b == 0 {
+		return 0, true
+	}
+	p := a * b
+	return p, p/b == a && !(a == -1 && b == math.MinInt64) && !(b == -1 && a == math.MinInt64)
+}
+
+func addInt64(a, b int64) (int64, bool) {
+	s := a + b
+	return s, (a >= 0) != (b >= 0) || (s >= 0) == (a >= 0)
+}
+
+// PlantLinearWraps lets a linear term's constant wrap, as before: `p = 2^200;
+// 0 - p - p` is then proven in −2²⁰⁰..2²⁰⁰ (TestAClaimAboveTheWordIsDecided).
+var PlantLinearWraps bool
 
 // sameVars reports whether two expressions differ only in their constant.
 func sameVars(a, b *linear) bool {
@@ -260,10 +368,14 @@ func (f *facts) mentionsNum(e *linear) bool {
 
 // assumeLE records `e <= 0`.
 func (f *facts) assumeLE(e *linear, why string) {
-	if f.mentionsNum(e) {
+	if f.mentionsNum(e) || e.bad {
 		return
 	}
-	f.le = append(f.le, f.substitute(e))
+	s := f.substitute(e)
+	if s.bad {
+		return // past int64 under the equations: not assumed, which is sound
+	}
+	f.le = append(f.le, s)
 	f.log = append(f.log, why)
 }
 
@@ -293,10 +405,13 @@ func (f *facts) assumeLE(e *linear, why string) {
 // gives: no binder reuses an enclosing binder's name, and every binder's
 // equation is assumed on its own scope's copy of the facts.
 func (f *facts) assumeEQ(name string, e *linear) {
-	if f.mentionsNum(variable(name)) || f.mentionsNum(e) {
+	if f.mentionsNum(variable(name)) || f.mentionsNum(e) || e.bad {
 		return
 	}
 	l := f.substitute(variable(name).addScaled(e, -1))
+	if l.bad {
+		return
+	}
 	if len(l.coef) == 0 {
 		if l.konst != 0 {
 			f.assumeLE(constant(1), fmt.Sprintf("%s = %s is false here", name, e))
@@ -996,6 +1111,14 @@ func (f *facts) oblig(t *core.Term) ([]*linear, bool) { return obligationIn(f.pu
 func asLinear(t *core.Term) (*linear, bool) { return asLinearIn(nil, t) }
 
 func asLinearIn(pure atoms, t *core.Term) (*linear, bool) {
+	l, ok := asLinearIn0(pure, t)
+	if ok && l.bad {
+		return nil, false
+	}
+	return l, ok
+}
+
+func asLinearIn0(pure atoms, t *core.Term) (*linear, bool) {
 	switch t.Kind {
 	case core.KInt:
 		return constant(t.Int), true
@@ -1318,6 +1441,16 @@ func isOp(name, want string) bool {
 func obligation(t *core.Term) ([]*linear, bool) { return obligationIn(nil, t) }
 
 func obligationIn(pure atoms, t *core.Term) ([]*linear, bool) {
+	gs, ok := obligationIn0(pure, t)
+	for _, g := range gs {
+		if g != nil && g.bad {
+			return nil, false
+		}
+	}
+	return gs, ok
+}
+
+func obligationIn0(pure atoms, t *core.Term) ([]*linear, bool) {
 	if t.Kind != core.KApp || t.Op().Kind != core.KName {
 		return nil, false
 	}

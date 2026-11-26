@@ -640,8 +640,8 @@ func ClaimsWalk(v0 []byte, v1 int) int {
 
 The invariant is nowhere in the Go. It is not a test that runs: it was a statement to the
 compiler, checked once, and then it was gone. That is the difference from chapter 13's
-stated bounds, `p <= 4 * 10^17` in the factorial, which are real tests in the loop and
-which stop it early if they are ever false. A guard says "stop if this fails". An invariant
+stated bounds, `b <= 4 * 10^18` in `fib`, which are real tests in the loop and which stop it
+early if they are ever false. A guard says "stop if this fails". An invariant
 says "this does not fail", and has to be right.
 
 Each half of the proof can go wrong, and each has its own refusal. Claim too much, that the
@@ -1345,7 +1345,6 @@ this book has walked into.
 | the true thing | why it is not found | seen in |
 |---|---|---|
 | `row * width + col >= 0` | the same | 12 |
-| `p * i` stays small over 20 trips | intervals multiply the bounds: 20²⁰ | 11 |
 | `n mod 2` is 0 or 1, as a position | the same, for `mod` | below |
 | `a != b` gives `a - b != 0` | "not equal" is two cases, not one inequality | below |
 | `n < 0xD800 \|\| n > 0xDFFF` | an "or" in a fact is two cases | 9 |

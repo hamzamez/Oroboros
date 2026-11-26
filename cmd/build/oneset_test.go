@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"oroboros/core"
 	"oroboros/ir"
 )
 
@@ -89,17 +90,21 @@ func TestTheOneSetIsCheckedWhereItClaims(t *testing.T) {
 		"}\n"
 	const two = "-1606938044258990275541962092341162602522202993782792835301376 " +
 		"-3213876088517980551083924184682325205044405987565585670602751"
-	for _, repr := range []string{"", "limbs"} {
-		got, err := runJSRepr(t, claim, repr)
-		if err == nil || !strings.HasPrefix(got, two) || strings.Contains(got, "-3213876088517980551083924184682325205044405987565585670602752") {
-			t.Errorf("calc(2), past its declared set, on JavaScript %q: want two answers and a stop, got %q, %v", repr, got, err)
-		}
+	// A CLAIM ABOVE THE WORD IS DECIDED AT ITS DEFINITION (ADR 0179): calc's
+	// result reaches −2²⁰¹, past its declared −2²⁰⁰..2²⁰⁰, so it is refused
+	// there, where the run-time check of the program's one set, (−2²⁰¹, 2²⁰¹)
+	// by sign and bit length, printed calc(1) = −2²⁰¹ + 1, outside the claim,
+	// and stopped only at calc(2). Under PlantClaimAtRunTime, the old rule:
+	// two answers and a stop, both halves of it planted: the far end read as
+	// a premise, and the claim left to the run time
+	if _, err := runJSRepr(t, claim, ""); err == nil || !strings.Contains(err.Error(), "does not establish") {
+		t.Errorf("calc's false claim should be refused at its definition: %v", err)
 	}
-	ir.PlantNoClaimFit = true
+	ir.PlantClaimAtRunTime, core.PlantResultEndsDropped = true, true
 	got, err = runJSRepr(t, claim, "")
-	ir.PlantNoClaimFit = false
-	if err == nil {
-		t.Errorf("with no fit at the claim, calc(2) answers %q: the witness cannot fail", got)
+	ir.PlantClaimAtRunTime, core.PlantResultEndsDropped = false, false
+	if err == nil || !strings.HasPrefix(got, two) {
+		t.Errorf("with the claim left to the run time, calc should answer twice and stop: %q, %v", got, err)
 	}
 }
 

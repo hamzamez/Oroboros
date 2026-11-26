@@ -14,8 +14,7 @@ public final class gauntlet_differential_cases_big-subdiv.java {
 		final java.math.BigInteger v27 = (v17.subtract(v26));
 		final java.math.BigInteger v29 = (java.math.BigInteger.valueOf(4));
 		final java.math.BigInteger v30 = (v27.divide(v29));
-		final java.math.BigInteger v32 = (((java.util.function.BiFunction<java.math.BigInteger,Long,java.math.BigInteger>)((oro$z, oro$k) -> { if (oro$z.signum() < 0 || oro$z.bitLength() > oro$k) throw new ArithmeticException("bignum overflow: the declared range is too small"); return oro$z; })).apply(v30, (long)(301)));
-		return v32;
+		return v30;
 	}
 
 }

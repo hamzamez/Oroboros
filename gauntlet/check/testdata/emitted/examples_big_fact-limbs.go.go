@@ -15,11 +15,9 @@ func GenFactLimbs(v0 int) *big.Int {
 		}
 		v20 := (big.NewInt(int64(v14)))
 		v21 := (v13.Mul(v13, v20))
-		v23 := (func(oroZ *big.Int, oroK int) *big.Int { if oroZ.Sign() < 0 || oroZ.BitLen() > oroK { panic("bignum overflow: the declared range is too small") }; return oroZ }(v21, 1301))
-		v13 = v23
+		v13 = v21
 		continue
 	}
-	v27 := (func(oroZ *big.Int, oroK int) *big.Int { if oroZ.Sign() < 0 || oroZ.BitLen() > oroK { panic("bignum overflow: the declared range is too small") }; return oroZ }(v13, 1301))
-	return v27
+	return v13
 }
 

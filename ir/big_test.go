@@ -230,8 +230,11 @@ func TestTheBigSelectionKeepsEveryAnswer(t *testing.T) {
 		}
 		accepted++
 	}
-	// ANTI-VACUITY: the destination rule and the bound must have fired.
-	if dests < 100 || fits < 20 {
+	// ANTI-VACUITY: the destination rule must have fired. The fits it once
+	// required were the bound on loop products the decision could not see;
+	// since Theorem 3 (ADR 0179) each has a finite fact, and an operation with
+	// one is not fitted (ADR 0152 item 3), so fits is reported, not required
+	if dests < 100 {
 		t.Fatalf("%d destinations and %d fits in %d programs: the test checks too little", dests, fits, accepted)
 	}
 	t.Logf("%d programs, %d destinations, %d fits", accepted, dests, fits)
@@ -328,7 +331,12 @@ func TestAnObjectFromBeforeTheLoopIsNotOwned(t *testing.T) {
 // THE ONE SET IS ENFORCED (ADR 0029): a program declaring (int 0 2^70), whose
 // set is [0, 2^71), traps on the host's bignum when a sum reaches 4·10²¹ >
 // 2^71 ≈ 2.36·10²¹, as it does on fixed limbs; the product, 2·10²¹, is inside.
+// Since ADR 0179 that claim, false for every n, is refused at its definition
+// (cmd/build's TestAClaimAboveTheWordIsDecided), so the trap at the claim is
+// the old rule's, kept under PlantClaimAtRunTime, which this lowering reaches.
 func TestTheDeclaredBoundTrapsOnTheHostsBignum(t *testing.T) {
+	PlantClaimAtRunTime = true
+	defer func() { PlantClaimAtRunTime = false }()
 	dir := t.TempDir()
 	src := `export fn run(n ∈ 0..12) (0..2^70) {
     a = (n + 1) * 2000000000000000000000

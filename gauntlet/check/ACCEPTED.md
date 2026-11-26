@@ -4815,3 +4815,75 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 1 change(s):
 
 - emitted text changed — `examples/pe/pe.oro windows`
+
+## 2026-11-26 — on 55eaa239, with uncommitted changes
+
+**Reason:** ADR 0179: a claim above the word is decided at its definition, so a proven claim's run-time fit is removed (render, big-negmid, big-sign, big-signed-ops, big-subdiv, fact-limbs, big-divmod, bloch-midpoint and double-word on JavaScript); closed bit expressions fold (codecs, popcount on Go); the decision exact past 2^190 and Theorem 3 bound loop products, so big-bits compiles on every target and inz on one more; popcount on windows +17% binary, run time unchanged (36-38 ms against 39-48 ms interleaved); big-sign's claim made true (-2^202..2^200); stein, big-stein and collatz on windows: only the reason a definition is inlined changed, their code identical
+
+876 runs: 613 emitted, 263 refused; 14197 of 14251 integer operations bounded, 1840 of 2144 loops proven. compiler pass, differential pass, tooling pass.
+
+63 change(s):
+
+- emitted text changed — `examples/big/fact-limbs.oro go`
+- emitted text changed — `examples/big/fact-limbs.oro java`
+- emitted text changed — `examples/big/fact-limbs.oro js`
+- emitted text changed — `examples/big/popcount.oro go`
+- compiler output changed — `examples/big/popcount.oro go`
+- emitted text changed — `examples/big/popcount.oro java`
+- compiler output changed — `examples/big/popcount.oro java`
+- emitted text changed — `examples/big/popcount.oro js`
+- compiler output changed — `examples/big/popcount.oro js`
+- emitted text changed — `examples/big/popcount.oro windows`
+- compiler output changed — `examples/big/popcount.oro windows`
+- emitted text changed — `examples/big/render.oro go`
+- emitted text changed — `examples/big/render.oro java`
+- emitted text changed — `examples/big/render.oro js`
+- compiler output changed — `examples/big/stein.oro windows`
+- compiler output changed — `examples/map/collatz.oro windows`
+- now emits — `examples/u128/inz.oro js`
+- emitted text changed — `gauntlet/differential/cases/big-bits.oro go`
+- emitted text changed — `gauntlet/differential/cases/big-bits.oro java`
+- emitted text changed — `gauntlet/differential/cases/big-bits.oro js`
+- emitted text changed — `gauntlet/differential/cases/big-bits.oro windows`
+- compiler output changed — `gauntlet/differential/cases/big-bits.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-divmod.oro go`
+- emitted text changed — `gauntlet/differential/cases/big-divmod.oro java`
+- emitted text changed — `gauntlet/differential/cases/big-divmod.oro js`
+- emitted text changed — `gauntlet/differential/cases/big-negmid.oro go`
+- emitted text changed — `gauntlet/differential/cases/big-negmid.oro java`
+- emitted text changed — `gauntlet/differential/cases/big-negmid.oro js`
+- emitted text changed — `gauntlet/differential/cases/big-popcount.oro go`
+- compiler output changed — `gauntlet/differential/cases/big-popcount.oro go`
+- emitted text changed — `gauntlet/differential/cases/big-popcount.oro java`
+- compiler output changed — `gauntlet/differential/cases/big-popcount.oro java`
+- emitted text changed — `gauntlet/differential/cases/big-popcount.oro js`
+- compiler output changed — `gauntlet/differential/cases/big-popcount.oro js`
+- emitted text changed — `gauntlet/differential/cases/big-popcount.oro windows`
+- compiler output changed — `gauntlet/differential/cases/big-popcount.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-sign.oro go`
+- compiler output changed — `gauntlet/differential/cases/big-sign.oro go`
+- emitted text changed — `gauntlet/differential/cases/big-sign.oro java`
+- compiler output changed — `gauntlet/differential/cases/big-sign.oro java`
+- emitted text changed — `gauntlet/differential/cases/big-sign.oro js`
+- compiler output changed — `gauntlet/differential/cases/big-sign.oro js`
+- emitted text changed — `gauntlet/differential/cases/big-sign.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-signed-ops.oro go`
+- emitted text changed — `gauntlet/differential/cases/big-signed-ops.oro java`
+- emitted text changed — `gauntlet/differential/cases/big-signed-ops.oro js`
+- compiler output changed — `gauntlet/differential/cases/big-stein.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-subdiv.oro go`
+- emitted text changed — `gauntlet/differential/cases/big-subdiv.oro java`
+- emitted text changed — `gauntlet/differential/cases/big-subdiv.oro js`
+- emitted text changed — `gauntlet/differential/cases/bloch-midpoint.oro js`
+- emitted text changed — `gauntlet/differential/cases/codecs.oro go`
+- compiler output changed — `gauntlet/differential/cases/codecs.oro go`
+- emitted text changed — `gauntlet/differential/cases/codecs.oro java`
+- compiler output changed — `gauntlet/differential/cases/codecs.oro java`
+- emitted text changed — `gauntlet/differential/cases/codecs.oro js`
+- compiler output changed — `gauntlet/differential/cases/codecs.oro js`
+- emitted text changed — `gauntlet/differential/cases/codecs.oro windows`
+- compiler output changed — `gauntlet/differential/cases/codecs.oro windows`
+- emitted text changed — `gauntlet/differential/cases/double-word.oro js`
+- emitted text changed — `gauntlet/differential/cases/render.oro go`
+- emitted text changed — `gauntlet/differential/cases/render.oro java`
+- emitted text changed — `gauntlet/differential/cases/render.oro js`

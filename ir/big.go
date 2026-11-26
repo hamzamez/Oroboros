@@ -124,7 +124,14 @@ func selectBig(tg *emit.Target, f *Func, sig *core.Sig, bits int, signed, closed
 		return 0, g.err
 	}
 	g.stripPis()
-	g.fitClaims()
+	// A CLAIM ABOVE THE WORD IS DECIDED AT ITS DEFINITION OR REFUSED (ADR
+	// 0179), so a fit at it is the identity on its proven domain, a dead test;
+	// the fits at operations with no finite fact stay (item 2 of ADR 0152,
+	// the program's consented room), and under PlantClaimAtRunTime the claims'
+	// fits come back with the old rule
+	if PlantClaimAtRunTime {
+		g.fitClaims()
+	}
 	eraseThe(f)
 	if len(f.exactDemand) > 0 && tg.BigRepr == "host" && !PlantRungFactsForgotten {
 		g.ascribe()
@@ -855,7 +862,7 @@ func (g *bigs) proven(v V) bool {
 // fit, before the ascriptions are erased: the(x) with x on the rung, its set
 // past the word, becomes g.fit(x, bits).
 func (g *bigs) fitClaims() {
-	if g.fit == "" || PlantNoClaimFit {
+	if g.fit == "" {
 		return
 	}
 	g.f.Walk(func(r *Region) {
@@ -883,10 +890,6 @@ func (g *bigs) fitClaims() {
 // `x * 3 / 4` under a declared S₆₄ then stops on JavaScript
 // (TestTheOneSetIsCheckedWhereItClaims).
 var PlantFitEveryOp bool
-
-// PlantNoClaimFit places no fit at a claim: big-sign's yield past its declared
-// −2^200..2^200 then answers where it must stop.
-var PlantNoClaimFit bool
 
 // fresh is a new value of the given type.
 func (g *bigs) fresh(ty string) V {

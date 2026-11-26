@@ -1212,6 +1212,8 @@ func (r *refiner) let(args []*core.Term, f *facts) error {
 	}
 	if e, ok := f.lin(val); ok {
 		inner.assumeEQ(k.Params[0], e)
+	} else {
+		assumeBigOffset(inner, k.Params[0], val)
 	}
 	// A PURE DEFINITION IS ITS NAME'S MEANING for the logic, x ≐ e (𝒪's let
 	// clause, spec/abstract.md §7): kept by name, the binders named apart

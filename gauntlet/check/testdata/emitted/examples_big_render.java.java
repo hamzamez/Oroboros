@@ -22,35 +22,34 @@ public final class examples_big_render.java {
 			}
 			final java.math.BigInteger v19 = (java.math.BigInteger.valueOf(100000000));
 			final java.math.BigInteger v20 = (v9.divide(v19));
-			final java.math.BigInteger v22 = (((java.util.function.BiFunction<java.math.BigInteger,Long,java.math.BigInteger>)((oro$z, oro$k) -> { if (oro$z.signum() < 0 || oro$z.bitLength() > oro$k) throw new ArithmeticException("bignum overflow: the declared range is too small"); return oro$z; })).apply(v20, (long)(201)));
-			final java.math.BigInteger v24 = (java.math.BigInteger.valueOf(0));
-			final boolean v25 = (v22.compareTo(v24) > 0);
-			final int v29 = (int) (v9.remainder(java.math.BigInteger.valueOf(100000000)).longValue());
-			String v31 = "";
-			int v32 = 0;
-			int v33 = v29;
-			for (;; v32 = (v32 + 1)) {
-				final boolean v35 = (v32 >= 8);
-				if (v35) {
+			final java.math.BigInteger v22 = (java.math.BigInteger.valueOf(0));
+			final boolean v23 = (v20.compareTo(v22) > 0);
+			final int v27 = (int) (v9.remainder(java.math.BigInteger.valueOf(100000000)).longValue());
+			String v29 = "";
+			int v30 = 0;
+			int v31 = v27;
+			for (;; v30 = (v30 + 1)) {
+				final boolean v33 = (v30 >= 8);
+				if (v33) {
 					break;
 				}
-				final boolean v40 = (!v25);
-				final boolean v43 = (v40 && ((v33 == 0) && (v32 > 0)));
-				if (v43) {
+				final boolean v38 = (!v23);
+				final boolean v41 = (v38 && ((v31 == 0) && (v30 > 0)));
+				if (v41) {
 					break;
 				}
-				final int v56 = (v33 % 10);
-				final int v57 = (48 + v56);
-				final String v58 = (new String(Character.toChars((int) v57)));
-				final String v59 = (v58.concat(v31));
-				final int v63 = (v33 / 10);
-				v31 = v59;
-				v33 = v63;
+				final int v54 = (v31 % 10);
+				final int v55 = (48 + v54);
+				final String v56 = (new String(Character.toChars((int) v55)));
+				final String v57 = (v56.concat(v29));
+				final int v61 = (v31 / 10);
+				v29 = v57;
+				v31 = v61;
 				continue;
 			}
-			final String v64 = (v31.concat(v8));
-			v8 = v64;
-			v9 = v22;
+			final String v62 = (v29.concat(v8));
+			v8 = v62;
+			v9 = v20;
 			continue;
 		}
 		return v8;

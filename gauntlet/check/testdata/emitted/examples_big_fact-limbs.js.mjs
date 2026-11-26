@@ -5,13 +5,10 @@ export function genFactLimbs(v0) {
 	let v14 = 2;
 	for (;; v14 = (v14 + 1)) {
 		if ((v14 > v0)) {
-			break;
+			return v13;
 		}
-		const v23 = ((function(oroZ, oroK){ if ((oroZ >> BigInt(oroK)) !== 0n) throw new Error("bignum overflow: the declared range is too small"); return oroZ; })(((v13 * (BigInt(v14)))), 1301));
-		v13 = v23;
+		v13 = ((v13 * (BigInt(v14))));
 		continue;
 	}
-	const v27 = ((function(oroZ, oroK){ if ((oroZ >> BigInt(oroK)) !== 0n) throw new Error("bignum overflow: the declared range is too small"); return oroZ; })(v13, 1301));
-	return v27;
 }
 

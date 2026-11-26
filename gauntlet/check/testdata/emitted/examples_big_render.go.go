@@ -25,33 +25,32 @@ func GenRender(v0 *big.Int) string {
 		}
 		v19 := (big.NewInt(int64(100000000)))
 		v20 := (new(big.Int).Quo(v9, v19))
-		v22 := (func(oroZ *big.Int, oroK int) *big.Int { if oroZ.Sign() < 0 || oroZ.BitLen() > oroK { panic("bignum overflow: the declared range is too small") }; return oroZ }(v20, 201))
-		v24 := (big.NewInt(int64(0)))
-		v25 := (v22.Cmp(v24) > 0)
-		v29 := (int(new(big.Int).Rem(v9, big.NewInt(int64(100000000))).Int64()))
-		var v31 string = ""
-		var v32 int = 0
-		var v33 int = v29
-		for ; ; v32 = (v32 + 1) {
-			v35 := (v32 >= 8)
-			if v35 {
+		v22 := (big.NewInt(int64(0)))
+		v23 := (v20.Cmp(v22) > 0)
+		v27 := (int(new(big.Int).Rem(v9, big.NewInt(int64(100000000))).Int64()))
+		var v29 string = ""
+		var v30 int = 0
+		var v31 int = v27
+		for ; ; v30 = (v30 + 1) {
+			v33 := (v30 >= 8)
+			if v33 {
 				break
 			}
-			v40 := (!v25)
-			v43 := (v40 && ((v33 == 0) && (v32 > 0)))
-			if v43 {
+			v38 := (!v23)
+			v41 := (v38 && ((v31 == 0) && (v30 > 0)))
+			if v41 {
 				break
 			}
-			v56 := (v33 % 10)
-			v57 := (48 + v56)
-			v58 := (string(rune(v57)))
-			v59 := (v58 + v31)
-			v63 := (v33 / 10)
-			v31, v33 = v59, v63
+			v54 := (v31 % 10)
+			v55 := (48 + v54)
+			v56 := (string(rune(v55)))
+			v57 := (v56 + v29)
+			v61 := (v31 / 10)
+			v29, v31 = v57, v61
 			continue
 		}
-		v64 := (v31 + v8)
-		v8, v9 = v64, v22
+		v62 := (v29 + v8)
+		v8, v9 = v62, v20
 		continue
 	}
 	return v8

@@ -7,23 +7,18 @@ export function genRun(v0) {
 		if ((v15 >= 6)) {
 			break;
 		}
-		const v24 = ((function(oroZ, oroK){ if ((oroZ >> BigInt(oroK)) !== 0n) throw new Error("bignum overflow: the declared range is too small"); return oroZ; })(((v14 * (BigInt(999983)))), 201));
-		v14 = v24;
+		v14 = ((v14 * (BigInt(999983))));
 		continue;
 	}
-	const v28 = ((function(oroZ, oroK){ if ((oroZ >> BigInt(oroK)) !== 0n) throw new Error("bignum overflow: the declared range is too small"); return oroZ; })(v14, 201));
-	const v33 = ((function(oroZ, oroK){ if ((oroZ >> BigInt(oroK)) !== 0n) throw new Error("bignum overflow: the declared range is too small"); return oroZ; })(((v28 / (BigInt(100000000)))), 201));
-	let v40 = (BigInt(11));
-	let v41 = 0;
-	for (;; v41 = (v41 + 1)) {
-		if ((v41 >= 6)) {
+	let v34 = (BigInt(11));
+	let v35 = 0;
+	for (;; v35 = (v35 + 1)) {
+		if ((v35 >= 6)) {
 			break;
 		}
-		const v50 = ((function(oroZ, oroK){ if ((oroZ >> BigInt(oroK)) !== 0n) throw new Error("bignum overflow: the declared range is too small"); return oroZ; })(((v40 * (BigInt(999983)))), 201));
-		v40 = v50;
+		v34 = ((v34 * (BigInt(999983))));
 		continue;
 	}
-	const v54 = ((function(oroZ, oroK){ if ((oroZ >> BigInt(oroK)) !== 0n) throw new Error("bignum overflow: the declared range is too small"); return oroZ; })(v40, 201));
-	return ((Number(v33 % BigInt(100000000))) + (((v28 > v54)) ? 1000000000000 : 0));
+	return ((Number(((v14 / (BigInt(100000000)))) % BigInt(100000000))) + (((v14 > v34)) ? 1000000000000 : 0));
 }
 

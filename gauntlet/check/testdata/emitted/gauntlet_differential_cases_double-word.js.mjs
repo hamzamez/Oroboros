@@ -20,8 +20,7 @@ export function genM7(v0) {
 }
 
 export function genMid(v0, v1) {
-	const v7 = ((function(oroZ, oroK){ if (((oroZ < 0n ? -oroZ : oroZ) >> BigInt(oroK)) !== 0n) throw new Error("bignum overflow: the declared range is too small"); return oroZ; })(((((v0 + v1)) / (BigInt(2)))), 64));
-	return v7;
+	return ((((v0 + v1)) / (BigInt(2))));
 }
 
 export function genOverflows(v0, v1) {
@@ -29,12 +28,10 @@ export function genOverflows(v0, v1) {
 }
 
 export function genQ7(v0) {
-	const v8 = ((function(oroZ, oroK){ if (((oroZ < 0n ? -oroZ : oroZ) >> BigInt(oroK)) !== 0n) throw new Error("bignum overflow: the declared range is too small"); return oroZ; })(((((v0 * (BigInt(5)))) / (BigInt(7)))), 64));
-	return v8;
+	return ((((v0 * (BigInt(5)))) / (BigInt(7))));
 }
 
 export function genThreeQuarters(v0) {
-	const v8 = ((function(oroZ, oroK){ if (((oroZ < 0n ? -oroZ : oroZ) >> BigInt(oroK)) !== 0n) throw new Error("bignum overflow: the declared range is too small"); return oroZ; })(((((v0 * (BigInt(3)))) / (BigInt(4)))), 64));
-	return v8;
+	return ((((v0 * (BigInt(3)))) / (BigInt(4))));
 }
 

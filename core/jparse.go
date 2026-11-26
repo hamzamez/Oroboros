@@ -54,6 +54,10 @@ type parser struct {
 	// eliminability: a definitional extension is conservative), so a header
 	// names its own set and the checker sees the set it denotes (ADR 0084).
 	setDefs map[string]Expr
+	// setFns are the module's set-valued functions, `set F(x̄) = e` with e no
+	// union of tags (ADR 0064 item 7): an abbreviation over parameters,
+	// F(ā) unfolded to e[ā/x̄] where it is used (substExpr)
+	setFns map[string]setFn
 	// defining is the set a `set Head = S` is defining, and selfRef whether
 	// S mentioned it: a recursive type (data.md §1)
 	defining string
@@ -181,6 +185,9 @@ func (p *parser) registerSets(src, dir, root string) {
 			for _, name := range importedVariants(path, dir, root) {
 				p.sets[Spell(alias)+"."+name] = alias + "." + unsetName(name)
 			}
+			if !PlantSetFnsUnimported {
+				p.importSetFns(path, alias, dir, root)
+			}
 		}
 	}
 }
@@ -202,7 +209,7 @@ func declStart(toks []token, i int) bool {
 // importedVariants is the variant set names a module declares, as J spells
 // them, read from its source in J: lib/PATH.oro, or PATH.oro beside the file.
 func importedVariants(path, dir, root string) []string {
-	for _, file := range []string{filepath.Join(root, "lib", path+".oro"), filepath.Join(dir, filepath.Base(path)+".oro")} {
+	for _, file := range importFiles(path, dir, root) {
 		if !ExactFile(filepath.Dir(file), filepath.Base(file)) {
 			continue
 		}
@@ -409,6 +416,30 @@ func (p *parser) item() ([]Decl, map[string][]string, error) {
 			p.setDefs = map[string]Expr{}
 		}
 		p.setDefs[jn] = s
+		return nil, marked, nil
+	case p.is("set") && p.peekN(1).kind == tIdent && p.peekN(2).text == "(" && !isVariantAt(p.toks, p.i+2):
+		// A SET-VALUED FUNCTION, `set F(x̄) = e` (j.md §2.2, ADR 0064 item 7):
+		// fn F(x̄) (subsets(any)) { e }, an abbreviation over its parameters,
+		// unfolded at each application, F(ā) = e[ā/x̄], as `set Head = S` is
+		// unfolded where it is named (Padoa: a definition is eliminable). A
+		// `pub` one is named from a module that uses this one (importSetFns).
+		if export {
+			return nil, nil, p.errorf("a set-valued function is unfolded where it is used, and is no entry point")
+		}
+		jn, fn, err := p.setFnDecl()
+		if err != nil {
+			return nil, nil, err
+		}
+		if _, dup := p.setFns[jn]; dup {
+			return nil, nil, p.errorf("set %s is defined twice", jn)
+		}
+		if _, dup := p.setDefs[jn]; dup {
+			return nil, nil, p.errorf("set %s is defined twice", jn)
+		}
+		if p.setFns == nil {
+			p.setFns = map[string]setFn{}
+		}
+		p.setFns[jn] = fn
 		return nil, marked, nil
 	case p.is("set") && p.peekN(1).kind == tIdent:
 		p.next()
@@ -866,6 +897,17 @@ func (p *parser) set(e Expr) Expr {
 		if !ok {
 			return e
 		}
+		// A SET-VALUED FUNCTION APPLIED is its body with the arguments for its
+		// parameters, then read as a set (setFns)
+		if fn, ok := p.setFns[v.Name]; ok && len(fn.params) == len(e.Args) && !PlantSetFnUnfolded {
+			m := map[string]Expr{}
+			for i, x := range fn.params {
+				m[x] = e.Args[i]
+			}
+			if out, ok := substExpr(fn.body, m); ok {
+				return p.set(out)
+			}
+		}
 		if v.Name == SepName && len(e.Args) == 3 {
 			// { x ∈ S : φ }: the binder and the formula are no sets.
 			return &Apply{Fn: v, Args: []Expr{e.Args[0], p.set(e.Args[1]), e.Args[2]}}
@@ -899,6 +941,94 @@ func (p *parser) set(e Expr) Expr {
 	}
 	return e
 }
+
+// setFnDecl reads `set F(x̄) = e` from its `set`: F, and its parameters and
+// body as written. A body mentioning F is a set containing itself, refused as
+// `set Head`'s is.
+func (p *parser) setFnDecl() (string, setFn, error) {
+	p.next() // set
+	jtok := p.next()
+	jn := jtok.text
+	p.next() // (
+	var params []string
+	for !p.is(")") {
+		params = append(params, p.name())
+		if !p.accept(",") {
+			break
+		}
+	}
+	if err := p.expect(")"); err != nil {
+		return "", setFn{}, err
+	}
+	if err := p.expect("="); err != nil {
+		return "", setFn{}, err
+	}
+	e, err := p.expr()
+	if err != nil {
+		return "", setFn{}, err
+	}
+	p.defining, p.selfRef = jn, false
+	_ = p.set(e)
+	p.defining = ""
+	if p.selfRef && !PlantSelfSetAccepted {
+		return "", setFn{}, fmt.Errorf("line %d: set %s mentions %s itself, so the set contains itself. That "+
+			"is a recursive type, which is refused; recursive data is a flat table plus indices "+
+			"(type-algebra.md §3.1)", jtok.line, jn, jn)
+	}
+	return jn, setFn{params: params, body: e}, nil
+}
+
+// importSetFns registers the set-valued functions a module that this one uses
+// marks `pub`, under the import's alias, `order.Preorder` (preorder-research
+// §3.3): each read by setFnDecl from the module's own source in J, found as
+// importedVariants finds it. Its body is unfolded where it is applied, so it
+// may name only its parameters and the language's sets and operators.
+func (p *parser) importSetFns(path, alias, dir, root string) {
+	for _, file := range importFiles(path, dir, root) {
+		if !ExactFile(filepath.Dir(file), filepath.Base(file)) {
+			continue
+		}
+		src, err := os.ReadFile(file)
+		if err != nil {
+			continue
+		}
+		toks, err := lex(string(src))
+		if err != nil {
+			return
+		}
+		sub := &parser{toks: toks, sets: map[string]string{"Option": "option"}, folded: map[Expr]*big.Int{},
+			indexed: map[Expr]bool{}}
+		for i := 0; i+3 < len(toks); i++ {
+			if toks[i].kind == tIdent && toks[i].text == "pub" && toks[i+1].text == "set" && toks[i+2].kind == tIdent &&
+				toks[i+3].text == "(" && declStart(toks, i) && !isVariantAt(toks, i+3) {
+				sub.i = i + 1
+				name, fn, err := sub.setFnDecl()
+				if err != nil {
+					continue
+				}
+				if p.setFns == nil {
+					p.setFns = map[string]setFn{}
+				}
+				p.setFns[alias+"."+Unspell(name)] = fn
+			}
+		}
+		return
+	}
+}
+
+// setFn is a set-valued function's parameters and body, as written.
+type setFn struct {
+	params []string
+	body   Expr
+}
+
+// PlantSetFnsUnimported reads no set-valued function from a module this one
+// uses: `order.Preorder(Int)` is then no set (TestASetValuedFunctionIsUnfolded).
+var PlantSetFnsUnimported bool
+
+// PlantSetFnUnfolded leaves a set-valued function's application as it is: `c
+// ∈ Order(Int)` is then a name no set denotes (TestASetValuedFunctionIsUnfolded).
+var PlantSetFnUnfolded bool
 
 // setName is a set's name in the abstract syntax: the language's and the
 // variants' by the convention's inverse, a host's as written.
@@ -2469,7 +2599,16 @@ func (p *parser) separation() (Expr, error) {
 	}
 	x := Unspell(p.next().text)
 	p.next() // ∈
-	s, err := p.expr()
+	// A SET OF FUNCTIONS SEPARATED (ADR 0178, preorder-research §3.1): the arrow
+	// is a set expression, read here as at a binder, so `set { c ∈ fn(u ∈ S,
+	// v ∈ S) (Int) pure : φ }` is the comparators that obey φ
+	var s Expr
+	var err error
+	if p.is("fn") && p.peekN(1).text == "(" {
+		s, err = p.arrowSet()
+	} else {
+		s, err = p.expr()
+	}
 	if err != nil {
 		return nil, err
 	}

@@ -7,7 +7,8 @@ decision 4 as amended by the words audit, no `ghost` keyword). Extends [ADR 0173
 items 2 and 4. **Built**: item 3 ([bufinv](../../gauntlet/results/bufinv-2026-11-25.md)); item 2's procedure and
 item 1's arrow (ADR 0178, [puresym](../../gauntlet/results/puresym-2026-11-25.md)); item 1's proof
 once, an instance owing the `where`, on a sorted copy ([sortedcopy](../../gauntlet/results/sortedcopy-2026-11-26.md));
-the merge waits on the rank's trigger (sorted-research §3.2), then the run table (item 4).
+the rank built (ADR 0180, [preorder](../../gauntlet/results/preorder-2026-11-26.md)), the merge proven at its
+definition in 1,685 s and owed its cost, then the run table (item 4).
 
 ## Context
 

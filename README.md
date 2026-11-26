@@ -172,8 +172,11 @@ characteristic function ([member](gauntlet/results/member-2026-11-24.md)).
    each test's measured time, and the times of new tests could not be recorded; now they are.
 2. **A comparison's laws stated once, `Preorder(S)`, and the merge proven once**: a comparison that
    obeys the laws of an order is read through a ranking of the values by integers, which the
-   compiler's own arithmetic decides, so the merge's proof no longer needs thousands of cases. Then
-   the sort's promise that its result is sorted.
+   compiler's own arithmetic decides, so the merge's proof no longer needs thousands of cases.
+   The first part **done** (2026-11-26, [preorder](gauntlet/results/preorder-2026-11-26.md)):
+   `order.Preorder(Int)` is a set a program names, and a chain of comparisons is proven at once;
+   the merge is proven, but in 28 minutes, the next step its cost. Then the sort's promise that its
+   result is sorted.
 3. **`mod` defined in the language** from the platforms' remainder, so it prints as the code one
    would write and disappears where the value is known to be non-negative; then the other 25
    platform templates written as closures.

@@ -841,6 +841,10 @@ lib/num/vec.oro go 93
 lib/num/vec.oro js 31
 lib/num/vec.oro java 31
 lib/num/vec.oro windows 78
+lib/order.oro go 62
+lib/order.oro js 31
+lib/order.oro java 46
+lib/order.oro windows 203
 lib/os.oro go 78
 lib/os.oro js 31
 lib/os.oro java 31

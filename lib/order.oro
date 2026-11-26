@@ -1,0 +1,12 @@
+// ORDERS, as sets of comparators (preorder-research, ADR 0180).
+//
+// A comparator c answers above 0, 0 or below 0 as its first argument comes
+// after, beside or before its second. It is a total preorder on S when it obeys
+// two laws: turning the arguments round turns the answer round (A), and "not
+// after" twice is "not after" (T); "beside" being an equivalence follows from
+// them. A total preorder is the pullback of ℤ's order along a rank, so a
+// definition over one reads c through that rank (ADR 0180).
+
+pub set Preorder(S) = set { c ∈ fn(u ∈ S, v ∈ S) (Int) pure :
+    (∀ u ∈ S : ∀ v ∈ S : c(u, v) == -c(v, u)) &&
+    (∀ u ∈ S : ∀ v ∈ S : ∀ w ∈ S : c(u, v) <= 0 && c(v, w) <= 0 ⇒ c(u, w) <= 0) }

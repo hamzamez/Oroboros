@@ -28,6 +28,7 @@ package emit
 import (
 	"fmt"
 	"sort"
+	"strings"
 
 	"oroboros/core"
 	"oroboros/presburger"
@@ -275,6 +276,26 @@ func (r *refiner) groundHolds(pr *prepare, s sequent, f *facts, expand, full boo
 	goal := readOverWrite(lit(s.goal), f.zero)
 	for i := range ground {
 		ground[i] = readOverWrite(lit(ground[i]), f.zero)
+	}
+	// THE RANK READING (ADR 0180): a comparator licensed a total preorder,
+	// read through its rank where the goal uses it only against 0
+	ranked := false
+	for c := range r.rankable {
+		if g, gr, sc, ok := r.rankReading(c, goal, ground, schemas, f); ok {
+			goal, ground, schemas, ranked = g, gr, sc, true
+		}
+	}
+	// ρ's arguments purified before the index set is taken: ρ is a read, and
+	// a read's index enters the index set, where McCarthy's conditional would
+	// be instantiated at
+	if ranked && !PlantSymbolArgsImpure {
+		memo := map[string]*core.Term{}
+		var defs []*core.Term
+		goal = r.purify(goal, memo, &defs)
+		for i := range ground {
+			ground[i] = r.purify(ground[i], memo, &defs)
+		}
+		ground = append(ground, defs...)
 	}
 	// THE INDEX SET: every read's index in the ground part and the goal, every
 	// bound of a schema's sets, and 0
@@ -673,7 +694,8 @@ func (r *refiner) purify(t *core.Term, memo map[string]*core.Term, defs *[]*core
 		kids[i] = r.purify(k, memo, defs)
 		changed = changed || kids[i] != k
 	}
-	if len(kids) > 2 && r.isRead(&core.Term{Kind: core.KApp, Kids: kids}) {
+	isRank := len(kids) == 2 && kids[0].Kind == core.KName && strings.HasPrefix(kids[0].Name, "#rank·")
+	if isRank || len(kids) > 2 && r.isRead(&core.Term{Kind: core.KApp, Kids: kids}) {
 		for i := 1; i < len(kids); i++ {
 			a := kids[i]
 			if a.Kind == core.KName || a.Kind == core.KInt || hasBoundIndex(a) {
@@ -701,6 +723,177 @@ func (r *refiner) purify(t *core.Term, memo map[string]*core.Term, defs *[]*core
 // zero-filled buffer's reads is then a conditional inside an application, and
 // the sorted copy is refused (TestASortedCopyNeedsItsArgumentsPurified).
 var PlantSymbolArgsImpure bool
+
+// rankReading is the sequent with the comparator c read through a rank
+// (preorder-research §1, ADR 0180). A total preorder is the pullback of ℤ's
+// order along a rank ρ: on the finitely many values a ground sequent holds,
+// sgn c(s, t) = sgn(ρ(s) − ρ(t)) (sorted-research §3.1's lemma). So where the
+// goal uses c only as c(s, t) ⋈ 0, each such atom is ρ(s) ⋈ ρ(t) (and
+// 0 ⋈ c(s, t) is ρ(t) ⋈ ρ(s)), a hypothesis using c otherwise is dropped, a
+// weaker Γ, and a schema over c's arguments is dropped, its laws being T≲'s,
+// true of every ρ. Sound and complete for the sign-form goal: a model of the
+// laws gives ρ by the lemma, and a ρ gives c(u, v) = ρ(u) − ρ(v). ρ is a unary
+// symbol, a read, so congruence and the Omega test decide what is left, and
+// transitivity is ℤ's own: no law is instantiated. The reading is licensed
+// only where c's claims are proven to imply the preorder's laws (rankLicensed).
+func (r *refiner) rankReading(c string, goal *core.Term, ground []*core.Term, schemas []schema, f *facts) (*core.Term, []*core.Term, []schema, bool) {
+	if PlantRankUnread || !mentionsSym(goal, c) {
+		return nil, nil, nil, false
+	}
+	g, ok := rankTerm(goal, c)
+	if !ok || !r.rankLicensed(c, f) {
+		return nil, nil, nil, false
+	}
+	var gr []*core.Term
+	for _, h := range ground {
+		if t, ok := rankTerm(h, c); ok {
+			gr = append(gr, t)
+		}
+	}
+	var sc []schema
+	for _, s := range schemas {
+		if hasValue(r.valueBinders(s)) {
+			continue // a law over c's arguments: T≲'s, true of every ρ
+		}
+		body := s.body
+		sc = append(sc, schema{sets: s.sets, body: func(ts []*core.Term) *core.Term {
+			if t, ok := rankTerm(body(ts), c); ok {
+				return t
+			}
+			return core.Bool(true) // an instance using c otherwise: not assumed
+		}})
+	}
+	return g, gr, sc, true
+}
+
+// rankLicensed is whether c's claims are proven to imply a total preorder's
+// laws, (A′) ∀ u, v : c(u, v) <= 0 ⇔ c(v, u) >= 0 and (T) ∀ u, v, w :
+// c(u, v) <= 0 && c(v, w) <= 0 ⇒ c(u, w) <= 0, with c a symbol and the facts
+// at the definition's root, its `where` among them: φ ⊨ T≲ (ADR 0180). From
+// them u ≲ v ⇔ c(u, v) <= 0 is total and transitive, and c(u, v) = 0 iff
+// u ≲ v and v ≲ u, so c's sign is a rank's. Proven once per refiner, by the
+// instances, the license being unknown while it is proven.
+func (r *refiner) rankLicensed(c string, f *facts) bool {
+	if PlantRankUnlicensed {
+		return true
+	}
+	if ok, known := r.rankOK[c]; known {
+		return ok
+	}
+	if r.rankOK == nil {
+		r.rankOK = map[string]bool{}
+	}
+	r.rankOK[c] = false
+	le := func(a, b *core.Term) *core.Term { return core.App(core.Name("<="), a, b) }
+	ge := func(a, b *core.Term) *core.Term { return core.App(core.Name(">="), a, b) }
+	app := func(x, y string) *core.Term { return core.App(core.Name(c), core.Name(x), core.Name(y)) }
+	zero := core.Int(0)
+	all := func(x string, body *core.Term) *core.Term {
+		return core.App(core.Name(core.ForallName), core.Name("Int"), core.Fn([]string{x}, body))
+	}
+	anti := all("#ru", all("#rv", core.App(core.Name(core.IffName), le(app("#ru", "#rv"), zero), ge(app("#rv", "#ru"), zero))))
+	trans := all("#ru", all("#rv", all("#rw", core.App(core.Name(core.ImpliesName),
+		core.App(core.Name("if"), le(app("#ru", "#rv"), zero), le(app("#rv", "#rw"), zero), core.Bool(false)),
+		le(app("#ru", "#rw"), zero)))))
+	// φ is c's laws: the quantified hypotheses alone, a ground fact about
+	// particular arguments saying nothing of whether c is a preorder. Fewer
+	// hypotheses, so a license proven is sound; and V is then the license's
+	// own Skolem constants, where every fact in scope put a chain's sixteen
+	// arguments in it and (T)'s instances past the budget
+	laws := f.clone()
+	laws.formulas = nil
+	for _, h := range f.formulas {
+		for _, c := range conjunctsOf(stripMarks(h)) {
+			if _, ok := asSchema(c); ok {
+				laws.formulas = append(laws.formulas, c)
+			}
+		}
+	}
+	laws.guards = nil
+	ok := r.arrayHolds(anti, laws.clone()) && r.arrayHolds(trans, laws.clone())
+	r.rankOK[c] = ok
+	return ok
+}
+
+// rankTerm is t with each c(s, t) ⋈ 0 read as ρ(s) ⋈ ρ(t), and 0 ⋈ c(s, t) as
+// ρ(t) ⋈ ρ(s); ok is false where c occurs otherwise.
+func rankTerm(t *core.Term, c string) (*core.Term, bool) {
+	rho := func(x *core.Term) *core.Term { return core.App(core.Name("#rank·"+c), x) }
+	isC := func(x *core.Term) bool {
+		return x != nil && x.Kind == core.KApp && len(x.Kids) == 3 && x.Kids[0].Kind == core.KName && x.Kids[0].Name == c
+	}
+	isZero := func(x *core.Term) bool { return x != nil && x.Kind == core.KInt && x.Int == 0 }
+	var walk func(u *core.Term) (*core.Term, bool)
+	walk = func(u *core.Term) (*core.Term, bool) {
+		if u == nil || len(u.Kids) == 0 {
+			return u, true
+		}
+		if isC(u) {
+			return nil, false
+		}
+		if u.Kind == core.KApp && len(u.Kids) == 3 && u.Kids[0].Kind == core.KName && cmpOp(u.Kids[0].Name) != "" {
+			l, rt := u.Kids[1], u.Kids[2]
+			switch {
+			case isC(l) && isZero(rt):
+				return core.App(u.Kids[0], rho(l.Kids[1]), rho(l.Kids[2])), true
+			case isZero(l) && isC(rt):
+				return core.App(u.Kids[0], rho(rt.Kids[2]), rho(rt.Kids[1])), true
+			}
+		}
+		kids := make([]*core.Term, len(u.Kids))
+		changed := false
+		for i, k := range u.Kids {
+			nk, ok := walk(k)
+			if !ok {
+				return nil, false
+			}
+			kids[i] = nk
+			changed = changed || nk != k
+		}
+		if !changed {
+			return u, true
+		}
+		out := *u
+		out.Kids = kids
+		return &out, true
+	}
+	return walk(t)
+}
+
+// mentionsSym is whether t applies c.
+func mentionsSym(t *core.Term, c string) bool {
+	if t == nil {
+		return false
+	}
+	if t.Kind == core.KApp && len(t.Kids) > 0 && t.Kids[0].Kind == core.KName && t.Kids[0].Name == c {
+		return true
+	}
+	for _, k := range t.Kids {
+		if mentionsSym(k, c) {
+			return true
+		}
+	}
+	return false
+}
+
+func hasValue(v []bool) bool {
+	for _, x := range v {
+		if x {
+			return true
+		}
+	}
+	return false
+}
+
+// PlantRankUnread reads no comparator through a rank, as before ADR 0180: the
+// merge's steps need (T)'s instances past the budget, and are refused
+// (TestTheMergeIsProvenOnce).
+var PlantRankUnread bool
+
+// PlantRankUnlicensed reads every pure comparator over ℤ through a rank, its
+// laws unproven: a comparator claiming only antisymmetry then has transitivity
+// it was never promised (TestTheMergeIsProvenOnce).
+var PlantRankUnlicensed bool
 
 // valueBinders is, for each of a schema's binders, whether it is of the element
 // sort: the binder itself an argument of a function symbol's application in

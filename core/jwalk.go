@@ -207,6 +207,87 @@ func rename(t Tail, m map[string]string) Tail {
 	return t
 }
 
+// substExpr is e with each free occurrence of a name in m replaced by its
+// expression: the unfolding of a set-valued function's application, F(ā) =
+// e[ā/x̄] (ADR 0064 item 7, preorder-research §3.2), capture-avoiding by the
+// binders a set's body has: a λ's parameters (a quantifier's binder) and a
+// separation's, which binds its x in φ and not in S. ok is false on any other
+// binding form, which a set's body does not contain, rather than a
+// substitution that stopped short.
+func substExpr(e Expr, m map[string]Expr) (Expr, bool) {
+	if len(m) == 0 || e == nil {
+		return e, true
+	}
+	all := func(es []Expr, m map[string]Expr) ([]Expr, bool) {
+		out := make([]Expr, len(es))
+		for i, x := range es {
+			y, ok := substExpr(x, m)
+			if !ok {
+				return nil, false
+			}
+			out[i] = y
+		}
+		return out, true
+	}
+	drop := func(m map[string]Expr, names ...string) map[string]Expr {
+		out := map[string]Expr{}
+		for k, v := range m {
+			out[k] = v
+		}
+		for _, n := range names {
+			delete(out, n)
+		}
+		return out
+	}
+	switch t := e.(type) {
+	case *Var:
+		if x, ok := m[t.Name]; ok {
+			return x, true
+		}
+		return t, true
+	case *Lit:
+		return t, true
+	case *Lam:
+		if t.Claim != nil {
+			return nil, false
+		}
+		body, ok := substExpr(t.Body, drop(m, t.Params...))
+		return &Lam{Params: t.Params, Body: body, Line: t.Line}, ok
+	case *Apply:
+		if v, isVar := t.Fn.(*Var); isVar && v.Name == SepName && len(t.Args) == 3 {
+			x, isX := t.Args[0].(*Var)
+			if !isX {
+				return nil, false
+			}
+			s, ok1 := substExpr(t.Args[1], m)
+			phi, ok2 := substExpr(t.Args[2], drop(m, x.Name))
+			return &Apply{Fn: v, Args: []Expr{x, s, phi}}, ok1 && ok2
+		}
+		fn, ok1 := substExpr(t.Fn, m)
+		args, ok2 := all(t.Args, m)
+		return &Apply{Fn: fn, Args: args}, ok1 && ok2
+	case *Index:
+		tab, ok1 := substExpr(t.Table, m)
+		at, ok2 := substExpr(t.At, m)
+		return &Index{Table: tab, At: at}, ok1 && ok2
+	case *If:
+		c, ok1 := substExpr(t.C, m)
+		a, ok2 := substExpr(t.A, m)
+		b, ok3 := substExpr(t.B, m)
+		return &If{C: c, A: a, B: b}, ok1 && ok2 && ok3
+	case *And:
+		xs, ok := all(t.Xs, m)
+		return &And{Xs: xs}, ok
+	case *Or:
+		xs, ok := all(t.Xs, m)
+		return &Or{Xs: xs}, ok
+	case *Not:
+		x, ok := substExpr(t.X, m)
+		return &Not{X: x}, ok
+	}
+	return nil, false
+}
+
 func renameBinds(bs []LetBind, m map[string]string) ([]LetBind, map[string]string) {
 	out := make([]LetBind, len(bs))
 	for i, b := range bs {

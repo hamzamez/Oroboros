@@ -27,6 +27,10 @@ type refiner struct {
 	// syms are the parameters whose set is a pure arrow, function symbols of
 	// the logic (ArrowSymbols, ADR 0178)
 	syms map[string]bool
+	// rankable are those whose arrow's domain is all of ℤ, and rankOK each
+	// one's license, φ ⊨ T≲, once proven or refused (ADR 0180)
+	rankable map[string]bool
+	rankOK   map[string]bool
 
 	// letDefs are the pure definitions of let-bound names, x ≐ e, for the
 	// logic's translation (ADR 0145)
@@ -194,6 +198,41 @@ func ArrowSymbols(sig *core.Sig) map[string]bool {
 			continue
 		}
 		if _, _, pure := core.ArrowParts(p.Arrow); pure {
+			if out == nil {
+				out = map[string]bool{}
+			}
+			out[p.Name] = true
+		}
+	}
+	return out
+}
+
+// ArrowRankable are the pure arrows' parameters of two arguments whose domain
+// is all of ℤ (each parameter's set unbounded): those the rank reading may
+// read (ADR 0180). On a narrower domain a value the sequent applies c to may
+// lie outside it, where the laws promise nothing.
+func ArrowRankable(sig *core.Sig) map[string]bool {
+	if sig == nil || PlantArrowPurityIgnored {
+		return nil
+	}
+	var out map[string]bool
+	for _, p := range sig.Params {
+		if p.Arrow == nil {
+			continue
+		}
+		sets, _, pure := core.ArrowParts(p.Arrow)
+		if !pure || len(sets) != 2 {
+			continue
+		}
+		whole := true
+		for _, s := range sets {
+			lo, hi, _ := core.RangeEnds(core.TypeName(s))
+			ty := core.TypeName(s)
+			if !(ty == "int" || ty == "any" || ty == "Int" || (lo == nil && hi == nil && strings.HasPrefix(ty, "int "))) {
+				whole = false
+			}
+		}
+		if whole {
 			if out == nil {
 				out = map[string]bool{}
 			}

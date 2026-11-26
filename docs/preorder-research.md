@@ -1,8 +1,9 @@
 # Research: `Preorder(S)`, the rank, and the algebra of sorts it needs
 
 2026-11-26. hamza, on the merge's wall (sorted-research §3.2): "Preorder(S) named", over recognizing
-the laws in a `where` and over writing the assessment first. **Research, no decision; nothing
-built.** Probes at c5dfaab1, their sources in the session's scratchpad. Time limit: one working
+the laws in a `where` and over writing the assessment first. **Research; decided (hamza, 2026-11-26: "Agreed to all three") and built: ADR 0180,
+[preorder-2026-11-26](../gauntlet/results/preorder-2026-11-26.md), the merge owed its cost.** Originally: nothing
+built. Probes at c5dfaab1, their sources in the session's scratchpad. Time limit: one working
 session.
 
 **The short version:**

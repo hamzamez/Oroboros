@@ -280,7 +280,8 @@ name        ::= ident | quoted
   (ADR 0064 item 7).
 - **`set S = e` is `S = e` with the claim S ∈ subsets(any)**, optional except on a host body, where it
   makes the body a carrier; `set F(T, …) = e` is a set-valued function, `fn F(T, …) (subsets(any)) { e }`
-  (ADR 0064 item 7). A **variant** is a set definition whose right side is a union of tagged sets, its
+  (ADR 0064 item 7), built as an abbreviation unfolded at F(ā) by substitution, `pub` across modules
+  (ADR 0180). A **variant** is a set definition whose right side is a union of tagged sets, its
   markers after it: `set Result(T, E) = 'ok(T) ∪ 'err(E) success 'ok relevant` (item 8).
 - **A value**: `cap = 4096`, `C = 2^62 - 1`; a host constant's value is its claim,
   `MaxRune ∈ set { 1114111 } = host "utf8.MaxRune" import "unicode/utf8"` (item 6; §0.2, C7).
@@ -482,7 +483,8 @@ range       ::= expr ".." expr | expr ".." | ".." expr          an end omitted i
   `Array(E)`, `fs.DirEntry`), a range `0..255`, `-2^63..2^63-1`, an unbounded one `0..` or `..0`, `Nat` (↑0, `0..` by definition,
   TLA+'s; ADR 0079), `∅` or `\emptyset` (the empty set; a function into it never returns, ADR 0090),
   a former, the set operators `∪ ∩ ∖ ×`,
-  a set-valued application (`result.Result(FileInfo, error)`, `elems(x)`), or an arrow (§2.4).
+  a set-valued application (`result.Result(FileInfo, error)`, `elems(x)`), or an arrow (§2.4); a
+  separation may range over an arrow, `set { c ∈ fn(u ∈ S, v ∈ S) (Int) pure : φ }` (ADR 0180).
 - **A former always has its keyword**, and braces with none are a block (ADR 0065 item 4):
   `array { 2, 3, 5 }` a table's graph; `array { e : k ∈ 0..n-1 }` a table by a rule, the ordered image;
   `set { x ∈ S : φ }` separation, `set { e : x ∈ S }` replacement, by the binder's place (ADR 0061);

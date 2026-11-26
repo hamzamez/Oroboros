@@ -116,8 +116,10 @@ never could; from hamza's four decisions on chapters 5 and 7: "agree",
 to all three"), in order: 1. **a claim above the word decided uniformly**, every end of a result's
 set on the IR's ℤ̄ intervals then the logic, a proven claim's fit removed, an unproven one refused
 and trapped under `-checked` at the claim's own set (today the fit checks the program's one set, 81
-bits for `wide`'s 0..2⁸⁰: a soundness defect); 2. **`Preorder(S)`**: a separation over an arrow,
-`set F(x̄) = e`, the rank keyed on φ ⊨ T≲, `lib/order.oro`, the merge proven once, `sort.by`'s
+bits for `wide`'s 0..2⁸⁰: a soundness defect); 2. **`Preorder(S)`**: ~~a separation over an arrow,
+`set F(x̄) = e`, the rank keyed on φ ⊨ T≲, `lib/order.oro`~~ done (ADR 0180,
+[preorder](gauntlet/results/preorder-2026-11-26.md)); the merge proven once (at its definition in
+1,685 s, the index sort's instances its cost; its instance's `i + j` past the box), `sort.by`'s
 `ensure`; 3. **`mod` the language's definition** over `%`, a mod m = rem + m·[rem < 0], folding per
 instance, then the 26 closure templates (12 Go, 10 JavaScript, 4 JVM, of 731) each a primitive or a
 term; 4. **`^` an IR operation**, the monoid homomorphism ℕ → (ℤ, ·), `where n >= 0`, its interval
@@ -1176,6 +1178,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A rule at a host's argument is its extension, `alloc(rule)`, ADR 0115 at the other boundary; a claim is read modulo its folding (∀ k ∈ 0..c over a literal of c + 1 entries is the element claim); `alloc` the author's in the interior | [0176](docs/decisions/0176-a-rule-at-a-hosts-argument-is-its-extension.md) |
 | The sort's `ensure` is a theorem in the theory of a total preorder, proven once with c uninterpreted, a call owing c's laws; stage 4 as congruence and the axioms' instances at the ground terms (locality proven first); an invariant may read a buffer the loop writes, its version at the head, McCarthy's read over write; the run table an ordinary `var`, erased | [0177](docs/decisions/0177-the-sorts-ensure-is-a-theorem-in-the-theory-of-a-preorder.md) |
 | A claim above the word is decided like any other: every finite end of a result's set a conjunct, proven at the definition or refused, the run-time fit at a claim removed; an interval's end exact at any size (∞ past 2^(2²⁰)); ℤ's bit operators and `mod` folded on closed integers; a product along a loop bounded, the exact product of an arithmetic progression for a counter factor (Theorem 3); a linear term whose arithmetic leaves int64 no linear term; amends 0029, 0087, 0105, 0152 | [0179](docs/decisions/0179-a-claim-above-the-word-is-decided-like-any-other.md) |
+| A total preorder is read through its rank, c(s, t) ⋈ 0 as ρ(s) ⋈ ρ(t), licensed by a proof from c's quantified laws alone that they give (A′) and (T), over ℤ only; `set F(x̄) = e` an abbreviation unfolded by substitution, `pub` across modules; a separation over an arrow; `lib/order.oro`'s `Preorder(S)` | [0180](docs/decisions/0180-a-preorder-is-read-through-its-rank-licensed-by-a-proof.md) |
 | A function parameter's set is an arrow, `c ∈ fn(u ∈ S, …) (R) pure`, its codomain the `where` sentence ∀ ū ∈ S̄ : c(ū) ∈ R; a pure arrow's parameter is a function symbol of the logic, congruence over every arity, a ∀ over its arguments instantiated at the sequent's argument terms, a let of its application a ground equation; a call owes its argument's purity (no captured cell written, no effect) | [0178](docs/decisions/0178-a-function-parameters-set-is-an-arrow-and-a-pure-one-is-a-symbol-of-the-logic.md) |
 
 ## Build commands

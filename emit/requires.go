@@ -295,7 +295,7 @@ func DischargeRequires(set *RequireSet, tgt *Target, what string, sig *core.Sig,
 		// when every mark left is one of those, the refinement walk, which reads
 		// the facts at every point of the program, is not run.
 		if hasRequireMarks(rest) && !closedWheresHold(tgt, rest) {
-			r := &refiner{tgt: tgt, pure: pureAtomsFor(tgt, sig, rest), syms: ArrowSymbols(sig), probe: true, requires: &[]requireFail{},
+			r := &refiner{tgt: tgt, pure: pureAtomsFor(tgt, sig, rest), syms: ArrowSymbols(sig), rankable: ArrowRankable(sig), probe: true, requires: &[]requireFail{},
 				memo: &refineMemo{houdini: map[string][]*core.Term{}, summary: map[string]summaryMemo{}}}
 			f := newFacts()
 			f.pure = r.pure

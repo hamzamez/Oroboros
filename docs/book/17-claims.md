@@ -1333,6 +1333,76 @@ definition proves inside it, a loop's invariant included, is proven once for eve
 kind: every answer for every argument in its parameters' sets, owed by the λ at the call and assumed
 in the body wherever c is applied inside those sets.
 
+### Naming a set of functions
+
+A law written in every header that needs it is a law written many times. A set can be named with
+parameters, `set F(S) = e`, and `F(Int)` is then e with `Int` for S, as a `set` without parameters
+is its right side. A separation may range over functions, so the comparisons obeying the law are a
+set like any other:
+
+<!-- file docs/book/code/claims/no-before3.oro -->
+```go
+use io
+
+set Antisym(S) = set { c ∈ fn(u ∈ S, v ∈ S) (Int) pure : ∀ u ∈ S : ∀ v ∈ S : c(u, v) == -c(v, u) }
+
+fn before3(a ∈ Int, b ∈ Int, d ∈ Int, c ∈ Antisym(Int)) (Int)
+    where c(a, b) <= 0 && c(b, d) <= 0
+    ensure c(a, d) <= 0
+{
+    a
+}
+
+export fn main() {
+    io.print_int(before3(1, 2, 3, fn(u, v) { u - v }))
+}
+```
+
+<!-- gen go docs/book/code/claims/no-before3.oro -->
+```
+gen: before3: before3: the body does not establish its `ensure`: (∀ u ∈ `Int` : ∀ v ∈ `Int` : c(u, v) == 0 - c(v, u)) && c(a, b) <= 0 && c(b, d) <= 0 ⇒ c(a, d) <= 0 does not follow from the parameters' sets and its `where`
+  known: assumed c(a, b) <= 0, assumed c(b, d) <= 0
+  A declared result is a claim decided at its definition (ADR 0072), a formula by the logic's own procedures (ADR 0145): every quantifier taken by its polarity, the rest by the Omega test. Fix the body, or the claim, or narrow a parameter's set.
+```
+
+The message shows the name unfolded: the set is its law. And the law is not enough, since "a is
+not after b, b is not after d" says nothing of a and d unless "not after" is transitive, a second
+law. The two together make c a *total preorder*, and the library names that set once,
+`Preorder(S)` in `lib/order.oro`:
+
+<!-- file docs/book/code/claims/before3.oro -->
+```go
+use io
+use order
+
+fn before3(a ∈ Int, b ∈ Int, d ∈ Int, c ∈ order.Preorder(Int)) (Int)
+    where c(a, b) <= 0 && c(b, d) <= 0
+    ensure c(a, d) <= 0
+{
+    a
+}
+
+export fn main() {
+    io.print_int(before3(1, 2, 3, fn(u, v) { u - v }))
+    io.print_int(before3(5, 2, 1, fn(u, v) { v - u }))
+}
+```
+
+<!-- run go docs/book/code/claims/before3.oro -->
+```
+1
+5
+```
+
+A total preorder is a ranking: there is a number for each value, its rank, and c compares the
+ranks. So where a definition only compares c's answers with 0, as here, the compiler reads c(a, b)
+≤ 0 as "a's rank is at most b's" and transitivity is the integers' own; a chain of sixteen
+comparisons is decided at once, where reading the second law at every three of its seventeen
+values would be 4,913 instances. It reads c that way only after proving, from c's laws and nothing
+else, that they make it a total preorder: the name `Preorder` is a convenience, and a set spelled
+differently with the same laws is read the same way, while `Antisym` is not. The ranking is the
+integers', so the reading is used when c's arguments range over `Int`. (ADR 0180.)
+
 ---
 
 ## 17.8 The edge of the method

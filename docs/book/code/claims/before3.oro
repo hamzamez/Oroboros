@@ -1,0 +1,14 @@
+use io
+use order
+
+fn before3(a ∈ Int, b ∈ Int, d ∈ Int, c ∈ order.Preorder(Int)) (Int)
+    where c(a, b) <= 0 && c(b, d) <= 0
+    ensure c(a, d) <= 0
+{
+    a
+}
+
+export fn main() {
+    io.print_int(before3(1, 2, 3, fn(u, v) { u - v }))
+    io.print_int(before3(5, 2, 1, fn(u, v) { v - u }))
+}

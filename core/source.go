@@ -135,18 +135,40 @@ func SearchPath(dirs []string) Resolver {
 }
 
 // Root is the directory holding go.mod above dir, whose lib/ a source's imports
-// are read from.
+// are read from, or "." where none is above it.
 func Root(dir string) string {
+	if r, ok := rootAbove(dir); ok {
+		return r
+	}
+	return "."
+}
+
+// importFiles are the files a source's `use PATH` is read from, in order:
+// lib/PATH.oro under the root, PATH.oro beside the source, and last, for a
+// source outside every repository (a test's temporary file), lib/PATH.oro under
+// the working directory's repository, where the drivers' search path `lib`
+// finds it, so the reader and the loader agree on which file `use order` is.
+func importFiles(path, dir, root string) []string {
+	files := []string{filepath.Join(root, "lib", path+".oro"), filepath.Join(dir, filepath.Base(path)+".oro")}
+	if _, ok := rootAbove(dir); !ok {
+		if r, ok := rootAbove("."); ok {
+			files = append(files, filepath.Join(r, "lib", path+".oro"))
+		}
+	}
+	return files
+}
+
+func rootAbove(dir string) (string, bool) {
 	abs, err := filepath.Abs(dir)
 	if err != nil {
-		return "."
+		return "", false
 	}
 	for d := abs; ; d = filepath.Dir(d) {
 		if _, err := os.Stat(filepath.Join(d, "go.mod")); err == nil {
-			return d
+			return d, true
 		}
 		if filepath.Dir(d) == d {
-			return "."
+			return "", false
 		}
 	}
 }

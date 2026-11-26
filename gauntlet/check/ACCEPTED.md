@@ -4894,3 +4894,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 
 876 runs: 613 emitted, 263 refused; 14197 of 14251 integer operations bounded, 1840 of 2144 loops proven. compiler pass, differential pass, tooling pass.
 
+
+## 2026-11-26 — on fb343cdf, with uncommitted changes
+
+**Reason:** lib/order.oro, a new library of one set (ADR 0180); no other emission changed
+
+880 runs: 617 emitted, 263 refused; 14197 of 14251 integer operations bounded, 1840 of 2144 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `lib/order.oro go`
+- new source — `lib/order.oro java`
+- new source — `lib/order.oro js`
+- new source — `lib/order.oro windows`

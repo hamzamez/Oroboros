@@ -3,16 +3,100 @@
 package gauntlet
 
 func GenRun(v0 int) int {
-	v3 := (func(a, b int) int { t := a + b; if (t > a) != (b > 0) { panic("int overflow") }; return t }(v0, 1))
-	v4 := (func(a, b int) int { t := a - b; if (t < a) != (b > 0) { panic("int overflow") }; return t }(0, v3))
-	v7 := (func(a, b int) int { if b == -1 && a != 0 && a == -a { panic("int overflow") }; return a / b }(v4, 2))
-	v9 := (func(a, b int) int { t := a * b; if a != 0 && t/a != b { panic("int overflow") }; return t }(v7, 100))
-	v11 := (v4 % 8)
-	v12 := (func(a, b int) int { t := a + b; if (t > a) != (b > 0) { panic("int overflow") }; return t }(v9, v11))
-	v14 := (func(a, b int) int { t := a * b; if a != 0 && t/a != b { panic("int overflow") }; return t }(v0, 300000000))
-	v16 := (func(a, b int) int { if b == -1 && a != 0 && a == -a { panic("int overflow") }; return a / b }(v14, 4))
-	v17 := (func(a, b int) int { t := a + b; if (t > a) != (b > 0) { panic("int overflow") }; return t }(v12, v16))
-	v18 := (func(a, b int) int { t := a + b; if (t > a) != (b > 0) { panic("int overflow") }; return t }(1000000, v17))
-	return v18
+	v3 := int(v0 + 1)
+	v4 := (v3 ^ v0)
+	v5 := (v3 ^ 1)
+	v6 := (v4 & v5)
+	v8 := (v6 < 0)
+	var v9 int
+	if v8 {
+		panic("int overflow")
+	} else {
+		v9 = v3
+	}
+	v11 := int(0 - v9)
+	v12 := (0 ^ v9)
+	v13 := (0 ^ v11)
+	v14 := (v12 & v13)
+	v16 := (v14 < 0)
+	var v17 int
+	if v16 {
+		panic("int overflow")
+	} else {
+		v17 = v11
+	}
+	v31 := (2 == -1)
+	v32 := (v31 && (v17 == -9223372036854775808))
+	var v38 int
+	if v32 {
+		panic("int overflow")
+	} else {
+		v42 := int(v17 / 2)
+		v38 = v42
+	}
+	v44 := int(v38 * 100)
+	v48 := (v38 == 0)
+	v49 := (!v48)
+	v54 := (v49 && ((!(int(v44 / v38) == 100)) || ((v38 == -1) && (100 == -9223372036854775808))))
+	var v71 int
+	if v54 {
+		panic("int overflow")
+	} else {
+		v71 = v44
+	}
+	v74 := (v17 % 8)
+	v75 := int(v71 + v74)
+	v76 := (v75 ^ v71)
+	v77 := (v75 ^ v74)
+	v78 := (v76 & v77)
+	v80 := (v78 < 0)
+	var v81 int
+	if v80 {
+		panic("int overflow")
+	} else {
+		v81 = v75
+	}
+	v84 := int(v0 * 300000000)
+	v88 := (v0 == 0)
+	v89 := (!v88)
+	v94 := (v89 && ((!(int(v84 / v0) == 300000000)) || ((v0 == -1) && (300000000 == -9223372036854775808))))
+	var v111 int
+	if v94 {
+		panic("int overflow")
+	} else {
+		v111 = v84
+	}
+	v124 := (4 == -1)
+	v125 := (v124 && (v111 == -9223372036854775808))
+	var v131 int
+	if v125 {
+		panic("int overflow")
+	} else {
+		v135 := int(v111 / 4)
+		v131 = v135
+	}
+	v136 := int(v81 + v131)
+	v137 := (v136 ^ v81)
+	v138 := (v136 ^ v131)
+	v139 := (v137 & v138)
+	v141 := (v139 < 0)
+	var v142 int
+	if v141 {
+		panic("int overflow")
+	} else {
+		v142 = v136
+	}
+	v144 := int(1000000 + v142)
+	v145 := (v144 ^ 1000000)
+	v146 := (v144 ^ v142)
+	v147 := (v145 & v146)
+	v149 := (v147 < 0)
+	var v150 int
+	if v149 {
+		panic("int overflow")
+	} else {
+		v150 = v144
+	}
+	return v150
 }
 

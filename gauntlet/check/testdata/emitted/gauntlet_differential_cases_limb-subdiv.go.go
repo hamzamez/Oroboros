@@ -145,23 +145,33 @@ func GenRun(v0 int) int {
 			v140 = v151
 		}
 	}
-	v153 := (func(a, b int) int { t := a + b; if (t > a) != (b > 0) { panic("int overflow") }; return t }(v0, 1))
-	v155 := (v153 < 0)
-	var v156 int
-	if v155 {
-		v156 = 0
+	v153 := int(v0 + 1)
+	v154 := (v153 ^ v0)
+	v155 := (v153 ^ 1)
+	v156 := (v154 & v155)
+	v158 := (v156 < 0)
+	var v159 int
+	if v158 {
+		panic("int overflow")
 	} else {
-		v160 := len(v102)
-		v161 := (v153 >= v160)
-		if v161 {
-			v156 = 0
+		v159 = v153
+	}
+	v162 := (v159 < 0)
+	var v163 int
+	if v162 {
+		v163 = 0
+	} else {
+		v167 := len(v102)
+		v168 := (v159 >= v167)
+		if v168 {
+			v163 = 0
 		} else {
-			v167 := int(v102[v153])
-			v156 = v167
+			v174 := int(v102[v159])
+			v163 = v174
 		}
 	}
-	v169 := (v156 * 100000000)
-	v170 := (v140 + v169)
-	return v170
+	v176 := (v163 * 100000000)
+	v177 := (v140 + v176)
+	return v177
 }
 

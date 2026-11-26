@@ -64,27 +64,27 @@ module go {
     // declared range selects when the compiler cannot prove the result stays in
     // the word. Go has no overflow intrinsic; each check is a func literal called
     // once, so every operand appears once (overflow-2026-08-19).
-    fn `+`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} + ${b}" checked add_exact }
-    fn `-`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} - ${b}" checked sub_exact }
-    fn `*`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} * ${b}" checked mul_exact }
-    fn add_exact(a ∈ Word, b ∈ Word) (Word) pure {
-        host expr "func(a, b int) int { t := a + b; if (t > a) != (b > 0) { panic(\"int overflow\") }; return t }(${a}, ${b})"
-    }
-    fn sub_exact(a ∈ Word, b ∈ Word) (Word) pure {
-        host expr "func(a, b int) int { t := a - b; if (t < a) != (b > 0) { panic(\"int overflow\") }; return t }(${a}, ${b})"
-    }
-    fn mul_exact(a ∈ Word, b ∈ Word) (Word) pure {
-        host expr "func(a, b int) int { t := a * b; if a != 0 && t/a != b { panic(\"int overflow\") }; return t }(${a}, ${b})"
-    }
+    fn `+`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} + ${b}" checked lang.add_exact }
+    fn `-`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} - ${b}" checked lang.sub_exact }
+    fn `*`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} * ${b}" checked lang.mul_exact }
+    // GO'S OWN WRAPPING OPERATIONS on an int (the Go spec, "Integer overflow"),
+    // host operations declared as they are, total on the word: the checked
+    // forms are terms over them (lang.oro, templates-research §2), and the
+    // overflow's panic is the host's
+    fn wadd(a ∈ Word, b ∈ Word) (Word) pure { host expr "${a} + ${b}" }
+    fn wsub(a ∈ Word, b ∈ Word) (Word) pure { host expr "${a} - ${b}" }
+    fn wmul(a ∈ Word, b ∈ Word) (Word) pure { host expr "${a} * ${b}" }
+    // truncating; −2⁶³ / −1 is −2⁶³ ("Integer operators")
+    fn wdiv(a ∈ Word, b ∈ Word) (Word) pure where `!=`(b, 0) { host expr "${a} / ${b}" }
+    // a << b and a >> b for any b ≥ 0: past 63, 0 and a's sign
+    fn wshl(a ∈ Word, b ∈ Word) (Word) pure where b >= 0 { host expr "${a} << ${b}" }
+    fn wsar(a ∈ Word, b ∈ Word) (Word) pure where b >= 0 { host expr "${a} >> ${b}" }
+    fn overflow() (∅) { host stmt "panic(\"int overflow\")" }
     // A zero divisor is a precondition, not a behaviour (integers.md §5): Go
     // panics, Java throws, x86 raises #DE, and JavaScript returns Infinity.
-    fn `/`(a ∈ Int, b ∈ Int) (Int) pure where `!=`(b, 0) { host expr "${a} / ${b}" checked div_exact }
+    fn `/`(a ∈ Int, b ∈ Int) (Int) pure where `!=`(b, 0) { host expr "${a} / ${b}" checked lang.div_exact }
     // THE CHECKED QUOTIENT: ℤ's a / b leaves the word only at −2⁶³ / −1, where Go
-    // answers −2⁶³. −2⁶³ is the one nonzero x with x = −x in two's complement,
-    // so the test names no constant.
-    fn div_exact(a ∈ Word, b ∈ Word) (Word) pure where `!=`(b, 0) {
-        host expr "func(a, b int) int { if b == -1 && a != 0 && a == -a { panic(\"int overflow\") }; return a / b }(${a}, ${b})"
-    }
+    // answers −2⁶³ (lang.div_exact).
     fn `%`(a ∈ Int, b ∈ Int) (Int) pure where `!=`(b, 0) { host expr "${a} % ${b}" }
 
     // ---- bitwise, on Go's int. A shift's count must be non-negative (the Go
@@ -93,16 +93,13 @@ module go {
     fn `|`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} | ${b}" }
     fn `^`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} ^ ${b}" }
     fn `&^`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} &^ ${b}" }
-    fn `<<`(a ∈ Int, b ∈ Int) (Int) pure where b >= 0 { host expr "${a} << ${b}" checked shl_exact }
+    fn `<<`(a ∈ Int, b ∈ Int) (Int) pure where b >= 0 { host expr "${a} << ${b}" checked lang.shl_exact }
     fn `>>`(a ∈ Int, b ∈ Int) (Int) pure where b >= 0 { host expr "${a} >> ${b}" }
     // `<<` UNDER -checked (the book's finding 93): a·2ᵇ ∈ W iff (a << b) >> b = a.
     // For b ≥ 64 Go's a << b is 0, equal back iff a = 0, the one a whose product
     // is in W. For b < 64, t = a << b ≡ a·2ᵇ (mod 2⁶⁴), and t >> b = a puts t in
     // [a·2ᵇ, a·2ᵇ + 2ᵇ), so |t − a·2ᵇ| < 2⁶⁴ and t = a·2ᵇ; the converse is the
-    // floor of an exact product.
-    fn shl_exact(a ∈ Word, b ∈ Word) (Word) pure where b >= 0 {
-        host expr "func(a, b int) int { t := a << b; if t>>b != a { panic(\"int overflow\") }; return t }(${a}, ${b})"
-    }
+    // floor of an exact product (lang.shl_exact).
 
     // ---- THE LANGUAGE'S BOOLEAN OPERATIONS (ADR 0082), where Go's spelling is
     // not its operator's. On an int, Go's `&`, `|`, `^` and `>>` are ℤ's 2-adic

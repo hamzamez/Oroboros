@@ -71,6 +71,13 @@ func print(t *testing.T, src string, checked bool) string {
 			t.Fatal(err)
 		}
 		ir.Decide(tg, f, checked)
+		// a trapped operation's checked form is a term (templates-research §3),
+		// inlined by the interpretation, as Entry applies it
+		if n, err := ir.RealizeOps(tg, f); err != nil {
+			t.Fatal(err)
+		} else if n > 0 {
+			ir.Decide(tg, f, checked)
+		}
 		code, err := FromFunc(tg, f)
 		if err != nil {
 			t.Fatal(err)

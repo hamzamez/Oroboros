@@ -792,7 +792,14 @@ func (p *parser) hostBodyDatum(params, statics []string, result string) (*Term, 
 					}
 					c = append(c, Str(s))
 				} else {
-					c = append(c, Name(Unspell(t.text)))
+					// a checked form may be another module's, `checked lang.add_exact`:
+					// a term over this module's operations (templates-research §3)
+					name := Unspell(t.text)
+					for p.is(".") && p.peekN(1).kind == tIdent {
+						p.next()
+						name += "." + Unspell(p.next().text)
+					}
+					c = append(c, Name(name))
 				}
 				if word != "import" && word != "jump" {
 					break

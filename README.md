@@ -180,8 +180,13 @@ characteristic function ([member](gauntlet/results/member-2026-11-24.md)).
    its result is sorted.
 3. **`mod` defined in the language** from the platforms' remainder, so it prints as the code one
    would write and disappears where the value is known to be non-negative, **done** (2026-11-26,
-   [mod](gauntlet/results/mod-2026-11-26.md)); then the other 25 platform templates written as
-   closures.
+   [mod](gauntlet/results/mod-2026-11-26.md)); then the other platform templates written as
+   closures, Go's checked arithmetic first, **done** (2026-11-26,
+   [templates](gauntlet/results/templates-2026-11-26.md)), which found two wrong answers: Go's checked
+   product, fixed, and a misreading in the compiler's reasoning about `&&` and `||` that can give a
+   wrong answer on windows and the JVM, **next, ahead of everything**.
+3′. **A program kept outside the project that uses two of its libraries**, added 2026-11-26: it
+   fails to load, where the same file inside the project compiles.
 4. **`^` at run time**, not only on constants, its range known to the compiler.
 5. **`==` on every kind of value but functions**: strings, tables, records, variants, `Bool`, each
    by how the kind is built.

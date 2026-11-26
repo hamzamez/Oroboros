@@ -126,7 +126,13 @@ hamza 2026-11-26: "(A) Law at parameter", "Both"): the law owed over t's element
 guarded by membership~~ done ([rankrange](gauntlet/results/rankrange-2026-11-26.md)), the order on
 strings with item 5 (freq's `wcmp` a pullback of it), then the `ensure` with the run table; 3. ~~**`mod` the language's definition** over `%`, a mod m = rem + m·[rem < 0], folding per
 instance~~ done (ADR 0182, [mod](gauntlet/results/mod-2026-11-26.md)), then the 26 closure templates (12 Go, 10 JavaScript, 4 JVM, of 731) each a primitive or a
-term; 4. **`^` an IR operation**, the monoid homomorphism ℕ → (ℤ, ·), `where n >= 0`, its interval
+term ([templates-research.md](docs/templates-research.md): 38 in five classes, each decided by the
+algebra; ~~a checked form found by spelling a term, Go's five~~ done,
+[templates](gauntlet/results/templates-2026-11-26.md); JavaScript's, the traps and fits, the derived
+operations, the coercions, the decode and the recognizer next); 3′. **a program outside the repository using two library modules** (hamza, 2026-11-26: "put
+the separate task in the plan"; found by rankrange-2026-11-26, at 79c85ee5 too): `use io` and `use
+sort` from a source outside every repository, the working directory the repository's root, fails
+"io.print-line is declared twice", the same file inside it compiles; 4. **`^` an IR operation**, the monoid homomorphism ℕ → (ℤ, ·), `where n >= 0`, its interval
 rule; 5. **equality the diagonal**, derived for every first-order sort, refused on functions; 6.
 chapters 5–7 up to date, every limit the book states citing its decision; 7. the run table, binary
 search, the plan in force's items 5 and 6. **The plan before it**, assessment-2026-11-24b §5, done. **How the next item is chosen** (hamza, 2026-11-24: "I suggest the plan to continue,
@@ -558,6 +564,14 @@ a representation operator~~ fixed ([apart](gauntlet/results/apart-2026-11-23.md)
 dropped~~ fixed ([over](gauntlet/results/over-2026-11-25.md), the book's finding 139): `same =
 slices.EqualFunc(a, b, fn(x, y) { k := k + 1; x == y })`, `same` unread, printed k as 0 on Go and
 JavaScript's `every` likewise, since callbacks-written; a λ's latent effect is its call's.
+~~Go's checked product~~ fixed ([templates](gauntlet/results/templates-2026-11-26.md)): (−1)·(−2⁶³)
+under `-checked` printed −2⁶³, the template's `t/a != b` blind at Go's −2⁶³ / −1. **Open, next
+(hamza, 2026-11-26: "Split, then fix")**: the decision read `a ∧ (c ∨ y)` failing as ¬a
+(`ir/interval.go`'s `cond` through `firstYieldOf`), a live arm dead: `m > 0 && (x < 10 || x > 20) ->
+…; m == 1 -> { t[0] := 1000 }` prints 232 on windows and −24 on the JVM, and Go's code does not
+compile; the sound rule refuses 12 corpus programs whose proofs leaned on it (`repair`'s m ≥ 1 arms,
+Go's `os/wc`), whose real proofs need the decision to assume a proven loop invariant (the work in
+`.check/soundness-next.patch`).
 
 **Owed from finished steps** (each named in its result document):
 - split53: every differential case opaque (`// opaque`, inputs unknown at compile time): the

@@ -1276,7 +1276,16 @@ go run ./cmd/build -checked -target=go -o trap.exe docs/book/code/tour/trap.oro
 <!-- gen go docs/book/code/tour/trap.oro -checked -->
 ```go
             v6[v7] = v8
-            v15 := (func(a, b int) int { t := a * b; if a != 0 && t/a != b { panic("int overflow") }; return t }(v8, v8))
+            v15 := int(v8 * v8)
+            v19 := (v8 == 0)
+            v20 := (!v19)
+            v25 := (v20 && ((!(int(v15 / v8) == v8)) || ((v8 == -1) && (v8 == -9223372036854775808))))
+            var v42 int
+            if v25 {
+                panic("int overflow")
+            } else {
+                v42 = v15
+            }
 ```
 
 <!-- run go docs/book/code/tour/trap.oro -checked -->
@@ -1287,7 +1296,9 @@ panic: int overflow
 
 The sixth squaring, 3³² × 3³², left the word, and the program stopped there and printed nothing,
 which is the point: in Go without the test it stores a wrong number and goes on. The `i + 1` was
-proven and costs nothing; the one test is on the one multiplication nobody proved. On JavaScript
+proven and costs nothing; the one test is on the one multiplication nobody proved: Go's product
+wraps, and it left the word exactly when it does not divide back, or at the one pair, −1 and −2⁶³,
+where Go's own division wraps too. On JavaScript
 the trap is a `RangeError`, and on Windows the processor's own, an illegal instruction.
 
 ### Maps

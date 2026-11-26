@@ -1,0 +1,51 @@
+// THE CHECKED FORMS AS TERMS OVER GO'S OWN OPERATIONS (templates-research §2,
+// ADR 0089 found by spelling): each a derived operation of Go's signature,
+// written in the language, checked as a program is, and inlined by the IR
+// where the decision traps (ir/realize.go's realizeSpelled), as LLVM's `lang`
+// is over `llvm`. A template, an immediately applied closure, was a term the
+// compiler could not see; here each operand is a value used where it stands.
+//
+// EACH AGREES WITH THE LANGUAGE WHERE f(x) IS IN THE WORD AND TRAPS ELSEWHERE.
+// Go's integer operators wrap (the Go spec, "Integer overflow"; and −2⁶³ / −1
+// is −2⁶³, "Integer operators"), and each test is the overflow predicate of
+// the wrapped result.
+
+module lang {
+    use go
+
+    // a + b leaves the word iff s = a +_w b has a sign unlike both a's and b's,
+    // ((s ⊕ a) & (s ⊕ b)) < 0 (Hacker's Delight 2-13)
+    fn add_exact(a ∈ Int, b ∈ Int) (Int) {
+        s = go.wadd(a, b)
+        if ((s ⊕ a) & (s ⊕ b)) < 0 { go.overflow() } else { s }
+    }
+
+    // a − b leaves the word iff a and b differ in sign and s = a −_w b's sign is
+    // unlike a's, ((a ⊕ b) & (a ⊕ s)) < 0
+    fn sub_exact(a ∈ Int, b ∈ Int) (Int) {
+        s = go.wsub(a, b)
+        if ((a ⊕ b) & (a ⊕ s)) < 0 { go.overflow() } else { s }
+    }
+
+    // a · b leaves the word iff a ≠ 0 and s = a ·_w b does not divide back,
+    // s /_w a ≠ b, or a = −1 and b = −2⁶³, where it divides back because Go's
+    // −2⁶³ / −1 is −2⁶³ again: the template's `t/a != b` alone took (−1)·(−2⁶³)
+    // for −2⁶³ (templates-2026-11-26, a wrong answer under -checked)
+    fn mul_exact(a ∈ Int, b ∈ Int) (Int) {
+        s = go.wmul(a, b)
+        bad = a != 0 && (go.wdiv(s, a) != b || (a == -1 && b == -9223372036854775807 - 1))
+        if bad { go.overflow() } else { s }
+    }
+
+    // a / b leaves the word only at −2⁶³ / −1
+    fn div_exact(a ∈ Int, b ∈ Int) (Int) where b != 0 {
+        if b == -1 && a == -9223372036854775807 - 1 { go.overflow() } else { go.wdiv(a, b) }
+    }
+
+    // a·2ᵇ is in the word iff the arithmetic shift back recovers a; for b ≥ 64
+    // Go's s is 0 and s >> b is 0, so only a = 0 passes
+    fn shl_exact(a ∈ Int, b ∈ Int) (Int) where b >= 0 {
+        s = go.wshl(a, b)
+        if go.wsar(s, b) != a { go.overflow() } else { s }
+    }
+}

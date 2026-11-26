@@ -171,6 +171,21 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 			}
 			return
 		}
+		// AND A TERM'S CLOSED OPERATION, by Lemma C below: in W given the traps,
+		// so no obligation of the program either (the terms of Go's checked
+		// forms take a trapped result's ⊕, templates-2026-11-26)
+		if s.FromTerm && arith && checked && closedOnWord(tg.Word, s.Op) && !PlantTermClosedCounted {
+			inW := true
+			for _, a := range s.Args {
+				if av := fs[a].v; !av.within(wLo, wHi) && tg.Word.Unsigned && av.within(ep{}, u64Max) {
+					inW = false
+				}
+			}
+			if inW {
+				s.Mode = MExact
+				return
+			}
+		}
 		rep.Ops++
 		if proven {
 			rep.Proven++
@@ -307,6 +322,11 @@ func closedOnWord(w core.Word, o Op) bool {
 	}
 	return false
 }
+
+// PlantTermClosedCounted counts a term's operation closed on the word as the
+// program's, as before: limb-subdiv's -checked count reads 14 of 17 for its
+// 14 of 15 (TestACheckedFormIsATerm).
+var PlantTermClosedCounted bool
 
 // PlantNegClosed claims −a closed on S₆₄, which it is not at −2⁶³: the JVM's
 // −(−2⁶³) must then answer −2⁶³ where it should stop

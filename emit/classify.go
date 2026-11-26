@@ -1,5 +1,7 @@
 package emit
 
+import "sort"
+
 // ArithOp and CmpOp expose this package's operator classification: every
 // spelling four targets use for add, sub, mul, neg, div, rem and the six
 // comparisons. They exist for experiments/irproto (docs/ir-research.md, P3), so
@@ -85,3 +87,29 @@ func (tg *Target) FindAlloc() (Prim, bool) { return tg.findAlloc() }
 // ReprBytes is how many bytes the declared representation holding [lo, hi]
 // occupies, or 0 if the target declares none.
 func (tg *Target) ReprBytes(lo, hi int64) int { return tg.reprBytes(lo, hi) }
+
+// SpelledChecked is the checked form of the language's arithmetic operation op
+// ("add", "sub", "mul", "div", "neg") on a target that finds its realizations
+// by spelling: the `checked` of the declaration a printer spells op by, where
+// every such declaration names the same one, and "" otherwise. A checked form
+// that is a term (a definition, not a template) is inlined as a stated one is
+// (ADR 0089, templates-research §3).
+func (tg *Target) SpelledChecked(op string) string {
+	names := make([]string, 0, len(tg.Prims))
+	for n := range tg.Prims {
+		names = append(names, n)
+	}
+	sort.Strings(names)
+	found := ""
+	for _, n := range names {
+		q := tg.Prims[n]
+		if q.Kind != "expr" || IsCheckedName(n) || q.Checked == "" || ArithOp(n, len(q.Args)) != op {
+			continue
+		}
+		if found != "" && found != q.Checked {
+			return ""
+		}
+		found = q.Checked
+	}
+	return found
+}

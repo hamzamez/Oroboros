@@ -41,7 +41,7 @@ import (
 // instances' word arithmetic under the site's facts.
 func RealizeOps(tg *emit.Target, f *Func) (int, error) {
 	if !tg.States() {
-		return 0, nil
+		return realizeSpelled(tg, f)
 	}
 	fs := analyse(tg, f)
 	plan := map[*Stmt]string{}
@@ -105,6 +105,64 @@ func RealizeOps(tg *emit.Target, f *Func) (int, error) {
 	if err != nil || len(plan) == 0 {
 		return 0, err
 	}
+	return inlinePlan(tg, f, plan, fs)
+}
+
+// A CHECKED FORM FOUND BY SPELLING MAY BE A TERM (templates-research §3): on a
+// target that states no realizations, a trapped operation is its spelled
+// declaration's `checked` form, and where that form is a definition over the
+// host's operations, not a template, its instance is inlined as a stated
+// term's is. The interpretation is the same ι : Σ_L → T(Σ_H) (ADR 0089), found
+// rather than stated; a template is printed as before.
+func realizeSpelled(tg *emit.Target, f *Func) (int, error) {
+	if PlantSpelledTermUnread {
+		return 0, nil
+	}
+	names := map[Op]string{OAdd: "add", OSub: "sub", OMul: "mul", ODiv: "div", ONeg: "neg"}
+	plan := map[*Stmt]string{}
+	dbl := Doubles(f)
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if s.Mode != MTrap || len(s.Res) != 1 || s.Via != "" {
+				continue
+			}
+			// an arithmetic operation's declaration is found by its spelling, a
+			// bit operation's (`<<`, `~`) by the language's own name (ADR 0082)
+			c := ""
+			if op, ok := names[s.Op]; ok {
+				c = tg.SpelledChecked(op)
+			} else if n, ok := bitName[s.Op]; ok {
+				c = tg.Prims[n].Checked
+			} else {
+				continue
+			}
+			doubled := dbl[s.Res[0]]
+			for _, a := range s.Args {
+				doubled = doubled || dbl[a]
+			}
+			if doubled {
+				continue
+			}
+			if c != "" && tg.IsDefinition(c) {
+				plan[s] = c
+			}
+		}
+	})
+	if len(plan) == 0 {
+		return 0, nil
+	}
+	return inlinePlan(tg, f, plan, analyse(tg, f))
+}
+
+// PlantSpelledTermUnread prints a spelled checked form that is a term as a
+// template, as before templates-research: it has none, and the printer
+// refuses the program (TestACheckedFormIsATerm).
+var PlantSpelledTermUnread bool
+
+// inlinePlan replaces each planned statement by its realization's instance.
+func inlinePlan(tg *emit.Target, f *Func, plan map[*Stmt]string, fs []fact) (int, error) {
+	var err error
 	ren := map[V]V{}
 	count := 0
 	var region func(r *Region)

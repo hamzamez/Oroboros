@@ -3301,7 +3301,10 @@ func (tg *Target) declare(f *core.Term, modPath, file string) error {
 	}
 	if modPath != "" {
 		p.Name = modPath + "." + p.Name
-		if p.Checked != "" {
+		// a qualified checked form names another module's declaration, a term
+		// over this one's operations (templates-research §3), as LLVM's `lang`
+		// is over `llvm`; an unqualified one is this module's
+		if p.Checked != "" && !strings.Contains(p.Checked, ".") {
 			p.Checked = modPath + "." + p.Checked
 		}
 	}

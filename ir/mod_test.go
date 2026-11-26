@@ -1,6 +1,11 @@
 package ir
 
-import "testing"
+import (
+	"testing"
+
+	"oroboros/core"
+	"oroboros/emit"
+)
 
 // `mod` IS THE LANGUAGE'S DEFINITION OVER `%` (ADR 0182): after the pipeline no
 // `mod` is left on a target that states none, a dividend that may be negative
@@ -51,5 +56,57 @@ func TestModIsExpandedByItsDefinition(t *testing.T) {
 	}
 	if mods, _, _ := count(f); mods != 1 {
 		t.Errorf("mod the host's primitive: the operation should stay for the printer, %d left", mods)
+	}
+}
+
+// A TERM'S CLOSED OPERATION IS NOT THE PROGRAM'S (ir/decide.go, Lemma C): Go's
+// checked add is a term whose ⊕ and & take the wrapped sum and the operands;
+// an entry's parameter with no set has the fact ⊤ and, under -checked, a word's
+// value, so ⊕ of it is closed (in W given the traps), not proven, and the
+// program's count is its one addition. THE PLANTED FAULT: the term's closed
+// operations counted as the program's.
+func TestATermsClosedOperationIsNotTheProgramsTerm(t *testing.T) {
+	src := "export fn f(a, b) {\n" +
+		"    t = { var t := array { 0 }; t[0] := a + b; t }\n    t[0]\n}\n"
+	count := func() int {
+		tg, err := emit.LoadTarget("../targets/go")
+		if err != nil {
+			t.Fatal(err)
+		}
+		forms, err := core.Read("use go\n" + src)
+		if err != nil {
+			t.Fatal(err)
+		}
+		prog, _, err := tg.LoadProgram(forms)
+		if err != nil {
+			t.Fatal(err)
+		}
+		env, err := tg.Env(prog)
+		if err != nil {
+			t.Fatal(err)
+		}
+		q := prog.Exports[0]
+		nf, err := core.Normalize(prog.Defs[q], env, core.DefaultFuel)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var sigs []*core.Sig
+		for _, s := range prog.Sigs {
+			sigs = append(sigs, s)
+		}
+		_, leg, err := Entry(tg, q, q, prog.Sigs[q], emit.EtaTails(tg, nf), sigs, true, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return leg.Ops
+	}
+	if n := count(); n != 1 {
+		t.Errorf("the program's count: %d operations, want 1 (its addition)", n)
+	}
+	PlantTermClosedCounted = true
+	n := count()
+	PlantTermClosedCounted = false
+	if n <= 1 {
+		t.Errorf("the term's closed operations counted: %d, want more than 1", n)
 	}
 }

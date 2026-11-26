@@ -1699,13 +1699,24 @@ gen: claims-shifted: 1 of 2 integer operation(s) cannot be proven to stay inside
 ```go
             v15 := v0[v10]
             v17 := v0[0]
-            v18 := (func(a, b int) int { t := a + b; if (t > a) != (b > 0) { panic("int overflow") }; return t }(v15, v17))
-            v9[v10] = v18
+            v18 := int(v15 + v17)
+            v19 := (v18 ^ v15)
+            v20 := (v18 ^ v17)
+            v21 := (v19 & v20)
+            v23 := (v21 < 0)
+            var v24 int
+            if v23 {
+                panic("int overflow")
+            } else {
+                v24 = v18
+            }
+            v9[v10] = v24
 ```
 
 Two words may add to more than a word holds, and `s[i]` holds a word, so without the flag the
 function is refused. With it, the addition is done and then checked, and the program stops if it
-wrapped. That is
+wrapped. Go's `+` wraps, so the check is a fact about the wrapped sum: it left the word exactly when
+its sign is unlike both operands' signs, `((s ^ a) & (s ^ b)) < 0`. That is
 chapter 16's `expect`, supplied by the build line: the program still never computes a wrong
 number, it has only traded a proof for a possible stop. `-checked` covers arithmetic and
 nothing else. A position in a table or a divisor is proven, or guarded by a test you write.

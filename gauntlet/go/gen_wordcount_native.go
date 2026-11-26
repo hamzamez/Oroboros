@@ -17,8 +17,18 @@ func NativeTally(v0 string) map[string]int {
 		}
 		v13 := v1[v6]
 		v14 := int(v5[v13])
-		v16 := (func(a, b int) int { t := a + b; if (t > a) != (b > 0) { panic("int overflow") }; return t }(v14, 1))
-		v5[v13] = v16
+		v16 := int(v14 + 1)
+		v17 := (v16 ^ v14)
+		v18 := (v16 ^ 1)
+		v19 := (v17 & v18)
+		v21 := (v19 < 0)
+		var v22 int
+		if v21 {
+			panic("int overflow")
+		} else {
+			v22 = v16
+		}
+		v5[v13] = v22
 		continue
 	}
 	return v5

@@ -4961,3 +4961,15 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 
 - emitted text changed — `gauntlet/differential/cases/double-word.oro go`
 - emitted text changed — `gauntlet/differential/cases/double-word.oro java`
+
+## 2026-11-26 — on 0b11a1b6, with uncommitted changes
+
+**Reason:** Go's checked forms are terms over its wrapping operations (templates-2026-11-26): wordcount-go, limb-subdiv and shift-div under -checked inline the term where the closure was called, G4 the same within noise; Go's mul_exact traps (-1)*(-2^63), which its template did not
+
+884 runs: 621 emitted, 263 refused; 14287 of 14341 integer operations bounded, 1861 of 2165 loops proven. compiler pass, differential pass, tooling pass.
+
+3 change(s):
+
+- emitted text changed — `examples/native/wordcount-go.oro go`
+- emitted text changed — `gauntlet/differential/cases/limb-subdiv.oro go`
+- emitted text changed — `gauntlet/differential/cases/shift-div.oro go`

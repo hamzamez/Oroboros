@@ -112,6 +112,7 @@ type checker struct {
 	cleared        []slowCompile // suspects a pair cleared, whose entries -accept corrects
 	fast           []slowCompile // compiles read faster; at -accept, those a pair confirmed
 	retime         bool          // -retime: re-record the time baseline though nothing crossed the rule
+	retest         bool          // -retest: re-record the compiler step's test weights from this run
 	timing         bool          // -timing: judge compile time; the plain check only notes it (quiet.go)
 	unquiet        string        // in -timing, why the machine is not quiet, and so nothing was judged
 	calibration    time.Duration // in -timing, the calibration's CPU on one P-core
@@ -119,6 +120,20 @@ type checker struct {
 	noTimeBaseline bool
 	swept2         bool     // a second sweep has run, so c.times is a minimum of two
 	phases         []string // the emission step's phases and what each took
+}
+
+// flagConflict is why a combination of flags is refused, or "": -retime moves
+// the compile-time table, which only -timing judges; -retest re-records the
+// compiler step's test weights, which -timing never measures, since it runs
+// the emission step alone.
+func flagConflict(retime, retest, timing bool) string {
+	switch {
+	case retime && !timing:
+		return "-retime moves the compile-time table, which only -timing judges"
+	case retest && timing:
+		return "-retest re-records the compiler step's test weights, and -timing runs no compiler step"
+	}
+	return ""
 }
 
 var stepNames = []string{"vet", "endings", "compiler", "emission", "gauntlet", "ir", "assemble", "differential", "book", "tooling"}
@@ -189,6 +204,7 @@ func main() {
 	// keep the old cost, and a regression all the way back would pass unflagged.
 	regen := flag.String("regen", "", "write the gauntlet's generated files (gauntlet/regen.txt) under this directory, `.` for the gauntlet itself, and exit")
 	retime := flag.Bool("retime", false, "with -accept: raise each compile-time entry to this run's time, the machine's drift taken out, even when no compile crossed the rule; an entry falls only when a pair confirms it")
+	retest := flag.Bool("retest", false, "with -accept: re-record the compiler step's test weights, gauntlet/check/testtimes.txt, from the run whose verdicts the accept uses, every test having run (cmd/check/groups.go)")
 	tier2 := flag.Bool("tier2", false, "add the second tier, windows32: its emission against gauntlet/check/windows32/ and its differential")
 	timing := flag.Bool("timing", false, "judge compile time, and run only the emission step: two sweeps, a calibration that the machine is quiet, the pairs, and with -accept the table moved on evidence; the plain check only notes the times (cmd/check/quiet.go)")
 	testProcs := flag.Int("testprocs", max(runtime.NumCPU()/2, 1), "m, the processes the compiler step's tests are scheduled onto (cmd/check/groups.go)")
@@ -202,8 +218,8 @@ func main() {
 		return
 	}
 	flag.Parse()
-	if *retime && !*timing {
-		fmt.Fprintln(os.Stderr, "check: -retime moves the compile-time table, which only -timing judges")
+	if msg := flagConflict(*retime, *retest, *timing); msg != "" {
+		fmt.Fprintln(os.Stderr, "check: "+msg)
 		os.Exit(2)
 	}
 	if *timing && *onlyList == "" {
@@ -221,6 +237,7 @@ func main() {
 		jobs:    *jobs,
 		results: map[string]result{},
 		retime:  *retime,
+		retest:  *retest,
 		timing:  *timing,
 
 		testProcs: *testProcs,
@@ -424,7 +441,7 @@ func (c *checker) acceptRun(reason string) {
 	case r.status == fail:
 		fmt.Println("\n── accept: refused — the emission step failed")
 		return
-	case len(c.changes) == 0 && !c.noBaseline && len(c.slow) == 0 && len(c.fast) == 0 && len(c.cleared) == 0 && !c.noTimeBaseline && !c.retime &&
+	case len(c.changes) == 0 && !c.noBaseline && len(c.slow) == 0 && len(c.fast) == 0 && len(c.cleared) == 0 && !c.noTimeBaseline && !c.retime && !c.retest &&
 		!(c.timing && c.readCalibration() == 0):
 		fmt.Println("\n── accept: nothing to accept — emission is byte-identical to the baseline and no compile is slower or faster")
 		return
@@ -465,8 +482,11 @@ func (c *checker) acceptRun(reason string) {
 		c.results[es] = result{status: fail, detail: "accepting: " + err.Error()}
 		return
 	}
-	if c.retime && c.tier == "" {
-		// THE COMPILER STEP'S WEIGHTS, re-recorded from this run (groups.go)
+	if c.retest && c.tier == "" && c.results["compiler"].status == pass {
+		// THE COMPILER STEP'S WEIGHTS, re-recorded from the run whose verdicts
+		// this accept uses: its compiler step passed, so every test ran and
+		// was timed (groups.go). Under -retime, which needs -timing and so runs
+		// no compiler step, this copied a stale file
 		if b, err := os.ReadFile(filepath.Join(c.work, "testtimes.txt")); err == nil {
 			_ = os.WriteFile(filepath.Join(c.root, "gauntlet", "check", "testtimes.txt"), b, 0o644)
 		}

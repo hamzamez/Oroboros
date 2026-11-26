@@ -4887,3 +4887,10 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `gauntlet/differential/cases/render.oro go`
 - emitted text changed — `gauntlet/differential/cases/render.oro java`
 - emitted text changed — `gauntlet/differential/cases/render.oro js`
+
+## 2026-11-26 — on 79c85ee5, with uncommitted changes
+
+**Reason:** the compiler step's test weights re-recorded (-retest): the tests added since the table was last written (the arrow, the claim above the word, the sorted copy's four) were weighed at its median, and a group ran past go test's forty minutes
+
+876 runs: 613 emitted, 263 refused; 14197 of 14251 integer operations bounded, 1840 of 2144 loops proven. compiler pass, differential pass, tooling pass.
+

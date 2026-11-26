@@ -161,10 +161,15 @@ that only a comparison reads, past 2⁵³, compiles (the book's finding 117,
 characteristic function ([member](gauntlet/results/member-2026-11-24.md)).
 
 **The plan of the latest assessment** (set 2026-11-26), in order:
-1. **A claim on a result above the machine's word, decided like any other.** `fn wide(n ∈ 0..2^40)
-   (0..2^80) { n * n }` is checked when it runs, though the compiler can prove it, and the check
-   accepts values up to 2⁸¹, past the claim. Every claim is proven at compile time or refused, and
-   checked when the program runs only under `-checked`, against the claim itself.
+1. **A claim on a result above the machine's word, decided like any other**, **done**
+   (2026-11-26, [claimabove](gauntlet/results/claimabove-2026-11-26.md)). `fn wide(n ∈ 0..2^40)
+   (0..2^80) { n * n }` was checked when it ran, against a looser set than its claim, and a claim
+   over every natural number was checked by nothing. Every claim is now proven when the program is
+   compiled, or the program refused; the compiler's arithmetic on bounds is exact at any size, and
+   it bounds a product built in a loop, so 50! is proven where it is claimed.
+1′. **The check's own scheduling**, added 2026-11-26, **done**
+   ([retest](gauntlet/results/retest-2026-11-26.md)): the compiler's tests run in groups sized by
+   each test's measured time, and the times of new tests could not be recorded; now they are.
 2. **A comparison's laws stated once, `Preorder(S)`, and the merge proven once**: a comparison that
    obeys the laws of an order is read through a ranking of the values by integers, which the
    compiler's own arithmetic decides, so the merge's proof no longer needs thousands of cases. Then

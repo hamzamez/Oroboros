@@ -29,7 +29,7 @@ package main
 // stream; a test that does not report fails the step.
 //
 // THE WEIGHTS are gauntlet/check/testtimes.txt, measured by this step's own
-// runs and re-recorded with -accept -retime; a test the table does not know
+// runs and re-recorded with -accept -retest; a test the table does not know
 // weighs the table's median. The weights choose the groups and nothing else:
 // a verdict is the same under every partition.
 
@@ -208,7 +208,7 @@ func writeTestTimes(path string, times map[testKey]float64) error {
 	})
 	var b strings.Builder
 	b.WriteString("# gauntlet/check/testtimes.txt — each compiler test's seconds, the weights the compiler\n" +
-		"# step schedules by (cmd/check/groups.go). Written by -accept -retime. Do not edit by hand.\n")
+		"# step schedules by (cmd/check/groups.go). Written by -accept -retest. Do not edit by hand.\n")
 	for _, k := range keys {
 		fmt.Fprintf(&b, "%s %s %.2f\n", k.pkg, k.test, times[k])
 	}

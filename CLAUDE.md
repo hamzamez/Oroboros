@@ -108,7 +108,10 @@ wrong about half the time.
 planning. **Its plan, §5** (set 2026-11-26, item 1 ~~done~~: ADR 0179,
 [claimabove](gauntlet/results/claimabove-2026-11-26.md), every end of a result's set a claim,
 decided at the definition, the decision exact at every size, ℤ's bit operators folded, a product
-along a loop bounded (Theorem 3), a wrapped linear term refused; from hamza's four decisions on chapters 5 and 7: "agree",
+along a loop bounded (Theorem 3), a wrapped linear term refused; item 1′ ~~done~~ (hamza,
+2026-11-26: "Put the separate task on the plan"; [retest](gauntlet/results/retest-2026-11-26.md)):
+`-accept -retest` re-records the compiler step's test weights, which `-retime`, needing `-timing`,
+never could; from hamza's four decisions on chapters 5 and 7: "agree",
 "agree, the IR operation", "agree", "agree, the uniform rule"; and preorder-research's three: "Agreed
 to all three"), in order: 1. **a claim above the word decided uniformly**, every end of a result's
 set on the IR's ℤ̄ intervals then the logic, a proven claim's fit removed, an unproven one refused

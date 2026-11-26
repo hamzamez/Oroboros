@@ -47,7 +47,8 @@ into ⌈Wₚ/τ⌉ groups by Graham's LPT rule (within 4/3 of the optimum), each
 `go test -run '^(…)$'`, so a planted fault never leaks from one group into another; the lighter packages
 share one `go test`. The partition is checked: every test `go test -list` names must report in the
 `-json` stream, or the step fails naming it. A test the table does not know weighs its median;
-`-accept "why" -retime` re-records the table from the run.
+`-accept "why" -retest` re-records the table from the run whose verdicts the accept uses, every
+test having run (`-retime` is the compile-time table's, and needs `-timing`, which runs no test).
 
 **An accept reuses a passing run of the same tree** (`cmd/check/verdict.go`). A run that writes no
 baseline records, in `.check/verdict.json`, every step's status under the hash of what it read: every

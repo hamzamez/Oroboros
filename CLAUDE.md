@@ -104,8 +104,20 @@ ADRs, [spec/state.md](docs/spec/state.md), and the current assessment. Measureme
 [gauntlet/results/](gauntlet/results/) are the authority: every design claim here not measured has been
 wrong about half the time.
 
-**The current assessment is [assessment-2026-11-24b.md](docs/assessment-2026-11-24b.md)** (the day's
-second, after [the morning's](docs/assessment-2026-11-24.md)); read it before planning. **How the next item is chosen** (hamza, 2026-11-24: "I suggest the plan to continue,
+**The current assessment is [assessment-2026-11-26.md](docs/assessment-2026-11-26.md)**; read it before
+planning. **Its plan, §5** (set 2026-11-26, from hamza's four decisions on chapters 5 and 7: "agree",
+"agree, the IR operation", "agree", "agree, the uniform rule"; and preorder-research's three: "Agreed
+to all three"), in order: 1. **a claim above the word decided uniformly**, every end of a result's
+set on the IR's ℤ̄ intervals then the logic, a proven claim's fit removed, an unproven one refused
+and trapped under `-checked` at the claim's own set (today the fit checks the program's one set, 81
+bits for `wide`'s 0..2⁸⁰: a soundness defect); 2. **`Preorder(S)`**: a separation over an arrow,
+`set F(x̄) = e`, the rank keyed on φ ⊨ T≲, `lib/order.oro`, the merge proven once, `sort.by`'s
+`ensure`; 3. **`mod` the language's definition** over `%`, a mod m = rem + m·[rem < 0], folding per
+instance, then the 26 closure templates (12 Go, 10 JavaScript, 4 JVM, of 731) each a primitive or a
+term; 4. **`^` an IR operation**, the monoid homomorphism ℕ → (ℤ, ·), `where n >= 0`, its interval
+rule; 5. **equality the diagonal**, derived for every first-order sort, refused on functions; 6.
+chapters 5–7 up to date, every limit the book states citing its decision; 7. the run table, binary
+search, the plan in force's items 5 and 6. **The plan before it**, assessment-2026-11-24b §5, done. **How the next item is chosen** (hamza, 2026-11-24: "I suggest the plan to continue,
 the not built and the items of the plan. choosing the easiest to do, or what the algebra points to, or
 demand"): the items below and [not-built.md](docs/decisions/not-built.md) together, by ease, by the
 algebra, or by demand; a wrong answer or a failing check of the compiler's own first. Done so:

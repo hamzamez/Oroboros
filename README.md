@@ -149,7 +149,7 @@ them and checked against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-11-25.* The latest assessment is [docs/assessment-2026-11-24b.md](docs/assessment-2026-11-24b.md), the day's second;
+*Updated 2026-11-26.* The latest assessment is [docs/assessment-2026-11-26.md](docs/assessment-2026-11-26.md);
 each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
 
 **How the next item is chosen** (hamza, 2026-11-24): from the plan below and from
@@ -160,7 +160,25 @@ that only a comparison reads, past 2⁵³, compiles (the book's finding 117,
 [seed](gauntlet/results/seed-2026-11-24.md)); `x ∈ 0..9` in a computation is a test, the set's
 characteristic function ([member](gauntlet/results/member-2026-11-24.md)).
 
-**The plan of the latest assessment** (approved 2026-11-24), in order:
+**The plan of the latest assessment** (set 2026-11-26), in order:
+1. **A claim on a result above the machine's word, decided like any other.** `fn wide(n ∈ 0..2^40)
+   (0..2^80) { n * n }` is checked when it runs, though the compiler can prove it, and the check
+   accepts values up to 2⁸¹, past the claim. Every claim is proven at compile time or refused, and
+   checked when the program runs only under `-checked`, against the claim itself.
+2. **A comparison's laws stated once, `Preorder(S)`, and the merge proven once**: a comparison that
+   obeys the laws of an order is read through a ranking of the values by integers, which the
+   compiler's own arithmetic decides, so the merge's proof no longer needs thousands of cases. Then
+   the sort's promise that its result is sorted.
+3. **`mod` defined in the language** from the platforms' remainder, so it prints as the code one
+   would write and disappears where the value is known to be non-negative; then the other 25
+   platform templates written as closures.
+4. **`^` at run time**, not only on constants, its range known to the compiler.
+5. **`==` on every kind of value but functions**: strings, tables, records, variants, `Bool`, each
+   by how the kind is built.
+6. **The book's chapters 5, 6 and 7** brought up to date with these.
+7. Then the merge's run table, binary search after the sort, and the plan in force's items 5 and 6.
+
+**The plan before it** (approved 2026-11-24), **done**:
 1. **Windows programs linked by LLVM's linker**, **done** (2026-11-24,
    [lldlink](gauntlet/results/lldlink-2026-11-24.md)): a build about ten times faster, and Visual
    Studio no longer needed to compile one.

@@ -280,8 +280,8 @@ func (r *refiner) groundHolds(pr *prepare, s sequent, f *facts, expand, full boo
 	// THE RANK READING (ADR 0180): a comparator licensed a total preorder,
 	// read through its rank where the goal uses it only against 0
 	ranked := false
-	for c := range r.rankable {
-		if g, gr, sc, ok := r.rankReading(c, goal, ground, schemas, f); ok {
+	for _, c := range sortedRankable(r.rankable) {
+		if g, gr, sc, ok := r.rankReading(c, r.rankable[c], goal, ground, schemas, f); ok {
 			goal, ground, schemas, ranked = g, gr, sc, true
 		}
 	}
@@ -736,17 +736,26 @@ var PlantSymbolArgsImpure bool
 // symbol, a read, so congruence and the Omega test decide what is left, and
 // transitivity is ℤ's own: no law is instantiated. The reading is licensed
 // only where c's claims are proven to imply the preorder's laws (rankLicensed).
-func (r *refiner) rankReading(c string, goal *core.Term, ground []*core.Term, schemas []schema, f *facts) (*core.Term, []*core.Term, []schema, bool) {
+//
+// ON A DOMAIN S ⊊ ℤ (ADR 0181) the lemma holds of the values in S, so each
+// reading is guarded by membership, by the atom's polarity: where the atom is
+// assumed (a hypothesis's positive place, the goal's negative) c(s, t) ⋈ 0 is
+// read (s ∈ S ∧ t ∈ S) ⇒ ρ(s) ⋈ ρ(t), weaker; where it is owed (the goal's
+// positive place, a hypothesis's negative) s ∈ S ∧ t ∈ S ∧ ρ(s) ⋈ ρ(t),
+// stronger. Each replacement weakens Γ or strengthens the goal, so a sequent
+// proven after it was valid before; an atom in both places (under ⇔, an
+// `if`'s condition) has no reading on S. dom nil is ℤ, the guards true.
+func (r *refiner) rankReading(c string, dom *core.Term, goal *core.Term, ground []*core.Term, schemas []schema, f *facts) (*core.Term, []*core.Term, []schema, bool) {
 	if PlantRankUnread || !mentionsSym(goal, c) {
 		return nil, nil, nil, false
 	}
-	g, ok := rankTerm(goal, c)
-	if !ok || !r.rankLicensed(c, f) {
+	g, ok := rankTerm(goal, c, dom, true)
+	if !ok || !r.rankLicensed(c, dom, f) {
 		return nil, nil, nil, false
 	}
 	var gr []*core.Term
 	for _, h := range ground {
-		if t, ok := rankTerm(h, c); ok {
+		if t, ok := rankTerm(h, c, dom, false); ok {
 			gr = append(gr, t)
 		}
 	}
@@ -757,7 +766,7 @@ func (r *refiner) rankReading(c string, goal *core.Term, ground []*core.Term, sc
 		}
 		body := s.body
 		sc = append(sc, schema{sets: s.sets, body: func(ts []*core.Term) *core.Term {
-			if t, ok := rankTerm(body(ts), c); ok {
+			if t, ok := rankTerm(body(ts), c, dom, false); ok {
 				return t
 			}
 			return core.Bool(true) // an instance using c otherwise: not assumed
@@ -773,7 +782,7 @@ func (r *refiner) rankReading(c string, goal *core.Term, ground []*core.Term, sc
 // them u ≲ v ⇔ c(u, v) <= 0 is total and transitive, and c(u, v) = 0 iff
 // u ≲ v and v ≲ u, so c's sign is a rank's. Proven once per refiner, by the
 // instances, the license being unknown while it is proven.
-func (r *refiner) rankLicensed(c string, f *facts) bool {
+func (r *refiner) rankLicensed(c string, dom *core.Term, f *facts) bool {
 	if PlantRankUnlicensed {
 		return true
 	}
@@ -788,8 +797,13 @@ func (r *refiner) rankLicensed(c string, f *facts) bool {
 	ge := func(a, b *core.Term) *core.Term { return core.App(core.Name(">="), a, b) }
 	app := func(x, y string) *core.Term { return core.App(core.Name(c), core.Name(x), core.Name(y)) }
 	zero := core.Int(0)
+	// the laws over c's domain, ℤ or S (ADR 0181)
+	set := core.Name("Int")
+	if dom != nil {
+		set = dom
+	}
 	all := func(x string, body *core.Term) *core.Term {
-		return core.App(core.Name(core.ForallName), core.Name("Int"), core.Fn([]string{x}, body))
+		return core.App(core.Name(core.ForallName), set, core.Fn([]string{x}, body))
 	}
 	anti := all("#ru", all("#rv", core.App(core.Name(core.IffName), le(app("#ru", "#rv"), zero), ge(app("#rv", "#ru"), zero))))
 	trans := all("#ru", all("#rv", all("#rw", core.App(core.Name(core.ImpliesName),
@@ -816,15 +830,36 @@ func (r *refiner) rankLicensed(c string, f *facts) bool {
 }
 
 // rankTerm is t with each c(s, t) ⋈ 0 read as ρ(s) ⋈ ρ(t), and 0 ⋈ c(s, t) as
-// ρ(t) ⋈ ρ(s); ok is false where c occurs otherwise.
-func rankTerm(t *core.Term, c string) (*core.Term, bool) {
+// ρ(t) ⋈ ρ(s), guarded by membership in dom where dom is not ℤ (nil), by
+// polarity: goal says whether t is the sequent's goal (its positive places
+// owed) or a hypothesis (its positive places assumed). ok is false where c
+// occurs otherwise, or on dom at a place of both polarities.
+func rankTerm(t *core.Term, c string, dom *core.Term, goal bool) (*core.Term, bool) {
 	rho := func(x *core.Term) *core.Term { return core.App(core.Name("#rank·"+c), x) }
 	isC := func(x *core.Term) bool {
 		return x != nil && x.Kind == core.KApp && len(x.Kids) == 3 && x.Kids[0].Kind == core.KName && x.Kids[0].Name == c
 	}
 	isZero := func(x *core.Term) bool { return x != nil && x.Kind == core.KInt && x.Int == 0 }
-	var walk func(u *core.Term) (*core.Term, bool)
-	walk = func(u *core.Term) (*core.Term, bool) {
+	and := func(a, b *core.Term) *core.Term { return core.App(core.Name("if"), a, b, core.Bool(false)) }
+	// read is the atom op(ρ(a), ρ(b)) at a place of polarity pol: +1 owed,
+	// −1 assumed, 0 both
+	read := func(op, a, b *core.Term, pol int) (*core.Term, bool) {
+		at := core.App(op, rho(a), rho(b))
+		if dom == nil || PlantRankUnguarded {
+			return at, true
+		}
+		in := and(memberTerm(dom, a), memberTerm(dom, b))
+		switch pol {
+		case 1:
+			return and(in, at), true
+		case -1:
+			return core.App(core.Name(core.ImpliesName), in, at), true
+		}
+		return nil, false
+	}
+	isName := func(u *core.Term, n string) bool { return u.Kind == core.KName && u.Name == n }
+	var walk func(u *core.Term, pol int) (*core.Term, bool)
+	walk = func(u *core.Term, pol int) (*core.Term, bool) {
 		if u == nil || len(u.Kids) == 0 {
 			return u, true
 		}
@@ -835,15 +870,48 @@ func rankTerm(t *core.Term, c string) (*core.Term, bool) {
 			l, rt := u.Kids[1], u.Kids[2]
 			switch {
 			case isC(l) && isZero(rt):
-				return core.App(u.Kids[0], rho(l.Kids[1]), rho(l.Kids[2])), true
+				return read(u.Kids[0], l.Kids[1], l.Kids[2], pol)
 			case isZero(l) && isC(rt):
-				return core.App(u.Kids[0], rho(rt.Kids[2]), rho(rt.Kids[1])), true
+				return read(u.Kids[0], rt.Kids[2], rt.Kids[1], pol)
 			}
+		}
+		// each kid's polarity: a connective's own, every other place both
+		kidPol := func(i int) int {
+			if u.Kind != core.KApp || u.Kids[0].Kind != core.KName {
+				return 0
+			}
+			op, n := u.Kids[0], len(u.Kids)
+			switch {
+			case isName(op, "if") && n == 4:
+				// if a b false is a ∧ b, if a true b is a ∨ b: every part keeps
+				// it; otherwise the condition is read both ways, the arms keep it
+				if i == 1 {
+					if (u.Kids[3].Kind == core.KBool && !u.Kids[3].IsTrue()) || (u.Kids[2].Kind == core.KBool && u.Kids[2].IsTrue()) {
+						return pol
+					}
+					return 0
+				}
+				return pol
+			case (isName(op, "not") || isName(op, "!")) && n == 2:
+				return -pol
+			case isName(op, core.ImpliesName) && n == 3:
+				if i == 1 {
+					return -pol
+				}
+				return pol
+			case (isName(op, core.ForallName) || isName(op, core.ExistsName)) && n == 3:
+				return pol
+			}
+			return 0
 		}
 		kids := make([]*core.Term, len(u.Kids))
 		changed := false
 		for i, k := range u.Kids {
-			nk, ok := walk(k)
+			p := 0
+			if i > 0 {
+				p = kidPol(i)
+			}
+			nk, ok := walk(k, p)
 			if !ok {
 				return nil, false
 			}
@@ -857,8 +925,28 @@ func rankTerm(t *core.Term, c string) (*core.Term, bool) {
 		out.Kids = kids
 		return &out, true
 	}
-	return walk(t)
+	pol := -1
+	if goal {
+		pol = 1
+	}
+	return walk(t, pol)
 }
+
+// sortedRankable is the rankable comparators' names in order, so the reading is
+// a function of the program.
+func sortedRankable(m map[string]*core.Term) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// PlantRankUnguarded reads a comparator over S ⊊ ℤ through its rank with no
+// membership guard: a chain through a value outside S, where the laws promise
+// nothing, is then believed transitive (TestARankOverARangeIsGuarded).
+var PlantRankUnguarded bool
 
 // mentionsSym is whether t applies c.
 func mentionsSym(t *core.Term, c string) bool {

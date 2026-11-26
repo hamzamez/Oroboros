@@ -5,7 +5,8 @@ Status: Accepted (hamza, 2026-11-26, on [sortensure-research.md](../sortensure-r
 "(A) Law at parameter", and for decisions 2 and 3 "Both"). Amends
 [ADR 0177](0177-the-sorts-ensure-is-a-theorem-in-the-theory-of-a-preorder.md) decision 1 and
 [ADR 0180](0180-a-preorder-is-read-through-its-rank-licensed-by-a-proof.md) item 3. **Built**:
-nothing yet; the order of building below.
+item 2, the guarded rank ([rankrange](../../gauntlet/results/rankrange-2026-11-26.md)); the rest in
+the order below.
 
 ## Context
 

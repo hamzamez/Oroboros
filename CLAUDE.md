@@ -122,9 +122,9 @@ bits for `wide`'s 0..2⁸⁰: a soundness defect); 2. **`Preorder(S)`**: ~~a sep
 ([merge](gauntlet/results/merge-2026-11-26.md), `examples/logic/merge.oro`): 1,221 s → 15 s, each of
 the search's conjunctions decided by its factor, a loop's thresholds reading a table's length;
 `sort.by`'s `ensure` (its note, [sortensure-research.md](docs/sortensure-research.md); ADR 0181,
-hamza 2026-11-26: "(A) Law at parameter", "Both"): the law owed over t's element set, the rank
-guarded by membership (next), the order on strings with item 5 (freq's `wcmp` a pullback of it),
-then the `ensure` with the run table; 3. **`mod` the language's definition** over `%`, a mod m = rem + m·[rem < 0], folding per
+hamza 2026-11-26: "(A) Law at parameter", "Both"): the law owed over t's element set, ~~the rank
+guarded by membership~~ done ([rankrange](gauntlet/results/rankrange-2026-11-26.md)), the order on
+strings with item 5 (freq's `wcmp` a pullback of it), then the `ensure` with the run table; 3. **`mod` the language's definition** over `%`, a mod m = rem + m·[rem < 0], folding per
 instance, then the 26 closure templates (12 Go, 10 JavaScript, 4 JVM, of 731) each a primitive or a
 term; 4. **`^` an IR operation**, the monoid homomorphism ℕ → (ℤ, ·), `where n >= 0`, its interval
 rule; 5. **equality the diagonal**, derived for every first-order sort, refused on functions; 6.

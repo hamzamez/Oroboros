@@ -27,9 +27,10 @@ type refiner struct {
 	// syms are the parameters whose set is a pure arrow, function symbols of
 	// the logic (ArrowSymbols, ADR 0178)
 	syms map[string]bool
-	// rankable are those whose arrow's domain is all of ℤ, and rankOK each
-	// one's license, φ ⊨ T≲, once proven or refused (ADR 0180)
-	rankable map[string]bool
+	// rankable are those of two arguments over one domain, each mapped to it
+	// (nil for ℤ), and rankOK each one's license, φ ⊨ T≲, once proven or
+	// refused (ADR 0180, 0181)
+	rankable map[string]*core.Term
 	rankOK   map[string]bool
 
 	// letDefs are the pure definitions of let-bound names, x ≐ e, for the
@@ -207,40 +208,59 @@ func ArrowSymbols(sig *core.Sig) map[string]bool {
 	return out
 }
 
-// ArrowRankable are the pure arrows' parameters of two arguments whose domain
-// is all of ℤ (each parameter's set unbounded): those the rank reading may
-// read (ADR 0180). On a narrower domain a value the sequent applies c to may
-// lie outside it, where the laws promise nothing.
-func ArrowRankable(sig *core.Sig) map[string]bool {
+// ArrowRankable are the pure arrows' parameters of two arguments over one
+// domain S, each mapped to S, or to nil where S is all of ℤ: those the rank
+// reading may read (ADR 0180, 0181). On S ⊊ ℤ the reading is guarded by
+// membership, so S must be a set the guard states exactly, a range; a domain
+// it cannot state is not read.
+func ArrowRankable(sig *core.Sig) map[string]*core.Term {
 	if sig == nil || PlantArrowPurityIgnored {
 		return nil
 	}
-	var out map[string]bool
+	var out map[string]*core.Term
 	for _, p := range sig.Params {
 		if p.Arrow == nil {
 			continue
 		}
 		sets, _, pure := core.ArrowParts(p.Arrow)
-		if !pure || len(sets) != 2 {
+		if !pure || len(sets) != 2 || core.ShowTerm(sets[0]) != core.ShowTerm(sets[1]) {
 			continue
 		}
-		whole := true
-		for _, s := range sets {
-			lo, hi, _ := core.RangeEnds(core.TypeName(s))
-			ty := core.TypeName(s)
-			if !(ty == "int" || ty == "any" || ty == "Int" || (lo == nil && hi == nil && strings.HasPrefix(ty, "int "))) {
-				whole = false
+		s := sets[0]
+		ty := core.TypeName(s)
+		lo, hi, ok := core.RangeEnds(ty)
+		var dom *core.Term
+		switch {
+		case ty == "int" || ty == "any" || ty == "Int" || (ok && lo == nil && hi == nil && strings.HasPrefix(ty, "int ")):
+			dom = nil // ℤ
+		case ok && strings.HasPrefix(ty, "int ") && (lo == nil || lo.IsInt64()) && (hi == nil || hi.IsInt64()):
+			if PlantRankOverZOnly {
+				continue
 			}
-		}
-		if whole {
-			if out == nil {
-				out = map[string]bool{}
+			// a range, as the logic's sets and memberTerm read it: lo..hi,
+			// an omitted end ∓inf
+			end := func(e *big.Int, inf string) *core.Term {
+				if e == nil {
+					return core.Name(inf)
+				}
+				return core.Int(e.Int64())
 			}
-			out[p.Name] = true
+			dom = core.App(core.Name(".."), end(lo, "-inf"), end(hi, "+inf"))
+		default:
+			continue
 		}
+		if out == nil {
+			out = map[string]*core.Term{}
+		}
+		out[p.Name] = dom
 	}
 	return out
 }
+
+// PlantRankOverZOnly reads a comparator through a rank only over ℤ, as before
+// ADR 0181: a chain over 0..9 is then past the budget and refused
+// (TestARankOverARangeIsGuarded).
+var PlantRankOverZOnly bool
 
 // PlantArrowPurityIgnored reads no parameter as a function symbol: a pure
 // comparator's laws then prove nothing at its definition, and max2's `ensure`

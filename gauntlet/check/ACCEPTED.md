@@ -4921,3 +4921,10 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/logic/merge.oro java`
 - new source — `examples/logic/merge.oro js`
 - new source — `examples/logic/merge.oro windows`
+
+## 2026-11-26 — on daa703e2, with uncommitted changes
+
+**Reason:** no emission change; the guarded rank's tests' weights (rankrange-2026-11-26)
+
+884 runs: 621 emitted, 263 refused; 14287 of 14341 integer operations bounded, 1861 of 2165 loops proven. compiler pass, differential pass, tooling pass.
+

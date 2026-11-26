@@ -122,3 +122,46 @@ func TestTheMergeIsProvenOnce(t *testing.T) {
 		}
 	}
 }
+
+// A RANK OVER A RANGE IS GUARDED (ADR 0181, sortensure-research §3): the lemma
+// holds of the values in S, so c(s, t) ⋈ 0 is read (s ∈ S ∧ t ∈ S) ⇒ ρ(s) ⋈
+// ρ(t) where assumed and s ∈ S ∧ t ∈ S ∧ ρ(s) ⋈ ρ(t) where owed. A chain of
+// sixteen over 0..9 is proven at once; a chain through a y in ℤ, where c's laws
+// promise nothing, is refused, its claim false of a comparator that is a
+// preorder on 0..9 and anything outside it. THE PLANTED FAULTS: the rank over
+// ℤ only (the chain past the budget) and no guard (the false chain believed).
+func TestARankOverARangeIsGuarded(t *testing.T) {
+	const n = 17
+	var params, where, args []string
+	for i := 0; i < n; i++ {
+		params = append(params, fmt.Sprintf("a%d ∈ 0..9", i))
+		args = append(args, fmt.Sprint(i%10))
+		if i+1 < n {
+			where = append(where, fmt.Sprintf("c(a%d, a%d) <= 0", i, i+1))
+		}
+	}
+	chain := fmt.Sprintf("use io\nuse order\n\nfn chain(%s, c ∈ order.Preorder(0..9)) (Int)\n    where %s\n"+
+		"    ensure c(a0, a%d) <= 0\n{\n    a0\n}\n\nexport fn main() { io.print_int(chain(%s, fn(u, v) { 0 })) }\n",
+		strings.Join(params, ", "), strings.Join(where, " && "), n-1, strings.Join(args, ", "))
+	if out, err := runOn(t, chain, "go"); err != nil || out != "0" {
+		t.Errorf("a chain of sixteen over 0..9 through the guarded rank: %q, %v; want 0", out, err)
+	}
+	outside := "use io\nuse order\n\n" +
+		"fn through(x ∈ 0..9, y ∈ Int, z ∈ 0..9, c ∈ order.Preorder(0..9)) (Int)\n    where c(x, y) <= 0 && c(y, z) <= 0\n" +
+		"    ensure c(x, z) <= 0\n{\n    x\n}\n\nexport fn main() { io.print_int(through(1, 2, 3, fn(u, v) { u - v })) }\n"
+	if _, err := buildAndRunNoExec(t, outside, "go"); err == nil || !strings.Contains(err.Error(), "does not establish its `ensure`") {
+		t.Errorf("a chain through a value outside S should be refused: %v", err)
+	}
+	emit.PlantRankOverZOnly = true
+	_, err := buildAndRunNoExec(t, chain, "go")
+	emit.PlantRankOverZOnly = false
+	if err == nil {
+		t.Error("the rank over ℤ only: the chain over 0..9 should pass the budget and be refused")
+	}
+	emit.PlantRankUnguarded = true
+	_, err = buildAndRunNoExec(t, outside, "go")
+	emit.PlantRankUnguarded = false
+	if err != nil {
+		t.Errorf("no guard: the chain through y should be believed, a false proof: %v", err)
+	}
+}

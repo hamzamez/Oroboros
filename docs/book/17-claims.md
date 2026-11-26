@@ -1400,8 +1400,38 @@ ranks. So where a definition only compares c's answers with 0, as here, the comp
 comparisons is decided at once, where reading the second law at every three of its seventeen
 values would be 4,913 instances. It reads c that way only after proving, from c's laws and nothing
 else, that they make it a total preorder: the name `Preorder` is a convenience, and a set spelled
-differently with the same laws is read the same way, while `Antisym` is not. The ranking is the
-integers', so the reading is used when c's arguments range over `Int`. (ADR 0180.)
+differently with the same laws is read the same way, while `Antisym` is not. (ADR 0180.)
+
+A comparison need not range over every integer. `order.Preorder(0..9)` holds the comparisons whose
+laws hold on 0..9, and says nothing of any other value. So the ranking is used only where the
+compiler knows both arguments are in the set: here `b` may be any integer, and the chain through
+it proves nothing:
+
+<!-- file docs/book/code/claims/no-outside.oro -->
+```go
+use io
+use order
+
+fn before3(a ∈ 0..9, b ∈ Int, d ∈ 0..9, c ∈ order.Preorder(0..9)) (Int)
+    where c(a, b) <= 0 && c(b, d) <= 0
+    ensure c(a, d) <= 0
+{
+    a
+}
+
+export fn main() {
+    io.print_int(before3(1, 2, 3, fn(u, v) { u - v }))
+}
+```
+
+<!-- gen go docs/book/code/claims/no-outside.oro -->
+```
+gen: before3: before3: the body does not establish its `ensure`: ((((∀ u ∈ 0..9 : ∀ v ∈ 0..9 : c(u, v) == 0 - c(v, u)) && (∀ u ∈ 0..9 : ∀ v ∈ 0..9 : ∀ w ∈ 0..9 : c(u, v) <= 0 && c(v, w) <= 0 ⇒ c(u, w) <= 0)) && c(a, b) <= 0 && c(b, d) <= 0) && 0 <= a && a <= 9) && 0 <= d && d <= 9 ⇒ c(a, d) <= 0 does not follow from the parameters' sets and its `where`
+  known: assumed c(a, b) <= 0, assumed c(b, d) <= 0, assumed -a <= 0, assumed a + -9 <= 0, assumed -d <= 0, assumed d + -9 <= 0
+  A declared result is a claim decided at its definition (ADR 0072), a formula by the logic's own procedures (ADR 0145): every quantifier taken by its polarity, the rest by the Omega test. Fix the body, or the claim, or narrow a parameter's set.
+```
+
+With `b ∈ 0..9` it is proven, as `before3` was over `Int`. (ADR 0181.)
 
 Here is the ranking at work on a whole algorithm: two tables, each sorted by c, merged into one
 sorted by c. The merge takes the smaller head each step, the left table's on a tie. Its invariant

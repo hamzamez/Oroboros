@@ -411,10 +411,10 @@ func (d *decider) search(pending []*Formula, lits []*Formula) Result {
 			case FAnd:
 				pending = append(pending, f.Xs...)
 			default:
-				lits = append(lits, f)
-				if r := d.sat(lits); r != Sat {
+				if r := d.satWith(lits, []*Formula{f}); r != Sat {
 					return r
 				}
+				lits = append(lits, f)
 			}
 		}
 		if len(pending) == 0 {
@@ -435,11 +435,11 @@ func (d *decider) search(pending []*Formula, lits []*Formula) Result {
 					live = append(live, x)
 					continue
 				}
-				if d.sat(append(append([]*Formula(nil), lits...), parts...)) == Unsat {
+				if d.satWith(lits, parts) == Unsat {
 					continue
 				}
 				if len(parts) == 1 {
-					if neg := d.nnf(parts[0], true); literal(neg) && d.sat(append(append([]*Formula(nil), lits...), neg)) == Unsat {
+					if neg := d.nnf(parts[0], true); literal(neg) && d.satWith(lits, []*Formula{neg}) == Unsat {
 						satisfied = true
 						break
 					}
@@ -487,6 +487,8 @@ func (d *decider) search(pending []*Formula, lits []*Formula) Result {
 type decider struct {
 	n     int
 	steps int
+	memo  map[string]Result // satWith's answers, by the conjunction's literals
+	lits  map[*Formula]litInfo
 }
 
 func (d *decider) fresh(stem string) string {
@@ -827,6 +829,127 @@ func simplify(f *Formula) *Formula {
 	}
 	return f
 }
+
+// satWith decides lits ∧ parts where lits is a branch's conjunction, already
+// satisfiable, BY ITS FACTOR: lits split into the classes of "shares a free
+// symbol", C(parts) the classes touching parts' symbols, transitively closed;
+// the rest R shares no symbol with C(parts) ∪ parts and is satisfiable, being
+// a part of lits, so a model of C(parts) ∧ parts and one of R combine, and
+// lits ∧ parts has a model iff C(parts) ∧ parts has (SatisfiesAll's theorem,
+// at each node of the search). Any part of lits is sound for "no model"
+// (fewer constraints, more models); the closure makes it complete. The answer
+// is remembered by the conjunction's exact literals: the propagation checks
+// each pending disjunct at every node, and a disjunct whose factor no new
+// literal joined is the same question again (preorder-2026-11-26: the merge's
+// 1,221 s, 860 of them in those checks).
+func (d *decider) satWith(lits, parts []*Formula) Result {
+	syms := make([][]string, len(lits))
+	by := map[string][]int{}
+	for i, l := range lits {
+		syms[i] = d.info(l).syms
+		for _, s := range syms[i] {
+			by[s] = append(by[s], i)
+		}
+	}
+	seen := map[string]bool{}
+	var work []string
+	for _, p := range parts {
+		for _, s := range d.info(p).syms {
+			if !seen[s] {
+				seen[s] = true
+				work = append(work, s)
+			}
+		}
+	}
+	take := make([]bool, len(lits))
+	for len(work) > 0 {
+		s := work[len(work)-1]
+		work = work[:len(work)-1]
+		for _, i := range by[s] {
+			if take[i] {
+				continue
+			}
+			take[i] = true
+			if PlantFactorOpen {
+				continue // the direct neighbours alone, the class not closed
+			}
+			for _, t := range syms[i] {
+				if !seen[t] {
+					seen[t] = true
+					work = append(work, t)
+				}
+			}
+		}
+	}
+	var conj []*Formula
+	for i, l := range lits {
+		if take[i] || len(syms[i]) == 0 { // a closed literal (false) is every factor's
+			conj = append(conj, l)
+		}
+	}
+	conj = append(conj, parts...)
+	keys := make([]string, len(conj))
+	for i, l := range conj {
+		keys[i] = d.info(l).key
+	}
+	sort.Strings(keys)
+	key := strings.Join(keys, " ∧ ")
+	if r, ok := d.memo[key]; ok {
+		return r
+	}
+	r := d.sat(conj)
+	if d.memo == nil {
+		d.memo = map[string]Result{}
+	}
+	d.memo[key] = r
+	return r
+}
+
+// litInfo is what satWith reads of a literal, computed once per decider: a
+// literal is never changed once built (every rewrite makes a new one), so its
+// pointer names it.
+type litInfo struct {
+	key  string
+	syms []string
+}
+
+func (d *decider) info(l *Formula) litInfo {
+	if in, ok := d.lits[l]; ok {
+		return in
+	}
+	m := map[string]bool{}
+	l.free(map[string]bool{}, m)
+	in := litInfo{key: literalKey(l), syms: make([]string, 0, len(m))}
+	for s := range m {
+		in.syms = append(in.syms, s)
+	}
+	sort.Strings(in.syms)
+	if d.lits == nil {
+		d.lits = map[*Formula]litInfo{}
+	}
+	d.lits[l] = in
+	return in
+}
+
+// literalKey is a literal exactly: its kind, modulus, atom and term, every
+// coefficient and the constant.
+func literalKey(l *Formula) string {
+	t := l.T.String()
+	if PlantMemoKeyShort {
+		t = strings.TrimSuffix(t, kOf(l.T.K).String())
+	}
+	return fmt.Sprintf("%d|%d|%s|%s", l.Kind, l.D, l.Name, t)
+}
+
+// PlantFactorOpen takes only the literals sharing a symbol with parts, the
+// class not closed: a ≤ b ∧ b ≤ c ∧ c ≤ d ⊢ a ≤ d then has a "model", the
+// middle link dropped (TestAConjunctionIsDecidedByItsFactor).
+var PlantFactorOpen bool
+
+// PlantMemoKeyShort drops a literal's constant from the memo's key, so x ≥ 1 ∧
+// x ≤ 0 and x ≥ 1 ∧ x ≤ 5 are one question and the second is answered "no
+// model" (TestAConjunctionIsDecidedByItsFactor).
+var PlantMemoKeyShort bool
 
 // sat decides one conjunction of literals by the Omega test.
 func (d *decider) sat(lits []*Formula) Result {

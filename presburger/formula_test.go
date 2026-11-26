@@ -68,3 +68,40 @@ func TestAFormulaIsDecidedByPolarity(t *testing.T) {
 		t.Error("with Cooper's lower-bound instances dropped, ∀n. ∃x. x = n + 1 should not be proven: the witness cannot fail")
 	}
 }
+
+// A CONJUNCTION IS DECIDED BY ITS FACTOR (preorder-2026-11-26): the search adds a
+// literal, or tests a disjunct, against the part of the branch it is connected
+// to by shared symbols, transitively, and remembers the answer by the
+// conjunction's exact literals. THE PLANTED FAULTS: the class not closed (a
+// chain's middle link dropped, a valid sequent refused) and the memo's key
+// without the constants (x ≥ 1 ∧ x ≤ 5 answered as x ≥ 1 ∧ x ≤ 0, a model
+// missed, so a false claim believed).
+func TestAConjunctionIsDecidedByItsFactor(t *testing.T) {
+	le := func(a, b string) *Formula { return Ge(lin(0, b, 1, a, -1)) } // a ≤ b
+	chain := []*Formula{le("a", "b"), le("b", "c"), le("c", "d")}
+	two := Or(And(Ge(lin(-1, "x", 1)), Ge(lin(0, "x", -1))), And(Ge(lin(-1, "x", 1)), Ge(lin(5, "x", -1))))
+	check := func(name string) {
+		if r := Valid(chain, le("a", "d")); r != Unsat {
+			t.Errorf("%s: a ≤ b ≤ c ≤ d ⊢ a ≤ d should be valid: %v", name, r)
+		}
+		if r := Satisfies(two); r != Sat {
+			t.Errorf("%s: x ≥ 1 ∧ x ≤ 0, or x ≥ 1 ∧ x ≤ 5, has a model: %v", name, r)
+		}
+	}
+	check("as built")
+	for _, f := range []struct {
+		name string
+		on   *bool
+	}{{"the class not closed", &PlantFactorOpen}, {"the memo's key short", &PlantMemoKeyShort}} {
+		*f.on = true
+		chainOK := Valid(chain, le("a", "d")) == Unsat
+		twoOK := Satisfies(two) == Sat
+		*f.on = false
+		if f.on == &PlantFactorOpen && chainOK {
+			t.Errorf("%s: the chain should be refused, its middle link dropped", f.name)
+		}
+		if f.on == &PlantMemoKeyShort && twoOK {
+			t.Errorf("%s: the second disjunct should be answered as the first", f.name)
+		}
+	}
+}

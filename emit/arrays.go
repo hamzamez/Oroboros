@@ -887,12 +887,12 @@ func hasValue(v []bool) bool {
 
 // PlantRankUnread reads no comparator through a rank, as before ADR 0180: the
 // merge's steps need (T)'s instances past the budget, and are refused
-// (TestTheMergeIsProvenOnce).
+// (TestAPreorderIsReadThroughItsRank).
 var PlantRankUnread bool
 
 // PlantRankUnlicensed reads every pure comparator over ℤ through a rank, its
 // laws unproven: a comparator claiming only antisymmetry then has transitivity
-// it was never promised (TestTheMergeIsProvenOnce).
+// it was never promised (TestAPreorderIsReadThroughItsRank).
 var PlantRankUnlicensed bool
 
 // valueBinders is, for each of a schema's binders, whether it is of the element

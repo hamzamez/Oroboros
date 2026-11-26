@@ -1403,6 +1403,72 @@ else, that they make it a total preorder: the name `Preorder` is a convenience, 
 differently with the same laws is read the same way, while `Antisym` is not. The ranking is the
 integers', so the reading is used when c's arguments range over `Int`. (ADR 0180.)
 
+Here is the ranking at work on a whole algorithm: two tables, each sorted by c, merged into one
+sorted by c. The merge takes the smaller head each step, the left table's on a tie. Its invariant
+says what is placed so far is sorted, and is at most everything neither table has given yet:
+
+<!-- file docs/book/code/claims/merge.oro -->
+```go
+use io
+use order
+
+fn merge(x ∈ Array(Int), y ∈ Array(Int), c ∈ order.Preorder(Int)) (r ∈ Array(Int))
+    where (∀ p ∈ 0..len(x) - 1 : ∀ q ∈ 0..len(x) - 1 : p <= q ⇒ c(x[p], x[q]) <= 0) &&
+          (∀ p ∈ 0..len(y) - 1 : ∀ q ∈ 0..len(y) - 1 : p <= q ⇒ c(y[p], y[q]) <= 0)
+    ensure len(r) == len(x) + len(y) &&
+           (∀ p ∈ 0..len(r) - 1 : ∀ q ∈ 0..len(r) - 1 : p <= q ⇒ c(r[p], r[q]) <= 0)
+{
+    var b := array { 0 : _ ∈ 0..len(x) + len(y) - 1 }
+    loop i = 0, j = 0
+        invariant 0 <= i && i <= len(x) && 0 <= j && j <= len(y) &&
+            (∀ p ∈ 0..i + j - 1 : ∀ q ∈ 0..i + j - 1 : p <= q ⇒ c(b[p], b[q]) <= 0) &&
+            (∀ p ∈ 0..i + j - 1 : ∀ s ∈ i..len(x) - 1 : c(b[p], x[s]) <= 0) &&
+            (∀ p ∈ 0..i + j - 1 : ∀ s ∈ j..len(y) - 1 : c(b[p], y[s]) <= 0)
+    {
+        i < len(x) && j < len(y) && c(x[i], y[j]) <= 0 -> { b[i + j] := x[i]; again(i + 1, j) }
+        i < len(x) && j < len(y) -> { b[i + j] := y[j]; again(i, j + 1) }
+        i < len(x) -> { b[i + j] := x[i]; again(i + 1, j) }
+        j < len(y) -> { b[i + j] := y[j]; again(i, j + 1) }
+        else -> b
+    }
+}
+
+export fn main() {
+    r = merge(array { 1, 4, 9 }, array { 2, 3, 10, 11 }, fn(u, v) { u - v })
+    loop k = 0 {
+        k < len(r) -> { io.print_int(r[k]); again(k + 1) }
+        else -> ()
+    }
+    // by the last digit, ties to the left table: 21 before 31 before 11
+    s = merge(array { 10, 21, 31 }, array { 11, 2 }, fn(u, v) { u % 10 - v % 10 })
+    loop k = 0 {
+        k < len(s) -> { io.print_int(s[k]); again(k + 1) }
+        else -> ()
+    }
+}
+```
+
+<!-- run go docs/book/code/claims/merge.oro -->
+```
+1
+2
+3
+4
+9
+10
+11
+10
+21
+31
+11
+2
+```
+
+The `ensure` is proven once, for every comparison in `order.Preorder(Int)`, and each call owes only
+the `where`: its two tables sorted by the λ it passes. The second call sorts by the last digit, and
+21, 31 and 11 tie: the merge keeps them in order, the left table's first, which is what makes a sort
+built from it stable.
+
 ---
 
 ## 17.8 The edge of the method

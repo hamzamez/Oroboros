@@ -970,7 +970,7 @@ func (r *refiner) invariantMark(t *core.Term, f *facts) error {
 			if !provenF && !r.formulaHolds(inv.OpenWith(zs), f.clone()) {
 				fail("on entry: ", inv.OpenWith(zs))
 			}
-			fi := &fInv{inv: inv, at: at, kept: true}
+			fi := &fInv{inv: inv, at: at, kept: true, proven: provenF}
 			r.nextFInv = fi
 			err := r.walk(body, f)
 			r.nextFInv = nil

@@ -2922,6 +2922,9 @@ func (a *intervals) loopThresholds(s *Stmt) []ep {
 	}
 	defined := map[V]bool{}
 	var used []V
+	// the components of a table the loop reads: its length by `len`, its
+	// elements by a read
+	readsLen, readsEl := map[V]bool{}, map[V]bool{}
 	var walk func(r *Region)
 	walk = func(r *Region) {
 		for _, p := range r.Params {
@@ -2941,6 +2944,14 @@ func (a *intervals) loopThresholds(s *Stmt) []ep {
 			}
 			used = append(used, t.Args...)
 			used = append(used, t.Store...)
+			if len(t.Args) > 0 {
+				switch t.Op {
+				case OLen:
+					readsLen[t.Args[0]] = true
+				case ORead:
+					readsEl[t.Args[0]] = true
+				}
+			}
 			for _, sb := range t.Sub {
 				walk(sb)
 			}
@@ -3022,15 +3033,32 @@ func (a *intervals) loopThresholds(s *Stmt) []ep {
 		if _, isC := a.consts[v]; isC {
 			continue
 		}
-		x := a.fs[v].v
-		if x.bot {
-			continue
+		// A TABLE'S FACT IS A PRODUCT, its value's interval, its length's and
+		// its elements', and the loop reads a component by an operation:
+		// `i < len(x)` compares with the length's, `x[i]` yields the
+		// elements'. So the finite ends of each component the loop reads are
+		// ends of a fact read from outside (E_L), and of one it does not read
+		// none, each threshold costing a round where an end stops; the length's
+		// alone missing, a merge's i, passed through by the arm that advances
+		// j, widened past len(x) to the word's end (preorder-2026-11-26)
+		fa := a.fs[v]
+		comps := []iv{fa.v}
+		if fa.hasLn && readsLen[v] && !PlantTableEndsUnread {
+			comps = append(comps, fa.ln)
 		}
-		if !x.nlo {
-			near(set, x.lo)
+		if fa.hasEl && readsEl[v] && !PlantTableEndsUnread {
+			comps = append(comps, fa.el)
 		}
-		if !x.phi {
-			near(set, x.hi)
+		for _, x := range comps {
+			if x.bot {
+				continue
+			}
+			if !x.nlo {
+				near(set, x.lo)
+			}
+			if !x.phi {
+				near(set, x.hi)
+			}
 		}
 	}
 	out := make([]ep, 0, len(set))
@@ -3040,6 +3068,11 @@ func (a *intervals) loopThresholds(s *Stmt) []ep {
 	sort.Slice(out, func(i, j int) bool { return out[i].lt(out[j]) })
 	return out
 }
+
+// PlantTableEndsUnread takes a table's value interval alone into a loop's
+// thresholds, as before: the merge's index i + j is then past the word
+// (TestALoopsThresholdsReadATablesLength).
+var PlantTableEndsUnread bool
 
 // PlantComponentEnsuresIgnored reads no ensure of a product's components, as
 // before: ReadAt's count is then its declared set's on JavaScript, and cmp's

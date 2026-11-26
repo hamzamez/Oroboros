@@ -201,6 +201,10 @@ examples/logic/maximum.oro go 125
 examples/logic/maximum.oro js 31
 examples/logic/maximum.oro java 46
 examples/logic/maximum.oro windows 468
+examples/logic/merge.oro go 18828
+examples/logic/merge.oro js 19156
+examples/logic/merge.oro java 18531
+examples/logic/merge.oro windows 37203
 examples/logic/midpoint.oro go 125
 examples/logic/midpoint.oro js 62
 examples/logic/midpoint.oro java 31

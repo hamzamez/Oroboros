@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"os"
 	"strings"
 	"testing"
 
@@ -102,5 +103,22 @@ func TestAPreorderIsReadThroughItsRank(t *testing.T) {
 	emit.PlantRankUnlicensed = false
 	if err != nil {
 		t.Errorf("the reading unlicensed: the antisymmetric chain should be accepted, a false proof: %v", err)
+	}
+}
+
+// THE MERGE IS PROVEN ONCE (examples/logic/merge.oro, preorder-2026-11-26): its
+// `ensure`, the result sorted by c, and its invariant decided at the definition
+// for every comparator `order.Preorder(Int)` holds, each call owing its
+// `where`; a comparator by the last digit keeps ties in the left table's order,
+// on every target.
+func TestTheMergeIsProvenOnce(t *testing.T) {
+	src, err := os.ReadFile("../../examples/logic/merge.oro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, target := range []string{"go", "js", "java", "windows"} {
+		if out, err := runOn(t, string(src), target); err != nil || out != "1 2 3 4 9 10 11 10 21 31 11 2" {
+			t.Errorf("%s: the merge: %q, %v; want 1 2 3 4 9 10 11 10 21 31 11 2", target, out, err)
+		}
 	}
 }

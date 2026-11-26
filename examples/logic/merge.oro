@@ -1,0 +1,62 @@
+// merge: TWO TABLES SORTED BY A COMPARATOR MERGED, THE RESULT PROVEN SORTED ONCE.
+//
+// WHAT IT IS. c is a total preorder on ℤ, `order.Preorder(Int)` (lib/order.oro,
+// ADR 0180), and x, y are sorted by it, ∀ p ≤ q : c(x[p], x[q]) ≤ 0. The merge
+// (von Neumann 1945; Knuth vol. 3 §5.2.4) takes the smaller head each step,
+// the left one on a tie, into b[i + j]. Its invariant:
+//   - b's prefix [0, i + j) is sorted;
+//   - each element of it is at most every element x and y have not given yet.
+// A step keeps both: the head taken is at most the other head, which is at
+// most the rest of its own table (sortedness), and at least the prefix (the
+// invariant). At the exit i + j = len(x) + len(y), the prefix is b whole.
+//
+// HOW IT IS PROVEN. Once, at the definition, for every comparator the set
+// holds, c a symbol of the logic (ADR 0178). Transitivity at every triple of
+// the sequent's arguments would be thousands of instances (sorted-research
+// §3.2); a total preorder is the pullback of ℤ's order along a rank, so c(s, t)
+// ≤ 0 is read ρ(s) ≤ ρ(t), licensed by a proof that c's laws are a preorder's
+// (ADR 0180). The tables' laws are instantiated over the index set (ADR 0145
+// stage 3), b's reads over its stores by McCarthy's rule (ADR 0177 item 3).
+// The call owes only the `where`: both tables sorted by the λ it passes.
+//
+// WHAT IT COST (preorder-2026-11-26): 1,221 s at 31d84984, 17 s since each of
+// the search's conjunctions is decided by its factor; and i + j, bounded by
+// the loop's thresholds once they read the tables' lengths.
+
+use io
+use order
+
+fn merge(x ∈ Array(Int), y ∈ Array(Int), c ∈ order.Preorder(Int)) (r ∈ Array(Int))
+    where (∀ p ∈ 0..len(x) - 1 : ∀ q ∈ 0..len(x) - 1 : p <= q ⇒ c(x[p], x[q]) <= 0) &&
+          (∀ p ∈ 0..len(y) - 1 : ∀ q ∈ 0..len(y) - 1 : p <= q ⇒ c(y[p], y[q]) <= 0)
+    ensure len(r) == len(x) + len(y) &&
+           (∀ p ∈ 0..len(r) - 1 : ∀ q ∈ 0..len(r) - 1 : p <= q ⇒ c(r[p], r[q]) <= 0)
+{
+    var b := array { 0 : _ ∈ 0..len(x) + len(y) - 1 }
+    loop i = 0, j = 0
+        invariant 0 <= i && i <= len(x) && 0 <= j && j <= len(y) &&
+            (∀ p ∈ 0..i + j - 1 : ∀ q ∈ 0..i + j - 1 : p <= q ⇒ c(b[p], b[q]) <= 0) &&
+            (∀ p ∈ 0..i + j - 1 : ∀ s ∈ i..len(x) - 1 : c(b[p], x[s]) <= 0) &&
+            (∀ p ∈ 0..i + j - 1 : ∀ s ∈ j..len(y) - 1 : c(b[p], y[s]) <= 0)
+    {
+        i < len(x) && j < len(y) && c(x[i], y[j]) <= 0 -> { b[i + j] := x[i]; again(i + 1, j) }
+        i < len(x) && j < len(y) -> { b[i + j] := y[j]; again(i, j + 1) }
+        i < len(x) -> { b[i + j] := x[i]; again(i + 1, j) }
+        j < len(y) -> { b[i + j] := y[j]; again(i, j + 1) }
+        else -> b
+    }
+}
+
+export fn main() {
+    r = merge(array { 1, 4, 9 }, array { 2, 3, 10, 11 }, fn(u, v) { u - v })
+    loop k = 0 {
+        k < len(r) -> { io.print_int(r[k]); again(k + 1) }
+        else -> ()
+    }
+    // by the last digit, ties to the left table: 21 before 31 before 11
+    s = merge(array { 10, 21, 31 }, array { 11, 2 }, fn(u, v) { u % 10 - v % 10 })
+    loop k = 0 {
+        k < len(s) -> { io.print_int(s[k]); again(k + 1) }
+        else -> ()
+    }
+}

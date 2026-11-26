@@ -4907,3 +4907,17 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `lib/order.oro java`
 - new source — `lib/order.oro js`
 - new source — `lib/order.oro windows`
+
+## 2026-11-26 — on 364deba9, with uncommitted changes
+
+**Reason:** the merge proven once (merge-2026-11-26): examples/logic/merge.oro new on four targets; horner's windows result range, from a loop's thresholds reading a table's length
+
+884 runs: 621 emitted, 263 refused; 14287 of 14341 integer operations bounded, 1861 of 2165 loops proven. compiler pass, differential pass, tooling pass.
+
+5 change(s):
+
+- emitted text changed — `examples/callbacks/horner.oro windows`
+- new source — `examples/logic/merge.oro go`
+- new source — `examples/logic/merge.oro java`
+- new source — `examples/logic/merge.oro js`
+- new source — `examples/logic/merge.oro windows`

@@ -118,9 +118,10 @@ set on the IR's ℤ̄ intervals then the logic, a proven claim's fit removed, an
 and trapped under `-checked` at the claim's own set (today the fit checks the program's one set, 81
 bits for `wide`'s 0..2⁸⁰: a soundness defect); 2. **`Preorder(S)`**: ~~a separation over an arrow,
 `set F(x̄) = e`, the rank keyed on φ ⊨ T≲, `lib/order.oro`~~ done (ADR 0180,
-[preorder](gauntlet/results/preorder-2026-11-26.md)); the merge proven once (at its definition in
-1,685 s, the index sort's instances its cost; its instance's `i + j` past the box), `sort.by`'s
-`ensure`; 3. **`mod` the language's definition** over `%`, a mod m = rem + m·[rem < 0], folding per
+[preorder](gauntlet/results/preorder-2026-11-26.md)); ~~the merge proven once~~ done
+([merge](gauntlet/results/merge-2026-11-26.md), `examples/logic/merge.oro`): 1,221 s → 15 s, each of
+the search's conjunctions decided by its factor, a loop's thresholds reading a table's length;
+`sort.by`'s `ensure`; 3. **`mod` the language's definition** over `%`, a mod m = rem + m·[rem < 0], folding per
 instance, then the 26 closure templates (12 Go, 10 JavaScript, 4 JVM, of 731) each a primitive or a
 term; 4. **`^` an IR operation**, the monoid homomorphism ℕ → (ℤ, ·), `where n >= 0`, its interval
 rule; 5. **equality the diagonal**, derived for every first-order sort, refused on functions; 6.
@@ -732,9 +733,9 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
-- **Provability**: **14,197 of 14,251** integer operations proven inside their target's word, the 54 left
+- **Provability**: **14,287 of 14,341** integer operations proven inside their target's word, the 54 left
   meant to be refused (`examples/int/`, `kara`) or in a case whose `run` takes an unbounded parameter
-  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,840 of 2,144** loops proven to
+  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,861 of 2,165** loops proven to
   terminate (size-change termination; of the 304 left, two are `pe`'s on windows, which compiles there since ADR 0176, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 39 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21), among
   them `wc`'s and `wc-nested`'s read loops and fourteen windows `os` cell loops whose progress is a
   count the host returns; 250 are Stein's and popcount's loops over numerals (stein's two on JavaScript proven since pairsel-2026-11-21), whose measures, a

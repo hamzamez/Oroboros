@@ -102,8 +102,8 @@ rejected and why.
 | | how | the numbers |
 |---|---|---|
 | **as fast as hand-written code** | seven benchmark programs against hand-written Go, JavaScript, Java, and C on Windows compiled by the same compiler | generated over hand-written: **1.001** on Go, **0.965** on JavaScript, **1.012** on Java, **0.978** on Windows (geometric means, 45 comparisons from 0.85× to 1.18×, each above 1.05× explained) ([gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md)) |
-| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused where a word is required | **14,197 of 14,251** integer operations in the corpus proven; the rest are meant to be refused, or are proven where the test harness builds them |
-| **loops stop** | size-change termination | **1,840 of 2,144** loops proven; the rest read input or the file system, count through numbers past the word (a halving, a bit cleared), or shrink a range from both ends (binary search), in a way the check does not see |
+| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused where a word is required | **14,287 of 14,341** integer operations in the corpus proven; the rest are meant to be refused, or are proven where the test harness builds them |
+| **loops stop** | size-change termination | **1,861 of 2,165** loops proven; the rest read input or the file system, count through numbers past the word (a halving, a bit cleared), or shrink a range from both ends (binary search), in a way the check does not see |
 | **every platform agrees** | 91 test programs built and run on every platform that accepts them, each required to print the same, correct answer | 89 on all four (2026-11-22), every one on 32-bit Windows ([gauntlet/differential/](gauntlet/differential/)) |
 | **each rule is tested broken** | a fault is planted in every rule that decides what is legal, and its test must fail | listed with each result in [gauntlet/results/](gauntlet/results/) |
 | **nothing drifts by accident** | every emitted file, proof count and error message, on five platform targets, compared with a committed baseline | `go run ./cmd/check` |
@@ -174,9 +174,10 @@ characteristic function ([member](gauntlet/results/member-2026-11-24.md)).
    obeys the laws of an order is read through a ranking of the values by integers, which the
    compiler's own arithmetic decides, so the merge's proof no longer needs thousands of cases.
    The first part **done** (2026-11-26, [preorder](gauntlet/results/preorder-2026-11-26.md)):
-   `order.Preorder(Int)` is a set a program names, and a chain of comparisons is proven at once;
-   the merge is proven, but in 28 minutes, the next step its cost. Then the sort's promise that its
-   result is sorted.
+   `order.Preorder(Int)` is a set a program names, and a chain of comparisons is proven at once.
+   The merge **done** (2026-11-26, [merge](gauntlet/results/merge-2026-11-26.md)): proven once,
+   in 15 seconds where it took 20 minutes, and run on every platform. Then the sort's promise that
+   its result is sorted.
 3. **`mod` defined in the language** from the platforms' remainder, so it prints as the code one
    would write and disappears where the value is known to be non-negative; then the other 25
    platform templates written as closures.

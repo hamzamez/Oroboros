@@ -189,7 +189,7 @@
    note: gen-main: 17 of 17 integer operations bounded; 5 of 5 loop(s) proven terminating
 == examples/callbacks/horner.oro java emitted 43889f8dee9e6fe104fabdcc43b94ae5ab211a54abbd04d647d858c6b711ddc9
    note: gen-main: 17 of 17 integer operations bounded; 5 of 5 loop(s) proven terminating
-== examples/callbacks/horner.oro windows emitted 75848fba4acb75d2d32da6ed5e51144dfa8382aa5ba25db9cde0da093bcebb50
+== examples/callbacks/horner.oro windows emitted 14470937b807c4668922b52fca6a3a41efe784748ceea219670ef70a7a8a1c46
    note: gen-main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: 5 definition(s) kept as functions, 0 inlined by their contracts
    note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
@@ -716,6 +716,19 @@
    note: gen-main: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: 2 definition(s) kept as functions, 0 inlined by their contracts
    note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: win/print.print-int (kept): 9 of 9 integer operations bounded; 5 of 5 loop(s) proven terminating
+== examples/logic/merge.oro go emitted bfecffb7dbbde48db9b54cf34d2b91be634844e4e4832452a76cc3741e12dee7
+   note: gen-main: 20 of 20 integer operations bounded; 4 of 4 loop(s) proven terminating
+== examples/logic/merge.oro js emitted 8de73050d1ac4df7acb3fdea073681f968226e7520bf6f812648ff03f546c931
+   note: gen-main: 20 of 20 integer operations bounded; 4 of 4 loop(s) proven terminating
+== examples/logic/merge.oro java emitted f1faa80f50fc94e633b2314bfbec65b632b4a68fef342b9a66929e62a2ab7fa9
+   note: gen-main: 20 of 20 integer operations bounded; 4 of 4 loop(s) proven terminating
+== examples/logic/merge.oro windows emitted c08b3b16496eab7ea4fcca383dcf9a65aebd3bc0210e6875a0999516020eec81
+   note: merge is inlined: merge: lowering: a bound variable applied to 2 arguments: #2.2(#2.0(#0.1), #2.1(#0.2))
+   note: gen-main: 20 of 20 integer operations bounded; 4 of 4 loop(s) proven terminating
+   note: 3 definition(s) kept as functions, 1 inlined by their contracts
+   note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: win/print.print-str (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: win/print.print-int (kept): 9 of 9 integer operations bounded; 5 of 5 loop(s) proven terminating
 == examples/logic/midpoint.oro go emitted 42f1d8a62fec2e55000c00ff5210199f9242121d15ebf6ca0fb051453a8b7973
 == examples/logic/midpoint.oro js emitted cc756618824a44f41bc2aeb6b22b8744862d232bf1b9c7607d9440a7ac3c1aa1

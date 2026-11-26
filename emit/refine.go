@@ -858,7 +858,11 @@ func (r *refiner) walk(t *core.Term, f *facts) error {
 	// A FORMULA INVARIANT IS OWED AT ITS LOOP'S BACK EDGE: I(args), under the
 	// facts here, which include I(params) (Hoare's rule's induction step)
 	if op.Name == "again" && len(r.fInvs) > 0 && !PlantFormulaInvUnchecked {
-		if c := r.fInvs[len(r.fInvs)-1]; c.depth == r.loopDepth && len(args) >= len(c.at) {
+		// a PROVEN invariant (an instance of a definition proven once) owes
+		// nothing: its `kept` is read by no verdict, so deciding it here was
+		// work thrown away, the merge's invariant once per call and per λ
+		// (preorder-2026-11-26)
+		if c := r.fInvs[len(r.fInvs)-1]; c.depth == r.loopDepth && len(args) >= len(c.at) && !c.proven {
 			zs := make([]*core.Term, len(c.at))
 			for i, j := range c.at {
 				zs[i] = args[j]
@@ -4148,10 +4152,11 @@ var PlantWhereProjectionUnread bool
 // fInv is a loop's formula invariant: the λ over its variables, their positions
 // among the loop's, the loop's depth, and whether every `again` kept it.
 type fInv struct {
-	inv   *core.Term
-	at    []int
-	depth int
-	kept  bool
+	inv    *core.Term
+	at     []int
+	depth  int
+	kept   bool
+	proven bool // an instance's, proven at its definition: owed at no `again`
 }
 
 // PlantFormulaInvUnchecked owes a formula invariant nothing at its back

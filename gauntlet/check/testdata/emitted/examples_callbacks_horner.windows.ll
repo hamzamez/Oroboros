@@ -297,7 +297,7 @@ entry:
   ret i64 2
 }
 
-define i64 @horner(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 10) %v1) #0 {
+define range(i64 -9223372036854775808, 140737488355319) i64 @horner(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 10) %v1) #0 {
 entry:
   %.s6 = alloca i1
   %.s9 = alloca i64

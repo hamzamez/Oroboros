@@ -57,4 +57,6 @@ and needs no law; its trigger was the decision: knowing c is a preorder. hamza c
   comparisons, (T) at 17³ triples, is proven in about a second.
 - The merge is proven once at its definition, in 1,685 s: the index sort's |I|² instances with
   McCarthy's conditionals are now its cost, not the laws (preorder-2026-11-26). Its instance in
-  `main` is refused on its index `i + j`, two tables' lengths summing past the word.
+  `main` is refused on its index `i + j`, two tables' lengths summing past the word. Since
+  merge-2026-11-26, 15 s: the cost was the search's checks against its whole branch, each now
+  decided by its factor, and the index a widening that a threshold at the table's length stops.

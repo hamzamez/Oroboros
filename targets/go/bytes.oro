@@ -310,7 +310,7 @@ module go/bytes {
     }
 
     axiom Buffer ⊆ `go/io`.Reader ∩ `go/io`.Writer ∩ `go/io`.ByteReader ∩ `go/io`.ByteWriter ∩ `go/io`.StringWriter
-    axiom Reader ⊆ `go/io`.Reader ∩ `go/io`.ByteReader
+    axiom Reader ⊆ `go/io`.Reader ∩ `go/io`.ByteReader ∩ `go/io`.ReaderAt ∩ `go/io`.Seeker ∩ `go/io`.RuneReader ∩ `go/io`.RuneScanner ∩ `go/io`.ByteScanner ∩ `go/io`.WriterTo ∩ `go/io`.ReadSeeker
 
     // A SEGMENT IS THE FUNCTION RESTRICTED (ADR 0069 item 3): segment.F(b, lo,
     // hi, x̄) = F(b[lo:hi], x̄), F composed with the restriction of b to [lo, hi)

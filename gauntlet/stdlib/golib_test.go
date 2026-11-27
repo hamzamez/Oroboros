@@ -13,6 +13,7 @@ import (
 	"hash/crc32"
 	"hash/crc64"
 	"hash/fnv"
+	"io"
 	"math/bits"
 	"path"
 	"path/filepath"
@@ -527,5 +528,66 @@ func bytesReference() []string {
 		} else {
 			p("ok", c, n)
 		}
+	})
+}
+
+// ioAtReference is acceptance/io-at.oro's expected output.
+func ioAtReference() []string {
+	return lines(func(p func(a ...any)) {
+		show := func(v any, err error) {
+			if err != nil {
+				p("err", err)
+				return
+			}
+			p("ok", v)
+		}
+		st := func(err error) string {
+			switch {
+			case err == nil:
+				return "nil"
+			case err == io.EOF:
+				return "EOF"
+			}
+			return "err"
+		}
+		at := func(r io.ReaderAt, off int64) {
+			q := make([]byte, 3)
+			n, err := r.ReadAt(q, off)
+			p(n, st(err))
+			p(string(q))
+		}
+		base := bytes.NewReader([]byte("0123456789"))
+		sec := io.NewSectionReader(base, 2, 5)
+		all, err := io.ReadAll(sec)
+		p(string(all), st(err), sec.Size())
+		_, off, n := sec.Outer()
+		p(off, n)
+		show(sec.Seek(1, io.SeekStart))
+		show(sec.Seek(2, io.SeekCurrent))
+		show(sec.Seek(-1, io.SeekEnd))
+		show(sec.Seek(0, io.SeekCurrent))
+		show(sec.Seek(-9, io.SeekStart))
+		at(sec, 0)
+		at(sec, 3)
+		at(sec, 9)
+		at(base, 7)
+		at(base, 1)
+		show(base.Seek(0, io.SeekCurrent))
+		pre, err2 := io.ReadAll(&io.LimitedReader{N: 3, R: bytes.NewReader([]byte("abcdef"))})
+		p(string(pre), st(err2))
+		sc := bytes.NewReader([]byte("é!"))
+		if r, w, err := sc.ReadRune(); err != nil {
+			p(err)
+		} else {
+			p(r, w)
+		}
+		p(st(sc.UnreadRune()))
+		if r, w, err := sc.ReadRune(); err != nil {
+			p(err)
+		} else {
+			p(r, w)
+		}
+		k, err3 := sc.WriteTo(io.Discard)
+		p(k, st(err3))
 	})
 }

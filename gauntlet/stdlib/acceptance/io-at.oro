@@ -1,0 +1,65 @@
+// ACCEPTANCE: io's positioned half, declared BY HAND (targets/go/io.oro), over
+// bytes.Reader, which implements every interface it reads.
+//
+// Each section is a LAW (io.oro's header), and the host is the oracle: the
+// expected output is ioAtReference in golib_test.go.
+//
+//   section   the ReaderAt restricted to [off, off + n), re-indexed from 0
+//   seek      Seek(o, whence) sets the position, Seek(0, SeekCurrent) reads it
+//   readat    ReadAt moves no position, and calls commute
+//   limit     LimitedReader is the stream's prefix of length N
+//   scanner   Unread after Read restores the position
+//   writeto   WriterTo is Copy's source half
+use go
+use go/io
+use go/io/Seeker as sk
+use go/io/ReaderAt as ra
+use go/io/RuneScanner as rs
+use go/io/WriterTo as wt
+use go/io/SectionReader as sr
+use go/io/LimitedReader as lr
+use go/bytes
+use go/fmt
+use result
+
+fn show(r) { case r { result.'ok(v) -> fmt.Println("ok", v); result.'err(e) -> fmt.Println("err", e) } }
+fn st(r) { case r { result.'ok(u) -> "nil"; result.'err(e) -> if go.`==`(e, io.EOF()) { "EOF" } else { "err" } } }
+
+fn at(r, off) {
+    q = {
+        var p := array { 0 : _ ∈ 0..2 }
+        (n, e) = ra.ReadAt(r, p, off)
+        fmt.Println(n, st(e))
+        p
+    }
+    fmt.Println(go.string_of_bytes(q))
+}
+
+export fn main() {
+    base = bytes.NewReader(utf8_encode("0123456789"))
+    sec = io.NewSectionReader(base, 2, 5)
+    (all, e) = io.ReadAll(sec)
+    fmt.Println(go.string_of_bytes(all), st(e), sr.Size(sec))
+    (outer, off, n) = sr.Outer(sec)
+    fmt.Println(off, n)
+    show(sk.Seek(sec, 1, io.SeekStart))
+    show(sk.Seek(sec, 2, io.SeekCurrent))
+    show(sk.Seek(sec, -1, io.SeekEnd))
+    show(sk.Seek(sec, 0, io.SeekCurrent))
+    show(sk.Seek(sec, -9, io.SeekStart))
+    at(sec, 0)
+    at(sec, 3)
+    at(sec, 9)
+    at(base, 7)
+    at(base, 1)
+    show(sk.Seek(base, 0, io.SeekCurrent))
+    lim = lr.new(3, bytes.NewReader(utf8_encode("abcdef")))
+    (pre, e2) = io.ReadAll(lim)
+    fmt.Println(go.string_of_bytes(pre), st(e2))
+    sc = bytes.NewReader(utf8_encode("é!"))
+    case rs.ReadRune(sc) { result.'ok((r, w)) -> fmt.Println(r, w); result.'err(x) -> fmt.Println(x) }
+    fmt.Println(st(rs.UnreadRune(sc)))
+    case rs.ReadRune(sc) { result.'ok((r, w)) -> fmt.Println(r, w); result.'err(x) -> fmt.Println(x) }
+    (k, e3) = wt.WriteTo(sc, io.Discard())
+    fmt.Println(k, st(e3))
+}

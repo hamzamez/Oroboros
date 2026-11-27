@@ -753,6 +753,7 @@ func acceptance() map[string]accept {
 		"byte-order":    {host: "go", target: "go", layer: "tg", flags: checked, want: byteOrderReference()},
 		"unicode":       {host: "go", target: "go", layer: "tg", flags: checked, want: unicodeReference()},
 		"bytes":         {host: "go", target: "go", layer: "tg", flags: checked, want: bytesReference()},
+		"io-at":         {host: "go", target: "go", layer: "tg", flags: checked, want: ioAtReference()},
 		// encoding/binary's varint half: a prefix-free code over U and the
 		// zig-zag bijection, with a reader from the generated strings file.
 		"encoding-binary": {host: "go", target: "go", layer: "tg", flags: checked, want: binaryReference(),
@@ -1484,7 +1485,7 @@ var handDeclared = []handEntry{
 			"go/strings.FieldsFunc":    "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 		}, nil, nil},
 	{"go", "targets/go", "fmt.oro", nil, nil, true, nil, []string{"go/fmt/Stringer"}, []string{"go/fmt"}},
-	{"go", "targets/go", "io.oro", []string{"go/io", "go/io/PipeReader", "go/io/PipeWriter"},
+	{"go", "targets/go", "io.oro", []string{"go/io", "go/io/PipeReader", "go/io/PipeWriter", "go/io/SectionReader", "go/io/OffsetWriter", "go/io/LimitedReader"},
 		nil, true, map[string]string{
 			"go/io.EOF":              "a package VARIABLE; the survey generates functions, methods and constants",
 			"go/io.ErrUnexpectedEOF": "a package VARIABLE; the survey generates functions, methods and constants",
@@ -1494,7 +1495,9 @@ var handDeclared = []handEntry{
 			"go/io.ErrNoProgress":    "a package VARIABLE; the survey generates functions, methods and constants",
 			"go/io.Discard":          "a package VARIABLE; the survey generates functions, methods and constants",
 		}, []string{"go/io/Reader", "go/io/Writer", "go/io/Closer", "go/io/ReadCloser", "go/io/WriteCloser",
-			"go/io/ReadWriter", "go/io/ByteReader", "go/io/ByteWriter", "go/io/StringWriter"}, nil},
+			"go/io/ReadWriter", "go/io/ByteReader", "go/io/ByteWriter", "go/io/StringWriter", "go/io/Seeker", "go/io/ReaderAt",
+			"go/io/WriterAt", "go/io/ReaderFrom", "go/io/WriterTo", "go/io/RuneReader", "go/io/RuneScanner", "go/io/ByteScanner",
+			"go/io/ReadSeeker", "go/io/ReadSeekCloser", "go/io/ReadWriteCloser", "go/io/ReadWriteSeeker", "go/io/WriteSeeker"}, nil},
 	// PROGRAM FIRST (examples/os/du.oro): a directory walk's io/fs and path/filepath.
 	// DirEntry and FileInfo are interfaces, checked against the manifest; FileMode's
 	// methods against the survey; Join is a spread, checked as one.

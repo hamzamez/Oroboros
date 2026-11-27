@@ -47,9 +47,28 @@
 // WHAT IS NOT DECLARED, of the 32 declarations the survey generates for io:
 //   - CopyBuffer: its buffer is scratch the host may overwrite, a write-borrow
 //     whose contents afterwards mean nothing; left until a program needs it;
-//   - SectionReader and NewSectionReader, OffsetWriter and NewOffsetWriter,
-//     LimitedReader's literal, and their 9 methods: they need ReaderAt and
-//     WriterAt, not declared;
+//
+// THE POSITIONED HALF (golib-2026-11-28).
+// - A SEEKER is a stream with a position p ∈ ℕ: Seek(o, whence) sets p to
+//   o + b, b being 0, p or the size for SeekStart, SeekCurrent, SeekEnd, and
+//   answers the new p; a p below 0 is an error, and the position is unchanged.
+//   So Seek(0, SeekCurrent) reads p, and Seek(o, SeekStart) is idempotent.
+// - A READERAT is a stream as a function of its offset: ReadAt(p, off) reads
+//   p[0, n) from bytes [off, off + n) and moves no position, so calls commute;
+//   it is stricter than Reader, n < len p implying an error. A WRITERAT is its
+//   dual.
+// - A SECTIONREADER is the ReaderAt RESTRICTED to [off, off + n), re-indexed
+//   from 0 (a segment's restriction, ADR 0074, on a stream), with a position of
+//   its own: Size = n, ReadAt beyond n is EOF, Outer gives (r, off, n) back.
+//   An OFFSETWRITER is a WriterAt translated by its base, with a position.
+// - A LIMITEDREADER is the stream's prefix of length N: each Read lowers N by
+//   what it read, and at N <= 0 it is EOF; LimitReader builds one.
+// - READERFROM and WRITERTO are Copy's two halves, the fold of Read into
+//   Write done by the destination or by the source. RUNEREADER reads one UTF-8
+//   sequence's scalar and width; RUNESCANNER and BYTESCANNER add the one-step
+//   undo, Unread after Read restoring the position.
+// - The composites (ReadSeeker, ReadWriteCloser, ...) are the meets of their
+//   parts, each including their method sets.
 // And not surveyed at all: the interfaces' methods, which a generated file
 // never declares. They are checked against the manifest's own interface lines
 // instead (gauntlet/stdlib/tooling_test.go).
@@ -67,6 +86,22 @@ module go/io {
     set StringWriter = host "io.StringWriter"
     set PipeReader = host "*io.PipeReader"
     set PipeWriter = host "*io.PipeWriter"
+    set Seeker = host "io.Seeker"
+    set ReaderAt = host "io.ReaderAt"
+    set WriterAt = host "io.WriterAt"
+    set ReaderFrom = host "io.ReaderFrom"
+    set WriterTo = host "io.WriterTo"
+    set RuneReader = host "io.RuneReader"
+    set RuneScanner = host "io.RuneScanner"
+    set ByteScanner = host "io.ByteScanner"
+    set ReadSeeker = host "io.ReadSeeker"
+    set ReadSeekCloser = host "io.ReadSeekCloser"
+    set ReadWriteCloser = host "io.ReadWriteCloser"
+    set ReadWriteSeeker = host "io.ReadWriteSeeker"
+    set WriteSeeker = host "io.WriteSeeker"
+    set SectionReader = host "*io.SectionReader"
+    set OffsetWriter = host "*io.OffsetWriter"
+    set LimitedReader = host "*io.LimitedReader"
 
     // ------------------------------------------------------ the interfaces' Ω
     // A write-borrow, B ⊸ B ⊗ int ⊗ error, as os's File.Read.
@@ -108,6 +143,67 @@ module go/io {
             host expr "${self}.WriteByte(uint8(${c}))"
         }
     }
+    module Seeker {
+        use result
+        fn Seek(self ∈ Seeker, offset ∈ -2^63..2^63-1, whence ∈ Word) (result.result(-2^63..2^63-1, error)) {
+            host expr "${self}.Seek(int64(${offset}), ${whence})"
+        }
+    }
+    module ReaderAt {
+        use result
+        fn ReadAt(self ∈ ReaderAt, p ∈ Array(0..255) linear, off ∈ -2^63..2^63-1)
+                (n ∈ 0..2^63-1, r ∈ result.result((), error)) ensure n <= len(p') && len(p') == len(p) {
+            host expr "${self}.ReadAt(${p}, int64(${off}))"
+        }
+    }
+    module WriterAt {
+        use result
+        fn WriteAt(self ∈ WriterAt, p ∈ Array(0..255), off ∈ -2^63..2^63-1) (0..2^63-1 × result.result((), error)) {
+            host expr "${self}.WriteAt(${p}, int64(${off}))"
+        }
+    }
+    module ReaderFrom {
+        use result
+        fn ReadFrom(self ∈ ReaderFrom, r ∈ Reader) (0..2^63-1 × result.result((), error)) {
+            host expr "${self}.ReadFrom(${r})"
+        }
+    }
+    module WriterTo {
+        use result
+        fn WriteTo(self ∈ WriterTo, w ∈ Writer) (0..2^63-1 × result.result((), error)) {
+            host expr "${self}.WriteTo(${w})"
+        }
+    }
+    module RuneReader {
+        use result
+        fn ReadRune(self ∈ RuneReader) (result.result(0..1114111 × 0..4, error)) { host expr "${self}.ReadRune()" }
+    }
+    module RuneScanner {
+        use result
+        include `go/io/RuneReader`
+        fn UnreadRune(self ∈ RuneScanner) (result.result((), error)) { host expr "${self}.UnreadRune()" }
+    }
+    module ByteScanner {
+        use result
+        include `go/io/ByteReader`
+        fn UnreadByte(self ∈ ByteScanner) (result.result((), error)) { host expr "${self}.UnreadByte()" }
+    }
+    module ReadSeeker {
+        include `go/io/Reader` `go/io/Seeker`
+    }
+    module ReadSeekCloser {
+        include `go/io/Reader` `go/io/Seeker` `go/io/Closer`
+    }
+    module ReadWriteCloser {
+        include `go/io/Reader` `go/io/Writer` `go/io/Closer`
+    }
+    module ReadWriteSeeker {
+        include `go/io/Reader` `go/io/Writer` `go/io/Seeker`
+    }
+    module WriteSeeker {
+        include `go/io/Writer` `go/io/Seeker`
+    }
+
     module StringWriter {
         use result
         fn WriteString(self ∈ StringWriter, s ∈ bytestring) (0..2^63-1 × result.result((), error)) {
@@ -173,6 +269,34 @@ module go/io {
 
     // ------------------------------------------------------------------ Pipe
     fn Pipe() (PipeReader × PipeWriter) { host expr "io.Pipe()" import "io" }
+
+    // ------------------------------------------------------------ the sections
+    // NOT pure: each a fresh cursor with mutable state.
+    fn NewSectionReader(r ∈ ReaderAt, off ∈ -2^63..2^63-1, n ∈ -2^63..2^63-1) (SectionReader) {
+        host expr "io.NewSectionReader(${r}, int64(${off}), int64(${n}))" import "io"
+    }
+    fn NewOffsetWriter(w ∈ WriterAt, off ∈ -2^63..2^63-1) (OffsetWriter) {
+        host expr "io.NewOffsetWriter(${w}, int64(${off}))" import "io"
+    }
+    module SectionReader {
+        use result
+        include `go/io/Reader` `go/io/ReaderAt` `go/io/Seeker`
+        // n, the section's length, fixed at construction
+        fn Size(self ∈ SectionReader) (-2^63..2^63-1) pure { host expr "${self}.Size()" import "io" }
+        fn Outer(self ∈ SectionReader) (ReaderAt × -2^63..2^63-1 × -2^63..2^63-1) pure {
+            host expr "${self}.Outer()" import "io"
+        }
+    }
+    module OffsetWriter {
+        include `go/io/Writer` `go/io/WriterAt` `go/io/Seeker`
+    }
+    module LimitedReader {
+        include `go/io/Reader`
+        // The struct literal &LimitedReader{R: r, N: n}, a fresh cursor.
+        fn new(n ∈ -2^63..2^63-1, r ∈ Reader) (LimitedReader) {
+            host expr "(&io.LimitedReader{N: int64(${n}), R: ${r}})" import "io"
+        }
+    }
     module PipeReader {
         use result
         fn Read(self ∈ PipeReader, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.result((), error))
@@ -204,4 +328,14 @@ module go/io {
     axiom ReadCloser ⊆ `go/io`.Reader ∩ `go/io`.Closer
     axiom WriteCloser ⊆ `go/io`.Writer ∩ `go/io`.Closer
     axiom ReadWriter ⊆ `go/io`.Reader ∩ `go/io`.Writer
+    axiom RuneScanner ⊆ `go/io`.RuneReader
+    axiom ByteScanner ⊆ `go/io`.ByteReader
+    axiom ReadSeeker ⊆ `go/io`.Reader ∩ `go/io`.Seeker
+    axiom ReadSeekCloser ⊆ `go/io`.Reader ∩ `go/io`.Seeker ∩ `go/io`.Closer ∩ `go/io`.ReadSeeker ∩ `go/io`.ReadCloser
+    axiom ReadWriteCloser ⊆ `go/io`.Reader ∩ `go/io`.Writer ∩ `go/io`.Closer ∩ `go/io`.ReadWriter ∩ `go/io`.ReadCloser ∩ `go/io`.WriteCloser
+    axiom ReadWriteSeeker ⊆ `go/io`.Reader ∩ `go/io`.Writer ∩ `go/io`.Seeker ∩ `go/io`.ReadWriter ∩ `go/io`.ReadSeeker ∩ `go/io`.WriteSeeker
+    axiom WriteSeeker ⊆ `go/io`.Writer ∩ `go/io`.Seeker
+    axiom SectionReader ⊆ `go/io`.Reader ∩ `go/io`.ReaderAt ∩ `go/io`.Seeker ∩ `go/io`.ReadSeeker
+    axiom OffsetWriter ⊆ `go/io`.Writer ∩ `go/io`.WriterAt ∩ `go/io`.Seeker ∩ `go/io`.WriteSeeker
+    axiom LimitedReader ⊆ `go/io`.Reader
 }

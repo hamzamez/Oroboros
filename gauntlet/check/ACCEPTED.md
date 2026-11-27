@@ -5091,3 +5091,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `gauntlet/differential/cases/limb-subdiv.oro js`
 - emitted text changed — `gauntlet/differential/cases/shift-div.oro js`
 - compiler output changed — `gauntlet/differential/cases/shift-div.oro js`
+
+## 2026-11-27 — on 472d2cdd, with uncommitted changes
+
+**Reason:** math/bits Add64 and Sub64 declared as they are, the carry a uint64 in {0, 1} by its ensure (coercions-2026-11-27): Go's u128 prints the host call where it printed a closure
+
+884 runs: 621 emitted, 263 refused; 14276 of 14328 integer operations bounded, 1856 of 2159 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- emitted text changed — `examples/u128/factorials.oro go`
+- compiler output changed — `examples/u128/factorials.oro go`
+- emitted text changed — `lib/num/u128.oro go`
+- compiler output changed — `lib/num/u128.oro go`

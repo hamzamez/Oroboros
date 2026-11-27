@@ -133,7 +133,10 @@ algebra; ~~a checked form found by spelling a term, Go's five~~ done,
 its checked form a term over the bignum's own sign, length or shift, on Go, the JVM and JavaScript;
 ~~JavaScript's checked forms~~ done ([jschecked](gauntlet/results/jschecked-2026-11-27.md)): by
 Lemma S, word(t) where χ_W(t), t = fl(a ∘ b), over `fadd`/`fsub`/`fmul` and the partial inverse
-W ← F64; the derived operations, the coercions, the decode and the recognizer next); 3′. ~~**a program outside the
+W ← F64; ~~the coercions~~ in part ([coercions](gauntlet/results/coercions-2026-11-27.md)):
+`Add64`, `Sub64` declared as they are, the carry a uint64 in {0, 1}, the other twelve a host integer
+type as a representation, for hamza (below); `_s53` a site's decision, no term
+(jschecked-2026-11-27); the decode and the recognizer next); 3′. ~~**a program outside the
 repository using two library modules**~~ done (ADR 0184, [fragments](gauntlet/results/fragments-2026-11-27.md)):
 the cause a copy of `lib/` under the program's directory, every root walked whole for fragments;
 a fragment `provides T M` is read only in M's package (its path's first segment) under its root,
@@ -452,6 +455,9 @@ ADR 0135, 0139, the pairs, windows32's tier, 0138, 0137; ADR 0140 and 0141 built
   or (d) `Array(go.Value inout)`;
 - **a table's element by its set on LLVM** (i16, i32 beside i8), a change to llvm.md §4's layout:
   the dot product in C is 0.74× at 16-bit elements ([cpu](gauntlet/results/cpu-2026-11-19.md));
+  the same question as **a host integer type as a representation** (coercions-2026-11-27): Go's
+  `uint`, `uint32`, `int64` and `rune` results (twelve closures of templates-research's
+  coercions), (a) a boundary type converted at the call, or (b) a representation ρ may choose;
 - **`__chkstk`**: a function whose frame passes a page does not link on windows without the C
   runtime; the probe is an assembly routine, a wall (ADR 0123's question,
   [bigbits](gauntlet/results/bigbits-2026-11-19.md)).

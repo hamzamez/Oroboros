@@ -147,9 +147,14 @@ module go/math/bits {
     // ((x & y) | ((x | y) &^ sum)) >> 63 — so it is in {0, 1}, narrower than the
     // host's type and read off the source; the carry in must be 0 or 1 ("otherwise
     // the behavior is undefined").
-    fn Add64(x ∈ uint64, y ∈ uint64, carry ∈ uint64) (uint64 × 0..1) pure
-        where carry <= 1 {
-        host expr "func(x, y, c uint64) (uint64, int) { s, o := bits.Add64(x, y, c); return s, int(o) }(uint64(${x}), uint64(${y}), uint64(${carry}))" import "math/bits"
+    //
+    // DECLARED AS IT IS (templates-research §2): Add64 returns (uint64, uint64),
+    // and its carry is a uint64 in {0, 1}, stated by its `ensure`; the IR holds it
+    // in the unsigned word as the host does, and where an `int` reads it the
+    // conversion is the identity on [0, 1] (int-of-u64, ADR 0083).
+    fn Add64(x ∈ uint64, y ∈ uint64, carry ∈ uint64) (s ∈ uint64, c ∈ uint64) pure
+        where carry <= 1 ensure c <= 1 {
+        host expr "bits.Add64(uint64(${x}), uint64(${y}), uint64(${carry}))" import "math/bits"
     }
     fn Add(x ∈ uint64, y ∈ uint64, carry ∈ uint64) (uint64 × 0..1) pure
         where carry <= 1 {
@@ -161,9 +166,9 @@ module go/math/bits {
     }
 
     // SUBTRACT WITH BORROW, the mirror.
-    fn Sub64(x ∈ uint64, y ∈ uint64, borrow ∈ uint64) (uint64 × 0..1) pure
-        where borrow <= 1 {
-        host expr "func(x, y, b uint64) (uint64, int) { d, o := bits.Sub64(x, y, b); return d, int(o) }(uint64(${x}), uint64(${y}), uint64(${borrow}))" import "math/bits"
+    fn Sub64(x ∈ uint64, y ∈ uint64, borrow ∈ uint64) (d ∈ uint64, b ∈ uint64) pure
+        where borrow <= 1 ensure b <= 1 {
+        host expr "bits.Sub64(uint64(${x}), uint64(${y}), uint64(${borrow}))" import "math/bits"
     }
     fn Sub(x ∈ uint64, y ∈ uint64, borrow ∈ uint64) (uint64 × 0..1) pure
         where borrow <= 1 {

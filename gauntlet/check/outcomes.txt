@@ -1424,8 +1424,8 @@
    gen: examples/trp/file.oro: in load_file: `windows/fileapi`.CreateFileA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
 == examples/trp/file.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== examples/u128/factorials.oro go emitted f04f04d3dc075e217961d8dc69de73e63c6c8028056ad27f4a6b5d177fc1246c
-   note: gen-main: 20 operation(s) or conversion(s) in the unsigned word
+== examples/u128/factorials.oro go emitted d8ae63e2f2d97c95ec46d51748d0060ffe2acfbb255e8277977e13fc5de29e40
+   note: gen-main: 21 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 5 of 5 integer operations bounded; 2 of 3 loop(s) proven terminating
 == examples/u128/factorials.oro js refused
    gen: examples/u128/factorials.oro: in main: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
@@ -2060,12 +2060,12 @@
 == lib/num.oro js emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == lib/num.oro java emitted 7ee875b9aaefa008f6b40ad47d54fed65cba07d29e0e51acac58d24fe131b61b
 == lib/num.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== lib/num/u128.oro go emitted 41bc50aa7d35779ef08224c9a4871fe110126f55c9a7a8b8d2459a4823c44ae0
-   note: gen-add: 2 operation(s) or conversion(s) in the unsigned word
+== lib/num/u128.oro go emitted 092d845987e542a73368f07f7879cad20996cb96b60a39a1cf8e1e4c9c7edbf2
+   note: gen-add: 1 operation(s) or conversion(s) in the unsigned word
    note: gen-decimal: 13 operation(s) or conversion(s) in the unsigned word
    note: gen-decimal: 3 of 3 integer operations bounded; 1 of 2 loop(s) proven terminating
    note: gen-divw: 2 operation(s) or conversion(s) in the unsigned word
-   note: gen-mulw: 3 operation(s) or conversion(s) in the unsigned word
+   note: gen-mulw: 4 operation(s) or conversion(s) in the unsigned word
 == lib/num/u128.oro js refused
    gen: lib/num/u128.oro: in `num/u128`.add: `go/math/bits`.Add64 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/math/bits` matched no file on the search path and this target provides no module go/math/bits either, so every name from it is unbound. Check the path.

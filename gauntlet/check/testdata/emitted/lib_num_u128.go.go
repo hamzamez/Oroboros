@@ -5,14 +5,11 @@ package gauntlet
 import "math/bits"
 import "strconv"
 
-func GenAdd(v0 uint64, v1 uint64, v2 uint64, v3 uint64) (uint64, uint64, int) {
+func GenAdd(v0 uint64, v1 uint64, v2 uint64, v3 uint64) (uint64, uint64, uint64) {
 	v5 := (uint64(0))
-	v6, v7h := func(x, y, c uint64) (uint64, int) { s, o := bits.Add64(x, y, c); return s, int(o) }(uint64(v1), uint64(v3), uint64(v5))
-	v7 := int(v7h)
-	v8 := (uint64(v7))
-	v9, v10h := func(x, y, c uint64) (uint64, int) { s, o := bits.Add64(x, y, c); return s, int(o) }(uint64(v0), uint64(v2), uint64(v8))
-	v10 := int(v10h)
-	return v9, v6, v10
+	v6, v7 := bits.Add64(uint64(v1), uint64(v3), uint64(v5))
+	v8, v9 := bits.Add64(uint64(v0), uint64(v2), uint64(v7))
+	return v8, v6, v9
 }
 
 func GenDecimal(v0 uint64, v1 uint64) string {
@@ -75,17 +72,16 @@ func GenMulw(v0 uint64, v1 uint64, v2 uint64) (uint64, uint64, int) {
 	v3, v4 := bits.Mul64(uint64(v1), uint64(v2))
 	v5, v6 := bits.Mul64(uint64(v0), uint64(v2))
 	v8 := (uint64(0))
-	v9, v10h := func(x, y, c uint64) (uint64, int) { s, o := bits.Add64(x, y, c); return s, int(o) }(uint64(v6), uint64(v3), uint64(v8))
-	v10 := int(v10h)
+	v9, v10 := bits.Add64(uint64(v6), uint64(v3), uint64(v8))
 	v14 := (uint64(0))
 	v15 := ((v5 == v14))
-	v16 := (v15 && (v10 == 0))
-	var v22 int
+	v16 := (v15 && ((int(v10)) == 0))
+	var v23 int
 	if v16 {
-		v22 = 0
+		v23 = 0
 	} else {
-		v22 = 1
+		v23 = 1
 	}
-	return v9, v4, v22
+	return v9, v4, v23
 }
 

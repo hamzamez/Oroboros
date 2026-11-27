@@ -76,18 +76,17 @@ func GenMain() int {
 		v91 := (uint64(v87))
 		v92, v93 := bits.Mul64(uint64(v8), uint64(v91))
 		v95 := (uint64(0))
-		v96, v97h := func(x, y, c uint64) (uint64, int) { s, o := bits.Add64(x, y, c); return s, int(o) }(uint64(v93), uint64(v89), uint64(v95))
-		v97 := int(v97h)
+		v96, v97 := bits.Add64(uint64(v93), uint64(v89), uint64(v95))
 		v103 := (uint64(0))
 		v104 := ((v92 == v103))
-		v105 := (v104 && (v97 == 0))
-		var v111 int
+		v105 := (v104 && ((int(v97)) == 0))
+		var v112 int
 		if v105 {
-			v111 = 0
+			v112 = 0
 		} else {
-			v111 = 1
+			v112 = 1
 		}
-		v8, v9, v10 = v96, v90, v111
+		v8, v9, v10 = v96, v90, v112
 		continue
 	}
 	return v6

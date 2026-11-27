@@ -16,6 +16,7 @@ import (
 	"hash/fnv"
 	"io"
 	"math/bits"
+	"os"
 	"path"
 	"path/filepath"
 	"strconv"
@@ -658,5 +659,110 @@ func bufioRestReference() []string {
 		p(string(rest), st(e5))
 		k, e6 := bufio.NewReader(strings.NewReader("abc")).WriteTo(io.Discard)
 		p(k, st(e6), bufio.ErrTooLong == bufio.ErrFinalToken)
+	})
+}
+
+// osRestReference is acceptance/os-rest.oro's expected output.
+func osRestReference() []string {
+	return lines(func(p func(a ...any)) {
+		st := func(err error) string {
+			switch {
+			case err == nil:
+				return "nil"
+			case os.IsNotExist(err):
+				return "notexist"
+			case os.IsExist(err):
+				return "exist"
+			}
+			return "err"
+		}
+		size := func(name string) int64 {
+			if i, err := os.Stat(name); err == nil {
+				return i.Size()
+			}
+			return -1
+		}
+		dir, err := os.MkdirTemp("", "oro-os-")
+		if err != nil {
+			p(err)
+			return
+		}
+		pa := filepath.Join(dir, "a.txt")
+		os.WriteFile(pa, []byte("hello"), 420)
+		if f, err := os.OpenFile(pa, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 420); err != nil {
+			p(st(err))
+		} else {
+			f.Close()
+			p("opened")
+		}
+		if f, err := os.OpenFile(pa, os.O_APPEND|os.O_WRONLY, 0); err == nil {
+			f.WriteString(", world")
+			f.Close()
+		}
+		p(size(pa))
+		if f, err := os.OpenFile(pa, os.O_RDWR, 0); err == nil {
+			f.WriteAt([]byte("HE"), 0)
+			io.NewOffsetWriter(f, 7).WriteAt([]byte("W"), 0)
+			b := make([]byte, 5)
+			n, err := f.ReadAt(b, 7)
+			p(n, st(err))
+			p(string(b))
+			o, _ := f.Seek(-2, io.SeekEnd)
+			p(o)
+			o, _ = f.Seek(0, io.SeekCurrent)
+			p(o)
+			f.Truncate(4)
+			p(st(f.Sync()))
+			if i, err := f.Stat(); err == nil {
+				p(i.Size(), i.IsDir())
+			}
+			f.Close()
+		}
+		if f, err := os.OpenFile(pa, os.O_TRUNC|os.O_WRONLY, 0); err == nil {
+			f.Close()
+		}
+		p(size(pa), size(filepath.Join(dir, "missing")))
+		a, e1 := os.Stat(pa)
+		b, e2 := os.Lstat(pa)
+		if e1 == nil && e2 == nil {
+			p(os.SameFile(a, b), a.Mode().IsRegular())
+		}
+		if d, err := os.Stat(dir); err == nil {
+			p(d.IsDir(), d.Mode().IsDir())
+		}
+		p(st(os.Chmod(pa, 292)), st(os.Truncate(pa, 3)), size(pa))
+		os.Chmod(pa, 420)
+		os.Mkdir(filepath.Join(dir, "sub"), 493)
+		os.WriteFile(filepath.Join(dir, "b.txt"), []byte("b"), 420)
+		if d, err := os.Open(dir); err == nil {
+			names, err := d.Readdirnames(0)
+			p(len(names), st(err))
+			d.Close()
+		}
+		if r, err := os.OpenRoot(dir); err == nil {
+			r.WriteFile("sub/c.txt", []byte("inside"), 420)
+			if b, err := r.ReadFile("sub/c.txt"); err == nil {
+				p(string(b))
+			}
+			p(st(r.Remove("b.txt")), size(filepath.Join(dir, "b.txt")))
+			if _, err := r.Open("../escape"); err != nil {
+				p("refused")
+			} else {
+				p("escaped")
+			}
+			r.Close()
+		}
+		if rd, wr, err := os.Pipe(); err == nil {
+			wr.WriteString("through")
+			wr.Close()
+			all, _ := io.ReadAll(rd)
+			p(string(all))
+			rd.Close()
+		}
+		os.RemoveAll(dir)
+		os.Setenv("ORO_GOLIB", "set")
+		p(os.ExpandEnv("$ORO_GOLIB and ${ORO_GOLIB}"), os.Getpagesize() > 0, os.IsPathSeparator(47))
+		p(uint32(os.ModeDir), uint32(os.ModePerm), uint32(os.ModeType), os.O_RDONLY, os.O_WRONLY, os.O_RDWR)
+		p(os.ErrNotExist == os.ErrExist, strings.Contains(os.DevNull, "ul"))
 	})
 }

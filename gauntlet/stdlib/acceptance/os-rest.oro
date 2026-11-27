@@ -1,0 +1,113 @@
+// ACCEPTANCE: the rest of os, declared BY HAND (targets/go/os.oro), in a fresh
+// temporary directory, printing counts and truths and never a path.
+//
+// Each section is a LAW (os.oro's header), and the host is the oracle: the
+// expected output is osRestReference in golib_test.go.
+//
+//   open      OpenFile's flags: O_CREATE|O_EXCL refuses an existing name,
+//             O_APPEND writes at the end, O_TRUNC empties
+//   at        WriteAt then ReadAt read back what was written, at its offset;
+//             an OffsetWriter is the WriterAt translated by its base
+//   seek      Seek sets the position, Seek(0, SeekCurrent) reads it
+//   meta      Stat = Lstat off links, SameFile the equality of nodes,
+//             Truncate sets the length, ModeDir and IsDir agree
+//   dir       Readdirnames gives the entries, sorted here, all for n <= 0
+//   root      a Root resolves names inside it, and ".." escaping it fails
+//   pipe      what is written to one end is read from the other
+//   env       ExpandEnv reads the environment
+use go
+use go/os
+use go/os/File as file
+use go/os/Root as root
+use go/os/FileMode as mode
+use go/io
+use go/io/WriterAt as wa
+use go/io/fs/FileInfo as fi
+use go/path/filepath as fp
+use go/strings as str
+use go/fmt
+use result
+
+fn st(r) { case r { result.'ok(u) -> "nil"; result.'err(e) -> if os.IsNotExist(e) { "notexist" } else { if os.IsExist(e) { "exist" } else { "err" } } } }
+
+fn size(p) { case os.Stat(p) { result.'ok(i) -> fi.Size(i); result.'err(e) -> -1 } }
+
+fn body(dir) {
+    p = fp.Join(dir, "a.txt")
+    ignore(os.WriteFile(p, utf8_encode("hello"), 420))
+    case os.OpenFile(p, os.`O_CREATE`() | os.`O_EXCL`() | os.`O_WRONLY`, 420) {
+        result.'ok(f) -> { ignore(file.Close(f)); fmt.Println("opened") }
+        result.'err(e) -> fmt.Println(st(result.'err(e)))
+    }
+    case os.OpenFile(p, os.`O_APPEND`() | os.`O_WRONLY`, 0) {
+        result.'ok(f) -> { ignore(file.WriteString(f, ", world")); ignore(file.Close(f)) }
+        result.'err(e) -> fmt.Println(e)
+    }
+    fmt.Println(size(p))
+    case os.OpenFile(p, os.`O_RDWR`, 0) {
+        result.'ok(f) -> {
+            ignore(file.WriteAt(f, utf8_encode("HE"), 0))
+            ignore(wa.WriteAt(io.NewOffsetWriter(f, 7), utf8_encode("W"), 0))
+            q = { var b := array { 0 : _ ∈ 0..4 }; (n, e) = file.ReadAt(f, b, 7); fmt.Println(n, st(e)); b }
+            fmt.Println(go.string_of_bytes(q))
+            case file.Seek(f, -2, io.SeekEnd) { result.'ok(o) -> fmt.Println(o); result.'err(e) -> fmt.Println(e) }
+            case file.Seek(f, 0, io.SeekCurrent) { result.'ok(o) -> fmt.Println(o); result.'err(e) -> fmt.Println(e) }
+            ignore(file.Truncate(f, 4))
+            fmt.Println(st(file.Sync(f)))
+            case file.Stat(f) { result.'ok(i) -> fmt.Println(fi.Size(i), fi.IsDir(i)); result.'err(e) -> fmt.Println(e) }
+            ignore(file.Close(f))
+        }
+        result.'err(e) -> fmt.Println(e)
+    }
+    case os.OpenFile(p, os.`O_TRUNC`() | os.`O_WRONLY`, 0) { result.'ok(f) -> ignore(file.Close(f)); result.'err(e) -> fmt.Println(e) }
+    fmt.Println(size(p), size(fp.Join(dir, "missing")))
+    case (os.Stat(p), os.Lstat(p)) {
+        (result.'ok(a), result.'ok(b)) -> fmt.Println(os.SameFile(a, b), mode.IsRegular(fi.Mode(a)))
+        _ -> fmt.Println("stat failed")
+    }
+    case os.Stat(dir) { result.'ok(d) -> fmt.Println(fi.IsDir(d), mode.IsDir(fi.Mode(d))); result.'err(e) -> fmt.Println(e) }
+    fmt.Println(st(os.Chmod(p, 292)), st(os.Truncate(p, 3)), size(p))
+    ignore(os.Chmod(p, 420))
+    ignore(os.Mkdir(fp.Join(dir, "sub"), 493))
+    ignore(os.WriteFile(fp.Join(dir, "b.txt"), utf8_encode("b"), 420))
+    case os.Open(dir) {
+        result.'ok(d) -> {
+            (names, e) = file.Readdirnames(d, 0)
+            fmt.Println(len(names), st(e))
+            ignore(file.Close(d))
+        }
+        result.'err(e) -> fmt.Println(e)
+    }
+    case os.OpenRoot(dir) {
+        result.'ok(r) -> {
+            ignore(root.WriteFile(r, "sub/c.txt", utf8_encode("inside"), 420))
+            case root.ReadFile(r, "sub/c.txt") { result.'ok(b) -> fmt.Println(go.string_of_bytes(b)); result.'err(e) -> fmt.Println(e) }
+            fmt.Println(st(root.Remove(r, "b.txt")), size(fp.Join(dir, "b.txt")))
+            case root.Open(r, "../escape") { result.'ok(f) -> fmt.Println("escaped"); result.'err(e) -> fmt.Println("refused") }
+            ignore(root.Close(r))
+        }
+        result.'err(e) -> fmt.Println(e)
+    }
+    case os.Pipe() {
+        result.'ok((rd, wr)) -> {
+            ignore(file.WriteString(wr, "through"))
+            ignore(file.Close(wr))
+            (all, e) = io.ReadAll(rd)
+            fmt.Println(go.string_of_bytes(all))
+            ignore(file.Close(rd))
+            ignore(e)
+        }
+        result.'err(e) -> fmt.Println(e)
+    }
+}
+
+export fn main() {
+    case os.MkdirTemp("", "oro-os-") {
+        result.'ok(dir) -> { body(dir); ignore(os.RemoveAll(dir)) }
+        result.'err(e) -> fmt.Println(e)
+    }
+    ignore(os.Setenv("ORO_GOLIB", "set"))
+    fmt.Println(os.ExpandEnv("$ORO_GOLIB and ${ORO_GOLIB}"), os.Getpagesize() > 0, os.IsPathSeparator(47))
+    fmt.Println(os.ModeDir, os.ModePerm, os.ModeType, os.`O_RDONLY`, os.`O_WRONLY`, os.`O_RDWR`)
+    fmt.Println(go.`==`(os.ErrNotExist(), os.ErrExist()), str.Contains(os.DevNull(), "ul"))
+}

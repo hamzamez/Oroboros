@@ -2,6 +2,9 @@ package stdlib
 
 import (
 	"bytes"
+	"encoding/ascii85"
+	"encoding/base32"
+	"encoding/base64"
 	"fmt"
 	"hash"
 	"hash/adler32"
@@ -10,9 +13,11 @@ import (
 	"hash/fnv"
 	"path"
 	"path/filepath"
+	"strings"
+	"testing"
+	"unicode/utf16"
 
 	"oroboros/emit"
-	"strings"
 )
 
 // THE GO STANDARD LIBRARY, PACKAGE BY PACKAGE (golib-2026-11-28): each package
@@ -206,5 +211,122 @@ func hashReference() []string {
 		w.Write(xy)
 		d := w.Sum(nil)
 		p(len(d), int(d[0])+int(d[15]), w.Size(), fnv.New128().Size())
+	})
+}
+
+// base64Mistakes, planted in the Encoding module: a receiver of another
+// package's type, the bound on dst dropped to a buffer, and a decode declared
+// total.
+var base64Mistakes = map[string]func(m map[string]emit.Prim){
+	"Strict on another package's encoding": func(m map[string]emit.Prim) {
+		p := m["Strict"]
+		p.Args = []string{"go/encoding/base32.Encoding"}
+		m["Strict"] = p
+	},
+	"Encode's dst not a buffer": func(m map[string]emit.Prim) {
+		p := m["Encode"]
+		p.Args = append([]string{p.Args[0], "array int 0 255"}, p.Args[2:]...)
+		p.InPlace = nil
+		m["Encode"] = p
+	},
+	"DecodeString without its error": func(m map[string]emit.Prim) {
+		p := m["DecodeString"]
+		p.Results, p.Result = nil, "array int 0 255"
+		m["DecodeString"] = p
+	},
+}
+
+// THE POINTER-RECEIVER RULE CAN FAIL: with PlantPointerReceiverAnyType a
+// receiver of another type passes, so the base64 entry's planted mistake is
+// then not caught.
+func TestThePointerReceiverRuleCanFail(t *testing.T) {
+	var h handEntry
+	for _, e := range handDeclared {
+		if e.generated == "encoding/base64.oro" {
+			h = e
+		}
+	}
+	s := surveyOf(t, h.host)
+	hostTg, err := emit.LoadTarget(filepath.Join(s.runs[0].emit, h.generated))
+	if err != nil {
+		t.Fatal(err)
+	}
+	handTg, err := emit.LoadTarget(filepath.Join(root, filepath.FromSlash(h.dir)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	module := h.modules[0]
+	hand, host := modulePrims(handTg, module), modulePrims(hostTg, module)
+	m := map[string]emit.Prim{}
+	for k, v := range hand {
+		m[k] = v
+	}
+	base64Mistakes["Strict on another package's encoding"](m)
+	caught := func() bool {
+		return len(agreeAll(hostTg.Word, m, host, realization(handTg), realizationOver(hostTg, handTg), hostTg)) > 0
+	}
+	if !caught() {
+		t.Fatal("a receiver of another type was not caught")
+	}
+	PlantPointerReceiverAnyType = true
+	defer func() { PlantPointerReceiverAnyType = false }()
+	if caught() {
+		t.Error("with the rule planted to accept any receiver, the mistake is still caught: the test is vacuous")
+	}
+}
+
+// encodingReference is acceptance/encoding.oro's expected output.
+func encodingReference() []string {
+	return lines(func(p func(a ...any)) {
+		errOf := func(err error) string {
+			if err != nil {
+				return "err"
+			}
+			return "ok"
+		}
+		src := []byte{77, 97, 110, 251, 255, 191, 62}
+		b64 := func(enc *base64.Encoding) {
+			s := enc.EncodeToString(src)
+			d, err := enc.DecodeString(s)
+			p(s, len(s), enc.EncodedLen(len(src)), len(d), errOf(err), enc.DecodedLen(len(s)))
+			b := make([]byte, 4*((len(src)+2)/3))
+			enc.Encode(b, src)
+			p(len(b), b[0], b[1])
+		}
+		b32 := func(enc *base32.Encoding) {
+			s := enc.EncodeToString(src)
+			d, err := enc.DecodeString(s)
+			p(s, len(s), enc.EncodedLen(len(src)), len(d), errOf(err))
+		}
+		u := utf16.Encode([]rune{104, 233, 128578, 55296, 1114112, -1})
+		back := utf16.Decode(u)
+		p(len(u), len(back), back)
+		r1, r2 := utf16.EncodeRune(128578)
+		p(r1, r2, utf16.DecodeRune(r1, r2), utf16.DecodeRune(r2, r1), utf16.IsSurrogate(r1))
+		e1, e2 := utf16.EncodeRune(104)
+		p(utf16.RuneLen(104), utf16.RuneLen(128578), utf16.RuneLen(55296), e1, e2)
+		grown := utf16.AppendRune([]uint16{0}, 128578)
+		p(len(grown), grown[1])
+		b64(base64.StdEncoding)
+		b64(base64.URLEncoding)
+		b64(base64.RawStdEncoding)
+		b64(base64.RawURLEncoding)
+		b64(base64.StdEncoding.WithPadding(base64.NoPadding))
+		d, err := base64.StdEncoding.DecodeString("TWFu*bad")
+		p(len(d), errOf(err))
+		d2, err2 := base64.StdEncoding.Strict().DecodeString("TWE=")
+		d3, err3 := base64.StdEncoding.Strict().DecodeString("TWF=")
+		p(len(d2), errOf(err2), len(d3), errOf(err3), base64.StdPadding, base64.NoPadding)
+		b32(base32.StdEncoding)
+		b32(base32.HexEncoding)
+		b32(base32.StdEncoding.WithPadding(base32.NoPadding))
+		zeros := []byte{0, 0, 0, 0, 1, 2}
+		enc := make([]byte, ascii85.MaxEncodedLen(len(zeros)))
+		n := ascii85.Encode(enc, zeros)
+		p(n, ascii85.MaxEncodedLen(len(zeros)), enc[0])
+		for _, flush := range []bool{true, false} {
+			nd, ns, err := ascii85.Decode(make([]byte, 16), enc, flush)
+			p(nd, ns, errOf(err))
+		}
 	})
 }

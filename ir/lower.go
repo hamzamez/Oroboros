@@ -783,8 +783,20 @@ func (l *lowerer) value(t *core.Term, r *Region) []V {
 	if p.Kind == "stmt" && p.Variadic {
 		return []V{l.one(r, Stmt{Op: OConst, Lit: &core.Term{Kind: core.KInt}})}
 	}
+	// A HOST'S PRODUCT IS SEVERAL VALUES (ADR 0090): a call into A × B is its
+	// results, every one, so a position that holds one value refuses it as it
+	// refuses a tuple (single). Returning the first was a silent projection:
+	// fmt.Println(1, utf16.EncodeRune(r)) printed one unit of the pair
+	// (golib-2026-11-28).
+	if st := r.Stmts[len(r.Stmts)-1]; st.Op == OCall && len(st.Res) >= 2 && st.Res[0] == v && !PlantHostProductFirst {
+		return st.Res
+	}
 	return []V{v}
 }
+
+// PlantHostProductFirst lowers a call into a host's product as its first
+// result alone, the silent projection.
+var PlantHostProductFirst bool
 
 // single lowers a term in a position that holds ONE value, and refuses a term
 // that yields several. A tuple is several values, so a tuple where one value

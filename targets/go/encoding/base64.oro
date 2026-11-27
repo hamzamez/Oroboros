@@ -1,0 +1,102 @@
+// encoding/base64, DECLARED BY HAND. Read off src/encoding/base64/base64.go in
+// the Go 1.27 toolchain (RFC 4648 §4 and §5).
+//
+// THE ALGEBRA. Let B = [0, 256) and A ⊂ B an alphabet of 64 bytes, a bijection
+// a : [0, 64) → A. Read a word x ∈ B* as bits and cut it into 6-bit digits:
+// three bytes are four digits, 24 = 3·8 = 4·6. E : B* → A* writes each digit
+// as its letter, a final group of one or two bytes as two or three letters,
+// then, PADDED, '=' to a multiple of four. E is injective, a monoid
+// homomorphism on words whose length is a multiple of 3 (whole groups
+// concatenate), and its partial inverse D is a left inverse, D ∘ E = id;
+// E ∘ D = id on D's domain, the canonical encodings, which STRICT demands (the
+// unused bits of a last group zero), and E ∘ D is a projection onto them
+// otherwise. D ignores '\r' and '\n'. Off its domain D decodes a prefix and
+// stops with CorruptInputError, the offset of the first bad byte.
+//
+// LENGTHS. |E(x)| = 4⌈|x|/3⌉ padded and ⌈8|x|/6⌉ unpadded, so in both
+// 4⌊n/3⌋ ≤ EncodedLen(n) ≤ 4⌊(n + 2)/3⌋, the padded length an upper bound on
+// every encoding's; D writes at most DecodedLen(m), ⌊m/4⌋·3 padded and
+// ⌊m/4⌋·3 + ⌊(m mod 4)·6/8⌋ unpadded, within ⌊m/4⌋·3 + 2. Encode and Decode
+// index dst unchecked, so each `where` is the bound over every encoding, sound
+// for the four standard ones and for any derived from them, and less than true
+// for a padded one.
+//
+// THE ENCODINGS are package variables, the four of RFC 4648: StdEncoding and
+// URLEncoding (alphabets "+/" and "-_" after A–Z, a–z, 0–9) and their unpadded
+// forms. A STRING is ASCII, so EncodeToString's result is our String.
+//
+// WHAT IS NOT DECLARED: NewEncoding, whose precondition (64 distinct bytes,
+// none '\r' or '\n') is a property of a table's elements the language cannot
+// state at a host's parameter, so a call could panic. WithPadding is declared
+// at NoPadding alone, where it cannot panic: a padding byte must be outside the
+// alphabet, and −1 is no byte, a narrowing as strconv's FormatFloat's.
+module go/encoding/base64 {
+    use result
+    set Encoding = host "*base64.Encoding"
+    set CorruptInputError = host "base64.CorruptInputError"
+
+    StdPadding ∈ set { 61 } = host "base64.StdPadding" import "encoding/base64"
+    NoPadding ∈ set { -1 } = host "base64.NoPadding" import "encoding/base64"
+
+    fn StdEncoding() (Encoding) pure { host expr "base64.StdEncoding" import "encoding/base64" }
+    fn URLEncoding() (Encoding) pure { host expr "base64.URLEncoding" import "encoding/base64" }
+    fn RawStdEncoding() (Encoding) pure { host expr "base64.RawStdEncoding" import "encoding/base64" }
+    fn RawURLEncoding() (Encoding) pure { host expr "base64.RawURLEncoding" import "encoding/base64" }
+
+    // NOT pure: each a fresh stream with mutable state (hex.NewEncoder's reason).
+    fn NewEncoder(enc ∈ Encoding, w ∈ `go/io`.Writer) (`go/io`.WriteCloser) {
+        host expr "base64.NewEncoder(${enc}, ${w})" import "encoding/base64"
+    }
+    fn NewDecoder(enc ∈ Encoding, r ∈ `go/io`.Reader) (`go/io`.Reader) {
+        host expr "base64.NewDecoder(${enc}, ${r})" import "encoding/base64"
+    }
+
+    module Encoding {
+        use result
+        fn EncodedLen(self ∈ Encoding, n ∈ Word) (r ∈ Word) pure
+                where 0 <= n && n <= 6917529027641081853
+                ensure 4 * (n / 3) <= r && r <= 4 * ((n + 2) / 3) {
+            host expr "${self}.EncodedLen(${n})" import "encoding/base64"
+        }
+        fn DecodedLen(self ∈ Encoding, n ∈ Word) (r ∈ Word) pure
+                where 0 <= n ensure 3 * (n / 4) <= r && r <= 3 * (n / 4) + 2 {
+            host expr "${self}.DecodedLen(${n})" import "encoding/base64"
+        }
+        // A WRITE-BORROW: E(src) into dst[0, EncodedLen(len src)).
+        fn Encode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255)) (Encoding)
+                where 4 * ((len(src) + 2) / 3) <= len(dst) ensure len(dst') == len(dst) {
+            host stmt "${self}.Encode(${dst}, ${src})" import "encoding/base64"
+        }
+        fn AppendEncode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255))
+                (dst' ∈ Array(0..255) linear) ensure len(dst') >= len(dst) {
+            host expr "${self}.AppendEncode(${dst}, ${src})" import "encoding/base64"
+        }
+        fn EncodeToString(self ∈ Encoding, src ∈ Array(0..255)) (String) pure {
+            host expr "${self}.EncodeToString(${src})" import "encoding/base64"
+        }
+        // A PARTIAL SUCCESS: the bytes decoded before a bad one come with the error.
+        fn Decode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255))
+                (n ∈ 0..2^63-1, r ∈ result.result((), error))
+                where 3 * (len(src) / 4) + 2 <= len(dst) ensure n <= len(dst') && len(dst') == len(dst) {
+            host expr "${self}.Decode(${dst}, ${src})" import "encoding/base64"
+        }
+        fn AppendDecode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255))
+                (dst' ∈ Array(0..255) linear, r ∈ result.result((), error)) ensure len(dst') >= len(dst) {
+            host expr "${self}.AppendDecode(${dst}, ${src})" import "encoding/base64"
+        }
+        fn DecodeString(self ∈ Encoding, s ∈ bytestring) (Array(0..255) × result.result((), error)) pure {
+            host expr "${self}.DecodeString(${s})" import "encoding/base64"
+        }
+        // Methods of the value type, called through the pointer: Go's method set
+        // of *T holds T's (the spec's "Method sets").
+        fn Strict(self ∈ Encoding) (Encoding) pure { host expr "${self}.Strict()" import "encoding/base64" }
+        fn WithPadding(self ∈ Encoding, padding ∈ -2^31..2^31-1) (Encoding) pure
+                where -1 <= padding && padding <= -1 {
+            host expr "${self}.WithPadding(int32(${padding}))" import "encoding/base64"
+        }
+    }
+
+    module CorruptInputError {
+        fn Error(self ∈ CorruptInputError) (bytestring) pure { host expr "${self}.Error()" import "encoding/base64" }
+    }
+}

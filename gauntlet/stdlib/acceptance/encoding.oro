@@ -1,0 +1,87 @@
+// ACCEPTANCE: the codecs, unicode/utf16, encoding/base64, encoding/base32 and
+// encoding/ascii85, declared BY HAND (targets/go/unicode/utf16.oro and
+// targets/go/encoding/).
+//
+// Each section is a LAW of the algebra (the files' headers), and the host is
+// the oracle: the expected output is encodingReference in golib_test.go.
+//
+//   utf16    Decode ∘ Encode = id on scalars, U+FFFD off them, the pair's laws
+//   lengths  the bounds every encoding's lengths lie in
+//   base64   D ∘ E = id on each of the four encodings, into fresh storage and
+//            into a buffer sized by the bound; a prefix and the error off D's
+//            domain; Strict refusing a non-canonical last group
+//   base32   the same over 5-bit digits, Std and Hex
+//   ascii85  'z' for a zero group, both counts of a decode
+use go
+use go/unicode/utf16
+use go/encoding/base64 as b64
+use go/encoding/base64/Encoding as e64
+use go/encoding/base32 as b32
+use go/encoding/base32/Encoding as e32
+use go/encoding/ascii85 as a85
+use go/fmt
+use result
+
+fn err(r) { case r { result.'ok(u) -> "ok"; result.'err(e) -> "err" } }
+
+fn src() { array { 77, 97, 110, 251, 255, 191, 62 } }
+
+fn decode(enc, flush) {
+    var o := array { 0 : _ ∈ 0..15 }
+    (nd, ns, r) = a85.Decode(o, enc, flush)
+    fmt.Println(nd, ns, err(r))
+}
+
+fn b64_laws(enc) {
+    s = e64.EncodeToString(enc, src())
+    (d, r) = e64.DecodeString(enc, s)
+    n = len(utf8_encode(s))
+    fmt.Println(s, n, e64.EncodedLen(enc, len(src())), len(d), err(r), e64.DecodedLen(enc, n))
+    out = {
+        var b := array { 0 : _ ∈ 0..4 * ((len(src()) + 2) / 3) - 1 }
+        e64.Encode(enc, b, src())
+        b
+    }
+    fmt.Println(len(out), out[0], out[1])
+}
+
+fn b32_laws(enc) {
+    s = e32.EncodeToString(enc, src())
+    (d, r) = e32.DecodeString(enc, s)
+    fmt.Println(s, len(utf8_encode(s)), e32.EncodedLen(enc, len(src())), len(d), err(r))
+}
+
+export fn main() {
+    rs = array { 104, 233, 128578, 55296, 1114112, -1 }
+    u = utf16.Encode(rs)
+    back = utf16.Decode(u)
+    fmt.Println(len(u), len(back), back)
+    (r1, r2) = utf16.EncodeRune(128578)
+    fmt.Println(r1, r2, utf16.DecodeRune(r1, r2), utf16.DecodeRune(r2, r1), utf16.IsSurrogate(r1))
+    (e1, e2) = utf16.EncodeRune(104)
+    fmt.Println(utf16.RuneLen(104), utf16.RuneLen(128578), utf16.RuneLen(55296), e1, e2)
+    grown = { var a := array { 0 : _ ∈ 0..0 }; utf16.AppendRune(a, 128578); a }
+    fmt.Println(len(grown), if len(grown) > 1 { grown[1] } else { -1 })
+    b64_laws(b64.StdEncoding())
+    b64_laws(b64.URLEncoding())
+    b64_laws(b64.RawStdEncoding())
+    b64_laws(b64.RawURLEncoding())
+    b64_laws(e64.WithPadding(b64.StdEncoding(), b64.NoPadding))
+    (d, r) = e64.DecodeString(b64.StdEncoding(), "TWFu*bad")
+    fmt.Println(len(d), err(r))
+    (d2, r2) = e64.DecodeString(e64.Strict(b64.StdEncoding()), "TWE=")
+    (d3, r3) = e64.DecodeString(e64.Strict(b64.StdEncoding()), "TWF=")
+    fmt.Println(len(d2), err(r2), len(d3), err(r3), b64.StdPadding, b64.NoPadding)
+    b32_laws(b32.StdEncoding())
+    b32_laws(b32.HexEncoding())
+    b32_laws(e32.WithPadding(b32.StdEncoding(), b32.NoPadding))
+    zeros = array { 0, 0, 0, 0, 1, 2 }
+    enc = {
+        var b := array { 0 : _ ∈ 0..a85.MaxEncodedLen(len(zeros)) - 1 }
+        n = a85.Encode(b, zeros)
+        fmt.Println(n, a85.MaxEncodedLen(len(zeros)), b[0])
+        b
+    }
+    decode(enc, true)
+    decode(enc, false)
+}

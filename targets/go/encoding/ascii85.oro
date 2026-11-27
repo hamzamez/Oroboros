@@ -1,0 +1,44 @@
+// encoding/ascii85, DECLARED BY HAND. Read off src/encoding/ascii85/ascii85.go
+// in the Go 1.27 toolchain (btoa's and Adobe's Ascii85).
+//
+// THE ALGEBRA. Four bytes are a word v < 2³², and 85⁵ > 2³² > 85⁴, so v is five
+// digits in base 85, each written as the byte '!' + d. E : B* → A* writes each
+// group of four bytes as its five digits, the all-zero group as 'z', and a final
+// group of k < 4 bytes as its first k + 1 digits after padding it with zeros: E
+// is injective, |E(x)| ≤ 5⌈|x|/4⌉ = MaxEncodedLen(|x|). D is its partial left
+// inverse, ignoring spaces and control bytes; with flush false it leaves a final
+// partial group unconsumed, the stream's continuation. D reports both counts,
+// written and consumed, and stops where dst has fewer than 4 bytes left, so it
+// needs no precondition; off its domain it stops with CorruptInputError.
+//
+// Encode indexes dst unchecked: its `where` is MaxEncodedLen(len src) ≤ len dst.
+module go/encoding/ascii85 {
+    use result
+    set CorruptInputError = host "ascii85.CorruptInputError"
+
+    fn MaxEncodedLen(n ∈ Word) (r ∈ Word) pure
+            where 0 <= n && n <= 7378697629483820644 ensure r == 5 * ((n + 3) / 4) {
+        host expr "ascii85.MaxEncodedLen(${n})" import "encoding/ascii85"
+    }
+    // A WRITE-BORROW whose count is the bytes written.
+    fn Encode(dst ∈ Array(0..255) linear, src ∈ Array(0..255)) (n ∈ 0..2^63-1)
+            where 5 * ((len(src) + 3) / 4) <= len(dst) ensure n <= len(dst') && len(dst') == len(dst) {
+        host expr "ascii85.Encode(${dst}, ${src})" import "encoding/ascii85"
+    }
+    // A PARTIAL SUCCESS: the counts written and consumed, with the error.
+    fn Decode(dst ∈ Array(0..255) linear, src ∈ Array(0..255), flush ∈ Bool)
+            (ndst ∈ 0..2^63-1, nsrc ∈ 0..2^63-1, r ∈ result.result((), error))
+            ensure ndst <= len(dst') && nsrc <= len(src) && len(dst') == len(dst) {
+        host expr "ascii85.Decode(${dst}, ${src}, ${flush})" import "encoding/ascii85"
+    }
+    fn NewEncoder(w ∈ `go/io`.Writer) (`go/io`.WriteCloser) {
+        host expr "ascii85.NewEncoder(${w})" import "encoding/ascii85"
+    }
+    fn NewDecoder(r ∈ `go/io`.Reader) (`go/io`.Reader) {
+        host expr "ascii85.NewDecoder(${r})" import "encoding/ascii85"
+    }
+
+    module CorruptInputError {
+        fn Error(self ∈ CorruptInputError) (bytestring) pure { host expr "${self}.Error()" import "encoding/ascii85" }
+    }
+}

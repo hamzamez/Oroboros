@@ -749,6 +749,7 @@ func acceptance() map[string]accept {
 		"path":          {host: "go", target: "go", layer: "tg", flags: checked, want: pathReference()},
 		"path-filepath": {host: "go", target: "go", layer: "tg", flags: checked, want: filepathReference()},
 		"hash":          {host: "go", target: "go", layer: "tg", flags: checked, want: hashReference()},
+		"encoding":      {host: "go", target: "go", layer: "tg", flags: checked, want: encodingReference()},
 		// encoding/binary's varint half: a prefix-free code over U and the
 		// zig-zag bijection, with a reader from the generated strings file.
 		"encoding-binary": {host: "go", target: "go", layer: "tg", flags: checked, want: binaryReference(),
@@ -1427,6 +1428,18 @@ var handDeclared = []handEntry{
 	}, nil, nil},
 	{"go", "targets/go", "encoding/binary.oro", []string{"go/encoding/binary"}, binaryMistakes, false, nil, nil, nil},
 	// THE GO STANDARD LIBRARY, package by package (golib_test.go)
+	{"go", "targets/go", "encoding/base32.oro", []string{"go/encoding/base32/Encoding", "go/encoding/base32", "go/encoding/base32/CorruptInputError"}, nil, true, map[string]string{
+		"go/encoding/base32.StdEncoding": "a package VARIABLE; the survey generates functions, methods and constants",
+		"go/encoding/base32.HexEncoding": "a package VARIABLE; the survey generates functions, methods and constants",
+	}, nil, nil},
+	{"go", "targets/go", "encoding/ascii85.oro", []string{"go/encoding/ascii85", "go/encoding/ascii85/CorruptInputError"}, nil, false, nil, nil, nil},
+	{"go", "targets/go", "unicode/utf16.oro", []string{"go/unicode/utf16"}, nil, false, nil, nil, nil},
+	{"go", "targets/go", "encoding/base64.oro", []string{"go/encoding/base64/Encoding", "go/encoding/base64", "go/encoding/base64/CorruptInputError"}, base64Mistakes, true, map[string]string{
+		"go/encoding/base64.StdEncoding":    "a package VARIABLE; the survey generates functions, methods and constants",
+		"go/encoding/base64.URLEncoding":    "a package VARIABLE; the survey generates functions, methods and constants",
+		"go/encoding/base64.RawStdEncoding": "a package VARIABLE; the survey generates functions, methods and constants",
+		"go/encoding/base64.RawURLEncoding": "a package VARIABLE; the survey generates functions, methods and constants",
+	}, nil, nil},
 	{"go", "targets/go", "hash.oro", nil, nil, true, nil, []string{"go/hash/Hash", "go/hash/Hash32", "go/hash/Hash64"}, nil},
 	{"go", "targets/go", "hash/crc32.oro", []string{"go/hash/crc32"}, crc32Mistakes, false, map[string]string{
 		"go/hash/crc32.IEEETable": "a package VARIABLE; the survey generates functions, methods and constants",
@@ -2633,6 +2646,26 @@ func realizationOver(tg, base *emit.Target) func(string) string {
 	}
 }
 
+// pointerReceiver reports whether a method declared by hand on *T is the host's
+// method on T: both templates call it on the receiver, the hand's receiver is
+// the pointer to the host's.
+func pointerReceiver(h, g emit.Prim, hres, gres func(string) string, hostTg *emit.Target) bool {
+	if PlantPointerReceiverAnyType || !strings.HasPrefix(h.Form, "%s.") || !strings.HasPrefix(g.Form, "%s.") {
+		return PlantPointerReceiverAnyType
+	}
+	host := gres(g.Args[0])
+	if hostTg != nil {
+		if r, ok := hostTg.Types[g.Args[0]]; ok && r != "" {
+			host = r
+		}
+	}
+	return !strings.HasPrefix(host, "*") && hres(h.Args[0]) == "*"+host
+}
+
+// PlantPointerReceiverAnyType accepts any receiver, which the base64 entry's
+// planted mistake must then fail to catch.
+var PlantPointerReceiverAnyType bool
+
 func agreeAll(word core.Word, hand, host map[string]emit.Prim, hres, gres func(string) string, hostTg *emit.Target) []error {
 	var errs []error
 	var names []string
@@ -2675,14 +2708,18 @@ func agreeAll(word core.Word, hand, host map[string]emit.Prim, hres, gres func(s
 //     `go.bytestring`: Σ* inside B*, which a person justifies by reading the
 //     body (ADR 0030). Both realize Go's `string`, so they agree here, and the
 //     claim is the declaration's own comment — exactly the claim ADR 0022 leaves
-//     to the person and ADR 0023 denies the generator.
+//     to the person and ADR 0023 denies the generator;
+//   - a method's RECEIVER may be *T where Go declares the method on T: the
+//     method set of *T contains T's (the Go specification, "Method sets"), and
+//     `${self}.M(…)` dereferences, so the declaration is the call a Go program
+//     writes on the pointer it holds (base64.StdEncoding.WithPadding).
 func agreeOne(word core.Word, name string, h, g emit.Prim, hres, gres func(string) string, hostTg *emit.Target) error {
 	if len(h.Args) != len(g.Args) {
 		return fmt.Errorf("%s takes %d argument(s) by hand and %d on the host", name, len(h.Args), len(g.Args))
 	}
 	for i := range h.Args {
 		if !sameOrBuffer(hres(h.Args[i]), gres(g.Args[i])) && !underlyingWithin(word, hostTg, h, i, g.Args[i], hres) &&
-			!rangeIs(word, hres(h.Args[i]), gres(g.Args[i])) {
+			!rangeIs(word, hres(h.Args[i]), gres(g.Args[i])) && !(i == 0 && pointerReceiver(h, g, hres, gres, hostTg)) {
 			return fmt.Errorf("%s: argument %d is %q by hand and %q on the host", name, i+1, h.Args[i], g.Args[i])
 		}
 	}

@@ -699,7 +699,7 @@ func (p *printer) Op(s *ir.Stmt, args []string) string {
 	return "(" + emit.Fill(f, args...) + ")"
 }
 
-func (p *printer) Index(tab ir.V, t, i string) string { return t + "[" + i + "]" }
+func (p *printer) Index(s *ir.Stmt, t, i string) string { return t + "[" + i + "]" }
 
 // Len is a table's `.length`, and a map's |dom m|: a plain object has no
 // length, and `{}.length` is `undefined` (maps.md §8.2).

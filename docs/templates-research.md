@@ -70,7 +70,10 @@ a template.
    crash, the fault the term left a call.
 2. The checked operations as terms over the hosts' wrapping operations (Go, JavaScript), the fits.
 3. JavaScript's `_s53` operations as terms; `emod`'s declarations made the definition itself.
-4. The coerced host operations declared as they are (`math/bits`, `strconv`, `binary`).
+4. The coerced host operations declared as they are (`math/bits`, `strconv`, `binary`). Done: two
+   in [coercions](../gauntlet/results/coercions-2026-11-27.md), the twelve in
+   [hosttype](../gauntlet/results/hosttype-2026-11-27.md), a host integer type a representation at
+   the call and inside alike.
 5. `text` and `utf8_valid`: the language's definition measured against the host's, and the faster
    kept where the outputs agree.
 

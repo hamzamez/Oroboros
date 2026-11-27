@@ -715,8 +715,8 @@ func (p *Plan) decideReuse(s *ir.Stmt, out *Loop) {
 type Speller interface {
 	// Op spells an integer operation or comparison, "" if the host has none.
 	Op(s *ir.Stmt, args []string) string
-	// Index spells a table read of tab at i.
-	Index(tab ir.V, t, i string) string
+	// Index spells the table read s, s.Args[0] at s.Args[1], spelled t and i.
+	Index(s *ir.Stmt, t, i string) string
 	// Len spells a length.
 	Len(v ir.V, t string) string
 	// Call spells a pure call with one result, "" if it cannot be an
@@ -831,7 +831,7 @@ func (p *Plan) ExprOf(r *ir.Region, outer func(ir.V) string, sp Speller) (string
 		case s.Op.IsCmp() || (s.Op.IsArith() && s.Mode != ir.MTrap):
 			e = sp.Op(s, args(s.Args))
 		case s.Op == ir.OIndex:
-			e = sp.Index(s.Args[0], arg(s.Args[0]), arg(s.Args[1]))
+			e = sp.Index(s, arg(s.Args[0]), arg(s.Args[1]))
 		case s.Op == ir.OLen:
 			e = sp.Len(s.Args[0], arg(s.Args[0]))
 		case s.Op == ir.OCall:

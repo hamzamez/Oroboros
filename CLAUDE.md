@@ -133,9 +133,12 @@ algebra; ~~a checked form found by spelling a term, Go's five~~ done,
 its checked form a term over the bignum's own sign, length or shift, on Go, the JVM and JavaScript;
 ~~JavaScript's checked forms~~ done ([jschecked](gauntlet/results/jschecked-2026-11-27.md)): by
 Lemma S, word(t) where χ_W(t), t = fl(a ∘ b), over `fadd`/`fsub`/`fmul` and the partial inverse
-W ← F64; ~~the coercions~~ in part ([coercions](gauntlet/results/coercions-2026-11-27.md)):
-`Add64`, `Sub64` declared as they are, the carry a uint64 in {0, 1}, the other twelve a host integer
-type as a representation, for hamza (below); `_s53` a site's decision, no term
+W ← F64; ~~the coercions~~ done ([coercions](gauntlet/results/coercions-2026-11-27.md),
+[hosttype](gauntlet/results/hosttype-2026-11-27.md)): every one declared as the host gives it, a host
+integer type a representation, fixed by the declaration at the call and chosen by ρ inside (hamza,
+2026-11-27: "aren't they the both at the same time: a boundary type and a representation?"), a
+several-result call's components each converted after it, (c₁ × c₂) ∘ f; a table class whose hull
+lies in U past S held in U (Theorem D′), Go's `[]uint64`; `_s53` a site's decision, no term
 (jschecked-2026-11-27); ~~the decode and the recognizer~~ decided by measurement
 ([recognizer](gauntlet/results/recognizer-2026-11-27.md)): the hosts' decoders kept, χ_V's automaton
 faster on JavaScript only below 512 bytes, so item 3's classes are each decided); 3′. ~~**a program outside the
@@ -458,10 +461,10 @@ ADR 0135, 0139, the pairs, windows32's tier, 0138, 0137; ADR 0140 and 0141 built
 - **the variadic of places** (sendmessage-research §6): (c′) every variadic as its trailing binder,
   or (d) `Array(go.Value inout)`;
 - **a table's element by its set on LLVM** (i16, i32 beside i8), a change to llvm.md §4's layout:
-  the dot product in C is 0.74× at 16-bit elements ([cpu](gauntlet/results/cpu-2026-11-19.md));
-  the same question as **a host integer type as a representation** (coercions-2026-11-27): Go's
-  `uint`, `uint32`, `int64` and `rune` results (twelve closures of templates-research's
-  coercions), (a) a boundary type converted at the call, or (b) a representation ρ may choose;
+  the dot product in C is 0.74× at 16-bit elements ([cpu](gauntlet/results/cpu-2026-11-19.md)).
+  Whether ρ may choose a host's narrower integer type is settled (hosttype-2026-11-27: a host type
+  is a representation at a boundary and inside alike); what is left is the layout itself, i16 and
+  i32 elements, Theorem D′'s ρ_T given those carriers, measured against the 0.74×;
 - **`__chkstk`**: a function whose frame passes a page does not link on windows without the C
   runtime; the probe is an assembly routine, a wall (ADR 0123's question,
   [bigbits](gauntlet/results/bigbits-2026-11-19.md)).

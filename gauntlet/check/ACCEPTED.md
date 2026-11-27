@@ -5121,3 +5121,15 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `gauntlet/differential/cases/pow.oro java`
 - new source — `gauntlet/differential/cases/pow.oro js`
 - new source — `gauntlet/differential/cases/pow.oro windows`
+
+## 2026-11-27 — on 31ef6c0f, with uncommitted changes
+
+**Reason:** hosttype-2026-11-27: the twelve Go coercions declared as the host gives them, each several-result component converted into its carrier after the call (uint64(vh) for U, as int(vh) for S); the same machine code on u128 and factorials, 32 instructions fewer on lines
+
+892 runs: 629 emitted, 263 refused; 14473 of 14525 integer operations bounded, 1922 of 2225 loops proven. compiler pass, differential pass, tooling pass.
+
+3 change(s):
+
+- emitted text changed — `examples/lines/lines.oro go`
+- emitted text changed — `examples/u128/factorials.oro go`
+- emitted text changed — `lib/num/u128.oro go`

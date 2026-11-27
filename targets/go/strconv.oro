@@ -72,7 +72,7 @@ module go/strconv {
     // The result is the host's int64 — the word — received as Go's int, which is
     // the same 64 bits on this target.
     fn ParseInt(s ∈ bytestring, base ∈ Word, bitSize ∈ Word) (int64 × result.result((), error)) pure {
-        host expr "func(s string, b, n int) (int, error) { x, err := strconv.ParseInt(s, b, n); return int(x), err }(${s}, ${base}, ${bitSize})" import "strconv"
+        host expr "strconv.ParseInt(${s}, ${base}, ${bitSize})" import "strconv"
     }
     // …and over U, returned as the uint64 it is.
     fn ParseUint(s ∈ bytestring, base ∈ Word,
@@ -172,7 +172,7 @@ module go/strconv {
     // string, as s is.
     fn UnquoteChar(s ∈ bytestring,
         quote ∈ uint8) (result.result(0..1114111 × Bool × bytestring, error)) pure {
-        host expr "func(s string, q byte) (int, bool, string, error) { v, m, t, err := strconv.UnquoteChar(s, q); return int(v), m, t, err }(${s}, uint8(${quote}))" import "strconv"
+        host expr "strconv.UnquoteChar(${s}, uint8(${quote}))" import "strconv"
     }
 
     // ---------------------------------------------------------- the error

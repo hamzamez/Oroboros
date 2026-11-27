@@ -7,8 +7,12 @@ import "strconv"
 
 func GenAdd(v0 uint64, v1 uint64, v2 uint64, v3 uint64) (uint64, uint64, uint64) {
 	v5 := (uint64(0))
-	v6, v7 := bits.Add64(uint64(v1), uint64(v3), uint64(v5))
-	v8, v9 := bits.Add64(uint64(v0), uint64(v2), uint64(v7))
+	v6h, v7h := bits.Add64(uint64(v1), uint64(v3), uint64(v5))
+	v6 := uint64(v6h)
+	v7 := uint64(v7h)
+	v8h, v9h := bits.Add64(uint64(v0), uint64(v2), uint64(v7))
+	v8 := uint64(v8h)
+	v9 := uint64(v9h)
 	return v8, v6, v9
 }
 
@@ -32,7 +36,8 @@ func GenDecimal(v0 uint64, v1 uint64) string {
 		v29 := (uint64(1000000000000000000))
 		v30 := ((v4 % v29))
 		v33 := (uint64(1000000000000000000))
-		v34, _ := bits.Div64(uint64(v30), uint64(v5), uint64(v33))
+		v34h, _ := bits.Div64(uint64(v30), uint64(v5), uint64(v33))
+		v34 := uint64(v34h)
 		v38 := (uint64(1000000000000000000))
 		v39 := (bits.Rem64(uint64(v4), uint64(v5), uint64(v38)))
 		v41 := (int(v39))
@@ -61,18 +66,27 @@ func GenDecimal(v0 uint64, v1 uint64) string {
 
 func GenDivw(v0 uint64, v1 uint64, v2 uint64) (uint64, uint64, uint64) {
 	v4 := (uint64(0))
-	v5, _ := bits.Div64(uint64(v4), uint64(v0), uint64(v2))
+	v5h, _ := bits.Div64(uint64(v4), uint64(v0), uint64(v2))
+	v5 := uint64(v5h)
 	v8 := (uint64(0))
 	v9 := (bits.Rem64(uint64(v8), uint64(v0), uint64(v2)))
-	v10, v11 := bits.Div64(uint64(v9), uint64(v1), uint64(v2))
+	v10h, v11h := bits.Div64(uint64(v9), uint64(v1), uint64(v2))
+	v10 := uint64(v10h)
+	v11 := uint64(v11h)
 	return v5, v10, v11
 }
 
 func GenMulw(v0 uint64, v1 uint64, v2 uint64) (uint64, uint64, int) {
-	v3, v4 := bits.Mul64(uint64(v1), uint64(v2))
-	v5, v6 := bits.Mul64(uint64(v0), uint64(v2))
+	v3h, v4h := bits.Mul64(uint64(v1), uint64(v2))
+	v3 := uint64(v3h)
+	v4 := uint64(v4h)
+	v5h, v6h := bits.Mul64(uint64(v0), uint64(v2))
+	v5 := uint64(v5h)
+	v6 := uint64(v6h)
 	v8 := (uint64(0))
-	v9, v10 := bits.Add64(uint64(v6), uint64(v3), uint64(v8))
+	v9h, v10h := bits.Add64(uint64(v6), uint64(v3), uint64(v8))
+	v9 := uint64(v9h)
+	v10 := uint64(v10h)
 	v14 := (uint64(0))
 	v15 := ((v5 == v14))
 	v16 := (v15 && ((int(v10)) == 0))

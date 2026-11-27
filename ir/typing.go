@@ -1141,3 +1141,8 @@ var PlantStructCellArmsUnread bool
 // products is typed a map of one: the verifier's W4 must refuse its reads
 // and inserts (TestAProductIsAMapsValue).
 var PlantSlotsUntyped bool
+
+// PlantUClassWord leaves a table class whose hull lies in U past S at the
+// word's element (Theorem D′'s third item as it was), and Go refuses the
+// `uint64` its elements are held in, stored into an `[]int`.
+var PlantUClassWord bool

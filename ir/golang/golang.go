@@ -179,6 +179,42 @@ func (p *printer) storage(tab ir.V) (string, bool) {
 	return h, h != p.tg.HostType("int")
 }
 
+// A TABLE'S ELEMENT AND A SCALAR ARE EACH ρ OF THEIR SETS (ADR 0083, Theorem
+// D′): a narrow element (`byte`) and the word's `int`, or U's `uint64` and the
+// word's `int`, are two carriers of one integer, and each end of the table
+// converts between them: a store into the element's carrier, a read into the
+// value's. The class's hull proves every element in both where the carriers
+// differ, so the conversion is the identity on the integer (r_U and r_S agree
+// on S ∩ U). Constants are Go's untyped and need none.
+func (p *printer) into(tab, v ir.V, x string) string {
+	h, narrow := p.storage(tab)
+	switch {
+	case narrow:
+		return h + "(" + x + ")"
+	case h == p.tg.HostType("u64") && !p.isU(v) && p.pl.Const[p.pl.Res(v)] == nil && !PlantUElemUnconverted:
+		return h + "(" + x + ")"
+	}
+	return x
+}
+
+func (p *printer) outOf(tab, res ir.V, read string) string {
+	h, narrow := p.storage(tab)
+	if narrow || h == p.tg.HostType("u64") && !p.isU(res) && !PlantUElemUnconverted {
+		return p.tg.HostType("int") + "(" + read + ")"
+	}
+	return read
+}
+
+// isU reports whether a value is held in U, Go's `uint64`.
+func (p *printer) isU(v ir.V) bool {
+	t := p.f.Types[p.pl.Res(v)]
+	return t == "u64" || p.tg.ValueType(t) == core.U64Type
+}
+
+// PlantUElemUnconverted drops the conversions at a U table's ends, and Go
+// refuses an `int` stored into, or read from, a `[]uint64`.
+var PlantUElemUnconverted bool
+
 // ---------------------------------------------------------------- names
 
 func (p *printer) name(v ir.V) string { return fmt.Sprintf("v%d", p.pl.Res(v)) }
@@ -522,11 +558,7 @@ func (p *printer) stmt(s *ir.Stmt) {
 	case ir.OCall:
 		p.call(s)
 	case ir.OIndex:
-		read := fmt.Sprintf("%s[%s]", p.ref(s.Args[0]), p.ref(s.Args[1]))
-		if _, narrow := p.storage(s.Args[0]); narrow {
-			read = p.tg.HostType("int") + "(" + read + ")"
-		}
-		p.define(s.Res[0], read)
+		p.define(s.Res[0], p.outOf(s.Args[0], s.Res[0], fmt.Sprintf("%s[%s]", p.ref(s.Args[0]), p.ref(s.Args[1]))))
 	case ir.OLen:
 		p.define(s.Res[0], "len("+p.ref(s.Args[0])+")")
 	case ir.OArray:
@@ -551,11 +583,7 @@ func (p *printer) stmt(s *ir.Stmt) {
 	case ir.OKeys:
 		p.keys(s)
 	case ir.OSet:
-		x := p.ref(s.Args[2])
-		if h, narrow := p.storage(s.Args[0]); narrow {
-			x = h + "(" + x + ")"
-		}
-		p.line("%s[%s] = %s", p.ref(s.Args[0]), p.ref(s.Args[1]), x)
+		p.line("%s[%s] = %s", p.ref(s.Args[0]), p.ref(s.Args[1]), p.into(s.Args[0], s.Args[2], p.ref(s.Args[2])))
 	case ir.OInsert:
 		if len(s.Args) > 3 {
 			// a product's components, as the struct the map holds
@@ -606,11 +634,9 @@ func (p *printer) stmt(s *ir.Stmt) {
 // elements are a table literal's elements, each in the table's storage type.
 func (p *printer) elements(s *ir.Stmt) []string {
 	elems := p.refs(s.Args)
-	if h, narrow := p.storage(s.Res[0]); narrow {
-		for j, a := range s.Args {
-			if p.pl.Const[p.pl.Res(a)] == nil {
-				elems[j] = h + "(" + elems[j] + ")"
-			}
+	for j, a := range s.Args {
+		if p.pl.Const[p.pl.Res(a)] == nil {
+			elems[j] = p.into(s.Res[0], a, elems[j])
 		}
 	}
 	return elems
@@ -658,10 +684,21 @@ func (p *printer) call(s *ir.Stmt) {
 			}
 			used = true
 			recv[i] = p.name(v)
+			// EACH COMPONENT IS RECEIVED IN THE HOST'S TYPE AND CONVERTED TO ITS
+			// CARRIER (ADR 0083: a representation is (H, d), and the declaration
+			// fixes H at the call while ρ chose the carrier): the conversion d is
+			// the identity on the integers both hold, written after the call,
+			// since Go converts no component of a call returning several. A range
+			// in the signed word goes to `int`; one in U to `uint64`, which Go's
+			// `uint` results need (math/bits' Add, Mul: coercions-2026-11-27)
 			if i < len(q.Results) && scalarRange(q.Results[i]) {
 				h := p.name(v) + "h"
 				recv[i] = h
 				conv = append(conv, fmt.Sprintf("%s := %s(%s)", p.name(v), p.tg.HostType("int"), h))
+			} else if i < len(q.Results) && unsignedRange(q.Results[i]) && !PlantUintUnconverted {
+				h := p.name(v) + "h"
+				recv[i] = h
+				conv = append(conv, fmt.Sprintf("%s := uint64(%s)", p.name(v), h))
 			}
 		}
 		if !used {
@@ -689,6 +726,18 @@ func (p *printer) call(s *ir.Stmt) {
 		p.define(s.Res[0], expr)
 	}
 }
+
+// unsignedRange is a range in U = [0, 2⁶⁴) and past the signed word, held in
+// `uint64` (ADR 0026 (10)).
+func unsignedRange(ty string) bool {
+	lo, hi, ok := core.IntRangeBig(ty)
+	return ok && lo.Sign() >= 0 && !hi.IsInt64() && hi.BitLen() <= 64
+}
+
+// PlantUintUnconverted receives a U component in the host's own type, as
+// before: `bits.Mul(x, y)`'s `uint` results reach a `uint64` and Go refuses
+// the program (TestAHostIntegerTypeIsARepresentation).
+var PlantUintUnconverted bool
 
 func scalarRange(ty string) bool {
 	_, _, ok := core.IntRange(ty)
@@ -848,7 +897,9 @@ func (p *printer) tabulate(s *ir.Stmt) {
 	p.line("var %s %s", e, ety)
 	p.with([]string{e}, func() { p.region(s.Sub[0], nil, false) })
 	x := e
-	if h, narrow := p.storage(s.Res[0]); narrow {
+	if y := plan.FirstYield(s.Sub[0]); len(y) == 1 {
+		x = p.into(s.Res[0], y[0], e)
+	} else if h, narrow := p.storage(s.Res[0]); narrow {
 		x = h + "(" + e + ")"
 	}
 	p.line("%s[%s] = %s", t, i, x)
@@ -950,12 +1001,8 @@ func (p *printer) Op(s *ir.Stmt, args []string) string {
 	return "(" + emit.Fill(f, args...) + ")"
 }
 
-func (p *printer) Index(tab ir.V, t, i string) string {
-	e := t + "[" + i + "]"
-	if _, narrow := p.storage(tab); narrow {
-		e = p.tg.HostType("int") + "(" + e + ")"
-	}
-	return e
+func (p *printer) Index(s *ir.Stmt, t, i string) string {
+	return p.outOf(s.Args[0], s.Res[0], t+"["+i+"]")
 }
 
 func (p *printer) Len(v ir.V, t string) string { return "len(" + t + ")" }

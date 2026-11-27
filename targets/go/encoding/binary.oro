@@ -59,7 +59,7 @@ module go/encoding/binary {
     // z⁻¹ ∘ C⁻¹: the value is the host's int64, received as Go's int (the same
     // 64 bits on this target), and the same count.
     fn Varint(buf ∈ Array(0..255)) (int64 × -11..10) pure {
-        host expr "func(b []byte) (int, int) { x, n := binary.Varint(b); return int(x), n }(${buf})" import "encoding/binary"
+        host expr "binary.Varint(${buf})" import "encoding/binary"
     }
 
     // FROM A STREAM, one byte at a time: IMPURE, each call consumes what it reads.
@@ -68,6 +68,6 @@ module go/encoding/binary {
         host expr "binary.ReadUvarint(${r})" import "encoding/binary"
     }
     fn ReadVarint(r ∈ `go/io`.ByteReader) (result.result(int64, error)) {
-        host expr "func(r interface{ ReadByte() (byte, error) }) (int, error) { x, err := binary.ReadVarint(r); return int(x), err }(${r})" import "encoding/binary"
+        host expr "binary.ReadVarint(${r})" import "encoding/binary"
     }
 }

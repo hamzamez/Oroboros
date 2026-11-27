@@ -516,6 +516,11 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 			rng := proven(r, c)
 			if rng.finite() && rng.within(ei(tg.Word.Lo), ei(tg.Word.Hi)) {
 				f.Types[x] = prefix + fmt.Sprintf("int %d %d", rng.lo, rng.hi)
+			} else if tg.Word.Unsigned && !rng.bot && rng.within(ep{}, u64Max) && !PlantUClassWord {
+				// ρ_T OF A HULL IN U PAST S is U, as a scalar's is (words.go):
+				// the element is held in the unsigned word, Go's `uint64`, the
+				// same `long` and `i64` read unsigned elsewhere
+				f.Types[x] = prefix + "u64"
 			}
 		}
 	}

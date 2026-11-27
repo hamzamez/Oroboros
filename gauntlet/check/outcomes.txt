@@ -660,7 +660,7 @@
 == examples/lines/ages.oro windows refused
    gen: examples/lines/ages.oro: in main: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
-== examples/lines/lines.oro go emitted 9ccfcc74d149e2f1b11fefc7181e95d731e11116a393daa2544131e0d25b7b8a
+== examples/lines/lines.oro go emitted 3fa5a721f0c081871d460e02355677645e3b4b83fa14c5a4f50b772e80a4cd8a
    note: gen-main: 6 of 6 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/lines/lines.oro js refused
    gen: examples/lines/lines.oro: in fail: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
@@ -1424,7 +1424,7 @@
    gen: examples/trp/file.oro: in load_file: `windows/fileapi`.CreateFileA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
 == examples/trp/file.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== examples/u128/factorials.oro go emitted d8ae63e2f2d97c95ec46d51748d0060ffe2acfbb255e8277977e13fc5de29e40
+== examples/u128/factorials.oro go emitted 629dc6aed562f52e82c3919493f9fa9030756e015f69f7fe0782273ac72f45e8
    note: gen-main: 21 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 5 of 5 integer operations bounded; 2 of 3 loop(s) proven terminating
 == examples/u128/factorials.oro js refused
@@ -2086,7 +2086,7 @@
 == lib/num.oro js emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == lib/num.oro java emitted 7ee875b9aaefa008f6b40ad47d54fed65cba07d29e0e51acac58d24fe131b61b
 == lib/num.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== lib/num/u128.oro go emitted 092d845987e542a73368f07f7879cad20996cb96b60a39a1cf8e1e4c9c7edbf2
+== lib/num/u128.oro go emitted 3126f94c536673f6266b706e24a62bb6f09cb79801b1fa7d05c1ca8e610963b7
    note: gen-add: 1 operation(s) or conversion(s) in the unsigned word
    note: gen-decimal: 13 operation(s) or conversion(s) in the unsigned word
    note: gen-decimal: 3 of 3 integer operations bounded; 1 of 2 loop(s) proven terminating

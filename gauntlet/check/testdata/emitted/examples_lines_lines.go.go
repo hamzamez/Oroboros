@@ -58,7 +58,7 @@ func GenMain() int {
 					v68 := v51[v67]
 					v60 = v68
 				}
-				v71h, v72 := func(s string, b, n int) (int, error) { x, err := strconv.ParseInt(s, b, n); return int(x), err }(v60, 10, 64)
+				v71h, v72 := strconv.ParseInt(v60, 10, 64)
 				v71 := int(v71h)
 				v73 := (v72 == nil)
 				if v73 {

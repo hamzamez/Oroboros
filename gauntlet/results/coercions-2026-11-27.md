@@ -38,22 +38,16 @@ on [0, 1] (`int-of-u64`).
   closure `func(x, y, c uint64) (uint64, int) { … }` replaced by `bits.Add64(…)`, the carry read as
   `int(v97)` where it is compared with 0. Nothing else changed.
 
-## For hamza: a host integer type as a representation
+## For hamza: a host integer type as a representation (answered, built in hosttype-2026-11-27)
 
-The other twelve need a representation the IR does not have: a host integer type of another
-spelling or width (`uint`, `uint32`, `int64`, `rune`) holding a value of a set inside it, its d a
-conversion the printer writes at the boundary (`int(x)`), chosen by the declaration. That is the
-question already before hamza for LLVM's table elements (i16, i32 beside i8, llvm.md §4's layout):
-**is a host's integer type of another width a representation ρ may choose, or only a boundary
-type?** Two answers, each algebraic:
-
-- **(a) A boundary type only.** The declaration states each result component's host type, and the
-  printer converts it to the carrier at the call (`t1, t2 := strconv.ParseInt(…); v := int(t1)`).
-  It is d applied once, and the closure goes.
-- **(b) A representation.** The value stays in the host type until a use needs the carrier, as U
-  stays `uint64`. That is the general form, and LLVM's narrow elements are its first program.
-
-Until decided, the twelve keep their closures. They are correct, and only opaque to the compiler.
+The other twelve needed a host integer type of another spelling or width (`uint`, `uint32`,
+`int64`, `rune`) holding a value of a set inside it. This document put two answers as a choice:
+(a) a boundary type, converted at the call, or (b) a representation ρ may choose. **That was a
+false choice**, as hamza asked (2026-11-27: "aren't they the both at the same time: a boundary type
+and a representation?"). A representation is (H, d) chosen by place (ADR 0083). At a boundary the
+declaration fixes H, because the host compiled it; inside, ρ chooses by the facts. So (a) is (b)
+at one place, and the conversion between them is d₂⁻¹ ∘ d₁, the identity on the integer. The build
+is [hosttype-2026-11-27](hosttype-2026-11-27.md).
 
 ## Paid and bought
 
@@ -68,4 +62,4 @@ Until decided, the twelve keep their closures. They are correct, and only opaque
 | language lines | `targets/go/math/bits.oro`: two declarations rewritten, +11 −6 |
 | emitted text changed | `lib/num/u128.oro` and `examples/u128/factorials.oro` on Go |
 | rules made less general | none |
-| owed | the twelve, after hamza's decision; the decode and the recognizer (step 5), measured |
+| owed | the twelve (built since, hosttype-2026-11-27); the decode and the recognizer (step 5), measured |

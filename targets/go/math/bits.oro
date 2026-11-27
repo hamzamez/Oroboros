@@ -36,9 +36,13 @@
 //     the next — is the wall this package names.
 //   - NOT Len's logarithm, OnesCount ≤ Len, or the rotation group law: none is linear.
 //
-// INTEGER TYPES ARE THE HOST'S: a `uint` or `uint64` is U. Go distinguishes `uint`
-// from `uint64` though both are 64 bits here, so every `uint` result is converted to
-// the `uint64` the target holds U in, and every narrow result to Go's `int`.
+// INTEGER TYPES ARE THE HOST'S: a `uint` or `uint64` is U. A host type is a
+// representation (H, d) (ADR 0083), and a declaration fixes H at its call while ρ
+// chooses the carrier: each component of a result is received in the host's type and
+// converted to its carrier after the call, `int` for a range in the signed word and
+// `uint64` for one in U, the identity on the integers both hold (ir/golang's
+// several-result call). Go types `uint` apart from `uint64` though both hold U here,
+// and `uint32` apart from `int`; neither needs a closure (coercions-2026-11-27).
 module go/math/bits {
     // ---------------------------------------------------------- measures
     fn Len(x ∈ uint64) (0..64) pure { host expr "bits.Len(uint(${x}))" import "math/bits" }
@@ -158,11 +162,11 @@ module go/math/bits {
     }
     fn Add(x ∈ uint64, y ∈ uint64, carry ∈ uint64) (uint64 × 0..1) pure
         where carry <= 1 {
-        host expr "func(x, y, c uint) (uint64, int) { s, o := bits.Add(x, y, c); return uint64(s), int(o) }(uint(${x}), uint(${y}), uint(${carry}))" import "math/bits"
+        host expr "bits.Add(uint(${x}), uint(${y}), uint(${carry}))" import "math/bits"
     }
     fn Add32(x ∈ uint32, y ∈ uint32, carry ∈ uint32) (uint32 × 0..1) pure
         where carry <= 1 {
-        host expr "func(x, y, c uint32) (int, int) { s, o := bits.Add32(x, y, c); return int(s), int(o) }(uint32(${x}), uint32(${y}), uint32(${carry}))" import "math/bits"
+        host expr "bits.Add32(uint32(${x}), uint32(${y}), uint32(${carry}))" import "math/bits"
     }
 
     // SUBTRACT WITH BORROW, the mirror.
@@ -172,11 +176,11 @@ module go/math/bits {
     }
     fn Sub(x ∈ uint64, y ∈ uint64, borrow ∈ uint64) (uint64 × 0..1) pure
         where borrow <= 1 {
-        host expr "func(x, y, b uint) (uint64, int) { d, o := bits.Sub(x, y, b); return uint64(d), int(o) }(uint(${x}), uint(${y}), uint(${borrow}))" import "math/bits"
+        host expr "bits.Sub(uint(${x}), uint(${y}), uint(${borrow}))" import "math/bits"
     }
     fn Sub32(x ∈ uint32, y ∈ uint32, borrow ∈ uint32) (uint32 × 0..1) pure
         where borrow <= 1 {
-        host expr "func(x, y, b uint32) (int, int) { d, o := bits.Sub32(x, y, b); return int(d), int(o) }(uint32(${x}), uint32(${y}), uint32(${borrow}))" import "math/bits"
+        host expr "bits.Sub32(uint32(${x}), uint32(${y}), uint32(${borrow}))" import "math/bits"
     }
 
     // THE FULL PRODUCT. hi ≤ ⌊(2^n − 1)^2 / 2^n⌋ = 2^n − 2.
@@ -184,10 +188,10 @@ module go/math/bits {
         host expr "bits.Mul64(uint64(${x}), uint64(${y}))" import "math/bits"
     }
     fn Mul(x ∈ uint64, y ∈ uint64) (0..18446744073709551614 × uint64) pure {
-        host expr "func(x, y uint) (uint64, uint64) { h, l := bits.Mul(x, y); return uint64(h), uint64(l) }(uint(${x}), uint(${y}))" import "math/bits"
+        host expr "bits.Mul(uint(${x}), uint(${y}))" import "math/bits"
     }
     fn Mul32(x ∈ uint32, y ∈ uint32) (0..4294967294 × uint32) pure {
-        host expr "func(x, y uint32) (int, int) { h, l := bits.Mul32(x, y); return int(h), int(l) }(uint32(${x}), uint32(${y}))" import "math/bits"
+        host expr "bits.Mul32(uint32(${x}), uint32(${y}))" import "math/bits"
     }
 
     // DIVISION OF A DOUBLE WORD BY A WORD. The host panics on y = 0 and on y ≤ hi;
@@ -200,11 +204,11 @@ module go/math/bits {
     }
     fn Div(hi ∈ uint64, lo ∈ uint64, y ∈ uint64) (uint64 × 0..18446744073709551614) pure
         where hi < y {
-        host expr "func(h, l, y uint) (uint64, uint64) { q, r := bits.Div(h, l, y); return uint64(q), uint64(r) }(uint(${hi}), uint(${lo}), uint(${y}))" import "math/bits"
+        host expr "bits.Div(uint(${hi}), uint(${lo}), uint(${y}))" import "math/bits"
     }
     fn Div32(hi ∈ uint32, lo ∈ uint32, y ∈ uint32) (uint32 × 0..4294967294) pure
         where hi < y {
-        host expr "func(h, l, y uint32) (int, int) { q, r := bits.Div32(h, l, y); return int(q), int(r) }(uint32(${hi}), uint32(${lo}), uint32(${y}))" import "math/bits"
+        host expr "bits.Div32(uint32(${hi}), uint32(${lo}), uint32(${y}))" import "math/bits"
     }
 
     // THE REMAINDER ALONE. It reduces hi mod y first (Rem64 is Div64(hi % y, lo, y)),

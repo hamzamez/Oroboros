@@ -752,6 +752,7 @@ func acceptance() map[string]accept {
 		"encoding":      {host: "go", target: "go", layer: "tg", flags: checked, want: encodingReference()},
 		"byte-order":    {host: "go", target: "go", layer: "tg", flags: checked, want: byteOrderReference()},
 		"unicode":       {host: "go", target: "go", layer: "tg", flags: checked, want: unicodeReference()},
+		"bytes":         {host: "go", target: "go", layer: "tg", flags: checked, want: bytesReference()},
 		// encoding/binary's varint half: a prefix-free code over U and the
 		// zig-zag bijection, with a reader from the generated strings file.
 		"encoding-binary": {host: "go", target: "go", layer: "tg", flags: checked, want: binaryReference(),
@@ -1478,6 +1479,9 @@ var handDeclared = []handEntry{
 			"go/strings.ContainsFunc":  "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 			"go/strings.Map":           "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 			"go/strings.TrimFunc":      "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+			"go/strings.TrimLeftFunc":  "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+			"go/strings.TrimRightFunc": "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+			"go/strings.FieldsFunc":    "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 		}, nil, nil},
 	{"go", "targets/go", "fmt.oro", nil, nil, true, nil, []string{"go/fmt/Stringer"}, []string{"go/fmt"}},
 	{"go", "targets/go", "io.oro", []string{"go/io", "go/io/PipeReader", "go/io/PipeWriter"},
@@ -1512,7 +1516,16 @@ var handDeclared = []handEntry{
 	// PROGRAM FIRST (observer-2026-10-21): what examples/lines/shape.oro's
 	// segments are built on. The segments themselves are checked against these by
 	// TestASegmentIsItsFunctionRestricted.
-	{"go", "targets/go", "bytes.oro", []string{"go/bytes"}, bytesMistakes, true, nil, nil, nil},
+	{"go", "targets/go", "bytes.oro", []string{"go/bytes", "go/bytes/Buffer", "go/bytes/Reader"}, bytesMistakes, true, map[string]string{
+		"go/bytes.IndexFunc":     "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+		"go/bytes.LastIndexFunc": "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+		"go/bytes.ContainsFunc":  "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+		"go/bytes.Map":           "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+		"go/bytes.FieldsFunc":    "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+		"go/bytes.TrimFunc":      "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+		"go/bytes.TrimLeftFunc":  "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+		"go/bytes.TrimRightFunc": "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+	}, nil, nil},
 	// PROGRAM FIRST (bufio-2026-10-01): what examples/lines/lines.oro calls,
 	// and Writer.Write, which the io.Writer edge demands.
 	{"go", "targets/go", "bufio.oro", []string{"go/bufio", "go/bufio/Scanner", "go/bufio/Writer", "go/bufio/Reader"},

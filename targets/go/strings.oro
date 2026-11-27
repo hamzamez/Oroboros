@@ -50,13 +50,16 @@
 //   string: io.Reader's contract, 0 ≤ n ≤ len p.
 //
 // WHAT IS NOT DECLARED, of the 66 names the survey can declare:
-//   - ToLowerSpecial, ToUpperSpecial, ToTitleSpecial take a unicode.SpecialCase,
-//     and the only ones are package VARIABLES of `unicode` (TurkishCase), which
-//     no file here declares yet;
+//   - the iterators, Lines, SplitSeq, SplitAfterSeq, FieldsSeq and
+//     FieldsFuncSeq: an iter.Seq is a function the program would call with its
+//     own yield, a range-over-func the language has no form for (set aside,
+//     golib-2026-11-28).
 // The functions taking a func(rune) bool or func(rune) rune are callbacks
-// during the call (ADR 0143), declared below by hand; FieldsFunc, which also
-// assumes f always returns the same value for a given c, is one of them, not
-// yet declared.
+// during the call (ADR 0143), declared below by hand. Their arrow carries no
+// marker, so the λ is pure: FieldsFunc "makes no guarantees about the order in
+// which it calls f" and assumes f returns the same value for a given c, which a
+// pure λ does. ToLowerSpecial and its kin take unicode's SpecialCase
+// (targets/go/unicode.oro): Map by the special case's mapping.
 module go/strings {
     set Builder = host "*strings.Builder"
     set Reader = host "*strings.Reader"
@@ -189,6 +192,26 @@ module go/strings {
     }
     fn TrimFunc(s ∈ bytestring, f ∈ RunePred) (bytestring) pure {
         host expr "strings.TrimFunc(${s}, ${f})" import "strings"
+    }
+    // The longest prefix, or suffix, of scalars satisfying f, removed.
+    fn TrimLeftFunc(s ∈ bytestring, f ∈ RunePred) (bytestring) pure {
+        host expr "strings.TrimLeftFunc(${s}, ${f})" import "strings"
+    }
+    fn TrimRightFunc(s ∈ bytestring, f ∈ RunePred) (bytestring) pure {
+        host expr "strings.TrimRightFunc(${s}, ${f})" import "strings"
+    }
+    // The maximal runs of scalars not satisfying f, in order.
+    fn FieldsFunc(s ∈ bytestring, f ∈ RunePred) (Array(bytestring)) pure {
+        host expr "strings.FieldsFunc(${s}, ${f})" import "strings"
+    }
+    fn ToUpperSpecial(c ∈ `go/unicode`.SpecialCase, s ∈ bytestring) (String) pure {
+        host expr "strings.ToUpperSpecial(${c}, ${s})" import "strings"
+    }
+    fn ToLowerSpecial(c ∈ `go/unicode`.SpecialCase, s ∈ bytestring) (String) pure {
+        host expr "strings.ToLowerSpecial(${c}, ${s})" import "strings"
+    }
+    fn ToTitleSpecial(c ∈ `go/unicode`.SpecialCase, s ∈ bytestring) (String) pure {
+        host expr "strings.ToTitleSpecial(${c}, ${s})" import "strings"
     }
 
     // ----------------------------------------------------------------- trimming

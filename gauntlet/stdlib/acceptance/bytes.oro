@@ -1,0 +1,87 @@
+// ACCEPTANCE: bytes, declared BY HAND (targets/go/bytes.oro), and strings'
+// last six names (targets/go/strings.oro).
+//
+// Each section is a LAW of the algebra (the files' headers), and the host is
+// the oracle: the expected output is bytesReference in golib_test.go.
+//
+//   split    Join(Split(s, t), t) = s; SplitAfter's parts joined by ε; Fields
+//   cut      s = before · sep · after, and the quotients CutPrefix, CutSuffix
+//   search   −1 ≤ Index ≤ |s| − |t|, Index(s, ε) = 0, LastIndex(s, ε) = |s|
+//   maps     Map a homomorphism, the case maps its instances, Turkish's i
+//   trims    each a factor of its argument
+//   order    Compare a sign, Equal, EqualFold by simple folding
+//   buffer   FIFO: what is written is read in order, Len counting the unread
+//   reader   a cursor, Seek moving it
+use go
+use go/bytes
+use go/bytes/Buffer as buf
+use go/bytes/Reader as rd
+use go/strings as str
+use go/unicode as u
+use go/fmt
+use result
+
+fn b(s) { utf8_encode(s) }
+fn text(t) { go.string_of_bytes(t) }
+
+fn st(r) { case r { result.'ok(u) -> "nil"; result.'err(e) -> "err" } }
+
+fn show(r) { case r { result.'ok(v) -> fmt.Println("ok", v); result.'err(e) -> fmt.Println("err", e) } }
+
+export fn main() {
+    s = b("a,b,,c")
+    parts = bytes.Split(s, b(","))
+    fmt.Println(len(parts), bytes.Equal(bytes.Join(parts, b(",")), s), bytes.Equal(bytes.Join(bytes.SplitAfter(s, b(",")), b("")), s))
+    fmt.Println(len(bytes.SplitN(s, b(","), 2)), len(bytes.SplitAfterN(s, b(","), 3)), len(bytes.Fields(b("  x  y\tz\n"))))
+    fmt.Println(len(bytes.FieldsFunc(b("a1b22c"), fn(r) { r >= 48 && r <= 57 })))
+    (before, after, found) = bytes.Cut(b("key=value=x"), b("="))
+    (lb, la, lf) = bytes.CutLast(b("key=value=x"), b("="))
+    fmt.Println(text(before), text(after), found, text(lb), text(la), lf)
+    (rest, ok) = bytes.CutPrefix(b("prefix-body"), b("prefix-"))
+    (stem, ok2) = bytes.CutSuffix(b("file.go"), b(".oro"))
+    fmt.Println(text(rest), ok, text(stem), ok2)
+    h = b("hello, hello")
+    fmt.Println(bytes.Index(h, b("llo")), bytes.LastIndex(h, b("llo")), bytes.Index(h, b("")), bytes.LastIndex(h, b("")), bytes.Index(h, b("xyz")))
+    fmt.Println(bytes.IndexByte(h, 44), bytes.LastIndexByte(h, 104), bytes.IndexRune(h, 111), bytes.IndexAny(h, "zo"), bytes.LastIndexAny(h, "eh"))
+    fmt.Println(bytes.IndexFunc(h, fn(r) { r == 32 }), bytes.LastIndexFunc(h, fn(r) { r == 108 }), bytes.Count(h, b("l")), bytes.Count(h, b("")))
+    fmt.Println(bytes.Contains(h, b("lo, h")), bytes.ContainsAny(h, "xyz"), bytes.ContainsRune(h, 44), bytes.ContainsFunc(h, fn(r) { r > 127 }))
+    fmt.Println(bytes.HasPrefix(h, b("hel")), bytes.HasSuffix(h, b("llo")))
+    up = fn(r) { if r >= 97 && r <= 122 { r - 32 } else { r } }
+    m = bytes.Map(up, b("abc-é"))
+    fmt.Println(text(m), bytes.Equal(m, bytes.ToUpper(b("abc-é"))), text(bytes.ToLower(b("ÀB"))), text(bytes.ToTitle(b("ǆ"))))
+    fmt.Println(text(bytes.ToUpperSpecial(u.TurkishCase(), b("i"))), text(bytes.ToLowerSpecial(u.TurkishCase(), b("I"))), text(bytes.ToTitleSpecial(u.TurkishCase(), b("i"))))
+    fmt.Println(str.ToUpperSpecial(u.TurkishCase(), "i"), str.ToLowerSpecial(u.AzeriCase(), "I"), str.ToTitleSpecial(u.TurkishCase(), "i"))
+    fmt.Println(text(bytes.Map(fn(r) { if r == 45 { -1 } else { r } }, b("a-b-c"))))
+    fmt.Println(text(bytes.Trim(b("xxhixx"), "x")), text(bytes.TrimLeft(b("xxhi"), "x")), text(bytes.TrimRight(b("hixx"), "x")), text(bytes.TrimSpace(b("  hi \n"))))
+    fmt.Println(text(bytes.TrimPrefix(b("go.mod"), b("go."))), text(bytes.TrimSuffix(b("go.mod"), b(".mod"))), text(bytes.TrimFunc(b("12ab34"), fn(r) { r < 58 })))
+    fmt.Println(text(bytes.TrimLeftFunc(b("12ab34"), fn(r) { r < 58 })), text(bytes.TrimRightFunc(b("12ab34"), fn(r) { r < 58 })))
+    fmt.Println(str.TrimLeftFunc("12ab34", fn(r) { r < 58 }), str.TrimRightFunc("12ab34", fn(r) { r < 58 }), len(str.FieldsFunc("a1b22c", fn(r) { r >= 48 && r <= 57 })))
+    fmt.Println(bytes.Compare(b("a"), b("b")), bytes.Compare(b("b"), b("a")), bytes.Compare(b("ab"), b("ab")), bytes.EqualFold(b("Kelvin"), b("\u{212A}elvin")))
+    fmt.Println(text(bytes.Repeat(b("ab"), 3)), text(bytes.Replace(b("aaaa"), b("a"), b("b"), 2)), text(bytes.ReplaceAll(b("aaaa"), b("a"), b("bc"))))
+    fmt.Println(bytes.Runes(b("aé😀")), text(bytes.ToValidUTF8(array { 97, 255, 254, 98 }, b("?"))), len(bytes.Clone(b("xyz"))))
+    q = bytes.NewBufferString("first,")
+    ignore(buf.WriteString(q, "second,"))
+    ignore(buf.Write(q, b("third")))
+    ignore(buf.WriteByte(q, 33))
+    ignore(buf.WriteRune(q, 233))
+    fmt.Println(buf.Len(q))
+    (one, r1) = buf.ReadString(q, 44)
+    (two, r2) = buf.ReadBytes(q, 44)
+    show(buf.ReadByte(q))
+    fmt.Println(one, st(r1), text(two), st(r2), buf.Len(q), buf.String(q))
+    (tail, r3) = buf.ReadString(q, 44)
+    fmt.Println(tail, st(r3), buf.Len(q))
+    show(buf.ReadByte(q))
+    ignore(buf.Reset(q))
+    fmt.Println(buf.Len(q), bytes.MinRead, go.`==`(bytes.ErrTooLarge(), bytes.ErrTooLarge()))
+    w = bytes.NewBuffer(b("seed:"))
+    ignore(buf.WriteString(w, "grown"))
+    ignore(buf.Truncate(w, 0))
+    fmt.Println(buf.Len(w))
+    p = bytes.NewReader(b("0123456789"))
+    show(rd.Seek(p, 7, 0))
+    show(rd.ReadByte(p))
+    fmt.Println(rd.Len(p), rd.Size(p))
+    show(rd.Seek(p, -2, 2))
+    case rd.ReadRune(p) { result.'ok((r, n)) -> fmt.Println("ok", r, n); result.'err(e) -> fmt.Println("err", e) }
+}

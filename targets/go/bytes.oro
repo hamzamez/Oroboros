@@ -1,40 +1,325 @@
-// bytes, DECLARED BY HAND, PROGRAM FIRST: what examples/lines/shape.oro calls.
-// Every claim was read off src/bytes/bytes.go in the Go 1.27 toolchain.
+// bytes, DECLARED BY HAND. Every claim was read off src/bytes/bytes.go,
+// buffer.go and reader.go in the Go 1.27 toolchain.
 //
-// THE ALGEBRA. B = [0, 255]; a []byte is a word w ∈ B*.
-// - IndexByte(w, c) is the position of the first c in w, min { i : wᵢ = c }, or
-//   −1 when there is none: so −1 ≤ r < |w|, and r = −1 exactly when c ∉ w.
-// - Count(w, s) is the number of non-overlapping occurrences of s in w. For one
-//   letter, s = c, it is the letter count |w|_c, the monoid homomorphism
-//   (B*, ·, ε) → (ℕ, +, 0), so Count(uv, c) = Count(u, c) + Count(v, c) and
-//   r ≤ |w|. For the empty s it is the rune count of w plus one, so for every s,
-//   r ≤ |w| + 1, the law the header states.
-// - Both are pure, and their results are integers: each is an OBSERVER (ADR
-//   0069), so it reads a live buffer at its table parameter for the length of the
-//   call, as `b[i]` does, and the buffer is not consumed.
+// THE ALGEBRA. B = [0, 255]; a []byte is a word w ∈ B*, and the package is
+// strings' algebra (targets/go/strings.oro) over B* instead of Go's string:
+// - the SEARCHES are least or greatest positions, or −1: Index(s, t) =
+//   min { i : s[i, i+|t|) = t }, so −1 ≤ r ≤ |s| − |t|, and Index(s, ε) = 0,
+//   LastIndex(s, ε) = |s|; IndexByte, IndexRune and IndexAny find one letter or
+//   scalar, so −1 ≤ r < |s|;
+// - COUNT(w, s) is the number of non-overlapping occurrences: for one letter
+//   the letter count |w|_c, the monoid homomorphism (B*, ·, ε) → (ℕ, +, 0); for
+//   s = ε the rune count plus one, so r ≤ |w| + 1;
+// - CUT(s, sep) is the factorization s = before · sep · after at sep's first
+//   occurrence, or (s, ε, false); CutPrefix and CutSuffix are the quotients
+//   s = p·q of the free monoid, by p on the left or q on the right;
+// - SPLIT(s, sep) is the factorization of s at every occurrence, so Join of
+//   it with sep is s again: Join(Split(s, t), t) = s for t ≠ ε, and Split by ε
+//   is into UTF-8 sequences; SplitN keeps at most n parts, the last whole;
+//   SplitAfter keeps each sep with the part before it, so Join(·, ε) = s; FIELDS
+//   is the maximal runs of non-space, by unicode.IsSpace;
+// - the CASE MAPS ToUpper, ToLower, ToTitle and their Special forms are Map's
+//   instances, the homomorphism B* → B* mapping each UTF-8 sequence's scalar
+//   and keeping an invalid byte as it is; MAP(f) is that homomorphism, a negative
+//   f(r) dropping r, so Map(f) ∘ Map(g) = Map(f ∘ g) where f, g map Σ to Σ;
+// - the TRIMS remove the longest prefix and suffix in a set (Trim, TrimFunc), a
+//   given word (TrimPrefix, TrimSuffix) or of space (TrimSpace): each result is a
+//   factor of its argument, so |r| ≤ |s|;
+// - EQUAL is the free monoid's equality, EQUALFOLD equality after simple case
+//   folding (unicode.SimpleFold's orbits), COMPARE the lexicographic order as a
+//   sign in {−1, 0, 1};
+// - REPEAT(b, n) = bⁿ, |r| = n·|b|; REPLACE(s, old, new, n) replaces the first
+//   n occurrences, every one when n < 0; RUNES is the decoding into scalars, an
+//   invalid byte read as U+FFFD; TOVALIDUTF8 replaces each run of invalid bytes
+//   by the replacement word.
 //
-// A SEGMENT IS THE FUNCTION RESTRICTED. module segment declares, for each F
-// above, segment.F(b, lo, hi, x̄) = F(b[lo:hi], x̄): F composed with the
-// restriction of b to [lo, hi) re-indexed from 0, the slice expression Go writes,
-// which copies nothing. Its precondition is the restriction's domain,
-// 0 ≤ lo ≤ hi ≤ len b, and its law is F's with |w| = hi − lo. Go has no such
-// names; tooling_test.go checks each against F, its template F's with the slice
-// in the table's place (TestASegmentIsItsFunctionRestricted). That is how a
-// program searches a buffer it owns, by chunk, with the host's vectorized search
-// (ownbuf-2026-10-21).
+// A RESULT MAY SHARE ITS ARGUMENT'S STORAGE (Trim's is a subslice). That is
+// sound because each of these takes a TABLE, not a buffer: a live buffer
+// reaches a host's table parameter only where the result is a scalar (an
+// observer, ADR 0069), and elsewhere it is frozen first, so nothing writes what
+// the result shares.
 //
-// WHAT IS NOT DECLARED: the other 92 names; each is work, and none is a wall but
-// the functions taking a callback (Map, FieldsFunc, IndexFunc, …: tiers 1 and 2)
-// and Buffer's lent results (Bytes, Next, Peek, AvailableBuffer:
-// borrow-research.md).
+// A BUFFER is a byte queue with a read cursor, data[off, len): Write appends at
+// the end, Read takes from the front, so Read after Write returns what was
+// written in order, the FIFO law; Len is len − off, Truncate(n) keeps the first
+// n unread bytes, Reset empties it. Each method changes the state, so none is
+// pure. A READER is a cursor over a fixed table: io.Reader's contract, and Seek
+// moves the cursor.
+//
+// WHAT IS NOT SAID, named rather than hidden:
+//   - Repeat panics when |b|·n overflows the word: a product of two unknowns,
+//     outside the linear fragment; the `where` states n ≥ 0 alone, as strings'
+//     Repeat does.
+//   - Buffer's Grow, Truncate and Next panic on a negative or too large n: Grow
+//     and Truncate's `where` state the bounds.
+//
+// WHAT IS NOT DECLARED:
+//   - Buffer's LENT RESULTS, Bytes, Next, Peek and AvailableBuffer: each slice
+//     aliases the buffer's storage until its next modification, a borrow that a
+//     later call ends (borrow-research.md, cause C). String, ReadBytes and
+//     ReadString copy, and are declared;
+//   - the iterators, Lines, SplitSeq, SplitAfterSeq, FieldsSeq, FieldsFuncSeq:
+//     an iter.Seq the program would call with its own yield (strings.oro's);
+//   - Title, deprecated.
 module go/bytes {
+    use result
+    set Buffer = host "*bytes.Buffer"
+    set Reader = host "*bytes.Reader"
+    set RunePred = fn(r ∈ int32) (b ∈ Bool)
+    set RuneMap = fn(r ∈ int32) (m ∈ int32)
+
+    MinRead ∈ set { 512 } = host "bytes.MinRead" import "bytes"
+    fn ErrTooLarge() (error) pure { host expr "bytes.ErrTooLarge" import "bytes" }
+
+    // ------------------------------------------------------------- comparison
+    fn Equal(a ∈ Array(0..255), b ∈ Array(0..255)) (Bool) pure { host expr "bytes.Equal(${a}, ${b})" import "bytes" }
+    fn EqualFold(s ∈ Array(0..255), t ∈ Array(0..255)) (Bool) pure { host expr "bytes.EqualFold(${s}, ${t})" import "bytes" }
+    fn Compare(a ∈ Array(0..255), b ∈ Array(0..255)) (-1..1) pure { host expr "bytes.Compare(${a}, ${b})" import "bytes" }
+    fn HasPrefix(s ∈ Array(0..255), prefix ∈ Array(0..255)) (Bool) pure {
+        host expr "bytes.HasPrefix(${s}, ${prefix})" import "bytes"
+    }
+    fn HasSuffix(s ∈ Array(0..255), suffix ∈ Array(0..255)) (Bool) pure {
+        host expr "bytes.HasSuffix(${s}, ${suffix})" import "bytes"
+    }
+    fn Contains(b ∈ Array(0..255), subslice ∈ Array(0..255)) (Bool) pure {
+        host expr "bytes.Contains(${b}, ${subslice})" import "bytes"
+    }
+    fn ContainsAny(b ∈ Array(0..255), chars ∈ bytestring) (Bool) pure {
+        host expr "bytes.ContainsAny(${b}, ${chars})" import "bytes"
+    }
+    fn ContainsRune(b ∈ Array(0..255), r ∈ int32) (Bool) pure {
+        host expr "bytes.ContainsRune(${b}, int32(${r}))" import "bytes"
+    }
+    fn ContainsFunc(b ∈ Array(0..255), f ∈ RunePred) (Bool) pure {
+        host expr "bytes.ContainsFunc(${b}, ${f})" import "bytes"
+    }
+
+    // ---------------------------------------------------------------- searches
+    fn Index(s ∈ Array(0..255), sep ∈ Array(0..255)) (r ∈ -1..2^63-1) pure ensure r <= len(s) - len(sep) {
+        host expr "bytes.Index(${s}, ${sep})" import "bytes"
+    }
+    fn LastIndex(s ∈ Array(0..255), sep ∈ Array(0..255)) (r ∈ -1..2^63-1) pure ensure r <= len(s) - len(sep) {
+        host expr "bytes.LastIndex(${s}, ${sep})" import "bytes"
+    }
     fn IndexByte(b ∈ Array(0..255), c ∈ 0..255) (r ∈ -1..2^63-1) pure ensure r < len(b) {
         host expr "bytes.IndexByte(${b}, uint8(${c}))" import "bytes"
+    }
+    fn LastIndexByte(s ∈ Array(0..255), c ∈ 0..255) (r ∈ -1..2^63-1) pure ensure r < len(s) {
+        host expr "bytes.LastIndexByte(${s}, uint8(${c}))" import "bytes"
+    }
+    fn IndexRune(s ∈ Array(0..255), r ∈ int32) (i ∈ -1..2^63-1) pure ensure i < len(s) {
+        host expr "bytes.IndexRune(${s}, int32(${r}))" import "bytes"
+    }
+    fn IndexAny(s ∈ Array(0..255), chars ∈ bytestring) (r ∈ -1..2^63-1) pure ensure r < len(s) {
+        host expr "bytes.IndexAny(${s}, ${chars})" import "bytes"
+    }
+    fn LastIndexAny(s ∈ Array(0..255), chars ∈ bytestring) (r ∈ -1..2^63-1) pure ensure r < len(s) {
+        host expr "bytes.LastIndexAny(${s}, ${chars})" import "bytes"
+    }
+    fn IndexFunc(s ∈ Array(0..255), f ∈ RunePred) (r ∈ -1..2^63-1) pure ensure r < len(s) {
+        host expr "bytes.IndexFunc(${s}, ${f})" import "bytes"
+    }
+    fn LastIndexFunc(s ∈ Array(0..255), f ∈ RunePred) (r ∈ -1..2^63-1) pure ensure r < len(s) {
+        host expr "bytes.LastIndexFunc(${s}, ${f})" import "bytes"
     }
     fn Count(s ∈ Array(0..255), sep ∈ Array(0..255)) (r ∈ 0..2^63-1) pure ensure r <= len(s) + 1 {
         host expr "bytes.Count(${s}, ${sep})" import "bytes"
     }
 
+    // ---------------------------------------------------------- factorizations
+    fn Cut(s ∈ Array(0..255), sep ∈ Array(0..255)) (Array(0..255) × Array(0..255) × Bool) pure {
+        host expr "bytes.Cut(${s}, ${sep})" import "bytes"
+    }
+    fn CutLast(s ∈ Array(0..255), sep ∈ Array(0..255)) (Array(0..255) × Array(0..255) × Bool) pure {
+        host expr "bytes.CutLast(${s}, ${sep})" import "bytes"
+    }
+    fn CutPrefix(s ∈ Array(0..255), prefix ∈ Array(0..255)) (Array(0..255) × Bool) pure {
+        host expr "bytes.CutPrefix(${s}, ${prefix})" import "bytes"
+    }
+    fn CutSuffix(s ∈ Array(0..255), suffix ∈ Array(0..255)) (Array(0..255) × Bool) pure {
+        host expr "bytes.CutSuffix(${s}, ${suffix})" import "bytes"
+    }
+    fn Split(s ∈ Array(0..255), sep ∈ Array(0..255)) (Array(Array(0..255))) pure {
+        host expr "bytes.Split(${s}, ${sep})" import "bytes"
+    }
+    fn SplitN(s ∈ Array(0..255), sep ∈ Array(0..255), n ∈ Word) (Array(Array(0..255))) pure {
+        host expr "bytes.SplitN(${s}, ${sep}, ${n})" import "bytes"
+    }
+    fn SplitAfter(s ∈ Array(0..255), sep ∈ Array(0..255)) (Array(Array(0..255))) pure {
+        host expr "bytes.SplitAfter(${s}, ${sep})" import "bytes"
+    }
+    fn SplitAfterN(s ∈ Array(0..255), sep ∈ Array(0..255), n ∈ Word) (Array(Array(0..255))) pure {
+        host expr "bytes.SplitAfterN(${s}, ${sep}, ${n})" import "bytes"
+    }
+    fn Fields(s ∈ Array(0..255)) (Array(Array(0..255))) pure { host expr "bytes.Fields(${s})" import "bytes" }
+    fn FieldsFunc(s ∈ Array(0..255), f ∈ RunePred) (Array(Array(0..255))) pure {
+        host expr "bytes.FieldsFunc(${s}, ${f})" import "bytes"
+    }
+    fn Join(s ∈ Array(Array(0..255)), sep ∈ Array(0..255)) (Array(0..255)) pure {
+        host expr "bytes.Join(${s}, ${sep})" import "bytes"
+    }
+
+    // ------------------------------------------------------------------- maps
+    fn Map(mapping ∈ RuneMap, s ∈ Array(0..255)) (Array(0..255)) pure { host expr "bytes.Map(${mapping}, ${s})" import "bytes" }
+    fn ToUpper(s ∈ Array(0..255)) (Array(0..255)) pure { host expr "bytes.ToUpper(${s})" import "bytes" }
+    fn ToLower(s ∈ Array(0..255)) (Array(0..255)) pure { host expr "bytes.ToLower(${s})" import "bytes" }
+    fn ToTitle(s ∈ Array(0..255)) (Array(0..255)) pure { host expr "bytes.ToTitle(${s})" import "bytes" }
+    fn ToUpperSpecial(c ∈ `go/unicode`.SpecialCase, s ∈ Array(0..255)) (Array(0..255)) pure {
+        host expr "bytes.ToUpperSpecial(${c}, ${s})" import "bytes"
+    }
+    fn ToLowerSpecial(c ∈ `go/unicode`.SpecialCase, s ∈ Array(0..255)) (Array(0..255)) pure {
+        host expr "bytes.ToLowerSpecial(${c}, ${s})" import "bytes"
+    }
+    fn ToTitleSpecial(c ∈ `go/unicode`.SpecialCase, s ∈ Array(0..255)) (Array(0..255)) pure {
+        host expr "bytes.ToTitleSpecial(${c}, ${s})" import "bytes"
+    }
+    fn ToValidUTF8(s ∈ Array(0..255), replacement ∈ Array(0..255)) (Array(0..255)) pure {
+        host expr "bytes.ToValidUTF8(${s}, ${replacement})" import "bytes"
+    }
+    fn Runes(s ∈ Array(0..255)) (r ∈ Array(-2^31..2^31-1)) pure ensure len(r) <= len(s) {
+        host expr "bytes.Runes(${s})" import "bytes"
+    }
+    fn Repeat(b ∈ Array(0..255), count ∈ Word) (Array(0..255)) pure where count >= 0 {
+        host expr "bytes.Repeat(${b}, ${count})" import "bytes"
+    }
+    fn Replace(s ∈ Array(0..255), old ∈ Array(0..255), new ∈ Array(0..255), n ∈ Word) (Array(0..255)) pure {
+        host expr "bytes.Replace(${s}, ${old}, ${new}, ${n})" import "bytes"
+    }
+    fn ReplaceAll(s ∈ Array(0..255), old ∈ Array(0..255), new ∈ Array(0..255)) (Array(0..255)) pure {
+        host expr "bytes.ReplaceAll(${s}, ${old}, ${new})" import "bytes"
+    }
+    fn Clone(b ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == len(b) {
+        host expr "bytes.Clone(${b})" import "bytes"
+    }
+
+    // ------------------------------------------------------------------ trims
+    fn Trim(s ∈ Array(0..255), cutset ∈ bytestring) (r ∈ Array(0..255)) pure ensure len(r) <= len(s) {
+        host expr "bytes.Trim(${s}, ${cutset})" import "bytes"
+    }
+    fn TrimLeft(s ∈ Array(0..255), cutset ∈ bytestring) (r ∈ Array(0..255)) pure ensure len(r) <= len(s) {
+        host expr "bytes.TrimLeft(${s}, ${cutset})" import "bytes"
+    }
+    fn TrimRight(s ∈ Array(0..255), cutset ∈ bytestring) (r ∈ Array(0..255)) pure ensure len(r) <= len(s) {
+        host expr "bytes.TrimRight(${s}, ${cutset})" import "bytes"
+    }
+    fn TrimSpace(s ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) <= len(s) {
+        host expr "bytes.TrimSpace(${s})" import "bytes"
+    }
+    fn TrimPrefix(s ∈ Array(0..255), prefix ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) <= len(s) {
+        host expr "bytes.TrimPrefix(${s}, ${prefix})" import "bytes"
+    }
+    fn TrimSuffix(s ∈ Array(0..255), suffix ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) <= len(s) {
+        host expr "bytes.TrimSuffix(${s}, ${suffix})" import "bytes"
+    }
+    fn TrimFunc(s ∈ Array(0..255), f ∈ RunePred) (r ∈ Array(0..255)) pure ensure len(r) <= len(s) {
+        host expr "bytes.TrimFunc(${s}, ${f})" import "bytes"
+    }
+    fn TrimLeftFunc(s ∈ Array(0..255), f ∈ RunePred) (r ∈ Array(0..255)) pure ensure len(r) <= len(s) {
+        host expr "bytes.TrimLeftFunc(${s}, ${f})" import "bytes"
+    }
+    fn TrimRightFunc(s ∈ Array(0..255), f ∈ RunePred) (r ∈ Array(0..255)) pure ensure len(r) <= len(s) {
+        host expr "bytes.TrimRightFunc(${s}, ${f})" import "bytes"
+    }
+
+    // ------------------------------------------------------- buffers, readers
+    // NewBuffer takes ownership of buf ("the caller should not use buf after
+    // this call"), and the Buffer writes into its storage: a CONSUME, the table
+    // copied so that nothing the program holds is written. NewBufferString and
+    // NewReader copy or only read.
+    fn NewBuffer(buf ∈ Array(0..255)) (Buffer) { host expr "bytes.NewBuffer(bytes.Clone(${buf}))" import "bytes" }
+    fn NewBufferString(s ∈ bytestring) (Buffer) { host expr "bytes.NewBufferString(${s})" import "bytes" }
+    fn NewReader(b ∈ Array(0..255)) (Reader) { host expr "bytes.NewReader(${b})" import "bytes" }
+
+    module Buffer {
+        use result
+        fn Len(self ∈ Buffer) (0..2^63-1) { host expr "${self}.Len()" import "bytes" }
+        fn Cap(self ∈ Buffer) (0..2^63-1) { host expr "${self}.Cap()" import "bytes" }
+        fn Available(self ∈ Buffer) (0..2^63-1) { host expr "${self}.Available()" import "bytes" }
+        // Grow panics on a negative n. Truncate panics on n < 0 or n > Len, a
+        // bound by the buffer's state, which no `where` can name: declared at
+        // n = 0 alone, where it cannot panic, Truncate(0) emptying the unread
+        // bytes (a narrowing, as base64's WithPadding).
+        fn Grow(self ∈ Buffer, n ∈ Word) (Buffer) where n >= 0 { host stmt "${self}.Grow(${n})" import "bytes" }
+        fn Truncate(self ∈ Buffer, n ∈ Word) (Buffer) where 0 <= n && n <= 0 {
+            host stmt "${self}.Truncate(${n})" import "bytes"
+        }
+        fn Reset(self ∈ Buffer) (Buffer) { host stmt "${self}.Reset()" import "bytes" }
+        // The unread bytes, copied: the host's string.
+        fn String(self ∈ Buffer) (bytestring) { host expr "${self}.String()" import "bytes" }
+        // Write and its kin never fail but by panicking with ErrTooLarge: the
+        // error is always nil, so (as strings.Builder's) Option(error).
+        fn Write(self ∈ Buffer, p ∈ Array(0..255)) (0..2^63-1 × Option(error)) {
+            host expr "${self}.Write(${p})" import "bytes"
+        }
+        fn WriteByte(self ∈ Buffer, c ∈ 0..255) (Option(error)) { host expr "${self}.WriteByte(uint8(${c}))" import "bytes" }
+        fn WriteRune(self ∈ Buffer, r ∈ int32) (1..4 × Option(error)) {
+            host expr "${self}.WriteRune(int32(${r}))" import "bytes"
+        }
+        fn WriteString(self ∈ Buffer, s ∈ bytestring) (0..2^63-1 × Option(error)) {
+            host expr "${self}.WriteString(${s})" import "bytes"
+        }
+        // A WRITE-BORROW, io.Reader's contract.
+        fn Read(self ∈ Buffer, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.result((), error))
+                ensure n <= len(p') && len(p') == len(p) {
+            host expr "${self}.Read(${p})" import "bytes"
+        }
+        fn ReadByte(self ∈ Buffer) (result.result(0..255, error)) { host expr "${self}.ReadByte()" import "bytes" }
+        fn ReadRune(self ∈ Buffer) (result.result(0..1114111 × 0..4, error)) { host expr "${self}.ReadRune()" import "bytes" }
+        // A PARTIAL SUCCESS: the bytes up to and including delim, or all that
+        // is left with io.EOF, copied.
+        fn ReadBytes(self ∈ Buffer, delim ∈ 0..255) (Array(0..255) × result.result((), error)) {
+            host expr "${self}.ReadBytes(uint8(${delim}))" import "bytes"
+        }
+        fn ReadString(self ∈ Buffer, delim ∈ 0..255) (bytestring × result.result((), error)) {
+            host expr "${self}.ReadString(uint8(${delim}))" import "bytes"
+        }
+        fn UnreadByte(self ∈ Buffer) (result.result((), error)) { host expr "${self}.UnreadByte()" import "bytes" }
+        fn UnreadRune(self ∈ Buffer) (result.result((), error)) { host expr "${self}.UnreadRune()" import "bytes" }
+        fn ReadFrom(self ∈ Buffer, r ∈ `go/io`.Reader) (0..2^63-1 × result.result((), error)) {
+            host expr "${self}.ReadFrom(${r})" import "bytes"
+        }
+        fn WriteTo(self ∈ Buffer, w ∈ `go/io`.Writer) (0..2^63-1 × result.result((), error)) {
+            host expr "${self}.WriteTo(${w})" import "bytes"
+        }
+    }
+
+    module Reader {
+        use result
+        fn Len(self ∈ Reader) (0..2^63-1) { host expr "${self}.Len()" import "bytes" }
+        fn Size(self ∈ Reader) (0..2^63-1) { host expr "${self}.Size()" import "bytes" }
+        fn Read(self ∈ Reader, b ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.result((), error))
+                ensure n <= len(b') && len(b') == len(b) {
+            host expr "${self}.Read(${b})" import "bytes"
+        }
+        fn ReadAt(self ∈ Reader, b ∈ Array(0..255) linear, off ∈ -2^63..2^63-1)
+                (n ∈ 0..2^63-1, r ∈ result.result((), error)) ensure n <= len(b') && len(b') == len(b) {
+            host expr "${self}.ReadAt(${b}, int64(${off}))" import "bytes"
+        }
+        fn ReadByte(self ∈ Reader) (result.result(0..255, error)) { host expr "${self}.ReadByte()" import "bytes" }
+        fn ReadRune(self ∈ Reader) (result.result(0..1114111 × 0..4, error)) { host expr "${self}.ReadRune()" import "bytes" }
+        fn UnreadByte(self ∈ Reader) (result.result((), error)) { host expr "${self}.UnreadByte()" import "bytes" }
+        fn UnreadRune(self ∈ Reader) (result.result((), error)) { host expr "${self}.UnreadRune()" import "bytes" }
+        // The Reader reads the table it is reset to and writes nothing.
+        fn Reset(self ∈ Reader, b ∈ Array(0..255)) (Reader) { host stmt "${self}.Reset(${b})" import "bytes" }
+        fn Seek(self ∈ Reader, offset ∈ -2^63..2^63-1, whence ∈ Word) (result.result(-2^63..2^63-1, error)) {
+            host expr "${self}.Seek(int64(${offset}), ${whence})" import "bytes"
+        }
+        fn WriteTo(self ∈ Reader, w ∈ `go/io`.Writer) (-2^63..2^63-1 × result.result((), error)) {
+            host expr "${self}.WriteTo(${w})" import "bytes"
+        }
+    }
+
+    axiom Buffer ⊆ `go/io`.Reader ∩ `go/io`.Writer ∩ `go/io`.ByteReader ∩ `go/io`.ByteWriter ∩ `go/io`.StringWriter
+    axiom Reader ⊆ `go/io`.Reader ∩ `go/io`.ByteReader
+
+    // A SEGMENT IS THE FUNCTION RESTRICTED (ADR 0069 item 3): segment.F(b, lo,
+    // hi, x̄) = F(b[lo:hi], x̄), F composed with the restriction of b to [lo, hi)
+    // re-indexed from 0, the slice expression Go writes, which copies nothing.
+    // Its precondition is the restriction's domain, 0 ≤ lo ≤ hi ≤ len b, and its
+    // law F's with |w| = hi − lo. Go has no such names; tooling_test.go checks
+    // each against F (TestASegmentIsItsFunctionRestricted). That is how a
+    // program searches a buffer it owns, by chunk, with the host's vectorized
+    // search (ownbuf-2026-10-21).
     module segment {
         fn IndexByte(b ∈ Array(0..255), lo ∈ Int, hi ∈ Int, c ∈ 0..255) (r ∈ -1..2^63-1) pure
                 where 0 <= lo && lo <= hi && hi <= len(b) ensure r < hi - lo {

@@ -434,3 +434,98 @@ func unicodeReference() []string {
 		p(unicode.MaxRune, unicode.ReplacementChar, unicode.MaxASCII, unicode.MaxLatin1, unicode.MaxCase, unicode.UpperLower, unicode.Version)
 	})
 }
+
+// bytesReference is acceptance/bytes.oro's expected output.
+func bytesReference() []string {
+	return lines(func(p func(a ...any)) {
+		b := func(s string) []byte { return []byte(s) }
+		st := func(err error) string {
+			if err != nil {
+				return "err"
+			}
+			return "nil"
+		}
+		show := func(v any, err error) {
+			if err != nil {
+				p("err", err)
+				return
+			}
+			p("ok", v)
+		}
+		digit := func(r rune) bool { return r >= 48 && r <= 57 }
+		low := func(r rune) bool { return r < 58 }
+		s := b("a,b,,c")
+		parts := bytes.Split(s, b(","))
+		p(len(parts), bytes.Equal(bytes.Join(parts, b(",")), s), bytes.Equal(bytes.Join(bytes.SplitAfter(s, b(",")), b("")), s))
+		p(len(bytes.SplitN(s, b(","), 2)), len(bytes.SplitAfterN(s, b(","), 3)), len(bytes.Fields(b("  x  y\tz\n"))))
+		p(len(bytes.FieldsFunc(b("a1b22c"), digit)))
+		before, after, found := bytes.Cut(b("key=value=x"), b("="))
+		// bytes.CutLast is Go 1.27's and this module go1.26: its definition, the
+		// factorization at the last occurrence
+		kv := b("key=value=x")
+		i := bytes.LastIndex(kv, b("="))
+		lb, la, lf := kv[:i], kv[i+1:], i >= 0
+		p(string(before), string(after), found, string(lb), string(la), lf)
+		rest, ok := bytes.CutPrefix(b("prefix-body"), b("prefix-"))
+		stem, ok2 := bytes.CutSuffix(b("file.go"), b(".oro"))
+		p(string(rest), ok, string(stem), ok2)
+		h := b("hello, hello")
+		p(bytes.Index(h, b("llo")), bytes.LastIndex(h, b("llo")), bytes.Index(h, b("")), bytes.LastIndex(h, b("")), bytes.Index(h, b("xyz")))
+		p(bytes.IndexByte(h, 44), bytes.LastIndexByte(h, 104), bytes.IndexRune(h, 111), bytes.IndexAny(h, "zo"), bytes.LastIndexAny(h, "eh"))
+		p(bytes.IndexFunc(h, func(r rune) bool { return r == 32 }), bytes.LastIndexFunc(h, func(r rune) bool { return r == 108 }), bytes.Count(h, b("l")), bytes.Count(h, b("")))
+		p(bytes.Contains(h, b("lo, h")), bytes.ContainsAny(h, "xyz"), bytes.ContainsRune(h, 44), bytes.ContainsFunc(h, func(r rune) bool { return r > 127 }))
+		p(bytes.HasPrefix(h, b("hel")), bytes.HasSuffix(h, b("llo")))
+		up := func(r rune) rune {
+			if r >= 97 && r <= 122 {
+				return r - 32
+			}
+			return r
+		}
+		m := bytes.Map(up, b("abc-é"))
+		p(string(m), bytes.Equal(m, bytes.ToUpper(b("abc-é"))), string(bytes.ToLower(b("ÀB"))), string(bytes.ToTitle(b("ǆ"))))
+		p(string(bytes.ToUpperSpecial(unicode.TurkishCase, b("i"))), string(bytes.ToLowerSpecial(unicode.TurkishCase, b("I"))), string(bytes.ToTitleSpecial(unicode.TurkishCase, b("i"))))
+		p(strings.ToUpperSpecial(unicode.TurkishCase, "i"), strings.ToLowerSpecial(unicode.AzeriCase, "I"), strings.ToTitleSpecial(unicode.TurkishCase, "i"))
+		p(string(bytes.Map(func(r rune) rune {
+			if r == 45 {
+				return -1
+			}
+			return r
+		}, b("a-b-c"))))
+		p(string(bytes.Trim(b("xxhixx"), "x")), string(bytes.TrimLeft(b("xxhi"), "x")), string(bytes.TrimRight(b("hixx"), "x")), string(bytes.TrimSpace(b("  hi \n"))))
+		p(string(bytes.TrimPrefix(b("go.mod"), b("go."))), string(bytes.TrimSuffix(b("go.mod"), b(".mod"))), string(bytes.TrimFunc(b("12ab34"), low)))
+		p(string(bytes.TrimLeftFunc(b("12ab34"), low)), string(bytes.TrimRightFunc(b("12ab34"), low)))
+		p(strings.TrimLeftFunc("12ab34", low), strings.TrimRightFunc("12ab34", low), len(strings.FieldsFunc("a1b22c", digit)))
+		p(bytes.Compare(b("a"), b("b")), bytes.Compare(b("b"), b("a")), bytes.Compare(b("ab"), b("ab")), bytes.EqualFold(b("Kelvin"), b("Kelvin")))
+		p(string(bytes.Repeat(b("ab"), 3)), string(bytes.Replace(b("aaaa"), b("a"), b("b"), 2)), string(bytes.ReplaceAll(b("aaaa"), b("a"), b("bc"))))
+		p(bytes.Runes(b("aé😀")), string(bytes.ToValidUTF8([]byte{97, 255, 254, 98}, b("?"))), len(bytes.Clone(b("xyz"))))
+		q := bytes.NewBufferString("first,")
+		q.WriteString("second,")
+		q.Write(b("third"))
+		q.WriteByte(33)
+		q.WriteRune(233)
+		p(q.Len())
+		one, r1 := q.ReadString(44)
+		two, r2 := q.ReadBytes(44)
+		show(q.ReadByte())
+		p(one, st(r1), string(two), st(r2), q.Len(), q.String())
+		tail, r3 := q.ReadString(44)
+		p(tail, st(r3), q.Len())
+		show(q.ReadByte())
+		q.Reset()
+		p(q.Len(), bytes.MinRead, bytes.ErrTooLarge == bytes.ErrTooLarge)
+		w := bytes.NewBuffer(bytes.Clone(b("seed:")))
+		w.WriteString("grown")
+		w.Truncate(0)
+		p(w.Len())
+		r := bytes.NewReader(b("0123456789"))
+		show(r.Seek(7, 0))
+		show(r.ReadByte())
+		p(r.Len(), r.Size())
+		show(r.Seek(-2, 2))
+		if c, n, err := r.ReadRune(); err != nil {
+			p("err", err)
+		} else {
+			p("ok", c, n)
+		}
+	})
+}

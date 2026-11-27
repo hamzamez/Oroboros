@@ -136,7 +136,9 @@ Lemma S, word(t) where χ_W(t), t = fl(a ∘ b), over `fadd`/`fsub`/`fmul` and t
 W ← F64; ~~the coercions~~ in part ([coercions](gauntlet/results/coercions-2026-11-27.md)):
 `Add64`, `Sub64` declared as they are, the carry a uint64 in {0, 1}, the other twelve a host integer
 type as a representation, for hamza (below); `_s53` a site's decision, no term
-(jschecked-2026-11-27); the decode and the recognizer next); 3′. ~~**a program outside the
+(jschecked-2026-11-27); ~~the decode and the recognizer~~ decided by measurement
+([recognizer](gauntlet/results/recognizer-2026-11-27.md)): the hosts' decoders kept, χ_V's automaton
+faster on JavaScript only below 512 bytes, so item 3's classes are each decided); 3′. ~~**a program outside the
 repository using two library modules**~~ done (ADR 0184, [fragments](gauntlet/results/fragments-2026-11-27.md)):
 the cause a copy of `lib/` under the program's directory, every root walked whole for fragments;
 a fragment `provides T M` is read only in M's package (its path's first segment) under its root,

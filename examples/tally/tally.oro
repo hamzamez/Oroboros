@@ -26,7 +26,7 @@
 // Go matches with one call returning a slice, the JVM builds a Matcher and asks
 // it; Go splits a string exactly and the JVM splits by regex and drops trailing
 // empties. So this module is written against an INTERFACE of six operations, and
-// each host DEFINES them -- host-go.oro, host-java.oro, one (provides …) each.
+// each host DEFINES them -- tallyhost/go.oro, tallyhost/java.oro, one (provides …) each.
 //
 // The core can mention a regex without having a type for one: the residual is
 // typed after reduction, when `re` is a `*regexp.Regexp` on one host and a
@@ -41,7 +41,7 @@
 use os
 use io
 use result
-use tally/host as h
+use tallyhost as h
 
 // --- the stated limits ------------------------------------------------------
 //
@@ -177,7 +177,7 @@ fn report(show, cs, ord, n, dt, ord2, nd) {
 }
 
 // THE HOST'S SIX OPERATIONS. They are DEFINED BY THE TARGET -- `D_T`,
-// target-system.md §6.2 -- in `(provides TARGET tally/host …)`:
+// target-system.md §6.2 -- in `(provides TARGET tallyhost …)`:
 //
 //   (h.compile p)      a compiled pattern, of whatever type the host has
 //   (h.hit? re s)      does the pattern match somewhere in s
@@ -186,9 +186,11 @@ fn report(show, cs, ord, n, dt, ord2, nd) {
 //   (h.lines text)     text split at every newline, keeping empty lines
 //   (h.show n)         n in decimal
 //
-// No file declares `tally/host`, which is exactly how a target-provided module
-// looks (modules.md §4). Each host's binding is a LIBRARY FRAGMENT beside this
-// file -- host-go.oro, host-java.oro -- so this is ONE program and the
+// No file declares `tallyhost`, which is exactly how a target-provided module
+// looks (modules.md §4). Each host's binding is a LIBRARY FRAGMENT in the
+// module's own folder beside this file, tallyhost/go.oro and tallyhost/java.oro, a
+// fragment being read only in its module's package (ADR 0184), so this is ONE
+// program and the
 // capability graph picks the binding, exactly as it picks a primitive.
 fn tally(p, text) {
     re = h.compile(p)

@@ -195,6 +195,37 @@ Two declarations.
 - **`year_of`** computes the calendar year of such a count. Same input, same output, no
   effect: `pure`.
 
+The folder is the rule, not a habit. A module's path starts with its package, `clock` here,
+and a fragment is read only inside its package's folder. Put a fragment for a module
+`calendar` in a folder named `dates`:
+
+<!-- file docs/book/code/hosts/dates/go.oro -->
+```go
+provides go calendar {
+    fn seconds() (0..2^62) { host expr "time.Now().Unix()" import "time" }
+}
+```
+
+<!-- file docs/book/code/hosts/when.oro -->
+```go
+use io
+use calendar
+
+export fn main() { io.print_int(calendar.seconds()) }
+```
+
+<!-- gen go docs/book/code/hosts/when.oro -->
+```
+gen: docs/book/code/hosts/when.oro: in main: calendar.seconds is not bound — it is not a parameter, not a definition, and not a primitive on this target
+  `use calendar` matched no file on the search path and this target provides no module calendar either. docs/book/code/hosts/dates/go.oro provides it, but a fragment is read only in its module's package (ADR 0184): move it into calendar/, beside the program or in lib/.
+```
+
+A library says what its own modules are on a host, and no other library's. If any file could
+speak for any module, then a copy of the library left in a folder under the program, or a
+second library that also mentions `io`, would give `io` two meanings, and the program would be
+refused for a file it never named. Between two folders on the search path the nearer one owns
+a package, as it does for a module's file.
+
 A program uses the module by name, like any other:
 
 <!-- file docs/book/code/hosts/year.oro -->

@@ -73,6 +73,20 @@ func IsFragment(text string) bool {
 	return false
 }
 
+// FragmentModules are the modules a fragment's header lines name,
+// `provides T M {`: read off the text, as IsFragment reads it, so a file's
+// package can be judged before it is parsed (ADR 0184).
+func FragmentModules(text string) []string {
+	var out []string
+	for _, line := range strings.Split(text, string(rune(10))) {
+		f := strings.Fields(strings.TrimSpace(line))
+		if len(f) >= 3 && f[0] == "provides" {
+			out = append(out, strings.TrimSuffix(f[2], "{"))
+		}
+	}
+	return out
+}
+
 // ExactFile reports that rel names a file under dir with every segment spelled
 // as the directory spells it. A module path is resolved by the source alone
 // (ADR 0025): on a file system that ignores case, `use Geometry` read

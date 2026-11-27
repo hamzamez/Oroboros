@@ -495,6 +495,16 @@ says a target is the glue of its fragments. So the answer is one sentence:
 The library author never edits `targets/`. Adding a target means adding one file
 to the library. Adding a library means editing nothing.
 
+**A fragment is its package's** (ADR 0184, 2026-11-27). The namespace is a forest of
+module paths, each tree a package, the path's first segment. A file under a root of the
+search path is the node its relative path names, and `provides T M` in it belongs to M
+only where that node lies in M's package: `lib/io/go.oro` provides `io`, `lib/os/go.oro`
+provides `os/host`. Between roots the nearer owns a package (▷), as the module resolver
+takes the first root holding a path. A fragment out of its package is not read, judged by
+its header lines before any parse, and is named where its module is found unbound. Walking
+every root whole had made the layer a function of the disk under the program's directory:
+a copy of `lib/` there glued `io` twice.
+
 ### 8.2 The theorem that comes with it, and it has teeth
 
 Adding a fragment enlarges `P_T`, so by §9 T5 it can only turn *not covered* into

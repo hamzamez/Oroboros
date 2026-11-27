@@ -104,7 +104,8 @@ func TestAnAbsentLayerIsTheIdentity(t *testing.T) {
 func TestALibraryMayProvideANative(t *testing.T) {
 	root := t.TempDir()
 	lib := filepath.Join(root, "lib")
-	writeTarget(t, lib, "words-go",
+	// in its package, std (ADR 0184)
+	writeTarget(t, filepath.Join(lib, "std"), "words-go",
 		"provides go std/words {\n    fn shout(a ∈ String) (String) pure { host expr \"UP(${a})\" }\n}\n")
 
 	// ../lib too: the Go target reads lib/result for its fallible declarations
@@ -121,7 +122,7 @@ func TestALibraryMayProvideANative(t *testing.T) {
 		t.Errorf("shout is %q, want the library's declaration", p.Form)
 	}
 	// A `provides` for a DIFFERENT target must not leak into this one.
-	writeTarget(t, lib, "words-js",
+	writeTarget(t, filepath.Join(lib, "std"), "words-js",
 		"provides js std/words {\n    fn shout(a ∈ String) (String) pure { host expr \"JS(${a})\" }\n}\n")
 	tg2, err := LoadTargetLayers("go", []string{"../targets"}, []string{lib, "../lib"})
 	if err != nil {

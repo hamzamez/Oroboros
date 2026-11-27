@@ -1,6 +1,6 @@
 // tally's six operations on Go -- `D_T`, target-system.md §6.2.
 //
-// `(provides go tally/host …)` is the ambient view of the theory `tally/host` on
+// `(provides go tallyhost …)` is the ambient view of the theory `tallyhost` on
 // the Go target: no file declares that module, so these definitions ARE it. They
 // are ordinary Oroboros, δ unfolds them, and every host call below reaches the
 // host through a line gauntlet/stdlib/survey.go wrote.
@@ -17,7 +17,7 @@
 // through `go.text`, the decode d, which is the identity on the valid UTF-8 they
 // hold. The core stays portable, and a stray byte in a log becomes U+FFFD here
 // rather than a value outside Σ* inside it.
-provides go tally/host {
+provides go tallyhost {
     use go/regexp as re
     use go/regexp/Regexp as rx
     use go/strings as str

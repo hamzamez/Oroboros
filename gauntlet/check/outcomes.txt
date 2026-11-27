@@ -1376,34 +1376,34 @@
 == examples/table/sieve.oro windows refused
    gen: examples/table/sieve.oro: in count_primes: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
-== examples/tally/host-go.oro go refused
-   gen: examples/tally/host-go.oro is a target fragment — it declares provides … and nothing else, so there is no program here to build
-== examples/tally/host-go.oro js refused
-   gen: examples/tally/host-go.oro is a target fragment — it declares provides … and nothing else, so there is no program here to build
-== examples/tally/host-go.oro java refused
-   gen: examples/tally/host-go.oro is a target fragment — it declares provides … and nothing else, so there is no program here to build
-== examples/tally/host-go.oro windows refused
-   gen: examples/tally/host-go.oro is a target fragment — it declares provides … and nothing else, so there is no program here to build
-== examples/tally/host-java.oro go refused
-   gen: examples/tally/host-java.oro is a target fragment — it declares provides … and nothing else, so there is no program here to build
-== examples/tally/host-java.oro js refused
-   gen: examples/tally/host-java.oro is a target fragment — it declares provides … and nothing else, so there is no program here to build
-== examples/tally/host-java.oro java refused
-   gen: examples/tally/host-java.oro is a target fragment — it declares provides … and nothing else, so there is no program here to build
-== examples/tally/host-java.oro windows refused
-   gen: examples/tally/host-java.oro is a target fragment — it declares provides … and nothing else, so there is no program here to build
 == examples/tally/tally.oro go refused
-   gen: examples/tally/tally.oro: in `tally/host`.capture: `go/regexp/Regexp`.FindStringSubmatch is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/tally/tally.oro: in tallyhost.capture: `go/regexp/Regexp`.FindStringSubmatch is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/regexp/Regexp` matched no file on the search path and this target provides no module go/regexp/Regexp either, so every name from it is unbound. Check the path.
 == examples/tally/tally.oro js refused
-   gen: examples/tally/tally.oro: in tally: `tally/host`.show is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use tally/host` matched no file on the search path and this target provides no module tally/host either, so every name from it is unbound. Check the path.
+   gen: examples/tally/tally.oro: in tally: tallyhost.show is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use tallyhost` matched no file on the search path and this target provides no module tallyhost either, so every name from it is unbound. Check the path.
 == examples/tally/tally.oro java refused
-   gen: examples/tally/tally.oro: in `tally/host`.capture: `java/java/util/regex/Matcher`.find is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/tally/tally.oro: in tallyhost.capture: `java/java/util/regex/Matcher`.find is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java/java/util/regex/Matcher` matched no file on the search path and this target provides no module java/java/util/regex/Matcher either, so every name from it is unbound. Check the path.
 == examples/tally/tally.oro windows refused
-   gen: examples/tally/tally.oro: in tally: `tally/host`.show is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use tally/host` matched no file on the search path and this target provides no module tally/host either, so every name from it is unbound. Check the path.
+   gen: examples/tally/tally.oro: in tally: tallyhost.show is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use tallyhost` matched no file on the search path and this target provides no module tallyhost either, so every name from it is unbound. Check the path.
+== examples/tally/tallyhost/go.oro go refused
+   gen: examples\tally\tallyhost\go.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== examples/tally/tallyhost/go.oro js refused
+   gen: examples/tally/tallyhost/go.oro is a target fragment — it declares provides … and nothing else, so there is no program here to build
+== examples/tally/tallyhost/go.oro java refused
+   gen: examples\tally\tallyhost\java.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== examples/tally/tallyhost/go.oro windows refused
+   gen: examples/tally/tallyhost/go.oro is a target fragment — it declares provides … and nothing else, so there is no program here to build
+== examples/tally/tallyhost/java.oro go refused
+   gen: examples\tally\tallyhost\go.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== examples/tally/tallyhost/java.oro js refused
+   gen: examples/tally/tallyhost/java.oro is a target fragment — it declares provides … and nothing else, so there is no program here to build
+== examples/tally/tallyhost/java.oro java refused
+   gen: examples\tally\tallyhost\java.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== examples/tally/tallyhost/java.oro windows refused
+   gen: examples/tally/tallyhost/java.oro is a target fragment — it declares provides … and nothing else, so there is no program here to build
 == examples/trp/dialogs.oro go refused
    gen: examples/trp/dialogs.oro: in open_with: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.

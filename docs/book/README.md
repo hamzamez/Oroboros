@@ -23,7 +23,7 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | | **I. How a program is reduced** | | |
 | 2 | [`fn`](02-fn.md) | β; reduction is compilation | J; 68 blocks checked 2026-11-23 |
 | 3 | [Definitions](03-def.md) | δ; a name is an abbreviation | J; 85 blocks checked 2026-11-23 |
-| 4 | [Modules](04-modules.md) | where a name lives; the target can supply it | J; 72 blocks checked 2026-11-24 |
+| 4 | [Modules](04-modules.md) | where a name lives; the target can supply it | J; 72 blocks checked 2026-11-27 |
 | 5 | [Choice](05-choice.md) | `Bool`, `if`, guards; a known condition keeps one branch | J; 54 blocks checked 2026-11-23 |
 | 6 | [Effects](06-effects.md) | what β may not drop, copy or move; a statement is a binding nobody reads | J; 40 blocks checked 2026-11-23 |
 | | **II. What a program computes with** | | |
@@ -40,7 +40,7 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | 16 | [Failures](16-failures.md) | `Result`, `try`, `expect`, `relevant` | J; 44 blocks checked 2026-11-23 |
 | | **IV. Claims and hosts** | | |
 | 17 | [Claims](17-claims.md) | how a header's sets are proven: intervals, zones, facts, obligations | J; 114 blocks checked 2026-11-27 |
-| 18 | [Targets](18-targets.md) | host modules, writing a declaration, a function the host calls, portability computed | J; 39 blocks checked 2026-11-25 |
+| 18 | [Targets](18-targets.md) | host modules, writing a declaration, a function the host calls, portability computed | J; 44 blocks checked 2026-11-27 |
 | 19 | [Calling C](19-c.md) | a C function by its prototype; structs are records; a function Windows calls during a call; a window procedure; your own export as a C function | J; 70 blocks checked 2026-11-25 |
 | 20 | [A whole program](20-whole.md) | one real program read line by line | J; 24 blocks checked 2026-11-27 |
 

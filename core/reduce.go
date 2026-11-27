@@ -177,6 +177,9 @@ type Env struct {
 
 	// unresolvedPaths carries Program.Unresolved through to diagnostics.
 	unresolvedPaths map[string]bool
+	// Misplaced are the fragments of a module found out of its package (ADR
+	// 0184), by module, for the diagnostic of a path found unbound.
+	Misplaced map[string][]string
 
 	// TYPES ARE STATIC VALUES (spec/typevalues.md, ADR 0063). Sets are the names
 	// that denote a set: scope accepts one, β substitutes it, and a residual
@@ -4579,6 +4582,16 @@ func (e *Env) importHint(name string) string {
 		return fmt.Sprintf("\n  `use %s` matched no file on the search path; the block `module %s { … }` "+
 			"of %s.oro is the module %s, a child of its file (ADR 0166): write `use %s`.",
 			path, path, child[:len(child)-len(path)-1], child, child)
+	}
+	if fs := e.Misplaced[path]; len(fs) > 0 {
+		pkg := path
+		if i := strings.Index(path, "/"); i >= 0 {
+			pkg = path[:i]
+		}
+		return fmt.Sprintf("\n  `use %s` matched no file on the search path and this target "+
+			"provides no module %s either. %s provides it, but a fragment is read only in its "+
+			"module's package (ADR 0184): move it into %s/, beside the program or in lib/.",
+			path, path, strings.Join(fs, ", "), pkg)
 	}
 	return fmt.Sprintf("\n  `use %s` matched no file on the search path and this target "+
 		"provides no module %s either, so every name from it is unbound. Check the path.",

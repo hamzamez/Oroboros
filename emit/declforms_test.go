@@ -662,3 +662,45 @@ func TestALibraryFileReachedByTwoRootsIsReadOnce(t *testing.T) {
 		}
 	}
 }
+
+// A FRAGMENT IS ITS PACKAGE'S (ADR 0184). A fragment `provides T M` is read
+// only where its file lies in M's package tree under its root, and the nearer
+// root owns a package. A copy of the library beside a program, under another
+// package, is no fragment of io; a program's own m/ overrides the library's m
+// instead of gluing with it; and a fragment out of its package is named where
+// its module is unbound. THE PLANTED FAULT: every fragment read wherever it
+// lies, which glues m twice ("declared twice", the plan's item 3′).
+func TestAFragmentIsItsPackages(t *testing.T) {
+	root := t.TempDir()
+	targets, lib, prog := filepath.Join(root, "targets"), filepath.Join(root, "lib"), filepath.Join(root, "prog")
+	writeTarget(t, filepath.Join(targets, "x"), "a", `backend go`)
+	frag := "provides x m {\n    fn f(a ∈ Int) (Int) pure { host expr \"F(${a})\" }\n}"
+	writeTarget(t, filepath.Join(lib, "m"), "x", frag)
+	// a copy of lib under the program's directory: package `copy`
+	writeTarget(t, filepath.Join(prog, "copy", "lib", "m"), "x", frag)
+	tg, err := LoadTargetLayers("x", []string{targets}, []string{prog, lib})
+	if err != nil {
+		t.Fatalf("a copy of lib beside the program is no fragment of m: %v", err)
+	}
+	if p, ok := tg.Prims["m.f"]; !ok || !strings.Contains(p.Form, "F(") {
+		t.Errorf("m.f should be the library's: %+v", tg.Prims["m.f"])
+	}
+	if fs := tg.Misplaced["m"]; len(fs) != 1 || !strings.Contains(fs[0], "copy/lib/m/x.oro") {
+		t.Errorf("the copy should be recorded as out of its package: %v", tg.Misplaced)
+	}
+	PlantFragmentAnyPackage = true
+	_, err = LoadTargetLayers("x", []string{targets}, []string{prog, lib})
+	PlantFragmentAnyPackage = false
+	if err == nil || !strings.Contains(err.Error(), "twice") {
+		t.Errorf("every fragment read wherever it lies: want m.f declared twice, got %v", err)
+	}
+	// the program's own m/ is nearer, and owns the package
+	writeTarget(t, filepath.Join(prog, "m"), "x", "provides x m {\n    fn f(a ∈ Int) (Int) pure { host expr \"G(${a})\" }\n}")
+	tg, err = LoadTargetLayers("x", []string{targets}, []string{prog, lib})
+	if err != nil {
+		t.Fatalf("the program's own m overrides the library's: %v", err)
+	}
+	if p := tg.Prims["m.f"]; !strings.Contains(p.Form, "G(") {
+		t.Errorf("m.f should be the program's own, the nearer root's: %q", p.Form)
+	}
+}

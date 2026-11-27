@@ -5,7 +5,7 @@
 //   cp GEN/java/util/regex.oro TG/java/regex-gen.oro
 //   cp GEN/java/lang.oro       TG/java/lang-gen.oro
 //   go run ./cmd/build -target=java -targets "TG;targets" -o tally examples/tally/tally.oro
-provides java tally/host {
+provides java tallyhost {
     use java/java/util/regex/Pattern as pt
     use java/java/util/regex/Matcher as mt
     use java/java/lang/String as js

@@ -660,7 +660,7 @@ func acceptance() map[string]accept {
 	const optText, optPat = "ab\nb\n", `(a)?b`
 	tallyOn := func(host, target, binding string, files map[string]string) []accept {
 		// ONE PROGRAM, TWO HOSTS. `tally.oro` is the entry on both; the host's six
-		// operations are a `(provides TARGET tally/host …)` fragment beside it,
+		// operations are a `(provides TARGET tallyhost …)` fragment in tallyhost/ beside it,
 		// which is `D_T` (target-system.md §6.2, dt-2026-09-16).
 		srcs := []string{"examples/tally/tally.oro", "examples/tally/" + binding}
 		return []accept{
@@ -671,10 +671,10 @@ func acceptance() map[string]accept {
 				args:   []string{optPat, "{proj}/opt.txt"}, want: tallyReference(optText, optPat)},
 		}
 	}
-	goTally := tallyOn("go", "go", "host-go.oro", map[string]string{
+	goTally := tallyOn("go", "go", "tallyhost/go.oro", map[string]string{
 		"tg/go/regexp-gen.oro": "regexp.oro", "tg/go/strings-gen.oro": "strings.oro",
 		"tg/go/strconv-gen.oro": "strconv.oro"})
-	jvmTally := tallyOn("jvm", "java", "host-java.oro", map[string]string{
+	jvmTally := tallyOn("jvm", "java", "tallyhost/java.oro", map[string]string{
 		"tg/java/regex-gen.oro": "java/util/regex.oro", "tg/java/lang-gen.oro": "java/lang.oro"})
 	return map[string]accept{
 		"tally-go":            goTally[0],
@@ -874,12 +874,23 @@ func TestAcceptanceProgramsRun(t *testing.T) {
 			if len(srcs) == 0 {
 				srcs = []string{"gauntlet/stdlib/acceptance/" + name + ".oro"}
 			}
+			// each source at its place relative to the entry's directory: a
+			// fragment is read only in its module's package (ADR 0184), so tally's
+			// tallyhost/go.oro stays under tallyhost/
 			for _, s := range srcs {
 				b, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(s)))
 				if err != nil {
 					t.Fatal(err)
 				}
-				if err := os.WriteFile(filepath.Join(proj, filepath.Base(s)), b, 0o644); err != nil {
+				rel, err := filepath.Rel(filepath.Dir(filepath.FromSlash(srcs[0])), filepath.FromSlash(s))
+				if err != nil {
+					t.Fatal(err)
+				}
+				dst := filepath.Join(proj, rel)
+				if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(dst, b, 0o644); err != nil {
 					t.Fatal(err)
 				}
 			}

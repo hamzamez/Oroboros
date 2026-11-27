@@ -5021,3 +5021,61 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `gauntlet/differential/cases/big-stein.oro windows`
 - emitted text changed — `gauntlet/differential/cases/nulfree.oro windows`
 - emitted text changed — `gauntlet/differential/cases/utf8-widths.oro windows`
+
+## 2026-11-27 — on 0c693bcb, with uncommitted changes
+
+**Reason:** ADR 0184: a fragment is its package's; tally's host module moved to examples/tally/host/ (its two fragment files' refusals renamed); emitted code unchanged (fragments-2026-11-27)
+
+884 runs: 621 emitted, 263 refused; 14274 of 14328 integer operations bounded, 1856 of 2159 loops proven. compiler pass, differential pass, tooling pass.
+
+20 change(s):
+
+- source removed — `examples/tally/host-go.oro go`
+- source removed — `examples/tally/host-go.oro java`
+- source removed — `examples/tally/host-go.oro js`
+- source removed — `examples/tally/host-go.oro windows`
+- source removed — `examples/tally/host-java.oro go`
+- source removed — `examples/tally/host-java.oro java`
+- source removed — `examples/tally/host-java.oro js`
+- source removed — `examples/tally/host-java.oro windows`
+- new source — `examples/tally/host/go.oro go`
+- new source — `examples/tally/host/go.oro java`
+- new source — `examples/tally/host/go.oro js`
+- new source — `examples/tally/host/go.oro windows`
+- new source — `examples/tally/host/java.oro go`
+- new source — `examples/tally/host/java.oro java`
+- new source — `examples/tally/host/java.oro js`
+- new source — `examples/tally/host/java.oro windows`
+- compiler output changed — `examples/tally/tally.oro go`
+- compiler output changed — `examples/tally/tally.oro java`
+- compiler output changed — `examples/tally/tally.oro js`
+- compiler output changed — `examples/tally/tally.oro windows`
+
+## 2026-11-27 — on 0c693bcb, with uncommitted changes
+
+**Reason:** ADR 0184: a fragment is its package's; tally's host module moved to examples/tally/tallyhost/ (its fragment files' refusals renamed, its own refusal naming tallyhost); emitted code unchanged (fragments-2026-11-27)
+
+884 runs: 621 emitted, 263 refused; 14274 of 14328 integer operations bounded, 1856 of 2159 loops proven. compiler pass, differential pass, tooling pass.
+
+20 change(s):
+
+- source removed — `examples/tally/host/go.oro go`
+- source removed — `examples/tally/host/go.oro java`
+- source removed — `examples/tally/host/go.oro js`
+- source removed — `examples/tally/host/go.oro windows`
+- source removed — `examples/tally/host/java.oro go`
+- source removed — `examples/tally/host/java.oro java`
+- source removed — `examples/tally/host/java.oro js`
+- source removed — `examples/tally/host/java.oro windows`
+- compiler output changed — `examples/tally/tally.oro go`
+- compiler output changed — `examples/tally/tally.oro java`
+- compiler output changed — `examples/tally/tally.oro js`
+- compiler output changed — `examples/tally/tally.oro windows`
+- new source — `examples/tally/tallyhost/go.oro go`
+- new source — `examples/tally/tallyhost/go.oro java`
+- new source — `examples/tally/tallyhost/go.oro js`
+- new source — `examples/tally/tallyhost/go.oro windows`
+- new source — `examples/tally/tallyhost/java.oro go`
+- new source — `examples/tally/tallyhost/java.oro java`
+- new source — `examples/tally/tallyhost/java.oro js`
+- new source — `examples/tally/tallyhost/java.oro windows`

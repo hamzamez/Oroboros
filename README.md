@@ -188,8 +188,10 @@ characteristic function ([member](gauntlet/results/member-2026-11-24.md)).
    [disjuncts](gauntlet/results/disjuncts-2026-11-27.md)): a condition that can hold two ways is
    now read as either way, and a loop's stated invariant is used wherever the loop runs, which
    gives the twelve programs that had leaned on the misreading real proofs.
-3′. **A program kept outside the project that uses two of its libraries**, added 2026-11-26: it
-   fails to load, where the same file inside the project compiles.
+3′. **A program kept outside the project that uses two of its libraries**, added 2026-11-26,
+   **done** (2026-11-27, [fragments](gauntlet/results/fragments-2026-11-27.md)): a copy of the
+   libraries in a folder below the program was read as a second library; now a library's file is
+   read only for its own modules.
 4. **`^` at run time**, not only on constants, its range known to the compiler.
 5. **`==` on every kind of value but functions**: strings, tables, records, variants, `Bool`, each
    by how the kind is built.

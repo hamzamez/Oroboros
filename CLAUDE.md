@@ -129,10 +129,12 @@ instance~~ done (ADR 0182, [mod](gauntlet/results/mod-2026-11-26.md)), then the 
 term ([templates-research.md](docs/templates-research.md): 38 in five classes, each decided by the
 algebra; ~~a checked form found by spelling a term, Go's five~~ done,
 [templates](gauntlet/results/templates-2026-11-26.md); JavaScript's, the traps and fits, the derived
-operations, the coercions, the decode and the recognizer next); 3′. **a program outside the repository using two library modules** (hamza, 2026-11-26: "put
-the separate task in the plan"; found by rankrange-2026-11-26, at 79c85ee5 too): `use io` and `use
-sort` from a source outside every repository, the working directory the repository's root, fails
-"io.print-line is declared twice", the same file inside it compiles; 4. **`^` an IR operation**, the monoid homomorphism ℕ → (ℤ, ·), `where n >= 0`, its interval
+operations, the coercions, the decode and the recognizer next); 3′. ~~**a program outside the
+repository using two library modules**~~ done (ADR 0184, [fragments](gauntlet/results/fragments-2026-11-27.md)):
+the cause a copy of `lib/` under the program's directory, every root walked whole for fragments;
+a fragment `provides T M` is read only in M's package (its path's first segment) under its root,
+the nearer root owning a package, a misplaced one named where its module is unbound; tally's host
+module moved to `examples/tally/tallyhost/`; 4. **`^` an IR operation**, the monoid homomorphism ℕ → (ℤ, ·), `where n >= 0`, its interval
 rule; 5. **equality the diagonal**, derived for every first-order sort, refused on functions; 6.
 chapters 5–7 up to date, every limit the book states citing its decision; 7. the run table, binary
 search, the plan in force's items 5 and 6. **The plan before it**, assessment-2026-11-24b §5, done. **How the next item is chosen** (hamza, 2026-11-24: "I suggest the plan to continue,
@@ -574,6 +576,9 @@ invariant assumed at its loop's head, so the 12 programs that leaned on the misr
 Go's `os/wc`) are proven by their stated invariants.
 
 **Owed from finished steps** (each named in its result document):
+- fragments (ADR 0184): the library layer read from the program's packages alone, so the walk touches
+  only their folders (41 s for a program in a folder holding seven worktrees); the target is read once
+  through `Library()` before the program, so it needs the layer built lazily or the `use` closure first;
 - disjuncts (ADR 0183): a region the decision proves dead printed as `unreachable`, not as its code with
   ⊥ facts (a `long` and a cast on the JVM, no flags on LLVM); a `-timing` judgement of its compile time
   (1.08–1.39× serial on the programs measured);
@@ -1204,6 +1209,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | `mod` is the language's definition over `%`, a mod m = r + m·[r < 0], applied on the IR after the decision and fusion read it, per instance: the remainder alone where the dividend is proven ≥ 0; a stating target's realization with `%`'s alternatives on ℕ; `floorMod` measured no faster | [0182](docs/decisions/0182-mod-is-the-languages-definition-over-rem.md) |
 | A function parameter's set is an arrow, `c ∈ fn(u ∈ S, …) (R) pure`, its codomain the `where` sentence ∀ ū ∈ S̄ : c(ū) ∈ R; a pure arrow's parameter is a function symbol of the logic, congruence over every arity, a ∀ over its arguments instantiated at the sequent's argument terms, a let of its application a ground equation; a call owes its argument's purity (no captured cell written, no effect) | [0178](docs/decisions/0178-a-function-parameters-set-is-an-arrow-and-a-pure-one-is-a-symbol-of-the-logic.md) |
 | An arm's value is its yield; a condition c ? A : B is refined as the join of (c ∧ A) and (¬c ∧ B), α preserving joins, a disjunct empty by its form free, a guard's difference a zone entry on the arm; an arm refines again by each enclosing lossy condition (Granger's local decreasing iteration); a proven invariant's linear conjuncts assumed at its loop's head; an `ensure`'s affine term read; a proven ascription in S ∩ U converts its operand | [0183](docs/decisions/0183-a-condition-is-refined-as-the-join-of-its-disjuncts.md) |
+| A fragment is its package's: `provides T M` is read only from a file in M's package (the path's first segment) under its root, judged on its path and header lines before any parse; the nearest root with a fragment of a package owns it (▷); a misplaced fragment is named where its module is unbound | [0184](docs/decisions/0184-a-fragment-is-its-packages.md) |
 
 ## Build commands
 

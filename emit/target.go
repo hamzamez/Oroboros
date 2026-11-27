@@ -207,6 +207,10 @@ type Target struct {
 	Name  string
 	Types map[string]string // our type name -> the target's spelling
 
+	// Misplaced are the fragments found out of their module's package (ADR
+	// 0184), by the module they provide: not read, named where it is unbound.
+	Misplaced map[string][]string
+
 	// Implements is the SUBSUMPTION relation this host declares: which concrete
 	// types it accepts where an interface is wanted. Keyed by the concrete type,
 	// the value being every interface it satisfies, closed transitively at load.
@@ -1126,9 +1130,24 @@ func loadFragment(path string) (*Target, error) {
 // It is the LOWEST layer. A `provides` is a library's opinion about a host; the
 // target's own files are the authority on that host, so if both name the same
 // thing the target wins — which is `▷` with the library on the right.
+//
+// A FRAGMENT IS ITS PACKAGE'S (ADR 0184). The namespace is a forest of module
+// paths (ADR 0025, 0166), each tree a package, the path's first segment; a
+// file under a root r is the node of its path relative to r. A fragment
+// `provides T M` belongs to M only where its file lies in M's package tree:
+// `lib/io/go.oro` provides io, `lib/os/go.oro` os/host. A library may say what
+// its own modules are on a host, and no other's. And between roots the
+// nearer owns a package (▷, as the module resolver takes the first root that
+// has a path). Walking each root whole and reading every fragment made the
+// layer a function of the disk under the program's directory, not of the
+// program: a copy of lib/ beside a source glued io twice, "io.print-line is
+// declared twice" (templates-2026-11-26, the plan's item 3′). A fragment out
+// of its package is not read, before it is parsed, and is named where its
+// module is then found unbound (Misplaced).
 func loadProvides(name string, libDirs []string) (*Target, []string, error) {
 	out := &Target{Name: name, Types: map[string]string{}, Prims: map[string]Prim{}}
 	var from []string
+	owner := map[string]int{} // a package's root, the nearest with a fragment of it
 	// A FILE IS READ ONCE, HOWEVER MANY ROOTS REACH IT. The search path is a list
 	// of module roots, and two may overlap: a driver puts the entry's own
 	// directory first and `-path lib` after it, so an entry in lib/ gives
@@ -1138,7 +1157,7 @@ func loadProvides(name string, libDirs []string) (*Target, []string, error) {
 	// declares every name twice: lib/result.oro compiled alone was refused with
 	// "io.print-line is declared twice" (jmsg-2026-10-20 §5).
 	seen := map[string]bool{}
-	for _, d := range libDirs {
+	for di, d := range libDirs {
 		if d == "" {
 			continue
 		}
@@ -1153,7 +1172,6 @@ func loadProvides(name string, libDirs []string) (*Target, []string, error) {
 			if seen[key] {
 				return nil
 			}
-			seen[key] = true
 			// A FILE THAT CANNOT BE READ, OR A FRAGMENT THAT DOES NOT PARSE, IS
 			// REFUSED BY NAME. Both used to be skipped — "the loader's problem, not
 			// ours" — but the module loader never reads a `provides`, so nobody
@@ -1169,6 +1187,22 @@ func loadProvides(name string, libDirs []string) (*Target, []string, error) {
 			if !core.IsFragment(string(src)) {
 				return nil
 			}
+			// ITS PACKAGE, read off its header lines before any parse: a file out
+			// of the package of every module it provides is no fragment of them
+			pkg := filePackage(d, fp)
+			mine := false
+			for _, m := range core.FragmentModules(string(src)) {
+				switch {
+				case PlantFragmentAnyPackage || modulePackage(m) == pkg:
+					mine = true
+				default:
+					out.notePlaced(m, fp)
+				}
+			}
+			if !mine {
+				return nil
+			}
+			seen[key] = true
 			if PlantFragment != nil {
 				src = []byte(PlantFragment(filepath.ToSlash(fp), string(src)))
 			}
@@ -1187,6 +1221,16 @@ func loadProvides(name string, libDirs []string) (*Target, []string, error) {
 					continue
 				}
 				mod := t.Kids[2].Name
+				if !PlantFragmentAnyPackage {
+					if modulePackage(mod) != pkg {
+						continue // another package's module: named by notePlaced
+					}
+					// the nearer root owns the package
+					if r, ok := owner[modulePackage(mod)]; ok && r != di {
+						continue
+					}
+					owner[modulePackage(mod)] = di
+				}
 				// A DECLARATION THAT DOES NOT LOAD IS AN ERROR HERE TOO. Both used to
 				// vanish: anything but a `prim` was skipped and a declaration that
 				// failed ended the file's walk in silence, so a library's native fast
@@ -1205,10 +1249,49 @@ func loadProvides(name string, libDirs []string) (*Target, []string, error) {
 		}
 	}
 	if len(out.Prims) == 0 && len(out.Defs) == 0 {
+		if len(out.Misplaced) > 0 {
+			return &Target{Name: name, Types: map[string]string{}, Prims: map[string]Prim{},
+				Misplaced: out.Misplaced}, nil, nil
+		}
 		return nil, nil, nil
 	}
 	return out, from, nil
 }
+
+// filePackage is the package of the node a file is under its root: its
+// path's first segment, a top-level file's name without `.oro`.
+func filePackage(root, fp string) string {
+	rel, err := filepath.Rel(root, fp)
+	if err != nil {
+		return ""
+	}
+	rel = filepath.ToSlash(rel)
+	if i := strings.Index(rel, "/"); i >= 0 {
+		return rel[:i]
+	}
+	return strings.TrimSuffix(rel, ".oro")
+}
+
+// modulePackage is a module path's package, its first segment.
+func modulePackage(m string) string {
+	if i := strings.Index(m, "/"); i >= 0 {
+		return m[:i]
+	}
+	return m
+}
+
+// notePlaced records a fragment of module m found out of its package, in
+// file fp: not read, and named if m is found unbound.
+func (tg *Target) notePlaced(m, fp string) {
+	if tg.Misplaced == nil {
+		tg.Misplaced = map[string][]string{}
+	}
+	tg.Misplaced[m] = append(tg.Misplaced[m], filepath.ToSlash(fp))
+}
+
+// PlantFragmentAnyPackage reads a fragment wherever it lies, as before: a copy
+// of lib/ beside a source glues io twice (TestAFragmentIsItsPackages).
+var PlantFragmentAnyPackage bool
 
 // SearchPath is the layer chain a driver hands LoadTargetLayers — target-system.md
 // §7.2, and deliberately the same shape a module search path has. NEAREST FIRST:
@@ -1302,6 +1385,7 @@ func LoadTargetLayers(name string, dirs []string, libDirs ...[]string) (*Target,
 			}
 		}
 	}
+	misplaced := map[string][]string{}
 	for _, pn := range provNames {
 		for _, lds := range libDirs {
 			lib, _, err := loadProvides(pn, lds)
@@ -1312,12 +1396,26 @@ func LoadTargetLayers(name string, dirs []string, libDirs ...[]string) (*Target,
 				continue
 			}
 			lib.Name = name
+			for m, fs := range lib.Misplaced {
+				misplaced[m] = append(misplaced[m], fs...)
+			}
+			if len(lib.Prims) == 0 && len(lib.Defs) == 0 {
+				continue
+			}
 			if out == nil {
 				out = lib
 				continue
 			}
 			if err := out.combine(lib, "a library's `provides "+pn+" … { … }`", override); err != nil {
 				return nil, err
+			}
+		}
+	}
+	if out != nil {
+		out.Misplaced = nil
+		for m, fs := range misplaced {
+			for _, f := range fs {
+				out.notePlaced(m, f)
 			}
 		}
 	}
@@ -4058,6 +4156,7 @@ func (tg *Target) Env(p *core.Program) (*core.Env, error) {
 		return nil, err
 	}
 	e.SetUnresolved(p.Unresolved)
+	e.Misplaced = tg.Misplaced
 	// A SEGMENT AT A C CALL (ADR 0132): the variant the reducer takes.
 	for _, sv := range tg.Segments {
 		if e.Segments == nil {

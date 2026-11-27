@@ -1,0 +1,4 @@
+use io
+use calendar
+
+export fn main() { io.print_int(calendar.seconds()) }

@@ -17,6 +17,7 @@ func checkedProducts(a, b string) string {
 
 // A CHECKED FORM FOUND BY SPELLING IS A TERM (templates-research §3, ADR 0089):
 // Go's checked operations are terms over its wrapping operations (lang.oro),
+// JavaScript's over its rounded results and χ_W (terms.oro, Lemma S),
 // inlined where the decision traps, and each agrees with ℤ in the word and
 // traps outside it. (−1)·(−2⁶³) is 2⁶³: every target traps, where Go's template
 // `t/a != b` printed −2⁶³ (Go's −2⁶³ / −1 is −2⁶³). THE PLANTED FAULT: the term
@@ -52,10 +53,14 @@ func TestACheckedFormIsATerm(t *testing.T) {
 	if out, _, err := runChecked(t, checkedProgram("3", "p * p", 5, "p"), "go"); err != nil || out != "1853020188851841" {
 		t.Errorf("3^32 on go under -checked: %q, %v; want 1853020188851841", out, err)
 	}
+	// on Go and JavaScript, whose checked forms are each a term (lang.oro,
+	// terms.oro: on JavaScript over fl(a · b) and χ_W, Lemma S)
 	ir.PlantSpelledTermUnread = true
-	_, _, err := runChecked(t, checkedProducts("-1", "9223372036854775807"), "go")
-	ir.PlantSpelledTermUnread = false
-	if err == nil {
-		t.Error("the term left a template: the printer has none, and should refuse the program")
+	defer func() { ir.PlantSpelledTermUnread = false }()
+	for _, c := range []struct{ target, a, b string }{
+		{"go", "-1", "9223372036854775807"}, {"js", "4294967296", "2147483648"}} {
+		if _, _, err := runChecked(t, checkedProducts(c.a, c.b), c.target); err == nil {
+			t.Errorf("%s: the term left a template: the printer has none, and should refuse the program", c.target)
+		}
 	}
 }

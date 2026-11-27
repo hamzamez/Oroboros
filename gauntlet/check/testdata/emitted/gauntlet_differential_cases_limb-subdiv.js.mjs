@@ -60,7 +60,13 @@ export function genRun(v0) {
 		continue;
 	}
 	v102 = v107;
-	const v153 = (((t) => Number.isSafeInteger(t) ? t : (() => { throw new RangeError("int overflow"); })())(v0 + 1));
-	return (((v0 < 0) ? 0 : ((v0 >= v102.length) ? 0 : v102[v0])) + (((v153 < 0) ? 0 : ((v153 >= v102.length) ? 0 : v102[v153])) * 100000000));
+	const v155 = ((v0) + (1));
+	let v157;
+	if ((Number.isSafeInteger(v155))) {
+		v157 = (v155);
+	} else {
+		throw new RangeError("int overflow");
+	}
+	return (((v0 < 0) ? 0 : ((v0 >= v102.length) ? 0 : v102[v0])) + (((v157 < 0) ? 0 : ((v157 >= v102.length) ? 0 : v102[v157])) * 100000000));
 }
 

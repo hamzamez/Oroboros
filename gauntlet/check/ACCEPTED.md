@@ -5079,3 +5079,15 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/tally/tallyhost/java.oro java`
 - new source — `examples/tally/tallyhost/java.oro js`
 - new source — `examples/tally/tallyhost/java.oro windows`
+
+## 2026-11-27 — on 031dd369, with uncommitted changes
+
+**Reason:** JavaScript's checked forms are terms by Lemma S (jschecked-2026-11-27): the two -checked differential cases on JavaScript print the host's operation, Number.isSafeInteger and the throw where they printed a closure; +2 operations proven after the interpretation
+
+884 runs: 621 emitted, 263 refused; 14276 of 14328 integer operations bounded, 1856 of 2159 loops proven. compiler pass, differential pass, tooling pass.
+
+3 change(s):
+
+- emitted text changed — `gauntlet/differential/cases/limb-subdiv.oro js`
+- emitted text changed — `gauntlet/differential/cases/shift-div.oro js`
+- compiler output changed — `gauntlet/differential/cases/shift-div.oro js`

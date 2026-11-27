@@ -18,6 +18,44 @@ module lang {
         if js.big_is_zero(js.big_shr(js.big_abs(x), k)) { x } else { js.bignum_overflow() }
     }
 
+    // THE CHECKED FORMS (-checked, ADR 0019; the book's finding 93). LEMMA S:
+    // for a, b ∈ W = ±(2⁵³−1) and ∘ one of + − ×, t = fl(a ∘ b) is in W iff
+    // a ∘ b is, and then t = a ∘ b: if |a ∘ b| < 2⁵³ the integer is a double
+    // and t is exact; if not, rounding is monotone and 2⁵³ is a double, so
+    // |t| ≥ 2⁵³. So f_c(a, b) = word(t) where χ_W(t), ⊥ elsewhere, the host's
+    // own rounded result deciding, and each operand used where it stands.
+    fn add_exact(a ∈ Int, b ∈ Int) (Int) {
+        t = js.fadd(js.fint(a), js.fint(b))
+        if js.safe(t) { js.word_of(t) } else { js.int_overflow() }
+    }
+
+    fn sub_exact(a ∈ Int, b ∈ Int) (Int) {
+        t = js.fsub(js.fint(a), js.fint(b))
+        if js.safe(t) { js.word_of(t) } else { js.int_overflow() }
+    }
+
+    fn mul_exact(a ∈ Int, b ∈ Int) (Int) {
+        t = js.fmul(js.fint(a), js.fint(b))
+        if js.safe(t) { js.word_of(t) } else { js.int_overflow() }
+    }
+
+    // ~a = −a − 1: −a is in W with a, and the subtraction leaves it only at
+    // a = 2⁵³ − 1, decided by Lemma S
+    fn not_exact(a ∈ Int) (Int) {
+        t = js.fsub(js.fint(0 - a), js.fint(1))
+        if js.safe(t) { js.word_of(t) } else { js.int_overflow() }
+    }
+
+    // a·2ᵇ is exact in doubles where it is finite, a power of two scaling
+    // exactly, so it is in W iff the result is safe; past b = 1023, 2ᵇ is
+    // Infinity and 0 · Infinity NaN, where ℤ's answer is 0, so 0 first
+    fn shl_exact(a ∈ Int, b ∈ Int) (Int) where b >= 0 {
+        if a == 0 { 0 } else {
+            t = js.fmul(js.fint(a), js.pow2(b))
+            if js.safe(t) { js.word_of(t) } else { js.int_overflow() }
+        }
+    }
+
     // THE CARRY CHECK, trap_if(c) = 0 restricted to c = 0
     fn trap_if(c ∈ Int) (Int) {
         if c == 0 { 0 } else { js.bignum_overflow() }

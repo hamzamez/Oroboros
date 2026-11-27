@@ -1742,7 +1742,7 @@
 == gauntlet/differential/cases/limb-subdiv.oro go emitted 9ab115e7e8271ab3779b2e0c6490d7f51c5b2e0bdf9e87e9f450dd04ee760678
    note: gen-run: 14 of 15 integer operations bounded; 4 of 4 loop(s) proven terminating
    note: gen-run: 4 division(s) became a shift or a mask
-== gauntlet/differential/cases/limb-subdiv.oro js emitted 611302b246e5ed95e3ba5aa754cf8a9265a2285366800c8ce510105aaae3b412
+== gauntlet/differential/cases/limb-subdiv.oro js emitted 42686712295d98e86ccb4efa1f9f5c634a01db2bd7c4bf3ed827f3b27d87343f
    note: gen-run: 14 of 15 integer operations bounded; 4 of 4 loop(s) proven terminating
    note: gen-run: 2 division(s) became a shift or a mask
 == gauntlet/differential/cases/limb-subdiv.oro java emitted 52b7f1b6ad9fb907924cc0debcf96d8fdc1a29954d3002bc24b033f39574d22b
@@ -1913,8 +1913,8 @@
    note: gen-run: 29 of 29 integer operations bounded; 14 of 14 loop(s) proven terminating
 == gauntlet/differential/cases/shift-div.oro go emitted 3197763ec7216fb77f08760ce11f93820743ece2375d9774e042c81fb234d8f3
    note: gen-run: 0 of 9 integer operations bounded; 0 of 0 loop(s) proven terminating
-== gauntlet/differential/cases/shift-div.oro js emitted d76b80caa0a2d8a77d55ea35a4408127de201e373d4dce1aecc60197fc27e195
-   note: gen-run: 0 of 9 integer operations bounded; 0 of 0 loop(s) proven terminating
+== gauntlet/differential/cases/shift-div.oro js emitted 57f387e11cd4aca3e311fb7fc555a9662df2f6a60c5237c72f3a32ed51d9eaf0
+   note: gen-run: 2 of 9 integer operations bounded; 0 of 0 loop(s) proven terminating
 == gauntlet/differential/cases/shift-div.oro java emitted 37d8515b7199af057da76829898fc069f921c69057327527f3709ddb093d631b
    note: gen-run: 0 of 9 integer operations bounded; 0 of 0 loop(s) proven terminating
 == gauntlet/differential/cases/shift-div.oro windows emitted b601c0bba2023293ff15fd6d4778fa802549aebd0eb1618d46438bf9d5c46233

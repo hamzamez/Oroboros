@@ -124,11 +124,13 @@ func realizeSpelled(tg *emit.Target, f *Func) (int, error) {
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
-			// A CALL WITH A CHECKED FORM IS THAT FORM WHEREVER IT STANDS: a fit
-			// is the partial identity, its declaration's form the identity and
-			// its checked form the restriction (`big-fit`, `trap-if`), so the
-			// term is its meaning, not a choice the decision makes
-			if s.Op == OCall && !PlantCallCheckUnread {
+			// THE IR'S OWN FIT AND CARRY TRAP ARE THEIR CHECKED FORMS WHEREVER
+			// THEY STAND: a fit is the partial identity, its declaration's form
+			// the identity and its checked form the restriction (`big-fit`,
+			// `trap-if`), so the term is its meaning. A program's own call of a
+			// host operation (`js.+`) is that operation, whose checked form is
+			// the decision's choice where it traps, below
+			if s.Op == OCall && emit.IsBigOp(s.Name) && !PlantCallCheckUnread {
 				if c := tg.Prims[s.Name].Checked; c != "" && tg.IsDefinition(c) {
 					plan[s] = c
 				}

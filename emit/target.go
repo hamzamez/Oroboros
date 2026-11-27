@@ -1894,6 +1894,19 @@ func (tg *Target) addCore() {
 // and not a refinement, so a value that may leave the machine word cannot
 // silently be used where an `int` is required. `decimal` exists because a value
 // past 2^53 cannot be printed as an `int` on any of the four hosts.
+// IsBigOp says a name is one of the IR's own bignum operations (bigOps), which
+// the rung above the word introduces, as against a program's call of a host
+// operation: a fit or a carry trap whose checked form is its meaning
+// (ir/realize.go).
+func IsBigOp(name string) bool {
+	for _, b := range bigOps {
+		if b.name == name {
+			return true
+		}
+	}
+	return false
+}
+
 var bigOps = []struct {
 	name  string
 	arity int

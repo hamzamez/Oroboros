@@ -102,7 +102,7 @@ rejected and why.
 | | how | the numbers |
 |---|---|---|
 | **as fast as hand-written code** | seven benchmark programs against hand-written Go, JavaScript, Java, and C on Windows compiled by the same compiler | generated over hand-written: **1.001** on Go, **0.965** on JavaScript, **1.012** on Java, **0.978** on Windows (geometric means, 45 comparisons from 0.85× to 1.18×, each above 1.05× explained) ([gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md)) |
-| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused where a word is required | **14,274 of 14,328** integer operations in the corpus proven; the rest are meant to be refused, or are proven where the test harness builds them |
+| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused where a word is required | **14,276 of 14,328** integer operations in the corpus proven; the rest are meant to be refused, or are proven where the test harness builds them |
 | **loops stop** | size-change termination | **1,856 of 2,159** loops proven; the rest read input or the file system, count through numbers past the word (a halving, a bit cleared), or shrink a range from both ends (binary search), in a way the check does not see |
 | **every platform agrees** | 91 test programs built and run on every platform that accepts them, each required to print the same, correct answer | 89 on all four (2026-11-22), every one on 32-bit Windows ([gauntlet/differential/](gauntlet/differential/)) |
 | **each rule is tested broken** | a fault is planted in every rule that decides what is legal, and its test must fail | listed with each result in [gauntlet/results/](gauntlet/results/) |
@@ -190,7 +190,8 @@ characteristic function ([member](gauntlet/results/member-2026-11-24.md)).
    gives the twelve programs that had leaned on the misreading real proofs. The checks that a
    number past the machine's word stays inside its declared range, **done** (2026-11-27,
    [fits](gauntlet/results/fits-2026-11-27.md)): ordinary code on Go, the JVM and JavaScript, no
-   slower on any.
+   slower on any; and JavaScript's checked arithmetic, **done** (2026-11-27,
+   [jschecked](gauntlet/results/jschecked-2026-11-27.md)).
 3′. **A program kept outside the project that uses two of its libraries**, added 2026-11-26,
    **done** (2026-11-27, [fragments](gauntlet/results/fragments-2026-11-27.md)): a copy of the
    libraries in a folder below the program was read as a second library; now a library's file is

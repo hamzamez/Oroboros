@@ -1,0 +1,25 @@
+// JAVASCRIPT'S DERIVED OPERATIONS AS TERMS OVER ITS OWN (templates-research
+// §2, ADR 0089 found by spelling): each written in the language and inlined by
+// the IR where it stands (ir/realize.go), as Go's targets/go/lang.oro is. A
+// function applied at once was a term the compiler could not see.
+
+module lang {
+    use js
+
+    // A FIT IS THE PARTIAL IDENTITY on the program's one set above the word
+    // (ADR 0029), ⊥ elsewhere. BigInt has no bit length, and needs none: the
+    // shift floors, ⌊x / 2ᵏ⌋ = 0 iff 0 ≤ x < 2ᵏ, so [0, 2ᵏ) is x >> k = 0, and
+    // (−2ᵏ, 2ᵏ) is |x| >> k = 0. No 2ᵏ is built.
+    fn big_fit(x ∈ js.big, k ∈ Int) (js.big) {
+        if js.big_is_zero(js.big_shr(x, k)) { x } else { js.bignum_overflow() }
+    }
+
+    fn big_fit_signed(x ∈ js.big, k ∈ Int) (js.big) {
+        if js.big_is_zero(js.big_shr(js.big_abs(x), k)) { x } else { js.bignum_overflow() }
+    }
+
+    // THE CARRY CHECK, trap_if(c) = 0 restricted to c = 0
+    fn trap_if(c ∈ Int) (Int) {
+        if c == 0 { 0 } else { js.bignum_overflow() }
+    }
+}

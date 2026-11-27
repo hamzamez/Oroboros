@@ -143,12 +143,20 @@ module go {
     // substitute the check, dropping it where the value goes unused or moving
     // it past another effect (ADR 0010 denies weakening and exchange only to
     // impure terms).
-    fn big_fit(x ∈ big, k ∈ Word) (big) {
-        host expr "func(oroZ *big.Int, oroK int) *big.Int { if oroZ.Sign() < 0 || oroZ.BitLen() > oroK { panic(\"bignum overflow: the declared range is too small\") }; return oroZ }(${x}, ${k})" import "math/big"
-    }
-    fn big_fit_signed(x ∈ big, k ∈ Word) (big) {
-        host expr "func(oroZ *big.Int, oroK int) *big.Int { if oroZ.BitLen() > oroK { panic(\"bignum overflow: the declared range is too small\") }; return oroZ }(${x}, ${k})" import "math/big"
-    }
+    //
+    // A FIT IS THE PARTIAL IDENTITY (templates-research §2): its form is the
+    // identity, and its checked form the restriction, a term over the bignum's
+    // sign and bit length (targets/go/lang.oro), inlined wherever it is called
+    // (ir/realize.go). A closure applied at once was the term the compiler
+    // could not see.
+    fn big_fit(x ∈ big, k ∈ Word) (big) { host expr "${x}" checked lang.big_fit }
+    fn big_fit_signed(x ∈ big, k ∈ Word) (big) { host expr "${x}" checked lang.big_fit_signed }
+
+    // the bignum's sign, in {−1, 0, 1}, and its magnitude's bit length
+    fn big_sign(x ∈ big) (-1..1) pure { host expr "${x}.Sign()" import "math/big" }
+    fn big_bitlen(x ∈ big) (Nat) pure { host expr "${x}.BitLen()" import "math/big" }
+    // a declared range above the word left: a function into ∅ (ADR 0090)
+    fn bignum_overflow() (∅) { host stmt "panic(\"bignum overflow: the declared range is too small\")" }
 
     // ═══ THE DESTINATION FORMS, a Go capability (ADR 0034).
     //
@@ -182,11 +190,8 @@ module go {
     fn `big-of!`(z ∈ big, x ∈ Int) (big) { host expr "${z}.SetInt64(int64(${x}))" }
 
     // THE LIMB RUNG'S CARRY CHECK (emit/bignum.oro). `(trap-if c)` is 0 when
-    // c = 0 and a trap otherwise. It is here and not in the library because a
-    // trap is the host's: a panic on Go. A func literal called at once, so the
-    // operand appears once and Go's inliner sees straight-line code with a
-    // never-taken branch. Impure, as big-fit is.
-    fn trap_if(c ∈ Word) (Word) {
-        host expr "func(oroC int) int { if oroC != 0 { panic(\"bignum overflow: the declared range is too small\") }; return 0 }(${c})"
-    }
+    // c = 0 and a trap otherwise: the constant 0 restricted to c = 0, its form
+    // the constant and its checked form the term over the host's panic
+    // (targets/go/lang.oro). Impure, as big-fit is.
+    fn trap_if(c ∈ Word) (Word) { host expr "0" checked lang.trap_if }
 }

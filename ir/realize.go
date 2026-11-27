@@ -124,6 +124,16 @@ func realizeSpelled(tg *emit.Target, f *Func) (int, error) {
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
+			// A CALL WITH A CHECKED FORM IS THAT FORM WHEREVER IT STANDS: a fit
+			// is the partial identity, its declaration's form the identity and
+			// its checked form the restriction (`big-fit`, `trap-if`), so the
+			// term is its meaning, not a choice the decision makes
+			if s.Op == OCall && !PlantCallCheckUnread {
+				if c := tg.Prims[s.Name].Checked; c != "" && tg.IsDefinition(c) {
+					plan[s] = c
+				}
+				continue
+			}
 			if s.Mode != MTrap || len(s.Res) != 1 || s.Via != "" {
 				continue
 			}
@@ -154,6 +164,11 @@ func realizeSpelled(tg *emit.Target, f *Func) (int, error) {
 	}
 	return inlinePlan(tg, f, plan, analyse(tg, f))
 }
+
+// PlantCallCheckUnread prints a call's declared form where its checked form
+// is a term, as if the restriction were not its meaning: a fit prints the
+// identity, and a value past its set is returned (TestAFitsCheckIsItsMeaning, cmd/build).
+var PlantCallCheckUnread bool
 
 // PlantSpelledTermUnread prints a spelled checked form that is a term as a
 // template, as before templates-research: it has none, and the printer

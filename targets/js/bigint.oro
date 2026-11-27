@@ -125,15 +125,16 @@ module js {
     // shift already says so: it floors, so a negative value shifts to -1n, never
     // 0n. `big-fit-signed` is (-2^k, 2^k), the same shift on the magnitude; the
     // negation allocates only for a negative value.
-    fn big_fit(x ∈ big, k ∈ Word) (big) {
-        host expr "(function(oroZ, oroK){ if ((oroZ >> BigInt(oroK)) !== 0n) throw new Error(\"bignum overflow: the declared range is too small\"); return oroZ; })(${x}, ${k})"
-    }
-    fn big_fit_signed(x ∈ big, k ∈ Word) (big) {
-        host expr "(function(oroZ, oroK){ if (((oroZ < 0n ? -oroZ : oroZ) >> BigInt(oroK)) !== 0n) throw new Error(\"bignum overflow: the declared range is too small\"); return oroZ; })(${x}, ${k})"
-    }
-    // The fixed-limb rung's carry check -- see targets/go/bigint.oro for why a
-    // declared width has to fail loudly rather than truncate.
-    fn trap_if(a ∈ Word) (Word) {
-        host expr "(function(oroC){ if (oroC !== 0) throw new Error(\"bignum overflow: the declared range is too small\"); return 0; })(${a})"
-    }
+    fn big_fit(x ∈ big, k ∈ Word) (big) { host expr "${x}" checked lang.big_fit }
+    fn big_fit_signed(x ∈ big, k ∈ Word) (big) { host expr "${x}" checked lang.big_fit_signed }
+
+    // the floor quotient by 2ᵏ, the magnitude, and the test against 0n
+    fn big_shr(x ∈ big, k ∈ Word) (big) pure { host expr "(${x} >> BigInt(${k}))" }
+    fn big_abs(x ∈ big) (big) pure { host expr "(${x} < 0n ? -${x} : ${x})" }
+    fn big_is_zero(x ∈ big) (Bool) pure { host expr "(${x} === 0n)" }
+    // a declared range above the word left: a function into ∅ (ADR 0090)
+    fn bignum_overflow() (∅) { host stmt "throw new Error(\"bignum overflow: the declared range is too small\")" }
+    // The fixed-limb rung's carry check -- see targets/go/bigint.oro: 0
+    // restricted to c = 0, its checked form the term (targets/js/terms.oro).
+    fn trap_if(c ∈ Word) (Word) { host expr "0" checked lang.trap_if }
 }

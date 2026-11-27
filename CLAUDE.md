@@ -128,8 +128,11 @@ strings with item 5 (freq's `wcmp` a pullback of it), then the `ensure` with the
 instance~~ done (ADR 0182, [mod](gauntlet/results/mod-2026-11-26.md)), then the 26 closure templates (12 Go, 10 JavaScript, 4 JVM, of 731) each a primitive or a
 term ([templates-research.md](docs/templates-research.md): 38 in five classes, each decided by the
 algebra; ~~a checked form found by spelling a term, Go's five~~ done,
-[templates](gauntlet/results/templates-2026-11-26.md); JavaScript's, the traps and fits, the derived
-operations, the coercions, the decode and the recognizer next); 3′. ~~**a program outside the
+[templates](gauntlet/results/templates-2026-11-26.md); ~~the traps and fits~~ done
+([fits](gauntlet/results/fits-2026-11-27.md)): each the partial identity, its form the identity and
+its checked form a term over the bignum's own sign, length or shift, on Go, the JVM and JavaScript;
+JavaScript's checked forms, the derived operations, the coercions, the decode and the recognizer
+next); 3′. ~~**a program outside the
 repository using two library modules**~~ done (ADR 0184, [fragments](gauntlet/results/fragments-2026-11-27.md)):
 the cause a copy of `lib/` under the program's directory, every root walked whole for fragments;
 a fragment `provides T M` is read only in M's package (its path's first segment) under its root,

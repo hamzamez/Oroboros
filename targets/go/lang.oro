@@ -48,4 +48,23 @@ module lang {
         s = go.wshl(a, b)
         if go.wsar(s, b) != a { go.overflow() } else { s }
     }
+
+    // A FIT IS THE PARTIAL IDENTITY id restricted to the program's one set
+    // above the word (ADR 0029), ⊥ elsewhere: [0, 2ᵏ) is sign(x) ≥ 0 ∧
+    // bitlen(x) ≤ k, and (−2ᵏ, 2ᵏ) is bitlen(|x|) ≤ k, math/big's BitLen being
+    // the magnitude's. sign and bitlen are the bignum's own, each O(1), so the
+    // test is two host operations and two comparisons in the word.
+    fn big_fit(x ∈ go.big, k ∈ Int) (go.big) {
+        if go.big_sign(x) < 0 || go.big_bitlen(x) > k { go.bignum_overflow() } else { x }
+    }
+
+    fn big_fit_signed(x ∈ go.big, k ∈ Int) (go.big) {
+        if go.big_bitlen(x) > k { go.bignum_overflow() } else { x }
+    }
+
+    // THE CARRY CHECK, trap_if(c) = 0 restricted to c = 0: the fixed-limb
+    // rung's (emit/bignum.oro)
+    fn trap_if(c ∈ Int) (Int) {
+        if c == 0 { 0 } else { go.bignum_overflow() }
+    }
 }

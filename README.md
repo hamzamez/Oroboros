@@ -187,7 +187,10 @@ characteristic function ([member](gauntlet/results/member-2026-11-24.md)).
    wrong answer on windows and the JVM, **fixed** (2026-11-27,
    [disjuncts](gauntlet/results/disjuncts-2026-11-27.md)): a condition that can hold two ways is
    now read as either way, and a loop's stated invariant is used wherever the loop runs, which
-   gives the twelve programs that had leaned on the misreading real proofs.
+   gives the twelve programs that had leaned on the misreading real proofs. The checks that a
+   number past the machine's word stays inside its declared range, **done** (2026-11-27,
+   [fits](gauntlet/results/fits-2026-11-27.md)): ordinary code on Go, the JVM and JavaScript, no
+   slower on any.
 3′. **A program kept outside the project that uses two of its libraries**, added 2026-11-26,
    **done** (2026-11-27, [fragments](gauntlet/results/fragments-2026-11-27.md)): a copy of the
    libraries in a folder below the program was read as a second library; now a library's file is

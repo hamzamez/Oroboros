@@ -106,8 +106,9 @@ module java {
     }
 
     // THE DECLARED BOUND, ENFORCED -- see targets/go/bigint.oro for why the two
-    // representations must agree about it. Java has no throw EXPRESSION, so this
-    // is a lambda applied at once, the same shape as `trap-if` below.
+    // representations must agree about it. A fit is the partial identity, its
+    // form the identity and its checked form the term (targets/java/terms.oro):
+    // Java has no throw expression, and a term needs none.
     //
     // THE SIGN IS PART OF THE SET (ADR 0029), and `bitLength` is not a
     // magnitude's: it is the two's-complement length, b for -2^b as for 2^b - 1.
@@ -116,23 +117,17 @@ module java {
     // value of length k whose magnitude needs k + 1 bits; it is also the only
     // one of length k whose lowest set bit is k, so that test, reached only on
     // that boundary, excludes it without allocating a magnitude.
-    fn big_fit(x ∈ big, k ∈ Word) (big) {
-        host expr "((java.util.function.BiFunction<java.math.BigInteger,Long,java.math.BigInteger>)((oro$z, oro$k) -> { if (oro$z.signum() < 0 || oro$z.bitLength() > oro$k) throw new ArithmeticException(\"bignum overflow: the declared range is too small\"); return oro$z; })).apply(${x}, (long)(${k}))"
-    }
-    fn big_fit_signed(x ∈ big, k ∈ Word) (big) {
-        host expr "((java.util.function.BiFunction<java.math.BigInteger,Long,java.math.BigInteger>)((oro$z, oro$k) -> { if (oro$z.bitLength() > oro$k || (oro$z.signum() < 0 && oro$z.bitLength() == oro$k && oro$z.getLowestSetBit() == oro$k)) throw new ArithmeticException(\"bignum overflow: the declared range is too small\"); return oro$z; })).apply(${x}, (long)(${k}))"
-    }
-    // The fixed-limb rung's carry check -- see targets/go/bigint.oro. Java has
-    // no throw EXPRESSION, so it is a lambda applied at once; the JIT inlines it
-    // and the branch is never taken.
-    //
-    // THE PARAMETER IS `oro$c` AND NOT `c`, which is not cosmetic: Java forbids a
-    // lambda parameter from SHADOWING a local, and the argument is usually a loop
-    // variable the emitter happens to have called `c`. Go and JavaScript both
-    // allow the shadow, so this is a one-host rule and it fires on the first
-    // program with a carry. `$` is legal in a Java identifier and the emitter's
-    // mangler never produces one.
-    fn trap_if(a ∈ Word) (Word) {
-        host expr "((java.util.function.LongUnaryOperator)(oro$c -> { if (oro$c != 0) throw new ArithmeticException(\"bignum overflow: the declared range is too small\"); return 0L; })).applyAsLong(${a})"
-    }
+    fn big_fit(x ∈ big, k ∈ Word) (big) { host expr "${x}" checked lang.big_fit }
+    fn big_fit_signed(x ∈ big, k ∈ Word) (big) { host expr "${x}" checked lang.big_fit_signed }
+
+    // the bignum's sign, its two's complement length and its lowest set bit
+    // (−1 at 0), each the host's own
+    fn big_signum(x ∈ big) (-1..1) pure { host expr "${x}.signum()" }
+    fn big_bitlength(x ∈ big) (0..2147483647) pure { host expr "${x}.bitLength()" }
+    fn big_lowest_set_bit(x ∈ big) (-1..2147483647) pure { host expr "${x}.getLowestSetBit()" }
+    // a declared range above the word left: a function into ∅ (ADR 0090)
+    fn bignum_overflow() (∅) { host stmt "throw new ArithmeticException(\"bignum overflow: the declared range is too small\")" }
+    // The fixed-limb rung's carry check -- see targets/go/bigint.oro: 0
+    // restricted to c = 0, its checked form the term (targets/java/terms.oro).
+    fn trap_if(c ∈ Word) (Word) { host expr "0" checked lang.trap_if }
 }

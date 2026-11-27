@@ -3398,7 +3398,7 @@ entry:
   br i1 %v2241, label %.then1760, label %.else1761
 .then1760:
   %v2244 = add nuw nsw i64 %v2212, 1
-  %v2246 = sub nsw i64 %v2213, 1
+  %v2246 = sub nuw nsw i64 %v2213, 1
   store i64 %v2244, ptr %.s1733
   store i64 %v2246, ptr %.s1734
   store i64 128, ptr %.s1735
@@ -5302,7 +5302,7 @@ entry:
   br i1 %v3610, label %.then2844, label %.else2845
 .then2844:
   %v3613 = add nuw nsw i64 %v3581, 1
-  %v3615 = sub nsw i64 %v3582, 1
+  %v3615 = sub nuw nsw i64 %v3582, 1
   store i64 %v3613, ptr %.s2817
   store i64 %v3615, ptr %.s2818
   store i64 128, ptr %.s2819
@@ -7013,7 +7013,7 @@ entry:
   br i1 %v4846, label %.then3816, label %.else3817
 .then3816:
   %v4849 = add nuw nsw i64 %v4817, 1
-  %v4851 = sub nsw i64 %v4818, 1
+  %v4851 = sub nuw nsw i64 %v4818, 1
   store i64 %v4849, ptr %.s3789
   store i64 %v4851, ptr %.s3790
   store i64 128, ptr %.s3791

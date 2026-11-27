@@ -35,7 +35,9 @@ func TestALoopsThresholdsReadATablesLength(t *testing.T) {
 	ir.PlantTableEndsUnread = true
 	_, err := buildAndRunNoExec(t, mergeNoClaims, "go")
 	ir.PlantTableEndsUnread = false
-	if err == nil || !strings.Contains(err.Error(), "an index is [0, 9223372036854775809]") {
+	// its upper end past the word (its lower end the arms' own, 4 since a
+	// guard's difference is the zone's, disjuncts-2026-11-27)
+	if err == nil || !strings.Contains(err.Error(), "9223372036854775809], which is outside target go's signed word") {
 		t.Errorf("the length's ends unread: the index i + j should leave the word: %v", err)
 	}
 }

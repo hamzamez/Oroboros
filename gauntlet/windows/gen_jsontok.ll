@@ -3494,7 +3494,7 @@ entry:
   %v2161 = add nuw nsw i64 %v2088, 1
   %v2163 = add nuw nsw i64 %v2089, 1
   %v2165 = add nuw nsw i64 %v2089, 1
-  %v2166 = icmp samesign sgt i64 %v2165, %v2090
+  %v2166 = icmp sgt i64 %v2165, %v2090
   br i1 %v2166, label %.then1784, label %.else1785
 .then1784:
   %v2170 = add nuw nsw i64 %v2089, 1
@@ -3538,7 +3538,7 @@ entry:
   store i64 0, ptr %.s1806
   br label %.join1805
 .else1804:
-  %v2192 = sub nuw nsw i64 %v2089, 1
+  %v2192 = sub nsw i64 %v2089, 1
   store i64 %v2192, ptr %.s1806
   br label %.join1805
 .join1805:
@@ -3549,13 +3549,13 @@ entry:
   store i64 0, ptr %.s1812
   br label %.join1811
 .else1810:
-  %v2200 = icmp samesign slt i64 %v2089, 1
+  %v2200 = icmp slt i64 %v2089, 1
   br i1 %v2200, label %.then1814, label %.else1815
 .then1814:
   store i64 0, ptr %.s1817
   br label %.join1816
 .else1815:
-  %v2206 = sub nuw nsw i64 %v2089, 1
+  %v2206 = sub nsw i64 %v2089, 1
   store i64 %v2206, ptr %.s1817
   br label %.join1816
 .join1816:

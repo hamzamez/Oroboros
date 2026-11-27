@@ -3581,7 +3581,7 @@ entry:
   br i1 %v2403, label %.then1898, label %.else1899
 .then1898:
   %v2406 = add nuw nsw i64 %v2374, 1
-  %v2408 = sub nsw i64 %v2375, 1
+  %v2408 = sub nuw nsw i64 %v2375, 1
   store i64 %v2406, ptr %.s1871
   store i64 %v2408, ptr %.s1872
   store i64 128, ptr %.s1873

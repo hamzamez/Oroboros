@@ -4973,3 +4973,51 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/native/wordcount-go.oro go`
 - emitted text changed — `gauntlet/differential/cases/limb-subdiv.oro go`
 - emitted text changed — `gauntlet/differential/cases/shift-div.oro go`
+
+## 2026-11-27 — on 338d24e4, with uncommitted changes
+
+**Reason:** ADR 0183: a condition is refined as the join of its disjuncts and a proven invariant is assumed at its loop's head; the decision's unsound reading of a ∧ (c ∨ y) removed; finer proofs (dead arms of literal instances and duplicated tail paths, two windows definitions kept), wc, wc-nested and repair proven by stated invariants; the benchmarked functions unchanged (disjuncts-2026-11-27)
+
+884 runs: 621 emitted, 263 refused; 14274 of 14328 integer operations bounded, 1856 of 2159 loops proven. compiler pass, differential pass, tooling pass.
+
+39 change(s):
+
+- emitted text changed — `examples/big/popcount.oro windows`
+- emitted text changed — `examples/big/stein.oro windows`
+- emitted text changed — `examples/callbacks/csort.oro windows`
+- emitted text changed — `examples/hash/crc32.oro windows`
+- emitted text changed — `examples/hash/fnv.oro windows`
+- emitted text changed — `examples/io/cmp.oro windows`
+- emitted text changed — `examples/io/count.oro windows`
+- emitted text changed — `examples/io/freq.oro windows`
+- emitted text changed — `examples/io/jsonfmt.oro windows`
+- emitted text changed — `examples/io/roundtrip.oro windows`
+- emitted text changed — `examples/io/wc.oro windows`
+- emitted text changed — `examples/json/tokenize.oro java`
+- emitted text changed — `examples/json/tokenize.oro windows`
+- emitted text changed — `examples/json/tree.oro java`
+- emitted text changed — `examples/logic/bsearch.oro go`
+- emitted text changed — `examples/logic/bsearch.oro java`
+- emitted text changed — `examples/logic/bsearch.oro js`
+- emitted text changed — `examples/logic/bsearch.oro windows`
+- emitted text changed — `examples/logic/merge.oro go`
+- emitted text changed — `examples/logic/merge.oro java`
+- emitted text changed — `examples/logic/merge.oro js`
+- emitted text changed — `examples/logic/merge.oro windows`
+- emitted text changed — `examples/logic/segment.oro windows`
+- emitted text changed — `examples/logic/windowtext.oro windows`
+- emitted text changed — `examples/map/collatz.oro windows`
+- emitted text changed — `examples/native/shortcircuit-win.oro windows`
+- compiler output changed — `examples/native/shortcircuit-win.oro windows`
+- emitted text changed — `examples/native/status-win.oro windows`
+- compiler output changed — `examples/native/status-win.oro windows`
+- emitted text changed — `examples/num/ledger.oro java`
+- emitted text changed — `examples/num/ledger.oro windows`
+- emitted text changed — `examples/os/wc-nested.oro go`
+- emitted text changed — `examples/os/wc.oro go`
+- emitted text changed — `examples/pe/pe.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-bits.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-popcount.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-stein.oro windows`
+- emitted text changed — `gauntlet/differential/cases/nulfree.oro windows`
+- emitted text changed — `gauntlet/differential/cases/utf8-widths.oro windows`

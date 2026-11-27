@@ -1550,10 +1550,10 @@ public final class examples_num_ledger.java {
 					if (v1910) {
 						final boolean v1913 = (v37 < 100);
 						if (v1913) {
-							final int v1916 = (v37 * 10);
-							final int v1918 = (v397 - 48);
-							final int v1919 = (v1916 + v1918);
-							v37 = v1919;
+							final long v1916 = (v37 * 10);
+							final long v1918 = (v397 - 48);
+							final long v1919 = (v1916 + v1918);
+							v37 = (int) (v1919);
 							continue;
 						}
 						final boolean v1924 = (v397 == 13);

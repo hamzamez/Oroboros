@@ -99,11 +99,9 @@ func assumedLengths(f *Func, def map[V]*Stmt, root func(V) V) map[[2]V]bool {
 		}
 		switch d.Op {
 		case OIf: // (if a b false) is a ∧ b (L10)
-			if y := firstYieldOf(d.Sub[1]); len(y) == 1 && isConst(def, y[0], false) {
+			if armConst(def, d.Sub[1], false) {
 				conj(d.Args[0])
-				if y0 := firstYieldOf(d.Sub[0]); len(y0) == 1 {
-					conj(y0[0])
-				}
+				conjArm(def, d.Sub[0], conj)
 			}
 		case OEq, OLe, OGe:
 			a, okA := lenOf(d.Args[0])
@@ -129,17 +127,76 @@ func assumedLengths(f *Func, def map[V]*Stmt, root func(V) V) map[[2]V]bool {
 	return out
 }
 
+// firstYieldOf is an arm's value: what it yields, where it ends in a yield.
+// An arm that ends in a branch has no one value, and the first yield of the
+// branch's arms is not its value: read as `b` in `if a { true } else { b }`,
+// a value of a region the decision had proven dead refined the live arm to ⊥,
+// and a loop's p was typed [3, 3] and stored in a byte (templates-2026-11-26,
+// Go's mul_exact under -checked).
 func firstYieldOf(r *Region) []V {
 	switch r.T {
 	case TYield:
 		return r.Args
-	case TBranch:
-		if y := firstYieldOf(r.Then); y != nil {
-			return y
-		}
-		return firstYieldOf(r.Else)
 	}
 	return nil
+}
+
+// conjArm gives each conjunct an arm's value is the conjunction of: its yield,
+// or, for an arm ending in a branch whose else arm yields false, the branch's
+// condition and its then arm's conjuncts, (c ? Y : false) being c ∧ Y.
+func conjArm(def map[V]*Stmt, r *Region, conj func(V)) {
+	switch {
+	case r.T == TYield && len(r.Args) == 1:
+		conj(r.Args[0])
+	case r.T == TBranch && !PlantYieldThroughBranch:
+		// (c ? Y : false), and (c ? Y : ⊥), an else arm that never completes,
+		// are c ∧ Y
+		if r.Else.T == TUnreachable || armConst(def, r.Else, false) {
+			conj(r.Cond)
+			conjArm(def, r.Then, conj)
+		}
+	case r.T == TBranch:
+		if y := firstYieldOf(r.Then); len(y) == 1 {
+			conj(y[0])
+		}
+	}
+}
+
+// PlantYieldThroughBranch reads an arm that ends in a branch as its first
+// arm's yield, as before: f(1, 15) runs an arm the decision reads as dead
+// (TestAnArmsValueIsItsYield).
+var PlantYieldThroughBranch bool
+
+// armConst is whether an arm's value is the constant b wherever it completes:
+// it yields b, or it ends in a branch each of whose arms is b where it
+// completes or never completes (a crash into ∅, ADR 0090), and one completes.
+// The first yield of a branch is not enough: its other arm may yield ¬b.
+func armConst(def map[V]*Stmt, r *Region, b bool) bool {
+	return armConstOK(def, r, b) == 1
+}
+
+// armConstOK is 1 where r is b wherever it completes and some exit completes,
+// 0 where it never completes, and −1 otherwise.
+func armConstOK(def map[V]*Stmt, r *Region, b bool) int {
+	switch r.T {
+	case TYield:
+		if len(r.Args) == 1 && isConst(def, r.Args[0], b) {
+			return 1
+		}
+		return -1
+	case TUnreachable:
+		return 0
+	case TBranch:
+		t, e := armConstOK(def, r.Then, b), armConstOK(def, r.Else, b)
+		switch {
+		case t < 0 || e < 0:
+			return -1
+		case t == 0 && e == 0:
+			return 0
+		}
+		return 1
+	}
+	return -1
 }
 
 func isConst(def map[V]*Stmt, v V, b bool) bool {

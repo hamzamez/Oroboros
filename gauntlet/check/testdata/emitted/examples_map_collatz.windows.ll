@@ -4562,7 +4562,7 @@ entry:
 .then2298:
   %v3076 = getelementptr i8, ptr %v2830, i64 0
   %v3077 = load i64, ptr %v2830
-  %v3082 = icmp samesign sle i64 0, %v3077
+  %v3082 = icmp sle i64 0, %v3077
   br i1 %v3082, label %.then2301, label %.else2302
 .then2301:
   %v3086 = icmp samesign sle i64 %v3077, 140737488355319
@@ -4589,9 +4589,9 @@ entry:
   br label %.join2308
 .join2308:
   %v3089 = load i1, ptr %.s2313
-  %v3100 = mul nuw nsw i64 %v3077, 1
-  %v3102 = add nuw nsw i64 %v3100, 9
-  %v3104 = icmp samesign sge i64 %v3102, 65536
+  %v3100 = mul nsw i64 %v3077, 1
+  %v3102 = add nsw i64 %v3100, 9
+  %v3104 = icmp sge i64 %v3102, 65536
   br i1 %v3104, label %.then2317, label %.else2318
 .then2317:
   %v3108 = or i64 0, 0
@@ -7590,7 +7590,7 @@ entry:
 .then3977:
   %v5330 = getelementptr i8, ptr %v5084, i64 0
   %v5331 = load i64, ptr %v5084
-  %v5336 = icmp samesign sle i64 0, %v5331
+  %v5336 = icmp sle i64 0, %v5331
   br i1 %v5336, label %.then3980, label %.else3981
 .then3980:
   %v5340 = icmp samesign sle i64 %v5331, 140737488355319
@@ -7617,9 +7617,9 @@ entry:
   br label %.join3987
 .join3987:
   %v5343 = load i1, ptr %.s3992
-  %v5354 = mul nuw nsw i64 %v5331, 1
-  %v5356 = add nuw nsw i64 %v5354, 9
-  %v5358 = icmp samesign sge i64 %v5356, 65536
+  %v5354 = mul nsw i64 %v5331, 1
+  %v5356 = add nsw i64 %v5354, 9
+  %v5358 = icmp sge i64 %v5356, 65536
   br i1 %v5358, label %.then3996, label %.else3997
 .then3996:
   %v5362 = or i64 0, 0

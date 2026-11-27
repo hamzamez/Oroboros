@@ -335,6 +335,18 @@ func (w *words) stmt(s *Stmt) {
 		}
 	}
 	switch {
+	// A PROVEN ASCRIPTION IS A POINT WHERE THE TWO WORDS AGREE: `the T x`
+	// reaching the selection is decided (the claim proven, or the program
+	// refused), so x lies in T, and where T ⊆ S ∩ U the residue maps between
+	// U and S are the identity on it. The operand is converted to the result's
+	// realization with no obligation; read as no conversion, eraseThe renamed
+	// the result to a u64 operand and W5 refused `s ∈ 0..10 = a + b` under
+	// `where a + b <= 10` (templates-2026-11-26's wc).
+	case s.Op == OThe && len(s.Args) == 1 && len(s.Res) == 1 && !PlantTheUnconverted &&
+		w.integer(s.Args[0]) && w.integer(s.Res[0]) && w.inS(s.Res[0]) && w.inU(s.Res[0]):
+		s.Args[0] = w.conv(s.Args[0], w.u[s.Res[0]], false, "an ascription")
+		w.stmts = append(w.stmts, *s)
+		return
 	case (s.Op == OAdd || s.Op == OSub || s.Op == OMul) && s.Name == "" && len(s.Res) == 1:
 		toU := w.u[s.Res[0]]
 		for j, a := range s.Args {
@@ -712,3 +724,9 @@ func (w *words) signedRange(ty string) bool {
 // then refuses PostQuitMessage(w) with w proven in 0..99
 // (TestAWindowRunsItsMessageLoop).
 var PlantCStmtUnconverted bool
+
+// PlantTheUnconverted leaves a proven ascription's operand in its own
+// realization, as before: `s ∈ 0..10 = a + b` with a + b held in U reaches the
+// result through eraseThe as a u64, and W5 refuses the function
+// (TestAProvenAscriptionConvertsItsOperand).
+var PlantTheUnconverted bool

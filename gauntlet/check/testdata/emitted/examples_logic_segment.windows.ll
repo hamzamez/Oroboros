@@ -3732,7 +3732,7 @@ entry:
 .then1948:
   %v2614 = getelementptr i8, ptr %v2368, i64 0
   %v2615 = load i64, ptr %v2368
-  %v2620 = icmp samesign sle i64 0, %v2615
+  %v2620 = icmp sle i64 0, %v2615
   br i1 %v2620, label %.then1951, label %.else1952
 .then1951:
   %v2624 = icmp samesign sle i64 %v2615, 140737488355319
@@ -3759,9 +3759,9 @@ entry:
   br label %.join1958
 .join1958:
   %v2627 = load i1, ptr %.s1963
-  %v2638 = mul nuw nsw i64 %v2615, 1
-  %v2640 = add nuw nsw i64 %v2638, 9
-  %v2642 = icmp samesign sge i64 %v2640, 65536
+  %v2638 = mul nsw i64 %v2615, 1
+  %v2640 = add nsw i64 %v2638, 9
+  %v2642 = icmp sge i64 %v2640, 65536
   br i1 %v2642, label %.then1967, label %.else1968
 .then1967:
   %v2646 = or i64 0, 0

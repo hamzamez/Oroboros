@@ -85,8 +85,10 @@ fn complain(name, what) { ignore(fmt.Fprintf(gos.Stderr(), "wc: %s: %s\n", name,
 // while four bytes remain, or to n at the file's end, counted into (l, w, m)
 // and the in-word state, and the cursor where it stopped.
 fn runes(b ∈ Array(0..255), k ∈ 0..65536, n ∈ 0..65536, last ∈ Bool,
-    l ∈ 0..2^62-1, w ∈ 0..2^62-1, m ∈ 0..2^62-1, inw ∈ Bool) where n <= len(b) {
-    loop kk = k, ll = l, ww = w, mm = m, iw = inw {
+    l ∈ 0..2^62-1, w ∈ 0..2^62-1, m ∈ 0..2^62-1, inw ∈ Bool) where n <= len(b) && k <= n {
+    loop kk = k, ll = l, ww = w, mm = m, iw = inw
+        invariant kk <= n
+    {
         kk < n && (n - kk >= 4 || last) -> {
             (r, sz) = u8.DecodeRune(b, kk, n)
             sp = unicode.IsSpace(r)
@@ -102,7 +104,11 @@ fn runes(b ∈ Array(0..255), k ∈ 0..65536, n ∈ 0..65536, last ∈ Bool,
 fn wc(names, stdin) {
     var b := array { 0 : _ ∈ 0..size_buf-1 }
     loop i = 0, f = gos.Stdin(), nm = "", how = 4, k = 0, n = 0,
-         l = 0, w = 0, m = 0, c = 0, inw = false, tl = 0, tw = 0, tm = 0, tc = 0, status = 0 {
+         l = 0, w = 0, m = 0, c = 0, inw = false, tl = 0, tw = 0, tm = 0, tc = 0, status = 0
+        // The cursor never passes the window's end (DecodeRune's sz ≤ n − k): with
+        // the first arm's failure it puts the tail t = n − k in [0, 3] (ADR 0183).
+        invariant k <= n
+    {
         // A rune, where 4 bytes remain or the file has ended.
         (how == 0 || how == 1) && k < n && (n - k >= 4 || how == 1) -> {
             (k2, l2, w2, m2, inw2) = runes(b, k, n, how == 1, l, w, m, inw)

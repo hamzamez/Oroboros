@@ -619,19 +619,19 @@ func ClaimsWalk(v0 []byte, v1 int) int {
     var v19 int = 0
     var v20 int = 0
     for ; ; v19 = (v19 + 1) {
-        v21 := (v19 >= v1)
-        if v21 {
+        v23 := (v19 >= v1)
+        if v23 {
             break
         }
-        v26 := int(v0[v20])
-        v28 := (v26 > 4)
-        if v28 {
-            v32 := (v20 + 2)
-            v20 = v32
+        v28 := int(v0[v20])
+        v30 := (v28 > 4)
+        if v30 {
+            v34 := (v20 + 2)
+            v20 = v34
             continue
         }
-        v36 := (v20 + 1)
-        v20 = v36
+        v38 := (v20 + 1)
+        v20 = v38
         continue
     }
     return v20

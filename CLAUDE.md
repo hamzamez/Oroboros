@@ -565,15 +565,18 @@ dropped~~ fixed ([over](gauntlet/results/over-2026-11-25.md), the book's finding
 slices.EqualFunc(a, b, fn(x, y) { k := k + 1; x == y })`, `same` unread, printed k as 0 on Go and
 JavaScript's `every` likewise, since callbacks-written; a λ's latent effect is its call's.
 ~~Go's checked product~~ fixed ([templates](gauntlet/results/templates-2026-11-26.md)): (−1)·(−2⁶³)
-under `-checked` printed −2⁶³, the template's `t/a != b` blind at Go's −2⁶³ / −1. **Open, next
-(hamza, 2026-11-26: "Split, then fix")**: the decision read `a ∧ (c ∨ y)` failing as ¬a
-(`ir/interval.go`'s `cond` through `firstYieldOf`), a live arm dead: `m > 0 && (x < 10 || x > 20) ->
-…; m == 1 -> { t[0] := 1000 }` prints 232 on windows and −24 on the JVM, and Go's code does not
-compile; the sound rule refuses 12 corpus programs whose proofs leaned on it (`repair`'s m ≥ 1 arms,
-Go's `os/wc`), whose real proofs need the decision to assume a proven loop invariant (the work in
-`.check/soundness-next.patch`).
+under `-checked` printed −2⁶³, the template's `t/a != b` blind at Go's −2⁶³ / −1. ~~the decision
+reading `a ∧ (c ∨ y)` failing as ¬a~~ fixed (ADR 0183, [disjuncts](gauntlet/results/disjuncts-2026-11-27.md)):
+`m > 0 && (x < 10 || x > 20) -> …; m == 1 -> { t[0] := 1000 }` printed 232 on windows and −24 on
+the JVM; an arm's value is its yield, a condition the join of its disjuncts (the zone's
+differences among them), the enclosing lossy conditions applied again (Granger), and a proven
+invariant assumed at its loop's head, so the 12 programs that leaned on the misreading (`repair`,
+Go's `os/wc`) are proven by their stated invariants.
 
 **Owed from finished steps** (each named in its result document):
+- disjuncts (ADR 0183): a region the decision proves dead printed as `unreachable`, not as its code with
+  ⊥ facts (a `long` and a cast on the JVM, no flags on LLVM); a `-timing` judgement of its compile time
+  (1.08–1.39× serial on the programs measured);
 - split53: every differential case opaque (`// opaque`, inputs unknown at compile time): the
   windows and JVM failures fixed (keptnum-2026-11-22, the four big cases opaque and `map-built`
   new); quotient-corner, sum-slots, record-map and tuple-map prove only at their literal inputs
@@ -750,10 +753,10 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
-- **Provability**: **14,287 of 14,341** integer operations proven inside their target's word, the 54 left
+- **Provability**: **14,274 of 14,328** integer operations proven inside their target's word, the 54 left
   meant to be refused (`examples/int/`, `kara`) or in a case whose `run` takes an unbounded parameter
-  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,861 of 2,165** loops proven to
-  terminate (size-change termination; of the 304 left, two are `pe`'s on windows, which compiles there since ADR 0176, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 39 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21), among
+  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,856 of 2,159** loops proven to
+  terminate (size-change termination; of the 303 left, two are `pe`'s on windows, which compiles there since ADR 0176, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 38 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21, shortcircuit-win's since disjuncts-2026-11-27), among
   them `wc`'s and `wc-nested`'s read loops and fourteen windows `os` cell loops whose progress is a
   count the host returns; 250 are Stein's and popcount's loops over numerals (stein's two on JavaScript proven since pairsel-2026-11-21), whose measures, a
   halving, a falling maximum, a bit cleared, size-change termination does not see, each counted
@@ -1200,6 +1203,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A sort owes its comparator's law over its elements, `sort.by(t ∈ Array(S), c ∈ order.Preorder(S))`; the rank guarded by membership, (s ∈ S ∧ t ∈ S) ⇒ ρ(s) ⋈ ρ(t) assumed, s ∈ S ∧ t ∈ S ∧ ρ(s) ⋈ ρ(t) owed; the order on strings derived with equality, freq's `wcmp` a pullback of it (not built) | [0181](docs/decisions/0181-a-sort-owes-its-comparators-law-over-its-elements.md) |
 | `mod` is the language's definition over `%`, a mod m = r + m·[r < 0], applied on the IR after the decision and fusion read it, per instance: the remainder alone where the dividend is proven ≥ 0; a stating target's realization with `%`'s alternatives on ℕ; `floorMod` measured no faster | [0182](docs/decisions/0182-mod-is-the-languages-definition-over-rem.md) |
 | A function parameter's set is an arrow, `c ∈ fn(u ∈ S, …) (R) pure`, its codomain the `where` sentence ∀ ū ∈ S̄ : c(ū) ∈ R; a pure arrow's parameter is a function symbol of the logic, congruence over every arity, a ∀ over its arguments instantiated at the sequent's argument terms, a let of its application a ground equation; a call owes its argument's purity (no captured cell written, no effect) | [0178](docs/decisions/0178-a-function-parameters-set-is-an-arrow-and-a-pure-one-is-a-symbol-of-the-logic.md) |
+| An arm's value is its yield; a condition c ? A : B is refined as the join of (c ∧ A) and (¬c ∧ B), α preserving joins, a disjunct empty by its form free, a guard's difference a zone entry on the arm; an arm refines again by each enclosing lossy condition (Granger's local decreasing iteration); a proven invariant's linear conjuncts assumed at its loop's head; an `ensure`'s affine term read; a proven ascription in S ∩ U converts its operand | [0183](docs/decisions/0183-a-condition-is-refined-as-the-join-of-its-disjuncts.md) |
 
 ## Build commands
 

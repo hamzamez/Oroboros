@@ -486,8 +486,8 @@ public final class GenJsonTree {
 				final boolean v70 = (v68 == 32);
 				final boolean v71 = (v70 || ((v68 == 9) || ((v68 == 10) || (v68 == 13))));
 				if (v71) {
-					final int v88 = (v37 + 1);
-					v37 = v88;
+					final long v88 = (v37 + 1);
+					v37 = (int) (v88);
 					continue;
 				}
 				final int v89 = v17[v37];
@@ -945,8 +945,8 @@ public final class GenJsonTree {
 				final boolean v741 = (v739 == 32);
 				final boolean v742 = (v741 || ((v739 == 9) || ((v739 == 10) || (v739 == 13))));
 				if (v742) {
-					final int v759 = (v708 + 1);
-					v708 = v759;
+					final long v759 = (v708 + 1);
+					v708 = (int) (v759);
 					continue;
 				}
 				final int v760 = v688[v708];
@@ -1404,8 +1404,8 @@ public final class GenJsonTree {
 				final boolean v1412 = (v1410 == 32);
 				final boolean v1413 = (v1412 || ((v1410 == 9) || ((v1410 == 10) || (v1410 == 13))));
 				if (v1413) {
-					final int v1430 = (v1379 + 1);
-					v1379 = v1430;
+					final long v1430 = (v1379 + 1);
+					v1379 = (int) (v1430);
 					continue;
 				}
 				final int v1431 = v1359[v1379];
@@ -1861,8 +1861,8 @@ public final class GenJsonTree {
 			final boolean v2093 = (v2091 == 32);
 			final boolean v2094 = (v2093 || ((v2091 == 9) || ((v2091 == 10) || (v2091 == 13))));
 			if (v2094) {
-				final int v2111 = (v2060 + 1);
-				v2060 = v2111;
+				final long v2111 = (v2060 + 1);
+				v2060 = (int) (v2111);
 				continue;
 			}
 			final int v2112 = v2040[v2060];

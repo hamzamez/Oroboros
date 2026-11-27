@@ -191,11 +191,31 @@ func TestCmpComparesOnEveryHost(t *testing.T) {
 		})
 	}
 	// THE FAULT: the ensure of ReadAt's components ignored, so its count is
-	// its declared set's, 0..2^53-1 on JavaScript, and the offset plus it
-	// leaves JavaScript's word: the build must be refused there
-	ir.PlantComponentEnsuresIgnored = true
+	// its declared set's, 0..2^53-1 on JavaScript. cmp itself no longer needs
+	// the ensure: its offset is held exactly as JavaScript's pair, and the
+	// guard off < 2^50 bounds what ReadAt is passed (disjuncts-2026-11-27). So
+	// the witness is the count scaled, x · 2^40, stored in a table, whose
+	// element is a word by storage: in JavaScript's word by n ≤ len(b′) = 4096,
+	// and past it without.
+	witness := filepath.Join(t.TempDir(), "readat.oro")
+	if err := os.WriteFile(witness, []byte("use os\nuse io\nuse result\n\n"+
+		"export fn main() {\n    var a := array { 0 : k ∈ 0..4095 }\n    ra = os.ReadAt(\"f\", 0, a)\n"+
+		"    (x, r) = ra\n    case r {\n        result.'err(k) -> 2\n"+
+		"        result.'ok(u) -> {\n            t = { var t := array { 0 }; t[0] := x * 2^40; t }\n"+
+		"            io.print_int(t[0])\n            0\n        }\n    }\n}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	defer func() { ir.PlantComponentEnsuresIgnored = false }()
-	if err := run("../../targets", src, "js", filepath.Join(t.TempDir(), "cmp.mjs"), "../../lib", false, false, ""); err == nil {
-		t.Errorf("with ReadAt's ensure ignored cmp still builds on JavaScript: the case cannot fail")
+	for _, target := range []string{"js"} {
+		out := filepath.Join(t.TempDir(), "readat.mjs")
+		if err := run("../../targets", witness, target, out, "../../lib", false, false, ""); err != nil {
+			t.Errorf("%s: the count scaled is in the word by ReadAt's ensure: %v", target, err)
+		}
+		ir.PlantComponentEnsuresIgnored = true
+		err := run("../../targets", witness, target, out, "../../lib", false, false, "")
+		ir.PlantComponentEnsuresIgnored = false
+		if err == nil {
+			t.Errorf("%s: with ReadAt's ensure ignored the count scaled is still in the word", target)
+		}
 	}
 }

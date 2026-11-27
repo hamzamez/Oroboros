@@ -27,7 +27,7 @@ entry:
   br label %.head1
 .head1:
   %v2 = load i64, ptr %.s3
-  %v4 = icmp sge i64 %v2, 2
+  %v4 = icmp samesign sge i64 %v2, 2
   br i1 %v4, label %.then5, label %.else6
 .then5:
   store i64 0, ptr %.s7
@@ -67,7 +67,7 @@ entry:
   br label %.join24
 .join24:
   %v27 = load i64, ptr %.s26
-  %v34 = icmp slt i64 %v27, 20
+  %v34 = icmp samesign slt i64 %v27, 20
   store i1 %v34, ptr %.s29
   br label %.join15
 .else14:
@@ -85,7 +85,7 @@ entry:
 .join32:
   %v36 = load i64, ptr %.s33
   %v39 = call i1 @"win/print.print_int"(i64 %v36)
-  %v41 = add nsw i64 %v2, 1
+  %v41 = add nuw nsw i64 %v2, 1
   store i64 %v41, ptr %.s3
   br label %.head1
 .exit2:

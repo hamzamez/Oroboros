@@ -80211,7 +80211,7 @@ entry:
 .then7795:
   %v10138 = getelementptr i8, ptr @.str.0, i64 0
   %v10139 = load i64, ptr %v10138
-  %v10141 = icmp samesign sle i64 %v10139, 4294967295
+  %v10141 = icmp sle i64 %v10139, 4294967295
   br i1 %v10141, label %.then7800, label %.else7801
 .then7800:
   %.c7803 = trunc i64 4294967284 to i32
@@ -80263,11 +80263,11 @@ entry:
   br i1 %v10172, label %.then7826, label %.else7827
 .then7826:
   %v10181 = mul nuw nsw i64 1, 8
-  %v10183 = add nuw nsw i64 %v10181, 9
-  %v10185 = icmp samesign sle i64 %v10183, 140737488355328
+  %v10183 = add nsw i64 %v10181, 9
+  %v10185 = icmp sle i64 %v10183, 140737488355328
   br i1 %v10185, label %.then7832, label %.else7833
 .then7832:
-  %v10189 = icmp samesign sge i64 %v10183, 65536
+  %v10189 = icmp sge i64 %v10183, 65536
   br i1 %v10189, label %.then7836, label %.else7837
 .then7836:
   %v10192 = getelementptr i8, ptr null, i64 0
@@ -80279,7 +80279,7 @@ entry:
   br label %.join7838
 .else7837:
   %v10198 = call ptr @GetProcessHeap()
-  %v10201 = icmp samesign sle i64 %v10183, 64
+  %v10201 = icmp sle i64 %v10183, 64
   br i1 %v10201, label %.then7845, label %.else7846
 .then7845:
   store i64 64, ptr %.s7848
@@ -80364,7 +80364,7 @@ entry:
 .join7834:
   %v10186 = load ptr, ptr %.s7882
   %v10258 = mul nuw nsw i64 1, 8
-  %v10260 = add nuw nsw i64 %v10258, 8
+  %v10260 = add nsw i64 %v10258, 8
   %v10261 = getelementptr inbounds i8, ptr %v10186, i64 %v10260
   store i8 0, ptr %v10261
   %v10264 = add nuw nsw i64 1, 8
@@ -80383,7 +80383,7 @@ entry:
   %.z7895 = trunc i64 10 to i8
   store i8 %.z7895, ptr %.e7894
   %v10269 = load i64, ptr %v10178
-  %v10271 = icmp samesign sle i64 %v10269, 4294967295
+  %v10271 = icmp sle i64 %v10269, 4294967295
   br i1 %v10271, label %.then7897, label %.else7898
 .then7897:
   %.c7900 = trunc i64 4294967284 to i32
@@ -104921,7 +104921,7 @@ entry:
 .then11010:
   %v14298 = getelementptr i8, ptr @.str.0, i64 0
   %v14299 = load i64, ptr %v14298
-  %v14301 = icmp samesign sle i64 %v14299, 4294967295
+  %v14301 = icmp sle i64 %v14299, 4294967295
   br i1 %v14301, label %.then11014, label %.else11015
 .then11014:
   %.c11017 = trunc i64 4294967284 to i32
@@ -104973,11 +104973,11 @@ entry:
   br i1 %v14332, label %.then11040, label %.else11041
 .then11040:
   %v14341 = mul nuw nsw i64 1, 8
-  %v14343 = add nuw nsw i64 %v14341, 9
-  %v14345 = icmp samesign sle i64 %v14343, 140737488355328
+  %v14343 = add nsw i64 %v14341, 9
+  %v14345 = icmp sle i64 %v14343, 140737488355328
   br i1 %v14345, label %.then11046, label %.else11047
 .then11046:
-  %v14349 = icmp samesign sge i64 %v14343, 65536
+  %v14349 = icmp sge i64 %v14343, 65536
   br i1 %v14349, label %.then11050, label %.else11051
 .then11050:
   %v14352 = getelementptr i8, ptr null, i64 0
@@ -104989,7 +104989,7 @@ entry:
   br label %.join11052
 .else11051:
   %v14358 = call ptr @GetProcessHeap()
-  %v14361 = icmp samesign sle i64 %v14343, 64
+  %v14361 = icmp sle i64 %v14343, 64
   br i1 %v14361, label %.then11059, label %.else11060
 .then11059:
   store i64 64, ptr %.s11062
@@ -105074,7 +105074,7 @@ entry:
 .join11048:
   %v14346 = load ptr, ptr %.s11096
   %v14418 = mul nuw nsw i64 1, 8
-  %v14420 = add nuw nsw i64 %v14418, 8
+  %v14420 = add nsw i64 %v14418, 8
   %v14421 = getelementptr inbounds i8, ptr %v14346, i64 %v14420
   store i8 0, ptr %v14421
   %v14424 = add nuw nsw i64 1, 8
@@ -105093,7 +105093,7 @@ entry:
   %.z11109 = trunc i64 10 to i8
   store i8 %.z11109, ptr %.e11108
   %v14429 = load i64, ptr %v14338
-  %v14431 = icmp samesign sle i64 %v14429, 4294967295
+  %v14431 = icmp sle i64 %v14429, 4294967295
   br i1 %v14431, label %.then11111, label %.else11112
 .then11111:
   %.c11114 = trunc i64 4294967284 to i32

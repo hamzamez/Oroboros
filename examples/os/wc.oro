@@ -78,7 +78,11 @@ fn complain(name, what) { ignore(fmt.Fprintf(gos.Stderr(), "wc: %s: %s\n", name,
 fn wc(names, stdin) {
     var b := array { 0 : _ ∈ 0..size_buf-1 }
     loop i = 0, f = gos.Stdin(), nm = "", how = 4, k = 0, n = 0,
-         l = 0, w = 0, m = 0, c = 0, inw = false, tl = 0, tw = 0, tm = 0, tc = 0, status = 0 {
+         l = 0, w = 0, m = 0, c = 0, inw = false, tl = 0, tw = 0, tm = 0, tc = 0, status = 0
+        // The cursor never passes the window's end (DecodeRune's sz ≤ n − k): with
+        // the first arm's failure it puts the tail t = n − k in [0, 3] (ADR 0183).
+        invariant k <= n
+    {
         // A rune, where 4 bytes remain or the file has ended.
         (how == 0 || how == 1) && k < n && (n - k >= 4 || how == 1) -> {
             (r, sz) = u8.DecodeRune(b, k, n)

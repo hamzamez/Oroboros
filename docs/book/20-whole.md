@@ -100,7 +100,7 @@ Chapter 18 showed what each is underneath: a folder with a file per target. This
 never says which target, and that is why it runs on four.
 
 **`cap_in = 2^16`** is a constant (chapter 3): a name for a number, computed while
-compiling. It is the largest file the program accepts, 65536 bytes, and 19.6 shows what
+compiling. It is the largest file the program accepts, 65536 bytes, and 20.7 asks what
 depends on it.
 
 ---
@@ -389,7 +389,7 @@ job.
 
 The claim of this book is that those guards are not decoration. The way to check a claim
 like that is to remove one and see what happens. Each program below is the ledger with one
-change, and each is refused.
+change, and all but the last are refused.
 
 **Forget that the file may be missing.** Delete the `'err` arm:
 
@@ -440,18 +440,21 @@ fits.
 
 <!-- portable docs/book/code/whole/no-size.oro -->
 ```
-portable to go, java, windows — not js
+portable to go, js, java, windows
 ```
 
-This one is not refused everywhere. It is refused *somewhere*. With no limit on the file
-there is no limit on how many lines add into `sum`'s numerator, and JavaScript's word is
-smaller than the others'. Chapter 7: portability is computed. `cap_in` is the line in this
-program that buys JavaScript.
+This one is refused nowhere, and that is an answer too. A file of any length has any number
+of lines, but they do not all add into `sum`: the guard `sum < 10^10` stops adding at 10¹⁰,
+so the subtotal is never past 10¹⁰ plus one line, and that fits in the smallest word of the
+four, JavaScript's. The compiler reads the bound from the guard and needs nothing from the
+file's size. Chapter 7: portability is computed, and here it is computed to be everywhere.
+`cap_in` still bounds what the program holds in memory, but no proof rests on it.
 
-Five changes, five refusals, and each message pointed at a real hole: a file not there, a
-read past the end, a case with no arm, a number too large for where it is going, a host too
-small for the data. In most languages each of those programs compiles, and each of those
-bugs is found by a user.
+Five changes, four refusals, and each refusal pointed at a real hole: a file not there, a
+read past the end, a case with no arm, a number too large for where it is going. In most
+languages each of those programs compiles, and each of those bugs is found by a user. The
+fifth change opened no hole, because a guard elsewhere already closed it, and removing a
+line to see what breaks is how you find which lines carry the proof.
 
 One honest note about the messages. Remove `digits < 10^6` and the refusal comes from far
 away, inside the library function that prints the result, which is the first place the

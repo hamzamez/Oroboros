@@ -541,6 +541,14 @@ type intervals struct {
 	// assumption states, as guardDiff's is a guard's: the intervals keep x's and
 	// y's ranges and forget that the two were compared.
 	assumed map[[2]V]iv
+	// subPairs are the places some subtraction x − y reads, both orders
+	subPairs map[[2]V]bool
+	// pending is the enclosing arms' conditions, innermost last (arm)
+	pending []pendingCond
+	// lossy: a refinement since it was cleared joined two live disjuncts,
+	// which narrowed the places in support
+	lossy   bool
+	support []V
 	// related is relate's answer per statement, with the question it answered
 	related map[*Stmt]relMemo
 }
@@ -608,6 +616,15 @@ func newIntervals(tg *emit.Target, f *Func) *intervals {
 			}
 		}
 	})
+	// the differences some x − y reads (relSub), the only zone entries a
+	// guard's need record
+	a.subPairs = map[[2]V]bool{}
+	for _, d := range a.def {
+		if d.Op == OSub && len(d.Args) == 2 {
+			x, y := a.pl(d.Args[0]), a.pl(d.Args[1])
+			a.subPairs[[2]V{x, y}], a.subPairs[[2]V{y, x}] = true, true
+		}
+	}
 	if tg.MaxLen > 0 && tg.MaxLen < a.maxLen {
 		a.maxLen = tg.MaxLen
 	}
@@ -2110,15 +2127,203 @@ func thresholds(tg *emit.Target, f *Func) []ep {
 // and a π-parameter is its source, so what is learnt of it is learnt of that.
 // It is what bounds the sieve's `i` from `(< (* i i) n)`: without it the
 // guard narrowed the product and nothing it was computed from.
+//
+// A saved entry is a value's fact, or a difference of the zone (diff: dk's
+// old entry dv, dhad whether it had one), or the mark bot: the arm's condition
+// is unsatisfiable, every disjunct of it refined to ⊥.
 type savedFact struct {
-	v V
-	f fact
+	v    V
+	f    fact
+	diff bool
+	dk   [2]V
+	dv   iv
+	dhad bool
+	bot  bool
 }
 
 func (a *intervals) restore(saved []savedFact) {
 	for i := len(saved) - 1; i >= 0; i-- {
-		a.fs[saved[i].v] = saved[i].f
+		x := saved[i]
+		switch {
+		case x.bot:
+		case x.diff:
+			if x.dhad {
+				a.assumed[x.dk] = x.dv
+			} else {
+				delete(a.assumed, x.dk)
+			}
+		default:
+			a.fs[x.v] = x.f
+		}
 	}
+}
+
+// emptied is whether a refinement's entries show the condition unsatisfiable:
+// the mark, or a value narrowed to ⊥.
+func (a *intervals) emptied(saved []savedFact) bool {
+	for _, x := range saved {
+		if x.bot || (!x.diff && a.fs[x.v].v.bot) {
+			return true
+		}
+	}
+	return false
+}
+
+// noteDiff meets the zone's entry for x − y with d on this arm, and y − x's
+// with −d, keyed by the values' places as an assumption's are (assumeDiff).
+// An empty meet is the arm unsatisfiable.
+func (a *intervals) noteDiff(x, y V, d iv, saved []savedFact) []savedFact {
+	if PlantGuardZoneUnrecorded || d == ivTop {
+		return saved
+	}
+	px, py := a.pl(x), a.pl(y)
+	if px == py || !a.subPairs[[2]V{px, py}] {
+		return saved
+	}
+	if a.assumed == nil {
+		a.assumed = map[[2]V]iv{}
+	}
+	saved = a.noteEntry([2]V{px, py}, d, saved)
+	return a.noteEntry([2]V{py, px}, negIV(d), saved)
+}
+
+func (a *intervals) noteEntry(k [2]V, d iv, saved []savedFact) []savedFact {
+	old, had := a.assumed[k]
+	m := d
+	if had {
+		if m = meetIV(old, d); m == old {
+			return saved
+		}
+	}
+	saved = append(saved, savedFact{diff: true, dk: k, dv: old, dhad: had})
+	a.assumed[k] = m
+	if m.bot {
+		saved = append(saved, savedFact{v: -1, bot: true})
+	}
+	return saved
+}
+
+// PlantGuardZoneUnrecorded records no difference for a guard, as before: wc's
+// tail t = n − k, under n − k < 4 or k ≥ n, is unbounded above
+// (TestAFailedConjunctionIsTheJoinOfItsDisjuncts).
+var PlantGuardZoneUnrecorded bool
+
+// condDiff records what a comparison x rel y says of a difference: of x − y
+// itself, or, where one side is p − q and the other a constant c, of p − q
+// (n − k < 4 bounds n − k, which `t = n − k` reads by relSub).
+func (a *intervals) condDiff(x, y V, rel string, saved []savedFact) []savedFact {
+	sub := func(v V) (V, V, bool) {
+		if d := a.def[a.pl(v)]; d != nil && d.Op == OSub && len(d.Args) == 2 && len(d.Res) == 1 {
+			return d.Args[0], d.Args[1], true
+		}
+		return 0, 0, false
+	}
+	isLen := func(v V) bool { d := a.def[v]; return d != nil && d.Op == OLen }
+	cx, kx := a.constOf(x)
+	cy, ky := a.constOf(y)
+	switch {
+	case kx && ky:
+	case ky:
+		if p, q, ok := sub(x); ok {
+			saved = a.noteDiff(p, q, narrowIV(ivTop, rel, exactIV(cy)), saved)
+		}
+	case kx:
+		if p, q, ok := sub(y); ok {
+			saved = a.noteDiff(p, q, narrowIV(ivTop, flip(rel), exactIV(cx)), saved)
+		}
+	case !isLen(x) && !isLen(y):
+		saved = a.noteDiff(x, y, diffOf(rel), saved)
+	}
+	return saved
+}
+
+// THE FAILURE OF A CONJUNCTION IS A DISJUNCTION (De Morgan), and so is a branch
+// c ? A : B holding, (c ∧ A) ∨ (¬c ∧ B). An interval box is no disjunction, but
+// the abstraction α of a Galois connection preserves joins, α(X ∪ Y) = α(X) ⊔
+// α(Y) (Cousot and Cousot 1979), so the best box of the disjunction is the
+// hull of its disjuncts' boxes: each disjunct is refined alone, one refined
+// to ⊥ dropped (it is no execution), the one left applied exactly, and of
+// several, a value's fact or a difference is narrowed to the join of what each
+// says of it, where each says something. joinDisjuncts takes the disjuncts as
+// refinements and returns the arm's.
+func (a *intervals) joinDisjuncts(saved []savedFact, ds ...func([]savedFact) []savedFact) []savedFact {
+	// a disjunct's outcome: each value it narrowed and its fact there, each
+	// difference and its entry there (diff), in the order refined
+	type entry struct {
+		v    V
+		k    [2]V
+		x    iv
+		diff bool
+	}
+	var live []int
+	var outs [][]entry
+	for i, f := range ds {
+		s := f(nil)
+		if a.emptied(s) {
+			a.restore(s)
+			continue
+		}
+		o := make([]entry, 0, len(s))
+		for _, x := range s {
+			switch {
+			case x.diff:
+				o = append(o, entry{k: x.dk, x: a.assumed[x.dk], diff: true})
+			case !x.bot:
+				o = append(o, entry{v: x.v, x: a.fs[x.v].v})
+			}
+		}
+		a.restore(s)
+		live, outs = append(live, i), append(outs, o)
+	}
+	switch len(live) {
+	case 0:
+		return append(saved, savedFact{v: -1, bot: true})
+	case 1:
+		return ds[live[0]](saved)
+	}
+	a.lossy = true
+	for _, o := range outs {
+		for _, e := range o {
+			if !e.diff {
+				a.support = append(a.support, a.pl(e.v))
+			}
+		}
+	}
+	// what a disjunct says of e's value or difference: its fact at the end
+	find := func(o []entry, e entry) (iv, bool) {
+		for i := len(o) - 1; i >= 0; i-- {
+			if o[i].diff == e.diff && (e.diff && o[i].k == e.k || !e.diff && o[i].v == e.v) {
+				return o[i].x, true
+			}
+		}
+		return iv{}, false
+	}
+	first := outs[0]
+	for i := len(first) - 1; i >= 0; i-- {
+		e := first[i]
+		if _, dup := find(first[i+1:], e); dup {
+			continue // each entry of a value reads its final fact: one is enough
+		}
+		j, all := e.x, true
+		for _, o := range outs[1:] {
+			y, ok := find(o, e)
+			if !ok {
+				all = false
+				break
+			}
+			j = joinIV(j, y)
+		}
+		if !all {
+			continue
+		}
+		if e.diff {
+			saved = a.noteDiff(e.k[0], e.k[1], j, saved)
+		} else if cur := a.fs[e.v].v; meetIV(cur, j) != cur {
+			saved = append(saved, savedFact{v: e.v, f: a.fs[e.v]})
+			a.fs[e.v].v = meetIV(cur, j)
+		}
+	}
+	return saved
 }
 
 // back meets v's fact with z on this arm, and propagates to what v was computed
@@ -2132,7 +2337,7 @@ func (a *intervals) back(v V, z iv, saved []savedFact, depth int) []savedFact {
 	if m == cur {
 		return saved
 	}
-	saved = append(saved, savedFact{v, a.fs[v]})
+	saved = append(saved, savedFact{v: v, f: a.fs[v]})
 	a.fs[v].v = m
 	if src, ok := a.piOf[v]; ok {
 		saved = a.back(src, m, saved, depth)
@@ -2173,17 +2378,71 @@ func (a *intervals) back(v V, z iv, saved []savedFact, depth int) []savedFact {
 // arm evaluates one arm of a branch or an `if` under its guard's value. When
 // the guard, applied, empties a value's fact (cond's narrowing reached ⊥), no
 // execution takes the arm: it is dead, as it is when a π of it is empty.
+//
+// THE ARM'S CONDITION IS EVERY ENCLOSING ARM'S AND ITS OWN: a case's arm i
+// holds Dᵢ = Pᵢ ∧ ¬P₁ ∧ … ∧ ¬Pᵢ₋₁ (ADR 0162), on immutable values, so each
+// enclosing condition holds wherever this arm runs. Refining by a conjunction
+// one conjunct at a time is not the box of the conjunction: a disjunction
+// ¬P₁ refined before Pᵢ is known keeps its dead disjunct. So the enclosing
+// conditions are applied again under this one, Granger's local decreasing
+// iteration (1992), each step sound and the sequence decreasing; one step is
+// taken. wc's tail arm `how == 0` under ¬P₁ is so n − k ≤ 3, its disjunct
+// ¬(how ∈ {0, 1}) dead there.
+//
+// A condition whose refinement took no join is not applied again: its
+// refinement was its conjuncts' own, and the join is what a later condition
+// can make exact by emptying a disjunct.
 func (a *intervals) arm(c V, holds bool, r *Region) ([]fact, bool) {
+	outer, outerSup := a.lossy, a.support
+	a.lossy, a.support = false, nil
 	sv := a.cond(c, holds, nil, 3)
-	defer a.restore(sv)
-	for _, x := range sv {
-		if a.fs[x.v].v.bot {
-			a.dead(r)
-			return nil, false
+	lossy, sup := a.lossy, a.support
+	if !PlantArmConditionOnce && len(sv) > 0 {
+		// only where this arm narrowed a value a lossy condition's disjuncts
+		// read can applying it again empty one of them
+		mine := map[V]bool{}
+		for _, x := range sv {
+			if !x.diff && !x.bot {
+				mine[a.pl(x.v)] = true
+			}
+		}
+		for i := len(a.pending) - 1; i >= 0; i-- {
+			if p := a.pending[i]; p.lossy && meets(p.support, mine) {
+				sv = a.cond(p.c, p.holds, sv, 3)
+			}
 		}
 	}
+	a.lossy, a.support = outer, outerSup
+	defer a.restore(sv)
+	if a.emptied(sv) {
+		a.dead(r)
+		return nil, false
+	}
+	a.pending = append(a.pending, pendingCond{c, holds, lossy, sup})
+	defer func() { a.pending = a.pending[:len(a.pending)-1] }()
 	return a.region(r)
 }
+
+type pendingCond struct {
+	c       V
+	holds   bool
+	lossy   bool // its refinement joined two live disjuncts
+	support []V  // the places those disjuncts narrowed
+}
+
+func meets(vs []V, m map[V]bool) bool {
+	for _, v := range vs {
+		if m[v] {
+			return true
+		}
+	}
+	return false
+}
+
+// PlantArmConditionOnce applies an enclosing arm's condition only where it is
+// met, as before: wc's tail arm is refined by ¬P₁ before `how == 0`, and
+// n − k is unbounded there (TestAFailedConjunctionIsTheJoinOfItsDisjuncts).
+var PlantArmConditionOnce bool
 
 // dead gives every value an unreachable region defines the fact ⊥, which is
 // exact: no execution defines one. Its exits contribute nothing, since the
@@ -2443,6 +2702,7 @@ func (a *intervals) cond(c V, holds bool, saved []savedFact, depth int) []savedF
 		x, y := d.Args[0], d.Args[1]
 		saved = a.back(x, narrowIV(a.fs[x].v, rel, a.fs[y].v), saved, 3)
 		saved = a.back(y, narrowIV(a.fs[y].v, flip(rel), a.fs[x].v), saved, 3)
+		saved = a.condDiff(x, y, rel, saved)
 	case d.Op == OCall && u64Rel[d.Name] != "" && len(d.Args) == 2:
 		// THE UNSIGNED WORD'S ORDER IS ℤ'S ON U (targets/go/u64.oro): wordsel
 		// emits these only where both operands are in U, and a u64 value is in
@@ -2455,21 +2715,101 @@ func (a *intervals) cond(c V, holds bool, saved []savedFact, depth int) []savedF
 		fx, fy := meetIV(a.fs[x].v, ivU), meetIV(a.fs[y].v, ivU)
 		saved = a.back(x, narrowIV(fx, rel, fy), saved, 3)
 		saved = a.back(y, narrowIV(fy, flip(rel), fx), saved, 3)
-	case d.Op == OIf && len(d.Sub) == 2:
-		y0, y1 := firstYieldOf(d.Sub[0]), firstYieldOf(d.Sub[1])
+	case d.Op == OIf && len(d.Sub) == 2 && PlantYieldThroughBranch:
+		// the old reading: an arm's value its first yield, through a branch
+		y0, y1 := oldFirstYield(d.Sub[0]), oldFirstYield(d.Sub[1])
 		if len(y0) != 1 || len(y1) != 1 {
 			return saved
 		}
 		switch {
-		case holds && isConst(a.def, y1[0], false): // a ∧ b holds: both do
+		case holds && isConst(a.def, y1[0], false):
 			saved = a.cond(d.Args[0], true, saved, depth-1)
 			saved = a.cond(y0[0], true, saved, depth-1)
-		case !holds && isConst(a.def, y0[0], true): // a ∨ b fails: both fail
+		case !holds && isConst(a.def, y0[0], true):
 			saved = a.cond(d.Args[0], false, saved, depth-1)
 			saved = a.cond(y1[0], false, saved, depth-1)
 		}
+	case d.Op == OIf && len(d.Sub) == 2:
+		// (c ? A : B) = v is (c ∧ A = v) ∨ (¬c ∧ B = v), the join of the two;
+		// a ∧ b is c ? b : false, so its holding has one live disjunct
+		saved = a.branchCond(saved, d.Args[0], d.Sub[0], d.Sub[1], holds, depth)
 	}
 	return saved
+}
+
+// armCond refines by an arm's value holding (or failing): an arm that yields
+// b is b's condition, one that yields the constant ¬holds or never completes
+// (a crash into ∅, ADR 0090) is no execution of it, and an arm ending in a
+// branch c ? Y₁ : Y₂ is (c ∧ Y₁) ∨ (¬c ∧ Y₂), the join of the two
+// (joinDisjuncts). The first yield of a branch is no arm's value: read so, a
+// value of a region proven dead refined the live arm to ⊥
+// (templates-2026-11-26).
+func (a *intervals) armCond(r *Region, holds bool, saved []savedFact, depth int) []savedFact {
+	if depth < 0 {
+		return saved
+	}
+	if PlantYieldThroughBranch {
+		if y := oldFirstYield(r); len(y) == 1 {
+			return a.cond(y[0], holds, saved, depth)
+		}
+		return saved
+	}
+	switch r.T {
+	case TYield:
+		if len(r.Args) != 1 {
+			return saved
+		}
+		if isConst(a.def, r.Args[0], !holds) {
+			return append(saved, savedFact{v: -1, bot: true})
+		}
+		return a.cond(r.Args[0], holds, saved, depth)
+	case TUnreachable:
+		return append(saved, savedFact{v: -1, bot: true})
+	case TBranch:
+		return a.branchCond(saved, r.Cond, r.Then, r.Else, holds, depth)
+	}
+	return saved
+}
+
+// oldFirstYield is the reading PlantYieldThroughBranch restores: an arm's
+// value its yield, or its branch's then arm's, or else arm's.
+func oldFirstYield(r *Region) []V {
+	switch r.T {
+	case TYield:
+		return r.Args
+	case TBranch:
+		if y := oldFirstYield(r.Then); y != nil {
+			return y
+		}
+		return oldFirstYield(r.Else)
+	}
+	return nil
+}
+
+// branchCond refines by c ? t : e having the value holds, (c ∧ t) ∨ (¬c ∧ e).
+// A disjunct whose arm never yields holds, by its form (the constant ¬holds
+// wherever it completes, or no completion), is empty and costs nothing: a ∧ b
+// holding is c ∧ b alone, as the conjunction's own rule had it. Only two live
+// disjuncts are refined each and joined.
+func (a *intervals) branchCond(saved []savedFact, c V, t, e *Region, holds bool, depth int) []savedFact {
+	d1 := func(s []savedFact) []savedFact {
+		s = a.cond(c, true, s, depth-1)
+		return a.armCond(t, holds, s, depth-1)
+	}
+	d2 := func(s []savedFact) []savedFact {
+		s = a.cond(c, false, s, depth-1)
+		return a.armCond(e, holds, s, depth-1)
+	}
+	never1, never2 := armConstOK(a.def, t, !holds) >= 0, armConstOK(a.def, e, !holds) >= 0
+	switch {
+	case never1 && never2:
+		return append(saved, savedFact{v: -1, bot: true})
+	case never1:
+		return d2(saved)
+	case never2:
+		return d1(saved)
+	}
+	return a.joinDisjuncts(saved, d1, d2)
 }
 
 // u64Rel is the relation each unsigned comparison is, on U.
@@ -3204,6 +3544,17 @@ func componentEnsures(p emit.Prim, args []fact, res []V, inPlace []emit.InPlace,
 		if t.Kind == core.KInt {
 			return exactIV(t.Int)
 		}
+		// AN AFFINE TERM is its interval image, + and − being ℤ's: Read's
+		// count n ≤ len(p′) − lo bounds n by the buffer's length less the
+		// offset's least value, which wc's tail arm needs (templates-2026-11-26)
+		if t.Kind == core.KApp && t.Op().Kind == core.KName && len(t.Args()) == 2 && !PlantEnsureAffineUnread {
+			switch emit.ArithOp(t.Op().Name, 2) {
+			case "add":
+				return addIV(eval(t.Args()[0]), eval(t.Args()[1]))
+			case "sub":
+				return subIV(eval(t.Args()[0]), eval(t.Args()[1]))
+			}
+		}
 		return ivTop
 	}
 	for _, c := range conj {
@@ -3241,3 +3592,8 @@ func componentEnsures(p emit.Prim, args []fact, res []V, inPlace []emit.InPlace,
 		}
 	}
 }
+
+// PlantEnsureAffineUnread reads a component ensure's affine term as ⊤, as
+// before: Read's count n ≤ len(p′) − lo bounds nothing, and wc's window end on
+// Go is held in the unsigned word (TestAnEnsuresAffineTermBoundsItsResult).
+var PlantEnsureAffineUnread bool

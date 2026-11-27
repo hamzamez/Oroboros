@@ -32,50 +32,50 @@ export function genMain() {
 		break;
 	}
 	v12 = v17;
-	let v82 = 0;
-	for (;; v82 = (v82 + 1)) {
-		if ((v82 < v12.length)) {
-			console.log((String(v12[v82])));
+	let v86 = 0;
+	for (;; v86 = (v86 + 1)) {
+		if ((v86 < v12.length)) {
+			console.log((String(v12[v86])));
 			continue;
 		}
 		break;
 	}
-	const v98 = Uint8Array.of(10, 21, 31);
-	const v101 = Uint8Array.of(11, 2);
-	const v106 = new Uint8Array((v98.length + v101.length));
-	let v105;
-	let v110 = v106;
-	let v111 = 0;
-	let v112 = 0;
+	const v102 = Uint8Array.of(10, 21, 31);
+	const v105 = Uint8Array.of(11, 2);
+	const v110 = new Uint8Array((v102.length + v105.length));
+	let v109;
+	let v114 = v110;
+	let v115 = 0;
+	let v116 = 0;
 	for (;;) {
-		const v115 = ((v111 < v98.length) && ((v112 < v101.length) && ((((v98[v111] % 10) + 0)) <= (((v101[v112] % 10) + 0)))));
-		if (v115) {
-			v110[(v111 + v112)] = v98[v111];
-			v111 = (v111 + 1);
+		const v123 = ((v115 < v102.length) && ((v116 < v105.length) && ((((v102[v115] % 10) + 0)) <= (((v105[v116] % 10) + 0)))));
+		if (v123) {
+			v114[(v115 + v116)] = v102[v115];
+			v115 = (v115 + 1);
 			continue;
 		}
-		if (((v111 < v98.length) && (v112 < v101.length))) {
-			v110[(v111 + v112)] = v101[v112];
-			v112 = (v112 + 1);
+		if (((v115 < v102.length) && (v116 < v105.length))) {
+			v114[(v115 + v116)] = v105[v116];
+			v116 = (v116 + 1);
 			continue;
 		}
-		if ((v111 < v98.length)) {
-			v110[(v111 + v112)] = v98[v111];
-			v111 = (v111 + 1);
+		if ((v115 < v102.length)) {
+			v114[(v115 + v116)] = v102[v115];
+			v115 = (v115 + 1);
 			continue;
 		}
-		if ((v112 < v101.length)) {
-			v110[(v111 + v112)] = v101[v112];
-			v112 = (v112 + 1);
+		if ((v116 < v105.length)) {
+			v114[(v115 + v116)] = v105[v116];
+			v116 = (v116 + 1);
 			continue;
 		}
 		break;
 	}
-	v105 = v110;
-	let v179 = 0;
-	for (;; v179 = (v179 + 1)) {
-		if ((v179 < v105.length)) {
-			console.log((String(v105[v179])));
+	v109 = v114;
+	let v187 = 0;
+	for (;; v187 = (v187 + 1)) {
+		if ((v187 < v109.length)) {
+			console.log((String(v109[v187])));
 			continue;
 		}
 		return 0;

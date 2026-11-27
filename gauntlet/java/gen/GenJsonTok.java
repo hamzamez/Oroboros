@@ -47,8 +47,8 @@ public final class GenJsonTok {
 				final boolean v79 = (v77 == 32);
 				final boolean v80 = (v79 || ((v77 == 9) || ((v77 == 10) || (v77 == 13))));
 				if (v80) {
-					final int v97 = (v43 + 1);
-					v43 = v97;
+					final long v97 = (v43 + 1);
+					v43 = (int) (v97);
 					continue;
 				}
 				final int v98 = v32[v43];
@@ -288,8 +288,8 @@ public final class GenJsonTok {
 				final boolean v400 = (v398 == 32);
 				final boolean v401 = (v400 || ((v398 == 9) || ((v398 == 10) || (v398 == 13))));
 				if (v401) {
-					final int v418 = (v364 + 1);
-					v364 = v418;
+					final long v418 = (v364 + 1);
+					v364 = (int) (v418);
 					continue;
 				}
 				final int v419 = v353[v364];
@@ -529,8 +529,8 @@ public final class GenJsonTok {
 				final boolean v720 = (v718 == 32);
 				final boolean v721 = (v720 || ((v718 == 9) || ((v718 == 10) || (v718 == 13))));
 				if (v721) {
-					final int v738 = (v684 + 1);
-					v684 = v738;
+					final long v738 = (v684 + 1);
+					v684 = (int) (v738);
 					continue;
 				}
 				final int v739 = v673[v684];
@@ -751,7 +751,7 @@ public final class GenJsonTok {
 				if (v1015) {
 					v1016 = v1000;
 				} else {
-					v1016 = 0;
+					v1016 = (int) (0);
 				}
 				final int v1020 = (v1013 + v1016);
 				final int v1021 = (v1011 + v1020);
@@ -768,39 +768,39 @@ public final class GenJsonTok {
 			final boolean v1032 = (v1030 == 32);
 			final boolean v1033 = (v1032 || ((v1030 == 9) || ((v1030 == 10) || (v1030 == 13))));
 			if (v1033) {
-				final int v1050 = (v996 + 1);
-				v996 = v1050;
+				final long v1050 = (v996 + 1);
+				v996 = (int) (v1050);
 				continue;
 			}
 			final int v1051 = v985[v996];
 			final boolean v1053 = (v1051 == 123);
 			final boolean v1054 = (v1053 || (v1051 == 91));
 			if (v1054) {
-				final int v1060 = v985[v996];
+				final long v1060 = v985[v996];
 				final boolean v1062 = (v1060 == 123);
-				int v1063 = 0;
+				long v1063 = 0;
 				if (v1062) {
-					v1063 = (int) (125);
+					v1063 = 125;
 				} else {
 					v1063 = 93;
 				}
 				v995[v998] = (byte) (v1063);
-				final int v1068 = (v996 + 1);
-				final int v1070 = (v997 + 1);
-				final int v1072 = (v998 + 1);
-				final int v1074 = (v998 + 1);
+				final long v1068 = (v996 + 1);
+				final long v1070 = (v997 + 1);
+				final long v1072 = (v998 + 1);
+				final long v1074 = (v998 + 1);
 				final boolean v1075 = (v1074 > v999);
-				int v1076 = 0;
+				long v1076 = 0;
 				if (v1075) {
-					final int v1079 = (v998 + 1);
+					final long v1079 = (v998 + 1);
 					v1076 = v1079;
 				} else {
 					v1076 = v999;
 				}
-				v996 = v1068;
-				v997 = v1070;
-				v998 = v1072;
-				v999 = v1076;
+				v996 = (int) (v1068);
+				v997 = (int) (v1070);
+				v998 = (int) (v1072);
+				v999 = (int) (v1076);
 				continue;
 			}
 			final int v1081 = v985[v996];
@@ -814,8 +814,8 @@ public final class GenJsonTok {
 				if (v1095) {
 					v1096 = 0;
 				} else {
-					final int v1101 = (v998 - 1);
-					v1096 = v1101;
+					final long v1101 = (v998 - 1);
+					v1096 = (int) (v1101);
 				}
 				final boolean v1103 = (v998 < 1);
 				int v1104 = 0;
@@ -823,20 +823,20 @@ public final class GenJsonTok {
 					v1104 = 0;
 				} else {
 					final boolean v1109 = (v998 < 1);
-					int v1110 = 0;
+					long v1110 = 0;
 					if (v1109) {
-						v1110 = (int) (0);
+						v1110 = 0;
 					} else {
-						final int v1115 = (v998 - 1);
+						final long v1115 = (v998 - 1);
 						v1110 = v1115;
 					}
-					final int v1116 = v995[v1110];
-					final int v1117 = v985[v996];
+					final long v1116 = v995[(int) v1110];
+					final long v1117 = v985[v996];
 					final boolean v1118 = (v1116 == v1117);
 					if (v1118) {
 						v1104 = v1000;
 					} else {
-						v1104 = 0;
+						v1104 = (int) (0);
 					}
 				}
 				v996 = v1091;

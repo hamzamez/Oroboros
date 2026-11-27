@@ -227,8 +227,11 @@ func promote(tg *emit.Target, f *Func, opt Options) bool {
 type lowerError struct{ msg string }
 
 type lowerer struct {
-	tg     *emit.Target
-	opt    Options
+	tg  *emit.Target
+	opt Options
+	// invs are the decided invariants (each a λ over a loop's variables), by
+	// the λ of the loop their mark encloses (Hoare's rule in the IR)
+	invs   map[string]*core.Term
 	nv     int
 	frames [][]V
 	// names parallels frames: each binder's name hints, so provenance can be
@@ -444,11 +447,13 @@ func (l *lowerer) value(t *core.Term, r *Region) []V {
 		return vs
 	}
 	if core.IsProvenFact(t) {
+		l.awaitInvariant(t)
 		return l.value(t.Kids[3], r) // a fact, decided: never printed
 	}
 	if core.IsRequireWhere(t) {
 		l.undecided++
 		l.elementClaim(t, r)
+		l.awaitInvariant(t)
 		return l.value(t.Kids[3], r)
 	}
 	switch t.Kind {
@@ -574,6 +579,10 @@ func (l *lowerer) value(t *core.Term, r *Region) []V {
 		l.emit(r, Stmt{Op: OIf, Args: []V{c}, Res: res, Sub: []*Region{th, el}})
 		return res
 	case p.Kind == "iterate" && len(args) >= 2 && args[0].Kind == core.KFn:
+		var inv *core.Term
+		if len(l.invs) > 0 {
+			inv = l.invs[core.ShowTerm(args[0])]
+		}
 		var inits []V
 		for _, z := range args[1:] {
 			inits = append(inits, l.single(z, r))
@@ -582,6 +591,7 @@ func (l *lowerer) value(t *core.Term, r *Region) []V {
 			l.fail("a loop with %d variables and %d initial values", len(args[0].Params), len(inits))
 		}
 		body := &Region{Params: l.freshN(len(args[0].Params))}
+		l.assumeInvariant(inv, body)
 		l.push(body.Params, args[0].Params)
 		l.tail(args[0].Closed(), body, true)
 		l.pop()
@@ -1188,12 +1198,14 @@ func (l *lowerer) tail(t *core.Term, r *Region, loop bool) {
 		return
 	}
 	if core.IsProvenFact(t) {
+		l.awaitInvariant(t)
 		l.tail(t.Kids[3], r, loop)
 		return
 	}
 	if core.IsRequireWhere(t) {
 		l.undecided++
 		l.elementClaim(t, r)
+		l.awaitInvariant(t)
 		l.tail(t.Kids[3], r, loop)
 		return
 	}
@@ -1416,6 +1428,108 @@ func (l *lowerer) assume(term *core.Term, r *Region) {
 	c := l.single(term, r)
 	l.emit(r, Stmt{Op: OAssume, Args: []V{c}})
 }
+
+// A PROVEN INVARIANT IS ASSUMED AT ITS LOOP'S HEAD (Hoare's rule, j.md §2.8):
+// decided by the refinement layer, I holds at entry and is kept by every
+// `again`, so it holds of the loop's variables wherever the body begins, a
+// theorem about every execution, and the decision may assume it there as the
+// refinement layer does. Without it the decision knew of repair's 0 ≤ s ≤ i
+// only through a reading of a guard that was unsound (templates-2026-11-26).
+// Only the mark of a proven invariant whose body is the loop itself, and of
+// its conjuncts only comparisons of linear terms over the variables, which
+// lower to no effect.
+func (l *lowerer) awaitInvariant(t *core.Term) {
+	// only a PROVEN invariant: an undecided mark is lowered too, by the range
+	// decision (DischargeRanges) among others, and assuming it there would let
+	// the IR's facts take for granted what is still owed
+	if PlantInvariantUnassumed || !core.IsProvenInvariant(t) || t.Kids[2].Kind != core.KFn {
+		return
+	}
+	// the loop carries what it writes first (spec/local.md §2.1): an invariant
+	// that reads no buffer's elements is over the loop's own variables, the last
+	if lam := l.tailLoop(t.Kids[3]); lam != nil && len(lam.Params) >= len(t.Kids[2].Params) {
+		if l.invs == nil {
+			l.invs = map[string]*core.Term{}
+		}
+		l.invs[core.ShowTerm(lam)] = t.Kids[2]
+	}
+}
+
+// tailLoop is the λ of the loop in t's tail, through a build's or a let's
+// body: where the state translation puts a loop that writes a buffer (the
+// mark encloses the build, the invariant's λ taking the buffer first,
+// core/cell.go). Matched at the loop by the λ's text, not its pointer
+// (`Closed` rebuilds a body, and a map keyed by a term answers about a copy),
+// so a loop elsewhere in t, an initial value's or a size's, never takes it.
+func (l *lowerer) tailLoop(t *core.Term) *core.Term {
+	for t != nil && t.Kind == core.KApp && len(t.Kids) >= 2 && t.Kids[0].Kind == core.KName {
+		p, ok := l.prim(t.Kids[0].Name)
+		if !ok {
+			return nil
+		}
+		last := t.Kids[len(t.Kids)-1]
+		switch {
+		case p.Kind == "iterate" && t.Kids[1].Kind == core.KFn:
+			return t.Kids[1]
+		case (p.Kind == "table-build" || p.Kind == "let") && last.Kind == core.KFn:
+			t = last.Closed()
+		default:
+			return nil
+		}
+	}
+	return nil
+}
+
+func (l *lowerer) assumeInvariant(inv *core.Term, body *Region) {
+	if inv == nil || len(inv.Params) > len(body.Params) {
+		return
+	}
+	l.push(body.Params[len(body.Params)-len(inv.Params):], inv.Params)
+	defer l.pop()
+	var conj func(c *core.Term)
+	conj = func(c *core.Term) {
+		if c.Kind == core.KApp && len(c.Kids) == 4 && c.Kids[0].Kind == core.KName && c.Kids[0].Name == "if" &&
+			c.Kids[3].Kind == core.KBool && !c.Kids[3].IsTrue() {
+			conj(c.Kids[1])
+			conj(c.Kids[2])
+			return
+		}
+		if c.Kind != core.KApp || len(c.Kids) != 3 || c.Kids[0].Kind != core.KName || !linearCmp(c.Kids[0].Name) ||
+			!linearTerm(c.Kids[1]) || !linearTerm(c.Kids[2]) {
+			return
+		}
+		v := l.single(c, body)
+		l.emit(body, Stmt{Op: OAssume, Args: []V{v}})
+	}
+	conj(inv.Closed())
+}
+
+func linearCmp(op string) bool {
+	switch op {
+	case "<", "<=", ">", ">=", "=", "==":
+		return true
+	}
+	return false
+}
+
+// linearTerm is a term of integer constants and variables under + and −.
+func linearTerm(t *core.Term) bool {
+	switch t.Kind {
+	case core.KInt, core.KBound, core.KName:
+		return true
+	case core.KApp:
+		if len(t.Kids) == 3 && t.Kids[0].Kind == core.KName && (t.Kids[0].Name == "+" || t.Kids[0].Name == "-") {
+			return linearTerm(t.Kids[1]) && linearTerm(t.Kids[2])
+		}
+	}
+	return false
+}
+
+// PlantInvariantUnassumed lowers a proven invariant as its body alone, as
+// before: i − s under 0 ≤ s ≤ i is [−100, 100] at the loop's exit, and
+// repair's k + i − s unbounded below, every windows program that reads text
+// refused (TestAProvenInvariantIsAssumedAtTheLoopsHead).
+var PlantInvariantUnassumed bool
 
 // PlantLowerFramesLeft leaves the frames as a failed assumption left them, as
 // first built: a guard's π then stands for its binder after the arm

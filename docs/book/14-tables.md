@@ -700,6 +700,45 @@ it, and no function is called at run time: `each`, the little function passed to
 3
 ```
 
+Two tables are equal when they have the same length and are equal at every position: chapter
+5's diagonal once more, here for a function on `0..n-1`. So a law about tables can be run:
+
+<!-- file docs/book/code/tables/twice.oro -->
+```go
+use io
+
+fn reversed(t) { array { t[len(t) - 1 - i] : i ∈ 0..len(t)-1 } }
+
+fn yes(b ∈ Bool) (String) { if b { "equal" } else { "different" } }
+
+export fn main() {
+    t = array { 3, 1, 4, 1, 5 }
+    io.print_line(yes(reversed(reversed(t)) == t))
+    io.print_line(yes(reversed(t) == t))
+    io.print_line(yes(reversed(array { 1, 2, 1 }) == array { 1, 2, 1 }))
+}
+```
+
+<!-- run go docs/book/code/tables/twice.oro -->
+```
+equal
+different
+equal
+```
+
+<!-- run windows docs/book/code/tables/twice.oro -->
+```
+equal
+different
+equal
+```
+
+Reversing twice changes nothing, reversing once does here, and `1, 2, 1` reads the same both
+ways. No reversed table is ever built: `reversed(t)` is a rule (14.5), and comparing a rule with a
+table reads both at each position, so the comparison is one loop over `t`. Where two stored tables
+are compared, each host's own comparison does it (Go's `slices.Equal`, the JVM's
+`Arrays.equals`), and on a host with none, a loop written in the language.
+
 ---
 
 ## 14.7 Two tables at once
@@ -1423,7 +1462,8 @@ read of it is checked against its own length. `i` must still be proven in 0..2, 
   chapter 15.
 - **A table of tables is written out, never made by a rule, received or built.** A grid that is
   computed is one table (13.11).
-- **No `==` on tables.** Compare them position by position, in a loop.
+- **`==` on tables of integers, Booleans and strings only.** A table of tables is compared by
+  its rows, in a loop.
 
 ---
 

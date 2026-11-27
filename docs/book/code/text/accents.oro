@@ -1,0 +1,8 @@
+use io
+
+fn say(b ∈ Bool) (String) { if b { "equal" } else { "different" } }
+
+export fn main() {
+    io.print_line(say("caf\u{E9}" == "caf" ++ "\u{E9}"))
+    io.print_line(say("caf\u{E9}" == "cafe\u{301}"))
+}

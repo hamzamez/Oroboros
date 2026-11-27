@@ -149,7 +149,12 @@ the nearer root owning a package, a misplaced one named where its module is unbo
 module moved to `examples/tally/tallyhost/`; 4. ~~**`^` an IR operation**~~ done (ADR 0185,
 [powers](gauntlet/results/powers-2026-11-27.md)): the monoid homomorphism ℕ → (ℤ, ·), `where n >= 0`
 the language's on every target, its interval rule exact on integer boxes, expanded by
-square-and-multiply with each product bounded by the lemma |x^k| ≤ max(1, |xⁿ|); 5. **equality the diagonal**, derived for every first-order sort, refused on functions; 6.
+square-and-multiply with each product bounded by the lemma |x^k| ≤ max(1, |xⁿ|); 5. ~~**equality the diagonal**~~ done (ADR 0186,
+[eq](gauntlet/results/eq-2026-11-27.md)): Δ_S by each sort's construction, a product's in the
+reducer (a sum's through its injective section, the zero in every unselected slot, JavaScript's
+absent payload made it), a rule's pointwise, the rest the host's equality where its representation
+is injective and `lib/eq.oro`'s term where not (LLVM's map, JavaScript's tables); a function's
+refused, Rice's; then the order on strings, freq's `wcmp` a pullback of it (ADR 0181 item 3); 6.
 chapters 5–7 up to date, every limit the book states citing its decision; 7. the run table, binary
 search, the plan in force's items 5 and 6. **The plan before it**, assessment-2026-11-24b §5, done. **How the next item is chosen** (hamza, 2026-11-24: "I suggest the plan to continue,
 the not built and the items of the plan. choosing the easiest to do, or what the algebra points to, or
@@ -593,6 +598,9 @@ invariant assumed at its loop's head, so the 12 programs that leaned on the misr
 Go's `os/wc`) are proven by their stated invariants.
 
 **Owed from finished steps** (each named in its result document):
+- eq (ADR 0186): the order on strings with freq's `wcmp` (item 5's second half); an option read
+  inside its map buffer's own scope is no product an eliminator takes apart (`case` too, HEAD's); the
+  conformance suite run by nothing in `cmd/check`; tables and maps of tables, Δ of Δ;
 - powers (ADR 0185): a one-sided constant `where` (n ≥ 0, a shift's count) read by the IR as a
   half-line, so a count from a literal table is decided; a definition's parameter set, proven at
   the call, assumed for the operations inside its inlined body (`p(n ∈ 0..15)` and its `^` still
@@ -780,7 +788,7 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
-- **Provability**: **14,473 of 14,525** integer operations proven inside their target's word, the 52 left
+- **Provability**: **14,493 of 14,545** integer operations proven inside their target's word, the 52 left
   meant to be refused (`examples/int/`, `kara`) or in a case whose `run` takes an unbounded parameter
   (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,922 of 2,225** loops proven to
   terminate (size-change termination; of the 303 left, two are `pe`'s on windows, which compiles there since ADR 0176, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 38 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21, shortcircuit-win's since disjuncts-2026-11-27), among
@@ -897,6 +905,8 @@ option (b), jswitch5b-2026-10-16).
 
 ### Data
 
+- **Equality is the diagonal** (ADR 0186): `==` at every first-order sort by its construction, the
+  host's where its representation is injective, the language's term where not; a function's refused.
 - **Every data form is a function whose domain differs** ([data.md](docs/spec/data.md)). `Array(V)` on
   `[0, len)`, indexing `t[i]` application ([tables.md](docs/spec/tables.md)); a graph `array { 2, 3 }`
   and a rule `array { e : k ∈ 0..n-1 }`; `Map(Int, V)` with a declared capacity, a read an `Option`
@@ -1233,6 +1243,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | An arm's value is its yield; a condition c ? A : B is refined as the join of (c ∧ A) and (¬c ∧ B), α preserving joins, a disjunct empty by its form free, a guard's difference a zone entry on the arm; an arm refines again by each enclosing lossy condition (Granger's local decreasing iteration); a proven invariant's linear conjuncts assumed at its loop's head; an `ensure`'s affine term read; a proven ascription in S ∩ U converts its operand | [0183](docs/decisions/0183-a-condition-is-refined-as-the-join-of-its-disjuncts.md) |
 | A fragment is its package's: `provides T M` is read only from a file in M's package (the path's first segment) under its root, judged on its path and header lines before any parse; the nearest root with a fragment of a package owns it (▷); a misplaced fragment is named where its module is unbound | [0184](docs/decisions/0184-a-fragment-is-its-packages.md) |
 | The power is the monoid homomorphism n ↦ xⁿ of (ℕ, +) into (ℤ, ·), `where n >= 0`, the language's on every target; one IR operation decided by its interval rule (the hull over k ∈ {c, c+1, d−1, d}), then square-and-multiply, each product carrying the lemma's bound max(1, |xⁿ|), spelled exactly, its ends its loop's thresholds | [0185](docs/decisions/0185-the-power-is-the-monoid-homomorphism-of-n-into-z.md) |
+| Equality is the diagonal Δ_S of every first-order sort, by its construction: a product's componentwise in the reducer, a sum's through its injective section (the zero in every unselected slot, on every producer), a rule's pointwise; Bool, String, tables and maps by the host's equality where its representation is injective, the language's term (`lib/eq.oro`, LLVM's `lang.eq_string`) where not; a function's refused (Rice), two sorts' refused | [0186](docs/decisions/0186-equality-is-the-diagonal.md) |
 
 ## Build commands
 

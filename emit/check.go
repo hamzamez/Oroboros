@@ -499,6 +499,40 @@ func (c *checker) walk(t *core.Term, want string) (string, error) {
 		if ta != "" && ta == tb && c.tgt.HandleKind(ta) {
 			return "bool", c.agree("`==` between two handles", "bool", want)
 		}
+		// EQUALITY IS THE DIAGONAL (ADR 0186): Δ_S at every first-order sort,
+		// defined by the sort's construction, a function excepted, where it
+		// is extensional and undecidable. A product never reaches here: the
+		// reducer takes it apart into its components' equalities.
+		for i, a := range args {
+			if a.Kind == core.KFn && !isProductTerm(a) {
+				return "", fmt.Errorf("in argument %d of `==`: %s is a function, and equality of functions is "+
+					"extensional, f = g iff f(x) = g(x) for every x, which no procedure decides (Rice): "+
+					"`==` is the diagonal of every first-order sort, and a function's is not computable",
+					i+1, core.ShowTerm(a))
+			}
+		}
+		// TWO PRODUCTS: Δ componentwise, typed so where the reducer has not
+		// taken them apart, a typing mark's copy of the argument (ADR 0154)
+		if isProductTerm(args[0]) && isProductTerm(args[1]) && !PlantDiagonalRefused {
+			xs, ys := args[0].Body().Args(), args[1].Body().Args()
+			if len(xs) != len(ys) {
+				return "", fmt.Errorf("`==` between a %d-tuple and a %d-tuple: Δ_S is a relation on one sort S, "+
+					"and these are two (ADR 0186)", len(xs), len(ys))
+			}
+			for j := range xs {
+				if _, err := c.walk(core.App(core.Name("="), xs[j], ys[j]), "bool"); err != nil {
+					return "", fmt.Errorf("in component %d of `==`: %w", j+1, err)
+				}
+			}
+			return "bool", c.agree("`==`", "bool", want)
+		}
+		if !PlantDiagonalRefused {
+			if s, ok := c.diagonalSort(ta, tb); ok {
+				return "bool", c.agree("`==`", "bool", want)
+			} else if s != "" {
+				return "", fmt.Errorf("`==` between %s and %s: %s", core.ShowTerm(args[0]), core.ShowTerm(args[1]), s)
+			}
+		}
 		if c.tgt.HandleKind(ta) || c.tgt.HandleKind(tb) {
 			return "", fmt.Errorf("`==` between %s and %s: a handle's one operation is equality with a "+
 				"handle of its own kind, and %s is %s and %s is %s (ADR 0146)",
@@ -524,13 +558,13 @@ func (c *checker) walk(t *core.Term, want string) (string, error) {
 				continue
 			}
 		}
-		// A PRODUCT AT `==`, a tuple or a record (its eliminator, a λ, in the
-		// residual): integer equality only, said so, where the walk let a λ
-		// through and the lowering refused it in its own words (book-2026-11-20)
+		// A PRODUCT AT `==` AGAINST ONE VALUE (two products are their
+		// components' equalities, above): two sorts, said so, where the walk let
+		// a λ through and the lowering refused it in its own words
+		// (book-2026-11-20)
 		if op.Name == "=" && isProductTerm(a) && !PlantProductEqualityUnsaid {
-			return "", fmt.Errorf("in argument %d of `==`: %s is a tuple or a record, several values, and "+
-				"`==` is the language's integer equality only: compare the parts, a.x == b.x && a.y == b.y",
-				i+1, core.ShowTerm(a))
+			return "", fmt.Errorf("in argument %d of `==`: %s is a tuple or a record, several values, and the "+
+				"other side is one value: Δ_S is a relation on one sort S (ADR 0186)", i+1, core.ShowTerm(a))
 		}
 		// A BUFFER HOLDING A C STRING AT A C-STRING PARAMETER (ADR 0168): the
 		// call is the declaration's buffer variant, which CStringBuffers puts at
@@ -556,18 +590,14 @@ func (c *checker) walk(t *core.Term, want string) (string, error) {
 			continue
 		}
 		if _, err := c.walk(a, d); err != nil {
-			// `=` is the LANGUAGE's equality and is deliberately narrow, so its
-			// refusal has to explain itself — that explanation is the reason it
-			// is called `=` rather than a narrow name like `tag=`. A name cannot
-			// say why; an error can.
+			// `=` is the LANGUAGE's equality, the diagonal of every first-order
+			// sort (ADR 0186), so a refusal here says which sorts are built: the
+			// others are taken before this, and this is ℤ's demand
 			if op.Name == "=" {
 				return "", fmt.Errorf("in argument %d of `==`: %w.\n"+
-					"`==` is the language's equality and it is integer equality only. "+
-					"Floats are excluded because NaN is not an equivalence relation, "+
-					"and strings because no two of the four targets agree on comparing "+
-					"them (docs/spec/strings.md). For a host's own equality, name it: "+
-					"go.`==`, js.`===` or java.`==` — that is target-native "+
-					"and carries no portability claim", i+1, err)
+					"`==` is the diagonal Δ_S of a first-order sort S (ADR 0186): built for integers, "+
+					"numbers, Booleans, strings, tuples, records, variants, tables of integers, "+
+					"Booleans or strings, and maps of them; a function's is undecidable", i+1, err)
 			}
 			return "", fmt.Errorf("in argument %d of %s: %w", i+1, core.ShowName(spelled(op.Name)), err)
 		}
@@ -1360,6 +1390,80 @@ func isProductTerm(t *core.Term) bool {
 	h := b.Kids[0]
 	return h.Kind == core.KBound || h.Kind == core.KName && h.Name == t.Params[0]
 }
+
+// diagonalSort reports whether `==` between sorts ta and tb is a diagonal the
+// checker types here, Δ_S on one non-integer sort S (ADR 0186): Bool, String,
+// a table or a map whose elements' equality is a scalar's. An integer's is
+// the primitive's, left to the ordinary path, as is a sort not known yet. why
+// is the reason two known sorts have no one diagonal.
+func (c *checker) diagonalSort(ta, tb string) (why string, ok bool) {
+	if ta == "" || tb == "" || numeric(c.tgt, ta) && numeric(c.tgt, tb) {
+		return "", false // ℤ's, or N's, by the ordinary path
+	}
+	kind := func(t string) string {
+		if len(t) > 1 && t[0] == '?' {
+			t = t[1:] // a literal's sort, `?int`, not yet ranged
+		}
+		switch {
+		case t == "bool":
+			return "Bool"
+		case t == "string":
+			return "String"
+		case core.ArrayElem(t) != "":
+			return "table"
+		case strings.HasPrefix(t, "map "):
+			return "map"
+		case isIntSort(c.tgt, t):
+			return "integer"
+		case numeric(c.tgt, t):
+			return "number"
+		}
+		return ""
+	}
+	ka, kb := kind(ta), kind(tb)
+	if ka == "" || kb == "" {
+		return "", false
+	}
+	if ka != kb {
+		an := func(k string) string {
+			if k == "integer" {
+				return "an " + k
+			}
+			return "a " + k
+		}
+		return fmt.Sprintf("Δ_S is a relation on one sort S, and these are %s and %s, which no value is "+
+			"both of (ADR 0186)", an(ka), an(kb)), false
+	}
+	// a component not yet typed (a map buffer before its stores, `map ? ?`) is
+	// the IR's to know, where the sort's realization is chosen (DiagonalKey)
+	unknown := func(t string) bool { return t == "" || t == "?" }
+	scalar := func(t string) bool {
+		k := kind(t)
+		return unknown(t) || k == "Bool" || k == "String" || k == "integer"
+	}
+	agree := func(a, b string) bool { return unknown(a) || unknown(b) || kind(a) == kind(b) }
+	switch ka {
+	case "table":
+		ea, eb := core.ArrayElem(ta), core.ArrayElem(tb)
+		if !scalar(ea) || !scalar(eb) || !agree(ea, eb) {
+			return fmt.Sprintf("a table's equality is its length's and its elements', Δ_{Array(V)} = "+
+				"⋃ₙ Δ_V^n, and these tables hold %s and %s: built for tables of integers, Booleans and "+
+				"strings, a table of tables or of maps owed (ADR 0186)", core.ShowSet(ea), core.ShowSet(eb)), false
+		}
+	case "map":
+		ka2, va, _ := core.MapTypes(ta)
+		kb2, vb, _ := core.MapTypes(tb)
+		if !(unknown(ka2) || kind(ka2) == "integer") || !(unknown(kb2) || kind(kb2) == "integer") || !scalar(va) || !scalar(vb) || !agree(va, vb) {
+			return fmt.Sprintf("a map's equality is its domain's and its values', and these maps hold %s and "+
+				"%s: built for values that are integers, Booleans or strings (ADR 0186)", core.ShowSet(va), core.ShowSet(vb)), false
+		}
+	}
+	return "", true
+}
+
+// PlantDiagonalRefused refuses `==` at every sort but ℤ's, as before ADR 0186
+// (TestEqualityIsTheDiagonal).
+var PlantDiagonalRefused bool
 
 // PlantProductEqualityUnsaid lets a product through `==` to the lowering, as
 // before (TestAClaimOnARecordKeepsItsLabels).

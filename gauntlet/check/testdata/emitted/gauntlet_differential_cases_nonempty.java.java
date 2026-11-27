@@ -12,7 +12,7 @@ public final class gauntlet_differential_cases_nonempty.java {
 			v13 = 0;
 		}
 		final boolean v18 = (v0 == 0);
-		String v19 = null;
+		String v19 = "";
 		if (v18) {
 			v19 = "";
 		} else {

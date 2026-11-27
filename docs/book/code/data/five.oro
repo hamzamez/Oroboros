@@ -1,0 +1,4 @@
+export fn five(n ∈ 0..9) (Bool) {
+    found = if n > 4 { 'some(n) } else { 'none }
+    found == 'some(5)
+}

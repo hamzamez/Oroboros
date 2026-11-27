@@ -493,28 +493,34 @@ they are not the same, because the left side is a *fact* the right side may rely
 `if c { … }`, and to the right of `c &&`, the compiler knows `c`.** That one idea is most of how
 chapter 1's proofs worked, and it starts here.
 
-## 5.7 Equality is for integers
+## 5.7 Equality is one value, twice
+
+`x == y` is true exactly when `x` and `y` are the same value. Mathematics calls the set of such
+pairs the *diagonal*: draw every value along both sides of a square, and the pairs that are equal
+lie on the line from corner to corner. Each side of the square is one kind of value, so `==` asks
+its question about two values of one kind, and a `Bool` against an integer has no answer to give:
 
 <!-- file docs/book/code/choice/no-equal.oro -->
 ```go
-export fn same(p ∈ Bool, q ∈ Bool) (Bool) { p == q }
+export fn same(p ∈ Bool, n ∈ 0..1) (Bool) { p == n }
 ```
 
 <!-- gen go docs/book/code/choice/no-equal.oro -->
 ```
-gen: same: in argument 1 of `==`: p is Bool, but Int is required here.
+gen: same: `==` between p and n: Δ_S is a relation on one sort S, and these are a Bool and an integer, which no value is both of (ADR 0186)
 ```
 
-`==` and `!=` compare integers, and nothing else. That is a deliberate narrowness: the four hosts
-do not agree on what it means for two strings, or two floating-point numbers, to be equal, and
-the language promises only what all of them can keep. For `Bool`s nothing is lost, because
-"equal" and "different" are choices:
+(`Δ_S` is the diagonal of a set `S`, and a *sort* is a kind of value.) Many languages answer
+`true == 1` anyway, by turning one side into the other first. Here the two would have to be one
+value, and no value is both a `Bool` and a number.
+
+Two `Bool`s are compared as you would expect:
 
 <!-- file docs/book/code/choice/equal.oro -->
 ```go
-export fn same(p ∈ Bool, q ∈ Bool) (Bool) { if p { q } else { !q } }
+export fn same(p ∈ Bool, q ∈ Bool) (Bool) { p == q }
 
-export fn differ(p ∈ Bool, q ∈ Bool) (Bool) { if p { !q } else { q } }
+export fn differ(p ∈ Bool, q ∈ Bool) (Bool) { p != q }
 
 export fn implies(p ∈ Bool, q ∈ Bool) (Bool) { !p || q }
 ```
@@ -522,15 +528,38 @@ export fn implies(p ∈ Bool, q ∈ Bool) (Bool) { !p || q }
 <!-- gen go docs/book/code/choice/equal.oro -->
 ```go
 func ChoiceDiffer(v0 bool, v1 bool) bool {
-    if v0 {
-        return (!v1)
-    }
-    return v1
+    v2 := ((v0 == v1))
+    return (!v2)
 }
 ```
 
-`differ` is *exclusive or*: one or the other, not both. `implies` is the logician's *if p then q*,
-false only when `p` holds and `q` does not.
+For a `Bool` the diagonal could have been written with the choices of 5.2: `p == q` is
+`if p { q } else { !q }`, true when both hold and when neither does. `differ` is *exclusive or*:
+one or the other, not both. `implies` is the logician's *if p then q*, false only when `p` holds
+and `q` does not.
+
+Every kind of value the coming chapters build has an equality, and it is always the same
+idea: two values are equal when they are built the same way from equal parts. Text is equal
+when it has the same characters in the same order (chapter 10), a pair when both its parts are
+(chapter 11), and so on. One kind has none, the function:
+
+<!-- file docs/book/code/choice/no-fn-equal.oro -->
+```go
+export fn same(a ∈ Int) (Bool) {
+    f = fn(x) { x + a }
+    g = fn(x) { a + x }
+    f == g
+}
+```
+
+<!-- gen go docs/book/code/choice/no-fn-equal.oro -->
+```
+gen: same: in argument 1 of `==`: fn(x) { x + a } is a function, and equality of functions is extensional, f = g iff f(x) = g(x) for every x, which no procedure decides (Rice): `==` is the diagonal of every first-order sort, and a function's is not computable
+```
+
+`f` and `g` are the same function: each adds `a`. But to know that, a compiler would have to
+know that two programs give the same answer for every input, and no procedure can decide that
+for every pair of programs (Rice's theorem, 1953). So the language does not pretend to.
 
 Comparisons do not chain, either. Mathematics writes *a < b < c*; here `a < b` is a `Bool`, and
 `<` compares integers:
@@ -865,7 +894,8 @@ that cannot be negative they are the same, and the second is cheaper; chapter 8 
 - **Only a `Bool` is a condition.** Zero and the empty string are not "false".
 - **`&&`, `||` and `!` are each an `if`**, so the right side of `&&` and `||` waits for the left,
   and to the right of `c &&` the compiler knows `c`.
-- **`==` and `!=` compare integers only**, and comparisons do not chain.
+- **`==` is the diagonal**: two values of one kind, equal when they are the same value. A `Bool`
+  against an integer is refused, and a function has no `==`. Comparisons do not chain.
 - **`case { guard -> value; …; else -> value }` is an `if` chain written as a table.** The first
   true guard wins, so order matters; the last arm is always `else`, so there is always a value.
 - **A condition known at compile time is decided at compile time**, and the other branch is

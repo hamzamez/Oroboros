@@ -389,7 +389,11 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 				}
 				is(s.Res[0], "int")
 			case OEq, ONe, OLt, OLe, OGt, OGe:
-				if !u.numeric(node, s.Args) {
+				if (s.Op == OEq || s.Op == ONe) && u.diagonal(node, s.Args) {
+					// Δ_S ON ONE SORT (ADR 0186): the operands are of one type,
+					// whatever S is; diagonals then chooses S's realization
+					eq(s.Args[0], s.Args[1])
+				} else if !u.numeric(node, s.Args) {
 					for _, a := range s.Args {
 						is(a, "int")
 					}
@@ -872,6 +876,25 @@ func numberOp(s *Stmt) bool {
 // N's, or a numeral. The literals among them are N's then, and an integer
 // operand stays an integer, the inclusion ℤ ↪ N realized by SelectNumbers
 // (numbers.go), coherent because it is a ring homomorphism.
+// diagonal reports an equality whose operands include one already known to be
+// a Boolean, a string, a table or a map: Δ at that sort (ADR 0186), not ℤ's.
+func (u *unifier) diagonal(node []int, args []V) bool {
+	if len(args) != 2 || PlantDiagonalAsInteger {
+		return false
+	}
+	for _, a := range args {
+		switch u.n[u.find(node[a])].con {
+		case "bool", "string", "table", "map":
+			return true
+		}
+	}
+	return false
+}
+
+// PlantDiagonalAsInteger types every `=`'s operands as integers, as before ADR
+// 0186, and the verifier refuses a string flowing into it.
+var PlantDiagonalAsInteger bool
+
 func (u *unifier) numeric(node []int, args []V) bool {
 	num := false
 	for _, a := range args {

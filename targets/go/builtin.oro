@@ -212,6 +212,16 @@ module go {
     // ---- the language's string monoid on Go (string-operations.md §1), found by
     // spelling. V·V ⊆ V, so ours stays ours.
     fn concat(a ∈ String, b ∈ String) (String) pure { host expr "${a} + ${b}" }
+    // Δ, EQUALITY AS THE DIAGONAL (ADR 0186), where Go's equality computes it:
+    // a representation injective on the sort makes the carrier's equality the
+    // sort's. A string is its UTF-8, injective on Σ*; slices.Equal and
+    // maps.Equal are the length's and every element's, the domain's and every
+    // value's, over elements Go compares as the integers, Booleans and strings
+    // they are. Found by spelling.
+    fn eq_bool(a ∈ Bool, b ∈ Bool) (Bool) pure { host expr "(${a} == ${b})" }
+    fn eq_string(a ∈ String, b ∈ String) (Bool) pure { host expr "(${a} == ${b})" }
+    fn eq_table(a ∈ Any, b ∈ Any) (Bool) pure { host expr "slices.Equal(${a}, ${b})" import "slices" }
+    fn eq_map(a ∈ Any, b ∈ Any) (Bool) pure { host expr "maps.Equal(${a}, ${b})" import "maps" }
     // ¬ν, ν : Σ* → (𝔹, ∨) the homomorphism true exactly on U+0000 (ADR 0091): a
     // string is a C string iff it holds no NUL. Found by spelling.
     fn nulfree(s ∈ String) (Bool) pure { host expr "(strings.IndexByte(${s}, 0) < 0)" import "strings" }

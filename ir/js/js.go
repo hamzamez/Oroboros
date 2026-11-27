@@ -376,15 +376,31 @@ func (p *printer) stmt(s *ir.Stmt) {
 				p.line("const %s = %s === undefined ? 1 : 0;", p.name(tag), rec)
 			}
 			for j, v := range s.Res[1:] {
-				if p.pl.Read(v) {
+				if p.pl.Read(v) && !PlantAbsentUndefined {
+					p.line("const %s = %s?.[%d] ?? %s;", p.name(v), rec, j, p.zeroOf(v))
+				} else if p.pl.Read(v) {
 					p.line("const %s = %s?.[%d];", p.name(v), rec, j)
 				}
 			}
 			return
 		}
+		// AN ABSENT KEY'S PAYLOAD IS THE ZERO of its type (data.md §5.5.5),
+		// as a constructor writes into an unselected slot: the option's
+		// representation is then the injective section, and its equality
+		// componentwise (ADR 0186). `undefined` had been the payload, which
+		// no program observed until equality did.
 		pn := p.name(pay)
 		if !p.pl.Read(pay) {
 			pn = p.fresh("p")
+		}
+		if p.pl.Read(pay) && !PlantAbsentUndefined {
+			raw := p.fresh("r")
+			p.line("const %s = %s[%s];", raw, m, k)
+			if p.pl.Read(tag) {
+				p.line("const %s = %s === undefined ? 1 : 0;", p.name(tag), raw)
+			}
+			p.line("const %s = %s ?? %s;", pn, raw, p.zeroOf(pay))
+			return
 		}
 		p.line("const %s = %s[%s];", pn, m, k)
 		if p.pl.Read(tag) {
@@ -791,3 +807,24 @@ func (p *printer) fnLit(s *ir.Stmt) {
 // own, shadowing the caller's, as a closure that copied its environment would:
 // the caller then reads the cell unchanged (TestACellWrittenInACallbackOnEveryTarget).
 var PlantCellWriteLocal bool
+
+// zeroOf is the zero of v's type as this host spells it, what a constructor
+// writes into an unselected slot (lower.go's settleZeros): 0, false, "", and
+// null for a table or a map.
+func (p *printer) zeroOf(v ir.V) string {
+	switch t := p.f.Types[p.pl.Res(v)]; {
+	case t == "bool":
+		return "false"
+	case t == "string":
+		return `""`
+	case t == "f64":
+		return "0"
+	case t == "int" || strings.HasPrefix(t, "int ") || t == "u64":
+		return "0"
+	}
+	return "null"
+}
+
+// PlantAbsentUndefined leaves an absent key's payload `undefined`, and a read
+// 'none differs from a constructed one (TestEqualityIsTheDiagonal).
+var PlantAbsentUndefined bool

@@ -43,6 +43,19 @@ module lang {
         loop i = 0 { i >= len(b) -> true; b[i] == 0 -> false; else -> again(i + 1) }
     }
 
+    // Δ ON Σ* (ADR 0186): UTF-8 is an injective monoid homomorphism
+    // e : Σ* → B*, so s = t iff e(s) = e(t), the byte tables' equality: the
+    // lengths, then every byte.
+    fn eq_string(s ∈ String, t ∈ String) (Bool) {
+        a = str.utf8(s)
+        b = str.utf8(t)
+        len(a) == len(b) && loop i = 0 {
+            i >= len(a) -> true
+            a[i] != b[i] -> false
+            else -> again(i + 1)
+        }
+    }
+
     // λ (ADR 0163): true on every generator, so on a non-empty string, whose
     // UTF-8 is non-empty exactly then.
     fn not_empty(s ∈ String) (Bool) { len(str.utf8(s)) > 0 }

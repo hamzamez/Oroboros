@@ -553,7 +553,7 @@
    note: gen-main: 6 of 6 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/io/roundtrip.oro js emitted dafce334f4ffdf1c1f087a98635c2f8fa029fbf78e9f32ebca07453228c71bf3
    note: gen-main: 6 of 6 integer operations bounded; 0 of 0 loop(s) proven terminating
-== examples/io/roundtrip.oro java emitted b41799480a7cc256f9764686dffbcf3c8f291497744c71cb51219c647677a477
+== examples/io/roundtrip.oro java emitted 40e1f8bf612a1796ba6a122df7f5df1ae5e596949e30bf478da108c9930e90d2
    note: gen-main: 6 of 6 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/io/roundtrip.oro windows emitted ce9ba50650926fb3be55a336826accac59dd072dfdcf96c37279f78148c4197e
    note: os/host.argv is inlined: os/host.argv: 14 of 34 integer operation(s) cannot be proven to stay inside the word of target windows, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
@@ -777,7 +777,7 @@
 == examples/map/collatz.oro go emitted 56b48c1e41e4e83345fe16cb9d93d9370cd413a159b5ea9124adb8d27673c33a
    note: gen-main: 22 of 22 integer operations bounded; 5 of 5 loop(s) proven terminating
    note: gen-main: 12 division(s) became a shift or a mask
-== examples/map/collatz.oro js emitted 41dfd8453bbc82d1714880180fba76bf82315959f8f65809559e21d0f94971f9
+== examples/map/collatz.oro js emitted 2f8e9a96f07a77ae381a13f005742df23080bbdf16927ccaed5a79a0cd38729e
    note: gen-main: 22 of 22 integer operations bounded; 5 of 5 loop(s) proven terminating
    note: gen-main: 12 division(s) became a shift or a mask
 == examples/map/collatz.oro java emitted 269040b3637ed6100f6f26475101d9c1124723ade7e7cdd5a6d2978edc374c0d
@@ -799,7 +799,7 @@
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/map/twosum.oro go emitted 922d9f22807e40839683a67353e517e32f9b7f5d564ccbfa586b920e163a6fc2
    note: gen-main: 13 of 13 integer operations bounded; 6 of 6 loop(s) proven terminating
-== examples/map/twosum.oro js emitted 74c6d278c7d994ee50bc74a2e76f6f8689f4172693fca7028a52bf3f11bb5df9
+== examples/map/twosum.oro js emitted ec705b60b2547663cadbd44513bf0caf6861cff71ba0ce0db21ce40da1e4f40e
    note: gen-main: 13 of 13 integer operations bounded; 6 of 6 loop(s) proven terminating
 == examples/map/twosum.oro java emitted 703812f6379e9ac82f77c7d134c2892b43628f528e395e6ce2036f2a60fbddbf
    note: gen-main: 13 of 13 integer operations bounded; 6 of 6 loop(s) proven terminating
@@ -1167,7 +1167,7 @@
    note: gen-main: 268 of 268 integer operations bounded; 7 of 7 loop(s) proven terminating
 == examples/num/ledger.oro js emitted 73fb33968ccef22eeee8213b764b7d7c6b3a8b84726ebf40a3e47f878909ee5c
    note: gen-main: 268 of 268 integer operations bounded; 7 of 7 loop(s) proven terminating
-== examples/num/ledger.oro java emitted ded1bd4c591598d78bbb48d3da27efa33ca21a5127c7c70c2766e8fdf7c603c3
+== examples/num/ledger.oro java emitted c5b8ccbdc7296dae967e1e1a1eee00baa1cf0b7dfa110f3987c0b7b5b93cd573
    note: gen-main: 268 of 268 integer operations bounded; 7 of 7 loop(s) proven terminating
 == examples/num/ledger.oro windows emitted 130001559bc8ccebb775ce046835c94cd5dcc73358c1eac13d0ebce7831aea0a
    note: os/host.argv is inlined: os/host.argv: 14 of 34 integer operation(s) cannot be proven to stay inside the word of target windows, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
@@ -1689,6 +1689,17 @@
 == gauntlet/differential/cases/e-loop.oro js emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/e-loop.oro java emitted 4cac4a6a52c96ca7ab8ed8fad5ca776577be19528f05abb2cabd344b832054a4
 == gauntlet/differential/cases/e-loop.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
+== gauntlet/differential/cases/eq.oro go emitted 1355ab9c54efc79a47c98ed00cc256dccd9af5ca48d77146f8a4dfda4bda18ae
+   note: gen-run: 10 of 10 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: gen-run: 5 division(s) became a shift or a mask
+== gauntlet/differential/cases/eq.oro js refused
+   gen: gen-run: Δ at table on target js: the realization eq.of-table: the target defines no eq.of-table
+== gauntlet/differential/cases/eq.oro java emitted 2f97afe4ba3cc70ba58eef305c0c754eb1c5ccf6b7903375c6813704eaaa45a8
+   note: gen-run: 10 of 10 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: gen-run: 5 division(s) became a shift or a mask
+== gauntlet/differential/cases/eq.oro windows refused
+   note: every definition inlined: kept, gen-run: Δ at table on target windows: the realization eq.of-table: the target defines no eq.of-table
+   gen: gen-run: Δ at table on target windows: the realization eq.of-table: the target defines no eq.of-table
 == gauntlet/differential/cases/expect.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == gauntlet/differential/cases/expect.oro js emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/expect.oro java emitted 3e354c0252083e4f9aff69215d1684e7809177f1e33397aa62893fa755477736
@@ -1814,7 +1825,7 @@
    note: gen-run: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
 == gauntlet/differential/cases/nonempty.oro js emitted cd3533c126d6906a5908f7c62f4e33b2052fccdfe39a04f1b502cbc0fb5aa243
    note: gen-run: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
-== gauntlet/differential/cases/nonempty.oro java emitted cbbeed9231c812707a73c6c5f9c24d8084b4a3d3fe6e30d6f7e024c3c2b7bcc2
+== gauntlet/differential/cases/nonempty.oro java emitted 209ff386e1c3963d669312f7680486e67d52c5845b1e04edf6a8b5999e7e719d
    note: gen-run: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
 == gauntlet/differential/cases/nonempty.oro windows emitted 5a183db83862d80f6460e6f91274a5d706d4ce39b1b1581249ef85f1725559ee
    note: gen-run: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -2050,6 +2061,10 @@
 == lib/bytes.oro js emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == lib/bytes.oro java emitted 2beb2aced2345d8c0617835b0780f247562972b67814ebd2bfe23dfcc8a7d36e
 == lib/bytes.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
+== lib/eq.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
+== lib/eq.oro js emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
+== lib/eq.oro java emitted c64b430489c9e15921827f2718ee01fd62c952ab57fd5f2cae7a1036c0c32926
+== lib/eq.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == lib/io/go.oro go refused
    gen: lib\io\go.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
 == lib/io/go.oro js refused

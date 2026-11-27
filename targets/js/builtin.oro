@@ -55,6 +55,13 @@ module js {
     // it is O(1) amortised here where Go and the JVM copy — a difference in
     // PRICE and not in answer, which is what keeps it Tier 1.
     fn concat(a ∈ String, b ∈ String) (String) pure { host expr "${a} + ${b}" }
+    // Δ, EQUALITY AS THE DIAGONAL (ADR 0186), where `===` computes it: a string
+    // is its UTF-16, injective on Σ* (a scalar has one encoding), and a Boolean
+    // is one of two values. A table's or a map's `===` is the reference's, no
+    // diagonal of their values, so theirs is the language's term (lib/eq).
+    // Found by spelling.
+    fn eq_bool(a ∈ Bool, b ∈ Bool) (Bool) pure { host expr "(${a} === ${b})" }
+    fn eq_string(a ∈ String, b ∈ String) (Bool) pure { host expr "(${a} === ${b})" }
     // ¬ν, ν : Σ* → (𝔹, ∨) the homomorphism true exactly on U+0000 (ADR 0091): a
     // string is a C string iff it holds no NUL. Found by spelling.
     fn nulfree(s ∈ String) (Bool) pure { host expr "!${s}.includes(String.fromCharCode(0))" }

@@ -138,7 +138,7 @@ language's signature (`core.LanguageSignature`): the names J's reader and `Load`
 | the core's names | J writes | what | spec |
 |---|---|---|---|
 | `if`, `let`, `loop` | `if c { a } else { b }`, a block, `loop` | control and binding | [ADR 0017](../decisions/0017-booleans-are-in-the-language.md), [binding.md](binding.md), [ADR 0015](../decisions/0015-loop-and-again.md) |
-| `=` | `==` | integer equality | [match.md](match.md) |
+| `=` | `==` | the diagonal Δ_S of every first-order sort: ℤ and N the primitive, a product componentwise in the reducer, a sum by its tag then its payload, Bool, String, tables and maps by the host's equality where injective, `lib/eq.oro`'s term where not; a function's refused | [ADR 0186](../decisions/0186-equality-is-the-diagonal.md), [match.md](match.md) |
 | `& \| ⊕ ~ << >> mod` | the same; `⊕` is `\oplus` | ℤ's 2-adic and, or, xor, not; a·2ᵏ and ⌊a/2ᵏ⌋; the Euclidean remainder. On every target, the word and above it (`ir/big.go`'s bit; K(ℕ\*)'s by De Morgan on the magnitudes); under `mod 2ⁿ` a polynomial is computed wrapping (fusion) | [integers.md §0b](integers.md), [ADR 0082](../decisions/0082-wrapping-is-the-residue-map-and-the-bits-are-the-integers.md) |
 | `+ - * / % < <= > >=` | the same | integer arithmetic and order, found per target by spelling; `+ - *`, the order and `==` are also N's on a number of N (ℤ ≤ N), and `/` and `%` are ℤ's alone | [integers.md §0a](integers.md), [numbers.md §1](numbers.md) |
 | `round`, `÷` | `round(S, e)`, `round(S, e, 'mode)`; `a ÷ b` (`\div`) only at a rounding's root | the one lossy operation: onto a decimal grid or a range, realized by integer operations on numerators (`ir/numbers.go`); onto F64, the call of a target declaration whose `ensure` states it (`ir/doubles.go`); `round(S) { … }` rounds every operation of N in its body | [numbers.md §3](numbers.md), [ADR 0086](../decisions/0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md) |
@@ -289,7 +289,7 @@ These are not language, but they decide what is legal.
 | Escaping closures | refused, but for the window procedure (ADR 0133); the tiers are in [callbacks.md](callbacks.md) |
 | Mutation | only of a state binder, `var`, in a block: a buffer, a map buffer or a cell, or of a `linear` parameter (ADR 0018, 0020, 0047, 0052). A cell is a loop variable after translation; a closure over one is refused |
 | Effect types, monads | none. Purity is one declared bit per primitive ([effects.md](effects.md)) |
-| General equality | none. `==` is integer equality; floats have NaN, and strings have no portable comparison |
+| General equality | **built** (ADR 0186): `==` is the diagonal of every first-order sort; tables and maps of integers, Booleans and strings; a table of tables owed, a function refused |
 | Bitwise operators | **built** (ADR 0082): ℤ's own, the same on every target; JavaScript's 32-bit operators used only where a result is proven to fit ([integers.md §0b](integers.md)) |
 | String indexing, `length` | not in the language: three hosts give three answers, and three text programs needed neither ([strings.md](strings.md)) |
 | Records and `with` | **built** (ADR 0128, §1 above) |

@@ -63,7 +63,7 @@ public final class examples_io_roundtrip.java {
 					Exception v76;
 					try { v75 = Files.readAllBytes(Path.of(v74)); v76 = null; } catch (Exception $oroE) { v75 = null; v76 = $oroE; }
 					final boolean v77 = (v76 == null);
-					String v78 = null;
+					String v78 = "";
 					if (v77) {
 						v78 = "found";
 					} else {
@@ -88,7 +88,7 @@ public final class examples_io_roundtrip.java {
 					v33 = 0;
 				} else {
 					final boolean v89 = ((v37 instanceof java.nio.file.NoSuchFileException));
-					String v90 = null;
+					String v90 = "";
 					if (v89) {
 						v90 = "not-found";
 					} else {
@@ -110,7 +110,7 @@ public final class examples_io_roundtrip.java {
 					Exception v101;
 					try { v100 = Files.readAllBytes(Path.of(v99)); v101 = null; } catch (Exception $oroE) { v100 = null; v101 = $oroE; }
 					final boolean v102 = (v101 == null);
-					String v103 = null;
+					String v103 = "";
 					if (v102) {
 						v103 = "found";
 					} else {
@@ -137,7 +137,7 @@ public final class examples_io_roundtrip.java {
 				return v33;
 			}
 			final boolean v115 = ((v22 instanceof java.nio.file.NoSuchFileException));
-			String v116 = null;
+			String v116 = "";
 			if (v115) {
 				v116 = "not-found";
 			} else {
@@ -158,7 +158,7 @@ public final class examples_io_roundtrip.java {
 			return 1;
 		}
 		final boolean v127 = ((v19 instanceof java.nio.file.NoSuchFileException));
-		String v128 = null;
+		String v128 = "";
 		if (v127) {
 			v128 = "not-found";
 		} else {

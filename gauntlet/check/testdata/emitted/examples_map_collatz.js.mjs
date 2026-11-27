@@ -10,8 +10,9 @@ export function genMain() {
 	for (;; v11 = (v11 + 1)) {
 		if ((v11 <= 40)) {
 			if (((v11 & 1) === 0)) {
-				const v23 = v10[(v11 >> 1)];
-				const v22 = v23 === undefined ? 1 : 0;
+				const r1 = v10[(v11 >> 1)];
+				const v22 = r1 === undefined ? 1 : 0;
+				const v23 = r1 ?? 0;
 				let v26;
 				if ((v22 === 0)) {
 					if ((v23 < 1000)) {
@@ -88,8 +89,9 @@ export function genMain() {
 		}
 		break;
 	}
-	const v224 = v10[27];
-	const v223 = v224 === undefined ? 1 : 0;
+	const r2 = v10[27];
+	const v223 = r2 === undefined ? 1 : 0;
+	const v224 = r2 ?? 0;
 	console.log((String(((v223 === 0) ? v224 : -1))));
 	console.log((String(v12)));
 	v1 = v12;

@@ -3715,6 +3715,13 @@ func normalizeStep(t *Term, e *Env, fuel *int) (*Term, error) {
 			if out, ok := e.foldExact(op.Name, a, b); ok {
 				return out, nil
 			}
+			// EQUALITY AT A SORT THE TERM SHOWS (ADR 0186), outside this frame,
+			// which Ω's depth leaves no room to grow (eqDiagonal)
+			if op.Name == "=" {
+				if r, err := e.eqDiagonal(a, b, fuel); r != nil || err != nil {
+					return r, err
+				}
+			}
 			// A COMPARISON OF CLOSED INTEGERS FOLDS EXACTLY, a literal past the
 			// word included (2^64 − 1 is staged as 18446·10¹⁵ + …): its value is
 			// a Boolean, which every target holds, so no answer can change
@@ -4918,6 +4925,12 @@ func (e *Env) tupleTails(t *Term, inLoop bool) (int, bool) {
 		b, okb := e.tupleTails(t.Kids[3], inLoop)
 		return join(a, b, oka, okb)
 	case op.Name == "let" && len(t.Kids) == 3 && t.Kids[2].Kind == KFn:
+		// A MAP READ is an option, (tag, payload): the name a map buffer's
+		// value is bound to, applied to one key (maps.md §5)
+		if b := t.Kids[2].Closed(); len(t.Kids[2].Params) == 1 && b.Kind == KApp && len(b.Kids) == 2 &&
+			b.Kids[0].Kind == KBound && b.Kids[0].Depth == 0 && b.Kids[0].Index == 0 && isMapBuild(t.Kids[1]) && !PlantMapReadOpaque {
+			return 2, true
+		}
 		return e.tupleTails(t.Kids[2].Closed(), inLoop)
 	case (op.Name == "build" || op.Name == "build-map") && len(t.Kids) == 3 && t.Kids[2].Kind == KFn:
 		return e.tupleTails(t.Kids[2].Closed(), inLoop)
@@ -4930,6 +4943,163 @@ func (e *Env) tupleTails(t *Term, inLoop bool) (int, bool) {
 	}
 	return 0, false
 }
+
+// eqDiagonal is (= a b) where the terms show its sort, or nil.
+//
+// EQUALITY ON A PRODUCT IS ITS COMPONENTS' (ADR 0186): Δ_{A×B} is Δ_A × Δ_B up
+// to the swap, so (= a b) at an n-tuple is a(λx̄. b(λȳ. ⋀ᵢ xᵢ = yᵢ)), each
+// component's equality its own sort's, decided again. A record is its tuple, a
+// sum the tuple (tag, slots) of its constructor, whose unselected slots hold the
+// zero (data.md §5.5.5), so its representation is the injective section s and
+// Δ_S = s*Δ of the tuple. The unit's empty conjunction is true. A rule's is
+// pointwise (ruleDiagonal).
+//
+// REFLEXIVITY: (x, x) ∈ Δ for every x, so one pure term on both sides is true.
+//
+// AN UNSELECTED SLOT IS NO PART OF THE VALUE: `#any` is written only where a
+// constructor's tag selects no payload, and its equality arises only in a sum's
+// diagonal, after the tags' (productDiagonal's order). There the tags differ,
+// and the conjunction is false whatever the slot says, or they are equal, and
+// the slot is unselected on both sides. Either way the conjunct is true, and no
+// junk is compared.
+//
+// It is a function of its own, never inlined: normalizeStep's frame is within
+// bytes of Ω's stack at MaxDepth, and this one's locals put Ω past it.
+//
+//go:noinline
+func (e *Env) eqDiagonal(a, b *Term, fuel *int) (*Term, error) {
+	if PlantProductEqualityUnexpanded {
+		return nil, nil
+	}
+	if out, ok := e.productDiagonal(a, b); ok {
+		return normalize(out, e, fuel)
+	}
+	if out, ok := e.ruleDiagonal(a, b); ok {
+		return normalize(out, e, fuel)
+	}
+	if a.Equal(b) && e.pureTerm(a, map[string]bool{}) {
+		return Bool(true), nil
+	}
+	if (isAny(a) || isAny(b)) && e.pureTerm(a, map[string]bool{}) && e.pureTerm(b, map[string]bool{}) && !PlantSlotJunkCompared {
+		return Bool(true), nil
+	}
+	return nil, nil
+}
+
+// productDiagonal is (= a b) at a product, by its eliminator: n read off
+// whichever side's tails show a tuple, the other taken apart by the same
+// eliminator, as η does for a binding (a host call's product is its
+// continuation form). Two arities that differ are no one sort's, left for the
+// checker to refuse.
+func (e *Env) productDiagonal(a, b *Term) (*Term, bool) {
+	n, ok := e.tupleTails(a, false)
+	if m, okb := e.tupleTails(b, false); okb {
+		if ok && m != n {
+			return nil, false
+		}
+		n, ok = m, true
+	}
+	if !ok || n == 1 {
+		return nil, false
+	}
+	// a scalar literal is no product: two sorts, the checker's to refuse
+	for _, x := range []*Term{a, b} {
+		switch x.Kind {
+		case KInt, KStr, KBool, KDec:
+			return nil, false
+		}
+	}
+	if n == 0 {
+		// 1 has one element: equal, once each side has run
+		if e.pureTerm(a, map[string]bool{}) && e.pureTerm(b, map[string]bool{}) {
+			return Bool(true), true
+		}
+		return nil, false
+	}
+	names := e.freshNames(2*n, a, b)
+	xs, ys := names[:n], names[n:]
+	conj := Bool(true)
+	for i := n - 1; i >= 0; i-- {
+		eq := App(Name("="), Name(xs[i]), Name(ys[i]))
+		if i == n-1 {
+			conj = eq
+		} else {
+			conj = App(Name("if"), eq, conj, Bool(false))
+		}
+	}
+	return App(a, Fn(xs, App(b, Fn(ys, conj)))), true
+}
+
+func isAny(t *Term) bool { return t.Kind == KName && t.Name == AnyName }
+
+// isMapBuild reports a map buffer's value, `(build-map c (fn (m) …))`.
+func isMapBuild(t *Term) bool {
+	return t.Kind == KApp && len(t.Kids) == 3 && t.Kids[0].Kind == KName && t.Kids[0].Name == "build-map"
+}
+
+// PlantMapReadOpaque leaves a map read's arity unread, so two reads compared
+// are no product the reducer takes apart (TestEqualityIsTheDiagonal).
+var PlantMapReadOpaque bool
+
+// PlantSlotJunkCompared compares an unselected slot's zero with the other
+// side's slot, as the componentwise reading would.
+var PlantSlotJunkCompared bool
+
+// ruleDiagonal is (= a b) where a side is a table's rule, (table n f): the
+// sort is the table's, and a rule is a function f : [0, n) → V, so
+// Δ(f, b) = (n = len b) ∧ ∀ i < n : f(i) = b(i), evaluated pointwise, the rule
+// fused and no table stored to be compared (ADR 0186). b is bound once.
+func (e *Env) ruleDiagonal(a, b *Term) (*Term, bool) {
+	if !ruleTail(a) {
+		a, b = b, a
+	}
+	// A RULE UNDER A `let` (the table it reads, bound): `=` commutes with
+	// the binding, (= (let V λx.B) b) = (let V λx.(= B b)), b shifted under
+	// the binder, and the rule meets `=` inside
+	if ruleTail(a) && isLet(a) && !PlantRuleDiagonalUnfused {
+		f := a.Kids[2]
+		return App(Name("let"), a.Kids[1], FnClosed(f.Params, App(Name("="), f.Closed(), shift(b, 0, 1)))), true
+	}
+	if !isRule(a) || PlantRuleDiagonalUnfused {
+		return nil, false
+	}
+	n, f := a.Kids[1], a.Kids[2]
+	names := e.freshNames(3, a, b)
+	y, i, m := names[0], names[1], names[2]
+	step := App(Name("if"), App(Name("="), App(f, Name(i)), App(Name(y), Name(i))),
+		App(Name("again"), App(Name("+"), Name(i), Int(1))), Bool(false))
+	body := App(Name("if"), App(Name(">="), Name(i), Name(m)), Bool(true), step)
+	loop := App(Name("loop"), Fn([]string{i}, body), Int(0))
+	test := App(Name("if"), App(Name("="), Name(m), App(Name("len"), Name(y))), loop, Bool(false))
+	return App(Name("let"), n, Fn([]string{m}, App(Name("let"), b, Fn([]string{y}, test)))), true
+}
+
+// isRule reports a table's rule, `(table n f)`: f a function on [0, n), a λ
+// or, η-reduced, a table itself.
+func isRule(t *Term) bool {
+	return t.Kind == KApp && len(t.Kids) == 3 && t.Kids[0].Kind == KName && t.Kids[0].Name == "table"
+}
+
+// ruleTail reports a rule, or a rule under single-binder `let`s.
+func ruleTail(t *Term) bool {
+	for isLet(t) {
+		t = t.Kids[2].Closed()
+	}
+	return isRule(t)
+}
+
+func isLet(t *Term) bool {
+	return t.Kind == KApp && len(t.Kids) == 3 && t.Kids[0].Kind == KName && t.Kids[0].Name == "let" &&
+		t.Kids[2].Kind == KFn && len(t.Kids[2].Params) == 1
+}
+
+// PlantRuleDiagonalUnfused leaves `=` on a rule for the IR, which has no table
+// to compare: lowering refuses a rule never allocated.
+var PlantRuleDiagonalUnfused bool
+
+// PlantProductEqualityUnexpanded leaves `=` on a product to the checker, which
+// refuses it as before (TestEqualityIsTheDiagonal).
+var PlantProductEqualityUnexpanded bool
 
 // projection reports πⱼ of an n-tuple, (fn (x₁ … xₙ) xⱼ), with n ≥ 2.
 func projection(f *Term) (j, n int, ok bool) {

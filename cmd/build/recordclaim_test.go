@@ -12,8 +12,9 @@ import (
 // writing the book's chapter 11): e ∈ Π_l S_l iff e.l ∈ S_l. So
 // `p ∈ Point = record { … }` keeps the record's labels for `p.x`, a component
 // outside its set is refused naming it, and a value missing a label or giving
-// an extra one is refused as X2 or X3. And `==` on a record says it is integer
-// equality only. The faults: the claim left unsplit (`p.x` refused again), its
+// an extra one is refused as X2 or X3. And `==` on two records is their
+// components' (ADR 0186), on a record and one value refused as two sorts. The
+// faults: the claim left unsplit (`p.x` refused again), its
 // ranged components left as typing claims (300 accepted for 0..255), and a
 // product let through `==` to the lowering.
 func TestAClaimOnARecordKeepsItsLabels(t *testing.T) {
@@ -25,7 +26,9 @@ func TestAClaimOnARecordKeepsItsLabels(t *testing.T) {
 		{"missing", point + "export fn main() {\n    p ∈ Point = record { x : 2 }\n    io.print_int(p.x)\n}\n", "gives no y (data.md §4.2, X2)"},
 		{"extra", point + "export fn main() {\n    p ∈ Point = record { x : 2, y : 3, z : 4 }\n    io.print_int(p.x)\n}\n", "gives z, which is not among its labels"},
 		{"equality", "use io\nexport fn main() {\n    a = record { x : 1, y : 2 }\n    b = record { x : 1, y : 2 }\n    io.print_line(if a == b { \"same\" } else { \"different\" })\n}\n",
-			"is a tuple or a record, several values, and `==` is the language's integer equality only"},
+			"same"},
+		{"sorts", "use io\nexport fn main() {\n    a = record { x : 1, y : 2 }\n    io.print_line(if a == 3 { \"same\" } else { \"different\" })\n}\n",
+			"is a tuple or a record, several values, and the other side is one value"},
 		{"payload", "use io\nset Rect = record { width ∈ Int, height ∈ Int }\nset Shape = 'rect(Rect) ∪ 'point\nexport fn main() { io.print_int(1) }\n",
 			"carries a record, and a variant's value is its tag and one slot per payload type"},
 	}
@@ -67,9 +70,9 @@ func TestAClaimOnARecordKeepsItsLabels(t *testing.T) {
 		t.Errorf("with a set mentioning itself read, the unused definition should compile: got %q", got)
 	}
 	emit.PlantProductEqualityUnsaid = true
-	got = result(cases[4].src)
+	got = result(cases[5].src)
 	emit.PlantProductEqualityUnsaid = false
-	if strings.Contains(got, "integer equality only") {
+	if strings.Contains(got, "the other side is one value") {
 		t.Error("with a product let through `==`, the refusal should be the lowering's: the witness cannot fail")
 	}
 }

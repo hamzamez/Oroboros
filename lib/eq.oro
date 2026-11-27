@@ -1,0 +1,94 @@
+// eq: equality as the diagonal, derived by each sort's construction (ADR 0186).
+//
+// THE ALGEBRA. Equality on a set S is its diagonal Δ_S = {(x, x) : x ∈ S}, and
+// a sort built from others has the diagonal its construction gives it:
+//
+//   Δ_{A×B}         = Δ_A × Δ_B, up to the swap: componentwise;
+//   Δ_{A+B}         = Δ_A + Δ_B: the tags equal, then the tag's payload;
+//   Δ_{Array(V)}    = ⋃ₙ Δ_V^n, Array(V) = ∐ₙ V^[0,n): the lengths equal, then
+//                     every element;
+//   Δ_{Map(K,V)}    for finite partial functions K ⇀ V: the domains equal and
+//                     the values at each key equal, and since both domains are
+//                     finite, |dom a| = |dom b| with dom a ⊆ dom b decides
+//                     dom a = dom b;
+//   Δ_{Σ*}          the free monoid's: generator by generator.
+//
+// A HOST'S EQUALITY IS THE DIAGONAL WHERE ITS REPRESENTATION IS INJECTIVE:
+// d(x) = d(y) ⇔ x = y. So Go's slices.Equal and maps.Equal, the JVM's
+// Arrays.equals and Map.equals, and every host's string equality (UTF-8 and
+// UTF-16 are injective on scalar sequences) realize it. Where the host has none,
+// or its carrier is not injective (the LLVM layer's map, the table of its cells,
+// whose layout depends on the order of insertion), the term below is Δ, written
+// in the language, and inlined for `==` at the sort (ir/lower.go's diagonals).
+// A product's equality never reaches here: the reducer takes it apart into its
+// components'.
+
+// Δ on tables of integers: lengths, then elements.
+pub fn of_table(a ∈ Array(Int), b ∈ Array(Int)) (Bool) {
+    len(a) == len(b) && loop i = 0 {
+        i >= len(a) -> true
+        a[i] != b[i] -> false
+        else -> again(i + 1)
+    }
+}
+
+// Δ on tables of Booleans, the element's equality 𝔹's.
+pub fn of_bools(a ∈ Array(Bool), b ∈ Array(Bool)) (Bool) {
+    len(a) == len(b) && loop i = 0 {
+        i >= len(a) -> true
+        a[i] != b[i] -> false
+        else -> again(i + 1)
+    }
+}
+
+// Δ on tables of strings, the element's equality Σ*'s.
+pub fn of_strings(a ∈ Array(String), b ∈ Array(String)) (Bool) {
+    len(a) == len(b) && loop i = 0 {
+        i >= len(a) -> true
+        a[i] != b[i] -> false
+        else -> again(i + 1)
+    }
+}
+
+// a's value at k is b's: k ∈ dom b and b(k) = a(k), for k ∈ dom a
+fn agrees(a ∈ Map(Int, Int), b ∈ Map(Int, Int), k ∈ Int) (Bool) {
+    case a[k] { 'some(v) -> case b[k] { 'some(w) -> v == w; 'none -> false }; 'none -> false }
+}
+
+// Δ on maps of integers: |dom a| = |dom b|, then every key of a agrees.
+pub fn of_map(a ∈ Map(Int, Int), b ∈ Map(Int, Int)) (Bool) {
+    ks = keys(a)
+    len(a) == len(b) && loop i = 0 {
+        i >= len(ks) -> true
+        !agrees(a, b, ks[i]) -> false
+        else -> again(i + 1)
+    }
+}
+
+fn agrees_bools(a ∈ Map(Int, Bool), b ∈ Map(Int, Bool), k ∈ Int) (Bool) {
+    case a[k] { 'some(v) -> case b[k] { 'some(w) -> v == w; 'none -> false }; 'none -> false }
+}
+
+// Δ on maps of Booleans.
+pub fn of_map_bools(a ∈ Map(Int, Bool), b ∈ Map(Int, Bool)) (Bool) {
+    ks = keys(a)
+    len(a) == len(b) && loop i = 0 {
+        i >= len(ks) -> true
+        !agrees_bools(a, b, ks[i]) -> false
+        else -> again(i + 1)
+    }
+}
+
+fn agrees_strings(a ∈ Map(Int, String), b ∈ Map(Int, String), k ∈ Int) (Bool) {
+    case a[k] { 'some(v) -> case b[k] { 'some(w) -> v == w; 'none -> false }; 'none -> false }
+}
+
+// Δ on maps of strings.
+pub fn of_map_strings(a ∈ Map(Int, String), b ∈ Map(Int, String)) (Bool) {
+    ks = keys(a)
+    len(a) == len(b) && loop i = 0 {
+        i >= len(ks) -> true
+        !agrees_strings(a, b, ks[i]) -> false
+        else -> again(i + 1)
+    }
+}

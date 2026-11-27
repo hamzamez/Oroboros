@@ -845,7 +845,9 @@ seven more. 95–99 are fixed with the chapter
     *gives a range, which a payload does not take*. A payload of several parts is not built (a
     variant is its tag and one slot per payload set), and the refusal now says so.
 98. **`==` on two records was refused in the lowering's words**, *(1, 2) is 2 values where one is
-    wanted*. Now: a tuple or a record is several values, and `==` is integer equality only.
+    wanted*. Then: a tuple or a record is several values, and `==` is integer equality only.
+    Since ADR 0186, equality is the diagonal: two records are compared part by part, and a record
+    against one value is refused as two sorts (eq-2026-11-27).
 99. **A set that mentions itself was accepted unused** and refused at its first use as
     *`n#next` names Node, which is no set*. `set Node = record { value ∈ Int, next ∈ Node }` is
     now refused where it is defined, as a variant containing itself is.

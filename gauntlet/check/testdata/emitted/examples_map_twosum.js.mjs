@@ -13,8 +13,9 @@ export function genMain() {
 		if ((v21 < v6.length)) {
 			if ((v21 < 16)) {
 				if ((v19 < 0)) {
-					const v36 = v18[(9 - v6[v21])];
-					const v35 = v36 === undefined ? 1 : 0;
+					const r1 = v18[(9 - v6[v21])];
+					const v35 = r1 === undefined ? 1 : 0;
+					const v36 = r1 ?? 0;
 					if ((v35 === 0)) {
 						v18[v6[v21]] = v21;
 						v19 = v36;
@@ -49,8 +50,9 @@ export function genMain() {
 				if ((v82 < v6.length)) {
 					if ((v82 < 16)) {
 						if ((v80 < 0)) {
-							const v96 = v79[(v63 - v6[v82])];
-							const v95 = v96 === undefined ? 1 : 0;
+							const r2 = v79[(v63 - v6[v82])];
+							const v95 = r2 === undefined ? 1 : 0;
+							const v96 = r2 ?? 0;
 							if ((v95 === 0)) {
 								v79[v6[v82]] = v82;
 								v80 = v96;

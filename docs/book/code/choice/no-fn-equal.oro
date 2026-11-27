@@ -1,0 +1,5 @@
+export fn same(a ∈ Int) (Bool) {
+    f = fn(x) { x + a }
+    g = fn(x) { a + x }
+    f == g
+}

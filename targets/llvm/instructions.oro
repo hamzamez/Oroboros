@@ -88,6 +88,8 @@ module llvm {
     // ---- comparisons: `icmp` with its signed predicates, the order on the
     // word read as two's complement.
     fn eq(a ∈ Word, b ∈ Word) (Bool) pure { host expr "icmp eq ${a}, ${b:v}" }
+    // Δ on 𝔹 (ADR 0186): an i1 is one of two values, its equality 𝔹's
+    fn eq_bool(a ∈ Bool, b ∈ Bool) (Bool) pure { host expr "icmp eq ${a}, ${b:v}" }
     fn ne(a ∈ Word, b ∈ Word) (Bool) pure { host expr "icmp ne ${a}, ${b:v}" }
     fn slt(a ∈ Word, b ∈ Word) (Bool) pure { host expr "icmp slt ${a}, ${b:v}" }
     fn sle(a ∈ Word, b ∈ Word) (Bool) pure { host expr "icmp sle ${a}, ${b:v}" }

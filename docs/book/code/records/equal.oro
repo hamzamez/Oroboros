@@ -1,0 +1,7 @@
+use io
+export fn main() {
+    a = record { x : 1, y : "two" }
+    b = record { x : 1, y : "tw" ++ "o" }
+    io.print_line(if a == b { "same" } else { "different" })
+    io.print_line(if a == b with { x : 2 } { "same" } else { "different" })
+}

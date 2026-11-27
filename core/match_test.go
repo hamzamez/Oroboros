@@ -149,10 +149,9 @@ func TestScrutineeNameBecomesTheLoopVariable(t *testing.T) {
 	}
 }
 
-// `=` is the LANGUAGE's equality and it is integer equality only. The refusal
-// has to EXPLAIN, because that explanation is the reason it is called `=`
-// rather than a narrow name like `tag=`: a name cannot say why, an error can.
-// (Checked in emit, since types are not in the language — see emit/check.go.)
+// `=` is the LANGUAGE's equality, the diagonal of every first-order sort (ADR
+// 0186), injected by the language and declared by no target. (Its sorts are
+// checked in emit, since types are not in the language — see emit/check.go.)
 func TestEqIsInjectedNotDeclared(t *testing.T) {
 	// `=` reaches the reader as an ordinary name; `match` produces it, and a
 	// program may write it. Nothing target-specific appears in the residual.

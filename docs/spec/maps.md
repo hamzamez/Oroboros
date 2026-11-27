@@ -55,13 +55,15 @@ of them outside the language. Go says the same thing with comma-ok.
 (map K V)
 ```
 
-**`K` must be a type on which the language's `=` is defined, and today that is exactly `int`.**
+**`K` must be a type with the language's `=` and, on every host, a hash that agrees with it, and
+today that is exactly `int`.**
 
-This is not a staging convenience, which is how growth.md §5 framed it. `=` is the language's
-equality and it is **integer equality only** ([match.md](match.md)): floats are excluded because NaN
-is not an equivalence relation, strings because no two of the four targets agree on comparing them
-([strings.md](strings.md)). A map's domain condition is `k ∈ dom m`, which is decided by equality on
-`K`, so:
+Since [ADR 0186](../decisions/0186-equality-is-the-diagonal.md) `=` is the diagonal of every
+first-order sort, so equality alone no longer limits `K`: a string key has it. The hash does: a
+map's lookup is by a hash h with h(x) ≠ h(y) ⇒ x ≠ y, which is built for integers only, and a map
+keyed by strings waits for it (assessment-2026-11-26 §5, deliberately not next). What follows is
+the reasoning as it stood when `=` was integer equality only, kept for its history. A map's
+domain condition is `k ∈ dom m`, which is decided by equality on `K`, so:
 
 > **`(map K V)` is well-formed exactly where `=` is defined. The language's own equality already
 > refuses the key types a map cannot have.**

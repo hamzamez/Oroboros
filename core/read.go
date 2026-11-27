@@ -1908,12 +1908,11 @@ func MapTypes(ty string) (string, string, bool) {
 
 // MapKeyOK reports whether K may be a map's key type.
 //
-// `=` is the language's equality and it is integer equality only (match.md):
-// floats are out because NaN is not an equivalence relation, strings because no
-// two of the four targets agree on comparing them. A map's domain condition is
-// decided by equality on K, so the set of legal key types is exactly the set
-// `=` is defined on — the language's own equality already refuses the key types
-// a map cannot have.
+// A key needs its sort's equality and, on every host, a hash that respects it:
+// a map's domain condition is decided by equality on K, and its lookup by the
+// hash. `=` is the diagonal of every first-order sort (ADR 0186), but the hash
+// is built for integers only: a map keyed by strings, the gauntlet's windows
+// wall, waits for it (assessment-2026-11-26 §5, deliberately not next).
 func MapKeyOK(k string) bool {
 	if _, _, ok := IntRange(k); ok {
 		return true

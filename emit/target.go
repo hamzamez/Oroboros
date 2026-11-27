@@ -5989,3 +5989,96 @@ func (tg *Target) handleEqualities() {
 	}
 	sort.Strings(tg.Names)
 }
+
+// EQUALITY IS THE DIAGONAL (ADR 0186): Δ_S at every first-order sort, by the
+// sort's construction. A product's is its components' (core/reduce.go's
+// productDiagonal), ℤ's the primitive; the rest are realized here.
+//
+// DiagonalKey names the sort of a value of type ty in its equality's
+// spelling, eq_KEY: "bool", "string", a table's "table" (integer elements),
+// "bools", "strings", a map's "map" (integer values), "map_bools",
+// "map_strings"; "" for any other type.
+func DiagonalKey(ty string) string {
+	if strings.HasPrefix(ty, "buffer ") {
+		ty = "array " + ty[len("buffer "):]
+	}
+	scalar := func(t string) string {
+		switch {
+		case t == "bool":
+			return "bool"
+		case t == "string":
+			return "string"
+		case t == "int" || t == "u64":
+			return "int"
+		}
+		if _, _, ok := core.IntRangeBig(t); ok {
+			return "int"
+		}
+		return ""
+	}
+	if k := scalar(ty); k == "bool" || k == "string" {
+		return k
+	}
+	if e := core.ArrayElem(ty); e != "" {
+		switch scalar(e) {
+		case "int":
+			return "table"
+		case "bool", "string":
+			return scalar(e) + "s"
+		}
+		return ""
+	}
+	if k, v, ok := core.MapTypes(ty); ok && scalar(k) == "int" {
+		switch scalar(v) {
+		case "int":
+			return "map"
+		case "bool", "string":
+			return "map_" + scalar(v) + "s"
+		}
+	}
+	return ""
+}
+
+// Diagonal is Δ's realization at the sort key on this target. WHERE THE HOST'S
+// EQUALITY COMPUTES IT: a representation d injective on the sort makes the
+// carrier's equality the sort's, d(x) = d(y) ⇔ x = y, so the host's own is
+// declared by spelling, eq_KEY, or the generic eq_table and eq_map (Go's
+// slices.Equal and maps.Equal, the JVM's Arrays.equals and Map.equals). WHERE
+// IT DOES NOT, the derived term: the target's definition eq_KEY (the LLVM
+// layer's string, its UTF-8 table's equality), else the language's, lib/eq's
+// of_KEY, a term over the sort's own operations. def says which.
+func (tg *Target) Diagonal(key string) (name string, def bool) {
+	// J's `eq_table` is the core's `eq-table` (σ_J)
+	spelt := "eq-" + strings.ReplaceAll(key, "_", "-")
+	try := []string{spelt}
+	switch key {
+	case "bools", "strings":
+		try = append(try, "eq-table")
+	case "map_bools", "map_strings":
+		try = append(try, "eq-map")
+	}
+	for _, n := range try {
+		for _, p := range tg.spelled(n) {
+			if len(p.Args) == 2 && p.Kind == "expr" && p.Form != "" && (!PlantDiagonalDerivedEverywhere || key == "bool" || key == "string") {
+				return p.Name, false
+			}
+		}
+	}
+	var mods []string
+	for m := range tg.Defs {
+		mods = append(mods, m)
+	}
+	sort.Strings(mods)
+	for _, m := range mods {
+		if tg.IsDefinition(m + "." + spelt) {
+			return m + "." + spelt, true
+		}
+	}
+	return "eq.of-" + strings.ReplaceAll(key, "_", "-"), true
+}
+
+// PlantDiagonalDerivedEverywhere ignores the hosts' equalities of tables and
+// maps, each realized by the language's term: still correct, so the selection
+// is a measurement's (TestEqualityIsTheDiagonal). A string's stays the host's:
+// the language has no term for Σ*'s, which no portable operation indexes.
+var PlantDiagonalDerivedEverywhere bool

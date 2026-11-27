@@ -5133,3 +5133,25 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/lines/lines.oro go`
 - emitted text changed — `examples/u128/factorials.oro go`
 - emitted text changed — `lib/num/u128.oro go`
+
+## 2026-11-27 — on 356d7e68, with uncommitted changes
+
+**Reason:** eq-2026-11-27: equality as the diagonal (ADR 0186): the eq differential case and lib/eq.oro new; the sum's zero section on every producer, JavaScript's absent map payload the zero of its type (r ?? 0) and the JVM's zero of a string "" (initializers); proofs +20 operations, all the new case's
+
+900 runs: 635 emitted, 265 refused; 14493 of 14545 integer operations bounded, 1922 of 2225 loops proven. compiler pass, differential pass, tooling pass.
+
+13 change(s):
+
+- emitted text changed — `examples/io/roundtrip.oro java`
+- emitted text changed — `examples/map/collatz.oro js`
+- emitted text changed — `examples/map/twosum.oro js`
+- emitted text changed — `examples/num/ledger.oro java`
+- new source — `gauntlet/differential/cases/eq.oro go`
+- new source — `gauntlet/differential/cases/eq.oro java`
+- new source — `gauntlet/differential/cases/eq.oro js`
+- new source — `gauntlet/differential/cases/eq.oro windows`
+- emitted text changed — `gauntlet/differential/cases/nonempty.oro java`
+- new source — `lib/eq.oro go`
+- new source — `lib/eq.oro java`
+- new source — `lib/eq.oro js`
+- new source — `lib/eq.oro windows`

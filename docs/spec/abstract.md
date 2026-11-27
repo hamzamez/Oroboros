@@ -221,8 +221,8 @@ Formula ::= e                                          a pure boolean expression
           | app(f; ā)                                   with f a specification function (§2.6)
 ```
 
-`≐` is the logic's identity of values. The computation's `=` is integer equality (match.md §6), a
-name of Σ₀, and the two agree on ℤ. **A notation writes both with one glyph** (ADR 0062): in a claim
+`≐` is the logic's identity of values. The computation's `=` is the diagonal of every first-order
+sort (ADR 0186, match.md §6), a name of Σ₀, and the two agree wherever it is defined. **A notation writes both with one glyph** (ADR 0062): in a claim
 position it is ≐; in the computation it is ≐ restricted to the sorts whose equality the computation
 decides, its characteristic function there, and at any other sort it is refused (W6).
 

@@ -246,8 +246,31 @@ func DataBack(v0 int, v1 int) int {
 
 Four arithmetic operations. `divmod` is gone, its tuple is gone, the pattern is gone.
 
-**What a tuple cannot do.** It has no operations of its own: there is no `t[0]`, no
-comparison of two tuples, no "length". A pattern is the only way in. And a tuple cannot be
+Two tuples are equal when their parts are, in order: chapter 5's diagonal, part by part.
+`(a, b) == (c, d)` is `a == c && b == d`, and since a tuple is gone by the time the program
+runs, that is all that is left of it:
+
+<!-- file docs/book/code/data/same.oro -->
+```go
+fn divmod(a ∈ 0..1000, b ∈ 1..1000) { (a / b, a % b) }
+
+export fn same(a ∈ 0..1000, b ∈ 1..1000, c ∈ 0..1000) (Bool) { divmod(a, b) == divmod(c, b) }
+```
+
+<!-- gen go docs/book/code/data/same.oro -->
+```go
+func DataSame(v0 int, v1 int, v2 int) bool {
+    v41 := (v0 / v1)
+    v42 := (v2 / v1)
+    v43 := (v41 == v42)
+    return (v43 && ((v0 % v1) == (v2 % v1)))
+}
+```
+
+The quotients first, and the remainders only if the quotients agreed: `&&` waits (chapter 5).
+
+**What a tuple cannot do.** It has no operations of its own beyond `==`: there is no `t[0]`, no
+"length". A pattern is the only way in. And a tuple cannot be
 the set of a *parameter*; a function that wants two values takes two parameters, which is the
 same thing. Tuples of tuples, and tuples stored in tables, come with chapter 14.
 
@@ -537,6 +560,29 @@ func DataOrZero(v0 int) int {
     return 0
 }
 ```
+
+Two values of a variant are equal when they have the same tag and, where the tag carries a value,
+equal values: `'none == 'none`, `'some(5) == 'some(5)`, and `'some(5)` is neither `'some(6)` nor
+`'none`. The tag is compared first, so a payload is compared only when there is one on both sides:
+
+<!-- file docs/book/code/data/five.oro -->
+```go
+export fn five(n ∈ 0..9) (Bool) {
+    found = if n > 4 { 'some(n) } else { 'none }
+    found == 'some(5)
+}
+```
+
+<!-- gen go docs/book/code/data/five.oro -->
+```go
+func DataFive(v0 int) bool {
+    v10 := (v0 > 4)
+    return (v10 && (v0 == 5))
+}
+```
+
+The tags became the test `n > 4`, as in `or_zero`, and the payloads `n == 5`. There is no `'some`
+left to compare.
 
 Looking something up in a map (chapter 15) answers with it, and chapter 16's failures are the
 same shape with a reason attached to the "nothing".

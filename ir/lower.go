@@ -91,6 +91,14 @@ func Lower(tg *emit.Target, name string, sig *core.Sig, t *core.Term, opt Option
 	if handleEqs(tg, f) {
 		typeFunc(tg, f, l.decl, declared)
 	}
+	// Δ AT EVERY SORT BUT ℤ'S (ADR 0186), once typing has given each operand
+	// its sort: a host's equality where it computes the diagonal, the derived
+	// term inlined where not
+	if changed, err := diagonals(tg, f); err != nil {
+		return nil, fmt.Errorf("%s: %w", name, err)
+	} else if changed {
+		typeFunc(tg, f, l.decl, declared)
+	}
 	// A NUMERAL IS EXACT (ADR 0086): `0.1` is one tenth, which no double holds.
 	// One typed as the host's double, where nothing rounds it (numbers.md §9
 	// part 4 brings round(F64, …)), has no representation, and nothing rounds
@@ -1945,6 +1953,81 @@ func handleEqs(tg *emit.Target, f *Func) bool {
 	})
 	renameAway(f, ren)
 	return true
+}
+
+// diagonals makes each `==` at a sort other than ℤ's that sort's diagonal
+// (ADR 0186): the host's equality, a call, where its representation is
+// injective on the sort; the derived term otherwise, its instance checked once
+// against its header and inlined, as a map's realization is (maps.go). A π on
+// an operand of such a comparison is renamed to its source: the comparison is
+// a call, and a π states only an IR comparison's literal (Theorem E).
+func diagonals(tg *emit.Target, f *Func) (bool, error) {
+	if PlantDiagonalAsInteger {
+		return false, nil
+	}
+	changed := false
+	ren := map[V]V{}
+	gone := map[V]bool{}
+	var err error
+	var region func(r *Region)
+	region = func(r *Region) {
+		out := make([]Stmt, 0, len(r.Stmts))
+		for _, s := range r.Stmts {
+			for _, sub := range s.Sub {
+				region(sub)
+			}
+			key := ""
+			if s.Op == OEq && len(s.Args) == 2 && len(s.Res) == 1 {
+				key = emit.DiagonalKey(f.Types[s.Args[0]])
+				if k := emit.DiagonalKey(f.Types[s.Args[1]]); k != key {
+					key = ""
+				}
+			}
+			if key == "" {
+				out = append(out, s)
+				continue
+			}
+			changed = true
+			gone[s.Args[0]], gone[s.Args[1]] = true, true
+			name, def := tg.Diagonal(key)
+			if !def {
+				s.Op, s.Name, s.Mode, s.Via = OCall, name, MNone, ""
+				out = append(out, s)
+				continue
+			}
+			c, e := Instance(tg, name)
+			if e != nil {
+				if err == nil {
+					err = fmt.Errorf("Δ at %s on target %s: %w", key, tg.Name, e)
+				}
+				out = append(out, s)
+				continue
+			}
+			out = inlineInto(f, out, c, s.Args, s.Res, ren)
+		}
+		r.Stmts = out
+		if r.T == TBranch {
+			region(r.Then)
+			region(r.Else)
+		}
+	}
+	region(f.Body)
+	if err != nil || !changed {
+		return changed, err
+	}
+	f.Walk(func(r *Region) {
+		out := r.Pis[:0]
+		for _, pi := range r.Pis {
+			if gone[pi.Of] || gone[pi.Other] {
+				ren[pi.V] = pi.Of
+				continue
+			}
+			out = append(out, pi)
+		}
+		r.Pis = out
+	})
+	renameAway(f, ren)
+	return true, nil
 }
 
 // PlantHandleEqAsInteger leaves `==` between two handles the integer

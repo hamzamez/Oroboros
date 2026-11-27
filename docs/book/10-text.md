@@ -694,7 +694,7 @@ The program is portable anyway, because it never asked.
 
 ---
 
-## 10.9 So there is no length, no index and no `==`
+## 10.9 So there is no length and no index, but there is `==`
 
 This language's rule (chapter 7 said it for integers) is that a program means one thing on
 every target. "The length of a string" does not, so it is not in the language:
@@ -721,24 +721,35 @@ export fn first(s ∈ String) (Int) { s[0] }
 gen: first: indexing, s[…], is a table's, and a String is text, the free monoid over Unicode scalars, not a table: its length and its indexing are not in the language, because Go counts bytes and JavaScript and the JVM UTF-16 units (state.md §3, strings.md). Read its bytes with a declaration that says which encoding, or keep the text whole
 ```
 
-Nor, today, is equality:
+Equality is another matter. Two strings are equal when they hold the same characters in the
+same order: the diagonal of chapter 5, for the free monoid of 9.6. And that has one answer on
+every host, because each host stores text in a way that never gives two different strings the
+same form. UTF-8 and UTF-16 are both one-to-one: a character has exactly one encoding in each, so
+two encodings are equal exactly when the strings are. Each host's own comparison is therefore
+the language's:
 
-<!-- file docs/book/code/text/no-equal.oro -->
+<!-- file docs/book/code/text/equal.oro -->
 ```go
 export fn same(a ∈ String, b ∈ String) (Bool) { a == b }
 ```
 
-<!-- gen go docs/book/code/text/no-equal.oro -->
-```
-gen: same: in argument 1 of `==`: a is String, but Int is required here.
+<!-- gen go docs/book/code/text/equal.oro -->
+```go
+func TextSame(v0 string, v1 string) bool {
+    v2 := ((v0 == v1))
+    return v2
+}
 ```
 
-Be clear about how much that is. A program in this language can *produce* any text. It cannot
-yet *take text apart*: it cannot count, search, compare or split a `String`. The message's
+Go compares the bytes, JavaScript the UTF-16 units with `===`, the JVM with `equals` (its `==`
+asks whether two strings are the same object, which equal strings need not be).
+
+Be clear about how much that is. A program in this language can *produce* any text, and compare
+two. It cannot yet *take text apart*: it cannot count, search or split a `String`. The message's
 last sentence says where that work goes: "read its bytes". Text that a program must examine
-is handled as a table of bytes (chapter 14), where length, position and equality are plain
-integer questions with one answer each, and it becomes a `String` at the end, by 9.10's
-operations. The repository's JSON reader and its word counter are written this way.
+is handled as a table of bytes (chapter 14), where length and position are plain integer
+questions with one answer each, and it becomes a `String` at the end, by 9.10's operations. The
+repository's JSON reader and its word counter are written this way.
 
 Why not simply count characters, the one count every host could agree on? It could be done,
 and may be. But notice that even "character" is not what a person means by it:
@@ -765,10 +776,33 @@ é
 
 - The first two lines look identical. The first is one character, U+00E9. The second is two:
   a plain `e`, then U+0301, "put an acute accent on the previous character". Two different
-  strings, one appearance. Any `==` has to say whether they are equal, and there are good
-  arguments both ways.
+  strings, one appearance.
 - The flag is two characters, the "regional indicators" F and R.
 - The family is five: three people and two invisible joiners.
+
+`==` says those two differ, because they are different sequences of characters:
+
+<!-- file docs/book/code/text/accents.oro -->
+```go
+use io
+
+fn say(b ∈ Bool) (String) { if b { "equal" } else { "different" } }
+
+export fn main() {
+    io.print_line(say("caf\u{E9}" == "caf" ++ "\u{E9}"))
+    io.print_line(say("caf\u{E9}" == "cafe\u{301}"))
+}
+```
+
+<!-- run go docs/book/code/text/accents.oro -->
+```
+equal
+different
+```
+
+That two of them *look* the same is a second relation, Unicode's canonical equivalence, which
+needs its tables and a normalization first. It is a different question, and `==` does not
+answer it on any host.
 
 What a reader sees as one symbol is called a **grapheme**, and finding graphemes needs tables
 that change with every Unicode release. So "how long is this text?" has at least four honest
@@ -1139,8 +1173,10 @@ far from where it was made.
 - **`+` is not `++`**, and a number is not converted to text for you.
 - **Hosts store text differently**: Go in UTF-8 (bytes), Java and JavaScript in UTF-16 (units,
   with surrogate pairs), and "length" means a different thing on each.
-- **So `len(s)`, `s[i]` and `==` on strings are not in the language.** Text a program must
-  examine is handled as bytes and made a `String` at the end.
+- **So `len(s)` and `s[i]` on strings are not in the language.** Text a program must examine is
+  handled as bytes and made a `String` at the end.
+- **`==` on strings is**: the same characters in the same order, each host's own comparison,
+  since every host's encoding is one-to-one. Two strings that only look alike are different.
 - **`utf8_text(bytes)` and `ascii(bytes, start, count)`** make a `String` from bytes;
   `utf8_valid(bytes)` says whether bytes are well-formed. A `String` is always well-formed.
 - **`nulfree(s)`** says `s` has no character 0, and `nulfree(a ++ b)` is `nulfree(a) &&

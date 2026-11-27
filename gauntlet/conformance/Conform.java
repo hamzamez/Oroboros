@@ -25,6 +25,15 @@ public class Conform {
             String[] f = p.matcher(s).results().map(MatchResult::group).toArray(String[]::new);
             out.append(f.length).append(' ').append(jsonArray(f)).append('\n');
         }
+        // eq-string, Δ on Σ* (ADR 0186): the lowering in targets/java/lang.oro,
+        // `equals`; `==` would compare the two parsed "one"s as objects
+        for (String a : cases) {
+            out.append("eq ");
+            for (String b : cases) {
+                out.append(a.equals(b) ? '1' : '0');
+            }
+            out.append('\n');
+        }
         System.out.write(out.toString().getBytes(StandardCharsets.UTF_8));
         System.out.flush();
     }

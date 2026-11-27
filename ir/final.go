@@ -140,6 +140,13 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 		if v >= 0 && isTable(v) && declaresTable(tg, ty) {
 			fixedAt[v] = ty
 		}
+		// A DECLARED MAP on a target that realizes it (ADR 0120) is the
+		// realization's table of the word, ρ_M's carrier, which a caller
+		// reads: a kept definition's map result fixes its class there, where
+		// the class's hull narrowed it to bytes and the caller read words
+		if _, _, ok := core.MapTypes(ty); ok && v >= 0 && isTable(v) && mapsRealized(tg) && !PlantMapResultKept {
+			fixedAt[v] = "array int"
+		}
 	}
 	for _, x := range f.Params {
 		fix(x, f.Types[x])

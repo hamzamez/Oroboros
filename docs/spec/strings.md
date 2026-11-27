@@ -114,6 +114,10 @@ now because nothing needs it, per [ADR 0007](../decisions/0007-exploration-over-
 > over it does — and every host's own equality already computes it, because UTF-8 and UTF-16 are
 > both bijections on scalar sequences. Nothing has to be built for it to be right
 > ([string-operations.md §1](../string-operations.md)).
+>
+> **Built** (ADR 0186, 2026-11-27): `==` on two `String`s is Go's `==`, JavaScript's `===`, the JVM's
+> `equals` (its `==` is the reference's), and on the LLVM layer the equality of the two UTF-8
+> tables, `lang.eq_string`; Tier 1, with the conformance suite's `eq-string`.
 
 ## 5. A hazard the measurement turned up
 

@@ -224,6 +224,23 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 	if err != nil || count == 0 {
 		return count, err
 	}
+	// A π ON A MAP'S LENGTH states len(m) = |dom m|, which the realization
+	// makes the table's cell count, map_size its domain's: the π is renamed
+	// to its source, the same map, and the fact it carried is map_size's.
+	// Kept, it stated (len t) of the table, which its guard does not imply (W6).
+	if !PlantMapLenPiKept {
+		f.Walk(func(r *Region) {
+			out := r.Pis[:0]
+			for _, pi := range r.Pis {
+				if pi.Len && isMap(pi.Of) {
+					ren[pi.V] = pi.Of
+					continue
+				}
+				out = append(out, pi)
+			}
+			r.Pis = out
+		})
+	}
 	// A MAP'S TYPE IS THE TABLE'S from here on, and the literal's two tables
 	// are tables of the word.
 	for v, ty := range f.Types {
@@ -243,3 +260,21 @@ var PlantMapsUnrealized bool
 
 // PlantMapStrideOne gives a product's slot terms w = 1 whatever its width.
 var PlantMapStrideOne bool
+
+// PlantMapLenPiKept keeps a π on a map's length through the realization, and
+// IR_P does not verify (TestAMapsLengthComparedIsItsDomains).
+var PlantMapLenPiKept bool
+
+// mapsRealized reports a target whose maps are the tables of their cells
+// after the decision (ADR 0120): `insert` realized by a definition.
+func mapsRealized(tg *emit.Target) bool {
+	if !tg.States() {
+		return false
+	}
+	names, _, ok := tg.RealizedNames("insert")
+	return ok && len(names) > 0 && tg.IsDefinition(names[0])
+}
+
+// PlantMapResultKept judges a kept definition's map result by the map's own
+// type after its body's map became the table, and IR_P does not verify (W5).
+var PlantMapResultKept bool

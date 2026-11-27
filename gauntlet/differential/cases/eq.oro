@@ -1,0 +1,41 @@
+// EQUALITY IS THE DIAGONAL (ADR 0186): `==` at every first-order sort, by the
+// sort's construction. Six equalities of the input n, each a bit: two strings
+// (one built by `++`), two tuples (componentwise), an option from a
+// constructor against one a map read gives (the tags, then the payloads, a
+// read's absent payload the zero a constructor writes), two tables (the
+// lengths, then the elements), two maps inserted in two orders (the domains,
+// then the values; on windows the language's term, the table of cells being
+// no injective representation), and two Booleans. The expected values are
+// Python's `==`.
+//
+// opaque
+// inputs: 0 1 2 3 4 5 6 7 8 9
+// expect: 47 24 33 4 49 32 15 56 1 36
+fn yes(b ∈ Bool) (Int) { if b { 1 } else { 0 } }
+
+fn opt(k ∈ 0..9) { if k % 3 == 0 { 'none } else { 'some(k % 4) } }
+
+fn seven() {
+    var m := map(4)
+    m[1] := 7
+    m
+}
+
+fn look(j ∈ 0..2) { m = seven(); m[j] }
+
+fn mk(a ∈ 0..2, b ∈ 0..2) {
+    var m := map(8)
+    m[a] := 1
+    m[b] := 2
+    m
+}
+
+export fn run(n ∈ 0..9) (Int) {
+    s = if n % 2 == 0 { "ab" } else { "a" ++ "b" ++ "c" }
+    yes(s == "ab") +
+        2 * yes((n % 2, n % 3) == (0, 0)) +
+        4 * yes(opt(n) == look(n % 3)) +
+        8 * yes(array { n % 3, 1 } == array { n % 2, 1 }) +
+        16 * yes(mk(n % 3, 1) == mk(1, n % 3)) +
+        32 * yes((n > 4) == (n % 2 == 1))
+}

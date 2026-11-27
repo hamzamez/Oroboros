@@ -101,7 +101,7 @@ public final class examples_num_ledger.java {
 						v87 = v79;
 					}
 					final boolean v93 = (v79 < 0);
-					String v94 = null;
+					String v94 = "";
 					if (v93) {
 						v94 = "-";
 					} else {
@@ -181,7 +181,7 @@ public final class examples_num_ledger.java {
 						v195 = v187;
 					}
 					final boolean v201 = (v187 < 0);
-					String v202 = null;
+					String v202 = "";
 					if (v201) {
 						v202 = "-";
 					} else {
@@ -262,7 +262,7 @@ public final class examples_num_ledger.java {
 						v304 = v296;
 					}
 					final boolean v310 = (v296 < 0);
-					String v311 = null;
+					String v311 = "";
 					if (v310) {
 						v311 = "-";
 					} else {

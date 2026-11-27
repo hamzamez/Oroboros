@@ -1,0 +1,3 @@
+fn divmod(a ∈ 0..1000, b ∈ 1..1000) { (a / b, a % b) }
+
+export fn same(a ∈ 0..1000, b ∈ 1..1000, c ∈ 0..1000) (Bool) { divmod(a, b) == divmod(c, b) }

@@ -231,13 +231,17 @@ func TestEliminatorCommutesThroughLet(t *testing.T) {
 // `=` folds on integer LITERALS only. ADR 0009 permits exactly that: integer
 // equality inside the portable window is bit-identical on every target, which
 // is the thing that is NOT true of float arithmetic — Go folds `0.1+0.2` two
-// different ways, which is why nothing here folds a float.
+// different ways, which is why nothing here folds a float. One law holds of
+// every value, a float's too: reflexivity, x = x, so one pure term on both sides
+// is true (ADR 0186; the language's numbers have no NaN, ADR 0086), and that is
+// no arithmetic folded.
 func TestEqFoldsOnIntegersOnly(t *testing.T) {
 	e := testEnv(NewProgram(), "go.f+", "=")
 	for src, want := range map[string]string{
 		"(= 2 2)":     "true",
 		"(= 2 3)":     "false",
-		"(= 1.0 1.0)": "(= 1.0 1.0)", // floats are NOT folded, deliberately
+		"(= 1.0 1.5)": "(= 1.0 1.5)", // floats are NOT folded, deliberately
+		"(= 1.0 1.0)": "true",        // reflexivity, which is no float's arithmetic
 	} {
 		term, err := ParseTerm(src)
 		if err != nil {

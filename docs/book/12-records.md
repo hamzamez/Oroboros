@@ -19,7 +19,7 @@ The answer is three sentences.
 > its own, and the names are gone.
 
 Along the way: the four laws that every "update one field" operation in every language obeys or
-breaks, why a record has no `==`, what a "zero" value is and why `Bool` has none, and why two
+breaks, how two records are compared, what a "zero" value is and why `Bool` has none, and why two
 record sets written in different orders are the same set.
 
 The examples are in [code/records/](code/records/). `go run docs/book/check.go docs/book/12-records.md`
@@ -612,31 +612,45 @@ by side. Chapters 14 and 15 show it.)
 
 ## 12.10 What a record cannot do
 
-**A record has no `==`:**
+**A record is equal only to a record:**
 
 <!-- file docs/book/code/records/no-equal.oro -->
 ```go
 use io
 export fn main() {
     a = record { x : 1, y : 2 }
-    b = record { x : 1, y : 2 }
-    io.print_line(if a == b { "same" } else { "different" })
+    io.print_line(if a == 3 { "same" } else { "different" })
 }
 ```
 
 <!-- build go docs/book/code/records/no-equal.oro -->
 ```
-build: main: in argument 1 of io.print_line: in a condition: in argument 1 of `==`: (1, 2) is a tuple or a record, several values, and `==` is the language's integer equality only: compare the parts, a.x == b.x && a.y == b.y
+build: main: in argument 1 of io.print_line: in a condition: in argument 1 of `==`: (1, 2) is a tuple or a record, several values, and the other side is one value: Δ_S is a relation on one sort S (ADR 0186)
 ```
 
-Chapter 5 said why `==` is only for integers: it is the one equality every target agrees on. A
-record of integers could have one, comparing part by part. But a record of `F64`s could not
-(`NaN` is not equal to itself), nor a record holding a string. And an equality that works for
-some records and not others, depending on what is inside, is a rule you would have to look up.
-So: compare the parts you mean.
-
 The refusal says `(1, 2)`: by the time `==` is checked, the record has already become its parts,
-as §12.9 showed.
+as §12.9 showed. Two records are compared as tuples are (chapter 11), part by part, `a == b`
+being `a.x == b.x && a.y == b.y`, whatever the parts are:
+
+<!-- file docs/book/code/records/equal.oro -->
+```go
+use io
+export fn main() {
+    a = record { x : 1, y : "two" }
+    b = record { x : 1, y : "tw" ++ "o" }
+    io.print_line(if a == b { "same" } else { "different" })
+    io.print_line(if a == b with { x : 2 } { "same" } else { "different" })
+}
+```
+
+<!-- run go docs/book/code/records/equal.oro -->
+```
+same
+different
+```
+
+The same record of a number and a string, two ways. (`b with { x : 2 }` is `b` with its `x`
+replaced, §12.5.)
 
 **Two branches must give records of the same labels:**
 
@@ -758,7 +772,8 @@ nobody else is looking.
 - **A claim on a record is a claim on each part**, refused naming the part.
 - **A record goes where a tuple goes**, and at run time it is its parts, in the same positions on
   every host.
-- **No `==` on records**, no records whose labels depend on a run-time choice, no record that
-  contains itself, and no record carried by a variant yet.
+- **`==` on two records is their parts'**, and a record is equal only to a record.
+- **No records whose labels depend on a run-time choice**, no record that contains itself, and
+  no record carried by a variant yet.
 
 Next: [chapter 13](13-loop.md), `loop`. Doing something more than once, and knowing that it stops.

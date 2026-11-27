@@ -208,6 +208,10 @@ func zeroOf(ty string) string {
 		return "0"
 	case "boolean":
 		return "false"
+	case "String":
+		// a string's zero is "", as a constructor's unselected slot holds it
+		// (settleZeros), so an absent key's payload is that slot's (ADR 0186)
+		return `""`
 	}
 	return "null"
 }

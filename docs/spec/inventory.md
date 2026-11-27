@@ -160,7 +160,7 @@ A target may not declare one, and declaring one is an **error**.
 | word | status | where |
 |---|---|---|
 | `if` | specified — the same word in J | [ADR 0017](../decisions/0017-booleans-are-in-the-language.md), [booleans.md](booleans.md) |
-| `=` | specified — integer equality only; J's `==` | [match.md](match.md) |
+| `=` | specified — the diagonal of every first-order sort (ADR 0186); J's `==` | [match.md](match.md) |
 | `+`, `-`, `*`, `/`, `%`, `<`, `<=`, `>`, `>=` | specified — found per target by spelling | [integers.md](integers.md) |
 | `&`, `\|`, `⊕`, `~`, `<<`, `>>`, `mod` | specified — found per target by spelling; on JavaScript per result window (ADR 0082) | [integers.md](integers.md) §0b |
 | `table`, `len` | specified — `table`, a table by its rule, J's `array { e : k ∈ 0..n-1 }`; `len` the same in J | [tables.md](tables.md) |

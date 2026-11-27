@@ -1359,8 +1359,9 @@ func StateLookup(v0 int) int {
 ```js
 export function stateLookup(v0) {
     const v15 = {1: 10, 2: 20, 5: 50};
-    const v17 = v15[v0];
-    const v16 = v17 === undefined ? 1 : 0;
+    const r1 = v15[v0];
+    const v16 = r1 === undefined ? 1 : 0;
+    const v17 = r1 ?? 0;
     if ((v16 === 0)) {
         return v17;
     }
@@ -1375,7 +1376,9 @@ plainly `'none`: the book's finding 111.)
 On Go a map is Go's own `map`, and the lookup is Go's two-result form, `v, ok := m[k]`, which
 is the same "something or nothing" with the flag carried beside the value. JavaScript has
 nothing of the kind: a missing key gives `undefined`, and the compiler turns that into the
-flag.
+flag, and the value into 0, what Go's `v` holds for a missing key. A `'none` has no value, but
+its place holds the same 0 wherever a `'none` comes from, so two `'none`s compare equal
+(chapter 11) whether one was looked up and the other written.
 
 A map is filled the way 14.3's histogram was, and it removes the histogram's restriction to
 digits. Count how often each value occurs, whatever the values are:
@@ -1676,10 +1679,53 @@ Each pass reads `m[n / 2]` and then stores `m[n]`. The read changes nothing, so 
 is the map before it, and the store is proven to have room: one key per pass, nineteen passes,
 32 places. L(9) = 19 was computed by `steps`, and L(18) = 20 was found in the map.
 
+Two maps are equal when they have the same keys and the same value at each: the diagonal again,
+for a function defined on finitely many keys. The order the keys went in is not part of it:
+
+<!-- file docs/book/code/state/same-map.oro -->
+```go
+use io
+
+fn pair(a ∈ 1..3, b ∈ 1..3) {
+    var m := map(8)
+    m[a] := 10 * a
+    m[b] := 10 * b
+    m
+}
+
+fn yes(b ∈ Bool) (String) { if b { "equal" } else { "different" } }
+
+export fn main() {
+    io.print_line(yes(pair(1, 2) == pair(2, 1)))
+    io.print_line(yes(pair(1, 2) == pair(1, 3)))
+    io.print_line(yes(pair(2, 2) == pair(2, 2)))
+}
+```
+
+<!-- run go docs/book/code/state/same-map.oro -->
+```
+equal
+different
+equal
+```
+
+<!-- run windows docs/book/code/state/same-map.oro -->
+```
+equal
+different
+equal
+```
+
+Go compares with `maps.Equal` and the JVM with its map's `equals`. On Windows a map is a table
+of places, and where a key lands depends on what was inserted before it, so two equal maps can
+be two different tables: there `==` is a loop in the language, over the keys of one, looking
+each up in the other, after comparing how many keys each has.
+
 What maps do not do today, plainly:
 
-- **Keys are integers.** A map needs `==` on its keys, and chapter 10 said strings have none
-  yet. A program that counts words keeps them in a sorted table instead.
+- **Keys are integers.** A key needs `==`, which strings have (chapter 10), and on every host a
+  hash that agrees with it, which is built for integers only. A program that counts words keeps
+  them in a sorted table instead.
 - **A value looked up has no known range**, which is why `tally` needs its guard.
 
 ---

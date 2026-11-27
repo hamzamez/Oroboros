@@ -24,4 +24,15 @@ func main() {
 		out, _ := json.Marshal(f)
 		fmt.Printf("%d %s\n", len(f), out)
 	}
+	// eq-string, Δ on Σ* (ADR 0186): the lowering in targets/go/builtin.oro
+	for _, a := range cases {
+		row := make([]byte, len(cases))
+		for j, b := range cases {
+			row[j] = '0'
+			if a == b {
+				row[j] = '1'
+			}
+		}
+		fmt.Printf("eq %s\n", row)
+	}
 }

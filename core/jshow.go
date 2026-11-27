@@ -454,6 +454,8 @@ func showApp(t *Term, min int) string {
 func showIf(c, a, b *Term, min int) string {
 	isB := func(t *Term, v bool) bool { return t.Kind == KBool && t.IsTrue() == v }
 	switch {
+	case jumps(a) || jumps(b):
+		// a clause whose arm jumps is no connective: `again` is a tail
 	case isB(a, false) && isB(b, true):
 		return paren("!"+showAt(c, pPrefix), pPrefix, min)
 	case isB(b, false):
@@ -511,10 +513,27 @@ func showLoop(body *Term, inits []*Term) string {
 	return "loop " + strings.Join(binds, ", ") + " { " + strings.Join(arms, "; ") + " }"
 }
 
-// isChoice is an `if` that is not a connective.
+// isChoice is an `if` that is not a connective: neither arm a literal, or an
+// arm that jumps, `again` being a tail and no operand of `&&` or `||`.
 func isChoice(t *Term) bool {
 	return t.Kind == KApp && len(t.Kids) == 4 && t.Kids[0].Kind == KName && t.Kids[0].Name == "if" &&
-		t.Kids[2].Kind != KBool && t.Kids[3].Kind != KBool
+		(t.Kids[2].Kind != KBool && t.Kids[3].Kind != KBool || jumps(t.Kids[2]) || jumps(t.Kids[3]))
+}
+
+// jumps reports an `again` in t's tails, outside any loop of its own.
+func jumps(t *Term) bool {
+	if t.Kind != KApp || len(t.Kids) == 0 || t.Kids[0].Kind != KName {
+		return false
+	}
+	switch t.Kids[0].Name {
+	case "again":
+		return true
+	case "if":
+		return len(t.Kids) == 4 && (jumps(t.Kids[2]) || jumps(t.Kids[3]))
+	case "let":
+		return len(t.Kids) == 3 && t.Kids[2].Kind == KFn && jumps(t.Kids[2].Closed())
+	}
+	return false
 }
 
 // showPat is a case pattern: a constructor, quoted (ADR 0059), applied to its

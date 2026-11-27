@@ -1,1 +1,1 @@
-["a b", "a  b", "a\tb", " a b ", "a\nb", "", "   ", "a\u00a0b", "a\u2028b", "héllo wörld", "one", "  lead", "trail  "]
+["a b", "a  b", "a\tb", " a b ", "a\nb", "", "   ", "a\u00a0b", "a\u2028b", "h\u00e9llo w\u00f6rld", "one", "  lead", "trail  ", "e\u0301", "\u00e9", "one"]

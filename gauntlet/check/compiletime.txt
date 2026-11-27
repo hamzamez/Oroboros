@@ -561,6 +561,10 @@ gauntlet/differential/cases/e-loop.oro go 125
 gauntlet/differential/cases/e-loop.oro js 31
 gauntlet/differential/cases/e-loop.oro java 31
 gauntlet/differential/cases/e-loop.oro windows 93
+gauntlet/differential/cases/eq.oro go 265
+gauntlet/differential/cases/eq.oro js 109
+gauntlet/differential/cases/eq.oro java 109
+gauntlet/differential/cases/eq.oro windows 281
 gauntlet/differential/cases/expect.oro go 93
 gauntlet/differential/cases/expect.oro js 46
 gauntlet/differential/cases/expect.oro java 46
@@ -825,6 +829,10 @@ lib/bytes.oro go 93
 lib/bytes.oro js 31
 lib/bytes.oro java 31
 lib/bytes.oro windows 93
+lib/eq.oro go 93
+lib/eq.oro js 31
+lib/eq.oro java 46
+lib/eq.oro windows 125
 lib/io/go.oro go 15
 lib/io/go.oro js 0
 lib/io/go.oro java 31

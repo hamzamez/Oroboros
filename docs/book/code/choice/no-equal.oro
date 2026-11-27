@@ -1,1 +1,1 @@
-export fn same(p ∈ Bool, q ∈ Bool) (Bool) { p == q }
+export fn same(p ∈ Bool, n ∈ 0..1) (Bool) { p == n }

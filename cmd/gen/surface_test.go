@@ -196,7 +196,8 @@ func TestTheDiagnosticsAreInJ(t *testing.T) {
 		"the overflow hint (7)": {"export fn sum(t ∈ Array(Int)) (-2^63..2^63-1) {\n    var s := array { 0 : _ ∈ 0..len(t)-1 }\n    loop i = 0, acc = 0 {\n" +
 			"        i < len(t) -> { s[i] := acc + t[i]; again(i + 1, acc + t[i]) }\n        else -> len(s)\n    }\n}\n", "acc + t[i]", "t(i)"},
 		"the step limit (11)": {"export fn t() (Int) { fn(a) { a(a) }(fn(a) { a(a) }) }\n", "fn() {", "(fn ()"},
-		"equality (21)":       {"export fn eq(a ∈ String, b ∈ String) (Bool) { a == b }\n", "java.`==`", "x64"},
+		// two strings compare since ADR 0186; two sorts are the refusal now
+		"equality (21)": {"export fn eq(a ∈ String, b ∈ 0..9) (Bool) { a == b }\n", "a relation on one sort", "x64"},
 	} {
 		_, err := onGo(t, c.src)
 		if err == nil || !strings.Contains(err.Error(), c.want) || strings.Contains(err.Error(), c.not) {

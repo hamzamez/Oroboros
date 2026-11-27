@@ -251,6 +251,8 @@ func (p *printer) llty(t string) string {
 		return "i1"
 	case t == "string", ir.ElemOf(p.tg, t) != "":
 		return "ptr"
+	case strings.HasPrefix(t, "map "):
+		return "ptr" // the table of its cells (ADR 0120), a kept definition's declared result
 	}
 	if _, _, ok := core.IntRangeBig(t); ok || core.UnboundedRange(t) {
 		return "i64" // an integer held in the word, its range a fact

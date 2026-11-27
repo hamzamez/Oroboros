@@ -198,9 +198,15 @@ Each backend finds the host's own and reuses it: `==` on Go and Java, `===` on J
 `sete` on x86. Nothing is lowered further than the target requires, and a target author cannot
 spell it differently or forget it.
 
-**It is integer equality only.** Floats are excluded because NaN is not an equivalence relation;
-strings because no two of the four targets agree on comparing them. For a host's own, name it —
-`go.==`, `js.===` — which is target-native and carries no portability claim.
+**It is the diagonal of every first-order sort** ([ADR 0186](../decisions/0186-equality-is-the-diagonal.md),
+since 2026-11-27). It was integer equality only, with two reasons, both wrong as reasons: floats were
+excluded because NaN is not an equivalence relation, but the language's numbers have no NaN (ADR 0086);
+strings because the four targets were said to disagree, but each host's string equality is Σ*'s
+diagonal, its encoding being injective (strings.md §4). Δ_S is now defined by each sort's
+construction, a product's componentwise, a sum's by its tag then its payload, a table's by its
+length then its elements, a map's by its domain then its values, and realized by the host's
+equality where its representation is injective, by the language's term (`lib/eq.oro`) where not. A
+function's is undecidable, and refused.
 
 **Not `==`** — and the reason first recorded here was wrong.
 
@@ -228,6 +234,9 @@ because NaN is not an equivalence relation, and strings because no two of the fo
 targets agree on comparing them. For a host's own equality, name it: `go.==`,
 `js.===`, `java.==`, `x64.sete` — that is target-native and carries no portability claim
 ```
+
+(The refusal as it stood before ADR 0186; equality is now every first-order sort's diagonal, and
+the refusal names the sorts, or a function, or two sorts.)
 
 The one argument the other way — that a tag comparison and an integer comparison will look
 identical once sums land — is the type checker's job, and ours runs on the residual.

@@ -1,0 +1,21 @@
+// hash/fnv, DECLARED BY HAND. Read off src/hash/fnv/fnv.go in the Go 1.27
+// toolchain.
+//
+// THE ALGEBRA. Fowler–Noll–Vo over the ring ℤ/2ʷ, w ∈ {32, 64, 128}, with an
+// offset basis o and a prime p of the width. FNV-1 acts by a byte b as
+// h ↦ (h·p) ⊕ b, FNV-1a as h ↦ (h ⊕ b)·p, from h₀ = o: each the hash of a monoid
+// action (targets/go/hash.oro), whose output is h as w/8 big-endian bytes. Both
+// steps are bijections of ℤ/2ʷ (p is odd, so a unit), so for messages of one
+// length the map from the last byte to the hash is injective.
+// examples/hash computes FNV-1a in the language; these are the host's.
+//
+// Each constructor is a fresh Hash with mutable state, so none is pure. The
+// 128-bit forms have no Sum of one word: they are a Hash, read through Sum.
+module go/hash/fnv {
+    fn New32() (`go/hash`.Hash32) { host expr "fnv.New32()" import "hash/fnv" }
+    fn New32a() (`go/hash`.Hash32) { host expr "fnv.New32a()" import "hash/fnv" }
+    fn New64() (`go/hash`.Hash64) { host expr "fnv.New64()" import "hash/fnv" }
+    fn New64a() (`go/hash`.Hash64) { host expr "fnv.New64a()" import "hash/fnv" }
+    fn New128() (`go/hash`.Hash) { host expr "fnv.New128()" import "hash/fnv" }
+    fn New128a() (`go/hash`.Hash) { host expr "fnv.New128a()" import "hash/fnv" }
+}

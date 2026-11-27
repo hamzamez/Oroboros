@@ -1,0 +1,75 @@
+// ACCEPTANCE: hash and its checksums, hash/crc32, hash/crc64, hash/adler32 and
+// hash/fnv, THE WHOLE PACKAGES, declared BY HAND (targets/go/hash.oro and
+// targets/go/hash/).
+//
+// Each section is a LAW of the algebra (the files' headers), and the host is
+// the oracle: the expected output is hashReference in golib_test.go.
+//
+//   action    Checksum(x ++ y) = Update(Checksum(x), y), and Update(c, ε) = c
+//   tables    ChecksumIEEE = Checksum(·, IEEETable) = Checksum(·, MakeTable(IEEE))
+//   stream    a Hash written in two chunks sums as the whole, Sum leaves the state,
+//             Reset returns it to s₀
+//   adler     Checksum(ε) = 1, and the action's pair
+//   fnv       each width and form, Size bytes of Sum
+use go
+use go/hash
+use go/hash/Hash as h
+use go/hash/Hash32 as h32
+use go/hash/Hash64 as h64
+use go/hash/crc32
+use go/hash/crc64
+use go/hash/adler32
+use go/hash/fnv
+use go/fmt
+
+fn bytes(s) { utf8_encode(s) }
+
+fn stream32(w, x, y) {
+    ignore(h.Write(w, bytes(x)))
+    ignore(h.Write(w, bytes(y)))
+    a = h32.Sum32(w)
+    b = h32.Sum32(w)
+    s = { var p := array { 7 }; h.Sum(w, p); p }
+    fmt.Println(a, a == b, len(s), s[0], h.Size(w), h.BlockSize(w))
+    ignore(h.Reset(w))
+    fmt.Println(h32.Sum32(w))
+}
+
+fn stream64(w, x, y) {
+    ignore(h.Write(w, bytes(x)))
+    ignore(h.Write(w, bytes(y)))
+    s = { var p := array { 0 : _ ∈ 0..-1 }; h.Sum(w, p); p }
+    fmt.Println(h64.Sum64(w), len(s), h.Size(w))
+}
+
+export fn main() {
+    x = "hello, "
+    y = "world"
+    xy = "hello, world"
+    t = crc32.IEEETable()
+    c = crc32.ChecksumIEEE(bytes(xy))
+    fmt.Println(c, crc32.Update(crc32.ChecksumIEEE(bytes(x)), t, bytes(y)) == c)
+    fmt.Println(crc32.Update(c, t, bytes("")) == c, crc32.Checksum(bytes(xy), t) == c)
+    fmt.Println(crc32.Checksum(bytes(xy), crc32.MakeTable(crc32.IEEE)) == c)
+    k = crc32.MakeTable(crc32.Castagnoli)
+    fmt.Println(crc32.Checksum(bytes(xy), k), crc32.Checksum(bytes(xy), crc32.MakeTable(crc32.Koopman)))
+    fmt.Println(crc32.Update(crc32.Checksum(bytes(x), k), k, bytes(y)) == crc32.Checksum(bytes(xy), k))
+    fmt.Println(crc32.Size, crc64.Size, adler32.Size)
+    stream32(crc32.NewIEEE(), x, y)
+    stream32(crc32.New(k), x, y)
+    iso = crc64.MakeTable(crc64.ISO)
+    ecma = crc64.MakeTable(crc64.ECMA)
+    fmt.Println(crc64.Checksum(bytes(xy), iso), crc64.Checksum(bytes(xy), ecma))
+    fmt.Println(crc64.Update(crc64.Checksum(bytes(x), ecma), ecma, bytes(y)) == crc64.Checksum(bytes(xy), ecma))
+    stream64(crc64.New(ecma), x, y)
+    fmt.Println(adler32.Checksum(bytes("")), adler32.Checksum(bytes(xy)))
+    stream32(adler32.New(), x, y)
+    stream32(fnv.New32(), x, y)
+    stream32(fnv.New32a(), x, y)
+    stream64(fnv.New64(), x, y)
+    stream64(fnv.New64a(), x, y)
+    w = fnv.New128a()
+    ignore(h.Write(w, bytes(xy)))
+    d = { var p := array { 0 : _ ∈ 0..-1 }; h.Sum(w, p); p }
+    fmt.Println(len(d), if len(d) > 15 { d[0] + d[15] } else { -1 }, h.Size(w), h.Size(fnv.New128()))
+}

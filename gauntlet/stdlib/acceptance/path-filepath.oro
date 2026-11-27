@@ -1,0 +1,64 @@
+// ACCEPTANCE: path/filepath, THE WHOLE PACKAGE but its walks, declared BY HAND
+// (targets/go/path/filepath.oro).
+//
+// Each section is a LAW of the package's algebra (the file's header), and the
+// host is the oracle: the expected output is filepathReference in
+// golib_test.go, hand-written Go calling the real package in the same order, on
+// the same operating system.
+//
+//   clean      the normal form, Clean ∘ Clean = Clean, and V(p) kept in front
+//   split      p = dir ++ file
+//   slashes    ToSlash ∘ FromSlash = id on a slash path
+//   rel        Join(b, Rel(b, t)) = Clean(t), and Rel's failure
+//   list       SplitList splits at the list separator, [] for ""
+//   local      IsLocal and Localize, whose image is local
+//   match      Match and Glob, a sum with ErrBadPattern
+use go
+use go/path/filepath as fp
+use go/fmt
+use go/strings as gs
+use result
+
+fn show(r) {
+    case r {
+        result.'ok(b) -> { fmt.Println("ok", b); 0 }
+        result.'err(e) -> { fmt.Println("err", e); 0 }
+    }
+}
+
+fn clean(p) {
+    c = fp.Clean(p)
+    (d, f) = fp.Split(p)
+    fmt.Println(c, go.`==`(fp.Clean(c), c), fp.VolumeName(p), fp.IsAbs(p))
+    fmt.Println(d, f, go.`==`(gs.Join(array { d, f }, ""), p), fp.Dir(p), fp.Base(p), fp.Ext(p))
+}
+
+fn rel(b, t) {
+    case fp.Rel(b, t) {
+        result.'ok(r) -> { fmt.Println("rel", r, go.`==`(fp.Join(b, r), fp.Clean(t))); 0 }
+        result.'err(e) -> { fmt.Println("rel err", e); 0 }
+    }
+}
+
+export fn main() {
+    ws = array { "", "a//b", "a/./b/../c/", "/x/../y", "C:\\a\\..\\b", "\\\\host\\share\\x", "x.tar.gz" }
+    loop i = 0 { i >= len(ws) -> 0; else -> { clean(ws[i]); again(i + 1) } }
+    s = "a/b/c"
+    fmt.Println(fp.FromSlash(s), go.`==`(fp.ToSlash(fp.FromSlash(s)), s))
+    fmt.Println(fp.Join("a", "b", "c"), fp.Join("", ""), fp.Join())
+    rel("a/b", "a/b/c/d")
+    rel("a/b", "a/x")
+    rel("a", "a")
+    rel("/a", "b")
+    l = fp.SplitList("p;q:r")
+    fmt.Println(len(l), len(fp.SplitList("")))
+    fmt.Println(fp.IsLocal("a/b"), fp.IsLocal("../a"), fp.IsLocal(""), fp.IsLocal("/a"), fp.IsLocal("NUL"))
+    show(fp.Localize("a/b"))
+    show(fp.Localize("a/../b"))
+    show(fp.Match("*.go", "main.go"))
+    show(fp.Match("[", "x"))
+    show(fp.Glob("["))
+    case fp.Glob("*.no-such-extension") { result.'ok(m) -> fmt.Println(len(m) == 0); result.'err(e) -> fmt.Println(e) }
+    fmt.Println(fp.Separator() == 47 || fp.Separator() == 92, fp.ListSeparator() == 58 || fp.ListSeparator() == 59)
+    fmt.Println(go.`==`(fp.ErrBadPattern(), fp.SkipDir()), go.`==`(fp.SkipDir(), fp.SkipAll()))
+}

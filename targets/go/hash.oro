@@ -1,0 +1,58 @@
+// hash, DECLARED BY HAND: the interfaces every checksum and digest implements.
+// Read off src/hash/hash.go in the Go 1.27 toolchain; checked against Go's API
+// manifest as interfaces (gauntlet/stdlib/tooling_test.go, ifaces).
+//
+// THE ALGEBRA. A hash is a function h : B* → B^k, and a Hash is the MONOID
+// ACTION that computes it incrementally: a state s ∈ S, an action of the free
+// monoid B* on S, s·(x ++ y) = (s·x)·y with s·ε = s, and an output map
+// out : S → B^k with h(x) = out(s₀·x).
+// - WRITE is the action by p: it "never returns an error", and it consumes all of
+//   p, so n = len p;
+// - SUM is out, appended to b: it does not change the state, so Sum after Sum
+//   is the same bytes; its k bytes are Size;
+// - RESET returns the state to s₀;
+// - SIZE is k and BLOCKSIZE the block the action works in, both constants of the
+//   hash;
+// - SUM32 and SUM64 are out read as one big-endian word of 32 or 64 bits.
+// So writing x then y, or x ++ y, gives one Sum: the reason a stream can be
+// hashed in chunks of any size.
+//
+// No method is pure but Size and BlockSize: Write changes the state that Sum,
+// Sum32 and Sum64 read.
+//
+// WHAT IS NOT DECLARED: Cloner (Clone returns a Cloner, an interface value the
+// program cannot yet take apart beyond these) and XOF, an extendable output's
+// Read, until a program needs them.
+module go/hash {
+    set Hash = host "hash.Hash"
+    set Hash32 = host "hash.Hash32"
+    set Hash64 = host "hash.Hash64"
+
+    module Hash {
+        use result
+        fn Write(self ∈ Hash, p ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.result((), error))
+                ensure n == len(p) {
+            host expr "${self}.Write(${p})"
+        }
+        // CONSUME AND RETURN: out appended to b, which may grow.
+        fn Sum(self ∈ Hash, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear)
+                ensure len(b') >= len(b) {
+            host expr "${self}.Sum(${b})"
+        }
+        fn Reset(self ∈ Hash) (Hash) { host stmt "${self}.Reset()" }
+        fn Size(self ∈ Hash) (0..2^63-1) pure { host expr "${self}.Size()" }
+        fn BlockSize(self ∈ Hash) (0..2^63-1) pure { host expr "${self}.BlockSize()" }
+    }
+    module Hash32 {
+        include `go/hash/Hash`
+        fn Sum32(self ∈ Hash32) (0..2^32-1) { host expr "${self}.Sum32()" }
+    }
+    module Hash64 {
+        include `go/hash/Hash`
+        fn Sum64(self ∈ Hash64) (0..2^64-1) { host expr "${self}.Sum64()" }
+    }
+
+    axiom Hash ⊆ `go/io`.Writer
+    axiom Hash32 ⊆ Hash
+    axiom Hash64 ⊆ Hash
+}

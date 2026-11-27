@@ -744,6 +744,11 @@ func acceptance() map[string]accept {
 		// (ADR 0026): ParseUint's result is a uint64, and the program divides it
 		// and sums its digits in a machine word (strconv-2026-09-22).
 		"strconv": {host: "go", target: "go", layer: "tg", flags: checked, want: strconvReference()},
+		// THE GO STANDARD LIBRARY, package by package (golib_test.go): each a
+		// program whose sections are its package's laws, the host the oracle.
+		"path":          {host: "go", target: "go", layer: "tg", flags: checked, want: pathReference()},
+		"path-filepath": {host: "go", target: "go", layer: "tg", flags: checked, want: filepathReference()},
+		"hash":          {host: "go", target: "go", layer: "tg", flags: checked, want: hashReference()},
 		// encoding/binary's varint half: a prefix-free code over U and the
 		// zig-zag bijection, with a reader from the generated strings file.
 		"encoding-binary": {host: "go", target: "go", layer: "tg", flags: checked, want: binaryReference(),
@@ -1421,6 +1426,17 @@ var handDeclared = []handEntry{
 		"go/errors.AsType": "generic, AsType[E error]: the survey declares no static parameters (spec/typevalues.md §4)",
 	}, nil, nil},
 	{"go", "targets/go", "encoding/binary.oro", []string{"go/encoding/binary"}, binaryMistakes, false, nil, nil, nil},
+	// THE GO STANDARD LIBRARY, package by package (golib_test.go)
+	{"go", "targets/go", "hash.oro", nil, nil, true, nil, []string{"go/hash/Hash", "go/hash/Hash32", "go/hash/Hash64"}, nil},
+	{"go", "targets/go", "hash/crc32.oro", []string{"go/hash/crc32"}, crc32Mistakes, false, map[string]string{
+		"go/hash/crc32.IEEETable": "a package VARIABLE; the survey generates functions, methods and constants",
+	}, nil, nil},
+	{"go", "targets/go", "hash/crc64.oro", []string{"go/hash/crc64"}, nil, false, nil, nil, nil},
+	{"go", "targets/go", "hash/adler32.oro", []string{"go/hash/adler32"}, nil, false, nil, nil, nil},
+	{"go", "targets/go", "hash/fnv.oro", []string{"go/hash/fnv"}, nil, false, nil, nil, nil},
+	{"go", "targets/go", "path.oro", []string{"go/path"}, pathMistakes, false, map[string]string{
+		"go/path.ErrBadPattern": "a package VARIABLE; the survey generates functions, methods and constants",
+	}, nil, nil},
 	{"go", "targets/go", "math/bits.oro", []string{"go/math/bits"}, bitsMistakes, false, nil, nil, nil},
 	{"go", "targets/go", "os.oro", []string{"go/os", "go/os/File"}, osMistakes, true, map[string]string{
 		"go/os.Args":   "a package VARIABLE; the survey generates functions, methods and constants",
@@ -1456,7 +1472,13 @@ var handDeclared = []handEntry{
 	// methods against the survey; Join is a spread, checked as one.
 	{"go", "targets/go", "io/fs.oro", []string{"go/io/fs/FileMode"}, fsMistakes, true, nil,
 		[]string{"go/io/fs/DirEntry", "go/io/fs/FileInfo"}, nil},
-	{"go", "targets/go", "path/filepath.oro", []string{"go/path/filepath"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "path/filepath.oro", []string{"go/path/filepath"}, filepathMistakes, true, map[string]string{
+		"go/path/filepath.ErrBadPattern": "a package VARIABLE; the survey generates functions, methods and constants",
+		"go/path/filepath.SkipDir":       "a package VARIABLE; the survey generates functions, methods and constants",
+		"go/path/filepath.SkipAll":       "a package VARIABLE; the survey generates functions, methods and constants",
+		"go/path/filepath.Separator":     "a platform's constant (a rune, '/' or '\\'), which the survey does not generate",
+		"go/path/filepath.ListSeparator": "a platform's constant (a rune, ':' or ';'), which the survey does not generate",
+	}, nil, nil},
 	// PROGRAM FIRST (examples/os/ls.oro): a listing's time, the first package of
 	// K with a file. Time's methods against the survey.
 	{"go", "targets/go", "time.oro", []string{"go/time/Time"}, timeMistakes, true, nil, nil, nil},
@@ -2323,6 +2345,15 @@ func agreeInterface(word core.Word, module string, hand map[string]emit.Prim, hr
 		}
 		h := hand[n]
 		g.Import = h.Import
+		// A METHOD WITH NO RESULT is a statement, whose value in the language is
+		// its receiver handed on (strings.Builder's Reset), as a restriction's
+		// discarded results are: none of the host's to compare.
+		if h.Kind == "stmt" && len(g.Results) == 0 && g.Result == "" {
+			g.Result = hres(h.Result)
+			for _, r := range h.Results {
+				g.Results = append(g.Results, hres(r))
+			}
+		}
 		if err := agreeOne(word, n, h, g, hres, func(t string) string { return t }, nil); err != nil {
 			errs = append(errs, err)
 		}
@@ -2534,6 +2565,12 @@ func goToHand(t string) string {
 		return "int 0 255"
 	case "int32":
 		return "int -2147483648 2147483647"
+	case "uint16":
+		return "int 0 65535"
+	case "uint32":
+		return "int 0 4294967295"
+	case "uint64":
+		return "int 0 18446744073709551615"
 	case "int64":
 		return "int -9223372036854775808 9223372036854775807"
 	case "int", "error", "string", "bool":

@@ -38,7 +38,7 @@ import (
 
 // The packages targets/go has a file for. `math/big` is not one: bigint.oro
 // declares the rung above the word, not the package.
-var pkgs = []string{"bufio", "encoding/binary", "encoding/hex", "fmt", "io", "math/bits", "os",
+var pkgs = []string{"bufio", "encoding/binary", "encoding/hex", "fmt", "hash", "hash/adler32", "hash/crc32", "hash/crc64", "hash/fnv", "io", "math/bits", "os", "path", "path/filepath",
 	"strconv", "strings", "unicode/utf8"}
 
 // The causes, each with what stops it. The letter orders the report.

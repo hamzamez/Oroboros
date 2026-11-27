@@ -1,20 +1,94 @@
-// path/filepath, DECLARED BY HAND, in part: what a directory walk needs
-// (examples/os/du.oro). Read off src/path/filepath/path.go in the Go 1.27 toolchain.
+// path/filepath, DECLARED BY HAND. Read off src/path/filepath/path.go,
+// match.go and path_windows.go, and src/internal/filepathlite, in the Go 1.27
+// toolchain.
 //
-// THE ALGEBRA. A path is a word over names separated by the OS's separator, and
-// Join is the free monoid's product on such words followed by Clean, the
-// normalization that drops empty elements, `.` and `x/..`. So Join is
-// associative up to Clean, and Join() and Join("", …, "") are "". A path is the
-// host's string, bytestring (ADR 0030): file names need not be UTF-8.
+// THE ALGEBRA. `path`'s (targets/go/path.oro), over the operating system's
+// separator Sep ('/' on Unix, '\\' with '/' also accepted on Windows) and with a
+// volume prefix V(p) (`C:`, `\\host\share`, "" on Unix) that every operation
+// keeps in front:
+// - CLEAN is the normal form of Pike's rewriting system on the word after V(p),
+//   with Sep for '/': a projection, Clean ∘ Clean = Clean, Clean("") = ".";
+// - SPLIT factors p after its last separator, p = dir ++ file;
+// - JOIN is the free monoid's product on the non-empty elements, Sep between,
+//   then Clean; "" when every element is empty;
+// - DIR, BASE, EXT are `path`'s over Sep; VOLUMENAME is V;
+// - TOSLASH and FROMSLASH are the letter maps Sep ↦ '/' and '/' ↦ Sep, mutual
+//   inverses on the words with no letter of the other (on Unix both are id);
+// - SPLITLIST is the inverse of joining by the list separator (':' or ';'),
+//   with SplitList("") = [], not [""];
+// - REL(b, t) is a word r with Join(b, r) equal to Clean(t), the quotient of
+//   t by b in the monoid of cleaned paths, ".." for each element of b past their
+//   common prefix; it fails when one is absolute and the other not, or when the
+//   quotient needs the working directory (a ".." of b past the prefix);
+// - ISABS is χ of the rooted paths (on Windows a volume and a separator);
+//   ISLOCAL is χ of the paths whose Clean stays inside the directory: not
+//   absolute, not empty, no leading "..", no reserved name ("NUL" on Windows);
+// - LOCALIZE maps a slash path that fs.ValidPath accepts onto the OS's, failing
+//   where a name holds the OS's separator; its image is local;
+// - MATCH is `path.Match` over Sep, a sum with ErrBadPattern its one error;
+//   GLOB is the set of names in the file system that Match accepts, sorted, a sum
+//   whose one error is ErrBadPattern ("Glob ignores file system errors").
 //
-// Join is variadic over one type, so it is ONE declaration over a list, spread
-// into Go's call (ADR 0046): (filepath.Join dir name) passes the list of two.
+// Every lexical operation is pure. ABS (reads the working directory) and
+// EVALSYMLINKS and GLOB (read the file system) are not, and are sums: the value
+// means nothing beside an error.
 //
-// WHAT IS NOT DECLARED: the rest of the package (Split, Base, Dir, Ext, Rel,
-// Abs, Glob, Match, Walk and WalkDir, which take callbacks), until a program
-// needs it.
+// SEPARATOR and LISTSEPARATOR are constants whose value is the platform's, so
+// each is declared by the hull of its values over the platforms: 47..92 for
+// '/' and '\', 58..59 for ':' and ';'. A set of two points is no range, and a
+// result's claim is a range here.
+//
+// WHAT IS NOT DECLARED: Walk and WalkDir, whose callback returns a host error
+// the program must construct (filepath.SkipDir, or nil), and HasPrefix,
+// deprecated ("HasPrefix does not respect path boundaries").
 module go/path/filepath {
+    use result
+
+    fn Clean(path ∈ bytestring) (bytestring) pure { host expr "filepath.Clean(${path})" import "path/filepath" }
+    fn Split(path ∈ bytestring) (bytestring × bytestring) pure {
+        host expr "filepath.Split(${path})" import "path/filepath"
+    }
     fn Join(elem ∈ Array(bytestring)) (bytestring) pure variadic {
         host expr "filepath.Join(${elem}...)" import "path/filepath"
     }
+    fn Base(path ∈ bytestring) (bytestring) pure { host expr "filepath.Base(${path})" import "path/filepath" }
+    fn Dir(path ∈ bytestring) (bytestring) pure { host expr "filepath.Dir(${path})" import "path/filepath" }
+    fn Ext(path ∈ bytestring) (bytestring) pure { host expr "filepath.Ext(${path})" import "path/filepath" }
+    fn VolumeName(path ∈ bytestring) (bytestring) pure {
+        host expr "filepath.VolumeName(${path})" import "path/filepath"
+    }
+    fn ToSlash(path ∈ bytestring) (bytestring) pure { host expr "filepath.ToSlash(${path})" import "path/filepath" }
+    fn FromSlash(path ∈ bytestring) (bytestring) pure {
+        host expr "filepath.FromSlash(${path})" import "path/filepath"
+    }
+    fn SplitList(path ∈ bytestring) (Array(bytestring)) pure {
+        host expr "filepath.SplitList(${path})" import "path/filepath"
+    }
+    fn IsAbs(path ∈ bytestring) (Bool) pure { host expr "filepath.IsAbs(${path})" import "path/filepath" }
+    fn IsLocal(path ∈ bytestring) (Bool) pure { host expr "filepath.IsLocal(${path})" import "path/filepath" }
+    fn Localize(path ∈ bytestring) (result.result(bytestring, error)) pure {
+        host expr "filepath.Localize(${path})" import "path/filepath"
+    }
+    fn Rel(basepath ∈ bytestring, targpath ∈ bytestring) (result.result(bytestring, error)) pure {
+        host expr "filepath.Rel(${basepath}, ${targpath})" import "path/filepath"
+    }
+    fn Match(pattern ∈ bytestring, name ∈ bytestring) (result.result(Bool, error)) pure {
+        host expr "filepath.Match(${pattern}, ${name})" import "path/filepath"
+    }
+    fn Abs(path ∈ bytestring) (result.result(bytestring, error)) {
+        host expr "filepath.Abs(${path})" import "path/filepath"
+    }
+    fn EvalSymlinks(path ∈ bytestring) (result.result(bytestring, error)) {
+        host expr "filepath.EvalSymlinks(${path})" import "path/filepath"
+    }
+    fn Glob(pattern ∈ bytestring) (result.result(Array(bytestring), error)) {
+        host expr "filepath.Glob(${pattern})" import "path/filepath"
+    }
+
+    // Package VARIABLES and the platform's constants, fixed for the process.
+    fn ErrBadPattern() (error) pure { host expr "filepath.ErrBadPattern" import "path/filepath" }
+    fn SkipDir() (error) pure { host expr "filepath.SkipDir" import "path/filepath" }
+    fn SkipAll() (error) pure { host expr "filepath.SkipAll" import "path/filepath" }
+    fn Separator() (47..92) pure { host expr "filepath.Separator" import "path/filepath" }
+    fn ListSeparator() (58..59) pure { host expr "filepath.ListSeparator" import "path/filepath" }
 }

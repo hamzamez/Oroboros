@@ -1,0 +1,19 @@
+// hash/adler32, DECLARED BY HAND. Read off src/hash/adler32/adler32.go in the
+// Go 1.27 toolchain.
+//
+// THE ALGEBRA. Adler-32 (RFC 1950 §8.2) of x = x₁…xₙ is the pair, B·2¹⁶ + A, of
+//     A = 1 + Σᵢ xᵢ  (mod 65521),      B = Σᵢ (n − i + 1)·xᵢ + n  (mod 65521),
+// 65521 the largest prime below 2¹⁶. It is the hash of a monoid action on
+// (A, B) ∈ (ℤ/65521)², a byte b acting by (A, B) ↦ (A + b, B + A + b): the
+// action of the semidirect product, which is why the pair of sums can be
+// updated byte by byte and why a chunk's effect depends on its length and both
+// sums, not on the state alone. A ≥ 1 never vanishes, so Checksum(ε) = 1.
+//
+// Checksum is pure; New is a fresh Hash32 with mutable state.
+module go/hash/adler32 {
+    Size ∈ set { 4 } = host "adler32.Size" import "hash/adler32"
+    fn Checksum(data ∈ Array(0..255)) (0..2^32-1) pure {
+        host expr "adler32.Checksum(${data})" import "hash/adler32"
+    }
+    fn New() (`go/hash`.Hash32) { host expr "adler32.New()" import "hash/adler32" }
+}

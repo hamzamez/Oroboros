@@ -1,0 +1,47 @@
+// ACCEPTANCE: path, THE WHOLE PACKAGE, declared BY HAND (targets/go/path.oro).
+//
+// Each section is a LAW of the package's algebra (the file's header), and the
+// host is the oracle: the expected output is pathReference in tooling_test.go,
+// hand-written Go calling the real package in the same order.
+//
+//   clean   the normal form of each word, and Clean ∘ Clean = Clean
+//   split   p = dir ++ file, file free of '/'
+//   parts   Dir = Clean ∘ π₁ ∘ Split, Base, Ext with p = q ++ Ext(p)
+//   join    the product of the non-empty elements, then Clean; "" for none
+//   match   membership in a shell pattern's language, and the one error
+use go
+use go/path
+use go/fmt
+use go/strings as gs
+use result
+
+fn show(r) {
+    case r {
+        result.'ok(b) -> { fmt.Println("ok", b); 0 }
+        result.'err(e) -> { fmt.Println("err", e, go.`==`(e, path.ErrBadPattern())); 0 }
+    }
+}
+
+fn clean(p) {
+    c = path.Clean(p)
+    fmt.Println(c, go.`==`(path.Clean(c), c), path.IsAbs(p))
+}
+
+fn split(p) {
+    (d, f) = path.Split(p)
+    fmt.Println(d, f, go.`==`(gs.Join(array { d, f }, ""), p))
+    fmt.Println(path.Dir(p), go.`==`(path.Dir(p), path.Clean(d)), path.Base(p), path.Ext(p))
+}
+
+export fn main() {
+    ws = array { "", "/", "a//b", "a/./b/", "/../a/../../b", "a/b/../../..", "./x/y/.", "//x//" }
+    loop i = 0 { i >= len(ws) -> 0; else -> { clean(ws[i]); split(ws[i]); again(i + 1) } }
+    fmt.Println(path.Ext("a/b.tar.gz"), path.Ext(path.Ext("a/b.tar.gz")), path.Ext("a.b/c"))
+    fmt.Println(path.Join("a", "b"), path.Join("a", "", "../c"), path.Join("", ""), path.Join())
+    fmt.Println(go.`==`(path.Join(path.Join("a", "b"), "c"), path.Join("a", path.Join("b", "c"))))
+    show(path.Match("*.go", "main.go"))
+    show(path.Match("a/*/c", "a/b/c"))
+    show(path.Match("a?c", "a/c"))
+    show(path.Match("[a-c]x", "bx"))
+    show(path.Match("[", "a"))
+}

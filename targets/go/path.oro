@@ -1,0 +1,53 @@
+// path, DECLARED BY HAND, the whole package. Every claim was read off
+// src/path/path.go and src/path/match.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA, BEFORE THE NAMES. A path is a word p ∈ B* read as names
+// separated by '/', a leading '/' making it absolute.
+// - CLEAN is the normal form of the rewriting system of Pike's "Lexical File
+//   Names in Plan 9" (1999), applied until none applies: a run of '/' is one
+//   '/'; a "." element goes; "x/.." goes, x not ".."; a ".." right after the
+//   root goes; a trailing '/' goes, but the root's. Each rule shortens the word,
+//   so the system terminates, and its critical pairs join, so Clean is the
+//   unique normal form: Clean ∘ Clean = Clean, a PROJECTION onto the clean
+//   paths, and Clean("") = ".", so its image never holds "".
+// - SPLIT factors p at its last '/': p = dir ++ file, file free of '/', dir
+//   empty or ending in '/'. The factorization of a word at the last occurrence
+//   of a letter is unique, so Split is a bijection onto those pairs.
+// - DIR is Clean ∘ π₁ ∘ Split, and BASE the last element of p with its
+//   trailing '/' removed, "." for "" and "/" for a word of '/' alone.
+// - EXT is the suffix of the last element from its last '.', "" if none:
+//   p = q ++ Ext(p) for some q, and Ext(Ext(p)) = Ext(p).
+// - JOIN is the free monoid's product on the non-empty elements, '/' between,
+//   followed by Clean; "" when every element is empty. So Join is associative up
+//   to Clean: Join(Join(a, b), c) = Join(a, Join(b, c)) for non-empty a, b, c.
+// - ISABS is χ of the words beginning with '/'.
+// - MATCH decides membership of name in the language of a shell pattern (a
+//   regular language: '*' any run of non-'/', '?' one non-'/', a class, an
+//   escape). A malformed pattern is ErrBadPattern, "the only possible returned
+//   error", and then the Boolean means nothing, so the result is a SUM.
+//
+// A path is the host's string, bytestring (ADR 0030): nothing here decodes, and
+// every operation keeps or drops whole bytes or inserts ASCII '/' and '.', so
+// valid UTF-8 stays valid; a header states one set, the host's.
+//
+// Every function is pure: a function of its arguments alone.
+module go/path {
+    use result
+
+    fn Clean(path ∈ bytestring) (bytestring) pure { host expr "path.Clean(${path})" import "path" }
+    fn Split(path ∈ bytestring) (bytestring × bytestring) pure {
+        host expr "path.Split(${path})" import "path"
+    }
+    fn Join(elem ∈ Array(bytestring)) (bytestring) pure variadic {
+        host expr "path.Join(${elem}...)" import "path"
+    }
+    fn Base(path ∈ bytestring) (bytestring) pure { host expr "path.Base(${path})" import "path" }
+    fn Dir(path ∈ bytestring) (bytestring) pure { host expr "path.Dir(${path})" import "path" }
+    fn Ext(path ∈ bytestring) (bytestring) pure { host expr "path.Ext(${path})" import "path" }
+    fn IsAbs(path ∈ bytestring) (Bool) pure { host expr "path.IsAbs(${path})" import "path" }
+    fn Match(pattern ∈ bytestring, name ∈ bytestring) (result.result(Bool, error)) pure {
+        host expr "path.Match(${pattern}, ${name})" import "path"
+    }
+    // A package VARIABLE, fixed for the process.
+    fn ErrBadPattern() (error) pure { host expr "path.ErrBadPattern" import "path" }
+}

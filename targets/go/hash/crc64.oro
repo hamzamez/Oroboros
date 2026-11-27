@@ -1,0 +1,31 @@
+// hash/crc64, DECLARED BY HAND. Read off src/hash/crc64/crc64.go in the Go 1.27
+// toolchain.
+//
+// THE ALGEBRA. crc32's (targets/go/hash/crc32.oro) over a 64-bit register: the
+// reflected remainder modulo a polynomial over GF(2) of degree 64, ISO's or
+// ECMA's, affine over GF(2), and the hash of the monoid action UPDATE,
+//     Update(Update(c, t, x), t, y) = Update(c, t, x ++ y),   Checksum(x, t) = Update(0, t, x).
+// A TABLE is MakeTable(P), the host's *crc64.Table.
+//
+// Pure but New, a fresh Hash64 with mutable state.
+//
+// ISO and ECMA lie in U past the signed word, and Go's constants are UNTYPED:
+// `v := crc64.ISO` would make an `int` and overflow. So each is spelled at the
+// type Go's own API gives it, `uint64(crc64.ISO)`, the uint64 that MakeTable
+// takes (golib-2026-11-28).
+module go/hash/crc64 {
+    set Table = host "*crc64.Table"
+
+    ISO ∈ set { 15564440312192434176 } = host "uint64(crc64.ISO)" import "hash/crc64"
+    ECMA ∈ set { 14514072000185962306 } = host "uint64(crc64.ECMA)" import "hash/crc64"
+    Size ∈ set { 8 } = host "crc64.Size" import "hash/crc64"
+
+    fn MakeTable(poly ∈ 0..2^64-1) (Table) pure { host expr "crc64.MakeTable(uint64(${poly}))" import "hash/crc64" }
+    fn Checksum(data ∈ Array(0..255), tab ∈ Table) (0..2^64-1) pure {
+        host expr "crc64.Checksum(${data}, ${tab})" import "hash/crc64"
+    }
+    fn Update(crc ∈ 0..2^64-1, tab ∈ Table, p ∈ Array(0..255)) (0..2^64-1) pure {
+        host expr "crc64.Update(uint64(${crc}), ${tab}, ${p})" import "hash/crc64"
+    }
+    fn New(tab ∈ Table) (`go/hash`.Hash64) { host expr "crc64.New(${tab})" import "hash/crc64" }
+}

@@ -750,6 +750,8 @@ func acceptance() map[string]accept {
 		"path-filepath": {host: "go", target: "go", layer: "tg", flags: checked, want: filepathReference()},
 		"hash":          {host: "go", target: "go", layer: "tg", flags: checked, want: hashReference()},
 		"encoding":      {host: "go", target: "go", layer: "tg", flags: checked, want: encodingReference()},
+		"byte-order":    {host: "go", target: "go", layer: "tg", flags: checked, want: byteOrderReference()},
+		"unicode":       {host: "go", target: "go", layer: "tg", flags: checked, want: unicodeReference()},
 		// encoding/binary's varint half: a prefix-free code over U and the
 		// zig-zag bijection, with a reader from the generated strings file.
 		"encoding-binary": {host: "go", target: "go", layer: "tg", flags: checked, want: binaryReference(),
@@ -1413,8 +1415,11 @@ type handEntry struct {
 var handDeclared = []handEntry{
 	{"go", "targets/go", "unicode/utf8.oro", []string{"go/unicode/utf8"}, utf8Mistakes, false, nil, nil, nil},
 	{"go", "targets/go", "encoding/hex.oro",
-		[]string{"go/encoding/hex", "go/encoding/hex/InvalidByteError"}, hexMistakes, false, nil, nil, nil},
+		[]string{"go/encoding/hex", "go/encoding/hex/InvalidByteError"}, hexMistakes, false, map[string]string{
+			"go/encoding/hex.ErrLength": "a package VARIABLE; the survey generates functions, methods and constants",
+		}, nil, nil},
 	{"go", "targets/go", "strconv.oro", []string{"go/strconv", "go/strconv/NumError"}, strconvMistakes, false, map[string]string{
+		"go/strconv.IntSize":       "an ideal constant of the platform's, which the survey does not generate",
 		"go/strconv.ErrSyntax":     "a package VARIABLE; the survey generates functions, methods and constants",
 		"go/strconv.ErrRange":      "a package VARIABLE; the survey generates functions, methods and constants",
 		"go/strconv/NumError.Err":  "a field read, the struct's projection; the survey generates its literal, not its projections",
@@ -1426,7 +1431,11 @@ var handDeclared = []handEntry{
 	{"go", "targets/go", "errors.oro", []string{"go/errors"}, nil, true, map[string]string{
 		"go/errors.AsType": "generic, AsType[E error]: the survey declares no static parameters (spec/typevalues.md §4)",
 	}, nil, nil},
-	{"go", "targets/go", "encoding/binary.oro", []string{"go/encoding/binary"}, binaryMistakes, false, nil, nil, nil},
+	{"go", "targets/go", "encoding/binary.oro", []string{"go/encoding/binary"}, binaryMistakes, false, map[string]string{
+		"go/encoding/binary.BigEndian":    "a package VARIABLE; the survey generates functions, methods and constants",
+		"go/encoding/binary.LittleEndian": "a package VARIABLE; the survey generates functions, methods and constants",
+		"go/encoding/binary.NativeEndian": "a package VARIABLE; the survey generates functions, methods and constants",
+	}, []string{"go/encoding/binary/ByteOrder", "go/encoding/binary/AppendByteOrder"}, nil},
 	// THE GO STANDARD LIBRARY, package by package (golib_test.go)
 	{"go", "targets/go", "encoding/base32.oro", []string{"go/encoding/base32/Encoding", "go/encoding/base32", "go/encoding/base32/CorruptInputError"}, nil, true, map[string]string{
 		"go/encoding/base32.StdEncoding": "a package VARIABLE; the survey generates functions, methods and constants",
@@ -1450,7 +1459,9 @@ var handDeclared = []handEntry{
 	{"go", "targets/go", "path.oro", []string{"go/path"}, pathMistakes, false, map[string]string{
 		"go/path.ErrBadPattern": "a package VARIABLE; the survey generates functions, methods and constants",
 	}, nil, nil},
-	{"go", "targets/go", "math/bits.oro", []string{"go/math/bits"}, bitsMistakes, false, nil, nil, nil},
+	{"go", "targets/go", "math/bits.oro", []string{"go/math/bits"}, bitsMistakes, false, map[string]string{
+		"go/math/bits.UintSize": "an ideal constant of the platform's, which the survey does not generate",
+	}, nil, nil},
 	{"go", "targets/go", "os.oro", []string{"go/os", "go/os/File"}, osMistakes, true, map[string]string{
 		"go/os.Args":   "a package VARIABLE; the survey generates functions, methods and constants",
 		"go/os.Stdin":  "a package VARIABLE; the survey generates functions, methods and constants",
@@ -2328,14 +2339,94 @@ func (h handEntry) judgeSpreads(word core.Word, module string, hand, host map[st
 			extra = append(extra, err)
 		}
 	}
+	// A PACKAGE VARIABLE is checked against Go's manifest, which lists its type
+	// (`pkg unicode, var Latin *RangeTable`): the survey generates no variable,
+	// so the manifest is the host's account of it, as of an interface's methods.
+	variable := map[string]bool{}
+	for _, n := range names {
+		if _, gen := host[n]; gen || spread[n] {
+			continue
+		}
+		// J's `_` is the core's `-` (σ_J), and the manifest spells Go's name
+		goName := strings.ReplaceAll(n, "-", "_")
+		if ty, ok := manifestVars()[module+"."+goName]; ok {
+			variable[n] = true
+			if err := agreeVariable(module, goName, hand[n], ty, hres); err != nil {
+				extra = append(extra, err)
+			}
+		}
+	}
 	var out []error
 	for _, e := range h.judge(module, errs) {
-		if i := strings.Index(e.Error(), " is declared by hand and the host has no such name"); i > 0 && spread[e.Error()[:i]] {
+		if i := strings.Index(e.Error(), " is declared by hand and the host has no such name"); i > 0 && (spread[e.Error()[:i]] || variable[e.Error()[:i]]) {
 			continue
 		}
 		out = append(out, e)
 	}
 	return append(out, extra...)
+}
+
+// agreeVariable checks a hand declaration of a package variable: no arguments,
+// the template the variable itself, and its result the manifest's type read
+// into the hand files' vocabulary. Pure is the declaration's claim (the
+// language assigns no host variable), not required: a read declared impure is
+// the weaker claim, and sound. A variable of an UNEXPORTED type (binary's
+// bigEndian) is declared at an interface it implements, which Go's compiler
+// checks at the program's assignment and this check cannot.
+func agreeVariable(module, name string, h emit.Prim, goType string, hres func(string) string) error {
+	pkg := strings.TrimPrefix(module, "go/")
+	base := pkg
+	if i := strings.LastIndex(pkg, "/"); i >= 0 {
+		base = pkg[i+1:]
+	}
+	switch {
+	case len(h.Args) != 0:
+		return fmt.Errorf("%s is a package variable and is declared with %d argument(s)", name, len(h.Args))
+	case h.Form != base+"."+name && !PlantVariableAnyForm:
+		return fmt.Errorf("%s is a package variable, and its template is %q, not %s.%s", name, h.Form, base, name)
+	}
+	if t := strings.TrimPrefix(goType, "*"); t != "" && t[0] >= 'a' && t[0] <= 'z' && !strings.ContainsAny(t, ".[]") &&
+		strings.HasPrefix(goToHand(t), "unreadable ") {
+		return nil // unexported: Go's compiler checks the interface
+	}
+	if want := goToHandIn(base, goType); hres(resultsOf(h)[0]) != want && !(strings.HasPrefix(want, "int ") && rangeIs(core.Word{}, hres(resultsOf(h)[0]), want)) && !PlantVariableAnyForm {
+		return fmt.Errorf("%s is a package variable of type %s, and is declared %s", name, want, hres(resultsOf(h)[0]))
+	}
+	return nil
+}
+
+// PlantVariableAnyForm accepts any template, purity and type for a variable.
+var PlantVariableAnyForm bool
+
+var (
+	manifestVarOnce sync.Once
+	manifestVar     map[string]string
+)
+
+// manifestVars reads `pkg P, var NAME TYPE` from the toolchain's api manifest,
+// keyed "go/P.NAME".
+func manifestVars() map[string]string {
+	manifestVarOnce.Do(func() {
+		manifestVar = map[string]string{}
+		out, err := exec.Command("go", "env", "GOROOT").Output()
+		if err != nil {
+			return
+		}
+		files, _ := filepath.Glob(filepath.Join(strings.TrimSpace(string(out)), "api", "go1*.txt"))
+		re := regexp.MustCompile(`^pkg ([^, ]+), var (\w+) (.*?)( #\d+)?$`)
+		for _, f := range files {
+			b, err := os.ReadFile(f)
+			if err != nil {
+				continue
+			}
+			for _, line := range strings.Split(string(b), "\n") {
+				if m := re.FindStringSubmatch(strings.TrimSpace(line)); m != nil {
+					manifestVar["go/"+m[1]+"."+m[2]] = m[3]
+				}
+			}
+		}
+	})
+	return manifestVar
 }
 
 // agreeInterface checks an interface companion's hand methods against the
@@ -2362,8 +2453,10 @@ func agreeInterface(word core.Word, module string, hand map[string]emit.Prim, hr
 		// its receiver handed on (strings.Builder's Reset), as a restriction's
 		// discarded results are: none of the host's to compare.
 		if h.Kind == "stmt" && len(g.Results) == 0 && g.Result == "" {
-			g.Result = hres(h.Result)
-			for _, r := range h.Results {
+			// the hand's own results less a buffer written in place (ADR
+			// 0070), each realized as the host spells it
+			g.Result, g.Results = "", nil
+			for _, r := range emit.HostResults(h) {
 				g.Results = append(g.Results, hres(r))
 			}
 		}
@@ -2508,7 +2601,7 @@ func manifestInterfaces() map[string]emit.Prim {
 			return
 		}
 		files, _ := filepath.Glob(filepath.Join(strings.TrimSpace(string(out)), "api", "go1*.txt"))
-		re := regexp.MustCompile(`^pkg ([^, ]+), type (\w+) interface, (\w+)\((.*?)\) ?(.*)$`)
+		re := regexp.MustCompile(`^pkg ([^, ]+), type (\w+) interface, (\w+)\((.*?)\) ?(.*?)( #\d+)?$`)
 		for _, f := range files {
 			b, err := os.ReadFile(f)
 			if err != nil {
@@ -2560,6 +2653,11 @@ func splitGoList(s string) []string {
 // the package's own types unqualified, `*Replacer` and `Reader`, and the hand
 // files' realizations spell them `*strings.Replacer` and `io.Reader`.
 func goToHandIn(base, t string) string {
+	if e, ok := strings.CutPrefix(t, "[]"); ok {
+		if r := goToHandIn(base, e); !strings.HasPrefix(r, "unreadable ") {
+			return "array " + r // a slice of the package's own type
+		}
+	}
 	star, name := "", t
 	if n, ok := strings.CutPrefix(t, "*"); ok {
 		star, name = "*", n
@@ -2593,6 +2691,11 @@ func goToHand(t string) string {
 	}
 	if strings.Contains(t, ".") && !strings.ContainsAny(t, "[]*(") {
 		return t // a named host type, as the realization spells it
+	}
+	if e, ok := strings.CutPrefix(t, "[]"); ok {
+		if r := goToHand(e); !strings.HasPrefix(r, "unreadable ") {
+			return "array " + r // a slice of a readable element
+		}
 	}
 	return "unreadable " + t
 }

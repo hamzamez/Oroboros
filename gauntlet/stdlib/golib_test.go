@@ -5,16 +5,21 @@ import (
 	"encoding/ascii85"
 	"encoding/base32"
 	"encoding/base64"
+	"encoding/binary"
+	"encoding/hex"
 	"fmt"
 	"hash"
 	"hash/adler32"
 	"hash/crc32"
 	"hash/crc64"
 	"hash/fnv"
+	"math/bits"
 	"path"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
+	"unicode"
 	"unicode/utf16"
 
 	"oroboros/emit"
@@ -328,5 +333,104 @@ func encodingReference() []string {
 			nd, ns, err := ascii85.Decode(make([]byte, 16), enc, flush)
 			p(nd, ns, errOf(err))
 		}
+	})
+}
+
+// byteOrderReference is acceptance/byte-order.oro's expected output.
+func byteOrderReference() []string {
+	return lines(func(p func(a ...any)) {
+		put := func(o binary.ByteOrder, v uint64) []byte {
+			b := make([]byte, 8)
+			o.PutUint64(b, v)
+			return b
+		}
+		orders := func(o interface {
+			binary.ByteOrder
+			binary.AppendByteOrder
+		}) {
+			b := put(o, 1234605616436508552)
+			p(o.String(), b, o.Uint64(b), o.Uint32(b), o.Uint16(b))
+			c := make([]byte, 4)
+			o.PutUint32(c, 4294967295)
+			d := make([]byte, 2)
+			o.PutUint16(d, 258)
+			p(c, o.Uint32(c), d, o.Uint16(d))
+			p(o.Uint64(put(o, 18446744073709551615)))
+			a := o.AppendUint64(o.AppendUint32(o.AppendUint16([]byte{9}, 258), 16909060), 1)
+			p(len(a), a, o.String())
+		}
+		orders(binary.BigEndian)
+		orders(binary.LittleEndian)
+		big, little := put(binary.BigEndian, 72623859790382856), put(binary.LittleEndian, 72623859790382856)
+		p(big[0] == little[7] && big[3] == little[4] && big[7] == little[0])
+		native := put(binary.NativeEndian, 72623859790382856)
+		p(binary.NativeEndian.String(), native[0] == big[0] || native[0] == little[0])
+		d, err := hex.DecodeString("abc")
+		p(len(d), err, err == hex.ErrLength)
+		p(strconv.IntSize, bits.UintSize)
+	})
+}
+
+// A PACKAGE VARIABLE IS CHECKED AGAINST GO'S MANIFEST (agreeVariable): io.EOF
+// declared as it is passes; with an argument, another template or another type
+// it is refused; and under PlantVariableAnyForm the wrong template and type
+// pass, so the check is not vacuous.
+func TestAVariableIsCheckedAgainstTheManifest(t *testing.T) {
+	tg, err := emit.LoadTarget(filepath.Join(root, "targets", "go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ty, ok := manifestVars()["go/io.EOF"]
+	if !ok || ty != "error" {
+		t.Fatalf("the manifest's io.EOF: %q, %v", ty, ok)
+	}
+	eof := modulePrims(tg, "go/io")["EOF"]
+	if err := agreeVariable("go/io", "EOF", eof, ty, realization(tg)); err != nil {
+		t.Fatalf("io.EOF as declared: %v", err)
+	}
+	wrongForm, wrongType, withArg := eof, eof, eof
+	wrongForm.Form = "io.ErrUnexpectedEOF"
+	wrongType.Result, wrongType.Results = "int", nil
+	withArg.Args = []string{"int"}
+	for what, p := range map[string]emit.Prim{"another template": wrongForm, "another type": wrongType, "an argument": withArg} {
+		if agreeVariable("go/io", "EOF", p, ty, realization(tg)) == nil {
+			t.Errorf("io.EOF with %s was not caught", what)
+		}
+	}
+	PlantVariableAnyForm = true
+	defer func() { PlantVariableAnyForm = false }()
+	if agreeVariable("go/io", "EOF", wrongForm, ty, realization(tg)) != nil || agreeVariable("go/io", "EOF", wrongType, ty, realization(tg)) != nil {
+		t.Error("under the fault the wrong template and type are still caught: the test is vacuous")
+	}
+}
+
+// unicodeReference is acceptance/unicode.oro's expected output.
+func unicodeReference() []string {
+	return lines(func(p func(a ...any)) {
+		count := func(lo, hi rune, f func(rune) bool) int {
+			n := 0
+			for r := lo; r <= hi; r++ {
+				if f(r) {
+					n++
+				}
+			}
+			return n
+		}
+		const hi = 12288
+		p(count(0, hi, unicode.IsSpace), count(0, hi, func(r rune) bool { return unicode.Is(unicode.White_Space, r) }))
+		p(count(0, hi, func(r rune) bool { return unicode.IsGraphic(r) != unicode.IsOneOf(unicode.GraphicRanges, r) }))
+		p(count(0, hi, func(r rune) bool { return unicode.IsPrint(r) != (unicode.IsOneOf(unicode.PrintRanges, r) || r == 32) }))
+		p(count(0, hi, func(r rune) bool { return unicode.IsLetter(r) != unicode.Is(unicode.L, r) }),
+			count(0, hi, func(r rune) bool { return unicode.IsUpper(r) != unicode.Is(unicode.Lu, r) }))
+		p(count(0, hi, unicode.IsDigit), count(0, hi, unicode.IsLetter), count(0, hi, unicode.IsPunct))
+		p(unicode.In(65), unicode.In(65, unicode.Latin, unicode.Greek), unicode.In(945, unicode.Latin), unicode.Is(unicode.Greek, 945))
+		p(count(0, hi, func(r rune) bool { return unicode.ToUpper(unicode.ToUpper(r)) != unicode.ToUpper(r) }))
+		p(unicode.ToUpper(97), unicode.ToLower(65), unicode.ToTitle(454), unicode.To(unicode.UpperCase, 97), unicode.To(7, 97))
+		k1 := unicode.SimpleFold(107)
+		k2 := unicode.SimpleFold(k1)
+		k3 := unicode.SimpleFold(k2)
+		p(k1, k2, k3, unicode.SimpleFold(-1))
+		p(unicode.TurkishCase.ToUpper(105), unicode.AzeriCase.ToLower(73), unicode.TurkishCase.ToTitle(97))
+		p(unicode.MaxRune, unicode.ReplacementChar, unicode.MaxASCII, unicode.MaxLatin1, unicode.MaxCase, unicode.UpperLower, unicode.Version)
 	})
 }

@@ -1,0 +1,55 @@
+// ACCEPTANCE: encoding/binary's byte orders and the packages' last constants,
+// declared BY HAND (targets/go/encoding/binary.oro, encoding/hex.oro,
+// strconv.oro, math/bits.oro).
+//
+// Each section is a LAW (binary.oro's header), and the host is the oracle: the
+// expected output is byteOrderReference in golib_test.go.
+//
+//   inverse   Uint_k ∘ PutUint_k = id, at k = 2, 4, 8, an end of each range
+//   reversal  little-endian is big-endian composed with the reversal of B^k
+//   append    |b'| = |b| + k, the bytes PutUint_k's
+//   native    NativeEndian arranges bytes as one of the two
+//   constants hex.ErrLength is the odd input's error; IntSize, UintSize
+use go
+use go/encoding/binary as bin
+use go/encoding/binary/ByteOrder as bo
+use go/encoding/binary/AppendByteOrder as abo
+use go/encoding/hex
+use go/strconv as sc
+use go/math/bits
+use go/fmt
+use result
+
+fn put(o, v) {
+    var b := array { 0 : _ ∈ 0..7 }
+    bo.PutUint64(o, b, v)
+    b
+}
+
+fn orders(o) {
+    b = put(o, 1234605616436508552)
+    fmt.Println(bo.String(o), b, bo.Uint64(o, b), bo.Uint32(o, b), bo.Uint16(o, b))
+    c = { var t := array { 0 : _ ∈ 0..3 }; bo.PutUint32(o, t, 4294967295); t }
+    d = { var t := array { 0 : _ ∈ 0..1 }; bo.PutUint16(o, t, 258); t }
+    fmt.Println(c, bo.Uint32(o, c), d, bo.Uint16(o, d))
+    m = put(o, 18446744073709551615)
+    fmt.Println(bo.Uint64(o, m))
+    a = { var t := array { 9 }; abo.AppendUint16(o, t, 258); abo.AppendUint32(o, t, 16909060); abo.AppendUint64(o, t, 1); t }
+    fmt.Println(len(a), a, abo.String(o))
+}
+
+export fn main() {
+    orders(bin.BigEndian())
+    orders(bin.LittleEndian())
+    big = put(bin.BigEndian(), 72623859790382856)
+    little = put(bin.LittleEndian(), 72623859790382856)
+    fmt.Println(big[0] == little[7] && big[3] == little[4] && big[7] == little[0])
+    native = put(bin.NativeEndian(), 72623859790382856)
+    fmt.Println(bo.String(bin.NativeEndian()), native[0] == big[0] || native[0] == little[0])
+    (d, r) = hex.DecodeString("abc")
+    case r {
+        result.'ok(u) -> fmt.Println("ok")
+        result.'err(e) -> fmt.Println(len(d), e, go.`==`(e, hex.ErrLength()))
+    }
+    fmt.Println(sc.IntSize, bits.UintSize)
+}

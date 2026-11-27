@@ -180,6 +180,9 @@ module go/strconv {
     // VARIABLES, compared by errors.Is (src/strconv/atoi.go).
     fn ErrSyntax() (error) pure { host expr "strconv.ErrSyntax" import "strconv" }
     fn ErrRange() (error) pure { host expr "strconv.ErrRange" import "strconv" }
+    // The size of Go's int in bits, 64 on this target, whose word is int64
+    // (ADR 0026), a constant the survey does not generate.
+    IntSize ∈ set { 64 } = host "strconv.IntSize" import "strconv"
 
     // THE TYPE'S THEORY, written inside the package: `go/strconv/NumError`. A
     // struct is a product over its labels, Π_{f ∈ {Err, Func, Num}} T_f, so its

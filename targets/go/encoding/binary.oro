@@ -22,9 +22,21 @@
 //   - Uvarint's count is a THREE-WAY SUM ENCODED IN A SIGN: n > 0 bytes read,
 //     n = 0 the buffer ended first, n < 0 an overflow after −n bytes. Its honest
 //     type is a variant; declared here as the integer range it is, [−11, 10].
-//   - The ByteOrder half (BigEndian.Uint64 and the rest) hangs off unexported
-//     types reached through package variables, which the survey cannot declare,
-//     and the reflective half (Read, Write, Size) takes `any`.
+//   - The reflective half (Read, Write, Size, Append, Encode, Decode) takes
+//     `any` and encodes a Go value by its layout: reflection, not declared.
+//
+// THE BYTE ORDERS (golib-2026-11-28). A byte order is a pair of mutually inverse
+// bijections between the k-byte words B^k and [0, 2^(8k)), k ∈ {2, 4, 8}:
+// BIG-ENDIAN is positional notation in base 256, most significant digit first,
+// u(b) = Σᵢ b[i]·256^(k−1−i); LITTLE-ENDIAN is it composed with the reversal of
+// B^k, u(b) = Σᵢ b[i]·256^i. So Uint_k ∘ PutUint_k = id on [0, 2^(8k)) and
+// PutUint_k ∘ Uint_k = id on B^k, each reading or writing b[0, k) and nothing
+// past it, and panicking on a shorter b: a `where len(b) >= k` each.
+// AppendUint_k is PutUint_k into k bytes appended, so |b'| = |b| + k.
+// NATIVEENDIAN is the machine's, one of the two.
+// The three are package variables of unexported types, each implementing both
+// interfaces; their set here is the meet of the two, Go's interface embedding
+// both, `Order`, so a program's order reaches every method.
 module go/encoding/binary {
     use result
     MaxVarintLen16 ∈ set { 3 } = host "binary.MaxVarintLen16" import "encoding/binary"
@@ -69,5 +81,63 @@ module go/encoding/binary {
     }
     fn ReadVarint(r ∈ `go/io`.ByteReader) (result.result(int64, error)) {
         host expr "binary.ReadVarint(${r})" import "encoding/binary"
+    }
+
+    // ---------------------------------------------------------- byte orders
+    set ByteOrder = host "binary.ByteOrder"
+    set AppendByteOrder = host "binary.AppendByteOrder"
+    set Order = host "interface{ binary.ByteOrder; binary.AppendByteOrder }"
+    // qualified: an axiom's interface is read by its full name
+    axiom Order ⊆ `go/encoding/binary`.ByteOrder ∩ `go/encoding/binary`.AppendByteOrder
+
+    // The meet's methods are both interfaces' (String is in both, one method).
+    module Order {
+        include `go/encoding/binary/ByteOrder` `go/encoding/binary/AppendByteOrder`
+    }
+
+    fn BigEndian() (Order) pure { host expr "binary.BigEndian" import "encoding/binary" }
+    fn LittleEndian() (Order) pure { host expr "binary.LittleEndian" import "encoding/binary" }
+    fn NativeEndian() (Order) pure { host expr "binary.NativeEndian" import "encoding/binary" }
+
+    module ByteOrder {
+        fn Uint16(self ∈ ByteOrder, b ∈ Array(0..255)) (0..65535) pure where len(b) >= 2 {
+            host expr "${self}.Uint16(${b})"
+        }
+        fn Uint32(self ∈ ByteOrder, b ∈ Array(0..255)) (0..2^32-1) pure where len(b) >= 4 {
+            host expr "${self}.Uint32(${b})"
+        }
+        fn Uint64(self ∈ ByteOrder, b ∈ Array(0..255)) (0..2^64-1) pure where len(b) >= 8 {
+            host expr "${self}.Uint64(${b})"
+        }
+        // A WRITE-BORROW of b[0, k), b handed back of its length.
+        fn PutUint16(self ∈ ByteOrder, b ∈ Array(0..255) linear, v ∈ 0..65535) (ByteOrder)
+                where len(b) >= 2 ensure len(b') == len(b) {
+            host stmt "${self}.PutUint16(${b}, uint16(${v}))"
+        }
+        fn PutUint32(self ∈ ByteOrder, b ∈ Array(0..255) linear, v ∈ 0..2^32-1) (ByteOrder)
+                where len(b) >= 4 ensure len(b') == len(b) {
+            host stmt "${self}.PutUint32(${b}, uint32(${v}))"
+        }
+        fn PutUint64(self ∈ ByteOrder, b ∈ Array(0..255) linear, v ∈ 0..2^64-1) (ByteOrder)
+                where len(b) >= 8 ensure len(b') == len(b) {
+            host stmt "${self}.PutUint64(${b}, uint64(${v}))"
+        }
+        fn String(self ∈ ByteOrder) (bytestring) pure { host expr "${self}.String()" }
+    }
+    module AppendByteOrder {
+        // CONSUME AND RETURN, k bytes appended.
+        fn AppendUint16(self ∈ AppendByteOrder, b ∈ Array(0..255) linear, v ∈ 0..65535)
+                (b' ∈ Array(0..255) linear) ensure len(b') == len(b) + 2 {
+            host expr "${self}.AppendUint16(${b}, uint16(${v}))"
+        }
+        fn AppendUint32(self ∈ AppendByteOrder, b ∈ Array(0..255) linear, v ∈ 0..2^32-1)
+                (b' ∈ Array(0..255) linear) ensure len(b') == len(b) + 4 {
+            host expr "${self}.AppendUint32(${b}, uint32(${v}))"
+        }
+        fn AppendUint64(self ∈ AppendByteOrder, b ∈ Array(0..255) linear, v ∈ 0..2^64-1)
+                (b' ∈ Array(0..255) linear) ensure len(b') == len(b) + 8 {
+            host expr "${self}.AppendUint64(${b}, uint64(${v}))"
+        }
+        fn String(self ∈ AppendByteOrder) (bytestring) pure { host expr "${self}.String()" }
     }
 }

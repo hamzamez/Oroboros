@@ -101,6 +101,9 @@ module go/encoding/hex {
 
     // ---------------------------------------------------------- hexdump -C
     // A pure function of its bytes; the empty input gives "".
+    // The error of an odd-length input to G, a package VARIABLE.
+    fn ErrLength() (error) pure { host expr "hex.ErrLength" import "encoding/hex" }
+
     fn Dump(data ∈ Array(0..255)) (String) pure {
         host expr "hex.Dump(${data})" import "encoding/hex"
     }

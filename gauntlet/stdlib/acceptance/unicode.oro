@@ -1,0 +1,37 @@
+// ACCEPTANCE: unicode, declared BY HAND (targets/go/unicode.oro).
+//
+// Each section is a LAW of the package's algebra (the file's header), and the
+// host is the oracle: the expected output is unicodeReference in golib_test.go.
+//
+//   χ        IsGraphic = χ of GraphicRanges' union, IsLetter = χ_L, IsUpper = χ_Lu,
+//            IsSpace = χ_White_Space, In of the empty family false; counted over
+//            [0, 0x3000], where White_Space has its 25 points
+//   cases    ToUpper idempotent, To(c, ·) the mapping c and U+FFFD off the three
+//   fold     SimpleFold a permutation whose cycle through 'k' is {K, k, U+212A}
+//   special  Turkish's dotted capital I
+use go
+use go/unicode as u
+use go/unicode/SpecialCase as sc
+use go/fmt
+
+fn count(lo, hi, p) {
+    loop r = lo, n = 0 { r > hi -> n; else -> again(r + 1, if p(r) { n + 1 } else { n }) }
+}
+
+export fn main() {
+    hi = 12288
+    fmt.Println(count(0, hi, fn(r) { u.IsSpace(r) }), count(0, hi, fn(r) { u.Is(u.White_Space(), r) }))
+    fmt.Println(count(0, hi, fn(r) { u.IsGraphic(r) != u.IsOneOf(u.GraphicRanges(), r) }))
+    fmt.Println(count(0, hi, fn(r) { u.IsPrint(r) != (u.IsOneOf(u.PrintRanges(), r) || r == 32) }))
+    fmt.Println(count(0, hi, fn(r) { u.IsLetter(r) != u.Is(u.L(), r) }), count(0, hi, fn(r) { u.IsUpper(r) != u.Is(u.Lu(), r) }))
+    fmt.Println(count(0, hi, fn(r) { u.IsDigit(r) }), count(0, hi, fn(r) { u.IsLetter(r) }), count(0, hi, fn(r) { u.IsPunct(r) }))
+    fmt.Println(u.In(65), u.In(65, u.Latin(), u.Greek()), u.In(945, u.Latin()), u.Is(u.Greek(), 945))
+    fmt.Println(count(0, hi, fn(r) { u.ToUpper(u.ToUpper(r)) != u.ToUpper(r) }))
+    fmt.Println(u.ToUpper(97), u.ToLower(65), u.ToTitle(454), u.To(u.UpperCase, 97), u.To(7, 97))
+    k1 = u.SimpleFold(107)
+    k2 = u.SimpleFold(k1)
+    k3 = u.SimpleFold(k2)
+    fmt.Println(k1, k2, k3, u.SimpleFold(-1))
+    fmt.Println(sc.ToUpper(u.TurkishCase(), 105), sc.ToLower(u.AzeriCase(), 73), sc.ToTitle(u.TurkishCase(), 97))
+    fmt.Println(u.MaxRune, u.ReplacementChar, u.MaxASCII, u.MaxLatin1, u.MaxCase, u.UpperLower, u.Version())
+}

@@ -44,6 +44,10 @@
 // several-result call). Go types `uint` apart from `uint64` though both hold U here,
 // and `uint32` apart from `int`; neither needs a closure (coercions-2026-11-27).
 module go/math/bits {
+    // The size of Go's uint in bits, 64 on this target (ADR 0026), a constant
+    // the survey does not generate.
+    UintSize ∈ set { 64 } = host "bits.UintSize" import "math/bits"
+
     // ---------------------------------------------------------- measures
     fn Len(x ∈ uint64) (0..64) pure { host expr "bits.Len(uint(${x}))" import "math/bits" }
     fn Len64(x ∈ uint64) (0..64) pure { host expr "bits.Len64(uint64(${x}))" import "math/bits" }

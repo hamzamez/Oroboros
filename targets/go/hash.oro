@@ -53,6 +53,7 @@ module go/hash {
     }
 
     axiom Hash ⊆ `go/io`.Writer
-    axiom Hash32 ⊆ Hash
-    axiom Hash64 ⊆ Hash
+    // qualified: an axiom's interface is read by its full name
+    axiom Hash32 ⊆ `go/hash`.Hash
+    axiom Hash64 ⊆ `go/hash`.Hash
 }

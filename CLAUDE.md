@@ -154,7 +154,9 @@ square-and-multiply with each product bounded by the lemma |x^k| ≤ max(1, |x�
 reducer (a sum's through its injective section, the zero in every unselected slot, JavaScript's
 absent payload made it), a rule's pointwise, the rest the host's equality where its representation
 is injective and `lib/eq.oro`'s term where not (LLVM's map, JavaScript's tables); a function's
-refused, Rice's; then the order on strings, freq's `wcmp` a pullback of it (ADR 0181 item 3); 6.
+refused, Rice's; then the order on strings, freq's `wcmp` a pullback of it (ADR 0181 item 3), its
+note written ([order-research.md](docs/order-research.md): the order needs a monotone encoding, UTF-8
+is and UTF-16 is not, measured; freq's laws three ground instances of κ's), decisions 1–4 for hamza; 6.
 chapters 5–7 up to date, every limit the book states citing its decision; 7. the run table, binary
 search, the plan in force's items 5 and 6. **The plan before it**, assessment-2026-11-24b §5, done. **How the next item is chosen** (hamza, 2026-11-24: "I suggest the plan to continue,
 the not built and the items of the plan. choosing the easiest to do, or what the algebra points to, or

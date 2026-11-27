@@ -1,6 +1,7 @@
 package stdlib
 
 import (
+	"bufio"
 	"bytes"
 	"encoding/ascii85"
 	"encoding/base32"
@@ -589,5 +590,73 @@ func ioAtReference() []string {
 		}
 		k, err3 := sc.WriteTo(io.Discard)
 		p(k, st(err3))
+	})
+}
+
+// bufioRestReference is acceptance/bufio-rest.oro's expected output.
+func bufioRestReference() []string {
+	return lines(func(p func(a ...any)) {
+		st := func(err error) string {
+			switch {
+			case err == nil:
+				return "nil"
+			case err == io.EOF:
+				return "EOF"
+			}
+			return "err"
+		}
+		factors := func(r *bufio.Reader) {
+			for k := 0; k <= 5; k++ {
+				f, err := r.ReadBytes(44)
+				p(string(f), st(err))
+				if err != nil {
+					p(k + 1)
+					return
+				}
+			}
+			p("too many")
+		}
+		factors(bufio.NewReader(strings.NewReader("a,bb,,ccc")))
+		factors(bufio.NewReader(strings.NewReader("x,")))
+		small := bufio.NewReaderSize(strings.NewReader("0123456789"), 4)
+		p(small.Size(), small.Buffered())
+		if c, err := small.ReadByte(); err != nil {
+			p(err)
+		} else {
+			p(c, small.Buffered())
+		}
+		d, e := small.Discard(3)
+		p(d, st(e), small.Buffered())
+		d2, e2 := small.Discard(100)
+		p(d2, st(e2))
+		d3, e3 := small.Discard(-1)
+		p(d3, st(e3), e3 == bufio.ErrNegativeCount)
+		rr := bufio.NewReader(strings.NewReader("é!"))
+		if r, w, err := rr.ReadRune(); err == nil {
+			p(r, w)
+		}
+		p(st(rr.UnreadRune()), st(rr.UnreadRune()))
+		if r, w, err := rr.ReadRune(); err == nil {
+			p(r, w)
+		}
+		sink := bytes.NewBufferString("")
+		w := bufio.NewWriterSize(sink, 32)
+		w.WriteString("hello ")
+		w.WriteByte(33)
+		w.WriteRune(233)
+		p(w.Buffered(), w.Available(), w.Size(), w.Buffered()+w.Available() == w.Size(), sink.Len())
+		p(st(w.Flush()), w.Buffered(), sink.Len(), sink.String())
+		p(bufio.NewWriterSize(sink, 1).Size())
+		out := bytes.NewBufferString("")
+		pair := bufio.NewReadWriter(bufio.NewReader(strings.NewReader("line one\nline two\n")), bufio.NewWriter(out))
+		l, e4 := pair.ReadString(10)
+		pair.WriteString(l)
+		pair.WriteString("end")
+		n := out.Len()
+		p(st(e4), n, st(pair.Flush()), out.String())
+		rest, e5 := pair.ReadBytes(10)
+		p(string(rest), st(e5))
+		k, e6 := bufio.NewReader(strings.NewReader("abc")).WriteTo(io.Discard)
+		p(k, st(e6), bufio.ErrTooLong == bufio.ErrFinalToken)
 	})
 }

@@ -1,0 +1,75 @@
+// ACCEPTANCE: bufio's Reader, Writer and ReadWriter, declared BY HAND
+// (targets/go/bufio.oro).
+//
+// Each section is a LAW (bufio.oro's header), and the host is the oracle: the
+// expected output is bufioRestReference in golib_test.go.
+//
+//   factor   ReadBytes is the factorization over C_d, lossless: the factors
+//            concatenate to the input, the last one with EOF
+//   counts   Buffered + Available = Size on the writer; a reader's Size is
+//            max(size, 16), a writer's size
+//   discard  Discard consumes min(n, what remains), a negative n an error
+//   scan     ReadRune, then UnreadRune restores it
+//   lazy     a Writer's bytes reach the stream at Flush, not before
+//   pair     a ReadWriter's methods are its components'
+use go
+use go/bufio
+use go/bufio/Reader as br
+use go/bufio/Writer as bw
+use go/bufio/ReadWriter as brw
+use go/bytes
+use go/bytes/Buffer as buf
+use go/strings as str
+use go/io
+use go/fmt
+use result
+
+fn st(r) { case r { result.'ok(u) -> "nil"; result.'err(e) -> if go.`==`(e, io.EOF()) { "EOF" } else { "err" } } }
+
+fn factors(r) {
+    loop k = 0 {
+        k > 5 -> fmt.Println("too many")
+        else -> {
+            (f, e) = br.ReadBytes(r, 44)
+            fmt.Println(go.string_of_bytes(f), st(e))
+            case e { result.'ok(u) -> again(k + 1); result.'err(x) -> fmt.Println(k + 1) }
+        }
+    }
+}
+
+export fn main() {
+    factors(bufio.NewReader(str.NewReader("a,bb,,ccc")))
+    factors(bufio.NewReader(str.NewReader("x,")))
+    small = bufio.NewReaderSize(str.NewReader("0123456789"), 4)
+    fmt.Println(br.Size(small), br.Buffered(small))
+    case br.ReadByte(small) { result.'ok(c) -> fmt.Println(c, br.Buffered(small)); result.'err(e) -> fmt.Println(e) }
+    (d, e) = br.Discard(small, 3)
+    fmt.Println(d, st(e), br.Buffered(small))
+    (d2, e2) = br.Discard(small, 100)
+    fmt.Println(d2, st(e2))
+    (d3, e3) = br.Discard(small, -1)
+    fmt.Println(d3, st(e3), go.`==`(case e3 { result.'ok(u) -> io.EOF(); result.'err(x) -> x }, bufio.ErrNegativeCount()))
+    rr = bufio.NewReader(str.NewReader("é!"))
+    case br.ReadRune(rr) { result.'ok((r, w)) -> fmt.Println(r, w); result.'err(x) -> fmt.Println(x) }
+    fmt.Println(st(br.UnreadRune(rr)), st(br.UnreadRune(rr)))
+    case br.ReadRune(rr) { result.'ok((r, w)) -> fmt.Println(r, w); result.'err(x) -> fmt.Println(x) }
+    sink = bytes.NewBufferString("")
+    w = bufio.NewWriterSize(sink, 32)
+    ignore(bw.WriteString(w, "hello "))
+    ignore(bw.WriteByte(w, 33))
+    ignore(bw.WriteRune(w, 233))
+    fmt.Println(bw.Buffered(w), bw.Available(w), bw.Size(w), bw.Buffered(w) + bw.Available(w) == bw.Size(w), buf.Len(sink))
+    fmt.Println(st(bw.Flush(w)), bw.Buffered(w), buf.Len(sink), buf.String(sink))
+    tiny = bufio.NewWriterSize(sink, 1)
+    fmt.Println(bw.Size(tiny))
+    out = bytes.NewBufferString("")
+    pair = bufio.NewReadWriter(bufio.NewReader(str.NewReader("line one\nline two\n")), bufio.NewWriter(out))
+    (l, e4) = brw.ReadString(pair, 10)
+    ignore(brw.WriteString(pair, l))
+    ignore(brw.WriteString(pair, "end"))
+    fmt.Println(st(e4), buf.Len(out), st(brw.Flush(pair)), buf.String(out))
+    (rest, e5) = brw.ReadBytes(pair, 10)
+    fmt.Println(go.string_of_bytes(rest), st(e5))
+    (k, e6) = br.WriteTo(bufio.NewReader(str.NewReader("abc")), io.Discard())
+    fmt.Println(k, st(e6), go.`==`(bufio.ErrTooLong(), bufio.ErrFinalToken()))
+}

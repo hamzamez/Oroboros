@@ -68,22 +68,47 @@
 //     overwritten by a subsequent call to Scan". An `(array …)` is immutable,
 //     so this is a BORROW that ends at the next Scan, and the language has no
 //     borrow that a later call ends. Text copies, and is declared.
-//   - Scanner.Split and the SplitFunc type: a callback, tiers 1 and 2, not
-//     built. ScanLines, ScanWords, ScanRunes and ScanBytes are split functions,
-//     callable directly but useful only through Split.
-//   - Scanner.Buffer: declarable, and it would make the bound above false.
-//   - Reader.ReadSlice, ReadLine and Peek: the same borrow as Bytes, "The
-//     bytes stop being valid at the next read" (borrow-research.md).
-//   - the rest of Reader, and ReadWriter: work, not walls.
-//   - the rest of Writer (Write, WriteByte, WriteRune, Available, Buffered,
-//     Size, Reset, ReadFrom, AvailableBuffer): work.
-//   - the error variables (ErrTooLong, …): package variables, as io.EOF is.
+//   - Scanner.Split and the SplitFunc type: a function the host KEEPS and
+//     calls at every later Scan, not during the call (ADR 0143's region is the
+//     call), and the four split functions, ScanLines, ScanWords, ScanRunes and
+//     ScanBytes, whose one use is to be passed to Split as values: a host
+//     function as a value has no spelling (ADR 0053 item 5), set aside
+//     (golib-2026-11-28).
+//   - Scanner.Buffer: scratch the host may overwrite (cause J), and it would
+//     make the bound above false.
+//   - Reader.ReadSlice, ReadLine and Peek, and Writer.AvailableBuffer: the same
+//     borrow as Bytes, "The bytes stop being valid at the next read"
+//     (borrow-research.md, cause C).
+//
+// THE REST OF THE READER AND THE WRITER (golib-2026-11-28). Buffered is the
+// count of bytes read from the stream and not yet consumed, Size the buffer's
+// capacity, Available the writer's free space: Buffered + Available = Size.
+// Discard(n) consumes min(n, what remains) bytes, a partial success; ReadByte,
+// ReadRune and the Unreads are the io scanners' (targets/go/io.oro); ReadBytes
+// is ReadString's factorization over B* as a table. Reset rebinds the cursor to
+// a new stream, discarding the buffer. A READWRITER is the pair (Reader,
+// Writer), each method its component's, promoted: Go's embedding, which is a
+// product with its projections' methods, so Buffered, Size and Reset, which
+// both components have, are not the pair's.
 module go/bufio {
     set Scanner = host "*bufio.Scanner"
     set Writer = host "*bufio.Writer"
     set Reader = host "*bufio.Reader"
 
+    set ReadWriter = host "*bufio.ReadWriter"
+
     MaxScanTokenSize ∈ set { 2^16 } = host "bufio.MaxScanTokenSize" import "bufio"
+
+    // The package's errors, package VARIABLES.
+    fn ErrBufferFull() (error) pure { host expr "bufio.ErrBufferFull" import "bufio" }
+    fn ErrInvalidUnreadByte() (error) pure { host expr "bufio.ErrInvalidUnreadByte" import "bufio" }
+    fn ErrInvalidUnreadRune() (error) pure { host expr "bufio.ErrInvalidUnreadRune" import "bufio" }
+    fn ErrNegativeCount() (error) pure { host expr "bufio.ErrNegativeCount" import "bufio" }
+    fn ErrTooLong() (error) pure { host expr "bufio.ErrTooLong" import "bufio" }
+    fn ErrNegativeAdvance() (error) pure { host expr "bufio.ErrNegativeAdvance" import "bufio" }
+    fn ErrAdvanceTooFar() (error) pure { host expr "bufio.ErrAdvanceTooFar" import "bufio" }
+    fn ErrBadReadCount() (error) pure { host expr "bufio.ErrBadReadCount" import "bufio" }
+    fn ErrFinalToken() (error) pure { host expr "bufio.ErrFinalToken" import "bufio" }
 
     // The split function is ScanLines until Split says otherwise, and Split is
     // not declared, so every Scanner a program holds splits lines.
@@ -96,6 +121,18 @@ module go/bufio {
     fn NewReader(r ∈ `go/io`.Reader) (Reader) { host expr "bufio.NewReader(${r})" import "bufio" }
     // The default size, 4096 bytes.
     fn NewWriter(w ∈ `go/io`.Writer) (Writer) { host expr "bufio.NewWriter(${w})" import "bufio" }
+    // A reader's buffer is max(size, 16) bytes, a writer's size bytes, 4096 when
+    // size <= 0; each is r (w) itself when that is already one of at least the
+    // size. No panic for any size.
+    fn NewReaderSize(r ∈ `go/io`.Reader, size ∈ Word) (Reader) {
+        host expr "bufio.NewReaderSize(${r}, ${size})" import "bufio"
+    }
+    fn NewWriterSize(w ∈ `go/io`.Writer, size ∈ Word) (Writer) {
+        host expr "bufio.NewWriterSize(${w}, ${size})" import "bufio"
+    }
+    fn NewReadWriter(r ∈ Reader, w ∈ Writer) (ReadWriter) {
+        host expr "bufio.NewReadWriter(${r}, ${w})" import "bufio"
+    }
 
     module Scanner {
         use result
@@ -116,6 +153,28 @@ module go/bufio {
         fn ReadString(self ∈ Reader, delim ∈ 0..255) (bytestring × result.result((), error)) {
             host expr "${self}.ReadString(uint8(${delim}))" import "bufio"
         }
+        fn ReadBytes(self ∈ Reader, delim ∈ 0..255) (Array(0..255) × result.result((), error)) {
+            host expr "${self}.ReadBytes(uint8(${delim}))" import "bufio"
+        }
+        fn Read(self ∈ Reader, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.result((), error))
+                ensure n <= len(p') && len(p') == len(p) {
+            host expr "${self}.Read(${p})" import "bufio"
+        }
+        fn ReadByte(self ∈ Reader) (result.result(0..255, error)) { host expr "${self}.ReadByte()" import "bufio" }
+        fn ReadRune(self ∈ Reader) (result.result(0..1114111 × 0..4, error)) { host expr "${self}.ReadRune()" import "bufio" }
+        fn UnreadByte(self ∈ Reader) (result.result((), error)) { host expr "${self}.UnreadByte()" import "bufio" }
+        fn UnreadRune(self ∈ Reader) (result.result((), error)) { host expr "${self}.UnreadRune()" import "bufio" }
+        // A PARTIAL SUCCESS: the count discarded, n unless the input ended; a
+        // negative n is ErrNegativeCount, no panic.
+        fn Discard(self ∈ Reader, n ∈ Word) (0..2^63-1 × result.result((), error)) {
+            host expr "${self}.Discard(${n})" import "bufio"
+        }
+        fn Buffered(self ∈ Reader) (0..2^63-1) { host expr "${self}.Buffered()" import "bufio" }
+        fn Size(self ∈ Reader) (0..2^63-1) pure { host expr "${self}.Size()" import "bufio" }
+        fn Reset(self ∈ Reader, r ∈ `go/io`.Reader) (Reader) { host stmt "${self}.Reset(${r})" import "bufio" }
+        fn WriteTo(self ∈ Reader, w ∈ `go/io`.Writer) (0..2^63-1 × result.result((), error)) {
+            host expr "${self}.WriteTo(${w})" import "bufio"
+        }
     }
 
     module Writer {
@@ -134,7 +193,61 @@ module go/bufio {
         fn Flush(self ∈ Writer) (result.result((), error)) {
             host expr "${self}.Flush()" import "bufio"
         }
+        fn WriteByte(self ∈ Writer, c ∈ 0..255) (Option(error)) { host expr "${self}.WriteByte(uint8(${c}))" import "bufio" }
+        fn WriteRune(self ∈ Writer, r ∈ int32) (0..4 × Option(error)) {
+            host expr "${self}.WriteRune(int32(${r}))" import "bufio"
+        }
+        fn Available(self ∈ Writer) (0..2^63-1) { host expr "${self}.Available()" import "bufio" }
+        fn Buffered(self ∈ Writer) (0..2^63-1) { host expr "${self}.Buffered()" import "bufio" }
+        fn Size(self ∈ Writer) (0..2^63-1) pure { host expr "${self}.Size()" import "bufio" }
+        fn Reset(self ∈ Writer, w ∈ `go/io`.Writer) (Writer) { host stmt "${self}.Reset(${w})" import "bufio" }
+        fn ReadFrom(self ∈ Writer, r ∈ `go/io`.Reader) (0..2^63-1 × result.result((), error)) {
+            host expr "${self}.ReadFrom(${r})" import "bufio"
+        }
     }
 
-    axiom Writer ⊆ `go/io`.Writer ∩ `go/io`.StringWriter
+    // The pair's methods, each its component's (Go's promotion through the
+    // embedded *Reader and *Writer).
+    module ReadWriter {
+        use result
+        fn ReadString(self ∈ ReadWriter, delim ∈ 0..255) (bytestring × result.result((), error)) {
+            host expr "${self}.ReadString(uint8(${delim}))" import "bufio"
+        }
+        fn ReadBytes(self ∈ ReadWriter, delim ∈ 0..255) (Array(0..255) × result.result((), error)) {
+            host expr "${self}.ReadBytes(uint8(${delim}))" import "bufio"
+        }
+        fn Read(self ∈ ReadWriter, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.result((), error))
+                ensure n <= len(p') && len(p') == len(p) {
+            host expr "${self}.Read(${p})" import "bufio"
+        }
+        fn ReadByte(self ∈ ReadWriter) (result.result(0..255, error)) { host expr "${self}.ReadByte()" import "bufio" }
+        fn ReadRune(self ∈ ReadWriter) (result.result(0..1114111 × 0..4, error)) { host expr "${self}.ReadRune()" import "bufio" }
+        fn UnreadByte(self ∈ ReadWriter) (result.result((), error)) { host expr "${self}.UnreadByte()" import "bufio" }
+        fn UnreadRune(self ∈ ReadWriter) (result.result((), error)) { host expr "${self}.UnreadRune()" import "bufio" }
+        fn Discard(self ∈ ReadWriter, n ∈ Word) (0..2^63-1 × result.result((), error)) {
+            host expr "${self}.Discard(${n})" import "bufio"
+        }
+        fn WriteTo(self ∈ ReadWriter, w ∈ `go/io`.Writer) (0..2^63-1 × result.result((), error)) {
+            host expr "${self}.WriteTo(${w})" import "bufio"
+        }
+        fn Write(self ∈ ReadWriter, p ∈ Array(0..255)) (0..2^63-1 × Option(error)) {
+            host expr "${self}.Write(${p})" import "bufio"
+        }
+        fn WriteString(self ∈ ReadWriter, s ∈ bytestring) (0..2^63-1 × Option(error)) {
+            host expr "${self}.WriteString(${s})" import "bufio"
+        }
+        fn WriteByte(self ∈ ReadWriter, c ∈ 0..255) (Option(error)) { host expr "${self}.WriteByte(uint8(${c}))" import "bufio" }
+        fn WriteRune(self ∈ ReadWriter, r ∈ int32) (0..4 × Option(error)) {
+            host expr "${self}.WriteRune(int32(${r}))" import "bufio"
+        }
+        fn Flush(self ∈ ReadWriter) (result.result((), error)) { host expr "${self}.Flush()" import "bufio" }
+        fn Available(self ∈ ReadWriter) (0..2^63-1) { host expr "${self}.Available()" import "bufio" }
+        fn ReadFrom(self ∈ ReadWriter, r ∈ `go/io`.Reader) (0..2^63-1 × result.result((), error)) {
+            host expr "${self}.ReadFrom(${r})" import "bufio"
+        }
+    }
+
+    axiom Writer ⊆ `go/io`.Writer ∩ `go/io`.StringWriter ∩ `go/io`.ByteWriter ∩ `go/io`.ReaderFrom
+    axiom Reader ⊆ `go/io`.Reader ∩ `go/io`.ByteReader ∩ `go/io`.ByteScanner ∩ `go/io`.RuneReader ∩ `go/io`.RuneScanner ∩ `go/io`.WriterTo
+    axiom ReadWriter ⊆ `go/io`.Reader ∩ `go/io`.Writer ∩ `go/io`.ReadWriter
 }

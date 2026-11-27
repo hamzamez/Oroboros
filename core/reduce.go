@@ -174,6 +174,10 @@ type Env struct {
 	// Arrows are each definition's parameters whose set is a pure arrow, by
 	// position (ADR 0178): a λ given for one owes its purity at the call.
 	Arrows map[string]map[int]string
+	// Lent are each definition's buffer parameters, by position (ADR 0020):
+	// storage the callee writes, so a rule given for one is its extension,
+	// allocated, and is no reason to inline a kept call (keptCall, ADR 0187).
+	Lent map[string]map[int]bool
 
 	// unresolvedPaths carries Program.Unresolved through to diagnostics.
 	unresolvedPaths map[string]bool
@@ -1897,7 +1901,7 @@ var LanguageSignature = map[string]bool{
 	// strings (string-operations.md)
 	"concat": true, "string-of": true, "nulfree": true, "nonempty": true, "ascii": true,
 	// valid UTF-8 and its inclusion into Σ* (ADR 0112, strings.md §11)
-	"utf8-valid": true, "utf8-text": true,
+	"utf8-valid": true, "utf8-decode": true, "utf8-encode": true,
 	// a range on a term, the discard, and the crash `expect` expands into
 	AscribeName: true, IgnoreName: true, "abandon": true, TypingName: true,
 	// the least and greatest elements of a range, static (ADR 0084's build)
@@ -2627,6 +2631,29 @@ func (e *Env) foldExact(op string, a, b *Term) (*Term, bool) {
 }
 
 // foldNot is ~x on a closed integer, −x − 1, ℤ's complement (ADR 0082).
+// foldUnary folds the language's unary operations on a closed operand: ℤ's
+// complement, and UTF-8's encoding e of a string literal (ADR 0187), its bytes.
+// A homomorphism is determined on its generators, and e's are each scalar's
+// one to four bytes, the same on every host (UTF-8 is a standard, not a host's
+// choice), so the fold changes no answer (ADR 0009).
+func (e *Env) foldUnary(op string, a *Term) (*Term, bool) {
+	if op == "utf8-encode" {
+		if a.Kind != KStr || PlantEncodeUnfolded {
+			return nil, false
+		}
+		kids := []*Term{Name("array")}
+		for _, c := range []byte(a.Str) {
+			kids = append(kids, Int(int64(c)))
+		}
+		return &Term{Kind: KApp, Kids: kids}, true
+	}
+	return e.foldNot(a)
+}
+
+// PlantEncodeUnfolded leaves utf8_encode of a literal to run, so an index into
+// it owes a length nothing states (TestUTF8IsAnIsomorphism).
+var PlantEncodeUnfolded bool
+
 func (e *Env) foldNot(a *Term) (*Term, bool) {
 	if e.Word == (Word{}) || PlantBitsUnfolded {
 		return nil, false
@@ -3682,12 +3709,12 @@ func normalizeStep(t *Term, e *Env, fuel *int) (*Term, error) {
 		// value, so folding it erased its effect. A target declaring `*` impure
 		// had `1 * 2` folded to 2 and `fn(n) { 7 }(3 * 4)` left binding 12, the
 		// call gone and its binding kept (book, the 10-06 pass's finding 3).
-		if op.Kind == KName && op.Name == "~" && e.Prim[op.Name] && (e.Pure[op.Name] || PlantFoldImpure) && len(args) == 1 {
+		if op.Kind == KName && (op.Name == "~" || op.Name == "utf8-encode") && e.Prim[op.Name] && (e.Pure[op.Name] || PlantFoldImpure) && len(args) == 1 {
 			a, err := normalize(args[0], e, fuel)
 			if err != nil {
 				return nil, err
 			}
-			if out, ok := e.foldNot(a); ok {
+			if out, ok := e.foldUnary(op.Name, a); ok {
 				return out, nil
 			}
 			return &Term{Kind: KApp, Kids: []*Term{op, a}}, nil
@@ -6495,6 +6522,10 @@ var PlantKeptNoWhere bool
 // then no constant at its callers (TestAKeptCallOnLiteralsIsItsValue).
 var PlantKeptNoFold bool
 
+// PlantKeptRule keeps a call given a rule, and the rule reaches the function
+// boundary with no table to pass (TestARuleIsFusedIntoAKeptDefinition).
+var PlantKeptRule bool
+
 // isLiteral is a closed value: a literal, or an integer past int64 as the
 // reader spells it, a closed term over + − · (bigLiteral).
 func isLiteral(t *Term) bool {
@@ -6552,10 +6583,22 @@ func (e *Env) keptCall(t *Term, callee string, fuel *int) (*Term, error) {
 	// (ADR 0009): `bytes.width_of(0, 2^64 - 1)` is 8 inlined, and kept it
 	// was an unknown its callers' obligations could not read. It is
 	// unfolded, and kept only if its normal form is no literal.
-	if allLiteral(kids[1:]) && !PlantKeptNoFold {
+	// A CALL GIVEN A RULE TO READ is no call a program can make of a function:
+	// a rule exists only where it is read, so at a boundary it would be a table
+	// the program never wrote (ADR 0115). Keeping is a factoring that may change
+	// no verdict (ADR 0102, P4), so the call is inlined, the rule fused into the
+	// body, as every definition was compiled before ADR 0113 (order.compare of
+	// two words, freq's comparator). A rule lent as a buffer is the initial
+	// state of storage the callee writes, so it is allocated whatever is done,
+	// and keeping keeps its parameter's width (os/host's readinto).
+	rule := false
+	for j, a := range kids[1:] {
+		rule = rule || (ruleTail(a) && !e.Lent[name][j])
+	}
+	if (allLiteral(kids[1:]) && !PlantKeptNoFold) || (rule && !PlantKeptRule) {
 		if def, ok := e.Defs[name]; ok && def.Kind == KFn && len(def.Params) == len(kids)-1 {
 			v, err := normalize(&Term{Kind: KApp, Kids: append([]*Term{def}, kids[1:]...)}, e, fuel)
-			if err == nil && isLiteral(v) {
+			if err == nil && (isLiteral(v) || rule) {
 				if v, err = e.markSorts(name, kids[1:], kids[1:], v, fuel); err != nil {
 					return nil, err
 				}

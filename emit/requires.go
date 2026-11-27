@@ -105,6 +105,7 @@ func installContracts(env *core.Env, prog *core.Program, tg *Target) {
 	env.Wheres = map[string]core.WhereContract{}
 	env.Sorts = map[string][]string{}
 	env.Arrows = map[string]map[int]string{}
+	env.Lent = map[string]map[int]bool{}
 	for _, m := range []string{core.RequireName, core.RequireWhereName, core.RequireFalseName, core.ClaimName, core.SortClaimName} {
 		env.Prim[m], env.Pure[m] = true, true
 	}
@@ -156,6 +157,14 @@ func installContracts(env *core.Env, prog *core.Program, tg *Target) {
 		}
 		if pa := core.PureArrows(sig); len(pa) > 0 {
 			env.Arrows[name] = pa
+		}
+		for i, p := range sig.Params {
+			if core.IsBuffer(p.Type) {
+				if env.Lent[name] == nil {
+					env.Lent[name] = map[int]bool{}
+				}
+				env.Lent[name][i] = true
+			}
 		}
 		// THE CALL'S OWN OBLIGATION: the `where` as written, and each range the
 		// argument mark cannot carry — one with an infinite endpoint, whose finite
@@ -1206,7 +1215,7 @@ func (r *refiner) utf8Valid(b *core.Term, f *facts) bool {
 	// state to itself, so φ is the identity on (B₇)* and φ(b)(q₀) = q₀ ∈ F, and
 	// (B₇)* ⊆ V. So b is valid UTF-8 where its elements are proven in 0..127,
 	// whatever else is known of it (the words audit's item 2: `ascii`'s domain is
-	// inside `utf8_text`'s).
+	// inside `utf8_decode`'s).
 	if !PlantASCIINotInV && r.elemsWithin(b, 0, 127, f, 4) {
 		return true
 	}
@@ -1214,7 +1223,7 @@ func (r *refiner) utf8Valid(b *core.Term, f *facts) bool {
 }
 
 // PlantASCIINotInV leaves a table of ASCII to the atom utf8_valid(b), as
-// before: a table proven in 0..127 is then refused at `utf8_text`
+// before: a table proven in 0..127 is then refused at `utf8_decode`
 // (TestATableOfASCIIIsValidUTF8).
 var PlantASCIINotInV bool
 

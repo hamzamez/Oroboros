@@ -1,0 +1,9 @@
+// order/host on windows: the order on strings (lib/order.oro's
+// compare_strings) is its meaning itself, the tables' order pulled back along
+// UTF-8: a string here is the table of its UTF-8 (ADR 0117), so utf8_encode is
+// the identity on the representation and nothing is copied.
+provides win32 order/host {
+    use order/lex
+
+    fn compare_strings(s ∈ String, t ∈ String) (-1..1) { lex.compare(utf8_encode(s), utf8_encode(t)) }
+}

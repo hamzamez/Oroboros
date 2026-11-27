@@ -1,0 +1,19 @@
+// order/host on the JVM: the order on strings (lib/order.oro's
+// compare_strings).
+//
+// compareTo is UTF-16's order, which is not Σ*'s: a scalar past U+FFFF is a
+// surrogate pair whose first unit, 0xD800–0xDBFF, is below the units
+// 0xE000–0xFFFF of smaller scalars. Measured: "\uFF61".compareTo("\u{1F600}")
+// > 0, against their code points. THE CODE-POINT TERM corrects it where it
+// differs: at the first unit that differs, both units at or above 0xD800 are
+// rotated, u ↦ u − 0x800 for u ≥ 0xE000 and u + 0x2000 for a surrogate (ICU's
+// compareCodePointOrder), which is monotone onto code point order there; below
+// 0xD800 a unit is its scalar. Measured against the language's form (getBytes,
+// then the bytes compared): 77 ns to 39 on ASCII, where getBytes is an
+// intrinsic copy, and 20 to 164–235 on accented and emoji text, so the term's
+// worst ratio is 2× and the form's 11×: the term (order-2026-11-27).
+provides java order/host {
+    fn compare_strings(s ∈ String, t ∈ String) (-1..1) pure {
+        host expr "((java.util.function.ToIntBiFunction<String, String>) ($oroA, $oroB) -> { int $oroN = Math.min($oroA.length(), $oroB.length()); for (int $oroI = 0; $oroI < $oroN; $oroI++) { int $oroX = $oroA.charAt($oroI), $oroY = $oroB.charAt($oroI); if ($oroX != $oroY) { if ($oroX >= 0xD800 && $oroY >= 0xD800) { $oroX = $oroX >= 0xE000 ? $oroX - 0x800 : $oroX + 0x2000; $oroY = $oroY >= 0xE000 ? $oroY - 0x800 : $oroY + 0x2000; } return $oroX < $oroY ? -1 : 1; } } return Integer.compare($oroA.length(), $oroB.length()); }).applyAsInt(${s}, ${t})"
+    }
+}

@@ -739,6 +739,49 @@ table reads both at each position, so the comparison is one loop over `t`. Where
 are compared, each host's own comparison does it (Go's `slices.Equal`, the JVM's
 `Arrays.equals`), and on a host with none, a loop written in the language.
 
+Which of two tables comes first is the dictionary's rule on numbers: the first position where
+they differ decides, and a table that runs out first comes first. `order.compare(a, b)`, from
+the library's `order` module, says it as −1, 0 or 1:
+
+<!-- file docs/book/code/tables/lex.oro -->
+```go
+use io
+use order
+
+fn reversed(t) { array { t[len(t) - 1 - i] : i ∈ 0..len(t)-1 } }
+
+export fn main() {
+    t = array { 3, 1, 4, 1, 5 }
+    io.print_int(order.compare(t, array { 3, 1, 5 }))
+    io.print_int(order.compare(t, array { 3, 1 }))
+    io.print_int(order.compare(reversed(t), t))
+    io.print_int(order.compare(reversed(reversed(t)), t))
+}
+```
+
+<!-- run go docs/book/code/tables/lex.oro -->
+```
+-1
+1
+1
+0
+```
+
+<!-- run windows docs/book/code/tables/lex.oro -->
+```
+-1
+1
+1
+0
+```
+
+`3, 1, 4, …` comes before `3, 1, 5` at the third position, and after `3, 1`, which runs out
+first. `reversed(t)` starts with 5, so it comes after `t`. Reversing twice gives `t` back, and
+`compare` says 0 exactly when `==` says equal. `order.compare` is ordinary code in the
+language, a loop of `len`, `==` and `<`, the same on every platform, and measured faster than Go's
+own `slices.Compare`. A rule is compared as it is read, so no reversed table is built here
+either. Chapter 10's order on strings is this one, applied to two strings' UTF-8 bytes.
+
 ---
 
 ## 14.7 Two tables at once
@@ -877,7 +920,7 @@ fn count(b, x) {
 
 export fn main() {
     text = array { 104, 101, 108, 108, 111 }
-    io.print_line(utf8_text(text))
+    io.print_line(utf8_decode(text))
     io.print_int(len(text))
     io.print_int(count(text, 108))
     io.print_line(ascii(text, 1, 3))
@@ -897,7 +940,7 @@ A piece: `ascii(text, 1, 3)` is three bytes from position 1. Comparison is `==` 
 They are all definite, because a byte table has no question of encoding left in it: its
 length is its number of bytes, on every target.
 
-A piece is also `utf8_text(text[1:4])`, the segment's bytes as text. Chapter 10's `utf8_text`
+A piece is also `utf8_decode(text[1:4])`, the segment's bytes as text. Chapter 10's `utf8_decode`
 needs bytes that are valid UTF-8, and here nothing was tested: the compiler knows every byte of
 `text` is below 128, and a byte below 128 is a whole character by itself, so any bytes below 128
 are valid UTF-8, a segment's or a rule's:
@@ -908,8 +951,8 @@ use io
 
 export fn main() {
     text = array { 104, 101, 108, 108, 111 }
-    io.print_line(utf8_text(text[1:4]))
-    io.print_line(utf8_text(array { 97 + k : k ∈ 0..5 }))
+    io.print_line(utf8_decode(text[1:4]))
+    io.print_line(utf8_decode(array { 97 + k : k ∈ 0..5 }))
 }
 ```
 

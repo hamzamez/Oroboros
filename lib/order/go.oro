@@ -1,0 +1,9 @@
+// order/host on Go: the order on strings (lib/order.oro's compare_strings).
+//
+// Go's string is its UTF-8, and UTF-8 is monotone, so Go's byte comparison IS
+// the pullback compare(utf8_encode(s), utf8_encode(t)), with no copy:
+// strings.Compare, a memcmp, 12× the language's form, which copies both
+// strings to bytes first (order-2026-11-27).
+provides go order/host {
+    fn compare_strings(s ∈ String, t ∈ String) (-1..1) pure { host expr "strings.Compare(${s}, ${t})" import "strings" }
+}

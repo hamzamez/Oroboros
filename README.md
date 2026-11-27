@@ -102,8 +102,8 @@ rejected and why.
 | | how | the numbers |
 |---|---|---|
 | **as fast as hand-written code** | seven benchmark programs against hand-written Go, JavaScript, Java, and C on Windows compiled by the same compiler | generated over hand-written: **1.001** on Go, **0.965** on JavaScript, **1.012** on Java, **0.978** on Windows (geometric means, 45 comparisons from 0.85× to 1.18×, each above 1.05× explained) ([gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md)) |
-| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused where a word is required | **14,493 of 14,545** integer operations in the corpus proven; the rest are meant to be refused, or are proven where the test harness builds them |
-| **loops stop** | size-change termination | **1,922 of 2,225** loops proven; the rest read input or the file system, count through numbers past the word (a halving, a bit cleared), or shrink a range from both ends (binary search), in a way the check does not see |
+| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused where a word is required | **14,575 of 14,627** integer operations in the corpus proven; the rest are meant to be refused, or are proven where the test harness builds them |
+| **loops stop** | size-change termination | **1,936 of 2,239** loops proven; the rest read input or the file system, count through numbers past the word (a halving, a bit cleared), or shrink a range from both ends (binary search), in a way the check does not see |
 | **every platform agrees** | 91 test programs built and run on every platform that accepts them, each required to print the same, correct answer | 89 on all four (2026-11-22), every one on 32-bit Windows ([gauntlet/differential/](gauntlet/differential/)) |
 | **each rule is tested broken** | a fault is planted in every rule that decides what is legal, and its test must fail | listed with each result in [gauntlet/results/](gauntlet/results/) |
 | **nothing drifts by accident** | every emitted file, proof count and error message, on five platform targets, compared with a committed baseline | `go run ./cmd/check` |
@@ -202,8 +202,11 @@ characteristic function ([member](gauntlet/results/member-2026-11-24.md)).
 5. **`==` on every kind of value but functions**: strings, tables, records, variants, `Bool`, each
    by how the kind is built, **done** (2026-11-27, [eq](gauntlet/results/eq-2026-11-27.md)) on
    every platform, each one's own comparison where it is exact and a loop in the language where
-   not; a function's `==` refused, since no procedure decides it. Next with it: the order on
-   strings, which the word counter's comparator is then written on.
+   not; a function's `==` refused, since no procedure decides it. With it, **the order on strings
+   and tables, done** (2026-11-27, [order](gauntlet/results/order-2026-11-27.md)): `utf8_encode`
+   and `utf8_decode` name UTF-8's two directions, and `order.compare` and `order.compare_strings`
+   say which of two comes first, by the characters' numbers, the same on every platform. The word
+   counter's comparator is now one of them.
 6. **The book's chapters 5, 6 and 7** brought up to date with these.
 7. Then the merge's run table, binary search after the sort, and the plan in force's items 5 and 6.
 

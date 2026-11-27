@@ -1,0 +1,11 @@
+use io
+
+fn yes(b ∈ Bool) (String) { if b { "T" } else { "F" } }
+
+export fn main() {
+    b = utf8_encode("café")
+    io.print_int(len(b))
+    io.print_int(b[3])
+    io.print_int(b[4])
+    io.print_line(yes(utf8_decode(b) == "café"))
+}

@@ -40,6 +40,7 @@ use os
 use io
 use result
 use sort
+use order
 
 // --- the stated limits ------------------------------------------------------
 //
@@ -130,23 +131,23 @@ fn spans(src, nw) {
 
 // --- comparing two words ----------------------------------------------------
 //
-// THE ONE PLACE THIS PROGRAM TOUCHES TEXT AS TEXT. Lexicographic on folded
-// bytes, shorter first when one is a prefix of the other. Returns -1, 0 or 1.
+// THE ONE PLACE THIS PROGRAM TOUCHES TEXT AS TEXT. Two words are ordered as
+// their folded bytes are, by the lexicographic order on tables, order.compare:
+// a prefix first, else the first byte that differs. -1, 0 or 1.
 //
-// It is a byte comparison and not a scalar one, and for the free monoid that is
-// the same answer: UTF-8 preserves scalar order, so comparing bytes orders the
-// scalar sequences. Case folding is what makes it ASCII-only, not the ordering.
+// wcmp is a PULLBACK, κ ∘ (word × word), and the pullback of a total order
+// along any function is a total preorder, so its laws are κ's at the three
+// words, no induction over this loop (order-research §3, ADR 0181). It is a
+// byte comparison and not a scalar one, and for the free monoid that is the
+// same answer: UTF-8 is monotone, so comparing bytes orders the scalar
+// sequences. Case folding is what makes it ASCII-only, not the ordering.
 fn wbyte(src, sp, w, k) { fold(src[sbeg(sp, w) + k]) }
 
-fn wcmp(src, sp, u, v) {
-    loop k = 0 {
-        k >= slen(sp, u) -> if k >= slen(sp, v) { 0 } else { 0 - 1 }
-        k >= slen(sp, v) -> 1
-        wbyte(src, sp, u, k) == wbyte(src, sp, v, k) -> again(k + 1)
-        wbyte(src, sp, u, k) < wbyte(src, sp, v, k) -> 0 - 1
-        else -> 1
-    }
-}
+// word w's folded bytes: a rule on 0..slen(sp, w) - 1, read where compared and
+// never stored
+fn word(src, sp, w) { array { wbyte(src, sp, w, k) : k ∈ 0..slen(sp, w) - 1 } }
+
+fn wcmp(src, sp, u, v) { order.compare(word(src, sp, u), word(src, sp, v)) }
 
 // NO CLAMP ON A WORD'S BYTE OFFSET. `beg + k`, with k under the span's length,
 // was clamped into `src` on the belief that an offset built out of two values

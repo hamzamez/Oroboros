@@ -2,6 +2,8 @@ package emit
 
 import (
 	"fmt"
+	"math"
+	"math/big"
 	"sort"
 	"strings"
 
@@ -700,6 +702,15 @@ func (c *checker) agree(what, got, want string) error {
 		return nil
 	}
 	if c.tgt.Subsumes(c.tgt.ValueType(got), c.tgt.ValueType(want)) {
+		return nil
+	}
+	// A TABLE OF INTEGERS GOES WHERE A TABLE OF INTEGERS IS WANTED: a table's
+	// set is the formula ∀k : t(k) ∈ A (ADR 0170), so Array(A) ⊆ Array(B) iff
+	// A ⊆ B, an element claim the call owes and the IR decides, not a sort
+	// question; the storage is the class's, Theorem D′'s (a string's bytes,
+	// Array(0..255), at order.compare's Array(Int), ADR 0187)
+	if ge, we := core.ArrayElem(got), core.ArrayElem(want); ge != "" && we != "" && !strings.HasPrefix(got, "buffer ") &&
+		isIntSort(c.tgt, ge) && isIntSort(c.tgt, we) && c.elemWithin(ge, we) && !PlantTableInvariant {
 		return nil
 	}
 	// THE INTEGER SORT IS ℤ (ADR 0033). The signed word and the unsigned one are
@@ -1522,3 +1533,32 @@ var PlantCaseOnNoVariant bool
 // PlantHandleEqualityRefused refuses `==` between two handles of one kind, as
 // before ADR 0146: eq.oro's same(w, w) is then refused as integer equality.
 var PlantHandleEqualityRefused bool
+
+// PlantTableInvariant refuses a table of narrower integers where a table of
+// integers is wanted, as before ADR 0187 (TestUTF8IsAnIsomorphism).
+var PlantTableInvariant bool
+
+// elemWithin reports A ⊆ B for two tables' integer element sets, a table's
+// element being stored in a word (integers.md §1a): `int` is the signed word S,
+// U (`u64`) the unsigned one, a range its own ends. U is not inside S, so a
+// K(ℕ*) numeral's digits are no table of `Int`.
+func (c *checker) elemWithin(a, b string) bool {
+	ends := func(t string) (*big.Int, *big.Int, bool) {
+		if len(t) > 1 && t[0] == '?' {
+			t = t[1:]
+		}
+		switch {
+		case t == "int":
+			return big.NewInt(c.tgt.Word.Lo), big.NewInt(c.tgt.Word.Hi), true
+		case c.tgt.ValueType(t) == core.U64Type:
+			return new(big.Int), new(big.Int).SetUint64(math.MaxUint64), true
+		}
+		if lo, hi, ok := core.IntRangeBig(t); ok && lo != nil && hi != nil {
+			return lo, hi, true
+		}
+		return nil, nil, false
+	}
+	alo, ahi, ok1 := ends(a)
+	blo, bhi, ok2 := ends(b)
+	return ok1 && ok2 && alo.Cmp(blo) >= 0 && ahi.Cmp(bhi) <= 0
+}

@@ -5155,3 +5155,37 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `lib/eq.oro java`
 - new source — `lib/eq.oro js`
 - new source — `lib/eq.oro windows`
+
+## 2026-11-27 — on a8510f2c, with uncommitted changes
+
+**Reason:** order-2026-11-27: UTF-8's isomorphism named (utf8_encode new, utf8_text renamed utf8_decode), lib/order (compare on tables in the language, compare_strings with a cell per host where measured faster and agreeing), freq's wcmp on order.compare with its emitted text unchanged; the lexorder case and lib/order's sources new
+
+924 runs: 639 emitted, 285 refused; 14575 of 14627 integer operations bounded, 1936 of 2239 loops proven. compiler pass, differential pass, tooling pass.
+
+25 change(s):
+
+- compiler output changed — `examples/io/freq.oro windows`
+- new source — `gauntlet/differential/cases/lexorder.oro go`
+- new source — `gauntlet/differential/cases/lexorder.oro java`
+- new source — `gauntlet/differential/cases/lexorder.oro js`
+- new source — `gauntlet/differential/cases/lexorder.oro windows`
+- new source — `lib/order/go.oro go`
+- new source — `lib/order/go.oro java`
+- new source — `lib/order/go.oro js`
+- new source — `lib/order/go.oro windows`
+- new source — `lib/order/java.oro go`
+- new source — `lib/order/java.oro java`
+- new source — `lib/order/java.oro js`
+- new source — `lib/order/java.oro windows`
+- new source — `lib/order/js.oro go`
+- new source — `lib/order/js.oro java`
+- new source — `lib/order/js.oro js`
+- new source — `lib/order/js.oro windows`
+- new source — `lib/order/lex.oro go`
+- new source — `lib/order/lex.oro java`
+- new source — `lib/order/lex.oro js`
+- new source — `lib/order/lex.oro windows`
+- new source — `lib/order/windows.oro go`
+- new source — `lib/order/windows.oro java`
+- new source — `lib/order/windows.oro js`
+- new source — `lib/order/windows.oro windows`

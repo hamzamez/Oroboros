@@ -39,7 +39,7 @@ tested by `core/comment_test.go` and the J reader's tests.
 
 | status | count |
 |---|---:|
-| `specified` — a spec states it | 171 |
+| `specified` — a spec states it | 172 |
 | `recorded` — only research, a result document or code comments | 24 |
 | `reserved` — refused, and specified as owed | 3 |
 | `refused` — an old spelling, refused naming the new one | 11 |
@@ -175,7 +175,8 @@ A target may not declare one, and declaring one is an **error**.
 | `ascii` | specified — ι : (B₇)* ↪ Σ*, ASCII's inclusion: the word b[lo, lo+n) of a table whose elements are proven in 0..127, as text, total, a monoid homomorphism, one copy on every target; an observer of a live buffer by its meaning | [strings.md](strings.md) §10, [ADR 0095](../decisions/0095-text-from-ascii-is-the-inclusion-and-rendering-is-integers-at-every-sort.md) |
 | `nulfree` | specified — ¬ν, the C strings' predicate: ν the monoid homomorphism true exactly on U+0000, decided by structure at a `where` | [strings.md](strings.md) §9, [ADR 0091](../decisions/0091-a-c-string-is-the-kernel-of-the-nul-homomorphism.md) |
 | `nonempty` | specified — λ, the homomorphism Σ* → (𝔹, ∨, false) true on every generator, so on a non-empty string; with ¬ν a list of C strings' part, decided by structure at a `where` as ν is | [strings.md](strings.md) §9, [ADR 0163](../decisions/0163-a-list-of-c-strings-is-a-prefix-codes-concatenation.md) |
-| `utf8-text` | specified — ι_V : V ↪ Σ*, the inverse of Σ*'s UTF-8 on the valid UTF-8: a byte table proven in V as text, `where utf8_valid(b)`, one copy on every target | [strings.md](strings.md) §11, [ADR 0112](../decisions/0112-os-on-windows-is-a-library-over-kernel32-and-valid-utf-8-is-recognized-by-its-monoid.md) |
+| `utf8-decode` | specified — ι_V : V ↪ Σ*, the inverse of Σ*'s UTF-8 on the valid UTF-8: a byte table proven in V as text, `where utf8_valid(b)`, one copy on every target; `utf8_text` until ADR 0187 | [strings.md](strings.md) §11, [ADR 0112](../decisions/0112-os-on-windows-is-a-library-over-kernel32-and-valid-utf-8-is-recognized-by-its-monoid.md) |
+| `utf8-encode` | specified — e : Σ* → V, Σ*'s UTF-8, the decode's inverse: an injective, monotone monoid homomorphism, `ensure utf8_valid(result)`; a literal's folded to its bytes | [strings.md](strings.md) §11, [ADR 0187](../decisions/0187-utf-8-is-an-isomorphism-and-the-order-is-its-pullback.md) |
 | `utf8-valid` | specified — V's predicate, V = φ⁻¹(F) for φ into the transition monoid of Table 3-7's automaton; decided by φ on an array literal, by (B₇)* ⊆ V on a table proven in 0..127, else by a guard | [strings.md](strings.md) §11, [ADR 0112](../decisions/0112-os-on-windows-is-a-library-over-kernel32-and-valid-utf-8-is-recognized-by-its-monoid.md) |
 | `the` | recorded — a range ascribed to a term, erased at emission; J refuses `the`, and writes a binder's claim `b ∈ S = e` (ADR 0069); the construct owes a spec | [ascribe-2026-09-03](../../gauntlet/results/ascribe-2026-09-03.md), [inlining-and-declarations.md](../inlining-and-declarations.md) |
 | `#is` | specified — a typing mark, (#is "S" e body): an unread binding's claim e ∈ S, S no range, kept on the body when β drops the binding; decided by the type checker as (the S e) and erased by ir.Entry before any other pass (ADR 0137) | [ADR 0137](../decisions/0137-an-unread-binders-typing-claim-is-checked.md), [typing-2026-11-19](../../gauntlet/results/typing-2026-11-19.md) |

@@ -1,0 +1,16 @@
+// order/host on JavaScript: the order on strings (lib/order.oro's
+// compare_strings).
+//
+// `<` is UTF-16's order, which is not Σ*'s (measured: "\uFF61" < "\u{1F600}"
+// is false). Where neither string holds a surrogate every unit is a scalar,
+// so `<` IS Σ*'s order there; a surrogate is found by a native scan. Otherwise
+// THE CODE-POINT TERM: at the first unit that differs, both units at or above
+// 0xD800 are rotated, u ↦ u − 0x800 for u ≥ 0xE000 and u + 0x2000 for a
+// surrogate (ICU's compareCodePointOrder), monotone onto code point order.
+// Measured: 64 ns surrogate-free, the term alone 167 and the language's form
+// (TextEncoder, then the bytes compared) 733 (order-2026-11-27).
+provides js order/host {
+    fn compare_strings(s ∈ String, t ∈ String) (-1..1) pure {
+        host expr "((a, b) => { if (!/[\\uD800-\\uDFFF]/.test(a) && !/[\\uD800-\\uDFFF]/.test(b)) return a < b ? -1 : a > b ? 1 : 0; const n = Math.min(a.length, b.length); for (let i = 0; i < n; i++) { let x = a.charCodeAt(i), y = b.charCodeAt(i); if (x !== y) { if (x >= 0xD800 && y >= 0xD800) { x = x >= 0xE000 ? x - 0x800 : x + 0x2000; y = y >= 0xE000 ? y - 0x800 : y + 0x2000; } return x < y ? -1 : 1; } } return a.length < b.length ? -1 : a.length > b.length ? 1 : 0; })(${s}, ${t})"
+    }
+}

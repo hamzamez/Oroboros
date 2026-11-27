@@ -1,0 +1,10 @@
+use io
+use order
+
+export fn main() {
+    io.print_int(order.compare_strings("apple", "apricot"))
+    io.print_int(order.compare_strings("pear", "pea"))
+    io.print_int(order.compare_strings("Zebra", "apple"))
+    io.print_int(order.compare_strings("\u{FF61}", "\u{1F600}"))
+    io.print_int(order.compare_strings("same", "sa" ++ "me"))
+}

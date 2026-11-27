@@ -526,7 +526,8 @@
    note: sort.by is inlined: sort.by: lowering: a bound variable applied to 2 arguments: #9.1(#4.0(#0.2), #4.0(#0.1))
    note: gen-main: 67 product access(es) flattened
    note: gen-main: 230 of 230 integer operations bounded; 29 of 33 loop(s) proven terminating
-   note: 6 definition(s) kept as functions, 4 inlined by their contracts
+   note: 7 definition(s) kept as functions, 4 inlined by their contracts
+   note: order/lex.compare (kept): 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: os/host.readinto (kept): 3 of 3 integer operations bounded; 0 of 1 loop(s) proven terminating
    note: os/host.put (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: os/host.repair (kept): 35 of 35 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -1750,6 +1751,19 @@
 == gauntlet/differential/cases/len-bounded.oro js emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/len-bounded.oro java emitted 0bbaf25db544b99a42378c4b68796585de5a4f42e59064c58ed5b9a5774766ad
 == gauntlet/differential/cases/len-bounded.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
+== gauntlet/differential/cases/lexorder.oro go emitted 80b70ad92035e720ec4889ee6592cf6dd41feae96153bfb724f9eec4c92af4f5
+   note: gen-run: 20 of 20 integer operations bounded; 3 of 3 loop(s) proven terminating
+   note: gen-run: 3 division(s) became a shift or a mask
+== gauntlet/differential/cases/lexorder.oro js emitted 9b730cf716b80150e78f634ea920be94449a406017d5354853b75e504e12be2c
+   note: gen-run: 20 of 20 integer operations bounded; 3 of 3 loop(s) proven terminating
+   note: gen-run: 3 division(s) became a shift or a mask
+== gauntlet/differential/cases/lexorder.oro java emitted 8c770bb0571c1d2e876f7e8ccd8fccdda3a85257b362126f4d9bc8b5ef628b48
+   note: gen-run: 20 of 20 integer operations bounded; 3 of 3 loop(s) proven terminating
+   note: gen-run: 3 division(s) became a shift or a mask
+== gauntlet/differential/cases/lexorder.oro windows emitted 69243ee9262030eb0007e505057b5455e75756bffc6fbccf8c05c10709050728
+   note: gen-run: 21 of 21 integer operations bounded; 4 of 4 loop(s) proven terminating
+   note: 1 definition(s) kept as functions, 1 inlined by their contracts
+   note: word (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
 == gauntlet/differential/cases/limb-subdiv.oro go emitted 9ab115e7e8271ab3779b2e0c6490d7f51c5b2e0bdf9e87e9f450dd04ee760678
    note: gen-run: 14 of 15 integer operations bounded; 4 of 4 loop(s) proven terminating
    note: gen-run: 4 division(s) became a shift or a mask
@@ -2132,6 +2146,46 @@
 == lib/order.oro js emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == lib/order.oro java emitted 4883b02e4512e2a5b4795d5fbeb6b7f4a21003757b3c5b7a65b86151a09e86d9
 == lib/order.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
+== lib/order/go.oro go refused
+   gen: lib\order\go.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== lib/order/go.oro js refused
+   gen: lib\order\js.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== lib/order/go.oro java refused
+   gen: lib\order\java.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== lib/order/go.oro windows refused
+   gen: lib\order\windows.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== lib/order/java.oro go refused
+   gen: lib\order\go.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== lib/order/java.oro js refused
+   gen: lib\order\js.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== lib/order/java.oro java refused
+   gen: lib\order\java.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== lib/order/java.oro windows refused
+   gen: lib\order\windows.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== lib/order/js.oro go refused
+   gen: lib\order\go.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== lib/order/js.oro js refused
+   gen: lib\order\js.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== lib/order/js.oro java refused
+   gen: lib\order\java.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== lib/order/js.oro windows refused
+   gen: lib\order\windows.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== lib/order/lex.oro go refused
+   gen: lib\order\go.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== lib/order/lex.oro js refused
+   gen: lib\order\js.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== lib/order/lex.oro java refused
+   gen: lib\order\java.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== lib/order/lex.oro windows refused
+   gen: lib\order\windows.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== lib/order/windows.oro go refused
+   gen: lib\order\go.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== lib/order/windows.oro js refused
+   gen: lib\order\js.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== lib/order/windows.oro java refused
+   gen: lib\order\java.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
+== lib/order/windows.oro windows refused
+   gen: lib\order\windows.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
 == lib/os.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == lib/os.oro js emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == lib/os.oro java emitted 113520fdc630d7533f2dc37b0c1bd77e81b95d1aee78fc9e2ab38cfb2cacebc5

@@ -229,9 +229,12 @@ module go {
     // V, THE VALID UTF-8 (ADR 0112, strings.md §11): Table 3-7's automaton, which
     // Go's utf8.Valid runs. Found by spelling, as the next one is.
     fn utf8_valid(b ∈ Array(0..255)) (Bool) pure { host expr "utf8.Valid(${b})" import "unicode/utf8" }
-    // ι_V : V ↪ Σ*, Σ*'s UTF-8 inverted on V. Go's string is UTF-8, so the
+    // e : Σ* → V, Σ*'s UTF-8 (ADR 0187): an injective, monotone monoid
+    // homomorphism onto V. Go's string is its UTF-8, so the bytes are a copy.
+    fn utf8_encode(s ∈ String) (r ∈ Array(0..255)) pure ensure utf8_valid(r) { host expr "[]byte(${s})" }
+    // d = e⁻¹ : V → Σ*, Σ*'s UTF-8 inverted on V. Go's string is UTF-8, so the
     // conversion of the bytes is exact: one copy.
-    fn utf8_text(b ∈ Array(0..255)) (String) pure where utf8_valid(b) { host expr "string(${b})" }
+    fn utf8_decode(b ∈ Array(0..255)) (String) pure where utf8_valid(b) { host expr "string(${b})" }
     // ι : (B₇)* ↪ Σ*, ASCII's inclusion (ADR 0095, strings.md §10): the word
     // b[lo, lo+n) of scalars below 128 as text. UTF-8 is the identity there, so
     // Go's conversion of the bytes is exact: one copy.

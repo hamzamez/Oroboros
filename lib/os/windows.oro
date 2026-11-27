@@ -329,10 +329,10 @@ provides win32 os/host {
     // The repair's guard is false only for a wrong repair.
     fn text_of(b ∈ Array(0..255)) (String) {
         if utf8_valid(b) {
-            utf8_text(b)
+            utf8_decode(b)
         } else {
             r = repair(b)
-            if utf8_valid(r) { utf8_text(r) } else { abandon("os.text_of: the repair left an ill-formed subpart") }
+            if utf8_valid(r) { utf8_decode(r) } else { abandon("os.text_of: the repair left an ill-formed subpart") }
         }
     }
 

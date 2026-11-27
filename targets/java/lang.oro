@@ -86,8 +86,13 @@ module java {
     fn utf8_valid(b ∈ Array(0..255)) (Bool) pure {
         host expr "((java.util.function.Predicate<byte[]>) ($oroA) -> { try { java.nio.charset.StandardCharsets.UTF_8.newDecoder().onMalformedInput(java.nio.charset.CodingErrorAction.REPORT).onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT).decode(java.nio.ByteBuffer.wrap($oroA)); return true; } catch (java.nio.charset.CharacterCodingException $oroE) { return false; } }).test(${b})"
     }
-    // ι_V : V ↪ Σ*: the decode, exact on V, one copy.
-    fn utf8_text(b ∈ Array(0..255)) (String) pure where utf8_valid(b) {
+    // e : Σ* → V, Σ*'s UTF-8 (ADR 0187): exact, a String holding no lone
+    // surrogate, which getBytes would replace. A byte[], a byte table's here.
+    fn utf8_encode(s ∈ String) (r ∈ Array(0..255)) pure ensure utf8_valid(r) {
+        host expr "${s}.getBytes(java.nio.charset.StandardCharsets.UTF_8)"
+    }
+    // d = e⁻¹ : V → Σ*: the decode, exact on V, one copy.
+    fn utf8_decode(b ∈ Array(0..255)) (String) pure where utf8_valid(b) {
         host expr "new String(${b}, java.nio.charset.StandardCharsets.UTF_8)"
     }
     // ι : (B₇)* ↪ Σ*, ASCII's inclusion (ADR 0095, strings.md §10): the word

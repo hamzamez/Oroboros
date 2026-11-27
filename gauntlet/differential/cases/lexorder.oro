@@ -1,0 +1,38 @@
+// THE ORDER ON STRINGS AND TABLES (ADR 0187): lib/order's compare_strings, the
+// tables' lexicographic order pulled back along UTF-8, each target's cell; and
+// compare on tables, a rule among them, in the language. Each input n compares
+// word n with word 3n + 1 mod 10, ｡ (U+FF61) and 😀 (U+1F600) among them, where
+// UTF-16's order (JavaScript's `<`, the JVM's compareTo) is not Σ*'s; their
+// UTF-8 bytes by the tables' order, which must agree; two tables; and a rule
+// against a table. Each answer in −1..1 is a base-3 digit. The expected values
+// are Python's, whose strings are ordered by code point.
+//
+// opaque
+// inputs: 0 1 2 3 4 5 6 7 8 9
+// expect: 27 17 45 18 44 18 53 26 45 8
+use order
+
+fn word(k ∈ 0..9) {
+    case {
+        k == 0 -> "\u{FF61}"
+        k == 1 -> "\u{1F600}"
+        k == 2 -> "apple"
+        k == 3 -> "apricot"
+        k == 4 -> "caf\u{E9}"
+        k == 5 -> "cafe"
+        k == 6 -> "pea"
+        k == 7 -> "pear"
+        k == 8 -> ""
+        else -> "Zebra"
+    }
+}
+
+export fn run(n ∈ 0..9) (Int) {
+    s = word(n)
+    t = word((n * 3 + 1) % 10)
+    c1 = order.compare_strings(s, t)
+    c2 = order.compare(utf8_encode(s), utf8_encode(t))
+    c3 = order.compare(array { n % 4, 2, n % 3 }, array { n % 2, 2, 1 })
+    c4 = order.compare(array { k * n : k ∈ 0..3 }, array { 0, n, 2 * n, 3 * n + n % 2 })
+    (c1 + 1) + 3 * (c2 + 1) + 9 * (c3 + 1) + 27 * (c4 + 1)
+}

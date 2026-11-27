@@ -812,7 +812,7 @@ was the table at the top of this chapter.
 
 ---
 
-## 10.10 From bytes to text
+## 10.10 From bytes to text, and back
 
 Text arrives from outside as bytes: a file, a network connection, a keyboard. Two operations
 turn bytes into a `String`. Both take a list of numbers written `array { … }`, which is
@@ -823,11 +823,11 @@ chapter 14's subject; here it is only a way to write some bytes down.
 use io
 
 export fn main() {
-    io.print_line(utf8_text(array { 0x41 }))
-    io.print_line(utf8_text(array { 0xC3, 0xA9 }))
-    io.print_line(utf8_text(array { 0xE6, 0x97, 0xA5 }))
-    io.print_line(utf8_text(array { 0xF0, 0x9F, 0x99, 0x82 }))
-    io.print_line(utf8_text(array { 0x63, 0x61, 0x66, 0xC3, 0xA9 }))
+    io.print_line(utf8_decode(array { 0x41 }))
+    io.print_line(utf8_decode(array { 0xC3, 0xA9 }))
+    io.print_line(utf8_decode(array { 0xE6, 0x97, 0xA5 }))
+    io.print_line(utf8_decode(array { 0xF0, 0x9F, 0x99, 0x82 }))
+    io.print_line(utf8_decode(array { 0x63, 0x61, 0x66, 0xC3, 0xA9 }))
     io.print_line(ascii(array { 72, 105, 33 }, 0, 3))
 }
 ```
@@ -842,7 +842,7 @@ café
 Hi!
 ```
 
-**`utf8_text(bytes)`** is the string those bytes encode in UTF-8. One byte for `A`, two for
+**`utf8_decode(bytes)`** is the string those bytes encode in UTF-8. One byte for `A`, two for
 `é`, three for `日`, four for the smile: 9.8's table, run forwards. Work the second one by
 hand. C3 is `11000011` and A9 is `10101001`; the table's second row says keep the last five
 bits of the first and the last six of the second: `00011` and `101001`, together `11101001`,
@@ -892,11 +892,101 @@ export fn main() {
    character, so not text.
 6. `FF`: no UTF-8 sequence contains this byte at all.
 
-`utf8_text` requires valid bytes, as `string_of` requires a character's number. For the
+`utf8_decode` requires valid bytes, as `string_of` requires a character's number. For the
 literals above the compiler checked while compiling. For bytes read at run time, the program
 tests `utf8_valid` first, and the test is the proof. So a `String` is always well-formed, on
 every target, however it was made. Go's `string` does not promise that, and neither do
 Java's or JavaScript's, which can hold half of a surrogate pair.
+
+The other direction is **`utf8_encode(s)`**, a string's UTF-8 bytes:
+
+<!-- file docs/book/code/text/back.oro -->
+```go
+use io
+
+fn yes(b ∈ Bool) (String) { if b { "T" } else { "F" } }
+
+export fn main() {
+    b = utf8_encode("café")
+    io.print_int(len(b))
+    io.print_int(b[3])
+    io.print_int(b[4])
+    io.print_line(yes(utf8_decode(b) == "café"))
+}
+```
+
+<!-- run go docs/book/code/text/back.oro -->
+```
+5
+195
+169
+T
+```
+
+Five bytes: `c`, `a`, `f`, and é's two, 0xC3 and 0xA9. The two names say the encoding, the
+direction, and that they undo each other:
+
+- `utf8_decode(utf8_encode(s)) == s` for every string `s`.
+- `utf8_encode(utf8_decode(b)) == b` for every `b` with `utf8_valid(b)`.
+
+The valid byte sequences and the strings are two descriptions of one thing: each sequence
+reads as exactly one string, and each string writes as exactly one sequence. Mathematics
+calls that an *isomorphism*. It respects joining as well, `utf8_encode(a ++ b)` being the
+bytes of `a` followed by the bytes of `b`. So `len(utf8_encode(s))` is a length with one
+answer on every host: the length *in UTF-8 bytes*, which names its encoding, where §10.9's
+"length" did not.
+
+### Which string comes first
+
+`order.compare_strings(s, t)`, from the library's `order` module, is −1 when `s` comes
+first, 0 when they are equal, and 1 when `t` does. Characters are compared by their
+Unicode number, the first one that differs decides, and a prefix comes first:
+
+<!-- file docs/book/code/text/before.oro -->
+```go
+use io
+use order
+
+export fn main() {
+    io.print_int(order.compare_strings("apple", "apricot"))
+    io.print_int(order.compare_strings("pear", "pea"))
+    io.print_int(order.compare_strings("Zebra", "apple"))
+    io.print_int(order.compare_strings("\u{FF61}", "\u{1F600}"))
+    io.print_int(order.compare_strings("same", "sa" ++ "me"))
+}
+```
+
+<!-- run go docs/book/code/text/before.oro -->
+```
+-1
+1
+-1
+-1
+0
+```
+
+<!-- run js docs/book/code/text/before.oro -->
+```
+-1
+1
+-1
+-1
+0
+```
+
+`Zebra` comes before `apple` because `Z` is 90 and `a` is 97. That is the characters'
+order, not a dictionary's, which depends on the language a reader speaks.
+
+The fourth line is where the hosts disagree. ｡ is 65377 and 😀 is 128512, so ｡ comes first.
+JavaScript's `<` and Java's `compareTo` say the opposite: they compare UTF-16 units, and 😀 is
+stored as two units of which the first, 0xD83D, is below 0xFF61. UTF-8 does not have that
+problem. A character's first byte grows with its number, and a longer encoding's first byte
+is larger than any shorter one's. So comparing two strings' UTF-8 bytes in order *is*
+comparing their characters, and that is what `compare_strings` means:
+`order.compare(utf8_encode(s), utf8_encode(t))`, the order on tables of chapter 14. Each
+host computes that meaning its fastest correct way. Go compares its bytes directly, since
+its strings already are UTF-8. On JavaScript and Java a short correction is applied to their
+own comparison where a pair of units is met.
 
 ---
 
@@ -1177,8 +1267,13 @@ far from where it was made.
   handled as bytes and made a `String` at the end.
 - **`==` on strings is**: the same characters in the same order, each host's own comparison,
   since every host's encoding is one-to-one. Two strings that only look alike are different.
-- **`utf8_text(bytes)` and `ascii(bytes, start, count)`** make a `String` from bytes;
+- **`utf8_decode(bytes)` and `ascii(bytes, start, count)`** make a `String` from bytes;
   `utf8_valid(bytes)` says whether bytes are well-formed. A `String` is always well-formed.
+- **`utf8_encode(s)`** is a string's UTF-8 bytes, and `utf8_decode` undoes it: the two are an
+  isomorphism between strings and valid byte sequences.
+- **`order.compare_strings(s, t)`** orders strings by their characters' numbers, the first
+  difference deciding and a prefix first: the order of their UTF-8 bytes, the same on every
+  host, where JavaScript's and Java's own comparisons are not.
 - **`nulfree(s)`** says `s` has no character 0, and `nulfree(a ++ b)` is `nulfree(a) &&
   nulfree(b)`: a property proven piece by piece. **`nonempty(s)`** says it has a character, and
   `nonempty(a ++ b)` is `nonempty(a) || nonempty(b)`.

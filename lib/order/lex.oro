@@ -1,0 +1,23 @@
+// order/lex: the lexicographic order on tables of integers, κ on ℤ*
+// (order-research §1, ADR 0187), written in the language.
+//
+//   κ(ε, ε) = 0,  κ(ε, b·t) = −1,  κ(a·s, ε) = 1,
+//   κ(a·s, b·t) = κ_ℤ(a, b) where that is not 0, and κ(s, t) where it is.
+//
+// κ is a total order, its zero ADR 0186's diagonal: compare(a, b) == 0 exactly
+// when a == b. Those laws are a lemma of this definition, owed until the logic
+// proves by induction (stage 5). A rule is compared as it is read, so comparing
+// two rules builds no table.
+//
+// The clauses in this order cost one comparison per equal position: a's end,
+// then b's, then `==`, and `<` only where the elements differ.
+
+pub fn compare(a ∈ Array(Int), b ∈ Array(Int)) (-1..1) {
+    loop i = 0 {
+        i >= len(a) -> if i >= len(b) { 0 } else { -1 }
+        i >= len(b) -> 1
+        a[i] == b[i] -> again(i + 1)
+        a[i] < b[i] -> -1
+        else -> 1
+    }
+}

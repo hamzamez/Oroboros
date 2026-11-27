@@ -98,7 +98,7 @@ this section once predicted. Three things it took:
   each name's sum built once at its tail, as a retraction builds it;
 - an out-parameter is a cell (ADR 0048), an `alloca` on LLVM;
 - `text_of` is ι_V ∘ r: the maximal-subpart repair written in J, then the
-  inclusion of the valid UTF-8, `utf8_text`, behind its guard `utf8_valid`, two
+  inclusion of the valid UTF-8, `utf8_decode`, behind its guard `utf8_valid`, two
   words of Σ_L (strings.md §11).
 
 `read-loop` and `text-of` run there. What waits: `roundtrip.oro` inlines all nine J

@@ -73,9 +73,15 @@ module js {
     fn utf8_valid(b ∈ Array(0..255)) (Bool) pure {
         host expr "(() => { try { new TextDecoder(\"utf-8\", { fatal: true }).decode(Uint8Array.from(${b})); return true; } catch (e) { return false; } })()"
     }
-    // ι_V : V ↪ Σ*: the decode, exact on V. `ignoreBOM`, because a leading
+    // e : Σ* → V, Σ*'s UTF-8 (ADR 0187): exact, a String holding no lone
+    // surrogate, which TextEncoder would replace. A Uint8Array, a byte table's
+    // representation here.
+    fn utf8_encode(s ∈ String) (r ∈ Array(0..255)) pure ensure utf8_valid(r) {
+        host expr "new TextEncoder().encode(${s})"
+    }
+    // d = e⁻¹ : V → Σ*: the decode, exact on V. `ignoreBOM`, because a leading
     // U+FEFF is a scalar of the text, which the decoder otherwise drops.
-    fn utf8_text(b ∈ Array(0..255)) (String) pure where utf8_valid(b) {
+    fn utf8_decode(b ∈ Array(0..255)) (String) pure where utf8_valid(b) {
         host expr "new TextDecoder(\"utf-8\", { ignoreBOM: true }).decode(Uint8Array.from(${b}))"
     }
 

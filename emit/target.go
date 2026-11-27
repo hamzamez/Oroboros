@@ -1529,11 +1529,13 @@ var coreNames = map[string]bool{
 	// the scalars below 128 is a submonoid of Σ*, and its words are tables of
 	// those scalars, so a renderer's digits become text at once.
 	"ascii": true,
-	// AND V, THE VALID UTF-8, with its inclusion ι_V : V ↪ Σ* (ADR 0112): V is
-	// recognized by the transition monoid of Table 3-7's automaton, and
-	// utf8-text is e⁻¹ on it, e Σ*'s UTF-8.
-	"utf8-valid": true,
-	"utf8-text":  true,
+	// AND V, THE VALID UTF-8 (ADR 0112): V is recognized by the transition
+	// monoid of Table 3-7's automaton. UTF-8 is an isomorphism of monoids
+	// Σ* ≅ V (ADR 0187): utf8-encode is e : Σ* → V, injective and monotone,
+	// and utf8-decode its inverse d = e⁻¹ : V → Σ*, partial on B*, V its domain.
+	"utf8-valid":  true,
+	"utf8-decode": true,
+	"utf8-encode": true,
 	// THE WRITE SIDE — ADR 0018. Values are immutable; mutation exists only
 	// inside `build`, whose buffer is linear and is frozen on the way out.
 	//
@@ -1756,13 +1758,23 @@ func (tg *Target) addCore() {
 			tg.Names = append(tg.Names, "utf8-valid")
 		}
 	}
-	if _, have := tg.Prims["utf8-text"]; !have {
-		if c, ok := tg.lookup("utf8-text", func() (Prim, bool) { return tg.findBySpelling("utf8-text", 1) }); ok {
-			c.Name = "utf8-text"
+	if _, have := tg.Prims["utf8-decode"]; !have {
+		if c, ok := tg.lookup("utf8-decode", func() (Prim, bool) { return tg.findBySpelling("utf8-decode", 1) }); ok {
+			c.Name = "utf8-decode"
 			c.Result = "string"
 			c.Pure = true
-			tg.Prims["utf8-text"] = c
-			tg.Names = append(tg.Names, "utf8-text")
+			tg.Prims["utf8-decode"] = c
+			tg.Names = append(tg.Names, "utf8-decode")
+		}
+	}
+	// e, the decode's inverse: total on Σ*, its image V its `ensure`
+	if _, have := tg.Prims["utf8-encode"]; !have {
+		if c, ok := tg.lookup("utf8-encode", func() (Prim, bool) { return tg.findBySpelling("utf8-encode", 1) }); ok {
+			c.Name = "utf8-encode"
+			c.Args = []string{"string"}
+			c.Pure = true
+			tg.Prims["utf8-encode"] = c
+			tg.Names = append(tg.Names, "utf8-encode")
 		}
 	}
 	if _, have := tg.Prims["ascii"]; !have {
@@ -5409,7 +5421,7 @@ func (tg *Target) statedRealizations(op string) {
 // checkRealized refuses a stated realization that names a declaration the
 // target does not have, or a name the language does not have.
 func (tg *Target) checkRealized() error {
-	known := map[string]bool{"=": true, "string-of": true, "concat": true, "nulfree": true, "nonempty": true, "ascii": true, "utf8-valid": true, "utf8-text": true, "abandon": true, "alloc": true, "release": true, "reuse": true, "discard": true, "alloc-raw": true, "reuse-raw": true, "reuse-fit": true, "reuse-fit-raw": true, "decimal": true,
+	known := map[string]bool{"=": true, "string-of": true, "concat": true, "nulfree": true, "nonempty": true, "ascii": true, "utf8-valid": true, "utf8-decode": true, "utf8-encode": true, "abandon": true, "alloc": true, "release": true, "reuse": true, "discard": true, "alloc-raw": true, "reuse-raw": true, "reuse-fit": true, "reuse-fit-raw": true, "decimal": true,
 		// the map's operations, realized as terms over the table of its cells (ADR 0120)
 		"build-map": true, "insert": true, "read": true, "keys": true, "map-len": true, "map": true}
 	for _, op := range langOps {

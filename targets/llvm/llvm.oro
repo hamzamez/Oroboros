@@ -105,7 +105,8 @@ realize discard = lang.discard
 realize string_of = lang.encode
 realize concat = lang.cat
 realize ascii = lang.ascii_of
-realize utf8_text = lang.text_v
+realize utf8_decode = lang.text_v
+realize utf8_encode = lang.bytes_of
 // RENDERING, ℤ's at every sort (ADR 0095): this term at the word's; a value
 // held as limbs is the limb library's render (ir/limbs.go).
 realize decimal = lang.render

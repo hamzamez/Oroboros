@@ -136,6 +136,10 @@ module lang {
     // the table's own storage for the string, not the NUL's, which every
     // table has: ι_V as the identity, b moved into its string, is the step
     // after this one (owed).
+    // e : Σ* → V (ADR 0187): a string is the table of its UTF-8 (ADR 0117), so e
+    // is the identity on the representation, ρ itself (str.utf8)
+    fn bytes_of(s ∈ String) (r ∈ Array(0..255)) ensure utf8_valid(r) { str.utf8(s) }
+
     fn text_v(b ∈ Array(0..255)) (String) where utf8_valid(b) {
         str.text(alloc(array { b[i] : i ∈ 0..len(b) - 1 }))
     }

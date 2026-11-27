@@ -273,7 +273,7 @@ func MaterializeHostArgs(tg *Target, t *core.Term) *core.Term {
 				host = true
 			}
 			// a language operation the target realizes by a stated term over its
-			// host's (ADR 0088, 0089; windows' utf8_text by lang.text_v): its
+			// host's (ADR 0088, 0089; windows' utf8_decode by lang.text_v): its
 			// argument reaches that term's host operations, after the decision,
 			// on the IR, so the boundary is here
 			if _, stated := tg.Realized[t.Kids[0].Name]; stated {

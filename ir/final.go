@@ -136,7 +136,25 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 	// The fixed representations: what a declaration says a value is, or what
 	// a primitive demands of an argument.
 	fixedAt := map[V]string{}
+	// ONE VALUE FIXED AT TWO WIDTHS BY A KEPT FUNCTION is two representations
+	// of it: a host's result a byte table, handed to a kept function's
+	// Array(Int), which reads it eight bytes an element. The map holds one fix,
+	// so the second had overwritten the first unseen (ADR 0187). Only a kept
+	// function's parameter reads at its own width: a language operation's
+	// `Array(Int)` is any table of integers, read at its class's width, so its
+	// fix is no width demand (os/host's put and readfile hold both).
+	var twice []string
+	progFix := map[V]bool{}
+	fixAt := func(v V, ty string, program bool) {
+		if v >= 0 && isTable(v) && declaresTable(tg, ty) {
+			if old, ok := fixedAt[v]; ok && (program || progFix[v]) && ElemBytes(tg, unbuffer(old)) != ElemBytes(tg, unbuffer(ty)) && !PlantWidthConflictUnseen {
+				twice = append(twice, fmt.Sprintf("%%%d is fixed as %s and as %s", v, old, ty))
+			}
+			progFix[v] = progFix[v] || program
+		}
+	}
 	fix := func(v V, ty string) {
+		fixAt(v, ty, false)
 		if v >= 0 && isTable(v) && declaresTable(tg, ty) {
 			fixedAt[v] = ty
 		}
@@ -239,6 +257,9 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 				}
 				for j, a := range s.Args {
 					if j < len(p.Args) {
+						if p.Program {
+							fixAt(a, p.Args[j], true)
+						}
 						fix(a, p.Args[j])
 					}
 					// A host call may write into a table it is handed. Where its
@@ -312,7 +333,7 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 		}
 		return c
 	}
-	var conflicts []string
+	conflicts := twice
 	keys := make([]V, 0, len(fixedAt))
 	for v := range fixedAt {
 		keys = append(keys, v)

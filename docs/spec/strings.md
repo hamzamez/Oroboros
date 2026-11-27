@@ -381,14 +381,20 @@ next one's range, and its transitions are Table 3-7's rows:
 | anything else | rejected |
 
 and owing k ≥ 1, a byte in [lo, hi] goes to (k − 1, 80, BF) and any other is rejected. Two words of
-Σ_L, total and pure:
+Σ_L, pure, and with the encoding they make an isomorphism of monoids Σ\* ≅ V
+([ADR 0187](../decisions/0187-utf-8-is-an-isomorphism-and-the-order-is-its-pullback.md)):
 
-    utf8_valid(b ∈ Array(0..255)) ∈ Bool           b ∈ V
-    utf8_text(b ∈ Array(0..255)) ∈ String          where utf8_valid(b)
+    utf8_valid(b ∈ Array(0..255)) ∈ Bool                         b ∈ V
+    utf8_decode(b ∈ Array(0..255)) ∈ String                      where utf8_valid(b)
+    utf8_encode(s ∈ String) ∈ Array(0..255)                      ensure utf8_valid(result)
 
-(the core's `utf8-valid` and `utf8-text`, J's spelling by σ_J.)
+(the core's `utf8-valid`, `utf8-decode` and `utf8-encode`, J's spelling by σ_J; `utf8_decode` was
+`utf8_text` until ADR 0187.) The laws: utf8_decode(utf8_encode(s)) = s for every s, and
+utf8_encode(utf8_decode(b)) = b where utf8_valid(b); e is a monoid homomorphism, injective, and
+monotone for the lexicographic orders, so Σ\*'s order is B\*'s pulled back along it (ADR 0187).
+e of a literal folds to its bytes, a homomorphism being determined on its generators.
 
-utf8_text is ι_V = e⁻¹ on V, the inverse of the representation, one copy on every target. Its
+utf8_decode is ι_V = e⁻¹ on V, the inverse of the representation, one copy on every target. Its
 obligation is decided as `nulfree`'s (§9): on an array literal by φ, its bytes run through A; on a
 table whose elements are proven in 0..127 by (B₇)* ⊆ V, since each byte below 128 takes A's start
 state to itself, so φ is the identity on (B₇)* (asciiv-2026-11-25: an element claim in Γ, content
@@ -396,12 +402,12 @@ facts, a copy or segment read from such a table, or a rule whose body is proven 
 index); and on anything else only by an identical assumption, a guard `if utf8_valid(b)` on its arm.
 `-checked` does not apply.
 
-| target | `utf8_valid` | `utf8_text` |
-|---|---|---|
-| Go | `utf8.Valid(b)` | `string(b)` |
-| JVM | a decoder with `REPORT` on malformed input | `new String(b, UTF_8)` |
-| JavaScript | `TextDecoder` with `fatal: true` | `TextDecoder`'s decode |
-| windows | A as a loop in J (`lang.utf8_valid`) | a helper copying the bytes before the NUL |
+| target | `utf8_valid` | `utf8_decode` | `utf8_encode` |
+|---|---|---|---|
+| Go | `utf8.Valid(b)` | `string(b)` | `[]byte(s)` |
+| JVM | a decoder with `REPORT` on malformed input | `new String(b, UTF_8)` | `s.getBytes(UTF_8)` |
+| JavaScript | `TextDecoder` with `fatal: true` | `TextDecoder`'s decode | `TextEncoder`'s encode |
+| windows | A as a loop in J (`lang.utf8_valid`) | a helper copying the bytes before the NUL | the identity on the representation (`lang.bytes_of`, `str.utf8`) |
 
 d, the maximal-subpart decode B\* → Σ\* (§8, ADR 0030), is ι_V ∘ r for the repair r : B\* → V that
 replaces each maximal ill-formed subpart by EF BF BD. On windows, where Σ\* is held as its UTF-8,

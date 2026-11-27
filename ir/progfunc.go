@@ -562,6 +562,22 @@ func CheckCallSets(tg *emit.Target, f *Func) error {
 					}
 					continue
 				}
+				// A TABLE's representation is its parameter's: a kept function reads
+				// its table at the parameter's element width, so an argument the
+				// program holds at another (a string's bytes, Array(0..255), at an
+				// Array(Int)) is no call the function can take, and P4 inlines it
+				// (ADR 0102, 0187)
+				// Only that direction is the call's: a table typed the word before
+				// Theorem D′ (a buffer lent to os/host's readinto) is settled by the
+				// parameter that fixes its class, and a true conflict there is the
+				// class's to refuse (final.go's fix)
+				if at := unbuffer(f.Types[a]); ElemOf(tg, at) != "" && ElemOf(tg, unbuffer(p.Args[j])) != "" &&
+					ElemBytes(tg, at) == 1 && ElemBytes(tg, unbuffer(p.Args[j])) == 8 && !PlantWidthAtKeptCall {
+					err = &CallSetError{s.Name, fmt.Sprintf("argument %d of %s is held %d bytes an element and its parameter %d "+
+						"(ADR 0187: a program function reads its tables at its parameters' widths)", j+1, s.Name,
+						ElemBytes(tg, at), ElemBytes(tg, unbuffer(p.Args[j])))}
+					return
+				}
 				// A TABLE's elements in its parameter's element range
 				lo, hi, ok := setEndsExact(tg, ElemOf(tg, unbuffer(p.Args[j])))
 				if !ok {
@@ -582,3 +598,11 @@ func CheckCallSets(tg *emit.Target, f *Func) error {
 // before gauntlet-2026-11-16's harness: a second fixed representation in its
 // class, so W5 refuses examples/big's fib on windows again.
 var PlantNumeralResultInt bool
+
+// PlantWidthAtKeptCall lets a table held at one width reach a kept function's
+// parameter of another, and the function reads it at its own.
+var PlantWidthAtKeptCall bool
+
+// PlantWidthConflictUnseen compares a class's fixed representations by host type
+// alone, which on LLVM is `ptr` for every table.
+var PlantWidthConflictUnseen bool

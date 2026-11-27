@@ -169,7 +169,7 @@ The measurement: `gauntlet/surface/words.py`'s count with the words added since 
 | word | rule | what it denotes | what already denotes it | uses (files) |
 |---|---|---|---|---:|
 | `over a` (ADR 0172) | R1 | a callback's parameters are elements of a, and its calls at most len(a) | j.md §2.4's arrow as a binder's set in a telescope (ADR 0062 item 2, ADR 0066 item 4): `f ∈ fn(x ∈ elems(a)) () ordered calls 0..len(a)`. Missing from what is built: `elems(a)` and `calls K` with K a term over earlier binders. The ordering and pairing `over` also said no analysis reads | 6 |
-| `ascii(b, lo, n)` (ADR 0095) | R2 | ι : (B₇)* ↪ Σ*, a byte table in 0..127 as text | `utf8_text` (ADR 0112), ι_V : V ↪ Σ*. UTF-8's automaton sends every byte below 128 from the start state to itself, so its transition-monoid homomorphism φ is the identity on (B₇)*, so (B₇)* ⊆ V and ι_V restricted to it is ι. One meaning, ι_V; where the elements are proven in 0..127 the realization is the ASCII one, chosen by the facts. Missing: `utf8_valid` decided from an element set (today a literal by φ, else a guard), and `utf8_text` on a segment | 6 |
+| `ascii(b, lo, n)` (ADR 0095) | R2 | ι : (B₇)* ↪ Σ*, a byte table in 0..127 as text | `utf8_decode` (ADR 0112), ι_V : V ↪ Σ*. UTF-8's automaton sends every byte below 128 from the start state to itself, so its transition-monoid homomorphism φ is the identity on (B₇)*, so (B₇)* ⊆ V and ι_V restricted to it is ι. One meaning, ι_V; where the elements are proven in 0..127 the realization is the ASCII one, chosen by the facts. Missing: `utf8_valid` decided from an element set (today a literal by φ, else a guard), and `utf8_decode` on a segment | 6 |
 | `set N = S`, an alias | R1 | a name for a set, unfolded where used | a value binding, `N = S`: a set is a static value (ADR 0063), bound as `cap = 65536` binds an integer. Today a definition naming a set is refused at a header (*a program cannot yet name its own set*, typevalues.md §1), and `set N = S` is a second mechanism standing in for it. Both are typevalues.md §10's step 2 | — |
 | `set P(S) = …`, proposed for `Preorder` (never added) | R1 | a set taking a set | a definition over sets, `fn Preorder(S) { set { c ∈ … : φ } }` (ADR 0066), its `pub` the module rule's, so it crosses modules where `pub set` is refused. A variant, `set R(T, E) = 'ok(T) ∪ 'err(E)`, stays: it introduces tags, a former of its own | — |
 | `ghost`, proposed for the merge's runs (never added) | R1 | a value only the logic reads, erased | a usage: a binder with no use in ε's image is dead after ε (abstract.md's 𝒰). No keyword needed for non-interference, which holds by construction. Missing: dead-buffer elimination (probed: an unread buffer keeps its `make` and a store per iteration on Go) | — |
@@ -189,7 +189,7 @@ The measurement: `gauntlet/surface/words.py`'s count with the words added since 
 | `nulfree`, `nonempty` | the kernels of two homomorphisms Σ* → (𝔹, ∨): strings have no length in the core (length means three things, strings.md §2), so neither is `len(s) > 0`; each is the portable statement of its predicate |
 | `string_of` | the free monoid's generator, a scalar to a one-scalar string; not a rendering |
 | `decimal` | ℤ's rendering, the one (ADR 0147) |
-| `utf8_text`, `utf8_valid` | ι_V and V's predicate, V = φ⁻¹(F): the inclusion bytes have into text, and its domain |
+| `utf8_decode`, `utf8_valid` | ι_V and V's predicate, V = φ⁻¹(F): the inclusion bytes have into text, and its domain |
 | `ignore` | !_A : A → 1, the discard a relevant type's weakening needs (ADR 0043) |
 | `zero(T)` | a set's chosen element, a function over sets (data.md §4.6), as Q3's `Preorder(S)` is |
 | `record`, `with`, `.l` | the product's former, the lens's put, its get (ADR 0128): `r with { l : e }` is a term over the former and the projections, but a path's override is the lens law's, decided whole |
@@ -215,13 +215,13 @@ The measurement: `gauntlet/surface/words.py`'s count with the words added since 
 
 1. **`over`**: a reversal ADR to j.md §2.4's arrow, with `elems(a)` and `calls K` over a term built;
    the analysis it fed unchanged. *Built 2026-11-25 (ADR 0175)*.
-2. **`ascii`**: folded into `utf8_text`, once `utf8_valid` is decided from an element set (φ is the
+2. **`ascii`**: folded into `utf8_decode`, once `utf8_valid` is decided from an element set (φ is the
    identity on (B₇)*), the ASCII realization chosen by the facts. *Half built 2026-11-25*
    ([asciiv](../gauntlet/results/asciiv-2026-11-25.md)): `utf8_valid` is decided from an element
-   set, so `utf8_text` takes every table `ascii` did. The word stays until two more are built: a
-   host's table parameter taking a narrower element set (`b ∈ Array(0..127)` at `utf8_text`'s
+   set, so `utf8_decode` takes every table `ascii` did. The word stays until two more are built: a
+   host's table parameter taking a narrower element set (`b ∈ Array(0..127)` at `utf8_decode`'s
    `Array(0..255)`, refused by the type checker today), and a segment handed to a pure host as a view
-   (ADR 0074 at a host), without which `utf8_text(b[lo:hi])` copies where `ascii(b, lo, n)` does not,
+   (ADR 0074 at a host), without which `utf8_decode(b[lo:hi])` copies where `ascii(b, lo, n)` does not,
    windows' `print_int` among its callers.
 3. **`set N = S` and the parameterized sets**: one mechanism, a definition over sets, with
    typevalues.md §10's step 2; the variant former kept. *Decided 2026-11-25*: step 2 is the algebra of

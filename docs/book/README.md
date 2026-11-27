@@ -427,7 +427,7 @@ Chapter 10, Text (2026-11-16), found five, none fixed, each avoided in the chapt
 50. **`s[0]` on a string bound in a block is refused in the lowering's words**: with
     `s = "abc"`, *lowering: an application of "abc"*. On a `String` parameter it is item 1's
     message.
-51. **Messages.** `++` is named `concat` (*in argument 2 of concat*). `utf8_text` of bytes that
+51. **Messages.** `++` is named `concat` (*in argument 2 of concat*). `utf8_decode` of bytes that
     are not valid says *requires utf8_valid(`array`(230, 151)), which is outside the decided
     fragment*, where the literal was decided and is false. `ascii(array { 72, 200 }, 0, 2)`:
     *a literal table's element 200 lies outside its declared element 0..127, which decides at a

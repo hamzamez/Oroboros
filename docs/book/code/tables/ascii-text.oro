@@ -2,6 +2,6 @@ use io
 
 export fn main() {
     text = array { 104, 101, 108, 108, 111 }
-    io.print_line(utf8_text(text[1:4]))
-    io.print_line(utf8_text(array { 97 + k : k ∈ 0..5 }))
+    io.print_line(utf8_decode(text[1:4]))
+    io.print_line(utf8_decode(array { 97 + k : k ∈ 0..5 }))
 }

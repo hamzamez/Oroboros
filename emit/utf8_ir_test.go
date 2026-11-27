@@ -14,7 +14,7 @@ import (
 // the literals are the ill-formed cases text-of.oro decodes (an overlong, an
 // encoded surrogate, a truncated sequence, a byte past F4).
 func TestValidUTF8IsRecognizedByItsMonoid(t *testing.T) {
-	const g = "fn g(b ∈ Array(0..255)) (String) where utf8_valid(b) { utf8_text(b) }\n"
+	const g = "fn g(b ∈ Array(0..255)) (String) where utf8_valid(b) { utf8_decode(b) }\n"
 	accepted := map[string]string{
 		"ASCII":               `export fn h() (String) { g(array { 104, 105 }) }`,
 		"a three-byte scalar": `export fn h() (String) { g(array { 230, 151, 165 }) }`,

@@ -154,9 +154,14 @@ square-and-multiply with each product bounded by the lemma |x^k| ≤ max(1, |x�
 reducer (a sum's through its injective section, the zero in every unselected slot, JavaScript's
 absent payload made it), a rule's pointwise, the rest the host's equality where its representation
 is injective and `lib/eq.oro`'s term where not (LLVM's map, JavaScript's tables); a function's
-refused, Rice's; then the order on strings, freq's `wcmp` a pullback of it (ADR 0181 item 3), its
-note written ([order-research.md](docs/order-research.md): the order needs a monotone encoding, UTF-8
-is and UTF-16 is not, measured; freq's laws three ground instances of κ's), decisions 1–4 for hamza; 6.
+refused, Rice's; ~~the order on strings~~ done (ADR 0187, [order](gauntlet/results/order-2026-11-27.md),
+[order-research.md](docs/order-research.md)): UTF-8 an isomorphism Σ* ≅ V named `utf8_encode` and
+`utf8_decode` (`utf8_text` renamed), the order on strings its pullback, the tables' lexicographic
+`order.compare` in the language (`lib/order`, faster than Go's `slices.Compare`), `compare_strings`
+a cell per host where measured faster and agreeing (Go's `strings.Compare`; a code-point term where
+UTF-16's order is not Σ*'s), freq's `wcmp` κ of two rules, its text unchanged; a kept function given
+a rule or a table at another width inlined (P4), a value fixed at two widths refused (Theorem D′);
+`order/lex`'s laws a lemma owed until stage 5; 6.
 chapters 5–7 up to date, every limit the book states citing its decision; 7. the run table, binary
 search, the plan in force's items 5 and 6. **The plan before it**, assessment-2026-11-24b §5, done. **How the next item is chosen** (hamza, 2026-11-24: "I suggest the plan to continue,
 the not built and the items of the plan. choosing the easiest to do, or what the algebra points to, or
@@ -600,7 +605,9 @@ invariant assumed at its loop's head, so the 12 programs that leaned on the misr
 Go's `os/wc`) are proven by their stated invariants.
 
 **Owed from finished steps** (each named in its result document):
-- eq (ADR 0186): the order on strings with freq's `wcmp` (item 5's second half); an option read
+- order (ADR 0187): `order/lex`'s laws, a lemma owed until stage 5, and freq's sort law after it; the
+  JVM's string cell on ASCII (140 ns where the language's form is 39);
+- eq (ADR 0186): an option read
   inside its map buffer's own scope is no product an eliminator takes apart (`case` too, HEAD's); the
   conformance suite run by nothing in `cmd/check`; tables and maps of tables, Δ of Δ;
 - powers (ADR 0185): a one-sided constant `where` (n ≥ 0, a shift's count) read by the IR as a
@@ -790,9 +797,9 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
-- **Provability**: **14,493 of 14,545** integer operations proven inside their target's word, the 52 left
+- **Provability**: **14,575 of 14,627** integer operations proven inside their target's word, the 52 left
   meant to be refused (`examples/int/`, `kara`) or in a case whose `run` takes an unbounded parameter
-  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,922 of 2,225** loops proven to
+  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,936 of 2,239** loops proven to
   terminate (size-change termination; of the 303 left, two are `pe`'s on windows, which compiles there since ADR 0176, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 38 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21, shortcircuit-win's since disjuncts-2026-11-27), among
   them `wc`'s and `wc-nested`'s read loops and fourteen windows `os` cell loops whose progress is a
   count the host returns; 250 are Stein's and popcount's loops over numerals (stein's two on JavaScript proven since pairsel-2026-11-21), whose measures, a
@@ -1246,6 +1253,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A fragment is its package's: `provides T M` is read only from a file in M's package (the path's first segment) under its root, judged on its path and header lines before any parse; the nearest root with a fragment of a package owns it (▷); a misplaced fragment is named where its module is unbound | [0184](docs/decisions/0184-a-fragment-is-its-packages.md) |
 | The power is the monoid homomorphism n ↦ xⁿ of (ℕ, +) into (ℤ, ·), `where n >= 0`, the language's on every target; one IR operation decided by its interval rule (the hull over k ∈ {c, c+1, d−1, d}), then square-and-multiply, each product carrying the lemma's bound max(1, |xⁿ|), spelled exactly, its ends its loop's thresholds | [0185](docs/decisions/0185-the-power-is-the-monoid-homomorphism-of-n-into-z.md) |
 | Equality is the diagonal Δ_S of every first-order sort, by its construction: a product's componentwise in the reducer, a sum's through its injective section (the zero in every unselected slot, on every producer), a rule's pointwise; Bool, String, tables and maps by the host's equality where its representation is injective, the language's term (`lib/eq.oro`, LLVM's `lang.eq_string`) where not; a function's refused (Rice), two sorts' refused | [0186](docs/decisions/0186-equality-is-the-diagonal.md) |
+| UTF-8 is an isomorphism Σ* ≅ V, `utf8_encode` and `utf8_decode` (`utf8_text` renamed), e of a literal folded; the order on strings is the tables' pulled back along it, monotone; `lib/order`'s `compare` on tables in the language and `compare_strings` with a cell per host where measured faster and agreeing; a kept function given a rule or a table at another width inlined (P4); a value fixed at two widths two representations (Theorem D′) | [0187](docs/decisions/0187-utf-8-is-an-isomorphism-and-the-order-is-its-pullback.md) |
 
 ## Build commands
 

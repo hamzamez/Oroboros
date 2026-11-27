@@ -1887,6 +1887,8 @@ var LanguageSignature = map[string]bool{
 	"<": true, "<=": true, ">": true, ">=": true,
 	// the Boolean operations, the shifts and the Euclidean remainder (ADR 0082)
 	"&": true, "|": true, "⊕": true, "~": true, "<<": true, ">>": true, "mod": true,
+	// the power, the monoid homomorphism n ↦ xⁿ of (ℕ, +) into (ℤ, ·) (ADR 0185)
+	"^": true,
 	// the rounding and the real quotient at its root (ADR 0086, numbers.md §3)
 	RoundName: true, QuoName: true,
 	// tables, buffers and maps (tables.md, maps.md, ADR 0018)
@@ -2474,6 +2476,8 @@ var langFoldable = map[string]bool{
 	"<": true, "<=": true, ">": true, ">=": true, "=": true,
 	// ℤ's 2-adic operations, the shifts and the Euclidean remainder (ADR 0082)
 	"&": true, "|": true, "⊕": true, "<<": true, ">>": true, "mod": true,
+	// the power (ADR 0185)
+	"^": true,
 }
 
 // Evaluate decides a closed obligation by evaluation, the third route an
@@ -2590,6 +2594,29 @@ func (e *Env) foldExact(op string, a, b *Term) (*Term, bool) {
 			return nil, false
 		}
 		v.Mod(x, y)
+	// THE POWER, xⁿ for n ≥ 0 (ADR 0185): the monoid homomorphism of (ℕ, +, 0)
+	// into (ℤ, ·, 1), 0⁰ = 1. A negative exponent is an obligation, not
+	// folded; a power past 2²⁰ bits is left to the program, as a shift's is.
+	case "^":
+		if y.Sign() < 0 {
+			return nil, false
+		}
+		if x.CmpAbs(big.NewInt(1)) > 0 && (!y.IsInt64() || int64(x.BitLen())*y.Int64() > 1<<20) {
+			return nil, false
+		}
+		if !y.IsInt64() {
+			// |x| ≤ 1: 0ⁿ = 0 and 1ⁿ = 1 for n ≥ 1, and (−1)ⁿ by n's parity
+			switch {
+			case x.Sign() == 0:
+				v.SetInt64(0)
+			case x.Sign() > 0 || y.Bit(0) == 0:
+				v.SetInt64(1)
+			default:
+				v.SetInt64(-1)
+			}
+			break
+		}
+		v.Exp(x, y, nil)
 	default:
 		return nil, false
 	}

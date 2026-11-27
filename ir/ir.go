@@ -43,6 +43,7 @@ const (
 	OShl
 	OShr
 	OMod
+	OPow // xⁿ, n ≥ 0 (ADR 0185): decided, then expanded (pow.go); never printed
 	OEq
 	ONe
 	OLt
@@ -108,7 +109,7 @@ const (
 var opNames = [numOps]string{
 	OConst: "const", OGlobal: "global",
 	OAdd: "add", OSub: "sub", OMul: "mul", ONeg: "neg", ODiv: "div", ORem: "rem",
-	OAnd: "and", OOr: "or", OXor: "xor", ONot: "not", OShl: "shl", OShr: "shr", OMod: "mod",
+	OAnd: "and", OOr: "or", OXor: "xor", ONot: "not", OShl: "shl", OShr: "shr", OMod: "mod", OPow: "pow",
 	OEq: "eq", ONe: "ne", OLt: "lt", OLe: "le", OGt: "gt", OGe: "ge",
 	OCall: "call", OIndex: "index", OLen: "len", OArray: "array", OMap: "map",
 	ORead: "read", OKeys: "keys", OSet: "set", OInsert: "insert",
@@ -136,7 +137,7 @@ func OpNamed(s string) (Op, bool) {
 }
 
 // IsArith and IsCmp partition the integer operations (spec §1.2).
-func (o Op) IsArith() bool { return o >= OAdd && o <= OMod }
+func (o Op) IsArith() bool { return o >= OAdd && o <= OPow }
 
 // IsBit names the operations ADR 0082 added to the integer ones: total on ℤ
 // but for `<<`'s and `>>`'s count and `mod`'s divisor, each a declared
@@ -217,6 +218,10 @@ type Stmt struct {
 	// realization's term. In memory only: the decision counts the program's
 	// operations by them (ADR 0089), and `the` does not reach IR_P.
 	Realized, FromTerm bool
+	// Lemma marks a term's product whose bound, Type, a theorem about the
+	// term proves where the intervals cannot: a power's square-and-multiply,
+	// each product x^k with k ≤ n (pow.go). In memory only, as FromTerm.
+	Lemma bool
 	// Store is the storage of a table a build, a tabulate or an array makes,
 	// on a target that realizes the allocator by a term (ADR 0092,
 	// ir/storage.go): the value `alloc` answered, one or none. Printed

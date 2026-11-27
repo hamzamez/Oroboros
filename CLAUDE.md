@@ -143,8 +143,10 @@ repository using two library modules**~~ done (ADR 0184, [fragments](gauntlet/re
 the cause a copy of `lib/` under the program's directory, every root walked whole for fragments;
 a fragment `provides T M` is read only in M's package (its path's first segment) under its root,
 the nearer root owning a package, a misplaced one named where its module is unbound; tally's host
-module moved to `examples/tally/tallyhost/`; 4. **`^` an IR operation**, the monoid homomorphism ℕ → (ℤ, ·), `where n >= 0`, its interval
-rule; 5. **equality the diagonal**, derived for every first-order sort, refused on functions; 6.
+module moved to `examples/tally/tallyhost/`; 4. ~~**`^` an IR operation**~~ done (ADR 0185,
+[powers](gauntlet/results/powers-2026-11-27.md)): the monoid homomorphism ℕ → (ℤ, ·), `where n >= 0`
+the language's on every target, its interval rule exact on integer boxes, expanded by
+square-and-multiply with each product bounded by the lemma |x^k| ≤ max(1, |xⁿ|); 5. **equality the diagonal**, derived for every first-order sort, refused on functions; 6.
 chapters 5–7 up to date, every limit the book states citing its decision; 7. the run table, binary
 search, the plan in force's items 5 and 6. **The plan before it**, assessment-2026-11-24b §5, done. **How the next item is chosen** (hamza, 2026-11-24: "I suggest the plan to continue,
 the not built and the items of the plan. choosing the easiest to do, or what the algebra points to, or
@@ -588,6 +590,11 @@ invariant assumed at its loop's head, so the 12 programs that leaned on the misr
 Go's `os/wc`) are proven by their stated invariants.
 
 **Owed from finished steps** (each named in its result document):
+- powers (ADR 0185): a one-sided constant `where` (n ≥ 0, a shift's count) read by the IR as a
+  half-line, so a count from a literal table is decided; a definition's parameter set, proven at
+  the call, assumed for the operations inside its inlined body (`p(n ∈ 0..15)` and its `^` still
+  owing `ns[i] >= 0`); windows' fixed-limb result at a kept export through `decimal` (plain
+  products alike, `pow-big` skipped);
 - fragments (ADR 0184): the library layer read from the program's packages alone, so the walk touches
   only their folders (41 s for a program in a folder holding seven worktrees); the target is read once
   through `Library()` before the program, so it needs the layer built lazily or the `use` closure first;
@@ -770,9 +777,9 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
-- **Provability**: **14,276 of 14,328** integer operations proven inside their target's word, the 52 left
+- **Provability**: **14,473 of 14,525** integer operations proven inside their target's word, the 52 left
   meant to be refused (`examples/int/`, `kara`) or in a case whose `run` takes an unbounded parameter
-  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,856 of 2,159** loops proven to
+  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,922 of 2,225** loops proven to
   terminate (size-change termination; of the 303 left, two are `pe`'s on windows, which compiles there since ADR 0176, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 38 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21, shortcircuit-win's since disjuncts-2026-11-27), among
   them `wc`'s and `wc-nested`'s read loops and fourteen windows `os` cell loops whose progress is a
   count the host returns; 250 are Stein's and popcount's loops over numerals (stein's two on JavaScript proven since pairsel-2026-11-21), whose measures, a
@@ -1222,6 +1229,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A function parameter's set is an arrow, `c ∈ fn(u ∈ S, …) (R) pure`, its codomain the `where` sentence ∀ ū ∈ S̄ : c(ū) ∈ R; a pure arrow's parameter is a function symbol of the logic, congruence over every arity, a ∀ over its arguments instantiated at the sequent's argument terms, a let of its application a ground equation; a call owes its argument's purity (no captured cell written, no effect) | [0178](docs/decisions/0178-a-function-parameters-set-is-an-arrow-and-a-pure-one-is-a-symbol-of-the-logic.md) |
 | An arm's value is its yield; a condition c ? A : B is refined as the join of (c ∧ A) and (¬c ∧ B), α preserving joins, a disjunct empty by its form free, a guard's difference a zone entry on the arm; an arm refines again by each enclosing lossy condition (Granger's local decreasing iteration); a proven invariant's linear conjuncts assumed at its loop's head; an `ensure`'s affine term read; a proven ascription in S ∩ U converts its operand | [0183](docs/decisions/0183-a-condition-is-refined-as-the-join-of-its-disjuncts.md) |
 | A fragment is its package's: `provides T M` is read only from a file in M's package (the path's first segment) under its root, judged on its path and header lines before any parse; the nearest root with a fragment of a package owns it (▷); a misplaced fragment is named where its module is unbound | [0184](docs/decisions/0184-a-fragment-is-its-packages.md) |
+| The power is the monoid homomorphism n ↦ xⁿ of (ℕ, +) into (ℤ, ·), `where n >= 0`, the language's on every target; one IR operation decided by its interval rule (the hull over k ∈ {c, c+1, d−1, d}), then square-and-multiply, each product carrying the lemma's bound max(1, |xⁿ|), spelled exactly, its ends its loop's thresholds | [0185](docs/decisions/0185-the-power-is-the-monoid-homomorphism-of-n-into-z.md) |
 
 ## Build commands
 

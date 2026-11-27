@@ -1,0 +1,12 @@
+// THE POWER (ADR 0185): xⁿ for n ≥ 0, the monoid homomorphism of (ℕ, +) into
+// (ℤ, ·), decided as one operation (its interval rule: monotone in x for odd
+// n, the square's shape for even n) and computed by square-and-multiply in the
+// word, each product bounded by the lemma |x^k| ≤ max(1, |xⁿ|) for k ≤ n. The
+// inputs reach negative bases (odd and even exponents), 0 (0⁰ = 1) and ±1.
+// The expected values are Python's.
+//
+// inputs: -10 -3 -2 -1 0 1 2 7 10
+// expect: -10000049999329 -1605203 -8809 -1 1 17 8867 96893128487 10000050000731
+export fn run(n ∈ -10..10) (Int) {
+    n ^ 0 + 3 * n ^ 1 + 5 * n ^ 7 + n ^ 13 + 7 * n ^ 2
+}

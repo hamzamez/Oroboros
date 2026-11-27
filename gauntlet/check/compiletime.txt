@@ -669,6 +669,14 @@ gauntlet/differential/cases/pairs.oro go 109
 gauntlet/differential/cases/pairs.oro js 78
 gauntlet/differential/cases/pairs.oro java 46
 gauntlet/differential/cases/pairs.oro windows 171
+gauntlet/differential/cases/pow-big.oro go 328
+gauntlet/differential/cases/pow-big.oro js 93
+gauntlet/differential/cases/pow-big.oro java 109
+gauntlet/differential/cases/pow-big.oro windows 33203
+gauntlet/differential/cases/pow.oro go 234
+gauntlet/differential/cases/pow.oro js 109
+gauntlet/differential/cases/pow.oro java 109
+gauntlet/differential/cases/pow.oro windows 296
 gauntlet/differential/cases/prod-count.oro go 125
 gauntlet/differential/cases/prod-count.oro js 46
 gauntlet/differential/cases/prod-count.oro java 46

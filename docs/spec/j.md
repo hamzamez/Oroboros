@@ -207,7 +207,7 @@ both, and print_J writes the symbol (ADR 0065).
 The ASCII operators and punctuation:
 
 ```
-+  -  *  /  %  ^  ++          arithmetic, concatenation, constant power
++  -  *  /  %  ^  ++          arithmetic, concatenation, power (ADR 0185)
 &  |  ~  <<  >>  mod          the Boolean operations, the shifts, the Euclidean remainder (ADR 0082)
 ==  !=  <  <=  >  >=           comparison (no chains)
 &&  ||  !                      the computation's connectives
@@ -544,7 +544,7 @@ Highest first (ADR 0067 item 8):
 | level | operators | associativity |
 |---|---|---|
 | 1 | application `f(…)`, indexing `t[i]`, prime `x'`, member `a.b` | left |
-| 2 | `^` (static integers only) | right |
+| 2 | `^` | right |
 | 3 | prefix `-`, `!`, `~` | — |
 | 4 | `*` `/` `%` `<<` `>>` `&` `mod` | left |
 | 5 | `+` `-` `++` `\|` `⊕` | left |
@@ -615,7 +615,7 @@ concrete tree:
 |---|---|
 | **J1** | `again` appears only in a loop arm's tail (W3's sort, read off the grammar of §2.8). |
 | **J2** | A primed name `x'` appears only in an `ensure`, and x is an `inout` or `linear` binder of that header; and, in a host declaration's result, as `p' ∈ S`, the storage a `linear` p hands back (ADR 0070). |
-| **J3** | Both operands of `^` are static integers, the exponent non-negative; refused otherwise. |
+| **J3** | `^`'s exponent is a natural number: `x ^ n` owes `n >= 0` at the call, as a divisor owes being nonzero (ADR 0185). Both operands static, it folds. |
 | **J4** | A ⊆-binder of a computation's λ takes only a static set (Law S); a host body lies only under ⊆-λs. |
 | **J5** | A host body, an `axiom` and the model's data appear only in a target file or a fragment. |
 | **J6** | `pub` and `export` appear only on a declaration at a module's level, each at most once. |

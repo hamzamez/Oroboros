@@ -660,12 +660,19 @@ func declaresTable(tg *emit.Target, ty string) bool {
 }
 
 // eraseThe removes every `the`, renaming its result to its operand.
-func eraseThe(f *Func) {
+func eraseThe(f *Func) { eraseTheIf(f, func(*Stmt) bool { return true }) }
+
+// eraseTheKeeping is the rung's erasure: every `the` but a realized one in the
+// word (a proven power's, pow.go), which the decisions after it count where
+// the program's operation stood; the final one (eraseThe) removes it.
+func eraseTheKeeping(f *Func) { eraseTheIf(f, func(s *Stmt) bool { return !s.Realized }) }
+
+func eraseTheIf(f *Func, drop func(*Stmt) bool) {
 	ren := map[V]V{}
 	f.Walk(func(r *Region) {
 		out := r.Stmts[:0]
 		for _, s := range r.Stmts {
-			if s.Op == OThe && len(s.Res) == 1 && len(s.Args) == 1 {
+			if s.Op == OThe && len(s.Res) == 1 && len(s.Args) == 1 && drop(&s) {
 				ren[s.Res[0]] = s.Args[0]
 				continue
 			}

@@ -5104,3 +5104,20 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `examples/u128/factorials.oro go`
 - emitted text changed — `lib/num/u128.oro go`
 - compiler output changed — `lib/num/u128.oro go`
+
+## 2026-11-27 — on e8222dcb, with uncommitted changes
+
+**Reason:** ADR 0185: the power x ^ n, the monoid homomorphism of N into (Z, *), the language's on every target; the differential's pow and pow-big are new sources, no existing program changed (powers-2026-11-27)
+
+892 runs: 629 emitted, 263 refused; 14473 of 14525 integer operations bounded, 1922 of 2225 loops proven. compiler pass, differential pass, tooling pass.
+
+8 change(s):
+
+- new source — `gauntlet/differential/cases/pow-big.oro go`
+- new source — `gauntlet/differential/cases/pow-big.oro java`
+- new source — `gauntlet/differential/cases/pow-big.oro js`
+- new source — `gauntlet/differential/cases/pow-big.oro windows`
+- new source — `gauntlet/differential/cases/pow.oro go`
+- new source — `gauntlet/differential/cases/pow.oro java`
+- new source — `gauntlet/differential/cases/pow.oro js`
+- new source — `gauntlet/differential/cases/pow.oro windows`

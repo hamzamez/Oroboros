@@ -366,7 +366,7 @@ func (rd *reader) op(t *core.Term) (Stmt, error) {
 		}
 		s.Args, err = rd.values(args[1:])
 		return s, err
-	case OAdd, OSub, OMul, ONeg, ODiv, ORem, OAnd, OOr, OXor, ONot, OShl, OShr, OMod:
+	case OAdd, OSub, OMul, ONeg, ODiv, ORem, OAnd, OOr, OXor, ONot, OShl, OShr, OMod, OPow:
 		if len(args) > 0 && args[0].Kind == core.KName {
 			switch args[0].Name {
 			case "exact":

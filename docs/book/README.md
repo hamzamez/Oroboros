@@ -27,7 +27,7 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | 5 | [Choice](05-choice.md) | `Bool`, `if`, guards; a known condition keeps one branch | J; 54 blocks checked 2026-11-23 |
 | 6 | [Effects](06-effects.md) | what β may not drop, copy or move; a statement is a binding nobody reads | J; 40 blocks checked 2026-11-23 |
 | | **II. What a program computes with** | | |
-| 7 | [Integers](07-integers.md) | ℤ, a range is a set, the word, proven or refused, the double word and ℤ, the midpoint's family of bugs, above the word, a λ's header | J; 113 blocks checked 2026-11-23 |
+| 7 | [Integers](07-integers.md) | ℤ, a range is a set, the word, proven or refused, the double word and ℤ, the midpoint's family of bugs, above the word, a λ's header | J; 119 blocks checked 2026-11-27 |
 | 8 | [Bits](08-bits.md) | the bits are the integer's; wrapping is `mod 2ⁿ`; the same past the word | J; 68 blocks checked 2026-11-23 |
 | 9 | [Numbers with a point](09-numbers.md) | exact decimals; `round` the one place precision is lost; `F64` | J; 74 blocks checked 2026-11-23 |
 | 10 | [Text](10-text.md) | strings as sequences, `++`, the host's strings, bytes | J; 69 blocks checked 2026-11-23 |

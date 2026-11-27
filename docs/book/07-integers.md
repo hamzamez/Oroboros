@@ -61,10 +61,11 @@ export fn main() {
 
 - A literal is decimal, or hexadecimal after `0x`. A minus sign in front makes it negative, and
   so does one in front of a name or a parenthesis: `-n`, `-(a + b)`.
-- **`^` is a power**, as in mathematics, and it binds tighter than `*`: `2 * 3^2` is 18. It is
-  for writing constants, `2^10`, `10^6`, `2^63-1`, and both sides must be known when the program
-  is compiled. (In C and its descendants `^` is "exclusive or". That operation is `⊕` here, and
-  [chapter 8](08-bits.md) is about it.)
+- **`^` is a power**, as in mathematics, and it binds tighter than `*`: `2 * 3^2` is 18. Its
+  exponent is a natural number, and x⁰ is 1, 0⁰ included. With both sides known, `2^10`, `10^6`,
+  `2^63-1`, the compiler computes it, as here; otherwise the program does. (In C and its
+  descendants `^` is "exclusive or". That operation is `⊕` here, and [chapter 8](08-bits.md) is
+  about it.)
 - `*`, `/` and `%` bind tighter than `+` and `-`, and operators of the same strength group from
   the left: `10 - 3 - 2` is `(10 - 3) - 2`, and `100 / 10 / 5` is `(100 / 10) / 5`. That is the
   convention of school arithmetic and of nearly every language.
@@ -79,17 +80,45 @@ oro: docs/book/code/integers/no-underscore.oro.txt: line 1: "_000_000" after a s
 
 <!-- file docs/book/code/integers/no-power.oro -->
 ```go
-export fn power(n ∈ 0..10) (Int) { 2^n }
+export fn power(n ∈ -2..10) (Int) { 2^n }
 ```
 
 <!-- gen go docs/book/code/integers/no-power.oro -->
 ```
-gen: docs/book/code/integers/no-power.oro: in power: `^` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+gen: integers-power: `^` requires -n <= 0, which does not follow
 ```
 
-There is no digit separator: a million is `1000000` or `10^6`. And `^` with an exponent the
-compiler does not know is not an operation any target has; a power of a variable is a loop
-([chapter 13](README.md)).
+There is no digit separator: a million is `1000000` or `10^6`. And a power's exponent cannot be
+negative: 2⁻¹ is a half, which is no integer. The exponent is owed at the call, as a divisor's
+being nonzero is (§7.2), and `n ∈ -2..10` does not pay it. With `n ∈ 0..10` the same function
+compiles, and its result, 1 to 1024, is decided like any other operation's (§7.4):
+
+<!-- file docs/book/code/integers/power.oro -->
+```go
+export fn power(n ∈ 0..10) (1..1024) { 2^n }
+```
+
+<!-- gen go docs/book/code/integers/power.oro -->
+```
+note: integers-power: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
+…
+        if v25 {
+            v27 := (v15 * v16)
+            v26 = v27
+        } else {
+            v26 = v15
+        }
+…
+            v33 := (v16 * v16)
+…
+```
+
+No target has an integer power, so the compiler writes one: a loop over the exponent's binary
+digits that squares the base and multiplies in the squares whose digit is 1, eleven products at
+most for an exponent below 1024. A power is the one operation that turns adding into
+multiplying, x^(m + n) = x^m · x^n, and that is all the loop uses. Each product in it is a power
+of 2 no larger than the answer, so where the answer fits the machine's word, so does every
+product, which is why both are plain `*` here.
 
 ## 7.2 Division, and what is left over
 
@@ -1666,8 +1695,8 @@ say what your numbers are.
 - **An integer is an integer.** `Int` is ℤ, everywhere, an `export` included. An operation
   computes the integer it means; a value that must be held in a set it is not proven in is
   refused.
-- **Literals** are decimal or `0x` hexadecimal; `^` is a power of constants. `* / %` bind
-  tighter than `+ -`, and equal strengths group from the left.
+- **Literals** are decimal or `0x` hexadecimal; `^` is a power, its exponent a natural number.
+  `* / %` bind tighter than `+ -`, and equal strengths group from the left.
 - **`/` rounds toward zero, `%` has the sign of its left side, and `(a / b) * b + a % b` is
   `a`.** `mod` is the remainder that is never negative.
 - **A range `lo..hi` is a set**, ends included. `Int` is all integers, `Nat` those from 0,

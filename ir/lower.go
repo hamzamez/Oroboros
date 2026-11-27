@@ -990,6 +990,15 @@ func (l *lowerer) integerOp(name string, p emit.Prim, n int) (Op, Mode, bool) {
 // float call, and JavaScript's `+` declares `any` and is decided by its
 // operands (promote).
 func classify(tg *emit.Target, name string, p emit.Prim, n int, opt Options) (Op, Mode, bool) {
+	// THE POWER IS THE LANGUAGE'S ON EVERY TARGET (ADR 0185), stated or not:
+	// one operation for the decision, expanded after it (pow.go)
+	if name == emit.PowerName && n == 2 {
+		mode := MNone
+		if opt.Decided {
+			mode = MExact
+		}
+		return OPow, mode, true
+	}
 	// A TARGET THAT STATES ITS REALIZATIONS (ADR 0088, 0089) is read by the
 	// statement: a host operation is the language's operation whose stated
 	// realizations hold it, on its domain, and nothing is read off a name.

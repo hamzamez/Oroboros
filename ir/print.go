@@ -212,7 +212,7 @@ func (pr *printer) op(s *Stmt) []string {
 		return []string{"(global " + s.Name + ")"}
 	case OCall:
 		return []string{"(call " + primText(s.Name) + lead([]string{pr.vs(s.Args)}) + ")"}
-	case OAdd, OSub, OMul, ONeg, ODiv, ORem, OAnd, OOr, OXor, ONot, OShl, OShr, OMod:
+	case OAdd, OSub, OMul, ONeg, ODiv, ORem, OAnd, OOr, OXor, ONot, OShl, OShr, OMod, OPow:
 		m := ""
 		if s.Mode == MExact || s.Mode == MTrap || s.Mode == MWrap || s.Mode == MWrapPair || s.Mode == MDouble {
 			m = " " + s.Mode.String()

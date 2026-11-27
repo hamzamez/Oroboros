@@ -196,7 +196,7 @@ func entry(tg *emit.Target, name, irName string, sig *core.Sig, nf *core.Term, a
 	// FUSION (ADR 0082 item 3): a term under `mod 2ⁿ` computed wrapping,
 	// before the decision, which would count its intermediates.
 	Fuse(tg, f)
-	leg := Decide(tg, f, checked)
+	leg := DecideExpanded(tg, f, checked)
 	// A POSTCONDITION on an exported definition is an obligation: the caller
 	// is outside the program, so the body is the only evidence there is. It is
 	// decided HERE, on ℤ's facts, before any representation is chosen: a

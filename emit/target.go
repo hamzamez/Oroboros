@@ -207,6 +207,9 @@ type Target struct {
 	Name  string
 	Types map[string]string // our type name -> the target's spelling
 
+	// powerErr is the language power's declaration failing (addCore)
+	powerErr error
+
 	// Misplaced are the fragments found out of their module's package (ADR
 	// 0184), by the module they provide: not read, named where it is unbound.
 	Misplaced map[string][]string
@@ -626,6 +629,9 @@ func (tg *Target) finish(wrap func(error) error) error {
 		return wrap(err)
 	}
 	tg.addCore()
+	if tg.powerErr != nil {
+		return wrap(tg.powerErr)
+	}
 	if err := tg.checkExterns(); err != nil {
 		return wrap(err)
 	}
@@ -1819,6 +1825,13 @@ func (tg *Target) addCore() {
 			}
 		}
 	}
+	// THE POWER IS THE LANGUAGE'S (ADR 0185): xⁿ, the monoid homomorphism of
+	// (ℕ, +, 0) into (ℤ, ·, 1), defined where n ≥ 0. No host's operation is
+	// it on the integers (Go and the JVM have none, JavaScript's `**` rounds),
+	// so no target declares it, as none declares `round`: the IR decides it as
+	// one operation and expands it by square-and-multiply (ir/pow.go). Its
+	// declaration here carries the `where` every call owes.
+	tg.powerErr = tg.declareLanguagePower()
 	// ARBITRARY PRECISION, THE RUNG ABOVE THE HOST'S WORD.
 	//
 	// ADR 0019's third escape: a range declared ABOVE the portable window
@@ -2122,6 +2135,40 @@ var langOps = []struct {
 	{"<<", []string{"shl", "<<"}, "int", 2},
 	{">>", []string{"sar", ">>"}, "int", 2},
 	{"mod", []string{"emod"}, "int", 2},
+}
+
+// PowerName is the language's power, x ^ n (ADR 0185).
+const PowerName = "^"
+
+// declareLanguagePower gives the target the language's `^`, x ∈ ℤ, n ∈ ℕ,
+// read as any declaration is so its `where` is the program's obligation, with
+// no template: the IR realizes it (ir/pow.go).
+func (tg *Target) declareLanguagePower() error {
+	if _, have := tg.Prims[PowerName]; have {
+		return fmt.Errorf("a target declares `^`, the language's power (ADR 0185): a target may not declare a language construct")
+	}
+	terms, err := core.ReadTargetSource("fn `^`(x ∈ Int, n ∈ Int) (Int) pure where n >= 0 { host expr \"pow\" }", "<the language>", tg.Name)
+	if err != nil {
+		return err
+	}
+	for _, t := range terms {
+		forms := []*core.Term{t}
+		if t.Kind == core.KApp && len(t.Kids) >= 2 && t.Kids[0].Kind == core.KName && t.Kids[0].Name == "target" {
+			forms = t.Kids[2:]
+		}
+		for _, f := range forms {
+			if err := tg.declare(f, "", "<the language>"); err != nil {
+				return err
+			}
+		}
+	}
+	p, ok := tg.Prims[PowerName]
+	if !ok {
+		return fmt.Errorf("the language's `^` was not declared")
+	}
+	p.Form, p.Kind = "", "pow"
+	tg.Prims[PowerName] = p
+	return nil
 }
 
 // findOpBySpelling returns the target's own two-argument integer operator.

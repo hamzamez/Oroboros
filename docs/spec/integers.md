@@ -126,6 +126,25 @@ declares `repr 0..2^64-1 pair` (JavaScript): U is held as two digits base 2³²,
 value there, and every operation fused under `mod 2ⁿ` with 32 < n ≤ 64, is expanded into the digits' own
 operations, which the decision then proves inside the word (pairs-2026-10-28).
 
+## 0c. The power (ADR 0185)
+
+`x ^ n` for x ∈ ℤ and n ∈ ℕ is the monoid homomorphism n ↦ xⁿ of (ℕ, +, 0) into (ℤ, ·, 1):
+x⁰ = 1 (0⁰ included) and x^(m + n) = x^m · x^n. It owes `n >= 0`, a `where` the language declares
+on every target; no target declares `^` (its own `^` is the host's XOR, the language's `⊕`).
+
+- **Folded** where both operands are closed, exactly at any size (ADR 0156), but past 2²⁰ bits
+  for |x| ≥ 2, which is left to the program.
+- **Decided** as one operation: for x ∈ [a, b] and n ∈ [c, d], the hull over k ∈ {c, c + 1,
+  d − 1, d} of xᵏ's image, which is monotone in x for odd k and the square's shape for even k
+  (|x|ᵏ is monotone in k for |x| ≥ 1, and 0ᵏ ∈ {0, 1}); exact on integer boxes.
+- **Computed** by its definition, square-and-multiply over n's binary digits, expanded on the IR
+  after the decision (`ir/pow.go`), on every target. Every product is x^k with k ≤ n, so
+  |x^k| ≤ max(1, |xⁿ|) = M (**the lemma**): each product carries [−M, M], read off the
+  decision's fact for xⁿ. In the word the products are words; past it they are held exactly, their
+  size bounded; in U past S the bound is not carried, and the products are what the decision makes
+  them. Under `-checked` a product leaving the word traps, and by the lemma's contrapositive xⁿ
+  leaves it too, so no trap is spurious. The loop takes 63 digits where n < 2⁶³ is proven.
+
 ## 0. What does not change
 
 [ADR 0012](../decisions/0012-portable-integer-range.md) stands, and this specification is mostly

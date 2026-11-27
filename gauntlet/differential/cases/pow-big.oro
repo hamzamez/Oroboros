@@ -1,0 +1,22 @@
+// THE POWER PAST THE WORD (ADR 0185): xⁿ held in ℤ where the decision does not
+// prove it in the word, its square-and-multiply's products held exactly by the
+// rung, as any product past the word is (math/big, BigInt, BigInteger, and on
+// windows K(ℕ*)'s numerals). The result's set above the word is the
+// program's consent (ADR 0079), so -checked holds the products exactly, as it
+// holds any product a declared set consents to; the claim is decided at the
+// definition by the interval rule. The expected values are Python's.
+//
+// prints: string
+// skip: windows because "table allocation(s) cannot be proven to have a size"
+// (windows' own limit, not the power's: a fixed-limb result at a kept export
+// rendered by `decimal`, which plain products meet alike, powers-2026-11-27)
+// The inputs reach `calc` unknown (`// opaque`), so the powers are computed,
+// not folded; `run` renders the result, as big-bits' does.
+// opaque
+// inputs: -10 -3 -2 -1 0 1 2 7 10
+// expect: -9999999999999999999999999999999999990000000000000000000000100000000000000000000000000000000000000000 -515377520732011327602777309509581784421429219123 -1267650600209782659622016909312 -1 0 1 -1267650600209782655223970398208 -3234476509624757991344647769098997050369567363204442259431005996375035654296822253593 -9999999999999999999999999999999999989999999999999999999999900000000000000000000000000000000000000000
+export fn calc(n ∈ -10..10) (-2^340..2^340) {
+    n ^ 41 - n ^ 100 + n ^ 64
+}
+
+fn run(n) { decimal(calc(n)) }

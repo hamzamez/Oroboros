@@ -379,7 +379,7 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 				case core.KStr:
 					is(s.Res[0], "string")
 				}
-			case OAdd, OSub, OMul, ONeg, ODiv, ORem, OAnd, OOr, OXor, ONot, OShl, OShr, OMod:
+			case OAdd, OSub, OMul, ONeg, ODiv, ORem, OAnd, OOr, OXor, ONot, OShl, OShr, OMod, OPow:
 				if numberOp(s) && u.numeric(node, s.Args) {
 					is(s.Res[0], core.NumType)
 					break

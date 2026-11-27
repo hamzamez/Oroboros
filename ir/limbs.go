@@ -667,7 +667,7 @@ func CheckClaim(tg *emit.Target, all []*core.Sig) func(string, *core.Sig, *core.
 		if err != nil {
 			return err
 		}
-		Decide(tg, f, false)
+		DecideExpanded(tg, f, false)
 		_, err = SelectBig(tg, f, sig, 0, false)
 		return err
 	}
@@ -807,6 +807,9 @@ func checkResultClaim(tg *emit.Target, name string, sig *core.Sig, nf *core.Term
 		return fmt.Errorf("its declared result is a claim, decided on its body alone (ADR 0072), "+
 			"and the body cannot be lowered on its own: %v", err)
 	}
+	// the claim is about the value, which a power's interval rule bounds as
+	// one operation; nothing here chooses a representation, so it is not
+	// expanded (ADR 0185)
 	Decide(tg, f, false)
 	hint := "\n  A definition's declared result is a claim about every argument its parameters' sets " +
 		"admit (ADR 0072): narrow a parameter's set, state a `where`, or widen the result's set if " +

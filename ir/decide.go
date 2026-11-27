@@ -130,7 +130,7 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 		// equality iff |b| = 1, so its quotient leaves the word exactly at
 		// −2⁶³ / −1, which nothing decided: Go and the JVM answered −2⁶³ and x86
 		// trapped. `%` cannot leave it (|a rem b| < |b|), and is not counted.
-		arith := (s.Op == OAdd || s.Op == OSub || s.Op == OMul || s.Op == ONeg || s.Op == ODiv && !PlantQuotientFault || s.Op.IsBit()) && s.Name == ""
+		arith := (s.Op == OAdd || s.Op == OSub || s.Op == OMul || s.Op == OPow || s.Op == ONeg || s.Op == ODiv && !PlantQuotientFault || s.Op.IsBit()) && s.Name == ""
 		word := s.Op == OCall && (s.Name == "u64+" || s.Name == "u64-" || s.Name == "u64*")
 		if !arith && !word {
 			return
@@ -221,7 +221,15 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 			rep.InU = true
 		}
 		if arith && checked {
-			if prim, ok := tg.Prims[srcName(s)]; ok && prim.Checked != "" && !PlantNoCheckedForm {
+			// a term's operation has no source of its own: its checked form is
+			// the language's operation's (a power's products, pow.go)
+			name := srcName(s)
+			if _, ok := tg.Prims[name]; !ok && s.FromTerm {
+				if ln := opLanguageName(s.Op); ln != "" {
+					name = ln
+				}
+			}
+			if prim, ok := tg.Prims[name]; ok && prim.Checked != "" && !PlantNoCheckedForm {
 				s.Mode = MTrap
 				rep.Trapped++
 				return

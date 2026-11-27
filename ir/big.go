@@ -115,7 +115,7 @@ func selectBig(tg *emit.Target, f *Func, sig *core.Sig, bits int, signed, closed
 	// only a result declared `Int` made, with nothing held exactly, is met by
 	// the word: every yield fits.
 	if len(g.b) == 0 && (len(g.dem) == 0 || g.onlyResultDemands()) {
-		eraseThe(f)
+		eraseTheKeeping(f)
 		return 0, nil
 	}
 	g.uses = useCounts(f)
@@ -132,7 +132,7 @@ func selectBig(tg *emit.Target, f *Func, sig *core.Sig, bits int, signed, closed
 	if PlantClaimAtRunTime {
 		g.fitClaims()
 	}
-	eraseThe(f)
+	eraseTheKeeping(f)
 	if len(f.exactDemand) > 0 && tg.BigRepr == "host" && !PlantRungFactsForgotten {
 		g.ascribe()
 	}

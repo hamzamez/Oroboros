@@ -868,11 +868,21 @@ func (a *intervals) stmt(s *Stmt) {
 	case OSub:
 		one(fact{v: a.relate(s, a.relSub(s.Args[0], s.Args[1], subIV(args[0].v, args[1].v)))})
 	case OMul:
+		var v iv
 		if a.pl(s.Args[0]) == a.pl(s.Args[1]) && !PlantSquareBox {
-			one(fact{v: a.relate(s, sqIV(args[0].v))}) // one operand twice: its square
-			break
+			v = a.relate(s, sqIV(args[0].v)) // one operand twice: its square
+		} else {
+			v = a.relate(s, mulIV(args[0].v, args[1].v))
 		}
-		one(fact{v: a.relate(s, mulIV(args[0].v, args[1].v))})
+		// A TERM'S PRODUCT BOUNDED BY ITS LEMMA (pow.go): each of a power's
+		// products, a square among them, is x^k with k ≤ n, in the bound its
+		// expansion carries
+		if s.Lemma && s.Type != "" {
+			v = meetIV(v, a.rangeOf(s.Type))
+		}
+		one(fact{v: v})
+	case OPow:
+		one(fact{v: powIV(args[0].v, args[1].v)})
 	case ONeg:
 		one(fact{v: negIV(args[0].v)})
 	case ODiv:
@@ -3262,6 +3272,7 @@ func (a *intervals) loopThresholds(s *Stmt) []ep {
 	}
 	defined := map[V]bool{}
 	var used []V
+	var lemmaEnds []ep
 	// the components of a table the loop reads: its length by `len`, its
 	// elements by a read
 	readsLen, readsEl := map[V]bool{}, map[V]bool{}
@@ -3284,6 +3295,14 @@ func (a *intervals) loopThresholds(s *Stmt) []ep {
 			}
 			used = append(used, t.Args...)
 			used = append(used, t.Store...)
+			// A TERM'S LEMMA BOUND IS ONE OF ITS CONSTANTS (pow.go): a power's
+			// products lie in [−M, M], so its loop's variables, joined from them,
+			// do too, and the widening stops there rather than at ∞
+			if t.Lemma && t.Type != "" && !PlantLemmaNoThreshold {
+				if b := a.rangeOf(t.Type); !b.bot && b.finite() {
+					lemmaEnds = append(lemmaEnds, b.lo, b.hi)
+				}
+			}
 			if len(t.Args) > 0 {
 				switch t.Op {
 				case OLen:
@@ -3310,6 +3329,9 @@ func (a *intervals) loopThresholds(s *Stmt) []ep {
 		set := map[ep]bool{ei(a.tg.Word.Lo): true, ei(a.tg.Word.Hi): true, {}: true}
 		if a.tg.Word.Unsigned {
 			set[u64Max] = true
+		}
+		for _, e := range lemmaEnds {
+			set[e] = true
 		}
 		guards, muls := map[int64]bool{}, map[int64]bool{}
 		var scan func(r *Region)
@@ -3592,6 +3614,11 @@ func componentEnsures(p emit.Prim, args []fact, res []V, inPlace []emit.InPlace,
 		}
 	}
 }
+
+// PlantLemmaNoThreshold leaves a lemma's bound out of its loop's thresholds,
+// as before: x^41's square-and-multiply widens r to ∞, and an export's claim
+// above the word on it is refused (TestAPowersClaimAboveTheWordIsDecided).
+var PlantLemmaNoThreshold bool
 
 // PlantEnsureAffineUnread reads a component ensure's affine term as ⊤, as
 // before: Read's count n ≤ len(p′) − lo bounds nothing, and wc's window end on

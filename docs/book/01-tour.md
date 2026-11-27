@@ -1679,7 +1679,8 @@ clear
 - **`flags & mask == 0` means `(flags & mask) == 0`.** In C, Java, JavaScript and Go's ancestors
   `==` binds tighter than `&`, and that line tests the wrong thing. Here every arithmetic and bit
   operator binds tighter than every comparison: 12 is `1100` and 3 is `0011`, so they share no bit.
-- **Xor is `⊕`**, typed `\oplus`. `^` is the power, as in mathematics, and takes constants.
+- **Xor is `⊕`**, typed `\oplus`. `^` is the power, as in mathematics, its exponent a natural
+  number.
 - **Nothing wraps unless you say so.** There is no `uint32` whose multiplication silently drops
   bits. FNV-1a's step is *xor, multiply, keep the low 32 bits*, and the last part is written:
   `mod 2^32`. The compiler then computes the whole step in the host's wrapping arithmetic, because

@@ -695,6 +695,8 @@ per-operation table, each with its soundness argument and its check:
 | a guard's difference | x rel y, or (p − q) rel c, is an entry of the zone for x − y on the arm, joined as values are, read by x − y's transfer | Miné 2001: the difference is a coordinate of the box |
 | the enclosing conditions | an arm applies again each enclosing condition whose refinement joined two live disjuncts, where its support meets the arm's own refinement | the arm holds every enclosing condition (immutable values); Granger 1992, a local decreasing iteration, each step sound |
 | a proven invariant | its linear conjuncts are `assume`s at its loop's head | Hoare's rule proved it at entry and kept by every back edge |
+| the power | `pow`, xⁿ for x ∈ [a, b], n ∈ [c, d]: the hull of xᵏ's image over k ∈ {c, c + 1, d − 1, d}, monotone in x for odd k, the square's shape for even k; expanded after the decision (pow.go) | |x|ᵏ is monotone in k for |x| ≥ 1 and 0ᵏ ∈ {0, 1}; exact on integer boxes (ADR 0185) |
+| a term's lemma | a product marked `Lemma` is met with its `Type`, and that bound's ends are its loop's thresholds | square-and-multiply's products are each x^k, k ≤ n, so |x^k| ≤ max(1, |xⁿ|) (ADR 0185) |
 | backward propagation | a narrowed value narrows its operands through `+ − neg`, `·` by a literal, and squaring | HC4-revise (Benhamou et al. 1999): each inverse contains every preimage |
 | Theorem 1, trip bounds | p ∈ [z.lo + B·min(Δ.lo, 0), z.hi + B·max(Δ.hi, 0)] for B back edges and steps in Δ | induction on the back edges taken |
 | Theorem 2, the bound B | an increasing or decreasing ranking parameter, or one divided by c ≥ 2 | before the k-th back edge the ranking parameter has moved k − 1 steps |

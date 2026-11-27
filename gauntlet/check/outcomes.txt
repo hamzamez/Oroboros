@@ -1839,6 +1839,32 @@
    note: gen-run: 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: 1 definition(s) kept as functions, 0 inlined by their contracts
    note: mix (kept): 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
+== gauntlet/differential/cases/pow-big.oro go emitted bbafd47bfa9fe631a2658b09624b09b0a34764128407fda52c4a22a39a6d46e7
+   note: gen-calc: 8 operation(s) in arbitrary precision
+   note: gen-calc: 0 of 0 integer operations bounded; 3 of 3 loop(s) proven terminating
+   note: gen-calc: 6 division(s) became a shift or a mask
+== gauntlet/differential/cases/pow-big.oro js emitted 4e66b70cad0f5222e9d43c3a129a2bba8fa3e96e30e069408b2f10ac6f7a9439
+   note: gen-calc: 8 operation(s) in arbitrary precision
+   note: gen-calc: 0 of 0 integer operations bounded; 3 of 3 loop(s) proven terminating
+   note: gen-calc: 6 division(s) became a shift or a mask
+== gauntlet/differential/cases/pow-big.oro java emitted 2593296f7f917c3801c660e4f91244ebc537772c5857471a5a931e9b1d1bf40a
+   note: gen-calc: 8 operation(s) in arbitrary precision
+   note: gen-calc: 0 of 0 integer operations bounded; 3 of 3 loop(s) proven terminating
+   note: gen-calc: 6 division(s) became a shift or a mask
+== gauntlet/differential/cases/pow-big.oro windows emitted 9528b7b8b82d64648972c048dafca76547ccede550ba044febd6b977f01d2238
+   note: gen-calc: 14 operation(s) in arbitrary precision
+   note: gen-calc: 149 of 149 integer operations bounded; 37 of 37 loop(s) proven terminating
+== gauntlet/differential/cases/pow.oro go emitted f38373c8e8df2381000dd1a3d887f90d61b664408d12525585ddb866f61a3843
+   note: gen-run: 12 of 12 integer operations bounded; 5 of 5 loop(s) proven terminating
+   note: gen-run: 10 division(s) became a shift or a mask
+== gauntlet/differential/cases/pow.oro js emitted 9d67cb7848260fa43d6801fb920254fd8c88ff3b3af83176052d0222935c18ab
+   note: gen-run: 12 of 12 integer operations bounded; 5 of 5 loop(s) proven terminating
+   note: gen-run: 10 division(s) became a shift or a mask
+== gauntlet/differential/cases/pow.oro java emitted 32843d0940b18531a9c19e15612c4f71152de8dbfd45a077f7e94a02a6774d7d
+   note: gen-run: 12 of 12 integer operations bounded; 5 of 5 loop(s) proven terminating
+   note: gen-run: 10 division(s) became a shift or a mask
+== gauntlet/differential/cases/pow.oro windows emitted f500e6d15c71dc320eef143964453bea4a1a90ce9fb17e2879790700c69cb019
+   note: gen-run: 12 of 12 integer operations bounded; 5 of 5 loop(s) proven terminating
 == gauntlet/differential/cases/prod-count.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == gauntlet/differential/cases/prod-count.oro js emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/prod-count.oro java emitted 2443ffc1b8a0b1d3f5aa26784e16db16a2b04c7af0e545253ee996d954e0f4a2

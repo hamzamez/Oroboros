@@ -207,8 +207,14 @@ characteristic function ([member](gauntlet/results/member-2026-11-24.md)).
    and `utf8_decode` name UTF-8's two directions, and `order.compare` and `order.compare_strings`
    say which of two comes first, by the characters' numbers, the same on every platform. The word
    counter's comparator is now one of them.
-6. **The book's chapters 5, 6 and 7** brought up to date with these.
+6. **The book's chapters 5, 6 and 7** brought up to date with these, **done** (2026-11-27,
+   [chapters](gauntlet/results/chapters-2026-11-27.md)): every refusal and limit the three chapters
+   state now names the decision behind it, or says it is not built yet.
 7. Then the merge's run table, binary search after the sort, and the plan in force's items 5 and 6.
+8. **Where a platform's own operation is faster than ours, and why** (added 2026-11-27): each gap
+   measured and explained, since it may show what the language or the compiler lacks, teach something
+   about the platform, or show the way to close it. The first: comparing strings, where C's `memcmp`
+   and Go's `strings.Compare` compare many bytes a step and ours one.
 
 **The plan before it** (approved 2026-11-24), **done**:
 1. **Windows programs linked by LLVM's linker**, **done** (2026-11-24,

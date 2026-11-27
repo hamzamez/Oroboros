@@ -162,8 +162,19 @@ a cell per host where measured faster and agreeing (Go's `strings.Compare`; a co
 UTF-16's order is not Σ*'s), freq's `wcmp` κ of two rules, its text unchanged; a kept function given
 a rule or a table at another width inlined (P4), a value fixed at two widths refused (Theorem D′);
 `order/lex`'s laws a lemma owed until stage 5; 6.
-chapters 5–7 up to date, every limit the book states citing its decision; 7. the run table, binary
-search, the plan in force's items 5 and 6. **The plan before it**, assessment-2026-11-24b §5, done. **How the next item is chosen** (hamza, 2026-11-24: "I suggest the plan to continue,
+~~chapters 5–7 up to date, every limit the book states citing its decision~~ done
+([chapters](gauntlet/results/chapters-2026-11-27.md)): every refusal and limit in chapters 5–7 cites
+its decision or says it is not built; a guard chain's dead arm not built (ADR 0162 decides it for a
+case's patterns), a reversed range read as a slip with ∅ a set (ADR 0090); 7. the run table, binary
+search, the plan in force's items 5 and 6; 8. **where a host is faster than ours, why** (hamza,
+2026-11-27: "investigate why the hosts are faster than ours, it could reveal shortcomings of the
+language or the compiler, teach us something about the host, or show a path for improvement"), each
+measured gap read by the algebra first. Found so far (order-2026-11-27, chapters-2026-11-27): a
+lexicographic comparison is a fold into the monoid ({−1, 0, 1}, x ⊕ y = x if x ≠ 0 else y),
+associative, so it vectorizes (ADR 0085, not built), which is `memcmp`'s 6× over our byte loop on
+windows and Go's `strings.Compare`'s 12×; `order/lex`'s three exits per position against C's one,
+our term's shape, at C's speed (238 ns) written over min(len a, len b); the JVM's JIT at 161 ns on
+tables where C's loop is 238; JavaScript's tables at 1,573. **The plan before it**, assessment-2026-11-24b §5, done. **How the next item is chosen** (hamza, 2026-11-24: "I suggest the plan to continue,
 the not built and the items of the plan. choosing the easiest to do, or what the algebra points to, or
 demand"): the items below and [not-built.md](docs/decisions/not-built.md) together, by ease, by the
 algebra, or by demand; a wrong answer or a failing check of the compiler's own first. Done so:
@@ -605,6 +616,9 @@ invariant assumed at its loop's head, so the 12 programs that leaned on the misr
 Go's `os/wc`) are proven by their stated invariants.
 
 **Owed from finished steps** (each named in its result document):
+- chapters (item 6): a guard chain's dead arm, ADR 0162 item 4 for guards (Dᵢ = Gᵢ ∧ ¬G₁ ∧ … empty,
+  the Omega test's validity); literal string patterns, ADR 0162's premise gone since ADR 0186;
+  ADR 0067's hexadecimal premise gone since ADR 0082;
 - order (ADR 0187): `order/lex`'s laws, a lemma owed until stage 5, and freq's sort law after it; the
   JVM's string cell on ASCII (140 ns where the language's form is 39);
 - eq (ADR 0186): an option read
@@ -831,7 +845,7 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
 
 `go run ./cmd/check` passes every step: vet, endings, compiler, emission, gauntlet, ir, assemble,
 differential, book, tooling, compile time noted and not judged (`-timing` judges it, on a quiet machine);
-emission first and alone (its gate times compiles), the rest at once, about 14–15 minutes (the compiler step a schedule of 10 processes, `cmd/check/groups.go`, and the book the two poles, 2026-11-21; an `-accept` of a tree whose last run passed reuses its verdicts, about 3 minutes), plus four compiles on a
+emission first and alone (its gate times compiles), the rest at once, about 26 minutes, its steps finishing within three minutes of one another, so the machine's total work is the bound (the compiler step a schedule, `cmd/check/groups.go`; each differential case timed, [checktime-2026-11-27](gauntlet/results/checktime-2026-11-27.md); an `-accept` of a tree whose last run passed reuses its verdicts, about 3½ minutes), plus four compiles on a
 P-core for each suspect the compile-time gate pairs ([pinned](gauntlet/results/pinned-2026-11-23.md)).
 
 **The pipeline.** J's reader (`core/jlex.go`, `jparse.go`, `jreadtarget.go`) builds abstract Oroboros's

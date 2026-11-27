@@ -21,7 +21,7 @@ program analysis there is), preconditions (Hoare, 1969), and the most famous one
 computing, which this language cannot express.
 
 The examples are in [code/integers/](code/integers/), compiled for real targets, mostly Go.
-`go run docs/book/check.go docs/book/07-integers.md` re-runs every block. Checked 2026-11-21.
+`go run docs/book/check.go docs/book/07-integers.md` re-runs every block. Checked 2026-11-27.
 
 ---
 
@@ -88,8 +88,10 @@ export fn power(n ∈ -2..10) (Int) { 2^n }
 gen: integers-power: `^` requires -n <= 0, which does not follow
 ```
 
-There is no digit separator: a million is `1000000` or `10^6`. And a power's exponent cannot be
-negative: 2⁻¹ is a half, which is no integer. The exponent is owed at the call, as a divisor's
+There is no digit separator ([ADR 0067](../decisions/0067-the-lexical-level.md): the long literals measured were powers): a million
+is `1000000` or `10^6`. And a power's exponent cannot be
+negative: 2⁻¹ is a half, which is no integer. The exponent is owed at the call ([ADR 0185](../decisions/0185-the-power-is-the-monoid-homomorphism-of-n-into-z.md)),
+as a divisor's
 being nonzero is (§7.2), and `n ∈ -2..10` does not pay it. With `n ∈ 0..10` the same function
 compiles, and its result, 1 to 1024, is decided like any other operation's (§7.4):
 
@@ -336,7 +338,10 @@ value occupies, and the range follows from that. Here the source says what the v
 the compiler chooses how to hold them. Four of the five functions above take a Go `int`; `any`
 takes every integer, and Go's type for every integer is `*big.Int` (§7.4).
 
-**A range may not be empty**, since no call could ever supply a member:
+**A range written with its ends reversed is refused.** `9..0` is the empty set, of which no call
+could supply a member, and the reversed order is read as a slip (this book's finding 25). The
+empty set itself is a set, ∅, and a function that never returns has it as its result
+([ADR 0090](../decisions/0090-a-function-into-the-empty-set-never-returns.md)):
 
 <!-- file docs/book/code/integers/no-empty.oro.txt -->
 ```go
@@ -379,7 +384,7 @@ func IntegersNearHalf(v0 int) bool {
 `cap` is written once and the three ranges follow it. `half ∈ 0..cap = cap / 2` says what
 `half` is and which set it must be in, and the Go shows it was computed: 50. Change the
 definition to `cap * 2` and the program is refused at the constant, under its name, whether or
-not anything reads it:
+not anything reads it ([ADR 0137](../decisions/0137-an-unread-binders-typing-claim-is-checked.md)):
 
 <!-- gen go docs/book/code/integers/no-limit.oro -->
 ```
@@ -465,7 +470,7 @@ The header claims the square is in the word, for every integer `n`, and that is 
 interval it printed for the product, `[0, +inf]`, is all the compiler knows about it: a square is
 never negative, so the claim's lower end holds, and it has no largest value, so its upper end does
 not. Overflow is not an outcome here: a value that must be held in a set it is not proven to be in is refused
-before the program runs. Narrow the parameter and the claim is true:
+before the program runs ([ADR 0019](../decisions/0019-precision-by-declaration.md), [ADR 0072](../decisions/0072-a-declared-result-is-a-claim-decided-at-its-definition.md)). Narrow the parameter and the claim is true:
 
 <!-- file docs/book/code/integers/word.oro -->
 ```go
@@ -534,7 +539,7 @@ If `a` is somewhere in 0..100 and `b` somewhere in 1..50, then:
 Add the ends, subtract the opposite ends, try all four corners of a product. Each result set in
 the source is exactly the interval in the table, and each was accepted: *1 of 1 integer
 operations bounded* is the compiler reporting that it did the same sum. Claim one less and it is
-refused, with the interval it found:
+refused ([ADR 0072](../decisions/0072-a-declared-result-is-a-claim-decided-at-its-definition.md)), with the interval it found:
 
 <!-- file docs/book/code/integers/no-tight.oro -->
 ```go
@@ -686,7 +691,8 @@ gen: integers-share: `/` requires people != 0, which does not follow
 There is no integer that is `total / 0`. The hosts disagree about what to do instead: Go and
 Java stop the program, and JavaScript produces `Infinity`, which is not an integer, and carries
 on. So the language does not pick a behaviour. It states a **precondition**: `/` requires its
-right side not to be zero, and a program that cannot show it is refused. The message says what
+right side not to be zero, and a program that cannot show it is refused ([ADR 0088](../decisions/0088-a-target-states-its-realizations-and-a-host-operation-is-declared-as-it-is.md)). The
+message says what
 was required, and under *known* everything the compiler had to work with: `people` is at least 0
 and at most 100. Zero is not excluded.
 
@@ -801,7 +807,8 @@ in a header is never a trap: it is decided when the program is compiled, as `squ
 | `-checked`, where a word is required | the machine's operation, and a stop on overflow | a test per unproven operation |
 
 What you cannot get is the fourth thing, the one every host gives by default: the machine's
-operation, unproven and unchecked. And a value inside an expression, which no claim, table or host
+operation, unproven and unchecked ([ADR 0019](../decisions/0019-precision-by-declaration.md)). Wrapping, where it is meant, is written as the
+remainder it is, `mod 2^64` ([ADR 0082](../decisions/0082-wrapping-is-the-residue-map-and-the-bits-are-the-integers.md)). And a value inside an expression, which no claim, table or host
 holds, needs none of the three: it is held in the first of the machine's readings that holds it, and
 past them as the integer itself (§7.9).
 
@@ -959,7 +966,8 @@ Go's `*big.Int`, and the remainder by 7 is a word again, which the claim `(-6..6
 in the program asked for this, and nothing needs to. Every value is held in the first reading that
 holds it, and the last reading, the integer itself, holds every value; it costs an allocation per
 operation, which is why the note names each one. A program that must allocate nothing builds with
-`-words`, and then such an operation is refused, as it was before this rule existed. `a * b` alone
+`-words`, and then such an operation is refused, as it was before this rule existed
+([ADR 0150](../decisions/0150-a-set-is-a-claim-and-rho-alone-chooses.md)). `a * b` alone
 would fit the double word; it is held exactly because its one use, the product with `c`, is.
 
 **Then the algebra is how a program gets cheaper.** Bloch's other fix measures the distance from
@@ -1204,7 +1212,8 @@ func IntegersNatural(v0 *big.Int) *big.Int {
 Here, at last, `n + 1` is the next integer with no "unless". `Int` at an entry point is the
 same: §7.3's `any` and §7.4's `square` take a `*big.Int`, since a host may pass them any integer.
 
-**A claim above the word is decided when the program is compiled**, as one inside it is (§7.12):
+**A claim above the word is decided when the program is compiled**, as one inside it is (§7.12,
+[ADR 0179](../decisions/0179-a-claim-above-the-word-is-decided-like-any-other.md)):
 proven, or the program is refused. Nothing about it is left to the run. `wide` of §7.8, in full:
 
 <!-- gen go docs/book/code/integers/above.oro -->
@@ -1311,7 +1320,8 @@ portable to go, js, java — not windows
 number up to 2⁶⁰, which a JavaScript number cannot hold exactly, so on JavaScript its parameter
 is a `BigInt` and on the other three an integer word: the same set, two representations. `next`
 takes every integer. Go, the JVM and JavaScript each have a type for that, and Windows does not:
-a Windows program's callers are C's, and C has no integer of any size (chapter 19, §19.10, has the
+a Windows program's callers are C's, and C has no integer of any size ([ADR 0147](../decisions/0147-int-is-the-integers-at-an-entry-point-and-decimal-renders-them.md); chapter 19,
+§19.10, has the
 whole of what a Windows export takes and gives).
 
 <!-- gen windows docs/book/code/integers/words.oro -->
@@ -1479,7 +1489,7 @@ func IntegersAGroup(v0 int, v1 int) (int, int) {
 | `(q ∈ Int, m ∈ 0..999)` | a pair of results; on Go, two return values |
 
 A result's claim is about *every* argument the parameters' sets allow, and one that fails for
-some is refused, with what the body can actually give:
+some is refused ([ADR 0072](../decisions/0072-a-declared-result-is-a-claim-decided-at-its-definition.md)), with what the body can actually give:
 
 <!-- file docs/book/code/integers/no-result.oro -->
 ```go
@@ -1493,7 +1503,8 @@ gen: result: the body does not establish 0 <= result && result <= 5; its result 
 ```
 
 `where` is the precondition and `ensure` the **postcondition**: what the function promises in
-return. A promise may relate the result to the parameters, and it is decided like any other.
+return. A promise may relate the result to the parameters, and it is decided like any other
+([ADR 0145](../decisions/0145-the-logic-quantified-formulas-over-sets-proven-by-own-procedures.md)).
 This one is false, because b may be 0:
 
 <!-- file docs/book/code/integers/no-ensure.oro -->
@@ -1622,8 +1633,9 @@ func IntegersRun(v0 int) int {
 }
 ```
 
-Any other name it sees has no set there, so a claim that holds only by what the body around it
-computed is refused, though `j` is `k + 1` and so in `1..6`:
+Any other name it sees has no set there ([ADR 0158](../decisions/0158-a-claimed-lambda-is-a-definition-with-a-name-of-its-own.md): the λ is lifted over the names it sees,
+and only the definition's parameters bring their sets), so a claim that holds only by what the
+body around it computed is refused, though `j` is `k + 1` and so in `1..6`:
 
 <!-- file docs/book/code/integers/no-lambda-context.oro -->
 ```go

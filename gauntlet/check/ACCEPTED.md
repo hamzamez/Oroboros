@@ -5189,3 +5189,10 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `lib/order/windows.oro java`
 - new source — `lib/order/windows.oro js`
 - new source — `lib/order/windows.oro windows`
+
+## 2026-11-27 — on 2e4ca10e, with uncommitted changes
+
+**Reason:** the test weights re-recorded (checktime-2026-11-27); emission unchanged
+
+924 runs: 639 emitted, 285 refused; 14575 of 14627 integer operations bounded, 1936 of 2239 loops proven. compiler pass, differential pass, tooling pass.
+

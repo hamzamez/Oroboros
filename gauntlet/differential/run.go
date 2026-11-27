@@ -39,6 +39,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"oroboros/ir"
 )
@@ -705,6 +706,10 @@ func main() {
 	}
 	reports := make([]string, len(todo))
 	oks := make([]bool, len(todo))
+	// EACH CASE'S SECONDS, its builds and runs on every target, which is where
+	// the step's time goes: a handful of cases above the word cost minutes
+	// each (checktime-2026-11-27)
+	secs := make([]float64, len(todo))
 	done := make([]chan struct{}, len(todo))
 	for i := range done {
 		done[i] = make(chan struct{})
@@ -714,8 +719,10 @@ func main() {
 		go func() {
 			for i := range next {
 				var b strings.Builder
+				t0 := time.Now()
 				oks[i] = runCase(&b, todo[i], work, keep)
-				reports[i] = b.String()
+				secs[i] = time.Since(t0).Seconds()
+				reports[i] = strings.TrimSuffix(b.String(), "\n") + fmt.Sprintf("  %.1fs\n", secs[i])
 				close(done[i])
 			}
 		}()
@@ -734,6 +741,22 @@ func main() {
 			fails++
 		}
 	}
+	// the slowest, which set the step's length
+	byTime := make([]int, len(todo))
+	for i := range byTime {
+		byTime[i] = i
+	}
+	sort.Slice(byTime, func(a, b int) bool { return secs[byTime[a]] > secs[byTime[b]] })
+	total := 0.0
+	for _, x := range secs {
+		total += x
+	}
+	fmt.Printf("\n%.0f case-seconds; the slowest:", total)
+	for k := 0; k < len(byTime) && k < 10; k++ {
+		i := byTime[k]
+		fmt.Printf(" %s %.0fs", strings.TrimSuffix(filepath.Base(todo[i]), ".oro"), secs[i])
+	}
+	fmt.Println()
 	if fails > 0 {
 		fmt.Printf("\n%d case(s) failed\n", fails)
 		os.Exit(1)

@@ -18,7 +18,7 @@ The examples are in [code/choice/](code/choice/). Those about the *shape* of a c
 about. Those that compare real integers are compiled for Go, and their headers say which integers
 they take: `score ∈ 0..100` reads *score is one of 0 to 100*, and `p ∈ Bool` reads *p is true or
 false*. Chapter 7 is about that notation; here it is only a label.
-`go run docs/book/check.go docs/book/05-choice.md` re-runs every block. Checked 2026-11-15.
+`go run docs/book/check.go docs/book/05-choice.md` re-runs every block. Checked 2026-11-27.
 
 ---
 
@@ -160,7 +160,7 @@ Because the braces are always there, one famous ambiguity cannot be written. In 
 ## 5.3 Only a `Bool` chooses
 
 In C, `if (n)` means *if n is not zero*. In Python and JavaScript an empty string, an empty list
-and zero are all "falsy". Here a condition is a `Bool`, and nothing else is one:
+and zero are all "falsy". Here a condition is a `Bool`, and nothing else is one ([ADR 0017](../decisions/0017-booleans-are-in-the-language.md)):
 
 <!-- file docs/book/code/choice/no-truthy.oro -->
 ```go
@@ -476,7 +476,8 @@ func ChoiceSafe(v0 int, v1 int) bool {
 ```
 
 The division is reached only where `b != 0` is true, so it cannot divide by zero, and the
-compiler accepted it for that reason. Turn the two halves round and it does not:
+compiler accepted it for that reason: `/` owes a divisor that is not zero wherever it is used
+([ADR 0088](../decisions/0088-a-target-states-its-realizations-and-a-host-operation-is-declared-as-it-is.md), §7.7). Turn the two halves round and it does not:
 
 <!-- file docs/book/code/choice/no-guard.oro -->
 ```go
@@ -510,7 +511,7 @@ export fn same(p ∈ Bool, n ∈ 0..1) (Bool) { p == n }
 gen: same: `==` between p and n: Δ_S is a relation on one sort S, and these are a Bool and an integer, which no value is both of (ADR 0186)
 ```
 
-(`Δ_S` is the diagonal of a set `S`, and a *sort* is a kind of value.) Many languages answer
+(`Δ_S` is the diagonal of a set `S`, and a *sort* is a kind of value: [ADR 0186](../decisions/0186-equality-is-the-diagonal.md).) Many languages answer
 `true == 1` anyway, by turning one side into the other first. Here the two would have to be one
 value, and no value is both a `Bool` and a number.
 
@@ -574,7 +575,9 @@ export fn between(a ∈ 0..9, b ∈ 0..9, c ∈ 0..9) (Bool) { a < b < c }
 gen: between: in argument 1 of `<`: `<` is Bool, but Int is required here
 ```
 
-Write `a < b && b < c`. (C accepts the chain, and compares 0 or 1 with `c`.)
+Write `a < b && b < c`. (C accepts the chain, and compares 0 or 1 with `c`.) `<` is the integers'
+order. An order on other kinds of values is the library's `order.compare`, for tables and
+strings (chapters 10 and 14, [ADR 0187](../decisions/0187-utf-8-is-an-isomorphism-and-the-order-is-its-pullback.md)), and `<` stays the integers'.
 
 ## 5.8 More than two ways
 
@@ -663,11 +666,12 @@ func ChoiceGrade(v0 int) string {
 `grade` reads `score >= 80` on its second line, and by then `score >= 90` is known to be false,
 so the line means *80 to 89* without saying so. `wrong_order` has the same four lines and gives
 everybody from 70 up a C: a 95 is `>= 70`, and that guard comes first. Its second and third arms
-can never be reached. It compiles; nothing warns you. When guards overlap, put the narrowest
-first.
+can never be reached. It compiles, and nothing warns you: a guard whose every value an earlier
+guard takes is not refused yet. (A `case` on patterns refuses such an arm, [ADR 0162](../decisions/0162-a-pattern-is-a-subset-and-the-arms-a-partition.md); for
+guards it is not built.) When guards overlap, put the narrowest first.
 
 **The last arm is `else`, always.** A chain with no `else` would have no value when every guard
-failed, so it is refused, and so is an arm after the `else`, which could never be reached:
+failed, so it is refused ([ADR 0056](../decisions/0056-the-surface-is-d-or-j-and-its-choice-and-iteration.md)), and so is an arm after the `else`, which could never be reached:
 
 <!-- file docs/book/code/choice/no-else.oro.txt -->
 ```go

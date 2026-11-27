@@ -8,7 +8,7 @@ the step as before it.
 
 That claim has a condition, and chapter 2 stated it in one section (§2.11) and moved on: the
 replaced thing must do nothing but have a value. This chapter is the fifth brick, and it is not a
-new form. **There is no effect form**: no `IO`, no `do`, no `async`, nothing to import. There is
+new form. **There is no effect form** ([ADR 0010](../decisions/0010-effects-as-structural-rules.md)): no `IO`, no `do`, no `async`, nothing to import. There is
 one word in a target's file, and a rule about what reduction may not do to an expression that
 reaches it.
 
@@ -20,7 +20,7 @@ saying so: in what order do things happen?
 The examples are in [code/effects/](code/effects/). Most run on the `tutorial` target, where
 `f`, `g`, `h` have no effect and `shout`, `whisper`, `tick` have one; the last sections compile
 real programs that print. `go run docs/book/check.go docs/book/06-effects.md` re-runs every block.
-Checked 2026-11-15.
+Checked 2026-11-27.
 
 ---
 
@@ -127,7 +127,8 @@ and gives a `num`, exactly as `f` does.
 Three things follow, and each gets a section later:
 
 - **The word belongs to a host operation, and a program cannot write it** on its own functions.
-  Whether a function you define has an effect is computed from what it calls (§6.10).
+  Whether a function you define has an effect is computed from what it calls (§6.10,
+  [ADR 0010](../decisions/0010-effects-as-structural-rules.md)).
 
 <!-- file docs/book/code/effects/no-pure.oro.txt -->
 ```go
@@ -517,7 +518,8 @@ oro: docs/book/code/def/no-effect.oro: the body of noisy is a computation, not a
 
 A top-level name is an abbreviation, replaced by its definition wherever it appears (δ). That is
 copying, and there is no place *before* the copies to do the effect once, since a file's
-definitions are not in any order and do not run. So a top-level definition must be a value. Every
+definitions are not in any order and do not run. So a top-level definition must be a value
+([ADR 0064](../decisions/0064-a-file-is-a-theory-and-a-declaration-is-a-header-and-one-body.md): a constant is a value). Every
 `fn` is one. Inside a function, `noisy = shout(1)` is fine: a block is in order, and the shout
 happens at that line.
 
@@ -584,7 +586,8 @@ function of yours has one if evaluating its body does; and a literal, a name or 
 standing there, has none.
 
 This is a real limit, and it should be said plainly. Nothing in a header says whether a function
-has an effect. You cannot write "this function does not print" and have it checked. §6.14 says
+has an effect. You cannot write "this function does not print" and have it checked: effect types
+were decided against ([ADR 0010](../decisions/0010-effects-as-structural-rules.md), its "Why not"). §6.14 says
 what was bought with that.
 
 ## 6.11 A statement is a binding nobody reads

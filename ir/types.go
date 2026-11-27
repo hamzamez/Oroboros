@@ -5,6 +5,7 @@ import (
 	"math/big"
 	"strconv"
 	"strings"
+	"sync"
 
 	"oroboros/core"
 	"oroboros/emit"
@@ -204,15 +205,37 @@ func subtype(tg *emit.Target, a, b string) bool {
 
 // ElemOf is the element type of a table type: `(array τ)`, `(buffer τ)`, or a
 // host alias the target realizes as one (spec §4.1). "" when ty is no table.
+//
+// A HOST ALIAS IS A FUNCTION OF THE TARGET AND THE SPELLING ALONE, so it is
+// computed once per pair: the search builds a unifier holding every element
+// type the target knows and asks each its host type, and the interval
+// analysis asked it at every declared value of every pass, a quarter of
+// pow-big's twelve-minute windows compile (checktime-2026-11-27).
 func ElemOf(tg *emit.Target, ty string) string {
 	if e := core.ArrayElem(ty); e != "" {
 		return e
 	}
-	if e, ok := newUnifier(tg).aliasOf(ty); ok {
-		return e
+	key := elemKey{tg, ty}
+	if e, ok := elemMemo.Load(key); ok && !PlantElemUnmemoized {
+		return e.(string)
 	}
-	return ""
+	e := ""
+	if a, ok := newUnifier(tg).aliasOf(ty); ok {
+		e = a
+	}
+	elemMemo.Store(key, e)
+	return e
 }
+
+type elemKey struct {
+	tg *emit.Target
+	ty string
+}
+
+var elemMemo sync.Map
+
+// PlantElemUnmemoized searches for a host alias at every call, as before.
+var PlantElemUnmemoized bool
 
 // involvesBig reports whether a type is above the word: `big`, or a range the
 // target realizes as one.

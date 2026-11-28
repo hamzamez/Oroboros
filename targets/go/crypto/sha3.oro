@@ -1,0 +1,80 @@
+// crypto/sha3, DECLARED BY HAND. Read off src/crypto/sha3 in the Go 1.27
+// toolchain: SHA-3 and SHAKE (FIPS 202), the Keccak sponge.
+//
+// THE ALGEBRA. A digest is a function h : B* → B^k, and its Hash the monoid
+// action that computes it incrementally (targets/go/hash.oro): writing x then y
+// sums as x ++ y. Sum{k}(data) is h(data), a k-byte array, B^k ⊂ B*, declared as
+// its slice: a table of length k exactly, `a[:]` of the host's array, the
+// inclusion of B^k into B*. Each Sum is pure; each New is a fresh Hash with
+// mutable state. h is a one-way function by design, a claim of cryptography no
+// declaration states; what is declared is that it is a function.
+//
+// A SPONGE is a monoid action too, with a different output: SHAKE's is an
+// EXTENDABLE output, Read giving as many bytes as asked, the stream h(x)
+// itself, so SumSHAKE128(data, n) is its first n bytes and SumSHAKE(d, n) is a
+// prefix of SumSHAKE(d, m) for n <= m. cSHAKE adds a function name and a
+// customization string to the domain.
+//
+// WHAT IS NOT DECLARED: Clone (a hash.Cloner, hash.oro's), and the Binary
+// marshalling of a sponge's state.
+module go/crypto/sha3 {
+    use result
+    set SHA3 = host "*sha3.SHA3"
+    set SHAKE = host "*sha3.SHAKE"
+    fn Sum224(data ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == 28 {
+        host expr "func(a [28]byte) []byte { return a[:] }(sha3.Sum224(${data}))" import "crypto/sha3"
+    }
+    fn Sum256(data ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == 32 {
+        host expr "func(a [32]byte) []byte { return a[:] }(sha3.Sum256(${data}))" import "crypto/sha3"
+    }
+    fn Sum384(data ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == 48 {
+        host expr "func(a [48]byte) []byte { return a[:] }(sha3.Sum384(${data}))" import "crypto/sha3"
+    }
+    fn Sum512(data ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == 64 {
+        host expr "func(a [64]byte) []byte { return a[:] }(sha3.Sum512(${data}))" import "crypto/sha3"
+    }
+    fn SumSHAKE128(data ∈ Array(0..255), length ∈ Word) (r ∈ Array(0..255)) pure where length >= 0 ensure len(r) == length {
+        host expr "sha3.SumSHAKE128(${data}, ${length})" import "crypto/sha3"
+    }
+    fn SumSHAKE256(data ∈ Array(0..255), length ∈ Word) (r ∈ Array(0..255)) pure where length >= 0 ensure len(r) == length {
+        host expr "sha3.SumSHAKE256(${data}, ${length})" import "crypto/sha3"
+    }
+    fn New224() (SHA3) { host expr "sha3.New224()" import "crypto/sha3" }
+    fn New256() (SHA3) { host expr "sha3.New256()" import "crypto/sha3" }
+    fn New384() (SHA3) { host expr "sha3.New384()" import "crypto/sha3" }
+    fn New512() (SHA3) { host expr "sha3.New512()" import "crypto/sha3" }
+    fn NewSHAKE128() (SHAKE) { host expr "sha3.NewSHAKE128()" import "crypto/sha3" }
+    fn NewSHAKE256() (SHAKE) { host expr "sha3.NewSHAKE256()" import "crypto/sha3" }
+    fn NewCSHAKE128(n ∈ Array(0..255), s ∈ Array(0..255)) (SHAKE) { host expr "sha3.NewCSHAKE128(${n}, ${s})" import "crypto/sha3" }
+    fn NewCSHAKE256(n ∈ Array(0..255), s ∈ Array(0..255)) (SHAKE) { host expr "sha3.NewCSHAKE256(${n}, ${s})" import "crypto/sha3" }
+
+    module SHA3 {
+        use result
+        fn Write(self ∈ SHA3, p ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.result((), error)) ensure n == len(p) {
+            host expr "${self}.Write(${p})" import "crypto/sha3"
+        }
+        fn Sum(self ∈ SHA3, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear) ensure len(b') >= len(b) {
+            host expr "${self}.Sum(${b})" import "crypto/sha3"
+        }
+        fn Reset(self ∈ SHA3) (SHA3) { host stmt "${self}.Reset()" import "crypto/sha3" }
+        fn Size(self ∈ SHA3) (0..2^63-1) pure { host expr "${self}.Size()" import "crypto/sha3" }
+        fn BlockSize(self ∈ SHA3) (0..2^63-1) pure { host expr "${self}.BlockSize()" import "crypto/sha3" }
+    }
+    module SHAKE {
+        use result
+        fn Write(self ∈ SHAKE, p ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.result((), error)) ensure n == len(p) {
+            host expr "${self}.Write(${p})" import "crypto/sha3"
+        }
+        // The extendable output: len p more bytes of the stream, never an error.
+        fn Read(self ∈ SHAKE, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.result((), error))
+                ensure n <= len(p') && len(p') == len(p) {
+            host expr "${self}.Read(${p})" import "crypto/sha3"
+        }
+        fn Reset(self ∈ SHAKE) (SHAKE) { host stmt "${self}.Reset()" import "crypto/sha3" }
+        fn BlockSize(self ∈ SHAKE) (0..2^63-1) pure { host expr "${self}.BlockSize()" import "crypto/sha3" }
+    }
+    // SHA3 implements hash.Hash, and the edge is not declared: the view check
+    // compares Reset's result, the receiver handed on, which is SHA3 here and
+    // the interface there (golib-crypto-2026-11-28, owed).
+    axiom SHA3 ⊆ `go/io`.Writer
+}

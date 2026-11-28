@@ -1,0 +1,15 @@
+// crypto/hmac, DECLARED BY HAND, in part. Read off src/crypto/hmac in the Go
+// 1.27 toolchain.
+//
+// THE ALGEBRA. HMAC_K(m) = H((K' ⊕ opad) ++ H((K' ⊕ ipad) ++ m)) for a hash H
+// (RFC 2104). EQUAL compares two MACs in time independent of where they
+// differ: χ of equality of words.
+//
+// WHAT IS NOT DECLARED: New, whose first argument is the hash's constructor, a
+// host function passed as a value (sha256.New), which has no spelling (ADR 0053
+// item 5; assessment-2026-11-28 §4).
+module go/crypto/hmac {
+    fn Equal(mac1 ∈ Array(0..255), mac2 ∈ Array(0..255)) (Bool) pure {
+        host expr "hmac.Equal(${mac1}, ${mac2})" import "crypto/hmac"
+    }
+}

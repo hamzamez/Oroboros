@@ -1,0 +1,43 @@
+// crypto/subtle, DECLARED BY HAND, the whole package. Read off src/crypto/subtle
+// in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. Each function is an ordinary one (equality, order, selection,
+// XOR) computed in time independent of its arguments' values, a property of the
+// computation no declaration states; what is declared is the function.
+// - CONSTANTTIMECOMPARE is χ of equality of words, 1 or 0, and 0 for unequal
+//   lengths; CONSTANTTIMEBYTEEQ and CONSTANTTIMEEQ the same on a byte and an
+//   int32.
+// - CONSTANTTIMESELECT(v, x, y) is x if v = 1, y if v = 0, its domain v ∈ {0, 1};
+//   CONSTANTTIMELESSOREQ is χ of ≤ on [0, 2³¹ − 1], its documented domain.
+// - CONSTANTTIMECOPY(v, x, y) writes y into x when v = 1, and nothing when v =
+//   0, a write-borrow of x, the lengths equal or it panics.
+// - XORBYTES(dst, x, y) writes x[i] ⊕ y[i] for i < n = min(|x|, |y|) and
+//   returns n: (B, ⊕) is the group (ℤ/2)⁸, so XORBytes(x, XORBytes(x, y)) = y.
+//   It panics when dst is shorter than n: the `where` |x| <= |dst| is a sound
+//   narrowing of n <= |dst|.
+module go/crypto/subtle {
+    fn ConstantTimeCompare(x ∈ Array(0..255), y ∈ Array(0..255)) (0..1) pure {
+        host expr "subtle.ConstantTimeCompare(${x}, ${y})" import "crypto/subtle"
+    }
+    fn ConstantTimeByteEq(x ∈ 0..255, y ∈ 0..255) (0..1) pure {
+        host expr "subtle.ConstantTimeByteEq(uint8(${x}), uint8(${y}))" import "crypto/subtle"
+    }
+    fn ConstantTimeEq(x ∈ int32, y ∈ int32) (0..1) pure {
+        host expr "subtle.ConstantTimeEq(int32(${x}), int32(${y}))" import "crypto/subtle"
+    }
+    fn ConstantTimeSelect(v ∈ Word, x ∈ Word, y ∈ Word) (Word) pure where 0 <= v && v <= 1 {
+        host expr "subtle.ConstantTimeSelect(${v}, ${x}, ${y})" import "crypto/subtle"
+    }
+    fn ConstantTimeLessOrEq(x ∈ Word, y ∈ Word) (0..1) pure
+            where 0 <= x && x <= 2147483647 && 0 <= y && y <= 2147483647 {
+        host expr "subtle.ConstantTimeLessOrEq(${x}, ${y})" import "crypto/subtle"
+    }
+    fn ConstantTimeCopy(v ∈ Word, x ∈ Array(0..255) linear, y ∈ Array(0..255)) (Word)
+            where 0 <= v && v <= 1 && len(x) == len(y) ensure len(x') == len(x) {
+        host stmt "subtle.ConstantTimeCopy(${v}, ${x}, ${y})" import "crypto/subtle"
+    }
+    fn XORBytes(dst ∈ Array(0..255) linear, x ∈ Array(0..255), y ∈ Array(0..255)) (n ∈ 0..2^63-1)
+            where len(x) <= len(dst) ensure n <= len(x) && n <= len(y) && len(dst') == len(dst) {
+        host expr "subtle.XORBytes(${dst}, ${x}, ${y})" import "crypto/subtle"
+    }
+}

@@ -1,0 +1,82 @@
+// ACCEPTANCE: the digests, crypto/md5, sha1, sha256, sha512, sha3, and
+// crypto/subtle, crypto/hmac's Equal and hash/maphash, declared BY HAND
+// (targets/go/crypto/, targets/go/hash/maphash.oro).
+//
+// Each section is a LAW (the files' headers), and the host is the oracle: the
+// expected output is cryptoReference in golib_test.go.
+//
+//   digest   h(x) of each, as hex, |h(x)| = k
+//   stream   a Hash written in two chunks sums as the one-shot digest
+//   shake    an extendable output: SumSHAKE(d, n) a prefix of SumSHAKE(d, m)
+//   subtle   χ of equality, selection, ≤ on [0, 2³¹), XOR an involution
+//   maphash  for one seed a function: String(s, t) = Bytes(s, t's bytes), and
+//            a Hash written in chunks sums as Bytes
+use go
+use go/crypto/md5
+use go/crypto/sha1
+use go/crypto/sha256
+use go/crypto/sha512
+use go/crypto/sha3
+use go/crypto/sha3/SHAKE as shake
+use go/crypto/subtle
+use go/crypto/hmac
+use go/hash/Hash as h
+use go/hash/maphash
+use go/hash/maphash/Hash as mh
+use go/encoding/hex
+use go/bytes
+use go/fmt
+
+fn b(s) { utf8_encode(s) }
+
+fn stream(w, whole) {
+    ignore(h.Write(w, b("abc")))
+    ignore(h.Write(w, b("def")))
+    d = { var p := utf8_encode(""); h.Sum(w, p); p }
+    fmt.Println(hex.EncodeToString(d), bytes.Equal(d, whole), h.Size(w), h.BlockSize(w))
+}
+
+export fn main() {
+    x = b("abcdef")
+    m = md5.Sum(x)
+    s1 = sha1.Sum(x)
+    s256 = sha256.Sum256(x)
+    s224 = sha256.Sum224(x)
+    s512 = sha512.Sum512(x)
+    s384 = sha512.Sum384(x)
+    fmt.Println(hex.EncodeToString(m), len(m), hex.EncodeToString(s1), len(s1))
+    fmt.Println(hex.EncodeToString(s256), len(s256), len(s224), len(s512), len(s384))
+    fmt.Println(len(sha512.`Sum512_224`(x)), len(sha512.`Sum512_256`(x)), md5.Size, sha1.Size, sha256.Size, sha512.Size384, sha512.BlockSize)
+    stream(md5.New(), m)
+    stream(sha1.New(), s1)
+    stream(sha256.New(), s256)
+    stream(sha256.New224(), s224)
+    stream(sha512.New(), s512)
+    stream(sha512.New384(), s384)
+    q = sha3.Sum256(x)
+    fmt.Println(hex.EncodeToString(q), len(sha3.Sum224(x)), len(sha3.Sum384(x)), len(sha3.Sum512(x)))
+    short = sha3.SumSHAKE128(x, 8)
+    long = sha3.SumSHAKE128(x, 32)
+    fmt.Println(hex.EncodeToString(short), bytes.HasPrefix(long, short), len(sha3.SumSHAKE256(x, 0)))
+    sk = sha3.NewSHAKE128()
+    ignore(shake.Write(sk, x))
+    out = { var p := array { 0 : _ ∈ 0..7 }; (n, e) = shake.Read(sk, p); ignore(e); p }
+    fmt.Println(bytes.Equal(out, short))
+    fmt.Println(subtle.ConstantTimeCompare(x, b("abcdef")), subtle.ConstantTimeCompare(x, b("abcdeg")), subtle.ConstantTimeCompare(x, b("abc")))
+    fmt.Println(subtle.ConstantTimeByteEq(7, 7), subtle.ConstantTimeEq(-5, 5), subtle.ConstantTimeSelect(1, 10, 20), subtle.ConstantTimeSelect(0, 10, 20))
+    fmt.Println(subtle.ConstantTimeLessOrEq(3, 3), subtle.ConstantTimeLessOrEq(4, 3), hmac.Equal(m, md5.Sum(x)), hmac.Equal(m, s1))
+    k = b("key!!!")
+    once = { var d := array { 0 : _ ∈ 0..5 }; ignore(subtle.XORBytes(d, x, k)); d }
+    twice = { var d := array { 0 : _ ∈ 0..5 }; ignore(subtle.XORBytes(d, once, k)); d }
+    fmt.Println(once, bytes.Equal(twice, x))
+    c = { var d := b("......"); ignore(subtle.ConstantTimeCopy(1, d, x)); d }
+    c0 = { var d := b("......"); ignore(subtle.ConstantTimeCopy(0, d, x)); d }
+    fmt.Println(go.string_of_bytes(c), go.string_of_bytes(c0))
+    seed = maphash.MakeSeed()
+    one = maphash.String(seed, "abcdef")
+    hh = mh.new()
+    ignore(mh.SetSeed(hh, seed))
+    ignore(mh.WriteString(hh, "abc"))
+    ignore(mh.Write(hh, b("def")))
+    fmt.Println(one == maphash.Bytes(seed, x), mh.Sum64(hh) == one, one == maphash.String(maphash.MakeSeed(), "abcdef"), mh.Size(hh))
+}

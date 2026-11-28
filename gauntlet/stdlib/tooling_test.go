@@ -758,6 +758,7 @@ func acceptance() map[string]accept {
 		"os-rest":       {host: "go", target: "go", layer: "tg", flags: checked, want: osRestReference()},
 		"time":          {host: "go", target: "go", layer: "tg", flags: checked, want: timeReference()},
 		"regexp":        {host: "go", target: "go", layer: "tg", flags: checked, want: regexpReference()},
+		"crypto":        {host: "go", target: "go", layer: "tg", flags: checked, want: cryptoReference()},
 		// encoding/binary's varint half: a prefix-free code over U and the
 		// zig-zag bijection, with a reader from the generated strings file.
 		"encoding-binary": {host: "go", target: "go", layer: "tg", flags: checked, want: binaryReference(),
@@ -1443,6 +1444,33 @@ var handDeclared = []handEntry{
 		"go/encoding/binary.NativeEndian": "a package VARIABLE; the survey generates functions, methods and constants",
 	}, []string{"go/encoding/binary/ByteOrder", "go/encoding/binary/AppendByteOrder"}, nil},
 	// THE GO STANDARD LIBRARY, package by package (golib_test.go)
+	{"go", "targets/go", "crypto/md5.oro", []string{"go/crypto/md5"}, nil, false, map[string]string{
+		"go/crypto/md5.Sum": "a fixed-size array result, [k]uint8, which the survey cannot spell, declared as its slice",
+	}, nil, nil},
+	{"go", "targets/go", "crypto/sha1.oro", []string{"go/crypto/sha1"}, nil, false, map[string]string{
+		"go/crypto/sha1.Sum": "a fixed-size array result, [k]uint8, which the survey cannot spell, declared as its slice",
+	}, nil, nil},
+	{"go", "targets/go", "crypto/sha256.oro", []string{"go/crypto/sha256"}, nil, false, map[string]string{
+		"go/crypto/sha256.Sum256": "a fixed-size array result, [k]uint8, which the survey cannot spell, declared as its slice",
+		"go/crypto/sha256.Sum224": "a fixed-size array result, [k]uint8, which the survey cannot spell, declared as its slice",
+	}, nil, nil},
+	{"go", "targets/go", "crypto/sha512.oro", []string{"go/crypto/sha512"}, nil, false, map[string]string{
+		"go/crypto/sha512.Sum512":     "a fixed-size array result, [k]uint8, which the survey cannot spell, declared as its slice",
+		"go/crypto/sha512.Sum384":     "a fixed-size array result, [k]uint8, which the survey cannot spell, declared as its slice",
+		"go/crypto/sha512.Sum512_224": "a fixed-size array result, [k]uint8, which the survey cannot spell, declared as its slice",
+		"go/crypto/sha512.Sum512_256": "a fixed-size array result, [k]uint8, which the survey cannot spell, declared as its slice",
+	}, nil, nil},
+	{"go", "targets/go", "crypto/sha3.oro", []string{"go/crypto/sha3", "go/crypto/sha3/SHA3", "go/crypto/sha3/SHAKE"}, nil, true, map[string]string{
+		"go/crypto/sha3.Sum224": "a fixed-size array result, [k]uint8, which the survey cannot spell, declared as its slice",
+		"go/crypto/sha3.Sum256": "a fixed-size array result, [k]uint8, which the survey cannot spell, declared as its slice",
+		"go/crypto/sha3.Sum384": "a fixed-size array result, [k]uint8, which the survey cannot spell, declared as its slice",
+		"go/crypto/sha3.Sum512": "a fixed-size array result, [k]uint8, which the survey cannot spell, declared as its slice",
+	}, nil, nil},
+	{"go", "targets/go", "crypto/subtle.oro", []string{"go/crypto/subtle"}, nil, false, nil, nil, nil},
+	{"go", "targets/go", "crypto/hmac.oro", []string{"go/crypto/hmac"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "hash/maphash.oro", []string{"go/hash/maphash", "go/hash/maphash/Hash"}, nil, true, map[string]string{
+		"go/hash/maphash/Hash.new": "the zero Hash, new(maphash.Hash): the survey writes a literal only for a struct with exported fields",
+	}, nil, nil},
 	{"go", "targets/go", "regexp.oro", []string{"go/regexp/Regexp", "go/regexp"}, regexpMistakes, true, nil, nil, nil},
 	{"go", "targets/go", "html.oro", []string{"go/html"}, nil, false, nil, nil, nil},
 	{"go", "targets/go", "encoding/base32.oro", []string{"go/encoding/base32/Encoding", "go/encoding/base32", "go/encoding/base32/CorruptInputError"}, nil, true, map[string]string{

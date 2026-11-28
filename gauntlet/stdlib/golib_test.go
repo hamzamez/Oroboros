@@ -3,6 +3,13 @@ package stdlib
 import (
 	"bufio"
 	"bytes"
+	"crypto/hmac"
+	"crypto/md5"
+	"crypto/sha1"
+	"crypto/sha256"
+	"crypto/sha3"
+	"crypto/sha512"
+	"crypto/subtle"
 	"encoding/ascii85"
 	"encoding/base32"
 	"encoding/base64"
@@ -14,6 +21,7 @@ import (
 	"hash/crc32"
 	"hash/crc64"
 	"hash/fnv"
+	"hash/maphash"
 	"html"
 	"io"
 	"math"
@@ -984,5 +992,61 @@ func regexpReference() []string {
 		e := html.EscapeString(h)
 		p(e, html.UnescapeString(e) == h, html.UnescapeString("&eacute;&#233;&#xE9;&lt;&#60;"))
 		p(strings.Count(e, "&"), html.EscapeString("plain") == "plain")
+	})
+}
+
+// cryptoReference is acceptance/crypto.oro's expected output.
+func cryptoReference() []string {
+	return lines(func(p func(a ...any)) {
+		x := []byte("abcdef")
+		stream := func(w hash.Hash, whole []byte) {
+			w.Write([]byte("abc"))
+			w.Write([]byte("def"))
+			d := w.Sum(nil)
+			p(hex.EncodeToString(d), bytes.Equal(d, whole), w.Size(), w.BlockSize())
+		}
+		m, s1 := md5.Sum(x), sha1.Sum(x)
+		s256, s224 := sha256.Sum256(x), sha256.Sum224(x)
+		s512, s384 := sha512.Sum512(x), sha512.Sum384(x)
+		p(hex.EncodeToString(m[:]), len(m), hex.EncodeToString(s1[:]), len(s1))
+		p(hex.EncodeToString(s256[:]), len(s256), len(s224), len(s512), len(s384))
+		a, c := sha512.Sum512_224(x), sha512.Sum512_256(x)
+		p(len(a), len(c), md5.Size, sha1.Size, sha256.Size, sha512.Size384, sha512.BlockSize)
+		stream(md5.New(), m[:])
+		stream(sha1.New(), s1[:])
+		stream(sha256.New(), s256[:])
+		stream(sha256.New224(), s224[:])
+		stream(sha512.New(), s512[:])
+		stream(sha512.New384(), s384[:])
+		q := sha3.Sum256(x)
+		q224, q384, q512 := sha3.Sum224(x), sha3.Sum384(x), sha3.Sum512(x)
+		p(hex.EncodeToString(q[:]), len(q224), len(q384), len(q512))
+		short, long := sha3.SumSHAKE128(x, 8), sha3.SumSHAKE128(x, 32)
+		p(hex.EncodeToString(short), bytes.HasPrefix(long, short), len(sha3.SumSHAKE256(x, 0)))
+		sk := sha3.NewSHAKE128()
+		sk.Write(x)
+		out := make([]byte, 8)
+		sk.Read(out)
+		p(bytes.Equal(out, short))
+		p(subtle.ConstantTimeCompare(x, []byte("abcdef")), subtle.ConstantTimeCompare(x, []byte("abcdeg")), subtle.ConstantTimeCompare(x, []byte("abc")))
+		p(subtle.ConstantTimeByteEq(7, 7), subtle.ConstantTimeEq(-5, 5), subtle.ConstantTimeSelect(1, 10, 20), subtle.ConstantTimeSelect(0, 10, 20))
+		m2 := md5.Sum(x)
+		p(subtle.ConstantTimeLessOrEq(3, 3), subtle.ConstantTimeLessOrEq(4, 3), hmac.Equal(m[:], m2[:]), hmac.Equal(m[:], s1[:]))
+		k := []byte("key!!!")
+		once, twice := make([]byte, 6), make([]byte, 6)
+		subtle.XORBytes(once, x, k)
+		subtle.XORBytes(twice, once, k)
+		p(once, bytes.Equal(twice, x))
+		c1, c0 := []byte("......"), []byte("......")
+		subtle.ConstantTimeCopy(1, c1, x)
+		subtle.ConstantTimeCopy(0, c0, x)
+		p(string(c1), string(c0))
+		seed := maphash.MakeSeed()
+		one := maphash.String(seed, "abcdef")
+		var hh maphash.Hash
+		hh.SetSeed(seed)
+		hh.WriteString("abc")
+		hh.Write([]byte("def"))
+		p(one == maphash.Bytes(seed, x), hh.Sum64() == one, one == maphash.String(maphash.MakeSeed(), "abcdef"), hh.Size())
 	})
 }

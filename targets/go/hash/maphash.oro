@@ -1,0 +1,50 @@
+// hash/maphash, DECLARED BY HAND. Read off src/hash/maphash in the Go 1.27
+// toolchain.
+//
+// THE ALGEBRA. A SEED s picks one function h_s : B* → [0, 2^64) from a family
+// meant for hash tables; for a fixed seed h_s is a function, and across seeds
+// it is randomized, so h_s(x) is stable within a process and differs between
+// seeds. MakeSeed draws a seed, an effect. BYTES(s, b) and STRING(s, t) are h_s,
+// each pure, String(s, t) = Bytes(s, t's bytes). A HASH is the monoid action
+// computing h_s incrementally (targets/go/hash.oro): writing x then y sums as
+// x ++ y, so Sum64 after writing x is Bytes(Seed(), x).
+//
+// WHAT IS NOT DECLARED: Comparable and WriteComparable (generic over comparable
+// types: type parameters, typevalues.md); Clone (a hash.Cloner).
+module go/hash/maphash {
+    use result
+    set Seed = host "maphash.Seed"
+    // Go calls it Hash; below go/hash, whose Hash is the interface, a type of
+    // that name would shadow it (theories.md §3.4), so it is MapHash here, its
+    // methods still the module Hash, Go's name.
+    set MapHash = host "*maphash.Hash"
+
+    fn MakeSeed() (Seed) { host expr "maphash.MakeSeed()" import "hash/maphash" }
+    fn Bytes(seed ∈ Seed, b ∈ Array(0..255)) (0..2^64-1) pure { host expr "maphash.Bytes(${seed}, ${b})" import "hash/maphash" }
+    fn String(seed ∈ Seed, s ∈ bytestring) (0..2^64-1) pure { host expr "maphash.String(${seed}, ${s})" import "hash/maphash" }
+
+    module Hash {
+        use result
+        // The zero Hash, its seed drawn at its first use: the struct literal.
+        fn new() (MapHash) { host expr "new(maphash.Hash)" import "hash/maphash" }
+        fn Write(self ∈ MapHash, b ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.result((), error)) ensure n == len(b) {
+            host expr "${self}.Write(${b})" import "hash/maphash"
+        }
+        fn WriteString(self ∈ MapHash, s ∈ bytestring) (0..2^63-1 × result.result((), error)) {
+            host expr "${self}.WriteString(${s})" import "hash/maphash"
+        }
+        fn WriteByte(self ∈ MapHash, b ∈ 0..255) (result.result((), error)) { host expr "${self}.WriteByte(uint8(${b}))" import "hash/maphash" }
+        fn Sum64(self ∈ MapHash) (0..2^64-1) { host expr "${self}.Sum64()" import "hash/maphash" }
+        fn Sum(self ∈ MapHash, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear) ensure len(b') >= len(b) {
+            host expr "${self}.Sum(${b})" import "hash/maphash"
+        }
+        fn Seed(self ∈ MapHash) (Seed) { host expr "${self}.Seed()" import "hash/maphash" }
+        fn SetSeed(self ∈ MapHash, seed ∈ Seed) (MapHash) { host stmt "${self}.SetSeed(${seed})" import "hash/maphash" }
+        fn Reset(self ∈ MapHash) (MapHash) { host stmt "${self}.Reset()" import "hash/maphash" }
+        fn Size(self ∈ MapHash) (0..2^63-1) pure { host expr "${self}.Size()" import "hash/maphash" }
+        fn BlockSize(self ∈ MapHash) (0..2^63-1) pure { host expr "${self}.BlockSize()" import "hash/maphash" }
+    }
+    // MapHash implements hash.Hash64, and the edge is not declared: an edge's
+    // view reads the type's methods from the module named like it, and they are
+    // under Go's name, Hash (golib-crypto-2026-11-28, owed).
+}

@@ -1,0 +1,24 @@
+// crypto/sha256, DECLARED BY HAND, the whole package. Read off src/crypto/sha256 in the
+// Go 1.27 toolchain: SHA-224 and SHA-256 (FIPS 180-4), the same compression function over 32-bit words
+// with two initial values and two truncations.
+//
+// THE ALGEBRA. A digest is a function h : B* → B^k, and its Hash the monoid
+// action that computes it incrementally (targets/go/hash.oro): writing x then y
+// sums as x ++ y. Sum{k}(data) is h(data), a k-byte array, B^k ⊂ B*, declared as
+// its slice: a table of length k exactly, `a[:]` of the host's array, the
+// inclusion of B^k into B*. Each Sum is pure; each New is a fresh Hash with
+// mutable state. h is a one-way function by design, a claim of cryptography no
+// declaration states; what is declared is that it is a function.
+module go/crypto/sha256 {
+    Size ∈ set { 32 } = host "sha256.Size" import "crypto/sha256"
+    Size224 ∈ set { 28 } = host "sha256.Size224" import "crypto/sha256"
+    BlockSize ∈ set { 64 } = host "sha256.BlockSize" import "crypto/sha256"
+    fn Sum256(data ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == 32 {
+        host expr "func(a [32]byte) []byte { return a[:] }(sha256.Sum256(${data}))" import "crypto/sha256"
+    }
+    fn Sum224(data ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == 28 {
+        host expr "func(a [28]byte) []byte { return a[:] }(sha256.Sum224(${data}))" import "crypto/sha256"
+    }
+    fn New() (`go/hash`.Hash) { host expr "sha256.New()" import "crypto/sha256" }
+    fn New224() (`go/hash`.Hash) { host expr "sha256.New224()" import "crypto/sha256" }
+}

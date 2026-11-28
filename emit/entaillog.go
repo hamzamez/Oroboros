@@ -30,11 +30,13 @@ func (f *facts) entails(goal *linear) bool {
 	if f.mentionsNum(goal) {
 		return false // ℤ's entailment says nothing of a number of N (numnames.go)
 	}
-	today := f.entailsFM(goal)
 	if entailLog != nil {
+		// the log records every question, so the measurement asks each afresh
+		today := f.entailsFM(goal)
 		entailLog.record(f, goal, today)
+		return today
 	}
-	return today
+	return f.entailsMemo(goal) // entailmemo.go
 }
 
 type entailRecorder struct {

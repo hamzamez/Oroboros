@@ -35,6 +35,10 @@ type linear struct {
 	// (ADR 0179: `p = 2^200` read as its wrapped Horner form let the logic
 	// prove −p − p ≥ −2²⁰⁰).
 	bad bool
+	// hk is the term's hash under the entailment table's two seeds, computed
+	// once: a term is not changed after it is stored (entailmemo.go)
+	hk     [2]uint64
+	hashed bool
 }
 
 func constant(k int64) *linear { return &linear{coef: map[string]int64{}, konst: k} }

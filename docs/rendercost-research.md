@@ -119,6 +119,11 @@ corpus the same with it and without; render's build 1.55× faster, the corpus's 
 emission byte-identical. The bound of 5× is not reached: the memo removes the loop iteration's
 repetition only. Owed: a witness for the cone's closure; then C and D.
 
+**D, built** (entailmemo-2026-11-28): the repetition is one level below the invariant searches, in
+the entailment questions they ask, 82.5% asked before; `entailsFM` reads only (le, eq, g), so it is
+tabulated, each term hashed once by a multiset hash: render's build 1.45× more, every answer its
+recomputation on the corpus, emission byte-identical.
+
 ## 5. Recommendation
 
 A first: exact, so byte-identical; local to `ir/interval.go`'s `loop`; its premise (the transformer

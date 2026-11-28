@@ -5249,3 +5249,26 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/io/cmp.oro go`
 - emitted text changed — `examples/io/roundtrip.oro go`
 - emitted text changed — `examples/pe/pe.oro go`
+
+## 2026-11-28 — on 6ca211cd, with uncommitted changes
+
+**Reason:** a void C function's unsigned parameter takes its argument by iota_U, as an expression's does (voidarg-2026-11-29): 38 identity conversions on windows in 14 files, no count and no refusal changed
+
+924 runs: 639 emitted, 285 refused; 14575 of 14627 integer operations bounded, 1936 of 2239 loops proven. compiler pass, differential pass, tooling pass.
+
+14 change(s):
+
+- emitted text changed — `examples/big/fib.oro windows`
+- emitted text changed — `examples/big/pair.oro windows`
+- emitted text changed — `examples/big/popcount.oro windows`
+- emitted text changed — `examples/big/power.oro windows`
+- emitted text changed — `examples/big/stein.oro windows`
+- emitted text changed — `examples/callbacks/csort.oro windows`
+- emitted text changed — `examples/io/roundtrip.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-popcount.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-sign.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-signed-ops.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-stein.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-subdiv.oro windows`
+- emitted text changed — `gauntlet/differential/cases/limb-subdiv.oro windows`
+- emitted text changed — `gauntlet/differential/cases/render.oro windows`

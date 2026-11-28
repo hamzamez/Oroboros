@@ -481,7 +481,10 @@ func (w *words) stmt(s *Stmt) {
 				// a template statement's first argument is its value; a C
 				// function's are its arguments, a `void` one's too (ADR 0094),
 				// and an unsigned value reaches a C int only converted
-				if p.CSym != "" && w.signedRange(ty) && !PlantCStmtUnconverted {
+				switch {
+				case p.CSym != "" && w.isU(ty) && !PlantCStmtUUnconverted:
+					s.Args[j] = w.conv(a, true, true, fmt.Sprintf("argument %d of %s", j+1, s.Name))
+				case p.CSym != "" && w.signedRange(ty) && !PlantCStmtUnconverted:
 					s.Args[j] = w.conv(a, false, true, fmt.Sprintf("argument %d of %s", j+1, s.Name))
 				}
 			case w.isU(ty):
@@ -724,6 +727,12 @@ func (w *words) signedRange(ty string) bool {
 // then refuses PostQuitMessage(w) with w proven in 0..99
 // (TestAWindowRunsItsMessageLoop).
 var PlantCStmtUnconverted bool
+
+// PlantCStmtUUnconverted leaves a value unconverted at a `void` C function's
+// unsigned parameter, as before: ι_S was stated there and ι_U was not, and W5
+// refused RtlZeroMemory's SIZE_T where the argument's interval was not in both
+// words (TestAVoidCallsUnsignedArgumentIsConverted).
+var PlantCStmtUUnconverted bool
 
 // PlantTheUnconverted leaves a proven ascription's operand in its own
 // realization, as before: `s ∈ 0..10 = a + b` with a + b held in U reaches the

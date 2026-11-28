@@ -81,6 +81,12 @@ var digestExcluded = map[string]bool{"LibDirs": true}
 // (TestAnInstanceIsAFunctionOfItsTargetsValue).
 var PlantDigestWholeTarget bool
 
+// Sealed reports a target sealed at a load, whose declarations a build changes
+// only by additions under fresh names: finish holds every overwrite (the alias
+// unfolding, the type names, the where bounds and unions, the host primitives),
+// and a compile's passes add (natmemo-2026-11-28, analysismemo-2026-11-28).
+func (tg *Target) Sealed() bool { return tg.dom != nil }
+
 // LoadedDigest is the hash of T|dom(T₀), "" for a target not sealed at a load.
 func (tg *Target) LoadedDigest() string {
 	if tg.dom == nil {

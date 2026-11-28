@@ -588,15 +588,12 @@ const (
 )
 
 func analyse(tg *emit.Target, f *Func) []fact {
-	a := newIntervals(tg, f)
-	a.region(f.Body)
-	return a.fs
+	return runAnalysis(tg, f).fs // analysismemo.go
 }
 
 // analyseTrips is analyse with each loop's bound on its back edges.
 func analyseTrips(tg *emit.Target, f *Func) ([]fact, map[*Stmt]*big.Int) {
-	a := newIntervals(tg, f)
-	a.region(f.Body)
+	a := runAnalysis(tg, f) // analysismemo.go
 	return a.fs, a.trips
 }
 

@@ -62,8 +62,7 @@ type Legality struct {
 // refused (Refusal).
 func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 	rep := &Legality{}
-	a := newIntervals(tg, f)
-	a.region(f.Body)
+	a := runAnalysis(tg, f) // analysismemo.go
 	fs := a.fs
 	f.facts = fs
 	f.Walk(func(r *Region) {

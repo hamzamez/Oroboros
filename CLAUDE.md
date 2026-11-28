@@ -125,9 +125,13 @@ survey qualifying types by path; and fixed on the way: a host's product cut to i
 compile time measured ([golibtime](gauntlet/results/golibtime-2026-11-28.md)): a Go compile 132 →
 275 ms, `lib/result.oro` read 328 times a load, 135 ms with the load's reads memoized (windows
 143 → 100), the timing check pairing a quiet calibration's high median, which it had read as load; a host library's program uses the host's operations (`go.==`), never a language
-change in passing; 3. **hamza's answers to the assessment's §4**, seven decisions the library met
-(an iter.Seq, a host function as a value, a callback returning a host error, a precondition on a
-table's elements, a host map keyed by strings, reflection, a borrow a later call ends); 4. the 11-26
+change in passing; 3. **the assessment's §4**, seven decisions the library met; hamza (2026-11-28): "I agree to 1. a,
+2.a, 3.a 4.a can't decide the others yet", so to build when the Go library resumes: 1A, an iter.Seq
+by uncurrying, S → ((V → Bool) → ()) ≅ S × (V → Bool) → (), a callback under ADR 0143 printed as
+Go's range-over-func; 2A, a named host function a constant of its host type (`ScanWords() (SplitFunc)`),
+no λ the host keeps; 3A, a callback's result `Option(error)`, nil its niche; 4A, a precondition on a
+table's elements a `where` the logic decides (distinct: ∀ i < j : a[i] ≠ a[j]); open: 5 (a host map
+keyed by strings), 6 (reflection), 7 (a borrow a later call ends); 4. the 11-26
 plan's item 7 and the plan in force's items 5 and 6; 5. item 8. **The plan before it**,
 assessment-2026-11-26 §5 (set 2026-11-26, item 1 ~~done~~: ADR 0179,
 [claimabove](gauntlet/results/claimabove-2026-11-26.md), every end of a result's set a claim,

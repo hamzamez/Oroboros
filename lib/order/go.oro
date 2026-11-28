@@ -3,7 +3,12 @@
 // Go's string is its UTF-8, and UTF-8 is monotone, so Go's byte comparison IS
 // the pullback compare(utf8_encode(s), utf8_encode(t)), with no copy:
 // strings.Compare, a memcmp, 12× the language's form, which copies both
-// strings to bytes first (order-2026-11-27).
+// strings to bytes first (order-2026-11-27). It is the Go library's own
+// declaration (targets/go/strings.oro, checked against Go), a String passed
+// at its bytestring parameter by the free coercion String ≤ bytestring
+// (strings.md §6), never a second spelling of the host's call.
 provides go order/host {
-    fn compare_strings(s ∈ String, t ∈ String) (-1..1) pure { host expr "strings.Compare(${s}, ${t})" import "strings" }
+    use go/strings
+
+    fn compare_strings(s ∈ String, t ∈ String) (-1..1) { strings.Compare(s, t) }
 }

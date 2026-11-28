@@ -152,6 +152,26 @@ Each is a choice the algebra does not make alone, met tonight and not built:
 7. **A borrow a later call ends** (Buffer.Bytes, ReadSlice, Peek, cause C), borrow-research's open
    question.
 
+**Answered** (hamza, 2026-11-28: "I agree to 1. a, 2.a, 3.a 4.a can't decide the others yet"), on the
+options laid out that day, to be built when the Go library resumes:
+- **1A, uncurrying.** A Seq is (V → Bool) → (), so Lines : S → Seq is, by the exponential law, S ×
+  (V → Bool) → (): declared with a callback parameter `yield ∈ fn(v ∈ V) (Bool) ordered`, ADR 0143's
+  region, its template Go's range-over-func with `break` on false; the hand check accepts the
+  declaration through the isomorphism. Not Pull (a coroutine a step), not a loop form yet (with the
+  scope forms).
+- **2A, a host function is a constant of its host type**: `set SplitFunc = host "bufio.SplitFunc"`,
+  `fn ScanWords() (SplitFunc) pure { host expr "bufio.ScanWords" }`, a package variable's form; a
+  program's own λ the host keeps waits on P4's `kept`.
+- **3A, a callback's result `Option(error)`**, nil its niche (errors.Join's encoding): `'none` goes
+  on, `'some(fs.SkipDir())` skips; no per-API sum.
+- **4A, a precondition on a table's elements is a `where`** decided by the logic's array property
+  fragment: NewEncoding's `len(a) == 64`, distinct as ∀ i < j : a[i] ≠ a[j] (sortedness's shape), no
+  CR or LF; a literal decided by reduction. It meets logic3's owed quantifier with several binders,
+  or is written nested.
+- **Open**: 5 (a host map keyed by strings: a read-only host lookup recommended, `Map(String, V)` its
+  own plan item), 6 (reflection: undeclared, a derived encoder researched), 7 (a borrow: a copy at
+  the boundary, `lent` when a program pays for it).
+
 The packages not yet reached are the rest of the 171: time, math, sort and slices, container,
 regexp, the crypto digests, encoding/json and csv, net/url, html, mime, text/tabwriter,
 go/token… Each is work by the method above until it meets one of these.

@@ -896,8 +896,13 @@ is reused, so an unchanged tree checks in about 17 s, a prose commit likewise an
 that chapter's time; Go's test cache answers the traced packages (`ir/...`, `cmd/gen`, `cmd/oro`) and
 the property tests sample a quarter of their cases from a fresh seed; K(ℕ\*)'s instances are memoized
 by the target's value within a process ([natmemo](gauntlet/results/natmemo-2026-11-28.md): the planted
-faults registered by `go run ./cmd/plants`, part of the key). **From scratch** (`-full`, and
-any run when the last one from scratch is a day old) it reuses nothing, about 26–35 minutes, its steps
+faults registered by `go run ./cmd/plants`, part of the key). A memo over a target keys on its
+version (`emit/version.go`, every write by `SetPrim`), and what a compile records of a load is on the
+target (`Target.Cache`, [targetleak](gauntlet/results/targetleak-2026-11-28.md)); the analysis memo is off,
+turning it on a step with its own check
+([analysismemofix](gauntlet/results/analysismemofix-2026-11-28.md)). The check has a memory budget and
+prints it. **From scratch** (`-full`, and
+any run when the last one from scratch is a day old) it reuses nothing, 22½ minutes under the memory budget (2026-11-28), its steps
 finishing together, so the machine's total work is the bound (the compiler step a schedule,
 `cmd/check/groups.go`; each differential case timed, [checktime-2026-11-27](gauntlet/results/checktime-2026-11-27.md));
 an `-accept` of a base whose last run passed reuses its verdicts, about 3½ minutes; plus four compiles

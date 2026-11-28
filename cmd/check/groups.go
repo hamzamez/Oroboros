@@ -331,6 +331,7 @@ func (c *checker) compilerStep() result {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
+			defer c.pool.take(perProcess)() // memory.go
 			args := []string{"test", "-count=1", "-json", "-timeout", "40m"}
 			// AN INCREMENTAL RUN LETS GO'S TEST CACHE ANSWER a group whose packages'
 			// reads it sees whole (traced, below); a run from scratch caches nothing

@@ -22,11 +22,11 @@ func hostBufferTarget(t *testing.T) *Target {
 		t.Fatal(err)
 	}
 	buf := "buffer int 0 255"
-	tg.Prims["x.encode"] = Prim{Name: "x.encode", Args: []string{buf, "int"},
+	tg.SetPrim("x.encode", Prim{Name: "x.encode", Args: []string{buf, "int"},
 		Results: []string{buf, "int"}, Kind: "expr",
-		Form: "func(p []byte, r int32) ([]byte, int) { return p, utf8.EncodeRune(p, r) }(%s, int32(%s))"}
-	tg.Prims["x.append"] = Prim{Name: "x.append", Args: []string{buf, "int"},
-		Result: buf, Kind: "expr", Form: "utf8.AppendRune(%s, int32(%s))"}
+		Form: "func(p []byte, r int32) ([]byte, int) { return p, utf8.EncodeRune(p, r) }(%s, int32(%s))"})
+	tg.SetPrim("x.append", Prim{Name: "x.append", Args: []string{buf, "int"},
+		Result: buf, Kind: "expr", Form: "utf8.AppendRune(%s, int32(%s))"})
 	return tg
 }
 

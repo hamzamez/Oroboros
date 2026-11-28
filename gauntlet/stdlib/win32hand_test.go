@@ -198,11 +198,11 @@ func TestWin32DeclarationsAreTheirPrototypes(t *testing.T) {
 	}
 	// A NAME THE SDK LACKS, the coverage half: planted in a hand module, the
 	// loop above must have refused it.
-	tg.Prims["windows/fileapi.Bogus"] = tg.Prims[emit.RawName("windows/fileapi.CreateFileA")]
+	tg.SetPrim("windows/fileapi.Bogus", tg.Prims[emit.RawName("windows/fileapi.CreateFileA")])
 	if _, ok := tg.Prims[sdkName("windows/fileapi.Bogus")]; ok || !lacksPrototype(tg, "windows/fileapi.Bogus") {
 		t.Error("planted: a name the SDK lacks was not caught")
 	}
-	delete(tg.Prims, "windows/fileapi.Bogus")
+	tg.DeletePrim("windows/fileapi.Bogus")
 }
 
 // lacksPrototype is the loop's refusal of a hand name: not exempt, and no

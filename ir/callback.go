@@ -64,8 +64,8 @@ func registerCallbackAddr(tg *emit.Target, f *Func) {
 	calleeMu.Lock()
 	addrOf[addr] = f.Name
 	calleeMu.Unlock()
-	tg.Prims[addr] = emit.Prim{Name: addr, Result: "ptr", Kind: "expr", Pure: true, Program: true,
-		Form: fmt.Sprintf("getelementptr i8, ptr %s, i64 0", llvmName(n+WrapperSuffix))}
+	tg.SetPrim(addr, emit.Prim{Name: addr, Result: "ptr", Kind: "expr", Pure: true, Program: true,
+		Form: fmt.Sprintf("getelementptr i8, ptr %s, i64 0", llvmName(n+WrapperSuffix))})
 }
 
 // PlantCallbackCdecl prints every callback at the C convention: on i686 the
@@ -103,13 +103,13 @@ func BuildCallbacks(tg *emit.Target, env *core.Env, reqs *emit.RequireSet, all [
 			return fmt.Errorf("the %s at its field: %w", core.ShowSet(l.Claim), err)
 		}
 		f.Callback = l.Claim
-		keptLeg[tg] = append(keptLeg[tg], KeptCount{n, leg})
+		regOf(tg).keptLeg = append(regOf(tg).keptLeg, KeptCount{n, leg})
 		calleeMu.Lock()
-		callees[calleeKey{tg, f.Name, false}] = f
+		regOf(tg).callees[calleeKey{f.Name, false}] = f
 		calleeMu.Unlock()
 		registerProgramFunc(tg, f)
 		registerCallbackAddr(tg, f)
-		keptOn[tg] = append(keptOn[tg], f.Name, n+core.AddrSuffix)
+		regOf(tg).keptOn = append(regOf(tg).keptOn, f.Name, n+core.AddrSuffix)
 	}
 	return nil
 }

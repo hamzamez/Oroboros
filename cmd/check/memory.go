@@ -1,0 +1,182 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+)
+
+// THE CHECK'S MEMORY IS A RESOURCE IT IS GIVEN (targetleak-2026-11-28). The
+// schedule divided the processors and never the memory: seven test processes of
+// 2 to 4 GB each took a 32 GB machine to 96%, and a machine that pages is blocked
+// for its user. So the check takes a budget L and nothing it starts may pass it.
+//
+//	L = available − reserve, reserve = a quarter of the machine, for its user.
+//
+// It is enforced three times. A POOL the steps share: each claims what it was
+// measured to hold (stepClaims, a test group perProcess) and waits its turn until
+// the claims running fit in the pool, 0.85 L, so their sum never passes it. What
+// this bounds is the CLAIMS; a claim is a measurement and can be wrong. (The first
+// form counted the test groups alone, and a run ended at 9.6 of 10.3 GB, the
+// differential step's 5.5 beside them.) So A WATCH: the check and everything it
+// starts are one Windows job, and where its committed memory passes nine tenths
+// of L the check says so, names the programs holding it, and ends, its processes
+// with it. And A CAP, L, which the system enforces if the watch does not: the
+// watch comes first because a Go process refused memory by its job hung, where
+// one would want it to fail (TestTheCheckEndsPastItsMemory's first form). The job
+// runs below normal priority.
+
+const (
+	gigabyte = 1 << 30
+	// perProcess is a test group's claim: about twice the largest peak measured
+	// of one's test process once targets are freed (0.8 GB, 4 processors, its
+	// children not counted: targetleak-2026-11-28)
+	perProcess = 3 * gigabyte / 2
+	// leastBudget is run in even where less is available: one group, capped
+	leastBudget = 2 * gigabyte
+)
+
+// memoryBudget is L, of a machine of total bytes with avail of them available.
+func memoryBudget(total, avail uint64) uint64 {
+	reserve := total / 4
+	if avail < reserve+leastBudget {
+		return leastBudget
+	}
+	return avail - reserve
+}
+
+// stepClaims is what each step that starts processes of its own claims, above its
+// measured peak alone (targetleak-2026-11-28: differential 5.5 GB, book 1.6,
+// tooling 1.1). The compiler step claims none: its groups claim, one by one.
+var stepClaims = map[string]uint64{
+	"differential": 6 * gigabyte, "differential-windows32": 6 * gigabyte,
+	"book": 2 * gigabyte, "tooling": 3 * gigabyte / 2,
+	"ir": gigabyte, "assemble": gigabyte, "vet": gigabyte, "gauntlet": gigabyte,
+}
+
+// PlantNoMemoryBound grants every claim at once, as before
+// (TestTheCheckStaysInItsMemory).
+var PlantNoMemoryBound bool
+
+// pool grants claims in the order they were made, each when it fits beside those
+// running; a claim larger than the pool is the pool, run alone.
+type pool struct {
+	mu       sync.Mutex
+	size     uint64 // 0: no bound
+	running  uint64
+	most     uint64
+	waiting  []chan struct{}
+	waitsFor []uint64
+}
+
+func newPool(l uint64) *pool { return &pool{size: l / 100 * 85} }
+
+// take waits for n bytes of the pool and returns what gives them back.
+func (p *pool) take(n uint64) func() {
+	if p == nil || p.size == 0 || n == 0 {
+		return func() {}
+	}
+	n = min(n, p.size)
+	p.mu.Lock()
+	granted := make(chan struct{})
+	p.waiting, p.waitsFor = append(p.waiting, granted), append(p.waitsFor, n)
+	p.grant()
+	p.mu.Unlock()
+	<-granted
+	return func() {
+		p.mu.Lock()
+		p.running -= n
+		p.grant()
+		p.mu.Unlock()
+	}
+}
+
+// grant starts the first waiting claims that fit, p.mu held.
+func (p *pool) grant() {
+	for len(p.waiting) > 0 && (p.running+p.waitsFor[0] <= p.size || PlantNoMemoryBound) {
+		p.running += p.waitsFor[0]
+		p.most = max(p.most, p.running)
+		close(p.waiting[0])
+		p.waiting, p.waitsFor = p.waiting[1:], p.waitsFor[1:]
+	}
+}
+
+// takeMemory puts this process, and all it will start, in a job of the budget.
+// It returns the budget, 0 where the system has none to give.
+func takeMemory(lowPriority bool) uint64 {
+	total, avail, ok := systemMemory()
+	if !ok {
+		return 0
+	}
+	l := memoryBudget(total, avail)
+	if err := limitSelf(l, lowPriority); err != nil {
+		fmt.Fprintln(os.Stderr, "check: no memory cap:", err)
+		return l
+	}
+	go watchMemory(l)
+	return l
+}
+
+// holder is a program's processes and what they have committed.
+type holder struct {
+	n     int
+	bytes uint64
+}
+
+// holders is the largest of them, in words.
+func holders(hs map[string]holder) string {
+	var names []string
+	for n := range hs {
+		names = append(names, n)
+	}
+	sort.Slice(names, func(i, j int) bool {
+		a, b := hs[names[i]], hs[names[j]]
+		return a.bytes > b.bytes || a.bytes == b.bytes && names[i] < names[j]
+	})
+	var out []string
+	for _, n := range names[:min(len(names), 8)] {
+		out = append(out, fmt.Sprintf("%s ×%d %.1f GB", n, hs[n].n, float64(hs[n].bytes)/gigabyte))
+	}
+	return strings.Join(out, ", ")
+}
+
+// heldMost is who held the memory where the most was seen, for the last line of
+// a run: a budget that is passed or nearly so names its cause.
+var heldMost struct {
+	sync.Mutex
+	bytes uint64
+	by    string
+}
+
+// watchMemory ends the process, and its job's processes with it, where they hold
+// more than nine tenths of l.
+func watchMemory(l uint64) {
+	var most uint64
+	for {
+		m := jobMemory()
+		if m > most+most/20 {
+			most = m
+			by := holders(jobProcesses())
+			heldMost.Lock()
+			heldMost.bytes, heldMost.by = m, by
+			heldMost.Unlock()
+		}
+		if m > l/10*9 {
+			fmt.Printf("check: it and what it started hold %.1f GB of the %.1f it may use: ended (cmd/check/memory.go)\n   %s\n",
+				float64(m)/gigabyte, float64(l)/gigabyte, holders(jobProcesses()))
+			os.Exit(1)
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+}
+
+// sweepJobs is how many of n small processes (a compile, a link) run at once.
+func sweepJobs(n int, l uint64) int {
+	if l == 0 {
+		return n
+	}
+	return max(1, min(n, int(l/(perProcess/2))))
+}

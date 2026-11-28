@@ -175,7 +175,7 @@ func entry(tg *emit.Target, name, irName string, sig *core.Sig, nf *core.Term, a
 	}
 	// The refinement layer: every index and divisor obligation
 	// (docs/spec/refinements.md), on the residual with each kept call opaque.
-	notes, err := emit.Refine(tg, name, sig, opaqueKeptCalls(tg, nf, keptOn[tg]))
+	notes, err := emit.Refine(tg, name, sig, opaqueKeptCalls(tg, nf, regOf(tg).keptOn))
 	if err != nil {
 		return nil, nil, err
 	}

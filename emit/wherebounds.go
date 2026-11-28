@@ -73,7 +73,7 @@ func (tg *Target) whereBounds() {
 		}
 		p.Bounds = bounds
 		p.Where = conjoin(kept)
-		tg.Prims[n] = p
+		tg.SetPrim(n, p)
 	}
 	tg.whereUnions()
 }
@@ -129,7 +129,7 @@ func (tg *Target) whereUnions() {
 		}
 		if moved {
 			p.Where = conjoin(kept)
-			tg.Prims[n] = p
+			tg.SetPrim(n, p)
 		}
 	}
 }

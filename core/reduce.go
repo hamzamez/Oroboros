@@ -76,6 +76,9 @@ type Program struct {
 // Env is a program viewed through one target: which names reduce, and which are
 // the irreducible floor.
 type Env struct {
+	// LiftedWheres are the contracts ir's Keep strengthened, as they were, nil
+	// where there was none, so a rebuild restores them.
+	LiftedWheres map[string]*WhereContract
 	// Callbacks are the callback types' claims, by qualified name, and Lifted
 	// the λs a program puts at their fields, by lifted name; Slots the cells
 	// such a λ captures, with their sets (ADR 0133).

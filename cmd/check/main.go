@@ -96,6 +96,9 @@ type checker struct {
 	// testProcs is m, the processes the compiler step's schedule assumes at
 	// once (groups.go)
 	testProcs int
+	// memory is the budget of memory.go, 0 for none
+	memory uint64
+	pool   *pool
 
 	// What the emission step found, for -accept to act on once every step has run.
 	emitted     []outcome
@@ -280,6 +283,13 @@ func main() {
 			os.Exit(1)
 		}
 	}
+	// the timing check runs at its own priority: a compile's time is judged there
+	c.memory = takeMemory(!*timing)
+	if c.memory > 0 {
+		c.pool = newPool(c.memory)
+		c.jobs = sweepJobs(c.jobs, c.memory)
+		fmt.Printf("── memory: at most %.1f GB, at most %d compiles at once\n", float64(c.memory)/gigabyte, c.jobs)
+	}
 	if *regen != "" {
 		if err := c.regenInto(*regen); err != nil {
 			fmt.Fprintln(os.Stderr, "check:", err)
@@ -427,6 +437,7 @@ func main() {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
+			defer c.pool.take(stepClaims[s.name])()
 			runStep(s)
 		}()
 	}
@@ -491,6 +502,12 @@ func main() {
 	if code == 2 {
 		fmt.Println("\n   Emission changed. Review it (gauntlet/check/README.md). Keep it with -accept \"reason\"\n" +
 			"   only if it is correct and nothing a benchmark covers got slower; otherwise fix the code.")
+	}
+	if m := peakMemory(); m > 0 {
+		fmt.Printf("── memory: %.1f GB at the most, of the %.1f it may use\n", float64(m)/gigabyte, float64(c.memory)/gigabyte)
+		heldMost.Lock()
+		fmt.Printf("   at %.1f GB: %s\n", float64(heldMost.bytes)/gigabyte, heldMost.by)
+		heldMost.Unlock()
 	}
 	os.Exit(code)
 }

@@ -90,8 +90,8 @@ func TestABranchArmsWriteIsSeen(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	tg.Prims["test.fill"] = emit.Prim{Name: "test.fill", Args: []string{"buffer int 0 255"}, Result: "int", Kind: "expr"}
-	defer delete(tg.Prims, "test.fill")
+	tg.SetPrim("test.fill", emit.Prim{Name: "test.fill", Args: []string{"buffer int 0 255"}, Result: "int", Kind: "expr"})
+	defer tg.DeletePrim("test.fill")
 	p, err := Read(`(ir 1
   (target windows)
   (stage A)

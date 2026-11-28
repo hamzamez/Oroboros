@@ -5,7 +5,6 @@ import (
 	"hash/maphash"
 	"math/big"
 	"sync"
-	"unsafe"
 
 	"oroboros/core"
 	"oroboros/emit"
@@ -27,13 +26,16 @@ import (
 // region, π-parameter and statement, a literal by its printed form, a
 // statement's source by its head, the one part of it a pass reads (langOp, the
 // decision's report); TestTheAnalysisKeyHashesEveryField counts the structs'
-// fields, so a field added later is hashed or the test fails. T by its identity
-// and its number of declarations: after its load a target changes only by
-// declarations added under fresh names (emit.Target.Sealed: finish holds every
-// overwrite), which the count sees. The first key also held T's value as loaded
-// (emit.LoadedDigest), and that digest, 24 ms on Go's 2,009 declarations, paid
-// at every analysis, made the Go compiles of the emission sweep a median 2.34×
-// the table where every other target's stayed near 1. π by its canonical name. 128 bits, maphash under two independent seeds.
+// fields, so a field added later is hashed or the test fails. T by its version
+// (emit.Target.Version), a number no other target of the process and no other
+// state of this one has: every write of a declaration takes a fresh one. The
+// first committed key held T's address and its number of declarations, and both
+// premises were false (analysismemofix-2026-11-28): an address is reused after a
+// collection, and Keep overwrites and replaces declarations at the same count,
+// so a callee's bound was answered from before its replacement
+// (TestACalleesPostconditionReplacedIsSeen). BigRepr, the one field a build sets
+// after the load, by its value. π by its canonical name. 128 bits, maphash under
+// two independent seeds.
 //
 // THE ANSWER is the facts by value number, the trip bounds and the halting by
 // each loop's position in a preorder walk: a pass may rebuild a region with the
@@ -55,6 +57,19 @@ var PlantAnalysisMemoChecked bool
 // fact; the fusion's wrap modes are another pass's), and the body alone (a pass
 // that rewrites the body adds values, so the types already differ).
 var PlantAnalysisKeyNoBody bool
+
+// PlantAnalysisKeyOneVersion keys every state of every target alike: a callee's
+// postcondition replaced is then not seen (TestACalleesPostconditionReplacedIsSeen).
+var PlantAnalysisKeyOneVersion bool
+
+// AnalysisVersionLog, set by a test, is called with every analysis's target
+// (cmd/build's TestAVersionIsOneValueOfItsTargetWhichIsFreed).
+var AnalysisVersionLog func(tg *emit.Target)
+
+// analysisMemoOn turns the memo on. It is off in the compiler until a check from
+// scratch has passed with the version in its key (analysismemofix-2026-11-28);
+// its witnesses turn it on.
+var analysisMemoOn bool
 
 const analysisMemoKeep = 6
 
@@ -80,9 +95,6 @@ var (
 	analysisHits     int
 	analysisMismatch int
 )
-
-// reflectPointer is a target's address, its identity within the process.
-func reflectPointer(tg *emit.Target) uintptr { return uintptr(unsafe.Pointer(tg)) }
 
 // loopsOf is f's loop statements in a preorder walk.
 func loopsOf(f *Func) []*Stmt {
@@ -196,8 +208,10 @@ func analysisKey(tg *emit.Target, f *Func) [2]uint64 {
 		var x irHash
 		x.h.SetSeed(seed)
 		x.s(tg.Name)
-		x.u(uint64(reflectPointer(tg)))
-		x.u(uint64(len(tg.Prims)))
+		if !PlantAnalysisKeyOneVersion {
+			x.u(uint64(tg.Version()))
+		}
+		x.s(tg.BigRepr)
 		x.s(plants)
 		x.s(f.Name)
 		x.vs(f.Params)
@@ -222,7 +236,10 @@ func analysisKey(tg *emit.Target, f *Func) [2]uint64 {
 // halting as region(f.Body) leaves them.
 func runAnalysis(tg *emit.Target, f *Func) *intervals {
 	a := newIntervals(tg, f)
-	if PlantAnalysisMemoOff || f.NV() < analysisMemoMinValues || !tg.Sealed() {
+	if AnalysisVersionLog != nil {
+		AnalysisVersionLog(tg)
+	}
+	if !analysisMemoOn || PlantAnalysisMemoOff || f.NV() < analysisMemoMinValues || !tg.Sealed() {
 		a.region(f.Body) // the memo off, a small function, or a target built by hand
 		return a
 	}

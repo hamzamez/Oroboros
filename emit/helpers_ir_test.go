@@ -98,8 +98,8 @@ func litTarget(t *testing.T, host string) *emit.Target {
 	if host == "java" {
 		form = "%s.length"
 	}
-	tg.Prims["x.take"] = emit.Prim{Name: "x.take", Args: []string{"array int 0 255"},
-		Result: "int", Kind: "expr", Form: form, Pure: true}
+	tg.SetPrim("x.take", emit.Prim{Name: "x.take", Args: []string{"array int 0 255"},
+		Result: "int", Kind: "expr", Form: form, Pure: true})
 	return tg
 }
 
@@ -145,13 +145,13 @@ func receiveTarget(t *testing.T) *emit.Target {
 	if err != nil {
 		t.Fatal(err)
 	}
-	tg.Prims["x.decode"] = emit.Prim{Name: "x.decode", Args: []string{"string"},
+	tg.SetPrim("x.decode", emit.Prim{Name: "x.decode", Args: []string{"string"},
 		Results: []string{"int -2147483648 2147483647", "int"},
-		Kind:    "expr", Form: "utf8.DecodeRuneInString(%s)", Import: "unicode/utf8"}
-	tg.Prims["x.rev8"] = emit.Prim{Name: "x.rev8", Args: []string{"int 0 255"},
-		Result: "int 0 255", Kind: "expr", Form: "bits.Reverse8(uint8(%s))", Import: "math/bits"}
-	tg.Prims["x.count"] = emit.Prim{Name: "x.count", Args: []string{"string"},
-		Result: "int", Kind: "expr", Form: "utf8.RuneCountInString(%s)", Import: "unicode/utf8"}
+		Kind:    "expr", Form: "utf8.DecodeRuneInString(%s)", Import: "unicode/utf8"})
+	tg.SetPrim("x.rev8", emit.Prim{Name: "x.rev8", Args: []string{"int 0 255"},
+		Result: "int 0 255", Kind: "expr", Form: "bits.Reverse8(uint8(%s))", Import: "math/bits"})
+	tg.SetPrim("x.count", emit.Prim{Name: "x.count", Args: []string{"string"},
+		Result: "int", Kind: "expr", Form: "utf8.RuneCountInString(%s)", Import: "unicode/utf8"})
 	return tg
 }
 

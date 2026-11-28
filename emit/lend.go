@@ -95,7 +95,7 @@ func (tg *Target) lendVariants() {
 		v.Results = append([]string{LentType}, res...)
 		v.Result = ""
 		v.Pure = false // it writes the buffer it is lent
-		tg.Prims[v.Name] = v
+		tg.SetPrim(v.Name, v)
 		tg.Names = append(tg.Names, v.Name)
 	}
 }

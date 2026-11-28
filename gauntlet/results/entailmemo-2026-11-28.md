@@ -65,7 +65,8 @@ render's build, each form in its own process, interleaved, three rounds (the bod
 
 **The full check** passes every step, emission byte-identical (924 runs, 14,575 of 14,627 operations,
 1,936 of 2,239 loops), in **15 min 4 s** (18 min 14 s with the body memo alone, 16 min 23 s with the
-instance memo); the compiler step's longest group 12 min 58 s; the emission sweep's median compile
+instance memo; incremental runs on a machine whose speed changed through the day, so no comparison of them
+is a measurement, and the first from scratch to cover these memos is targetleak-2026-11-28's); the compiler step's longest group 12 min 58 s; the emission sweep's median compile
 noted at 1.02× the table (1.09× the run before, 1.38–1.48× before the memos), a hint for `-timing`.
 
 ## Not done

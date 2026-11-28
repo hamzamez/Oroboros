@@ -88,11 +88,11 @@ func withFMA(tg *emit.Target) func() {
 		panic(err)
 	}
 	p.Ensures = ts[0]
-	tg.Prims["go.fma"] = p
-	realizationCache.Delete(tg)
+	tg.SetPrim("go.fma", p)
+	tg.Cache().Delete(realizationsKey{})
 	return func() {
-		delete(tg.Prims, "go.fma")
-		realizationCache.Delete(tg)
+		tg.DeletePrim("go.fma")
+		tg.Cache().Delete(realizationsKey{})
 	}
 }
 

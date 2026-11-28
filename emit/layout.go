@@ -101,9 +101,9 @@ func (tg *Target) RegisterSlotLeaf(n string, k int, lt string) error {
 	g := fmt.Sprintf("@%q", fmt.Sprintf("%s~%d", n, k))
 	decl := fmt.Sprintf("%s = internal global %s %s", g, ll, zero)
 	get, set := core.SlotLeafName(n, k, "get"), core.SlotLeafName(n, k, "set")
-	tg.Prims[get] = Prim{Name: get, Result: lt, Kind: "expr", Form: fmt.Sprintf("load %s, ptr %s", ll, g), Import: decl}
-	tg.Prims[set] = Prim{Name: set, Args: []string{lt}, Names: []string{"v"}, Result: lt, Kind: "stmt",
-		Form: fmt.Sprintf("store %%1, ptr %s", g), Import: decl}
+	tg.SetPrim(get, Prim{Name: get, Result: lt, Kind: "expr", Form: fmt.Sprintf("load %s, ptr %s", ll, g), Import: decl})
+	tg.SetPrim(set, Prim{Name: set, Args: []string{lt}, Names: []string{"v"}, Result: lt, Kind: "stmt",
+		Form: fmt.Sprintf("store %%1, ptr %s", g), Import: decl})
 	return nil
 }
 
@@ -459,7 +459,7 @@ func (tg *Target) optionPrims(rec string) {
 	}
 	add := func(p Prim) {
 		if _, have := tg.Prims[p.Name]; !have {
-			tg.Prims[p.Name] = p
+			tg.SetPrim(p.Name, p)
 			tg.Names = append(tg.Names, p.Name)
 		}
 	}

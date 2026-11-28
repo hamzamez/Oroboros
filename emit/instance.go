@@ -130,7 +130,7 @@ func (tg *Target) Instantiate(f string, args []string) (string, error) {
 		return "", fmt.Errorf("%s's template %q has a type hole beyond its %d static parameter%s",
 			core.ShowName(spelled(f)), p.Form, len(p.Static), plural(len(p.Static)))
 	}
-	tg.Prims[name] = q
+	tg.SetPrim(name, q)
 	tg.Names = append(tg.Names, name)
 	sort.Strings(tg.Names)
 	return name, nil

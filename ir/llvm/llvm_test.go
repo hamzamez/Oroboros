@@ -319,7 +319,7 @@ func TestACCallIsDerivedFromItsPrototype(t *testing.T) {
 		// signed maps, under a name no file declares.
 		q.Name, q.CSym = "windows/errhandlingapi.MulDivProbe", "MulDivProbe"
 		q.Args, q.Names, q.Result = []string{"int -2147483648 2147483647"}, []string{"a"}, "int -2147483648 2147483647"
-		tg.Prims[q.Name] = q
+		tg.SetPrim(q.Name, q)
 		tg.Names = append(tg.Names, q.Name)
 		code, err := compileOn(t, tg, src)
 		if err != nil {

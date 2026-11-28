@@ -124,7 +124,7 @@ func (tg *Target) resolveTypeNames() error {
 			}
 			p.Static = st
 		}
-		tg.Prims[n] = p
+		tg.SetPrim(n, p)
 	}
 	for n, ty := range tg.Aliases {
 		tg.Aliases[n] = mapTypeNames(ty, resolve(moduleOf(n)))

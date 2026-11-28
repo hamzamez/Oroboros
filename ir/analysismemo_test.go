@@ -33,8 +33,8 @@ func TestTheAnalysisMemoChangesNoFact(t *testing.T) {
 		}
 		return AnalysisMemoStats()
 	}
-	PlantAnalysisMemoChecked = true
-	defer func() { PlantAnalysisMemoChecked = false }()
+	analysisMemoOn, PlantAnalysisMemoChecked = true, true
+	defer func() { analysisMemoOn, PlantAnalysisMemoChecked = false, false }()
 	hits, mism := run()
 	if mism != 0 {
 		t.Errorf("%d analyses from the table differ from their recomputation", mism)

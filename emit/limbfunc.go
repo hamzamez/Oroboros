@@ -3,7 +3,6 @@ package emit
 import (
 	"fmt"
 	"strings"
-	"sync"
 
 	"oroboros/core"
 )
@@ -69,14 +68,21 @@ type LimbInstance struct {
 	Sig  *core.Sig
 }
 
-var limbCache sync.Map // key: target name, fn, n, lim → *LimbInstance or error
+// limbKey names an instance of a target's library in its Cache, a *LimbInstance
+// or an error: fn at width n under the ceiling lim, or K(ℕ*)'s fn.
+type limbKey struct {
+	fn  string
+	nat bool
+	n   int
+	lim int64
+}
 
 // LimbFunc is the library definition fn specialised to width n (limbs) and
 // top-limb ceiling lim, checked as a theory: the type checker, linearity and
 // the refinement layer, under the precondition.
 func LimbFunc(tgt *Target, fn string, n int, lim int64) (*LimbInstance, error) {
-	key := fmt.Sprintf("%p|%s|%d|%d", tgt, fn, n, lim)
-	if v, ok := limbCache.Load(key); ok {
+	key := limbKey{fn: fn, n: n, lim: lim}
+	if v, ok := tgt.Cache().Load(key); ok {
 		if err, bad := v.(error); bad {
 			return nil, err
 		}
@@ -84,10 +90,10 @@ func LimbFunc(tgt *Target, fn string, n int, lim int64) (*LimbInstance, error) {
 	}
 	inst, err := limbFunc(tgt, fn, n, lim)
 	if err != nil {
-		limbCache.Store(key, err)
+		tgt.Cache().Store(key, err)
 		return nil, err
 	}
-	limbCache.Store(key, inst)
+	tgt.Cache().Store(key, inst)
 	return inst, nil
 }
 
@@ -152,8 +158,8 @@ var natSigs = map[string]struct {
 // NatFunc is K(ℕ*)'s definition fn, checked as a theory once per target, as
 // LimbFunc checks the fixed limbs' once per width.
 func NatFunc(tgt *Target, fn string) (*LimbInstance, error) {
-	key := fmt.Sprintf("%p|nat|%s", tgt, fn)
-	if v, ok := limbCache.Load(key); ok {
+	key := limbKey{fn: fn, nat: true}
+	if v, ok := tgt.Cache().Load(key); ok {
 		if err, bad := v.(error); bad {
 			return nil, err
 		}
@@ -161,10 +167,10 @@ func NatFunc(tgt *Target, fn string) (*LimbInstance, error) {
 	}
 	inst, err := natFunc(tgt, fn)
 	if err != nil {
-		limbCache.Store(key, err)
+		tgt.Cache().Store(key, err)
 		return nil, err
 	}
-	limbCache.Store(key, inst)
+	tgt.Cache().Store(key, inst)
 	return inst, nil
 }
 

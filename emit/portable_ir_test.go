@@ -91,10 +91,10 @@ func TestASingleResultPrimKeepsItsImport(t *testing.T) {
 	// The declaration a generated file writes, added directly rather than
 	// through a temporary layer: what is under test is the EMITTER, and going
 	// through the loader would test the loader too.
-	tg.Prims["js/pathgen.join"] = emit.Prim{
+	tg.SetPrim("js/pathgen.join", emit.Prim{
 		Name: "js/pathgen.join", Result: "any", Kind: "expr",
 		Form: "path.join()", Import: "node:path",
-	}
+	})
 	src, err := core.Read(`use js/pathgen as p
 export fn main() { p.join() }`)
 	if err != nil {

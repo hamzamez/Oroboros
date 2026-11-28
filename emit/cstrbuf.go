@@ -76,7 +76,7 @@ func (tg *Target) cstringVariants() {
 			}
 			v.Where = where
 			v.Name = n + "#nul" + fmt.Sprint(mask)
-			tg.Prims[v.Name] = v
+			tg.SetPrim(v.Name, v)
 			if tg.CStrVariants == nil {
 				tg.CStrVariants = map[string][]CStrVariant{}
 			}

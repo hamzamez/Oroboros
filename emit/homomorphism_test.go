@@ -52,6 +52,13 @@ func TestSplittingAFileChangesNothing(t *testing.T) {
 
 		whole, errWhole := LoadTargetLayers("x", []string{one})
 		split, errSplit := LoadTargetLayers("x", []string{two})
+		if errWhole == nil && errSplit == nil {
+			// a version names a load's state and is no part of its value (version.go)
+			if whole.version == split.version {
+				t.Errorf("%d: two loads have one version", i)
+			}
+			whole.version, split.version = 0, 0
+		}
 		switch {
 		case (errWhole == nil) != (errSplit == nil):
 			t.Errorf("%d: %s then %s — one file gives %v, two files give %v; "+
@@ -60,6 +67,14 @@ func TestSplittingAFileChangesNothing(t *testing.T) {
 			t.Errorf("%d: %s then %s load to different targets in one file and in two", i, p.a, p.b)
 		case errWhole != nil && !strings.Contains(errWhole.Error(), "declared"):
 			t.Errorf("%d: refused, but not as a disagreement: %v", i, errWhole)
+		}
+		// the comparison can fail: the split target with no version, one more declaration
+		if errWhole == nil && errSplit == nil {
+			split.SetPrim("planted", Prim{Name: "planted"})
+			split.version = 0
+			if reflect.DeepEqual(whole, split) {
+				t.Errorf("%d: a target with a declaration more is equal to the one without", i)
+			}
 		}
 	}
 }

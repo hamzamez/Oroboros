@@ -106,7 +106,7 @@ func (tg *Target) expandCompanions() error {
 						p.Args[i] = ty
 					}
 				}
-				tg.Prims[into] = p
+				tg.SetPrim(into, p)
 				tg.Names = append(tg.Names, into)
 			}
 			// AND THE EDGE, derived: methods(I) ⊆ methods(T) is what `T ≤ I` says.

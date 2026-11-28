@@ -88,7 +88,7 @@ func TestAnInstanceIsAFunctionOfItsTargetsValue(t *testing.T) {
 			t.Fatalf("%s: %v", fn, err)
 		}
 		calleeMu.Lock()
-		got := callees[calleeKey{answered, fn, false}]
+		got := regOf(answered).callees[calleeKey{fn, false}]
 		calleeMu.Unlock()
 		want, err := buildNatCallee(load(), fn, natPrefix+fn)
 		if err != nil {
@@ -113,7 +113,7 @@ func TestAnInstanceIsAFunctionOfItsTargetsValue(t *testing.T) {
 		}
 		calleeMu.Lock()
 		defer calleeMu.Unlock()
-		return printFunc(callees[calleeKey{tg, "sub", false}])
+		return printFunc(regOf(tg).callees[calleeKey{"sub", false}])
 	}
 	clean := faulted()
 	PlantNatFault = true

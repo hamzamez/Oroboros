@@ -216,8 +216,8 @@ func (tg *Target) retract(q string) error {
 	} else {
 		raw.Results = host
 	}
-	delete(tg.Prims, q)
-	tg.Prims[raw.Name] = raw
+	tg.DeletePrim(q)
+	tg.SetPrim(raw.Name, raw)
 	tg.Names = replaceName(tg.Names, q, raw.Name)
 	// THE DECLARATION'S NICHE (ADR 0146 item 4): Win32's failure is each
 	// function's sentinel, n_f, so the retraction r_f tests the host value
@@ -234,7 +234,7 @@ func (tg *Target) retract(q string) error {
 		}
 		for _, e := range sh.niches() {
 			n := "#niche:" + strings.ReplaceAll(q, ".", ":") + ":" + strings.ReplaceAll(e, ".", ":")
-			tg.Prims[n] = Prim{Name: n, Args: []string{e}, Names: []string{"h"}, Result: "bool", Kind: "expr", Form: t.Form, Pure: true}
+			tg.SetPrim(n, Prim{Name: n, Args: []string{e}, Names: []string{"h"}, Result: "bool", Kind: "expr", Form: t.Form, Pure: true})
 			tg.Names = append(tg.Names, n)
 			sh.declNiche(n)
 		}
@@ -254,7 +254,7 @@ func (tg *Target) retract(q string) error {
 		}
 		n := nicheName(e)
 		if _, have := tg.Prims[n]; !have {
-			tg.Prims[n] = Prim{Name: n, Args: []string{e}, Result: "bool", Kind: "expr", Form: tmpl, Pure: true}
+			tg.SetPrim(n, Prim{Name: n, Args: []string{e}, Result: "bool", Kind: "expr", Form: tmpl, Pure: true})
 			tg.Names = append(tg.Names, n)
 		}
 	}
@@ -279,7 +279,7 @@ func (tg *Target) retract(q string) error {
 		}
 		nn := "#null:" + strings.ReplaceAll(k, ".", ":")
 		if _, have := tg.Prims[nn]; !have {
-			tg.Prims[nn] = Prim{Name: nn, Result: k, Kind: "expr", Form: null.Form, Pure: true}
+			tg.SetPrim(nn, Prim{Name: nn, Result: k, Kind: "expr", Form: null.Form, Pure: true})
 			tg.Names = append(tg.Names, nn)
 		}
 		h := fmt.Sprintf("#o%d", i+1)

@@ -62,6 +62,7 @@ func (tg *Target) sealLoad() {
 		}
 	}
 	tg.dom = d
+	tg.newVersion()
 }
 
 // digestExcluded are the fields the value leaves out, each with why no
@@ -81,10 +82,11 @@ var digestExcluded = map[string]bool{"LibDirs": true}
 // (TestAnInstanceIsAFunctionOfItsTargetsValue).
 var PlantDigestWholeTarget bool
 
-// Sealed reports a target sealed at a load, whose declarations a build changes
-// only by additions under fresh names: finish holds every overwrite (the alias
-// unfolding, the type names, the where bounds and unions, the host primitives),
-// and a compile's passes add (natmemo-2026-11-28, analysismemo-2026-11-28).
+// Sealed reports a target sealed at a load. A build still changes its
+// declarations: it adds some under fresh names, and Keep (ir/keep.go) states a
+// kept definition's postcondition after registering it, and deletes and replaces
+// kept definitions at a retry. A memo over a target therefore keys on its
+// Version (version.go).
 func (tg *Target) Sealed() bool { return tg.dom != nil }
 
 // LoadedDigest is the hash of T|dom(T₀), "" for a target not sealed at a load.

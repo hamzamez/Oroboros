@@ -68,24 +68,21 @@ var natCalled = map[string]bool{"add": true, "sub": true, "mul": true, "sqr": tr
 	// loops over its operands, rem's Algorithm D inside bmod
 	"band": true, "bor": true, "bxor": true, "bnot": true, "bshl": true, "bshr": true, "bmod": true}
 
+// calleeKey names a program function of one target (registry).
 type calleeKey struct {
-	tg     *emit.Target
 	fn     string
 	narrow bool // PlantNarrowNumeral's contract, cached apart
 }
 
 var (
 	calleeMu sync.Mutex
-	callees  = map[calleeKey]*Func{}
-	calleeEr = map[calleeKey]error{}
 )
 
 // AN INSTANCE IS A FUNCTION OF ITS TARGET'S VALUE (ADR 0101; natmemo-2026-11-28).
 // K(ℕ*)'s instance fn on target T, with the planted faults π on, is
 // f(T|dom(T₀), fn, π): its term is the library's (natnum.oro, in the binary),
 // and what it reads of the target is what the target held when loaded
-// (emit.LoadedDigest). callees is keyed by the target's pointer, the registry of
-// one load; every compile loads its target afresh, so in a process compiling
+// (emit.LoadedDigest). callees is the registry of one load (registry.go); every compile loads its target afresh, so in a process compiling
 // many programs (a test) the same instance was built once per program: 299
 // builds of 39 instances in the compiler step, 1,943 s, windows' render 32 of
 // them at 40 s each. natInstances is keyed by the value, and a hit is a deep copy
@@ -127,23 +124,24 @@ func instanceMemoKey(tg *emit.Target, fn string) (instanceKey, bool) {
 // registered once: its name, or an error the instance's own.
 func natCallee(tg *emit.Target, fn string) (string, error) {
 	name := natPrefix + fn
-	k := calleeKey{tg, fn, PlantNarrowNumeral}
+	k := calleeKey{fn, PlantNarrowNumeral}
+	reg := regOf(tg)
 	calleeMu.Lock()
 	defer calleeMu.Unlock()
-	if _, ok := callees[k]; ok {
+	if _, ok := reg.callees[k]; ok {
 		return name, nil
 	}
-	if err := calleeEr[k]; err != nil {
+	if err := reg.calleeEr[k]; err != nil {
 		return "", err
 	}
 	ik, memo := instanceMemoKey(tg, fn)
 	if m, ok := natInstances[ik]; memo && ok {
 		if m.err != nil {
-			calleeEr[k] = m.err
+			reg.calleeEr[k] = m.err
 			return "", m.err
 		}
 		f := m.f.Clone()
-		callees[k] = f
+		reg.callees[k] = f
 		registerProgramFunc(tg, f)
 		return name, nil
 	}
@@ -165,10 +163,10 @@ func natCallee(tg *emit.Target, fn string) (string, error) {
 		}
 	}
 	if err != nil {
-		calleeEr[k] = err
+		reg.calleeEr[k] = err
 		return "", err
 	}
-	callees[k] = f
+	reg.callees[k] = f
 	registerProgramFunc(tg, f)
 	return name, nil
 }
@@ -305,9 +303,9 @@ func registerProgramFunc(tg *emit.Target, f *Func) {
 	// A TOKEN VARIANT RELEASES OR REUSES MEMORY (ADR 0125 item 5), so its call
 	// keeps its place among its caller's effects
 	pure := (strings.HasPrefix(f.Name, natPrefix) || funcPure(tg, f)) && len(f.ResultTok) == 0
-	tg.Prims[f.Name] = emit.Prim{Name: f.Name, Args: args, Result: res, Results: results, Kind: "expr",
+	tg.SetPrim(f.Name, emit.Prim{Name: f.Name, Args: args, Result: res, Results: results, Kind: "expr",
 		Pure: pure, Program: true,
-		Form: fmt.Sprintf("call %s %s(%s)", ret, llvmName(f.Name), strings.Join(holes, ", "))}
+		Form: fmt.Sprintf("call %s %s(%s)", ret, llvmName(f.Name), strings.Join(holes, ", "))})
 	programFuncs[f.Name] = true
 }
 
@@ -408,10 +406,8 @@ func Callees(tg *emit.Target, f *Func) []*Func {
 	calleeMu.Lock()
 	defer calleeMu.Unlock()
 	byName := map[string]*Func{}
-	for k, c := range callees {
-		if k.tg == tg {
-			byName[c.Name] = c
-		}
+	for _, c := range regOf(tg).callees {
+		byName[c.Name] = c
 	}
 	seen := map[string]bool{}
 	var out []*Func

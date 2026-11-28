@@ -50,6 +50,12 @@ share one `go test`. The partition is checked: every test `go test -list` names 
 `-accept "why" -retest` re-records the table from the run whose verdicts the accept uses, every
 test having run (`-retime` is the compile-time table's, and needs `-timing`, which runs no test).
 
+**The check has a memory budget** (`cmd/check/memory.go`, [targetleak](../results/targetleak-2026-11-28.md)):
+what is available less a quarter of the machine, its user's. Each step claims its measured peak and
+each test group 1.5 GB from one pool of 0.85 L, and waits until the claims running fit; the check and
+all it starts are one Windows job below normal priority, which ends, naming the programs that hold the
+memory, past nine tenths of L. It prints L first, and last its peak and who held it.
+
 **Each step's verdict is a function of what it reads, and is reused while that is unchanged**
 (`cmd/check/keys.go`, [check-research.md](../../docs/check-research.md)). The tree has three classes:
 **prose** (a Markdown file outside `docs/book/` and `docs/spec/`: the results, the decisions, the notes,

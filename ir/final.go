@@ -5,7 +5,6 @@ import (
 	"math/big"
 	"sort"
 	"strings"
-	"sync"
 
 	"oroboros/core"
 	"oroboros/emit"
@@ -667,21 +666,17 @@ func tableAlias(tg *emit.Target, ty string) bool {
 	// since a fresh unifier sorts every host type and finalize asks for each
 	// declared value (windowtext's compile 3× once handles were host types,
 	// handle-2026-11-20)
-	k := tableAliasKey{tg, ty}
-	if v, ok := tableAliases.Load(k); ok {
+	k := tableAliasKey{ty}
+	if v, ok := tg.Cache().Load(k); ok {
 		return v.(bool)
 	}
 	_, ok := newUnifier(tg).aliasOf(ty)
-	tableAliases.Store(k, ok)
+	tg.Cache().Store(k, ok)
 	return ok
 }
 
-type tableAliasKey struct {
-	tg *emit.Target
-	ty string
-}
-
-var tableAliases sync.Map
+// tableAliasKey names tableAlias's answer in its target's Cache.
+type tableAliasKey struct{ ty string }
 
 // declaresTable reports whether a declared type fixes a table's
 // representation: a language table type, or a host alias of one.

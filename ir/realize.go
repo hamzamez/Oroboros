@@ -3,7 +3,6 @@ package ir
 import (
 	"fmt"
 	"math/big"
-	"sync"
 
 	"oroboros/core"
 	"oroboros/emit"
@@ -490,8 +489,8 @@ func compareIV(rel string, x, y iv) tri {
 // (the theory checked once, ADR 0035's shape), and lowered. Cached per target
 // and definition.
 func Instance(tg *emit.Target, def string) (*Func, error) {
-	key := fmt.Sprintf("%p|%s", tg, def)
-	if v, ok := instances.Load(key); ok {
+	key := instanceOf{def}
+	if v, ok := tg.Cache().Load(key); ok {
 		if err, bad := v.(error); bad {
 			return nil, err
 		}
@@ -500,14 +499,15 @@ func Instance(tg *emit.Target, def string) (*Func, error) {
 	c, err := instance(tg, def)
 	if err != nil {
 		err = fmt.Errorf("the realization %s: %w", def, err)
-		instances.Store(key, err)
+		tg.Cache().Store(key, err)
 		return nil, err
 	}
-	instances.Store(key, c)
+	tg.Cache().Store(key, c)
 	return c, nil
 }
 
-var instances sync.Map
+// instanceOf names a term realization's instance in its target's Cache.
+type instanceOf struct{ def string }
 
 func instance(tg *emit.Target, def string) (*Func, error) {
 	mod := def[:lastDot(def)]

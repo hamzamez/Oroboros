@@ -216,7 +216,7 @@ func (tg *Target) unfoldAliases() error {
 		if err != nil {
 			return err
 		}
-		tg.Prims[n] = p
+		tg.SetPrim(n, p)
 	}
 	return nil
 }

@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 
 	"oroboros/core"
 )
@@ -450,6 +451,11 @@ type Target struct {
 	libForms map[string]libModule
 	// dom is the target's domain as loaded, for its value's digest (loaddigest.go)
 	dom *loadDom
+	// version is the number the last write of a declaration left (version.go)
+	version int64
+	// cache is what the compiler has computed of this load, freed with it
+	// (version.go's Cache)
+	cache sync.Map
 
 	// Backend names the CODE GENERATOR that compiles this target — the `B` of
 	// target-system.md's `T = (B, Δ)`, made explicit.
@@ -853,7 +859,7 @@ func (tg *Target) cellParams() error {
 		case len(p.Results) > 0:
 			p.Arity = len(p.Results)
 		}
-		tg.Prims[n] = p
+		tg.SetPrim(n, p)
 	}
 	return nil
 }
@@ -1700,7 +1706,7 @@ func (tg *Target) addCore() {
 		if _, have := tg.Prims[p.Name]; have {
 			continue
 		}
-		tg.Prims[p.Name] = p
+		tg.SetPrim(p.Name, p)
 		tg.Names = append(tg.Names, p.Name)
 	}
 	// `=` is integer equality, and it is injected because `match` desugars to
@@ -1716,7 +1722,7 @@ func (tg *Target) addCore() {
 			eq.Args = []string{"int", "int"}
 			eq.Result = "bool"
 			eq.Pure = true
-			tg.Prims["="] = eq
+			tg.SetPrim("=", eq)
 			tg.Names = append(tg.Names, "=")
 		}
 	}
@@ -1735,7 +1741,7 @@ func (tg *Target) addCore() {
 			c.Args = []string{"int"}
 			c.Result = "string"
 			c.Pure = true
-			tg.Prims["string-of"] = c
+			tg.SetPrim("string-of", c)
 			tg.Names = append(tg.Names, "string-of")
 		}
 	}
@@ -1745,7 +1751,7 @@ func (tg *Target) addCore() {
 			c.Args = []string{"string"}
 			c.Result = "bool"
 			c.Pure = true
-			tg.Prims["nulfree"] = c
+			tg.SetPrim("nulfree", c)
 			tg.Names = append(tg.Names, "nulfree")
 		}
 	}
@@ -1757,7 +1763,7 @@ func (tg *Target) addCore() {
 			c.Args = []string{"string"}
 			c.Result = "bool"
 			c.Pure = true
-			tg.Prims["nonempty"] = c
+			tg.SetPrim("nonempty", c)
 			tg.Names = append(tg.Names, "nonempty")
 		}
 	}
@@ -1766,7 +1772,7 @@ func (tg *Target) addCore() {
 			c.Name = "utf8-valid"
 			c.Result = "bool"
 			c.Pure = true
-			tg.Prims["utf8-valid"] = c
+			tg.SetPrim("utf8-valid", c)
 			tg.Names = append(tg.Names, "utf8-valid")
 		}
 	}
@@ -1775,7 +1781,7 @@ func (tg *Target) addCore() {
 			c.Name = "utf8-decode"
 			c.Result = "string"
 			c.Pure = true
-			tg.Prims["utf8-decode"] = c
+			tg.SetPrim("utf8-decode", c)
 			tg.Names = append(tg.Names, "utf8-decode")
 		}
 	}
@@ -1785,7 +1791,7 @@ func (tg *Target) addCore() {
 			c.Name = "utf8-encode"
 			c.Args = []string{"string"}
 			c.Pure = true
-			tg.Prims["utf8-encode"] = c
+			tg.SetPrim("utf8-encode", c)
 			tg.Names = append(tg.Names, "utf8-encode")
 		}
 	}
@@ -1794,7 +1800,7 @@ func (tg *Target) addCore() {
 			c.Name = "ascii"
 			c.Result = "string"
 			c.Pure = true
-			tg.Prims["ascii"] = c
+			tg.SetPrim("ascii", c)
 			tg.Names = append(tg.Names, "ascii")
 		}
 	}
@@ -1804,7 +1810,7 @@ func (tg *Target) addCore() {
 			c.Args = []string{"string", "string"}
 			c.Result = "string"
 			c.Pure = true
-			tg.Prims["concat"] = c
+			tg.SetPrim("concat", c)
 			tg.Names = append(tg.Names, "concat")
 		}
 	}
@@ -1840,7 +1846,7 @@ func (tg *Target) addCore() {
 				p.Result = op.result
 			}
 			p.Pure = true
-			tg.Prims[op.name] = p
+			tg.SetPrim(op.name, p)
 			tg.Names = append(tg.Names, op.name)
 			if tg.States() {
 				tg.statedRealizations(op.name)
@@ -1880,7 +1886,7 @@ func (tg *Target) addCore() {
 		}
 		if p, ok := tg.lookup(op, func() (Prim, bool) { return tg.findBySpelling(op, wordOpArity(op)) }); ok {
 			p.Name, p.Pure = op, true
-			tg.Prims[op] = p
+			tg.SetPrim(op, p)
 			tg.Names = append(tg.Names, op)
 		}
 	}
@@ -1898,7 +1904,7 @@ func (tg *Target) addCore() {
 			return Prim{}, false
 		}); ok {
 			p.Name, p.Pure = "abandon", false
-			tg.Prims["abandon"] = p
+			tg.SetPrim("abandon", p)
 			tg.Names = append(tg.Names, "abandon")
 		}
 	}
@@ -1915,7 +1921,7 @@ func (tg *Target) addCore() {
 			// call into two places, and both would write the same object — which
 			// is exactly what ADR 0010's effect discipline exists to prevent.
 			p.Pure = op.pure
-			tg.Prims[op.name] = p
+			tg.SetPrim(op.name, p)
 			tg.Names = append(tg.Names, op.name)
 		}
 	}
@@ -2191,7 +2197,7 @@ func (tg *Target) declareLanguagePower() error {
 		return fmt.Errorf("the language's `^` was not declared")
 	}
 	p.Form, p.Kind = "", "pow"
-	tg.Prims[PowerName] = p
+	tg.SetPrim(PowerName, p)
 	return nil
 }
 
@@ -2641,7 +2647,7 @@ func (tg *Target) combine(o *Target, from string, how combiner) error {
 			}
 			continue
 		}
-		tg.Prims[n] = p
+		tg.SetPrim(n, p)
 		tg.Names = append(tg.Names, n)
 	}
 	return nil
@@ -2768,7 +2774,7 @@ func (tg *Target) cPrototypes() error {
 				return err
 			}
 			q.CArgs = args
-			tg.Prims[n] = q
+			tg.SetPrim(n, q)
 			for _, c := range args {
 				switch c.Kind {
 				case CElem:
@@ -2838,7 +2844,7 @@ func (tg *Target) cPrototypes() error {
 				q.ByValue = append(q.ByValue, i)
 			}
 		}
-		tg.Prims[n] = q
+		tg.SetPrim(n, q)
 		if q.Result != "" && q.Kind != "stmt" {
 			if ll, cross, _, ok := tg.CType(q.Result); !ok || cross == "cstr" || ll == "void" && q.Result != "empty" {
 				return fmt.Errorf("%s: its result's set %s is no C type it can return (ADR 0094)", core.ShowName(n), core.ShowSet(q.Result))
@@ -3141,7 +3147,7 @@ func parseTarget(t *core.Term, path string) (*Target, error) {
 			if err != nil {
 				return nil, err
 			}
-			frag.Prims[p.Name] = p
+			frag.SetPrim(p.Name, p)
 			frag.Names = append(frag.Names, p.Name)
 		case "module":
 			if err := declareModule(frag, f, "", path); err != nil {
@@ -3493,7 +3499,7 @@ func (tg *Target) declare(f *core.Term, modPath, file string) error {
 	if _, dup := tg.Prims[p.Name]; dup {
 		return fmt.Errorf("%s: %s is declared twice", file, p.Name)
 	}
-	tg.Prims[p.Name] = p
+	tg.SetPrim(p.Name, p)
 	tg.Names = append(tg.Names, p.Name)
 	return nil
 }
@@ -5725,7 +5731,7 @@ func (tg *Target) segmentVariants() {
 			v.Ensures = restrictTo(q.Ensures, s, lo, diff)
 		}
 		v.Name = n + "#seg"
-		tg.Prims[n+"#seg"] = v
+		tg.SetPrim(n+"#seg", v)
 		tg.Names = append(tg.Names, n+"#seg")
 		tg.Segments = append(tg.Segments, struct {
 			Prim string
@@ -6008,7 +6014,7 @@ func (tg *Target) handleEqualities() {
 			continue
 		}
 		n := HandleEq(ty)
-		tg.Prims[n] = Prim{Name: n, Args: []string{ty, ty}, Names: []string{"a", "b"}, Result: "bool", Kind: "expr", Form: eq.Form, Pure: true}
+		tg.SetPrim(n, Prim{Name: n, Args: []string{ty, ty}, Names: []string{"a", "b"}, Result: "bool", Kind: "expr", Form: eq.Form, Pure: true})
 		tg.Names = append(tg.Names, n)
 	}
 	sort.Strings(tg.Names)

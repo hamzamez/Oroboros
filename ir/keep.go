@@ -106,10 +106,6 @@ func opaqueKeptCalls(tg *emit.Target, t *core.Term, kept []string) *core.Term {
 // name again (TestAKeptCallIsNoOperationOfTheTarget).
 var PlantKeptCallByName bool
 
-// keptOn are the definitions registered as program functions on a target, so
-// a rebuild unregisters them first.
-var keptOn = map[*emit.Target][]string{}
-
 // KeptCount is a kept definition's decision: its operations and loops,
 // proven once for the program (ADR 0113), so a driver reports them once, as
 // it reports an entry's, and a count of the program's proofs keeps them.
@@ -118,11 +114,9 @@ type KeptCount struct {
 	*Legality
 }
 
-var keptLeg = map[*emit.Target][]KeptCount{}
-
 // KeptCounts are the decisions of the definitions the last Keep on tg kept,
 // callees first.
-func KeptCounts(tg *emit.Target) []KeptCount { return keptLeg[tg] }
+func KeptCounts(tg *emit.Target) []KeptCount { return regOf(tg).keptLeg }
 
 // LastKept are the definitions the most recent Keep kept, on any target: what
 // a test of the choice reads.
@@ -143,24 +137,24 @@ var lastKept []KeptCount
 // to drop and calls Keep again.
 func Keep(tg *emit.Target, prog *core.Program, env *core.Env, reqs *emit.RequireSet,
 	entries []string, all []*core.Sig, drop map[string]bool) (map[string]bool, error) {
-	for _, n := range keptOn[tg] {
-		delete(tg.Prims, n)
+	for _, n := range regOf(tg).keptOn {
+		tg.DeletePrim(n)
 		delete(programFuncs, n)
 		calleeMu.Lock()
-		delete(callees, calleeKey{tg, n, false})
+		delete(regOf(tg).callees, calleeKey{n, false})
 		calleeMu.Unlock()
 	}
-	keptOn[tg] = nil
-	keptLeg[tg] = nil
+	regOf(tg).keptOn = nil
+	regOf(tg).keptLeg = nil
 	lastKept = nil
-	for name, w := range liftedWheres[env] {
+	for name, w := range env.LiftedWheres {
 		if w == nil {
 			delete(env.Wheres, name)
 		} else {
 			env.Wheres[name] = *w
 		}
 	}
-	delete(liftedWheres, env)
+	env.LiftedWheres = nil
 	env.Kept = map[string]bool{}
 	if !PrintsFunctions(tg) {
 		return nil, nil
@@ -180,26 +174,26 @@ func Keep(tg *emit.Target, prog *core.Program, env *core.Env, reqs *emit.Require
 		if err != nil {
 			return nil, &KeepDrop{n, err}
 		}
-		keptLeg[tg] = append(keptLeg[tg], KeptCount{n, leg})
-		lastKept = keptLeg[tg]
+		regOf(tg).keptLeg = append(regOf(tg).keptLeg, KeptCount{n, leg})
+		lastKept = regOf(tg).keptLeg
 		calleeMu.Lock()
-		callees[calleeKey{tg, f.Name, false}] = f
+		regOf(tg).callees[calleeKey{f.Name, false}] = f
 		calleeMu.Unlock()
 		registerProgramFunc(tg, f)
-		keptOn[tg] = append(keptOn[tg], f.Name)
+		regOf(tg).keptOn = append(regOf(tg).keptOn, f.Name)
 		if len(lent) > 0 {
 			registerThreaded(tg, n, f, lent)
-			keptOn[tg] = append(keptOn[tg], n)
+			regOf(tg).keptOn = append(regOf(tg).keptOn, n)
 		}
 		// ψ, assumed at each call where its `where` held (ADR 0028's Lemma 1;
 		// the call's mark decides φ, or the program is refused)
 		if p := tg.Prims[n]; post.core != nil {
 			p.Names, p.Ensures = post.names, post.core
-			tg.Prims[n] = p
+			tg.SetPrim(n, p)
 		}
 		if p := tg.Prims[f.Name]; f.Name != n && post.ir != nil {
 			p.Names, p.Ensures = post.names, post.ir
-			tg.Prims[f.Name] = p
+			tg.SetPrim(f.Name, p)
 		}
 		keptNumerals(tg, f)
 		// THE FRESH SYMBOL the refinement layer meets at each call
@@ -208,8 +202,8 @@ func Keep(tg *emit.Target, prog *core.Program, env *core.Env, reqs *emit.Require
 			if p, ok := tg.Prims[k]; ok {
 				a := core.KeptCallName(k)
 				if _, done := tg.Prims[a]; !done {
-					tg.Prims[a] = p
-					keptOn[tg] = append(keptOn[tg], a)
+					tg.SetPrim(a, p)
+					regOf(tg).keptOn = append(regOf(tg).keptOn, a)
 				}
 			}
 		}
@@ -266,7 +260,7 @@ func keptNumerals(tg *emit.Target, f *Func) {
 		}
 		p.Results = rs
 	}
-	tg.Prims[f.Name] = p
+	tg.SetPrim(f.Name, p)
 }
 
 // PlantKeepFixedLimbs keeps a definition whose result is on fixed limbs: the
@@ -593,13 +587,11 @@ func overParams(env *core.Env, t *core.Term, params map[string]bool) bool {
 	return true
 }
 
-// liftedWheres are the contracts lifting extended, as they were before, per
-// environment: restored when Keep starts, so a definition dropped from K is
-// held at an inlined call to its own `where` only, as with K = ∅.
-var liftedWheres = map[*core.Env]map[string]*core.WhereContract{}
-
 // lift conjoins conds to f's `where`: in sig, which its body assumes, and in
-// env's contract, which each kept call's mark instantiates.
+// env's contract, which each kept call's mark instantiates. The contracts as
+// they were are env.LiftedWheres, restored when Keep starts, so a definition
+// dropped from K is held at an inlined call to its own `where` only, as with
+// K = ∅.
 func lift(env *core.Env, n string, sig *core.Sig, conds []*core.Term) *core.Sig {
 	c := *sig
 	ps := make([]string, len(sig.Params))
@@ -607,15 +599,15 @@ func lift(env *core.Env, n string, sig *core.Sig, conds []*core.Term) *core.Sig 
 		ps[i] = p.Name
 	}
 	w, had := env.Wheres[n]
-	if liftedWheres[env] == nil {
-		liftedWheres[env] = map[string]*core.WhereContract{}
+	if env.LiftedWheres == nil {
+		env.LiftedWheres = map[string]*core.WhereContract{}
 	}
-	if _, saved := liftedWheres[env][n]; !saved {
+	if _, saved := env.LiftedWheres[n]; !saved {
 		if had {
 			orig := w
-			liftedWheres[env][n] = &orig
+			env.LiftedWheres[n] = &orig
 		} else {
-			liftedWheres[env][n] = nil
+			env.LiftedWheres[n] = nil
 		}
 	}
 	if !had {
@@ -965,7 +957,7 @@ func registerThreaded(tg *emit.Target, n string, f *Func, lent []int) {
 	} else {
 		t.Results = res
 	}
-	tg.Prims[n] = t
+	tg.SetPrim(n, t)
 }
 
 // resultElems types each table result by the element set its body proves, the

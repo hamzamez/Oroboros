@@ -1,5 +1,9 @@
 # An analysis is a function of its function
 
+**Corrected the same day** ([analysismemofix](analysismemofix-2026-11-28.md)): the key below, a target by
+its identity and its number of declarations, was unsound, and the memo is off until it is turned on
+with a check of its own. Four claims of this document are corrected in place, each marked.
+
 Date: 2026-11-28. hamza: "go ahead with C, always mathematical and algebraic", proposal C of
 [rendercost-research.md](../../docs/rendercost-research.md): fewer whole-function analyses.
 
@@ -35,7 +39,8 @@ tabulated (`ir/analysismemo.go`'s `runAnalysis`, behind the three entries).
 - T by its identity and its number of declarations: after its load a target changes only by
   declarations added under fresh names (`emit.Target.Sealed`: `finish` holds every overwrite, the
   alias unfolding, the type names, the where bounds and unions, the host primitives), which the count
-  sees;
+  sees; **false** (analysismemofix: `Keep` overwrites and replaces at the same count, and an address is
+  reused), and the key now holds the target's version;
 - π by its canonical name.
 
 **The answer** is the facts by value number and the trips and halting by each loop's position in a
@@ -69,8 +74,9 @@ in both):
 
 The machine moved between a fast and a slow state during the measurement (13 s and 33 s for one
 build); within a state, **1.28× and 1.33×** (the second round straddled a change). The bound was
-about 1.4×, the 29% the repeats took. In the machine's fast state a render build is now 10.5 s, where
-this morning's, before the day's memos, was 25.4 s.
+about 1.4×, the 29% the repeats took. Only these
+ratios were measured: the first form of this document, and the report of it, also set 10.5 s against a
+25.4 s of that morning, and HEAD's render read 17, 25 and 70 s at different times of the day.
 
 **The full check, three times.** The first passed every step, emission byte-identical, and noted the
 sweep's median compile at **2.23× the table**, 142 compiles past 1.5×. Split by target, Go's median
@@ -92,10 +98,13 @@ The last check passes every step, emission byte-identical, in 9 min 43 s, its me
 1.11× (Go's 2.20×, the JVM's 0.92, JavaScript's 1.03, windows' 0.96). Go's figure was examined, not
 taken: by CPU time, with the sweep's own invocation (`gen -ir`), against gen built at the table's own
 commit (`2e4ca10e`), big-kara is 1,562 ms there and 1,531 now, and expect 78 ms there and 109 now (the
-Go library night's forty target files, read once each since 6ef6f2bb's import memo). So no Go compile
-regressed against its table's commit; the table's 140 ms for big-kara is reproduced at no commit (a
-stale entry), and the sweep's 359 ms for expect against 109 serially is the parallel sweep on this
-machine. A paired `-timing` run judges this, and is owed.
+Go library night's forty target files, read once each since 6ef6f2bb's import memo). **Go's 2.20× is
+unexplained**: two compiles were paired of the sweep's 900, and the JVM, JavaScript and windows, in the
+same sweep, read 0.92–1.03, so the sweep's load is no explanation of a figure Go alone shows. The first
+form of this document concluded that no Go compile regressed and that the table's big-kara entry was
+stale; neither was established. The 9 min 43 s is an incremental run's (the property tests sampled, the
+test cache in use), comparable with no run from scratch, and **no run from scratch has covered this memo
+on** (the body's, the entailments' and the instances' are covered by targetleak-2026-11-28's). A paired `-timing` run is owed.
 
 ## Not done
 
@@ -108,8 +117,8 @@ machine. A paired `-timing` run judges this, and is owed.
 
 | | |
 |---|---|
-| compile time | render's build 1.33× |
+| compile time | render's build 1.28× and 1.33×, interleaved; given up while the memo is off |
 | run time, code size, emitted text, proofs, refusals | none: every answer its recomputation; emission byte-identical (the check) |
 | compiler lines | `ir/analysismemo.go` +300; three entries routed through it |
 | a rule made less general | none |
-| owed | the incremental half of C; Houdini's memo's key; the body memo's closure witness |
+| owed | Go's 2.20× sweep median; finer witnesses, the planted key being coarse; the incremental half of C ([tried, not kept](incremental-2026-11-28.md)); Houdini's memo's key; the body memo's closure witness |

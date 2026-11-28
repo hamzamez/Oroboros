@@ -5,7 +5,6 @@ import (
 	"math/big"
 	"strconv"
 	"strings"
-	"sync"
 
 	"oroboros/core"
 	"oroboros/emit"
@@ -215,24 +214,20 @@ func ElemOf(tg *emit.Target, ty string) string {
 	if e := core.ArrayElem(ty); e != "" {
 		return e
 	}
-	key := elemKey{tg, ty}
-	if e, ok := elemMemo.Load(key); ok && !PlantElemUnmemoized {
+	key := elemKey{ty}
+	if e, ok := tg.Cache().Load(key); ok && !PlantElemUnmemoized {
 		return e.(string)
 	}
 	e := ""
 	if a, ok := newUnifier(tg).aliasOf(ty); ok {
 		e = a
 	}
-	elemMemo.Store(key, e)
+	tg.Cache().Store(key, e)
 	return e
 }
 
-type elemKey struct {
-	tg *emit.Target
-	ty string
-}
-
-var elemMemo sync.Map
+// elemKey names ElemOf's answer in its target's Cache.
+type elemKey struct{ ty string }
 
 // PlantElemUnmemoized searches for a host alias at every call, as before.
 var PlantElemUnmemoized bool

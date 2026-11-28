@@ -176,7 +176,8 @@ func TestADeclaredResultRangeIsRead(t *testing.T) {
 	// Two primitives, identical but for the declared result.
 	wide := emit.Prim{Name: "h.wide", Args: []string{"int"}, Result: "int", Kind: "expr", Form: "h(%s)"}
 	narrow := emit.Prim{Name: "h.narrow", Args: []string{"int"}, Result: "int 0 64", Kind: "expr", Form: "h(%s)"}
-	tg.Prims[wide.Name], tg.Prims[narrow.Name] = wide, narrow
+	tg.SetPrim(wide.Name, wide)
+	tg.SetPrim(narrow.Name, narrow)
 	tg.Names = append(tg.Names, wide.Name, narrow.Name)
 
 	for _, c := range []struct {

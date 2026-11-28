@@ -83,9 +83,9 @@ func (tg *Target) hostPrims() error {
 		} else {
 			h.Results = res
 		}
-		tg.Prims[h.Name] = h
+		tg.SetPrim(h.Name, h)
 		p.Host = h.Name
-		tg.Prims[n] = p
+		tg.SetPrim(n, p)
 	}
 	return nil
 }

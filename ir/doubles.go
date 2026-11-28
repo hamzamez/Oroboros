@@ -6,7 +6,6 @@ import (
 	"math/big"
 	"sort"
 	"strings"
-	"sync"
 
 	"oroboros/core"
 	"oroboros/emit"
@@ -58,12 +57,13 @@ type realization struct {
 	term   *core.Term
 }
 
-var realizationCache sync.Map // *emit.Target → []realization
+// realizationsKey names a target's []realization in its Cache.
+type realizationsKey struct{}
 
 // realizationsOf is the target's realizations, in name order, so the rewrite
 // is a function of its input.
 func realizationsOf(tg *emit.Target) []realization {
-	if v, ok := realizationCache.Load(tg); ok {
+	if v, ok := tg.Cache().Load(realizationsKey{}); ok {
 		return v.([]realization)
 	}
 	var out []realization
@@ -83,7 +83,7 @@ func realizationsOf(tg *emit.Target) []realization {
 		out = append(out, realization{prim: name, params: p.Names, sets: p.Args, term: r.Kids[2]})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].prim < out[j].prim })
-	realizationCache.Store(tg, out)
+	tg.Cache().Store(realizationsKey{}, out)
 	return out
 }
 

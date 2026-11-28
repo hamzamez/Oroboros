@@ -103,7 +103,7 @@ func TestGoNeverFusesTwoRoundings(t *testing.T) {
 	mutateTarget = func(tg *emit.Target) {
 		p := tg.Prims["go.fmul"]
 		p.Form = plantOnce(t, p.Form, "float64(", "(")
-		tg.Prims["go.fmul"] = p
+		tg.SetPrim("go.fmul", p)
 	}
 	defer func() { mutateTarget = nil }()
 	if dot := print(t, "examples/native/dot.oro", false); rounded.MatchString(dot) {

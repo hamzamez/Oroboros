@@ -757,6 +757,7 @@ func acceptance() map[string]accept {
 		"bufio-rest":    {host: "go", target: "go", layer: "tg", flags: checked, want: bufioRestReference()},
 		"os-rest":       {host: "go", target: "go", layer: "tg", flags: checked, want: osRestReference()},
 		"time":          {host: "go", target: "go", layer: "tg", flags: checked, want: timeReference()},
+		"regexp":        {host: "go", target: "go", layer: "tg", flags: checked, want: regexpReference()},
 		// encoding/binary's varint half: a prefix-free code over U and the
 		// zig-zag bijection, with a reader from the generated strings file.
 		"encoding-binary": {host: "go", target: "go", layer: "tg", flags: checked, want: binaryReference(),
@@ -1442,6 +1443,8 @@ var handDeclared = []handEntry{
 		"go/encoding/binary.NativeEndian": "a package VARIABLE; the survey generates functions, methods and constants",
 	}, []string{"go/encoding/binary/ByteOrder", "go/encoding/binary/AppendByteOrder"}, nil},
 	// THE GO STANDARD LIBRARY, package by package (golib_test.go)
+	{"go", "targets/go", "regexp.oro", []string{"go/regexp/Regexp", "go/regexp"}, regexpMistakes, true, nil, nil, nil},
+	{"go", "targets/go", "html.oro", []string{"go/html"}, nil, false, nil, nil, nil},
 	{"go", "targets/go", "encoding/base32.oro", []string{"go/encoding/base32/Encoding", "go/encoding/base32", "go/encoding/base32/CorruptInputError"}, nil, true, map[string]string{
 		"go/encoding/base32.StdEncoding": "a package VARIABLE; the survey generates functions, methods and constants",
 		"go/encoding/base32.HexEncoding": "a package VARIABLE; the survey generates functions, methods and constants",

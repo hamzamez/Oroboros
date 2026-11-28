@@ -14,12 +14,14 @@ import (
 	"hash/crc32"
 	"hash/crc64"
 	"hash/fnv"
+	"html"
 	"io"
 	"math"
 	"math/bits"
 	"os"
 	"path"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"testing"
@@ -910,4 +912,77 @@ func TestAConstantIsCheckedAgainstTheManifest(t *testing.T) {
 	if agreeConstant("go/time", "April", wrong, v) != nil {
 		t.Error("under the fault the wrong value is still caught: the test is vacuous")
 	}
+}
+
+// regexpMistakes: a match declared a sum, the leftmost match calling the last,
+// and a split returning one word.
+var regexpMistakes = map[string]func(m map[string]emit.Prim){
+	"MatchString declared fallible": func(m map[string]emit.Prim) {
+		p := m["MatchString"]
+		p.Results, p.Result = []string{"bool", "error"}, ""
+		m["MatchString"] = p
+	},
+	"FindString calling FindAllString": func(m map[string]emit.Prim) {
+		p := m["FindString"]
+		p.Form = strings.ReplaceAll(p.Form, ".FindString(", ".FindAllString(")
+		m["FindString"] = p
+	},
+	"Split returning one word": func(m map[string]emit.Prim) {
+		p := m["Split"]
+		p.Result = "go.bytestring"
+		m["Split"] = p
+	},
+}
+
+// regexpReference is acceptance/regexp.oro's expected output.
+func regexpReference() []string {
+	return lines(func(p func(a ...any)) {
+		st := func(b bool, err error) string {
+			if err != nil {
+				return "err"
+			}
+			if b {
+				return "true"
+			}
+			return "false"
+		}
+		p(st(regexp.MatchString("a+b", "xaab")), st(regexp.MatchString("^a+b$", "xaab")), st(regexp.MatchString("a(", "a")))
+		if _, err := regexp.Compile("("); err != nil {
+			p("err", err)
+		} else {
+			p("parsed")
+		}
+		w := regexp.MustCompile(`(\w+)@(\w+)\.com`)
+		s := "mail ann@ex.com or bob@zed.com now"
+		p(w.MatchString(s), w.NumSubexp(), len(w.SubexpNames()), w.String())
+		p(w.FindString(s), w.FindStringIndex(s), w.FindStringSubmatch(s), w.FindStringSubmatchIndex(s))
+		p(w.FindAllString(s, -1), w.FindAllString(s, 1), w.FindAllStringIndex(s, -1))
+		p(w.FindAllStringSubmatch(s, -1), len(w.FindAllStringSubmatchIndex(s, -1)))
+		p(w.ReplaceAllString(s, "<$2:$1>"), w.ReplaceAllLiteralString(s, "<$2>"))
+		opt := regexp.MustCompile(`a(x)?b`)
+		p(opt.FindStringSubmatchIndex("ab"), opt.FindStringSubmatch("axb"))
+		named := regexp.MustCompile(`(?P<year>\d{4})-(?P<month>\d{2})`)
+		p(named.SubexpIndex("month"), named.SubexpIndex("day"), named.SubexpNames())
+		sep := regexp.MustCompile(`[,;]\s*`)
+		t := "a, b;c,  d"
+		parts := sep.Split(t, -1)
+		p(len(parts), parts, sep.Split(t, 2))
+		pre, whole := regexp.MustCompile(`hello\d`).LiteralPrefix()
+		pre2, whole2 := regexp.MustCompile(`hello`).LiteralPrefix()
+		p(pre, whole, pre2, whole2)
+		q := "a.b*c(d)"
+		quoted := regexp.MustCompile("^" + regexp.QuoteMeta(q) + "$")
+		p(regexp.QuoteMeta(q), quoted.MatchString(q), quoted.MatchString("axbbc(d)"))
+		lw := regexp.MustCompile(`a+`)
+		p(string(lw.Find([]byte("baaab"))), lw.FindIndex([]byte("baaab")), len(lw.FindAll([]byte("abaab"), -1)))
+		p(string(lw.ReplaceAll([]byte("baab"), []byte("[$0]"))), string(lw.ReplaceAllLiteral([]byte("baab"), []byte("[$0]"))))
+		posix := regexp.MustCompilePOSIX(`a|ab`)
+		p(regexp.MustCompile(`a|ab`).FindString("ab"), posix.FindString("ab"))
+		p(lw.MatchReader(strings.NewReader("xaay")), lw.FindReaderIndex(strings.NewReader("xaay")), st(regexp.MatchReader("y$", strings.NewReader("xaay"))))
+		p(string(w.ExpandString([]byte("got "), "$2/$1", s, w.FindStringSubmatchIndex(s))))
+		h := `<a href="x">Tom & Jerry's</a>`
+		e := html.EscapeString(h)
+		p(e, html.UnescapeString(e) == h, html.UnescapeString("&eacute;&#233;&#xE9;&lt;&#60;"))
+		p(strings.Count(e, "&"), html.EscapeString("plain") == "plain")
+	})
 }

@@ -346,5 +346,5 @@ module go/strings {
     }
 
     axiom Builder ⊆ `go/io`.Writer
-    axiom Reader ⊆ `go/io`.Reader ∩ `go/io`.ByteReader
+    axiom Reader ⊆ `go/io`.Reader ∩ `go/io`.ByteReader ∩ `go/io`.ReaderAt ∩ `go/io`.Seeker ∩ `go/io`.RuneReader ∩ `go/io`.RuneScanner ∩ `go/io`.ByteScanner ∩ `go/io`.WriterTo ∩ `go/io`.ReadSeeker
 }

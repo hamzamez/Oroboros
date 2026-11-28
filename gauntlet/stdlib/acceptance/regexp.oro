@@ -1,0 +1,68 @@
+// ACCEPTANCE: regexp and html, declared BY HAND (targets/go/regexp.oro and
+// targets/go/html.oro).
+//
+// Each section is a LAW (the files' headers), and the host is the oracle: the
+// expected output is regexpReference in golib_test.go.
+//
+//   compile   a sum: a pattern that does not parse is an error
+//   match     the unanchored search, and ^…$ its anchoring
+//   find      the leftmost match, its span, FindAll's successive matches
+//   groups    the submatches and their spans, −1 for a group that took no part
+//   replace   $1 expanded, the Literal form copying
+//   split     Split's parts joined with the matches give s back
+//   quote     L(QuoteMeta(s)) = {s}
+//   html      Unescape ∘ Escape = id, and Unescape decodes every reference
+use go
+use go/regexp
+use go/regexp/Regexp as re
+use go/html
+use go/strings as str
+use go/fmt
+use result
+
+fn compile(p) {
+    case regexp.Compile(p) {
+        result.'ok(r) -> r
+        result.'err(e) -> { fmt.Println("bad", p); case regexp.Compile("x") { result.'ok(x) -> x; result.'err(f) -> abandon("x") } }
+    }
+}
+
+fn st(r) { case r { result.'ok(b) -> if b { "true" } else { "false" }; result.'err(e) -> "err" } }
+
+export fn main() {
+    fmt.Println(st(regexp.MatchString("a+b", "xaab")), st(regexp.MatchString("^a+b$", "xaab")), st(regexp.MatchString("a(", "a")))
+    case regexp.Compile("(") { result.'ok(r) -> fmt.Println("parsed"); result.'err(e) -> fmt.Println("err", e) }
+    w = compile("(\\w+)@(\\w+)\\.com")
+    s = "mail ann@ex.com or bob@zed.com now"
+    fmt.Println(re.MatchString(w, s), re.NumSubexp(w), len(re.SubexpNames(w)), re.String(w))
+    fmt.Println(re.FindString(w, s), re.FindStringIndex(w, s), re.FindStringSubmatch(w, s), re.FindStringSubmatchIndex(w, s))
+    fmt.Println(re.FindAllString(w, s, -1), re.FindAllString(w, s, 1), re.FindAllStringIndex(w, s, -1))
+    fmt.Println(re.FindAllStringSubmatch(w, s, -1), len(re.FindAllStringSubmatchIndex(w, s, -1)))
+    fmt.Println(re.ReplaceAllString(w, s, "<$2:$1>"), re.ReplaceAllLiteralString(w, s, "<$2>"))
+    opt = compile("a(x)?b")
+    fmt.Println(re.FindStringSubmatchIndex(opt, "ab"), re.FindStringSubmatch(opt, "axb"))
+    named = compile("(?P<year>\\d{4})-(?P<month>\\d{2})")
+    fmt.Println(re.SubexpIndex(named, "month"), re.SubexpIndex(named, "day"), re.SubexpNames(named))
+    sep = compile("[,;]\\s*")
+    t = "a, b;c,  d"
+    parts = re.Split(sep, t, -1)
+    fmt.Println(len(parts), parts, re.Split(sep, t, 2))
+    (pre, whole) = re.LiteralPrefix(compile("hello\\d"))
+    (pre2, whole2) = re.LiteralPrefix(compile("hello"))
+    fmt.Println(pre, whole, pre2, whole2)
+    q = "a.b*c(d)"
+    quoted = compile(str.Join(array { "^", regexp.QuoteMeta(q), "$" }, ""))
+    fmt.Println(regexp.QuoteMeta(q), re.MatchString(quoted, q), re.MatchString(quoted, "axbbc(d)"))
+    lw = compile("a+")
+    fmt.Println(go.string_of_bytes(re.Find(lw, utf8_encode("baaab"))), re.FindIndex(lw, utf8_encode("baaab")), len(re.FindAll(lw, utf8_encode("abaab"), -1)))
+    fmt.Println(go.string_of_bytes(re.ReplaceAll(lw, utf8_encode("baab"), utf8_encode("[$0]"))), go.string_of_bytes(re.ReplaceAllLiteral(lw, utf8_encode("baab"), utf8_encode("[$0]"))))
+    posix = case regexp.CompilePOSIX("a|ab") { result.'ok(r) -> r; result.'err(e) -> lw }
+    fmt.Println(re.FindString(compile("a|ab"), "ab"), re.FindString(posix, "ab"))
+    fmt.Println(re.MatchReader(lw, str.NewReader("xaay")), re.FindReaderIndex(lw, str.NewReader("xaay")), st(regexp.MatchReader("y$", str.NewReader("xaay"))))
+    out = { var d := utf8_encode("got "); re.ExpandString(w, d, "$2/$1", s, re.FindStringSubmatchIndex(w, s)); d }
+    fmt.Println(go.string_of_bytes(out))
+    h = "<a href=\"x\">Tom & Jerry's</a>"
+    e = html.EscapeString(h)
+    fmt.Println(e, go.`==`(html.UnescapeString(e), h), html.UnescapeString("&eacute;&#233;&#xE9;&lt;&#60;"))
+    fmt.Println(str.Count(e, "&"), go.`==`(html.EscapeString("plain"), "plain"))
+}

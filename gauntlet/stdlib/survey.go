@@ -1812,7 +1812,7 @@ func emit(dir string, syms []sym, raw []string) error {
 		pkgs = append(pkgs, p)
 	}
 	sort.Strings(pkgs)
-	n, skipped := 0, 0
+	n, skipped, merged := 0, 0, 0
 	for _, p := range pkgs {
 		list := byPkg[p]
 		sort.Slice(list, func(i, j int) bool {
@@ -1852,6 +1852,7 @@ func emit(dir string, syms []sym, raw []string) error {
 		// One buffer per MODULE: package-level functions in `go/PKG`, and each
 		// type's methods in `go/PKG/TYPE`.
 		mods := map[string]*strings.Builder{}
+		written := map[string]bool{}
 		modBuf := func(name string) *strings.Builder {
 			if b, ok := mods[name]; ok {
 				return b
@@ -1958,6 +1959,16 @@ func emit(dir string, syms []sym, raw []string) error {
 				}
 				res = jdecl.Product(rs...)
 			}
+			// AN ALIAS'S TWO RECEIVERS ARE ONE MODULE: json.RawMessage is
+			// jsontext.Value, whose methods on the value and the pointer both
+			// land in go/encoding/json/RawMessage, and a module declaring a name
+			// twice does not load. The first stands for both: Go's method set of
+			// the pointer holds the value's.
+			if written[mod+"."+declName] {
+				merged++
+				continue
+			}
+			written[mod+"."+declName] = true
 			modBuf(mod).WriteString(jdecl.Fn{Name: declName, Params: args, Result: res, Kind: kind,
 				Template: call, Import: p}.String())
 			n++
@@ -2043,8 +2054,8 @@ func emit(dir string, syms []sym, raw []string) error {
 	if _, err := writeImplementsCheck(filepath.Join(dir, "implements_check.go"), syms, sat); err != nil {
 		return err
 	}
-	fmt.Printf("\nemitted %d primitives across %d packages into %s (%d void with no argument)\n",
-		n, len(pkgs), dir, skipped)
+	fmt.Printf("\nemitted %d primitives across %d packages into %s (%d void with no argument, %d an alias's receiver merged)\n",
+		n, len(pkgs), dir, skipped, merged)
 	return nil
 }
 

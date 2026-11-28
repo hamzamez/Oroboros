@@ -1,0 +1,66 @@
+// ACCEPTANCE: encoding/json's byte-level half and mime, declared BY HAND
+// (targets/go/encoding/json.oro and targets/go/mime.oro).
+//
+// Each section is a LAW (the files' headers), and the host is the oracle: the
+// expected output is jsonMimeReference in golib_test.go.
+//
+//   valid    χ of JSON's texts
+//   compact  the least representative: idempotent, and Compact ∘ Indent = Compact
+//   escape   HTMLEscape keeps the text in its class
+//   number   a Number's parses, a sum
+//   decode   a Decoder's cursor over a stream of texts
+//   mime     the type table's relation, and RFC 2047's encoded word inverted
+use go
+use go/encoding/json
+use go/encoding/json/Decoder as dec
+use go/encoding/json/Number as num
+use go/mime
+use go/mime/WordEncoder as we
+use go/mime/WordDecoder as wd
+use go/bytes
+use go/bytes/Buffer as buf
+use go/strings as str
+use go/fmt
+use result
+
+fn st(r) { case r { result.'ok(u) -> "nil"; result.'err(e) -> "err" } }
+
+fn compact(src) {
+    b = bytes.NewBufferString("")
+    r = json.Compact(b, src)
+    (buf.String(b), st(r))
+}
+
+export fn main() {
+    t = utf8_encode("{ \"a\" : [1, 2,\n 3], \"b\": {\"c\": \"<x&y>\"} }")
+    fmt.Println(json.Valid(t), json.Valid(utf8_encode("{\"a\":")), json.Valid(utf8_encode("[1, 2]")))
+    (c, r1) = compact(t)
+    fmt.Println(c, r1)
+    (c2, r2) = compact(go.bytes_of_string(c))
+    fmt.Println(go.`==`(c, c2), r2)
+    ind = bytes.NewBufferString("")
+    fmt.Println(st(json.Indent(ind, t, "", "  ")))
+    fmt.Println(buf.String(ind))
+    (c3, r3) = compact(go.bytes_of_string(buf.String(ind)))
+    fmt.Println(go.`==`(c3, c), r3)
+    (bad, r4) = compact(utf8_encode("[1,]"))
+    fmt.Println(bad, r4)
+    h = bytes.NewBufferString("")
+    ignore(json.HTMLEscape(h, t))
+    fmt.Println(buf.String(h), json.Valid(go.bytes_of_string(buf.String(h))))
+    case num.Int64(json.NumberOf("12345")) { result.'ok(n) -> fmt.Println(n); result.'err(e) -> fmt.Println("err") }
+    case num.Int64(json.NumberOf("1e3")) { result.'ok(n) -> fmt.Println(n); result.'err(e) -> fmt.Println("err") }
+    fmt.Println(num.String(json.NumberOf("3.5")))
+    d = json.NewDecoder(str.NewReader("[1, 2] {\"k\": 3}"))
+    fmt.Println(dec.More(d), dec.InputOffset(d))
+    fmt.Println(mime.TypeByExtension(".html"), mime.TypeByExtension(".no-such-ext"))
+    ignore(mime.AddExtensionType(".oro", "text/x-oroboros"))
+    fmt.Println(mime.TypeByExtension(".oro"))
+    case mime.ExtensionsByType("text/x-oroboros") { result.'ok(es) -> fmt.Println(es); result.'err(e) -> fmt.Println(e) }
+    w = we.Encode(mime.QEncoder(), "utf-8", "¡Hola, señor!")
+    w2 = we.Encode(mime.BEncoder(), "utf-8", "¡Hola, señor!")
+    fmt.Println(w, w2, we.Encode(mime.QEncoder(), "utf-8", "plain"))
+    case wd.Decode(wd.new(), w) { result.'ok(s) -> fmt.Println(s); result.'err(e) -> fmt.Println(e) }
+    case wd.DecodeHeader(wd.new(), str.Join(array { "Re: ", w2 }, "")) { result.'ok(s) -> fmt.Println(s); result.'err(e) -> fmt.Println(e) }
+    fmt.Println(mime.BEncoding, mime.QEncoding)
+}

@@ -325,11 +325,12 @@ func TestEveryDeclarableNameIsEmitted(t *testing.T) {
 			switch name {
 			case "go":
 				decl := num(t, r, declared)
-				voids := num(t, r, `\((\d+) void with no argument\)`)
+				voids := num(t, r, `\((\d+) void with no argument`)
+				merged := num(t, r, `(\d+) an alias's receiver merged`)
 				ctors := num(t, r, `(\d+) get a generated constructor`)
 				consts := num(t, r, `CONSTANTS: \d+ exported, (\d+) declarable`)
-				want, why = decl-voids+ctors+consts, fmt.Sprintf("%d declarable - %d voids + %d constructors + %d constants",
-					decl, voids, ctors, consts)
+				want, why = decl-voids-merged+ctors+consts, fmt.Sprintf("%d declarable - %d voids - %d merged + %d constructors + %d constants",
+					decl, voids, merged, ctors, consts)
 			case "win32":
 				want, why = num(t, r, declared), "declarable"
 			case "jvm":
@@ -382,7 +383,7 @@ var published = map[string][]string{
 		"CONSTANTS: 2989 exported, 509 declarable", // +5 in the word or U: ADR 0026
 		"constant of a named type 2430",
 		"integer constant whose value is per-platform 50",
-		"emitted 5280 primitives",
+		"emitted 5279 primitives", // an alias's two receivers one module (golib-json-2026-11-28)
 	},
 	"win32": { // win32-2026-09-08, win32enum-2026-09-11, structval-2026-09-12; the universe
 		// grew by 802 when the parser read STDAPI's shell and utility siblings and
@@ -763,6 +764,7 @@ func acceptance() map[string]accept {
 		"records":       {host: "go", target: "go", layer: "tg", flags: checked, want: recordsReference()},
 		"url":           {host: "go", target: "go", layer: "tg", flags: checked, want: urlReference()},
 		"io-fs":         {host: "go", target: "go", layer: "tg", flags: checked, want: fsReference()},
+		"json-mime":     {host: "go", target: "go", layer: "tg", flags: checked, want: jsonMimeReference()},
 		// encoding/binary's varint half: a prefix-free code over U and the
 		// zig-zag bijection, with a reader from the generated strings file.
 		"encoding-binary": {host: "go", target: "go", layer: "tg", flags: checked, want: binaryReference(),
@@ -1448,6 +1450,14 @@ var handDeclared = []handEntry{
 		"go/encoding/binary.NativeEndian": "a package VARIABLE; the survey generates functions, methods and constants",
 	}, []string{"go/encoding/binary/ByteOrder", "go/encoding/binary/AppendByteOrder"}, nil},
 	// THE GO STANDARD LIBRARY, package by package (golib_test.go)
+	{"go", "targets/go", "encoding/json.oro", []string{"go/encoding/json", "go/encoding/json/Decoder", "go/encoding/json/Encoder", "go/encoding/json/Number", "go/encoding/json/SyntaxError", "go/encoding/json/Delim"}, nil, true, map[string]string{
+		"go/encoding/json.NumberOf": "the conversion json.Number(s), a named string type's, which the survey does not generate",
+	}, nil, nil},
+	{"go", "targets/go", "mime.oro", []string{"go/mime", "go/mime/WordEncoder", "go/mime/WordDecoder"}, nil, true, map[string]string{
+		"go/mime.QEncoder":        "the WordEncoder value QEncoding, read as an encoder, where BEncoding and QEncoding are declared as the bytes they are",
+		"go/mime.BEncoder":        "the WordEncoder value BEncoding, read as an encoder, where BEncoding and QEncoding are declared as the bytes they are",
+		"go/mime/WordDecoder.new": "the zero decoder, new(mime.WordDecoder): the survey writes a literal with its function field",
+	}, nil, nil},
 	{"go", "targets/go", "net/url.oro", []string{"go/net/url/URL", "go/net/url", "go/net/url/Values", "go/net/url/Userinfo", "go/net/url/Error", "go/net/url/EscapeError", "go/net/url/InvalidHostError"}, nil, true, map[string]string{
 		"go/net/url/URL.Scheme":   "a field read, the struct's projection; the survey generates its literal, not its projections",
 		"go/net/url/URL.Opaque":   "a field read, the struct's projection; the survey generates its literal, not its projections",

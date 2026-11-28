@@ -16,6 +16,7 @@ import (
 	"encoding/binary"
 	"encoding/csv"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"hash"
@@ -30,6 +31,7 @@ import (
 	"math"
 	"math/bits"
 	"math/rand/v2"
+	"mime"
 	"net/url"
 	"os"
 	"path"
@@ -1276,5 +1278,73 @@ func fsReference() []string {
 		} else {
 			p(err)
 		}
+	})
+}
+
+// jsonMimeReference is acceptance/json-mime.oro's expected output.
+func jsonMimeReference() []string {
+	return lines(func(p func(a ...any)) {
+		st := func(err error) string {
+			if err != nil {
+				return "err"
+			}
+			return "nil"
+		}
+		compact := func(src []byte) (string, string) {
+			b := bytes.NewBufferString("")
+			err := json.Compact(b, src)
+			return b.String(), st(err)
+		}
+		t := []byte("{ \"a\" : [1, 2,\n 3], \"b\": {\"c\": \"<x&y>\"} }")
+		p(json.Valid(t), json.Valid([]byte("{\"a\":")), json.Valid([]byte("[1, 2]")))
+		c, r1 := compact(t)
+		p(c, r1)
+		c2, r2 := compact([]byte(c))
+		p(c == c2, r2)
+		ind := bytes.NewBufferString("")
+		p(st(json.Indent(ind, t, "", "  ")))
+		p(ind.String())
+		c3, r3 := compact([]byte(ind.String()))
+		p(c3 == c, r3)
+		bad, r4 := compact([]byte("[1,]"))
+		p(bad, r4)
+		h := bytes.NewBufferString("")
+		json.HTMLEscape(h, t)
+		p(h.String(), json.Valid([]byte(h.String())))
+		if n, err := json.Number("12345").Int64(); err == nil {
+			p(n)
+		} else {
+			p("err")
+		}
+		if n, err := json.Number("1e3").Int64(); err == nil {
+			p(n)
+		} else {
+			p("err")
+		}
+		p(json.Number("3.5").String())
+		d := json.NewDecoder(strings.NewReader("[1, 2] {\"k\": 3}"))
+		p(d.More(), d.InputOffset())
+		p(mime.TypeByExtension(".html"), mime.TypeByExtension(".no-such-ext"))
+		mime.AddExtensionType(".oro", "text/x-oroboros")
+		p(mime.TypeByExtension(".oro"))
+		if es, err := mime.ExtensionsByType("text/x-oroboros"); err == nil {
+			p(es)
+		} else {
+			p(err)
+		}
+		w := mime.QEncoding.Encode("utf-8", "¡Hola, señor!")
+		w2 := mime.BEncoding.Encode("utf-8", "¡Hola, señor!")
+		p(w, w2, mime.QEncoding.Encode("utf-8", "plain"))
+		if s, err := new(mime.WordDecoder).Decode(w); err == nil {
+			p(s)
+		} else {
+			p(err)
+		}
+		if s, err := new(mime.WordDecoder).DecodeHeader("Re: " + w2); err == nil {
+			p(s)
+		} else {
+			p(err)
+		}
+		p(int32(mime.BEncoding), int32(mime.QEncoding))
 	})
 }

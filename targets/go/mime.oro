@@ -1,0 +1,54 @@
+// mime, DECLARED BY HAND, in part. Read off src/mime/type.go and
+// encodedword.go in the Go 1.27 toolchain (RFC 2045, RFC 2047).
+//
+// THE ALGEBRA.
+// - The TYPE TABLE is a relation between extensions and media types, the
+//   built-in table joined with the system's: TypeByExtension(e) is the type
+//   related to e, or ""; ExtensionsByType(t) the extensions related to t,
+//   sorted, a sum (t must parse); AddExtensionType adds a pair. The table is
+//   mutable and read from the system, so none is pure.
+// - An ENCODED WORD is RFC 2047's =?charset?enc?text?= with enc Q (quoted
+//   printable) or B (base64): WordEncoder.Encode(charset, s) writes s as one
+//   when it holds non-ASCII bytes and leaves it alone otherwise, and
+//   WordDecoder.Decode is its left inverse, a sum, for UTF-8 and the charsets
+//   Go knows; DecodeHeader decodes every encoded word in a header's text.
+//
+// WHAT IS NOT DECLARED: FormatMediaType and ParseMediaType, whose parameters
+// are a map from strings to strings, a host map keyed by strings
+// (assessment-2026-11-28 §4.5); WordDecoder's CharsetReader, a function field.
+module go/mime {
+    use result
+    set WordEncoder = host "mime.WordEncoder"
+    set WordDecoder = host "*mime.WordDecoder"
+
+    BEncoding ∈ set { 98 } = host "int32(mime.BEncoding)" import "mime"
+    QEncoding ∈ set { 113 } = host "int32(mime.QEncoding)" import "mime"
+
+    fn TypeByExtension(ext ∈ bytestring) (bytestring) { host expr "mime.TypeByExtension(${ext})" import "mime" }
+    fn ExtensionsByType(typ ∈ bytestring) (result.result(Array(bytestring), error)) {
+        host expr "mime.ExtensionsByType(${typ})" import "mime"
+    }
+    fn AddExtensionType(ext ∈ bytestring, typ ∈ bytestring) (result.result((), error)) {
+        host expr "mime.AddExtensionType(${ext}, ${typ})" import "mime"
+    }
+    // The two encoders, Q and B: WordEncoder is a byte, 'q' or 'b'.
+    fn QEncoder() (WordEncoder) pure { host expr "mime.QEncoding" import "mime" }
+    fn BEncoder() (WordEncoder) pure { host expr "mime.BEncoding" import "mime" }
+
+    module WordEncoder {
+        fn Encode(self ∈ WordEncoder, charset ∈ bytestring, s ∈ bytestring) (bytestring) pure {
+            host expr "${self}.Encode(${charset}, ${s})" import "mime"
+        }
+    }
+    module WordDecoder {
+        use result
+        // The zero decoder, UTF-8, ISO-8859-1 and US-ASCII only.
+        fn new() (WordDecoder) pure { host expr "new(mime.WordDecoder)" import "mime" }
+        fn Decode(self ∈ WordDecoder, word ∈ bytestring) (result.result(bytestring, error)) pure {
+            host expr "${self}.Decode(${word})" import "mime"
+        }
+        fn DecodeHeader(self ∈ WordDecoder, header ∈ bytestring) (result.result(bytestring, error)) pure {
+            host expr "${self}.DecodeHeader(${header})" import "mime"
+        }
+    }
+}

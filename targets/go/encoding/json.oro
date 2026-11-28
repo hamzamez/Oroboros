@@ -1,0 +1,77 @@
+// encoding/json, DECLARED BY HAND, its byte-level half. Read off
+// src/encoding/json in the Go 1.27 toolchain (RFC 8259).
+//
+// THE ALGEBRA. JSON's texts are a context-free language L ⊆ B*, and the
+// insignificant whitespace (' ', '\t', '\n', '\r' between tokens) a
+// congruence on it: two texts are equivalent when they differ only there.
+// - VALID is χ_L.
+// - COMPACT is the projection onto the class's least representative, every
+//   insignificant space removed: idempotent, and Compact ∘ Indent = Compact, so
+//   Indent changes only the presentation. Each appends to a bytes.Buffer and
+//   fails off L, a sum; the Buffer's bytes past what was there are the image.
+// - INDENT is a section of Compact: one token per line, each nested level
+//   prefixed by prefix and indent once more.
+// - HTMLESCAPE is the homomorphism writing <, >, &, U+2028 and U+2029 inside
+//   strings as \u escapes, so the text stays in L and in its class.
+// - A NUMBER is JSON's number literal kept as text: Int64 and Float64 its
+//   parses, sums (the literal may lie outside the type).
+// - A DECODER is a cursor over a stream of texts: More says whether another
+//   element follows in the current array or object, InputOffset the bytes
+//   consumed.
+//
+// WHAT IS NOT DECLARED:
+//   - Marshal, Unmarshal, MarshalIndent, Encoder.Encode, Decoder.Decode: a Go
+//     value encoded by its layout, reflection (cause D);
+//   - Decoder.Token: a Token is `any` (a Delim, a bool, a float64, a Number, a
+//     string or nil), an interface value the program cannot take apart;
+//   - the v2 options (CallMethodsWithLegacySemantics and the others): their type
+//     is the internal jsonopts.Options;
+//   - the error types whose fields are reflect.Type, and RawMessage.
+module go/encoding/json {
+    use result
+    set Decoder = host "*json.Decoder"
+    set Encoder = host "*json.Encoder"
+    set Number = host "json.Number"
+    set SyntaxError = host "*json.SyntaxError"
+    set Delim = host "json.Delim"
+
+    fn Valid(data ∈ Array(0..255)) (Bool) pure { host expr "json.Valid(${data})" import "encoding/json" }
+    fn Compact(dst ∈ `go/bytes`.Buffer, src ∈ Array(0..255)) (result.result((), error)) {
+        host expr "json.Compact(${dst}, ${src})" import "encoding/json"
+    }
+    fn Indent(dst ∈ `go/bytes`.Buffer, src ∈ Array(0..255), prefix ∈ bytestring, indent ∈ bytestring) (result.result((), error)) {
+        host expr "json.Indent(${dst}, ${src}, ${prefix}, ${indent})" import "encoding/json"
+    }
+    fn HTMLEscape(dst ∈ `go/bytes`.Buffer, src ∈ Array(0..255)) (`go/bytes`.Buffer) {
+        host stmt "json.HTMLEscape(${dst}, ${src})" import "encoding/json"
+    }
+    fn NewDecoder(r ∈ `go/io`.Reader) (Decoder) { host expr "json.NewDecoder(${r})" import "encoding/json" }
+    fn NewEncoder(w ∈ `go/io`.Writer) (Encoder) { host expr "json.NewEncoder(${w})" import "encoding/json" }
+
+    module Decoder {
+        fn More(self ∈ Decoder) (Bool) { host expr "${self}.More()" import "encoding/json" }
+        fn InputOffset(self ∈ Decoder) (0..2^63-1) { host expr "${self}.InputOffset()" import "encoding/json" }
+        fn Buffered(self ∈ Decoder) (`go/io`.Reader) { host expr "${self}.Buffered()" import "encoding/json" }
+        fn UseNumber(self ∈ Decoder) (Decoder) { host stmt "${self}.UseNumber()" import "encoding/json" }
+        fn DisallowUnknownFields(self ∈ Decoder) (Decoder) { host stmt "${self}.DisallowUnknownFields()" import "encoding/json" }
+    }
+    module Encoder {
+        fn SetEscapeHTML(self ∈ Encoder, on ∈ Bool) (Encoder) { host stmt "${self}.SetEscapeHTML(${on})" import "encoding/json" }
+        fn SetIndent(self ∈ Encoder, prefix ∈ bytestring, indent ∈ bytestring) (Encoder) {
+            host stmt "${self}.SetIndent(${prefix}, ${indent})" import "encoding/json"
+        }
+    }
+    module Number {
+        use result
+        fn String(self ∈ Number) (bytestring) pure { host expr "${self}.String()" import "encoding/json" }
+        fn Int64(self ∈ Number) (result.result(-2^63..2^63-1, error)) pure { host expr "${self}.Int64()" import "encoding/json" }
+    }
+    // A number's text, the conversion Number(s).
+    fn NumberOf(s ∈ bytestring) (Number) pure { host expr "json.Number(${s})" import "encoding/json" }
+    module SyntaxError {
+        fn Error(self ∈ SyntaxError) (bytestring) pure { host expr "${self}.Error()" import "encoding/json" }
+    }
+    module Delim {
+        fn String(self ∈ Delim) (bytestring) pure { host expr "${self}.String()" import "encoding/json" }
+    }
+}

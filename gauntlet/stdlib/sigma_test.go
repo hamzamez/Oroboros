@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strings"
 	"testing"
+	"unicode"
 	"unicode/utf8"
 
 	"oroboros/emit"
@@ -41,6 +42,11 @@ func TestStringsResultsDeclaredOursLandInUTF8(t *testing.T) {
 		"ToTitle":     strings.ToTitle,
 		"Title":       strings.Title, //nolint:staticcheck // deprecated, and still declared
 		"ToValidUTF8": func(s string) string { return strings.ToValidUTF8(s, "�") },
+		// THE SPECIAL CASES are Map by the special case's mapping, which sends
+		// a scalar to a scalar, so they land where Map does (golib-bytes)
+		"ToUpperSpecial": func(s string) string { return strings.ToUpperSpecial(unicode.TurkishCase, s) },
+		"ToLowerSpecial": func(s string) string { return strings.ToLowerSpecial(unicode.AzeriCase, s) },
+		"ToTitleSpecial": func(s string) string { return strings.ToTitleSpecial(unicode.TurkishCase, s) },
 		// MAP's claim is ∀f ∀s. Map(f, s) ∈ V (ADR 0143): its witness is an
 		// adversary over the mappings too, each scalar sent to itself, a
 		// surrogate, a negative (dropped), past MaxRune, or MaxInt32, which

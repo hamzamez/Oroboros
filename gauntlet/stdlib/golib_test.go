@@ -1348,3 +1348,21 @@ func jsonMimeReference() []string {
 		p(int32(mime.BEncoding), int32(mime.QEncoding))
 	})
 }
+
+// mathReference is acceptance/math.oro's expected output.
+func mathReference() []string {
+	return lines(func(p func(a ...any)) {
+		var b uint64 = 4614253070214989087
+		p(math.Float64bits(math.Float64frombits(b)) == b, math.Float64bits(math.Sqrt(4.0)), math.Float32bits(1.0))
+		p(math.IsNaN(math.Sqrt(-1.0)), math.IsInf(math.Exp(1000.0), 1), math.IsInf(math.Log(0.0), -1), math.IsNaN(math.NaN()))
+		p(math.Floor(2.5), math.Ceil(2.5), math.Trunc(-2.5), math.Round(2.5), math.RoundToEven(2.5), math.Round(-2.5))
+		frac, e := math.Frexp(8.0)
+		ip, fp := math.Modf(3.75)
+		p(frac, e, ip, fp, math.Ldexp(0.5, 4), math.Ilogb(8.0))
+		p(math.Signbit(math.Copysign(0.0, -1.0)), math.Signbit(math.Abs(-3.0)), math.Copysign(3.0, -1.0))
+		p(math.Sqrt(2.0), math.Cbrt(27.0), math.Pow(2.0, 10.0), math.Hypot(3.0, 4.0), math.Exp(0.0), math.Log10(1000.0), math.Log2(8.0))
+		p(math.Sin(0.0), math.Cos(0.0), math.Atan2(1.0, 1.0), math.Pi, math.E, math.Max(1.0, 2.0), math.Min(1.0, 2.0))
+		p(math.Mod(7.0, 3.0), math.Remainder(7.0, 3.0), math.FMA(2.0, 3.0, 4.0), math.Gamma(5.0), math.Erf(0.0), math.Dim(5.0, 3.0))
+		p(math.MaxInt64, math.MinInt64, uint64(math.MaxUint64), math.MaxInt8, math.MinInt16, math.MaxUint32)
+	})
+}

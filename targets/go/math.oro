@@ -1,0 +1,121 @@
+// math, DECLARED BY HAND. Every function was read off src/math in the Go 1.27
+// toolchain: IEEE 754 binary64 arithmetic, each function correctly rounded or
+// within the ulps its file documents.
+//
+// THE ALGEBRA, AND WHERE IT STOPS.
+// - The language's numbers are ℤ[1/10] with round(F64, ·) their one lossy
+//   operation, and F64 has no NaN and no ∞ (ADR 0086). A HOST'S DOUBLE is
+//   IEEE's, NaN and ±∞ among its values, and the language does not read one as
+//   an element of F64 until it is decoded, which is not built (numbers.md §6.3):
+//   a program passes it on, prints it, or hands it to the host's own
+//   predicates (IsNaN, IsInf, Signbit), and is refused where it would compare
+//   or compute with it. So each function here is declared F64 → F64 on finite
+//   arguments, and its result is the host's double, whatever IEEE gives: Sqrt(−1)
+//   is NaN, Exp(1000) is +Inf, and the program can ask IsNaN.
+// - The functions are IEEE's and libm's: the elementary functions (Exp, Log,
+//   the trigonometric and hyperbolic families and their inverses), the
+//   special functions (Gamma, Lgamma, Erf and its inverses, Bessel's J and Y),
+//   the exact operations (Abs, Copysign, Floor, Ceil, Trunc, Round,
+//   RoundToEven, Modf, Frexp, Ldexp, Nextafter, the bit maps), and FMA, the one
+//   rounding of x·y + z. Float64bits and Float64frombits are mutually inverse
+//   bijections between the doubles and U₆₄, Float32bits and Float32frombits
+//   between the singles and [0, 2³²).
+// - The integer constants are the ends of Go's integer types, each a point.
+//
+// Every function is pure.
+module go/math {
+    fn Abs(x ∈ F64) (F64) pure { host expr "math.Abs(${x})" import "math" }
+    fn Acos(x ∈ F64) (F64) pure { host expr "math.Acos(${x})" import "math" }
+    fn Acosh(x ∈ F64) (F64) pure { host expr "math.Acosh(${x})" import "math" }
+    fn Asin(x ∈ F64) (F64) pure { host expr "math.Asin(${x})" import "math" }
+    fn Asinh(x ∈ F64) (F64) pure { host expr "math.Asinh(${x})" import "math" }
+    fn Atan(x ∈ F64) (F64) pure { host expr "math.Atan(${x})" import "math" }
+    fn Atan2(x ∈ F64, y ∈ F64) (F64) pure { host expr "math.Atan2(${x}, ${y})" import "math" }
+    fn Atanh(x ∈ F64) (F64) pure { host expr "math.Atanh(${x})" import "math" }
+    fn Cbrt(x ∈ F64) (F64) pure { host expr "math.Cbrt(${x})" import "math" }
+    fn Ceil(x ∈ F64) (F64) pure { host expr "math.Ceil(${x})" import "math" }
+    fn Copysign(x ∈ F64, y ∈ F64) (F64) pure { host expr "math.Copysign(${x}, ${y})" import "math" }
+    fn Cos(x ∈ F64) (F64) pure { host expr "math.Cos(${x})" import "math" }
+    fn Cosh(x ∈ F64) (F64) pure { host expr "math.Cosh(${x})" import "math" }
+    fn Dim(x ∈ F64, y ∈ F64) (F64) pure { host expr "math.Dim(${x}, ${y})" import "math" }
+    fn E() (F64) pure { host expr "math.E" import "math" }
+    fn Erf(x ∈ F64) (F64) pure { host expr "math.Erf(${x})" import "math" }
+    fn Erfc(x ∈ F64) (F64) pure { host expr "math.Erfc(${x})" import "math" }
+    fn Erfcinv(x ∈ F64) (F64) pure { host expr "math.Erfcinv(${x})" import "math" }
+    fn Erfinv(x ∈ F64) (F64) pure { host expr "math.Erfinv(${x})" import "math" }
+    fn Exp(x ∈ F64) (F64) pure { host expr "math.Exp(${x})" import "math" }
+    fn Exp2(x ∈ F64) (F64) pure { host expr "math.Exp2(${x})" import "math" }
+    fn Expm1(x ∈ F64) (F64) pure { host expr "math.Expm1(${x})" import "math" }
+    fn FMA(x ∈ F64, y ∈ F64, z ∈ F64) (F64) pure { host expr "math.FMA(${x}, ${y}, ${z})" import "math" }
+    fn Float32bits(x ∈ F64) (0..2^32-1) pure { host expr "math.Float32bits(${x})" import "math" }
+    fn Float32frombits(x ∈ 0..2^32-1) (F64) pure { host expr "math.Float32frombits(uint32(${x}))" import "math" }
+    fn Float64bits(x ∈ F64) (0..2^64-1) pure { host expr "math.Float64bits(${x})" import "math" }
+    fn Float64frombits(x ∈ 0..2^64-1) (F64) pure { host expr "math.Float64frombits(uint64(${x}))" import "math" }
+    fn Floor(x ∈ F64) (F64) pure { host expr "math.Floor(${x})" import "math" }
+    fn Frexp(x ∈ F64) (F64 × Word) pure { host expr "math.Frexp(${x})" import "math" }
+    fn Gamma(x ∈ F64) (F64) pure { host expr "math.Gamma(${x})" import "math" }
+    fn Hypot(x ∈ F64, y ∈ F64) (F64) pure { host expr "math.Hypot(${x}, ${y})" import "math" }
+    fn Ilogb(x ∈ F64) (Word) pure { host expr "math.Ilogb(${x})" import "math" }
+    fn Inf(sign ∈ Word) (F64) pure { host expr "math.Inf(${sign})" import "math" }
+    fn IsInf(x ∈ F64, sign ∈ Word) (Bool) pure { host expr "math.IsInf(${x}, ${sign})" import "math" }
+    fn IsNaN(x ∈ F64) (Bool) pure { host expr "math.IsNaN(${x})" import "math" }
+    fn J0(x ∈ F64) (F64) pure { host expr "math.J0(${x})" import "math" }
+    fn J1(x ∈ F64) (F64) pure { host expr "math.J1(${x})" import "math" }
+    fn Jn(n ∈ Word, y ∈ F64) (F64) pure { host expr "math.Jn(${n}, ${y})" import "math" }
+    fn Ldexp(x ∈ F64, exp ∈ Word) (F64) pure { host expr "math.Ldexp(${x}, ${exp})" import "math" }
+    fn Lgamma(x ∈ F64) (F64 × Word) pure { host expr "math.Lgamma(${x})" import "math" }
+    fn Ln10() (F64) pure { host expr "math.Ln10" import "math" }
+    fn Ln2() (F64) pure { host expr "math.Ln2" import "math" }
+    fn Log(x ∈ F64) (F64) pure { host expr "math.Log(${x})" import "math" }
+    fn Log10(x ∈ F64) (F64) pure { host expr "math.Log10(${x})" import "math" }
+    fn Log10E() (F64) pure { host expr "math.Log10E" import "math" }
+    fn Log1p(x ∈ F64) (F64) pure { host expr "math.Log1p(${x})" import "math" }
+    fn Log2(x ∈ F64) (F64) pure { host expr "math.Log2(${x})" import "math" }
+    fn Log2E() (F64) pure { host expr "math.Log2E" import "math" }
+    fn Logb(x ∈ F64) (F64) pure { host expr "math.Logb(${x})" import "math" }
+    fn Max(x ∈ F64, y ∈ F64) (F64) pure { host expr "math.Max(${x}, ${y})" import "math" }
+    fn MaxFloat32() (F64) pure { host expr "math.MaxFloat32" import "math" }
+    fn MaxFloat64() (F64) pure { host expr "math.MaxFloat64" import "math" }
+    MaxInt16 ∈ set { 32767 } = host "math.MaxInt16" import "math"
+    MaxInt32 ∈ set { 2^31-1 } = host "math.MaxInt32" import "math"
+    MaxInt64 ∈ set { 2^63-1 } = host "math.MaxInt64" import "math"
+    MaxInt8 ∈ set { 127 } = host "math.MaxInt8" import "math"
+    MaxUint16 ∈ set { 65535 } = host "math.MaxUint16" import "math"
+    MaxUint32 ∈ set { 2^32-1 } = host "math.MaxUint32" import "math"
+    MaxUint64 ∈ set { 2^64-1 } = host "uint64(math.MaxUint64)" import "math"
+    MaxUint8 ∈ set { 255 } = host "math.MaxUint8" import "math"
+    fn Min(x ∈ F64, y ∈ F64) (F64) pure { host expr "math.Min(${x}, ${y})" import "math" }
+    MinInt16 ∈ set { -32768 } = host "math.MinInt16" import "math"
+    MinInt32 ∈ set { -2^31 } = host "math.MinInt32" import "math"
+    MinInt64 ∈ set { -2^63 } = host "math.MinInt64" import "math"
+    MinInt8 ∈ set { -128 } = host "math.MinInt8" import "math"
+    fn Mod(x ∈ F64, y ∈ F64) (F64) pure { host expr "math.Mod(${x}, ${y})" import "math" }
+    fn Modf(x ∈ F64) (F64 × F64) pure { host expr "math.Modf(${x})" import "math" }
+    fn NaN() (F64) pure { host expr "math.NaN()" import "math" }
+    fn Nextafter(x ∈ F64, y ∈ F64) (F64) pure { host expr "math.Nextafter(${x}, ${y})" import "math" }
+    fn Nextafter32(x ∈ F64, y ∈ F64) (F64) pure { host expr "math.Nextafter32(${x}, ${y})" import "math" }
+    fn Phi() (F64) pure { host expr "math.Phi" import "math" }
+    fn Pi() (F64) pure { host expr "math.Pi" import "math" }
+    fn Pow(x ∈ F64, y ∈ F64) (F64) pure { host expr "math.Pow(${x}, ${y})" import "math" }
+    fn Pow10(n ∈ Word) (F64) pure { host expr "math.Pow10(${n})" import "math" }
+    fn Remainder(x ∈ F64, y ∈ F64) (F64) pure { host expr "math.Remainder(${x}, ${y})" import "math" }
+    fn Round(x ∈ F64) (F64) pure { host expr "math.Round(${x})" import "math" }
+    fn RoundToEven(x ∈ F64) (F64) pure { host expr "math.RoundToEven(${x})" import "math" }
+    fn Signbit(x ∈ F64) (Bool) pure { host expr "math.Signbit(${x})" import "math" }
+    fn Sin(x ∈ F64) (F64) pure { host expr "math.Sin(${x})" import "math" }
+    fn Sincos(x ∈ F64) (F64 × F64) pure { host expr "math.Sincos(${x})" import "math" }
+    fn Sinh(x ∈ F64) (F64) pure { host expr "math.Sinh(${x})" import "math" }
+    fn SmallestNonzeroFloat32() (F64) pure { host expr "math.SmallestNonzeroFloat32" import "math" }
+    fn SmallestNonzeroFloat64() (F64) pure { host expr "math.SmallestNonzeroFloat64" import "math" }
+    fn Sqrt(x ∈ F64) (F64) pure { host expr "math.Sqrt(${x})" import "math" }
+    fn Sqrt2() (F64) pure { host expr "math.Sqrt2" import "math" }
+    fn SqrtE() (F64) pure { host expr "math.SqrtE" import "math" }
+    fn SqrtPhi() (F64) pure { host expr "math.SqrtPhi" import "math" }
+    fn SqrtPi() (F64) pure { host expr "math.SqrtPi" import "math" }
+    fn Tan(x ∈ F64) (F64) pure { host expr "math.Tan(${x})" import "math" }
+    fn Tanh(x ∈ F64) (F64) pure { host expr "math.Tanh(${x})" import "math" }
+    fn Trunc(x ∈ F64) (F64) pure { host expr "math.Trunc(${x})" import "math" }
+    fn Y0(x ∈ F64) (F64) pure { host expr "math.Y0(${x})" import "math" }
+    fn Y1(x ∈ F64) (F64) pure { host expr "math.Y1(${x})" import "math" }
+    fn Yn(n ∈ Word, y ∈ F64) (F64) pure { host expr "math.Yn(${n}, ${y})" import "math" }
+}

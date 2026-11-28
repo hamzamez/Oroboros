@@ -38,7 +38,7 @@ import (
 
 // The packages targets/go has a file for. `math/big` is not one: bigint.oro
 // declares the rung above the word, not the package.
-var pkgs = []string{"bufio", "bytes", "crypto/hmac", "crypto/md5", "crypto/sha1", "crypto/sha256", "crypto/sha3", "crypto/sha512", "crypto/subtle", "encoding/ascii85", "encoding/base32", "encoding/base64", "encoding/binary", "encoding/hex", "fmt", "io/fs", "hash", "hash/adler32", "hash/crc32", "hash/crc64", "hash/fnv", "hash/maphash", "io", "math/bits", "html", "os", "path", "path/filepath", "regexp", "sort", "math/rand/v2", "encoding/csv", "text/tabwriter", "errors", "net/url", "encoding/json", "mime",
+var pkgs = []string{"bufio", "bytes", "crypto/hmac", "crypto/md5", "crypto/sha1", "crypto/sha256", "crypto/sha3", "crypto/sha512", "crypto/subtle", "encoding/ascii85", "encoding/base32", "encoding/base64", "encoding/binary", "encoding/hex", "fmt", "io/fs", "hash", "hash/adler32", "hash/crc32", "hash/crc64", "hash/fnv", "hash/maphash", "io", "math/bits", "html", "os", "path", "path/filepath", "regexp", "sort", "math/rand/v2", "encoding/csv", "text/tabwriter", "errors", "net/url", "encoding/json", "mime", "math",
 	"strconv", "strings", "time", "unicode", "unicode/utf16", "unicode/utf8"}
 
 // The causes, each with what stops it. The letter orders the report.

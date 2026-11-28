@@ -765,6 +765,7 @@ func acceptance() map[string]accept {
 		"url":           {host: "go", target: "go", layer: "tg", flags: checked, want: urlReference()},
 		"io-fs":         {host: "go", target: "go", layer: "tg", flags: checked, want: fsReference()},
 		"json-mime":     {host: "go", target: "go", layer: "tg", flags: checked, want: jsonMimeReference()},
+		"math":          {host: "go", target: "go", layer: "tg", flags: checked, want: mathReference()},
 		// encoding/binary's varint half: a prefix-free code over U and the
 		// zig-zag bijection, with a reader from the generated strings file.
 		"encoding-binary": {host: "go", target: "go", layer: "tg", flags: checked, want: binaryReference(),
@@ -1450,6 +1451,7 @@ var handDeclared = []handEntry{
 		"go/encoding/binary.NativeEndian": "a package VARIABLE; the survey generates functions, methods and constants",
 	}, []string{"go/encoding/binary/ByteOrder", "go/encoding/binary/AppendByteOrder"}, nil},
 	// THE GO STANDARD LIBRARY, package by package (golib_test.go)
+	{"go", "targets/go", "math.oro", []string{"go/math"}, nil, false, nil, nil, nil},
 	{"go", "targets/go", "encoding/json.oro", []string{"go/encoding/json", "go/encoding/json/Decoder", "go/encoding/json/Encoder", "go/encoding/json/Number", "go/encoding/json/SyntaxError", "go/encoding/json/Delim"}, nil, true, map[string]string{
 		"go/encoding/json.NumberOf": "the conversion json.Number(s), a named string type's, which the survey does not generate",
 	}, nil, nil},

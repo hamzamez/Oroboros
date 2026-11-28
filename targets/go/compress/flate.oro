@@ -1,0 +1,51 @@
+// compress/flate, DECLARED BY HAND. Read off src/compress/flate in the Go 1.27
+// toolchain (DEFLATE, RFC 1951: LZ77 over a 32 KiB window, then Huffman).
+//
+// THE ALGEBRA. A compressor is an injective code C : B* → B*, and its
+// decompressor D a left inverse, D ∘ C = id: what is written to the Writer
+// and closed reads back from the Reader byte for byte, whatever the level.
+// The level, from HuffmanOnly (−2) and NoCompression (0) to BestCompression
+// (9), changes C, never D ∘ C; one outside them is an error, not a panic.
+// The Writer is lazy, a bufio.Writer's action: Write buffers, Flush emits a
+// sync point, Close ends the stream (its trailer), and nothing is complete
+// until Close. Off C's image D fails with a CorruptInputError or
+// io.ErrUnexpectedEOF. No call is pure: each Reader and Writer has state.
+//
+// A DICTIONARY primes the window: NewWriterDict and NewReaderDict must agree on
+// it for D ∘ C = id.
+module go/compress/flate {
+    use result
+    set Writer = host "*flate.Writer"
+    set CorruptInputError = host "flate.CorruptInputError"
+    set InternalError = host "flate.InternalError"
+    NoCompression ∈ set { 0 } = host "flate.NoCompression" import "compress/flate"
+    BestSpeed ∈ set { 1 } = host "flate.BestSpeed" import "compress/flate"
+    BestCompression ∈ set { 9 } = host "flate.BestCompression" import "compress/flate"
+    DefaultCompression ∈ set { -1 } = host "flate.DefaultCompression" import "compress/flate"
+    HuffmanOnly ∈ set { -2 } = host "flate.HuffmanOnly" import "compress/flate"
+
+    fn NewWriter(w ∈ `go/io`.Writer, level ∈ Word) (result.result(Writer, error)) {
+        host expr "flate.NewWriter(${w}, ${level})" import "compress/flate"
+    }
+    fn NewWriterDict(w ∈ `go/io`.Writer, level ∈ Word, dict ∈ Array(0..255)) (result.result(Writer, error)) {
+        host expr "flate.NewWriterDict(${w}, ${level}, ${dict})" import "compress/flate"
+    }
+    fn NewReader(r ∈ `go/io`.Reader) (`go/io`.ReadCloser) { host expr "flate.NewReader(${r})" import "compress/flate" }
+    fn NewReaderDict(r ∈ `go/io`.Reader, dict ∈ Array(0..255)) (`go/io`.ReadCloser) {
+        host expr "flate.NewReaderDict(${r}, ${dict})" import "compress/flate"
+    }
+    module Writer {
+        use result
+        fn Write(self ∈ Writer, p ∈ Array(0..255)) (0..2^63-1 × result.result((), error)) { host expr "${self}.Write(${p})" import "compress/flate" }
+        fn Flush(self ∈ Writer) (result.result((), error)) { host expr "${self}.Flush()" import "compress/flate" }
+        fn Close(self ∈ Writer) (result.result((), error)) { host expr "${self}.Close()" import "compress/flate" }
+        fn Reset(self ∈ Writer, w ∈ `go/io`.Writer) (Writer) { host stmt "${self}.Reset(${w})" import "compress/flate" }
+    }
+    module CorruptInputError {
+        fn Error(self ∈ CorruptInputError) (bytestring) pure { host expr "${self}.Error()" import "compress/flate" }
+    }
+    module InternalError {
+        fn Error(self ∈ InternalError) (bytestring) pure { host expr "${self}.Error()" import "compress/flate" }
+    }
+    axiom Writer ⊆ `go/io`.Writer ∩ `go/io`.WriteCloser
+}

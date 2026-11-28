@@ -1,0 +1,57 @@
+// compress/gzip, DECLARED BY HAND. Read off src/compress/gzip in the Go 1.27
+// toolchain (RFC 1952: DEFLATE with a header and a CRC-32 and length trailer).
+//
+// THE ALGEBRA. A compressor is an injective code C : B* → B*, and its
+// decompressor D a left inverse, D ∘ C = id: what is written to the Writer
+// and closed reads back from the Reader byte for byte, whatever the level.
+// The level, from HuffmanOnly (−2) and NoCompression (0) to BestCompression
+// (9), changes C, never D ∘ C; one outside them is an error, not a panic.
+// The Writer is lazy, a bufio.Writer's action: Write buffers, Flush emits a
+// sync point, Close ends the stream (its trailer), and nothing is complete
+// until Close. Off C's image D fails with a CorruptInputError or
+// io.ErrUnexpectedEOF. No call is pure: each Reader and Writer has state.
+//
+// The trailer's CRC-32 is hash/crc32's IEEE checksum of the uncompressed bytes,
+// so D also detects a corrupted payload. A Reader reads concatenated members as
+// one stream unless Multistream(false).
+//
+// WHAT IS NOT DECLARED: the Header's fields (Name, Comment, ModTime, OS, Extra),
+// a struct embedded in Reader and Writer, which the program would read and
+// write as fields.
+module go/compress/gzip {
+    use result
+    set Writer = host "*gzip.Writer"
+    set Reader = host "*gzip.Reader"
+    NoCompression ∈ set { 0 } = host "gzip.NoCompression" import "compress/gzip"
+    BestSpeed ∈ set { 1 } = host "gzip.BestSpeed" import "compress/gzip"
+    BestCompression ∈ set { 9 } = host "gzip.BestCompression" import "compress/gzip"
+    DefaultCompression ∈ set { -1 } = host "gzip.DefaultCompression" import "compress/gzip"
+    HuffmanOnly ∈ set { -2 } = host "gzip.HuffmanOnly" import "compress/gzip"
+
+    fn NewWriter(w ∈ `go/io`.Writer) (Writer) { host expr "gzip.NewWriter(${w})" import "compress/gzip" }
+    fn NewWriterLevel(w ∈ `go/io`.Writer, level ∈ Word) (result.result(Writer, error)) {
+        host expr "gzip.NewWriterLevel(${w}, ${level})" import "compress/gzip"
+    }
+    fn NewReader(r ∈ `go/io`.Reader) (result.result(Reader, error)) { host expr "gzip.NewReader(${r})" import "compress/gzip" }
+    fn ErrChecksum() (error) pure { host expr "gzip.ErrChecksum" import "compress/gzip" }
+    fn ErrHeader() (error) pure { host expr "gzip.ErrHeader" import "compress/gzip" }
+    module Writer {
+        use result
+        fn Write(self ∈ Writer, p ∈ Array(0..255)) (0..2^63-1 × result.result((), error)) { host expr "${self}.Write(${p})" import "compress/gzip" }
+        fn Flush(self ∈ Writer) (result.result((), error)) { host expr "${self}.Flush()" import "compress/gzip" }
+        fn Close(self ∈ Writer) (result.result((), error)) { host expr "${self}.Close()" import "compress/gzip" }
+        fn Reset(self ∈ Writer, w ∈ `go/io`.Writer) (Writer) { host stmt "${self}.Reset(${w})" import "compress/gzip" }
+    }
+    module Reader {
+        use result
+        fn Read(self ∈ Reader, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.result((), error))
+                ensure n <= len(p') && len(p') == len(p) {
+            host expr "${self}.Read(${p})" import "compress/gzip"
+        }
+        fn Close(self ∈ Reader) (result.result((), error)) { host expr "${self}.Close()" import "compress/gzip" }
+        fn Reset(self ∈ Reader, r ∈ `go/io`.Reader) (result.result((), error)) { host expr "${self}.Reset(${r})" import "compress/gzip" }
+        fn Multistream(self ∈ Reader, ok ∈ Bool) (Reader) { host stmt "${self}.Multistream(${ok})" import "compress/gzip" }
+    }
+    axiom Writer ⊆ `go/io`.Writer ∩ `go/io`.WriteCloser
+    axiom Reader ⊆ `go/io`.Reader ∩ `go/io`.ReadCloser
+}

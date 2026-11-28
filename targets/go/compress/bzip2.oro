@@ -1,0 +1,14 @@
+// compress/bzip2, DECLARED BY HAND, the whole package. Read off
+// src/compress/bzip2 in the Go 1.27 toolchain: the Burrows–Wheeler transform,
+// move-to-front and Huffman coding, decompression only.
+//
+// THE ALGEBRA. D, the left inverse of bzip2's C, as a stream: NewReader(r)
+// reads D(r's bytes); off C's image it fails with a StructuralError. Go has no
+// compressor here, so D ∘ C = id is the reference tool's claim.
+module go/compress/bzip2 {
+    set StructuralError = host "bzip2.StructuralError"
+    fn NewReader(r ∈ `go/io`.Reader) (`go/io`.Reader) { host expr "bzip2.NewReader(${r})" import "compress/bzip2" }
+    module StructuralError {
+        fn Error(self ∈ StructuralError) (bytestring) pure { host expr "${self}.Error()" import "compress/bzip2" }
+    }
+}

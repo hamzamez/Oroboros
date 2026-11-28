@@ -1,0 +1,80 @@
+// ACCEPTANCE: compress/flate, gzip, zlib, lzw and bzip2, declared BY HAND
+// (targets/go/compress/).
+//
+// Each section is a LAW (the files' headers), and the host is the oracle: the
+// expected output is compressReference in golib_test.go.
+//
+//   inverse  D ∘ C = id at every level, and the levels change only C
+//   level    a level outside [−2, 9] is an error, not a panic
+//   corrupt  bytes off C's image are refused
+//   bzip2    the empty stream decodes to nothing
+use go
+use go/compress/flate
+use go/compress/flate/Writer as fw
+use go/compress/gzip
+use go/compress/gzip/Writer as gw
+use go/compress/gzip/Reader as gr
+use go/compress/zlib
+use go/compress/zlib/Writer as zw
+use go/compress/lzw
+use go/compress/bzip2
+use go/io
+use go/io/WriteCloser as wc
+use go/bytes
+use go/bytes/Buffer as buf
+use go/strings as str
+use go/fmt
+use result
+
+fn data() { bytes.Repeat(utf8_encode("the quick brown fox jumps over the lazy dog. "), 40) }
+
+fn st(r) { case r { result.'ok(u) -> "nil"; result.'err(e) -> "err" } }
+
+fn back(r, sink) {
+    (out, e) = io.ReadAll(r)
+    fmt.Println(buf.Len(sink) < len(data()), bytes.Equal(out, data()), st(e))
+}
+
+fn viaFlate(level) {
+    sink = bytes.NewBufferString("")
+    case flate.NewWriter(sink, level) {
+        result.'ok(w) -> {
+            ignore(fw.Write(w, data()))
+            ignore(fw.Close(w))
+            n = buf.Len(sink)
+            (out, e) = io.ReadAll(flate.NewReader(sink))
+            fmt.Println(level, n > 0, bytes.Equal(out, data()), st(e))
+        }
+        result.'err(e) -> fmt.Println(level, "err")
+    }
+}
+
+export fn main() {
+    viaFlate(flate.BestSpeed)
+    viaFlate(flate.BestCompression)
+    viaFlate(flate.NoCompression)
+    viaFlate(flate.HuffmanOnly)
+    viaFlate(42)
+    g = bytes.NewBufferString("")
+    w = gzip.NewWriter(g)
+    ignore(gw.Write(w, data()))
+    fmt.Println(st(gw.Close(w)))
+    case gzip.NewReader(g) { result.'ok(r) -> back(r, g); result.'err(e) -> fmt.Println("err") }
+    case gzip.NewReader(str.NewReader("not gzip at all")) { result.'ok(r) -> fmt.Println("read"); result.'err(e) -> fmt.Println("refused", go.`==`(e, gzip.ErrHeader())) }
+    case gzip.NewWriterLevel(bytes.NewBufferString(""), 10) { result.'ok(x) -> fmt.Println("made"); result.'err(e) -> fmt.Println("level refused") }
+    z = bytes.NewBufferString("")
+    zz = zlib.NewWriter(z)
+    ignore(zw.Write(zz, data()))
+    ignore(zw.Close(zz))
+    case zlib.NewReader(z) { result.'ok(r) -> back(r, z); result.'err(e) -> fmt.Println("err") }
+    l = bytes.NewBufferString("")
+    lw = lzw.NewWriter(l, lzw.LSB, 8)
+    ignore(wc.Write(lw, data()))
+    ignore(wc.Close(lw))
+    back(lzw.NewReader(l, lzw.LSB, 8), l)
+    empty = array { 66, 90, 104, 57, 23, 114, 69, 56, 80, 144, 0, 0, 0, 0 }
+    (none, e) = io.ReadAll(bzip2.NewReader(bytes.NewReader(empty)))
+    fmt.Println(len(none), st(e))
+    (junk, e2) = io.ReadAll(bzip2.NewReader(str.NewReader("BZh9 not really")))
+    fmt.Println(st(e2))
+}

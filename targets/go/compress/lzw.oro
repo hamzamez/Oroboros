@@ -1,0 +1,26 @@
+// compress/lzw, DECLARED BY HAND. Read off src/compress/lzw in the Go 1.27
+// toolchain (Lempel–Ziv–Welch, as GIF and TIFF use it).
+//
+// THE ALGEBRA. A compressor is an injective code C : B* → B*, and its
+// decompressor D a left inverse, D ∘ C = id: what is written to the Writer
+// and closed reads back from the Reader byte for byte, whatever the level.
+// The level, from HuffmanOnly (−2) and NoCompression (0) to BestCompression
+// (9), changes C, never D ∘ C; one outside them is an error, not a panic.
+// The Writer is lazy, a bufio.Writer's action: Write buffers, Flush emits a
+// sync point, Close ends the stream (its trailer), and nothing is complete
+// until Close. Off C's image D fails with a CorruptInputError or
+// io.ErrUnexpectedEOF. No call is pure: each Reader and Writer has state.
+//
+// THE ORDER is the bit packing, LSB (GIF) or MSB (TIFF, PDF), and LITWIDTH the
+// literal code width in [2, 8]: Reader and Writer must agree on both. LSB and
+// MSB are the Order's two values, read as the integers they are.
+module go/compress/lzw {
+    LSB ∈ set { 0 } = host "int(lzw.LSB)" import "compress/lzw"
+    MSB ∈ set { 1 } = host "int(lzw.MSB)" import "compress/lzw"
+    fn NewWriter(w ∈ `go/io`.Writer, order ∈ 0..1, litWidth ∈ Word) (`go/io`.WriteCloser) where 2 <= litWidth && litWidth <= 8 {
+        host expr "lzw.NewWriter(${w}, lzw.Order(${order}), ${litWidth})" import "compress/lzw"
+    }
+    fn NewReader(r ∈ `go/io`.Reader, order ∈ 0..1, litWidth ∈ Word) (`go/io`.ReadCloser) where 2 <= litWidth && litWidth <= 8 {
+        host expr "lzw.NewReader(${r}, lzw.Order(${order}), ${litWidth})" import "compress/lzw"
+    }
+}

@@ -1,0 +1,46 @@
+// compress/zlib, DECLARED BY HAND. Read off src/compress/zlib in the Go 1.27
+// toolchain (RFC 1950: DEFLATE with a two-byte header and an Adler-32 trailer).
+//
+// THE ALGEBRA. A compressor is an injective code C : B* → B*, and its
+// decompressor D a left inverse, D ∘ C = id: what is written to the Writer
+// and closed reads back from the Reader byte for byte, whatever the level.
+// The level, from HuffmanOnly (−2) and NoCompression (0) to BestCompression
+// (9), changes C, never D ∘ C; one outside them is an error, not a panic.
+// The Writer is lazy, a bufio.Writer's action: Write buffers, Flush emits a
+// sync point, Close ends the stream (its trailer), and nothing is complete
+// until Close. Off C's image D fails with a CorruptInputError or
+// io.ErrUnexpectedEOF. No call is pure: each Reader and Writer has state.
+//
+// The trailer is hash/adler32's checksum of the uncompressed bytes.
+module go/compress/zlib {
+    use result
+    set Writer = host "*zlib.Writer"
+    NoCompression ∈ set { 0 } = host "zlib.NoCompression" import "compress/zlib"
+    BestSpeed ∈ set { 1 } = host "zlib.BestSpeed" import "compress/zlib"
+    BestCompression ∈ set { 9 } = host "zlib.BestCompression" import "compress/zlib"
+    DefaultCompression ∈ set { -1 } = host "zlib.DefaultCompression" import "compress/zlib"
+    HuffmanOnly ∈ set { -2 } = host "zlib.HuffmanOnly" import "compress/zlib"
+
+    fn NewWriter(w ∈ `go/io`.Writer) (Writer) { host expr "zlib.NewWriter(${w})" import "compress/zlib" }
+    fn NewWriterLevel(w ∈ `go/io`.Writer, level ∈ Word) (result.result(Writer, error)) {
+        host expr "zlib.NewWriterLevel(${w}, ${level})" import "compress/zlib"
+    }
+    fn NewWriterLevelDict(w ∈ `go/io`.Writer, level ∈ Word, dict ∈ Array(0..255)) (result.result(Writer, error)) {
+        host expr "zlib.NewWriterLevelDict(${w}, ${level}, ${dict})" import "compress/zlib"
+    }
+    fn NewReader(r ∈ `go/io`.Reader) (result.result(`go/io`.ReadCloser, error)) { host expr "zlib.NewReader(${r})" import "compress/zlib" }
+    fn NewReaderDict(r ∈ `go/io`.Reader, dict ∈ Array(0..255)) (result.result(`go/io`.ReadCloser, error)) {
+        host expr "zlib.NewReaderDict(${r}, ${dict})" import "compress/zlib"
+    }
+    fn ErrChecksum() (error) pure { host expr "zlib.ErrChecksum" import "compress/zlib" }
+    fn ErrDictionary() (error) pure { host expr "zlib.ErrDictionary" import "compress/zlib" }
+    fn ErrHeader() (error) pure { host expr "zlib.ErrHeader" import "compress/zlib" }
+    module Writer {
+        use result
+        fn Write(self ∈ Writer, p ∈ Array(0..255)) (0..2^63-1 × result.result((), error)) { host expr "${self}.Write(${p})" import "compress/zlib" }
+        fn Flush(self ∈ Writer) (result.result((), error)) { host expr "${self}.Flush()" import "compress/zlib" }
+        fn Close(self ∈ Writer) (result.result((), error)) { host expr "${self}.Close()" import "compress/zlib" }
+        fn Reset(self ∈ Writer, w ∈ `go/io`.Writer) (Writer) { host stmt "${self}.Reset(${w})" import "compress/zlib" }
+    }
+    axiom Writer ⊆ `go/io`.Writer ∩ `go/io`.WriteCloser
+}

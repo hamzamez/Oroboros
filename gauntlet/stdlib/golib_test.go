@@ -3,6 +3,11 @@ package stdlib
 import (
 	"bufio"
 	"bytes"
+	"compress/bzip2"
+	"compress/flate"
+	"compress/gzip"
+	"compress/lzw"
+	"compress/zlib"
 	"crypto/hmac"
 	"crypto/md5"
 	"crypto/sha1"
@@ -1364,5 +1369,78 @@ func mathReference() []string {
 		p(math.Sin(0.0), math.Cos(0.0), math.Atan2(1.0, 1.0), math.Pi, math.E, math.Max(1.0, 2.0), math.Min(1.0, 2.0))
 		p(math.Mod(7.0, 3.0), math.Remainder(7.0, 3.0), math.FMA(2.0, 3.0, 4.0), math.Gamma(5.0), math.Erf(0.0), math.Dim(5.0, 3.0))
 		p(math.MaxInt64, math.MinInt64, uint64(math.MaxUint64), math.MaxInt8, math.MinInt16, math.MaxUint32)
+	})
+}
+
+// compressReference is acceptance/compress.oro's expected output.
+func compressReference() []string {
+	return lines(func(p func(a ...any)) {
+		data := bytes.Repeat([]byte("the quick brown fox jumps over the lazy dog. "), 40)
+		st := func(err error) string {
+			if err != nil {
+				return "err"
+			}
+			return "nil"
+		}
+		back := func(r io.Reader, sink *bytes.Buffer) {
+			out, err := io.ReadAll(r)
+			p(sink.Len() < len(data), bytes.Equal(out, data), st(err))
+		}
+		viaFlate := func(level int) {
+			sink := bytes.NewBufferString("")
+			w, err := flate.NewWriter(sink, level)
+			if err != nil {
+				p(level, "err")
+				return
+			}
+			w.Write(data)
+			w.Close()
+			n := sink.Len()
+			out, err := io.ReadAll(flate.NewReader(sink))
+			p(level, n > 0, bytes.Equal(out, data), st(err))
+		}
+		viaFlate(flate.BestSpeed)
+		viaFlate(flate.BestCompression)
+		viaFlate(flate.NoCompression)
+		viaFlate(flate.HuffmanOnly)
+		viaFlate(42)
+		g := bytes.NewBufferString("")
+		w := gzip.NewWriter(g)
+		w.Write(data)
+		p(st(w.Close()))
+		if r, err := gzip.NewReader(g); err == nil {
+			back(r, g)
+		} else {
+			p("err")
+		}
+		if _, err := gzip.NewReader(strings.NewReader("not gzip at all")); err != nil {
+			p("refused", err == gzip.ErrHeader)
+		} else {
+			p("read")
+		}
+		if _, err := gzip.NewWriterLevel(bytes.NewBufferString(""), 10); err != nil {
+			p("level refused")
+		} else {
+			p("made")
+		}
+		z := bytes.NewBufferString("")
+		zz := zlib.NewWriter(z)
+		zz.Write(data)
+		zz.Close()
+		if r, err := zlib.NewReader(z); err == nil {
+			back(r, z)
+		} else {
+			p("err")
+		}
+		l := bytes.NewBufferString("")
+		lw := lzw.NewWriter(l, lzw.LSB, 8)
+		lw.Write(data)
+		lw.Close()
+		back(lzw.NewReader(l, lzw.LSB, 8), l)
+		empty := []byte{66, 90, 104, 57, 23, 114, 69, 56, 80, 144, 0, 0, 0, 0}
+		none, err := io.ReadAll(bzip2.NewReader(bytes.NewReader(empty)))
+		p(len(none), st(err))
+		_, err2 := io.ReadAll(bzip2.NewReader(strings.NewReader("BZh9 not really")))
+		p(st(err2))
 	})
 }

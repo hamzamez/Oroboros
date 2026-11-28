@@ -894,7 +894,9 @@ the part of the tree it reads (prose, a Markdown file outside `docs/book/` and `
 none; each chapter by the book step alone; the base by the rest), and a step that passed under its key
 is reused, so an unchanged tree checks in about 17 s, a prose commit likewise and a chapter's edit in
 that chapter's time; Go's test cache answers the traced packages (`ir/...`, `cmd/gen`, `cmd/oro`) and
-the property tests sample a quarter of their cases from a fresh seed. **From scratch** (`-full`, and
+the property tests sample a quarter of their cases from a fresh seed; K(ℕ\*)'s instances are memoized
+by the target's value within a process ([natmemo](gauntlet/results/natmemo-2026-11-28.md): the planted
+faults registered by `go run ./cmd/plants`, part of the key). **From scratch** (`-full`, and
 any run when the last one from scratch is a day old) it reuses nothing, about 26–35 minutes, its steps
 finishing together, so the machine's total work is the bound (the compiler step a schedule,
 `cmd/check/groups.go`; each differential case timed, [checktime-2026-11-27](gauntlet/results/checktime-2026-11-27.md));

@@ -1,0 +1,66 @@
+package core
+
+import (
+	"fmt"
+	"reflect"
+	"sort"
+	"strings"
+	"sync"
+)
+
+// THE PLANTED FAULTS ARE AN INPUT OF A COMPILE (natmemo-2026-11-28). Each is a
+// process-wide switch a test turns on to show that a rule's witness can fail,
+// and what the compiler computes depends on which are on. A memo of a
+// computation (ir's K(ℕ*) instances) keys on everything the computation reads,
+// so on the active switches too: π, the set of switches not at their zero value.
+// Each package registers its switches' addresses from a generated file
+// (go run ./cmd/plants), and TestEveryPlantIsRegistered fails on a declaration
+// with no entry.
+
+var (
+	registryMu sync.Mutex
+	registry   = map[string]reflect.Value{} // "pkg.Name" → the switch's variable
+)
+
+// RegisterPlants records package pkg's switches, each a pointer to its variable.
+func RegisterPlants(pkg string, vars map[string]any) {
+	registryMu.Lock()
+	defer registryMu.Unlock()
+	for n, p := range vars {
+		registry[pkg+"."+n] = reflect.ValueOf(p).Elem()
+	}
+}
+
+// PlantNames are the registered switches' names, sorted.
+func PlantNames() []string {
+	registryMu.Lock()
+	defer registryMu.Unlock()
+	var out []string
+	for n := range registry {
+		out = append(out, n)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// ActivePlants is π's canonical name: the switches not at their zero value,
+// sorted and joined, "" when none is on. A function-valued switch is active
+// when it is set; any other is named with its value.
+func ActivePlants() string {
+	registryMu.Lock()
+	defer registryMu.Unlock()
+	var on []string
+	for n, v := range registry {
+		if v.IsZero() {
+			continue
+		}
+		switch v.Kind() {
+		case reflect.Bool, reflect.Func:
+			on = append(on, n)
+		default:
+			on = append(on, n+"="+fmt.Sprint(v.Interface()))
+		}
+	}
+	sort.Strings(on)
+	return strings.Join(on, ",")
+}

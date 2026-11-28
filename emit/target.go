@@ -448,6 +448,8 @@ type Target struct {
 	// it, lib/result.oro was read and parsed once per declaration with a
 	// result.result(…) result, hundreds of times a Go compile (golibtime-2026-11-28).
 	libForms map[string]libModule
+	// dom is the target's domain as loaded, for its value's digest (loaddigest.go)
+	dom *loadDom
 
 	// Backend names the CODE GENERATOR that compiles this target — the `B` of
 	// target-system.md's `T = (B, Δ)`, made explicit.
@@ -563,6 +565,7 @@ func LoadTarget(path string) (*Target, error) {
 	if err := tg.finish(func(err error) error { return fmt.Errorf("%s: %w", path, err) }); err != nil {
 		return nil, err
 	}
+	tg.sealLoad()
 	return tg, nil
 }
 
@@ -1452,6 +1455,7 @@ func LoadTargetLayers(name string, dirs []string, libDirs ...[]string) (*Target,
 	if err := out.finish(func(err error) error { return err }); err != nil {
 		return nil, err
 	}
+	out.sealLoad()
 	return out, nil
 }
 

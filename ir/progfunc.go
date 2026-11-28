@@ -2,9 +2,11 @@ package ir
 
 import (
 	"fmt"
+	"os"
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"oroboros/core"
 	"oroboros/emit"
@@ -78,6 +80,49 @@ var (
 	calleeEr = map[calleeKey]error{}
 )
 
+// AN INSTANCE IS A FUNCTION OF ITS TARGET'S VALUE (ADR 0101; natmemo-2026-11-28).
+// K(ℕ*)'s instance fn on target T, with the planted faults π on, is
+// f(T|dom(T₀), fn, π): its term is the library's (natnum.oro, in the binary),
+// and what it reads of the target is what the target held when loaded
+// (emit.LoadedDigest). callees is keyed by the target's pointer, the registry of
+// one load; every compile loads its target afresh, so in a process compiling
+// many programs (a test) the same instance was built once per program: 299
+// builds of 39 instances in the compiler step, 1,943 s, windows' render 32 of
+// them at 40 s each. natInstances is keyed by the value, and a hit is a deep copy
+// registered on the new load. It is used only once the process has loaded twice
+// (a gen compiles one program and would only pay the digest).
+type instanceKey struct {
+	digest, fn, plants string
+}
+
+type instanceMemo struct {
+	f   *Func // a pristine copy, never registered
+	err error
+}
+
+var natInstances = map[instanceKey]instanceMemo{}
+
+// PlantInstanceKeyNoPlants keys the memo on the target and the name alone: an
+// instance built with no fault planted then answers a compile under one
+// (TestAnInstanceIsAFunctionOfItsTargetsValue).
+var PlantInstanceKeyNoPlants bool
+
+// instanceMemoKey is the memo's key for fn on tg, and false where no memo is kept.
+func instanceMemoKey(tg *emit.Target, fn string) (instanceKey, bool) {
+	if emit.Loads() < 2 {
+		return instanceKey{}, false
+	}
+	d := tg.LoadedDigest()
+	if d == "" {
+		return instanceKey{}, false // a target not sealed at a load, built by hand
+	}
+	k := instanceKey{digest: d, fn: fn, plants: core.ActivePlants()}
+	if PlantInstanceKeyNoPlants {
+		k.plants = ""
+	}
+	return k, true
+}
+
 // natCallee is K(ℕ*)'s instance fn as a program function on tg, built and
 // registered once: its name, or an error the instance's own.
 func natCallee(tg *emit.Target, fn string) (string, error) {
@@ -91,7 +136,34 @@ func natCallee(tg *emit.Target, fn string) (string, error) {
 	if err := calleeEr[k]; err != nil {
 		return "", err
 	}
+	ik, memo := instanceMemoKey(tg, fn)
+	if m, ok := natInstances[ik]; memo && ok {
+		if m.err != nil {
+			calleeEr[k] = m.err
+			return "", m.err
+		}
+		f := m.f.Clone()
+		callees[k] = f
+		registerProgramFunc(tg, f)
+		return name, nil
+	}
+	t0 := time.Now()
 	f, err := buildNatCallee(tg, fn, name)
+	if memo {
+		if err != nil {
+			natInstances[ik] = instanceMemo{err: err}
+		} else {
+			natInstances[ik] = instanceMemo{f: f.Clone()}
+		}
+	}
+	// ORO_NAT_LOG appends each instance built, its target and milliseconds, to a
+	// file: how the instances' cost in the check was measured (natmemo-2026-11-28)
+	if lp := os.Getenv("ORO_NAT_LOG"); lp != "" {
+		if lf, e := os.OpenFile(lp, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644); e == nil {
+			fmt.Fprintf(lf, "%s %s %d\n", tg.Name, fn, time.Since(t0).Milliseconds())
+			lf.Close()
+		}
+	}
 	if err != nil {
 		calleeEr[k] = err
 		return "", err

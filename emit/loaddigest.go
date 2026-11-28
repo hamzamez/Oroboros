@@ -1,0 +1,192 @@
+package emit
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"reflect"
+	"sort"
+	"sync/atomic"
+
+	"oroboros/core"
+)
+
+// A TARGET AS LOADED, BY ITS VALUE (natmemo-2026-11-28). A computation that is a
+// function of the target, ir's K(ℕ*) instance (ADR 0101), may be memoized
+// across the loads of one process when it is keyed on the target's value, not
+// its pointer: every compile loads its target afresh, so a pointer key builds
+// the same instance once per program.
+//
+// The value is the target restricted to what it held when loaded, T|dom(T₀):
+// a program's compile extends T₀ with declarations under fresh names (C-string
+// and lending variants, layouts, a library definition's instances), which a
+// library's fixed term cannot name, so the restriction is stable across
+// programs; a test that overwrites a loaded declaration or sets a field changes
+// it. LoadedDigest is a hash of its canonical print: every exported field, a
+// map at the keys it had at load, a slice at the length it had, a term by its
+// printed form. Unexported fields are caches (libForms) and are not read.
+
+var loads atomic.Int64
+
+// Loads is how many targets this process has loaded: a memo keyed on a target's
+// value pays only in a process that loads twice (a test compiling many
+// programs, not a gen compiling one).
+func Loads() int64 { return loads.Load() }
+
+// loadDom is T₀'s domain: each map field's keys and each slice field's length.
+type loadDom struct {
+	keys map[string]map[string]bool
+	lens map[string]int
+}
+
+// sealLoad records the target's domain as loaded, and counts the load.
+func (tg *Target) sealLoad() {
+	loads.Add(1)
+	d := &loadDom{keys: map[string]map[string]bool{}, lens: map[string]int{}}
+	v := reflect.ValueOf(tg).Elem()
+	t := v.Type()
+	for i := 0; i < t.NumField(); i++ {
+		f := t.Field(i)
+		if !f.IsExported() {
+			continue
+		}
+		switch fv := v.Field(i); fv.Kind() {
+		case reflect.Map:
+			ks := map[string]bool{}
+			for _, k := range fv.MapKeys() {
+				ks[fmt.Sprint(k.Interface())] = true
+			}
+			d.keys[f.Name] = ks
+		case reflect.Slice:
+			d.lens[f.Name] = fv.Len()
+		}
+	}
+	tg.dom = d
+}
+
+// digestExcluded are the fields the value leaves out, each with why no
+// computation the digest keys reads it. A search path is the one so far: what
+// it resolved at the load (a retraction's variant, a fragment) is already in the
+// declarations printed, and after the load it is read only for a program's own
+// modules and the triple's runtime file, never by a K(ℕ*) instance, whose term
+// is in the binary. Each test program sits in its own directory, a library
+// directory of its load, so with the path in the value no two programs' targets
+// were equal (natmemo-2026-11-28); TestAnInstanceIsAFunctionOfItsTargetsValue
+// answers an instance across two library paths and compares it with a fresh
+// build.
+var digestExcluded = map[string]bool{"LibDirs": true}
+
+// PlantDigestWholeTarget digests every key and element, a program's additions
+// included: two programs' targets then differ, and the memo never hits
+// (TestAnInstanceIsAFunctionOfItsTargetsValue).
+var PlantDigestWholeTarget bool
+
+// LoadedDigest is the hash of T|dom(T₀), "" for a target not sealed at a load.
+func (tg *Target) LoadedDigest() string {
+	if tg.dom == nil {
+		return ""
+	}
+	h := sha256.New()
+	v := reflect.ValueOf(tg).Elem()
+	t := v.Type()
+	for i := 0; i < t.NumField(); i++ {
+		f := t.Field(i)
+		if !f.IsExported() || digestExcluded[f.Name] {
+			continue
+		}
+		fmt.Fprintf(h, "\x00%s:", f.Name)
+		fv := v.Field(i)
+		switch fv.Kind() {
+		case reflect.Map:
+			keys := fv.MapKeys()
+			sort.Slice(keys, func(a, b int) bool { return fmt.Sprint(keys[a].Interface()) < fmt.Sprint(keys[b].Interface()) })
+			for _, k := range keys {
+				ks := fmt.Sprint(k.Interface())
+				if !tg.dom.keys[f.Name][ks] && !PlantDigestWholeTarget {
+					continue // a key a compile added: a fresh name, which T₀'s terms cannot reach
+				}
+				fmt.Fprintf(h, "%q=", ks)
+				canon(h, fv.MapIndex(k), 0)
+				h.Write([]byte{1})
+			}
+		case reflect.Slice:
+			n := fv.Len()
+			if l, ok := tg.dom.lens[f.Name]; ok && l < n && !PlantDigestWholeTarget {
+				n = l
+			}
+			for j := 0; j < n; j++ {
+				canon(h, fv.Index(j), 0)
+				h.Write([]byte{1})
+			}
+		default:
+			canon(h, fv, 0)
+		}
+	}
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+var termType = reflect.TypeOf((*core.Term)(nil))
+
+// canon writes v's canonical form: a term printed, a map in key order, a
+// struct's exported fields in order, the rest as fmt prints it.
+func canon(w interface{ Write([]byte) (int, error) }, v reflect.Value, depth int) {
+	if depth > 48 {
+		fmt.Fprint(w, "…")
+		return
+	}
+	switch v.Kind() {
+	case reflect.Invalid:
+		fmt.Fprint(w, "invalid")
+	case reflect.Ptr:
+		if v.IsNil() {
+			fmt.Fprint(w, "nil")
+			return
+		}
+		if v.Type() == termType {
+			fmt.Fprint(w, v.Interface().(*core.Term).String())
+			return
+		}
+		canon(w, v.Elem(), depth+1)
+	case reflect.Interface:
+		if v.IsNil() {
+			fmt.Fprint(w, "nil")
+			return
+		}
+		fmt.Fprintf(w, "%T(", v.Elem().Interface())
+		canon(w, v.Elem(), depth+1)
+		fmt.Fprint(w, ")")
+	case reflect.Struct:
+		t := v.Type()
+		fmt.Fprint(w, "{")
+		for i := 0; i < t.NumField(); i++ {
+			if !t.Field(i).IsExported() {
+				continue
+			}
+			fmt.Fprintf(w, "%s:", t.Field(i).Name)
+			canon(w, v.Field(i), depth+1)
+			fmt.Fprint(w, ";")
+		}
+		fmt.Fprint(w, "}")
+	case reflect.Map:
+		keys := v.MapKeys()
+		sort.Slice(keys, func(a, b int) bool { return fmt.Sprint(keys[a].Interface()) < fmt.Sprint(keys[b].Interface()) })
+		fmt.Fprint(w, "map[")
+		for _, k := range keys {
+			fmt.Fprintf(w, "%v:", k.Interface())
+			canon(w, v.MapIndex(k), depth+1)
+			fmt.Fprint(w, ",")
+		}
+		fmt.Fprint(w, "]")
+	case reflect.Slice, reflect.Array:
+		fmt.Fprintf(w, "[%d:", v.Len())
+		for i := 0; i < v.Len(); i++ {
+			canon(w, v.Index(i), depth+1)
+			fmt.Fprint(w, ",")
+		}
+		fmt.Fprint(w, "]")
+	case reflect.Func, reflect.Chan, reflect.UnsafePointer:
+		fmt.Fprintf(w, "%s:%v", v.Kind(), !v.IsNil())
+	default:
+		fmt.Fprintf(w, "%#v", v.Interface())
+	}
+}

@@ -15,6 +15,7 @@ import (
 	"hash/crc64"
 	"hash/fnv"
 	"io"
+	"math"
 	"math/bits"
 	"os"
 	"path"
@@ -22,6 +23,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 	"unicode"
 	"unicode/utf16"
 
@@ -765,4 +767,147 @@ func osRestReference() []string {
 		p(uint32(os.ModeDir), uint32(os.ModePerm), uint32(os.ModeType), os.O_RDONLY, os.O_WRONLY, os.O_RDWR)
 		p(os.ErrNotExist == os.ErrExist, strings.Contains(os.DevNull, "ul"))
 	})
+}
+
+// A NAMED INTEGER TYPE IS ITS SET AT A RESULT AND A RECEIVER (underlyingResult,
+// and the receiver's conversion in agreeOne): time.Month declared 1..12 and
+// Duration's methods on the integer pass; Month declared a string, or Hours
+// calling Minutes through the conversion, are caught; and under
+// PlantUnderlyingResultAny the string passes, so the result rule is not vacuous.
+func TestANamedIntegerTypeIsItsSet(t *testing.T) {
+	var h handEntry
+	for _, e := range handDeclared {
+		if e.generated == "time.oro" {
+			h = e
+		}
+	}
+	s := surveyOf(t, h.host)
+	hostTg, err := emit.LoadTarget(filepath.Join(s.runs[0].emit, h.generated))
+	if err != nil {
+		t.Fatal(err)
+	}
+	handTg, err := emit.LoadTarget(filepath.Join(root, filepath.FromSlash(h.dir)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	check := func(module string, mutate func(m map[string]emit.Prim)) int {
+		hand, host := modulePrims(handTg, module), modulePrims(hostTg, module)
+		m := map[string]emit.Prim{}
+		for k, v := range hand {
+			m[k] = v
+		}
+		mutate(m)
+		n := 0
+		for _, e := range agreeAll(hostTg.Word, m, host, realization(handTg), realizationOver(hostTg, handTg), hostTg) {
+			if !strings.Contains(e.Error(), "is exported by the host and not declared by hand") {
+				n++
+			}
+		}
+		return n
+	}
+	if n := check("go/time/Time", func(map[string]emit.Prim) {}); n != 0 {
+		t.Fatalf("time's Time as declared: %d findings", n)
+	}
+	monthString := func(m map[string]emit.Prim) {
+		p := m["Month"]
+		p.Result = "go.bytestring"
+		m["Month"] = p
+	}
+	if check("go/time/Time", monthString) == 0 {
+		t.Error("Month declared a string was not caught")
+	}
+	hoursMinutes := func(m map[string]emit.Prim) {
+		p := m["Hours"]
+		p.Form = strings.ReplaceAll(p.Form, ".Hours(", ".Minutes(")
+		m["Hours"] = p
+	}
+	if check("go/time/Duration", hoursMinutes) == 0 {
+		t.Error("Hours calling Minutes through the receiver's conversion was not caught")
+	}
+	PlantUnderlyingResultAny = true
+	defer func() { PlantUnderlyingResultAny = false }()
+	if check("go/time/Time", monthString) != 0 {
+		t.Error("under the fault Month declared a string is still caught: the test is vacuous")
+	}
+}
+
+// timeReference is acceptance/time.oro's expected output.
+func timeReference() []string {
+	return lines(func(p func(a ...any)) {
+		show := func(t time.Time, err error) {
+			if err != nil {
+				p("err")
+				return
+			}
+			p("ok", t.Format(time.RFC3339Nano))
+		}
+		d := 90*time.Minute + 30*time.Second + 5*time.Millisecond
+		p(int64(d), d.String(), d.Seconds(), d.Minutes(), d.Hours())
+		p(d.Milliseconds(), d.Microseconds(), d.Nanoseconds())
+		p(int64(d.Truncate(time.Minute)), int64(d.Round(time.Minute)), int64(d.Round(time.Hour)), int64(d.Truncate(0)))
+		p(int64((-d).Abs()), int64(time.Duration(math.MinInt64).Abs()), int64(time.Duration(math.MaxInt64).Round(3*time.Second)))
+		t := time.Date(2026, 10, 32, 25, 61, 59, 999999999, time.UTC)
+		y, m, day := t.Date()
+		h, mi, s := t.Clock()
+		p(y, int(m), day, h, mi, s, t.Nanosecond(), m.String(), t.Weekday().String(), t.YearDay())
+		iy, iw := t.ISOWeek()
+		p(iy, iw, t.Year(), int(t.Month()), t.Day(), t.Hour(), t.Minute(), t.Second(), int(t.Weekday()))
+		u := t.Add(d)
+		p(u.Sub(t) == d, t.Add(d).Add(d).Equal(t.Add(d+d)), t.Before(u), t.After(u), u.Compare(t))
+		p(int64(time.Date(1, 1, 1, 0, 0, 0, 0, time.UTC).Sub(time.Date(2262, 1, 1, 0, 0, 0, 0, time.UTC))))
+		p(t.AddDate(0, 1, 31).Format(time.DateOnly), t.Truncate(time.Hour).Format(time.TimeOnly), t.Round(time.Second).Format(time.RFC3339))
+		e := time.Unix(t.Unix(), 0)
+		p(e.Equal(t.Truncate(time.Second)), time.UnixMilli(1700000000123).UnixMilli(), time.UnixMicro(-5).UnixMicro(), time.Unix(1, 2).UnixNano())
+		l := time.RFC3339Nano
+		show(time.Parse(l, t.Format(l)))
+		if q, err := time.Parse(l, t.Format(l)); err == nil {
+			p(q.Equal(t))
+		} else {
+			p(false)
+		}
+		show(time.Parse(time.DateOnly, "2026-02-30"))
+		if q, err := time.ParseDuration("1h2m3.5s"); err == nil {
+			p(int64(q), q.String())
+		} else {
+			p("err")
+		}
+		if q, err := time.ParseDuration("forever"); err == nil {
+			p(int64(q))
+		} else {
+			p("err")
+		}
+		z := time.FixedZone("UTC+3", 3*3600)
+		tz := t.In(z)
+		zn, zo := tz.Zone()
+		p(tz.Equal(t), tz.Hour() == t.Hour(), zn, zo, tz.Format(time.RFC1123Z))
+		p(time.Unix(0, 0).IsZero(), time.Date(1, 1, 1, 0, 0, 0, 0, time.UTC).IsZero())
+	})
+}
+
+// A CONSTANT IS CHECKED AGAINST THE MANIFEST'S VALUE (agreeConstant): time.April
+// as declared passes, declared 5 it is caught, and under PlantVariableAnyForm
+// the wrong value passes.
+func TestAConstantIsCheckedAgainstTheManifest(t *testing.T) {
+	tg, err := emit.LoadTarget(filepath.Join(root, "targets", "go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	v, ok := manifestConsts()["go/time.April"]
+	if !ok || v != "4" {
+		t.Fatalf("the manifest's time.April: %q, %v", v, ok)
+	}
+	april := modulePrims(tg, "go/time")["April"]
+	if err := agreeConstant("go/time", "April", april, v); err != nil {
+		t.Fatalf("time.April as declared: %v", err)
+	}
+	wrong := april
+	wrong.Result = "int 5 5"
+	if agreeConstant("go/time", "April", wrong, v) == nil {
+		t.Error("time.April declared 5 was not caught")
+	}
+	PlantVariableAnyForm = true
+	defer func() { PlantVariableAnyForm = false }()
+	if agreeConstant("go/time", "April", wrong, v) != nil {
+		t.Error("under the fault the wrong value is still caught: the test is vacuous")
+	}
 }

@@ -756,6 +756,7 @@ func acceptance() map[string]accept {
 		"io-at":         {host: "go", target: "go", layer: "tg", flags: checked, want: ioAtReference()},
 		"bufio-rest":    {host: "go", target: "go", layer: "tg", flags: checked, want: bufioRestReference()},
 		"os-rest":       {host: "go", target: "go", layer: "tg", flags: checked, want: osRestReference()},
+		"time":          {host: "go", target: "go", layer: "tg", flags: checked, want: timeReference()},
 		// encoding/binary's varint half: a prefix-free code over U and the
 		// zig-zag bijection, with a reader from the generated strings file.
 		"encoding-binary": {host: "go", target: "go", layer: "tg", flags: checked, want: binaryReference(),
@@ -1538,7 +1539,15 @@ var handDeclared = []handEntry{
 	}, nil, nil},
 	// PROGRAM FIRST (examples/os/ls.oro): a listing's time, the first package of
 	// K with a file. Time's methods against the survey.
-	{"go", "targets/go", "time.oro", []string{"go/time/Time"}, timeMistakes, true, nil, nil, nil},
+	{"go", "targets/go", "time.oro", []string{"go/time/Time", "go/time", "go/time/Duration", "go/time/Month", "go/time/Weekday",
+		"go/time/Location", "go/time/ParseError"}, timeMistakes, true, map[string]string{
+		"go/time.Nanosecond":  "a Duration constant the survey does not generate (a named type), held as its integer",
+		"go/time.Microsecond": "a Duration constant the survey does not generate (a named type), held as its integer",
+		"go/time.Millisecond": "a Duration constant the survey does not generate (a named type), held as its integer",
+		"go/time.Second":      "a Duration constant the survey does not generate (a named type), held as its integer",
+		"go/time.Minute":      "a Duration constant the survey does not generate (a named type), held as its integer",
+		"go/time.Hour":        "a Duration constant the survey does not generate (a named type), held as its integer",
+	}, nil, nil},
 	// PROGRAM FIRST (examples/os/wc.oro): a word count's predicate, χ of
 	// Unicode's White_Space, the second package of K with a file.
 	{"go", "targets/go", "unicode.oro", []string{"go/unicode"}, unicodeMistakes, true, nil, nil, nil},
@@ -2396,6 +2405,13 @@ func (h handEntry) judgeSpreads(word core.Word, module string, hand, host map[st
 			if err := agreeVariable(module, goName, hand[n], ty, hres); err != nil {
 				extra = append(extra, err)
 			}
+		} else if v, ok := manifestConsts()[module+"."+goName]; ok {
+			// A CONSTANT the survey did not generate (a typed one, time.April):
+			// its manifest line gives its value, `const April = 4`
+			variable[n] = true
+			if err := agreeConstant(module, goName, hand[n], v); err != nil {
+				extra = append(extra, err)
+			}
 		}
 	}
 	var out []error
@@ -2435,6 +2451,59 @@ func agreeVariable(module, name string, h emit.Prim, goType string, hres func(st
 		return fmt.Errorf("%s is a package variable of type %s, and is declared %s", name, want, hres(resultsOf(h)[0]))
 	}
 	return nil
+}
+
+// agreeConstant checks a hand constant against the manifest's value: no
+// arguments, its template naming the constant (a conversion around it allowed,
+// `int(time.April)`), and its set the one point the manifest gives.
+func agreeConstant(module, name string, h emit.Prim, value string) error {
+	pkg := strings.TrimPrefix(module, "go/")
+	base := pkg
+	if i := strings.LastIndex(pkg, "/"); i >= 0 {
+		base = pkg[i+1:]
+	}
+	if len(h.Args) != 0 || !strings.Contains(h.Form, base+"."+name) {
+		return fmt.Errorf("%s is a constant, and its declaration is not a read of %s.%s", name, base, name)
+	}
+	if PlantVariableAnyForm {
+		return nil
+	}
+	lo, hi, ok := core.IntRangeBig(h.Result)
+	if !ok || lo.Cmp(hi) != 0 || lo.String() != value {
+		return fmt.Errorf("%s is the constant %s, and is declared %s", name, value, h.Result)
+	}
+	return nil
+}
+
+var (
+	manifestConstOnce sync.Once
+	manifestConst     map[string]string
+)
+
+// manifestConsts reads `pkg P, const NAME = VALUE` lines whose value is an
+// integer, keyed "go/P.NAME".
+func manifestConsts() map[string]string {
+	manifestConstOnce.Do(func() {
+		manifestConst = map[string]string{}
+		out, err := exec.Command("go", "env", "GOROOT").Output()
+		if err != nil {
+			return
+		}
+		files, _ := filepath.Glob(filepath.Join(strings.TrimSpace(string(out)), "api", "go1*.txt"))
+		re := regexp.MustCompile(`^pkg ([^, ]+), const (\w+) = (-?\d+)( #\d+)?$`)
+		for _, f := range files {
+			b, err := os.ReadFile(f)
+			if err != nil {
+				continue
+			}
+			for _, line := range strings.Split(string(b), "\n") {
+				if m := re.FindStringSubmatch(strings.TrimSpace(line)); m != nil {
+					manifestConst["go/"+m[1]+"."+m[2]] = m[3]
+				}
+			}
+		}
+	})
+	return manifestConst
 }
 
 // PlantVariableAnyForm accepts any template, purity and type for a variable.
@@ -2877,7 +2946,8 @@ func agreeOne(word core.Word, name string, h, g emit.Prim, hres, gres func(strin
 		return fmt.Errorf("%s returns %d value(s) by hand and %d on the host", name, len(hr), len(gr))
 	}
 	for i := range hr {
-		if !sameOrBuffer(hres(hr[i]), gres(gr[i])) && !rangeWithin(word, hres(hr[i]), gres(gr[i])) {
+		if !sameOrBuffer(hres(hr[i]), gres(gr[i])) && !rangeWithin(word, hres(hr[i]), gres(gr[i])) &&
+			!underlyingResult(word, hostTg, h, hres(hr[i]), gr[i]) {
 			return fmt.Errorf("%s: result %d is %q by hand, which is not the host's %q or a range inside it",
 				name, i+1, hr[i], gr[i])
 		}
@@ -2885,6 +2955,14 @@ func agreeOne(word core.Word, name string, h, g emit.Prim, hres, gres func(strin
 	callee := g.Form
 	if i := strings.Index(callee, "("); i >= 0 {
 		callee = callee[:i+1]
+	}
+	// A RECEIVER OF A NAMED INTEGER TYPE taken as its integer is converted
+	// into the type before the call, `time.Duration(%s).Hours()`: the same
+	// representation at the receiver as at an argument (underlyingWithin).
+	if strings.HasPrefix(callee, "%s.") && len(g.Args) > 0 && len(h.Args) > 0 && underlyingWithin(word, hostTg, h, 0, g.Args[0], hres) {
+		if spelled := hostTg.Types[g.Args[0]]; spelled != "" {
+			callee = spelled + "(%s)." + strings.TrimPrefix(callee, "%s.")
+		}
 	}
 	if callee == "" || !strings.Contains(h.Form, callee) {
 		return fmt.Errorf("%s: the template %q does not call the host's %s", name, h.Form, callee)
@@ -2900,6 +2978,36 @@ func agreeOne(word core.Word, name string, h, g emit.Prim, hres, gres func(strin
 	}
 	return nil
 }
+
+// underlyingResult is underlyingWithin at a result: the host returns a NAMED
+// integer type T (time.Duration, time.Month), and the hand file takes the value
+// as an integer of a range inside T's set, converting it in the template,
+// `int64(…)` or `int(…)`. A host integer type is a representation of its set,
+// at a boundary and inside alike (hosttype-2026-11-27), so the conversion is
+// the identity on the value; the template must convert, which it shows by
+// writing one of Go's integer types applied.
+func underlyingResult(word core.Word, hostTg *emit.Target, h emit.Prim, hand, host string) bool {
+	if hostTg == nil || PlantUnderlyingResultAny {
+		return PlantUnderlyingResultAny
+	}
+	u, ok := hostTg.Underlying[host]
+	if !ok || !rangeWithin(word, hand, u) {
+		return false
+	}
+	if h.Kind == "stmt" {
+		return true // a statement's value is its argument, the program's own integer
+	}
+	for _, conv := range []string{"int(", "int64(", "int32(", "uint32(", "uint64("} {
+		if strings.Contains(h.Form, conv) {
+			return true
+		}
+	}
+	return false
+}
+
+// PlantUnderlyingResultAny accepts any result where the host returns a named
+// integer type, so time's planted mistake (Month returning a string) passes.
+var PlantUnderlyingResultAny bool
 
 // underlyingWithin is the fourth justified difference: the host's parameter is
 // a NAMED integer type T — Go's `type FileMode uint32` — and the hand file takes

@@ -1,0 +1,54 @@
+// ACCEPTANCE: time, declared BY HAND (targets/go/time.oro), on fixed instants
+// only: the clock is read once, and only to print that it moves forward.
+//
+// Each section is a LAW (time.oro's header), and the host is the oracle: the
+// expected output is timeReference in golib_test.go.
+//
+//   group     a Duration is an integer of nanoseconds: the units, Truncate and
+//             Round to a multiple, Abs saturating at −2⁶³, the quotients
+//   torsor    Sub(Add(t, d), t) = d, Add(Add(t, a), b) = Add(t, a + b), the order
+//   calendar  Date normalizes (October 32 is November 1), the fields' ranges
+//   unix      Unix(t.Unix(), 0) = t at second precision, UnixMilli's inverse
+//   parse     Parse(L, Format(t, L)) = t; a bad value is an error
+//   zone      In a fixed zone the instant is Equal and the presentation not
+use go
+use go/time
+use go/time/Time as tm
+use go/time/Duration as dur
+use go/time/Month as mon
+use go/time/Weekday as wd
+use go/fmt
+use result
+
+fn show(r) { case r { result.'ok(t) -> fmt.Println("ok", tm.Format(t, time.RFC3339Nano())); result.'err(e) -> fmt.Println("err") } }
+
+export fn main() {
+    d = 90 * time.Minute + 30 * time.Second + 5 * time.Millisecond
+    fmt.Println(d, dur.String(d), dur.Seconds(d), dur.Minutes(d), dur.Hours(d))
+    fmt.Println(dur.Milliseconds(d), dur.Microseconds(d), dur.Nanoseconds(d))
+    fmt.Println(dur.Truncate(d, time.Minute), dur.Round(d, time.Minute), dur.Round(d, time.Hour), dur.Truncate(d, 0))
+    fmt.Println(dur.Abs(-d), dur.Abs(-9223372036854775807 - 1), dur.Round(9223372036854775807, 3 * time.Second))
+    t = time.Date(2026, 10, 32, 25, 61, 59, 999999999, time.UTC())
+    (y, m, day) = tm.Date(t)
+    (h, mi, s) = tm.Clock(t)
+    fmt.Println(y, m, day, h, mi, s, tm.Nanosecond(t), mon.String(m), wd.String(tm.Weekday(t)), tm.YearDay(t))
+    (iy, iw) = tm.ISOWeek(t)
+    fmt.Println(iy, iw, tm.Year(t), tm.Month(t), tm.Day(t), tm.Hour(t), tm.Minute(t), tm.Second(t), tm.Weekday(t))
+    u = tm.Add(t, d)
+    fmt.Println(tm.Sub(u, t) == d, tm.Equal(tm.Add(tm.Add(t, d), d), tm.Add(t, d + d)), tm.Before(t, u), tm.After(t, u), tm.Compare(u, t))
+    fmt.Println(tm.Sub(time.Date(1, 1, 1, 0, 0, 0, 0, time.UTC()), time.Date(2262, 1, 1, 0, 0, 0, 0, time.UTC())))
+    fmt.Println(tm.Format(tm.AddDate(t, 0, 1, 31), time.DateOnly()), tm.Format(tm.Truncate(t, time.Hour), time.TimeOnly()), tm.Format(tm.Round(t, time.Second), time.RFC3339()))
+    e = time.Unix(tm.Unix(t), 0)
+    fmt.Println(tm.Equal(e, tm.Truncate(t, time.Second)), tm.UnixMilli(time.UnixMilli(1700000000123)), tm.UnixMicro(time.UnixMicro(-5)), tm.UnixNano(time.Unix(1, 2)))
+    l = time.RFC3339Nano()
+    show(time.Parse(l, tm.Format(t, l)))
+    fmt.Println(case time.Parse(l, tm.Format(t, l)) { result.'ok(p) -> tm.Equal(p, t); result.'err(x) -> false })
+    show(time.Parse(time.DateOnly(), "2026-02-30"))
+    case time.ParseDuration("1h2m3.5s") { result.'ok(p) -> fmt.Println(p, dur.String(p)); result.'err(x) -> fmt.Println("err") }
+    case time.ParseDuration("forever") { result.'ok(p) -> fmt.Println(p); result.'err(x) -> fmt.Println("err") }
+    z = time.FixedZone("UTC+3", 3 * 3600)
+    tz = tm.In(t, z)
+    (zn, zo) = tm.Zone(tz)
+    fmt.Println(tm.Equal(tz, t), tm.Hour(tz) == tm.Hour(t), zn, zo, tm.Format(tz, time.RFC1123Z()))
+    fmt.Println(tm.IsZero(time.Unix(0, 0)), tm.IsZero(time.Date(1, 1, 1, 0, 0, 0, 0, time.UTC())))
+}

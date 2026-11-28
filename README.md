@@ -157,10 +157,11 @@ each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
 2. **The Go standard library, package by package**: each package's mathematics written first, its
    declarations by hand from Go's source, checked against Go itself, and a program per package
    whose output is compared with the same calls written in Go. Done the first night (2026-11-28,
-   [golib](gauntlet/results/golib-2026-11-28.md) and the six results after it): path,
-   path/filepath, hash and its checksums, unicode/utf16, the base-N encodings, byte orders,
-   unicode, bytes, strings, io, bufio and os: the coverage tool now reads 30 packages, 956 of their
-   1,125 names declared, where it read 10 packages and 314 of 590.
+   [golib](gauntlet/results/golib-2026-11-28.md) and the seventeen results after it): paths,
+   checksums and digests, the text encodings, unicode, bytes and strings, io, bufio, os and io/fs,
+   time, regexp, sort and random numbers, csv, url, json's byte level, mime, math, the
+   compressors and log. The coverage tool now reads 60 packages, 1,594 of their 1,936 names
+   declared, where it read 10 packages and 314 of 590.
 3. Seven questions the library raised that need a decision, for hamza (the assessment's §4).
 4. Then the earlier plan's item 7 and the plan in force's items 5 and 6, and why a platform's own
    operation is faster than ours.

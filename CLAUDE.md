@@ -111,10 +111,17 @@ and any accept it needs; 2. **the Go library, continued by golib's method**
 ([golib](gauntlet/results/golib-2026-11-28.md): the algebra first, the declarations by hand, the
 check against the survey and the manifest, a program whose sections are the laws against
 hand-written Go), package by package (time, math, sort and container, regexp, the digests,
-encoding/csv and json, net/url, html, mime, text/tabwriter, …); done so far, 2026-11-28: path,
-path/filepath, hash and its four checksums, unicode/utf16, encoding/base64, base32, ascii85,
-binary's byte orders, unicode, bytes, strings, io, bufio and os, the coverage tool's packages 10 →
-30 and its names 314 of 590 → 956 of 1,125 declared; a host library's program uses the host's operations (`go.==`), never a language
+encoding/csv and json, net/url, html, mime, text/tabwriter, …); done, 2026-11-28 (the golib
+results): path, path/filepath, hash and its checksums, unicode/utf16, the base-N encodings, binary's
+byte orders, unicode, bytes, strings, io, bufio, os, time, regexp, html, the crypto digests and
+subtle, maphash, sort, math/rand/v2, encoding/csv, text/tabwriter, errors' Join, net/url, io/fs,
+encoding/json's byte-level half, mime, math, the compressors and log: the coverage tool's packages
+10 → 60 and its names 314 of 590 → 1,594 of 1,936 declared; owed from them, besides §4's: the Go
+printer's untyped constant past the word, a bare name in an axiom unqualified, the view check of a
+statement's receiver result, a host's table of tables read twice over, a host constant's value for
+the refinement layer, the spread check of a variadic method and of a module mixing variadics, the
+survey qualifying types by path; and fixed on the way: a host's product cut to its first component
+(a wrong answer) and a callback's claim unchecked at a call of several results; a host library's program uses the host's operations (`go.==`), never a language
 change in passing; 3. **hamza's answers to the assessment's §4**, seven decisions the library met
 (an iter.Seq, a host function as a value, a callback returning a host error, a precondition on a
 table's elements, a host map keyed by strings, reflection, a borrow a later call ends); 4. the 11-26
@@ -844,12 +851,14 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   an upper bound; the old model's 32.0% counted UTF-16 strings); `go run gauntlet/stdlib/coverage.go` gives the declared
   share of the Go packages with a file ([gocoverage-2026-10-06](gauntlet/results/gocoverage-2026-10-06.md)).
   **Supported** (declared by hand, checked against the host, exercised by a program, ADR 0022):
-  `unicode/utf8`, `unicode/utf16`, `encoding/hex`, `encoding/base64`, `base32`, `ascii85`,
-  `strconv`, `math/bits`, `path`, `hash` and `hash/crc32`, `crc64`, `adler32`, `fnv` whole; `bytes`,
-  `strings`, `io`, `os`, `path/filepath`, `bufio`, `unicode` and `encoding/binary` but their set-aside
-  names (assessment-2026-11-28 §4); **partial and checked**: `fmt`, `errors`, `io/fs`, `time`. A
-  package variable is checked against Go's manifest (golib-tables-2026-11-28); 956 of the coverage
-  tool's 1,125 names, 85.0%; Win32 by header, 81 declarations in 18
+  whole or but their set-aside names (assessment-2026-11-28 §4, each golib result's "not declared"):
+  `unicode/utf8`, `unicode/utf16`, `unicode`, `encoding/hex`, `base64`, `base32`, `ascii85`,
+  `binary`, `csv`, `strconv`, `math`, `math/bits`, `math/rand/v2`, `path`, `path/filepath`, `hash`
+  and its checksums, `hash/maphash`, the crypto digests, `crypto/subtle`, `bytes`, `strings`, `io`,
+  `io/fs`, `os`, `bufio`, `time`, `regexp`, `html`, `sort`, `text/tabwriter`, `net/url`, `mime`,
+  the five compressors, `log`; **partial and checked**: `fmt`, `errors`, `encoding/json`'s byte
+  level. A package variable and a constant are checked against Go's manifest
+  (golib-tables, golib-time); 1,594 of the coverage tool's 1,936 names in 60 packages, 82.3%; Win32 by header, 81 declarations in 18
   headers checked against their prototypes, 8 exempt (ADR 0126, `TestWin32DeclarationsAreTheirPrototypes`,
   2026-11-24). The portable `os` (`lib/os.oro`) runs
   on Go, JavaScript and Java with one output.

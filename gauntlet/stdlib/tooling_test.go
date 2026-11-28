@@ -762,6 +762,7 @@ func acceptance() map[string]accept {
 		"sort-rand":     {host: "go", target: "go", layer: "tg", flags: checked, want: sortRandReference()},
 		"records":       {host: "go", target: "go", layer: "tg", flags: checked, want: recordsReference()},
 		"url":           {host: "go", target: "go", layer: "tg", flags: checked, want: urlReference()},
+		"io-fs":         {host: "go", target: "go", layer: "tg", flags: checked, want: fsReference()},
 		// encoding/binary's varint half: a prefix-free code over U and the
 		// zig-zag bijection, with a reader from the generated strings file.
 		"encoding-binary": {host: "go", target: "go", layer: "tg", flags: checked, want: binaryReference(),
@@ -1578,8 +1579,24 @@ var handDeclared = []handEntry{
 	// PROGRAM FIRST (examples/os/du.oro): a directory walk's io/fs and path/filepath.
 	// DirEntry and FileInfo are interfaces, checked against the manifest; FileMode's
 	// methods against the survey; Join is a spread, checked as one.
-	{"go", "targets/go", "io/fs.oro", []string{"go/io/fs/FileMode"}, fsMistakes, true, nil,
-		[]string{"go/io/fs/DirEntry", "go/io/fs/FileInfo"}, nil},
+	{"go", "targets/go", "io/fs.oro", []string{"go/io/fs/FileMode", "go/io/fs", "go/io/fs/PathError"}, fsMistakes, true, map[string]string{
+		"go/io/fs.ModeDir":        "a FileMode constant the survey does not generate (an fs type), held as its integer",
+		"go/io/fs.ModeAppend":     "a FileMode constant the survey does not generate (an fs type), held as its integer",
+		"go/io/fs.ModeExclusive":  "a FileMode constant the survey does not generate (an fs type), held as its integer",
+		"go/io/fs.ModeTemporary":  "a FileMode constant the survey does not generate (an fs type), held as its integer",
+		"go/io/fs.ModeSymlink":    "a FileMode constant the survey does not generate (an fs type), held as its integer",
+		"go/io/fs.ModeDevice":     "a FileMode constant the survey does not generate (an fs type), held as its integer",
+		"go/io/fs.ModeNamedPipe":  "a FileMode constant the survey does not generate (an fs type), held as its integer",
+		"go/io/fs.ModeSocket":     "a FileMode constant the survey does not generate (an fs type), held as its integer",
+		"go/io/fs.ModeSetuid":     "a FileMode constant the survey does not generate (an fs type), held as its integer",
+		"go/io/fs.ModeSetgid":     "a FileMode constant the survey does not generate (an fs type), held as its integer",
+		"go/io/fs.ModeCharDevice": "a FileMode constant the survey does not generate (an fs type), held as its integer",
+		"go/io/fs.ModeSticky":     "a FileMode constant the survey does not generate (an fs type), held as its integer",
+		"go/io/fs.ModeIrregular":  "a FileMode constant the survey does not generate (an fs type), held as its integer",
+		"go/io/fs.ModeType":       "a FileMode constant the survey does not generate (an fs type), held as its integer",
+		"go/io/fs.ModePerm":       "a FileMode constant the survey does not generate (an fs type), held as its integer",
+	},
+		[]string{"go/io/fs/DirEntry", "go/io/fs/FileInfo", "go/io/fs/FS", "go/io/fs/File"}, nil},
 	{"go", "targets/go", "path/filepath.oro", []string{"go/path/filepath"}, filepathMistakes, true, map[string]string{
 		"go/path/filepath.ErrBadPattern": "a package VARIABLE; the survey generates functions, methods and constants",
 		"go/path/filepath.SkipDir":       "a package VARIABLE; the survey generates functions, methods and constants",

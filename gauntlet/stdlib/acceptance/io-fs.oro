@@ -1,0 +1,73 @@
+// ACCEPTANCE: io/fs's file systems, declared BY HAND (targets/go/io/fs.oro),
+// over os.DirFS on a fresh temporary tree, printing only names and counts.
+//
+// Each section is a LAW (fs.oro's header), and the host is the oracle: the
+// expected output is fsReference in golib_test.go.
+//
+//   valid    ValidPath is χ of the valid paths
+//   read     ReadFile and ReadDir, sorted by name; a missing name's error
+//   sub      Sub re-roots the FS: Sub(Sub(f, a), b) reads as Sub(f, a/b)
+//   glob     the paths Match accepts, sorted, and ErrBadPattern
+//   mode     Type and Perm split a mode; a copied tree reads alike
+use go
+use go/os
+use go/io/fs
+use go/io/fs/FileInfo as fi
+use go/io/fs/DirEntry as de
+use go/io/fs/FileMode as fm
+use go/path/filepath as fp
+use go/io/fs/FS as fsys
+use go/io/fs/File as file
+use go/io
+use go/fmt
+use result
+
+fn names(es) { loop i = 0 { i >= len(es) -> 0; else -> { fmt.Println(de.Name(es[i]), de.IsDir(es[i])); again(i + 1) } } }
+
+fn body(dir) {
+    ignore(os.MkdirAll(fp.Join(dir, "a", "b"), 493))
+    ignore(os.WriteFile(fp.Join(dir, "a", "b", "c.txt"), utf8_encode("deep"), 420))
+    ignore(os.WriteFile(fp.Join(dir, "a", "z.txt"), utf8_encode("zz"), 420))
+    ignore(os.WriteFile(fp.Join(dir, "a", "m.go"), utf8_encode("m"), 420))
+    f = os.DirFS(dir)
+    case fs.ReadFile(f, "a/b/c.txt") { result.'ok(b) -> fmt.Println(go.string_of_bytes(b)); result.'err(e) -> fmt.Println(e) }
+    case fs.ReadFile(f, "a/missing") { result.'ok(b) -> fmt.Println("found"); result.'err(e) -> fmt.Println("missing", os.IsNotExist(e)) }
+    case fs.ReadDir(f, "a") { result.'ok(es) -> { fmt.Println(len(es)); ignore(names(es)) }; result.'err(e) -> fmt.Println(e) }
+    case fs.Sub(f, "a") {
+        result.'ok(sa) -> {
+            case fs.Sub(sa, "b") {
+                result.'ok(sab) -> case fs.ReadFile(sab, "c.txt") { result.'ok(b) -> fmt.Println("sub", go.string_of_bytes(b)); result.'err(e) -> fmt.Println(e) }
+                result.'err(e) -> fmt.Println(e)
+            }
+            case fs.Glob(sa, "*.txt") { result.'ok(m) -> fmt.Println(m); result.'err(e) -> fmt.Println(e) }
+        }
+        result.'err(e) -> fmt.Println(e)
+    }
+    case fs.Glob(f, "[") { result.'ok(m) -> fmt.Println(m); result.'err(e) -> fmt.Println("err", e) }
+    case fs.Stat(f, "a/b") {
+        result.'ok(i) -> fmt.Println(fi.Name(i), fi.IsDir(i), fm.IsDir(fm.Type(fi.Mode(i))), fm.IsDir(fm.Perm(fi.Mode(i))))
+        result.'err(e) -> fmt.Println(e)
+    }
+    case fsys.Open(f, "a/z.txt") {
+        result.'ok(h) -> {
+            (all, e) = io.ReadAll(h)
+            ignore(e)
+            case file.Stat(h) { result.'ok(i) -> fmt.Println(go.string_of_bytes(all), fi.Size(i)); result.'err(x) -> fmt.Println(x) }
+            ignore(file.Close(h))
+        }
+        result.'err(e) -> fmt.Println(e)
+    }
+    copy = fp.Join(dir, "copy")
+    case os.CopyFS(copy, os.DirFS(fp.Join(dir, "a"))) {
+        result.'ok(u) -> case fs.ReadFile(os.DirFS(copy), "b/c.txt") { result.'ok(b) -> fmt.Println("copied", go.string_of_bytes(b)); result.'err(e) -> fmt.Println(e) }
+        result.'err(e) -> fmt.Println(e)
+    }
+}
+
+export fn main() {
+    fmt.Println(fs.ValidPath("a/b"), fs.ValidPath("."), fs.ValidPath("/a"), fs.ValidPath("a/../b"), fs.ValidPath("a/"), fs.ValidPath(""))
+    case os.MkdirTemp("", "oro-fs-") {
+        result.'ok(dir) -> { body(dir); ignore(os.RemoveAll(dir)) }
+        result.'err(e) -> fmt.Println(e)
+    }
+}

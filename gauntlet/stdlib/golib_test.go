@@ -26,6 +26,7 @@ import (
 	"hash/maphash"
 	"html"
 	"io"
+	"io/fs"
 	"math"
 	"math/bits"
 	"math/rand/v2"
@@ -1214,5 +1215,66 @@ func urlReference() []string {
 		pw, has := url.UserPassword("ann", "secret").Password()
 		pw2, has2 := url.User("bob").Password()
 		p(url.User("bob").Username(), pw, has, pw2, has2, url.UserPassword("a b", "c").String())
+	})
+}
+
+// fsReference is acceptance/io-fs.oro's expected output.
+func fsReference() []string {
+	return lines(func(p func(a ...any)) {
+		p(fs.ValidPath("a/b"), fs.ValidPath("."), fs.ValidPath("/a"), fs.ValidPath("a/../b"), fs.ValidPath("a/"), fs.ValidPath(""))
+		dir, err := os.MkdirTemp("", "oro-fs-")
+		if err != nil {
+			p(err)
+			return
+		}
+		defer os.RemoveAll(dir)
+		os.MkdirAll(filepath.Join(dir, "a", "b"), 493)
+		os.WriteFile(filepath.Join(dir, "a", "b", "c.txt"), []byte("deep"), 420)
+		os.WriteFile(filepath.Join(dir, "a", "z.txt"), []byte("zz"), 420)
+		os.WriteFile(filepath.Join(dir, "a", "m.go"), []byte("m"), 420)
+		f := os.DirFS(dir)
+		if b, err := fs.ReadFile(f, "a/b/c.txt"); err == nil {
+			p(string(b))
+		}
+		if _, err := fs.ReadFile(f, "a/missing"); err != nil {
+			p("missing", os.IsNotExist(err))
+		}
+		if es, err := fs.ReadDir(f, "a"); err == nil {
+			p(len(es))
+			for _, e := range es {
+				p(e.Name(), e.IsDir())
+			}
+		}
+		if sa, err := fs.Sub(f, "a"); err == nil {
+			if sab, err := fs.Sub(sa, "b"); err == nil {
+				if b, err := fs.ReadFile(sab, "c.txt"); err == nil {
+					p("sub", string(b))
+				}
+			}
+			if m, err := fs.Glob(sa, "*.txt"); err == nil {
+				p(m)
+			}
+		}
+		if _, err := fs.Glob(f, "["); err != nil {
+			p("err", err)
+		}
+		if i, err := fs.Stat(f, "a/b"); err == nil {
+			p(i.Name(), i.IsDir(), i.Mode().Type().IsDir(), i.Mode().Perm().IsDir())
+		}
+		if h, err := f.Open("a/z.txt"); err == nil {
+			all, _ := io.ReadAll(h)
+			if i, err := h.Stat(); err == nil {
+				p(string(all), i.Size())
+			}
+			h.Close()
+		}
+		cp := filepath.Join(dir, "copy")
+		if err := os.CopyFS(cp, os.DirFS(filepath.Join(dir, "a"))); err == nil {
+			if b, err := fs.ReadFile(os.DirFS(cp), "b/c.txt"); err == nil {
+				p("copied", string(b))
+			}
+		} else {
+			p(err)
+		}
 	})
 }

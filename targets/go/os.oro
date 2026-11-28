@@ -72,7 +72,6 @@
 //     struct; os/exec is the portable form;
 //   - NewFile and File.Fd (uintptr, a raw handle, cause F), File.SyscallConn
 //     (syscall);
-//   - DirFS, CopyFS, Root.FS: io/fs's FS, with that package;
 //   - ProcessState's Sys and SysUsage (interface{}, the platform's, cause D), and
 //     SystemTime and UserTime (time.Duration), with time;
 //   - Process.WithHandle: a callback receiving a raw handle.
@@ -220,6 +219,12 @@ module go/os {
     fn UserConfigDir() (result.result(bytestring, error)) { host expr "os.UserConfigDir()" import "os" }
     // A ROOT: names resolved inside the directory, never escaping it.
     fn OpenRoot(name ∈ bytestring) (result.result(Root, error)) { host expr "os.OpenRoot(${name})" import "os" }
+    // The directory as an FS (io/fs.oro), names resolved below it.
+    fn DirFS(dir ∈ bytestring) (`go/io/fs`.FS) pure { host expr "os.DirFS(${dir})" import "os" }
+    // Every file of fsys copied below dir, which must not hold them already.
+    fn CopyFS(dir ∈ bytestring, fsys ∈ `go/io/fs`.FS) (result.result((), error)) {
+        host expr "os.CopyFS(${dir}, ${fsys})" import "os"
+    }
     fn OpenInRoot(dir ∈ bytestring, name ∈ bytestring) (result.result(File, error)) {
         host expr "os.OpenInRoot(${dir}, ${name})" import "os"
     }
@@ -448,6 +453,7 @@ module go/os {
     module Root {
         use result
         fn Name(self ∈ Root) (bytestring) pure { host expr "${self}.Name()" import "os" }
+        fn FS(self ∈ Root) (`go/io/fs`.FS) pure { host expr "${self}.FS()" import "os" }
         fn Close(self ∈ Root) (result.result((), error)) { host expr "${self}.Close()" import "os" }
         fn Open(self ∈ Root, name ∈ bytestring) (result.result(File, error)) { host expr "${self}.Open(${name})" import "os" }
         fn Create(self ∈ Root, name ∈ bytestring) (result.result(File, error)) { host expr "${self}.Create(${name})" import "os" }

@@ -32,19 +32,108 @@
 //
 // FileInfo.ModTime is an instant, `go/time`.Time (time.oro).
 //
-// WHAT IS NOT DECLARED, named rather than hidden: FileInfo.Sys (any), DirEntry.Type
-// and FileMode's other methods (Type, Perm), the FS interfaces and their functions (ReadFile,
-// ReadDir, Stat, Sub, Glob, WalkDir, which takes a callback: tiers 1 and 2), the
-// mode constants (bit arithmetic), and the errors (ErrNotExist and its kin).
+// THE FILE SYSTEMS (golib-2026-11-28). An FS is a partial function from the
+// VALID PATHS to files: a valid path is a slash-separated word of non-empty
+// elements, none "." or "..", no leading or trailing slash, or "." alone, the
+// root (ValidPath is χ of that set). Open is the FS's one operation; every
+// other is derived from it, or the FS's own where it implements the
+// interface (ReadFileFS, ReadDirFS, StatFS, GlobFS, SubFS, ReadLinkFS):
+// - READFILE(fsys, p) is the file's bytes, a sum; READDIR the directory's
+//   entries sorted by name, a sum; STAT and LSTAT the metadata (Lstat not
+//   following a link), READLINK a link's target;
+// - SUB(fsys, dir) is the FS restricted to dir's subtree and re-rooted there,
+//   Sub(Sub(f, a), b) = Sub(f, a/b): an action of paths on file systems;
+// - GLOB is the set of paths Match accepts, sorted, its one error ErrBadPattern.
+// FILEMODE.TYPE is the mode's type bits, Perm its nine permission bits, so
+// Type | Perm is the mode without its other bits. FORMATFILEINFO and
+// FORMATDIRENTRY render as `ls -l` would.
+//
+// WHAT IS NOT DECLARED, named rather than hidden: FileInfo.Sys (any); WalkDir,
+// whose callback returns a host error the program must construct (filepath's
+// reason); the FS interfaces' methods for a program-made FS (the host calls
+// the program's Open: cause B); the mode constants, which os.oro declares as
+// integers; File and its kin.
 module go/io/fs {
     set DirEntry = host "fs.DirEntry"
     set FileInfo = host "fs.FileInfo"
     set FileMode = host "fs.FileMode"
+    set FS = host "fs.FS"
+    set PathError = host "*fs.PathError"
+    set File = host "fs.File"
+    use result
+    // The mode's bits, each 2^k, held as integers of [0, 2^32) (os.oro's).
+    ModeDir ∈ set { 2147483648 } = host "uint32(fs.ModeDir)" import "io/fs"
+    ModeAppend ∈ set { 1073741824 } = host "uint32(fs.ModeAppend)" import "io/fs"
+    ModeExclusive ∈ set { 536870912 } = host "uint32(fs.ModeExclusive)" import "io/fs"
+    ModeTemporary ∈ set { 268435456 } = host "uint32(fs.ModeTemporary)" import "io/fs"
+    ModeSymlink ∈ set { 134217728 } = host "uint32(fs.ModeSymlink)" import "io/fs"
+    ModeDevice ∈ set { 67108864 } = host "uint32(fs.ModeDevice)" import "io/fs"
+    ModeNamedPipe ∈ set { 33554432 } = host "uint32(fs.ModeNamedPipe)" import "io/fs"
+    ModeSocket ∈ set { 16777216 } = host "uint32(fs.ModeSocket)" import "io/fs"
+    ModeSetuid ∈ set { 8388608 } = host "uint32(fs.ModeSetuid)" import "io/fs"
+    ModeSetgid ∈ set { 4194304 } = host "uint32(fs.ModeSetgid)" import "io/fs"
+    ModeCharDevice ∈ set { 2097152 } = host "uint32(fs.ModeCharDevice)" import "io/fs"
+    ModeSticky ∈ set { 1048576 } = host "uint32(fs.ModeSticky)" import "io/fs"
+    ModeIrregular ∈ set { 524288 } = host "uint32(fs.ModeIrregular)" import "io/fs"
+    ModeType ∈ set { 2401763328 } = host "uint32(fs.ModeType)" import "io/fs"
+    ModePerm ∈ set { 511 } = host "uint32(fs.ModePerm)" import "io/fs"
+
+    fn ErrInvalid() (error) pure { host expr "fs.ErrInvalid" import "io/fs" }
+    fn ErrPermission() (error) pure { host expr "fs.ErrPermission" import "io/fs" }
+    fn ErrExist() (error) pure { host expr "fs.ErrExist" import "io/fs" }
+    fn ErrNotExist() (error) pure { host expr "fs.ErrNotExist" import "io/fs" }
+    fn ErrClosed() (error) pure { host expr "fs.ErrClosed" import "io/fs" }
+    fn SkipDir() (error) pure { host expr "fs.SkipDir" import "io/fs" }
+    fn SkipAll() (error) pure { host expr "fs.SkipAll" import "io/fs" }
+
+    fn ValidPath(name ∈ bytestring) (Bool) pure { host expr "fs.ValidPath(${name})" import "io/fs" }
+    fn ReadFile(fsys ∈ FS, name ∈ bytestring) (result.result(Array(0..255), error)) {
+        host expr "fs.ReadFile(${fsys}, ${name})" import "io/fs"
+    }
+    fn ReadDir(fsys ∈ FS, name ∈ bytestring) (result.result(Array(DirEntry), error)) {
+        host expr "fs.ReadDir(${fsys}, ${name})" import "io/fs"
+    }
+    fn Stat(fsys ∈ FS, name ∈ bytestring) (result.result(FileInfo, error)) { host expr "fs.Stat(${fsys}, ${name})" import "io/fs" }
+    fn Lstat(fsys ∈ FS, name ∈ bytestring) (result.result(FileInfo, error)) { host expr "fs.Lstat(${fsys}, ${name})" import "io/fs" }
+    fn ReadLink(fsys ∈ FS, name ∈ bytestring) (result.result(bytestring, error)) {
+        host expr "fs.ReadLink(${fsys}, ${name})" import "io/fs"
+    }
+    fn Sub(fsys ∈ FS, dir ∈ bytestring) (result.result(FS, error)) { host expr "fs.Sub(${fsys}, ${dir})" import "io/fs" }
+    fn Glob(fsys ∈ FS, pattern ∈ bytestring) (result.result(Array(bytestring), error)) {
+        host expr "fs.Glob(${fsys}, ${pattern})" import "io/fs"
+    }
+    fn FileInfoToDirEntry(info ∈ FileInfo) (DirEntry) pure { host expr "fs.FileInfoToDirEntry(${info})" import "io/fs" }
+    fn FormatFileInfo(info ∈ FileInfo) (bytestring) pure { host expr "fs.FormatFileInfo(${info})" import "io/fs" }
+    fn FormatDirEntry(dir ∈ DirEntry) (bytestring) pure { host expr "fs.FormatDirEntry(${dir})" import "io/fs" }
+
+    // An FS's one operation, and the File it gives: io's Reader with Stat and
+    // Close (a host's FS, os.DirFS; a program-made one is cause B).
+    module FS {
+        use result
+        fn Open(self ∈ FS, name ∈ bytestring) (result.result(File, error)) { host expr "${self}.Open(${name})" }
+    }
+    module File {
+        use result
+        fn Read(self ∈ File, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.result((), error))
+                ensure n <= len(p') && len(p') == len(p) {
+            host expr "${self}.Read(${p})"
+        }
+        fn Stat(self ∈ File) (result.result(FileInfo, error)) { host expr "${self}.Stat()" }
+        fn Close(self ∈ File) (result.result((), error)) { host expr "${self}.Close()" }
+    }
+    axiom File ⊆ `go/io`.Reader ∩ `go/io`.Closer
+
+    module PathError {
+        fn Error(self ∈ PathError) (bytestring) pure { host expr "${self}.Error()" import "io/fs" }
+        fn Timeout(self ∈ PathError) (Bool) pure { host expr "${self}.Timeout()" import "io/fs" }
+        fn Unwrap(self ∈ PathError) (error) pure { host expr "${self}.Unwrap()" import "io/fs" }
+    }
 
     module DirEntry {
         use result
         fn Name(self ∈ DirEntry) (bytestring) pure { host expr "${self}.Name()" }
         fn IsDir(self ∈ DirEntry) (Bool) pure { host expr "${self}.IsDir()" }
+        fn Type(self ∈ DirEntry) (FileMode) pure { host expr "${self}.Type()" }
         // A SUM: the metadata, or the error of a node gone since the directory read.
         fn Info(self ∈ DirEntry) (result.result(FileInfo, error)) { host expr "${self}.Info()" }
     }
@@ -61,5 +150,7 @@ module go/io/fs {
         fn IsDir(self ∈ FileMode) (Bool) pure { host expr "${self}.IsDir()" }
         fn IsRegular(self ∈ FileMode) (Bool) pure { host expr "${self}.IsRegular()" }
         fn String(self ∈ FileMode) (bytestring) pure { host expr "${self}.String()" }
+        fn Type(self ∈ FileMode) (FileMode) pure { host expr "${self}.Type()" }
+        fn Perm(self ∈ FileMode) (FileMode) pure { host expr "${self}.Perm()" }
     }
 }

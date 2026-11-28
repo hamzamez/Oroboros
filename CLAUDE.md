@@ -104,8 +104,22 @@ ADRs, [spec/state.md](docs/spec/state.md), and the current assessment. Measureme
 [gauntlet/results/](gauntlet/results/) are the authority: every design claim here not measured has been
 wrong about half the time.
 
-**The current assessment is [assessment-2026-11-26.md](docs/assessment-2026-11-26.md)**; read it before
-planning. **Its plan, §5** (set 2026-11-26, item 1 ~~done~~: ADR 0179,
+**The current assessment is [assessment-2026-11-28.md](docs/assessment-2026-11-28.md)**; read it before
+planning. **Its plan, §5** (set 2026-11-28, during hamza's night for the Go library: "what needs a
+choice or a decision or a wall set it aside, everything else add it"), in order: 1. the full check,
+and any accept it needs; 2. **the Go library, continued by golib's method**
+([golib](gauntlet/results/golib-2026-11-28.md): the algebra first, the declarations by hand, the
+check against the survey and the manifest, a program whose sections are the laws against
+hand-written Go), package by package (time, math, sort and container, regexp, the digests,
+encoding/csv and json, net/url, html, mime, text/tabwriter, …); done so far, 2026-11-28: path,
+path/filepath, hash and its four checksums, unicode/utf16, encoding/base64, base32, ascii85,
+binary's byte orders, unicode, bytes, strings, io, bufio and os, 754 → 956 of the coverage tool's
+1,125 names; a host library's program uses the host's operations (`go.==`), never a language
+change in passing; 3. **hamza's answers to the assessment's §4**, seven decisions the library met
+(an iter.Seq, a host function as a value, a callback returning a host error, a precondition on a
+table's elements, a host map keyed by strings, reflection, a borrow a later call ends); 4. the 11-26
+plan's item 7 and the plan in force's items 5 and 6; 5. item 8. **The plan before it**,
+assessment-2026-11-26 §5 (set 2026-11-26, item 1 ~~done~~: ADR 0179,
 [claimabove](gauntlet/results/claimabove-2026-11-26.md), every end of a result's set a claim,
 decided at the definition, the decision exact at every size, ℤ's bit operators folded, a product
 along a loop bounded (Theorem 3), a wrapped linear term refused; item 1′ ~~done~~ (hamza,
@@ -830,9 +844,12 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   an upper bound; the old model's 32.0% counted UTF-16 strings); `go run gauntlet/stdlib/coverage.go` gives the declared
   share of the Go packages with a file ([gocoverage-2026-10-06](gauntlet/results/gocoverage-2026-10-06.md)).
   **Supported** (declared by hand, checked against the host, exercised by a program, ADR 0022):
-  `unicode/utf8`, `encoding/hex`, `strconv`, `encoding/binary`'s varints, `math/bits`, `io`'s
-  interfaces; **partial and checked**: `os`, `strings`, `io`, `fmt`, `errors`, `io/fs`,
-  `path/filepath`, `time`, `bufio` and its `Reader`, `unicode`; Win32 by header, 81 declarations in 18
+  `unicode/utf8`, `unicode/utf16`, `encoding/hex`, `encoding/base64`, `base32`, `ascii85`,
+  `strconv`, `math/bits`, `path`, `hash` and `hash/crc32`, `crc64`, `adler32`, `fnv` whole; `bytes`,
+  `strings`, `io`, `os`, `path/filepath`, `bufio`, `unicode` and `encoding/binary` but their set-aside
+  names (assessment-2026-11-28 §4); **partial and checked**: `fmt`, `errors`, `io/fs`, `time`. A
+  package variable is checked against Go's manifest (golib-tables-2026-11-28); 956 of the coverage
+  tool's 1,125 names, 85.0%; Win32 by header, 81 declarations in 18
   headers checked against their prototypes, 8 exempt (ADR 0126, `TestWin32DeclarationsAreTheirPrototypes`,
   2026-11-24). The portable `os` (`lib/os.oro`) runs
   on Go, JavaScript and Java with one output.

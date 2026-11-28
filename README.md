@@ -149,8 +149,22 @@ them and checked against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-11-27.* The latest assessment is [docs/assessment-2026-11-26.md](docs/assessment-2026-11-26.md);
+*Updated 2026-11-28.* The latest assessment is [docs/assessment-2026-11-28.md](docs/assessment-2026-11-28.md);
 each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
+
+**The plan of the latest assessment** (set 2026-11-28), in order:
+1. The full check.
+2. **The Go standard library, package by package**: each package's mathematics written first, its
+   declarations by hand from Go's source, checked against Go itself, and a program per package
+   whose output is compared with the same calls written in Go. Done the first night (2026-11-28,
+   [golib](gauntlet/results/golib-2026-11-28.md) and the six results after it): path,
+   path/filepath, hash and its checksums, unicode/utf16, the base-N encodings, byte orders,
+   unicode, bytes, strings, io, bufio and os, from 67% to 85% of the names the coverage tool reads.
+3. Seven questions the library raised that need a decision, for hamza (the assessment's §4).
+4. Then the earlier plan's item 7 and the plan in force's items 5 and 6, and why a platform's own
+   operation is faster than ours.
+
+**The plan before it** (set 2026-11-26):
 
 **How the next item is chosen** (hamza, 2026-11-24): from the plan below and from
 [the list of decisions not yet built](docs/decisions/not-built.md) together, by what is easiest to do,
@@ -160,7 +174,7 @@ that only a comparison reads, past 2⁵³, compiles (the book's finding 117,
 [seed](gauntlet/results/seed-2026-11-24.md)); `x ∈ 0..9` in a computation is a test, the set's
 characteristic function ([member](gauntlet/results/member-2026-11-24.md)).
 
-**The plan of the latest assessment** (set 2026-11-26), in order:
+In order:
 1. **A claim on a result above the machine's word, decided like any other**, **done**
    (2026-11-26, [claimabove](gauntlet/results/claimabove-2026-11-26.md)). `fn wide(n ∈ 0..2^40)
    (0..2^80) { n * n }` was checked when it ran, against a looser set than its claim, and a claim

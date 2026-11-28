@@ -15,6 +15,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"oroboros/core"
 	"oroboros/emit"
@@ -339,8 +340,18 @@ func run(targetDir, src, target, out, path string, keep, checked bool, bigRepr s
 		cmd := exec.Command(argv[0], argv[1:]...)
 		cmd.Dir = work
 		cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+		t0 := time.Now()
 		if err := cmd.Run(); err != nil {
 			return fmt.Errorf("%s: %w", strings.Join(argv, " "), err)
+		}
+		// ORO_BUILD_LOG appends each host build's target and milliseconds to a
+		// file: how the check's cost in host toolchains was measured
+		// (docs/check-research.md §4, item 3)
+		if lp := os.Getenv("ORO_BUILD_LOG"); lp != "" {
+			if f, err := os.OpenFile(lp, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644); err == nil {
+				fmt.Fprintf(f, "%s %d\n", target, time.Since(t0).Milliseconds())
+				f.Close()
+			}
 		}
 	}
 	if keep {

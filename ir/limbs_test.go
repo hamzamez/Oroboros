@@ -3,7 +3,6 @@ package ir
 import (
 	"fmt"
 	"math/big"
-	"math/rand"
 	"os"
 	"path/filepath"
 	"strings"
@@ -31,7 +30,7 @@ func limbValue(arr []*big.Int) *big.Int {
 func TestTheLimbRungKeepsEveryAnswer(t *testing.T) {
 	t.Parallel() // writes no switch and no package variable (differential-2026-11-13)
 	dir := t.TempDir()
-	r := rand.New(rand.NewSource(41))
+	r, cases := propertyCases(t, 41, 42)
 	k := func(lo, n int) int { return lo + r.Intn(n) }
 	big := func() string { return fmt.Sprintf("%d%018d%06d", k(1, 9), r.Int63n(1e18), r.Intn(1e6)) }
 	const set = "0..2^400"
@@ -60,7 +59,7 @@ func TestTheLimbRungKeepsEveryAnswer(t *testing.T) {
 	}
 	tried, lowered := 0, 0
 	for _, target := range []string{"go", "windows"} {
-		for c := 0; c < 42; c++ {
+		for c := 0; c < cases; c++ {
 			src := shapes[c%len(shapes)]() + "\n"
 			path := filepath.Join(dir, fmt.Sprintf("%s%d.oro", target, c))
 			if err := os.WriteFile(path, []byte(src), 0o644); err != nil {

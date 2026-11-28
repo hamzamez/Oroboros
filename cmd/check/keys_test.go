@@ -1,0 +1,224 @@
+package main
+
+import (
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+)
+
+// A PROSE CHANGE LEAVES EVERY KEY (keys.go): the base hashes no prose, a chapter's
+// key moves with the chapter and the base only, and a file of the base moves
+// every key. Planted: prose hashed into the base, as the single tree hash did.
+func TestAProseChangeLeavesEveryKey(t *testing.T) {
+	files := map[string]string{
+		"a.oro":                     "one",
+		"CLAUDE.md":                 "state",
+		"docs/note-research.md":     "a note",
+		"gauntlet/results/r.md":     "a result",
+		"docs/spec/j.md":            "the surface",
+		"docs/book/01-tour.md":      "chapter one",
+		"docs/book/02-fn.md":        "chapter two",
+		"docs/book/code/tour/x.oro": "an example",
+	}
+	keys := func() treeKeys {
+		var paths []string
+		for p := range files {
+			paths = append(paths, p)
+		}
+		return keysOf(paths, func(p string) ([]byte, bool) { s, ok := files[p]; return []byte(s), ok }, "salt")
+	}
+	k0 := keys()
+	if k := keys(); k.tree != k0.tree || k.base != k0.base {
+		t.Fatal("the keys are not a function of the tree")
+	}
+	for _, p := range []string{"CLAUDE.md", "docs/note-research.md", "gauntlet/results/r.md"} {
+		files[p] += " edited"
+		k := keys()
+		if k.base != k0.base || k.chapters["docs/book/01-tour.md"] != k0.chapters["docs/book/01-tour.md"] {
+			t.Errorf("an edit of the prose %s moved a verdict's key", p)
+		}
+		if k.tree == k0.tree {
+			t.Errorf("an edit of %s left the tree's hash, which a run's record is of", p)
+		}
+		k0 = k
+	}
+	files["docs/book/02-fn.md"] += " edited"
+	k := keys()
+	if k.base != k0.base || k.chapters["docs/book/01-tour.md"] != k0.chapters["docs/book/01-tour.md"] ||
+		k.chapters["docs/book/02-fn.md"] == k0.chapters["docs/book/02-fn.md"] {
+		t.Error("a chapter's edit should move its own key alone")
+	}
+	k0 = k
+	for _, p := range []string{"docs/spec/j.md", "a.oro", "docs/book/code/tour/x.oro"} {
+		files[p] += " edited"
+		k := keys()
+		if k.base == k0.base || k.chapters["docs/book/01-tour.md"] == k0.chapters["docs/book/01-tour.md"] {
+			t.Errorf("an edit of %s, which the compiler's steps read, left a key", p)
+		}
+		k0 = k
+	}
+	PlantProseInTheBase = true
+	defer func() { PlantProseInTheBase = false }()
+	k0 = keys()
+	files["CLAUDE.md"] += " again"
+	if keys().base == k0.base {
+		t.Error("with prose in the base, a prose edit should move the base, so the witness can fail")
+	}
+}
+
+// A STEP IS REUSED ONLY UNDER ITS KEY, AND ONLY WHERE IT PASSED.
+func TestAStepIsReusedOnlyUnderItsKey(t *testing.T) {
+	v := runRecord{Steps: map[string]status{"ir": pass, "compiler": fail}, Keys: map[string]string{"ir": "B1", "compiler": "B1"}}
+	if !reusedStep(v, "ir", "B1") {
+		t.Error("a step that passed under this key should be reused")
+	}
+	if reusedStep(v, "ir", "B2") {
+		t.Error("a step was reused under another key")
+	}
+	if reusedStep(v, "compiler", "B1") {
+		t.Error("a step that failed was reused")
+	}
+	if reusedStep(v, "tooling", "B1") {
+		t.Error("a step the record does not hold was reused")
+	}
+	PlantKeyIgnored = true
+	defer func() { PlantKeyIgnored = false }()
+	if !reusedStep(v, "ir", "B2") {
+		t.Error("with the key ignored, another key's verdict should be reused, so the witness can fail")
+	}
+}
+
+// THE MEMO RUNS FROM SCRATCH DAILY: its oracle (keys.go).
+func TestTheMemoRunsFromScratchDaily(t *testing.T) {
+	now := time.Date(2026, 11, 28, 12, 0, 0, 0, time.UTC)
+	at := func(d time.Duration) runRecord { return runRecord{Scratch: now.Add(-d).Format(time.RFC3339)} }
+	if why := fromScratch(at(time.Hour), true, false, now); why != "" {
+		t.Errorf("an hour after a run from scratch, the memo should be trusted: %s", why)
+	}
+	for _, c := range []struct {
+		v          runRecord
+		have, full bool
+		name       string
+	}{
+		{at(25 * time.Hour), true, false, "a day and an hour"},
+		{at(time.Hour), true, true, "-full"},
+		{runRecord{}, false, false, "no record"},
+		{runRecord{When: "x"}, true, false, "no run from scratch"},
+	} {
+		if fromScratch(c.v, c.have, c.full, now) == "" {
+			t.Errorf("%s: the run should be from scratch", c.name)
+		}
+	}
+}
+
+// proseReads is every call in src that opens, lists or walks a path one of
+// whose literal arguments is prose (keys.go's pathClass).
+func proseReads(name, src string) ([]string, error) {
+	fs := token.NewFileSet()
+	f, err := parser.ParseFile(fs, name, src, 0)
+	if err != nil {
+		return nil, err
+	}
+	opens := map[string]bool{"ReadFile": true, "Open": true, "OpenFile": true, "ReadDir": true, "Stat": true,
+		"Lstat": true, "Walk": true, "WalkDir": true, "Command": true, "Join": true}
+	var found []string
+	ast.Inspect(f, func(n ast.Node) bool {
+		call, ok := n.(*ast.CallExpr)
+		if !ok {
+			return true
+		}
+		sel, ok := call.Fun.(*ast.SelectorExpr)
+		if !ok || !opens[sel.Sel.Name] {
+			return true
+		}
+		for _, a := range call.Args {
+			ast.Inspect(a, func(m ast.Node) bool {
+				if lit, ok := m.(*ast.BasicLit); ok && lit.Kind == token.STRING {
+					if s, err := strconv.Unquote(lit.Value); err == nil {
+						p := strings.TrimLeft(filepath.ToSlash(s), "./")
+						if strings.HasSuffix(p, ".md") && pathClass(p) == "prose" {
+							found = append(found, fs.Position(lit.Pos()).String()+": "+s)
+						}
+					}
+				}
+				return true
+			})
+		}
+		return true
+	})
+	return found, nil
+}
+
+// NO VERDICT READS PROSE (keys.go): no file-opening call in the code the steps
+// run names a prose path, so a prose edit moves no step's key soundly. The
+// scan reads literals, so a path built from variables would pass it unseen;
+// the daily run from scratch is the oracle for that. Planted: a read of
+// CLAUDE.md, which the scan must name.
+func TestNoVerdictReadsProse(t *testing.T) {
+	root, err := repoRoot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if found, err := proseReads("plant.go", "package p\nimport \"os\"\nfunc f() { os.ReadFile(\"../../CLAUDE.md\") }\n"); err != nil || len(found) != 1 {
+		t.Fatalf("the scan should name a planted read of CLAUDE.md, got %v %v", found, err)
+	}
+	cmd := exec.Command("git", "ls-files", "--", "*.go")
+	cmd.Dir = root
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// the code a step runs: the compiler step's packages, the tooling's, the
+	// differential's driver, the book's checker and this check
+	run := []string{"core/", "emit/", "ir/", "presburger/", "cmd/", "gauntlet/stdlib/", "gauntlet/differential/", "docs/book/"}
+	// A NAME A TEST WRITES IN ITS OWN TEMPORARY DIRECTORY is no file of the tree,
+	// and a log the check appends is written, not read; each exemption must
+	// still be found, so none outlives its call
+	exempt := map[string]string{
+		"emit/inventory_test.go: spec.md":    "TestTheInventoryCheckFails writes spec.md in t.TempDir()",
+		"cmd/check/emission.go: ACCEPTED.md": "the accept's log, appended write-only, read by no step",
+	}
+	used := map[string]bool{}
+	scanned := 0
+	for _, p := range strings.Split(strings.TrimSpace(string(out)), "\n") {
+		inRun := false
+		for _, r := range run {
+			inRun = inRun || strings.HasPrefix(p, r)
+		}
+		if !inRun {
+			continue
+		}
+		b, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(p)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		found, err := proseReads(p, string(b))
+		if err != nil {
+			t.Fatal(err)
+		}
+		scanned++
+		for _, f := range found {
+			lit := f[strings.LastIndex(f, ": ")+2:]
+			if _, ok := exempt[p+": "+lit]; ok {
+				used[p+": "+lit] = true
+				continue
+			}
+			t.Errorf("a step's code reads prose, so a prose edit could change its verdict: %s", f)
+		}
+	}
+	for e, why := range exempt {
+		if !used[e] {
+			t.Errorf("the exemption %q (%s) matches no call: remove it", e, why)
+		}
+	}
+	if scanned < 100 {
+		t.Fatalf("scanned %d files: the scan cannot see the code it guards", scanned)
+	}
+}

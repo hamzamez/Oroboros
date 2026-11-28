@@ -2,9 +2,11 @@ package main
 
 import (
 	"fmt"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"sort"
 	"strings"
 	"sync"
@@ -38,6 +40,37 @@ func (c *checker) chapters() ([]string, error) {
 	return list, nil
 }
 
+// bookTools are the book checker's tools, built ONCE for the step: each chapter's
+// check used to build its own five (and `go run` the checker itself), 126 builds
+// of six programs for one tree (docs/check-research.md §3, item 3). The checker
+// takes them from ORO_BOOK_TOOLS.
+var bookToolNames = []string{"gen", "build", "portable", "oro", "intervals"}
+
+func (c *checker) buildBookTools() (checker string, tools string, err error) {
+	dir := filepath.Join(c.work, "book-tools")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return "", "", err
+	}
+	exe := func(n string) string {
+		if runtime.GOOS == "windows" {
+			return filepath.Join(dir, n+".exe")
+		}
+		return filepath.Join(dir, n)
+	}
+	builds := [][]string{{"-o", exe("bookcheck"), filepath.FromSlash("docs/book/check.go")}}
+	for _, t := range bookToolNames {
+		builds = append(builds, []string{"-o", exe(t), "./cmd/" + t})
+	}
+	for _, b := range builds {
+		cmd := exec.Command("go", append([]string{"build"}, b...)...)
+		cmd.Dir = c.root
+		if out, err := cmd.CombinedOutput(); err != nil {
+			return "", "", fmt.Errorf("building %s: %v\n%s", b[1], err, out)
+		}
+	}
+	return exe("bookcheck"), dir, nil
+}
+
 func (c *checker) book() result {
 	list, err := c.chapters()
 	if err != nil {
@@ -49,47 +82,77 @@ func (c *checker) book() result {
 	type verdict struct {
 		ok             bool
 		summary, fails string
+		reused         bool
 	}
 	vs := make([]verdict, len(list))
-	var wg sync.WaitGroup
-	sem := make(chan struct{}, 3) // each run builds four tools of its own
+	// A CHAPTER WHOSE KEY PASSED IS THAT RUN'S (keys.go): its key hashes the base
+	// and the chapter, so it is unchanged exactly when neither is
+	var todo []int
 	for i, ch := range list {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			sem <- struct{}{}
-			defer func() { <-sem }()
-			cmd := exec.Command("go", "run", filepath.FromSlash("docs/book/check.go"), ch)
-			cmd.Dir = c.root
-			out, err := cmd.CombinedOutput()
-			text := strings.TrimSpace(string(out))
-			last := text
-			if k := strings.LastIndex(text, "\n"); k >= 0 {
-				last = text[k+1:]
-			}
-			vs[i] = verdict{ok: err == nil, summary: last}
-			if err != nil {
-				vs[i].fails = firstLines(text, 12)
-			}
-		}()
+		if rec, ok := c.prior.Chapters[ch]; c.incremental && ok && rec.Key != "" && (rec.Key == c.keys.chapters[ch] || PlantKeyIgnored) {
+			vs[i] = verdict{ok: true, summary: rec.Summary, reused: true}
+			continue
+		}
+		todo = append(todo, i)
 	}
-	wg.Wait()
+	if len(todo) > 0 {
+		checker, tools, err := c.buildBookTools()
+		if err != nil {
+			return result{status: fail, detail: err.Error()}
+		}
+		var wg sync.WaitGroup
+		sem := make(chan struct{}, 3)
+		for _, i := range todo {
+			ch := list[i]
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				sem <- struct{}{}
+				defer func() { <-sem }()
+				cmd := exec.Command(checker, ch)
+				cmd.Dir = c.root
+				cmd.Env = append(os.Environ(), "ORO_BOOK_TOOLS="+tools)
+				out, err := cmd.CombinedOutput()
+				text := strings.TrimSpace(string(out))
+				last := text
+				if k := strings.LastIndex(text, "\n"); k >= 0 {
+					last = text[k+1:]
+				}
+				vs[i] = verdict{ok: err == nil, summary: last}
+				if err != nil {
+					vs[i].fails = firstLines(text, 12)
+				}
+			}()
+		}
+		wg.Wait()
+	}
 	blocks := regexp.MustCompile(`(\d+) block\(s\) checked`)
 	var failed []string
-	checked := 0
+	checked, reused := 0, 0
+	c.chapterRuns = map[string]chapterRecord{}
 	for i, v := range vs {
 		if m := blocks.FindStringSubmatch(v.summary); m != nil {
 			var n int
 			fmt.Sscan(m[1], &n)
 			checked += n
 		}
+		if v.reused {
+			reused++
+		}
 		if !v.ok {
 			failed = append(failed, list[i]+":\n      "+strings.ReplaceAll(v.fails, "\n", "\n      "))
+			continue
 		}
+		c.chapterRuns[list[i]] = chapterRecord{Key: c.keys.chapters[list[i]], Summary: v.summary, Reused: v.reused}
 	}
+	c.chaptersReused = reused
 	if len(failed) > 0 {
 		return result{status: fail, log: "   " + strings.Join(failed, "\n   "),
 			detail: fmt.Sprintf("%d of %d chapter(s) do not hold", len(failed), len(list))}
 	}
-	return result{status: pass, detail: fmt.Sprintf("%d chapters, %d blocks, each what the compiler gives", len(list), checked)}
+	note := ""
+	if reused > 0 {
+		note = fmt.Sprintf(" (%d unchanged since a run they passed)", reused)
+	}
+	return result{status: pass, detail: fmt.Sprintf("%d chapters, %d blocks, each what the compiler gives%s", len(list), checked, note)}
 }

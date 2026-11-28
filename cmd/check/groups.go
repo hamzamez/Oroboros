@@ -64,6 +64,46 @@ type group struct {
 	load  float64  // its planned seconds
 }
 
+// GO'S TEST CACHE IS A VERIFYING TRACE (docs/check-research.md, item 4): `go
+// test` records every file a test opens, stats or lists through the os package,
+// with its size and time, and every environment variable it reads, and answers
+// a later run from the cache while those and the test binary are unchanged.
+// Its blind spot is a subprocess: what a child process reads is not recorded.
+// So the cache is a sound memo for a package none of whose tests starts a
+// process that reads the repository: `go` (run or build of the tree's code) or
+// `git` (the corpus listed by the index). Those are tracedPackages, kept true
+// by TestATracedPackageStartsNoReader; every other package runs with
+// -count=1. A host toolchain run on a test's own temporary file reads nothing
+// of the tree, and the toolchain's version is the daily run's to see.
+var tracedPackages = map[string]bool{
+	"oroboros/ir": true, "oroboros/ir/llvm": true, "oroboros/ir/golang": true, "oroboros/ir/js": true,
+	"oroboros/ir/java": true, "oroboros/ir/plan": true, "oroboros/cmd/gen": true, "oroboros/cmd/oro": true,
+}
+
+// PlantCacheEverywhere lets the cache answer every group, those whose tests
+// start a reader too (TestATracedPackageStartsNoReader).
+var PlantCacheEverywhere bool
+
+// cached says whether Go's test cache may answer group g: in an incremental run,
+// and only for a traced group.
+func cached(g group, incremental bool) bool {
+	return incremental && (g.traced() || PlantCacheEverywhere)
+}
+
+// traced reports a group whose every package is traced.
+func (g group) traced() bool {
+	pkgs := g.pkgs
+	if g.pkg != "" {
+		pkgs = []string{g.pkg}
+	}
+	for _, p := range pkgs {
+		if !tracedPackages[p] {
+			return false
+		}
+	}
+	return len(pkgs) > 0
+}
+
 func (g group) name() string {
 	if g.pkg == "" {
 		return fmt.Sprintf("%d packages", len(g.pkgs))
@@ -292,6 +332,11 @@ func (c *checker) compilerStep() result {
 		go func() {
 			defer wg.Done()
 			args := []string{"test", "-count=1", "-json", "-timeout", "40m"}
+			// AN INCREMENTAL RUN LETS GO'S TEST CACHE ANSWER a group whose packages'
+			// reads it sees whole (traced, below); a run from scratch caches nothing
+			if cached(g, c.incremental) {
+				args = append(args[:1], args[2:]...)
+			}
 			if g.pkg == "" {
 				args = append(args, g.pkgs...)
 			} else {
@@ -303,6 +348,11 @@ func (c *checker) compilerStep() result {
 			}
 			cmd := exec.Command("go", args...)
 			cmd.Dir = c.root
+			// AN INCREMENTAL RUN SAMPLES the property tests' cases from a fresh
+			// seed; a run from scratch draws their fixed seeds whole (ir/property_test.go)
+			if c.incremental {
+				cmd.Env = append(os.Environ(), "ORO_PROPERTY=sample")
+			}
 			var out bytes.Buffer
 			cmd.Stdout = &out
 			cmd.Stderr = &out

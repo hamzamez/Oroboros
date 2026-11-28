@@ -2,7 +2,6 @@ package ir
 
 import (
 	"fmt"
-	"math/rand"
 	"os"
 	"path/filepath"
 	"strings"
@@ -20,7 +19,7 @@ import (
 func TestTheWordSelectionKeepsEveryAnswer(t *testing.T) {
 	t.Parallel() // writes no switch and no package variable (differential-2026-11-13)
 	dir := t.TempDir()
-	r := rand.New(rand.NewSource(17))
+	r, cases := propertyCases(t, 17, 150)
 	shapes := []func() string{
 		func() string {
 			return fmt.Sprintf(`{
@@ -58,7 +57,7 @@ x %% (2^64-1) / %d
 		},
 	}
 	selected := 0
-	for c := 0; c < 150; c++ {
+	for c := 0; c < cases; c++ {
 		// the result unclaimed, held as its yields are: a result `Int` is ℤ
 		// since ADR 0147, and its yields past S would go exact, not to U
 		src := fmt.Sprintf("export fn run(n ∈ 0..12) { %s }\n", shapes[c%len(shapes)]())
@@ -98,8 +97,8 @@ x %% (2^64-1) / %d
 			}
 		}
 	}
-	if selected < 75 {
-		t.Fatalf("the selection fired on %d of 150 programs: the test checks too little", selected)
+	if selected < scaledNeed(75, cases, 150) {
+		t.Fatalf("the selection fired on %d of %d programs: the test checks too little", selected, cases)
 	}
 	t.Logf("%d programs selected and checked", selected)
 }

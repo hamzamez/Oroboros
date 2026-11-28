@@ -888,8 +888,18 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
 
 `go run ./cmd/check` passes every step: vet, endings, compiler, emission, gauntlet, ir, assemble,
 differential, book, tooling, compile time noted and not judged (`-timing` judges it, on a quiet machine);
-emission first and alone (its gate times compiles), the rest at once, about 26 minutes, its steps finishing within three minutes of one another, so the machine's total work is the bound (the compiler step a schedule, `cmd/check/groups.go`; each differential case timed, [checktime-2026-11-27](gauntlet/results/checktime-2026-11-27.md); an `-accept` of a tree whose last run passed reuses its verdicts, about 3½ minutes), plus four compiles on a
-P-core for each suspect the compile-time gate pairs ([pinned](gauntlet/results/pinned-2026-11-23.md)).
+emission first and alone (its gate times compiles), the rest at once. **It is a memoized function**
+([check-research.md](docs/check-research.md), `cmd/check/keys.go`): each step's verdict is keyed on
+the part of the tree it reads (prose, a Markdown file outside `docs/book/` and `docs/spec/`, read by
+none; each chapter by the book step alone; the base by the rest), and a step that passed under its key
+is reused, so an unchanged tree checks in about 17 s, a prose commit likewise and a chapter's edit in
+that chapter's time; Go's test cache answers the traced packages (`ir/...`, `cmd/gen`, `cmd/oro`) and
+the property tests sample a quarter of their cases from a fresh seed. **From scratch** (`-full`, and
+any run when the last one from scratch is a day old) it reuses nothing, about 26–35 minutes, its steps
+finishing together, so the machine's total work is the bound (the compiler step a schedule,
+`cmd/check/groups.go`; each differential case timed, [checktime-2026-11-27](gauntlet/results/checktime-2026-11-27.md));
+an `-accept` of a base whose last run passed reuses its verdicts, about 3½ minutes; plus four compiles
+on a P-core for each suspect the compile-time gate pairs ([pinned](gauntlet/results/pinned-2026-11-23.md)).
 
 **The pipeline.** J's reader (`core/jlex.go`, `jparse.go`, `jreadtarget.go`) builds abstract Oroboros's
 trees, and D (`core/desugar.go`) makes the core term; `Load` resolves modules, expands `case`, `try` and

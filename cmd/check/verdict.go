@@ -25,15 +25,10 @@ package main
 
 import (
 	"crypto/sha256"
-	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
-	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"sort"
-	"strings"
 	"time"
 )
 
@@ -44,6 +39,22 @@ type runRecord struct {
 	Steps    map[string]status // each step's status
 	Details  map[string]string // and its detail line
 	Emission map[string]string // each emission step's digest of its outcomes
+	// Keys is the key each step's verdict was computed under (keys.go), and
+	// Chapters each chapter's that held; a step reused keeps its entry, so a
+	// record is a set of statements "under key K, step s passed"
+	Keys     map[string]string
+	Ran      map[string]string // when each step's recorded verdict was computed
+	Chapters map[string]chapterRecord
+	// Scratch is when the last run from scratch ended: every step run, none
+	// reused, all passing. The memo is trusted for a day after it (keys.go).
+	Scratch string
+}
+
+// chapterRecord is a chapter that held, under its key, and its checker's line.
+type chapterRecord struct {
+	Key     string
+	Summary string
+	Reused  bool `json:"-"`
 }
 
 // PlantVerdictAnyTree reuses a record whatever tree it was taken of
@@ -54,45 +65,10 @@ var PlantVerdictAnyTree bool
 // rerun gave (TestAVerdictIsReusedOnlyForItsTree).
 var PlantEmissionDigestUnchecked bool
 
-// inputHash is the hash of what a run reads.
+// inputHash is the hash of what a run reads, the whole tree's (keys.go).
 func (c *checker) inputHash(tier2 bool) (string, error) {
-	cmd := exec.Command("git", "ls-files", "-z", "-c", "-o", "--exclude-standard")
-	cmd.Dir = c.root
-	out, err := cmd.Output()
-	if err != nil {
-		return "", fmt.Errorf("git ls-files: %v", err)
-	}
-	var paths []string
-	seen := map[string]bool{}
-	for _, p := range strings.Split(string(out), "\x00") {
-		if p != "" && !seen[p] {
-			seen[p] = true
-			paths = append(paths, p)
-		}
-	}
-	sort.Strings(paths)
-	h := sha256.New()
-	var n [8]byte
-	for _, p := range paths {
-		b, err := os.ReadFile(filepath.Join(c.root, filepath.FromSlash(p)))
-		if err != nil {
-			if os.IsNotExist(err) {
-				continue // deleted in the working tree, not yet in the index
-			}
-			return "", err
-		}
-		h.Write([]byte(p))
-		h.Write([]byte{0})
-		binary.LittleEndian.PutUint64(n[:], uint64(len(b)))
-		h.Write(n[:])
-		h.Write(b)
-	}
-	gv, err := exec.Command("go", "version").Output()
-	if err != nil {
-		return "", fmt.Errorf("go version: %v", err)
-	}
-	fmt.Fprintf(h, "\x00go %s\x00tier2 %v", strings.TrimSpace(string(gv)), tier2)
-	return hex.EncodeToString(h.Sum(nil)), nil
+	k, err := c.treeKeys(tier2)
+	return k.tree, err
 }
 
 // emissionDigest is the hash of a sweep's outcomes as outcomes.txt holds them.
@@ -120,14 +96,16 @@ func (c *checker) writeVerdict(v runRecord) error {
 	return os.WriteFile(c.verdictPath(), b, 0o644)
 }
 
-// reusable says whether record v decides an accept of the tree whose hash is
-// tree, and why not.
-func reusable(v runRecord, tree string, differential string) (bool, string) {
+// reusable says whether record v decides an accept of the tree whose base key
+// is base, and why not: the base's verdicts are the record's when its compiler
+// and differential steps passed under this base (keys.go), the tree's prose
+// free to differ.
+func reusable(v runRecord, base string, differential string) (bool, string) {
 	switch {
 	case v.Tree == "":
 		return false, "no run of this tree is recorded"
-	case v.Tree != tree && !PlantVerdictAnyTree:
-		return false, "the tree is not the one the last run checked"
+	case (v.Keys["compiler"] != base || v.Keys[differential] != base) && !PlantVerdictAnyTree:
+		return false, "the tree's base is not the one the last run checked"
 	case v.Steps["compiler"] != pass:
 		return false, "the last run's compiler step is " + string(v.Steps["compiler"])
 	case v.Steps[differential] != pass:
@@ -143,18 +121,73 @@ func sameEmission(v runRecord, step, digest string) bool {
 	return PlantEmissionDigestUnchecked || v.Emission[step] == digest
 }
 
-// recordRun writes this run's verdict, when it read one tree throughout.
-func (c *checker) recordRun(began string, tier2 bool, emissions map[string]string) {
-	end, err := c.inputHash(tier2)
-	if err != nil || end != began {
-		_ = os.Remove(c.verdictPath()) // the tree moved during the run: no record
+// PlantRecordOnTreeMove refuses a record when anything moved, prose included, as
+// the whole tree's hash did (TestAProseEditDuringARunKeepsItsRecord).
+var PlantRecordOnTreeMove bool
+
+// recordRun writes this run's verdicts, when it read one tree throughout,
+// merged with the prior record's: a step this run reused or skipped keeps its
+// entry, a statement about its own key, true whatever tree is checked now.
+func (c *checker) recordRun(began string, tier2 bool, emissions map[string]string, scratch bool) {
+	// A VERDICT IS OF ITS KEY'S PART OF THE TREE (keys.go): the base moved during
+	// the run, and the run's verdicts are of no one tree; prose moved, which no
+	// verdict read, and they stand (a result written while the check runs)
+	end, err := c.treeKeys(tier2)
+	if err != nil || (end.base != c.keys.base && !PlantRecordOnTreeMove) {
 		return
 	}
+	if PlantRecordOnTreeMove && end.tree != began {
+		return
+	}
+	prior := c.prior
 	v := runRecord{Tree: began, When: time.Now().Format(time.RFC3339), Steps: map[string]status{},
-		Details: map[string]string{}, Emission: emissions}
+		Details: map[string]string{}, Emission: map[string]string{}, Keys: map[string]string{},
+		Ran: map[string]string{}, Chapters: map[string]chapterRecord{}, Scratch: prior.Scratch}
+	for name, st := range prior.Steps {
+		v.Steps[name], v.Details[name], v.Keys[name], v.Ran[name] = st, prior.Details[name], prior.Keys[name], prior.Ran[name]
+		if v.Ran[name] == "" {
+			v.Ran[name] = prior.When
+		}
+	}
+	for name, d := range prior.Emission {
+		v.Emission[name] = d
+	}
+	for ch, r := range prior.Chapters {
+		v.Chapters[ch] = r
+	}
 	for name, r := range c.results {
-		v.Steps[name] = r.status
-		v.Details[name] = r.detail
+		if r.status == skip || r.reused {
+			continue
+		}
+		v.Steps[name], v.Details[name], v.Ran[name] = r.status, r.detail, v.When
+		switch {
+		case name == "book":
+			v.Keys[name] = c.keys.base
+		case name == "endings":
+			v.Keys[name] = c.keys.tree
+		default:
+			v.Keys[name] = c.keys.base
+		}
+	}
+	for name, d := range emissions {
+		v.Emission[name] = d
+	}
+	if r, ok := c.results["book"]; ok && r.status != skip {
+		for ch, rec := range c.chapterRuns {
+			if end.chapters[ch] == rec.Key { // a chapter edited during the run is not recorded
+				v.Chapters[ch] = rec
+			}
+		}
+		if r.status == fail {
+			for ch := range v.Chapters {
+				if _, held := c.chapterRuns[ch]; !held {
+					delete(v.Chapters, ch)
+				}
+			}
+		}
+	}
+	if scratch {
+		v.Scratch = v.When
 	}
 	_ = c.writeVerdict(v)
 }
@@ -162,7 +195,7 @@ func (c *checker) recordRun(began string, tier2 bool, emissions map[string]strin
 // reuseRefusal is why a record does not decide this accept, "" when it does:
 // the main tier's steps, and the second tier's differential when -tier2 runs.
 func reuseRefusal(v runRecord, tree string, c, c32 *checker) string {
-	if ok, why := reusable(v, tree, c.differentialStep()); !ok {
+	if ok, why := reusable(v, c.keys.base, c.differentialStep()); !ok {
 		return why
 	}
 	if c32 != nil && v.Steps[c32.differentialStep()] != pass {

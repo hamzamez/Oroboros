@@ -82,8 +82,8 @@ func TestTheSplitCompilerStepRunsEveryTest(t *testing.T) {
 
 // A VERDICT IS REUSED ONLY FOR ITS TREE. The input's hash changes with a
 // tracked file and with an untracked one, and not with an ignored one; a
-// record decides an accept only for its own hash with its compiler and
-// differential passing (PlantVerdictAnyTree reuses it anywhere); and the
+// record decides an accept only for its own base key (keys.go) with its
+// compiler and differential passing (PlantVerdictAnyTree reuses it anywhere); and the
 // emission rerun must be the recorded one (PlantEmissionDigestUnchecked takes
 // any).
 func TestAVerdictIsReusedOnlyForItsTree(t *testing.T) {
@@ -136,13 +136,14 @@ func TestAVerdictIsReusedOnlyForItsTree(t *testing.T) {
 		t.Error("-tier2 left the input's hash unchanged")
 	}
 
-	v := runRecord{Tree: "H1", Steps: map[string]status{"compiler": pass, "differential": pass, "tooling": pass},
+	v := runRecord{Tree: "T1", Steps: map[string]status{"compiler": pass, "differential": pass, "tooling": pass},
+		Keys:     map[string]string{"compiler": "H1", "differential": "H1", "tooling": "H1"},
 		Emission: map[string]string{"emission": "D1"}}
 	if ok, why := reusable(v, "H1", "differential"); !ok {
-		t.Errorf("the record of this tree, passing: want reused, got %s", why)
+		t.Errorf("the record of this base, passing: want reused, got %s", why)
 	}
 	if ok, _ := reusable(v, "H2", "differential"); ok {
-		t.Error("a record of another tree was reused")
+		t.Error("a record of another base was reused")
 	}
 	v.Steps["compiler"] = fail
 	if ok, _ := reusable(v, "H1", "differential"); ok {

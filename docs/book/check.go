@@ -109,8 +109,18 @@ func main() {
 		os.Exit(2)
 	}
 	defer os.RemoveAll(tmp)
+	// THE TOOLS, built here, or taken from ORO_BOOK_TOOLS when the check's book
+	// step built them once for every chapter (cmd/check/book.go)
 	tool := map[string]string{}
+	prebuilt := os.Getenv("ORO_BOOK_TOOLS")
 	for _, t := range []string{"gen", "build", "portable", "oro", "intervals"} {
+		if prebuilt != "" {
+			tool[t] = filepath.Join(prebuilt, t+".exe")
+			if _, err := os.Stat(tool[t]); err != nil {
+				tool[t] = filepath.Join(prebuilt, t)
+			}
+			continue
+		}
 		tool[t] = filepath.Join(tmp, t+".exe")
 		if out := run("go", "build", "-o", tool[t], "./cmd/"+t); out != "" {
 			fmt.Fprint(os.Stderr, out)

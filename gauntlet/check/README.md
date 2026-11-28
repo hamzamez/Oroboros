@@ -50,13 +50,45 @@ share one `go test`. The partition is checked: every test `go test -list` names 
 `-accept "why" -retest` re-records the table from the run whose verdicts the accept uses, every
 test having run (`-retime` is the compile-time table's, and needs `-timing`, which runs no test).
 
-**An accept reuses a passing run of the same tree** (`cmd/check/verdict.go`). A run that writes no
-baseline records, in `.check/verdict.json`, every step's status under the hash of what it read: every
-file git would track, `go version` and `-tier2`, taken when it began and again when it ended (a tree
-edited during the run gets no record). `-accept` on a tree with that hash, its compiler and differential
-steps passing, runs the emission step alone, for the baselines it writes, and takes every other verdict
-from the record; its emission must be the recorded one, outcome for outcome, or the accept is refused.
-So a step pays one full run and an accept of a minute or so, not two full runs.
+**Each step's verdict is a function of what it reads, and is reused while that is unchanged**
+(`cmd/check/keys.go`, [check-research.md](../../docs/check-research.md)). The tree has three classes:
+**prose** (a Markdown file outside `docs/book/` and `docs/spec/`: the results, the decisions, the notes,
+CLAUDE.md, README.md), which no verdict reads (`TestNoVerdictReadsProse`); **a chapter**
+(`docs/book/*.md`), read by the book step alone; and **the base**, every other file. A step's key hashes
+its part with `go version` and `-tier2`: the base for every step but endings (which reads every file and
+always runs) and book, which is keyed chapter by chapter on the base and the chapter. A run records, in
+`.check/verdict.json`, each step's status under its key, merged with the prior record (a reused or
+skipped step keeps its entry), and only if the tree is the same when it ends. A plain run reuses each
+step that passed under its current key, and each chapter that held; the emission step runs whenever
+`ir` or `assemble` does, which read its outcomes. So a prose commit checks in seconds and a chapter's
+edit in that chapter's time. **The memo's oracle is a run from scratch**, reusing nothing: `-full`, or
+any plain run when the last run from scratch ended over a day ago (a run from scratch is recorded as
+one only when every step ran and passed). An incremental run's compiler step samples the property
+tests: a quarter of their cases from a fresh seed, logged (`ORO_PROPERTY=sample`, `ORO_SEED`
+reproduces, `ir/property_test.go`); a run from scratch draws their fixed seeds whole. And in an
+incremental run **Go's test cache answers the traced packages' groups** (`ir/...`, `cmd/gen`,
+`cmd/oro`; `cmd/check/groups.go`): `go test` records every file a test opens and every variable it
+reads, a verifying trace, blind only to subprocesses, so a package qualifies when none of its files
+starts `go` or `git` (`TestATracedPackageStartsNoReader`); every other package, and every package in a
+run from scratch, runs with `-count=1`.
+
+**Temporary files go where the real-time scan does not look**: a test builds fresh executables in
+its temporary directory, and a fresh executable's first run took 435–502 ms where the scan looks and
+71–114 in an excluded folder. A test's temporary directory must stay outside the repository, since
+the reader finds a root by its `go.mod` and a temporary `lib/` under the repository is shadowed by the
+repository's (it failed the retraction test), and `t.TempDir()` follows `GOTMPDIR` when it is set. So
+`TMP`, `TEMP` and `GOTMPDIR` are the sibling folder `oroboros-tmp` when that exists, excluded by the
+machine's owner, and the system's otherwise.
+
+**An accept reuses a passing run of the same base** (`cmd/check/verdict.go`): `-accept` on a tree whose
+base key is the one the record's compiler and differential steps passed under runs the emission step
+alone, for the baselines it writes, and takes every other verdict from the record; its emission must be
+the recorded one, outcome for outcome, or the accept is refused. So a step pays one full run and an
+accept of a minute or so, not two full runs.
+
+**The book step builds its tools once**, the checker and its five tools into `.check/book-tools/`,
+given to every chapter by `ORO_BOOK_TOOLS`; each chapter built its own six before (one chapter 11.4 s
+→ 2.0 s).
 
 **Every step runs**, whatever the others did, so one run reports everything. Exit codes:
 `0` all pass and emission is byte-identical, `1` a step failed, `2` emission changed or a compile got slower, and needs review.

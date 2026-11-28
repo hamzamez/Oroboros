@@ -73,6 +73,7 @@ type result struct {
 	detail string
 	took   time.Duration
 	log    string // a failing command's tail, printed under its header
+	reused bool   // the verdict is a prior run's, under this step's key (keys.go)
 }
 
 type step struct {
@@ -104,17 +105,24 @@ type checker struct {
 	emissionRan bool
 
 	// What the compile-time gate found (compiletime.go).
-	times          map[timeKey]time.Duration // the per-compile minimum of this run's sweeps
-	timesHigh      map[timeKey]time.Duration // their maximum, once two sweeps have run
-	timeBase       map[timeKey]time.Duration // the table this run was screened against
-	medDrift       float64                   // the median of now/base, the machine's speed
-	slow           []slowCompile
-	cleared        []slowCompile // suspects a pair cleared, whose entries -accept corrects
-	fast           []slowCompile // compiles read faster; at -accept, those a pair confirmed
-	retime         bool          // -retime: re-record the time baseline though nothing crossed the rule
-	retest         bool          // -retest: re-record the compiler step's test weights from this run
-	timing         bool          // -timing: judge compile time; the plain check only notes it (quiet.go)
-	unquiet        string        // in -timing, why the machine is not quiet, and so nothing was judged
+	times     map[timeKey]time.Duration // the per-compile minimum of this run's sweeps
+	timesHigh map[timeKey]time.Duration // their maximum, once two sweeps have run
+	timeBase  map[timeKey]time.Duration // the table this run was screened against
+	medDrift  float64                   // the median of now/base, the machine's speed
+	slow      []slowCompile
+	cleared   []slowCompile // suspects a pair cleared, whose entries -accept corrects
+	fast      []slowCompile // compiles read faster; at -accept, those a pair confirmed
+	retime    bool          // -retime: re-record the time baseline though nothing crossed the rule
+	retest    bool          // -retest: re-record the compiler step's test weights from this run
+	timing    bool          // -timing: judge compile time; the plain check only notes it (quiet.go)
+	unquiet   string        // in -timing, why the machine is not quiet, and so nothing was judged
+	// The memo (keys.go): this tree's keys, the prior record, whether this run
+	// may reuse a verdict, and the book's chapters as this run left them.
+	keys           treeKeys
+	prior          runRecord
+	incremental    bool
+	chapterRuns    map[string]chapterRecord
+	chaptersReused int
 	medianMovedBy  float64       // in -timing, the paired ratio at the median when the compiler moved it (quiet.go)
 	calibration    time.Duration // in -timing, the calibration's CPU on one P-core
 	timeNote       string
@@ -209,6 +217,7 @@ func main() {
 	tier2 := flag.Bool("tier2", false, "add the second tier, windows32: its emission against gauntlet/check/windows32/ and its differential")
 	timing := flag.Bool("timing", false, "judge compile time, and run only the emission step: two sweeps, a calibration that the machine is quiet, the pairs, and with -accept the table moved on evidence; the plain check only notes the times (cmd/check/quiet.go)")
 	testProcs := flag.Int("testprocs", max(runtime.NumCPU()/2, 1), "m, the processes the compiler step's tests are scheduled onto (cmd/check/groups.go)")
+	full := flag.Bool("full", false, "run every step from scratch, reusing no verdict; a plain run is one when the last run from scratch is a day old (cmd/check/keys.go)")
 	flag.Usage = func() {
 		fmt.Fprintf(os.Stderr, "usage: check [-skip S,…] [-only S,…] [-accept REASON]\n"+
 			"steps: %s\n", strings.Join(stepNames, ", "))
@@ -246,6 +255,21 @@ func main() {
 	if err := os.MkdirAll(filepath.Join(c.work, "logs"), 0o755); err != nil {
 		fmt.Fprintln(os.Stderr, "check:", err)
 		os.Exit(1)
+	}
+	// TEMPORARY FILES WHERE THE REAL-TIME SCAN DOES NOT LOOK (docs/check-research.md):
+	// each test builds fresh executables in t.TempDir(), and a fresh executable's
+	// first run took 435–502 ms where the scan looks and 71–114 in a folder it
+	// excludes (hamza, 2026-11-28). A test's temporary directory must stay
+	// OUTSIDE the repository: the reader finds a root by its go.mod, and a
+	// temporary lib/ under the repository was shadowed by the repository's own
+	// lib/ (the retraction test's result module). And t.TempDir() follows
+	// GOTMPDIR when it is set, so neither may name a folder inside. So TMP, TEMP
+	// and GOTMPDIR are the sibling folder oroboros-tmp when it exists, a folder
+	// the machine's owner chose to exclude; otherwise the system's, as before.
+	if side := filepath.Join(filepath.Dir(c.root), "oroboros-tmp"); dirExists(side) {
+		for _, k := range []string{"TMP", "TEMP", "TMPDIR", "GOTMPDIR"} {
+			os.Setenv(k, side)
+		}
 	}
 	var c32 *checker
 	if *tier2 {
@@ -303,12 +327,28 @@ func main() {
 		os.Exit(2)
 	}
 
-	// THE INPUT'S HASH, and an accept of a tree whose last run passed reuses that
-	// run's verdicts, running the emission step alone for its baselines (verdict.go)
-	began, hashErr := c.inputHash(*tier2)
+	// THE INPUT'S KEYS (keys.go). A plain run reuses each step whose key passed;
+	// an accept of a tree whose base's last run passed reuses that run's
+	// verdicts, running the emission step alone for its baselines (verdict.go)
+	keys, hashErr := c.treeKeys(*tier2)
+	began := keys.tree
+	c.keys = keys
+	prior, havePrior := c.readVerdict()
+	c.prior = prior
+	if c32 != nil {
+		c32.keys, c32.prior = keys, prior
+	}
 	var reused *runRecord
+	scratchWhy := fromScratch(prior, havePrior, *full, time.Now())
+	switch {
+	case hashErr != nil || *accept != "" || *timing:
+	case scratchWhy != "":
+		fmt.Printf("── every step runs, from scratch: %s\n", scratchWhy)
+	default:
+		c.incremental = true
+	}
 	if *accept != "" && hashErr == nil {
-		if v, ok := c.readVerdict(); ok {
+		if v, ok := prior, havePrior; ok {
 			if why := reuseRefusal(v, began, c, c32); why == "" {
 				reused = &v
 				fmt.Printf("── reusing the verdict of the run of this tree that ended %s: the emission step runs, every other step's verdict is that run's\n", v.When)
@@ -336,11 +376,36 @@ func main() {
 		fmt.Printf("   %s  %s  %s\n", r.status, r.took, r.detail)
 		mu.Unlock()
 	}
+	// A STEP KEYED ON THE BASE IS REUSED when it passed under this base (keys.go);
+	// the emission step runs whenever a step reading its outcomes does
+	memo := map[string]bool{}
+	if c.incremental {
+		for _, s := range steps {
+			if isBaseStep(s.name) && reusedStep(prior, s.name, keys.base) {
+				memo[s.name] = true
+			}
+		}
+		for _, s := range steps {
+			if needsEmission[s.name] && !memo[s.name] && !((len(only) > 0 && !only[s.name]) || skipped[s.name]) {
+				delete(memo, "emission")
+				delete(memo, "emission-windows32")
+			}
+		}
+		if n := len(memo); n > 0 {
+			fmt.Printf("── %d step(s) unchanged since a run they passed, their verdicts reused\n", n)
+		}
+	}
 	var rest []step
 	for _, s := range steps {
 		switch {
 		case (len(only) > 0 && !only[s.name]) || skipped[s.name]:
 			c.results[s.name] = result{status: skip}
+		case memo[s.name]:
+			when := prior.Ran[s.name]
+			if when == "" {
+				when = prior.When
+			}
+			c.results[s.name] = result{status: pass, reused: true, detail: "unchanged since its run of " + when + " — " + prior.Details[s.name]}
 		case reused != nil && s.name != "emission" && s.name != "emission-windows32":
 			c.results[s.name] = result{status: reused.Steps[s.name], detail: "reused — " + reused.Details[s.name]}
 		case s.name == "emission" || s.name == "emission-windows32":
@@ -390,7 +455,16 @@ func main() {
 		if c32 != nil && c32.emissionRan {
 			digests["emission-windows32"] = emissionDigest(c32.emitted)
 		}
-		c.recordRun(began, *tier2, digests)
+		scratch := !c.incremental && len(only) == 0 && len(skipped) == 0 && !*timing
+		for _, r := range c.results {
+			if r.status != pass || r.reused {
+				scratch = false
+			}
+		}
+		if c.chaptersReused > 0 {
+			scratch = false
+		}
+		c.recordRun(began, *tier2, digests, scratch)
 	}
 
 	if *accept != "" {

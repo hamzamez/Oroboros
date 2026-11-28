@@ -4,117 +4,128 @@ package gauntlet
 
 import "fmt"
 import "os"
+import "unicode/utf8"
 
 func GenMain() int {
-	v0 := (func() []string { d := func(s string) string { b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }; a := make([]string, len(os.Args)); for i, s := range os.Args { a[i] = d(s) }; return a }())
+	v0 := (os.Args)
 	v1 := len(v0)
-	v3 := (v1 < 2)
-	if v3 {
+	var n2 int = v1
+	v2 := make([]string, n2)
+	for v3 := 0; v3 < n2; v3++ {
+		var e2 string
+		v4 := v0[v3]
+		v5 := (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v4))
+		e2 = v5
+		v2[v3] = e2
+	}
+	v6 := len(v2)
+	v8 := (v6 < 2)
+	if v8 {
 		fmt.Println("usage: fnv FILE")
 		return 0
 	}
-	v10 := v0[1]
-	v11, v12 := os.ReadFile(v10)
-	v13 := (v12 == nil)
-	if v13 {
-		var v18 int = 0
-		var v19 int = 2166136261
-		for ; ; v18 = (v18 + 1) {
-			v20 := len(v11)
-			v21 := (v18 < v20)
-			if v21 {
-				v26 := int(v11[v18])
-				v27 := (v19 ^ v26)
-				v29 := (v27 * 16777619)
-				v31 := (v29 & 4294967295)
-				v19 = v31
+	v15 := v2[1]
+	v16, v17 := os.ReadFile(v15)
+	v18 := (v17 == nil)
+	if v18 {
+		var v23 int = 0
+		var v24 int = 2166136261
+		for ; ; v23 = (v23 + 1) {
+			v25 := len(v16)
+			v26 := (v23 < v25)
+			if v26 {
+				v31 := int(v16[v23])
+				v32 := (v24 ^ v31)
+				v34 := (v32 * 16777619)
+				v36 := (v34 & 4294967295)
+				v24 = v36
 				continue
 			}
 			break
 		}
-		var v36 int = 0
-		var v37 int = v19
-		var v38 string = ""
-		for ; ; v36 = (v36 + 1) {
-			v40 := (v36 >= 8)
-			if v40 {
+		var v41 int = 0
+		var v42 int = v24
+		var v43 string = ""
+		for ; ; v41 = (v41 + 1) {
+			v45 := (v41 >= 8)
+			if v45 {
 				break
 			}
-			v44 := (v37 & 15)
-			v46 := (v44 < 10)
-			if v46 {
-				v50 := (v37 >> 4)
-				v53 := (v37 & 15)
-				v54 := (48 + v53)
-				v55 := (string(rune(v54)))
-				v56 := (v55 + v38)
-				v37, v38 = v50, v56
+			v49 := (v42 & 15)
+			v51 := (v49 < 10)
+			if v51 {
+				v55 := (v42 >> 4)
+				v58 := (v42 & 15)
+				v59 := (48 + v58)
+				v60 := (string(rune(v59)))
+				v61 := (v60 + v43)
+				v42, v43 = v55, v61
 				continue
 			}
-			v60 := (v37 >> 4)
-			v63 := (v37 & 15)
-			v64 := (87 + v63)
-			v65 := (string(rune(v64)))
-			v66 := (v65 + v38)
-			v37, v38 = v60, v66
+			v65 := (v42 >> 4)
+			v68 := (v42 & 15)
+			v69 := (87 + v68)
+			v70 := (string(rune(v69)))
+			v71 := (v70 + v43)
+			v42, v43 = v65, v71
 			continue
 		}
-		fmt.Println(v38)
-		v72 := (uint64(14695))
-		v73 := (uint64(1000000000000000))
-		v74 := ((v72 * v73))
-		v76 := (uint64(981039346656037))
-		v77 := ((v74 + v76))
-		var v79 int = 0
-		v80 := v77
-		for ; ; v79 = (v79 + 1) {
-			v81 := len(v11)
-			v82 := (v79 < v81)
-			if v82 {
-				v87 := int(v11[v79])
-				v88 := (int(v80))
-				v89 := (v88 ^ v87)
-				v91 := (v89 * 1099511628211)
-				v92 := (uint64(v91))
-				v80 = v92
+		fmt.Println(v43)
+		v77 := (uint64(14695))
+		v78 := (uint64(1000000000000000))
+		v79 := ((v77 * v78))
+		v81 := (uint64(981039346656037))
+		v82 := ((v79 + v81))
+		var v84 int = 0
+		v85 := v82
+		for ; ; v84 = (v84 + 1) {
+			v86 := len(v16)
+			v87 := (v84 < v86)
+			if v87 {
+				v92 := int(v16[v84])
+				v93 := (int(v85))
+				v94 := (v93 ^ v92)
+				v96 := (v94 * 1099511628211)
+				v97 := (uint64(v96))
+				v85 = v97
 				continue
 			}
 			break
 		}
-		var v97 int = 0
-		v98 := v80
-		var v99 string = ""
-		for ; ; v97 = (v97 + 1) {
-			v101 := (v97 >= 16)
-			if v101 {
+		var v102 int = 0
+		v103 := v85
+		var v104 string = ""
+		for ; ; v102 = (v102 + 1) {
+			v106 := (v102 >= 16)
+			if v106 {
 				break
 			}
-			v105 := (uint64(16))
-			v106 := ((v98 % v105))
-			v107 := (int(v106))
-			v109 := (v107 < 10)
-			if v109 {
-				v113 := ((v98 >> 4))
-				v117 := (uint64(16))
-				v118 := ((v98 % v117))
-				v119 := (int(v118))
-				v120 := (48 + v119)
-				v121 := (string(rune(v120)))
-				v122 := (v121 + v99)
-				v98, v99 = v113, v122
+			v110 := (uint64(16))
+			v111 := ((v103 % v110))
+			v112 := (int(v111))
+			v114 := (v112 < 10)
+			if v114 {
+				v118 := ((v103 >> 4))
+				v122 := (uint64(16))
+				v123 := ((v103 % v122))
+				v124 := (int(v123))
+				v125 := (48 + v124)
+				v126 := (string(rune(v125)))
+				v127 := (v126 + v104)
+				v103, v104 = v118, v127
 				continue
 			}
-			v126 := ((v98 >> 4))
-			v130 := (uint64(16))
-			v131 := ((v98 % v130))
-			v132 := (int(v131))
-			v133 := (87 + v132)
-			v134 := (string(rune(v133)))
-			v135 := (v134 + v99)
-			v98, v99 = v126, v135
+			v131 := ((v103 >> 4))
+			v135 := (uint64(16))
+			v136 := ((v103 % v135))
+			v137 := (int(v136))
+			v138 := (87 + v137)
+			v139 := (string(rune(v138)))
+			v140 := (v139 + v104)
+			v103, v104 = v131, v140
 			continue
 		}
-		fmt.Println(v99)
+		fmt.Println(v104)
 		return 0
 	}
 	fmt.Println("fnv: cannot read that file")

@@ -5218,3 +5218,22 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/errors/ignore.oro go`
 - emitted text changed — `examples/io/roundtrip.oro go`
 - emitted text changed — `examples/pe/pe.oro go`
+
+## 2026-11-28 — on 6e5cd0a8, with uncommitted changes
+
+**Reason:** os/host on Go: text_of, Args and Getenv are go.text composed with how the bytes arrive, the UTF-8 decoder written once (Args gains utf8.ValidString's fast path); ReadAt kept a template
+
+924 runs: 639 emitted, 285 refused; 14575 of 14627 integer operations bounded, 1936 of 2239 loops proven. compiler pass, differential pass, tooling pass.
+
+10 change(s):
+
+- emitted text changed — `examples/hash/crc32.oro go`
+- emitted text changed — `examples/hash/fnv.oro go`
+- emitted text changed — `examples/io/cmp.oro go`
+- emitted text changed — `examples/io/count.oro go`
+- emitted text changed — `examples/io/freq.oro go`
+- emitted text changed — `examples/io/jsonfmt.oro go`
+- emitted text changed — `examples/io/roundtrip.oro go`
+- emitted text changed — `examples/io/wc.oro go`
+- emitted text changed — `examples/num/ledger.oro go`
+- emitted text changed — `examples/pe/pe.oro go`

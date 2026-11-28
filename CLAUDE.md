@@ -125,11 +125,16 @@ survey qualifying types by path; and fixed on the way: a host's product cut to i
 compile time measured ([golibtime](gauntlet/results/golibtime-2026-11-28.md)): a Go compile 132 →
 275 ms, `lib/result.oro` read 328 times a load, 135 ms with the load's reads memoized (windows
 143 → 100), the timing check pairing a quiet calibration's high median, which it had read as load;
-a library's Go cell the Go library's checked declaration where it declares one
-([golibos](gauntlet/results/golibos-2026-11-28.md): `strings.Compare`, os's ReadFile and three
-predicates, WriteFile; the acceptance harness's chain `targets ▷ tg`, the hand declarations nearer
-than a generated file, hamza: "generated shouldn't stop a handwritten from working"), owed from it: an η-expanded cell `fn p(e) { q(e) }` over a pure host call leaving
-`classify`'s case unlowered where `p = q` lowers; a host library's program uses the host's operations (`go.==`), never a language
+a library's Go cell the Go library's checked declaration where it declares one, and a term over
+them where it is one ([golibos](gauntlet/results/golibos-2026-11-28.md): `strings.Compare`, os's
+ReadFile, WriteFile and three predicates, the decodes `go.text` composed; the acceptance harness's chain `targets ▷ tg`, the hand
+declarations nearer than a generated file, hamza: "generated shouldn't stop a handwritten from
+working"), owed from it: an η-expanded cell `fn p(e) { q(e) }` over a pure host call leaving
+`classify`'s case unlowered where `p = q` lowers, ReadAt's term (Open, File.ReadAt with io.EOF as
+success, Close) refusing `pe` on Go by the reducer's step limit at an inlined join point, a segment
+`b[lo:hi]` lent to a host inside a
+definition that lends a buffer and answers a product (its tails do not splice), `go.text` itself a
+template; a host library's program uses the host's operations (`go.==`), never a language
 change in passing; 3. **the assessment's §4**, seven decisions the library met; hamza (2026-11-28): "I agree to 1. a,
 2.a, 3.a 4.a can't decide the others yet", so to build when the Go library resumes: 1A, an iter.Seq
 by uncurrying, S → ((V → Bool) → ()) ≅ S × (V → Bool) → (), a callback under ADR 0143 printed as

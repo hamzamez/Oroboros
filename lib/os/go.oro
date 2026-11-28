@@ -22,15 +22,18 @@ provides go os/host {
     // there over the three predicates below. A fallible call's result is a value of
     // lib/result's sum, read off the host through `error`'s niche (errors.md §4).
     //
-    // A CELL THE GO LIBRARY DECLARES IS ITS DECLARATION: ReadFile and
-    // WriteFile call targets/go/os.oro's, checked against Go, a String passed at a bytestring
-    // parameter by the free coercion String ≤ bytestring (strings.md §6), and the three predicates ARE its IsNotExist, IsExist and
-    // IsPermission, bound by name. A host expr here is only for a term the
-    // library does not declare (ReadAt, the decodes). The η-expanded form,
+    // A CELL THE GO LIBRARY DECLARES IS ITS DECLARATION, and a cell that is a
+    // term is that term over the declarations (golibos-2026-11-28). ReadFile and WriteFile call targets/go/os.oro's,
+    // checked against Go, a String passed at a bytestring parameter by the free
+    // coercion String ≤ bytestring (strings.md §6); the three predicates ARE its
+    // IsNotExist, IsExist and IsPermission, bound by name; the decodes are
+    // go.text composed with how the bytes arrive; ReadAt alone is still a
+    // template (below, why). The η-expanded predicate,
     // `fn not_found?(e ∈ error) (Bool) { gos.IsNotExist(e) }`, left classify's
     // case unlowered on Go ("is 2 values where one is wanted"), where the bare
-    // name lowers: two η-equal cells, two answers (golibos-2026-11-28).
+    // name lowers: two η-equal cells, two answers (owed).
     use result
+    use go
     use go/os as gos
     fn ReadFile(path ∈ String) (result.Result(Array(0..255), error)) { gos.ReadFile(path) }
 
@@ -46,6 +49,19 @@ provides go os/host {
     // READ AT AN OFFSET into a buffer the caller lends, written in place
     // (ADR 0070): os.File.ReadAt of min(len b, size − off) bytes, so the file
     // ending first is a shorter n, and any error is a failure.
+    //
+    // STILL A TEMPLATE, AND A TERM: pread over the hand os is
+    //
+    //   ReadAt(p, off, b) = Open(p) ≫= λf. (f.ReadAt(b, off) with io.EOF ↦ ok) ; Close(f)
+    //
+    // (io.ReaderAt: a read of n < len(b) bytes says why, io.EOF when the file
+    // ended first, so EOF is the shorter n that is no failure, and no Stat is
+    // needed). Written in J, the raw outcome (n, e) carried across a join point
+    // and the sum built after it, it gives cmp and roundtrip the template's
+    // output on every input tried, and pe's reduction does not end within the
+    // step limit: Go inlines the body at each call, where windows keeps it as a
+    // function (ADR 0113). Owed with the reducer's step count at an inlined join
+    // point (golibos-2026-11-28), and a segment lent inside a lending definition.
     fn ReadAt(path ∈ String, off ∈ 0..2^63-1, b ∈ Array(0..255) linear) (n ∈ 0..2^62, r ∈ result.Result((), error))
         ensure n <= len(b') && len(b') == len(b) {
         host expr "func() (int, error) { f, err := os.Open(${path}); if err != nil { return 0, err }; defer f.Close(); fi, err := f.Stat(); if err != nil { return 0, err }; m := int64(len(${b})); if rest := fi.Size() - int64(${off}); rest < m { m = max(rest, 0) }; return f.ReadAt(${b}[:m], int64(${off})) }()" import "os"
@@ -65,26 +81,20 @@ provides go os/host {
     //
     // IT IS d, THE SAME FUNCTION ON EVERY HOST (ADR 0030): the Unicode Standard's
     // maximal-subpart substitution, which is what JavaScript's TextDecoder does.
-    // Go's `string(b)` kept invalid bytes — a value outside Σ* typed `string` —
-    // and Go's own `range` decode gives one U+FFFD per bad byte, not per maximal
-    // subpart, so d is written out. Valid input, the common case, takes the fast
-    // path: d is the identity there.
-    fn text_of(b ∈ Array(0..255)) (String) pure {
-        host expr "func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, \"\\uFFFD\"...) }; i = j }; return string(b) }(string(${b}))" import "unicode/utf8"
-    }
+    // On Go it is `go.text` (targets/go/builtin.oro), written once there: each
+    // cell below is d composed with how the bytes arrive, never a copy of it.
+    fn text_of(b ∈ Array(0..255)) (String) { go.text(go.string_of_bytes(b)) }
 
     // The environment, so a program can be told what to open. The OS's strings
     // are bytes on Unix, so each is decoded by d as it enters — what Node and the
-    // JVM already do to theirs. The loop alone, with no `utf8` fast path: a
-    // template names one package, and this is called once.
+    // JVM already do to theirs: d applied to each of os.Args.
     fn Args() (Array(String)) {
-        host expr "func() []string { d := func(s string) string { b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, \"\\uFFFD\"...) }; i = j }; return string(b) }; a := make([]string, len(os.Args)); for i, s := range os.Args { a[i] = d(s) }; return a }()" import "os"
+        a = gos.Args()
+        alloc(array { go.text(a[i]) : i ∈ 0..len(a) - 1 })
     }
     // A READ OF THE ENVIRONMENT, NOT A FUNCTION OF k: `go/os.Setenv` writes what
     // this reads, and a program may load both. Declared pure, reduction moved a
     // read past a store (gotarget-2026-09-30 §13, at-map), so it is impure on
-    // every host: the interface is one claim.
-    fn Getenv(k ∈ String) (String) {
-        host expr "func(s string) string { b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, \"\\uFFFD\"...) }; i = j }; return string(b) }(os.Getenv(${k}))" import "os"
-    }
+    // every host: the interface is one claim. d of go/os.Getenv.
+    fn Getenv(k ∈ String) (String) { go.text(gos.Getenv(k)) }
 }

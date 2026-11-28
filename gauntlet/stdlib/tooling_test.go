@@ -888,9 +888,10 @@ func TestAcceptanceProgramsRun(t *testing.T) {
 }
 
 // THE HAND LAYER IS NEARER THAN THE GENERATED ONE (golibos-2026-11-28): under the
-// old order the generated os's WriteFile, its mode an fs_FileMode, replaced the
-// hand one that lib/os's Go cell calls with an integer, and hand-nearer is
-// refused naming the generated type; in the hand-first order it builds and runs.
+// old order the generated os replaces the hand one that lib/os's Go cells are
+// written against (WriteFile's mode an fs_FileMode where the cell passes an
+// integer, File.ReadAt's results another shape), and hand-nearer is refused in
+// an os/host cell; in the hand-first order it builds and runs.
 func TestTheHandLayerIsNearerThanTheGenerated(t *testing.T) {
 	a, ok := acceptance()["hand-nearer"]
 	if !ok {
@@ -898,7 +899,7 @@ func TestTheHandLayerIsNearerThanTheGenerated(t *testing.T) {
 	}
 	plantGeneratedNearer = true
 	defer func() { plantGeneratedNearer = false }()
-	a.refuse, a.want = "fs_FileMode", nil
+	a.refuse, a.want = "os/host.", nil
 	runAccept(t, "hand-nearer", a)
 }
 

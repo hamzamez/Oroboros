@@ -4,118 +4,129 @@ package gauntlet
 
 import "fmt"
 import "os"
+import "unicode/utf8"
 
 func GenMain() int {
-	v0 := (func() []string { d := func(s string) string { b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }; a := make([]string, len(os.Args)); for i, s := range os.Args { a[i] = d(s) }; return a }())
+	v0 := (os.Args)
 	v1 := len(v0)
-	v3 := (v1 < 2)
-	if v3 {
+	var n2 int = v1
+	v2 := make([]string, n2)
+	for v3 := 0; v3 < n2; v3++ {
+		var e2 string
+		v4 := v0[v3]
+		v5 := (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v4))
+		e2 = v5
+		v2[v3] = e2
+	}
+	v6 := len(v2)
+	v8 := (v6 < 2)
+	if v8 {
 		fmt.Println("usage: crc32 FILE")
 		return 0
 	}
-	v10 := v0[1]
-	v11, v12 := os.ReadFile(v10)
-	v13 := (v12 == nil)
-	if v13 {
-		v16 := make([]uint32, 256)
-		var v15 []uint32
-		v19 := v16
-		var v20 int = 0
-		for ; ; v20 = (v20 + 1) {
-			v22 := (v20 < 256)
-			if v22 {
-				v25 := (v20 >> 1)
-				v29 := (v20 & 1)
-				v30 := (0 - v29)
-				v31 := (3988292384 & v30)
-				v32 := (v25 ^ v31)
-				v34 := (v32 >> 1)
-				v38 := (v32 & 1)
-				v39 := (0 - v38)
-				v40 := (3988292384 & v39)
-				v41 := (v34 ^ v40)
-				v43 := (v41 >> 1)
-				v47 := (v41 & 1)
-				v48 := (0 - v47)
-				v49 := (3988292384 & v48)
-				v50 := (v43 ^ v49)
-				v52 := (v50 >> 1)
-				v56 := (v50 & 1)
-				v57 := (0 - v56)
-				v58 := (3988292384 & v57)
-				v59 := (v52 ^ v58)
-				v61 := (v59 >> 1)
-				v65 := (v59 & 1)
-				v66 := (0 - v65)
-				v67 := (3988292384 & v66)
-				v68 := (v61 ^ v67)
-				v70 := (v68 >> 1)
-				v74 := (v68 & 1)
-				v75 := (0 - v74)
-				v76 := (3988292384 & v75)
-				v77 := (v70 ^ v76)
-				v79 := (v77 >> 1)
-				v83 := (v77 & 1)
-				v84 := (0 - v83)
-				v85 := (3988292384 & v84)
-				v86 := (v79 ^ v85)
-				v88 := (v86 >> 1)
-				v92 := (v86 & 1)
-				v93 := (0 - v92)
-				v94 := (3988292384 & v93)
-				v95 := (v88 ^ v94)
-				v19[v20] = uint32(v95)
+	v15 := v2[1]
+	v16, v17 := os.ReadFile(v15)
+	v18 := (v17 == nil)
+	if v18 {
+		v21 := make([]uint32, 256)
+		var v20 []uint32
+		v24 := v21
+		var v25 int = 0
+		for ; ; v25 = (v25 + 1) {
+			v27 := (v25 < 256)
+			if v27 {
+				v30 := (v25 >> 1)
+				v34 := (v25 & 1)
+				v35 := (0 - v34)
+				v36 := (3988292384 & v35)
+				v37 := (v30 ^ v36)
+				v39 := (v37 >> 1)
+				v43 := (v37 & 1)
+				v44 := (0 - v43)
+				v45 := (3988292384 & v44)
+				v46 := (v39 ^ v45)
+				v48 := (v46 >> 1)
+				v52 := (v46 & 1)
+				v53 := (0 - v52)
+				v54 := (3988292384 & v53)
+				v55 := (v48 ^ v54)
+				v57 := (v55 >> 1)
+				v61 := (v55 & 1)
+				v62 := (0 - v61)
+				v63 := (3988292384 & v62)
+				v64 := (v57 ^ v63)
+				v66 := (v64 >> 1)
+				v70 := (v64 & 1)
+				v71 := (0 - v70)
+				v72 := (3988292384 & v71)
+				v73 := (v66 ^ v72)
+				v75 := (v73 >> 1)
+				v79 := (v73 & 1)
+				v80 := (0 - v79)
+				v81 := (3988292384 & v80)
+				v82 := (v75 ^ v81)
+				v84 := (v82 >> 1)
+				v88 := (v82 & 1)
+				v89 := (0 - v88)
+				v90 := (3988292384 & v89)
+				v91 := (v84 ^ v90)
+				v93 := (v91 >> 1)
+				v97 := (v91 & 1)
+				v98 := (0 - v97)
+				v99 := (3988292384 & v98)
+				v100 := (v93 ^ v99)
+				v24[v25] = uint32(v100)
 				continue
 			}
 			break
 		}
-		v15 = v19
-		var v103 int = 0
-		var v104 int = 4294967295
-		for ; ; v103 = (v103 + 1) {
-			v105 := len(v11)
-			v106 := (v103 < v105)
-			if v106 {
-				v111 := int(v11[v103])
-				v112 := (v104 ^ v111)
-				v114 := (v112 & 255)
-				v115 := int(v15[v114])
-				v117 := (v104 >> 8)
-				v118 := (v115 ^ v117)
-				v104 = v118
+		v20 = v24
+		var v108 int = 0
+		var v109 int = 4294967295
+		for ; ; v108 = (v108 + 1) {
+			v110 := len(v16)
+			v111 := (v108 < v110)
+			if v111 {
+				v116 := int(v16[v108])
+				v117 := (v109 ^ v116)
+				v119 := (v117 & 255)
+				v120 := int(v20[v119])
+				v122 := (v109 >> 8)
+				v123 := (v120 ^ v122)
+				v109 = v123
 				continue
 			}
 			break
 		}
-		v122 := (v104 ^ 4294967295)
-		var v126 int = 0
-		var v127 int = v122
-		var v128 string = ""
-		for ; ; v126 = (v126 + 1) {
-			v130 := (v126 >= 8)
-			if v130 {
+		v127 := (v109 ^ 4294967295)
+		var v131 int = 0
+		var v132 int = v127
+		var v133 string = ""
+		for ; ; v131 = (v131 + 1) {
+			v135 := (v131 >= 8)
+			if v135 {
 				break
 			}
-			v134 := (v127 & 15)
-			v136 := (v134 < 10)
-			if v136 {
-				v140 := (v127 >> 4)
-				v143 := (v127 & 15)
-				v144 := (48 + v143)
-				v145 := (string(rune(v144)))
-				v146 := (v145 + v128)
-				v127, v128 = v140, v146
+			v139 := (v132 & 15)
+			v141 := (v139 < 10)
+			if v141 {
+				v145 := (v132 >> 4)
+				v148 := (v132 & 15)
+				v149 := (48 + v148)
+				v150 := (string(rune(v149)))
+				v151 := (v150 + v133)
+				v132, v133 = v145, v151
 				continue
 			}
-			v150 := (v127 >> 4)
-			v153 := (v127 & 15)
-			v154 := (87 + v153)
-			v155 := (string(rune(v154)))
-			v156 := (v155 + v128)
-			v127, v128 = v150, v156
+			v155 := (v132 >> 4)
+			v158 := (v132 & 15)
+			v159 := (87 + v158)
+			v160 := (string(rune(v159)))
+			v161 := (v160 + v133)
+			v132, v133 = v155, v161
 			continue
 		}
-		fmt.Println(v128)
+		fmt.Println(v133)
 		return 0
 	}
 	fmt.Println("crc32: cannot read that file")

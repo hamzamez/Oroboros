@@ -4,8 +4,9 @@
 // and the hand targets/go/os.oro is the nearer layer: where both declare a name
 // the hand one wins (golibos-2026-11-28). lib/os's Go cell writes a file through
 // the hand go/os.WriteFile at the integer mode 438 (0o666); under the generated
-// declaration that mode is an fs_FileMode, which an integer does not inhabit, so
-// the other order refuses this program (TestTheHandLayerIsNearerThanTheGenerated).
+// declarations that mode is an fs_FileMode, which an integer does not inhabit,
+// and File.ReadAt's results another shape, so the other order refuses this
+// program in an os/host cell (TestTheHandLayerIsNearerThanTheGenerated).
 //
 // It writes six bytes through the portable os, reads them back, and prints the
 // count.

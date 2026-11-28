@@ -5,68 +5,79 @@ package gauntlet
 import "fmt"
 import "os"
 import "strconv"
+import "unicode/utf8"
 
 func GenMain() int {
-	v0 := (func() []string { d := func(s string) string { b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }; a := make([]string, len(os.Args)); for i, s := range os.Args { a[i] = d(s) }; return a }())
+	v0 := (os.Args)
 	v1 := len(v0)
-	v3 := (v1 < 2)
-	if v3 {
+	var n2 int = v1
+	v2 := make([]string, n2)
+	for v3 := 0; v3 < n2; v3++ {
+		var e2 string
+		v4 := v0[v3]
+		v5 := (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v4))
+		e2 = v5
+		v2[v3] = e2
+	}
+	v6 := len(v2)
+	v8 := (v6 < 2)
+	if v8 {
 		fmt.Println("usage: count FILE")
 		return 0
 	}
-	v10 := v0[1]
-	v11, v12 := os.ReadFile(v10)
-	v13 := (v12 == nil)
-	if v13 {
-		v14 := len(v11)
-		v16 := (v14 >= 16777216)
-		if v16 {
+	v15 := v2[1]
+	v16, v17 := os.ReadFile(v15)
+	v18 := (v17 == nil)
+	if v18 {
+		v19 := len(v16)
+		v21 := (v19 >= 16777216)
+		if v21 {
 			fmt.Println("count: file is larger than this tool accepts")
 			return 0
 		}
-		var v27 int = 0
-		var v28 int = 0
-		var v29 bool = false
-		var v30 int = 0
-		var v26 int
-		for ; ; v30 = (v30 + 1) {
-			v31 := len(v11)
-			v32 := (v30 >= v31)
-			if v32 {
-				v35 := (strconv.Itoa(v27))
-				fmt.Println(v35)
-				v37 := (strconv.Itoa(v28))
-				fmt.Println(v37)
-				v39 := len(v11)
-				v40 := (strconv.Itoa(v39))
+		var v32 int = 0
+		var v33 int = 0
+		var v34 bool = false
+		var v35 int = 0
+		var v31 int
+		for ; ; v35 = (v35 + 1) {
+			v36 := len(v16)
+			v37 := (v35 >= v36)
+			if v37 {
+				v40 := (strconv.Itoa(v32))
 				fmt.Println(v40)
-				v26 = v39
+				v42 := (strconv.Itoa(v33))
+				fmt.Println(v42)
+				v44 := len(v16)
+				v45 := (strconv.Itoa(v44))
+				fmt.Println(v45)
+				v31 = v44
 				break
 			}
-			v44 := int(v11[v30])
-			v46 := (v44 == 10)
-			var v47 int
-			if v46 {
-				v50 := (v27 + 1)
-				v47 = v50
+			v49 := int(v16[v35])
+			v51 := (v49 == 10)
+			var v52 int
+			if v51 {
+				v55 := (v32 + 1)
+				v52 = v55
 			} else {
-				v47 = v27
+				v52 = v32
 			}
-			v56 := (v44 == 32)
-			v57 := (v56 || ((v44 >= 9) && (v44 <= 13)))
-			if v57 {
-				v27, v29 = v47, false
+			v61 := (v49 == 32)
+			v62 := (v61 || ((v49 >= 9) && (v49 <= 13)))
+			if v62 {
+				v32, v34 = v52, false
 				continue
 			}
-			if v29 {
-				v27 = v47
+			if v34 {
+				v32 = v52
 				continue
 			}
-			v75 := (v28 + 1)
-			v27, v28, v29 = v47, v75, true
+			v80 := (v33 + 1)
+			v32, v33, v34 = v52, v80, true
 			continue
 		}
-		return v26
+		return v31
 	}
 	fmt.Println("count: cannot read that file")
 	return 0

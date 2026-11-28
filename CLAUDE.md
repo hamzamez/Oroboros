@@ -127,7 +127,8 @@ compile time measured ([golibtime](gauntlet/results/golibtime-2026-11-28.md)): a
 143 → 100), the timing check pairing a quiet calibration's high median, which it had read as load;
 a library's Go cell the Go library's checked declaration where it declares one
 ([golibos](gauntlet/results/golibos-2026-11-28.md): `strings.Compare`, os's ReadFile and three
-predicates), owed from it: an η-expanded cell `fn p(e) { q(e) }` over a pure host call leaving
+predicates, WriteFile; the acceptance harness's chain `targets ▷ tg`, the hand declarations nearer
+than a generated file, hamza: "generated shouldn't stop a handwritten from working"), owed from it: an η-expanded cell `fn p(e) { q(e) }` over a pure host call leaving
 `classify`'s case unlowered where `p = q` lowers; a host library's program uses the host's operations (`go.==`), never a language
 change in passing; 3. **the assessment's §4**, seven decisions the library met; hamza (2026-11-28): "I agree to 1. a,
 2.a, 3.a 4.a can't decide the others yet", so to build when the Go library resumes: 1A, an iter.Seq

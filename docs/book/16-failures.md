@@ -811,9 +811,9 @@ export fn save(path ∈ String, data ∈ Array(0..255)) (Int) {
 <!-- gen go docs/book/code/fail/save.oro -->
 ```go
 func FailSave(v0 string, v1 []byte) int {
-    v2 := (os.WriteFile(v0, v1, 0o666))
-    v3 := (v2 == nil)
-    if v3 {
+    v3 := (os.WriteFile(v0, v1, os.FileMode(438)))
+    v4 := (v3 == nil)
+    if v4 {
         return 0
     }
     return 1
@@ -833,7 +833,7 @@ export function failSave(v0, v1) {
 ```
 
 On Go, `os.WriteFile` returns an `error` that is `nil` when all went well, and the `case` is
-the test `v2 == nil`: Go's own convention, used as it stands. Nothing was wrapped. On
+the test `v3 == nil`: Go's own convention, used as it stands. Nothing was wrapped. On
 JavaScript the host throws, and the one `try`/`catch` in the emitted code is the bridge that
 turns the exception back into a value. (`'ok(u)` carries the empty tuple `()`: a write that
 worked has nothing to report.)

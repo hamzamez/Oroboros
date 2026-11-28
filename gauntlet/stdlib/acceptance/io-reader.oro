@@ -5,35 +5,36 @@
 // refuted it — but this is the part that IS an interface, and it costs one
 // declared edge:
 //
-//   (implements ptr-os-File io-Reader …)
+//   axiom File ⊆ `go/io`.Reader ∩ …      (targets/go/os.oro, by hand)
 //
 // AN INTERFACE IS AN EXISTENTIAL TYPE, `∃X. X × Πᵢ(X → Tᵢ)` (Mitchell & Plotkin
 // 1988). PACKING one is manufacturing a closure and is refused (callbacks.md
 // tier 3). This program does not pack one: it obtains an `*os.File` and hands it
-// over, and **Go's own compiler inserts the coercion**. The emitted text is
-//
-//   b, e2 := io.ReadAll(f)
-//
-// with no conversion syntax at all — `⟦coerce⟧ = id`, zero emitted characters.
+// over, and **Go's own compiler inserts the coercion**. The emitted call is
+// `io.ReadAll` applied to the *os.File's variable, with no conversion syntax at all — `⟦coerce⟧ = id`, zero emitted characters.
 // What the edge buys is our own type checker not refusing a program the host
 // accepts.
 //
-// EVERY EDGE IS HOST-VERIFIED. The Go api manifest lists the EXPORTED API, so an
-// interface sealed by an unexported method (`ast.Decl` has `declNode()`) looks
-// satisfied by everything — 182 of 1,651 candidates were false, and `go build`
-// on the generated assertion file named every one. The relation this program
-// relies on is the survivors.
+// EVERY EDGE IS HOST-VERIFIED: the hand declarations' interfaces are checked
+// against Go's manifest (TestHandDeclarationsAgreeWithTheHost). First written for
+// the survey's generated os and io, it is written against the hand ones since
+// golibos-2026-11-28, which are the authority: a fallible call is a sum.
 //
 // It prints the size of `go.mod`, which is `wc -c`.
 use go
 use go/os as gos
+use go/os/File as file
 use go/io as gio
 use io
+use result
 
 export fn main() {
-    (f, e1) = gos.Open("go.mod")
-    if go.err_nil(e1) {
-        (b, e2) = gio.ReadAll(f)
-        if go.err_nil(e2) { io.print_int(len(b)) } else { io.print_int(0) }
-    } else { io.print_int(0) }
+    case gos.Open("go.mod") {
+        result.'err(e) -> io.print_int(0)
+        result.'ok(f) -> {
+            (b, e2) = gio.ReadAll(f)
+            ignore(file.Close(f))
+            case e2 { result.'ok(u) -> io.print_int(len(b)); result.'err(e) -> io.print_int(0) }
+        }
+    }
 }

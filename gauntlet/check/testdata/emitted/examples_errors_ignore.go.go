@@ -5,7 +5,7 @@ package gauntlet
 import "os"
 
 func GenSave(v0 string, v1 []byte) int {
-	os.WriteFile(v0, v1, 0o666)
+	os.WriteFile(v0, v1, os.FileMode(438))
 	return 0
 }
 

@@ -860,14 +860,14 @@ func GenMain() int {
 								break
 							}
 							v1245 := v0[2]
-							v1246 := (os.WriteFile(v1245, v1229, 0o666))
-							v1247 := (v1246 == nil)
-							if v1247 {
+							v1247 := (os.WriteFile(v1245, v1229, os.FileMode(438)))
+							v1248 := (v1247 == nil)
+							if v1248 {
 								v1208 = 0
 							} else {
-								v1251 := v0[2]
-								v1252 := ("pe: cannot write " + v1251)
-								fmt.Println(v1252)
+								v1252 := v0[2]
+								v1253 := ("pe: cannot write " + v1252)
+								fmt.Println(v1253)
 								v1208 = 0
 							}
 							v10 = v1208

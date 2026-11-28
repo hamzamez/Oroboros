@@ -5206,3 +5206,15 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 1 change(s):
 
 - compiler output changed — `examples/tally/tally.oro go`
+
+## 2026-11-28 — on a6b43712, with uncommitted changes
+
+**Reason:** os/host's Go WriteFile calls the hand go/os.WriteFile at 438 (0o666): the mode now spelled os.FileMode(438), the same value; the acceptance harness's hand layer nearer than the generated
+
+924 runs: 639 emitted, 285 refused; 14575 of 14627 integer operations bounded, 1936 of 2239 loops proven. compiler pass, differential pass, tooling pass.
+
+3 change(s):
+
+- emitted text changed — `examples/errors/ignore.oro go`
+- emitted text changed — `examples/io/roundtrip.oro go`
+- emitted text changed — `examples/pe/pe.oro go`

@@ -297,7 +297,7 @@
    note: gen-quarter: 4 division(s) became a shift or a mask
 == examples/errors/expect.oro windows emitted 92ec9667af2b83aa1b13168920f59776be93216e40fa257b382ebc61b5723b12
    note: gen-quarter: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
-== examples/errors/ignore.oro go emitted 8884519c312e32db6c0cd9bbcd2dd117d3c623efac1601f4d377b8c523d99367
+== examples/errors/ignore.oro go emitted cd8a1d605d0d760cb5a630378d2df26673e93f7890cd4674eaa82bc2fd8212fb
 == examples/errors/ignore.oro js emitted 07572c03a3c589d17ab47468b8b6f6a4435bf914e4d0fc3c04f490d87f5df75d
 == examples/errors/ignore.oro java emitted 4d2a4e9db2c14414fed22f576e9093afe8534cef5a610df4be299b813af8354f
 == examples/errors/ignore.oro windows emitted 2d3ee77230d1fef435dbba68accccfbb25b63cc8c6d0294b3c3d8f813e49637e
@@ -550,7 +550,7 @@
    note: os/host.readfile (kept): 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: os/host.Args (kept): 39 of 39 integer operations bounded; 5 of 5 loop(s) proven terminating
-== examples/io/roundtrip.oro go emitted b4c09e2c40ed6ee3549e3521bb172678dd305263ab5b5b4b5c77fd75007de922
+== examples/io/roundtrip.oro go emitted 7fc7908d2df2ba83d8137faf4d13d3be7bb02704ae92c1c1eb38f655634eaa9b
    note: gen-main: 6 of 6 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/io/roundtrip.oro js emitted dafce334f4ffdf1c1f087a98635c2f8fa029fbf78e9f32ebca07453228c71bf3
    note: gen-main: 6 of 6 integer operations bounded; 0 of 0 loop(s) proven terminating
@@ -1227,7 +1227,7 @@
 == examples/os/wc.oro windows refused
    gen: examples/os/wc.oro: in close: `go/os/File`.Close is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os/File` matched no file on the search path and this target provides no module go/os/File either, so every name from it is unbound. Check the path.
-== examples/pe/pe.oro go emitted 0bfe6a31ae0e690456b1aba81fc95747fca7d74c2502f7d1721b2448020ffd71
+== examples/pe/pe.oro go emitted ea2f400febe31ea48ab010b45ce9844889afbe7ee8e42a8d906c87efeaf660cb
    note: gen-main: 14 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 341 of 341 integer operations bounded; 20 of 20 loop(s) proven terminating
    note: gen-main: 44 division(s) became a shift or a mask

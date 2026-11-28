@@ -118,35 +118,47 @@ fn append(src, enc) {
 }
 
 fn streams(src) {
-    (dir, e0) = gos.MkdirTemp("", "orohex")
-    // the encoder writes H(src)
-    {
-        (f, e1) = gos.Create(go.text(dir) ++ "/enc")
-        { (n, e2) = gio.WriteString(hex.NewEncoder(f), go.string_of_bytes(src)); fmt.Println(n) }
-        file.Close(f)
-    }
-    { (b, e3) = gos.ReadFile(go.text(dir) ++ "/enc"); fmt.Println(os.text_of(b)) }
-    // the decoder reads G of it back
-    {
-        (f, e4) = gos.Open(go.text(dir) ++ "/enc")
-        { (b, e5) = gio.ReadAll(hex.NewDecoder(f)); fmt.Println(b); fmt.Println(go.err_nil(e5)) }
-        file.Close(f)
-    }
-    // the dumper, CLOSED. `Close` is `io.Closer`'s, and it reaches a
-    // `io.WriteCloser` because that interface's companion INCLUDES Closer's
-    // (targets/go/io.oro) — until companions existed there was no way to give an
-    // interface a method, and this dump was missing its last, partial line.
-    {
-        (f, e6) = gos.Create(go.text(dir) ++ "/dump")
-        {
-            d = hex.Dumper(f)
-            { (n, e7) = gio.WriteString(d, go.string_of_bytes(src)); fmt.Println(n) }
-            fmt.Println(case wc.Close(d) { result.'ok(u) -> true; result.'err(e) -> false })
+    // Written against the HAND os and io (targets/go/os.oro, io.oro): a
+    // fallible call is a sum, a partial success its value beside a relevant
+    // 1 + E (golibos-2026-11-28; the generated os it was first written for is
+    // no longer the authority).
+    case gos.MkdirTemp("", "orohex") {
+        result.'err(e) -> fmt.Println(e)
+        result.'ok(dir) -> {
+            // the encoder writes H(src)
+            case gos.Create(go.text(dir) ++ "/enc") {
+                result.'err(e) -> fmt.Println(e)
+                result.'ok(f) -> {
+                    { (n, e2) = gio.WriteString(hex.NewEncoder(f), go.string_of_bytes(src)); ignore(e2); fmt.Println(n) }
+                    ignore(file.Close(f))
+                }
+            }
+            case gos.ReadFile(go.text(dir) ++ "/enc") { result.'ok(b) -> fmt.Println(os.text_of(b)); result.'err(e) -> fmt.Println(e) }
+            // the decoder reads G of it back
+            case gos.Open(go.text(dir) ++ "/enc") {
+                result.'err(e) -> fmt.Println(e)
+                result.'ok(f) -> {
+                    { (b, e5) = gio.ReadAll(hex.NewDecoder(f)); fmt.Println(b); fmt.Println(ok?(e5)) }
+                    ignore(file.Close(f))
+                }
+            }
+            // the dumper, CLOSED. `Close` is `io.Closer`'s, and it reaches a
+            // `io.WriteCloser` because that interface's companion INCLUDES Closer's
+            // (targets/go/io.oro) — until companions existed there was no way to give an
+            // interface a method, and this dump was missing its last, partial line.
+            case gos.Create(go.text(dir) ++ "/dump") {
+                result.'err(e) -> fmt.Println(e)
+                result.'ok(f) -> {
+                    d = hex.Dumper(f)
+                    { (n, e7) = gio.WriteString(d, go.string_of_bytes(src)); ignore(e7); fmt.Println(n) }
+                    fmt.Println(ok?(wc.Close(d)))
+                    ignore(file.Close(f))
+                }
+            }
+            case gos.ReadFile(go.text(dir) ++ "/dump") { result.'ok(b) -> fmt.Println(os.text_of(b)); result.'err(e) -> fmt.Println(e) }
+            ignore(gos.RemoveAll(dir))
         }
-        file.Close(f)
     }
-    { (b, e8) = gos.ReadFile(go.text(dir) ++ "/dump"); fmt.Println(os.text_of(b)) }
-    gos.RemoveAll(dir)
 }
 
 export fn main() {

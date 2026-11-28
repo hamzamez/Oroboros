@@ -22,8 +22,8 @@ provides go os/host {
     // there over the three predicates below. A fallible call's result is a value of
     // lib/result's sum, read off the host through `error`'s niche (errors.md §4).
     //
-    // A CELL THE GO LIBRARY DECLARES IS ITS DECLARATION: ReadFile calls
-    // targets/go/os.oro's, checked against Go, a String passed at a bytestring
+    // A CELL THE GO LIBRARY DECLARES IS ITS DECLARATION: ReadFile and
+    // WriteFile call targets/go/os.oro's, checked against Go, a String passed at a bytestring
     // parameter by the free coercion String ≤ bytestring (strings.md §6), and the three predicates ARE its IsNotExist, IsExist and
     // IsPermission, bound by name. A host expr here is only for a term the
     // library does not declare (ReadAt, the decodes). The η-expanded form,
@@ -39,14 +39,9 @@ provides go os/host {
     // share none: Java's Files.write takes no permissions, and on Windows a mode is
     // one read-only bit. What all three do is create with 0666 before the umask
     // and truncate an existing file without changing its mode, so that is the
-    // cell. A program that wants a mode names `go/os.WriteFile`, which is Go's.
-    // THE CELL IS A TERM OF ITS OWN, WriteFile at a fixed mode, so it spells
-    // the call: the mode parameter is typed differently by the Go library's
-    // layers (0..2^32-1 by hand, the survey's fs.FileMode), and no one literal
-    // argument fits both (golibos-2026-11-28).
-    fn WriteFile(path ∈ String, data ∈ Array(0..255)) (result.Result((), error)) {
-        host expr "os.WriteFile(${path}, ${data}, 0o666)" import "os"
-    }
+    // cell: Go's WriteFile at 438, 0o666. A program that wants a mode names
+    // `go/os.WriteFile`, which is Go's.
+    fn WriteFile(path ∈ String, data ∈ Array(0..255)) (result.Result((), error)) { gos.WriteFile(path, data, 438) }
 
     // READ AT AN OFFSET into a buffer the caller lends, written in place
     // (ADR 0070): os.File.ReadAt of min(len b, size − off) bytes, so the file

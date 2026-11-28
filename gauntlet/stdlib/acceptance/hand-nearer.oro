@@ -1,0 +1,30 @@
+// ACCEPTANCE: the hand declarations are nearer than the generated ones.
+//
+// The survey's generated os.oro is supplied in the program's own target layer,
+// and the hand targets/go/os.oro is the nearer layer: where both declare a name
+// the hand one wins (golibos-2026-11-28). lib/os's Go cell writes a file through
+// the hand go/os.WriteFile at the integer mode 438 (0o666); under the generated
+// declaration that mode is an fs_FileMode, which an integer does not inhabit, so
+// the other order refuses this program (TestTheHandLayerIsNearerThanTheGenerated).
+//
+// It writes six bytes through the portable os, reads them back, and prints the
+// count.
+use go
+use go/os as gos
+use go/fmt
+use os
+use result
+
+export fn main() {
+    p = go.text(gos.TempDir()) ++ "/oro-hand-nearer.txt"
+    case os.WriteFile(p, utf8_encode("nearer")) {
+        result.'err(e) -> fmt.Println("write failed")
+        result.'ok(u) -> {
+            case os.ReadFile(p) {
+                result.'ok(b) -> fmt.Println(len(b))
+                result.'err(e) -> fmt.Println("read failed")
+            }
+            ignore(gos.Remove(p))
+        }
+    }
+}

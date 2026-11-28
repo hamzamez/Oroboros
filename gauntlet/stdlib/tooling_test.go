@@ -737,10 +737,9 @@ func acceptance() map[string]accept {
 		// checks those declarations against what it spells.
 		"unicode-utf8": {host: "go", target: "go", layer: "tg", flags: checked, want: utf8Reference()},
 		// A SECOND WHOLE PACKAGE by hand, encoding/hex: each section of the
-		// program is a law of the package's algebra (hex-2026-09-14 §1), and the
-		// streams need the generated os and io to obtain a file to write to.
-		"encoding-hex": {host: "go", target: "go", layer: "tg", flags: checked, want: hexReference(),
-			files: map[string]string{"tg/go/os-gen.oro": "os.oro", "tg/go/io-gen.oro": "io.oro"}},
+		// program is a law of the package's algebra (hex-2026-09-14 §1), its
+		// streams writing files through the hand os and io.
+		"encoding-hex": {host: "go", target: "go", layer: "tg", flags: checked, want: hexReference()},
 		// A THIRD, strconv, and the first whose integers are the host's own
 		// (ADR 0026): ParseUint's result is a uint64, and the program divides it
 		// and sums its digits in a machine word (strconv-2026-09-22).
@@ -783,10 +782,13 @@ func acceptance() map[string]accept {
 		// go/os)` finds it as a module and reads it with the wrong grammar. The
 		// README said so for io-reader, and the recipe beside it had not been run
 		// since; this test is the first thing that ran it.
-		"os-methods": {host: "go", target: "go", layer: "tg", want: []string{"64"},
+		// The hand os nearer than a stale generated one it is given: lib/os's
+		// WriteFile calls the hand go/os.WriteFile at an integer mode
+		// (TestTheHandLayerIsNearerThanTheGenerated plants the other order).
+		"hand-nearer": {host: "go", target: "go", layer: "tg", want: []string{"6"},
 			files: map[string]string{"tg/go/os-gen.oro": "os.oro"}},
-		"io-reader": {host: "go", target: "go", layer: "tg", want: []string{size},
-			files: map[string]string{"tg/go/os-gen.oro": "os.oro", "tg/go/io-gen.oro": "io.oro"}},
+		"os-methods": {host: "go", target: "go", layer: "tg", want: []string{"64"}},
+		"io-reader":  {host: "go", target: "go", layer: "tg", want: []string{size}},
 		// THE ERROR MODEL against the HAND os, with no generated layer: Open a
 		// sum, Read a partial success, Close succeeding with nothing
 		// (spec/errors.md §4, sumrep-2026-10-06).
@@ -866,6 +868,12 @@ func oroBuild(t *testing.T) string {
 	return buildBin
 }
 
+// plantGeneratedNearer layers the generated declarations over the hand ones,
+// the order before golibos-2026-11-28: encoding-hex is then refused, the
+// generated os's WriteFile taking an fs_FileMode where lib/os's Go cell passes
+// the hand declaration's integer.
+var plantGeneratedNearer bool
+
 func TestAcceptanceProgramsRun(t *testing.T) {
 	progs := acceptance()
 	var names []string
@@ -875,7 +883,28 @@ func TestAcceptanceProgramsRun(t *testing.T) {
 	sort.Strings(names)
 	for _, name := range names {
 		a := progs[name]
-		t.Run(name, func(t *testing.T) {
+		t.Run(name, func(t *testing.T) { runAccept(t, name, a) })
+	}
+}
+
+// THE HAND LAYER IS NEARER THAN THE GENERATED ONE (golibos-2026-11-28): under the
+// old order the generated os's WriteFile, its mode an fs_FileMode, replaced the
+// hand one that lib/os's Go cell calls with an integer, and hand-nearer is
+// refused naming the generated type; in the hand-first order it builds and runs.
+func TestTheHandLayerIsNearerThanTheGenerated(t *testing.T) {
+	a, ok := acceptance()["hand-nearer"]
+	if !ok {
+		t.Fatal("no hand-nearer case")
+	}
+	plantGeneratedNearer = true
+	defer func() { plantGeneratedNearer = false }()
+	a.refuse, a.want = "fs_FileMode", nil
+	runAccept(t, "hand-nearer", a)
+}
+
+func runAccept(t *testing.T, name string, a accept) {
+	{
+		{
 			if a.target == "windows" && runtime.GOOS != "windows" {
 				t.Skip("the windows target builds and runs only on Windows")
 			}
@@ -959,7 +988,17 @@ func TestAcceptanceProgramsRun(t *testing.T) {
 			if err := os.MkdirAll(filepath.Join(proj, a.layer), 0o755); err != nil {
 				t.Fatal(err)
 			}
-			layers := filepath.Join(proj, a.layer) + string(os.PathListSeparator) + filepath.Join(root, "targets")
+			// THE HAND DECLARATIONS ARE THE AUTHORITY: targets/ is the nearer layer,
+			// so where both declare a name the hand one wins, and a generated file
+			// only adds names no hand file declares (hamza, 2026-11-28: "generated
+			// shouldn't stop a handwritten from working"). In the other order a
+			// stale generated os.oro replaced the hand os under every case that
+			// supplied it, and a library cell calling go/os.WriteFile met the
+			// generated mode type (golibos-2026-11-28).
+			layers := filepath.Join(root, "targets") + string(os.PathListSeparator) + filepath.Join(proj, a.layer)
+			if plantGeneratedNearer {
+				layers = filepath.Join(proj, a.layer) + string(os.PathListSeparator) + filepath.Join(root, "targets")
+			}
 			out := filepath.Join(proj, artifact[a.target].name)
 			argv := append([]string{bin}, a.flags...)
 			argv = append(argv, "-target="+a.target, "-targets", layers, "-o", out, src)
@@ -990,7 +1029,7 @@ func TestAcceptanceProgramsRun(t *testing.T) {
 			if strings.Join(lines, "\n") != strings.Join(want, "\n") {
 				t.Errorf("printed %q, and the host's answer is %q", lines, want)
 			}
-		})
+		}
 	}
 }
 

@@ -11,7 +11,8 @@ thing or few things that has to be part of the language for this to work, what a
 that can be implemented in libraries and target modules."
 
 This note extends [floats-research.md](floats-research.md) (Part II, ADR 0086) and
-[spec/numbers.md](spec/numbers.md). It decides nothing; §9 lists the decisions.
+[spec/numbers.md](spec/numbers.md). It decides nothing; §9 lists the decisions. **Decided 2026-11-28**
+([ADR 0188](decisions/0188-the-numeric-sort-is-the-field-q.md)): hamza agreed to §9 as it recommends.
 
 ## 1. The question, separated
 

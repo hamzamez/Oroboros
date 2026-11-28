@@ -95,6 +95,7 @@ everything in them is built (hamza, 2026-10-10).
 | [storeorder-research.md](docs/storeorder-research.md): program-order stores are the state-passing translation's image | ADR 0052, 0058 | built ([storeorder-2026-10-15](gauntlet/results/storeorder-2026-10-15.md)) |
 | [arrow-research.md](docs/arrow-research.md): the arrow is a claim on a host's callback parameter | ADR 0053, 0133, 0143 | built at a host's callback parameter and field, on every target ([callbacks](gauntlet/results/callbacks-2026-11-20.md)); a function a host returns not |
 | [concurrency-research.md](docs/concurrency-research.md): a process is a Mealy machine; a crash the exception effect, a link its propagation, a supervisor its handler; isolation a typing property, determinacy computed | ADR 0081 (the direction, C2 with C3 and C4 as fragments) | not built; §7's six questions and the surface answered when a program meets them |
+| [bases-research.md](docs/bases-research.md): a number has no base; a grid is the lattice (1/d)ℤ, the grids the divisibility lattice and ℚ their union; a format F(b, p, E) locally uniform, its rounding one formula; the sort ℚ, ÷ exact, a static divisor's value a scaled word | ADR 0188 (amends 0086) | not built; its order ADR 0188 item 6, the specification first |
 
 ## Where it stands
 
@@ -106,8 +107,21 @@ wrong about half the time.
 
 **The current assessment is [assessment-2026-11-28.md](docs/assessment-2026-11-28.md)**; read it before
 planning. **Its plan, §5** (set 2026-11-28, during hamza's night for the Go library: "what needs a
-choice or a decision or a wall set it aside, everything else add it"), in order: 1. the full check,
-and any accept it needs; 2. **the Go library, continued by golib's method**
+choice or a decision or a wall set it aside, everything else add it"), in order: 1. ~~the full check~~ done
+(878518da);
+**the order of everything open, here and in not-built.md, is the algebra's and the need's** (hamza,
+2026-11-28: "let the algebra and need decide the order same with everything in the plan and the not
+built"): a linear extension of dependence, what a program needs first, derived again as items end
+(the assessment's table); **next, why a library's host
+cells are still templates** (hamza, 2026-11-28: "we were working on why host implementations still use
+templates, and we stopped at readAt"), the assessment's T1–T5: `os.ReadAt` on Go, whose term `pe` refuses
+by the reducer's step limit; the η-expanded cell and the lent segment; `io`'s print cells; `go.text`; the
+JVM's and JavaScript's cells, which wait on their hosts' declarations; **numbers in any base** (ADR 0188,
+decided); 1′. **for a quiet machine** (hamza, 2026-11-28: "to be resumed when the machine is quiter,
+since measurments are part of the deal"), the assessment's Q1–Q8: what one `oro-build` holds 4.2 GB for,
+a `-timing` run (Go's 2.20× unexplained), the analysis memo on or removed, the day's gains measured
+again, the witnesses owed, what the passes rewrite, the check's leftovers, `Target.Defs` written in
+place; 2. **the Go library, continued by golib's method**
 ([golib](gauntlet/results/golib-2026-11-28.md): the algebra first, the declarations by hand, the
 check against the survey and the manifest, a program whose sections are the laws against
 hand-written Go), package by package (time, math, sort and container, regexp, the digests,
@@ -1328,6 +1342,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | The power is the monoid homomorphism n ↦ xⁿ of (ℕ, +) into (ℤ, ·), `where n >= 0`, the language's on every target; one IR operation decided by its interval rule (the hull over k ∈ {c, c+1, d−1, d}), then square-and-multiply, each product carrying the lemma's bound max(1, |xⁿ|), spelled exactly, its ends its loop's thresholds | [0185](docs/decisions/0185-the-power-is-the-monoid-homomorphism-of-n-into-z.md) |
 | Equality is the diagonal Δ_S of every first-order sort, by its construction: a product's componentwise in the reducer, a sum's through its injective section (the zero in every unselected slot, on every producer), a rule's pointwise; Bool, String, tables and maps by the host's equality where its representation is injective, the language's term (`lib/eq.oro`, LLVM's `lang.eq_string`) where not; a function's refused (Rice), two sorts' refused | [0186](docs/decisions/0186-equality-is-the-diagonal.md) |
 | UTF-8 is an isomorphism Σ* ≅ V, `utf8_encode` and `utf8_decode` (`utf8_text` renamed), e of a literal folded; the order on strings is the tables' pulled back along it, monotone; `lib/order`'s `compare` on tables in the language and `compare_strings` with a cell per host where measured faster and agreeing; a kept function given a rule or a table at another width inlined (P4); a value fixed at two widths two representations (Theorem D′) | [0187](docs/decisions/0187-utf-8-is-an-isomorphism-and-the-order-is-its-pullback.md) |
+| The numeric sort is the field ℚ, ÷ exact; a denominator the facts do not bound held exactly and reported, ADR 0150's rule; `fixed(d, R)` and `float(b, p, emin, emax)` library sets, `base(b, digits, places)` a library function, no based literal yet, decimal floats at a trigger; amends 0086 (not built) | [0188](docs/decisions/0188-the-numeric-sort-is-the-field-q.md) |
 
 ## Build commands
 

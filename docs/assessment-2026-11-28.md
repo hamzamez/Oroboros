@@ -179,7 +179,8 @@ go/token… Each is work by the method above until it meets one of these.
 ## 5. The next plan (for hamza)
 
 In order:
-1. **The full check**, then any accept it needs, before more library work.
+1. ~~**The full check**~~ **done** (2026-11-28, from scratch, 878518da,
+   [targetleak](../gauntlet/results/targetleak-2026-11-28.md)); no accept needed.
 2. **The Go library, continued by the method**, package by package: time (Duration a ℤ-module,
    an instant a torsor over it), math (F64's finite functions, the NaN and ∞ edges a decision of
    their own, numbers.md), sort and container, regexp, the digests, encoding/csv and json, net/url,
@@ -187,6 +188,93 @@ In order:
 3. **hamza's answers to §4**, each then an ADR and its packages.
 4. The last plan's item 7 (the run table, binary search) and the plan in force's items 5 and 6.
 5. Item 8, each host's gap read by the algebra.
+
+### Added 2026-11-28: why a library's host cells are still templates
+
+hamza: "we were working on why host implementations still use templates, and we stopped at readAt". It
+goes ahead of the items above, where the detour interrupted it
+([golibos](../gauntlet/results/golibos-2026-11-28.md)). The rule: a library's host cell is the host
+library's checked declaration where there is one, and a term over declarations where it is one; a `host
+expr` is an unchecked copy of either. Go's os cells are converted but one. In order:
+
+- **T1. `os.ReadAt` on Go.** Its term is written, Open ≫= (File.ReadAt with io.EOF ↦ ok); Close, and gives
+  the template's output on every input tried. `pe` does not compile with it: "reduction did not terminate
+  within the step limit", at a join point inlined at each call. That is the first question, and it is the
+  reducer's: whether the steps grow with the calls or the nesting, read before anything is changed.
+- **T2. The two compiler findings beside it**: a cell `fn p(e) { q(e) }` does not lower where `p = q`
+  does; a segment lent inside a definition that lends a buffer and answers a product does not splice.
+- **T3. `io.print_line` and `io.print` on Go**, `fmt.Println` and `fmt.Print`, declared and checked in
+  targets/go/fmt.oro as variadics over `go.Value`, which the cells spell again.
+- **T4. `go.text`**, itself a template, the maximal-subpart repair: written in J as windows' is, measured
+  first, so when the machine is quiet.
+- **T5. The JVM's and JavaScript's cells**: os nine each, io two, order's `compare_strings` one. Their
+  hosts declare no file, buffer or process API by hand (`targets/java` has six files, `targets/js` six), so
+  each cell waits on its host's declarations, written and checked as Go's are (ADR 0022). Node's `fs` is a
+  question of its own, for hamza: ADR 0039's JavaScript host is the browser, and Node only tests it.
+
+### Added 2026-11-28: numbers in any base
+
+hamza: "numbers in any base, I agree, put it in the list of primary documents". ADR 0188; its item 6 is
+the order, [spec/numbers.md](spec/numbers.md) rewritten first.
+
+### Added 2026-11-28: the check and the compiler's time, for a quiet machine
+
+hamza: "put all of this on the plan, to be resumed when the machine is quiter, since measurments are
+part of the deal". The detour it ends: the check as a memoized function, the instance, body, entailment
+and analysis memos, the target leak and the check's memory budget (results of 2026-11-28). In order:
+
+- **Q1. What one `oro-build` holds 4.2 GB for.** Three runs show about 4.2 GB in `oro-build`, one process
+  in one of them; the program is not identified. One process at a time, under a memory cap.
+- **Q2. A `-timing` run.** It answers: the noted 1.19× median and the 31 compiles at 1.5× or more, and
+  Go's 2.20×, which nothing explains (analysismemo's correction).
+- **Q3. The analysis memo on, or removed.** Off since 878518da, its key corrected
+  ([analysismemofix](../gauntlet/results/analysismemofix-2026-11-28.md)), its 1.28–1.33× on render given up.
+  On only if Q2 says the time is needed, with a check from scratch of its own; the comment of
+  `analysisMemoOn` corrected with it.
+- **Q4. The day's gains measured again**, paired, in one window: the body memo's 1.55×, the entailment
+  table's 1.45×, the analysis memo's. Each was measured while the machine's speed moved by up to 4×.
+- **Q5. The witnesses owed**: the closure of the body memo's cone; a finer planted key for the analysis
+  memo, whose witness catches only a coarse one. And Houdini's memo's key (4 hits of 522).
+- **Q6. What the passes rewrite, counted**, before an incremental analysis is tried again
+  ([incremental](../gauntlet/results/incremental-2026-11-28.md), not kept).
+- **Q7. The check's leftovers**: a run that outlives its session is stopped by nothing; `cmd/build`,
+  `emit`, `core` and `cmd/check` outside Go's test cache; the collector (`GOGC=400`, −12% on two tests,
+  its memory unmeasured).
+- **Q8. `Target.Defs` written in place** by a compile (a library definition's result set replaced by its
+  alias's). It costs the instance memo a hit and no answer. No measurement needed.
+
+**The next assessment** is due by the rule at 30 commits; 25 are made since this one. It waits for the
+quiet machine only if fewer than five come first.
+
+### Added 2026-11-28: the algebra and the need decide the order
+
+hamza: "let the algebra and need decide the order same with everything in the plan and the not built".
+It replaces the lists' own order, here, in the earlier plans and in
+[not-built.md](decisions/not-built.md).
+
+**The rule.** The items are a set under two relations. *The algebra* is a partial order, a ≺ b where b is
+stated over a or its meaning depends on a's. *The need* is a predicate, a program that is refused, wrong
+or cannot be written for want of the item. The order is a linear extension of ≺, the needed items first
+among those ≺ leaves free, an item inheriting the need of what is above it. A wrong answer, or a check of
+the compiler's own failing, is before all of them; a measurement waits for a quiet machine (Q1–Q8), and
+so does what waits on one.
+
+**Applied to what is open**: 1–4 have a need and come first; 5–7 have none, and only ≺ places them.
+
+| | item | the need | ≺ |
+|---|---|---|---|
+| 1 | T1, T2: the reducer at an inlined join point, the η-expanded cell, the lent segment | `pe` refused with ReadAt's term; the species met before (handle-2026-11-20) | before every cell written as a term |
+| 2 | 1A–4A, the Go library's four answers | strings' and bytes' Lines, `Scanner.Split`, `WalkDir`, `NewEncoding`: not writable | 4A after the logic's several binders, or written nested |
+| 3 | TinyRetroPad's body | a program of its own, half written | its struct forms and two segments before the modules that use them |
+| 4 | a table of integers of any size, its note first | the tour's `prefix_sums` refused | free |
+| 5 | T3 | none: an unchecked copy | free |
+| 6 | ℚ (ADR 0188) | none: no program is refused for want of it | before `fixed`, F32, the transcendentals, exact interiors and based printing, all over the sort; unrelated to the run table, which is over ℤ |
+| 7 | the run table | none | before `sort.by`'s `ensure`, and what leans on it |
+| Q | T4, item 8's timings, Q1–Q8 | | a quiet machine |
+
+**The table is derived again whenever an item ends or a
+program asks for something.** The triggers of not-built.md are the need's predicate already; its **plan**
+rows take their place from here.
 
 ### Deliberately not next
 

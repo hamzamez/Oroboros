@@ -153,7 +153,17 @@ them and checked against the SDK's prototypes.
 each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
 
 **The plan of the latest assessment** (set 2026-11-28), in order:
-1. The full check.
+1. The full check, **done** (2026-11-28, [targetleak](gauntlet/results/targetleak-2026-11-28.md)).
+   **Next**: the operations a library takes from each platform, written as the platform's own checked
+   declarations and not as copied text. On Go the files and the environment are done but one,
+   `os.ReadAt` ([golibos](gauntlet/results/golibos-2026-11-28.md)); the JVM and JavaScript come after.
+   Decided, not yet built: **numbers in any base**, every number a fraction held exactly
+   ([ADR 0188](docs/decisions/0188-the-numeric-sort-is-the-field-q.md)).
+   **The order of everything open** is set by two things (hamza, 2026-11-28): what is stated over what,
+   and what a program needs first.
+1′. When the machine is quiet, since it is mostly measuring: one program's compile that holds 4.2 GB,
+   a timed run of every compile, and what the day's work on the check and the compiler's speed left
+   open (the assessment's Q1–Q8).
 2. **The Go standard library, package by package**: each package's mathematics written first, its
    declarations by hand from Go's source, checked against Go itself, and a program per package
    whose output is compared with the same calls written in Go. Done the first night (2026-11-28,

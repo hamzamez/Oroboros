@@ -551,6 +551,8 @@ type intervals struct {
 	support []V
 	// related is relate's answer per statement, with the question it answered
 	related map[*Stmt]relMemo
+	// bodies are each loop's scope and its body's tabulated evaluations (bodymemo.go)
+	bodies map[*Stmt]*bodyInfo
 }
 
 type exitFacts struct {
@@ -1671,8 +1673,7 @@ func (a *intervals) loop(s *Stmt) {
 		for i, q := range body.Params {
 			a.fs[q] = cur[i]
 		}
-		*lc = exitFacts{params: body.Params, at: map[*Region][2][]fact{}}
-		a.region(body)
+		a.evalBody(s, body, lc)
 		if !lc.hasCont {
 			return append([]fact(nil), init...)
 		}
@@ -1717,8 +1718,7 @@ func (a *intervals) loop(s *Stmt) {
 	for i, q := range body.Params {
 		a.fs[q] = cur[i]
 	}
-	*lc = exitFacts{params: body.Params, at: map[*Region][2][]fact{}}
-	a.region(body)
+	a.evalBody(s, body, lc)
 	// Trip-bounded parameters (trip.go): met into the post-fixpoint, and the
 	// body evaluated once more under the tighter facts.
 	// A narrowed cell narrows a step read from it (Theorem 3 feeds Theorem 1),
@@ -1728,8 +1728,7 @@ func (a *intervals) loop(s *Stmt) {
 		for i, q := range body.Params {
 			a.fs[q] = cur[i]
 		}
-		*lc = exitFacts{params: body.Params, at: map[*Region][2][]fact{}}
-		a.region(body)
+		a.evalBody(s, body, lc)
 	}
 	// A VALUE PASSED TO A RECEIVER IS THE RECEIVER'S VALUE: narrowed top-down
 	// from the parameters' post-fixpoint facts (exitsNarrow).

@@ -110,14 +110,23 @@ entailment, per loop): the same nested structure, to be counted before anything 
 analysis. A tabulation (A) removes most rounds and with them most of the allocation, so E is measured
 after A.
 
-## 4. Recommendation
+## 4. Built: A (bodymemo-2026-11-28)
+
+The tabulation is built (`ir/bodymemo.go`), keyed on the body's cone (its free values and the lossy
+pending conditions' operands, closed upward under definition and π, stopping at parameters), the zone,
+held cells and lent buffers at the cone's places, and the body's parameters: every fact of a 32-function
+corpus the same with it and without; render's build 1.55× faster, the corpus's analyses 1.4×, the
+emission byte-identical. The bound of 5× is not reached: the memo removes the loop iteration's
+repetition only. Owed: a witness for the cone's closure; then C and D.
+
+## 5. Recommendation
 
 A first: exact, so byte-identical; local to `ir/interval.go`'s `loop`; its premise (the transformer
 is a function of a stated key) checked by a witness and a planted fault; and the measured repetition
 (81%) says it pays. Then measure render's build again and decide B, C and D by what remains.
 Time limit: one working session for A, its witness and the measurement.
 
-## 5. What is not proposed
+## 6. What is not proposed
 
 - **Fewer rounds or earlier widening** (a smaller `loopBudget` or `thresholdRounds`, no descending
   rounds, inner loops widened at once): each changes facts, so proofs and emitted code, and the

@@ -4,13 +4,16 @@ package ir
 
 import "oroboros/core"
 
-// 178 planted faults, registered so that a memo can key on the active ones.
+// 183 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAnyIsOneResult":               &PlantAnyIsOneResult,
 		"PlantArmConditionOnce":             &PlantArmConditionOnce,
 		"PlantArrowClaimRefused":            &PlantArrowClaimRefused,
 		"PlantAssumedDiffUnnegated":         &PlantAssumedDiffUnnegated,
+		"PlantBodyKeyNoParams":              &PlantBodyKeyNoParams,
+		"PlantBodyKeyNoZone":                &PlantBodyKeyNoZone,
+		"PlantBodyMemoOff":                  &PlantBodyMemoOff,
 		"PlantBoundedAboveTheWordIsTheWord": &PlantBoundedAboveTheWordIsTheWord,
 		"PlantCStmtUnconverted":             &PlantCStmtUnconverted,
 		"PlantCallArgsEscape":               &PlantCallArgsEscape,
@@ -27,6 +30,7 @@ func init() {
 		"PlantClosedTermsOnLimbs":           &PlantClosedTermsOnLimbs,
 		"PlantCoercionBorrows":              &PlantCoercionBorrows,
 		"PlantComponentEnsuresIgnored":      &PlantComponentEnsuresIgnored,
+		"PlantConeNotClosed":                &PlantConeNotClosed,
 		"PlantConstantClaimUndecided":       &PlantConstantClaimUndecided,
 		"PlantConstantInTheWord":            &PlantConstantInTheWord,
 		"PlantConstantNotSpined":            &PlantConstantNotSpined,
@@ -111,6 +115,7 @@ func init() {
 		"PlantPairWordUnascribed":           &PlantPairWordUnascribed,
 		"PlantPairsKeepAll":                 &PlantPairsKeepAll,
 		"PlantPathSpelled":                  &PlantPathSpelled,
+		"PlantPendingAllRoots":              &PlantPendingAllRoots,
 		"PlantPiFault":                      &PlantPiFault,
 		"PlantPointUndecided":               &PlantPointUndecided,
 		"PlantPowBoundClipped":              &PlantPowBoundClipped,

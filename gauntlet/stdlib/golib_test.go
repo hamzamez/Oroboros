@@ -40,6 +40,8 @@ import (
 	"mime"
 	"net/url"
 	"os"
+	"os/exec"
+	"os/user"
 	"path"
 	"path/filepath"
 	"regexp"
@@ -1463,5 +1465,44 @@ func logReference() []string {
 		l.Output(1, "third")
 		p(b.String())
 		p(l.Flags(), l.Prefix(), log.LstdFlags, log.LUTC+log.Lshortfile)
+	})
+}
+
+// execUserReference is acceptance/exec-user.oro's expected output.
+func execUserReference() []string {
+	return lines(func(p func(a ...any)) {
+		if path, err := exec.LookPath("go"); err == nil {
+			p("found", strings.Contains(path, "go"))
+		} else {
+			p("missing")
+		}
+		if _, err := exec.LookPath("no-such-command-anywhere"); err != nil {
+			p("missing", errors.Is(err, exec.ErrNotFound))
+		} else {
+			p("found")
+		}
+		if b, err := exec.Command("go", "env", "GOARCH").Output(); err == nil {
+			p(strings.TrimSpace(string(b)))
+		} else {
+			p("failed")
+		}
+		out, err := exec.Command("go", "no-such-subcommand").CombinedOutput()
+		if err == nil {
+			p("succeeded")
+		} else if x, ok := errors.AsType[*exec.ExitError](err); ok {
+			p(len(out) > 0, x.ExitCode() != 0, x.Exited(), x.Success())
+		} else {
+			p("not an exit error")
+		}
+		if u, err := user.Current(); err == nil {
+			p(len(u.Username) > 0, len(u.Uid) > 0)
+		} else {
+			p("no user")
+		}
+		if _, err := user.Lookup("no-such-user-anywhere"); err != nil {
+			p("unknown")
+		} else {
+			p("found")
+		}
 	})
 }

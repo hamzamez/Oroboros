@@ -768,6 +768,7 @@ func acceptance() map[string]accept {
 		"math":          {host: "go", target: "go", layer: "tg", flags: checked, want: mathReference()},
 		"compress":      {host: "go", target: "go", layer: "tg", flags: checked, want: compressReference()},
 		"log":           {host: "go", target: "go", layer: "tg", flags: checked, want: logReference()},
+		"exec-user":     {host: "go", target: "go", layer: "tg", flags: checked, want: execUserReference()},
 		// encoding/binary's varint half: a prefix-free code over U and the
 		// zig-zag bijection, with a reader from the generated strings file.
 		"encoding-binary": {host: "go", target: "go", layer: "tg", flags: checked, want: binaryReference(),
@@ -1453,6 +1454,16 @@ var handDeclared = []handEntry{
 		"go/encoding/binary.NativeEndian": "a package VARIABLE; the survey generates functions, methods and constants",
 	}, []string{"go/encoding/binary/ByteOrder", "go/encoding/binary/AppendByteOrder"}, nil},
 	// THE GO STANDARD LIBRARY, package by package (golib_test.go)
+	{"go", "targets/go", "os/exec.oro", []string{"go/os/exec/Cmd", "go/os/exec", "go/os/exec/ExitError", "go/os/exec/Error"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "os/user.oro", []string{"go/os/user", "go/os/user/User", "go/os/user/Group"}, nil, true, map[string]string{
+		"go/os/user/User.Uid":      "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/os/user/User.Gid":      "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/os/user/User.Username": "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/os/user/User.Name":     "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/os/user/User.HomeDir":  "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/os/user/Group.Gid":     "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/os/user/Group.Name":    "a field read, the struct's projection; the survey generates its literal, not its projections",
+	}, nil, nil},
 	{"go", "targets/go", "log.oro", []string{"go/log", "go/log/Logger"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "compress/flate.oro", []string{"go/compress/flate", "go/compress/flate/Writer", "go/compress/flate/CorruptInputError", "go/compress/flate/InternalError"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "compress/gzip.oro", []string{"go/compress/gzip", "go/compress/gzip/Writer", "go/compress/gzip/Reader"}, nil, true, nil, nil, nil},

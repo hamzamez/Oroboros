@@ -1,0 +1,34 @@
+// os/user, DECLARED BY HAND. Read off src/os/user in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. The system's accounts are two finite relations, users and
+// groups, each keyed twice, by name and by id: Lookup and LookupId are the two
+// partial maps onto a User, LookupGroup and LookupGroupId onto a Group, each a
+// sum whose error names the key it lacked (UnknownUserError and its kin);
+// Current is the user the process runs as. GROUPIDS is the user's groups, a sum.
+// A User is (Uid, Gid, Username, Name, HomeDir), read as projections; none is
+// pure: each reads the system.
+module go/os/user {
+    use result
+    set User = host "*user.User"
+    set Group = host "*user.Group"
+
+    fn Current() (result.result(User, error)) { host expr "user.Current()" import "os/user" }
+    fn Lookup(username ∈ bytestring) (result.result(User, error)) { host expr "user.Lookup(${username})" import "os/user" }
+    fn LookupId(uid ∈ bytestring) (result.result(User, error)) { host expr "user.LookupId(${uid})" import "os/user" }
+    fn LookupGroup(name ∈ bytestring) (result.result(Group, error)) { host expr "user.LookupGroup(${name})" import "os/user" }
+    fn LookupGroupId(gid ∈ bytestring) (result.result(Group, error)) { host expr "user.LookupGroupId(${gid})" import "os/user" }
+
+    module User {
+        use result
+        fn GroupIds(self ∈ User) (result.result(Array(bytestring), error)) { host expr "${self}.GroupIds()" import "os/user" }
+        fn Uid(self ∈ User) (bytestring) pure { host expr "${self}.Uid" import "os/user" }
+        fn Gid(self ∈ User) (bytestring) pure { host expr "${self}.Gid" import "os/user" }
+        fn Username(self ∈ User) (bytestring) pure { host expr "${self}.Username" import "os/user" }
+        fn Name(self ∈ User) (bytestring) pure { host expr "${self}.Name" import "os/user" }
+        fn HomeDir(self ∈ User) (bytestring) pure { host expr "${self}.HomeDir" import "os/user" }
+    }
+    module Group {
+        fn Gid(self ∈ Group) (bytestring) pure { host expr "${self}.Gid" import "os/user" }
+        fn Name(self ∈ Group) (bytestring) pure { host expr "${self}.Name" import "os/user" }
+    }
+}

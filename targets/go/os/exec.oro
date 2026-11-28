@@ -1,0 +1,67 @@
+// os/exec, DECLARED BY HAND. Read off src/os/exec/exec.go and lp_*.go in the
+// Go 1.27 toolchain.
+//
+// THE ALGEBRA. A CMD is a DESCRIPTION of a process, (path, argv, dir, env,
+// stdin, stdout, stderr), and running it is an effect whose value is the
+// process's observation:
+// - RUN is Start then Wait, a sum whose error is an *ExitError for a non-zero
+//   exit; OUTPUT is Run with stdout captured, the bytes and the sum;
+//   COMBINEDOUTPUT stdout and stderr interleaved as the process wrote them, a
+//   partial success (the output so far comes with the error).
+// - A Cmd runs at most once: Start, then Wait once; Run and Output are that pair.
+// - LOOKPATH(file) is the first directory of PATH holding an executable named
+//   file, or file itself when it holds a separator, a sum (ErrNotFound; ErrDot
+//   for one found in "." only).
+// - An EXITERROR is the process's ProcessState with its stderr: ExitCode is the
+//   status (−1 for a signal), Success that it is 0.
+// None is pure: each runs or reads the system.
+//
+// WHAT IS NOT DECLARED: CommandContext (context.Context, concurrency); the Cmd's
+// fields set before Start (Dir, Env, Stdin, Stdout, Stderr), field writes the
+// survey does not generate; SystemTime and UserTime (time.Duration methods of
+// a process's state, os.oro's reason).
+module go/os/exec {
+    use result
+    set Cmd = host "*exec.Cmd"
+    set ExitError = host "*exec.ExitError"
+    set Error = host "*exec.Error"
+
+    fn Command(name ∈ bytestring, arg ∈ Array(bytestring)) (Cmd) variadic {
+        host expr "exec.Command(${name}, ${arg}...)" import "os/exec"
+    }
+    fn LookPath(file ∈ bytestring) (result.result(bytestring, error)) { host expr "exec.LookPath(${file})" import "os/exec" }
+    fn ErrNotFound() (error) pure { host expr "exec.ErrNotFound" import "os/exec" }
+    fn ErrDot() (error) pure { host expr "exec.ErrDot" import "os/exec" }
+    fn ErrWaitDelay() (error) pure { host expr "exec.ErrWaitDelay" import "os/exec" }
+
+    module Cmd {
+        use result
+        fn Run(self ∈ Cmd) (result.result((), error)) { host expr "${self}.Run()" import "os/exec" }
+        fn Start(self ∈ Cmd) (result.result((), error)) { host expr "${self}.Start()" import "os/exec" }
+        fn Wait(self ∈ Cmd) (result.result((), error)) { host expr "${self}.Wait()" import "os/exec" }
+        fn Output(self ∈ Cmd) (result.result(Array(0..255), error)) { host expr "${self}.Output()" import "os/exec" }
+        fn CombinedOutput(self ∈ Cmd) (Array(0..255) × result.result((), error)) { host expr "${self}.CombinedOutput()" import "os/exec" }
+        fn StdoutPipe(self ∈ Cmd) (result.result(`go/io`.ReadCloser, error)) { host expr "${self}.StdoutPipe()" import "os/exec" }
+        fn StderrPipe(self ∈ Cmd) (result.result(`go/io`.ReadCloser, error)) { host expr "${self}.StderrPipe()" import "os/exec" }
+        fn StdinPipe(self ∈ Cmd) (result.result(`go/io`.WriteCloser, error)) { host expr "${self}.StdinPipe()" import "os/exec" }
+        fn String(self ∈ Cmd) (bytestring) { host expr "${self}.String()" import "os/exec" }
+        fn Environ(self ∈ Cmd) (Array(bytestring)) { host expr "${self}.Environ()" import "os/exec" }
+    }
+    // The ProcessState's, promoted, through the pointer.
+    module ExitError {
+        fn Error(self ∈ ExitError) (bytestring) pure { host expr "${self}.Error()" import "os/exec" }
+        fn ExitCode(self ∈ ExitError) (Word) pure { host expr "${self}.ExitCode()" import "os/exec" }
+        fn Exited(self ∈ ExitError) (Bool) pure { host expr "${self}.Exited()" import "os/exec" }
+        fn Success(self ∈ ExitError) (Bool) pure { host expr "${self}.Success()" import "os/exec" }
+        fn Pid(self ∈ ExitError) (Word) pure { host expr "${self}.Pid()" import "os/exec" }
+        fn String(self ∈ ExitError) (bytestring) pure { host expr "${self}.String()" import "os/exec" }
+        fn new(stderr ∈ Array(0..255)) (ExitError) pure { host expr "(&exec.ExitError{Stderr: ${stderr}})" import "os/exec" }
+    }
+    module Error {
+        fn Error(self ∈ Error) (bytestring) pure { host expr "${self}.Error()" import "os/exec" }
+        fn Unwrap(self ∈ Error) (error) pure { host expr "${self}.Unwrap()" import "os/exec" }
+        fn new(err ∈ error, name ∈ bytestring) (Error) pure { host expr "(&exec.Error{Err: ${err}, Name: ${name}})" import "os/exec" }
+    }
+    axiom ExitError ⊆ error
+    axiom Error ⊆ error
+}

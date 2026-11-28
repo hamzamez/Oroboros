@@ -1,0 +1,38 @@
+// ACCEPTANCE: os/exec and os/user, declared BY HAND (targets/go/os/exec.oro and
+// targets/go/os/user.oro), running the Go tool the test runs under, and
+// printing only what is the same on every machine.
+//
+//   lookpath  the go command is found, a missing one is ErrNotFound
+//   output    a Cmd's Output, the bytes its stdout wrote
+//   exit      a failing command's error is an *ExitError, its code not 0
+//   user      the current user's projections are not empty
+use go
+use go/os/exec
+use go/os/exec/Cmd as cmd
+use go/os/exec/ExitError as xe
+use go/os/user
+use go/os/user/User as usr
+use go/strings as str
+use go/errors
+use go/fmt
+use result
+
+export fn main() {
+    case exec.LookPath("go") { result.'ok(p) -> fmt.Println("found", str.Contains(p, "go")); result.'err(e) -> fmt.Println("missing") }
+    case exec.LookPath("no-such-command-anywhere") { result.'ok(p) -> fmt.Println("found"); result.'err(e) -> fmt.Println("missing", errors.Is(e, exec.ErrNotFound())) }
+    case cmd.Output(exec.Command("go", "env", "GOARCH")) { result.'ok(b) -> fmt.Println(str.TrimSpace(go.string_of_bytes(b))); result.'err(e) -> fmt.Println("failed") }
+    c = exec.Command("go", "no-such-subcommand")
+    (out, r) = cmd.CombinedOutput(c)
+    case r {
+        result.'ok(u) -> fmt.Println("succeeded")
+        result.'err(e) -> case errors.AsType(exec.ExitError)(e) {
+            'some(x) -> fmt.Println(len(out) > 0, xe.ExitCode(x) != 0, xe.Exited(x), xe.Success(x))
+            'none -> fmt.Println("not an exit error")
+        }
+    }
+    case user.Current() {
+        result.'ok(u) -> fmt.Println(len(go.bytes_of_string(usr.Username(u))) > 0, len(go.bytes_of_string(usr.Uid(u))) > 0)
+        result.'err(e) -> fmt.Println("no user")
+    }
+    case user.Lookup("no-such-user-anywhere") { result.'ok(u) -> fmt.Println("found"); result.'err(e) -> fmt.Println("unknown") }
+}

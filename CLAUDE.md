@@ -114,11 +114,13 @@ choice or a decision or a wall set it aside, everything else add it"), in order:
 built"): a linear extension of dependence, what a program needs first, derived again as items end
 (the assessment's table); **next, why a library's host
 cells are still templates** (hamza, 2026-11-28: "we were working on why host implementations still use
-templates, and we stopped at readAt"), the assessment's T1–T5: `os.ReadAt` on Go, whose term `pe` refuses
-by the reducer's step limit; the η-expanded cell and the lent segment; `io`'s print cells; `go.text`; the
-JVM's and JavaScript's cells, which wait on their hosts' declarations; **numbers in any base** (ADR 0188,
+templates, and we stopped at readAt"), the assessment's T1–T5: ~~`os.ReadAt` on Go~~ done
+([delta](gauntlet/results/delta-2026-11-28.md): an unfolding tabulated, the template a wrong answer), its
+findings T1a–T1d; the η-expanded cell and the lent segment; `io`'s print cells; `go.text`; the
+JVM's cells, which wait on the class-file prototype (Q9), and JavaScript's, which go to a Node layer;
+then **the browser's note and first program** (hamza, 2026-11-28: "I agree to both"); **numbers in any base** (ADR 0188,
 decided); 1′. **for a quiet machine** (hamza, 2026-11-28: "to be resumed when the machine is quiter,
-since measurments are part of the deal"), the assessment's Q1–Q8: what one `oro-build` holds 4.2 GB for,
+since measurments are part of the deal"), the assessment's Q1–Q9: what one `oro-build` holds 4.2 GB for,
 a `-timing` run (Go's 2.20× unexplained), the analysis memo on or removed, the day's gains measured
 again, the witnesses owed, what the passes rewrite, the check's leftovers, `Target.Defs` written in
 place; 2. **the Go library, continued by golib's method**
@@ -144,8 +146,7 @@ them where it is one ([golibos](gauntlet/results/golibos-2026-11-28.md): `string
 ReadFile, WriteFile and three predicates, the decodes `go.text` composed; the acceptance harness's chain `targets ▷ tg`, the hand
 declarations nearer than a generated file, hamza: "generated shouldn't stop a handwritten from
 working"), owed from it: an η-expanded cell `fn p(e) { q(e) }` over a pure host call leaving
-`classify`'s case unlowered where `p = q` lowers, ReadAt's term (Open, File.ReadAt with io.EOF as
-success, Close) refusing `pe` on Go by the reducer's step limit at an inlined join point, a segment
+`classify`'s case unlowered where `p = q` lowers, a segment
 `b[lo:hi]` lent to a host inside a
 definition that lends a buffer and answers a product (its tails do not splice), `go.text` itself a
 template; a host library's program uses the host's operations (`go.==`), never a language

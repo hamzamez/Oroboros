@@ -35,6 +35,9 @@ provides go os/host {
     use result
     use go
     use go/os as gos
+    use go/os/File as file
+    use go/io as gio
+    use go/errors as gerrors
     fn ReadFile(path ∈ String) (result.Result(Array(0..255), error)) { gos.ReadFile(path) }
 
     // PUT ON THE STORE F : Path ⇀ B*, beside ReadFile's get: after it succeeds,
@@ -47,24 +50,34 @@ provides go os/host {
     fn WriteFile(path ∈ String, data ∈ Array(0..255)) (result.Result((), error)) { gos.WriteFile(path, data, 438) }
 
     // READ AT AN OFFSET into a buffer the caller lends, written in place
-    // (ADR 0070): os.File.ReadAt of min(len b, size − off) bytes, so the file
-    // ending first is a shorter n, and any error is a failure.
-    //
-    // STILL A TEMPLATE, AND A TERM: pread over the hand os is
+    // (ADR 0070): pread over the hand os, a term,
     //
     //   ReadAt(p, off, b) = Open(p) ≫= λf. (f.ReadAt(b, off) with io.EOF ↦ ok) ; Close(f)
     //
-    // (io.ReaderAt: a read of n < len(b) bytes says why, io.EOF when the file
-    // ended first, so EOF is the shorter n that is no failure, and no Stat is
-    // needed). Written in J, the raw outcome (n, e) carried across a join point
-    // and the sum built after it, it gives cmp and roundtrip the template's
-    // output on every input tried, and pe's reduction does not end within the
-    // step limit: Go inlines the body at each call, where windows keeps it as a
-    // function (ADR 0113). Owed with the reducer's step count at an inlined join
-    // point (golibos-2026-11-28), and a segment lent inside a lending definition.
-    fn ReadAt(path ∈ String, off ∈ 0..2^63-1, b ∈ Array(0..255) linear) (n ∈ 0..2^62, r ∈ result.Result((), error))
-        ensure n <= len(b') && len(b') == len(b) {
-        host expr "func() (int, error) { f, err := os.Open(${path}); if err != nil { return 0, err }; defer f.Close(); fi, err := f.Stat(); if err != nil { return 0, err }; m := int64(len(${b})); if rest := fi.Size() - int64(${off}); rest < m { m = max(rest, 0) }; return f.ReadAt(${b}[:m], int64(${off})) }()" import "os"
+    // io.ReaderAt: a read of n < len(b) bytes says why, io.EOF when the file ended
+    // first. So EOF is exactly the shorter n that is no failure, the outcome is the
+    // quotient of 1 + error by ok ~ EOF, and no Stat is needed (the size a template
+    // asked for was 0 for a directory, whose read it then answered as a success,
+    // delta-2026-11-28). It crosses the join point as a sum does, a tag and a slot
+    // (ADR 0042), so the failing Open's tag is the literal false and nothing of a
+    // success follows it. n <= len(b) is the contract of os.ReadAt, which a
+    // definition's `ensure` cannot say of b' yet (ADR 0066 item 7), as windows'
+    // cell says it too.
+    fn ReadAt(path ∈ String, off ∈ 0..2^63-1, b ∈ Array(0..255) linear) (0..2^63-1 × result.Result((), error)) {
+        (n, done, e) = loop once = 0 {
+            else -> {
+                case gos.Open(path) {
+                    result.'err(e) -> (0, false, e)
+                    result.'ok(f) -> {
+                        (n, r) = file.ReadAt(f, b, off)
+                        ignore(file.Close(f))
+                        e = case r { result.'ok(u) -> gio.EOF(); result.'err(x) -> x }
+                        (if n > len(b) { len(b) } else { n }, gerrors.Is(e, gio.EOF()), e)
+                    }
+                }
+            }
+        }
+        (n, if done { result.'ok(()) } else { result.'err(e) })
     }
 
     // THE KINDS' PREDICATES, h's host half: Go's own tests for io/fs's three

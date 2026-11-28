@@ -5237,3 +5237,15 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/io/wc.oro go`
 - emitted text changed — `examples/num/ledger.oro go`
 - emitted text changed — `examples/pe/pe.oro go`
+
+## 2026-11-28 — on f16f118d, with uncommitted changes
+
+**Reason:** os.ReadAt on Go is a term over Open, File.ReadAt and Close, where its template answered a directory's read as an empty file (delta-2026-11-28): cmp, roundtrip and pe on Go; no count and no refusal changed
+
+924 runs: 639 emitted, 285 refused; 14575 of 14627 integer operations bounded, 1936 of 2239 loops proven. compiler pass, differential pass, tooling pass.
+
+3 change(s):
+
+- emitted text changed — `examples/io/cmp.oro go`
+- emitted text changed — `examples/io/roundtrip.oro go`
+- emitted text changed — `examples/pe/pe.oro go`

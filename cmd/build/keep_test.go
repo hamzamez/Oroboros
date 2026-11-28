@@ -115,10 +115,12 @@ func buildAndRunNoExec(t *testing.T, src, target string) (string, error) {
 // KEPT, A SEQUENCE OF CALLS TAKES THE MAXIMUM OF THEIR DEPTHS (ADR 0113,
 // Proposition A): inlined, each continuation nests at the previous body's
 // tails and the depths add. Six of windows' os calls in sequence, J over
-// kernel32 (ADR 0112), pass the reducer's depth with K = ∅ and reduce with
-// the os cell's definitions kept, and the program prints what Go's does.
-// THE PLANTED FAULT is K = ∅: the build must then fail, which shows K is what
-// lets it through and not a limit raised elsewhere.
+// kernel32 (ADR 0112), reduce with the os cell's definitions kept, and the
+// program prints what Go's does. What K buys is a cost, so the cost is measured:
+// the most steps one reduction takes. THE PLANTED FAULT is K = ∅, and it takes
+// several times as many. (It once passed the step limit, 1,000,000, most of it
+// definitions reduced again at each occurrence, delta-2026-11-28; tabulated, it
+// ends, and is refused by W5, a word at an unsigned argument: owed there.)
 func TestASequenceOfKeptCallsTakesTheMaximumDepth(t *testing.T) {
 	path := filepath.ToSlash(filepath.Join(t.TempDir(), "rt.txt"))
 	src := `use os
@@ -154,7 +156,9 @@ export fn main() {
 	if strings.TrimSpace(want) != "w\nr\nhi\n\n2\n1" {
 		t.Fatalf("on Go: %q", want)
 	}
+	core.MostSteps()
 	got, err := buildAndRun(t, src, "windows", "")
+	kept := core.MostSteps()
 	if err != nil || got != want {
 		t.Fatalf("on windows: %q, %v; want Go's %q", got, err, want)
 	}
@@ -193,9 +197,13 @@ export fn main() {
 	}
 	ir.PlantKeepNothing = true
 	defer func() { ir.PlantKeepNothing = false }()
-	if _, err := buildAndRunNoExec(t, src, "windows"); err == nil || !strings.Contains(err.Error(), "depth") && !strings.Contains(err.Error(), "step limit") {
-		t.Errorf("with K = ∅: %v; want the reducer's depth or step limit passed", err)
+	core.MostSteps()
+	_, err = buildAndRunNoExec(t, src, "windows")
+	inlined := core.MostSteps()
+	if inlined < 3*kept {
+		t.Errorf("with K = ∅ a reduction takes %d steps (%v) and with K %d: K should cost a third or less", inlined, err, kept)
 	}
+	t.Logf("the most steps of one reduction: %d with K, %d with K = ∅", kept, inlined)
 }
 
 // spanSrc is a kept definition with a relational `where`, called at x, y.

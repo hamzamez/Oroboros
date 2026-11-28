@@ -197,20 +197,28 @@ goes ahead of the items above, where the detour interrupted it
 library's checked declaration where there is one, and a term over declarations where it is one; a `host
 expr` is an unchecked copy of either. Go's os cells are converted but one. In order:
 
-- **T1. `os.ReadAt` on Go.** Its term is written, Open ≫= (File.ReadAt with io.EOF ↦ ok); Close, and gives
-  the template's output on every input tried. `pe` does not compile with it: "reduction did not terminate
-  within the step limit", at a join point inlined at each call. That is the first question, and it is the
-  reducer's: whether the steps grow with the calls or the nesting, read before anything is changed.
+- ~~**T1. `os.ReadAt` on Go**~~ **done** (2026-11-28, [delta](../gauntlet/results/delta-2026-11-28.md)): a
+  term, and the template it replaces was a wrong answer (a directory read as an empty file). The reducer's
+  question answered: δ reduced a definition at every occurrence, 2ⁿ in the depth of calls, and it is now
+  tabulated. Found with it, each its own step: **T1a**, η for products copies what follows a sum's binding
+  (a note, the product law measured); **T1b**, `x'` in a program's `ensure` (ADR 0066 item 7), its programs
+  ReadAt's two clamps; **T1c**, Shannon's expansion; **T1d**, the step limit's message;
+  **T1e**, a word at an unsigned argument with no conversion (W5), which the limit hid. T1a's program: four
+  `os.ReadFile` cases in sequence on windows.
 - **T2. The two compiler findings beside it**: a cell `fn p(e) { q(e) }` does not lower where `p = q`
   does; a segment lent inside a definition that lends a buffer and answers a product does not splice.
 - **T3. `io.print_line` and `io.print` on Go**, `fmt.Println` and `fmt.Print`, declared and checked in
   targets/go/fmt.oro as variadics over `go.Value`, which the cells spell again.
 - **T4. `go.text`**, itself a template, the maximal-subpart repair: written in J as windows' is, measured
   first, so when the machine is quiet.
-- **T5. The JVM's and JavaScript's cells**: os nine each, io two, order's `compare_strings` one. Their
-  hosts declare no file, buffer or process API by hand (`targets/java` has six files, `targets/js` six), so
-  each cell waits on its host's declarations, written and checked as Go's are (ADR 0022). Node's `fs` is a
-  question of its own, for hamza: ADR 0039's JavaScript host is the browser, and Node only tests it.
+- **T5. The JVM's and JavaScript's cells**: os nine each, io two, order's `compare_strings` one. hamza
+  (2026-11-28) agreed to both halves' recommendation:
+  - **JavaScript's** go to a Node layer, ADR 0039's split into ECMAScript, the browser and Node, with **the
+    browser's note** (B): a page that handles events is the window procedure's Mealy machine, the first
+    program a counter or a list run in Edge; it settles a function the host keeps (P4's `kept`), since
+    `addEventListener` keeps its own; `fetch` and promises wait for ADR 0081.
+  - **The JVM's** wait on the class-file prototype (Q9): a class file's host call is an owner, a name and
+    a type, with no text to be a template, so converting them first could be thrown away.
 
 ### Added 2026-11-28: numbers in any base
 
@@ -243,6 +251,9 @@ and analysis memos, the target leak and the check's memory budget (results of 20
 - **Q8. `Target.Defs` written in place** by a compile (a library definition's result set replaced by its
   alias's). It costs the instance memo a hit and no answer. No measurement needed.
 
+- **Q9. M2, a class-file printer's prototype** for the IR (android-research.md §6), on the gauntlet's
+  kernels against Java source, on ART and HotSpot: version 50, no frames. It decides the JVM's half of T5.
+
 **The next assessment** is due by the rule at 30 commits; 25 are made since this one. It waits for the
 quiet machine only if fewer than five come first.
 
@@ -263,14 +274,15 @@ so does what waits on one.
 
 | | item | the need | ≺ |
 |---|---|---|---|
-| 1 | T1, T2: the reducer at an inlined join point, the η-expanded cell, the lent segment | `pe` refused with ReadAt's term; the species met before (handle-2026-11-20) | before every cell written as a term |
+| 1 | ~~T1~~, T1e, T2: the η-expanded cell, the lent segment; T1a, the product law; T1b, `x'` in a program's `ensure` | T1e, a program refused by W5, seen under a planted fault only; two spellings of one cell, one refused; four reads in sequence; ReadAt's contract a clamp on two targets | before every cell written as a term |
+| 1′ | B, the browser's note and its first program | a primary target with no program | P4's `kept` before its handlers; before JavaScript's half of T5 |
 | 2 | 1A–4A, the Go library's four answers | strings' and bytes' Lines, `Scanner.Split`, `WalkDir`, `NewEncoding`: not writable | 4A after the logic's several binders, or written nested |
 | 3 | TinyRetroPad's body | a program of its own, half written | its struct forms and two segments before the modules that use them |
 | 4 | a table of integers of any size, its note first | the tour's `prefix_sums` refused | free |
 | 5 | T3 | none: an unchecked copy | free |
 | 6 | ℚ (ADR 0188) | none: no program is refused for want of it | before `fixed`, F32, the transcendentals, exact interiors and based printing, all over the sort; unrelated to the run table, which is over ℤ |
 | 7 | the run table | none | before `sort.by`'s `ensure`, and what leans on it |
-| Q | T4, item 8's timings, Q1–Q8 | | a quiet machine |
+| Q | T4, item 8's timings, Q1–Q9 | | a quiet machine |
 
 **The table is derived again whenever an item ends or a
 program asks for something.** The triggers of not-built.md are the need's predicate already; its **plan**

@@ -155,8 +155,8 @@ each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
 **The plan of the latest assessment** (set 2026-11-28), in order:
 1. The full check, **done** (2026-11-28, [targetleak](gauntlet/results/targetleak-2026-11-28.md)).
    **Next**: the operations a library takes from each platform, written as the platform's own checked
-   declarations and not as copied text. On Go the files and the environment are done but one,
-   `os.ReadAt` ([golibos](gauntlet/results/golibos-2026-11-28.md)); the JVM and JavaScript come after.
+   declarations and not as copied text. On Go the files and the environment are done
+   ([golibos](gauntlet/results/golibos-2026-11-28.md), [delta](gauntlet/results/delta-2026-11-28.md)); the JVM and JavaScript come after.
    Decided, not yet built: **numbers in any base**, every number a fraction held exactly
    ([ADR 0188](docs/decisions/0188-the-numeric-sort-is-the-field-q.md)).
    **The order of everything open** is set by two things (hamza, 2026-11-28): what is stated over what,

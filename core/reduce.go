@@ -132,6 +132,9 @@ type Env struct {
 	// noClaims is set while a claim's copy of an argument reduces (claimed):
 	// the copy marks no claim of its own.
 	noClaims int
+	// delta is N, the definitions' normal forms of the Normalize that is running
+	// (delta.go).
+	delta map[deltaKey]*Term
 	// consumed caches consumes for a definition's parameter (spec/errors.md
 	// §7.2).
 	consumed map[string]bool
@@ -2906,7 +2909,14 @@ func head(t *Term) string {
 // it cannot evaluate, and it must reduce inside the function bodies that become
 // loop bodies.
 func Normalize(t *Term, e *Env, fuel int) (*Term, error) {
-	f := &fuel
+	f, steps := &fuel, fuel
+	// N is this call's: between two the environment may change (ir's Keep)
+	outer := e.delta
+	e.delta = map[deltaKey]*Term{}
+	defer func() {
+		e.delta = outer
+		mostSteps = max(mostSteps, steps-fuel)
+	}()
 	nf, err := normalize(t, e, f)
 	if err != nil {
 		return nil, err
@@ -2990,7 +3000,7 @@ func normalizeStep(t *Term, e *Env, fuel *int) (*Term, error) {
 			if e.Unfolds != nil {
 				e.Unfolds[t.Name]++
 			}
-			return normalize(e.Defs[t.Name], e, fuel)
+			return e.unfold(t.Name, fuel)
 		}
 		return t, nil
 

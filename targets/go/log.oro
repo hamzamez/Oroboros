@@ -1,0 +1,57 @@
+// log, DECLARED BY HAND. Read off src/log/log.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A LOGGER is a writer w with a prefix p and a set of flags F, a
+// union of bits (Ldate 1, Ltime 2, Lmicroseconds 4, Llongfile 8, Lshortfile 16,
+// LUTC 32, Lmsgprefix 64; LstdFlags = Ldate | Ltime). Each Print writes ONE
+// line: the header h(F, p, now, caller) then the message, with a newline
+// appended where it lacks one, in one Write of w, so lines of one Logger never
+// interleave. With F = 0 the header is p alone, and the output is a function of
+// the messages: what makes a Logger testable. Print, Printf and Println are
+// fmt's renderings (targets/go/fmt.oro) of their arguments.
+// The package's functions are the default Logger's, writing to os.Stderr with
+// LstdFlags. Nothing is pure: a Logger has state, and its header reads the
+// clock.
+//
+// WHAT IS NOT DECLARED: Print, Printf and Println, package functions and
+// Logger methods, a variadic over `any` (fmt's), whose check reads a module of
+// restrictions alone, where go/log also holds ordinary names: Output is the line
+// they write, and fmt.Sprint's rendering; Fatal, Fatalf and Fatalln (Print then os.Exit(1)) and
+// Panic, Panicf and Panicln (Print then panic): a variadic statement that does
+// not return, its result ∅ (ADR 0090), not tried here; Output's calldepth reads
+// the caller's frame, declared, and its file and line are the emitted Go's.
+module go/log {
+    use result
+    set Logger = host "*log.Logger"
+
+    Ldate ∈ set { 1 } = host "log.Ldate" import "log"
+    Ltime ∈ set { 2 } = host "log.Ltime" import "log"
+    Lmicroseconds ∈ set { 4 } = host "log.Lmicroseconds" import "log"
+    Llongfile ∈ set { 8 } = host "log.Llongfile" import "log"
+    Lshortfile ∈ set { 16 } = host "log.Lshortfile" import "log"
+    LUTC ∈ set { 32 } = host "log.LUTC" import "log"
+    Lmsgprefix ∈ set { 64 } = host "log.Lmsgprefix" import "log"
+    LstdFlags ∈ set { 3 } = host "log.LstdFlags" import "log"
+
+    fn New(out ∈ `go/io`.Writer, prefix ∈ bytestring, flag ∈ Word) (Logger) { host expr "log.New(${out}, ${prefix}, ${flag})" import "log" }
+    fn Default() (Logger) { host expr "log.Default()" import "log" }
+    fn Flags() (Word) { host expr "log.Flags()" import "log" }
+    fn SetFlags(flag ∈ Word) (Word) { host stmt "log.SetFlags(${flag})" import "log" }
+    fn Prefix() (bytestring) { host expr "log.Prefix()" import "log" }
+    fn SetPrefix(prefix ∈ bytestring) (bytestring) { host stmt "log.SetPrefix(${prefix})" import "log" }
+    fn Writer() (`go/io`.Writer) { host expr "log.Writer()" import "log" }
+    fn SetOutput(w ∈ `go/io`.Writer) (`go/io`.Writer) { host stmt "log.SetOutput(${w})" import "log" }
+    fn Output(calldepth ∈ Word, s ∈ bytestring) (result.result((), error)) { host expr "log.Output(${calldepth}, ${s})" import "log" }
+
+    module Logger {
+        use result
+        fn Flags(self ∈ Logger) (Word) { host expr "${self}.Flags()" import "log" }
+        fn SetFlags(self ∈ Logger, flag ∈ Word) (Logger) { host stmt "${self}.SetFlags(${flag})" import "log" }
+        fn Prefix(self ∈ Logger) (bytestring) { host expr "${self}.Prefix()" import "log" }
+        fn SetPrefix(self ∈ Logger, prefix ∈ bytestring) (Logger) { host stmt "${self}.SetPrefix(${prefix})" import "log" }
+        fn Writer(self ∈ Logger) (`go/io`.Writer) { host expr "${self}.Writer()" import "log" }
+        fn SetOutput(self ∈ Logger, w ∈ `go/io`.Writer) (Logger) { host stmt "${self}.SetOutput(${w})" import "log" }
+        fn Output(self ∈ Logger, calldepth ∈ Word, s ∈ bytestring) (result.result((), error)) {
+            host expr "${self}.Output(${calldepth}, ${s})" import "log"
+        }
+    }
+}

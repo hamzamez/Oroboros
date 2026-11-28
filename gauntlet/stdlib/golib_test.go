@@ -33,6 +33,7 @@ import (
 	"html"
 	"io"
 	"io/fs"
+	"log"
 	"math"
 	"math/bits"
 	"math/rand/v2"
@@ -1442,5 +1443,25 @@ func compressReference() []string {
 		p(len(none), st(err))
 		_, err2 := io.ReadAll(bzip2.NewReader(strings.NewReader("BZh9 not really")))
 		p(st(err2))
+	})
+}
+
+// logReference is acceptance/log.oro's expected output.
+func logReference() []string {
+	return lines(func(p func(a ...any)) {
+		st := func(err error) string {
+			if err != nil {
+				return "err"
+			}
+			return "nil"
+		}
+		b := bytes.NewBufferString("")
+		l := log.New(b, "app: ", 0)
+		p(st(l.Output(1, "first")), st(l.Output(1, "second\n")))
+		l.SetPrefix("[x] ")
+		l.SetFlags(log.Lmsgprefix)
+		l.Output(1, "third")
+		p(b.String())
+		p(l.Flags(), l.Prefix(), log.LstdFlags, log.LUTC+log.Lshortfile)
 	})
 }

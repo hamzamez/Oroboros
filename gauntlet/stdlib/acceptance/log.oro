@@ -1,0 +1,26 @@
+// ACCEPTANCE: log, declared BY HAND (targets/go/log.oro), into a buffer with
+// no header flags, so its output is a function of its messages.
+//
+//   line    each Output one line, a newline appended where it lacks one
+//   prefix  the prefix leads each line, after the header with Lmsgprefix
+//   state   the flags and the prefix read back as set
+use go
+use go/log
+use go/log/Logger as lg
+use go/bytes
+use go/bytes/Buffer as buf
+use go/fmt
+use result
+
+fn st(r) { case r { result.'ok(u) -> "nil"; result.'err(e) -> "err" } }
+
+export fn main() {
+    b = bytes.NewBufferString("")
+    l = log.New(b, "app: ", 0)
+    fmt.Println(st(lg.Output(l, 1, "first")), st(lg.Output(l, 1, "second\n")))
+    ignore(lg.SetPrefix(l, "[x] "))
+    ignore(lg.SetFlags(l, log.Lmsgprefix))
+    ignore(lg.Output(l, 1, "third"))
+    fmt.Println(buf.String(b))
+    fmt.Println(lg.Flags(l), lg.Prefix(l), log.LstdFlags, log.LUTC + log.Lshortfile)
+}

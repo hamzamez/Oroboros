@@ -767,6 +767,7 @@ func acceptance() map[string]accept {
 		"json-mime":     {host: "go", target: "go", layer: "tg", flags: checked, want: jsonMimeReference()},
 		"math":          {host: "go", target: "go", layer: "tg", flags: checked, want: mathReference()},
 		"compress":      {host: "go", target: "go", layer: "tg", flags: checked, want: compressReference()},
+		"log":           {host: "go", target: "go", layer: "tg", flags: checked, want: logReference()},
 		// encoding/binary's varint half: a prefix-free code over U and the
 		// zig-zag bijection, with a reader from the generated strings file.
 		"encoding-binary": {host: "go", target: "go", layer: "tg", flags: checked, want: binaryReference(),
@@ -1452,6 +1453,7 @@ var handDeclared = []handEntry{
 		"go/encoding/binary.NativeEndian": "a package VARIABLE; the survey generates functions, methods and constants",
 	}, []string{"go/encoding/binary/ByteOrder", "go/encoding/binary/AppendByteOrder"}, nil},
 	// THE GO STANDARD LIBRARY, package by package (golib_test.go)
+	{"go", "targets/go", "log.oro", []string{"go/log", "go/log/Logger"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "compress/flate.oro", []string{"go/compress/flate", "go/compress/flate/Writer", "go/compress/flate/CorruptInputError", "go/compress/flate/InternalError"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "compress/gzip.oro", []string{"go/compress/gzip", "go/compress/gzip/Writer", "go/compress/gzip/Reader"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "compress/zlib.oro", []string{"go/compress/zlib", "go/compress/zlib/Writer"}, nil, true, nil, nil, nil},

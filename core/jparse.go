@@ -16,6 +16,9 @@ import (
 // whose D-image is the same (spec/j.md §7); today's reader is deleted (step 5b).
 
 type parser struct {
+	// imports memoizes what registerSets reads of the modules this source
+	// uses, across the sources of one load (Imports); nil reads them afresh
+	imports *Imports
 	// claims are the named claims a target file declares, `set Q = fn(…)`,
 	// so a later `repr Q c(…)` is Q's C signature (ADR 0174)
 	claims map[string]bool
@@ -182,7 +185,7 @@ func (p *parser) registerSets(src, dir, root string) {
 			if alias == "" {
 				alias = path[strings.LastIndex(path, "/")+1:]
 			}
-			for _, name := range importedVariants(path, dir, root) {
+			for _, name := range p.imports.variants(path, dir, root) {
 				p.sets[Spell(alias)+"."+name] = alias + "." + unsetName(name)
 			}
 			if !PlantSetFnsUnimported {
@@ -207,27 +210,124 @@ func declStart(toks []token, i int) bool {
 }
 
 // importedVariants is the variant set names a module declares, as J spells
-// them, read from its source in J: lib/PATH.oro, or PATH.oro beside the file.
-func importedVariants(path, dir, root string) []string {
-	for _, file := range importFiles(path, dir, root) {
-		if !ExactFile(filepath.Dir(file), filepath.Base(file)) {
-			continue
+// them, read from its source's tokens.
+func importedVariants(toks []token) []string {
+	var out []string
+	for i := 0; i+1 < len(toks); i++ {
+		if toks[i].kind == tIdent && toks[i].text == "set" && toks[i+1].kind == tIdent && declStart(toks, i) && isVariantAt(toks, i+2) {
+			out = append(out, toks[i+1].text)
 		}
-		b, err := os.ReadFile(file)
-		if err != nil {
-			continue
+	}
+	return out
+}
+
+// Imports memoizes, for ONE LOAD, what the reader reads of the modules its
+// sources use: each directory's repository root, and each imported file's
+// tokens and variant names. Within a load the files are fixed, so each is a
+// function of its path and the memo changes no answer. It is passed down a
+// load explicitly, never held by the package, since a process may rewrite a
+// file between two loads (a test's temporary module). Without it a Go
+// compile read and lexed lib/result.oro twice per `use result` in each of the
+// target's files, and walked up to go.mod by os.Stat for each
+// (golibtime-2026-11-28). A nil *Imports memoizes nothing.
+type Imports struct {
+	roots map[string]rootAt
+	files map[string]*importedFile
+}
+
+type rootAt struct {
+	dir string
+	ok  bool
+}
+
+// importedFile is an import file as read: absent (not that exact name, or
+// unreadable), or its tokens, or why they did not lex.
+type importedFile struct {
+	present  bool
+	toks     []token
+	lexErr   error
+	variants []string
+}
+
+// NewImports is an empty memo for one load.
+func NewImports() *Imports {
+	return &Imports{roots: map[string]rootAt{}, files: map[string]*importedFile{}}
+}
+
+// PlantImportsUnshared reads every import afresh, as with no memo: the answers
+// are the same and only the reads differ (TestImportsAreMemoizedWithinALoad).
+var PlantImportsUnshared bool
+
+// ImportReads counts the import files read and lexed, for the memo's test.
+var ImportReads int
+
+func (im *Imports) memo() bool { return im != nil && !PlantImportsUnshared }
+
+func (im *Imports) root(dir string) (string, bool) {
+	if !im.memo() {
+		return rootAbove(dir)
+	}
+	if r, ok := im.roots[dir]; ok {
+		return r.dir, r.ok
+	}
+	d, ok := rootAbove(dir)
+	im.roots[dir] = rootAt{d, ok}
+	return d, ok
+}
+
+// Root is Root(dir) through the memo.
+func (im *Imports) Root(dir string) string {
+	if r, ok := im.root(dir); ok {
+		return r
+	}
+	return "."
+}
+
+func (im *Imports) file(path string) *importedFile {
+	if im.memo() {
+		if f, ok := im.files[path]; ok {
+			return f
 		}
-		toks, err := lex(string(b))
-		if err != nil {
-			return nil
-		}
-		var out []string
-		for i := 0; i+1 < len(toks); i++ {
-			if toks[i].kind == tIdent && toks[i].text == "set" && toks[i+1].kind == tIdent && declStart(toks, i) && isVariantAt(toks, i+2) {
-				out = append(out, toks[i+1].text)
+	}
+	f := &importedFile{}
+	if ExactFile(filepath.Dir(path), filepath.Base(path)) {
+		if b, err := os.ReadFile(path); err == nil {
+			ImportReads++
+			f.present = true
+			f.toks, f.lexErr = lex(string(b))
+			if f.lexErr == nil {
+				f.variants = importedVariants(f.toks)
 			}
 		}
-		return out
+	}
+	if im.memo() {
+		im.files[path] = f
+	}
+	return f
+}
+
+// importFiles are the files a source's `use PATH` is read from, in order:
+// lib/PATH.oro under the root, PATH.oro beside the source, and last, for a
+// source outside every repository (a test's temporary file), lib/PATH.oro under
+// the working directory's repository, where the drivers' search path `lib`
+// finds it, so the reader and the loader agree on which file `use order` is.
+func (im *Imports) importFiles(path, dir, root string) []string {
+	files := []string{filepath.Join(root, "lib", path+".oro"), filepath.Join(dir, filepath.Base(path)+".oro")}
+	if _, ok := im.root(dir); !ok {
+		if r, ok := im.root("."); ok {
+			files = append(files, filepath.Join(r, "lib", path+".oro"))
+		}
+	}
+	return files
+}
+
+// variants is the variant names of the first import file present, nil where
+// it does not lex.
+func (im *Imports) variants(path, dir, root string) []string {
+	for _, file := range im.importFiles(path, dir, root) {
+		if f := im.file(file); f.present {
+			return f.variants
+		}
 	}
 	return nil
 }
@@ -984,18 +1084,15 @@ func (p *parser) setFnDecl() (string, setFn, error) {
 // importedVariants finds it. Its body is unfolded where it is applied, so it
 // may name only its parameters and the language's sets and operators.
 func (p *parser) importSetFns(path, alias, dir, root string) {
-	for _, file := range importFiles(path, dir, root) {
-		if !ExactFile(filepath.Dir(file), filepath.Base(file)) {
+	for _, file := range p.imports.importFiles(path, dir, root) {
+		f := p.imports.file(file)
+		if !f.present {
 			continue
 		}
-		src, err := os.ReadFile(file)
-		if err != nil {
-			continue
-		}
-		toks, err := lex(string(src))
-		if err != nil {
+		if f.lexErr != nil {
 			return
 		}
+		toks := f.toks
 		sub := &parser{toks: toks, sets: map[string]string{"Option": "option"}, folded: map[Expr]*big.Int{},
 			indexed: map[Expr]bool{}}
 		for i := 0; i+3 < len(toks); i++ {

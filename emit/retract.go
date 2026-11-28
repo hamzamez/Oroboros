@@ -587,8 +587,49 @@ func (tg *Target) variantShape(head string, args []*core.Term, mod string) (*sha
 	return s, nil
 }
 
+// libModule is a library module as readVariant found it: its forms, or why
+// none were read.
+type libModule struct {
+	forms []core.Form
+	err   error
+	found bool // on the library path at all
+}
+
+// PlantLibFormsUnshared reads the module again at every call, as before the
+// memo: the answers are the same and only the time differs
+// (TestReadVariantIsMemoized).
+var PlantLibFormsUnshared bool
+
 // readVariant finds variant name in the library module at path.
 func (tg *Target) readVariant(path, name string) (*core.Sum, error) {
+	m, ok := tg.libForms[path]
+	if !ok || PlantLibFormsUnshared {
+		m = tg.readLibModule(path)
+		if tg.libForms == nil {
+			tg.libForms = map[string]libModule{}
+		}
+		tg.libForms[path] = m
+	}
+	if !m.found {
+		return nil, fmt.Errorf("library module %s is not on the library path %v", path, tg.LibDirs)
+	}
+	if m.err != nil {
+		return nil, m.err
+	}
+	for _, f := range m.forms {
+		if f.Kind == "sum" && f.Sum != nil && f.Sum.Name == name {
+			return f.Sum, nil
+		}
+	}
+	return nil, fmt.Errorf("library module %s declares no variant %s", path, name)
+}
+
+// libReads counts readLibModule's reads of a file, for the memo's test.
+var libReads int
+
+// readLibModule reads the library module at path from the first library
+// directory that holds it, by its exact name.
+func (tg *Target) readLibModule(path string) libModule {
 	for _, d := range tg.LibDirs {
 		file := filepath.Join(d, filepath.FromSlash(path)+".oro")
 		if !core.ExactFile(d, path+".oro") {
@@ -598,18 +639,11 @@ func (tg *Target) readVariant(path, name string) (*core.Sum, error) {
 		if err != nil {
 			continue
 		}
+		libReads++
 		forms, err := core.ReadModule(string(b), file, path)
-		if err != nil {
-			return nil, err
-		}
-		for _, f := range forms {
-			if f.Kind == "sum" && f.Sum != nil && f.Sum.Name == name {
-				return f.Sum, nil
-			}
-		}
-		return nil, fmt.Errorf("library module %s declares no variant %s", path, name)
+		return libModule{forms: forms, err: err, found: true}
 	}
-	return nil, fmt.Errorf("library module %s is not on the library path %v", path, tg.LibDirs)
+	return libModule{}
 }
 
 // mentionsComponent reports whether a term names a component of a tuple result.

@@ -115,6 +115,7 @@ type checker struct {
 	retest         bool          // -retest: re-record the compiler step's test weights from this run
 	timing         bool          // -timing: judge compile time; the plain check only notes it (quiet.go)
 	unquiet        string        // in -timing, why the machine is not quiet, and so nothing was judged
+	medianMovedBy  float64       // in -timing, the paired ratio at the median when the compiler moved it (quiet.go)
 	calibration    time.Duration // in -timing, the calibration's CPU on one P-core
 	timeNote       string
 	noTimeBaseline bool

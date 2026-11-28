@@ -55,7 +55,13 @@ func ReadModule(text, file, module string) ([]Form, error) {
 // it is (ADR 0064 item 9: the target is its directory), as the target loader
 // reads them.
 func ReadTargetSource(text, file, target string) ([]*Term, error) {
-	return ReadTarget(text, target, filepath.Dir(file), Root(filepath.Dir(file)))
+	return ReadTargetSourceIn(nil, text, file, target)
+}
+
+// ReadTargetSourceIn is ReadTargetSource within a load, its imports memoized
+// by im (Imports).
+func ReadTargetSourceIn(im *Imports, text, file, target string) ([]*Term, error) {
+	return readTarget(im, text, target, filepath.Dir(file), im.Root(filepath.Dir(file)))
 }
 
 // IsFragment reports a source holding a target's fragment, `provides T M { … }`:
@@ -157,19 +163,10 @@ func Root(dir string) string {
 	return "."
 }
 
-// importFiles are the files a source's `use PATH` is read from, in order:
-// lib/PATH.oro under the root, PATH.oro beside the source, and last, for a
-// source outside every repository (a test's temporary file), lib/PATH.oro under
-// the working directory's repository, where the drivers' search path `lib`
-// finds it, so the reader and the loader agree on which file `use order` is.
+// importFiles are the files a source's `use PATH` is read from, with no memo
+// (Imports.importFiles).
 func importFiles(path, dir, root string) []string {
-	files := []string{filepath.Join(root, "lib", path+".oro"), filepath.Join(dir, filepath.Base(path)+".oro")}
-	if _, ok := rootAbove(dir); !ok {
-		if r, ok := rootAbove("."); ok {
-			files = append(files, filepath.Join(r, "lib", path+".oro"))
-		}
-	}
-	return files
+	return (*Imports)(nil).importFiles(path, dir, root)
 }
 
 func rootAbove(dir string) (string, bool) {

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"runtime"
 	"strings"
@@ -72,4 +73,50 @@ func TestTheCalibrationIsStable(t *testing.T) {
 		t.Errorf("two calibrations of one quiet machine: %v and %v", a, b)
 	}
 	t.Logf("calibration %v, %v", a, b)
+}
+
+// A QUIET CALIBRATION'S HIGH MEDIAN IS PAIRED (quiet.go, golibtime-2026-11-28):
+// the median reads t(c)·m and the calibration m on one core, so under a quiet
+// calibration a high median is the compiler or a load one core cannot see,
+// and the pairs at the median, the machine cancelled, decide. The night of the
+// Go library moved every Go compile (132 → 275 ms, the target read whole) and
+// the check said only "not quiet"; with the pair it says the compiler moved.
+func TestAQuietCalibrationsHighMedianIsPaired(t *testing.T) {
+	ms := func(n int) time.Duration { return time.Duration(n) * time.Millisecond }
+	k := func(s string) timeKey { return timeKey{s, "go"} }
+	// the sweep: five compiles at 2x, the rest near 1x; the median is 2x
+	base := map[timeKey]time.Duration{}
+	now := map[timeKey]time.Duration{}
+	for i, r := range []float64{2.0, 2.1, 1.9, 2.0, 2.2, 1.0, 1.05, 2.0, 2.0} {
+		key := k(fmt.Sprintf("p%d.oro", i))
+		base[key] = ms(400)
+		now[key] = time.Duration(r * float64(ms(400)))
+	}
+	med, _ := drift(base, now)
+	keys := medianKeys(base, now, med, medianPairs)
+	if len(keys) != medianPairs {
+		t.Fatalf("%d keys at the median, want %d", len(keys), medianPairs)
+	}
+	for _, key := range keys {
+		if r := float64(now[key]) / float64(base[key]); r < 1.85 {
+			t.Errorf("%s at %.2fx is not at the median %.2fx", key, r, med)
+		}
+	}
+	compiler := map[timeKey]pairedSide{}
+	load := map[timeKey]pairedSide{}
+	for _, key := range keys {
+		compiler[key] = pairedSide{base: ms(130), now: ms(275)}
+		load[key] = pairedSide{base: ms(1745), now: ms(1724)}
+	}
+	if r, moved := medianMoved(compiler); !moved || r < 2 {
+		t.Errorf("pairs at 2.1x read %.2fx, moved %v: the compiler that moved every compile is not seen", r, moved)
+	}
+	if r, moved := medianMoved(load); moved {
+		t.Errorf("pairs at %.2fx read as the compiler: the sweep's load is not the compiler's", r)
+	}
+	plantMedianUnpaired = true
+	defer func() { plantMedianUnpaired = false }()
+	if _, moved := medianMoved(compiler); moved {
+		t.Error("with the median unpaired, the compiler that moved should go unseen: the witness cannot fail")
+	}
 }

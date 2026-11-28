@@ -446,8 +446,33 @@ func (c *checker) compileTime(baseDir string, outs []outcome) (note string, slow
 	c.calibration = calib
 	med0, _ := drift(base, now)
 	if why := quietVerdict(calib, c.readCalibration(), med0); why != "" {
-		c.unquiet = why
 		c.medDrift = med0
+		// A QUIET CALIBRATION WITH A HIGH MEDIAN IS PAIRED (quiet.go): the
+		// compiles at the median against the baseline's binary, the machine
+		// cancelled, say whether the compiler moved them
+		if calibrationQuiet(calib, c.readCalibration()) {
+			keys := medianKeys(base, now, med0, medianPairs)
+			t1 := time.Now()
+			pairs, commit, pwhy := c.pairMeasure(keys)
+			c.phases = append(c.phases, fmt.Sprintf("%d pair(s) at the median, %s", len(keys), time.Since(t1).Round(time.Second)))
+			if pairs == nil {
+				why += pwhy
+			} else if r, moved := medianMoved(pairs); moved {
+				var at []slowCompile
+				for _, k := range keys {
+					p := pairs[k]
+					at = append(at, slowCompile{key: k, base: base[k], now: now[k], pairBase: p.base, pairNow: p.now})
+				}
+				c.medianMovedBy = r
+				return fmt.Sprintf("the calibration %d ms on one P-core is quiet and the median compile %.2fx the table; "+
+					"paired serially against the baseline's binary (%s)%s, the compiles at the median read %.2fx: "+
+					"the COMPILER moved every compile, not the machine", calib/time.Millisecond, med0, commit[:7], c.pinNote, r), at, nil
+			} else {
+				why += fmt.Sprintf("; paired serially against the baseline's binary (%s)%s, the compiles at the median "+
+					"read %.2fx: the sweep's load, which one core cannot see, not the compiler", commit[:7], c.pinNote, r)
+			}
+		}
+		c.unquiet = why
 		return "the machine is not quiet, so compile time is not judged: " + why, nil, nil
 	}
 	confirmed := fmt.Sprintf("; the calibration %d ms on one P-core", calib/time.Millisecond)

@@ -455,7 +455,9 @@ func (c *checker) emission() result {
 	if len(c.changes) > 0 {
 		why = append(why, fmt.Sprintf("%d change(s) against the baseline", len(c.changes)))
 	}
-	if len(slow) > 0 {
+	if c.medianMovedBy > 0 {
+		why = append(why, fmt.Sprintf("the compiler moved the median compile %.2fx, paired (quiet.go)", c.medianMovedBy))
+	} else if len(slow) > 0 {
 		why = append(why, fmt.Sprintf("%d compile(s) slower than the baseline", len(slow)))
 	}
 	if c.noTimeBaseline {

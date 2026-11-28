@@ -112,7 +112,12 @@ T = t(c) · m · κ · (1 + ε), and a verdict on it is only as good as the cond
   first asks whether the machine is quiet: a fixed integer workload pinned to one P-core
   (`cmd/check/quiet.go`, about 0.7 s, steady to 2%) within 1.15× of its recorded reference
   ([calibration.txt](calibration.txt)), and the sweep's median compile within 1.25× of the table. If not,
-  it says why and judges nothing. `-timing -accept "why"` moves the table on evidence, and records the
+  it says why and judges nothing, but for one case: a quiet calibration with a median past the band is
+  either the compiler moving every compile or a load one core cannot see, and the five compiles at the
+  median are paired serially against the baseline's binary, where the machine cancels; paired at 1.25×
+  or more, the compiler moved the median, for review ([golibtime-2026-11-28](../results/golibtime-2026-11-28.md):
+  the Go target read `lib/result.oro` 328 times a load, and the check said only "not quiet").
+  `-timing -accept "why"` moves the table on evidence, and records the
   calibration's reference; it needs no other step, its tree's emission being the baseline's. `-retime`
   goes with `-timing`.
 

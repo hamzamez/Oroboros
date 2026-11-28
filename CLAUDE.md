@@ -121,7 +121,10 @@ printer's untyped constant past the word, a bare name in an axiom unqualified, t
 statement's receiver result, a host's table of tables read twice over, a host constant's value for
 the refinement layer, the spread check of a variadic method and of a module mixing variadics, the
 survey qualifying types by path; and fixed on the way: a host's product cut to its first component
-(a wrong answer) and a callback's claim unchecked at a call of several results; a host library's program uses the host's operations (`go.==`), never a language
+(a wrong answer) and a callback's claim unchecked at a call of several results; and the night's
+compile time measured ([golibtime](gauntlet/results/golibtime-2026-11-28.md)): a Go compile 132 →
+275 ms, `lib/result.oro` read 328 times a load, 135 ms with the load's reads memoized (windows
+143 → 100), the timing check pairing a quiet calibration's high median, which it had read as load; a host library's program uses the host's operations (`go.==`), never a language
 change in passing; 3. **hamza's answers to the assessment's §4**, seven decisions the library met
 (an iter.Seq, a host function as a value, a callback returning a host error, a precondition on a
 table's elements, a host map keyed by strings, reflection, a borrow a later call ends); 4. the 11-26
@@ -856,7 +859,7 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   `binary`, `csv`, `strconv`, `math`, `math/bits`, `math/rand/v2`, `path`, `path/filepath`, `hash`
   and its checksums, `hash/maphash`, the crypto digests, `crypto/subtle`, `bytes`, `strings`, `io`,
   `io/fs`, `os`, `bufio`, `time`, `regexp`, `html`, `sort`, `text/tabwriter`, `net/url`, `mime`,
-  the five compressors, `log`; **partial and checked**: `fmt`, `errors`, `encoding/json`'s byte
+  the five compressors, `log`, `os/exec`, `os/user`; **partial and checked**: `fmt`, `errors`, `encoding/json`'s byte
   level. A package variable and a constant are checked against Go's manifest
   (golib-tables, golib-time); 1,594 of the coverage tool's 1,936 names in 60 packages, 82.3%; Win32 by header, 81 declarations in 18
   headers checked against their prototypes, 8 exempt (ADR 0126, `TestWin32DeclarationsAreTheirPrototypes`,

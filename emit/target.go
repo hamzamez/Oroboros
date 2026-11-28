@@ -442,6 +442,12 @@ type Target struct {
 	// LibDirs are the library directories this target was loaded with, where
 	// a retraction finds the variant a declaration names (retract.go).
 	LibDirs []string
+	// libForms memoizes readVariant: a library module's forms by its path, read
+	// once per load. Within one load the files are fixed, so readVariant is a
+	// function of (LibDirs, path, name) and the memo changes no answer; before
+	// it, lib/result.oro was read and parsed once per declaration with a
+	// result.result(…) result, hundreds of times a Go compile (golibtime-2026-11-28).
+	libForms map[string]libModule
 
 	// Backend names the CODE GENERATOR that compiles this target — the `B` of
 	// target-system.md's `T = (B, Δ)`, made explicit.
@@ -544,11 +550,12 @@ var structuralKinds = map[string]bool{
 // is an error, because silently taking one would make a target's meaning depend
 // on filename order.
 func LoadTarget(path string) (*Target, error) {
-	tg, err := loadFragment(path)
+	im := core.NewImports() // one load (core.Imports)
+	tg, err := loadFragment(im, path)
 	if err != nil {
 		return nil, err
 	}
-	if err := tg.glueIn(filepath.Dir(strings.TrimSuffix(path, string(filepath.Separator))), path,
+	if err := tg.glueIn(im, filepath.Dir(strings.TrimSuffix(path, string(filepath.Separator))), path,
 		map[string]bool{filepath.Base(strings.TrimSuffix(path, ".oro")): true}); err != nil {
 		return nil, err
 	}
@@ -1089,7 +1096,7 @@ func (tg *Target) ValueType(ty string) string { return tg.Word.ValueType(ty) }
 // single file. It does not inject the core, because `addCore` resolves the
 // language's names by spelling and must therefore see the WHOLE target — run it
 // per layer and a name would be resolved against a fragment.
-func loadFragment(path string) (*Target, error) {
+func loadFragment(im *core.Imports, path string) (*Target, error) {
 	// ONE RULE, both spellings: a layer's contribution for target T is the
 	// DIRECTORY `L/T` or the FILE `L/T.oro`, and the caller may write either
 	// with or without the extension. `targets/go` is a directory and
@@ -1104,17 +1111,17 @@ func loadFragment(path string) (*Target, error) {
 	name := filepath.Base(base)
 	if base != path {
 		if info, err := os.Stat(path); err == nil && !info.IsDir() {
-			return loadTargetFile(path, name)
+			return loadTargetFile(im, path, name)
 		}
 	}
 	for _, d := range []string{path, base} {
 		if info, err := os.Stat(d); err == nil && info.IsDir() {
-			return loadTargetDir(d)
+			return loadTargetDir(im, d)
 		}
 	}
 	for _, f := range []string{path, base + ".oro"} {
 		if info, err := os.Stat(f); err == nil && !info.IsDir() {
-			return loadTargetFile(f, name)
+			return loadTargetFile(im, f, name)
 		}
 	}
 	return nil, &fs.PathError{Op: "open", Path: path, Err: fs.ErrNotExist}
@@ -1150,7 +1157,7 @@ func loadFragment(path string) (*Target, error) {
 // declared twice" (templates-2026-11-26, the plan's item 3′). A fragment out
 // of its package is not read, before it is parsed, and is named where its
 // module is then found unbound (Misplaced).
-func loadProvides(name string, libDirs []string) (*Target, []string, error) {
+func loadProvides(im *core.Imports, name string, libDirs []string) (*Target, []string, error) {
 	out := &Target{Name: name, Types: map[string]string{}, Prims: map[string]Prim{}}
 	var from []string
 	owner := map[string]int{} // a package's root, the nearest with a fragment of it
@@ -1212,7 +1219,7 @@ func loadProvides(name string, libDirs []string) (*Target, []string, error) {
 			if PlantFragment != nil {
 				src = []byte(PlantFragment(filepath.ToSlash(fp), string(src)))
 			}
-			terms, err := core.ReadTargetSource(string(src), fp, "")
+			terms, err := core.ReadTargetSourceIn(im, string(src), fp, "")
 			if err != nil {
 				return fmt.Errorf("%s: a library fragment does not parse, so nothing it provides "+
 					"exists: %w", fp, err)
@@ -1347,19 +1354,20 @@ func SearchPath(entry, extra string) ([]string, error) {
 func LoadTargetLayers(name string, dirs []string, libDirs ...[]string) (*Target, error) {
 	var out *Target
 	var found []string
+	im := core.NewImports() // one load: its reader's imports memoized (core.Imports)
 	for _, d := range dirs {
 		if d == "" {
 			continue
 		}
 		p := filepath.Join(d, name)
-		frag, err := loadFragment(p)
+		frag, err := loadFragment(im, p)
 		if err != nil {
 			if os.IsNotExist(err) {
 				continue // this layer does not have it
 			}
 			return nil, err
 		}
-		if err := frag.glueIn(d, p, map[string]bool{name: true}); err != nil {
+		if err := frag.glueIn(im, d, p, map[string]bool{name: true}); err != nil {
 			return nil, err
 		}
 		found = append(found, p)
@@ -1394,7 +1402,7 @@ func LoadTargetLayers(name string, dirs []string, libDirs ...[]string) (*Target,
 	misplaced := map[string][]string{}
 	for _, pn := range provNames {
 		for _, lds := range libDirs {
-			lib, _, err := loadProvides(pn, lds)
+			lib, _, err := loadProvides(im, pn, lds)
 			if err != nil {
 				return nil, err
 			}
@@ -2223,7 +2231,7 @@ func (tg *Target) findEq() (Prim, bool) {
 	return Prim{}, false
 }
 
-func loadTargetFile(path, name string) (*Target, error) {
+func loadTargetFile(im *core.Imports, path, name string) (*Target, error) {
 	src, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
@@ -2235,7 +2243,7 @@ func loadTargetFile(path, name string) (*Target, error) {
 		return nil, fmt.Errorf("%s holds a library's fragment (`provides T M { … }`), not a target's own forms; "+
 			"a fragment is read from the library path", path)
 	}
-	terms, err := core.ReadTargetSource(string(src), path, name)
+	terms, err := core.ReadTargetSourceIn(im, string(src), path, name)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
@@ -2335,7 +2343,7 @@ func (tg *Target) ResolveBackend() (string, error) {
 //
 // `loadProvides` has always walked the library layer, so this also makes the two
 // halves of target loading agree.
-func loadTargetDir(dir string) (*Target, error) {
+func loadTargetDir(im *core.Imports, dir string) (*Target, error) {
 	var files []string
 	err := filepath.Walk(dir, func(fp string, info os.FileInfo, err error) error {
 		if err != nil {
@@ -2355,7 +2363,7 @@ func loadTargetDir(dir string) (*Target, error) {
 	}
 	var out *Target
 	for _, f := range files {
-		part, err := loadTargetFile(f, filepath.Base(dir))
+		part, err := loadTargetFile(im, f, filepath.Base(dir))
 		if err != nil {
 			return nil, err
 		}
@@ -2889,7 +2897,7 @@ func sigText(s *core.Sig) string {
 // glueIn glues the fragments of the targets this one names (ADR 0093), each
 // found in dir, the layer this fragment came from, and each glued once; the
 // glued targets' own `glue` lines are followed, and a cycle is refused.
-func (tg *Target) glueIn(dir, from string, seen map[string]bool) error {
+func (tg *Target) glueIn(im *core.Imports, dir, from string, seen map[string]bool) error {
 	done := map[string]bool{}
 	for {
 		var next string
@@ -2906,7 +2914,7 @@ func (tg *Target) glueIn(dir, from string, seen map[string]bool) error {
 		if seen[next] {
 			return fmt.Errorf("%s: `glue %s` is a cycle: %s glues itself", from, next, next)
 		}
-		frag, err := loadFragment(filepath.Join(dir, next))
+		frag, err := loadFragment(im, filepath.Join(dir, next))
 		if err != nil {
 			return fmt.Errorf("%s: `glue %s`: %w", from, next, err)
 		}
@@ -2915,7 +2923,7 @@ func (tg *Target) glueIn(dir, from string, seen map[string]bool) error {
 			inner[k] = true
 		}
 		inner[next] = true
-		if err := frag.glueIn(dir, filepath.Join(dir, next), inner); err != nil {
+		if err := frag.glueIn(im, dir, filepath.Join(dir, next), inner); err != nil {
 			return err
 		}
 		for _, g := range frag.Glue {

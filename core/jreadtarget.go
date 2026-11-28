@@ -21,11 +21,15 @@ import (
 // is read from beside the file or from root/lib, to know which of its names are
 // sets.
 func ReadTarget(src, target, dir, root string) ([]*Term, error) {
+	return readTarget(nil, src, target, dir, root)
+}
+
+func readTarget(im *Imports, src, target, dir, root string) ([]*Term, error) {
 	toks, err := lex(src)
 	if err != nil {
 		return nil, err
 	}
-	p := &parser{toks: toks, sets: map[string]string{"Option": "option"}, folded: map[Expr]*big.Int{}, indexed: map[Expr]bool{}, target: true}
+	p := &parser{imports: im, toks: toks, sets: map[string]string{"Option": "option"}, folded: map[Expr]*big.Int{}, indexed: map[Expr]bool{}, target: true}
 	p.registerSets(src, dir, root)
 	p.x86 = numberedHoles(target)
 	forms, err := p.targetItems()

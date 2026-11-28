@@ -5196,3 +5196,13 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 
 924 runs: 639 emitted, 285 refused; 14575 of 14627 integer operations bounded, 1936 of 2239 loops proven. compiler pass, differential pass, tooling pass.
 
+
+## 2026-11-28 — on 9e06ca42, with uncommitted changes
+
+**Reason:** the Go library's regexp declared by hand: tally on Go without its generated layer is refused at MustCompile, set aside, where FindStringSubmatch was unbound (golib-regexp-2026-11-28)
+
+924 runs: 639 emitted, 285 refused; 14575 of 14627 integer operations bounded, 1936 of 2239 loops proven. compiler pass, differential pass, tooling pass.
+
+1 change(s):
+
+- compiler output changed — `examples/tally/tally.oro go`

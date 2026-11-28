@@ -1,0 +1,69 @@
+// ACCEPTANCE: encoding/csv, text/tabwriter and errors' Join, declared BY HAND
+// (targets/go/encoding/csv.oro, targets/go/text/tabwriter.oro,
+// targets/go/errors.oro).
+//
+// Each section is a LAW (the files' headers), and the host is the oracle: the
+// expected output is recordsReference in golib_test.go.
+//
+//   roundtrip  D ∘ E = id on a rows whose fields need quoting
+//   read       one step of D, a partial success, and io.EOF at the end
+//   faults     a bare quote and a wrong field count, each its ParseError's cause
+//   columns    elastic tabstops: each column as wide as its widest cell + padding
+//   join       errors.Join is a set of causes, errors.Is seeing each
+use go
+use go/encoding/csv
+use go/encoding/csv/Reader as cr
+use go/encoding/csv/Writer as cw
+use go/text/tabwriter as tw
+use go/text/tabwriter/Writer as tww
+use go/bytes
+use go/bytes/Buffer as buf
+use go/strings as str
+use go/errors
+use go/io
+use go/fmt
+use result
+
+fn st(r) { case r { result.'ok(u) -> "nil"; result.'err(e) -> if go.`==`(e, io.EOF()) { "EOF" } else { "err" } } }
+
+export fn main() {
+    rows = array { array { str.Clone("name"), str.Clone("note") }, array { str.Clone("Ann"), str.Clone("says \"hi\", twice") }, array { str.Clone(" lead"), str.Clone("two\nlines") } }
+    out = bytes.NewBufferString("")
+    w = csv.NewWriter(out)
+    fmt.Println(st(cw.WriteAll(w, rows)), st(cw.Error(w)))
+    text = buf.String(out)
+    fmt.Println(text)
+    case cr.ReadAll(csv.NewReader(str.NewReader(text))) {
+        result.'ok(back) -> fmt.Println(len(back), back)
+        result.'err(e) -> fmt.Println("err", e)
+    }
+    r = csv.NewReader(str.NewReader("a,b\nc,d\n"))
+    (one, e1) = cr.Read(r)
+    (f1, c1) = cr.FieldPos(r, 1)
+    (two, e2) = cr.Read(r)
+    (three, e3) = cr.Read(r)
+    fmt.Println(one, st(e1), f1, c1, two, st(e2), len(three), st(e3), cr.InputOffset(r))
+    case cr.ReadAll(csv.NewReader(str.NewReader("a,b\nc\"d,e\n"))) {
+        result.'ok(x) -> fmt.Println("parsed")
+        result.'err(e) -> fmt.Println(e, errors.Is(e, csv.ErrBareQuote()))
+    }
+    fr = csv.NewReader(str.NewReader("a,b\nc\n"))
+    ignore(cr.Read(fr))
+    (short, e4) = cr.Read(fr)
+    case e4 { result.'ok(u) -> fmt.Println("ok"); result.'err(e) -> fmt.Println(short, e, errors.Is(e, csv.ErrFieldCount())) }
+    sink = bytes.NewBufferString("")
+    t = tw.NewWriter(sink, 0, 8, 2, 32, 0)
+    ignore(tww.Write(t, utf8_encode("a\tbbb\tc\naaaa\tb\tc\n\nx\ty\n")))
+    fmt.Println(st(tww.Flush(t)))
+    fmt.Println(buf.String(sink))
+    right = bytes.NewBufferString("")
+    t2 = tw.NewWriter(right, 0, 8, 1, 46, tw.AlignRight + tw.Debug)
+    ignore(tww.Write(t2, utf8_encode("1\t22\t\n333\t4\t\n")))
+    ignore(tww.Flush(t2))
+    fmt.Println(buf.String(right))
+    case errors.Join(errors.New("first"), io.EOF()) {
+        'some(j) -> fmt.Println(j, errors.Is(j, io.EOF()), errors.Is(j, io.ErrUnexpectedEOF()))
+        'none -> fmt.Println("nil")
+    }
+    fmt.Println(go.`==`(errors.ErrUnsupported(), errors.ErrUnsupported()))
+}

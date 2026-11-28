@@ -1,0 +1,58 @@
+// ACCEPTANCE: net/url, declared BY HAND (targets/go/net/url.oro).
+//
+// Each section is a LAW (the file's header), and the host is the oracle: the
+// expected output is urlReference in golib_test.go.
+//
+//   escape    Unescape ∘ Escape = id, each context's allowed set, and a bad %
+//   parse     a URL's projections, and Parse(String(u)) = u's string
+//   resolve   RFC 3986 §5.2's merge, dot segments removed
+//   join      JoinPath cleans the path
+//   values    ParseQuery's decoding, Encode sorted, Get the first value
+use go
+use go/net/url
+use go/net/url/URL as u
+use go/net/url/Values as v
+use go/net/url/Userinfo as ui
+use go/fmt
+use result
+
+fn show(r) { case r { result.'ok(s) -> fmt.Println("ok", s); result.'err(e) -> fmt.Println("err", e) } }
+
+export fn main() {
+    s = "a b&c=d/é?"
+    q = url.QueryEscape(s)
+    p = url.PathEscape(s)
+    fmt.Println(q, p)
+    show(url.QueryUnescape(q))
+    show(url.PathUnescape(p))
+    show(url.QueryUnescape("100%"))
+    case url.Parse("https://ann:pw@example.com:8443/a/b/../c?x=1&y=2&x=3#frag") {
+        result.'ok(x) -> {
+            fmt.Println(u.Scheme(x), u.Host(x), u.Hostname(x), u.Port(x), u.Path(x), u.RawQuery(x), u.Fragment(x), u.IsAbs(x))
+            fmt.Println(u.String(x), u.Redacted(x), u.RequestURI(x), u.EscapedPath(x))
+            case url.Parse(u.String(x)) { result.'ok(y) -> fmt.Println(go.`==`(u.String(y), u.String(x))); result.'err(e) -> fmt.Println(e) }
+            vs = u.Query(x)
+            fmt.Println(v.Get(vs, "x"), v.Has(vs, "y"), v.Has(vs, "z"), v.Encode(vs))
+            case u.Parse(x, "../d/./e?z=9") { result.'ok(r) -> fmt.Println(u.String(r)); result.'err(e) -> fmt.Println(e) }
+        }
+        result.'err(e) -> fmt.Println(e)
+    }
+    case (url.Parse("http://h/a/b/c"), url.Parse("../../x")) {
+        (result.'ok(base), result.'ok(ref)) -> fmt.Println(u.String(u.ResolveReference(base, ref)), u.IsAbs(ref))
+        _ -> fmt.Println("parse failed")
+    }
+    show(url.Parse("http://[::1"))
+    show(url.JoinPath("https://h/a/", "b", "../c"))
+    (vals, e) = url.ParseQuery("b=2&a=1&a=0&c")
+    case e { result.'ok(z) -> fmt.Println("nil"); result.'err(x) -> fmt.Println(x) }
+    ignore(v.Add(vals, "d", "4"))
+    ignore(v.Set(vals, "a", "x"))
+    ignore(v.Del(vals, "b"))
+    fmt.Println(v.Encode(vals), v.Get(vals, "c"), v.Has(vals, "c"))
+    w = url.NewValues()
+    ignore(v.Set(w, "k", "v w"))
+    fmt.Println(v.Encode(w))
+    (pw, has) = ui.Password(url.UserPassword("ann", "secret"))
+    (pw2, has2) = ui.Password(url.User("bob"))
+    fmt.Println(ui.Username(url.User("bob")), pw, has, pw2, has2, ui.String(url.UserPassword("a b", "c")))
+}

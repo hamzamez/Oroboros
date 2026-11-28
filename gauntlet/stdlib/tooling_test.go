@@ -759,6 +759,9 @@ func acceptance() map[string]accept {
 		"time":          {host: "go", target: "go", layer: "tg", flags: checked, want: timeReference()},
 		"regexp":        {host: "go", target: "go", layer: "tg", flags: checked, want: regexpReference()},
 		"crypto":        {host: "go", target: "go", layer: "tg", flags: checked, want: cryptoReference()},
+		"sort-rand":     {host: "go", target: "go", layer: "tg", flags: checked, want: sortRandReference()},
+		"records":       {host: "go", target: "go", layer: "tg", flags: checked, want: recordsReference()},
+		"url":           {host: "go", target: "go", layer: "tg", flags: checked, want: urlReference()},
 		// encoding/binary's varint half: a prefix-free code over U and the
 		// zig-zag bijection, with a reader from the generated strings file.
 		"encoding-binary": {host: "go", target: "go", layer: "tg", flags: checked, want: binaryReference(),
@@ -1444,6 +1447,22 @@ var handDeclared = []handEntry{
 		"go/encoding/binary.NativeEndian": "a package VARIABLE; the survey generates functions, methods and constants",
 	}, []string{"go/encoding/binary/ByteOrder", "go/encoding/binary/AppendByteOrder"}, nil},
 	// THE GO STANDARD LIBRARY, package by package (golib_test.go)
+	{"go", "targets/go", "net/url.oro", []string{"go/net/url/URL", "go/net/url", "go/net/url/Values", "go/net/url/Userinfo", "go/net/url/Error", "go/net/url/EscapeError", "go/net/url/InvalidHostError"}, nil, true, map[string]string{
+		"go/net/url/URL.Scheme":   "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/net/url/URL.Opaque":   "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/net/url/URL.Host":     "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/net/url/URL.Path":     "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/net/url/URL.RawQuery": "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/net/url/URL.Fragment": "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/net/url.NewValues":    "the empty Values, make(url.Values): a map type has no literal the survey writes",
+	}, nil, nil},
+	{"go", "targets/go", "encoding/csv.oro", []string{"go/encoding/csv/Reader", "go/encoding/csv", "go/encoding/csv/Writer", "go/encoding/csv/ParseError"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "text/tabwriter.oro", []string{"go/text/tabwriter", "go/text/tabwriter/Writer"}, nil, false, nil, nil, nil},
+	{"go", "targets/go", "sort.oro", []string{"go/sort"}, nil, true, map[string]string{
+		"go/sort.Search": "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+		"go/sort.Find":   "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+	}, nil, nil},
+	{"go", "targets/go", "math/rand/v2.oro", []string{"go/math/rand/v2", "go/math/rand/v2/Rand", "go/math/rand/v2/PCG"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "crypto/md5.oro", []string{"go/crypto/md5"}, nil, false, map[string]string{
 		"go/crypto/md5.Sum": "a fixed-size array result, [k]uint8, which the survey cannot spell, declared as its slice",
 	}, nil, nil},
@@ -2959,6 +2978,17 @@ func agreeAll(word core.Word, hand, host map[string]emit.Prim, hres, gres func(s
 //     `${self}.M(…)` dereferences, so the declaration is the call a Go program
 //     writes on the pointer it holds (base64.StdEncoding.WithPadding).
 func agreeOne(word core.Word, name string, h, g emit.Prim, hres, gres func(string) string, hostTg *emit.Target) error {
+	// A MAJOR VERSION'S PACKAGE, math/rand/v2, is named in Go by the element
+	// before the version, `rand` (its package clause), where the survey spells
+	// it `v2.` in its templates and its types. The survey keeps that spelling,
+	// unique where `rand` is not (math/rand is also `rand`), and the check reads
+	// it as Go names the package.
+	if base := pathBase(g.Import); len(base) > 1 && base[0] == 'v' && strings.Trim(base[1:], "0123456789") == "" {
+		parent := pathBase(strings.TrimSuffix(g.Import, "/"+base))
+		g.Form = strings.ReplaceAll(g.Form, base+".", parent+".")
+		inner := gres
+		gres = func(t string) string { return strings.ReplaceAll(inner(t), base+".", parent+".") }
+	}
 	if len(h.Args) != len(g.Args) {
 		return fmt.Errorf("%s takes %d argument(s) by hand and %d on the host", name, len(h.Args), len(g.Args))
 	}

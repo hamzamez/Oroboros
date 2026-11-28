@@ -1,0 +1,92 @@
+// math/rand/v2, DECLARED BY HAND. Read off src/math/rand/v2 in the Go 1.27
+// toolchain. The package is named `rand`; its path's last element is the major
+// version.
+//
+// THE ALGEBRA. A SOURCE is a state machine (S, next : S → S, out : S → U₆₄), its
+// outputs a sequence meant to be indistinguishable from independent uniform
+// draws on U₆₄. PCG is a permuted congruential generator, s ↦ a·s + c mod
+// 2¹²⁸ with a permutation as its output, seeded by two words; CHACHA8 is the
+// ChaCha stream cipher's 8-round keystream, seeded by 32 bytes. A seeded
+// source is DETERMINISTIC: one seed, one sequence, the same on every machine,
+// which is what makes it testable. A RAND draws distributions from a source:
+// - IntN(n), Int64N(n), Uint64N(n) and their kin are uniform on [0, n), so
+//   0 <= r < n, an `ensure`; n <= 0 panics, the `where`;
+// - Int, Int64, Uint64 and their kin are uniform on their whole type, Int and
+//   Int64 on [0, 2⁶³) (non-negative);
+// - Float64 is uniform on [0, 1); NormFloat64 standard normal; ExpFloat64
+//   exponential with rate 1;
+// - Perm(n) is a uniform permutation of [0, n), a table of length n.
+// The package's functions draw from a global source seeded at random, so none
+// is pure; a Rand's methods change its source's state, so none is pure either.
+//
+// WHAT IS NOT DECLARED: N (generic over integer types: type parameters);
+// Shuffle (a swap callback that writes the program's table, ordered and lent,
+// not tried); NewChaCha8 and ChaCha8.Seed, whose seed is a [32]byte array, an
+// argument the survey cannot spell; NewZipf (F64 parameters with a domain, s > 1
+// and v >= 1); the Binary marshalling of a source's state.
+module go/math/rand/v2 {
+    use result
+    set Rand = host "*rand.Rand"
+    set PCG = host "*rand.PCG"
+    set Source = host "rand.Source"
+
+    fn NewPCG(seed1 ∈ 0..2^64-1, seed2 ∈ 0..2^64-1) (PCG) { host expr "rand.NewPCG(uint64(${seed1}), uint64(${seed2}))" import "math/rand/v2" }
+    fn New(src ∈ Source) (Rand) { host expr "rand.New(${src})" import "math/rand/v2" }
+
+    fn IntN(n ∈ Word) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "rand.IntN(${n})" import "math/rand/v2" }
+    fn Int64N(n ∈ -2^63..2^63-1) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "rand.Int64N(int64(${n}))" import "math/rand/v2" }
+    fn Int32N(n ∈ -2^31..2^31-1) (r ∈ 0..2^31-1) where n > 0 ensure r < n { host expr "rand.Int32N(int32(${n}))" import "math/rand/v2" }
+    fn Uint64N(n ∈ 0..2^64-1) (r ∈ 0..2^64-1) where n > 0 ensure r < n { host expr "rand.Uint64N(uint64(${n}))" import "math/rand/v2" }
+    fn Uint32N(n ∈ 0..2^32-1) (r ∈ 0..2^32-1) where n > 0 ensure r < n { host expr "rand.Uint32N(uint32(${n}))" import "math/rand/v2" }
+    fn UintN(n ∈ 0..2^64-1) (r ∈ 0..2^64-1) where n > 0 ensure r < n { host expr "rand.UintN(uint(${n}))" import "math/rand/v2" }
+    fn `Int`() (0..2^63-1) { host expr "rand.Int()" import "math/rand/v2" }
+    fn Int64() (0..2^63-1) { host expr "rand.Int64()" import "math/rand/v2" }
+    fn Int32() (0..2^31-1) { host expr "rand.Int32()" import "math/rand/v2" }
+    fn Uint64() (0..2^64-1) { host expr "rand.Uint64()" import "math/rand/v2" }
+    fn Uint32() (0..2^32-1) { host expr "rand.Uint32()" import "math/rand/v2" }
+    fn Uint() (0..2^64-1) { host expr "rand.Uint()" import "math/rand/v2" }
+    fn Float64() (F64) { host expr "rand.Float64()" import "math/rand/v2" }
+    fn Float32() (F64) { host expr "rand.Float32()" import "math/rand/v2" }
+    fn NormFloat64() (F64) { host expr "rand.NormFloat64()" import "math/rand/v2" }
+    fn ExpFloat64() (F64) { host expr "rand.ExpFloat64()" import "math/rand/v2" }
+    fn Perm(n ∈ Word) (r ∈ Array(Int)) where n >= 0 ensure len(r) == n { host expr "rand.Perm(${n})" import "math/rand/v2" }
+
+    module PCG {
+        fn Uint64(self ∈ PCG) (0..2^64-1) { host expr "${self}.Uint64()" import "math/rand/v2" }
+        fn Seed(self ∈ PCG, seed1 ∈ 0..2^64-1, seed2 ∈ 0..2^64-1) (PCG) {
+            host stmt "${self}.Seed(uint64(${seed1}), uint64(${seed2}))" import "math/rand/v2"
+        }
+    }
+    module Rand {
+        fn IntN(self ∈ Rand, n ∈ Word) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "${self}.IntN(${n})" import "math/rand/v2" }
+        fn Int64N(self ∈ Rand, n ∈ -2^63..2^63-1) (r ∈ 0..2^63-1) where n > 0 ensure r < n {
+            host expr "${self}.Int64N(int64(${n}))" import "math/rand/v2"
+        }
+        fn Int32N(self ∈ Rand, n ∈ -2^31..2^31-1) (r ∈ 0..2^31-1) where n > 0 ensure r < n {
+            host expr "${self}.Int32N(int32(${n}))" import "math/rand/v2"
+        }
+        fn Uint64N(self ∈ Rand, n ∈ 0..2^64-1) (r ∈ 0..2^64-1) where n > 0 ensure r < n {
+            host expr "${self}.Uint64N(uint64(${n}))" import "math/rand/v2"
+        }
+        fn Uint32N(self ∈ Rand, n ∈ 0..2^32-1) (r ∈ 0..2^32-1) where n > 0 ensure r < n {
+            host expr "${self}.Uint32N(uint32(${n}))" import "math/rand/v2"
+        }
+        fn UintN(self ∈ Rand, n ∈ 0..2^64-1) (r ∈ 0..2^64-1) where n > 0 ensure r < n {
+            host expr "${self}.UintN(uint(${n}))" import "math/rand/v2"
+        }
+        fn `Int`(self ∈ Rand) (0..2^63-1) { host expr "${self}.Int()" import "math/rand/v2" }
+        fn Int64(self ∈ Rand) (0..2^63-1) { host expr "${self}.Int64()" import "math/rand/v2" }
+        fn Int32(self ∈ Rand) (0..2^31-1) { host expr "${self}.Int32()" import "math/rand/v2" }
+        fn Uint64(self ∈ Rand) (0..2^64-1) { host expr "${self}.Uint64()" import "math/rand/v2" }
+        fn Uint32(self ∈ Rand) (0..2^32-1) { host expr "${self}.Uint32()" import "math/rand/v2" }
+        fn Uint(self ∈ Rand) (0..2^64-1) { host expr "${self}.Uint()" import "math/rand/v2" }
+        fn Float64(self ∈ Rand) (F64) { host expr "${self}.Float64()" import "math/rand/v2" }
+        fn Float32(self ∈ Rand) (F64) { host expr "${self}.Float32()" import "math/rand/v2" }
+        fn NormFloat64(self ∈ Rand) (F64) { host expr "${self}.NormFloat64()" import "math/rand/v2" }
+        fn ExpFloat64(self ∈ Rand) (F64) { host expr "${self}.ExpFloat64()" import "math/rand/v2" }
+        fn Perm(self ∈ Rand, n ∈ Word) (r ∈ Array(Int)) where n >= 0 ensure len(r) == n {
+            host expr "${self}.Perm(${n})" import "math/rand/v2"
+        }
+    }
+    axiom PCG ⊆ `go/math/rand/v2`.Source
+}

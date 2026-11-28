@@ -38,6 +38,12 @@ module go/errors {
         host expr "errors.Is(${err}, ${target})" import "errors"
     }
     fn Unwrap(err ∈ error) (Option(error)) { host expr "errors.Unwrap(${err})" import "errors" }
+    // JOIN is the set of its non-nil causes, nil when there is none: errors.Is
+    // sees each (Unwrap() []error), and its text the causes' joined by newlines. A
+    // variadic over one type, one declaration over a table (ADR 0046).
+    fn Join(errs ∈ Array(error)) (Option(error)) pure variadic { host expr "errors.Join(${errs}...)" import "errors" }
+    // A package VARIABLE, the error of an operation a host does not support.
+    fn ErrUnsupported() (error) pure { host expr "errors.ErrUnsupported" import "errors" }
     fn AsType(E ⊆ error) {
         fn(err ∈ error) (Option(E)) {
             host expr "errors.AsType[${E}](${err})" import "errors" comma_ok

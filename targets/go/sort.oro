@@ -1,0 +1,62 @@
+// sort, DECLARED BY HAND. Read off src/sort/sort.go, search.go and slice.go in
+// the Go 1.27 toolchain.
+//
+// THE ALGEBRA.
+// - INTS, STRINGS and FLOAT64S sort a table in place by the total order of its
+//   elements (ℤ's, the lexicographic order on bytes, ℝ's on F64, which has no
+//   NaN, numbers.md): a WRITE-BORROW whose result is the unique sorted
+//   permutation, so the multiset of elements is kept and len is unchanged. The
+//   sort is not stable, and for a total order on values stability is
+//   invisible: equal elements are equal (lib/sort.oro, ADR 0173, is the
+//   language's stable sort by a comparator).
+// - INTSARESORTED and its kin are χ of the sorted tables, ∀ i < len − 1 :
+//   t[i] <= t[i+1].
+// - SEARCHINTS(a, x) on a sorted a is the least i with a[i] >= x, or len(a): the
+//   insertion point, so 0 <= r <= len(a), a[0, r) < x <= a[r, len). It is a
+//   binary search, so on an unsorted a its answer is some i, still in range.
+// - SEARCH(n, f) is that binary search for a predicate: the least i in [0, n)
+//   with f(i), or n, PROVIDED f is monotone (false then true). Its calls are
+//   the search's probes, in no documented order, so f is pure (ADR 0143's
+//   default). FIND(n, cmp) is the search by a three-way comparison, the least
+//   i with cmp(i) <= 0, and whether cmp(i) = 0 there.
+//
+// WHAT IS NOT DECLARED:
+//   - Sort, Stable, IsSorted, Reverse and the Interface type, with IntSlice,
+//     StringSlice and Float64Slice: the host calls the program's Len, Less and
+//     Swap, implementing a host interface (cause B);
+//   - Slice, SliceStable and SliceIsSorted: an `any` table and a less(i, j)
+//     that indexes it, which the program's λ cannot (the table is the host's,
+//     opaque); lib/sort.oro's sort.by is the language's;
+//   - Strings and SearchStrings' kin on our String (they take the host's).
+module go/sort {
+    set IntPred = fn(i ∈ Word) (b ∈ Bool)
+    set IntCmp = fn(i ∈ Word) (c ∈ Word)
+
+    // The buffer handed back is the primed result (ADR 0140): the host sorts it
+    // in place and returns nothing, so the statement's value is x itself.
+    fn Ints(x ∈ Array(Int) linear) (x' ∈ Array(Int) linear) ensure len(x') == len(x) { host stmt "sort.Ints(${x})" import "sort" }
+    fn Strings(x ∈ Array(bytestring) linear) (x' ∈ Array(bytestring) linear) ensure len(x') == len(x) {
+        host stmt "sort.Strings(${x})" import "sort"
+    }
+    fn Float64s(x ∈ Array(F64) linear) (x' ∈ Array(F64) linear) ensure len(x') == len(x) {
+        host stmt "sort.Float64s(${x})" import "sort"
+    }
+    fn IntsAreSorted(x ∈ Array(Int)) (Bool) pure { host expr "sort.IntsAreSorted(${x})" import "sort" }
+    fn StringsAreSorted(x ∈ Array(bytestring)) (Bool) pure { host expr "sort.StringsAreSorted(${x})" import "sort" }
+    fn Float64sAreSorted(x ∈ Array(F64)) (Bool) pure { host expr "sort.Float64sAreSorted(${x})" import "sort" }
+    fn SearchInts(a ∈ Array(Int), x ∈ Int) (r ∈ 0..2^63-1) pure ensure r <= len(a) {
+        host expr "sort.SearchInts(${a}, ${x})" import "sort"
+    }
+    fn SearchStrings(a ∈ Array(bytestring), x ∈ bytestring) (r ∈ 0..2^63-1) pure ensure r <= len(a) {
+        host expr "sort.SearchStrings(${a}, ${x})" import "sort"
+    }
+    fn SearchFloat64s(a ∈ Array(F64), x ∈ F64) (r ∈ 0..2^63-1) pure ensure r <= len(a) {
+        host expr "sort.SearchFloat64s(${a}, ${x})" import "sort"
+    }
+    fn Search(n ∈ Word, f ∈ IntPred) (r ∈ 0..2^63-1) pure where n >= 0 ensure r <= n {
+        host expr "sort.Search(${n}, ${f})" import "sort"
+    }
+    fn Find(n ∈ Word, cmp ∈ IntCmp) (0..2^63-1 × Bool) pure where n >= 0 {
+        host expr "sort.Find(${n}, ${cmp})" import "sort"
+    }
+}

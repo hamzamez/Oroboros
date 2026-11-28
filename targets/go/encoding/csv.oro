@@ -1,0 +1,64 @@
+// encoding/csv, DECLARED BY HAND. Read off src/encoding/csv/reader.go and
+// writer.go in the Go 1.27 toolchain (RFC 4180).
+//
+// THE ALGEBRA. A table is a word of records, each a word of fields, each a word
+// of bytes: ((B*)*)*. The WRITER is the encoding E : ((B*)*)* → B*, a record as
+// its fields joined by the separator (',') and ended by "\n" ("\r\n" with
+// UseCRLF), a field QUOTED when it holds the separator, a quote, '\r', '\n' or
+// begins with a space, its quotes doubled: so E is injective, the quoting a
+// prefix code's escape. The READER is its left inverse D, D ∘ E = id on tables
+// of at least one field per record (a record of one empty field is written as
+// an empty line, which D skips), and D reads RFC 4180's quoting and every line
+// ending. Off its domain D stops with a ParseError at the line and column of
+// the fault, its cause ErrBareQuote, ErrQuote or ErrFieldCount.
+// - READ is one step of D, a PARTIAL SUCCESS: "If the record has an unexpected
+//   number of fields, Read returns the record along with the error
+//   ErrFieldCount", and the end of input is io.EOF.
+// - READALL is D whole, a SUM: the records and nil, or nil and the error, never
+//   io.EOF.
+// - The Writer is lazy, a bufio.Writer's action: Write and WriteAll buffer, Flush
+//   writes, Error reports the first failure (sticky); WriteAll flushes.
+//
+// WHAT IS NOT DECLARED: the struct literals Reader.new and Writer.new (a Reader
+// literal has no input, so it reads nothing; the fields Comma, Comment,
+// FieldsPerRecord and the rest are set on the pointer NewReader gives, a field
+// write the survey does not generate); ErrTrailingComma, deprecated.
+module go/encoding/csv {
+    use result
+    set Reader = host "*csv.Reader"
+    set Writer = host "*csv.Writer"
+    set ParseError = host "*csv.ParseError"
+
+    fn NewReader(r ∈ `go/io`.Reader) (Reader) { host expr "csv.NewReader(${r})" import "encoding/csv" }
+    fn NewWriter(w ∈ `go/io`.Writer) (Writer) { host expr "csv.NewWriter(${w})" import "encoding/csv" }
+    fn ErrBareQuote() (error) pure { host expr "csv.ErrBareQuote" import "encoding/csv" }
+    fn ErrQuote() (error) pure { host expr "csv.ErrQuote" import "encoding/csv" }
+    fn ErrFieldCount() (error) pure { host expr "csv.ErrFieldCount" import "encoding/csv" }
+
+    module Reader {
+        use result
+        fn Read(self ∈ Reader) (Array(bytestring) × result.result((), error)) { host expr "${self}.Read()" import "encoding/csv" }
+        fn ReadAll(self ∈ Reader) (result.result(Array(Array(bytestring)), error)) { host expr "${self}.ReadAll()" import "encoding/csv" }
+        // The line and column, 1-based, of field i of the record Read returned.
+        fn FieldPos(self ∈ Reader, field ∈ Word) (Word × Word) { host expr "${self}.FieldPos(${field})" import "encoding/csv" }
+        fn InputOffset(self ∈ Reader) (0..2^63-1) { host expr "${self}.InputOffset()" import "encoding/csv" }
+    }
+    module Writer {
+        use result
+        fn Write(self ∈ Writer, record ∈ Array(bytestring)) (result.result((), error)) {
+            host expr "${self}.Write(${record})" import "encoding/csv"
+        }
+        fn WriteAll(self ∈ Writer, records ∈ Array(Array(bytestring))) (result.result((), error)) {
+            host expr "${self}.WriteAll(${records})" import "encoding/csv"
+        }
+        fn Flush(self ∈ Writer) (Writer) { host stmt "${self}.Flush()" import "encoding/csv" }
+        fn Error(self ∈ Writer) (result.result((), error)) { host expr "${self}.Error()" import "encoding/csv" }
+    }
+    module ParseError {
+        fn Error(self ∈ ParseError) (bytestring) pure { host expr "${self}.Error()" import "encoding/csv" }
+        fn Unwrap(self ∈ ParseError) (error) pure { host expr "${self}.Unwrap()" import "encoding/csv" }
+        fn new(column ∈ Word, err ∈ error, line ∈ Word, startLine ∈ Word) (ParseError) pure {
+            host expr "(&csv.ParseError{Column: ${column}, Err: ${err}, Line: ${line}, StartLine: ${startLine}})" import "encoding/csv"
+        }
+    }
+}

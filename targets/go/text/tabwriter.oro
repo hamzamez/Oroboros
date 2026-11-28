@@ -1,0 +1,46 @@
+// text/tabwriter, DECLARED BY HAND, the whole package. Read off
+// src/text/tabwriter/tabwriter.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA: ELASTIC TABSTOPS (Nick Gravgaard). The input is a word of lines,
+// each a word of CELLS separated by '\t' (or '\v'); a cell's column is its index
+// in its line. In a BLOCK of consecutive lines that have a column j, column j's
+// width is w_j = max(minwidth, max over the block's cells of their width +
+// padding), and each cell is padded to w_j with padchar (or, with padchar '\t',
+// by tabs at tabwidth). So the output is a function of the whole block,
+// which is why Flush must be called: a Writer is a lazy action that writes a
+// block when it ends (a line with fewer cells, or Flush). The FLAGS are a set,
+// a union of bits: FilterHTML, StripEscape, AlignRight, DiscardEmptyColumns,
+// TabIndent, Debug. Escape (0xff) brackets text a cell keeps whole.
+//
+// Init and NewWriter configure; Write buffers; Flush formats and writes, its
+// error the underlying writer's.
+module go/text/tabwriter {
+    use result
+    set Writer = host "*tabwriter.Writer"
+
+    FilterHTML ∈ set { 1 } = host "tabwriter.FilterHTML" import "text/tabwriter"
+    StripEscape ∈ set { 2 } = host "tabwriter.StripEscape" import "text/tabwriter"
+    AlignRight ∈ set { 4 } = host "tabwriter.AlignRight" import "text/tabwriter"
+    DiscardEmptyColumns ∈ set { 8 } = host "tabwriter.DiscardEmptyColumns" import "text/tabwriter"
+    TabIndent ∈ set { 16 } = host "tabwriter.TabIndent" import "text/tabwriter"
+    Debug ∈ set { 32 } = host "tabwriter.Debug" import "text/tabwriter"
+    Escape ∈ set { 255 } = host "tabwriter.Escape" import "text/tabwriter"
+
+    fn NewWriter(output ∈ `go/io`.Writer, minwidth ∈ Word, tabwidth ∈ Word, padding ∈ Word, padchar ∈ 0..255,
+            flags ∈ 0..2^64-1) (Writer) {
+        host expr "tabwriter.NewWriter(${output}, ${minwidth}, ${tabwidth}, ${padding}, uint8(${padchar}), uint(${flags}))" import "text/tabwriter"
+    }
+
+    module Writer {
+        use result
+        fn Init(self ∈ Writer, output ∈ `go/io`.Writer, minwidth ∈ Word, tabwidth ∈ Word, padding ∈ Word,
+                padchar ∈ 0..255, flags ∈ 0..2^64-1) (Writer) {
+            host expr "${self}.Init(${output}, ${minwidth}, ${tabwidth}, ${padding}, uint8(${padchar}), uint(${flags}))" import "text/tabwriter"
+        }
+        fn Write(self ∈ Writer, buf ∈ Array(0..255)) (0..2^63-1 × result.result((), error)) {
+            host expr "${self}.Write(${buf})" import "text/tabwriter"
+        }
+        fn Flush(self ∈ Writer) (result.result((), error)) { host expr "${self}.Flush()" import "text/tabwriter" }
+    }
+    axiom Writer ⊆ `go/io`.Writer
+}

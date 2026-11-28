@@ -14,7 +14,9 @@ import (
 	"encoding/base32"
 	"encoding/base64"
 	"encoding/binary"
+	"encoding/csv"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"hash"
 	"hash/adler32"
@@ -26,13 +28,17 @@ import (
 	"io"
 	"math"
 	"math/bits"
+	"math/rand/v2"
+	"net/url"
 	"os"
 	"path"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"testing"
+	"text/tabwriter"
 	"time"
 	"unicode"
 	"unicode/utf16"
@@ -1048,5 +1054,165 @@ func cryptoReference() []string {
 		hh.WriteString("abc")
 		hh.Write([]byte("def"))
 		p(one == maphash.Bytes(seed, x), hh.Sum64() == one, one == maphash.String(maphash.MakeSeed(), "abcdef"), hh.Size())
+	})
+}
+
+// sortRandReference is acceptance/sort-rand.oro's expected output.
+func sortRandReference() []string {
+	return lines(func(p func(a ...any)) {
+		r := rand.New(rand.NewPCG(1, 2))
+		p(r.IntN(100), r.IntN(100), r.IntN(100), r.Uint64(), r.Int64N(1000000))
+		perm := r.Perm(10)
+		p(perm, sort.IntsAreSorted(perm))
+		s := append([]int(nil), perm...)
+		sort.Ints(s)
+		p(s, sort.IntsAreSorted(s), len(s))
+		sum := 0
+		for _, v := range s {
+			sum += v
+		}
+		p(sum, sort.SearchInts(s, 4), sort.SearchInts(s, 42), sort.SearchInts(s, -1))
+		p(sort.Search(100, func(i int) bool { return i*i >= 50 }), sort.Search(10, func(int) bool { return false }))
+		k, found := sort.Find(10, func(i int) int {
+			if i > 7 {
+				return -1
+			}
+			if i < 0 {
+				return 1
+			}
+			return 7 - i
+		})
+		k2, found2 := sort.Find(10, func(i int) int {
+			if i < 100 {
+				return 1
+			}
+			return 0
+		})
+		p(k, found, k2, found2)
+		w := []string{"pear", "apple", "fig"}
+		sort.Strings(w)
+		p(w, sort.StringsAreSorted(w), sort.SearchStrings(w, "banana"))
+		src := rand.NewPCG(7, 7)
+		a := src.Uint64()
+		src.Seed(7, 7)
+		p(a == src.Uint64())
+		q := rand.New(rand.NewPCG(3, 4))
+		f := q.Float64()
+		p(q.Uint32N(10), q.UintN(10), q.Int32N(10), q.Uint64N(10), f)
+		p(rand.IntN(5) < 5, len(rand.Perm(4)))
+	})
+}
+
+// recordsReference is acceptance/records.oro's expected output.
+func recordsReference() []string {
+	return lines(func(p func(a ...any)) {
+		st := func(err error) string {
+			switch {
+			case err == nil:
+				return "nil"
+			case err == io.EOF:
+				return "EOF"
+			}
+			return "err"
+		}
+		rows := [][]string{{"name", "note"}, {"Ann", `says "hi", twice`}, {" lead", "two\nlines"}}
+		out := bytes.NewBufferString("")
+		w := csv.NewWriter(out)
+		p(st(w.WriteAll(rows)), st(w.Error()))
+		text := out.String()
+		p(text)
+		if back, err := csv.NewReader(strings.NewReader(text)).ReadAll(); err != nil {
+			p("err", err)
+		} else {
+			p(len(back), back)
+		}
+		r := csv.NewReader(strings.NewReader("a,b\nc,d\n"))
+		one, e1 := r.Read()
+		f1, c1 := r.FieldPos(1)
+		two, e2 := r.Read()
+		three, e3 := r.Read()
+		p(one, st(e1), f1, c1, two, st(e2), len(three), st(e3), r.InputOffset())
+		if _, err := csv.NewReader(strings.NewReader("a,b\nc\"d,e\n")).ReadAll(); err != nil {
+			p(err, errors.Is(err, csv.ErrBareQuote))
+		} else {
+			p("parsed")
+		}
+		fr := csv.NewReader(strings.NewReader("a,b\nc\n"))
+		fr.Read()
+		if short, err := fr.Read(); err != nil {
+			p(short, err, errors.Is(err, csv.ErrFieldCount))
+		} else {
+			p("ok")
+		}
+		sink := bytes.NewBufferString("")
+		t := tabwriter.NewWriter(sink, 0, 8, 2, ' ', 0)
+		t.Write([]byte("a\tbbb\tc\naaaa\tb\tc\n\nx\ty\n"))
+		p(st(t.Flush()))
+		p(sink.String())
+		right := bytes.NewBufferString("")
+		t2 := tabwriter.NewWriter(right, 0, 8, 1, '.', tabwriter.AlignRight|tabwriter.Debug)
+		t2.Write([]byte("1\t22\t\n333\t4\t\n"))
+		t2.Flush()
+		p(right.String())
+		if j := errors.Join(errors.New("first"), io.EOF); j != nil {
+			p(j, errors.Is(j, io.EOF), errors.Is(j, io.ErrUnexpectedEOF))
+		} else {
+			p("nil")
+		}
+		p(errors.ErrUnsupported == errors.ErrUnsupported)
+	})
+}
+
+// urlReference is acceptance/url.oro's expected output.
+func urlReference() []string {
+	return lines(func(p func(a ...any)) {
+		show := func(v any, err error) {
+			if err != nil {
+				p("err", err)
+				return
+			}
+			p("ok", v)
+		}
+		s := "a b&c=d/é?"
+		q, pe := url.QueryEscape(s), url.PathEscape(s)
+		p(q, pe)
+		show(url.QueryUnescape(q))
+		show(url.PathUnescape(pe))
+		show(url.QueryUnescape("100%"))
+		if x, err := url.Parse("https://ann:pw@example.com:8443/a/b/../c?x=1&y=2&x=3#frag"); err == nil {
+			p(x.Scheme, x.Host, x.Hostname(), x.Port(), x.Path, x.RawQuery, x.Fragment, x.IsAbs())
+			p(x.String(), x.Redacted(), x.RequestURI(), x.EscapedPath())
+			if y, err := url.Parse(x.String()); err == nil {
+				p(y.String() == x.String())
+			}
+			vs := x.Query()
+			p(vs.Get("x"), vs.Has("y"), vs.Has("z"), vs.Encode())
+			if r, err := x.Parse("../d/./e?z=9"); err == nil {
+				p(r.String())
+			}
+		}
+		base, e1 := url.Parse("http://h/a/b/c")
+		ref, e2 := url.Parse("../../x")
+		if e1 == nil && e2 == nil {
+			p(base.ResolveReference(ref).String(), ref.IsAbs())
+		}
+		show(url.Parse("http://[::1"))
+		show(url.JoinPath("https://h/a/", "b", "../c"))
+		vals, err := url.ParseQuery("b=2&a=1&a=0&c")
+		if err != nil {
+			p(err)
+		} else {
+			p("nil")
+		}
+		vals.Add("d", "4")
+		vals.Set("a", "x")
+		vals.Del("b")
+		p(vals.Encode(), vals.Get("c"), vals.Has("c"))
+		w := make(url.Values)
+		w.Set("k", "v w")
+		p(w.Encode())
+		pw, has := url.UserPassword("ann", "secret").Password()
+		pw2, has2 := url.User("bob").Password()
+		p(url.User("bob").Username(), pw, has, pw2, has2, url.UserPassword("a b", "c").String())
 	})
 }

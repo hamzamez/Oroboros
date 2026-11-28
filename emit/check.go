@@ -904,6 +904,17 @@ func (c *checker) callArgs(p Prim, as []*core.Term) ([]string, error) {
 		if i < len(p.Args) && !(p.LendOf != "" && i == p.LendArg) {
 			d = p.Args[i]
 		}
+		// A λ AT A CALLBACK PARAMETER IS CHECKED UNDER ITS CLAIM (ADR 0143), at
+		// a call of several results as at a call of one: walked against the
+		// callback type, a λ whose body is an application was refused, and one
+		// whose body is a name had its claim checked by nothing (sort.Find,
+		// golib-sort-2026-11-28)
+		if strings.HasPrefix(d, CallbackPrefix) && a.Kind == core.KFn && !PlantMultiCallbackUnchecked {
+			if err := c.callbackArg(strings.TrimPrefix(d, CallbackPrefix), a); err != nil {
+				return nil, fmt.Errorf("in %s's argument %d: %w", core.ShowName(spelled(p.Name)), i+1, err)
+			}
+			continue
+		}
 		ty, err := c.walk(a, d)
 		if err != nil {
 			return nil, fmt.Errorf("in %s's argument %d: %w", core.ShowName(spelled(p.Name)), i+1, err)
@@ -1562,3 +1573,8 @@ func (c *checker) elemWithin(a, b string) bool {
 	blo, bhi, ok2 := ends(b)
 	return ok1 && ok2 && alo.Cmp(blo) >= 0 && ahi.Cmp(bhi) <= 0
 }
+
+// PlantMultiCallbackUnchecked walks a λ at a callback parameter of a call of
+// several results against the callback type, as before the claim was checked
+// there.
+var PlantMultiCallbackUnchecked bool

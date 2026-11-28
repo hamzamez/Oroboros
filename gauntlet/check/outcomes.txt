@@ -1378,8 +1378,7 @@
    gen: examples/table/sieve.oro: in count_primes: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/tally/tally.oro go refused
-   gen: examples/tally/tally.oro: in tallyhost.capture: `go/regexp/Regexp`.FindStringSubmatch is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use go/regexp/Regexp` matched no file on the search path and this target provides no module go/regexp/Regexp either, so every name from it is unbound. Check the path.
+   gen: examples/tally/tally.oro: in tallyhost.compile: `go/regexp`.MustCompile is not bound — it is not a parameter, not a definition, and not a primitive on this target
 == examples/tally/tally.oro js refused
    gen: examples/tally/tally.oro: in tally: tallyhost.show is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use tallyhost` matched no file on the search path and this target provides no module tallyhost either, so every name from it is unbound. Check the path.

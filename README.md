@@ -159,12 +159,11 @@ each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
    whose output is compared with the same calls written in Go. Done the first night (2026-11-28,
    [golib](gauntlet/results/golib-2026-11-28.md) and the six results after it): path,
    path/filepath, hash and its checksums, unicode/utf16, the base-N encodings, byte orders,
-   unicode, bytes, strings, io, bufio and os, from 67% to 85% of the names the coverage tool reads.
+   unicode, bytes, strings, io, bufio and os: the coverage tool now reads 30 packages, 956 of their
+   1,125 names declared, where it read 10 packages and 314 of 590.
 3. Seven questions the library raised that need a decision, for hamza (the assessment's §4).
 4. Then the earlier plan's item 7 and the plan in force's items 5 and 6, and why a platform's own
    operation is faster than ours.
-
-**The plan before it** (set 2026-11-26):
 
 **How the next item is chosen** (hamza, 2026-11-24): from the plan below and from
 [the list of decisions not yet built](docs/decisions/not-built.md) together, by what is easiest to do,
@@ -174,7 +173,7 @@ that only a comparison reads, past 2⁵³, compiles (the book's finding 117,
 [seed](gauntlet/results/seed-2026-11-24.md)); `x ∈ 0..9` in a computation is a test, the set's
 characteristic function ([member](gauntlet/results/member-2026-11-24.md)).
 
-In order:
+**The plan before it** (set 2026-11-26), in order:
 1. **A claim on a result above the machine's word, decided like any other**, **done**
    (2026-11-26, [claimabove](gauntlet/results/claimabove-2026-11-26.md)). `fn wide(n ∈ 0..2^40)
    (0..2^80) { n * n }` was checked when it ran, against a looser set than its claim, and a claim

@@ -10,7 +10,8 @@ and **three research notes** (sortensure, templates, order).
 
 > **Short answer: items 1–6 of the last plan are done, with 3′ added and done, and item 8 added
 > (why a host is faster). The check takes 26 minutes where it took 42. Then the Go standard library:
-> 1,125 names in the 30 packages the coverage tool reads, 754 → 956 declared by hand (67% → 85%),
+> the coverage tool read 10 packages, 314 of 590 names declared (53.2%), and reads 30 now, 956 of
+> 1,125 declared by hand (85.0%),
 > each package's algebra first and a program for each, its laws printed and compared with
 > hand-written Go. Seven batches, twenty-one packages new or completed. One wrong answer found and
 > fixed: a host's pair in a one-value position was cut to its first component. The decisions the

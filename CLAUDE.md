@@ -113,8 +113,8 @@ check against the survey and the manifest, a program whose sections are the laws
 hand-written Go), package by package (time, math, sort and container, regexp, the digests,
 encoding/csv and json, net/url, html, mime, text/tabwriter, …); done so far, 2026-11-28: path,
 path/filepath, hash and its four checksums, unicode/utf16, encoding/base64, base32, ascii85,
-binary's byte orders, unicode, bytes, strings, io, bufio and os, 754 → 956 of the coverage tool's
-1,125 names; a host library's program uses the host's operations (`go.==`), never a language
+binary's byte orders, unicode, bytes, strings, io, bufio and os, the coverage tool's packages 10 →
+30 and its names 314 of 590 → 956 of 1,125 declared; a host library's program uses the host's operations (`go.==`), never a language
 change in passing; 3. **hamza's answers to the assessment's §4**, seven decisions the library met
 (an iter.Seq, a host function as a value, a callback returning a host error, a precondition on a
 table's elements, a host map keyed by strings, reflection, a borrow a later call ends); 4. the 11-26

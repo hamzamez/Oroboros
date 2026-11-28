@@ -37,16 +37,46 @@ func TestTheUnprefixedModulesShareOneInterface(t *testing.T) {
 		}
 		loaded[n] = tg
 	}
-	// The signature of one module on one target: name -> "args -> result".
+	// THE INTERFACE IS EVERY NAME THE MODULE DEFINES, a host declaration or a
+	// definition: a cell may be either (golibos-2026-11-28), and a fallible
+	// cell is always a definition, its retraction over a raw call, which this
+	// test read as no name at all until then. A declaration's sort is
+	// "args -> result"; a definition that binds a declaration by name, `p = q`
+	// (η-reduced), has q's; any other definition's sort is "" here, its name
+	// still compared, its behaviour the three tools' in examples/io/.
+	sigOf := func(p Prim) string {
+		return fmt.Sprintf("(%s) -> %s", strings.Join(p.Args, ", "),
+			strings.Join(append(append([]string{}, p.Results...), p.Result), ""))
+	}
 	sigsOf := func(tg *Target, mod string) map[string]string {
 		out := map[string]string{}
 		for name, p := range tg.Prims {
 			if !strings.HasPrefix(name, mod+".") {
 				continue
 			}
-			out[strings.TrimPrefix(name, mod+".")] =
-				fmt.Sprintf("(%s) -> %s", strings.Join(p.Args, ", "),
-					strings.Join(append(append([]string{}, p.Results...), p.Result), ""))
+			out[strings.TrimPrefix(name, mod+".")] = sigOf(p)
+		}
+		alias := map[string]string{}
+		for _, f := range tg.Defs[mod] {
+			if f.Kind == "use" {
+				alias[f.Alias] = f.Name
+			}
+		}
+		for _, f := range tg.Defs[mod] {
+			if f.Kind != "def" {
+				continue
+			}
+			sig := ""
+			if f.Term != nil && f.Term.Kind == core.KName {
+				if i := strings.LastIndex(f.Term.Name, "."); i > 0 {
+					if path, ok := alias[f.Term.Name[:i]]; ok {
+						if p, ok := tg.Prims[path+"."+f.Term.Name[i+1:]]; ok {
+							sig = sigOf(p)
+						}
+					}
+				}
+			}
+			out[f.Name] = sig
 		}
 		return out
 	}
@@ -65,7 +95,7 @@ func TestTheUnprefixedModulesShareOneInterface(t *testing.T) {
 						"go", mod, name, n)
 					continue
 				}
-				if have != want {
+				if have != want && have != "" && want != "" {
 					t.Errorf("%s.%s: go says %s, %s says %s — same name, different Σ",
 						mod, name, want, n, have)
 				}

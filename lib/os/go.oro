@@ -21,10 +21,18 @@ provides go os/host {
     // call is (id + h) ∘ this cell's call, with h the classification written once
     // there over the three predicates below. A fallible call's result is a value of
     // lib/result's sum, read off the host through `error`'s niche (errors.md §4).
+    //
+    // A CELL THE GO LIBRARY DECLARES IS ITS DECLARATION: ReadFile calls
+    // targets/go/os.oro's, checked against Go, a String passed at a bytestring
+    // parameter by the free coercion String ≤ bytestring (strings.md §6), and the three predicates ARE its IsNotExist, IsExist and
+    // IsPermission, bound by name. A host expr here is only for a term the
+    // library does not declare (ReadAt, the decodes). The η-expanded form,
+    // `fn not_found?(e ∈ error) (Bool) { gos.IsNotExist(e) }`, left classify's
+    // case unlowered on Go ("is 2 values where one is wanted"), where the bare
+    // name lowers: two η-equal cells, two answers (golibos-2026-11-28).
     use result
-    fn ReadFile(path ∈ String) (result.Result(Array(0..255), error)) {
-        host expr "os.ReadFile(${path})" import "os"
-    }
+    use go/os as gos
+    fn ReadFile(path ∈ String) (result.Result(Array(0..255), error)) { gos.ReadFile(path) }
 
     // PUT ON THE STORE F : Path ⇀ B*, beside ReadFile's get: after it succeeds,
     // ReadFile p gives data (the lenses' put-get law). NO MODE, because the hosts
@@ -32,6 +40,10 @@ provides go os/host {
     // one read-only bit. What all three do is create with 0666 before the umask
     // and truncate an existing file without changing its mode, so that is the
     // cell. A program that wants a mode names `go/os.WriteFile`, which is Go's.
+    // THE CELL IS A TERM OF ITS OWN, WriteFile at a fixed mode, so it spells
+    // the call: the mode parameter is typed differently by the Go library's
+    // layers (0..2^32-1 by hand, the survey's fs.FileMode), and no one literal
+    // argument fits both (golibos-2026-11-28).
     fn WriteFile(path ∈ String, data ∈ Array(0..255)) (result.Result((), error)) {
         host expr "os.WriteFile(${path}, ${data}, 0o666)" import "os"
     }
@@ -48,9 +60,9 @@ provides go os/host {
     // portable sentinels. os.IsNotExist and its siblings read the os package's
     // errors, which are the only ones these calls return, and each names one
     // package, as a template must (errors.Is would need two).
-    fn not_found?(e ∈ error) (Bool) pure { host expr "os.IsNotExist(${e})" import "os" }
-    fn exists?(e ∈ error) (Bool) pure { host expr "os.IsExist(${e})" import "os" }
-    fn permission?(e ∈ error) (Bool) pure { host expr "os.IsPermission(${e})" import "os" }
+    not_found? = gos.IsNotExist
+    exists? = gos.IsExist
+    permission? = gos.IsPermission
 
     // Bytes to text, ONCE, at the boundary. `string-of` is η over SCALARS, so a
     // raw UTF-8 byte through it would become U+00C3; the decode has to see the

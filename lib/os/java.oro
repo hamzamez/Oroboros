@@ -36,7 +36,7 @@ provides java os/host {
     // `$oroB`/`$oroI`/`$oroE` are scoped to the `try` block and are spelled so they
     // cannot collide with an emitted local: Java forbids shadowing one, and
     // `javaMangle` never produces a name starting with `$oro`.
-    fn ReadFile(path ∈ String) (r ∈ result.Result(Array(0..255), error)) {
+    fn ReadFile(path ∈ String) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ {
         host expr "try { ${r}0 = Files.readAllBytes(Path.of(${path})); ${r}1 = null; } catch (Exception $oroE) { ${r}0 = null; ${r}1 = $oroE; }" import "java.nio.file.*"
     }
 
@@ -101,7 +101,7 @@ provides java os/host {
     // and offers no global, so this is the only declaration in the repository whose
     // implementation needs the program's LAYOUT to cooperate — `oroArgs` is emitted
     // by the Java program writer, and only when something reads it.
-    fn Args() (Array(String)) { host expr "oroArgs" }
+    fn Args() (r ∈ Array(String)) ensure r ↦ _ { host expr "oroArgs" }
     // Impure, as on every host: a read of the environment (lib/os/go.oro). The
     // JVM's environment is fixed for the process, so here the bit is the
     // interface's, not the host's.

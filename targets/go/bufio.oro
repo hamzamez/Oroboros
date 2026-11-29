@@ -64,18 +64,13 @@
 // a constructor's result has identity.
 //
 // WHAT IS NOT DECLARED, and what stops it:
-//   - Scanner.Bytes: its slice aliases the scanner's buffer and "may be
-//     overwritten by a subsequent call to Scan". An `(array …)` is immutable,
-//     so this is a BORROW that ends at the next Scan, and the language has no
-//     borrow that a later call ends. Text copies, and is declared.
 //   - a SplitFunc of the program's own: a function the host keeps and calls at
 //     every later Scan, which waits on P4's `kept`. The four the package gives are
 //     declared, constants of SplitFunc (golibseq-2026-11-29).
 //   - Scanner.Buffer: scratch the host may overwrite (cause J), and it would
 //     make the bound above false.
-//   - Reader.ReadSlice, ReadLine and Peek, and Writer.AvailableBuffer: the same
-//     borrow as Bytes, "The bytes stop being valid at the next read"
-//     (borrow-research.md, cause C).
+//   - Reader.ReadLine, ReadSlice's lower form ("Most callers should use ReadBytes
+//     or Scanner"), and Writer.AvailableBuffer, an empty buffer lent to be written.
 //
 // THE REST OF THE READER AND THE WRITER (golib-2026-11-28). Buffered is the
 // count of bytes read from the stream and not yet consumed, Size the buffer's
@@ -116,7 +111,7 @@ module go/bufio {
     fn ErrFinalToken() (error) pure { host expr "bufio.ErrFinalToken" import "bufio" }
 
     // The split function is ScanLines until Split says otherwise.
-    fn NewScanner(r ∈ `go/io`.Reader) (Scanner) {
+    fn NewScanner(r ∈ `go/io`.Reader) (s ∈ Scanner) ensure s ↦ _ {
         host expr "bufio.NewScanner(${r})" import "bufio"
     }
     // A buffer of the default size, 4096 bytes. NOT FRESH IN GENERAL: when r is
@@ -147,6 +142,9 @@ module go/bufio {
         // The token as a new string of its bytes. Any bytes: a line of a file is
         // not text until it is decoded (ADR 0030).
         fn Text(self ∈ Scanner) (bytestring) { host expr "${self}.Text()" import "bufio" }
+        // A WINDOW (ADR 0191): the token's bytes in the Scanner's own buffer, "may
+        // point to data that will be overwritten by a subsequent call to Scan".
+        fn Bytes(self ∈ Scanner) (Array(0..255)) { host expr "${self}.Bytes()" import "bufio" }
         fn Err(self ∈ Scanner) (result.result((), error)) {
             host expr "${self}.Err()" import "bufio"
         }
@@ -160,7 +158,16 @@ module go/bufio {
         fn ReadString(self ∈ Reader, delim ∈ 0..255) (bytestring × result.result((), error)) {
             host expr "${self}.ReadString(uint8(${delim}))" import "bufio"
         }
-        fn ReadBytes(self ∈ Reader, delim ∈ 0..255) (Array(0..255) × result.result((), error)) {
+        // WINDOWS into the Reader's buffer (ADR 0191), "The bytes stop being valid at
+        // the next read". Peek consumes nothing, and ReadSlice is ReadBytes' lent
+        // form, its piece at most the buffer's size.
+        fn Peek(self ∈ Reader, n ∈ Word) (t ∈ Array(0..255), e ∈ result.result((), error)) ensure n >= 0 ⇒ len(t) <= n {
+            host expr "${self}.Peek(${n})" import "bufio"
+        }
+        fn ReadSlice(self ∈ Reader, delim ∈ 0..255) (Array(0..255) × result.result((), error)) {
+            host expr "${self}.ReadSlice(uint8(${delim}))" import "bufio"
+        }
+        fn ReadBytes(self ∈ Reader, delim ∈ 0..255) (t ∈ Array(0..255), e ∈ result.result((), error)) ensure t ↦ _ {
             host expr "${self}.ReadBytes(uint8(${delim}))" import "bufio"
         }
         fn Read(self ∈ Reader, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.result((), error))
@@ -220,7 +227,7 @@ module go/bufio {
         fn ReadString(self ∈ ReadWriter, delim ∈ 0..255) (bytestring × result.result((), error)) {
             host expr "${self}.ReadString(uint8(${delim}))" import "bufio"
         }
-        fn ReadBytes(self ∈ ReadWriter, delim ∈ 0..255) (Array(0..255) × result.result((), error)) {
+        fn ReadBytes(self ∈ ReadWriter, delim ∈ 0..255) (t ∈ Array(0..255), e ∈ result.result((), error)) ensure t ↦ _ {
             host expr "${self}.ReadBytes(uint8(${delim}))" import "bufio"
         }
         fn Read(self ∈ ReadWriter, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.result((), error))

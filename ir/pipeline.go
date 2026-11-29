@@ -193,6 +193,11 @@ func entry(tg *emit.Target, name, irName string, sig *core.Sig, nf *core.Term, a
 	if err := checkMapKeys(tg, f); err != nil {
 		return nil, nil, fmt.Errorf("%s: %v", name, err)
 	}
+	// W18, A WINDOW IS NOT READ PAST ITS END (window.go), on the function as it was
+	// lowered, every call where the program wrote it
+	if err := CheckWindows(tg, f); err != nil {
+		return nil, nil, fmt.Errorf("%s: %v", name, err)
+	}
 	// THE NUMBERS OF N (ADR 0086, numbers.go): each value of a decimal grid
 	// held as its numerator, and each operation of N and each rounding
 	// rewritten into integer operations, which the decision below proves.

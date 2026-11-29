@@ -546,6 +546,12 @@ fn AppendInt(dst ∈ Array(0..255) linear, i ∈ int64, base ∈ Int) (dst' ∈ 
   is a buffer, or a table made for the call (a literal, a rule, a scope), and a table another name shares is
   refused. An interface's claim is its subjects', by position, along `axiom X ⊆ I`. A pure declaration says it by
   being pure, and a C string's buffer by being `const char *` (ADR 0168).
+- **`r ↦ _` in `ensure`, r a result, says the call gives r's memory** (ADR 0191 item 2, window-2026-11-29): no
+  call writes it after, so the program holds it for good. A declaration that is not `pure`, answers a table and
+  does not say it answers a **window**, which W18 (ir.md §3) holds to its end. Of a host object, that the memory
+  its methods answer parts of is new, no other name's. **`x' ↦ _`, x a parameter, says the call gives x back**,
+  keeping no part of it; a method's receiver, `self`, is given back by being one. An interface's claim is its
+  subjects'. `\mapsto` is `↦`'s ASCII spelling.
 
 ### A result RANGE
 

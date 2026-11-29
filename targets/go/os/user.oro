@@ -20,7 +20,7 @@ module go/os/user {
 
     module User {
         use result
-        fn GroupIds(self ∈ User) (result.result(Array(bytestring), error)) { host expr "${self}.GroupIds()" import "os/user" }
+        fn GroupIds(self ∈ User) (r ∈ result.result(Array(bytestring), error)) ensure r ↦ _ { host expr "${self}.GroupIds()" import "os/user" }
         fn Uid(self ∈ User) (bytestring) pure { host expr "${self}.Uid" import "os/user" }
         fn Gid(self ∈ User) (bytestring) pure { host expr "${self}.Gid" import "os/user" }
         fn Username(self ∈ User) (bytestring) pure { host expr "${self}.Username" import "os/user" }

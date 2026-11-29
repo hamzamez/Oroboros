@@ -114,7 +114,7 @@ module go/io {
     }
     module Writer {
         use result
-        fn Write(self ∈ Writer, p ∈ Array(0..255)) (0..2^63-1 × result.result((), error)) ensure p' == p {
+        fn Write(self ∈ Writer, p ∈ Array(0..255)) (0..2^63-1 × result.result((), error)) ensure p' == p && p' ↦ _ {
             host expr "${self}.Write(${p})"
         }
     }
@@ -158,7 +158,7 @@ module go/io {
     }
     module WriterAt {
         use result
-        fn WriteAt(self ∈ WriterAt, p ∈ Array(0..255), off ∈ -2^63..2^63-1) (0..2^63-1 × result.result((), error)) ensure p' == p {
+        fn WriteAt(self ∈ WriterAt, p ∈ Array(0..255), off ∈ -2^63..2^63-1) (0..2^63-1 × result.result((), error)) ensure p' == p && p' ↦ _ {
             host expr "${self}.WriteAt(${p}, int64(${off}))"
         }
     }
@@ -234,7 +234,7 @@ module go/io {
     fn CopyN(dst ∈ Writer, src ∈ Reader, n ∈ -2^63..2^63-1) (0..2^63-1 × result.result((), error)) {
         host expr "io.CopyN(${dst}, ${src}, int64(${n}))" import "io"
     }
-    fn ReadAll(r ∈ Reader) (Array(0..255) × result.result((), error)) {
+    fn ReadAll(r ∈ Reader) (t ∈ Array(0..255), e ∈ result.result((), error)) ensure t ↦ _ {
         host expr "io.ReadAll(${r})" import "io"
     }
     // Write-borrows: the host fills buf and returns the count.

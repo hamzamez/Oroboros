@@ -54,10 +54,8 @@
 //     and Truncate's `where` state the bounds.
 //
 // WHAT IS NOT DECLARED:
-//   - Buffer's LENT RESULTS, Bytes, Next, Peek and AvailableBuffer: each slice
-//     aliases the buffer's storage until its next modification, a borrow that a
-//     later call ends (borrow-research.md, cause C). String, ReadBytes and
-//     ReadString copy, and are declared;
+//   - Buffer's Peek and AvailableBuffer, windows as Bytes and Next are (ADR 0191),
+//     which no program calls yet;
 //   - the iterators, Lines, SplitSeq, SplitAfterSeq, FieldsSeq, FieldsFuncSeq:
 //     an iter.Seq the program would call with its own yield (strings.oro's);
 //   - Title, deprecated.
@@ -242,8 +240,8 @@ module go/bytes {
     // this call"), and the Buffer writes into its storage: a CONSUME, the table
     // copied so that nothing the program holds is written. NewBufferString and
     // NewReader copy or only read.
-    fn NewBuffer(buf ∈ Array(0..255)) (Buffer) ensure buf' == buf { host expr "bytes.NewBuffer(bytes.Clone(${buf}))" import "bytes" }
-    fn NewBufferString(s ∈ bytestring) (Buffer) { host expr "bytes.NewBufferString(${s})" import "bytes" }
+    fn NewBuffer(buf ∈ Array(0..255)) (b ∈ Buffer) ensure buf' == buf && b ↦ _ { host expr "bytes.NewBuffer(bytes.Clone(${buf}))" import "bytes" }
+    fn NewBufferString(s ∈ bytestring) (b ∈ Buffer) ensure b ↦ _ { host expr "bytes.NewBufferString(${s})" import "bytes" }
     fn NewReader(b ∈ Array(0..255)) (Reader) ensure b' == b { host expr "bytes.NewReader(${b})" import "bytes" }
 
     module Buffer {
@@ -281,9 +279,15 @@ module go/bytes {
         }
         fn ReadByte(self ∈ Buffer) (result.result(0..255, error)) { host expr "${self}.ReadByte()" import "bytes" }
         fn ReadRune(self ∈ Buffer) (result.result(0..1114111 × 0..4, error)) { host expr "${self}.ReadRune()" import "bytes" }
+        // WINDOWS into the Buffer (ADR 0191), "valid for use only until the next
+        // buffer modification": the unread bytes, and the next n consumed.
+        fn Bytes(self ∈ Buffer) (Array(0..255)) { host expr "${self}.Bytes()" import "bytes" }
+        fn Next(self ∈ Buffer, n ∈ Word) (t ∈ Array(0..255)) where n >= 0 ensure len(t) <= n {
+            host expr "${self}.Next(${n})" import "bytes"
+        }
         // A PARTIAL SUCCESS: the bytes up to and including delim, or all that
         // is left with io.EOF, copied.
-        fn ReadBytes(self ∈ Buffer, delim ∈ 0..255) (Array(0..255) × result.result((), error)) {
+        fn ReadBytes(self ∈ Buffer, delim ∈ 0..255) (t ∈ Array(0..255), e ∈ result.result((), error)) ensure t ↦ _ {
             host expr "${self}.ReadBytes(uint8(${delim}))" import "bytes"
         }
         fn ReadString(self ∈ Buffer, delim ∈ 0..255) (bytestring × result.result((), error)) {

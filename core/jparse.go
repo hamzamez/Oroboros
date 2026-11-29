@@ -42,12 +42,13 @@ type parser struct {
 	i      int
 	parens []bool // the open brackets: true for ( and [, where a line break is a space
 
-	sets    map[string]string // a set's J name → its name in the abstract syntax (Result → result)
-	folded  map[Expr]*big.Int
-	indexed map[Expr]bool // applications written as indexing, t[i]
-	resultR string        // the name an `ensure` gives the result binder
-	at      int
-	x86     bool // reading x86's model, whose templates number their holes
+	sets       map[string]string // a set's J name → its name in the abstract syntax (Result → result)
+	folded     map[Expr]*big.Int
+	indexed    map[Expr]bool // applications written as indexing, t[i]
+	hostEnsure bool          // reading a host declaration's `ensure`, where `x ↦ _` is a claim
+	resultR    string        // the name an `ensure` gives the result binder
+	at         int
+	x86        bool // reading x86's model, whose templates number their holes
 	// grouped are the expressions written in parentheses: `(A × B) × C` is a
 	// pair whose first component is a pair, TLA+'s product, where the chain
 	// `A × B × C` is a triple (ADR 0065).
@@ -1557,6 +1558,8 @@ var binary = map[string]int{
 	// ⇔ lowest. A formula's own, never a computation's (logic-research §1).
 	"⇒": pImp, "⇔": pIff,
 	"==": pCmp, "!=": pCmp, "<": pCmp, "<=": pCmp, ">": pCmp, ">=": pCmp, "∈": pCmp, "∉": pCmp, "⊆": pCmp, "⊂": pCmp,
+	// x ↦ _: the view of x's memory is the caller's (ADR 0191); a claim's own
+	"↦": pCmp,
 	"∪": pSet, "∩": pSet, "∖": pSet, "×": pProd, "..": pRange,
 	"+": pAdd, "-": pAdd, "++": pAdd, "*": pMul, "/": pMul, "%": pMul, "^": pPow,
 	// The Boolean operations and the shifts at Go's levels (ADR 0082 item 6):
@@ -1640,6 +1643,14 @@ func (p *parser) binaryFrom(left Expr, min int) (Expr, error) {
 			// `^` is right-associative; `&&` and `||` are associative, and read
 			// right-nested they are today's n-ary connective (core/desugar.go).
 			next = prec
+		}
+		if t.text == "↦" {
+			if v, ok := left.(*Var); !ok || v.Name == "" || !p.hostEnsure || !p.accept("_") {
+				return nil, p.errorf("`x ↦ _` says a call gives the memory of its result x, new, and is a host " +
+					"declaration's `ensure` (ADR 0191)")
+			}
+			left = &Apply{Fn: &Var{Name: GivenName}, Args: []Expr{left}}
+			continue
 		}
 		right, err := p.exprAt(next)
 		if err != nil {

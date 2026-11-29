@@ -132,7 +132,7 @@ results): path, path/filepath, hash and its checksums, unicode/utf16, the base-N
 byte orders, unicode, bytes, strings, io, bufio, os, time, regexp, html, the crypto digests and
 subtle, maphash, sort, math/rand/v2, encoding/csv, text/tabwriter, errors' Join, net/url, io/fs,
 encoding/json's byte-level half, mime, math, the compressors and log: the coverage tool's packages
-10 → 52 and its names 314 of 590 → 1,644 of 1,983 declared ([golibseq](gauntlet/results/golibseq-2026-11-29.md)); owed from them, besides §4's: the Go
+10 → 52 and its names 314 of 590 → 1,649 of 1,983 declared ([golibseq](gauntlet/results/golibseq-2026-11-29.md)); owed from them, besides §4's: the Go
 printer's untyped constant past the word, a bare name in an axiom unqualified, the view check of a
 statement's receiver result, a host's table of tables read twice over, a host constant's value for
 the refinement layer, the spread check of a variadic method and of a module mixing variadics, the
@@ -651,6 +651,11 @@ read at a call, by the name of what is called, and what a call is lent it owns. 
 nothing called it.
 
 **Owed from finished steps** (each named in its result document):
+- window, unwritten, modes (ADR 0191): a result and a parameter of one name refused (`FindReaderIndex(self, r ∈ …) (r ∈ …)`
+  printed broken Go); the prototypes' check of `const`, which the survey strips; a call that lends a place expanded where
+  its λ writes a cell (ADR 0144), refused until then; a lent object (`json.Decoder.Buffered`); the 32 pure declarations
+  given an object and answering a table read from their sources; `TestANarrowedLoopInitialiserIsCast` skips itself, its
+  program having no wide local left;
 - chapters (item 6): a guard chain's dead arm, ADR 0162 item 4 for guards (Dᵢ = Gᵢ ∧ ¬G₁ ∧ … empty,
   the Omega test's validity); literal string patterns, ADR 0162's premise gone since ADR 0186;
   ADR 0067's hexadecimal premise gone since ADR 0082;
@@ -872,7 +877,7 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   `io/fs`, `os`, `bufio`, `time`, `regexp`, `html`, `sort`, `text/tabwriter`, `net/url`, `mime`,
   the five compressors, `log`, `os/exec`, `os/user`; **partial and checked**: `fmt`, `errors`, `encoding/json`'s byte
   level. A package variable and a constant are checked against Go's manifest
-  (golib-tables, golib-time); 1,644 of the coverage tool's 1,983 names in 52 packages, 82.9%; Win32 by header, 114 declarations in 18
+  (golib-tables, golib-time); 1,649 of the coverage tool's 1,983 names in 52 packages, 83.2%; Win32 by header, 114 declarations in 18
   headers checked against their prototypes, 8 exempt (ADR 0126, `TestWin32DeclarationsAreTheirPrototypes`,
   2026-11-24). The portable `os` (`lib/os.oro`) runs
   on Go, JavaScript and Java with one output.
@@ -1328,7 +1333,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | The numeric sort is the field ℚ, ÷ exact; a denominator the facts do not bound held exactly and reported, ADR 0150's rule; `fixed(d, R)` and `float(b, p, emin, emax)` library sets, `base(b, digits, places)` a library function, no based literal yet, decimal floats at a trigger; amends 0086 (built but the based numerals and `float`) | [0188](docs/decisions/0188-the-numeric-sort-is-the-field-q.md) |
 | A table, and a map, is represented position by position: ρ([0, n) → S) = [0, n) → ρ(S), a boundary fixing the class; a map for every K with Δ_K; LLVM's i16 and i32 (not built) | [0189](docs/decisions/0189-a-table-is-represented-position-by-position.md) |
 | A value reaches a host by a representation stated once: a segment, an Option's point (the zero), a string's bytes, `any` as Σ_T T (not built) | [0190](docs/decisions/0190-a-value-reaches-a-host-by-a-stated-representation.md) |
-| What a call is lent, keeps and gives back is a formula, `b ↦ _`, and the default is the weakest (built: a place lent once) | [0191](docs/decisions/0191-what-a-call-is-lent-is-a-formula.md) |
+| What a call is lent, keeps and gives back is a formula, `b ↦ _`, and the default is the weakest (built but `GlobalLock`'s, items 4 and 6) | [0191](docs/decisions/0191-what-a-call-is-lent-is-a-formula.md) |
 | A visitor's calls are its answer: `ordered` promises one after another (not built) | [0192](docs/decisions/0192-a-visitors-calls-are-its-answer.md) |
 | The browser is a layer over `js`, declared by the host's own names, checked against WebIDL, the browser and TypeScript's (not built) | [0193](docs/decisions/0193-the-browser-is-a-layer-over-js-declared-by-its-own-names.md) |
 | A symbol the code generator calls may be a DLL's: `__chkstk` is `ntdll`'s (not built) | [0194](docs/decisions/0194-a-symbol-the-code-generator-calls-may-be-a-dlls.md) |

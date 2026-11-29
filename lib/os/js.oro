@@ -49,7 +49,7 @@ provides js os/host {
     // reads their width and lets `(src i)` be used in arithmetic without a refusal
     // (elemwidth-2026-08-27). `readFileSync` gives a Buffer, which is a
     // Uint8Array, and indexes 0..255 exactly as the declaration says.
-    fn ReadFile(path ∈ String) (r ∈ result.Result(Array(0..255), error)) {
+    fn ReadFile(path ∈ String) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ {
         host expr "try { ${r}0 = fs.readFileSync(${path}); ${r}1 = null; } catch (e) { ${r}0 = null; ${r}1 = e; }" import "node:fs"
     }
 
@@ -88,7 +88,7 @@ provides js os/host {
     // the first is dropped and a program sees the same shape on both hosts. That
     // is the parasite model doing its job: the difference is stated once, in the
     // cell that knows about it, and no program learns the hosts disagree.
-    fn Args() (Array(String)) { host expr "process.argv.slice(1)" }
+    fn Args() (r ∈ Array(String)) ensure r ↦ _ { host expr "process.argv.slice(1)" }
     // Impure, as on every host: a read of the environment (lib/os/go.oro).
     fn Getenv(k ∈ String) (String) { host expr "(process.env[${k}] ?? \"\")" }
 }

@@ -315,6 +315,13 @@ before an impure call, and the one benchmarked program among them
 (`examples/json/tree.oro`) measures **5,842 ns against 5,840** — indistinguishable,
 against a 15% noise floor.
 
+### So is any pure host call given a table, in a program that has a window (2026-11-29)
+
+A window (ADR 0191) is a table whose memory a later call writes, so a pure host call that reads it, `string_of_bytes(v)`,
+moved past that call is another value. Which binder is a window is its declaration's knowledge, so in a program that
+calls a declaration answering one, and only there, a pure host call with a table parameter applied to a bound variable
+is a read of a table through it, as an observer's is. Every other program reduces as it did.
+
 ### An observer applied to a bound variable is such a read (2026-10-21)
 
 ADR 0069 lets a pure host call with scalar results read a live buffer at a table parameter, an

@@ -31,7 +31,20 @@ func takeUnwritten(p *Prim, path string) error {
 		return nil
 	}
 	var rest []*core.Term
+	claimed := false
 	for _, c := range conjuncts(p.Ensures) {
+		if c.Kind == core.KApp && len(c.Kids) == 2 && c.Kids[0].Kind == core.KName && c.Kids[0].Name == core.GivenName {
+			at, err := p.givenResult(c.Kids[1])
+			if err == errBack {
+				claimed = true
+				continue
+			}
+			if err != nil {
+				return fmt.Errorf("%s: %s: %w", path, core.ShowName(p.Name), err)
+			}
+			p.New = append(append([]int(nil), p.New...), at)
+			continue
+		}
 		x, ok := unwrittenClaim(c)
 		if !ok {
 			rest = append(rest, c)
@@ -59,7 +72,7 @@ func takeUnwritten(p *Prim, path string) error {
 		}
 		p.Unwritten[x] = true
 	}
-	if p.Unwritten == nil {
+	if p.Unwritten == nil && p.New == nil && !claimed {
 		return nil
 	}
 	p.Ensures = nil
@@ -131,13 +144,22 @@ func (tg *Target) inheritUnwritten() {
 				local := m[len(ifComp)+1:]
 				_, ip, ok1 := method(ifComp, local)
 				n, p, ok2 := method(subComp, local)
-				if !ok1 || !ok2 || len(ip.Unwritten) == 0 || len(ip.Names) != len(p.Names) || p.Pure {
+				if !ok1 || !ok2 || len(ip.Unwritten)+len(ip.Back) == 0 || len(ip.Names) != len(p.Names) || p.Pure {
 					continue
 				}
-				got := map[string]bool{}
+				got, back := map[string]bool{}, map[string]bool{}
 				for x := range p.Unwritten {
 					got[x] = true
 				}
+				for x := range p.Back {
+					back[x] = true
+				}
+				for i, x := range ip.Names {
+					if ip.Back[x] {
+						back[p.Names[i]] = true
+					}
+				}
+				p.Back = back
 				for i, x := range ip.Names {
 					if ip.Unwritten[x] && i < len(p.Args) && tableArg(p.Args[i]) {
 						got[p.Names[i]] = true

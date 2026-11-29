@@ -39,13 +39,13 @@ module go/os/exec {
         fn Run(self ∈ Cmd) (result.result((), error)) { host expr "${self}.Run()" import "os/exec" }
         fn Start(self ∈ Cmd) (result.result((), error)) { host expr "${self}.Start()" import "os/exec" }
         fn Wait(self ∈ Cmd) (result.result((), error)) { host expr "${self}.Wait()" import "os/exec" }
-        fn Output(self ∈ Cmd) (result.result(Array(0..255), error)) { host expr "${self}.Output()" import "os/exec" }
-        fn CombinedOutput(self ∈ Cmd) (Array(0..255) × result.result((), error)) { host expr "${self}.CombinedOutput()" import "os/exec" }
+        fn Output(self ∈ Cmd) (r ∈ result.result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.Output()" import "os/exec" }
+        fn CombinedOutput(self ∈ Cmd) (t ∈ Array(0..255), e ∈ result.result((), error)) ensure t ↦ _ { host expr "${self}.CombinedOutput()" import "os/exec" }
         fn StdoutPipe(self ∈ Cmd) (result.result(`go/io`.ReadCloser, error)) { host expr "${self}.StdoutPipe()" import "os/exec" }
         fn StderrPipe(self ∈ Cmd) (result.result(`go/io`.ReadCloser, error)) { host expr "${self}.StderrPipe()" import "os/exec" }
         fn StdinPipe(self ∈ Cmd) (result.result(`go/io`.WriteCloser, error)) { host expr "${self}.StdinPipe()" import "os/exec" }
         fn String(self ∈ Cmd) (bytestring) { host expr "${self}.String()" import "os/exec" }
-        fn Environ(self ∈ Cmd) (Array(bytestring)) { host expr "${self}.Environ()" import "os/exec" }
+        fn Environ(self ∈ Cmd) (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "${self}.Environ()" import "os/exec" }
     }
     // The ProcessState's, promoted, through the pointer.
     module ExitError {

@@ -25,7 +25,7 @@ module go/mime {
     QEncoding ∈ set { 113 } = host "int32(mime.QEncoding)" import "mime"
 
     fn TypeByExtension(ext ∈ bytestring) (bytestring) { host expr "mime.TypeByExtension(${ext})" import "mime" }
-    fn ExtensionsByType(typ ∈ bytestring) (result.result(Array(bytestring), error)) {
+    fn ExtensionsByType(typ ∈ bytestring) (r ∈ result.result(Array(bytestring), error)) ensure r ↦ _ {
         host expr "mime.ExtensionsByType(${typ})" import "mime"
     }
     fn AddExtensionType(ext ∈ bytestring, typ ∈ bytestring) (result.result((), error)) {

@@ -37,8 +37,8 @@ module go/encoding/csv {
 
     module Reader {
         use result
-        fn Read(self ∈ Reader) (Array(bytestring) × result.result((), error)) { host expr "${self}.Read()" import "encoding/csv" }
-        fn ReadAll(self ∈ Reader) (result.result(Array(Array(bytestring)), error)) { host expr "${self}.ReadAll()" import "encoding/csv" }
+        fn Read(self ∈ Reader) (t ∈ Array(bytestring), e ∈ result.result((), error)) ensure t ↦ _ { host expr "${self}.Read()" import "encoding/csv" }
+        fn ReadAll(self ∈ Reader) (r ∈ result.result(Array(Array(bytestring)), error)) ensure r ↦ _ { host expr "${self}.ReadAll()" import "encoding/csv" }
         // The line and column, 1-based, of field i of the record Read returned.
         fn FieldPos(self ∈ Reader, field ∈ Word) (Word × Word) { host expr "${self}.FieldPos(${field})" import "encoding/csv" }
         fn InputOffset(self ∈ Reader) (0..2^63-1) { host expr "${self}.InputOffset()" import "encoding/csv" }

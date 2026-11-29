@@ -161,3 +161,10 @@ their documentation I expect all but `csv.Reader.Read` (its record reused under 
 **The 32 pure ones** are 20 of `regexp`'s, 6 of `time`'s, 3 of `bytes`', 2 of the encodings' and `url`'s, over objects that do not change after they are
 made. `Regexp.SubexpNames` answers the object's own slice, which is sound for that reason and no other, so the reading
 is *is the object immutable*, and not *is the result new*.
+
+## 10. As built (2026-11-29)
+
+§3's graph is not built. What it was for is *which calls reach the owner*, and an owner the function has alone is reached
+by name only ([window](../gauntlet/results/window-2026-11-29.md)). Faults F5 and F6 are one, *handed to a parameter that is
+no receiver*. Step 4 and 5 were one check. The read claim is `x' == x`, and `x' ↦ _` is the second one a call given a window
+needs, that it keeps no part of it, which §1's table did not have.

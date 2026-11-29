@@ -7,8 +7,9 @@ variadic of places "agree to b, refuse it now"; on a λ over a lent cell "refuse
 [0084](0084-an-address-is-an-integer-and-ownership-is-a-view.md) item 6; amends
 [0069](0069-an-observer-at-a-host-parameter.md), [0070](0070-a-header-is-the-callers-view-of-a-borrow.md),
 [0048](0048-a-host-writes-a-cell-through-a-reference.md), [0046](0046-a-variadic-call-is-its-declaration-applied-to-a-word.md).
-**Item 5 built** ([modes](../../gauntlet/results/modes-2026-11-29.md)), **and item 2's written tables**
-([unwritten](../../gauntlet/results/unwritten-2026-11-29.md)); the rest not.
+**Item 5 built** ([modes](../../gauntlet/results/modes-2026-11-29.md)), **items 2
+and 3** ([unwritten](../../gauntlet/results/unwritten-2026-11-29.md), [window](../../gauntlet/results/window-2026-11-29.md)), but
+`GlobalLock`'s; items 4 and 6 not.
 
 ## Context
 
@@ -30,7 +31,8 @@ forgotten.
 3. **A window ends at a call that can reach its owner**: the owner itself, or an object connected to it by a call they
    shared. An owner not claimed new falls back to every impure call. A read, or a value that may share the window's
    memory, after its end is refused, naming the read, the call that ended it and the copy to write; so is one that
-   leaves the function. `GlobalLock` gives a view `GlobalUnlock` takes back, the same formulas, the end required once.
+   leaves the function. (As built, ownership in place of the graph: an owner is the function's own where it is new and only
+   ever a receiver, window-2026-11-29.) `GlobalLock` gives a view `GlobalUnlock` takes back, the same formulas, the end required once.
 4. **A variadic of places is the mode on its list**, `a ∈ Array(go.Value) inout variadic`: lend(a · b) = lend(a) ∗
    lend(b), so a mode on the list is a mode on each element. `cell(T)` leaves the target files. A spread of a buffer is
    refused until a program asks, since Go wants a list of pointers there.

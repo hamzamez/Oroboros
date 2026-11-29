@@ -1,0 +1,12 @@
+use go
+use go/bytes
+use go/bytes/Buffer
+use go/fmt
+
+export fn main() {
+    b = bytes.NewBufferString("first")
+    v = Buffer.Bytes(b)
+    ignore(Buffer.Reset(b))
+    ignore(Buffer.WriteString(b, "SECOND"))
+    fmt.Println(go.string_of_bytes(v))
+}

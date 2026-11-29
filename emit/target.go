@@ -111,6 +111,13 @@ type Prim struct {
 	// was, `ensure x' == x` (unwritten.go, ADR 0191).
 	Unwritten map[string]bool
 
+	// New are the results, by component, whose memory the call gives, `ensure r ↦
+	// _`: no other name has it (window.go, ADR 0191). −1 is the whole result.
+	New []int
+	// Back are the parameters, by name, whose view the call gives back, `ensure
+	// x' ↦ _`: it keeps no part of x after it returns (window.go).
+	Back map[string]bool
+
 	// InPlace are the components of the threaded result that are a write-borrow's
 	// buffer handed back as THE SAME STORAGE (ADR 0070): component Result is the
 	// argument Arg itself. The header says so by naming no `p'` among its results
@@ -4357,6 +4364,7 @@ func (tg *Target) Env(p *core.Program) (*core.Env, error) {
 		return tg.UnfoldType("", ty)
 	}
 	e.Observe = map[string]bool{}
+	windows := tg.programWindows(p)
 	e.Bottom = map[string]bool{}
 	for _, n := range tg.Names {
 		e.Prim[n] = true
@@ -4367,7 +4375,7 @@ func (tg *Target) Env(p *core.Program) (*core.Env, error) {
 			e.Callable[n] = true
 		}
 		e.Pure[n] = tg.Prims[n].Pure
-		e.Observe[n] = tg.Observer(tg.Prims[n])
+		e.Observe[n] = tg.Observer(tg.Prims[n]) || windows && tg.readsTables(tg.Prims[n])
 		e.Bottom[n] = tg.IsBottom(n)
 	}
 	// `let` reaches the reducer only in a residual it produced itself, so it is

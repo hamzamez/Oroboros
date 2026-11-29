@@ -73,6 +73,10 @@ type LenClaim struct {
 	Set         string
 }
 
+// GivenName is the claim `x ↦ _` as a declaration's `ensure` holds it, (#given x):
+// the call gives the memory of its result x, which no other name has (ADR 0191).
+const GivenName = "#given"
+
 // FixedLen is the set an inline array's length is claimed in, {n} (ADR 0136
 // item 3), and fixedLen reads it back.
 func FixedLen(n int64) string { return fmt.Sprintf("int %d %d", n, n) }

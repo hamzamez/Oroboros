@@ -502,6 +502,64 @@ declaration says it once, for every type the targets declare to be a writer. A f
 `pure` says it already. What a silent declaration still takes is a buffer, or a table made right there
 for the call, which no other name has.
 
+The same silence about what a call *answers* claims the least too. Go's `Buffer.Bytes` does not give you
+bytes of your own. It gives a **window** into the buffer, and the next write to the buffer writes under
+it. Read after that, it is something else's bytes:
+
+<!-- file docs/book/code/hosts/no-window.oro -->
+```go
+use go
+use go/bytes
+use go/bytes/Buffer
+use go/fmt
+
+export fn main() {
+    b = bytes.NewBufferString("first")
+    v = Buffer.Bytes(b)
+    ignore(Buffer.Reset(b))
+    ignore(Buffer.WriteString(b, "SECOND"))
+    fmt.Println(go.string_of_bytes(v))
+}
+```
+
+<!-- gen go docs/book/code/hosts/no-window.oro -->
+```
+gen: hosts-main: `go/bytes/Buffer`.Bytes is a window into the host's memory, and it is read after `go/bytes/Buffer`.Reset, which may write that memory. Copy it before that call, or read it before (ADR 0191)
+```
+
+(Without that refusal the program prints `SECON`: five bytes, and not its own.) `go.string_of_bytes(v)`
+written before the `Reset` is the copy, and the program prints `first`. Read in time, no copy is made at
+all, which is what the function is for:
+
+<!-- file docs/book/code/hosts/window.oro -->
+```go
+use go/bufio
+use go/bufio/Scanner
+use go/bytes
+use go/fmt
+use go/strings
+
+export fn main() {
+    s = bufio.NewScanner(strings.NewReader("one two\nthree\nfour o\n"))
+    n = loop n = 0 {
+        n < 1000 && Scanner.Scan(s) -> again(n + (bytes.Count(Scanner.Bytes(s), utf8_encode("o")) % 100))
+        else -> n
+    }
+    fmt.Println(n)
+}
+```
+
+<!-- run go docs/book/code/hosts/window.oro -->
+```
+4
+```
+
+Each line is counted where it lies, in the scanner's own buffer, and the next `Scan` is free to write
+over it. A declaration whose call gives you memory of your own says `ensure r ↦ _`, read *r's memory is
+yours*, as `io.ReadAll`'s does. And `bufio.NewScanner` says it of the scanner, so the compiler knows that
+only calls on *this* scanner can end its window: a line may be written to a file, or compared with another
+scanner's, before the next `Scan` of its own.
+
 ---
 
 ## 18.6 A function the host calls

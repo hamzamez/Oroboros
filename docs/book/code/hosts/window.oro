@@ -1,0 +1,14 @@
+use go/bufio
+use go/bufio/Scanner
+use go/bytes
+use go/fmt
+use go/strings
+
+export fn main() {
+    s = bufio.NewScanner(strings.NewReader("one two\nthree\nfour o\n"))
+    n = loop n = 0 {
+        n < 1000 && Scanner.Scan(s) -> again(n + (bytes.Count(Scanner.Bytes(s), utf8_encode("o")) % 100))
+        else -> n
+    }
+    fmt.Println(n)
+}

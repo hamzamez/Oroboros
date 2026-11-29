@@ -87,10 +87,10 @@ module go/io/fs {
     fn SkipAll() (error) pure { host expr "fs.SkipAll" import "io/fs" }
 
     fn ValidPath(name ∈ bytestring) (Bool) pure { host expr "fs.ValidPath(${name})" import "io/fs" }
-    fn ReadFile(fsys ∈ FS, name ∈ bytestring) (result.result(Array(0..255), error)) {
+    fn ReadFile(fsys ∈ FS, name ∈ bytestring) (r ∈ result.result(Array(0..255), error)) ensure r ↦ _ {
         host expr "fs.ReadFile(${fsys}, ${name})" import "io/fs"
     }
-    fn ReadDir(fsys ∈ FS, name ∈ bytestring) (result.result(Array(DirEntry), error)) {
+    fn ReadDir(fsys ∈ FS, name ∈ bytestring) (r ∈ result.result(Array(DirEntry), error)) ensure r ↦ _ {
         host expr "fs.ReadDir(${fsys}, ${name})" import "io/fs"
     }
     fn Stat(fsys ∈ FS, name ∈ bytestring) (result.result(FileInfo, error)) { host expr "fs.Stat(${fsys}, ${name})" import "io/fs" }
@@ -99,7 +99,7 @@ module go/io/fs {
         host expr "fs.ReadLink(${fsys}, ${name})" import "io/fs"
     }
     fn Sub(fsys ∈ FS, dir ∈ bytestring) (result.result(FS, error)) { host expr "fs.Sub(${fsys}, ${dir})" import "io/fs" }
-    fn Glob(fsys ∈ FS, pattern ∈ bytestring) (result.result(Array(bytestring), error)) {
+    fn Glob(fsys ∈ FS, pattern ∈ bytestring) (r ∈ result.result(Array(bytestring), error)) ensure r ↦ _ {
         host expr "fs.Glob(${fsys}, ${pattern})" import "io/fs"
     }
     fn FileInfoToDirEntry(info ∈ FileInfo) (DirEntry) pure { host expr "fs.FileInfoToDirEntry(${info})" import "io/fs" }

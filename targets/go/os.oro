@@ -139,7 +139,7 @@ module go/os {
     // A file is bytes: the element range is declared, which is what gives the
     // emitted []byte (elemwidth-2026-08-27). The length needs no declaration:
     // `len` is bounded at both ends (tables.md §2.3.1).
-    fn ReadFile(name ∈ bytestring) (result.result(Array(0..255), error)) {
+    fn ReadFile(name ∈ bytestring) (r ∈ result.result(Array(0..255), error)) ensure r ↦ _ {
         host expr "os.ReadFile(${name})" import "os"
     }
     fn WriteFile(name ∈ bytestring, data ∈ Array(0..255),
@@ -163,7 +163,7 @@ module go/os {
     fn Lstat(name ∈ bytestring) (result.result(`go/io/fs`.FileInfo, error)) {
         host expr "os.Lstat(${name})" import "os"
     }
-    fn ReadDir(name ∈ bytestring) (Array(`go/io/fs`.DirEntry) × result.result((), error)) {
+    fn ReadDir(name ∈ bytestring) (t ∈ Array(`go/io/fs`.DirEntry), e ∈ result.result((), error)) ensure t ↦ _ {
         host expr "os.ReadDir(${name})" import "os"
     }
     fn Remove(name ∈ bytestring) (result.result((), error)) {
@@ -265,7 +265,7 @@ module go/os {
     fn Unsetenv(key ∈ bytestring) (result.result((), error)) {
         host expr "os.Unsetenv(${key})" import "os"
     }
-    fn Environ() (Array(bytestring)) { host expr "os.Environ()" import "os" }
+    fn Environ() (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "os.Environ()" import "os" }
     fn Clearenv() (Any) { host stmt "os.Clearenv()" import "os" }
     // $var and ${var} replaced by the environment's values, "" when unset.
     fn ExpandEnv(s ∈ bytestring) (bytestring) { host expr "os.ExpandEnv(${s})" import "os" }
@@ -284,7 +284,7 @@ module go/os {
     // in binder sets), decided on the IR's intervals, which bound an exit status
     // a loop computes (examples/os/wc.oro). It does not return; a statement's
     // value is its argument.
-    fn Args() (Array(bytestring)) { host expr "os.Args" import "os" }
+    fn Args() (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "os.Args" import "os" }
     fn Exit(code ∈ Word) (Word)
         where code >= 0 && code <= 255 {
         host stmt "os.Exit(${code})" import "os"
@@ -296,7 +296,7 @@ module go/os {
     fn Geteuid() (Word) { host expr "os.Geteuid()" import "os" }
     fn Getgid() (Word) { host expr "os.Getgid()" import "os" }
     fn Getegid() (Word) { host expr "os.Getegid()" import "os" }
-    fn Getgroups() (result.result(Array(Int), error)) { host expr "os.Getgroups()" import "os" }
+    fn Getgroups() (r ∈ result.result(Array(Int), error)) ensure r ↦ _ { host expr "os.Getgroups()" import "os" }
     fn Getpagesize() (Word) pure { host expr "os.Getpagesize()" import "os" }
     fn FindProcess(pid ∈ Word) (result.result(Process, error)) { host expr "os.FindProcess(${pid})" import "os" }
     fn Hostname() (result.result(bytestring, error)) { host expr "os.Hostname()" import "os" }
@@ -363,13 +363,13 @@ module go/os {
         fn Chdir(self ∈ File) (result.result((), error)) { host expr "${self}.Chdir()" import "os" }
         // A DIRECTORY'S CURSOR: at most n more entries, all for n <= 0, partial
         // successes (src/os/dir.go).
-        fn Readdirnames(self ∈ File, n ∈ Word) (Array(bytestring) × result.result((), error)) {
+        fn Readdirnames(self ∈ File, n ∈ Word) (t ∈ Array(bytestring), e ∈ result.result((), error)) ensure t ↦ _ {
             host expr "${self}.Readdirnames(${n})" import "os"
         }
-        fn ReadDir(self ∈ File, n ∈ Word) (Array(`go/io/fs`.DirEntry) × result.result((), error)) {
+        fn ReadDir(self ∈ File, n ∈ Word) (t ∈ Array(`go/io/fs`.DirEntry), e ∈ result.result((), error)) ensure t ↦ _ {
             host expr "${self}.ReadDir(${n})" import "os"
         }
-        fn Readdir(self ∈ File, n ∈ Word) (Array(`go/io/fs`.FileInfo) × result.result((), error)) {
+        fn Readdir(self ∈ File, n ∈ Word) (t ∈ Array(`go/io/fs`.FileInfo), e ∈ result.result((), error)) ensure t ↦ _ {
             host expr "${self}.Readdir(${n})" import "os"
         }
         // A deadline on a file that cannot be polled is ErrNoDeadline.
@@ -461,7 +461,7 @@ module go/os {
             host expr "${self}.OpenFile(${name}, ${flag}, os.FileMode(${perm}))" import "os"
         }
         fn OpenRoot(self ∈ Root, name ∈ bytestring) (result.result(Root, error)) { host expr "${self}.OpenRoot(${name})" import "os" }
-        fn ReadFile(self ∈ Root, name ∈ bytestring) (result.result(Array(0..255), error)) {
+        fn ReadFile(self ∈ Root, name ∈ bytestring) (r ∈ result.result(Array(0..255), error)) ensure r ↦ _ {
             host expr "${self}.ReadFile(${name})" import "os"
         }
         fn WriteFile(self ∈ Root, name ∈ bytestring, data ∈ Array(0..255), perm ∈ 0..2^32-1) (result.result((), error)) ensure data' == data {

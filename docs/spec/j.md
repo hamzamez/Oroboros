@@ -551,7 +551,7 @@ Highest first (ADR 0067 item 8):
 | 6 | `..` | none |
 | 7 | `×` | none |
 | 8 | `∪` `∩` `∖`, one level, mixed only in parentheses | — |
-| 9 | `==` `!=` `<` `<=` `>` `>=` `∈` `∉` `⊆` `⊂` | none: no chains |
+| 9 | `==` `!=` `<` `<=` `>` `>=` `∈` `∉` `⊆` `⊂`, and `x ↦ _` (a host declaration's `ensure`, ADR 0191) | none: no chains |
 | 10 | `&&` | left |
 | 11 | `\|\|` | left |
 | 12 | `⇒` | right |

@@ -49,7 +49,7 @@ module go/math/rand/v2 {
     fn Float32() (F64) { host expr "rand.Float32()" import "math/rand/v2" }
     fn NormFloat64() (F64) { host expr "rand.NormFloat64()" import "math/rand/v2" }
     fn ExpFloat64() (F64) { host expr "rand.ExpFloat64()" import "math/rand/v2" }
-    fn Perm(n ∈ Word) (r ∈ Array(Int)) where n >= 0 ensure len(r) == n { host expr "rand.Perm(${n})" import "math/rand/v2" }
+    fn Perm(n ∈ Word) (r ∈ Array(Int)) where n >= 0 ensure len(r) == n && r ↦ _ { host expr "rand.Perm(${n})" import "math/rand/v2" }
 
     module PCG {
         fn Uint64(self ∈ PCG) (0..2^64-1) { host expr "${self}.Uint64()" import "math/rand/v2" }
@@ -84,7 +84,7 @@ module go/math/rand/v2 {
         fn Float32(self ∈ Rand) (F64) { host expr "${self}.Float32()" import "math/rand/v2" }
         fn NormFloat64(self ∈ Rand) (F64) { host expr "${self}.NormFloat64()" import "math/rand/v2" }
         fn ExpFloat64(self ∈ Rand) (F64) { host expr "${self}.ExpFloat64()" import "math/rand/v2" }
-        fn Perm(self ∈ Rand, n ∈ Word) (r ∈ Array(Int)) where n >= 0 ensure len(r) == n {
+        fn Perm(self ∈ Rand, n ∈ Word) (r ∈ Array(Int)) where n >= 0 ensure len(r) == n && r ↦ _ {
             host expr "${self}.Perm(${n})" import "math/rand/v2"
         }
     }

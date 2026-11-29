@@ -32,7 +32,8 @@ provides java tallyhost {
     fn cmp(a, b) { js.compareTo(a, b) }
     // split2 with a NEGATIVE limit, because `split` drops trailing empty strings
     // and Go's Split does not: the same file would have a different number of
-    // lines on the two hosts.
-    fn lines(t) { js.split2(t, "\n", 0 - 1) }
+    // lines on the two hosts. Copied: the generated declaration claims nothing
+    // (ADR 0023), so what it answers is a window, good until the next call (ADR 0191).
+    fn lines(t) { alloc(js.split2(t, "\n", 0 - 1)) }
     fn show(n) { jl.toString(n) }
 }

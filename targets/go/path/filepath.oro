@@ -81,7 +81,7 @@ module go/path/filepath {
     fn EvalSymlinks(path ∈ bytestring) (result.result(bytestring, error)) {
         host expr "filepath.EvalSymlinks(${path})" import "path/filepath"
     }
-    fn Glob(pattern ∈ bytestring) (result.result(Array(bytestring), error)) {
+    fn Glob(pattern ∈ bytestring) (r ∈ result.result(Array(bytestring), error)) ensure r ↦ _ {
         host expr "filepath.Glob(${pattern})" import "path/filepath"
     }
 

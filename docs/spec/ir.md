@@ -413,6 +413,12 @@ a verifier, run after lowering and after every pass that rewrites the IR.
   w: wider is an allocation smaller than the table, and any other narrower width a NUL nothing
   wrote (`ir.CheckStorageLayout`, run by ToP after Finalize; `PlantW15Strict` asks b = w, and the
   corpus's narrowed byte tables are reported, windows32-2026-11-17).
+- **W18 (a window).** A table a call that is not pure answers, its declaration not claiming it given
+  (`ensure r ↦ _`, ADR 0191), is a window, and no call that may write its memory lies between the
+  definition of a value that may share that memory and a use of it, nor does one leave the function
+  (`ir.CheckWindows`, run on the function as lowered; window-2026-11-29). A call may write it where an
+  owner, a host object the window's call was given, is among its arguments, or where an owner is not the
+  function's own: new at every call it comes from, and only ever a receiver.
 
 ---
 

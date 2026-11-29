@@ -1,0 +1,448 @@
+package ir
+
+import (
+	"fmt"
+	"sort"
+	"strings"
+
+	"oroboros/core"
+	"oroboros/emit"
+)
+
+// W18: A WINDOW IS NOT READ PAST ITS END (ADR 0191 item 3, window-research.md §4).
+// A table a host call answers is a window where its declaration does not claim it
+// given (emit/window.go): its memory is a part of the host's, and means what it
+// meant at the call until a call that may write it. Theorem W: if every read of
+// the window, and of every value that may share its memory, comes before the
+// first such call, the program means what it means with a copy made at the call.
+//
+// WHICH CALLS MAY. A window's owners are the host objects its call was given. An
+// owner is OWN to the function where each call it comes from claims it new, `ensure
+// s ↦ _`: the memory its methods answer parts of, no other name has. And it stays
+// so where it is only ever a receiver, the `self` of its type's method, lent for
+// the call. Then nothing reaches it but by name, and a call ends the window iff
+// the owner is among its arguments. An owner that is not own, or is handed to any
+// other parameter, which may keep it anywhere, is reached by every call that is
+// not pure; and so is a window with no owner.
+//
+// A CALL GIVEN THE WINDOW reads it while it runs, so it is a use past the end
+// unless the call ends nothing, leaves the table as it was and keeps no part of
+// it, `ensure p' == p && p' ↦ _`, io.Writer's two sentences.
+//
+// What may share the memory is closed under the edges a value flows along, and
+// each member is asked where it is defined: no ending call may lie between its
+// definition and a use of it.
+
+// CheckWindows refuses a window read past its end.
+func CheckWindows(tg *emit.Target, f *Func) error {
+	w := &winCtx{tg: tg, f: f, c: newRelCtx(tg, f), uses: map[V][]loc{}, flow: map[V][]V{},
+		same: map[V][]V{}, loose: map[V]bool{}}
+	w.scan(f.Body)
+	if len(w.made) == 0 {
+		return nil
+	}
+	w.owned()
+	for _, v := range w.made {
+		if err := w.check(v); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+type winCtx struct {
+	tg     *emit.Target
+	f      *Func
+	c      *relCtx
+	uses   map[V][]loc // every place a value is an operand
+	flow   map[V][]V   // a value to those that may share its memory
+	same   map[V][]V   // a value to those it flows to unchanged
+	loose  map[V]bool  // a value no longer the function's own
+	calls  []loc       // the calls that are not pure
+	made   []V         // the windows
+	all    map[V][]V   // same, both ways: one object's names
+	notOwn map[V]bool  // loose, closed under an object's names
+}
+
+func (w *winCtx) mem(v V) bool {
+	return v >= 0 && int(v) < len(w.f.Types) && w.tg.HasMemory(w.f.Types[v])
+}
+
+// object reports a host object: what has memory and is no table of the program's.
+func (w *winCtx) object(v V) bool {
+	if !w.mem(v) {
+		return false
+	}
+	t := w.f.Types[v]
+	return !strings.HasPrefix(t, "array ") && !strings.HasPrefix(t, "map ") && !strings.HasPrefix(t, "buffer ")
+}
+
+// edge says to may share from's memory.
+func (w *winCtx) edge(from, to V) {
+	if !PlantWindowNotShared && w.mem(to) {
+		w.flow[from] = append(w.flow[from], to)
+	}
+}
+
+// flows is an edge of a value that stays itself: a π's, a loop's, a join's.
+func (w *winCtx) flows(from, to V) {
+	w.edge(from, to)
+	w.same[from] = append(w.same[from], to)
+}
+
+// answers says the object a call answers may be one it was given.
+func (w *winCtx) answers(a, v V) {
+	if w.object(a) && w.object(v) && !PlantWindowOwnerNew {
+		w.same[a] = append(w.same[a], v)
+	}
+}
+
+// stored is an operand that goes where another name may find it.
+func (w *winCtx) stored(v V) {
+	if w.object(v) {
+		w.loose[v] = true
+	}
+}
+
+// scan reads a region. A λ the host applies during a call is placed at that call
+// (newRelCtx), so its reads are the call's.
+func (w *winCtx) scan(r *Region) {
+	use := func(v V, at loc) { w.uses[v] = append(w.uses[v], at) }
+	for _, pi := range r.Pis {
+		w.flows(pi.Of, pi.V)
+	}
+	for i := range r.Stmts {
+		s := &r.Stmts[i]
+		at := loc{r, i}
+		if s.Op != OLen { // a window's length is the view's own, and no memory is read
+			for _, a := range s.Args {
+				use(a, at)
+			}
+		}
+		for _, sub := range s.Sub {
+			w.scan(sub)
+		}
+		switch s.Op {
+		case OCall:
+			w.call(s, at)
+		case OLoop:
+			if len(s.Sub) > 0 {
+				w.loop(s, s.Sub[0])
+			}
+		case OIf, OBuild, OBuildMap, OTabulate:
+			for _, sub := range s.Sub {
+				w.exits(sub, func(x *Region) {
+					if x.T != TYield {
+						return
+					}
+					for j, a := range x.Args {
+						if s.Op == OTabulate {
+							j = 0
+							w.stored(a)
+						}
+						if j < len(s.Res) {
+							w.flows(a, s.Res[j])
+						}
+					}
+				})
+			}
+		case OThe, ORequire, OAssume:
+			for _, a := range s.Args {
+				for _, v := range s.Res {
+					w.flows(a, v)
+				}
+			}
+		case OLen, OKeys, OFn, OEq, ONe:
+		case OCellSet:
+			w.edge(s.Args[1], s.Args[0])
+			w.stored(s.Args[1])
+		case OIndex, ORead:
+			for _, v := range s.Res {
+				w.edge(s.Args[0], v)
+				w.stored(v) // an element, which the table's other readers have
+			}
+		default:
+			for _, a := range s.Args {
+				w.stored(a)
+				for _, v := range s.Res {
+					w.edge(a, v)
+				}
+			}
+		}
+	}
+	at := loc{r, len(r.Stmts)}
+	for _, a := range r.Args {
+		use(a, at)
+	}
+	if r.T == TBranch {
+		use(r.Cond, at)
+		w.scan(r.Then)
+		w.scan(r.Else)
+	}
+}
+
+func (w *winCtx) loop(s *Stmt, body *Region) {
+	to := func(as []V, bs []V) {
+		for j, a := range as {
+			if j < len(bs) {
+				w.flows(a, bs[j])
+			}
+		}
+	}
+	to(s.Args, body.Params)
+	w.exits(body, func(x *Region) {
+		switch {
+		case x.T == TContinue && !PlantWindowBackEdge:
+			to(x.Args, body.Params)
+		case x.T == TBreak:
+			to(x.Args, s.Res)
+		}
+	})
+}
+
+func (w *winCtx) call(s *Stmt, at loc) {
+	p, ok := w.tg.Prims[s.Name]
+	if ok && p.Pure {
+		// a pure call keeps nothing; its answer may be a part of what it is given
+		for _, v := range s.Res {
+			for _, a := range s.Args {
+				w.edge(a, v)
+				w.answers(a, v)
+			}
+			w.stored(v)
+		}
+		return
+	}
+	w.calls = append(w.calls, at)
+	for i, a := range s.Args {
+		receiver := i == 0 && len(p.Names) > 0 && p.Names[0] == "self"
+		if !receiver && !PlantWindowOwnerKept {
+			w.stored(a)
+		}
+	}
+	for j, v := range s.Res {
+		if ok && w.tg.Window(p, j) {
+			w.made = append(w.made, v)
+		}
+		given := false
+		for _, n := range p.New {
+			given = given || n == -1 || n == j
+		}
+		if given {
+			continue
+		}
+		// a statement's value is its first argument (plan's alias); any other
+		// answer may be what the call was given, and more
+		if ok && p.Kind == "stmt" && len(s.Args) > 0 {
+			w.flows(s.Args[0], v)
+			continue
+		}
+		for _, a := range s.Args {
+			w.edge(a, v)
+			w.answers(a, v)
+		}
+		if !PlantWindowOwnerNew {
+			w.stored(v)
+		}
+	}
+}
+
+// exits calls on with each terminator of a region, its branches' arms' included.
+func (w *winCtx) exits(r *Region, on func(*Region)) {
+	if r.T == TBranch {
+		w.exits(r.Then, on)
+		w.exits(r.Else, on)
+		return
+	}
+	on(r)
+}
+
+// The planted faults (TestAWindowEnds): a window followed along no edge, along no
+// back edge; an owner own wherever it was handed, and own where no call claims it
+// new.
+var PlantWindowNotShared, PlantWindowBackEdge, PlantWindowOwnerKept, PlantWindowOwnerNew bool
+
+// owned closes what is not the function's own under an object's names, a
+// parameter and what the function answers among it.
+func (w *winCtx) owned() {
+	w.all, w.notOwn = map[V][]V{}, map[V]bool{}
+	for a, bs := range w.same {
+		for _, b := range bs {
+			w.all[a], w.all[b] = append(w.all[a], b), append(w.all[b], a)
+		}
+	}
+	var todo []V
+	mark := func(v V) {
+		if !w.notOwn[v] {
+			w.notOwn[v] = true
+			todo = append(todo, v)
+		}
+	}
+	for v := range w.loose {
+		mark(v)
+	}
+	for _, p := range w.f.Params {
+		mark(p)
+	}
+	w.exits(w.f.Body, func(r *Region) {
+		if r.T == TYield {
+			for _, a := range r.Args {
+				mark(a)
+			}
+		}
+	})
+	for len(todo) > 0 {
+		x := todo[0]
+		todo = todo[1:]
+		for _, y := range w.all[x] {
+			mark(y)
+		}
+	}
+}
+
+// owners are the names of the objects a window's call was given, nil where one is
+// not the function's own or there is none.
+func (w *winCtx) owners(made *Stmt) map[V]bool {
+	if made == nil {
+		return nil
+	}
+	out := map[V]bool{}
+	for _, a := range made.Args {
+		if !w.mem(a) {
+			continue
+		}
+		if w.notOwn[a] {
+			return nil
+		}
+		out[a] = true
+		for todo := []V{a}; len(todo) > 0; {
+			x := todo[0]
+			todo = todo[1:]
+			for _, y := range w.all[x] {
+				if !out[y] {
+					out[y] = true
+					todo = append(todo, y)
+				}
+			}
+		}
+	}
+	if len(out) == 0 {
+		return nil
+	}
+	return out
+}
+
+// ends reports that a call may write what the owners own.
+func (w *winCtx) ends(s *Stmt, owners map[V]bool) bool {
+	if owners == nil {
+		return true
+	}
+	for _, a := range s.Args {
+		if owners[a] {
+			return true
+		}
+	}
+	return false
+}
+
+// reads reports that a call given the window m only reads it: it ends nothing, and
+// leaves the table as it was, keeping no part of it.
+func (w *winCtx) reads(s *Stmt, m V, owners map[V]bool) bool {
+	p, ok := w.tg.Prims[s.Name]
+	if !ok || w.ends(s, owners) {
+		return false
+	}
+	for i, a := range s.Args {
+		if a == m && (i >= len(p.Names) || !p.Back[p.Names[i]] || !p.Unwritten[p.Names[i]]) {
+			return false
+		}
+	}
+	return true
+}
+
+func (w *winCtx) check(v V) error {
+	members := map[V]bool{v: true}
+	for todo := []V{v}; len(todo) > 0; {
+		x := todo[0]
+		todo = todo[1:]
+		for _, y := range w.flow[x] {
+			if !members[y] {
+				members[y] = true
+				todo = append(todo, y)
+			}
+		}
+	}
+	var ms []V
+	for m := range members {
+		ms = append(ms, m)
+	}
+	sort.Slice(ms, func(i, j int) bool { return ms[i] < ms[j] })
+	made := stmtAt(w.c.def[v])
+	owners := w.owners(made)
+	const is = "is a window into the host's memory"
+	var left error
+	w.exits(w.f.Body, func(r *Region) {
+		if r.T != TYield {
+			return
+		}
+		for _, a := range r.Args {
+			if members[a] {
+				left = fmt.Errorf("%s %s, and it leaves the function: its caller would read it after a call that ends it. "+
+					"Answer a copy, or declare `ensure r ↦ _` where the host gives its memory (ADR 0191)", w.text(made), is)
+			}
+		}
+	})
+	if left != nil {
+		return left
+	}
+	for _, m := range ms {
+		d, ok := w.c.def[m]
+		if !ok {
+			continue
+		}
+		for _, u := range w.uses[m] {
+			for _, o := range w.calls {
+				so := stmtAt(o)
+				// a call outside the region m is defined in runs before or after
+				// the whole of one activation of it, and m's uses are inside
+				if o == d || w.inside(o, d) || depth(w.c.chain(o), d.r) < 0 {
+					continue
+				}
+				if o == u {
+					if !w.reads(so, m, owners) {
+						return fmt.Errorf("%s %s, and it is given to %s, which may write that memory while it reads it, or keep "+
+							"it. Copy it first (ADR 0191)", w.text(made), is, w.text(so))
+					}
+					continue
+				}
+				if w.ends(so, owners) && w.c.mayFollow(d.r, d, o) && w.c.mayFollow(d.r, o, u) {
+					return fmt.Errorf("%s %s, and it is read after %s, which may write that memory. Copy it before that call, "+
+						"or read it before (ADR 0191)", w.text(made), is, w.text(so))
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// inside reports that o is in a region of the statement at d.
+func (w *winCtx) inside(o, d loc) bool {
+	for _, p := range w.c.chain(o) {
+		if p == d {
+			return true
+		}
+	}
+	return false
+}
+
+// text is a call as the program wrote it, for a message.
+func (w *winCtx) text(s *Stmt) string {
+	if s == nil {
+		return "a table"
+	}
+	n := strings.TrimPrefix(s.Name, "#host:")
+	if d, ok := emit.DeclaredName(n); ok {
+		n = d
+	}
+	return core.ShowName(n)
+}

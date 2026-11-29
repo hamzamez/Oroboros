@@ -208,6 +208,8 @@ set Thirds = fixed(3, ..)                   // a third is exact
 
 // Formats: the floating part, any radix (float(b, p, emin, emax))
 set Dec64 = float(10, 16, -398, 369)        // IEEE 754-2008 decimal64
+// (corrected 2026-11-29: these are last-digit exponents; numbers.md §2 takes the leading digit's, F's and
+// IEEE's, so Dec64 is float(10, 16, -383, 384) and F64 float(2, 53, -1022, 1023))
 // F64 stays float(2, 53, -1074, 971), F(p, …) stays float(2, p, …): `set F(p, a, b) = float(2, p, a, b)`
 // is an abbreviation of the kind ADR 0180 built
 

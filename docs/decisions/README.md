@@ -213,5 +213,13 @@ What the decisions below left unbuilt or partly built, and what blocks each: [no
 | [0177](0177-the-sorts-ensure-is-a-theorem-in-the-theory-of-a-preorder.md) | The sort's `ensure` is a theorem in the theory of a total preorder, proven once with c uninterpreted; stage 4 as congruence and the axioms' instances (Ψ-local); an invariant may read a buffer the loop writes |
 | [0178](0178-a-function-parameters-set-is-an-arrow-and-a-pure-one-is-a-symbol-of-the-logic.md) | A function parameter's set is an arrow, its codomain a `where` sentence; a pure arrow's parameter is a function symbol of the logic (congruence, instances at its arguments, its lets ground equations); a call owes the argument's purity |
 | [0179](0179-a-claim-above-the-word-is-decided-like-any-other.md) | A claim above the word is decided like any other: every end a conjunct, proven or refused; ends exact at any size; ℤ's bit operators folded; a product along a loop bounded (Theorem 3); a wrapped linear term no linear term |
+| [0180](0180-a-preorder-is-read-through-its-rank-licensed-by-a-proof.md) | A preorder is read through its rank, licensed by a proof; a set-valued function is an abbreviation |
+| [0181](0181-a-sort-owes-its-comparators-law-over-its-elements.md) | A sort owes its comparator's law over its elements; the rank is guarded by membership |
+| [0182](0182-mod-is-the-languages-definition-over-rem.md) | `mod` is the language's definition over `%`, applied per instance on the IR |
+| [0183](0183-a-condition-is-refined-as-the-join-of-its-disjuncts.md) | A condition is refined as the join of its disjuncts, and a proven invariant is assumed at its loop's head |
+| [0184](0184-a-fragment-is-its-packages.md) | A fragment is its package's |
+| [0185](0185-the-power-is-the-monoid-homomorphism-of-n-into-z.md) | The power is the monoid homomorphism of ℕ into (ℤ, ·) |
+| [0186](0186-equality-is-the-diagonal.md) | Equality is the diagonal |
+| [0187](0187-utf-8-is-an-isomorphism-and-the-order-is-its-pullback.md) | UTF-8 is an isomorphism, and the order on strings is its pullback |
 | [0188](0188-the-numeric-sort-is-the-field-q.md) | The numeric sort is the field ℚ, ÷ exact; a denominator the facts do not bound held exactly and reported; amends 0086 |
 | [0047](0047-local-state-is-a-scope-and-a-cell-is-a-loop-variable.md) | `local` is a scope of local state: the initializer decides buffer (a table) or cell (anything else); cells are loop variables by the state-passing translation in the loader; an elimination it assumes is marked and decided by the reducer on a normal form; a projection of a loop moves into its exits; generalizes 0018's scope and respells `build`'s binder |

@@ -810,6 +810,24 @@ func checkResultClaim(tg *emit.Target, name string, sig *core.Sig, nf *core.Term
 	// the claim is about the value, which a power's interval rule bounds as
 	// one operation; nothing here chooses a representation, so it is not
 	// expanded (ADR 0185)
+	//
+	// THE NUMBERS OF N FIRST, as Entry has them (numberclaim-2026-11-29): before
+	// SelectNumbers a rounding and a number's operations are no integer
+	// operations, so the intervals of such a body state nothing of ℤ.
+	if !PlantClaimBeforeNumbers {
+		c := f.Clone()
+		if _, err := SelectNumbers(tg, c); err != nil {
+			if roundedInside(tg, f, lent, sig, ensures) && len(factors) == 0 {
+				return nil
+			}
+			if ensures && emit.DecideRangeClaim(tg, name, sig, nf) == nil && len(factors) == 0 {
+				return nil
+			}
+			return fmt.Errorf("its declared result is a claim, decided on its body alone (ADR 0072), "+
+				"and the body's numbers are not: %v", err)
+		}
+		f = c
+	}
 	Decide(tg, f, false)
 	hint := "\n  A definition's declared result is a claim about every argument its parameters' sets " +
 		"admit (ADR 0072): narrow a parameter's set, state a `where`, or widen the result's set if " +
@@ -839,6 +857,47 @@ func checkResultClaim(tg *emit.Target, name string, sig *core.Sig, nf *core.Term
 		}
 	}
 	return nil
+}
+
+// PlantClaimBeforeNumbers decides a definition's claim before its numbers are
+// integers, as it was: a rounding's fact was unset, [0, 0], and a false claim on
+// one accepted (TestAClaimOnARoundingIsDecided).
+var PlantClaimBeforeNumbers bool
+
+// roundedInside reports a body whose every value is a rounding onto a set inside
+// the claim's ends: a retraction's image, whatever it rounds (numbers.md §3), so
+// the claim holds where the body's own numbers have no grid (an unclaimed x).
+func roundedInside(tg *emit.Target, f *Func, at int, sig *core.Sig, ensures bool) bool {
+	if !ensures {
+		return false
+	}
+	lo, hi, ok := emit.EnsuresBounds(tg, sig.Ensures)
+	if !ok || lo == nil || hi == nil {
+		return false
+	}
+	def := map[V]*Stmt{}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			for _, v := range r.Stmts[i].Res {
+				def[v] = &r.Stmts[i]
+			}
+		}
+	})
+	ys := exitsOf(f.Body, TYield)
+	for _, y := range ys {
+		if at >= len(y) {
+			return false
+		}
+		s := def[y[at]]
+		if s == nil || s.Op != ORound {
+			return false
+		}
+		l, h, isRange := core.IntRangeBig(s.Type)
+		if !isRange || l.Cmp(lo) < 0 || h.Cmp(hi) > 0 {
+			return false
+		}
+	}
+	return len(ys) > 0
 }
 
 // appliedParam reports a parameter of the definition t that its body applies:

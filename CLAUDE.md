@@ -660,7 +660,10 @@ dropped~~ fixed ([over](gauntlet/results/over-2026-11-25.md), the book's finding
 slices.EqualFunc(a, b, fn(x, y) { k := k + 1; x == y })`, `same` unread, printed k as 0 on Go and
 JavaScript's `every` likewise, since callbacks-written; a λ's latent effect is its call's.
 ~~Go's checked product~~ fixed ([templates](gauntlet/results/templates-2026-11-26.md)): (−1)·(−2⁶³)
-under `-checked` printed −2⁶³, the template's `t/a != b` blind at Go's −2⁶³ / −1. ~~the decision
+under `-checked` printed −2⁶³, the template's `t/a != b` blind at Go's −2⁶³ / −1. ~~a definition's false
+claim on a rounding accepted~~ fixed ([numberclaim](gauntlet/results/numberclaim-2026-11-29.md)): `fn tax(cents ∈ 0..10^12)
+(0..5) { round(Int, cents * 0.08) }` printed 800000000, the claim decided before the numbers are integers, where a
+rounding had no rule and its fact was the unset [0, 0]. ~~the decision
 reading `a ∧ (c ∨ y)` failing as ¬a~~ fixed (ADR 0183, [disjuncts](gauntlet/results/disjuncts-2026-11-27.md)):
 `m > 0 && (x < 10 || x > 20) -> …; m == 1 -> { t[0] := 1000 }` printed 232 on windows and −24 on
 the JVM; an arm's value is its yield, a condition the join of its disjuncts (the zone's

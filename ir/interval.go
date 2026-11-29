@@ -1227,6 +1227,25 @@ func (a *intervals) stmt(s *Stmt) {
 		a.loop(s)
 	case OFn:
 		a.fn(s)
+	case ORound:
+		// before SelectNumbers: a rounding is in its set, which it owes
+		one(topFact)
+		if lo, hi, ok := core.IntRangeBig(s.Type); ok {
+			l, ok1 := fromBig(lo)
+			h, ok2 := fromBig(hi)
+			if ok1 && ok2 {
+				one(fact{v: rangeE(l, h)})
+			}
+		}
+		if PlantRoundingUnset {
+			one(fact{})
+		}
+	default:
+		// AN OPERATION WITH NO RULE SAYS NOTHING, ⊤: a fact left unset is [0, 0],
+		// a proof from no premise (numberclaim-2026-11-29)
+		for _, v := range s.Res {
+			a.fs[v] = topFact
+		}
 	}
 	// A PROMOTED HOST OPERATION IS ℤ'S ONLY INSIDE THE WORD (lowering's
 	// promote): JavaScript's `+` is exact within ±(2⁵³ − 1) and rounds past it,
@@ -1237,6 +1256,11 @@ func (a *intervals) stmt(s *Stmt) {
 		a.fs[s.Res[0]] = topFact
 	}
 }
+
+// PlantRoundingUnset leaves a rounding's fact unset before SelectNumbers, [0, 0]:
+// with the claim decided there, a false one on it is accepted
+// (TestAClaimOnARoundingIsDecided).
+var PlantRoundingUnset bool
 
 // fn is a λ the host applies during a call (ADR 0143): its parameters are
 // what the claim's sets say, the host's promise, assumed as an export's are

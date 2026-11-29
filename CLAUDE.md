@@ -105,8 +105,9 @@ ADRs, [spec/state.md](docs/spec/state.md), and the current assessment. Measureme
 [gauntlet/results/](gauntlet/results/) are the authority: every design claim here not measured has been
 wrong about half the time.
 
-**The current assessment is [assessment-2026-11-28.md](docs/assessment-2026-11-28.md)**; read it before
-planning. **Its plan, §5** (set 2026-11-28, during hamza's night for the Go library: "what needs a
+**The current assessment is [assessment-2026-11-29.md](docs/assessment-2026-11-29.md)**; read it before
+planning. **Its plan, §5, is the order in force** (hamza, 2026-11-29: "I agree to the order"), its items 0 and 1 done, item 2,
+`ordered` (ADR 0192), next. **The plan before it**, [assessment-2026-11-28](docs/assessment-2026-11-28.md) §5 (set 2026-11-28, during hamza's night for the Go library: "what needs a
 choice or a decision or a wall set it aside, everything else add it"), in order: 1. ~~the full check~~ done
 (878518da);
 **the order of everything open, here and in not-built.md, is the algebra's and the need's** (hamza,

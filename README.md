@@ -149,10 +149,24 @@ them and checked against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-11-28.* The latest assessment is [docs/assessment-2026-11-28.md](docs/assessment-2026-11-28.md);
+*Updated 2026-11-29.* The latest assessment is [docs/assessment-2026-11-29.md](docs/assessment-2026-11-29.md);
 each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
 
-**The plan of the latest assessment** (set 2026-11-28), in order:
+**The plan of the latest assessment** (agreed 2026-11-29), in order, what a program needs first:
+1. What a call into the platform does to the memory it is given, **done**
+   ([modes](gauntlet/results/modes-2026-11-29.md), [unwritten](gauntlet/results/unwritten-2026-11-29.md),
+   [window](gauntlet/results/window-2026-11-29.md)): a declaration that says nothing promises the least, so a promise
+   forgotten refuses the program, where it gave a wrong answer. Go's functions that lend a piece of their own memory can
+   be called, with no copy, and the piece is not read after it is gone.
+2. **Next**: a function that visits things one by one (the windows on the screen) may be given code that counts them.
+3. Go's directory walk and its custom text encodings, which need a missing error and a string's bytes stated.
+4. A Windows program whose function needs a large stack frame.
+5. A function the platform keeps, and TinyRetroPad's modules; 6. the browser, and its first page.
+7. A function's promise about a table it was given to fill. 8. Tables of integers of any size, and narrower tables on
+   Windows. 9. Maps keyed by anything that has equality. 10. Go's `json.Marshal`. 11. An error's place in a call.
+   12. The words the language no longer needs. 13. The run table, numerals in a base, further packages.
+
+**The plan before it** (set 2026-11-28), in order:
 1. The full check, **done** (2026-11-28, [targetleak](gauntlet/results/targetleak-2026-11-28.md)).
    **Next**: the operations a library takes from each platform, written as the platform's own checked
    declarations and not as copied text. On Go the files and the environment are done

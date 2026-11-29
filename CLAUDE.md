@@ -107,7 +107,7 @@ wrong about half the time.
 
 **The current assessment is [assessment-2026-11-29.md](docs/assessment-2026-11-29.md)**; read it before
 planning. **Its plan, §5, is the order in force** (hamza, 2026-11-29: "I agree to the order"), its items 0 to 2 done (the
-last [ordered](gauntlet/results/ordered-2026-11-29.md)); the book's finding 145 next, then item 3, the zero and the bytes (ADR 0190). **The plan before it**, [assessment-2026-11-28](docs/assessment-2026-11-28.md) §5 (set 2026-11-28, during hamza's night for the Go library: "what needs a
+last [ordered](gauntlet/results/ordered-2026-11-29.md), and the book's finding 145, [constclaim](gauntlet/results/constclaim-2026-11-29.md)); next item 3, the zero and the bytes (ADR 0190). **The plan before it**, [assessment-2026-11-28](docs/assessment-2026-11-28.md) §5 (set 2026-11-28, during hamza's night for the Go library: "what needs a
 choice or a decision or a wall set it aside, everything else add it"), in order: 1. ~~the full check~~ done
 (878518da);
 **the order of everything open, here and in not-built.md, is the algebra's and the need's** (hamza,

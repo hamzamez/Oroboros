@@ -3065,7 +3065,7 @@ func normalizeStep(t *Term, e *Env, fuel *int) (*Term, error) {
 			if err != nil {
 				return nil, err
 			}
-			if needsReduction(t.Kids[2]) {
+			if needsReduction(t.Kids[2]) || e.unfolds(t.Kids[2]) {
 				return e.reduceCondition(t, b, fuel), nil
 			}
 			return withWhere(t, b), nil
@@ -6496,6 +6496,32 @@ func needsReduction(t *Term) bool {
 	}
 	return false
 }
+
+// unfolds reports a δ-redex in a where-mark's condition: the name of a definition
+// the reducer unfolds. A claim's copy formed under a definition's binder takes
+// the argument β substitutes as it was written (a pure argument read once is
+// substituted before it is reduced), and a condition is normal only when no
+// definition's name is left in it: `few = 3; show(k == few)` was refused as "not
+// in normal form: few" (the book's 145, constclaim-2026-11-29).
+func (e *Env) unfolds(t *Term) bool {
+	if t == nil || PlantClaimConstantStuck {
+		return false
+	}
+	if t.Kind == KName {
+		return e.unfoldable(t.Name)
+	}
+	for _, k := range t.Kids {
+		if e.unfolds(k) {
+			return true
+		}
+	}
+	return false
+}
+
+// PlantClaimConstantStuck leaves a definition's name in a mark's condition, as
+// before: a correct program is refused
+// (TestAConstantInAClaimsCopyIsItsValue).
+var PlantClaimConstantStuck bool
 
 // nonnegative marks a ≥ 0 as a range obligation, a ∈ [0, the word's top]:
 // decided as a parameter's range is, the IR's intervals included, which know

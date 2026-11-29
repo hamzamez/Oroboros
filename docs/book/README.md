@@ -1229,7 +1229,9 @@ point too, found eleven, four fixed:
      a cell whose first value and every write are naturals is a natural.
 145. **A constant under a definition's Boolean claim was refused.** `few = 3; fn show(b ∈ Bool) {
      io.print_int(if b { 1 } else { 0 }) }`, `show(k == few)`: "not in normal form: few", on Go,
-     JavaScript and the JVM, the program correct. Found there too (2026-11-29). **Open**.
+     JavaScript and the JVM, the program correct; so was `inc(k + few)`. Found there too
+     (2026-11-29). **Fixed** ([constclaim](../../gauntlet/results/constclaim-2026-11-29.md)): a claim's
+     condition is reduced while a definition's name is left in it.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

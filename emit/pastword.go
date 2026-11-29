@@ -1,0 +1,55 @@
+package emit
+
+import (
+	"fmt"
+	"sort"
+
+	"oroboros/core"
+)
+
+// A HOST'S INTEGER IS HELD IN A WORD, OR SAYS WHAT ELSE (ADR 0190: a value reaches
+// a host by a representation stated once). A declaration's integer set names the
+// values a call takes; inside S, or U where the target has one, it names its
+// representation too, the target's own word. A set past both is the rung above, the
+// host's integer of any size, which the template did not ask for: js.fint over
+// −2⁵³..2⁵³, a point past JavaScript's word at each end, was handed a BigInt and
+// divided by it, 1 ÷ 1 == 1 false (pastword-2026-11-29). So it is refused: a
+// declaration that takes the host's big integer says `big`, as its arithmetic does.
+
+// PlantPastWordAccepted takes such a declaration, as before
+// (TestADoubleOfAnIntegerOnJavaScript).
+var PlantPastWordAccepted bool
+
+func (tg *Target) checkPastWord() error {
+	if PlantPastWordAccepted {
+		return nil
+	}
+	var names []string
+	for n := range tg.Prims {
+		names = append(names, n)
+	}
+	sort.Strings(names)
+	for _, n := range names {
+		p := tg.Prims[n]
+		check := func(what, ty string) error {
+			lo, hi, ok := core.IntRangeBig(ty)
+			if !ok || lo == nil || hi == nil || tg.ValueType(ty) != core.BigType {
+				return nil
+			}
+			return fmt.Errorf("%s's %s is declared in %s, past every word of target %s, and a host's integer is held in a word: "+
+				"declare a set inside it, or `big`, the host's integer of any size, where that is what the host takes (ADR 0190)",
+				core.ShowName(spelled(n)), what, core.ShowSet(ty), tg.Name)
+		}
+		for i, a := range p.Args {
+			if err := check(fmt.Sprintf("argument %d", i+1), a); err != nil {
+				return err
+			}
+		}
+		for _, r := range append([]string{p.Result}, p.Results...) {
+			if err := check("result", r); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}

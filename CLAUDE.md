@@ -651,7 +651,8 @@ read at a call, by the name of what is called, and what a call is lent it owns. 
 ([mapkey](gauntlet/results/mapkey-2026-11-29.md)): JavaScript's `{}` answered for `toString`; `MapKeyOK` had said so and
 nothing called it. ~~a variant read as another~~
 refused (ADR 0196, [tagset](gauntlet/results/tagset-2026-11-29.md)): a tag was its place, so `f('x(5))` of a program's own
-`'y ∪ 'x(Int)` at `f(o ∈ Option(Int))` printed 7, since variants were built.
+`'y ∪ 'x(Int)` at `f(o ∈ Option(Int))` printed 7, since variants were built. ~~a double of an integer a BigInt on JavaScript~~ fixed
+([pastword](gauntlet/results/pastword-2026-11-29.md)): `js.fint`'s set passed the word by a point, so 1 ÷ 1 == 1 was false.
 
 **Owed from finished steps** (each named in its result document):
 - window, unwritten, modes (ADR 0191): a result and a parameter of one name refused (`FindReaderIndex(self, r ∈ …) (r ∈ …)`

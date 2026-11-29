@@ -1238,6 +1238,16 @@ point too, found eleven, four fixed:
      read was taken apart by anybody's two constructors. Since variants were built. Found deriving
      a host callback's `Option` (2026-11-29). **Fixed** ([tagset](../../gauntlet/results/tagset-2026-11-29.md),
      ADR 0196): a tag is an element of its variant's set, and two sets' tags meet in no test.
+147. **A double of an integer was a BigInt: wrong answers on JavaScript.** `round(F64, a ÷ x)` of an
+     integer a divided BigInts, so 1 ÷ 1 == 1 was false, and a sum threw. The conversion was declared
+     over −2⁵³..2⁵³, a point past JavaScript's word at each end. Found writing the first corpus program
+     on doubles (2026-11-29). **Fixed** ([pastword](../../gauntlet/results/pastword-2026-11-29.md)): a
+     declaration's integer set past every word of its target is refused.
+148. **A double compared with a variable integer was refused in the compiler's words**, `round(F64, n)
+     == n`: "IR_P does not verify: W6", on every target (2026-11-29). **Open**.
+149. **`round(Int, x)` of a double known at run time, printed, was refused in the compiler's words**:
+     "IR_P does not verify: W5", on every target (2026-11-29). **Open**: an exact interior is numbers.md's
+     step 2, and the refusal should say so.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

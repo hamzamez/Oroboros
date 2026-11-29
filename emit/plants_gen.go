@@ -4,7 +4,7 @@ package emit
 
 import "oroboros/core"
 
-// 154 planted faults, registered so that a memo can key on the active ones.
+// 155 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("emit", map[string]any{
 		"PlantASCIINotInV":                 &PlantASCIINotInV,
@@ -104,6 +104,7 @@ func init() {
 		"PlantOneSort":                     &PlantOneSort,
 		"PlantOutEnsureUnread":             &PlantOutEnsureUnread,
 		"PlantOverIgnored":                 &PlantOverIgnored,
+		"PlantPastWordAccepted":            &PlantPastWordAccepted,
 		"PlantPostUnchecked":               &PlantPostUnchecked,
 		"PlantPrimNoVersion":               &PlantPrimNoVersion,
 		"PlantProducerTailUnread":          &PlantProducerTailUnread,

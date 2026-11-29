@@ -701,6 +701,10 @@ func (tg *Target) finish(wrap func(error) error) error {
 	if err := tg.hostPrims(); err != nil {
 		return wrap(err)
 	}
+	// a host's integer is held in a word (pastword.go)
+	if err := tg.checkPastWord(); err != nil {
+		return wrap(err)
+	}
 	// A BUFFER WRITTEN IN A λ UNDER AN ORDERED HOST (lend.go): each such
 	// operation's lending variant, before its cell, borrow and callback forms
 	if err := tg.lendVariants(); err != nil {

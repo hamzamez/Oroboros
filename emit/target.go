@@ -126,6 +126,12 @@ type Prim struct {
 	// with the host's own results, and binds each in-place component to its
 	// argument (ir/lower.go). Empty for every other primitive.
 	InPlace []InPlace
+	// Apart is a derived declaration's claim that two segments of one buffer are
+	// disjoint, among its Where (segment.go), by itself for its refusal.
+	Apart *core.Term
+	// Value is the argument a host statement's value is, 0 for one that lends no
+	// buffer, and the lent one's position where it lends one (inplace.go).
+	Value int
 	// Host names the primitive the IR calls in this one's place when InPlace is
 	// not empty: the same template and arguments, its results the threaded ones
 	// without the in-place components (Target.hostPrims).
@@ -540,11 +546,8 @@ type Target struct {
 	// ADR 0128 item 8): the representation of the record set NAME at a C
 	// boundary, by NAME qualified, its fields in the C definition's order.
 	// Segments are the C declarations' derived segment variants (ADR 0132).
-	Segments []struct {
-		Prim string
-		SegmentVariant
-	}
-	Layouts map[string]CLayout
+	Segments []SegmentVariant
+	Layouts  map[string]CLayout
 	// CStrVariants are the C declarations' buffer variants (ADR 0168), by the
 	// declaration's name.
 	CStrVariants map[string][]CStrVariant
@@ -656,9 +659,11 @@ func (tg *Target) finish(wrap func(error) error) error {
 	}
 	// A C FUNCTION'S PROTOTYPE IS ITS SETS (ADR 0094), each one a C type, read
 	// through their definitions: Win32's DWORD is 0..2^32-1 (ADR 0112).
+	tg.foldSetEnds()
 	if err := tg.cPrototypes(); err != nil {
 		return wrap(err)
 	}
+	tg.dropWholeTops()
 	// A SEGMENT AT A C CALL IS ITS PROJECTIONS (ADR 0132): each declaration
 	// taking a region as len(s) gets its variant over (b, lo, hi).
 	tg.segmentVariants()
@@ -4042,6 +4047,9 @@ func primOf(nameT, argsT, resultT, kindT *core.Term, rest []*core.Term, path str
 	if err := takeUnwritten(&p, path); err != nil {
 		return Prim{}, err
 	}
+	if err := lendingStatement(&p, path); err != nil {
+		return Prim{}, err
+	}
 	return p, nil
 }
 
@@ -5734,111 +5742,6 @@ func resolveCArgs(q Prim) ([]CArg, error) {
 		}
 	}
 	return out, nil
-}
-
-// SegmentVariant names the derived declaration a C call takes when its table
-// argument at Index is a segment b[lo:hi] (ADR 0132).
-type SegmentVariant struct {
-	Index   int
-	Variant string
-}
-
-// segmentVariants derives, for each C declaration whose call writes len(s),
-// the declaration F#seg over (b, lo, hi) in s's place: s is &b[lo] and len(s)
-// is hi − lo, its domain the segment's, 0 ≤ lo ≤ hi ≤ len b, and the
-// declaration's `where` with len(s) read as hi − lo. A program writes F(…,
-// b[lo:hi], …); the reducer takes the variant before the segment is formed as
-// a table, so nothing is copied. ADR 0074's segment, derived where Go's is
-// declared by hand.
-func (tg *Target) segmentVariants() {
-	names := make([]string, 0, len(tg.Prims))
-	for n, q := range tg.Prims {
-		if q.CSym != "" && !strings.Contains(n, "#") {
-			names = append(names, n)
-		}
-	}
-	sort.Strings(names)
-	for _, n := range names {
-		q := tg.Prims[n]
-		i, w := -1, 0
-		for _, c := range q.CArgs {
-			if c.Kind == CLen {
-				i, w = c.I, c.J
-				break
-			}
-		}
-		if i < 0 || PlantNoSegmentVariant {
-			continue
-		}
-		shift := func(j int) int {
-			if j > i {
-				return j + 2
-			}
-			return j
-		}
-		v := q
-		s := q.Names[i]
-		lo, hi := s+"#lo", s+"#hi"
-		word := fmt.Sprintf("int 0 %d", tg.Word.Hi)
-		v.Args = append(append(append([]string(nil), q.Args[:i+1]...), word, word), q.Args[i+1:]...)
-		v.Names = append(append(append([]string(nil), q.Names[:i+1]...), lo, hi), q.Names[i+1:]...)
-		v.CArgs = nil
-		for _, c := range q.CArgs {
-			switch {
-			case c.Kind == CParam && c.I == i:
-				v.CArgs = append(v.CArgs, CArg{Kind: CElem, I: i, J: i + 1})
-			case c.Kind == CLen && c.I == i:
-				v.CArgs = append(v.CArgs, CArg{Kind: CDiff, I: i + 2, J: i + 1, K: w, Signed: c.Signed})
-			case c.Kind == CElem:
-				v.CArgs = append(v.CArgs, CArg{Kind: CElem, I: shift(c.I), J: shift(c.J)})
-			default:
-				v.CArgs = append(v.CArgs, CArg{Kind: c.Kind, I: shift(c.I), J: c.J, K: c.K, Signed: c.Signed})
-			}
-		}
-		remap := func(xs []int) []int {
-			var out []int
-			for _, x := range xs {
-				out = append(out, shift(x))
-			}
-			return out
-		}
-		v.InStructs, v.ByValue, v.Outs = remap(q.InStructs), remap(q.ByValue), remap(q.Outs)
-		v.InPlace = nil
-		for _, ip := range q.InPlace {
-			v.InPlace = append(v.InPlace, InPlace{Result: ip.Result, Arg: shift(ip.Arg)})
-		}
-		diff := core.App(core.Name("-"), core.Name(hi), core.Name(lo))
-		formed := core.App(core.Name("if"), core.App(core.Name("<="), core.Int(0), core.Name(lo)),
-			core.App(core.Name("if"), core.App(core.Name("<="), core.Name(lo), core.Name(hi)),
-				core.App(core.Name("<="), core.Name(hi), core.App(core.Name("len"), core.Name(s))), core.Bool(false)),
-			core.Bool(false))
-		// THE SEGMENT IS ITS FUNCTION RESTRICTED (ADR 0074): σ = s|[lo, hi), so
-		// len σ = hi − lo and σ(e) = s(lo + e), and a claim over σ is one over s
-		// by that homomorphism. GetWindowTextA's promise ∀ i < r : σ(i) ≠ 0 is
-		// of s(lo + i) (logic3-2026-11-20); a length alone was every claim's
-		// before, so the reads were latent.
-		if q.Where != nil {
-			v.Where = core.App(core.Name("if"), formed, restrictTo(q.Where, s, lo, diff), core.Bool(false))
-		} else {
-			v.Where = formed
-		}
-		if q.Ensures != nil {
-			v.Ensures = restrictTo(q.Ensures, s, lo, diff)
-		}
-		v.Name = n + "#seg"
-		tg.SetPrim(n+"#seg", v)
-		tg.Names = append(tg.Names, n+"#seg")
-		tg.Segments = append(tg.Segments, struct {
-			Prim string
-			SegmentVariant
-		}{n, SegmentVariant{Index: i, Variant: n + "#seg"}})
-		mod, local := moduleOf(n), baseOf(n)
-		if tg.Defs == nil {
-			tg.Defs = map[string][]core.Form{}
-		}
-		tg.Defs[mod] = append(tg.Defs[mod], core.Form{Kind: "segments", Name: local,
-			Term: core.App(core.Name("segments"), core.Int(int64(i)), core.Str(n+"#seg"))})
-	}
 }
 
 // restrictTo is a claim over s restricted to [lo, lo + n): each (len s) is n

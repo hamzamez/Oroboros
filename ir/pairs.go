@@ -997,11 +997,11 @@ func (p *pairs) call(s *Stmt) {
 		}
 	}
 	q := p.tg.Prims[s.Name]
-	// A STATEMENT'S VALUE IS ITS FIRST ARGUMENT (ir.md): where that is a pair,
+	// A STATEMENT'S VALUE IS ITS ARGUMENT (ir.md): where that is a pair,
 	// so is the statement's value, the same digits, and the statement itself
 	// gets a fresh value for the boxed argument it now takes.
-	if q.Kind == "stmt" && len(s.Res) == 1 && len(s.Args) > 0 && p.pair[s.Res[0]] {
-		if h, ok := p.halves[p.get(s.Args[0])]; ok {
+	if q.Kind == "stmt" && len(s.Res) == 1 && len(s.Args) > q.Value && p.pair[s.Res[0]] {
+		if h, ok := p.halves[p.get(s.Args[q.Value])]; ok {
 			p.halves[s.Res[0]] = h
 			s.Res = []V{p.fresh()}
 		}

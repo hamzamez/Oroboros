@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+
+	"oroboros/core"
 )
 
 // InPlace is one component of a threaded result that is an argument's own
@@ -73,7 +75,7 @@ func (tg *Target) hostPrims() error {
 		res := HostResults(p)
 		if len(res) == 0 {
 			return fmt.Errorf("%s writes its buffer in place and its host returns nothing: "+
-				"a statement host call over a buffer is not built (ADR 0070)", n)
+				"a host that returns nothing is a `stmt`, and one that lends two buffers is not built (ADR 0070)", n)
 		}
 		h := p
 		h.Name, h.InPlace, h.Host, h.Ensures, h.Retract = HostName(n), nil, "", nil, nil
@@ -89,6 +91,47 @@ func (tg *Target) hostPrims() error {
 	}
 	return nil
 }
+
+// lendingStatement is the write-borrow of a host that returns nothing, B ⊸ B ⊗ 1,
+// and B ⊗ 1 ≅ B: the threaded result is the buffer alone, and a host statement's
+// value is an argument, so it is that one, wherever the header has it (Value). Its
+// storage is its own, so its length is (a theorem of the arrow and no `ensure`). A
+// statement returns no storage, so `x'` among its results is refused: read as the
+// first argument, a writer whose buffer came second handed back its source.
+func lendingStatement(p *Prim, path string) error {
+	if p.Kind != "stmt" {
+		return nil
+	}
+	if p.Result != "" && core.IsBuffer(p.Result) && len(p.InPlace) == 0 && !PlantStatementFirst {
+		x := "x"
+		for i, a := range p.Args {
+			if core.IsBuffer(a) && i < len(p.Names) && p.Names[i] != "" {
+				x = core.Spell(p.Names[i])
+			}
+		}
+		return fmt.Errorf("%s: %s is a host statement, which returns nothing, and its header hands back %s': leave the "+
+			"result out, and %s is the buffer after the call, its own storage (ADR 0070)", path, core.ShowName(p.Name), x, x)
+	}
+	if len(p.InPlace) != 1 || len(p.Results) > 0 || p.InPlace[0].Result != 0 || p.InPlace[0].Arg >= len(p.Args) ||
+		!core.IsBuffer(p.Args[p.InPlace[0].Arg]) {
+		return nil
+	}
+	at := p.InPlace[0].Arg
+	p.Value, p.InPlace = at, nil
+	if PlantStatementFirst {
+		p.Value = 0
+	}
+	if at < len(p.Names) && p.Names[at] != "" && !PlantInPlaceNoLength {
+		p.Ensures = conjTerm(p.Ensures, core.App(core.Name("="), core.App(core.Name("len"), core.Name(core.ResultName)),
+			core.App(core.Name("len"), core.Name(p.Names[at]))))
+	}
+	return nil
+}
+
+// PlantStatementFirst reads a lending statement's value as its first argument, as
+// before: a writer whose buffer comes second hands back its source
+// (TestAStatementOverABuffer).
+var PlantStatementFirst bool
 
 // PlantInPlaceNoLength forgets that a write-borrow's handed-back buffer has its
 // argument's length: TestAWriteBorrowKeepsItsLength must then see an index into

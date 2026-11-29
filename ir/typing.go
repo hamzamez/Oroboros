@@ -444,12 +444,12 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 					for j := 1; j < len(s.Res) && j < len(p.Results); j++ {
 						is(s.Res[j], p.Results[j])
 					}
-					// a host statement's value is its argument 0, as before
-					if p.Kind == "stmt" && len(s.Res) > 1 && len(s.Args) > 0 {
-						eq(s.Res[1], s.Args[0])
+					// a host statement's value is its argument, as before
+					if p.Kind == "stmt" && len(s.Res) > 1 && len(s.Args) > p.Value {
+						eq(s.Res[1], s.Args[p.Value])
 					}
-				case p.Kind == "stmt" && len(s.Args) > 0:
-					eq(s.Res[0], s.Args[0]) // a statement's value is argument 0
+				case p.Kind == "stmt" && len(s.Args) > p.Value:
+					eq(s.Res[0], s.Args[p.Value]) // a statement's value is its argument
 				case len(p.Results) >= 2:
 					for j, v := range s.Res {
 						if j < len(p.Results) {
@@ -827,8 +827,8 @@ func buffers(tg *emit.Target, f *Func) []bool {
 						// b′, the lent buffer's last version, is the buffer
 						// still, in the scope that lent it (lend.go)
 						set(s.Res[0], b[s.Args[p.LendArg]])
-					} else if len(s.Args) > 0 && len(s.Res) == 1 {
-						set(s.Res[0], b[s.Args[0]] && tg.Prims[s.Name].Kind == "stmt")
+					} else if len(s.Args) > p.Value && len(s.Res) == 1 {
+						set(s.Res[0], b[s.Args[p.Value]] && p.Kind == "stmt")
 					}
 				case OFn:
 					// a lent region's parameter is the buffer, lent (lend.go)

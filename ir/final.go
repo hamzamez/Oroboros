@@ -260,13 +260,13 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 					for j := 1; j < len(s.Res) && j < len(p.Results); j++ {
 						fix(s.Res[j], p.Results[j])
 					}
-					if p.Kind == "stmt" && len(s.Res) > 1 && len(s.Args) > 0 {
-						union(s.Res[1], s.Args[0])
+					if p.Kind == "stmt" && len(s.Res) > 1 && len(s.Args) > p.Value {
+						union(s.Res[1], s.Args[p.Value])
 					}
 					break
 				}
-				if p.Kind == "stmt" && len(s.Args) > 0 {
-					union(s.Res[0], s.Args[0])
+				if p.Kind == "stmt" && len(s.Args) > p.Value {
+					union(s.Res[0], s.Args[p.Value])
 				}
 				for j, a := range s.Args {
 					if j < len(p.Args) {

@@ -99,6 +99,9 @@ window procedure's extent.
 
 ## 3. Two segments of one buffer at once, and the formula where no binder says it
 
+*Built 2026-11-29 ([segments](../gauntlet/results/segments-2026-11-29.md)): the derivation below, its declaration over one
+buffer and two ranges the pullback along the splitting law. `wc`'s tail on Go waits for the order's item 10.*
+
 **What it is.** A segment `b[lo:hi]` is b's function restricted (ADR 0074), and lent it is a view
 of [lo, hi) (ADR 0084 item 6: the splitting law, b ↦ v ⊣⊢ b[0:k] ↦ v₁ ∗ b[k:n] ↦ v₂). Two segments
 of one buffer may be lent to one call at once when their ranges are disjoint: the separating

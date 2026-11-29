@@ -5,6 +5,8 @@ Status: Accepted (hamza, 2026-10-21/22: "should we say so in the declaration?", 
 wrapper too?", "go ahead"). Amends [ADR 0052](0052-a-buffer-is-a-state-binder-holding-a-table.md) item 4
 ("the write-borrow wrapper stays"), whose stated condition for removing it, that the IR know a
 write-borrow returns the same storage, this ADR meets.
+A host that returns nothing, B ⊸ B ⊗ 1, built 2026-11-29 ([segments](../../gauntlet/results/segments-2026-11-29.md)): the header's result is `()`, the statement's
+value the buffer it was lent, and a statement whose header hands back `p'` is refused.
 
 ## Context
 

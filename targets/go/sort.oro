@@ -32,13 +32,13 @@ module go/sort {
     set IntPred = fn(i ∈ Word) (b ∈ Bool)
     set IntCmp = fn(i ∈ Word) (c ∈ Word)
 
-    // The buffer handed back is the primed result (ADR 0140): the host sorts it
-    // in place and returns nothing, so the statement's value is x itself.
-    fn Ints(x ∈ Array(Int) linear) (x' ∈ Array(Int) linear) ensure len(x') == len(x) { host stmt "sort.Ints(${x})" import "sort" }
-    fn Strings(x ∈ Array(bytestring) linear) (x' ∈ Array(bytestring) linear) ensure len(x') == len(x) {
+    // The host sorts x in place and returns nothing: a statement over a buffer,
+    // B ⊸ B ⊗ 1, so x after the call is x's own storage (ADR 0070).
+    fn Ints(x ∈ Array(Int) linear) () { host stmt "sort.Ints(${x})" import "sort" }
+    fn Strings(x ∈ Array(bytestring) linear) () {
         host stmt "sort.Strings(${x})" import "sort"
     }
-    fn Float64s(x ∈ Array(F64) linear) (x' ∈ Array(F64) linear) ensure len(x') == len(x) {
+    fn Float64s(x ∈ Array(F64) linear) () {
         host stmt "sort.Float64s(${x})" import "sort"
     }
     fn IntsAreSorted(x ∈ Array(Int)) (Bool) pure { host expr "sort.IntsAreSorted(${x})" import "sort" }

@@ -231,10 +231,10 @@ func (w *winCtx) call(s *Stmt, at loc) {
 		if given {
 			continue
 		}
-		// a statement's value is its first argument (plan's alias); any other
+		// a statement's value is its argument (plan's alias); any other
 		// answer may be what the call was given, and more
-		if ok && p.Kind == "stmt" && len(s.Args) > 0 {
-			w.flows(s.Args[0], v)
+		if ok && p.Kind == "stmt" && len(s.Args) > p.Value {
+			w.flows(s.Args[p.Value], v)
 			continue
 		}
 		for _, a := range s.Args {

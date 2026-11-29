@@ -456,11 +456,17 @@ against the SDK's declaration of the function it calls.
 name, `(amp x)`, `(elem b lo)`, `(len s)` or `null`; the results written `&r` lead the result tuple,
 in order, each becoming a trailing parameter of `cell(T)`, and the header carries `(outs i…)`, their
 positions, so the loader's `cells` form fills `out T` at each where a program omits them. A
-declaration with `len(s)` gains its **segment variant** `F#seg`, s's table followed by `s#lo` and
+declaration gains a **segment variant** at each byte table s whose extent it states, by `len(s)` among
+its arguments or in its `where`: `F#seg`, s's table followed by `s#lo` and
 `s#hi`, its call `&s[lo]` and hi − lo, its `where` the segment's formation conjoined with the
-original's, len(s) read as hi − lo; the loader's `(segments i "F#seg")` form rewrites a call whose
-argument i is `b[lo:hi]` to the variant before the state translation, so a lent table's segment is
-the table lent.
+original's, len(s) read as hi − lo and s(e) as s(lo + e), and a claim on the buffer handed back read by the
+same restriction. A second table's is `F#seg<i>`, two tables' `F#seg<i>-<j>`, and two segments **of one
+buffer**, one of them written, `F#seg<i>=<j>` (ADR 0084 item 6): the one buffer and both ranges, its `where`
+with their disjointness, l₁ ≥ h₁ ∨ l₂ ≥ h₂ ∨ h₁ ≤ l₂ ∨ h₂ ≤ l₁. The loader's
+`(segments "F#seg" same i …)` form rewrites a call whose arguments i … are `b[lo:hi]` to the variant at the
+most of them, the one-buffer variant first where the tables are one, before the state translation, so a lent
+table's segment is the table lent. `sup(S)` and `inf(S)` in a declaration's claim are the set's ends on the
+triple: `len(d) <= sup(basetsd.SIZE_T)`.
 
 ## 6b. A C struct: its layout derived from its definition (ADR 0128)
 

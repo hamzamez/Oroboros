@@ -904,6 +904,11 @@ func sameStorage(c *relCtx, f *Func) map[V]map[V]bool {
 			if s.Op == OSet && len(s.Res) == 1 && len(s.Args) > 0 && buffer(s.Res[0]) {
 				edges[s.Res[0]] = append(edges[s.Res[0]], s.Args[0])
 			}
+			// a lending statement's value is the buffer it was lent (ADR 0070)
+			if p := c.tg.Prims[s.Name]; s.Op == OCall && p.Kind == "stmt" && len(s.Res) == 1 && len(s.Args) > p.Value &&
+				buffer(s.Args[p.Value]) {
+				edges[s.Res[0]] = append(edges[s.Res[0]], s.Args[p.Value])
+			}
 		}
 	})
 	out := map[V]map[V]bool{}

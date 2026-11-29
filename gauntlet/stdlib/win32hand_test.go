@@ -88,7 +88,7 @@ func TestWin32DeclarationsAreTheirPrototypes(t *testing.T) {
 		// a segment variant is derived from its declaration, which is checked
 		// against the prototype in its place (ADR 0132), as a lending variant is
 		// (emit/lend.go)
-		if p.CSym != "" && modules[moduleOfName(n)] && !strings.HasSuffix(n, "#seg") && p.LendOf == "" &&
+		if p.CSym != "" && modules[moduleOfName(n)] && !strings.Contains(n, "#seg") && p.LendOf == "" &&
 			!isMember(p) { // a member is checked below, in its family's header or in another
 			names = append(names, n)
 		}
@@ -217,6 +217,7 @@ func lacksPrototype(tg *emit.Target, n string) bool {
 // win32Exempt: the hand declarations the generator cannot produce, each with why.
 var win32Exempt = map[string]string{
 	"windows/winnt.RtlZeroMemory": "winnt.h writes it as a macro over memset; kernel32 exports the function",
+	"windows/winnt.RtlMoveMemory": "winnt.h writes it as a macro over memmove; kernel32 exports the function",
 	"windows/fileapi.ReadFile":    "the survey cannot resolve LPOVERLAPPED's typedef",
 	"windows/heapapi.HeapFree":    "the survey cannot resolve the `__drv_freesMem(Mem) LPVOID` parameter",
 	"windows/fileapi.SetFilePointerEx": "LARGE_INTEGER by value, a union the survey counts as a struct; " +
@@ -555,7 +556,7 @@ func TestTheSurveysModelCallsWhatTheTargetDeclares(t *testing.T) {
 	}
 	declared := map[string]bool{}
 	for n, p := range hand.Prims {
-		if p.CSym != "" && strings.HasPrefix(n, "windows/") && !strings.HasSuffix(n, "#seg") {
+		if p.CSym != "" && strings.HasPrefix(n, "windows/") && !strings.Contains(n, "#seg") {
 			declared[p.CSym] = true
 		}
 	}

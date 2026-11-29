@@ -16,6 +16,15 @@ module windows/winnt {
     // LONGLONG QuadPart; } LARGE_INTEGER: eight bytes, read as its QuadPart.
     set LARGE_INTEGER = LONGLONG
 
+    // RtlMoveMemory(destination, source, length), void, which moves length bytes as
+    // through a copy. A statement over a buffer (ADR 0070): d is written, s left as it
+    // was and no part of it kept, and the two owned separately, so two segments of one
+    // buffer are lent where they are apart (ADR 0084 item 6, emit/segment.go). winnt.h's
+    // macro is memmove; kernel32's export of the name is a function.
+    fn RtlMoveMemory(d ∈ Array(0..255) linear, s ∈ Array(0..255)) ()
+            where len(d) <= sup(basetsd.SIZE_T) && len(s) == len(d) ensure s' == s && s' ↦ _ {
+        host stmt call RtlMoveMemory(d, s, len(d)) stdcall lib "kernel32"
+    }
     // RtlZeroMemory(destination, length) writes length zero bytes. winnt.h's
     // macro is memset; kernel32's export of the name is a function, so no C
     // runtime's memset is linked.

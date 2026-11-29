@@ -1248,6 +1248,18 @@ point too, found eleven, four fixed:
 149. **`round(Int, x)` of a double known at run time, printed, was refused in the compiler's words**:
      "IR_P does not verify: W5", on every target (2026-11-29). **Open**: an exact interior is numbers.md's
      step 2, and the refusal should say so.
+150. **A component named in a definition's `ensure` was read as the whole result**: `fn f(n ∈ 0..10)
+     (a ∈ 0..10, b ∈ 0..10) ensure a <= b { (0, n) }` was refused as `a <= (0, n)` (2026-11-29, writing
+     `tail-win.oro`). A true claim refused. **Open**.
+151. **A stated `invariant` took a loop's value its facts**: `k = loop i = 0, from = 0 { i >= n -> i; … }`
+     gives `k <= n`, and with the true `invariant from <= i` added, `assert k <= n` was refused
+     (2026-11-29). **Open**: the loop under its invariant's mark is not read as a loop (`IsProvenInvariant`).
+152. **Printing a nested loop's variable refused a program proven without it**: `tail-win.oro` with
+     `print.print_int(from)` in its scan holds the read's position in arbitrary precision (2026-11-29).
+     **Open**.
+153. **A host statement handed back its first argument**, whatever the header said, so a writer whose buffer
+     came second gave back its source: `b[3]` was read past the source's end (2026-11-29). **Fixed**
+     ([segments](../../gauntlet/results/segments-2026-11-29.md)): the value is the buffer lent.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

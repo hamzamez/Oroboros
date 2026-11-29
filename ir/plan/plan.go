@@ -68,11 +68,11 @@ func New(tg *emit.Target, f *ir.Func) *Plan {
 				// stores were in place, so the version is the same variable
 				if q := tg.Prims[s.Name]; q.LendOf != "" && q.LendArg < len(s.Args) && len(s.Res) > 0 {
 					p.Alias[s.Res[0]] = s.Args[q.LendArg]
-					if q.Kind == "stmt" && len(s.Res) > 1 && len(s.Args) > 0 {
-						p.Alias[s.Res[1]] = s.Args[0] // the statement's value
+					if q.Kind == "stmt" && len(s.Res) > 1 && len(s.Args) > q.Value {
+						p.Alias[s.Res[1]] = s.Args[q.Value] // the statement's value
 					}
-				} else if q.Kind == "stmt" && len(s.Args) > 0 {
-					p.Alias[s.Res[0]] = s.Args[0]
+				} else if q.Kind == "stmt" && len(s.Args) > q.Value {
+					p.Alias[s.Res[0]] = s.Args[q.Value]
 				}
 			case ir.OFn:
 				// and its λ's last parameter is the buffer it is lent, which

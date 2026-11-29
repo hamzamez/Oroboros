@@ -626,14 +626,14 @@ func (c *checker) walk(t *core.Term, want string) (string, error) {
 	if c.tgt.IsBottom(op.Name) {
 		return "", nil // any operation into ∅ (ADR 0090), as abandon
 	}
-	// A statement's value is argument 0 (target-files.md §3), except a
+	// A statement's value is its argument Value (target-files.md §3), except a
 	// variadic one's, which is the unit: its argument 0 is the list
 	// (spec/variadic.md §3).
 	res := p.Result
 	if p.Kind == "stmt" && p.Variadic {
 		res = core.UnitType
-	} else if p.Kind == "stmt" && len(args) > 0 {
-		if ty, _ := c.walk(args[0], ""); ty != "" {
+	} else if p.Kind == "stmt" && len(args) > p.Value {
+		if ty, _ := c.walk(args[p.Value], ""); ty != "" {
 			res = ty
 		}
 	}

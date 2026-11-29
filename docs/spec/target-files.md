@@ -541,6 +541,8 @@ fn AppendInt(dst ∈ Array(0..255) linear, i ∈ int64, base ∈ Int) (dst' ∈ 
 - **`p'` in `ensure` is the buffer after the call.** A write-borrow states `len(p') == len(p)`, an
   append that it grows.
 - A buffer among the results without a name is refused: it is the old threaded spelling.
+- **`x' == x && x' ↦ _` says the call gives x back as it was**, the triple {x ↦ v} f {x ↦ v}, so a live buffer at x is
+  read and stays the program's (segments-2026-11-29), as at a pure observer (ADR 0069).
 - **`x' == x` in `ensure`, x a table with no mode, says the call leaves x as it was** (ADR 0191 item 2,
   unwritten-2026-11-29). A declaration that is not `pure` and does not say it may write x, so the argument there
   is a buffer, or a table made for the call (a literal, a rule, a scope), and a table another name shares is
@@ -612,7 +614,10 @@ target is whole; a name it then collides with is refused rather than resolved by
 
 The filled template is emitted as **its own line**, and
 
-> **the value of the term is argument 0.**
+> **the value of the term is argument 0**, or the buffer it lends, where it lends one.
+
+A statement that lends a buffer is B ⊸ B ⊗ 1 (ADR 0070): its header's result is `()`, its value the buffer lent, wherever
+the header has it, as long as it was (segments-2026-11-29). A header that hands back `p'` from a statement is refused.
 
 That contract has been written in every target file since word count and **no backend implemented
 it** until `print-line` forced the issue — `dict-inc` concealed it by declaring `dict` for both its
@@ -969,7 +974,7 @@ A declaration is believed. Nothing here is checked, so each line is an obligatio
 2. **The `%s` count matches**, or divides, the operand count (§3).
 3. **`pure` is true** — the call has no observable effect and no fresh identity. Getting this
    wrong is a miscompilation, not a slowdown.
-4. **A `stmt`'s value really is argument 0.**
+4. **A `stmt`'s value really is argument 0**, or the buffer it lends.
 5. **The declared types are the host's actual types**, since they drive the emitted signatures.
 6. **The import is what the template needs**, and on a link-time host **the `lib` defines it** —
    and defines the one the name means, not merely one that links.

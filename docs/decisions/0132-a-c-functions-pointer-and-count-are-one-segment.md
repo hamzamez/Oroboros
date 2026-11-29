@@ -7,6 +7,8 @@ Status: Accepted (hamza, 2026-11-18: "go ahead with the segment for item 2", on 
 shares ([ccall-2026-11-18](../../gauntlet/results/ccall-2026-11-18.md)). Amends [ADR 0118](0118-a-c-calls-arguments-are-a-linear-term-over-its-parameters.md)'s
 linearity, and extends [ADR 0074](0074-a-segment-is-its-function-restricted-wherever-its-table-is.md)'s segment from
 declared variants to derived ones for C functions.
+Extended 2026-11-29 ([segments](../../gauntlet/results/segments-2026-11-29.md)): a variant at each table parameter whose extent the declaration states, at two, and
+at two of one buffer (ADR 0084 item 6).
 
 ## Context
 

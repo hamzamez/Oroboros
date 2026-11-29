@@ -910,14 +910,14 @@ func (a *intervals) stmt(s *Stmt) {
 		one(fact{v: rangeIV(0, 1)})
 	case OCall:
 		p := a.tg.Prims[s.Name]
-		if p.Kind == "stmt" && len(s.Args) > 0 {
-			// A statement's value is argument 0, and the host may have written
+		if p.Kind == "stmt" && len(s.Args) > p.Value {
+			// A statement's value is its argument, and the host may have written
 			// into it: what it holds is what its declaration allows.
-			out := args[0]
+			out := args[p.Value]
 			if out.hasEl {
 				out.el = ivTop
-				if len(p.Args) > 0 {
-					if lo, hi, ok := core.IntRange(ElemOf(a.tg, unbuffer(p.Args[0]))); ok {
+				if len(p.Args) > p.Value {
+					if lo, hi, ok := core.IntRange(ElemOf(a.tg, unbuffer(p.Args[p.Value]))); ok {
 						out.el = rangeIV(lo, hi)
 					}
 				}

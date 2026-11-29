@@ -1242,7 +1242,14 @@ func (r *refiner) collectEnsures(t *core.Term, f *facts) {
 	for _, a := range t.Args() {
 		r.collectEnsures(a, f)
 	}
-	if p, known := r.tgt.Prims[t.Op().Name]; known && p.Ensures != nil && p.Pure {
+	// A CALL THAT LENDS A BUFFER IS ONE TOO, at its place: the state translation
+	// substitutes a version used once, first (let-β for a linear use), and its term
+	// names the version it consumes, which is linear, so no other evaluation of the
+	// run has the same term, and the term is a sound key for the value it gave
+	lends := func(p Prim) bool {
+		return p.Kind == "stmt" && len(t.Args()) > p.Value && core.IsBuffer(p.Args[p.Value]) && !PlantNestedVersionUnread
+	}
+	if p, known := r.tgt.Prims[t.Op().Name]; known && p.Ensures != nil && (p.Pure || lends(p)) {
 		if q := r.ensuresOf(t, t, f); q != nil {
 			assume(f, q)
 			// AN INSTANCE MAKES ITS TERMS PRESENT, and a fact's trigger is a
@@ -1253,6 +1260,11 @@ func (r *refiner) collectEnsures(t *core.Term, f *facts) {
 		}
 	}
 }
+
+// PlantNestedVersionUnread reads no postcondition of a lending statement standing
+// as another call's argument: a second move over one buffer then has no length to
+// be inside (TestAStatementOverABuffer).
+var PlantNestedVersionUnread bool
 
 func (r *refiner) let(args []*core.Term, f *facts) error {
 	if len(args) != 2 {
@@ -1838,6 +1850,24 @@ func (r *refiner) discharge(name string, p Prim, args []*core.Term, f *facts) (b
 				return v, nil
 			}
 			return false, fmt.Errorf("%s requires %s, which is false at this call", core.ShowName(spelled(name)), core.ShowTerm(failing))
+		}
+	}
+	// TWO SEGMENTS OF ONE BUFFER ARE APART, decided by itself and first, so its
+	// refusal says which (segment.go)
+	if p.Apart != nil {
+		goal := core.Rename2(p.Apart, sub)
+		if v, ok := core.Evaluate(goal, r.tgt.Word); ok {
+			if !v && r.probe {
+				return false, nil
+			}
+			if !v {
+				return false, refuseOverlap(name, p, sub, true)
+			}
+		} else if !r.goalHolds(goal, f) {
+			if r.probe {
+				return false, nil
+			}
+			return false, refuseOverlap(name, p, sub, false)
 		}
 	}
 	// EVALUATION FIRST, the third route (refinements.md §3a): a goal closed
@@ -2865,22 +2895,6 @@ func (r *refiner) houdini(lam *core.Term, templ [][]*core.Term, entries []loopEn
 			}
 		}
 	}
-	// A THREADED VERSION KEEPS ITS LENGTH: len ∘ set = len ∘ π₁ (the store
-	// law), so a buffer threaded through a loop as its version t, from z, has
-	// len t = len z at every iteration where each back edge hands on a store
-	// chain over t. Houdini checks both halves. A stated invariant reads the
-	// buffer by its name in scope, len(b), and the body's facts are about its
-	// version at the loop head, len(#vb): this equation joins them (readinto).
-	for i, n := range params {
-		for _, inits := range templ {
-			if i < len(inits) && inits[i].Kind == core.KName && !mentionsAny(inits[i], params) &&
-				readsLen(lam.Body(), n) && !PlantNoVersionLength {
-				lt, lz := core.App(core.Name("len"), core.Name(n)), core.App(core.Name("len"), inits[i])
-				add(lt, lz)
-				add(lz, lt)
-			}
-		}
-	}
 	// TRANSLATION INVARIANTS (translation.go): c·x̄ = c·z̄ for c orthogonal to every
 	// back edge's step, as two inequalities Houdini checks like any candidate.
 	for _, inits := range templ {
@@ -3248,6 +3262,10 @@ func (r *refiner) assumeLength(f *facts, name string, value *core.Term) {
 	}
 }
 
+// PlantMarkNoLength gives a value under an obligation's mark no length
+// (TestTwoSegmentsOfOneBuffer's program is then refused).
+var PlantMarkNoLength bool
+
 // lenEnv is what valueLength knows of the names bound INSIDE the value it walks:
 // each one's length, nil when unknown, and for a `let` binder whose value is
 // linear, that value closed over the names outside. A name is inside iff it is
@@ -3453,6 +3471,11 @@ func (r *refiner) valueLength(t *core.Term, env lenEnv, depth int) (*linear, boo
 	if core.IsProvenFact(t) && !core.IsProvenInvariant(t) {
 		return r.valueLength(t.Kids[3], env, depth+1)
 	}
+	// an obligation's mark, and a claim, is the value it is on: a buffer a definition
+	// with a `where` wrote and handed back had no length at the loop's next iteration
+	if v, ok := transparent(t); ok && !PlantMarkNoLength {
+		return r.valueLength(v, env, depth+1)
+	}
 	if t.Op().Kind != core.KName {
 		return nil, false
 	}
@@ -3490,6 +3513,10 @@ func (r *refiner) valueLength(t *core.Term, env lenEnv, depth int) (*linear, boo
 	// usable as a loop variable.
 	case declared && !count && at < len(args):
 		return r.valueLength(args[at], env, depth+1)
+	// WRITTEN IN PLACE IS THE ARGUMENT'S OWN STORAGE (ADR 0070's theorem): a kept
+	// definition that answers its lent buffer alone (ADR 0113)
+	case len(p.InPlace) == 1 && len(p.Results) == 0 && p.InPlace[0].Arg < len(args) && !PlantInPlaceNoLength:
+		return r.valueLength(args[p.InPlace[0].Arg], env, depth+1)
 	// A RULE (table n λ) IS THE FUNCTION λ ON [0, n) (tables.md §2), so its
 	// length is its count, read where the value is used as a count is. A rule
 	// that fuses never needs it; one allocated, alloc(rule) (ADR 0115), is as
@@ -3750,6 +3777,14 @@ func componentLengthArg(p Prim, args []*core.Term, j int) *core.Term {
 			}
 		}
 		return nil
+	}
+	// WRITTEN IN PLACE IS THE ARGUMENT'S OWN STORAGE, so as long (ADR 0070's theorem,
+	// hostCallFacts'), whatever the `ensure` says: a buffer a loop refills by ReadFile
+	// had its length at the call and at no iteration after it
+	for _, ip := range p.InPlace {
+		if ip.Result == j && ip.Arg < len(args) && !PlantInPlaceNoLength {
+			return args[ip.Arg]
+		}
 	}
 	return find(p.Ensures)
 }
@@ -4168,28 +4203,6 @@ func namesOf(ns []string) []*core.Term {
 // PlantInvariantUnchecked reads a stated invariant as kept whatever Houdini
 // found: TestALoopsInvariantIsHoaresRule must see a false one accepted.
 var PlantInvariantUnchecked bool
-
-// readsLen says whether t reads len(x): a loop variable whose length its body
-// reads is a table, the filter for the version-length candidates.
-func readsLen(t *core.Term, x string) bool {
-	if t == nil {
-		return false
-	}
-	if t.Kind == core.KApp && len(t.Kids) == 2 && t.Kids[0].Kind == core.KName && (isOp(t.Kids[0].Name, "alen") || isOp(t.Kids[0].Name, "slen")) &&
-		t.Kids[1].Kind == core.KName && t.Kids[1].Name == x {
-		return true
-	}
-	for _, k := range t.Kids {
-		if readsLen(k, x) {
-			return true
-		}
-	}
-	return false
-}
-
-// PlantNoVersionLength withholds len t = len z for a buffer threaded as t from
-// z, so readinto's invariant lo <= len(b) is not kept across its back edge.
-var PlantNoVersionLength bool
 
 // PlantRuleNoLength forgets that a rule (table n λ) is n long, so an
 // allocated rule indexed below its count is refused again.

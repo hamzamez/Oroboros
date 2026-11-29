@@ -1,0 +1,13 @@
+use win/print
+use windows/winnt
+
+fn forward(b ∈ Array(0..255) linear, k ∈ 0..1000) where k <= len(b) {
+    n = len(b)
+    if n - k <= k { winnt.RtlMoveMemory(b[0:n - k], b[k:n]) }
+}
+
+export fn main() {
+    var b := array { k : k ∈ 0..9 }
+    forward(b, 7)
+    print.print_int(b[0] * 100 + b[2] * 10 + b[3])
+}

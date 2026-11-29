@@ -1345,10 +1345,15 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 					}
 					cells[qualify(path, f.Name)] = d
 				case "segments":
-					// a C declaration's segment variant (ADR 0132): (segments i "F#seg")
-					if f.Term.Kind == KApp && len(f.Term.Kids) == 3 && f.Term.Kids[1].Kind == KInt && f.Term.Kids[2].Kind == KStr {
-						segs[qualify(path, f.Name)] = append(segs[qualify(path, f.Name)],
-							SegmentArg{Index: int(f.Term.Kids[1].Int), Variant: f.Term.Kids[2].Str})
+					// a C declaration's segment variant (ADR 0132): (segments
+					// "F#seg" same i …), its restricted parameters, of one buffer
+					// where same
+					if t := f.Term; t.Kind == KApp && len(t.Kids) >= 4 && t.Kids[1].Kind == KStr && t.Kids[2].Kind == KBool {
+						sa := SegmentArg{Variant: t.Kids[1].Str, Same: t.Kids[2].IsTrue()}
+						for _, k := range t.Kids[3:] {
+							sa.Index = append(sa.Index, int(k.Int))
+						}
+						segs[qualify(path, f.Name)] = append(segs[qualify(path, f.Name)], sa)
 					}
 				case "callbacks":
 					// a host operation's callback parameters (ADR 0143):
@@ -7063,10 +7068,12 @@ var PlantSigAliasUnresolved bool
 // top-level constant `half ∈ 0..cap = e` is one (ir.DecideConstantClaims).
 func HoldsClaim(t *Term) bool { return holdsClaim(t) }
 
-// SegmentArg is a C declaration's table parameter that a segment argument
-// takes to Variant (ADR 0132).
+// SegmentArg is a C declaration's table parameters that segment arguments take to
+// Variant (ADR 0132): one, or two, of one buffer where Same, the written one first
+// (emit/segment.go).
 type SegmentArg struct {
-	Index   int
+	Index   []int
+	Same    bool
 	Variant string
 }
 
@@ -7082,15 +7089,48 @@ type SegmentArg struct {
 //
 //go:noinline
 func segmentCall(op *Term, args []*Term, sas []SegmentArg) (*Term, bool) {
-	for _, sa := range sas {
-		if sa.Index < len(args) {
-			if a := args[sa.Index]; a.Kind == KApp && len(a.Kids) == 4 && a.Kids[0].Kind == KName && a.Kids[0].Name == SegmentName {
-				out := append(append(append([]*Term{Name(sa.Variant)}, args[:sa.Index]...), a.Kids[1:]...), args[sa.Index+1:]...)
-				return &Term{Kind: KApp, Kids: out}, true
-			}
+	isSeg := func(i int) bool {
+		if i >= len(args) {
+			return false
+		}
+		a := args[i]
+		return a.Kind == KApp && len(a.Kids) == 4 && a.Kids[0].Kind == KName && a.Kids[0].Name == SegmentName
+	}
+	// THE VARIANT AT THE MOST SEGMENTS the call writes, of one buffer first where
+	// they are of one
+	var best *SegmentArg
+	for k := range sas {
+		sa := &sas[k]
+		ok := true
+		for _, i := range sa.Index {
+			ok = ok && isSeg(i)
+		}
+		if !ok || sa.Same && !args[sa.Index[0]].Kids[1].Equal(args[sa.Index[1]].Kids[1]) {
+			continue
+		}
+		if best == nil || len(sa.Index) > len(best.Index) || len(sa.Index) == len(best.Index) && sa.Same && !best.Same {
+			best = sa
 		}
 	}
-	return nil, false
+	if best == nil {
+		return nil, false
+	}
+	out := []*Term{Name(best.Variant)}
+	for i, a := range args {
+		restricted := false
+		for _, k := range best.Index {
+			restricted = restricted || i == k
+		}
+		switch {
+		case !restricted:
+			out = append(out, a)
+		case best.Same && i != best.Index[0]:
+			out = append(out, a.Kids[2:]...) // the one buffer is at the other's place
+		default:
+			out = append(out, a.Kids[1:]...)
+		}
+	}
+	return &Term{Kind: KApp, Kids: out}, true
 }
 
 func segmentCalls(t *Term, segs map[string][]SegmentArg) *Term {

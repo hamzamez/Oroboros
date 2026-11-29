@@ -337,6 +337,10 @@ examples/native/status-win.oro go 125
 examples/native/status-win.oro js 46
 examples/native/status-win.oro java 78
 examples/native/status-win.oro windows 1734
+examples/native/tail-win.oro go 140
+examples/native/tail-win.oro js 62
+examples/native/tail-win.oro java 46
+examples/native/tail-win.oro windows 750
 examples/native/wndproc-win.oro go 125
 examples/native/wndproc-win.oro js 15
 examples/native/wndproc-win.oro java 62

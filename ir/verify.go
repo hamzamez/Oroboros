@@ -1052,8 +1052,8 @@ func (l *linear) region(r *Region, consumed map[V]bool, loop int) map[V]bool {
 				cons(s.Args[0], where)
 			}
 		case OCall:
-			if l.v.tg.Prims[s.Name].Kind == "stmt" && len(s.Args) > 0 {
-				cons(s.Args[0], s.Name)
+			if p := l.v.tg.Prims[s.Name]; p.Kind == "stmt" && len(s.Args) > p.Value {
+				cons(s.Args[p.Value], s.Name)
 			}
 		case OLoop:
 			for _, a := range s.Args {

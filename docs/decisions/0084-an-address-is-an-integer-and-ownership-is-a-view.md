@@ -185,8 +185,9 @@ linear result and the codecs.
   pointers-research.md's P1 is replaced by P1′.
 - **Built on every target, independent of `ir/llvm`** ([views-2026-10-30](../../gauntlet/results/views-2026-10-30.md),
   program first: `examples/pe`, equal to Go's `debug/pe` and Windows' checksum on Go, the JVM and
-  JavaScript, every operation and loop proven). Not built of it: two segments of one buffer lent
-  together, a segment moved out, a product of codecs:
+  JavaScript, every operation and loop proven). Not built of it: a segment moved out, a product of codecs;
+  two segments of one buffer lent together at a C call built 2026-11-29 ([segments](../../gauntlet/results/segments-2026-11-29.md)), by the pullback of
+  the declaration along the splitting law:
   - separation (ADR 0061), with `len` in its formula;
   - `out` on a set of tables;
   - the linear result with its two rules;

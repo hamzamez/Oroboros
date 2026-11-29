@@ -1,0 +1,8 @@
+use win/print
+use windows/winnt
+
+export fn main() {
+    var b := array { k : k ∈ 0..9 }
+    winnt.RtlMoveMemory(b[0:4], b[2:6])
+    print.print_int(b[0])
+}

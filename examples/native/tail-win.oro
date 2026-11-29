@@ -1,0 +1,84 @@
+// tail: A FILE READ BY CHUNKS, THE UNFINISHED LINE CARRIED TO THE FRONT.
+//
+// WHAT IT IS. Every program that reads lines from a file in pieces has this step:
+// a chunk ends in the middle of a line, and the part of it already read, b[k:n], is
+// moved to b[0:n - k] before the next read fills the rest. C writes memmove(b,
+// b + k, n - k), one call given two parts of one array.
+//
+// A call owns what it is lent separately, x ↦ v ∗ y ↦ w, so two parts of one buffer
+// may be lent to it exactly where they are apart, and then they are the buffer's own
+// memory split, b ↦ v = b[0:m] ↦ v₁ ∗ b[m:n] ↦ v₂ (ADR 0084 item 6). The guard
+// `m <= k` says so, and RtlMoveMemory is called in place, with nothing copied on the
+// way. Where the part is longer than its distance the two overlap, and the bytes
+// are moved one by one, in the order that reads each before it is overwritten.
+//
+// It writes a file, reads it back sixteen bytes at a time, writes each line longer
+// than four bytes to the console straight from the buffer, which WriteFile gives back
+// (`s' == s && s' ↦ _`, ADR 0191), and prints how many bytes follow the last line:
+// three, eleven-long, nine-long, 10-is-here, seven-7, and 4.
+use windows/winnt
+use windows/fileapi
+use windows/handleapi
+use windows/processenv
+use llvm as x
+use win/print
+
+cap = 16
+text = "one\nthree\neleven-long\n1\nnine-long\n10-is-here\nend\nseven-7\nrest"
+
+// b[k:n] to b[0:n − k]
+fn shift(b ∈ Array(0..255) linear, k ∈ 0..cap, n ∈ 0..cap) where k <= n && n <= len(b) {
+    m = n - k
+    if m <= k { winnt.RtlMoveMemory(b[0:m], b[k:n]) } else {
+        loop i = 0 {
+            i >= m -> ()
+            else -> { b[i] := b[k + i]; again(i + 1) }
+        }
+    }
+}
+
+// the lines b holds in its first n bytes, the long ones written to out: where the
+// first unfinished one begins
+fn lines(out ∈ winnt.HANDLE, b, n ∈ 0..cap) {
+    loop i = 0, from = 0 {
+        i >= n -> from
+        b[i] == 10 -> {
+            if i - from > 4 { ignore(fileapi.WriteFile(out, b[from:i + 1])) } else { () }
+            again(i + 1, i + 1)
+        }
+        else -> again(i + 1, from)
+    }
+}
+
+// the reads, at most 100, until one gives nothing: how many bytes are left unfinished
+fn read_all(h ∈ winnt.HANDLE, out ∈ winnt.HANDLE) {
+    var b := array { 0 : _ ∈ 0..cap - 1 }
+    loop t = 0, left = 100, more = true {
+        left <= 0 || !more || t >= cap -> t
+        else -> {
+            (got, r) = fileapi.ReadFile(h, b[t:cap])
+            n ∈ 0..cap = t + got
+            k = lines(out, b, n)
+            shift(b, k, n)
+            rest ∈ 0..cap = n - k
+            again(rest, left - 1, r != 0 && got > 0)
+        }
+    }
+}
+
+export fn main() {
+    data = utf8_encode(text)
+    out = processenv.GetStdHandle(2^32 - 11)
+    case fileapi.CreateFileA("oro-tail.tmp", 2^31 + 2^30, 0, x.null(), 2, 128, 'none) {
+        'some(h) -> {
+            ignore(fileapi.WriteFile(h, data))
+            var hi := 0
+            ignore(fileapi.SetFilePointer(h, 0, hi, 0))
+            n = read_all(h, out)
+            ignore(handleapi.CloseHandle(h))
+            ignore(fileapi.DeleteFileA("oro-tail.tmp"))
+            print.print_int(n)
+        }
+        'none -> print.print_int(0 - 1)
+    }
+}

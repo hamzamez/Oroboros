@@ -25,8 +25,8 @@ import (
 //   - the stated invariant read as kept whatever Houdini found
 //     (PlantInvariantUnchecked);
 //   - the invariant's mark read as a closure over the state (PlantMarkIsAClosure);
-//   - a buffer's version at the loop head without its initial length, len t =
-//     len z, the store law (PlantNoVersionLength);
+//   - a buffer written in place by the host without its argument's length, so its
+//     version at the loop head has none (PlantInPlaceNoLength);
 //   - an out cell's value without its cell's set (PlantCellValueUnbounded).
 func TestALoopsInvariantIsHoaresRule(t *testing.T) {
 	// s rises by 1 or 2 a step, so s ≤ 2·i, and t[s] is inside a table of 201.
@@ -131,7 +131,7 @@ func TestALoopsInvariantIsHoaresRule(t *testing.T) {
 		"the invariant unchecked":            {&emit.PlantInvariantUnchecked, twice, "go", true},
 		"the decided invariant erased":       {&core.PlantInvariantErased, held, "go", false},
 		"the mark read as a closure":         {&core.PlantMarkIsAClosure, lent, "go", false},
-		"a version without its length":       {&emit.PlantNoVersionLength, reader, "windows", false},
+		"a version without its length":       {&emit.PlantInPlaceNoLength, reader, "windows", false},
 		"a cell's value unbounded":           {&emit.PlantCellValueUnbounded, reader, "windows", false},
 		"an allocated rule without a length": {&emit.PlantRuleNoLength, held, "go", false},
 	} {

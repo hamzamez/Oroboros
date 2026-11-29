@@ -352,8 +352,8 @@ func (c *linChecker) isBuf(t *core.Term, env, taken map[string]bool) bool {
 	if core.IsBuffer(p.Result) {
 		return true
 	}
-	// A statement's value is its first argument (target-files.md §3).
-	return p.Kind == "stmt" && len(t.Kids) > 1 && c.isBuf(t.Kids[1], env, taken)
+	// A statement's value is its argument (target-files.md §3).
+	return p.Kind == "stmt" && len(t.Kids) > 1+p.Value && c.isBuf(t.Kids[1+p.Value], env, taken)
 }
 
 // exitIsBuf walks a loop's clause chain: an `again` is a jump and yields no value,
@@ -465,7 +465,7 @@ func (c *linChecker) walk(t *core.Term, name string, st *linState) error {
 	// and hands nothing on, as `(b i)` does. So it is refused after a move, and
 	// it moves nothing; its other arguments are evaluated first, in order.
 	if t.Kind == core.KApp && len(t.Kids) > 0 && t.Kids[0].Kind == core.KName {
-		if p, ok := c.tgt.Prims[t.Kids[0].Name]; ok && c.tgt.Observer(p) {
+		if p, ok := c.tgt.Prims[t.Kids[0].Name]; ok && c.tgt.observesAny(p) {
 			observed := false
 			for i, a := range t.Kids[1:] {
 				if a.Kind == core.KName && a.Name == name && c.tgt.observes(p, i) {

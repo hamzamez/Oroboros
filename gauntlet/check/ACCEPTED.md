@@ -5356,3 +5356,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/num/heron.oro java`
 - new source — `examples/num/heron.oro js`
 - new source — `examples/num/heron.oro windows`
+
+## 2026-11-29 — on 26366a82, with uncommitted changes
+
+**Reason:** tail-win.oro added: two segments of one buffer at RtlMoveMemory (ADR 0084 item 6), a statement over a buffer (ADR 0070), a live buffer read by a call that gives it back (ADR 0191); every other program unchanged
+
+944 runs: 650 emitted, 294 refused; 14677 of 14729 integer operations bounded, 1965 of 2265 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `examples/native/tail-win.oro go`
+- new source — `examples/native/tail-win.oro java`
+- new source — `examples/native/tail-win.oro js`
+- new source — `examples/native/tail-win.oro windows`

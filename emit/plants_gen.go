@@ -4,7 +4,7 @@ package emit
 
 import "oroboros/core"
 
-// 156 planted faults, registered so that a memo can key on the active ones.
+// 162 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("emit", map[string]any{
 		"PlantASCIINotInV":                 &PlantASCIINotInV,
@@ -49,6 +49,7 @@ func init() {
 		"PlantFormulaInvUnchecked":         &PlantFormulaInvUnchecked,
 		"PlantFragment":                    &PlantFragment,
 		"PlantFragmentAnyPackage":          &PlantFragmentAnyPackage,
+		"PlantGivenBackConsumed":           &PlantGivenBackConsumed,
 		"PlantGlueFault":                   &PlantGlueFault,
 		"PlantGoalExistsUninstantiated":    &PlantGoalExistsUninstantiated,
 		"PlantGuardsUnkept":                &PlantGuardsUnkept,
@@ -74,12 +75,14 @@ func init() {
 		"PlantMapNotEmpty":                 &PlantMapNotEmpty,
 		"PlantMapProductsUnflattened":      &PlantMapProductsUnflattened,
 		"PlantMapReadNoContinuation":       &PlantMapReadNoContinuation,
+		"PlantMarkNoLength":                &PlantMarkNoLength,
 		"PlantMarkOpaqueToLinearity":       &PlantMarkOpaqueToLinearity,
 		"PlantMultiCallbackUnchecked":      &PlantMultiCallbackUnchecked,
 		"PlantNatBase64":                   &PlantNatBase64,
 		"PlantNaturalLayout":               &PlantNaturalLayout,
 		"PlantNaturalsCType":               &PlantNaturalsCType,
 		"PlantNeGoalUnmatched":             &PlantNeGoalUnmatched,
+		"PlantNestedVersionUnread":         &PlantNestedVersionUnread,
 		"PlantNicheSwapped":                &PlantNicheSwapped,
 		"PlantNoAddBack":                   &PlantNoAddBack,
 		"PlantNoCStringVariant":            &PlantNoCStringVariant,
@@ -92,10 +95,10 @@ func init() {
 		"PlantNoMapTemplate":               &PlantNoMapTemplate,
 		"PlantNoProductElim":               &PlantNoProductElim,
 		"PlantNoRetractedLend":             &PlantNoRetractedLend,
+		"PlantNoSegmentPair":               &PlantNoSegmentPair,
 		"PlantNoSegmentVariant":            &PlantNoSegmentVariant,
 		"PlantNoTelescopeHull":             &PlantNoTelescopeHull,
 		"PlantNoUpperFrame":                &PlantNoUpperFrame,
-		"PlantNoVersionLength":             &PlantNoVersionLength,
 		"PlantNoWindows":                   &PlantNoWindows,
 		"PlantNulFault":                    &PlantNulFault,
 		"PlantNulUnclaimed":                &PlantNulUnclaimed,
@@ -126,12 +129,15 @@ func init() {
 		"PlantRuleOpaque":                  &PlantRuleOpaque,
 		"PlantRuntimeDLLUnlinked":          &PlantRuntimeDLLUnlinked,
 		"PlantRuntimeUnlinked":             &PlantRuntimeUnlinked,
+		"PlantSegmentBackUnrestricted":     &PlantSegmentBackUnrestricted,
 		"PlantSegmentReadsUnshifted":       &PlantSegmentReadsUnshifted,
+		"PlantSegmentsOverlap":             &PlantSegmentsOverlap,
 		"PlantSkolemShared":                &PlantSkolemShared,
 		"PlantSpellingFault":               &PlantSpellingFault,
 		"PlantSplitInsideLen":              &PlantSplitInsideLen,
 		"PlantSquareFault":                 &PlantSquareFault,
 		"PlantSquareOpaque":                &PlantSquareOpaque,
+		"PlantStatementFirst":              &PlantStatementFirst,
 		"PlantStoreReadOpaque":             &PlantStoreReadOpaque,
 		"PlantStoreUnchecked":              &PlantStoreUnchecked,
 		"PlantStringIsTable":               &PlantStringIsTable,

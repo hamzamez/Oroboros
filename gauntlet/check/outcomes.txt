@@ -1113,6 +1113,23 @@
    note: digits (kept): 3 of 3 integer operations bounded; 2 of 2 loop(s) proven terminating
    note: win/print.print-int (kept): 9 of 9 integer operations bounded; 5 of 5 loop(s) proven terminating
    note: status (kept): 4 of 4 integer operations bounded; 0 of 0 loop(s) proven terminating
+== examples/native/tail-win.oro go refused
+   gen: examples/native/tail-win.oro: in lines: `windows/fileapi`.WriteFile is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
+== examples/native/tail-win.oro js refused
+   gen: examples/native/tail-win.oro: in lines: `windows/fileapi`.WriteFile is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
+== examples/native/tail-win.oro java refused
+   gen: examples/native/tail-win.oro: in lines: `windows/fileapi`.WriteFile is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
+== examples/native/tail-win.oro windows emitted d643240b9cc3f521d4e06874aeacf6cc0b1b6c5dd933e1f6df92efdb15afbf94
+   note: lines is inlined: lines: b[i] is an indexing, and i < len(b) does not follow
+   note: 5 definition(s) kept as functions, 1 inlined by their contracts
+   note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: win/print.print-str (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: shift (kept): 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: win/print.print-int (kept): 9 of 9 integer operations bounded; 5 of 5 loop(s) proven terminating
+   note: read-all (kept): 10 of 10 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/native/wndproc-win.oro go refused
    gen: examples/native/wndproc-win.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.

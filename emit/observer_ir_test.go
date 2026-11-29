@@ -62,13 +62,14 @@ export fn main() {
 // WHAT IS NOT AN OBSERVER STILL TAKES A BUFFER AS IT DID: handed on, a MOVE, the
 // freeze at its last use (ADR 0031), so a store after it is a use after the move
 // and refused. A string result may share nothing on Go, but the rule claims only
-// what a scalar cannot do; an impure call may write; a write-borrow's source
-// parameter is read by a call that writes. The same program with an observer in
+// what a scalar cannot do; an impure call may write, or keep what it was given,
+// unless it claims `x' == x && x' ↦ _` (TestACallThatGivesATableBackReadsIt), and
+// os.WriteFile claims the first alone; a write-borrow's source parameter is read by a call that writes. The same program with an observer in
 // that place compiles (TestAnObserverReadsALiveBufferBeforeItsNextStore).
 func TestALiveBufferIsRefusedWhereNoObserverStands(t *testing.T) {
 	for what, call := range map[string]string{
 		"a string result":         `fmt.Println(hex.EncodeToString(b))`,
-		"an impure call":          `{ (n, r) = File.Write(os.Stdout(), b); ignore(r); ignore(n) }`,
+		"an impure call":          `ignore(os.WriteFile(go.bytes("x"), b, 384))`,
 		"a write-borrow's source": `{ var d := array { 0 : _ ∈ 0..7 }; ignore(hex.Encode(d, b)) }`,
 	} {
 		err := refusedGo(t, `use go

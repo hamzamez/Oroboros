@@ -77,8 +77,36 @@ func (tg *Target) scalar(ty string) bool {
 // observes reports whether argument i of p is a table parameter p observes:
 // where a live buffer may stand for a frozen array.
 func (tg *Target) observes(p Prim, i int) bool {
-	return i < len(p.Args) && strings.HasPrefix(p.Args[i], "array ") && tg.Observer(p)
+	if i >= len(p.Args) || !strings.HasPrefix(p.Args[i], "array ") {
+		return false
+	}
+	return tg.Observer(p) || p.givesBack(i)
 }
+
+// observesAny reports a call that observes one of its tables.
+func (tg *Target) observesAny(p Prim) bool {
+	for i := range p.Args {
+		if tg.observes(p, i) {
+			return true
+		}
+	}
+	return false
+}
+
+// givesBack reports that a call that is not pure is the triple {x ↦ v} f {x ↦ v} at
+// parameter i, its claims `x' == x && x' ↦ _` (ADR 0191): it leaves the table as it
+// was and keeps no part of it, so what the program owned it owns still, and a live
+// buffer there is a read, as at a pure observer. The theorem is the frame rule's: the
+// post holds x ↦ v, so no result and no state of the host's holds a part of x, and
+// ADR 0069's premises (pure, every result a scalar) are one way to have it.
+func (p Prim) givesBack(i int) bool {
+	return i < len(p.Names) && p.Unwritten[p.Names[i]] && p.Back[p.Names[i]] && !PlantGivenBackConsumed
+}
+
+// PlantGivenBackConsumed takes a live buffer given to a call that gives it back as
+// handed on, as before: a buffer is then written to a file once
+// (TestACallThatGivesATableBackReadsIt).
+var PlantGivenBackConsumed bool
 
 // PlantObserverFault takes ι's observer away: a second ι of one live buffer is
 // then refused as a use after the buffer was handed on.

@@ -1,0 +1,12 @@
+use win/print
+use windows/processenv
+use windows/fileapi
+
+export fn main() {
+    out = processenv.GetStdHandle(4294967285)
+    var b := array { 104, 105, 10 }
+    ignore(fileapi.WriteFile(out, b))
+    b[1] := 111
+    ignore(fileapi.WriteFile(out, b))
+    print.print_int(b[1])
+}

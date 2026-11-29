@@ -143,7 +143,7 @@ program needs, a linear extension of what is stated over what.
 | 2 | ~~ADR 0192, `ordered`: a visitor's calls are its answer~~ done ([ordered](../gauntlet/results/ordered-2026-11-29.md)) | counting the windows refused |
 | 3 | ~~ADR 0190 items 2 and 3: the zero, the bytes~~ done ([absent](../gauntlet/results/absent-2026-11-29.md)) | `WalkDir`, `NewEncoding` not writable |
 | 4 | ~~ADR 0194, `__chkstk`~~ done ([sigmart](../gauntlet/results/sigmart-2026-11-29.md)) | a program with a large frame does not link |
-| 5 | `kept`, `&f`, two segments of one buffer; TinyRetroPad's modules | a program half written |
+| 5 | `kept`, `&f`, ~~two segments of one buffer~~ done ([segments](../gauntlet/results/segments-2026-11-29.md)); TinyRetroPad's modules | a program half written |
 | 6 | the browser's layers, `kept` there, the counter (ADR 0193) | a primary target with no program |
 | 7 | T1b, `x'` in a program's `ensure` | ReadAt's contract a clamp on two targets |
 | 8 | ADR 0189 items 1–6: tables past the word, LLVM's widths | `prefix_sums` refused |

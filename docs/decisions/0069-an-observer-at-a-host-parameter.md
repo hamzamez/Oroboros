@@ -4,6 +4,8 @@ Date: 2026-10-21
 Status: Accepted (hamza, 2026-10-21: "go ahead with 1–3", borrow-research.md §8 revised). Extends
 [ADR 0020](0020-uniqueness-on-parameters.md)'s read-borrow from `b[i]` to a host call. Leaves ADR 0052
 (and G5–G7), ADR 0058 and host-buffers.md's write-borrow and consume exactly as they were.
+**The impure observer of its "Why not" built** 2026-11-29 ([segments](../../gauntlet/results/segments-2026-11-29.md)), where ADR 0191's claims `x' == x && x' ↦ _` say
+the call gives the table back: the triple {x ↦ v} f {x ↦ v}, of which a pure call with scalar results is one case.
 
 ## Context
 

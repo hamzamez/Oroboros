@@ -69,6 +69,20 @@ module windows/winuser {
     // BOOL GetClientRect(_In_ HWND hWnd, _Out_ LPRECT lpRect): the window's
     // client area, a RECT the host fills, a result (ADR 0131).
     fn GetClientRect(w ∈ windef.HWND) (rc ∈ windef.RECT, r ∈ minwindef.BOOL) { host expr call GetClientRect(w, &rc) stdcall lib "user32" }
+    // typedef struct tagPAINTSTRUCT { HDC hdc; BOOL fErase; RECT rcPaint; BOOL
+    // fRestore; BOOL fIncUpdate; BYTE rgbReserved[32]; }: the reserved bytes are an
+    // inline array (ADR 0136 item 3), data BeginPaint writes and EndPaint reads.
+    set PAINTSTRUCT = record {
+        hdc ∈ Option(windef.HDC), fErase ∈ minwindef.BOOL, rcPaint ∈ windef.RECT,
+        fRestore ∈ minwindef.BOOL, fIncUpdate ∈ minwindef.BOOL, rgbReserved ∈ Array(0..255)
+    }
+    repr PAINTSTRUCT c(hdc, fErase, rcPaint, fRestore, fIncUpdate, rgbReserved[32])
+    // BeginPaint(w, &ps): the paint, a result, and its device context, none on
+    // failure; EndPaint(w, &ps) ends it, the struct its const address (ADR 0130, 0131).
+    fn BeginPaint(w ∈ windef.HWND) (ps ∈ PAINTSTRUCT, r ∈ Option(windef.HDC)) {
+        host expr call BeginPaint(w, &ps) stdcall lib "user32" niche NULL
+    }
+    fn EndPaint(w ∈ windef.HWND, ps ∈ PAINTSTRUCT) (r ∈ minwindef.BOOL) { host expr call EndPaint(w, &ps) stdcall lib "user32" }
     // BOOL PtInRect(_In_ CONST RECT *lprc, _In_ POINT pt): the rectangle by
     // its address, ref(rc) (ADR 0130), the point BY VALUE (ADR 0129), its
     // eight bytes an i64 on x86-64 and on i686's stack.

@@ -7,6 +7,7 @@ module windows/windef {
 
     set HWND = host "HWND__*"           // DECLARE_HANDLE(HWND), struct HWND__ * (ADR 0146)
     set HDC = host "HDC__*"             // DECLARE_HANDLE(HDC)
+    set HFONT = host "HFONT__*"         // DECLARE_HANDLE(HFONT)
     set HMENU = host "HMENU__*"         // DECLARE_HANDLE(HMENU)
     set HBRUSH = host "HBRUSH__*"       // DECLARE_HANDLE(HBRUSH)
     set HICON = host "HICON__*"         // DECLARE_HANDLE(HICON)

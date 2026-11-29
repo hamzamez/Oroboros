@@ -1,0 +1,18 @@
+use win/print
+use windows/fileapi
+
+// n is how far the text in t goes: to its first zero, or to its end.
+fn length(t) { loop i = 0 { i >= len(t) -> i; t[i] == 0 -> i; else -> again(i + 1) } }
+
+export fn main() {
+    (found, search) = fileapi.FindFirstFileA("C:/Windows/System32/kernel32.d*")
+    case search {
+        'none -> { print.print_int(0 - 1); 0 }
+        'some(s) -> {
+            print.print_int(len(found.cFileName))
+            print.print_int(length(found.cFileName))
+            ignore(fileapi.FindClose(s))
+            0
+        }
+    }
+}

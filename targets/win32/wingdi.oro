@@ -4,6 +4,34 @@
 module windows/wingdi {
     use windows/minwindef
     use windows/windef
+    use windows/winnt
+
+    // typedef struct tagLOGFONTA { LONG lfHeight; LONG lfWidth; LONG lfEscapement;
+    // LONG lfOrientation; LONG lfWeight; BYTE lfItalic; BYTE lfUnderline; BYTE
+    // lfStrikeOut; BYTE lfCharSet; BYTE lfOutPrecision; BYTE lfClipPrecision; BYTE
+    // lfQuality; BYTE lfPitchAndFamily; CHAR lfFaceName[LF_FACESIZE]; }: the face's
+    // name an inline array of 32 (ADR 0136 item 3), a C string.
+    set LOGFONTA = record {
+        lfHeight ∈ winnt.LONG, lfWidth ∈ winnt.LONG, lfEscapement ∈ winnt.LONG, lfOrientation ∈ winnt.LONG,
+        lfWeight ∈ winnt.LONG, lfItalic ∈ minwindef.BYTE, lfUnderline ∈ minwindef.BYTE, lfStrikeOut ∈ minwindef.BYTE,
+        lfCharSet ∈ minwindef.BYTE, lfOutPrecision ∈ minwindef.BYTE, lfClipPrecision ∈ minwindef.BYTE,
+        lfQuality ∈ minwindef.BYTE, lfPitchAndFamily ∈ minwindef.BYTE, lfFaceName ∈ Array(0..255)
+    }
+    repr LOGFONTA c(lfHeight, lfWidth, lfEscapement, lfOrientation, lfWeight, lfItalic, lfUnderline, lfStrikeOut,
+        lfCharSet, lfOutPrecision, lfClipPrecision, lfQuality, lfPitchAndFamily, lfFaceName[32])
+    // CreateFontIndirectA(&lf): the font a LOGFONTA names, none where GDI has none.
+    fn CreateFontIndirectA(lf ∈ LOGFONTA) (r ∈ Option(windef.HFONT)) {
+        host expr call CreateFontIndirectA(&lf) stdcall lib "gdi32" niche NULL
+    }
+    // int GetObjectA(HANDLE h, int c, LPVOID pv), the family: an object's
+    // description into pv, c bytes of it (none, and the size needed, at NULL).
+    fn GetObjectA(h ∈ winnt.HANDLE, c ∈ minwindef.INT, pv ∈ ptr) (r ∈ minwindef.INT) { host expr call GetObjectA stdcall lib "gdi32" }
+    // GetObjectA of a font, its LOGFONTA (ADR 0141): the size is the struct's, 60 on
+    // both triples, and the answer the bytes written, 0 on failure.
+    fn GetObjectA_LOGFONTA(h ∈ windef.HFONT) (lf ∈ LOGFONTA, n ∈ minwindef.INT) {
+        host expr call GetObjectA(h, 60, &lf) stdcall lib "gdi32"
+    }
+    fn DeleteObject(h ∈ windef.HFONT) (r ∈ minwindef.BOOL) { host expr call DeleteObject stdcall lib "gdi32" }
 
     fn DeleteDC(d ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call DeleteDC stdcall lib "gdi32" }
     fn GetDeviceCaps(d ∈ Option(windef.HDC), i ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call GetDeviceCaps stdcall lib "gdi32" }

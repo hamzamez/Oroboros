@@ -1438,7 +1438,8 @@ func isBufferSet(e Expr) bool {
 // and packing the C definition's (llvm.md §6b). A field is the record's label,
 // "l", or a field the declaration determines (Theorem F, ADR 0128 item 12),
 // `l ∈ S = size`, `= 0` or `= len(m)`, read (det "l" S "size"|"0"|"len" "m"):
-// not data, so not in the record. The packing is `pack(p)`, or a function of
+// not data, so not in the record; or a label with C's declarator, `l[N]`, an
+// inline array (ADR 0136 item 3), read (arr "l" N). The packing is `pack(p)`, or a function of
 // the data model, `pack(ILP32 : 1)` (commdlg.h's `#if !defined(_WIN64)`),
 // written "ILP32:1".
 func (p *parser) cLayout() (*Term, error) {
@@ -1457,7 +1458,15 @@ func (p *parser) cLayout() (*Term, error) {
 			return nil, p.errorf("a C layout lists its fields in the C definition's order, not %s", t)
 		}
 		l := Unspell(t.text)
-		if !p.accept("∈") {
+		if p.accept("[") {
+			n := p.next()
+			k, ok := new(big.Int).SetString(n.text, 10)
+			if n.kind != tInt || !ok || !k.IsInt64() || k.Sign() <= 0 || !p.accept("]") {
+				p.close()
+				return nil, p.errorf("an inline array is `l[N]`, N its C declarator's length (ADR 0136 item 3)")
+			}
+			kids = append(kids, app(Name("arr"), Str(l), Int(k.Int64())))
+		} else if !p.accept("∈") {
 			kids = append(kids, Str(l))
 		} else {
 			set, err := p.exprAt(pCmp + 1)

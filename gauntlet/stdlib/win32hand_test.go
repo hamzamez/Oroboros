@@ -88,7 +88,8 @@ func TestWin32DeclarationsAreTheirPrototypes(t *testing.T) {
 		// a segment variant is derived from its declaration, which is checked
 		// against the prototype in its place (ADR 0132), as a lending variant is
 		// (emit/lend.go)
-		if p.CSym != "" && modules[moduleOfName(n)] && !strings.HasSuffix(n, "#seg") && p.LendOf == "" {
+		if p.CSym != "" && modules[moduleOfName(n)] && !strings.HasSuffix(n, "#seg") && p.LendOf == "" &&
+			!isMember(p) { // a member is checked below, in its family's header or in another
 			names = append(names, n)
 		}
 		// A FAMILY'S MEMBER (ADR 0084's P5, ADR 0141): its C arguments against

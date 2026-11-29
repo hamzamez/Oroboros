@@ -11,4 +11,20 @@ module windows/minwinbase {
         wHour ∈ minwindef.WORD, wMinute ∈ minwindef.WORD, wSecond ∈ minwindef.WORD, wMilliseconds ∈ minwindef.WORD
     }
     repr SYSTEMTIME c(wYear, wMonth, wDayOfWeek, wDay, wHour, wMinute, wSecond, wMilliseconds)
+
+    // typedef struct _WIN32_FIND_DATAA { DWORD dwFileAttributes; FILETIME
+    // ftCreationTime; FILETIME ftLastAccessTime; FILETIME ftLastWriteTime; DWORD
+    // nFileSizeHigh; DWORD nFileSizeLow; DWORD dwReserved0; DWORD dwReserved1;
+    // CHAR cFileName[MAX_PATH]; CHAR cAlternateFileName[14]; }: the two names are
+    // inline arrays (ADR 0136 item 3), tables of their declarators' lengths, each
+    // a C string.
+    set WIN32_FIND_DATAA = record {
+        dwFileAttributes ∈ minwindef.DWORD,
+        ftCreationTime ∈ minwindef.FILETIME, ftLastAccessTime ∈ minwindef.FILETIME, ftLastWriteTime ∈ minwindef.FILETIME,
+        nFileSizeHigh ∈ minwindef.DWORD, nFileSizeLow ∈ minwindef.DWORD,
+        dwReserved0 ∈ minwindef.DWORD, dwReserved1 ∈ minwindef.DWORD,
+        cFileName ∈ Array(0..255), cAlternateFileName ∈ Array(0..255)
+    }
+    repr WIN32_FIND_DATAA c(dwFileAttributes, ftCreationTime, ftLastAccessTime, ftLastWriteTime, nFileSizeHigh,
+        nFileSizeLow, dwReserved0, dwReserved1, cFileName[260], cAlternateFileName[14])
 }

@@ -7,8 +7,9 @@ walls (assessment-2026-11-18 §4), extends [ADR 0128](0128-a-record-is-built-who
 layout and [ADR 0131](0131-an-out-parameter-is-a-result.md)'s C notation to it. **Item 1 built**
 (2026-11-24, [tablefield](../../gauntlet/results/tablefield-2026-11-24.md)); **item 4 built** by
 [ADR 0164](0164-an-option-at-a-pointer-field-is-a-niche-at-null.md) (2026-11-24,
-[optfield](../../gauntlet/results/optfield-2026-11-24.md)), a handle's Option with it; items 2–3 with
-TinyRetroPad's modules (plan item 2).
+[optfield](../../gauntlet/results/optfield-2026-11-24.md)), a handle's Option with it; **item 3 built**
+(2026-11-29, [inlinearray](../../gauntlet/results/inlinearray-2026-11-29.md)); item 2 with TinyRetroPad's modules
+(plan item 2).
 
 ## Context
 

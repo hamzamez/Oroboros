@@ -902,7 +902,14 @@ type InStruct struct {
 	// its record set.
 	LeafTypes []string
 	Rec       string
+	// Fixed is an inline array leaf's length (ADR 0136 item 3), by its index.
+	Fixed map[int]int64
 }
+
+// PlantInStructLengthUnclaimed passes an inline array's table with no claim on
+// its length: one shorter than its declarator is read past its end
+// (TestAnInlineArraysLengthIsClaimed).
+var PlantInStructLengthUnclaimed bool
 
 // inStructArgs replaces each `_In_` struct argument that is a record value by
 // (#ref "C" leaves…), the reference to a fresh copy of its encoding, its leaves
@@ -967,6 +974,23 @@ func (e *Env) inStructArgs(op *Term, args []*Term, fuel *int) (*Term, bool, erro
 					ns := e.freshNames(2, leaves[j])
 					k := 0
 					leaves[j] = optionSectionTerm(leaves[j], lf.ty, lf.path, func() string { k++; return ns[k-1] })
+				}
+			}
+			// AN INLINE ARRAY IS A TABLE OF ITS DECLARATOR'S LENGTH (ADR 0136 item
+			// 3): claimed, since the printer reads that many bytes of it
+			for j, lf := range recordLeaves("", in.Rec, nil) {
+				if n := in.Fixed[j]; n > 0 && j < len(leaves) && !PlantInStructLengthUnclaimed {
+					x := e.freshNames(1, leaves[j])[0]
+					if leaves[j].Kind == KName {
+						x = leaves[j].Name
+					}
+					claim := &Term{Kind: KApp, Kids: []*Term{Name(RequireWhereName), Str(strings.Join(lf.path, ".")),
+						App(Name("="), App(Name("len"), Name(x)), Int(n)), Name(x)}}
+					if leaves[j].Kind == KName {
+						leaves[j] = claim
+					} else {
+						leaves[j] = App(Fn([]string{x}, claim), leaves[j])
+					}
 				}
 			}
 			// A CALLBACK'S LEAF IS A FUNCTION OF OURS (ADR 0133): the λ there,

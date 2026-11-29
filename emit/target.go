@@ -906,6 +906,12 @@ func (tg *Target) cellForms() {
 						for _, k := range lay.Lens {
 							lens = append(lens, core.LenClaim{Param: i, Leaf: k.Of, Set: k.Set})
 						}
+						// an inline array's length is its declarator's (ADR 0136 item 3)
+						for j, lf := range lay.Leaves {
+							if lf.Inline > 0 {
+								lens = append(lens, core.LenClaim{Param: i, Leaf: j, Set: core.FixedLen(lf.Inline)})
+							}
+						}
 					}
 					tg.optionPrims(rec)
 				} else if e := core.CellElem(p.Args[i]); e != "" {
@@ -4170,6 +4176,15 @@ func declareModule(frag *Target, f *core.Term, prefix, path string) error {
 					l.Fields = append(l.Fields, k.Str)
 					continue
 				}
+				// (arr "l" N): an inline array, N elements in the struct itself
+				if formWord(k) == "arr" && len(k.Kids) == 3 && k.Kids[1].Kind == core.KStr && k.Kids[2].Kind == core.KInt {
+					if l.Inline == nil {
+						l.Inline = map[string]int64{}
+					}
+					l.Fields = append(l.Fields, k.Kids[1].Str)
+					l.Inline[k.Kids[1].Str] = k.Kids[2].Int
+					continue
+				}
 				// (det "l" S "kind" "arg"): a field the declaration determines
 				if k.Kind != core.KApp || len(k.Kids) != 5 || k.Kids[1].Kind != core.KStr {
 					return fmt.Errorf("%s: a determined field is `l ∈ S = size | 0 | len(m)`, got %s", path, k)
@@ -4262,7 +4277,18 @@ func (tg *Target) Env(p *core.Program) (*core.Env, error) {
 				if e.InStructs == nil {
 					e.InStructs = map[string][]core.InStruct{}
 				}
-				e.InStructs[n] = append(e.InStructs[n], core.InStruct{Index: i, CType: k, LeafTypes: core.RecordLeafTypes(rec), Rec: rec})
+				in := core.InStruct{Index: i, CType: k, LeafTypes: core.RecordLeafTypes(rec), Rec: rec}
+				if lay, err := tg.Layout(k); err == nil {
+					for j, lf := range lay.Leaves {
+						if lf.Inline > 0 {
+							if in.Fixed == nil {
+								in.Fixed = map[int]int64{}
+							}
+							in.Fixed[j] = lf.Inline
+						}
+					}
+				}
+				e.InStructs[n] = append(e.InStructs[n], in)
 			}
 		}
 	}

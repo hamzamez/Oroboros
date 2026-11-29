@@ -95,6 +95,13 @@ func (p *printer) structCell(s *ir.Stmt) bool {
 			for j, lf := range lay.Leaves {
 				v := p.val(s.Args[j])
 				vals[j] = v
+				if lf.Inline > 0 {
+					// an inline array: the copy's bytes into the struct itself
+					if !PlantInlineUnwritten {
+						p.bytes(v, 8, c, lf.Offset, lf.Inline)
+					}
+					continue
+				}
 				if lf.Elems {
 					// a table field (ADR 0136 item 1): the bytes of its copy, after
 					// its length (llvm.md §4)
@@ -179,6 +186,11 @@ func (p *printer) structCell(s *ir.Stmt) bool {
 				p.line("%%v%d = getelementptr inbounds i8, ptr %s, i64 -8", s.Res[0], r)
 				return true
 			}
+			if lf.Inline > 0 && !PlantInlineUnread {
+				// the host wrote the struct's own bytes: into the copy, whose
+				// length is the declarator's
+				p.bytes(from, lf.Offset, p.val(ref.Args[j]), 8, lf.Inline)
+			}
 			p.line("%%v%d = getelementptr i8, ptr %s, i64 0", s.Res[0], p.val(ref.Args[j]))
 			return true
 		}
@@ -198,6 +210,28 @@ func (p *printer) structCell(s *ir.Stmt) bool {
 		return true
 	}
 	return false
+}
+
+// PlantInlineUnwritten leaves an inline array's bytes out of the struct the host
+// reads, and PlantInlineUnread leaves what the host wrote out of the table read
+// back (TestAnInlineArrayIsTheStructsOwn).
+var PlantInlineUnwritten, PlantInlineUnread bool
+
+// bytes copies n bytes from a + ao to b + bo, words first: a struct's inline
+// array is a constant number of them, and nothing links a memcpy (llvm.md §2).
+func (p *printer) bytes(a string, ao int64, b string, bo, n int64) {
+	for i := int64(0); i < n; {
+		w := int64(8)
+		for w > n-i {
+			w /= 2
+		}
+		f, v, t := "%"+p.fresh("c"), "%"+p.fresh("c"), "%"+p.fresh("c")
+		p.line("%s = getelementptr i8, ptr %s, i64 %d", f, a, ao+i)
+		p.line("%s = load i%d, ptr %s, align 1", v, 8*w, f)
+		p.line("%s = getelementptr i8, ptr %s, i64 %d", t, b, bo+i)
+		p.line("store i%d %s, ptr %s, align 1", 8*w, v, t)
+		i += w
+	}
 }
 
 // structRef is the statement that made a struct cell's reference v, or nil.

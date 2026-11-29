@@ -568,7 +568,15 @@ some(p), r ∘ s = id because NULL is no value's encoding, written as one varian
 primitives carry it: `#cstr-bytes`, `#null:K` and `#null?:K`, the LLVM layer's `null` and `is_null`
 typed at the kind.
 
-Not yet (ADR 0128 item 13, ADR 0136 items 2–3): a nested record by pointer, an inline array, and a
+**An inline array** (ADR 0136 item 3), `cFileName[260]` in the layout (read `(arr "cFileName" 260)`) over a record's `cFileName ∈
+Array(0..255)`, is 260 bytes of the struct itself, aligned 1. The field is a fresh copy of the table, as a table
+field's is, and its length is the declarator's: claimed, len(t) ∈ {260}, at a cell the program writes
+(core/outcell.go) and at an `_In_` struct (core/record.go), since the printer copies that many bytes into the struct
+before the call, and out of it into the copy where the leaf is read. An `out` struct with one is a reference to the
+set's zero, its arrays `alloc(table(N, 0))`, where any other `out` struct is a zeroed region alone. So the table read
+back is N long by the copy's own term. Nothing links a memcpy (§2): the bytes go as words, the rest by halves.
+
+Not yet (ADR 0128 item 13, ADR 0136 item 2): a nested record by pointer, an inline array of anything but bytes, and a
 struct returned by value (one entry point, structval-2026-09-12).
 
 ## 6c. A callback: a function of ours at C's convention (ADR 0133)

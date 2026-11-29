@@ -22,4 +22,9 @@ module windows/minwindef {
     set HGLOBAL = winnt.HANDLE     // typedef HANDLE HGLOBAL
     set HINSTANCE = host "HINSTANCE__*" // DECLARE_HANDLE(HINSTANCE) (ADR 0146)
     set HMODULE = HINSTANCE        // typedef HINSTANCE HMODULE
+
+    // typedef struct _FILETIME { DWORD dwLowDateTime; DWORD dwHighDateTime; }: a
+    // count of 100 ns since 1601, its two halves.
+    set FILETIME = record { dwLowDateTime ∈ DWORD, dwHighDateTime ∈ DWORD }
+    repr FILETIME c(dwLowDateTime, dwHighDateTime)
 }

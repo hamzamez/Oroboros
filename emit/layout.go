@@ -122,6 +122,10 @@ type CLayout struct {
 	// 12), not data and so not in the record: by label, the C type's set and
 	// what it is, the layout's size, 0, or a sibling buffer's length.
 	Det map[string]Determined
+	// Inline are the inline arrays, by label their declarator's length: N
+	// elements in the struct itself, where a table field's region is elsewhere
+	// and the struct holds its pointer (ADR 0136 item 3).
+	Inline map[string]int64
 }
 
 // Determined is a field the declaration determines: its set, and Kind "size",
@@ -143,6 +147,10 @@ type LeafLayout struct {
 	// Elems is a table field (ADR 0136 item 1): a pointer to the bytes of the
 	// table's copy, t + 8, and read back as that copy, the pointer − 8.
 	Elems bool
+	// Inline is an inline array's length N (ADR 0136 item 3), 0 for any other
+	// leaf: the bytes of the table's copy lie at Offset in the struct itself,
+	// written into it before the call and read back into the copy after.
+	Inline int64
 }
 
 // LenLeaf is a determined length, `= len(m)` (ADR 0136 item 1): at Offset, of
@@ -214,7 +222,7 @@ func (tg *Target) Layout(name string) (StructLayout, error) {
 				continue
 			}
 			at[fl.label] = len(leaves)
-			leaves = append(leaves, LeafLayout{Offset: base + fl.off, LL: fl.ll, Trunc: fl.trunc, Signed: fl.signed, CStr: fl.cstr, Elems: fl.elems})
+			leaves = append(leaves, LeafLayout{Offset: base + fl.off, LL: fl.ll, Trunc: fl.trunc, Signed: fl.signed, CStr: fl.cstr, Elems: fl.elems, Inline: fl.inline})
 		}
 		for _, fl := range f.fields {
 			switch fl.det {
@@ -236,6 +244,7 @@ type foldedField struct {
 	sub              *folded
 	det              string // a determined field's kind, "" for a record's
 	cstr, elems      bool
+	inline           int64
 	label, lenOf     string // the field's label, and a determined length's table
 	lenSet           string // a determined length's C type
 }
@@ -249,6 +258,11 @@ type folded struct {
 // PlantNaturalLayout ignores a layout's packing: richedit's pack(4) structs on
 // x86_64 are laid out naturally, FORMATRANGE 8-aligned where it is 4.
 var PlantNaturalLayout bool
+
+// PlantInlineAsPointer lays an inline array out as a table field's pointer: the
+// host then writes the array's bytes over the fields after it, and past the
+// struct's end (TestAnInlineArrayIsTheStructsOwn).
+var PlantInlineAsPointer bool
 
 // fold is the layout of the C type k, a qualified name with a layout. A
 // field's type is read off the set's definition as written, so a field whose
@@ -343,6 +357,15 @@ func (tg *Target) fold(k string) (folded, error) {
 				return folded{}, err
 			}
 			fl.size, fl.align = sz, sz
+			// AN INLINE ARRAY IS A TABLE FIELD OF ITS LENGTH, laid out in the
+			// struct: N bytes, aligned as its element (ADR 0136 item 3)
+			if n, in := lay.Inline[l]; in && !PlantInlineAsPointer {
+				if cross != "elems" {
+					return folded{}, fmt.Errorf("%s's field %s[%d] ∈ %s: an inline array is a table of bytes "+
+						"(ADR 0136 item 3)", k, core.Spell(l), n, core.ShowSet(u))
+				}
+				fl.ll, fl.inline, fl.size, fl.align = "i8", n, n, 1
+			}
 		}
 		a := fl.align
 		if pack > 0 && int64(pack) < a {

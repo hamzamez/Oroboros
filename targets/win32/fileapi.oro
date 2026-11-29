@@ -8,6 +8,7 @@
 //   fileapi.WriteFile(h, b, lo, n, out minwindef.DWORD)
 module windows/fileapi {
     use windows/minwindef
+    use windows/minwinbase
     use windows/winnt
 
     // CreateFileA(path, access, share, security, disposition, flags, template)
@@ -44,6 +45,18 @@ module windows/fileapi {
     fn ReadFile(h ∈ winnt.HANDLE, s ∈ Array(0..255) linear) (got ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(s) <= 2^32-1 ensure got <= len(s) {
         host expr call ReadFile(h, s, len(s), &got, NULL) stdcall lib "kernel32"
     }
+
+    // FINDS a file by name, `*` and `?` in its last part: the first one's data, a
+    // result the function writes, and a search handle, INVALID_HANDLE_VALUE where
+    // none is. FindNextFileA's data is the next one's, and its BOOL 0 at the end
+    // (ERROR_NO_MORE_FILES); FindClose ends the search.
+    fn FindFirstFileA(p ∈ String) (d ∈ minwinbase.WIN32_FIND_DATAA, r ∈ Option(winnt.HANDLE)) where nulfree(p) {
+        host expr call FindFirstFileA(p, &d) stdcall lib "kernel32" niche -1
+    }
+    fn FindNextFileA(h ∈ winnt.HANDLE) (d ∈ minwinbase.WIN32_FIND_DATAA, r ∈ minwindef.BOOL) {
+        host expr call FindNextFileA(h, &d) stdcall lib "kernel32"
+    }
+    fn FindClose(h ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call FindClose stdcall lib "kernel32" }
 
     // GetFileSizeEx(h, &size): the size, a result the host writes through its
     // LARGE_INTEGER* (ADR 0131), and a BOOL.

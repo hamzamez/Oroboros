@@ -73,6 +73,49 @@ type LenClaim struct {
 	Set         string
 }
 
+// FixedLen is the set an inline array's length is claimed in, {n} (ADR 0136
+// item 3), and fixedLen reads it back.
+func FixedLen(n int64) string { return fmt.Sprintf("int %d %d", n, n) }
+
+func fixedLen(set string) (int64, bool) {
+	lo, hi, ok := IntRange(set)
+	return lo, ok && lo == hi && lo > 0
+}
+
+// inlineAt reports whether the struct cell at argument i holds an inline array.
+func (d CellDecl) inlineAt(i int) bool {
+	for _, l := range d.Lens {
+		if _, fixed := fixedLen(l.Set); fixed && l.Param == i {
+			return true
+		}
+	}
+	return false
+}
+
+// zeroRef is `out T` of a struct with an inline array: a reference to T's zero,
+// its inline arrays tables of zeros the host's bytes are read back into, where
+// any other struct's is its zeroed region alone (#fresh).
+func (c *cellTr) zeroRef(d CellDecl, i int, st, rec string) *Term {
+	ref := []*Term{Name(RefName), Str(st)}
+	for j, lf := range recordLeaves("", rec, nil) {
+		n, fixed := fixedLen(d.lenAt(i, j))
+		switch {
+		case fixed:
+			k := c.fresh()
+			ref = append(ref, App(Name("alloc"), App(Name("table"), Int(n), Fn([]string{k}, Int(0)))))
+		case strings.HasPrefix(lf.ty, "int"):
+			ref = append(ref, Int(0))
+		case OptionElem(lf.ty) == "string":
+			ref = append(ref, App(Name(NullName("ptr"))))
+		case OptionElem(lf.ty) != "":
+			ref = append(ref, App(Name(NullName(OptionElem(lf.ty)))))
+		default:
+			ref = append(ref, Name(AnyName))
+		}
+	}
+	return &Term{Kind: KApp, Kids: ref}
+}
+
 // CellDeclTerm is the form a target hands the loader, (cells ARITY LIST i…).
 func CellDeclTerm(d CellDecl) *Term {
 	kids := []*Term{Name("cells"), Int(int64(d.Arity)), Int(int64(d.List))}
@@ -245,7 +288,11 @@ func (c *cellTr) translateCall(call *Term, d CellDecl, k *Term, inLoop bool, car
 			if st != "" {
 				ty = st // the declaration's struct: its layout, whatever name `out` used
 			}
-			kids = append(kids, App(Name(FreshName), Str(ty)))
+			if _, rec := d.structAt(i); st != "" && d.inlineAt(i) {
+				kids = append(kids, c.zeroRef(d, i, st, rec))
+			} else {
+				kids = append(kids, App(Name(FreshName), Str(ty)))
+			}
 			outAt = append(outAt, i)
 		default:
 			return nil, fmt.Errorf("%s: argument %d of %s is a cell the host writes, and takes a cell in "+

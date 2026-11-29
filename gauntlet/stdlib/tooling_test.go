@@ -423,10 +423,11 @@ var published = map[string][]string{
 		// pointer to a handle is no word's cell, which no C call passes
 		// MENUITEMINFOA declared (tablefield-2026-11-24), SHFILEOPSTRUCTA
 		// (cstrings-2026-11-24), SHELLEXECUTEINFOA (optfield-2026-11-24): one
-		// more by each
-		"callable, structs the target declares: 4416 35.7%",
+		// more by each; FILETIME, WIN32_FIND_DATAA, PAINTSTRUCT and LOGFONTA
+		// (inlinearray-2026-11-29): 22 more together
+		"callable, structs the target declares: 4438 35.9%",
 		"callable, every struct the SDK defines: 5771 46.6%",
-		"CALLABLE AND IT LINKS, today's model: 3785 30.6% of the flat API",
+		"CALLABLE AND IT LINKS, today's model: 3807 30.8% of the flat API",
 	},
 	"jvm": { // surveys-2026-09-10, corrected by tooling-2026-09-11
 		"4508 public types",

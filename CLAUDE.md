@@ -359,7 +359,7 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
    PickSaveFile in J~~ done (ADR 0165, [trpdialogs](gauntlet/results/trpdialogs-2026-11-24.md)):
    `examples/trp/dialogs.oro`, each dialog a function into 1 + Path, a cancel keeping the name
    TinyRetroPad's clears; a definition may take a sum, an entry point not; then a nested record
-   by pointer `&f`, an inline array `f[N]`; and **the memory model's decided parts**
+   by pointer `&f`; ~~an inline array `f[N]`~~ done ([inlinearray](gauntlet/results/inlinearray-2026-11-29.md)); and **the memory model's decided parts**
    ([views-finish-research.md](docs/views-finish-research.md)):
    - ~~P3, a handle a host type~~ done ([handle](gauntlet/results/handle-2026-11-20.md), ADR 0146):
      `set HWND = host "HWND__*"`, `==` within a kind, a failed call's handle the declaration's
@@ -879,7 +879,7 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   program refused counts the entry points decided before its refusal (the logic midpoint on JavaScript counted since midpoint-2026-11-21, its 2⁶² held exactly). Both
   counts are pinned by `cmd/check`.
 - **Host APIs** (surveys, declarable / usable): Go 87.8% / 60.5%, the JVM 81.4% / 60.9%, Win32 91.2%
-  declarable and 30.6% callable and linkable by today's model, 35.7% callable, 46.6% if every struct were
+  declarable and 30.8% callable and linkable by today's model, 35.9% callable, 46.6% if every struct were
   declared (12,377 entry points, survey-2026-11-19, a function pointer counted since callbacks-2026-11-20,
   a record under any of its typedef names since callbacks-written-2026-11-20, a handle a kind of its own
   since handle-2026-11-20 (an _Out_ pointer to one is no word's cell),
@@ -893,7 +893,7 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   `io/fs`, `os`, `bufio`, `time`, `regexp`, `html`, `sort`, `text/tabwriter`, `net/url`, `mime`,
   the five compressors, `log`, `os/exec`, `os/user`; **partial and checked**: `fmt`, `errors`, `encoding/json`'s byte
   level. A package variable and a constant are checked against Go's manifest
-  (golib-tables, golib-time); 1,644 of the coverage tool's 1,983 names in 52 packages, 82.9%; Win32 by header, 81 declarations in 18
+  (golib-tables, golib-time); 1,644 of the coverage tool's 1,983 names in 52 packages, 82.9%; Win32 by header, 114 declarations in 18
   headers checked against their prototypes, 8 exempt (ADR 0126, `TestWin32DeclarationsAreTheirPrototypes`,
   2026-11-24). The portable `os` (`lib/os.oro`) runs
   on Go, JavaScript and Java with one output.

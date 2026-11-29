@@ -5272,3 +5272,23 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `gauntlet/differential/cases/big-subdiv.oro windows`
 - emitted text changed — `gauntlet/differential/cases/limb-subdiv.oro windows`
 - emitted text changed — `gauntlet/differential/cases/render.oro windows`
+
+## 2026-11-29 — on a571fbc3, with uncommitted changes
+
+**Reason:** a result bound and then read is substituted at its readers, where it copied what follows, and a stable test is decided in its arms (sumbind-2026-11-29): cmp, roundtrip, lines, ledger and pe, none longer; one copied operation of lines fewer, 14,574 of 14,626
+
+924 runs: 639 emitted, 285 refused; 14574 of 14626 integer operations bounded, 1936 of 2239 loops proven. compiler pass, differential pass, tooling pass.
+
+11 change(s):
+
+- emitted text changed — `examples/io/cmp.oro go`
+- emitted text changed — `examples/io/roundtrip.oro go`
+- emitted text changed — `examples/io/roundtrip.oro java`
+- emitted text changed — `examples/io/roundtrip.oro js`
+- emitted text changed — `examples/lines/lines.oro go`
+- compiler output changed — `examples/lines/lines.oro go`
+- emitted text changed — `examples/num/ledger.oro go`
+- emitted text changed — `examples/num/ledger.oro java`
+- emitted text changed — `examples/num/ledger.oro js`
+- emitted text changed — `examples/num/ledger.oro windows`
+- emitted text changed — `examples/pe/pe.oro go`

@@ -2,7 +2,7 @@
 
 package core
 
-// 117 planted faults, registered so that a memo can key on the active ones.
+// 121 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	RegisterPlants("core", map[string]any{
 		"PlantAliasRaw":                   &PlantAliasRaw,
@@ -37,6 +37,7 @@ func init() {
 		"PlantClaimAliasUnresolved":       &PlantClaimAliasUnresolved,
 		"PlantClaimCounted":               &PlantClaimCounted,
 		"PlantClaimEndsDropped":           &PlantClaimEndsDropped,
+		"PlantClaimEqualityStuck":         &PlantClaimEqualityStuck,
 		"PlantClaimHidesRecord":           &PlantClaimHidesRecord,
 		"PlantConstEndOpaque":             &PlantConstEndOpaque,
 		"PlantConstFieldReadBack":         &PlantConstFieldReadBack,
@@ -71,6 +72,7 @@ func init() {
 		"PlantLambdaClaimDropped":         &PlantLambdaClaimDropped,
 		"PlantLanguageBinder":             &PlantLanguageBinder,
 		"PlantLetLambdaCellUnchecked":     &PlantLetLambdaCellUnchecked,
+		"PlantLetTupleWhole":              &PlantLetTupleWhole,
 		"PlantLiteralsDefinable":          &PlantLiteralsDefinable,
 		"PlantLocalSelfMention":           &PlantLocalSelfMention,
 		"PlantMapReadOpaque":              &PlantMapReadOpaque,
@@ -113,7 +115,9 @@ func init() {
 		"PlantTableFieldUncopied":         &PlantTableFieldUncopied,
 		"PlantTableLengthUnclaimed":       &PlantTableLengthUnclaimed,
 		"PlantTableOfTablesStuck":         &PlantTableOfTablesStuck,
+		"PlantTagTreeBound":               &PlantTagTreeBound,
 		"PlantTelescopeRefused":           &PlantTelescopeRefused,
+		"PlantTestForgotten":              &PlantTestForgotten,
 		"PlantTopClaimRefused":            &PlantTopClaimRefused,
 		"PlantTryCommaReversed":           &PlantTryCommaReversed,
 		"PlantTypingClaimDropped":         &PlantTypingClaimDropped,

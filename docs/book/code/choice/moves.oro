@@ -7,3 +7,5 @@ export fn used_once(c) { v = if c { 1 } else { 2 }; f(v) }
 export fn used_twice(c) { v = if c { 1 } else { 2 }; h(v, v) }
 
 export fn same_test_twice(c) { if c { if c { f(1) } else { g(1) } } else { g(2) } }
+
+export fn same_comparison_twice(n) { if n < 3 { if n < 3 { f(1) } else { g(1) } } else { g(2) } }

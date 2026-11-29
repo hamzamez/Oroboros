@@ -3574,7 +3574,7 @@ func normalizeStep(t *Term, e *Env, fuel *int) (*Term, error) {
 					}
 					na = v
 				}
-				if duplicable(na) || e.duplicableTable(na) {
+				if duplicable(na) || e.duplicableTable(na) || e.tagTree(na) {
 					subs[i] = na
 					continue
 				}
@@ -3655,6 +3655,14 @@ func normalizeStep(t *Term, e *Env, fuel *int) (*Term, error) {
 				// n = 0 is η FOR THE TERMINAL OBJECT: r = () for every r : 1,
 				// so a binding of a unit, `ignore`'s value under `seq`, is
 				// taken apart into no components (spec/errors.md §7.3).
+				// a sum of atoms is its uses, and one at the end of a host
+				// call's continuation is bound there (sumatoms.go)
+				if t, ok := e.tailSum(bound[i].val, Fn([]string{bound[i].name}, body)); ok {
+					if body, err = normalize(t, e, fuel); err != nil {
+						return nil, err
+					}
+					continue
+				}
 				if n, ok := e.tupleTails(bound[i].val, false); ok && n != 1 {
 					cs := e.freshNames(n, body, bound[i].val)
 					comps := []*Term{Name(TupleBinder)}
@@ -3948,6 +3956,10 @@ func normalizeStep(t *Term, e *Env, fuel *int) (*Term, error) {
 		// where `(case o none true (some e) false)` and a discard that fails
 		// the same way on both arms reduce to exactly these (oskinds-2026-10-06).
 		if cond != nil && len(out) == 4 {
+			var err error
+			if out[2], out[3], err = e.given(cond, out[2], out[3], fuel); err != nil {
+				return nil, err
+			}
 			a, b := out[2], out[3]
 			if a.Kind == KBool && b.Kind == KBool && a.IsTrue() && !b.IsTrue() {
 				return cond, nil
@@ -4697,12 +4709,46 @@ func isResidualLet(op *Term, args []*Term, e *Env) bool {
 
 // reduceLet is a residual let's whole rule: β when its value is duplicable
 // (see normalize), and otherwise the generic application's.
+// PlantLetTupleWhole leaves a residual let's tuple whole
+// (TestTwoEtaEqualCellsAreOne).
+var PlantLetTupleWhole bool
+
+// eliminated says the binder depth levels up, a let's one, stands in operator
+// position in t: an eliminator stuck on it. One only stored waits for the
+// reader of what it is stored in.
+func eliminated(t *Term, depth int) bool {
+	if t.Kind == KFn {
+		return eliminated(t.Kids[0], depth+1)
+	}
+	if t.Kind == KApp && len(t.Kids) > 1 && t.Kids[0].Kind == KBound && t.Kids[0].Depth == depth && t.Kids[0].Index == 0 {
+		return true
+	}
+	for _, k := range t.Kids {
+		if eliminated(k, depth) {
+			return true
+		}
+	}
+	return false
+}
+
+// tupleApart is (λx. b) v, v a value of n-tuples: v taken apart into its
+// components, x their tuple.
+func (e *Env) tupleApart(v *Term, n int, lam *Term) *Term {
+	cs := e.freshNames(n, lam, v)
+	comps := []*Term{Name(TupleBinder)}
+	for _, c := range cs {
+		comps = append(comps, Name(c))
+	}
+	tup := Fn([]string{TupleBinder}, &Term{Kind: KApp, Kids: comps})
+	return App(v, Fn(cs, lam.OpenWith([]*Term{tup})))
+}
+
 func (e *Env) reduceLet(op *Term, args []*Term, fuel *int) (*Term, error) {
 	v, err := normalize(args[0], e, fuel)
 	if err != nil {
 		return nil, err
 	}
-	if duplicable(v) && !IsRequire(v) && !IsRequireWhere(v) {
+	if (duplicable(v) || e.tagTree(v)) && !IsRequire(v) && !IsRequireWhere(v) {
 		return normalize(args[1].OpenWith([]*Term{v}), e, fuel)
 	}
 	// A RECORD'S LET IS THE LETS OF ITS COMPONENTS (ADR 0128): the currying
@@ -4780,6 +4826,28 @@ func (e *Env) reduceLet(op *Term, args []*Term, fuel *int) (*Term, error) {
 	if b := k.Closed(); !PlantKeepDeadLet && !IsRequire(v) && !IsRequireWhere(v) &&
 		e.pureTerm(v, map[string]bool{}) && boundOccurrences(b, 0, 0) == 0 {
 		return k.OpenWith([]*Term{v}), nil
+	}
+	// η FOR PRODUCTS, AT A RESIDUAL LET AS AT β, and where nothing substitutes the
+	// value. One whose every tail is an n-tuple is held by no variable. Under a
+	// mark, the mark is moved out, (let x = (#reqw c v) in b) = (#reqw c (let x = v
+	// in b)). Read once in the body's normal form it is substituted, β's recount,
+	// so a conditional there is the reader's own; otherwise, where an eliminator is
+	// stuck on it, it is taken apart where it is bound. A let whose value stood under a claimed call's mark was left a
+	// tuple in a variable: a cell `fn p(e) { q(e) }` did not lower where `p = q`
+	// did (sumbind-2026-11-29).
+	if n, ok := e.tupleTails(v, false); ok && n != 1 && eliminated(k.Closed(), 0) && !PlantLetTupleWhole {
+		if IsRequireWhere(v) {
+			in, ms := peelWheres(v)
+			inner, err := normalize(App(op, in, k), e, fuel)
+			if err != nil {
+				return nil, err
+			}
+			return wrapWheres(inner, ms), nil
+		}
+		if !IsRequire(v) && e.pureTerm(v, map[string]bool{}) && e.workOccurrences(k.Closed(), 0, 0, []bool{false}) <= 1 {
+			return normalize(k.OpenWith([]*Term{v}), e, fuel)
+		}
+		return normalize(e.tupleApart(v, n, k), e, fuel)
 	}
 	// THE RIGHT UNIT LAW, m >>= return = m: `(let v (fn (x) x))` is v,
 	// whatever v's effects, since they run once, in place, either way.
@@ -6382,6 +6450,11 @@ func foldClosedComparison(op string, a, b *Term) (*Term, bool) {
 	return nil, false
 }
 
+// PlantClaimEqualityStuck leaves an equality of products in a mark's condition
+// unreduced, as before: a correct program is refused
+// (TestAClaimsEqualityIsComponentwise).
+var PlantClaimEqualityStuck bool
+
 // needsReduction reports a where-mark's condition holding an obligation of
 // its own, or the length of a table that is no name, which normalization
 // folds.
@@ -6405,6 +6478,16 @@ func needsReduction(t *Term) bool {
 	if t.Kind == KApp && len(t.Kids) == 2 && t.Kids[0].Kind == KName && t.Kids[0].Name == "len" &&
 		t.Kids[1].Kind == KApp {
 		return true
+	}
+	// AN EQUALITY WITH A PRODUCT ON A SIDE is Δ's rule, componentwise (ADR 0186): a
+	// claim's copy made while a record was a name meets its components where the
+	// record is taken apart (claimeq-2026-11-29)
+	if t.Kind == KApp && len(t.Kids) == 3 && t.Kids[0].Kind == KName && t.Kids[0].Name == "=" && !PlantClaimEqualityStuck {
+		for _, k := range t.Kids[1:] {
+			if _, rec := isRecValue(k); rec || k.Kind == KFn && len(k.Params) == 1 && IsTupleBinder(k.Params[0]) {
+				return true
+			}
+		}
 	}
 	for _, k := range t.Kids {
 		if needsReduction(k) {

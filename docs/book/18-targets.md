@@ -533,7 +533,7 @@ export fn comma(s ∈ go.bytestring) (Int) {
 
 <!-- gen go docs/book/code/hosts/no-print.oro -->
 ```
-gen: hosts-comma: fn(r) { #_ = { #nl3 = io.print_line(decimal(r)); r }; r == 44 } calls io.print_line, an effect, and its host does not promise the order or the number of its calls (`go/strings`.RunePred is not `ordered`): the effect's history would be the host's, which may differ between releases (Theorem D, ADR 0143). Make the λ pure, or pass it to a host whose declaration is `ordered`
+gen: hosts-comma: fn(r) { #_ = { #nl6 = io.print_line(decimal(r)); r }; r == 44 } calls io.print_line, an effect, and its host does not promise the order or the number of its calls (`go/strings`.RunePred is not `ordered`): the effect's history would be the host's, which may differ between releases (Theorem D, ADR 0143). Make the λ pure, or pass it to a host whose declaration is `ordered`
 ```
 
 The print is shown as chapter 6 shows a statement, a binding nobody reads, `#_`, and as the

@@ -1,0 +1,1 @@
+export fn both(p, q) { p && (q || !p) }

@@ -60,9 +60,8 @@ provides go os/host {
     // asked for was 0 for a directory, whose read it then answered as a success,
     // delta-2026-11-28). It crosses the join point as a sum does, a tag and a slot
     // (ADR 0042), so the failing Open's tag is the literal false and nothing of a
-    // success follows it. n <= len(b) is the contract of os.ReadAt, which a
-    // definition's `ensure` cannot say of b' yet (ADR 0066 item 7), as windows'
-    // cell says it too.
+    // success follows it. n <= len(b) is File.ReadAt's own `ensure`, a fact where
+    // the term is inlined.
     fn ReadAt(path ∈ String, off ∈ 0..2^63-1, b ∈ Array(0..255) linear) (0..2^63-1 × result.Result((), error)) {
         (n, done, e) = loop once = 0 {
             else -> {
@@ -72,7 +71,7 @@ provides go os/host {
                         (n, r) = file.ReadAt(f, b, off)
                         ignore(file.Close(f))
                         e = case r { result.'ok(u) -> gio.EOF(); result.'err(x) -> x }
-                        (if n > len(b) { len(b) } else { n }, gerrors.Is(e, gio.EOF()), e)
+                        (n, gerrors.Is(e, gio.EOF()), e)
                     }
                 }
             }

@@ -471,7 +471,7 @@
 == examples/int/sum-range.oro windows refused
    gen: examples/int/sum-range.oro: in sum_range: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
-== examples/io/cmp.oro go emitted ac325eaf8e48d238015ae18375270db74a0b549e4ffa9a15e4607b1a1b5d1e15
+== examples/io/cmp.oro go emitted 5e9d512816d5317c992dd4dcab4337b55e85fb84c634de050a0c2835ffd311fa
    note: gen-main: 7 of 7 integer operations bounded; 4 of 4 loop(s) proven terminating
 == examples/io/cmp.oro js emitted 98ba1f8e22ee1db896b25c2b39730394884427e1eae09618ffee213d86acdc9d
    note: gen-main: 7 of 7 integer operations bounded; 4 of 4 loop(s) proven terminating
@@ -550,11 +550,11 @@
    note: os/host.readfile (kept): 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: os/host.Args (kept): 39 of 39 integer operations bounded; 5 of 5 loop(s) proven terminating
-== examples/io/roundtrip.oro go emitted 1a835813fcfb63048d6bcd7f0a4622d67f88df2e0538eb7db9821430708b7b7f
+== examples/io/roundtrip.oro go emitted 77d917b27447006f81f0eb39ff7fa65932d2d3000f1d8b113cd4381f4135e143
    note: gen-main: 6 of 6 integer operations bounded; 0 of 0 loop(s) proven terminating
-== examples/io/roundtrip.oro js emitted dafce334f4ffdf1c1f087a98635c2f8fa029fbf78e9f32ebca07453228c71bf3
+== examples/io/roundtrip.oro js emitted 80e04fbc8ecc28540998a907d452a5fe87fc9ddeb1a1d745af6d002b4df241ef
    note: gen-main: 6 of 6 integer operations bounded; 0 of 0 loop(s) proven terminating
-== examples/io/roundtrip.oro java emitted 40e1f8bf612a1796ba6a122df7f5df1ae5e596949e30bf478da108c9930e90d2
+== examples/io/roundtrip.oro java emitted 736a84d0af8933fe74e1dc8e58a848b141a1aaf23c85eaa88adc5a3092f6790b
    note: gen-main: 6 of 6 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/io/roundtrip.oro windows emitted cfbe277a8447279c71072e316b45d058d675799b68c06207a8fe85aa8f2a5da2
    note: os/host.argv is inlined: os/host.argv: 14 of 34 integer operation(s) cannot be proven to stay inside the word of target windows, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
@@ -661,8 +661,8 @@
 == examples/lines/ages.oro windows refused
    gen: examples/lines/ages.oro: in main: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
-== examples/lines/lines.oro go emitted 3fa5a721f0c081871d460e02355677645e3b4b83fa14c5a4f50b772e80a4cd8a
-   note: gen-main: 6 of 6 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/lines/lines.oro go emitted 9bda8185eff98498580f128473ab3530eea41cd72c8cd018d9bdeddf32e96897
+   note: gen-main: 5 of 5 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/lines/lines.oro js refused
    gen: examples/lines/lines.oro: in fail: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
@@ -1164,13 +1164,13 @@
    note: 2 definition(s) kept as functions, 0 inlined by their contracts
    note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: win/print.print-int (kept): 9 of 9 integer operations bounded; 5 of 5 loop(s) proven terminating
-== examples/num/ledger.oro go emitted d3ece5ed4a7b0b25ff99a4e44c7f250514ea064d87e24af7445d930b78e087ff
+== examples/num/ledger.oro go emitted 5b125cedde0e41d217e00e4372be6ef00e5cbfae9dcec321bbb8ebac0dfddeba
    note: gen-main: 268 of 268 integer operations bounded; 7 of 7 loop(s) proven terminating
-== examples/num/ledger.oro js emitted 73fb33968ccef22eeee8213b764b7d7c6b3a8b84726ebf40a3e47f878909ee5c
+== examples/num/ledger.oro js emitted 66f0ee74aa8fff7a49b3f72c3004a967cd19598f951e524ed77be125c95a5837
    note: gen-main: 268 of 268 integer operations bounded; 7 of 7 loop(s) proven terminating
-== examples/num/ledger.oro java emitted c5b8ccbdc7296dae967e1e1a1eee00baa1cf0b7dfa110f3987c0b7b5b93cd573
+== examples/num/ledger.oro java emitted bb1aed3254245c4712fdf1ecaeeacfba9c1f27f7a69812b29747a1b1c44a4f2a
    note: gen-main: 268 of 268 integer operations bounded; 7 of 7 loop(s) proven terminating
-== examples/num/ledger.oro windows emitted 130001559bc8ccebb775ce046835c94cd5dcc73358c1eac13d0ebce7831aea0a
+== examples/num/ledger.oro windows emitted 9a3ef7ed005a48f6067c050a7c770e6d2638ddbdfc4c166ecab6f216928f73ef
    note: os/host.argv is inlined: os/host.argv: 14 of 34 integer operation(s) cannot be proven to stay inside the word of target windows, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
    note: num.decimal is inlined: num.decimal: num.digits's parameter n, declared in 0..2^63-1, requires a / p <= 9223372036854775807 at a call, which does not follow
    note: gen-main: 250 of 250 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -1227,7 +1227,7 @@
 == examples/os/wc.oro windows refused
    gen: examples/os/wc.oro: in close: `go/os/File`.Close is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os/File` matched no file on the search path and this target provides no module go/os/File either, so every name from it is unbound. Check the path.
-== examples/pe/pe.oro go emitted 7720c73479f6453428939d91cf8c7634c1cbc58b6eef4ae77b15f27c657c7eb0
+== examples/pe/pe.oro go emitted 8e762d55b6c73a30d771d7c7410a384f419d979329a8c2952f90758ef4aaee70
    note: gen-main: 14 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 341 of 341 integer operations bounded; 20 of 20 loop(s) proven terminating
    note: gen-main: 44 division(s) became a shift or a mask

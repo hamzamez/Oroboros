@@ -60,57 +60,53 @@ func GenMain() int {
 				}
 				v71h, v72 := strconv.ParseInt(v60, 10, 64)
 				v71 := int(v71h)
-				v73 := (v72 == nil)
-				if v73 {
-					v79 := (v71 >= -100000000000)
-					v80 := (v79 && (v71 <= 100000000000))
-					var v86 int
-					if v80 {
-						v89 := (v36 + v71)
-						v86 = v89
-					} else {
-						v86 = v36
-					}
-					v93 := (v71 >= -100000000000)
-					v94 := (v93 && (v71 <= 100000000000))
-					var v100 int
-					if v94 {
-						v104 := (v37 + 1)
-						v100 = v104
-					} else {
-						v100 = v37
-					}
-					v36, v37 = v86, v100
-					continue
+				v77 := (v72 == nil)
+				v78 := (v77 && ((v71 >= -100000000000) && (v71 <= 100000000000)))
+				var v87 int
+				if v78 {
+					v90 := (v36 + v71)
+					v87 = v90
+				} else {
+					v87 = v36
 				}
+				v93 := (v72 == nil)
+				v94 := (v93 && ((v71 >= -100000000000) && (v71 <= 100000000000)))
+				var v103 int
+				if v94 {
+					v107 := (v37 + 1)
+					v103 = v107
+				} else {
+					v103 = v37
+				}
+				v36, v37 = v87, v103
 				continue
 			}
-			v107 := (v28.Err())
-			v108 := (v107 == nil)
-			if v108 {
+			v108 := (v28.Err())
+			v109 := (v108 == nil)
+			if v109 {
 				fmt.Fprintf(v30, "%d lines; column %d: %d values, sum ", v35, v10, v37)
 				fmt.Fprintln(v30, v36)
-				v116 := (v30.Flush())
-				v117 := (v116 == nil)
-				if v117 {
+				v117 := (v30.Flush())
+				v118 := (v117 == nil)
+				if v118 {
 					v34 = 0
 					break
 				}
-				v119 := (os.Stderr)
-				fmt.Fprintln(v119, "lines: cannot write standard output")
+				v120 := (os.Stderr)
+				fmt.Fprintln(v120, "lines: cannot write standard output")
 				v34 = 1
 				break
 			}
 			v30.Flush()
-			v126 := (os.Stderr)
-			fmt.Fprintln(v126, "lines: cannot read standard input")
+			v127 := (os.Stderr)
+			fmt.Fprintln(v127, "lines: cannot read standard input")
 			v34 = 1
 			break
 		}
 		v24 = v34
 	} else {
-		v132 := (os.Stderr)
-		fmt.Fprintln(v132, "usage: lines [COLUMN] < FILE    (COLUMN is 1 to 65536)")
+		v133 := (os.Stderr)
+		fmt.Fprintln(v133, "usage: lines [COLUMN] < FILE    (COLUMN is 1 to 65536)")
 		v24 = 1
 	}
 	os.Exit(v24)

@@ -62,197 +62,162 @@ func GenMain() int {
 				}
 				v53 := (io.EOF)
 				v54 := (errors.Is(v51, v53))
+				var v55 string
 				if v54 {
-					v56 := len(v42)
-					v57 := (v47 > v56)
-					var v58 int
-					if v57 {
-						v61 := len(v42)
-						v58 = v61
-					} else {
-						v58 = v47
-					}
-					v65 := (v58 % 10)
-					v66 := (48 + v65)
-					v67 := (string(rune(v66)))
-					v69 := (v67 + " ")
-					v72 := int(v42[0])
-					v74 := (v72 / 100)
-					v75 := (48 + v74)
-					v76 := (string(rune(v75)))
-					v77 := (v69 + v76)
-					v80 := int(v42[0])
-					v82 := (v80 / 10)
-					v84 := (v82 % 10)
-					v85 := (48 + v84)
-					v86 := (string(rune(v85)))
-					v87 := (v77 + v86)
-					v90 := int(v42[0])
-					v92 := (v90 % 10)
-					v93 := (48 + v92)
-					v94 := (string(rune(v93)))
-					v95 := (v87 + v94)
-					fmt.Println(v95)
-					v98 := (v15 + ".missing")
-					_, v100 := os.ReadFile(v98)
-					v101 := (v100 == nil)
-					var v102 string
-					if v101 {
-						v102 = "found"
-					} else {
-						v104 := (os.IsNotExist(v100))
-						if v104 {
-							v102 = "not-found"
-						} else {
-							v106 := (os.IsExist(v100))
-							if v106 {
-								v102 = "exists"
-							} else {
-								v108 := (os.IsPermission(v100))
-								if v108 {
-									v102 = "permission"
-								} else {
-									v102 = "other"
-								}
-							}
-						}
-					}
-					fmt.Println(v102)
-					v41 = 0
+					v58 := (v47 % 10)
+					v59 := (48 + v58)
+					v60 := (string(rune(v59)))
+					v62 := (v60 + " ")
+					v65 := int(v42[0])
+					v67 := (v65 / 100)
+					v68 := (48 + v67)
+					v69 := (string(rune(v68)))
+					v70 := (v62 + v69)
+					v73 := int(v42[0])
+					v75 := (v73 / 10)
+					v77 := (v75 % 10)
+					v78 := (48 + v77)
+					v79 := (string(rune(v78)))
+					v80 := (v70 + v79)
+					v83 := int(v42[0])
+					v85 := (v83 % 10)
+					v86 := (48 + v85)
+					v87 := (string(rune(v86)))
+					v88 := (v80 + v87)
+					v55 = v88
 				} else {
-					v113 := (os.IsNotExist(v51))
-					var v114 string
-					if v113 {
-						v114 = "not-found"
+					v89 := (os.IsNotExist(v51))
+					if v89 {
+						v55 = "not-found"
 					} else {
-						v116 := (os.IsExist(v51))
-						if v116 {
-							v114 = "exists"
+						v91 := (os.IsExist(v51))
+						if v91 {
+							v55 = "exists"
 						} else {
-							v118 := (os.IsPermission(v51))
-							if v118 {
-								v114 = "permission"
+							v93 := (os.IsPermission(v51))
+							if v93 {
+								v55 = "permission"
 							} else {
-								v114 = "other"
+								v55 = "other"
 							}
 						}
 					}
-					fmt.Println(v114)
-					v123 := (v15 + ".missing")
-					_, v125 := os.ReadFile(v123)
-					v126 := (v125 == nil)
-					var v127 string
-					if v126 {
-						v127 = "found"
-					} else {
-						v129 := (os.IsNotExist(v125))
-						if v129 {
-							v127 = "not-found"
-						} else {
-							v131 := (os.IsExist(v125))
-							if v131 {
-								v127 = "exists"
-							} else {
-								v133 := (os.IsPermission(v125))
-								if v133 {
-									v127 = "permission"
-								} else {
-									v127 = "other"
-								}
-							}
-						}
-					}
-					fmt.Println(v127)
-					v41 = 0
 				}
+				fmt.Println(v55)
+				v98 := (v15 + ".missing")
+				_, v100 := os.ReadFile(v98)
+				v101 := (v100 == nil)
+				var v102 string
+				if v101 {
+					v102 = "found"
+				} else {
+					v104 := (os.IsNotExist(v100))
+					if v104 {
+						v102 = "not-found"
+					} else {
+						v106 := (os.IsExist(v100))
+						if v106 {
+							v102 = "exists"
+						} else {
+							v108 := (os.IsPermission(v100))
+							if v108 {
+								v102 = "permission"
+							} else {
+								v102 = "other"
+							}
+						}
+					}
+				}
+				fmt.Println(v102)
+				v41 = 0
 			} else {
-				v138 := (os.IsNotExist(v44))
-				var v139 string
-				if v138 {
-					v139 = "not-found"
+				v113 := (os.IsNotExist(v44))
+				var v114 string
+				if v113 {
+					v114 = "not-found"
 				} else {
-					v141 := (os.IsExist(v44))
-					if v141 {
-						v139 = "exists"
+					v116 := (os.IsExist(v44))
+					if v116 {
+						v114 = "exists"
 					} else {
-						v143 := (os.IsPermission(v44))
-						if v143 {
-							v139 = "permission"
+						v118 := (os.IsPermission(v44))
+						if v118 {
+							v114 = "permission"
 						} else {
-							v139 = "other"
+							v114 = "other"
 						}
 					}
 				}
-				fmt.Println(v139)
-				v148 := (v15 + ".missing")
-				_, v150 := os.ReadFile(v148)
-				v151 := (v150 == nil)
-				var v152 string
-				if v151 {
-					v152 = "found"
+				fmt.Println(v114)
+				v123 := (v15 + ".missing")
+				_, v125 := os.ReadFile(v123)
+				v126 := (v125 == nil)
+				var v127 string
+				if v126 {
+					v127 = "found"
 				} else {
-					v154 := (os.IsNotExist(v150))
-					if v154 {
-						v152 = "not-found"
+					v129 := (os.IsNotExist(v125))
+					if v129 {
+						v127 = "not-found"
 					} else {
-						v156 := (os.IsExist(v150))
-						if v156 {
-							v152 = "exists"
+						v131 := (os.IsExist(v125))
+						if v131 {
+							v127 = "exists"
 						} else {
-							v158 := (os.IsPermission(v150))
-							if v158 {
-								v152 = "permission"
+							v133 := (os.IsPermission(v125))
+							if v133 {
+								v127 = "permission"
 							} else {
-								v152 = "other"
+								v127 = "other"
 							}
 						}
 					}
 				}
-				fmt.Println(v152)
+				fmt.Println(v127)
 				v41 = 0
 			}
 			return v41
 		}
-		v164 := (os.IsNotExist(v28))
-		var v165 string
-		if v164 {
-			v165 = "not-found"
+		v139 := (os.IsNotExist(v28))
+		var v140 string
+		if v139 {
+			v140 = "not-found"
 		} else {
-			v167 := (os.IsExist(v28))
-			if v167 {
-				v165 = "exists"
+			v142 := (os.IsExist(v28))
+			if v142 {
+				v140 = "exists"
 			} else {
-				v169 := (os.IsPermission(v28))
-				if v169 {
-					v165 = "permission"
+				v144 := (os.IsPermission(v28))
+				if v144 {
+					v140 = "permission"
 				} else {
-					v165 = "other"
+					v140 = "other"
 				}
 			}
 		}
-		v172 := ("roundtrip: cannot read that file: " + v165)
-		fmt.Println(v172)
+		v147 := ("roundtrip: cannot read that file: " + v140)
+		fmt.Println(v147)
 		return 1
 	}
-	v176 := (os.IsNotExist(v25))
-	var v177 string
-	if v176 {
-		v177 = "not-found"
+	v151 := (os.IsNotExist(v25))
+	var v152 string
+	if v151 {
+		v152 = "not-found"
 	} else {
-		v179 := (os.IsExist(v25))
-		if v179 {
-			v177 = "exists"
+		v154 := (os.IsExist(v25))
+		if v154 {
+			v152 = "exists"
 		} else {
-			v181 := (os.IsPermission(v25))
-			if v181 {
-				v177 = "permission"
+			v156 := (os.IsPermission(v25))
+			if v156 {
+				v152 = "permission"
 			} else {
-				v177 = "other"
+				v152 = "other"
 			}
 		}
 	}
-	v184 := ("roundtrip: cannot write that file: " + v177)
-	fmt.Println(v184)
+	v159 := ("roundtrip: cannot write that file: " + v152)
+	fmt.Println(v159)
 	return 1
 }
 

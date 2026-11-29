@@ -200,14 +200,16 @@ expr` is an unchecked copy of either. Go's os cells are converted but one. In or
 - ~~**T1. `os.ReadAt` on Go**~~ **done** (2026-11-28, [delta](../gauntlet/results/delta-2026-11-28.md)): a
   term, and the template it replaces was a wrong answer (a directory read as an empty file). The reducer's
   question answered: δ reduced a definition at every occurrence, 2ⁿ in the depth of calls, and it is now
-  tabulated. Found with it, each its own step: **T1a**, η for products copies what follows a sum's binding
-  (a note, the product law measured); **T1b**, `x'` in a program's `ensure` (ADR 0066 item 7), its programs
+  tabulated. Found with it, each its own step: ~~**T1a**, η for products copies what follows a sum's binding~~ done
+  ([sumbind](../gauntlet/results/sumbind-2026-11-29.md): 2ᵏ, now linear, by three exact laws); **T1b**, `x'` in a program's `ensure` (ADR 0066 item 7), its programs
   ReadAt's two clamps; **T1c**, Shannon's expansion; **T1d**, the step limit's message;
-  **T1e**, a word at an unsigned argument with no conversion (W5), which the limit hid. T1a's program: four
+  ~~**T1e**, a word at an unsigned argument with no conversion (W5)~~ done
+  ([voidarg](../gauntlet/results/voidarg-2026-11-29.md)); T1a's program: four
   `os.ReadFile` cases in sequence on windows.
-- **T2. The two compiler findings beside it**: a cell `fn p(e) { q(e) }` does not lower where `p = q`
+- **T2. The two compiler findings beside it**, the first done (sumbind), the second an unbuilt form set
+  aside for hamza (set-aside-2026-11-28): a cell `fn p(e) { q(e) }` does not lower where `p = q`
   does; a segment lent inside a definition that lends a buffer and answers a product does not splice.
-- **T3. `io.print_line` and `io.print` on Go**, `fmt.Println` and `fmt.Print`, declared and checked in
+- **T3. `io.print_line` and `io.print` on Go** (built and taken out, set aside for hamza), `fmt.Println` and `fmt.Print`, declared and checked in
   targets/go/fmt.oro as variadics over `go.Value`, which the cells spell again.
 - **T4. `go.text`**, itself a template, the maximal-subpart repair: written in J as windows' is, measured
   first, so when the machine is quiet.

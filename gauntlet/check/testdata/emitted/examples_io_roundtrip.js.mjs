@@ -22,19 +22,12 @@ export function genMain() {
 			let v33;
 			let v36, v37;
 			try { const $oroF = fs.openSync(v10, "r"); try { let $oroN = 0; while ($oroN < v34.length) { const $oroK = fs.readSync($oroF, v34, $oroN, v34.length - $oroN, 3 + $oroN); if ($oroK === 0) break; $oroN += $oroK; } v36 = $oroN; } finally { fs.closeSync($oroF); } v37 = null; } catch (e) { v36 = 0; v37 = e; }
-			if ((v37 === null)) {
-				console.log((((((String.fromCodePoint((48 + (((v36 % 10) + 0))))) + " ") + (String.fromCodePoint((48 + ((Math.trunc(v34[0] / 100) + 0)))))) + (String.fromCodePoint((48 + (((((Math.trunc(v34[0] / 10) + 0)) % 10) + 0)))))) + (String.fromCodePoint((48 + (((v34[0] % 10) + 0)))))));
-				let v75, v76;
-				try { v75 = fs.readFileSync((v10 + ".missing")); v76 = null; } catch (e) { v75 = null; v76 = e; }
-				console.log(((v76 === null) ? "found" : (((v76.code === "ENOENT")) ? "not-found" : (((v76.code === "EEXIST")) ? "exists" : ((["EACCES", "EPERM"].includes(v76.code)) ? "permission" : "other")))));
-				v33 = 0;
-			} else {
-				console.log((((v37.code === "ENOENT")) ? "not-found" : (((v37.code === "EEXIST")) ? "exists" : ((["EACCES", "EPERM"].includes(v37.code)) ? "permission" : "other"))));
-				let v100, v101;
-				try { v100 = fs.readFileSync((v10 + ".missing")); v101 = null; } catch (e) { v100 = null; v101 = e; }
-				console.log(((v101 === null) ? "found" : (((v101.code === "ENOENT")) ? "not-found" : (((v101.code === "EEXIST")) ? "exists" : ((["EACCES", "EPERM"].includes(v101.code)) ? "permission" : "other")))));
-				v33 = 0;
-			}
+			const v39 = ((v37 === null) ? (((((String.fromCodePoint((48 + (((v36 % 10) + 0))))) + " ") + (String.fromCodePoint((48 + ((Math.trunc(v34[0] / 100) + 0)))))) + (String.fromCodePoint((48 + (((((Math.trunc(v34[0] / 10) + 0)) % 10) + 0)))))) + (String.fromCodePoint((48 + (((v34[0] % 10) + 0)))))) : (((v37.code === "ENOENT")) ? "not-found" : (((v37.code === "EEXIST")) ? "exists" : ((["EACCES", "EPERM"].includes(v37.code)) ? "permission" : "other"))));
+			console.log(v39);
+			let v83, v84;
+			try { v83 = fs.readFileSync((v10 + ".missing")); v84 = null; } catch (e) { v83 = null; v84 = e; }
+			console.log(((v84 === null) ? "found" : (((v84.code === "ENOENT")) ? "not-found" : (((v84.code === "EEXIST")) ? "exists" : ((["EACCES", "EPERM"].includes(v84.code)) ? "permission" : "other")))));
+			v33 = 0;
 			return v33;
 		}
 		console.log(("roundtrip: cannot read that file: " + (((v22.code === "ENOENT")) ? "not-found" : (((v22.code === "EEXIST")) ? "exists" : ((["EACCES", "EPERM"].includes(v22.code)) ? "permission" : "other")))));

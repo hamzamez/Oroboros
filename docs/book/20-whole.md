@@ -405,11 +405,11 @@ Chapter 11: a `case` answers for every tag.
 
 <!-- gen go docs/book/code/whole/no-end.oro -->
 ```
-gen: whole-main: #nl58[i] is an indexing, and i < len(#nl58) does not follow
+gen: whole-main: #nl67[i] is an indexing, and i < len(#nl67) does not follow
 ```
 
 Chapter 14. The loop runs while `i <= len(src)`, and at `i == len(src)` there is no byte.
-(`#nl58` is the compiler's own name for `src`, after the function was unfolded into `main`.
+(`#nl67` is the compiler's own name for `src`, after the function was unfolded into `main`.
 In a small example a message names your variable. In a whole program it sometimes names its
 own, which is a wart.)
 

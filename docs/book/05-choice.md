@@ -253,17 +253,31 @@ fn or(p, q) { if p { true } else { q } }
 
 fn not(p) { if p { false } else { true } }
 
-export fn written_out(p, q) { and(p, or(q, not(p))) }
+export fn written_out(p, q, r) { and(p, or(q, not(r))) }
 
-export fn built_in(p, q) { p && (q || !p) }
+export fn built_in(p, q, r) { p && (q || !r) }
 ```
 
 <!-- oro tutorial docs/book/code/choice/connectives.oro -->
 ```go
 written_out =
-fn(p, q) { p && (q || !p) }
+fn(p, q, r) { p && (q || !r) }
 built_in =
-fn(p, q) { p && (q || !p) }
+fn(p, q, r) { p && (q || !r) }
+```
+
+A `Bool` that has been tested is known where the test has decided it: inside `p`'s arm `p` is true,
+so `q || !p` is `q` there.
+
+<!-- file docs/book/code/choice/decided.oro -->
+```go
+export fn both(p, q) { p && (q || !p) }
+```
+
+<!-- oro tutorial docs/book/code/choice/decided.oro -->
+```go
+both =
+fn(p, q) { p && q }
 ```
 
 The functions can take the connectives' own names because `&&`, `||` and `!` are not those names:
@@ -792,6 +806,8 @@ export fn used_once(c) { v = if c { 1 } else { 2 }; f(v) }
 export fn used_twice(c) { v = if c { 1 } else { 2 }; h(v, v) }
 
 export fn same_test_twice(c) { if c { if c { f(1) } else { g(1) } } else { g(2) } }
+
+export fn same_comparison_twice(n) { if n < 3 { if n < 3 { f(1) } else { g(1) } } else { g(2) } }
 ```
 
 <!-- oro tutorial docs/book/code/choice/moves.oro -->
@@ -805,7 +821,9 @@ fn(c) { f(if c { 1 } else { 2 }) }
 used_twice =
 fn(c) { v = if c { 1 } else { 2 }; h(v, v) }
 same_test_twice =
-fn(c) { if c { if c { f(1) } else { g(1) } } else { g(2) } }
+fn(c) { if c { f(1) } else { g(2) } }
+same_comparison_twice =
+fn(n) { if n < 3 { if n < 3 { f(1) } else { g(1) } } else { g(2) } }
 ```
 
 - **Applying a choice is choosing between applications.** `(if c { f } else { g })(7)` became
@@ -815,10 +833,12 @@ fn(c) { if c { if c { f(1) } else { g(1) } } else { g(2) } }
 - A choice whose condition is a choice is one choice on both conditions.
 - A choice bound to a name follows §2.11: used once, it goes where it is used; used twice, it is
   made once.
-- `same_test_twice` tests `c` again inside a branch where `c` is already known to be true, and
-  the inner test stayed. The reducer computes; it does not carry facts from a condition into its
-  branches. The analysis that proves things does (§5.6), and a host's compiler will remove the
-  second test, but it is still better not to write it.
+- `same_test_twice` tests `c` again inside a branch where `c` is already known to be true, and the
+  inner test is decided: this is §5.5's `p && (q || !p)`, for any two branches. It holds for a
+  `Bool` with a name. A comparison written twice, `same_comparison_twice`, is tested twice: the
+  reducer decides the variable, and does not carry a comparison's answer into its branches. The
+  analysis that proves things does (§5.6), and a host's compiler will remove the second test, but
+  it is still better not to write it.
 
 ## 5.11 A choice made at compile time
 

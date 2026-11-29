@@ -11,6 +11,7 @@
 //            into a buffer sized by the bound; a prefix and the error off D's
 //            domain; Strict refusing a non-canonical last group
 //   base32   the same over 5-bit digits, Std and Hex
+//   new      an alphabet of the program's own, a literal's and a rule's
 //   ascii85  'z' for a zero group, both counts of a decode
 use go
 use go/unicode/utf16
@@ -75,6 +76,12 @@ export fn main() {
     b32_laws(b32.StdEncoding())
     b32_laws(b32.HexEncoding())
     b32_laws(e32.WithPadding(b32.StdEncoding(), b32.NoPadding))
+    // an alphabet of the program's own, bcrypt's and Crockford's, and one a rule
+    // makes: D ∘ E = id on each, as on the standard ones
+    b64_laws(b64.NewEncoding("./ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"))
+    b32_laws(b32.NewEncoding("0123456789ABCDEFGHJKMNPQRSTVWXYZ"))
+    rule = alloc(array { 64 + k : k ∈ 0..63 })
+    b64_laws(b64.NewEncoding(go.string_of_bytes(rule)))
     zeros = array { 0, 0, 0, 0, 1, 2 }
     enc = {
         var b := array { 0 : _ ∈ 0..a85.MaxEncodedLen(len(zeros)) - 1 }

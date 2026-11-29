@@ -465,6 +465,22 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 				if len(s.Args) == 1 && len(s.Sub) == 1 && len(s.Sub[0].Params) > 0 {
 					eq(s.Sub[0].Params[len(s.Sub[0].Params)-1], s.Args[0])
 				}
+				// A λ'S RESULT FLOWS INTO ITS CLAIM'S, as a function's into its
+				// signature's: a yield of the zero, an Option's absent point
+				// (ADR 0190 item 2), has no other type
+				if d, c, ok := tg.CallbackDecl(strings.TrimPrefix(s.Type, core.CallbackPrefix)); ok && len(s.Sub) == 1 && !PlantClaimResultUndemanded {
+					for _, y := range exitsOf(s.Sub[0], TYield) {
+						if c.Lent && len(y) > 0 {
+							y = y[1:]
+						}
+						if t := emit.UnlentResult(d.Result); len(y) == 1 && t != "" && t != core.UnitType {
+							demands = append(demands, struct {
+								v  V
+								ty string
+							}{y[0], t})
+						}
+					}
+				}
 			case OIndex:
 				u.unify(node[s.Res[0]], elem(s.Args[0]))
 				is(s.Args[1], "int")
@@ -836,6 +852,10 @@ func buffers(tg *emit.Target, f *Func) []bool {
 	}
 	return b
 }
+
+// PlantClaimResultUndemanded leaves a λ's result undemanded, as before: a 'none
+// a callback answers is the integer 0 (TestACallbacksOptionIsItsHostsPoint).
+var PlantClaimResultUndemanded bool
 
 // Planted faults for TestATableNothingStoresIsTyped: the declared result read
 // as no demand, and a zero-filled element left open.

@@ -357,6 +357,13 @@ func encodingReference() []string {
 		b32(base32.StdEncoding)
 		b32(base32.HexEncoding)
 		b32(base32.StdEncoding.WithPadding(base32.NoPadding))
+		b64(base64.NewEncoding("./ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"))
+		b32(base32.NewEncoding("0123456789ABCDEFGHJKMNPQRSTVWXYZ"))
+		rule := make([]byte, 64)
+		for k := range rule {
+			rule[k] = byte(64 + k)
+		}
+		b64(base64.NewEncoding(string(rule)))
 		zeros := []byte{0, 0, 0, 0, 1, 2}
 		enc := make([]byte, ascii85.MaxEncodedLen(len(zeros)))
 		n := ascii85.Encode(enc, zeros)
@@ -1358,6 +1365,54 @@ func fsReference() []string {
 				p(string(all), i.Size())
 			}
 			h.Close()
+		}
+		walk := func(root, skip string, most int) {
+			n := 0
+			err := fs.WalkDir(f, root, func(path string, d fs.DirEntry, err error) error {
+				if err != nil {
+					if d != nil {
+						p("unread", path)
+					} else {
+						p("no root", path, os.IsNotExist(err))
+					}
+					return err
+				}
+				p(path, d.Name(), d.IsDir())
+				if path == skip {
+					return fs.SkipDir
+				}
+				if n++; n > most {
+					return fs.SkipAll
+				}
+				return nil
+			})
+			if err == nil {
+				p(n, "walked")
+			} else {
+				p(n, "stopped")
+			}
+		}
+		walk(".", "", 100)
+		walk(".", "a/b", 100)
+		walk(".", "a/m.go", 100)
+		walk(".", "", 2)
+		walk("nowhere", "", 100)
+		for _, root := range []string{dir, filepath.Join(dir, "nowhere")} {
+			n, dirs := 0, 0
+			err := filepath.Walk(root, func(path string, i fs.FileInfo, err error) error {
+				if i == nil {
+					return err
+				}
+				if n++; i.IsDir() {
+					dirs++
+				}
+				return err
+			})
+			if err == nil {
+				p(n, dirs, "walked")
+			} else {
+				p(n, dirs, "stopped")
+			}
 		}
 		cp := filepath.Join(dir, "copy")
 		if err := os.CopyFS(cp, os.DirFS(filepath.Join(dir, "a"))); err == nil {

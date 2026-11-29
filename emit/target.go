@@ -451,6 +451,12 @@ type Target struct {
 	// value space, `(repr error (niche (host expr "%s == nil")))`: the
 	// template tests for the absent point (spec/errors.md §4.1).
 	Niches map[string]string
+	// retracted is each raw call's declaration (retract.go), for its lending
+	// variant's definition
+	retracted map[string]retracted
+	// laws are the equations the declarations state of the host's conversions
+	// (hostlaw.go)
+	laws hostLaws
 	// LibDirs are the library directories this target was loaded with, where
 	// a retraction finds the variant a declaration names (retract.go).
 	LibDirs []string
@@ -691,12 +697,15 @@ func (tg *Target) finish(wrap func(error) error) error {
 		return wrap(err)
 	}
 	tg.whereBounds()
+	tg.readLaws()
 	if err := tg.hostPrims(); err != nil {
 		return wrap(err)
 	}
 	// A BUFFER WRITTEN IN A λ UNDER AN ORDERED HOST (lend.go): each such
 	// operation's lending variant, before its cell, borrow and callback forms
-	tg.lendVariants()
+	if err := tg.lendVariants(); err != nil {
+		return wrap(err)
+	}
 	tg.variadicForms()
 	tg.cellForms()
 	// AN OPTION LEAF'S PRIMITIVES, for every struct laid out, a cell's and an
@@ -4131,12 +4140,21 @@ func declareModule(frag *Target, f *core.Term, prefix, path string) error {
 				if b.Kind != core.KApp || len(b.Kids) != 2 || b.Kids[0].Kind != core.KName {
 					return fmt.Errorf("%s: %s's binder %s is `x ∈ S`", path, q, b)
 				}
+				// an applied set is one, Option(E) (ADR 0190 item 2); a set the
+				// reader does not know was the empty string, an unknown type,
+				// which every λ has
+				ty := core.TypeTerm(b.Kids[1])
+				if PlantClaimSetUnread {
+					ty = core.TypeName(b.Kids[1])
+				} else if ty == "" {
+					return fmt.Errorf("%s: in %s, %s is no set a claim can state", path, q, core.ShowTerm(b.Kids[1]))
+				}
 				if i == len(bs)-1 {
-					c.Result = core.TypeName(b.Kids[1])
+					c.Result = ty
 					break
 				}
 				c.Params = append(c.Params, b.Kids[0].Name)
-				c.Types = append(c.Types, core.TypeName(b.Kids[1]))
+				c.Types = append(c.Types, ty)
 			}
 			if frag.Callbacks == nil {
 				frag.Callbacks = map[string]CallbackSig{}
@@ -4148,6 +4166,18 @@ func declareModule(frag *Target, f *core.Term, prefix, path string) error {
 				frag.Aliases = map[string]string{}
 			}
 			frag.Aliases[q] = CallbackPrefix + q
+		case "repr":
+			// `repr T niche host expr "…"`: the absent point of the module's own
+			// host type T (spec/errors.md §4.1), by T's qualified name
+			if len(inner.Kids) != 3 || formWord(inner.Kids[2]) != "niche" || inner.Kids[1].Kind != core.KName {
+				return fmt.Errorf("%s: in a module, `repr T niche host expr \"…\"`, got %s", path, inner)
+			}
+			q := *inner
+			q.Kids = append([]*core.Term(nil), inner.Kids...)
+			q.Kids[1] = core.Name(qualify(mod, inner.Kids[1].Name))
+			if err := parseRepr(&q, frag, path); err != nil {
+				return err
+			}
 		case "c-layout":
 			// `repr NAME c(l…) pack(p)`: NAME's layout at a C boundary (llvm.md §6b)
 			if len(inner.Kids) < 4 || inner.Kids[1].Kind != core.KName || inner.Kids[2].Kind != core.KStr {

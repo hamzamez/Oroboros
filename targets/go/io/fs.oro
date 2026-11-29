@@ -48,9 +48,16 @@
 // Type | Perm is the mode without its other bits. FORMATFILEINFO and
 // FORMATDIRENTRY render as `ls -l` would.
 //
-// WHAT IS NOT DECLARED, named rather than hidden: FileInfo.Sys (any); WalkDir,
-// whose callback returns a host error the program must construct (filepath's
-// reason); the FS interfaces' methods for a program-made FS (the host calls
+// WALKDIR IS A TRAVERSAL (golib-2026-11-28's method): the tree's nodes in
+// lexical order, each given to f, a visitor whose calls are its answer (ADR
+// 0192), `ordered` by its own sentence. A visit is (path, d, err): a node d with
+// err none, a directory d with the error that listing it met, its second visit,
+// or the root with d none and the error its Stat met. f answers none to go on,
+// SkipDir to leave the directory (path itself if d is one, else its parent),
+// SkipAll to stop, any other error to stop with it. Each is an Option at the
+// host's nil (ADR 0190 item 2): f̂ = s ∘ f ∘ r.
+//
+// WHAT IS NOT DECLARED, named rather than hidden: FileInfo.Sys (any); the FS interfaces' methods for a program-made FS (the host calls
 // the program's Open: cause B); the mode constants, which os.oro declares as
 // integers; File and its kin.
 module go/io/fs {
@@ -61,6 +68,12 @@ module go/io/fs {
     set PathError = host "*fs.PathError"
     set File = host "fs.File"
     use result
+    repr DirEntry niche host expr "%s == nil"
+    repr FileInfo niche host expr "%s == nil"
+    set WalkDirFunc = fn(path ∈ bytestring, d ∈ Option(DirEntry), err ∈ Option(error)) (r ∈ Option(error)) ordered
+    fn WalkDir(fsys ∈ FS, root ∈ bytestring, f ∈ WalkDirFunc) (result.result((), error)) {
+        host expr "fs.WalkDir(${fsys}, ${root}, ${f})" import "io/fs"
+    }
     // The mode's bits, each 2^k, held as integers of [0, 2^32) (os.oro's).
     ModeDir ∈ set { 2147483648 } = host "uint32(fs.ModeDir)" import "io/fs"
     ModeAppend ∈ set { 1073741824 } = host "uint32(fs.ModeAppend)" import "io/fs"

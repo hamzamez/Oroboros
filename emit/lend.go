@@ -36,13 +36,14 @@ const LentType = "buffer any"
 // parameter whose claim promises an order (ADR 0143: `ordered`, or a count of
 // at most one), and its claim Q#lend. It runs before borrowForms and
 // callbackForms, which hand the loader the variant's borrow and its callback.
-func (tg *Target) lendVariants() {
+func (tg *Target) lendVariants() error {
 	if PlantNoLendVariant {
-		return
+		return nil
 	}
 	var names []string
 	for n, p := range tg.Prims {
-		if strings.Contains(n, "#") {
+		// a raw call has its declaration's variant, over it (lendRetracted)
+		if strings.Contains(n, "#") && (tg.retracted[n].shape == nil || PlantNoRetractedLend) {
 			continue
 		}
 		k := 0
@@ -105,8 +106,16 @@ func (tg *Target) lendVariants() {
 		v.Pure = false // it writes the buffer it is lent
 		tg.SetPrim(v.Name, v)
 		tg.Names = append(tg.Names, v.Name)
+		if err := tg.lendRetracted(v, at); err != nil {
+			return err
+		}
 	}
+	return nil
 }
+
+// PlantNoRetractedLend derives no variant over a raw call: a λ given to WalkDir
+// may then write no buffer (TestALentBufferThroughARetraction).
+var PlantNoRetractedLend bool
 
 // UnlentResult is a lending claim's own result, its first component, the lent
 // buffer, taken off: the unit where the claim's result was the buffer alone,

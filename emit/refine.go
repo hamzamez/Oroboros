@@ -36,6 +36,8 @@ type refiner struct {
 	// letDefs are the pure definitions of let-bound names, x ≐ e, for the
 	// logic's translation (ADR 0145)
 	letDefs map[string]*core.Term
+	// ruleDefs are the tables let-bound from a rule, alloc(table(n, f))
+	ruleDefs map[string]*core.Term
 
 	// storing is set while a store's domain is owed, so its refusal says
 	// store and not indexing (indexWhat).
@@ -1288,6 +1290,15 @@ func (r *refiner) let(args []*core.Term, f *facts) error {
 		}
 		r.letDefs[k.Params[0]] = val
 	}
+	// A TABLE STORED FROM A RULE is the rule's extension (ADR 0115), its storage
+	// the program's and its value a function of the index: read where a claim is
+	// evaluated (hostlaw.go), and by the closed rule alone
+	if isApp(val, "alloc", 1) && isApp(val.Kids[1], "table", 2) && val.Kids[1].Kids[2].Kind == core.KFn && r.pureTerm(val.Kids[1].Kids[2].Body()) {
+		if r.ruleDefs == nil {
+			r.ruleDefs = map[string]*core.Term{}
+		}
+		r.ruleDefs[k.Params[0]] = val
+	}
 	r.assumeLength(inner, k.Params[0], val)
 	r.assumeCellValue(inner, k.Params[0], val)
 	// A CELL A λ WRITES, whose values are naturals (cellNat): its reads are
@@ -1814,6 +1825,21 @@ func (r *refiner) discharge(name string, p Prim, args []*core.Term, f *facts) (b
 		where = core.ProjectBound(where, sub)
 	}
 	want := core.Rename2(where, sub)
+	// THE HOST'S OWN LAWS (hostlaw.go), a claim over a string's bytes being one
+	// over a table, and A CLOSED FORMULA BY EVALUATION, its first false instance
+	// the refusal's reason, in the declaration's words
+	laws := func(t *core.Term) *core.Term { return r.lawful(moduleOf(spelled(name)), t, true) }
+	if r.tgt.laws.claims[name] {
+		want = r.lawful(moduleOf(spelled(name)), want, false)
+	}
+	if core.HasFormula(where) {
+		if v, ok, failing := core.EvaluateFormula(where, sub, r.tgt.Word, laws); ok {
+			if v || r.probe {
+				return v, nil
+			}
+			return false, fmt.Errorf("%s requires %s, which is false at this call", core.ShowName(spelled(name)), core.ShowTerm(failing))
+		}
+	}
 	// EVALUATION FIRST, the third route (refinements.md §3a): a goal closed
 	// over literals is decided by reducing it, `(= (% (len (array …)) 2) 0)`
 	// included, which the linear fragment cannot express.

@@ -1293,6 +1293,11 @@ func (c *cellTr) expandHigherIf(t *Term, picks func(*Term) bool) (*Term, bool) {
 	if !ok || d == nil || d.Kind != KFn || len(d.Params) != len(args) {
 		return nil, false
 	}
+	// a fallible declaration's definition over its raw call is the host's, and
+	// what lends to it is its own variant (emit/retract.go, lendRetracted)
+	if _, host := c.borrows[t.Kids[0].Name+LendSuffix]; host {
+		return nil, false
+	}
 	cellLam := false
 	for _, a := range args {
 		if a.Kind == KFn && picks(a) {

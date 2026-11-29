@@ -17,9 +17,13 @@
 // HexEncoding (0–9, A–V, "Extended Hex", which keeps the order of the bytes).
 // Their text is ASCII, so EncodeToString's result is our String.
 //
-// WHAT IS NOT DECLARED: NewEncoding, whose precondition (32 distinct bytes, none
-// '\r' or '\n') the language cannot state at a host's parameter. WithPadding is
-// declared at NoPadding alone, where it cannot panic.
+// NEWENCODING'S ALPHABET is an injection of the 32 digits into the bytes (distinct
+// bytes, none '\r', '\n' or the padding "="), stated on the string's bytes (ADR
+// 0190 item 3), so a literal alphabet is decided by evaluation and a wrong one
+// refused by the entries that are. It is narrowed to ASCII: with a byte past 127
+// EncodeToString's result would be no String.
+//
+// WITHPADDING is declared at NoPadding alone, where it cannot panic.
 module go/encoding/base32 {
     use result
     set Encoding = host "*base32.Encoding"
@@ -28,6 +32,13 @@ module go/encoding/base32 {
     StdPadding ∈ set { 61 } = host "base32.StdPadding" import "encoding/base32"
     NoPadding ∈ set { -1 } = host "base32.NoPadding" import "encoding/base32"
 
+    fn NewEncoding(encoder ∈ bytestring) (Encoding) pure
+            where len(bytes_of_string(encoder)) == 32 &&
+                (∀ i ∈ 0..31 : bytes_of_string(encoder)[i] < 128 && bytes_of_string(encoder)[i] != 10 &&
+                    bytes_of_string(encoder)[i] != 13 && bytes_of_string(encoder)[i] != 61) &&
+                (∀ i ∈ 0..31 : ∀ j ∈ 0..i-1 : bytes_of_string(encoder)[j] != bytes_of_string(encoder)[i]) {
+        host expr "base32.NewEncoding(${encoder})" import "encoding/base32"
+    }
     fn StdEncoding() (Encoding) pure { host expr "base32.StdEncoding" import "encoding/base32" }
     fn HexEncoding() (Encoding) pure { host expr "base32.HexEncoding" import "encoding/base32" }
 

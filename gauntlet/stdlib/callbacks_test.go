@@ -90,6 +90,15 @@ func goDoc(name string) (string, error) {
 	return strings.Join(strings.Fields(string(out)), " "), nil
 }
 
+// declaredName is the name a declaration was written under: a raw call's is its
+// declaration's (emit/retract.go), any other's its own.
+func declaredName(n string) string {
+	if d, ok := emit.DeclaredName(n); ok {
+		return d
+	}
+	return n
+}
+
 // checkOrdered is the check, both ways, with doc as the host's documentation.
 func checkOrdered(tg *emit.Target, rows map[string]markerRow, doc func(string) (string, error)) []string {
 	var errs []string
@@ -111,7 +120,7 @@ func checkOrdered(tg *emit.Target, rows map[string]markerRow, doc func(string) (
 			if !ok {
 				continue
 			}
-			host := strings.TrimPrefix(n, "go/")
+			host := strings.TrimPrefix(declaredName(n), "go/")
 			declared[host] = true
 			c := tg.Callbacks[q]
 			if !c.Ordered {
@@ -143,7 +152,7 @@ func checkOrdered(tg *emit.Target, rows map[string]markerRow, doc func(string) (
 		if r.order == "S" && declared[host] {
 			ordered := false
 			for _, n := range names {
-				if strings.TrimPrefix(n, "go/") != host {
+				if strings.TrimPrefix(declaredName(n), "go/") != host {
 					continue
 				}
 				for _, a := range tg.Prims[n].Args {
@@ -326,7 +335,7 @@ func checkMarkers(tgs []*emit.Target, rows []evidenceRow, src func(string) (stri
 			for _, m := range overOf(tg.Prims[n]) {
 				declared[n+"\x00"+m] = true
 			}
-			if strings.HasPrefix(n, "go/") {
+			if strings.HasPrefix(declaredName(n), "go/") {
 				continue // Go's `ordered` is callbacks-go-markers.txt's
 			}
 			for _, a := range tg.Prims[n].Args {
@@ -335,7 +344,7 @@ func checkMarkers(tgs []*emit.Target, rows []evidenceRow, src func(string) (stri
 					continue
 				}
 				for _, m := range markerOf(tg.Callbacks[q]) {
-					declared[n+"\x00"+m] = true
+					declared[declaredName(n)+"\x00"+m] = true
 				}
 			}
 		}

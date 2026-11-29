@@ -56,6 +56,8 @@ type CallbackSig struct {
 	// and its result's first component the buffer the call lends, which the
 	// host never passes; a printer binds it to the lent buffer.
 	Lent bool
+	// Raw says the claim is at its host's own values (absent.go).
+	Raw bool
 }
 
 // CallsAtMostOne reports whether the claim's count is at most one, which makes

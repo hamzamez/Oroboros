@@ -560,6 +560,55 @@ yours*, as `io.ReadAll`'s does. And `bufio.NewScanner` says it of the scanner, s
 only calls on *this* scanner can end its window: a line may be written to a file, or compared with another
 scanner's, before the next `Scan` of its own.
 
+**A claim on a host's string is a claim on its bytes.** Go's `base64.NewEncoding` takes the 64
+characters to write with, and panics if one is there twice. A Go string is a table of bytes by
+another name: `bytes_of_string` and `string_of_bytes` go between the two and lose nothing, and their
+declarations say so. So the domain is written as any table's is, each byte different from every
+earlier one:
+
+<!-- part targets/go/encoding/base64.oro -->
+```go
+                (∀ i ∈ 0..63 : ∀ j ∈ 0..i-1 : bytes_of_string(encoder)[j] != bytes_of_string(encoder)[i]) {
+```
+
+<!-- file docs/book/code/hosts/no-alphabet.oro -->
+```go
+use io
+use go/encoding/base64
+use go/encoding/base64/Encoding
+
+export fn main() {
+    e = base64.NewEncoding("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzA123456789+/")
+    io.print_line(Encoding.EncodeToString(e, alloc(array { 1, 2, 3 })))
+}
+```
+
+<!-- build go docs/book/code/hosts/no-alphabet.oro -->
+```
+build: main: `go/encoding/base64`.NewEncoding requires !(bytes_of_string(encoder)(0) == bytes_of_string(encoder)(52)), which is false at this call
+```
+
+Positions 0 and 52 are both `A`. The compiler has the literal, so it does what a person would: it
+tries every pair, and says which one fails. A string it knows nothing of is refused too, for want of a
+proof. With 64 different characters:
+
+<!-- file docs/book/code/hosts/alphabet.oro -->
+```go
+use io
+use go/encoding/base64
+use go/encoding/base64/Encoding
+
+export fn main() {
+    e = base64.NewEncoding("./ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789")
+    io.print_line(Encoding.EncodeToString(e, alloc(array { 1, 2, 3 })))
+}
+```
+
+<!-- run go docs/book/code/hosts/alphabet.oro -->
+```
+.OGB
+```
+
 ---
 
 ## 18.6 A function the host calls
@@ -861,6 +910,73 @@ list one element at a time, and the list is its answer. A directory's listing is
 and so are the windows of 19.8. Its declaration is `ordered` too, since the calls are a sequence,
 and a count or a collection of what it visits is as good as a loop's over that list. What is not
 `ordered` is a host whose calls are only how it computes something else, as `allMatch`'s are.
+
+Go's `filepath.WalkDir` is of that kind, and it passes something new. It visits every file and
+directory below one, and its function takes three things: the path, the entry, and an error, where
+either of the last two may be missing. Go says "missing" with `nil`. Here that is chapter 11's
+`Option`, and so is the function's answer, where `nil` means *go on*:
+
+<!-- part targets/go/io/fs.oro -->
+```go
+    set WalkDirFunc = fn(path ∈ bytestring, d ∈ Option(DirEntry), err ∈ Option(error)) (r ∈ Option(error)) ordered
+```
+
+<!-- file docs/book/code/hosts/walk.oro -->
+```go
+use io
+use go/os
+use go/path/filepath
+use go/io/fs/DirEntry
+use result
+
+fn walk(dir) {
+    var dirs := 0
+    var files := 0
+    r = filepath.WalkDir(dir, fn(path, d, err) {
+        case d {
+            'some(e) -> {
+                if DirEntry.IsDir(e) { if dirs < 1000 { dirs := dirs + 1 } } else { if files < 1000 { files := files + 1 } }
+                'none
+            }
+            'none -> err
+        }
+    })
+    io.print_int(dirs)
+    io.print_int(files)
+    case r { result.'ok(u) -> io.print_line("walked"); result.'err(e) -> { ignore(e); io.print_line("stopped") } }
+}
+
+export fn main() {
+    case os.MkdirTemp("", "walk") {
+        result.'ok(dir) -> {
+            ignore(os.MkdirAll(filepath.Join(dir, "a", "b"), 448))
+            ignore(os.WriteFile(filepath.Join(dir, "a", "x"), utf8_encode("one"), 384))
+            ignore(os.WriteFile(filepath.Join(dir, "a", "b", "y"), utf8_encode("two"), 384))
+            walk(dir)
+            walk(filepath.Join(dir, "nowhere"))
+            ignore(os.RemoveAll(dir))
+        }
+        result.'err(e) -> { ignore(e); io.print_line("no directory"); () }
+    }
+}
+```
+
+<!-- run go docs/book/code/hosts/walk.oro -->
+```
+3
+2
+walked
+0
+0
+stopped
+```
+
+The first walk meets the directory itself, `a` and `a/b`, and two files. The second starts where
+nothing is: Go calls the function once, with no entry and an error, and the function hands the error
+back, which stops the walk. Between Go and the `fn` the compiler puts two small conversions. Going
+in, a `nil` becomes `'none` and anything else `'some` of it. Coming out, `'some(e)` is `e` and `'none`
+is the *zero* of Go's type, `error(nil)`. They are exact because the test that reads a missing value
+(`== nil`) holds of the zero that writes one, and a type of which that is not so is refused.
 
 `ordered` is a claim like `pure` (17.5): believed, not proven. The project keeps, beside each
 one, the sentence of the host's documentation that promises it, and a tool checks that the

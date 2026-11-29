@@ -132,7 +132,12 @@ The witness, accepted before this amendment and refused now:
   (t (b 3)))             ; b's cells reach 9, t has six
 ```
 
-### 3b. A disjunction in a goal (2026-09-30)
+#**A closed formula by evaluation** (absent-2026-11-29, `core/evalformula.go`): a host's quantified `where` whose
+quantifiers have closed ends is the finite conjunction of its instances, each evaluated over literal tables, over a
+rule's (`alloc(array { e : k ∈ 0..n-1 })` let-bound) and over a host string's bytes. The first false instance is
+the refusal's reason, in the declaration's own words.
+
+## 3b. A disjunction in a goal (2026-09-30)
 
 The fragment is conjunctions of linear inequalities (§4), and a disjunction reaches it only as a
 **goal**, never as a fact the layer reasons from. `d ≠ 0` was the first, and it was proven by proving

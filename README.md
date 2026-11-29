@@ -102,7 +102,7 @@ rejected and why.
 | | how | the numbers |
 |---|---|---|
 | **as fast as hand-written code** | seven benchmark programs against hand-written Go, JavaScript, Java, and C on Windows compiled by the same compiler | generated over hand-written: **1.001** on Go, **0.965** on JavaScript, **1.012** on Java, **0.978** on Windows (geometric means, 45 comparisons from 0.85× to 1.18×, each above 1.05× explained) ([gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md)) |
-| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused where a word is required | **14,592 of 14,644** integer operations in the corpus proven; the rest are meant to be refused, or are proven where the test harness builds them |
+| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused where a word is required | **14,600 of 14,652** integer operations in the corpus proven; the rest are meant to be refused, or are proven where the test harness builds them |
 | **loops stop** | size-change termination | **1,944 of 2,244** loops proven; the rest read input or the file system, count through numbers past the word (a halving, a bit cleared), or shrink a range from both ends (binary search), in a way the check does not see |
 | **every platform agrees** | 91 test programs built and run on every platform that accepts them, each required to print the same, correct answer | 89 on all four (2026-11-22), every one on 32-bit Windows ([gauntlet/differential/](gauntlet/differential/)) |
 | **each rule is tested broken** | a fault is planted in every rule that decides what is legal, and its test must fail | listed with each result in [gauntlet/results/](gauntlet/results/) |
@@ -160,8 +160,10 @@ each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
    be called, with no copy, and the piece is not read after it is gone.
 2. A function that visits things one by one (the windows on the screen) may be given code that counts them,
    keeps them and stops, **done** ([ordered](gauntlet/results/ordered-2026-11-29.md)).
-3. **Next**: Go's directory walk and its custom text encodings, which need a missing error and a string's bytes stated.
-4. A Windows program whose function needs a large stack frame.
+3. Go's directory walk and its custom text encodings, which need a missing error and a string's bytes stated,
+   **done** ([absent](gauntlet/results/absent-2026-11-29.md)), and a wrong answer found on the way, a variant read as
+   another of the same shape ([tagset](gauntlet/results/tagset-2026-11-29.md)).
+4. **Next**: A Windows program whose function needs a large stack frame.
 5. A function the platform keeps, and TinyRetroPad's modules; 6. the browser, and its first page.
 7. A function's promise about a table it was given to fill. 8. Tables of integers of any size, and narrower tables on
    Windows. 9. Maps keyed by anything that has equality. 10. Go's `json.Marshal`. 11. An error's place in a call.

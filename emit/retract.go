@@ -113,7 +113,7 @@ func (s *shape) declNiche(n string) {
 func (tg *Target) retractions() error {
 	var names []string
 	for n, p := range tg.Prims {
-		if p.Retract != nil || len(p.OptArgs) > 0 {
+		if p.Retract != nil || len(p.OptArgs) > 0 || tg.optionCallback(p) {
 			names = append(names, n)
 		}
 	}
@@ -244,18 +244,8 @@ func (tg *Target) retract(q string) error {
 		if p.Niche != "" {
 			break
 		}
-		tmpl, ok := tg.Niches[e]
-		if !ok {
-			tmpl, ok = tg.Niches[baseOf(e)]
-		}
-		if !ok {
-			return fmt.Errorf("its failure is a %s, which this target declares no niche for: "+
-				"write `repr %s niche host expr \"…\"` (spec/errors.md §4.1)", core.ShowSet(e), core.ShowSet(e))
-		}
-		n := nicheName(e)
-		if _, have := tg.Prims[n]; !have {
-			tg.SetPrim(n, Prim{Name: n, Args: []string{e}, Result: "bool", Kind: "expr", Form: tmpl, Pure: true})
-			tg.Names = append(tg.Names, n)
+		if err := tg.nicheTest(e, "its failure"); err != nil {
+			return err
 		}
 	}
 	sort.Strings(tg.Names)
@@ -273,25 +263,32 @@ func (tg *Target) retract(q string) error {
 	// is the LLVM layer's own null, typed at K.
 	for _, i := range p.OptArgs {
 		k := raw.Args[i]
-		null, ok := tg.Prims["llvm.null"]
-		if !ok {
-			return fmt.Errorf("an optional argument's none is NULL, and this target has no llvm.null")
-		}
-		nn := "#null:" + strings.ReplaceAll(k, ".", ":")
-		if _, have := tg.Prims[nn]; !have {
-			tg.SetPrim(nn, Prim{Name: nn, Result: k, Kind: "expr", Form: null.Form, Pure: true})
-			tg.Names = append(tg.Names, nn)
+		none, err := tg.absent(k)
+		if err != nil {
+			return err
 		}
 		h := fmt.Sprintf("#o%d", i+1)
-		// the parameter's set stated, Option(K), so a handle or a pointer
-		// passed where an option is wanted is refused by the checker, in its
-		// words, and not by the lowering's
-		if ty := core.TypeName(core.App(core.Name("option"), core.Name(k))); ty != "" {
-			args[i] = core.App(core.Name(core.AscribeName), core.Str(ty), args[i])
-		}
+		// a handle or a pointer passed where an option is wanted is the
+		// checker's to refuse, in its words (caseOnNoVariant)
 		args[i] = core.App(core.Name("case"), args[i],
 			core.App(core.Name("some"), core.Name(h)), core.Name(h),
-			core.Name("none"), core.App(core.Name(nn)))
+			core.Name("none"), none)
+	}
+	// A CALLBACK WHOSE CLAIM HAS OPTIONS is composed with their encodings
+	// (ADR 0190 item 2, absent.go), and the raw call takes the host's function.
+	for i := range p.Args {
+		q, isCall := strings.CutPrefix(p.Args[i], CallbackPrefix)
+		if !isCall || !tg.claimOptions(q) {
+			continue
+		}
+		lam, rq, err := tg.encodeCallback(q, args[i], false)
+		if err != nil {
+			return err
+		}
+		args[i] = lam
+		raw.Args = append([]string(nil), raw.Args...)
+		raw.Args[i] = CallbackPrefix + rq
+		tg.SetPrim(raw.Name, raw)
 	}
 	// UNDER STATIC PARAMETERS the definition is a static λ that binds them and
 	// passes them to the raw call, which they instantiate (spec/typevalues.md §6):
@@ -324,6 +321,55 @@ func (tg *Target) retract(q string) error {
 		value = core.Fn(staticNamesOf(p.Static), value)
 	}
 	tg.Defs[mod] = append(tg.Defs[mod], core.Form{Kind: "def", Name: local, Term: value})
+	if len(p.Static) == 0 {
+		if tg.retracted == nil {
+			tg.retracted = map[string]retracted{}
+		}
+		tg.retracted[raw.Name] = retracted{mod: mod, local: local, shape: sh, decl: p}
+	}
+	return nil
+}
+
+// retracted is what the definition of a raw call was made from.
+type retracted struct {
+	mod, local string
+	shape      *shape
+	decl       Prim
+}
+
+// lendRetracted is NAME#lend over the raw call's lending variant v (lend.go):
+// the same r after it, and at the callback the same f̂, with the lent buffer
+// threaded beside both, since f ↦ s ∘ f ∘ r is a functor and B ⊗ − commutes
+// with it: (B ⊗ P) → (B ⊗ R) is encoded by 1_B ⊗ r and 1_B ⊗ s.
+func (tg *Target) lendRetracted(v Prim, at int) error {
+	rt, ok := tg.retracted[v.LendOf]
+	if !ok || len(rt.decl.OptArgs) > 0 {
+		return nil
+	}
+	n := len(rt.decl.Args)
+	params := make([]string, n+1)
+	args := make([]*core.Term, n+1)
+	for i := range params {
+		params[i] = fmt.Sprintf("#a%d", i+1)
+		args[i] = core.Name(params[i])
+	}
+	if q, isCall := strings.CutPrefix(rt.decl.Args[at], CallbackPrefix); isCall && tg.claimOptions(q) {
+		lam, _, err := tg.encodeCallback(q, args[at], true)
+		if err != nil {
+			return err
+		}
+		args[at] = lam
+	}
+	host := rt.shape.host()
+	hs := make([]string, len(host))
+	for i := range hs {
+		hs[i] = fmt.Sprintf("#h%d", i+1)
+	}
+	next := 0
+	body := core.Fn([]string{core.TupleBinder}, core.App(core.Name(core.TupleBinder), core.Name("#b"), rt.shape.build(hs, &next)))
+	def := core.App(&core.Term{Kind: core.KApp, Kids: append([]*core.Term{core.Name(v.Name)}, args...)},
+		core.Fn(append([]string{"#b"}, hs...), body))
+	tg.Defs[rt.mod] = append(tg.Defs[rt.mod], core.Form{Kind: "def", Name: rt.local + LendSuffix, Term: core.Fn(params, def)})
 	return nil
 }
 

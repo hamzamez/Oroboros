@@ -1,0 +1,36 @@
+use io
+use go/os
+use go/path/filepath
+use go/io/fs/DirEntry
+use result
+
+fn walk(dir) {
+    var dirs := 0
+    var files := 0
+    r = filepath.WalkDir(dir, fn(path, d, err) {
+        case d {
+            'some(e) -> {
+                if DirEntry.IsDir(e) { if dirs < 1000 { dirs := dirs + 1 } } else { if files < 1000 { files := files + 1 } }
+                'none
+            }
+            'none -> err
+        }
+    })
+    io.print_int(dirs)
+    io.print_int(files)
+    case r { result.'ok(u) -> io.print_line("walked"); result.'err(e) -> { ignore(e); io.print_line("stopped") } }
+}
+
+export fn main() {
+    case os.MkdirTemp("", "walk") {
+        result.'ok(dir) -> {
+            ignore(os.MkdirAll(filepath.Join(dir, "a", "b"), 448))
+            ignore(os.WriteFile(filepath.Join(dir, "a", "x"), utf8_encode("one"), 384))
+            ignore(os.WriteFile(filepath.Join(dir, "a", "b", "y"), utf8_encode("two"), 384))
+            walk(dir)
+            walk(filepath.Join(dir, "nowhere"))
+            ignore(os.RemoveAll(dir))
+        }
+        result.'err(e) -> { ignore(e); io.print_line("no directory"); () }
+    }
+}

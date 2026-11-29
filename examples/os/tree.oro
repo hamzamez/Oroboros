@@ -1,0 +1,81 @@
+// tree DIR: du's totals by the host's own traversal (ADR 0190 item 2, ADR 0192).
+//
+// THE ALGEBRA. du.oro folds a directory tree into (ℕ_C, ⊕)³ with a stack of its
+// own, since the language has no recursion. Go's filepath.WalkDir IS the fold's
+// traversal: it visits the tree's nodes one after another and its calls are its
+// answer, so a λ threads the monoid's accumulator through them, and the two
+// programs compute one function. The difference is the stack: du states how many
+// directories may wait, and this one has none to state.
+//
+// A VISIT is (p, d, err), d and err each an Option at the host's nil:
+//   d = 'some, err = 'none   a node;
+//   d = 'some, err = 'some   a directory whose listing failed, its second visit;
+//   d = 'none, err = 'some   the root, whose Stat failed.
+// The answer 'none goes on, 'some(SkipDir) leaves the directory.
+use go/os
+use go/io/fs
+use go/io/fs/DirEntry as de
+use go/io/fs/FileInfo as fi
+use go/io/fs/FileMode as fm
+use go/path/filepath
+use go/strings
+use go/fmt
+use result
+
+// x ⊕ y = min(x + y, C) on ℕ_C = [0, C], C = 2⁶² − 1, as du's.
+fn sat(x ∈ 0..2^62-1, y ∈ 0..2^62-1) (0..2^62-1) {
+    s = x + y
+    if s <= (2^62-1) { s } else { 2^62-1 }
+}
+
+// A size as a member of ℕ_C, as du's.
+fn length(s) { if s < 0 { 0 } else if (2^62-1) < s { 2^62-1 } else { s } }
+
+fn size(d) {
+    case de.Info(d) {
+        result.'err(e) -> { ignore(e); (0, 0) }
+        result.'ok(info) ->
+            if fm.IsRegular(fi.Mode(info)) { (length(fi.Size(info)), 1) } else { (0, 0) }
+    }
+}
+
+// The totals under root, its own directory included, but no directory of the
+// name `skip`.
+fn totals(root, skip) {
+    var bytes := 0
+    var files := 0
+    var dirs := 0
+    var bad := 0
+    r = filepath.WalkDir(root, fn(p, d, err) {
+        case err {
+            'some(e) -> { ignore(e); bad := sat(bad, 1); 'none }
+            'none -> case d {
+                'none -> 'none
+                'some(x) -> {
+                    if de.IsDir(x) {
+                        if strings.Compare(de.Name(x), skip) == 0 { 'some(fs.SkipDir()) } else { dirs := sat(dirs, 1); 'none }
+                    } else {
+                        (b, f) = size(x)
+                        bytes := sat(bytes, b)
+                        files := sat(files, f)
+                        'none
+                    }
+                }
+            }
+        }
+    })
+    case r {
+        result.'ok(u) -> ()
+        result.'err(e) -> { fmt.Println(e); () }
+    }
+    (bytes, files, dirs, bad)
+}
+
+export fn main() {
+    av = os.Args()
+    if len(av) < 2 { fmt.Println("usage: tree DIR [NAME-SKIPPED]") } else {
+        (bytes, files, dirs, bad) = totals(av[1], if len(av) > 2 { av[2] } else { "" })
+        fmt.Println(bytes, "bytes in", files, "files and", dirs, "directories")
+        if 0 < bad { fmt.Println(bad, "directories could not be read") }
+    }
+}

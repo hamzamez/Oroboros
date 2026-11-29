@@ -153,6 +153,19 @@ func (tg *Target) Instances(names []string) error {
 	return nil
 }
 
+// HostPackage is hostPackage, for a printer spelling a type.
+func HostPackage(q string) string { return hostPackage(q) }
+
+// TypeNames are the names a canonical type has.
+func TypeNames(ty string) []string {
+	var out []string
+	mapTypeNames(ty, func(n string) string {
+		out = append(out, n)
+		return n
+	})
+	return out
+}
+
 // hostPackage is the host package a type's module is: ι(p) = HOST ++ p
 // (ADR 0025), so `go/strconv.NumError` is in `strconv`, and a root type or one
 // of module `go` itself is in none.

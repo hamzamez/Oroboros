@@ -38,11 +38,22 @@
 // '/' and '\', 58..59 for ':' and ';'. A set of two points is no range, and a
 // result's claim is a range here.
 //
-// WHAT IS NOT DECLARED: Walk and WalkDir, whose callback returns a host error
-// the program must construct (filepath.SkipDir, or nil), and HasPrefix,
-// deprecated ("HasPrefix does not respect path boundaries").
+// WALKDIR is io/fs's traversal over the OS's own file system, its paths the OS's
+// (io/fs.oro). WALK is the older form: its visitor takes a FileInfo, read for
+// every node, none where its Lstat met the error.
+//
+// WHAT IS NOT DECLARED: HasPrefix, deprecated ("HasPrefix does not respect path
+// boundaries").
 module go/path/filepath {
     use result
+    use go/io/fs
+    fn WalkDir(root ∈ bytestring, f ∈ fs.WalkDirFunc) (result.result((), error)) {
+        host expr "filepath.WalkDir(${root}, ${f})" import "path/filepath"
+    }
+    set WalkFunc = fn(path ∈ bytestring, info ∈ Option(fs.FileInfo), err ∈ Option(error)) (r ∈ Option(error)) ordered
+    fn Walk(root ∈ bytestring, f ∈ WalkFunc) (result.result((), error)) {
+        host expr "filepath.Walk(${root}, ${f})" import "path/filepath"
+    }
 
     fn Clean(path ∈ bytestring) (bytestring) pure { host expr "filepath.Clean(${path})" import "path/filepath" }
     fn Split(path ∈ bytestring) (bytestring × bytestring) pure {

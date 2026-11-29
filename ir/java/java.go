@@ -757,6 +757,11 @@ func (p *printer) call(s *ir.Stmt) {
 	args := make([]string, len(s.Args))
 	for i, a := range s.Args {
 		args[i] = p.ref(a)
+		// the zero is written typed, `(Exception) null`, where an overload is
+		// chosen by its type (ADR 0190 item 2)
+		if v := p.pl.Res(a); p.pl.Zero[v] && args[i] == "null" {
+			args[i] = "((" + p.tyOf(v) + ") null)"
+		}
 		if i < len(q.Args) && p.tg.ValueType(q.Args[i]) == "int" {
 			args[i] = coerce(args[i], p.tyOf(a), p.jty(q.Args[i]))
 		}

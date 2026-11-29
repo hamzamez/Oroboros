@@ -178,6 +178,9 @@ way, its section s(none) = NULL, s(some(h)) = h, with r ∘ s = id where NULL is
 declaration's definition applies s to each such argument and r to the result (`OptArgs`, `Niche`).
 
 What the build fixed in detail:
+- **an Option at a host's argument, and in a callback's claim** (ADR 0190 item 2, `emit/absent.go`): the
+  section s(some(e)) = e, s(none) = the zero of the host's type, where the niche's test holds at that zero, and a
+  type of which it does not is refused; a callback f is given as f̂ = s ∘ f ∘ r, its buffer lent beside (ADR 0171);
 - the raw call is `#raw:MODULE:NAME` and a niche's test `#niche:TYPE`. A `#` keeps a program from
   writing them, and they contain no `.`, because core reads a dotted name as an import's alias;
 - the module declaring a fallible call `(use result)`s, and the loader reads the variant from the

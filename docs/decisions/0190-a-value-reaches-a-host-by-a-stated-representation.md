@@ -8,7 +8,8 @@ or we find a way to convert it", then "agree to D"). Extends
 [0083](0083-a-representation-is-an-abstraction-function-chosen-by-place.md),
 [0074](0074-a-segment-is-its-function-restricted-wherever-its-table-is.md),
 [0132](0132-a-c-functions-pointer-and-count-are-one-segment.md),
-[0164](0164-an-option-at-a-pointer-field-is-a-niche-at-null.md). **Not built.**
+[0164](0164-an-option-at-a-pointer-field-is-a-niche-at-null.md). **Items 2 and 3 built** 2026-11-29
+([absent](../../gauntlet/results/absent-2026-11-29.md)); 1 and 4 not.
 
 ## Context
 

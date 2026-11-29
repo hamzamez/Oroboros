@@ -8,6 +8,8 @@
 //   read     ReadFile and ReadDir, sorted by name; a missing name's error
 //   sub      Sub re-roots the FS: Sub(Sub(f, a), b) reads as Sub(f, a/b)
 //   glob     the paths Match accepts, sorted, and ErrBadPattern
+//   walk     WalkDir's visits in lexical order, SkipDir, SkipAll, an error handed
+//            back, a root that is not there; Walk's the same over FileInfo
 //   mode     Type and Perm split a mode; a copied tree reads alike
 use go
 use go/os
@@ -19,10 +21,53 @@ use go/path/filepath as fp
 use go/io/fs/FS as fsys
 use go/io/fs/File as file
 use go/io
+use go/strings
 use go/fmt
 use result
 
 fn names(es) { loop i = 0 { i >= len(es) -> 0; else -> { fmt.Println(de.Name(es[i]), de.IsDir(es[i])); again(i + 1) } } }
+
+// The visits of one walk, a name each, d's, or "?" where there is none; a visit of
+// `skip` leaves its directory, and the (most + 1)-th stops the walk.
+fn walk(f, root, skip, most) {
+    var n := 0
+    r = fs.WalkDir(f, root, fn(p, d, err) {
+        case err {
+            'some(e) -> case d {
+                'some(x) -> { fmt.Println("unread", p); 'some(e) }
+                'none -> { fmt.Println("no root", p, os.IsNotExist(e)); 'some(e) }
+            }
+            'none -> case d {
+                'none -> 'none
+                'some(x) -> {
+                    fmt.Println(p, de.Name(x), de.IsDir(x))
+                    if strings.Compare(p, skip) == 0 { 'some(fs.SkipDir()) } else {
+                        n := if n < 1000 { n + 1 } else { n }
+                        if n > most { 'some(fs.SkipAll()) } else { 'none }
+                    }
+                }
+            }
+        }
+    })
+    fmt.Println(n, case r { result.'ok(u) -> "walked"; result.'err(e) -> { ignore(e); "stopped" } })
+}
+
+// filepath's older walk: how many visits, and how many of them were directories
+fn walk_info(dir) {
+    var n := 0
+    var dirs := 0
+    r = fp.Walk(dir, fn(p, i, err) {
+        case i {
+            'none -> err
+            'some(x) -> {
+                n := if n < 1000 { n + 1 } else { n }
+                dirs := if fi.IsDir(x) && dirs < 1000 { dirs + 1 } else { dirs }
+                err
+            }
+        }
+    })
+    fmt.Println(n, dirs, case r { result.'ok(u) -> "walked"; result.'err(e) -> { ignore(e); "stopped" } })
+}
 
 fn body(dir) {
     ignore(os.MkdirAll(fp.Join(dir, "a", "b"), 493))
@@ -57,6 +102,13 @@ fn body(dir) {
         }
         result.'err(e) -> fmt.Println(e)
     }
+    walk(f, ".", "", 100)
+    walk(f, ".", "a/b", 100)
+    walk(f, ".", "a/m.go", 100)
+    walk(f, ".", "", 2)
+    walk(f, "nowhere", "", 100)
+    walk_info(dir)
+    walk_info(fp.Join(dir, "nowhere"))
     copy = fp.Join(dir, "copy")
     case os.CopyFS(copy, os.DirFS(fp.Join(dir, "a"))) {
         result.'ok(u) -> case fs.ReadFile(os.DirFS(copy), "b/c.txt") { result.'ok(b) -> fmt.Println("copied", go.string_of_bytes(b)); result.'err(e) -> fmt.Println(e) }

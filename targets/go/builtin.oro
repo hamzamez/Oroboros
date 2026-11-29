@@ -199,8 +199,10 @@ module go {
     // ---- Go's `any`, the empty interface ∃X. X (go.oro, and its
     // `(implements any go.Value)`): a box, and a type, as ours is not.
     set Value = host "any"
-    fn string_of_bytes(b ∈ Array(0..255)) (bytestring) pure { host expr "string(${b})" }
-    fn bytes_of_string(s ∈ bytestring) (Array(0..255)) pure { host expr "[]byte(${s})" }
+    // B* ≅ Array(0..255), the two conversions inverse, and on Σ* ⊂ B* the
+    // language's own isomorphism (ADR 0190 item 3, emit/hostlaw.go)
+    fn string_of_bytes(b ∈ Array(0..255)) (s ∈ bytestring) pure ensure bytes_of_string(s) == b { host expr "string(${b})" }
+    fn bytes_of_string(s ∈ bytestring) (b ∈ Array(0..255)) pure ensure b == utf8_encode(s) { host expr "[]byte(${s})" }
     // (T, error)'s discriminant: the error side is empty exactly when err is nil.
     fn err_nil(e ∈ error) (Bool) pure { host expr "${e} == nil" }
 

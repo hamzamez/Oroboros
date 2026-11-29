@@ -146,9 +146,14 @@ export fn main() {
 	if got, err := runOn(t, src, "go"); err != nil || got != "http://h/x false" {
 		t.Errorf("%q, %v; want http://h/x false", got, err)
 	}
+	if strings.Contains(lastCode, "(nil)") {
+		t.Error("the program should have no dead branch reading nil")
+	}
 	core.PlantTestForgotten = true
 	defer func() { core.PlantTestForgotten = false }()
-	if _, err := buildAndRunNoExec(t, src, "go"); err == nil {
-		t.Error("with a decided test forgotten Go should refuse an operation on nil, so the test can fail")
+	// the dead branch reads the placeholder of an unselected slot, a typed nil
+	// since absent-2026-11-29, which Go compiles and nothing runs
+	if _, err := buildAndRunNoExec(t, src, "go"); err != nil || !strings.Contains(lastCode, "(nil).IsAbs()") {
+		t.Errorf("with a decided test forgotten a dead branch should read nil, so the test can fail: %v", err)
 	}
 }

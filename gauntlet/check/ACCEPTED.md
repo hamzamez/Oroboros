@@ -5330,3 +5330,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/callbacks/visitor.oro java`
 - new source — `examples/callbacks/visitor.oro js`
 - new source — `examples/callbacks/visitor.oro windows`
+
+## 2026-11-29 — on ef72032b, with uncommitted changes
+
+**Reason:** examples/os/tree.oro added: du's totals by Go's WalkDir, an Option at a callback (ADR 0190); every other program byte-identical
+
+936 runs: 645 emitted, 291 refused; 14600 of 14652 integer operations bounded, 1944 of 2244 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `examples/os/tree.oro go`
+- new source — `examples/os/tree.oro java`
+- new source — `examples/os/tree.oro js`
+- new source — `examples/os/tree.oro windows`

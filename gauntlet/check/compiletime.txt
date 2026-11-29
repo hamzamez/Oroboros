@@ -369,6 +369,10 @@ examples/os/ls.oro go 250
 examples/os/ls.oro js 46
 examples/os/ls.oro java 15
 examples/os/ls.oro windows 109
+examples/os/tree.oro go 265
+examples/os/tree.oro js 31
+examples/os/tree.oro java 46
+examples/os/tree.oro windows 109
 examples/os/wc-nested.oro go 8687
 examples/os/wc-nested.oro js 46
 examples/os/wc-nested.oro java 46

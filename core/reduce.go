@@ -2651,13 +2651,18 @@ func (e *Env) foldUnary(op string, a *Term) (*Term, bool) {
 		if a.Kind != KStr || PlantEncodeUnfolded {
 			return nil, false
 		}
-		kids := []*Term{Name("array")}
-		for _, c := range []byte(a.Str) {
-			kids = append(kids, Int(int64(c)))
-		}
-		return &Term{Kind: KApp, Kids: kids}, true
+		return EncodeLiteral(a.Str), true
 	}
 	return e.foldNot(a)
+}
+
+// EncodeLiteral is e on a literal, the table of its bytes.
+func EncodeLiteral(s string) *Term {
+	kids := []*Term{Name("array")}
+	for _, c := range []byte(s) {
+		kids = append(kids, Int(int64(c)))
+	}
+	return &Term{Kind: KApp, Kids: kids}
 }
 
 // PlantEncodeUnfolded leaves utf8_encode of a literal to run, so an index into

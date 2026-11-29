@@ -107,7 +107,7 @@ wrong about half the time.
 
 **The current assessment is [assessment-2026-11-29.md](docs/assessment-2026-11-29.md)**; read it before
 planning. **Its plan, §5, is the order in force** (hamza, 2026-11-29: "I agree to the order"), its items 0 to 2 done (the
-last [ordered](gauntlet/results/ordered-2026-11-29.md), and the book's finding 145, [constclaim](gauntlet/results/constclaim-2026-11-29.md)); next item 3, the zero and the bytes (ADR 0190). **The plan before it**, [assessment-2026-11-28](docs/assessment-2026-11-28.md) §5 (set 2026-11-28, during hamza's night for the Go library: "what needs a
+last [ordered](gauntlet/results/ordered-2026-11-29.md), and the book's finding 145, [constclaim](gauntlet/results/constclaim-2026-11-29.md), and item 3, the zero and the bytes, [absent](gauntlet/results/absent-2026-11-29.md)); next item 4, `__chkstk` (ADR 0194). **The plan before it**, [assessment-2026-11-28](docs/assessment-2026-11-28.md) §5 (set 2026-11-28, during hamza's night for the Go library: "what needs a
 choice or a decision or a wall set it aside, everything else add it"), in order: 1. ~~the full check~~ done
 (878518da);
 **the order of everything open, here and in not-built.md, is the algebra's and the need's** (hamza,
@@ -133,7 +133,7 @@ results): path, path/filepath, hash and its checksums, unicode/utf16, the base-N
 byte orders, unicode, bytes, strings, io, bufio, os, time, regexp, html, the crypto digests and
 subtle, maphash, sort, math/rand/v2, encoding/csv, text/tabwriter, errors' Join, net/url, io/fs,
 encoding/json's byte-level half, mime, math, the compressors and log: the coverage tool's packages
-10 → 52 and its names 314 of 590 → 1,649 of 1,983 declared ([golibseq](gauntlet/results/golibseq-2026-11-29.md)); owed from them, besides §4's: the Go
+10 → 52 and its names 314 of 590 → 1,654 of 1,983 declared ([golibseq](gauntlet/results/golibseq-2026-11-29.md)); owed from them, besides §4's: the Go
 printer's untyped constant past the word, a bare name in an axiom unqualified, the view check of a
 statement's receiver result, a host's table of tables read twice over, a host constant's value for
 the refinement layer, the spread check of a variadic method and of a module mixing variadics, the
@@ -854,7 +854,7 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
-- **Provability**: **14,592 of 14,644** integer operations proven inside their target's word, the 52 left
+- **Provability**: **14,600 of 14,652** integer operations proven inside their target's word, the 52 left
   meant to be refused (`examples/int/`, `kara`) or in a case whose `run` takes an unbounded parameter
   (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,944 of 2,244** loops proven to
   terminate (size-change termination; of the 300 left, two are `pe`'s on windows, which compiles there since ADR 0176, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 38 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21, shortcircuit-win's since disjuncts-2026-11-27), among
@@ -880,7 +880,7 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   `io/fs`, `os`, `bufio`, `time`, `regexp`, `html`, `sort`, `text/tabwriter`, `net/url`, `mime`,
   the five compressors, `log`, `os/exec`, `os/user`; **partial and checked**: `fmt`, `errors`, `encoding/json`'s byte
   level. A package variable and a constant are checked against Go's manifest
-  (golib-tables, golib-time); 1,649 of the coverage tool's 1,983 names in 52 packages, 83.2%; Win32 by header, 115 declarations in 18
+  (golib-tables, golib-time); 1,654 of the coverage tool's 1,983 names in 52 packages, 83.4%; Win32 by header, 115 declarations in 18
   headers checked against their prototypes, 8 exempt (ADR 0126, `TestWin32DeclarationsAreTheirPrototypes`,
   2026-11-24). The portable `os` (`lib/os.oro`) runs
   on Go, JavaScript and Java with one output.
@@ -1335,7 +1335,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | UTF-8 is an isomorphism Σ* ≅ V, `utf8_encode` and `utf8_decode` (`utf8_text` renamed), e of a literal folded; the order on strings is the tables' pulled back along it, monotone; `lib/order`'s `compare` on tables in the language and `compare_strings` with a cell per host where measured faster and agreeing; a kept function given a rule or a table at another width inlined (P4); a value fixed at two widths two representations (Theorem D′) | [0187](docs/decisions/0187-utf-8-is-an-isomorphism-and-the-order-is-its-pullback.md) |
 | The numeric sort is the field ℚ, ÷ exact; a denominator the facts do not bound held exactly and reported, ADR 0150's rule; `fixed(d, R)` and `float(b, p, emin, emax)` library sets, `base(b, digits, places)` a library function, no based literal yet, decimal floats at a trigger; amends 0086 (built but the based numerals and `float`) | [0188](docs/decisions/0188-the-numeric-sort-is-the-field-q.md) |
 | A table, and a map, is represented position by position: ρ([0, n) → S) = [0, n) → ρ(S), a boundary fixing the class; a map for every K with Δ_K; LLVM's i16 and i32 (not built) | [0189](docs/decisions/0189-a-table-is-represented-position-by-position.md) |
-| A value reaches a host by a representation stated once: a segment, an Option's point (the zero), a string's bytes, `any` as Σ_T T (not built) | [0190](docs/decisions/0190-a-value-reaches-a-host-by-a-stated-representation.md) |
+| A value reaches a host by a representation stated once: a segment, an Option's point (the zero), a string's bytes, `any` as Σ_T T (items 2 and 3 built) | [0190](docs/decisions/0190-a-value-reaches-a-host-by-a-stated-representation.md) |
 | What a call is lent, keeps and gives back is a formula, `b ↦ _`, and the default is the weakest (built but `GlobalLock`'s, items 4 and 6) | [0191](docs/decisions/0191-what-a-call-is-lent-is-a-formula.md) |
 | A visitor's calls are its answer: `ordered` promises one after another; a cell whose every write is a natural is one (built) | [0192](docs/decisions/0192-a-visitors-calls-are-its-answer.md) |
 | The browser is a layer over `js`, declared by the host's own names, checked against WebIDL, the browser and TypeScript's (not built) | [0193](docs/decisions/0193-the-browser-is-a-layer-over-js-declared-by-its-own-names.md) |

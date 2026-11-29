@@ -3050,6 +3050,9 @@ func realization(tg *emit.Target) func(string) string { return realizationOver(t
 // hand-declared package with a float, is what met it.
 func realizationOver(tg, base *emit.Target) func(string) string {
 	return func(ty string) string {
+		if t, ok := namedClaim(tg, ty); ok {
+			return t
+		}
 		parts := strings.Fields(ty)
 		for i, tok := range parts {
 			if s, ok := tg.Types[tok]; ok {

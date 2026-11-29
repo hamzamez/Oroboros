@@ -25,11 +25,15 @@
 // URLEncoding (alphabets "+/" and "-_" after A–Z, a–z, 0–9) and their unpadded
 // forms. A STRING is ASCII, so EncodeToString's result is our String.
 //
-// WHAT IS NOT DECLARED: NewEncoding, whose precondition (64 distinct bytes,
-// none '\r' or '\n') is a property of a table's elements the language cannot
-// state at a host's parameter, so a call could panic. WithPadding is declared
-// at NoPadding alone, where it cannot panic: a padding byte must be outside the
-// alphabet, and −1 is no byte, a narrowing as strconv's FormatFloat's.
+// NEWENCODING'S ALPHABET is an injection of the 64 digits into the bytes (distinct
+// bytes, none '\r', '\n' or the padding "="), stated on the string's bytes (ADR
+// 0190 item 3), so a literal alphabet is decided by evaluation and a wrong one
+// refused by the entries that are. It is narrowed to ASCII: with a byte past 127
+// EncodeToString's result would be no String.
+//
+// WITHPADDING is declared at NoPadding alone, where it cannot panic: a padding byte
+// must be outside the alphabet, and −1 is no byte, a narrowing as strconv's
+// FormatFloat's.
 module go/encoding/base64 {
     use result
     set Encoding = host "*base64.Encoding"
@@ -38,6 +42,13 @@ module go/encoding/base64 {
     StdPadding ∈ set { 61 } = host "base64.StdPadding" import "encoding/base64"
     NoPadding ∈ set { -1 } = host "base64.NoPadding" import "encoding/base64"
 
+    fn NewEncoding(encoder ∈ bytestring) (Encoding) pure
+            where len(bytes_of_string(encoder)) == 64 &&
+                (∀ i ∈ 0..63 : bytes_of_string(encoder)[i] < 128 && bytes_of_string(encoder)[i] != 10 &&
+                    bytes_of_string(encoder)[i] != 13 && bytes_of_string(encoder)[i] != 61) &&
+                (∀ i ∈ 0..63 : ∀ j ∈ 0..i-1 : bytes_of_string(encoder)[j] != bytes_of_string(encoder)[i]) {
+        host expr "base64.NewEncoding(${encoder})" import "encoding/base64"
+    }
     fn StdEncoding() (Encoding) pure { host expr "base64.StdEncoding" import "encoding/base64" }
     fn URLEncoding() (Encoding) pure { host expr "base64.URLEncoding" import "encoding/base64" }
     fn RawStdEncoding() (Encoding) pure { host expr "base64.RawStdEncoding" import "encoding/base64" }

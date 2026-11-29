@@ -20,6 +20,8 @@ package golang
 
 import (
 	"fmt"
+	"go/scanner"
+	"go/token"
 	"math"
 	"strconv"
 	"strings"
@@ -33,7 +35,7 @@ import (
 // Func prints one IR_P function. Imports are registered in emit.Imports, which
 // emit.File reads, exactly as the term backend does.
 func Func(tg *emit.Target, f *ir.Func) (string, error) {
-	p := &printer{tg: tg, f: f, imps: map[string]bool{}, rename: map[ir.V]string{}}
+	p := &printer{tg: tg, f: f, imps: map[string]bool{}, tyImps: map[string]string{}, rename: map[ir.V]string{}}
 	p.pl = plan.New(tg, f)
 	p.words = variadicWords(tg, f, p.pl)
 	p.dbl = ir.Doubles(f)
@@ -43,6 +45,7 @@ func Func(tg *emit.Target, f *ir.Func) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("%s: %w", f.Name, err)
 	}
+	p.typePackages(out)
 	for imp := range p.imps {
 		emit.Imports[imp] = true
 	}
@@ -60,7 +63,40 @@ func (p *printer) importsOf(q emit.Prim) {
 	}
 }
 
+// typePackages imports the package of each host type the text names: a λ's
+// parameter and a variable's declaration spell a type, fs.DirEntry, whatever
+// operations the program calls on it, and a method's template names no package.
+// Whether the text names it is read off its tokens, since Go refuses an import
+// nothing uses as it refuses a name nothing imports.
+func (p *printer) typePackages(out string) {
+	if len(p.tyImps) == 0 || PlantTypePackageUnimported {
+		return
+	}
+	var s scanner.Scanner
+	fset := token.NewFileSet()
+	src := []byte(out)
+	s.Init(fset.AddFile("", fset.Base(), len(src)), src, func(token.Position, string) {}, 0)
+	last := ""
+	for {
+		_, tok, lit := s.Scan()
+		if tok == token.EOF {
+			return
+		}
+		if tok == token.PERIOD && p.tyImps[last] != "" {
+			p.imps[p.tyImps[last]] = true
+		}
+		if last = ""; tok == token.IDENT {
+			last = lit
+		}
+	}
+}
+
+// PlantTypePackageUnimported imports no package for a type alone, as before:
+// a λ over fs.DirEntry does not compile (TestAVisitorsWalk).
+var PlantTypePackageUnimported bool
+
 type printer struct {
+	tyImps map[string]string // a package's name in the text to its path, of each type spelled
 	// lentRet: printing a lent λ's exits, which drop the buffer's version
 	lentRet bool
 	tg      *emit.Target
@@ -123,6 +159,13 @@ func variadicWords(tg *emit.Target, f *ir.Func, pl *plan.Plan) map[ir.V]*ir.Stmt
 // its value, not its narrowest storage (elemwidth-2026-08-27); a table in
 // ρ_T of its element.
 func (p *printer) hostTy(t string) string {
+	for _, n := range emit.TypeNames(t) {
+		if imp := emit.HostPackage(n); imp != "" {
+			if q := p.tg.Types[n]; strings.Contains(q, ".") {
+				p.tyImps[strings.TrimLeft(q[:strings.Index(q, ".")], "*[]")] = imp
+			}
+		}
+	}
 	// A VALUE HELD EXACTLY names the host's big integer's package in its type,
 	// `*big.Int`, though no operation on it may: `any(n ∈ Int) (Int) { n }`
 	// computes nothing and still needs math/big (the book's chapter 6, ADR
@@ -261,6 +304,27 @@ func goZero(t string) string {
 	}
 	return "*new(" + t + ")"
 }
+
+// callRefs are a call's arguments. THE ZERO IS WRITTEN TYPED there (ADR 0190
+// item 2): `error(nil)`, since a template may put it where Go has no type to
+// read an untyped nil at, `nil == nil` or `x := nil`.
+func (p *printer) callRefs(vs []ir.V) []string {
+	out := p.refs(vs)
+	for i, v := range vs {
+		if v = p.pl.Res(v); p.pl.Zero[v] && out[i] == "nil" && !PlantZeroUntyped {
+			if t := p.typeOf(v); strings.HasPrefix(t, "*") || strings.HasPrefix(t, "func") || strings.HasPrefix(t, "chan") {
+				out[i] = "(" + t + ")(nil)"
+			} else {
+				out[i] = t + "(nil)"
+			}
+		}
+	}
+	return out
+}
+
+// PlantZeroUntyped writes a call's zero as a bare nil, as before: Go refuses
+// `nil == nil` (TestAnAbsentPointIsTheZero).
+var PlantZeroUntyped bool
 
 func (p *printer) refs(vs []ir.V) []string {
 	out := make([]string, len(vs))
@@ -653,7 +717,7 @@ func (p *printer) call(s *ir.Stmt) {
 		return
 	}
 	p.importsOf(q)
-	expr := emit.Fill(q.Form, p.refs(s.Args)...)
+	expr := emit.Fill(q.Form, p.callRefs(s.Args)...)
 	// GO'S OWN VARIADIC CALL for a list written at the call (variadicWords):
 	// the elements in the spread's place, `f(x, a, b)` for `f(x, []T{a, b}...)`.
 	if q.Variadic && len(s.Args) > 0 && p.words[s.Args[len(s.Args)-1]] != nil {

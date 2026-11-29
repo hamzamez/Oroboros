@@ -389,7 +389,9 @@ and owing k ≥ 1, a byte in [lo, hi] goes to (k − 1, 80, BF) and any other is
     utf8_encode(s ∈ String) ∈ Array(0..255)                      ensure utf8_valid(result)
 
 (the core's `utf8-valid`, `utf8-decode` and `utf8-encode`, J's spelling by σ_J; `utf8_decode` was
-`utf8_text` until ADR 0187.) The laws: utf8_decode(utf8_encode(s)) = s for every s, and
+`utf8_text` until ADR 0187.) A host's string is a table of
+bytes, by the laws its declarations state: `string_of_bytes … ensure bytes_of_string(s) == b` and `bytes_of_string …
+ensure b == utf8_encode(s)` (ADR 0190 item 3, `emit/hostlaw.go`), read in a claim alone. The laws: utf8_decode(utf8_encode(s)) = s for every s, and
 utf8_encode(utf8_decode(b)) = b where utf8_valid(b); e is a monoid homomorphism, injective, and
 monotone for the lexicographic orders, so Σ\*'s order is B\*'s pulled back along it (ADR 0187).
 e of a literal folds to its bytes, a homomorphism being determined on its generators.

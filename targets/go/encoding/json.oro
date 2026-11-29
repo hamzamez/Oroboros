@@ -36,13 +36,13 @@ module go/encoding/json {
     set Delim = host "json.Delim"
 
     fn Valid(data ∈ Array(0..255)) (Bool) pure { host expr "json.Valid(${data})" import "encoding/json" }
-    fn Compact(dst ∈ `go/bytes`.Buffer, src ∈ Array(0..255)) (result.result((), error)) {
+    fn Compact(dst ∈ `go/bytes`.Buffer, src ∈ Array(0..255)) (result.result((), error)) ensure src' == src {
         host expr "json.Compact(${dst}, ${src})" import "encoding/json"
     }
-    fn Indent(dst ∈ `go/bytes`.Buffer, src ∈ Array(0..255), prefix ∈ bytestring, indent ∈ bytestring) (result.result((), error)) {
+    fn Indent(dst ∈ `go/bytes`.Buffer, src ∈ Array(0..255), prefix ∈ bytestring, indent ∈ bytestring) (result.result((), error)) ensure src' == src {
         host expr "json.Indent(${dst}, ${src}, ${prefix}, ${indent})" import "encoding/json"
     }
-    fn HTMLEscape(dst ∈ `go/bytes`.Buffer, src ∈ Array(0..255)) (`go/bytes`.Buffer) {
+    fn HTMLEscape(dst ∈ `go/bytes`.Buffer, src ∈ Array(0..255)) (`go/bytes`.Buffer) ensure src' == src {
         host stmt "json.HTMLEscape(${dst}, ${src})" import "encoding/json"
     }
     fn NewDecoder(r ∈ `go/io`.Reader) (Decoder) { host expr "json.NewDecoder(${r})" import "encoding/json" }

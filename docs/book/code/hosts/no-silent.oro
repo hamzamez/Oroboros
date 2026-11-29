@@ -1,0 +1,7 @@
+use silent
+
+export fn first() (0..255) {
+    t = utf8_encode("....")
+    n = silent.fill(t, "abcd")
+    t[0]
+}

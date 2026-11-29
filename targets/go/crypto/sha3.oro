@@ -45,8 +45,8 @@ module go/crypto/sha3 {
     fn New512() (SHA3) { host expr "sha3.New512()" import "crypto/sha3" }
     fn NewSHAKE128() (SHAKE) { host expr "sha3.NewSHAKE128()" import "crypto/sha3" }
     fn NewSHAKE256() (SHAKE) { host expr "sha3.NewSHAKE256()" import "crypto/sha3" }
-    fn NewCSHAKE128(n ∈ Array(0..255), s ∈ Array(0..255)) (SHAKE) { host expr "sha3.NewCSHAKE128(${n}, ${s})" import "crypto/sha3" }
-    fn NewCSHAKE256(n ∈ Array(0..255), s ∈ Array(0..255)) (SHAKE) { host expr "sha3.NewCSHAKE256(${n}, ${s})" import "crypto/sha3" }
+    fn NewCSHAKE128(n ∈ Array(0..255), s ∈ Array(0..255)) (SHAKE) ensure n' == n && s' == s { host expr "sha3.NewCSHAKE128(${n}, ${s})" import "crypto/sha3" }
+    fn NewCSHAKE256(n ∈ Array(0..255), s ∈ Array(0..255)) (SHAKE) ensure n' == n && s' == s { host expr "sha3.NewCSHAKE256(${n}, ${s})" import "crypto/sha3" }
 
     module SHA3 {
         use result
@@ -62,7 +62,7 @@ module go/crypto/sha3 {
     }
     module SHAKE {
         use result
-        fn Write(self ∈ SHAKE, p ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.result((), error)) ensure n == len(p) {
+        fn Write(self ∈ SHAKE, p ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.result((), error)) ensure n == len(p) && p' == p {
             host expr "${self}.Write(${p})" import "crypto/sha3"
         }
         // The extendable output: len p more bytes of the stream, never an error.

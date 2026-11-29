@@ -25,11 +25,11 @@ module go/compress/zlib {
     fn NewWriterLevel(w ∈ `go/io`.Writer, level ∈ Word) (result.result(Writer, error)) {
         host expr "zlib.NewWriterLevel(${w}, ${level})" import "compress/zlib"
     }
-    fn NewWriterLevelDict(w ∈ `go/io`.Writer, level ∈ Word, dict ∈ Array(0..255)) (result.result(Writer, error)) {
+    fn NewWriterLevelDict(w ∈ `go/io`.Writer, level ∈ Word, dict ∈ Array(0..255)) (result.result(Writer, error)) ensure dict' == dict {
         host expr "zlib.NewWriterLevelDict(${w}, ${level}, ${dict})" import "compress/zlib"
     }
     fn NewReader(r ∈ `go/io`.Reader) (result.result(`go/io`.ReadCloser, error)) { host expr "zlib.NewReader(${r})" import "compress/zlib" }
-    fn NewReaderDict(r ∈ `go/io`.Reader, dict ∈ Array(0..255)) (result.result(`go/io`.ReadCloser, error)) {
+    fn NewReaderDict(r ∈ `go/io`.Reader, dict ∈ Array(0..255)) (result.result(`go/io`.ReadCloser, error)) ensure dict' == dict {
         host expr "zlib.NewReaderDict(${r}, ${dict})" import "compress/zlib"
     }
     fn ErrChecksum() (error) pure { host expr "zlib.ErrChecksum" import "compress/zlib" }

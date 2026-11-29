@@ -64,11 +64,11 @@ module go/encoding/base64 {
         }
         // A WRITE-BORROW: E(src) into dst[0, EncodedLen(len src)).
         fn Encode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255)) (Encoding)
-                where 4 * ((len(src) + 2) / 3) <= len(dst) ensure len(dst') == len(dst) {
+                where 4 * ((len(src) + 2) / 3) <= len(dst) ensure len(dst') == len(dst) && src' == src {
             host stmt "${self}.Encode(${dst}, ${src})" import "encoding/base64"
         }
         fn AppendEncode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255))
-                (dst' ∈ Array(0..255) linear) ensure len(dst') >= len(dst) {
+                (dst' ∈ Array(0..255) linear) ensure len(dst') >= len(dst) && src' == src {
             host expr "${self}.AppendEncode(${dst}, ${src})" import "encoding/base64"
         }
         fn EncodeToString(self ∈ Encoding, src ∈ Array(0..255)) (String) pure {
@@ -77,11 +77,11 @@ module go/encoding/base64 {
         // A PARTIAL SUCCESS: the bytes decoded before a bad one come with the error.
         fn Decode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255))
                 (n ∈ 0..2^63-1, r ∈ result.result((), error))
-                where 3 * (len(src) / 4) + 2 <= len(dst) ensure n <= len(dst') && len(dst') == len(dst) {
+                where 3 * (len(src) / 4) + 2 <= len(dst) ensure n <= len(dst') && len(dst') == len(dst) && src' == src {
             host expr "${self}.Decode(${dst}, ${src})" import "encoding/base64"
         }
         fn AppendDecode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255))
-                (dst' ∈ Array(0..255) linear, r ∈ result.result((), error)) ensure len(dst') >= len(dst) {
+                (dst' ∈ Array(0..255) linear, r ∈ result.result((), error)) ensure len(dst') >= len(dst) && src' == src {
             host expr "${self}.AppendDecode(${dst}, ${src})" import "encoding/base64"
         }
         fn DecodeString(self ∈ Encoding, s ∈ bytestring) (Array(0..255) × result.result((), error)) pure {

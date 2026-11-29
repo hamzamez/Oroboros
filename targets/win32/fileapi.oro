@@ -32,7 +32,7 @@ module windows/fileapi {
     // WHAT THE LANGUAGE COULD NOT SAY ON MASM, IT SAYS HERE: the buffer was a
     // raw pointer there (`x64.lea` of the target's one scratch buffer); here it
     // is a language table, borrowed.
-    fn WriteFile(h ∈ winnt.HANDLE, s ∈ Array(0..255)) (put ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(s) <= 2^32-1 {
+    fn WriteFile(h ∈ winnt.HANDLE, s ∈ Array(0..255)) (put ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(s) <= 2^32-1 ensure s' == s {
         host expr call WriteFile(h, s, len(s), &put, NULL) stdcall lib "kernel32"
     }
 

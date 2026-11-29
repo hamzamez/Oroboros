@@ -107,6 +107,10 @@ type Prim struct {
 	// fact into a conjunctive fragment, from which everything follows.
 	Ensures *core.Term
 
+	// Unwritten are the parameters, by name, whose table the call leaves as it
+	// was, `ensure x' == x` (unwritten.go, ADR 0191).
+	Unwritten map[string]bool
+
 	// InPlace are the components of the threaded result that are a write-borrow's
 	// buffer handed back as THE SAME STORAGE (ADR 0070): component Result is the
 	// argument Arg itself. The header says so by naming no `p'` among its results
@@ -675,6 +679,7 @@ func (tg *Target) finish(wrap func(error) error) error {
 	if err := tg.checkViews(); err != nil {
 		return wrap(err)
 	}
+	tg.inheritUnwritten()
 	if err := tg.checkWord(); err != nil {
 		return wrap(err)
 	}
@@ -3993,6 +3998,9 @@ func primOf(nameT, argsT, resultT, kindT *core.Term, rest []*core.Term, path str
 		return Prim{}, fmt.Errorf("%s: %s is %s and needs an emission template", path, p.Name, p.Kind)
 	}
 	if err := checkVariadic(p, path); err != nil {
+		return Prim{}, err
+	}
+	if err := takeUnwritten(&p, path); err != nil {
 		return Prim{}, err
 	}
 	return p, nil

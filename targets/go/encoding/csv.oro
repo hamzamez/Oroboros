@@ -45,10 +45,10 @@ module go/encoding/csv {
     }
     module Writer {
         use result
-        fn Write(self ∈ Writer, record ∈ Array(bytestring)) (result.result((), error)) {
+        fn Write(self ∈ Writer, record ∈ Array(bytestring)) (result.result((), error)) ensure (record' == record) {
             host expr "${self}.Write(${record})" import "encoding/csv"
         }
-        fn WriteAll(self ∈ Writer, records ∈ Array(Array(bytestring))) (result.result((), error)) {
+        fn WriteAll(self ∈ Writer, records ∈ Array(Array(bytestring))) (result.result((), error)) ensure records' == records {
             host expr "${self}.WriteAll(${records})" import "encoding/csv"
         }
         fn Flush(self ∈ Writer) (Writer) { host stmt "${self}.Flush()" import "encoding/csv" }

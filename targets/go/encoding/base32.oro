@@ -50,11 +50,11 @@ module go/encoding/base32 {
             host expr "${self}.DecodedLen(${n})" import "encoding/base32"
         }
         fn Encode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255)) (Encoding)
-                where 8 * ((len(src) + 4) / 5) <= len(dst) ensure len(dst') == len(dst) {
+                where 8 * ((len(src) + 4) / 5) <= len(dst) ensure len(dst') == len(dst) && src' == src {
             host stmt "${self}.Encode(${dst}, ${src})" import "encoding/base32"
         }
         fn AppendEncode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255))
-                (dst' ∈ Array(0..255) linear) ensure len(dst') >= len(dst) {
+                (dst' ∈ Array(0..255) linear) ensure len(dst') >= len(dst) && src' == src {
             host expr "${self}.AppendEncode(${dst}, ${src})" import "encoding/base32"
         }
         fn EncodeToString(self ∈ Encoding, src ∈ Array(0..255)) (String) pure {
@@ -62,11 +62,11 @@ module go/encoding/base32 {
         }
         fn Decode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255))
                 (n ∈ 0..2^63-1, r ∈ result.result((), error))
-                where 5 * (len(src) / 8) + 4 <= len(dst) ensure n <= len(dst') && len(dst') == len(dst) {
+                where 5 * (len(src) / 8) + 4 <= len(dst) ensure n <= len(dst') && len(dst') == len(dst) && src' == src {
             host expr "${self}.Decode(${dst}, ${src})" import "encoding/base32"
         }
         fn AppendDecode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255))
-                (dst' ∈ Array(0..255) linear, r ∈ result.result((), error)) ensure len(dst') >= len(dst) {
+                (dst' ∈ Array(0..255) linear, r ∈ result.result((), error)) ensure len(dst') >= len(dst) && src' == src {
             host expr "${self}.AppendDecode(${dst}, ${src})" import "encoding/base32"
         }
         fn DecodeString(self ∈ Encoding, s ∈ bytestring) (Array(0..255) × result.result((), error)) pure {

@@ -128,3 +128,36 @@ Each is its own check and commit. 4 is sound alone, and 5 accepts more.
 
 If D1 or D2 asks for claims on hundreds of declarations, the default has the wrong grain, and the finding comes back to
 hamza before anything is built on it.
+
+## 9. The census (2026-11-29, by the compiler's own loaded targets)
+
+Distinct declarations, derived variants folded into theirs. The Win32 C calls are not in it: they are declared by
+prototype and the census did not read them.
+
+| | Go | JavaScript | JVM |
+|---|---|---|---|
+| **D1**, not pure, a table given with no mode | 88 | 5 | 1 |
+| **D2**, not pure, an object given, a table answered | 20 | 0 | 0 |
+| not pure, no object given, a table answered | 8 | 2 | 2 |
+| pure, an object given, a table answered | 32 | 0 | 0 |
+
+ADR 0191 and the discussion rested on 12 for D1 and 6 for D2, a text script's, which read neither a result inside a
+`result.Result` nor a declaration whose header spans lines. **The decision was taken on wrong figures, so it goes back to
+hamza** (§8), with what the algebra makes of the right ones.
+
+**D1's 88 are not 88 claims.** Three laws take most of them:
+- **A law is inherited along a view.** 28 are `Write`, `WriteAt` and `WriteAll`, and `axiom X ⊆ io.Writer` already says X's
+  method is io.Writer's. The claim is io.Writer's, where Go states it ("Write must not modify the slice data, even
+  temporarily"), and the axiom's check carries it.
+- **A variadic's list is the call's own.** 19 are `fmt`'s and `log`'s: the list is gathered at the call, so writing it
+  writes nothing the program has. Only a spread passes a table of the program's.
+- **C's `const T*` is the claim**, stated by the prototype and checked against it, so Win32's need nothing written.
+
+41 are left on Go, 5 on JavaScript and 1 on the JVM, each read against its host's source.
+
+**D2's 20 and the 8 given no object** are read one by one in any case, since each is a claim about the host's memory. By
+their documentation I expect all but `csv.Reader.Read` (its record reused under `ReuseRecord`) to be new.
+
+**The 32 pure ones** are 20 of `regexp`'s, 6 of `time`'s, 3 of `bytes`', 2 of the encodings' and `url`'s, over objects that do not change after they are
+made. `Regexp.SubexpNames` answers the object's own slice, which is sound for that reason and no other, so the reading
+is *is the object immutable*, and not *is the result new*.

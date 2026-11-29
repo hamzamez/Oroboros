@@ -27,7 +27,7 @@ module go/hash/maphash {
         use result
         // The zero Hash, its seed drawn at its first use: the struct literal.
         fn new() (MapHash) { host expr "new(maphash.Hash)" import "hash/maphash" }
-        fn Write(self ∈ MapHash, b ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.result((), error)) ensure n == len(b) {
+        fn Write(self ∈ MapHash, b ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.result((), error)) ensure n == len(b) && b' == b {
             host expr "${self}.Write(${b})" import "hash/maphash"
         }
         fn WriteString(self ∈ MapHash, s ∈ bytestring) (0..2^63-1 × result.result((), error)) {

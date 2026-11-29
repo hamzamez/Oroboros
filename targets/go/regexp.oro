@@ -141,11 +141,11 @@ module go/regexp {
         }
         // CONSUME AND RETURN: the template expanded at the match, appended to dst.
         fn Expand(self ∈ Regexp, dst ∈ Array(0..255) linear, template ∈ Array(0..255), src ∈ Array(0..255),
-                match ∈ Array(Int)) (dst' ∈ Array(0..255) linear) ensure len(dst') >= len(dst) {
+                match ∈ Array(Int)) (dst' ∈ Array(0..255) linear) ensure len(dst') >= len(dst) && template' == template && src' == src && match' == match {
             host expr "${self}.Expand(${dst}, ${template}, ${src}, ${match})" import "regexp"
         }
         fn ExpandString(self ∈ Regexp, dst ∈ Array(0..255) linear, template ∈ bytestring, src ∈ bytestring,
-                match ∈ Array(Int)) (dst' ∈ Array(0..255) linear) ensure len(dst') >= len(dst) {
+                match ∈ Array(Int)) (dst' ∈ Array(0..255) linear) ensure len(dst') >= len(dst) && match' == match {
             host expr "${self}.ExpandString(${dst}, ${template}, ${src}, ${match})" import "regexp"
         }
         // The pattern's text; never an error (src/regexp/regexp.go).

@@ -143,7 +143,7 @@ module go/os {
         host expr "os.ReadFile(${name})" import "os"
     }
     fn WriteFile(name ∈ bytestring, data ∈ Array(0..255),
-        perm ∈ 0..2^32-1) (result.result((), error)) {
+        perm ∈ 0..2^32-1) (result.result((), error)) ensure data' == data {
         host expr "os.WriteFile(${name}, ${data}, os.FileMode(${perm}))" import "os"
     }
     fn Open(name ∈ bytestring) (result.result(File, error)) {
@@ -322,7 +322,7 @@ module go/os {
             host expr "${self}.Read(${p})" import "os"
         }
         // io.Writer's contract: n = len b exactly when err is nil.
-        fn Write(self ∈ File, b ∈ Array(0..255)) (0..2^63-1 × result.result((), error)) {
+        fn Write(self ∈ File, b ∈ Array(0..255)) (0..2^63-1 × result.result((), error)) ensure b' == b {
             host expr "${self}.Write(${b})" import "os"
         }
         fn WriteString(self ∈ File, s ∈ bytestring) (0..2^63-1 × result.result((), error)) {
@@ -337,7 +337,7 @@ module go/os {
                 (n ∈ 0..2^63-1, r ∈ result.result((), error)) ensure n <= len(b') && len(b') == len(b) {
             host expr "${self}.ReadAt(${b}, int64(${off}))" import "os"
         }
-        fn WriteAt(self ∈ File, b ∈ Array(0..255), off ∈ -2^63..2^63-1) (0..2^63-1 × result.result((), error)) {
+        fn WriteAt(self ∈ File, b ∈ Array(0..255), off ∈ -2^63..2^63-1) (0..2^63-1 × result.result((), error)) ensure b' == b {
             host expr "${self}.WriteAt(${b}, int64(${off}))" import "os"
         }
         fn Seek(self ∈ File, offset ∈ -2^63..2^63-1, whence ∈ Word) (result.result(-2^63..2^63-1, error)) {
@@ -464,7 +464,7 @@ module go/os {
         fn ReadFile(self ∈ Root, name ∈ bytestring) (result.result(Array(0..255), error)) {
             host expr "${self}.ReadFile(${name})" import "os"
         }
-        fn WriteFile(self ∈ Root, name ∈ bytestring, data ∈ Array(0..255), perm ∈ 0..2^32-1) (result.result((), error)) {
+        fn WriteFile(self ∈ Root, name ∈ bytestring, data ∈ Array(0..255), perm ∈ 0..2^32-1) (result.result((), error)) ensure data' == data {
             host expr "${self}.WriteFile(${name}, ${data}, os.FileMode(${perm}))" import "os"
         }
         fn Mkdir(self ∈ Root, name ∈ bytestring, perm ∈ 0..2^32-1) (result.result((), error)) {

@@ -44,7 +44,7 @@ provides java os/host {
     // order, so the path is named first: this template once named the data
     // first, took the path as a short[], and never compiled. `Files.write`
     // creates with 0666 before the umask, as the other two hosts do.
-    fn WriteFile(path ∈ String, data ∈ Array(0..255)) (r ∈ result.Result((), error)) {
+    fn WriteFile(path ∈ String, data ∈ Array(0..255)) (r ∈ result.Result((), error)) ensure data' == data {
         host expr "try { final Path $oroP = Path.of(${path}); Files.write($oroP, ${data}); ${r}0 = null; } catch (Exception $oroE) { ${r}0 = $oroE; }" import "java.nio.file.*"
     }
 

@@ -51,7 +51,7 @@ module js/Array {
     fn `map`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a}.map(${b})" }
     fn filter(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a}.filter(${b})" }
     fn reduce(a ∈ Any, b ∈ Any, c ∈ Any) (Any) pure { host expr "${a}.reduce(${b}, ${c})" }
-    fn forEach(a ∈ Array(Int), f ∈ fn(x ∈ elems(a)) () ordered calls 0..len(a)) (Any) {
+    fn forEach(a ∈ Array(Int), f ∈ fn(x ∈ elems(a)) () ordered calls 0..len(a)) (Any) ensure a' == a {
         host stmt "${a}.forEach(${f})"
     }
     fn some(a ∈ Array(Int), p ∈ fn(x ∈ elems(a)) (b ∈ Bool) ordered calls 0..len(a)) (Bool) pure {

@@ -72,15 +72,15 @@ module go/bytes {
     // capacity its length, read during the call.
     set Yield = fn(v ∈ Array(0..255)) (more ∈ Bool) ordered
 
-    fn Lines(s ∈ Array(0..255), yield ∈ Yield) (Any) { host stmt "bytes.Lines(${s})(${yield})" import "bytes" }
-    fn SplitSeq(s ∈ Array(0..255), sep ∈ Array(0..255), yield ∈ Yield) (Any) {
+    fn Lines(s ∈ Array(0..255), yield ∈ Yield) (Any) ensure s' == s { host stmt "bytes.Lines(${s})(${yield})" import "bytes" }
+    fn SplitSeq(s ∈ Array(0..255), sep ∈ Array(0..255), yield ∈ Yield) (Any) ensure s' == s && sep' == sep {
         host stmt "bytes.SplitSeq(${s}, ${sep})(${yield})" import "bytes"
     }
-    fn SplitAfterSeq(s ∈ Array(0..255), sep ∈ Array(0..255), yield ∈ Yield) (Any) {
+    fn SplitAfterSeq(s ∈ Array(0..255), sep ∈ Array(0..255), yield ∈ Yield) (Any) ensure s' == s && sep' == sep {
         host stmt "bytes.SplitAfterSeq(${s}, ${sep})(${yield})" import "bytes"
     }
-    fn FieldsSeq(s ∈ Array(0..255), yield ∈ Yield) (Any) { host stmt "bytes.FieldsSeq(${s})(${yield})" import "bytes" }
-    fn FieldsFuncSeq(s ∈ Array(0..255), f ∈ RunePred, yield ∈ Yield) (Any) {
+    fn FieldsSeq(s ∈ Array(0..255), yield ∈ Yield) (Any) ensure s' == s { host stmt "bytes.FieldsSeq(${s})(${yield})" import "bytes" }
+    fn FieldsFuncSeq(s ∈ Array(0..255), f ∈ RunePred, yield ∈ Yield) (Any) ensure s' == s {
         host stmt "bytes.FieldsFuncSeq(${s}, ${f})(${yield})" import "bytes"
     }
 
@@ -242,9 +242,9 @@ module go/bytes {
     // this call"), and the Buffer writes into its storage: a CONSUME, the table
     // copied so that nothing the program holds is written. NewBufferString and
     // NewReader copy or only read.
-    fn NewBuffer(buf ∈ Array(0..255)) (Buffer) { host expr "bytes.NewBuffer(bytes.Clone(${buf}))" import "bytes" }
+    fn NewBuffer(buf ∈ Array(0..255)) (Buffer) ensure buf' == buf { host expr "bytes.NewBuffer(bytes.Clone(${buf}))" import "bytes" }
     fn NewBufferString(s ∈ bytestring) (Buffer) { host expr "bytes.NewBufferString(${s})" import "bytes" }
-    fn NewReader(b ∈ Array(0..255)) (Reader) { host expr "bytes.NewReader(${b})" import "bytes" }
+    fn NewReader(b ∈ Array(0..255)) (Reader) ensure b' == b { host expr "bytes.NewReader(${b})" import "bytes" }
 
     module Buffer {
         use result
@@ -316,7 +316,7 @@ module go/bytes {
         fn UnreadByte(self ∈ Reader) (result.result((), error)) { host expr "${self}.UnreadByte()" import "bytes" }
         fn UnreadRune(self ∈ Reader) (result.result((), error)) { host expr "${self}.UnreadRune()" import "bytes" }
         // The Reader reads the table it is reset to and writes nothing.
-        fn Reset(self ∈ Reader, b ∈ Array(0..255)) (Reader) { host stmt "${self}.Reset(${b})" import "bytes" }
+        fn Reset(self ∈ Reader, b ∈ Array(0..255)) (Reader) ensure b' == b { host stmt "${self}.Reset(${b})" import "bytes" }
         fn Seek(self ∈ Reader, offset ∈ -2^63..2^63-1, whence ∈ Word) (result.result(-2^63..2^63-1, error)) {
             host expr "${self}.Seek(int64(${offset}), ${whence})" import "bytes"
         }

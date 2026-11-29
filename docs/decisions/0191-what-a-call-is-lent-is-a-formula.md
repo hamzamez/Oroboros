@@ -7,7 +7,8 @@ variadic of places "agree to b, refuse it now"; on a λ over a lent cell "refuse
 [0084](0084-an-address-is-an-integer-and-ownership-is-a-view.md) item 6; amends
 [0069](0069-an-observer-at-a-host-parameter.md), [0070](0070-a-header-is-the-callers-view-of-a-borrow.md),
 [0048](0048-a-host-writes-a-cell-through-a-reference.md), [0046](0046-a-variadic-call-is-its-declaration-applied-to-a-word.md).
-**Item 5 built** ([modes](../../gauntlet/results/modes-2026-11-29.md)); the rest not.
+**Item 5 built** ([modes](../../gauntlet/results/modes-2026-11-29.md)), **and item 2's written tables**
+([unwritten](../../gauntlet/results/unwritten-2026-11-29.md)); the rest not.
 
 ## Context
 
@@ -43,7 +44,9 @@ forgotten.
 ## Why not
 
 - **`lent`, a word on the window**: the polarity is wrong. Forgotten, it is a wrong answer; `↦` forgotten is a refusal.
-  Of 1,034 host declarations in `targets/go`, a script read 6 that the default touches.
+  **Corrected 2026-11-29**: this said that a script read 6 declarations of `targets/go` the window default touches, and
+  hamza was told 12 for the written table's. The compiler's own count is 20 (28 with those given no object) and 88
+  ([window-research.md](../window-research.md) §9).
 - **A window ended by any effect**: it declares `Scanner.Bytes` and refuses `File.Write(out, Scanner.Bytes(s))`, which is
   what the function is for.
 - **The scope form** (`with_bytes(s, fn(v) { … })`): a definition over C, and alone it protects nothing; changing the

@@ -55,7 +55,7 @@ provides js os/host {
 
     // Put on the store (lib/os/go.oro). `writeFileSync`'s default mode is 0o666,
     // before the umask, which is the one every host shares.
-    fn WriteFile(path ∈ String, data ∈ Array(0..255)) (r ∈ result.Result((), error)) {
+    fn WriteFile(path ∈ String, data ∈ Array(0..255)) (r ∈ result.Result((), error)) ensure data' == data {
         host expr "try { fs.writeFileSync(${path}, Buffer.from(${data})); ${r}0 = null; } catch (e) { ${r}0 = e; }" import "node:fs"
     }
 

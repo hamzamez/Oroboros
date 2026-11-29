@@ -465,6 +465,43 @@ that disagree. A declaration that claims less than the truth is safe and merely 
 `(Int)` where `(0..9)` would do loses you a proof and nothing else. A declaration that
 claims more than the truth is how a wrong answer gets in. When in doubt, claim less.
 
+And a declaration that says *nothing* should claim the least. Say nothing of a table the function is
+given:
+
+<!-- file docs/book/code/hosts/silent/go.oro -->
+```go
+provides go silent {
+    use go
+    fn fill(b ∈ Array(0..255), s ∈ go.bytestring) (0..2^63-1) { host expr "copy(${b}, ${s})" }
+}
+```
+
+Go's `copy(b, s)` writes into `b`. The declaration forgot to say so; `linear` is the word (chapter 15).
+It did not say the opposite either, and the opposite is what a program needs to hand over a table it
+goes on using:
+
+<!-- file docs/book/code/hosts/no-silent.oro -->
+```go
+use silent
+
+export fn first() (0..255) {
+    t = utf8_encode("....")
+    n = silent.fill(t, "abcd")
+    t[0]
+}
+```
+
+<!-- gen go docs/book/code/hosts/no-silent.oro -->
+```
+gen: hosts-first: argument 1 of silent.fill, t, is a table silent.fill may write: it is not pure, and its declaration does not say b is left as it was (ADR 0191). A table is immutable, and every other name of it would see the write. Declare it `ensure b' == b` where the host says so, or `linear`; or give it a buffer, or a copy
+```
+
+`b'` is `b` after the call, so `ensure b' == b` says the call leaves it as it was. Go's `io.Writer`
+promises that in words ("Write must not modify the slice data, even temporarily"), and its
+declaration says it once, for every type the targets declare to be a writer. A function declared
+`pure` says it already. What a silent declaration still takes is a buffer, or a table made right there
+for the call, which no other name has.
+
 ---
 
 ## 18.6 A function the host calls

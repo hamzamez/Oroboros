@@ -72,6 +72,13 @@ func (tg *Target) cstringVariants() {
 				}
 				mask |= 1 << i
 				v.Args[i] = "array int 0 255"
+				// a C string is `const char *`, so the buffer holding one is left as
+				// it was (unwritten.go)
+				u := map[string]bool{q.Names[i]: true}
+				for x := range v.Unwritten {
+					u[x] = true
+				}
+				v.Unwritten = u
 				where = replaceConjunct(where, "nulfree", q.Names[i], holdsNul(q.Names[i]))
 			}
 			v.Where = where

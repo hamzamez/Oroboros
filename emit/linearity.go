@@ -125,6 +125,9 @@ func (c *linChecker) scan(t *core.Term, env, taken map[string]bool) error {
 		if err := c.bufferArgs(p, as, env, taken); err != nil {
 			return err
 		}
+		if err := c.givenTables(p, as, env, taken); err != nil {
+			return err
+		}
 		body, raw, _ := openFresh(k, taken, sameName)
 		bufs := make([]bool, len(raw))
 		for i, name := range raw {
@@ -211,7 +214,10 @@ func (c *linChecker) scan(t *core.Term, env, taken map[string]bool) error {
 			if err := c.storeTarget(p, t.Kids[1:], env, taken); err != nil {
 				return err
 			}
-			return c.bufferArgs(p, t.Kids[1:], env, taken)
+			if err := c.bufferArgs(p, t.Kids[1:], env, taken); err != nil {
+				return err
+			}
+			return c.givenTables(p, t.Kids[1:], env, taken)
 		}
 	}
 	return nil

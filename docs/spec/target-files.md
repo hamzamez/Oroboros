@@ -541,6 +541,11 @@ fn AppendInt(dst ∈ Array(0..255) linear, i ∈ int64, base ∈ Int) (dst' ∈ 
 - **`p'` in `ensure` is the buffer after the call.** A write-borrow states `len(p') == len(p)`, an
   append that it grows.
 - A buffer among the results without a name is refused: it is the old threaded spelling.
+- **`x' == x` in `ensure`, x a table with no mode, says the call leaves x as it was** (ADR 0191 item 2,
+  unwritten-2026-11-29). A declaration that is not `pure` and does not say it may write x, so the argument there
+  is a buffer, or a table made for the call (a literal, a rule, a scope), and a table another name shares is
+  refused. An interface's claim is its subjects', by position, along `axiom X ⊆ I`. A pure declaration says it by
+  being pure, and a C string's buffer by being `const char *` (ADR 0168).
 
 ### A result RANGE
 

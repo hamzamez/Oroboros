@@ -75,9 +75,9 @@ module go/fmt {
     }
 
     // ---------------------------------------------------------- to standard output
-    fn Print(a ∈ Array(go.Value)) (Any) variadic { host stmt "fmt.Print(${a}...)" import "fmt" }
-    fn Println(a ∈ Array(go.Value)) (Any) variadic { host stmt "fmt.Println(${a}...)" import "fmt" }
-    fn Printf(format ∈ bytestring, a ∈ Array(go.Value)) (Any) variadic {
+    fn Print(a ∈ Array(go.Value)) (Any) variadic ensure a' == a { host stmt "fmt.Print(${a}...)" import "fmt" }
+    fn Println(a ∈ Array(go.Value)) (Any) variadic ensure a' == a { host stmt "fmt.Println(${a}...)" import "fmt" }
+    fn Printf(format ∈ bytestring, a ∈ Array(go.Value)) (Any) variadic ensure a' == a {
         host stmt "fmt.Printf(${format}, ${a}...)" import "fmt"
     }
 
@@ -94,30 +94,30 @@ module go/fmt {
 
     // ------------------------------------------------------------- to a buffer
     fn Append(b ∈ Array(0..255) linear, a ∈ Array(go.Value)) (b' ∈ Array(0..255) linear) variadic
-            ensure len(b') >= len(b) {
+            ensure len(b') >= len(b) && a' == a {
         host expr "fmt.Append(${b}, ${a}...)" import "fmt"
     }
     fn Appendln(b ∈ Array(0..255) linear, a ∈ Array(go.Value)) (b' ∈ Array(0..255) linear) variadic
-            ensure len(b') > len(b) {
+            ensure len(b') > len(b) && a' == a {
         host expr "fmt.Appendln(${b}, ${a}...)" import "fmt"
     }
     fn Appendf(b ∈ Array(0..255) linear, format ∈ bytestring,
-        a ∈ Array(go.Value)) (b' ∈ Array(0..255) linear) variadic ensure len(b') >= len(b) {
+        a ∈ Array(go.Value)) (b' ∈ Array(0..255) linear) variadic ensure len(b') >= len(b) && a' == a {
         host expr "fmt.Appendf(${b}, ${format}, ${a}...)" import "fmt"
     }
 
     // ------------------------------------------------------------- to a Writer
     // The pair is handed back: n, the bytes written, and the write's error.
     fn Fprint(w ∈ `go/io`.Writer,
-        a ∈ Array(go.Value)) (0..2^63-1 × result.result((), error)) variadic {
+        a ∈ Array(go.Value)) (0..2^63-1 × result.result((), error)) variadic ensure a' == a {
         host expr "fmt.Fprint(${w}, ${a}...)" import "fmt"
     }
     fn Fprintln(w ∈ `go/io`.Writer,
-        a ∈ Array(go.Value)) (0..2^63-1 × result.result((), error)) variadic {
+        a ∈ Array(go.Value)) (0..2^63-1 × result.result((), error)) variadic ensure a' == a {
         host expr "fmt.Fprintln(${w}, ${a}...)" import "fmt"
     }
     fn Fprintf(w ∈ `go/io`.Writer, format ∈ bytestring,
-        a ∈ Array(go.Value)) (0..2^63-1 × result.result((), error)) variadic {
+        a ∈ Array(go.Value)) (0..2^63-1 × result.result((), error)) variadic ensure a' == a {
         host expr "fmt.Fprintf(${w}, ${format}, ${a}...)" import "fmt"
     }
 
@@ -159,7 +159,7 @@ module go/fmt {
 
     // ------------------------------------------------------------------ errors
     // Not pure: each call is a new error, and == on errors is identity.
-    fn Errorf(format ∈ bytestring, a ∈ Array(go.Value)) (error) variadic {
+    fn Errorf(format ∈ bytestring, a ∈ Array(go.Value)) (error) variadic ensure a' == a {
         host expr "fmt.Errorf(${format}, ${a}...)" import "fmt"
     }
 }

@@ -27,11 +27,11 @@ module go/compress/flate {
     fn NewWriter(w ∈ `go/io`.Writer, level ∈ Word) (result.result(Writer, error)) {
         host expr "flate.NewWriter(${w}, ${level})" import "compress/flate"
     }
-    fn NewWriterDict(w ∈ `go/io`.Writer, level ∈ Word, dict ∈ Array(0..255)) (result.result(Writer, error)) {
+    fn NewWriterDict(w ∈ `go/io`.Writer, level ∈ Word, dict ∈ Array(0..255)) (result.result(Writer, error)) ensure dict' == dict {
         host expr "flate.NewWriterDict(${w}, ${level}, ${dict})" import "compress/flate"
     }
     fn NewReader(r ∈ `go/io`.Reader) (`go/io`.ReadCloser) { host expr "flate.NewReader(${r})" import "compress/flate" }
-    fn NewReaderDict(r ∈ `go/io`.Reader, dict ∈ Array(0..255)) (`go/io`.ReadCloser) {
+    fn NewReaderDict(r ∈ `go/io`.Reader, dict ∈ Array(0..255)) (`go/io`.ReadCloser) ensure dict' == dict {
         host expr "flate.NewReaderDict(${r}, ${dict})" import "compress/flate"
     }
     module Writer {

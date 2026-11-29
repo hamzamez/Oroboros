@@ -94,6 +94,14 @@ func (tg *Target) lendVariants() {
 		}
 		v.Results = append([]string{LentType}, res...)
 		v.Result = ""
+		if p.Pure { // what it writes is the buffer it is lent, and no table it is given
+			v.Unwritten = map[string]bool{}
+			for i, x := range p.Names {
+				if i < len(p.Args) && tableArg(p.Args[i]) {
+					v.Unwritten[x] = true
+				}
+			}
+		}
 		v.Pure = false // it writes the buffer it is lent
 		tg.SetPrim(v.Name, v)
 		tg.Names = append(tg.Names, v.Name)

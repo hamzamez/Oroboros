@@ -22,13 +22,13 @@ module go/encoding/ascii85 {
     }
     // A WRITE-BORROW whose count is the bytes written.
     fn Encode(dst ∈ Array(0..255) linear, src ∈ Array(0..255)) (n ∈ 0..2^63-1)
-            where 5 * ((len(src) + 3) / 4) <= len(dst) ensure n <= len(dst') && len(dst') == len(dst) {
+            where 5 * ((len(src) + 3) / 4) <= len(dst) ensure n <= len(dst') && len(dst') == len(dst) && src' == src {
         host expr "ascii85.Encode(${dst}, ${src})" import "encoding/ascii85"
     }
     // A PARTIAL SUCCESS: the counts written and consumed, with the error.
     fn Decode(dst ∈ Array(0..255) linear, src ∈ Array(0..255), flush ∈ Bool)
             (ndst ∈ 0..2^63-1, nsrc ∈ 0..2^63-1, r ∈ result.result((), error))
-            ensure ndst <= len(dst') && nsrc <= len(src) && len(dst') == len(dst) {
+            ensure ndst <= len(dst') && nsrc <= len(src) && len(dst') == len(dst) && src' == src {
         host expr "ascii85.Decode(${dst}, ${src}, ${flush})" import "encoding/ascii85"
     }
     fn NewEncoder(w ∈ `go/io`.Writer) (`go/io`.WriteCloser) {

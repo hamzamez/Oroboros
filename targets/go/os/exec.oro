@@ -26,7 +26,7 @@ module go/os/exec {
     set ExitError = host "*exec.ExitError"
     set Error = host "*exec.Error"
 
-    fn Command(name ∈ bytestring, arg ∈ Array(bytestring)) (Cmd) variadic {
+    fn Command(name ∈ bytestring, arg ∈ Array(bytestring)) (Cmd) variadic ensure arg' == arg {
         host expr "exec.Command(${name}, ${arg}...)" import "os/exec"
     }
     fn LookPath(file ∈ bytestring) (result.result(bytestring, error)) { host expr "exec.LookPath(${file})" import "os/exec" }

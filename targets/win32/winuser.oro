@@ -30,16 +30,20 @@ module windows/winuser {
     // ENUMERATING THE TOP-LEVEL WINDOWS, a callback during the call (ADR 0143).
     // typedef BOOL (CALLBACK* WNDENUMPROC)(HWND, LPARAM); BOOL
     // EnumWindows(WNDENUMPROC lpEnumFunc, LPARAM lParam). The page promises
-    // "the handle to each window, in turn": each window once, in an order it
-    // does not state, so no marker, and the λ is pure (Theorem D). Its result
-    // is the conjunction over the windows W of the λ's answers ("If
-    // EnumWindowsProc returns zero, the return value is also zero"), a fold of
-    // the semilattice (∧, 1) over W, the same in every order and every count.
+    // "the handle to each window, in turn": one call after another, the list
+    // of windows the call's answer, so `ordered` (ADR 0192) and the λ may do
+    // what a loop's body over that list may. The order is not promised, and is
+    // no fact. Its result is the conjunction over the windows of the λ's
+    // answers ("If EnumWindowsProc returns zero, the return value is also
+    // zero"), which for a pure λ is a fold of the semilattice (∧, 1).
     // LPARAM is the context word, E's address (ctx(f)), which the host hands
     // back as the callback's second parameter.
-    set WNDENUMPROC = fn(h ∈ windef.HWND) (r ∈ minwindef.BOOL)
+    set WNDENUMPROC = fn(h ∈ windef.HWND) (r ∈ minwindef.BOOL) ordered
     repr WNDENUMPROC c(h, ctx) stdcall
     fn EnumWindows(f ∈ WNDENUMPROC) (r ∈ minwindef.BOOL) { host expr call EnumWindows(f, ctx(f)) stdcall lib "user32" }
+    // BOOL IsWindowVisible(HWND hWnd): nonzero where the window has WS_VISIBLE
+    // and each of its parents has; another program may change it, so not pure.
+    fn IsWindowVisible(w ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call IsWindowVisible stdcall lib "user32" }
 
     // WINDOW CLASSES. typedef struct tagWNDCLASSA { UINT style; WNDPROC
     // lpfnWndProc; int cbClsExtra; int cbWndExtra; HINSTANCE hInstance; HICON

@@ -13,6 +13,8 @@ only read, under any host (bufread-2026-11-25); a buffer written, under an order
 call by its lending variant (ADR 0171, lendbuf-2026-11-25). **Amended by ADR 0172**: a third
 promise, `over a` on the declaration's callback parameter, the host's j-th call on a(j), which
 bounds the activations by len(a) and gives the λ's parameters the table's set (over-2026-11-25).
+**Item 4 amended by [ADR 0192](0192-a-visitors-calls-are-its-answer.md)**: `ordered` promises one call
+after another, the sequence the host's answer, its order promised or not.
 
 ## Context
 

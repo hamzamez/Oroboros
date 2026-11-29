@@ -5317,3 +5317,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `gauntlet/differential/cases/quotients.oro java`
 - new source — `gauntlet/differential/cases/quotients.oro js`
 - new source — `gauntlet/differential/cases/quotients.oro windows`
+
+## 2026-11-29 — on ce725c87, with uncommitted changes
+
+**Reason:** examples/callbacks/visitor.oro added: a λ under EnumWindows counts, keeps and stops (ADR 0192); every other program byte-identical
+
+932 runs: 644 emitted, 288 refused; 14592 of 14644 integer operations bounded, 1944 of 2244 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `examples/callbacks/visitor.oro go`
+- new source — `examples/callbacks/visitor.oro java`
+- new source — `examples/callbacks/visitor.oro js`
+- new source — `examples/callbacks/visitor.oro windows`

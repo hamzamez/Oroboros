@@ -428,7 +428,7 @@ a verifier, run after lowering and after every pass that rewrites the IR.
 
 ```
 τ ::= (int LO HI) | int | f64 | bool | string | NAME
-    | (array τ) | (buffer τ) | (map τ τ) | (prod τ τ τ…)
+    | (array τ) | (buffer τ) | (map τ τ) | (prod τ τ τ…) | (callback "Q")
 ```
 
 These are the language's types (types.md), with the range written out. `string` is Σ* (ADR 0030).
@@ -436,6 +436,8 @@ These are the language's types (types.md), with the range written out. `string` 
   integer whose range no definition declared.
 - A bare NAME is a type the target declares: a host's own type (`go.bytestring`, `go/os.File`), or
   a representation above the word (`u64`, `big`).
+- `(callback "Q")` is the claim Q of a λ a host applies (ADR 0143). Its name is in quotes, as a
+  call's callee is: a lending variant's, `Q#lend` (ADR 0171), is no identifier.
 - `any` is written for a value no equation reached (§2.2), in IR_A only.
 
 Inside the compiler a type is its canonical spelling (`array int 0 255`), and `TypeText` and the

@@ -57,6 +57,7 @@ type refiner struct {
 	// calls, and invKept says whether every conjunct survived them.
 	nextInv, loopInv, peelInv *core.Term
 	cellSets                  map[string]string       // a fresh cell's set, by its reference's name
+	cellNats                  map[string]bool         // a cell whose every value is a natural, by its reference's name (cellnat.go)
 	structRefs                map[string][]*core.Term // a struct reference's leaves, by its name (ADR 0136 item 1)
 	strChoices                map[string][]*core.Term // a name's finitely many values, a literal table's entries (ADR 0163)
 	litTables                 map[string]*core.Term   // a name bound to a literal table, by a let (ADR 0163)
@@ -1289,6 +1290,9 @@ func (r *refiner) let(args []*core.Term, f *facts) error {
 	}
 	r.assumeLength(inner, k.Params[0], val)
 	r.assumeCellValue(inner, k.Params[0], val)
+	// A CELL A λ WRITES, whose values are naturals (cellNat): its reads are
+	// assumed so by assumeCellValue
+	r.noteCellNat(k.Params[0], val, k.OpenWith(paramNames(k)))
 	// A READ OF A LITERAL TABLE, let-bound: one of its entries (readChoices)
 	if val.Kind == core.KApp && len(val.Kids) == 2 && val.Kids[1].Kind != core.KFn {
 		if es := r.literalEntries(val.Kids[0]); es != nil {

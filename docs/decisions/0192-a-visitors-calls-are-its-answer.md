@@ -2,7 +2,9 @@
 
 Date: 2026-11-29
 Status: Accepted (hamza, 2026-11-29: "agree to B, keep ordered"). Amends
-[0143](0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) item 4. **Not built.**
+[0143](0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) item 4. Built 2026-11-29
+([ordered](../../gauntlet/results/ordered-2026-11-29.md)): `EnumWindows`, the one enumerator declared, and a written
+cell's reads in ℕ where every write is.
 
 ## Context
 

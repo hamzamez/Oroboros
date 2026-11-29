@@ -1222,6 +1222,14 @@ point too, found eleven, four fixed:
      Found deriving the Go library's host maps (2026-11-29). **Fixed**
      ([mapkey](../../gauntlet/results/mapkey-2026-11-29.md)): refused on every target until a map is a
      partial function over any key with equality (ADR 0189).
+144. **A store at an index a λ counts was refused, the program correct.** `kept[k] := v; k := k + 1` in
+     a λ given to an `ordered` host owed `0 <= k`, and only a clamp `0 <= k` satisfied it: the host's
+     calls are a loop the program does not see, and no invariant was asked of its cell. Found writing
+     §19.8's visitor (2026-11-29). **Fixed** ([ordered](../../gauntlet/results/ordered-2026-11-29.md)):
+     a cell whose first value and every write are naturals is a natural.
+145. **A constant under a definition's Boolean claim was refused.** `few = 3; fn show(b ∈ Bool) {
+     io.print_int(if b { 1 } else { 0 }) }`, `show(k == few)`: "not in normal form: few", on Go,
+     JavaScript and the JVM, the program correct. Found there too (2026-11-29). **Open**.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

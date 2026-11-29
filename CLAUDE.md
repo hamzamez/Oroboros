@@ -106,8 +106,8 @@ ADRs, [spec/state.md](docs/spec/state.md), and the current assessment. Measureme
 wrong about half the time.
 
 **The current assessment is [assessment-2026-11-29.md](docs/assessment-2026-11-29.md)**; read it before
-planning. **Its plan, §5, is the order in force** (hamza, 2026-11-29: "I agree to the order"), its items 0 and 1 done, item 2,
-`ordered` (ADR 0192), next. **The plan before it**, [assessment-2026-11-28](docs/assessment-2026-11-28.md) §5 (set 2026-11-28, during hamza's night for the Go library: "what needs a
+planning. **Its plan, §5, is the order in force** (hamza, 2026-11-29: "I agree to the order"), its items 0 to 2 done (the
+last [ordered](gauntlet/results/ordered-2026-11-29.md)); the book's finding 145 next, then item 3, the zero and the bytes (ADR 0190). **The plan before it**, [assessment-2026-11-28](docs/assessment-2026-11-28.md) §5 (set 2026-11-28, during hamza's night for the Go library: "what needs a
 choice or a decision or a wall set it aside, everything else add it"), in order: 1. ~~the full check~~ done
 (878518da);
 **the order of everything open, here and in not-built.md, is the algebra's and the need's** (hamza,
@@ -852,9 +852,9 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
-- **Provability**: **14,574 of 14,626** integer operations proven inside their target's word, the 52 left
+- **Provability**: **14,592 of 14,644** integer operations proven inside their target's word, the 52 left
   meant to be refused (`examples/int/`, `kara`) or in a case whose `run` takes an unbounded parameter
-  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,939 of 2,239** loops proven to
+  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,944 of 2,244** loops proven to
   terminate (size-change termination; of the 300 left, two are `pe`'s on windows, which compiles there since ADR 0176, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 38 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21, shortcircuit-win's since disjuncts-2026-11-27), among
   them `wc`'s and `wc-nested`'s read loops and fourteen windows `os` cell loops whose progress is a
   count the host returns; 247 are Stein's and popcount's loops over numerals (stein's on JavaScript proven, two since pairsel-2026-11-21 and three since rational-2026-11-29), whose measures, a
@@ -878,7 +878,7 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   `io/fs`, `os`, `bufio`, `time`, `regexp`, `html`, `sort`, `text/tabwriter`, `net/url`, `mime`,
   the five compressors, `log`, `os/exec`, `os/user`; **partial and checked**: `fmt`, `errors`, `encoding/json`'s byte
   level. A package variable and a constant are checked against Go's manifest
-  (golib-tables, golib-time); 1,649 of the coverage tool's 1,983 names in 52 packages, 83.2%; Win32 by header, 114 declarations in 18
+  (golib-tables, golib-time); 1,649 of the coverage tool's 1,983 names in 52 packages, 83.2%; Win32 by header, 115 declarations in 18
   headers checked against their prototypes, 8 exempt (ADR 0126, `TestWin32DeclarationsAreTheirPrototypes`,
   2026-11-24). The portable `os` (`lib/os.oro`) runs
   on Go, JavaScript and Java with one output.
@@ -1335,7 +1335,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A table, and a map, is represented position by position: ρ([0, n) → S) = [0, n) → ρ(S), a boundary fixing the class; a map for every K with Δ_K; LLVM's i16 and i32 (not built) | [0189](docs/decisions/0189-a-table-is-represented-position-by-position.md) |
 | A value reaches a host by a representation stated once: a segment, an Option's point (the zero), a string's bytes, `any` as Σ_T T (not built) | [0190](docs/decisions/0190-a-value-reaches-a-host-by-a-stated-representation.md) |
 | What a call is lent, keeps and gives back is a formula, `b ↦ _`, and the default is the weakest (built but `GlobalLock`'s, items 4 and 6) | [0191](docs/decisions/0191-what-a-call-is-lent-is-a-formula.md) |
-| A visitor's calls are its answer: `ordered` promises one after another (not built) | [0192](docs/decisions/0192-a-visitors-calls-are-its-answer.md) |
+| A visitor's calls are its answer: `ordered` promises one after another; a cell whose every write is a natural is one (built) | [0192](docs/decisions/0192-a-visitors-calls-are-its-answer.md) |
 | The browser is a layer over `js`, declared by the host's own names, checked against WebIDL, the browser and TypeScript's (not built) | [0193](docs/decisions/0193-the-browser-is-a-layer-over-js-declared-by-its-own-names.md) |
 | A symbol the code generator calls may be a DLL's: `__chkstk` is `ntdll`'s (not built) | [0194](docs/decisions/0194-a-symbol-the-code-generator-calls-may-be-a-dlls.md) |
 | An argument's error is reported at its call, and a library's cell is a declared call (not built) | [0195](docs/decisions/0195-an-arguments-error-is-reported-at-its-call.md) |

@@ -514,6 +514,9 @@ func (r *refiner) assumeCellValue(inner *facts, x string, v *core.Term) {
 		if _, fresh := r.cellSets[a.Name]; fresh && !PlantOutEnsureUnread {
 			inner.assumeEQ(x, variable(a.Name))
 		}
+		if r.cellNats[a.Name] {
+			inner.assumeLE(constant(0).addScaled(variable(x), -1), fmt.Sprintf("0 <= %s (its cell's values are naturals)", x))
+		}
 		lo, hi, haveLo, haveHi := core.RangeBounds(r.cellSets[a.Name])
 		if haveLo {
 			inner.assumeLE(constant(lo).addScaled(variable(x), -1), fmt.Sprintf("%d <= %s (its cell's set)", lo, x))

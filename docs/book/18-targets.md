@@ -856,6 +856,12 @@ element present in the array, in ascending order". The JVM's `allMatch` is not, 
 streams' documentation promises no order for it. So a function given to `every` may write a
 variable of the program's, and one given to `allMatch` may not.
 
+A third kind of host promises its calls one after another and no order for them: it hands over a
+list one element at a time, and the list is its answer. A directory's listing is such an answer,
+and so are the windows of 19.8. Its declaration is `ordered` too, since the calls are a sequence,
+and a count or a collection of what it visits is as good as a loop's over that list. What is not
+`ordered` is a host whose calls are only how it computes something else, as `allMatch`'s are.
+
 `ordered` is a claim like `pure` (17.5): believed, not proven. The project keeps, beside each
 one, the sentence of the host's documentation that promises it, and a tool checks that the
 sentence is there: against `go doc` for Go, against the JDK's own source files for the JVM, and

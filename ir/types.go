@@ -27,6 +27,13 @@ func TypeText(ty string) string {
 		// A HOST STRUCT'S TYPE, braces, colons and semicolons, is written as the
 		// string it is (llvm.md §6b), and read back as one.
 		return strconv.Quote(ty)
+	case strings.HasPrefix(ty, core.CallbackPrefix):
+		// A CALLBACK'S CLAIM is written by its name in quotes, as a call's callee
+		// is: a lending variant's has a '#', which no identifier does (ADR 0171).
+		if PlantCallbackNameBare {
+			return "(" + ty + ")"
+		}
+		return "(callback " + strconv.Quote(strings.TrimPrefix(ty, core.CallbackPrefix)) + ")"
 	case strings.HasPrefix(ty, "array "), strings.HasPrefix(ty, "buffer "):
 		i := strings.IndexByte(ty, ' ')
 		return "(" + ty[:i] + " " + TypeText(ty[i+1:]) + ")"
@@ -69,6 +76,11 @@ func typeOf(t *core.Term) (string, error) {
 	}
 	head := t.Kids[0].Name
 	switch head {
+	case "callback":
+		if len(t.Kids) != 2 || t.Kids[1].Kind != core.KStr {
+			return "", fmt.Errorf("(callback \"Q\") takes a claim's name")
+		}
+		return core.CallbackPrefix + t.Kids[1].Str, nil
 	case "array", "buffer":
 		if len(t.Kids) != 2 {
 			return "", fmt.Errorf("(%s τ) takes one type", head)
@@ -249,3 +261,8 @@ func Typed(tg *emit.Target) bool {
 	b, err := tg.ResolveBackend()
 	return err == nil && (b == "go" || b == "java")
 }
+
+// PlantCallbackNameBare writes a callback's claim with its name bare, as before
+// ordered-2026-11-29: `WNDENUMPROC#lend` does not read
+// (TestACallbacksClaimReadsBack).
+var PlantCallbackNameBare bool

@@ -140,7 +140,7 @@ program needs, a linear extension of what is stated over what.
 
 | | item | the need |
 |---|---|---|
-| 2 | ADR 0192, `ordered`: a visitor's calls are its answer | counting the windows refused |
+| 2 | ~~ADR 0192, `ordered`: a visitor's calls are its answer~~ done ([ordered](../gauntlet/results/ordered-2026-11-29.md)) | counting the windows refused |
 | 3 | ADR 0190 items 2 and 3: the zero, the bytes | `WalkDir`, `NewEncoding` not writable |
 | 4 | ADR 0194, `__chkstk` | a program with a large frame does not link |
 | 5 | `kept`, `&f`, two segments of one buffer; TinyRetroPad's modules | a program half written |

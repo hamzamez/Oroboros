@@ -1,0 +1,13 @@
+use win/print
+use windows/winuser
+
+export fn main() {
+    var kept := array { 0 : _ ∈ 0..2 }
+    var k := 0
+    ignore(winuser.EnumWindows(fn(h) {
+        kept[k] := winuser.IsWindowVisible(h)
+        k := k + 1
+        1
+    }))
+    print.print_int(k)
+}

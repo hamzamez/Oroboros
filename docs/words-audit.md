@@ -182,7 +182,7 @@ The measurement: `gauntlet/surface/words.py`'s count with the words added since 
 
 | word | what it denotes, and why no term over the others does |
 |---|---|
-| `ordered` | the host's activations are one sequence its documentation fixes: a promise about the host, unobservable from its type (Theorem D needs it for an effect) |
+| `ordered` | the host's activations are one sequence, its answer or what its documentation fixes (ADR 0192): a promise about the host, unobservable from its type (Theorem D needs it for an effect) |
 | `calls K` | the number of activations, a usage grade in 𝕌; the promise the B bound and `calls 0..1`'s effect rest on. Incomplete, not redundant: K should be a term over earlier binders (`over`'s other half) |
 | `ctx` | the C context word, `ctx(f)` among a C call's arguments: representation in the host clause, where ADR 0130 puts it |
 | `niche`, `NULL`, `niche -1` | the host's failure value inside its own type, the retraction r : P → Option(K): representation in the host clause |

@@ -1,0 +1,19 @@
+use win/print
+use windows/winuser
+
+export fn main() {
+    var kept := array { 0 : _ ∈ 0..2 }
+    var k := 0
+    var met := 0
+    r = winuser.EnumWindows(fn(h) {
+        v = if winuser.IsWindowVisible(h) != 0 { 1 } else { 0 }
+        if k < 3 && met < 3 {
+            kept[k] := v
+            k := k + 1
+            met := met + v
+        }
+        if k < 3 { 1 } else { 0 }
+    })
+    print.print_int(if (r == 0) == (k == 3) { 1 } else { 0 })
+    print.print_int(kept[0] + kept[1] + kept[2] - met)
+}

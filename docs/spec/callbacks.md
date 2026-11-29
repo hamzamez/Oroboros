@@ -281,7 +281,7 @@ that is no λ. An ordinary cell, one no λ at a field captures, may be passed to
 §5. A message after the cell's scope runs the λ on the state the scope left, the slot being
 static (ADR 0133's question set aside for hamza).
 
-## 8. Tier 1's markers, as decided (ADR 0143, 0175)
+## 8. Tier 1's markers, as decided (ADR 0143, 0175, 0192)
 
 A λ written at a host's callback parameter is a region of the call: the host's activations are a
 loop whose trip count is the host's (ADR 0143). What may be done in it, and what is known in it,
@@ -291,7 +291,7 @@ checked both ways by the tooling step:
 
 | marker | where | the promise | what it gives the λ |
 |---|---|---|---|
-| `ordered` | on the claim, `set Q = fn(…) (r ∈ R) ordered` | the activations are a sequence the documentation fixes | an effect: a cell written (threaded through a reference, ADR 0048), a buffer written (lent to the call, ADR 0171), a host's IO |
+| `ordered` | on the claim, `set Q = fn(…) (r ∈ R) ordered` | the activations come one after another, on the caller's thread and during the call, in a sequence that is the host's answer, one element at a time, or that its documentation fixes (ADR 0192); never an accident of how an answer is computed | an effect: a cell written (threaded through a reference, ADR 0048), a buffer written (lent to the call, ADR 0171), a host's IO |
 | `calls K` | on the claim, K a range of naturals | the number of activations is in K | K ⊆ 0..1: an effect as under `ordered` (Theorem D: one activation has one order) |
 | `x ∈ elems(a)` | a claim parameter's set, in an arrow written as the callback parameter's set, a an earlier binder (j.md §2.4, ADR 0175) | the host's calls are on a's elements | the table's set (`∀ k ∈ 0..len(a) − 1 : a[k] ∈ S`, ADR 0170) holds of the parameter |
 | `calls 0..len(a)` | the arrow's count, its bound an earlier table's length (ADR 0175) | at most len(a) activations | the activations at most B, the least such length; a state the λ raises by at most Δ a call within (B − 1)·Δ of its start when read and B·Δ after the call (Theorem 1 over the activations), a buffer's elements and a cell alike |

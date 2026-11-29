@@ -1,0 +1,59 @@
+// visitor: A VISITOR'S CALLS ARE ITS ANSWER, on Windows (ADR 0192).
+//
+// WHAT IT IS. EnumWindows passes each top-level window, in turn, to a λ, until
+// the last or until the λ answers 0. It is a loop over the list the host gives,
+//
+//     EnumWindows(λh. b)  ≅  for h in windows() { b },
+//
+// so the λ does what a loop's body does: it counts, it keeps what it meets, it
+// stops. The list's order is the host's, as a directory's listing is, and
+// nothing printed here depends on it.
+//
+// THE LAWS, 1 where each holds, W the list of one enumeration:
+//
+//   1. W is not empty (a desktop session has a window);
+//   2. |W| = |{h ∈ W : visible}| + |{h ∈ W : not visible}|, in one pass;
+//   3. a pass that stops at the third window answers 0, and only that one does;
+//   4. the flags it kept in a buffer sum to the visible windows it met.
+//
+// THE GUARDS bound the counters: the host's number of calls is the host's. The
+// buffer's index needs its upper guard alone, the cell k being 0 at first and
+// raised by every write (a cell in ℕ, ADR 0192).
+use win/print
+use windows/winuser
+
+few = 3
+most = 1000000
+
+fn yes(b ∈ Bool) { print.print_int(if b { 1 } else { 0 }) }
+
+export fn main() {
+    var all := 0
+    var seen := 0
+    var hidden := 0
+    ignore(winuser.EnumWindows(fn(h) {
+        v = winuser.IsWindowVisible(h)
+        if all < most && seen < most && hidden < most {
+            all := all + 1
+            if v != 0 { seen := seen + 1 } else { hidden := hidden + 1 }
+        }
+        1
+    }))
+    yes(all > 0)
+    yes(all == seen + hidden)
+
+    var kept := array { 0 : _ ∈ 0..few - 1 }
+    var k := 0
+    var met := 0
+    r = winuser.EnumWindows(fn(h) {
+        v = if winuser.IsWindowVisible(h) != 0 { 1 } else { 0 }
+        if k < few && met < few {
+            kept[k] := v
+            k := k + 1
+            met := met + v
+        }
+        if k < few { 1 } else { 0 }
+    })
+    yes((r == 0) == (k == few))
+    yes(kept[0] + kept[1] + kept[2] == met)
+}

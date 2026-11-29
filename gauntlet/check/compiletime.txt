@@ -77,6 +77,10 @@ examples/callbacks/semilattice.oro go 171
 examples/callbacks/semilattice.oro js 31
 examples/callbacks/semilattice.oro java 109
 examples/callbacks/semilattice.oro windows 125
+examples/callbacks/visitor.oro go 265
+examples/callbacks/visitor.oro js 78
+examples/callbacks/visitor.oro java 62
+examples/callbacks/visitor.oro windows 703
 examples/case/calendar.oro go 281
 examples/case/calendar.oro js 187
 examples/case/calendar.oro java 218

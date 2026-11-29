@@ -248,6 +248,18 @@
 == examples/callbacks/semilattice.oro windows refused
    gen: examples/callbacks/semilattice.oro: in main: `java/Arrays`.anyMatch is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java/Arrays` matched no file on the search path and this target provides no module java/Arrays either, so every name from it is unbound. Check the path.
+== examples/callbacks/visitor.oro go refused
+   gen: examples/callbacks/visitor.oro: main: a function that mentions a cell (all, seen, hidden, #vkept, k, met): fn(h) { v = if `windows/winuser`.IsWindowVisible(h) == 0 { 0 } else { 1 }; if k < few && met < few { kept := store(kept, k, v); k := k + 1; met := met + v } else { () }; if k < few { 1 } else { 0 } } may run any number of times, or later, so the cell's order would not be the program's. A cell may be read and written in the scope, a case arm, a loop and a host call's continuation; a λ at a callback's field may capture one it passes to a step's cell parameter (ADR 0133), a λ at a host's callback parameter may write one where the host promises the order of its calls (ADR 0143), and a λ given to a definition of the program's may write one (ADR 0144) (spec/local.md §3)
+== examples/callbacks/visitor.oro js refused
+   gen: examples/callbacks/visitor.oro: main: a function that mentions a cell (all, seen, hidden, #vkept, k, met): fn(h) { v = if `windows/winuser`.IsWindowVisible(h) == 0 { 0 } else { 1 }; if k < few && met < few { kept := store(kept, k, v); k := k + 1; met := met + v } else { () }; if k < few { 1 } else { 0 } } may run any number of times, or later, so the cell's order would not be the program's. A cell may be read and written in the scope, a case arm, a loop and a host call's continuation; a λ at a callback's field may capture one it passes to a step's cell parameter (ADR 0133), a λ at a host's callback parameter may write one where the host promises the order of its calls (ADR 0143), and a λ given to a definition of the program's may write one (ADR 0144) (spec/local.md §3)
+== examples/callbacks/visitor.oro java refused
+   gen: examples/callbacks/visitor.oro: main: a function that mentions a cell (all, seen, hidden, #vkept, k, met): fn(h) { v = if `windows/winuser`.IsWindowVisible(h) == 0 { 0 } else { 1 }; if k < few && met < few { kept := store(kept, k, v); k := k + 1; met := met + v } else { () }; if k < few { 1 } else { 0 } } may run any number of times, or later, so the cell's order would not be the program's. A cell may be read and written in the scope, a case arm, a loop and a host call's continuation; a λ at a callback's field may capture one it passes to a step's cell parameter (ADR 0133), a λ at a host's callback parameter may write one where the host promises the order of its calls (ADR 0143), and a λ given to a definition of the program's may write one (ADR 0144) (spec/local.md §3)
+== examples/callbacks/visitor.oro windows emitted 4d7114f31fae09ecefc3f6a8966b98585608cc3f25cd8c6b7baf765ce01ab8d2
+   note: gen-main: 8 of 8 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: 3 definition(s) kept as functions, 0 inlined by their contracts
+   note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: win/print.print-str (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: win/print.print-int (kept): 9 of 9 integer operations bounded; 5 of 5 loop(s) proven terminating
 == examples/case/calendar.oro go emitted 574292ddfdbaf505b31431b603e6b35db7104c5e156f8381b83af211aa850e5c
    note: gen-main: 23 of 23 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-main: 3 division(s) became a shift or a mask

@@ -48,7 +48,8 @@ type CallbackSig struct {
 	Conv          string
 	// The host's promises about its calls (ADR 0143): Calls the count, a
 	// range of naturals as written ("0..", "1", "0..1"), "" the default 0..;
-	// Ordered that the activations are a sequence its documentation fixes.
+	// Ordered that they come one after another, on the caller's thread, the
+	// sequence documented or the host's answer (ADR 0192).
 	Calls   string
 	Ordered bool
 	// Lent says the claim is a lending variant's (lend.go): its last parameter
@@ -64,8 +65,9 @@ func (c CallbackSig) CallsAtMostOne() bool {
 	return ok && lo != nil && hi != nil && hi.Cmp(big.NewInt(1)) <= 0
 }
 
-// InOrder reports whether the host's activations are a sequence its
-// documentation fixes, by its marker or by a count of at most one.
+// InOrder reports whether the host's activations come one after another in a
+// sequence that is documented or is its answer (ADR 0192), by its marker or by
+// a count of at most one.
 func (c CallbackSig) InOrder() bool { return c.Ordered || c.CallsAtMostOne() }
 
 // CallbackDecl is the claim q with its sets resolved, and its C signature

@@ -304,7 +304,7 @@ has anything of its own to provide, and the report and `-words` are ADR 0150's.
 
 A value on a known grid s joins as (m, s). Lowest terms are **not kept**: gcd(p, q) = 1 is a normal form, and no
 operation's meaning needs it (equality is the cross product's). The harmonic sum of 1..100 is so held over 100!, 158
-digits where its lowest terms have 41. Henrici's algorithms (Knuth vol. 2 §4.5.1) are the optimization, at a
+digits where its lowest terms have 40. Henrici's algorithms (Knuth vol. 2 §4.5.1) are the optimization, at a
 measurement that asks. No fact relates p and q, so a rounding onto a bounded grid is proven only from each one's
 interval, and a declared grid is never proven of one: round it. A host's own rational (`big.Rat`) is not used.
 

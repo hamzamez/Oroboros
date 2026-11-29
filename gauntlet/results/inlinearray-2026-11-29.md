@@ -32,7 +32,8 @@ length fact by the reference's term, its release. The length's claim is item 1's
   SendMessageA's members are in richedit.h and the function in winuser.h, so no member had met it. A member is checked
   as a member wherever it is.
 - A claim `strlen(t ∈ Array(0..255))` on a field of a struct with nested records was refused, the message printing the
-  whole unreduced record: an element claim on a projection of a record of records. Older, not this form's, not fixed
+  whole unreduced record: an element claim on a projection of a record of records. Older, not this form's
+  (run 2026-11-29 on 776c053f, with two records of the language's own and no host), not fixed
   here; the program's `strlen` is unclaimed.
 - The survey's published counts moved, and the check's tooling step said so.
 - The planted layout does not corrupt memory as expected: a table field's pointer has no length, so the program is

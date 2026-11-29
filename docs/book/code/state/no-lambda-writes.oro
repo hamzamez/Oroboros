@@ -1,0 +1,8 @@
+fn inc(x ∈ 0..1000 inout, f) { f(); if x < 1000 { x := x + 1 } }
+
+export fn run() (Int) {
+    var n := 0
+    var m := 0
+    inc(n, fn() { m := 5 })
+    n + m
+}

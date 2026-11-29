@@ -1,4 +1,4 @@
-// NUMBERS OF N = ℤ[1/10] WRITTEN IN THE LANGUAGE (ADR 0086, docs/spec/numbers.md).
+// THE DECIMAL NUMBERS OF N = ℚ, ℤ[1/10], WRITTEN IN THE LANGUAGE (ADR 0086, 0188, docs/spec/numbers.md).
 //
 // The sets are the language's: D(k, lo..hi), the elements of the grid 10⁻ᵏℤ
 // between two integers, which the compiler decides and holds as numerators

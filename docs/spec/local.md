@@ -308,7 +308,10 @@ other parameter a cell is read, as anywhere else.
 - **M2.** A definition's `inout` parameter takes a cell in scope, and its `linear` one no parameter of a λ
   handed to a definition, which is a value.
 - **M3.** A call is lent a cell once, R2 for a cell: the call owns each place it is lent separately, and
-  c ↦ v ∗ c ↦ v is false (Reynolds 2002).
+  c ↦ v ∗ c ↦ v is false (Reynolds 2002). And no λ of its arguments uses a cell it is lent (ADR 0191).
+- **M4.** A λ at a call of a definition with a mode writes no state binder. Such a call is not expanded as
+  ADR 0144 expands one without, so the write would reach nothing. A λ that only reads one is its value at
+  the call.
 
 **A definition of the program may take a cell parameter**, `fn step(s ∈ S inout, …)` (ADR 0133 item 6):
 its reads and writes of s are the caller's cell's, in program order.

@@ -8,7 +8,7 @@ import (
 )
 
 // rationals is the rational of any size (numbers.md §6.4): the harmonic sum of
-// 1..100, whose denominator has 41 digits in lowest terms and 158 as the
+// 1..100, whose denominator has 40 digits in lowest terms and 158 as the
 // product it is held over; its rounding onto hundredths at each step, another
 // number; comparisons; a quotient by a negative value; a conditional of a
 // rational and a number on a grid; a loop whose grid grows at each step.
@@ -73,7 +73,7 @@ func TestARationalOfAnySize(t *testing.T) {
 
 // A NUMBER IS RETURNED ON ITS GRID. An entry point's result of sort N with no
 // declared grid is a numerator over a denominator no caller knows: refused.
-// Planted: JavaScript returns 15 for 1.0 + 0.5.
+// Planted: it builds, its answer the numerator alone.
 func TestANumberIsReturnedOnItsGrid(t *testing.T) {
 	const src = "export fn main() { x = len(alloc(array { 7 })); x * 1.0 + 0.5 }"
 	if _, err := runOn(t, src, "js"); err == nil || !strings.Contains(err.Error(), "names no grid") {

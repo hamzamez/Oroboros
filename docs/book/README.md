@@ -36,7 +36,7 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | | **III. Repetition and storage** | | |
 | 13 | [`loop`](13-loop.md) | the one iteration; termination | J; 61 blocks checked 2026-11-23 |
 | 14 | [Tables](14-tables.md) | a table is a function on `0..len-1`; an index is proven; fusion | J; 69 blocks checked 2026-11-23 |
-| 15 | [State](15-state.md) | `var`, buffers, maps, `inout`; why a table never changes under you | J; 101 blocks checked 2026-11-29 |
+| 15 | [State](15-state.md) | `var`, buffers, maps, `inout`; why a table never changes under you | J; 105 blocks checked 2026-11-29 |
 | 16 | [Failures](16-failures.md) | `Result`, `try`, `expect`, `relevant` | J; 44 blocks checked 2026-11-23 |
 | | **IV. Claims and hosts** | | |
 | 17 | [Claims](17-claims.md) | how a header's sets are proven: intervals, zones, facts, obligations | J; 114 blocks checked 2026-11-27 |
@@ -1214,7 +1214,14 @@ point too, found eleven, four fixed:
      definition with a mode bound to a name or handed to another definition wrote to a copy nobody
      read (`k = inc; k(n)` left n 0, and a buffer's read printed `<nil>`). Found deriving the
      variadic of places (2026-11-29). **Fixed** ([modes](../../gauntlet/results/modes-2026-11-29.md)):
-     each refused where the call is written.
+     each refused where the call is written. So, the same day, are a λ over a cell the same
+     call is lent, and a λ writing any cell at a call that lends a place (`inc(n, fn() { m := 5 })`
+     left m 0).
+143. **A map keyed by strings compiled: wrong answers on JavaScript.** Chapter 15 said keys are integers
+     and nothing checked it. An absent `toString` was found, and a store under `__proto__` was lost.
+     Found deriving the Go library's host maps (2026-11-29). **Fixed**
+     ([mapkey](../../gauntlet/results/mapkey-2026-11-29.md)): refused on every target until a map is a
+     partial function over any key with equality (ADR 0189).
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

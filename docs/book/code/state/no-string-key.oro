@@ -1,0 +1,5 @@
+export fn cats(s ∈ String) (Int) {
+    var m := map(4)
+    m[s] := 1
+    len(m)
+}

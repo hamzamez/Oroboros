@@ -162,6 +162,45 @@ func (c *cellTr) calls(t *Term) (*Term, error) {
 	return &Term{Kind: t.Kind, Kids: kids}, nil
 }
 
+// moded refuses a λ that writes a state binder at a call of a definition with a
+// mode (spec/local.md §5, M4). A definition applied to such a λ is expanded, its
+// body the order of the λ's writes (ADR 0144); one with a mode is not, its call
+// the borrow's or its value variant's, where the write would reach nothing. A λ
+// that only reads one is its value at the call, and stays.
+func (c *cellTr) moded(t *Term) error {
+	call := t
+	if len(t.Kids) == 2 && t.Kids[0].Kind == KApp && t.Kids[1].Kind == KFn {
+		call = t.Kids[0] // eliminated: the λ after it is the call's continuation
+	}
+	if PlantModedLambdaWrites || call.Kind != KApp || call.Kids[0].Kind != KName {
+		return nil
+	}
+	f := call.Kids[0].Name
+	_, lends := c.borrows[f]
+	variant := strings.HasSuffix(f, ValueVariantSuffix)
+	if c.defs[f] == nil || !lends && !variant {
+		return nil
+	}
+	for i, a := range call.Kids[1:] {
+		if a.Kind != KFn {
+			continue
+		}
+		for _, x := range c.xs {
+			if u := c.userOf(x); c.writes(a, u) {
+				return fmt.Errorf("the λ that is argument %d of %s writes %s, and %s lends a place: such a call is not "+
+					"expanded (ADR 0144), so the write would reach nothing (spec/local.md §5). Write %s after the call, "+
+					"from its result, or lend it too", i+1, ShowName(strings.TrimSuffix(f, ValueVariantSuffix)), ShowName(u),
+					ShowName(strings.TrimSuffix(f, ValueVariantSuffix)), ShowName(u))
+			}
+		}
+	}
+	return nil
+}
+
+// PlantModedLambdaWrites lets a λ write a state binder at a call of a definition
+// with a mode (M4 off): the write is lost (TestAModeIsKept).
+var PlantModedLambdaWrites bool
+
 func isCellScope(t *Term) bool {
 	return t.Kind == KApp && t.Kids[0].Kind == KName &&
 		(len(t.Kids) == 3 && (t.Kids[0].Name == CellName || t.Kids[0].Name == PlaceName || t.Kids[0].Name == MapPlaceName) ||
@@ -553,6 +592,9 @@ func (c *cellTr) stLoop(t *Term, inLoop bool, carried []string) (*Term, error) {
 		return c.tup(t), nil
 	}
 	op, args := t.Kids[0], t.Kids[1:]
+	if err := c.moded(t); err != nil {
+		return nil, err
+	}
 
 	// A SCOPE: (#cell e (fn (y) body)). Its initial value from the state
 	// before it; its body with y pushed; y projected off at its end.

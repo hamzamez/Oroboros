@@ -643,7 +643,12 @@ reading `a ∧ (c ∨ y)` failing as ¬a~~ fixed (ADR 0183, [disjuncts](gauntlet
 the JVM; an arm's value is its yield, a condition the join of its disjuncts (the zone's
 differences among them), the enclosing lossy conditions applied again (Granger), and a proven
 invariant assumed at its loop's head, so the 12 programs that leaned on the misreading (`repair`,
-Go's `os/wc`) are proven by their stated invariants.
+Go's `os/wc`) are proven by their stated invariants. ~~a write through a mode lost~~
+refused ([modes](gauntlet/results/modes-2026-11-29.md)): `both(n, n)` on two `inout` parameters kept one write, a definition
+with a mode bound or handed on wrote to a copy, a λ writing a cell at a call that lends a place was dropped; a mode is
+read at a call, by the name of what is called, and what a call is lent it owns. ~~a map keyed by strings~~ refused
+([mapkey](gauntlet/results/mapkey-2026-11-29.md)): JavaScript's `{}` answered for `toString`; `MapKeyOK` had said so and
+nothing called it.
 
 **Owed from finished steps** (each named in its result document):
 - chapters (item 6): a guard chain's dead arm, ADR 0162 item 4 for guards (Dᵢ = Gᵢ ∧ ¬G₁ ∧ … empty,

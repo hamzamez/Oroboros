@@ -1081,6 +1081,27 @@ export fn run() (Int) {
 gen: docs/book/code/state/no-twice-cell.oro: run: R2: one cell is lent to one call twice, as arguments 1 and 2 of both (a call is lent a place once; spec/local.md §5, ADR 0052)
 ```
 
+A function given beside the cell may read another cell, and may write none: the call's own body would
+have to be the order of its writes, and a call that lends a place is not taken apart that way
+(§15.2's `twice`, which lends none, is).
+
+<!-- file docs/book/code/state/no-lambda-writes.oro -->
+```go
+fn inc(x ∈ 0..1000 inout, f) { f(); if x < 1000 { x := x + 1 } }
+
+export fn run() (Int) {
+    var n := 0
+    var m := 0
+    inc(n, fn() { m := 5 })
+    n + m
+}
+```
+
+<!-- gen go docs/book/code/state/no-lambda-writes.oro -->
+```
+gen: docs/book/code/state/no-lambda-writes.oro: run: the λ that is argument 2 of inc writes m, and inc lends a place: such a call is not expanded (ADR 0144), so the write would reach nothing (spec/local.md §5). Write m after the call, from its result, or lend it too
+```
+
 And the mode is read where the call is written, by the function's name. Handed to another function,
 `inc` would be called there as `f`, which has no mode to read:
 
@@ -1756,6 +1777,22 @@ Go compares with `maps.Equal` and the JVM with its map's `equals`. On Windows a 
 of places, and where a key lands depends on what was inserted before it, so two equal maps can
 be two different tables: there `==` is a loop in the language, over the keys of one, looking
 each up in the other, after comparing how many keys each has.
+
+A key that is no integer is refused:
+
+<!-- file docs/book/code/state/no-string-key.oro -->
+```go
+export fn cats(s ∈ String) (Int) {
+    var m := map(4)
+    m[s] := 1
+    len(m)
+}
+```
+
+<!-- gen go docs/book/code/state/no-string-key.oro -->
+```
+gen: state-cats: a map's key is an integer, and this one's is String: a lookup needs a dictionary whose equality is the key's on every target, built for the integers alone (maps.md §2, ADR 0189)
+```
 
 What maps do not do today, plainly:
 

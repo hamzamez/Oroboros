@@ -298,7 +298,7 @@ still to be written, or each is read twice.
 
 | | item | the need | ≺ |
 |---|---|---|---|
-| 0 | ~~a place lent once, and a mode kept~~ ([modes](../gauntlet/results/modes-2026-11-29.md)); a λ over a lent cell; a map's key that is no integer | wrong answers | |
+| 0 | ~~a place lent once, and a mode kept~~ ([modes](../gauntlet/results/modes-2026-11-29.md)); ~~a λ over a lent cell, and one that writes any cell at such a call~~; ~~a map's key that is no integer~~ ([mapkey](../gauntlet/results/mapkey-2026-11-29.md)) | wrong answers | |
 | 1 | ADR 0191 items 1–3: `↦`, the weakest default, a window's end | `Peek` not writable; a claim forgotten is a wrong answer | before every new declaration; before `kept` |
 | 2 | ADR 0192, `ordered` | counting the windows refused | after 1's reading of a call's footprint where it is wanted; its marker is the declaration's |
 | 3 | ADR 0190 items 2 and 3: the zero, the bytes | `WalkDir`, `NewEncoding` not writable | after 1 |

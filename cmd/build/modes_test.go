@@ -41,6 +41,18 @@ export fn main() { io.print_int(app(fn(x) { inc(x) })) }`, "takes a cell in scop
 fn fill(b ∈ Array(0..1000) linear) { if len(b) > 0 { b[0] := 7 } }
 fn app(k) { var b := array { 0 : _ ∈ 0..3 }; k(b); b[0] }
 export fn main() { io.print_int(app(fn(x) { fill(x) })) }`, "takes a buffer in scope", []*bool{&core.PlantLentTakesValue}, "<nil>"},
+		{"a λ over the cell lent", `use io
+fn inc(x ∈ 0..1000 inout, f) { if x < 900 { x := x + 1 }; y = f(); y }
+export fn main() { var n := 0; y = inc(n, fn() { n }); io.print_int(y) }`,
+			"is used by the λ", []*bool{&core.PlantCellLentOverLambda}, "0"},
+		{"a λ writing another cell", `use io
+fn inc(x ∈ 0..1000 inout, f) { f(); if x < 900 { x := x + 1 } }
+export fn main() { var n := 0; var m := 0; inc(n, fn() { m := 5 }); io.print_int(n + m) }`,
+			"writes m, and inc lends a place", []*bool{&core.PlantModedLambdaWrites}, "1"},
+		{"a λ writing a cell beside a buffer", `use io
+fn fill(b ∈ Array(0..1000) linear, f) { f(); if len(b) > 0 { b[0] := 7 } }
+export fn main() { var b := array { 0 : _ ∈ 0..3 }; var m := 0; fill(b, fn() { m := 5 }); io.print_int(m) }`,
+			"writes m, and fill lends a place", []*bool{&core.PlantModedLambdaWrites}, "0"},
 	} {
 		if _, err := buildOnly(t, c.src, "go"); err == nil || !strings.Contains(err.Error(), c.why) {
 			t.Errorf("%s: %v; want it refused with %q", c.name, err, c.why)
@@ -56,8 +68,12 @@ export fn main() { io.print_int(app(fn(x) { fill(x) })) }`, "takes a buffer in s
 			t.Errorf("%s, planted: %q, %v; want %q, the write lost", c.name, out, err, c.lost)
 		}
 	}
-	// WHAT STAYS: two cells, a value beside a cell, one cell lent twice in turn.
+	// WHAT STAYS: two cells, a value beside a cell, one cell lent twice in turn, a
+	// λ that reads another cell.
 	for src, want := range map[string]string{
+		`use io
+fn inc(x ∈ 0..1000 inout, f) { y = f(); if x + y < 900 { x := x + y } }
+export fn main() { var n := 0; var m := 5; m := 6; inc(n, fn() { m }); io.print_int(n) }`: "6",
 		two + `export fn main() { var n := 0; var m := 0; both(n, m); io.print_int(n + m) }`:                                                    "11",
 		inc + `export fn main() { var n := 0; inc(n); inc(n); io.print_int(n) }`:                                                                "2",
 		"use io\nfn f(x ∈ 0..1000 inout, y ∈ 0..1000) { if y < 900 { x := y + 1 } }\nexport fn main() { var n := 5; f(n, n); io.print_int(n) }": "6",

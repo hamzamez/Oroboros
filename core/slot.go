@@ -135,7 +135,8 @@ func slotCells(p *Program) error {
 //	    mode from, and its write goes to a copy nobody reads;
 //	M2  a cell parameter takes a cell in scope, a block's or the definition's own,
 //	    and a lent one no parameter of a λ handed to a definition, a value;
-//	M3  a call is lent a place once (lentOnce).
+//	M3  a call is lent a place once (lentOnce), and no λ of its arguments uses a
+//	    place it is lent: the λ has the place and the call owns it.
 //
 // The terms are closed, so two occurrences of one index at one depth are one
 // binder, whatever its name.
@@ -257,6 +258,25 @@ func modesKept(p *Program, orig map[string]*Term, cells map[string][]int) error 
 	return nil
 }
 
+// usesBound reports an occurrence in t of the binder at depth and index.
+func usesBound(t *Term, depth, index int) bool {
+	if t == nil {
+		return false
+	}
+	switch t.Kind {
+	case KBound:
+		return t.Depth == depth && t.Index == index
+	case KFn:
+		return usesBound(t.Kids[0], depth+1, index)
+	}
+	for _, k := range t.Kids {
+		if usesBound(k, depth, index) {
+			return true
+		}
+	}
+	return false
+}
+
 // lentOnce refuses a call that lends one cell at two of its cell parameters:
 // the call owns each place it is lent separately, c ↦ v ∗ c ↦ v, which is
 // false (Reynolds 2002), R2 for a buffer (ADR 0052). Each cell is a fresh copy
@@ -269,6 +289,13 @@ func lentOnce(call *Term, cell func(int) bool) error {
 	for i, a := range call.Kids[1:] {
 		if !cell(i) || a.Kind != KName && a.Kind != KBound {
 			continue
+		}
+		for j, f := range call.Kids[1:] {
+			if f.Kind == KFn && !PlantCellLentOverLambda &&
+				(a.Kind == KBound && usesBound(f, a.Depth, a.Index) || a.Kind == KName && mentionsName(f, a.Name)) {
+				return fmt.Errorf("R2: the cell lent to %s as argument %d is used by the λ that is its argument %d: what a "+
+					"call is lent it owns until it returns (spec/local.md §5, ADR 0191)", ShowName(call.Kids[0].Name), i+1, j+1)
+			}
 		}
 		key := fmt.Sprint(a.Kind, a.Name, a.Depth, a.Index)
 		if j, two := seen[key]; two {
@@ -288,6 +315,11 @@ func lentOnce(call *Term, cell func(int) bool) error {
 // has two copies of it, and all but the last write back is lost
 // (TestACellIsLentToACallOnce).
 var PlantCellLentTwice bool
+
+// PlantCellLentOverLambda lets a λ use a cell the same call is lent (M3's second
+// half off): the two writes are to two copies, and one is lost
+// (TestAModeIsKept).
+var PlantCellLentOverLambda bool
 
 // PlantModedValue lets a definition with a mode be bound or handed on (M1 off),
 // and PlantCellTakesValue and PlantLentTakesValue let a cell or a lent parameter

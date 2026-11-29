@@ -61,7 +61,9 @@ today that is exactly `int`.**
 Since [ADR 0186](../decisions/0186-equality-is-the-diagonal.md) `=` is the diagonal of every
 first-order sort, so equality alone no longer limits `K`: a string key has it. The hash does: a
 map's lookup is by a hash h with h(x) ≠ h(y) ⇒ x ≠ y, which is built for integers only, and a map
-keyed by strings waits for it (assessment-2026-11-26 §5, deliberately not next). What follows is
+keyed by strings waits for it (ADR 0189 item 7: every K with Δ_K, not built). **Any other key is refused**
+on the IR's types (mapkey-2026-11-29): until then it compiled on three targets, and JavaScript's object
+answered for `toString` and lost a store under `__proto__`. What follows is
 the reasoning as it stood when `=` was integer equality only, kept for its history. A map's
 domain condition is `k ∈ dom m`, which is decided by equality on `K`, so:
 

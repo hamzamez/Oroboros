@@ -1,0 +1,41 @@
+// ACCEPTANCE: Go's iterators, an iter.Seq applied to its yield (assessment-2026-11-28 §4, 1A).
+//
+// A Seq[V] is a function (V → Bool) → (), so S → Seq[V] ≅ S × (V → Bool) → () by the
+// exponential law, and the declaration is the uncurried one, its call the Seq's
+// application. The yield is a callback during the call (ADR 0143), `ordered` by
+// iter's own sentence, so it may write a cell; false stops the sequence.
+//
+//   lines    the pieces concatenate to the input, each ended by its \n but the last
+//   split    the pieces joined by the separator are the input
+//   after    the pieces concatenate to the input, each ended by the separator
+//   fields   the pieces are strings.Fields's
+//   func     the pieces are the maximal runs without a rune of the predicate
+//   stop     the pieces after a false are not asked for
+//   empty    the empty input: Lines yields none, SplitSeq one
+use go
+use go/strings as str
+use go/bytes
+use go/fmt
+use go/strconv as conv
+
+fn digit(r ∈ -2^31..2^31-1) (Bool) { r >= 48 && r <= 57 }
+
+export fn main() {
+    str.Lines("a\nb\r\n\nc", fn(v) { fmt.Printf("%q\n", v); true })
+    str.SplitSeq("a,b,,c", ",", fn(v) { fmt.Printf("%q\n", v); true })
+    str.SplitAfterSeq("a,b,,c", ",", fn(v) { fmt.Printf("%q\n", v); true })
+    str.FieldsSeq(" x  y\tz ", fn(v) { fmt.Printf("%q\n", v); true })
+    str.FieldsFuncSeq("a1b22c", fn(r) { digit(r) }, fn(v) { fmt.Printf("%q\n", v); true })
+    var n := 0
+    str.SplitSeq("p,q,r,s", ",", fn(v) { n := n + 1; fmt.Printf("%q\n", v); n < 2 })
+    fmt.Println(n)
+    str.Lines("", fn(v) { fmt.Println("none"); true })
+    str.SplitSeq("", ",", fn(v) { fmt.Printf("%q\n", v); true })
+    t = array { 97, 10, 98, 44, 99 }
+    bytes.Lines(t, fn(v) { fmt.Println(len(v), conv.Quote(go.string_of_bytes(v))); true })
+    bytes.SplitSeq(t, array { 44 }, fn(v) { fmt.Println(len(v), conv.Quote(go.string_of_bytes(v))); true })
+    bytes.SplitAfterSeq(t, array { 44 }, fn(v) { fmt.Println(len(v), conv.Quote(go.string_of_bytes(v))); true })
+    bytes.FieldsSeq(t, fn(v) { fmt.Println(len(v), conv.Quote(go.string_of_bytes(v))); true })
+    bytes.FieldsFuncSeq(t, fn(r) { r == 98 }, fn(v) { fmt.Println(len(v), conv.Quote(go.string_of_bytes(v))); true })
+    fmt.Println("end")
+}

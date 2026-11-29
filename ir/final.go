@@ -279,6 +279,20 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 			case OFn:
 				// the lent region's last parameter is the operand's version,
 				// and each exit hands its own back first (lend.go)
+				// A CALLBACK'S TABLE PARAMETER IS A BOUNDARY, as the function's own is:
+				// its claim's set is the host's promise (ADR 0053 item 4), fixing its
+				// representation and the source of its elements (golibseq-2026-11-29)
+				if len(s.Sub) == 1 && !PlantCallbackTableUnfixed {
+					for j, q := range s.Sub[0].Params {
+						if len(s.Args) == 1 && j == len(s.Sub[0].Params)-1 {
+							continue // the lent buffer's own class
+						}
+						if core.ArrayElem(f.Types[q]) != "" {
+							fix(q, f.Types[q])
+							sources[q] = rangeSource(tg, f.Types[q])
+						}
+					}
+				}
 				if len(s.Args) == 1 && len(s.Sub) == 1 && len(s.Sub[0].Params) > 0 {
 					union(s.Sub[0].Params[len(s.Sub[0].Params)-1], s.Args[0])
 					for _, ys := range exitsOf(s.Sub[0], TYield) {
@@ -677,6 +691,11 @@ func tableAlias(tg *emit.Target, ty string) bool {
 
 // tableAliasKey names tableAlias's answer in its target's Cache.
 type tableAliasKey struct{ ty string }
+
+// PlantCallbackTableUnfixed gives a callback's table parameter no representation
+// and no source: bytes.Lines's yield, reading its piece, is refused
+// (the acceptance program seq).
+var PlantCallbackTableUnfixed bool
 
 // declaresTable reports whether a declared type fixes a table's
 // representation: a language table type, or a host alias of one.

@@ -623,6 +623,87 @@ func ioAtReference() []string {
 	})
 }
 
+// seqReference is acceptance/seq.oro's expected output.
+func seqReference() []string {
+	return lines(func(p func(a ...any)) {
+		q := func(s string) { p(strconv.Quote(s)) }
+		for v := range strings.Lines("a\nb\r\n\nc") {
+			q(v)
+		}
+		for v := range strings.SplitSeq("a,b,,c", ",") {
+			q(v)
+		}
+		for v := range strings.SplitAfterSeq("a,b,,c", ",") {
+			q(v)
+		}
+		for v := range strings.FieldsSeq(" x  y\tz ") {
+			q(v)
+		}
+		digit := func(r rune) bool { return r >= '0' && r <= '9' }
+		for v := range strings.FieldsFuncSeq("a1b22c", digit) {
+			q(v)
+		}
+		n := 0
+		for v := range strings.SplitSeq("p,q,r,s", ",") {
+			n++
+			q(v)
+			if n >= 2 {
+				break
+			}
+		}
+		p(n)
+		for range strings.Lines("") {
+			p("none")
+		}
+		for v := range strings.SplitSeq("", ",") {
+			q(v)
+		}
+		t := []byte{97, 10, 98, 44, 99}
+		piece := func(v []byte) { p(len(v), strconv.Quote(string(v))) }
+		for v := range bytes.Lines(t) {
+			piece(v)
+		}
+		for v := range bytes.SplitSeq(t, []byte{44}) {
+			piece(v)
+		}
+		for v := range bytes.SplitAfterSeq(t, []byte{44}) {
+			piece(v)
+		}
+		for v := range bytes.FieldsSeq(t) {
+			piece(v)
+		}
+		for v := range bytes.FieldsFuncSeq(t, func(r rune) bool { return r == 98 }) {
+			piece(v)
+		}
+		p("end")
+	})
+}
+
+// splitFuncReference is acceptance/split-func.oro's expected output.
+func splitFuncReference() []string {
+	return lines(func(p func(a ...any)) {
+		tokens := func(s *bufio.Scanner) {
+			n := 0
+			for s.Scan() {
+				p(strconv.Quote(s.Text()))
+				n++
+			}
+			p(n)
+		}
+		scan := func(text string, f bufio.SplitFunc) {
+			s := bufio.NewScanner(strings.NewReader(text))
+			s.Split(f)
+			tokens(s)
+		}
+		tokens(bufio.NewScanner(strings.NewReader("a b\nc\r\n\nd")))
+		scan("a b\nc\r\n\nd", bufio.ScanLines)
+		scan("  the quick\tbrown\n fox é ", bufio.ScanWords)
+		scan("", bufio.ScanWords)
+		scan("aé✓", bufio.ScanRunes)
+		scan("é!", bufio.ScanBytes)
+	})
+}
+
 // bufioRestReference is acceptance/bufio-rest.oro's expected output.
 func bufioRestReference() []string {
 	return lines(func(p func(a ...any)) {

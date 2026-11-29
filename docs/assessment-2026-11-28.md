@@ -154,12 +154,12 @@ Each is a choice the algebra does not make alone, met tonight and not built:
 
 **Answered** (hamza, 2026-11-28: "I agree to 1. a, 2.a, 3.a 4.a can't decide the others yet"), on the
 options laid out that day, to be built when the Go library resumes:
-- **1A, uncurrying.** A Seq is (V → Bool) → (), so Lines : S → Seq is, by the exponential law, S ×
+- **1A, uncurrying** (built 2026-11-29, [golibseq](../gauntlet/results/golibseq-2026-11-29.md)). A Seq is (V → Bool) → (), so Lines : S → Seq is, by the exponential law, S ×
   (V → Bool) → (): declared with a callback parameter `yield ∈ fn(v ∈ V) (Bool) ordered`, ADR 0143's
   region, its template Go's range-over-func with `break` on false; the hand check accepts the
   declaration through the isomorphism. Not Pull (a coroutine a step), not a loop form yet (with the
   scope forms).
-- **2A, a host function is a constant of its host type**: `set SplitFunc = host "bufio.SplitFunc"`,
+- **2A, a host function is a constant of its host type** (built with 1A): `set SplitFunc = host "bufio.SplitFunc"`,
   `fn ScanWords() (SplitFunc) pure { host expr "bufio.ScanWords" }`, a package variable's form; a
   program's own λ the host keeps waits on P4's `kept`.
 - **3A, a callback's result `Option(error)`**, nil its niche (errors.Join's encoding): `'none` goes

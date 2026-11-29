@@ -170,8 +170,10 @@ each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
    [golib](gauntlet/results/golib-2026-11-28.md) and the seventeen results after it): paths,
    checksums and digests, the text encodings, unicode, bytes and strings, io, bufio, os and io/fs,
    time, regexp, sort and random numbers, csv, url, json's byte level, mime, math, the
-   compressors and log. The coverage tool now reads 60 packages, 1,594 of their 1,936 names
-   declared, where it read 10 packages and 314 of 590.
+   compressors and log. The coverage tool now reads 52 packages, 1,644 of their 1,983 names
+   declared, where it read 10 packages and 314 of 590. Go's iterators are called with the program's own
+   function, and a Go function can be handed to another, **done** (2026-11-29,
+   [golibseq](gauntlet/results/golibseq-2026-11-29.md)).
 3. Seven questions the library raised that need a decision, for hamza (the assessment's §4).
 4. Then the earlier plan's item 7 and the plan in force's items 5 and 6, and why a platform's own
    operation is faster than ours.

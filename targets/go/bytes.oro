@@ -68,6 +68,22 @@ module go/bytes {
     set RunePred = fn(r ∈ int32) (b ∈ Bool)
     set RuneMap = fn(r ∈ int32) (m ∈ int32)
 
+    // THE SEQUENCES (1A, strings.oro's header): each piece is a view of s, its
+    // capacity its length, read during the call.
+    set Yield = fn(v ∈ Array(0..255)) (more ∈ Bool) ordered
+
+    fn Lines(s ∈ Array(0..255), yield ∈ Yield) (Any) { host stmt "bytes.Lines(${s})(${yield})" import "bytes" }
+    fn SplitSeq(s ∈ Array(0..255), sep ∈ Array(0..255), yield ∈ Yield) (Any) {
+        host stmt "bytes.SplitSeq(${s}, ${sep})(${yield})" import "bytes"
+    }
+    fn SplitAfterSeq(s ∈ Array(0..255), sep ∈ Array(0..255), yield ∈ Yield) (Any) {
+        host stmt "bytes.SplitAfterSeq(${s}, ${sep})(${yield})" import "bytes"
+    }
+    fn FieldsSeq(s ∈ Array(0..255), yield ∈ Yield) (Any) { host stmt "bytes.FieldsSeq(${s})(${yield})" import "bytes" }
+    fn FieldsFuncSeq(s ∈ Array(0..255), f ∈ RunePred, yield ∈ Yield) (Any) {
+        host stmt "bytes.FieldsFuncSeq(${s}, ${f})(${yield})" import "bytes"
+    }
+
     MinRead ∈ set { 512 } = host "bytes.MinRead" import "bytes"
     fn ErrTooLarge() (error) pure { host expr "bytes.ErrTooLarge" import "bytes" }
 

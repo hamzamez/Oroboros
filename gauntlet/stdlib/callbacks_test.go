@@ -118,18 +118,24 @@ func checkOrdered(tg *emit.Target, rows map[string]markerRow, doc func(string) (
 				continue
 			}
 			r, ok := rows[host]
+			// A SEQUENCE'S YIELD is iter.Seq's: the host's function answers the
+			// sequence, whose own documentation states the order (seqs_test.go)
+			at := host
+			if isSeq(p) && a == p.Args[len(p.Args)-1] {
+				r, ok, at = markerRow{order: "S", sentence: seqSentence}, true, "iter.Seq"
+			}
 			if !ok || r.order != "S" || r.sentence == "" {
 				errs = append(errs, fmt.Sprintf("%s's callback %s is declared `ordered`, and the markers file "+
 					"gives no sentence of its documentation stating the order", host, q))
 				continue
 			}
-			text, err := doc(host)
+			text, err := doc(at)
 			if err != nil {
 				errs = append(errs, err.Error())
 				continue
 			}
 			if !strings.Contains(text, strings.Join(strings.Fields(r.sentence), " ")) {
-				errs = append(errs, fmt.Sprintf("%s: the markers file's sentence %q is not in go doc %s", host, r.sentence, host))
+				errs = append(errs, fmt.Sprintf("%s: the markers file's sentence %q is not in go doc %s", host, r.sentence, at))
 			}
 		}
 	}

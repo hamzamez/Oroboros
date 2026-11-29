@@ -132,7 +132,7 @@ results): path, path/filepath, hash and its checksums, unicode/utf16, the base-N
 byte orders, unicode, bytes, strings, io, bufio, os, time, regexp, html, the crypto digests and
 subtle, maphash, sort, math/rand/v2, encoding/csv, text/tabwriter, errors' Join, net/url, io/fs,
 encoding/json's byte-level half, mime, math, the compressors and log: the coverage tool's packages
-10 → 60 and its names 314 of 590 → 1,594 of 1,936 declared; owed from them, besides §4's: the Go
+10 → 52 and its names 314 of 590 → 1,644 of 1,983 declared ([golibseq](gauntlet/results/golibseq-2026-11-29.md)); owed from them, besides §4's: the Go
 printer's untyped constant past the word, a bare name in an axiom unqualified, the view check of a
 statement's receiver result, a host's table of tables read twice over, a host constant's value for
 the refinement layer, the spread check of a variadic method and of a module mixing variadics, the
@@ -151,9 +151,9 @@ working"), owed from it: an η-expanded cell `fn p(e) { q(e) }` over a pure host
 definition that lends a buffer and answers a product (its tails do not splice), `go.text` itself a
 template; a host library's program uses the host's operations (`go.==`), never a language
 change in passing; 3. **the assessment's §4**, seven decisions the library met; hamza (2026-11-28): "I agree to 1. a,
-2.a, 3.a 4.a can't decide the others yet", so to build when the Go library resumes: 1A, an iter.Seq
-by uncurrying, S → ((V → Bool) → ()) ≅ S × (V → Bool) → (), a callback under ADR 0143 printed as
-Go's range-over-func; 2A, a named host function a constant of its host type (`ScanWords() (SplitFunc)`),
+2.a, 3.a 4.a can't decide the others yet", 1A and 2A ~~done~~ ([golibseq](gauntlet/results/golibseq-2026-11-29.md)), 3A and 4A to build: 1A, an iter.Seq
+by uncurrying, S → ((V → Bool) → ()) ≅ S × (V → Bool) → (), a callback under ADR 0143, the Seq applied to
+its yield; 2A, a named host function a constant of its host type (`ScanWords() (SplitFunc)`),
 no λ the host keeps; 3A, a callback's result `Option(error)`, nil its niche; 4A, a precondition on a
 table's elements a `where` the logic decides (distinct: ∀ i < j : a[i] ≠ a[j]); open: 5 (a host map
 keyed by strings), 6 (reflection), 7 (a borrow a later call ends); 4. the 11-26
@@ -890,7 +890,7 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   `io/fs`, `os`, `bufio`, `time`, `regexp`, `html`, `sort`, `text/tabwriter`, `net/url`, `mime`,
   the five compressors, `log`, `os/exec`, `os/user`; **partial and checked**: `fmt`, `errors`, `encoding/json`'s byte
   level. A package variable and a constant are checked against Go's manifest
-  (golib-tables, golib-time); 1,594 of the coverage tool's 1,936 names in 60 packages, 82.3%; Win32 by header, 81 declarations in 18
+  (golib-tables, golib-time); 1,644 of the coverage tool's 1,983 names in 52 packages, 82.9%; Win32 by header, 81 declarations in 18
   headers checked against their prototypes, 8 exempt (ADR 0126, `TestWin32DeclarationsAreTheirPrototypes`,
   2026-11-24). The portable `os` (`lib/os.oro`) runs
   on Go, JavaScript and Java with one output.

@@ -754,6 +754,8 @@ func acceptance() map[string]accept {
 		"unicode":       {host: "go", target: "go", layer: "tg", flags: checked, want: unicodeReference()},
 		"bytes":         {host: "go", target: "go", layer: "tg", flags: checked, want: bytesReference()},
 		"io-at":         {host: "go", target: "go", layer: "tg", flags: checked, want: ioAtReference()},
+		"seq":           {host: "go", target: "go", layer: "tg", flags: checked, want: seqReference()},
+		"split-func":    {host: "go", target: "go", layer: "tg", flags: checked, want: splitFuncReference()},
 		"bufio-rest":    {host: "go", target: "go", layer: "tg", flags: checked, want: bufioRestReference()},
 		"os-rest":       {host: "go", target: "go", layer: "tg", flags: checked, want: osRestReference()},
 		"time":          {host: "go", target: "go", layer: "tg", flags: checked, want: timeReference()},
@@ -2046,6 +2048,21 @@ var timeMistakes = map[string]func(m map[string]emit.Prim){
 }
 
 var bufioMistakes = map[string]func(m map[string]emit.Prim){
+	"ScanWords naming another function": func(m map[string]emit.Prim) {
+		p := m["ScanWords"]
+		p.Form = "bufio.ScanLines"
+		m["ScanWords"] = p
+	},
+	"ScanWords of another type": func(m map[string]emit.Prim) {
+		p := m["ScanWords"]
+		p.Result = "go/bufio.Scanner"
+		m["ScanWords"] = p
+	},
+	"NewScanner as a value of SplitFunc": func(m map[string]emit.Prim) {
+		p := m["NewScanner"]
+		p.Args, p.Names, p.Form, p.Result = nil, nil, "bufio.NewScanner", "go/bufio.SplitFunc"
+		m["NewScanner"] = p
+	},
 	"NewScanner over a File, not an io.Reader": func(m map[string]emit.Prim) {
 		p := m["NewScanner"]
 		p.Args = []string{"go/os.File"}
@@ -2089,6 +2106,27 @@ var bufioReaderMistakes = map[string]func(m map[string]emit.Prim){
 // stringsMistakes: the four disagreements this file had (a host alias for the
 // host's own table), and the mechanical ones.
 var stringsMistakes = map[string]func(m map[string]emit.Prim){
+	"Lines applied to the next function": func(m map[string]emit.Prim) {
+		p := m["Lines"]
+		p.Form = strings.ReplaceAll(p.Form, "strings.Lines(", "strings.FieldsSeq(")
+		m["Lines"] = p
+	},
+	"SplitSeq without its separator": func(m map[string]emit.Prim) {
+		p := m["SplitSeq"]
+		p.Args = []string{p.Args[0], p.Args[2]}
+		p.Form = "strings.SplitSeq(%1)(%2)"
+		m["SplitSeq"] = p
+	},
+	"a yield that takes a rune": func(m map[string]emit.Prim) {
+		p := m["FieldsSeq"]
+		p.Args = []string{p.Args[0], "callback go/strings.RunePred"}
+		m["FieldsSeq"] = p
+	},
+	"a sequence of a function that answers a table": func(m map[string]emit.Prim) {
+		p := m["SplitSeq"]
+		p.Form = "strings.Genuine(%1, %2)(%3)"
+		m["Genuine"] = p
+	},
 	"Fields as the old host alias slice-string": func(m map[string]emit.Prim) {
 		p := m["Fields"]
 		p.Result = "slice-string"
@@ -2535,8 +2573,29 @@ func (h handEntry) judgeSpreads(word core.Word, module string, hand, host map[st
 	// (`pkg unicode, var Latin *RangeTable`): the survey generates no variable,
 	// so the manifest is the host's account of it, as of an interface's methods.
 	variable := map[string]bool{}
+	value := map[string]bool{}
 	for _, n := range names {
+		// A SEQUENCE AND A FUNCTION AS A VALUE (seqs_test.go): the first the survey
+		// generates nothing for, the second it generates as the function
+		if g, gen := host[n]; gen && len(hand[n].Args) == 0 && len(g.Args) > 0 && strings.HasPrefix(module, "go/") && !strings.Contains(hand[n].Form, "(") {
+			value[n] = true
+			if err := agreeFuncValue(module, strings.ReplaceAll(n, "-", "_"), hand[n], hres); err != nil {
+				extra = append(extra, err)
+			}
+			continue
+		}
 		if _, gen := host[n]; gen || spread[n] {
+			continue
+		}
+		if hand[n].LendOf != "" {
+			spread[n] = true // a lending variant, derived from its operation (emit/lend.go)
+			continue
+		}
+		if isSeq(hand[n]) {
+			spread[n] = true
+			if err := agreeSeq(module, strings.ReplaceAll(n, "-", "_"), hand[n], hres); err != nil {
+				extra = append(extra, err)
+			}
 			continue
 		}
 		// J's `_` is the core's `-` (σ_J), and the manifest spells Go's name
@@ -2557,6 +2616,9 @@ func (h handEntry) judgeSpreads(word core.Word, module string, hand, host map[st
 	}
 	var out []error
 	for _, e := range h.judge(module, errs) {
+		if i := strings.Index(e.Error(), " takes "); i > 0 && value[e.Error()[:i]] {
+			continue // compared as a call, and it is the function itself
+		}
 		if i := strings.Index(e.Error(), " is declared by hand and the host has no such name"); i > 0 && (spread[e.Error()[:i]] || variable[e.Error()[:i]]) {
 			continue
 		}

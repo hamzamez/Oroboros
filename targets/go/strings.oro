@@ -50,10 +50,7 @@
 //   string: io.Reader's contract, 0 ≤ n ≤ len p.
 //
 // WHAT IS NOT DECLARED, of the 66 names the survey can declare:
-//   - the iterators, Lines, SplitSeq, SplitAfterSeq, FieldsSeq and
-//     FieldsFuncSeq: an iter.Seq is a function the program would call with its
-//     own yield, a range-over-func the language has no form for (set aside,
-//     golib-2026-11-28).
+//   - nothing of the iterators: each is declared below, its Seq applied to the yield.
 // The functions taking a func(rune) bool or func(rune) rune are callbacks
 // during the call (ADR 0143), declared below by hand. Their arrow carries no
 // marker, so the λ is pure: FieldsFunc "makes no guarantees about the order in
@@ -178,6 +175,28 @@ module go/strings {
     // - INDEXFUNC is the least byte offset of a scalar satisfying f, or −1.
     set RunePred = fn(r ∈ int32) (b ∈ Bool)
     set RuneMap = fn(r ∈ int32) (m ∈ int32)
+
+    // THE SEQUENCES (1A). An iter.Seq[V] is the function (V → Bool) → (), so a host
+    // function S → Seq[V] is S × (V → Bool) → () by the exponential law, its call the
+    // Seq's application: `ordered` by iter's own sentence, "When called as seq(yield),
+    // seq calls yield(v) for each value v in the sequence, stopping early if yield
+    // returns false". The laws: Lines' pieces concatenate to s, SplitSeq's joined by
+    // sep are s, SplitAfterSeq's concatenate to s, FieldsSeq's are Fields'. A yield
+    // gets each piece during the call, and the program keeps none of the host's
+    // functions (golibseq-2026-11-29).
+    set Yield = fn(v ∈ bytestring) (more ∈ Bool) ordered
+
+    fn Lines(s ∈ bytestring, yield ∈ Yield) (Any) { host stmt "strings.Lines(${s})(${yield})" import "strings" }
+    fn SplitSeq(s ∈ bytestring, sep ∈ bytestring, yield ∈ Yield) (Any) {
+        host stmt "strings.SplitSeq(${s}, ${sep})(${yield})" import "strings"
+    }
+    fn SplitAfterSeq(s ∈ bytestring, sep ∈ bytestring, yield ∈ Yield) (Any) {
+        host stmt "strings.SplitAfterSeq(${s}, ${sep})(${yield})" import "strings"
+    }
+    fn FieldsSeq(s ∈ bytestring, yield ∈ Yield) (Any) { host stmt "strings.FieldsSeq(${s})(${yield})" import "strings" }
+    fn FieldsFuncSeq(s ∈ bytestring, f ∈ RunePred, yield ∈ Yield) (Any) {
+        host stmt "strings.FieldsFuncSeq(${s}, ${f})(${yield})" import "strings"
+    }
     fn IndexFunc(s ∈ bytestring, f ∈ RunePred) (-1..2^63-1) pure {
         host expr "strings.IndexFunc(${s}, ${f})" import "strings"
     }

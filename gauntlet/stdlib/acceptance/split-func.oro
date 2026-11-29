@@ -1,0 +1,36 @@
+// ACCEPTANCE: a host function as a value, the constant of its host type
+// (assessment-2026-11-28 §4, 2A), declared BY HAND (targets/go/bufio.oro).
+//
+// Each section is a LAW of the split functions, over one Scanner each:
+//
+//   lines    the default is ScanLines: Split(ScanLines) changes nothing
+//   words    the tokens are the maximal runs without white space (strings.Fields)
+//   runes    the tokens concatenate to the input, each one code point
+//   bytes    the tokens are the input's bytes, one each
+use go
+use go/bufio
+use go/bufio/Scanner as sc
+use go/strings as str
+use go/fmt
+
+fn tokens(s ∈ bufio.Scanner) {
+    loop n = 0 {
+        n < 1000 && sc.Scan(s) -> { fmt.Printf("%q\n", sc.Text(s)); again(n + 1) }
+        else -> fmt.Println(n)
+    }
+}
+
+fn scan(text, split ∈ bufio.SplitFunc) {
+    s = bufio.NewScanner(str.NewReader(text))
+    sc.Split(s, split)
+    tokens(s)
+}
+
+export fn main() {
+    tokens(bufio.NewScanner(str.NewReader("a b\nc\r\n\nd")))
+    scan("a b\nc\r\n\nd", bufio.ScanLines())
+    scan("  the quick\tbrown\n fox é ", bufio.ScanWords())
+    scan("", bufio.ScanWords())
+    scan("aé✓", bufio.ScanRunes())
+    scan("é!", bufio.ScanBytes())
+}

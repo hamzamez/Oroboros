@@ -68,12 +68,9 @@
 //     overwritten by a subsequent call to Scan". An `(array …)` is immutable,
 //     so this is a BORROW that ends at the next Scan, and the language has no
 //     borrow that a later call ends. Text copies, and is declared.
-//   - Scanner.Split and the SplitFunc type: a function the host KEEPS and
-//     calls at every later Scan, not during the call (ADR 0143's region is the
-//     call), and the four split functions, ScanLines, ScanWords, ScanRunes and
-//     ScanBytes, whose one use is to be passed to Split as values: a host
-//     function as a value has no spelling (ADR 0053 item 5), set aside
-//     (golib-2026-11-28).
+//   - a SplitFunc of the program's own: a function the host keeps and calls at
+//     every later Scan, which waits on P4's `kept`. The four the package gives are
+//     declared, constants of SplitFunc (golibseq-2026-11-29).
 //   - Scanner.Buffer: scratch the host may overwrite (cause J), and it would
 //     make the bound above false.
 //   - Reader.ReadSlice, ReadLine and Peek, and Writer.AvailableBuffer: the same
@@ -97,6 +94,14 @@ module go/bufio {
 
     set ReadWriter = host "*bufio.ReadWriter"
 
+    // A HOST FUNCTION AS A VALUE is a constant of its host type (2A): the language
+    // applies no SplitFunc, it passes one to Split, which keeps it.
+    set SplitFunc = host "bufio.SplitFunc"
+    fn ScanLines() (SplitFunc) pure { host expr "bufio.ScanLines" import "bufio" }
+    fn ScanWords() (SplitFunc) pure { host expr "bufio.ScanWords" import "bufio" }
+    fn ScanRunes() (SplitFunc) pure { host expr "bufio.ScanRunes" import "bufio" }
+    fn ScanBytes() (SplitFunc) pure { host expr "bufio.ScanBytes" import "bufio" }
+
     MaxScanTokenSize ∈ set { 2^16 } = host "bufio.MaxScanTokenSize" import "bufio"
 
     // The package's errors, package VARIABLES.
@@ -110,8 +115,7 @@ module go/bufio {
     fn ErrBadReadCount() (error) pure { host expr "bufio.ErrBadReadCount" import "bufio" }
     fn ErrFinalToken() (error) pure { host expr "bufio.ErrFinalToken" import "bufio" }
 
-    // The split function is ScanLines until Split says otherwise, and Split is
-    // not declared, so every Scanner a program holds splits lines.
+    // The split function is ScanLines until Split says otherwise.
     fn NewScanner(r ∈ `go/io`.Reader) (Scanner) {
         host expr "bufio.NewScanner(${r})" import "bufio"
     }
@@ -137,6 +141,9 @@ module go/bufio {
     module Scanner {
         use result
         fn Scan(self ∈ Scanner) (Bool) { host expr "${self}.Scan()" import "bufio" }
+        // The split function, until the next Split; it panics if called after
+        // scanning has begun, so a program states it right after NewScanner.
+        fn Split(self ∈ Scanner, split ∈ SplitFunc) (Scanner) { host stmt "${self}.Split(${split})" import "bufio" }
         // The token as a new string of its bytes. Any bytes: a line of a file is
         // not text until it is decoded (ADR 0030).
         fn Text(self ∈ Scanner) (bytestring) { host expr "${self}.Text()" import "bufio" }

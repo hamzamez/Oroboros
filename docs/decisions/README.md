@@ -229,4 +229,5 @@ What the decisions below left unbuilt or partly built, and what blocks each: [no
 | [0193](0193-the-browser-is-a-layer-over-js-declared-by-its-own-names.md) | The browser is a layer over `js`, declared by the host's own names, checked against WebIDL, the browser and TypeScript's |
 | [0194](0194-a-symbol-the-code-generator-calls-may-be-a-dlls.md) | A symbol the code generator calls may be a DLL's: `__chkstk` is `ntdll`'s |
 | [0195](0195-an-arguments-error-is-reported-at-its-call.md) | An argument's error is reported at its call, and a library's cell is a declared call |
+| [0196](0196-a-tag-is-an-element-of-its-variants-set.md) | A tag is an element of its variant's set: two variants' tags meet in no test |
 | [0047](0047-local-state-is-a-scope-and-a-cell-is-a-loop-variable.md) | `local` is a scope of local state: the initializer decides buffer (a table) or cell (anything else); cells are loop variables by the state-passing translation in the loader; an elimination it assumes is marked and decided by the reducer on a normal form; a projection of a loop moves into its exits; generalizes 0018's scope and respells `build`'s binder |

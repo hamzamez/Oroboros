@@ -1510,6 +1510,7 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 				// (products.md, flattened by currying), so the factors are
 				// flattened in order (ADR 0112's windows ReadAt, (n, r)).
 				var flat []string
+				var tags []*TagSet
 				changed := false
 				for _, r := range sig.Results {
 					inst, err := m.instance(q, r, byPath)
@@ -1518,13 +1519,15 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 					}
 					if inst == nil {
 						flat = append(flat, r)
+						tags = append(tags, nil)
 						continue
 					}
 					changed = true
 					flat = append(append(flat, "int"), inst.slots...)
+					tags = append(append(tags, inst.sum.TagSet(inst.key)), make([]*TagSet, len(inst.slots))...)
 				}
 				if changed {
-					sig.Results = flat
+					sig.Results, sig.Tags = flat, tags
 				}
 				continue
 			}
@@ -1541,6 +1544,7 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 			// zero of that slot's type.
 			sig.Result = ""
 			sig.Results = append([]string{"int"}, inst.slots...)
+			sig.Tags = []*TagSet{inst.sum.TagSet(inst.key)}
 		}
 	}
 
@@ -1598,7 +1602,7 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 			}
 		}
 	}
-	langOrder, langDefs := OptionSum().Defs()
+	langOrder, langDefs := OptionSum().Defs("option")
 	for _, n := range langOrder {
 		p.Defs[n] = langDefs[n]
 		p.Order = append(p.Order, n)
@@ -1983,7 +1987,7 @@ func partition(forms []Form) ([]*Module, []entry, error) {
 				return nil, nil, fmt.Errorf("sum %s is declared twice", qualify(cur.Path, f.Name))
 			}
 			cur.Sums[f.Name] = f.Sum
-			order, defs := f.Sum.Defs()
+			order, defs := f.Sum.Defs(sumKey(cur.Path, f.Sum))
 			for _, n := range order {
 				if _, dup := cur.Defs[n]; dup {
 					return nil, nil, fmt.Errorf("%s is defined twice — sum %s declares a "+
@@ -2879,6 +2883,10 @@ func (a *ArityError) Error() string {
 	for i := 0; i < a.Wraps && t.Kind == KFn && !PlantArityClosed; i++ {
 		t = t.Body()
 	}
+	// two variants of two shapes: the sets that differ are the reason (ADR 0196)
+	if err := arityTags(t); err != nil {
+		return err.Error()
+	}
 	s := ShowTerm(t)
 	if r := []rune(s); len(r) > 160 {
 		s = string(r[:157]) + "…"
@@ -2928,6 +2936,10 @@ func Normalize(t *Term, e *Env, fuel int) (*Term, error) {
 		}
 	}
 	if err := e.staged(nf); err != nil {
+		return nil, err
+	}
+	// TWO VARIANTS' TAGS MEET IN NO RESIDUAL (ADR 0196)
+	if _, err := e.residualTags(nf, nil); err != nil {
 		return nil, err
 	}
 	// Every consumer opens the residual by its hints, so the hints must be a
@@ -3759,6 +3771,9 @@ func normalizeStep(t *Term, e *Env, fuel *int) (*Term, error) {
 					return nil, err
 				}
 				return wrapWheres(wrapWheres(inner, mb), ma), nil
+			}
+			if err := literalTags(op.Name, a, b); err != nil {
+				return nil, err
 			}
 			if out, ok := e.foldExact(op.Name, a, b); ok {
 				return out, nil

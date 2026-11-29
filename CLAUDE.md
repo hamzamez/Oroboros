@@ -649,7 +649,9 @@ refused ([modes](gauntlet/results/modes-2026-11-29.md)): `both(n, n)` on two `in
 with a mode bound or handed on wrote to a copy, a λ writing a cell at a call that lends a place was dropped; a mode is
 read at a call, by the name of what is called, and what a call is lent it owns. ~~a map keyed by strings~~ refused
 ([mapkey](gauntlet/results/mapkey-2026-11-29.md)): JavaScript's `{}` answered for `toString`; `MapKeyOK` had said so and
-nothing called it.
+nothing called it. ~~a variant read as another~~
+refused (ADR 0196, [tagset](gauntlet/results/tagset-2026-11-29.md)): a tag was its place, so `f('x(5))` of a program's own
+`'y ∪ 'x(Int)` at `f(o ∈ Option(Int))` printed 7, since variants were built.
 
 **Owed from finished steps** (each named in its result document):
 - window, unwritten, modes (ADR 0191): a result and a parameter of one name refused (`FindReaderIndex(self, r ∈ …) (r ∈ …)`
@@ -1339,6 +1341,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | The browser is a layer over `js`, declared by the host's own names, checked against WebIDL, the browser and TypeScript's (not built) | [0193](docs/decisions/0193-the-browser-is-a-layer-over-js-declared-by-its-own-names.md) |
 | A symbol the code generator calls may be a DLL's: `__chkstk` is `ntdll`'s (not built) | [0194](docs/decisions/0194-a-symbol-the-code-generator-calls-may-be-a-dlls.md) |
 | An argument's error is reported at its call, and a library's cell is a declared call (not built) | [0195](docs/decisions/0195-an-arguments-error-is-reported-at-its-call.md) |
+| A tag is an element of its variant's set T_S, kept beside its integer; two sets' tags meet in no test, at β or, by unification, in the residual; a declared variant's result a claim on its tag; amends 0042 | [0196](docs/decisions/0196-a-tag-is-an-element-of-its-variants-set.md) |
 
 ## Build commands
 

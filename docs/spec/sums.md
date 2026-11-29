@@ -220,7 +220,9 @@ parameters, not built.
 
 **A sum crossing a boundary is its tag and its slots** ([ADR 0042](../decisions/0042-a-variants-value-is-its-tag-and-its-slots.md)):
 one slot per distinct payload type of the declaration, each constructor writing `#any`, the zero of the
-slot's type, into the slots its tag does not select. The same holds at a loop's exit and a scope's.
+slot's type, into the slots its tag does not select. **Its tag is an element of the variant's own set**
+([ADR 0196](../decisions/0196-a-tag-is-an-element-of-its-variants-set.md)): the integer is its place there, and a
+`case` on another variant's constructors is refused, whatever the two shapes. The same holds at a loop's exit and a scope's.
 Until sumrep-2026-10-06 a mixed sum at a signature was refused, and at a loop's exit too.
 
 ## 7. Exhaustiveness, and what it buys

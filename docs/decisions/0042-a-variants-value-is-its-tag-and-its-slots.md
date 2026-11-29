@@ -3,7 +3,8 @@
 Date: 2026-10-06
 Status: Accepted (hamza: "go ahead and continue the work on errors", on the proposal in
 unit-2026-10-06 §4). Realizes data.md §5.5.5 (Theorem R) at every join point, not only at a
-signature, with the slots taken from the declaration.
+signature, with the slots taken from the declaration. Amended by
+[0196](0196-a-tag-is-an-element-of-its-variants-set.md): the tag keeps the variant it is an element of.
 
 ## Context
 

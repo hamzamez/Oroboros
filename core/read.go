@@ -71,6 +71,9 @@ type Sig struct {
 	// (data-structures.md section 4.5): three of our four targets have a
 	// native form and it is not a tuple.
 	Results []string
+	// Tags are, beside Results, the set of each that is a variant's tag (ADR
+	// 0196), a variant's result being its tag and its slots.
+	Tags []*TagSet
 	// Unstated is a header that states no result: no claim (ADR 0062 item 8),
 	// so the result's arity is the body's. Result is then `any`, as every
 	// reader of an absent type expects; `(Any)` written is one result.
@@ -1056,11 +1059,12 @@ func SlotName(j int) string {
 	return fmt.Sprintf("#p%d", j)
 }
 
-func (s *Sum) Defs() ([]string, map[string]*Term) {
+func (s *Sum) Defs(key string) ([]string, map[string]*Term) {
+	set := s.TagSet(key)
 	order := make([]string, 0, 2*len(s.Variants))
 	defs := map[string]*Term{}
 	for i, v := range s.Variants {
-		tag := &Term{Kind: KInt, Int: int64(i)}
+		tag := set.tag(i)
 		// A CONSTRUCTOR IS THE TUPLE (tag, s₁ … sₙ), the term `tuple` reads as,
 		// binder and all (ADR 0041): Theorem R's encoding (data.md §5.5.5),
 		// one slot per distinct payload type of the declaration. The

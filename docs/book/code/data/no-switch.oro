@@ -1,0 +1,8 @@
+use io
+
+set Light = 'red ∪ 'green ∪ 'amber
+set Switch = 'off ∪ 'on
+
+fn seconds(l) { case l { 'red -> 30; 'green -> 25; 'amber -> 5 } }
+
+export fn main() { io.print_int(seconds('on)) }

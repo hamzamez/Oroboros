@@ -421,6 +421,33 @@ gen: docs/book/code/data/no-dead.oro: stop: case on light: every variant is matc
 
 Look again at the Go for `partial.oro`: `v0 == 0`. There is no light in it. That is 11.9.
 
+A `case` answers for the members of *one* variant, and the value it is given must be one of them. A
+switch has two positions, and neither is a colour:
+
+<!-- file docs/book/code/data/no-switch.oro -->
+```go
+use io
+
+set Light = 'red ∪ 'green ∪ 'amber
+set Switch = 'off ∪ 'on
+
+fn seconds(l) { case l { 'red -> 30; 'green -> 25; 'amber -> 5 } }
+
+export fn main() { io.print_int(seconds('on)) }
+```
+
+<!-- build go docs/book/code/data/no-switch.oro -->
+```
+build: a `case` takes apart a value of one variant, and this one tests a value of switch ('off, 'on) for a constructor of light ('red, 'green, 'amber): two variants are two sets, whatever their shapes (ADR 0196). Match its own constructors, or rebuild it as the other's
+```
+
+It is worth asking how the compiler could get this wrong. A light is held as a number, 0 for
+`'red`, 1 for `'green`, and a switch is held as a number too, 1 for `'on` (11.9). Compare the two
+numbers and `'on` *is* `'green`: the answer is 25, and nothing in the machine objects. The number is
+the tag's place in its own variant, and it says nothing of which variant. (The compiler did get it
+wrong until 2026-11-29.) So two variants are two sets however alike their members look, and
+a value of one becomes a value of the other only by a `case` that says which member is which.
+
 ---
 
 ## 11.6 A case that carries a value

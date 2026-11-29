@@ -1232,6 +1232,12 @@ point too, found eleven, four fixed:
      JavaScript and the JVM, the program correct; so was `inc(k + few)`. Found there too
      (2026-11-29). **Fixed** ([constclaim](../../gauntlet/results/constclaim-2026-11-29.md)): a claim's
      condition is reduced while a definition's name is left in it.
+146. **A variant was read as another: wrong answers on every target.** A tag was its place in its
+     declaration and nothing else, so §11.5's `seconds('on)` of a switch was the light's second,
+     25; `f('x(5))` of a program's own `'y ∪ 'x(Int)` at `f(o ∈ Option(Int))` printed 7; a map's
+     read was taken apart by anybody's two constructors. Since variants were built. Found deriving
+     a host callback's `Option` (2026-11-29). **Fixed** ([tagset](../../gauntlet/results/tagset-2026-11-29.md),
+     ADR 0196): a tag is an element of its variant's set, and two sets' tags meet in no test.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

@@ -39,6 +39,9 @@ type Term struct {
 	Index  int      // KBound: which parameter
 	Depth  int      // KBound: how many binders out (0 = nearest)
 	Kids   []*Term
+	// Tag is KInt's set of tags where the literal is a variant's tag (ADR
+	// 0196, tagset.go): an annotation, no part of the integer
+	Tag *TagSet
 }
 
 func Name(s string) *Term { return &Term{Kind: KName, Name: s} }

@@ -107,7 +107,7 @@ wrong about half the time.
 
 **The current assessment is [assessment-2026-11-29.md](docs/assessment-2026-11-29.md)**; read it before
 planning. **Its plan, §5, is the order in force** (hamza, 2026-11-29: "I agree to the order"), its items 0 to 2 done (the
-last [ordered](gauntlet/results/ordered-2026-11-29.md), and the book's finding 145, [constclaim](gauntlet/results/constclaim-2026-11-29.md), and item 3, the zero and the bytes, [absent](gauntlet/results/absent-2026-11-29.md)); next item 4, `__chkstk` (ADR 0194). **The plan before it**, [assessment-2026-11-28](docs/assessment-2026-11-28.md) §5 (set 2026-11-28, during hamza's night for the Go library: "what needs a
+last [ordered](gauntlet/results/ordered-2026-11-29.md), and the book's finding 145, [constclaim](gauntlet/results/constclaim-2026-11-29.md), and item 3, the zero and the bytes, [absent](gauntlet/results/absent-2026-11-29.md), and item 4, what the code generator leaves free, [sigmart](gauntlet/results/sigmart-2026-11-29.md)); next item 5, `kept`, `&f`, two segments, TinyRetroPad's modules. **The plan before it**, [assessment-2026-11-28](docs/assessment-2026-11-28.md) §5 (set 2026-11-28, during hamza's night for the Go library: "what needs a
 choice or a decision or a wall set it aside, everything else add it"), in order: 1. ~~the full check~~ done
 (878518da);
 **the order of everything open, here and in not-built.md, is the algebra's and the need's** (hamza,
@@ -655,6 +655,9 @@ refused (ADR 0196, [tagset](gauntlet/results/tagset-2026-11-29.md)): a tag was i
 ([pastword](gauntlet/results/pastword-2026-11-29.md)): `js.fint`'s set passed the word by a point, so 1 ÷ 1 == 1 was false.
 
 **Owed from finished steps** (each named in its result document):
+- sigmart (ADR 0194): a large inline array copied by text, a load and a store a word (a loop past a size); an import
+  library written by the compiler instead of by `llvm-dlltool`, 49 ms a library; the differential's printing, each host's
+  own call, so no case holds ℤ beside a double (pastword); the book's 148 and 149;
 - window, unwritten, modes (ADR 0191): a result and a parameter of one name refused (`FindReaderIndex(self, r ∈ …) (r ∈ …)`
   printed broken Go); the prototypes' check of `const`, which the survey strips; a call that lends a place expanded where
   its λ writes a cell (ADR 0144), refused until then; a lent object (`json.Decoder.Buffered`); the 32 pure declarations
@@ -735,9 +738,7 @@ refused (ADR 0196, [tagset](gauntlet/results/tagset-2026-11-29.md)): a tag was i
   facts kept, `sum`'s `(0..200)` proven; tried 2026-11-19: with the exit's
   projection itself, `CheckJoins` accepts it and the joined values' facts are lost, `a + b` ⊤
   where a tuple exit in its place proves it; not built);
-- bigbits (ADR 0082 above the word, [bigbits](gauntlet/results/bigbits-2026-11-19.md)): a frame
-  above a page does not link on windows (no `__chkstk` without the C runtime: ADR 0123's question,
-  an assembly routine a wall for hamza); a kept definition returning a numeral typed as its table
+- bigbits (ADR 0082 above the word, [bigbits](gauntlet/results/bigbits-2026-11-19.md)): a kept definition returning a numeral typed as its table
   at the caller, so `decimal` of it inlines the program whole; a loop's counter bounded by its trip
   count in the body (`ones(1)`); the seven on the fixed limbs; a word mask on a host bignum
   (`y & 1` as `Bit(0)`); Stein's loops' termination on numerals.
@@ -855,9 +856,9 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
-- **Provability**: **14,600 of 14,652** integer operations proven inside their target's word, the 52 left
+- **Provability**: **14,654 of 14,706** integer operations proven inside their target's word, the 52 left
   meant to be refused (`examples/int/`, `kara`) or in a case whose `run` takes an unbounded parameter
-  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,944 of 2,244** loops proven to
+  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,957 of 2,257** loops proven to
   terminate (size-change termination; of the 300 left, two are `pe`'s on windows, which compiles there since ADR 0176, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 38 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21, shortcircuit-win's since disjuncts-2026-11-27), among
   them `wc`'s and `wc-nested`'s read loops and fourteen windows `os` cell loops whose progress is a
   count the host returns; 247 are Stein's and popcount's loops over numerals (stein's on JavaScript proven, two since pairsel-2026-11-21 and three since rational-2026-11-29), whose measures, a
@@ -1340,7 +1341,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | What a call is lent, keeps and gives back is a formula, `b ↦ _`, and the default is the weakest (built but `GlobalLock`'s, items 4 and 6) | [0191](docs/decisions/0191-what-a-call-is-lent-is-a-formula.md) |
 | A visitor's calls are its answer: `ordered` promises one after another; a cell whose every write is a natural is one (built) | [0192](docs/decisions/0192-a-visitors-calls-are-its-answer.md) |
 | The browser is a layer over `js`, declared by the host's own names, checked against WebIDL, the browser and TypeScript's (not built) | [0193](docs/decisions/0193-the-browser-is-a-layer-over-js-declared-by-its-own-names.md) |
-| A symbol the code generator calls may be a DLL's: `__chkstk` is `ntdll`'s (not built) | [0194](docs/decisions/0194-a-symbol-the-code-generator-calls-may-be-a-dlls.md) |
+| A symbol the code generator leaves free may be a DLL's: `__chkstk` and `_fltused` are `ntdll`'s; Σ_RT(t) is computed, each generator compiled alone | [0194](docs/decisions/0194-a-symbol-the-code-generator-calls-may-be-a-dlls.md) |
 | An argument's error is reported at its call, and a library's cell is a declared call (not built) | [0195](docs/decisions/0195-an-arguments-error-is-reported-at-its-call.md) |
 | A tag is an element of its variant's set T_S, kept beside its integer; two sets' tags meet in no test, at β or, by unification, in the residual; a declared variant's result a claim on its tag; amends 0042 | [0196](docs/decisions/0196-a-tag-is-an-element-of-its-variants-set.md) |
 

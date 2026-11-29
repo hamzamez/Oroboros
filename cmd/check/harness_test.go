@@ -38,6 +38,42 @@ func TestAnEmittedFileIsAssembled(t *testing.T) {
 	}
 }
 
+// A SYMBOL AN OBJECT LEAVES FREE IS SEEN (ADR 0194). THE PLANTED FAULT is a
+// module whose division no target defines, a signed one at i128, beside one that
+// names the triple's own marker and one that names nothing.
+func TestAFreeSymbolIsSeen(t *testing.T) {
+	clang := clangPath()
+	if clang == "" {
+		t.Skip("no clang")
+	}
+	dir := t.TempDir()
+	const head = "target triple = \"x86_64-pc-windows-msvc\"\n\n"
+	for name, body := range map[string]string{
+		"wide":   "define i128 @f(i128 %a) {\n  %r = sdiv i128 %a, 7\n  ret i128 %r\n}\n",
+		"double": "define double @f(double %a) {\n  %r = fadd double %a, %a\n  ret double %r\n}\n",
+		"none":   "define i64 @f(i64 %a) {\n  %r = add i64 %a, 1\n  ret i64 %r\n}\n",
+	} {
+		ll := filepath.Join(dir, name+".ll")
+		if err := os.WriteFile(ll, []byte(head+body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := assembleOne(clang, ll, filepath.Join(dir, name+".obj")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	free, err := undefinedIn(clang, dir, []string{"wide.obj", "double.obj", "none.obj"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	for _, f := range free {
+		got[f.object] += f.symbol
+	}
+	if len(got) != 2 || got["wide.obj"] != "__divti3" || got["double.obj"] != "_fltused" {
+		t.Errorf("free symbols: %v; want __divti3 in wide and _fltused in double", got)
+	}
+}
+
 // A CHAPTER WHOSE BLOCK IS NOT WHAT IT QUOTES FAILS THE BOOK STEP. THE PLANTED
 // FAULT is a block that says it is examples/hello.oro, with its first line
 // changed; the same block quoted right is the control. The step reads the

@@ -1,0 +1,55 @@
+// heron: SQUARE ROOTS BY NEWTON'S ITERATION, on doubles.
+//
+// WHAT IT IS. For a > 0 the map N(x) = (x + a ÷ x) ÷ 2 has √a as its fixed point,
+// and N(x) ≥ √a for every x > 0, by the inequality of the two means, the
+// arithmetic of x and a ÷ x against their geometric √a. So from its second value
+// on the iteration falls to √a, squaring its relative error at each step
+// (Heron of Alexandria; Newton): ten steps carry 1..100 to a double's 53 bits.
+//
+// On doubles each operation is the exact one and a rounding, so the fixed point
+// is √a within a few roundings, and the program says so by a law it checks: the
+// root's square is a within one part in 2⁵⁰. The iterate is clamped to [1/2, 128],
+// which every iterate is in and the intervals do not see.
+//
+// It prints how many of 1..100 obey the law, all of them; how many roots' squares
+// round to a itself, the ten perfect squares among them; and how many obey a law
+// that a double's 53 bits cannot keep, one part in 2⁶⁰, which are the same ones. An
+// operation is the exact one rounded once (ADR 0086), so every target prints the
+// same three numbers.
+use io
+
+fn clamp(y) { if y < 0.5 { 0.5 } else if y > 128 { 128 } else { y } }
+
+fn root(a ∈ 1..100) {
+    loop i = 0, x = round(F64, a) {
+        i < 12 -> {
+            y = round(F64, round(F64, x + round(F64, a ÷ x)) ÷ 2)
+            again(i + 1, clamp(y))
+        }
+        else -> x
+    }
+}
+
+// |x² − a| ≤ a · bound, each operation rounded
+fn near(x, a ∈ 1..100, bound) {
+    d = round(F64, round(F64, x * x) - a)
+    e = round(F64, a * bound)
+    d <= e && d >= round(F64, 0 - e)
+}
+
+export fn main() {
+    loop k = 0, law = 0, exact = 0, tight = 0 {
+        k < 100 -> {
+            r = root(k + 1)
+            again(k + 1,
+                if near(r, k + 1, 8.8817841970012523233890533447265625e-16) { law + 1 } else { law },
+                if round(F64, r * r) == k + 1 && near(r, k + 1, 0) { exact + 1 } else { exact },
+                if near(r, k + 1, 8.67361737988403547205962240695953369140625e-19) { tight + 1 } else { tight })
+        }
+        else -> {
+            io.print_int(law)
+            io.print_int(exact)
+            io.print_int(tight)
+        }
+    }
+}

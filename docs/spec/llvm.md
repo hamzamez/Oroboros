@@ -56,9 +56,13 @@ family: `glue llvm`, `triple "x86_64-pc-windows-msvc"`, the link line and the bu
   (`TestWin32DeclarationsAreTheirPrototypes`), which is the rest of Win32, written the same way;
 
 **A triple's runtime, Σ_RT** (ADR 0123): the symbols its code generator calls for an instruction it
-does not expand. Measured with LLVM 23 at -O2:
-- **x86_64**: none, with `"no-builtins"` keeping a loop from becoming `memset`;
-- **i686**: four, `__aulldiv`, `__aullrem`, `__alldiv` and `__allrem`, for a 64-bit division whose
+does not expand. Computed with LLVM 23 at -O2, each generator of Σ_LLVM and each form the printer writes
+compiled alone (`TestEveryGeneratorIsClosedByItsTriplesRuntime`, sigmart-2026-11-29), with `"no-builtins"` keeping
+a loop from becoming `memset`, and checked on every corpus object (`cmd/check`'s `assemble`):
+- **both**: `__chkstk`, called by a function whose frame passes a page, and `_fltused`, named by an object that
+  computes with doubles. Each is `ntdll`'s export, stated `runtime "SYMBOL" lib "DLL"` (ADR 0194), in every
+  program's import library, and linked only where an object names it;
+- **i686**: four more, `__aulldiv`, `__aullrem`, `__alldiv` and `__allrem`, for a 64-bit division whose
   divisor it does not see through (unsigned by a constant is inline, signed by a constant is a
   call). They are stdcall, popped by the callee, with the result in EDX:EAX.
 

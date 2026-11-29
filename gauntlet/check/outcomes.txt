@@ -1176,6 +1176,19 @@
    note: 2 definition(s) kept as functions, 0 inlined by their contracts
    note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: win/print.print-int (kept): 9 of 9 integer operations bounded; 5 of 5 loop(s) proven terminating
+== examples/num/heron.oro go emitted 490814aa541c840a9da4ff9431b3202917ab5a7121bfcb1f26d380175a0fd2b4
+   note: gen-main: 11 of 11 integer operations bounded; 2 of 2 loop(s) proven terminating
+== examples/num/heron.oro js emitted 38131f66be375502895b9d2fcbfdddf347944b82d9d54d6ee0494bbf7ec5e42f
+   note: gen-main: 11 of 11 integer operations bounded; 2 of 2 loop(s) proven terminating
+== examples/num/heron.oro java emitted 80d9d415629c9fc1c1f35b5625f6f702a2ffd91f7c8f758f1e8b61948aa519fc
+   note: gen-main: 11 of 11 integer operations bounded; 2 of 2 loop(s) proven terminating
+== examples/num/heron.oro windows emitted 7bf7c146777af2b01b0a6ed7c5ae387f7ac97159ce6cd6f842135e509fc091c9
+   note: near is inlined: near: near: round(F64, #0.0 * #0.0) must be within ±2^53, where it is one: not proven (it is in [0, 8.507059173023462e+37]); round(F64, #1.1 * #1.2) must be within ±2^53, where it is one: not proven (it is in [-9.223372036854776e+20, 9.223372036854776e+20]) (ADR 0086, numbers.md §3, §5)
+   note: gen-main: 11 of 11 integer operations bounded; 2 of 2 loop(s) proven terminating
+   note: 3 definition(s) kept as functions, 1 inlined by their contracts
+   note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: win/print.print-str (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: win/print.print-int (kept): 9 of 9 integer operations bounded; 5 of 5 loop(s) proven terminating
 == examples/num/ledger.oro go emitted 2c8a7827ca65efd99f090c3865ea396e8214db2accd57afcc05a171cf8742094
    note: gen-main: 268 of 268 integer operations bounded; 7 of 7 loop(s) proven terminating
 == examples/num/ledger.oro js emitted d80274a621556969798bba69358e20bc062df79d67ca2ea06055e4a4b9bea08a

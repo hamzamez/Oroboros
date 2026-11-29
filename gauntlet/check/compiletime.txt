@@ -357,6 +357,10 @@ examples/num/closest.oro go 156
 examples/num/closest.oro js 46
 examples/num/closest.oro java 62
 examples/num/closest.oro windows 468
+examples/num/heron.oro go 296
+examples/num/heron.oro js 62
+examples/num/heron.oro java 78
+examples/num/heron.oro windows 703
 examples/num/ledger.oro go 1890
 examples/num/ledger.oro js 1015
 examples/num/ledger.oro java 1125

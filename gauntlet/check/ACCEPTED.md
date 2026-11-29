@@ -5343,3 +5343,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/os/tree.oro java`
 - new source — `examples/os/tree.oro js`
 - new source — `examples/os/tree.oro windows`
+
+## 2026-11-29 — on 7985db84, with uncommitted changes
+
+**Reason:** examples/num/heron.oro added: square roots by Newton's iteration on doubles (ADR 0194's program); every other program byte-identical
+
+940 runs: 649 emitted, 291 refused; 14654 of 14706 integer operations bounded, 1957 of 2257 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `examples/num/heron.oro go`
+- new source — `examples/num/heron.oro java`
+- new source — `examples/num/heron.oro js`
+- new source — `examples/num/heron.oro windows`

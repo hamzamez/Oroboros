@@ -31,5 +31,9 @@ repr scalar 32
 // lib/rt/i686.oro defines them over divl, and every program links
 // lib/rt/i686.ll, which `bash gauntlet/regen.sh` writes from it.
 runtime "rt/i686.ll"
+// and the two ntdll exports, as on x86_64 (ADR 0194), each export's own name: the
+// symbol C's decoration makes of it, __chkstk and __fltused, is the import library's.
+runtime "_chkstk" lib "ntdll"
+runtime "_fltused" lib "ntdll"
 
 build "cmd /c .\\build.bat"

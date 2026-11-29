@@ -435,6 +435,11 @@ type Target struct {
 	// into every program, as a C runtime would be. Empty where the triple
 	// calls nothing (x86_64: llvm.md §2).
 	Runtime string
+	// RuntimeDLL is the rest of Σ_RT(t), the symbols the triple's code generator
+	// leaves free whose definition is a DLL's export and not the language's
+	// (ADR 0194): `runtime "__chkstk" lib "ntdll"`, each symbol's DLL by the
+	// export's name.
+	RuntimeDLL map[string]string
 	// Realized is what a target STATES about the language's names (ADR 0088,
 	// `realize OP = A, B checked C`): each name's realizations, in order of
 	// preference, then "|" and its checked form. A target that states any
@@ -2533,6 +2538,12 @@ func (tg *Target) combine(o *Target, from string, how combiner) error {
 	if tg.Niches == nil && len(o.Niches) > 0 {
 		tg.Niches = map[string]string{}
 	}
+	if tg.RuntimeDLL == nil && len(o.RuntimeDLL) > 0 {
+		tg.RuntimeDLL = map[string]string{}
+	}
+	if err := combineMap(tg.RuntimeDLL, o.RuntimeDLL, "runtime symbol", from, how); err != nil {
+		return err
+	}
 	if err := combineMap(tg.Niches, o.Niches, "niche", from, how); err != nil {
 		return err
 	}
@@ -3120,8 +3131,16 @@ func parseTarget(t *core.Term, path string) (*Target, error) {
 			}
 			frag.CPU = f.Kids[1].Str
 		case "runtime":
+			// a symbol a DLL defines, `runtime "SYMBOL" lib "DLL"` (ADR 0194)
+			if len(f.Kids) == 4 && f.Kids[1].Kind == core.KStr && f.Kids[2].Kind == core.KName && f.Kids[2].Name == "lib" && f.Kids[3].Kind == core.KStr {
+				if frag.RuntimeDLL == nil {
+					frag.RuntimeDLL = map[string]string{}
+				}
+				frag.RuntimeDLL[f.Kids[1].Str] = f.Kids[3].Str
+				break
+			}
 			if len(f.Kids) != 2 || f.Kids[1].Kind != core.KStr {
-				return nil, fmt.Errorf("%s: `runtime \"FILE.ll\"`, got %s", path, f)
+				return nil, fmt.Errorf("%s: `runtime \"FILE.ll\"` or `runtime \"SYMBOL\" lib \"DLL\"`, got %s", path, f)
 			}
 			frag.Runtime = f.Kids[1].Str
 		case "build":

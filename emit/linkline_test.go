@@ -22,7 +22,8 @@ declare dllimport x86_stdcallcc i32 @PtInRect(ptr, ptr byval([8 x i8]) align 4)
 declare dllimport x86_stdcallcc void @ExitProcess(i32)
 `
 
-// AN IMPORT LIBRARY IS A FUNCTION OF THE PROGRAM (ADR 0169): one `.def` per DLL
+// AN IMPORT LIBRARY IS A FUNCTION OF THE PROGRAM AND ITS TRIPLE (ADR 0169, 0194,
+// the triple's being what its code generator leaves free): one `.def` per DLL
 // the module's declarations name, each export its symbol, decorated on i686
 // with its stack bytes (a struct by value its size rounded to 4) and the
 // decoration killed in the DLL's export by llvm-dlltool's -k. The expectations
@@ -37,10 +38,12 @@ func TestAnImportLibraryIsAFunctionOfTheProgram(t *testing.T) {
 	}{
 		{"../targets/windows", importModule64, []ImportDef{
 			{DLL: "kernel32", Exports: []string{"ExitProcess", "GetStdHandle"}},
+			{DLL: "ntdll", Exports: []string{"__chkstk", "_fltused"}},
 			{DLL: "user32", Exports: []string{"AppendMenuA"}}},
 			`"!DLLTOOL!" -m i386:x86-64 -d kernel32.def -l kernel32.lib || exit /b 1`},
 		{"../targets/windows32", importModule32, []ImportDef{
 			{DLL: "kernel32", Exports: []string{"ExitProcess@4", "GetStdHandle@4"}},
+			{DLL: "ntdll", Exports: []string{"_chkstk", "_fltused"}},
 			{DLL: "user32", Exports: []string{"AppendMenuA@16", "PtInRect@12"}}},
 			`"!DLLTOOL!" -m i386 -k -d user32.def -l user32.lib || exit /b 1`},
 	} {
@@ -60,7 +63,7 @@ func TestAnImportLibraryIsAFunctionOfTheProgram(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, w := range []string{c.dlltool, "main.obj " + map[bool]string{true: "rt.obj ", false: ""}[tg.Runtime != ""] +
-			"kernel32.lib user32.lib -out:main.exe", "--target=" + tg.Triple + " "} {
+			"kernel32.lib ntdll.lib user32.lib -out:main.exe", "--target=" + tg.Triple + " "} {
 			if !strings.Contains(got, w) {
 				t.Errorf("%s: want %q in:\n%s", c.dir, w, got)
 			}

@@ -54,6 +54,14 @@ func (tg *Target) ImportDefs(triple, code string) ([]ImportDef, error) {
 		}
 		by[dll] = append(by[dll], name)
 	}
+	// Σ_RT(t)'s DLL half (ADR 0194): what the code generator may leave free in
+	// any object, in every program's libraries, where the linker takes a symbol
+	// only if an object names it, so a program with none imports none
+	if !PlantRuntimeDLLUnlinked {
+		for sym, lib := range tg.RuntimeDLL {
+			by[strings.ToLower(lib)] = append(by[strings.ToLower(lib)], sym)
+		}
+	}
 	dlls := make([]string, 0, len(by))
 	for d := range by {
 		dlls = append(dlls, d)
@@ -67,6 +75,37 @@ func (tg *Target) ImportDefs(triple, code string) ([]ImportDef, error) {
 	}
 	return out, nil
 }
+
+// RuntimeSymbols is Σ_RT(t) as the target declares it (ADR 0123, 0194), each symbol
+// as the triple's objects spell it: its runtime module's exports and the DLLs', C's
+// underscore before each on i686.
+func (tg *Target) RuntimeSymbols() (map[string]bool, error) {
+	under := ""
+	if strings.HasPrefix(tg.Triple, "i686") || strings.HasPrefix(tg.Triple, "i386") {
+		under = "_"
+	}
+	out := map[string]bool{}
+	for s := range tg.RuntimeDLL {
+		out[under+s] = true
+	}
+	if tg.Runtime != "" {
+		text, err := tg.RuntimeText()
+		if err != nil {
+			return nil, err
+		}
+		for _, m := range runtimeExportRe.FindAllSubmatch(text, -1) {
+			out[string(m[1])] = true
+		}
+	}
+	return out, nil
+}
+
+var runtimeExportRe = regexp.MustCompile(`(?m)^define .*@"\\01([^"]+)"\(`)
+
+// PlantRuntimeDLLUnlinked leaves the code generator's symbols out of the import
+// libraries, as before ADR 0194: a frame past a page, or a double, does not link
+// (TestASymbolTheCodeGeneratorNeedsIsADLLs).
+var PlantRuntimeDLLUnlinked bool
 
 // PlantDecorationShort decorates each stdcall symbol four bytes short: the
 // import library then names symbols the module does not call, and the link

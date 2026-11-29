@@ -4,7 +4,9 @@ Date: 2026-11-17
 Status: Accepted. ADR 0122 item 5's (b), decided by hamza 2026-11-17 ("Go with your recommendations
 on D1–D7"): Knuth's D over `divl`, in the language, "where LLVM would call MSVC's `__aulldiv`".
 This ADR says where that is, which the algebra decides. Built with
-[d6-2026-11-17](../../gauntlet/results/d6-2026-11-17.md).
+[d6-2026-11-17](../../gauntlet/results/d6-2026-11-17.md). **Amended by
+[0194](0194-a-symbol-the-code-generator-calls-may-be-a-dlls.md)**: Σ_RT(x86_64) is not ∅, and a symbol of Σ_RT(t) may be
+a DLL's.
 
 ## Context
 

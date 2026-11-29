@@ -31,9 +31,6 @@ func TestADoubleOfAnIntegerOnJavaScript(t *testing.T) {
 		{"one that is not 1", "round(F64, a)", "round(F64, a ÷ round(F64, x + 1))", "0"},
 	} {
 		for _, target := range []string{"js", "go", "java", "windows", "windows32"} {
-			if strings.HasPrefix(target, "windows") {
-				continue // a double there does not link until ADR 0194's _fltused
-			}
 			if out, err := runOn(t, prog(c.x, c.y), target); err != nil || out != c.want {
 				t.Errorf("%s: %s: %q, %v; want %s", target, c.name, out, err, c.want)
 			}

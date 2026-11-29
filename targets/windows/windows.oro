@@ -15,4 +15,11 @@ triple "x86_64-pc-windows-msvc"
 // A fact of the host, as the JVM's `arraylength` is (java.oro).
 fact max_len (a ∈ Array(A)) len(a) <= (2^47-9)
 
+// WHAT THE TRIPLE'S CODE GENERATOR LEAVES FREE (ADR 0123, 0194): Σ_RT(x86_64) is
+// __chkstk, called by a function whose frame passes a page, and _fltused, named by
+// an object that computes with doubles. Each is ntdll's export, so it is in every
+// program's import library, and the linker takes it where an object names it.
+runtime "__chkstk" lib "ntdll"
+runtime "_fltused" lib "ntdll"
+
 build "cmd /c .\\build.bat"

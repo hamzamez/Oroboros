@@ -2,7 +2,9 @@
 
 Date: 2026-11-29
 Status: Accepted (hamza, 2026-11-29: "A"). Amends
-[0123](0123-a-triples-runtime-is-a-library-in-the-language.md). **Not built.**
+[0123](0123-a-triples-runtime-is-a-library-in-the-language.md). **Built** 2026-11-29
+([sigmart](../../gauntlet/results/sigmart-2026-11-29.md)), with a second symbol computed, `_fltused`, named by every object
+that computes with doubles: `ntdll`'s too, and until then no such program linked.
 
 ## Context
 

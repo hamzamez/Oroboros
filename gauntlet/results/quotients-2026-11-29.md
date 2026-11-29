@@ -41,8 +41,9 @@ Emitted code multiplies and divides by less (`cents * 0.08` is `* 2`, `/ 25`, wh
   the numbers are integers, and the analysis had no transfer for a rounding: its fact was the unset [0, 0], so
   `round(Int, x) + 1` was a divisor known to be 1, L = 1, and 1000 ÷ 10 was 0. A rounding's fact is its set's now
   and a quotient's is ⊤; and the set is only a *candidate* there, proven on the rewritten function (after the
-  roundings' own obligations, whose sets are then facts), or the program is refused. Nothing shipped read that
-  fact: every other reader of the analysis runs after the numbers are gone. It is CLAUDE.md's lesson again, a
+  roundings' own obligations, whose sets are then facts), or the program is refused. **Corrected
+  2026-11-29**: this said that nothing shipped read that fact. The committed compiler's claim check did, and accepted a
+  false claim by it ([numberclaim](numberclaim-2026-11-29.md)). It is CLAUDE.md's lesson again, a
   proof from no premise.
 - The refusal named the parameters `#0.0` and `#0.1`; the quotient carries their names.
 

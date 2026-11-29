@@ -2,7 +2,7 @@
 
 package core
 
-// 123 planted faults, registered so that a memo can key on the active ones.
+// 127 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	RegisterPlants("core", map[string]any{
 		"PlantAliasRaw":                   &PlantAliasRaw,
@@ -27,8 +27,10 @@ func init() {
 		"PlantCaseBlind":                  &PlantCaseBlind,
 		"PlantCaseCoverDropped":           &PlantCaseCoverDropped,
 		"PlantCellCallTwice":              &PlantCellCallTwice,
+		"PlantCellLentTwice":              &PlantCellLentTwice,
 		"PlantCellNamesClash":             &PlantCellNamesClash,
 		"PlantCellSetUnclaimed":           &PlantCellSetUnclaimed,
+		"PlantCellTakesValue":             &PlantCellTakesValue,
 		"PlantCellWriteBackDropped":       &PlantCellWriteBackDropped,
 		"PlantChiOpenAbove":               &PlantChiOpenAbove,
 		"PlantChildAbsolute":              &PlantChildAbsolute,
@@ -72,6 +74,7 @@ func init() {
 		"PlantKeptRule":                   &PlantKeptRule,
 		"PlantLambdaClaimDropped":         &PlantLambdaClaimDropped,
 		"PlantLanguageBinder":             &PlantLanguageBinder,
+		"PlantLentTakesValue":             &PlantLentTakesValue,
 		"PlantLetLambdaCellUnchecked":     &PlantLetLambdaCellUnchecked,
 		"PlantLetTupleWhole":              &PlantLetTupleWhole,
 		"PlantLiteralsDefinable":          &PlantLiteralsDefinable,
@@ -79,6 +82,7 @@ func init() {
 		"PlantMapReadOpaque":              &PlantMapReadOpaque,
 		"PlantMapRecordUnshaped":          &PlantMapRecordUnshaped,
 		"PlantMarkIsAClosure":             &PlantMarkIsAClosure,
+		"PlantModedValue":                 &PlantModedValue,
 		"PlantModuleNoClose":              &PlantModuleNoClose,
 		"PlantNestedLeafUnprojected":      &PlantNestedLeafUnprojected,
 		"PlantNestedTagBinds":             &PlantNestedTagBinds,

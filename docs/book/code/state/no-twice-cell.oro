@@ -1,0 +1,7 @@
+fn both(x ∈ 0..1000 inout, y ∈ 0..1000 inout) { x := 1; y := 2 }
+
+export fn run() (Int) {
+    var n := 0
+    both(n, n)
+    n
+}

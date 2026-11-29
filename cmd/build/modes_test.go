@@ -1,0 +1,71 @@
+package main
+
+import (
+	"strings"
+	"testing"
+
+	"oroboros/core"
+)
+
+// A MODE IS KEPT (spec/local.md §5): `inout` and `linear` are read at a call, so a
+// place is lent to one call once, a definition with a mode is called by its name,
+// and a λ's parameter is no place. Each program wrote to a copy nobody read and
+// compiled. Planted: each rule off, and the program builds and prints what it did
+// before, which is not what its source says.
+func TestAModeIsKept(t *testing.T) {
+	const inc = `use io
+fn inc(x ∈ 0..1000 inout) { if x < 900 { x := x + 1 } }
+`
+	const two = `use io
+fn both(x ∈ 0..1000 inout, y ∈ 0..1000 inout) { if x < 900 { x := x + 1 }; if y < 900 { y := y + 10 } }
+`
+	for _, c := range []struct {
+		name, src, why string
+		plants         []*bool
+		lost           string // what it printed
+	}{
+		{"one cell twice, a definition", two + `export fn main() { var n := 0; both(n, n); io.print_int(n) }`,
+			"R2: one cell is lent to one call twice", []*bool{&core.PlantCellLentTwice}, "10"},
+		{"one cell twice, a host", `use go
+use go/fmt
+use io
+export fn main() { var a := 0; (n, e) = fmt.Sscan("1 2", a, a); ignore(e); io.print_int(a) }`,
+			"R2: the cell a is lent to one call twice", []*bool{&core.PlantCellLentTwice}, "1"}, // Go's own, by hand, is 2
+		{"a definition handed on", inc + `fn app(k) { var n := 0; k(n); n }
+export fn main() { io.print_int(app(inc)) }`, "called by its name", []*bool{&core.PlantModedValue}, "0"},
+		{"a definition bound", inc + `export fn main() { var n := 0; k = inc; k(n); io.print_int(n) }`,
+			"called by its name", []*bool{&core.PlantModedValue}, "0"},
+		{"a λ's parameter at a cell", inc + `fn app(k) { var n := 0; k(n); n }
+export fn main() { io.print_int(app(fn(x) { inc(x) })) }`, "takes a cell in scope", []*bool{&core.PlantCellTakesValue}, "0"},
+		{"a λ's parameter at a buffer", `use io
+fn fill(b ∈ Array(0..1000) linear) { if len(b) > 0 { b[0] := 7 } }
+fn app(k) { var b := array { 0 : _ ∈ 0..3 }; k(b); b[0] }
+export fn main() { io.print_int(app(fn(x) { fill(x) })) }`, "takes a buffer in scope", []*bool{&core.PlantLentTakesValue}, "<nil>"},
+	} {
+		if _, err := buildOnly(t, c.src, "go"); err == nil || !strings.Contains(err.Error(), c.why) {
+			t.Errorf("%s: %v; want it refused with %q", c.name, err, c.why)
+		}
+		for _, p := range c.plants {
+			*p = true
+		}
+		out, err := runOn(t, c.src, "go")
+		for _, p := range c.plants {
+			*p = false
+		}
+		if err != nil || out != c.lost {
+			t.Errorf("%s, planted: %q, %v; want %q, the write lost", c.name, out, err, c.lost)
+		}
+	}
+	// WHAT STAYS: two cells, a value beside a cell, one cell lent twice in turn.
+	for src, want := range map[string]string{
+		two + `export fn main() { var n := 0; var m := 0; both(n, m); io.print_int(n + m) }`:                                                    "11",
+		inc + `export fn main() { var n := 0; inc(n); inc(n); io.print_int(n) }`:                                                                "2",
+		"use io\nfn f(x ∈ 0..1000 inout, y ∈ 0..1000) { if y < 900 { x := y + 1 } }\nexport fn main() { var n := 5; f(n, n); io.print_int(n) }": "6",
+	} {
+		for _, target := range []string{"go", "js", "java"} {
+			if out, err := runOn(t, src, target); err != nil || out != want {
+				t.Errorf("%s on %s: %q, %v; want %q", src, target, out, err, want)
+			}
+		}
+	}
+}

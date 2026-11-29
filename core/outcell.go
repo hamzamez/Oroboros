@@ -263,6 +263,9 @@ func (c *cellTr) translateCall(call *Term, d CellDecl, k *Term, inLoop bool, car
 	// declared parameters, and each out-result is `out T` at its position, so
 	// the call's value is the cells' values, then the C function's result.
 	call = d.fillOuts(call)
+	if err := lentOnce(call, d.at); err != nil {
+		return nil, err
+	}
 	head := call.Kids[0]
 	kids := []*Term{head}
 	var outAt, cellAt []int // argument positions, in order

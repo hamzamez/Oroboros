@@ -515,35 +515,9 @@ ADR 0135, 0139, the pairs, windows32's tier, 0138, 0137; ADR 0140 and 0141 built
    widened into the rung above (u128-2026-11-19), four realizations owed;
 3. **ADR 0136's struct forms**, with TinyRetroPad's modules (plan item 1).
 
-**To discuss with hamza** (he will come back to them):
-- **a scope form and P6's epoch** ([scopeforms-research.md](docs/scopeforms-research.md)): a view
-  lent until a named call (GlobalLock … GlobalUnlock) on the declarations, and the trailing block
-  `f(a…) { x̄ -> b }` as the user-defined scope form, a derived operator, not a macro; it also spells
-  callbacks tier 1 at a call;
-- **callbacks tier 1**: every decision made (ADR 0143, callbacks-sketches Part 3), **built on every
-  target** ([callbacks](gauntlet/results/callbacks-2026-11-20.md),
-  [callbacks-written](gauntlet/results/callbacks-written-2026-11-20.md)): a pure λ decided under its
-  claim, W16, closure conversion into the context word on windows (a slot where the API has none);
-  a written cell threaded under `ordered` or `calls 0..1` on each target (Go's frame reference,
-  JavaScript's variable, the JVM's final holder, 1.6–1.7× a loop and the static slot rejected as a
-  race, LLVM's alloca reached through E), every marker's host sentence kept and checked both ways; a
-  definition of the program's applied to a λ that writes a cell expanded before the state translation
-  (ADR 0144). A buffer written in the λ (T1-4) built since (ADR 0171), and one only read under
-  any host (bufread-2026-11-25); a host's `over a`, its calls on a's elements, since (ADR 0172).
-  For hamza: the middle strength's word (each element once, no order: a bag's commutative monoid,
-  formers-research §5), a law a callback obeys (a comparator's strict weak order, a lemma), a
-  function a host returns (ADR 0053 item 5, a host type with application). A callback on another
-  thread while the call blocks waits on concurrency (below, "Waiting on a trigger");
-- **the variadic of places** (sendmessage-research §6): (c′) every variadic as its trailing binder,
-  or (d) `Array(go.Value inout)`;
-- **a table's element by its set on LLVM** (i16, i32 beside i8), a change to llvm.md §4's layout:
-  the dot product in C is 0.74× at 16-bit elements ([cpu](gauntlet/results/cpu-2026-11-19.md)).
-  Whether ρ may choose a host's narrower integer type is settled (hosttype-2026-11-27: a host type
-  is a representation at a boundary and inside alike); what is left is the layout itself, i16 and
-  i32 elements, Theorem D′'s ρ_T given those carriers, measured against the 0.74×;
-- **`__chkstk`**: a function whose frame passes a page does not link on windows without the C
-  runtime; the probe is an assembly routine, a wall (ADR 0123's question,
-  [bigbits](gauntlet/results/bigbits-2026-11-19.md)).
+**To discuss with hamza**: nothing. Every open decision was answered on 2026-11-29, ADR 0189–0195 and the table at the
+head of [set-aside-2026-11-28.md](docs/set-aside-2026-11-28.md); what waits for a program is "Waiting on a trigger". The
+order of what they leave to build is the assessment's, derived again that day.
 
 **Decided, nothing to build**: D6 stays at the symbols LLVM calls (ADR 0123), a per-site `divl`
 where a divisor is proven below 2³² an optimization when a measurement asks (hamza, "agree");
@@ -1347,6 +1321,13 @@ Read the ADR, and its "Why not", before relitigating one.
 | Equality is the diagonal Δ_S of every first-order sort, by its construction: a product's componentwise in the reducer, a sum's through its injective section (the zero in every unselected slot, on every producer), a rule's pointwise; Bool, String, tables and maps by the host's equality where its representation is injective, the language's term (`lib/eq.oro`, LLVM's `lang.eq_string`) where not; a function's refused (Rice), two sorts' refused | [0186](docs/decisions/0186-equality-is-the-diagonal.md) |
 | UTF-8 is an isomorphism Σ* ≅ V, `utf8_encode` and `utf8_decode` (`utf8_text` renamed), e of a literal folded; the order on strings is the tables' pulled back along it, monotone; `lib/order`'s `compare` on tables in the language and `compare_strings` with a cell per host where measured faster and agreeing; a kept function given a rule or a table at another width inlined (P4); a value fixed at two widths two representations (Theorem D′) | [0187](docs/decisions/0187-utf-8-is-an-isomorphism-and-the-order-is-its-pullback.md) |
 | The numeric sort is the field ℚ, ÷ exact; a denominator the facts do not bound held exactly and reported, ADR 0150's rule; `fixed(d, R)` and `float(b, p, emin, emax)` library sets, `base(b, digits, places)` a library function, no based literal yet, decimal floats at a trigger; amends 0086 (built but the based numerals and `float`) | [0188](docs/decisions/0188-the-numeric-sort-is-the-field-q.md) |
+| A table, and a map, is represented position by position: ρ([0, n) → S) = [0, n) → ρ(S), a boundary fixing the class; a map for every K with Δ_K; LLVM's i16 and i32 (not built) | [0189](docs/decisions/0189-a-table-is-represented-position-by-position.md) |
+| A value reaches a host by a representation stated once: a segment, an Option's point (the zero), a string's bytes, `any` as Σ_T T (not built) | [0190](docs/decisions/0190-a-value-reaches-a-host-by-a-stated-representation.md) |
+| What a call is lent, keeps and gives back is a formula, `b ↦ _`, and the default is the weakest (built: a place lent once) | [0191](docs/decisions/0191-what-a-call-is-lent-is-a-formula.md) |
+| A visitor's calls are its answer: `ordered` promises one after another (not built) | [0192](docs/decisions/0192-a-visitors-calls-are-its-answer.md) |
+| The browser is a layer over `js`, declared by the host's own names, checked against WebIDL, the browser and TypeScript's (not built) | [0193](docs/decisions/0193-the-browser-is-a-layer-over-js-declared-by-its-own-names.md) |
+| A symbol the code generator calls may be a DLL's: `__chkstk` is `ntdll`'s (not built) | [0194](docs/decisions/0194-a-symbol-the-code-generator-calls-may-be-a-dlls.md) |
+| An argument's error is reported at its call, and a library's cell is a declared call (not built) | [0195](docs/decisions/0195-an-arguments-error-is-reported-at-its-call.md) |
 
 ## Build commands
 

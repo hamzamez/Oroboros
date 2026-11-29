@@ -90,6 +90,11 @@ func slotCells(p *Program) error {
 		body := rewriteCellParams(d.Body(), names)
 		p.Defs[q] = Fn(d.Params, body)
 	}
+	// WHAT A MODE ASKS OF A CALL, before any rewriting, whatever representation
+	// the cell then takes (a slot, or a value variant)
+	if err := modesKept(p, orig, cellParams); err != nil {
+		return err
+	}
 	if p.Slots == nil {
 		p.Slots = map[string]string{}
 	}
@@ -121,6 +126,173 @@ func slotCells(p *Program) error {
 	}
 	return nil
 }
+
+// modesKept decides what a definition's modes ask of the program's calls. A mode
+// is a claim on a call's place, read where the call is written, so
+//
+//	M1  a definition with a cell or a lent parameter is named only as a call's
+//	    head: bound, or handed to a definition, its call has no head to read the
+//	    mode from, and its write goes to a copy nobody reads;
+//	M2  a cell parameter takes a cell in scope, a block's or the definition's own,
+//	    and a lent one no parameter of a λ handed to a definition, a value;
+//	M3  a call is lent a place once (lentOnce).
+//
+// The terms are closed, so two occurrences of one index at one depth are one
+// binder, whatever its name.
+func modesKept(p *Program, orig map[string]*Term, cells map[string][]int) error {
+	moded := map[string]string{}
+	lent := map[string][]int{}
+	for _, q := range p.Order {
+		if sig := p.Sigs[q]; sig != nil && p.Defs[q] != nil && p.Defs[q].Kind == KFn {
+			for i, sp := range sig.Params {
+				switch {
+				case IsCell(sp.Type):
+					moded[q] = "inout"
+				case IsBuffer(sp.Type):
+					lent[q] = append(lent[q], i)
+					if moded[q] == "" {
+						moded[q] = "linear"
+					}
+				}
+			}
+		}
+	}
+	for _, q := range p.Order {
+		d := p.Defs[q]
+		if d == nil {
+			continue
+		}
+		if w := orig[q]; w != nil {
+			d = w // as written: a cell parameter's reads are not references yet
+		}
+		// each binder's parameters that are places; nil a λ's handed to a
+		// definition, whose parameters are values
+		var frames []map[int]bool
+		var walk func(t *Term, head bool) error
+		under := func(lam *Term, places map[int]bool) error {
+			frames = append(frames, places)
+			err := walk(lam.Kids[0], false)
+			frames = frames[:len(frames)-1]
+			return err
+		}
+		walk = func(t *Term, head bool) error {
+			if t == nil {
+				return nil
+			}
+			if t.Kind == KName && !head && moded[t.Name] != "" && !PlantModedValue {
+				return fmt.Errorf("%s takes a place (`%s`), and a mode is read at a call: it is called by its name, "+
+					"and not bound to another or handed on, where its write would reach nothing (spec/local.md §5)",
+					ShowName(t.Name), moded[t.Name])
+			}
+			if t.Kind == KFn {
+				return under(t, map[int]bool{})
+			}
+			if t.Kind != KApp {
+				return nil
+			}
+			if t.Kids[0].Kind == KName && !PlantLentTakesValue {
+				for _, i := range lent[t.Kids[0].Name] {
+					if i+1 < len(t.Kids) && t.Kids[i+1].Kind == KBound {
+						if n := len(frames) - 1 - t.Kids[i+1].Depth; n >= 0 && frames[n] == nil {
+							return fmt.Errorf("%s's parameter %d is `linear` and takes a buffer in scope; a λ's parameter "+
+								"is a value, and a write to it would reach nothing (spec/local.md §2.1)",
+								ShowName(t.Kids[0].Name), i+1)
+						}
+					}
+				}
+			}
+			if t.Kids[0].Kind == KName {
+				if at := cells[t.Kids[0].Name]; len(at) > 0 {
+					is := map[int]bool{}
+					for _, i := range at {
+						is[i] = true
+						if i+1 >= len(t.Kids) || PlantCellTakesValue {
+							continue
+						}
+						a := t.Kids[i+1]
+						if n := len(frames) - 1 - a.Depth; a.Kind != KBound || n < 0 || !frames[n][a.Index] {
+							return fmt.Errorf("%s's parameter %d is `inout` and takes a cell in scope; a value there is "+
+								"a copy, and a write to it would reach nothing (spec/local.md §5)",
+								ShowName(t.Kids[0].Name), i+1)
+						}
+					}
+					if err := lentOnce(t, func(i int) bool { return is[i] }); err != nil {
+						return err
+					}
+				}
+			}
+			scope := isCellScope(t)
+			handed := t.Kids[0].Kind == KBound || t.Kids[0].Kind == KFn || t.Kids[0].Kind == KName && p.Defs[t.Kids[0].Name] != nil
+			for i, k := range t.Kids {
+				var err error
+				if handed && i > 0 && k.Kind == KFn {
+					err = under(k, nil)
+				} else if scope && i == 2 {
+					err = under(k, map[int]bool{0: true})
+				} else {
+					err = walk(k, i == 0)
+				}
+				if err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+		var err error
+		if d.Kind == KFn {
+			own := map[int]bool{}
+			if sig := p.Sigs[q]; sig != nil && len(sig.Params) == len(d.Params) {
+				for i, sp := range sig.Params {
+					own[i] = IsCell(sp.Type) || IsBuffer(sp.Type)
+				}
+			}
+			err = under(d, own)
+		} else {
+			err = walk(d, false)
+		}
+		if err != nil {
+			return fmt.Errorf("%s: %w", q, err)
+		}
+	}
+	return nil
+}
+
+// lentOnce refuses a call that lends one cell at two of its cell parameters:
+// the call owns each place it is lent separately, c ↦ v ∗ c ↦ v, which is
+// false (Reynolds 2002), R2 for a buffer (ADR 0052). Each cell is a fresh copy
+// handed back (ADR 0048), so a second copy's write would be lost.
+func lentOnce(call *Term, cell func(int) bool) error {
+	if PlantCellLentTwice {
+		return nil
+	}
+	seen := map[string]int{}
+	for i, a := range call.Kids[1:] {
+		if !cell(i) || a.Kind != KName && a.Kind != KBound {
+			continue
+		}
+		key := fmt.Sprint(a.Kind, a.Name, a.Depth, a.Index)
+		if j, two := seen[key]; two {
+			what := "one cell"
+			if a.Kind == KName {
+				what = "the cell " + ShowName(a.Name)
+			}
+			return fmt.Errorf("R2: %s is lent to one call twice, as arguments %d and %d of %s (a call is lent a "+
+				"place once; spec/local.md §5, ADR 0052)", what, j+1, i+1, ShowName(call.Kids[0].Name))
+		}
+		seen[key] = i
+	}
+	return nil
+}
+
+// PlantCellLentTwice lets one cell be lent to one call twice: the call then
+// has two copies of it, and all but the last write back is lost
+// (TestACellIsLentToACallOnce).
+var PlantCellLentTwice bool
+
+// PlantModedValue lets a definition with a mode be bound or handed on (M1 off),
+// and PlantCellTakesValue and PlantLentTakesValue let a cell or a lent parameter
+// take a value (M2 off): the write is lost (TestAModeIsKept).
+var PlantModedValue, PlantCellTakesValue, PlantLentTakesValue bool
 
 // ValueVariantSuffix names a definition's value variant, `f~cellv`.
 const ValueVariantSuffix = "~cellv"

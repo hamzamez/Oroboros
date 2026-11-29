@@ -374,6 +374,9 @@ func (c *cellTr) translateBorrow(call *Term, d BorrowDecl, k *Term, inLoop bool,
 	args := append([]*Term(nil), call.Kids[1:]...)
 	if d0, ok := c.cellCall(call); ok {
 		cd = d0
+		if err := lentOnce(call, cd.at); err != nil {
+			return nil, err
+		}
 		for i, a := range args {
 			if !cd.at(i) {
 				continue

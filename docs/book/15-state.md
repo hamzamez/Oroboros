@@ -1062,6 +1062,42 @@ is passed: in, and back out. It is a *mode*, a word about the relation between `
 `n`, and not a set: there is no set of cells, only of values. Each call is a value in and a value
 out, so `bump(n, 3)` is `n := n + 3`, and after two calls `n` is 13.
 
+A cell lent twice to one call would be two copies of one place, and the one written back last
+would win. So a call is lent a cell once, as it is a buffer:
+
+<!-- file docs/book/code/state/no-twice-cell.oro -->
+```go
+fn both(x ∈ 0..1000 inout, y ∈ 0..1000 inout) { x := 1; y := 2 }
+
+export fn run() (Int) {
+    var n := 0
+    both(n, n)
+    n
+}
+```
+
+<!-- gen go docs/book/code/state/no-twice-cell.oro -->
+```
+gen: docs/book/code/state/no-twice-cell.oro: run: R2: one cell is lent to one call twice, as arguments 1 and 2 of both (a call is lent a place once; spec/local.md §5, ADR 0052)
+```
+
+And the mode is read where the call is written, by the function's name. Handed to another function,
+`inc` would be called there as `f`, which has no mode to read:
+
+<!-- file docs/book/code/state/no-handed.oro -->
+```go
+fn inc(x ∈ 0..1000 inout) { if x < 1000 { x := x + 1 } }
+
+fn apply(f, n) { var c := n; f(c); c }
+
+export fn run() (Int) { apply(inc, 7) }
+```
+
+<!-- gen go docs/book/code/state/no-handed.oro -->
+```
+gen: docs/book/code/state/no-handed.oro: run: inc takes a place (`inout`), and a mode is read at a call: it is called by its name, and not bound to another or handed on, where its write would reach nothing (spec/local.md §5)
+```
+
 This is also how a function that writes a cell carries a claim. §15.2's `twice` was handed a
 function writing `n`; give that function a header and it is refused:
 

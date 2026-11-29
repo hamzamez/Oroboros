@@ -301,6 +301,15 @@ the argument is a cell in scope, or `(out τ)` (§6). A value there is refused: 
 through the address of a value the program cannot see again has written into nothing. At every
 other parameter a cell is read, as anywhere else.
 
+**A mode is read at a call** (modes-2026-11-29), of a host's declaration and of a definition alike:
+- **M1.** A definition with an `inout` or a `linear` parameter is named only as a call's head. Bound to
+  another name, or handed to a definition, its call has no head to read the mode from, so the cell
+  there is read as a value and the write reaches nothing.
+- **M2.** A definition's `inout` parameter takes a cell in scope, and its `linear` one no parameter of a λ
+  handed to a definition, which is a value.
+- **M3.** A call is lent a cell once, R2 for a cell: the call owns each place it is lent separately, and
+  c ↦ v ∗ c ↦ v is false (Reynolds 2002).
+
 **A definition of the program may take a cell parameter**, `fn step(s ∈ S inout, …)` (ADR 0133 item 6):
 its reads and writes of s are the caller's cell's, in program order.
 - **A cell a λ at a callback's field captures** is its slot, and the step reads and writes the slot

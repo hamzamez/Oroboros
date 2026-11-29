@@ -36,7 +36,7 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | | **III. Repetition and storage** | | |
 | 13 | [`loop`](13-loop.md) | the one iteration; termination | J; 61 blocks checked 2026-11-23 |
 | 14 | [Tables](14-tables.md) | a table is a function on `0..len-1`; an index is proven; fusion | J; 69 blocks checked 2026-11-23 |
-| 15 | [State](15-state.md) | `var`, buffers, maps, `inout`; why a table never changes under you | J; 91 blocks checked 2026-11-25 |
+| 15 | [State](15-state.md) | `var`, buffers, maps, `inout`; why a table never changes under you | J; 101 blocks checked 2026-11-29 |
 | 16 | [Failures](16-failures.md) | `Result`, `try`, `expect`, `relevant` | J; 44 blocks checked 2026-11-23 |
 | | **IV. Claims and hosts** | | |
 | 17 | [Claims](17-claims.md) | how a header's sets are proven: intervals, zones, facts, obligations | J; 114 blocks checked 2026-11-27 |
@@ -1209,6 +1209,12 @@ point too, found eleven, four fixed:
      `len(t) - 1` to 10, and the recognizer read only the unfolded form. Found by the words audit's
      second pass (2026-11-25). **Fixed** 2026-11-25 ([hostarg](../../gauntlet/results/hostarg-2026-11-25.md),
      ADR 0176): a claim is read modulo its folding; §18.6's histogram has no `alloc`.
+142. **A write through a mode was lost: wrong answers.** `both(n, n)` with two `inout` parameters kept
+     one of the two writes; `fmt.Sscan("1 2", a, a)` left 1 in `a`, where Go's own leaves 2; a
+     definition with a mode bound to a name or handed to another definition wrote to a copy nobody
+     read (`k = inc; k(n)` left n 0, and a buffer's read printed `<nil>`). Found deriving the
+     variadic of places (2026-11-29). **Fixed** ([modes](../../gauntlet/results/modes-2026-11-29.md)):
+     each refused where the call is written.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

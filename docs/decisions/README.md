@@ -222,4 +222,11 @@ What the decisions below left unbuilt or partly built, and what blocks each: [no
 | [0186](0186-equality-is-the-diagonal.md) | Equality is the diagonal |
 | [0187](0187-utf-8-is-an-isomorphism-and-the-order-is-its-pullback.md) | UTF-8 is an isomorphism, and the order on strings is its pullback |
 | [0188](0188-the-numeric-sort-is-the-field-q.md) | The numeric sort is the field ℚ, ÷ exact; a denominator the facts do not bound held exactly and reported; amends 0086 |
+| [0189](0189-a-table-is-represented-position-by-position.md) | A table, and a map, is represented position by position: ρ([0, n) → S) = [0, n) → ρ(S), a boundary fixing the class; a map for every K with Δ_K; LLVM's i16 and i32 |
+| [0190](0190-a-value-reaches-a-host-by-a-stated-representation.md) | A value reaches a host by a representation stated once: a segment, an Option's point (the zero), a string's bytes, `any` as Σ_T T |
+| [0191](0191-what-a-call-is-lent-is-a-formula.md) | What a call is lent, keeps and gives back is a formula, `b ↦ _`, and the default is the weakest |
+| [0192](0192-a-visitors-calls-are-its-answer.md) | A visitor's calls are its answer: `ordered` promises one after another |
+| [0193](0193-the-browser-is-a-layer-over-js-declared-by-its-own-names.md) | The browser is a layer over `js`, declared by the host's own names, checked against WebIDL, the browser and TypeScript's |
+| [0194](0194-a-symbol-the-code-generator-calls-may-be-a-dlls.md) | A symbol the code generator calls may be a DLL's: `__chkstk` is `ntdll`'s |
+| [0195](0195-an-arguments-error-is-reported-at-its-call.md) | An argument's error is reported at its call, and a library's cell is a declared call |
 | [0047](0047-local-state-is-a-scope-and-a-cell-is-a-loop-variable.md) | `local` is a scope of local state: the initializer decides buffer (a table) or cell (anything else); cells are loop variables by the state-passing translation in the loader; an elimination it assumes is marked and decided by the reducer on a normal form; a projection of a loop moves into its exits; generalizes 0018's scope and respells `build`'s binder |

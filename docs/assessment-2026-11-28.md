@@ -290,6 +290,30 @@ so does what waits on one.
 program asks for something.** The triggers of not-built.md are the need's predicate already; its **plan**
 rows take their place from here.
 
+### Derived again, 2026-11-29
+
+Every decision set aside is answered (ADR 0189–0195). The same rule over what they leave to build. ≺ now has one relation
+it lacked: **a declaration is stated over the default**, so ADR 0191's weakest default comes before every declaration
+still to be written, or each is read twice.
+
+| | item | the need | ≺ |
+|---|---|---|---|
+| 0 | ~~a place lent once, and a mode kept~~ ([modes](../gauntlet/results/modes-2026-11-29.md)); a λ over a lent cell; a map's key that is no integer | wrong answers | |
+| 1 | ADR 0191 items 1–3: `↦`, the weakest default, a window's end | `Peek` not writable; a claim forgotten is a wrong answer | before every new declaration; before `kept` |
+| 2 | ADR 0192, `ordered` | counting the windows refused | after 1's reading of a call's footprint where it is wanted; its marker is the declaration's |
+| 3 | ADR 0190 items 2 and 3: the zero, the bytes | `WalkDir`, `NewEncoding` not writable | after 1 |
+| 4 | ADR 0194, `__chkstk` | a program with a large frame does not link | free |
+| 5 | `kept`, `&f`, two segments of one buffer; TinyRetroPad's modules | a program half written | after 1 |
+| 6 | the browser's layers, `kept` there, the counter (ADR 0193) | a primary target with no program | after 5's `kept`; the layers before T5's JavaScript half |
+| 7 | T1b, `x'` in a program's `ensure` | ReadAt's contract a clamp on two targets | after 1, whose formulas are in an `ensure` |
+| 8 | ADR 0189 items 1–6: tables past the word, LLVM's widths | `prefix_sums` refused; 16-bit tables in 64 | free |
+| 9 | ADR 0189 item 7, `Map(K, V)` | `freq`; the gauntlet's G4 and G3's tally on windows; Go's maps | after 8 |
+| 10 | ADR 0190 items 1 and 4: the segment's call, `any` at a stated type, `repr … go(…)` | `os.ReadAt` into a part; `json.Marshal` | item 4 after 8, whose classes it fixes |
+| 11 | ADR 0195, then T3's cells | a message without its place | before every cell written as a term |
+| 12 | the words that go (ADR 0191 item 6) | none | after 1, 3 and the strings' `++` |
+| 13 | the run table; numerals in a base; further packages | none | as before |
+| Q | T4, item 8's timings, Q1–Q9 | | a quiet machine |
+
 ### Deliberately not next
 
 - Extending the language for a host library's sake (§3.4.1).

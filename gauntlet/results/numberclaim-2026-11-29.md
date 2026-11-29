@@ -14,7 +14,7 @@ was accepted and printed 800000000. A definition's declared result is a claim de
 `checkResultClaim`), and the body was lowered and decided *without* the pass that makes its numbers integers
 (`SelectNumbers`, ADR 0086). There a rounding is an operation the interval analysis has no rule for, and a value no
 rule sets has the zero fact, [0, 0]: a proof from no premise, the lesson CLAUDE.md names. So every claim holding 0
-was "established" of a rounding, since the roundings were built (decimals-2026-11-01). An entry point's own claim
+was "established" of a rounding, since the roundings were built (decimals-2026-11-01; read from the code, no older compiler was run). An entry point's own claim
 was decided after the pass, and was right; so was every operation's word, index and call. What was wrong is a
 *definition's* claim, accepted when false. Its callers were never given the claim as a fact (a definition is inlined,
 and a kept one goes through the entry's pipeline), so the printed value is the program's own: the wrong part is the

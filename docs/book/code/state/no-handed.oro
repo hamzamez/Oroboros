@@ -1,0 +1,5 @@
+fn inc(x ∈ 0..1000 inout) { if x < 1000 { x := x + 1 } }
+
+fn apply(f, n) { var c := n; f(c); c }
+
+export fn run() (Int) { apply(inc, 7) }

@@ -87,7 +87,7 @@ public final class gauntlet_differential_cases_big-bits.java {
 																if (v122) {
 																	final java.math.BigInteger v125 = (java.math.BigInteger.valueOf(1000003));
 																	final java.math.BigInteger v126 = (oroBig1.mod(v125));
-																	final long v127 = (v126.longValue());
+																	final int v127 = (int) (v126.longValue());
 																	final java.math.BigInteger v128 = (java.math.BigInteger.valueOf(v127));
 																	v42 = v128;
 																} else {
@@ -105,7 +105,7 @@ public final class gauntlet_differential_cases_big-bits.java {
 																			if (v143) {
 																				final java.math.BigInteger v146 = (java.math.BigInteger.valueOf(255));
 																				final java.math.BigInteger v147 = (oroBig0.and(v146));
-																				final long v148 = (v147.longValue());
+																				final int v148 = (int) (v147.longValue());
 																				final java.math.BigInteger v149 = (java.math.BigInteger.valueOf(v148));
 																				v42 = v149;
 																			} else {
@@ -113,7 +113,7 @@ public final class gauntlet_differential_cases_big-bits.java {
 																				if (v152) {
 																					final java.math.BigInteger v155 = (java.math.BigInteger.valueOf(65535));
 																					final java.math.BigInteger v156 = (oroBig1.and(v155));
-																					final long v157 = (v156.longValue());
+																					final int v157 = (int) (v156.longValue());
 																					final java.math.BigInteger v158 = (java.math.BigInteger.valueOf(v157));
 																					v42 = v158;
 																				} else {

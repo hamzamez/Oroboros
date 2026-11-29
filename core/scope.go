@@ -71,7 +71,7 @@ func zeroSort(f *Term) (string, bool) {
 	switch {
 	case f.Kind == KBool && f.Int == 0:
 		return "bool", true
-	case f.Kind == KDec && f.Dec.M.Sign() == 0: // N has one zero (ADR 0086)
+	case f.Kind == KDec && f.Dec.P.Sign() == 0: // N has one zero (ADR 0086)
 		return "f64", true
 	}
 	return "", false

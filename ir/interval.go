@@ -990,6 +990,16 @@ func (a *intervals) stmt(s *Stmt) {
 					one(fact{v: v})
 					return
 				}
+			case "big-mod", "big%", "big/", "big&", "big|", "big⊕":
+				// the rung's operation is ℤ's on the same integers, and its result
+				// no longer than its operands, so nothing bounds it but ℤ's rule
+				// (rational-2026-11-29: `a mod v` read back into the word)
+				if len(args) == 2 && !PlantRungOpaque {
+					f := map[string]func(iv, iv) iv{"big-mod": modZ, "big%": remIV, "big/": divIV,
+						"big&": andZ, "big|": orZ, "big⊕": xorZ}[s.Name]
+					one(fact{v: f(args[0].v, args[1].v)})
+					return
+				}
 			case "big%-small":
 				if len(args) == 2 {
 					one(fact{v: remIV(ivTop, args[1].v)})
@@ -1227,10 +1237,11 @@ func (a *intervals) stmt(s *Stmt) {
 		a.loop(s)
 	case OFn:
 		a.fn(s)
-	case ORound:
-		// before SelectNumbers: a rounding is in its set, which it owes
+	case ORound, OQuo:
+		// before SelectNumbers: a rounding is in its set, which it owes, and a
+		// quotient is a number, of which the intervals know nothing
 		one(topFact)
-		if lo, hi, ok := core.IntRangeBig(s.Type); ok {
+		if lo, hi, ok := core.IntRangeBig(s.Type); ok && s.Op == ORound {
 			l, ok1 := fromBig(lo)
 			h, ok2 := fromBig(hi)
 			if ok1 && ok2 {
@@ -1257,9 +1268,13 @@ func (a *intervals) stmt(s *Stmt) {
 	}
 }
 
-// PlantRoundingUnset leaves a rounding's fact unset before SelectNumbers, [0, 0]:
-// with the claim decided there, a false one on it is accepted
-// (TestAClaimOnARoundingIsDecided).
+// PlantRungOpaque gives an operation computed on the rung no fact: a word read
+// back from `a mod v` is ⊤, and a − a mod v refused (TestTheRungsRemainderIsKnown).
+var PlantRungOpaque bool
+
+// PlantRoundingUnset leaves a rounding's fact unset before SelectNumbers,
+// [0, 0], a proof from no premise: round(Int, x) + 1 is then a divisor known to
+// be 1 (TestADivisorIsProvenInItsSet).
 var PlantRoundingUnset bool
 
 // fn is a λ the host applies during a call (ADR 0143): its parameters are

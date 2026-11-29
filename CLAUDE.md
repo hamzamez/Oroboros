@@ -95,7 +95,7 @@ everything in them is built (hamza, 2026-10-10).
 | [storeorder-research.md](docs/storeorder-research.md): program-order stores are the state-passing translation's image | ADR 0052, 0058 | built ([storeorder-2026-10-15](gauntlet/results/storeorder-2026-10-15.md)) |
 | [arrow-research.md](docs/arrow-research.md): the arrow is a claim on a host's callback parameter | ADR 0053, 0133, 0143 | built at a host's callback parameter and field, on every target ([callbacks](gauntlet/results/callbacks-2026-11-20.md)); a function a host returns not |
 | [concurrency-research.md](docs/concurrency-research.md): a process is a Mealy machine; a crash the exception effect, a link its propagation, a supervisor its handler; isolation a typing property, determinacy computed | ADR 0081 (the direction, C2 with C3 and C4 as fragments) | not built; §7's six questions and the surface answered when a program meets them |
-| [bases-research.md](docs/bases-research.md): a number has no base; a grid is the lattice (1/d)ℤ, the grids the divisibility lattice and ℚ their union; a format F(b, p, E) locally uniform, its rounding one formula; the sort ℚ, ÷ exact, a static divisor's value a scaled word | ADR 0188 (amends 0086) | the specification rewritten (numbers.md, 2026-11-29); its order numbers.md §10 |
+| [bases-research.md](docs/bases-research.md): a number has no base; a grid is the lattice (1/d)ℤ, the grids the divisibility lattice and ℚ their union; a format F(b, p, E) locally uniform, its rounding one formula; the sort ℚ, ÷ exact, a static divisor's value a scaled word | ADR 0188 (amends 0086) | the sort ℚ, ÷ exact, `fixed` and the rational of any size ([quotients](gauntlet/results/quotients-2026-11-29.md), [rational](gauntlet/results/rational-2026-11-29.md)); next numerals in a base (numbers.md §10) |
 
 ## Where it stands
 
@@ -118,8 +118,8 @@ templates, and we stopped at readAt"), the assessment's T1–T5: ~~`os.ReadAt` o
 ([delta](gauntlet/results/delta-2026-11-28.md): an unfolding tabulated, the template a wrong answer), its
 findings T1a–T1d; the η-expanded cell and the lent segment; `io`'s print cells; `go.text`; the
 JVM's cells, which wait on the class-file prototype (Q9), and JavaScript's, which go to a Node layer;
-then **the browser's note and first program** (hamza, 2026-11-28: "I agree to both"); **numbers in any base** (ADR 0188,
-decided); 1′. **for a quiet machine** (hamza, 2026-11-28: "to be resumed when the machine is quiter,
+then **the browser's note** (~~written~~, [browser-research](docs/browser-research.md), its §8 for hamza) **and first program** (hamza, 2026-11-28: "I agree to both"); **numbers in any base** (ADR 0188; the sort ℚ ~~done~~,
+[quotients](gauntlet/results/quotients-2026-11-29.md), [rational](gauntlet/results/rational-2026-11-29.md)); 1′. **for a quiet machine** (hamza, 2026-11-28: "to be resumed when the machine is quiter,
 since measurments are part of the deal"), the assessment's Q1–Q9: what one `oro-build` holds 4.2 GB for,
 a `-timing` run (Go's 2.20× unexplained), the analysis memo on or removed, the day's gains measured
 again, the witnesses owed, what the passes rewrite, the check's leftovers, `Target.Defs` written in
@@ -791,7 +791,7 @@ hand-built IR); per-result enforcement above the word and signed limbs (ADR 0029
 contract gap (ADR 0028); named views (records and `with` decided whole by ADR 0128).
 
 **Waiting on a trigger** (researched, built when a program needs it):
-- **numbers' exact interiors** (numbers.md §5): a term of N held exactly and rounded once; trigger a
+- **numbers' exact interiors** (numbers.md §5), an optimization since the rational of any size holds one: a term of N held exactly and rounded once; trigger a
   correctly rounded sum or dot product, or an exact geometric predicate (floats-research §18);
 - **numbers' loose ends** (doubles-2026-11-01, grids-2026-11-01): the host's double as its own type
   and `num.of_double`; N's subsets at the checker's boundaries; `F(p, emin, emax)` as a set a program
@@ -869,10 +869,10 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
 - **Provability**: **14,574 of 14,626** integer operations proven inside their target's word, the 52 left
   meant to be refused (`examples/int/`, `kara`) or in a case whose `run` takes an unbounded parameter
-  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,936 of 2,239** loops proven to
-  terminate (size-change termination; of the 303 left, two are `pe`'s on windows, which compiles there since ADR 0176, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 38 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21, shortcircuit-win's since disjuncts-2026-11-27), among
+  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,939 of 2,239** loops proven to
+  terminate (size-change termination; of the 300 left, two are `pe`'s on windows, which compiles there since ADR 0176, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 38 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21, shortcircuit-win's since disjuncts-2026-11-27), among
   them `wc`'s and `wc-nested`'s read loops and fourteen windows `os` cell loops whose progress is a
-  count the host returns; 250 are Stein's and popcount's loops over numerals (stein's two on JavaScript proven since pairsel-2026-11-21), whose measures, a
+  count the host returns; 247 are Stein's and popcount's loops over numerals (stein's on JavaScript proven, two since pairsel-2026-11-21 and three since rational-2026-11-29), whose measures, a
   halving, a falling maximum, a bit cleared, size-change termination does not see, each counted
   per program and target). A definition windows keeps as a function
   (ADR 0113) is counted once per program, and K(ℕ\*)'s instances (ADR 0101) once per target; a
@@ -968,7 +968,7 @@ option (b), jswitch5b-2026-10-16).
 
 ### Core
 
-- **Seven core term kinds**: name, integer, numeral (an exact element of ℤ[1/10], `core/num.go`, ADR 0086), string, boolean, `fn`, application. A residual's
+- **Seven core term kinds**: name, integer, numeral (an exact rational in lowest terms, `core/num.go`, ADR 0086, 0188), string, boolean, `fn`, application. A residual's
   binders are named apart along the scope chain (ADR 0036), so a context keyed by name is sound.
 - **A declaration is a header and one body** (ADR 0051, 0062, 0064): `fn f(x ∈ S) (R) where φ ensure ψ
   { e }`, D's `def` and `sig`. A constant is a value, `cap = 65536`. **A comment is `//`, a gap, never a
@@ -1346,7 +1346,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | The power is the monoid homomorphism n ↦ xⁿ of (ℕ, +) into (ℤ, ·), `where n >= 0`, the language's on every target; one IR operation decided by its interval rule (the hull over k ∈ {c, c+1, d−1, d}), then square-and-multiply, each product carrying the lemma's bound max(1, |xⁿ|), spelled exactly, its ends its loop's thresholds | [0185](docs/decisions/0185-the-power-is-the-monoid-homomorphism-of-n-into-z.md) |
 | Equality is the diagonal Δ_S of every first-order sort, by its construction: a product's componentwise in the reducer, a sum's through its injective section (the zero in every unselected slot, on every producer), a rule's pointwise; Bool, String, tables and maps by the host's equality where its representation is injective, the language's term (`lib/eq.oro`, LLVM's `lang.eq_string`) where not; a function's refused (Rice), two sorts' refused | [0186](docs/decisions/0186-equality-is-the-diagonal.md) |
 | UTF-8 is an isomorphism Σ* ≅ V, `utf8_encode` and `utf8_decode` (`utf8_text` renamed), e of a literal folded; the order on strings is the tables' pulled back along it, monotone; `lib/order`'s `compare` on tables in the language and `compare_strings` with a cell per host where measured faster and agreeing; a kept function given a rule or a table at another width inlined (P4); a value fixed at two widths two representations (Theorem D′) | [0187](docs/decisions/0187-utf-8-is-an-isomorphism-and-the-order-is-its-pullback.md) |
-| The numeric sort is the field ℚ, ÷ exact; a denominator the facts do not bound held exactly and reported, ADR 0150's rule; `fixed(d, R)` and `float(b, p, emin, emax)` library sets, `base(b, digits, places)` a library function, no based literal yet, decimal floats at a trigger; amends 0086 (not built) | [0188](docs/decisions/0188-the-numeric-sort-is-the-field-q.md) |
+| The numeric sort is the field ℚ, ÷ exact; a denominator the facts do not bound held exactly and reported, ADR 0150's rule; `fixed(d, R)` and `float(b, p, emin, emax)` library sets, `base(b, digits, places)` a library function, no based literal yet, decimal floats at a trigger; amends 0086 (built but the based numerals and `float`) | [0188](docs/decisions/0188-the-numeric-sort-is-the-field-q.md) |
 
 ## Build commands
 

@@ -379,6 +379,8 @@ func (d *doubles) termOf(v V) *pterm {
 			return &pterm{op: "*", kids: kids(), v: v}
 		case ONeg:
 			return &pterm{op: "neg", kids: kids(), v: v}
+		case OQuo:
+			return &pterm{op: "÷", kids: kids(), v: v}
 		}
 	}
 	return &pterm{v: v}
@@ -811,7 +813,7 @@ func (d *doubles) sweep() {
 			kept := r.Stmts[:0]
 			for _, s := range r.Stmts {
 				dead := len(s.Res) == 1 && uses[s.Res[0]] == 0 && len(s.Sub) == 0 &&
-					(s.Op == OConst || (numberOp(&s) && d.f.Types[s.Res[0]] == core.NumType))
+					(s.Op == OConst || ((numberOp(&s) || s.Op == OQuo) && d.f.Types[s.Res[0]] == core.NumType))
 				if dead {
 					removed = true
 					continue

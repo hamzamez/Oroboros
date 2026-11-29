@@ -308,6 +308,21 @@ func (c *checker) walk(t *core.Term, want string) (string, error) {
 		}
 		return res, c.agree("a rounding", res, want)
 	}
+	// ÷ IS N'S AT EVERY OPERAND (ADR 0188): ℤ has no quotient of its own, so 6 ÷ 2
+	// is the number 3 at sort N.
+	if op.Name == core.QuoName && len(t.Args()) == 2 {
+		for i, a := range t.Args() {
+			ty, err := c.walk(a, "")
+			if err != nil {
+				return "", err
+			}
+			if ty != "" && !numeric(c.tgt, ty) && c.tgt.ValueType(ty) != "f64" && a.Kind != core.KDec {
+				return "", fmt.Errorf("in argument %d of ÷: %s is %s, and ÷ is N's (ADR 0188)",
+					i+1, core.ShowTerm(a), core.ShowSet(ty))
+			}
+		}
+		return core.NumType, c.agree("÷", core.NumType, want)
+	}
 	// N'S ARITHMETIC (ADR 0086, numbers.md §1): the language's +, −, ·, order and
 	// equality are N's when an operand is a number of N or a numeral, and an
 	// integer operand is N's too, ℤ ≤ N. Otherwise they are ℤ's, as declared.
@@ -1360,7 +1375,7 @@ func (c *checker) maybeNum(t *core.Term) bool {
 			out = true // a read of a table of doubles or of N
 		case c.tgt.ValueType(c.tgt.Prims[op.Name].Result) == core.F64Name:
 			out = true // a host's double, which the IR refuses where N's order reads it
-		case numberOps[op.Name] || op.Name == "if" || op.Name == "cond" || op.Name == "let" ||
+		case numberOps[op.Name] || op.Name == "if" || op.Name == "cond" || op.Name == "let" || op.Name == "loop" ||
 			op.Name == core.AscribeName || op.Name == core.RequireName:
 			// N's arithmetic, or a form whose value is one of its operands'
 			for _, a := range t.Args() {

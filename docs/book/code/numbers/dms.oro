@@ -1,0 +1,10 @@
+use io
+use num
+
+fn degrees(d ∈ 0..359, m ∈ 0..59, s ∈ 0..59) (fixed(3600, 0..360)) { d + m ÷ 60 + s ÷ 3600 }
+
+export fn main() {
+    x = degrees(12, 34, 56)
+    io.print_line(num.decimal(x, 6))
+    io.print_line(num.decimal(x ÷ 2, 6))
+}

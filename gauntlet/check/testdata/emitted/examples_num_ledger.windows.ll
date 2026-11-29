@@ -515,13 +515,13 @@ entry:
   store i64 0, ptr %.s126
   br label %.exit111
 .else124:
-  %v187 = mul nuw nsw i64 %v175, 825
-  %v189 = srem i64 %v187, 10000
+  %v187 = mul nuw nsw i64 %v175, 33
+  %v189 = srem i64 %v187, 400
   %v190 = sub nsw i64 %v187, %v189
-  %v191 = sdiv i64 %v190, 10000
+  %v191 = sdiv i64 %v190, 400
   %v194 = mul nuw nsw i64 %v189, 2
-  %v195 = icmp samesign sgt i64 %v194, 10000
-  %v196 = icmp eq i64 %v194, 10000
+  %v195 = icmp samesign sgt i64 %v194, 400
+  %v196 = icmp eq i64 %v194, 400
   br i1 %v195, label %.then134, label %.else135
 .then134:
   %v198 = add nuw nsw i64 %v191, 1

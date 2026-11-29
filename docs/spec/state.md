@@ -141,7 +141,7 @@ language's signature (`core.LanguageSignature`): the names J's reader and `Load`
 | `=` | `==` | the diagonal Δ_S of every first-order sort: ℤ and N the primitive, a product componentwise in the reducer, a sum by its tag then its payload, Bool, String, tables and maps by the host's equality where injective, `lib/eq.oro`'s term where not; a function's refused | [ADR 0186](../decisions/0186-equality-is-the-diagonal.md), [match.md](match.md) |
 | `& \| ⊕ ~ << >> mod` | the same; `⊕` is `\oplus` | ℤ's 2-adic and, or, xor, not; a·2ᵏ and ⌊a/2ᵏ⌋; the Euclidean remainder. On every target, the word and above it (`ir/big.go`'s bit; K(ℕ\*)'s by De Morgan on the magnitudes); under `mod 2ⁿ` a polynomial is computed wrapping (fusion) | [integers.md §0b](integers.md), [ADR 0082](../decisions/0082-wrapping-is-the-residue-map-and-the-bits-are-the-integers.md) |
 | `+ - * / % < <= > >=` | the same | integer arithmetic and order, found per target by spelling; `+ - *`, the order and `==` are also N's on a number of N (ℤ ≤ N), and `/` and `%` are ℤ's alone | [integers.md §0a](integers.md), [numbers.md §1](numbers.md) |
-| `round`, `÷` | `round(S, e)`, `round(S, e, 'mode)`; `a ÷ b` (`\div`) only at a rounding's root | the one lossy operation: onto a decimal grid or a range, realized by integer operations on numerators (`ir/numbers.go`); onto F64, the call of a target declaration whose `ensure` states it (`ir/doubles.go`); `round(S) { … }` rounds every operation of N in its body | [numbers.md §3](numbers.md), [ADR 0086](../decisions/0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md) |
+| `round`, `÷` | `round(S, e)`, `round(S, e, 'mode)`; `a ÷ b` (`\div`) | `÷` is N's own, exact (ADR 0188), its divisor proven not 0, held as two integers of any size where its denominator is data; `round` the one lossy operation: onto a decimal grid or a range, realized by integer operations on numerators (`ir/numbers.go`); onto F64, the call of a target declaration whose `ensure` states it (`ir/doubles.go`); `round(S) { … }` rounds every operation of N in its body | [numbers.md §3](numbers.md), [ADR 0086](../decisions/0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md) |
 | `array`, `table`, `len` | `array { 2, 3 }`, `array { e : k ∈ 0..n-1 }`, `len(t)` | a table's graph, its rule and its domain bound; indexing `t[i]` is APPLICATION | [tables.md](tables.md) |
 | `alloc`, `build`, `set`, `local` | `var b := …`, `b[i] := v`, `x := v` | allocation, the scoped linear buffer, and a scope of local state | [tables.md](tables.md), [local.md](local.md), [ADR 0018](../decisions/0018-immutable-values-linear-buffers.md), [ADR 0047](../decisions/0047-local-state-is-a-scope-and-a-cell-is-a-loop-variable.md) |
 | `map`, `build-map`, `insert`, `keys` | `map { 1 : 10 }`, `var m := map(cap)`, `m[k] := v`, `keys(m)` | maps over `Int` keys | [maps.md](maps.md) |
@@ -159,8 +159,9 @@ generated from the form.
 
 - **Base sets:** `Int`, `F64`, `Bool`, `String`; the core spells them `int`, `f64`, `bool`, `string`.
   **`Nat`** is ↑0, read as `0..` (ADR 0079).
-- **A decimal grid** `D(k, lo..hi)`, the core's `"dec K LO HI"`: the elements of 10⁻ᵏℤ between two
-  integers, of sort N (the core's `num`), held as its numerator x·10ᵏ ([numbers.md §2](numbers.md)). A
+- **A grid** `fixed(d, lo..hi)`, the core's `"fixed D LO HI"`: the elements of (1/d)ℤ between two
+  integers, of sort N (the core's `num`), held as its numerator x·d ([numbers.md §2](numbers.md)), and
+  **`D(k, lo..hi)`**, which is `fixed(10^k, lo..hi)`. A
   numeral (`0.1`, `2.50`) is exact and declared at N ([numbers.md §1](numbers.md)). F64's elements are
   held as doubles, and `set { x ∈ F64 : lo <= x && x <= hi }` is F64 ∩ [lo, hi], a set like a range,
   usable as a table's element ([numbers.md §2](numbers.md)).

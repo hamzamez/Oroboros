@@ -112,9 +112,9 @@ moved one place left, 0.0825 is 825 with the point moved four.
 ```
 
 So every such number is **an integer divided by a power of ten**. Call the integer the
-**numerator** and the count of places the **scale**. These are the numbers of this chapter:
-all of them, and nothing else. The compiler's messages call the set **N**, so this chapter
-will too.
+**numerator** and the count of places the **scale**. These are the numbers a program can
+write. Dividing them makes more (9.4), and the whole set, every fraction of two integers, is
+what the compiler's messages call **N**, so this chapter will too.
 
 A literal can be written several ways, and each way names one number:
 
@@ -305,7 +305,7 @@ build: main: in argument 1 of `/`: `*` is N, but Int is required here
 
 ---
 
-## 9.4 The operation that leaves
+## 9.4 Division
 
 Share 1 among 3. Each gets one third. Write one third with a point:
 
@@ -318,36 +318,140 @@ Share 1 among 3. Each gets one third. Write one third with a point:
 It never ends, and that is a fact about the number and not about patience. Suppose one third
 were an integer over a power of ten, `m / 10ᵏ`. Then `3 × m = 10ᵏ`. But 10ᵏ is 1 followed by
 zeros, its digits add up to 1, and a number is divisible by 3 only when its digits add up to
-a multiple of 3. So there is no such `m`. **One third is not in N.**
+a multiple of 3. So there is no such `m`. **One third has no decimal numeral.**
 
 The general rule: a fraction in lowest terms has a finite decimal numeral exactly when its
 denominator is made of 2s and 5s only, because those are the factors of 10. So 1/4 = 0.25 and
 1/40 = 0.025 are fine, and 1/3, 1/6, 1/7 and 1/9 are not.
 
-So real division is different in kind from `+`, `-` and `*`. Those three take two of our
-numbers and give one of our numbers. Division takes two and gives, most of the time,
-something *outside*. The language writes it `÷`, typed `\div`, and it is refused on its own:
+But one third is a number, and it has another name that does end: 1/3. The language divides
+with `÷`, typed `\div`, and the answer is the fraction, exactly:
 
-<!-- file docs/book/code/numbers/no-quotient.oro -->
+<!-- file docs/book/code/numbers/third.oro -->
 ```go
 use io
+use num
 
 fn bit(c ∈ Bool) (0..1) { if c { 1 } else { 0 } }
 
 export fn main() {
     third = 1 ÷ 3
     io.print_int(bit(third < 0.34))
+    io.print_int(bit(third + third + third == 1))
+    io.print_line(num.decimal(third, 6))
+    io.print_int(bit(1 ÷ 2 + third == 5 ÷ 6))
 }
 ```
 
-<!-- build go docs/book/code/numbers/no-quotient.oro -->
+<!-- run go docs/book/code/numbers/third.oro -->
 ```
-build: oro-main: lowering: 1 ÷ 3 is the real quotient, which leaves N: it is written only at the root of a rounding, round(S, a ÷ b) (ADR 0086, Theorem T); a / b is the integer quotient
+1
+1
+0.333333
+1
 ```
 
-"Which leaves N": the quotient is a perfectly good number, it is only not one of the numbers
-a program can hold. To hold it you must say which nearby number you will accept in its place.
-That is a rounding, and `÷` may be written only directly inside one:
+Three thirds are one. Nothing was rounded until `num.decimal` was asked for six digits, and a
+half and a third are five sixths because `÷` follows the rules fractions follow in school:
+
+```
+ 1/2 + 1/3  =  3/6 + 2/6  =  5/6
+```
+
+So a number is an integer over *some* integer, and a decimal is the case where the one below
+is a power of ten. `÷` by a number you wrote is always fine, because the program knows what
+is below: thirds, sixtieths, whatever you divided by. A set says so too. `fixed(d, lo..hi)` is
+the numbers that are an integer over `d`, between `lo` and `hi`:
+
+<!-- file docs/book/code/numbers/dms.oro -->
+```go
+use io
+use num
+
+fn degrees(d ∈ 0..359, m ∈ 0..59, s ∈ 0..59) (fixed(3600, 0..360)) { d + m ÷ 60 + s ÷ 3600 }
+
+export fn main() {
+    x = degrees(12, 34, 56)
+    io.print_line(num.decimal(x, 6))
+    io.print_line(num.decimal(x ÷ 2, 6))
+}
+```
+
+<!-- run go docs/book/code/numbers/dms.oro -->
+```
+12.582222
+6.291111
+```
+
+Twelve degrees, 34 minutes and 56 seconds is a whole number of seconds of arc, so it is in
+`fixed(3600, 0..360)`, and adding the three parts loses nothing. (Divided by 2 it is a whole
+number of half seconds.)
+
+What the program must know is what it divides by, or that it is one of a few. Divide by a number
+between 1 and 20, whichever it turns out to be, and the answer is a whole number of parts of
+232792560, the least number all twenty divide:
+
+<!-- file docs/book/code/numbers/each.oro -->
+```go
+export fn share(total ∈ 0..1000, people ∈ 1..20) (Bool) {
+    total ÷ people < 12.5
+}
+```
+
+<!-- gen go docs/book/code/numbers/each.oro -->
+```go
+func NumbersShare(v0 int, v1 int) bool {
+    v24 := (232792560 / v1)
+    v25 := (v0 * v24)
+    v28 := (v25 < 2909907000)
+    return v28
+}
+```
+
+The machine's division there is exact by the choice of that number. Divide by anything up to a
+million and no such number fits a machine, so what the fraction is over becomes data, like what
+is above it. The number is then held as the two integers it is, each of any size, and the
+compiler says so. The sum of 1/1, 1/2, 1/3 and so on up to 1/100:
+
+<!-- file docs/book/code/numbers/harmonic.oro -->
+```go
+use io
+
+fn harmonic(n ∈ 0..1000) {
+    loop i = 1, s = 0.0 { i > n -> s; else -> again(i + 1, s + 1 ÷ i) }
+}
+
+export fn main() {
+    io.print_int(round(Int, harmonic(100) * 10^12))
+    io.print_int(round(Int, harmonic(4) * 12))
+}
+```
+
+<!-- run go docs/book/code/numbers/harmonic.oro -->
+```
+5187377517640
+25
+```
+
+Nothing is lost in the hundred additions: the second line is 1 + 1/2 + 1/3 + 1/4 = 25/12, twelve
+times. What it costs is size, since the integer below grows with every term, and `build` notes
+each operation it holds that way. (`-words` refuses instead.)
+
+A number a program *returns* has to say what it is over, because the caller holds only the
+integer above:
+
+<!-- file docs/book/code/numbers/no-grid.oro -->
+```go
+export fn third(n ∈ 0..1000) { n ÷ 3 }
+```
+
+<!-- gen go docs/book/code/numbers/no-grid.oro -->
+```
+gen: numbers-third: numbers-third: a result of sort N names no grid, so no numerator a caller reads holds it: declare it in D(k, lo..hi) or fixed(d, lo..hi) (ADR 0188, numbers.md §2)
+```
+
+(`fixed(3, 0..1000)` is the answer here.) Or you say which nearby number you will accept in its
+place. That is a rounding, the next section's subject:
 
 <!-- file docs/book/code/numbers/split.oro -->
 ```go
@@ -365,7 +469,7 @@ export fn main() {
 }
 ```
 
-<!-- run js docs/book/code/numbers/split.oro -->
+<!-- run go docs/book/code/numbers/split.oro -->
 ```
 33.33
 0.01
@@ -373,7 +477,7 @@ export fn main() {
 -0.02
 ```
 
-A bill of 100.00 split three ways. `D(2, 0..100)` is the set of numbers with at most two
+A bill of 100.00 split three ways. `D(2, 0..100)`, which is `fixed(100, 0..100)`, is the set of numbers with at most two
 digits after the point, between 0 and 100: amounts in cents. Rounded to the nearest cent each
 pays 33.33, and `100 - 3 * share` is one cent that nobody paid. Rounded up each pays 33.34 and
 the three have overpaid by two cents.
@@ -383,9 +487,6 @@ arithmetic can. It made you write the place where the cent goes missing, and the
 operation after that place is exact again, so the program can *compute* the missing cent and
 decide who pays it. In a language where `100 / 3` silently gives 33.333333333333336 the cent
 is still missing, and nothing in the program says where.
-
-(This block runs on JavaScript. Today `÷` on exact numbers compiles for JavaScript and the JVM
-and is refused on Go and windows with an internal message: README item 37.)
 
 ---
 
@@ -403,7 +504,7 @@ A rounding needs two things said.
                    2  .2  .4  .6  .8 3  .2  .4  .6  .8 4
 ```
 
-`Int` has a mark at every integer. `D(k, lo..hi)` has a mark at every multiple of 10⁻ᵏ from
+`Int` has a mark at every integer. `fixed(d, lo..hi)` has one at every multiple of 1/d, and `D(k, lo..hi)` has a mark at every multiple of 10⁻ᵏ from
 `lo` to `hi`: `D(1, …)` every tenth, `D(2, …)` every hundredth. A range such as `0..255` is
 the integer grid cut to an interval.
 
@@ -601,8 +702,8 @@ build: main: oro-main: round(D(2, 0..1), …)'s value inside its set: not proven
 
 5.5 is on the grid of hundredths and is not between 0 and 1. This is chapter 7's rule again: a
 set is a claim, and a claim that is not proven is refused. The message even shows how the
-compiler holds the value: as the numerator 550 at scale 2, against a set whose numerators run
-from 0 to 100.
+compiler holds the value: as the numerator 550, in hundredths, against a set whose numerators
+run from 0 to 100.
 
 Sometimes "outside" should mean "the nearest end". A sound sample, a colour channel, a
 percentage: all want values past the end pinned to the end. That is a seventh mode, `'sat`
@@ -654,7 +755,7 @@ export fn main() {
 }
 ```
 
-<!-- run js docs/book/code/numbers/quotient.oro -->
+<!-- run go docs/book/code/numbers/quotient.oro -->
 ```
 3
 3
@@ -763,10 +864,10 @@ Two amounts arrive as whole cents. `money` turns cents into the number they mean
 ```go
 func NumbersDearer(v0 int, v1 int) bool {
     v24 := (v0 * 1)
-    v27 := (v24 * 10)
-    v28 := (v27 + 5)
+    v27 := (v24 * 2)
+    v28 := (v27 + 1)
     v30 := (v1 * 1)
-    v32 := (v30 * 15)
+    v32 := (v30 * 3)
     v33 := (v28 < v32)
     return v33
 }
@@ -775,18 +876,18 @@ func NumbersDearer(v0 int, v1 int) bool {
 Integers, and nothing else. No point anywhere, no library, no allocation. Read it as
 8.2's school arithmetic:
 
-- `money(a)` is `a` hundredths. The numerator is `a` itself, at scale 2.
-- `0.005` is 5 thousandths, scale 3. To add, both go over a thousand: `a * 10` thousandths
-  plus 5.
-- `money(b) * 1.5` multiplies numerators and adds scales: `b * 15` at scale 3.
-- Both sides are now thousandths, so comparing the numbers is comparing the numerators.
+- `money(a)` is `a` hundredths: the numerator is `a` itself, over 100.
+- `0.005` is 1/200. To add, both go over 200: `a * 2` two-hundredths plus 1.
+- `money(b) * 1.5` is `b/100 × 3/2`: multiply the numerators and the integers below, `b * 3`
+  over 200.
+- Both sides are now two-hundredths, so comparing the numbers is comparing the numerators.
 
-**A number is held as its numerator, an ordinary integer, and its scale is known when
-compiling.** The scale never exists at run time. This is the oldest trick in business
+**A number is held as its numerator, an ordinary integer, and what it is over is known when
+compiling.** That second integer, the **denominator**, never exists at run time. This is the oldest trick in business
 computing: COBOL has done it since 1959, SQL's `NUMERIC(12, 2)` does it, and every programmer
 who was told "store money in cents" did it by hand. The difference is that here the compiler
-keeps the scales, and you write `0.005` instead of remembering that this variable is in
-thousandths and that one in hundredths.
+keeps the denominators, the smallest that will do, and you write `0.005` instead of remembering
+that this variable is in two-hundredths and that one in hundredths.
 
 A rounding becomes an integer division. Eight percent of an amount in cents, rounded down to
 the cent:
@@ -801,16 +902,16 @@ export fn tax(cents ∈ 0..10^9) (0..10^9) {
 <!-- gen go docs/book/code/numbers/cents.oro -->
 ```go
 func NumbersTax(v0 int) int {
-    v10 := (v0 * 8)
-    v12 := (v10 % 100)
+    v10 := (v0 * 2)
+    v12 := (v10 % 25)
     v13 := (v10 - v12)
-    v14 := (v13 / 100)
+    v14 := (v13 / 25)
     return v14
 }
 ```
 
-`cents * 0.08` is the numerator `cents * 8` at scale 2. Rounding it down onto the integers is
-dividing by 100 and keeping the floor: take off the remainder, then divide. The remainder is
+0.08 is 2/25, so `cents * 0.08` is `cents * 2` over 25. Rounding it down onto the integers is
+dividing by 25 and keeping the floor: take off the remainder, then divide. The remainder is
 `mod`'s, Euclid's, and the numerator is never negative, so it is the platform's `%` alone (chapter
 7, §7.2).
 
@@ -832,32 +933,32 @@ export fn small(n ∈ 0..10^18) (Bool) {
 portable to go, js, java, windows
 ```
 
-`n * 0.0825` has the numerator `n * 825`, up to 8.25 × 10²⁰, and Go's word stops near
-9.2 × 10¹⁸; times 0.0825 again, 6.8 × 10²³. Both lie in the double word, which holds integers below
+0.0825 is 33/400, so `n * 0.0825` has the numerator `n * 33`, up to 3.3 × 10¹⁹, and Go's word
+stops near 9.2 × 10¹⁸; times 0.0825 again, 1.1 × 10²¹. Both lie in the double word, which holds integers below
 2¹²⁷ ≈ 1.7 × 10³⁸, and only the comparison is kept, so Go, the JVM and Windows compute them there.
 JavaScript has no 64-bit integer, and computes them over `BigInt`. Two numbers below 10¹⁸
-multiplied pass even the double word:
+multiplied, and by 0.0825 twice, pass even the double word:
 
 <!-- file docs/book/code/numbers/past-e.oro -->
 ```go
 export fn small(n ∈ 0..10^18, m ∈ 0..10^18) (Bool) {
-    n * m * 0.0825 < 3
+    n * m * 0.0825 * 0.0825 < 3
 }
 ```
 
 <!-- gen go docs/book/code/numbers/past-e.oro -->
 ```go
-note: numbers-small: 2 operation(s) past every word and the double word, held exactly: n * m; n * m * 0.0825
-note: numbers-small: 3 operation(s) in arbitrary precision
+note: numbers-small: 3 operation(s) past every word and the double word, held exactly: n * m; n * m * 0.0825; n * m * 0.0825 * 0.0825
+note: numbers-small: 4 operation(s) in arbitrary precision
 …
 ```
 
-The numerator of `n * m * 0.0825` reaches 8.25 × 10³⁸, past every reading, so it is held as the
+The numerator of the last product reaches 1.1 × 10³⁹, past every reading, so it is held as the
 integer it is, and the note names it; the comparison is a boolean again. The note calls them
 "operations" on numerators because that is what they are.
 
-So a long chain of multiplications grows the scale and the numerator together, and sooner or
-later you must round to bring the scale back down. That is not a quirk of this language. It
+So a long chain of multiplications grows the denominator and the numerator together, and sooner
+or later you must round to bring them back down. That is not a quirk of this language. It
 is what "exact" costs: the digits have to be somewhere.
 
 ### A set of numbers is a claim
@@ -914,7 +1015,7 @@ A thousandth is not an amount of money. The fix is to say how the thousandths be
 
 Exact decimals are right for money, quantities, rates: anything a person wrote down. They are
 the wrong tool for a physics simulation, a sound filter or a neural network. Those multiply
-millions of measured values, the scale would grow without end, and the inputs were only
+millions of measured values, the denominator would grow without end, and the inputs were only
 accurate to a few digits anyway. For that work every processor has a second kind of
 arithmetic built in, standardized in 1985 as IEEE 754. Its common format is the **double**.
 
@@ -1173,7 +1274,7 @@ export fn positive(x ∈ Small, y ∈ Small) (Bool) { x + y > 0 }
 gen: numbers-positive: numbers-positive: x + y is a number of N made from doubles and not rounded: no representation holds it yet, an exact interior is step 2 (numbers.md §5, §9); round it, round(F64, …), or write round(F64) { … }
 ```
 
-With decimals the compiler could hold the exact sum, because it knew the scale. A double's
+With decimals the compiler could hold the exact sum, because it knew the denominator. A double's
 exponent is only known at run time, so the exact sum has no fixed size. Write the rounding, or
 the block.
 
@@ -1258,10 +1359,10 @@ truth, and a printed `0.30000000000000004` is a summary of it.
 
 | | decimals, `D(k, lo..hi)` | doubles, `F64` |
 |---|---|---|
-| held as | an integer numerator; the scale is known when compiling | 53 bits and an exponent, in one machine register |
+| held as | an integer numerator; the denominator is known when compiling | 53 bits and an exponent, in one machine register |
 | `+ - *` | exact | written under a rounding |
 | `0.1` | is one tenth | must be rounded; the nearest double is not one tenth |
-| grows when multiplied | yes: scales add, until you round | no: always 53 bits |
+| grows when multiplied | yes: denominators multiply, until you round | no: always 53 bits |
 | range | what the word holds | from about 10⁻³⁰⁸ to 10³⁰⁸ |
 | rounding modes | seven | to the nearest |
 | use for | money, counts with fractions, rates, anything a person typed | measurements, geometry, signal processing, statistics |
@@ -1279,7 +1380,7 @@ position), they were never exact, and doubles give sixteen digits where the sens
 | the literal `0.1` | one tenth | the double nearest to one tenth | one tenth as a constant; a double once stored in a variable |
 | `0.1 + 0.2 == 0.3` | true | false | true for constants, false for variables |
 | mixing an integer and a fraction | allowed; integers are numbers | converted silently to a double | a compile error without a conversion |
-| `1 / 3` on non-integers | written `÷`, inside a rounding | 0.3333333333333333, silently | 0.3333333333333333, silently |
+| `1 / 3` on non-integers | written `÷`, and it is one third | 0.3333333333333333, silently | 0.3333333333333333, silently |
 | exact decimals | the default | a library: `BigDecimal`, `decimal.Decimal`; allocated objects, slower | a library |
 | rounding a half | you say; ties-to-even by default | differs by language and by function | away from zero (`math.Round`) |
 | overflow of a double | must be proven impossible | becomes infinity | becomes infinity |
@@ -1289,29 +1390,30 @@ Three notes on that table.
 
 Go's constants are the nearest relative: Go computes constant expressions exactly, so
 `0.1 + 0.2 == 0.3` is true there too, until the values are stored in variables. This language
-extends that idea from constants to every value whose scale it can track.
+extends that idea from constants to every value whose denominator it can track.
 
 "Differs by function" is literal. Python's `round(2.5)` is 2 (ties to even) and JavaScript's
 `Math.round(2.5)` is 3; `Math.round(-2.5)` is −2 (a half goes *up*, toward +∞), where C's
 `round(-2.5)` is −3 (away from zero). Four functions called "round", three rules.
 
-Java's `BigDecimal` agrees with this chapter on division: `new BigDecimal(1).divide(new
+Java's `BigDecimal` is a library of decimals and not of fractions: `new BigDecimal(1).divide(new
 BigDecimal(3))` throws an exception, "non-terminating decimal expansion", unless you pass a
-rounding mode. It is the same rule, found at run time instead of when compiling.
+rounding mode. Here one third is a number like any other.
 
 ---
 
 ## What to remember
 
-- **A numeral with a point is exactly that number.** The numbers are the integers divided by
-  powers of ten; the compiler calls the set N. The integers are among them.
-- **`+`, `-`, `*`, `==`, `<` are exact.** Grouping does not matter, ten tenths are one.
+- **A numeral with a point is exactly that number.** The numbers are the fractions of two
+  integers; the compiler calls the set N. The integers and the decimals are among them.
+- **`+`, `-`, `*`, `÷`, `==`, `<` are exact.** Grouping does not matter, ten tenths are one.
 - **`/`, `%`, `mod` and the bit operations are for integers only.** `round(Int, e)` goes from
   a number to an integer.
-- **Real division is `÷`** (typed `\div`). It leaves the set (one third has no decimal
-  numeral), so it is written only directly inside a `round`.
+- **Division is `÷`** (typed `\div`), and 1 ÷ 3 is one third. Its divisor is
+  proven not 0. Where the compiler knows what the fraction is over, it is held as one integer;
+  where that is data, as two integers of any size, and reported.
 - **`round(S, e, mode)` is the one operation that loses anything.** `S` is a grid cut to an
-  interval: `Int`, a range, `D(k, lo..hi)` (k places), or `F64`.
+  interval: `Int`, a range, `fixed(d, lo..hi)` (an integer over d), `D(k, lo..hi)` (k places), or `F64`.
 - **Six modes**: `'down`, `'up`, `'zero`, `'away`, `'nearest` (the default; a tie goes to the
   even mark), `'half_away` (a tie goes away from zero). A seventh, `'sat`, clamps to the set's
   ends.
@@ -1319,8 +1421,8 @@ rounding mode. It is the same rule, found at run time instead of when compiling.
 - **`a / b` is `round(Int, a ÷ b, 'zero)`.**
 - **Where the `round` stands is part of the program**: tax per line and tax on the total are
   different programs.
-- **A decimal is held as an integer numerator** at a scale fixed when compiling. The numerator
-  must fit the word like any integer.
+- **A number is held as an integer numerator** over a denominator fixed when compiling. The
+  numerator is an integer like any other, held where chapter 7 says integers are.
 - **A double is m × 2ᵉ with 53 bits of m; `F64` is the set of them.** 0.1 is not in it.
 - **`round(F64) { … }` is IEEE arithmetic**: every operation inside is rounded to the nearest
   double. Outside the block nothing is.

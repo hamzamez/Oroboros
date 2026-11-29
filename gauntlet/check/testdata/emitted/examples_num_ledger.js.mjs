@@ -29,12 +29,12 @@ export function genMain() {
 					v33 = 0;
 					break;
 				}
-				const v50 = (v39 * 825);
-				const v52 = (((v50 % 10000) + 0));
-				const v54 = ((Math.trunc((v50 - v52) / 10000) + 0));
+				const v50 = (v39 * 33);
+				const v52 = (((v50 % 400) + 0));
+				const v54 = ((Math.trunc((v50 - v52) / 400) + 0));
 				const v57 = (v52 * 2);
-				const v59 = (v57 === 10000);
-				const v60 = ((v57 > 10000) ? (v54 + 1) : (v59 ? ((v50 >= 0) ? (v54 + 1) : v54) : v54));
+				const v59 = (v57 === 400);
+				const v60 = ((v57 > 400) ? (v54 + 1) : (v59 ? ((v50 >= 0) ? (v54 + 1) : v54) : v54));
 				const v69 = (v39 * 100);
 				const v71 = (((v69 % 100) + 0));
 				const v73 = ((Math.trunc((v69 - v71) / 100) + 0));

@@ -1,0 +1,118 @@
+package main
+
+import (
+	"strings"
+	"testing"
+
+	"oroboros/ir"
+)
+
+// rationals is the rational of any size (numbers.md §6.4): the harmonic sum of
+// 1..100, whose denominator has 41 digits in lowest terms and 158 as the
+// product it is held over; its rounding onto hundredths at each step, another
+// number; comparisons; a quotient by a negative value; a conditional of a
+// rational and a number on a grid; a loop whose grid grows at each step.
+const rationals = `use io
+
+fn bit(c ∈ Bool) (0..1) { if c { 1 } else { 0 } }
+
+fn harmonic(n ∈ 0..1000) { loop i = 1, s = 0.0 { i > n -> s; else -> again(i + 1, s + 1 ÷ i) } }
+
+fn rounded(n ∈ 0..1000) {
+    loop i = 1, s = 0.0 { i > n -> s; else -> again(i + 1, s + round(D(2, 0..1), 1 ÷ i)) }
+}
+
+fn halves(x ∈ 0..1000, n ∈ 0..200) { loop i = 0, y = x * 1.0 { i < n -> again(i + 1, y * 0.5); else -> y } }
+
+export fn main() {
+    t = alloc(array { 100, 1, 7 })
+    a = t[0]
+    k = t[2]
+    if a >= 0 && a <= 1000 && k >= 1 && k <= 200 {
+        h = harmonic(a)
+        io.print_int(round(Int, h * 10^12))
+        io.print_int(round(Int, rounded(a) * 100))
+        io.print_int(bit(h < 5.1873776) + 2 * bit(h > 5.1873775) + 4 * bit(h == h + 0) + 8 * bit(h != h + 1 ÷ (a + 1)))
+        io.print_int(round(Int, h ÷ (0 - (a + 1)) * 10^6))
+        c = if a > 50 { h } else { 0.25 }
+        io.print_int(round(Int, (0 - c) * 1000, 'down))
+        io.print_int(round(Int, halves(a, k) * 10^6))
+        io.print_int(bit(halves(3, k) * 2 ÷ 3 == 1 ÷ 64))
+        0
+    } else { 0 }
+}
+`
+
+const rationalsWant = "5187377517640 514 15 -51360 -5188 781250 1"
+
+// A RATIONAL OF ANY SIZE IS TWO INTEGERS (numbers.md §6.4, ADR 0150 on each),
+// on every target. Planted: a quotient's denominator left negative, so a
+// comparison by cross products turns, and two rationals compared by their
+// numerators. Under -words the sum is refused, its integers leaving the word.
+func TestARationalOfAnySize(t *testing.T) {
+	for _, target := range []string{"go", "js", "java", "windows"} {
+		if out, err := runOn(t, rationals, target); err != nil || out != rationalsWant {
+			t.Errorf("%s: %q, %v; want %q", target, out, err, rationalsWant)
+		}
+	}
+	for name, plant := range map[string]*bool{"unsigned": &ir.PlantPairUnsigned, "uncrossed": &ir.PlantPairUncrossed} {
+		*plant = true
+		out, err := runOn(t, rationals, "go")
+		*plant = false
+		if err == nil && out == rationalsWant {
+			t.Errorf("%s: the planted fault gives the right answer, so the test cannot fail", name)
+		}
+		t.Logf("%s: %q, %v", name, out, err)
+	}
+	ir.WordsOnly = true
+	defer func() { ir.WordsOnly = false }()
+	if out, err := runOn(t, rationals, "go"); err == nil {
+		t.Errorf("under -words the sum should be refused, and answered %q", out)
+	}
+}
+
+// A NUMBER IS RETURNED ON ITS GRID. An entry point's result of sort N with no
+// declared grid is a numerator over a denominator no caller knows: refused.
+// Planted: JavaScript returns 15 for 1.0 + 0.5.
+func TestANumberIsReturnedOnItsGrid(t *testing.T) {
+	const src = "export fn main() { x = len(alloc(array { 7 })); x * 1.0 + 0.5 }"
+	if _, err := runOn(t, src, "js"); err == nil || !strings.Contains(err.Error(), "names no grid") {
+		t.Errorf("a number returned on no grid: %v", err)
+	}
+	ir.PlantNumberReturned = true
+	defer func() { ir.PlantNumberReturned = false }()
+	if _, err := runOn(t, src, "js"); err != nil {
+		t.Errorf("planted, the program should build, so the test can fail: %v", err)
+	}
+}
+
+// THE RUNG'S REMAINDER IS KNOWN: a ≤ 1000 modulo a v of any size is in 0..1000,
+// computed on the host's integers, or as a numeral by a library's function on
+// windows, and the word read back from either has the fact that placed it there.
+// Planted: the rung's operations and the read-back ⊤, and a − a mod v is refused.
+func TestTheRungsRemainderIsKnown(t *testing.T) {
+	const src = `use io
+export fn main() {
+    t = alloc(array { 100, 1, 5 })
+    a = t[0]
+    k = t[2]
+    if a >= 0 && a <= 1000 && k >= 1 && k <= 200 {
+        v = loop i = 0, y = 1 { i < k -> again(i + 1, y * 2); else -> y }
+        if v <= 0 { io.print_int(0) } else { io.print_int((a - a mod v) * 2) }
+        0
+    } else { 0 }
+}
+`
+	for _, target := range []string{"go", "js", "java", "windows"} {
+		if out, err := runOn(t, src, target); err != nil || out != "192" {
+			t.Errorf("%s: %q, %v; want 192", target, out, err)
+		}
+	}
+	ir.PlantRungOpaque = true
+	defer func() { ir.PlantRungOpaque = false }()
+	for _, target := range []string{"go", "windows"} {
+		if out, err := runOn(t, src, target); err == nil {
+			t.Errorf("%s: with the remainder ⊤ the program should be refused, and answered %q", target, out)
+		}
+	}
+}

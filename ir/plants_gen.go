@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 193 planted faults, registered so that a memo can key on the active ones.
+// 203 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAnalysisKeyNoBody":            &PlantAnalysisKeyNoBody,
@@ -46,6 +46,7 @@ func init() {
 		"PlantDecimalAlwaysBig":             &PlantDecimalAlwaysBig,
 		"PlantDecimalDemandsU":              &PlantDecimalDemandsU,
 		"PlantDiagonalAsInteger":            &PlantDiagonalAsInteger,
+		"PlantDivisorUnproven":              &PlantDivisorUnproven,
 		"PlantDoubleEscape":                 &PlantDoubleEscape,
 		"PlantDoubleNoJoins":                &PlantDoubleNoJoins,
 		"PlantDoubleUnbounded":              &PlantDoubleUnbounded,
@@ -81,6 +82,8 @@ func init() {
 		"PlantKeptCallSink":                 &PlantKeptCallSink,
 		"PlantKeptNumeralAsTable":           &PlantKeptNumeralAsTable,
 		"PlantKeptRangeDropped":             &PlantKeptRangeDropped,
+		"PlantLcmAsMax":                     &PlantLcmAsMax,
+		"PlantLcmOneShort":                  &PlantLcmOneShort,
 		"PlantLemmaNoThreshold":             &PlantLemmaNoThreshold,
 		"PlantLentFactFromOperand":          &PlantLentFactFromOperand,
 		"PlantLentPure":                     &PlantLentPure,
@@ -99,6 +102,7 @@ func init() {
 		"PlantNarrowRefused":                &PlantNarrowRefused,
 		"PlantNatFault":                     &PlantNatFault,
 		"PlantNegClosed":                    &PlantNegClosed,
+		"PlantNegationUnspelled":            &PlantNegationUnspelled,
 		"PlantNeverIsTop":                   &PlantNeverIsTop,
 		"PlantNoCallSets":                   &PlantNoCallSets,
 		"PlantNoCheckedForm":                &PlantNoCheckedForm,
@@ -110,6 +114,7 @@ func init() {
 		"PlantNoWordInstance":               &PlantNoWordInstance,
 		"PlantNoWordsOnImage":               &PlantNoWordsOnImage,
 		"PlantNotInPlace":                   &PlantNotInPlace,
+		"PlantNumberReturned":               &PlantNumberReturned,
 		"PlantNumeralOnFixedLimbs":          &PlantNumeralOnFixedLimbs,
 		"PlantNumeralResultInt":             &PlantNumeralResultInt,
 		"PlantOverIgnored":                  &PlantOverIgnored,
@@ -118,6 +123,8 @@ func init() {
 		"PlantPairResultAnySet":             &PlantPairResultAnySet,
 		"PlantPairSinks":                    &PlantPairSinks,
 		"PlantPairSmallByLarge":             &PlantPairSmallByLarge,
+		"PlantPairUncrossed":                &PlantPairUncrossed,
+		"PlantPairUnsigned":                 &PlantPairUnsigned,
 		"PlantPairUnsignedReading":          &PlantPairUnsignedReading,
 		"PlantPairWordUnascribed":           &PlantPairWordUnascribed,
 		"PlantPairsKeepAll":                 &PlantPairsKeepAll,
@@ -127,7 +134,9 @@ func init() {
 		"PlantPointUndecided":               &PlantPointUndecided,
 		"PlantPowBoundClipped":              &PlantPowBoundClipped,
 		"PlantPowLemmaUnread":               &PlantPowLemmaUnread,
+		"PlantProductByLcm":                 &PlantProductByLcm,
 		"PlantQuotientFault":                &PlantQuotientFault,
+		"PlantQuotientSign":                 &PlantQuotientSign,
 		"PlantQuotientUnasked":              &PlantQuotientUnasked,
 		"PlantQuotientWordOnly":             &PlantQuotientWordOnly,
 		"PlantRangeRouteSilent":             &PlantRangeRouteSilent,
@@ -156,6 +165,7 @@ func init() {
 		"PlantRoundingUnset":                &PlantRoundingUnset,
 		"PlantRuleElemSigned":               &PlantRuleElemSigned,
 		"PlantRungFactsForgotten":           &PlantRungFactsForgotten,
+		"PlantRungOpaque":                   &PlantRungOpaque,
 		"PlantSecondClassUnchecked":         &PlantSecondClassUnchecked,
 		"PlantSharedConstantMoved":          &PlantSharedConstantMoved,
 		"PlantSignFault":                    &PlantSignFault,

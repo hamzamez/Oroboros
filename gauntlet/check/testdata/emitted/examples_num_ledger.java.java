@@ -42,13 +42,13 @@ public final class examples_num_ledger.java {
 						v33 = 0;
 						break;
 					}
-					final long v50 = (v39 * 825);
-					final int v52 = (int) ((v50 % 10000));
+					final long v50 = (v39 * 33);
+					final int v52 = (int) ((v50 % 400));
 					final long v53 = (v50 - v52);
-					final long v54 = (v53 / 10000);
+					final long v54 = (v53 / 400);
 					final int v57 = (v52 * 2);
-					final boolean v58 = (v57 > 10000);
-					final boolean v59 = (v57 == 10000);
+					final boolean v58 = (v57 > 400);
+					final boolean v59 = (v57 == 400);
 					long v60 = 0;
 					if (v58) {
 						final long v61 = (v54 + 1);

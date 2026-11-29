@@ -7,19 +7,18 @@ import (
 	"strings"
 )
 
-// A NUMERAL OF SORT N = ℤ[1/10] (ADR 0086, spec/numbers.md §1).
+// A NUMERAL OF SORT N = ℚ (ADR 0188, spec/numbers.md §1).
 //
-// N is the directed union of the free ℤ-modules Nₖ = 10⁻ᵏℤ, and each x ∈ N has
-// one canonical form (m, k): k ≥ 0 the least with x ∈ Nₖ, its scale, and
-// m = x·10ᵏ, so 10 ∤ m when k ≥ 1. A numeral written with a point or an
-// exponent (`0.1`, `2.50`, `1e-3`, `0.0`) is a constant DECLARED AT SORT N, as
-// an order-sorted signature may declare a constant at a sort above its least
-// one (Goguen and Meseguer 1992): `0.0` and `0` are the same element, and only
-// `0` is also declared at ℤ. The value is exact. `0.1` is one tenth, and
-// nothing rounds it unless the program writes a rounding.
+// N is the directed union of its grids G(d) = (1/d)ℤ, ordered by divisibility,
+// and each x ∈ N has one canonical form (p, q) with x = p/q, q ≥ 1 its least d
+// and gcd(p, q) = 1. A numeral written with a point or an exponent (`0.1`,
+// `2.50`, `1e-3`, `0.0`) is a constant DECLARED AT SORT N, as an order-sorted
+// signature may declare a constant at a sort above its least one (Goguen and
+// Meseguer 1992): `0.0` and `0` are the same element, and only `0` is also
+// declared at ℤ. The value is exact. `0.1` is one tenth, and nothing rounds it
+// unless the program writes a rounding.
 type Dec struct {
-	M *big.Int // m; 10 ∤ m when K ≥ 1
-	K int      // the scale k ≥ 0
+	P, Q *big.Int // lowest terms, Q ≥ 1
 }
 
 var ten = big.NewInt(10)
@@ -28,6 +27,14 @@ var ten = big.NewInt(10)
 // exponent (`0.1`, `2.50`, `1e-3`, `6.02e23`), as the element of N it denotes.
 func ParseNum(text string) (*Dec, error) {
 	s := text
+	if i := strings.IndexByte(s, '/'); i > 0 { // p/q, an element with no decimal numeral
+		p, ok1 := new(big.Int).SetString(s[:i], 10)
+		q, ok2 := new(big.Int).SetString(s[i+1:], 10)
+		if !ok1 || !ok2 || q.Sign() <= 0 {
+			return nil, fmt.Errorf("%q is not a numeral", text)
+		}
+		return DecOfRat(new(big.Rat).SetFrac(p, q)), nil
+	}
 	neg := strings.HasPrefix(s, "-")
 	if neg || strings.HasPrefix(s, "+") {
 		s = s[1:]
@@ -61,54 +68,61 @@ func ParseNum(text string) (*Dec, error) {
 	return NewDec(m, -exp), nil
 }
 
-// NewDec is m·10⁻ᵏ, for any integer k, in canonical form.
+// NewDec is m·10⁻ᵏ, for any integer k.
 func NewDec(m *big.Int, k int) *Dec {
-	m = new(big.Int).Set(m)
-	if m.Sign() == 0 {
-		return &Dec{M: m, K: 0}
+	p := new(big.Int).Exp(ten, big.NewInt(int64(max(k, -k))), nil)
+	if k <= 0 {
+		return &Dec{P: p.Mul(p, m), Q: big.NewInt(1)}
 	}
-	r := new(big.Int)
-	for k > 0 {
-		q, rem := new(big.Int).QuoRem(m, ten, r)
-		if rem.Sign() != 0 {
-			break
-		}
-		m, k = q, k-1
-	}
-	if k < 0 {
-		m.Mul(m, new(big.Int).Exp(ten, big.NewInt(int64(-k)), nil))
-		k = 0
-	}
-	return &Dec{M: m, K: k}
+	return DecOfRat(new(big.Rat).SetFrac(m, p))
 }
 
-// DecOfFloat64 is the element of N a finite double denotes, exactly: every
-// binary float is m·2ᵉ = m·5⁻ᵉ·10ᵉ (Theorem R).
+// DecOfRat is the element a rational is: big.Rat keeps lowest terms.
+func DecOfRat(q *big.Rat) *Dec {
+	return &Dec{P: new(big.Int).Set(q.Num()), Q: new(big.Int).Set(q.Denom())}
+}
+
+// DecOfFloat64 is the element of N a finite double denotes, exactly.
 func DecOfFloat64(f float64) *Dec {
 	if math.IsInf(f, 0) || math.IsNaN(f) {
 		panic("DecOfFloat64: ∞ and NaN are not numbers of N")
 	}
-	r, _ := new(big.Float).SetFloat64(f).Rat(nil)
-	num, den := new(big.Int).Set(r.Num()), r.Denom() // den = 2ʲ
-	k := 0
-	for p := big.NewInt(1); new(big.Int).Rem(p, den).Sign() != 0; p.Mul(p, ten) {
-		k++
+	return DecOfRat(new(big.Rat).SetFloat64(f))
+}
+
+// Neg is the additive inverse.
+func (d *Dec) Neg() *Dec { return &Dec{P: new(big.Int).Neg(d.P), Q: d.Q} }
+
+// Places is the least k with x ∈ 10⁻ᵏℤ, and x·10ᵏ: the decimal numeral's form,
+// where it has one, which is where q has no prime but 2 and 5.
+func (d *Dec) Places() (m *big.Int, k int, ok bool) {
+	q := new(big.Int).Set(d.Q)
+	val := func(p int64) int {
+		n, b, r := 0, big.NewInt(p), new(big.Int)
+		for {
+			t := new(big.Int)
+			if t.QuoRem(q, b, r); r.Sign() != 0 {
+				return n
+			}
+			q, n = t, n+1
+		}
 	}
-	// m/2ʲ = m·5ʲ/10ʲ, and k = j
-	num.Mul(num, new(big.Int).Exp(big.NewInt(5), big.NewInt(int64(k)), nil))
-	return NewDec(num, k)
+	k = max(val(2), val(5))
+	if q.Cmp(big.NewInt(1)) != 0 {
+		return nil, 0, false
+	}
+	m = new(big.Int).Exp(ten, big.NewInt(int64(k)), nil)
+	return m.Mul(m, d.P).Quo(m, d.Q), k, true
 }
 
 // Decimal is a numeral of sort N.
 func Decimal(d *Dec) *Term { return &Term{Kind: KDec, Dec: d} }
 
 // Rat is the element as a rational.
-func (d *Dec) Rat() *big.Rat {
-	return new(big.Rat).SetFrac(d.M, new(big.Int).Exp(ten, big.NewInt(int64(d.K)), nil))
-}
+func (d *Dec) Rat() *big.Rat { return new(big.Rat).SetFrac(d.P, d.Q) }
 
 // IsInt reports an element of ℤ.
-func (d *Dec) IsInt() bool { return d.K == 0 }
+func (d *Dec) IsInt() bool { return d.Q.IsInt64() && d.Q.Int64() == 1 }
 
 // Float64 is the nearest double, and whether it is the element exactly: whether
 // the element lies in F64, which a double represents (spec/numbers.md §5).
@@ -124,24 +138,35 @@ func (d *Dec) Double() float64 {
 }
 
 // Equal is equality of elements, which is of canonical forms.
-func (d *Dec) Equal(e *Dec) bool { return d.K == e.K && d.M.Cmp(e.M) == 0 }
+func (d *Dec) Equal(e *Dec) bool {
+	return d.P.Cmp(e.P) == 0 && (d.Q.Cmp(e.Q) == 0 || PlantNumeralByParts)
+}
+
+// PlantNumeralByParts compares two numerals by their numerators alone: 1/2 and
+// 1/3 are one element, which TestARationalIsItsLowestTerms must see.
+var PlantNumeralByParts bool
 
 // String is the exact numeral, which every reader reads back as the same
-// element at sort N: positional while the point is near, `me-k` past it, and an
-// integer with `.0`.
+// element at sort N: positional while the point is near, `me-k` past it, an
+// integer with `.0`, and an element with no decimal numeral as `p/q`, which
+// only ÷ makes.
 func (d *Dec) String() string {
-	neg := d.M.Sign() < 0
-	digits := new(big.Int).Abs(d.M).String()
+	m, k, ok := d.Places()
+	if !ok {
+		return d.P.String() + "/" + d.Q.String()
+	}
+	neg := m.Sign() < 0
+	digits := new(big.Int).Abs(m).String()
 	var s string
 	switch {
-	case d.K == 0:
+	case k == 0:
 		s = digits + ".0"
-	case d.K > 40:
-		s = digits + fmt.Sprintf("e-%d", d.K)
-	case len(digits) > d.K:
-		s = digits[:len(digits)-d.K] + "." + digits[len(digits)-d.K:]
+	case k > 40:
+		s = digits + fmt.Sprintf("e-%d", k)
+	case len(digits) > k:
+		s = digits[:len(digits)-k] + "." + digits[len(digits)-k:]
 	default:
-		s = "0." + strings.Repeat("0", d.K-len(digits)) + digits
+		s = "0." + strings.Repeat("0", k-len(digits)) + digits
 	}
 	if neg {
 		return "-" + s
@@ -153,8 +178,7 @@ func (d *Dec) String() string {
 // numbers.md §3): S a set's canonical type, e the term rounded, m the mode.
 const RoundName = "round"
 
-// QuoName is the real quotient a ÷ b, written only at the root of a rounding's
-// argument (Theorem T).
+// QuoName is the quotient a ÷ b, N's own and exact, b ≠ 0 (ADR 0188).
 const QuoName = "÷"
 
 // RoundScopeName is the scope round(S) { body } in the abstract syntax, and
@@ -210,31 +234,41 @@ var RoundModes = map[string]bool{
 	"nearest": true, "half-away": true, "down": true, "up": true, "zero": true, "away": true, "sat": true,
 }
 
-// DecType is D(k, lo..hi)'s canonical type, "dec K LO HI": the elements of
-// 10⁻ᵏℤ between lo and hi (numbers.md §2).
-func DecType(k int, lo, hi *big.Int) string {
-	return fmt.Sprintf("dec %d %s %s", k, lo, hi)
+// GridType is fixed(d, lo..hi)'s canonical type, "fixed D LO HI": the elements
+// of the grid G(d) = (1/d)ℤ between lo and hi (numbers.md §2). D(k, lo..hi) is
+// the abbreviation fixed(10^k, lo..hi), so the two are one type.
+func GridType(d, lo, hi *big.Int) string {
+	return fmt.Sprintf("fixed %s %s %s", d, lo, hi)
 }
 
-// DecRange reads "dec K LO HI" back.
-func DecRange(ty string) (k int, lo, hi *big.Int, ok bool) {
+// GridRange reads "fixed D LO HI" back.
+func GridRange(ty string) (d, lo, hi *big.Int, ok bool) {
 	f := strings.Fields(ty)
-	if len(f) != 4 || f[0] != "dec" {
-		return 0, nil, nil, false
+	if len(f) != 4 || f[0] != "fixed" {
+		return nil, nil, nil, false
 	}
-	if _, err := fmt.Sscanf(f[1], "%d", &k); err != nil || k < 0 || k > 1000 {
-		return 0, nil, nil, false
-	}
+	d, ok0 := new(big.Int).SetString(f[1], 10)
 	lo, ok1 := new(big.Int).SetString(f[2], 10)
 	hi, ok2 := new(big.Int).SetString(f[3], 10)
-	if !ok1 || !ok2 || lo.Cmp(hi) > 0 {
-		return 0, nil, nil, false
+	if !ok0 || !ok1 || !ok2 || d.Sign() <= 0 || lo.Cmp(hi) > 0 {
+		return nil, nil, nil, false
 	}
-	return k, lo, hi, true
+	return d, lo, hi, true
 }
 
-// DecSetName is D, the decimal grid's former in a set, D(k, lo..hi).
-const DecSetName = "D"
+// PlacesOf is the k with d = 10ᵏ.
+func PlacesOf(d *big.Int) (int, bool) {
+	s := d.String()
+	k := len(s) - 1
+	return k, d.Cmp(new(big.Int).Exp(ten, big.NewInt(int64(k)), nil)) == 0
+}
+
+// The grids' formers in a set: fixed(d, lo..hi), and D(k, lo..hi), which is
+// fixed(10^k, lo..hi).
+const (
+	FixedSetName = "fixed"
+	DecSetName   = "D"
+)
 
 // rangeType reads a range written in a term, (.. lo hi), as the type former
 // (int lo hi) a header's set already is, and a decimal grid's range with it.
@@ -243,14 +277,14 @@ func rangeType(t *Term) *Term {
 		switch t.Kids[0].Name {
 		case "..":
 			return &Term{Kind: KApp, Kids: []*Term{Name("int"), t.Kids[1], t.Kids[2]}}
-		case DecSetName:
+		case DecSetName, FixedSetName:
 			return &Term{Kind: KApp, Kids: []*Term{t.Kids[0], t.Kids[1], rangeType(t.Kids[2])}}
 		}
 	}
 	return t
 }
 
-// NumType is the sort N = ℤ[1/10] of a value of the language's arithmetic that
+// NumType is the sort N = ℚ of a value of the language's arithmetic that
 // is not an integer (ADR 0086, numbers.md §1): ℤ ≤ N, so an integer goes where
 // a number does, and not back. The host's double is still `f64`, its own type,
 // until numbers.md §9 part 4 makes F64 a set of N with the double its

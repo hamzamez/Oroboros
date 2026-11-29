@@ -563,9 +563,8 @@ func (l *lowerer) value(t *core.Term, r *Region) []V {
 		}
 		return []V{l.one(r, s)}
 	}
-	if op.Name == core.QuoName {
-		l.fail("%s is the real quotient, which leaves N: it is written only at the root of a rounding, "+
-			"round(S, a ÷ b) (ADR 0086, Theorem T); a / b is the integer quotient", core.ShowTerm(t))
+	if op.Name == core.QuoName && len(args) == 2 {
+		return []V{l.one(r, Stmt{Op: OQuo, Args: []V{l.single(args[0], r), l.single(args[1], r)}, Src: l.named(t)})}
 	}
 	p, known := l.prim(op.Name)
 	if !known {

@@ -1,0 +1,1 @@
+export fn third(n ∈ 0..1000) { n ÷ 3 }

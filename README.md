@@ -103,7 +103,7 @@ rejected and why.
 |---|---|---|
 | **as fast as hand-written code** | seven benchmark programs against hand-written Go, JavaScript, Java, and C on Windows compiled by the same compiler | generated over hand-written: **1.001** on Go, **0.965** on JavaScript, **1.012** on Java, **0.978** on Windows (geometric means, 45 comparisons from 0.85× to 1.18×, each above 1.05× explained) ([gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md)) |
 | **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused where a word is required | **14,574 of 14,626** integer operations in the corpus proven; the rest are meant to be refused, or are proven where the test harness builds them |
-| **loops stop** | size-change termination | **1,936 of 2,239** loops proven; the rest read input or the file system, count through numbers past the word (a halving, a bit cleared), or shrink a range from both ends (binary search), in a way the check does not see |
+| **loops stop** | size-change termination | **1,939 of 2,239** loops proven; the rest read input or the file system, count through numbers past the word (a halving, a bit cleared), or shrink a range from both ends (binary search), in a way the check does not see |
 | **every platform agrees** | 91 test programs built and run on every platform that accepts them, each required to print the same, correct answer | 89 on all four (2026-11-22), every one on 32-bit Windows ([gauntlet/differential/](gauntlet/differential/)) |
 | **each rule is tested broken** | a fault is planted in every rule that decides what is legal, and its test must fail | listed with each result in [gauntlet/results/](gauntlet/results/) |
 | **nothing drifts by accident** | every emitted file, proof count and error message, on five platform targets, compared with a committed baseline | `go run ./cmd/check` |
@@ -157,8 +157,10 @@ each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
    **Next**: the operations a library takes from each platform, written as the platform's own checked
    declarations and not as copied text. On Go the files and the environment are done
    ([golibos](gauntlet/results/golibos-2026-11-28.md), [delta](gauntlet/results/delta-2026-11-28.md)); the JVM and JavaScript come after.
-   Decided, not yet built: **numbers in any base**, every number a fraction held exactly
-   ([ADR 0188](docs/decisions/0188-the-numeric-sort-is-the-field-q.md)).
+   **Numbers in any base** ([ADR 0188](docs/decisions/0188-the-numeric-sort-is-the-field-q.md)): every
+   number is a fraction held exactly, so 1 ÷ 3 is one third, **done** (2026-11-29,
+   [quotients](gauntlet/results/quotients-2026-11-29.md), [rational](gauntlet/results/rational-2026-11-29.md)):
+   a fraction over a known integer is held as one integer, any other as two.
    **The order of everything open** is set by two things (hamza, 2026-11-28): what is stated over what,
    and what a program needs first.
 1′. When the machine is quiet, since it is mostly measuring: one program's compile that holds 4.2 GB,

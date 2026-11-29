@@ -92,9 +92,13 @@ func ShowSet(ty string) string {
 		if len(f) == 3 {
 			return endpointJ(f[1]) + ".." + endpointJ(f[2])
 		}
-	case strings.HasPrefix(ty, "dec "):
-		if k, lo, hi, ok := DecRange(ty); ok {
-			return "D(" + itoa(k) + ", " + endpointJ(lo.String()) + ".." + endpointJ(hi.String()) + ")"
+	case strings.HasPrefix(ty, FixedSetName+" "):
+		if d, lo, hi, ok := GridRange(ty); ok {
+			former := FixedSetName + "(" + d.String() + ", "
+			if k, ten := PlacesOf(d); ten {
+				former = DecSetName + "(" + itoa(k) + ", "
+			}
+			return former + endpointJ(lo.String()) + ".." + endpointJ(hi.String()) + ")"
 		}
 	case strings.HasPrefix(ty, F64Name+" "):
 		if lo, hi, ok := F64Range(ty); ok {

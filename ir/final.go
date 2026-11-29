@@ -748,8 +748,11 @@ func eraseThe(f *Func) { eraseTheIf(f, func(*Stmt) bool { return true }) }
 
 // eraseTheKeeping is the rung's erasure: every `the` but a realized one in the
 // word (a proven power's, pow.go), which the decisions after it count where
-// the program's operation stood; the final one (eraseThe) removes it.
-func eraseTheKeeping(f *Func) { eraseTheIf(f, func(s *Stmt) bool { return !s.Realized }) }
+// the program's operation stood, and a word read back from the rung with its
+// proven fact (back); the final one (eraseThe) removes it.
+func eraseTheKeeping(f *Func) {
+	eraseTheIf(f, func(s *Stmt) bool { return !s.Realized && s.Name != backName })
+}
 
 func eraseTheIf(f *Func, drop func(*Stmt) bool) {
 	ren := map[V]V{}

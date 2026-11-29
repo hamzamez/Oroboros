@@ -813,7 +813,8 @@ func (g *bigs) bit(s *Stmt) {
 		t := g.fresh(core.BigType)
 		g.fs[t] = g.fs[v]
 		op.Res = []V{t}
-		g.stmts = append(g.stmts, op, Stmt{Op: OCall, Name: "big-word", Args: []V{t}, Res: []V{v}})
+		g.stmts = append(g.stmts, op)
+		g.back(t, v)
 		return
 	}
 	g.f.Types[v] = core.BigType
@@ -980,6 +981,32 @@ func useCounts(f *Func) map[V]int {
 	return n
 }
 
+// backName marks the ascription back writes, which the rung's erasure keeps.
+const backName = "back"
+
+// wordType is a proven interval inside int64 as a range's type, "" where it is not.
+func wordType(x iv) string {
+	if x.bot || !x.finite() || !x.lo.big().IsInt64() || !x.hi.big().IsInt64() {
+		return ""
+	}
+	return "int " + x.lo.big().String() + " " + x.hi.big().String()
+}
+
+// back is r : ℤ ⇀ S at v, the identity on S, with the FACT that placed it stated
+// on the word: proven before the rung was chosen, and lost by an analysis of the
+// call after it (the numeral's remainder is a library's function on windows).
+func (g *bigs) back(v, out V) {
+	ty := wordType(g.fs[v].v)
+	if ty == "" || PlantRungOpaque {
+		g.stmts = append(g.stmts, Stmt{Op: OCall, Name: "big-word", Args: []V{v}, Res: []V{out}})
+		return
+	}
+	w := g.fresh("int")
+	g.fs[w] = fact{v: g.fs[v].v}
+	g.stmts = append(g.stmts, Stmt{Op: OCall, Name: "big-word", Args: []V{v}, Res: []V{w}},
+		Stmt{Op: OThe, Name: backName, Type: ty, Args: []V{w}, Res: []V{out}})
+}
+
 // word is the obligation at a position declared in the word, answering the
 // value the position receives. A value of B reaches it only where its fact is
 // inside the signed word S (ADR 0079 item 4): there it is r(v), the retraction
@@ -996,7 +1023,7 @@ func (g *bigs) word(v V, where string) V {
 		if _, ok := g.tg.Prims["big-word"]; ok || !g.tg.HasBig() {
 			out := g.fresh("int")
 			g.fs[out] = fact{v: g.fs[v].v} // r is the identity on S
-			g.stmts = append(g.stmts, Stmt{Op: OCall, Name: "big-word", Args: []V{v}, Res: []V{out}})
+			g.back(v, out)
 			return out
 		}
 	}

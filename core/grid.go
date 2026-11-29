@@ -1,7 +1,6 @@
 package core
 
 import (
-	"fmt"
 	"math/big"
 )
 
@@ -177,30 +176,4 @@ func GridOfSet(ty string) (g Grid, lo, hi *big.Rat, ok bool) {
 		return GridZ, new(big.Rat).SetInt(l), new(big.Rat).SetInt(h), true
 	}
 	return Grid{}, nil, nil, false
-}
-
-// ratDec is a rational of N as its canonical form, an error when the
-// denominator has a prime other than 2 and 5.
-func ratDec(q *big.Rat) (*Dec, error) {
-	den := new(big.Int).Set(q.Denom())
-	k := 0
-	p := big.NewInt(1)
-	for new(big.Int).Rem(p, den).Sign() != 0 {
-		p.Mul(p, ten)
-		k++
-		if k > 2000 {
-			return nil, fmt.Errorf("%s is not an element of N", q.RatString())
-		}
-	}
-	m := new(big.Int).Mul(q.Num(), new(big.Int).Quo(p, den))
-	return NewDec(m, k), nil
-}
-
-// DecOfRat is a rational of N as an element, nil when it is not one.
-func DecOfRat(q *big.Rat) *Dec {
-	d, err := ratDec(q)
-	if err != nil {
-		return nil
-	}
-	return d
 }

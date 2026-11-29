@@ -125,7 +125,7 @@ func installContracts(env *core.Env, prog *core.Program, tg *Target) {
 			// and its numerator's interval (ir/require.go), and by nothing else.
 			if _, _, ok := core.IntRangeBig(p.Type); ok {
 				tys[i], ranged = p.Type, true
-			} else if _, _, _, ok := core.DecRange(p.Type); ok {
+			} else if _, _, _, ok := core.GridRange(p.Type); ok {
 				tys[i], ranged = p.Type, true
 			} else if _, _, ok := core.F64Range(p.Type); ok {
 				// and F64 ∩ [lo, hi], decided on the doubles' intervals
@@ -201,7 +201,7 @@ func sortClaim(ty string) bool {
 	if _, _, ok := core.IntRangeBig(ty); ok {
 		return false
 	}
-	if _, _, _, ok := core.DecRange(ty); ok {
+	if _, _, _, ok := core.GridRange(ty); ok {
 		return false
 	}
 	if _, _, ok := core.F64Range(ty); ok {

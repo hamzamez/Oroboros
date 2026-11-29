@@ -346,11 +346,11 @@ Chapter 9 (2026-11-16) found eight, none fixed, each avoided in the chapter:
     `c ∈ 0..10^9`, and `round(D(2, 0..100), 100 ÷ 3)`, are refused by the printers: *the target
     has no spelling for neg* (Go), *for (neg exact)* (windows). JavaScript and the JVM compile
     them. So the chapter's two `÷` programs on decimals, `split.oro` and `quotient.oro`, run on
-    JavaScript only, and the chapter says so. `÷` under a rounding onto `F64` is unaffected.
+    JavaScript only, and the chapter says so. `÷` under a rounding onto `F64` is unaffected. **Fixed** 2026-11-29 ([quotients-2026-11-29](../../gauntlet/results/quotients-2026-11-29.md)): the pass wrote a negation of its own, where the language's −x is 0 − x; a constant divisor's sign is decided when compiling.
 38. **JavaScript prints `--7` for a rounded quotient of a negative literal.**
     `round(Int, -7 ÷ 2, 'zero)`, or the same through a function called with `0 - 7`, emits
     `v = (--7);`, which is not JavaScript; `build` catches it only because it runs `node --check`.
-    The chapter divides positive literals.
+    The chapter divides positive literals. **Fixed** 2026-11-29, with item 37.
 39. **Three comparisons of one folded double do not verify.** `x = round(F64, 0.1)` followed by
     `x > 0.1`, `x < 0.1` and `x == 0.1` in one `main` is refused with *IR_P does not verify: W6: π
     … which its arm's guard %6 = false does not imply (Theorem E)*. Any one of the three alone

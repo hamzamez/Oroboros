@@ -225,7 +225,7 @@ expr` is an unchecked copy of either. Go's os cells are converted but one. In or
 ### Added 2026-11-28: numbers in any base
 
 hamza: "numbers in any base, I agree, put it in the list of primary documents". ADR 0188; its item 6 is
-the order, [spec/numbers.md](spec/numbers.md) rewritten first.
+the order, [spec/numbers.md](spec/numbers.md) rewritten first; the sort, ÷ and `fixed` done (2026-11-29, [quotients](../gauntlet/results/quotients-2026-11-29.md), [rational](../gauntlet/results/rational-2026-11-29.md)).
 
 ### Added 2026-11-28: the check and the compiler's time, for a quiet machine
 

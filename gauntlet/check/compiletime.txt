@@ -705,6 +705,10 @@ gauntlet/differential/cases/quotient-corner.oro go 109
 gauntlet/differential/cases/quotient-corner.oro js 46
 gauntlet/differential/cases/quotient-corner.oro java 46
 gauntlet/differential/cases/quotient-corner.oro windows 218
+gauntlet/differential/cases/quotients.oro go 234
+gauntlet/differential/cases/quotients.oro js 46
+gauntlet/differential/cases/quotients.oro java 62
+gauntlet/differential/cases/quotients.oro windows 171
 gauntlet/differential/cases/read-loop.oro go 109
 gauntlet/differential/cases/read-loop.oro js 46
 gauntlet/differential/cases/read-loop.oro java 31

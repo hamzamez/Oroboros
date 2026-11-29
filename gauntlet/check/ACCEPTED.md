@@ -5292,3 +5292,28 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/num/ledger.oro js`
 - emitted text changed — `examples/num/ledger.oro windows`
 - emitted text changed — `examples/pe/pe.oro go`
+
+## 2026-11-29 — on 776c053f, with uncommitted changes
+
+**Reason:** the sort Q (quotients-2026-11-29, rational-2026-11-29): numerals in lowest terms, the ledger's constants smaller on four targets; a word read back from the rung keeps its fact, stein and big-bits on Java and windows (measured 1.00x and 0.99x), three of stein's loops on JavaScript proven, 1,939 of 2,239; the differential case quotients new
+
+928 runs: 643 emitted, 285 refused; 14574 of 14626 integer operations bounded, 1939 of 2239 loops proven. compiler pass, differential pass, tooling pass.
+
+16 change(s):
+
+- emitted text changed — `examples/big/stein.oro java`
+- compiler output changed — `examples/big/stein.oro js`
+- emitted text changed — `examples/big/stein.oro windows`
+- emitted text changed — `examples/num/ledger.oro go`
+- emitted text changed — `examples/num/ledger.oro java`
+- emitted text changed — `examples/num/ledger.oro js`
+- emitted text changed — `examples/num/ledger.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-bits.oro java`
+- emitted text changed — `gauntlet/differential/cases/big-bits.oro windows`
+- compiler output changed — `gauntlet/differential/cases/big-bits.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-stein.oro java`
+- emitted text changed — `gauntlet/differential/cases/big-stein.oro windows`
+- new source — `gauntlet/differential/cases/quotients.oro go`
+- new source — `gauntlet/differential/cases/quotients.oro java`
+- new source — `gauntlet/differential/cases/quotients.oro js`
+- new source — `gauntlet/differential/cases/quotients.oro windows`

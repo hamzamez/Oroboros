@@ -1,0 +1,10 @@
+use io
+
+fn harmonic(n ∈ 0..1000) {
+    loop i = 1, s = 0.0 { i > n -> s; else -> again(i + 1, s + 1 ÷ i) }
+}
+
+export fn main() {
+    io.print_int(round(Int, harmonic(100) * 10^12))
+    io.print_int(round(Int, harmonic(4) * 12))
+}

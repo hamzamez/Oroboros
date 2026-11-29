@@ -119,15 +119,15 @@
    note: gen-run: 2 of 2 integer operations bounded; 2 of 7 loop(s) proven terminating
 == examples/big/stein.oro js emitted c0913f94c0b83f630d520ec7ceae3ba971b06f7727e00d4638e2931626b11a70
    note: gen-main: 30 operation(s) in arbitrary precision
-   note: gen-main: 6 of 6 integer operations bounded; 8 of 21 loop(s) proven terminating
+   note: gen-main: 6 of 6 integer operations bounded; 11 of 21 loop(s) proven terminating
    note: gen-run: 10 operation(s) in arbitrary precision
    note: gen-run: 2 of 2 integer operations bounded; 2 of 7 loop(s) proven terminating
-== examples/big/stein.oro java emitted ed7a38cc24242c45e5e58af099d1994897b96dd38655f585c6994e8dd34af341
+== examples/big/stein.oro java emitted 2a278815123047a6863cd2409cb41dab6e6a813f7d74f1ed7f3a207b036adf5e
    note: gen-main: 30 operation(s) in arbitrary precision
    note: gen-main: 6 of 6 integer operations bounded; 6 of 21 loop(s) proven terminating
    note: gen-run: 10 operation(s) in arbitrary precision
    note: gen-run: 2 of 2 integer operations bounded; 2 of 7 loop(s) proven terminating
-== examples/big/stein.oro windows emitted 2b2ff653deb160bbfdaf9fa74e84fd15b6e73b77392c2e2f821057ba9259f218
+== examples/big/stein.oro windows emitted 4d6a899363239fec15c423b637d19c5df9bae687f3663fccd53dc1549dfea20b
    note: gcd is inlined: gcd: argument 1 of odd is held in arbitrary precision, which is WIDER than the word of target windows, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615], so on this target it is not an `int` — it is a rung above the host's word (ADR 0026, docs/unbounded-rung.md).
    note: every definition inlined: kept, gen-main: gcd requires 0 <= fib(300) && 0 <= fib(200) at a call, which does not follow
    note: gen-main: 108 operation(s) in arbitrary precision
@@ -1164,13 +1164,13 @@
    note: 2 definition(s) kept as functions, 0 inlined by their contracts
    note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: win/print.print-int (kept): 9 of 9 integer operations bounded; 5 of 5 loop(s) proven terminating
-== examples/num/ledger.oro go emitted 5b125cedde0e41d217e00e4372be6ef00e5cbfae9dcec321bbb8ebac0dfddeba
+== examples/num/ledger.oro go emitted 2c8a7827ca65efd99f090c3865ea396e8214db2accd57afcc05a171cf8742094
    note: gen-main: 268 of 268 integer operations bounded; 7 of 7 loop(s) proven terminating
-== examples/num/ledger.oro js emitted 66f0ee74aa8fff7a49b3f72c3004a967cd19598f951e524ed77be125c95a5837
+== examples/num/ledger.oro js emitted d80274a621556969798bba69358e20bc062df79d67ca2ea06055e4a4b9bea08a
    note: gen-main: 268 of 268 integer operations bounded; 7 of 7 loop(s) proven terminating
-== examples/num/ledger.oro java emitted bb1aed3254245c4712fdf1ecaeeacfba9c1f27f7a69812b29747a1b1c44a4f2a
+== examples/num/ledger.oro java emitted 9cf277938fdff9222ab1ed7e5dec75e7dee5a71606a1bd6eec9a52ca4458cfb9
    note: gen-main: 268 of 268 integer operations bounded; 7 of 7 loop(s) proven terminating
-== examples/num/ledger.oro windows emitted 9a3ef7ed005a48f6067c050a7c770e6d2638ddbdfc4c166ecab6f216928f73ef
+== examples/num/ledger.oro windows emitted f3f1ed9ac85e00645f353ceea62d953c25ea48ca2487261f96a96324cf06fd4d
    note: os/host.argv is inlined: os/host.argv: 14 of 34 integer operation(s) cannot be proven to stay inside the word of target windows, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
    note: num.decimal is inlined: num.decimal: num.digits's parameter n, declared in 0..2^63-1, requires a / p <= 9223372036854775807 at a call, which does not follow
    note: gen-main: 250 of 250 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -1463,10 +1463,10 @@
 == gauntlet/differential/cases/big-bits.oro go emitted 9d46d0674e2eafef9fba0d43cc0fd596997ebe794c6e151c90d5785848b3eeb0
 == gauntlet/differential/cases/big-bits.oro js emitted 48c993c77f31b49d8dc2bb2a1694f729e4ac2902168e2fc01c4c6826d3b8b6a8
    note: gen-calc: 2 operation(s) in arbitrary precision
-== gauntlet/differential/cases/big-bits.oro java emitted 50d2820555a79c0adaf88103dcea9d56065ab216983643de5c191465c1237673
-== gauntlet/differential/cases/big-bits.oro windows emitted 4b5aa317f53de377684fb0c3f19af0d8acc889302e125670a71dba797e7c5f25
+== gauntlet/differential/cases/big-bits.oro java emitted d20965a7dd2652b4f0803c8c5cb81497a51b83c8f9d20762759df15c5196fa8f
+== gauntlet/differential/cases/big-bits.oro windows emitted d2fa993527aa9824d641c8712a5a5a038937ff5ad52ec0a4d60f5b4817dcc069
    note: gen-calc: 39 operation(s) in arbitrary precision
-   note: gen-calc: 120 operation(s) or conversion(s) in the unsigned word
+   note: gen-calc: 90 operation(s) or conversion(s) in the unsigned word
    note: gen-calc: 81 of 81 integer operations bounded; 8 of 8 loop(s) proven terminating
 == gauntlet/differential/cases/big-divmod.oro go emitted 726de74eeec5b2e878030a5d63a07ffddf3e77508c6e3662f54b4c0ec41f2416
    note: gen-run: 5 operation(s) in arbitrary precision
@@ -1566,10 +1566,10 @@
 == gauntlet/differential/cases/big-stein.oro js emitted 48a01cbb6f32c18d1ec876ff26e9c1a2f7b0918cbd3d74b8687533e9fe447d08
    note: gen-calc: 70 operation(s) in arbitrary precision
    note: gen-calc: 14 of 14 integer operations bounded; 14 of 49 loop(s) proven terminating
-== gauntlet/differential/cases/big-stein.oro java emitted c2dea44f0d0e35648f0babca64a90bf7bdecb357804a8b2822cf4509655acf92
+== gauntlet/differential/cases/big-stein.oro java emitted 9f1f766ef904cbc71ff54bebd09deaa8bda79b1c31f1e24ba578264038dd4650
    note: gen-calc: 70 operation(s) in arbitrary precision
    note: gen-calc: 14 of 14 integer operations bounded; 14 of 49 loop(s) proven terminating
-== gauntlet/differential/cases/big-stein.oro windows emitted 6711a337411d7cd484c582b8d85eec566d5ff81e43ba17041cf89d8320417fd9
+== gauntlet/differential/cases/big-stein.oro windows emitted 64637811edc1de68b0759a007dedbbbd3ba0b9684c64a23e868a07f8ff7387a9
    note: gcd is inlined: gcd: argument 1 of odd is held in arbitrary precision, which is WIDER than the word of target windows, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615], so on this target it is not an `int` — it is a rung above the host's word (ADR 0026, docs/unbounded-rung.md).
    note: every definition inlined: kept, gen-calc: gcd requires 0 <= fib(300) && 0 <= fib(200) at a call, which does not follow
    note: gen-calc: 245 operation(s) in arbitrary precision
@@ -1917,6 +1917,10 @@
    note: gen-run: 1 division(s) became a shift or a mask
 == gauntlet/differential/cases/quotient-corner.oro windows emitted bee91ebb407d4a96e7d435c188164a1138872a67cfe60dc8151da3b47c138403
    note: gen-run: 4 of 4 integer operations bounded; 2 of 2 loop(s) proven terminating
+== gauntlet/differential/cases/quotients.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
+== gauntlet/differential/cases/quotients.oro js emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
+== gauntlet/differential/cases/quotients.oro java emitted 1cb0ee9729eb355b122af38c7524efae253cbeb45775764f383508dda803770d
+== gauntlet/differential/cases/quotients.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == gauntlet/differential/cases/read-loop.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == gauntlet/differential/cases/read-loop.oro js emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/read-loop.oro java emitted 2c615804f5a7f837419d164183a56ccc495300334ce2c96776998db46f9e8217

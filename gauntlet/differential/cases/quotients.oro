@@ -1,0 +1,13 @@
+// A QUOTIENT IS A NUMBER, ON EVERY TARGET (ADR 0188, numbers.md §5, §6.1). Each run
+// adds two integers an exact quotient makes: n ÷ 3 + n ÷ 4 − n ÷ 6 = 5n/12, twelve
+// times, and n ÷ d for d = 1 + n mod 7, d in 1..7, 420 times. 420 = lcm(1..7), so
+// nothing rounds: round(Int, …) is the identity on both, and any rounding before it
+// gives another integer.
+// opaque
+// inputs: 1 2 5 10 33 100
+// expect: 215 290 375 1100 2475 14500
+fn run(n ∈ 0..1000) {
+    d = 1 + n % 7
+    a = round(Int, (n ÷ 3 + n ÷ 4 - n ÷ 6) * 12)
+    a + round(Int, (n ÷ d) * 420)
+}

@@ -6,8 +6,34 @@ import (
 	"testing"
 )
 
-// THE CANONICAL FORM (num.go): one (m, k) per element, k least, read back
-// exactly by every reader.
+// A RATIONAL IS ITS LOWEST TERMS (num.go): 2/6 is 1/3, its text read back, and
+// two elements are equal where both terms are. Planted: the numerators alone
+// compared, and 1/2 is 1/3.
+func TestARationalIsItsLowestTerms(t *testing.T) {
+	half, third := DecOfRat(big.NewRat(1, 2)), DecOfRat(big.NewRat(-2, -6))
+	if third.String() != "1/3" || half.String() != "0.5" {
+		t.Errorf("1/3 and 1/2 are spelled %s and %s", third, half)
+	}
+	if back, err := ParseNum("1/3"); err != nil || !back.Equal(third) {
+		t.Errorf("1/3 reads back as %v, %v", back, err)
+	}
+	if half.Equal(third) {
+		t.Error("1/2 is 1/3")
+	}
+	PlantNumeralByParts = true
+	defer func() { PlantNumeralByParts = false }()
+	if !half.Equal(third) {
+		t.Error("planted: by their numerators 1/2 and 1/3 should be one, so the test can fail")
+	}
+	for _, bad := range []string{"1/0", "/3", "1/", "1/-3", "1.5/2"} {
+		if _, err := ParseNum(bad); err == nil {
+			t.Errorf("%q read as a numeral", bad)
+		}
+	}
+}
+
+// THE CANONICAL FORM (num.go): one decimal (m, k) per element that has one, k
+// least, read back exactly by every reader.
 func TestNumeralCanonical(t *testing.T) {
 	cases := []struct {
 		in, out string
@@ -34,8 +60,8 @@ func TestNumeralCanonical(t *testing.T) {
 			t.Errorf("%s printed %s, want %s", c.in, d.String(), c.out)
 		}
 		if c.m != 0 || c.out == "0.0" {
-			if d.M.Cmp(big.NewInt(c.m)) != 0 || d.K != c.k {
-				t.Errorf("%s is (%s, %d), want (%d, %d)", c.in, d.M, d.K, c.m, c.k)
+			if m, k, ok := d.Places(); !ok || m.Cmp(big.NewInt(c.m)) != 0 || k != c.k {
+				t.Errorf("%s is (%s, %d), want (%d, %d)", c.in, m, k, c.m, c.k)
 			}
 		}
 		back, err := ParseNum(d.String())

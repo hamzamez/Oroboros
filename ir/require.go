@@ -139,20 +139,19 @@ func decideMarks(tg *emit.Target, sig *core.Sig, t *core.Term) (map[*core.Term]*
 		if !known {
 			continue
 		}
-		// x ∈ D(k, lo..hi) (ADR 0086): each value it became has a scale at most
-		// k, so x·10ᵏ is an integer, and a numerator inside the grid's ends at
-		// its own scale. Unproven, the mark stays, and nothing else decides one.
-		if k, lo, hi, isDec := core.DecRange(m.Kids[3].Str); isDec {
+		// x ∈ fixed(d, lo..hi) (ADR 0188): each value it became has a denominator
+		// that divides d, so x·d is an integer, and a numerator inside the grid's
+		// ends at its own. Unproven, the mark stays, and nothing else decides one.
+		if d, lo, hi, isDec := core.GridRange(m.Kids[3].Str); isDec {
 			proven := true
 			for _, v := range vs {
-				kv := 0
-				if nums != nil {
-					kv = nums.scale[v]
+				p := bigOne
+				if nums != nil && nums.den[v] != nil {
+					p = nums.den[v]
 				}
-				p := pow10(kv)
 				l, okl := fromBig(new(big.Int).Mul(lo, p))
 				h, okh := fromBig(new(big.Int).Mul(hi, p))
-				if kv > k || !okl || !okh || !fs[v].v.within(l, h) {
+				if !divides(p, d) || !okl || !okh || !fs[v].v.within(l, h) {
 					proven = false
 				}
 			}

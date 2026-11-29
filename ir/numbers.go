@@ -9,23 +9,25 @@ import (
 	"oroboros/emit"
 )
 
-// THE NUMBERS OF N = ℤ[1/10] AS SCALED WORDS (ADR 0086, numbers.md §5–§6.1).
+// THE NUMBERS OF N = ℚ AS SCALED WORDS (ADR 0086, 0188, numbers.md §5–§6.1).
 //
-// N is filtered by the modules Nₖ = 10⁻ᵏℤ, with Nₐ + N_b ⊆ N_max(a,b) and
-// Nₐ·N_b ⊆ N_(a+b). So each value of sort N is given a static SCALE k, an upper
-// bound on its least, by the least fixed point of those two laws over the
-// function (a loop's variable joins its entries and its continues, by max).
-// The value x is then held as its NUMERATOR m = x·10ᵏ, an integer: the
-// abstraction function d(m) = m·10⁻ᵏ of ADR 0083, one representation per value.
+// N is the directed union of the grids G(d) = (1/d)ℤ, with G(d) + G(e) =
+// G(lcm(d, e)) and G(d)·G(e) ⊆ G(de). So each value of sort N is given a static
+// DENOMINATOR s, a multiple of its least, by the least fixed point of those laws
+// over the function in the divisibility lattice (a loop's variable joins its
+// entries and its continues, by lcm). The value x is then held as its NUMERATOR
+// m = x·s, an integer: the abstraction function d(m) = m/s of ADR 0083, one
+// representation per value.
 //
 // Every operation of N is then a law of arithmetic under d, and is rewritten
 // into the integer operations on numerators that compute it:
 //
-//	a ± b at scale k:  m_a·10^(k−kₐ) ± m_b·10^(k−k_b)
-//	a · b:             m_a·m_b, at kₐ + k_b
-//	a < b, a = b:      the numerators aligned to one scale, compared
-//	round(G ∩ [lo,hi], a, μ) onto 10⁻ʲℤ:  r_ℤ,μ(m_a ÷ 10^(kₐ−j)), at scale j
-//	round(…, a ÷ b, μ):  r_ℤ,μ(m_a·10^(k_b+j−kₐ) ÷ m_b), the power on the side it is positive
+//	a ± b at s:        m_a·(s/sₐ) ± m_b·(s/s_b), s a common multiple
+//	a · b:             m_a·m_b, at sₐ·s_b
+//	a ÷ (p/q):         m_a·q·sgn(p), at sₐ·|p|, the divisor a constant
+//	a < b, a = b:      the numerators aligned to lcm(sₐ, s_b), compared
+//	round(G(d) ∩ [lo,hi], a, μ):  r_ℤ,μ(m_a·d ÷ sₐ), at d
+//	round(…, a ÷ b, μ):  r_ℤ,μ(m_a·s_b·d ÷ m_b·sₐ), the constants' common factor taken out
 //
 // and r_ℤ,μ(u ÷ v), integer division with a mode, from the Euclidean remainder
 // r = u mod v ∈ [0, v) and the floor f = (u − r)/v, for v > 0 (a divisor of
@@ -44,8 +46,9 @@ import (
 // function's intervals before returning: each rounding's result inside its
 // set's ends, a ÷'s divisor not zero, an ascription's value inside its grid.
 //
-// Not built here (numbers.md §9): a value of N held as a double (part 4), an N
-// value at a host call, in a table, or in a map, and a scale past maxScale.
+// Not built here (numbers.md §9, §10): a quotient by a value that is no constant,
+// nor of a small finite set, outside a rounding (the rational of any size), an N value at a host call, in a
+// table, or in a map, and a denominator past maxDen.
 func SelectNumbers(tg *emit.Target, f *Func) (bool, error) {
 	_, changed, err := selectNumbers(tg, f)
 	if changed && err == nil {
@@ -103,7 +106,7 @@ func unscope(f *Func) {
 
 // selectScaled is the scaled word's part of selectNumbersFor.
 func selectScaled(tg *emit.Target, f *Func, decide bool) (*numbers, bool, error) {
-	n := &numbers{tg: tg, f: f, scale: map[V]int{}, konstOf: map[V]int64{}}
+	n := &numbers{tg: tg, f: f, den: map[V]*big.Int{}, inf: map[V]bool{}, dn: map[V]V{}, konstOf: map[V]int64{}}
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			if s := &r.Stmts[i]; s.Op == OConst && s.Lit.Kind == core.KInt && len(s.Res) == 1 && !n.isNum(s.Res[0]) {
@@ -113,6 +116,10 @@ func selectScaled(tg *emit.Target, f *Func, decide bool) (*numbers, bool, error)
 	})
 	if !n.any() {
 		return nil, false, nil
+	}
+	n.quotients()
+	if n.err != nil {
+		return nil, false, n.err
 	}
 	if err := n.scales(); err != nil {
 		return nil, false, err
@@ -127,22 +134,29 @@ func selectScaled(tg *emit.Target, f *Func, decide bool) (*numbers, bool, error)
 	return n, true, n.decide()
 }
 
-// maxScale bounds a scale: 10³⁰ is past every word, so a value of a larger
-// scale has no numerator a target holds, and a scale growing around a loop
-// (x ← x·0.5) reaches it and is refused.
-const maxScale = 30
+// maxDenBits bounds a static denominator: past 10³⁰, as one growing around a
+// loop (x ← x·0.5) goes, a value is a rational of any size (numbers.md §6.4).
+const maxDenBits = 100
 
 type numbers struct {
-	tg    *emit.Target
-	f     *Func
-	scale map[V]int
+	tg  *emit.Target
+	f   *Func
+	den map[V]*big.Int
+	// inf is the values whose denominator the facts do not bound, and dn each
+	// one's denominator, a value beside its numerator (numbers.md §6.4).
+	inf map[V]bool
+	dn  map[V]V
 	// konstOf is each constant's numerator, as the rewrite has made it, at the
 	// value's own scale: an integer constant's is itself.
 	konstOf map[V]int64
+	in      map[V]iv       // and the set, proven on the rewritten function
+	over    map[V]*big.Int // a quotient by a value of a finite set: the set's lcm
+	lit     map[V]*big.Rat // each constant's exact value, before the rewrite
 	// obligations this pass decides, each on a rewritten value
-	within  []bound
-	nonzero []nonzero
-	err     error
+	within   []bound
+	divisors []bound // decided last, the roundings' sets facts by then
+	nonzero  []nonzero
+	err      error
 }
 
 type bound struct {
@@ -157,6 +171,14 @@ type bound struct {
 	mode string
 }
 
+// PlantQuotientSign loses the sign of a constant divisor's numerator
+// (TestAQuotientIsExact).
+var PlantQuotientSign bool
+
+// PlantProductByLcm gives a product the lcm of its operands' denominators
+// (TestAQuotientIsExact).
+var PlantProductByLcm bool
+
 type nonzero struct {
 	v    V
 	what string
@@ -164,7 +186,7 @@ type nonzero struct {
 
 func (n *numbers) isNum(v V) bool { return n.f.Types[v] == core.NumType || decType(n.f.Types[v]) }
 
-func decType(ty string) bool { _, _, _, ok := core.DecRange(ty); return ok }
+func decType(ty string) bool { _, _, _, ok := core.GridRange(ty); return ok }
 
 func (n *numbers) any() bool {
 	found := false
@@ -195,52 +217,249 @@ func (n *numbers) fail(format string, args ...any) {
 	}
 }
 
-// sc is a value's scale: an integer's is 0.
-func (n *numbers) sc(v V) int {
-	if !n.isNum(v) {
-		return 0
+var bigOne = big.NewInt(1)
+
+// sc is a value's denominator: an integer's is 1.
+func (n *numbers) sc(v V) *big.Int {
+	if d := n.den[v]; d != nil && n.isNum(v) {
+		return d
 	}
-	return n.scale[v]
+	return bigOne
 }
 
-// raise joins k into v's scale, reporting a change.
-func (n *numbers) raise(v V, k int) bool {
-	if !n.isNum(v) || k <= n.scale[v] {
+func divides(d, e *big.Int) bool { return new(big.Int).Rem(e, d).Sign() == 0 }
+
+// lcm is the join of the divisibility lattice.
+func lcm(d, e *big.Int) *big.Int {
+	if PlantLcmAsMax {
+		if d.Cmp(e) > 0 {
+			return d
+		}
+		return e
+	}
+	if divides(e, d) {
+		return d
+	}
+	g := new(big.Int).GCD(nil, nil, d, e)
+	return g.Mul(g.Quo(d, g), e)
+}
+
+// PlantLcmAsMax joins two denominators by the greater, as powers of ten are:
+// 1/2 + 1/3 at 3 (TestAQuotientIsExact).
+var PlantLcmAsMax bool
+
+// unbound puts v at the top of the divisibility lattice, reporting a change: a
+// rational of any size, two integers.
+func (n *numbers) unbound(v V) bool {
+	if !n.isNum(v) || n.inf[v] {
 		return false
 	}
-	if k > maxScale {
-		n.fail("%s: a number's scale grows past 10⁻%d, where no word holds its numerator: a value "+
-			"multiplied by a fraction around a loop has no fixed grid; round it each time (ADR 0086, numbers.md §5)",
-			n.f.Name, maxScale)
-		return false
-	}
-	n.scale[v] = k
+	n.inf[v] = true
 	return true
 }
 
-// gridOf is a rounding's or an ascription's target grid: its scale j, and its
-// ends as numerators at that scale (nil for an unbounded `int`).
-func gridOf(ty string) (j int, lo, hi *big.Int, ok bool) {
-	if k, l, h, isDec := core.DecRange(ty); isDec {
-		p := pow10(k)
-		return k, new(big.Int).Mul(l, p), new(big.Int).Mul(h, p), true
+// join raises v to w's denominator.
+func (n *numbers) join(v, w V) bool {
+	if n.inf[w] {
+		return n.unbound(v)
 	}
-	if l, h, isRange := core.IntRangeBig(ty); isRange {
-		return 0, l, h, true
-	}
-	if ty == "int" {
-		return 0, nil, nil, true
-	}
-	return 0, nil, nil, false
+	return n.raise(v, n.sc(w))
 }
 
-func pow10(k int) *big.Int { return new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(k)), nil) }
+// raise joins d into v's denominator, reporting a change.
+func (n *numbers) raise(v V, d *big.Int) bool {
+	if !n.isNum(v) || n.inf[v] || divides(d, n.sc(v)) && n.den[v] != nil {
+		return false
+	}
+	j := lcm(n.sc(v), d)
+	if j.BitLen() > maxDenBits {
+		return n.unbound(v)
+	}
+	if n.den[v] != nil && n.den[v].Cmp(j) == 0 {
+		return false
+	}
+	changed := n.sc(v).Cmp(j) != 0
+	n.den[v] = j
+	return changed
+}
+
+// gridOf is a rounding's or an ascription's target grid: its denominator d, and
+// its ends as numerators there (nil for an unbounded `int`).
+func gridOf(ty string) (d, lo, hi *big.Int, ok bool) {
+	if d, l, h, isDec := core.GridRange(ty); isDec {
+		return d, new(big.Int).Mul(l, d), new(big.Int).Mul(h, d), true
+	}
+	if l, h, isRange := core.IntRangeBig(ty); isRange {
+		return bigOne, l, h, true
+	}
+	if ty == "int" {
+		return bigOne, nil, nil, true
+	}
+	return nil, nil, nil, false
+}
+
+// divisor is a constant's exact value, a numeral's or an integer's.
+func (n *numbers) divisor(v V) (*big.Rat, bool) {
+	q, ok := n.lit[v]
+	return q, ok
+}
+
+// quotients prepares ÷ (ADR 0188): the constants' values are collected, N's
+// operations on constants are folded exactly (numbers.md §4), and a rounding of
+// a quotient nothing else reads is the rounding of its two operands, the
+// expansion that needs no grid for the quotient.
+func (n *numbers) quotients() {
+	n.lit = map[V]*big.Rat{}
+	def, uses := map[V]*Stmt{}, map[V]int{}
+	n.f.Walk(func(r *Region) {
+		for _, pi := range r.Pis {
+			uses[pi.Of] += 2 // a π reads it as a value
+			if pi.Other >= 0 {
+				uses[pi.Other] += 2
+			}
+		}
+		for _, a := range r.Args {
+			uses[a]++
+		}
+		if r.T == TBranch {
+			uses[r.Cond]++
+		}
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			for _, a := range s.Args {
+				uses[a]++
+			}
+			if len(s.Res) != 1 {
+				continue
+			}
+			def[s.Res[0]] = s
+			if s.Op == OConst {
+				switch s.Lit.Kind {
+				case core.KInt:
+					n.lit[s.Res[0]] = new(big.Rat).SetInt64(s.Lit.Int)
+				case core.KDec:
+					n.lit[s.Res[0]] = s.Lit.Dec.Rat()
+				}
+			}
+		}
+	})
+	// A CLOSED TERM OF N's operations is a constant (ADR 0009, 0156): its value
+	// is the field's, read through the statements that make it.
+	var value func(v V) (*big.Rat, bool)
+	value = func(v V) (*big.Rat, bool) {
+		if q, ok := n.lit[v]; ok {
+			return q, true
+		}
+		s := def[v]
+		if s == nil || !numberOp(s) && s.Op != OQuo {
+			return nil, false
+		}
+		var qs []*big.Rat
+		for _, a := range s.Args {
+			q, ok := value(a)
+			if !ok {
+				return nil, false
+			}
+			qs = append(qs, q)
+		}
+		z := new(big.Rat)
+		switch s.Op {
+		case OAdd:
+			z.Add(qs[0], qs[1])
+		case OSub:
+			z.Sub(qs[0], qs[1])
+		case OMul:
+			z.Mul(qs[0], qs[1])
+		case ONeg:
+			z.Neg(qs[0])
+		default:
+			if qs[1].Sign() == 0 {
+				return nil, false
+			}
+			z.Quo(qs[0], qs[1])
+		}
+		n.lit[v] = z
+		return z, true
+	}
+	n.f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if s.Op != OQuo || n.err != nil {
+				continue
+			}
+			b, isConst := value(s.Args[1])
+			switch {
+			case isConst && b.Sign() == 0:
+				n.fail("%s: %s divides by 0 (ADR 0188, numbers.md §3)", n.f.Name, core.ShowTerm(provenance(s)))
+			case isConst:
+				if a, both := value(s.Args[0]); both {
+					q := new(big.Rat).Quo(a, b)
+					n.lit[s.Res[0]] = q
+					*s = Stmt{Op: OConst, Lit: core.Decimal(core.DecOfRat(q)), Res: s.Res, Src: s.Src, Of: s.Of}
+				}
+			}
+		}
+	})
+	var facts []fact
+	n.over, n.in = map[V]*big.Int{}, map[V]iv{}
+	gone := map[V]bool{}
+	n.f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if s.Op != ORound || len(s.Args) != 1 {
+				continue
+			}
+			if q := def[s.Args[0]]; q != nil && q.Op == OQuo && uses[s.Args[0]] == 1 {
+				gone[q.Res[0]] = true
+				s.Args = append([]V(nil), q.Args...)
+			}
+		}
+	})
+	if len(gone) > 0 {
+		n.f.Walk(func(r *Region) {
+			kept := r.Stmts[:0]
+			for _, s := range r.Stmts {
+				if s.Op == OQuo && gone[s.Res[0]] {
+					continue
+				}
+				kept = append(kept, s)
+			}
+			r.Stmts = kept
+		})
+	}
+	n.f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if s.Op != OQuo || n.err != nil {
+				continue
+			}
+			if _, isConst := n.lit[s.Args[1]]; isConst {
+				continue
+			}
+			// A DIVISOR OF A FINITE SET (numbers.md §5): an integer proven in
+			// [lo, hi] without 0, every one of which divides L = lcm(lo..hi), so
+			// a ÷ b = a·(L / b) ÷ L exactly, the integer division exact. The set is
+			// a candidate here, where the analysis reads numbers it does not hold,
+			// and is PROVEN on the rewritten function (decide).
+			if b := s.Args[1]; !n.isNum(b) {
+				if facts == nil {
+					facts = analyse(n.tg, n.f)
+				}
+				if l, ok := lcmOf(facts[b].v); ok {
+					n.over[s.Res[0]], n.in[s.Res[0]] = l, facts[b].v
+					continue
+				}
+			}
+			n.unbound(s.Res[0]) // the denominator is data
+		}
+	})
+}
 
 // scales is the least fixed point of the filtration's laws.
 func (n *numbers) scales() error {
 	for _, p := range n.f.Params {
-		if k, _, _, ok := core.DecRange(n.f.Types[p]); ok {
-			n.scale[p] = k
+		if d, _, _, ok := core.GridRange(n.f.Types[p]); ok {
+			n.den[p] = d
 		} else if n.f.Types[p] == core.NumType {
 			return fmt.Errorf("%s: a parameter of sort N names no grid, so no numerator holds it: "+
 				"declare it in D(k, lo..hi) (ADR 0086, numbers.md §2)", n.f.Name)
@@ -250,7 +469,7 @@ func (n *numbers) scales() error {
 		changed := false
 		n.f.Walk(func(r *Region) {
 			for _, pi := range r.Pis {
-				changed = n.raise(pi.V, n.sc(pi.Of)) || changed
+				changed = n.join(pi.V, pi.Of) || changed
 			}
 			for i := range r.Stmts {
 				changed = n.step(&r.Stmts[i]) || changed
@@ -262,18 +481,30 @@ func (n *numbers) scales() error {
 		if !changed {
 			break
 		}
-		if iter > 4*maxScale+8 {
+		if iter > 4*maxDenBits+8 {
 			return fmt.Errorf("%s: the scales did not settle", n.f.Name)
 		}
 	}
 	// THE DECLARED RESULT'S GRID is where every exit goes.
 	for j, ty := range n.f.Results {
-		if k, _, _, ok := core.DecRange(ty); ok {
+		if ty == core.NumType && !PlantNumberReturned {
+			return fmt.Errorf("%s: a result of sort N names no grid, so no numerator a caller reads holds it: "+
+				"declare it in D(k, lo..hi) or fixed(d, lo..hi) (ADR 0188, numbers.md §2)", n.f.Name)
+		}
+		if decType(ty) {
 			for _, y := range exitsOf(n.f.Body, TYield) {
-				if j < len(y) && n.sc(y[j]) > k {
-					return fmt.Errorf("%s: the result is declared in %s, and its value's scale is 10⁻%d: "+
-						"a finer number is not in a coarser grid; round it there (ADR 0086)",
-						n.f.Name, core.ShowSet(ty), n.sc(y[j]))
+				if j < len(y) && n.inf[y[j]] {
+					return fmt.Errorf("%s: the result is declared in %s, and its value's denominator is data: "+
+						"no grid is proven to hold it; round it there (ADR 0188)", n.f.Name, core.ShowSet(ty))
+				}
+			}
+		}
+		if d, _, _, ok := core.GridRange(ty); ok {
+			for _, y := range exitsOf(n.f.Body, TYield) {
+				if j < len(y) && !divides(n.sc(y[j]), d) {
+					return fmt.Errorf("%s: the result is declared in %s, and its value's grid is %s: "+
+						"a number off a grid is not in it; round it there (ADR 0188)",
+						n.f.Name, core.ShowSet(ty), showDen(n.sc(y[j])))
 				}
 			}
 		}
@@ -281,10 +512,60 @@ func (n *numbers) scales() error {
 	return nil
 }
 
+// PlantNumberReturned lets an entry point return a number on no declared grid,
+// its numerator alone, which is another number (TestANumberIsReturnedOnItsGrid).
+var PlantNumberReturned bool
+
+// PlantPairUnsigned leaves a quotient's denominator as it comes, negative where
+// the divisor is, and PlantPairUncrossed compares two rationals by their
+// numerators (TestARationalOfAnySize).
+var PlantPairUnsigned, PlantPairUncrossed bool
+
+// showDen is a grid, as a reader of decimals names it where it is one.
+func showDen(d *big.Int) string {
+	if k, ten := core.PlacesOf(d); ten {
+		return fmt.Sprintf("10⁻%dℤ", k)
+	}
+	return fmt.Sprintf("(1/%s)ℤ", d)
+}
+
+// maxDivisors bounds a divisor's set: lcm(1..64) is past 10²⁷ and the word.
+const maxDivisors = 64
+
+// lcmOf is the least common multiple of a finite set of integers without 0, its
+// least upper bound in the divisibility order.
+func lcmOf(x iv) (*big.Int, bool) {
+	if x.bot || !x.finite() || x.lo.sign() <= 0 && x.hi.sign() >= 0 {
+		return nil, false
+	}
+	lo, hi := x.lo.big(), x.hi.big()
+	if new(big.Int).Sub(hi, lo).Cmp(big.NewInt(maxDivisors)) > 0 {
+		return nil, false
+	}
+	l := big.NewInt(1)
+	if PlantLcmOneShort {
+		hi = new(big.Int).Sub(hi, bigOne)
+	}
+	for k := new(big.Int).Set(lo); k.Cmp(hi) <= 0; k.Add(k, bigOne) {
+		l = lcm(l, new(big.Int).Abs(k))
+		if !l.IsInt64() { // the cap: past the word no numerator holds it (numbers.md §5)
+			return nil, false
+		}
+	}
+	return l, true
+}
+
+// PlantDivisorUnproven takes the candidate set of a divisor as proven.
+var PlantDivisorUnproven bool
+
+// PlantLcmOneShort leaves the divisor's greatest value out of its lcm, so the
+// division that should be exact truncates (TestAQuotientIsExact).
+var PlantLcmOneShort bool
+
 // step applies one statement's law, reporting a change.
 func (n *numbers) step(s *Stmt) bool {
 	changed := false
-	res := func(k int) {
+	res := func(k *big.Int) {
 		if len(s.Res) == 1 {
 			changed = n.raise(s.Res[0], k) || changed
 		}
@@ -292,49 +573,72 @@ func (n *numbers) step(s *Stmt) bool {
 	switch s.Op {
 	case OConst:
 		if s.Lit.Kind == core.KDec {
-			res(s.Lit.Dec.K)
+			res(s.Lit.Dec.Q)
 		}
-	case OAdd, OSub, ONeg:
-		k := 0
+	case OAdd, OSub, ONeg, OMul, OQuo:
 		for _, a := range s.Args {
-			k = max(k, n.sc(a))
+			if n.inf[a] {
+				changed = n.unbound(s.Res[0]) || changed
+			}
+		}
+	}
+	switch s.Op {
+	case OAdd, OSub, ONeg:
+		k := bigOne
+		for _, a := range s.Args {
+			k = lcm(k, n.sc(a))
 		}
 		res(k)
 	case OMul:
-		k := 0
+		k := bigOne
 		for _, a := range s.Args {
-			k += n.sc(a)
+			if PlantProductByLcm {
+				k = lcm(k, n.sc(a))
+				continue
+			}
+			k = new(big.Int).Mul(k, n.sc(a))
 		}
 		res(k)
+	case OQuo:
+		if b, ok := n.divisor(s.Args[1]); ok {
+			res(new(big.Int).Mul(n.sc(s.Args[0]), new(big.Int).Abs(b.Num())))
+		} else if l := n.over[s.Res[0]]; l != nil {
+			res(new(big.Int).Mul(n.sc(s.Args[0]), l))
+		}
 	case ORound:
 		if j, _, _, ok := gridOf(s.Type); ok {
 			res(j)
 		} else {
-			n.fail("%s: round onto %s: a rounding's set is a grid restricted to an interval, D(k, lo..hi) "+
-				"or a range; F64's is part 4 (numbers.md §2, §9)", n.f.Name, core.ShowSet(s.Type))
+			n.fail("%s: round onto %s: a rounding's set is a grid restricted to an interval, fixed(d, lo..hi) "+
+				"or a range (numbers.md §2)", n.f.Name, core.ShowSet(s.Type))
 		}
 	case OThe:
-		if k, _, _, ok := core.DecRange(s.Type); ok {
-			res(max(k, n.sc(s.Args[0])))
+		if d, _, _, ok := core.GridRange(s.Type); ok {
+			if n.inf[s.Args[0]] {
+				n.fail("%s: %s is ascribed a value whose denominator is data: no grid is proven to hold it; "+
+					"round it there (ADR 0188)", n.f.Name, core.ShowSet(s.Type))
+				return false
+			}
+			res(lcm(d, n.sc(s.Args[0])))
 		} else {
-			res(n.sc(s.Args[0]))
+			changed = n.join(s.Res[0], s.Args[0]) || changed
 		}
 	case OLoop:
 		body := s.Sub[0]
 		for j, p := range body.Params {
-			changed = n.raise(p, n.sc(s.Args[j])) || changed
+			changed = n.join(p, s.Args[j]) || changed
 		}
 		for _, c := range exitsOf(body, TContinue) {
 			for j, a := range c {
 				if j < len(body.Params) {
-					changed = n.raise(body.Params[j], n.sc(a)) || changed
+					changed = n.join(body.Params[j], a) || changed
 				}
 			}
 		}
 		for _, b := range exitsOf(body, TBreak) {
 			for j, a := range b {
 				if j < len(s.Res) {
-					changed = n.raise(s.Res[j], n.sc(a)) || changed
+					changed = n.join(s.Res[j], a) || changed
 				}
 			}
 		}
@@ -343,7 +647,7 @@ func (n *numbers) step(s *Stmt) bool {
 			for _, y := range exitsOf(sub, TYield) {
 				for j, a := range y {
 					if j < len(s.Res) {
-						changed = n.raise(s.Res[j], n.sc(a)) || changed
+						changed = n.join(s.Res[j], a) || changed
 					}
 				}
 			}
@@ -374,17 +678,15 @@ func (n *numbers) rewrite() {
 	n.region(n.f.Body)
 	// THE FUNCTION'S EXITS go to its declared grid.
 	for j, ty := range n.f.Results {
-		if k, lo, hi, ok := core.DecRange(ty); ok {
-			p := pow10(k)
-			n.f.Results[j] = "int " + new(big.Int).Mul(lo, p).String() + " " + new(big.Int).Mul(hi, p).String()
-			n.alignExits(n.f.Body, TYield, j, k)
+		if d, lo, hi, ok := gridOf(ty); ok && decType(ty) {
+			n.f.Results[j] = "int " + lo.String() + " " + hi.String()
+			n.alignExits(n.f.Body, TYield, j, d)
 		}
 	}
 	n.realign()
 	for _, p := range n.f.Params {
-		if k, lo, hi, ok := core.DecRange(n.f.Types[p]); ok {
-			q := pow10(k)
-			n.f.Types[p] = "int " + new(big.Int).Mul(lo, q).String() + " " + new(big.Int).Mul(hi, q).String()
+		if _, lo, hi, ok := gridOf(n.f.Types[p]); ok && decType(n.f.Types[p]) {
+			n.f.Types[p] = "int " + lo.String() + " " + hi.String()
 		}
 	}
 	for v, ty := range n.f.Types {
@@ -396,33 +698,123 @@ func (n *numbers) rewrite() {
 
 // alignExits multiplies the j-th value of each exit of kind k in r (and the
 // branches below it) up to scale to.
-func (n *numbers) alignExits(r *Region, k Term, j, to int) {
+func (n *numbers) alignExits(r *Region, k Term, j int, to *big.Int) {
 	if r.T == TBranch {
 		n.alignExits(r.Then, k, j, to)
 		n.alignExits(r.Else, k, j, to)
 		return
 	}
 	if r.T == k && j < len(r.Args) {
+		if n.inf[r.Args[j]] {
+			return
+		}
 		r.Args[j] = n.up(r, r.Args[j], n.sc(r.Args[j]), to)
 	}
 }
 
-// up appends to r the multiplication taking v from scale from to scale to,
-// and returns the result: v itself when the scales agree.
-func (n *numbers) up(r *Region, v V, from, to int) V {
-	if to <= from {
+// denOf is the denominator of a value as a value of r: its own where it is a
+// rational, and the constant it is held over elsewhere.
+func (n *numbers) denOf(r *Region, v V) V {
+	if !n.inf[v] {
+		return n.konst(r, n.sc(v))
+	}
+	if d, ok := n.dn[v]; ok {
+		return d
+	}
+	d := n.fresh()
+	n.dn[v] = d
+	return d
+}
+
+// times2 is the product of two integers, the factor 1 left out.
+func (n *numbers) times2(r *Region, a, b V) V {
+	if m, ok := n.konstOf[a]; ok && m == 1 {
+		return b
+	}
+	if m, ok := n.konstOf[b]; ok {
+		return n.times(r, a, big.NewInt(m))
+	}
+	return n.emit(r, Stmt{Op: OMul, Args: []V{a, b}})
+}
+
+// exitDens appends to each exit of kind k in r the denominator of its j-th value.
+func (n *numbers) exitDens(r *Region, k Term, j int) {
+	if r.T == TBranch {
+		n.exitDens(r.Then, k, j)
+		n.exitDens(r.Else, k, j)
+		return
+	}
+	if r.T == k && j < len(r.Args) {
+		r.Args = append(r.Args, n.denOf(r, r.Args[j]))
+	}
+}
+
+// is names the integer v a rational's numerator or denominator res.
+func (n *numbers) is(r *Region, res, v V, s Stmt) {
+	r.Stmts = append(r.Stmts, Stmt{Op: OThe, Type: "int", Args: []V{v}, Res: []V{res}, Src: s.Src, Of: s.Of})
+}
+
+// rational appends the field's operation on pairs (numbers.md §6.4), q ≥ 1 kept.
+func (n *numbers) rational(r *Region, s Stmt) {
+	res := s.Res[0]
+	dr := n.denOf(r, res)
+	switch s.Op {
+	case ONeg:
+		n.is(r, res, n.neg(r, s.Args[0]), s)
+		n.is(r, dr, n.denOf(r, s.Args[0]), s)
+		return
+	case OThe:
+		n.is(r, res, s.Args[0], s)
+		n.is(r, dr, n.denOf(r, s.Args[0]), s)
+		return
+	}
+	a, b := s.Args[0], s.Args[1]
+	qa, qb := n.denOf(r, a), n.denOf(r, b)
+	switch s.Op {
+	case OAdd, OSub:
+		p := n.emit(r, Stmt{Op: s.Op, Args: []V{n.times2(r, a, qb), n.times2(r, b, qa)}})
+		n.is(r, res, p, s)
+		n.is(r, dr, n.times2(r, qa, qb), s)
+	case OMul:
+		n.is(r, res, n.times2(r, a, b), s)
+		n.is(r, dr, n.times2(r, qa, qb), s)
+	case OQuo:
+		n.nonzero = append(n.nonzero, nonzero{b, "the divisor of " + core.ShowTerm(provenance(&s))})
+		p, q := n.times2(r, a, qb), n.times2(r, qa, b)
+		if !PlantPairUnsigned {
+			p, q = n.positive(r, p, q)
+		}
+		n.is(r, res, p, s)
+		n.is(r, dr, q, s)
+	}
+}
+
+// up appends to r the multiplication taking v's numerator from denominator
+// from to its multiple to, and returns the result: v itself when they agree.
+func (n *numbers) up(r *Region, v V, from, to *big.Int) V {
+	if !divides(from, to) {
+		n.fail("%s: a numerator at %s has no place at %s: an alignment this compiler got wrong",
+			n.f.Name, from, to)
+		return v
+	}
+	return n.times(r, v, new(big.Int).Quo(to, from))
+}
+
+// times appends the multiplication of v by the constant c: v itself for 1.
+func (n *numbers) times(r *Region, v V, by *big.Int) V {
+	if by.Cmp(bigOne) == 0 {
 		return v
 	}
 	// A CONSTANT'S NUMERATOR AT ANOTHER SCALE is a constant: folded, so a guard
 	// compares with it (and its thresholds read it, interval.go) rather than
 	// with a product computed at run time.
 	if m, ok := n.konstOf[v]; ok {
-		p := new(big.Int).Mul(big.NewInt(m), pow10(to-from))
+		p := new(big.Int).Mul(big.NewInt(m), by)
 		if p.IsInt64() {
 			return n.konst(r, p)
 		}
 	}
-	c := n.konst(r, pow10(to-from))
+	c := n.konst(r, by)
 	return n.emit(r, Stmt{Op: OMul, Args: []V{v, c}})
 }
 
@@ -437,7 +829,7 @@ func (n *numbers) emit(r *Region, s Stmt) V {
 	case s.Op.IsCmp():
 		n.f.Types[v] = "bool"
 	case s.Op == ODiv:
-		s.Mode = MExact // truncation; its divisor is a positive power of ten, or decided (decide)
+		s.Mode = MExact // truncation; its divisor is a positive constant, or decided (decide)
 	}
 	s.Res = []V{v}
 	r.Stmts = append(r.Stmts, s)
@@ -446,7 +838,7 @@ func (n *numbers) emit(r *Region, s Stmt) V {
 
 func (n *numbers) konst(r *Region, c *big.Int) V {
 	if !c.IsInt64() {
-		n.fail("%s: a numerator's power of ten, %s, is past the word: the scales are too far apart", n.f.Name, c)
+		n.fail("%s: a numerator's factor, %s, is past the word: the grids are too far apart", n.f.Name, c)
 		return n.emit(r, Stmt{Op: OConst, Lit: core.Int(0)})
 	}
 	v := n.emit(r, Stmt{Op: OConst, Lit: core.Int(c.Int64())})
@@ -512,17 +904,27 @@ var PlantSrcNotInherited bool
 // stmt appends to r the rewrite of s.
 func (n *numbers) stmt(r *Region, s Stmt) {
 	switch {
+	case len(s.Res) == 1 && n.inf[s.Res[0]] && (numberOp(&s) || s.Op == OQuo || s.Op == OThe):
+		n.rational(r, s)
+	case s.Op.IsCmp() && (n.inf[s.Args[0]] || n.inf[s.Args[1]]):
+		// p_a/q_a < p_b/q_b is p_a·q_b < p_b·q_a, each q ≥ 1
+		a, b := s.Args[0], s.Args[1]
+		if !PlantPairUncrossed {
+			a, b = n.times2(r, a, n.denOf(r, b)), n.times2(r, b, n.denOf(r, a))
+		}
+		s.Args = []V{a, b}
+		r.Stmts = append(r.Stmts, s)
 	case s.Op == OConst && len(s.Res) == 1 && n.isNum(s.Res[0]):
 		k := n.sc(s.Res[0])
 		var m *big.Int
 		switch s.Lit.Kind {
 		case core.KDec:
-			m = new(big.Int).Mul(s.Lit.Dec.M, pow10(k-s.Lit.Dec.K))
+			m = new(big.Int).Mul(s.Lit.Dec.P, new(big.Int).Quo(k, s.Lit.Dec.Q))
 		case core.KInt:
-			m = new(big.Int).Mul(big.NewInt(s.Lit.Int), pow10(k))
+			m = new(big.Int).Mul(big.NewInt(s.Lit.Int), k)
 		}
 		if m == nil || !m.IsInt64() {
-			n.fail("%s: the numeral %s at scale 10⁻%d has a numerator past the word", n.f.Name, core.ShowTerm(s.Lit), k)
+			n.fail("%s: the numeral %s on the grid %s has a numerator past the word", n.f.Name, core.ShowTerm(s.Lit), showDen(k))
 			return
 		}
 		s.Lit = core.Int(m.Int64())
@@ -536,17 +938,41 @@ func (n *numbers) stmt(r *Region, s Stmt) {
 		r.Stmts = append(r.Stmts, s)
 	case s.Op == OMul && n.isNum(s.Res[0]):
 		k := n.sc(s.Res[0])
-		have := n.sc(s.Args[0]) + n.sc(s.Args[1])
-		if have == k {
+		have := new(big.Int).Mul(n.sc(s.Args[0]), n.sc(s.Args[1]))
+		if have.Cmp(k) == 0 || PlantProductByLcm {
 			r.Stmts = append(r.Stmts, s)
 			return
 		}
 		res := s.Res[0]
 		prod := n.emit(r, Stmt{Op: OMul, Args: s.Args})
-		c := n.konst(r, pow10(k-have))
+		c := n.konst(r, new(big.Int).Quo(k, have))
 		r.Stmts = append(r.Stmts, Stmt{Op: OMul, Args: []V{prod, c}, Res: []V{res}})
+	case s.Op == OQuo:
+		// m_a·q·sgn(p) at sₐ·|p|, then up to the value's own denominator
+		k := n.sc(s.Res[0])
+		if l := n.over[s.Res[0]]; l != nil {
+			// m_a·(L / b) at sₐ·L, the division exact, then up to the value's own
+			in := n.in[s.Res[0]]
+			if !PlantDivisorUnproven {
+				n.divisors = append(n.divisors, bound{v: s.Args[1], lo: in.lo.big(), hi: in.hi.big(), d: -1,
+					what: "the divisor of " + core.ShowTerm(provenance(&s)) + " inside the set its denominator is chosen for"})
+			}
+			q := n.emit(r, Stmt{Op: ODiv, Args: []V{n.konst(r, l), s.Args[1]}})
+			a := n.emit(r, Stmt{Op: OMul, Args: []V{s.Args[0], q}})
+			a = n.up(r, a, new(big.Int).Mul(n.sc(s.Args[0]), l), k)
+			r.Stmts = append(r.Stmts, Stmt{Op: OThe, Type: "int", Args: []V{a}, Res: s.Res, Src: s.Src})
+			return
+		}
+		b, _ := n.divisor(s.Args[1])
+		at := new(big.Int).Mul(n.sc(s.Args[0]), new(big.Int).Abs(b.Num()))
+		by := new(big.Int).Mul(b.Denom(), new(big.Int).Quo(k, at))
+		if b.Sign() < 0 && !PlantQuotientSign {
+			by.Neg(by)
+		}
+		a := n.times(r, s.Args[0], by)
+		r.Stmts = append(r.Stmts, Stmt{Op: OThe, Type: "int", Args: []V{a}, Res: s.Res, Src: s.Src})
 	case s.Op.IsCmp() && (n.isNum(s.Args[0]) || n.isNum(s.Args[1])):
-		k := max(n.sc(s.Args[0]), n.sc(s.Args[1]))
+		k := lcm(n.sc(s.Args[0]), n.sc(s.Args[1]))
 		for j, a := range s.Args {
 			s.Args[j] = n.up(r, a, n.sc(a), k)
 		}
@@ -563,17 +989,46 @@ func (n *numbers) stmt(r *Region, s Stmt) {
 	case s.Op == OLoop:
 		body := s.Sub[0]
 		for j, p := range body.Params {
+			if n.inf[p] {
+				continue
+			}
 			s.Args[j] = n.up(r, s.Args[j], n.sc(s.Args[j]), n.sc(p))
 			n.alignExits(body, TContinue, j, n.sc(p))
 		}
 		for j, v := range s.Res {
-			n.alignExits(body, TBreak, j, n.sc(v))
+			if !n.inf[v] {
+				n.alignExits(body, TBreak, j, n.sc(v))
+			}
+		}
+		// A RATIONAL IS TWO VARIABLES: its denominator is carried after the rest
+		for j, p := range body.Params[:len(body.Params):len(body.Params)] {
+			if n.inf[p] {
+				s.Args = append(s.Args, n.denOf(r, s.Args[j]))
+				body.Params = append(body.Params, n.denOf(r, p))
+				n.exitDens(body, TContinue, j)
+			}
+		}
+		for j, v := range s.Res[:len(s.Res):len(s.Res)] {
+			if n.inf[v] {
+				s.Res = append(s.Res, n.denOf(r, v))
+				n.exitDens(body, TBreak, j)
+			}
 		}
 		r.Stmts = append(r.Stmts, s)
 	case s.Op == OIf:
 		for j, v := range s.Res {
 			for _, sub := range s.Sub {
-				n.alignExits(sub, TYield, j, n.sc(v))
+				if !n.inf[v] {
+					n.alignExits(sub, TYield, j, n.sc(v))
+				}
+			}
+		}
+		for j, v := range s.Res[:len(s.Res):len(s.Res)] {
+			if n.inf[v] {
+				s.Res = append(s.Res, n.denOf(r, v))
+				for _, sub := range s.Sub {
+					n.exitDens(sub, TYield, j)
+				}
 			}
 		}
 		r.Stmts = append(r.Stmts, s)
@@ -588,18 +1043,29 @@ func (n *numbers) round(r *Region, s Stmt) {
 	what := "round(" + core.ShowSet(s.Type) + ", …)"
 	var u, v V
 	unit := false // the divisor is 1: nothing to round
-	if len(s.Args) == 1 {
+	if len(s.Args) == 1 && n.inf[s.Args[0]] || len(s.Args) == 2 && (n.inf[s.Args[0]] || n.inf[s.Args[1]]) {
+		// p·j ÷ q of a rational, or p_a·q_b·j ÷ q_a·p_b of two
+		a := s.Args[0]
+		u, v = n.times(r, a, j), n.denOf(r, a)
+		if len(s.Args) == 2 {
+			b := s.Args[1]
+			n.nonzero = append(n.nonzero, nonzero{b, "the divisor of " + what})
+			u, v = n.positive(r, n.times2(r, u, n.denOf(r, b)), n.times2(r, v, b))
+		}
+	} else if len(s.Args) == 1 {
 		x := s.Args[0]
 		kx := n.sc(x)
-		if kx <= j {
+		if divides(kx, j) {
 			u, unit = n.up(r, x, kx, j), true
 		} else {
-			u, v = x, n.konst(r, pow10(kx-j))
+			g := new(big.Int).GCD(nil, nil, kx, j)
+			u, v = n.times(r, x, new(big.Int).Quo(j, g)), n.konst(r, new(big.Int).Quo(kx, g))
 		}
 	} else {
 		a, b := s.Args[0], s.Args[1]
-		e := n.sc(b) + j - n.sc(a)
-		u, v = n.up(r, a, 0, max(e, 0)), n.up(r, b, 0, max(-e, 0))
+		top, bot := new(big.Int).Mul(n.sc(b), j), n.sc(a)
+		g := new(big.Int).GCD(nil, nil, top, bot)
+		u, v = n.times(r, a, new(big.Int).Quo(top, g)), n.times(r, b, new(big.Int).Quo(bot, g))
 		n.nonzero = append(n.nonzero, nonzero{b, "the divisor of " + what})
 		// A divisor of unknown sign is made positive: (u, v) ↦ (−u, −v) when v < 0.
 		u, v = n.positive(r, u, v)
@@ -615,7 +1081,7 @@ func (n *numbers) round(r *Region, s Stmt) {
 		n.within = append(n.within, bound{v: q, lo: lo, hi: hi, what: what + "'s value inside its set",
 			u: u, d: d, mode: s.Name})
 	}
-	k := 0
+	k := j
 	if len(s.Res) == 1 && n.isNum(s.Res[0]) {
 		k = n.sc(s.Res[0])
 	}
@@ -623,13 +1089,35 @@ func (n *numbers) round(r *Region, s Stmt) {
 	r.Stmts = append(r.Stmts, Stmt{Op: OThe, Type: "int", Args: []V{q}, Res: s.Res, Src: s.Src})
 }
 
-// positive is (u, v), or (−u, −v) when v < 0.
+// neg is −x, the additive inverse 0 − x, as J's unary minus is: a target need
+// spell no other (the book's finding 37).
+func (n *numbers) neg(r *Region, x V) V {
+	if m, ok := n.konstOf[x]; ok {
+		return n.konst(r, new(big.Int).Neg(big.NewInt(m)))
+	}
+	if PlantNegationUnspelled {
+		return n.emit(r, Stmt{Op: ONeg, Args: []V{x}})
+	}
+	zero := n.konst(r, big.NewInt(0))
+	return n.emit(r, Stmt{Op: OSub, Args: []V{zero, x}})
+}
+
+// PlantNegationUnspelled writes a negation as an operation of its own, which Go
+// and the LLVM layer do not spell (TestARoundedQuotientIsEveryTargets).
+var PlantNegationUnspelled bool
+
+// positive is (u, v), or (−u, −v) when v < 0, decided here for a constant v.
 func (n *numbers) positive(r *Region, u, v V) (V, V) {
+	if m, ok := n.konstOf[v]; ok && m != 0 {
+		if m > 0 {
+			return u, v
+		}
+		return n.neg(r, u), n.neg(r, v)
+	}
 	zero := n.konst(r, big.NewInt(0))
 	neg := n.emit(r, Stmt{Op: OLt, Args: []V{v, zero}})
 	th, el := &Region{}, &Region{}
-	nu := n.emit(th, Stmt{Op: ONeg, Args: []V{u}})
-	nv := n.emit(th, Stmt{Op: ONeg, Args: []V{v}})
+	nu, nv := n.neg(th, u), n.neg(th, v)
 	th.T, th.Args = TYield, []V{nu, nv}
 	el.T, el.Args = TYield, []V{u, v}
 	ru, rv := n.fresh(), n.fresh()
@@ -756,6 +1244,18 @@ func (n *numbers) decide() error {
 			bad = append(bad, fmt.Sprintf("%s may be 0: not proven (it is %s)", z.what, show(x)))
 		}
 	}
+	if len(n.divisors) > 0 {
+		// the sets a denominator was chosen for, on the function that says what
+		// the roundings were proven in
+		fs = analyse(n.tg, n.f)
+	}
+	for _, b := range n.divisors {
+		l, okl := fromBig(b.lo)
+		h, okh := fromBig(b.hi)
+		if x := fs[b.v].v; !x.bot && !(okl && okh && x.within(l, h)) {
+			bad = append(bad, fmt.Sprintf("%s: not proven (it is %s, the set %s..%s)", b.what, show(x), b.lo, b.hi))
+		}
+	}
 	if len(bad) > 0 {
 		return fmt.Errorf("%s: %s (ADR 0086, numbers.md §3)", n.f.Name, strings.Join(bad, "; "))
 	}
@@ -826,15 +1326,19 @@ func (n *numbers) realign() {
 				kept = append(kept, pi)
 				continue
 			}
-			kOf, kOt := n.sc(pi.Of), 0
+			if n.inf[pi.Of] || pi.Other >= 0 && n.inf[pi.Other] {
+				drop = append(drop, pi)
+				continue
+			}
+			kOf, kOt := n.sc(pi.Of), bigOne
 			if pi.Other >= 0 {
 				kOt = n.sc(pi.Other)
 			}
 			switch {
-			case kOf == kOt:
+			case kOf.Cmp(kOt) == 0:
 				kept = append(kept, pi)
-			case kOf > kOt && pi.Other >= 0 && consts[pi.Other] != nil && consts[pi.Other].Kind == core.KInt:
-				m := new(big.Int).Mul(big.NewInt(consts[pi.Other].Int), pow10(kOf-kOt))
+			case divides(kOt, kOf) && pi.Other >= 0 && consts[pi.Other] != nil && consts[pi.Other].Kind == core.KInt:
+				m := new(big.Int).Mul(big.NewInt(consts[pi.Other].Int), new(big.Int).Quo(kOf, kOt))
 				if !m.IsInt64() {
 					drop = append(drop, pi)
 					continue

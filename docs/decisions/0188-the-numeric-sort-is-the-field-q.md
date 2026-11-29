@@ -1,7 +1,8 @@
 # 0188 — The numeric sort is the field ℚ
 
 Date: 2026-11-28
-Status: Accepted; **not built**. Amends [ADR 0086](0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md)
+Status: Accepted; **built in part** (2026-11-29, [quotients](../../gauntlet/results/quotients-2026-11-29.md): the
+sort, ÷ by a constant or under a rounding, `fixed`). Amends [ADR 0086](0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md)
 (its item 1's sort, item 2's placing of ÷ among the operations that leave the ring, item 4's facts).
 
 ## Context

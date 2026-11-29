@@ -1777,7 +1777,7 @@ func (p *parser) unary() (Expr, error) {
 		if p.peek().kind == tFloat && p.peekN(1).text != "^" {
 			if d, err := ParseNum(p.peek().text); err == nil {
 				p.next()
-				return p.postfix(&Lit{T: Decimal(NewDec(new(big.Int).Neg(d.M), d.K))})
+				return p.postfix(&Lit{T: Decimal(d.Neg())})
 			}
 		}
 		x, err := p.exprAt(pPrefix)

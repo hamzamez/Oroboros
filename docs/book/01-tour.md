@@ -645,7 +645,7 @@ exact
 
 **Like:** the literals look the same. **Unlike:** `0.1` is one tenth, exactly
 ([ADR 0086](../decisions/0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md)).
-A numeral is a decimal fraction, `+`, `-`, `*` and the comparisons on them are exact, and one tenth
+A number is a fraction, `+`, `-`, `*`, `÷` and the comparisons on them are exact, and one tenth
 plus two tenths is three tenths, even in JavaScript, where `0.1 + 0.2 === 0.3` is `false`.
 
 Precision is lost in exactly one place, and you write it: `round(S, e, mode)` rounds `e` onto the
@@ -660,18 +660,18 @@ export function tourExact() {
 }
 …
 export function tourTax(v0) {
-    const v10 = (v0 * 825);
-    const v12 = (((v10 % 10000) + 0));
-    const v14 = ((Math.trunc((v10 - v12) / 10000) + 0));
+    const v10 = (v0 * 33);
+    const v12 = (((v10 % 400) + 0));
+    const v14 = ((Math.trunc((v10 - v12) / 400) + 0));
     const v17 = (v12 * 2);
-    const v19 = (v17 === 10000);
-    return ((v17 > 10000) ? (v14 + 1) : (v19 ? ((v10 >= 0) ? (v14 + 1) : v14) : v14));
+    const v19 = (v17 === 400);
+    return ((v17 > 400) ? (v14 + 1) : (v19 ? ((v10 >= 0) ? (v14 + 1) : v14) : v14));
 }
 ```
 
-No double anywhere. The compiler holds each numeral as an integer at a known scale: `exact`
-compares tenths, `1 + 2` with `3`, and `tax` multiplies by 825 ten-thousandths, then divides by
-10000 and looks at twice the remainder to round. `F64` is a set like the others; a rounding onto
+No double anywhere. The compiler holds each numeral as an integer over a known one: `exact`
+compares tenths, `1 + 2` with `3`, and `tax` multiplies by 33 (0.0825 is 33/400), then divides by
+400 and looks at twice the remainder to round. `F64` is a set like the others; a rounding onto
 it is a host's floating-point operation. `/` is integer division and needs integer operands.
 
 ## 1.6 Functions vanish, unless the compiler keeps one

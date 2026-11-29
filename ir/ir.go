@@ -80,6 +80,9 @@ const (
 	OCellRef
 	OCellFresh
 	OCellGet
+	// OQuo is N's quotient a ÷ b (ADR 0188), b ≠ 0 its obligation. It exists
+	// only between Lower and SelectNumbers, as ORound does.
+	OQuo
 	// ORound is a rounding r_S,m (ADR 0086, numbers.md §3): Type is the set S's
 	// canonical type, Name the mode, and Args the term's one value, or the two
 	// operands of the real quotient a ÷ b at its root. It exists only between
@@ -116,7 +119,7 @@ var opNames = [numOps]string{
 	OIf: "if", OLoop: "loop", OBuild: "build", OBuildMap: "build-map", OTabulate: "tabulate",
 	OThe: "the", ORequire: "require", OZero: "zero",
 	OCellRef: "cell-ref", OCellFresh: "cell-fresh", OCellGet: "cell-get",
-	ORestrict: "restrict", OAssume: "assume", ORound: "round", OStorage: "storage", OFn: "fn", OCellSet: "cell-set",
+	ORestrict: "restrict", OAssume: "assume", ORound: "round", OQuo: "quo", OStorage: "storage", OFn: "fn", OCellSet: "cell-set",
 }
 
 func (o Op) String() string {

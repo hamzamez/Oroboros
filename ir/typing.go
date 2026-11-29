@@ -399,6 +399,9 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 					}
 				}
 				is(s.Res[0], "bool")
+			case OQuo:
+				u.numeric(node, s.Args)
+				is(s.Res[0], core.NumType)
 			case ORound:
 				// A ROUNDING ONTO A SET OF INTEGERS IS AN INTEGER (numbers.md
 				// §3, least sort), and onto any other set, a number of N. One
@@ -967,7 +970,7 @@ func numSorts(tg *emit.Target, f *Func, decl map[V]string) (map[V]bool, map[V]bo
 	}
 	nsorted := func(ty string) bool {
 		v := tg.ValueType(ty)
-		_, _, _, dec := core.DecRange(ty)
+		_, _, _, dec := core.GridRange(ty)
 		return v == core.F64Name || v == core.NumType || core.IsF64Set(ty) || dec
 	}
 	// A TABLE is in the sets when its elements are: what an index of it reads.
@@ -1058,6 +1061,8 @@ func numSorts(tg *emit.Target, f *Func, decl map[V]string) (map[V]bool, map[V]bo
 					if core.IsF64Set(s.Type) {
 						changed = addD(s.Res[0]) || changed
 					}
+				case s.Op == OQuo:
+					changed = add(s.Res[0]) || changed
 				case numberOp(s) || s.Op == OThe:
 					for _, a := range s.Args {
 						if in[a] {

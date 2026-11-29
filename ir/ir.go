@@ -322,6 +322,9 @@ type Func struct {
 	// lowering is transparent to a mark, so without this an obligation nothing
 	// decided would be emitted as if it had been (hazard-2026-10-02).
 	undecided int
+	// unstated says the header states no result, so the results are the body's
+	// and fix no representation of their own (final.go). In memory only.
+	unstated bool
 	// Callback is the claim Q a lifted callback is checked under (ADR 0133):
 	// in the text as `(callback "Q")`, so a printer reads its C signature off
 	// the target, and its address is the primitive `NAME~addr`. Empty for

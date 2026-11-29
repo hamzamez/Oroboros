@@ -65,7 +65,7 @@ func TestTheAnalysisKeyHashesEveryField(t *testing.T) {
 		{Stmt{}, 17, "Stmt: irHash.stmt"},
 		{Region{}, 8, "Region: irHash.region"},
 		{Pi{}, 5, "Region's π: irHash.region"},
-		{Func{}, 13, "Func: analysisKey hashes Name, Params, Results, Types and Body, the parts the analysis reads"},
+		{Func{}, 14, "Func: analysisKey hashes Name, Params, Results, Types and Body, the parts the analysis reads"},
 	} {
 		if got := reflect.TypeOf(c.v).NumField(); got != c.n {
 			t.Errorf("%s has %d fields where the key was written for %d: hash the new one (%s)", reflect.TypeOf(c.v).Name(), got, c.n, c.what)

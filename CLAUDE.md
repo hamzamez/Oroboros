@@ -95,7 +95,7 @@ everything in them is built (hamza, 2026-10-10).
 | [storeorder-research.md](docs/storeorder-research.md): program-order stores are the state-passing translation's image | ADR 0052, 0058 | built ([storeorder-2026-10-15](gauntlet/results/storeorder-2026-10-15.md)) |
 | [arrow-research.md](docs/arrow-research.md): the arrow is a claim on a host's callback parameter | ADR 0053, 0133, 0143 | built at a host's callback parameter and field, on every target ([callbacks](gauntlet/results/callbacks-2026-11-20.md)); a function a host returns not |
 | [concurrency-research.md](docs/concurrency-research.md): a process is a Mealy machine; a crash the exception effect, a link its propagation, a supervisor its handler; isolation a typing property, determinacy computed | ADR 0081 (the direction, C2 with C3 and C4 as fragments) | not built; §7's six questions and the surface answered when a program meets them |
-| [bases-research.md](docs/bases-research.md): a number has no base; a grid is the lattice (1/d)ℤ, the grids the divisibility lattice and ℚ their union; a format F(b, p, E) locally uniform, its rounding one formula; the sort ℚ, ÷ exact, a static divisor's value a scaled word | ADR 0188 (amends 0086) | not built; its order ADR 0188 item 6, the specification first |
+| [bases-research.md](docs/bases-research.md): a number has no base; a grid is the lattice (1/d)ℤ, the grids the divisibility lattice and ℚ their union; a format F(b, p, E) locally uniform, its rounding one formula; the sort ℚ, ÷ exact, a static divisor's value a scaled word | ADR 0188 (amends 0086) | the specification rewritten (numbers.md, 2026-11-29); its order numbers.md §10 |
 
 ## Where it stands
 

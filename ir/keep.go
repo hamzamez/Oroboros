@@ -462,6 +462,7 @@ func buildKept(tg *emit.Target, prog *core.Program, env *core.Env, reqs *emit.Re
 	if unstated {
 		s := *sig
 		s.Result = ""
+		s.Unstated = false // its results are its callers', and fixed by resultElems
 		esig = &s
 	}
 	if len(lent) > 0 {

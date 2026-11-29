@@ -152,7 +152,10 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 			progFix[v] = progFix[v] || program
 		}
 	}
+	free := map[V]int{}   // fixed only by an unstated result, its index
+	freeAt := map[int]V{} // and one of that result's yields
 	fix := func(v V, ty string) {
+		delete(free, v)
 		fixAt(v, ty, false)
 		if v >= 0 && isTable(v) && declaresTable(tg, ty) {
 			fixedAt[v] = ty
@@ -173,6 +176,17 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 		for j, y := range ys {
 			if j < len(f.Results) {
 				fix(y, f.Results[j])
+				// A HEADER THAT STATES NO RESULT FIXES NOTHING (ADR 0062 item 8:
+				// no claim): its inferred type is the word's where no declaration
+				// says otherwise, and gives way to one that does. Every yield of
+				// the result is one class, as the one value a caller receives.
+				if f.unstated && fixedAt[y] != "" && !PlantUnstatedResultFixes {
+					free[y] = j
+					if at, ok := freeAt[j]; ok {
+						union(y, at)
+					}
+					freeAt[j] = y
+				}
 			}
 		}
 	}
@@ -355,10 +369,25 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 	for _, v := range keys {
 		ty := fixedAt[v]
 		c := get(v)
+		if _, ok := free[v]; ok {
+			continue
+		}
 		if c.fixed == "" {
 			c.fixed = ty
 		} else if tg.HostType(unbuffer(c.fixed)) != tg.HostType(unbuffer(ty)) {
 			conflicts = append(conflicts, fmt.Sprintf("%%%d is fixed as %s and as %s", v, c.fixed, ty))
+		}
+	}
+	given := map[int]bool{} // an unstated result whose class a declaration fixed
+	for _, v := range keys {
+		j, ok := free[v]
+		if !ok {
+			continue
+		}
+		if c := get(v); c.fixed == "" {
+			c.fixed = fixedAt[v]
+		} else if tg.HostType(unbuffer(c.fixed)) != tg.HostType(unbuffer(fixedAt[v])) {
+			given[j] = true
 		}
 	}
 	for v, s := range sources {
@@ -565,6 +594,9 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 			}
 		}
 	}
+	for j := range given {
+		f.Results[j] = unbuffer(f.Types[freeAt[j]])
+	}
 	// SCALAR RANGES (IR_P): every integer value's type is the IR domain's
 	// interval, where it is finite and inside the word. A parameter keeps its
 	// declared type: a signature is a boundary callers were compiled against.
@@ -691,6 +723,11 @@ func tableAlias(tg *emit.Target, ty string) bool {
 
 // tableAliasKey names tableAlias's answer in its target's Cache.
 type tableAliasKey struct{ ty string }
+
+// PlantUnstatedResultFixes lets a result no header states fix its class, as a
+// declared one does: a program ending in a host statement on bytes is refused
+// (TestAnUnstatedResultFixesNothing).
+var PlantUnstatedResultFixes bool
 
 // PlantCallbackTableUnfixed gives a callback's table parameter no representation
 // and no source: bytes.Lines's yield, reading its piece, is refused

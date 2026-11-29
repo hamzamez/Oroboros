@@ -1,37 +1,42 @@
-# Numbers: the ring ℤ[1/10], its sets and its rounding
+# Numbers: the field ℚ, its sets and its rounding
 
-Status: **specified 2026-11-01 (ADR 0086)**; step 1's four parts built (§9): exact numerals,
-decimals held as scaled words, and doubles, each rounding the call of a target declaration's `ensure`.
-The host's double as its own type, and its decode, are not built (§6.3). This file says what a number
-means on every target, independently of any. [floats-research.md](../floats-research.md) is the
-derivation, and its Part III the surface. Where this file and the code disagree, this file is the
-specification and the code is wrong.
+Status: **rewritten 2026-11-29 for the sort ℚ** ([ADR 0188](../decisions/0188-the-numeric-sort-is-the-field-q.md)),
+which amends ADR 0086. **Built is ADR 0086's part**, the subring ℤ[1/10] of it (§9), and §10 is the order of
+the rest. What a paragraph says of a denominator other than a power of ten, of `÷` outside a rounding's
+root, of `fixed` and `float` and of the rational of any size is **not built**. This file says what a number
+means on every target, independently of any. [floats-research.md](../floats-research.md) and
+[bases-research.md](../bases-research.md) are the derivations. Where this file and the code disagree on what
+is built, this file is the specification and the code is wrong.
 
 ## 1. The sort
 
-**N = ℤ[1/10]**, the least subring of ℚ containing ℤ, every binary float and every decimal numeral
-(Theorem R). +, −, · are N's, and = and < are decidable on it.
+**N = ℚ**, the field of fractions of ℤ. +, −, · and ÷ (b ≠ 0) are N's, all exact, and = and < are decidable
+(cross-multiplication). Every binary float, every decimal numeral and every fixed-point grid is in it.
 
-**N is a filtered ring**: N = ⋃ₖ Nₖ with Nₖ = 10⁻ᵏℤ, a chain of free ℤ-modules of rank one. Then
-Nₐ + N_b ⊆ N_max(a,b) and Nₐ · N_b ⊆ N_(a+b). Each x ∈ N has a least k with x ∈ Nₖ, its **scale**
-σ(x) = max(0, −v₂(x), −v₅(x)), where v_p is the p-adic valuation. Each x then has a unique
-**canonical form** (m, k):
-- k = σ(x) and m = x·10ᵏ ∈ ℤ;
-- if k > 0, then 10 ∤ m.
+**N is the directed union of its grids.** For d ∈ ℕ⁺ let G(d) = (1/d)ℤ, a free ℤ-module of rank one. Then
+G(d) ⊆ G(e) iff d | e, G(d) + G(e) = G(lcm(d, e)), G(d)·G(e) ⊆ G(de), and ℚ = ⋃ G(d) (bases-research
+Theorem 1): the grids are the divisibility lattice (ℕ⁺, |). Each x ∈ N lies in a least one, G(den x), and has
+a unique **canonical form** (p, q): x = p/q, q ≥ 1, gcd(p, q) = 1, q = den x.
+
+*The built part* is the subring ℤ[1/10] = ⋃ G(10ᵏ), a chain in that lattice, its canonical form (m, k) with
+x = m·10⁻ᵏ, and 10 ∤ m or k = 0.
 
 **The checker's signature is order-sorted** (Goguen and Meseguer 1992): two sorts, ℤ ≤ N.
 - ℤ is a subring, so +, −, · are declared at ℤ×ℤ→ℤ and N×N→N, which agree on ℤ (monotonicity).
+- **÷ is declared at N×N→N alone**: 6 ÷ 2 is the number 3 at sort N, since a term's sort is not its value.
 - = and < are N's, on either sort.
 - `/`, `%`, `mod`, `& | ⊕ ~ << >>`, an index, a length and a count are ℤ's only.
 - A term's sort is its least sort, and a variable's is the join of every value it is bound to. So
   `loop s = 0 { … again(s + a[i] * b[i]) }` gives s the sort N.
 
-No other numeric sort exists. F64, the decimal grids and the ranges are **sets** (§2). A set never
-chooses a sort, except as §3's least-sort rule says.
+No other numeric sort exists. F64, the grids and the ranges are **sets** (§2). A set never chooses a sort,
+except as §3's least-sort rule says.
 
 **A literal is an element of N, exactly**: `3`, `0.1`, `1e-3`, `2.50` and hexadecimal integers. The
-core holds its canonical form (m, k) (`core/num.go`). A literal is never rounded unless the program
-writes a rounding.
+core holds its canonical form (`core/num.go`). A literal is never rounded unless the program writes a
+rounding. **A numeral in another base is a value, not a literal** (ADR 0188 item 3): `num.base(b, digits,
+places)` is Σᵢ digits(i) · b^(len − 1 − i − places), which folds to its rational where its arguments are
+constant.
 
 **A numeral with a point or an exponent is a constant declared at sort N**, even when its value is an
 integer. An order-sorted signature may declare a constant at a sort above its least one (Goguen and
@@ -53,18 +58,26 @@ definition on a small instance (ADR 0035's "a theory checked once").
 definition: `TestTheGridIsItsDefinition` enumerates F(3, −2, 2) from the definition above and checks
 every mode at every quarter of the finest spacing, and `TestF64IsBinary64` checks the p = 53 instance
 against the host's binary64. The procedure is the cell's algebra. A grid is **locally uniform**: x lies
-in a closed cell whose ends are in G and on which G is u(x)·ℤ, u = 1 on ℤ, 10⁻ᵏ on 10⁻ᵏℤ, and
-2^(E−p+1) on F(p, emin, ∞) with E = max(⌊log₂|x|⌋, emin). So r_G,μ(x) = u·r_ℤ,μ(x/u) for every mode,
-a tie to even being m even in the cell's generator.
+in a closed cell whose ends are in G and on which G is u(x)·ℤ, u = 1/d on G(d) (1 on ℤ), and
+b^(E−p+1) on float(b, p, emin, ∞) with E = max(⌊log_b|x|⌋, emin). So r_G,μ(x) = u·r_ℤ,μ(x/u) for every mode,
+a tie to even being m even in the cell's generator (bases-research Theorem 4). Built for u = 10⁻ᵏ and b = 2.
 
 | set | definition | grid G and bounds |
 |---|---|---|
 | `lo..hi` (integers) | {n ∈ ℤ : lo ≤ n ≤ hi} | G = ℤ |
-| `D(k, lo..hi)` | {x ∈ Nₖ : lo ≤ x ≤ hi} | G = Nₖ = 10⁻ᵏℤ |
-| `F(p, emin, emax)` | {m·2^(e−p+1) : \|m\| < 2ᵖ, emin ≤ e ≤ emax} | G = F(p, emin, +∞); bounds ±(2 − 2^(1−p))·2^emax |
+| `fixed(d, lo..hi)` | {x ∈ G(d) : lo ≤ x ≤ hi} | G = G(d) |
+| `D(k, R)` (built), `Q(k, R)` | `fixed(10^k, R)`, `fixed(2^k, R)` | abbreviations |
+| `float(b, p, emin, emax)` | {m·b^(e−p+1) : \|m\| < bᵖ, emin ≤ e ≤ emax} | G = float(b, p, emin, +∞); bounds ±(b − b^(1−p))·b^emax |
+| `F(p, emin, emax)` | `float(2, p, emin, emax)` | an abbreviation |
 | `F64` = `F(53, -1022, 1023)` | binary64's finite values, subnormals included, one zero | as above |
 | `F32` = `F(24, -126, 127)` | binary32's | as above |
 | `{x ∈ S : φ}` | separation (ADR 0084) | S's grid, φ's interval |
+
+**The exponent of `float` is its leading digit's**, IEEE 754's emin and emax, as F's was: binary64 is
+float(2, 53, −1022, 1023) and decimal64 float(10, 16, −383, 384). With e₀ = e − p + 1 the exponent of the
+last digit, the same sets read [−1074, 971] and [−398, 369]. (bases-research §6 wrote those two beside F's
+abbreviation, which reads the first; ADR 0188 item 4's `F(p, a, b) = float(2, p, a, b)` decides it.) `float`
+with emin = emax is a grid between two bounds.
 
 **Every set a rounding targets is S = G ∩ [a, b]**, a grid restricted to an interval. A rounding onto
 any other set is refused, saying which.
@@ -102,12 +115,14 @@ Each is a **monotone retraction** onto G: x ≤ y ⇒ r(x) ≤ r(y), and r(g) = 
 - **`'sat`** is clamp_[a,b] ∘ r_G,nearest, total, with no obligation.
 - **Least sort**: ℤ if G ⊆ ℤ, else N.
 - **Integer division is a rounding**: `a / b` is r_ℤ,zero(a ÷ b), `a % b` is a − b·(a / b), and both
-  need a, b ∈ ℤ and b ≠ 0. `3.5 / 2` is refused, pointing to `round(S, 3.5 ÷ 2)`.
+  need a, b ∈ ℤ and b ≠ 0. `3.5 / 2` is refused, pointing to `3.5 ÷ 2` (*built*: to `round(S, 3.5 ÷ 2)`).
+
+**`a ÷ b`** (ASCII `\div`) is N's own, with the obligation b ≠ 0, and stands anywhere (ADR 0188). Its laws
+are the field's, with no rounding in them: (a ÷ b)·b = a, a ÷ b = a·(1 ÷ b), (a + b) ÷ c = a ÷ c + b ÷ c.
+*Built*: only as the root of a rounding's argument, one per rounding.
 
 **The operations that leave N** are written only as the root of a rounding's argument, one per rounding
-(Theorem T):
-- **`a ÷ b`** (ASCII `\div`), with the obligation b ≠ 0;
-- **`sqrt(a)`**, with the obligation a ≥ 0.
+(Theorem T): **`sqrt(a)`**, with the obligation a ≥ 0, and the transcendentals.
 
 In a claim they may stand anywhere, because the logic never prints. The transcendentals are specified
 (floats-research §14.3) and **not built**: a program naming one is refused, saying so.
@@ -126,22 +141,56 @@ sorts stable: round(S, t) has sort N exactly when t has, so the rewrite changes 
 
 ## 4. Every answer is a function of the inputs
 
-Every operation is N's (exact), a rounding of an N-term, or a rounding of one ÷ or √ of N-terms, so the
+Every operation is N's (exact), a rounding of an N-term, or a rounding of one √ of an N-term, so the
 program's value is a function of its inputs (Theorem D). Staging folds a constant rounding exactly: a
 rounding of a literal, or of a term of literals, is computed when compiling, by exact rational
 arithmetic, and the result is a literal (ADR 0009).
 
 ## 5. Facts and representations
 
-Each value of sort N has two facts: its **scale** σ, an upper bound on its least k, and its
-**interval**. ρ chooses, cheapest first:
+Each value of sort N has two facts: its **interval**, and its **denominator** δ ∈ (ℕ⁺ ∪ {∞}, |), the
+divisibility lattice with a top, read as x ∈ G(δ), where ∞ says nothing. Its transfers are Theorem 1's of §1:
+
+| operation | δ |
+|---|---|
+| a constant p/q | q |
+| an integer | 1 |
+| a + b, a − b, a join, a conditional | lcm(δ_a, δ_b) |
+| a · b | δ_a · δ_b |
+| a ÷ b, b a constant p/q | δ_a · \|p\| (q multiplies the numerator) |
+| a ÷ b, b = n/δ_b, n's interval in [−N, N] without 0 | δ_a · lcm(1, …, N) |
+| a ÷ b, otherwise | ∞ |
+| round(fixed(d, R), e) | d |
+| round(float(b, p, emin, emax), e) | b^max(0, p − 1 − emin) |
+
+*The divisor's row.* x = a ÷ (n/δ_b) = a·δ_b/n, so den x | δ_a·|n|. |n| ranges over a finite set, and its least
+upper bound in the divisibility order is the set's lcm, which divides lcm(1, …, N). It is useful only for a
+small N (lcm(1, …, 37) is past 2⁵²), which the cap decides with no threshold of its own.
+
+**The cap.** δ past the word's greatest magnitude W is ∞, which is sound (∞ is the top) and gives up a little:
+m = x·δ in the word would mean |x| < 1 for every value of the class. It also ends every climbing chain at a
+loop's head: a proper multiple is at least double, so a chain below 2⁶³ has at most 63 steps, and the
+analysis may widen to ∞ sooner.
+
+**The decimal scale is this fact on a chain.** σ ≤ k is δ | 10ᵏ, its transfers, max and +, the lattice's lcm
+and product on powers of ten. A numeral differs: 2.50's canonical form is 5/2, so δ = 2 where σ gave 10. The
+answer is the same and the scale smaller.
+
+ρ chooses, cheapest first:
 
 | proven | representation | operations |
 |---|---|---|
 | ℤ, inside the word | the word | today's |
-| σ ≤ k and x·10ᵏ inside the word | **the scaled word**: m = x·10ᵏ, d(m) = m·10⁻ᵏ (ADR 0083's (H, d)) | expanded on the IR into integer operations on m (§6.1), proven by the decision |
+| δ = s < ∞ and x·s inside the word | **the scaled word**: m = x·s, d(m) = m/s (ADR 0083's (H, d)) | expanded on the IR into integer operations on m (§6.1), proven by the decision |
 | ∈ F64 | **a double** | a rounding realized by a target declaration (§6.2); = and < native |
-| anything else | not built in step 1 | refused: "x has no representation yet: an exact interior is step 2; round it, or write round(F64) { … }" |
+| δ = s < ∞, x·s past the word | the rungs of x·s, ADR 0079's ρ on the numerator | §6.1's expansion, its integers ρ's |
+| otherwise | **the rational of any size** (§6.4), reported | the host's, or two integers |
+
+The last row is ADR 0150 carried over (ADR 0188 item 2): **a value past every bounded representation that
+reaches no sink is held exactly and reported**, and `-words` refuses it. It covers an unrounded term of doubles
+too, whose δ is past the cap: floats-research's exact interior (step 2) is then this row's optimization, not a
+refusal's cure. *Built*: rows 1, 2 (for s = 10ᵏ) and 3; the rest is refused, "x has no representation yet: an
+exact interior is step 2; round it, or write round(F64) { … }".
 
 **A double's facts are an interval of reals with double ends** (`ir/doubles.go`), each operation's
 ends rounded outward (Moore 1966), the realized rounding of [lo, hi] being [lo, hi] itself, since r
@@ -170,16 +219,18 @@ chain multiplies by more than 1, the accumulator's bound is F64's own and its ob
 
 ### 6.1 The scaled word
 
-Each operation on scaled values is a law of N under d(m, k) = m·10⁻ᵏ, with k the static scale chosen
-for each value:
+Each operation on scaled values is a law of N under d(m, s) = m/s, with s the static denominator chosen for
+each value (built for s = 10ᵏ):
 
 | operation | expansion |
 |---|---|
-| a + b at scale k | m_a·10^(k−k_a) + m_b·10^(k−k_b) |
-| a · b | m_a·m_b at k_a + k_b |
-| a < b, a = b | at k = max: m_a·10^(k−k_a) < m_b·10^(k−k_b) |
-| round(D(j, R), a, m) with j ≤ k_a | q = r_ℤ,m(m_a ÷ 10^(k_a−j)), at scale j |
-| round(D(j, R), a ÷ b, m) | q = r_ℤ,m((m_a · 10^(j + k_b − k_a)) ÷ m_b), at scale j (the exponent ≥ 0, or the divisor carries the power) |
+| a + b at s = lcm(s_a, s_b) | m_a·(s/s_a) + m_b·(s/s_b) |
+| a · b | m_a·m_b at s_a·s_b |
+| a ÷ k, k a constant p/q | m_a·q·sgn(p) at s_a·\|p\| |
+| a ÷ b, b's numerator in a finite set of lcm L (§5) | m_a·s_b·(L / m_b) at s_a·L, that division exact |
+| a < b, a = b | at s = lcm: m_a·(s/s_a) < m_b·(s/s_b) |
+| round(fixed(d, R), a, m) | q = r_ℤ,m((m_a·d) ÷ s_a) at d, the factor gcd(d, s_a) taken out first |
+| round(fixed(d, R), a ÷ b, m) | q = r_ℤ,m((m_a·s_b·d) ÷ (m_b·s_a)) at d, the constants' common factor taken out first |
 
 r_ℤ,m(u ÷ v) on integers is **integer division with a mode**, from `/` and `%`: each mode corrects the
 truncated quotient by the remainder's sign and size (`'nearest` compares 2|r| with |v|). Every
@@ -237,15 +288,26 @@ float declarations and the surveys' `float64 → F64` would move to, and the dec
 option of a double on Java and JavaScript. Until then a Tier 2 declaration types its result F64, and
 a program that returns one at an export claims, as before, the host's value.
 
+### 6.4 The rational of any size
+
+(p, q) with q ≥ 1, its abstraction function p/q. gcd(p, q) = 1 is not part of the representation's meaning: it
+is a normal form the operations keep (Henrici's algorithms, Knuth vol. 2 §4.5.1, whose sum takes the gcd of
+the denominators first), so that the sizes are the value's own. +, −, ·, ÷, = and < are the field's on pairs,
+total but for ÷'s divisor. A host's own rational where it has one (Go's `big.Rat`), else two integers of any
+size, which every target has (ADR 0099). It crosses into a bounded representation by a rounding or a proven
+claim, and to a host only as what a program makes of it: `decimal(x, places)`, a numerator, a denominator.
+**Not built.**
+
 ## 7. Refusals, each with its reason
 
-- A ÷ or √ not at the root of a rounding.
-- Two at one root.
+- A √ not at the root of a rounding, or two at one root. (*Built*: a ÷ too.)
+- A ÷ whose divisor is not proven other than 0.
 - A transcendental, not built.
 - `/` or `%` on a non-integer.
 - A rounding onto a set that is not a grid restricted to an interval.
 - A rounding's obligation unproven.
-- A value with no representation.
+- A value with no representation (*built*; by §5 there is none, once §6.4 is).
+- A value held exactly for its size, under `-words`.
 - A rounding of a double term no declaration realizes, or onto F64 but to the nearest.
 - A double a host computed, where the language's numbers would read it.
 - A term of doubles not rounded: an exact interior, step 2.
@@ -258,6 +320,13 @@ Each Tier 1 name has a case in `gauntlet/conformance/`, run on Go, the JVM and J
 - the scope against the per-operation spelling;
 - the literal 0.1, exact and rounded;
 - `/` on integers, unchanged.
+
+With the sort ℚ (§10):
+- 1 ÷ 3 + 1 ÷ 3 + 1 ÷ 3 = 1, folded, and computed from a parameter;
+- degrees, minutes and seconds in `fixed(3600, 0..360)`, the operations proven in a word on every target;
+- the mean of three cents, exact in `fixed(300, R)`, and rounded to cents in every mode;
+- a divisor in 1..12 in a word (lcm 27,720), and one in 1..10⁶ held exactly and reported;
+- the harmonic sum of 1..100, exact, and rounded to a grid at each step (two different numbers).
 
 ## 9. Step 1: what is built, in order, each with a time limit
 
@@ -321,3 +390,17 @@ fusion in `ir/golang`, a false `ensure` by `gauntlet/differential/cases/f64-roun
 - Go's `math.Exp` claimed as `round(F64, exp(x))`: not planted, since a declaration whose `ensure` is
   no ring term realizes nothing (`ringTerm`), and no target declares one;
 - a decode letting NaN in: waits for the decode (§6.3).
+
+## 10. The sort ℚ: the order
+
+ADR 0188 item 6, each step with its planted faults, the specification above first (2026-11-29):
+1. **The core's numeral a rational in lowest terms** (`core/num.go`), the reader's numerals and the IR's text with
+   it, ÷ folded on closed terms; nothing emitted changes. *Planted*: a rational not in lowest terms compared by
+   its parts.
+2. **÷ at sort N anywhere**, its divisor's obligation, the denominator fact δ in place of σ, the scaled word for
+   any s. *Planted*: lcm read as max (1/2 + 1/3 at s = 3), a product's δ as the lcm, the sign of a negative
+   constant divisor lost, the dynamic divisor's lcm one short.
+3. **`fixed(d, R)`** in the grid procedure and at every claim `D` has, D an abbreviation of it; `num.base` and
+   `num.sexagesimal`; YBC 7289's 1;24,51,10 the first program.
+4. **The rational of any size**, its report and `-words`, on four targets; then `harmonic`.
+5. **`float(b, p, emin, emax)`**, when a program needs a decimal format.

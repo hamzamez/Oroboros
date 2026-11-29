@@ -184,6 +184,9 @@ func entry(tg *emit.Target, name, irName string, sig *core.Sig, nf *core.Term, a
 	}
 	// THE DECISION (ADR 0032 step 4, spec §7).
 	f, err := Lower(tg, irName, sig, nf, Options{Decided: true})
+	if f != nil {
+		f.unstated = sig == nil || sig.Unstated
+	}
 	if err != nil {
 		return nil, nil, err
 	}

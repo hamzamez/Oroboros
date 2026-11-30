@@ -1,0 +1,314 @@
+package ir
+
+import (
+	"strings"
+
+	"oroboros/core"
+	"oroboros/emit"
+)
+
+// A TABLE IS REPRESENTED POSITION BY POSITION (ADR 0189): ρ([0, n) → S) = [0, n) → ρ(S). The
+// rung above the word is the least fixed point of supply and demand over a function's
+// integers (big.go), and a table's element is one of them. A CLASS is the tables that flow
+// into one another, one representation by Theorem D′, and its element ε one node more:
+//
+//	a store t[i] := v, a literal's entry, a rule's value        a join of v into ε
+//	a read t[i]                                                 a join of ε into the read
+//
+// so a value held exactly and stored supplies the class, the class demands every value stored
+// in it, a word among them by ι, and what is read from it is held exactly, coming back into
+// the word where its own fact lies there, as any value of the rung does. Nothing is a sink by
+// being stored. What is one is what was: an index, a host's word, a claim in the word, and a
+// class whose representation something FIXES: the function's boundary, a host's parameter or
+// result, a callback's table, a struct's field.
+//
+// The facts need nothing: a table's elements are the hull of what is stored, on ℤ, with no
+// word assumed (interval.go's el), so a class whose stores are proven in the word stays there,
+// and one whose hull leaves it is taken by the operation that left it.
+
+// epsilonBase numbers the classes' elements apart from a function's values.
+const epsilonBase V = 1 << 28
+
+// tclassOf are a function's classes of integer tables on a target that has an integer of any
+// size to hold an element in.
+type tclassOf struct {
+	parent []V
+	free   map[V]bool // a root whose representation nothing fixes, or fixes at ℤ
+	z      map[V]bool // a root a declaration fixes at the host's integers of any size
+}
+
+// PlantTableIsAWord reads every table as fixed at the word, as before: a prefix sum past 2⁶³
+// is refused at its store (TestATableIsRepresentedPositionByPosition).
+var PlantTableIsAWord bool
+
+// PlantBoundaryClassFree reads a boundary as fixing nothing: an export's `[]int` is then a
+// table of big integers inside (TestATableIsRepresentedPositionByPosition).
+var PlantBoundaryClassFree bool
+
+// integerTable says v is a table of integers, flat.
+func integerTable(tg *emit.Target, ty string) bool {
+	ty = unbuffer(ty)
+	e, ok := strings.CutPrefix(ty, "array ")
+	if !ok {
+		return false
+	}
+	switch tg.ValueType(e) {
+	case "int", core.BigType:
+		return true
+	}
+	return false
+}
+
+// ExactElems says a table's elements are integers of any size.
+func ExactElems(ty string) bool { return unbuffer(ty) == "array "+core.BigType }
+
+// PlantZeroFillNil leaves such a table as the host makes it, null at every index nothing
+// wrote (TestATableIsRepresentedPositionByPosition).
+var PlantZeroFillNil bool
+
+// resultFixes says the header fixes the representation of result j's elements: it is not
+// declared `Array(Int)`, whose elements are ℤ and held as ρ of what is proven of them (ADR
+// 0189 item 3, as a result `Int` is, ADR 0147), nor left unclaimed.
+func resultFixes(sig *core.Sig, j int) bool {
+	if PlantTableResultFixed {
+		return true
+	}
+	if resultUnclaimed(sig, j) {
+		return false
+	}
+	ty := sig.Result
+	if len(sig.Results) > 0 {
+		ty = ""
+		if j < len(sig.Results) {
+			ty = sig.Results[j]
+		}
+	}
+	return ty != "array int"
+}
+
+// PlantTableResultFixed reads a result `Array(Int)` as the host's words: prefix_sums over
+// them is refused, as finding 119 has it (TestAResultTableIsRhoOfItsElements).
+var PlantTableResultFixed bool
+
+func tableClasses(tg *emit.Target, f *Func, sig *core.Sig) *tclassOf {
+	if PlantTableIsAWord || WordsOnly || !tg.HasBig() || tg.BigRepr == "limbs" {
+		return nil
+	}
+	return classesOf(tg, f, func(j int) bool { return resultFixes(sig, j) })
+}
+
+// doubleClasses are f's classes a double word may hold (double.go): every boundary fixes
+// one, a host having no such element, and a rule's table, whose element is a region's.
+func doubleClasses(tg *emit.Target, f *Func) *tclassOf {
+	if PlantTableNoDouble || tg.DoubleWidth != 128 {
+		return nil
+	}
+	c := classesOf(tg, f, func(int) bool { return true })
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OTabulate {
+				for _, v := range s.Res {
+					delete(c.free, c.find(v))
+				}
+			}
+		}
+	})
+	for v, ty := range f.Types {
+		if e := ElemOf(tg, unbuffer(ty)); e == core.BigType || e == core.U64Type {
+			delete(c.free, c.find(V(v)))
+		}
+	}
+	return c
+}
+
+// PlantTableNoDouble gives no table the double word: a table of products of two words is
+// the host's integers of any size, and windows refuses it (TestADoubleWordTable).
+var PlantTableNoDouble bool
+
+// DoubleTable says a table's elements are held in the double word, two digits each: its
+// elements' range is past both words.
+func DoubleTable(ty string) bool {
+	e, ok := strings.CutPrefix(unbuffer(ty), "array ")
+	return ok && pastBothWords(e)
+}
+
+func classesOf(tg *emit.Target, f *Func, resultFixed func(j int) bool) *tclassOf {
+	nv := len(f.Types)
+	c := &tclassOf{parent: make([]V, nv), free: map[V]bool{}}
+	for i := range c.parent {
+		c.parent[i] = V(i)
+	}
+	is := func(v V) bool { return v >= 0 && int(v) < nv && integerTable(tg, f.Types[v]) }
+	union := func(a, b V) {
+		if is(a) && is(b) {
+			if ra, rb := c.find(a), c.find(b); ra != rb {
+				c.parent[rb] = ra
+			}
+		}
+	}
+	fixed := map[V]bool{}
+	fix := func(v V) {
+		if is(v) {
+			fixed[v] = true
+		}
+	}
+	exits := func(r *Region, k Term, res []V) {
+		for _, args := range exitsOf(r, k) {
+			for j, a := range args {
+				if j < len(res) {
+					union(res[j], a)
+				}
+			}
+		}
+	}
+	if !PlantBoundaryClassFree {
+		for _, p := range f.Params {
+			fix(p)
+		}
+		for _, args := range exitsOf(f.Body, TYield) {
+			for j, a := range args {
+				if resultFixed(j) {
+					fix(a)
+				}
+			}
+		}
+	}
+	f.Walk(func(r *Region) {
+		for _, pi := range r.Pis {
+			union(pi.V, pi.Of)
+		}
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			switch s.Op {
+			case OThe, ORestrict, OSet:
+				if len(s.Res) > 0 && len(s.Args) > 0 {
+					union(s.Res[0], s.Args[0])
+				}
+				// an ascription of a set of tables is a claim, and one in the word fixes
+				// the word: what it claims of the elements is proven there
+				if s.Op == OThe && s.Type != "" && integerTable(tg, s.Type) && core.ArrayElem(unbuffer(s.Type)) != "int" {
+					fix(s.Res[0])
+				}
+			case OIndex, OLen, OConst, OArray:
+			case OTabulate:
+			case OIf:
+				exits(s.Sub[0], TYield, s.Res)
+				exits(s.Sub[1], TYield, s.Res)
+			case OLoop:
+				for j, q := range s.Sub[0].Params {
+					union(q, s.Args[j])
+				}
+				exits(s.Sub[0], TContinue, s.Sub[0].Params)
+				exits(s.Sub[0], TBreak, s.Res)
+			case OBuild:
+				exits(s.Sub[0], TYield, s.Res)
+			case OBuildMap:
+				exits(s.Sub[0], TYield, s.Res)
+			default:
+				// a host's parameter or result, a callback's, a struct's field, a map's
+				// key list, a comparison of two tables: its representation is another's
+				for _, v := range s.Args {
+					fix(v)
+				}
+				for _, v := range s.Res {
+					fix(v)
+				}
+				for _, sub := range s.Sub {
+					for _, v := range sub.Params {
+						fix(v)
+					}
+					for _, args := range exitsOf(sub, TYield) {
+						for _, v := range args {
+							fix(v)
+						}
+					}
+				}
+			}
+			// a numeral in read-only data and a name of the target's own are fixed
+			if s.Op == OConst || s.Op == OGlobal {
+				for _, v := range s.Res {
+					fix(v)
+				}
+			}
+		}
+	})
+	for v := range f.Types {
+		if is(V(v)) {
+			c.free[c.find(V(v))] = true
+		}
+	}
+	for v := range fixed {
+		delete(c.free, c.find(v))
+	}
+	// A CLASS A DECLARATION HOLDS IN ℤ, an export's parameter `Array(Int)` or a result past
+	// the word, is the rung's own: ε is in B, and what is stored there is demanded
+	c.z = map[V]bool{}
+	for v, ty := range f.Types {
+		if is(V(v)) && tg.ValueType(ElemOf(tg, unbuffer(ty))) == core.BigType {
+			c.z[c.find(V(v))], c.free[c.find(V(v))] = true, true
+		}
+	}
+	return c
+}
+
+// heldInZ are the elements of the classes a declaration holds in ℤ.
+func (c *tclassOf) heldInZ() []V {
+	if c == nil {
+		return nil
+	}
+	var out []V
+	for r := range c.z {
+		out = append(out, epsilonBase+r)
+	}
+	return out
+}
+
+func (c *tclassOf) find(v V) V {
+	for c.parent[v] != v {
+		c.parent[v] = c.parent[c.parent[v]]
+		v = c.parent[v]
+	}
+	return v
+}
+
+// eps is the element of t's class, −1 where t is no table of a free class.
+func (c *tclassOf) eps(t V) V {
+	if c == nil || t < 0 || int(t) >= len(c.parent) {
+		return -1
+	}
+	if r := c.find(t); c.free[r] {
+		return epsilonBase + r
+	}
+	return -1
+}
+
+// elements are the joins a statement makes of a free class's element: what it puts there,
+// and what it reads.
+func (c *tclassOf) elements(s *Stmt) (eps V, put []V, read V) {
+	read = -1
+	if c == nil {
+		return -1, nil, -1
+	}
+	switch s.Op {
+	case OSet:
+		if len(s.Args) == 3 {
+			return c.eps(s.Args[0]), s.Args[2:], -1
+		}
+	case OIndex:
+		if len(s.Args) == 2 && len(s.Res) == 1 {
+			return c.eps(s.Args[0]), nil, s.Res[0]
+		}
+	case OArray:
+		if len(s.Res) == 1 {
+			return c.eps(s.Res[0]), s.Args, -1
+		}
+	case OTabulate:
+		if len(s.Res) == 1 && len(s.Sub) == 1 {
+			for _, args := range ownExits(s.Sub[0], TYield) {
+				put = append(put, args...)
+			}
+			return c.eps(s.Res[0]), put, -1
+		}
+	}
+	return -1, nil, -1
+}

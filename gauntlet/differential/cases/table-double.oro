@@ -1,0 +1,19 @@
+// A TABLE OF PRODUCTS OF TWO WORDS (ADR 0189 item 1): its elements are in (−2¹²³, 2¹²³), the
+// double word's, held as two digits a position on Go, the JVM and windows and in ℤ on
+// JavaScript. A literal past the word beside a store, a negative element, a length read
+// where it is doubled, and a table filled by one loop and read by another.
+// opaque
+// inputs: 0 1 2 9
+// expect: 620399 475331 506893 368015
+fn run(k ∈ 0..9) (Int) {
+    n = k + 40
+    var p := array { 0 : _ ∈ 0..n-1 }
+    loop i = 0 {
+        i >= n -> ()
+        else -> { p[i] := (i * 2^55 + k) * (2^61 - i * 3^37); again(i + 1) }
+    }
+    loop i = 0, acc = 0 {
+        i >= len(p) -> acc
+        else -> again(i + 1, (acc + (p[i] mod 1000003) + (p[i] >> 70)) mod 1000003)
+    } + (if p[1] < p[0] { 1000000007 } else { 0 })
+}

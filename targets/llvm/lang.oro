@@ -222,15 +222,15 @@ module lang {
     // (ADR 0091), is the allocator's, and making a string from bytes copies
     // nothing for it. b(n, w) = n·w + 9 is every term's size below, one
     // definition, so an allocation and its release ask one size.
-    // n ≤ ⌊(2⁶³ − 9)/8⌋, allocate's own bound, so n·w + 9 is in the word
-    fn bytes(n ∈ 0..1152921504606846974, w ∈ 1..8) (Nat) { n * w + 9 }
+    // n ≤ ⌊(2⁶³ − 9)/16⌋, allocate's own bound, so n·w + 9 is in the word
+    fn bytes(n ∈ 0..576460752303423487, w ∈ 1..16) (Nat) { n * w + 9 }
 
     // ---- RELEASE (ADR 0096): a table's storage given back at its death, the
     // inverse of `allocate`. n is len(t) and w its element width, so the region
     // is b(n, w) bytes, the size `allocate` asked `region` for; n ≤ 2⁴⁷ − 9 by
     // the address space (windows.oro's max_len), so the size is in the word.
     // ir.Release places the call, and the verifier's W11 checks it.
-    fn release(t ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..8) (Bool) { os.release(t, bytes(n, w)) }
+    fn release(t ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (Bool) { os.release(t, bytes(n, w)) }
 
     // REUSE (ADR 0096): release(p, b) followed by region(b) is the region p,
     // zeroed, up to its address, since nothing reaches p after its release
@@ -238,7 +238,7 @@ module lang {
     // takes the token, zeroed, and allocates only when the token is null (a
     // loop's first iteration). ir.Reuse hands tokens only of equal size, and
     // W12 checks it.
-    fn reuse(tok ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..8) (ptr) {
+    fn reuse(tok ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (ptr) {
         // b ≤ A_t is zero's precondition (ADR 0122 item 3), true of a dead
         // region, which `region` answered; the token carries no fact of its
         // size, so it is tested, the arm past it exhaustion (a missing proof)
@@ -252,7 +252,7 @@ module lang {
     // A TOKEN GIVEN BACK (ADR 0096's reuse): on an iteration's arm that makes
     // no table of its size, the token it was handed is released, unless it is
     // null, so a token is consumed once on every path.
-    fn discard(tok ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..8) (Bool) {
+    fn discard(tok ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (Bool) {
         if llvm.is_null(tok) { true } else { release(tok, n, w) }
     }
 
@@ -283,20 +283,20 @@ module lang {
         }
     }
 
-    // ---- MEMORY (ADR 0092): ι(alloc), alloc : ℕ × {1, 8} → Region, a table of
+    // ---- MEMORY (ADR 0092): ι(alloc), alloc : ℕ × {1, 8, 16} → Region, a table of
     // n elements of w bytes behind its 8-byte length, zero on creation, its
     // semantics. A request past what any address space holds is EXHAUSTION, as
     // a null answer is, so the term is total. The guard bounds n by the widest
-    // element, n ≤ ⌊(2⁶³ − 9)/8⌋, so that n·w + 8 is inside the word for every
-    // w ∈ 1..8 by the intervals alone; a request it turns away is above 2⁶⁰
-    // elements, past x64's 2⁴⁷ bytes, exhaustion either way. The guard states
+    // element, n ≤ ⌊(2⁶³ − 9)/16⌋, so that n·w + 8 is inside the word for every
+    // w ∈ 1..16 by the intervals alone (16 a double word's, ADR 0189); a request it
+    // turns away is above 2⁵⁹ elements, past x64's 2⁴⁷ bytes, exhaustion either way. The guard states
     // the whole domain, 0 ≤ n, so that the arm proves n·w + 8 from its own π
     // whatever facts the site has (a length a trapped operation computed).
-    fn allocate(n ∈ Nat, w ∈ 1..8) (ptr) {
+    fn allocate(n ∈ Nat, w ∈ 1..16) (ptr) {
         case {
             // b ≤ A_t is region's precondition (ADR 0122 item 3): one name, so
             // the guard and the obligation are one atom; past it, exhaustion
-            n >= 0 && n <= (2^63 - 9) / 8 -> {
+            n >= 0 && n <= (2^63 - 9) / 16 -> {
                 b = bytes(n, w)
                 if b <= os.max_bytes() { os.region(b) } else { llvm.trap() }
             }
@@ -311,9 +311,9 @@ module lang {
     // without it. No element store reaches the byte past the elements, so the
     // raw region's zero there is written here, one byte; a token of the same
     // size holds its predecessor's, untouched since.
-    fn allocate_raw(n ∈ Nat, w ∈ 1..8) (ptr) {
+    fn allocate_raw(n ∈ Nat, w ∈ 1..16) (ptr) {
         case {
-            n >= 0 && n <= (2^63 - 9) / 8 -> {
+            n >= 0 && n <= (2^63 - 9) / 16 -> {
                 b = bytes(n, w)
                 p = if b <= os.max_bytes() { os.region_raw(b) } else { llvm.trap() }
                 // THE BYTE PAST THE ELEMENTS AT EITHER LAYOUT (ADR 0122's
@@ -329,7 +329,7 @@ module lang {
             else -> llvm.trap()
         }
     }
-    fn reuse_raw(tok ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..8) (ptr) {
+    fn reuse_raw(tok ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (ptr) {
         // its predecessor's elements overwrote n + 8 (laid out at w), so the
         // zero of the narrower layout is written again
         if llvm.is_null(tok) { allocate_raw(n, w) } else { z1 = llvm.store_zero(llvm.offset(tok, n + 8)); tok }
@@ -341,7 +341,7 @@ module lang {
     // block's capacity). So it is taken when the classes agree, a longer
     // table included, and given back otherwise; the sizes are the run's,
     // compared here, where R1b's were equal by the facts.
-    fn reuse_fit(tok ∈ ptr, k ∈ 0..2^47-9, n ∈ 0..2^47-9, w ∈ 1..8) (ptr) {
+    fn reuse_fit(tok ∈ ptr, k ∈ 0..2^47-9, n ∈ 0..2^47-9, w ∈ 1..16) (ptr) {
         case {
             llvm.is_null(tok) -> allocate(n, w)
             os.class(bytes(n, w)) == os.class(bytes(k, w)) -> {
@@ -352,7 +352,7 @@ module lang {
             else -> { r = release(tok, k, w); allocate(n, w) }
         }
     }
-    fn reuse_fit_raw(tok ∈ ptr, k ∈ 0..2^47-9, n ∈ 0..2^47-9, w ∈ 1..8) (ptr) {
+    fn reuse_fit_raw(tok ∈ ptr, k ∈ 0..2^47-9, n ∈ 0..2^47-9, w ∈ 1..16) (ptr) {
         case {
             llvm.is_null(tok) -> allocate_raw(n, w)
             // a shorter table's end falls inside its predecessor's elements

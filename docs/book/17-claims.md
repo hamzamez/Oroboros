@@ -325,7 +325,7 @@ export fn chain(i ∈ Int, n ∈ Int, t ∈ Array(Int)) (Int) where 0 <= i && i 
 
 <!-- gen go docs/book/code/claims/chain.oro -->
 ```go
-func ClaimsChain(v0 int, v1 int, v2 []int) int {
+func ClaimsChain(v0 int, v1 int, v2 []*big.Int) *big.Int {
     _ = v1
     v17 := v2[v0]
     return v17
@@ -385,7 +385,7 @@ export fn strict(a ∈ 0..100, b ∈ 0..100) (Int) where a < b { 1000 / (b - a) 
 
 <!-- gen go docs/book/code/claims/combine.oro -->
 ```go
-func ClaimsCombine(v0 int, v1 int, v2 []int) int {
+func ClaimsCombine(v0 int, v1 int, v2 []*big.Int) *big.Int {
     v34 := (v0 + v1)
     v35 := v2[v34]
     return v35
@@ -466,7 +466,7 @@ export fn counted(n ∈ 0..1000) (0..1000) {
 
 <!-- gen go docs/book/code/claims/sources.oro -->
 ```go
-func ClaimsEither(v0 int, v1 []int) int {
+func ClaimsEither(v0 int, v1 []*big.Int) *big.Int {
     v17 := (v0 > 50)
     if v17 {
         v20 := (v0 - 50)
@@ -491,7 +491,7 @@ func ClaimsEquation(v0 int) int {
     return v15
 }
 
-func ClaimsThird(v0 []int) int {
+func ClaimsThird(v0 []*big.Int) *big.Int {
     v5 := v0[2]
     return v5
 }
@@ -1683,7 +1683,7 @@ export fn parity(n ∈ 0..100, t ∈ Array(Int)) (Int) where len(t) == 2 { t[n %
 
 <!-- gen go docs/book/code/claims/parity.oro -->
 ```go
-func ClaimsParity(v0 int, v1 []int) int {
+func ClaimsParity(v0 int, v1 []*big.Int) *big.Int {
     v17 := (v0 & 1)
     v18 := v1[v17]
     return v18
@@ -1780,13 +1780,13 @@ condition is false. Chapter 13's "a guard you are sure of" and chapter 14's bina
 are this. It is the right answer when the fact comes from outside, and an honest answer
 when it is true but beyond the method.
 
-**Ask for a trap.** Where a value must be held in a word, as a table's element must, and the
+**Ask for a trap.** Where a value must be held in a word, as an element of this result must, and the
 proof that it fits fails, the `-checked` flag emits the host's own overflow check in place of
 the proof:
 
 <!-- file docs/book/code/claims/no-add.oro -->
 ```go
-export fn shifted(a ∈ Array(Int)) (Array(Int)) where len(a) > 0 {
+export fn shifted(a ∈ Array(-2^63..2^63-1)) (Array(-2^63..2^63-1)) where len(a) > 0 {
     var s := array { 0 : _ ∈ 0..len(a)-1 }
     loop i = 0 {
         i < len(a) -> { s[i] := a[i] + a[0]; again(i + 1) }
@@ -1819,8 +1819,8 @@ gen: claims-shifted: 1 of 2 integer operation(s) cannot be proven to stay inside
             v9[v10] = v24
 ```
 
-Two words may add to more than a word holds, and `s[i]` holds a word, so without the flag the
-function is refused. With it, the addition is done and then checked, and the program stops if it
+Two words may add to more than a word holds, and the result says its elements are words, so without
+the flag the function is refused. (Say `(Array(Int))` and it is not: Go gets a `[]*big.Int`.) With it, the addition is done and then checked, and the program stops if it
 wrapped. Go's `+` wraps, so the check is a fact about the wrapped sum: it left the word exactly when
 its sign is unlike both operands' signs, `((s ^ a) & (s ^ b)) < 0`. That is
 chapter 16's `expect`, supplied by the build line: the program still never computes a wrong

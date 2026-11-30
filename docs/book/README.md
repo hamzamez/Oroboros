@@ -1037,10 +1037,10 @@ point too, found eleven, four fixed:
      operand of array is held in arbitrary precision*), and a computed value past the word stored
      into a table is refused on every target; the one way to write it is the program holding its
      own limbs. A correct program refused, no wrong answer. The tour's §1.8 said it as a fact about
-     tables; it now says it is the compiler's limit. Not fixed: by ADR 0150 an element's
-     representation is ρ of the elements' facts, the host's array of big integers on Go, the JVM
-     and JavaScript and, on windows, a table of K(ℕ\*) numerals, a table inside a table (R1's
-     storage); a research note first, on the plan (hamza, 2026-11-22).
+     tables; it now says it is the compiler's limit. **Fixed**
+     (ADR 0189, [ztable](../../gauntlet/results/ztable-2026-11-30.md)): an element is held as a single
+     integer is, the word, two digits a position, or the host's integers; on Windows a table whose
+     elements pass the double word is refused by name, a table inside a table not built.
 120. **A constant past the word returned as `Int` is refused.** Chapter 2's `too_big`, `2^62 *
      4`, compiled as `export fn too_big() (Int)`, and `export fn lit() (Int) {
      18446744073709551616 }` itself, were refused on Go, the JVM and windows (*mul [−inf, +inf] in

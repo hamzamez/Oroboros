@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"oroboros/emit"
+	"oroboros/ir/llvm"
 	"oroboros/planted"
 )
 
@@ -280,6 +281,14 @@ export fn main() {
 	}
 	if !planted.Due(t) {
 		return
+	}
+	// a constant's digits laid out as words, read as the 32-bit digits they are
+	llvm.PlantNumeralWords = true
+	one32, err32 := runOnMayFail(t, "use win/print\nexport fn main() { print.print_str(decimal((7^60 * 3^130) % (3^130 + 1))) }\n", "windows32")
+	llvm.PlantNumeralWords = false
+	wantOne := new(big.Int).Rem(new(big.Int).Mul(pow(7, 60), pow(3, 130)), new(big.Int).Add(pow(3, 130), one))
+	if err32 == nil && one32 == wantOne.String() {
+		t.Error("a numeral's constant laid out as words should be misread on windows32")
 	}
 	emit.PlantNatBase64 = true
 	_, err = buildAndRunNoExec(t, src, "windows32")

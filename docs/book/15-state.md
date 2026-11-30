@@ -762,7 +762,7 @@ export fn zero_first(t ∈ Array(Int)) (Array(Int)) where len(t) > 0 {
 ```js
 export function stateZeroFirst(v0) {
     const v4 = v0.length;
-    const v6 = new Array(v4).fill(0);
+    const v6 = new Array(v4).fill(0n);
     let v5;
     let v9 = 0;
     let v10 = v6;
@@ -773,7 +773,7 @@ export function stateZeroFirst(v0) {
         v10[v9] = v0[v9];
         continue;
     }
-    v10[0] = 0;
+    v10[0] = (BigInt(0));
     v5 = v10;
     return v5;
 }
@@ -1554,7 +1554,7 @@ In a loop the count is the loop's:
 
 <!-- file docs/book/code/state/distinct.oro -->
 ```go
-export fn distinct(t ∈ Array(Int)) (Int) where len(t) <= 16 {
+export fn distinct(t ∈ Array(0..10^6)) (Int) where len(t) <= 16 {
     var m := map(16)
     loop i = 0 {
         i >= len(t) -> len(m)
@@ -1567,7 +1567,7 @@ export fn distinct(t ∈ Array(Int)) (Int) where len(t) <= 16 {
 ```go
 note: state-distinct: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
-func StateDistinct(v0 []int) int {
+func StateDistinct(v0 []uint32) int {
     v6 := make(map[int]int, 16)
     var v5 int
     v9 := v6
@@ -1581,7 +1581,7 @@ func StateDistinct(v0 []int) int {
             v8 = v15
             break
         }
-        v18 := v0[v10]
+        v18 := int(v0[v10])
         v9[v18] = 1
         continue
     }
@@ -1601,7 +1601,7 @@ Let the table be one longer and the same loop is refused:
 
 <!-- file docs/book/code/state/no-distinct.oro -->
 ```go
-export fn distinct(t ∈ Array(Int)) (Int) where len(t) <= 17 {
+export fn distinct(t ∈ Array(0..10^6)) (Int) where len(t) <= 17 {
     var m := map(16)
     loop i = 0 {
         i >= len(t) -> len(m)
@@ -1620,7 +1620,7 @@ map itself, and decide what the program does when it is full:
 
 <!-- file docs/book/code/state/distinct-guard.oro -->
 ```go
-export fn distinct(t ∈ Array(Int)) (Int) {
+export fn distinct(t ∈ Array(0..10^6)) (Int) {
     var m := map(16)
     loop i = 0 {
         i >= len(t) -> len(m)

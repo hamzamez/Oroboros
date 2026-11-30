@@ -640,7 +640,7 @@ func CheckCallSets(tg *emit.Target, f *Func) error {
 				// parameter that fixes its class, and a true conflict there is the
 				// class's to refuse (final.go's fix)
 				if at := unbuffer(f.Types[a]); ElemOf(tg, at) != "" && ElemOf(tg, unbuffer(p.Args[j])) != "" &&
-					ElemBytes(tg, at) == 1 && ElemBytes(tg, unbuffer(p.Args[j])) == 8 && !PlantWidthAtKeptCall {
+					ElemBytes(tg, at) < ElemBytes(tg, unbuffer(p.Args[j])) && !PlantWidthAtKeptCall {
 					err = &CallSetError{s.Name, fmt.Sprintf("argument %d of %s is held %d bytes an element and its parameter %d "+
 						"(ADR 0187: a program function reads its tables at its parameters' widths)", j+1, s.Name,
 						ElemBytes(tg, at), ElemBytes(tg, unbuffer(p.Args[j])))}

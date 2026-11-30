@@ -38,6 +38,14 @@ func runChecked(t *testing.T, src, target string) (out string, trapped bool, bui
 	return strings.TrimSpace(string(b)), err != nil, nil
 }
 
+// wordTables holds every table in words for a test of the trap: a store is then a sink, where
+// since ADR 0189 a table nothing fixes holds what the words do not.
+func wordTables(t *testing.T) {
+	t.Helper()
+	ir.PlantTableIsAWord = true
+	t.Cleanup(func() { ir.PlantTableIsAWord = false })
+}
+
 // checkedProgram is a loop applying step k times to z, then storing the result
 // through last into a table, whose element is a word, and printing it. Printed
 // directly, the value is ℤ's at any size since ADR 0147 and nothing traps.
@@ -59,6 +67,7 @@ func checkedProgram(z, step string, k int, last string) string {
 // decision left such an operation `exact` and the build called it a trap:
 // 3^128 printed 1.18 · 10⁶¹ on JavaScript and 3 << 69 printed 0 on Go.
 func TestCheckedStopsOnEveryTarget(t *testing.T) {
+	wordTables(t)
 	for _, tool := range []string{"node", "javac", "java"} {
 		if _, err := exec.LookPath(tool); err != nil {
 			t.Skipf("%s is not on the path", tool)
@@ -135,6 +144,7 @@ func TestCheckedStopsOnEveryTarget(t *testing.T) {
 // too, the bug as it shipped, the program must build and answer wrongly, or
 // this case could not fail.
 func TestAnUntrappedOperationIsRefused(t *testing.T) {
+	wordTables(t)
 	if _, err := exec.LookPath("node"); err != nil {
 		t.Skip("node is not on the path")
 	}
@@ -165,6 +175,7 @@ func TestAnUntrappedOperationIsRefused(t *testing.T) {
 // words and trap on every target: the guard that the first half is not
 // vacuous. PlantKeptCallSink reads the kept parameter as a sink again.
 func TestAKeptParameterIsNoSink(t *testing.T) {
+	wordTables(t)
 	if testing.Short() {
 		t.Skip("builds programs on four targets")
 	}

@@ -39,7 +39,7 @@ func genChecked(t *testing.T, target, src string) (string, error) {
 //     a word is the rung's (an exact dividend's remainder by a word is a
 //     word); PlantTaintThroughRem taints the dividend and refuses it;
 //  3. a value that flows into a sink stays a word: a product stored into a
-//     table is refused for its size, and under -checked trapped, where it
+//     table whose set is the words (ADR 0189) is refused for its size, and under -checked trapped, where it
 //     leaves the word; PlantTaintIgnored holds it exactly and the store
 //     refuses it instead.
 func TestAnIntermediatePastEIsTheIntegersOwn(t *testing.T) {
@@ -66,14 +66,14 @@ func TestAnIntermediatePastEIsTheIntegersOwn(t *testing.T) {
 		}
 	}
 
-	store := "export fn store(a ∈ " + s + ", b ∈ " + s + ", c ∈ " + s + ") (Int) {\n" +
-		"    var t := array { 0 }\n    t[0] := a * b * c\n    t[0]\n}\n"
+	store := "export fn store(a ∈ " + s + ", b ∈ " + s + ", c ∈ " + s + ") (Array(" + s + ")) {\n" +
+		"    var t := array { 0 }\n    t[0] := a * b * c\n    t\n}\n"
 	_, err := onGo(t, store)
 	if err == nil || !strings.Contains(err.Error(), "cannot be proven") {
-		t.Errorf("a product stored into a table: want it refused for its size, got %v", err)
+		t.Errorf("a product stored into a table of words: want it refused for its size, got %v", err)
 	}
 	if _, err := genChecked(t, "go", store); err != nil {
-		t.Errorf("a product stored into a table, -checked: want it trapped where it leaves the word, got %v", err)
+		t.Errorf("a product stored into a table of words, -checked: want it trapped where it leaves the word, got %v", err)
 	}
 	ir.PlantTaintIgnored = true
 	_, err = genChecked(t, "go", store)

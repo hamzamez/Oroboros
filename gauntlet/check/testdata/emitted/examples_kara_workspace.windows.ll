@@ -19,7 +19,7 @@ entry:
   %.s89 = alloca ptr
   %.s90 = alloca i64
   %.s94 = alloca ptr
-  %.s105 = alloca ptr
+  %.s106 = alloca ptr
   %v3 = load i64, ptr %v0
   %v4 = icmp samesign sle i64 65536, %v3
   br i1 %v4, label %.then2, label %.else3
@@ -33,10 +33,10 @@ entry:
   br label %.join4
 .join4:
   %v5 = load i1, ptr %.s6
-  %v15 = icmp samesign sle i64 1, 8
+  %v15 = icmp samesign sle i64 1, 2
   br i1 %v15, label %.then8, label %.else9
 .then8:
-  %v19 = icmp samesign sle i64 8, 8
+  %v19 = icmp samesign sle i64 2, 16
   store i1 %v19, ptr %.s12
   br label %.join10
 .else9:
@@ -47,7 +47,7 @@ entry:
   %v25 = icmp samesign sge i64 65536, 0
   br i1 %v25, label %.then14, label %.else15
 .then14:
-  %v29 = icmp samesign sle i64 65536, 1152921504606846974
+  %v29 = icmp samesign sle i64 65536, 576460752303423487
   store i1 %v29, ptr %.s18
   br label %.join16
 .else15:
@@ -57,7 +57,7 @@ entry:
   %v26 = load i1, ptr %.s18
   br i1 %v26, label %.then19, label %.else20
 .then19:
-  %v35 = mul nuw nsw i64 65536, 8
+  %v35 = mul nuw nsw i64 65536, 2
   %v37 = add nuw nsw i64 %v35, 9
   %v39 = icmp samesign sle i64 %v37, 140737488355328
   br i1 %v39, label %.then25, label %.else26
@@ -158,7 +158,7 @@ entry:
   unreachable
 .join27:
   %v40 = load ptr, ptr %.s75
-  %v112 = mul nuw nsw i64 65536, 8
+  %v112 = mul nuw nsw i64 65536, 2
   %v114 = add nuw nsw i64 %v112, 8
   %v115 = getelementptr inbounds i8, ptr %v40, i64 %v114
   store i8 0, ptr %v115
@@ -195,18 +195,19 @@ entry:
   %v133 = zext i8 %.b100 to i64
   %v134 = mul nuw nsw i64 %v132, %v133
   %.d102 = getelementptr inbounds i8, ptr %v126, i64 8
-  %.e103 = getelementptr inbounds i64, ptr %.d102, i64 %v127
-  store i64 %v134, ptr %.e103
+  %.e103 = getelementptr inbounds i16, ptr %.d102, i64 %v127
+  %.z104 = trunc i64 %v134 to i16
+  store i16 %.z104, ptr %.e103
   %v137 = add nuw nsw i64 %v127, 1
   store ptr %v126, ptr %.s89
   store i64 %v137, ptr %.s90
   br label %.head87
 .exit88:
   %v125 = load ptr, ptr %.s94
-  store ptr %v125, ptr %.s105
+  store ptr %v125, ptr %.s106
   br label %.built86
 .built86:
-  %v122 = load ptr, ptr %.s105
+  %v122 = load ptr, ptr %.s106
   ret ptr %v122
 }
 
@@ -258,8 +259,9 @@ entry:
   %v28 = zext i8 %.b23 to i64
   %v29 = mul nuw nsw i64 %v27, %v28
   %.d25 = getelementptr inbounds i8, ptr %v21, i64 8
-  %.e26 = getelementptr inbounds i64, ptr %.d25, i64 %v22
-  store i64 %v29, ptr %.e26
+  %.e26 = getelementptr inbounds i16, ptr %.d25, i64 %v22
+  %.z27 = trunc i64 %v29 to i16
+  store i16 %.z27, ptr %.e26
   %v32 = add nuw nsw i64 %v22, 1
   store ptr %v21, ptr %.s12
   store i64 %v32, ptr %.s13

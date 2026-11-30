@@ -1591,6 +1591,12 @@ func (c *checker) elemWithin(a, b string) bool {
 		}
 		return nil, nil, false
 	}
+	// ℤ IS ℤ: an entry point's `Array(Int)` is the host's integers of any size (ADR 0189
+	// item 3), and a definition's takes any table of integers, an element held in a word
+	// where the class holds it there, which Theorem D′ decides
+	if core.UnboundedRange(a) && b == "int" {
+		return true
+	}
 	alo, ahi, ok1 := ends(a)
 	blo, bhi, ok2 := ends(b)
 	return ok1 && ok2 && alo.Cmp(blo) >= 0 && ahi.Cmp(bhi) <= 0

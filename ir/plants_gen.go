@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 213 planted faults, registered so that a memo can key on the active ones.
+// 225 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAnalysisKeyNoBody":            &PlantAnalysisKeyNoBody,
@@ -18,6 +18,7 @@ func init() {
 		"PlantBodyKeyNoParams":              &PlantBodyKeyNoParams,
 		"PlantBodyKeyNoZone":                &PlantBodyKeyNoZone,
 		"PlantBodyMemoOff":                  &PlantBodyMemoOff,
+		"PlantBoundaryClassFree":            &PlantBoundaryClassFree,
 		"PlantBoundedAboveTheWordIsTheWord": &PlantBoundedAboveTheWordIsTheWord,
 		"PlantCStmtUUnconverted":            &PlantCStmtUUnconverted,
 		"PlantCStmtUnconverted":             &PlantCStmtUnconverted,
@@ -35,6 +36,7 @@ func init() {
 		"PlantCellTripsIgnored":             &PlantCellTripsIgnored,
 		"PlantClaimAtRunTime":               &PlantClaimAtRunTime,
 		"PlantClaimBeforeNumbers":           &PlantClaimBeforeNumbers,
+		"PlantClaimOverWords":               &PlantClaimOverWords,
 		"PlantClaimResultUndemanded":        &PlantClaimResultUndemanded,
 		"PlantClosedTermsOnLimbs":           &PlantClosedTermsOnLimbs,
 		"PlantCoercionBorrows":              &PlantCoercionBorrows,
@@ -57,6 +59,7 @@ func init() {
 		"PlantElementTop":                   &PlantElementTop,
 		"PlantElementsByIROff":              &PlantElementsByIROff,
 		"PlantElementsUnflattened":          &PlantElementsUnflattened,
+		"PlantElemsByteOrWord":              &PlantElemsByteOrWord,
 		"PlantEndsSaturate":                 &PlantEndsSaturate,
 		"PlantEnsureAffineUnread":           &PlantEnsureAffineUnread,
 		"PlantEntryParamUnseeded":           &PlantEntryParamUnseeded,
@@ -64,6 +67,7 @@ func init() {
 		"PlantFieldCopyEscapes":             &PlantFieldCopyEscapes,
 		"PlantFieldReadTwice":               &PlantFieldReadTwice,
 		"PlantFillDead":                     &PlantFillDead,
+		"PlantFillLenApart":                 &PlantFillLenApart,
 		"PlantFillTailOne":                  &PlantFillTailOne,
 		"PlantFitCount":                     &PlantFitCount,
 		"PlantFitEveryOp":                   &PlantFitEveryOp,
@@ -126,6 +130,7 @@ func init() {
 		"PlantOverIgnored":                  &PlantOverIgnored,
 		"PlantPairCompareLowOnly":           &PlantPairCompareLowOnly,
 		"PlantPairEntryAsWord":              &PlantPairEntryAsWord,
+		"PlantPairInTable":                  &PlantPairInTable,
 		"PlantPairResultAnySet":             &PlantPairResultAnySet,
 		"PlantPairSinks":                    &PlantPairSinks,
 		"PlantPairSmallByLarge":             &PlantPairSmallByLarge,
@@ -172,6 +177,7 @@ func init() {
 		"PlantRuleElemSigned":               &PlantRuleElemSigned,
 		"PlantRungFactsForgotten":           &PlantRungFactsForgotten,
 		"PlantRungOpaque":                   &PlantRungOpaque,
+		"PlantScopeNoJoin":                  &PlantScopeNoJoin,
 		"PlantSecondClassUnchecked":         &PlantSecondClassUnchecked,
 		"PlantSharedConstantMoved":          &PlantSharedConstantMoved,
 		"PlantSignFault":                    &PlantSignFault,
@@ -185,9 +191,13 @@ func init() {
 		"PlantStmtArgsUnasked":              &PlantStmtArgsUnasked,
 		"PlantStorageFault":                 &PlantStorageFault,
 		"PlantStorageWidthIRA":              &PlantStorageWidthIRA,
+		"PlantStoredStillOwned":             &PlantStoredStillOwned,
 		"PlantStructCellArmsUnread":         &PlantStructCellArmsUnread,
 		"PlantTableEndsUnread":              &PlantTableEndsUnread,
 		"PlantTableFieldWide":               &PlantTableFieldWide,
+		"PlantTableIsAWord":                 &PlantTableIsAWord,
+		"PlantTableNoDouble":                &PlantTableNoDouble,
+		"PlantTableResultFixed":             &PlantTableResultFixed,
 		"PlantTaintIgnored":                 &PlantTaintIgnored,
 		"PlantTaintThroughRem":              &PlantTaintThroughRem,
 		"PlantTargetKept":                   &PlantTargetKept,
@@ -201,6 +211,7 @@ func init() {
 		"PlantUnstatedResultFixes":          &PlantUnstatedResultFixes,
 		"PlantUntrappedAccepted":            &PlantUntrappedAccepted,
 		"PlantW14JoinsUnread":               &PlantW14JoinsUnread,
+		"PlantW14TableUnread":               &PlantW14TableUnread,
 		"PlantW15Strict":                    &PlantW15Strict,
 		"PlantWhereDroppedWhole":            &PlantWhereDroppedWhole,
 		"PlantWidthAtKeptCall":              &PlantWidthAtKeptCall,
@@ -211,6 +222,7 @@ func init() {
 		"PlantWindowOwnerNew":               &PlantWindowOwnerNew,
 		"PlantWritesNoBranch":               &PlantWritesNoBranch,
 		"PlantYieldThroughBranch":           &PlantYieldThroughBranch,
+		"PlantZeroFillNil":                  &PlantZeroFillNil,
 		"plantChainFault":                   &plantChainFault,
 		"plantFuseFault":                    &plantFuseFault,
 		"plantGaloisFault":                  &plantGaloisFault,

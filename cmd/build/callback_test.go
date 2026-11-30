@@ -128,6 +128,7 @@ export fn main() {
 	if err != nil {
 		t.Errorf("with Theorem D unchecked the count should build, so the witness can fail: %v", err)
 	}
+	wordTables(t)
 	const joined = `use io
 use go/slices
 export fn main() {

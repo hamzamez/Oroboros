@@ -260,6 +260,7 @@ func BigHull(w core.Word, sigs ...*core.Sig) (bits int, signed, bounded bool) {
 	}
 	bits, any := 0, false
 	for _, ty := range tys {
+		ty = heldSet(ty)
 		if w.ValueType(ty) != core.BigType {
 			continue
 		}

@@ -6,7 +6,8 @@ Status: Accepted (hamza, 2026-11-29, on the four questions of [bigtables-researc
 "B, things that depend on it can wait"; on LLVM's element widths: "agree to A"). Amends
 [0083](0083-a-representation-is-an-abstraction-function-chosen-by-place.md),
 [0147](0147-int-is-the-integers-at-an-entry-point-and-decimal-renders-them.md),
-[0150](0150-a-set-is-a-claim-and-rho-alone-chooses.md). **Not built.**
+[0150](0150-a-set-is-a-claim-and-rho-alone-chooses.md). **Built**: items 1–6
+([ztable](../../gauntlet/results/ztable-2026-11-30.md)); item 7 not.
 
 ## Context
 

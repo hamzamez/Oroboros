@@ -178,6 +178,9 @@ func (p *printer) hostTy(t string) string {
 	if strings.HasPrefix(t, "buffer ") {
 		t = "array " + t[len("buffer "):] // a buffer is the table it is (ADR 0020)
 	}
+	if ir.DoubleTable(t) {
+		return "[]uint64" // two digits a position (double.go)
+	}
 	if strings.HasPrefix(t, "array ") {
 		return p.tg.HostType(t)
 	}
@@ -622,9 +625,13 @@ func (p *printer) stmt(s *ir.Stmt) {
 	case ir.OCall:
 		p.call(s)
 	case ir.OIndex:
+		if p.dblTab(s.Args[0]) {
+			p.dblRead(s)
+			return
+		}
 		p.define(s.Res[0], p.outOf(s.Args[0], s.Res[0], fmt.Sprintf("%s[%s]", p.ref(s.Args[0]), p.ref(s.Args[1]))))
 	case ir.OLen:
-		p.define(s.Res[0], "len("+p.ref(s.Args[0])+")")
+		p.define(s.Res[0], p.Len(s.Args[0], p.ref(s.Args[0])))
 	case ir.OArray:
 		// AN ELEMENT IS STORED IN THE TABLE'S STORAGE TYPE, as a store's is
 		// (OSet): a variable is converted to a narrow element, and a constant,
@@ -634,6 +641,10 @@ func (p *printer) stmt(s *ir.Stmt) {
 		// refused the program first (sumrep-2026-10-06).
 		if p.words[s.Res[0]] != nil {
 			return // printed as the variadic call's arguments (variadicWords)
+		}
+		if p.dblTab(s.Res[0]) {
+			p.define(s.Res[0], "[]uint64{"+strings.Join(p.digits(s.Args), ", ")+"}")
+			return
 		}
 		p.define(s.Res[0], fmt.Sprintf("%s{%s}", p.typeOf(s.Res[0]), strings.Join(p.elements(s), ", ")))
 	case ir.OMap:
@@ -647,6 +658,12 @@ func (p *printer) stmt(s *ir.Stmt) {
 	case ir.OKeys:
 		p.keys(s)
 	case ir.OSet:
+		if p.dblTab(s.Args[0]) {
+			t, i := p.ref(s.Args[0]), p.ref(s.Args[1])
+			d := p.digits(s.Args[2:])
+			p.line("%s[2*%s], %s[2*%s+1] = %s, %s", t, i, t, i, d[0], d[1])
+			return
+		}
 		p.line("%s[%s] = %s", p.ref(s.Args[0]), p.ref(s.Args[1]), p.into(s.Args[0], s.Args[2], p.ref(s.Args[2])))
 	case ir.OInsert:
 		if len(s.Args) > 3 {
@@ -669,6 +686,10 @@ func (p *printer) stmt(s *ir.Stmt) {
 	case ir.ORestrict:
 		// Go's slice expression is the restriction (L13): the same array, a
 		// shorter view, which is what lets the host's prover share one bound.
+		if p.dblTab(s.Args[0]) {
+			p.define(s.Res[0], fmt.Sprintf("%s[:2*%s]", p.ref(s.Args[0]), p.ref(s.Args[1])))
+			return
+		}
 		p.define(s.Res[0], fmt.Sprintf("%s[:%s]", p.ref(s.Args[0]), p.ref(s.Args[1])))
 	case ir.OAssume:
 		// An assumption: its caller guarantees it (ADR 0028). Nothing to run.
@@ -930,7 +951,24 @@ func (p *printer) build(s *ir.Stmt) {
 		p.line("clear(%s)", sp)
 		p.line("%s := %s", p.name(buf), sp)
 	} else {
-		p.line("%s := make(%s, %s)", p.name(buf), p.typeOf(buf), p.ref(s.Args[0]))
+		size := p.ref(s.Args[0])
+		if p.dblTab(buf) {
+			size = "2*" + size
+		}
+		p.line("%s := make(%s, %s)", p.name(buf), p.typeOf(buf), size)
+	}
+	// THE ZERO OF ℤ IS AN INTEGER (tables.md §14.3): a table of integers of any size
+	// (ztable.go) begins with it at every index, one object, since nothing writes into an
+	// element, and this table's own, since one of them may leave by a result
+	if ir.ExactElems(p.f.Types[buf]) && !ir.PlantZeroFillNil && !ir.FillDead(p.f, s) {
+		z, i := fmt.Sprintf("z%d", buf), fmt.Sprintf("i%d", buf)
+		p.imps["math/big"] = true
+		p.line("%s := new(big.Int)", z)
+		p.line("for %s := range %s {", i, p.name(buf))
+		p.ind++
+		p.line("%s[%s] = %s", p.name(buf), i, z)
+		p.ind--
+		p.line("}")
 	}
 	// A build whose every yield is its own buffer IS that buffer (ADR 0031's
 	// freeze copies nothing).
@@ -1036,7 +1074,11 @@ func (p *printer) loop(s *ir.Stmt) {
 			p.spare = map[*ir.Stmt]string{}
 		}
 		p.spare[sb.Build] = sp
-		p.line("%s := make(%s, %d)", sp, p.typeOf(q), sb.Len)
+		size := sb.Len
+		if p.dblTab(q) {
+			size *= 2
+		}
+		p.line("%s := make(%s, %d)", sp, p.typeOf(q), size)
 	}
 	if len(postL) > 0 {
 		p.line("for ; ; %s = %s {", strings.Join(postL, ", "), strings.Join(postR, ", "))
@@ -1069,7 +1111,12 @@ func (p *printer) Index(s *ir.Stmt, t, i string) string {
 	return p.outOf(s.Args[0], s.Res[0], t+"["+i+"]")
 }
 
-func (p *printer) Len(v ir.V, t string) string { return "len(" + t + ")" }
+func (p *printer) Len(v ir.V, t string) string {
+	if p.dblTab(v) {
+		return "(len(" + t + ") / 2)"
+	}
+	return "len(" + t + ")"
+}
 
 func (p *printer) Call(s *ir.Stmt, args []string) string {
 	q := p.tg.Prims[s.Name]

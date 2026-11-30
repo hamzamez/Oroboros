@@ -196,8 +196,8 @@ ADR 0019's rung above the word, chosen on the IR (ADR 0034, 0035). What decides 
   parameter), the word where they bound it inside the word and otherwise the host's integer of any
   size; windows, whose callers are C's, refuses an unbounded one. A result declared `Int` demands
   each yield whose own fact leaves S, so it is held as its values are. **The consent** above is then
-  any consumer whose set is ℤ: `Int`, a range above the word, `decimal`, which prints. A table's
-  element and a map's value are words by storage.
+  any consumer whose set is ℤ: `Int`, a range above the word, `decimal`, which prints. A map's value
+  is a word by storage; a table's element is held as §1d says.
 - **A value held above the word comes back into it where its fact is inside the word** (ADR 0079
   item 4; built 2026-11-15, [chapters56-2026-11-15](../../gauntlet/results/chapters56-2026-11-15.md)):
   at a word position, a value whose proven fact is in S is r(v), `big-word`, the retraction ℤ ⇀ S that
@@ -270,6 +270,38 @@ is held while its table fits, len t ≤ max_len, and a capacity past it is a cra
 short. A bounded set keeps the fixed limbs (§1b), and moves to K(ℕ\*) whole when it uses an operation
 they lack, its set enforced by sign and bit length (ADR 0029). `decimal`'s argument is demanded on every target,
 since render is ℤ's; a word value still renders in the word where the target has no bignum.
+
+## 1d. A table's element (ADR 0189)
+
+**ρ([0, n) → S) = [0, n) → ρ(S)**: a table is held as ρ holds one element, position by position. The
+tables that flow into one another are one **class** and have one representation (Theorem D′), the least
+on the target's ladder that holds everything stored there. A class's element ε is a node of the rung's
+fixed points: a store, a literal's entry and a rule's value join into it, and it joins into each read.
+
+| ε's hull | held as |
+|---|---|
+| in a declared narrow carrier | that carrier (Go's `byte`, `int16`, …; the LLVM layer's `i8`, `i16`, `i32`, signed and unsigned) |
+| in S, or in U where the target has it | the word |
+| in E, where every read is one E computes | the double word: two digits a position, one region of 2n words, [0, n) → (W × W) curried (Go `[]uint64`, the JVM `long[]`); LLVM's `i128` |
+| past that, on a target with a bignum | the host's integers, `[]*big.Int`, `BigInteger[]`, an `Array` of BigInt, reported, and refused by `-words` |
+| past that, on a target with none | refused by name (a table inside a table is not built) |
+
+- **A class is free unless something fixes it**: an export's parameter, a result declared with a set of
+  its own, a host's parameter or result, a callback's table, a struct's field, a kept definition's
+  parameter, a comparison of two tables. A fixed class is a sink, as it was.
+- **A result declared `Array(Int)`** is ρ of its proven elements (ADR 0147's rule for one integer): the
+  host's words where the proof puts them there, its integers of any size where it does not. A host has no
+  table of double words, so E is never a boundary's.
+- **A parameter `Array(Int)` of an export** is the host's integers of any size (`[]*big.Int`,
+  `BigInteger[]`, an `Array` of BigInt), as `Int` is; windows, whose callers are C's, refuses it by name.
+  Words are said, `Array(-2^63..2^63-1)`, a module's `Word`, or a narrower range.
+- **A definition's `Array(Int)` is any table of integers**, so what it claims is decided with its elements
+  ⊤ (ADR 0072), whatever each call holds them in.
+- **A fresh table is full of the zero of ℤ** (tables.md §14.3), so a table of the host's integers is
+  filled with one object that is zero, Go's and the JVM's fresh arrays holding nil. An element is never
+  written in place: an object a table holds is owned by no loop variable (`ir/bigreuse.go`).
+- **On JavaScript a value of U is a pair and a table holds none**, so what is stored past S is in ℤ.
+- **A scope's value is a join** of the rung, as an `if`'s is.
 
 ## 2. Overflow
 

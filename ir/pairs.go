@@ -173,9 +173,22 @@ func PairsLeaving(tg *emit.Target, f *Func, sig *core.Sig) map[V]bool {
 			}
 		}
 	}
+	// A TABLE HOLDS NO PAIR, its element's ladder going from S to the integers of any size
+	// (ztable.go), and neither does a scope's value: what is stored, or yielded, is ℤ's
+	tables := tableClasses(tg, f, sig)
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
+			if e, put, read := tables.elements(s); e >= 0 && !PlantPairInTable {
+				leave(put...)
+				leave(read)
+			}
+			if isScope(s) && !PlantPairInTable {
+				leave(s.Res...)
+				for _, args := range ownExits(s.Sub[0], TYield) {
+					leave(args...)
+				}
+			}
 			if s.Name != "" || len(s.Res) != 1 || !langOp(s) || !(s.Op.IsArith() || s.Op.IsBit() || s.Op.IsCmp()) {
 				continue
 			}
@@ -203,6 +216,10 @@ func PairsLeaving(tg *emit.Target, f *Func, sig *core.Sig) map[V]bool {
 	}
 	return out
 }
+
+// PlantPairInTable leaves a pair a table's element or a scope's value, for which nothing is
+// built (TestAResultTableIsRhoOfItsElements).
+var PlantPairInTable bool
 
 // PlantPairsKeepAll leaves every value of U in its pair, as before ADR 0151:
 // a division of one by 3 is refused again (TestAPairLeavesForTheIntegers).

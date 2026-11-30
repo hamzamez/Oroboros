@@ -1,6 +1,10 @@
 package ir
 
-import "oroboros/core"
+import (
+	"strings"
+
+	"oroboros/core"
+)
 
 // A TABLE BORN FULL NEEDS NO ZERO FILL (ADR 0084's U3, fill-2026-11-09).
 //
@@ -35,9 +39,17 @@ import "oroboros/core"
 // must see a tail missing a slot taken as born full.
 var PlantFillTailOne bool
 
+// PlantFillLenApart reads two lengths of one table as two counts, as before
+// (TestTheWrittenPrefixTheorem).
+var PlantFillLenApart bool
+
 // PlantFillDead takes every build as born full: TestAZeroFillIsKeptWhereItIsRead
 // must see a table that reads its fill answer wrongly.
 var PlantFillDead bool
+
+// FillDead is fillDead, for the printers of a host whose fresh table of references is null:
+// the zero of ℤ stored at every index is a dead store in a table born full (ztable.go).
+func FillDead(f *Func, s *Stmt) bool { return fillDead(f, s) }
 
 // fillDead reports a build statement whose zero fill the theorem proves dead.
 func fillDead(f *Func, s *Stmt) bool {
@@ -63,6 +75,22 @@ func fillDead(f *Func, s *Stmt) bool {
 		}
 		return 0, false
 	}
+	// a π of a table is the table, renamed on an arm
+	pis := map[V]V{}
+	f.Walk(func(r *Region) {
+		for _, pi := range r.Pis {
+			pis[pi.V] = pi.Of
+		}
+	})
+	table := func(v V) V {
+		for {
+			o, ok := pis[v]
+			if !ok {
+				return v
+			}
+			v = o
+		}
+	}
 	// n and m denote the same count: one value, two equal constants, or by
 	// CONGRUENCE one pure arithmetic operation on the same counts (in SSA an
 	// operation is a function, so equal arguments give equal results): the
@@ -78,7 +106,15 @@ func fillDead(f *Func, s *Stmt) bool {
 			return ok1 && ok2 && x == y
 		}
 		da, db := def[a], def[b]
-		if da == nil || db == nil || da.Op != db.Op || len(da.Args) != 2 || len(db.Args) != 2 {
+		if da == nil || db == nil || da.Op != db.Op {
+			return false
+		}
+		// a table's length no store changes: the length of one table is one number, read
+		// before the build and again in its loop's guard
+		if da.Op == OLen && len(da.Args) == 1 && len(db.Args) == 1 && !PlantFillLenApart {
+			return table(da.Args[0]) == table(db.Args[0]) && !strings.HasPrefix(f.Types[da.Args[0]], "map ")
+		}
+		if len(da.Args) != 2 || len(db.Args) != 2 {
 			return false
 		}
 		switch da.Op {

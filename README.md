@@ -350,7 +350,10 @@ otherwise, so a program every other platform compiles compiles there too (done 2
 6. **A table of integers of any size** (added 2026-11-22), a research note first: today a table's
    element is a machine word, so a table holding a value past it cannot be written; each element
    would be held as a single integer is, the word where it fits and the platform's big integer
-   where not, and on Windows a table of the compiler's own big numbers.
+   where not, and on Windows a table of the compiler's own big numbers. **Done** (2026-11-30,
+   [ztable](gauntlet/results/ztable-2026-11-30.md), ADR 0189): narrow elements on Windows too, two
+   words an element where that is enough, and the platform's big integers past it; on Windows a
+   table past two words is refused by name.
 
 **Done since it was set**: **`Int` is every integer at an entry point too**
 ([intboundary](gauntlet/results/intboundary-2026-11-21.md), ADR 0147): an exported function taking
@@ -382,7 +385,6 @@ and TinyRetroPad's body carried into the one after this.
 - a callback's remaining questions: the word for "each element once, in no order", the laws a
   comparator obeys, and a function a platform hands back;
 - how a variadic of places is written;
-- a table's elements narrower than a word on Windows;
 - a stack frame larger than a page there.
 
 **Researched, and built when a program asks for it**:

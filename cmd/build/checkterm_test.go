@@ -24,6 +24,7 @@ func checkedProducts(a, b string) string {
 // left a template, of which there is none: the program is refused.
 // (−1)·(−2⁶³) is the witness of the defect the terms found in Go's template.
 func TestACheckedFormIsATerm(t *testing.T) {
+	wordTables(t)
 	cases := []struct {
 		name, a, b string
 		trap       bool

@@ -69,9 +69,11 @@ func TestATablesStorageIsItsLayout(t *testing.T) {
 		// bytes and allocated so, one past the byte in words
 		{"a Boolean table", "export fn f(n ∈ 1..100) (Bool) { var t := array { false : _ ∈ 0..n-1 }; t[0] := true; t[0] }", 1},
 		{"a table of bytes", "export fn f(n ∈ 1..100) (Int) { var t := array { 0 : _ ∈ 0..n-1 }; t[0] := n; t[0] }", 1},
-		{"a table of words", "export fn f(n ∈ 1..100) (Int) { var t := array { 0 : _ ∈ 0..n-1 }; t[0] := n * 1000; t[0] }", 8},
+		{"a table of words", "export fn f(n ∈ 1..100) (Int) { var t := array { 0 : _ ∈ 0..n-1 }; t[0] := n * 2^40; t[0] }", 8},
+		{"a table of 32-bit words", "export fn f(n ∈ 1..100) (Int) { var t := array { 0 : _ ∈ 0..n-1 }; t[0] := n * 1000; t[0] }", 4},
 		{"an array literal of bytes", "export fn f(n ∈ 0..1) (Int) { t = array { 5, 6, 7 }; t[n] }", 1},
-		{"an array literal of words", "export fn f(n ∈ 0..1) (Int) { t = array { 500, 6, 7 }; t[n] }", 8},
+		{"an array literal of words", "export fn f(n ∈ 0..1) (Int) { t = array { 2^40, 6, 7 }; t[n] }", 8},
+		{"an array literal of 16-bit words", "export fn f(n ∈ 0..1) (Int) { t = array { 500, 6, 7 }; t[n] }", 2},
 	} {
 		got := widths(c.src)
 		if len(got) != 1 || got[0] != c.want {
@@ -82,7 +84,7 @@ func TestATablesStorageIsItsLayout(t *testing.T) {
 	// THE PLANTED FAULT: every table one byte an element.
 	PlantStorageFault = true
 	defer func() { PlantStorageFault = false }()
-	if got := widths("export fn f(n ∈ 1..100) (Int) { var t := array { 0 : _ ∈ 0..n-1 }; t[0] := n * 1000; t[0] }"); len(got) == 1 && got[0] == 8 {
+	if got := widths("export fn f(n ∈ 1..100) (Int) { var t := array { 0 : _ ∈ 0..n-1 }; t[0] := n * 1000; t[0] }"); len(got) == 1 && got[0] == 4 {
 		t.Error("with every table one byte an element the integer table's width should be wrong, so the test reaches the pass")
 	}
 	PlantStorageFault = false

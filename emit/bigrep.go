@@ -91,20 +91,28 @@ func DeclaresBig(w core.Word, sig *core.Sig) bool {
 	if sig == nil {
 		return false
 	}
-	if w.ValueType(sig.Result) == core.BigType {
+	if w.ValueType(heldSet(sig.Result)) == core.BigType {
 		return true
 	}
 	for _, r := range sig.Results {
-		if w.ValueType(r) == core.BigType {
+		if w.ValueType(heldSet(r)) == core.BigType {
 			return true
 		}
 	}
 	for _, sp := range sig.Params {
-		if w.ValueType(sp.Type) == core.BigType {
+		if w.ValueType(heldSet(sp.Type)) == core.BigType {
 			return true
 		}
 	}
 	return false
+}
+
+// heldSet is the set a declared type's integers are in: a table's, its elements' (ADR 0189).
+func heldSet(ty string) string {
+	if e, ok := strings.CutPrefix(ty, "array "); ok {
+		return e
+	}
+	return ty
 }
 
 // MentionsBig reports whether a residual names an arbitrary-precision primitive

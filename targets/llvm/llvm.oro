@@ -42,9 +42,15 @@ set cell(A) = host "ptr"
 repr 0..2^64-1 word
 set u64 = host "i64"
 
-// AN ELEMENT HELD IN A BYTE: 0..255 in an i8, read back with `zext`. Every
-// other integer element is an i64.
+// AN ELEMENT HELD IN A NARROW CARRIER (ADR 0189 item 5): the least that holds its set, read
+// back by `zext` or `sext` as the carrier is unsigned or signed, and stored by `trunc`,
+// exact on the set. Every other integer element is an i64, or an i128 (the double word's).
 repr 0..255 host "i8"
+repr -128..127 host "i8"
+repr 0..65535 host "i16"
+repr -32768..32767 host "i16"
+repr 0..2^32-1 host "i32"
+repr -2^31..2^31-1 host "i32"
 
 // THE SHIFT, THE WRAP AND THE RUNG ABOVE: a shift is exact for a count up to 63;
 // LLVM's operators without a flag wrap at 64 bits, so a term under `mod 2ⁿ`,

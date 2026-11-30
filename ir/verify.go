@@ -219,6 +219,16 @@ func (v *verifier) ty(x V) string {
 // word. It re-derives what SelectDouble chose, independently of it.
 func (v *verifier) double() {
 	v.dbl = Doubles(v.f)
+	// A TABLE'S ELEMENT IN THE DOUBLE WORD is read as one: its read's type is its element's,
+	// two digits that a word's read of the same region would take for one
+	v.f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OIndex && len(s.Res) == 1 && len(s.Args) == 2 &&
+				DoubleTable(v.f.Types[s.Args[0]]) && !pastBothWords(v.f.Types[s.Res[0]]) && !PlantW14TableUnread {
+				v.add("W14: %%%d, of type %s, is read from a table of double words", s.Res[0], v.f.Types[s.Res[0]])
+			}
+		}
+	})
 	if len(v.dbl) == 0 {
 		return
 	}
@@ -292,6 +302,13 @@ func (v *verifier) double() {
 					}
 				case OMod, OShr:
 					ok = ok && j == 0
+				case OSet, OArray:
+					// into a table of the double word's, at its element's place
+					t := s.Args[0]
+					if s.Op == OArray {
+						t = s.Res[0]
+					}
+					ok = ok && (s.Op == OArray || j == 2) && DoubleTable(v.f.Types[t]) && !PlantW14TableUnread
 				default:
 					ok = false
 				}
@@ -1006,6 +1023,9 @@ func (l *linear) root(x V) V {
 	}
 	return x
 }
+
+// PlantW14TableUnread reads no table of double words in W14 (TestADoubleWordTable).
+var PlantW14TableUnread bool
 
 // PlantMapLengthNoUse exempts a map's length from W7, as it was: one read after an insert
 // verifies (TestAMapsLengthIsReadWhereItIsWritten).

@@ -40,7 +40,7 @@ export fn main() { io.print_int(app(fn(x) { inc(x) })) }`, "takes a cell in scop
 		{"a λ's parameter at a buffer", `use io
 fn fill(b ∈ Array(0..1000) linear) { if len(b) > 0 { b[0] := 7 } }
 fn app(k) { var b := array { 0 : _ ∈ 0..3 }; k(b); b[0] }
-export fn main() { io.print_int(app(fn(x) { fill(x) })) }`, "takes a buffer in scope", []*bool{&core.PlantLentTakesValue}, "<nil>"},
+export fn main() { io.print_int(app(fn(x) { fill(x) })) }`, "takes a buffer in scope", []*bool{&core.PlantLentTakesValue}, "0"},
 		{"a λ over the cell lent", `use io
 fn inc(x ∈ 0..1000 inout, f) { if x < 900 { x := x + 1 }; y = f(); y }
 export fn main() { var n := 0; y = inc(n, fn() { n }); io.print_int(y) }`,

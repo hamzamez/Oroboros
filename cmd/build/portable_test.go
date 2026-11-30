@@ -194,9 +194,10 @@ func TestCmpComparesOnEveryHost(t *testing.T) {
 	// its declared set's, 0..2^53-1 on JavaScript. cmp itself no longer needs
 	// the ensure: its offset is held exactly as JavaScript's pair, and the
 	// guard off < 2^50 bounds what ReadAt is passed (disjuncts-2026-11-27). So
-	// the witness is the count scaled, x · 2^40, stored in a table, whose
-	// element is a word by storage: in JavaScript's word by n ≤ len(b′) = 4096,
+	// the witness is the count scaled, x · 2^40, stored in a table held in
+	// words (wordTables): in JavaScript's word by n ≤ len(b′) = 4096,
 	// and past it without.
+	wordTables(t)
 	witness := filepath.Join(t.TempDir(), "readat.oro")
 	if err := os.WriteFile(witness, []byte("use os\nuse io\nuse result\n\n"+
 		"export fn main() {\n    var a := array { 0 : k ∈ 0..4095 }\n    ra = os.ReadAt(\"f\", 0, a)\n"+

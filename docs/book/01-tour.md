@@ -506,7 +506,7 @@ gen: square64: the body does not establish -9223372036854775808 <= result && res
 
 The header claimed a result inside the word, and for most `n` the square is not. That is where an
 integer is refused: **where a value must be held in a set it is not proven to be in**, here a
-declared range, and later a table's element (§1.8) and a host's word (§1.13). Narrow the
+declared range, and later an index (§1.8) and a host's word (§1.13). Narrow the
 parameter, and the claim is true:
 
 <!-- file docs/book/code/tour/word.oro -->
@@ -1197,19 +1197,20 @@ export fn main() {
 
 <!-- gen go docs/book/code/tour/index.oro -->
 ```go
-func TourThird(v0 []int) int {
+func TourThird(v0 []*big.Int) *big.Int {
     v5 := v0[2]
     return v5
 }
 
-func TourThirdOrZero(v0 []int) int {
+func TourThirdOrZero(v0 []*big.Int) *big.Int {
     v1 := len(v0)
     v3 := (v1 > 2)
     if v3 {
         v6 := v0[2]
         return v6
     }
-    return 0
+    v9 := (big.NewInt(int64(0)))
+    return v9
 }
 ```
 
@@ -1217,14 +1218,13 @@ func TourThirdOrZero(v0 []int) int {
 loop's guard is such a test too, which is why `t[i]` under `i < len(t)` in `count_even` needed
 nothing said. In practice most indexing is like that, and proves itself.
 
-### A table holds words
+### A table holds integers
 
-An element of a table is held in a machine word, so a value stored into one is the §1.5 case: it
-must be proven to fit. That is this compiler's limit, not what a table is: `Array(Int)` is a table
-of integers, and holding an element past the word, as a single integer is held, is not built yet
-(the book's finding 119). This is refused,
+An element is held as a single integer is (§1.5): the word where it is proven to fit, and past the
+words the integer itself. `Array(Int)` is a table of integers, and this one's are sums of as many
+bytes as memory allows, which pass 2⁶³:
 
-<!-- part docs/book/code/tour/no-prefix.oro -->
+<!-- file docs/book/code/tour/sums.oro -->
 ```go
 export fn prefix_sums(t ∈ Array(0..255)) (Array(Int)) {
     var s := array { 0 : _ ∈ 0..len(t)-1 }
@@ -1235,71 +1235,20 @@ export fn prefix_sums(t ∈ Array(0..255)) (Array(Int)) {
 }
 ```
 
-<!-- gen go docs/book/code/tour/no-prefix.oro -->
+<!-- gen go docs/book/code/tour/sums.oro -->
 ```
-  + [0, 2351959869397967831040] in acc + t[i]
-```
-
-because a table may be as long as memory allows, and that many bytes sum past 2⁶³. The compiler
-computed the bound and showed it. Adding `where len(t) <= 2^20` to the header
-([prefix.oro](code/tour/prefix.oro)) makes it *3 of 3 integer operations bounded*: the limit you
-were assuming is now written down, and every caller is held to it.
-
-When you cannot prove it, you can **ask for the trap**. `-checked` is a flag of the compiler, on
-`gen` and on `build`, and no word of the source. It emits the host's own checked arithmetic for
-each operation that was not proven, and the program stops when it runs if one of them leaves the
-word. This one stores 3, 3², 3⁴, … into a table of eight:
-
-<!-- file docs/book/code/tour/trap.oro -->
-```go
-use io
-
-export fn main() {
-    var t := array { 0 : _ ∈ 0..7 }
-    loop i = 0, p = 3 {
-        i < 8 -> { t[i] := p; again(i + 1, p * p) }
-        else  -> { ignore(p); io.print_int(t[4]) }
-    }
-}
-```
-
-<!-- gen go docs/book/code/tour/trap.oro -->
-```
-gen: tour-main: 1 of 2 integer operation(s) cannot be proven to stay inside the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
-  * [9, +inf] in p * p
-```
-
-```bash
-go run ./cmd/build -checked -target=go -o trap.exe docs/book/code/tour/trap.oro
-```
-
-<!-- gen go docs/book/code/tour/trap.oro -checked -->
-```go
-            v6[v7] = v8
-            v15 := int(v8 * v8)
-            v19 := (v8 == 0)
-            v20 := (!v19)
-            v25 := (v20 && ((!(int(v15 / v8) == v8)) || ((v8 == -1) && (v8 == -9223372036854775808))))
-            var v42 int
-            if v25 {
-                panic("int overflow")
-            } else {
-                v42 = v15
-            }
-```
-
-<!-- run go docs/book/code/tour/trap.oro -checked -->
-```
-panic: int overflow
+note: tour-prefix-sums: 2 operation(s) past every word and the double word, held exactly: acc + t[i]; acc + t[i]
 …
+func TourPrefixSums(v0 []byte) []*big.Int {
 ```
 
-The sixth squaring, 3³² × 3³², left the word, and the program stopped there and printed nothing,
-which is the point: in Go without the test it stores a wrong number and goes on. The `i + 1` was
-proven and costs nothing; the one test is on the one multiplication nobody proved: Go's product
-wraps, and it left the word exactly when it does not divide back, or at the one pair, −1 and −2⁶³,
-where Go's own division wraps too. On JavaScript
-the trap is a `RangeError`, and on Windows the processor's own, an illegal instruction.
+The compiler reports what it holds that way, and the host's caller gets the host's own table of
+integers. Add `where len(t) <= 2^20` to the header ([prefix.oro](code/tour/prefix.oro)) and the sums
+are proven in the word: *3 of 3 integer operations bounded*, and `func TourPrefixSums(v0 []byte)
+[]int`. The limit you were assuming is written down, and every caller is held to it.
+
+A table whose set says otherwise holds what it says, and is refused what it cannot prove: a result
+`(Array(0..10^6))` is a claim like any other.
 
 ### Maps
 
@@ -1796,6 +1745,61 @@ count is a word, and a count the program cannot prove is one is refused as in §
 in §1.6 gave its λ an `int32`. Inside the program `Int` is ℤ; at a host's door it is what the host
 takes.
 
+When you cannot prove it, you can **ask for the trap**. `-checked` is a flag of the compiler, on
+`gen` and on `build`, and no word of the source. It emits the host's own checked arithmetic for
+each operation that was not proven, and the program stops when it runs if one of them leaves the
+word. This one squares 3 eight times and hands the result to `strings.Repeat`:
+
+<!-- file docs/book/code/tour/trap.oro -->
+```go
+use go/fmt
+use go/strings
+
+export fn main() {
+    loop i = 0, p = 3 {
+        i < 8 -> again(i + 1, p * p)
+        else  -> ignore(fmt.Println(strings.Repeat("=", p)))
+    }
+}
+```
+
+<!-- gen go docs/book/code/tour/trap.oro -->
+```
+gen: tour-main: 1 of 2 integer operation(s) cannot be proven to stay inside the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
+  * [9, +inf] in p * p
+```
+
+```bash
+go run ./cmd/build -checked -target=go -o trap.exe docs/book/code/tour/trap.oro
+```
+
+<!-- gen go docs/book/code/tour/trap.oro -checked -->
+```go
+            v10 := int(v4 * v4)
+            v14 := (v4 == 0)
+            v15 := (!v14)
+            v20 := (v15 && ((!(int(v10 / v4) == v4)) || ((v4 == -1) && (v4 == -9223372036854775808))))
+            var v37 int
+            if v20 {
+                panic("int overflow")
+            } else {
+                v37 = v10
+            }
+```
+
+<!-- run go docs/book/code/tour/trap.oro -checked -->
+```
+panic: int overflow
+…
+```
+
+The sixth squaring, 3³² × 3³², left the word, and the program stopped there and printed nothing,
+which is the point: in Go without the test it repeats the sign some other number of times and goes
+on. The `i + 1` was proven and costs nothing; the one test is on the one multiplication nobody
+proved: Go's product wraps, and it left the word exactly when it does not divide back, or at the one
+pair, −1 and −2⁶³, where Go's own division wraps too. On JavaScript the trap is a `RangeError`, and
+on Windows the processor's own, an illegal instruction.
+
 ## 1.14 What is not here
 
 | you may look for | |
@@ -1819,8 +1823,8 @@ takes.
 
 **Specified, and not built yet**, so not in this chapter: the logic's own definitions (`spec`, and
 `lemma` proven by induction), a guard on a `case` arm, handlers on `try`, a function a host
-returns, and concurrency. [spec/j.md](../spec/j.md)'s status table is the exact list. Not built
-and not yet specified: a table whose elements pass the machine word (§1.8).
+returns, and concurrency. [spec/j.md](../spec/j.md)'s status table is the exact list. Not built:
+on Windows, a table whose elements pass two machine words (§1.8).
 
 ## 1.15 From what you write to what you write here
 
@@ -1870,7 +1874,7 @@ and not yet specified: a table whose elements pass the machine word (§1.8).
   are claims the compiler proves or refuses. Nothing is cast, and no claim runs.
 - **An integer is an integer.** `Int` is ℤ, computed exactly at any size, and the compiler chooses
   a word or the host's big integer value by value. A value is refused where it must be held in a
-  set it is not proven in: a result's range, a table's element, a host's word; `-checked` traps
+  set it is not proven in: a result's range, an index, a host's word; `-checked` traps
   there instead. `0.1` is one tenth.
 - **Functions, variants, tuples, `Result`s and tables written by a rule are how you write the
   program, not what runs.** Reduction removes them; a function that would outlive its call is

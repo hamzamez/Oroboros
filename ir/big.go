@@ -167,6 +167,8 @@ type bigs struct {
 	bitops []*Stmt // ADR 0082's operations
 	cmps   []*Stmt
 	joins  []bigJoin
+	tables *tclassOf  // the classes of tables (ztable.go), and
+	hull   map[V]fact // each class's element, the join of what is stored there
 	err    error
 	ops    int
 	// the rewrite
@@ -286,6 +288,14 @@ func (g *bigs) r(v V) V {
 
 func (g *bigs) isB(v V) bool { return v >= 0 && g.b[g.r(v)] }
 
+// fact is v's, an element's its class's hull.
+func (g *bigs) fact(v V) fact {
+	if v >= epsilonBase {
+		return g.hull[v]
+	}
+	return g.fs[v]
+}
+
 func (g *bigs) bigType(ty string) bool {
 	return ty == core.BigType || g.tg.ValueType(ty) == core.BigType
 }
@@ -303,7 +313,7 @@ func (g *bigs) integer(v V) bool {
 	return ty == "u64"
 }
 
-func (g *bigs) fits(v V) bool { return g.fs[v].v.within(g.sLo, g.sHi) }
+func (g *bigs) fits(v V) bool { return g.fact(v).v.within(g.sLo, g.sHi) }
 
 // langOp reports whether an integer operation is the LANGUAGE's. A target's own
 // name (`go.+`) is the host's operator with the host's semantics and no
@@ -347,6 +357,8 @@ func (g *bigs) collect(sig *core.Sig) {
 			g.b[p] = true
 		}
 	}
+	g.tables = tableClasses(g.tg, f, sig)
+	g.hull = map[V]fact{}
 	consts := map[V]*big.Int{}
 	constB := map[V]*Stmt{} // the closed constant terms the rule below holds exactly
 	def := map[V]*Stmt{}
@@ -358,6 +370,22 @@ func (g *bigs) collect(sig *core.Sig) {
 			s := &r.Stmts[i]
 			for _, v := range s.Res {
 				def[v] = s
+			}
+			if e, put, read := g.tables.elements(s); e >= 0 {
+				h, ok := g.hull[e]
+				if !ok {
+					h = fact{v: exactIV(0)} // a build's zero
+				}
+				for _, v := range put {
+					h.v = joinIV(h.v, g.fs[v].v)
+				}
+				g.hull[e] = h
+				if len(put) > 0 {
+					g.joins = append(g.joins, bigJoin{e, put})
+				}
+				if read >= 0 {
+					g.joins = append(g.joins, bigJoin{read, []V{e}})
+				}
 			}
 			switch {
 			case s.Op == OConst && s.Lit != nil && s.Lit.Kind == core.KInt && len(s.Res) == 1:
@@ -436,7 +464,7 @@ func (g *bigs) collect(sig *core.Sig) {
 				if g.bigType(s.Type) {
 					g.dem[s.Args[0]] = true
 				}
-			case s.Op == OIf && len(s.Sub) == 2:
+			case s.Op == OIf && len(s.Sub) == 2, isScope(s):
 				for j, v := range s.Res {
 					var in []V
 					for _, sub := range s.Sub {
@@ -567,6 +595,9 @@ func (g *bigs) collect(sig *core.Sig) {
 				}
 			}
 		}
+	}
+	for _, e := range g.tables.heldInZ() {
+		g.b[e] = true
 	}
 	// keyed by root from here on
 	for _, m := range []map[V]bool{g.b, g.dem} {
@@ -1116,9 +1147,15 @@ func (g *bigs) rewrite(sig *core.Sig) {
 		if big {
 			f.Results[j] = core.BigType
 		}
+		for _, args := range ownExits(f.Body, TYield) {
+			if j < len(args) && g.exactEps(args[j]) {
+				f.Results[j] = "array " + core.BigType
+			}
+		}
 		recv[j] = big
 	}
 	g.region(f.Body, recv)
+	g.typeTables()
 }
 
 // region rebuilds a region; recv is, for each value its yields or breaks
@@ -1352,6 +1389,15 @@ func (g *bigs) stmt(s *Stmt) {
 		g.loopParams = append(g.loopParams, body.Params)
 		g.region(body, recv)
 		g.loopParams = g.loopParams[:len(g.loopParams)-1]
+	case isScope(s):
+		for k, a := range s.Args {
+			s.Args[k] = g.word(a, "a table's size")
+		}
+		recv := g.recvOf(s.Res)
+		g.stmts = append(g.stmts, *s)
+		g.region(s.Sub[0], recv)
+	case (s.Op == OSet || s.Op == OIndex || s.Op == OArray || s.Op == OTabulate) && g.exactTable(s):
+		g.tableStmt(s)
 	default:
 		// Every other position is the word's: an index, a stored value, a size,
 		// a key, a table's element.
@@ -1363,6 +1409,70 @@ func (g *bigs) stmt(s *Stmt) {
 		g.stmts = append(g.stmts, *s)
 		for _, sub := range s.Sub {
 			g.region(sub, nil)
+		}
+	}
+}
+
+// isScope says s is a buffer's or a map's scope, whose value is what its body yields: a
+// join of one branch, as an `if`'s is of two. Read as a word's position, a product past the
+// word that a program computes inside a scope was refused as the scope's result
+// (TestAScopesValueIsAJoinOfTheRung).
+func isScope(s *Stmt) bool {
+	return (s.Op == OBuild || s.Op == OBuildMap) && len(s.Sub) == 1 && !PlantScopeNoJoin
+}
+
+// PlantScopeNoJoin reads a scope's value as a word's (TestAScopesValueIsAJoinOfTheRung).
+var PlantScopeNoJoin bool
+
+// exactEps says t is a table whose elements are held exactly.
+func (g *bigs) exactEps(t V) bool {
+	e := g.tables.eps(t)
+	return e >= 0 && g.isB(e)
+}
+
+// exactTable says s puts into, or reads, a table whose elements are held exactly.
+func (g *bigs) exactTable(s *Stmt) bool {
+	e, _, _ := g.tables.elements(s)
+	return e >= 0 && g.isB(e)
+}
+
+// tableStmt is a statement of such a table: the index and the size the word's, what is put
+// there widened, and what is read held exactly.
+func (g *bigs) tableStmt(s *Stmt) {
+	switch s.Op {
+	case OSet:
+		s.Args[1] = g.word(s.Args[1], "an index")
+		s.Args[2] = g.widen(s.Args[2], "a stored value")
+	case OIndex:
+		s.Args[1] = g.word(s.Args[1], "an index")
+		g.f.Types[s.Res[0]] = core.BigType
+	case OArray:
+		for k, a := range s.Args {
+			s.Args[k] = g.widen(a, "a table's element")
+		}
+	case OTabulate:
+		for k, a := range s.Args {
+			s.Args[k] = g.word(a, "a table's size")
+		}
+		g.stmts = append(g.stmts, *s)
+		g.region(s.Sub[0], []bool{true})
+		return
+	}
+	g.stmts = append(g.stmts, *s)
+}
+
+// typeTables gives each table of a class held exactly its type, ρ position by position.
+func (g *bigs) typeTables() {
+	if g.tables == nil {
+		return
+	}
+	for v := range g.tables.parent {
+		if e := g.tables.eps(V(v)); e >= 0 && g.isB(e) {
+			if strings.HasPrefix(g.f.Types[v], "buffer ") {
+				g.f.Types[v] = "buffer " + core.BigType
+			} else {
+				g.f.Types[v] = "array " + core.BigType
+			}
 		}
 	}
 }

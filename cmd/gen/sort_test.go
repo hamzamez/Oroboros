@@ -23,9 +23,9 @@ import (
 // of any length is refused on Go; the difference kept, and JavaScript's
 // comparison is a BigInt's again.
 func TestTheLanguagesSortTakesATableOfAnyLength(t *testing.T) {
-	const src = "use sort\n\nexport fn digits(t ∈ Array(Int)) (Array(Int)) {\n" +
+	const src = "use sort\n\nexport fn digits(t ∈ Array(-9007199254740991..9007199254740991)) (Array(-9007199254740991..9007199254740991)) {\n" +
 		"    sort.by(t, fn(x, y) { x % 10 - y % 10 })\n}\n\n" +
-		"export fn ascending(t ∈ Array(Int)) (Array(Int)) {\n    sort.by(t, fn(x, y) { x - y })\n}\n"
+		"export fn ascending(t ∈ Array(-9007199254740991..9007199254740991)) (Array(-9007199254740991..9007199254740991)) {\n    sort.by(t, fn(x, y) { x - y })\n}\n"
 	for _, tg := range []string{"go", "js", "java", "windows"} {
 		if _, err := surfaceGen(t, tg, map[string]string{"p.oro": src}); err != nil {
 			t.Errorf("%s: the sort of a table of any length: %v", tg, err)

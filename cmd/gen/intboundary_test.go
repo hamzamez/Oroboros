@@ -113,7 +113,7 @@ func TestATablesElementIsAWord(t *testing.T) {
 	// is ℤ's under ADR 0150, and this witness is about the readings
 	ir.WordsOnly = true
 	defer func() { ir.WordsOnly = false }()
-	const promised = "export fn promised(t ∈ Array(Int), i ∈ Int) (Int) where 0 <= i && i < len(t) { t[i] }\n"
+	const promised = "export fn promised(t ∈ Array(-2^63..2^63-1), i ∈ Int) (Int) where 0 <= i && i < len(t) { t[i] }\n"
 	if code, err := onGo(t, promised); err != nil || !strings.Contains(code, "func GenPromised(v0 []int, v1 int) int") {
 		t.Fatalf("promised: %v\n%s", err, code)
 	}
@@ -125,7 +125,7 @@ func TestATablesElementIsAWord(t *testing.T) {
 
 	// THROUGH ANOTHER PARAMETER: i < n && n <= len(t), the difference bounds'
 	// closure (chapter 16's chain); PlantNoDiffBound reads none
-	const chain = "export fn chain(i ∈ Int, n ∈ Int, t ∈ Array(Int)) (Int) where 0 <= i && i < n && n <= len(t) {\n    t[i]\n}\n"
+	const chain = "export fn chain(i ∈ Int, n ∈ Int, t ∈ Array(-2^63..2^63-1)) (Int) where 0 <= i && i < n && n <= len(t) {\n    t[i]\n}\n"
 	if code, err := onGo(t, chain); err != nil || !strings.Contains(code, "func GenChain(v0 int, v1 int, v2 []int) int") {
 		t.Fatalf("chain: %v\n%s", err, code)
 	}
@@ -142,9 +142,11 @@ func TestATablesElementIsAWord(t *testing.T) {
 			t.Fatalf("position on %s: %v", target, err)
 		}
 	}
-	// the element widens by its representation, a word (ir/big.go, wordByDef);
-	// its FACT is the word's where arithmetic reads it: t[0] / 2 is proven in
-	// the word, and with the element ⊤ (PlantElementTop) it is refused
+	// THE ELEMENT'S FACT is the word's where its class holds words, a kept definition's
+	// parameter: read so at an entry point and in its claim, by their two faults, t[0] / 2 is
+	// proven in the word, and with the element ⊤ (PlantElementTop) it is refused
+	emit.PlantEntryTableIsWords, ir.PlantClaimOverWords = true, true
+	defer func() { emit.PlantEntryTableIsWords, ir.PlantClaimOverWords = false, false }()
 	const half = "export fn half(t ∈ Array(Int)) (-2^62..2^62) where len(t) >= 1 { t[0] / 2 }\n"
 	if _, err := onGo(t, half); err != nil {
 		t.Fatalf("half of an element: %v", err)
@@ -167,7 +169,7 @@ func TestATablesElementIsAWord(t *testing.T) {
 // bound: its midpoint is decided in the word).
 func TestAWheresWordConjunctsAreAssumed(t *testing.T) {
 	const search = "fn half(lo, hi) { lo + (hi - lo) / 2 }\n\n" +
-		"export fn search(t ∈ Array(Int), x ∈ Int) (Int) where len(t) <= 10^9 {\n" +
+		"export fn search(t ∈ Array(-2^63..2^63-1), x ∈ Int) (Int) where len(t) <= 10^9 {\n" +
 		"    loop lo = 0, hi = len(t), m = len(t) / 2 {\n" +
 		"        lo >= hi -> -1\n" +
 		"        lo < 0 || m < lo || m >= hi || hi > len(t) -> -1\n" +

@@ -39,6 +39,7 @@ func TestAPowerPastTheWordIsHeldInZ(t *testing.T) {
 	checked := "use io\n\nfn p(x ∈ -10..10, n ∈ 0..30) {\n" +
 		"    t = { var t := array { 0 }; t[0] := x ^ n; t }\n    t[0]\n}\n\n" +
 		"export fn main() {\n    xs = array { 3, 10 }\n    io.print_int(p(xs[0], 30))\n    io.print_int(p(xs[1], 19))\n}\n"
+	wordTables(t)
 	for _, target := range []string{"go", "js", "java", "windows"} {
 		out, trapped, err := runChecked(t, checked, target)
 		if err != nil {

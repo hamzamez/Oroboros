@@ -21,6 +21,9 @@ func (p *Plan) ReadsDouble(s *ir.Stmt, dbl map[ir.V]bool) bool {
 	if s.Mode == ir.MDouble {
 		return true
 	}
+	if s.Op == ir.OSet || s.Op == ir.OArray || s.Op == ir.OIndex {
+		return false // a table of the double word's, its digits the table's own (joinDigits)
+	}
 	for _, a := range s.Args {
 		if dbl[a] || dbl[p.Res(a)] {
 			return true
@@ -49,6 +52,15 @@ func (p *Plan) joinDigits(dbl map[ir.V]bool) map[ir.V]bool {
 	p.F.Walk(func(r *ir.Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
+			// A TABLE OF THE DOUBLE WORD holds both digits of what is stored in it
+			if len(s.Args) > 0 && (s.Op == ir.OSet && ir.DoubleTable(p.F.Types[s.Args[0]]) ||
+				s.Op == ir.OArray && ir.DoubleTable(p.F.Types[s.Res[0]])) {
+				for _, a := range s.Args {
+					if isDbl(a) {
+						need[p.Res(a)] = true
+					}
+				}
+			}
 			if s.Op != ir.OLoop || len(s.Sub) != 1 {
 				continue
 			}

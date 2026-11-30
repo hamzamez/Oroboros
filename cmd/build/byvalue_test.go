@@ -58,10 +58,10 @@ func runOnMayFail(t *testing.T, src, target string) (string, error) {
 	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	exe := filepath.Join(dir, "p.exe")
-	if err := run("../../targets", path, target, exe, "../../lib", false, false, ""); err != nil {
+	art, cmd := artifact(dir, target)
+	if err := run("../../targets", path, target, art, "../../lib", false, false, ""); err != nil {
 		return "", err
 	}
-	b, err := program(exe).Output()
+	b, err := cmd.Output()
 	return strings.Join(strings.Fields(string(b)), " "), err
 }

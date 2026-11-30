@@ -94,6 +94,37 @@ func (p *printer) halves(v ir.V) (h, l string) {
 	return "(" + x + " >> 63)", x
 }
 
+// A TABLE OF THE DOUBLE WORD (ADR 0189 item 1) is one long[] of 2n, t(i) the digits at 2i and
+// 2i + 1, low first: [0, n) → (W × W) curried as [0, 2n) → W.
+func (p *printer) dblTab(t ir.V) bool { return ir.DoubleTable(p.f.Types[p.pl.Res(t)]) }
+
+// digits are the values' digits, low first, in the table's order.
+func (p *printer) digits(vs []ir.V) []string {
+	out := make([]string, 0, 2*len(vs))
+	for _, v := range vs {
+		h, l := p.halves(v)
+		out = append(out, l, h)
+	}
+	return out
+}
+
+// asIndex is an index as the JVM's int, in parentheses where it is cast.
+func (p *printer) asIndex(i ir.V) string {
+	if p.tyOf(i) != p.int32 {
+		return "(int) " + p.ref(i)
+	}
+	return p.ref(i)
+}
+
+// dblRead reads an element's two digits.
+func (p *printer) dblRead(s *ir.Stmt) {
+	n, t, i := p.name(s.Res[0]), p.ref(s.Args[0]), p.asIndex(s.Args[1])
+	p.line("final long %sl = %s[2 * %s];", n, t, i)
+	if p.highs[p.pl.Res(s.Res[0])] {
+		p.line("final long %sh = %s[2 * %s + 1];", n, t, i)
+	}
+}
+
 // back is a long expression of a read-back's result, in its Java type.
 func (p *printer) back(res ir.V, e string) string { return coerce(e, "long", p.tyOf(res)) }
 

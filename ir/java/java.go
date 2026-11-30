@@ -112,6 +112,9 @@ func (p *printer) jty(t string) string {
 	if k, v, ok := core.MapTypes(t); ok && core.IsProd(v) {
 		return emit.Fill(p.tg.MapType, p.tg.BoxedType(k), p.record(v))
 	}
+	if ir.DoubleTable(t) {
+		return "long[]" // two digits a position (double.go)
+	}
 	if strings.HasPrefix(t, "array ") || strings.HasPrefix(t, "map ") {
 		return p.tg.HostType(t)
 	}
@@ -530,6 +533,10 @@ func (p *printer) stmt(s *ir.Stmt) {
 	case ir.OCall:
 		p.call(s)
 	case ir.OIndex:
+		if p.dblTab(s.Args[0]) {
+			p.dblRead(s)
+			return
+		}
 		// AN ELEMENT HELD UNDER A SECOND READING (ADR 0083) is read through it:
 		// a `byte` holding 0..255 is `(b[i] & 0xFF)`, an int.
 		if r, ok := p.reading(s.Args[0]); ok && r.Read != "" {
@@ -540,6 +547,10 @@ func (p *printer) stmt(s *ir.Stmt) {
 	case ir.OLen:
 		p.define(s.Res[0], p.Len(s.Args[0], p.ref(s.Args[0])))
 	case ir.OArray:
+		if p.dblTab(s.Res[0]) {
+			p.define(s.Res[0], "new long[] {"+strings.Join(p.digits(s.Args), ", ")+"}")
+			return
+		}
 		e := p.elemTy(s.Res[0])
 		out := make([]string, len(s.Args))
 		r, written := p.reading(s.Res[0])
@@ -573,6 +584,12 @@ func (p *printer) stmt(s *ir.Stmt) {
 	case ir.OKeys:
 		p.define(s.Res[0], fmt.Sprintf("%s.keySet().stream().sorted().mapToLong(Long::longValue).toArray()", p.ref(s.Args[0])))
 	case ir.OSet:
+		if p.dblTab(s.Args[0]) {
+			d := p.digits(s.Args[2:])
+			p.line("%s[2 * %s] = %s;", p.ref(s.Args[0]), p.asIndex(s.Args[1]), d[0])
+			p.line("%s[2 * %s + 1] = %s;", p.ref(s.Args[0]), p.asIndex(s.Args[1]), d[1])
+			return
+		}
 		if r, ok := p.reading(s.Args[0]); ok && r.Write != "" {
 			p.line("%s = %s;", p.index(s.Args[0], s.Args[1]), p.written(r, s.Args[2]))
 			return
@@ -688,6 +705,9 @@ func (p *printer) elemTy(tab ir.V) string {
 	t := p.f.Types[p.pl.Res(tab)]
 	if strings.HasPrefix(t, "buffer ") {
 		t = "array " + t[len("buffer "):]
+	}
+	if ir.DoubleTable(t) {
+		return "long"
 	}
 	if e := ir.ElemOf(p.tg, t); e != "" {
 		return p.tg.HostType(e)
@@ -864,6 +884,10 @@ func (p *printer) ifOp(s *ir.Stmt) {
 	p.line("}")
 }
 
+// bigZero is the zero of a table of integers of any size (ir/ztable.go): the JVM's fresh
+// array of references holds null, and the zero of ℤ is an integer (tables.md §14.3).
+const bigZero = "java.math.BigInteger.ZERO"
+
 func (p *printer) build(s *ir.Stmt) {
 	buf := s.Sub[0].Params[0]
 	ty := p.tyOf(buf)
@@ -872,13 +896,22 @@ func (p *printer) build(s *ir.Stmt) {
 		// element's own type, since a constant narrows in an assignment and not
 		// in a method call (`Arrays.fill(byteArray, 0)` does not compile).
 		zero := "false"
-		if e := p.elemTy(buf); e != "boolean" {
+		if e := p.elemTy(buf); ir.ExactElems(p.f.Types[buf]) {
+			zero = bigZero
+		} else if e != "boolean" {
 			zero = "(" + e + ") 0"
 		}
 		p.line("java.util.Arrays.fill(%s, %s);", sp, zero)
 		p.line("final %s %s = %s;", ty, p.name(buf), sp)
 	} else {
-		p.line("final %s %s = new %s[%s];", ty, p.name(buf), p.elemTy(buf), p.asInt32(s.Args[0]))
+		size := p.asInt32(s.Args[0])
+		if p.dblTab(buf) {
+			size = "2 * (" + size + ")"
+		}
+		p.line("final %s %s = new %s[%s];", ty, p.name(buf), p.elemTy(buf), size)
+		if ir.ExactElems(p.f.Types[buf]) && !ir.PlantZeroFillNil && !ir.FillDead(p.f, s) {
+			p.line("java.util.Arrays.fill(%s, %s);", p.name(buf), bigZero)
+		}
 	}
 	p.body(s, buf)
 }
@@ -971,7 +1004,11 @@ func (p *printer) loop(s *ir.Stmt) {
 				p.spare = map[*ir.Stmt]string{}
 			}
 			p.spare[sb.Build] = sp
-			p.line("%s %s = new %s[%d];", p.tyOf(q), sp, p.elemTy(q), sb.Len)
+			size := sb.Len
+			if p.dblTab(q) {
+				size *= 2
+			}
+			p.line("%s %s = new %s[%d];", p.tyOf(q), sp, p.elemTy(q), size)
 		}
 	}
 	if len(ups) > 0 {
@@ -1009,6 +1046,9 @@ func (p *printer) Index(s *ir.Stmt, t, i string) string { return "" }
 func (p *printer) Len(v ir.V, t string) string {
 	if strings.HasPrefix(p.f.Types[p.pl.Res(v)], "map ") {
 		return t + ".size()"
+	}
+	if p.dblTab(v) {
+		return "(" + t + ".length / 2)"
 	}
 	return t + ".length"
 }

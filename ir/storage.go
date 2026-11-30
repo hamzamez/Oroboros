@@ -106,11 +106,20 @@ func ElemBytes(tg *emit.Target, t string) int {
 	if e == "bool" || tg.ValueType(e) == "bool" {
 		return 1
 	}
-	if lo, hi, ok := core.IntRange(e); ok && tg.ReprBytes(lo, hi) == 1 {
-		return 1
+	if lo, hi, ok := core.IntRange(e); ok {
+		if w := tg.ReprBytes(lo, hi); w == 1 || (w == 2 || w == 4) && !PlantElemsByteOrWord {
+			return w
+		}
+	}
+	if DoubleTable(t) {
+		return 16
 	}
 	return 8
 }
+
+// PlantElemsByteOrWord holds every integer element wider than a byte in a word, as before
+// ADR 0189 item 5 (TestAnElementIsHeldInItsCarrier).
+var PlantElemsByteOrWord bool
 
 // PlantStorageWidthIRA sizes each table by its type before Theorem D′'s
 // classes, as before files-2026-11-16: a kept function's byte table is then
@@ -153,8 +162,9 @@ func finalTableTypes(tg *emit.Target, f *Func) bool {
 // 0117). A raw region is zero only where something writes it, and the
 // allocator writes it at n·w + 8 and n + 8, w the width it was asked: the
 // table's final layout b, ElemBytes of its IR_P type, is fixed only after
-// every pass, and narrows w (facts only refine), so b ∈ {1, w}. A layout wider
-// than w is an allocation smaller than the table, refused. Run on the final
+// every pass, and narrows w (facts only refine), so b ≤ w, and only a table of bytes
+// is read past its end. A layout wider than w is an allocation smaller than the table,
+// refused. Run on the final
 // function, after every round of storage and ι.
 func CheckStorageLayout(tg *emit.Target, f *Func) error {
 	var err error
@@ -178,9 +188,10 @@ func CheckStorageLayout(tg *emit.Target, f *Func) error {
 			if table < 0 || int(table) >= len(f.Types) {
 				continue
 			}
-			// the allocator writes the zero at n·RawW + 8 and at n + 8, so the
-			// layout must be one of them; wider than asked is an overflow
-			if b := int64(ElemBytes(tg, f.Types[table])); (b != s.RawW && b != 1) || PlantW15Strict && b != s.RawW {
+			// the allocator writes the zero at n·RawW + 8 and at n + 8, the two
+			// layouts a NUL can be read past (a string's is of bytes); a layout
+			// between them is inside the region, and one wider is an overflow
+			if b := int64(ElemBytes(tg, f.Types[table])); b > s.RawW || PlantW15Strict && b != s.RawW {
 				err = fmt.Errorf("W15: table %%%d (%s) took a raw region at %d bytes an element and its layout is %d: "+
 					"the allocator's zero bytes are at n·%d + 8 and n + 8, and its elements past what it holds (ADR 0097, 0117)",
 					table, f.Types[table], s.RawW, b, s.RawW)

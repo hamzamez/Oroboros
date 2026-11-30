@@ -795,7 +795,7 @@ and returns Go's `*big.Int`, because its result does not. Write `(Int)` for `wid
 it is the same function; `(0..2^80)` says more, and the compiler proves it (§7.10).
 
 **Or ask for the trap.** `-checked` is a flag of the compiler, and it applies where a value must
-be held in a word by something other than a claim: an element of a table (chapter 14) or a
+be held in a word by something other than a claim: an index of a table (chapter 14) or a
 host's parameter (chapter 18), which the program cannot prove it fits. There it emits the host's
 own checked arithmetic, and the program stops when it runs if the value leaves the word. A claim
 in a header is never a trap: it is decided when the program is compiled, as `square64`'s was.

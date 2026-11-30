@@ -301,9 +301,27 @@ func tainted(tg *emit.Target, f *Func, sig *core.Sig) map[V]bool {
 	}
 	var operands [][2][]V // an operation's operands and its one result
 	sink := map[V]bool{}
+	// A TABLE'S ELEMENT IS A NODE (ztable.go): what is stored joins it, and it joins what
+	// is read, so a store into a class nothing fixes is no sink
+	tables := tableClasses(tg, f, sig)
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
+			if e, put, read := tables.elements(s); e >= 0 {
+				join(put, e)
+				if read >= 0 {
+					join([]V{e}, read)
+				}
+				switch s.Op {
+				case OSet, OIndex:
+					sink[s.Args[1]] = true
+				case OTabulate:
+					for _, a := range s.Args {
+						sink[a] = true
+					}
+				}
+				continue
+			}
 			switch {
 			case len(s.Res) == 1 && s.Name == "" && (s.Op.IsArith() || s.Op.IsBit()):
 				// THE RUNG'S CLOSURE, as solve has it: a remainder is exact only
@@ -337,7 +355,7 @@ func tainted(tg *emit.Target, f *Func, sig *core.Sig) map[V]bool {
 						sink[a] = true
 					}
 				}
-			case s.Op == OIf && len(s.Sub) == 2:
+			case s.Op == OIf && len(s.Sub) == 2, isScope(s):
 				for j, v := range s.Res {
 					for _, sub := range s.Sub {
 						for _, args := range ownExits(sub, TYield) {

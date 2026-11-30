@@ -201,7 +201,9 @@ func (u *reuse) loop(l *Stmt) {
 	conts := ownExits(body, TContinue)
 	owned := map[int]bool{}
 	for j, p := range body.Params {
-		if u.f.Types[p] == "big" {
+		// A TABLE THAT HOLDS p'S OBJECT holds it after p is written (ztable.go): the
+		// parameter owns nothing it put in one
+		if u.f.Types[p] == "big" && !(u.stored(p, body) && !PlantStoredStillOwned) {
 			owned[j] = true
 		}
 	}
@@ -298,6 +300,49 @@ func (u *reuse) loop(l *Stmt) {
 			}
 		}
 	}
+}
+
+// PlantStoredStillOwned writes into the object a table holds: a power's table is then all
+// its last entry (TestATableIsRepresentedPositionByPosition).
+var PlantStoredStillOwned bool
+
+// stored says a value that may hold p's object is put in a table in body, the loop p is
+// written in: an object stored after the loop is one nothing writes again.
+func (u *reuse) stored(p V, body *Region) bool {
+	h := u.holders(p)
+	any := func(vs []V) bool {
+		for _, v := range vs {
+			if h[v] {
+				return true
+			}
+		}
+		return false
+	}
+	var in func(r *Region) bool
+	in = func(r *Region) bool {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			switch s.Op {
+			case OSet, OArray, OInsert:
+				if any(s.Args) {
+					return true
+				}
+			case OTabulate:
+				for _, args := range ownExits(s.Sub[0], TYield) {
+					if any(args) {
+						return true
+					}
+				}
+			}
+			for _, sub := range s.Sub {
+				if in(sub) {
+					return true
+				}
+			}
+		}
+		return r.T == TBranch && (in(r.Then) || in(r.Else))
+	}
+	return in(body)
 }
 
 // holders is every value that may hold p's object: p, and what a π, a

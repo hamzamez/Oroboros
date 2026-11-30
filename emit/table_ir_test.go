@@ -122,9 +122,9 @@ func TestWindowsHasTables(t *testing.T) {
 	for _, want := range []string{
 		"call ptr @VirtualAlloc(",           // the allocator's term (ADR 0092), inlined
 		"call ptr @HeapAlloc(",              // both of kernel32's, chosen by size
-		"mul nsw i64 %v0, 8",                // n·w, proven inside the word by the term's guard
+		"mul nsw i64 %v0, 4",                // n·w, proven inside the word by the term's guard
 		"getelementptr inbounds i8, ptr %",  // the elements, past the length header
-		"getelementptr inbounds i64, ptr %", // each eight bytes
+		"getelementptr inbounds i32, ptr %", // each four bytes, i*i being in 0..998001
 	} {
 		if !strings.Contains(code, want) {
 			t.Errorf("wanted %q in:\n%s", want, code)
@@ -164,10 +164,10 @@ func TestWindowsSizesABooleanTableByTheByte(t *testing.T) {
 	}
 }
 
-// An INT table keeps the wide form, because that is what an int needs.
+// An INT table keeps the wide form where its elements need it, past 32 bits.
 func TestWindowsKeepsEightBytesForInts(t *testing.T) {
 	code, err := genOn(t, "windows", `export fn f(n ∈ Int) (Int) where 0 < n && n < 1000 {
-    v = alloc(array { i * i : i ∈ 0..n-1 })
+    v = alloc(array { i * i * 1000000 : i ∈ 0..n-1 })
     if 0 < len(v) { v(0) } else { 0 }
 }`, "f")
 	if err != nil {

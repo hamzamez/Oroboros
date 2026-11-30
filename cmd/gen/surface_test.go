@@ -98,7 +98,7 @@ func TestATopLevelValueMayClaimItsSet(t *testing.T) {
 // outside it is refused by the `where`. THE PLANTED FAULTS: the range kept as
 // written, no type; and the open end left open, i held above the word.
 func TestATelescopeIsASeparation(t *testing.T) {
-	const src = "export fn at(a ∈ Array(Int), i ∈ 0..len(a)-1) (Int) { a[i] }\n"
+	const src = "export fn at(a ∈ Array(-2^63..2^63-1), i ∈ 0..len(a)-1) (Int) { a[i] }\n"
 	const call = "fn at(a ∈ Array(Int), i ∈ 0..len(a)-1) (Int) { a[i] }\n\n" +
 		"export fn f() (Int) { at(array { 1, 2, 3 }, 3) }\n"
 	for _, tg := range []string{"go", "windows"} {
@@ -193,8 +193,8 @@ func TestTheDiagnosticsAreInJ(t *testing.T) {
 			"'circle(0..1000) gives a range", "(int 0 1000)"},
 		"the closure (7)": {"export fn mk(k ∈ 0..9) (Int) {\n    g = fn(v) { v * k }\n    g(2) + g\n}\n",
 			"fn(v) { v * k }", "#1.0"},
-		"the overflow hint (7)": {"export fn sum(t ∈ Array(Int)) (-2^63..2^63-1) {\n    var s := array { 0 : _ ∈ 0..len(t)-1 }\n    loop i = 0, acc = 0 {\n" +
-			"        i < len(t) -> { s[i] := acc + t[i]; again(i + 1, acc + t[i]) }\n        else -> len(s)\n    }\n}\n", "acc + t[i]", "t(i)"},
+		"the overflow hint (7)": {"export fn sum(t ∈ Array(-2^63..2^63-1)) (Array(-2^63..2^63-1)) {\n    var s := array { 0 : _ ∈ 0..len(t)-1 }\n    loop i = 0, acc = 0 {\n" +
+			"        i < len(t) -> { s[i] := acc + t[i]; again(i + 1, acc + t[i]) }\n        else -> s\n    }\n}\n", "acc + t[i]", "t(i)"},
 		"the step limit (11)": {"export fn t() (Int) { fn(a) { a(a) }(fn(a) { a(a) }) }\n", "fn() {", "(fn ()"},
 		// two strings compare since ADR 0186; two sorts are the refusal now
 		"equality (21)": {"export fn eq(a ∈ String, b ∈ 0..9) (Bool) { a == b }\n", "a relation on one sort", "x64"},

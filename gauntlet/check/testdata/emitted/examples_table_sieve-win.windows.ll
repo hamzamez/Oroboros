@@ -83,7 +83,7 @@ entry:
   %v44 = icmp samesign sle i64 1, 1
   br i1 %v44, label %.then36, label %.else37
 .then36:
-  %v47 = icmp samesign sle i64 1, 8
+  %v47 = icmp samesign sle i64 1, 16
   store i1 %v47, ptr %.s39
   br label %.join34
 .else37:
@@ -164,7 +164,7 @@ entry:
   %v11 = icmp samesign sle i64 1, 1
   br i1 %v11, label %.then8, label %.else9
 .then8:
-  %v15 = icmp samesign sle i64 1, 8
+  %v15 = icmp samesign sle i64 1, 16
   store i1 %v15, ptr %.s12
   br label %.join10
 .else9:
@@ -175,7 +175,7 @@ entry:
   %v21 = icmp samesign sge i64 %v0, 0
   br i1 %v21, label %.then14, label %.else15
 .then14:
-  %v25 = icmp sle i64 %v0, 1152921504606846974
+  %v25 = icmp sle i64 %v0, 576460752303423487
   store i1 %v25, ptr %.s18
   br label %.join16
 .else15:
@@ -525,7 +525,7 @@ entry:
   %v29 = icmp samesign sle i64 1, 8
   br i1 %v29, label %.then22, label %.else23
 .then22:
-  %v33 = icmp samesign sle i64 8, 8
+  %v33 = icmp samesign sle i64 8, 16
   store i1 %v33, ptr %.s26
   br label %.join24
 .else23:
@@ -536,7 +536,7 @@ entry:
   %v39 = icmp samesign sge i64 20, 0
   br i1 %v39, label %.then28, label %.else29
 .then28:
-  %v43 = icmp samesign sle i64 20, 1152921504606846974
+  %v43 = icmp samesign sle i64 20, 576460752303423487
   store i1 %v43, ptr %.s32
   br label %.join30
 .else29:
@@ -763,7 +763,7 @@ entry:
   %v213 = icmp samesign sle i64 1, 8
   br i1 %v213, label %.then158, label %.else159
 .then158:
-  %v217 = icmp samesign sle i64 8, 8
+  %v217 = icmp samesign sle i64 8, 16
   store i1 %v217, ptr %.s162
   br label %.join160
 .else159:
@@ -774,7 +774,7 @@ entry:
   %v223 = icmp sge i64 %v183, 0
   br i1 %v223, label %.then164, label %.else165
 .then164:
-  %v227 = icmp sle i64 %v183, 1152921504606846974
+  %v227 = icmp sle i64 %v183, 576460752303423487
   store i1 %v227, ptr %.s168
   br label %.join166
 .else165:
@@ -968,7 +968,7 @@ entry:
   %v359 = icmp samesign sle i64 1, 8
   br i1 %v359, label %.then275, label %.else276
 .then275:
-  %v363 = icmp samesign sle i64 8, 8
+  %v363 = icmp samesign sle i64 8, 16
   store i1 %v363, ptr %.s279
   br label %.join277
 .else276:
@@ -979,7 +979,7 @@ entry:
   %v369 = icmp sge i64 %v329, 0
   br i1 %v369, label %.then281, label %.else282
 .then281:
-  %v373 = icmp sle i64 %v329, 1152921504606846974
+  %v373 = icmp sle i64 %v329, 576460752303423487
   store i1 %v373, ptr %.s285
   br label %.join283
 .else282:
@@ -1172,7 +1172,7 @@ entry:
   %v498 = icmp samesign sle i64 1, 1
   br i1 %v498, label %.then386, label %.else387
 .then386:
-  %v502 = icmp samesign sle i64 1, 8
+  %v502 = icmp samesign sle i64 1, 16
   store i1 %v502, ptr %.s390
   br label %.join388
 .else387:
@@ -1183,7 +1183,7 @@ entry:
   %v508 = icmp samesign sge i64 1, 0
   br i1 %v508, label %.then392, label %.else393
 .then392:
-  %v512 = icmp samesign sle i64 1, 1152921504606846974
+  %v512 = icmp samesign sle i64 1, 576460752303423487
   store i1 %v512, ptr %.s396
   br label %.join394
 .else393:
@@ -1332,7 +1332,7 @@ entry:
   %v626 = icmp samesign sle i64 1, 1
   br i1 %v626, label %.then478, label %.else479
 .then478:
-  %v629 = icmp samesign sle i64 1, 8
+  %v629 = icmp samesign sle i64 1, 16
   store i1 %v629, ptr %.s481
   br label %.join476
 .else479:
@@ -1409,7 +1409,7 @@ entry:
   %v684 = icmp samesign sle i64 1, 8
   br i1 %v684, label %.then520, label %.else521
 .then520:
-  %v688 = icmp samesign sle i64 8, 8
+  %v688 = icmp samesign sle i64 8, 16
   store i1 %v688, ptr %.s524
   br label %.join522
 .else521:
@@ -1420,7 +1420,7 @@ entry:
   %v694 = icmp samesign sge i64 20, 0
   br i1 %v694, label %.then526, label %.else527
 .then526:
-  %v698 = icmp samesign sle i64 20, 1152921504606846974
+  %v698 = icmp samesign sle i64 20, 576460752303423487
   store i1 %v698, ptr %.s530
   br label %.join528
 .else527:
@@ -1647,7 +1647,7 @@ entry:
   %v868 = icmp samesign sle i64 1, 8
   br i1 %v868, label %.then656, label %.else657
 .then656:
-  %v872 = icmp samesign sle i64 8, 8
+  %v872 = icmp samesign sle i64 8, 16
   store i1 %v872, ptr %.s660
   br label %.join658
 .else657:
@@ -1658,7 +1658,7 @@ entry:
   %v878 = icmp sge i64 %v838, 0
   br i1 %v878, label %.then662, label %.else663
 .then662:
-  %v882 = icmp sle i64 %v838, 1152921504606846974
+  %v882 = icmp sle i64 %v838, 576460752303423487
   store i1 %v882, ptr %.s666
   br label %.join664
 .else663:
@@ -1852,7 +1852,7 @@ entry:
   %v1014 = icmp samesign sle i64 1, 8
   br i1 %v1014, label %.then773, label %.else774
 .then773:
-  %v1018 = icmp samesign sle i64 8, 8
+  %v1018 = icmp samesign sle i64 8, 16
   store i1 %v1018, ptr %.s777
   br label %.join775
 .else774:
@@ -1863,7 +1863,7 @@ entry:
   %v1024 = icmp sge i64 %v984, 0
   br i1 %v1024, label %.then779, label %.else780
 .then779:
-  %v1028 = icmp sle i64 %v984, 1152921504606846974
+  %v1028 = icmp sle i64 %v984, 576460752303423487
   store i1 %v1028, ptr %.s783
   br label %.join781
 .else780:
@@ -2056,7 +2056,7 @@ entry:
   %v1153 = icmp samesign sle i64 1, 1
   br i1 %v1153, label %.then884, label %.else885
 .then884:
-  %v1157 = icmp samesign sle i64 1, 8
+  %v1157 = icmp samesign sle i64 1, 16
   store i1 %v1157, ptr %.s888
   br label %.join886
 .else885:
@@ -2067,7 +2067,7 @@ entry:
   %v1163 = icmp samesign sge i64 1, 0
   br i1 %v1163, label %.then890, label %.else891
 .then890:
-  %v1167 = icmp samesign sle i64 1, 1152921504606846974
+  %v1167 = icmp samesign sle i64 1, 576460752303423487
   store i1 %v1167, ptr %.s894
   br label %.join892
 .else891:
@@ -2216,7 +2216,7 @@ entry:
   %v1281 = icmp samesign sle i64 1, 1
   br i1 %v1281, label %.then976, label %.else977
 .then976:
-  %v1284 = icmp samesign sle i64 1, 8
+  %v1284 = icmp samesign sle i64 1, 16
   store i1 %v1284, ptr %.s979
   br label %.join974
 .else977:
@@ -2268,7 +2268,7 @@ entry:
   %v1320 = icmp samesign sle i64 1, 1
   br i1 %v1320, label %.then1003, label %.else1004
 .then1003:
-  %v1324 = icmp samesign sle i64 1, 8
+  %v1324 = icmp samesign sle i64 1, 16
   store i1 %v1324, ptr %.s1007
   br label %.join1005
 .else1004:
@@ -2279,7 +2279,7 @@ entry:
   %v1330 = icmp samesign sge i64 1, 0
   br i1 %v1330, label %.then1009, label %.else1010
 .then1009:
-  %v1334 = icmp samesign sle i64 1, 1152921504606846974
+  %v1334 = icmp samesign sle i64 1, 576460752303423487
   store i1 %v1334, ptr %.s1013
   br label %.join1011
 .else1010:
@@ -2428,7 +2428,7 @@ entry:
   %v1448 = icmp samesign sle i64 1, 1
   br i1 %v1448, label %.then1095, label %.else1096
 .then1095:
-  %v1451 = icmp samesign sle i64 1, 8
+  %v1451 = icmp samesign sle i64 1, 16
   store i1 %v1451, ptr %.s1098
   br label %.join1093
 .else1096:
@@ -2474,7 +2474,7 @@ entry:
   %v1479 = icmp samesign sle i64 1, 1
   br i1 %v1479, label %.then1117, label %.else1118
 .then1117:
-  %v1483 = icmp samesign sle i64 1, 8
+  %v1483 = icmp samesign sle i64 1, 16
   store i1 %v1483, ptr %.s1121
   br label %.join1119
 .else1118:
@@ -2485,7 +2485,7 @@ entry:
   %v1489 = icmp samesign sge i64 22, 0
   br i1 %v1489, label %.then1123, label %.else1124
 .then1123:
-  %v1493 = icmp samesign sle i64 22, 1152921504606846974
+  %v1493 = icmp samesign sle i64 22, 576460752303423487
   store i1 %v1493, ptr %.s1127
   br label %.join1125
 .else1124:
@@ -2740,7 +2740,7 @@ entry:
   %v1675 = icmp samesign sle i64 1, 8
   br i1 %v1675, label %.then1263, label %.else1264
 .then1263:
-  %v1679 = icmp samesign sle i64 8, 8
+  %v1679 = icmp samesign sle i64 8, 16
   store i1 %v1679, ptr %.s1267
   br label %.join1265
 .else1264:
@@ -2751,7 +2751,7 @@ entry:
   %v1685 = icmp samesign sge i64 1, 0
   br i1 %v1685, label %.then1269, label %.else1270
 .then1269:
-  %v1689 = icmp samesign sle i64 1, 1152921504606846974
+  %v1689 = icmp samesign sle i64 1, 576460752303423487
   store i1 %v1689, ptr %.s1273
   br label %.join1271
 .else1270:
@@ -2933,7 +2933,7 @@ entry:
   %v1824 = icmp samesign sle i64 1, 1
   br i1 %v1824, label %.then1372, label %.else1373
 .then1372:
-  %v1827 = icmp samesign sle i64 1, 8
+  %v1827 = icmp samesign sle i64 1, 16
   store i1 %v1827, ptr %.s1375
   br label %.join1370
 .else1373:

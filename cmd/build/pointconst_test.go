@@ -53,15 +53,21 @@ func TestAConstantOutsideTheWordIsHeldExactly(t *testing.T) {
 	if got, err := runOn(t, src, "js"); err != nil || got != want {
 		t.Errorf("constants past JavaScript's word should print %s, got %q, %v", want, got, err)
 	}
-	// A TABLE'S ELEMENT IS A SINK there too: JavaScript's table of integers is
-	// Numbers, and `[9223372036854775807]` printed 2⁶³ at HEAD; refused now
+	// AND IN A TABLE, whose elements are held as each is (ADR 0189): the literal is BigInts.
+	// Held in words it is refused, and at HEAD of intconst `[9223372036854775807]` printed 2⁶³
 	table := "use io\n\nexport fn main() {\n    t = array { 9223372036854775807, 9223372036854775806 }\n" +
 		"    loop i = 0 {\n        i < 2 -> { io.print_int(t[i]); again(i + 1) }\n        else -> ()\n    }\n}\n"
-	if got, err := runOn(t, table, "js"); err == nil {
-		t.Errorf("a literal table past JavaScript's word should be refused, not printed %q", got)
+	if got, err := runOn(t, table, "js"); err != nil || got != "9223372036854775807 9223372036854775806" {
+		t.Errorf("a literal table past JavaScript's word should be printed as it is, got %q, %v", got, err)
+	}
+	ir.PlantTableIsAWord = true
+	got, err := runOn(t, table, "js")
+	ir.PlantTableIsAWord = false
+	if err == nil {
+		t.Errorf("a literal table past JavaScript's word, held in words, should be refused, not printed %q", got)
 	}
 	ir.PlantConstantInTheWord = true
-	got, err := runOn(t, src, "js")
+	got, err = runOn(t, src, "js")
 	ir.PlantConstantInTheWord = false
 	if err == nil && got == want {
 		t.Error("with the constant a word, JavaScript still printed it exactly: the witness cannot fail")

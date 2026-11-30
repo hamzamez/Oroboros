@@ -583,6 +583,9 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 			if taintedClass[r] {
 				continue // a host may write anything: the word
 			}
+			if DoubleTable(f.Types[x]) {
+				continue // the double word's, chosen on the whole class (double.go)
+			}
 			rng := proven(r, c)
 			if rng.finite() && rng.within(ei(tg.Word.Lo), ei(tg.Word.Hi)) {
 				f.Types[x] = prefix + fmt.Sprintf("int %d %d", rng.lo, rng.hi)
@@ -617,6 +620,24 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 			}
 		}
 	})
+	fromDouble := map[V]bool{}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OIndex && len(s.Res) == 1 && DoubleTable(f.Types[s.Args[0]]) {
+				fromDouble[s.Res[0]] = true
+			}
+		}
+	})
+	for grew := len(fromDouble) > 0; grew; {
+		grew = false
+		f.Walk(func(r *Region) {
+			for _, pi := range r.Pis {
+				if fromDouble[pi.Of] && !fromDouble[pi.V] {
+					fromDouble[pi.V], grew = true, true
+				}
+			}
+		})
+	}
 	for v := 0; v < nv; v++ {
 		x := V(v)
 		ty := f.Types[x]
@@ -627,6 +648,9 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 			continue
 		}
 		r := fs[x].v
+		if fromDouble[x] {
+			continue // a double word's read is its two digits, whatever its fact
+		}
 		if r.finite() && r.within(ei(tg.Word.Lo), ei(tg.Word.Hi)) {
 			f.Types[x] = fmt.Sprintf("int %d %d", r.lo, r.hi)
 		}

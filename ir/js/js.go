@@ -606,13 +606,21 @@ func (p *printer) typed(v ir.V) string {
 	return ""
 }
 
+// zeroElem is the zero a table begins with: of integers of any size (ir/ztable.go), BigInt's.
+func (p *printer) zeroElem(v ir.V) string {
+	if ir.ExactElems(p.f.Types[p.pl.Res(v)]) && !ir.PlantZeroFillNil {
+		return "0n"
+	}
+	return "0"
+}
+
 // newTable is a fresh table of n zeros: a typed array where the element set has
 // one, which is zero on creation, and a PACKED Array otherwise.
 func (p *printer) newTable(v ir.V, n string) string {
 	if ta := p.typed(v); ta != "" {
 		return "new " + ta + "(" + n + ")"
 	}
-	return "new Array(" + n + ").fill(0)"
+	return "new Array(" + n + ").fill(" + p.zeroElem(v) + ")"
 }
 
 func (p *printer) build(s *ir.Stmt) {
@@ -620,7 +628,7 @@ func (p *printer) build(s *ir.Stmt) {
 	if sp, ok := p.spare[s]; ok {
 		// A back-edge build writes into its loop's spare; `fill(0)` restores the
 		// zero fill (tables.md §14.3) and keeps the array packed.
-		p.line("%s.fill(0);", sp)
+		p.line("%s.fill(%s);", sp, p.zeroElem(buf))
 		p.line("const %s = %s;", p.name(buf), sp)
 	} else {
 		p.line("const %s = %s;", p.name(buf), p.newTable(buf, p.ref(s.Args[0])))

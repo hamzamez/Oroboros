@@ -88,6 +88,38 @@ func (p *printer) halves(v ir.V) (h, l string) {
 	return "uint64(" + x + " >> 63)", "uint64(" + x + ")"
 }
 
+// A TABLE OF THE DOUBLE WORD (ADR 0189 item 1) is one region of 2n words, t(i) the digits at
+// 2i and 2i + 1, low first: [0, n) → (W × W) curried as [0, 2n) → W.
+func (p *printer) dblTab(t ir.V) bool { return ir.DoubleTable(p.f.Types[p.pl.Res(t)]) }
+
+// digits are the values' digits, low first, in the table's order.
+func (p *printer) digits(vs []ir.V) []string {
+	out := make([]string, 0, 2*len(vs))
+	for _, v := range vs {
+		h, l := p.halves(v)
+		if PlantTableDigitsSwapped {
+			h, l = l, h
+		}
+		out = append(out, l, h)
+	}
+	return out
+}
+
+// dblRead reads the digits of an element some use reads.
+func (p *printer) dblRead(s *ir.Stmt) {
+	n, t, i := p.name(s.Res[0]), p.ref(s.Args[0]), p.ref(s.Args[1])
+	if p.lows[p.pl.Res(s.Res[0])] {
+		p.line("%sl := %s[2*%s]", n, t, i)
+	}
+	if p.highs[p.pl.Res(s.Res[0])] {
+		p.line("%sh := %s[2*%s+1]", n, t, i)
+	}
+}
+
+// PlantTableDigitsSwapped stores the digits high first and reads them low first
+// (TestADoubleWordTable).
+var PlantTableDigitsSwapped bool
+
 // back is a uint64 expression of a read-back's result in the result's type.
 func (p *printer) back(res ir.V, u64 string) string {
 	if p.typeOf(res) == "uint64" {

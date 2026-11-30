@@ -660,7 +660,7 @@ func CheckClaim(tg *emit.Target, all []*core.Sig) func(string, *core.Sig, *core.
 					c.Params[i].Type = core.ZRange
 				}
 			}
-			sig = &c
+			sig = tablesOfZ(&c)
 		}
 		lsig, _ := lentSig(sig)
 		f, err := Lower(tg, name, lsig, nf, Options{Decided: true})
@@ -672,6 +672,31 @@ func CheckClaim(tg *emit.Target, all []*core.Sig) func(string, *core.Sig, *core.
 		return err
 	}
 }
+
+// tablesOfZ is a definition's header checked alone: its parameter `Array(Int)`, lent or not,
+// is a table of any integers, since the table it is inlined over may be held past the word
+// (ADR 0189), and what it claims holds for every one. Decided with the elements words, a
+// false claim was accepted of a table of the host's integers.
+func tablesOfZ(sig *core.Sig) *core.Sig {
+	if PlantClaimOverWords {
+		return sig
+	}
+	c := *sig
+	c.Params = append([]core.SigParam(nil), sig.Params...)
+	for i, p := range c.Params {
+		switch p.Type {
+		case "array int":
+			c.Params[i].Type = "array " + core.ZRange
+		case "buffer int":
+			c.Params[i].Type = "buffer " + core.ZRange
+		}
+	}
+	return &c
+}
+
+// PlantClaimOverWords decides a definition's claim with its tables' elements words: half of
+// an element is then in ±2⁶² (TestAClaimHoldsOfATableOfAnyIntegers).
+var PlantClaimOverWords bool
 
 // lentSig is the header of a borrowing definition's body as lowered: the lent
 // buffers' versions, then the declared result (spec/local.md §2.1), and how many
@@ -728,6 +753,7 @@ func checkResultClaim(tg *emit.Target, name string, sig *core.Sig, nf *core.Term
 	if sig == nil {
 		return nil
 	}
+	sig = tablesOfZ(sig)
 	// A CLAIM THE INTERVALS DO NOT STATE, a formula or a relation to the
 	// parameters, is the logic's (ADR 0145, stage 2): decided on the residual,
 	// the result's range, if any, still decided here.

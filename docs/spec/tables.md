@@ -514,6 +514,9 @@ that. If a map is fastest as a null-prototype object — and baseline R4 measure
 **3.25× faster than `Map`** — emit that. If some future measurement says an object beats an array
 for a small numeric table, emit an object.
 
+**A table of integers is held position by position** (ADR 0189, integers.md §1d): ρ([0, n) → S) is
+[0, n) → ρ(S), the word, two digits a position, or the host's integers, by what is proven of the elements.
+
 The language does not care, and the representation may differ *per element type and per size on
 the same target*. That is the parasite model, and it is the opposite of a problem: it is the reason
 the language does not name `[]float64`.

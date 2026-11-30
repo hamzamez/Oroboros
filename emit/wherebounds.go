@@ -357,6 +357,12 @@ func EntrySig(tg *Target, sig *core.Sig) *core.Sig {
 	out.Params = append([]core.SigParam(nil), sig.Params...)
 	wlo, whi := big.NewInt(tg.Word.Lo), big.NewInt(tg.Word.Hi)
 	for i, p := range out.Params {
+		// AN `Array(Int)` IS ITS ELEMENTS' (ADR 0189 item 3): a table of ℤ, the host's
+		// integers of any size position by position
+		if p.Type == "array int" && !PlantEntryTableIsWords {
+			out.Params[i].Type = "array int -inf +inf"
+			continue
+		}
 		if p.Type != "int" {
 			continue
 		}
@@ -374,6 +380,10 @@ func EntrySig(tg *Target, sig *core.Sig) *core.Sig {
 	}
 	return &out
 }
+
+// PlantEntryTableIsWords reads an entry point's `Array(Int)` as the host's words, as before
+// ADR 0189 (TestAParameterTableIsTheHostsIntegers).
+var PlantEntryTableIsWords bool
 
 // lenBound reads c as an upper bound on parameter names[i] by a table's
 // length, x < len(t), x <= len(t), len(t) > x or len(t) >= x: a length is at

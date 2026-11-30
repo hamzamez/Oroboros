@@ -305,8 +305,15 @@ func (p *printer) elem(tab ir.V) (string, string) {
 	}
 	// ONE LAYOUT (ir.ElemBytes): the bytes an element takes, which the table's
 	// storage was allocated by.
-	if ir.ElemBytes(p.tg, t) == 1 {
+	switch ir.ElemBytes(p.tg, t) {
+	case 1:
 		return "i8", e
+	case 2:
+		return "i16", e
+	case 4:
+		return "i32", e
+	case 16:
+		return "i128", e // the double word's, its residue (ADR 0189)
 	}
 	return p.llty(e), e
 }
@@ -384,14 +391,25 @@ func (p *printer) numeral(c *big.Int) string {
 	t := ir.NumeralOf(c, bits)
 	n := fmt.Sprintf("@.num.%d", len(emit.LLVMNumerals))
 	es := make([]string, len(t))
-	for i, d := range t {
-		es[i] = fmt.Sprintf("i64 %d", int64(d))
+	// LAID OUT AS ITS TABLE IS (ElemBytes): a digit of 32 bits is an i32 on the triple
+	// whose native word it is, and the constant is read as every numeral
+	w := ir.ElemBytes(p.tg, ir.NumeralType(p.tg))
+	if PlantNumeralWords {
+		w = 8
 	}
-	line := fmt.Sprintf("%s = private unnamed_addr constant { i64, [%d x i64] } { i64 %d, [%d x i64] [%s] }, align 8",
-		n, len(t), len(t), len(t), strings.Join(es, ", "))
+	et := fmt.Sprintf("i%d", 8*w)
+	for i, d := range t {
+		es[i] = fmt.Sprintf("%s %d", et, int64(d))
+	}
+	line := fmt.Sprintf("%s = private unnamed_addr constant { i64, [%d x %s] } { i64 %d, [%d x %s] [%s] }, align 8",
+		n, len(t), et, len(t), len(t), et, strings.Join(es, ", "))
 	emit.LLVMNumerals[key] = [2]string{n, line}
 	return n
 }
+
+// PlantNumeralWords lays a constant's digits out as words whatever its table's elements are:
+// windows32's is then read half a digit at a time (TestKNStarIsInTheTriplesDigit).
+var PlantNumeralWords bool
 
 // globalRef is a string's or a numeral's global, `@.str.N` or `@.num.N`.
 var globalRef = regexp.MustCompile(`@\.(str|num)\.([0-9]+)\b`)
@@ -997,6 +1015,23 @@ func (p *printer) readsDouble(s *ir.Stmt) bool {
 	return false
 }
 
+// at128 is a value as an i128 operand.
+func (p *printer) at128(v ir.V) string {
+	x := p.val(v)
+	if p.dbl[v] || p.dbl[p.pl.Res(v)] || !strings.HasPrefix(x, "%") {
+		return x // an intermediate, or a literal, the same spelling at i128
+	}
+	// a natural's zero and sign extensions agree, and `zext` says it is one:
+	// the product of two is then one unsigned multiply
+	ext := "sext"
+	if p.lo(v) >= 0 {
+		ext = "zext"
+	}
+	t := "%" + p.fresh("dw")
+	p.line("%s = %s %s %s to i128", t, ext, p.ty(v), x)
+	return t
+}
+
 // dop prints an operation of the double word (ADR 0103, llvm.md §3c) in
 // i128: a word operand extended by its sign, an intermediate kept there, any
 // other result truncated back to the word, a comparison an i1. Every
@@ -1004,24 +1039,9 @@ func (p *printer) readsDouble(s *ir.Stmt) bool {
 // holds of each, and `nuw` where the operands and the result are ≥ 0; a
 // quotient, remainder or shift of a natural is LLVM's unsigned one.
 func (p *printer) dop(s *ir.Stmt) {
-	opnd := func(v ir.V) string {
-		x := p.val(v)
-		if p.dbl[v] || p.dbl[p.pl.Res(v)] || !strings.HasPrefix(x, "%") {
-			return x // an intermediate, or a literal, the same spelling at i128
-		}
-		// a natural's zero and sign extensions agree, and `zext` says it is one:
-		// the product of two is then one unsigned multiply
-		ext := "sext"
-		if p.lo(v) >= 0 {
-			ext = "zext"
-		}
-		t := "%" + p.fresh("dw")
-		p.line("%s = %s i64 %s to i128", t, ext, x)
-		return t
-	}
 	args := make([]string, len(s.Args))
 	for i, a := range s.Args {
-		args[i] = opnd(a)
+		args[i] = p.at128(a)
 	}
 	nat := func(v ir.V) bool { return p.lo(v) >= 0 }
 	r := "%" + p.fresh("dr")
@@ -1679,6 +1699,27 @@ func (p *printer) fillRaw(form, dst, op string) string {
 	return r.Replace(form)
 }
 
+// elemExt is the extension a narrow element is read by: its carrier's sign.
+func (p *printer) elemExt(tab ir.V) string {
+	if r, ok := p.tg.ElemRepr(ir.ElemOf(p.tg, p.f.Types[p.pl.Res(tab)])); ok && r.Lo < 0 && !PlantElemUnsigned {
+		return "sext"
+	}
+	return "zext"
+}
+
+// PlantElemUnsigned reads every narrow element unsigned: -1 held in an i16 is then 65535
+// (TestAnElementIsHeldInItsCarrier).
+var PlantElemUnsigned bool
+
+// alignOf is what an access of a table's element states of its address, beside its type's
+// own alignment: a double word lies past the length, at a multiple of 8 and not of 16.
+func alignOf(et string) string {
+	if et == "i128" {
+		return ", align 8"
+	}
+	return ""
+}
+
 // addr is the element i's address: past the 8-byte length, then i elements
 // of the table's width. `inbounds` is the index's obligation, 0 ≤ i < len t,
 // which the IR proved (refinements.md §3a: `-checked` never clears it).
@@ -1698,7 +1739,7 @@ func (p *printer) index(s *ir.Stmt) {
 	et, _ := p.elem(s.Args[0])
 	e := p.addr(s.Args[0], p.as(s.Args[1], "i64"), et)
 	res := fmt.Sprintf("%%v%d", s.Res[0])
-	if et != "i8" {
+	if et != "i8" && et != "i16" && et != "i32" {
 		if et == "i64" && p.s32(s.Res[0]) {
 			// a word element proven in S₃₂, truncated exactly (ADR 0127)
 			w := "%" + p.fresh("ld")
@@ -1706,15 +1747,20 @@ func (p *printer) index(s *ir.Stmt) {
 			p.line("%s = trunc i64 %s to i32", res, w)
 			return
 		}
-		p.line("%s = load %s, ptr %s", res, et, e)
+		p.line("%s = load %s, ptr %s%s", res, et, e, alignOf(et))
 		return
 	}
 	b := "%" + p.fresh("b")
-	p.line("%s = load i8, ptr %s", b, e)
-	if p.ty(s.Res[0]) == "i1" {
+	ty := p.ty(s.Res[0])
+	if ty == et {
+		p.line("%s = load %s, ptr %s", res, et, e) // a scalar in S₃₂ of an i32 (ADR 0127)
+		return
+	}
+	p.line("%s = load %s, ptr %s", b, et, e)
+	if ty == "i1" {
 		p.line("%s = icmp ne i8 %s, 0", res, b)
 	} else {
-		p.line("%s = zext i8 %s to %s", res, b, p.ty(s.Res[0]))
+		p.line("%s = %s %s %s to %s", res, p.elemExt(s.Args[0]), et, b, ty)
 	}
 }
 
@@ -1728,18 +1774,23 @@ func (p *printer) storeAt(tab ir.V, i string, v ir.V) {
 	e := p.addr(tab, i, et)
 	x := p.val(v)
 	switch {
-	case et == "i8":
+	case et == "i8" || et == "i16" || et == "i32":
 		z := "%" + p.fresh("z")
-		if p.ty(v) == "i1" {
+		switch p.ty(v) {
+		case "i1":
 			p.line("%s = zext i1 %s to i8", z, x)
-		} else {
-			p.line("%s = trunc %s %s to i8", z, p.ty(v), x)
+		case et:
+			z = x
+		default:
+			p.line("%s = trunc %s %s to %s", z, p.ty(v), x, et)
 		}
 		x = z
 	case et == "i64":
 		x = p.as(v, "i64") // an i32 element widened by its sign (ADR 0127)
+	case et == "i128":
+		x = p.at128(v)
 	}
-	p.line("store %s %s, ptr %s", et, x, e)
+	p.line("store %s %s, ptr %s%s", et, x, e, alignOf(et))
 }
 
 // tabulate is a rule's table: allocated, then each element stored by a loop

@@ -1,4 +1,4 @@
-export fn shifted(a ∈ Array(Int)) (Array(Int)) where len(a) > 0 {
+export fn shifted(a ∈ Array(-2^63..2^63-1)) (Array(-2^63..2^63-1)) where len(a) > 0 {
     var s := array { 0 : _ ∈ 0..len(a)-1 }
     loop i = 0 {
         i < len(a) -> { s[i] := a[i] + a[0]; again(i + 1) }

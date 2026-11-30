@@ -3,6 +3,7 @@ package ir
 import (
 	"errors"
 	"fmt"
+	"strings"
 
 	"oroboros/core"
 	"oroboros/emit"
@@ -82,6 +83,11 @@ func Entry(tg *emit.Target, name, irName string, sig *core.Sig, nf *core.Term, a
 	// numeral, no C type a caller passes) cannot take it, a true answer
 	if es := emit.EntrySig(tg, sig); es != sig {
 		for i, p := range es.Params {
+			if p.Type != sig.Params[i].Type && !tg.HasBig() && strings.HasPrefix(p.Type, "array ") {
+				return nil, nil, fmt.Errorf("%s: its parameter %s ∈ Array(Int) is a table of any integers, and an entry point "+
+					"of target %s takes none above its word: its callers are C's, and C has none. Give its elements a range "+
+					"inside the word, `%s ∈ Array(-2^63..2^63-1)`", name, core.ShowName(p.Name), tg.Name, core.ShowName(p.Name))
+			}
 			if p.Type != sig.Params[i].Type && !tg.HasBig() {
 				return nil, nil, fmt.Errorf("%s: its parameter %s ∈ Int is any integer, and an entry point of target %s "+
 					"takes no integer above its word: its callers are C's, and C has none (K(ℕ*) is this "+

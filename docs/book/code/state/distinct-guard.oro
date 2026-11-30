@@ -1,4 +1,4 @@
-export fn distinct(t ∈ Array(Int)) (Int) {
+export fn distinct(t ∈ Array(0..10^6)) (Int) {
     var m := map(16)
     loop i = 0 {
         i >= len(t) -> len(m)

@@ -176,7 +176,9 @@ export fn at(t ∈ Array(Int), i ∈ Int) (Int) { t[i] }
 gen: tables-at: t[i] is an indexing, and 0 <= i does not follow
 ```
 
-`Array(Int)` is the set of tables of integers, of any length. With `t` any table and `i` any
+`Array(Int)` is the set of tables of integers, of any length and of integers of any size: at an
+export Go hands over its own, a `[]*big.Int`, as it hands a single `Int` over as a `*big.Int`
+(chapter 7). A table of words says so, `Array(0..10^6)`. With `t` any table and `i` any
 integer, nothing is known, and the function is refused. There are three ways to supply what
 is missing, and they are chapter 7's three ways.
 
@@ -200,19 +202,19 @@ export fn last(t ∈ Array(Int)) (Int) where len(t) > 0 { t[len(t) - 1] }
 
 <!-- gen go docs/book/code/tables/at.oro -->
 ```go
-func TablesFirst(v0 []int) int {
+func TablesFirst(v0 []*big.Int) *big.Int {
     v5 := v0[0]
     return v5
 }
 
-func TablesLast(v0 []int) int {
+func TablesLast(v0 []*big.Int) *big.Int {
     v4 := len(v0)
     v6 := (v4 - 1)
     v7 := v0[v6]
     return v7
 }
 
-func TablesMaybe(v0 []int, v1 *big.Int) int {
+func TablesMaybe(v0 []*big.Int, v1 *big.Int) *big.Int {
     v4 := (big.NewInt(int64(0)))
     v5 := (v4.Cmp(v1) <= 0)
     v6 := (v5 && (v1.Cmp((big.NewInt(int64(len(v0))))) < 0))
@@ -221,10 +223,11 @@ func TablesMaybe(v0 []int, v1 *big.Int) int {
         v12 := v0[v11]
         return v12
     }
-    return -1
+    v14 := (big.NewInt(int64(-1)))
+    return v14
 }
 
-func TablesPromised(v0 []int, v1 int) int {
+func TablesPromised(v0 []*big.Int, v1 int) *big.Int {
     v10 := v0[v1]
     return v10
 }
@@ -486,7 +489,7 @@ export function tablesGaps(v0) {
 
 export function tablesReversed(v0) {
     const n1 = v0.length;
-    const v2 = new Array(n1).fill(0);
+    const v2 = new Array(n1).fill(0n);
     for (let v3 = 0; v3 < n1; v3++) {
         let e2;
         e2 = v0[((v0.length - 1) - v3)];
@@ -1322,7 +1325,7 @@ export fn cell(grid ∈ Array(Int), width ∈ 1..1000, row ∈ 0..999, col ∈ 0
 
 <!-- gen go docs/book/code/tables/grid.oro -->
 ```go
-func TablesCell(v0 []int, v1 int, v2 int, v3 int) int {
+func TablesCell(v0 []*big.Int, v1 int, v2 int, v3 int) *big.Int {
     v42 := (v2 * v1)
     v43 := (v42 + v3)
     v46 := (0 <= v43)
@@ -1331,7 +1334,8 @@ func TablesCell(v0 []int, v1 int, v2 int, v3 int) int {
         v54 := v0[v43]
         return v54
     }
-    return 0
+    v56 := (big.NewInt(int64(0)))
+    return v56
 }
 ```
 

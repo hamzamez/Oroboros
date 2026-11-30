@@ -220,15 +220,17 @@ temporary first, and an integer result in S₃₂ is `trunc`ed after, to `%vN.n`
 identity on ℤ.
 
 A join converts by `sext` or `trunc` into its slot's type, a `trunc` exact by the destination's
-range. A table keeps its layout (an i64 or i8 element, the index and the size `sext` for the
+range. A table keeps its layout (an element of its own width, the index and the size `sext` for the
 address). A function's boundary stays the word's: a parameter in S₃₂ is narrowed at entry, and a
 result widened at `ret`.
 
 ## 4. Tables
 
 A table is a pointer to a header and its elements: an `i64` length, then the elements, each of its
-element type's width. An element is held in the representation the target declares for its range: `repr 0..255 host "i8"` is the one this target declares, so 0..255 is an `i8`
-and every other integer an `i64`; a `bool` is an `i8`; a `f64` a `double`; a table or a string a `ptr`.
+element type's width. An element is held in the representation the target declares for its range: 0..255 and −128..127 an `i8`, 0..65535 and
+−32768..32767 an `i16`, 0..2³²−1 and −2³¹..2³¹−1 an `i32` (ADR 0189 item 5), read by `zext` or `sext` as the
+carrier is unsigned or signed and stored by `trunc`, exact on the set; a class of the double word an `i128`,
+accessed `align 8`, its region's data following the 8-byte length; and every other integer an `i64`; a `bool` is an `i8`; a `f64` a `double`; a table or a string a `ptr`.
 The width is read off the table's representative's type, so every alias of a table reads it alike.
 - **`len t`** is the `i64` at t.
 - **`index t i`** is `getelementptr inbounds` of the element at i, loaded and widened: `zext` for a

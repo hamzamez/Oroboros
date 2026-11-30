@@ -12,6 +12,20 @@ import (
 	"oroboros/ir"
 )
 
+// artifact is what a build of target writes in dir, and the program that runs it.
+func artifact(dir, target string) (string, *exec.Cmd) {
+	switch target {
+	case "js", "node", "browser":
+		art := filepath.Join(dir, "p.mjs")
+		return art, program("node", art)
+	case "java":
+		art := filepath.Join(dir, "classes")
+		return art, program("java", "-cp", art, "Main")
+	}
+	art := filepath.Join(dir, "p.exe")
+	return art, program(art)
+}
+
 // runOn builds src for target and runs it, answering what it printed, its
 // lines joined by spaces, or the build's error.
 func runOn(t *testing.T, src, target string) (string, error) {
@@ -21,22 +35,9 @@ func runOn(t *testing.T, src, target string) (string, error) {
 	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	art := map[string]string{"js": "p.mjs", "node": "p.mjs", "browser": "p.mjs", "java": "classes"}[target]
-	if art == "" {
-		art = "p.exe"
-	}
-	art = filepath.Join(dir, art)
+	art, cmd := artifact(dir, target)
 	if err := run("../../targets", path, target, art, "../../lib", false, false, ""); err != nil {
 		return "", err
-	}
-	var cmd *exec.Cmd
-	switch target {
-	case "js", "node", "browser":
-		cmd = program("node", art)
-	case "java":
-		cmd = program("java", "-cp", art, "Main")
-	default:
-		cmd = program(art)
 	}
 	b, err := cmd.Output()
 	if err != nil {

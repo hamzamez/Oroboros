@@ -3,6 +3,7 @@ package ir
 import (
 	"fmt"
 	"math/big"
+	"strings"
 
 	"oroboros/core"
 	"oroboros/emit"
@@ -39,9 +40,9 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 	}
 	fs := analyse(tg, f)
 	wLo, wHi := ei(tg.Word.Lo), ei(tg.Word.Hi)
-	inWord := func(v V) bool { return fs[v].v.within(wLo, wHi) }
+	inWord := func(v V) bool { return v < epsilonBase && fs[v].v.within(wLo, wHi) }
 	// inU is the unsigned word's, which holds its own values (ADR 0033)
-	inU := func(v V) bool { return fs[v].v.within(ei(0), u64Max) }
+	inU := func(v V) bool { return v < epsilonBase && fs[v].v.within(ei(0), u64Max) }
 	// back says a reading-back's result is a word's, signed or unsigned
 	back := func(v V) bool { return inWord(v) || inU(v) }
 	def := map[V]*Stmt{}
@@ -63,6 +64,18 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 	// are joinIn's. Every other exit (a function's yield, a scope's) is a use
 	// that leaves E, as before.
 	joinIn := map[V][]V{}
+	// A TABLE'S ELEMENT IS A JOIN TOO (ztable.go): r : ℤ → ℤ/2¹²⁸ applied position by
+	// position commutes with a store and a read, so a class whose hull is the double
+	// word's is held as two digits a position, its stores and reads the join's two sides
+	tables := doubleClasses(tg, f)
+	hull := map[V]iv{}
+	fact := func(v V) iv {
+		if v >= epsilonBase {
+			return hull[v]
+		}
+		return fs[v].v
+	}
+	var reads []V
 	flow := func(args []V, into []V) {
 		for j, a := range args {
 			if j < len(into) {
@@ -109,6 +122,21 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 					}
 				}
 			}
+			if e, put, read := tables.elements(s); e >= 0 {
+				h, ok := hull[e]
+				if !ok {
+					h = exactIV(0) // a build's zero
+				}
+				for _, v := range put {
+					h = joinIV(h, fs[v].v)
+					flow([]V{v}, []V{e})
+				}
+				hull[e] = h
+				if read >= 0 {
+					flow([]V{e}, []V{read})
+					reads = append(reads, read)
+				}
+			}
 		}
 	})
 	f.Walk(func(r *Region) {
@@ -122,7 +150,11 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
 			if s.Op != OLoop { // a loop's arguments are its variables' inputs (flow)
+				e, _, _ := tables.elements(s)
 				for j, a := range s.Args {
+					if e >= 0 && (s.Op == OSet && j == 2 || s.Op == OArray) {
+						continue // a store, the element's input (flow)
+					}
 					uses[a] = append(uses[a], use{s: s, j: j, pi: -1, join: -1})
 				}
 			}
@@ -149,8 +181,22 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 	// a join is a candidate where its fact is the double word's and neither
 	// word's, as an operation is
 	for v := range joinIn {
-		if x := fs[v].v; (inDouble(x) || PlantDoubleUnbounded) && !inWord(v) && !inU(v) {
+		if x := fact(v); (inDouble(x) || PlantDoubleUnbounded) && !inWord(v) && !inU(v) {
 			cand[v] = true
+		}
+	}
+	// and a class's element where the hull of what is stored is, whatever one read's own
+	// fact says: a read of such a table is held as its elements are
+	for e, h := range hull {
+		if cand[e] = inDouble(h) && !h.within(wLo, wHi) && !h.within(ei(0), u64Max); !cand[e] {
+			delete(cand, e)
+		}
+	}
+	for _, v := range reads {
+		if cand[joinIn[v][0]] {
+			cand[v] = true
+		} else {
+			delete(cand, v)
 		}
 	}
 	if len(cand) == 0 {
@@ -247,7 +293,7 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 		for v := range cand {
 			ok := true
 			in := joinIn[v]
-			if d := def[v]; d != nil {
+			if d := def[v]; d != nil && in == nil {
 				in = d.Args
 			}
 			for _, a := range in {
@@ -269,14 +315,38 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 	}
 	// each marked, and typed by its proof in E, which the printer reads: `nuw`,
 	// and LLVM's unsigned quotient of a natural
+	isRead := map[V]bool{} // typed by its table, no operation of the double word
+	for _, v := range reads {
+		isRead[v] = true
+	}
+	for v := range f.Types {
+		if e := tables.eps(V(v)); e >= 0 && cand[e] {
+			pre := "array "
+			if strings.HasPrefix(f.Types[v], "buffer ") {
+				pre = "buffer "
+			}
+			f.Types[v] = fmt.Sprintf("%sint %d %d", pre, hull[e].lo, hull[e].hi)
+		}
+	}
+	readHull := map[V]iv{}
+	for _, v := range reads {
+		readHull[v] = hull[joinIn[v][0]]
+	}
+	for e := range hull {
+		delete(cand, e)
+	}
 	for v := range cand {
-		if d := def[v]; d != nil {
+		if d := def[v]; d != nil && !isRead[v] {
 			d.Mode = MDouble
 		}
 		// A JOIN IS MARKED BY ITS TYPE (ADR 0153): an `int` past both words is
 		// no word's and no rung's (ℤ's type is `big`), so the text says the
 		// double word holds it, and Doubles reads it so
-		if r := fs[v].v; r.finite() {
+		r := fs[v].v
+		if isRead[v] {
+			r = readHull[v]
+		}
+		if r.finite() {
 			f.Types[v] = fmt.Sprintf("int %d %d", r.lo, r.hi)
 		}
 	}
@@ -613,6 +683,9 @@ func Doubles(f *Func) map[V]bool {
 				for _, v := range s.Res {
 					out[v] = true
 				}
+			}
+			if s.Op == OIndex && len(s.Res) == 1 && DoubleTable(f.Types[s.Args[0]]) && pastBothWords(f.Types[s.Res[0]]) {
+				out[s.Res[0]] = true
 			}
 			if s.Op == OLoop && len(s.Sub) == 1 {
 				for _, v := range append(append([]V(nil), s.Sub[0].Params...), s.Res...) {

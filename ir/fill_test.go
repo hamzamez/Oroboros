@@ -88,6 +88,12 @@ func TestTheWrittenPrefixTheorem(t *testing.T) {
 		{"a tail store whose value reads the buffer first: refused, a cost", "export fn f(n ∈ 2..100, k ∈ 0..1000) (Int) {\n" +
 			"    t = { var o := array { 0 : _ ∈ 0..n + 1 }; loop i = 0, c = k { i >= n -> { o[n + 1] := 9; o[n] := o[n + 1] + o[0]; o }; else -> { o[i] := c % 7; again(i + 1, c / 7) } } }\n" +
 			"    t[n]\n}\n", false},
+		{"a count and a guard each reading one table's length", "export fn f(a ∈ Array(0..9), k ∈ 0..1000) (Int) where len(a) > 0 {\n" +
+			"    t = { var o := array { 0 : _ ∈ 0..len(a)-1 }; loop i = 0, c = k { i >= len(a) -> o; else -> { o[i] := c % 7; again(i + 1, c / 7) } } }\n" +
+			"    t[0]\n}\n", true},
+		{"a count and a guard reading two tables' lengths", "export fn f(a ∈ Array(0..9), b ∈ Array(0..9), k ∈ 0..1000) (Int) where len(a) > 0 && len(b) <= len(a) {\n" +
+			"    t = { var o := array { 0 : _ ∈ 0..len(a)-1 }; loop i = 0, c = k { i >= len(b) -> o; else -> { o[i] := c % 7; again(i + 1, c / 7) } } }\n" +
+			"    t[0]\n}\n", false},
 		{"a fill read where nothing wrote, the sieve's shape", "export fn f(n ∈ 2..100, k ∈ 0..99) (Int) {\n" +
 			"    t = { var o := array { 0 : _ ∈ 0..n-1 }; o[k % n] := 1; o }\n" +
 			"    t[0] + t[1]\n}\n", false},

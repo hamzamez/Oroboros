@@ -33,8 +33,28 @@ func TestAResultTablesFaults(t *testing.T) {
 	if _, err := gen("go", "0..2^40"); err == nil {
 		t.Error("a table declared in 0..2^40 is the words': a sum past them should be refused")
 	}
+	// a boundary fixes its class: the export says []int, so a sum past the word has nowhere
+	// to go, and with the boundary fixing nothing the table is []*big.Int
+	const words = `use go
+export fn sums(a ∈ Array(go.Word)) (Array(go.Word)) where len(a) <= 100 {
+    var s := array { 0 : _ ∈ 0..len(a) }
+    loop i = 0 { i >= len(a) -> (); else -> { s[i + 1] := s[i] + a[i]; again(i + 1) } }
+    s
+}
+`
+	sums := func() (string, error) { return surfaceGen(t, "go", map[string]string{"p.oro": words}) }
+	_, err := sums()
+	if err == nil || !strings.Contains(err.Error(), "cannot be proven to stay inside the word of target go") {
+		t.Errorf("an export's table of words is the words', and a sum past them is refused: %v", err)
+	}
+	ir.PlantBoundaryClassFree = true
+	out, ferr := sums()
+	ir.PlantBoundaryClassFree = false
+	if ferr == nil && !strings.Contains(out, "*big.Int") || ferr != nil && strings.Contains(ferr.Error(), "cannot be proven to stay inside the word of target go") {
+		t.Errorf("a boundary fixing nothing: the sums should be held as []*big.Int: %v\n%s", ferr, out)
+	}
 	ir.PlantTableResultFixed = true
-	_, err := gen("go", "Int")
+	_, err = gen("go", "Int")
 	ir.PlantTableResultFixed = false
 	if err == nil {
 		t.Error("the result fixed at the word: prefix_sums should be refused")

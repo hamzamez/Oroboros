@@ -6133,7 +6133,8 @@ func (tg *Target) handleEqualities() {
 // DiagonalKey names the sort of a value of type ty in its equality's
 // spelling, eq_KEY: "bool", "string", a table's "table" (integer elements),
 // "bools", "strings", a map's "map" (integer values), "map_bools",
-// "map_strings"; "" for any other type.
+// "map_strings", and "smap", "smap_bools", "smap_strings" where the key is a string
+// (ADR 0189 item 7); "" for any other type.
 func DiagonalKey(ty string) string {
 	if strings.HasPrefix(ty, "buffer ") {
 		ty = "array " + ty[len("buffer "):]
@@ -6164,12 +6165,16 @@ func DiagonalKey(ty string) string {
 		}
 		return ""
 	}
-	if k, v, ok := core.MapTypes(ty); ok && scalar(k) == "int" {
+	if k, v, ok := core.MapTypes(ty); ok && (scalar(k) == "int" || scalar(k) == "string") {
+		m := "map"
+		if scalar(k) == "string" {
+			m = "smap"
+		}
 		switch scalar(v) {
 		case "int":
-			return "map"
+			return m
 		case "bool", "string":
-			return "map_" + scalar(v) + "s"
+			return m + "_" + scalar(v) + "s"
 		}
 	}
 	return ""
@@ -6190,7 +6195,7 @@ func (tg *Target) Diagonal(key string) (name string, def bool) {
 	switch key {
 	case "bools", "strings":
 		try = append(try, "eq-table")
-	case "map_bools", "map_strings":
+	case "map_bools", "map_strings", "smap", "smap_bools", "smap_strings":
 		try = append(try, "eq-map")
 	}
 	for _, n := range try {

@@ -92,3 +92,45 @@ pub fn of_map_strings(a ∈ Map(Int, String), b ∈ Map(Int, String)) (Bool) {
         else -> again(i + 1)
     }
 }
+
+fn agrees_smap(a ∈ Map(String, Int), b ∈ Map(String, Int), k ∈ String) (Bool) {
+    case a[k] { 'some(v) -> case b[k] { 'some(w) -> v == w; 'none -> false }; 'none -> false }
+}
+
+// Δ on maps keyed by strings, of Int.
+pub fn of_smap(a ∈ Map(String, Int), b ∈ Map(String, Int)) (Bool) {
+    ks = keys(a)
+    len(a) == len(b) && loop i = 0 {
+        i >= len(ks) -> true
+        !agrees_smap(a, b, ks[i]) -> false
+        else -> again(i + 1)
+    }
+}
+
+fn agrees_smap_bools(a ∈ Map(String, Bool), b ∈ Map(String, Bool), k ∈ String) (Bool) {
+    case a[k] { 'some(v) -> case b[k] { 'some(w) -> v == w; 'none -> false }; 'none -> false }
+}
+
+// Δ on maps keyed by strings, of Bool.
+pub fn of_smap_bools(a ∈ Map(String, Bool), b ∈ Map(String, Bool)) (Bool) {
+    ks = keys(a)
+    len(a) == len(b) && loop i = 0 {
+        i >= len(ks) -> true
+        !agrees_smap_bools(a, b, ks[i]) -> false
+        else -> again(i + 1)
+    }
+}
+
+fn agrees_smap_strings(a ∈ Map(String, String), b ∈ Map(String, String), k ∈ String) (Bool) {
+    case a[k] { 'some(v) -> case b[k] { 'some(w) -> v == w; 'none -> false }; 'none -> false }
+}
+
+// Δ on maps keyed by strings, of String.
+pub fn of_smap_strings(a ∈ Map(String, String), b ∈ Map(String, String)) (Bool) {
+    ks = keys(a)
+    len(a) == len(b) && loop i = 0 {
+        i >= len(ks) -> true
+        !agrees_smap_strings(a, b, ks[i]) -> false
+        else -> again(i + 1)
+    }
+}

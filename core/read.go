@@ -1927,16 +1927,14 @@ func MapTypes(ty string) (string, string, bool) {
 
 // MapKeyOK reports whether K may be a map's key type.
 //
-// A key needs its sort's equality and, on every host, a hash that respects it:
-// a map's domain condition is decided by equality on K, and its lookup by the
-// hash. `=` is the diagonal of every first-order sort (ADR 0186), but the hash
-// is built for integers only: a map keyed by strings, the gauntlet's windows
-// wall, waits for it (assessment-2026-11-26 §5, deliberately not next).
+// A key needs its sort's equality and, on every host, a dictionary that decides by it: the
+// integers, and the strings since ADR 0189 item 7, a hash of whose bytes agrees with Δ. A
+// Boolean's and a product's are not built.
 func MapKeyOK(k string) bool {
 	if _, _, ok := IntRange(k); ok {
 		return true
 	}
-	return k == "int"
+	return k == "int" || k == "string"
 }
 
 // ArrayElem returns the element type of an `(array V)` type, or "".

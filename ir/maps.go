@@ -75,7 +75,7 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 		// word: the cells hold flags, keys and values alike.
 		if table == "" {
 			for _, p := range c.Params {
-				if core.ArrayElem(c.Types[p]) != "" {
+				if e := core.ArrayElem(c.Types[p]); e != "" && e != "string" {
 					table = c.Types[p]
 					break
 				}
@@ -88,6 +88,19 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 	// held in w cells of a slot of 2 + w, each operation written for w from
 	// the slot's terms, named in the module that realizes `insert`.
 	slotsOf := func(m V) int { return mapSlots(f.Types[m]) }
+	// A STRING'S KEY (lang.oro's maps_*) is its own probe, at every w ≥ 1
+	byString := func(m V) bool {
+		k, _, ok := core.MapTypes(f.Types[m])
+		return ok && k == "string"
+	}
+	wide := func(m V) bool { return slotsOf(m) >= 2 || byString(m) }
+	// probe names an operation that reads keys: an integer's, or a string's
+	probe := func(m V, op string) string {
+		if byString(m) {
+			return "maps-" + op
+		}
+		return "mapw-" + op
+	}
 	// stride is the w the slot's terms are given: the components' count, or
 	// with the fault 1, so a slot of three cells holds w components and the
 	// next slot's flag is overwritten (TestAProductIsAMapsValue)
@@ -121,7 +134,7 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 		}
 		if table == "" {
 			for _, p := range c.Params {
-				if core.ArrayElem(c.Types[p]) != "" {
+				if e := core.ArrayElem(c.Types[p]); e != "" && e != "string" {
 					table = c.Types[p]
 					break
 				}
@@ -129,6 +142,74 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 		}
 		count++
 		return inlineInto(f, out, c, args, res, ren)
+	}
+	// A VALUE'S CELL IS A WORD, so one that is no integer is held by an injection into the
+	// words and read by its retraction: a Boolean's 0 and 1, a string's address (lang.oro's
+	// key cell, the same), each the identity on what was stored. An absent key's payload is
+	// the zero cell, which no program reads.
+	valueType := func(m V, j int) string {
+		_, val, _ := core.MapTypes(f.Types[m])
+		if parts := core.ProdTypes(val); len(parts) >= 2 {
+			if j < len(parts) {
+				return parts[j]
+			}
+			return ""
+		}
+		return val
+	}
+	asCell := func(out []Stmt, ty string, v V) ([]Stmt, V) {
+		switch tg.ValueType(ty) {
+		case "bool":
+			t := fresh("int 0 1")
+			var one, zero V
+			a, b := []Stmt{}, []Stmt{}
+			a, one = konst(a, 1)
+			b, zero = konst(b, 0)
+			return append(out, Stmt{Op: OIf, Args: []V{v}, Res: []V{t},
+				Sub: []*Region{{Stmts: a, T: TYield, Args: []V{one}}, {Stmts: b, T: TYield, Args: []V{zero}}}}), t
+		case "string":
+			t := fresh("int")
+			return append(out, Stmt{Op: OCall, Name: "llvm/str.address", Args: []V{v}, Res: []V{t}}), t
+		}
+		return out, v
+	}
+	// ofCell gives the cell a payload is read into, and the statements that retract it
+	ofCell := func(ty string, v V) (V, []Stmt) {
+		switch tg.ValueType(ty) {
+		case "bool":
+			t := fresh("int")
+			s, zero := konst(nil, 0)
+			return t, append(s, Stmt{Op: ONe, Args: []V{t, zero}, Res: []V{v}})
+		case "string":
+			t := fresh("int")
+			return t, []Stmt{{Op: OCall, Name: "llvm/str.at", Args: []V{t}, Res: []V{v}}}
+		}
+		return v, nil
+	}
+	// A READ KEEPS ITS FACT: the decision bounded what is read by what was inserted, a map's
+	// cells, and the table of cells holds the flags and the keys beside them, one hull for
+	// the three. So a payload is ascribed the fact it had, as a pair's result is (pairs.go).
+	facts := f.facts
+	ascribed := func(m V, payloads []V) ([]V, []Stmt) {
+		res := append([]V(nil), payloads...)
+		var the []Stmt
+		for j, v := range payloads {
+			if t, back := ofCell(valueType(m, j), v); back != nil {
+				res[j], the = t, append(the, back...)
+				continue
+			}
+			if int(v) >= len(facts) || PlantMapReadFactLost {
+				continue
+			}
+			x := facts[v].v
+			if x.bot || !x.finite() || !x.within(ei(tg.Word.Lo), ei(tg.Word.Hi)) {
+				continue
+			}
+			t := fresh(f.Types[v])
+			the = append(the, Stmt{Op: OThe, Type: fmt.Sprintf("int %d %d", x.lo, x.hi), Args: []V{t}, Res: []V{v}})
+			res[j] = t
+		}
+		return res, the
 	}
 	var region func(r *Region)
 	region = func(r *Region) {
@@ -139,23 +220,24 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 				region(sub)
 			}
 			switch {
-			case s.Op == OBuildMap && len(s.Args) == 1 && slotsOf(s.Res[0]) >= 2:
+			case s.Op == OBuildMap && len(s.Args) == 1 && wide(s.Sub[0].Params[0]):
 				// build-map(c){m. B} ↦ build(cells_w(c, w)){t. h(B)}
 				var w V
-				out, w = konst(out, stride(s.Res[0]))
+				out, w = konst(out, stride(s.Sub[0].Params[0]))
 				cells := fresh("int")
 				out = call(out, "mapw-cells", []V{s.Args[0], w}, []V{cells})
 				s.Op, s.Args = OBuild, []V{cells}
 				out = append(out, s)
-			case s.Op == OInsert && slotsOf(s.Args[0]) >= 2:
+			case s.Op == OInsert && wide(s.Args[0]):
 				// insert(m, k, v₀ … v_{w−1}) ↦ x = claim(t, k, w); set(t, x, j, vⱼ) for each j
 				var w V
 				out, w = konst(out, stride(s.Args[0]))
 				t1, x := fresh(f.Types[s.Args[0]]), fresh("int")
-				out = call(out, "mapw-claim", []V{s.Args[0], s.Args[1], w}, []V{t1, x})
+				out = call(out, probe(s.Args[0], "claim"), []V{s.Args[0], s.Args[1], w}, []V{t1, x})
 				cur := t1
 				for j, v := range s.Args[2:] {
 					var jv V
+					out, v = asCell(out, valueType(s.Args[0], j), v)
 					out, jv = konst(out, j)
 					next := s.Res[0]
 					if j < len(s.Args)-3 {
@@ -164,23 +246,25 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 					out = call(out, "mapw-set", []V{cur, x, jv, v}, []V{next})
 					cur = next
 				}
-			case s.Op == ORead && slotsOf(s.Args[0]) >= 2:
+			case s.Op == ORead && wide(s.Args[0]):
 				// read(m, k) ↦ x = find(t, k, w); (tag(x), at(t, x, 0), …)
 				var w V
 				out, w = konst(out, stride(s.Args[0]))
 				x := fresh("int")
-				out = call(out, "mapw-find", []V{s.Args[0], s.Args[1], w}, []V{x})
+				out = call(out, probe(s.Args[0], "find"), []V{s.Args[0], s.Args[1], w}, []V{x})
 				out = call(out, "mapw-tag", []V{x}, []V{s.Res[0]})
-				for j, v := range s.Res[1:] {
+				res, the := ascribed(s.Args[0], s.Res[1:])
+				for j, v := range res {
 					var jv V
 					out, jv = konst(out, j)
 					out = call(out, "mapw-at", []V{s.Args[0], x, jv}, []V{v})
 				}
-			case s.Op == OKeys && slotsOf(s.Args[0]) >= 2:
+				out = append(out, the...)
+			case s.Op == OKeys && wide(s.Args[0]):
 				var w V
 				out, w = konst(out, stride(s.Args[0]))
-				out = call(out, "mapw-keys", []V{s.Args[0], w}, s.Res)
-			case s.Op == OLen && len(s.Args) == 1 && isMap(s.Args[0]) && slotsOf(s.Args[0]) >= 2:
+				out = call(out, probe(s.Args[0], "keys"), []V{s.Args[0], w}, s.Res)
+			case s.Op == OLen && len(s.Args) == 1 && isMap(s.Args[0]) && wide(s.Args[0]):
 				var w V
 				out, w = konst(out, stride(s.Args[0]))
 				out = call(out, "mapw-size", []V{s.Args[0], w}, s.Res)
@@ -192,9 +276,13 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 				s.Op, s.Args = OBuild, []V{cells}
 				out = append(out, s)
 			case s.Op == OInsert:
-				out = inline(out, "insert", s.Args, s.Res)
+				var v V
+				out, v = asCell(out, valueType(s.Args[0], 0), s.Args[2])
+				out = inline(out, "insert", []V{s.Args[0], s.Args[1], v}, s.Res)
 			case s.Op == ORead:
-				out = inline(out, "read", s.Args, s.Res)
+				res, the := ascribed(s.Args[0], s.Res[1:])
+				out = inline(out, "read", s.Args, append([]V{s.Res[0]}, res...))
+				out = append(out, the...)
 			case s.Op == OKeys:
 				out = inline(out, "keys", s.Args, s.Res)
 			case s.Op == OLen && len(s.Args) == 1 && isMap(s.Args[0]):
@@ -203,12 +291,20 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 				// a literal: its keys and values as two tables, filled by one loop
 				var ks, vs []V
 				for j := 0; j+1 < len(s.Args); j += 2 {
-					ks, vs = append(ks, s.Args[j]), append(vs, s.Args[j+1])
+					v := s.Args[j+1]
+					out, v = asCell(out, valueType(s.Res[0], 0), v)
+					ks, vs = append(ks, s.Args[j]), append(vs, v)
 				}
 				kt, vt := V(len(f.Types)), V(len(f.Types)+1)
 				f.Types = append(f.Types, "", "")
 				lit[kt], lit[vt] = true, true
 				out = append(out, Stmt{Op: OArray, Args: ks, Res: []V{kt}}, Stmt{Op: OArray, Args: vs, Res: []V{vt}})
+				if byString(s.Res[0]) {
+					delete(lit, kt)
+					f.Types[kt] = "array string"
+					out = call(out, "maps-of", []V{kt, vt}, s.Res)
+					break
+				}
 				out = inline(out, "map", []V{kt, vt}, s.Res)
 			default:
 				out = append(out, s)
@@ -257,6 +353,10 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 // PlantMapsUnrealized leaves the map operations for the printer, which on the
 // LLVM layer has none: TestAMapIsRealizedAfterTheDecision must catch it.
 var PlantMapsUnrealized bool
+
+// PlantMapReadFactLost ascribes no read its fact: a count kept in a map is bounded on every
+// target but this layer's (TestACountKeptInAMapIsBounded).
+var PlantMapReadFactLost bool
 
 // PlantMapStrideOne gives a product's slot terms w = 1 whatever its width.
 var PlantMapStrideOne bool

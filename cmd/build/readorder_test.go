@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"testing"
 
 	"oroboros/core"
@@ -133,5 +134,88 @@ func TestANestedLoopKeepsItsBuffersLength(t *testing.T) {
 	emit.PlantTupleNoLength = false
 	if err == nil {
 		t.Error("with no length for the tuple's components the store should be refused")
+	}
+}
+
+// computedThenStored takes a sum, a copy and a map's keys, then stores over what they read.
+const computedThenStored = `use io
+
+fn sum(t) { loop i = 0, a = 0 { i >= len(t) -> a; else -> again(i + 1, (a + t[i]) mod 1000) } }
+
+export fn main() {
+    var t := array { 1 : _ ∈ 0..3 }
+    s = sum(t)
+    c = alloc(array { t[j] : j ∈ 0..3 })
+    t[0] := 100
+    t[1] := 100
+    var m := map(5)
+    m[1] := 1
+    ks = keys(m)
+    m[2] := 1
+    m[3] := 1
+    io.print_line(decimal(s) ++ " " ++ decimal(c[0] + c[1]) ++ " " ++ decimal(len(ks)) ++ " " ++ decimal(t[0] + t[1]))
+}
+`
+
+// A VALUE COMPUTED FROM A BUFFER IS BOUND WHERE IT IS WRITTEN (finding 173): a loop, a table
+// made by a rule, a definition over the table and a map's keys run their reads where they
+// stand, so β moves none past the store that follows. The faults: β as it was, refused by
+// linearity; a buffer allocated as a rule read as a move of it.
+func TestAValueComputedFromABufferIsBoundWhereItIsWritten(t *testing.T) {
+	for _, target := range []string{"go", "node", "java", "windows"} {
+		if out, err := runOn(t, computedThenStored, target); err != nil || out != "4 2 1 200" {
+			t.Errorf("%s: printed %q, %v; want 4 2 1 200", target, out, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	for name, p := range map[string]*bool{"PlantLoopReadMoved": &core.PlantLoopReadMoved, "PlantRuleMove": &emit.PlantRuleMove} {
+		*p = true
+		_, err := runOn(t, computedThenStored, "go")
+		*p = false
+		if err == nil {
+			t.Errorf("%s: the program should be refused by linearity", name)
+		}
+	}
+}
+
+// readWhereMade reads a definition's table where the call is.
+const readWhereMade = `use io
+
+fn squares(n ∈ 1..20) {
+    var t := array { 0 : _ ∈ 0..n }
+    loop i = 0 { i > n -> (); else -> { t[i] := i * i; again(i + 1) } }
+    t
+}
+
+fn counts(n ∈ 1..9) { var m := map(10); m[n] := 7; m }
+
+export fn main() {
+    io.print_line(decimal(squares(12)[7]) ++ " " ++ (case counts(3)[3] { 'some(x) -> decimal(x); 'none -> "none" }))
+}
+`
+
+// A TABLE IS NAMED BEFORE IT IS READ (finding 174): (E i) is (let E (fn (t) (t i))), so an
+// index into what a scope, a loop or a call makes owes its domain as any does. The fault
+// leaves it, refused at lowering; and an index past the table's end is refused by name.
+func TestATableIsNamedBeforeItIsRead(t *testing.T) {
+	for _, target := range []string{"go", "node", "java", "windows"} {
+		if out, err := runOn(t, readWhereMade, target); err != nil || out != "49 7" {
+			t.Errorf("%s: printed %q, %v; want 49 7", target, out, err)
+		}
+	}
+	past := strings.Replace(readWhereMade, "squares(12)[7]", "squares(12)[13]", 1)
+	if _, err := runOn(t, past, "go"); err == nil || !strings.Contains(err.Error(), "is an indexing") {
+		t.Errorf("an index past the table's end: %v; want it refused by name", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	emit.PlantAppliedTableLeft = true
+	_, err := runOn(t, readWhereMade, "go")
+	emit.PlantAppliedTableLeft = false
+	if err == nil {
+		t.Error("a table read where it is made, unnamed, should be refused at lowering")
 	}
 }

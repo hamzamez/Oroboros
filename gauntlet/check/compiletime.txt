@@ -250,6 +250,11 @@ examples/map/twosum.oro go 671
 examples/map/twosum.oro browser 484
 examples/map/twosum.oro java 531
 examples/map/twosum.oro windows 1000
+examples/map/words.oro go 906
+examples/map/words.oro browser 62
+examples/map/words.oro java 671
+examples/map/words.oro windows 9390
+examples/map/words.oro node 609
 examples/match/runs.oro go 125
 examples/match/runs.oro browser 15
 examples/match/runs.oro java 46
@@ -436,6 +441,10 @@ examples/table/magic.oro go 234
 examples/table/magic.oro browser 250
 examples/table/magic.oro java 187
 examples/table/magic.oro windows 1328
+examples/table/pascal.oro go 390
+examples/table/pascal.oro browser 125
+examples/table/pascal.oro java 171
+examples/table/pascal.oro windows 515
 examples/table/shoelace.oro go 140
 examples/table/shoelace.oro browser 125
 examples/table/shoelace.oro java 78
@@ -688,6 +697,10 @@ gauntlet/differential/cases/map-static.oro go 78
 gauntlet/differential/cases/map-static.oro browser 125
 gauntlet/differential/cases/map-static.oro java 62
 gauntlet/differential/cases/map-static.oro windows 78
+gauntlet/differential/cases/map-strings.oro go 218
+gauntlet/differential/cases/map-strings.oro browser 109
+gauntlet/differential/cases/map-strings.oro java 62
+gauntlet/differential/cases/map-strings.oro windows 171
 gauntlet/differential/cases/match.oro go 125
 gauntlet/differential/cases/match.oro browser 78
 gauntlet/differential/cases/match.oro java 46

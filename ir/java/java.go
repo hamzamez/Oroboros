@@ -582,6 +582,10 @@ func (p *printer) stmt(s *ir.Stmt) {
 	case ir.ORead:
 		p.read(s)
 	case ir.OKeys:
+		if k, _, ok := core.MapTypes(p.f.Types[p.pl.Res(s.Args[0])]); ok && k == "string" {
+			p.define(s.Res[0], fmt.Sprintf("%s.keySet().stream().sorted(%s).toArray(String[]::new)", p.ref(s.Args[0]), byCodePoint))
+			return
+		}
 		p.define(s.Res[0], fmt.Sprintf("%s.keySet().stream().sorted().mapToLong(Long::longValue).toArray()", p.ref(s.Args[0])))
 	case ir.OSet:
 		if p.dblTab(s.Args[0]) {
@@ -883,6 +887,13 @@ func (p *printer) ifOp(s *ir.Stmt) {
 	p.ind--
 	p.line("}")
 }
+
+// byCodePoint is the order on strings (ADR 0187) as the JVM's comparator, whose own is
+// UTF-16's: where two strings first differ, their units in code-point order.
+const byCodePoint = "(java.util.Comparator<String>) ((String a$, String b$) -> { int n$ = Math.min(a$.length(), b$.length()); " +
+	"for (int i$ = 0; i$ < n$; i$++) { int x$ = a$.charAt(i$), y$ = b$.charAt(i$); if (x$ != y$) { " +
+	"x$ = x$ < 0xD800 ? x$ : x$ < 0xE000 ? x$ + 0x2000 : x$ - 0x800; y$ = y$ < 0xD800 ? y$ : y$ < 0xE000 ? y$ + 0x2000 : y$ - 0x800; " +
+	"return x$ - y$; } } return a$.length() - b$.length(); })"
 
 // bigZero is the zero of a table of integers of any size (ir/ztable.go): the JVM's fresh
 // array of references holds null, and the zero of ℤ is an integer (tables.md §14.3).

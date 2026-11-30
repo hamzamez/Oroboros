@@ -1,0 +1,46 @@
+// pascal: PASCAL'S TRIANGLE IN PLACE, AND THE PARTITIONS, PAST EVERY MACHINE WORD.
+//
+// C(n, k) is a path count, and row n follows from row n − 1 by c[j] + c[j − 1], written from
+// the right so each cell is read before it is written. p(n), the number of ways to write n as
+// a sum, is Euler's: a coin of each size 1 … n added to a table of counts, ways[j] + ways[j − c]
+// from the left. Both tables hold integers of any size (ADR 0189): the words where a proof
+// puts them there, and here, where the counts double row by row, the host's own.
+//
+//   go run ./cmd/build -target=go -o pascal.exe examples/table/pascal.oro
+//
+// prints C(200, 100), its sum of row 100 (2^100), and p(200) = 3972999029388.
+use io
+
+fn row(n ∈ 1..400) {
+    var c := array { 0 : _ ∈ 0..n }
+    c[0] := 1
+    loop i = 1 {
+        i > n -> ()
+        else -> {
+            loop j = i { j < 1 -> (); else -> { c[j] := c[j] + c[j - 1]; again(j - 1) } }
+            again(i + 1)
+        }
+    }
+    c
+}
+
+fn sum(t) { loop i = 0, s = 0 { i >= len(t) -> s; else -> again(i + 1, s + t[i]) } }
+
+fn partitions(n ∈ 1..400) {
+    var ways := array { 0 : _ ∈ 0..n }
+    ways[0] := 1
+    loop c = 1 {
+        c > n -> ()
+        else -> {
+            loop j = c { j > n || j < c -> (); else -> { ways[j] := ways[j] + ways[j - c]; again(j + 1) } }
+            again(c + 1)
+        }
+    }
+    ways[n]
+}
+
+export fn main() {
+    io.print_line(decimal(row(200)[100]))
+    io.print_line(decimal(sum(row(100))))
+    io.print_line(decimal(partitions(200)))
+}

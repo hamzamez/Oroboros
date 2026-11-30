@@ -55,15 +55,11 @@ of them outside the language. Go says the same thing with comma-ok.
 (map K V)
 ```
 
-**`K` must be a type with the language's `=` and, on every host, a hash that agrees with it, and
-today that is exactly `int`.**
-
-Since [ADR 0186](../decisions/0186-equality-is-the-diagonal.md) `=` is the diagonal of every
-first-order sort, so equality alone no longer limits `K`: a string key has it. The hash does: a
-map's lookup is by a hash h with h(x) ≠ h(y) ⇒ x ≠ y, which is built for integers only, and a map
-keyed by strings waits for it (ADR 0189 item 7: every K with Δ_K, not built). **Any other key is refused**
-on the IR's types (mapkey-2026-11-29): until then it compiled on three targets, and JavaScript's object
-answered for `toString` and lost a store under `__proto__`. What follows is
+**`K` must be a type with the language's `=` and, on every host, a dictionary that decides by it:
+the integers and the strings** (ADR 0189 item 7,
+[mapstrings](../../gauntlet/results/mapstrings-2026-11-30.md)). A map's domain condition k ∈ dom m is
+decided by Δ_K ([ADR 0186](../decisions/0186-equality-is-the-diagonal.md)), and a lookup by a hash h
+with x = y ⇒ h(x) = h(y). A Boolean's and a product's key are refused by name. What follows is
 the reasoning as it stood when `=` was integer equality only, kept for its history. A map's
 domain condition is `k ∈ dom m`, which is decided by equality on `K`, so:
 
@@ -403,13 +399,10 @@ and refused the one everybody does.
 
 ### 7.5 The cost, stated
 
-`keys` sorts. On Go, JavaScript and Java that is the host's own sort. On windows
-there is none, so it is **sorted by rank**: a map's keys are distinct, because
-the index set is a *set*, so a key's sorted position is the number of keys below
-it and every key is written straight to its place in one pass. O(n²) in
-comparisons, O(n) in stores, and no swap — which is honest rather than good. A
-counting sort over int keys is the obvious improvement and waits for a program
-that measures it.
+`keys` sorts. On Go, JavaScript and Java that is the host's own sort, by the order on K: ℤ's, or the
+strings' (ADR 0187), which is code points' and so neither JavaScript's own nor the JVM's. On windows
+there is none, so the slots' keys are gathered and sorted in place by a heap, n log n comparisons and no
+second table (until 2026-11-30 each key's rank was counted, n·slots).
 
 ## 8. What each target does
 
@@ -439,6 +432,11 @@ file as a declared idiom, not in the language.
 So `(map K V)` lowers to a **plain object**, and `(map int V)` — the case being built first — is where
 the margin is largest, because V8 stores integer-like keys in the *elements* backing store rather than
 a hash.
+
+**A string key is a `Map`'s** (mapstrings-2026-11-30). A string is any name, and an object answers for
+its prototype's, `toString`, and loses a store under `__proto__`. An object with no prototype is right
+and 1.4× faster at a lookup; it counts its keys by listing them, and ADR 0121's guard asks `len` at each
+insert, so a word count was quadratic. `Map.size` is O(1).
 
 **One per-target cost, named rather than hidden:** `Object.keys(m).length` is **O(n)** where `len` is
 O(1) on Go and Java. The answer is identical, so it is not a Tier 2 disagreement — it is a performance
@@ -477,7 +475,7 @@ The capacity decision of §6 is what makes this writable at all.
 
 **Realized after the decision (ADR 0120).** The map is the table of its cells, ρ_M : Map(K, V) →
 Table(ℤ), slot s holding the used flag at 3s, the key at 3s + 1 and the value at 3s + 2, n = slots(c)
-= min{2ʲ ≥ 2c}; its abstraction d(t) = {(t[3s + 1], t[3s + 2]) : t[3s] = 1}. Each operation is a term
+= min{2ʲ ≥ 2c}, and one cell more, the last, |dom m|, which an insert of a new key raises, so `len` is a load; its abstraction d(t) = {(t[3s + 1], t[3s + 2]) : t[3s] = 1}. Each operation is a term
 over that table (`targets/llvm/lang.oro`'s `map_*`), stated by a `realize` line and substituted on the
 IR after the decision (`ir/maps.go`), so every statement about a map, its capacity included, is
 decided on the map, the same on all four targets. **A value of w ≥ 2 components** (§2.1) is held in
@@ -487,6 +485,13 @@ first component cell, and `ir/maps.go` writes w stores or loads for the program'
 (mapvalue-2026-11-18). Until 2026-11-16 the map was rewritten into the
 table before reduction (`emit/winmap.go`, deleted), by a tracker of which binders hold maps, and the
 tracker's loss of a `var` buffer was the book's finding 71.
+
+**A string's key** is held by its address (a string is never released), found by FNV-1a's hash of its
+bytes mod 2³², a fold of them and so a function of the string, and compared by `eq_string`; the terms are
+`lang.oro`'s `maps_*`, at every width. **A value that is no integer** is held in its cell by an injection
+into the words and read by its retraction: a Boolean's 0 and 1, a string's address. **A read keeps the
+fact the decision gave it**, ascribed to its payload, since the table's one hull holds flags, keys and
+values alike.
 
 ---
 
@@ -510,7 +515,7 @@ because the option makes it say what happens when the key is absent.
 
 | | why |
 |---|---|
-| `(map float V)`, `(map string V)` | `=` is not defined on them — §2. `(map string V)` unblocks when strings do |
+| `(map bool V)`, `(map (K₁ × K₂) V)` | no dictionary of theirs is built — §2 |
 | a rule form, `(map-of keys f)` | buys nothing over `build-map` — §3.2 |
 | `remove` | no program needs it, and it weakens `|dom m|`'s lower bound — §3.4 |
 | unbounded growth | not expressible for windows, and letting three hosts grow is an observable disagreement — §6 |

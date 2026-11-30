@@ -1,0 +1,28 @@
+use io
+
+fn count(ws ∈ Array(String)) where len(ws) <= 100 {
+    var m := map(100)
+    loop i = 0 {
+        i >= len(ws) -> ()
+        else -> {
+            m[ws[i]] := (case m[ws[i]] { 'some(n) -> n; 'none -> 0 }) + 1
+            again(i + 1)
+        }
+    }
+    m
+}
+
+fn show(m, k) { io.print_line(k ++ " " ++ (case m[k] { 'some(n) -> decimal(n); 'none -> "never" })) }
+
+export fn main() {
+    m = count(array { "the", "cat", "saw", "the", "toString", "the" })
+    show(m, "the")
+    show(m, "toString")
+    show(m, "constructor")
+    ks = keys(m)
+    loop i = 0 {
+        i >= len(ks) -> ()
+        else -> { io.print(ks[i] ++ " "); again(i + 1) }
+    }
+    io.print_line("")
+}

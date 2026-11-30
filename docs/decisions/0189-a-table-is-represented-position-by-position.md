@@ -7,7 +7,9 @@ Status: Accepted (hamza, 2026-11-29, on the four questions of [bigtables-researc
 [0083](0083-a-representation-is-an-abstraction-function-chosen-by-place.md),
 [0147](0147-int-is-the-integers-at-an-entry-point-and-decimal-renders-them.md),
 [0150](0150-a-set-is-a-claim-and-rho-alone-chooses.md). **Built**: items 1–6
-([ztable](../../gauntlet/results/ztable-2026-11-30.md)); item 7 not.
+([ztable](../../gauntlet/results/ztable-2026-11-30.md)); item 7 for the
+integers and the strings ([mapstrings](../../gauntlet/results/mapstrings-2026-11-30.md)), a map's values held past the
+word not.
 
 ## Context
 

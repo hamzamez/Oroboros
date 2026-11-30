@@ -383,10 +383,12 @@ module lang {
         loop n = 1 { n - c >= c || n >= 2^45 -> n; else -> again(n * 2) }
     }
     // the cell count, build-map's realization: build-map(c) is build(cells(c))
-    fn map_cells(c ∈ Nat) (3..3 * 2^46) { 3 * map_slots(c) }
-    // the slot count, read off the table: len(t) = 3n by construction. LLVM's
+    // and one cell more, the last, which holds |dom m|: a new key's insert adds one to it,
+    // so `len` is one load (words-2026-11-30: counted from the flags, it was asked per word)
+    fn map_cells(c ∈ Nat) (4..3 * 2^46 + 1) { 3 * map_slots(c) + 1 }
+    // the slot count, read off the table: len(t) = 3n + 1 by construction. LLVM's
     // sdiv, whose domain a divisor of 3 decides (b ≠ 0, b ≠ −1), and for
-    // len(t) ≥ 0 truncation is the floor
+    // len(t) ≥ 0 truncation is the floor, which drops the count's cell
     fn map_n(t ∈ Array(Int)) (Int) { llvm.sdiv(len(t), 3) }
     // the slot for key k at probe distance i, in [0, n)
     fn map_slot(n ∈ 1..2^46, k ∈ Int, i ∈ 0..2^46) (Int) { llvm.and(llvm.and(k, n - 1) + i, n - 1) }
@@ -411,6 +413,18 @@ module lang {
         }
     }
 
+    // a store guarded by its table's domain, the identity off it
+    fn map_w(o ∈ Array(Int) linear, i ∈ Int, v ∈ Int) { if i >= 0 && i < len(o) { o[i] := v } else { () } }
+
+    // a key more: |dom m| + 1 in the last cell, at most the slots' 2⁴⁶, so it stays a word
+    fn map_more(t ∈ Array(Int) linear) {
+        c = map_at(t, len(t) - 1)
+        case {
+            c < 0 || c >= 2^46 -> ()
+            else -> { map_w(t, len(t) - 1, c + 1) }
+        }
+    }
+
     // INSERT, m[k ↦ v]: the slot holding k is overwritten, or the first empty
     // one on k's probe claimed. A full table keeps m, which the capacity's
     // obligation (maps.md §6) makes unreachable. The table is lent and written
@@ -423,7 +437,7 @@ module lang {
                 u = 3 * map_slot(n, k, i)
                 case {
                     u < 0 || u + 2 >= len(t) -> ()
-                    else -> { t[u] := 1; t[u + 1] := k; t[u + 2] := v; () }
+                    else -> { t[u] := 1; t[u + 1] := k; t[u + 2] := v; map_more(t) }
                 }
             }
             map_at(t, 3 * map_slot(n, k, i) + 1) == k -> {
@@ -444,42 +458,60 @@ module lang {
         if f < 0 { (1, 0) } else { (0, map_at(t, f)) }
     }
 
-    // |dom m|, the used flags counted
+    // |dom m|, the last cell
     fn map_size(t ∈ Array(Int)) (0..2^63-1) {
-        n = map_n(t)
-        loop c = 0, s = 0 {
-            s >= n -> c
-            else -> again(c + (if map_at(t, 3 * s) == 1 { 1 } else { 0 }), s + 1)
-        }
+        c = map_at(t, len(t) - 1)
+        if c < 0 || c > len(t) { 0 } else { c }
     }
 
-    // How many keys of m lie below k: with distinct keys, k's index in
-    // ascending order.
-    fn map_rank(t ∈ Array(Int), k ∈ Int) (0..2^63-1) {
-        n = map_n(t)
-        loop c = 0, s = 0 {
-            s >= n -> c
-            map_at(t, 3 * s) == 0 -> again(c, s + 1)
-            else -> again(if map_at(t, 3 * s + 1) < k { c + 1 } else { c }, s + 1)
+    // KEYS, ascending: the slots' keys, gathered in one pass, then sorted in place by a heap
+    // (Williams 1964, Floyd 1964), n log n comparisons and no other table. Each index is
+    // guarded by its table's domain, the identity off it (a missing proof: that a child's
+    // place is below n is a division's fact). It was each key's rank, n·slots comparisons.
+    fn map_child(o ∈ Array(Int), i ∈ 0..2^46, n ∈ 0..2^46) (1..2^48) {
+        l = 2 * i + 1
+        if l + 1 < n && map_at(o, l) < map_at(o, l + 1) { l + 1 } else { l }
+    }
+    fn map_sink(o ∈ Array(Int) linear, s ∈ 0..2^46, n ∈ 0..2^46) {
+        loop i = s {
+            i < 0 || i > 2^46 || 2 * i + 1 >= n -> ()
+            map_at(o, i) >= map_at(o, map_child(o, i, n)) -> ()
+            else -> {
+                c = map_child(o, i, n)
+                x = map_at(o, i)
+                y = map_at(o, c)
+                map_w(o, i, y)
+                map_w(o, c, x)
+                again(c)
+            }
         }
     }
-
-    // a store guarded by its table's domain, the identity off it
-    fn map_w(o ∈ Array(Int) linear, i ∈ Int, v ∈ Int) { if i >= 0 && i < len(o) { o[i] := v } else { () } }
-
-    // KEYS, ascending: a map's keys are distinct, so each key's sorted position
-    // is its rank, written in one pass with no exchange. The rank is below
-    // |dom m| = len(o), a count the refinement layer does not relate to the
-    // loop, so the store is guarded (a missing proof, store-2026-11-16).
+    fn map_sort(o ∈ Array(Int) linear) {
+        n = if len(o) > 2^46 { 0 } else { len(o) }
+        loop s = n - 1 { s < 0 -> (); else -> { map_sink(o, s, n); again(s - 1) } }
+        loop e = n - 1 {
+            e < 1 -> ()
+            else -> {
+                x = map_at(o, 0)
+                y = map_at(o, e)
+                map_w(o, 0, y)
+                map_w(o, e, x)
+                map_sink(o, 0, e)
+                again(e - 1)
+            }
+        }
+    }
     fn map_keys(t ∈ Array(Int)) {
         cnt = map_size(t)
         n = map_n(t)
         var o := array { 0 : _ ∈ 0..cnt-1 }
-        loop s = 0 {
-            s >= n -> o
-            map_at(t, 3 * s) == 0 -> again(s + 1)
-            else -> { map_w(o, map_rank(t, map_at(t, 3 * s + 1)), map_at(t, 3 * s + 1)); again(s + 1) }
+        loop s = 0, j = 0 {
+            s >= n || n > 2^46 -> ()
+            map_at(t, 3 * s) == 0 -> again(s + 1, j)
+            else -> { map_w(o, j, map_at(t, 3 * s + 1)); again(s + 1, j + 1) }
         }
+        map_sort(o)
+        o
     }
 
     // A LITERAL, map { k : v, … }: its capacity is its size (maps.md §6), its
@@ -503,8 +535,8 @@ module lang {
     // (2 + 2⁸)·2⁴⁶ + 2⁸, so x + j stays far inside the word.
 
     // the cell count: build-map(c) is build(cells_w(c, w))
-    fn mapw_cells(c ∈ Nat, w ∈ 1..2^8) (3..(2 + 2^8) * 2^46) { (2 + w) * map_slots(c) }
-    // the slot count, len(t) = (2 + w)·n by construction
+    fn mapw_cells(c ∈ Nat, w ∈ 1..2^8) (4..(2 + 2^8) * 2^46 + 1) { (2 + w) * map_slots(c) + 1 }
+    // the slot count, len(t) = (2 + w)·n + 1 by construction
     fn mapw_n(t ∈ Array(Int), w ∈ 1..2^8) (Int) { llvm.sdiv(len(t), 2 + w) }
 
     // FIND: the first component's cell of k, or −1 when k is absent.
@@ -515,7 +547,7 @@ module lang {
             map_at(t, (2 + w) * map_slot(n, k, i)) == 0 -> -1
             map_at(t, (2 + w) * map_slot(n, k, i) + 1) == k -> {
                 x = (2 + w) * map_slot(n, k, i) + 2
-                if x >= 0 && x + w <= len(t) { x } else { -1 }
+                if x >= 0 && x + w < len(t) { x } else { -1 }
             }
             else -> again(i + 1)
         }
@@ -533,12 +565,12 @@ module lang {
                 u = (2 + w) * map_slot(n, k, i)
                 case {
                     u < 0 || u + 1 + w >= len(t) -> -1
-                    else -> { t[u] := 1; t[u + 1] := k; u + 2 }
+                    else -> { t[u] := 1; t[u + 1] := k; map_more(t); u + 2 }
                 }
             }
             map_at(t, (2 + w) * map_slot(n, k, i) + 1) == k -> {
                 x = (2 + w) * map_slot(n, k, i) + 2
-                if x >= 0 && x + w <= len(t) { x } else { -1 }
+                if x >= 0 && x + w < len(t) { x } else { -1 }
             }
             else -> again(i + 1)
         }
@@ -556,29 +588,136 @@ module lang {
     fn mapw_tag(x ∈ -1..(2 + 2^8) * 2^46) (0..1) { if x < 0 { 1 } else { 0 } }
 
     // |dom m| and the keys, ascending, at stride 2 + w
-    fn mapw_size(t ∈ Array(Int), w ∈ 1..2^8) (0..2^63-1) {
-        n = mapw_n(t, w)
-        loop c = 0, s = 0 {
-            s >= n || n > 2^46 -> c
-            else -> again(c + (if map_at(t, (2 + w) * s) == 1 { 1 } else { 0 }), s + 1)
-        }
-    }
-    fn mapw_rank(t ∈ Array(Int), k ∈ Int, w ∈ 1..2^8) (0..2^63-1) {
-        n = mapw_n(t, w)
-        loop c = 0, s = 0 {
-            s >= n || n > 2^46 -> c
-            map_at(t, (2 + w) * s) == 0 -> again(c, s + 1)
-            else -> again(if map_at(t, (2 + w) * s + 1) < k { c + 1 } else { c }, s + 1)
-        }
-    }
+    fn mapw_size(t ∈ Array(Int), w ∈ 1..2^8) (0..2^63-1) { map_size(t) }
     fn mapw_keys(t ∈ Array(Int), w ∈ 1..2^8) {
         cnt = mapw_size(t, w)
         n = mapw_n(t, w)
         var o := array { 0 : _ ∈ 0..cnt-1 }
-        loop s = 0 {
-            s >= n || n > 2^46 -> o
-            map_at(t, (2 + w) * s) == 0 -> again(s + 1)
-            else -> { map_w(o, mapw_rank(t, map_at(t, (2 + w) * s + 1), w), map_at(t, (2 + w) * s + 1)); again(s + 1) }
+        loop s = 0, j = 0 {
+            s >= n || n > 2^46 -> ()
+            map_at(t, (2 + w) * s) == 0 -> again(s + 1, j)
+            else -> { map_w(o, j, map_at(t, (2 + w) * s + 1)); again(s + 1, j + 1) }
+        }
+        map_sort(o)
+        o
+    }
+
+    // ---- A STRING AS A MAP'S KEY (ADR 0189 item 7). A map's domain is decided by Δ_K, and a
+    // hash h of K serves a lookup when x = y ⇒ h(x) = h(y): FNV-1a's, a fold of the bytes
+    // into ℤ/2³², is a function of them, and Δ on strings is theirs. The key's cell holds its
+    // address, two strings beside each other compared by `eq_string`, so a slot is
+    // 2 + w cells as above and every term but the probe's is the one above.
+    fn maps_hash(k ∈ String) (0..2^32-1) {
+        b = str.utf8(k)
+        loop i = 0, h = 2166136261 {
+            i >= len(b) -> h
+            else -> again(i + 1, llvm.and(llvm.xor(h, b[i]) * 16777619, 4294967295))
+        }
+    }
+    // a cell's string; a cell off the table is the empty one
+    fn maps_key(t ∈ Array(Int), x ∈ Int) (String) { if x < 0 || x >= len(t) { "" } else { str.at(t[x]) } }
+
+    fn maps_find(t ∈ Array(Int), k ∈ String, w ∈ 1..2^8) (-1..(2 + 2^8) * 2^46) {
+        n = mapw_n(t, w)
+        h = maps_hash(k)
+        loop i = 0 {
+            i >= n || n < 1 || n > 2^46 -> -1
+            map_at(t, (2 + w) * map_slot(n, h, i)) == 0 -> -1
+            eq_string(maps_key(t, (2 + w) * map_slot(n, h, i) + 1), k) -> {
+                x = (2 + w) * map_slot(n, h, i) + 2
+                if x >= 0 && x + w < len(t) { x } else { -1 }
+            }
+            else -> again(i + 1)
+        }
+    }
+
+    fn maps_claim(t ∈ Array(Int) linear, k ∈ String, w ∈ 1..2^8) {
+        n = mapw_n(t, w)
+        h = maps_hash(k)
+        loop i = 0 {
+            i >= n || n < 1 || n > 2^46 -> -1
+            map_at(t, (2 + w) * map_slot(n, h, i)) == 0 -> {
+                u = (2 + w) * map_slot(n, h, i)
+                case {
+                    u < 0 || u + 1 + w >= len(t) -> -1
+                    else -> { t[u] := 1; t[u + 1] := str.address(k); map_more(t); u + 2 }
+                }
+            }
+            eq_string(maps_key(t, (2 + w) * map_slot(n, h, i) + 1), k) -> {
+                x = (2 + w) * map_slot(n, h, i) + 2
+                if x >= 0 && x + w < len(t) { x } else { -1 }
+            }
+            else -> again(i + 1)
+        }
+    }
+
+    // THE ORDER ON STRINGS, its bytes' (ADR 0187): is a below b
+    fn maps_less(a ∈ String, b ∈ String) (Bool) {
+        x = str.utf8(a)
+        y = str.utf8(b)
+        loop i = 0 {
+            i >= len(y) -> false
+            i >= len(x) -> true
+            x[i] != y[i] -> x[i] < y[i]
+            else -> again(i + 1)
+        }
+    }
+
+    // KEYS, ascending, as map_keys, the order on strings the heap's
+    fn maps_get(o ∈ Array(String), i ∈ Int) (String) { if i < 0 || i >= len(o) { "" } else { o[i] } }
+    fn maps_w(o ∈ Array(String) linear, i ∈ Int, v ∈ String) { if i >= 0 && i < len(o) { o[i] := v } else { () } }
+    // the greater child of i in the heap of the first n, for 2i + 1 < n
+    fn maps_child(o ∈ Array(String), i ∈ 0..2^46, n ∈ 0..2^46) (1..2^48) {
+        l = 2 * i + 1
+        if l + 1 < n && maps_less(maps_get(o, l), maps_get(o, l + 1)) { l + 1 } else { l }
+    }
+    fn maps_sink(o ∈ Array(String) linear, s ∈ 0..2^46, n ∈ 0..2^46) {
+        loop i = s {
+            i < 0 || i > 2^46 || 2 * i + 1 >= n -> ()
+            !maps_less(maps_get(o, i), maps_get(o, maps_child(o, i, n))) -> ()
+            else -> {
+                c = maps_child(o, i, n)
+                x = maps_get(o, i)
+                y = maps_get(o, c)
+                maps_w(o, i, y)
+                maps_w(o, c, x)
+                again(c)
+            }
+        }
+    }
+    fn maps_sort(o ∈ Array(String) linear) {
+        n = if len(o) > 2^46 { 0 } else { len(o) }
+        loop s = n - 1 { s < 0 -> (); else -> { maps_sink(o, s, n); again(s - 1) } }
+        loop e = n - 1 {
+            e < 1 -> ()
+            else -> {
+                x = maps_get(o, 0)
+                y = maps_get(o, e)
+                maps_w(o, 0, y)
+                maps_w(o, e, x)
+                maps_sink(o, 0, e)
+                again(e - 1)
+            }
+        }
+    }
+    fn maps_keys(t ∈ Array(Int), w ∈ 1..2^8) {
+        cnt = mapw_size(t, w)
+        n = mapw_n(t, w)
+        var o := array { "" : _ ∈ 0..cnt-1 }
+        loop s = 0, j = 0 {
+            s >= n || n > 2^46 -> ()
+            map_at(t, (2 + w) * s) == 0 -> again(s + 1, j)
+            else -> { maps_w(o, j, maps_key(t, (2 + w) * s + 1)); again(s + 1, j + 1) }
+        }
+        maps_sort(o)
+        o
+    }
+    // a literal, as map_of
+    fn maps_of(ks ∈ Array(String), vs ∈ Array(Int)) {
+        var t := array { 0 : _ ∈ 0..mapw_cells(len(ks), 1) - 1 }
+        loop i = 0 {
+            i >= len(ks) -> t
+            else -> { x = maps_claim(t, ks[i], 1); mapw_set(t, x, 0, map_at(vs, i)); again(i + 1) }
         }
     }
 }

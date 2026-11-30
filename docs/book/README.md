@@ -1303,8 +1303,12 @@ point too, found eleven, four fixed:
      (2026-11-30). **Fixed** ([readorder](../../gauntlet/results/readorder-2026-11-30.md)).
 172. **A table chosen by an `if` had one arm's length where the other's was unknown** (2026-11-30): a read past its end
      compiled. **Fixed** ([readorder](../../gauntlet/results/readorder-2026-11-30.md)).
-173. **A value computed from a buffer by a loop or a rule is refused when a store follows**: `s = sum(t); t[0] := 1; s`
-     (2026-11-30). **Open**: it is bound where it was written once β reads through the loop's λ.
+173. **A value computed from a buffer by a loop or a rule was refused when a store follows**: `s = sum(t); t[0] := 1; s`
+     (2026-11-30). **Fixed** ([mapstrings](../../gauntlet/results/mapstrings-2026-11-30.md)): β reads through the λ a loop applies, and binds it where it was written.
+174. **A table read where it is made was refused at lowering**, `squares(12)[7]`, with a message of the compiler's own
+     (2026-11-30). **Fixed** ([mapstrings](../../gauntlet/results/mapstrings-2026-11-30.md)): it is named, and its index owes its domain.
+175. **A map's read bound to a name before a store is read as a table's**: `r = m[5]; m[5] := 2; case r { … }` is refused
+     with *5 < len(m) does not follow* (2026-11-30). **Open**.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

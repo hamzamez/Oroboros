@@ -1329,7 +1329,7 @@ until there is none". Neither is wrong. This one makes you write the limit down.
 
 A table's positions are 0, 1, 2, … in a row. Often the thing you want to look up *by* is not
 like that: a customer number, an error code, a year. A **map** is a table whose positions,
-called **keys**, are whatever integers you put in.
+called **keys**, are whatever integers you put in, or whatever strings (below).
 
 <!-- file docs/book/code/state/map.oro -->
 ```go
@@ -1778,28 +1778,97 @@ of places, and where a key lands depends on what was inserted before it, so two 
 be two different tables: there `==` is a loop in the language, over the keys of one, looking
 each up in the other, after comparing how many keys each has.
 
-A key that is no integer is refused:
+### Words as keys
 
-<!-- file docs/book/code/state/no-string-key.oro -->
+A key may also be a string, and then a map counts words:
+
+<!-- file docs/book/code/state/words.oro -->
 ```go
-export fn cats(s ∈ String) (Int) {
+use io
+
+fn count(ws ∈ Array(String)) where len(ws) <= 100 {
+    var m := map(100)
+    loop i = 0 {
+        i >= len(ws) -> ()
+        else -> {
+            m[ws[i]] := (case m[ws[i]] { 'some(n) -> n; 'none -> 0 }) + 1
+            again(i + 1)
+        }
+    }
+    m
+}
+
+fn show(m, k) { io.print_line(k ++ " " ++ (case m[k] { 'some(n) -> decimal(n); 'none -> "never" })) }
+
+export fn main() {
+    m = count(array { "the", "cat", "saw", "the", "toString", "the" })
+    show(m, "the")
+    show(m, "toString")
+    show(m, "constructor")
+    ks = keys(m)
+    loop i = 0 {
+        i >= len(ks) -> ()
+        else -> { io.print(ks[i] ++ " "); again(i + 1) }
+    }
+    io.print_line("")
+}
+```
+
+<!-- run go docs/book/code/state/words.oro -->
+```
+the 3
+toString 1
+constructor never
+cat saw the toString
+```
+
+<!-- run windows docs/book/code/state/words.oro -->
+```
+the 3
+toString 1
+constructor never
+cat saw the toString
+```
+
+`toString` and `constructor` are there on purpose. On JavaScript the first dictionary anyone
+reaches for is an object, and an object answers for names nobody stored: `m["constructor"]` is
+a function. The word was never counted, and a program that asked would be told it was. The
+language's map answers for what was stored and for nothing else, on every host: Go's
+`map[string]int`, the JVM's `HashMap`, JavaScript's `Map`, and on Windows the program's own
+table, where a word is found by a **hash**, a number computed from its letters, so that two
+equal words begin looking in the same place. `keys` are in the order on strings (chapter 10).
+
+Nothing here needed a guard. A count starts at 1 and grows by one each time round, and the loop
+goes round at most a hundred times, so `n + 1` is proven: what is read back from a map is
+bounded by what was stored in it.
+
+**Some history.** Hashing is Hans Peter Luhn's idea, in an IBM memorandum of January 1953, for
+finding a word by arithmetic on its letters; Arnold Dumey printed it first, in 1956. The hash
+here is Fowler, Noll and Vo's (1991), a multiplication and an exclusive or for each byte.
+
+A key of any other kind is refused:
+
+<!-- file docs/book/code/state/no-bool-key.oro -->
+```go
+export fn flags(b ∈ Bool) (Int) {
     var m := map(4)
-    m[s] := 1
+    m[b] := 1
     len(m)
 }
 ```
 
-<!-- gen go docs/book/code/state/no-string-key.oro -->
+<!-- gen go docs/book/code/state/no-bool-key.oro -->
 ```
-gen: state-cats: a map's key is an integer, and this one's is String: a lookup needs a dictionary whose equality is the key's on every target, built for the integers alone (maps.md §2, ADR 0189)
+gen: state-flags: a map's key is an integer or a string, and this one's is Bool: a lookup needs a dictionary whose equality is the key's on every target, built for the two alone (maps.md §2, ADR 0189)
 ```
 
 What maps do not do today, plainly:
 
-- **Keys are integers.** A key needs `==`, which strings have (chapter 10), and on every host a
-  hash that agrees with it, which is built for integers only. A program that counts words keeps
-  them in a sorted table instead.
-- **A value looked up has no known range**, which is why `tally` needs its guard.
+- **Keys are integers and strings.** A key needs `==`, which every first-order value has, and on
+  every host a dictionary that decides by it, which is built for those two. A pair, a record or
+  a Boolean is no key yet.
+- **A value is bounded by its loop, where the loop is.** Counted in one loop it needs no guard;
+  a map handed to a function and stored into there is bounded by what that function says.
 
 ---
 
@@ -1876,7 +1945,7 @@ is the logic chapter 6 met: a thing that must be used exactly once.
   and returned. One buffer is not lent twice in one call.
 - **For an unknown number of results, keep a buffer and a count**, and say what happens when
   it is full.
-- **A map is a table with integer keys you choose.** `m[k] := v` stores, `m[k]` gives
+- **A map is a table with keys you choose, integers or strings.** `m[k] := v` stores, `m[k]` gives
   `'some(v)` or `'none`, `keys(m)` is the keys in ascending order.
 - **`map(c)` holds at most `c` keys, and each store is proven to have room**: from a bound on
   the input, or under `len(m) < c`.

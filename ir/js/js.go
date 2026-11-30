@@ -152,6 +152,35 @@ func lit(d *core.Term) string {
 	return d.String()
 }
 
+// keyedByStrings says m is a map whose key is a string, which this host holds in a Map. A
+// string is any name, and an object answers for its prototype's (`toString`) and loses
+// `__proto__`; an object with no prototype would do, and is 1.4× faster at a lookup, and
+// counts its keys by listing them, where a program asks `len` at each insert its capacity
+// bounds (ADR 0121). An integer's map is the plain object (maps.md §8.2).
+func (p *printer) keyedByStrings(m ir.V) bool {
+	k, _, ok := core.MapTypes(p.f.Types[p.pl.Res(m)])
+	return ok && k == "string" && !PlantStringKeysInherit
+}
+
+// PlantStringKeysInherit makes a string-keyed map a plain object, which answers for
+// `toString` (TestAMapOfEveryKeyWithAnEquality).
+var PlantStringKeysInherit bool
+
+// lookup is a map's value at a key, undefined where the key is absent.
+func (p *printer) lookup(v ir.V, m, k string) string {
+	if p.keyedByStrings(v) {
+		return m + ".get(" + k + ")"
+	}
+	return m + "[" + k + "]"
+}
+
+// byCodePoint is the order on strings (ADR 0187) as JavaScript's comparator: where two
+// strings first differ, their units in code-point order, a surrogate, which is a scalar past
+// U+FFFF, after every other unit.
+const byCodePoint = "(a, b) => { const n = Math.min(a.length, b.length); for (let i = 0; i < n; i++) { " +
+	"const x = a.charCodeAt(i), y = b.charCodeAt(i); if (x !== y) { const f = c => c < 0xD800 ? c : c < 0xE000 ? c + 0x2000 : c - 0x800; " +
+	"return f(x) - f(y); } } return a.length - b.length; }"
+
 func (p *printer) isMap(v ir.V) bool { return strings.HasPrefix(p.f.Types[p.pl.Res(v)], "map ") }
 
 // ---------------------------------------------------------------- the function
@@ -362,6 +391,13 @@ func (p *printer) stmt(s *ir.Stmt) {
 		p.define(s.Res[0], "["+strings.Join(p.refs(s.Args), ", ")+"]")
 	case ir.OMap:
 		rows := make([]string, 0, len(s.Args)/2)
+		if p.keyedByStrings(s.Res[0]) {
+			for j := 0; j+1 < len(s.Args); j += 2 {
+				rows = append(rows, "["+p.ref(s.Args[j])+", "+p.ref(s.Args[j+1])+"]")
+			}
+			p.define(s.Res[0], "new Map(["+strings.Join(rows, ", ")+"])")
+			return
+		}
 		for j := 0; j+1 < len(s.Args); j += 2 {
 			rows = append(rows, p.ref(s.Args[j])+": "+p.ref(s.Args[j+1]))
 		}
@@ -377,7 +413,7 @@ func (p *printer) stmt(s *ir.Stmt) {
 			// absent key's slots are `undefined` by `?.`, a payload no program
 			// observes (maps.md §5.3), and never a TypeError.
 			rec := p.fresh("r")
-			p.line("const %s = %s[%s];", rec, m, k)
+			p.line("const %s = %s;", rec, p.lookup(s.Args[0], m, k))
 			if p.pl.Read(tag) {
 				p.line("const %s = %s === undefined ? 1 : 0;", p.name(tag), rec)
 			}
@@ -401,25 +437,37 @@ func (p *printer) stmt(s *ir.Stmt) {
 		}
 		if p.pl.Read(pay) && !PlantAbsentUndefined {
 			raw := p.fresh("r")
-			p.line("const %s = %s[%s];", raw, m, k)
+			p.line("const %s = %s;", raw, p.lookup(s.Args[0], m, k))
 			if p.pl.Read(tag) {
 				p.line("const %s = %s === undefined ? 1 : 0;", p.name(tag), raw)
 			}
 			p.line("const %s = %s ?? %s;", pn, raw, p.zeroOf(pay))
 			return
 		}
-		p.line("const %s = %s[%s];", pn, m, k)
+		p.line("const %s = %s;", pn, p.lookup(s.Args[0], m, k))
 		if p.pl.Read(tag) {
 			p.line("const %s = %s === undefined ? 1 : 0;", p.name(tag), pn)
 		}
 	case ir.OKeys:
 		// Object keys are STRINGS, and `sort` without a comparator is
 		// lexicographic: both would be wrong answers (maps.md §7).
+		if p.keyedByStrings(s.Args[0]) {
+			p.define(s.Res[0], fmt.Sprintf("[...%s.keys()].sort(%s)", p.ref(s.Args[0]), byCodePoint))
+			return
+		}
 		p.define(s.Res[0], fmt.Sprintf("Object.keys(%s).map(Number).sort((a, b) => a - b)", p.ref(s.Args[0])))
 	case ir.OSet, ir.OInsert:
 		if s.Op == ir.OInsert && len(s.Args) > 3 {
 			// a product's components, as the array the map holds
+			if p.keyedByStrings(s.Args[0]) {
+				p.line("%s.set(%s, [%s]);", p.ref(s.Args[0]), p.ref(s.Args[1]), strings.Join(p.refs(s.Args[2:]), ", "))
+				break
+			}
 			p.line("%s[%s] = [%s];", p.ref(s.Args[0]), p.ref(s.Args[1]), strings.Join(p.refs(s.Args[2:]), ", "))
+			break
+		}
+		if s.Op == ir.OInsert && p.keyedByStrings(s.Args[0]) {
+			p.line("%s.set(%s, %s);", p.ref(s.Args[0]), p.ref(s.Args[1]), p.ref(s.Args[2]))
 			break
 		}
 		p.line("%s[%s] = %s;", p.ref(s.Args[0]), p.ref(s.Args[1]), p.ref(s.Args[2]))
@@ -448,7 +496,11 @@ func (p *printer) stmt(s *ir.Stmt) {
 		// A plain object; the capacity is the declaration four targets agree on,
 		// and this host has none to give (maps.md §6).
 		buf := s.Sub[0].Params[0]
-		p.line("const %s = {};", p.name(buf))
+		if p.keyedByStrings(buf) {
+			p.line("const %s = new Map();", p.name(buf))
+		} else {
+			p.line("const %s = {};", p.name(buf))
+		}
 		p.body(s, buf)
 	case ir.OTabulate:
 		p.tabulate(s)
@@ -737,6 +789,9 @@ func (p *printer) Index(s *ir.Stmt, t, i string) string { return t + "[" + i + "
 // length, and `{}.length` is `undefined` (maps.md §8.2).
 func (p *printer) Len(v ir.V, t string) string {
 	if p.isMap(v) {
+		if p.keyedByStrings(v) {
+			return t + ".size"
+		}
 		return "Object.keys(" + t + ").length"
 	}
 	return t + ".length"

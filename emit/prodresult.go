@@ -2,6 +2,7 @@ package emit
 
 import (
 	"fmt"
+	"strings"
 
 	"oroboros/core"
 )
@@ -422,6 +423,14 @@ func EtaTails(tg *Target, t *core.Term) *core.Term {
 	if t.Kind != core.KApp {
 		return t
 	}
+	// A MAP'S READ IS AN OPTION, taken apart by the continuation it is applied to: the map is
+	// named around the two
+	if len(t.Kids) == 2 && t.Kids[1].Kind == core.KFn && t.Kids[0].Kind == core.KApp &&
+		appliedTable(tg, t.Kids[0]) && !PlantAppliedTableLeft {
+		e, i := EtaTails(tg, t.Kids[0].Kids[0]), EtaTails(tg, t.Kids[0].Kids[1])
+		read := core.App(core.App(&core.Term{Kind: core.KBound}, core.Shift(i, 0, 1)), core.Shift(EtaTails(tg, t.Kids[1]), 0, 1))
+		return core.App(core.Name("let"), e, core.FnClosed([]string{"#t"}, read))
+	}
 	kids := make([]*core.Term, len(t.Kids))
 	for i, k := range t.Kids {
 		kids[i] = EtaTails(tg, k)
@@ -437,8 +446,42 @@ func EtaTails(tg *Target, t *core.Term) *core.Term {
 			}
 		}
 	}
+	if appliedTable(tg, out) && !PlantAppliedTableLeft {
+		return core.App(core.Name("let"), kids[0],
+			core.FnClosed([]string{"#t"}, core.App(&core.Term{Kind: core.KBound}, core.Shift(kids[1], 0, 1))))
+	}
 	return out
 }
+
+// A TABLE IS NAMED BEFORE IT IS READ: (E i), E no variable, is (let E (fn (t) (t i))), which
+// every pass reads, the index's obligation among them. `row(200)[100]`, a definition's table
+// read where it is made, had no name to index.
+//
+// E is an application of a primitive that answers a table: a scope, a loop, a conditional, a
+// host's. A variable's read read again is a table of tables (tables.md), and a λ at the
+// argument an eliminator.
+func appliedTable(tg *Target, t *core.Term) bool {
+	if len(t.Kids) != 2 || t.Kids[1].Kind == core.KFn || t.Kids[0].Kind != core.KApp {
+		return false
+	}
+	e := t.Kids[0]
+	if len(e.Kids) == 0 || e.Kids[0].Kind != core.KName {
+		return false
+	}
+	p, ok := tg.Prims[e.Kids[0].Name]
+	if !ok {
+		return false
+	}
+	switch p.Kind {
+	case "table-build", "map-build", "iterate", "loop", "loop2", "cond", "let", "table-alloc", "map-keys":
+		return true
+	}
+	return p.Kind == "expr" && len(p.Results) < 2 && strings.HasPrefix(p.Result, "array ")
+}
+
+// PlantAppliedTableLeft leaves a table read where it is made, refused at lowering
+// (TestATableIsNamedBeforeItIsRead).
+var PlantAppliedTableLeft bool
 
 // hostTuple is `(p ā)` for a primitive p declaring exactly m results, applied
 // to its declared arguments: a term of an m-fold product with no tail tuple.

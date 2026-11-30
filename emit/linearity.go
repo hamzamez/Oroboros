@@ -328,6 +328,14 @@ func (c *linChecker) bufferArgs(p Prim, args []*core.Term, env, taken map[string
 	return nil
 }
 
+// PlantRuleMove reads a buffer allocated as a rule as a move of it
+// (TestAValueComputedFromABufferIsBoundWhereItIsWritten).
+var PlantRuleMove bool
+
+// PlantKeysMove reads `keys(m)` as a move of the map, as before: a map read again after its
+// keys is refused (TestAMapOfEveryKeyWithAnEquality).
+var PlantKeysMove bool
+
 // PlantLoopBodyFirst walks a loop's body before its initial values: a buffer handed to one
 // call twice is then read in the loop that stores it (TestALentBufferIsNoalias).
 var PlantLoopBodyFirst bool
@@ -490,12 +498,23 @@ func (c *linChecker) walk(t *core.Term, name string, st *linState) error {
 		t.Kids[1].Name == name {
 		return nil
 	}
-	if c.isKind(t, "table-alloc") && len(t.Kids) == 2 && t.Kids[1].Kind == core.KName &&
+	// and `(keys m)` likewise: the domain of the map as it is there, a table of its own
+	if (c.isKind(t, "table-alloc") || c.isKind(t, "map-keys") && !PlantKeysMove) && len(t.Kids) == 2 && t.Kids[1].Kind == core.KName &&
 		t.Kids[1].Name == name {
 		if st.moved {
 			return c.dead(name, "read", st)
 		}
 		return nil
+	}
+
+	// AND A RULE THAT IS THE BUFFER, allocated, `alloc(array { b[i] : i ∈ 0..n-1 })` after η,
+	// is a copy of it there
+	if c.isKind(t, "table-alloc") && len(t.Kids) == 2 && c.isKind(t.Kids[1], "table") && len(t.Kids[1].Kids) == 3 &&
+		t.Kids[1].Kids[2].Kind == core.KName && t.Kids[1].Kids[2].Name == name && !PlantRuleMove {
+		if st.moved {
+			return c.dead(name, "read", st)
+		}
+		return c.walk(t.Kids[1].Kids[1], name, st)
 	}
 
 	// AN OBSERVER'S TABLE ARGUMENT IS A READ (ADR 0069, observer.go): a pure

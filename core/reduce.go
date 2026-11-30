@@ -2476,6 +2476,106 @@ func (e *Env) readsBoundTable(t *Term) bool {
 	return false
 }
 
+// PlantLoopReadMoved substitutes a loop, a table made by a rule, or a definition over a
+// table past the store that follows it, where linearity refuses it
+// (TestAValueComputedFromABufferIsBoundWhereItIsWritten).
+var PlantLoopReadMoved bool
+
+// outer says k is a variable bound outside d binders, or a name that is neither a
+// primitive's nor a definition's, a variable of a normal form.
+func (e *Env) outer(k *Term, d int) bool {
+	switch k.Kind {
+	case KBound:
+		return k.Depth >= d
+	case KName:
+		// a mark's name (`#rec`, `again`) is no variable: one the reducer makes is a version
+		// of a place, or a tuple's component
+		if k.Name == "again" || strings.HasPrefix(k.Name, "#") &&
+			!strings.HasPrefix(k.Name, VersionPrefix) && !strings.HasPrefix(k.Name, "#nl") {
+			return false
+		}
+		_, def := e.Defs[k.Name]
+		return !def && !e.Prim[k.Name] && !LanguageSignature[k.Name]
+	}
+	return false
+}
+
+// runsRead says evaluating t runs a read of a table through a variable bound outside it,
+// depth binders down: in its own applications, under a λ a loop, an allocated rule or a
+// redex applies, and in a definition it calls with a variable. readsBoundTable stops at
+// every λ, since a λ is a value and its body runs where it is applied; these apply theirs
+// where they stand. A λ handed back, a rule alone, `(table n λ)`, and a definition that
+// answers one (a static pair over a table) run nothing: they are functions, and fuse.
+func (e *Env) runsRead(t *Term, depth int, under bool, seen map[string]bool) bool {
+	if t == nil || PlantLoopReadMoved || t.Kind != KApp || len(t.Kids) == 0 {
+		return false
+	}
+	if isCbFn(t) || isSRef(t) {
+		return false // a host's to apply, a slot's reference (core/slot.go): values
+	}
+	op := t.Kids[0]
+	if under && e.outer(op, depth) && len(t.Kids) == 2 && t.Kids[1].Kind != KFn {
+		return true // under a λ that runs: at the top readsBoundTable has it
+	}
+	args := t.Kids[1:]
+	if op.Kind == KFn && e.runsRead(op.Closed(), depth+1, true, seen) {
+		return true
+	}
+	if op.Kind == KName {
+		switch op.Name {
+		case "table":
+			return len(args) > 0 && e.runsRead(args[0], depth, under, seen)
+		case "loop", "let":
+			for _, k := range args {
+				if k.Kind == KFn && e.runsRead(k.Closed(), depth+1, true, seen) {
+					return true
+				}
+			}
+		case "keys":
+			return len(args) == 1 && e.outer(args[0], depth)
+		case "alloc":
+			if len(args) == 1 {
+				if e.outer(args[0], depth) {
+					return true
+				}
+				if r := args[0]; r.Kind == KApp && len(r.Kids) == 3 && r.Kids[0].Kind == KName && r.Kids[0].Name == "table" {
+					if r.Kids[2].Kind == KFn && e.runsRead(r.Kids[2].Closed(), depth+1, true, seen) || e.outer(r.Kids[2], depth) {
+						return true
+					}
+				}
+			}
+		default:
+			if under && e.Observe[op.Name] {
+				for _, k := range args {
+					if e.outer(k, depth) {
+						return true
+					}
+				}
+			}
+			if body, ok := e.Defs[op.Name]; ok && !e.Prim[op.Name] && !seen[op.Name] {
+				over := false
+				for _, a := range args {
+					over = over || e.outer(a, depth)
+				}
+				if over && body.Kind == KFn {
+					seen[op.Name] = true
+					runs := e.runsRead(body.Closed(), 0, true, seen)
+					delete(seen, op.Name)
+					if runs {
+						return true
+					}
+				}
+			}
+		}
+	}
+	for _, k := range args {
+		if e.runsRead(k, depth, under, seen) {
+			return true
+		}
+	}
+	return false
+}
+
 // PlantMapLengthMoved substitutes a map's length past an insert: the length it had
 // before two of them is printed as the length after (TestAMapsLengthIsReadWhereItIsWritten).
 var PlantMapLengthMoved bool
@@ -2523,6 +2623,20 @@ func (e *Env) readsLength(t *Term, seen map[string]bool) bool {
 	return false
 }
 
+// readCrosses says the i-th argument of a redex reads a table, or a map's length, that the
+// redex's body may change before its use. Apart from normalizeStep, whose frame Ω's depth
+// multiplies.
+//
+//go:noinline
+func (e *Env) readCrosses(a, lam *Term, i int) bool {
+	if a.Kind == KFn {
+		return false
+	}
+	body := lam.Body()
+	return !e.pureTerm(body, map[string]bool{}) && (e.readsBoundTable(a) || e.runsRead(a, 0, false, map[string]bool{}) ||
+		e.lengthCrosses(a, body, lam.Closed(), i))
+}
+
 // lengthCrosses says t reads a length that body's inserts may change before the use of
 // its j-th variable: unless that one use is evaluated first, as a guard's is, and so
 // crosses nothing (firstUse). `len(m) < 16 -> { m[k] := 1; … }` is its own fact there.
@@ -2534,7 +2648,7 @@ func (e *Env) lengthCrosses(t, body, closed *Term, j int) bool {
 // crosses says t reads what body's effects may change: a table through a variable
 // (readsTable), or a map's length its inserts do.
 func (e *Env) crosses(t, body, closed *Term) bool {
-	return e.readsTable(t) || e.lengthCrosses(t, body, closed, 0)
+	return e.readsTable(t) || e.runsRead(t, 0, false, map[string]bool{}) || e.lengthCrosses(t, body, closed, 0)
 }
 
 // insertsInto says t inserts into a map, itself or in a definition it calls.
@@ -3625,8 +3739,7 @@ func normalizeStep(t *Term, e *Env, fuel *int) (*Term, error) {
 				// operations, which reached the emitter as an "escaping
 				// closure" (tally-2026-09-11). freq.oro escaped only because
 				// its comparator hides the read behind a call to `wcmp`.
-				if args[i].Kind != KFn && !e.pureTerm(op.Body(), map[string]bool{}) &&
-					(e.readsBoundTable(args[i]) || e.lengthCrosses(args[i], op.Body(), op.Closed(), i)) {
+				if e.readCrosses(args[i], op, i) {
 					na, err := normalize(args[i], e, fuel)
 					if err != nil {
 						return nil, err

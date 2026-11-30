@@ -4,11 +4,12 @@ package emit
 
 import "oroboros/core"
 
-// 177 planted faults, registered so that a memo can key on the active ones.
+// 180 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("emit", map[string]any{
 		"PlantASCIINotInV":                 &PlantASCIINotInV,
 		"PlantAbsentUnchecked":             &PlantAbsentUnchecked,
+		"PlantAppliedTableLeft":            &PlantAppliedTableLeft,
 		"PlantAppsShownRaw":                &PlantAppsShownRaw,
 		"PlantArraysBypassed":              &PlantArraysBypassed,
 		"PlantArrowBodyPerInstance":        &PlantArrowBodyPerInstance,
@@ -73,6 +74,7 @@ func init() {
 		"PlantJoinLetUnread":               &PlantJoinLetUnread,
 		"PlantJoinTailUnread":              &PlantJoinTailUnread,
 		"PlantKaratsubaFault":              &PlantKaratsubaFault,
+		"PlantKeysMove":                    &PlantKeysMove,
 		"PlantLentLengthDropped":           &PlantLentLengthDropped,
 		"PlantLentResultWhole":             &PlantLentResultWhole,
 		"PlantLetDefsIgnored":              &PlantLetDefsIgnored,
@@ -135,6 +137,7 @@ func init() {
 		"PlantRefUnresolved":               &PlantRefUnresolved,
 		"PlantRuleAtBoundary":              &PlantRuleAtBoundary,
 		"PlantRuleAtHostArg":               &PlantRuleAtHostArg,
+		"PlantRuleMove":                    &PlantRuleMove,
 		"PlantRuleNoLength":                &PlantRuleNoLength,
 		"PlantRuleOpaque":                  &PlantRuleOpaque,
 		"PlantRuntimeDLLUnlinked":          &PlantRuntimeDLLUnlinked,

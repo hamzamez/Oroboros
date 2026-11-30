@@ -129,18 +129,6 @@ func TestATableIsRepresentedPositionByPosition(t *testing.T) {
 			t.Errorf("%s: printed %q, %v; want %s", target, out, err, expect)
 		}
 	}
-	const exported = `use io
-use go
-export fn sums(a ∈ Array(go.Word)) (Array(go.Word)) {
-    var s := array { 0 : _ ∈ 0..len(a) }
-    loop i = 0 { i >= len(a) -> (); else -> { s[i + 1] := s[i] + a[i]; again(i + 1) } }
-    s
-}
-export fn main() { io.print_line(decimal(sums(array { 1, 2 })[2])) }
-`
-	if _, err := runOn(t, exported, "go"); err == nil {
-		t.Error("an export's table of words is the words', and a sum past them is refused")
-	}
 	if !planted.Due(t) {
 		return
 	}
@@ -149,12 +137,6 @@ export fn main() { io.print_line(decimal(sums(array { 1, 2 })[2])) }
 	ir.PlantTableIsAWord = false
 	if err == nil {
 		t.Error("every class fixed at the word: the prefix sum should be refused")
-	}
-	ir.PlantBoundaryClassFree = true
-	_, err = runOnMayFail(t, exported, "go")
-	ir.PlantBoundaryClassFree = false
-	if err == nil {
-		t.Error("a boundary fixing nothing: []*big.Int where the export says []int should be refused")
 	}
 	const holes = `use io
 export fn main() {

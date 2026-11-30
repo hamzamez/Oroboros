@@ -1,0 +1,71 @@
+// words: HOW OFTEN EACH WORD OF A FILE OCCURS, the most frequent first.
+//
+//   words FILE
+//
+// A word is a run of ASCII letters, folded to lower case; the report is the twenty most
+// frequent, the more frequent first and ties in the order on strings, as freq.oro's is.
+// freq.oro sorts the file's words and counts runs; this counts them in a map keyed by the
+// word, a finite partial function Σ* ⇀ ℕ, which every host has (ADR 0189 item 7): Go's
+// map[string]int, the JVM's HashMap, JavaScript's object without a prototype, and on
+// windows the language's own table, a string found by a hash of its bytes.
+//
+//   go run ./cmd/build -target=go -o words.exe examples/map/words.oro
+use os
+use io
+use result
+use sort
+
+cap_in = 2^24   // bytes of input
+wmax = 2^20     // distinct words
+
+fn letter?(c) { c >= 65 && c <= 90 || c >= 97 && c <= 122 }
+// a letter in lower case, and any byte that is no ASCII as the space it is here
+fn fold(c) { if c >= 65 && c <= 90 { c + 32 } else if c < 128 { c } else { 32 } }
+
+fn word_end(src, i) {
+    loop j = i + 1 {
+        j < 0 || j >= len(src) -> j
+        letter?(src[j]) -> again(j + 1)
+        else -> j
+    }
+}
+
+fn count(src) {
+    n = len(src)
+    low = alloc(array { fold(src[i]) : i ∈ 0..n-1 })
+    var m := map(wmax)
+    loop i = 0 {
+        i < 0 || i >= n || len(m) >= wmax -> ()
+        letter?(src[i]) -> {
+            e = word_end(src, i)
+            w = ascii(low, i, e - i)
+            m[w] := (case m[w] { 'some(k) -> k; 'none -> 0 }) + 1
+            again(e)
+        }
+        else -> again(i + 1)
+    }
+    m
+}
+
+fn report(m) {
+    ks = keys(m)
+    n = len(ks)
+    ns = alloc(array { case m[ks[i]] { 'some(k) -> k; 'none -> 0 } : i ∈ 0..n-1 })
+    ord = sort.by(array { i : i ∈ 0..n-1 }, fn(i, j) { ns[j] - ns[i] })
+    loop i = 0 {
+        i >= n || i >= 20 -> ()
+        else -> { io.print_line(decimal(ns[ord[i]]) ++ "\t" ++ ks[ord[i]]); again(i + 1) }
+    }
+    io.print_line(decimal(n) ++ " distinct words")
+}
+
+export fn main() {
+    av = os.Args()
+    if len(av) < 2 { io.print_line("usage: words FILE") } else {
+        case os.ReadFile(av[1]) {
+            result.'ok(src) ->
+                if len(src) > cap_in { io.print_line("words: file is larger than this tool accepts") } else { report(count(src)) }
+            result.'err(k) -> io.print_line("words: cannot read that file")
+        }
+    }
+}

@@ -2,6 +2,7 @@ package ir
 
 import (
 	"math/big"
+	"strings"
 
 	"oroboros/emit"
 )
@@ -486,6 +487,13 @@ func (a *intervals) linForm(v V, depth int) (lform, bool) {
 // induction M_k ≤ max(z.hi, Zhi) + k·max(Δhi,0) with k ≤ B. Below is the
 // mirror. ∎
 //
+// A MAP IS THE SAME (ADR 0189 item 7): its cells are its values, an insert a store, a read's
+// payload a read, 0 where the key is absent (the sum's section), so 0 joins the fresh ends.
+//
+// A VALUE IS IN GENERAL BOTH: `(some(n) -> n; none -> 0) + 1` is at most max(e + 1, 1), so
+// each stored w is taken as w ≤ max(F, e + δ) (extreme), the max-plus form of which a fresh
+// value (δ = −∞) and an increment (F = −∞) are the ends. The induction is the one above.
+//
 // The reads are of p, the iteration's start, and never of a buffer the chain
 // has already stored into; so the bound is the iteration's MAX increment,
 // not a sum of them, which is where it is sharper than the term theorem's
@@ -495,7 +503,8 @@ func (a *intervals) elemInterval(conts [][]V, j int, p V, z iv, b *big.Int) iv {
 	pp := a.pl(p)
 	readOfP := func(x V) bool {
 		d := a.def[x]
-		return d != nil && d.Op == OIndex && a.pl(d.Args[0]) == pp
+		return d != nil && (d.Op == OIndex ||
+			d.Op == ORead && len(d.Res) > 1 && d.Res[0] != x && !PlantMapElemUnread) && a.pl(d.Args[0]) == pp
 	}
 	var ws []V
 	for _, c := range conts {
@@ -504,6 +513,9 @@ func (a *intervals) elemInterval(conts [][]V, j int, p V, z iv, b *big.Int) iv {
 		}
 	}
 	lo, hi := z, z // the fresh ends, starting from the initial cells
+	if p >= 0 && int(p) < len(a.f.Types) && strings.HasPrefix(a.f.Types[p], "map ") {
+		lo, hi = joinIV(z, exactIV(0)), joinIV(z, exactIV(0)) // an absent key's payload
+	}
 	step := exactIV(0)
 	for _, w := range ws {
 		f, d := a.fs[w].v, a.deltaFrom(w, readOfP, 4)
@@ -516,7 +528,16 @@ func (a *intervals) elemInterval(conts [][]V, j int, p V, z iv, b *big.Int) iv {
 		case !d.phi && !d.bot:
 			step.hi = maxE(step.hi, d.hi)
 		default:
-			return ivTop
+			e, ok := a.extreme(w, readOfP, 6, true)
+			if !ok || PlantElemFreshOrStep {
+				return ivTop
+			}
+			if e.hasF {
+				hi = joinIV(hi, iv{lo: e.fresh, hi: e.fresh})
+			}
+			if e.hasS {
+				step.hi = maxE(step.hi, e.step)
+			}
 		}
 		switch {
 		case !f.nlo:
@@ -524,10 +545,127 @@ func (a *intervals) elemInterval(conts [][]V, j int, p V, z iv, b *big.Int) iv {
 		case !d.nlo && !d.bot:
 			step.lo = minE(step.lo, d.lo)
 		default:
-			return ivTop
+			e, ok := a.extreme(w, readOfP, 6, false)
+			if !ok || PlantElemFreshOrStep {
+				return ivTop
+			}
+			if e.hasF {
+				lo = joinIV(lo, iv{lo: e.fresh, hi: e.fresh})
+			}
+			if e.hasS {
+				step.lo = minE(step.lo, e.step)
+			}
 		}
 	}
 	return tripInterval(iv{lo: lo.lo, nlo: lo.nlo, hi: hi.hi, phi: hi.phi}, step, b)
+}
+
+// PlantMapElemUnread reads no map's read as a read of its cells, and PlantElemFreshOrStep
+// takes a stored value as fresh or as an increment and never as both: a count kept in a map
+// is then refused (TestACountKeptInAMapIsBounded).
+var PlantMapElemUnread, PlantElemFreshOrStep bool
+
+// maxPlus is a bound max(fresh, e + step) above a value, or the mirror below one, each part
+// there or not.
+type maxPlus struct {
+	fresh, step ep
+	hasF, hasS  bool
+}
+
+// extreme bounds v above (up) or below by a fresh value and by e + δ, e a read the predicate
+// accepts: a read by itself, an `if` by the join of its arms', a sum with a value bounded on
+// that side by both parts moved, and anything else by its own fact.
+func (a *intervals) extreme(v V, base func(V) bool, depth int, up bool) (maxPlus, bool) {
+	if v < 0 || int(v) >= len(a.fs) {
+		return maxPlus{}, false
+	}
+	f := a.fs[v].v
+	if f.bot {
+		return maxPlus{}, true
+	}
+	// end is a fact's on this side, or on the other
+	end := func(x iv, up bool) (ep, bool) {
+		if up {
+			return x.hi, !x.phi
+		}
+		return x.lo, !x.nlo
+	}
+	pick := func(x, y ep) ep {
+		if up {
+			return maxE(x, y)
+		}
+		return minE(x, y)
+	}
+	if base(v) {
+		return maxPlus{step: ep{}, hasS: true}, true
+	}
+	if e, ok := end(f, up); ok {
+		return maxPlus{fresh: e, hasF: true}, true
+	}
+	d := a.def[v]
+	if d == nil || depth < 0 || d.Name != "" {
+		return maxPlus{}, false
+	}
+	shift := func(m maxPlus, by ep) (maxPlus, bool) {
+		sum := func(x ep, there bool) (ep, bool) {
+			if !there {
+				return x, true
+			}
+			return x.add(by)
+		}
+		var ok1, ok2 bool
+		m.fresh, ok1 = sum(m.fresh, m.hasF)
+		m.step, ok2 = sum(m.step, m.hasS)
+		return m, ok1 && ok2
+	}
+	switch d.Op {
+	case OThe:
+		if len(d.Args) == 1 {
+			return a.extreme(d.Args[0], base, depth-1, up)
+		}
+	case OIf:
+		k := resIndex(d, v)
+		var out maxPlus
+		for _, arm := range d.Sub {
+			for _, y := range exitsOf(arm, TYield) {
+				if k >= len(y) {
+					return maxPlus{}, false
+				}
+				m, ok := a.extreme(y[k], base, depth-1, up)
+				if !ok {
+					return maxPlus{}, false
+				}
+				if m.hasF {
+					if !out.hasF {
+						out.fresh = m.fresh
+					}
+					out.fresh, out.hasF = pick(out.fresh, m.fresh), true
+				}
+				if m.hasS {
+					if !out.hasS {
+						out.step = m.step
+					}
+					out.step, out.hasS = pick(out.step, m.step), true
+				}
+			}
+		}
+		return out, true
+	case OAdd:
+		for _, o := range [][2]V{{d.Args[0], d.Args[1]}, {d.Args[1], d.Args[0]}} {
+			if by, ok := end(a.fs[o[1]].v, up); ok {
+				if m, ok := a.extreme(o[0], base, depth-1, up); ok {
+					return shift(m, by)
+				}
+			}
+		}
+	case OSub:
+		if by, ok := end(a.fs[d.Args[1]].v, !up); ok {
+			if m, ok := a.extreme(d.Args[0], base, depth-1, up); ok {
+				return shift(m, by.neg())
+			}
+		}
+	}
+	return maxPlus{}, false
 }
 
 // storesInto walks a continue's argument back to buffer p through stores,
@@ -544,6 +682,9 @@ func (a *intervals) storesInto(v, pp V, depth int, ws *[]V) bool {
 	switch d.Op {
 	case OSet:
 		*ws = append(*ws, d.Args[2])
+		return a.storesInto(d.Args[0], pp, depth-1, ws)
+	case OInsert:
+		*ws = append(*ws, d.Args[2:]...)
 		return a.storesInto(d.Args[0], pp, depth-1, ws)
 	case ORestrict:
 		return a.storesInto(d.Args[0], pp, depth-1, ws)

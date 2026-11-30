@@ -1,0 +1,5 @@
+export fn flags(b ∈ Bool) (Int) {
+    var m := map(4)
+    m[b] := 1
+    len(m)
+}

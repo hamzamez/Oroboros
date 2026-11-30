@@ -6014,3 +6014,35 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `gauntlet/differential/cases/table-past-word.oro windows`
 - emitted text changed — `gauntlet/differential/cases/utf8-widths.oro windows`
 - emitted text changed — `lib/win/print.oro windows`
+
+## 2026-11-30 — on c02977e5, with uncommitted changes
+
+**Reason:** mapstrings: a map keyed by strings, |dom m| a cell, a read bound where it is written; two new programs and a case
+
+1003 runs: 684 emitted, 319 refused; 14881 of 14933 integer operations bounded, 2051 of 2363 loops proven. compiler pass, differential pass, tooling pass.
+
+23 change(s):
+
+- emitted text changed — `examples/big/pair.oro windows`
+- emitted text changed — `examples/big/popcount.oro windows`
+- emitted text changed — `examples/big/power.oro windows`
+- emitted text changed — `examples/big/stein.oro windows`
+- emitted text changed — `examples/map/collatz.oro windows`
+- emitted text changed — `examples/map/twosum.oro windows`
+- new source — `examples/map/words.oro browser`
+- new source — `examples/map/words.oro go`
+- new source — `examples/map/words.oro java`
+- new source — `examples/map/words.oro node`
+- new source — `examples/map/words.oro windows`
+- new source — `examples/table/pascal.oro browser`
+- new source — `examples/table/pascal.oro go`
+- new source — `examples/table/pascal.oro java`
+- new source — `examples/table/pascal.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-sign.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-signed-ops.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-stein.oro windows`
+- new source — `gauntlet/differential/cases/map-strings.oro browser`
+- new source — `gauntlet/differential/cases/map-strings.oro go`
+- new source — `gauntlet/differential/cases/map-strings.oro java`
+- new source — `gauntlet/differential/cases/map-strings.oro windows`
+- emitted text changed — `gauntlet/differential/cases/pow-big.oro windows`

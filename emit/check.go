@@ -1,6 +1,7 @@
 package emit
 
 import (
+	"errors"
 	"fmt"
 	"math"
 	"math/big"
@@ -101,6 +102,10 @@ func Check(tgt *Target, what string, t *core.Term) error {
 // claimAtName is a call's claim as the checker reads it, (#claim-at "S" a "def"
 // "i") (TypingMarksAsLets): the checker's alone, made just before it runs.
 const claimAtName = "#claim-at"
+
+// PlantArgumentErrorBare reports what is wrong inside a call's argument with no call
+// (TestAnArgumentsErrorIsItsCalls).
+var PlantArgumentErrorBare bool
 
 // ClaimAtError is a call's sort claim refused at the call (ADR 0154): in
 // argument i of the definition, its argument not in its parameter's set.
@@ -242,9 +247,9 @@ func (c *checker) walk(t *core.Term, want string) (string, error) {
 		return "", nil // the emitter reports this better than the checker can
 	}
 	// A CALL'S CLAIM ON ITS ARGUMENT (ADR 0154), (#claim-at "S" a "def" "i"),
-	// a call's typing mark as TypingMarksAsLets reads it: a is walked as itself,
-	// its own errors its own, and its type is to agree with S, the refusal
-	// reported at the call, where ADR 0028 puts the obligation.
+	// a call's typing mark as TypingMarksAsLets reads it: f(a) owes a ∈ S at the call, so
+	// what is wrong inside a is that call's argument's, as its type's not being S is
+	// (ADR 0195), and the refusal is reported there, where ADR 0028 puts the obligation.
 	if op.Name == claimAtName && len(t.Args()) == 4 && t.Args()[0].Kind == core.KStr && t.Args()[2].Kind == core.KStr {
 		as := t.Args()
 		// DECIDED AS THE ASCRIPTION IT IS, a walked against S, so a literal takes
@@ -253,9 +258,15 @@ func (c *checker) walk(t *core.Term, want string) (string, error) {
 		if _, err := c.walk(as[1], as[0].Str); err == nil {
 			return as[0].Str, nil
 		}
+		at := func(err error) error {
+			return atCall(t, err)
+		}
 		got, err := c.walk(as[1], "")
 		if err != nil {
-			return "", err
+			if PlantArgumentErrorBare {
+				return "", err
+			}
+			return "", at(err)
 		}
 		// A LIVE BUFFER IS THE ARRAY IT IS AT THE CALL (ADR 0069): an observer
 		// reads its contents, a table, so Array(V)'s claim is its element's.
@@ -263,11 +274,7 @@ func (c *checker) walk(t *core.Term, want string) (string, error) {
 			got = "array " + core.BufferElem(got)
 		}
 		if err := c.agree(core.ShowTerm(as[1]), got, as[0].Str); err != nil {
-			def := as[2].Str
-			if d, ok := DeclaredName(def); ok {
-				def = d
-			}
-			return "", &ClaimAtError{Err: fmt.Errorf("in argument %s of %s: %w", as[3].Str, showDef(def), err)}
+			return "", at(err)
 		}
 		return as[0].Str, nil
 	}
@@ -1082,15 +1089,66 @@ func (c *checker) cond(args []*core.Term, want string) (string, error) {
 	return a, c.agree("a conditional", a, want)
 }
 
+// argumentOf is the call's claim that value v, bound by k, is the argument of: β binds an
+// argument used more than once, or with an effect, above the claims of its call, so a claim
+// stands at the head of what k's λ binds, under the call's other arguments' bindings. It is
+// the claim of v's copy, and where the copy was reduced apart from v (a record taken to its
+// components), the claim at v's place among them.
+func argumentOf(v, k *core.Term) *core.Term {
+	var claims []*core.Term
+	binds := 1
+	for n := 0; k != nil && k.Kind == core.KFn && len(k.Params) == 1 && n < 32; n++ {
+		b := k.Body()
+		if b.Kind != core.KApp || b.Op().Kind != core.KName || b.Op().Name != "let" || len(b.Args()) != 2 {
+			break
+		}
+		x := b.Args()[0]
+		if x.Kind == core.KApp && x.Op().Kind == core.KName && x.Op().Name == claimAtName && len(x.Args()) == 4 {
+			claims = append(claims, x)
+		} else if len(claims) == 0 {
+			binds++
+		} else {
+			break
+		}
+		k = b.Args()[1]
+	}
+	for _, c := range claims {
+		if c.Args()[1].Equal(v) {
+			return c
+		}
+	}
+	if len(claims) == binds {
+		return claims[0]
+	}
+	return nil
+}
+
+// atCall is err as the argument's of the call claim is of: the innermost call's, where the
+// argument is itself a call whose own argument it is.
+func atCall(claim *core.Term, err error) error {
+	var inner *ClaimAtError
+	if errors.As(err, &inner) {
+		return inner
+	}
+	def := claim.Args()[2].Str
+	if d, ok := DeclaredName(def); ok {
+		def = d
+	}
+	return &ClaimAtError{Err: fmt.Errorf("in argument %s of %s: %w", claim.Args()[3].Str, showDef(def), err)}
+}
+
 func (c *checker) let(args []*core.Term, want string) (string, error) {
 	if len(args) != 2 {
 		return "", nil
 	}
+	k := args[1]
 	v, err := c.walk(args[0], "")
 	if err != nil {
+		if at := argumentOf(args[0], k); at != nil && !PlantArgumentErrorBare {
+			return "", atCall(at, err)
+		}
 		return "", err
 	}
-	k := args[1]
 	if k.Kind == core.KFn && len(k.Params) == 1 {
 		defer c.bind(k.Params, []string{v})()
 		return c.walk(k.Body(), want)

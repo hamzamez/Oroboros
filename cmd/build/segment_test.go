@@ -66,7 +66,7 @@ export fn main() {
 		plant  *bool
 		reason string
 	}{
-		{"the out-results left for the caller", &core.PlantOutsUnfilled, "hands back its buffer, and its result has 1 component(s)"},
+		{"the out-results left for the caller", &core.PlantOutsUnfilled, "WriteFile takes 3 argument(s), given 2"},
 		{"the segment rewritten late", &core.PlantSegmentsLate, "b[1:4], is a segment, and `windows/fileapi`.ReadFile writes what it is lent there"},
 		{"no segment variant", &emit.PlantNoSegmentVariant, "b[1:4], is a segment, and `windows/fileapi`.ReadFile writes what it is lent there"},
 	} {

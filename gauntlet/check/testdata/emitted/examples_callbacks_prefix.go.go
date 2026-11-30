@@ -16,52 +16,52 @@ func GenMain() int {
 		v23 := *v19
 		v24 := (strconv.Itoa(v21))
 		fmt.Println(v24)
-		v26 := (strconv.Itoa(v22))
-		fmt.Println(v26)
-		v29 := (v23 < 1000000)
-		var v30 int
-		if v29 {
-			v33 := (v23 + 1)
-			v30 = v33
+		v28 := (strconv.Itoa(v22))
+		fmt.Println(v28)
+		v33 := (v23 < 1000000)
+		var v34 int
+		if v33 {
+			v37 := (v23 + 1)
+			v34 = v37
 		} else {
-			v30 = v23
+			v34 = v23
 		}
-		*v19 = v30
-		v36 := (v21 == v22)
-		return v36
+		*v19 = v34
+		v40 := (v21 == v22)
+		return v40
 	}
-	v37 := (slices.EqualFunc(v8, v17, v20))
-	v38 := *v19
-	var v39 string
-	if v37 {
-		v39 = "equal"
+	v41 := (slices.EqualFunc(v8, v17, v20))
+	v42 := *v19
+	var v43 string
+	if v41 {
+		v43 = "equal"
 	} else {
-		v39 = "different"
+		v43 = "different"
 	}
-	fmt.Println(v39)
-	v43 := (strconv.Itoa(v38))
 	fmt.Println(v43)
-	var v47 int = 0
-	for ; ; v47 = (v47 + 1) {
-		v48 := len(v8)
-		v49 := (v47 < v48)
-		v50 := (v49 && (v8[v47] == v17[v47]))
-		if v50 {
+	v49 := (strconv.Itoa(v42))
+	fmt.Println(v49)
+	var v55 int = 0
+	for ; ; v55 = (v55 + 1) {
+		v56 := len(v8)
+		v57 := (v55 < v56)
+		v58 := (v57 && (v8[v55] == v17[v55]))
+		if v58 {
 			continue
 		}
 		break
 	}
-	v61 := len(v8)
-	v62 := (v47 < v61)
-	var v63 int
-	if v62 {
-		v67 := (v47 + 1)
-		v63 = v67
+	v69 := len(v8)
+	v70 := (v55 < v69)
+	var v71 int
+	if v70 {
+		v75 := (v55 + 1)
+		v71 = v75
 	} else {
-		v63 = v47
+		v71 = v55
 	}
-	v70 := (strconv.Itoa(v63))
-	fmt.Println(v70)
-	return v63
+	v78 := (strconv.Itoa(v71))
+	fmt.Println(v78)
+	return v71
 }
 

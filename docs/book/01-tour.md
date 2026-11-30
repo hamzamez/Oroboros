@@ -417,8 +417,8 @@ export fn main() {
 func TourMain() int {
     v1 := (strconv.Itoa(6))
     fmt.Println(v1)
-    v5 := (strconv.Itoa(995))
-    fmt.Println(v5)
+    v7 := (strconv.Itoa(995))
+    fmt.Println(v7)
     return 995
 }
 ```
@@ -467,8 +467,8 @@ Here it is 10²⁰, exactly, on every host:
 func TourMain() *big.Int {
     v1 := (strconv.Itoa(144))
     fmt.Println(v1)
-    v7 := (oroBig0.String())
-    fmt.Println(v7)
+    v9 := (oroBig0.String())
+    fmt.Println(v9)
     return new(big.Int).Set(oroBig0)
 }
 
@@ -778,21 +778,21 @@ func TourMain() int {
     }
     v12 := (strconv.Itoa(v3))
     fmt.Println(v12)
-    var v17 int = 0
-    var v18 int = 0
-    for ; ; v18 = (v18 + 1) {
-        v20 := (v18 < 100)
-        if v20 {
-            v22 := (v17 + v18)
-            v17 = v22
+    var v19 int = 0
+    var v20 int = 0
+    for ; ; v20 = (v20 + 1) {
+        v22 := (v20 < 100)
+        if v22 {
+            v24 := (v19 + v20)
+            v19 = v24
             continue
         }
         break
     }
-    v26 := (strconv.Itoa(v17))
-    fmt.Println(v26)
-    v29 := (strconv.Itoa(10))
-    fmt.Println(v29)
+    v28 := (strconv.Itoa(v19))
+    fmt.Println(v28)
+    v33 := (strconv.Itoa(10))
+    fmt.Println(v33)
     return 10
 }
 ```
@@ -957,22 +957,22 @@ func TourMain() *big.Int {
     }
     v10 := (strconv.Itoa(v3))
     fmt.Println(v10)
-    v14 := (big.NewInt(int64(1)))
-    var v16 int = 1
-    v17 := v14
-    for ; ; v16 = (v16 + 1) {
-        v19 := (v16 <= 30)
-        if v19 {
-            v23 := (big.NewInt(int64(v16)))
-            v24 := (v17.Mul(v17, v23))
-            v17 = v24
+    v16 := (big.NewInt(int64(1)))
+    var v18 int = 1
+    v19 := v16
+    for ; ; v18 = (v18 + 1) {
+        v21 := (v18 <= 30)
+        if v21 {
+            v25 := (big.NewInt(int64(v18)))
+            v26 := (v19.Mul(v19, v25))
+            v19 = v26
             continue
         }
         break
     }
-    v26 := (v17.String())
-    fmt.Println(v26)
-    return v17
+    v28 := (v19.String())
+    fmt.Println(v28)
+    return v19
 }
 ```
 
@@ -1371,10 +1371,10 @@ export fn main() {
 func TourMain() int {
     v1 := (strconv.Itoa(144))
     fmt.Println(v1)
-    v5 := (strconv.Itoa(0))
-    fmt.Println(v5)
-    v9 := (strconv.Itoa(1200))
-    fmt.Println(v9)
+    v7 := (strconv.Itoa(0))
+    fmt.Println(v7)
+    v13 := (strconv.Itoa(1200))
+    fmt.Println(v13)
     return 1200
 }
 
@@ -1581,10 +1581,10 @@ export fn main() {
 func TourMain() int {
     v1 := (strconv.Itoa(2))
     fmt.Println(v1)
-    v5 := (strconv.Itoa(1))
-    fmt.Println(v5)
-    v9 := (strconv.Itoa(0))
-    fmt.Println(v9)
+    v7 := (strconv.Itoa(1))
+    fmt.Println(v7)
+    v13 := (strconv.Itoa(0))
+    fmt.Println(v13)
     return 0
 }
 ```

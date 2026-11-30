@@ -10,11 +10,11 @@ func GenMain() int {
 	v6 := int(v4[0])
 	v7 := (strconv.Itoa(v6))
 	fmt.Println(v7)
-	v9 := len(v4)
-	v11 := (v9 - 1)
-	v12 := int(v4[v11])
-	v13 := (strconv.Itoa(v12))
-	fmt.Println(v13)
-	return v12
+	v11 := len(v4)
+	v13 := (v11 - 1)
+	v14 := int(v4[v13])
+	v15 := (strconv.Itoa(v14))
+	fmt.Println(v15)
+	return v14
 }
 

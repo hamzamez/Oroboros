@@ -25,39 +25,39 @@ func GenMain() int {
 		fmt.Println("usage: wc FILE")
 		return 0
 	}
-	v15 := v2[1]
-	v16, v17 := os.ReadFile(v15)
-	v18 := (v17 == nil)
-	if v18 {
-		v19 := len(v16)
-		v21 := (v19 >= 16777216)
-		if v21 {
+	v18 := v2[1]
+	v19, v20 := os.ReadFile(v18)
+	v21 := (v20 == nil)
+	if v21 {
+		v22 := len(v19)
+		v24 := (v22 >= 16777216)
+		if v24 {
 			fmt.Println("wc: file is larger than this tool accepts")
 			return 0
 		}
-		var v30 int = 0
-		var v31 int = 0
-		for ; ; v30 = (v30 + 1) {
-			v32 := len(v16)
-			v33 := (v30 >= v32)
-			if v33 {
-				v36 := (strconv.Itoa(v31))
-				fmt.Println(v36)
+		var v36 int = 0
+		var v37 int = 0
+		for ; ; v36 = (v36 + 1) {
+			v38 := len(v19)
+			v39 := (v36 >= v38)
+			if v39 {
+				v42 := (strconv.Itoa(v37))
+				fmt.Println(v42)
 				break
 			}
-			v42 := int(v16[v30])
-			v44 := (v42 == 10)
-			var v45 int
-			if v44 {
-				v47 := (v31 + 1)
-				v45 = v47
+			v50 := int(v19[v36])
+			v52 := (v50 == 10)
+			var v53 int
+			if v52 {
+				v55 := (v37 + 1)
+				v53 = v55
 			} else {
-				v45 = v31
+				v53 = v37
 			}
-			v31 = v45
+			v37 = v53
 			continue
 		}
-		return v31
+		return v37
 	}
 	fmt.Println("wc: cannot read that file")
 	return 0

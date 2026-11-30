@@ -24,108 +24,108 @@ func GenMain() int {
 		fmt.Println("usage: fnv FILE")
 		return 0
 	}
-	v15 := v2[1]
-	v16, v17 := os.ReadFile(v15)
-	v18 := (v17 == nil)
-	if v18 {
-		var v23 int = 0
-		var v24 int = 2166136261
-		for ; ; v23 = (v23 + 1) {
-			v25 := len(v16)
-			v26 := (v23 < v25)
-			if v26 {
-				v31 := int(v16[v23])
-				v32 := (v24 ^ v31)
-				v34 := (v32 * 16777619)
-				v36 := (v34 & 4294967295)
-				v24 = v36
+	v18 := v2[1]
+	v19, v20 := os.ReadFile(v18)
+	v21 := (v20 == nil)
+	if v21 {
+		var v26 int = 0
+		var v27 int = 2166136261
+		for ; ; v26 = (v26 + 1) {
+			v28 := len(v19)
+			v29 := (v26 < v28)
+			if v29 {
+				v34 := int(v19[v26])
+				v35 := (v27 ^ v34)
+				v37 := (v35 * 16777619)
+				v39 := (v37 & 4294967295)
+				v27 = v39
 				continue
 			}
 			break
 		}
-		var v41 int = 0
-		var v42 int = v24
-		var v43 string = ""
-		for ; ; v41 = (v41 + 1) {
-			v45 := (v41 >= 8)
-			if v45 {
+		var v44 int = 0
+		var v45 int = v27
+		var v46 string = ""
+		for ; ; v44 = (v44 + 1) {
+			v48 := (v44 >= 8)
+			if v48 {
 				break
 			}
-			v49 := (v42 & 15)
-			v51 := (v49 < 10)
-			if v51 {
-				v55 := (v42 >> 4)
-				v58 := (v42 & 15)
-				v59 := (48 + v58)
-				v60 := (string(rune(v59)))
-				v61 := (v60 + v43)
-				v42, v43 = v55, v61
+			v52 := (v45 & 15)
+			v54 := (v52 < 10)
+			if v54 {
+				v58 := (v45 >> 4)
+				v61 := (v45 & 15)
+				v62 := (48 + v61)
+				v63 := (string(rune(v62)))
+				v64 := (v63 + v46)
+				v45, v46 = v58, v64
 				continue
 			}
-			v65 := (v42 >> 4)
-			v68 := (v42 & 15)
-			v69 := (87 + v68)
-			v70 := (string(rune(v69)))
-			v71 := (v70 + v43)
-			v42, v43 = v65, v71
+			v68 := (v45 >> 4)
+			v71 := (v45 & 15)
+			v72 := (87 + v71)
+			v73 := (string(rune(v72)))
+			v74 := (v73 + v46)
+			v45, v46 = v68, v74
 			continue
 		}
-		fmt.Println(v43)
-		v77 := (uint64(14695))
-		v78 := (uint64(1000000000000000))
-		v79 := ((v77 * v78))
-		v81 := (uint64(981039346656037))
-		v82 := ((v79 + v81))
-		var v84 int = 0
-		v85 := v82
-		for ; ; v84 = (v84 + 1) {
-			v86 := len(v16)
-			v87 := (v84 < v86)
-			if v87 {
-				v92 := int(v16[v84])
-				v93 := (int(v85))
-				v94 := (v93 ^ v92)
-				v96 := (v94 * 1099511628211)
-				v97 := (uint64(v96))
-				v85 = v97
+		fmt.Println(v46)
+		v82 := (uint64(14695))
+		v83 := (uint64(1000000000000000))
+		v84 := ((v82 * v83))
+		v86 := (uint64(981039346656037))
+		v87 := ((v84 + v86))
+		var v89 int = 0
+		v90 := v87
+		for ; ; v89 = (v89 + 1) {
+			v91 := len(v19)
+			v92 := (v89 < v91)
+			if v92 {
+				v97 := int(v19[v89])
+				v98 := (int(v90))
+				v99 := (v98 ^ v97)
+				v101 := (v99 * 1099511628211)
+				v102 := (uint64(v101))
+				v90 = v102
 				continue
 			}
 			break
 		}
-		var v102 int = 0
-		v103 := v85
-		var v104 string = ""
-		for ; ; v102 = (v102 + 1) {
-			v106 := (v102 >= 16)
-			if v106 {
+		var v107 int = 0
+		v108 := v90
+		var v109 string = ""
+		for ; ; v107 = (v107 + 1) {
+			v111 := (v107 >= 16)
+			if v111 {
 				break
 			}
-			v110 := (uint64(16))
-			v111 := ((v103 % v110))
-			v112 := (int(v111))
-			v114 := (v112 < 10)
-			if v114 {
-				v118 := ((v103 >> 4))
-				v122 := (uint64(16))
-				v123 := ((v103 % v122))
-				v124 := (int(v123))
-				v125 := (48 + v124)
-				v126 := (string(rune(v125)))
-				v127 := (v126 + v104)
-				v103, v104 = v118, v127
+			v115 := (uint64(16))
+			v116 := ((v108 % v115))
+			v117 := (int(v116))
+			v119 := (v117 < 10)
+			if v119 {
+				v123 := ((v108 >> 4))
+				v127 := (uint64(16))
+				v128 := ((v108 % v127))
+				v129 := (int(v128))
+				v130 := (48 + v129)
+				v131 := (string(rune(v130)))
+				v132 := (v131 + v109)
+				v108, v109 = v123, v132
 				continue
 			}
-			v131 := ((v103 >> 4))
-			v135 := (uint64(16))
-			v136 := ((v103 % v135))
-			v137 := (int(v136))
-			v138 := (87 + v137)
-			v139 := (string(rune(v138)))
-			v140 := (v139 + v104)
-			v103, v104 = v131, v140
+			v136 := ((v108 >> 4))
+			v140 := (uint64(16))
+			v141 := ((v108 % v140))
+			v142 := (int(v141))
+			v143 := (87 + v142)
+			v144 := (string(rune(v143)))
+			v145 := (v144 + v109)
+			v108, v109 = v136, v145
 			continue
 		}
-		fmt.Println(v104)
+		fmt.Println(v109)
 		return 0
 	}
 	fmt.Println("fnv: cannot read that file")

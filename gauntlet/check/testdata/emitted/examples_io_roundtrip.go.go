@@ -27,197 +27,197 @@ func GenMain() int {
 		fmt.Println("usage: roundtrip FILE")
 		return 1
 	}
-	v15 := v2[1]
-	v23 := []byte{104, 105, 32, 226, 130, 172, 10}
-	v25 := (os.WriteFile(v15, v23, os.FileMode(438)))
-	v26 := (v25 == nil)
-	if v26 {
-		v27, v28 := os.ReadFile(v15)
-		v29 := (v28 == nil)
-		if v29 {
-			v30 := (string(v27))
-			v31 := (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v30))
-			fmt.Print(v31)
-			v34 := (os.Getenv("ORO_ROUNDTRIP"))
-			v35 := (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v34))
-			fmt.Println(v35)
-			v37 := len(v27)
-			v38 := (strconv.Itoa(v37))
-			fmt.Println(v38)
-			v42 := make([]byte, 4)
-			var v41 int
-			v43, v44 := os.Open(v15)
-			v45 := (v44 == nil)
-			if v45 {
-				v47h, v48 := v43.ReadAt(v42, int64(3))
-				v47 := int(v47h)
-				v43.Close()
-				v50 := (v48 == nil)
-				var v51 error
-				if v50 {
-					v52 := (io.EOF)
-					v51 = v52
+	v18 := v2[1]
+	v26 := []byte{104, 105, 32, 226, 130, 172, 10}
+	v28 := (os.WriteFile(v18, v26, os.FileMode(438)))
+	v29 := (v28 == nil)
+	if v29 {
+		v30, v31 := os.ReadFile(v18)
+		v32 := (v31 == nil)
+		if v32 {
+			v33 := (string(v30))
+			v34 := (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v33))
+			fmt.Print(v34)
+			v39 := (os.Getenv("ORO_ROUNDTRIP"))
+			v40 := (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v39))
+			fmt.Println(v40)
+			v44 := len(v30)
+			v45 := (strconv.Itoa(v44))
+			fmt.Println(v45)
+			v51 := make([]byte, 4)
+			var v50 int
+			v52, v53 := os.Open(v18)
+			v54 := (v53 == nil)
+			if v54 {
+				v56h, v57 := v52.ReadAt(v51, int64(3))
+				v56 := int(v56h)
+				v52.Close()
+				v59 := (v57 == nil)
+				var v60 error
+				if v59 {
+					v61 := (io.EOF)
+					v60 = v61
 				} else {
-					v51 = v48
+					v60 = v57
 				}
-				v53 := (io.EOF)
-				v54 := (errors.Is(v51, v53))
-				var v55 string
-				if v54 {
-					v58 := (v47 % 10)
-					v59 := (48 + v58)
-					v60 := (string(rune(v59)))
-					v62 := (v60 + " ")
-					v65 := int(v42[0])
-					v67 := (v65 / 100)
+				v62 := (io.EOF)
+				v63 := (errors.Is(v60, v62))
+				var v64 string
+				if v63 {
+					v67 := (v56 % 10)
 					v68 := (48 + v67)
 					v69 := (string(rune(v68)))
-					v70 := (v62 + v69)
-					v73 := int(v42[0])
-					v75 := (v73 / 10)
-					v77 := (v75 % 10)
-					v78 := (48 + v77)
-					v79 := (string(rune(v78)))
-					v80 := (v70 + v79)
-					v83 := int(v42[0])
-					v85 := (v83 % 10)
-					v86 := (48 + v85)
-					v87 := (string(rune(v86)))
-					v88 := (v80 + v87)
-					v55 = v88
+					v71 := (v69 + " ")
+					v74 := int(v51[0])
+					v76 := (v74 / 100)
+					v77 := (48 + v76)
+					v78 := (string(rune(v77)))
+					v79 := (v71 + v78)
+					v82 := int(v51[0])
+					v84 := (v82 / 10)
+					v86 := (v84 % 10)
+					v87 := (48 + v86)
+					v88 := (string(rune(v87)))
+					v89 := (v79 + v88)
+					v92 := int(v51[0])
+					v94 := (v92 % 10)
+					v95 := (48 + v94)
+					v96 := (string(rune(v95)))
+					v97 := (v89 + v96)
+					v64 = v97
 				} else {
-					v89 := (os.IsNotExist(v51))
-					if v89 {
-						v55 = "not-found"
+					v98 := (os.IsNotExist(v60))
+					if v98 {
+						v64 = "not-found"
 					} else {
-						v91 := (os.IsExist(v51))
-						if v91 {
-							v55 = "exists"
+						v100 := (os.IsExist(v60))
+						if v100 {
+							v64 = "exists"
 						} else {
-							v93 := (os.IsPermission(v51))
-							if v93 {
-								v55 = "permission"
+							v102 := (os.IsPermission(v60))
+							if v102 {
+								v64 = "permission"
 							} else {
-								v55 = "other"
+								v64 = "other"
 							}
 						}
 					}
 				}
-				fmt.Println(v55)
-				v98 := (v15 + ".missing")
-				_, v100 := os.ReadFile(v98)
-				v101 := (v100 == nil)
-				var v102 string
-				if v101 {
-					v102 = "found"
+				fmt.Println(v64)
+				v109 := (v18 + ".missing")
+				_, v111 := os.ReadFile(v109)
+				v112 := (v111 == nil)
+				var v113 string
+				if v112 {
+					v113 = "found"
 				} else {
-					v104 := (os.IsNotExist(v100))
-					if v104 {
-						v102 = "not-found"
+					v115 := (os.IsNotExist(v111))
+					if v115 {
+						v113 = "not-found"
 					} else {
-						v106 := (os.IsExist(v100))
-						if v106 {
-							v102 = "exists"
+						v117 := (os.IsExist(v111))
+						if v117 {
+							v113 = "exists"
 						} else {
-							v108 := (os.IsPermission(v100))
-							if v108 {
-								v102 = "permission"
+							v119 := (os.IsPermission(v111))
+							if v119 {
+								v113 = "permission"
 							} else {
-								v102 = "other"
+								v113 = "other"
 							}
 						}
 					}
 				}
-				fmt.Println(v102)
-				v41 = 0
+				fmt.Println(v113)
+				v50 = 0
 			} else {
-				v113 := (os.IsNotExist(v44))
-				var v114 string
-				if v113 {
-					v114 = "not-found"
-				} else {
-					v116 := (os.IsExist(v44))
-					if v116 {
-						v114 = "exists"
-					} else {
-						v118 := (os.IsPermission(v44))
-						if v118 {
-							v114 = "permission"
-						} else {
-							v114 = "other"
-						}
-					}
-				}
-				fmt.Println(v114)
-				v123 := (v15 + ".missing")
-				_, v125 := os.ReadFile(v123)
-				v126 := (v125 == nil)
+				v126 := (os.IsNotExist(v53))
 				var v127 string
 				if v126 {
-					v127 = "found"
+					v127 = "not-found"
 				} else {
-					v129 := (os.IsNotExist(v125))
+					v129 := (os.IsExist(v53))
 					if v129 {
-						v127 = "not-found"
+						v127 = "exists"
 					} else {
-						v131 := (os.IsExist(v125))
+						v131 := (os.IsPermission(v53))
 						if v131 {
-							v127 = "exists"
+							v127 = "permission"
 						} else {
-							v133 := (os.IsPermission(v125))
-							if v133 {
-								v127 = "permission"
-							} else {
-								v127 = "other"
-							}
+							v127 = "other"
 						}
 					}
 				}
 				fmt.Println(v127)
-				v41 = 0
-			}
-			return v41
-		}
-		v139 := (os.IsNotExist(v28))
-		var v140 string
-		if v139 {
-			v140 = "not-found"
-		} else {
-			v142 := (os.IsExist(v28))
-			if v142 {
-				v140 = "exists"
-			} else {
-				v144 := (os.IsPermission(v28))
-				if v144 {
-					v140 = "permission"
+				v138 := (v18 + ".missing")
+				_, v140 := os.ReadFile(v138)
+				v141 := (v140 == nil)
+				var v142 string
+				if v141 {
+					v142 = "found"
 				} else {
-					v140 = "other"
+					v144 := (os.IsNotExist(v140))
+					if v144 {
+						v142 = "not-found"
+					} else {
+						v146 := (os.IsExist(v140))
+						if v146 {
+							v142 = "exists"
+						} else {
+							v148 := (os.IsPermission(v140))
+							if v148 {
+								v142 = "permission"
+							} else {
+								v142 = "other"
+							}
+						}
+					}
+				}
+				fmt.Println(v142)
+				v50 = 0
+			}
+			return v50
+		}
+		v156 := (os.IsNotExist(v31))
+		var v157 string
+		if v156 {
+			v157 = "not-found"
+		} else {
+			v159 := (os.IsExist(v31))
+			if v159 {
+				v157 = "exists"
+			} else {
+				v161 := (os.IsPermission(v31))
+				if v161 {
+					v157 = "permission"
+				} else {
+					v157 = "other"
 				}
 			}
 		}
-		v147 := ("roundtrip: cannot read that file: " + v140)
-		fmt.Println(v147)
+		v164 := ("roundtrip: cannot read that file: " + v157)
+		fmt.Println(v164)
 		return 1
 	}
-	v151 := (os.IsNotExist(v25))
-	var v152 string
-	if v151 {
-		v152 = "not-found"
+	v170 := (os.IsNotExist(v28))
+	var v171 string
+	if v170 {
+		v171 = "not-found"
 	} else {
-		v154 := (os.IsExist(v25))
-		if v154 {
-			v152 = "exists"
+		v173 := (os.IsExist(v28))
+		if v173 {
+			v171 = "exists"
 		} else {
-			v156 := (os.IsPermission(v25))
-			if v156 {
-				v152 = "permission"
+			v175 := (os.IsPermission(v28))
+			if v175 {
+				v171 = "permission"
 			} else {
-				v152 = "other"
+				v171 = "other"
 			}
 		}
 	}
-	v159 := ("roundtrip: cannot write that file: " + v152)
-	fmt.Println(v159)
+	v178 := ("roundtrip: cannot write that file: " + v171)
+	fmt.Println(v178)
 	return 1
 }
 

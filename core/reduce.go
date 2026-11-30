@@ -1743,6 +1743,13 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 	// (core/cell.go, spec/local.md §3, §5); before the variadic rewrite, which
 	// then gathers a call's references into its list like any arguments.
 	p.Cells = cells
+	// A TUPLE TAKEN APART WHERE IT IS WRITTEN IS ITS BINDINGS (core/place.go)
+	for _, q := range p.Order {
+		p.Defs[q] = tuplesOpened(p.Defs[q], new(int))
+	}
+	for i, t := range terms {
+		terms[i] = tuplesOpened(t, new(int))
+	}
 	// BORROWS (spec/local.md §2.1): the target's declarations, and every
 	// definition whose body is a borrow scope. Whether a body is a unit depends
 	// on its callees', so the definitions' are a least fixpoint: a body starts

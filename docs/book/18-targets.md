@@ -51,8 +51,8 @@ import "strconv"
 
 func HostsMain() int {
     fmt.Println("hello")
-    v3 := (strconv.Itoa(42))
-    fmt.Println(v3)
+    v6 := (strconv.Itoa(42))
+    fmt.Println(v6)
     return 42
 }
 ```
@@ -68,22 +68,7 @@ export function hostsMain() {
 
 The same two lines became `fmt.Println` on Go and `console.log` on JavaScript, and Go got an
 `import "fmt"` at the top. Nothing in the compiler knows the words `fmt` or `console`. They
-come from two small files in the library. Here is Go's:
-
-<!-- part lib/io/go.oro -->
-```go
-provides go io {
-    use io
-    fn print_line(s ∈ String) (String) { host stmt "fmt.Println(${s})" import "fmt" }
-…
-    fn print_int(n ∈ Int) (Int) {
-        ignore(io.print_line(decimal(n)))
-        n
-    }
-}
-```
-
-and JavaScript's:
+come from small files in the library. Here is JavaScript's:
 
 <!-- part lib/io/js.oro -->
 ```go
@@ -98,21 +83,43 @@ provides js io {
 }
 ```
 
-That is all `io` is. Read the first one a piece at a time.
+Read it a piece at a time.
 
-- **`provides go io { … }`**: on the target `go`, the module `io` has these members.
+- **`provides js io { … }`**: on the target `js`, the module `io` has these members.
 - **`fn print_line(s ∈ String) (String)`**: an ordinary header. It takes a string and gives
   one back.
-- **`{ host stmt "fmt.Println(${s})" import "fmt" }`**: where a body would be, there is host
-  text. `${s}` is where the argument goes. `import "fmt"` is what the emitted file must
-  import for that text to mean anything.
+- **`{ host stmt "console.log(${s})" }`**: where a body would be, there is host
+  text. `${s}` is where the argument goes.
 
 A function whose body is `host …` is a **declaration**. It does not say how to print. It
 says: *the host can do this; here is how to ask, and here is what I claim about it.*
 Reduction stops at a declared name, because there is nothing to unfold. That is the precise
 meaning of chapter 2's "until only what the target provides is left".
 
-`print_int` is not a declaration. It is a definition, written over the others: print the
+Go's file declares nothing, because Go's `fmt` is already declared, with the rest of Go's library:
+
+<!-- part lib/io/go.oro -->
+```go
+provides go io {
+    use io
+…
+    use go/fmt
+    // fmt's own calls, declared and checked in targets/go (ADR 0195 item 3)
+    fn print_line(s ∈ String) (String) { fmt.Println(s); s }
+```
+
+So on Go `io.print_line` is an ordinary definition: call `fmt.Println`, and be the string. The text `fmt.Println(…)` is
+written once, in the file that declares it:
+
+<!-- part targets/go/fmt.oro -->
+```go
+    fn Println(a ∈ Array(go.Value)) (Any) variadic ensure a' == a { host stmt "fmt.Println(${a}...)" import "fmt" }
+```
+
+`import "fmt"` is what the emitted file must import for that text to mean anything. A program that never prints never
+imports it.
+
+`print_int` is not a declaration either. It is a definition, written over the others: print the
 integer's `decimal` text, chapter 7's rendering of any integer, and be that integer. `decimal`
 is the target's in turn: on a value its facts keep in the word it is the host's own formatting,
 `strconv.Itoa` and `String`, which is why those appear above, and on a value above the word the
@@ -677,7 +684,7 @@ export fn comma(s ∈ go.bytestring) (Int) {
 
 <!-- gen go docs/book/code/hosts/no-print.oro -->
 ```
-gen: hosts-comma: fn(r) { #_ = { #nl6 = io.print_line(decimal(r)); r }; r == 44 } calls io.print_line, an effect, and its host does not promise the order or the number of its calls (`go/strings`.RunePred is not `ordered`): the effect's history would be the host's, which may differ between releases (Theorem D, ADR 0143). Make the λ pure, or pass it to a host whose declaration is `ordered`
+gen: hosts-comma: fn(r) { #_ = { #nl6 = { s1 = decimal(r); #_ = `go/fmt`.Println(`array`(s1)); s1 }; r }; r == 44 } calls `go/fmt`.Println, an effect, and its host does not promise the order or the number of its calls (`go/strings`.RunePred is not `ordered`): the effect's history would be the host's, which may differ between releases (Theorem D, ADR 0143). Make the λ pure, or pass it to a host whose declaration is `ordered`
 ```
 
 The print is shown as chapter 6 shows a statement, a binding nobody reads, `#_`, and as the

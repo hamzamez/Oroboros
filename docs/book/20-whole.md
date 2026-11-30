@@ -478,16 +478,16 @@ func WholeMain() string {
             fmt.Println("file is too large")
             return "file is too large"
         }
-        var v23 int = 0
-        var v24 int = 0
-        var v25 bool = false
         var v26 int = 0
         var v27 int = 0
-        var v28 int = 0
-        var v29 bool = false
+        var v28 bool = false
+        var v29 int = 0
         var v30 int = 0
-        var v22 string
-        for ; ; v30 = (v30 + 1) {
+        var v31 int = 0
+        var v32 bool = false
+        var v33 int = 0
+        var v25 string
+        for ; ; v33 = (v33 + 1) {
 ```
 
 The first twenty lines of the Go, and every source construct can be found in them.

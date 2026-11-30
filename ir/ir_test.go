@@ -690,7 +690,9 @@ func TestTheFalseSideOfAConjunctionImpliesNoConjunct(t *testing.T) {
 // outlive the call, a closure the language does not have; the fault skips the
 // rule, and the same program must then not be refused for it.
 func TestTheVerifierRefusesAFirstClassCallback(t *testing.T) {
-	const src = "examples/callbacks/caesar.oro"
+	// caesar's shape with nothing printed: a table given to a host's boxes takes its
+	// type in Finalize, and this helper verifies IR_A
+	const src = "ir/testdata/callback.oro"
 	yieldFn := func(p *Program) {
 		f := p.Funcs[0]
 		_, s := find(f, OFn)

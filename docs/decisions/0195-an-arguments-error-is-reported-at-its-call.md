@@ -2,7 +2,8 @@
 
 Date: 2026-11-29
 Status: Accepted (hamza, 2026-11-29: "agree to C", on T3). Amends
-[0154](0154-a-calls-sort-claim-is-decided-at-the-call.md). **Not built.**
+[0154](0154-a-calls-sort-claim-is-decided-at-the-call.md). **Built** 2026-11-30
+([argerror](../../gauntlet/results/argerror-2026-11-30.md)).
 
 ## Context
 

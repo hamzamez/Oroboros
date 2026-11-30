@@ -40,26 +40,26 @@ func GenMain() string {
 	}
 	v30 := (v19.String())
 	fmt.Println(v30)
-	v386 := (big.NewInt(int64(0)))
-	var v388 *big.Int = oroBig0
-	v389 := v386
+	v388 := (big.NewInt(int64(0)))
+	var v390 *big.Int = oroBig0
+	v391 := v388
 	for {
-		v391 := (big.NewInt(int64(0)))
-		v392 := (v388.Cmp(v391) == 0)
-		if v392 {
+		v393 := (big.NewInt(int64(0)))
+		v394 := (v390.Cmp(v393) == 0)
+		if v394 {
 			break
 		}
-		v394 := (big.NewInt(int64(1)))
-		v395 := (new(big.Int).Sub(v388, v394))
-		v396 := (new(big.Int).And(v388, v395))
-		v398 := (big.NewInt(int64(1)))
-		v399 := (v389.Add(v389, v398))
-		v388, v389 = v396, v399
+		v396 := (big.NewInt(int64(1)))
+		v397 := (new(big.Int).Sub(v390, v396))
+		v398 := (new(big.Int).And(v390, v397))
+		v400 := (big.NewInt(int64(1)))
+		v401 := (v391.Add(v391, v400))
+		v390, v391 = v398, v401
 		continue
 	}
-	v400 := (v389.String())
-	fmt.Println(v400)
-	return v400
+	v402 := (v391.String())
+	fmt.Println(v402)
+	return v402
 }
 
 func GenRun(v0 int, v1 bool) *big.Int {

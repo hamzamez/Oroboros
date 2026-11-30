@@ -297,7 +297,7 @@ export fn main() {
 
 <!-- build go docs/book/code/numbers/no-slash.oro -->
 ```
-build: main: in argument 1 of `/`: `*` is N, but Int is required here
+build: main: in argument 1 of io.print_int: in argument 1 of `/`: `*` is N, but Int is required here
 ```
 
 `/` is the integer quotient of chapter 7, the one where `7 / 2` is 3. It has no meaning on

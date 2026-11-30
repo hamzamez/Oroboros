@@ -74,76 +74,76 @@ func GenMain() int {
 		}
 		break
 	}
-	v102 := []byte{10, 21, 31}
-	v105 := []byte{11, 2}
-	v106 := len(v102)
-	v107 := len(v105)
-	v108 := (v106 + v107)
-	v110 := make([]byte, v108)
-	var v109 []byte
-	v114 := v110
-	var v115 int = 0
-	var v116 int = 0
+	v104 := []byte{10, 21, 31}
+	v107 := []byte{11, 2}
+	v108 := len(v104)
+	v109 := len(v107)
+	v110 := (v108 + v109)
+	v112 := make([]byte, v110)
+	var v111 []byte
+	v116 := v112
+	var v117 int = 0
+	var v118 int = 0
 	for {
-		v121 := len(v102)
-		v122 := (v115 < v121)
-		v123 := (v122 && ((v116 < len(v105)) && ((int(v102[v115]) % 10) <= (int(v105[v116]) % 10))))
-		if v123 {
-			v143 := (v115 + v116)
-			v144 := int(v102[v115])
-			v114[v143] = byte(v144)
-			v147 := (v115 + 1)
-			v115 = v147
+		v123 := len(v104)
+		v124 := (v117 < v123)
+		v125 := (v124 && ((v118 < len(v107)) && ((int(v104[v117]) % 10) <= (int(v107[v118]) % 10))))
+		if v125 {
+			v145 := (v117 + v118)
+			v146 := int(v104[v117])
+			v116[v145] = byte(v146)
+			v149 := (v117 + 1)
+			v117 = v149
 			continue
 		}
-		v148 := len(v102)
-		v149 := (v115 < v148)
-		v150 := (v149 && (v116 < len(v105)))
-		if v150 {
-			v158 := (v115 + v116)
-			v159 := int(v105[v116])
-			v114[v158] = byte(v159)
-			v162 := (v116 + 1)
-			v116 = v162
+		v150 := len(v104)
+		v151 := (v117 < v150)
+		v152 := (v151 && (v118 < len(v107)))
+		if v152 {
+			v160 := (v117 + v118)
+			v161 := int(v107[v118])
+			v116[v160] = byte(v161)
+			v164 := (v118 + 1)
+			v118 = v164
 			continue
 		}
-		v163 := len(v102)
-		v164 := (v115 < v163)
-		if v164 {
-			v167 := (v115 + v116)
-			v168 := int(v102[v115])
-			v114[v167] = byte(v168)
-			v171 := (v115 + 1)
-			v115 = v171
+		v165 := len(v104)
+		v166 := (v117 < v165)
+		if v166 {
+			v169 := (v117 + v118)
+			v170 := int(v104[v117])
+			v116[v169] = byte(v170)
+			v173 := (v117 + 1)
+			v117 = v173
 			continue
 		}
-		v174 := len(v105)
-		v175 := (v116 < v174)
-		if v175 {
-			v178 := (v115 + v116)
-			v179 := int(v105[v116])
-			v114[v178] = byte(v179)
-			v182 := (v116 + 1)
-			v116 = v182
+		v176 := len(v107)
+		v177 := (v118 < v176)
+		if v177 {
+			v180 := (v117 + v118)
+			v181 := int(v107[v118])
+			v116[v180] = byte(v181)
+			v184 := (v118 + 1)
+			v118 = v184
 			continue
 		}
 		break
 	}
-	v109 = v114
-	var v187 int = 0
-	var v186 int
-	for ; ; v187 = (v187 + 1) {
-		v188 := len(v109)
-		v189 := (v187 < v188)
-		if v189 {
-			v192 := int(v109[v187])
-			v193 := (strconv.Itoa(v192))
-			fmt.Println(v193)
+	v111 = v116
+	var v189 int = 0
+	var v188 int
+	for ; ; v189 = (v189 + 1) {
+		v190 := len(v111)
+		v191 := (v189 < v190)
+		if v191 {
+			v194 := int(v111[v189])
+			v195 := (strconv.Itoa(v194))
+			fmt.Println(v195)
 			continue
 		}
-		v186 = 0
+		v188 = 0
 		break
 	}
-	return v186
+	return v188
 }
 

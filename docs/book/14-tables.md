@@ -1190,21 +1190,21 @@ export fn main() {
 func TablesMain() int {
     v1 := (strconv.Itoa(49))
     fmt.Println(v1)
-    var v7 int = 0
-    var v8 int = 0
-    for ; ; v7 = (v7 + 1) {
-        v10 := (v7 < 10)
-        if v10 {
-            v14 := (v7 * v7)
-            v15 := (v8 + v14)
-            v8 = v15
+    var v9 int = 0
+    var v10 int = 0
+    for ; ; v9 = (v9 + 1) {
+        v12 := (v9 < 10)
+        if v12 {
+            v16 := (v9 * v9)
+            v17 := (v10 + v16)
+            v10 = v17
             continue
         }
         break
     }
-    v17 := (strconv.Itoa(v8))
-    fmt.Println(v17)
-    return v8
+    v19 := (strconv.Itoa(v10))
+    fmt.Println(v19)
+    return v10
 }
 ```
 

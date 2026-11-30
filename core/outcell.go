@@ -260,6 +260,23 @@ func isOut(t *Term) bool {
 	return t.Kind == KApp && len(t.Kids) == 2 && t.Kids[0].Kind == KName && t.Kids[0].Name == OutName
 }
 
+// PlantOneResultUnbound gives a call's one result to a λ of its components as it is: `case
+// json.Unmarshal(data, n) { … }`, a sum taken apart where it is made, is refused
+// (TestACallsResultIsTakenApartWhereItIsMade).
+var PlantOneResultUnbound bool
+
+// apartOf is k as the λ a call of outs cells and arity results is applied to, where the one
+// result is a product or a sum that k takes apart: λ(x̄, r). r (λȳ. k x̄ ȳ), the call's result
+// bound and then eliminated, which is what binding it to a name and taking that apart says.
+func (c *cellTr) apartOf(k *Term, outs, arity int) *Term {
+	if arity != 1 || len(k.Params) <= outs+1 || PlantOneResultUnbound {
+		return k
+	}
+	r := c.fresh()
+	names := append(append([]string(nil), k.Params[:outs]...), r)
+	return Fn(names, App(Name(r), Fn(k.Params[outs:], k.Body())))
+}
+
 // translateCall is S⟦·⟧ of a call of a declaration with cell parameters, with
 // k its continuation when it is eliminated, nil when it stands as a value.
 func (c *cellTr) translateCall(call *Term, d CellDecl, k *Term, inLoop bool, carried []string) (*Term, error) {
@@ -313,6 +330,7 @@ func (c *cellTr) translateCall(call *Term, d CellDecl, k *Term, inLoop bool, car
 	var outParams, resParams []string
 	var body *Term
 	if k != nil {
+		k = c.apartOf(k, len(outAt), d.Arity)
 		if len(k.Params) != len(outAt)+d.Arity {
 			return nil, fmt.Errorf("%s gives %d cell value(s) and then its declared result's %d "+
 				"component(s), and the λ it is applied to takes %d (spec/local.md §6)",

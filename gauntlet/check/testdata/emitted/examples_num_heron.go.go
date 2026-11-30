@@ -100,10 +100,10 @@ func GenMain() int {
 		}
 		v117 := (strconv.Itoa(v12))
 		fmt.Println(v117)
-		v119 := (strconv.Itoa(v13))
-		fmt.Println(v119)
-		v121 := (strconv.Itoa(v14))
-		fmt.Println(v121)
+		v120 := (strconv.Itoa(v13))
+		fmt.Println(v120)
+		v123 := (strconv.Itoa(v14))
+		fmt.Println(v123)
 		break
 	}
 	return v14

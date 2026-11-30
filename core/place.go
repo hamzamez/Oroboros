@@ -241,6 +241,67 @@ func unitExits(t *Term, borrows map[string]BorrowDecl) bool {
 }
 
 // isUnit is the unit's term, the empty tuple (fn (#k) (#k)).
+// PlantTupleRedexKept leaves a tuple taken apart where it is written as the application it
+// is: `(x, y) = (b[i], b[j])` with a store into b after it is then refused as a function
+// that mentions b (TestATupleIsTakenApartWhereItIsWritten).
+var PlantTupleRedexKept bool
+
+// tuplesOpened is t with each tuple applied to the λ that takes it apart as the bindings it
+// is, (λk. k v₁ … vₘ)(λx̄. B) ⟶ let x₁ = v₁ in … let xₘ = vₘ in B: β twice and the order the
+// components are written in, before the state translation, which would take the tuple for a
+// function of the places its components read.
+func tuplesOpened(t *Term, n *int) *Term {
+	if t == nil || len(t.Kids) == 0 || PlantTupleRedexKept {
+		return t
+	}
+	if t.Kind == KFn {
+		b := tuplesOpened(t.Closed(), n)
+		if b == t.Closed() {
+			return t
+		}
+		return FnClosed(t.Params, b)
+	}
+	if t.Kind == KApp && len(t.Kids) == 2 {
+		tup, k := t.Kids[0], t.Kids[1]
+		if tup.Kind == KFn && len(tup.Params) == 1 && IsTupleBinder(tup.Params[0]) && k.Kind == KFn {
+			*n++
+			bind := fmt.Sprintf("#tk%d", *n)
+			b := tup.OpenWith([]*Term{Name(bind)})
+			if b.Kind == KApp && len(b.Kids) == len(k.Params)+1 && len(k.Params) > 1 &&
+				b.Kids[0].Kind == KName && b.Kids[0].Name == bind {
+				names, vars := make([]string, len(k.Params)), make([]*Term, len(k.Params))
+				for i := range names {
+					*n++
+					names[i] = fmt.Sprintf("#tk%d", *n)
+					vars[i] = Name(names[i])
+				}
+				out := k.OpenWith(vars)
+				for i := len(names) - 1; i >= 0; i-- {
+					f := Fn([]string{names[i]}, out)
+					f.Params = []string{k.Params[i]}
+					out = App(f, b.Kids[i+1])
+				}
+				return tuplesOpened(out, n)
+			}
+		}
+	}
+	kids := make([]*Term, len(t.Kids))
+	changed := false
+	for i, x := range t.Kids {
+		kids[i] = tuplesOpened(x, n)
+		changed = changed || kids[i] != x
+	}
+	if !changed {
+		return t
+	}
+	c := *t
+	c.Kids = kids
+	return &c
+}
+
+// IsUnit reports the unit, λk. k.
+func IsUnit(t *Term) bool { return isUnit(t) }
+
 func isUnit(t *Term) bool {
 	if t.Kind != KFn || len(t.Params) != 1 || !IsTupleBinder(t.Params[0]) {
 		return false
@@ -408,6 +469,7 @@ func (c *cellTr) translateBorrow(call *Term, d BorrowDecl, k *Term, inLoop bool,
 	var body *Term
 	var outParams, resParams []string
 	if k != nil {
+		k = c.apartOf(k, len(outAt), d.Results)
 		if len(k.Params) != len(outAt)+d.Results {
 			return nil, fmt.Errorf("%s hands back its buffer, and its result has %d component(s); the λ it "+
 				"is applied to takes %d (spec/local.md §2.1)", ShowTerm(call), len(outAt)+d.Results, len(k.Params))

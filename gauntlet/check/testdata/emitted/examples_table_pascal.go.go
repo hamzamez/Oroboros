@@ -44,94 +44,94 @@ func GenMain() string {
 	v35 := v1[100]
 	v36 := (v35.String())
 	fmt.Println(v36)
-	v40 := make([]*big.Int, 101)
-	z40 := new(big.Int)
-	for i40 := range v40 {
-		v40[i40] = z40
+	v42 := make([]*big.Int, 101)
+	z42 := new(big.Int)
+	for i42 := range v42 {
+		v42[i42] = z42
 	}
-	var v39 []*big.Int
-	v43 := (big.NewInt(int64(1)))
-	v40[0] = v43
-	v47 := v40
-	var v48 int = 1
-	for ; ; v48 = (v48 + 1) {
-		v50 := (v48 > 100)
-		if v50 {
+	var v41 []*big.Int
+	v45 := (big.NewInt(int64(1)))
+	v42[0] = v45
+	v49 := v42
+	var v50 int = 1
+	for ; ; v50 = (v50 + 1) {
+		v52 := (v50 > 100)
+		if v52 {
 			break
 		}
-		v55 := v47
-		var v56 int = v48
+		v57 := v49
+		var v58 int = v50
 		for {
-			v58 := (v56 < 1)
-			if v58 {
+			v60 := (v58 < 1)
+			if v60 {
 				break
 			}
-			v62 := v55[v56]
-			v64 := (v56 - 1)
-			v65 := v55[v64]
-			v66 := (new(big.Int).Add(v62, v65))
-			v55[v56] = v66
-			v69 := (v56 - 1)
-			v56 = v69
+			v64 := v57[v58]
+			v66 := (v58 - 1)
+			v67 := v57[v66]
+			v68 := (new(big.Int).Add(v64, v67))
+			v57[v58] = v68
+			v71 := (v58 - 1)
+			v58 = v71
 			continue
 		}
-		v47 = v55
+		v49 = v57
 		continue
 	}
-	v39 = v47
-	v74 := (big.NewInt(int64(0)))
-	var v76 int = 0
-	v77 := v74
-	for ; ; v76 = (v76 + 1) {
-		v78 := len(v39)
-		v79 := (v76 >= v78)
-		if v79 {
+	v41 = v49
+	v76 := (big.NewInt(int64(0)))
+	var v78 int = 0
+	v79 := v76
+	for ; ; v78 = (v78 + 1) {
+		v80 := len(v41)
+		v81 := (v78 >= v80)
+		if v81 {
 			break
 		}
-		v86 := v39[v76]
-		v87 := (v77.Add(v77, v86))
-		v77 = v87
+		v88 := v41[v78]
+		v89 := (v79.Add(v79, v88))
+		v79 = v89
 		continue
 	}
-	v88 := (v77.String())
-	fmt.Println(v88)
-	v92 := make([]*big.Int, 201)
-	z92 := new(big.Int)
-	for i92 := range v92 {
-		v92[i92] = z92
+	v90 := (v79.String())
+	fmt.Println(v90)
+	v96 := make([]*big.Int, 201)
+	z96 := new(big.Int)
+	for i96 := range v96 {
+		v96[i96] = z96
 	}
-	var v91 *big.Int
-	v95 := (big.NewInt(int64(1)))
-	v92[0] = v95
-	v100 := v92
-	var v101 int = 1
-	for ; ; v101 = (v101 + 1) {
-		v103 := (v101 > 200)
-		if v103 {
+	var v95 *big.Int
+	v99 := (big.NewInt(int64(1)))
+	v96[0] = v99
+	v104 := v96
+	var v105 int = 1
+	for ; ; v105 = (v105 + 1) {
+		v107 := (v105 > 200)
+		if v107 {
 			break
 		}
-		v109 := v100
-		var v110 int = v101
-		for ; ; v110 = (v110 + 1) {
-			v113 := (v110 > 200)
-			v114 := (v113 || (v110 < v101))
-			if v114 {
+		v113 := v104
+		var v114 int = v105
+		for ; ; v114 = (v114 + 1) {
+			v117 := (v114 > 200)
+			v118 := (v117 || (v114 < v105))
+			if v118 {
 				break
 			}
-			v123 := v109[v110]
-			v124 := (v110 - v101)
-			v125 := v109[v124]
-			v126 := (new(big.Int).Add(v123, v125))
-			v109[v110] = v126
+			v127 := v113[v114]
+			v128 := (v114 - v105)
+			v129 := v113[v128]
+			v130 := (new(big.Int).Add(v127, v129))
+			v113[v114] = v130
 			continue
 		}
-		v100 = v109
+		v104 = v113
 		continue
 	}
-	v133 := v100[200]
-	v91 = v133
-	v134 := (v91.String())
-	fmt.Println(v134)
-	return v134
+	v137 := v104[200]
+	v95 = v137
+	v138 := (v95.String())
+	fmt.Println(v138)
+	return v138
 }
 

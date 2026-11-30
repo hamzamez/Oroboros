@@ -6083,3 +6083,41 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `gauntlet/differential/cases/segment-lent.oro go`
 - new source — `gauntlet/differential/cases/segment-lent.oro java`
 - new source — `gauntlet/differential/cases/segment-lent.oro windows`
+
+## 2026-11-30 — on 42114751, with uncommitted changes
+
+**Reason:** argerror (ADR 0195): an argument's error at its call, io's print cells fmt's declared calls: 28 Go texts by value numbers, caesar's one line moved by a pure call; three refused forms built
+
+1007 runs: 688 emitted, 319 refused; 14881 of 14933 integer operations bounded, 2051 of 2363 loops proven. compiler pass, differential pass, tooling pass.
+
+29 change(s):
+
+- emitted text changed — `examples/big/popcount.oro go`
+- emitted text changed — `examples/big/stein.oro go`
+- emitted text changed — `examples/callbacks/caesar.oro go`
+- emitted text changed — `examples/callbacks/csort.oro go`
+- emitted text changed — `examples/callbacks/horner.oro go`
+- emitted text changed — `examples/callbacks/prefix.oro go`
+- emitted text changed — `examples/case/calendar.oro go`
+- emitted text changed — `examples/hash/crc32.oro go`
+- emitted text changed — `examples/hash/fnv.oro go`
+- emitted text changed — `examples/io/cmp.oro go`
+- emitted text changed — `examples/io/count.oro go`
+- emitted text changed — `examples/io/freq.oro go`
+- emitted text changed — `examples/io/jsonfmt.oro go`
+- emitted text changed — `examples/io/roundtrip.oro go`
+- emitted text changed — `examples/io/wc.oro go`
+- emitted text changed — `examples/logic/bsearch.oro go`
+- emitted text changed — `examples/logic/leap.oro go`
+- emitted text changed — `examples/logic/merge.oro go`
+- emitted text changed — `examples/logic/midpoint.oro go`
+- emitted text changed — `examples/logic/sorted.oro go`
+- emitted text changed — `examples/map/collatz.oro go`
+- emitted text changed — `examples/map/twosum.oro go`
+- emitted text changed — `examples/map/words.oro go`
+- emitted text changed — `examples/num/heron.oro go`
+- emitted text changed — `examples/num/ledger.oro go`
+- emitted text changed — `examples/pe/pe.oro go`
+- emitted text changed — `examples/table/magic.oro go`
+- emitted text changed — `examples/table/pascal.oro go`
+- emitted text changed — `examples/table/shoelace.oro go`

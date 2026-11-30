@@ -386,6 +386,10 @@ func isScopeTerm(tg *Target, t *core.Term) bool {
 	return ok && (p.Kind == "table-build" || p.Kind == "map-build")
 }
 
+// PlantUnitIsAClosure reads a scope's unit as a function: a block with a buffer that ends in
+// a loop giving nothing is then refused (TestABlockWithABufferEndsInALoop).
+var PlantUnitIsAClosure bool
+
 // badTail finds a scope tail that is a function term, alone or as a tuple's
 // component: R1's case (tables.md §2.5). Tails are walked through the forms
 // projectTail walks, and a loop's through its exits.
@@ -399,6 +403,10 @@ func badTail(tg *Target, t *core.Term) *core.Term {
 				return c
 			}
 		}
+		return nil
+	}
+	// THE UNIT, λk. k, is the product of no factors and holds nothing
+	if core.IsUnit(t) && !PlantUnitIsAClosure {
 		return nil
 	}
 	if t.Kind == core.KFn {

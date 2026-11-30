@@ -20,14 +20,16 @@
 // call, and neither is lowered further than the host provides.
 provides go io {
     use io
-    fn print_line(s ∈ String) (String) { host stmt "fmt.Println(${s})" import "fmt" }
+    use go/fmt
+    // fmt's own calls, declared and checked in targets/go (ADR 0195 item 3)
+    fn print_line(s ∈ String) (String) { fmt.Println(s); s }
     // ---- and the same without the newline
     //
     // A program that BUILDS its whole output as text — jsonfmt and freq both do —
     // supplies its own line breaks, so a `print-line` here would add one the
     // program did not write. Two names rather than a flag, because a flag would
     // be a value at run time where this is a choice at the call site.
-    fn print(s ∈ String) (String) { host stmt "fmt.Print(${s})" import "fmt" }
+    fn print(s ∈ String) (String) { fmt.Print(s); s }
 
     // PRINT_INT IS OVER ℤ (integers-boundary §3): its line is the integer's
     // decimal numeral, one function, realized by the value's representation:

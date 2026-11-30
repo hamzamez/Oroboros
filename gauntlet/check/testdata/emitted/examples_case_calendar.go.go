@@ -99,8 +99,8 @@ func GenMain() string {
 	}
 	v131 := (strconv.Itoa(v6))
 	fmt.Println(v131)
-	v133 := (strconv.Itoa(v7))
-	fmt.Println(v133)
+	v135 := (strconv.Itoa(v7))
+	fmt.Println(v135)
 	fmt.Println("Monday")
 	fmt.Println("Friday")
 	return "Friday"

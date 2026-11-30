@@ -93,66 +93,66 @@ func GenMain() int {
 	v91 := (v89 + 1)
 	v92 := (strconv.Itoa(v91))
 	fmt.Println(v92)
-	var v97 int = 1
-	var v98 int = 0
-	for ; ; v97 = (v97 + 1) {
-		v100 := (v97 <= 9)
-		if v100 {
-			var v107 int = 0
-			var v108 int = 0
-			for ; ; v107 = (v107 + 1) {
-				v110 := (v107 < 9)
-				if v110 {
-					v115 := (v107 / 3)
-					v117 := (v115 == 0)
-					var v118 int
-					if v117 {
-						v123 := []byte{4, 9, 2}
-						v125 := (v107 % 3)
-						v126 := int(v123[v125])
-						v118 = v126
+	var v99 int = 1
+	var v100 int = 0
+	for ; ; v99 = (v99 + 1) {
+		v102 := (v99 <= 9)
+		if v102 {
+			var v109 int = 0
+			var v110 int = 0
+			for ; ; v109 = (v109 + 1) {
+				v112 := (v109 < 9)
+				if v112 {
+					v117 := (v109 / 3)
+					v119 := (v117 == 0)
+					var v120 int
+					if v119 {
+						v125 := []byte{4, 9, 2}
+						v127 := (v109 % 3)
+						v128 := int(v125[v127])
+						v120 = v128
 					} else {
-						v129 := (v115 == 1)
-						if v129 {
-							v134 := []byte{3, 5, 7}
-							v136 := (v107 % 3)
-							v137 := int(v134[v136])
-							v118 = v137
+						v131 := (v117 == 1)
+						if v131 {
+							v136 := []byte{3, 5, 7}
+							v138 := (v109 % 3)
+							v139 := int(v136[v138])
+							v120 = v139
 						} else {
-							v142 := []byte{8, 1, 6}
-							v144 := (v107 % 3)
-							v145 := int(v142[v144])
-							v118 = v145
+							v144 := []byte{8, 1, 6}
+							v146 := (v109 % 3)
+							v147 := int(v144[v146])
+							v120 = v147
 						}
 					}
-					v146 := (v118 == v97)
-					var v147 int
-					if v146 {
-						v150 := (v108 + 1)
-						v147 = v150
+					v148 := (v120 == v99)
+					var v149 int
+					if v148 {
+						v152 := (v110 + 1)
+						v149 = v152
 					} else {
-						v147 = v108
+						v149 = v110
 					}
-					v108 = v147
+					v110 = v149
 					continue
 				}
 				break
 			}
-			v154 := (v108 == 1)
-			var v155 int
-			if v154 {
-				v157 := (v98 + 1)
-				v155 = v157
+			v156 := (v110 == 1)
+			var v157 int
+			if v156 {
+				v159 := (v100 + 1)
+				v157 = v159
 			} else {
-				v155 = v98
+				v157 = v100
 			}
-			v98 = v155
+			v100 = v157
 			continue
 		}
 		break
 	}
-	v159 := (strconv.Itoa(v98))
-	fmt.Println(v159)
-	return v98
+	v161 := (strconv.Itoa(v100))
+	fmt.Println(v161)
+	return v100
 }
 

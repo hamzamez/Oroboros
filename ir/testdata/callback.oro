@@ -1,0 +1,7 @@
+// A host's callback parameter given a λ (ADR 0143), and nothing else.
+use go
+use go/strings
+
+export fn shift(s ∈ go.bytestring) (go.bytestring) {
+    strings.Map(fn(r) { if r == 97 { 98 } else { r } }, s)
+}

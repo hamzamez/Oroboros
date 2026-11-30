@@ -181,8 +181,8 @@ func GenMain() int {
 	}
 	v231 := (strconv.Itoa(v227))
 	fmt.Println(v231)
-	v233 := (strconv.Itoa(v12))
-	fmt.Println(v233)
+	v235 := (strconv.Itoa(v12))
+	fmt.Println(v235)
 	v1 = v12
 	return v1
 }

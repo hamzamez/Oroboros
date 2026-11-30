@@ -749,21 +749,23 @@ program would quietly get the portable fallback, and no host's own implementatio
 reachable. Everything would still compile and run, and the language would never do the one thing
 it exists to do.
 
-The portable libraries are built this way. `io`, from chapter 1, is a module with no definitions
-at all, only what each target provides for it, written beside the library and not in the target:
+The portable libraries are built this way. `io`, from chapter 1, is a module with no definitions of
+its own, only what each target provides for it, written beside the library and not in the target:
 
 <!-- part lib/io/go.oro -->
 ```go
 provides go io {
     use io
-    fn print_line(s ∈ String) (String) { host stmt "fmt.Println(${s})" import "fmt" }
+…
+    fn print_line(s ∈ String) (String) { fmt.Println(s); s }
 ```
 
 `provides go io { … }` says: *on the target `go`, the module `io` has these.* There is one such
 file for each target `io` supports, and a program that says `io.print_line` gets Go's
 `fmt.Println` on one and `console.log` on another, having named neither. A name provided this
-way may also be a definition over the others, which is what `use io` inside the block is for:
-`io.print_int` is defined there as `io.print_line` of the integer's text.
+way may be a definition, as Go's `print_line` is, over Go's own `fmt`, and it may be one over the
+others, which is what `use io` inside the block is for: `io.print_int` is defined there as
+`io.print_line` of the integer's text.
 
 ---
 

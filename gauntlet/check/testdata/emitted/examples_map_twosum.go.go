@@ -49,44 +49,44 @@ func GenMain() int {
 	v8, v9 = v19, v20
 	v56 := (strconv.Itoa(v8))
 	fmt.Println(v56)
-	v58 := (strconv.Itoa(v9))
-	fmt.Println(v58)
-	var v63 int = 3
-	var v64 int = 0
-	for ; ; v63 = (v63 + 1) {
-		v66 := (v63 <= 17)
-		if v66 {
-			v71 := make(map[int]int, 16)
-			var v69 int
-			var v70 int
-			v79 := v71
-			var v80 int = -1
-			var v81 int = -1
-			var v82 int = 0
-			for ; ; v82 = (v82 + 1) {
-				v83 := len(v6)
-				v84 := (v82 < v83)
-				if v84 {
-					v88 := (v82 < 16)
-					if v88 {
-						v91 := (v80 < 0)
-						if v91 {
-							v93 := int(v6[v82])
-							v94 := (v63 - v93)
-							v96, ok95 := v79[v94]
-							v95 := 1
-							if ok95 {
-								v95 = 0
+	v60 := (strconv.Itoa(v9))
+	fmt.Println(v60)
+	var v67 int = 3
+	var v68 int = 0
+	for ; ; v67 = (v67 + 1) {
+		v70 := (v67 <= 17)
+		if v70 {
+			v75 := make(map[int]int, 16)
+			var v73 int
+			var v74 int
+			v83 := v75
+			var v84 int = -1
+			var v85 int = -1
+			var v86 int = 0
+			for ; ; v86 = (v86 + 1) {
+				v87 := len(v6)
+				v88 := (v86 < v87)
+				if v88 {
+					v92 := (v86 < 16)
+					if v92 {
+						v95 := (v84 < 0)
+						if v95 {
+							v97 := int(v6[v86])
+							v98 := (v67 - v97)
+							v100, ok99 := v83[v98]
+							v99 := 1
+							if ok99 {
+								v99 = 0
 							}
-							v98 := (v95 == 0)
-							if v98 {
-								v100 := int(v6[v82])
-								v79[v100] = v82
-								v80, v81 = v96, v82
+							v102 := (v99 == 0)
+							if v102 {
+								v104 := int(v6[v86])
+								v83[v104] = v86
+								v84, v85 = v100, v86
 								continue
 							}
-							v105 := int(v6[v82])
-							v79[v105] = v82
+							v109 := int(v6[v86])
+							v83[v109] = v86
 							continue
 						}
 						break
@@ -95,72 +95,72 @@ func GenMain() int {
 				}
 				break
 			}
-			v69, v70 = v80, v81
-			var v119 int = 0
-			var v117 int
-			var v118 int
-			for ; ; v119 = (v119 + 1) {
-				v121 := len(v6)
-				v122 := (v119 < v121)
-				var v123 bool
-				if v122 {
-					v127 := (v119 < 16)
-					if v127 {
-						var v131 int = 0
-						for ; ; v131 = (v131 + 1) {
-							v132 := (v131 < v119)
-							v133 := (v132 && ((v131 < len(v6)) && (!((int(v6[v131]) + int(v6[v119])) == v63))))
-							if v133 {
+			v73, v74 = v84, v85
+			var v123 int = 0
+			var v121 int
+			var v122 int
+			for ; ; v123 = (v123 + 1) {
+				v125 := len(v6)
+				v126 := (v123 < v125)
+				var v127 bool
+				if v126 {
+					v131 := (v123 < 16)
+					if v131 {
+						var v135 int = 0
+						for ; ; v135 = (v135 + 1) {
+							v136 := (v135 < v123)
+							v137 := (v136 && ((v135 < len(v6)) && (!((int(v6[v135]) + int(v6[v123])) == v67))))
+							if v137 {
 								continue
 							}
 							break
 						}
-						v158 := (v131 < v119)
-						v123 = v158
+						v162 := (v135 < v123)
+						v127 = v162
 					} else {
-						v123 = false
+						v127 = false
 					}
 				} else {
-					v123 = false
+					v127 = false
 				}
-				if v123 {
-					var v167 int = 0
-					for ; ; v167 = (v167 + 1) {
-						v168 := (v167 < v119)
-						v169 := (v168 && ((v167 < len(v6)) && (!((int(v6[v167]) + int(v6[v119])) == v63))))
-						if v169 {
+				if v127 {
+					var v171 int = 0
+					for ; ; v171 = (v171 + 1) {
+						v172 := (v171 < v123)
+						v173 := (v172 && ((v171 < len(v6)) && (!((int(v6[v171]) + int(v6[v123])) == v67))))
+						if v173 {
 							continue
 						}
 						break
 					}
-					v117, v118 = v167, v119
+					v121, v122 = v171, v123
 					break
 				}
-				v195 := len(v6)
-				v196 := (v119 < v195)
-				v197 := (v196 && (v119 < 16))
-				if v197 {
+				v199 := len(v6)
+				v200 := (v123 < v199)
+				v201 := (v200 && (v123 < 16))
+				if v201 {
 					continue
 				}
-				v117, v118 = -1, -1
+				v121, v122 = -1, -1
 				break
 			}
-			v213 := (v69 == v117)
-			v214 := (v213 && ((v70 == v118) && (v64 < 100)))
-			var v228 int
-			if v214 {
-				v235 := (v64 + 1)
-				v228 = v235
+			v217 := (v73 == v121)
+			v218 := (v217 && ((v74 == v122) && (v68 < 100)))
+			var v232 int
+			if v218 {
+				v239 := (v68 + 1)
+				v232 = v239
 			} else {
-				v228 = v64
+				v232 = v68
 			}
-			v64 = v228
+			v68 = v232
 			continue
 		}
-		v237 := (strconv.Itoa(v64))
-		fmt.Println(v237)
+		v241 := (strconv.Itoa(v68))
+		fmt.Println(v241)
 		break
 	}
-	return v64
+	return v68
 }
 

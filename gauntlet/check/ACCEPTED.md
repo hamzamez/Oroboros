@@ -6180,3 +6180,27 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 
 - compiler output changed — `examples/native/find-win.oro go`
 - emitted text changed — `examples/native/find-win.oro windows`
+
+## 2026-11-30 — on 34fb550b, with uncommitted changes
+
+**Reason:** unitjoin: a statement's conditional is bound once, not copied into its arms; an empty else is not printed (no program refused)
+
+1027 runs: 698 emitted, 329 refused; 15219 of 15271 integer operations bounded, 2120 of 2432 loops proven. compiler pass, differential pass, tooling pass.
+
+15 change(s):
+
+- emitted text changed — `examples/browser/counter.oro browser`
+- emitted text changed — `examples/errors/ignore.oro windows`
+- emitted text changed — `examples/io/cmp.oro windows`
+- emitted text changed — `examples/io/freq.oro windows`
+- emitted text changed — `examples/io/jsonfmt.oro windows`
+- emitted text changed — `examples/io/roundtrip.oro windows`
+- emitted text changed — `examples/logic/windowtext.oro windows`
+- emitted text changed — `examples/native/find-win.oro windows`
+- compiler output changed — `examples/native/find-win.oro windows`
+- emitted text changed — `examples/native/tail-win.oro windows`
+- compiler output changed — `examples/native/tail-win.oro windows`
+- emitted text changed — `examples/os/du.oro go`
+- emitted text changed — `examples/os/ls.oro go`
+- emitted text changed — `examples/os/wc-nested.oro go`
+- emitted text changed — `examples/os/wc.oro go`

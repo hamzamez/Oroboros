@@ -73,6 +73,9 @@ type loopCtx struct {
 }
 
 func (p *printer) line(format string, args ...any) {
+	if format == "}" {
+		plan.DropEmptyElse(&p.b, p.ind)
+	}
 	p.b.WriteString(strings.Repeat("\t", p.ind))
 	fmt.Fprintf(&p.b, format, args...)
 	p.b.WriteString("\n")

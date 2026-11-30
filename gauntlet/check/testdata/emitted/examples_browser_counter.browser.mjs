@@ -11,55 +11,41 @@ export function genMain() {
 			const v10 = (main_slot1_0);
 			if ((v10 < 1000)) {
 				main_slot1_0 = (v10 + 1);
-				const v17 = (main_slot1_0);
-				const v19 = (document.getElementById("count"));
-				if ((v19 === null)) {
-					return;
-				}
-				v19.textContent = (String(v17));
+			}
+			const v21 = (main_slot1_0);
+			const v23 = (document.getElementById("count"));
+			if ((v23 === null)) {
 				return;
 			}
-			const v26 = (main_slot1_0);
-			const v28 = (document.getElementById("count"));
-			if ((v28 === null)) {
-				return;
-			}
-			v28.textContent = (String(v26));
+			v23.textContent = (String(v21));
 			return;
 		};
 		v3.addEventListener("click", v8);
 	}
-	const v37 = (document.getElementById("down"));
-	if ((v37 === null)) {
+	const v32 = (document.getElementById("down"));
+	if ((v32 === null)) {
 	} else {
-		const v42 = (v43) => {
-			const v44 = (main_slot1_0);
-			if ((v44 > 0)) {
-				main_slot1_0 = (v44 - 1);
-				const v51 = (main_slot1_0);
-				const v53 = (document.getElementById("count"));
-				if ((v53 === null)) {
-					return;
-				}
-				v53.textContent = (String(v51));
+		const v37 = (v38) => {
+			const v39 = (main_slot1_0);
+			if ((v39 > 0)) {
+				main_slot1_0 = (v39 - 1);
+			}
+			const v50 = (main_slot1_0);
+			const v52 = (document.getElementById("count"));
+			if ((v52 === null)) {
 				return;
 			}
-			const v60 = (main_slot1_0);
-			const v62 = (document.getElementById("count"));
-			if ((v62 === null)) {
-				return;
-			}
-			v62.textContent = (String(v60));
+			v52.textContent = (String(v50));
 			return;
 		};
-		v37.addEventListener("click", v42);
+		v32.addEventListener("click", v37);
 	}
-	const v70 = (main_slot1_0);
-	const v72 = (document.getElementById("count"));
-	if ((v72 === null)) {
+	const v60 = (main_slot1_0);
+	const v62 = (document.getElementById("count"));
+	if ((v62 === null)) {
 		return 0;
 	}
-	v72.textContent = (String(v70));
+	v62.textContent = (String(v60));
 	return 0;
 }
 

@@ -209,7 +209,6 @@ func GenMain() int {
 	v224 := (0 < v16)
 	if v224 {
 		fmt.Println(v16, "directories could not be read")
-	} else {
 	}
 	v234 := (0 < v17)
 	if v234 {

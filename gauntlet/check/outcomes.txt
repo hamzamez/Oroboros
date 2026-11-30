@@ -139,7 +139,7 @@
 == examples/browser/counter.oro go refused
    gen: examples/browser/counter.oro: in show: `browser/document`.getElementById is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/document` matched no file on the search path and this target provides no module browser/document either, so every name from it is unbound. Check the path.
-== examples/browser/counter.oro browser emitted 16be8882e87a0dc5d02884a36514c452a0f808b8c3dd4e3a0115db1eab592477
+== examples/browser/counter.oro browser emitted ea43d9a97dbaa4c29f18f937875dcd265f3148346766eb5079b1df22b5b8f29e
    note: gen-main: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/browser/counter.oro java refused
    gen: examples/browser/counter.oro: in show: `browser/document`.getElementById is not bound — it is not a parameter, not a definition, and not a primitive on this target
@@ -340,7 +340,7 @@
    gen: examples/errors/ignore.oro: in os.Args: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == examples/errors/ignore.oro java emitted 4d2a4e9db2c14414fed22f576e9093afe8534cef5a610df4be299b813af8354f
-== examples/errors/ignore.oro windows emitted 85c10164e83128d0a0cd2d9b545eb3eba129a4eff85f8192024333cff2bf3924
+== examples/errors/ignore.oro windows emitted 4e7884fb5694d90b16fa6bc287883605a40b2ce734b641497657208f3032e50c
    note: gen-save: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: 1 definition(s) kept as functions, 0 inlined by their contracts
    note: os/host.writeall (kept): 3 of 3 integer operations bounded; 0 of 1 loop(s) proven terminating
@@ -523,7 +523,7 @@
    gen: examples/io/cmp.oro: in compare: io.print is not bound — it is not a parameter, not a definition, and not a primitive on this target
 == examples/io/cmp.oro java emitted 46d36395212eb19dac5c96f74442d1b10fcfdcf0538793689c1f2b130b006e7e
    note: gen-main: 7 of 7 integer operations bounded; 4 of 4 loop(s) proven terminating
-== examples/io/cmp.oro windows emitted dcb7d421fde4f5af96b04f0b953e624faf5b8e4690b7d7dadc4872a393745293
+== examples/io/cmp.oro windows emitted 32a2a6c8f7ff1cdb707a72124cf4cc38731c2126240e947e685fe5b8eb3c6957
    note: os/host.argv is inlined: os/host.argv: 14 of 34 integer operation(s) cannot be proven to stay inside the word of target windows, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
    note: gen-main: 7 of 7 integer operations bounded; 4 of 4 loop(s) proven terminating
    note: 8 definition(s) kept as functions, 1 inlined by their contracts
@@ -568,7 +568,7 @@
    note: gen-main: 67 product access(es) flattened
    note: gen-main: 230 of 230 integer operations bounded; 25 of 29 loop(s) proven terminating
    note: gen-main: 2 division(s) became a shift or a mask
-== examples/io/freq.oro windows emitted b99797be7aacb08c3e04bc0f2828571b238b0262087034286c75355fa7f8b906
+== examples/io/freq.oro windows emitted dac95f7d3e5d1a0d02fd5585d1a8ce86bc5c73c723f7ae0a7350e2607bc092a1
    note: sort.merge is inlined: sort.merge: #vb[i + (j - mid)] := … is a store, defined only on its table's domain, and 0 <= i + (j - mid) does not follow
    note: os/host.argv is inlined: os/host.argv: 14 of 34 integer operation(s) cannot be proven to stay inside the word of target windows, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
    note: sort.pass is inlined: sort.pass~lent: lowering: a bound variable applied to 2 arguments: #4.4(#4.0(#0.2), #4.0(#0.1))
@@ -593,7 +593,7 @@
    gen: examples/io/jsonfmt.oro: in main: io.print is not bound — it is not a parameter, not a definition, and not a primitive on this target
 == examples/io/jsonfmt.oro java emitted 6e6d97574cf72d9fc8e91165d3234c8bae6f1307cf23158c8ee7b393a3d6dba0
    note: gen-main: 95 of 95 integer operations bounded; 13 of 13 loop(s) proven terminating
-== examples/io/jsonfmt.oro windows emitted 76db648fc40f25583bb231aca340daf96a8a48c56ace0976a46b1b7073006b4f
+== examples/io/jsonfmt.oro windows emitted 5688e4b61128b446ebf3d8379f98a75178b4c94930b8bd3b0bad610c9cdd90c3
    note: os/host.argv is inlined: os/host.argv: 14 of 34 integer operation(s) cannot be proven to stay inside the word of target windows, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
    note: gen-main: 95 of 95 integer operations bounded; 17 of 17 loop(s) proven terminating
    note: 6 definition(s) kept as functions, 1 inlined by their contracts
@@ -611,7 +611,7 @@
    gen: examples/io/roundtrip.oro: in main: io.print is not bound — it is not a parameter, not a definition, and not a primitive on this target
 == examples/io/roundtrip.oro java emitted 736a84d0af8933fe74e1dc8e58a848b141a1aaf23c85eaa88adc5a3092f6790b
    note: gen-main: 6 of 6 integer operations bounded; 0 of 0 loop(s) proven terminating
-== examples/io/roundtrip.oro windows emitted d40ed86b24ff2f50b038cb8915c74d66772444e4eeff5e9afa61dee83a39c3fa
+== examples/io/roundtrip.oro windows emitted 911478e51b3f63f35b00e95f7ef6760a630afd256c30fcbe6bab0400ac4ec749
    note: os/host.argv is inlined: os/host.argv: 14 of 34 integer operation(s) cannot be proven to stay inside the word of target windows, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
    note: gen-main: 6 of 6 integer operations bounded; 5 of 5 loop(s) proven terminating
    note: 13 definition(s) kept as functions, 1 inlined by their contracts
@@ -832,7 +832,7 @@
 == examples/logic/windowtext.oro java refused
    gen: examples/logic/windowtext.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
-== examples/logic/windowtext.oro windows emitted 3585422fe6f310456c7adfb6d785f50b9215e7541741b072c70fd587e4406f35
+== examples/logic/windowtext.oro windows emitted 091c77e98cf144fa8636cda82804b10847a3b0fb61404afa88a471c8b9adeb7b
    note: every definition inlined: kept, gen-main: the branches of a conditional are () and 0..0
    note: gen-main: 51 of 51 integer operations bounded; 14 of 14 loop(s) proven terminating
 == examples/map/collatz.oro go emitted e8145e284e30a56ed61a29a680d2aae0234acf41db3e94b00298e37adf6fcd56
@@ -975,10 +975,10 @@
    gen: examples/native/find-win.oro: a kept function's state is a record of integers of the word, booleans and strings (ADR 0193), and its leaf `main~slot1` is `windows/minwindef`.UINT
 == examples/native/find-win.oro java refused
    gen: examples/native/find-win.oro: a callback's state is a record of integers, booleans and pointers (ADR 0133), and its leaf `main~slot1` is `windows/minwindef`.UINT
-== examples/native/find-win.oro windows emitted 7e8d639ce9dafdf63c2d60b8ddebca5d0567cda9a09ef630359f65e347a32527
+== examples/native/find-win.oro windows emitted 44d730d54f625a4b5ebb5443a873afba77ebc4a12cb0ceafd159e57945692b1f
    note: step is inlined: the projection find reads a term whose record labels are not known where it is a value (ADR 0128, data.md §4.7): #deref-p(s)
-   note: gen-main: 8 operation(s) or conversion(s) in the unsigned word
-   note: gen-main: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: gen-main: 5 operation(s) or conversion(s) in the unsigned word
+   note: gen-main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: 3 definition(s) kept as functions, 1 inlined by their contracts
    note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: win/print.print-str (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
@@ -1221,14 +1221,14 @@
 == examples/native/tail-win.oro java refused
    gen: examples/native/tail-win.oro: in lines: `windows/fileapi`.WriteFile is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
-== examples/native/tail-win.oro windows emitted 6ce08d55772c7c55820266337071a5a81dc1be8a5f70523f6e508f85676a74e6
+== examples/native/tail-win.oro windows emitted 2da7cbd41f846e069af260ac54e119435d8976a4e66bd67e7d9d87d4cf3f9cc1
    note: lines is inlined: lines: b[i] is an indexing, and i < len(b) does not follow
    note: 5 definition(s) kept as functions, 1 inlined by their contracts
    note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: win/print.print-str (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: shift (kept): 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: win/print.print-int (kept): 9 of 9 integer operations bounded; 5 of 5 loop(s) proven terminating
-   note: read-all (kept): 10 of 10 integer operations bounded; 2 of 2 loop(s) proven terminating
+   note: read-all (kept): 8 of 8 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/native/wndproc-win.oro go refused
    gen: examples/native/wndproc-win.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
@@ -1346,7 +1346,7 @@
    note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: num.sixties (kept): 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: win/print.print-str (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
-== examples/os/du.oro go emitted 80877d4d1aae758f8df4b718dd063985deca223fc4eb671f7fc02d35ab91ecc3
+== examples/os/du.oro go emitted 47e28a018054e864da69c48988ce1854fd57a00f9d163025cc59c55209ac0f9a
    note: gen-main: 19 of 19 integer operations bounded; 1 of 2 loop(s) proven terminating
 == examples/os/du.oro browser refused
    gen: examples/os/du.oro: in contribution: `go/io/fs/DirEntry`.Info is not bound — it is not a parameter, not a definition, and not a primitive on this target
@@ -1357,7 +1357,7 @@
 == examples/os/du.oro windows refused
    gen: examples/os/du.oro: in contribution: `go/io/fs/DirEntry`.Info is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/io/fs/DirEntry` matched no file on the search path and this target provides no module go/io/fs/DirEntry either, so every name from it is unbound. Check the path.
-== examples/os/ls.oro go emitted 90af784923f13cb9b976b7f6aad89585363cba95409a87013452f17259837c0c
+== examples/os/ls.oro go emitted ba5342a2aac541c88c66ddcf8634f107e546b0384d6638bb3de431f03af59d60
    note: gen-main: 13 of 13 integer operations bounded; 1 of 2 loop(s) proven terminating
 == examples/os/ls.oro browser refused
    gen: examples/os/ls.oro: in entry: `go/io/fs/DirEntry`.Info is not bound — it is not a parameter, not a definition, and not a primitive on this target
@@ -1379,7 +1379,7 @@
 == examples/os/tree.oro windows refused
    gen: examples/os/tree.oro: in totals: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
-== examples/os/wc-nested.oro go emitted df8958cf9335d57ec49bcd821b4811642951208cc8dcdf37c143da4d54584a46
+== examples/os/wc-nested.oro go emitted 9a41a73cd22df8302c442bd25a9b63f86fa942304deca70ffec6739ff3149993
    note: gen-main: 41 of 41 integer operations bounded; 2 of 4 loop(s) proven terminating
 == examples/os/wc-nested.oro browser refused
    gen: examples/os/wc-nested.oro: in close: `go/os/File`.Close is not bound — it is not a parameter, not a definition, and not a primitive on this target
@@ -1390,7 +1390,7 @@
 == examples/os/wc-nested.oro windows refused
    gen: examples/os/wc-nested.oro: in close: `go/os/File`.Close is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os/File` matched no file on the search path and this target provides no module go/os/File either, so every name from it is unbound. Check the path.
-== examples/os/wc.oro go emitted b8d6e4e6bcbf94e71b9bec70f1a9090b0cbf184cf95fed2b78410706516bac4b
+== examples/os/wc.oro go emitted 682e4a29870c6439b4b2b8acd7fe593c1bf6dab191435c2cfc493390874fc063
    note: gen-main: 39 of 39 integer operations bounded; 0 of 2 loop(s) proven terminating
 == examples/os/wc.oro browser refused
    gen: examples/os/wc.oro: in close: `go/os/File`.Close is not bound — it is not a parameter, not a definition, and not a primitive on this target

@@ -12,6 +12,7 @@ entry:
   %.s4 = alloca i64
   %.s8 = alloca i1
   %.s33 = alloca i64
+  %.s50 = alloca i64
   %v2 = getelementptr i8, ptr %v0, i64 0
   store i64 0, ptr %.s4
   br label %.head2
@@ -96,8 +97,13 @@ entry:
   %v53 = icmp eq i64 %v19, 0
   br i1 %v53, label %.then47, label %.else48
 .then47:
-  ret i64 0
+  store i64 0, ptr %.s50
+  br label %.join49
 .else48:
+  store i64 0, ptr %.s50
+  br label %.join49
+.join49:
+  %v54 = load i64, ptr %.s50
   ret i64 0
 }
 

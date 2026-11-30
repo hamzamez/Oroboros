@@ -1137,3 +1137,13 @@ func (p *Plan) Inlinable() map[ir.V]bool {
 	})
 	return out
 }
+
+// DropEmptyElse takes back the line `} else {` a printer has just written at this indentation: an arm that does
+// nothing, closed next, is no arm (a statement's conditional, core/unitjoin.go).
+func DropEmptyElse(b *strings.Builder, ind int) {
+	last := strings.Repeat("\t", ind) + "} else {\n"
+	if s := b.String(); strings.HasSuffix(s, "\n"+last) {
+		b.Reset()
+		b.WriteString(s[:len(s)-len(last)])
+	}
+}

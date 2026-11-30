@@ -3999,6 +3999,12 @@ func normalizeStep(t *Term, e *Env, fuel *int) (*Term, error) {
 					}
 					continue
 				}
+				// A STATEMENT'S CONDITIONAL IS A JOIN (unitjoin.go): its value is the unit in each
+				// arm, so what follows it is one continuation and not one an arm
+				if t, ok := e.unitBound(bound[i].name, bound[i].val, body); ok {
+					body = t
+					continue
+				}
 				if n, ok := e.tupleTails(bound[i].val, false); ok && n != 1 {
 					cs := e.freshNames(n, body, bound[i].val)
 					comps := []*Term{Name(TupleBinder)}

@@ -406,12 +406,12 @@ entry:
   %.s281 = alloca i64
   %.s296 = alloca ptr
   %.st298 = alloca [48 x i8], align 8
-  %.s318 = alloca ptr
-  %.st320 = alloca [48 x i8], align 8
-  %.s337 = alloca ptr
-  %.st339 = alloca [48 x i8], align 8
-  %.s356 = alloca i64
-  %.s367 = alloca i64
+  %.s319 = alloca ptr
+  %.st321 = alloca [48 x i8], align 8
+  %.s338 = alloca ptr
+  %.st340 = alloca [48 x i8], align 8
+  %.s352 = alloca i64
+  %.s358 = alloca i64
   store i64 0, ptr @"main~slot1~0"
   store i64 0, ptr @"main~slot1~1"
   store i64 0, ptr @"main~slot1~2"
@@ -1019,115 +1019,99 @@ entry:
   %v348 = icmp eq i64 %v346, 0
   br i1 %v348, label %.then312, label %.else313
 .then312:
-  %v351 = icmp eq i64 %v330, 0
-  br i1 %v351, label %.then315, label %.else316
-.then315:
-  store ptr %v328, ptr %.s318
-  br label %.join317
-.else316:
-  %v355 = getelementptr i8, ptr null, i64 0
-  store ptr %v355, ptr %.s318
-  br label %.join317
-.join317:
-  %v352 = load ptr, ptr %.s318
-  store [48 x i8] zeroinitializer, ptr %.st320, align 8
-  %.f321 = getelementptr i8, ptr %.st320, i64 0
-  store ptr %v352, ptr %.f321, align 8
-  %.f322 = getelementptr i8, ptr %.st320, i64 24
-  store i64 %v333, ptr %.f322, align 8
-  %.c323 = trunc i64 %v334 to i32
-  %.f324 = getelementptr i8, ptr %.st320, i64 8
-  store i32 %.c323, ptr %.f324, align 8
-  %.c325 = trunc i64 %v335 to i32
-  %.f326 = getelementptr i8, ptr %.st320, i64 36
-  store i32 %.c325, ptr %.f326, align 4
-  %.c327 = trunc i64 %v336 to i32
-  %.f328 = getelementptr i8, ptr %.st320, i64 40
-  store i32 %.c327, ptr %.f328, align 8
-  %.c329 = trunc i64 %v337 to i32
-  %.f330 = getelementptr i8, ptr %.st320, i64 32
-  store i32 %.c329, ptr %.f330, align 8
-  %.f331 = getelementptr i8, ptr %.st320, i64 16
-  store i64 %v338, ptr %.f331, align 8
-  %v356 = getelementptr i8, ptr %.st320, i64 0
-  %.c332 = call i32 @TranslateMessage(ptr %v356)
-  %v357 = sext i32 %.c332 to i64
-  %v359 = icmp eq i64 %v330, 0
-  br i1 %v359, label %.then334, label %.else335
-.then334:
-  store ptr %v328, ptr %.s337
-  br label %.join336
-.else335:
-  %v363 = getelementptr i8, ptr null, i64 0
-  store ptr %v363, ptr %.s337
-  br label %.join336
-.join336:
-  %v360 = load ptr, ptr %.s337
-  store [48 x i8] zeroinitializer, ptr %.st339, align 8
-  %.f340 = getelementptr i8, ptr %.st339, i64 0
-  store ptr %v360, ptr %.f340, align 8
-  %.f341 = getelementptr i8, ptr %.st339, i64 24
-  store i64 %v333, ptr %.f341, align 8
-  %.c342 = trunc i64 %v334 to i32
-  %.f343 = getelementptr i8, ptr %.st339, i64 8
-  store i32 %.c342, ptr %.f343, align 8
-  %.c344 = trunc i64 %v335 to i32
-  %.f345 = getelementptr i8, ptr %.st339, i64 36
-  store i32 %.c344, ptr %.f345, align 4
-  %.c346 = trunc i64 %v336 to i32
-  %.f347 = getelementptr i8, ptr %.st339, i64 40
-  store i32 %.c346, ptr %.f347, align 8
-  %.c348 = trunc i64 %v337 to i32
-  %.f349 = getelementptr i8, ptr %.st339, i64 32
-  store i32 %.c348, ptr %.f349, align 8
-  %.f350 = getelementptr i8, ptr %.st339, i64 16
-  store i64 %v338, ptr %.f350, align 8
-  %v364 = getelementptr i8, ptr %.st339, i64 0
-  %v365 = call i64 @DispatchMessageA(ptr %v364)
-  %v367 = add nuw nsw i64 %v298, 1
-  %v369 = icmp sgt i64 %v327, 0
-  br i1 %v369, label %.then353, label %.else354
-.then353:
-  store i64 -1, ptr %.s356
-  br label %.join355
-.else354:
-  %v375 = or i64 1000, 0
-  %v376 = icmp ult i64 %v338, %v375
-  br i1 %v376, label %.then359, label %.else360
-.then359:
-  %v378 = or i64 %v338, 0
-  store i64 %v378, ptr %.s356
-  br label %.join355
-.else360:
-  store i64 1000, ptr %.s356
-  br label %.join355
-.join355:
-  %v370 = load i64, ptr %.s356
-  store i64 %v367, ptr %.s250
-  store i64 %v370, ptr %.s251
-  br label %.head248
+  %v352 = icmp eq i64 %v330, 0
+  br i1 %v352, label %.then316, label %.else317
+.then316:
+  store ptr %v328, ptr %.s319
+  br label %.join318
+.else317:
+  %v356 = getelementptr i8, ptr null, i64 0
+  store ptr %v356, ptr %.s319
+  br label %.join318
+.join318:
+  %v353 = load ptr, ptr %.s319
+  store [48 x i8] zeroinitializer, ptr %.st321, align 8
+  %.f322 = getelementptr i8, ptr %.st321, i64 0
+  store ptr %v353, ptr %.f322, align 8
+  %.f323 = getelementptr i8, ptr %.st321, i64 24
+  store i64 %v333, ptr %.f323, align 8
+  %.c324 = trunc i64 %v334 to i32
+  %.f325 = getelementptr i8, ptr %.st321, i64 8
+  store i32 %.c324, ptr %.f325, align 8
+  %.c326 = trunc i64 %v335 to i32
+  %.f327 = getelementptr i8, ptr %.st321, i64 36
+  store i32 %.c326, ptr %.f327, align 4
+  %.c328 = trunc i64 %v336 to i32
+  %.f329 = getelementptr i8, ptr %.st321, i64 40
+  store i32 %.c328, ptr %.f329, align 8
+  %.c330 = trunc i64 %v337 to i32
+  %.f331 = getelementptr i8, ptr %.st321, i64 32
+  store i32 %.c330, ptr %.f331, align 8
+  %.f332 = getelementptr i8, ptr %.st321, i64 16
+  store i64 %v338, ptr %.f332, align 8
+  %v357 = getelementptr i8, ptr %.st321, i64 0
+  %.c333 = call i32 @TranslateMessage(ptr %v357)
+  %v358 = sext i32 %.c333 to i64
+  %v360 = icmp eq i64 %v330, 0
+  br i1 %v360, label %.then335, label %.else336
+.then335:
+  store ptr %v328, ptr %.s338
+  br label %.join337
+.else336:
+  %v364 = getelementptr i8, ptr null, i64 0
+  store ptr %v364, ptr %.s338
+  br label %.join337
+.join337:
+  %v361 = load ptr, ptr %.s338
+  store [48 x i8] zeroinitializer, ptr %.st340, align 8
+  %.f341 = getelementptr i8, ptr %.st340, i64 0
+  store ptr %v361, ptr %.f341, align 8
+  %.f342 = getelementptr i8, ptr %.st340, i64 24
+  store i64 %v333, ptr %.f342, align 8
+  %.c343 = trunc i64 %v334 to i32
+  %.f344 = getelementptr i8, ptr %.st340, i64 8
+  store i32 %.c343, ptr %.f344, align 8
+  %.c345 = trunc i64 %v335 to i32
+  %.f346 = getelementptr i8, ptr %.st340, i64 36
+  store i32 %.c345, ptr %.f346, align 4
+  %.c347 = trunc i64 %v336 to i32
+  %.f348 = getelementptr i8, ptr %.st340, i64 40
+  store i32 %.c347, ptr %.f348, align 8
+  %.c349 = trunc i64 %v337 to i32
+  %.f350 = getelementptr i8, ptr %.st340, i64 32
+  store i32 %.c349, ptr %.f350, align 8
+  %.f351 = getelementptr i8, ptr %.st340, i64 16
+  store i64 %v338, ptr %.f351, align 8
+  %v365 = getelementptr i8, ptr %.st340, i64 0
+  %v366 = call i64 @DispatchMessageA(ptr %v365)
+  store i64 0, ptr %.s352
+  br label %.join314
 .else313:
-  %v383 = add nuw nsw i64 %v298, 1
-  %v385 = icmp sgt i64 %v327, 0
-  br i1 %v385, label %.then364, label %.else365
-.then364:
-  store i64 -1, ptr %.s367
-  br label %.join366
-.else365:
-  %v391 = or i64 1000, 0
-  %v392 = icmp ult i64 %v338, %v391
-  br i1 %v392, label %.then370, label %.else371
-.then370:
-  %v394 = or i64 %v338, 0
-  store i64 %v394, ptr %.s367
-  br label %.join366
-.else371:
-  store i64 1000, ptr %.s367
-  br label %.join366
-.join366:
-  %v386 = load i64, ptr %.s367
-  store i64 %v383, ptr %.s250
-  store i64 %v386, ptr %.s251
+  store i64 0, ptr %.s352
+  br label %.join314
+.join314:
+  %v349 = load i64, ptr %.s352
+  %v371 = add nuw nsw i64 %v298, 1
+  %v373 = icmp sgt i64 %v327, 0
+  br i1 %v373, label %.then355, label %.else356
+.then355:
+  store i64 -1, ptr %.s358
+  br label %.join357
+.else356:
+  %v379 = or i64 1000, 0
+  %v380 = icmp ult i64 %v338, %v379
+  br i1 %v380, label %.then361, label %.else362
+.then361:
+  %v382 = or i64 %v338, 0
+  store i64 %v382, ptr %.s358
+  br label %.join357
+.else362:
+  store i64 1000, ptr %.s358
+  br label %.join357
+.join357:
+  %v374 = load i64, ptr %.s358
+  store i64 %v371, ptr %.s250
+  store i64 %v374, ptr %.s251
   br label %.head248
 .exit249:
   %v297 = load i64, ptr %.s267

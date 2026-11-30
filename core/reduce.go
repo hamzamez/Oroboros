@@ -29,6 +29,9 @@ import (
 
 type Program struct {
 	// keptCells are the cells a kept λ captures, by definition and name (kept.go).
+	// hostCells are the cells whose address a host keeps, each with its C type
+	// (core/keptstruct.go).
+	hostCells map[string]string
 	keptCells map[string]bool
 	// products are the record views of definitions with several results (record.go).
 	products map[string]bool
@@ -4130,7 +4133,13 @@ func normalizeStep(t *Term, e *Env, fuel *int) (*Term, error) {
 		}
 		// A CALLBACK'S STATE, ITS SLOT (ADR 0133, core/slot.go): a reference's
 		// read and write, and the slot's loads and stores.
-		if op.Kind == KName && (op.Name == SGetName || op.Name == SSetName || op.Name == DerefPName || op.Name == SetRefName) {
+		if op.Kind == KName && op.Name == GetName && len(e.Slots) > 0 {
+			// a projection of a struct a host keeps reads that field alone (core/keptstruct.go)
+			if n, path, ok := hostPath(t); ok && path != "" {
+				return normalize(App(Name(SGetName), Str(n), Str(path)), e, fuel)
+			}
+		}
+		if op.Kind == KName && (op.Name == SGetName || op.Name == SSetName || op.Name == DerefPName || op.Name == SetRefName || op.Name == SAddrName) {
 			if v, ok, err := e.slotStep(op, args); err != nil {
 				return nil, err
 			} else if ok {
@@ -4849,7 +4858,7 @@ func (e *Env) scope(t *Term, bound map[string]bool, where string) error {
 		if bound[t.Name] || e.Prim[t.Name] || e.Sets[t.Name] || t.Name == AnyName || t.Name == ElimName || t.Name == SegmentName ||
 			t.Name == ".." || t.Name == AdoptName || t.Name == OwnedName ||
 			t.Name == RecName || t.Name == RecSetName || t.Name == GetName || t.Name == WithName ||
-			t.Name == SGetName || t.Name == SSetName || t.Name == SRefName || t.Name == DerefPName || t.Name == SetRefName ||
+			t.Name == SGetName || t.Name == SSetName || t.Name == SAddrName || t.Name == SRefName || t.Name == DerefPName || t.Name == SetRefName ||
 			t.Name == CbFnName || IsFormulaHead(t.Name) {
 			// a callback's state, its slot and a cell parameter's reference
 			// (ADR 0133, core/slot.go); and the logic's four formers (ADR 0145),

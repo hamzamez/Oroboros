@@ -481,6 +481,13 @@ func RegisterProgram(tg *emit.Target, p *Program) {
 				if _, ok := tg.Prims[s.Name]; ok {
 					continue
 				}
+				// A HOST SLOT'S PRIMITIVES ARE ITS NAME'S (core/keptstruct.go)
+				if i := strings.LastIndex(s.Name, "~"); i > 0 && core.IsHostSlot(s.Name) {
+					if j := strings.LastIndex(s.Name[:i], "~"); j > 0 {
+						_, _ = tg.RegisterHostSlot(s.Name[:j])
+						continue
+					}
+				}
 				n, k, op, ok := slotLeafOf(s.Name)
 				if !ok {
 					continue

@@ -64,6 +64,12 @@ type CellDecl struct {
 	// Lens are the determined lengths of the struct cells' table fields (ADR
 	// 0136 item 1): each leaf's length is claimed in its field's C type.
 	Lens []LenClaim
+	// Kept are the struct cells the host keeps past the call (ADR 0191, core/keptstruct.go),
+	// with each one's C type: no reference is made there, the cell's slot is passed.
+	Kept      []int
+	KeptTypes []string
+	// KeptRecords are the records those types are.
+	KeptRecords []string
 }
 
 // LenClaim is a determined length, `= len(m)`: the struct cell at argument
@@ -143,6 +149,13 @@ func CellDeclTerm(d CellDecl) *Term {
 		}
 		kids = append(kids, &Term{Kind: KApp, Kids: lens})
 	}
+	if len(d.Kept) > 0 {
+		kept := []*Term{Name("kept")}
+		for j, i := range d.Kept {
+			kept = append(kept, Int(int64(i)), Str(d.KeptTypes[j]), Str(d.KeptRecords[j]))
+		}
+		kids = append(kids, &Term{Kind: KApp, Kids: kept})
+	}
 	return &Term{Kind: KApp, Kids: kids}
 }
 
@@ -152,13 +165,15 @@ func readCellDecl(t *Term) (CellDecl, error) {
 	}
 	var ints []int
 	var strs []string
-	var outs, lens *Term
+	var outs, lens, keptT *Term
 	for _, k := range t.Kids[1:] {
 		switch {
 		case k.Kind == KApp && len(k.Kids) >= 2 && k.Kids[0].Kind == KName && k.Kids[0].Name == "outs":
 			outs = k
 		case k.Kind == KApp && len(k.Kids) >= 1 && k.Kids[0].Kind == KName && k.Kids[0].Name == "lens":
 			lens = k
+		case k.Kind == KApp && len(k.Kids) >= 1 && k.Kids[0].Kind == KName && k.Kids[0].Name == "kept":
+			keptT = k
 		case k.Kind == KStr:
 			strs = append(strs, k.Str)
 		case k.Kind == KInt && strs == nil:
@@ -175,6 +190,12 @@ func readCellDecl(t *Term) (CellDecl, error) {
 		d.NArgs = int(outs.Kids[1].Int)
 		for j := 2; j+1 < len(outs.Kids); j += 2 {
 			d.Outs, d.OutSets = append(d.Outs, int(outs.Kids[j].Int)), append(d.OutSets, outs.Kids[j+1].Str)
+		}
+	}
+	if keptT != nil {
+		for j := 1; j+2 < len(keptT.Kids); j += 3 {
+			d.Kept, d.KeptTypes = append(d.Kept, int(keptT.Kids[j].Int)), append(d.KeptTypes, keptT.Kids[j+1].Str)
+			d.KeptRecords = append(d.KeptRecords, keptT.Kids[j+2].Str)
 		}
 	}
 	if lens != nil {

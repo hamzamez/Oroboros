@@ -31,7 +31,7 @@ var PlantKeptCaptures bool
 // keptCells marks the cells a kept λ captures, each to be a slot (slotScopes), and
 // refuses what Theorem 1 does.
 func keptCells(p *Program, cbs map[string][]CallbackArg) error {
-	any := false
+	any := len(keptStructs(p)) > 0
 	for _, as := range cbs {
 		for _, a := range as {
 			any = any || a.Kept
@@ -42,6 +42,9 @@ func keptCells(p *Program, cbs map[string][]CallbackArg) error {
 	}
 	p.keptCells = map[string]bool{}
 	kept := keptPositions(p, cbs)
+	structs := keptStructPositions(p)
+	p.markKept()
+	p.hostCells = map[string]string{}
 	type binder struct {
 		x    string
 		kind string // a cell's, a buffer's, or a parameter's mode
@@ -108,6 +111,20 @@ func keptCells(p *Program, cbs map[string][]CallbackArg) error {
 				return walk(lam.Body(), append(append([]binder(nil), scope...), binder{lam.Params[0], kind, once}), once)
 			}
 			if t.Kind == KApp && t.Kids[0].Kind == KName {
+				for i, ctype := range structs[t.Kids[0].Name] {
+					if i+1 < len(t.Kids) {
+						if err := p.keptStruct(q, t.Kids[i+1], func(x string) (string, bool, bool) {
+							for k := len(scope) - 1; k >= 0; k-- {
+								if scope[k].x == x {
+									return scope[k].kind, scope[k].once, true
+								}
+							}
+							return "", false, false
+						}, ctype); err != nil {
+							return err
+						}
+					}
+				}
 				for i := range kept[t.Kids[0].Name] {
 					if i+1 < len(t.Kids) && t.Kids[i+1].Kind == KFn {
 						if err := captured(t.Kids[i+1], scope); err != nil {

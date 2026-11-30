@@ -1,0 +1,74 @@
+use win/print
+use windows/winuser
+use windows/windef
+use windows/minwindef
+use windows/commdlg
+use llvm
+
+set S = record { find ∈ minwindef.UINT, seen ∈ 0..1000, sum ∈ 0..100000 }
+
+// the bytes of a C string in t, added up
+fn weight(t ∈ Array(0..255)) (0..32640) where len(t) == 128 {
+    loop i = 0, n = 0 { i >= len(t) -> n; t[i] == 0 -> n; else -> again(i + 1, n + t[i]) }
+}
+
+fn step(s ∈ S inout, fr ∈ commdlg.FINDREPLACEA inout, h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (minwindef.LRESULT) {
+    find = s.find
+    if m == find && find != 0 {
+        flags = fr.Flags
+        if flags & 64 != 0 {
+            winuser.PostQuitMessage(7)
+            0
+        } else {
+            n = s.seen
+            t = fr.lpstrFindWhat
+            s.sum := weight(t)
+            s.seen := if n < 1000 { n + 1 } else { n }
+            0
+        }
+    } else {
+        winuser.DefWindowProcA(h, m, w, l)
+    }
+}
+
+export fn main() {
+    var s := record { find : 0, seen : 0, sum : 0 }
+    var fr := record { hwndOwner : 'none, Flags : 1, lpstrFindWhat : alloc(array { 0 : k ∈ 0..127 }),
+        lpstrReplaceWith : alloc(array { 0 : k ∈ 0..127 }) }
+    s.find := winuser.RegisterWindowMessageA("commdlg_FindReplace")
+    wc = record { style : 0, lpfnWndProc : fn(h, m, w, l) { step(s, fr, h, m, w, l) }, cbClsExtra : 0, cbWndExtra : 0,
+        hInstance : 'none, hIcon : 'none, hCursor : 'none, hbrBackground : 'none, lpszClassName : "OroFind" }
+    a = winuser.RegisterClassA(wc)
+    case winuser.CreateWindowExA(0, "OroFind", "", 0, 0, 0, 0, 0, 'none, 'none, 'none, llvm.null()) {
+        'some(h) -> {
+            fr.hwndOwner := 'some(h)
+            case commdlg.FindTextA(fr) {
+                'some(d) -> {
+                    ignore(winuser.SetDlgItemTextA(d, 1152, "needle"))
+                    ignore(winuser.PostMessageA('some(d), 273, 1, 0))
+                    ignore(winuser.PostMessageA('some(d), 273, 2, 0))
+                    loop n = 0, quit = 0 - 1 {
+                        quit >= 0 -> {
+                            ignore(print.print_int(quit))
+                            ignore(print.print_int(s.seen))
+                            ignore(print.print_int(s.sum))
+                            ignore(print.print_int(fr.Flags & 64))
+                        }
+                        n > 100000 -> ()
+                        else -> {
+                            (msg, r) = winuser.GetMessageA('none, 0, 0)
+                            x = winuser.IsDialogMessageA(d, msg)
+                            if x == 0 {
+                                ignore(winuser.TranslateMessage(msg))
+                                ignore(winuser.DispatchMessageA(msg))
+                            } else { () }
+                            again(n + 1, if r > 0 { 0 - 1 } else { if msg.wParam < 1000 { msg.wParam } else { 1000 } })
+                        }
+                    }
+                }
+                'none -> { ignore(print.print_int(commdlg.CommDlgExtendedError())); () }
+            }
+        }
+        'none -> ignore(print.print_str("no window"))
+    }
+}

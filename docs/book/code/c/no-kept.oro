@@ -1,0 +1,9 @@
+use windows/commdlg
+
+fn ask() {
+    var fr := record { hwndOwner : 'none, Flags : 1, lpstrFindWhat : alloc(array { 0 : k ∈ 0..127 }),
+        lpstrReplaceWith : alloc(array { 0 : k ∈ 0..127 }) }
+    ignore(commdlg.FindTextA(fr))
+}
+
+export fn main() { ask() }

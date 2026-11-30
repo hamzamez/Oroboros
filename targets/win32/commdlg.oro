@@ -86,4 +86,25 @@ module windows/commdlg {
     // code: CDERR_STRUCTSIZE 1 is a wrong lStructSize, CDERR_LOCKRESFAILURE 8 a
     // template handle that holds no template, PDERR_NODEFAULTPRN 0x1008 no printer.
     fn CommDlgExtendedError() (r ∈ minwindef.DWORD) { host expr call CommDlgExtendedError stdcall lib "comdlg32" }
+
+    // typedef struct tagFINDREPLACEA { DWORD lStructSize; HWND hwndOwner; HINSTANCE hInstance; DWORD Flags;
+    // LPSTR lpstrFindWhat; LPSTR lpstrReplaceWith; WORD wFindWhatLen; WORD wReplaceWithLen; LPARAM lCustData;
+    // LPFRHOOKPROC lpfnHook; LPCSTR lpTemplateName; } FINDREPLACEA. The size and the buffers' capacities are the
+    // layout's; the instance, the hook, its data and the template are 0, each determined. The owner is required
+    // (CDERR_INITIALIZATION without one) and is an Option, since the struct is made before its window.
+    set FINDREPLACEA = record {
+        hwndOwner ∈ Option(windef.HWND), Flags ∈ minwindef.DWORD, lpstrFindWhat ∈ Array(0..255),
+        lpstrReplaceWith ∈ Array(0..255)
+    }
+    repr FINDREPLACEA c(lStructSize ∈ minwindef.DWORD = size, hwndOwner, hInstance ∈ ptr = 0, Flags,
+        lpstrFindWhat, lpstrReplaceWith, wFindWhatLen ∈ minwindef.WORD = len(lpstrFindWhat),
+        wReplaceWithLen ∈ minwindef.WORD = len(lpstrReplaceWith), lCustData ∈ minwindef.LPARAM = 0,
+        lpfnHook ∈ ptr = 0, lpTemplateName ∈ ptr = 0) pack(ILP32 : 1)
+
+    // HWND FindTextA(LPFINDREPLACEA), HWND ReplaceTextA(LPFINDREPLACEA): a modeless dialog, its window, NULL on
+    // failure. KEPT: the dialog "uses this structure to send information about the user's input to your
+    // application", with the registered FINDMSGSTRING message and the structure's address in lParam, so the
+    // memory must outlive every one, until Flags holds FR_DIALOGTERM.
+    fn FindTextA(fr ∈ FINDREPLACEA inout kept) (r ∈ Option(windef.HWND)) { host expr call FindTextA stdcall lib "comdlg32" niche NULL }
+    fn ReplaceTextA(fr ∈ FINDREPLACEA inout kept) (r ∈ Option(windef.HWND)) { host expr call ReplaceTextA stdcall lib "comdlg32" niche NULL }
 }

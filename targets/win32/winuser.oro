@@ -158,6 +158,8 @@ module windows/winuser {
     // rectangle filled with the brush, by its const T*.
     fn FillRect(dc ∈ windef.HDC, rc ∈ windef.RECT, b ∈ windef.HBRUSH) (r ∈ minwindef.INT) { host expr call FillRect(dc, &rc, b) stdcall lib "user32" }
     fn RegisterWindowMessageA(s ∈ String) (r ∈ minwindef.UINT) where nulfree(s) { host expr call RegisterWindowMessageA stdcall lib "user32" }
+    // BOOL SetDlgItemTextA(_In_ HWND hDlg, _In_ int nIDDlgItem, _In_ LPCSTR lpString): the text of a dialog's control.
+    fn SetDlgItemTextA(d ∈ windef.HWND, id ∈ minwindef.INT, s ∈ String) (r ∈ minwindef.BOOL) where nulfree(s) { host expr call SetDlgItemTextA stdcall lib "user32" }
     fn GetMessagePos() (r ∈ minwindef.DWORD) { host expr call GetMessagePos stdcall lib "user32" }
 
     // MENUS. A menu is a handle; CheckMenuItem answers the item's previous

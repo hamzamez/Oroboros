@@ -955,7 +955,19 @@ func (tg *Target) cellForms() {
 		var ctypes, records, sets []string
 		var lens []core.LenClaim
 		some := false
+		var params, kept []int
+		var keptTypes, keptRecs []string
 		for _, i := range p.CellParams {
+			// A STRUCT THE HOST KEEPS (core/keptstruct.go): its slot is passed, not a copy
+			if p.Kept[i] && i < len(p.Args) {
+				if n, rec, ok := tg.CStruct(core.CellElem(p.Args[i])); ok {
+					kept, keptTypes = append(kept, i), append(keptTypes, n)
+					keptRecs = append(keptRecs, rec)
+					tg.optionPrims(rec)
+					continue
+				}
+			}
+			params = append(params, i)
 			c, r, s := "", "", ""
 			if i < len(p.Args) {
 				if n, rec, ok := tg.CStruct(core.CellElem(p.Args[i])); ok {
@@ -986,7 +998,7 @@ func (tg *Target) cellForms() {
 			ctypes, records, sets = nil, nil, nil
 		}
 		tg.Defs[mod] = append(tg.Defs[mod], core.Form{Kind: "cells", Name: local,
-			Term: core.CellDeclTerm(core.CellDecl{Params: p.CellParams, List: p.CellList, Arity: p.Arity,
+			Term: core.CellDeclTerm(core.CellDecl{Params: params, Kept: kept, KeptTypes: keptTypes, KeptRecords: keptRecs, List: p.CellList, Arity: p.Arity,
 				CTypes: ctypes, Records: records, Sets: sets, Outs: p.Outs, OutSets: outSets(p), NArgs: len(p.Args), Lens: lens})})
 	}
 }
@@ -4472,6 +4484,16 @@ func (tg *Target) Env(p *core.Program) (*core.Env, error) {
 			e.Slots = map[string]string{}
 		}
 		e.Slots[n] = ty
+		if core.IsHostSlot(n) {
+			names, err := tg.RegisterHostSlot(n)
+			if err != nil {
+				return nil, err
+			}
+			for _, q := range names {
+				e.Prim[q] = true
+			}
+			continue
+		}
 		for k, lt := range core.SlotLeaves(ty) {
 			if err := tg.RegisterSlotLeaf(n, k, lt); err != nil {
 				return nil, err
@@ -5149,9 +5171,15 @@ func (tg *Target) checkKept() error {
 	for _, n := range names {
 		p := tg.Prims[n]
 		for i := range p.Kept {
+			if i < len(p.Args) && core.IsCell(p.Args[i]) {
+				// a struct it keeps the address of (core/keptstruct.go)
+				if _, _, ok := tg.CStruct(core.CellElem(p.Args[i])); ok && p.CSym != "" {
+					continue
+				}
+			}
 			if i >= len(p.Args) || !strings.HasPrefix(p.Args[i], CallbackPrefix) {
-				return fmt.Errorf("%s keeps its parameter %d, which is no function: `kept` is a callback parameter's "+
-					"(ADR 0191)", core.ShowName(n), i+1)
+				return fmt.Errorf("%s keeps its parameter %d, which is no function and no C struct's cell: `kept` is a "+
+					"callback parameter's, or a struct's the host keeps the address of (ADR 0191)", core.ShowName(n), i+1)
 			}
 			if b != "js" && b != "" {
 				return fmt.Errorf("%s keeps the function it is given, and target %s's `kept` is not built (ADR 0193): "+

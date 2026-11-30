@@ -558,6 +558,9 @@ func rewriteCellParams(t *Term, ps map[string]bool) *Term {
 		if headIs(t, "set") && len(t.Kids) == 3 && t.Kids[1].Kind == KName && ps[t.Kids[1].Name] {
 			return App(Name(SetRefName), t.Kids[1], rewriteCellParams(t.Kids[2], ps))
 		}
+		if headIs(t, SAddrName) && len(t.Kids) == 2 && t.Kids[1].Kind == KName && ps[t.Kids[1].Name] {
+			return t
+		}
 		kids := make([]*Term, len(t.Kids))
 		for i, k := range t.Kids {
 			kids[i] = rewriteCellParams(k, ps)
@@ -584,13 +587,28 @@ func slotScopes(p *Program, q string, t *Term, cellParams map[string][]int, n *i
 		lam := t.Kids[2]
 		x := lam.Params[0]
 		body := lam.Body()
+		ctype := p.hostCells[q+"\x00"+x]
 		if capturedAtField(body, x) || p.keptCells[q+"\x00"+x] {
-			set, err := slotSet(p, body, x, cellParams)
+			set, err := ctype, error(nil)
+			if ctype == "" {
+				set, err = slotSet(p, body, x, cellParams)
+			} else if !passedAtNone(p, body, x, cellParams) {
+				set, err = slotSet(p, body, x, cellParams)
+				if err == nil && set != ctype {
+					err = fmt.Errorf("the cell %s is a struct a host keeps, %s, and is passed to a cell parameter of %s: "+
+						"one state has one set", Spell(x), ShowSet(ctype), ShowSet(set))
+				}
+			}
 			if err != nil {
 				return nil, err
 			}
 			*n++
 			name := fmt.Sprintf("%s~slot%d", strings.NewReplacer("/", "_", ".", "_", "-", "_").Replace(q), *n)
+			if ctype != "" {
+				if name, err = p.hostSlotName(name, ctype, x, t.Kids[1]); err != nil {
+					return nil, err
+				}
+			}
 			p.Slots[name] = set
 			body = fieldLambdas(body, x, func(l *Term) *Term { return App(Name(CbFnName), l) })
 			outer := name
@@ -611,7 +629,12 @@ func slotScopes(p *Program, q string, t *Term, cellParams map[string][]int, n *i
 			if PlantSlotUnshared {
 				b = App(Fn([]string{"#_"}, b), App(Name(SSetName), Str(outer), App(Name(SGetName), Str(name))))
 			}
-			return App(Fn([]string{"#_"}, b), App(Name(SSetName), Str(name), init)), nil
+			set0 := App(Fn([]string{"#_"}, b), App(Name(SSetName), Str(name), init))
+			if ctype != "" {
+				// the struct's own constants first: its size, its buffers' addresses and lengths
+				return App(Fn([]string{"#_"}, set0), App(Name(HostSlotName(name, "init")))), nil
+			}
+			return set0, nil
 		}
 	}
 	kids := make([]*Term, len(t.Kids))
@@ -669,6 +692,10 @@ func capturedAtField(t *Term, x string) bool {
 	return false
 }
 
+// PlantCbFnMarkedTwice marks a λ once for each cell it captures, as before: a window procedure over two cells is
+// refused as no λ (TestAStructTheHostKeeps).
+var PlantCbFnMarkedTwice bool
+
 // fieldLambdas is t with each λ at a record's field that mentions x, marked
 // or not, rewritten by f.
 func fieldLambdas(t *Term, x string, f func(*Term) *Term) *Term {
@@ -679,7 +706,10 @@ func fieldLambdas(t *Term, x string, f func(*Term) *Term) *Term {
 			case c.Kind == KFn && mentionsFree(c, x):
 				kids[i+at] = f(c)
 			case isCbFn(c) && mentionsFree(c.Kids[1], x):
-				kids[i+at] = App(Name(CbFnName), f(c.Kids[1]))
+				// one mark, however many cells the λ captures
+				if kids[i+at] = f(c.Kids[1]); !isCbFn(kids[i+at]) || PlantCbFnMarkedTwice {
+					kids[i+at] = App(Name(CbFnName), kids[i+at])
+				}
 			default:
 				kids[i+at] = fieldLambdas(c, x, f)
 			}
@@ -814,6 +844,9 @@ func slotRewrite(t *Term, x, n string, cellParams map[string][]int) *Term {
 		if headIs(t, "set") && len(t.Kids) == 3 && t.Kids[1].Kind == KName && t.Kids[1].Name == x {
 			return App(Name(SSetName), Str(n), slotRewrite(t.Kids[2], x, n, cellParams))
 		}
+		if headIs(t, SAddrName) && len(t.Kids) == 2 && t.Kids[1].Kind == KName && t.Kids[1].Name == x {
+			return App(Name(SAddrName), App(Name(SRefName), Str(n)))
+		}
 		kids := make([]*Term, len(t.Kids))
 		kids[0] = slotRewrite(t.Kids[0], x, n, cellParams)
 		at := map[int]bool{}
@@ -840,6 +873,14 @@ func slotRewrite(t *Term, x, n string, cellParams map[string][]int) *Term {
 //go:noinline
 func (e *Env) slotStep(op *Term, args []*Term) (*Term, bool, error) {
 	switch op.Name {
+	case SAddrName:
+		if len(args) == 1 && isSRef(args[0]) {
+			return App(Name(HostSlotName(args[0].Kids[1].Str, "addr"))), true, nil
+		}
+		if len(args) == 1 && args[0].Kind != KName && args[0].Kind != KBound {
+			return nil, true, fmt.Errorf("a host keeps the address of the struct it is given here, and %s is a value "+
+				"(ADR 0191): it takes a cell of the entry point's own block", ShowTerm(args[0]))
+		}
 	case DerefPName:
 		if len(args) == 1 && isSRef(args[0]) {
 			return App(Name(SGetName), args[0].Kids[1]), true, nil
@@ -858,10 +899,17 @@ func (e *Env) slotStep(op *Term, args []*Term) (*Term, bool, error) {
 				"%s is a value", ShowTerm(args[0]))
 		}
 	case SGetName:
-		if len(args) == 1 && args[0].Kind == KStr {
+		if len(args) >= 1 && args[0].Kind == KStr {
 			ty, ok := e.Slots[args[0].Str]
 			if !ok {
 				return nil, true, fmt.Errorf("slot %s has no set", args[0].Str)
+			}
+			if IsHostSlot(args[0].Str) {
+				path := ""
+				if len(args) == 2 {
+					path = args[1].Str
+				}
+				return hostSlotRead(args[0].Str, ty, path), true, nil
 			}
 			k := 0
 			return slotRead(args[0].Str, ty, &k), true, nil
@@ -872,6 +920,9 @@ func (e *Env) slotStep(op *Term, args []*Term) (*Term, bool, error) {
 			ty, ok := e.Slots[n]
 			if !ok {
 				return nil, true, fmt.Errorf("slot %s has no set", n)
+			}
+			if IsHostSlot(n) {
+				return hostSlotWrite(n, ty, args[1]), true, nil
 			}
 			// let t = v in each leaf stored, in canonical order, claimed in its set
 			var stores []*Term

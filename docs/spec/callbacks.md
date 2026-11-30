@@ -322,5 +322,11 @@ lives as long as anything holds it; refused at the load elsewhere.
 - **No `ordered` is owed** (Theorem 3): events come one after another, and their order is the program's input.
 - **A definition that gives its λ to a kept parameter keeps it too**, the least fixpoint over the program's definitions.
 
-**Not built**: `kept` on Go, the JVM and LLVM (there its code is lifted as at a field, §7, and a C struct holds it);
+**`fr ∈ T inout kept`, a struct the host keeps the address of** (LLVM; [keptstruct](../../gauntlet/results/keptstruct-2026-11-30.md)):
+{fr ↦ _} F {emp}, FindTextA's. The argument is a cell of the entry point's own block, or a definition's `inout` parameter whose
+every caller gives it one (the same least fixpoint). It is the cell's slot, held as the host holds it: T's C layout in static
+memory, its determined fields written once, each table field's buffer static and of a constant length. `fr.l` is a load at l's
+offset, an Option's retraction, a table's copy; `fr.l := e` writes l alone, a table owing the buffer's length.
+
+**Not built**: `kept` at a callback parameter on Go, the JVM and LLVM (there its code is lifted as at a field, §7, and a C struct holds it);
 taking a kept function back (`removeEventListener`), where the host compares functions by identity.

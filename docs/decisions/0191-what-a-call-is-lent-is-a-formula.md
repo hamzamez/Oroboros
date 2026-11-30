@@ -9,7 +9,7 @@ variadic of places "agree to b, refuse it now"; on a λ over a lent cell "refuse
 [0048](0048-a-host-writes-a-cell-through-a-reference.md), [0046](0046-a-variadic-call-is-its-declaration-applied-to-a-word.md).
 **Item 5 built** ([modes](../../gauntlet/results/modes-2026-11-29.md)), **items 2
 and 3** ([unwritten](../../gauntlet/results/unwritten-2026-11-29.md), [window](../../gauntlet/results/window-2026-11-29.md)), but
-`GlobalLock`'s, and **item 6 as corrected** ([words](../../gauntlet/results/words-2026-11-30.md)): `nonempty` is
+`GlobalLock`'s, `kept`'s triple at a C struct ([keptstruct](../../gauntlet/results/keptstruct-2026-11-30.md)), and **item 6 as corrected** ([words](../../gauntlet/results/words-2026-11-30.md)): `nonempty` is
 gone, `comma_ok`, `inout` and `linear` stay ("Why not").
 
 ## Context

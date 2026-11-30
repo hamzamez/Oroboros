@@ -1313,6 +1313,12 @@ func (r *refiner) let(args []*core.Term, f *facts) error {
 		}
 		val = val.Kids[3]
 	}
+	// alloc(t) IS t, EXTENSIONALLY (ADR 0115): its storage is the program's and its value its
+	// argument's, so a literal's length and entries are its name's. A store into it is another
+	// version, bound to another name
+	if isApp(val, "alloc", 1) && r.literalEntries(val.Kids[1]) != nil && !PlantAllocOpaque {
+		val = val.Kids[1]
+	}
 	if e, ok := f.lin(val); ok {
 		inner.assumeEQ(k.Params[0], e)
 	} else {
@@ -4532,3 +4538,7 @@ func (r *refiner) literalEntries(t *core.Term) []*core.Term {
 	}
 	return t.Kids[1:]
 }
+
+// PlantAllocOpaque reads nothing of a literal through `alloc`, as before: a C string's 0 in an allocated
+// literal is unknown at a `where` (TestAllocIsItsArgument).
+var PlantAllocOpaque bool

@@ -1773,10 +1773,10 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 	// A CELL A CALLBACK CAPTURES IS ITS SLOT (ADR 0133, core/slot.go), and a
 	// definition's cell parameter a reference: before the state translation.
 	if err := keptCells(p, cbs); err != nil {
-		return nil, nil, err
+		return nil, nil, p.unprovided("", nil, th, err)
 	}
 	if err := slotCells(p); err != nil {
-		return nil, nil, err
+		return nil, nil, p.unprovided("", nil, th, err)
 	}
 	borrowed() // and the value variants it made
 	// A SEGMENT AT A DEFINITION IS THE DEFINITION RESTRICTED (core/segdef.go), first, since
@@ -1818,14 +1818,14 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 	for _, q := range p.Order {
 		t, err := translateCells(p.Defs[q], cells, borrows, cbs, p.Defs, p.declaresProduct(q))
 		if err != nil {
-			return nil, nil, fmt.Errorf("%s: %w", q, err)
+			return nil, nil, p.unprovided(q, p.Defs[q], th, fmt.Errorf("%s: %w", q, err))
 		}
 		p.Defs[q] = t
 	}
 	for i, t := range terms {
 		out, err := translateCells(t, cells, borrows, cbs, p.Defs, false)
 		if err != nil {
-			return nil, nil, err
+			return nil, nil, p.unprovided("", t, th, err)
 		}
 		terms[i] = out
 	}

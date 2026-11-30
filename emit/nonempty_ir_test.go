@@ -83,3 +83,26 @@ func TestEqualityTypesWhatItCompares(t *testing.T) {
 		}
 	}
 }
+
+// alloc(t) IS t, EXTENSIONALLY (ADR 0115; the book's finding 132): a literal's length and entries are the
+// allocated table's, and a store into it makes another version, whose entries are not.
+func TestAllocIsItsArgument(t *testing.T) {
+	const f = "fn f(p ∈ Array(0..255)) (Int) where ∃ i ∈ 0..len(p) - 1 : p[i] == 0 { len(p) }\n"
+	ok := f + "export fn h() (Int) { f(alloc(array { 116, 120, 0 })) }\n"
+	if err := legalGo(t, ok); err != nil {
+		t.Errorf("a 0 among the allocated literal's entries: %v", err)
+	}
+	for what, src := range map[string]string{
+		"no 0":           f + "export fn h() (Int) { f(alloc(array { 116, 120, 1 })) }\n",
+		"the 0 replaced": f + "export fn h() (Int) { var b := alloc(array { 116, 120, 0 }); b[2] := 5; f(b) }\n",
+	} {
+		if err := legalGo(t, src); err == nil || !strings.Contains(err.Error(), "f requires ∃") {
+			t.Errorf("%s: want it refused by f's `where`, got %v", what, err)
+		}
+	}
+	emit.PlantAllocOpaque = true
+	defer func() { emit.PlantAllocOpaque = false }()
+	if err := legalGo(t, ok); err == nil || !strings.Contains(err.Error(), "f requires ∃") {
+		t.Errorf("with alloc opaque, want it refused by f's `where`, got %v: the case cannot fail", err)
+	}
+}

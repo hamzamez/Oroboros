@@ -1142,8 +1142,9 @@ point too, found eleven, four fixed:
      alloc(array { 116, …, 0 }))` is refused (*requires ∃ i ∈ 0..len(path) - 1 : path(i) == 0 at a
      call*), where `load_file(w, array { 116, …, 0 })` is proven: the facts at the call have neither
      the allocated literal's length nor its entries. A correct program refused, no wrong answer.
-     Found writing trpload's test (2026-11-25). **Open**: `alloc`'s value is its argument's,
-     extensionally (ADR 0115), so its reads and length are the literal's.
+     Found writing trpload's test (2026-11-25). **Fixed**: `alloc`'s value is its
+     argument's, extensionally (ADR 0115), so its reads and length are the literal's
+     ([unprovided](../../gauntlet/results/unprovided-2026-11-30.md)).
 133. **A table's set is no fact at a read's or a store's position.** `export fn run(t ∈
      Array(0..15))` storing `h[t[i]] := …` into 16 elements, and a let-bound literal's elements
      indexing a store, were refused (*0 <= t(i) does not follow*) on every target, while the IR's
@@ -1187,8 +1188,8 @@ point too, found eleven, four fixed:
      reduces to `i >= len(o) || (if o(i - 1) > o(i) { false } else { again(i + 1) })`, an `again`
      under an `if` (ADR 0015), which `TestShowTermReadsBackToItsTerm` refuses for every definition
      of the corpus. The program compiles; only its display is wrong. Found writing csort
-     (2026-11-25), which folds a Boolean instead. **Open**: the printer writes the disjunction's
-     arms back as a chain.
+     (2026-11-25), which folds a Boolean instead. **Closed**: it is printed as the chain
+     it is, read again 2026-11-30.
 139. **An unread call whose λ writes a cell was dropped: a wrong answer.** `same =
      slices.EqualFunc(a, b, fn(x, y) { k := k + 1; x == y })` with `same` never read printed `k`
      as 0, and JavaScript's `Array.every` likewise: both are declared pure, and the printers
@@ -1281,9 +1282,9 @@ point too, found eleven, four fixed:
      Element was refused where a Node was wanted, and no one was told (2026-11-30). **Fixed**
      ([kept](../../gauntlet/results/kept-2026-11-30.md)), and a name that is no set's is refused.
 162. **A named claim is no set at a definition's parameter**: `f ∈ browser.EventListener` is refused where the arrow
-     it names, `f ∈ fn(e ∈ browser.Event) ()`, is taken (2026-11-30). **Open**.
+     it names, `f ∈ fn(e ∈ browser.Event) ()`, is taken (2026-11-30). **Said**, with the arrow to write ([unprovided](../../gauntlet/results/unprovided-2026-11-30.md)).
 163. **A program of a host a target has not is refused for another reason**: the counter on Go is told about its
-     cell, not that Go has no `browser/document` (2026-11-30). **Open**.
+     cell, not that Go has no `browser/document` (2026-11-30). **Fixed** ([unprovided](../../gauntlet/results/unprovided-2026-11-30.md)).
 169. **A page was given files.** Every program compiled for `js` compiled for `browser`, `os.ReadFile` among them, since
      Node's declarations were in the layer below both; in a page it fails at its first line (2026-11-30). **Fixed**
      ([firstclass](../../gauntlet/results/firstclass-2026-11-30.md)): they are `node`'s, and the browser refuses them.

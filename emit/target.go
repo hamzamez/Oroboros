@@ -2345,6 +2345,12 @@ func isBackend(n string) bool {
 // Library is D_T, the definitions this target contributes.
 func (tg *Target) Library() core.TargetDefs { return tg.Defs }
 
+// Provides says the target declares q, or defines it (core/unprovided.go).
+func (tg *Target) Provides(q string) bool {
+	_, ok := tg.Prims[q]
+	return ok || tg.IsDefinition(q)
+}
+
 // PlantRealizationCaptures makes no name a target's realization, as before ADR
 // 0161: `fn big_of(x) { x + 1 }` is then captured by the target's inclusion, and
 // `decimal(big_of(5))` prints 5.

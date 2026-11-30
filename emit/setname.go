@@ -107,6 +107,25 @@ func (tg *Target) unboundSet(ty string) string {
 // position names it.
 func (tg *Target) headerSets(name string, sig *core.Sig) error {
 	refuse := func(where, ty, atom string) error {
+		// A CALLBACK'S NAMED CLAIM is an arrow a host's declaration names (ADR 0133, 0143); a
+		// definition's parameter takes the arrow (ADR 0178)
+		if d, _, ok := tg.CallbackDecl(strings.TrimPrefix(ty, core.CallbackPrefix)); ok && strings.HasPrefix(ty, core.CallbackPrefix) {
+			ps := make([]string, len(d.Params))
+			for i, p := range d.Params {
+				n := fmt.Sprintf("x%d", i+1)
+				if i < len(d.Names) && d.Names[i] != "" {
+					n = d.Names[i]
+				}
+				ps[i] = core.ShowName(n) + " ∈ " + core.ShowSet(p)
+			}
+			r := core.ShowSet(d.Result)
+			if r != "()" {
+				r = "(" + r + ")"
+			}
+			return fmt.Errorf("%s: its header's %s names the callback claim %s, which a host's declaration names: a "+
+				"definition's parameter takes the arrow it is, fn(%s) %s (ADR 0178)", core.ShowName(name), where,
+				core.ShowName(strings.TrimPrefix(ty, core.CallbackPrefix)), strings.Join(ps, ", "), r)
+		}
 		return fmt.Errorf("%s: its header's %s names %s, which is no set: not one of the language's "+
 			"and not declared by target %s (spec/typevalues.md §1a, "+
 			"ADR 0073). Declare it, import the module that does, or correct the name",

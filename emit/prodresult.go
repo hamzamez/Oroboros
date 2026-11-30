@@ -491,12 +491,98 @@ func EtaTails(tg *Target, t *core.Term) *core.Term {
 			}
 		}
 	}
+	if r := letOfProductRead(out); r != nil && !PlantReadNamedWhole {
+		return r
+	}
 	if appliedTable(tg, out) && !PlantAppliedTableLeft {
 		return core.App(core.Name("let"), kids[0],
 			core.FnClosed([]string{"#t"}, core.App(&core.Term{Kind: core.KBound}, core.Shift(kids[1], 0, 1))))
 	}
 	return out
 }
+
+// A READ NAMED BEFORE A STORE IS ITS COMPONENTS (the book's finding 175). `r = m[5]; m[5] := 2; case r
+// { … }` binds the read where it is written, (let (m 5) (fn (r) B)), and a product has no one name: it is
+// η's expansion, r = λk. k ē, so the let is the eliminator, ((m 5) (fn (ē) B[r := λk. k ē])), the read in
+// its own place and each of its uses β. A map's option and a table of tuples' element are both it.
+//
+// letOfProductRead is that term, or nil: t is a let of a variable's read whose name B eliminates.
+func letOfProductRead(t *core.Term) *core.Term {
+	if t.Kind != core.KApp || len(t.Kids) != 3 || t.Kids[0].Kind != core.KName || t.Kids[0].Name != "let" ||
+		t.Kids[2].Kind != core.KFn || len(t.Kids[2].Params) != 1 {
+		return nil
+	}
+	v, lam := t.Kids[1], t.Kids[2]
+	if v.Kind != core.KApp || len(v.Kids) != 2 || v.Kids[0].Kind != core.KBound || v.Kids[1].Kind == core.KFn {
+		return nil
+	}
+	n := 0
+	var find func(x *core.Term, depth int)
+	find = func(x *core.Term, depth int) {
+		if x == nil || n > 0 {
+			return
+		}
+		if x.Kind == core.KApp && len(x.Kids) == 2 && x.Kids[0].Kind == core.KBound && x.Kids[0].Depth == depth &&
+			x.Kids[0].Index == 0 && x.Kids[1].Kind == core.KFn && len(x.Kids[1].Params) >= 2 {
+			n = len(x.Kids[1].Params)
+			return
+		}
+		d := depth
+		if x.Kind == core.KFn {
+			d++
+		}
+		for _, k := range x.Kids {
+			find(k, d)
+		}
+	}
+	find(lam.Closed(), 0)
+	if n == 0 {
+		return nil
+	}
+	const whole = "#read-whole"
+	var names []string
+	var parts []*core.Term
+	for j := 0; j < n; j++ {
+		names = append(names, fmt.Sprintf("#read-part%d", j))
+		parts = append(parts, core.Name(names[j]))
+	}
+	var put func(x *core.Term) *core.Term
+	put = func(x *core.Term) *core.Term {
+		switch {
+		case x == nil:
+			return nil
+		case x.Kind == core.KName && x.Name == whole:
+			return core.Fn([]string{"#k"}, core.App(core.Name("#k"), parts...))
+		case x.Kind == core.KApp && len(x.Kids) == 2 && x.Kids[0].Kind == core.KName && x.Kids[0].Name == whole &&
+			x.Kids[1].Kind == core.KFn && len(x.Kids[1].Params) == n:
+			return put(x.Kids[1].OpenWith(parts))
+		case x.Kind != core.KApp && x.Kind != core.KFn:
+			return x
+		}
+		kids := make([]*core.Term, len(x.Kids))
+		for i, k := range x.Kids {
+			kids[i] = put(k)
+		}
+		// a product the elimination left at its own eliminator: ⟨ē⟩ f = f ē
+		if x.Kind == core.KApp && len(kids) == 2 && kids[0] != x.Kids[0] && isProductTerm(kids[0]) && kids[1].Kind == core.KFn {
+			if es := kids[0].Closed().Args(); len(es) == len(kids[1].Params) {
+				out := make([]*core.Term, len(es))
+				for i, e := range es {
+					out[i] = core.Shift(e, 0, -1)
+				}
+				return core.App(kids[1], out...)
+			}
+		}
+		c := *x
+		c.Kids = kids
+		return &c
+	}
+	return core.App(v, core.Fn(names, put(lam.OpenWith([]*core.Term{core.Name(whole)}))))
+}
+
+// PlantReadNamedWhole leaves a read of a product to one name, as before: `r = m[5]; m[5] := 2; case r { … }` is
+// refused as an index past a length (TestAReadNamedBeforeAStore).
+var PlantReadNamedWhole bool
 
 // A TABLE IS NAMED BEFORE IT IS READ: (E i), E no variable, is (let E (fn (t) (t i))), which
 // every pass reads, the index's obligation among them. `row(200)[100]`, a definition's table

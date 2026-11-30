@@ -583,6 +583,17 @@ func (c *linChecker) walk(t *core.Term, name string, st *linState) error {
 		return c.walk(t.Kids[1], name, st)
 	}
 
+	// A REDEX'S ARGUMENTS ARE EVALUATED BEFORE ITS BODY, as a let's value is: a product's
+	// components read and then a store (product.go's elimination)
+	if t.Kind == core.KApp && len(t.Kids) > 1 && t.Kids[0].Kind == core.KFn && len(t.Kids[0].Params) == len(t.Kids)-1 && !PlantRedexBodyFirst {
+		for _, a := range t.Kids[1:] {
+			if err := c.walk(a, name, st); err != nil {
+				return err
+			}
+		}
+		return c.walk(t.Kids[0], name, st)
+	}
+
 	// `if`: the condition, then the branches INDEPENDENTLY. A buffer moved in
 	// one arm is not moved in the other, and the join is conservative.
 	if c.isKind(t, "cond") && len(t.Kids) == 4 {
@@ -646,3 +657,7 @@ func (c *linChecker) dead(name, how string, st *linState) error {
 // sameName is the identity spelling: a check that opens a binder only to read
 // it needs the raw names, not a host's.
 func sameName(s string) string { return s }
+
+// PlantRedexBodyFirst walks a redex's body before its arguments, as before: a tuple read and
+// then stored over is refused as read after it was handed on (TestAReadNamedBeforeAStore).
+var PlantRedexBodyFirst bool

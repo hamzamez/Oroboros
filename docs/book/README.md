@@ -1308,7 +1308,7 @@ point too, found eleven, four fixed:
 174. **A table read where it is made was refused at lowering**, `squares(12)[7]`, with a message of the compiler's own
      (2026-11-30). **Fixed** ([mapstrings](../../gauntlet/results/mapstrings-2026-11-30.md)): it is named, and its index owes its domain.
 175. **A map's read bound to a name before a store is read as a table's**: `r = m[5]; m[5] := 2; case r { … }` is refused
-     with *5 < len(m) does not follow* (2026-11-30). **Open**.
+     with *5 < len(m) does not follow* (2026-11-30). **Fixed** ([readnamed](../../gauntlet/results/readnamed-2026-11-30.md)).
 176. **A parameter in the whole word was owed by no call**, nor one in a target's name of it, `go.Word` (2026-11-30): what
      its function ensured of a word was then assumed of 2⁶³ + n, and a read past a table's end was proven and compiled.
      **Fixed** ([setclaims](../../gauntlet/results/setclaims-2026-11-30.md)): a range is a range, and a name of one is what it names.

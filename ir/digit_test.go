@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"oroboros/emit"
+	"oroboros/planted"
 )
 
 // numeralTargets are the targets whose integers above the word are K(ℕ*):
@@ -75,6 +76,9 @@ func TestTheLibraryIsDecidedOnEveryTargetItServes(t *testing.T) {
 		for _, b := range undecidedInstances(t, tg) {
 			t.Errorf("an instance a program calls is not decided: %s", b)
 		}
+	}
+	if !planted.Due(t) {
+		return
 	}
 	PlantQuotientWordOnly = true
 	defer func() { PlantQuotientWordOnly = false }()

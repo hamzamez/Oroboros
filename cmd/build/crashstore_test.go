@@ -11,6 +11,7 @@ import (
 	"oroboros/core"
 	"oroboros/emit"
 	"oroboros/ir"
+	"oroboros/planted"
 )
 
 // A CRASH BESIDE A STORE LEAVES THE BUFFER AS IT IS (ADR 0090, 0119): 0 is initial,
@@ -161,6 +162,9 @@ export fn main() {
 	code, err := genGo(t, sum)
 	if err != nil || strings.Contains(code, "big.Int") {
 		t.Errorf("on Go n + n should be in the word: %v\n%s", err, code)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	ir.PlantNeverIsTop = true
 	_, err = crashOn(t, sum, "windows")

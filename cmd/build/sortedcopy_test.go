@@ -6,6 +6,7 @@ import (
 
 	"oroboros/core"
 	"oroboros/emit"
+	"oroboros/planted"
 )
 
 const sortedCopySrc = "use io\n\nfn copy(x ∈ Array(Int), c ∈ fn(u ∈ Int, v ∈ Int) (Int) pure) (r ∈ Array(Int))\n" +
@@ -65,11 +66,17 @@ func sortedCopyFault(t *testing.T, name string, on *bool) {
 // schedule (cmd/check/groups.go) can place each: the instance re-decided and
 // one sort here, the symbol's arguments impure (three minutes) below.
 func TestASortedCopysFaults(t *testing.T) {
+	if !planted.Due(t) {
+		return
+	}
 	sortedCopyFault(t, "the instance re-decided", &core.PlantInstanceRedecided)
 	sortedCopyFault(t, "one sort", &emit.PlantOneSort)
 }
 
 func TestASortedCopyNeedsItsArgumentsPurified(t *testing.T) {
+	if !planted.Due(t) {
+		return
+	}
 	sortedCopyFault(t, "the symbol's arguments impure", &emit.PlantSymbolArgsImpure)
 }
 

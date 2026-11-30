@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"oroboros/planted"
 	"strings"
 	"testing"
 )
@@ -37,6 +38,9 @@ func TestADeadRegionCrossesACall(t *testing.T) {
 	}
 	if !has(calls, natPrefix+"mul-small"+TokSuffix) {
 		t.Fatalf("the factorial loop should call mul-small's token variant, calls %v", calls)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	PlantNoTokenCall = true
 	calls, err = callsOn(t, factLoopSrc)

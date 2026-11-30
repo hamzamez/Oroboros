@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"oroboros/emit"
+	"oroboros/planted"
 )
 
 // THE SQUARE IS POLARIZATION'S (karatsuba-research.md §12): the squares of
@@ -37,6 +38,9 @@ func TestASquareIsPolarizations(t *testing.T) {
 	out, err := buildAndRun(t, prog, "windows", "")
 	if got := strings.Fields(out); err != nil || strings.Join(got, " ") != strings.Join(want, " ") {
 		t.Fatalf("squares on windows: %q, %v; want %v", out, err, want)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	emit.PlantSquareFault = true
 	out, err = buildAndRun(t, prog, "windows", "")

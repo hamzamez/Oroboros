@@ -8,6 +8,7 @@ import (
 
 	"oroboros/emit"
 	"oroboros/ir"
+	"oroboros/planted"
 )
 
 // A SIGNED SUM IS THE GROUP COMPLETION'S (ADR 0098): on windows, which has no
@@ -58,6 +59,9 @@ func TestAnUnboundedDifferenceIsTheNumeralsOfAnyLength(t *testing.T) {
 	if err != nil || strings.Join(strings.Fields(out), " ") != want {
 		t.Errorf("unbounded differences on windows: %q, %v; want %s", out, err, want)
 	}
+	if !planted.Due(t) {
+		return
+	}
 	ir.PlantNatFault = true
 	defer func() { ir.PlantNatFault = false }()
 	out, err = buildAndRun(t, src, "windows", "")
@@ -90,6 +94,9 @@ func TestAQuotientByANumeralIsAlgorithmDs(t *testing.T) {
 	out, err := buildAndRun(t, src, "windows", "")
 	if err != nil || strings.Join(strings.Fields(out), " ") != want {
 		t.Errorf("Algorithm D on windows: %q, %v; want %s", out, err, want)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	// y = 3.1·10⁵⁷ + z is not 0, which `/` owes: its exact form is past the
 	// linear fragment's int64, so the fragment holds its weakening, y ≥ 2⁶³ − 1

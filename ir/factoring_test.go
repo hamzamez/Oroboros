@@ -6,6 +6,7 @@ import (
 
 	"oroboros/core"
 	"oroboros/emit"
+	"oroboros/planted"
 )
 
 // callsOn takes src's one export on windows through the whole pipeline, and
@@ -61,6 +62,9 @@ func TestACallOutsideItsContractIsInlined(t *testing.T) {
 	calls, err := callsOn(t, fibSrc)
 	if err != nil || len(calls) == 0 {
 		t.Fatalf("the program as written: want calls of program functions, got %v, %v", calls, err)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	PlantNarrowNumeral = true
 	defer func() { PlantNarrowNumeral = false }()

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"oroboros/emit"
+	"oroboros/planted"
 )
 
 // KARATSUBA'S PRODUCT IS THE INTEGERS' (karatsuba-research.md): the products
@@ -39,6 +40,9 @@ func TestKaratsubasProductIsTheIntegers(t *testing.T) {
 	out, err := buildAndRun(t, prog, "windows", "")
 	if got := strings.Fields(out); err != nil || strings.Join(got, " ") != strings.Join(want, " ") {
 		t.Fatalf("Karatsuba on windows: %q, %v; want %v", out, err, want)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	emit.PlantKaratsubaFault = true
 	out, err = buildAndRun(t, prog, "windows", "")

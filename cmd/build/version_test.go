@@ -9,6 +9,7 @@ import (
 
 	"oroboros/emit"
 	"oroboros/ir"
+	"oroboros/planted"
 )
 
 // A VERSION IS ONE VALUE OF ITS TARGET (emit/version.go): programs built as the
@@ -80,6 +81,9 @@ func TestAVersionIsOneValueOfItsTargetWhichIsFreed(t *testing.T) {
 	}
 	t.Logf("%d analyses over %d versions, each one value", n, states)
 
+	if !planted.Due(t) {
+		return
+	}
 	emit.PlantPrimNoVersion = true
 	_, _, twice, _ = build(corpus[1:2])
 	emit.PlantPrimNoVersion = false

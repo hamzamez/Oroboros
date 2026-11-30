@@ -10,6 +10,7 @@ import (
 	"oroboros/core"
 	"oroboros/emit"
 	"oroboros/ir"
+	"oroboros/planted"
 )
 
 // fillSrc is a kept definition that lends its buffer: |fill| ≥ T, called once.
@@ -188,6 +189,9 @@ export fn main() {
 	right, err := buildAndRun(t, unstated, "windows", "")
 	if err != nil || strings.Count(right, "1") != 12 {
 		t.Errorf("the unstated result's witness: %q, %v; want twelve 1s", right, err)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	ir.PlantTypingResult = true
 	got, err = buildAndRun(t, unstated, "windows", "")

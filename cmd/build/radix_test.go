@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"oroboros/emit"
+	"oroboros/planted"
 )
 
 // PRINTING IS A TREE OF DIVISIONS (radix-research.md, ADR 0111): the numerals
@@ -46,6 +47,9 @@ func TestPrintingIsATreeOfDivisions(t *testing.T) {
 		t.Fatalf("numerals on windows: %v; %d fields, want the %d of the expect line", err, len(got), n)
 	}
 
+	if !planted.Due(t) {
+		return
+	}
 	emit.PlantTreeNoAddBack = true
 	out, err = buildAndRun(t, prog, "windows", "")
 	emit.PlantTreeNoAddBack = false

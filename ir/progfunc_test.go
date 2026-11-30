@@ -6,6 +6,7 @@ import (
 
 	"oroboros/core"
 	"oroboros/emit"
+	"oroboros/planted"
 )
 
 // lowerOn lowers src's one export on windows, unchanged by the pipeline.
@@ -119,6 +120,9 @@ func TestACallsResultIsReleasedByItsCaller(t *testing.T) {
 	want := count()
 	if want < 1 {
 		t.Fatalf("want the call's results released; %d releases", want)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	PlantCallArgsEscape = true
 	defer func() { PlantCallArgsEscape = false }()

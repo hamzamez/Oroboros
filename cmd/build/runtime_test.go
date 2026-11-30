@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"oroboros/emit"
+	"oroboros/planted"
 )
 
 // THE TRIPLE'S RUNTIME DIVIDES (ADR 0123). On i686, LLVM's code generator
@@ -276,6 +277,9 @@ export fn main() {
 	}
 	if got := strings.ReplaceAll(strings.TrimSpace(out), "\r\n", "\n"); got != want {
 		t.Errorf("windows32's K(ℕ*):\n%s\nwant\n%s", got, want)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	emit.PlantNatBase64 = true
 	_, err = buildAndRunNoExec(t, src, "windows32")

@@ -1,0 +1,45 @@
+// Package planted says when a test is held to its planted faults.
+//
+// A planted fault shows that a test can fail: it is a test of the test, and what it finds is
+// that a witness has gone blind. It computes nothing of the compiler's answers, which the
+// test's own assertions say, in every run. Its compiles were 38% of cmd/build's time, so the
+// check asks for the faults once a day, in the run from scratch, and in an incremental run of
+// the tests that the change edits, whose witnesses are new (hamza, 2026-11-30: "B").
+package planted
+
+import (
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+)
+
+// Due reports whether the calling test is held to its planted faults in this run: always,
+// but in an incremental run of the check (ORO_FAULTS=edited), where a file that is not among
+// those the change edits (ORO_FAULT_FILES, by `;`) is not.
+func Due(t testing.TB) bool {
+	t.Helper()
+	if os.Getenv("ORO_FAULTS") != "edited" {
+		return true
+	}
+	_, file, _, ok := runtime.Caller(1)
+	if !ok {
+		return true
+	}
+	if !Edited(filepath.ToSlash(file), os.Getenv("ORO_FAULT_FILES")) {
+		t.Log("the planted faults are the daily run's: this file is not edited")
+		return false
+	}
+	return true
+}
+
+// Edited says whether a source file's absolute path is one of the listed repository paths.
+func Edited(file, list string) bool {
+	for _, p := range strings.Split(list, ";") {
+		if p != "" && strings.HasSuffix(file, "/"+p) {
+			return true
+		}
+	}
+	return false
+}

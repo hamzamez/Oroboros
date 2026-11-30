@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"oroboros/ir"
+	"oroboros/planted"
 )
 
 // A POINT IS ITS CONSTANT (the book's finding 120, ADR 0156). An export
@@ -88,6 +89,9 @@ func TestAStaticNumeralIsNeverReleased(t *testing.T) {
 	defer func() { ir.KeepThreshold = old }()
 	if got, err := runOnMayFail(t, src, "windows"); err != nil || got != want {
 		t.Errorf("a kept function returning constants should print %s, got %q, %v", want, got, err)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	ir.PlantStaticNumeralEscapes = true
 	got, err := runOnMayFail(t, src, "windows")

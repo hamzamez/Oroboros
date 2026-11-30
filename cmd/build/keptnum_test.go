@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"oroboros/ir"
+	"oroboros/planted"
 )
 
 // A KEPT DEFINITION'S RESULT ABOVE THE WORD IS AN INTEGER AT ITS CALLERS
@@ -51,11 +52,13 @@ func TestAKeptNumeralIsAnIntegerAtItsCallers(t *testing.T) {
 	if !keptHere("calc") {
 		t.Error("calc was not kept: the witness does not reach a kept definition's numeral")
 	}
-	ir.PlantKeptNumeralAsTable = true
-	got, err = runOnMayFail(t, numeral, "windows")
-	ir.PlantKeptNumeralAsTable = false
-	if err == nil || !strings.Contains(err.Error(), "W5") {
-		t.Errorf("with the numeral registered by its carrier, want W5's refusal, got %q, %v", got, err)
+	if planted.Due(t) {
+		ir.PlantKeptNumeralAsTable = true
+		got, err = runOnMayFail(t, numeral, "windows")
+		ir.PlantKeptNumeralAsTable = false
+		if err == nil || !strings.Contains(err.Error(), "W5") {
+			t.Errorf("with the numeral registered by its carrier, want W5's refusal, got %q, %v", got, err)
+		}
 	}
 
 	const limbs = "use win/print\n\n" +
@@ -82,6 +85,9 @@ func TestAKeptNumeralIsAnIntegerAtItsCallers(t *testing.T) {
 	}
 	if keptHere("calc") {
 		t.Error("calc, its result on fixed limbs, was kept")
+	}
+	if !planted.Due(t) {
+		return
 	}
 	ir.PlantKeepFixedLimbs = true
 	got, err = runOnMayFail(t, limbs, "windows")
@@ -127,6 +133,9 @@ func TestAKeptNumeralIsReadByItsAbstractionFunction(t *testing.T) {
 	}
 	if !keptHere("calc") || !keptHere("outer") {
 		t.Errorf("calc and outer are not both kept: %v", ir.LastKept())
+	}
+	if !planted.Due(t) {
+		return
 	}
 	// calc's declared set is its kept post (ADR 0179): without it the call is
 	// [−∞, +∞] and outer's claim, decided at its definition, does not hold kept

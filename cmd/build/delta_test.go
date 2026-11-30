@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"oroboros/core"
+	"oroboros/planted"
 )
 
 // AN UNFOLDING IS A FUNCTION OF ITS DEFINITION (core/delta.go): programs built as
@@ -49,6 +50,9 @@ export fn main() { f(3) }
 `
 	if _, err := buildOnly(t, src, "go"); err == nil || !strings.Contains(err.Error(), "String is required") {
 		t.Fatalf("size takes a String and is given an integer, and the build says %v", err)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	core.PlantDeltaChecked = false
 	core.PlantDeltaNoClaims = true

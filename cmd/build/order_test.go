@@ -7,6 +7,7 @@ import (
 	"oroboros/core"
 	"oroboros/emit"
 	"oroboros/ir"
+	"oroboros/planted"
 )
 
 // utf8Program encodes a string, reads two of its bytes, and checks the
@@ -119,6 +120,9 @@ func TestTheOrderIsLexicographic(t *testing.T) {
 // table to pass.
 func TestAKeptFunctionReadsItsTablesAtItsWidths(t *testing.T) {
 	const want = "-1 1 -1 1 0 -1 -1 0 1 1"
+	if !planted.Due(t) {
+		return
+	}
 	ir.PlantWidthAtKeptCall = true
 	_, err := runOn(t, orderProgram, "windows")
 	if err == nil {

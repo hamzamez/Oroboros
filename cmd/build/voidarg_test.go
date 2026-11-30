@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"oroboros/ir"
+	"oroboros/planted"
 )
 
 // A VOID C CALL'S UNSIGNED ARGUMENT IS CONVERTED (delta-2026-11-28's W5): a
@@ -32,6 +33,9 @@ export fn main() {
 	}
 	if got != "e 1" {
 		t.Errorf("the program says %q", got)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	ir.PlantCStmtUUnconverted = true
 	defer func() { ir.PlantCStmtUUnconverted = false }()

@@ -51,7 +51,7 @@ import (
 )
 
 // compilerPackages are the step's packages, as `go test` patterns.
-var compilerPackages = []string{"./core/", "./emit/", "./ir/...", "./cmd/..."}
+var compilerPackages = []string{"./planted/", "./core/", "./emit/", "./ir/...", "./cmd/..."}
 
 // testKey names a top-level test of a package.
 type testKey struct{ pkg, test string }
@@ -310,6 +310,33 @@ type testEvent struct {
 	Output  string
 }
 
+// editedTests are the test files the working tree changes, by `;`: a commit's own, and the
+// last commit's when nothing is changed since, so a run after a commit asks what one before
+// it would have.
+func (c *checker) editedTests() string {
+	names := func(args ...string) []string {
+		cmd := exec.Command("git", args...)
+		cmd.Dir = c.root
+		b, err := cmd.Output()
+		if err != nil {
+			return nil
+		}
+		var out []string
+		for _, p := range strings.Split(string(b), "\n") {
+			if p = strings.TrimSpace(p); strings.HasSuffix(p, "_test.go") {
+				out = append(out, p)
+			}
+		}
+		return out
+	}
+	all := append(names("diff", "--name-only", "HEAD"), names("ls-files", "-o", "--exclude-standard")...)
+	if len(all) == 0 {
+		all = names("diff", "--name-only", "HEAD~1", "HEAD")
+	}
+	sort.Strings(all)
+	return strings.Join(all, ";")
+}
+
 // compilerStep runs the schedule, every group at once.
 func (c *checker) compilerStep() result {
 	listed, err := c.listTests()
@@ -344,6 +371,7 @@ func (c *checker) compilerStep() result {
 		took   time.Duration
 	}
 	runs := make([]ran, len(groups))
+	edited := c.editedTests()
 	var wg sync.WaitGroup
 	for i, g := range groups {
 		wg.Add(1)
@@ -374,7 +402,8 @@ func (c *checker) compilerStep() result {
 			// (six at once: 555 → 316 s of CPU; checktime-2026-11-30)
 			cmd.Env = append(os.Environ(), "GOGC=400", "GOMEMLIMIT=1200MiB")
 			if c.incremental {
-				cmd.Env = append(cmd.Env, "ORO_PROPERTY=sample")
+				// and holds to their planted faults the tests this change edits (planted)
+				cmd.Env = append(cmd.Env, "ORO_PROPERTY=sample", "ORO_FAULTS=edited", "ORO_FAULT_FILES="+edited)
 			}
 			var out bytes.Buffer
 			cmd.Stdout = &out

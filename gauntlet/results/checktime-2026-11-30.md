@@ -35,7 +35,17 @@ against 12, the processors already taken).
 
 ## Not built
 
-A disk memo of the library's instances (12% of `cmd/build`); the planted faults less often, which is hamza's to decide.
+A disk memo of the library's instances (12% of `cmd/build`).
+
+## The planted faults, daily (hamza: "B")
+
+A planted fault is a test of a test: it shows that a witness can fail, and says nothing of the compiler's answers, which the
+test's assertions do in every run. `planted.Due(t)` is true in the run from scratch, once a day, and in an incremental run for a
+test whose file the change edits, so a new witness is always held to its faults (`planted/`, `cmd/check/groups.go`). Of the 624 s
+the faults' compiles take in `cmd/build`, twenty tests hold 487, one of them 131: those are guarded, with four of `ir`'s. The
+other 178 files' faults run as they did, 137 s among them.
+
+**What it gives up**: a witness gone blind is noticed within a day, and not in the run that blinded it. A wrong answer is not.
 
 ## Paid and bought
 
@@ -43,6 +53,6 @@ A disk memo of the library's instances (12% of `cmd/build`); the planted faults 
 |---|---|
 | bought | an edited test, or the check's own test, reruns its package; an accept costs what a plain run does |
 | emitted text, proofs, refusals | none |
-| the check | no verdict less: each is computed when what it reads moved, and all daily |
+| the check | no verdict less: each is computed when what it reads moved, and all daily; twenty-four tests' planted faults daily |
 | compiler | 0; the check 190 lines, 120 of tests |
 | compile time, run time | none |

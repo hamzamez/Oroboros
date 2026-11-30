@@ -9,6 +9,7 @@ import (
 
 	"oroboros/core"
 	"oroboros/emit"
+	"oroboros/planted"
 )
 
 // A LENT BUFFER IS NOALIAS, AND ITS PREMISE IS REFUSED TWICE (φ's fourth kind;
@@ -35,17 +36,19 @@ func TestALentBufferIsNoalias(t *testing.T) {
 	if _, err := buildAndRunNoExec(t, aliased, "windows"); err == nil || !strings.Contains(err.Error(), "R2") {
 		t.Errorf("R2 should refuse a buffer handed to one call twice, got %v", err)
 	}
-	core.PlantR2Off = true
-	_, err := buildAndRunNoExec(t, aliased, "windows")
-	core.PlantR2Off = false
-	if err == nil || !strings.Contains(err.Error(), "after it has already been handed on") {
-		t.Errorf("with R2 off, linearity should refuse the read of b after it was handed on, got %v", err)
-	}
-	core.PlantR2Off, emit.PlantLoopBodyFirst = true, true
-	_, err = buildAndRunNoExec(t, aliased, "windows")
-	core.PlantR2Off, emit.PlantLoopBodyFirst = false, false
-	if err != nil && strings.Contains(err.Error(), "after it has already been handed on") {
-		t.Errorf("a loop's body walked before its initial values: refused still, the plant unseen: %v", err)
+	if planted.Due(t) {
+		core.PlantR2Off = true
+		_, err := buildAndRunNoExec(t, aliased, "windows")
+		core.PlantR2Off = false
+		if err == nil || !strings.Contains(err.Error(), "after it has already been handed on") {
+			t.Errorf("with R2 off, linearity should refuse the read of b after it was handed on, got %v", err)
+		}
+		core.PlantR2Off, emit.PlantLoopBodyFirst = true, true
+		_, err = buildAndRunNoExec(t, aliased, "windows")
+		core.PlantR2Off, emit.PlantLoopBodyFirst = false, false
+		if err != nil && strings.Contains(err.Error(), "after it has already been handed on") {
+			t.Errorf("a loop's body walked before its initial values: refused still, the plant unseen: %v", err)
+		}
 	}
 	apart := plantOnce(t, src, "MAIN", "c = alloc(array { k mod 256 : k ∈ 0..255 })\n    z = shift(b, c) + shift(b, c)\n    w = shift(b, c) + shift(b, c) + shift(b, c)")
 	code, err := emittedLL(t, apart)

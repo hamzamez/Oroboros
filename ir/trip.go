@@ -185,6 +185,7 @@ func (a *intervals) tripRefine(s *Stmt, init, cur []fact, lc *exitFacts) bool {
 //
 //	p_k ≤ z.hi · Π_{i<k} uᵢ,    uᵢ ≥ the factor at the i-th back edge,
 //
+// and the head's fact is the greatest of these over k ≤ B (a factor may be 0),
 // by induction, each factor and p being non-negative so a product of upper
 // bounds bounds the product; and p_k ≥ z.lo when every factor is at least 1
 // (p never falls), p_k ≥ 0 otherwise. uᵢ is the factor's fact at its continue,
@@ -304,18 +305,33 @@ func (a *intervals) productInterval(body *Region, init []fact, steps []iv, lc *e
 	prod := z.hi.big()
 	if !best.IsInt64() || best.Int64() > 1<<16 {
 		// past 2¹⁶ edges, the geometric bound F^B alone
-		u := bound(0)
+		// every uᵢ is at most the last one, a parameter's bound rising with i: the first is the
+		// least, and z.hi · u₀^B bounded 70000! by 1 (PlantFirstFactorIsTheLargest)
+		u := (*big.Int)(nil)
+		if best.IsInt64() && best.Sign() > 0 {
+			u = bound(best.Int64() - 1)
+		}
+		if PlantFirstFactorIsTheLargest {
+			u = bound(0)
+		}
 		if u == nil || int64(u.BitLen())*best.Int64() >= endCap || !best.IsInt64() {
 			return out.norm()
 		}
-		prod.Mul(prod, new(big.Int).Exp(u, best, nil))
+		if u.Sign() == 0 {
+			u = big.NewInt(1) // the entry's value is the head's too
+		}
+		prod = new(big.Int).Mul(prod, new(big.Int).Exp(u, best, nil))
 	} else {
 		for i := int64(0); i < best.Int64(); i++ {
 			u := bound(i)
 			if u == nil {
 				return out.norm()
 			}
-			prod.Mul(prod, u)
+			// THE FACT IS THE HEAD'S AT EVERY k ≤ B, so it is the greatest of the products and not
+			// the last: a factor that is 0 takes the last to 0 and leaves z at the entry
+			if next := new(big.Int).Mul(prod, u); PlantLastProductIsTheLargest || next.Cmp(prod) > 0 {
+				prod = next
+			}
 			if prod.BitLen() >= endCap {
 				return out.norm()
 			}
@@ -326,6 +342,11 @@ func (a *intervals) productInterval(body *Region, init []fact, steps []iv, lc *e
 	}
 	return out.norm()
 }
+
+// PlantFirstFactorIsTheLargest and PlantLastProductIsTheLargest are Theorem 3 as it was built: the
+// factorial in 0..1 over 0..70000, and a product by a counter from 0 in 0..0, each accepted
+// (TestAProductsBoundHoldsAtEveryIteration).
+var PlantFirstFactorIsTheLargest, PlantLastProductIsTheLargest bool
 
 // PlantNoProductBound bounds no product along a loop: `fact`'s acc · i is then
 // unbounded above, and its claim 0..2^300 refused (TestAProductAlongALoopIsBounded).

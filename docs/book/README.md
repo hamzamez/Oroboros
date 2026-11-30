@@ -1342,6 +1342,9 @@ point too, found eleven, four fixed:
      refused at every call, "the claim s ∈ String is not proven" (2026-11-30). **Fixed** ([words](../../gauntlet/results/words-2026-11-30.md)).
 189. **Two equal tables were different on Go**: `==` at two parameters in `Array(0..2^80)` compiled to `slices.Equal` of two
      `[]*big.Int`, which compares pointers (2026-11-30). **Fixed** ([zequal](../../gauntlet/results/zequal-2026-11-30.md)).
+190. **Two false claims on a product along a loop were accepted** (2026-11-30): `(0..0)` of `loop q = 0, p = 5 { q >= n -> p; else ->
+     again(q + 1, p * q) }`, which is 5 at n = 0, and `(0..1)` of the factorial over 0..70000. Since 2026-11-26. **Fixed**
+     ([prodbound](../../gauntlet/results/prodbound-2026-11-30.md)).
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

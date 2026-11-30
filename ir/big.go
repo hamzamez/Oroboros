@@ -111,6 +111,12 @@ func selectBig(tg *emit.Target, f *Func, sig *core.Sig, bits int, signed, closed
 	}
 	g.collect(sig)
 	g.solve()
+	if inlined, err := g.exactDiagonals(); err != nil {
+		return 0, fmt.Errorf("Δ at a table of integers past the word: %w", err)
+	} else if inlined {
+		f.facts = nil
+		return selectBig(tg, f, sig, bits, signed, closed)
+	}
 	// Nothing held exactly and nothing demanded: no widening either. A demand
 	// only a result declared `Int` made, with nothing held exactly, is met by
 	// the word: every yield fits.

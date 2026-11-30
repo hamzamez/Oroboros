@@ -1,0 +1,20 @@
+// Δ AT A TABLE OF INTEGERS PAST THE WORD (ADR 0186, 0189): equal lengths, then equal entries, the
+// integers' equality and never the references'.
+//
+// run(n) = [a == b] + 2·[a == c] + 4·[a == d], a and b the cubes of 9·10¹² + n + k, c differing in its last
+// entry, d three words.
+//
+// skip: windows because "WIDER than the word of target windows"
+// expect: 1 1 1 1 1
+fn cube(n ∈ Int) (Int) { n * n * n }
+
+export fn run(n ∈ 0..100) {
+    a = alloc(array { cube(9000000000000 + n + k) : k ∈ 0..2 })
+    b = alloc(array { cube(9000000000000 + n + k) : k ∈ 0..2 })
+    c = alloc(array { cube(9000000000000 + n + if k == 2 { 7 } else { k }) : k ∈ 0..2 })
+    d = alloc(array { n + k : k ∈ 0..2 })
+    x = if a == b { 1 } else { 0 }
+    y = if a == c { 2 } else { 0 }
+    z = if a == d { 4 } else { 0 }
+    x + y + z
+}

@@ -6213,6 +6213,11 @@ func DiagonalKey(ty string) string {
 		switch scalar(e) {
 		case "int":
 			return "table"
+		case "":
+			// ℤ's: one diagonal, whichever rung its elements are held in (ir.exactDiagonals)
+			if (e == core.BigType || core.UnboundedRange(e)) && !PlantDiagonalOfWordsOnly {
+				return "table"
+			}
 		case "bool", "string":
 			return scalar(e) + "s"
 		}
@@ -6270,6 +6275,10 @@ func (tg *Target) Diagonal(key string) (name string, def bool) {
 	}
 	return "eq.of-" + strings.ReplaceAll(key, "_", "-"), true
 }
+
+// PlantDiagonalOfWordsOnly knows no diagonal at a table of ℤ, as before: `==` at two parameters in
+// `Array(Int)` is refused by the IR's verifier (TestTheDiagonalOfAnExportsTableOfZ).
+var PlantDiagonalOfWordsOnly bool
 
 // PlantDiagonalDerivedEverywhere ignores the hosts' equalities of tables and
 // maps, each realized by the language's term: still correct, so the selection

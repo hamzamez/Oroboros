@@ -348,6 +348,8 @@ func tainted(tg *emit.Target, f *Func, sig *core.Sig) map[V]bool {
 				// set (CheckCallSets). As a sink, windows' `io.print_int(p)` kept
 				// p * p a word, trapped under -checked, where the inlined program
 				// holds it in ℤ and prints 3¹²⁸.
+			case isTableDiagonal(tg, s):
+				// Δ is of one table and another, whatever holds them: no sink
 			case s.Op == OCall:
 				p := tg.Prims[s.Name]
 				for j, a := range s.Args {

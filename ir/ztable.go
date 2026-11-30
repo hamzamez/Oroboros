@@ -94,7 +94,7 @@ func tableClasses(tg *emit.Target, f *Func, sig *core.Sig) *tclassOf {
 	if PlantTableIsAWord || WordsOnly || !tg.HasBig() || tg.BigRepr == "limbs" {
 		return nil
 	}
-	return classesOf(tg, f, func(j int) bool { return resultFixes(sig, j) })
+	return classesOf(tg, f, func(j int) bool { return resultFixes(sig, j) }, true)
 }
 
 // doubleClasses are f's classes a double word may hold (double.go): every boundary fixes
@@ -103,7 +103,7 @@ func doubleClasses(tg *emit.Target, f *Func) *tclassOf {
 	if PlantTableNoDouble || tg.DoubleWidth != 128 {
 		return nil
 	}
-	c := classesOf(tg, f, func(int) bool { return true })
+	c := classesOf(tg, f, func(int) bool { return true }, false)
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			if s := &r.Stmts[i]; s.Op == OTabulate {
@@ -132,7 +132,8 @@ func DoubleTable(ty string) bool {
 	return ok && pastBothWords(e)
 }
 
-func classesOf(tg *emit.Target, f *Func, resultFixed func(j int) bool) *tclassOf {
+// classesOf are f's classes of tables, freeDiagonal saying a host's equality of two fixes neither.
+func classesOf(tg *emit.Target, f *Func, resultFixed func(j int) bool, freeDiagonal bool) *tclassOf {
 	nv := len(f.Types)
 	c := &tclassOf{parent: make([]V, nv), free: map[V]bool{}}
 	for i := range c.parent {
@@ -179,6 +180,9 @@ func classesOf(tg *emit.Target, f *Func, resultFixed func(j int) bool) *tclassOf
 		}
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
+			if freeDiagonal && isTableDiagonal(tg, s) {
+				continue
+			}
 			switch s.Op {
 			case OThe, ORestrict, OSet:
 				if len(s.Res) > 0 && len(s.Args) > 0 {
@@ -250,6 +254,71 @@ func classesOf(tg *emit.Target, f *Func, resultFixed func(j int) bool) *tclassOf
 	}
 	return c
 }
+
+// Δ AT A TABLE HELD IN ℤ IS THE LANGUAGE'S TERM (ADR 0186, 0189). Δ_{Array(S)} = ⋃ₙ Δ_S^n, and a
+// host's equality computes it where the carrier's is S's: Go's slices.Equal and the JVM's
+// Arrays.equals compare words, and a word is its integer. A table past the word holds references to
+// integers of any size, which those compare as references, d(x) = d(y) ⇍ x = y on Go. So the
+// host's call stands at lowering, no sink and no boundary (a table's elements may be past the word
+// for all it asks), and where the rung holds a side in ℤ it is `eq.of_table`, inlined, its
+// comparisons the rung's own.
+
+// isTableDiagonal says s is the host's equality of two tables of integers, Δ's.
+func isTableDiagonal(tg *emit.Target, s *Stmt) bool {
+	if s.Op != OCall || len(s.Args) != 2 || PlantDiagonalIsAWords {
+		return false
+	}
+	name, def := tg.Diagonal("table")
+	return !def && s.Name == name
+}
+
+// PlantDiagonalIsAWords reads a host's equality of two tables as any call, a sink and a boundary,
+// as before: two tables of cubes may not be compared (TestTheDiagonalOfATableOfZ).
+var PlantDiagonalIsAWords bool
+
+// exactDiagonals replaces each such equality with a side held in ℤ, and says whether any was.
+func (g *bigs) exactDiagonals() (bool, error) {
+	any := false
+	ren := map[V]V{}
+	var err error
+	var region func(r *Region)
+	region = func(r *Region) {
+		out := make([]Stmt, 0, len(r.Stmts))
+		for _, s := range r.Stmts {
+			for _, sub := range s.Sub {
+				region(sub)
+			}
+			held := func(t V) bool {
+				return g.exactEps(t) || g.tg.ValueType(ElemOf(g.tg, unbuffer(g.f.Types[t]))) == core.BigType
+			}
+			if err != nil || PlantDiagonalOfReferences || !isTableDiagonal(g.tg, &s) || !held(s.Args[0]) && !held(s.Args[1]) {
+				out = append(out, s)
+				continue
+			}
+			var c *Func
+			if c, err = Instance(g.tg, "eq.of-table"); err != nil {
+				out = append(out, s)
+				continue
+			}
+			any = true
+			out = inlineInto(g.f, out, c, s.Args, s.Res, ren)
+		}
+		r.Stmts = out
+		if r.T == TBranch {
+			region(r.Then)
+			region(r.Else)
+		}
+	}
+	region(g.f.Body)
+	if any {
+		renameAway(g.f, ren)
+	}
+	return any, err
+}
+
+// PlantDiagonalOfReferences leaves the host's equality at a table held in ℤ: on Go two tables of
+// the same cubes are then different (TestTheDiagonalOfATableOfZ).
+var PlantDiagonalOfReferences bool
 
 // heldInZ are the elements of the classes a declaration holds in ℤ.
 func (c *tclassOf) heldInZ() []V {

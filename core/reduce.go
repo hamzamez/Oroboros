@@ -3732,7 +3732,7 @@ func normalizeStep(t *Term, e *Env, fuel *int) (*Term, error) {
 			}
 			relevant := func(i int, val *Term) error {
 				p := op.Params[i]
-				if !programBinder(p) || !e.relevant(val, false) ||
+				if !programBinder(p) || strings.HasSuffix(p, IgnoredSuffix) || !e.relevant(val, false) ||
 					e.usedOnEveryPath(src.Closed(), 0, i) {
 					return nil
 				}

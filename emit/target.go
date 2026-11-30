@@ -4569,6 +4569,7 @@ func (tg *Target) Env(p *core.Program) (*core.Env, error) {
 	// ir/maps.go), so the map reaches the decision as a map on every target.
 	e.Defs = p.Defs
 	e.MarkRecursive()
+	e.MarkIgnored()
 	return e, e.CheckDefs()
 }
 

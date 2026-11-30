@@ -1323,7 +1323,7 @@ point too, found eleven, four fixed:
      (2026-11-30). **Open**: a sum is finitely many cases. And a sum's payload, a table of tables' and a table of tuples'
      elements are owed at no call.
 181. **A relevant value is refused as unused where `ignore` discards what was made of it**: `(n, r) = os.ReadAt(…);
-     ignore(r)` (2026-11-30). **Open**.
+     ignore(r)` (2026-11-30). **Fixed** ([ignored](../../gauntlet/results/ignored-2026-11-30.md)).
 182. **A buffer's length was unknown where a loop that hands it back stands where it is read** (2026-11-30). **Closed**: a
      lent buffer owes its elements since 178, and the claim binds it, so no program meets it.
 183. **A tuple pattern over a tuple written there is taken for a function of the buffer**: `(x, y) = (b[i], b[j])`, then a

@@ -3246,6 +3246,11 @@ func Normalize(t *Term, e *Env, fuel int) (*Term, error) {
 	}
 	// A RECORD STORED AS DATA is placed by its shape (recerase.go, data.md §4.7).
 	if containsRecordForms(nf) {
+		// BY ITS HINTS, which are no naming before they are made one: two binders of one hint, the
+		// outer read under the inner, are one variable to a walk that opens them (hygiene.go)
+		if !PlantRecordsUnhygienic {
+			nf = hygienic(nf)
+		}
 		if nf, err = e.eraseRecords(nf, f); err != nil {
 			return nil, err
 		}
@@ -3261,6 +3266,10 @@ func Normalize(t *Term, e *Env, fuel int) (*Term, error) {
 	// faithful naming of the indices — see hygiene.go.
 	return hygienic(stripElim(nf)), nil
 }
+
+// PlantRecordsUnhygienic places a residual's records with its hints as reduction left them, as before: a
+// program that stores a record reads a variable for another (TestAStoredRecordKeepsItsVariables).
+var PlantRecordsUnhygienic bool
 
 // stripElim removes the elimination marks left over a variable (see the
 // #elim rule in normalizeStep): ((#elim x) a…) ⟶ (x a…).

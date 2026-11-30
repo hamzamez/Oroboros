@@ -63,6 +63,7 @@ func slotCells(p *Program) error {
 	// THE CELL PARAMETERS of the program's own definitions
 	cellParams := map[string][]int{}
 	orig := map[string]*Term{}
+	places := map[string]map[string]bool{}
 	for _, q := range p.Order {
 		sig := p.Sigs[q]
 		if sig == nil || p.Defs[q] == nil || p.Defs[q].Kind != KFn {
@@ -87,8 +88,12 @@ func slotCells(p *Program) error {
 			names[d.Params[i]] = true
 		}
 		orig[q] = d
-		body := rewriteCellParams(d.Body(), names)
-		p.Defs[q] = Fn(d.Params, body)
+		places[q] = names
+	}
+	for _, q := range p.Order {
+		if d := orig[q]; d != nil {
+			p.Defs[q] = Fn(d.Params, rewriteCellParams(d.Body(), places[q], cellParams))
+		}
 	}
 	// WHAT A MODE ASKS OF A CALL, before any rewriting, whatever representation
 	// the cell then takes (a slot, or a value variant)
@@ -528,10 +533,14 @@ func substNames(t *Term, ren map[string]*Term) *Term {
 	return t
 }
 
+// PlantPlaceReadWhereLent reads a cell parameter where a definition lends it on, as before: the callee is given a value
+// and the program refused (TestTinyRetroPadFindsAndReplaces).
+var PlantPlaceReadWhereLent bool
+
 // rewriteCellParams is a body with each cell parameter's reads and writes made
 // a reference's: p ↦ (#deref p), p.l ↦ (#get "l" (#deref p)), (set p v) ↦
 // (#setref p v).
-func rewriteCellParams(t *Term, ps map[string]bool) *Term {
+func rewriteCellParams(t *Term, ps map[string]bool, cells map[string][]int) *Term {
 	switch t.Kind {
 	case KName:
 		if ps[t.Name] {
@@ -553,17 +562,27 @@ func rewriteCellParams(t *Term, ps map[string]bool) *Term {
 		for _, x := range t.Params {
 			delete(inner, x)
 		}
-		return Fn(t.Params, rewriteCellParams(t.Body(), inner))
+		return Fn(t.Params, rewriteCellParams(t.Body(), inner, cells))
 	case KApp:
 		if headIs(t, "set") && len(t.Kids) == 3 && t.Kids[1].Kind == KName && ps[t.Kids[1].Name] {
-			return App(Name(SetRefName), t.Kids[1], rewriteCellParams(t.Kids[2], ps))
+			return App(Name(SetRefName), t.Kids[1], rewriteCellParams(t.Kids[2], ps, cells))
 		}
 		if headIs(t, SAddrName) && len(t.Kids) == 2 && t.Kids[1].Kind == KName && ps[t.Kids[1].Name] {
 			return t
 		}
 		kids := make([]*Term, len(t.Kids))
+		at := map[int]bool{}
+		if t.Kids[0].Kind == KName && !PlantPlaceReadWhereLent {
+			for _, i := range cells[t.Kids[0].Name] {
+				at[i+1] = true
+			}
+		}
 		for i, k := range t.Kids {
-			kids[i] = rewriteCellParams(k, ps)
+			if at[i] && k.Kind == KName && ps[k.Name] {
+				kids[i] = k // lent on: the place itself, and not what it holds
+				continue
+			}
+			kids[i] = rewriteCellParams(k, ps, cells)
 		}
 		return &Term{Kind: KApp, Kids: kids}
 	}
@@ -989,6 +1008,11 @@ var PlantCellClaimIsARange bool
 
 // slotClaim is v claimed in the leaf's set, decided where it is written.
 func slotClaim(name, ty string, v *Term) *Term {
+	// a set that is no range is the type checker's to decide, as a call's argument's is
+	if _, _, isRange := IntRangeBig(ty); !isRange && ty != "int" && !PlantCellClaimIsARange {
+		claim := App(Name(SortClaimName), Str(ty), Name("#cc"), Str("1"))
+		return App(Fn([]string{"#cc"}, App(Name(RequireWhereName), Str(name), claim, Name("#cc"))), v)
+	}
 	return &Term{Kind: KApp, Kids: []*Term{Name(RequireName), Str(ClaimDef), Str(name), Str(ty), v}}
 }
 

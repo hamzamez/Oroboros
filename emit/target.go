@@ -4605,6 +4605,13 @@ func (tg *Target) Env(p *core.Program) (*core.Env, error) {
 	// A TARGET WITH NO MAP REALIZES IT BY TERMS AFTER THE DECISION (ADR 0120,
 	// ir/maps.go), so the map reaches the decision as a map on every target.
 	e.Defs = p.Defs
+	consts := map[string]*core.Term{}
+	for n, d := range p.Defs {
+		if d != nil && d.Kind == core.KInt {
+			consts[n] = d
+		}
+	}
+	tg.Cache().Store(constantsKey{}, consts)
 	e.MarkRecursive()
 	e.MarkIgnored()
 	return e, e.CheckDefs()

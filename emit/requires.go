@@ -1844,6 +1844,7 @@ func decideClaim(tg *Target, name string, sig *core.Sig, nf *core.Term, bounds b
 			if sig.Where != nil {
 				cond = &core.Term{Kind: core.KApp, Kids: []*core.Term{core.Name(core.ImpliesName), sig.Where, cond}}
 			}
+			cond = tg.withConstants(cond)
 			return &core.Term{Kind: core.KApp, Kids: []*core.Term{core.Name(core.RequireWhereName), core.Str(ClaimFormulaDef), cond, v}}
 		})
 	}
@@ -1857,6 +1858,23 @@ func decideClaim(tg *Target, name string, sig *core.Sig, nf *core.Term, bounds b
 	_, err := DischargeRequires(nil, tg, name, sig, t, nil)
 	return err
 }
+
+// withConstants is a claim's formula with each integer constant of the program its value: a name whose
+// definition is a literal, folded in a body by δ and read in a formula by name, so `r[cap - 1] == 0` was an
+// index nothing knew.
+func (tg *Target) withConstants(t *core.Term) *core.Term {
+	m, ok := tg.Cache().Load(constantsKey{})
+	if !ok || PlantClaimConstantByName {
+		return t
+	}
+	return core.Rename2(t, m.(map[string]*core.Term))
+}
+
+// constantsKey keys the program's integer constants on its target (Env).
+type constantsKey struct{}
+
+// PlantClaimConstantByName reads a constant in a claim by its name, as before (TestAClaimReadsItsConstants).
+var PlantClaimConstantByName bool
 
 // PlantPrimedComponentShifted takes one lent buffer's value after the call for another's
 // (TestALentBuffersEnsure).

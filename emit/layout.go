@@ -101,6 +101,8 @@ func (tg *Target) RegisterSlotLeaf(n string, k int, lt string) error {
 		ll, zero = "ptr", "null"
 	case lt == "bool":
 		ll, zero = "i1", "false"
+	case tg.HandleKind(lt) && !PlantHandleNoState:
+		ll, zero = "ptr", "null" // a handle, the host's pointer (ADR 0146)
 	case !strings.HasPrefix(lt, "int"):
 		return fmt.Errorf("a callback's state is a record of integers, booleans and pointers "+
 			"(ADR 0133), and its leaf %s is %s", core.ShowName(n), core.ShowSet(lt))
@@ -113,6 +115,9 @@ func (tg *Target) RegisterSlotLeaf(n string, k int, lt string) error {
 		Form: fmt.Sprintf("store %%1, ptr %s", g), Import: decl})
 	return nil
 }
+
+// PlantHandleNoState refuses a handle in a callback's state, as before (TestTinyRetroPadFindsAndReplaces).
+var PlantHandleNoState bool
 
 // registerJSSlotLeaf is the leaf on JavaScript, a variable of the module's own scope,
 // where a kept λ of an event finds it (ADR 0193): its set inside the word, a Number.

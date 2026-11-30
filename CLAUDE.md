@@ -653,6 +653,10 @@ nothing called it. ~~a variant read as another~~
 refused (ADR 0196, [tagset](gauntlet/results/tagset-2026-11-29.md)): a tag was its place, so `f('x(5))` of a program's own
 `'y ∪ 'x(Int)` at `f(o ∈ Option(Int))` printed 7, since variants were built. ~~a double of an integer a BigInt on JavaScript~~ fixed
 ([pastword](gauntlet/results/pastword-2026-11-29.md)): `js.fint`'s set passed the word by a point, so 1 ÷ 1 == 1 was false.
+~~a read printed after the store that follows it~~ fixed ([readorder](gauntlet/results/readorder-2026-11-30.md)): on
+JavaScript `x = t[0] + t[1]; t[0] := t[1]; t[1] := x` read `t[0]` after its store. ~~a map's length read after the inserts
+that follow it~~ fixed (the same), on every target: W7 exempted every `len`, true of a table's. ~~a length taken from one
+arm where the other's is unknown~~ fixed (the same): `if c { a } else { strings.Fields(s) }` had `len(a)`.
 
 **Owed from finished steps** (each named in its result document):
 - segments (ADR 0084 item 6, 0070, 0191): two written segments of one buffer, a definition with two segment parameters, a

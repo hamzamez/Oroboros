@@ -967,6 +967,10 @@ func rename(s, x, y string) string {
 
 // ---------------------------------------------------------------- inlining (β for let)
 
+// PlantReadAtItsConsumer reads a value's site as the statement that consumes it, wherever
+// that statement is printed (TestAReadIsPrintedBeforeTheStoreThatFollowsIt).
+var PlantReadAtItsConsumer bool
+
 // Inlinable is the set of values a printer may write at their use instead of
 // binding them. Substituting a pure, total value at its unique use is β for
 // `let` (L1), and moving a central operation across others is L6, provided the
@@ -978,14 +982,48 @@ func rename(s, x, y string) string {
 //   - that read is in the region that defines it (a statement's operand, a
 //     terminator's argument, a branch's condition), not in a nested region.
 //
-// A read of a BUFFER is inlined only when no effect lies between it and its
-// use: a store there would change what it reads (W7's order, carried by
-// position here).
+// WHERE A VALUE IS PRINTED IS ITS SITE, and a read of a BUFFER is inlined only when
+// no effect lies between it and its site: a store there would change what it reads
+// (W7's order, carried by position here). The site of v is the place of the statement
+// that reads it, and where that statement's own value is inlined, that value's site: a
+// read inside a sum moves where the sum moves. So a region is taken backward, the
+// consumer decided before what it consumes. What reads a buffer is an index into one,
+// a host's call observing one (ADR 0069), and an `if` with either in an arm.
 func (p *Plan) Inlinable() map[ir.V]bool {
+	// reads says s, or a region of it, reads a buffer
+	var reads func(s *ir.Stmt) bool
 	out := map[ir.V]bool{}
 	isBuf := func(v ir.V) bool {
 		t := p.F.Types[p.Res(v)]
 		return len(t) >= 7 && t[:7] == "buffer "
+	}
+	isMap := func(v ir.V) bool { return strings.HasPrefix(p.F.Types[p.Res(v)], "map ") }
+	var readsRegion func(r *ir.Region) bool
+	readsRegion = func(r *ir.Region) bool {
+		for i := range r.Stmts {
+			if reads(&r.Stmts[i]) {
+				return true
+			}
+		}
+		return r.T == ir.TBranch && (readsRegion(r.Then) || readsRegion(r.Else))
+	}
+	reads = func(s *ir.Stmt) bool {
+		if s.Op == ir.OLen && isMap(s.Args[0]) {
+			return true
+		}
+		if s.Op == ir.OIndex || s.Op == ir.OCall {
+			for _, a := range s.Args {
+				if isBuf(a) {
+					return true
+				}
+			}
+		}
+		for _, sub := range s.Sub {
+			if readsRegion(sub) {
+				return true
+			}
+		}
+		return false
 	}
 	p.F.Walk(func(r *ir.Region) {
 		local := map[ir.V]int{} // reads of each value within r itself
@@ -1035,7 +1073,17 @@ func (p *Plan) Inlinable() map[ir.V]bool {
 			}
 			return true
 		}
-		for i := range r.Stmts {
+		site := map[ir.V]int{}
+		siteOf := func(v ir.V) int {
+			u := useAt[v]
+			if u < len(r.Stmts) && !PlantReadAtItsConsumer {
+				if c := &r.Stmts[u]; len(c.Res) == 1 && out[c.Res[0]] {
+					return site[c.Res[0]]
+				}
+			}
+			return u
+		}
+		for i := len(r.Stmts) - 1; i >= 0; i-- {
 			s := &r.Stmts[i]
 			if len(s.Res) != 1 || p.Res(s.Res[0]) != s.Res[0] {
 				continue
@@ -1044,22 +1092,29 @@ func (p *Plan) Inlinable() map[ir.V]bool {
 			if p.Uses[v] != 1 || local[v] != 1 {
 				continue
 			}
+			at := siteOf(v)
+			site[v] = at
 			ok := false
 			switch {
+			case s.Op == ir.OLen && isMap(s.Args[0]) && !PlantReadAtItsConsumer:
+				ok = quiet(i, at) // an insert changes it
 			case s.Op.IsCmp(), s.Op.IsArith() && s.Mode != ir.MTrap, s.Op == ir.OLen:
 				ok = true
 			case s.Op == ir.OIndex:
 				// A table's read moves freely; a BUFFER's only where no effect
 				// lies between the read and its use, so no store can intervene.
-				ok = !isBuf(s.Args[0]) || quiet(i, useAt[v])
+				ok = !isBuf(s.Args[0]) || quiet(i, at)
 			case s.Op == ir.OCall:
 				q := p.Tg.Prims[s.Name]
 				ok = q.Pure && q.Kind == "expr" && len(q.Results) < 2 && !p.CallEffect(s)
+				if ok && reads(s) && !quiet(i, at) && !PlantReadAtItsConsumer {
+					ok = false
+				}
 				// A BIGNUM IS AN OBJECT a destination form writes into, where the
 				// target has them (ir/bigreuse.go), so a pure call reading one
 				// is central only across no effect, like a buffer's read: moved
 				// past `a.Add(b, a)`, `new(big.Int).Mul(a, b)` reads the new a.
-				if ok && p.Tg.HasBigDest() && !quiet(i, useAt[v]) {
+				if ok && p.Tg.HasBigDest() && !quiet(i, at) {
 					for _, a := range s.Args {
 						if p.Tg.ValueType(p.F.Types[p.Res(a)]) == core.BigType {
 							ok = false
@@ -1071,6 +1126,9 @@ func (p *Plan) Inlinable() map[ir.V]bool {
 				// printer spells it as an expression (a connective or a
 				// conditional), which is where its definition calls define.
 				ok = p.PureRegion(s.Sub[0]) && p.PureRegion(s.Sub[1])
+				if ok && reads(s) && !quiet(i, at) && !PlantReadAtItsConsumer {
+					ok = false
+				}
 			}
 			if ok {
 				out[v] = true

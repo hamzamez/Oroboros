@@ -50,6 +50,10 @@ share one `go test`. The partition is checked: every test `go test -list` names 
 `-accept "why" -retest` re-records the table from the run whose verdicts the accept uses, every
 test having run (`-retime` is the compile-time table's, and needs `-timing`, which runs no test).
 
+**A planted fault runs daily** (hamza, 2026-11-30): in the run from scratch, and in an incremental run
+for a test file the change edits, by `planted.Due(t)` at the head of the test's faults
+([checktime](../results/checktime-2026-11-30.md)).
+
 **The check has a memory budget** (`cmd/check/memory.go`, [targetleak](../results/targetleak-2026-11-28.md)):
 what is available less a quarter of the machine, its user's. Each step claims its measured peak and
 each test group 1.5 GB from one pool of 0.85 L, and waits until the claims running fit; the check and

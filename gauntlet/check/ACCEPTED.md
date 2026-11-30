@@ -5904,3 +5904,20 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - source removed — `lib/sort.oro js`
 - new source — `lib/win/print.oro browser`
 - source removed — `lib/win/print.oro js`
+
+## 2026-11-30 — on 1b3b25c6, with uncommitted changes
+
+**Reason:** readorder: two new differential cases (a read before a store, a map's length before an insert); no emitted text changed
+
+978 runs: 661 emitted, 317 refused; 14689 of 14741 integer operations bounded, 1970 of 2270 loops proven. compiler pass, differential pass, tooling pass.
+
+8 change(s):
+
+- new source — `gauntlet/differential/cases/map-len-order.oro browser`
+- new source — `gauntlet/differential/cases/map-len-order.oro go`
+- new source — `gauntlet/differential/cases/map-len-order.oro java`
+- new source — `gauntlet/differential/cases/map-len-order.oro windows`
+- new source — `gauntlet/differential/cases/read-order.oro browser`
+- new source — `gauntlet/differential/cases/read-order.oro go`
+- new source — `gauntlet/differential/cases/read-order.oro java`
+- new source — `gauntlet/differential/cases/read-order.oro windows`

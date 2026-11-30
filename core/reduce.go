@@ -2476,6 +2476,92 @@ func (e *Env) readsBoundTable(t *Term) bool {
 	return false
 }
 
+// PlantMapLengthMoved substitutes a map's length past an insert: the length it had
+// before two of them is printed as the length after (TestAMapsLengthIsReadWhereItIsWritten).
+var PlantMapLengthMoved bool
+
+// readsLength says t reads `len` of a table or a map through a bound variable, itself or
+// in a definition it calls. A TABLE'S LENGTH NO STORE CHANGES, len ∘ set = len ∘ π₁, so it
+// moves anywhere; a MAP'S an insert does, |m ⊕ {k ↦ v}| = |dom m ∪ {k}|, so it is an
+// observer of a live map (ADR 0069) and is bound where it was written when what follows
+// inserts (insertsInto). The term cannot say which of the two its variable is, so the
+// destination does, as it does for a read.
+func (e *Env) readsLength(t *Term, seen map[string]bool) bool {
+	if t == nil || PlantMapLengthMoved || t.Kind == KFn {
+		return false
+	}
+	if t.Kind == KApp && len(t.Kids) > 0 && t.Kids[0].Kind == KName {
+		op := t.Kids[0].Name
+		if op == "len" && len(t.Kids) == 2 {
+			switch x := t.Kids[1]; x.Kind {
+			case KBound:
+				return true
+			case KName:
+				if _, def := e.Defs[x.Name]; !def && !e.Prim[x.Name] {
+					return true
+				}
+			}
+		}
+		if body, ok := e.Defs[op]; ok && !e.Prim[op] && !seen[op] {
+			seen[op] = true
+			for body.Kind == KFn {
+				body = body.Closed()
+			}
+			if e.readsLength(body, seen) {
+				return true
+			}
+		}
+	}
+	for i, k := range t.Kids {
+		if i == 2 && IsRequireWhere(t) {
+			continue // an obligation is logic, never run
+		}
+		if e.readsLength(k, seen) {
+			return true
+		}
+	}
+	return false
+}
+
+// lengthCrosses says t reads a length that body's inserts may change before the use of
+// its j-th variable: unless that one use is evaluated first, as a guard's is, and so
+// crosses nothing (firstUse). `len(m) < 16 -> { m[k] := 1; … }` is its own fact there.
+func (e *Env) lengthCrosses(t, body, closed *Term, j int) bool {
+	return e.readsLength(t, map[string]bool{}) && e.insertsInto(body, map[string]bool{}) &&
+		!(boundOccurrences(closed, 0, j) == 1 && e.firstUse(closed, 0, j, t))
+}
+
+// crosses says t reads what body's effects may change: a table through a variable
+// (readsTable), or a map's length its inserts do.
+func (e *Env) crosses(t, body, closed *Term) bool {
+	return e.readsTable(t) || e.lengthCrosses(t, body, closed, 0)
+}
+
+// insertsInto says t inserts into a map, itself or in a definition it calls.
+func (e *Env) insertsInto(t *Term, seen map[string]bool) bool {
+	if t == nil {
+		return false
+	}
+	switch t.Kind {
+	case KName:
+		if e.Prim[t.Name] {
+			return t.Name == "insert"
+		}
+		if body, ok := e.Defs[t.Name]; ok && !seen[t.Name] {
+			seen[t.Name] = true
+			return e.insertsInto(body, seen)
+		}
+	case KFn:
+		return e.insertsInto(t.Closed(), seen)
+	}
+	for _, k := range t.Kids {
+		if e.insertsInto(k, seen) {
+			return true
+		}
+	}
+	return false
+}
+
 func (e *Env) pureTerm(t *Term, seen map[string]bool) bool {
 	switch t.Kind {
 	case KName, KInt, KDec, KStr, KBool, KFn, KBound:
@@ -3539,7 +3625,8 @@ func normalizeStep(t *Term, e *Env, fuel *int) (*Term, error) {
 				// operations, which reached the emitter as an "escaping
 				// closure" (tally-2026-09-11). freq.oro escaped only because
 				// its comparator hides the read behind a call to `wcmp`.
-				if args[i].Kind != KFn && e.readsBoundTable(args[i]) && !e.pureTerm(op.Body(), map[string]bool{}) {
+				if args[i].Kind != KFn && !e.pureTerm(op.Body(), map[string]bool{}) &&
+					(e.readsBoundTable(args[i]) || e.lengthCrosses(args[i], op.Body(), op.Closed(), i)) {
 					na, err := normalize(args[i], e, fuel)
 					if err != nil {
 						return nil, err
@@ -4887,7 +4974,7 @@ func (e *Env) reduceLet(op *Term, args []*Term, fuel *int) (*Term, error) {
 	// read stays bound before an impure body, as β binds it (effects.md §7c).
 	if b := args[1].Closed(); !IsRequire(v) && !IsRequireWhere(v) &&
 		e.pureTerm(v, map[string]bool{}) && e.workOccurrences(b, 0, 0, []bool{false}) <= 1 &&
-		!(e.readsTable(v) && !e.pureTerm(args[1].Body(), map[string]bool{})) {
+		!(e.crosses(v, args[1].Body(), args[1].Closed()) && !e.pureTerm(args[1].Body(), map[string]bool{})) {
 		return normalize(args[1].OpenWith([]*Term{v}), e, fuel)
 	}
 	// A VERSION USED ONCE, FIRST: β's own rule (normalize).

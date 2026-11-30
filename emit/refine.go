@@ -3523,6 +3523,9 @@ func (r *refiner) valueLength(t *core.Term, env lenEnv, depth int) (*linear, boo
 	if v, ok := transparent(t); ok && !PlantMarkNoLength {
 		return r.valueLength(v, env, depth+1)
 	}
+	if prod, k, isElim := tupleElim(r.tgt, t); isElim {
+		return r.valueLength(k.Body(), r.bindComponents(env, prod, k, depth), depth+1)
+	}
 	if t.Op().Kind != core.KName {
 		return nil, false
 	}
@@ -3578,9 +3581,12 @@ func (r *refiner) valueLength(t *core.Term, env lenEnv, depth int) (*linear, boo
 		inner := r.bindLen(env, args[1].Params[0], args[0], depth+1)
 		return r.valueLength(args[1].Body(), inner, depth+1)
 	case p.Kind == "cond" && len(args) == 3:
-		// Both arms, and they must agree. An arm that is `again` yields
-		// nothing and the other arm decides — which is exactly the shape of a
-		// loop that returns the array it filled.
+		// Both arms, and they must agree. An arm that YIELDS NOTHING, every tail
+		// an `again`, is the empty join and the other arm decides — which is exactly
+		// the shape of a loop that returns the array it filled. An arm whose length
+		// is UNKNOWN is the top, and so is the join: read as the empty one, a host's
+		// table in one arm had the other arm's length, and a read past its end
+		// compiled (TestAnArmOfUnknownLengthDecidesNothing).
 		a, aok := r.valueLength(args[1], env, depth+1)
 		b, bok := r.valueLength(args[2], env, depth+1)
 		switch {
@@ -3589,9 +3595,9 @@ func (r *refiner) valueLength(t *core.Term, env lenEnv, depth int) (*linear, boo
 				return a, true
 			}
 			return nil, false
-		case aok:
+		case aok && r.yieldsNothing(args[2]):
 			return a, true
-		case bok:
+		case bok && r.yieldsNothing(args[1]):
 			return b, true
 		}
 		return nil, false
@@ -3614,6 +3620,77 @@ func (r *refiner) valueLength(t *core.Term, env lenEnv, depth int) (*linear, boo
 		return r.valueLength(lam.Body(), inner, depth+1)
 	}
 	return nil, false
+}
+
+// PlantUnknownArmEmpty reads an arm of unknown length as one that yields nothing
+// (TestAnArmOfUnknownLengthDecidesNothing).
+var PlantUnknownArmEmpty bool
+
+// PlantTupleNoLength gives the components a nested loop answers no length
+// (TestANestedLoopKeepsItsBuffersLength).
+var PlantTupleNoLength bool
+
+// yieldsNothing says t has no value: each of its tails is an `again`, a call into ∅, or a
+// loop none of whose own tails leaves it.
+func (r *refiner) yieldsNothing(t *core.Term) bool {
+	if PlantUnknownArmEmpty {
+		return true
+	}
+	// THE ZERO OF AN UNSELECTED SLOT (ADR 0042) is a variant's payload in an arm that chose
+	// another tag, read by no program, so it decides nothing of the payload's length
+	if t != nil && t.Kind == core.KName && t.Name == core.AnyName {
+		return true
+	}
+	if t == nil || t.Kind != core.KApp {
+		return false
+	}
+	if v, lam, isLet := asLet(r.tgt, t); isLet {
+		return r.yieldsNothing(v) && v.Kind == core.KApp || r.yieldsNothing(lam.Body())
+	}
+	if _, _, k, isCall := multiPrimCall(r.tgt, t); isCall && k.Kind == core.KFn {
+		return r.yieldsNothing(k.Body())
+	}
+	if _, k, isElim := tupleElim(r.tgt, t); isElim {
+		return r.yieldsNothing(k.Body())
+	}
+	if t.Op().Kind != core.KName {
+		return false
+	}
+	switch name := t.Op().Name; {
+	case name == "again":
+		return true
+	case r.tgt.IsBottom(name):
+		return true // into ∅, which holds no value (ADR 0090)
+	case loopKinds[name]:
+		// a loop no tail of which leaves it has no value either
+		return len(t.Args()) > 0 && t.Args()[0].Kind == core.KFn && r.yieldsNothing(t.Args()[0].Body())
+	case name == core.RequireName || name == core.RequireWhereName || name == core.AscribeName:
+		return len(t.Kids) > 1 && r.yieldsNothing(t.Kids[len(t.Kids)-1])
+	default:
+		p, known := r.tgt.Prims[name]
+		return known && p.Kind == "cond" && len(t.Args()) == 3 &&
+			r.yieldsNothing(t.Args()[1]) && r.yieldsNothing(t.Args()[2])
+	}
+}
+
+// bindComponents is env under `(prod (fn (y₁ … yₘ) …))`, each yⱼ as long as the j-th
+// projection of the producer (projections, prodresult.go): a nested loop whose exits are
+// tuples answers its buffer beside what it computes, and by the law of threadLengths read
+// on that projection the buffer is as long as it was given. Without it a row of a table
+// written by an inner loop had no length at the outer loop's next iteration, and Pascal's
+// triangle in place was refused.
+func (r *refiner) bindComponents(env lenEnv, prod, k *core.Term, depth int) lenEnv {
+	ps := projections(r.tgt, prod, len(k.Params))
+	for j, y := range k.Params {
+		var l *linear
+		if !PlantTupleNoLength {
+			if got, have := r.valueLength(ps[j], env, depth+1); have {
+				l = got
+			}
+		}
+		env = env.with(y, l, nil)
+	}
+	return env
 }
 
 // threadLengths gives each variable of a loop the length it has at EVERY
@@ -3745,6 +3822,11 @@ func (r *refiner) againDisagrees(t *core.Term, lens []*linear, env lenEnv, depth
 				inner = inner.with(y, l, nil)
 			}
 			walk(k.Body(), inner)
+			return
+		}
+		if prod, k, isElim := tupleElim(r.tgt, t); isElim {
+			walk(prod, env)
+			walk(k.Body(), r.bindComponents(env, prod, k, depth))
 			return
 		}
 		switch t.Kind {

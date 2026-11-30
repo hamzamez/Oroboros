@@ -1,0 +1,13 @@
+// A MAP'S LENGTH IS TAKEN WHERE IT IS WRITTEN (maps.md §6): an insert changes it, where no
+// store changes a table's (readorder-2026-11-30: every target answered 3).
+// opaque
+// inputs: 0 1 2 9
+// expect: 1 1 1 1
+fn run(k ∈ 0..9) (Int) {
+    var m := map(4)
+    m[k] := 1
+    n = len(m)
+    m[k + 20] := 2
+    m[k + 30] := 3
+    n
+}

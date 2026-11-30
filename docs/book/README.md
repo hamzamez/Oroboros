@@ -1297,6 +1297,14 @@ point too, found eleven, four fixed:
 167. **An assertion was run**: `assert w(n) == 5` did w's write to `n`, and the assertion's erasure is the language's
      claim (chapter 17, ADR 0049) (2026-11-30). **Fixed** ([ensured](../../gauntlet/results/ensured-2026-11-30.md)): refused, its condition writes a place.
 168. **An index did not know an assertion before it** (2026-11-30): only the claims after it did. **Fixed** ([ensured](../../gauntlet/results/ensured-2026-11-30.md)).
+170. **A read was printed after the store that follows it**, on JavaScript: `x = (t[0] mod 100) + (t[1] mod 100);
+     t[0] := t[1]; t[1] := x` read `t[0]` after it was stored over (2026-11-30). **Fixed** ([readorder](../../gauntlet/results/readorder-2026-11-30.md)).
+171. **A map's length was read after the inserts that follow it**, on every target: `n = len(m)`, an insert, then `n`
+     (2026-11-30). **Fixed** ([readorder](../../gauntlet/results/readorder-2026-11-30.md)).
+172. **A table chosen by an `if` had one arm's length where the other's was unknown** (2026-11-30): a read past its end
+     compiled. **Fixed** ([readorder](../../gauntlet/results/readorder-2026-11-30.md)).
+173. **A value computed from a buffer by a loop or a rule is refused when a store follows**: `s = sum(t); t[0] := 1; s`
+     (2026-11-30). **Open**: it is bound where it was written once β reads through the loop's λ.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

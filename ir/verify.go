@@ -1007,6 +1007,14 @@ func (l *linear) root(x V) V {
 	return x
 }
 
+// PlantMapLengthNoUse exempts a map's length from W7, as it was: one read after an insert
+// verifies (TestAMapsLengthIsReadWhereItIsWritten).
+var PlantMapLengthNoUse bool
+
+func (l *linear) isMap(x V) bool {
+	return x >= 0 && int(x) < len(l.v.f.Types) && strings.HasPrefix(l.v.f.Types[x], "map ")
+}
+
 func (l *linear) isBuf(x V) bool {
 	r := l.root(x)
 	return r >= 0 && int(r) < len(l.v.buf) && l.v.buf[r]
@@ -1036,9 +1044,10 @@ func (l *linear) region(r *Region, consumed map[V]bool, loop int) map[V]bool {
 		where := "(" + s.Op.String() + " …)"
 		// A LENGTH IS NOT A USE: `set` passes its buffer's length through, so
 		// len ∘ set = len ∘ π₁ and the length of a consumed buffer is its
-		// successor's. Linearity orders what a store can change, and a length
-		// sees no store (linearity.go, the Windows map library).
-		if s.Op != OLen {
+		// successor's. Linearity orders what a store can change, and a table's length
+		// sees no store (linearity.go, the Windows map library). A MAP'S sees every
+		// insert of a new key, so it is a use: read after one, it is another number.
+		if s.Op != OLen || len(s.Args) == 1 && l.isMap(s.Args[0]) && !PlantMapLengthNoUse {
 			for _, a := range s.Args {
 				read(a, where)
 			}

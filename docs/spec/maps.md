@@ -182,6 +182,10 @@ bound is gone. It should arrive with the program that needs it.
 (keys m)       →  (array K)       ascending, §7.3
 ```
 
+**A map's `len` is an observer of the map as it is there** (ADR 0069): |m ⊕ {k ↦ v}| = |dom m ∪ {k}|, so an insert
+changes it, where a table's is changed by no store, len ∘ set = len ∘ π₁. It is bound where it is written
+([readorder](../../gauntlet/results/readorder-2026-11-30.md)).
+
 That is the whole surface. `(has m k)` is not a primitive because it is
 `(case (m k) (some _) true (none) false)`, and a name that adds nothing should not exist.
 

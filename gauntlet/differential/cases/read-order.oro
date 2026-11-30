@@ -1,0 +1,16 @@
+// WHAT IS READ BEFORE A STORE IS WHAT WAS THERE (local.md §2.1).
+// opaque
+// inputs: 0 1 2 3 7
+// expect: 1001 2001 3001 4001 8001
+//
+// A sum of two reads used after both cells are stored over: JavaScript printed the reads
+// after the stores (readorder-2026-11-30).
+fn run(k ∈ 0..9) (Int) {
+    var t := array { 0 : _ ∈ 0..1 }
+    t[0] := k
+    t[1] := 1
+    x = (t[0] mod 100) + (t[1] mod 100)
+    t[0] := t[1]
+    t[1] := x
+    t[1] * 1000 + t[0]
+}

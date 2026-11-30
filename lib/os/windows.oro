@@ -52,7 +52,7 @@ provides win32 os/host {
         (b, c) = readfile(path)
         if c != 0 { result.'err(c) } else { result.'ok(b) }
     }
-    fn readfile(path ∈ String) {
+    fn readfile(path ∈ String) (Array(0..255) × error) {
         // a join point: the branches below give one value, and what
         // follows the call is written once, after the loop (ADR 0031)
         loop once = 0 {
@@ -93,7 +93,7 @@ provides win32 os/host {
     // read* : the table of sz bytes filled from h, until it is full or a read
     // answers 0 bytes (the file shrank), with how many were read and the
     // failure's code, 0 if none.
-    fn readall(h ∈ winnt.HANDLE, sz ∈ 0..2^47-9) where sz <= los.max_len() {
+    fn readall(h ∈ winnt.HANDLE, sz ∈ 0..2^47-9) (Array(0..255) × 0..2^48 × error) where sz <= los.max_len() {
         var b := array { 0 : _ ∈ 0..sz - 1 }
         (m, e) = readinto(h, b)
         (b, m, e)
@@ -131,7 +131,7 @@ provides win32 os/host {
         c = writefile(path, data)
         if c != 0 { result.'err(c) } else { result.'ok(()) }
     }
-    fn writefile(path ∈ String, data ∈ Array(0..255)) {
+    fn writefile(path ∈ String, data ∈ Array(0..255)) (error) {
         // a join point: the branches below give one value, and what
         // follows the call is written once, after the loop (ADR 0031)
         loop once = 0 {
@@ -159,7 +159,7 @@ provides win32 os/host {
 
     // write* : data to h, at most 2^30 bytes a call; a call that writes none
     // and reports no failure is ERROR_WRITE_FAULT (29), so the loop ends.
-    fn writeall(h ∈ winnt.HANDLE, data ∈ Array(0..255)) {
+    fn writeall(h ∈ winnt.HANDLE, data ∈ Array(0..255)) (error) {
         loop lo = 0, put = 1, e = 0 {
             e != 0 -> e
             lo >= len(data) -> 0

@@ -2,6 +2,7 @@ package emit
 
 import (
 	"math/big"
+	"strings"
 
 	"oroboros/core"
 )
@@ -29,12 +30,41 @@ func ElementsClaim(ty string, a *core.Term) *core.Term {
 	if PlantElementClaimUnowed {
 		return nil
 	}
+	if core.IsBuffer(ty) {
+		ty = "array " + strings.TrimPrefix(ty, "buffer ")
+		if PlantLentElementsUnowed {
+			return nil
+		}
+	}
+	// A MAP'S VALUES are a table's, vals(m) = m ∘ keys(m)
+	if _, v, ok := core.MapTypes(ty); ok {
+		if PlantMapValuesUnowed {
+			return nil
+		}
+		ty, a = "array "+v, core.App(core.Name(ValuesName), a)
+	}
 	lo, hi, ok := core.RangeEnds(core.ArrayElem(ty))
 	if !ok {
 		return nil
 	}
 	return elementsIn(a, lo, hi)
 }
+
+// ValuesName is a map's values as a table, vals(m) = m ∘ keys(m), in a claim only.
+const ValuesName = "#values"
+
+// ValuesOf is the map whose values t is, and whether it is any's.
+func ValuesOf(t *core.Term) (*core.Term, bool) {
+	if t != nil && t.Kind == core.KApp && len(t.Kids) == 2 && t.Kids[0].Kind == core.KName && t.Kids[0].Name == ValuesName {
+		return t.Kids[1], true
+	}
+	return t, false
+}
+
+// PlantLentElementsUnowed owes nothing of a lent buffer's elements at a call, and
+// PlantMapValuesUnowed nothing of a map's values: each is then assumed of a table that
+// has others, and a read past a table's end compiles (TestAParametersSetIsOwedAtTheCall).
+var PlantLentElementsUnowed, PlantMapValuesUnowed bool
 
 // PlantElementClaimUnowed owes no element claim at a call, as before:
 // TestATablesSetIsOwedAtACall must see `g(array { 3, 10 })` accepted.

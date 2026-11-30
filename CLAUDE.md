@@ -655,7 +655,9 @@ refused (ADR 0196, [tagset](gauntlet/results/tagset-2026-11-29.md)): a tag was i
 ([pastword](gauntlet/results/pastword-2026-11-29.md)): `js.fint`'s set passed the word by a point, so 1 ÷ 1 == 1 was false.
 ~~a read printed after the store that follows it~~ fixed ([readorder](gauntlet/results/readorder-2026-11-30.md)): on
 JavaScript `x = t[0] + t[1]; t[0] := t[1]; t[1] := x` read `t[0]` after its store. ~~a map's length read after the inserts
-that follow it~~ fixed (the same), on every target: W7 exempted every `len`, true of a table's. ~~a length taken from one
+that follow it~~ fixed (the same), on every target: W7 exempted every `len`, true of a table's. ~~a premise assumed and never owed~~ refused (ADR 0197,
+[setclaims](gauntlet/results/setclaims-2026-11-30.md)): a parameter in the whole word, a lent buffer's and a map's set, unchecked
+at the call, made an `ensure` a false fact, and a read past a table's end compiled. ~~a length taken from one
 arm where the other's is unknown~~ fixed (the same): `if c { a } else { strings.Fields(s) }` had `len(a)`.
 
 **Owed from finished steps** (each named in its result document):
@@ -1353,6 +1355,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A symbol the code generator leaves free may be a DLL's: `__chkstk` and `_fltused` are `ntdll`'s; Σ_RT(t) is computed, each generator compiled alone | [0194](docs/decisions/0194-a-symbol-the-code-generator-calls-may-be-a-dlls.md) |
 | An argument's error is reported at its call, and a library's cell is a declared call (not built) | [0195](docs/decisions/0195-an-arguments-error-is-reported-at-its-call.md) |
 | A tag is an element of its variant's set T_S, kept beside its integer; two sets' tags meet in no test, at β or, by unification, in the residual; a declared variant's result a claim on its tag; amends 0042 | [0196](docs/decisions/0196-a-tag-is-an-element-of-its-variants-set.md) |
+| A header's set is a claim whatever it is of: the whole word, a target's name of a range, a lent buffer's elements and a map's values owed at the call, a table's, a map's and what is left in a lent buffer decided at the definition; a kept result in its header's set; amends 0028, 0072, 0170 | [0197](docs/decisions/0197-a-headers-set-is-a-claim-whatever-it-is-of.md) |
 
 ## Build commands
 

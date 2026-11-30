@@ -498,6 +498,10 @@ func (c *linChecker) walk(t *core.Term, name string, st *linState) error {
 		t.Kids[1].Name == name {
 		return nil
 	}
+	// a map's values, in a claim (elemclaim.go), run nothing
+	if m, isMap := ValuesOf(t); isMap && m.Kind == core.KName && m.Name == name {
+		return nil
+	}
 	// and `(keys m)` likewise: the domain of the map as it is there, a table of its own
 	if (c.isKind(t, "table-alloc") || c.isKind(t, "map-keys") && !PlantKeysMove) && len(t.Kids) == 2 && t.Kids[1].Kind == core.KName &&
 		t.Kids[1].Name == name {

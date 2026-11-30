@@ -712,6 +712,9 @@ func lentSig(sig *core.Sig) (*core.Sig, int) {
 		return sig, 0
 	}
 	// IDEMPOTENT: a header whose results already lead with its buffers is one
+	if len(sig.Results) == 0 && len(bufs) == 1 && sig.Result == bufs[0] {
+		return sig, 1 // `(b' ∈ Array(V) linear)`: the buffer handed back, and nothing beside it
+	}
 	if len(sig.Results) >= len(bufs) {
 		lead := true
 		for j, b := range bufs {
@@ -791,12 +794,14 @@ func checkResultClaim(tg *emit.Target, name string, sig *core.Sig, nf *core.Term
 	// interval domain is exact there, and the set is decided like any other.
 	// Above every word it is ADR 0029's representation, enforced there.
 	_, _, expressed := core.IntRange(sig.Result) // both ends int64: the reader's conjuncts are the whole range
+	// A TABLE'S OR A MAP'S SET is a claim too, of each element (elemClaims below)
+	elems := claimsElements(sig) && !PlantTableResultUnclaimed
 	if len(sig.Results) <= 1 && !expressed && tg.ValueType(sig.Result) != core.BigType {
 		if lo, hi, ok := core.IntRangeBig(sig.Result); ok {
 			factors = append(factors, factor{0, sig.Result, lo, hi})
 		}
 	}
-	if !ensures && len(factors) == 0 {
+	if !ensures && len(factors) == 0 && !elems {
 		return nil
 	}
 	// A DEFINITION OVER A FUNCTION quantifies its contract over that function,
@@ -810,6 +815,11 @@ func checkResultClaim(tg *emit.Target, name string, sig *core.Sig, nf *core.Term
 		// the logic, so the claim is the logic's sequent (DecideRangeClaim)
 		if arrowParam(sig, p) && !PlantArrowClaimRefused {
 			return emit.DecideRangeClaim(tg, name, sig, nf)
+		}
+		// A LENT BUFFER'S SET over a function, and a table's, is each instance's, which is
+		// not built: nothing assumes it of a call, so it is left where it was
+		if !ensures && len(factors) == 0 {
+			return nil
 		}
 		return fmt.Errorf("its declared result is a claim for every function its parameter %s may be, "+
 			"and a function has no set to decide it over (ADR 0053, not built); a result claim on a "+
@@ -827,6 +837,11 @@ func checkResultClaim(tg *emit.Target, name string, sig *core.Sig, nf *core.Term
 	} else if k > 0 {
 		nf, fsig = nfl, s
 	}
+	if elems {
+		// a rule in the result is its extension, as at an export's boundary (ADR 0115):
+		// the function the elements' claim is of
+		nf, fsig = emit.MaterializeResult(nf), withoutUnit(fsig)
+	}
 	// A BORROWING BODY'S VALUE IS ITS LENT BUFFERS' VERSIONS, THEN THE DECLARED
 	// RESULT (spec/local.md §2.1): the claim is about the factors after them
 	// (ADR 0112's windows ReadAt and readinto).
@@ -839,6 +854,25 @@ func checkResultClaim(tg *emit.Target, name string, sig *core.Sig, nf *core.Term
 		}
 	}
 	f, err := Lower(tg, name, fsig, nf, Options{Decided: true})
+	if err != nil && lent > 0 && sig.Result == "any" && len(sig.Results) == 0 {
+		// a header stating no result, of a body that has none: its buffers alone
+		only := *fsig
+		only.Results, only.Result = fsig.Results[:lent], ""
+		if g, gerr := Lower(tg, name, &only, nf, Options{Decided: true}); gerr == nil {
+			f, err, fsig = g, nil, &only
+		}
+	}
+	if err != nil && lent > 0 && !ensures && len(factors) == 0 {
+		// the claim is of the buffers alone where the body's value is a shape that has no
+		// lowering of its own (a sum beside a count): each is the body's projection
+		done, perr := lentProjections(tg, name, sig, fsig, lent, nf)
+		if done {
+			return perr
+		}
+		if len(elemClaims(withoutUnit(sig))) == 0 {
+			return nil // no claim the header writes, and what stops the lowering is said where it is called
+		}
+	}
 	if err != nil {
 		return fmt.Errorf("its declared result is a claim, decided on its body alone (ADR 0072), "+
 			"and the body cannot be lowered on its own: %v", err)
@@ -900,7 +934,133 @@ func checkResultClaim(tg *emit.Target, name string, sig *core.Sig, nf *core.Term
 				what, core.ShowSet(c.ty), termShow(r), hint)
 		}
 	}
+	if !elems {
+		return nil
+	}
+	for _, c := range elemClaims(fsig) {
+		r, ok := elementsWithin(tg, f, c.j, c.lo, c.hi)
+		if ok || emit.DecideElements(tg, name, sig, nf, c.j-lent, c.lo, c.hi) == nil {
+			continue
+		}
+		what := "its result"
+		switch {
+		case c.j < lent:
+			what = "what it leaves in the buffer it is lent"
+		case len(sig.Results) > 1:
+			what = fmt.Sprintf("component %d of its result", c.j-lent+1)
+		}
+		return fmt.Errorf("the body does not establish that %s is in %s: its elements are %s%s",
+			what, core.ShowSet(unbuffer(c.ty)), termShow(r), hint)
+	}
 	return nil
+}
+
+// lentProjections decides a lending definition's claims on its buffers by each one's
+// projection of the body, and whether the body has one.
+func lentProjections(tg *emit.Target, name string, sig, fsig *core.Sig, lent int, nf *core.Term) (bool, error) {
+	for _, c := range elemClaims(fsig) {
+		if c.j >= lent {
+			return false, nil
+		}
+		p, ok := emit.Component(tg, nf, c.j)
+		if !ok {
+			return false, nil
+		}
+		one := *sig
+		one.Results, one.Result = nil, c.ty
+		f, err := Lower(tg, name, &one, p, Options{Decided: true})
+		if err != nil {
+			return false, nil
+		}
+		Decide(tg, f, false)
+		if r, ok := elementsWithin(tg, f, 0, c.lo, c.hi); !ok {
+			return true, fmt.Errorf("the body does not establish that what it leaves in the buffer it is lent is in %s: "+
+				"its elements are %s", core.ShowSet(unbuffer(c.ty)), termShow(r))
+		}
+	}
+	return true, nil
+}
+
+// PlantTableResultUnclaimed decides no claim on a table's elements at a definition: `fn f(n ∈
+// 0..1000) (Array(0..9)) { array { n } }` is accepted (TestATablesSetIsClaimedOfAResult).
+var PlantTableResultUnclaimed bool
+
+// elemClaim is a component of a header's results that is a table or a map of a range.
+type elemClaim struct {
+	j      int
+	ty     string
+	lo, hi *big.Int
+}
+
+// withoutUnit is a header answering the unit as one answering nothing: B ⊗ 1 ≅ B.
+func withoutUnit(sig *core.Sig) *core.Sig {
+	if sig.Result != core.UnitType || len(sig.Results) > 0 {
+		return sig
+	}
+	s := *sig
+	s.Result = ""
+	return &s
+}
+
+// claimsElements is whether a header claims something of its tables' elements, what it
+// leaves in a buffer it is lent included.
+func claimsElements(sig *core.Sig) bool {
+	s, _ := lentSig(withoutUnit(sig))
+	return len(elemClaims(s)) > 0
+}
+
+// elemClaims are a header's: f ∈ Π(x ∈ P). Array(S) is ∀ k : f(x)(k) ∈ S, whatever the
+// storage, and what a definition leaves in a buffer it is lent is in the buffer's set.
+func elemClaims(sig *core.Sig) []elemClaim {
+	res := sig.Results
+	if len(res) == 0 && sig.Result != "" {
+		res = []string{sig.Result}
+	}
+	var out []elemClaim
+	for j, ty := range res {
+		e := core.ArrayElem(unbuffer(ty))
+		if _, v, ok := core.MapTypes(unbuffer(ty)); ok {
+			e = v
+		}
+		if lo, hi, ok := core.RangeEnds(e); ok && (lo != nil || hi != nil) {
+			out = append(out, elemClaim{j, ty, lo, hi})
+		}
+	}
+	return out
+}
+
+// elementsWithin is whether the elements of the j-th result lie in [lo, hi] at every
+// yield, by the one interval that holds them all.
+func elementsWithin(tg *emit.Target, f *Func, j int, lo, hi *big.Int) (iv, bool) {
+	fs := f.facts
+	if len(fs) != f.NV() {
+		fs = analyse(tg, f)
+	}
+	r := ivBot
+	// the zero of an unselected slot is no value of the component's: the claim is of the
+	// payload where its constructor is the value's (ADR 0042)
+	zero := map[V]bool{}
+	f.Walk(func(g *Region) {
+		for i := range g.Stmts {
+			if g.Stmts[i].Op == OZero {
+				for _, v := range g.Stmts[i].Res {
+					zero[v] = true
+				}
+			}
+		}
+	})
+	for _, y := range exitsOf(f.Body, TYield) {
+		switch {
+		case len(y) <= j:
+			r = ivTop
+		case zero[y[j]]:
+		case fs[y[j]].hasEl:
+			r = joinIV(r, fs[y[j]].el)
+		case !fs[y[j]].v.bot:
+			r = ivTop
+		}
+	}
+	return r, r.bot || withinEnds(r, lo, hi)
 }
 
 // PlantComponentSetByIntervals decides a component's declared set by the intervals

@@ -1,0 +1,7 @@
+fn bump(b ∈ Array(0..9) linear, i ∈ 0..len(b)-1) { b[i] := b[i] + 1 }
+
+export fn third() (Int) {
+    var t := array { 9 : _ ∈ 0..3 }
+    bump(t, 2)
+    t[2]
+}

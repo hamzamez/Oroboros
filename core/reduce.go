@@ -373,14 +373,22 @@ func (e *Env) markRequires(t *Term) *Term {
 	return &Term{Kind: KApp, Kids: kids}
 }
 
-// coversWord reports a declared range holding the whole signed word, which is
-// vacuous for an integer argument — every `int` is held in the word (ADR 0026) —
-// so a call is not marked for it, and a program whose only contracts are such
-// ranges pays nothing to check them.
+// coversWord reports a declared range holding the whole signed word, which was read as
+// vacuous: "every `int` is held in the word" (ADR 0026), and since ADR 0147 and 0150 an
+// `Int` is ℤ and ρ alone chooses. So a call owes it as any other: unowed, 2⁶³ + n went to a
+// parameter in -2^63..2^63-1, and what its definition ensures of the word's integers was
+// assumed of one that is none, a read past a table's end proven by it.
 func (e *Env) coversWord(ty string) bool {
+	if !PlantWholeWordUnowed {
+		return false
+	}
 	lo, hi, ok := IntRangeBig(ty)
 	return ok && lo.IsInt64() && hi.IsInt64() && lo.Int64() <= e.Word.Lo && hi.Int64() >= e.Word.Hi
 }
+
+// PlantWholeWordUnowed marks no call for a range that covers the word
+// (TestAWholeWordIsAClaimAtTheCall).
+var PlantWholeWordUnowed bool
 
 // paramName is a measured definition's i-th parameter, for the report.
 func (e *Env) paramName(def string, i int) string {
@@ -7133,6 +7141,30 @@ func (e *Env) hoistObligations(v, body *Term, fuel *int) *Term {
 	}
 	return body
 }
+
+// HoistedRange reads back a dropped value's range obligation, the where-mark
+// hoistObligations made of (#req d p S a): its value a and S's ends, decided where the
+// range would have been, on the IR's interval of a, as well as by the logic.
+func HoistedRange(t *Term) (a *Term, lo, hi *big.Int, ok bool) {
+	if !IsRequireWhere(t) || t.Kids[1].Kind != KStr || PlantHoistedRangeByLogic ||
+		!strings.Contains(t.Kids[1].Str, "'s parameter ") || !strings.HasSuffix(t.Kids[1].Str, ",") {
+		return nil, nil, nil, false
+	}
+	c := t.Kids[2]
+	if !headIs(c, "if") || len(c.Kids) != 4 || !headIs(c.Kids[1], "<=") || !headIs(c.Kids[2], "<=") {
+		return nil, nil, nil, false
+	}
+	l, h := c.Kids[1], c.Kids[2]
+	if l.Kids[1].Kind != KInt || h.Kids[2].Kind != KInt || !l.Kids[2].Equal(h.Kids[1]) {
+		return nil, nil, nil, false
+	}
+	return h.Kids[1], big.NewInt(l.Kids[1].Int), big.NewInt(h.Kids[2].Int), true
+}
+
+// PlantHoistedRangeByLogic decides a dropped value's range obligation by the logic alone:
+// `ignore(os.WriteFile(…))` is then refused on windows, whose error is a loop's result
+// (TestADroppedValuesRangeIsDecidedOnTheIR).
+var PlantHoistedRangeByLogic bool
 
 // ground says whether t is an application of operators to literals only.
 func ground(t *Term) bool {

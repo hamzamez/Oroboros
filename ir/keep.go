@@ -448,6 +448,16 @@ func termSize(t *core.Term) int {
 func buildKept(tg *emit.Target, prog *core.Program, env *core.Env, reqs *emit.RequireSet,
 	n string, all []*core.Sig) (*Func, []int, *Legality, keptPost, error) {
 	sig := prog.Sigs[n]
+	// its results are in what the target defines their sets as
+	{
+		s := *sig
+		s.Result = tg.UnfoldType(emit.ModuleOf(n), sig.Result)
+		s.Results = nil
+		for _, ty := range sig.Results {
+			s.Results = append(s.Results, tg.UnfoldType(emit.ModuleOf(n), ty))
+		}
+		sig = &s
+	}
 	var lent []int
 	for i, p := range sig.Params {
 		if core.IsBuffer(p.Type) {
@@ -531,9 +541,9 @@ func buildKept(tg *emit.Target, prog *core.Program, env *core.Env, reqs *emit.Re
 	if err := CheckBornIn(tg, f); err != nil {
 		return nil, nil, nil, keptPost{}, err
 	}
-	resultElems(tg, f, unstated)
+	resultElems(tg, f, declaredResults(sig, f), unstated)
 	SelectShifts(tg, f)
-	return f, lent, leg, derivePost(tg, prog.Sigs[n], nf, f, len(lent)), nil
+	return f, lent, leg, derivePost(tg, emit.ModuleOf(n), prog.Sigs[n], nf, f, len(lent)), nil
 }
 
 // liftable are the conditions of a refusal of a kept body that are formulas
@@ -765,7 +775,7 @@ type keptPost struct {
 // integer result, and len(r) = x, len(r) ≤ x, len(r) = len(p), len(r) ≤ len(p)
 // for a table result. k is the count of lent buffers, the first components of
 // the core's view, whose length is the arrow's theorem and needs no candidate.
-func derivePost(tg *emit.Target, sig *core.Sig, nf *core.Term, f *Func, k int) keptPost {
+func derivePost(tg *emit.Target, mod string, sig *core.Sig, nf *core.Term, f *Func, k int) keptPost {
 	if nf == nil || nf.Kind != core.KFn || len(nf.Params) != len(f.Params) {
 		return keptPost{}
 	}
@@ -833,8 +843,35 @@ func derivePost(tg *emit.Target, sig *core.Sig, nf *core.Term, f *Func, k int) k
 	if comps == 1 && sig != nil && sig.ResultRange != nil && !PlantKeptRangeDropped {
 		out.core = conjoin(out.core, sig.ResultRange)
 	}
+	// and each component's, beside the lent buffers' or not, as the target defines it
+	res := []string{}
+	if sig != nil {
+		if res = sig.Results; len(res) == 0 && sig.Result != "" {
+			res = []string{sig.Result}
+		}
+	}
+	if k > 0 && len(res) == comps {
+		res = res[k:]
+	}
+	if len(res) != len(f.Results) {
+		res = nil // flattened: the header's components are not the function's
+	}
+	at := comps - len(res)
+	for j, ty := range res {
+		if comps > 1 && at >= 0 && !PlantKeptRangeDropped {
+			ty = tg.UnfoldType(mod, ty)
+			if c := core.RangeClaim(ty, core.Name(core.ResultComponent(at+j))); c != nil {
+				out.core = conjoin(out.core, c)
+			}
+		}
+	}
 	if k > 0 && len(f.Results) == 1 {
 		out.ir = emit.Proven(cands, holds, comps, k)
+		if len(res) == 1 && !PlantKeptRangeDropped {
+			if c := core.RangeClaim(tg.UnfoldType(mod, res[0]), core.Name(core.ResultName)); c != nil {
+				out.ir = conjoin(out.ir, c)
+			}
+		}
 	}
 	return out
 }
@@ -973,11 +1010,15 @@ func registerThreaded(tg *emit.Target, n string, f *Func, lent []int) {
 // elements are not bounded keeps its type, which is already its elements' ρ
 // (ADR 0106: a table's elements by their hull). unstated says the header
 // claims no result (`any`), so the integer results' types are typing's.
-func resultElems(tg *emit.Target, f *Func, unstated bool) {
+func resultElems(tg *emit.Target, f *Func, declared []string, unstated bool) {
 	fs := analyse(tg, f)
 	for j, ty := range f.Results {
 		if ty == "int" || strings.HasPrefix(ty, "int ") {
-			resultHull(tg, f, fs, j, unstated)
+			ty := f.Results[j]
+			if declared != nil && !PlantKeptTypingResult && !PlantTypingResult {
+				ty = declared[j]
+			}
+			resultHull(tg, f, fs, j, ty, unstated)
 			continue
 		}
 		e := ElemOf(tg, ty)
@@ -1020,7 +1061,7 @@ func resultElems(tg *emit.Target, f *Func, unstated bool) {
 // (p8-2026-11-15). So an unstated result is the hull alone, and with no
 // bounded hull its representation's codomain (Proposition D): the word's
 // range for a value held in the word.
-func resultHull(tg *emit.Target, f *Func, fs []fact, j int, unstated bool) {
+func resultHull(tg *emit.Target, f *Func, fs []fact, j int, declared string, unstated bool) {
 	if PlantTypingResult {
 		unstated = false
 	}
@@ -1031,7 +1072,7 @@ func resultHull(tg *emit.Target, f *Func, fs []fact, j int, unstated bool) {
 		}
 		hull, any = joinIV(hull, fs[r.Args[j]].v), true
 	})
-	dlo, dhi, hasLo, hasHi := core.RangeBounds(f.Results[j])
+	dlo, dhi, hasLo, hasHi := core.RangeBounds(declared)
 	codomain := func() {
 		if unstated && (!hasLo || dlo >= tg.Word.Lo) && (!hasHi || dhi <= tg.Word.Hi) {
 			f.Results[j] = "int"
@@ -1059,6 +1100,28 @@ func resultHull(tg *emit.Target, f *Func, fs []fact, j int, unstated bool) {
 		f.Results[j] = fmt.Sprintf("int %d %d", lo, hi)
 	}
 }
+
+// declaredResults are the sets a kept definition's header states for f's results, after
+// the buffers it is lent, where it states one for each; nil otherwise.
+func declaredResults(sig *core.Sig, f *Func) []string {
+	res := sig.Results
+	if len(res) == 0 && sig.Result != "" {
+		res = []string{sig.Result}
+	}
+	if len(res) > len(f.Results) {
+		res = res[len(res)-len(f.Results):]
+	}
+	if len(res) != len(f.Results) {
+		return nil
+	}
+	return res
+}
+
+// PlantKeptTypingResult meets a stated result's hull with typing's type of it, which is the
+// range of one value that flows into it where that is narrower than the header's: windows'
+// os, kept with its results stated, then takes a success's 0 for no value
+// (TestAKeptResultsSetIsTheHeaders).
+var PlantKeptTypingResult bool
 
 // PlantTypingResult reads an unstated result's type from typing, met with the
 // hull, as before p8-2026-11-15: windows' os, kept, must then go wrong

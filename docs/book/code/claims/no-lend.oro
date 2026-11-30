@@ -1,0 +1,6 @@
+fn total(b ∈ Array(0..9) linear) (Int) where len(b) > 1 { b[0] + b[1] }
+
+export fn pair(n ∈ 0..1000) (Int) {
+    var t := array { n : _ ∈ 0..1 }
+    total(t)
+}

@@ -26,7 +26,7 @@ declare void @llvm.trap()
 @.str.3 = private unnamed_addr constant { i64, [21 x i8] } { i64 20, [21 x i8] c"-9223372036854775808\00" }, align 8
 @.str.4 = private unnamed_addr constant { i64, [69 x i8] } { i64 68, [69 x i8] c"print_int: more than 20 digits, which the first arm sends to decimal\00" }, align 8
 
-define i64 @"cb95a0c1c6~cb"(ptr %v0, i64 range(i64 0, 4294967296) %v1, i64 %v2, i64 %v3) #0 {
+define i64 @"cb3b0bcbdd~cb"(ptr %v0, i64 range(i64 0, 4294967296) %v1, i64 %v2, i64 %v3) #0 {
 entry:
   %.s7 = alloca i1
   %v4 = load i64, ptr @"main~slot1~0"
@@ -60,10 +60,10 @@ entry:
   ret i64 %v29
 }
 
-define internal i64 @"cb95a0c1c6~cb~c"(ptr %a0, i32 %a1, i64 %a2, i64 %a3) #0 {
+define internal i64 @"cb3b0bcbdd~cb~c"(ptr %a0, i32 %a1, i64 %a2, i64 %a3) #0 {
 entry:
   %b1 = zext i32 %a1 to i64
-  %r = call i64 @"cb95a0c1c6~cb"(ptr %a0, i64 %b1, i64 %a2, i64 %a3)
+  %r = call i64 @"cb3b0bcbdd~cb"(ptr %a0, i64 %b1, i64 %a2, i64 %a3)
   ret i64 %r
 }
 
@@ -85,7 +85,7 @@ entry:
   %v5 = getelementptr i8, ptr null, i64 0
   %v6 = getelementptr i8, ptr null, i64 0
   %v7 = getelementptr i8, ptr null, i64 0
-  %v8 = getelementptr i8, ptr @"cb95a0c1c6~cb~c", i64 0
+  %v8 = getelementptr i8, ptr @"cb3b0bcbdd~cb~c", i64 0
   store [72 x i8] zeroinitializer, ptr %.st7, align 8
   %.c8 = trunc i64 0 to i32
   %.f9 = getelementptr i8, ptr %.st7, i64 16

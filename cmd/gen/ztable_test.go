@@ -33,25 +33,27 @@ func TestAResultTablesFaults(t *testing.T) {
 	if _, err := gen("go", "0..2^40"); err == nil {
 		t.Error("a table declared in 0..2^40 is the words': a sum past them should be refused")
 	}
-	// a boundary fixes its class: the export says []int, so a sum past the word has nowhere
-	// to go, and with the boundary fixing nothing the table is []*big.Int
+	// a boundary fixes its class: the export says []int, so the product, whose quotient
+	// is claimed and proven a word, has nowhere to be held; with the boundary fixing
+	// nothing the table is []*big.Int
 	const words = `use go
-export fn sums(a ∈ Array(go.Word)) (Array(go.Word)) where len(a) <= 100 {
-    var s := array { 0 : _ ∈ 0..len(a) }
-    loop i = 0 { i >= len(a) -> (); else -> { s[i + 1] := s[i] + a[i]; again(i + 1) } }
+export fn top(a ∈ go.Word, b ∈ go.Word, c ∈ go.Word) (Array(go.Word)) {
+    var s := array { 0 : _ ∈ 0..1 }
+    s[0] := a * b * c / 2^128
     s
 }
 `
-	sums := func() (string, error) { return surfaceGen(t, "go", map[string]string{"p.oro": words}) }
-	_, err := sums()
-	if err == nil || !strings.Contains(err.Error(), "cannot be proven to stay inside the word of target go") {
-		t.Errorf("an export's table of words is the words', and a sum past them is refused: %v", err)
+	top := func() (string, error) { return surfaceGen(t, "go", map[string]string{"p.oro": words}) }
+	_, err := top()
+	const unproven = "cannot be proven to stay inside the word of target go"
+	if err == nil || !strings.Contains(err.Error(), unproven) {
+		t.Errorf("an export's table of words is the words', and what flows into it stays one: %v", err)
 	}
 	ir.PlantBoundaryClassFree = true
-	out, ferr := sums()
+	out, ferr := top()
 	ir.PlantBoundaryClassFree = false
-	if ferr == nil && !strings.Contains(out, "*big.Int") || ferr != nil && strings.Contains(ferr.Error(), "cannot be proven to stay inside the word of target go") {
-		t.Errorf("a boundary fixing nothing: the sums should be held as []*big.Int: %v\n%s", ferr, out)
+	if ferr != nil || !strings.Contains(out, "[]*big.Int") {
+		t.Errorf("a boundary fixing nothing: the export should answer []*big.Int: %v", ferr)
 	}
 	ir.PlantTableResultFixed = true
 	_, err = gen("go", "Int")

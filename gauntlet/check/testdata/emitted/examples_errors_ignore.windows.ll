@@ -93,6 +93,11 @@ entry:
   br label %.join18
 .join18:
   %v19 = load i64, ptr %.s33
+  %v53 = icmp eq i64 %v19, 0
+  br i1 %v53, label %.then47, label %.else48
+.then47:
+  ret i64 0
+.else48:
   ret i64 0
 }
 

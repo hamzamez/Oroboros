@@ -1,0 +1,8 @@
+use io
+
+fn digits(a ∈ 0..1000, b ∈ 0..1000) (Array(0..9)) { array { a / 111, b % 10 } }
+
+export fn main() {
+    t = digits(700, 94)
+    io.print_int(t[0] * 10 + t[1])
+}

@@ -239,6 +239,15 @@ caller's, ADR 0028) or a definition kept as a function (its calls decided on the
 At a call the same formula is owed of the argument (ADR 0170), a where-mark decided first on the
 IR by the argument's element intervals, then by this layer's logic.
 
+**A header's set is a claim whatever it is of**
+([ADR 0197](../decisions/0197-a-headers-set-is-a-claim-whatever-it-is-of.md),
+[setclaims](../../gauntlet/results/setclaims-2026-11-30.md)). A range that covers the word is owed at a
+definition's call as any range; a target's manifest set is the range it names; a lent buffer owes the formula of its
+elements at the call, and a map the formula of vals(m) = m ∘ keys(m), its values as a table. At the definition the
+same formulas are decided of the result, of each component of it that is a table or a map, and of what is left in a
+buffer lent, by the IR's element interval at each yield and then by the logic. `-checked` clears none of them. A host's
+parameter in the whole word is not marked: its call is a sink of the word (ADR 0150).
+
 ### 5a. A name bound to a value is bounded by the value's tails (2026-10-01)
 
 `(let x V …)` gives x what holds of **every tail** of V. The tails are the terms whose value V's can

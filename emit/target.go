@@ -4550,7 +4550,8 @@ func (tg *Target) Env(p *core.Program) (*core.Env, error) {
 // (gotarget-2026-09-30). Each ranged parameter is now marked at every call,
 // exactly as a definition's is, and decided by the same route: a literal, the
 // IR's intervals, the refinement layer. A range holding the whole signed word
-// is vacuous for an `int` and is not marked (core.Env.coversWord).
+// is the host's integer, whose call is a sink of the word (ADR 0150): what has no
+// word there is refused by the representation, and no mark says it twice.
 func (tg *Target) hostRequires(e *core.Env) {
 	e.Requires, e.ReqParams = map[string][]string{}, map[string][]string{}
 	for _, n := range tg.Names {
@@ -4562,11 +4563,16 @@ func (tg *Target) hostRequires(e *core.Env) {
 		ranged := false
 		for i, a := range p.Args {
 			if _, _, ok := core.IntRangeBig(a); ok {
-				tys[i], ranged = a, true
+				tys[i] = a
 			}
 			if i < len(p.Bounds) && p.Bounds[i] != "" {
-				tys[i], ranged = p.Bounds[i], true // a `where`'s constant bounds, the binder's set
+				tys[i] = p.Bounds[i] // a `where`'s constant bounds, the binder's set
 			}
+			if lo, hi, ok := core.IntRangeBig(tys[i]); ok && lo.IsInt64() && hi.IsInt64() &&
+				lo.Int64() <= tg.Word.Lo && hi.Int64() >= tg.Word.Hi {
+				tys[i] = "" // the host's integer: its call a sink of the word
+			}
+			ranged = ranged || tys[i] != ""
 		}
 		if !ranged {
 			continue

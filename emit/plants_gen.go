@@ -4,7 +4,7 @@ package emit
 
 import "oroboros/core"
 
-// 180 planted faults, registered so that a memo can key on the active ones.
+// 183 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("emit", map[string]any{
 		"PlantASCIINotInV":                 &PlantASCIINotInV,
@@ -75,6 +75,7 @@ func init() {
 		"PlantJoinTailUnread":              &PlantJoinTailUnread,
 		"PlantKaratsubaFault":              &PlantKaratsubaFault,
 		"PlantKeysMove":                    &PlantKeysMove,
+		"PlantLentElementsUnowed":          &PlantLentElementsUnowed,
 		"PlantLentLengthDropped":           &PlantLentLengthDropped,
 		"PlantLentResultWhole":             &PlantLentResultWhole,
 		"PlantLetDefsIgnored":              &PlantLetDefsIgnored,
@@ -82,9 +83,11 @@ func init() {
 		"PlantLinearWraps":                 &PlantLinearWraps,
 		"PlantLoopBodyFirst":               &PlantLoopBodyFirst,
 		"PlantLoopsTupleFrozen":            &PlantLoopsTupleFrozen,
+		"PlantManifestSetOpaque":           &PlantManifestSetOpaque,
 		"PlantMapNotEmpty":                 &PlantMapNotEmpty,
 		"PlantMapProductsUnflattened":      &PlantMapProductsUnflattened,
 		"PlantMapReadNoContinuation":       &PlantMapReadNoContinuation,
+		"PlantMapValuesUnowed":             &PlantMapValuesUnowed,
 		"PlantMarkNoLength":                &PlantMarkNoLength,
 		"PlantMarkOpaqueToLinearity":       &PlantMarkOpaqueToLinearity,
 		"PlantMultiCallbackUnchecked":      &PlantMultiCallbackUnchecked,

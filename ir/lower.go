@@ -397,9 +397,13 @@ func mentions(t *core.Term, depth int) bool {
 // so the claim falls to the logic and no other mark loses its decision.
 func (l *lowerer) elementClaim(m *core.Term, r *Region) {
 	a, _, _, ok := emit.ElementsOf(m.Kids[2])
+	if !ok {
+		a, _, _, ok = core.HoistedRange(m)
+	}
 	if !ok || !l.opt.Elements || PlantElementsByIROff {
 		return
 	}
+	a, _ = emit.ValuesOf(a) // a map's fact is its values'
 	mark, nv := len(r.Stmts), l.nv
 	frames, names, undecided := append([][]V(nil), l.frames...), append([][]string(nil), l.names...), l.undecided
 	defer func() {

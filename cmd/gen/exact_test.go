@@ -38,9 +38,9 @@ func genChecked(t *testing.T, target, src string) (string, error) {
 //  2. a remainder is exact only where its divisor is, so a·b·c % 7 returned as
 //     a word is the rung's (an exact dividend's remainder by a word is a
 //     word); PlantTaintThroughRem taints the dividend and refuses it;
-//  3. a value that flows into a sink stays a word: a product stored into a
-//     table whose set is the words (ADR 0189) is refused for its size, and under -checked trapped, where it
-//     leaves the word; PlantTaintIgnored holds it exactly and the store
+//  3. a value that flows into a sink stays a word: a product handed to a host's
+//     integer parameter is refused for its size, and under -checked trapped, where it
+//     leaves the word; PlantTaintIgnored holds it exactly and the call
 //     refuses it instead.
 func TestAnIntermediatePastEIsTheIntegersOwn(t *testing.T) {
 	const s = "-2^63..2^63-1"
@@ -66,19 +66,18 @@ func TestAnIntermediatePastEIsTheIntegersOwn(t *testing.T) {
 		}
 	}
 
-	store := "export fn store(a ∈ " + s + ", b ∈ " + s + ", c ∈ " + s + ") (Array(" + s + ")) {\n" +
-		"    var t := array { 0 }\n    t[0] := a * b * c\n    t\n}\n"
+	store := "use go\nexport fn store(a ∈ " + s + ", b ∈ " + s + ", c ∈ " + s + ") (Int) { go.wadd(a * b * c, 1) }\n"
 	_, err := onGo(t, store)
 	if err == nil || !strings.Contains(err.Error(), "cannot be proven") {
-		t.Errorf("a product stored into a table of words: want it refused for its size, got %v", err)
+		t.Errorf("a product handed to a host: want it refused for its size, got %v", err)
 	}
 	if _, err := genChecked(t, "go", store); err != nil {
-		t.Errorf("a product stored into a table of words, -checked: want it trapped where it leaves the word, got %v", err)
+		t.Errorf("a product handed to a host, -checked: want it trapped where it leaves the word, got %v", err)
 	}
 	ir.PlantTaintIgnored = true
 	_, err = genChecked(t, "go", store)
 	ir.PlantTaintIgnored = false
 	if err == nil || !strings.Contains(err.Error(), "held in arbitrary precision") {
-		t.Errorf("with the sink ignored, the product should be held exactly and refused at the store: %v", err)
+		t.Errorf("with the sink ignored, the product should be held exactly and refused at the call: %v", err)
 	}
 }

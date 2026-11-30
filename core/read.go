@@ -1779,6 +1779,24 @@ func rangePremise(ty string, n *Term) *Term {
 	return out
 }
 
+// RangeClaim is what a range claims of t, nil where ty is none.
+func RangeClaim(ty string, t *Term) *Term { return rangeClaim(ty, t) }
+
+// ClaimRange makes the result's set, a range the reader saw by a name, the claim it is.
+func (s *Sig) ClaimRange(ty string) {
+	if s.ResultRange != nil || len(s.Results) > 1 {
+		return
+	}
+	if c := rangeClaim(ty, Name(ResultName)); c != nil {
+		s.ResultRange = c
+		if s.Ensures == nil {
+			s.Ensures = c
+		} else {
+			s.Ensures = conj(s.Ensures, c)
+		}
+	}
+}
+
 // rangeClaim is what a range CLAIMS of a name: every finite end, each an
 // element of ℤ (ADR 0156), past int64 the constant's Horner form (IntLiteral),
 // and only an infinite end omitted. A claim is an obligation, and dropping an

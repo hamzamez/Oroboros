@@ -551,6 +551,11 @@ func resultWithin(tg *emit.Target, f *Func, j int, lo, hi *big.Int) (iv, bool) {
 			r = joinIV(r, fs[y[j]].v)
 		}
 	}
+	return r, withinEnds(r, lo, hi)
+}
+
+// withinEnds is r ⊆ [lo, hi], a nil end infinite.
+func withinEnds(r iv, lo, hi *big.Int) bool {
 	// S's ends, exactly. A bound K past E on its own side is met by every
 	// finite end, so it is E's edge (which still asks R's end to be finite);
 	// one past E on the far side admits no end at all, only R = ⊥.
@@ -573,7 +578,7 @@ func resultWithin(tg *emit.Target, f *Func, j int, lo, hi *big.Int) (iv, bool) {
 			empty = true
 		}
 	}
-	return r, r.bot || (!empty && meetIV(r, s) == r)
+	return r.bot || (!empty && meetIV(r, s) == r)
 }
 
 // SizeRefusal refuses an allocation whose size is not proven in

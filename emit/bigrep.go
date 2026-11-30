@@ -412,6 +412,9 @@ func TypingWheresAsMarks(t *core.Term) *core.Term {
 		if phi := ElementsClaim(c.Kids[1].Str, c.Kids[2]); phi != nil {
 			body = &core.Term{Kind: core.KApp, Kids: []*core.Term{core.Name(core.RequireWhereName), t.Kids[1], phi, body}}
 		}
+		if core.IsBuffer(c.Kids[1].Str) {
+			return body
+		}
 		return &core.Term{Kind: core.KApp, Kids: []*core.Term{core.Name(core.TypingName), c.Kids[1], c.Kids[2],
 			body, t.Kids[1], c.Kids[3]}}
 	}

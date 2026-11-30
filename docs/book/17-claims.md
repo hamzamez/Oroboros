@@ -130,6 +130,21 @@ export fn main() {
 7
 ```
 
+Nor is a set so wide that a claim of it goes without saying. `-2^63..2^63-1` is every integer a machine word
+holds, and an `Int` is any integer at all, so a call owes it as it would owe `0..9`:
+
+<!-- file docs/book/code/claims/no-word.oro -->
+```go
+fn grade(v ∈ -2^63..2^63-1) (Int) { v / 10 }
+
+export fn top(n ∈ 0..9) (Int) { grade(2^63 + n) }
+```
+
+<!-- gen go docs/book/code/claims/no-word.oro -->
+```
+gen: claims-top: grade's parameter v, declared in -2^63..2^63-1, requires 9223372036854775808 + n <= 9223372036854775807 at a call, which does not follow
+```
+
 ---
 
 ## 17.3 The first method: intervals
@@ -1344,6 +1359,84 @@ assignment `b[3] := 1` then makes another table, whose element 3 is 1 and whose 
 and the second assertion is of that one. An assertion is a claim and is never run, so its condition may not write
 anything.
 
+### The set of what a function gives back
+
+`Array(0..9)` in a header says "every element is in 0..9" wherever it stands. At a parameter the call owes it
+(chapter 15). As a result, the body does:
+
+<!-- file docs/book/code/claims/no-digits.oro -->
+```go
+fn digits(a ∈ 0..1000, b ∈ 0..1000) (Array(0..9)) { array { a / 111, b } }
+
+export fn first(a ∈ 0..1000) (Int) { digits(a, 4)[0] }
+```
+
+<!-- gen go docs/book/code/claims/no-digits.oro -->
+```
+gen: digits: the body does not establish that its result is in Array(0..9): its elements are [0, 1000]
+```
+
+`a / 111` is at most 9, and `b` may be anything up to 1000. The last digit of `b` is one:
+
+<!-- file docs/book/code/claims/digits.oro -->
+```go
+use io
+
+fn digits(a ∈ 0..1000, b ∈ 0..1000) (Array(0..9)) { array { a / 111, b % 10 } }
+
+export fn main() {
+    t = digits(700, 94)
+    io.print_int(t[0] * 10 + t[1])
+}
+```
+
+<!-- run go docs/book/code/claims/digits.oro -->
+```
+64
+```
+
+A buffer that is lent is given back, so its set is owed twice. The caller owes it when it lends the buffer:
+
+<!-- file docs/book/code/claims/no-lend.oro -->
+```go
+fn total(b ∈ Array(0..9) linear) (Int) where len(b) > 1 { b[0] + b[1] }
+
+export fn pair(n ∈ 0..1000) (Int) {
+    var t := array { n : _ ∈ 0..1 }
+    total(t)
+}
+```
+
+<!-- gen go docs/book/code/claims/no-lend.oro -->
+```
+gen: claims-pair: total takes a table in Array(0..9), and an element of t1 is not proven in 0..9 at a call
+```
+
+and the function owes it of what it leaves there. A buffer of nines is in `Array(0..9)`, and one element more than
+nine is not:
+
+<!-- file docs/book/code/claims/no-bump.oro -->
+```go
+fn bump(b ∈ Array(0..9) linear, i ∈ 0..len(b)-1) { b[i] := b[i] + 1 }
+
+export fn third() (Int) {
+    var t := array { 9 : _ ∈ 0..3 }
+    bump(t, 2)
+    t[2]
+}
+```
+
+<!-- gen go docs/book/code/claims/no-bump.oro -->
+```
+gen: bump: the body does not establish that what it leaves in the buffer it is lent is in Array(0..9): its elements are [0, 10]
+```
+
+A map's set reads the same way, of its values: `Map(Int, 0..9)` is every map whose values are digits.
+
+It matters on both sides, because each side relies on the other. The body of `total` is checked with its elements in
+0..9, and what that proves, its `ensure` with it, the caller may use. A caller that did not owe the elements would be
+using a proof about a table it does not have.
+
 ### Claims about a function
 
 A parameter may be a function. Its set is written the way a λ's header is, without the body: `c ∈
@@ -1780,52 +1873,49 @@ condition is false. Chapter 13's "a guard you are sure of" and chapter 14's bina
 are this. It is the right answer when the fact comes from outside, and an honest answer
 when it is true but beyond the method.
 
-**Ask for a trap.** Where a value must be held in a word, as an element of this result must, and the
+**Ask for a trap.** Where a value must be held in a word, as an argument of Go's own function must, and the
 proof that it fits fails, the `-checked` flag emits the host's own overflow check in place of
 the proof:
 
 <!-- file docs/book/code/claims/no-add.oro -->
 ```go
-export fn shifted(a ∈ Array(-2^63..2^63-1)) (Array(-2^63..2^63-1)) where len(a) > 0 {
-    var s := array { 0 : _ ∈ 0..len(a)-1 }
-    loop i = 0 {
-        i < len(a) -> { s[i] := a[i] + a[0]; again(i + 1) }
-        else -> s
-    }
-}
+use go
+use go/strconv
+
+export fn sum_text(a ∈ go.Word, b ∈ go.Word) (String) { strconv.Itoa(a + b) }
 ```
 
 <!-- gen go docs/book/code/claims/no-add.oro -->
 ```
-gen: claims-shifted: 1 of 2 integer operation(s) cannot be proven to stay inside the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
-  + [-18446744073709551616, 18446744073709551614] in a[i] + a[0]
+gen: claims-sum-text: 1 of 1 integer operation(s) cannot be proven to stay inside the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
+  + [-18446744073709551616, 18446744073709551614] in a + b
 ```
 
 <!-- gen go docs/book/code/claims/no-add.oro -checked -->
 ```go
-            v15 := v0[v10]
-            v17 := v0[0]
-            v18 := int(v15 + v17)
-            v19 := (v18 ^ v15)
-            v20 := (v18 ^ v17)
-            v21 := (v19 & v20)
-            v23 := (v21 < 0)
-            var v24 int
-            if v23 {
-                panic("int overflow")
-            } else {
-                v24 = v18
-            }
-            v9[v10] = v24
+	v2 := int(v0 + v1)
+	v3 := (v2 ^ v0)
+	v4 := (v2 ^ v1)
+	v5 := (v3 & v4)
+	v7 := (v5 < 0)
+	var v8 int
+	if v7 {
+		panic("int overflow")
+	} else {
+		v8 = v2
+	}
+	v10 := (strconv.Itoa(v8))
+	return v10
 ```
 
-Two words may add to more than a word holds, and the result says its elements are words, so without
-the flag the function is refused. (Say `(Array(Int))` and it is not: Go gets a `[]*big.Int`.) With it, the addition is done and then checked, and the program stops if it
+Two words may add to more than a word holds, and Go's `Itoa` takes a word, so without
+the flag the function is refused. (The language's `decimal` takes any integer, and is not.) With it, the addition is done and then checked, and the program stops if it
 wrapped. Go's `+` wraps, so the check is a fact about the wrapped sum: it left the word exactly when
 its sign is unlike both operands' signs, `((s ^ a) & (s ^ b)) < 0`. That is
 chapter 16's `expect`, supplied by the build line: the program still never computes a wrong
 number, it has only traded a proof for a possible stop. `-checked` covers arithmetic and
-nothing else. A position in a table or a divisor is proven, or guarded by a test you write.
+nothing else. A position in a table or a divisor is proven, or guarded by a test you write, and a claim
+in a header is proven: `-checked` does not make `no-digits` above compile.
 
 The order of those three is the order to try them in.
 

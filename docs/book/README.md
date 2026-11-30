@@ -1309,6 +1309,22 @@ point too, found eleven, four fixed:
      (2026-11-30). **Fixed** ([mapstrings](../../gauntlet/results/mapstrings-2026-11-30.md)): it is named, and its index owes its domain.
 175. **A map's read bound to a name before a store is read as a table's**: `r = m[5]; m[5] := 2; case r { … }` is refused
      with *5 < len(m) does not follow* (2026-11-30). **Open**.
+176. **A parameter in the whole word was owed by no call**, nor one in a target's name of it, `go.Word` (2026-11-30): what
+     its function ensured of a word was then assumed of 2⁶³ + n, and a read past a table's end was proven and compiled.
+     **Fixed** ([setclaims](../../gauntlet/results/setclaims-2026-11-30.md)): a range is a range, and a name of one is what it names.
+177. **A table's set was no claim of a result**, nor of what a function leaves in a buffer it is lent (2026-11-30):
+     `fn f(n ∈ 0..1000) (Array(0..9)) { array { n } }` was accepted, where a test that it was not had been refused for
+     another reason. **Fixed** ([setclaims](../../gauntlet/results/setclaims-2026-11-30.md)).
+178. **A lent buffer's elements and a map's values were owed by no call** (2026-11-30), and assumed by the body: the read
+     past a table's end again. **Fixed** ([setclaims](../../gauntlet/results/setclaims-2026-11-30.md)).
+179. **A kept function's result was in one value's range**, where its set was a target's name (2026-11-30): windows'
+     `readfile` was in its failure's 1..2^32-1. Found before a program was wrong. **Fixed** ([setclaims](../../gauntlet/results/setclaims-2026-11-30.md)).
+180. **A result's claim on a function over a sum is refused as one over a function**: `fn f(m ∈ Option(0..9)) (0..9)`
+     (2026-11-30). **Open**: a sum is finitely many cases. And a sum's payload, a table of tables' and a table of tuples'
+     elements are owed at no call.
+181. **A relevant value is refused as unused where `ignore` discards what was made of it**: `(n, r) = os.ReadAt(…);
+     ignore(r)` (2026-11-30). **Open**.
+182. **A buffer's length was unknown where a loop that hands it back stands where it is read** (2026-11-30). **Open**.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

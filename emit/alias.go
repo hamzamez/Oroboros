@@ -273,6 +273,9 @@ func (tg *Target) throughUse(mod, n string, has func(string) bool) (string, bool
 
 // moduleOf and baseOf split a qualified name. A module path may contain `/` and
 // a member name may not contain `.`, so the last dot is the split.
+// ModuleOf is the module of a qualified name, "" for the program's own.
+func ModuleOf(n string) string { return moduleOf(n) }
+
 func moduleOf(n string) string {
 	if i := strings.LastIndex(n, "."); i > 0 {
 		return n[:i]

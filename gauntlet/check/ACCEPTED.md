@@ -6046,3 +6046,25 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `gauntlet/differential/cases/map-strings.oro java`
 - new source — `gauntlet/differential/cases/map-strings.oro windows`
 - emitted text changed — `gauntlet/differential/cases/pow-big.oro windows`
+
+## 2026-11-30 — on c2b33a05, with uncommitted changes
+
+**Reason:** setclaims (ADR 0197): a header's set is a claim whatever it is of; windows' os states four results, its empty table a byte's, and a kept component's set at its calls
+
+1003 runs: 684 emitted, 319 refused; 14881 of 14933 integer operations bounded, 2051 of 2363 loops proven. compiler pass, differential pass, tooling pass.
+
+13 change(s):
+
+- emitted text changed — `examples/errors/ignore.oro windows`
+- emitted text changed — `examples/hash/crc32.oro windows`
+- emitted text changed — `examples/hash/fnv.oro windows`
+- emitted text changed — `examples/io/count.oro windows`
+- emitted text changed — `examples/io/freq.oro windows`
+- emitted text changed — `examples/io/jsonfmt.oro windows`
+- emitted text changed — `examples/io/roundtrip.oro windows`
+- emitted text changed — `examples/io/wc.oro windows`
+- emitted text changed — `examples/map/words.oro windows`
+- emitted text changed — `examples/native/wndproc-win.oro windows`
+- compiler output changed — `examples/native/wndproc-win.oro windows`
+- emitted text changed — `examples/num/ledger.oro windows`
+- emitted text changed — `examples/pe/pe.oro windows`

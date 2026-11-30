@@ -65,6 +65,23 @@ func tupleElim(tg *Target, t *core.Term) (prod, k *core.Term, ok bool) {
 	return prod, k, true
 }
 
+// Component is the function whose result is the j-th component of t's, where every tail
+// of t's body is a tuple of one size; its other components are not its result's.
+func Component(tg *Target, t *core.Term, j int) (*core.Term, bool) {
+	if t == nil || t.Kind != core.KFn {
+		return nil, false
+	}
+	for m := j + 1; m <= 8; m++ {
+		if m < 2 {
+			continue
+		}
+		if p, ok := projectTail(tg, t.Closed(), j, m); ok {
+			return core.FnClosed(t.Params, p), true
+		}
+	}
+	return nil, false
+}
+
 // projections returns P₁ … Pₘ.
 func projections(tg *Target, prod *core.Term, m int) []*core.Term {
 	out := make([]*core.Term, m)

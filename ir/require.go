@@ -235,6 +235,12 @@ func provenElements(f *Func, fs []fact) map[*core.Term]bool {
 	out := map[*core.Term]bool{}
 	for m, vs := range f.elemMarks {
 		_, lo, hi, ok := emit.ElementsOf(m.Kids[2])
+		if _, l, h, hoisted := core.HoistedRange(m); !ok && hoisted && len(vs) > 0 {
+			if x, known := argumentFact(fs, vs); known && withinEnds(x, l, h) {
+				out[m] = true
+			}
+			continue
+		}
 		if !ok || len(vs) == 0 {
 			continue
 		}

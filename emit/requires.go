@@ -107,7 +107,7 @@ func installContracts(env *core.Env, prog *core.Program, tg *Target) {
 	env.Sorts = map[string][]string{}
 	env.Arrows = map[string]map[int]string{}
 	env.Lent = map[string]map[int]bool{}
-	for _, m := range []string{core.RequireName, core.RequireWhereName, core.RequireFalseName, core.ClaimName, core.SortClaimName} {
+	for _, m := range []string{core.RequireName, core.RequireWhereName, core.RequireFalseName, core.ClaimName, core.SortClaimName, ValuesName} {
 		env.Prim[m], env.Pure[m] = true, true
 	}
 	env.InRange = func(ty string, v int64) bool { return literalIn(w, ty, big.NewInt(v)) }
@@ -118,9 +118,20 @@ func installContracts(env *core.Env, prog *core.Program, tg *Target) {
 		if _, isDef := prog.Defs[name]; !isDef {
 			continue
 		}
+		// A HEADER'S SET IS WHAT THE TARGET DEFINES IT AS: `go.Word` is a range, so a
+		// parameter in it is an obligation at each call and a result in it a claim, as
+		// the range written out is. Read by name, neither was one.
+		set := func(ty string) string {
+			if u := tg.UnfoldType(moduleOf(name), ty); strings.HasPrefix(u, "int ") && !PlantManifestSetOpaque {
+				return u
+			}
+			return ty
+		}
+		sig.ClaimRange(set(sig.Result))
 		tys := make([]string, len(sig.Params))
 		ranged := false
 		for i, p := range sig.Params {
+			p.Type = set(p.Type)
 			// A RANGE, OR A DECIMAL GRID (ADR 0086): x ∈ D(k, lo..hi) is an
 			// obligation at every call, decided on the IR by the argument's scale
 			// and its numerator's interval (ir/require.go), and by nothing else.
@@ -152,6 +163,11 @@ func installContracts(env *core.Env, prog *core.Program, tg *Target) {
 			if tys[i] == "" && sortClaim(ty) && !sumSet(prog, ty) {
 				sorts[i], sorted = ty, true
 			}
+			// a lent buffer's elements are in its set when it is lent, a premise of the
+			// body as a table's are: its sort the mode's, its formula owed (ElementsClaim)
+			if core.IsBuffer(ty) && ElementsClaim(ty, core.Name("b")) != nil {
+				sorts[i], sorted = ty, true
+			}
 		}
 		if sorted {
 			env.Sorts[name] = sorts
@@ -177,7 +193,7 @@ func installContracts(env *core.Env, prog *core.Program, tg *Target) {
 			if tys[i] != "" || p.Name == "" {
 				continue
 			}
-			lo, hi, haveLo, haveHi := core.RangeBounds(p.Type)
+			lo, hi, haveLo, haveHi := core.RangeBounds(set(p.Type))
 			if haveLo {
 				cond = conjTerm(cond, core.App(core.Name("<="), core.Int(lo), core.Name(p.Name)))
 			}
@@ -190,6 +206,11 @@ func installContracts(env *core.Env, prog *core.Program, tg *Target) {
 		}
 	}
 }
+
+// PlantManifestSetOpaque reads a target's manifest set in a header by its name, which
+// claims nothing: `fn f(n ∈ Int) (go.Word) { n }` is then accepted
+// (TestATablesSetIsClaimedOfAResult).
+var PlantManifestSetOpaque bool
 
 // sortClaim says whether a parameter's set is a claim the type checker decides
 // at the call (core.SortClaimName): a set that is no range, grid or record (each
@@ -362,6 +383,12 @@ func (f requireFail) message(n int) string {
 	}
 	f.def = showDef(f.def)
 	if a, lo, hi, ok := ElementsOf(f.cond); ok {
+		if m, isMap := ValuesOf(a); isMap {
+			fmt.Fprintf(&b, "%s takes a map whose values are in %s..%s, and a value of %s is not proven in it at a call\n"+
+				"  A map's set is a claim on every value, owed of the argument at the call, whatever the body reads.",
+				f.def, rangeText(lo), rangeText(hi), core.ShowTerm(m))
+			return b.String()
+		}
 		set := "Array(" + rangeText(lo) + ".." + rangeText(hi) + ")"
 		fmt.Fprintf(&b, "%s takes a table in %s, and an element of %s is not proven in %s..%s at a call\n"+
 			"  A table's set is a claim on every element: t ∈ Array(S) is ∀ k ∈ 0..len(t) - 1 : t[k] ∈ S,\n"+
@@ -470,6 +497,9 @@ func hasRangeMarks(t *core.Term) bool {
 	// (elemclaim.go); a proven one is a fact
 	if core.IsRequireWhere(t) && !core.IsProvenFact(t) {
 		if _, _, _, ok := ElementsOf(t.Kids[2]); ok {
+			return true
+		}
+		if _, _, _, ok := core.HoistedRange(t); ok {
 			return true
 		}
 	}
@@ -728,10 +758,9 @@ func provenIn(w core.Word, v span, ty string) bool {
 	if !ok {
 		return false
 	}
-	// A RANGE HOLDING THE WHOLE SIGNED WORD is vacuous for an integer argument:
-	// every `int` value on a target is held in its word (ADR 0026), whatever
-	// interval the analysis found for it.
-	if s.lo != nil && s.lo.IsInt64() && s.hi.IsInt64() && s.lo.Int64() <= w.Lo && s.hi.Int64() >= w.Hi {
+	// a range holding the whole signed word is a range like any other: an `Int` is ℤ
+	// (ADR 0147, 0150), and what holds it is chosen after this is decided
+	if core.PlantWholeWordUnowed && s.lo != nil && s.lo.IsInt64() && s.hi.IsInt64() && s.lo.Int64() <= w.Lo && s.hi.Int64() >= w.Hi {
 		return true
 	}
 	if s.lo != nil {
@@ -1850,6 +1879,21 @@ func DecideComponentSet(tg *Target, name string, sig *core.Sig, nf *core.Term, j
 	s.Ensures = core.App(core.Name("if"), core.App(core.Name("<="), core.Int(lo.Int64()), r),
 		core.App(core.Name("<="), r, core.Int(hi.Int64())), core.Bool(false))
 	return DecideRangeClaim(tg, name, &s, nf)
+}
+
+// DecideElements decides by the logic that the elements of a result, component j of
+// several, lie in [lo, hi]: ∀ k ∈ 0..len(r) − 1 : lo <= r(k) <= hi (ADR 0170).
+func DecideElements(tg *Target, name string, sig *core.Sig, nf *core.Term, j int, lo, hi *big.Int) error {
+	if j < 0 || lo != nil && !lo.IsInt64() || hi != nil && !hi.IsInt64() {
+		return fmt.Errorf("no claim the logic reads")
+	}
+	r := core.Name(core.ResultName)
+	if len(sig.Results) > 1 {
+		r = core.Name(core.ResultComponent(j))
+	}
+	s := *sig
+	s.Ensures = elementsIn(r, lo, hi)
+	return DecideClaim(tg, name, &s, nf)
 }
 
 // resultComponents is one past the highest component of its result a claim names.

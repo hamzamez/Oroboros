@@ -188,6 +188,10 @@ func (n *numbers) isNum(v V) bool { return n.f.Types[v] == core.NumType || decTy
 
 func decType(ty string) bool { _, _, _, ok := core.GridRange(ty); return ok }
 
+// PlantRoundOfADouble reads such a rounding as the grid's of a word, as before: the program is refused by
+// the verifier (TestADoubleAgainstAnInteger).
+var PlantRoundOfADouble bool
+
 func (n *numbers) any() bool {
 	found := false
 	n.f.Walk(func(r *Region) {
@@ -606,6 +610,11 @@ func (n *numbers) step(s *Stmt) bool {
 			res(new(big.Int).Mul(n.sc(s.Args[0]), l))
 		}
 	case ORound:
+		if len(s.Args) == 1 && n.f.Types[s.Args[0]] == core.F64Name && !PlantRoundOfADouble {
+			n.fail("%s: a rounding onto %s of a double known at run time is not built: a double in an exact term is an "+
+				"exact interior, step 2 (numbers.md §9)", n.f.Name, core.ShowSet(s.Type))
+			return false
+		}
 		if j, _, _, ok := gridOf(s.Type); ok {
 			res(j)
 		} else {

@@ -1244,10 +1244,10 @@ point too, found eleven, four fixed:
      on doubles (2026-11-29). **Fixed** ([pastword](../../gauntlet/results/pastword-2026-11-29.md)): a
      declaration's integer set past every word of its target is refused.
 148. **A double compared with a variable integer was refused in the compiler's words**, `round(F64, n)
-     == n`: "IR_P does not verify: W6", on every target (2026-11-29). **Open**.
+     == n`: "IR_P does not verify: W6", on every target (2026-11-29). **Fixed** ([doubleint](../../gauntlet/results/doubleint-2026-11-30.md)).
 149. **`round(Int, x)` of a double known at run time, printed, was refused in the compiler's words**:
-     "IR_P does not verify: W5", on every target (2026-11-29). **Open**: an exact interior is numbers.md's
-     step 2, and the refusal should say so.
+     "IR_P does not verify: W5", on every target (2026-11-29). **Said**: an exact interior is numbers.md's
+     step 2, not built, and the refusal says so ([doubleint](../../gauntlet/results/doubleint-2026-11-30.md)).
 150. **A component named in a definition's `ensure` was read as the whole result**: `fn f(n ∈ 0..10)
      (a ∈ 0..10, b ∈ 0..10) ensure a <= b { (0, n) }` was refused as `a <= (0, n)` (2026-11-29, writing
      `tail-win.oro`). A true claim refused. **Fixed** ([claimfacts](../../gauntlet/results/claimfacts-2026-11-29.md)).

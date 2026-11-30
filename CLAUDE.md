@@ -668,7 +668,7 @@ arm where the other's is unknown~~ fixed (the same): `if c { a } else { strings.
   is its set (`s := n; s + n` in 0..20 refused as 0..1010);
 - sigmart (ADR 0194): a large inline array copied by text, a load and a store a word (a loop past a size); an import
   library written by the compiler instead of by `llvm-dlltool`, 49 ms a library; the differential's printing, each host's
-  own call, so no case holds ℤ beside a double (pastword); the book's 148 and 149;
+  own call, so no case holds ℤ beside a double (pastword);
 - window, unwritten, modes (ADR 0191): a result and a parameter of one name refused (`FindReaderIndex(self, r ∈ …) (r ∈ …)`
   printed broken Go); the prototypes' check of `const`, which the survey strips; a call that lends a place expanded where
   its λ writes a cell (ADR 0144), refused until then; a lent object (`json.Decoder.Buffered`); the 32 pure declarations

@@ -758,6 +758,15 @@ func (d *doubles) pis(r *Region) {
 	kept := r.Pis[:0]
 	var drop []Pi
 	for _, pi := range r.Pis {
+		// A VARIABLE INTEGER IS COMPARED AS ITS DOUBLE, ι : ℤ ∩ F64 ↪ F64 (compare), so the
+		// guard relates ι(n) and not n: what a π states of x and n is no literal of it
+		// (Theorem E), and it is dropped, as one relating an exact term is
+		if !pi.Len && pi.Other >= 0 && !PlantPiOfAnInteger &&
+			(d.isDouble(pi.Of) && d.isInt(pi.Other) && d.lit[pi.Other] == nil ||
+				d.isInt(pi.Of) && d.lit[pi.Of] == nil && d.isDouble(pi.Other)) {
+			drop = append(drop, pi)
+			continue
+		}
 		if pi.Len || pi.Other < 0 || !d.isDouble(pi.Of) || d.isDouble(pi.Other) || d.isInt(pi.Other) {
 			kept = append(kept, pi)
 			continue
@@ -781,6 +790,10 @@ func (d *doubles) pis(r *Region) {
 		renameIn(r, pi.V, pi.Of)
 	}
 }
+
+// PlantPiOfAnInteger keeps such a π, as before: a double compared with a variable integer is
+// refused by the verifier (TestADoubleAgainstAnInteger).
+var PlantPiOfAnInteger bool
 
 // ---------------------------------------------------------------- what is left
 

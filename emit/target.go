@@ -4261,6 +4261,15 @@ func declareModule(frag *Target, f *core.Term, prefix, path string) error {
 					l.Inline[k.Kids[1].Str] = k.Kids[2].Int
 					continue
 				}
+				// (ptr-to "l"): a nested struct, the field its address
+				if formWord(k) == "ptr-to" && len(k.Kids) == 2 && k.Kids[1].Kind == core.KStr {
+					if l.ByPtr == nil {
+						l.ByPtr = map[string]bool{}
+					}
+					l.Fields = append(l.Fields, k.Kids[1].Str)
+					l.ByPtr[k.Kids[1].Str] = true
+					continue
+				}
 				// (det "l" S "kind" "arg"): a field the declaration determines
 				if k.Kind != core.KApp || len(k.Kids) != 5 || k.Kids[1].Kind != core.KStr {
 					return fmt.Errorf("%s: a determined field is `l ∈ S = size | 0 | len(m)`, got %s", path, k)

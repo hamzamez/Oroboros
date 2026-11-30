@@ -58,6 +58,7 @@ func over16(body string) string {
 // assertion about its first byte is proven.
 func TestTwoSegmentsOfOneBuffer(t *testing.T) {
 	const apart = "they must be apart"
+	// k is whatever the process's last error is: what is printed is relative to it
 	guarded := func(guard string) string {
 		return `use win/print
 use windows/winnt
@@ -68,7 +69,7 @@ export fn main() {
     n = k + 3
     t = n - k
     if ` + guard + ` { winnt.RtlMoveMemory(b[0:t], b[k:n]) }
-    print.print_int(b[0] * 10000 + b[2] * 100 + b[3])
+    print.print_int((b[0] - k) * 10000 + (b[2] - k) * 100 + b[3])
 }
 `
 	}
@@ -97,7 +98,7 @@ export fn main() {
 		{"empty", over16("    winnt.RtlMoveMemory(b[4:4], b[0:0])\n    print.print_int(b[4])"), "4", false},
 		{"two moves", over16("    winnt.RtlMoveMemory(b[0:3], b[10:13])\n    winnt.RtlMoveMemory(b[4:8], b[0:4])\n    print.print_int(b[0] * 1000 + b[4])"), "10010", false},
 		{"in a loop", over16("    loop i = 0 { i < 4 -> { winnt.RtlMoveMemory(b[i:i + 1], b[15 - i:16 - i]); again(i + 1) }; else -> () }\n    print.print_int(b[0] * 100 + b[3])"), "1512", false},
-		{"at run time, guarded", guarded("t <= k"), "101203", false},
+		{"at run time, guarded", guarded("t <= k"), "203", false},
 		{"in a definition whose `where` separates them", halves, "815", false},
 		{"in one whose `where` does not", strings.Replace(halves, "b[k:2 * k]", "b[k - 1:2 * k - 1]", 1), apart, true},
 		{"they meet", over16("    winnt.RtlMoveMemory(b[0:3], b[2:5])\n    print.print_int(b[0])"), apart + ": 3 <= 2 or 5 <= 0, which is false", true},

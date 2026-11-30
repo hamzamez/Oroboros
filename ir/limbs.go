@@ -786,6 +786,10 @@ func checkResultClaim(tg *emit.Target, name string, sig *core.Sig, nf *core.Term
 			"Drop the claim, or state it on a first-order definition", core.ShowName(p))
 	}
 	nf = emit.EraseAscriptionsButClaims(tg.Word, nf)
+	// A PLACE IT IS LENT IS A CELL, read and written by the reference (slot.go), and
+	// the claim is of its result alone: (#deref-p p) and (#setref p v) are the host
+	// cell's read and write, whose rules the decision has
+	nf = core.CellParamsAsRefs(nf)
 	fsig := sig
 	if nfl, s, k, err := emit.FlattenProducts(tg, sig, nf); err != nil {
 		return err
@@ -848,6 +852,11 @@ func checkResultClaim(tg *emit.Target, name string, sig *core.Sig, nf *core.Term
 	}
 	for _, c := range factors {
 		if r, ok := resultWithin(tg, f, c.j, c.lo, c.hi); !ok {
+			// and here the logic, where the intervals forget how the component is
+			// related to the parameters, as they do for a result that is one
+			if len(sig.Results) > 1 && !PlantComponentSetByIntervals && emit.DecideComponentSet(tg, name, sig, nf, c.j-lent, c.lo, c.hi) == nil {
+				continue
+			}
 			what := fmt.Sprintf("component %d of its result", c.j-lent+1)
 			if len(sig.Results) <= 1 {
 				what = "its result"
@@ -858,6 +867,10 @@ func checkResultClaim(tg *emit.Target, name string, sig *core.Sig, nf *core.Term
 	}
 	return nil
 }
+
+// PlantComponentSetByIntervals decides a component's declared set by the intervals
+// alone (TestAnEnsureNamesAComponent).
+var PlantComponentSetByIntervals bool
 
 // PlantClaimBeforeNumbers decides a definition's claim before its numbers are
 // integers, as it was: a rounding's fact was unset, [0, 0], and a false claim on

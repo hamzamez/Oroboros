@@ -5369,3 +5369,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/native/tail-win.oro java`
 - new source — `examples/native/tail-win.oro js`
 - new source — `examples/native/tail-win.oro windows`
+
+## 2026-11-30 — on 24a306e6, with uncommitted changes
+
+**Reason:** header-win.oro added: a nested struct by its address (ADR 0136 item 2); every other program unchanged
+
+948 runs: 651 emitted, 297 refused; 14687 of 14739 integer operations bounded, 1970 of 2270 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `examples/native/header-win.oro go`
+- new source — `examples/native/header-win.oro java`
+- new source — `examples/native/header-win.oro js`
+- new source — `examples/native/header-win.oro windows`

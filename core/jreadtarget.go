@@ -1441,7 +1441,8 @@ func isBufferSet(e Expr) bool {
 // "l", or a field the declaration determines (Theorem F, ADR 0128 item 12),
 // `l ∈ S = size`, `= 0` or `= len(m)`, read (det "l" S "size"|"0"|"len" "m"):
 // not data, so not in the record; or a label with C's declarator, `l[N]`, an
-// inline array (ADR 0136 item 3), read (arr "l" N). The packing is `pack(p)`, or a function of
+// inline array (ADR 0136 item 3), read (arr "l" N); or `&l`, a nested struct by
+// pointer (item 2), read (ptr-to "l"). The packing is `pack(p)`, or a function of
 // the data model, `pack(ILP32 : 1)` (commdlg.h's `#if !defined(_WIN64)`),
 // written "ILP32:1".
 func (p *parser) cLayout() (*Term, error) {
@@ -1454,13 +1455,17 @@ func (p *parser) cLayout() (*Term, error) {
 	p.open(true)
 	kids := []*Term{Name("c-layout"), name, Str("")}
 	for !p.is(")") {
+		amp := p.accept("&")
 		t := p.next()
 		if t.kind != tIdent {
 			p.close()
 			return nil, p.errorf("a C layout lists its fields in the C definition's order, not %s", t)
 		}
 		l := Unspell(t.text)
-		if p.accept("[") {
+		if amp {
+			// `&l`, a nested struct by pointer (ADR 0136 item 2)
+			kids = append(kids, app(Name("ptr-to"), Str(l)))
+		} else if p.accept("[") {
 			n := p.next()
 			k, ok := new(big.Int).SetString(n.text, 10)
 			if n.kind != tInt || !ok || !k.IsInt64() || k.Sign() <= 0 || !p.accept("]") {

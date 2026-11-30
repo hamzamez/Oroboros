@@ -1,0 +1,29 @@
+// commctrl.h, THE COMMON CONTROLS (ADR 0126), read off the Windows SDK 10.0.26100.0's
+// um/commctrl.h: the header control's layout, a struct whose two fields are the
+// addresses of structs the program owns.
+module windows/commctrl {
+    use windows/minwindef
+    use windows/windef
+    use windows/winuser
+
+    // typedef struct tagINITCOMMONCONTROLSEX { DWORD dwSize; DWORD dwICC; }
+    // INITCOMMONCONTROLSEX: which window classes, ICC_LISTVIEW_CLASSES (1) the header's.
+    // BOOL InitCommonControlsEx(const INITCOMMONCONTROLSEX *) registers them.
+    set INITCOMMONCONTROLSEX = record { dwICC ∈ minwindef.DWORD }
+    repr INITCOMMONCONTROLSEX c(dwSize ∈ minwindef.DWORD = size, dwICC)
+    fn InitCommonControlsEx(icc ∈ INITCOMMONCONTROLSEX) (r ∈ minwindef.BOOL) {
+        host expr call InitCommonControlsEx(&icc) stdcall lib "comctl32"
+    }
+
+    // typedef struct _HD_LAYOUT { RECT *prc; WINDOWPOS *pwpos; } HDLAYOUT. The program
+    // has the two structs, and the pointers are the layout's (ADR 0136 item 2).
+    set HDLAYOUT = record { prc ∈ windef.RECT, pwpos ∈ winuser.WINDOWPOS }
+    repr HDLAYOUT c(&prc, &pwpos)
+
+    // HDM_LAYOUT (HDM_FIRST + 5), a member of SendMessageA's family (ADR 0141): in the
+    // rectangle prc, the place a header control takes into pwpos, and what it leaves
+    // into prc.
+    fn Layout(w ∈ windef.HWND, hdl ∈ HDLAYOUT inout) (r ∈ minwindef.LRESULT) {
+        host expr call SendMessageA(w, 4613, 0, &hdl) stdcall lib "user32"
+    }
+}

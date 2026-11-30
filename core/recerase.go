@@ -146,6 +146,29 @@ func leavesOf(r *Term, s *shape) []*Term {
 	return out
 }
 
+// leafAt is leaf i of a record's product r: its projection, and where r is written out,
+// its component, π_i ⟨e₀, …⟩ = e_i, nothing dropped but atoms. Left a redex it was a
+// table literal's read to every pass that meets it under an obligation's mark, which
+// nothing normalizes.
+func leafAt(r *Term, i int) *Term {
+	if r.Kind == KFn && len(r.Params) == 1 && !PlantLeafRedexKept {
+		b := r.Body()
+		if b.Kind == KApp && b.Kids[0].Kind == KName && b.Kids[0].Name == r.Params[0] && i < len(b.Kids)-1 {
+			for _, c := range b.Kids[1:] {
+				if c.Kind == KApp || c.Kind == KFn {
+					return App(r, Int(int64(i)))
+				}
+			}
+			return b.Kids[1+i]
+		}
+	}
+	return App(r, Int(int64(i)))
+}
+
+// PlantLeafRedexKept leaves the projection of a record written out a redex
+// (TestARecordIsAResultBesideOthers).
+var PlantLeafRedexKept bool
+
 func tupleOf(cs []*Term) *Term {
 	return Fn([]string{TupleBinder}, App(Name(TupleBinder), cs...))
 }
@@ -248,7 +271,7 @@ func (x *eraser) walk(t *Term) (*Term, *shape, error) {
 				return nil, nil, outsideProjection(t.Kids[1].Str, s.labels)
 			}
 			if !cs.record() {
-				return App(r, Int(int64(o))), cs, nil
+				return leafAt(r, o), cs, nil
 			}
 			return x.bind(r, func(n *Term) *Term {
 				cs := make([]*Term, cs.leaves())

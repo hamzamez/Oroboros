@@ -3,6 +3,7 @@ package emit
 import (
 	"fmt"
 	"math/big"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 
@@ -1718,14 +1719,45 @@ func decideClaim(tg *Target, name string, sig *core.Sig, nf *core.Term, bounds b
 	// and its exit's guard are in scope where the claim is decided; Γ₀'s
 	// `where` a premise of each, φ ⇒ ψ[v/result], read exactly by the logic
 	mark := body // a pure arrow's body alone: its own claims, decided once
+	var unread error
 	if st != nil {
+		comps := resultComponents(st)
 		mark = mapTails(body, func(v *core.Term) *core.Term {
-			cond := core.Rename2(st, map[string]*core.Term{core.ResultName: v})
+			at := map[string]*core.Term{core.ResultName: v}
+			if comps > 0 {
+				// A COMPONENT OF A PRODUCT is its projection at each tail, which
+				// is a tuple: the buffers a definition lends are handed back
+				// first (S), and its results follow
+				// the product written, or its sums and records each their parts
+				n, lent := len(sig.Results), 0
+				for _, p := range sig.Params {
+					if core.IsBuffer(p.Type) {
+						lent++
+					}
+				}
+				fits := func(vs []*core.Term) bool { return len(vs) == n || len(vs) == lent+n }
+				vs, ok := tailComponents(v, false)
+				if !fits(vs) {
+					vs, ok = tailComponents(v, true)
+				}
+				if !ok || !fits(vs) || comps > n {
+					unread = fmt.Errorf("%s: its `ensure` names a component of its result, and a value its body gives, %s, is "+
+						"no tuple the claim can be read of", core.ShowName(name), core.ShowTerm(v))
+				} else {
+					for j, c := range vs[len(vs)-n:] {
+						at[core.ResultComponent(j)] = c
+					}
+				}
+			}
+			cond := core.Rename2(st, at)
 			if sig.Where != nil {
 				cond = &core.Term{Kind: core.KApp, Kids: []*core.Term{core.Name(core.ImpliesName), sig.Where, cond}}
 			}
 			return &core.Term{Kind: core.KApp, Kids: []*core.Term{core.Name(core.RequireWhereName), core.Str(ClaimFormulaDef), cond, v}}
 		})
+	}
+	if unread != nil {
+		return unread
 	}
 	t := mark
 	if params != nil {
@@ -1733,6 +1765,57 @@ func decideClaim(tg *Target, name string, sig *core.Sig, nf *core.Term, bounds b
 	}
 	_, err := DischargeRequires(nil, tg, name, sig, t, nil)
 	return err
+}
+
+// DecideComponentSet decides component j's declared set by the logic, as
+// DecideRangeClaim decides a result's.
+func DecideComponentSet(tg *Target, name string, sig *core.Sig, nf *core.Term, j int, lo, hi *big.Int) error {
+	if !lo.IsInt64() || !hi.IsInt64() {
+		return fmt.Errorf("no claim the logic reads")
+	}
+	r := core.Name(core.ResultComponent(j))
+	s := *sig
+	s.Ensures = core.App(core.Name("if"), core.App(core.Name("<="), core.Int(lo.Int64()), r),
+		core.App(core.Name("<="), r, core.Int(hi.Int64())), core.Bool(false))
+	return DecideRangeClaim(tg, name, &s, nf)
+}
+
+// resultComponents is one past the highest component of its result a claim names.
+func resultComponents(t *core.Term) int {
+	if t == nil {
+		return 0
+	}
+	n := 0
+	if t.Kind == core.KName && strings.HasPrefix(t.Name, core.ResultName+"#") {
+		if j, err := strconv.Atoi(strings.TrimPrefix(t.Name, core.ResultName+"#")); err == nil {
+			n = j + 1
+		}
+	}
+	for _, k := range t.Kids {
+		n = max(n, resultComponents(k))
+	}
+	return n
+}
+
+// tailComponents is the components of a tuple, λk. k v⃗,
+// and where flat the components of each component that is one.
+func tailComponents(t *core.Term, flat bool) ([]*core.Term, bool) {
+	if t == nil || t.Kind != core.KFn || len(t.Params) != 1 {
+		return nil, false
+	}
+	// a tuple's binder, renamed apart where one is inside another
+	if b := t.Closed(); b.Kind != core.KApp || len(b.Kids) < 3 || b.Kids[0].Kind != core.KBound || b.Kids[0].Depth != 0 {
+		return nil, false
+	}
+	var out []*core.Term
+	for _, a := range t.Body().Args() {
+		if vs, ok := tailComponents(a, true); ok && flat {
+			out = append(out, vs...)
+		} else {
+			out = append(out, a)
+		}
+	}
+	return out, true
 }
 
 // PlantArrowBoundsToIntervals leaves a pure arrow's constant-bound `ensure` to

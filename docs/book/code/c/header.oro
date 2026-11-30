@@ -1,0 +1,21 @@
+use windows/winuser
+use windows/commctrl
+use llvm as x
+use win/print
+
+export fn main() {
+    ignore(commctrl.InitCommonControlsEx(record { dwICC : 1 }))
+    case winuser.CreateWindowExA(0, "SysHeader32", "", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, x.null()) {
+        'some(w) -> {
+            var hdl := record {
+                prc : record { left : 0, top : 0, right : 200, bottom : 100 },
+                pwpos : zero(winuser.WINDOWPOS)
+            }
+            ignore(commctrl.Layout(w, hdl))
+            ignore(winuser.DestroyWindow(w))
+            print.print_int(hdl.pwpos.cx)
+            print.print_str(if hdl.prc.top == hdl.pwpos.cy { "below the header" } else { "elsewhere" })
+        }
+        'none -> print.print_str("no header")
+    }
+}

@@ -35,11 +35,11 @@ is dispatched on: the token classes, and **comments**, which are gap rather than
 ([comments.md](comments.md), [ADR 0024](../decisions/0024-comments-are-erased.md), j.md §1.2). It is
 tested by `core/comment_test.go` and the J reader's tests.
 
-**Result: 211 words of the core**, and j.md §1.4's keywords.
+**Result: 212 words of the core**, and j.md §1.4's keywords.
 
 | status | count |
 |---|---:|
-| `specified` — a spec states it | 173 |
+| `specified` — a spec states it | 174 |
 | `recorded` — only research, a result document or code comments | 24 |
 | `reserved` — refused, and specified as owed | 3 |
 | `refused` — an old spelling, refused naming the new one | 11 |
@@ -224,6 +224,7 @@ From `core/jreadtarget.go`, which reads a target file's J into these forms, and 
 | `runtime` | specified — `runtime "SYMBOL" lib "DLL"`, a symbol a triple's code generator leaves free that a DLL defines (ADR 0194), and `runtime "FILE.ll"`, the module a triple's code generator calls into (i686's 64-bit division), written from the language by `gen -runtime` and linked into every program | [ADR 0123](../decisions/0123-a-triples-runtime-is-a-library-in-the-language.md), [llvm.md](llvm.md) §2 |
 | `c-layout` | specified — `repr NAME c(l, …) [pack(p)]` in a header module, read as `(c-layout NAME "p" "l" …)`: the record set NAME's representation at a C boundary, its labels in the C definition's order (ADR 0128 item 8) | [llvm.md](llvm.md) §6b |
 | `arr` | specified — the reader's form of an inline array in a layout, `l[N]`, read (arr "l" N): N bytes of the struct itself (ADR 0136 item 3) | [llvm.md](llvm.md) §6b |
+| `ptr-to` | specified — the reader's form of a nested struct by its address in a layout, `&l`, read (ptr-to "l"): the field the address, the struct in the same region (ADR 0136 item 2) | [llvm.md](llvm.md) §6b |
 
 ### Header and host clauses
 

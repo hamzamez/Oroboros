@@ -281,6 +281,10 @@ examples/native/generic-win.oro go 140
 examples/native/generic-win.oro js 31
 examples/native/generic-win.oro java 62
 examples/native/generic-win.oro windows 125
+examples/native/header-win.oro go 265
+examples/native/header-win.oro js 93
+examples/native/header-win.oro java 46
+examples/native/header-win.oro windows 703
 examples/native/hello-win.oro go 109
 examples/native/hello-win.oro js 62
 examples/native/hello-win.oro java 46

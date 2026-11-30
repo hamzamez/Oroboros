@@ -1,0 +1,40 @@
+// header: A STRUCT OF TWO STRUCTS, EACH BY ITS ADDRESS.
+//
+// WHAT IT IS. A list with columns has a header control above it, and the program asks
+// the control where it wants to be: HDM_LAYOUT is given a rectangle and answers the
+// place the header takes, a WINDOWPOS, and the rectangle it leaves. C passes one
+// struct, HDLAYOUT, whose two fields are pointers to the two.
+//
+// A record is a value and a pointer is the layout's (ADR 0136 item 2): the program's
+// HDLAYOUT holds a RECT and a WINDOWPOS, `prc` and `pwpos`, and the layout writes
+// `&prc`. The two structs lie in the call's one region after the first, their addresses
+// in its fields, and what the host wrote in them comes back with the struct, read where
+// the layout put them.
+//
+// It prints where the header is, how wide it is, whether the rectangle left begins
+// under it, and the rectangle's bottom: 0 0 200 1 100.
+use windows/winuser
+use windows/windef
+use windows/commctrl
+use llvm as x
+use win/print
+
+fn bit(c ∈ Bool) { if c { 1 } else { 0 } }
+
+export fn main() {
+    ignore(commctrl.InitCommonControlsEx(record { dwICC : 1 })) // ICC_LISTVIEW_CLASSES
+    case winuser.CreateWindowExA(0, "SysHeader32", "", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, x.null()) { // WS_POPUP
+        'some(w) -> {
+            rc = record { left : 0, top : 0, right : 200, bottom : 100 }
+            var hdl := record { prc : rc, pwpos : zero(winuser.WINDOWPOS) }
+            ignore(commctrl.Layout(w, hdl))
+            ignore(winuser.DestroyWindow(w))
+            ignore(print.print_int(hdl.pwpos.x))
+            ignore(print.print_int(hdl.pwpos.y))
+            ignore(print.print_int(hdl.pwpos.cx))
+            ignore(print.print_int(bit(hdl.pwpos.cy > 0 && hdl.prc.top == hdl.pwpos.cy)))
+            print.print_int(hdl.prc.bottom)
+        }
+        'none -> print.print_int(0 - 1)
+    }
+}

@@ -1,5 +1,7 @@
 package core
 
+import "strings"
+
 // visit calls f on every expression of a tree, outermost first.
 func visit(t Tail, f func(Expr)) {
 	var tail func(t Tail)
@@ -156,6 +158,12 @@ func rename(t Tail, m map[string]string) Tail {
 	case *Var:
 		if n, ok := m[t.Name]; ok {
 			return &Var{Name: n}
+		}
+		// a projection of a renamed binder is renamed with it (renameFree's rule)
+		if i := strings.Index(t.Name, "."); i > 0 && !PlantCaseBinderUnbound {
+			if n, ok := m[t.Name[:i]]; ok {
+				return &Var{Name: n + t.Name[i:]}
+			}
 		}
 		return t
 	case *Lam:

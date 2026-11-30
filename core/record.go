@@ -645,6 +645,7 @@ var PlantRecordClaimDropped bool
 // existing deciders decide as any parameter's.
 func curryRecords(p *Program, terms []*Term) ([]*Term, error) {
 	renamed := map[string]string{}
+	var views map[string]recordView
 	var order []string
 	for _, q := range p.Order {
 		order = append(order, q)
@@ -657,14 +658,11 @@ func curryRecords(p *Program, terms []*Term) ([]*Term, error) {
 			return nil, fmt.Errorf("%s: its header states a record set, and its body is not a function of "+
 				"its %d parameters, so the record cannot be curried (ADR 0128)", ShowName(q), len(sig.Params))
 		}
-		if sig.Ensures != nil && IsRecord(sig.Result) {
-			return nil, fmt.Errorf("%s: an `ensure` over a record result is not built (ADR 0128); state "+
-				"the claim on a component's set", ShowName(q))
-		}
 		var params []string
 		var sps []SigParam
 		subs := make([]*Term, len(sig.Params))
 		args := make([]*Term, 0, len(sig.Params))
+		var leafSets []*Term
 		for i, pm := range sig.Params {
 			if !IsRecord(pm.Type) {
 				params = append(params, body.Params[i])
@@ -677,6 +675,10 @@ func curryRecords(p *Program, terms []*Term) ([]*Term, error) {
 				params = append(params, lf.name)
 				sps = append(sps, SigParam{Name: lf.name, Type: lf.ty})
 				args = append(args, lf.read(Name(body.Params[i])))
+				// ITS SET IS A PREMISE, as every parameter's is (Sig.Where)
+				if c := rangePremise(lf.ty, Name(lf.name)); c != nil && !PlantLeafSetNoPremise {
+					leafSets = append(leafSets, c)
+				}
 			}
 			subs[i] = recordOfLeaves(body.Params[i], pm.Type)
 		}
@@ -690,36 +692,69 @@ func curryRecords(p *Program, terms []*Term) ([]*Term, error) {
 				nsig.Ensures = substFree(nsig.Ensures, pm.Name, subs[i])
 			}
 		}
-		var call *Term = App(Name(q), args...)
-		if IsRecord(sig.Result) {
-			leaves := recordLeaves("#v", sig.Result, nil)
-			tys := make([]string, len(leaves))
-			reads := []*Term{Name(TupleBinder)}
-			outs := make([]string, len(leaves))
-			for j, lf := range leaves {
-				tys[j] = lf.ty
-				reads = append(reads, lf.read(Name("#v")))
-				outs[j] = lf.name
-			}
-			// the body's value, η-expanded into the product of its leaves
-			cbody = App(Fn([]string{"#v"}, Fn([]string{TupleBinder}, App(reads[0], reads[1:]...))), cbody)
-			if len(tys) == 1 {
-				nsig.Result, nsig.Results = tys[0], nil
-				call = App(Fn([]string{outs[0]}, recordOfLeaves("#v", sig.Result)), call)
+		for _, c := range leafSets {
+			if nsig.Where == nil {
+				nsig.Where = c
 			} else {
-				nsig.Result, nsig.Results = "", tys
-				call = App(call, Fn(outs, recordOfLeaves("#v", sig.Result)))
+				nsig.Where = conj(nsig.Where, c)
 			}
-			nsig.ResultRange = nil
+		}
+		var call *Term = App(Name(q), args...)
+		// INSIDE THE SCOPE OF THE BUFFERS IT BORROWS, where its value is its own
+		// results: the state translation, which runs after, hands them back beside
+		// the leaves, and the view borrows them as it does
+		var lent *Term
+		if isBorrowScope(cbody) && !PlantLentBesideRecord {
+			lent = cbody
+			cbody = lent.Kids[len(lent.Kids)-1].Body()
+		}
+		if results, ok := recordResults(sig); ok {
+			if len(results) > 1 {
+				if p.products == nil {
+					p.products = map[string]bool{}
+				}
+				p.products[q+"#r"] = true
+			}
+			cbody, call = curryResults(&nsig, results, cbody, call)
+		} else if len(sig.Results) > 1 {
+			if p.products == nil {
+				p.products = map[string]bool{}
+			}
+			p.products[q+"#r"] = true
+		}
+		opened := call // at a call the buffers are its own, in its own scope
+		if lent != nil {
+			scope := func(b *Term) *Term {
+				n := len(lent.Kids) - 1
+				kids := append([]*Term(nil), lent.Kids[:n]...)
+				return &Term{Kind: KApp, Kids: append(kids, Fn(lent.Kids[n].Params, b))}
+			}
+			cbody, call = scope(cbody), scope(call)
 		}
 		p.Defs[q] = Fn(params, cbody)
 		p.Sigs[q] = &nsig
 		view := q + "#r"
 		p.Defs[view] = Fn(body.Params, call)
+		// a place is lent where the call is written (a mode is read at a call), so a
+		// view of a definition with a cell parameter is opened there
+		for i, pm := range sig.Params {
+			if IsCell(pm.Type) && !PlantViewKeepsPlace {
+				if views == nil {
+					views = map[string]recordView{}
+				}
+				v := views[q]
+				v.lam, v.cells = Fn(body.Params, opened), append(v.cells, i)
+				views[q] = v
+			}
+		}
+		if _, opened := views[q]; opened {
+			delete(p.Defs, view)
+			continue
+		}
 		order = append(order, view)
 		renamed[q] = view
 	}
-	if len(renamed) == 0 {
+	if len(renamed) == 0 && len(views) == 0 {
 		return terms, nil
 	}
 	p.Order = order
@@ -730,12 +765,218 @@ func curryRecords(p *Program, terms []*Term) ([]*Term, error) {
 		if strings.HasSuffix(q, "#r") && renamed[strings.TrimSuffix(q, "#r")] == q {
 			continue // the record view calls the curried definition by its name
 		}
-		p.Defs[q] = renameFree(p.Defs[q], renamed)
+		p.Defs[q] = renameFree(openViews(p.Defs[q], views), renamed)
 	}
 	for i, t := range terms {
-		terms[i] = renameFree(t, renamed)
+		terms[i] = renameFree(openViews(t, views), renamed)
 	}
 	return terms, nil
+}
+
+// recordResults is a header's results, where one is a record.
+func recordResults(sig *Sig) (results []string, ok bool) {
+	results = sig.Results
+	if len(results) == 0 && sig.Result != "" {
+		results = []string{sig.Result}
+	}
+	for _, r := range results {
+		ok = ok || IsRecord(r)
+	}
+	return results, ok
+}
+
+// recordView is a record view and its cell parameters' positions.
+type recordView struct {
+	lam   *Term
+	cells []int
+}
+
+// PlantViewKeepsPlace leaves a view of a definition with a cell parameter a function of
+// the cell, where a mode has no call to be read at: the definition is refused wherever
+// it is called (TestARecordIsAResultBesideOthers).
+var PlantViewKeepsPlace bool
+
+// openViews is t with each call of a definition whose view has a cell parameter its
+// view's body, the cells the call's own and every other argument bound once.
+func openViews(t *Term, views map[string]recordView) *Term {
+	if t == nil || len(views) == 0 || len(t.Kids) == 0 {
+		return t
+	}
+	if t.Kind == KFn {
+		return Fn(t.Params, openViews(t.Body(), views))
+	}
+	kids := make([]*Term, len(t.Kids))
+	for i, k := range t.Kids {
+		kids[i] = openViews(k, views)
+	}
+	if t.Kind != KApp || kids[0].Kind != KName {
+		return &Term{Kind: t.Kind, Kids: kids}
+	}
+	v, ok := views[kids[0].Name]
+	if !ok || len(v.lam.Params) != len(kids)-1 {
+		return &Term{Kind: KApp, Kids: kids}
+	}
+	subs := make([]*Term, len(kids)-1)
+	var xs []string
+	var args []*Term
+	for i, a := range kids[1:] {
+		cell := false
+		for _, c := range v.cells {
+			cell = cell || c == i
+		}
+		// a place is the call's own, and so is a name and a record written out, read
+		// by its leaves; anything else is evaluated once
+		if cell || a.Kind == KName || a.Kind == KInt || headIs(a, RecName) {
+			subs[i] = a
+			continue
+		}
+		x := fmt.Sprintf("#rv%d", i)
+		subs[i] = Name(x)
+		xs, args = append(xs, x), append(args, a)
+	}
+	b := v.lam.OpenWith(subs)
+	if len(xs) == 0 {
+		return b
+	}
+	return App(Fn(xs, b), args...)
+}
+
+// PlantLeafSetNoPremise leaves a record parameter's leaves' sets out of what its
+// definition's claim is decided from (TestARecordIsAResultBesideOthers).
+var PlantLeafSetNoPremise bool
+
+// declaresProduct is whether q's header declares several results: a record view has no
+// header, and its definition's says it.
+func (p *Program) declaresProduct(q string) bool {
+	return p.products[q] || declaresProduct(p.Sigs[q])
+}
+
+// PlantLentBesideRecord applies the isomorphism outside the scope of the buffers a
+// definition borrows, as before: the state translation then hands them back beside
+// the record, and the record is read as the pair (TestARecordIsAResultBesideOthers).
+var PlantLentBesideRecord bool
+
+// curryResults is the other half of the isomorphism, at the results: the product
+// B₁ × … × R × … × S is its records' leaves in place, flattened by associativity, so
+// the body's value is η-expanded into them, and the record view's call rebuilds it.
+// The claim's components are counted as the leaves are.
+func curryResults(sig *Sig, results []string, body, call *Term) (*Term, *Term) {
+	var ins, outs, tys []string
+	var reads, whole []*Term
+	places := map[string]*Term{}
+	several := len(results) > 1
+	for j, r := range results {
+		n, claimed := fmt.Sprintf("#v%d", j), ResultComponent(j)
+		if !several {
+			n, claimed = "#v", ResultName
+		}
+		ins = append(ins, n)
+		if !IsRecord(r) {
+			places[claimed] = Name(ResultComponent(len(tys)))
+			tys, outs = append(tys, r), append(outs, n)
+			reads, whole = append(reads, Name(n)), append(whole, Name(n))
+			continue
+		}
+		at := recordOfLeaves(n, r)
+		for _, lf := range recordLeaves(n, r, nil) {
+			at = substFree(at, lf.name, Name(ResultComponent(len(tys))))
+			tys, outs = append(tys, lf.ty), append(outs, lf.name)
+			reads = append(reads, lf.read(Name(n)))
+		}
+		places[claimed] = at
+		whole = append(whole, recordOfLeaves(n, r))
+	}
+	if sig.Ensures != nil {
+		st := substAll(sig.Ensures, places)
+		if len(tys) == 1 {
+			st = substAll(st, map[string]*Term{ResultComponent(0): Name(ResultName)})
+		}
+		sig.Ensures = readLeaves(st)
+	}
+	tuple := func(ts []*Term) *Term {
+		return Fn([]string{TupleBinder}, App(Name(TupleBinder), ts...))
+	}
+	// open is v taken apart into xs, and one the product of ts, a product of one its
+	// factor
+	open := func(v *Term, xs []string, ts *Term) *Term {
+		if len(xs) == 1 {
+			return App(Fn(xs, ts), v)
+		}
+		return App(v, Fn(xs, ts))
+	}
+	one := func(ts []*Term) *Term {
+		if len(ts) == 1 {
+			return ts[0]
+		}
+		return tuple(ts)
+	}
+	// the body's value η-expanded into its leaves, and the call's rebuilt from them
+	if len(reads) == 1 {
+		body = open(body, ins, tuple(reads))
+	} else {
+		body = open(body, ins, one(reads))
+	}
+	call = open(call, outs, one(whole))
+	if len(tys) == 1 {
+		sig.Result, sig.Results = tys[0], nil
+	} else {
+		sig.Result, sig.Results = "", tys
+	}
+	sig.ResultRange = nil
+	return body, call
+}
+
+// readLeaves reduces each projection of a record written out, r.l of { l : e, … }.
+func readLeaves(t *Term) *Term {
+	if t == nil || len(t.Kids) == 0 {
+		return t
+	}
+	kids := make([]*Term, len(t.Kids))
+	for i, k := range t.Kids {
+		kids[i] = readLeaves(k)
+	}
+	if t.Kind == KApp && len(kids) == 3 && kids[0].Kind == KName && kids[0].Name == GetName && kids[1].Kind == KStr &&
+		kids[2].Kind == KApp && len(kids[2].Kids) > 2 && kids[2].Kids[0].Kind == KName && kids[2].Kids[0].Name == RecName {
+		for i, l := range strings.Fields(kids[2].Kids[1].Str) {
+			if l == kids[1].Str && 2+i < len(kids[2].Kids) {
+				return kids[2].Kids[2+i]
+			}
+		}
+	}
+	out := *t
+	out.Kids = kids
+	return &out
+}
+
+// substAll replaces each name of at by its term, at once.
+func substAll(t *Term, at map[string]*Term) *Term {
+	if t == nil {
+		return nil
+	}
+	if t.Kind == KName {
+		if v, ok := at[t.Name]; ok {
+			return v
+		}
+		// a projection as its header writes it, p.l.m
+		if i := strings.Index(t.Name, "."); i > 0 {
+			if v, ok := at[t.Name[:i]]; ok {
+				for _, l := range strings.Split(t.Name[i+1:], ".") {
+					v = App(Name(GetName), Str(l), v)
+				}
+				return v
+			}
+		}
+		return t
+	}
+	if len(t.Kids) == 0 {
+		return t
+	}
+	out := *t
+	out.Kids = make([]*Term, len(t.Kids))
+	for i, k := range t.Kids {
+		out.Kids[i] = substAll(k, at)
+	}
+	return &out
 }
 
 // headerHasRecord reports a header stating a record set, as a parameter's or

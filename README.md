@@ -102,8 +102,8 @@ rejected and why.
 | | how | the numbers |
 |---|---|---|
 | **as fast as hand-written code** | seven benchmark programs against hand-written Go, JavaScript, Java, and C on Windows compiled by the same compiler | generated over hand-written: **1.001** on Go, **0.965** on JavaScript, **1.012** on Java, **0.978** on Windows (geometric means, 45 comparisons from 0.85× to 1.18×, each above 1.05× explained) ([gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md)) |
-| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused where a word is required | **14,677 of 14,729** integer operations in the corpus proven; the rest are meant to be refused, or are proven where the test harness builds them |
-| **loops stop** | size-change termination | **1,965 of 2,265** loops proven; the rest read input or the file system, count through numbers past the word (a halving, a bit cleared), or shrink a range from both ends (binary search), in a way the check does not see |
+| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused where a word is required | **14,687 of 14,739** integer operations in the corpus proven; the rest are meant to be refused, or are proven where the test harness builds them |
+| **loops stop** | size-change termination | **1,970 of 2,270** loops proven; the rest read input or the file system, count through numbers past the word (a halving, a bit cleared), or shrink a range from both ends (binary search), in a way the check does not see |
 | **every platform agrees** | 91 test programs built and run on every platform that accepts them, each required to print the same, correct answer | 89 on all four (2026-11-22), every one on 32-bit Windows ([gauntlet/differential/](gauntlet/differential/)) |
 | **each rule is tested broken** | a fault is planted in every rule that decides what is legal, and its test must fail | listed with each result in [gauntlet/results/](gauntlet/results/) |
 | **nothing drifts by accident** | every emitted file, proof count and error message, on five platform targets, compared with a committed baseline | `go run ./cmd/check` |
@@ -165,8 +165,9 @@ each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
    another of the same shape ([tagset](gauntlet/results/tagset-2026-11-29.md)).
 4. A Windows program whose function needs a large stack frame, or that computes with fractions at run time,
    which had not linked either, **done** ([sigmart](gauntlet/results/sigmart-2026-11-29.md)).
-5. Two parts of one buffer given to one call, **done** ([segments](gauntlet/results/segments-2026-11-29.md)); **next**: a
-   function the platform keeps, and TinyRetroPad's modules; 6. the browser, and its first page.
+5. Two parts of one buffer given to one call, **done** ([segments](gauntlet/results/segments-2026-11-29.md)), and a C struct
+   holding another's address, **done** ([byaddress](gauntlet/results/byaddress-2026-11-29.md)); **next**: a function the
+   platform keeps, and TinyRetroPad's modules; 6. the browser, and its first page.
 7. A function's promise about a table it was given to fill. 8. Tables of integers of any size, and narrower tables on
    Windows. 9. Maps keyed by anything that has equality. 10. Go's `json.Marshal`. 11. An error's place in a call.
    12. The words the language no longer needs. 13. The run table, numerals in a base, further packages.

@@ -357,6 +357,11 @@ func IsProvenInvariant(t *Term) bool {
 	return IsRequireWhere(t) && t.Kids[1].Kind == KStr && t.Kids[1].Str == LoopInvariantProven
 }
 
+// IsLoopInvariant says whether t is a loop's invariant's mark, decided or not.
+func IsLoopInvariant(t *Term) bool {
+	return IsProvenInvariant(t) || IsRequireWhere(t) && len(t.Kids) == 4 && t.Kids[1].Kind == KStr && t.Kids[1].Str == LoopInvariantDef
+}
+
 // ProvenFactDef labels a decided claim kept as a fact: an element claim
 // (ElementsOf) proven at a call is assumed in the call's body, as an assertion
 // joins Γ after its point (spec/abstract.md §7), so StripRequires keeps it,

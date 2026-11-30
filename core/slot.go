@@ -379,6 +379,26 @@ func cellCalls(p *Program, t *Term, cells map[string]bool, cellParams map[string
 		}
 		kids[i] = x
 	}
+	// A CALL OF SEVERAL RESULTS TAKEN APART, ((f … s …) (fn (x̄) b)): the write-back
+	// is before b, so the variant's continuation ends in b and not in the product,
+	// (E e) k = E (e k), the commuting conversion of an elimination
+	if t.Kind == KApp && len(kids) == 2 && kids[1].Kind == KFn && t.Kids[0].Kind == KApp && len(t.Kids[0].Kids) > 0 &&
+		t.Kids[0].Kids[0].Kind == KName && len(cellParams[t.Kids[0].Kids[0].Name]) > 0 && !PlantCellProductOutside {
+		ends := func(c *Term) *Term {
+			if c.Kind == KApp && len(c.Kids) == 2 && c.Kids[1].Kind == KFn && len(c.Kids[1].Params) > 1 && c.Kids[1].Params[0] == "#cr" {
+				return App(c.Kids[0], Fn(c.Kids[1].Params, intoTail(c.Kids[1].Body(), kids[1])))
+			}
+			return nil
+		}
+		c := kids[0]
+		if c.Kind == KApp && len(c.Kids) == 2 && c.Kids[0].Kind == KFn && len(c.Kids[0].Params) == 1 && c.Kids[0].Params[0] == "#pr" {
+			if b := ends(c.Kids[0].Body()); b != nil {
+				return App(Fn(c.Kids[0].Params, b), c.Kids[1]), nil
+			}
+		} else if b := ends(c); b != nil {
+			return b, nil
+		}
+	}
 	if t.Kind != KApp || kids[0].Kind != KName {
 		return &Term{Kind: t.Kind, Kids: kids}, nil
 	}
@@ -415,8 +435,32 @@ func cellCalls(p *Program, t *Term, cells map[string]bool, cellParams map[string
 		body = App(Fn([]string{"#_"}, body), App(Name("set"), Name(passed[i]), Name(ps[i+1])))
 	}
 	call := App(Name(v), kids[1:]...)
+	if isBorrowScope(p.Defs[v].Body()) {
+		// the buffers it hands back are the state translation's, beside one value,
+		// so the product is bound whole and then taken apart
+		return App(Fn([]string{"#pr"}, App(Name("#pr"), Fn(ps, body))), call), nil
+	}
 	return App(call, Fn(ps, body)), nil
 }
+
+// intoTail is a write-back's body, ((fn (#_) … #cr) (set x #v)), with the result taken
+// apart by k at its end.
+func intoTail(t, k *Term) *Term {
+	if t.Kind == KApp && len(t.Kids) == 2 && t.Kids[0].Kind == KFn {
+		return App(Fn(t.Kids[0].Params, intoTail(t.Kids[0].Body(), k)), t.Kids[1])
+	}
+	return App(t, k)
+}
+
+// PlantVariantHidesLent leaves the scope of a buffer inside a value variant, where the
+// state translation does not read it: a definition lent a cell and a buffer is refused
+// (TestARecordIsAResultBesideOthers).
+var PlantVariantHidesLent bool
+
+// PlantCellProductOutside leaves a cell's write-back inside the product a call answers,
+// as before: a definition that writes a place and answers several results is refused
+// where it is called (TestARecordIsAResultBesideOthers).
+var PlantCellProductOutside bool
 
 // valueVariant is f's value variant, made once: each cell parameter s a
 // value s#in held in a local cell s, and the result the tuple of f's result
@@ -443,10 +487,21 @@ func valueVariant(p *Program, f string, at []int, orig map[string]*Term, variant
 		vs.Params[i] = SigParam{Name: params[i], Type: set}
 		rest = append(rest, &Term{Kind: KApp, Kids: []*Term{Name(RequireName), Str(ClaimDef), Str(s), Str(set), Name(s)}})
 	}
-	body := App(Fn([]string{"#cr"}, tupleOf(rest)), d.Body())
+	// THE BUFFERS IT BORROWS ARE THE VARIANT'S, their scope outermost, where the state
+	// translation reads what a definition borrows (BorrowsOf)
+	d0 := d.Body()
+	var lent *Term
+	if isBorrowScope(d0) && !PlantVariantHidesLent {
+		lent, d0 = d0, d0.Kids[len(d0.Kids)-1].Body()
+	}
+	body := App(Fn([]string{"#cr"}, tupleOf(rest)), d0)
 	for k := len(at) - 1; k >= 0; k-- {
 		s := d.Params[at[k]]
 		body = App(Name(CellName), Name(s+"#in"), Fn([]string{s}, body))
+	}
+	if lent != nil {
+		n := len(lent.Kids) - 1
+		body = &Term{Kind: KApp, Kids: append(append([]*Term(nil), lent.Kids[:n]...), Fn(lent.Kids[n].Params, body))}
 	}
 	if vs.Where != nil {
 		ren := map[string]*Term{}
@@ -879,3 +934,35 @@ func SlotLeaves(ty string) []string {
 	}
 	return RecordLeafTypes(ty)
 }
+
+// CellParamsAsRefs is t with a cell parameter's read and write, (#deref-p p) and
+// (#setref p v), spelled as the reference's: what a definition decided on its body
+// alone is lowered from, its parameter a cell no scope holds.
+func CellParamsAsRefs(t *Term) *Term {
+	if t == nil || PlantCellParamUnlowered {
+		return t
+	}
+	if t.Kind == KName {
+		switch t.Name {
+		case DerefPName:
+			return Name(DerefName)
+		case SetRefName:
+			return Name(StoreRefName)
+		}
+		return t
+	}
+	if len(t.Kids) == 0 {
+		return t
+	}
+	out := *t
+	out.Kids = make([]*Term, len(t.Kids))
+	for i, k := range t.Kids {
+		out.Kids[i] = CellParamsAsRefs(k)
+	}
+	return &out
+}
+
+// PlantCellParamUnlowered leaves a cell parameter's operations unread where a
+// definition's claim is decided, as before: one that writes a place and declares what
+// it returns is refused in the compiler's words (TestARecordIsAResultBesideOthers).
+var PlantCellParamUnlowered bool

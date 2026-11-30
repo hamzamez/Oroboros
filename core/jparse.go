@@ -46,7 +46,6 @@ type parser struct {
 	folded     map[Expr]*big.Int
 	indexed    map[Expr]bool // applications written as indexing, t[i]
 	hostEnsure bool          // reading a host declaration's `ensure`, where `x ↦ _` is a claim
-	resultR    string        // the name an `ensure` gives the result binder
 	at         int
 	x86        bool // reading x86's model, whose templates number their holes
 	// grouped are the expressions written in parentheses: `(A × B) × C` is a
@@ -693,6 +692,7 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 	if err := distinct(lam.Params, "fn", line); err != nil {
 		return nil, err
 	}
+	results, backs, several := map[string]int{}, 0, false // the named results' places
 	if p.is("(") {
 		p.next()
 		p.open(true)
@@ -706,7 +706,7 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 				switch {
 				case p.peek().kind == tIdent && p.peekN(1).text == "∈":
 					rname = p.next().text
-					p.resultR = rname
+					results[rname] = len(parts) - backs
 					p.next()
 				case p.peek().kind == tIdent && p.peekN(1).kind == tPrime && p.peekN(2).text == "∈":
 					// a primed result, `b' ∈ …`, the parameter b handed back (ADR 0140)
@@ -733,6 +733,7 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 							return nil, p.errorf("the result %s is primed, so it is the parameter %s handed back, and %s is no `linear` parameter of this definition (ADR 0140)", rname, base, base)
 						}
 						parts = append(parts, p.toSet(s, "linear"))
+						backs++
 						if err := p.nestedSep(parts[len(parts)-1], true); err != nil {
 							return nil, err
 						}
@@ -752,6 +753,7 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 				}
 			}
 			claim.Result = parts[0]
+			several = len(parts)-backs > 1
 			if len(parts) > 1 {
 				claim.Result = &Apply{Fn: &Var{Name: "tuple"}, Args: parts}
 			}
@@ -775,15 +777,23 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 			if err != nil {
 				return nil, err
 			}
-			if p.resultR != "" {
-				e = renameExpr(e, map[string]string{Unspell(p.resultR): ResultName})
+			// A NAMED RESULT is `result`, and one of several its component, by its
+			// place among the results that are no buffer handed back
+			sub := map[string]string{}
+			for n, j := range results {
+				sub[Unspell(n)] = ResultName
+				if several && !PlantComponentIsTheResult {
+					sub[Unspell(n)] = ResultComponent(j)
+				}
+			}
+			if len(sub) > 0 {
+				e = renameExpr(e, sub)
 			}
 			claim.Post, claimed = e, true
 			continue
 		}
 		break
 	}
-	p.resultR = ""
 	body, err := p.block()
 	if err != nil {
 		return nil, err
@@ -2988,3 +2998,8 @@ func containsString(xs []string, x string) bool {
 // PlantSelfSetAccepted reads a set that mentions itself, as before: chapter
 // 11's no-self.oro compiles again (TestASetMayNotMentionItself).
 var PlantSelfSetAccepted bool
+
+// PlantComponentIsTheResult reads a name of one of several results as the whole
+// result, as before: a claim `a <= b` over two is of the tuple
+// (TestAnEnsureNamesAComponent).
+var PlantComponentIsTheResult bool

@@ -29,7 +29,6 @@ state is cross-checked against [spec/j.md](../spec/j.md)'s status table and CLAU
 |---|---|---|
 | [0024](0024-comments-are-erased.md) | documentation as a term, a form the reader keeps beside `sig` | **trigger**: "Nothing is built, because nothing consumes it" (§Decision) |
 | [0081](0081-concurrency-is-typed-processes.md) | concurrency: processes as Mealy machines, crash as an effect, supervisors as handlers | **trigger**: "Nothing is built until a program asks"; §7's six questions and the surface open; measurements M2–M6 are where the build starts |
-| [0136](0136-a-struct-field-is-a-value-and-its-pointer-is-the-layouts.md) | a struct's field as a value: a nested record by pointer `&f` (an inline array `f[N]` built, inlinearray-2026-11-29; the buffer field `= len(m)` built, tablefield-2026-11-24; `Option(String)` built by ADR 0164; the copy's release built, fieldfree-2026-11-25) | **plan**, item 2: built with TinyRetroPad's modules |
 
 ## 2. Partly built
 

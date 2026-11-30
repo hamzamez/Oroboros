@@ -2,7 +2,7 @@
 
 package core
 
-// 134 planted faults, registered so that a memo can key on the active ones.
+// 142 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	RegisterPlants("core", map[string]any{
 		"PlantAliasRaw":                   &PlantAliasRaw,
@@ -30,6 +30,8 @@ func init() {
 		"PlantCellLentOverLambda":         &PlantCellLentOverLambda,
 		"PlantCellLentTwice":              &PlantCellLentTwice,
 		"PlantCellNamesClash":             &PlantCellNamesClash,
+		"PlantCellParamUnlowered":         &PlantCellParamUnlowered,
+		"PlantCellProductOutside":         &PlantCellProductOutside,
 		"PlantCellSetUnclaimed":           &PlantCellSetUnclaimed,
 		"PlantCellTakesValue":             &PlantCellTakesValue,
 		"PlantCellWriteBackDropped":       &PlantCellWriteBackDropped,
@@ -43,6 +45,7 @@ func init() {
 		"PlantClaimEndsDropped":           &PlantClaimEndsDropped,
 		"PlantClaimEqualityStuck":         &PlantClaimEqualityStuck,
 		"PlantClaimHidesRecord":           &PlantClaimHidesRecord,
+		"PlantComponentIsTheResult":       &PlantComponentIsTheResult,
 		"PlantConstEndOpaque":             &PlantConstEndOpaque,
 		"PlantConstFieldReadBack":         &PlantConstFieldReadBack,
 		"PlantCoreFormerAccepted":         &PlantCoreFormerAccepted,
@@ -77,6 +80,9 @@ func init() {
 		"PlantKeptRule":                   &PlantKeptRule,
 		"PlantLambdaClaimDropped":         &PlantLambdaClaimDropped,
 		"PlantLanguageBinder":             &PlantLanguageBinder,
+		"PlantLeafRedexKept":              &PlantLeafRedexKept,
+		"PlantLeafSetNoPremise":           &PlantLeafSetNoPremise,
+		"PlantLentBesideRecord":           &PlantLentBesideRecord,
 		"PlantLentTakesValue":             &PlantLentTakesValue,
 		"PlantLetLambdaCellUnchecked":     &PlantLetLambdaCellUnchecked,
 		"PlantLetTupleWhole":              &PlantLetTupleWhole,
@@ -135,6 +141,8 @@ func init() {
 		"PlantTryCommaReversed":           &PlantTryCommaReversed,
 		"PlantTypingClaimDropped":         &PlantTypingClaimDropped,
 		"PlantUnitNoClaim":                &PlantUnitNoClaim,
+		"PlantVariantHidesLent":           &PlantVariantHidesLent,
+		"PlantViewKeepsPlace":             &PlantViewKeepsPlace,
 		"PlantWhereLeavesItsBinder":       &PlantWhereLeavesItsBinder,
 		"PlantWithWrongLabel":             &PlantWithWrongLabel,
 		"PlantZAscribedAsWord":            &PlantZAscribedAsWord,

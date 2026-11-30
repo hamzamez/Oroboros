@@ -28,7 +28,9 @@ import (
 // g5 §5 called the ordering discipline.
 
 type Program struct {
-	Defs map[string]*Term
+	// products are the record views of definitions with several results (record.go).
+	products map[string]bool
+	Defs     map[string]*Term
 	// Slots are the cells a λ at a callback's field captures, each its static
 	// slot, by name, with its set (ADR 0133, core/slot.go).
 	Slots map[string]string
@@ -1517,10 +1519,16 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 				var flat []string
 				var tags []*TagSet
 				changed := false
-				for _, r := range sig.Results {
+				places := map[string]string{} // a claim's component, by its place once flattened
+				for j, r := range sig.Results {
 					inst, err := m.instance(q, r, byPath)
 					if err != nil {
 						return nil, nil, err
+					}
+					places[ResultComponent(j)] = ResultComponent(len(flat))
+					if inst != nil && mentionsName(sig.Ensures, ResultComponent(j)) {
+						return nil, nil, fmt.Errorf("%s's `ensure` names a result that is a variant, %s, whose value is its "+
+							"tag and its slots: a claim on it is not built", ShowName(q), ShowSet(r))
 					}
 					if inst == nil {
 						flat = append(flat, r)
@@ -1533,6 +1541,7 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 				}
 				if changed {
 					sig.Results, sig.Tags = flat, tags
+					sig.Ensures = renameFree(sig.Ensures, places)
 				}
 				continue
 			}
@@ -1690,24 +1699,28 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 	// definition whose body is a borrow scope. Whether a body is a unit depends
 	// on its callees', so the definitions' are a least fixpoint: a body starts
 	// with a result and loses it once every tail is known to be a unit.
-	for changed := true; changed; {
-		changed = false
-		for _, q := range p.Order {
-			d, ok := BorrowsOf(p.Defs[q], borrows, declaresProduct(p.Sigs[q]))
-			if !ok {
-				continue
-			}
-			if old, seen := borrows[q]; !seen || old.Results != d.Results {
-				borrows[q] = d
-				changed = true
+	borrowed := func() {
+		for changed := true; changed; {
+			changed = false
+			for _, q := range p.Order {
+				d, ok := BorrowsOf(p.Defs[q], borrows, p.declaresProduct(q))
+				if !ok {
+					continue
+				}
+				if old, seen := borrows[q]; !seen || old.Results != d.Results {
+					borrows[q] = d
+					changed = true
+				}
 			}
 		}
 	}
+	borrowed()
 	// A CELL A CALLBACK CAPTURES IS ITS SLOT (ADR 0133, core/slot.go), and a
 	// definition's cell parameter a reference: before the state translation.
 	if err := slotCells(p); err != nil {
 		return nil, nil, err
 	}
+	borrowed() // and the value variants it made
 	// A SEGMENT AT A C CALL IS ITS PROJECTIONS (ADR 0132), before the state
 	// translation, so a borrowed buffer's segment is the buffer borrowed.
 	if len(segs) > 0 && !PlantSegmentsLate {
@@ -1732,7 +1745,7 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 		}
 	}
 	for _, q := range p.Order {
-		t, err := translateCells(p.Defs[q], cells, borrows, cbs, p.Defs, declaresProduct(p.Sigs[q]))
+		t, err := translateCells(p.Defs[q], cells, borrows, cbs, p.Defs, p.declaresProduct(q))
 		if err != nil {
 			return nil, nil, fmt.Errorf("%s: %w", q, err)
 		}
@@ -6168,6 +6181,9 @@ func (m *Module) qualifySig(sig *Sig) *Sig {
 		return sig
 	}
 	params := map[string]bool{ResultName: true}
+	for j := 0; j < 16; j++ {
+		params[ResultComponent(j)] = true
+	}
 	for _, p := range sig.Params {
 		params[p.Name] = true
 	}

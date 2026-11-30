@@ -1,0 +1,10 @@
+use io
+
+fn split(n ∈ 0..1000) (a ∈ 0..1000, b ∈ 0..1000) ensure a <= b && a + b == n {
+    (n - n / 2, n / 2)
+}
+
+export fn main() {
+    (a, b) = split(7)
+    io.print_int(a * 10 + b)
+}

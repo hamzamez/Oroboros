@@ -69,7 +69,7 @@ func (r *refiner) arrayHolds(cond *core.Term, f *facts) bool {
 		// a literal's reads as a function's, then by its elements (a sorted
 		// literal). A sequent proven by fewer instances costs fewer.
 		if !r.groundHolds(pr, s, f, false, false) && !r.groundHolds(pr, s, f, false, true) &&
-			!r.groundHolds(pr, s, f, true, true) {
+			!r.groundHolds(pr, s, f, true, true) && !r.conditionalLetsHold(pr, s, f) {
 			return false
 		}
 	}
@@ -1023,9 +1023,43 @@ func (r *refiner) valueBinders(sc schema) []bool {
 // refused (TestASortedCopysFaults).
 var PlantOneSort bool
 
+// conditionalLetsHold decides a sequent with the definitions of the names it mentions
+// that are conditionals, x ≐ (c ? a : b), among its hypotheses: 𝒪's let clause, whose
+// equation the translation unfolds only where the definition is linear. A name a
+// clamp, a minimum or a maximum defines was else a constant of no value under ⇒.
+func (r *refiner) conditionalLetsHold(pr *prepare, s sequent, f *facts) bool {
+	if PlantConditionalLetsUnread || PlantSymbolLetsUnread { // a conditional over a symbol is both
+		return false
+	}
+	eqs := r.letEquations(append(append([]*core.Term(nil), s.hyps...), s.goal), func(d *core.Term) bool {
+		for core.IsRequireWhere(d) {
+			d = d.Kids[3]
+		}
+		if d.Kind != core.KApp || d.Op().Kind != core.KName {
+			return false
+		}
+		p, known := r.tgt.Prims[d.Op().Name]
+		return known && p.Kind == "cond" && len(d.Args()) == 3
+	})
+	if len(eqs) == 0 {
+		return false
+	}
+	return r.groundHolds(pr, sequent{hyps: append(append([]*core.Term(nil), s.hyps...), eqs...), goal: s.goal}, f, false, false)
+}
+
+// PlantConditionalLetsUnread leaves a name a conditional defines unconstrained in a
+// formula (TestAClaimReadsAConditionalsName).
+var PlantConditionalLetsUnread bool
+
 // symbolLets are the equations x = v of the let-bound names the terms mention,
 // transitively, whose definition applies a function symbol (ADR 0178).
 func (r *refiner) symbolLets(ts []*core.Term) []*core.Term {
+	return r.letEquations(ts, r.appliesSymbol)
+}
+
+// letEquations are the equations x = v of the let-bound names the terms mention,
+// transitively, whose definition is one of those read.
+func (r *refiner) letEquations(ts []*core.Term, read func(*core.Term) bool) []*core.Term {
 	var out []*core.Term
 	seen := map[string]bool{}
 	var visit func(t *core.Term)
@@ -1036,7 +1070,7 @@ func (r *refiner) symbolLets(ts []*core.Term) []*core.Term {
 		if t.Kind == core.KName {
 			if d, ok := r.letDefs[t.Name]; ok && !seen[t.Name] {
 				seen[t.Name] = true
-				if r.appliesSymbol(d) {
+				if read(d) {
 					out = append(out, core.App(core.Name("="), t, d))
 				}
 				visit(d)

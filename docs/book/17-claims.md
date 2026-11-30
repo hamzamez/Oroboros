@@ -84,7 +84,8 @@ Where a claim is checked depends on which side of it you are on:
 
 - A function's **parameter sets and `where`** are obligations at every place it is *called*,
   and facts *inside* its body.
-- Its **result set and `ensure`** are obligations inside its body, and facts for its callers.
+- Its **result set and `ensure`** are obligations inside its body. A caller sees the body in the call's place,
+  so what the body shows is a fact for the caller.
 - For an **exported** function the caller is outside the program, where nothing can be
   checked. So an export's parameter claims are simply assumed, and they are the program's
   statement to the outside world of what it accepts.
@@ -844,6 +845,50 @@ func ClaimsClamp(v0 *big.Int, v1 *big.Int, v2 *big.Int) *big.Int {
 is the same at any size.) The claim is about the three branches at once, and the compiler takes it apart the same way. In
 the first, `x < lo` and the result is `lo`. In the second, `x > hi` and it is `hi`. In the third,
 the two failed tests leave `lo <= x <= hi`. Each case is a question of the kind 16.4 answers.
+
+A function with several results names each, and a claim may relate them. Half of a number, rounded down, and
+the rest of it:
+
+<!-- file docs/book/code/claims/no-split.oro -->
+```go
+use io
+
+fn split(n ∈ 0..1000) (a ∈ 0..1000, b ∈ 0..1000) ensure a <= b && a + b == n {
+    (n - n / 2, n / 2)
+}
+
+export fn main() {
+    (a, b) = split(7)
+    io.print_int(a * 10 + b)
+}
+```
+
+<!-- build go docs/book/code/claims/no-split.oro -->
+```
+build: split: split: the body does not establish its `ensure`: 0 <= n && n <= 1000 ⇒ n - n / 2 <= n / 2 && n - n / 2 + n / 2 == n does not follow from the parameters' sets and its `where`
+```
+
+The two came in the wrong order, and the claim says so: with `a` the rest and `b` the half, `a <= b` would be
+`n - n / 2 <= n / 2`, which an odd `n` breaks. The other way round it holds for every `n`:
+
+<!-- file docs/book/code/claims/split.oro -->
+```go
+use io
+
+fn split(n ∈ 0..1000) (a ∈ 0..1000, b ∈ 0..1000) ensure a <= b && a + b == n {
+    (n / 2, n - n / 2)
+}
+
+export fn main() {
+    (a, b) = split(7)
+    io.print_int(a * 10 + b)
+}
+```
+
+<!-- run go docs/book/code/claims/split.oro -->
+```
+34
+```
 
 ### Claims with `∀` and `∃`
 

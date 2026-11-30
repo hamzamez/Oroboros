@@ -72,8 +72,19 @@ func (p *printer) structCell(s *ir.Stmt) bool {
 			return true
 		}
 		c := "%" + p.fresh("st")
-		p.allocas = append(p.allocas, fmt.Sprintf("  %s = alloca [%d x i8], align %d", c, lay.Size, lay.Align))
-		p.line("store [%d x i8] zeroinitializer, ptr %s, align %d", lay.Size, c, lay.Align)
+		p.allocas = append(p.allocas, fmt.Sprintf("  %s = alloca [%d x i8], align %d", c, lay.Extent, lay.Align))
+		p.line("store [%d x i8] zeroinitializer, ptr %s, align %d", lay.Extent, c, lay.Align)
+		// A NESTED STRUCT'S ADDRESS (ADR 0136 item 2), in the region after the
+		// struct, whether the host reads the cell or only fills it
+		for _, k := range lay.Ptrs {
+			if PlantNestedUnpointed {
+				break
+			}
+			to, g := "%"+p.fresh("c"), "%"+p.fresh("f")
+			p.line("%s = getelementptr i8, ptr %s, i64 %d", to, c, k.To)
+			p.line("%s = getelementptr i8, ptr %s, i64 %d", g, c, k.Offset)
+			p.line("store ptr %s, ptr %s, align %d", to, g, leafAlign(lay.Align, k.Offset))
+		}
 		// THE FIELDS THE DECLARATION DETERMINES (Theorem F): a size is the
 		// layout's N, written whether the host reads the cell or only fills it
 		// (GlobalMemoryStatusEx reads dwLength before it writes); a 0 is the
@@ -166,8 +177,8 @@ func (p *printer) structCell(s *ir.Stmt) bool {
 		if PlantStructUnread {
 			// the planted fault: a fresh zeroed region, not the one the host wrote
 			from = "%" + p.fresh("lost")
-			p.allocas = append(p.allocas, fmt.Sprintf("  %s = alloca [%d x i8], align %d", from, lay.Size, lay.Align))
-			p.line("store [%d x i8] zeroinitializer, ptr %s, align %d", lay.Size, from, lay.Align)
+			p.allocas = append(p.allocas, fmt.Sprintf("  %s = alloca [%d x i8], align %d", from, lay.Extent, lay.Align))
+			p.line("store [%d x i8] zeroinitializer, ptr %s, align %d", lay.Extent, from, lay.Align)
 		}
 		if lf.Elems {
 			// A TABLE FIELD IS READ BACK AS ITS COPY (ADR 0136 item 1): the
@@ -211,6 +222,10 @@ func (p *printer) structCell(s *ir.Stmt) bool {
 	}
 	return false
 }
+
+// PlantNestedUnpointed leaves a nested struct's pointer null: the host then writes
+// nothing the program reads back (TestANestedStructByPointer).
+var PlantNestedUnpointed bool
 
 // PlantInlineUnwritten leaves an inline array's bytes out of the struct the host
 // reads, and PlantInlineUnread leaves what the host wrote out of the table read

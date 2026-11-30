@@ -555,7 +555,37 @@ export fn main() {
 ```
 
 The smallest box around two points: its low corner takes the smaller of each coordinate, its high
-corner the larger.
+corner the larger. A header may name the two results and claim something of their parts (chapter 17), and
+the claim is proven of every pair of points:
+
+<!-- file docs/book/code/records/box.oro -->
+```go
+use io
+
+set Point = record { x ∈ -1000..1000, y ∈ -1000..1000 }
+
+fn bounds(a ∈ Point, b ∈ Point) (lo ∈ Point, hi ∈ Point) ensure lo.x <= hi.x && lo.y <= hi.y {
+    lo = record { x : if a.x < b.x { a.x } else { b.x }, y : if a.y < b.y { a.y } else { b.y } }
+    hi = record { x : if a.x > b.x { a.x } else { b.x }, y : if a.y > b.y { a.y } else { b.y } }
+    (lo, hi)
+}
+
+export fn main() {
+    (lo, hi) = bounds(record { x : 5, y : -2 }, record { x : 1, y : 7 })
+    io.print_int(lo.x)
+    io.print_int(lo.y)
+    io.print_int(hi.x)
+    io.print_int(hi.y)
+}
+```
+
+<!-- run go docs/book/code/records/box.oro -->
+```
+1
+-2
+5
+7
+```
 
 ---
 

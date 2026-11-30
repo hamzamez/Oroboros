@@ -586,7 +586,14 @@ before the call, and out of it into the copy where the leaf is read. An `out` st
 set's zero, its arrays `alloc(table(N, 0))`, where any other `out` struct is a zeroed region alone. So the table read
 back is N long by the copy's own term. Nothing links a memcpy (§2): the bytes go as words, the rest by halves.
 
-Not yet (ADR 0128 item 13, ADR 0136 item 2): a nested record by pointer, an inline array of anything but bytes, and a
+**A nested struct by its address** (ADR 0136 item 2), `&prc` in the layout (read `(ptr-to "prc")`) over a record's
+`prc ∈ windef.RECT`, is laid out as a pointer. The nested struct lies **in the same region, after the struct**, at the first
+offset its alignment takes, and the field is written with its address, in a fresh cell too. So an encoding is a function of
+the record into one region of Extent bytes, aligned as its most aligned struct, and each nested leaf is a leaf at an offset
+like any other. It is read back from where the layout put it, never through the field, which the host may rewrite. A field
+by pointer whose set has no C layout is refused at the load.
+
+Not yet (ADR 0128 item 13): a nested struct whose pointer may be NULL, an inline array of anything but bytes, and a
 struct returned by value (one entry point, structval-2026-09-12).
 
 ## 6c. A callback: a function of ours at C's convention (ADR 0133)

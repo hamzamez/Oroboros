@@ -4,7 +4,7 @@ package emit
 
 import "oroboros/core"
 
-// 162 planted faults, registered so that a memo can key on the active ones.
+// 167 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("emit", map[string]any{
 		"PlantASCIINotInV":                 &PlantASCIINotInV,
@@ -28,10 +28,12 @@ func init() {
 		"PlantCellValueUnbounded":          &PlantCellValueUnbounded,
 		"PlantChoicesUnread":               &PlantChoicesUnread,
 		"PlantClaimBothEnds":               &PlantClaimBothEnds,
+		"PlantClaimErasedBesideZ":          &PlantClaimErasedBesideZ,
 		"PlantClaimOpaque":                 &PlantClaimOpaque,
 		"PlantClaimSetUnread":              &PlantClaimSetUnread,
 		"PlantClosedDisequalityUndecided":  &PlantClosedDisequalityUndecided,
 		"PlantClosedLetOpaque":             &PlantClosedLetOpaque,
+		"PlantConditionalLetsUnread":       &PlantConditionalLetsUnread,
 		"PlantCrashExitHasNoComponents":    &PlantCrashExitHasNoComponents,
 		"PlantDecorationShort":             &PlantDecorationShort,
 		"PlantDiagonalDerivedEverywhere":   &PlantDiagonalDerivedEverywhere,
@@ -63,6 +65,7 @@ func init() {
 		"PlantIndexSetShort":               &PlantIndexSetShort,
 		"PlantInlineAsPointer":             &PlantInlineAsPointer,
 		"PlantInsertUnbounded":             &PlantInsertUnbounded,
+		"PlantInvariantHidesLoop":          &PlantInvariantHidesLoop,
 		"PlantInvariantLinearWithFormulas": &PlantInvariantLinearWithFormulas,
 		"PlantInvariantUnchecked":          &PlantInvariantUnchecked,
 		"PlantJoinLetUnread":               &PlantJoinLetUnread,
@@ -82,6 +85,7 @@ func init() {
 		"PlantNaturalLayout":               &PlantNaturalLayout,
 		"PlantNaturalsCType":               &PlantNaturalsCType,
 		"PlantNeGoalUnmatched":             &PlantNeGoalUnmatched,
+		"PlantNestedByValue":               &PlantNestedByValue,
 		"PlantNestedVersionUnread":         &PlantNestedVersionUnread,
 		"PlantNicheSwapped":                &PlantNicheSwapped,
 		"PlantNoAddBack":                   &PlantNoAddBack,
@@ -129,6 +133,7 @@ func init() {
 		"PlantRuleOpaque":                  &PlantRuleOpaque,
 		"PlantRuntimeDLLUnlinked":          &PlantRuntimeDLLUnlinked,
 		"PlantRuntimeUnlinked":             &PlantRuntimeUnlinked,
+		"PlantSecondComponentForgotten":    &PlantSecondComponentForgotten,
 		"PlantSegmentBackUnrestricted":     &PlantSegmentBackUnrestricted,
 		"PlantSegmentReadsUnshifted":       &PlantSegmentReadsUnshifted,
 		"PlantSegmentsOverlap":             &PlantSegmentsOverlap,

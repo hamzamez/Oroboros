@@ -130,6 +130,10 @@ type CLayout struct {
 	// elements in the struct itself, where a table field's region is elsewhere
 	// and the struct holds its pointer (ADR 0136 item 3).
 	Inline map[string]int64
+	// ByPtr are the nested structs the field holds the address of, `&l` (ADR 0136
+	// item 2): the record holds the nested record's value, and the pointer is the
+	// layout's.
+	ByPtr map[string]bool
 }
 
 // Determined is a field the declaration determines: its set, and Kind "size",
@@ -168,12 +172,23 @@ type LenLeaf struct {
 
 // StructLayout is a struct's size N, alignment A, its leaves, and the
 // determined fields the encoding writes (a 0 is the zero fill's).
+//
+// A NESTED STRUCT BY POINTER (ADR 0136 item 2) lies in the same region, after the
+// struct: the encoding of a record whose fields hold addresses is a function into
+// one region of Extent bytes, aligned Align, the pointer fields written last (Ptrs),
+// so the nested leaves are leaves at an offset like any other, read back from where
+// the layout put them and not through the field the host may have rewritten.
 type StructLayout struct {
-	Size, Align int64
-	Leaves      []LeafLayout
-	Consts      []ConstLeaf
-	Lens        []LenLeaf
+	Size, Align, Extent int64
+	Leaves              []LeafLayout
+	Consts              []ConstLeaf
+	Lens                []LenLeaf
+	Ptrs                []PtrLeaf
 }
+
+// PtrLeaf is a pointer field at Offset and the offset in the region of the nested
+// struct it points to.
+type PtrLeaf struct{ Offset, To int64 }
 
 // ConstLeaf is a determined field at an offset and its value.
 type ConstLeaf struct {
@@ -216,11 +231,21 @@ func (tg *Target) Layout(name string) (StructLayout, error) {
 	var leaves []LeafLayout
 	var consts []ConstLeaf
 	var lens []LenLeaf
+	var ptrs []PtrLeaf
+	extent, align := f.size, f.align
 	var walk func(f folded, base int64)
 	walk = func(f folded, base int64) {
 		at := map[string]int{} // a label of this struct's own to its leaf
 		for _, i := range f.canonical {
 			fl := f.fields[i]
+			if fl.byPtr {
+				a := fl.sub.align
+				to := (extent + a - 1) / a * a
+				extent, align = to+fl.sub.size, max(align, a)
+				ptrs = append(ptrs, PtrLeaf{Offset: base + fl.off, To: to})
+				walk(*fl.sub, to)
+				continue
+			}
 			if fl.sub != nil {
 				walk(*fl.sub, base+fl.off)
 				continue
@@ -238,7 +263,7 @@ func (tg *Target) Layout(name string) (StructLayout, error) {
 		}
 	}
 	walk(f, 0)
-	return StructLayout{Size: f.size, Align: f.align, Leaves: leaves, Consts: consts, Lens: lens}, nil
+	return StructLayout{Size: f.size, Align: align, Extent: extent, Leaves: leaves, Consts: consts, Lens: lens, Ptrs: ptrs}, nil
 }
 
 type foldedField struct {
@@ -249,6 +274,7 @@ type foldedField struct {
 	det              string // a determined field's kind, "" for a record's
 	cstr, elems      bool
 	inline           int64
+	byPtr            bool   // sub is elsewhere, and the field its address
 	label, lenOf     string // the field's label, and a determined length's table
 	lenSet           string // a determined length's C type
 }
@@ -262,6 +288,10 @@ type folded struct {
 // PlantNaturalLayout ignores a layout's packing: richedit's pack(4) structs on
 // x86_64 are laid out naturally, FORMATRANGE 8-aligned where it is 4.
 var PlantNaturalLayout bool
+
+// PlantNestedByValue lays a nested struct by pointer out in the struct itself: the
+// layout is then not C's (TestANestedStructByPointer).
+var PlantNestedByValue bool
 
 // PlantInlineAsPointer lays an inline array out as a table field's pointer: the
 // host then writes the array's bytes over the fields after it, and past the
@@ -333,6 +363,16 @@ func (tg *Target) fold(k string) (folded, error) {
 				return folded{}, err
 			}
 			fl.sub, fl.size, fl.align = &sub, sub.size, sub.align
+			if lay.ByPtr[l] && !PlantNestedByValue {
+				sz, err := tg.cSize("ptr")
+				if err != nil {
+					return folded{}, err
+				}
+				fl.byPtr, fl.ll, fl.size, fl.align = true, "ptr", sz, sz
+			}
+		} else if lay.ByPtr[l] {
+			return folded{}, fmt.Errorf("%s's &%s ∈ %s: a field by pointer is a nested C struct's, one with a layout "+
+				"(ADR 0136 item 2)", k, core.Spell(l), core.ShowSet(tg.resolveSet(mod, ct)))
 		} else {
 			u := tg.resolveSet(mod, ct)
 			cll, cross, signed, ok := tg.CType(u)

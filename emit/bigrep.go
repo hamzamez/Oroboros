@@ -348,8 +348,7 @@ func EraseAscriptionsButClaims(w core.Word, t *core.Term) *core.Term {
 	}
 	if op := t.Op(); op.Kind == core.KName && op.Name == core.AscribeName && len(t.Args()) == 2 {
 		a := t.Args()
-		lo, hi, isRange := core.IntRangeBig(a[0].Str)
-		if !(a[0].Kind == core.KStr && isRange && lo.IsInt64() && hi.IsInt64() && w.Contains(lo, hi)) {
+		if !claimInWord(w, a[0]) {
 			return EraseAscriptionsButClaims(w, a[1])
 		}
 	}
@@ -359,6 +358,19 @@ func EraseAscriptionsButClaims(w core.Word, t *core.Term) *core.Term {
 	}
 	return &core.Term{Kind: core.KApp, Kids: kids}
 }
+
+// claimInWord is whether an ascription's set is a range inside the word.
+func claimInWord(w core.Word, set *core.Term) bool {
+	if set.Kind != core.KStr {
+		return false
+	}
+	lo, hi, isRange := core.IntRangeBig(set.Str)
+	return isRange && lo.IsInt64() && hi.IsInt64() && w.Contains(lo, hi)
+}
+
+// PlantClaimErasedBesideZ erases a proven claim inside the word where the program
+// holds an integer exactly, as before (TestAClaimIsAFactBesideZ).
+var PlantClaimErasedBesideZ bool
 
 // isTypingMark recognises a typing mark: a binder's, (#is "S" e body) (ADR
 // 0137), or a call's, (#is "S" a body "def" "i") (ADR 0154), its body Kids[3].
@@ -526,10 +538,13 @@ func KeepSortAscriptions(w core.Word, big bool, t *core.Term) *core.Term {
 	return &core.Term{Kind: core.KApp, Kids: kids}
 }
 
-// EraseWordAscriptions removes every ascription except one above the word,
-// which is a DEMAND the IR's selection reads (ir.SelectBig) and then erases.
-// One within the word is erased exactly as before: the decision never read
-// it, and reading it would take a declared result for a proven one.
+// EraseWordAscriptions removes every ascription but one above the word, which is
+// a DEMAND the IR's selection reads (ir.SelectBig) and then erases, and A CLAIM
+// INSIDE THE WORD, a proven fact (EraseAscriptionsButClaims) whatever else the
+// program holds exactly. It was erased while a declared result was believed; a
+// claim has been decided where it is written since ADR 0069, and a program that
+// printed an integer, whose renderer is ℤ's, lost every one it had proven (the
+// book's finding 152).
 func EraseWordAscriptions(w core.Word, t *core.Term) *core.Term {
 	if t == nil {
 		return nil
@@ -541,7 +556,7 @@ func EraseWordAscriptions(w core.Word, t *core.Term) *core.Term {
 		return t
 	}
 	if op := t.Op(); op.Kind == core.KName && op.Name == core.AscribeName &&
-		len(t.Args()) == 2 && !ascribedBig(w, t.Args()) {
+		len(t.Args()) == 2 && !ascribedBig(w, t.Args()) && (!claimInWord(w, t.Args()[0]) || PlantClaimErasedBesideZ) {
 		return EraseWordAscriptions(w, t.Args()[1])
 	}
 	kids := make([]*core.Term, len(t.Kids))

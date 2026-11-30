@@ -36,7 +36,7 @@ func TestAStructsLayoutIsTheCCompilers(t *testing.T) {
 		}
 		sort.Strings(names)
 		var b strings.Builder
-		b.WriteString("#define WIN32_LEAN_AND_MEAN\n#include <windows.h>\n#include <commdlg.h>\n#include <richedit.h>\n#include <shellapi.h>\n#include <stddef.h>\n")
+		b.WriteString("#define WIN32_LEAN_AND_MEAN\n#include <windows.h>\n#include <commdlg.h>\n#include <richedit.h>\n#include <shellapi.h>\n#include <commctrl.h>\n#include <stddef.h>\n")
 		for _, n := range names {
 			// the struct's C name, as the header spells it: INIT_ONCE, whose
 			// core name is INIT-ONCE (σ_J's inverse, as each label is)
@@ -72,6 +72,12 @@ func TestAStructsLayoutIsTheCCompilers(t *testing.T) {
 		if n < 5 {
 			t.Errorf("%s declares %d structs; the check checks nothing it does not read", c.target, n)
 		}
+	}
+	emit.PlantNestedByValue = true
+	_, err := check("windows", "x86_64-pc-windows-msvc")
+	emit.PlantNestedByValue = false
+	if err == nil || !strings.Contains(err.Error(), "HDLAYOUT's size") {
+		t.Errorf("a nested struct by pointer laid out in the struct still agrees with clang: the check cannot fail (%v)", err)
 	}
 	emit.PlantNaturalLayout = true
 	defer func() { emit.PlantNaturalLayout = false }()

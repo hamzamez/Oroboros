@@ -856,7 +856,13 @@ func (r *refiner) walk(t *core.Term, f *facts) error {
 				g.formulas, g.guards = fs, gs
 			}
 			for j, pj := range projections(r.tgt, prod, len(k.Params)) {
-				g = r.letInner(pj, k.Params[j], g)
+				// Pⱼ's loop is the producer's, walked under f: its head facts are
+				// found by f, and hold under what the components before it added
+				at := f
+				if PlantSecondComponentForgotten {
+					at = nil
+				}
+				g = r.letInnerAt(pj, k.Params[j], g, at)
 			}
 			for _, n := range k.Params {
 				r.markName(n)
@@ -1261,6 +1267,10 @@ func (r *refiner) collectEnsures(t *core.Term, f *facts) {
 	}
 }
 
+// PlantInvariantHidesLoop reads a loop under its stated invariant as no loop, so a
+// name bound to it has no summary (TestAStatedInvariantTakesNothingAway).
+var PlantInvariantHidesLoop bool
+
 // PlantNestedVersionUnread reads no postcondition of a lending statement standing
 // as another call's argument: a second move over one buffer then has no length to
 // be inside (TestAStatementOverABuffer).
@@ -1286,6 +1296,19 @@ func (r *refiner) let(args []*core.Term, f *facts) error {
 	val := args[0]
 	for core.IsProvenFact(val) && !core.IsProvenInvariant(val) {
 		assume(inner, val.Kids[2])
+		val = val.Kids[3]
+	}
+	// A MARK IS THE IDENTITY ON ITS VALUE: a loop under its stated invariant, or
+	// under a call's obligation, is the loop, and the walk above decided the mark and
+	// left the loop's facts, under what the mark's body was walked with (requireMark).
+	// Read as no loop, a true invariant took its result's summary away (finding 151),
+	// and so did a definition's true claim on a parameter (152).
+	walked := f
+	for core.IsRequireWhere(val) && !PlantInvariantHidesLoop {
+		if _, _, _, isElems := core.ElementsOf(val.Kids[2]); core.IsAssertion(val.Kids[1].Str) || isElems && !core.PlantElementFactErased {
+			walked = walked.clone()
+			assume(walked, val.Kids[2])
+		}
 		val = val.Kids[3]
 	}
 	if e, ok := f.lin(val); ok {
@@ -1390,7 +1413,7 @@ func (r *refiner) let(args []*core.Term, f *facts) error {
 		r.litTables[k.Params[0]] = val
 	}
 	r.joinConditional(inner, k.Params[0], val, f)
-	r.summarizeLoop(inner, k.Params[0], val)
+	r.summarizeLoopAt(inner, k.Params[0], val, walked)
 	r.bindContent(inner, k.Params[0], val, f)
 	// A NAME BOUND TO A TERM IN V IS IN V (strings-2026-11-16): the structural
 	// decision, made once on the bound term, is the name's from here on.
@@ -2974,6 +2997,18 @@ func (r *refiner) houdini(lam *core.Term, templ [][]*core.Term, entries []loopEn
 // template set as the invariants, read at the exits. `nwords`' count is at most
 // `len src` this way: the invariants say n ≤ i ≤ len src, and both exits return n.
 func (r *refiner) summarizeLoop(inner *facts, x string, loop *core.Term) (kept []*core.Term) {
+	return r.summarizeLoopAt(inner, x, loop, nil)
+}
+
+// PlantSecondComponentForgotten looks a tuple's later components' loop up under the
+// facts the earlier ones added, where it is not found, so a loop's second result has
+// no summary (TestEachComponentOfALoopsTupleHasItsFacts).
+var PlantSecondComponentForgotten bool
+
+func (r *refiner) summarizeLoopAt(inner *facts, x string, loop *core.Term, walked *facts) (kept []*core.Term) {
+	for core.IsLoopInvariant(loop) && !PlantInvariantHidesLoop {
+		loop = loop.Kids[3]
+	}
 	if loop.Kind != core.KApp || loop.Op().Kind != core.KName || !loopKinds[loop.Op().Name] {
 		return nil
 	}
@@ -2983,6 +3018,9 @@ func (r *refiner) summarizeLoop(inner *facts, x string, loop *core.Term) (kept [
 	}
 	lam, inits := args[0], args[1:]
 	body, ok := r.bodyFacts[bodyKey(r.tgt, lam, inits, inner)]
+	if !ok && walked != nil {
+		body, ok = r.bodyFacts[bodyKey(r.tgt, lam, inits, walked)]
+	}
 	if !ok {
 		return nil
 	}

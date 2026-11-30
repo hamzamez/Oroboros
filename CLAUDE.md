@@ -107,7 +107,7 @@ wrong about half the time.
 
 **The current assessment is [assessment-2026-11-29.md](docs/assessment-2026-11-29.md)**; read it before
 planning. **Its plan, §5, is the order in force** (hamza, 2026-11-29: "I agree to the order"), its items 0 to 2 done (the
-last [ordered](gauntlet/results/ordered-2026-11-29.md), and the book's finding 145, [constclaim](gauntlet/results/constclaim-2026-11-29.md), and item 3, the zero and the bytes, [absent](gauntlet/results/absent-2026-11-29.md), and item 4, what the code generator leaves free, [sigmart](gauntlet/results/sigmart-2026-11-29.md)); item 5's first piece, two segments of one buffer, done ([segments](gauntlet/results/segments-2026-11-29.md)); next its `kept`, `&f` and TinyRetroPad's modules. **The plan before it**, [assessment-2026-11-28](docs/assessment-2026-11-28.md) §5 (set 2026-11-28, during hamza's night for the Go library: "what needs a
+last [ordered](gauntlet/results/ordered-2026-11-29.md), and the book's finding 145, [constclaim](gauntlet/results/constclaim-2026-11-29.md), and item 3, the zero and the bytes, [absent](gauntlet/results/absent-2026-11-29.md), and item 4, what the code generator leaves free, [sigmart](gauntlet/results/sigmart-2026-11-29.md)); item 5's two segments of one buffer ([segments](gauntlet/results/segments-2026-11-29.md)) and its `&f` ([byaddress](gauntlet/results/byaddress-2026-11-29.md)) done, with the claims the first met ([claimfacts](gauntlet/results/claimfacts-2026-11-29.md)); next its `kept` and TinyRetroPad's modules. **The plan before it**, [assessment-2026-11-28](docs/assessment-2026-11-28.md) §5 (set 2026-11-28, during hamza's night for the Go library: "what needs a
 choice or a decision or a wall set it aside, everything else add it"), in order: 1. ~~the full check~~ done
 (878518da);
 **the order of everything open, here and in not-built.md, is the algebra's and the need's** (hamza,
@@ -359,8 +359,8 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
    (a conditional of sums cost 13× the reduction); ~~TinyRetroPad's PickOpenFile and
    PickSaveFile in J~~ done (ADR 0165, [trpdialogs](gauntlet/results/trpdialogs-2026-11-24.md)):
    `examples/trp/dialogs.oro`, each dialog a function into 1 + Path, a cancel keeping the name
-   TinyRetroPad's clears; a definition may take a sum, an entry point not; then a nested record
-   by pointer `&f`; ~~an inline array `f[N]`~~ done ([inlinearray](gauntlet/results/inlinearray-2026-11-29.md)); and **the memory model's decided parts**
+   TinyRetroPad's clears; a definition may take a sum, an entry point not; ~~a nested record
+   by pointer `&f`~~ done ([byaddress](gauntlet/results/byaddress-2026-11-29.md)); ~~an inline array `f[N]`~~ done ([inlinearray](gauntlet/results/inlinearray-2026-11-29.md)); and **the memory model's decided parts**
    ([views-finish-research.md](docs/views-finish-research.md)):
    - ~~P3, a handle a host type~~ done ([handle](gauntlet/results/handle-2026-11-20.md), ADR 0146):
      `set HWND = host "HWND__*"`, `==` within a kind, a failed call's handle the declaration's
@@ -578,7 +578,7 @@ items 1–5 done and item 6 in progress:
    [sbv](gauntlet/results/sbv-2026-11-18.md), [ref](gauntlet/results/ref-2026-11-18.md), PtInRect
    on both); an `_Out_` a result and a (pointer, count) one segment, every C call written as C
    writes it (ADR 0131, 0132, [ccall](gauntlet/results/ccall-2026-11-18.md)); a buffer field with
-   `= len(m)` and a nested record by pointer owed. **The window procedure built** (ADR 0133, hamza's
+   `= len(m)` (the nested record by pointer built, byaddress-2026-11-29). **The window procedure built** (ADR 0133, hamza's
    decisions on [callbacks-sketches.md](docs/callbacks-sketches.md) Part 1): WNDPROC a named claim
    with its C signature, the λ at WNDCLASSA's field lifted behind a wrapper at that convention
    ([cbfield](gauntlet/results/cbfield-2026-11-19.md)); MSG and the message loop
@@ -657,8 +657,10 @@ refused (ADR 0196, [tagset](gauntlet/results/tagset-2026-11-29.md)): a tag was i
 **Owed from finished steps** (each named in its result document):
 - segments (ADR 0084 item 6, 0070, 0191): two written segments of one buffer, a definition with two segment parameters, a
   statement lending two buffers; a kept definition's table parameter as a read; a buffer read in the bounds of a segment
-  the call lends (`b[b[0]:n]`); the book's 150 (an `ensure` naming a component), 151 (a stated invariant takes a loop's value
-  its facts), 152;
+  the call lends (`b[b[0]:n]`);
+- claimfacts ([claimfacts](gauntlet/results/claimfacts-2026-11-29.md)): a definition's `ensure` a fact of its caller (the
+  book's 159, with the order's item 7); a claim on a result that is a variant; a cell's read in a definition decided alone
+  is its set (`s := n; s + n` in 0..20 refused as 0..1010);
 - sigmart (ADR 0194): a large inline array copied by text, a load and a store a word (a loop past a size); an import
   library written by the compiler instead of by `llvm-dlltool`, 49 ms a library; the differential's printing, each host's
   own call, so no case holds ℤ beside a double (pastword); the book's 148 and 149;
@@ -860,9 +862,9 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
-- **Provability**: **14,677 of 14,729** integer operations proven inside their target's word, the 52 left
+- **Provability**: **14,687 of 14,739** integer operations proven inside their target's word, the 52 left
   meant to be refused (`examples/int/`, `kara`) or in a case whose `run` takes an unbounded parameter
-  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,965 of 2,265** loops proven to
+  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **1,970 of 2,270** loops proven to
   terminate (size-change termination; of the 300 left, two are `pe`'s on windows, which compiles there since ADR 0176, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 38 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21, shortcircuit-win's since disjuncts-2026-11-27), among
   them `wc`'s and `wc-nested`'s read loops and fourteen windows `os` cell loops whose progress is a
   count the host returns; 247 are Stein's and popcount's loops over numerals (stein's on JavaScript proven, two since pairsel-2026-11-21 and three since rational-2026-11-29), whose measures, a
@@ -886,7 +888,7 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   `io/fs`, `os`, `bufio`, `time`, `regexp`, `html`, `sort`, `text/tabwriter`, `net/url`, `mime`,
   the five compressors, `log`, `os/exec`, `os/user`; **partial and checked**: `fmt`, `errors`, `encoding/json`'s byte
   level. A package variable and a constant are checked against Go's manifest
-  (golib-tables, golib-time); 1,654 of the coverage tool's 1,983 names in 52 packages, 83.4%; Win32 by header, 115 declarations in 18
+  (golib-tables, golib-time); 1,654 of the coverage tool's 1,983 names in 52 packages, 83.4%; Win32 by header, 116 declarations in 19
   headers checked against their prototypes, 9 exempt (ADR 0126, `TestWin32DeclarationsAreTheirPrototypes`,
   2026-11-24). The portable `os` (`lib/os.oro`) runs
   on Go, JavaScript and Java with one output.

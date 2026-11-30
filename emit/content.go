@@ -470,6 +470,12 @@ func (r *refiner) zeroFill(name string, f *facts, cands []*core.Term) []*core.Te
 // letInner is the facts inside `(let v (fn (x) …))`: what the refinement walk's
 // own `let` rule would assume, plus x's content when v is a table.
 func (r *refiner) letInner(v *core.Term, x string, f *facts) *facts {
+	return r.letInnerAt(v, x, f, nil)
+}
+
+// letInnerAt is letInner where v was walked under at, facts f only adds to: what was
+// proven of a loop in v under at holds under f.
+func (r *refiner) letInnerAt(v *core.Term, x string, f, at *facts) *facts {
 	inner := f.clone()
 	if e, ok := f.lin(v); ok {
 		inner.assumeEQ(x, e)
@@ -479,7 +485,7 @@ func (r *refiner) letInner(v *core.Term, x string, f *facts) *facts {
 	r.assumeLength(inner, x, v)
 	r.assumeCellValue(inner, x, v)
 	r.joinConditional(inner, x, v, f)
-	r.summarizeLoop(inner, x, v)
+	r.summarizeLoopAt(inner, x, v, at)
 	r.bindContent(inner, x, v, f)
 	return inner
 }

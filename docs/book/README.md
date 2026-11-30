@@ -1250,16 +1250,30 @@ point too, found eleven, four fixed:
      step 2, and the refusal should say so.
 150. **A component named in a definition's `ensure` was read as the whole result**: `fn f(n ∈ 0..10)
      (a ∈ 0..10, b ∈ 0..10) ensure a <= b { (0, n) }` was refused as `a <= (0, n)` (2026-11-29, writing
-     `tail-win.oro`). A true claim refused. **Open**.
+     `tail-win.oro`). A true claim refused. **Fixed** ([claimfacts](../../gauntlet/results/claimfacts-2026-11-29.md)).
 151. **A stated `invariant` took a loop's value its facts**: `k = loop i = 0, from = 0 { i >= n -> i; … }`
      gives `k <= n`, and with the true `invariant from <= i` added, `assert k <= n` was refused
-     (2026-11-29). **Open**: the loop under its invariant's mark is not read as a loop (`IsProvenInvariant`).
+     (2026-11-29). **Fixed** ([claimfacts](../../gauntlet/results/claimfacts-2026-11-29.md)): a mark is the identity on its value.
 152. **Printing a nested loop's variable refused a program proven without it**: `tail-win.oro` with
      `print.print_int(from)` in its scan holds the read's position in arbitrary precision (2026-11-29).
-     **Open**.
+     **Fixed** ([claimfacts](../../gauntlet/results/claimfacts-2026-11-29.md)): a proven claim was erased where the program holds an integer exactly.
 153. **A host statement handed back its first argument**, whatever the header said, so a writer whose buffer
      came second gave back its source: `b[3]` was read past the source's end (2026-11-29). **Fixed**
      ([segments](../../gauntlet/results/segments-2026-11-29.md)): the value is the buffer lent.
+154. **A definition lent a cell could declare no number it returns**: `fn f(s ∈ 0..1000 inout, n ∈ 0..10)
+     (0..10)` was refused as "#setref is not a primitive" (2026-11-29). **Fixed** ([claimfacts](../../gauntlet/results/claimfacts-2026-11-29.md)).
+155. **A record beside another result was refused**: `(p ∈ P, a ∈ 0..10)`, "declares 2 result(s) and does not
+     produce them: the body yields 3" (2026-11-29). **Fixed** ([claimfacts](../../gauntlet/results/claimfacts-2026-11-29.md)), and an `ensure` over a record's
+     leaves with it.
+156. **A definition lent a place could not answer a record**, or take one and answer a number, and one lent a cell
+     could not answer several results, or be lent a buffer too (2026-11-29). **Fixed** ([claimfacts](../../gauntlet/results/claimfacts-2026-11-29.md)).
+157. **A component's declared set was decided by the intervals alone**: `(n / 2, n - n / 2)` in 0..1000 twice
+     was refused (2026-11-29). **Fixed** ([claimfacts](../../gauntlet/results/claimfacts-2026-11-29.md)): by the logic too.
+158. **A name a conditional defines had no value in a formula**: `lo <= hi` of a minimum and a maximum was proven,
+     and refused as `φ ⇒ lo <= hi`, which is how a definition's claim is decided (2026-11-29). **Fixed** ([claimfacts](../../gauntlet/results/claimfacts-2026-11-29.md)).
+159. **A definition's `ensure` is not a fact of its caller** where the body, in the call's place, does not show it
+     again: `(x, y) = f(n)` with f's proven `ensure a <= b` over a loop, then `assert x <= y`, is refused
+     (2026-11-29). **Open**: the order's item 7.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

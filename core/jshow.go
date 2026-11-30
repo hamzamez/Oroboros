@@ -268,6 +268,10 @@ func showAt(t *Term, min int) string {
 		if len(t.Kids) == 3 && t.Kids[0].Kind == KName && t.Kids[0].Name == IndexShow {
 			return ShowIndex(t.Kids[1], t.Kids[2])
 		}
+		// A SEGMENT, as J writes it, `t[lo:hi]`
+		if len(t.Kids) == 4 && t.Kids[0].Kind == KName && t.Kids[0].Name == SegmentName {
+			return showAt(t.Kids[1], pPost) + "[" + ShowTerm(t.Kids[2]) + ":" + ShowTerm(t.Kids[3]) + "]"
+		}
 		return showApp(t, min)
 	}
 	return t.String()

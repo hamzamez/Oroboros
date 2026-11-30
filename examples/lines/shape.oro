@@ -32,8 +32,8 @@
 // THE READS ARE CHUNKS, AND THE FOLD DOES NOT SEE THEM. The program owns a
 // buffer, and File.Read fills a prefix of it with the next chunk, so the input is
 // x = w₁ w₂ … w_t, cut where the reads fell, not where records end. Within a
-// chunk, the first LF at or after the cursor, seg.IndexByte, splits the rest into
-// a piece and its delimiter, and seg.Count counts the piece's SEPs. Both are the
+// chunk, the first LF at or after the cursor, bytes.IndexByte, splits the rest into
+// a piece and its delimiter, and bytes.Count counts the piece's SEPs. Both are the
 // host's own vectorized search, reading the buffer for the length of the call
 // (an observer, ADR 0069). A record that crosses a chunk boundary arrives in
 // pieces, and its counts ADD because |·|_s and |·| are homomorphisms:
@@ -49,7 +49,7 @@ use go/os as gos
 use go/os/File
 use go/io
 use go/errors
-use go/bytes/segment as seg
+use go/bytes
 use go/strings
 use go/fmt
 use result
@@ -95,9 +95,9 @@ fn shape(sep) {
         k < n -> {
             // j ≥ 0 is written at each use: a boolean's definition is not a fact
             // on its arms (bufio-2026-10-01 §3.4), as lines.oro writes its guard.
-            j ∈ -1..size_buf = seg.IndexByte(b, k, n, 10)
+            j ∈ -1..size_buf = bytes.IndexByte(b[k:n], 10)
             e ∈ 0..size_buf = if j >= 0 { k + j } else { n }
-            c1 = sat(c, seg.Count(b, k, e, sep))
+            c1 = sat(c, bytes.Count(b[k:e], sep))
             d ∈ 0..size_buf = e - k
             z1 = sat(z, d)
             fc = sat(c1, 1)

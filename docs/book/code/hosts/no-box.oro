@@ -1,0 +1,6 @@
+use go/fmt
+
+export fn main() {
+    t = array { 97, 98, 99 }
+    fmt.Println(t)
+}

@@ -67,8 +67,8 @@ export fn main() {
 		reason string
 	}{
 		{"the out-results left for the caller", &core.PlantOutsUnfilled, "hands back its buffer, and its result has 1 component(s)"},
-		{"the segment rewritten late", &core.PlantSegmentsLate, "ReadFile(h, #segment(b, 1, 4), out(\"int 0 4294967295\")) gives 1 cell value(s)"},
-		{"no segment variant", &emit.PlantNoSegmentVariant, "ReadFile(h, #segment(b, 1, 4), out(\"int 0 4294967295\")) gives 1 cell value(s)"},
+		{"the segment rewritten late", &core.PlantSegmentsLate, "b[1:4], is a segment, and `windows/fileapi`.ReadFile writes what it is lent there"},
+		{"no segment variant", &emit.PlantNoSegmentVariant, "b[1:4], is a segment, and `windows/fileapi`.ReadFile writes what it is lent there"},
 	} {
 		*c.plant = true
 		_, err := runOnMayFail(t, src, "windows")

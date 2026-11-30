@@ -1324,7 +1324,7 @@
    gen: examples/os/tree.oro: totals: a function that mentions a cell (bytes, files, dirs, bad): fn(p, d, err) { (#t-1, #p-1) = err; if #t-1 == `some#tag` { ignore(#p-1); bad := sat(bad, 1); none } else { (#t, #p) = d; case { #t == `none#tag` -> none; `go/io/fs/DirEntry`.IsDir(#p) -> if `go/strings`.Compare(`go/io/fs/DirEntry`.Name(#p), skip) == 0 { some(`go/io/fs`.SkipDir()) } else { dirs := sat(dirs, 1); none }; else -> { (b, f) = size(#p); bytes := sat(bytes, b); files := sat(files, f); none } } } } may run any number of times, or later, so the cell's order would not be the program's. A cell may be read and written in the scope, a case arm, a loop and a host call's continuation; a λ at a callback's field may capture one it passes to a step's cell parameter (ADR 0133), a λ at a host's callback parameter may write one where the host promises the order of its calls (ADR 0143), and a λ given to a definition of the program's may write one (ADR 0144) (spec/local.md §3)
 == examples/os/tree.oro windows refused
    gen: examples/os/tree.oro: totals: a function that mentions a cell (bytes, files, dirs, bad): fn(p, d, err) { (#t-1, #p-1) = err; if #t-1 == `some#tag` { ignore(#p-1); bad := sat(bad, 1); none } else { (#t, #p) = d; case { #t == `none#tag` -> none; `go/io/fs/DirEntry`.IsDir(#p) -> if `go/strings`.Compare(`go/io/fs/DirEntry`.Name(#p), skip) == 0 { some(`go/io/fs`.SkipDir()) } else { dirs := sat(dirs, 1); none }; else -> { (b, f) = size(#p); bytes := sat(bytes, b); files := sat(files, f); none } } } } may run any number of times, or later, so the cell's order would not be the program's. A cell may be read and written in the scope, a case arm, a loop and a host call's continuation; a λ at a callback's field may capture one it passes to a step's cell parameter (ADR 0133), a λ at a host's callback parameter may write one where the host promises the order of its calls (ADR 0143), and a λ given to a definition of the program's may write one (ADR 0144) (spec/local.md §3)
-== examples/os/wc-nested.oro go emitted ebfe844fe3ae4dab17e8d7c3774984c967edefa4585fe3541e3703ce7350f68c
+== examples/os/wc-nested.oro go emitted df8958cf9335d57ec49bcd821b4811642951208cc8dcdf37c143da4d54584a46
    note: gen-main: 41 of 41 integer operations bounded; 2 of 4 loop(s) proven terminating
 == examples/os/wc-nested.oro browser refused
    gen: examples/os/wc-nested.oro: in close: `go/os/File`.Close is not bound — it is not a parameter, not a definition, and not a primitive on this target
@@ -1335,7 +1335,7 @@
 == examples/os/wc-nested.oro windows refused
    gen: examples/os/wc-nested.oro: in close: `go/os/File`.Close is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os/File` matched no file on the search path and this target provides no module go/os/File either, so every name from it is unbound. Check the path.
-== examples/os/wc.oro go emitted 683fd92e2bb7ea65bc83eb34784267bf7b3cae113b50f18f6978f68966285172
+== examples/os/wc.oro go emitted b8d6e4e6bcbf94e71b9bec70f1a9090b0cbf184cf95fed2b78410706516bac4b
    note: gen-main: 39 of 39 integer operations bounded; 0 of 2 loop(s) proven terminating
 == examples/os/wc.oro browser refused
    gen: examples/os/wc.oro: in close: `go/os/File`.Close is not bound — it is not a parameter, not a definition, and not a primitive on this target
@@ -2119,6 +2119,10 @@
 == gauntlet/differential/cases/render.oro windows emitted f7a356cda6090b33fffcc8945e55f0dd5cc357423bd8183ba2bb6d815a30e1e7
    note: gen-run: 10 operation(s) in arbitrary precision
    note: gen-run: 29 of 29 integer operations bounded; 14 of 14 loop(s) proven terminating
+== gauntlet/differential/cases/segment-lent.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
+== gauntlet/differential/cases/segment-lent.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
+== gauntlet/differential/cases/segment-lent.oro java emitted 1d929761353e7e08e819fd14780a7e7d4c3893b0d22870efc68822661f955c58
+== gauntlet/differential/cases/segment-lent.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == gauntlet/differential/cases/shift-div.oro go emitted 3197763ec7216fb77f08760ce11f93820743ece2375d9774e042c81fb234d8f3
    note: gen-run: 0 of 9 integer operations bounded; 0 of 0 loop(s) proven terminating
 == gauntlet/differential/cases/shift-div.oro browser emitted 57f387e11cd4aca3e311fb7fc555a9662df2f6a60c5237c72f3a32ed51d9eaf0

@@ -25,7 +25,7 @@ fn code_one(x) {
     (y, m) = bin.Uvarint(enc)
     fmt.Println(x == y)
     fmt.Println(m)
-    fmt.Println(enc)
+    fmt.Println(go.bytes(enc))
 }
 
 fn code() {
@@ -44,7 +44,7 @@ fn zig_one(x) {
     (y, m) = bin.Varint(enc)
     fmt.Println(x == y)
     fmt.Println(m)
-    fmt.Println(enc)
+    fmt.Println(go.bytes(enc))
 }
 
 fn zigzag() {
@@ -67,7 +67,7 @@ fn prefix() {
         b
     }
     (x, n) = bin.Uvarint(two)
-    fmt.Println(two)
+    fmt.Println(go.bytes(two))
     fmt.Println(x)
     fmt.Println(n)
 }

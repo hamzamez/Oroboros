@@ -213,8 +213,44 @@ func TestAProvenAscriptionConvertsItsOperand(t *testing.T) {
 	}
 }
 
+// A CLAIM UNDER A PREMISE IS ITS CALL'S WHERE THE ARGUMENTS PROVE IT (componentEnsures):
+// DecodeRune's 1 <= size of a table that is not empty, over the segment b[k:n] of a guard
+// that says k < n, so wc-nested's decoding loop moves by at least 1 and is proven to stop.
+// THE PLANTED FAULTS: the premise unread, and its difference hi − lo by its ends alone.
+func TestAClaimUnderAPremiseHoldsWhereItDoes(t *testing.T) {
+	size := func() iv {
+		tg, p := compile(t, "examples/os/wc-nested.oro", "go")
+		out, found := ivBot, false
+		for _, f := range p.Funcs {
+			fs := analyse(tg, f)
+			f.Walk(func(r *Region) {
+				for i := range r.Stmts {
+					if s := &r.Stmts[i]; s.Op == OCall && strings.HasSuffix(s.Name, "DecodeRune#seg0") && len(s.Res) == 2 {
+						out, found = joinIV(out, fs[s.Res[1]].v), true
+					}
+				}
+			})
+		}
+		if !found {
+			t.Fatal("no DecodeRune of a segment in wc-nested")
+		}
+		return out
+	}
+	if n := size(); !n.within(ei(1), ei(4)) {
+		t.Errorf("the size is %s, want inside [1, 4]", show(n))
+	}
+	for name, plant := range map[string]*bool{"the premise": &PlantEnsurePremiseUnread, "its difference": &PlantEnsureDifferenceUnread} {
+		*plant = true
+		n := size()
+		*plant = false
+		if n.within(ei(1), ei(4)) {
+			t.Errorf("%s unread: the size is still %s", name, show(n))
+		}
+	}
+}
+
 // AN ENSURE'S AFFINE TERM BOUNDS ITS RESULT (ir/interval.go, componentEnsures):
-// File.segment.Read's count n ≤ len(p′) − lo is the interval image of the
+// File.Read's count over a segment, n ≤ hi − lo, is the interval image of the
 // term, + and − being ℤ's, so wc's read after a tail of t ∈ [0, 3] bytes into
 // a buffer of 65536 has n ≤ 65536, and the window's end t + n is in the signed
 // word. THE PLANTED FAULT: the term read as ⊤, n ≤ 2⁶³ − 1.
@@ -226,14 +262,14 @@ func TestAnEnsuresAffineTermBoundsItsResult(t *testing.T) {
 			fs := analyse(tg, f)
 			f.Walk(func(r *Region) {
 				for i := range r.Stmts {
-					if s := &r.Stmts[i]; s.Op == OCall && strings.HasSuffix(s.Name, "segment:Read") && len(s.Res) > 0 {
+					if s := &r.Stmts[i]; s.Op == OCall && strings.HasSuffix(s.Name, "Read#seg1") && len(s.Res) > 0 {
 						out, found = joinIV(out, fs[s.Res[0]].v), true
 					}
 				}
 			})
 		}
 		if !found {
-			t.Fatal("no segment.Read in wc")
+			t.Fatal("no Read of a segment in wc")
 		}
 		return out
 	}

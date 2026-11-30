@@ -21,9 +21,9 @@ export fn main() {
     r = rand.New(rand.NewPCG(1, 2))
     fmt.Println(rnd.IntN(r, 100), rnd.IntN(r, 100), rnd.IntN(r, 100), rnd.Uint64(r), rnd.Int64N(r, 1000000))
     p = rnd.Perm(r, 10)
-    fmt.Println(p, sort.IntsAreSorted(p))
+    fmt.Println(go.ints(p), sort.IntsAreSorted(p))
     s = { var t := p; sort.Ints(t); t }
-    fmt.Println(s, sort.IntsAreSorted(s), len(s))
+    fmt.Println(go.ints(s), sort.IntsAreSorted(s), len(s))
     sum = loop i = 0, a = 0 { i >= len(s) -> a; else -> again(i + 1, a + s[i]) }
     fmt.Println(sum, sort.SearchInts(s, 4), sort.SearchInts(s, 42), sort.SearchInts(s, -1))
     fmt.Println(sort.Search(100, fn(i) { i * i >= 50 }), sort.Search(10, fn(i) { false }))

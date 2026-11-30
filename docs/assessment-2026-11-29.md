@@ -148,7 +148,7 @@ program needs, a linear extension of what is stated over what.
 | 7 | T1b, `x'` in a program's `ensure`, ~~a lent buffer's and a caller's fact~~ done ([ensured](../gauntlet/results/ensured-2026-11-30.md)), a cell's left | ReadAt's contract a clamp on two targets |
 | 8 | ~~ADR 0189 items 1–6: tables past the word, LLVM's widths~~ done ([ztable](../gauntlet/results/ztable-2026-11-30.md)) | `prefix_sums` refused |
 | 9 | ~~ADR 0189 item 7, `Map(K, V)`, K = ℤ and Σ\*~~ done ([mapstrings](../gauntlet/results/mapstrings-2026-11-30.md)) | `freq`; the gauntlet's G4 and G3's tally on windows |
-| 10 | ADR 0190 items 1 and 4: the segment's call, `any` at a stated type | `os.ReadAt` into a part; `json.Marshal` |
+| 10 | ~~ADR 0190 items 1~~ ([segdef](../gauntlet/results/segdef-2026-11-30.md)) ~~and 4~~ ([boxes](../gauntlet/results/boxes-2026-11-30.md)): the segment's call, `any` at a stated type | `os.ReadAt` into a part; `json.Marshal` |
 | 11 | ADR 0195, then T3's cells | a message without its place |
 | 12 | the words that go (ADR 0191 item 6) | none |
 | 13 | the run table; numerals in a base; further packages | none |

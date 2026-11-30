@@ -19,9 +19,14 @@
 //   element follows in the current array or object, InputOffset the bytes
 //   consumed.
 //
+// - MARSHAL is an encoder enc_T : T → L for each of Go's types T, and Unmarshal
+//   its partial inverse into a place of type T: dec_T(enc_T(v)) = v where T's
+//   values are JSON's (a float that is no number fails). Each reads the Go TYPE
+//   of what it is given, so a value enters at a stated one (ADR 0190 item 4): a
+//   table by `go.ints` or `go.bytes`, which JSON writes as an array and as
+//   base64.
+//
 // WHAT IS NOT DECLARED:
-//   - Marshal, Unmarshal, MarshalIndent, Encoder.Encode, Decoder.Decode: a Go
-//     value encoded by its layout, reflection (cause D);
 //   - Decoder.Token: a Token is `any` (a Delim, a bool, a float64, a Number, a
 //     string or nil), an interface value the program cannot take apart;
 //   - the v2 options (CallMethodsWithLegacySemantics and the others): their type
@@ -45,10 +50,23 @@ module go/encoding/json {
     fn HTMLEscape(dst ∈ `go/bytes`.Buffer, src ∈ Array(0..255)) (`go/bytes`.Buffer) ensure src' == src {
         host stmt "json.HTMLEscape(${dst}, ${src})" import "encoding/json"
     }
+    // "Marshal returns the JSON encoding of v."
+    fn Marshal(v ∈ go.Value) (b ∈ result.result(Array(0..255), error)) ensure b ↦ _ {
+        host expr "json.Marshal(${v})" import "encoding/json"
+    }
+    fn MarshalIndent(v ∈ go.Value, prefix ∈ bytestring, indent ∈ bytestring) (b ∈ result.result(Array(0..255), error)) ensure b ↦ _ {
+        host expr "json.MarshalIndent(${v}, ${prefix}, ${indent})" import "encoding/json"
+    }
+    // "Unmarshal parses the JSON-encoded data and stores the result in the value pointed to by v."
+    fn Unmarshal(data ∈ Array(0..255), v ∈ go.Value inout) (result.result((), error)) ensure data' == data {
+        host expr "json.Unmarshal(${data}, ${v})" import "encoding/json"
+    }
     fn NewDecoder(r ∈ `go/io`.Reader) (Decoder) { host expr "json.NewDecoder(${r})" import "encoding/json" }
     fn NewEncoder(w ∈ `go/io`.Writer) (Encoder) { host expr "json.NewEncoder(${w})" import "encoding/json" }
 
     module Decoder {
+        use result
+        fn Decode(self ∈ Decoder, v ∈ go.Value inout) (result.result((), error)) { host expr "${self}.Decode(${v})" import "encoding/json" }
         fn More(self ∈ Decoder) (Bool) { host expr "${self}.More()" import "encoding/json" }
         fn InputOffset(self ∈ Decoder) (0..2^63-1) { host expr "${self}.InputOffset()" import "encoding/json" }
         fn Buffered(self ∈ Decoder) (`go/io`.Reader) { host expr "${self}.Buffered()" import "encoding/json" }
@@ -56,6 +74,8 @@ module go/encoding/json {
         fn DisallowUnknownFields(self ∈ Decoder) (Decoder) { host stmt "${self}.DisallowUnknownFields()" import "encoding/json" }
     }
     module Encoder {
+        use result
+        fn Encode(self ∈ Encoder, v ∈ go.Value) (result.result((), error)) { host expr "${self}.Encode(${v})" import "encoding/json" }
         fn SetEscapeHTML(self ∈ Encoder, on ∈ Bool) (Encoder) { host stmt "${self}.SetEscapeHTML(${on})" import "encoding/json" }
         fn SetIndent(self ∈ Encoder, prefix ∈ bytestring, indent ∈ bytestring) (Encoder) {
             host stmt "${self}.SetIndent(${prefix}, ${indent})" import "encoding/json"

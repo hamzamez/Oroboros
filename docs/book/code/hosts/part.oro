@@ -1,0 +1,15 @@
+use go
+use go/encoding/hex
+use io
+
+fn framed(src ∈ Array(0..255)) where len(src) == 3 {
+    var b := array { 45 : _ ∈ 0..9 }
+    n = hex.Encode(b[2:8], src)
+    (b, n)
+}
+
+export fn main() {
+    (b, n) = framed(array { 1, 171, 255 })
+    io.print_int(n)
+    io.print_line(go.text(go.string_of_bytes(b)))
+}

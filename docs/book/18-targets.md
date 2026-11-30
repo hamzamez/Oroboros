@@ -1131,6 +1131,74 @@ set Map(K, V) = host "map[${K}]${V}"
   the compiler takes the first that holds the element's set.
 - **`set Array(A) = host "[]${A}"`** is how a table is spelled on Go at all.
 
+One more line of Go's file says how a *part* of a table is written:
+
+<!-- part targets/go/go.oro -->
+```go
+repr segment host "${b}[${lo}:${hi}:${hi}]"
+```
+
+Chapter 15 lent a part of a buffer to a function of the program. This line lends one to Go's:
+
+<!-- file docs/book/code/hosts/part.oro -->
+```go
+use go
+use go/encoding/hex
+use io
+
+fn framed(src ∈ Array(0..255)) where len(src) == 3 {
+    var b := array { 45 : _ ∈ 0..9 }
+    n = hex.Encode(b[2:8], src)
+    (b, n)
+}
+
+export fn main() {
+    (b, n) = framed(array { 1, 171, 255 })
+    io.print_int(n)
+    io.print_line(go.text(go.string_of_bytes(b)))
+}
+```
+
+<!-- run go docs/book/code/hosts/part.oro -->
+```
+6
+--01abff--
+```
+
+<!-- gen go docs/book/code/hosts/part.oro -->
+```go
+	v22 := int(hex.Encode(v7[2:8:8], v21))
+```
+
+Nobody declared a `hex.Encode` that takes a part. It is the declared one with `b[2:8]` written as Go writes it, and
+everything the declaration says of its buffer read of the part: the six bytes Encode needs are asked of `8 - 2`, and
+what it wrote is at 2 to 7. (Go's third number is how far the slice may grow. It is the end, so an append inside the
+host cannot write past the part.) An append is another matter, since it may hand back storage of its own:
+
+<!-- file docs/book/code/hosts/no-part.oro -->
+```go
+use go/strconv
+
+export fn f(b ∈ Bool) (Int) {
+    var s := array { 45 : _ ∈ 0..9 }
+    len(strconv.AppendBool(s[2:8], b))
+}
+```
+
+<!-- gen go docs/book/code/hosts/no-part.oro -->
+```
+gen: docs/book/code/hosts/no-part.oro: f: argument 1 of `go/strconv`.AppendBool, s[2:8], is a segment, and `go/strconv`.AppendBool writes what it is lent there: the host has no value for part of a table of these elements, or hands back storage of its own, and the declaration states no call over one (`segment`, ADR 0190 item 1). Lend it a whole buffer
+```
+
+A function that only reads takes a part the same way, and it is no copy where the function is done with it when it
+returns: `bytes.Count(b[2:8], sep)` is `bytes.Count(b[2:8], sep)` in Go. `bytes.TrimSpace` hands back a part of what it was
+given, so it is given a table of its own, and what it answered stays what it was when you store into `b`.
+
+On the JVM a part of an array is no value at all: Java's own methods take the array and two numbers. So Java's file has
+no such line, and a declaration says it, beside its whole call, `segment` naming the ends `${b.lo}` and `${b.hi}`:
+`read(${b})` and `segment "read(${b}, ${b.lo}, ${b.hi} - ${b.lo})"`. One that says nothing refuses a part, because the
+alternative is a copy, and what the host wrote into a copy would be lost.
+
 JavaScript's file makes different statements, and the same programs come out differently:
 
 <!-- part targets/js/js.oro -->
@@ -1149,6 +1217,71 @@ of it is in the compiler's code. It is data, in files a person can read and chan
 host is, in principle, a new directory of such files and a printer for its syntax.
 
 ---
+
+### A value whose type the host reads
+
+Some of Go's functions take `any`: a value of any type at all, packed with a note of which type it is. `fmt.Println` takes
+them, and so does `encoding/json`'s `Marshal`, which turns a value into JSON text *by looking at the note*. A `[]int`
+becomes `[97,98,99]`. A `[]byte` with the same three numbers becomes `"YWJj"`, because bytes are usually not numbers to
+whoever wrote them.
+
+Your table is a set of numbers, and which Go slice it is held in is the compiler's business, until a function asks. So a
+table of integers does not go into an `any` as it is:
+
+<!-- file docs/book/code/hosts/no-box.oro -->
+```go
+use go/fmt
+
+export fn main() {
+    t = array { 97, 98, 99 }
+    fmt.Println(t)
+}
+```
+
+<!-- build go docs/book/code/hosts/no-box.oro -->
+```
+build: main: in argument 1 of `go/fmt`.Println: in entry 1 of a table: array { … } is a table, but go.Value is required here
+```
+
+You say which, and then it is not the compiler's business:
+
+<!-- file docs/book/code/hosts/boxed.oro -->
+```go
+use go
+use go/encoding/json
+use io
+use result
+
+fn text(r) {
+    case r {
+        result.'ok(b) -> go.text(go.string_of_bytes(b))
+        result.'err(e) -> "not encoded"
+    }
+}
+
+export fn main() {
+    t = array { 97, 98, 99 }
+    io.print_line(text(json.Marshal(go.ints(t))))
+    io.print_line(text(json.Marshal(go.bytes(array { 97, 98, 99 }))))
+    var n := 0
+    r = json.Unmarshal(utf8_encode("42"), n)
+    case r {
+        result.'ok(u) -> io.print_int(n)
+        result.'err(e) -> io.print_int(0)
+    }
+}
+```
+
+<!-- run go docs/book/code/hosts/boxed.oro -->
+```
+[97,98,99]
+"YWJj"
+42
+```
+
+`go.ints` and `go.bytes` do nothing at all when the program runs: each is the table, at a stated Go type. A number, a
+string, a Boolean or a double has one Go type and needs no saying. `Unmarshal` goes the other way. It is given a *place*,
+the cell `n`, and reads from the note that it holds an integer.
 
 ## 18.8 The four targets
 

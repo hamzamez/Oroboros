@@ -34,7 +34,7 @@ module go/sort {
 
     // The host sorts x in place and returns nothing: a statement over a buffer,
     // B ⊸ B ⊗ 1, so x after the call is x's own storage (ADR 0070).
-    fn Ints(x ∈ Array(Int) linear) () { host stmt "sort.Ints(${x})" import "sort" }
+    fn Ints(x ∈ Array(Word) linear) () { host stmt "sort.Ints(${x})" import "sort" }
     fn Strings(x ∈ Array(bytestring) linear) () {
         host stmt "sort.Strings(${x})" import "sort"
     }

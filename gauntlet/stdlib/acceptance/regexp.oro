@@ -35,12 +35,12 @@ export fn main() {
     w = compile("(\\w+)@(\\w+)\\.com")
     s = "mail ann@ex.com or bob@zed.com now"
     fmt.Println(re.MatchString(w, s), re.NumSubexp(w), len(re.SubexpNames(w)), re.String(w))
-    fmt.Println(re.FindString(w, s), re.FindStringIndex(w, s), re.FindStringSubmatch(w, s), re.FindStringSubmatchIndex(w, s))
-    fmt.Println(re.FindAllString(w, s, -1), re.FindAllString(w, s, 1), re.FindAllStringIndex(w, s, -1))
+    fmt.Println(re.FindString(w, s), go.ints(re.FindStringIndex(w, s)), re.FindStringSubmatch(w, s), go.ints(re.FindStringSubmatchIndex(w, s)))
+    fmt.Println(re.FindAllString(w, s, -1), re.FindAllString(w, s, 1), go.int_slices(re.FindAllStringIndex(w, s, -1)))
     fmt.Println(re.FindAllStringSubmatch(w, s, -1), len(re.FindAllStringSubmatchIndex(w, s, -1)))
     fmt.Println(re.ReplaceAllString(w, s, "<$2:$1>"), re.ReplaceAllLiteralString(w, s, "<$2>"))
     opt = compile("a(x)?b")
-    fmt.Println(re.FindStringSubmatchIndex(opt, "ab"), re.FindStringSubmatch(opt, "axb"))
+    fmt.Println(go.ints(re.FindStringSubmatchIndex(opt, "ab")), re.FindStringSubmatch(opt, "axb"))
     named = compile("(?P<year>\\d{4})-(?P<month>\\d{2})")
     fmt.Println(re.SubexpIndex(named, "month"), re.SubexpIndex(named, "day"), re.SubexpNames(named))
     sep = compile("[,;]\\s*")
@@ -54,11 +54,11 @@ export fn main() {
     quoted = compile(str.Join(array { "^", regexp.QuoteMeta(q), "$" }, ""))
     fmt.Println(regexp.QuoteMeta(q), re.MatchString(quoted, q), re.MatchString(quoted, "axbbc(d)"))
     lw = compile("a+")
-    fmt.Println(go.string_of_bytes(re.Find(lw, utf8_encode("baaab"))), re.FindIndex(lw, utf8_encode("baaab")), len(re.FindAll(lw, utf8_encode("abaab"), -1)))
+    fmt.Println(go.string_of_bytes(re.Find(lw, utf8_encode("baaab"))), go.ints(re.FindIndex(lw, utf8_encode("baaab"))), len(re.FindAll(lw, utf8_encode("abaab"), -1)))
     fmt.Println(go.string_of_bytes(re.ReplaceAll(lw, utf8_encode("baab"), utf8_encode("[$0]"))), go.string_of_bytes(re.ReplaceAllLiteral(lw, utf8_encode("baab"), utf8_encode("[$0]"))))
     posix = case regexp.CompilePOSIX("a|ab") { result.'ok(r) -> r; result.'err(e) -> lw }
     fmt.Println(re.FindString(compile("a|ab"), "ab"), re.FindString(posix, "ab"))
-    fmt.Println(re.MatchReader(lw, str.NewReader("xaay")), re.FindReaderIndex(lw, str.NewReader("xaay")), st(regexp.MatchReader("y$", str.NewReader("xaay"))))
+    fmt.Println(re.MatchReader(lw, str.NewReader("xaay")), go.ints(re.FindReaderIndex(lw, str.NewReader("xaay"))), st(regexp.MatchReader("y$", str.NewReader("xaay"))))
     out = { var d := utf8_encode("got "); re.ExpandString(w, d, "$2/$1", s, re.FindStringSubmatchIndex(w, s)); d }
     fmt.Println(go.string_of_bytes(out))
     h = "<a href=\"x\">Tom & Jerry's</a>"

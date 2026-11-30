@@ -822,6 +822,33 @@ func (p *parser) hostBodyDatum(params, statics []string, result string) (*Term, 
 			out = append(out, app(c...))
 		case p.accept("comma_ok"):
 			out = append(out, app(Name("comma-ok")))
+		case p.is("segment"):
+			// THE CALL OVER A SEGMENT of the one parameter whose ends it names, where the
+			// host has no value for b[lo:hi] (ADR 0190 item 1): `${b.lo}` and `${b.hi}`
+			// are the segment's ends in the whole table `${b}`.
+			p.next()
+			if p.peek().kind != tString {
+				return nil, p.errorf("`segment` takes the call over a segment, a template (ADR 0190 item 1), got %s", p.peek())
+			}
+			tpl := p.next().text
+			at := -1
+			for k, n := range params {
+				if strings.Contains(tpl, "${"+Spell(n)+".lo}") && strings.Contains(tpl, "${"+Spell(n)+".hi}") {
+					if at >= 0 {
+						return nil, p.errorf("a `segment` call names the ends of one parameter, and this one names %s's and %s's", params[at], n)
+					}
+					at = k
+				}
+			}
+			if at < 0 {
+				return nil, p.errorf("a `segment` call names its segment's ends, `${b.lo}` and `${b.hi}`, b a lent parameter (ADR 0190 item 1)")
+			}
+			b := Spell(params[at])
+			tpl = strings.NewReplacer("${"+b+".lo}", "${`"+b+".lo`}", "${"+b+".hi}", "${`"+b+".hi`}").Replace(tpl)
+			ps := append([]string(nil), params[:at+1]...)
+			ps = append(append(ps, b+".lo", b+".hi"), params[at+1:]...)
+			out = append(out, app(Name("segment"), Int(int64(at)),
+				Str(positionalHoles(tpl, ps, statics, result, p.x86, p.resultHoles))))
 		case p.accept("niche"):
 			// A FAILED CALL'S VALUE, the declaration's own (ADR 0146 item 4):
 			// `niche NULL` or `niche -1`, the point of the host's set its

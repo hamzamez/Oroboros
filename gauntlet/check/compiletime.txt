@@ -806,6 +806,10 @@ gauntlet/differential/cases/render.oro go 265
 gauntlet/differential/cases/render.oro browser 156
 gauntlet/differential/cases/render.oro java 140
 gauntlet/differential/cases/render.oro windows 2312
+gauntlet/differential/cases/segment-lent.oro go 281
+gauntlet/differential/cases/segment-lent.oro browser 171
+gauntlet/differential/cases/segment-lent.oro java 78
+gauntlet/differential/cases/segment-lent.oro windows 187
 gauntlet/differential/cases/shift-div.oro go 156
 gauntlet/differential/cases/shift-div.oro browser 125
 gauntlet/differential/cases/shift-div.oro java 62

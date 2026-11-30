@@ -1143,7 +1143,7 @@ func CheckSignatures(tgt *Target, prog *core.Program, env *core.Env,
 			// signatures, which is small, and it is the only way to check a
 			// library export that the program never reaches directly.
 			body, ok := prog.Defs[n]
-			if !ok || env == nil {
+			if !ok || env == nil || sig.Derived {
 				continue
 			}
 			nf, err := core.Normalize(body, env, core.DefaultFuel)

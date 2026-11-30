@@ -1,0 +1,6 @@
+use go/strconv
+
+export fn f(b ∈ Bool) (Int) {
+    var s := array { 45 : _ ∈ 0..9 }
+    len(strconv.AppendBool(s[2:8], b))
+}

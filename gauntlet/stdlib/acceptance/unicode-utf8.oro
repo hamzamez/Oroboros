@@ -27,7 +27,7 @@ use go/os as gos
 fn each_rune(r) {
     fmt.Println(utf8.RuneLen(r))
     fmt.Println(utf8.ValidRune(r))
-    fmt.Println({ var b := array { 0 : _ ∈ 0..3 }; n = utf8.EncodeRune(b, r); fmt.Println(n); b })
+    fmt.Println(go.bytes({ var b := array { 0 : _ ∈ 0..3 }; n = utf8.EncodeRune(b, r); fmt.Println(n); b }))
 }
 
 // A decoded rune and its width, and then their SUM, which is the witness that a
@@ -40,7 +40,7 @@ fn pair(r, n) {
 }
 
 fn over_bytes(acc) {
-    fmt.Println(acc)
+    fmt.Println(go.bytes(acc))
     fmt.Println(utf8.RuneCount(acc))
     fmt.Println(utf8.Valid(acc))
     fmt.Println(utf8.FullRune(acc))

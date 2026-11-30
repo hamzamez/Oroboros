@@ -102,6 +102,12 @@ set map_string_int = host "map[string]int"
 // elimination has a proof (bce-2026-08-15.md).
 repr narrow host "%s := %s[:%s]"
 
+// A SEGMENT IS A SLICE of the same storage, with no room past its end (ADR 0190 item 1):
+// an append in the host would write the elements after it. A host that only reads it
+// appends nothing, and the third bound is a check more (wc's decode, 2.6%).
+repr segment host "${b}[${lo}:${hi}:${hi}]"
+repr segment(read) host "${b}[${lo}:${hi}]"
+
 build "go build -o %s %s"
 // THE STRUCTURAL SET IS ZERO. `if`, `let` and `loop` are the LANGUAGE's and are
 // injected into every target; declaring one is an error. The backend implements

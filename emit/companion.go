@@ -172,6 +172,9 @@ func (tg *Target) checkViews() error {
 			}
 			for _, m := range namesUnder(tg, ifComp) {
 				local := m[len(ifComp)+1:]
+				if strings.Contains(local, "#") {
+					continue // a call over a segment is derived from a method, and is none (segment.go)
+				}
 				got, have := tg.Prims[subComp+"."+local]
 				// A VIEW IS A FACT ABOUT THE HOST'S METHOD SETS, and a method
 				// declared fallible is the host's method under its raw name: the

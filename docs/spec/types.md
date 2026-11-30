@@ -282,10 +282,14 @@ empty interface, `(implements any go.Value)`, and the relation is then derived:
 Γ ⊢ e : I
 ```
 
-**One host value**, because a box holds one (`Target.oneHostValue`): an integer, a float, a boolean,
-a string, a host type, or a frozen table, whose elements are one value by construction (a table of
-tuples is flattened before the checker runs, a buffer may not be an element, a function cannot be
-stored). A scope's value is frozen at its exit, so a box demand on a `build` is checked there, not on
+**One host value at one host type**, because a box holds a value and its type
+(`Target.oneHostValue`): an integer (the word), a float, a boolean, a string, a host type, or a frozen
+table whose set has one representation, `Array(String)`, `Array(F64)`. **Not a table of integers**
+([ADR 0190](../decisions/0190-a-value-reaches-a-host-by-a-stated-representation.md) item 4): which of
+Go's integer slices holds it is chosen (Theorem D′), and a box shows it, so one enters by the
+declaration that names its type and fixes its class, `go.ints(t)`, `go.bytes(t)`, `go.runes(t)`,
+`go.uint16s(t)`, `go.int_slices(t)`, each the identity on the table. An integer enters as the word,
+and at another of Go's types by its conversion, `go.as_int32(n)`. A scope's value is frozen at its exit, so a box demand on a `build` is checked there, not on
 the live buffer inside it (`tabletype.go`), as a table demand already was. **Not** a tuple or a sum, which are several values
 at a boundary; **not** a live buffer, which a box would let the host alias while the program still
 writes it (ADR 0018); **not** a function, which may not escape staging; **not** `any`, which is no
@@ -294,10 +298,10 @@ table written at the call is built at the declared element, `[]any{42, "x"}`. Go
 builds the same table, and `-gcflags=-m` shows the two treated alike (variadic-2026-10-08): the
 table does not escape, and each boxed value escapes in both.
 
-**What a box shows.** Formatting through it sees the host value, so a verb that distinguishes
-representations distinguishes ours: `%x` prints a `[]uint8` table differently from a `[]int64` one,
-and the element width is the compiler's choice (elemwidth-2026-08-27). `Println`'s default format
-agrees for both. It is Tier 2, as host formatting always was through `(a any)`.
+**What a box shows.** A host that reads the type of what it is given, `%T`, `%x`, `json.Marshal`,
+`binary.Write`, is given the one the program stated
+([boxes](../../gauntlet/results/boxes-2026-11-30.md)); until 2026-11-30 a table of integers went in at
+the width chosen for it, and `json.Marshal` of [97, 98, 99] could be `[97,98,99]` or `"YWJj"`.
 
 It is not the language's: a target realizes a box where its host has one (Go's `any`, Java's
 `Object`, any JavaScript value), and Windows, whose x86 has no box without one in the core, declares

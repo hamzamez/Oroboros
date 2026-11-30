@@ -351,6 +351,44 @@ hands the host's bounds-check elimination a proof it accepts (target-files.md, `
 
 ---
 
+### 5.10 A segment at a host that writes it — **BUILT 2026-11-30**
+
+A host that writes what it is lent, `fn F(…, b ∈ Array(S) linear, …)` with no `b'` among its results, writes b's own
+storage (ADR 0070), so F(b[lo:hi]) has a meaning on every host: **F|ᵢ, F over (b, lo, hi) in b's place**, with
+0 ≤ lo ≤ hi ≤ len b its `where`, every claim of F's read over the segment (b(e) as b(lo + e), len b as hi − lo, the
+primed b' likewise), and what is outside the segment as it was (ADR 0074, 0132). What a host needs beside is how its
+segment is written, and there are two ways to state it:
+
+- **the target's**, where the host has a value for a part of a table that is the part's own storage:
+
+  ```
+  repr segment host "${b}[${lo}:${hi}:${hi}]"                // Go: a slice, no room past its end
+  repr segment(narrow) host "${b}.subarray(${lo}, ${hi})"    // JavaScript: a typed array's view, and no other table's
+  ```
+
+  Every such declaration's F|ᵢ is derived, its template F's with the segment in each hole of b. `repr segment(read)`
+  is the same of a host that only reads, where its text is another: Go's `${b}[${lo}:${hi}]`;
+- **the declaration's**, where the host has none, as the JVM, whose `byte[]` has no part:
+
+  ```
+  host expr "read(${b})" segment "read(${b}, (int) (${b.lo}), (int) (${b.hi} - ${b.lo}))"
+  ```
+
+  `segment` is the call over a segment of the one parameter whose ends it names.
+
+**A host that only reads b** has F|ᵢ too, where it is done with b when it returns: an observer (ADR 0069), or one that
+says it gives the view back, `ensure x' ↦ _` (ADR 0191). Its argument is then the host's part and no copy. One whose
+result may be a part of what it read (`bytes.TrimSpace`) is given the segment's extension (ADR 0176), so what it answered
+is read after a store as it was.
+
+C's is derived from its prototype (llvm.md §6a). A declaration with neither refuses a segment where the program writes
+it, as does one that hands back storage of its own (an append): a copy would lose what the call writes.
+
+**A segment at a definition** is the definition restricted, f|ᵢ = λ(…, p, lo, hi, …). f's body with p[lo:hi] for p: a
+store p[e] := v is p[lo + e] := v on 0 ≤ e < hi − lo, a call p is handed to is restricted again, and a segment of it
+composes, (p[lo:hi])[l:h] = p[lo + l:lo + h]. f's premises are owed at the call, of the segment, with p's set owed of
+the buffer it is of; its claims are decided once, at f, and its `ensure` of b' is the caller's of the segment after.
+
 ## 6. Views
 
 ### 6.1 `implements`

@@ -69,7 +69,7 @@ export fn main() {
 func TestALiveBufferIsRefusedWhereNoObserverStands(t *testing.T) {
 	for what, call := range map[string]string{
 		"a string result":         `fmt.Println(hex.EncodeToString(b))`,
-		"an impure call":          `ignore(os.WriteFile(go.bytes("x"), b, 384))`,
+		"an impure call":          `ignore(os.WriteFile("x", b, 384))`,
 		"a write-borrow's source": `{ var d := array { 0 : _ ∈ 0..7 }; ignore(hex.Encode(d, b)) }`,
 	} {
 		err := refusedGo(t, `use go

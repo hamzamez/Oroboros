@@ -11,20 +11,25 @@ import (
 // inserts the box; a tuple, a live buffer and a function do not, and no other
 // interface is the top.
 func TestEveryOneValueTypeEntersTheEmptyInterface(t *testing.T) {
-	const head = "use go\nuse go/fmt as fmt\nuse go/os as gos\nuse go/io as gio\nexport "
+	const head = "use go\nuse go/fmt as fmt\nuse go/os as gos\nuse go/io as gio\nuse go/strings as strs\nexport "
 	for _, c := range []struct {
 		body string
 		ok   bool
 		why  string // the refusal that must fire, when it is the box's own
 	}{
-		// an integer, a string, a boolean, a host type, a frozen table
+		// an integer, a string, a boolean, a host type, a frozen table at a stated type
 		{`fn f(n ∈ 0..100, s ∈ go.bytestring, xs ∈ Array(0..255)) (Int) {
-    fmt.Println(n, s, true, gos.Stdout(), xs)
+    fmt.Println(n, s, true, gos.Stdout(), go.bytes(xs), strs.Fields(s))
     0
 }`, true, ""},
+		// a table of integers is one of several of Go's slices, and which is nobody's to say
+		{`fn f(n ∈ 0..100, s ∈ go.bytestring, xs ∈ Array(0..255)) (Int) {
+    fmt.Println(utf8_encode("a"))
+    0
+}`, false, "go.Value is required here"},
 		// a scope's value is the frozen table, checked at the exit
 		{`fn f(n ∈ 0..100, s ∈ go.bytestring, xs ∈ Array(0..255)) (Int) {
-    fmt.Println({ var b := array { 0 : _ ∈ 0..1 }; b[0] := n; b[1] := n; b })
+    fmt.Println(go.ints({ var b := array { 0 : _ ∈ 0..1 }; b[0] := n; b[1] := n; b }))
     0
 }`, true, ""},
 		// none, and one

@@ -129,6 +129,10 @@ type Prim struct {
 	// Apart is a derived declaration's claim that two segments of one buffer are
 	// disjoint, among its Where (segment.go), by itself for its refusal.
 	Apart *core.Term
+	// SegForm is the declaration's call over a segment of its argument SegAt, the two
+	// ends the arguments after it, `segment "…"` (ADR 0190 item 1); "" for none.
+	SegAt   int
+	SegForm string
 	// Value is the argument a host statement's value is, 0 for one that lends no
 	// buffer, and the lent one's position where it lends one (inplace.go).
 	Value int
@@ -462,6 +466,14 @@ type Target struct {
 	// in loops (bce-2026-08-15.md); one that does not simply gets none, which
 	// is right for JS (no bounds checks) and Java (fixed-length arrays).
 	Narrow string
+	// Segment is the host's value for a table's segment b[lo:hi], the same storage, with
+	// holes ${b}, ${lo} and ${hi}: Go's `b[lo:hi:hi]`, JavaScript's `b.subarray(lo, hi)`,
+	// of its typed arrays alone (ADR 0190 item 1). "" where the host has none, as the JVM,
+	// and there a declaration states its call over a segment (Prim.SegForm).
+	Segment string
+	// SegmentRead is Segment as it is written for a host that only reads it, where that is
+	// another text: Go's needs no limit on the part's room. "" is Segment.
+	SegmentRead string
 	// Niches are the types whose host values encode an absence in their own
 	// value space, `(repr error (niche (host expr "%s == nil")))`: the
 	// template tests for the absent point (spec/errors.md §4.1).
@@ -685,6 +697,9 @@ func (tg *Target) finish(wrap func(error) error) error {
 	if err := tg.expandCompanions(); err != nil {
 		return wrap(err)
 	}
+	// A SEGMENT AT A HOST THAT WRITES IT (ADR 0190 item 1), after inclusion, so a companion's
+	// copy has its own, and before the retraction, whose definition each variant gets.
+	tg.hostSegmentVariants()
 	// A FALLIBLE DECLARATION BECOMES ITS RAW CALL AND A DEFINITION (retract.go),
 	// AFTER INCLUSION, so a companion that includes a fallible method gets its
 	// own raw call and definition; and before the views, which compare the
@@ -2583,6 +2598,8 @@ func (tg *Target) combine(o *Target, from string, how combiner) error {
 		{&tg.BigRepr, o.BigRepr, "big-repr"},
 		{&tg.DoubleDivide, o.DoubleDivide, "double-divide"},
 		{&tg.Narrow, o.Narrow, "narrow"},
+		{&tg.Segment, o.Segment, "segment"},
+		{&tg.SegmentRead, o.SegmentRead, "segment(read)"},
 		{&tg.Artifact, o.Artifact, "artifact"},
 		{&tg.Build, o.Build, "build"},
 		{&tg.Triple, o.Triple, "triple"},
@@ -3403,8 +3420,28 @@ func parseRepr(f *core.Term, frag *Target, path string) error {
 			return bad(`(repr narrow (host "dst = src[:n]"))`)
 		}
 		frag.Narrow = spelling
+	case "segment":
+		// the host's value for b[lo:hi], the same storage (ADR 0190 item 1); of the
+		// tables held at a narrow representation alone where it says so
+		kind := ""
+		if subj.Kind == core.KApp && len(subj.Kids) == 2 && subj.Kids[1].Kind == core.KName {
+			kind = subj.Kids[1].Name
+		}
+		// and as it is written for a host that only reads it
+		if kind == "read" && hosted {
+			frag.SegmentRead = spelling
+			break
+		}
+		narrow := kind == "narrow"
+		if subj.Kind != core.KName && !narrow || !hosted {
+			return bad("repr segment host \"${b}[${lo}:${hi}]\"")
+		}
+		frag.Segment = spelling
+		if narrow {
+			frag.Segment = segmentOfNarrow + spelling
+		}
 	default:
-		return bad("(repr (int LO HI) | (ref T) | big | map | shift | wrap | double | scalar | narrow  CHOICE)")
+		return bad("(repr (int LO HI) | (ref T) | big | map | shift | wrap | double | scalar | narrow | segment  CHOICE)")
 	}
 	return nil
 }
@@ -3636,7 +3673,7 @@ var respelled = map[string]string{
 // what makes "no host clause" mean "no claim about any host".
 var (
 	sigWords  = map[string]bool{"pure": true, "variadic": true, "index": true, "where": true, "ensures": true, "length": true, "length-of": true, "inplace": true, "outs": true, "kept": true, "over": true, "calls-len": true}
-	hostWords = map[string]bool{"import": true, "lib": true, "checked": true, "comma-ok": true, "call": true, "niche": true}
+	hostWords = map[string]bool{"import": true, "lib": true, "checked": true, "comma-ok": true, "call": true, "niche": true, "segment": true}
 )
 
 // constSig elaborates a constant to the declaration it means (theories.md §8.3):
@@ -4060,6 +4097,13 @@ func primOf(nameT, argsT, resultT, kindT *core.Term, rest []*core.Term, path str
 				case k.Kind == core.KApp && len(k.Kids) >= 1 && k.Kids[0].Kind == core.KName && k.Kids[0].Name == "args":
 					p.cargTerm = k
 				}
+			}
+		case rest.Kind == core.KApp && len(rest.Kids) == 3 && formWord(rest) == "segment" &&
+			rest.Kids[1].Kind == core.KInt && rest.Kids[2].Kind == core.KStr:
+			p.SegAt, p.SegForm = int(rest.Kids[1].Int), rest.Kids[2].Str
+			if p.SegAt >= len(p.Args) || !core.IsBuffer(p.Args[p.SegAt]) {
+				return Prim{}, fmt.Errorf("%s: %s states a segment call for a parameter that is lent no buffer: "+
+					"a segment is of a `linear` table (ADR 0190 item 1)", path, core.ShowName(p.Name))
 			}
 		case rest.Kind == core.KApp && len(rest.Kids) == 1 && rest.Kids[0].Kind == core.KName &&
 			rest.Kids[0].Name == "comma-ok":
@@ -5304,12 +5348,28 @@ func (tg *Target) oneHostValue(t string) bool {
 	// an element is one value by construction, since a table of tuples is
 	// flattened before the checker runs (products.md), a buffer may not be an
 	// element (ADR 0020), and a function cannot be stored.
-	if strings.HasPrefix(t, "array ") {
-		return true
+	//
+	// WHOSE HOST TYPE ITS SET SAYS (ADR 0190 item 4). What enters a box enters at a host
+	// type, and a table's of integers is chosen (Theorem D′): `[97, 98, 99]` went into
+	// json.Marshal as the `[]int` that prints `[97,98,99]` or the `[]byte` that prints
+	// "YWJj", by what else the program stored. So one enters by a declaration that fixes
+	// its class and names its type (`go.ints`), and one of a single representation as it is.
+	if e, ok := strings.CutPrefix(t, "array "); ok {
+		if PlantTableEntersBox {
+			return true
+		}
+		if _, _, ok := core.IntRangeBig(e); ok || e == "int" || e == core.U64Type || e == core.BigType || openTable(t) {
+			return false
+		}
+		return tg.oneHostValue(e)
 	}
 	_, host := tg.Types[t]
 	return host
 }
+
+// PlantTableEntersBox lets a table of integers into the host's box, as before, at whichever
+// representation was chosen for it (TestATableEntersABoxByItsHostType).
+var PlantTableEntersBox bool
 
 // SameHostType reports whether two of OUR names denote ONE host type: they
 // realize the same spelling.

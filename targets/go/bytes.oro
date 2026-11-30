@@ -331,23 +331,4 @@ module go/bytes {
 
     axiom Buffer ⊆ `go/io`.Reader ∩ `go/io`.Writer ∩ `go/io`.ByteReader ∩ `go/io`.ByteWriter ∩ `go/io`.StringWriter
     axiom Reader ⊆ `go/io`.Reader ∩ `go/io`.ByteReader ∩ `go/io`.ReaderAt ∩ `go/io`.Seeker ∩ `go/io`.RuneReader ∩ `go/io`.RuneScanner ∩ `go/io`.ByteScanner ∩ `go/io`.WriterTo ∩ `go/io`.ReadSeeker
-
-    // A SEGMENT IS THE FUNCTION RESTRICTED (ADR 0069 item 3): segment.F(b, lo,
-    // hi, x̄) = F(b[lo:hi], x̄), F composed with the restriction of b to [lo, hi)
-    // re-indexed from 0, the slice expression Go writes, which copies nothing.
-    // Its precondition is the restriction's domain, 0 ≤ lo ≤ hi ≤ len b, and its
-    // law F's with |w| = hi − lo. Go has no such names; tooling_test.go checks
-    // each against F (TestASegmentIsItsFunctionRestricted). That is how a
-    // program searches a buffer it owns, by chunk, with the host's vectorized
-    // search (ownbuf-2026-10-21).
-    module segment {
-        fn IndexByte(b ∈ Array(0..255), lo ∈ Int, hi ∈ Int, c ∈ 0..255) (r ∈ -1..2^63-1) pure
-                where 0 <= lo && lo <= hi && hi <= len(b) ensure r < hi - lo {
-            host expr "bytes.IndexByte(${b}[${lo}:${hi}], uint8(${c}))" import "bytes"
-        }
-        fn Count(s ∈ Array(0..255), lo ∈ Int, hi ∈ Int, sep ∈ Array(0..255)) (r ∈ 0..2^63-1) pure
-                where 0 <= lo && lo <= hi && hi <= len(s) ensure r <= hi - lo + 1 {
-            host expr "bytes.Count(${s}[${lo}:${hi}], ${sep})" import "bytes"
-        }
-    }
 }

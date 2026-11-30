@@ -624,6 +624,11 @@ func newIntervals(tg *emit.Target, f *Func) *intervals {
 			a.subPairs[[2]V{x, y}], a.subPairs[[2]V{y, x}] = true, true
 		}
 	}
+	for _, d := range a.def {
+		if d.Op == OCall {
+			a.premisePairs(tg, d)
+		}
+	}
 	if tg.MaxLen > 0 && tg.MaxLen < a.maxLen {
 		a.maxLen = tg.MaxLen
 	}
@@ -633,6 +638,40 @@ func newIntervals(tg *emit.Target, f *Func) *intervals {
 		a.fs[x] = a.declared(f.Types[x])
 	}
 	return a
+}
+
+// premisePairs adds the differences of its arguments that a call's ensure reads to those a
+// guard's needs record.
+func (a *intervals) premisePairs(tg *emit.Target, s *Stmt) {
+	p := tg.Prims[s.Name]
+	if raw, ok := tg.Prims[strings.TrimPrefix(s.Name, "#host:")]; ok && p.Ensures == nil {
+		p = raw
+	}
+	at := func(t *core.Term) (V, bool) {
+		for i, n := range p.Names {
+			if t.Kind == core.KName && n == t.Name && i < len(s.Args) {
+				return a.pl(s.Args[i]), true
+			}
+		}
+		return 0, false
+	}
+	var walk func(t *core.Term)
+	walk = func(t *core.Term) {
+		if t == nil || t.Kind != core.KApp {
+			return
+		}
+		if t.Op().Kind == core.KName && len(t.Args()) == 2 && emit.ArithOp(t.Op().Name, 2) == "sub" {
+			x, ok1 := at(t.Args()[0])
+			y, ok2 := at(t.Args()[1])
+			if ok1 && ok2 {
+				a.subPairs[[2]V{x, y}], a.subPairs[[2]V{y, x}] = true, true
+			}
+		}
+		for _, k := range t.Args() {
+			walk(k)
+		}
+	}
+	walk(p.Ensures)
 }
 
 // declared is what a declared type says of a value: an integer range, or a
@@ -1053,13 +1092,13 @@ func (a *intervals) stmt(s *Stmt) {
 		if !PlantComponentEnsuresIgnored {
 			switch raw, ok := a.tg.Prims[strings.TrimPrefix(s.Name, "#host:")]; {
 			case p.Ensures != nil && len(s.Res) > 1:
-				componentEnsures(p, args, s.Res, nil, a.fs)
+				a.componentEnsures(p, s.Args, args, s.Res, nil)
 			case strings.HasPrefix(s.Name, "#host:") && ok && raw.Ensures != nil && len(raw.InPlace) > 0:
 				// the host's call of a borrow (threadedCall): the core's
 				// declaration states the ensure over its results, the
 				// handed-back buffer first, which here is its argument's
 				// storage, in place
-				componentEnsures(raw, args, s.Res, raw.InPlace, a.fs)
+				a.componentEnsures(raw, s.Args, args, s.Res, raw.InPlace)
 			}
 		}
 	case OIndex:
@@ -1146,7 +1185,13 @@ func (a *intervals) stmt(s *Stmt) {
 		// (a C type's full range on LLVM, ADR 0112), where the read's own type
 		// may be the bare word.
 		if e := core.CellElem(a.f.Types[s.Args[0]]); e != "" {
-			one(a.declared(e))
+			d := a.declared(e)
+			// AND A CELL OF AN INTEGER IS A PLACE OF THE HOST'S, its word: an `Int` is ℤ
+			// and a place holds what fits it, as a table's element does (declared)
+			if e == "int" && !PlantCellTop {
+				d.v = rangeIV(a.tg.Word.Lo, a.tg.Word.Hi)
+			}
+			one(d)
 		} else {
 			one(a.declared(a.f.Types[s.Res[0]]))
 		}
@@ -3257,8 +3302,8 @@ func (a *intervals) hostWrites(r *Region) (iv, bool) {
 var PlantWritesNoBranch bool
 
 // PlantLoopThresholdFault widens every loop up to the function's thresholds,
-// as before per-loop thresholds: render's `top`, three instances in one
-// function, then loses its lower end (llvm-render-2026-11-07).
+// as before per-loop thresholds: the length of a table without its trailing zeros is
+// then held past the word (TestATrimmedLengthNeedsItsLoopsThresholds).
 var PlantLoopThresholdFault = false
 
 // PER-LOOP THRESHOLDS (Blanchet et al. 2003, §7.1.2; Lakhdar-Chaouch, Jeannet
@@ -3480,7 +3525,12 @@ var PlantComponentEnsuresIgnored bool
 // states of it: lengths first, `len(result#k) = len(a)` for an argument a,
 // then each `result#j ≤ E`, `<`, `=` or `≥` over the arguments' values and
 // the components' and arguments' lengths.
-func componentEnsures(p emit.Prim, args []fact, res []V, inPlace []emit.InPlace, fs []fact) {
+//
+// A CONJUNCT UNDER A PREMISE, φ ⇒ ψ, states ψ where the arguments' facts prove φ:
+// DecodeRune's 1 <= size of a table that is not empty, which of a segment is hi − lo > 0,
+// the guard's own difference (relSub).
+func (a *intervals) componentEnsures(p emit.Prim, vs []V, args []fact, res []V, inPlace []emit.InPlace) {
+	fs := a.fs
 	// p's result k is argument a's storage where inPlace says (k, a), and
 	// otherwise the call's next result
 	type slot struct {
@@ -3609,10 +3659,40 @@ func componentEnsures(p emit.Prim, args []fact, res []V, inPlace []emit.InPlace,
 			case "add":
 				return addIV(eval(t.Args()[0]), eval(t.Args()[1]))
 			case "sub":
-				return subIV(eval(t.Args()[0]), eval(t.Args()[1]))
+				d := subIV(eval(t.Args()[0]), eval(t.Args()[1]))
+				i, ok1 := argAt(t.Args()[0])
+				j, ok2 := argAt(t.Args()[1])
+				if ok1 && ok2 && i < len(vs) && j < len(vs) && !PlantEnsureDifferenceUnread {
+					d = a.relSub(vs[i], vs[j], d)
+				}
+				return d
 			}
 		}
 		return ivTop
+	}
+	holds := func(c *core.Term) bool {
+		if c.Kind != core.KApp || c.Op().Kind != core.KName || len(c.Args()) != 2 {
+			return false
+		}
+		l, r := eval(c.Args()[0]), eval(c.Args()[1])
+		d := subIV(l, r)
+		switch emit.CmpOp(c.Op().Name) {
+		case "gt":
+			return !d.bot && !d.nlo && d.lo.sign() > 0
+		case "ge":
+			return !d.bot && !d.nlo && d.lo.sign() >= 0
+		case "lt":
+			return !d.bot && !d.phi && d.hi.sign() < 0
+		case "le":
+			return !d.bot && !d.phi && d.hi.sign() <= 0
+		}
+		return false
+	}
+	for n := 0; n < len(conj); n++ {
+		if c := conj[n]; c.Kind == core.KApp && c.Op().Kind == core.KName && c.Op().Name == core.ImpliesName && len(c.Args()) == 2 &&
+			!PlantEnsurePremiseUnread && holds(c.Args()[0]) {
+			flat(c.Args()[1])
+		}
 	}
 	for _, c := range conj {
 		if c.Kind != core.KApp || c.Op().Kind != core.KName || len(c.Args()) != 2 {
@@ -3649,6 +3729,15 @@ func componentEnsures(p emit.Prim, args []fact, res []V, inPlace []emit.InPlace,
 		}
 	}
 }
+
+// PlantCellTop reads what a host wrote in a cell of an `Int` as ⊤: a sum of it with a word
+// is then refused as an operand of no range (TestATableEntersABoxByItsHostType).
+var PlantCellTop bool
+
+// PlantEnsurePremiseUnread reads nothing of an ensure under a premise, and
+// PlantEnsureDifferenceUnread a premise's difference by its ends alone: a loop that moves
+// by what it decoded is then not proven to stop (TestAClaimUnderAPremiseHoldsWhereItDoes).
+var PlantEnsurePremiseUnread, PlantEnsureDifferenceUnread bool
 
 // PlantLemmaNoThreshold leaves a lemma's bound out of its loop's thresholds,
 // as before: x^41's square-and-multiply widens r to ∞, and an export's claim

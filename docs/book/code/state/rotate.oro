@@ -1,0 +1,30 @@
+use io
+
+fn reverse(b ∈ Array(0..99) linear) {
+    loop i = 0 {
+        i < len(b) / 2 -> {
+            j = len(b) - 1 - i
+            x = b[i]
+            b[i] := b[j]
+            b[j] := x
+            again(i + 1)
+        }
+        else -> ()
+    }
+}
+
+fn rotate(b ∈ Array(0..99) linear, k ∈ 0..len(b)) {
+    reverse(b[0:k])
+    reverse(b[k:])
+    reverse(b)
+}
+
+export fn main() {
+    var b := array { 1, 2, 3, 4, 5, 6, 7 }
+    rotate(b, 2)
+    loop i = 0 {
+        i >= len(b) -> ()
+        else -> { io.print(decimal(b[i])); again(i + 1) }
+    }
+    io.print_line("")
+}

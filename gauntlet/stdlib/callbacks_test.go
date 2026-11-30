@@ -107,7 +107,7 @@ func checkOrdered(tg *emit.Target, rows map[string]markerRow, doc func(string) (
 	for n, p := range tg.Prims {
 		// a lending variant's promises are its operation's, derived from it
 		// (emit/lend.go): its operation is checked in its place
-		if p.LendOf != "" {
+		if p.LendOf != "" || strings.Contains(n, "#seg") { // derived of an operation
 			continue
 		}
 		names = append(names, n)
@@ -325,7 +325,7 @@ func checkMarkers(tgs []*emit.Target, rows []evidenceRow, src func(string) (stri
 	for _, tg := range tgs {
 		var names []string
 		for n, p := range tg.Prims {
-			if p.LendOf != "" {
+			if p.LendOf != "" || strings.Contains(n, "#seg") { // derived of an operation
 				continue // a lending variant: its operation's sentence (emit/lend.go)
 			}
 			names = append(names, n)

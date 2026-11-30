@@ -296,7 +296,7 @@ module go/os {
     fn Geteuid() (Word) { host expr "os.Geteuid()" import "os" }
     fn Getgid() (Word) { host expr "os.Getgid()" import "os" }
     fn Getegid() (Word) { host expr "os.Getegid()" import "os" }
-    fn Getgroups() (r ∈ result.result(Array(Int), error)) ensure r ↦ _ { host expr "os.Getgroups()" import "os" }
+    fn Getgroups() (r ∈ result.result(Array(Word), error)) ensure r ↦ _ { host expr "os.Getgroups()" import "os" }
     fn Getpagesize() (Word) pure { host expr "os.Getpagesize()" import "os" }
     fn FindProcess(pid ∈ Word) (result.result(Process, error)) { host expr "os.FindProcess(${pid})" import "os" }
     fn Hostname() (result.result(bytestring, error)) { host expr "os.Hostname()" import "os" }
@@ -381,23 +381,6 @@ module go/os {
         }
         fn SetWriteDeadline(self ∈ File, t ∈ `go/time`.Time) (result.result((), error)) {
             host expr "${self}.SetWriteDeadline(${t})" import "os"
-        }
-
-        // A SEGMENT OF A WRITE-BORROW IS READ RESTRICTED: segment.Read(f, p, lo) =
-        // Read(f, p[lo:]), the host writing into p's suffix, the slice Go writes,
-        // which copies nothing. The host sees q = p[lo:], so Read's law holds of q
-        // and q', |q| = len p − lo, and with its cancellation (len p' − lo =
-        // len p − lo is len p' = len p) it is n ≤ len p' − lo and len p' = len p.
-        // Its domain is the restriction's, 0 ≤ lo ≤ len p. That p[0, lo) is kept
-        // is Read's own: io.Reader writes only into the slice it is handed. It is
-        // how a program keeps a tail across reads: move it to the front, read after
-        // it (examples/os/wc.oro).
-        module segment {
-            use result
-            fn Read(self ∈ File, p ∈ Array(0..255) linear, lo ∈ Int) (n ∈ 0..2^63-1, r ∈ result.result((), error))
-                    where 0 <= lo && lo <= len(p) ensure n <= len(p') - lo && len(p') == len(p) {
-                host expr "${self}.Read(${p}[${lo}:])" import "os"
-            }
         }
     }
 

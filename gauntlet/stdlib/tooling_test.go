@@ -1492,6 +1492,9 @@ var handDeclared = []handEntry{
 		"go/errors.AsType": "generic, AsType[E error]: the survey declares no static parameters (spec/typevalues.md §4)",
 	}, nil, nil},
 	{"go", "targets/go", "encoding/binary.oro", []string{"go/encoding/binary"}, binaryMistakes, false, map[string]string{
+		"go/encoding/binary.Read":         "a function over Go's `any`, which the survey does not generate",
+		"go/encoding/binary.Write":        "a function over Go's `any`, which the survey does not generate",
+		"go/encoding/binary.Size":         "a function over Go's `any`, which the survey does not generate",
 		"go/encoding/binary.BigEndian":    "a package VARIABLE; the survey generates functions, methods and constants",
 		"go/encoding/binary.LittleEndian": "a package VARIABLE; the survey generates functions, methods and constants",
 		"go/encoding/binary.NativeEndian": "a package VARIABLE; the survey generates functions, methods and constants",
@@ -1518,6 +1521,11 @@ var handDeclared = []handEntry{
 	{"go", "targets/go", "compress/bzip2.oro", []string{"go/compress/bzip2", "go/compress/bzip2/StructuralError"}, nil, false, nil, nil, nil},
 	{"go", "targets/go", "math.oro", []string{"go/math"}, nil, false, nil, nil, nil},
 	{"go", "targets/go", "encoding/json.oro", []string{"go/encoding/json", "go/encoding/json/Decoder", "go/encoding/json/Encoder", "go/encoding/json/Number", "go/encoding/json/SyntaxError", "go/encoding/json/Delim"}, nil, true, map[string]string{
+		"go/encoding/json.Marshal":        "a function over Go's `any`, which the survey does not generate",
+		"go/encoding/json.MarshalIndent":  "a function over Go's `any`, which the survey does not generate",
+		"go/encoding/json.Unmarshal":      "a function over Go's `any`, which the survey does not generate",
+		"go/encoding/json/Encoder.Encode": "a function over Go's `any`, which the survey does not generate",
+		"go/encoding/json/Decoder.Decode": "a function over Go's `any`, which the survey does not generate",
 		"go/encoding/json.NumberOf": "the conversion json.Number(s), a named string type's, which the survey does not generate",
 	}, nil, nil},
 	{"go", "targets/go", "mime.oro", []string{"go/mime", "go/mime/WordEncoder", "go/mime/WordDecoder"}, nil, true, map[string]string{
@@ -1761,183 +1769,6 @@ var bytesMistakes = map[string]func(m map[string]emit.Prim){
 		p.Form = strings.ReplaceAll(p.Form, "bytes.IndexByte(", "bytes.LastIndexByte(")
 		m["IndexByte"] = p
 	},
-}
-
-// A SEGMENT IS ITS FUNCTION RESTRICTED (targets/go/bytes.oro, ADR 0069 item 3):
-// segment.F(…, b, lo, hi, x̄) = F(…, b[lo:hi], x̄), or, for a writer into a suffix,
-// segment.F(…, b, lo, x̄) = F(…, b[lo:], x̄) (targets/go/os.oro, File.segment.Read).
-// Go has no such names, so each is checked against F, which the hand check holds
-// to the manifest:
-//   - its parameters F's, with lo (and hi) ∈ Int after F's table;
-//   - its result and purity F's;
-//   - its template F's with the restriction after the table's hole;
-//   - its precondition holds the restriction's domain, 0 ≤ lo ≤ hi ≤ len b or
-//     0 ≤ lo ≤ len b, among its conjuncts: a further conjunct only narrows it;
-//   - its law holds F's law restricted among its conjuncts: the host sees
-//     q = b[lo:hi] or b[lo:], so len b is hi − lo or len b − lo, and for a writer
-//     the buffer it hands back, b', likewise; (len b' − lo = len b − lo) cancels
-//     to len b' = len b. A further conjunct is a claim about F on the narrower
-//     domain, read off the host's source as every claim is (ADR 0022): DecodeRune's
-//     1 ≤ size on a non-empty segment.
-func TestASegmentIsItsFunctionRestricted(t *testing.T) {
-	tg, err := emit.LoadTarget("../../targets/go")
-	if err != nil {
-		t.Fatal(err)
-	}
-	n := 0
-	for _, name := range tg.Names {
-		base, ok := segmentBase(name)
-		if !ok {
-			continue
-		}
-		n++
-		f, ok := tg.Prims[base]
-		if !ok {
-			t.Errorf("%s restricts no declared function", name)
-			continue
-		}
-		if errs := segmentLaw(f, tg.Prims[name]); len(errs) > 0 {
-			t.Errorf("%s: %v", name, errs)
-		}
-	}
-	if n < 4 {
-		t.Fatalf("%d segments declared, want bytes' two, utf8's and File's", n) // anti-vacuity
-	}
-	// Each clause catches a planted mistake, on each kind of restriction.
-	type planted struct {
-		base, seg string
-		mutate    func(f emit.Prim, p *emit.Prim)
-	}
-	for what, c := range map[string]planted{
-		"the slice dropped from the template": {"go/bytes.Count", "go/bytes/segment.Count",
-			func(f emit.Prim, p *emit.Prim) { p.Form = f.Form }},
-		"the law's length not restricted": {"go/bytes.Count", "go/bytes/segment.Count",
-			func(f emit.Prim, p *emit.Prim) { p.Ensures = f.Ensures }},
-		"the domain one-sided": {"go/bytes.Count", "go/bytes/segment.Count",
-			func(f emit.Prim, p *emit.Prim) { p.Where = core.App(core.Name("<="), core.Int(0), core.Name("lo")) }},
-		"hi not an integer": {"go/bytes.Count", "go/bytes/segment.Count",
-			func(f emit.Prim, p *emit.Prim) {
-				p.Args = append([]string(nil), p.Args...)
-				p.Args[2] = "array int 0 255"
-			}},
-		"impure": {"go/bytes.Count", "go/bytes/segment.Count",
-			func(f emit.Prim, p *emit.Prim) { p.Pure = false }},
-		"a decode's size not restricted": {"go/unicode/utf8.DecodeRune", "go/unicode/utf8/segment.DecodeRune",
-			func(f emit.Prim, p *emit.Prim) { p.Ensures = f.Ensures }},
-		"a decode over the whole table": {"go/unicode/utf8.DecodeRune", "go/unicode/utf8/segment.DecodeRune",
-			func(f emit.Prim, p *emit.Prim) { p.Form = f.Form }},
-		"a read into the suffix written as a two-sided slice": {"#raw:go/os/File:Read", "#raw:go/os/File/segment:Read",
-			func(f emit.Prim, p *emit.Prim) { p.Form = "%s.Read(%s[%s:%s])" }},
-		"a read's count bounded by the whole buffer": {"#raw:go/os/File:Read", "#raw:go/os/File/segment:Read",
-			func(f emit.Prim, p *emit.Prim) { p.Ensures = f.Ensures }},
-		"a read's suffix past the buffer": {"#raw:go/os/File:Read", "#raw:go/os/File/segment:Read",
-			func(f emit.Prim, p *emit.Prim) { p.Where = core.App(core.Name("<="), core.Int(0), core.Name("lo")) }},
-	} {
-		f, seg := tg.Prims[c.base], tg.Prims[c.seg]
-		if len(segmentLaw(f, seg)) > 0 {
-			t.Fatalf("%s: the declaration fails before the mistake is planted", what)
-		}
-		c.mutate(f, &seg)
-		if len(segmentLaw(f, seg)) == 0 {
-			t.Errorf("%s was not caught", what)
-		}
-	}
-}
-
-// segmentBase is the function a segment restricts, by the path segment
-// `segment` taken out of its name: go/bytes/segment.Count is go/bytes.Count, and
-// a fallible one's raw call #raw:go/os/File/segment:Read is #raw:go/os/File:Read.
-// The host primitive derived from a raw call (#host:…) is checked through it.
-func segmentBase(name string) (string, bool) {
-	if strings.HasPrefix(name, "#host:") {
-		return "", false
-	}
-	for _, sep := range []string{".", ":"} {
-		if i := strings.Index(name, "/segment"+sep); i >= 0 {
-			return name[:i] + sep + name[i+len("/segment"+sep):], true
-		}
-	}
-	return "", false
-}
-
-// segmentLaw is the list of ways seg is not f composed with a restriction.
-func segmentLaw(f, seg emit.Prim) []string {
-	var errs []string
-	ti := -1
-	for i, a := range f.Args {
-		if strings.HasPrefix(a, "array ") || strings.HasPrefix(a, "buffer ") {
-			ti = i
-			break
-		}
-	}
-	k := len(seg.Args) - len(f.Args) // 2 for [lo:hi], 1 for [lo:]
-	if ti < 0 || len(f.Names) != len(f.Args) || (k != 1 && k != 2) {
-		return []string{"its function has no table parameter, or it adds neither lo, hi nor lo"}
-	}
-	want := append(append(append([]string(nil), f.Args[:ti+1]...), []string{"int", "int"}[:k]...), f.Args[ti+1:]...)
-	if fmt.Sprint(seg.Args) != fmt.Sprint(want) || len(seg.Names) != len(want) {
-		return []string{fmt.Sprintf("parameters %q, want %q", seg.Args, want)}
-	}
-	if seg.Result != f.Result || fmt.Sprint(seg.Results) != fmt.Sprint(f.Results) || seg.Pure != f.Pure {
-		errs = append(errs, "its result or purity is not its function's")
-	}
-	slice := []string{"%s[%s:]", "%s[%s:%s]"}[k-1]
-	if seg.Form != replaceNth(f.Form, "%s", slice, ti) {
-		errs = append(errs, fmt.Sprintf("template %q is not %q restricted", seg.Form, f.Form))
-	}
-	b, lo := seg.Names[ti], core.Name(seg.Names[ti+1])
-	length := func(x *core.Term) *core.Term { return core.App(core.Name("len"), x) }
-	minus := func(x, y *core.Term) *core.Term { return core.App(core.Name("-"), x, y) }
-	le := func(x, y *core.Term) *core.Term { return core.App(core.Name("<="), x, y) }
-	var dom []*core.Term
-	var restricted func(*core.Term) *core.Term // what len b is, to the host
-	if k == 2 {
-		hi := core.Name(seg.Names[ti+2])
-		dom = []*core.Term{le(core.Int(0), lo), le(lo, hi), le(hi, length(core.Name(b)))}
-		restricted = func(*core.Term) *core.Term { return minus(hi, lo) }
-	} else {
-		dom = []*core.Term{le(core.Int(0), lo), le(lo, length(core.Name(b)))}
-		restricted = func(x *core.Term) *core.Term { return minus(length(x), lo) }
-	}
-	have := conjuncts(seg.Where)
-	for _, d := range dom {
-		if !have[d.String()] {
-			errs = append(errs, fmt.Sprintf("precondition %v lacks the restriction's domain %v", seg.Where, d))
-		}
-	}
-	if f.Ensures != nil {
-		ren := map[string]*core.Term{}
-		for i, n := range f.Names {
-			j := i
-			if i > ti {
-				j = i + k
-			}
-			ren[n] = core.Name(seg.Names[j])
-		}
-		// The host's view: b's length, and for a writer the length of the buffer it
-		// hands back in b's place, are the restriction's.
-		handed := map[string]bool{}
-		for _, ip := range seg.InPlace {
-			if ip.Arg == ti {
-				handed[fmt.Sprintf("result#%d", ip.Result)] = true
-			}
-		}
-		law := mapTerm(core.Rename2(f.Ensures, ren), func(x *core.Term) *core.Term {
-			if x.Kind == core.KApp && len(x.Kids) == 2 && x.Kids[0].Kind == core.KName && x.Kids[0].Name == "len" &&
-				x.Kids[1].Kind == core.KName && (x.Kids[1].Name == b || handed[x.Kids[1].Name]) {
-				return restricted(x.Kids[1])
-			}
-			return nil
-		})
-		law = mapTerm(law, cancelOnBothSides)
-		have := conjuncts(seg.Ensures)
-		for c := range conjuncts(law) {
-			if !have[c] {
-				errs = append(errs, fmt.Sprintf("law %v lacks %s, its function's restricted", seg.Ensures, c))
-			}
-		}
-	}
-	return errs
 }
 
 // conjuncts flattens a conjunction, (if a b false), into its conjuncts' texts.
@@ -3026,7 +2857,7 @@ func modulePrims(tg *emit.Target, module string) map[string]emit.Prim {
 		if d, ok := emit.DeclaredName(k); ok {
 			k = d
 		}
-		if strings.HasPrefix(k, module+".") {
+		if strings.HasPrefix(k, module+".") && !strings.Contains(k, "#") { // a derived variant is no declaration
 			out[strings.TrimPrefix(k, module+".")] = p
 		}
 	}
@@ -3165,7 +2996,7 @@ func agreeOne(word core.Word, name string, h, g emit.Prim, hres, gres func(strin
 	}
 	for i := range hr {
 		if !sameOrBuffer(hres(hr[i]), gres(gr[i])) && !rangeWithin(word, hres(hr[i]), gres(gr[i])) &&
-			!underlyingResult(word, hostTg, h, hres(hr[i]), gr[i]) {
+			!rangeIs(word, hres(hr[i]), gres(gr[i])) && !underlyingResult(word, hostTg, h, hres(hr[i]), gr[i]) {
 			return fmt.Errorf("%s: result %d is %q by hand, which is not the host's %q or a range inside it",
 				name, i+1, hr[i], gr[i])
 		}
@@ -3286,7 +3117,13 @@ func rangeWithin(word core.Word, hand, host string) bool {
 // the host module's `Word`, `-2^63..2^63-1` on Go, which is Go's `int` exactly;
 // a narrower range at a parameter would be a precondition the host does not
 // state, and stays refused.
+//
+// A TABLE IS ITS ELEMENTS': Go's []int is a table of words, `Array(Word)`.
 func rangeIs(word core.Word, hand, host string) bool {
+	if h, ok := strings.CutPrefix(host, "array "); ok {
+		e := strings.TrimPrefix(strings.TrimPrefix(hand, "array "), "buffer ")
+		return e != hand && (e == h || rangeIs(word, e, h))
+	}
 	return rangeWithin(word, hand, host) && rangeWithin(word, host, hand) ||
 		host == "int" && hand == fmt.Sprintf("int %d %d", word.Lo, word.Hi)
 }
@@ -3314,5 +3151,12 @@ func TestAWordSpelledByItsRangeIsTheHostsType(t *testing.T) {
 	}
 	if rangeIs(w, "int -9223372036854775808 9223372036854775807", "int 0 255") {
 		t.Error("the word is not uint8")
+	}
+	if !rangeIs(w, "array array int -9223372036854775808 9223372036854775807", "array array int") ||
+		!rangeIs(w, "buffer int -9223372036854775808 9223372036854775807", "array int") {
+		t.Error("a table of the word's range should be Go's []int")
+	}
+	if rangeIs(w, "array int 0 9", "array int") || rangeIs(w, "int 0 9", "array int") {
+		t.Error("a table of digits is a precondition, and a digit no table")
 	}
 }

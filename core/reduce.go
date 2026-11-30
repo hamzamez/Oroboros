@@ -1772,6 +1772,9 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 		return nil, nil, err
 	}
 	borrowed() // and the value variants it made
+	// A SEGMENT AT A DEFINITION IS THE DEFINITION RESTRICTED (core/segdef.go), first, since
+	// its body hands the segment on to what a declaration's variant takes.
+	terms = segmentDefs(p, borrows, terms)
 	// A SEGMENT AT A C CALL IS ITS PROJECTIONS (ADR 0132), before the state
 	// translation, so a borrowed buffer's segment is the buffer borrowed.
 	if len(segs) > 0 && !PlantSegmentsLate {
@@ -1780,6 +1783,16 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 		}
 		for i, t := range terms {
 			terms[i] = segmentCalls(t, segs)
+		}
+	}
+	for _, q := range p.Order {
+		if err := lentSegment(p.Defs[q], borrows); err != nil {
+			return nil, nil, fmt.Errorf("%s: %w", q, err)
+		}
+	}
+	for _, t := range terms {
+		if err := lentSegment(t, borrows); err != nil {
+			return nil, nil, err
 		}
 	}
 	// A PURE ARROW'S ARGUMENT IS PURE (ADR 0178), checked before the state
@@ -2553,6 +2566,19 @@ func (e *Env) runsRead(t *Term, depth int, under bool, seen map[string]bool) boo
 				}
 			}
 		default:
+			// A RULE OR A SEGMENT AT A HOST'S ARGUMENT is its extension (ADR 0176) or its
+			// view, read where the call stands
+			if e.Prim[op.Name] && !LanguageSignature[op.Name] && !PlantHostRuleMoved {
+				for _, k := range args {
+					if headIs(k, SegmentName) && len(k.Kids) == 4 && e.outer(k.Kids[1], depth) {
+						return true
+					}
+					if headIs(k, "table") && len(k.Kids) == 3 &&
+						(k.Kids[2].Kind == KFn && e.runsRead(k.Kids[2].Closed(), depth+1, true, seen) || e.outer(k.Kids[2], depth)) {
+						return true
+					}
+				}
+			}
 			if under && e.Observe[op.Name] {
 				for _, k := range args {
 					if e.outer(k, depth) {
@@ -2583,6 +2609,11 @@ func (e *Env) runsRead(t *Term, depth int, under bool, seen map[string]bool) boo
 	}
 	return false
 }
+
+// PlantHostRuleMoved substitutes a host's call of a rule over a buffer past a store: the
+// program is then refused as one that reads a buffer it has handed on
+// (TestASegmentAHostReadsIsItsView).
+var PlantHostRuleMoved bool
 
 // PlantMapLengthMoved substitutes a map's length past an insert: the length it had
 // before two of them is printed as the length after (TestAMapsLengthIsReadWhereItIsWritten).

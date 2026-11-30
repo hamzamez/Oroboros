@@ -190,8 +190,24 @@ func (e *ensurer) call(t *Term) *Sig {
 func (e *ensurer) fact(t *Term, xs []*Term) *Term {
 	sig := e.call(t)
 	at := map[string]*Term{}
+	claim := sig.Claim
 	for i, pm := range sig.Params {
 		a := t.Kids[i+1]
+		// LENT A SEGMENT, what is claimed of the table is claimed of it, and what is handed
+		// back is the segment of the buffer after: x' is b'[lo:hi] (core/segdef.go)
+		if IsBuffer(pm.Type) && isSegmentOfVar(a) && a.Kids[1].Kind == KName && !PlantPrimedIsTheOld {
+			lo, hi, ok := a.Kids[2], a.Kids[3], true
+			if !valueTerm(lo) || !valueTerm(hi) {
+				return nil
+			}
+			at := a.Kids[1]
+			for _, x := range []string{pm.Name, pm.Name + "'"} {
+				if claim, ok = ofSegment(claim, x, at, lo, hi); !ok {
+					return nil
+				}
+			}
+			continue
+		}
 		if mentionsName(sig.Claim, pm.Name) || mentionsDotted(sig.Claim, pm.Name) {
 			if !valueTerm(a) {
 				return nil
@@ -215,7 +231,6 @@ func (e *ensurer) fact(t *Term, xs []*Term) *Term {
 			at[ResultComponent(j)] = x
 		}
 	}
-	claim := sig.Claim
 	// AND ITS RESULTS' SETS, claims as its formula is, decided where it is (ADR 0072)
 	if c := rangeClaim(sig.Result, Name(ResultName)); c != nil && len(xs) == 1 {
 		claim = conj(c, claim)

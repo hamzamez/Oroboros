@@ -37,8 +37,7 @@
 use go
 use go/os as gos
 use go/os/File
-use go/os/File/segment as fseg
-use go/unicode/utf8/segment as u8
+use go/unicode/utf8
 use go/unicode
 use go/io
 use go/errors
@@ -85,7 +84,7 @@ fn wc(names, stdin) {
     {
         // A rune, where 4 bytes remain or the file has ended.
         (how == 0 || how == 1) && k < n && (n - k >= 4 || how == 1) -> {
-            (r, sz) = u8.DecodeRune(b, k, n)
+            (r, sz) = utf8.DecodeRune(b[k:n])
             sp = unicode.IsSpace(r)
             again(i, f, nm, how, k + sz, n,
                   if r == 10 { sat(l, 1) } else { l },
@@ -101,7 +100,7 @@ fn wc(names, stdin) {
             if t > 0 { b[0] := b[k] }
             if t > 1 { b[1] := b[k + 1] }
             if t > 2 { b[2] := b[k + 2] }
-            (got, r) = fseg.Read(f, b, t)
+            (got, r) = File.Read(f, b[t:len(b)])
             // The read's law, got ≤ len b − t, as the window's end: a claim the
             // compiler proves, which the loop's invariant then carries.
             end ∈ 0..size_buf = t + got

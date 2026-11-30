@@ -121,6 +121,34 @@ func (tg *Target) restricted(q Prim, i int) Prim {
 			v.CArgs = append(v.CArgs, d)
 		}
 	}
+	if q.CSym == "" {
+		v.CArgs = nil
+		v.SegAt, v.SegForm = 0, ""
+		if q.SegForm != "" && q.SegAt == i {
+			v.Form = q.SegForm
+		} else {
+			form := strings.TrimPrefix(tg.Segment, segmentOfNarrow)
+			if tg.SegmentRead != "" && !core.IsBuffer(q.Args[i]) {
+				form = tg.SegmentRead
+			}
+			v.Form = restrictForm(q.Form, i, form)
+		}
+		for _, m := range []*map[int][]int{&v.Over, &v.CallsLen} {
+			var out map[int][]int
+			for k, ts := range *m {
+				if out == nil {
+					out = map[int][]int{}
+				}
+				for _, t := range ts {
+					if t >= 0 {
+						t = shift(t)
+					}
+					out[shift(k)] = append(out[shift(k)], t)
+				}
+			}
+			*m = out
+		}
+	}
 	remap := func(xs []int) []int {
 		var out []int
 		for _, x := range xs {
@@ -168,6 +196,11 @@ func (tg *Target) restricted(q Prim, i int) Prim {
 	return v
 }
 
+// PlantSegmentBackByResults finds what a call hands back among its results alone, which a
+// fallible one has not yet: Decode's len(dst') = len(dst) is then of the whole buffer and
+// the segment, and everything follows (TestASegmentAtAHostThatWritesIt).
+var PlantSegmentBackByResults bool
+
 // PlantSegmentBackUnrestricted reads a writer's claims on what it hands back as the
 // whole buffer's: ∀ i : s'(i) = t(i) is then of b' from its start, false where lo is
 // not 0 (TestTwoSegmentsOfOneBuffer).
@@ -178,6 +211,13 @@ var PlantSegmentBackUnrestricted bool
 func handedBack(q Prim, i int) string {
 	if !core.IsBuffer(q.Args[i]) {
 		return ""
+	}
+	// AN IN-PLACE COMPONENT SAYS WHICH IT IS, the results of a fallible call being its
+	// retraction's until it is taken (hostSegmentVariants)
+	for _, ip := range q.InPlace {
+		if ip.Arg == i && !PlantSegmentBackByResults {
+			return core.ResultComponent(ip.Result)
+		}
 	}
 	k := 0
 	for _, a := range q.Args[:i] {
@@ -263,6 +303,146 @@ func together(q Prim, as, of int) Prim {
 	return v
 }
 
+// segmentOfNarrow marks a target's segment as one of the tables its narrow
+// representations hold (JavaScript's typed arrays), `repr segment(narrow)`.
+const segmentOfNarrow = "narrow:"
+
+// restrictForm is a host template over (b, lo, hi) in argument i's place, each hole of b
+// the host's segment of it. Holes filled in order are indexed first (core's
+// positionalHoles): a segment names one end twice on Go.
+func restrictForm(form string, i int, seg string) string {
+	var out strings.Builder
+	next := 0
+	hole := func(k int) {
+		switch {
+		case k == i:
+			h := func(j int) string { return fmt.Sprintf("%%[%d]s", j+1) }
+			out.WriteString(strings.NewReplacer("%", "%%", "${b}", h(i), "${lo}", h(i+1), "${hi}", h(i+2)).Replace(seg))
+		case k > i:
+			fmt.Fprintf(&out, "%%[%d]s", k+3)
+		default:
+			fmt.Fprintf(&out, "%%[%d]s", k+1)
+		}
+	}
+	for p := 0; p < len(form); p++ {
+		switch {
+		case strings.HasPrefix(form[p:], "%%"):
+			out.WriteString("%%")
+			p++
+		case strings.HasPrefix(form[p:], "%s"):
+			hole(next)
+			next++
+			p++
+		case strings.HasPrefix(form[p:], "%["):
+			end := p + strings.Index(form[p:], "]s")
+			var k int
+			fmt.Sscanf(form[p+2:end], "%d", &k)
+			hole(k - 1)
+			p = end + 1
+		default:
+			out.WriteByte(form[p])
+		}
+	}
+	return out.String()
+}
+
+// PlantNoHostSegment derives no call over a segment for a host that is no C function's
+// (TestASegmentAtAHostThatWritesIt).
+var PlantNoHostSegment bool
+
+// hostSegmentVariants derives, for each host declaration that writes a lent buffer in
+// place, its call over a segment of it: by the target's `repr segment` where the host has
+// a value for one, and by the declaration's own `segment` call where it has not.
+func (tg *Target) hostSegmentVariants() {
+	var names []string
+	for n, q := range tg.Prims {
+		if q.CSym == "" && moduleOf(n) != "" && len(tg.segmentsOf(q)) > 0 && !q.Variadic && !strings.Contains(n, "#") {
+			names = append(names, n)
+		}
+	}
+	sort.Strings(names)
+	for _, n := range names {
+		q := tg.Prims[n]
+		for _, i := range tg.segmentsOf(q) {
+			if PlantNoHostSegment || i >= len(q.Names) || q.Names[i] == "" || q.Kept[i] ||
+				!tg.segmentable(q.Args[i]) && !(q.SegForm != "" && q.SegAt == i) {
+				continue
+			}
+			tg.addSegment(n, tg.restricted(q, i), fmt.Sprintf("#seg%d", i), false, i)
+		}
+	}
+}
+
+// lentInPlace are the arguments a host declaration is lent and writes where they are: a
+// result it hands back is storage of the host's own, and no part of a segment's table.
+func lentInPlace(q Prim) []int {
+	if q.Kind == "stmt" {
+		if core.IsBuffer(q.Result) && q.Value < len(q.Args) && core.IsBuffer(q.Args[q.Value]) {
+			return []int{q.Value}
+		}
+		return nil
+	}
+	var out []int
+	for _, ip := range q.InPlace {
+		if ip.Arg < len(q.Args) && core.IsBuffer(q.Args[ip.Arg]) {
+			out = append(out, ip.Arg)
+		}
+	}
+	return out
+}
+
+// segmentsOf are the arguments a declaration may be given a segment of b at: one it
+// writes where it is, and one it reads and is done with when it returns, so that no name
+// is left that could read b after the caller has written it again. A host whose result may
+// be a part of what it read is given a copy of the segment, as a rule's extension is
+// (ADR 0176): its result is read after, whatever is stored meanwhile.
+func (tg *Target) segmentsOf(q Prim) []int {
+	out := lentInPlace(q)
+	if tg.Segment == "" || q.Kind != "expr" && q.Kind != "stmt" || PlantSegmentReadCopied {
+		return out
+	}
+	for i, a := range q.Args {
+		if !strings.HasPrefix(a, "array ") || i >= len(q.Names) {
+			continue
+		}
+		if q.Back[q.Names[i]] || tg.Observer(q) || PlantSegmentReadKept {
+			out = append(out, i)
+		}
+	}
+	return out
+}
+
+// PlantSegmentReadCopied copies a segment a host reads, as before
+// (TestASegmentAHostReadsIsItsView), and PlantSegmentReadKept gives its view to a host
+// whose result may be a part of it: what is stored after is then read of the result.
+var PlantSegmentReadCopied, PlantSegmentReadKept bool
+
+// segmentable is whether the host has a value for a segment of such a buffer.
+func (tg *Target) segmentable(buffer string) bool {
+	if !strings.HasPrefix(tg.Segment, segmentOfNarrow) {
+		return tg.Segment != ""
+	}
+	_, ok := tg.ElemRepr(strings.TrimPrefix(buffer, "buffer "))
+	return ok
+}
+
+// addSegment gives the target a variant and the loader's form for it.
+func (tg *Target) addSegment(n string, v Prim, suffix string, same bool, index ...int) {
+	v.Name = n + suffix
+	tg.SetPrim(v.Name, v)
+	tg.Names = append(tg.Names, v.Name)
+	tg.Segments = append(tg.Segments, SegmentVariant{Prim: n, Index: index, Same: same, Variant: v.Name})
+	kids := []*core.Term{core.Name("segments"), core.Str(v.Name), core.Bool(same)}
+	for _, i := range index {
+		kids = append(kids, core.Int(int64(i)))
+	}
+	if tg.Defs == nil {
+		tg.Defs = map[string][]core.Form{}
+	}
+	mod, local := moduleOf(n), baseOf(n)
+	tg.Defs[mod] = append(tg.Defs[mod], core.Form{Kind: "segments", Name: local, Term: &core.Term{Kind: core.KApp, Kids: kids}})
+}
+
 // segmentVariants derives, for each C declaration, its variants: at one table
 // parameter, at two, and at two of one buffer where one of them is written.
 func (tg *Target) segmentVariants() {
@@ -280,19 +460,7 @@ func (tg *Target) segmentVariants() {
 			continue
 		}
 		add := func(v Prim, suffix string, same bool, index ...int) {
-			v.Name = n + suffix
-			tg.SetPrim(v.Name, v)
-			tg.Names = append(tg.Names, v.Name)
-			tg.Segments = append(tg.Segments, SegmentVariant{Prim: n, Index: index, Same: same, Variant: v.Name})
-			kids := []*core.Term{core.Name("segments"), core.Str(v.Name), core.Bool(same)}
-			for _, i := range index {
-				kids = append(kids, core.Int(int64(i)))
-			}
-			if tg.Defs == nil {
-				tg.Defs = map[string][]core.Form{}
-			}
-			mod, local := moduleOf(n), baseOf(n)
-			tg.Defs[mod] = append(tg.Defs[mod], core.Form{Kind: "segments", Name: local, Term: &core.Term{Kind: core.KApp, Kids: kids}})
+			tg.addSegment(n, v, suffix, same, index...)
 		}
 		// a parameter's own length first: the variant every call took before
 		// there was a second

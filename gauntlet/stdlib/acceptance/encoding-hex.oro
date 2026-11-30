@@ -56,16 +56,16 @@ fn encode(src) {
 fn left(src, enc) {
     {
         (back, e) = hex.DecodeString(hex.EncodeToString(src))
-        fmt.Println(back)
+        fmt.Println(go.bytes(back))
         fmt.Println(ok?(e))
     }
-    fmt.Println({
+    fmt.Println(go.bytes({
             var b := array { 0 : _ ∈ 0..hex.DecodedLen(len(enc))-1 }
             (n, e) = hex.Decode(b, enc)
             fmt.Println(n)
             fmt.Println(ok?(e))
             b
-        })
+        }))
 }
 
 // The input is a valid encoding, mixed case, so the error is absent: ignored,
@@ -73,7 +73,7 @@ fn left(src, enc) {
 fn projection() {
     (x, e) = hex.DecodeString("DEADbeef00FF")
     ignore(e)
-    fmt.Println(x)
+    fmt.Println(go.bytes(x))
     fmt.Println(hex.EncodeToString(x))
 }
 
@@ -91,30 +91,30 @@ fn prefix() {
             b[5] := 122
             b
         }
-        fmt.Println({
+        fmt.Println(go.bytes({
                 var b := array { 0 : _ ∈ 0..2 }
                 (n, e) = hex.Decode(b, bad)
                 fmt.Println(n)
                 print_err(e)
                 b
-            })
+            }))
     }
-    { (x, e) = hex.DecodeString("abcg12"); fmt.Println(x); print_err(e) }
+    { (x, e) = hex.DecodeString("abcg12"); fmt.Println(go.bytes(x)); print_err(e) }
     (x, e) = hex.DecodeString("abc")
-    fmt.Println(x)
+    fmt.Println(go.bytes(x))
     print_err(e)
 }
 
 // One buffer: '>' then H(src) then G(H(src)).
 fn append(src, enc) {
-    fmt.Println({
+    fmt.Println(go.bytes({
             var b := array { 0 : _ ∈ 0..0 }
             b[0] := 62
             hex.AppendEncode(b, src)
             e = hex.AppendDecode(b, enc)
             fmt.Println(ok?(e))
             b
-        })
+        }))
 }
 
 fn streams(src) {
@@ -138,7 +138,7 @@ fn streams(src) {
             case gos.Open(go.text(dir) ++ "/enc") {
                 result.'err(e) -> fmt.Println(e)
                 result.'ok(f) -> {
-                    { (b, e5) = gio.ReadAll(hex.NewDecoder(f)); fmt.Println(b); fmt.Println(ok?(e5)) }
+                    { (b, e5) = gio.ReadAll(hex.NewDecoder(f)); fmt.Println(go.bytes(b)); fmt.Println(ok?(e5)) }
                     ignore(file.Close(f))
                 }
             }

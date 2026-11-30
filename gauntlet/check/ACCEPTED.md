@@ -6068,3 +6068,18 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `examples/native/wndproc-win.oro windows`
 - emitted text changed — `examples/num/ledger.oro windows`
 - emitted text changed — `examples/pe/pe.oro windows`
+
+## 2026-11-30 — on 0cb0bef2, with uncommitted changes
+
+**Reason:** ADR 0190 items 1 and 4: a segment lent to a definition and to a host that writes or reads it (wc's calls derived, a new differential case), a table into a box at a stated type
+
+1007 runs: 688 emitted, 319 refused; 14881 of 14933 integer operations bounded, 2051 of 2363 loops proven. compiler pass, differential pass, tooling pass.
+
+6 change(s):
+
+- emitted text changed — `examples/os/wc-nested.oro go`
+- emitted text changed — `examples/os/wc.oro go`
+- new source — `gauntlet/differential/cases/segment-lent.oro browser`
+- new source — `gauntlet/differential/cases/segment-lent.oro go`
+- new source — `gauntlet/differential/cases/segment-lent.oro java`
+- new source — `gauntlet/differential/cases/segment-lent.oro windows`

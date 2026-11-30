@@ -46,6 +46,7 @@ decl        ::= (backend NAME)                   ; which code generator compiles
               ; (repr map …) is retired: a map is realized by `realize` lines (ADR 0120)
               | (repr shift N)
               | (repr narrow (host "template"))  ; how this host restricts a container
+              | (repr segment (host "template")) ; a host's value for b[lo:hi] (theories.md §5.10)
               | (repr TYPE (niche (host expr "template")))  ; TYPE is 1 + E: its absent point (errors.md §4.1)
               | (fact NAME ((a (array A))) (<= (len a) N))
               | (implements T I…)

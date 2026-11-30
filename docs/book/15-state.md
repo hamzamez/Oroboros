@@ -1033,6 +1033,87 @@ sorted
 sorted
 ```
 
+### A part of a buffer, lent
+
+Chapter 14's `t[lo:hi]` is the part of a table from `lo` up to `hi`. A part of a buffer can be lent as a buffer can, and
+then what the function stores, it stores in that part:
+
+<!-- file docs/book/code/state/rotate.oro -->
+```go
+use io
+
+fn reverse(b ∈ Array(0..99) linear) {
+    loop i = 0 {
+        i < len(b) / 2 -> {
+            j = len(b) - 1 - i
+            x = b[i]
+            b[i] := b[j]
+            b[j] := x
+            again(i + 1)
+        }
+        else -> ()
+    }
+}
+
+fn rotate(b ∈ Array(0..99) linear, k ∈ 0..len(b)) {
+    reverse(b[0:k])
+    reverse(b[k:])
+    reverse(b)
+}
+
+export fn main() {
+    var b := array { 1, 2, 3, 4, 5, 6, 7 }
+    rotate(b, 2)
+    loop i = 0 {
+        i >= len(b) -> ()
+        else -> { io.print(decimal(b[i])); again(i + 1) }
+    }
+    io.print_line("")
+}
+```
+
+<!-- run go docs/book/code/state/rotate.oro -->
+```
+3456712
+```
+
+<!-- run windows docs/book/code/state/rotate.oro -->
+```
+3456712
+```
+
+`rotate` moves the first `k` values to the end. Inside `reverse(b[0:k])` the table is the part: its length is `k`, and
+`b[0]` is the caller's `b[0]`. In `reverse(b[k:])` the length is `len(b) - k`, and `reverse`'s `b[0]` is the caller's
+`b[k]`. Nothing is copied and nothing is allocated: where a machine has addresses, a part is an address and a length.
+
+Follow 1 2 3 4 5 6 7 with `k` = 2. Reversing the first two gives 2 1 3 4 5 6 7, reversing the rest 2 1 7 6 5 4 3, and
+reversing it all 3 4 5 6 7 1 2. Why it always works is one line of algebra. Write x for the first part and y for the
+rest, and x̄ for x reversed. Reversing a concatenation reverses the two and exchanges them, so the reverse of x̄ȳ is yx.
+
+What the function says of its buffer it is owed of the part:
+
+<!-- file docs/book/code/state/no-part.oro -->
+```go
+fn first_two(b ∈ Array(0..99) linear) where len(b) >= 2 {
+    b[0] := 1
+    b[1] := 2
+}
+
+export fn f(k ∈ 0..4) (Int) {
+    var b := array { 0 : _ ∈ 0..3 }
+    first_two(b[k:])
+    b[0]
+}
+```
+
+<!-- gen go docs/book/code/state/no-part.oro -->
+```
+gen: state-f: first_two requires (0 <= k && k <= len(b) && len(b) <= len(b)) && len(b) - k >= 2 at a call, which does not follow
+```
+
+**Some history.** Ken Thompson's text editor moved lines this way in 1971, and he said the trick was folklore then. Jon
+Bentley's *Programming Pearls* (1986) tells it, with the other ways people rotate a table and where each goes wrong.
+
 ### A cell lent: `inout`
 
 A buffer is lent with `linear`. A cell is lent with `inout`: the function may read it and write

@@ -35,11 +35,11 @@ is dispatched on: the token classes, and **comments**, which are gap rather than
 ([comments.md](comments.md), [ADR 0024](../decisions/0024-comments-are-erased.md), j.md §1.2). It is
 tested by `core/comment_test.go` and the J reader's tests.
 
-**Result: 211 words of the core**, and j.md §1.4's keywords.
+**Result: 212 words of the core**, and j.md §1.4's keywords.
 
 | status | count |
 |---|---:|
-| `specified` — a spec states it | 173 |
+| `specified` — a spec states it | 174 |
 | `recorded` — only research, a result document or code comments | 24 |
 | `reserved` — refused, and specified as owed | 3 |
 | `refused` — an old spelling, refused naming the new one | 11 |
@@ -280,6 +280,7 @@ What a declaration's `host KIND …` or a `structural NAME KIND` may say.
 | `limbs` | specified | [target-files.md](target-files.md) |
 | `shift` | specified — `(repr shift N)` | [theories.md](theories.md) |
 | `narrow` | specified — `(repr narrow (host …))` | [theories.md](theories.md) |
+| `segment` | specified — `(repr segment (host "…"))`, a host's value for b[lo:hi], the same storage, with holes `${b}`, `${lo}` and `${hi}`, and `(repr (segment narrow) (host "…"))`, of the tables a narrow representation holds alone, `(repr (segment read) (host "…"))`, as it is written for a host that only reads it; in a host body, `segment "…"`, the declaration's call over a segment of the one parameter whose ends it names, `${b.lo}` and `${b.hi}` | [theories.md](theories.md) §5.10, [ADR 0190](../decisions/0190-a-value-reaches-a-host-by-a-stated-representation.md) |
 | `read`, `write` | specified — `repr LO..HI host "T" read "…" write "…"`, a host type's second reading (ADR 0083) | [integers.md](integers.md) §0b |
 | `pair` | specified — `repr 0..2^64-1 pair`, the unsigned word as two 32-bit digits of a narrower word (ADR 0083, `ir/pairs.go`) | [integers.md](integers.md) §0b |
 | `wrap` | specified — `(repr wrap W)`, the width a target's operators wrap at (ADR 0082) | [integers.md](integers.md) §0b |

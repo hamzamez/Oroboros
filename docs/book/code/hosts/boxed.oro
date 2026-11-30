@@ -1,0 +1,23 @@
+use go
+use go/encoding/json
+use io
+use result
+
+fn text(r) {
+    case r {
+        result.'ok(b) -> go.text(go.string_of_bytes(b))
+        result.'err(e) -> "not encoded"
+    }
+}
+
+export fn main() {
+    t = array { 97, 98, 99 }
+    io.print_line(text(json.Marshal(go.ints(t))))
+    io.print_line(text(json.Marshal(go.bytes(array { 97, 98, 99 }))))
+    var n := 0
+    r = json.Unmarshal(utf8_encode("42"), n)
+    case r {
+        result.'ok(u) -> io.print_int(n)
+        result.'err(e) -> io.print_int(0)
+    }
+}

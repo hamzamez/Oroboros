@@ -189,6 +189,13 @@ func projectTail(tg *Target, t *core.Term, j, m int) (*core.Term, bool) {
 // made of are walked, as every walker of one must (CLAUDE.md): `again`, `if`,
 // `let`, and a host call's continuation.
 func projectExits(tg *Target, t *core.Term, j, m int) (*core.Term, bool) {
+	if markOnChain(t) && !PlantMarkEndsChain {
+		inner, ok := projectExits(tg, t.Kids[3], j, m)
+		if !ok {
+			return nil, false
+		}
+		return withKid(t, 3, inner), true
+	}
 	if t.Kind == core.KApp && len(t.Kids) > 0 && t.Kids[0].Kind == core.KName {
 		if t.Kids[0].Name == "again" {
 			return t, true
@@ -318,10 +325,23 @@ func jumpsOut(tg *Target, t *core.Term) bool {
 	return false
 }
 
+// PlantMarkEndsChain reads an obligation's mark on a clause chain as an exit: a tuple
+// pattern over a loop whose body owes one is refused (TestASegmentIsLentToADefinition).
+var PlantMarkEndsChain bool
+
+// markOnChain is whether t is an obligation on a clause chain: the mark is the chain it
+// is on, which every walker of one reads.
+func markOnChain(t *core.Term) bool {
+	return t.Kind == core.KApp && len(t.Kids) == 4 && t.Kids[0].Kind == core.KName && t.Kids[0].Name == core.RequireWhereName
+}
+
 // eraseExits replaces every exit of a loop body with one marker: the body's
 // back-edge skeleton (content.go, bodyKey). The four forms of a clause chain are
 // walked; a leaf that is not an `again` is an exit.
 func eraseExits(tg *Target, t *core.Term) *core.Term {
+	if markOnChain(t) && !PlantMarkEndsChain {
+		return withKid(t, 3, eraseExits(tg, t.Kids[3]))
+	}
 	if t.Kind == core.KApp && len(t.Kids) > 0 && t.Kids[0].Kind == core.KName {
 		if t.Kids[0].Name == "again" {
 			return t

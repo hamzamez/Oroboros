@@ -368,6 +368,7 @@ func DischargeRequires(set *RequireSet, tgt *Target, what string, sig *core.Sig,
 // showDef is the subject of a failed obligation as J writes it: a definition's
 // name by σ_J, or a label already written (a residual range's, requireRange).
 func showDef(s string) string {
+	s, _, _ = strings.Cut(s, "#seg") // a call over a segment is a call of what it restricts
 	if strings.ContainsAny(s, " ,") {
 		return s
 	}

@@ -4,7 +4,8 @@ Date: 2026-10-24
 Status: Accepted (hamza, 2026-10-24: "go ahead with item 3, always mathematical and algebraic", the 10-21
 plan's item 3; this is the declaration model `examples/os/wc.oro` needed). Extends
 [ADR 0069](0069-an-observer-at-a-host-parameter.md) item 3, which defined a segment for an observer whose
-table is its first parameter.
+table is its first parameter. **Its declarations are derived** since 2026-11-30
+(ADR 0190 item 1, [segdef](../../gauntlet/results/segdef-2026-11-30.md)): the companion modules written by hand are gone.
 
 ## Context
 

@@ -28,14 +28,14 @@ fn put(o, v) {
 
 fn orders(o) {
     b = put(o, 1234605616436508552)
-    fmt.Println(bo.String(o), b, bo.Uint64(o, b), bo.Uint32(o, b), bo.Uint16(o, b))
+    fmt.Println(bo.String(o), go.bytes(b), bo.Uint64(o, b), bo.Uint32(o, b), bo.Uint16(o, b))
     c = { var t := array { 0 : _ ∈ 0..3 }; bo.PutUint32(o, t, 4294967295); t }
     d = { var t := array { 0 : _ ∈ 0..1 }; bo.PutUint16(o, t, 258); t }
-    fmt.Println(c, bo.Uint32(o, c), d, bo.Uint16(o, d))
+    fmt.Println(go.bytes(c), bo.Uint32(o, c), go.bytes(d), bo.Uint16(o, d))
     m = put(o, 18446744073709551615)
     fmt.Println(bo.Uint64(o, m))
     a = { var t := array { 9 }; abo.AppendUint16(o, t, 258); abo.AppendUint32(o, t, 16909060); abo.AppendUint64(o, t, 1); t }
-    fmt.Println(len(a), a, abo.String(o))
+    fmt.Println(len(a), go.bytes(a), abo.String(o))
 }
 
 export fn main() {

@@ -74,53 +74,53 @@ module go/regexp {
         fn MatchString(self ∈ Regexp, s ∈ bytestring) (Bool) pure { host expr "${self}.MatchString(${s})" import "regexp" }
         fn Match(self ∈ Regexp, b ∈ Array(0..255)) (Bool) pure { host expr "${self}.Match(${b})" import "regexp" }
         fn MatchReader(self ∈ Regexp, r ∈ `go/io`.RuneReader) (Bool) { host expr "${self}.MatchReader(${r})" import "regexp" }
-        fn FindReaderIndex(self ∈ Regexp, r ∈ `go/io`.RuneReader) (m ∈ Array(Int)) ensure m ↦ _ {
+        fn FindReaderIndex(self ∈ Regexp, r ∈ `go/io`.RuneReader) (m ∈ Array(Word)) ensure m ↦ _ {
             host expr "${self}.FindReaderIndex(${r})" import "regexp"
         }
-        fn FindReaderSubmatchIndex(self ∈ Regexp, r ∈ `go/io`.RuneReader) (m ∈ Array(Int)) ensure m ↦ _ {
+        fn FindReaderSubmatchIndex(self ∈ Regexp, r ∈ `go/io`.RuneReader) (m ∈ Array(Word)) ensure m ↦ _ {
             host expr "${self}.FindReaderSubmatchIndex(${r})" import "regexp"
         }
 
         fn FindString(self ∈ Regexp, s ∈ bytestring) (bytestring) pure { host expr "${self}.FindString(${s})" import "regexp" }
-        fn FindStringIndex(self ∈ Regexp, s ∈ bytestring) (Array(Int)) pure {
+        fn FindStringIndex(self ∈ Regexp, s ∈ bytestring) (Array(Word)) pure {
             host expr "${self}.FindStringIndex(${s})" import "regexp"
         }
         fn FindStringSubmatch(self ∈ Regexp, s ∈ bytestring) (Array(bytestring)) pure {
             host expr "${self}.FindStringSubmatch(${s})" import "regexp"
         }
-        fn FindStringSubmatchIndex(self ∈ Regexp, s ∈ bytestring) (Array(Int)) pure {
+        fn FindStringSubmatchIndex(self ∈ Regexp, s ∈ bytestring) (Array(Word)) pure {
             host expr "${self}.FindStringSubmatchIndex(${s})" import "regexp"
         }
         fn FindAllString(self ∈ Regexp, s ∈ bytestring, n ∈ Word) (Array(bytestring)) pure {
             host expr "${self}.FindAllString(${s}, ${n})" import "regexp"
         }
-        fn FindAllStringIndex(self ∈ Regexp, s ∈ bytestring, n ∈ Word) (Array(Array(Int))) pure {
+        fn FindAllStringIndex(self ∈ Regexp, s ∈ bytestring, n ∈ Word) (Array(Array(Word))) pure {
             host expr "${self}.FindAllStringIndex(${s}, ${n})" import "regexp"
         }
         fn FindAllStringSubmatch(self ∈ Regexp, s ∈ bytestring, n ∈ Word) (Array(Array(bytestring))) pure {
             host expr "${self}.FindAllStringSubmatch(${s}, ${n})" import "regexp"
         }
-        fn FindAllStringSubmatchIndex(self ∈ Regexp, s ∈ bytestring, n ∈ Word) (Array(Array(Int))) pure {
+        fn FindAllStringSubmatchIndex(self ∈ Regexp, s ∈ bytestring, n ∈ Word) (Array(Array(Word))) pure {
             host expr "${self}.FindAllStringSubmatchIndex(${s}, ${n})" import "regexp"
         }
         fn Find(self ∈ Regexp, b ∈ Array(0..255)) (Array(0..255)) pure { host expr "${self}.Find(${b})" import "regexp" }
-        fn FindIndex(self ∈ Regexp, b ∈ Array(0..255)) (Array(Int)) pure { host expr "${self}.FindIndex(${b})" import "regexp" }
+        fn FindIndex(self ∈ Regexp, b ∈ Array(0..255)) (Array(Word)) pure { host expr "${self}.FindIndex(${b})" import "regexp" }
         fn FindSubmatch(self ∈ Regexp, b ∈ Array(0..255)) (Array(Array(0..255))) pure {
             host expr "${self}.FindSubmatch(${b})" import "regexp"
         }
-        fn FindSubmatchIndex(self ∈ Regexp, b ∈ Array(0..255)) (Array(Int)) pure {
+        fn FindSubmatchIndex(self ∈ Regexp, b ∈ Array(0..255)) (Array(Word)) pure {
             host expr "${self}.FindSubmatchIndex(${b})" import "regexp"
         }
         fn FindAll(self ∈ Regexp, b ∈ Array(0..255), n ∈ Word) (Array(Array(0..255))) pure {
             host expr "${self}.FindAll(${b}, ${n})" import "regexp"
         }
-        fn FindAllIndex(self ∈ Regexp, b ∈ Array(0..255), n ∈ Word) (Array(Array(Int))) pure {
+        fn FindAllIndex(self ∈ Regexp, b ∈ Array(0..255), n ∈ Word) (Array(Array(Word))) pure {
             host expr "${self}.FindAllIndex(${b}, ${n})" import "regexp"
         }
         fn FindAllSubmatch(self ∈ Regexp, b ∈ Array(0..255), n ∈ Word) (Array(Array(Array(0..255)))) pure {
             host expr "${self}.FindAllSubmatch(${b}, ${n})" import "regexp"
         }
-        fn FindAllSubmatchIndex(self ∈ Regexp, b ∈ Array(0..255), n ∈ Word) (Array(Array(Int))) pure {
+        fn FindAllSubmatchIndex(self ∈ Regexp, b ∈ Array(0..255), n ∈ Word) (Array(Array(Word))) pure {
             host expr "${self}.FindAllSubmatchIndex(${b}, ${n})" import "regexp"
         }
 

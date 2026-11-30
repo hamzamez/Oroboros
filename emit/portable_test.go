@@ -90,6 +90,9 @@ func TestTheUnprefixedModulesShareOneInterface(t *testing.T) {
 		for _, n := range targets[1:] {
 			got := sigsOf(loaded[n], mod)
 			for name, want := range ref {
+				if strings.Contains(name, "#") {
+					continue
+				}
 				have, ok := got[name]
 				if !ok && n == "browser" {
 					continue
@@ -109,6 +112,9 @@ func TestTheUnprefixedModulesShareOneInterface(t *testing.T) {
 			// interface, because a program written against the richer one would
 			// look portable and not be.
 			for name := range got {
+				if strings.Contains(name, "#") {
+					continue // derived of a name they share, where the host can spell it
+				}
 				if _, ok := ref[name]; !ok {
 					t.Errorf("%s declares %s.%s and go does not", n, mod, name)
 				}

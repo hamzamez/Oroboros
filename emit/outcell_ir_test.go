@@ -133,10 +133,10 @@ export fn f(s ∈ go.bytestring) (-2^63..2^63-1) {
     ignore(e)
     v + 1
 }`
-	// refused as an operation or, its result claimed in the word, as the claim
-	// whose interval is ⊤: either way for v's unbounded fact
+	// refused as an operation or, its result claimed in the word, as the claim: v is any
+	// word, so v + 1 may be one past it
 	if err := entryLegal(t, src); err == nil || !strings.Contains(err.Error(), "cannot be proven") &&
-		!strings.Contains(err.Error(), "its result is [-inf, +inf]") {
+		!strings.Contains(err.Error(), "its result is [-9223372036854775807, 9223372036854775808]") {
 		t.Errorf("(+ v 1) on a scanned v was accepted: %v", err)
 	}
 	// the control: a guard bounds it

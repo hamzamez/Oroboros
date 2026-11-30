@@ -106,6 +106,9 @@ type Sig struct {
 	// representation declaration and the interval domain cannot bound the value
 	// at all. Stated returns Ensures without it.
 	ResultRange *Term
+	// Derived is a restricted definition's header (core/segdef.go): it states premises,
+	// owed at its calls, and nothing of its own to decide, its claims being its original's.
+	Derived bool
 }
 
 // Stated is the postcondition the author wrote, without the conjunct the

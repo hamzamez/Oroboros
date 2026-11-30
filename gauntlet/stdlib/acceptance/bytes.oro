@@ -58,7 +58,7 @@ export fn main() {
     fmt.Println(str.TrimLeftFunc("12ab34", fn(r) { r < 58 }), str.TrimRightFunc("12ab34", fn(r) { r < 58 }), len(str.FieldsFunc("a1b22c", fn(r) { r >= 48 && r <= 57 })))
     fmt.Println(bytes.Compare(b("a"), b("b")), bytes.Compare(b("b"), b("a")), bytes.Compare(b("ab"), b("ab")), bytes.EqualFold(b("Kelvin"), b("\u{212A}elvin")))
     fmt.Println(text(bytes.Repeat(b("ab"), 3)), text(bytes.Replace(b("aaaa"), b("a"), b("b"), 2)), text(bytes.ReplaceAll(b("aaaa"), b("a"), b("bc"))))
-    fmt.Println(bytes.Runes(b("aé😀")), text(bytes.ToValidUTF8(array { 97, 255, 254, 98 }, b("?"))), len(bytes.Clone(b("xyz"))))
+    fmt.Println(go.runes(bytes.Runes(b("aé😀"))), text(bytes.ToValidUTF8(array { 97, 255, 254, 98 }, b("?"))), len(bytes.Clone(b("xyz"))))
     q = bytes.NewBufferString("first,")
     ignore(buf.WriteString(q, "second,"))
     ignore(buf.Write(q, b("third")))

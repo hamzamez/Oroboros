@@ -199,6 +199,35 @@ module go {
     // ---- Go's `any`, the empty interface ∃X. X (go.oro, and its
     // `(implements any go.Value)`): a box, and a type, as ours is not.
     set Value = host "any"
+    // A TABLE ENTERS A BOX AT A STATED TYPE (ADR 0190 item 4): which of Go's integer slices
+    // a table is held in is the compiler's, and a box shows it (%T, json.Marshal's "YWJj" of
+    // a []byte). Each is the identity on the table and fixes its type.
+    set Ints = host "[]int"
+    set Bytes = host "[]byte"
+    set IntSlices = host "[][]int"
+    set Runes = host "[]rune"
+    set Uint16s = host "[]uint16"
+    // AND AN INTEGER AT ONE OF GO'S OTHER INTEGER TYPES: as it is, it enters as `int`, the
+    // word, which encoding/binary has no size for.
+    set Int16 = host "int16"
+    set Int32 = host "int32"
+    set Int64 = host "int64"
+    set Uint8 = host "uint8"
+    set Uint16 = host "uint16"
+    set Uint32 = host "uint32"
+    set Uint64 = host "uint64"
+    fn as_int16(n ∈ int16) (Int16) pure { host expr "int16(${n})" }
+    fn as_int32(n ∈ int32) (Int32) pure { host expr "int32(${n})" }
+    fn as_int64(n ∈ int64) (Int64) pure { host expr "int64(${n})" }
+    fn as_uint8(n ∈ uint8) (Uint8) pure { host expr "uint8(${n})" }
+    fn as_uint16(n ∈ uint16) (Uint16) pure { host expr "uint16(${n})" }
+    fn as_uint32(n ∈ uint32) (Uint32) pure { host expr "uint32(${n})" }
+    fn as_uint64(n ∈ uint64) (Uint64) pure { host expr "uint64(${n})" }
+    fn ints(t ∈ Array(Word)) (Ints) pure { host expr "${t}" }
+    fn bytes(t ∈ Array(0..255)) (Bytes) pure { host expr "${t}" }
+    fn int_slices(t ∈ Array(Array(Word))) (IntSlices) pure { host expr "${t}" }
+    fn runes(t ∈ Array(int32)) (Runes) pure { host expr "${t}" }
+    fn uint16s(t ∈ Array(0..65535)) (Uint16s) pure { host expr "${t}" }
     // B* ≅ Array(0..255), the two conversions inverse, and on Σ* ⊂ B* the
     // language's own isomorphism (ADR 0190 item 3, emit/hostlaw.go)
     fn string_of_bytes(b ∈ Array(0..255)) (s ∈ bytestring) pure ensure bytes_of_string(s) == b { host expr "string(${b})" }

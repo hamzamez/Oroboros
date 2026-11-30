@@ -4,7 +4,7 @@ package emit
 
 import "oroboros/core"
 
-// 183 planted faults, registered so that a memo can key on the active ones.
+// 189 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("emit", map[string]any{
 		"PlantASCIINotInV":                 &PlantASCIINotInV,
@@ -88,6 +88,7 @@ func init() {
 		"PlantMapProductsUnflattened":      &PlantMapProductsUnflattened,
 		"PlantMapReadNoContinuation":       &PlantMapReadNoContinuation,
 		"PlantMapValuesUnowed":             &PlantMapValuesUnowed,
+		"PlantMarkEndsChain":               &PlantMarkEndsChain,
 		"PlantMarkNoLength":                &PlantMarkNoLength,
 		"PlantMarkOpaqueToLinearity":       &PlantMarkOpaqueToLinearity,
 		"PlantMultiCallbackUnchecked":      &PlantMultiCallbackUnchecked,
@@ -101,6 +102,7 @@ func init() {
 		"PlantNoAddBack":                   &PlantNoAddBack,
 		"PlantNoCStringVariant":            &PlantNoCStringVariant,
 		"PlantNoDiffBound":                 &PlantNoDiffBound,
+		"PlantNoHostSegment":               &PlantNoHostSegment,
 		"PlantNoLenBound":                  &PlantNoLenBound,
 		"PlantNoLendVariant":               &PlantNoLendVariant,
 		"PlantNoLiteralProduct":            &PlantNoLiteralProduct,
@@ -146,7 +148,10 @@ func init() {
 		"PlantRuntimeDLLUnlinked":          &PlantRuntimeDLLUnlinked,
 		"PlantRuntimeUnlinked":             &PlantRuntimeUnlinked,
 		"PlantSecondComponentForgotten":    &PlantSecondComponentForgotten,
+		"PlantSegmentBackByResults":        &PlantSegmentBackByResults,
 		"PlantSegmentBackUnrestricted":     &PlantSegmentBackUnrestricted,
+		"PlantSegmentReadCopied":           &PlantSegmentReadCopied,
+		"PlantSegmentReadKept":             &PlantSegmentReadKept,
 		"PlantSegmentReadsUnshifted":       &PlantSegmentReadsUnshifted,
 		"PlantSegmentsOverlap":             &PlantSegmentsOverlap,
 		"PlantSkolemShared":                &PlantSkolemShared,
@@ -162,6 +167,7 @@ func init() {
 		"PlantStructEnsureUnread":          &PlantStructEnsureUnread,
 		"PlantSymbolArgsImpure":            &PlantSymbolArgsImpure,
 		"PlantSymbolLetsUnread":            &PlantSymbolLetsUnread,
+		"PlantTableEntersBox":              &PlantTableEntersBox,
 		"PlantTableFieldLengthLost":        &PlantTableFieldLengthLost,
 		"PlantTableInvariant":              &PlantTableInvariant,
 		"PlantTableSetNarrowed":            &PlantTableSetNarrowed,

@@ -42,6 +42,10 @@ repr 0..65535 host "Uint16Array"
 repr -32768..32767 host "Int16Array"
 repr 0..2^32-1 host "Uint32Array"
 repr -2^31..2^31-1 host "Int32Array"
+
+// A SEGMENT IS A VIEW of the same storage (ADR 0190 item 1), and a typed array alone has
+// one: an Array's `slice` is a copy.
+repr segment(narrow) host "${b}.subarray(${lo}, ${hi})"
 set F64 = host "number"
 set Bool = host "boolean"
 set String = host "string"

@@ -22,8 +22,10 @@
 //   - Uvarint's count is a THREE-WAY SUM ENCODED IN A SIGN: n > 0 bytes read,
 //     n = 0 the buffer ended first, n < 0 an overflow after −n bytes. Its honest
 //     type is a variant; declared here as the integer range it is, [−11, 10].
-//   - The reflective half (Read, Write, Size, Append, Encode, Decode) takes
-//     `any` and encodes a Go value by its layout: reflection, not declared.
+//   - Append, Encode and Decode of the reflective half. Read, Write and Size take a
+//     Go value and read its TYPE, so one enters at a stated one (ADR 0190 item 4):
+//     an integer by `go.as_int32` and its kin, a table by `go.bytes`. An `int` has no
+//     size, and Write answers the error Go does.
 //
 // THE BYTE ORDERS (golib-2026-11-28). A byte order is a pair of mutually inverse
 // bijections between the k-byte words B^k and [0, 2^(8k)), k ∈ {2, 4, 8}:
@@ -98,6 +100,17 @@ module go/encoding/binary {
     fn BigEndian() (Order) pure { host expr "binary.BigEndian" import "encoding/binary" }
     fn LittleEndian() (Order) pure { host expr "binary.LittleEndian" import "encoding/binary" }
     fn NativeEndian() (Order) pure { host expr "binary.NativeEndian" import "encoding/binary" }
+
+    // "Write writes the binary representation of data into w." "Read reads structured binary data
+    // from r into data." "Size returns how many bytes Write would generate to encode the value v,
+    // which must be a fixed-size value or a slice of fixed-size values […] returns -1."
+    fn Write(w ∈ `go/io`.Writer, order ∈ ByteOrder, data ∈ go.Value) (result.result((), error)) {
+        host expr "binary.Write(${w}, ${order}, ${data})" import "encoding/binary"
+    }
+    fn Read(r ∈ `go/io`.Reader, order ∈ ByteOrder, data ∈ go.Value inout) (result.result((), error)) {
+        host expr "binary.Read(${r}, ${order}, ${data})" import "encoding/binary"
+    }
+    fn Size(v ∈ go.Value) (-1..2^63-1) pure { host expr "binary.Size(${v})" import "encoding/binary" }
 
     module ByteOrder {
         fn Uint16(self ∈ ByteOrder, b ∈ Array(0..255)) (0..65535) pure where len(b) >= 2 {

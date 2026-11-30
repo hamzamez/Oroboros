@@ -2,7 +2,7 @@
 
 package core
 
-// 158 planted faults, registered so that a memo can key on the active ones.
+// 163 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	RegisterPlants("core", map[string]any{
 		"PlantAliasRaw":                   &PlantAliasRaw,
@@ -75,6 +75,7 @@ func init() {
 		"PlantFunctionStatement":          &PlantFunctionStatement,
 		"PlantHigherNotExpanded":          &PlantHigherNotExpanded,
 		"PlantHoistedRangeByLogic":        &PlantHoistedRangeByLogic,
+		"PlantHostRuleMoved":              &PlantHostRuleMoved,
 		"PlantImportsUnshared":            &PlantImportsUnshared,
 		"PlantInStructLengthUnclaimed":    &PlantInStructLengthUnclaimed,
 		"PlantInStructOptionRaw":          &PlantInStructOptionRaw,
@@ -94,6 +95,7 @@ func init() {
 		"PlantLeafSetNoPremise":           &PlantLeafSetNoPremise,
 		"PlantLentAscribedWhole":          &PlantLentAscribedWhole,
 		"PlantLentBesideRecord":           &PlantLentBesideRecord,
+		"PlantLentSegmentUnnamed":         &PlantLentSegmentUnnamed,
 		"PlantLentTakesValue":             &PlantLentTakesValue,
 		"PlantLetLambdaCellUnchecked":     &PlantLetLambdaCellUnchecked,
 		"PlantLetTupleWhole":              &PlantLetTupleWhole,
@@ -133,6 +135,9 @@ func init() {
 		"PlantResultEndsDropped":          &PlantResultEndsDropped,
 		"PlantResultTagsUnclaimed":        &PlantResultTagsUnclaimed,
 		"PlantRuleDiagonalUnfused":        &PlantRuleDiagonalUnfused,
+		"PlantSegmentDefUnowed":           &PlantSegmentDefUnowed,
+		"PlantSegmentDefUnrestricted":     &PlantSegmentDefUnrestricted,
+		"PlantSegmentStoreAtStart":        &PlantSegmentStoreAtStart,
 		"PlantSegmentsLate":               &PlantSegmentsLate,
 		"PlantSelfSetAccepted":            &PlantSelfSetAccepted,
 		"PlantSetFnUnfolded":              &PlantSetFnUnfolded,

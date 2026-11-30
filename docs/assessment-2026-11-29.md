@@ -151,7 +151,7 @@ program needs, a linear extension of what is stated over what.
 | 10 | ~~ADR 0190 items 1~~ ([segdef](../gauntlet/results/segdef-2026-11-30.md)) ~~and 4~~ ([boxes](../gauntlet/results/boxes-2026-11-30.md)): the segment's call, `any` at a stated type | `os.ReadAt` into a part; `json.Marshal` |
 | 11 | ~~ADR 0195, then T3's cells~~ done ([argerror](../gauntlet/results/argerror-2026-11-30.md)) | a message without its place |
 | 12 | ~~the words that go (ADR 0191 item 6)~~ done ([words](../gauntlet/results/words-2026-11-30.md)): `nonempty`; `comma_ok`, `inout` and `linear` stay, by derivation | none |
-| 13 | the run table; numerals in a base; further packages | none |
+| 13 | the run table; ~~numerals in a base~~ ([numbase](../gauntlet/results/numbase-2026-11-30.md)); further packages | none |
 | Q | T4, item 8's timings, Q1–Q9 | a quiet machine |
 
 **What this assessment adds to it**, for hamza to take or leave:

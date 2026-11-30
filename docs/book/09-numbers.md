@@ -490,6 +490,57 @@ is still missing, and nothing in the program says where.
 
 ---
 
+### A number has no base
+
+A clay tablet of about 1800 BC, YBC 7289 in Yale's collection, has a square drawn on it, and along the square's diagonal the
+digits 1, 24, 51, 10. Babylonian scribes counted in sixties, so those are 1 + 24/60 + 51/3600 + 10/216000. It is √2, the
+square's diagonal over its side, to six decimals.
+
+The language's numerals are in base ten, like everyone's. A numeral in another base is a *value*, which the library makes:
+
+<!-- file docs/book/code/numbers/tablet.oro -->
+```go
+use io
+use num
+
+export fn main() {
+    root = num.base(60, array { 1, 24, 51, 10 }, 3)
+    io.print_line(num.decimal(root, 9))
+    io.print_line(num.sexagesimal(root, 3))
+    io.print_line(num.sexagesimal(30 * root, 2))
+    io.print_line(num.decimal(num.base(2, array { 1, 0, 1, 1 }, 2), 2))
+}
+```
+
+<!-- run go docs/book/code/numbers/tablet.oro -->
+```
+1.414212963
+1;24,51,10
+42;25,35
+2.75
+```
+
+`num.base(60, array { 1, 24, 51, 10 }, 3)` is the number, the last three digits after the point. It is exactly 305470 ÷ 216000, not
+something near it, and that is all that is kept: the number does not remember that it was written in sixties. **A number has
+no base. A numeral has.** `num.sexagesimal` writes it in sixties again, with a comma between digits and a semicolon for the
+point, as these tablets are printed today (the scribes wrote no point at all, and knew from the problem where it was). The
+third line is 30 times the first: the side on the tablet is 30, and its scribe wrote 42, 25, 35 as well. The last is the binary
+numeral 10.11.
+
+A digit must be below its base, and that is a claim:
+
+<!-- file docs/book/code/numbers/no-digit.oro -->
+```go
+use num
+
+export fn x() { num.decimal(num.base(10, array { 1, 12 }, 0), 0) }
+```
+
+<!-- gen go docs/book/code/numbers/no-digit.oro -->
+```
+gen: numbers-x: num.base requires ∀ i ∈ 0..1 : `array`(1, 12)(i) < 10 at a call, which does not follow
+```
+
 ## 9.5 Rounding: a grid and a direction
 
 A rounding needs two things said.

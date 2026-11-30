@@ -4,7 +4,8 @@
 // run(n) = [a == b] + 2·[a == c] + 4·[a == d], a and b the cubes of 9·10¹² + n + k, c differing in its last
 // entry, d three words.
 //
-// skip: windows because "WIDER than the word of target windows"
+// skip: windows because "does not verify"
+// inputs: 0 1 2 7 100
 // expect: 1 1 1 1 1
 fn cube(n ∈ Int) (Int) { n * n * n }
 

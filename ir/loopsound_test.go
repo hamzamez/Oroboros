@@ -94,6 +94,26 @@ loop x = n + %d, acc = 0, k = 0 {
 }`,
 			1+r.Intn(40), 2+r.Intn(3), r.Intn(5)-2)
 	},
+	// A product along a loop (ADR 0179), its factor a parameter that may start at 0, and Horner's recurrence.
+	func(r *rand.Rand) string {
+		return fmt.Sprintf(`{
+loop i = %d, p = %d {
+    i >= n + %d -> p
+    else -> again(i + 1, p * i + %d)
+}
+}`,
+			r.Intn(3), r.Intn(6), r.Intn(4), r.Intn(3)*r.Intn(2))
+	},
+	func(r *rand.Rand) string {
+		return fmt.Sprintf(`{
+loop i = 0, p = %d {
+    i >= n + %d -> p
+    i %% 3 == %d -> again(i + 1, p)
+    else -> again(i + 1, %d + p * (i %% %d))
+}
+}`,
+			r.Intn(6), r.Intn(6), r.Intn(3), r.Intn(4), 1+r.Intn(4))
+	},
 	// Theorem 3: increments into a buffer, read from another cell, with a
 	// fresh store on one arm.
 	func(r *rand.Rand) string {

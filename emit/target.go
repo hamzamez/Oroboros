@@ -2347,8 +2347,17 @@ func (tg *Target) Library() core.TargetDefs { return tg.Defs }
 
 // Provides says the target declares q, or defines it (core/unprovided.go).
 func (tg *Target) Provides(q string) bool {
-	_, ok := tg.Prims[q]
-	return ok || tg.IsDefinition(q)
+	if _, ok := tg.Prims[q]; ok || tg.IsDefinition(q) {
+		return true
+	}
+	// a member it has not, or a set, of a module it has: another refusal's
+	mod := q[:strings.LastIndex(q, ".")+1]
+	for n := range tg.Prims {
+		if mod != "" && strings.HasPrefix(n, mod) {
+			return true
+		}
+	}
+	return false
 }
 
 // PlantRealizationCaptures makes no name a target's realization, as before ADR

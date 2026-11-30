@@ -6121,3 +6121,51 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/table/magic.oro go`
 - emitted text changed — `examples/table/pascal.oro go`
 - emitted text changed — `examples/table/shoelace.oro go`
+
+## 2026-11-30 — on b9907be5, with uncommitted changes
+
+**Reason:** words, zequal, ignored, readnamed, doubleint, unprovided, prodbound, numbase: nonempty's case as an equation; refusals of a host a target lacks said first; three new programs; counts
+
+1019 runs: 696 emitted, 323 refused; 15205 of 15257 integer operations bounded, 2113 of 2425 loops proven. compiler pass, differential pass, tooling pass.
+
+39 change(s):
+
+- compiler output changed — `examples/browser/counter.oro go`
+- compiler output changed — `examples/browser/counter.oro java`
+- compiler output changed — `examples/browser/counter.oro windows`
+- compiler output changed — `examples/callbacks/dyck.oro go`
+- compiler output changed — `examples/callbacks/dyck.oro java`
+- compiler output changed — `examples/callbacks/dyck.oro windows`
+- compiler output changed — `examples/callbacks/kadane.oro browser`
+- compiler output changed — `examples/callbacks/kadane.oro go`
+- compiler output changed — `examples/callbacks/kadane.oro windows`
+- compiler output changed — `examples/callbacks/once.oro browser`
+- compiler output changed — `examples/callbacks/once.oro go`
+- compiler output changed — `examples/callbacks/once.oro java`
+- compiler output changed — `examples/callbacks/prefix.oro browser`
+- compiler output changed — `examples/callbacks/prefix.oro java`
+- compiler output changed — `examples/callbacks/prefix.oro windows`
+- compiler output changed — `examples/callbacks/visitor.oro browser`
+- compiler output changed — `examples/callbacks/visitor.oro go`
+- compiler output changed — `examples/callbacks/visitor.oro java`
+- compiler output changed — `examples/num/ledger.oro windows`
+- new source — `examples/num/ybc7289.oro browser`
+- new source — `examples/num/ybc7289.oro go`
+- new source — `examples/num/ybc7289.oro java`
+- new source — `examples/num/ybc7289.oro windows`
+- compiler output changed — `examples/os/tree.oro browser`
+- compiler output changed — `examples/os/tree.oro java`
+- compiler output changed — `examples/os/tree.oro windows`
+- new source — `gauntlet/differential/cases/lent-cell.oro browser`
+- new source — `gauntlet/differential/cases/lent-cell.oro go`
+- new source — `gauntlet/differential/cases/lent-cell.oro java`
+- new source — `gauntlet/differential/cases/lent-cell.oro windows`
+- emitted text changed — `gauntlet/differential/cases/nonempty.oro browser`
+- emitted text changed — `gauntlet/differential/cases/nonempty.oro go`
+- emitted text changed — `gauntlet/differential/cases/nonempty.oro java`
+- emitted text changed — `gauntlet/differential/cases/nonempty.oro windows`
+- compiler output changed — `gauntlet/differential/cases/nonempty.oro windows`
+- new source — `gauntlet/differential/cases/table-eq.oro browser`
+- new source — `gauntlet/differential/cases/table-eq.oro go`
+- new source — `gauntlet/differential/cases/table-eq.oro java`
+- new source — `gauntlet/differential/cases/table-eq.oro windows`

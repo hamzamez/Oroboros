@@ -37,14 +37,14 @@ func TestAHostStringIsATableOfBytes(t *testing.T) {
 		}
 	}
 	refused := []struct{ name, src, says string }{
-		{"a byte twice", lit(strings.Replace(ok, "./", "..", 1)), "(0) == bytes_of_string(encoder)(1)), which is false"},
-		{"a byte twice, far apart", lit(strings.Replace(ok, "9", "/", 1)), "(1) == bytes_of_string(encoder)(63)), which is false"},
-		{"the padding", lit(strings.Replace(ok, "9", "=", 1)), "(63) == 61), which is false"},
+		{"a byte twice", lit(strings.Replace(ok, "./", "..", 1)), "(0) != bytes_of_string(encoder)(1), which is false"},
+		{"a byte twice, far apart", lit(strings.Replace(ok, "9", "/", 1)), "(1) != bytes_of_string(encoder)(63), which is false"},
+		{"the padding", lit(strings.Replace(ok, "9", "=", 1)), "(63) != 61, which is false"},
 		{"one short", lit(ok[:63]), "len(bytes_of_string(encoder)) == 64, which is false"},
 		{"64 scalars, 65 bytes", lit(strings.Replace(ok, "9", "é", 1)), "len(bytes_of_string(encoder)) == 64, which is false"},
 		{"64 bytes, past ASCII", lit(strings.Replace(ok, "89", "é", 1)), "(62) < 128, which is false"},
-		{"a rule that repeats", prog(strings.Replace(rule, "E", "64 + k % 60", 1), "go.string_of_bytes(a)"), "(0) == bytes_of_string(encoder)(60)), which is false"},
-		{"a rule over '='", prog(strings.Replace(rule, "E", "60 + k", 1), "go.string_of_bytes(a)"), "(1) == 61), which is false"},
+		{"a rule that repeats", prog(strings.Replace(rule, "E", "64 + k % 60", 1), "go.string_of_bytes(a)"), "(0) != bytes_of_string(encoder)(60), which is false"},
+		{"a rule over '='", prog(strings.Replace(rule, "E", "60 + k", 1), "go.string_of_bytes(a)"), "(1) != 61, which is false"},
 		{"a string nothing is known of", prog("", "fmt.Sprint(1)"), "does not follow"},
 	}
 	for _, c := range refused {

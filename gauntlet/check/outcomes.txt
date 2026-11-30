@@ -137,13 +137,16 @@
    note: gen-run: 151 operation(s) or conversion(s) in the unsigned word
    note: gen-run: 159 of 159 integer operations bounded; 18 of 23 loop(s) proven terminating
 == examples/browser/counter.oro go refused
-   gen: examples/browser/counter.oro: main: a function that mentions a cell (n): fn(e) { { (#cr, #cv0) = down(n); n := #cv0; #cr }; show(n) } may run any number of times, or later, so the cell's order would not be the program's. A cell may be read and written in the scope, a case arm, a loop and a host call's continuation; a λ at a callback's field may capture one it passes to a step's cell parameter (ADR 0133), a λ at a host's callback parameter may write one where the host promises the order of its calls (ADR 0143), and a λ given to a definition of the program's may write one (ADR 0144) (spec/local.md §3)
+   gen: examples/browser/counter.oro: in show: `browser/document`.getElementById is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use browser/document` matched no file on the search path and this target provides no module browser/document either, so every name from it is unbound. Check the path.
 == examples/browser/counter.oro browser emitted 16be8882e87a0dc5d02884a36514c452a0f808b8c3dd4e3a0115db1eab592477
    note: gen-main: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/browser/counter.oro java refused
-   gen: examples/browser/counter.oro: main: a function that mentions a cell (n): fn(e) { { (#cr, #cv0) = down(n); n := #cv0; #cr }; show(n) } may run any number of times, or later, so the cell's order would not be the program's. A cell may be read and written in the scope, a case arm, a loop and a host call's continuation; a λ at a callback's field may capture one it passes to a step's cell parameter (ADR 0133), a λ at a host's callback parameter may write one where the host promises the order of its calls (ADR 0143), and a λ given to a definition of the program's may write one (ADR 0144) (spec/local.md §3)
+   gen: examples/browser/counter.oro: in show: `browser/document`.getElementById is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use browser/document` matched no file on the search path and this target provides no module browser/document either, so every name from it is unbound. Check the path.
 == examples/browser/counter.oro windows refused
-   gen: examples/browser/counter.oro: main: a function that mentions a cell (n): fn(e) { { (#cr, #cv0) = down(n); n := #cv0; #cr }; show(n) } may run any number of times, or later, so the cell's order would not be the program's. A cell may be read and written in the scope, a case arm, a loop and a host call's continuation; a λ at a callback's field may capture one it passes to a step's cell parameter (ADR 0133), a λ at a host's callback parameter may write one where the host promises the order of its calls (ADR 0143), and a λ given to a definition of the program's may write one (ADR 0144) (spec/local.md §3)
+   gen: examples/browser/counter.oro: in show: `browser/document`.getElementById is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use browser/document` matched no file on the search path and this target provides no module browser/document either, so every name from it is unbound. Check the path.
 == examples/callbacks/allwindows.oro go refused
    gen: examples/callbacks/allwindows.oro: in main: `windows/winuser`.EnumWindows is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
@@ -184,13 +187,16 @@
    note: every definition inlined: kept, histogram: a table takes the declared element 0..140737488355319, but its elements are only known to lie in [0, 140737488355320]: the declaration's premise is an obligation, and nothing discharges it (literal-elements.md, refinements.md §3a)
    note: gen-main: 51 of 51 integer operations bounded; 20 of 20 loop(s) proven terminating
 == examples/callbacks/dyck.oro go refused
-   gen: examples/callbacks/dyck.oro: by-host: a function that mentions a cell (d, low): fn(x) { if -1000 < d && d < 1000 { d := if x == 1 { d + 1 } else { d - 1 } } else { () }; if d < low { low := d } else { () } } may run any number of times, or later, so the cell's order would not be the program's. A cell may be read and written in the scope, a case arm, a loop and a host call's continuation; a λ at a callback's field may capture one it passes to a step's cell parameter (ADR 0133), a λ at a host's callback parameter may write one where the host promises the order of its calls (ADR 0143), and a λ given to a definition of the program's may write one (ADR 0144) (spec/local.md §3)
+   gen: examples/callbacks/dyck.oro: in by_host: `js/Array`.forEach is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use js/Array` matched no file on the search path and this target provides no module js/Array either, so every name from it is unbound. Check the path.
 == examples/callbacks/dyck.oro browser emitted 4162af78c044da8b16a5667437bc67e218f9d2f933f6ba11408ee65aa5f1f92b
    note: gen-main: 11 of 11 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/callbacks/dyck.oro java refused
-   gen: examples/callbacks/dyck.oro: by-host: a function that mentions a cell (d, low): fn(x) { if -1000 < d && d < 1000 { d := if x == 1 { d + 1 } else { d - 1 } } else { () }; if d < low { low := d } else { () } } may run any number of times, or later, so the cell's order would not be the program's. A cell may be read and written in the scope, a case arm, a loop and a host call's continuation; a λ at a callback's field may capture one it passes to a step's cell parameter (ADR 0133), a λ at a host's callback parameter may write one where the host promises the order of its calls (ADR 0143), and a λ given to a definition of the program's may write one (ADR 0144) (spec/local.md §3)
+   gen: examples/callbacks/dyck.oro: in by_host: `js/Array`.forEach is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use js/Array` matched no file on the search path and this target provides no module js/Array either, so every name from it is unbound. Check the path.
 == examples/callbacks/dyck.oro windows refused
-   gen: examples/callbacks/dyck.oro: by-host: a function that mentions a cell (d, low): fn(x) { if -1000 < d && d < 1000 { d := if x == 1 { d + 1 } else { d - 1 } } else { () }; if d < low { low := d } else { () } } may run any number of times, or later, so the cell's order would not be the program's. A cell may be read and written in the scope, a case arm, a loop and a host call's continuation; a λ at a callback's field may capture one it passes to a step's cell parameter (ADR 0133), a λ at a host's callback parameter may write one where the host promises the order of its calls (ADR 0143), and a λ given to a definition of the program's may write one (ADR 0144) (spec/local.md §3)
+   gen: examples/callbacks/dyck.oro: in by_host: `js/Array`.forEach is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use js/Array` matched no file on the search path and this target provides no module js/Array either, so every name from it is unbound. Check the path.
 == examples/callbacks/horner.oro go emitted cd5a15c6f2ee9b9c8eb538f8b428260bdda74fc3ac9b7b6a6e632f7721c66777
    note: gen-main: 17 of 17 integer operations bounded; 5 of 5 loop(s) proven terminating
 == examples/callbacks/horner.oro browser emitted 79953fdf981c50323c1dc48fb9509bd4c3ac54c7d94a799e07366b6f1f56162c
@@ -206,19 +212,25 @@
    note: powers (kept): 7 of 7 integer operations bounded; 2 of 2 loop(s) proven terminating
    note: horner (kept): 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/callbacks/kadane.oro go refused
-   gen: examples/callbacks/kadane.oro: by-host: a function that mentions a cell (c, m): fn(x) { if -1000000 < x && x < 1000000 && -1000000000 < c && c < 1000000000 { c := if c + x > 0 { c + x } else { 0 } } else { () }; if c > m { m := c } else { () } } may run any number of times, or later, so the cell's order would not be the program's. A cell may be read and written in the scope, a case arm, a loop and a host call's continuation; a λ at a callback's field may capture one it passes to a step's cell parameter (ADR 0133), a λ at a host's callback parameter may write one where the host promises the order of its calls (ADR 0143), and a λ given to a definition of the program's may write one (ADR 0144) (spec/local.md §3)
+   gen: examples/callbacks/kadane.oro: in by_host: `java/Arrays`.forEachOrdered is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use java/Arrays` matched no file on the search path and this target provides no module java/Arrays either, so every name from it is unbound. Check the path.
 == examples/callbacks/kadane.oro browser refused
-   gen: examples/callbacks/kadane.oro: by-host: a function that mentions a cell (c, m): fn(x) { if -1000000 < x && x < 1000000 && -1000000000 < c && c < 1000000000 { c := if c + x > 0 { c + x } else { 0 } } else { () }; if c > m { m := c } else { () } } may run any number of times, or later, so the cell's order would not be the program's. A cell may be read and written in the scope, a case arm, a loop and a host call's continuation; a λ at a callback's field may capture one it passes to a step's cell parameter (ADR 0133), a λ at a host's callback parameter may write one where the host promises the order of its calls (ADR 0143), and a λ given to a definition of the program's may write one (ADR 0144) (spec/local.md §3)
+   gen: examples/callbacks/kadane.oro: in by_host: `java/Arrays`.forEachOrdered is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use java/Arrays` matched no file on the search path and this target provides no module java/Arrays either, so every name from it is unbound. Check the path.
 == examples/callbacks/kadane.oro java emitted bd5421d76a8691fcc1b6d86c8903968a8e7176064cea2deb4a8bdaf4ae8f4873
    note: gen-main: 15 of 15 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/callbacks/kadane.oro windows refused
-   gen: examples/callbacks/kadane.oro: by-host: a function that mentions a cell (c, m): fn(x) { if -1000000 < x && x < 1000000 && -1000000000 < c && c < 1000000000 { c := if c + x > 0 { c + x } else { 0 } } else { () }; if c > m { m := c } else { () } } may run any number of times, or later, so the cell's order would not be the program's. A cell may be read and written in the scope, a case arm, a loop and a host call's continuation; a λ at a callback's field may capture one it passes to a step's cell parameter (ADR 0133), a λ at a host's callback parameter may write one where the host promises the order of its calls (ADR 0143), and a λ given to a definition of the program's may write one (ADR 0144) (spec/local.md §3)
+   gen: examples/callbacks/kadane.oro: in by_host: `java/Arrays`.forEachOrdered is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use java/Arrays` matched no file on the search path and this target provides no module java/Arrays either, so every name from it is unbound. Check the path.
 == examples/callbacks/once.oro go refused
-   gen: examples/callbacks/once.oro: twice: a function that mentions a cell (n, b): fn(o, c) { if n < 100 { n := n + 1 } else { () }; ok } may run any number of times, or later, so the cell's order would not be the program's. A cell may be read and written in the scope, a case arm, a loop and a host call's continuation; a λ at a callback's field may capture one it passes to a step's cell parameter (ADR 0133), a λ at a host's callback parameter may write one where the host promises the order of its calls (ADR 0143), and a λ given to a definition of the program's may write one (ADR 0144) (spec/local.md §3)
+   gen: examples/callbacks/once.oro: in twice: `windows/synchapi`.INIT_ONCE is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/synchapi` matched no file on the search path and this target provides no module windows/synchapi either, so every name from it is unbound. Check the path.
 == examples/callbacks/once.oro browser refused
-   gen: examples/callbacks/once.oro: twice: a function that mentions a cell (n, b): fn(o, c) { if n < 100 { n := n + 1 } else { () }; ok } may run any number of times, or later, so the cell's order would not be the program's. A cell may be read and written in the scope, a case arm, a loop and a host call's continuation; a λ at a callback's field may capture one it passes to a step's cell parameter (ADR 0133), a λ at a host's callback parameter may write one where the host promises the order of its calls (ADR 0143), and a λ given to a definition of the program's may write one (ADR 0144) (spec/local.md §3)
+   gen: examples/callbacks/once.oro: in twice: `windows/synchapi`.INIT_ONCE is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/synchapi` matched no file on the search path and this target provides no module windows/synchapi either, so every name from it is unbound. Check the path.
 == examples/callbacks/once.oro java refused
-   gen: examples/callbacks/once.oro: twice: a function that mentions a cell (n, b): fn(o, c) { if n < 100 { n := n + 1 } else { () }; ok } may run any number of times, or later, so the cell's order would not be the program's. A cell may be read and written in the scope, a case arm, a loop and a host call's continuation; a λ at a callback's field may capture one it passes to a step's cell parameter (ADR 0133), a λ at a host's callback parameter may write one where the host promises the order of its calls (ADR 0143), and a λ given to a definition of the program's may write one (ADR 0144) (spec/local.md §3)
+   gen: examples/callbacks/once.oro: in twice: `windows/synchapi`.INIT_ONCE is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/synchapi` matched no file on the search path and this target provides no module windows/synchapi either, so every name from it is unbound. Check the path.
 == examples/callbacks/once.oro windows emitted 52abd5a3879ce78afbafcdb425662ee1d2e42cfd38fbe4f9c9141bc70f344d72
    note: twice is inlined: twice: a result held as a numeral: its result's elements are [0, 0], not inside 0..18446744073709551615, which its callers would read
    note: gen-main: 4 of 4 integer operations bounded; 0 of 0 loop(s) proven terminating
@@ -229,11 +241,14 @@
 == examples/callbacks/prefix.oro go emitted 9e2b03bc0ca955ab96b7316760c55cc4cadca423a38e8384a4549f07d62cba1f
    note: gen-main: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/callbacks/prefix.oro browser refused
-   gen: examples/callbacks/prefix.oro: main: a function that mentions a cell (k): fn(x, y) { io.print_int(x); io.print_int(y); if k < 1000000 { k := k + 1 } else { () }; x == y } may run any number of times, or later, so the cell's order would not be the program's. A cell may be read and written in the scope, a case arm, a loop and a host call's continuation; a λ at a callback's field may capture one it passes to a step's cell parameter (ADR 0133), a λ at a host's callback parameter may write one where the host promises the order of its calls (ADR 0143), and a λ given to a definition of the program's may write one (ADR 0144) (spec/local.md §3)
+   gen: examples/callbacks/prefix.oro: in main: `go/slices`.EqualFunc is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/slices` matched no file on the search path and this target provides no module go/slices either, so every name from it is unbound. Check the path.
 == examples/callbacks/prefix.oro java refused
-   gen: examples/callbacks/prefix.oro: main: a function that mentions a cell (k): fn(x, y) { io.print_int(x); io.print_int(y); if k < 1000000 { k := k + 1 } else { () }; x == y } may run any number of times, or later, so the cell's order would not be the program's. A cell may be read and written in the scope, a case arm, a loop and a host call's continuation; a λ at a callback's field may capture one it passes to a step's cell parameter (ADR 0133), a λ at a host's callback parameter may write one where the host promises the order of its calls (ADR 0143), and a λ given to a definition of the program's may write one (ADR 0144) (spec/local.md §3)
+   gen: examples/callbacks/prefix.oro: in main: `go/slices`.EqualFunc is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/slices` matched no file on the search path and this target provides no module go/slices either, so every name from it is unbound. Check the path.
 == examples/callbacks/prefix.oro windows refused
-   gen: examples/callbacks/prefix.oro: main: a function that mentions a cell (k): fn(x, y) { io.print_int(x); io.print_int(y); if k < 1000000 { k := k + 1 } else { () }; x == y } may run any number of times, or later, so the cell's order would not be the program's. A cell may be read and written in the scope, a case arm, a loop and a host call's continuation; a λ at a callback's field may capture one it passes to a step's cell parameter (ADR 0133), a λ at a host's callback parameter may write one where the host promises the order of its calls (ADR 0143), and a λ given to a definition of the program's may write one (ADR 0144) (spec/local.md §3)
+   gen: examples/callbacks/prefix.oro: in main: `go/slices`.EqualFunc is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/slices` matched no file on the search path and this target provides no module go/slices either, so every name from it is unbound. Check the path.
 == examples/callbacks/quantifiers.oro go refused
    gen: examples/callbacks/quantifiers.oro: in main: `js/Array`.findIndex is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js/Array` matched no file on the search path and this target provides no module js/Array either, so every name from it is unbound. Check the path.
@@ -257,11 +272,14 @@
    gen: examples/callbacks/semilattice.oro: in main: `java/Arrays`.anyMatch is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java/Arrays` matched no file on the search path and this target provides no module java/Arrays either, so every name from it is unbound. Check the path.
 == examples/callbacks/visitor.oro go refused
-   gen: examples/callbacks/visitor.oro: main: a function that mentions a cell (all, seen, hidden, #vkept, k, met): fn(h) { v = if `windows/winuser`.IsWindowVisible(h) == 0 { 0 } else { 1 }; if k < few && met < few { kept := store(kept, k, v); k := k + 1; met := met + v } else { () }; if k < few { 1 } else { 0 } } may run any number of times, or later, so the cell's order would not be the program's. A cell may be read and written in the scope, a case arm, a loop and a host call's continuation; a λ at a callback's field may capture one it passes to a step's cell parameter (ADR 0133), a λ at a host's callback parameter may write one where the host promises the order of its calls (ADR 0143), and a λ given to a definition of the program's may write one (ADR 0144) (spec/local.md §3)
+   gen: examples/callbacks/visitor.oro: in main: `windows/winuser`.EnumWindows is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/callbacks/visitor.oro browser refused
-   gen: examples/callbacks/visitor.oro: main: a function that mentions a cell (all, seen, hidden, #vkept, k, met): fn(h) { v = if `windows/winuser`.IsWindowVisible(h) == 0 { 0 } else { 1 }; if k < few && met < few { kept := store(kept, k, v); k := k + 1; met := met + v } else { () }; if k < few { 1 } else { 0 } } may run any number of times, or later, so the cell's order would not be the program's. A cell may be read and written in the scope, a case arm, a loop and a host call's continuation; a λ at a callback's field may capture one it passes to a step's cell parameter (ADR 0133), a λ at a host's callback parameter may write one where the host promises the order of its calls (ADR 0143), and a λ given to a definition of the program's may write one (ADR 0144) (spec/local.md §3)
+   gen: examples/callbacks/visitor.oro: in main: `windows/winuser`.EnumWindows is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/callbacks/visitor.oro java refused
-   gen: examples/callbacks/visitor.oro: main: a function that mentions a cell (all, seen, hidden, #vkept, k, met): fn(h) { v = if `windows/winuser`.IsWindowVisible(h) == 0 { 0 } else { 1 }; if k < few && met < few { kept := store(kept, k, v); k := k + 1; met := met + v } else { () }; if k < few { 1 } else { 0 } } may run any number of times, or later, so the cell's order would not be the program's. A cell may be read and written in the scope, a case arm, a loop and a host call's continuation; a λ at a callback's field may capture one it passes to a step's cell parameter (ADR 0133), a λ at a host's callback parameter may write one where the host promises the order of its calls (ADR 0143), and a λ given to a definition of the program's may write one (ADR 0144) (spec/local.md §3)
+   gen: examples/callbacks/visitor.oro: in main: `windows/winuser`.EnumWindows is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/callbacks/visitor.oro windows emitted 4891115727d88ce2ba8efe8cc8bc9643346420139a3f6bb7ecc87c6e64c0cdab
    note: gen-main: 8 of 8 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: 3 definition(s) kept as functions, 0 inlined by their contracts
@@ -1289,11 +1307,30 @@
    note: os/host.repair (kept): 35 of 35 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: os/host.readfile (kept): 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
-   note: os/host.Args (kept): 39 of 39 integer operations bounded; 5 of 5 loop(s) proven terminating
    note: num.digits (kept): 3 of 3 integer operations bounded; 2 of 2 loop(s) proven terminating
+   note: os/host.Args (kept): 39 of 39 integer operations bounded; 5 of 5 loop(s) proven terminating
    note: win/print.print-str (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/num/ledger.oro node emitted d80274a621556969798bba69358e20bc062df79d67ca2ea06055e4a4b9bea08a
    note: gen-main: 268 of 268 integer operations bounded; 7 of 7 loop(s) proven terminating
+== examples/num/ybc7289.oro go emitted e0678a38fbfc7a325f2be7f9e6f3b8994b7a4d6cfc86bc2b542ac095246db3fa
+   note: gen-main: 84 of 84 integer operations bounded; 17 of 17 loop(s) proven terminating
+== examples/num/ybc7289.oro browser emitted b8cabc32bbef168551712010218824a626437757ac93c89eb7783433fc432efc
+   note: gen-main: 3 operation(s) past every word and the double word, held exactly: sub in round("int", #1.0 * 1000000000, "nearest"); (2 - root * root) * 46656000000; sub in round("int", (2 - #3.0 * #3.0) * 46656000000,...
+   note: gen-main: 1 operation(s) of the unsigned word that its pair does not compute, held exactly: root * 1000000000
+   note: gen-main: 27 operation(s) in arbitrary precision
+   note: gen-main: 64 of 64 integer operations bounded; 17 of 17 loop(s) proven terminating
+== examples/num/ybc7289.oro java emitted 4ea4cd56e5587dfb8f422ed3070ef94409453c49ed89b2e6d2e73adfbf89ae7d
+   note: gen-main: 84 of 84 integer operations bounded; 17 of 17 loop(s) proven terminating
+== examples/num/ybc7289.oro windows emitted dff10bea3ff71b747a51b71c80979cbdda511bd05b74dbf780db3ed5a65eeeb1
+   note: num.sexagesimal is inlined: num.sexagesimal: num.sixties's parameter n, declared in 0..2^63-1, requires a <= 9223372036854775807 at a call, which does not follow
+   note: num.decimal is inlined: num.decimal: num.digits's parameter n, declared in 0..2^63-1, requires a / p <= 9223372036854775807 at a call, which does not follow
+   note: num.base is inlined: num.base: num.base: a result of sort N names no grid, so no numerator a caller reads holds it: declare it in D(k, lo..hi) or fixed(d, lo..hi) (ADR 0188, numbers.md §2)
+   note: gen-main: 46 of 46 integer operations bounded; 3 of 3 loop(s) proven terminating
+   note: 4 definition(s) kept as functions, 3 inlined by their contracts
+   note: num.digits (kept): 3 of 3 integer operations bounded; 2 of 2 loop(s) proven terminating
+   note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: num.sixties (kept): 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: win/print.print-str (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/os/du.oro go emitted 80877d4d1aae758f8df4b718dd063985deca223fc4eb671f7fc02d35ab91ecc3
    note: gen-main: 19 of 19 integer operations bounded; 1 of 2 loop(s) proven terminating
 == examples/os/du.oro browser refused
@@ -1319,11 +1356,14 @@
 == examples/os/tree.oro go emitted 198e14d0af413d964de161ca291e7d5e3b05aeedea870838fadec102b85c5706
    note: gen-main: 8 of 8 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/os/tree.oro browser refused
-   gen: examples/os/tree.oro: totals: a function that mentions a cell (bytes, files, dirs, bad): fn(p, d, err) { (#t-1, #p-1) = err; if #t-1 == `some#tag` { ignore(#p-1); bad := sat(bad, 1); none } else { (#t, #p) = d; case { #t == `none#tag` -> none; `go/io/fs/DirEntry`.IsDir(#p) -> if `go/strings`.Compare(`go/io/fs/DirEntry`.Name(#p), skip) == 0 { some(`go/io/fs`.SkipDir()) } else { dirs := sat(dirs, 1); none }; else -> { (b, f) = size(#p); bytes := sat(bytes, b); files := sat(files, f); none } } } } may run any number of times, or later, so the cell's order would not be the program's. A cell may be read and written in the scope, a case arm, a loop and a host call's continuation; a λ at a callback's field may capture one it passes to a step's cell parameter (ADR 0133), a λ at a host's callback parameter may write one where the host promises the order of its calls (ADR 0143), and a λ given to a definition of the program's may write one (ADR 0144) (spec/local.md §3)
+   gen: examples/os/tree.oro: in totals: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
 == examples/os/tree.oro java refused
-   gen: examples/os/tree.oro: totals: a function that mentions a cell (bytes, files, dirs, bad): fn(p, d, err) { (#t-1, #p-1) = err; if #t-1 == `some#tag` { ignore(#p-1); bad := sat(bad, 1); none } else { (#t, #p) = d; case { #t == `none#tag` -> none; `go/io/fs/DirEntry`.IsDir(#p) -> if `go/strings`.Compare(`go/io/fs/DirEntry`.Name(#p), skip) == 0 { some(`go/io/fs`.SkipDir()) } else { dirs := sat(dirs, 1); none }; else -> { (b, f) = size(#p); bytes := sat(bytes, b); files := sat(files, f); none } } } } may run any number of times, or later, so the cell's order would not be the program's. A cell may be read and written in the scope, a case arm, a loop and a host call's continuation; a λ at a callback's field may capture one it passes to a step's cell parameter (ADR 0133), a λ at a host's callback parameter may write one where the host promises the order of its calls (ADR 0143), and a λ given to a definition of the program's may write one (ADR 0144) (spec/local.md §3)
+   gen: examples/os/tree.oro: in totals: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
 == examples/os/tree.oro windows refused
-   gen: examples/os/tree.oro: totals: a function that mentions a cell (bytes, files, dirs, bad): fn(p, d, err) { (#t-1, #p-1) = err; if #t-1 == `some#tag` { ignore(#p-1); bad := sat(bad, 1); none } else { (#t, #p) = d; case { #t == `none#tag` -> none; `go/io/fs/DirEntry`.IsDir(#p) -> if `go/strings`.Compare(`go/io/fs/DirEntry`.Name(#p), skip) == 0 { some(`go/io/fs`.SkipDir()) } else { dirs := sat(dirs, 1); none }; else -> { (b, f) = size(#p); bytes := sat(bytes, b); files := sat(files, f); none } } } } may run any number of times, or later, so the cell's order would not be the program's. A cell may be read and written in the scope, a case arm, a loop and a host call's continuation; a λ at a callback's field may capture one it passes to a step's cell parameter (ADR 0133), a λ at a host's callback parameter may write one where the host promises the order of its calls (ADR 0143), and a λ given to a definition of the program's may write one (ADR 0144) (spec/local.md §3)
+   gen: examples/os/tree.oro: in totals: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
 == examples/os/wc-nested.oro go emitted df8958cf9335d57ec49bcd821b4811642951208cc8dcdf37c143da4d54584a46
    note: gen-main: 41 of 41 integer operations bounded; 2 of 4 loop(s) proven terminating
 == examples/os/wc-nested.oro browser refused
@@ -1889,6 +1929,17 @@
 == gauntlet/differential/cases/len-bounded.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/len-bounded.oro java emitted 0bbaf25db544b99a42378c4b68796585de5a4f42e59064c58ed5b9a5774766ad
 == gauntlet/differential/cases/len-bounded.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
+== gauntlet/differential/cases/lent-cell.oro go emitted 1d0d0ff2f7ba4ae15e984c29a27742fdd4b457abb42197b6a03f16fd69f6f2ad
+   note: gen-run: 10 of 10 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: gen-run: 1 division(s) became a shift or a mask
+== gauntlet/differential/cases/lent-cell.oro browser emitted 78dea9ba797d93d9afbbece4d2cc76b7be36b6ac638dbb94a7e80fccf28ffcae
+   note: gen-run: 10 of 10 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: gen-run: 1 division(s) became a shift or a mask
+== gauntlet/differential/cases/lent-cell.oro java emitted 793d672359418270ab9f80734250631e2a2d253385827604c1a85e78c1a8b009
+   note: gen-run: 10 of 10 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: gen-run: 1 division(s) became a shift or a mask
+== gauntlet/differential/cases/lent-cell.oro windows emitted 3544bb089cb3f76fa76e02f26d9694a88e93e1703295cf43779eca739633037a
+   note: gen-run: 10 of 10 integer operations bounded; 2 of 2 loop(s) proven terminating
 == gauntlet/differential/cases/lexorder.oro go emitted 80b70ad92035e720ec4889ee6592cf6dd41feae96153bfb724f9eec4c92af4f5
    note: gen-run: 20 of 20 integer operations bounded; 3 of 3 loop(s) proven terminating
    note: gen-run: 3 division(s) became a shift or a mask
@@ -1981,14 +2032,14 @@
 == gauntlet/differential/cases/negative-zero.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/negative-zero.oro java emitted 1c0f5a6826861b5554a4bdcf3ec0d016284874720d61da9b3fa5694da256ab6d
 == gauntlet/differential/cases/negative-zero.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== gauntlet/differential/cases/nonempty.oro go emitted 5a1e30813262acb6f33dfaba9715d9786a2412e7da18ec3b3eb37e6cb0830e33
+== gauntlet/differential/cases/nonempty.oro go emitted cd928ce6709a409e5f66facb73f0a729f9e60a98e011e3cbc86c4744fbb25e53
    note: gen-run: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
-== gauntlet/differential/cases/nonempty.oro browser emitted cd3533c126d6906a5908f7c62f4e33b2052fccdfe39a04f1b502cbc0fb5aa243
+== gauntlet/differential/cases/nonempty.oro browser emitted bd3a58850f27a44b725ae468b29994d752ab6998c8f772d37491a09a4a5527e9
    note: gen-run: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
-== gauntlet/differential/cases/nonempty.oro java emitted 209ff386e1c3963d669312f7680486e67d52c5845b1e04edf6a8b5999e7e719d
+== gauntlet/differential/cases/nonempty.oro java emitted 68a14beacc3efb1a7803b9260ef0a765aab937331084419a1cc9719d9dd2683e
    note: gen-run: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
-== gauntlet/differential/cases/nonempty.oro windows emitted 888ea5f41025ed44fcb60d84a6edc30522093ab7c43f23c90da0e8edc313f932
-   note: gen-run: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
+== gauntlet/differential/cases/nonempty.oro windows emitted 8e0d93ad463fc07619fc5b072c34914af4d7e46900be51727fd9158d4cdc19bf
+   note: gen-run: 2 of 2 integer operations bounded; 4 of 4 loop(s) proven terminating
 == gauntlet/differential/cases/nulfree.oro go emitted a7718149520f027c7c48b0b3d41f2c1a060284069da617fd61f1fb577054abb0
    note: gen-run: 4 of 4 integer operations bounded; 0 of 0 loop(s) proven terminating
 == gauntlet/differential/cases/nulfree.oro browser emitted aae440389554a708a3c649d727a84c5d1d954e3cdab91af62545493a028f5aa9
@@ -2161,6 +2212,16 @@
 == gauntlet/differential/cases/table-double.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/table-double.oro java emitted 6de6893dcb121b2af257dd4d29098f58edd6ddb8898d09fd7ae8b7b2a53a131f
 == gauntlet/differential/cases/table-double.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
+== gauntlet/differential/cases/table-eq.oro go refused
+   note: gen-run: 6 operation(s) past every word and the double word, held exactly: n1 * n1; n1 * n1 * n1; n1 * n1; n1 * n1 * n1; n1 * n1; n1 * n1 * n1
+   gen: gen-run: Δ at a table of integers past the word: the realization eq.of-table: the target defines no eq.of-table
+== gauntlet/differential/cases/table-eq.oro browser refused
+   gen: gen-run: Δ at table on target browser: the realization eq.of-table: the target defines no eq.of-table
+== gauntlet/differential/cases/table-eq.oro java refused
+   note: gen-run: 6 operation(s) past every word and the double word, held exactly: n1 * n1; n1 * n1 * n1; n1 * n1; n1 * n1 * n1; n1 * n1; n1 * n1 * n1
+   gen: gen-run: Δ at a table of integers past the word: the realization eq.of-table: the target defines no eq.of-table
+== gauntlet/differential/cases/table-eq.oro windows refused
+   gen: gen-run: Δ at table on target windows: the realization eq.of-table: the target defines no eq.of-table
 == gauntlet/differential/cases/table-past-word.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == gauntlet/differential/cases/table-past-word.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/table-past-word.oro java emitted cd248fed586d1bb6e9f8c25495553f3e657504591cc40e2000a48c8861f2a68f

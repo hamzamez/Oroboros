@@ -4,6 +4,7 @@
 // run(n) = 10·[the text is "ab" after the call, and n is not 2] + 100·[n is 2, flipped twice] + t[0],
 // t = [n % 10, 1] once its call has run.
 //
+// inputs: 0 1 2 3 4
 // expect: 10 11 102 13 14
 fn add(s ∈ String inout, n ∈ 0..100) () { s := if n % 2 == 0 { "ab" } else { s ++ "b" } }
 fn flip(b ∈ Bool inout) () { b := !b }

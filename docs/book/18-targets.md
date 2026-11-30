@@ -592,7 +592,7 @@ export fn main() {
 
 <!-- build go docs/book/code/hosts/no-alphabet.oro -->
 ```
-build: main: `go/encoding/base64`.NewEncoding requires !(bytes_of_string(encoder)(0) == bytes_of_string(encoder)(52)), which is false at this call
+build: main: `go/encoding/base64`.NewEncoding requires bytes_of_string(encoder)(0) != bytes_of_string(encoder)(52), which is false at this call
 ```
 
 Positions 0 and 52 are both `A`. The compiler has the literal, so it does what a person would: it

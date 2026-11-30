@@ -1407,6 +1407,10 @@ func numeric(tg *Target, ty string) bool {
 	return ok
 }
 
+// PlantMarkedNumber reads no number through a where-mark, as before: a numeral in a base printed where it is
+// made is refused as no integer (TestANumeralInABase).
+var PlantMarkedNumber bool
+
 // maybeNum reports, without walking, whether an operation of numberOps may be
 // N's: some operand is a numeral, a rounding, a quotient, or a name typed N or
 // the double, or is such an operation itself. Only then are the operands
@@ -1441,7 +1445,8 @@ func (c *checker) maybeNum(t *core.Term) bool {
 		case c.tgt.ValueType(c.tgt.Prims[op.Name].Result) == core.F64Name:
 			out = true // a host's double, which the IR refuses where N's order reads it
 		case numberOps[op.Name] || op.Name == "if" || op.Name == "cond" || op.Name == "let" || op.Name == "loop" ||
-			op.Name == core.AscribeName || op.Name == core.RequireName:
+			op.Name == core.AscribeName || op.Name == core.RequireName || op.Name == core.RequireWhereName && !PlantMarkedNumber ||
+			op.Name == core.TypingName:
 			// N's arithmetic, or a form whose value is one of its operands'
 			for _, a := range t.Args() {
 				if c.maybeNum(a) {

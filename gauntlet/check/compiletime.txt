@@ -392,6 +392,10 @@ examples/num/ledger.oro browser 93
 examples/num/ledger.oro java 1125
 examples/num/ledger.oro windows 8359
 examples/num/ledger.oro node 937
+examples/num/ybc7289.oro go 1062
+examples/num/ybc7289.oro browser 593
+examples/num/ybc7289.oro java 656
+examples/num/ybc7289.oro windows 1531
 examples/os/du.oro go 328
 examples/os/du.oro browser 78
 examples/os/du.oro java 46
@@ -645,6 +649,10 @@ gauntlet/differential/cases/len-bounded.oro go 93
 gauntlet/differential/cases/len-bounded.oro browser 93
 gauntlet/differential/cases/len-bounded.oro java 31
 gauntlet/differential/cases/len-bounded.oro windows 109
+gauntlet/differential/cases/lent-cell.oro go 296
+gauntlet/differential/cases/lent-cell.oro browser 140
+gauntlet/differential/cases/lent-cell.oro java 78
+gauntlet/differential/cases/lent-cell.oro windows 484
 gauntlet/differential/cases/lexorder.oro go 203
 gauntlet/differential/cases/lexorder.oro browser 156
 gauntlet/differential/cases/lexorder.oro java 109
@@ -842,6 +850,10 @@ gauntlet/differential/cases/table-double.oro go 281
 gauntlet/differential/cases/table-double.oro browser 93
 gauntlet/differential/cases/table-double.oro java 62
 gauntlet/differential/cases/table-double.oro windows 140
+gauntlet/differential/cases/table-eq.oro go 234
+gauntlet/differential/cases/table-eq.oro browser 93
+gauntlet/differential/cases/table-eq.oro java 62
+gauntlet/differential/cases/table-eq.oro windows 156
 gauntlet/differential/cases/table-past-word.oro go 250
 gauntlet/differential/cases/table-past-word.oro browser 93
 gauntlet/differential/cases/table-past-word.oro java 62

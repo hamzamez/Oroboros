@@ -1,0 +1,3 @@
+use num
+
+export fn x() { num.decimal(num.base(10, array { 1, 12 }, 0), 0) }

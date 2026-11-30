@@ -40,11 +40,16 @@ func TestAVariadicCallIsTheWordItsArgumentsSpell(t *testing.T) {
     fmt.Printf("x\n")
     0
 }`, `fmt.Printf("x\n")`, true},
-		// a table is ONE value of ...any, as Go's fmt.Println(bs) prints it
+		// a table is ONE value of ...any, as Go's fmt.Println(bs) prints it, at the Go type the
+		// program says (ADR 0190 item 4), a parameter's as any other
+		{`fn f(n ∈ 0..100, s ∈ go.bytestring, bs ∈ Array(0..255)) (Int) {
+    fmt.Println(go.bytes(bs))
+    0
+}`, "fmt.Println(v", true},
 		{`fn f(n ∈ 0..100, s ∈ go.bytestring, bs ∈ Array(0..255)) (Int) {
     fmt.Println(bs)
     0
-}`, "fmt.Println(v2)", true},
+}`, "go.Value is required here", false},
 		// spread hands the table as the list: Go's slices are not covariant,
 		// so a table of bytes is no list of boxes, as Go itself refuses
 		{`fn f(n ∈ 0..100, s ∈ go.bytestring, bs ∈ Array(0..255)) (Int) {

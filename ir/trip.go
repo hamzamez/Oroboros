@@ -193,6 +193,11 @@ func (a *intervals) tripRefine(s *Stmt, init, cur []fact, lc *exitFacts) bool {
 // q that steps by at most d ≥ 0, uᵢ = min(q₀.hi + i·d, F), Theorem 1 at the
 // i-th edge: acc · i over i = 2, 3, … is then the exact product of an
 // arithmetic progression, 50!, 40! or 200!, where F^B is 50⁴⁹, 40³⁹ or 200¹⁹⁹.
+//
+// AND HORNER'S RECURRENCE, p · f + g with g ≥ 0: M_{i+1} = max over the continues of M_i·uᵢ + G, G the
+// addend's fact at its continue, bounds p_{i+1} by the same induction, since x ↦ x·u + G is
+// monotone. It is what reading a numeral in a base is, v · b + d: four digits in base 60 from 0 are
+// at most 60⁴ − 1. With F ≥ 1 and past 2¹⁶ edges, M_B ≤ (z.hi + B·G) · F^B.
 // The product is computed exactly; past 2^(2²⁰) bits, or with B unbounded and
 // some uᵢ > 1, the upper end is ∞.
 func (a *intervals) productInterval(body *Region, init []fact, steps []iv, lc *exitFacts, j int, best *big.Int) iv {
@@ -204,7 +209,8 @@ func (a *intervals) productInterval(body *Region, init []fact, steps []iv, lc *e
 	// per continue: a factor, its fact there, and the parameter it is, if any
 	type factor struct {
 		f   iv
-		par int // index of the loop parameter the factor is, or −1
+		par int      // index of the loop parameter the factor is, or −1
+		add *big.Int // the addend's greatest value, 0 where there is none
 	}
 	var fs []factor
 	for _, cr := range exitRegions(body, TContinue) {
@@ -214,13 +220,30 @@ func (a *intervals) productInterval(body *Region, init []fact, steps []iv, lc *e
 		}
 		arg := cr.Args[j]
 		if a.pl(arg) == a.pl(p) {
-			fs = append(fs, factor{f: exactIV(1), par: -1})
+			fs = append(fs, factor{f: exactIV(1), par: -1, add: new(big.Int)})
 			continue
 		}
 		d := a.def[arg]
 		for d != nil && d.Op == OThe && len(d.Args) == 1 {
 			arg = d.Args[0]
 			d = a.def[arg]
+		}
+		add := new(big.Int)
+		if d != nil && d.Op == OAdd && d.Name == "" && len(d.Args) == 2 && !PlantNoHornerBound {
+			m, g := d.Args[0], d.Args[1]
+			if x := a.def[m]; x == nil || x.Op != OMul {
+				m, g = g, m
+			}
+			undo := a.atContinue(body.Params, rec[1])
+			giv := a.fs[g].v
+			undo()
+			if giv.bot {
+				continue
+			}
+			if giv.nlo || giv.lo.sign() < 0 || giv.phi {
+				return ivTop
+			}
+			d, add = a.def[m], giv.hi.big()
 		}
 		if d == nil || d.Op != OMul || d.Name != "" || len(d.Args) != 2 {
 			return ivTop
@@ -250,7 +273,7 @@ func (a *intervals) productInterval(body *Region, init []fact, steps []iv, lc *e
 		if fiv.nlo || fiv.lo.sign() < 0 {
 			return ivTop
 		}
-		fs = append(fs, factor{f: fiv, par: par})
+		fs = append(fs, factor{f: fiv, par: par, add: add})
 	}
 	if len(fs) == 0 {
 		return ivTop
@@ -261,7 +284,7 @@ func (a *intervals) productInterval(body *Region, init []fact, steps []iv, lc *e
 		if f.f.lo.big().Cmp(big.NewInt(1)) < 0 {
 			rises = false
 		}
-		if f.f.phi || f.f.hi.big().Cmp(big.NewInt(1)) > 0 {
+		if f.f.phi || f.f.hi.big().Cmp(big.NewInt(1)) > 0 || f.add.Sign() > 0 {
 			grows = true
 		}
 	}
@@ -302,6 +325,12 @@ func (a *intervals) productInterval(body *Region, init []fact, steps []iv, lc *e
 		}
 		return u
 	}
+	most := new(big.Int) // the greatest addend of any continue
+	for _, f := range fs {
+		if f.add.Cmp(most) > 0 {
+			most = f.add
+		}
+	}
 	prod := z.hi.big()
 	if !best.IsInt64() || best.Int64() > 1<<16 {
 		// past 2¹⁶ edges, the geometric bound F^B alone
@@ -320,7 +349,8 @@ func (a *intervals) productInterval(body *Region, init []fact, steps []iv, lc *e
 		if u.Sign() == 0 {
 			u = big.NewInt(1) // the entry's value is the head's too
 		}
-		prod = new(big.Int).Mul(prod, new(big.Int).Exp(u, best, nil))
+		prod = new(big.Int).Add(prod, new(big.Int).Mul(most, best))
+		prod.Mul(prod, new(big.Int).Exp(u, best, nil))
 	} else {
 		for i := int64(0); i < best.Int64(); i++ {
 			u := bound(i)
@@ -329,7 +359,7 @@ func (a *intervals) productInterval(body *Region, init []fact, steps []iv, lc *e
 			}
 			// THE FACT IS THE HEAD'S AT EVERY k ≤ B, so it is the greatest of the products and not
 			// the last: a factor that is 0 takes the last to 0 and leaves z at the entry
-			if next := new(big.Int).Mul(prod, u); PlantLastProductIsTheLargest || next.Cmp(prod) > 0 {
+			if next := new(big.Int).Add(new(big.Int).Mul(prod, u), most); PlantLastProductIsTheLargest || next.Cmp(prod) > 0 {
 				prod = next
 			}
 			if prod.BitLen() >= endCap {
@@ -347,6 +377,10 @@ func (a *intervals) productInterval(body *Region, init []fact, steps []iv, lc *e
 // factorial in 0..1 over 0..70000, and a product by a counter from 0 in 0..0, each accepted
 // (TestAProductsBoundHoldsAtEveryIteration).
 var PlantFirstFactorIsTheLargest, PlantLastProductIsTheLargest bool
+
+// PlantNoHornerBound bounds no p · f + g along a loop: a numeral read in a base is then unbounded
+// above (TestANumeralInABase).
+var PlantNoHornerBound bool
 
 // PlantNoProductBound bounds no product along a loop: `fact`'s acc · i is then
 // unbounded above, and its claim 0..2^300 refused (TestAProductAlongALoopIsBounded).

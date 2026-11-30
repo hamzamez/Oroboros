@@ -39,3 +39,38 @@ pub fn decimal(x, k ∈ 0..18) (String) {
     whole = digits(a / p, 1)
     if k == 0 { sign ++ whole } else { sign ++ whole ++ "." ++ digits(a % p, k) }
 }
+
+// base is the number a numeral in base b writes, its last `places` digits after the point (ADR 0188 item 3):
+//
+//   base(b, d₀ … dₙ₋₁, p) = (Σᵢ dᵢ · b^(n−1−i)) ÷ b^p,
+//
+// Horner's scheme and one exact division, so 1;24,51,10 in base 60 is exactly 305470 ÷ 216000. A number has no
+// base: this is a way to write one.
+pub fn base(b ∈ 2..1000, digits ∈ Array(0..999), places ∈ 0..18) where ∀ i ∈ 0..len(digits) - 1 : digits[i] < b {
+    n = loop i = 0, v = 0 { i >= len(digits) -> v; else -> again(i + 1, v * b + digits[i]) }
+    n ÷ b ^ places
+}
+
+// pow60 is 60ᵏ, read from its graph.
+fn pow60(k ∈ 0..10) (1..60^10) {
+    array { 1, 60, 3600, 216000, 12960000, 777600000, 46656000000, 2799360000000, 167961600000000,
+        10077696000000000, 604661760000000000 }[k]
+}
+
+// sixties is n's digits in base 60, at least `width` of them, each in decimal and set off by commas.
+fn sixties(n ∈ 0..2^63-1, width ∈ 0..11) (String) {
+    loop i = 0, m = n, s = "" {
+        i < 11 && (i < width || m > 0) -> again(i + 1, m / 60, if i == 0 { digits(m % 60, 1) } else { digits(m % 60, 1) ++ "," ++ s })
+        else -> s
+    }
+}
+
+// sexagesimal is x's numeral in base 60 with k places, as it is transcribed: a comma between digits, and a
+// semicolon for the point the tablets do not write. x is rounded onto 60⁻ᵏℤ, to the nearest.
+pub fn sexagesimal(x, k ∈ 0..10) (String) {
+    p = pow60(k)
+    n = round(Int, x * p)
+    a = if n < 0 { 0 - n } else { n }
+    sign = if n < 0 { "-" } else { "" }
+    if k == 0 { sign ++ sixties(a, 1) } else { sign ++ sixties(a / p, 1) ++ ";" ++ sixties(a % p, k) }
+}

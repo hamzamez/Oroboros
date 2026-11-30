@@ -2,7 +2,8 @@
 
 Date: 2026-11-28
 Status: Accepted; **built in part** (2026-11-29, [quotients](../../gauntlet/results/quotients-2026-11-29.md): the
-sort, ÷ by a constant or under a rounding, `fixed`). Amends [ADR 0086](0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md)
+sort, ÷ by a constant or under a rounding, `fixed`; [numbase](../../gauntlet/results/numbase-2026-11-30.md): `base` and
+`sexagesimal`). Amends [ADR 0086](0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md)
 (its item 1's sort, item 2's placing of ÷ among the operations that leave the ring, item 4's facts).
 
 ## Context

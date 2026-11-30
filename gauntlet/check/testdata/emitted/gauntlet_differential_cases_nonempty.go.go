@@ -5,38 +5,38 @@ package gauntlet
 func GenRun(v0 int) int {
 	v9 := (string(rune(v0)))
 	v11 := (v9 + "")
-	v12 := ((len(v11) > 0))
-	var v13 int
-	if v12 {
-		v13 = 1
+	v13 := ((v11 == ""))
+	var v14 int
+	if v13 {
+		v14 = 0
 	} else {
-		v13 = 0
+		v14 = 1
 	}
-	v18 := (v0 == 0)
-	var v19 string
-	if v18 {
-		v19 = ""
+	v19 := (v0 == 0)
+	var v20 string
+	if v19 {
+		v20 = ""
 	} else {
-		v19 = "x"
+		v20 = "x"
 	}
-	v24 := ("" + v19)
-	v25 := ((len(v24) > 0))
-	var v26 int
-	if v25 {
-		v26 = 10
+	v25 := ("" + v20)
+	v27 := ((v25 == ""))
+	var v28 int
+	if v27 {
+		v28 = 0
 	} else {
-		v26 = 0
+		v28 = 10
 	}
-	v29 := (v13 + v26)
-	v32 := ("" + "")
-	v33 := ((len(v32) > 0))
-	var v34 int
-	if v33 {
-		v34 = 100
+	v31 := (v14 + v28)
+	v34 := ("" + "")
+	v36 := ((v34 == ""))
+	var v37 int
+	if v36 {
+		v37 = 0
 	} else {
-		v34 = 0
+		v37 = 100
 	}
-	v37 := (v29 + v34)
-	return v37
+	v40 := (v31 + v37)
+	return v40
 }
 

@@ -33,9 +33,9 @@ except as §3's least-sort rule says.
 
 **A literal is an element of N, exactly**: `3`, `0.1`, `1e-3`, `2.50` and hexadecimal integers. The
 core holds its canonical form (`core/num.go`). A literal is never rounded unless the program writes a
-rounding. **A numeral in another base is a value, not a literal** (ADR 0188 item 3, not built): `num.base(b,
-digits, places)` is Σᵢ digits(i) · b^(len − 1 − i − places), which folds to its rational where its arguments are
-constant.
+rounding. **A numeral in another base is a value, not a literal** (ADR 0188 item 3, [numbase](../../gauntlet/results/numbase-2026-11-30.md)): `num.base(b,
+digits, places)` is Σᵢ digits(i) · b^(len − 1 − i − places), exactly, each digit owed below b, and `num.sexagesimal(x, places)`
+its base-60 numeral. It is computed where it is written, a closed loop not being folded: Horner's scheme, bounded in the word.
 
 **A numeral with a point or an exponent is a constant declared at sort N**, even when its value is an
 integer. An order-sorted signature may declare a constant at a sort above its least one (Goguen and
@@ -411,7 +411,7 @@ ADR 0188 item 6, each step with its planted faults, the specification above firs
 2. ~~**÷ at sort N by a constant, by an integer of a small set, and under a rounding**~~ done (2026-11-29), its divisor's obligation, the denominator fact δ in place of σ, the scaled word for
    any s. *Planted*: lcm read as max (1/2 + 1/3 at s = 3), a product's δ as the lcm, the sign of a negative
    constant divisor lost, the divisor's lcm one short.
-3. **`fixed(d, R)`** at every claim `D` has, D an abbreviation of it, ~~done~~ (2026-11-29); `num.base` and
-   `num.sexagesimal`; YBC 7289's 1;24,51,10 the first program.
+3. **`fixed(d, R)`** at every claim `D` has, D an abbreviation of it, ~~done~~ (2026-11-29); ~~`num.base` and
+   `num.sexagesimal`; YBC 7289's 1;24,51,10 the first program~~ done (2026-11-30, `examples/num/ybc7289.oro`).
 4. ~~**The rational of any size**, its report and `-words`, on four targets; then `harmonic`~~ done (2026-11-29).
 5. **`float(b, p, emin, emax)`**, when a program needs a decimal format.

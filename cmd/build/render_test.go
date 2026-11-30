@@ -50,5 +50,7 @@ func TestALimbValueRendersOnWindows(t *testing.T) {
 	// parameter, which the refinement layer proves from top ≤ w whatever the
 	// loop's thresholds. The thresholds are precision, any set sound, and a
 	// fault no program shows is a witness that cannot fail; so it is not
-	// asserted here, and a program that needs a loop's own thresholds is owed.
+	// asserted here. Its witnesses are cmd/gen's
+	// TestATrimmedLengthNeedsItsLoopsThresholds and
+	// TestALoopsThresholdsAreItsOwnConstants (loopthresh-2026-11-16).
 }

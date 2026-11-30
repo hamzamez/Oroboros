@@ -105,9 +105,17 @@ ADRs, [spec/state.md](docs/spec/state.md), and the current assessment. Measureme
 [gauntlet/results/](gauntlet/results/) are the authority: every design claim here not measured has been
 wrong about half the time.
 
-**The current assessment is [assessment-2026-11-29.md](docs/assessment-2026-11-29.md)**; read it before
-planning. **Its plan, §5, is the order in force** (hamza, 2026-11-29: "I agree to the order"), its items 0 to 2 done (the
-last [ordered](gauntlet/results/ordered-2026-11-29.md), and the book's finding 145, [constclaim](gauntlet/results/constclaim-2026-11-29.md), and item 3, the zero and the bytes, [absent](gauntlet/results/absent-2026-11-29.md), and item 4, what the code generator leaves free, [sigmart](gauntlet/results/sigmart-2026-11-29.md)); item 5's two segments of one buffer ([segments](gauntlet/results/segments-2026-11-29.md)) and its `&f` ([byaddress](gauntlet/results/byaddress-2026-11-29.md)) done, with the claims the first met ([claimfacts](gauntlet/results/claimfacts-2026-11-29.md)); `kept` on Windows ([keptstruct](gauntlet/results/keptstruct-2026-11-30.md)) and TinyRetroPad's find and replace ([trpfind](gauntlet/results/trpfind-2026-11-30.md)) done; next its other modules; item 6 done ([kept](gauntlet/results/kept-2026-11-30.md), [firstclass](gauntlet/results/firstclass-2026-11-30.md): the browser is a first-class target and Node is not, hamza); item 7, a caller's facts and `b'` ([ensured](gauntlet/results/ensured-2026-11-30.md)), a cell's `x'` left; item 8 done ([ztable](gauntlet/results/ztable-2026-11-30.md): a table's element a node of the rung's and E's fixed points, an export's `Array(Int)` ℤ's, LLVM's i16 and i32); item 9 done ([mapstrings](gauntlet/results/mapstrings-2026-11-30.md): a map keyed by strings on every target, |dom m| a cell on LLVM, a read bound where it is written); item 10, a segment lent to a definition and to a host that writes it ([segdef](gauntlet/results/segdef-2026-11-30.md)) and `any` at a stated type ([boxes](gauntlet/results/boxes-2026-11-30.md)); item 11, ADR 0195 and the print cells ([argerror](gauntlet/results/argerror-2026-11-30.md)); item 12 ([words](gauntlet/results/words-2026-11-30.md): `nonempty` is `s != ""`; `comma_ok`, `inout` and `linear` stay, by derivation); next item 13. **The plan before it**, [assessment-2026-11-28](docs/assessment-2026-11-28.md) §5 (set 2026-11-28, during hamza's night for the Go library: "what needs a
+**The current assessment is [assessment-2026-11-30.md](docs/assessment-2026-11-30.md)**; read it before
+planning. **Its plan, §5, is the order in force** (the rule hamza's, 2026-11-28: a wrong answer first, then what a
+program needs, a linear extension of what is stated over what): 1. a conditional that writes is a join point
+(finding 192): the unit's ([unitjoin](gauntlet/results/unitjoin-2026-11-30.md)), then m cells'; 2. what decides each claim: every
+position a claim can stand in, against what owes it and what assumes it, a program per cell; 3. TinyRetroPad's
+fonts, printing and window (its dialogs, file and find done, `examples/trp/`); 4. finding 180, a cell's `x'`, finding 137; 5. the
+round's fault shapes as differential cases; 6. the gauntlet's G4 and G3's tally on windows; 7. the run table, then
+binary search and the merge's `ensure` (ADR 0177); 8. further packages by golib's method; Q. the quiet machine's list.
+**The plan before it**, [assessment-2026-11-29](docs/assessment-2026-11-29.md) §5 (hamza, 2026-11-29: "I agree to the order"), done but
+its items 5, 7 and 13's remainders, which are items 3, 4 and 7 above. **The plan before that**,
+[assessment-2026-11-28](docs/assessment-2026-11-28.md) §5 (set 2026-11-28, during hamza's night for the Go library: "what needs a
 choice or a decision or a wall set it aside, everything else add it"), in order: 1. ~~the full check~~ done
 (878518da);
 **the order of everything open, here and in not-built.md, is the algebra's and the need's** (hamza,

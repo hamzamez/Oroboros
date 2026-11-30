@@ -149,30 +149,25 @@ them and checked against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-11-29.* The latest assessment is [docs/assessment-2026-11-29.md](docs/assessment-2026-11-29.md);
+*Updated 2026-11-30.* The latest assessment is [docs/assessment-2026-11-30.md](docs/assessment-2026-11-30.md);
 each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
 
-**The plan of the latest assessment** (agreed 2026-11-29), in order, what a program needs first:
-1. What a call into the platform does to the memory it is given, **done**
-   ([modes](gauntlet/results/modes-2026-11-29.md), [unwritten](gauntlet/results/unwritten-2026-11-29.md),
-   [window](gauntlet/results/window-2026-11-29.md)): a declaration that says nothing promises the least, so a promise
-   forgotten refuses the program, where it gave a wrong answer. Go's functions that lend a piece of their own memory can
-   be called, with no copy, and the piece is not read after it is gone.
-2. A function that visits things one by one (the windows on the screen) may be given code that counts them,
-   keeps them and stops, **done** ([ordered](gauntlet/results/ordered-2026-11-29.md)).
-3. Go's directory walk and its custom text encodings, which need a missing error and a string's bytes stated,
-   **done** ([absent](gauntlet/results/absent-2026-11-29.md)), and a wrong answer found on the way, a variant read as
-   another of the same shape ([tagset](gauntlet/results/tagset-2026-11-29.md)).
-4. A Windows program whose function needs a large stack frame, or that computes with fractions at run time,
-   which had not linked either, **done** ([sigmart](gauntlet/results/sigmart-2026-11-29.md)).
-5. Two parts of one buffer given to one call, **done** ([segments](gauntlet/results/segments-2026-11-29.md)), and a C struct
-   holding another's address, **done** ([byaddress](gauntlet/results/byaddress-2026-11-29.md)); a function the platform keeps,
-   **done** in the browser ([kept](gauntlet/results/kept-2026-11-30.md)), **next** on Windows, and TinyRetroPad's modules; 6. the browser, its first page **done**, a first-class target with its layer apart from Node's ([firstclass](gauntlet/results/firstclass-2026-11-30.md)).
-7. A function's promise about a table it was given to fill, **done** ([ensured](gauntlet/results/ensured-2026-11-30.md)). 8. Tables of integers of any size, and narrower tables on
-   Windows. 9. Maps keyed by anything that has equality. 10. Go's `json.Marshal`. 11. An error's place in a call.
-   12. The words the language no longer needs. 13. The run table, numerals in a base, further packages.
+**The plan of the latest assessment**, a wrong answer first, then what a program needs first:
+1. A statement `if` that does something, or writes something, is compiled once, with what follows it once: today what
+   follows is copied into each side, so sixteen in a row do not compile.
+2. Every place a program states a claim, against what checks it and what believes it: four of the last round's nine faults
+   were claims believed that nothing checked.
+3. TinyRetroPad's fonts, printing and window; its dialogs, files and find and replace are written
+   ([trpfind](gauntlet/results/trpfind-2026-11-30.md)).
+4. A claim on a result made from a variant, a cell's value after a call, and one wrong bound on Windows.
+5. The shapes of the faults found, run on every target. 6. The two of the gauntlet's seven programs Windows lacks for want of their C
+   references. 7. The merge sort's own claim. 8. Further Go packages.
 
-**The plan before it** (set 2026-11-28), in order:
+**The plan before it** (agreed 2026-11-29) is done but what is above: what a call does to the memory it is given, two parts of
+one buffer, structs the platform keeps, the browser's first page, functions' promises about what they fill, tables of integers
+of any size, maps keyed by strings, Go's `json.Marshal`, errors at their place, numerals in a base.
+
+**The one before** (set 2026-11-28), in order:
 1. The full check, **done** (2026-11-28, [targetleak](gauntlet/results/targetleak-2026-11-28.md)).
    **Next**: the operations a library takes from each platform, written as the platform's own checked
    declarations and not as copied text. On Go the files and the environment are done

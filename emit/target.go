@@ -4478,8 +4478,13 @@ func (tg *Target) Env(p *core.Program) (*core.Env, error) {
 	// A CALLBACK'S STATE, ITS SLOT (ADR 0133, core/slot.go): each leaf a
 	// static global of the triple, read by a load and written by a store, in
 	// program order (impure), its set the slot's.
-	for n, ty := range p.Slots {
-		ty = tg.UnfoldType("", ty)
+	slots := make([]string, 0, len(p.Slots))
+	for n := range p.Slots {
+		slots = append(slots, n)
+	}
+	sort.Strings(slots) // what is refused first is the program's, not the map's
+	for _, n := range slots {
+		ty := tg.UnfoldType("", p.Slots[n])
 		if e.Slots == nil {
 			e.Slots = map[string]string{}
 		}

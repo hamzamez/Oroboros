@@ -84,7 +84,7 @@ func (tg *Target) RegisterHostSlot(n string) ([]string, error) {
 					fmt.Sprintf("store i%d %%%%v%d%%u, ptr getelementptr (i8, ptr %s, i64 %d), align 1", 8*w, i, buf(j), 8+i))
 				i += w
 			}
-			add(Prim{Name: core.SlotLeafName(n, j, "set"), Args: []string{types[j]}, Names: []string{"t"}, Unwritten: map[string]bool{"t": true}, Back: map[string]bool{"t": true}, Result: core.UnitType, Kind: "stmt",
+			add(Prim{Name: core.SlotLeafName(n, j, "set"), Args: []string{types[j]}, Names: []string{"t"}, Unwritten: map[string]bool{"t": true}, Back: map[string]bool{"t": true}, Result: types[j], Kind: "stmt",
 				Form: strings.Join(copy, "\n")})
 			continue
 		}
@@ -92,7 +92,7 @@ func (tg *Target) RegisterHostSlot(n string) ([]string, error) {
 		get, set := core.SlotLeafName(n, j, "get"), core.SlotLeafName(n, j, "set")
 		if !lf.Trunc {
 			add(Prim{Name: get, Result: ty, Kind: "expr", Form: fmt.Sprintf("load %s, %s, align 1", lf.LL, at(lf.Offset))})
-			add(Prim{Name: set, Args: []string{ty}, Names: []string{"v"}, Result: core.UnitType, Kind: "stmt",
+			add(Prim{Name: set, Args: []string{ty}, Names: []string{"v"}, Result: ty, Kind: "stmt",
 				Form: fmt.Sprintf("store %%1, %s, align 1", at(lf.Offset))})
 			continue
 		}
@@ -102,10 +102,11 @@ func (tg *Target) RegisterHostSlot(n string) ([]string, error) {
 		}
 		add(Prim{Name: get, Result: ty, Kind: "expr",
 			Form: fmt.Sprintf("%%%%c%%u = load %s, %s, align 1\n%%r = %s %s %%%%c%%u to i64", lf.LL, at(lf.Offset), ext, lf.LL)})
-		add(Prim{Name: set, Args: []string{ty}, Names: []string{"v"}, Result: core.UnitType, Kind: "stmt",
+		add(Prim{Name: set, Args: []string{ty}, Names: []string{"v"}, Result: ty, Kind: "stmt",
 			Form: fmt.Sprintf("%%%%c%%u = trunc %%1 to %s\nstore %s %%%%c%%u, %s, align 1", lf.LL, lf.LL, at(lf.Offset))})
 	}
-	add(Prim{Name: core.HostSlotName(n, "init"), Result: core.UnitType, Kind: "stmt", Form: strings.Join(append(init, ""), "\n")})
+	add(Prim{Name: core.HostSlotName(n, "init"), Result: "int 0 0", Kind: "expr",
+		Form: strings.Join(append(init, "%r = add i64 0, 0"), "\n")})
 	return names, nil
 }
 

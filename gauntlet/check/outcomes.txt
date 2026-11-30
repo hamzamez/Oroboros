@@ -969,6 +969,21 @@
 == examples/native/filter-go.oro windows refused
    gen: examples/native/filter-go.oro: in positive: go.`f>` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
+== examples/native/find-win.oro go refused
+   gen: examples/native/find-win.oro: a callback's state is a record of integers, booleans and pointers (ADR 0133), and its leaf `main~slot1` is `windows/minwindef`.UINT
+== examples/native/find-win.oro browser refused
+   gen: examples/native/find-win.oro: a kept function's state is a record of integers of the word, booleans and strings (ADR 0193), and its leaf `main~slot1` is `windows/minwindef`.UINT
+== examples/native/find-win.oro java refused
+   gen: examples/native/find-win.oro: a callback's state is a record of integers, booleans and pointers (ADR 0133), and its leaf `main~slot1` is `windows/minwindef`.UINT
+== examples/native/find-win.oro windows emitted 7e8d639ce9dafdf63c2d60b8ddebca5d0567cda9a09ef630359f65e347a32527
+   note: step is inlined: the projection find reads a term whose record labels are not known where it is a value (ADR 0128, data.md §4.7): #deref-p(s)
+   note: gen-main: 8 operation(s) or conversion(s) in the unsigned word
+   note: gen-main: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: 3 definition(s) kept as functions, 1 inlined by their contracts
+   note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: win/print.print-str (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: win/print.print-int (kept): 9 of 9 integer operations bounded; 5 of 5 loop(s) proven terminating
+   note: cbf6a59327~cb (kept): 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/native/generic-go.oro go emitted cdea61621ab8f572a2c099041a9a170c6b830d5d588ed2a87c58fba0cddb0c90
    note: gen-sum-of: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-word-tally: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -1599,6 +1614,16 @@
    gen: examples/trp/file.oro: in load_file: `windows/fileapi`.CreateFileA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
 == examples/trp/file.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
+== examples/trp/find.oro go refused
+   gen: examples/trp/find.oro: in find_next: `windows/richedit`.ExGetSel is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
+== examples/trp/find.oro browser refused
+   gen: examples/trp/find.oro: in find_next: `windows/richedit`.ExGetSel is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
+== examples/trp/find.oro java refused
+   gen: examples/trp/find.oro: in find_next: `windows/richedit`.ExGetSel is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
+== examples/trp/find.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == examples/u128/factorials.oro go emitted 629dc6aed562f52e82c3919493f9fa9030756e015f69f7fe0782273ac72f45e8
    note: gen-main: 21 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 5 of 5 integer operations bounded; 2 of 3 loop(s) proven terminating

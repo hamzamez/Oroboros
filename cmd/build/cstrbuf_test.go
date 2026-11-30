@@ -236,7 +236,7 @@ func besideDialogsErr(t *testing.T, src, target string) error {
 func besideTRP(t *testing.T, src, target string) (string, error) {
 	t.Helper()
 	dir := t.TempDir()
-	for _, m := range []string{"dialogs.oro", "file.oro"} {
+	for _, m := range []string{"dialogs.oro", "file.oro", "find.oro"} {
 		mod, err := os.ReadFile(filepath.Join("..", "..", "examples", "trp", m))
 		if err != nil {
 			t.Fatal(err)

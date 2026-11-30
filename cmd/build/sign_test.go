@@ -104,7 +104,7 @@ func TestAQuotientByANumeralIsAlgorithmDs(t *testing.T) {
 	emit.PlantBigOffsetDropped = true
 	_, err = buildAndRunNoExec(t, src, "windows")
 	emit.PlantBigOffsetDropped = false
-	if err == nil || !strings.Contains(err.Error(), "!(y == 0)") {
+	if err == nil || !strings.Contains(err.Error(), "y != 0") {
 		t.Errorf("with no weakening of y, its division should be refused: %v", err)
 	}
 	emit.PlantNoAddBack = true

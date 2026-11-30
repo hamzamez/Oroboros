@@ -6169,3 +6169,14 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `gauntlet/differential/cases/table-eq.oro go`
 - new source — `gauntlet/differential/cases/table-eq.oro java`
 - new source — `gauntlet/differential/cases/table-eq.oro windows`
+
+## 2026-11-30 — on b192f9d8, with uncommitted changes
+
+**Reason:** recordvar, keptstruct, trpfind: the emission unchanged but two new programs
+
+1027 runs: 698 emitted, 329 refused; 15222 of 15274 integer operations bounded, 2120 of 2432 loops proven. compiler pass, differential pass, tooling pass.
+
+2 change(s):
+
+- compiler output changed — `examples/native/find-win.oro go`
+- emitted text changed — `examples/native/find-win.oro windows`

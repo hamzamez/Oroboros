@@ -54,4 +54,20 @@ module windows/richedit {
     fn ReplaceSel(w ∈ windef.HWND, undo ∈ minwindef.WPARAM, s ∈ String) (r ∈ minwindef.LRESULT) where nulfree(s) {
         host expr call SendMessageA(w, 194, undo, s) stdcall lib "user32"
     }
+
+    // typedef struct _findtextexw { CHARRANGE chrg; LPCWSTR lpstrText; CHARRANGE chrgText; } FINDTEXTEXW: the range
+    // to search, the UTF-16 text to find, ended by a 0, and the range found. A control of the class RICHEDIT50W reads
+    // UTF-16 at EM_FINDTEXTEX too, whatever the program's character set (measured 2026-11-30: the bytes "one" are found by
+    // RichEdit20A and not by it, and their UTF-16 is), so the W message is the one declared, its
+    // text the bytes of UTF-16, little-endian.
+    set FINDTEXTEXW = record { chrg ∈ CHARRANGE, lpstrText ∈ Array(0..255), chrgText ∈ CHARRANGE }
+    repr FINDTEXTEXW c(chrg, lpstrText, chrgText) pack(4)
+    // EM_FINDTEXTEXW (WM_USER + 124): the next match in chrg, its position, or −1; chrgText the range it fills
+    fn FindTextEx(w ∈ windef.HWND, flags ∈ minwindef.WPARAM, ft ∈ FINDTEXTEXW inout) (r ∈ minwindef.LRESULT) {
+        host expr call SendMessageA(w, 1148, flags, &ft) stdcall lib "user32"
+    }
+    // EM_SCROLLCARET (0x00B7): the caret scrolled into view
+    fn ScrollCaret(w ∈ windef.HWND) (r ∈ minwindef.LRESULT) {
+        host expr call SendMessageA(w, 183, 0, 0) stdcall lib "user32"
+    }
 }

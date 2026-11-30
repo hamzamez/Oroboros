@@ -283,6 +283,10 @@ examples/native/filter-go.oro go 109
 examples/native/filter-go.oro browser 78
 examples/native/filter-go.oro java 46
 examples/native/filter-go.oro windows 109
+examples/native/find-win.oro go 171
+examples/native/find-win.oro browser 62
+examples/native/find-win.oro java 46
+examples/native/find-win.oro windows 937
 examples/native/generic-go.oro go 140
 examples/native/generic-go.oro browser 109
 examples/native/generic-go.oro java 31
@@ -481,6 +485,10 @@ examples/trp/file.oro go 156
 examples/trp/file.oro browser 62
 examples/trp/file.oro java 31
 examples/trp/file.oro windows 109
+examples/trp/find.oro go 156
+examples/trp/find.oro browser 46
+examples/trp/find.oro java 31
+examples/trp/find.oro windows 125
 examples/u128/factorials.oro go 640
 examples/u128/factorials.oro browser 78
 examples/u128/factorials.oro java 46

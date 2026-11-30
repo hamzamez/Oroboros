@@ -1,0 +1,96 @@
+// TINYRETROPAD'S FIND AND REPLACE in J (TinyRetroPad 42f4c6c, trpad.asm 829–996), the third of its modules (plan
+// item 5): DoFindNext, DoReplaceOne, DoReplaceAll and OnFindReplaceMsg.
+//
+// THE ALGEBRA. The Find and Replace dialogs keep FINDREPLACEA (ADR 0191), so `fr` is main's own and in Windows' layout,
+// and each message is a step of the machine: fr is read, the control moved, and the answer is whether the dialog is
+// closed. The text to find is a buffer holding a C string, as Windows wrote it, read once a message: e_B of a table
+// (ADR 0168), with no decode.
+//
+// Where it differs from TinyRetroPad: the buffer's last byte is 0 whatever the dialog wrote, which its 128 bytes and
+// wFindWhatLen already promise and the program shows; and ReplaceAll stops at 10,000 replacements, where TinyRetroPad's
+// loop does not end when the text it writes holds the text it seeks before the caret it leaves.
+use windows/commdlg
+use windows/richedit
+use windows/windef
+
+pub cap = 128
+
+// FR_DOWN, FR_MATCHCASE, FR_REPLACE, FR_REPLACEALL, FR_DIALOGTERM (commdlg.h)
+fr_down = 1
+fr_matchcase = 4
+fr_replace = 16
+fr_replaceall = 32
+fr_dialogterm = 64
+
+// the buffer, its last byte 0: a C string
+pub fn ended(t ∈ Array(0..255)) (r ∈ Array(0..255)) where len(t) == cap ensure len(r) == cap && (∃ i ∈ 0..len(r) - 1 : r[i] == 0) {
+    var b := array { t[k] : k ∈ 0..len(t) - 1 }
+    b[cap - 1] := 0
+    b
+}
+
+// the buffer's C string in UTF-16, its bytes read as the first 256 scalars, and ended
+fn wide(t ∈ Array(0..255)) (Array(0..255)) where len(t) == cap {
+    var b := array { 0 : k ∈ 0..2 * cap - 1 }
+    loop k = 0 {
+        k >= cap - 1 -> ()
+        else -> { b[2 * k] := t[k]; again(k + 1) }
+    }
+    b
+}
+
+// DoFindNext: the next match after the selection, selected and scrolled to; false where there is none.
+pub fn find_next(edit ∈ windef.HWND, flags ∈ 0..2^32-1, what ∈ Array(0..255)) (Bool) where len(what) == cap {
+    (sel, g) = richedit.ExGetSel(edit)
+    ignore(g)
+    var ft := record { chrg : record { cpMin : sel.cpMax, cpMax : 0 - 1 }, lpstrText : wide(what),
+        chrgText : record { cpMin : 0, cpMax : 0 } }
+    at = richedit.FindTextEx(edit, (flags & fr_matchcase) + fr_down, ft)
+    if at < 0 { false } else {
+        found = ft.chrgText
+        ignore(richedit.ExSetSel(edit, found))
+        ignore(richedit.ScrollCaret(edit))
+        true
+    }
+}
+
+// DoReplaceOne: the selection replaced, undoable, and the next match found.
+pub fn replace_one(edit ∈ windef.HWND, flags ∈ 0..2^32-1, what ∈ Array(0..255), put ∈ Array(0..255)) (Bool)
+    where len(what) == cap && len(put) == cap
+{
+    text = ended(put)
+    ignore(richedit.ReplaceSel(edit, 1, text))
+    find_next(edit, flags, what)
+}
+
+// DoReplaceAll: every match from the top; how many.
+pub fn replace_all(edit ∈ windef.HWND, flags ∈ 0..2^32-1, what ∈ Array(0..255), put ∈ Array(0..255)) (0..10000)
+    where len(what) == cap && len(put) == cap
+{
+    text = ended(put)
+    ignore(richedit.ExSetSel(edit, record { cpMin : 0, cpMax : 0 }))
+    loop n = 0 {
+        n >= 10000 -> n
+        find_next(edit, flags, what) -> {
+            ignore(richedit.ReplaceSel(edit, 1, text))
+            again(n + 1)
+        }
+        else -> n
+    }
+}
+
+// OnFindReplaceMsg: what the dialog asked, done; true where it closed.
+pub fn on_message(fr ∈ commdlg.FINDREPLACEA inout, edit ∈ windef.HWND) (Bool) {
+    flags = fr.Flags
+    if flags & fr_dialogterm != 0 { true } else {
+        w = fr.lpstrFindWhat
+        p = fr.lpstrReplaceWith
+        case {
+            len(w) != cap || len(p) != cap -> ()
+            flags & fr_replaceall != 0 -> { n = replace_all(edit, flags, w, p); () }
+            flags & fr_replace != 0 -> { f = replace_one(edit, flags, w, p); () }
+            else -> { f = find_next(edit, flags, w); () }
+        }
+        false
+    }
+}

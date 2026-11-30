@@ -287,7 +287,7 @@ func (pr *printer) store(s *Stmt) string {
 // raw call behind a fallible declaration (`#raw:go/os:Open`) and a niche's test,
 // precisely so that a program cannot reach them (emit/retract.go).
 func primText(n string) string {
-	if strings.ContainsRune(n, '#') {
+	if strings.ContainsRune(n, '#') || core.IsHostSlot(n) {
 		return quote(n)
 	}
 	return n

@@ -408,6 +408,8 @@ type HostBody struct {
 	InPlace [][2]int
 	// Outs are a C call's out-results, cell parameters a caller omits (ADR 0131).
 	Outs []int
+	// Kept are the callback parameters the host keeps past the call (ADR 0191).
+	Kept []int
 	// Over are the callbacks whose parameters are a table's elements, each its
 	// index and then each claim parameter's table, −1 for none (emit's
 	// Prim.Over, `x ∈ elems(a)` in an arrow, ADR 0175); CallsLen those whose

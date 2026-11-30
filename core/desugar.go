@@ -225,13 +225,15 @@ func (d *desugarer) build(a Tail) *Term {
 	case *Case:
 		kids := []*Term{Name("case"), d.term(a.Scrut)}
 		for _, arm := range a.Arms {
-			kids = append(kids, d.term(arm.Pat), d.term(arm.Body))
+			pat, body := armApart(d.term(arm.Pat), d.term(arm.Body))
+			kids = append(kids, pat, body)
 		}
 		return &Term{Kind: KApp, Kids: kids}
 	case *TCase:
 		kids := []*Term{Name("case"), d.term(a.Scrut)}
 		for _, arm := range a.Arms {
-			kids = append(kids, d.term(arm.Pat), d.term(arm.Body))
+			pat, body := armApart(d.term(arm.Pat), d.term(arm.Body))
+			kids = append(kids, pat, body)
 		}
 		return &Term{Kind: KApp, Kids: kids}
 	case *Monad:
@@ -243,6 +245,67 @@ func (d *desugarer) build(a Tail) *Term {
 	}
 	panic(fmt.Sprintf("desugar: a provisional tree reached D: %T", a))
 }
+
+// armBinderSuffix marks an arm's binder in the core's `case`, unwritable.
+const armBinderSuffix = "#arm"
+
+// armApart is an arm with its pattern's binders named apart from every name a program
+// writes (Barendregt's convention, ADR 0036). A core `case` holds its arms as terms, a
+// pattern's binder a name and no binding operator, so a λ built around it, an enclosing
+// binding of the same name, would close over the pattern too: `b = 3; case e { 'some(b)
+// -> … }` was refused as a pattern that is (some #0.0). Elimination gives the binder its
+// own λ and name (expandCase).
+func armApart(pat, body *Term) (*Term, *Term) {
+	if PlantArmBinderShared {
+		return pat, body
+	}
+	binds := map[string]string{}
+	bind := func(t *Term) *Term {
+		if t.Name == "_" {
+			return t
+		}
+		binds[t.Name] = t.Name + armBinderSuffix
+		return Name(binds[t.Name])
+	}
+	var guards []*Term
+	var walk func(t *Term, root bool) *Term
+	walk = func(t *Term, root bool) *Term {
+		switch {
+		case t.Kind == KName && !root:
+			return bind(t)
+		case t.Kind != KApp || len(t.Kids) < 2 || t.Kids[0].Kind != KName:
+			return t
+		}
+		kids := append([]*Term(nil), t.Kids...)
+		switch t.Kids[0].Name {
+		case PatLitMark:
+		case PatNameMark, PatInMark:
+			kids[1] = bind(kids[1])
+		case PatIfMark:
+			kids[1] = walk(kids[1], root)
+			guards = append(guards, t)
+		case PatTagMark:
+			for i := 2; i < len(kids); i++ {
+				kids[i] = walk(kids[i], false)
+			}
+		default: // a tag applied to its payload's pattern, or a product
+			for i := 1; i < len(kids); i++ {
+				kids[i] = walk(kids[i], false)
+			}
+		}
+		out := &Term{Kind: KApp, Kids: kids}
+		if len(guards) > 0 && guards[len(guards)-1] == t {
+			kids[2] = renameFree(kids[2], binds)
+		}
+		return out
+	}
+	p := walk(pat, true)
+	return p, renameFree(body, binds)
+}
+
+// PlantArmBinderShared leaves an arm's binder the name the program wrote
+// (TestAnArmsBinderIsItsOwn).
+var PlantArmBinderShared bool
 
 // let is a binder group around a body, folded from the right: a name binds by
 // the redex ((fn (x) body) e), β's own, and a tuple of names by applying the

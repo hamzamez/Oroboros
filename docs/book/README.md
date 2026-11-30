@@ -1274,6 +1274,16 @@ point too, found eleven, four fixed:
 159. **A definition's `ensure` is not a fact of its caller** where the body, in the call's place, does not show it
      again: `(x, y) = f(n)` with f's proven `ensure a <= b` over a loop, then `assert x <= y`, is refused
      (2026-11-29). **Open**: the order's item 7.
+160. **An arm's binder could not shadow a name in scope**: `b = 3; case f(b) { 'some(b) -> … }` was refused as
+     "a clause pattern is a constructor … got (some #0.0)", found testing `kept` (2026-11-30). **Fixed**
+     ([kept](../../gauntlet/results/kept-2026-11-30.md)): the binder is named apart.
+161. **An axiom's bare name was of no set**: `axiom Element ⊆ Node` in a module left `Node` unqualified, so an
+     Element was refused where a Node was wanted, and no one was told (2026-11-30). **Fixed**
+     ([kept](../../gauntlet/results/kept-2026-11-30.md)), and a name that is no set's is refused.
+162. **A named claim is no set at a definition's parameter**: `f ∈ browser.EventListener` is refused where the arrow
+     it names, `f ∈ fn(e ∈ browser.Event) ()`, is taken (2026-11-30). **Open**.
+163. **A program of a host a target has not is refused for another reason**: the counter on Go is told about its
+     cell, not that Go has no `browser/document` (2026-11-30). **Open**.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

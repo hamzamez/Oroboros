@@ -28,6 +28,8 @@ import (
 // g5 §5 called the ordering discipline.
 
 type Program struct {
+	// keptCells are the cells a kept λ captures, by definition and name (kept.go).
+	keptCells map[string]bool
 	// products are the record views of definitions with several results (record.go).
 	products map[string]bool
 	Defs     map[string]*Term
@@ -1362,7 +1364,8 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 					// (callbacks i ordered …), each its index and promise
 					for k := 1; k+1 < len(f.Term.Kids); k += 2 {
 						cbs[qualify(path, f.Name)] = append(cbs[qualify(path, f.Name)],
-							CallbackArg{Index: int(f.Term.Kids[k].Int), Ordered: f.Term.Kids[k+1].Int != 0})
+							CallbackArg{Index: int(f.Term.Kids[k].Int),
+								Ordered: f.Term.Kids[k+1].Int&1 != 0, Kept: f.Term.Kids[k+1].Int&2 != 0})
 					}
 				case "borrows":
 					d, err := readBorrowDecl(f.Term)
@@ -1717,6 +1720,9 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 	borrowed()
 	// A CELL A CALLBACK CAPTURES IS ITS SLOT (ADR 0133, core/slot.go), and a
 	// definition's cell parameter a reference: before the state translation.
+	if err := keptCells(p, cbs); err != nil {
+		return nil, nil, err
+	}
 	if err := slotCells(p); err != nil {
 		return nil, nil, err
 	}

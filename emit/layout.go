@@ -92,6 +92,9 @@ func (tg *Target) CallbackDecl(q string) (core.CallbackDecl, CallbackSig, bool) 
 // The loader's slots and an IR file's calls (ir.RegisterProgram) register them
 // alike, so a program reprints from its text alone (ADR 0038).
 func (tg *Target) RegisterSlotLeaf(n string, k int, lt string) error {
+	if b, _ := tg.ResolveBackend(); b == "js" {
+		return tg.registerJSSlotLeaf(n, k, lt)
+	}
 	ll, zero := "i64", "0"
 	switch {
 	case lt == "ptr":
@@ -108,6 +111,29 @@ func (tg *Target) RegisterSlotLeaf(n string, k int, lt string) error {
 	tg.SetPrim(get, Prim{Name: get, Result: lt, Kind: "expr", Form: fmt.Sprintf("load %s, ptr %s", ll, g), Import: decl})
 	tg.SetPrim(set, Prim{Name: set, Args: []string{lt}, Names: []string{"v"}, Result: lt, Kind: "stmt",
 		Form: fmt.Sprintf("store %%1, ptr %s", g), Import: decl})
+	return nil
+}
+
+// registerJSSlotLeaf is the leaf on JavaScript, a variable of the module's own scope,
+// where a kept λ of an event finds it (ADR 0193): its set inside the word, a Number.
+func (tg *Target) registerJSSlotLeaf(n string, k int, lt string) error {
+	zero := "0"
+	switch lo, hi, isRange := core.IntRangeBig(lt); {
+	case lt == "bool":
+		zero = "false"
+	case lt == "string":
+		zero = `""`
+	case isRange && lo.IsInt64() && hi.IsInt64() && tg.Word.Contains(lo, hi):
+	default:
+		return fmt.Errorf("a kept function's state is a record of integers of the word, booleans and strings "+
+			"(ADR 0193), and its leaf %s is %s", core.ShowName(n), core.ShowSet(lt))
+	}
+	g := jsMangle(strings.NewReplacer("~", "_").Replace(fmt.Sprintf("%s~%d", n, k)))
+	decl := fmt.Sprintf("let %s = %s;", g, zero)
+	get, set := core.SlotLeafName(n, k, "get"), core.SlotLeafName(n, k, "set")
+	tg.SetPrim(get, Prim{Name: get, Result: lt, Kind: "expr", Form: g, Import: decl})
+	tg.SetPrim(set, Prim{Name: set, Args: []string{lt}, Names: []string{"v"}, Result: lt, Kind: "stmt",
+		Form: g + " = %s", Import: decl})
 	return nil
 }
 

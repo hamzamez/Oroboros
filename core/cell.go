@@ -1532,6 +1532,8 @@ var PlantCellCallTwice bool
 type CallbackArg struct {
 	Index   int
 	Ordered bool
+	// Kept says the host keeps the function past the call (core/kept.go).
+	Kept bool
 }
 
 // LendSuffix names a host operation's lending variant (emit/lend.go): the
@@ -1587,6 +1589,10 @@ func (c *cellTr) callbackCells(t *Term, cbs []CallbackArg) (*Term, bool, error) 
 			u := c.userOf(x)
 			if seen[u] || !mentionsName(args[cb.Index], u) {
 				continue
+			}
+			// WHAT A KEPT λ CAPTURES IS A SLOT BY NOW, or it was refused (kept.go)
+			if cb.Kept && !PlantKeptCaptures && !PlantKeptIgnored {
+				return nil, true, keptRefusal(u, "is of a scope that ends before the host calls it again")
 			}
 			// A BUFFER THE λ ONLY READS is its version at the call (place.go's
 			// R3 admits it, under any host): x itself, substituted for its name

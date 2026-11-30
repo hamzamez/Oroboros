@@ -983,6 +983,129 @@ one, the sentence of the host's documentation that promises it, and a tool check
 sentence is there: against `go doc` for Go, against the JDK's own source files for the JVM, and
 for JavaScript and Windows the sentence and the page it came from are kept, read once by a person.
 
+### A function the host keeps
+
+Every function so far was called during the call it was given to. A page in a browser is the other
+kind. A button is told once what to do when it is clicked, `addEventListener` returns, the program's
+`main` ends, and the function is called at every click after that, for as long as the page is open.
+The declaration says so with one word:
+
+<!-- part targets/browser/dom.oro -->
+```go
+        fn addEventListener(self ∈ EventTarget, type ∈ String, callback ∈ EventListener kept) () {
+            host stmt "${self}.addEventListener(${type}, ${callback})"
+        }
+```
+
+`kept` says the host takes the function and does not give it back. A counter, two buttons over one
+number:
+
+<!-- file docs/book/code/hosts/counter.oro -->
+```go
+// docs/book/18-targets.md §18.6: a function the browser keeps.
+use browser
+use browser/document
+use browser/Node
+use browser/EventTarget
+
+fn up(n ∈ 0..1000 inout) () {
+    k = n
+    if k < 1000 { n := k + 1 } else { () }
+}
+
+fn down(n ∈ 0..1000 inout) () {
+    k = n
+    if k > 0 { n := k - 1 } else { () }
+}
+
+fn show(n ∈ 0..1000) () {
+    case document.getElementById("count") {
+        'none -> ()
+        'some(e) -> Node.set_textContent(e, decimal(n))
+    }
+}
+
+fn on(id ∈ String, f ∈ fn(e ∈ browser.Event) ()) () {
+    case document.getElementById(id) {
+        'none -> ()
+        'some(e) -> EventTarget.addEventListener(e, "click", f)
+    }
+}
+
+export fn main() {
+    var n := 0
+    on("up", fn(e) { up(n); show(n) })
+    on("down", fn(e) { down(n); show(n) })
+    show(n)
+}
+```
+
+Two functions are kept, and both name `n`. Where does `n` live? Not in `main`, which has ended when
+the first click comes. The compiler's answer is in what it emits:
+
+<!-- gen browser docs/book/code/hosts/counter.oro -->
+```js
+let main_slot1_0 = 0;
+…
+        const v8 = (v9) => {
+            const v10 = (main_slot1_0);
+            if ((v10 < 1000)) {
+                main_slot1_0 = (v10 + 1);
+```
+
+One variable of the module, which lasts as long as the page, and both functions read and write it.
+That is sound because `main` runs once. A cell of a scope that runs twice would be two counters, and
+one variable cannot be two, so it is refused:
+
+<!-- file docs/book/code/hosts/no-page.oro -->
+```go
+// docs/book/18-targets.md §18.6: two pages of a state in a definition's own scope.
+use browser
+use browser/document
+use browser/EventTarget
+
+fn up(n ∈ 0..1000 inout) () {
+    k = n
+    if k < 1000 { n := k + 1 } else { () }
+}
+
+fn button(id ∈ String) () {
+    var n := 0
+    case document.getElementById(id) {
+        'none -> ()
+        'some(e) -> EventTarget.addEventListener(e, "click", fn(v) { up(n) })
+    }
+}
+
+export fn main() {
+    button("left")
+    button("right")
+}
+```
+
+<!-- build browser docs/book/code/hosts/no-page.oro -->
+```
+build: docs/book/code/hosts/no-page.oro: button: a function the host keeps runs after the call that takes it, and n, which it uses, is a cell of a scope that runs more than once, or is not the entry point's: its state is a `var` of the entry point's own block, one for the whole run (ADR 0193)
+```
+
+Three more things the counter shows.
+
+- **The number's set is a claim, and it is proven.** `up` is lent `n ∈ 0..1000 inout` and must leave it
+  in that set whatever it was. That is why the test is there: take `if k < 1000` out, and the program is
+  refused. It is an invariant, true before every click because it was true after the last.
+- **`k = n` reads once.** Between two reads of a cell the host shares, something may have run, so two
+  reads are two values, and what was tested of one says nothing of the other.
+- **What else a kept function names is a value**, the one it had when the function was given away. A
+  function made in a loop with the loop's `i` in it keeps that `i`.
+
+Nothing here is concurrency. A browser runs one function to its end before it starts the next, so a page
+is a machine with one state and a step for each event, and what it shows depends on the order of the
+clicks and on nothing else.
+
+`EventTarget`, `Node` and `document` are the browser's own names, as the standards write them, and each
+declaration is checked against the standard's interface file, against TypeScript's account of the same
+interface, and by asking a browser.
+
 ---
 
 ## 18.7 What else a target says
@@ -1027,12 +1150,13 @@ host is, in principle, a new directory of such files and a printer for its synta
 
 ---
 
-## 18.8 The four targets
+## 18.8 The targets
 
 | target | the host | a program becomes |
 |---|---|---|
 | `go` | the Go toolchain | Go source |
 | `js` | a JavaScript engine: the browser | an ES module |
+| `browser` | `js` with a page's document (§18.6) | an ES module |
 | `java` | the Java virtual machine: Android | Java source |
 | `windows` | Windows on x86-64, through LLVM | LLVM IR, then a native executable |
 
@@ -1053,8 +1177,8 @@ time. Naming more of the machine makes a program faster and less portable, and t
 the target's data, as everything in this section is. `windows` names none, and runs on any
 64-bit Windows.
 
-The first three are languages with large libraries of their own, and a program for them is
-mostly calls into what is already there. The fourth is different in kind. There is no
+The first four are languages with large libraries of their own, and a program for them is
+mostly calls into what is already there. The last is different in kind. There is no
 runtime underneath and no library: the "host functions" are LLVM's instructions and the
 operating system's exported calls, and things such as printing an integer or joining two
 strings are written in this language on top of those. Chapter 10's string of bytes with its
@@ -1062,7 +1186,7 @@ length in front, chapter 15's block of memory for a buffer: on Windows somebody 
 decide those, and it is all in `targets/llvm/`, `targets/win32/` and each member's directory.
 Calling the operating system from a program, as C does, is chapter 19.
 
-That the same source means the same thing on all four is the claim the whole design is
+That the same source means the same thing on all of them is the claim the whole design is
 built to keep. It is why an integer is an integer and not a machine word (chapter 7), why a
 string has no visible storage (chapter 10), and why the things on which hosts differ are
 either hidden behind a library that makes them agree or left as target names that carry no
@@ -1140,6 +1264,7 @@ program, which hosts a given program is native to.
 - **A target also states** its word, its storage sizes and how it spells a table. Those are
   data files, not compiler code.
 - **Language names mean the same everywhere. A host's own names carry no such claim.**
+- **`kept`** says a host holds the function after the call. Its state is a `var` of `main`'s own block.
 - **A target may name its machine**: `windows-v3` is `windows` with `cpu "x86-64-v3"`, faster
   and runnable on fewer machines.
 

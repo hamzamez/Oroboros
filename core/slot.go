@@ -584,7 +584,7 @@ func slotScopes(p *Program, q string, t *Term, cellParams map[string][]int, n *i
 		lam := t.Kids[2]
 		x := lam.Params[0]
 		body := lam.Body()
-		if capturedAtField(body, x) {
+		if capturedAtField(body, x) || p.keptCells[q+"\x00"+x] {
 			set, err := slotSet(p, body, x, cellParams)
 			if err != nil {
 				return nil, err
@@ -760,7 +760,7 @@ func slotSet(p *Program, t *Term, x string, cellParams map[string][]int) (string
 	}
 	walk(t)
 	if len(sets) == 0 {
-		return "", fmt.Errorf("the cell %s, which a λ at a callback's field captures, is passed to no cell "+
+		return "", fmt.Errorf("the cell %s, which a function the host keeps captures, is passed to no cell "+
 			"parameter, so its set is not stated: pass it to the step, `fn step(s ∈ S inout, …)`, whose S is the "+
 			"state's set (ADR 0133 item 6)", Spell(x))
 	}

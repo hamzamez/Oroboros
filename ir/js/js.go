@@ -60,6 +60,7 @@ type printer struct {
 	inline  map[ir.V]bool   // values written at their use (ir/plan Inlinable)
 	pending map[ir.V]string // their expressions, until the use reads them
 	own     map[ir.V]bool   // references no host receives (ir.OwnReferences)
+	held    map[ir.V]string // a kept λ's captured variables, each held where it was made
 }
 
 // loopCtx is what a loop's body needs at its exits.
@@ -90,7 +91,12 @@ func (p *printer) fresh(stem string) string {
 
 // ---------------------------------------------------------------- names
 
-func (p *printer) name(v ir.V) string { return fmt.Sprintf("v%d", p.pl.Res(v)) }
+func (p *printer) name(v ir.V) string {
+	if c, ok := p.held[p.pl.Res(v)]; ok {
+		return c // the value a kept λ captured, of a variable that moves on
+	}
+	return fmt.Sprintf("v%d", p.pl.Res(v))
+}
 
 func (p *printer) ref(v ir.V) string {
 	v = p.pl.Res(v)
@@ -483,7 +489,9 @@ func (p *printer) call(s *ir.Stmt) {
 		p.fail("%s is not a primitive of target %s", s.Name, p.tg.Name)
 		return
 	}
-	if q.Import != "" {
+	if strings.HasPrefix(q.Import, "let ") {
+		emit.JSGlobals[q.Import] = true
+	} else if q.Import != "" {
 		emit.JSImports[q.Import] = true
 	}
 	args := p.refs(s.Args)
@@ -782,6 +790,21 @@ func (p *printer) fnLit(s *ir.Stmt) {
 	for j, q := range ps {
 		params[j] = p.name(q)
 	}
+	// WHAT A KEPT λ CAPTURES IS THE VALUE AT THE CALL (core/kept.go), and an arrow
+	// captures the variable: a loop's moves on with the loop, so each is held
+	saved := p.held
+	if ir.KeptFns(p.tg, p.f)[s.Res[0]] && !PlantKeptCapturesVariable {
+		p.held = map[ir.V]string{}
+		for k, v := range saved {
+			p.held[k] = v
+		}
+		for _, v := range loopVarsIn(p.f, p.pl, body) {
+			c := p.fresh("k")
+			p.line("const %s = %s;", c, p.name(v))
+			p.held[v] = c
+		}
+	}
+	defer func() { p.held = saved }()
 	p.line("const %s = (%s) => {", p.name(s.Res[0]), strings.Join(params, ", "))
 	p.ind++
 	savedTo, savedTail, savedF, savedLent := p.yieldTo, p.tailOp, p.f, p.lentRet
@@ -801,6 +824,72 @@ func (p *printer) fnLit(s *ir.Stmt) {
 	p.yieldTo, p.tailOp, p.f, p.lentRet = savedTo, savedTail, savedF, savedLent
 	p.ind--
 	p.line("};")
+}
+
+// PlantKeptCapturesVariable lets a kept λ capture a loop's variable, whose value has
+// moved on when the host calls it (TestAKeptFunctionsStateIsTheEntryPoints).
+var PlantKeptCapturesVariable bool
+
+// loopVarsIn are the loops' variables of f that region r uses and does not bind.
+func loopVarsIn(f *ir.Func, pl *plan.Plan, r *ir.Region) []ir.V {
+	vars, bound := map[ir.V]bool{}, map[ir.V]bool{}
+	f.Walk(func(x *ir.Region) {
+		for i := range x.Stmts {
+			if s := &x.Stmts[i]; s.Op == ir.OLoop && len(s.Sub) == 1 {
+				for _, v := range s.Sub[0].Params {
+					vars[pl.Res(v)] = true
+				}
+			}
+		}
+	})
+	var out []ir.V
+	seen := map[ir.V]bool{}
+	use := func(v ir.V) {
+		if v >= 0 {
+			if v = pl.Res(v); vars[v] && !seen[v] {
+				seen[v] = true
+				out = append(out, v)
+			}
+		}
+	}
+	var walk func(x *ir.Region)
+	walk = func(x *ir.Region) {
+		if x == nil {
+			return
+		}
+		for _, v := range x.Params {
+			bound[pl.Res(v)] = true
+		}
+		for _, pi := range x.Pis {
+			if pi.Other >= 0 {
+				use(pi.Other)
+			}
+			use(pi.Of)
+		}
+		for i := range x.Stmts {
+			s := &x.Stmts[i]
+			for _, a := range s.Args {
+				use(a)
+			}
+			for _, sub := range s.Sub {
+				walk(sub)
+			}
+		}
+		for _, a := range x.Args {
+			use(a)
+		}
+		use(x.Cond)
+		walk(x.Then)
+		walk(x.Else)
+	}
+	walk(r)
+	var free []ir.V
+	for _, v := range out {
+		if !bound[v] {
+			free = append(free, v)
+		}
+	}
+	return free
 }
 
 // PlantCellWriteLocal writes a callback's cell into a variable of the arrow's

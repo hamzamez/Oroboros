@@ -183,6 +183,10 @@ type Prim struct {
 	// passes the fresh copy's bytes as the triple's ABI does, where an _In_
 	// struct, `in T`, passes its address.
 	ByValue []int
+	// Kept are the callback parameters the host keeps (ADR 0191, 0193): it takes the
+	// function's view and does not give it back, so the function runs after the call,
+	// whenever the host calls it (core/kept.go).
+	Kept map[int]bool
 	// Outs are the cell parameters a C call writes `&r` for a result r (ADR
 	// 0131): the declaration's results, appended after its parameters, which a
 	// caller omits and the state translation fills with `out T`.
@@ -698,6 +702,12 @@ func (tg *Target) finish(wrap func(error) error) error {
 	if err := tg.unfoldAliases(); err != nil {
 		return wrap(err)
 	}
+	if err := tg.checkKept(); err != nil {
+		return wrap(err)
+	}
+	if err := tg.resolveEdges(); err != nil {
+		return wrap(err)
+	}
 	tg.closeImplements()
 	if err := tg.checkViews(); err != nil {
 		return wrap(err)
@@ -1070,6 +1080,9 @@ func (tg *Target) callbackForms() {
 			o := int64(0)
 			if c, ok := tg.Callbacks[strings.TrimPrefix(a, CallbackPrefix)]; ok && c.InOrder() {
 				o = 1
+			}
+			if p.Kept[i] {
+				o |= 2
 			}
 			kids = append(kids, core.Int(int64(i)), core.Int(o))
 		}
@@ -2781,6 +2794,22 @@ func (tg *Target) CType(set string) (ll, cross string, signed, ok bool) {
 	return "", "", false, false
 }
 
+// emptyProduct says a declared result is `()`, the product of no sets.
+func emptyProduct(t *core.Term) bool {
+	return t.Kind == core.KApp && len(t.Kids) == 0
+}
+
+// UnitValue says a host statement's value is the unit and not an argument: a variadic
+// one's (spec/variadic.md §3), whose argument is the list, and one declared `()`, which
+// is what a host function that returns nothing is.
+func (p Prim) UnitValue() bool {
+	return p.Kind == "stmt" && (p.Variadic || p.Result == core.UnitType && !PlantUnitIsArgument)
+}
+
+// PlantUnitIsArgument reads a statement declared `()` as its argument: in an arm's tail
+// the host's object then flows where the unit does (TestAHostStatementsUnit).
+var PlantUnitIsArgument bool
+
 // PlantRefByValue passes a struct under ref(x) by value: on i686 PtInRect's
 // rectangle then goes on the stack where its address is read
 // (TestAStructIsPassedByValue).
@@ -3606,7 +3635,7 @@ var respelled = map[string]string{
 // about, one host (theories.md §5.2). Keeping the second set inside `(host …)` is
 // what makes "no host clause" mean "no claim about any host".
 var (
-	sigWords  = map[string]bool{"pure": true, "variadic": true, "index": true, "where": true, "ensures": true, "length": true, "length-of": true, "inplace": true, "outs": true, "over": true, "calls-len": true}
+	sigWords  = map[string]bool{"pure": true, "variadic": true, "index": true, "where": true, "ensures": true, "length": true, "length-of": true, "inplace": true, "outs": true, "kept": true, "over": true, "calls-len": true}
 	hostWords = map[string]bool{"import": true, "lib": true, "checked": true, "comma-ok": true, "call": true, "niche": true}
 )
 
@@ -3895,6 +3924,8 @@ func primOf(nameT, argsT, resultT, kindT *core.Term, rest []*core.Term, path str
 		p.Retract = k[2]
 	case core.IsProd(rt):
 		p.Results = core.ProdTypes(rt)
+	case emptyProduct(k[2]):
+		p.Result = core.UnitType
 	case rt != "":
 		p.Result = rt
 	default:
@@ -3943,6 +3974,15 @@ func primOf(nameT, argsT, resultT, kindT *core.Term, rest []*core.Term, path str
 			rest.Kids[0].Name == "inplace" && len(rest.Kids) == 3 &&
 			rest.Kids[1].Kind == core.KInt && rest.Kids[2].Kind == core.KInt:
 			p.InPlace = append(p.InPlace, InPlace{Result: int(rest.Kids[1].Int), Arg: int(rest.Kids[2].Int)})
+		case rest.Kind == core.KApp && rest.Kids[0].Kind == core.KName && rest.Kids[0].Name == "kept":
+			for _, k := range rest.Kids[1:] {
+				if k.Kind == core.KInt {
+					if p.Kept == nil {
+						p.Kept = map[int]bool{}
+					}
+					p.Kept[int(k.Int)] = true
+				}
+			}
 		case rest.Kind == core.KApp && rest.Kids[0].Kind == core.KName && rest.Kids[0].Name == "outs":
 			for _, k := range rest.Kids[1:] {
 				if k.Kind == core.KInt {
@@ -4720,7 +4760,8 @@ func (tg *Target) ty(name string) string {
 // than the program to emit separately (build.md §3). One artifact, shaped by the
 // target.
 func (tg *Target) WriteProgram(dir, code, entry string) error {
-	layout := tg.Name
+	// A LAYOUT IS THE BACKEND'S, so a layer over `js` is one module (ADR 0193).
+	layout, _ := tg.ResolveBackend()
 	// A WINDOWS MEMBER'S LAYOUT IS ITS TRIPLE'S OS (ADR 0122): every member,
 	// windows-v3 among them (ADR 0142), is one module and a batch file.
 	if strings.HasSuffix(tg.Triple, "-windows-msvc") {
@@ -4772,6 +4813,7 @@ func (tg *Target) WriteProgram(dir, code, entry string) error {
 		if len(JSImports) > 0 {
 			b.WriteString("\n")
 		}
+		b.WriteString(jsGlobals())
 		b.WriteString(code)
 		fmt.Fprintf(&b, "\n%s();\n", jsMangle(entry))
 		return os.WriteFile(filepath.Join(dir, "main.mjs"), []byte(b.String()), 0o644)
@@ -5037,6 +5079,63 @@ func openFresh(t *core.Term, taken map[string]bool, mangle func(string) string) 
 	}
 	return t.OpenWith(args), raw, out
 }
+
+// checkKept holds `kept` to a callback parameter, whose function it is of, and to a host
+// whose own closure lives as long as something holds it. On LLVM a function a C call
+// keeps needs its code lifted and its storage static (llvm.md §6c), at a parameter not
+// built; Go and the JVM have the closure, and no declaration needs it there yet.
+func (tg *Target) checkKept() error {
+	b, _ := tg.ResolveBackend()
+	var names []string
+	for n, p := range tg.Prims {
+		if len(p.Kept) > 0 {
+			names = append(names, n)
+		}
+	}
+	sort.Strings(names)
+	for _, n := range names {
+		p := tg.Prims[n]
+		for i := range p.Kept {
+			if i >= len(p.Args) || !strings.HasPrefix(p.Args[i], CallbackPrefix) {
+				return fmt.Errorf("%s keeps its parameter %d, which is no function: `kept` is a callback parameter's "+
+					"(ADR 0191)", core.ShowName(n), i+1)
+			}
+			if b != "js" && b != "" {
+				return fmt.Errorf("%s keeps the function it is given, and target %s's `kept` is not built (ADR 0193): "+
+					"it is JavaScript's, whose closure lives as long as the host holds it", core.ShowName(n), tg.Name)
+			}
+		}
+	}
+	return nil
+}
+
+// resolveEdges reads an edge's sets where the axiom stands, lexically, as every set
+// of a declaration is: `axiom Element ⊆ Node` in module browser is of browser.Node.
+// An edge to a set that is declared nowhere would say nothing, so it is refused.
+func (tg *Target) resolveEdges() error {
+	if PlantEdgesBare {
+		return nil
+	}
+	var subs []string
+	for s := range tg.Implements {
+		subs = append(subs, s)
+	}
+	sort.Strings(subs)
+	for _, sub := range subs {
+		for j, i := range tg.Implements[sub] {
+			r := tg.ResolveTypeIn(moduleOf(sub), i)
+			if _, ok := tg.Types[r]; !ok {
+				return fmt.Errorf("`axiom %s ⊆ %s`: no set %s is declared", core.ShowSet(sub), core.ShowSet(i), core.ShowSet(i))
+			}
+			tg.Implements[sub][j] = r
+		}
+	}
+	return nil
+}
+
+// PlantEdgesBare leaves an axiom's bare names unresolved: the edge is to a set nothing
+// has, and an Element is refused where a Node is wanted (TestAnAxiomsNamesAreItsModules).
+var PlantEdgesBare bool
 
 // closeImplements makes the declared edges a PREORDER: reflexive by
 // `compatible`'s own equality, and transitive here.

@@ -35,11 +35,11 @@ is dispatched on: the token classes, and **comments**, which are gap rather than
 ([comments.md](comments.md), [ADR 0024](../decisions/0024-comments-are-erased.md), j.md §1.2). It is
 tested by `core/comment_test.go` and the J reader's tests.
 
-**Result: 212 words of the core**, and j.md §1.4's keywords.
+**Result: 211 words of the core**, and j.md §1.4's keywords.
 
 | status | count |
 |---|---:|
-| `specified` — a spec states it | 174 |
+| `specified` — a spec states it | 173 |
 | `recorded` — only research, a result document or code comments | 24 |
 | `reserved` — refused, and specified as owed | 3 |
 | `refused` — an old spelling, refused naming the new one | 11 |
@@ -240,6 +240,7 @@ From `core/jreadtarget.go`, which reads a target file's J into these forms, and 
 | `elems` | specified — `elems(a)`, the image of the table a, {a(k) : k ∈ 0..len(a) − 1}, as a set in an arrow written as a host parameter's set (j.md §2.4, a telescope over the declaration's earlier binders): the claim parameter is an element of a, its set a's element set | [ADR 0175](../decisions/0175-a-callbacks-tables-are-its-arrows-sets.md) |
 | `calls-len` | specified — the loader's form `(calls-len i k…)`: the callback parameter i's count at most the length of each table k, read from the arrow's `calls 0..len(a)` (ADR 0175) | [ADR 0175](../decisions/0175-a-callbacks-tables-are-its-arrows-sets.md) |
 | `ctx` | specified — among a C call's arguments, `ctx(f)`, the address of the callback parameter f's environment, and in a callback's C signature, `repr Q c(x, ctx) stdcall`, where the host hands it back: the context word (ADR 0143) | [ADR 0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) |
+| `kept` | specified — on a host's callback parameter, `f ∈ Q kept`, read `(kept i…)`: the host holds the function after the call (ADR 0191, 0193), its state a cell of `main`'s block | [callbacks.md](callbacks.md) §9 |
 | `callbacks` | specified — the loader's form for a host operation's callback parameters, `(callbacks i o …)`, each index and 1 where its host promises its order, handed from the target as `cells` is: the state translation threads a cell a λ there writes only under the promise | [ADR 0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) |
 | `cells` | specified — the loader's form for a declaration's cell parameters, `(cells ARITY LIST i…)`, handed from the target as `variadic` is | [local.md](local.md) §5 |
 | `borrows` | specified — the loader's form for a declaration that borrows a buffer, `(borrows RESULTS i…)`: its `(buffer V)` parameters, handed back first, and its result's other components, handed from the target as `cells` is | [local.md](local.md) §2.1 |
@@ -293,8 +294,6 @@ What a declaration's `host KIND …` or a `structural NAME KIND` may say.
 | word | status | where |
 |---|---|---|
 | `go`, `js`, `java`, `llvm` | specified — the closed set of backends; `llvm` prints LLVM IR (ADR 0080), and MASM's `x86-64` retired at parity (ADR 0080 item 5) | [target-files.md](target-files.md), [llvm.md](llvm.md) |
-| `windows` | specified — the Windows target, printed as LLVM IR (llvm.md §2); its templates number their holes (`core/jreadtarget.go` `numberedHoles`). **A finding, §6**: `WriteProgram` lays out a program's build tree by the target's NAME (`go`, `js`, `java`, `windows`), not by its backend | [llvm.md](llvm.md) §2, `emit/target.go` `WriteProgram` |
-| `windows32` | specified — the Windows target's i686 member (ADR 0122), glueing the `win32` base as `windows` does; its templates number their holes, and `WriteProgram` lays it out as `windows`'s. The same finding, §6: both are tested by name | [ADR 0122](../decisions/0122-the-windows-family-is-a-fibration-and-a-triple-is-a-model.md), `core/jreadtarget.go` `numberedHoles` |
 
 ### Names a target declares for the compiler to find
 
@@ -370,12 +369,13 @@ like the others and is declared in `targets/windows/`.
 
 ## 6. What is left
 
-1. **The program's build tree is chosen by the target's NAME.** `WriteProgram` switches on
+1. **The program's build tree was chosen by the target's NAME**, and is by its backend since 2026-11-30 (a layer over `js` has
+   another name, ADR 0193). What it was: `WriteProgram` switched on
    `go`/`js`/`java`/`windows`, so a user target called anything else, with a perfectly good
    `backend go`, emits its code and is then refused by `cmd/build` with `target "mygo" has no
    program layout`. It is loud rather than wrong, and it is still the shape backend-2026-09-06 fixed
    for emission, left behind in the layout step: the layout belongs to the backend. Found by the
-   2026-09-17 audit, not fixed.
+   2026-09-17 audit.
 2. **`the` has no specification.** It is a construct of the core, injected into every target, and
    only [ascribe-2026-09-03](../../gauntlet/results/ascribe-2026-09-03.md) says what it means. J does
    not spell it (a binder's claim is the surface's, ADR 0069), so it is now the core's alone.

@@ -5,7 +5,8 @@ Status: Accepted (hamza, 2026-11-29, on [browser-research.md](../browser-researc
 also would good to compare our derivation to typescript's"; "why not use the name of the host document.getElementById
 the same way we are doing with go and windows"). Builds
 [0039](0039-the-targets-are-go-windows-android-and-the-browser.md) and
-[0025](0025-a-module-path-is-the-hosts.md). **Not built.**
+[0025](0025-a-module-path-is-the-hosts.md). **Built**, 2026-11-30
+([kept](../../gauntlet/results/kept-2026-11-30.md)), but the `node` layer: `js` still holds Node's `os` and `io` cells.
 
 ## Context
 
@@ -41,5 +42,8 @@ it has identity (`preventDefault`) and a record is a copy.
 ## Consequences
 
 - Neither source says whether a callback is kept: that is the standard's prose, kept as evidence as Go's is.
-- An `axiom Element ⊆ Node ∩ EventTarget` in a scratch layer was not used by the checker; its cause is to be found first.
+- An `axiom Element ⊆ Node ∩ EventTarget` in a scratch layer was not used by the checker. The cause, found 2026-11-30: an
+  axiom's bare names were not its module's. An interface's inheritance is `include`, which derives the edge.
+- A statement declared `()` has the unit as its value, where its first argument had been.
+- `EventListener` is not `ordered`: an event's λ owes no order (Theorem 3), so the declaration claims less.
 - The two archives are data, outside the repository, their hashes the registry's.

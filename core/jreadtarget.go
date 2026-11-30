@@ -372,6 +372,7 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 		tables []string
 	}
 	var over, callsLen []overs
+	var kept []*Term // the callback parameters the host keeps (ADR 0191, 0193)
 	for !p.is(")") {
 		n := p.name()
 		names = append(names, n)
@@ -406,6 +407,10 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 		mode := ""
 		if p.is("linear") || p.is("inout") {
 			mode = p.next().text
+		}
+		if p.is("kept") && !p.peek().nl {
+			p.next()
+			kept = append(kept, Int(int64(len(names)-1)))
 		}
 		if mode == "linear" {
 			linear = append(linear, borrowed{n, p.toSet(s, "linear"), len(names) - 1})
@@ -573,6 +578,9 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 		sig = append(sig, p.resultDatum(&Apply{Fn: &Var{Name: "×"}, Args: threaded}))
 	}
 	sig = append(sig, inplace...)
+	if len(kept) > 0 {
+		sig = append(sig, app(append([]*Term{Name("kept")}, kept...)...))
+	}
 	if outsClause != nil {
 		sig = append(sig, outsClause)
 	}

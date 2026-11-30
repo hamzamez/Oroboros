@@ -1,0 +1,36 @@
+// docs/book/18-targets.md §18.6: a function the browser keeps.
+use browser
+use browser/document
+use browser/Node
+use browser/EventTarget
+
+fn up(n ∈ 0..1000 inout) () {
+    k = n
+    if k < 1000 { n := k + 1 } else { () }
+}
+
+fn down(n ∈ 0..1000 inout) () {
+    k = n
+    if k > 0 { n := k - 1 } else { () }
+}
+
+fn show(n ∈ 0..1000) () {
+    case document.getElementById("count") {
+        'none -> ()
+        'some(e) -> Node.set_textContent(e, decimal(n))
+    }
+}
+
+fn on(id ∈ String, f ∈ fn(e ∈ browser.Event) ()) () {
+    case document.getElementById(id) {
+        'none -> ()
+        'some(e) -> EventTarget.addEventListener(e, "click", f)
+    }
+}
+
+export fn main() {
+    var n := 0
+    on("up", fn(e) { up(n); show(n) })
+    on("down", fn(e) { down(n); show(n) })
+    show(n)
+}

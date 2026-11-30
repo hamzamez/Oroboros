@@ -630,7 +630,7 @@ func (c *checker) walk(t *core.Term, want string) (string, error) {
 	// variadic one's, which is the unit: its argument 0 is the list
 	// (spec/variadic.md §3).
 	res := p.Result
-	if p.Kind == "stmt" && p.Variadic {
+	if p.UnitValue() {
 		res = core.UnitType
 	} else if p.Kind == "stmt" && len(args) > p.Value {
 		if ty, _ := c.walk(args[p.Value], ""); ty != "" {

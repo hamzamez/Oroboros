@@ -769,6 +769,9 @@ func (l *lowerer) value(t *core.Term, r *Region) []V {
 	if vs, ok := l.callbackArgs(r, op.Name, p, args); ok {
 		v := l.call(r, op.Name, p, vs)
 		r.Stmts[len(r.Stmts)-1].Src = l.named(t)
+		if p.UnitValue() {
+			return []V{l.one(r, Stmt{Op: OConst, Lit: &core.Term{Kind: core.KInt}})}
+		}
 		return []V{v}
 	}
 	v := l.call(r, op.Name, p, l.values(args, r))
@@ -779,7 +782,7 @@ func (l *lowerer) value(t *core.Term, r *Region) []V {
 	// host's results are forgotten, and a statement's convention, "its value is
 	// argument 0", would make it the list, which means nothing. The call's own
 	// result is then never read.
-	if p.Kind == "stmt" && p.Variadic {
+	if p.UnitValue() {
 		return []V{l.one(r, Stmt{Op: OConst, Lit: &core.Term{Kind: core.KInt}})}
 	}
 	// A HOST'S PRODUCT IS SEVERAL VALUES (ADR 0090): a call into A × B is its

@@ -858,7 +858,10 @@ func (p *parser) arrowSet() (Expr, error) {
 		return nil, err
 	}
 	var result Expr = &Var{Name: "any"}
-	if p.is("(") {
+	if p.is("(") && p.peekN(1).text == ")" {
+		p.next()
+		p.next() // `()`, the unit: what it claims, every function that ends gives
+	} else if p.is("(") {
 		p.next()
 		p.open(true)
 		r, err := p.expr()

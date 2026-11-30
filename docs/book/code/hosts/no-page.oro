@@ -1,0 +1,22 @@
+// docs/book/18-targets.md §18.6: two pages of a state in a definition's own scope.
+use browser
+use browser/document
+use browser/EventTarget
+
+fn up(n ∈ 0..1000 inout) () {
+    k = n
+    if k < 1000 { n := k + 1 } else { () }
+}
+
+fn button(id ∈ String) () {
+    var n := 0
+    case document.getElementById(id) {
+        'none -> ()
+        'some(e) -> EventTarget.addEventListener(e, "click", fn(v) { up(n) })
+    }
+}
+
+export fn main() {
+    button("left")
+    button("right")
+}

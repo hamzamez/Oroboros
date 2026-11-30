@@ -77,6 +77,12 @@ func hostDef(f *core.Term, p Prim, path string) (*core.DefDecl, error) {
 			} else {
 				h.CallsLen = append(h.CallsLen, o)
 			}
+		case w == "kept":
+			for _, x := range k.Kids[1:] {
+				if x.Kind == core.KInt {
+					h.Kept = append(h.Kept, int(x.Int))
+				}
+			}
 		case w == "outs":
 			// a C call's out-results, cell parameters a caller omits (ADR 0131)
 			for _, x := range k.Kids[1:] {

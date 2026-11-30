@@ -303,3 +303,24 @@ host's own function value. **A λ's latent effect is its call's**: a call given 
 state has that effect, so it is never dropped or moved, though its host is `pure` (the book's
 finding 139). **Not built**: a count with a lower end (the middle strength's exact n = len(a),
 §3.7 of callbacks-buffer-research), a host table parameter polymorphic in its element set.
+
+## 9. A function the host keeps (ADR 0191, 0193)
+
+`f ∈ Q kept` on a declaration's callback parameter: the call takes the function's view and does not give it back, so the
+host applies it after the call, whenever it does (browser-research §2). Built on JavaScript, where a function's closure
+lives as long as anything holds it; refused at the load elsewhere.
+
+- **The state is static** (Theorem 1). A cell the λ captures must outlive its scope, and the only scope with that extent
+  is `main`'s own block, at any depth that runs once with it: an arm, a binding, not a loop's body, a definition, another
+  λ. It is the cell's slot (ADR 0133's, §7), a variable of the module's own scope on JavaScript, shared by every kept λ
+  that names it. A cell of any other scope, a cell a definition is lent and a buffer are refused, naming it.
+- **The slot's set** is the step's, `s ∈ S inout` (§7 item 6), one for every step. It is an invariant: each write is owed
+  in S, and a read is known in S and no more, since anything may have run between two reads. A program reads it once and
+  names what it read. On JavaScript a leaf is an integer of the word, a Boolean or a string.
+- **Any other capture is the value at the call.** A λ of a host with mutable variables would capture a loop's variable,
+  so the printer holds its value first.
+- **No `ordered` is owed** (Theorem 3): events come one after another, and their order is the program's input.
+- **A definition that gives its λ to a kept parameter keeps it too**, the least fixpoint over the program's definitions.
+
+**Not built**: `kept` on Go, the JVM and LLVM (there its code is lifted as at a field, §7, and a C struct holds it);
+taking a kept function back (`removeEventListener`), where the host compares functions by identity.

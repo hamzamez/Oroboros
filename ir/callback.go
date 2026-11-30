@@ -313,10 +313,17 @@ var PlantCallbackResultUnchecked bool
 // history is that sequence's.
 func CheckCallbackEffects(tg *emit.Target, f *Func) error {
 	var err error
+	kept := KeptFns(tg, f)
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
 			if s.Op != OFn || err != nil {
+				continue
+			}
+			// A KEPT λ RUNS AFTER THE CALL, at the host's events, one after another, so
+			// its effects are the program's answer to the events' order, which is its
+			// input (browser-research §2, Theorem 3)
+			if len(s.Res) == 1 && kept[s.Res[0]] {
 				continue
 			}
 			q := strings.TrimPrefix(s.Type, core.CallbackPrefix)
@@ -337,6 +344,26 @@ func CheckCallbackEffects(tg *emit.Target, f *Func) error {
 		}
 	})
 	return err
+}
+
+// KeptFns are the λs of f the host keeps: each `fn` statement's value at a kept
+// parameter of the call that uses it (W16, its one use).
+func KeptFns(tg *emit.Target, f *Func) map[V]bool {
+	out := map[V]bool{}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if s.Op != OCall {
+				continue
+			}
+			for j := range tg.Prims[s.Name].Kept {
+				if j < len(s.Args) {
+					out[s.Args[j]] = true
+				}
+			}
+		}
+	})
+	return out
 }
 
 // firstEffect is the first impure host call in r or a region inside it.

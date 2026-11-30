@@ -1,0 +1,15 @@
+# What the browser's declarations (targets/browser) are checked against (ADR 0193 item 3), read off two archives
+# of the npm registry on 2026-11-29 with hamza's permission: the standards' WebIDL, @webref/idl 3.88.0
+# (sha256 d474ce41b947ef9fe96465e4f9db8ec52f43b137537a4822b932b1001426ab8b), and TypeScript's own derivation
+# from it, @types/web 0.0.367 (sha256 4a69fe29fb7f3bbc829a3b34112d1ffcd825522f62ec08c128588e87323a4cc7), the
+# member's line in each. `: Parent` rows are the interfaces' inheritance. `kept` rows name the sentence that says a
+# function is called after the call that takes it, @types/web's own documentation of the member. Checked both
+# ways by TestTheBrowsersDeclarationsAreItsInterfaces.
+# Columns, tab-separated: declaration, WebIDL, TypeScript.
+EventTarget.addEventListener	undefined addEventListener(DOMString type, EventListener? callback, optional (AddEventListenerOptions or boolean) options = {});	addEventListener(type: string, callback: EventListenerOrEventListenerObject | null, options?: AddEventListenerOptions | boolean): void;
+EventTarget.addEventListener kept	sets up a function that will be called whenever the specified event is delivered to the target	-
+Node : EventTarget	interface Node : EventTarget {	interface Node extends EventTarget {
+Node.set_textContent	[CEReactions] attribute DOMString? textContent;	textContent: string | null;
+Element : Node	interface Element : Node {	interface Element extends Node, ARIAMixin, ARIANotifyMixin, Animatable, ChildNode, NonDocumentTypeChildNode, ParentNode, Slottable {
+document.getElementById	Element? getElementById(DOMString elementId);	getElementById(elementId: string): Element | null;
+EventListener	undefined handleEvent(Event event);	(evt: Event): void;

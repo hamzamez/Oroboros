@@ -331,6 +331,13 @@ func HostSig(def *DefDecl) *Term {
 	for _, ip := range h.InPlace {
 		t.Kids = append(t.Kids, App(Name("inplace"), Int(int64(ip[0])), Int(int64(ip[1]))))
 	}
+	if len(h.Kept) > 0 {
+		kept := []*Term{Name("kept")}
+		for _, i := range h.Kept {
+			kept = append(kept, Int(int64(i)))
+		}
+		t.Kids = append(t.Kids, App(kept[0], kept[1:]...))
+	}
 	if len(h.Outs) > 0 {
 		outs := []*Term{Name("outs")}
 		for _, i := range h.Outs {

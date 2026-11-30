@@ -1,0 +1,9 @@
+// THE BROWSER (ADR 0039, 0193): a layer over `js`, the language, declared by the
+// host's own names. NO PORTABILITY CLAIM.
+//
+// A global object is a module (browser/document), a method its interface's
+// (EventTarget.addEventListener(t, …)), a property a function of its object, its
+// write the setter JavaScript names `set x`. Each is checked against the standards'
+// WebIDL, against TypeScript's derivation from it, and against the browser itself.
+glue js
+backend js

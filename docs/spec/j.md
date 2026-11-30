@@ -145,7 +145,7 @@ assert use module provides pub export axiom true false`.
 
 **Contextual**, keywords only in the clause positions the grammar gives them, identifiers everywhere
 else: `where ensure invariant pure index variadic inout out linear as host expr stmt call stdcall import lib checked
-comma_ok success relevant calls ordered ctx`; `mod`, an operator only between two operands (ADR 0082); `record`
+comma_ok success relevant calls ordered kept ctx`; `mod`, an operator only between two operands (ADR 0082); `record`
 before a brace, a record's former, and `with` between a value and a brace, override (ADR 0128); and the
 model's data words (`repr word niche narrow structural backend link build artifact data include fact
 underlying read write realize glue triple cpu runtime c pack size len`, §2.12; `NULL` among a C call's arguments, C's null pointer (ADR 0131); `realize` states which declarations
@@ -326,7 +326,9 @@ arrow       ::= "fn" params result? clause*
   v ∈ S) (R) pure`, its codomain the `where` sentence ∀ u ∈ S : ∀ v ∈ S : c(u, v) ∈ R, owed at
   each call with c the argument; `pure` makes c a function symbol of the logic (congruence, a ∀
   over its arguments instantiated at them, a let of its application a ground equation), owed at a
-  call by a λ that writes no captured cell and runs no effect.
+  call by a λ that writes no captured cell and runs no effect. A codomain `()` claims nothing.
+- **`kept` follows a host's callback parameter**, `callback ∈ EventListener kept` (ADR 0191, 0193): the host
+  holds the function after the call (callbacks.md §9).
 
 ### 2.5 Bodies
 

@@ -49,6 +49,8 @@ func ShowName(n string) string {
 	// a definition kept apart from the target's realization is the one the
 	// program wrote (ADR 0161)
 	n = strings.TrimSuffix(n, OwnSuffix)
+	// an arm's binder named apart is the one the program wrote (armApart)
+	n = strings.Replace(n, armBinderSuffix, "", 1)
 	return Spell(n)
 }
 

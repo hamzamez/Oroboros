@@ -5382,3 +5382,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/native/header-win.oro java`
 - new source — `examples/native/header-win.oro js`
 - new source — `examples/native/header-win.oro windows`
+
+## 2026-11-30 — on dbe297e8, with uncommitted changes
+
+**Reason:** counter.oro added, the first page, refused on the four targets; every other program unchanged (ADR 0193, kept)
+
+952 runs: 651 emitted, 301 refused; 14687 of 14739 integer operations bounded, 1970 of 2270 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `examples/browser/counter.oro go`
+- new source — `examples/browser/counter.oro java`
+- new source — `examples/browser/counter.oro js`
+- new source — `examples/browser/counter.oro windows`

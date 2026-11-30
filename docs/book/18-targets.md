@@ -57,7 +57,7 @@ func HostsMain() int {
 }
 ```
 
-<!-- gen js docs/book/code/hosts/hello.oro -->
+<!-- gen browser docs/book/code/hosts/hello.oro -->
 ```js
 export function hostsMain() {
     console.log("hello");
@@ -321,7 +321,7 @@ counts in thousandths of a second and its dates are built from those, so the dec
 divide and multiply by 1000 to present the same interface. (The range is `0..2^52` here,
 because that is what a JavaScript number holds exactly.)
 
-<!-- run js docs/book/code/hosts/year.oro -->
+<!-- run browser docs/book/code/hosts/year.oro -->
 ```
 1970
 2001
@@ -338,10 +338,10 @@ What about a host with no file?
 <!-- portable docs/book/code/hosts/year.oro -->
 ```
   go       accepted
-  js       accepted
+  browser  accepted
   java     refused   docs/book/code/hosts/year.oro: in main: clock.year_of is not bound — it is not a parameter, not a definition, and not a primitive on this target
   windows  refused   docs/book/code/hosts/year.oro: in main: clock.year_of is not bound — it is not a parameter, not a definition, and not a primitive on this target
-portable to go, js — not java, windows
+portable to go, browser — not java, windows
 ```
 
 Chapter 7 introduced this tool for word sizes. Here is its other half. A program reaches
@@ -813,7 +813,7 @@ export fn main() {
 }
 ```
 
-<!-- gen js docs/book/code/hosts/histogram-any.oro -->
+<!-- gen browser docs/book/code/hosts/histogram-any.oro -->
 ```
 gen: hosts-main: h[x] := … is a store, defined only on its table's domain, and 0 <= x does not follow
   known: nothing
@@ -844,7 +844,7 @@ export fn main() {
 }
 ```
 
-<!-- run js docs/book/code/hosts/histogram-js.oro -->
+<!-- run browser docs/book/code/hosts/histogram-js.oro -->
 ```
 2
 3
@@ -878,7 +878,7 @@ export fn main() {
 }
 ```
 
-<!-- run js docs/book/code/hosts/every-js.oro -->
+<!-- run browser docs/book/code/hosts/every-js.oro -->
 ```
 every element is at most the length
 ```
@@ -1150,13 +1150,12 @@ host is, in principle, a new directory of such files and a printer for its synta
 
 ---
 
-## 18.8 The targets
+## 18.8 The four targets
 
 | target | the host | a program becomes |
 |---|---|---|
 | `go` | the Go toolchain | Go source |
-| `js` | a JavaScript engine: the browser | an ES module |
-| `browser` | `js` with a page's document (§18.6) | an ES module |
+| `browser` | a browser: a JavaScript engine and a page's document (§18.6) | an ES module |
 | `java` | the Java virtual machine: Android | Java source |
 | `windows` | Windows on x86-64, through LLVM | LLVM IR, then a native executable |
 
@@ -1177,7 +1176,12 @@ time. Naming more of the machine makes a program faster and less portable, and t
 the target's data, as everything in this section is. `windows` names none, and runs on any
 64-bit Windows.
 
-The first four are languages with large libraries of their own, and a program for them is
+JavaScript is a layer: `js` is the language and what every place that runs it has, and `browser` glues it, as
+`windows` glues Win32. `node` glues it too, with files and the process. A program that reads a file is therefore
+refused for the browser, which has none, and the same program builds for `node`, which runs JavaScript where a
+test or a tool needs it and is not one of the four.
+
+The first three are languages with large libraries of their own, and a program for them is
 mostly calls into what is already there. The last is different in kind. There is no
 runtime underneath and no library: the "host functions" are LLVM's instructions and the
 operating system's exported calls, and things such as printing an integer or joining two

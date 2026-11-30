@@ -20,8 +20,8 @@ func TestTheMeetIsAntitone(t *testing.T) {
 	chain := [][]string{
 		{"go"},
 		{"go", "java", "windows"},
-		{"go", "java", "windows", "js"},
-		{"go", "java", "windows", "js", "blas.oro"},
+		{"go", "java", "windows", "browser"},
+		{"go", "java", "windows", "browser", "blas.oro"},
 	}
 	var prev core.Word
 	for i, s := range chain {

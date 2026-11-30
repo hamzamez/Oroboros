@@ -28,7 +28,9 @@ import (
 // same argument types, same result types — and behaviourally by the three tools
 // in `examples/io/`, which produce byte-identical output on three hosts.
 func TestTheUnprefixedModulesShareOneInterface(t *testing.T) {
-	targets := []string{"go", "js", "java"}
+	// a page has no files and no standard output (ADR 0193), so the browser's part of a
+	// module is what it can be, and that part is the same interface
+	targets := []string{"go", "node", "java", "browser"}
 	loaded := map[string]*Target{}
 	for _, n := range targets {
 		tg, err := LoadTargetLayers(n, []string{"../targets"}, []string{"../lib"})
@@ -89,6 +91,9 @@ func TestTheUnprefixedModulesShareOneInterface(t *testing.T) {
 			got := sigsOf(loaded[n], mod)
 			for name, want := range ref {
 				have, ok := got[name]
+				if !ok && n == "browser" {
+					continue
+				}
 				if !ok {
 					t.Errorf("%s declares %s.%s and %s does not — "+
 						"an unprefixed module is a claim every target must meet",

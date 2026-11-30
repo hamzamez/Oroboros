@@ -930,7 +930,7 @@ export fn small(n ∈ 0..10^18) (Bool) {
 
 <!-- portable docs/book/code/numbers/two-scales.oro -->
 ```
-portable to go, js, java, windows
+portable to go, browser, java, windows
 ```
 
 0.0825 is 33/400, so `n * 0.0825` has the numerator `n * 33`, up to 3.3 × 10¹⁹, and Go's word
@@ -1171,7 +1171,7 @@ func NumbersMean(v0 float64, v1 float64) float64 {
 }
 ```
 
-<!-- gen js docs/book/code/numbers/mean.oro -->
+<!-- gen browser docs/book/code/numbers/mean.oro -->
 ```js
 export function numbersMean(v0, v1) {
     return ((v0 + v1) / 2);

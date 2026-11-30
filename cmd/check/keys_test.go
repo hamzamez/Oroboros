@@ -222,3 +222,79 @@ func TestNoVerdictReadsProse(t *testing.T) {
 		t.Fatalf("scanned %d files: the scan cannot see the code it guards", scanned)
 	}
 }
+
+// AN EDITED TEST RERUNS ITS PACKAGE (checktime-2026-11-30): the steps that run the compiler
+// and no test of its own keep their keys, the packages that do not read it keep theirs, and
+// what each does read moves its key. The faults: every step keyed on every test; a package
+// keyed on its own folder, which a change to the compiler then leaves.
+func TestAnEditedTestRerunsItsPackage(t *testing.T) {
+	base := map[string]string{
+		"core/x.go": "a", "core/x_test.go": "a", "emit/e.go": "a", "emit/e_test.go": "a", "ir/i.go": "a", "ir/i_test.go": "a",
+		"cmd/build/b.go": "a", "cmd/build/b_test.go": "a", "cmd/check/c.go": "a", "cmd/check/c_test.go": "a",
+		"gauntlet/stdlib/s_test.go": "a", "gauntlet/differential/run.go": "a", "gauntlet/differential/cases/q.oro": "a",
+		"targets/go/go.oro": "a", "lib/io.oro": "a", "gauntlet/check/outcomes.txt": "a", "docs/book/01-tour.md": "a",
+	}
+	keysWith := func(edited string) treeKeys {
+		var paths []string
+		for p := range base {
+			paths = append(paths, p)
+		}
+		return keysOf(paths, func(p string) ([]byte, bool) {
+			if p == edited {
+				return []byte("edited"), true
+			}
+			return []byte(base[p]), true
+		}, "salt")
+	}
+	k0 := keysWith("")
+	steps := []string{"emission", "gauntlet", "ir", "assemble", "differential", "book", "tooling", "vet", "compiler"}
+	pkgs := []string{"oroboros/cmd/build", "oroboros/ir", "oroboros/emit", "oroboros/core", "oroboros/cmd/check"}
+	moved := func(edited string) (out []string) {
+		k := keysWith(edited)
+		for _, s := range steps {
+			if k.of(s) != k0.of(s) {
+				out = append(out, s)
+			}
+		}
+		for _, p := range pkgs {
+			if k.pkg(p) != k0.pkg(p) {
+				out = append(out, strings.TrimPrefix(p, "oroboros/"))
+			}
+		}
+		if k.chapters["docs/book/01-tour.md"] != k0.chapters["docs/book/01-tour.md"] {
+			out = append(out, "chapter")
+		}
+		return out
+	}
+	all := strings.Join(append(append([]string(nil), steps...), "cmd/build", "ir", "emit", "core", "cmd/check", "chapter"), " ")
+	for edited, want := range map[string]string{
+		"cmd/build/b_test.go":               "vet compiler cmd/build emit core cmd/check",
+		"cmd/check/c_test.go":               "vet compiler emit core cmd/check",
+		"ir/i_test.go":                      "vet compiler ir emit core cmd/check",
+		"gauntlet/stdlib/s_test.go":         "tooling vet compiler emit core cmd/check",
+		"gauntlet/differential/run.go":      "emission gauntlet ir assemble differential book tooling vet compiler emit core cmd/check chapter",
+		"cmd/check/c.go":                    "emission gauntlet ir assemble differential book tooling vet compiler emit core cmd/check chapter",
+		"core/x.go":                         all,
+		"emit/e.go":                         all,
+		"targets/go/go.oro":                 all,
+		"lib/io.oro":                        all,
+		"gauntlet/differential/cases/q.oro": all,
+	} {
+		if got := strings.Join(moved(edited), " "); got != want {
+			t.Errorf("%s edited moves %s; want %s", edited, got, want)
+		}
+	}
+	PlantTestsReadByAll = true
+	got := strings.Join(moved("cmd/build/b_test.go"), " ")
+	PlantTestsReadByAll = false
+	if !strings.Contains(got, "emission") {
+		t.Errorf("every step keyed on every test: a test's edit should move the emission, got %s", got)
+	}
+	PlantPackageReadsItself = true
+	k0 = keysWith("")
+	got = strings.Join(moved("core/x.go"), " ")
+	PlantPackageReadsItself = false
+	if strings.Contains(got, "cmd/build") {
+		t.Errorf("a package keyed on its folder alone should keep cmd/build's key when core moves, got %s", got)
+	}
+}

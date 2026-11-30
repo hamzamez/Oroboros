@@ -202,7 +202,7 @@ func LoopGcd(v0 int, v1 int) int {
 }
 ```
 
-<!-- gen js docs/book/code/loop/gcd-gen.oro -->
+<!-- gen browser docs/book/code/loop/gcd-gen.oro -->
 ```js
 export function loopGcd(v0, v1) {
     let v24 = v0;
@@ -599,7 +599,7 @@ digit off `m` and puts its character on the *front* of `s`, so the digits come o
 right order though they were found backwards. This is how `io.print_int` works inside, on
 every computer there is.
 
-<!-- run js docs/book/code/loop/digits.oro -->
+<!-- run browser docs/book/code/loop/digits.oro -->
 ```
 0
 7

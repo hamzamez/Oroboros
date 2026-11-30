@@ -316,7 +316,25 @@ func (c *checker) compilerStep() result {
 	if err != nil {
 		return result{status: fail, detail: err.Error()}
 	}
+	// A PACKAGE WHOSE TESTS PASSED under the key of what they read has that verdict
+	// (keys.go); a run from scratch reuses none
+	c.packageRuns = map[string]bool{}
+	var reused []string
+	for p := range listed {
+		if c.incremental && len(c.keys.files) > 0 && c.prior.Packages[p] != "" && c.prior.Packages[p] == c.keys.pkg(p) {
+			reused = append(reused, strings.TrimPrefix(p, "oroboros/"))
+			delete(listed, p)
+		}
+	}
+	sort.Strings(reused)
+	if len(listed) == 0 {
+		return result{status: pass, detail: "every package's tests passed under this key"}
+	}
+	// the table, and over it what this machine's last run observed
 	times := readTestTimes(filepath.Join(c.root, "gauntlet", "check", "testtimes.txt"))
+	for k, t := range readTestTimes(filepath.Join(c.work, "testtimes.txt")) {
+		times[k] = t
+	}
 	groups := plan(listed, times, c.testProcs)
 	type ran struct {
 		g      group
@@ -351,8 +369,12 @@ func (c *checker) compilerStep() result {
 			cmd.Dir = c.root
 			// AN INCREMENTAL RUN SAMPLES the property tests' cases from a fresh
 			// seed; a run from scratch draws their fixed seeds whole (ir/property_test.go)
+			// THE COLLECTOR RUNS A QUARTER AS OFTEN, bounded: it was half of a compiling
+			// test's CPU, and with every processor taken that is the step's time
+			// (six at once: 555 → 316 s of CPU; checktime-2026-11-30)
+			cmd.Env = append(os.Environ(), "GOGC=400", "GOMEMLIMIT=1200MiB")
 			if c.incremental {
-				cmd.Env = append(os.Environ(), "ORO_PROPERTY=sample")
+				cmd.Env = append(cmd.Env, "ORO_PROPERTY=sample")
 			}
 			var out bytes.Buffer
 			cmd.Stdout = &out
@@ -393,8 +415,39 @@ func (c *checker) compilerStep() result {
 		}
 	}
 	sort.Strings(missing)
+	// what each package's tests said: all of them reported, and none failed
+	for p := range listed {
+		c.packageRuns[p] = true
+	}
+	for p, ts := range listed {
+		for _, t := range ts {
+			if !seen[testKey{p, t}] {
+				c.packageRuns[p] = false
+			}
+		}
+	}
+	for _, r := range runs {
+		for k, e := range r.report {
+			if e.Action == "fail" {
+				c.packageRuns[k.pkg] = false
+			}
+		}
+		if r.err != nil && r.g.pkg != "" {
+			c.packageRuns[r.g.pkg] = false // a group that ended otherwise: a timeout, a crash
+		}
+		if r.err != nil && r.g.pkg == "" && !anyFailed(r.report) {
+			for _, p := range r.g.pkgs {
+				c.packageRuns[p] = false
+			}
+		}
+	}
 	logPath := filepath.Join(c.work, "logs", "compiler.log")
 	_ = os.WriteFile(logPath, []byte(log.String()), 0o644)
+	for k, t := range times { // a package reused keeps the weights it had
+		if _, ran := observed[k]; !ran {
+			observed[k] = t
+		}
+	}
 	_ = writeTestTimes(filepath.Join(c.work, "testtimes.txt"), observed)
 	rel, _ := filepath.Rel(c.root, logPath)
 	n := 0
@@ -409,6 +462,9 @@ func (c *checker) compilerStep() result {
 	}
 	detail := fmt.Sprintf("%d tests in %d processes, the longest %s (%s) — %s", n, len(groups),
 		runs[longest].took, runs[longest].g.name(), filepath.ToSlash(rel))
+	if len(reused) > 0 {
+		detail = strings.Join(reused, ", ") + " reused; " + detail
+	}
 	if len(missing) > 0 {
 		return result{status: fail, detail: fmt.Sprintf("%d test(s) did not run: %s — %s",
 			len(missing), strings.Join(first(missing, 5), ", "), filepath.ToSlash(rel))}
@@ -424,6 +480,16 @@ func (c *checker) compilerStep() result {
 			log: strings.Join(tails, "\n")}
 	}
 	return result{status: pass, detail: detail}
+}
+
+// anyFailed says a group's stream reports a failed test.
+func anyFailed(report map[testKey]testEvent) bool {
+	for _, e := range report {
+		if e.Action == "fail" {
+			return true
+		}
+	}
+	return false
 }
 
 func first(xs []string, n int) []string {

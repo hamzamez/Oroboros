@@ -21,7 +21,7 @@ host's own tools, since a target's output is that host's source and the host com
 | target | the compiler writes | what runs it | needs |
 |---|---|---|---|
 | `go` | a Go file | `go build` | Go |
-| `js` | an ES module (`.mjs`) | `node` | Node.js |
+| `browser` | an ES module (`.mjs`) | a page, or `node` | a browser; Node.js to check the module |
 | `java` | a Java class | `javac`, `java` | a JDK |
 | `windows` | LLVM IR (`.ll`) for x86-64 | `clang`, `llvm-dlltool`, `lld-link` | LLVM |
 | `windows32` | LLVM IR for i686 | `clang`, `llvm-dlltool`, `lld-link` | the same |
@@ -65,11 +65,11 @@ go run ./cmd/build -target=go -o hello.exe docs/book/code/compile/hello.oro
 hello
 ```
 
-The same command with `-target=js` writes `hello.mjs`, run with `node hello.mjs`; with
+The same command with `-target=browser` writes `hello.mjs`, loaded by a page or run with `node hello.mjs`; with
 `-target=java` it writes a directory of classes, run with `java -cp hello Main`; with
 `-target=windows` it writes `hello.exe`:
 
-<!-- run js docs/book/code/compile/hello.oro -->
+<!-- run browser docs/book/code/compile/hello.oro -->
 ```
 hello
 ```
@@ -153,10 +153,10 @@ go run ./cmd/portable docs/book/code/compile/twice.oro
 <!-- portable docs/book/code/compile/twice.oro -->
 ```
   go       accepted  gen-twice-plus: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
-  js       accepted  gen-twice-plus: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
+  browser  accepted  gen-twice-plus: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
   java     accepted  gen-twice-plus: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
   windows  accepted  gen-twice-plus: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
-portable to go, js, java, windows
+portable to go, browser, java, windows
 ```
 
 A sixth, `go run ./cmd/check`, is the repository's own gate: it runs every test, recompiles every
@@ -278,7 +278,7 @@ below has an `int` parameter, since `n` fits one, and a `long` result, since the
 
 **7. Printing.** One printer per host writes the IR as that host's source:
 
-<!-- gen js docs/book/code/compile/twice.oro -->
+<!-- gen browser docs/book/code/compile/twice.oro -->
 ```javascript
 export function compileTwicePlus(v0) {
     return ((v0 * 2) + 1);
@@ -326,9 +326,9 @@ export fn main() {
 <!-- portable docs/book/code/compile/upper.oro -->
 ```
   go       accepted  
-  js       refused   docs/book/code/compile/upper.oro: in main: `go/strings`.ToUpper is not bound — it is not a parameter, not a definition, and not a primitive on this target
+  browser  refused   docs/book/code/compile/upper.oro: in main: `go/strings`.ToUpper is not bound — it is not a parameter, not a definition, and not a primitive on this target
 …
-portable to go — not js, java, windows
+portable to go — not browser, java, windows
 ```
 
 <!-- run go docs/book/code/compile/upper.oro -->
@@ -456,7 +456,7 @@ func main() {
 A name Go cannot declare is refused, and so is `-package` on a target that is not Go, whose file
 declares no package:
 
-<!-- gen js docs/book/code/compile/twice.oro -package calc -->
+<!-- gen browser docs/book/code/compile/twice.oro -package calc -->
 ```
 gen: -package names the Go package the emitted file declares, and this target's backend is js, whose file has none
 ```
@@ -503,7 +503,7 @@ go -C C:\path\to\oroboros run ./cmd/build -target=go -o $PWD\hello.exe $PWD\hell
 
 ```bash
 mkdir -p ~/oro-play && cd ~/oro-play
-go -C /path/to/oroboros run ./cmd/build -target=js -o "$PWD/hello.mjs" "$PWD/hello.oro"
+go -C /path/to/oroboros run ./cmd/build -target=browser -o "$PWD/hello.mjs" "$PWD/hello.oro"
 node hello.mjs
 ```
 

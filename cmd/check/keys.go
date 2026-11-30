@@ -50,6 +50,54 @@ func pathClass(p string) string {
 	return "base"
 }
 
+// A TEST IS READ BY ITS PACKAGE'S TESTS (checktime-2026-11-30). A step that runs the
+// compiler and not the compiler's tests reads no _test.go file: the emission sweep, the
+// gauntlet, the IR's reprinting, the assembly, the differential and the book. The surveys'
+// tests are the tooling step's own. vet and the compiler step read every one.
+func stepReads(step, p string) bool {
+	if PlantTestsReadByAll || !strings.HasSuffix(p, "_test.go") {
+		return true
+	}
+	switch step {
+	case "emission", "gauntlet", "ir", "assemble", "differential", "book":
+		return false
+	case "tooling":
+		return strings.HasPrefix(p, "gauntlet/stdlib/")
+	}
+	return true
+}
+
+// PlantTestsReadByAll keys every step on every test, as before: an edited test then reruns
+// the sweep (TestAnEditedTestRerunsItsPackage).
+var PlantTestsReadByAll bool
+
+// packageReads says whether a compiler package's tests may read path p. emit, core and
+// cmd/check read the repository's Go as text (the inventory, the plants' registry, the
+// check's own steps), and so every file; the others run the compiler, over the programs,
+// the targets, the library and the book's code, and read no other package's test, nor the
+// check, the surveys' tests, the baseline or the differential's runner.
+func packageReads(pkg, p string) bool {
+	dir := strings.TrimPrefix(pkg, "oroboros/")
+	switch {
+	case PlantPackageReadsItself:
+		return strings.HasPrefix(p, dir+"/")
+	case dir != "ir" && !strings.HasPrefix(dir, "ir/") && dir != "presburger" && dir != "cmd/build" && dir != "cmd/gen" &&
+		dir != "cmd/oro" && dir != "cmd/intervals" && dir != "cmd/portable":
+		return true
+	case strings.HasSuffix(p, "_test.go"):
+		return filepath.ToSlash(filepath.Dir(p)) == dir
+	case strings.HasPrefix(p, "cmd/check/"), strings.HasPrefix(p, "gauntlet/check/"),
+		strings.HasPrefix(p, "gauntlet/differential/") && strings.HasSuffix(p, ".go"),
+		strings.HasPrefix(p, "gauntlet/stdlib/") && strings.HasSuffix(p, ".go"):
+		return false
+	}
+	return true
+}
+
+// PlantPackageReadsItself keys a package's tests on its own folder alone: a change to the
+// compiler then reuses cmd/build's verdicts (TestAnEditedTestRerunsItsPackage).
+var PlantPackageReadsItself bool
+
 // PlantProseInTheBase hashes prose into the base, as the single tree hash did:
 // a prose change then reruns every step (TestAProseChangeLeavesEveryKey).
 var PlantProseInTheBase bool
@@ -60,6 +108,31 @@ type treeKeys struct {
 	tree     string
 	base     string
 	chapters map[string]string
+	files    []fileSum // the base's, in path order
+	salt     string
+}
+
+type fileSum struct{ path, sum string }
+
+// of is the key of what step name reads, the base restricted to it.
+func (k treeKeys) of(name string) string {
+	return k.over(func(p string) bool { return stepReads(strings.TrimSuffix(name, "-windows32"), p) })
+}
+
+// pkg is the key of what a package's tests read.
+func (k treeKeys) pkg(p string) string {
+	return k.over(func(f string) bool { return packageReads(p, f) })
+}
+
+func (k treeKeys) over(reads func(string) bool) string {
+	h := sha256.New()
+	for _, f := range k.files {
+		if reads(f.path) {
+			fmt.Fprintf(h, "%s\x00%s\n", f.path, f.sum)
+		}
+	}
+	fmt.Fprint(h, k.salt)
+	return hex.EncodeToString(h.Sum(nil))
 }
 
 // keysOf hashes the files git would track (tracked, and untracked but not
@@ -77,6 +150,7 @@ func keysOf(paths []string, read func(string) ([]byte, bool), salt string) treeK
 		h.Write(b)
 	}
 	seen := map[string]bool{}
+	var files []fileSum
 	for _, p := range paths {
 		if p == "" || seen[p] {
 			continue
@@ -90,16 +164,20 @@ func keysOf(paths []string, read func(string) ([]byte, bool), salt string) treeK
 		switch c := pathClass(p); {
 		case c == "base" || (c == "prose" && PlantProseInTheBase):
 			add(base, p, b)
+			s := sha256.Sum256(b)
+			files = append(files, fileSum{p, hex.EncodeToString(s[:])})
 		case c == "chapter":
 			chapterBytes[p] = b
 		}
 	}
 	fmt.Fprint(tree, salt)
 	fmt.Fprint(base, salt)
-	k := treeKeys{tree: hex.EncodeToString(tree.Sum(nil)), base: hex.EncodeToString(base.Sum(nil)), chapters: map[string]string{}}
+	k := treeKeys{tree: hex.EncodeToString(tree.Sum(nil)), base: hex.EncodeToString(base.Sum(nil)), chapters: map[string]string{},
+		files: files, salt: salt}
+	code := k.of("book")
 	for p, b := range chapterBytes {
 		h := sha256.New()
-		h.Write([]byte(k.base))
+		h.Write([]byte(code))
 		add(h, p, b)
 		k.chapters[p] = hex.EncodeToString(h.Sum(nil))
 	}

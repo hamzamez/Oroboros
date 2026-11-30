@@ -108,7 +108,12 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(2)
 	}
-	defer os.RemoveAll(tmp)
+	// os.Exit runs no deferred call, so every way out removes the folder itself: a chapter
+	// that does not hold left its five tools behind, 53 MB
+	exit := func(code int) {
+		os.RemoveAll(tmp)
+		os.Exit(code)
+	}
 	// THE TOOLS, built here, or taken from ORO_BOOK_TOOLS when the check's book
 	// step built them once for every chapter (cmd/check/book.go)
 	tool := map[string]string{}
@@ -124,7 +129,7 @@ func main() {
 		tool[t] = filepath.Join(tmp, t+".exe")
 		if out := run("go", "build", "-o", tool[t], "./cmd/"+t); out != "" {
 			fmt.Fprint(os.Stderr, out)
-			os.Exit(2)
+			exit(2)
 		}
 	}
 
@@ -216,14 +221,14 @@ func main() {
 			switch args[0] {
 			case "go", "windows", "windows32":
 				exe = filepath.Join(tmp, "prog.exe")
-			case "js":
+			case "browser", "js", "node":
 				exe = filepath.Join(tmp, "prog.mjs")
 			case "java":
 				exe = filepath.Join(tmp, "prog-classes") // the build writes a class directory
 				os.RemoveAll(exe)
 			default:
 				fmt.Fprintf(os.Stderr, "line %d: run on %s is not something this checker does\n", open, args[0])
-				os.Exit(2)
+				exit(2)
 			}
 			os.Remove(exe)
 			// What follows the path is `build`'s own flags, `-checked`. A block with
@@ -232,7 +237,7 @@ func main() {
 			loose := strings.Contains(block, "…")
 			if _, err := os.Stat(exe); err != nil {
 				got = norm(said)
-			} else if args[0] == "js" {
+			} else if strings.HasSuffix(exe, ".mjs") {
 				got = norm(run("node", exe))
 				ok = block == got || loose && within(block, got)
 			} else if args[0] == "java" {
@@ -255,6 +260,7 @@ func main() {
 	fmt.Printf("%s: %d block(s) checked, %d failed; %d block(s) carry no directive and were not checked\n",
 		os.Args[1], checked, failed, unchecked)
 	if failed > 0 {
-		os.Exit(1)
+		exit(1)
 	}
+	exit(0)
 }

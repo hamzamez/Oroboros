@@ -23,7 +23,7 @@ func TestJavaScriptEmitsTheTotalisationAndItsImport(t *testing.T) {
 	for k := range emit.JSImports {
 		delete(emit.JSImports, k)
 	}
-	tg, err := emit.LoadTargetLayers("js", []string{"../targets"}, []string{"../lib"})
+	tg, err := emit.LoadTargetLayers("node", []string{"../targets"}, []string{"../lib"})
 	if err != nil {
 		t.Fatal(err)
 	}

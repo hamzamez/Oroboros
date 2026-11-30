@@ -42,7 +42,8 @@ func TestTheBodyMemoChangesNoFact(t *testing.T) {
 		f    *Func
 	}
 	var units []unit
-	srcs, _ := filepath.Glob(filepath.Join("..", "examples", "native", "*.oro"))
+	all, _ := filepath.Glob(filepath.Join("..", "examples", "native", "*.oro"))
+	srcs := sampleOf(t, all)
 	for _, src := range srcs {
 		for _, target := range []string{"go", "windows"} {
 			tg, p, err := compilePath(src, target, Options{})
@@ -58,7 +59,7 @@ func TestTheBodyMemoChangesNoFact(t *testing.T) {
 		if tg.Name != "windows" {
 			continue
 		}
-		for _, fn := range []string{"add", "mul", "sub", "div", "rem", "render"} {
+		for _, fn := range sampleOf(t, []string{"add", "mul", "sub", "div", "rem", "render"}) {
 			f, err := buildNatCallee(tg, fn, natPrefix+fn)
 			if err != nil {
 				t.Fatal(err)
@@ -66,7 +67,7 @@ func TestTheBodyMemoChangesNoFact(t *testing.T) {
 			units = append(units, unit{"windows/" + fn, tg, f})
 		}
 	}
-	if len(units) < 20 {
+	if len(units) < 20 && !inSample() {
 		t.Fatalf("%d functions: the corpus cannot see the memo", len(units))
 	}
 	compare := func() (differ []string, hits int, off, on time.Duration) {
@@ -97,6 +98,9 @@ func TestTheBodyMemoChangesNoFact(t *testing.T) {
 		t.Fatal("the memo answered no evaluation, so the comparison cannot see it")
 	}
 	t.Logf("%d functions, %d evaluations answered by the memo; the analyses %v without it, %v with", len(units), hits, off.Round(time.Millisecond), on.Round(time.Millisecond))
+	if inSample() {
+		return // the faults are seen on the whole corpus
+	}
 	PlantBodyKeyNoParams = true
 	differ, _, _, _ = compare()
 	PlantBodyKeyNoParams = false

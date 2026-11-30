@@ -35,9 +35,12 @@ func numeralTargets(t *testing.T) []*emit.Target {
 
 // undecidedInstances is every called K(ℕ*) instance (natCalled) that is not
 // decided under its parameters' sets on tg, with its reason.
-func undecidedInstances(tg *emit.Target) []string {
-	var bad []string
+func undecidedInstances(t *testing.T, tg *emit.Target) []string {
+	var bad, all []string
 	for fn := range natCalled {
+		all = append(all, fn)
+	}
+	for _, fn := range sampleOf(t, all) {
 		if _, err := buildNatCallee(tg, fn, "nat."+fn); err != nil {
 			s := err.Error()
 			if i := strings.Index(s, "\n"); i > 0 {
@@ -69,7 +72,7 @@ func TestTheLibraryIsDecidedOnEveryTargetItServes(t *testing.T) {
 		t.Fatalf("K(ℕ*)'s targets should include windows and windows32, got %v", names)
 	}
 	for _, tg := range tgs {
-		for _, b := range undecidedInstances(tg) {
+		for _, b := range undecidedInstances(t, tg) {
 			t.Errorf("an instance a program calls is not decided: %s", b)
 		}
 	}

@@ -555,7 +555,7 @@ func FailMust(v0 int) int {
 }
 ```
 
-<!-- gen js docs/book/code/fail/must.oro -->
+<!-- gen browser docs/book/code/fail/must.oro -->
 ```js
 export function failMust(v0) {
     if (((v0 & 1) === 0)) {
@@ -762,7 +762,7 @@ out of date. Here it is answered by a set, and a `case` that forgets a member do
 compile. The three named kinds are the ones a program can usually do something about. The
 fourth, `'other`, carries the host's own error for everything else.
 
-<!-- run js docs/book/code/fail/file.oro -->
+<!-- run node docs/book/code/fail/file.oro -->
 ```
 12
 -1
@@ -820,7 +820,7 @@ func FailSave(v0 string, v1 []byte) int {
 }
 ```
 
-<!-- gen js docs/book/code/fail/save.oro -->
+<!-- gen node docs/book/code/fail/save.oro -->
 ```js
 export function failSave(v0, v1) {
     let v2;

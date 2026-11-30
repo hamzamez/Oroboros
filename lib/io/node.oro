@@ -1,0 +1,10 @@
+// io.print on Node, where a process has a standard output (targets/node): a page has none, only
+// a console of lines.
+provides node io {
+    // ---- and the same without the newline
+    //
+    // `process.stdout.write`, not `console.log`, and it is the ONE place this
+    // module reaches past the console: `console.log` appends a newline and has no
+    // form that does not. `process` is a Node global, so this needs no import.
+    fn print(s ∈ String) (String) { host stmt "process.stdout.write(${s})" }
+}

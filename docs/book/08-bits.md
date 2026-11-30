@@ -130,7 +130,7 @@ export fn main() {
 204
 ```
 
-<!-- run js docs/book/code/bits/ops.oro -->
+<!-- run browser docs/book/code/bits/ops.oro -->
 ```
 8
 14
@@ -756,7 +756,7 @@ export fn main() {
 440920331
 ```
 
-<!-- run js docs/book/code/bits/hash.oro -->
+<!-- run browser docs/book/code/bits/hash.oro -->
 ```
 440920331
 ```
@@ -774,7 +774,7 @@ On Go the product above fitted in the 64-bit word, so the compiler multiplied ho
 masked. JavaScript's word stops at 2⁵³, and a 56-bit product does not fit. Chapter 7 would
 refuse. Here is what happens instead:
 
-<!-- gen js docs/book/code/bits/wrap.oro -->
+<!-- gen browser docs/book/code/bits/wrap.oro -->
 ```javascript
 …
 export function bitsStep(v0, v1) {
@@ -875,7 +875,7 @@ export fn main() {
 88168267
 ```
 
-<!-- run js docs/book/code/bits/hash64.oro -->
+<!-- run browser docs/book/code/bits/hash64.oro -->
 ```
 3877610009
 88168267
@@ -1100,7 +1100,7 @@ export fn scale(n ∈ 0..255, k ∈ 0..8) (0..65280) { n << k }
 export fn invert(n ∈ -2^31..2^31-1) (-2^31..2^31-1) { ~n }
 ```
 
-<!-- gen js docs/book/code/bits/narrow.oro -->
+<!-- gen browser docs/book/code/bits/narrow.oro -->
 ```javascript
 …
 export function bitsDiffer(v0, v1) {
@@ -1147,7 +1147,7 @@ export fn mask(n ∈ -2^52..2^52) (0..2^40-1) { n & (2^40 - 1) }
 export fn mix(a ∈ 0..2^50, b ∈ 0..2^50) (0..2^51) { a ⊕ b }
 ```
 
-<!-- gen js docs/book/code/bits/wide.oro -->
+<!-- gen browser docs/book/code/bits/wide.oro -->
 ```javascript
 …
 export function bitsMask(v0) {
@@ -1174,8 +1174,8 @@ export fn low(n ∈ -2^63..2^63-1) (0..255) { n & 255 }
 <!-- portable docs/book/code/bits/no-js.oro -->
 ```
 …
-portable to go, js, java, windows
-W(go, js, java, windows) = [-9007199254740991, 9007199254740991]   (the meet of their words: derived, not assumed — ADR 0026)
+portable to go, browser, java, windows
+W(go, browser, java, windows) = [-9007199254740991, 9007199254740991]   (the meet of their words: derived, not assumed — ADR 0026)
 ```
 
 The cost differs by target and the answer does not: a `BigInt` `&` per call on JavaScript, an

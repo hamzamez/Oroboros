@@ -67,16 +67,17 @@ import (
 // Kept as an empty map rather than deleted outright so that `render` still has
 // one place to grow if a construct ever needs per-target spelling again.
 var ops = map[string]map[string]string{
-	"go": {}, "js": {}, "java": {}, "windows": {}, "windows32": {},
+	"go": {}, "browser": {}, "node": {}, "java": {}, "windows": {}, "windows32": {},
 }
 
 // Printing is target-native on every host — it is the one thing a portable
 // program cannot do — so the harness supplies the `main` that prints, and a
 // case only ever defines `run`.
 var driver = map[string]struct{ uses, print string }{
-	"go":   {"use go\nuse go/fmt", "fmt.Println"},
-	"js":   {"use js\nuse js/console as console", "console.log"},
-	"java": {"use java\nuse java/System as sys", "sys.out_println"},
+	"go":      {"use go\nuse go/fmt", "fmt.Println"},
+	"browser": {"use js\nuse js/console as console", "console.log"},
+	"node":    {"use js\nuse js/console as console", "console.log"},
+	"java":    {"use java\nuse java/System as sys", "sys.out_println"},
 	// WINDOWS (ADR 0080, docs/spec/llvm.md) prints through lib/win/print.oro,
 	// written in the language's operators over WriteFile.
 	"windows": {"use win/print", "print.print_int"},
@@ -98,7 +99,8 @@ var driver = map[string]struct{ uses, print string }{
 // rather than in a program.
 var stringDriver = map[string]struct{ uses, print string }{
 	"go":        {"use go\nuse go/fmt", "fmt.Println"},
-	"js":        {"use js\nuse js/console as console", "console.log"},
+	"browser":   {"use js\nuse js/console as console", "console.log"},
+	"node":      {"use js\nuse js/console as console", "console.log"},
 	"java":      {"use java\nuse java/System as sys", "sys.out_println"},
 	"windows":   {"use win/print", "print.print_str"},
 	"windows32": {"use win/print", "print.print_str"},
@@ -122,7 +124,8 @@ var artifact = map[string]struct {
 	"go":        {"out.exe", func(o string) *exec.Cmd { return exec.Command(o) }},
 	"windows":   {"out.exe", func(o string) *exec.Cmd { return exec.Command(o) }},
 	"windows32": {"out.exe", func(o string) *exec.Cmd { return exec.Command(o) }},
-	"js":        {"out.mjs", func(o string) *exec.Cmd { return exec.Command("node", o) }},
+	"browser":   {"out.mjs", func(o string) *exec.Cmd { return exec.Command("node", o) }},
+	"node":      {"out.mjs", func(o string) *exec.Cmd { return exec.Command("node", o) }},
 	// THE JVM PRINTS IN THE PLATFORM CHARSET unless told otherwise, so a U+FFFD
 	// came out as `?` on Windows (strings.md §5, a property of PRINTING, not of
 	// the program). The output is compared as bytes, so it is asked for in
@@ -401,8 +404,8 @@ func repoRoot() string {
 // targets are the four every case runs on, unless `-targets` names others;
 // allTargets are every target a case may name, in a skip or `// checked:`. The
 // second tier, windows32, runs only when named (cmd/check -tier2).
-var targets = []string{"go", "js", "java", "windows"}
-var allTargets = []string{"go", "js", "java", "windows", "windows32"}
+var targets = []string{"go", "browser", "java", "windows"}
+var allTargets = []string{"go", "browser", "java", "windows", "windows32", "node"}
 
 // buildBin is cmd/build, built once into the work directory; caseDir holds
 // the cases (`-cases DIR`, for the harness's own test).
@@ -418,6 +421,13 @@ func runCase(w *strings.Builder, c, work string, keep bool) bool {
 		panic(err)
 	}
 	src := string(raw)
+
+	// A CASE THAT NEEDS A PROCESS, its arguments or its files, says `// on: node`, and is
+	// built for Node beside the browser, which a skip then says has none
+	targets := targets
+	if strings.Contains(src, "\n// on: node\n") && slices.Contains(targets, "browser") {
+		targets = append(slices.Clone(targets), "node")
+	}
 
 	// A case may exclude a target, with the reason in the file. That is a
 	// real answer — a program using a host's own name is not portable and
@@ -461,7 +471,7 @@ func runCase(w *strings.Builder, c, work string, keep bool) bool {
 		variants[t] = []string{""}
 	}
 	if strings.Contains(src, "// big-repr: both") {
-		for _, t := range []string{"go", "js", "java"} {
+		for _, t := range []string{"go", "browser", "java"} {
 			variants[t] = []string{"host", "limbs"}
 		}
 	}
@@ -678,9 +688,14 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	if !keep {
-		defer func() { _ = os.RemoveAll(work) }()
-	} else {
+	// os.Exit runs no deferred call, so every way out removes the folder itself
+	exit := func(code int) {
+		if !keep {
+			_ = os.RemoveAll(work)
+		}
+		os.Exit(code)
+	}
+	if keep {
 		fmt.Println("work:", work)
 	}
 
@@ -691,7 +706,7 @@ func main() {
 	gb.Dir = repoRoot()
 	if out, err := gb.CombinedOutput(); err != nil {
 		fmt.Fprintf(os.Stderr, "building cmd/build: %v\n%s", err, out)
-		os.Exit(1)
+		exit(1)
 	}
 
 	// THE CASES RUN IN PARALLEL, `jobs` at a time. Each builds into its own
@@ -759,7 +774,8 @@ func main() {
 	fmt.Println()
 	if fails > 0 {
 		fmt.Printf("\n%d case(s) failed\n", fails)
-		os.Exit(1)
+		exit(1)
 	}
 	fmt.Println("\nall cases agree on every target")
+	exit(0)
 }

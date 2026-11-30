@@ -19,7 +19,7 @@ and prints the subtotal, the sales tax and the total:
 ```
 
 It is 74 lines. It reads a file that may not exist, treats text that may be malformed, does
-exact arithmetic on money, and runs unchanged on four targets. It is adapted from
+exact arithmetic on money, and runs unchanged on Go, the JVM, Windows and Node. It is adapted from
 `examples/num/ledger.oro` in this repository, and it is in [code/whole/](code/whole/). `go
 run docs/book/check.go docs/book/20-whole.md` re-runs every block. Checked 2026-11-16.
 
@@ -49,7 +49,7 @@ total    62.75
 Check it by hand. 12.50 × 2 is 25.00. 0.99 × 3 is 2.97. 3 × 10 is 30.00. Together 57.97.
 The tax at 8.25% is 4.782525, which is 4.78 to the cent. And 57.97 + 4.78 is 62.75.
 
-<!-- run js docs/book/code/whole/purchases.oro -->
+<!-- run node docs/book/code/whole/purchases.oro -->
 ```
 subtotal 57.97
 tax      4.78
@@ -65,7 +65,7 @@ total    62.75
 
 <!-- portable docs/book/code/whole/purchases.oro -->
 ```
-portable to go, js, java, windows
+portable to go, java, windows — not browser
 ```
 
 The same text, the same three lines, on a Go binary, in a JavaScript engine and in a native
@@ -440,7 +440,7 @@ fits.
 
 <!-- portable docs/book/code/whole/no-size.oro -->
 ```
-portable to go, js, java, windows
+portable to go, java, windows — not browser
 ```
 
 This one is refused nowhere, and that is an answer too. A file of any length has any number

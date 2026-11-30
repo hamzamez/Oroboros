@@ -76,7 +76,7 @@ func TestASkipIsACheckedClaim(t *testing.T) {
 		return string(b)
 	}
 	good, digits := read("alloc-copies"), read("u128-fact")
-	const skip = "// skip: js because \"`go/math/bits`.Add64 is not bound\""
+	const skip = "// skip: browser because \"`go/math/bits`.Add64 is not bound\""
 	if !strings.Contains(digits, skip+"\n") {
 		t.Fatal("u128-fact no longer skips JavaScript for Go's math/bits: restate the control")
 	}
@@ -88,7 +88,7 @@ func TestASkipIsACheckedClaim(t *testing.T) {
 	}
 	write("a-control", digits)
 	write("b-stale", "// skip: java because \"anything\"\n"+good)
-	write("c-wrong-reason", plantOnce(t, digits, skip, "// skip: js because \"a reason it does not have\""))
+	write("c-wrong-reason", plantOnce(t, digits, skip, "// skip: browser because \"a reason it does not have\""))
 	write("d-no-reason", "// skip: windows\n"+good)
 	cmd := exec.Command("go", "run", "run.go", "-j", "4", "-cases", dir)
 	cmd.Dir = "../../gauntlet/differential"
@@ -102,7 +102,7 @@ func TestASkipIsACheckedClaim(t *testing.T) {
 		"FAIL b-stale — a skip is not what the target does",
 		"java: skipped because \"anything\", and it builds, runs and agrees: a stale skip",
 		"FAIL c-wrong-reason — a skip is not what the target does",
-		"js: skipped because \"a reason it does not have\", and it fails otherwise",
+		"browser: skipped because \"a reason it does not have\", and it fails otherwise",
 		"FAIL d-no-reason — `// skip: windows` states no reason",
 		"3 case(s) failed",
 	}

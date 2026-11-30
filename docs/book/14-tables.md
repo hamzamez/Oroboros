@@ -397,7 +397,7 @@ export fn how_many(t ∈ Array(Bool)) (Int) where len(t) <= 10^6 {
 }
 ```
 
-<!-- gen js docs/book/code/tables/walks.oro -->
+<!-- gen browser docs/book/code/tables/walks.oro -->
 ```js
 export function tablesBiggest(v0) {
     let v4 = 0;
@@ -471,7 +471,7 @@ export fn gaps(t ∈ Array(0..1000)) (Array(Int)) where len(t) >= 2 {
 export fn evens(n ∈ 0..1000) (Array(Bool)) { array { i % 2 == 0 : i ∈ 0..n-1 } }
 ```
 
-<!-- gen js docs/book/code/tables/rules.oro -->
+<!-- gen browser docs/book/code/tables/rules.oro -->
 ```js
 export function tablesGaps(v0) {
     const n1 = ((v0.length - 2) + 1);
@@ -682,7 +682,7 @@ All of it fuses. `total(each(fn(x) { x * x }, t))` runs as one loop with a multi
 it, and no function is called at run time: `each`, the little function passed to it, and
 `total` were all unfolded while compiling.
 
-<!-- run js docs/book/code/tables/library.oro -->
+<!-- run browser docs/book/code/tables/library.oro -->
 ```
 31
 173

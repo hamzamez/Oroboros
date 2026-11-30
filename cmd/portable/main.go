@@ -17,7 +17,7 @@
 // integer (emit/bounded.go).
 //
 //	go run ./cmd/portable examples/io/wc.oro
-//	go run ./cmd/portable -require go,js examples/io/wc.oro   # exit 1 unless portable to both
+//	go run ./cmd/portable -require go,browser examples/io/wc.oro   # exit 1 unless portable to both
 package main
 
 import (
@@ -34,11 +34,11 @@ import (
 )
 
 func main() {
-	targetList := flag.String("targets", "go,js,java,windows", "the targets to compile for")
+	targetList := flag.String("targets", "go,browser,java,windows", "the targets to compile for")
 	require := flag.String("require", "", "exit 1 unless the program is portable to these targets (comma-separated)")
 	path := flag.String("path", "lib", "search path for imported modules")
 	flag.Usage = func() {
-		fmt.Fprintf(os.Stderr, "usage: portable [-targets go,js,java,windows] [-require T,…] SRC.oro\n")
+		fmt.Fprintf(os.Stderr, "usage: portable [-targets go,browser,java,windows] [-require T,…] SRC.oro\n")
 		flag.PrintDefaults()
 	}
 	flag.Parse()

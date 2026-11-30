@@ -124,6 +124,7 @@ type checker struct {
 	keys           treeKeys
 	prior          runRecord
 	incremental    bool
+	packageRuns    map[string]bool // each compiler package run, and whether its tests all passed
 	chapterRuns    map[string]chapterRecord
 	chaptersReused int
 	medianMovedBy  float64       // in -timing, the paired ratio at the median when the compiler moved it (quiet.go)
@@ -205,6 +206,9 @@ func withTargets(ts []struct{ name, ext string }, f func()) {
 	f()
 }
 
+// PlantAcceptFromScratch lets an accept reuse nothing, as before.
+var PlantAcceptFromScratch bool
+
 func main() {
 	skipList := flag.String("skip", "", "comma-separated steps to skip")
 	onlyList := flag.String("only", "", "comma-separated steps to run, and no others")
@@ -272,6 +276,9 @@ func main() {
 	if side := filepath.Join(filepath.Dir(c.root), "oroboros-tmp"); dirExists(side) {
 		for _, k := range []string{"TMP", "TEMP", "TMPDIR", "GOTMPDIR"} {
 			os.Setenv(k, side)
+		}
+		if n := sweepLeftovers(side, time.Now()); n > 0 {
+			fmt.Printf("── %d director(ies) earlier runs left in %s removed\n", n, side)
 		}
 	}
 	var c32 *checker
@@ -357,6 +364,12 @@ func main() {
 	default:
 		c.incremental = true
 	}
+	// AN ACCEPT REUSES VERDICTS as a plain run does: a step, a package or a chapter that
+	// passed under its key passed, whatever the run is for. Until 2026-11-30 an accept with
+	// no passing run of its tree ran everything from scratch
+	if *accept != "" && hashErr == nil && scratchWhy == "" && !PlantAcceptFromScratch {
+		c.incremental = true
+	}
 	if *accept != "" && hashErr == nil {
 		if v, ok := prior, havePrior; ok {
 			if why := reuseRefusal(v, began, c, c32); why == "" {
@@ -391,7 +404,7 @@ func main() {
 	memo := map[string]bool{}
 	if c.incremental {
 		for _, s := range steps {
-			if isBaseStep(s.name) && reusedStep(prior, s.name, keys.base) {
+			if isBaseStep(s.name) && reusedStep(prior, s.name, keys.of(s.name)) {
 				memo[s.name] = true
 			}
 		}

@@ -64,7 +64,7 @@ prints a string and ends the line; `io.print` prints it and does not.
 The last line is not a trick. A literal may hold any character of any writing system, and it
 prints the same on every target:
 
-<!-- run js docs/book/code/text/hello.oro -->
+<!-- run node docs/book/code/text/hello.oro -->
 ```
 hello, world
 
@@ -528,7 +528,7 @@ func TextLetter(v0 int) string {
 }
 ```
 
-<!-- gen js docs/book/code/text/letter.oro -->
+<!-- gen browser docs/book/code/text/letter.oro -->
 ```js
 export function textLetter(v0) {
     return (String.fromCodePoint((97 + v0)));
@@ -651,7 +651,7 @@ func TextSmile() string {
 }
 ```
 
-<!-- gen js docs/book/code/text/smile.oro -->
+<!-- gen browser docs/book/code/text/smile.oro -->
 ```js
 export function textSmile() {
     return "caf\u00E9 \uD83D\uDE42";
@@ -687,7 +687,7 @@ answering three different questions, each about its own storage, and all three c
 
 <!-- portable docs/book/code/text/smile.oro -->
 ```
-portable to go, js, java, windows
+portable to go, browser, java, windows
 ```
 
 The program is portable anyway, because it never asked.
@@ -965,7 +965,7 @@ export fn main() {
 0
 ```
 
-<!-- run js docs/book/code/text/before.oro -->
+<!-- run browser docs/book/code/text/before.oro -->
 ```
 -1
 1
@@ -1190,7 +1190,7 @@ Go's answer, a position in bytes, and the program that calls it runs on Go only.
 
 <!-- portable docs/book/code/text/host.oro -->
 ```
-portable to go — not js, java, windows
+portable to go — not browser, java, windows
 ```
 
 The last line of `main` shows the one piece of care this needs. A Go `string` is any sequence

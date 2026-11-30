@@ -740,7 +740,7 @@ start
 end
 ```
 
-<!-- run js docs/book/code/effects/run.oro -->
+<!-- run browser docs/book/code/effects/run.oro -->
 ```
 start
 1

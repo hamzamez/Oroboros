@@ -209,7 +209,7 @@ export fn summary(n ∈ 0..100) (Int) {
 }
 ```
 
-<!-- gen js docs/book/code/state/counters.oro -->
+<!-- gen browser docs/book/code/state/counters.oro -->
 ```js
 export function stateSummary(v0) {
     let v13 = 0;
@@ -443,7 +443,7 @@ The second arm matters. `h` has positions 0 to 9, so `h[t[i]]` needs `t[i]` to b
 and the arm before it sends everything else round again untouched. Below it, `t[i]` is
 proven a digit.
 
-<!-- run js docs/book/code/state/histogram.oro -->
+<!-- run browser docs/book/code/state/histogram.oro -->
 ```
 2
 3
@@ -650,14 +650,14 @@ store is a store in `each`'s loop, one per element, in the loop's order, and eve
 section decides it there. Its position `x` is `t[i]`, a digit by `histogram`'s header. Nothing is
 copied: `h` is written in place, as in the loop above.
 
-<!-- run js docs/book/code/state/each-hist.oro -->
+<!-- run browser docs/book/code/state/each-hist.oro -->
 ```
 2
 3
 0
 ```
 
-<!-- run js docs/book/code/state/digits.oro -->
+<!-- run browser docs/book/code/state/digits.oro -->
 ```
 2
 3
@@ -758,7 +758,7 @@ export fn zero_first(t ∈ Array(Int)) (Array(Int)) where len(t) > 0 {
 }
 ```
 
-<!-- gen js docs/book/code/state/copy.oro -->
+<!-- gen browser docs/book/code/state/copy.oro -->
 ```js
 export function stateZeroFirst(v0) {
     const v4 = v0.length;
@@ -968,7 +968,7 @@ by the last digit
 as they went in, `41` first, and so do `22` before `12` and `13` before the two `3`s. A sort
 that keeps that is **stable**, and this one is. It is why the answer is the same everywhere:
 
-<!-- run js docs/book/code/state/by-digit.oro -->
+<!-- run browser docs/book/code/state/by-digit.oro -->
 ```
 41
 31
@@ -1007,7 +1007,7 @@ gen: docs/book/code/state/no-twice.oro: both: R2: the buffer b is handed to one 
 Inside `mix`, `a` and `c` would be two names for one buffer: 14.5's alias, arriving through
 the parameter list.
 
-<!-- run js docs/book/code/state/insertion.oro -->
+<!-- run browser docs/book/code/state/insertion.oro -->
 ```
 1
 1
@@ -1412,7 +1412,7 @@ func StateLookup(v0 int) int {
 }
 ```
 
-<!-- gen js docs/book/code/state/lookup.oro -->
+<!-- gen browser docs/book/code/state/lookup.oro -->
 ```js
 export function stateLookup(v0) {
     const v15 = {1: 10, 2: 20, 5: 50};

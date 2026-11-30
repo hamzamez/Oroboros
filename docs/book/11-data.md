@@ -121,7 +121,7 @@ Nothing was built to hold them. (`swap` takes and gives `*big.Int`s because `Int
 integer, and a host may hand it any; chapter 7 is why.) JavaScript cannot, so there the compiler returns a small
 object:
 
-<!-- gen js docs/book/code/data/header.oro -->
+<!-- gen browser docs/book/code/data/header.oro -->
 ```js
 export function dataDivmod(v0, v1) {
     return {f0: ((Math.trunc(v0 / v1) + 0)), f1: (((v0 % v1) + 0))};

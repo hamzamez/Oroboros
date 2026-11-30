@@ -13,6 +13,9 @@ import (
 // body, so a pass that rewrites the function is answered with the analysis
 // before it.
 func TestTheAnalysisMemoChangesNoFact(t *testing.T) {
+	if inSample() {
+		t.Skip("the memo is off (analysisMemoOn), so no compile is answered by it: a run from scratch checks it")
+	}
 	run := func() (int, int) {
 		ResetAnalysisMemo()
 		srcs, _ := filepath.Glob(filepath.Join("..", "examples", "native", "*.oro"))

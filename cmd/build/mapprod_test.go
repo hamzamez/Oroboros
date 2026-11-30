@@ -21,7 +21,7 @@ func runOn(t *testing.T, src, target string) (string, error) {
 	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	art := map[string]string{"js": "p.mjs", "java": "classes"}[target]
+	art := map[string]string{"js": "p.mjs", "node": "p.mjs", "browser": "p.mjs", "java": "classes"}[target]
 	if art == "" {
 		art = "p.exe"
 	}
@@ -31,7 +31,7 @@ func runOn(t *testing.T, src, target string) (string, error) {
 	}
 	var cmd *exec.Cmd
 	switch target {
-	case "js":
+	case "js", "node", "browser":
 		cmd = program("node", art)
 	case "java":
 		cmd = program("java", "-cp", art, "Main")

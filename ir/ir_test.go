@@ -119,7 +119,7 @@ var corpus = []struct{ src, target string }{
 	{"examples/native/smooth-go.oro", "go"},
 	{"examples/json/tokenize.oro", "go"},
 	{"examples/json/tree.oro", "go"},
-	{"examples/io/wc.oro", "js"},
+	{"examples/io/wc.oro", "node"},
 	{"examples/big/limbs.oro", "windows"},
 	{"gauntlet/differential/cases/map-dynamic.oro", "java"},
 	{"gauntlet/differential/cases/map-keys.oro", "go"},

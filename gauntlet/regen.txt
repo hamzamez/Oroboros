@@ -23,14 +23,14 @@ go   examples/native/search.oro        native      gauntlet/go/gen_search_native
 go   examples/json/tokenize.oro        gen         gauntlet/go/gen_jsontok.go
 go   examples/json/tree.oro            tree        gauntlet/go/gen_jsontree.go
 # JavaScript
-js   examples/native/dot.oro           native      gauntlet/js/gen_dot_native.mjs
-js   examples/native/centroid.oro      native      gauntlet/js/gen_centroid_native.mjs
-js   examples/native/generic-js.oro    native      gauntlet/js/gen_generic_native.mjs
-js   examples/native/wordcount-js.oro  native      gauntlet/js/gen_wordcount_native.mjs
-js   examples/native/smooth-js.oro     native      gauntlet/js/gen_smooth_native.mjs
-js   examples/native/search.oro        native      gauntlet/js/gen_search_native.mjs
-js   examples/json/tokenize.oro        native      gauntlet/js/gen_jsontok_native.mjs
-js   examples/json/tree.oro            native      gauntlet/js/gen_jsontree_native.mjs
+browser examples/native/dot.oro           native      gauntlet/js/gen_dot_native.mjs
+browser examples/native/centroid.oro      native      gauntlet/js/gen_centroid_native.mjs
+browser examples/native/generic-js.oro    native      gauntlet/js/gen_generic_native.mjs
+browser examples/native/wordcount-js.oro  native      gauntlet/js/gen_wordcount_native.mjs
+browser examples/native/smooth-js.oro     native      gauntlet/js/gen_smooth_native.mjs
+browser examples/native/search.oro        native      gauntlet/js/gen_search_native.mjs
+browser examples/json/tokenize.oro        native      gauntlet/js/gen_jsontok_native.mjs
+browser examples/json/tree.oro            native      gauntlet/js/gen_jsontree_native.mjs
 # Java
 java examples/native/dot.oro           nat-dot     gauntlet/java/gen/NatDot.java
 java examples/native/centroid.oro      nat-centroid gauntlet/java/gen/NatCentroid.java

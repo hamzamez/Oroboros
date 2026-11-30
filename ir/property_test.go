@@ -3,6 +3,7 @@ package ir
 import (
 	"math/rand"
 	"os"
+	"sort"
 	"strconv"
 	"testing"
 	"time"
@@ -68,4 +69,26 @@ func TestAPropertyTestSamplesItsCases(t *testing.T) {
 	if scaledNeed(100, 55, 220) != 25 {
 		t.Error("an anti-vacuity bound scales with the cases drawn")
 	}
+}
+
+// inSample says this run samples its properties' cases.
+func inSample() bool { return os.Getenv("ORO_PROPERTY") == "sample" }
+
+// sampleOf is the corpus a property ranges over: all of it in a run from scratch, and in an
+// incremental one a third of it, drawn afresh, the draw logged. A property is ∀ c ∈ C : P(c)
+// and c is a case of it, so the cases accumulate over runs as propertyCases' do. What the
+// corpus is *for*, that a planted fault is seen on it, is asked of the whole corpus alone.
+func sampleOf(t *testing.T, corpus []string) []string {
+	t.Helper()
+	sort.Strings(corpus)
+	if !inSample() || len(corpus) < 2 {
+		return corpus
+	}
+	r, _ := propertyCases(t, 1, 1)
+	out := append([]string(nil), corpus...)
+	r.Shuffle(len(out), func(i, j int) { out[i], out[j] = out[j], out[i] })
+	out = out[:(len(out)+2)/3]
+	sort.Strings(out)
+	t.Logf("sampled %v of %d", out, len(corpus))
+	return out
 }

@@ -45,6 +45,9 @@ type runRecord struct {
 	Keys     map[string]string
 	Ran      map[string]string // when each step's recorded verdict was computed
 	Chapters map[string]chapterRecord
+	// Packages is each compiler package whose tests all passed, with the key of what they
+	// read (keys.go): a run under that key has their verdict.
+	Packages map[string]string
 	// Scratch is when the last run from scratch ended: every step run, none
 	// reused, all passing. The memo is trusted for a day after it (keys.go).
 	Scratch string
@@ -96,15 +99,15 @@ func (c *checker) writeVerdict(v runRecord) error {
 	return os.WriteFile(c.verdictPath(), b, 0o644)
 }
 
-// reusable says whether record v decides an accept of the tree whose base key
-// is base, and why not: the base's verdicts are the record's when its compiler
+// reusable says whether record v decides an accept of the tree whose keys
+// are k, and why not: the base's verdicts are the record's when its compiler
 // and differential steps passed under this base (keys.go), the tree's prose
 // free to differ.
-func reusable(v runRecord, base string, differential string) (bool, string) {
+func reusable(v runRecord, k treeKeys, differential string) (bool, string) {
 	switch {
 	case v.Tree == "":
 		return false, "no run of this tree is recorded"
-	case (v.Keys["compiler"] != base || v.Keys[differential] != base) && !PlantVerdictAnyTree:
+	case (v.Keys["compiler"] != k.of("compiler") || v.Keys[differential] != k.of(differential)) && !PlantVerdictAnyTree:
 		return false, "the tree's base is not the one the last run checked"
 	case v.Steps["compiler"] != pass:
 		return false, "the last run's compiler step is " + string(v.Steps["compiler"])
@@ -161,12 +164,19 @@ func (c *checker) recordRun(began string, tier2 bool, emissions map[string]strin
 		}
 		v.Steps[name], v.Details[name], v.Ran[name] = r.status, r.detail, v.When
 		switch {
-		case name == "book":
-			v.Keys[name] = c.keys.base
 		case name == "endings":
 			v.Keys[name] = c.keys.tree
 		default:
-			v.Keys[name] = c.keys.base
+			v.Keys[name] = c.keys.of(name)
+		}
+	}
+	v.Packages = map[string]string{}
+	for p, k := range prior.Packages {
+		v.Packages[p] = k
+	}
+	for p, held := range c.packageRuns {
+		if delete(v.Packages, p); held {
+			v.Packages[p] = c.keys.pkg(p)
 		}
 	}
 	for name, d := range emissions {
@@ -195,7 +205,7 @@ func (c *checker) recordRun(began string, tier2 bool, emissions map[string]strin
 // reuseRefusal is why a record does not decide this accept, "" when it does:
 // the main tier's steps, and the second tier's differential when -tier2 runs.
 func reuseRefusal(v runRecord, tree string, c, c32 *checker) string {
-	if ok, why := reusable(v, c.keys.base, c.differentialStep()); !ok {
+	if ok, why := reusable(v, c.keys, c.differentialStep()); !ok {
 		return why
 	}
 	if c32 != nil && v.Steps[c32.differentialStep()] != pass {

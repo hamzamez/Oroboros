@@ -15,10 +15,11 @@ import (
 // equations, so two fact sets differing in an equation share an answer, which
 // the recomputation must catch.
 func TestTheEntailmentMemoChangesNoAnswer(t *testing.T) {
+	all, _ := filepath.Glob(filepath.Join("..", "examples", "native", "*.oro"))
+	srcs, fns := sampleOf(t, all), sampleOf(t, []string{"add", "mul", "sub", "render"})
 	run := func() (hits, mismatches int, took time.Duration) {
 		emit.ResetEntailMemo()
 		t0 := time.Now()
-		srcs, _ := filepath.Glob(filepath.Join("..", "examples", "native", "*.oro"))
 		for _, src := range srcs {
 			for _, target := range []string{"go", "windows"} {
 				_, _, _ = compilePath(src, target, Options{})
@@ -28,7 +29,7 @@ func TestTheEntailmentMemoChangesNoAnswer(t *testing.T) {
 			if tg.Name != "windows" {
 				continue
 			}
-			for _, fn := range []string{"add", "mul", "sub", "render"} {
+			for _, fn := range fns {
 				if _, err := buildNatCallee(tg, fn, natPrefix+fn); err != nil {
 					t.Fatal(err)
 				}
@@ -43,10 +44,13 @@ func TestTheEntailmentMemoChangesNoAnswer(t *testing.T) {
 	if mism != 0 {
 		t.Errorf("%d answers from the table differ from their recomputation", mism)
 	}
-	if hits < 1000 {
+	if hits < 1000 && !inSample() {
 		t.Fatalf("%d hits: the corpus cannot see the table", hits)
 	}
 	t.Logf("%d questions answered by the table, every one equal to its recomputation", hits)
+	if inSample() {
+		return // the fault is seen on the whole corpus
+	}
 	emit.PlantEntailKeyNoEq = true
 	_, mism, _ = run()
 	emit.PlantEntailKeyNoEq = false

@@ -1284,6 +1284,9 @@ point too, found eleven, four fixed:
      it names, `f ∈ fn(e ∈ browser.Event) ()`, is taken (2026-11-30). **Open**.
 163. **A program of a host a target has not is refused for another reason**: the counter on Go is told about its
      cell, not that Go has no `browser/document` (2026-11-30). **Open**.
+169. **A page was given files.** Every program compiled for `js` compiled for `browser`, `os.ReadFile` among them, since
+     Node's declarations were in the layer below both; in a page it fails at its first line (2026-11-30). **Fixed**
+     ([firstclass](../../gauntlet/results/firstclass-2026-11-30.md)): they are `node`'s, and the browser refuses them.
 164. **One result beside a lent buffer could claim no set**: `fn take(b ∈ Array(0..9) linear) (r ∈ 0..9)` was refused,
      "declares 1 result(s) and does not produce them", and an `ensure` on it was read of the pair (2026-11-30).
      **Fixed** ([ensured](../../gauntlet/results/ensured-2026-11-30.md)).

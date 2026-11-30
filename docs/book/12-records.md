@@ -614,7 +614,7 @@ func RecordsMirror(v0 int, v1 int) (int, int) {
 …
 ```
 
-<!-- gen js docs/book/code/records/header.oro -->
+<!-- gen browser docs/book/code/records/header.oro -->
 ```js
 export function recordsMirror(v0, v1) {
     return {f0: v1, f1: v0};

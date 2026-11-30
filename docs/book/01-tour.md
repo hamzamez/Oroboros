@@ -40,10 +40,10 @@ go run ./cmd/build -target=go -o hello.exe docs/book/code/tour/hello.oro
 hello, world
 ```
 
-The same file builds for the browser's engine with `-target=js`, and prints the same line under
-Node:
+The same file builds for the browser with `-target=browser`, where the line goes to the page's console. Node
+runs the same module, and prints it:
 
-<!-- run js docs/book/code/tour/hello.oro -->
+<!-- run browser docs/book/code/tour/hello.oro -->
 ```
 hello, world
 ```
@@ -119,7 +119,7 @@ func TourSumTo(v0 int) int {
 That is a Go `for` loop over two `int`s, which is what you would have written. The same source on
 the other three targets:
 
-<!-- gen js docs/book/code/tour/sum.oro -->
+<!-- gen browser docs/book/code/tour/sum.oro -->
 ```javascript
 export function tourSumTo(v0) {
     let v12 = 0;
@@ -456,7 +456,7 @@ export fn main() {
 In Go, Java and C the second line wraps to a wrong number; in JavaScript it loses its low digits.
 Here it is 10²⁰, exactly, on every host:
 
-<!-- run js docs/book/code/tour/square.oro -->
+<!-- run browser docs/book/code/tour/square.oro -->
 ```
 144
 100000000000000000000
@@ -590,7 +590,7 @@ go run ./cmd/portable docs/book/code/tour/square.oro
 
 <!-- portable docs/book/code/tour/square.oro -->
 ```
-portable to go, js, java — not windows
+portable to go, browser, java — not windows
 ```
 
 Go, JavaScript and Java each have an integer of any size, `*big.Int`, `BigInt` and `BigInteger`,
@@ -612,7 +612,7 @@ export fn wide(n ∈ 0..2^63-1) (0..2^126) { n * n }
 
 <!-- portable docs/book/code/tour/wide.oro -->
 ```
-portable to go, js, java, windows
+portable to go, browser, java, windows
 ```
 
 On Go `wide` takes an `int` and returns a `*big.Int`; on JavaScript, whose numbers are exact only
@@ -636,7 +636,7 @@ export fn main() {
 }
 ```
 
-<!-- run js docs/book/code/tour/exact.oro -->
+<!-- run browser docs/book/code/tour/exact.oro -->
 ```
 exact
 165
@@ -653,7 +653,7 @@ set `S`. `tax` is 8.25% of an amount in cents, rounded to the cent, a tie going 
 1999 × 0.0825 is 164.9175, which rounds to 165, and 1000 × 0.0825 is 82.5, a tie, which goes to
 83. Here is what JavaScript received:
 
-<!-- gen js docs/book/code/tour/exact.oro -->
+<!-- gen browser docs/book/code/tour/exact.oro -->
 ```javascript
 export function tourExact() {
     return ((1 + 2) === 3);
@@ -1783,7 +1783,7 @@ abstract over its hosts, it uses them. And so:
 
 <!-- portable docs/book/code/tour/upper.oro -->
 ```
-portable to go — not js, java, windows
+portable to go — not browser, java, windows
 ```
 
 A program that names Go is a Go program, and the compiler says so. `io` and `os`, with no host in

@@ -164,7 +164,7 @@ mod
 1
 ```
 
-<!-- run js docs/book/code/integers/divide.oro -->
+<!-- run browser docs/book/code/integers/divide.oro -->
 ```
 3
 -3
@@ -1146,7 +1146,7 @@ export fn main() {
 -18446744073709551616
 ```
 
-<!-- run js docs/book/code/integers/huge.oro -->
+<!-- run browser docs/book/code/integers/huge.oro -->
 ```
 18446744073709551616
 1606938044258990275541962092341162602522202993782792835301376
@@ -1313,7 +1313,7 @@ go run ./cmd/portable docs/book/code/integers/words.oro
 <!-- portable docs/book/code/integers/words.oro -->
 ```
 …
-portable to go, js, java — not windows
+portable to go, browser, java — not windows
 ```
 
 `small` is a word everywhere: 2²⁶ squared is 2⁵², inside JavaScript's 2⁵³. `third` takes a
@@ -1335,7 +1335,7 @@ gen: integers-next: its parameter n ∈ Int is any integer, and an entry point o
 
 The same source on JavaScript, where it fits:
 
-<!-- gen js docs/book/code/integers/above.oro -->
+<!-- gen browser docs/book/code/integers/above.oro -->
 ```javascript
 …
 export function integersSmall(v0) {
@@ -1359,7 +1359,7 @@ export fn high(a ∈ 0..2^32-1) (Int) { (a * a + a) / 2^33 }
 export fn last(a ∈ 0..2^32-1) (0..999) { a * a / 3 % 1000 }
 ```
 
-<!-- gen js docs/book/code/integers/pair.oro -->
+<!-- gen browser docs/book/code/integers/pair.oro -->
 ```
 note: integers-last: 2 operation(s) of the unsigned word that its pair does not compute, held exactly: a * a; a * a / 3
 …
@@ -1382,7 +1382,7 @@ Windows both are one 64-bit word.
 A value of the unsigned word crosses an entry point as the integer a JavaScript caller holds
 it in, a `BigInt`, both ways. §7.9's `next` takes one and returns one:
 
-<!-- gen js docs/book/code/integers/next-u.oro -->
+<!-- gen browser docs/book/code/integers/next-u.oro -->
 ```javascript
 …
 export function integersNext(v0) {

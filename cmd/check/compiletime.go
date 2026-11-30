@@ -108,6 +108,7 @@ func sortedKeys(m map[timeKey]time.Duration) []timeKey {
 	for i, t := range targets {
 		order[t.name] = i
 	}
+	order["js"] = order["browser"] // the column's name in tables recorded before 2026-11-30
 	keys := make([]timeKey, 0, len(m))
 	for k := range m {
 		keys = append(keys, k)

@@ -87,7 +87,7 @@ func TestEveryPortableNameRunsOnEveryHost(t *testing.T) {
 		run              func(artifact string) *exec.Cmd
 	}{
 		{"go", "rt.exe", []string{"go"}, func(a string) *exec.Cmd { return program(a) }},
-		{"js", "rt.mjs", []string{"node"}, func(a string) *exec.Cmd { return program("node", a) }},
+		{"node", "rt.mjs", []string{"node"}, func(a string) *exec.Cmd { return program("node", a) }},
 		{"java", "classes", []string{"javac", "java"}, func(a string) *exec.Cmd {
 			return program("java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8",
 				"-Dsun.stdout.encoding=UTF-8", "-cp", a, "Main")
@@ -151,7 +151,7 @@ func TestCmpComparesOnEveryHost(t *testing.T) {
 		run              func(artifact string) *exec.Cmd
 	}{
 		{"go", "cmp.exe", []string{"go"}, func(a string) *exec.Cmd { return program(a) }},
-		{"js", "cmp.mjs", []string{"node"}, func(a string) *exec.Cmd { return program("node", a) }},
+		{"node", "cmp.mjs", []string{"node"}, func(a string) *exec.Cmd { return program("node", a) }},
 		{"java", "classes", []string{"javac", "java"}, func(a string) *exec.Cmd {
 			return program("java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", a, "Main")
 		}},
@@ -206,7 +206,7 @@ func TestCmpComparesOnEveryHost(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer func() { ir.PlantComponentEnsuresIgnored = false }()
-	for _, target := range []string{"js"} {
+	for _, target := range []string{"node"} {
 		out := filepath.Join(t.TempDir(), "readat.mjs")
 		if err := run("../../targets", witness, target, out, "../../lib", false, false, ""); err != nil {
 			t.Errorf("%s: the count scaled is in the word by ReadAt's ensure: %v", target, err)

@@ -72,6 +72,7 @@ func TestTheSplitCompilerStepRunsEveryTest(t *testing.T) {
 	if r.status != pass || !strings.Contains(r.detail, "3 tests in 3 processes") {
 		t.Fatalf("three tests on three processes: %s %s\n%s", r.status, r.detail, r.log)
 	}
+	_ = os.Remove(filepath.Join(c.work, "testtimes.txt")) // the weights the run observed, all 0
 	PlantGroupDropsATest = true
 	r = c.compilerStep()
 	PlantGroupDropsATest = false
@@ -136,22 +137,23 @@ func TestAVerdictIsReusedOnlyForItsTree(t *testing.T) {
 		t.Error("-tier2 left the input's hash unchanged")
 	}
 
+	k1, k2 := treeKeys{salt: "one"}, treeKeys{salt: "two"}
 	v := runRecord{Tree: "T1", Steps: map[string]status{"compiler": pass, "differential": pass, "tooling": pass},
-		Keys:     map[string]string{"compiler": "H1", "differential": "H1", "tooling": "H1"},
+		Keys:     map[string]string{"compiler": k1.of("compiler"), "differential": k1.of("differential"), "tooling": k1.of("tooling")},
 		Emission: map[string]string{"emission": "D1"}}
-	if ok, why := reusable(v, "H1", "differential"); !ok {
+	if ok, why := reusable(v, k1, "differential"); !ok {
 		t.Errorf("the record of this base, passing: want reused, got %s", why)
 	}
-	if ok, _ := reusable(v, "H2", "differential"); ok {
+	if ok, _ := reusable(v, k2, "differential"); ok {
 		t.Error("a record of another base was reused")
 	}
 	v.Steps["compiler"] = fail
-	if ok, _ := reusable(v, "H1", "differential"); ok {
+	if ok, _ := reusable(v, k1, "differential"); ok {
 		t.Error("a record whose compiler step failed was reused")
 	}
 	v.Steps["compiler"] = pass
 	PlantVerdictAnyTree = true
-	ok, _ := reusable(v, "H2", "differential")
+	ok, _ := reusable(v, k2, "differential")
 	PlantVerdictAnyTree = false
 	if !ok {
 		t.Error("with the tree unchecked, another tree's record should be reused, so the witness can fail")

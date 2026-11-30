@@ -29,7 +29,7 @@
 // throws, and a signature that does not say so is a lie a program cannot see
 // through. So the totalising form IS the binding, which is why nothing simpler
 // sits underneath this in `targets/js/`.
-provides js os/host {
+provides node os/host {
     // THIS IS os/host, ONE HOST'S CELL (oskinds-2026-10-06). `os` itself is a
     // library module, lib/os.oro, one definition over every host: each portable
     // call is (id + h) ∘ this cell's call, with h the classification written once

@@ -1,6 +1,7 @@
 package emit
 
 import (
+	"errors"
 	"fmt"
 	"math/big"
 	"strconv"
@@ -352,6 +353,14 @@ func DischargeRequires(set *RequireSet, tgt *Target, what string, sig *core.Sig,
 		}
 	}
 	if len(distinct) > 0 {
+		// WHERE THE RESIDUAL DOES NOT LOWER, a false claim on an argument's sort is the cause and is said: the
+		// intervals decide nothing then, and what the logic could not decide alone is no fault of the program's
+		if routeErr != nil {
+			var at *ClaimAtError
+			if err := Check(tgt, what, CStringBuffers(tgt, TypingMarksAsLets(AscribeParams(sig, KeepSortAscriptions(tgt.Word, false, t))))); errors.As(err, &at) {
+				return nil, fmt.Errorf("%s: %w", what, at)
+			}
+		}
 		e := &RequireError{msg: fmt.Sprintf("%s: %s", what, distinct[0].message(len(distinct)))}
 		if routeErr != nil {
 			e.msg += fmt.Sprintf("\n  The IR's intervals decided none of the ranges here, so the refinement layer was asked alone:\n"+

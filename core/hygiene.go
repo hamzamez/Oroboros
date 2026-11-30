@@ -143,3 +143,12 @@ func freshHint(p string, taken map[string]bool, params []string) string {
 		}
 	}
 }
+
+// ApartFrom is t with no binder spelled as one of names: the scope chain's rule for names that are in scope of a context
+// and not of the term, a block's own, in the postcondition the context takes from it.
+func ApartFrom(t *Term, names []string) *Term {
+	if len(names) == 0 {
+		return t
+	}
+	return hyg(t, [][]string{names})
+}

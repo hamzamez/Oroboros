@@ -439,6 +439,24 @@ func (r *refiner) groundHolds(pr *prepare, s sequent, f *facts, expand, full boo
 		for k, t := range idx {
 			cands[k] = t
 		}
+		// where a table the claim reads was stored
+		fv := map[string]bool{}
+		freeNames(g.Kids[2], fv)
+		for n := range fv {
+			for d, depth := r.storeDefs[n], 0; d != nil && depth < 16; depth++ {
+				switch {
+				case isApp(d, "set", 3):
+					if !hasBoundIndex(d.Kids[2]) {
+						cands[core.ShowTerm(d.Kids[2])] = d.Kids[2]
+					}
+					d = d.Kids[1]
+				case d.Kind == core.KName:
+					d = r.storeDefs[d.Name]
+				default:
+					d = nil
+				}
+			}
+		}
 		if set := g.Kids[1]; set.Kind == core.KApp && set.Op().Kind == core.KName && set.Op().Name == ".." && len(set.Args()) == 2 {
 			for _, e := range set.Args() {
 				if !(e.Kind == core.KName && (e.Name == "-inf" || e.Name == "+inf")) && !hasBoundIndex(e) {

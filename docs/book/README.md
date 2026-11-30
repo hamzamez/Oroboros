@@ -1348,6 +1348,15 @@ point too, found eleven, four fixed:
 191. **A program that stores a record read one variable for another: a wrong answer.** `fn k(a) { x = io.print_int(a + 1); a * 100 + x }`
      called with a variable `x`, beside a store of a record, gave 808 for 708, on every target (2026-11-30). Since records, 2026-11-17.
      **Fixed** ([recordvar](../../gauntlet/results/recordvar-2026-11-30.md)).
+192. **Each `if` statement with an effect doubled the code after it**: eight in a row compiled to 1,541 lines of Go, twenty not at
+     all (2026-11-30). **Fixed** where the statement writes nothing ([unitjoin](../../gauntlet/results/unitjoin-2026-11-30.md)); one that
+     writes a cell or a buffer beside its effect is **open**.
+193. **A loop that drives its index below 0 was accepted**, and on Windows wrote 81 entries before its buffer: `t = s + 1` in its
+     body, `again(k - 1, t)`, the next iteration's t read as this one's (2026-11-30). Since 2026-10-13. **Fixed**
+     ([ownvar](../../gauntlet/results/ownvar-2026-11-30.md)).
+194. **A read 200 past a table's end was accepted** where a block before it binds a name of the same spelling (2026-11-30). Since
+     2026-11-20. **Fixed** (the same).
+195. **An assertion about a process's id was proven** of what a block before it called by the same name (2026-11-30). **Fixed** (the same).
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

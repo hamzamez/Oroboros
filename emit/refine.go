@@ -800,6 +800,7 @@ func (r *refiner) walk(t *core.Term, f *facts) error {
 						return err
 					}
 				}
+				r.forget(t.Args()[0].Params...)
 				r.readChoices(op, t.Args()[0])
 				return r.walk(t.Args()[0], f)
 			}
@@ -814,6 +815,7 @@ func (r *refiner) walk(t *core.Term, f *facts) error {
 			if err := r.walk(op, f); err != nil {
 				return err
 			}
+			r.forget(k.Params...)
 			g := r.hostCallFacts(pr, args, k, f)
 			// A LENT BUFFER'S VERSION AFTER THE CALL has its length (lend.go):
 			// every store the λ made is len-preserving, len ∘ set = len ∘ π₁
@@ -838,8 +840,11 @@ func (r *refiner) walk(t *core.Term, f *facts) error {
 			// THE PRODUCER'S TAIL, where it runs straight to it: its facts, and
 			// each component equal to its binder (producerTail); a table's
 			// formulas and guards renamed to the binder, a scalar by an equation
-			if tg, comps, ok := r.producerTail(prod, f); ok && len(comps) == len(k.Params) && !PlantProducerTailUnread {
+			if tg, comps, spine, ok := r.producerTail(prod, f); ok && len(comps) == len(k.Params) && !PlantProducerTailUnread {
 				g = tg.clone()
+				if !PlantSpineNamesShared {
+					k = core.ApartFrom(k, spineApart(spine, k.Params, comps))
+				}
 				nf, ng := len(f.formulas), len(f.guards)
 				ren := map[string]*core.Term{}
 				for j, c := range comps {
@@ -857,6 +862,7 @@ func (r *refiner) walk(t *core.Term, f *facts) error {
 				gs := append(append([]*core.Term(nil), g.guards[:ng]...), renameAll(g.guards[ng:], ren)...)
 				g.formulas, g.guards = fs, gs
 			}
+			r.forget(k.Params...)
 			for j, pj := range projections(r.tgt, prod, len(k.Params)) {
 				// Pⱼ's loop is the producer's, walked under f: its head facts are
 				// found by f, and hold under what the components before it added
@@ -965,6 +971,7 @@ func (r *refiner) walk(t *core.Term, f *facts) error {
 				if err := r.walk(args[0], f); err != nil {
 					return err
 				}
+				r.forget(j)
 				return r.walk(args[1].Body(), inner)
 			}
 		case "table-build":
@@ -993,6 +1000,7 @@ func (r *refiner) walk(t *core.Term, f *facts) error {
 				if err := r.walk(args[0], inner); err != nil {
 					return err
 				}
+				r.forget(name)
 				return r.walk(args[1].Body(), inner)
 			}
 		case "map-build":
@@ -1005,10 +1013,11 @@ func (r *refiner) walk(t *core.Term, f *facts) error {
 				name := args[1].Params[0]
 				r.assumeLengthEq(inner, name, constant(0))
 				r.markName(name)
-				r.markMap(name)
 				if err := r.walk(args[0], f); err != nil {
 					return err
 				}
+				r.forget(name)
+				r.markMap(name)
 				return r.walk(args[1].Body(), inner)
 			}
 		case "iterate":
@@ -1289,7 +1298,17 @@ func (r *refiner) let(args []*core.Term, f *facts) error {
 	if k.Kind != core.KFn || len(k.Params) != 1 {
 		return nil
 	}
+	r.forget(k.Params...) // the value may have bound a name of the same spelling
 	inner := f.clone()
+	// A BLOCK THAT ENDS IN A STORE is its strongest postcondition, as a tuple pattern over one is (producerTail): the name is the
+	// store, over the block's own names, from which the name's scope is named apart. A table whose NUL the block stores
+	// holds one (ADR 0168).
+	var tail *core.Term
+	if g, t, spine, ok := r.straightStore(args[0], f); ok && !PlantBlocksStoreUnread {
+		k = core.ApartFrom(k, spine)
+		r.forget(k.Params...)
+		inner, tail = g.clone(), t
+	}
 	// A VALUE UNDER PROVEN FACTS (core.ProvenFactDef) is the value: a decided
 	// element claim kept on a call's result is logic, assumed in its body by
 	// the walk above, and every shape this binding reads (a length, a loop's
@@ -1339,6 +1358,12 @@ func (r *refiner) let(args []*core.Term, f *facts) error {
 			r.storeDefs = map[string]*core.Term{}
 		}
 		r.storeDefs[k.Params[0]] = val
+	}
+	if tail != nil {
+		if r.storeDefs == nil {
+			r.storeDefs = map[string]*core.Term{}
+		}
+		r.storeDefs[k.Params[0]] = tail
 	}
 	// A TABLE STORED FROM A RULE is the rule's extension (ADR 0115), its storage
 	// the program's and its value a function of the index: read where a claim is
@@ -2194,6 +2219,7 @@ func (r *refiner) iterate(args []*core.Term, f *facts) error {
 			return err
 		}
 	}
+	r.forget(lam.Params...)
 	g := f.clone()
 	// On entry each variable equals its initial value. That is sound for the
 	// FIRST iteration only, so it is deliberately not assumed: what is assumed
@@ -2306,6 +2332,12 @@ func (r *refiner) peeled(lam *core.Term, inits []*core.Term, f, g *facts) error 
 	var entries []loopEntry
 	var templ [][]*core.Term
 	short := false
+	lets := bodyLets(r.tgt, lam.Body())
+	scope := map[string]bool{}
+	freeNames(lam, scope)
+	for _, z := range inits {
+		freeNames(z, scope)
+	}
 	q := *r
 	q.loopDepth = 0
 	q.onAgain = func(args []*core.Term, at *facts) {
@@ -2317,7 +2349,16 @@ func (r *refiner) peeled(lam *core.Term, inits []*core.Term, f, g *facts) error 
 		row := make([]*core.Term, len(params))
 		for i, n := range params {
 			sub[n] = args[i]
-			row[i] = core.Rename2(args[i], initSub)
+			row[i] = core.Rename2(closeLets(args[i], lets, 0), initSub)
+			// A CANDIDATE IS A FORMULA AT THE LOOP'S HEAD: its names are the loop's
+			// variables and what is in scope outside the loop. An argument that reads a
+			// name of the body is of the iteration that bound it, and the next one binds
+			// the same name again: s <= t and t <= s, t the first iteration's s + 1, hold
+			// at the back edge whatever t is, so s + 1 = t = s was an invariant, and every
+			// later index was proven from it (peelscope-2026-11-30).
+			if !PlantPeeledNameOfTheBody && !r.inScope(row[i], scope) {
+				row[i] = core.Name(n) // no template
+			}
 		}
 		entries = append(entries, loopEntry{sub, at})
 		templ = append(templ, row)
@@ -2336,6 +2377,93 @@ func (r *refiner) peeled(lam *core.Term, inits []*core.Term, f, g *facts) error 
 		r.loopInv = nil
 	}
 	return r.clauses(lam.Body(), later)
+}
+
+// PlantPeeledNameOfTheBody lets a later iteration's candidate read a name the first iteration bound: a loop that runs its
+// index below 0 is accepted (TestAPeeledCandidateIsInScope).
+var PlantPeeledNameOfTheBody bool
+
+// PlantPeeledLetKept leaves such a name as it is where its binding is linear, so there is no candidate
+// (TestAPeeledCandidateIsInScope).
+var PlantPeeledLetKept bool
+
+// freeNames adds t's free names.
+func freeNames(t *core.Term, out map[string]bool) {
+	if t == nil {
+		return
+	}
+	if t.Kind == core.KName {
+		out[t.Name] = true
+	}
+	for _, k := range t.Kids {
+		freeNames(k, out)
+	}
+}
+
+// inScope is whether every name t reads is in scope or the target's.
+func (r *refiner) inScope(t *core.Term, scope map[string]bool) bool {
+	fv := map[string]bool{}
+	freeNames(t, fv)
+	for n := range fv {
+		if _, prim := r.tgt.Prims[n]; !prim && !scope[n] {
+			return false
+		}
+	}
+	return true
+}
+
+// bodyLets is the linear value of each name a loop's body binds by a `let` once; nil for a name bound again.
+func bodyLets(tgt *Target, body *core.Term) map[string]*core.Term {
+	out := map[string]*core.Term{}
+	var walk func(t *core.Term)
+	walk = func(t *core.Term) {
+		if t == nil {
+			return
+		}
+		if t.Kind == core.KFn {
+			for _, p := range t.Params {
+				out[p] = nil
+			}
+			walk(t.Body())
+			return
+		}
+		if v, lam, ok := asLet(tgt, t); ok {
+			x := lam.Params[0]
+			if _, again := out[x]; again {
+				out[x] = nil
+			} else if _, lin := asLinear(v); lin {
+				out[x] = v
+			} else {
+				out[x] = nil
+			}
+			walk(v)
+			walk(lam.Body())
+			return
+		}
+		for _, k := range t.Kids {
+			walk(k)
+		}
+	}
+	walk(body)
+	return out
+}
+
+// closeLets is t with each name of the body its value.
+func closeLets(t *core.Term, lets map[string]*core.Term, depth int) *core.Term {
+	if PlantPeeledLetKept || depth > 8 {
+		return t
+	}
+	fv, sub := map[string]bool{}, map[string]*core.Term{}
+	freeNames(t, fv)
+	for n := range fv {
+		if v := lets[n]; v != nil {
+			sub[n] = v
+		}
+	}
+	if len(sub) == 0 {
+		return t
+	}
+	return closeLets(core.Rename2(t, sub), lets, depth+1)
 }
 
 // plantPeelFault is a planted fault for TestPeelingChecksTheFirstIteration: it
@@ -4105,6 +4233,7 @@ func indexRefusal(cond *core.Term, format string, args ...any) error {
 func (r *refiner) markBound(t *core.Term) {
 	for _, k := range t.Kids {
 		if k.Kind == core.KFn {
+			r.forget(k.Params...)
 			for _, n := range k.Params {
 				r.markName(n)
 			}
@@ -4426,26 +4555,35 @@ func (r *refiner) hostCallFacts(pr Prim, args []*core.Term, k *core.Term, f *fac
 // through a `let`, a host call's continuation (its `ensure`, hostCallFacts), a
 // region's `build` and a mark, to (fn (#k) (#k e₀ … eₘ₋₁)). A producer that
 // branches is a join, a disjunction of its tails' postconditions, and is not
-// read (ok false), as before. The spine's binders are named apart along the
-// scope chain (ADR 0036), so in the continuation they stand for themselves,
-// the existential closure ∃ȳ. sp(P, Γ) ∧ x̄ = ē with ȳ fresh there.
-func (r *refiner) producerTail(t *core.Term, f *facts) (*facts, []*core.Term, bool) {
+// read (ok false), as before. In the continuation the spine's binders, returned,
+// stand for themselves, the existential closure ∃ȳ. sp(P, Γ) ∧ x̄ = ē with ȳ
+// FRESH there, which the scope chain does not give: the continuation is the
+// block's sibling, so it is named apart from them where they are read
+// (core.ApartFrom). Left to the chain, a block's t and the continuation's own t
+// were one variable, and what contradicts itself proves anything.
+func (r *refiner) producerTail(t *core.Term, f *facts) (*facts, []*core.Term, []string, bool) {
 	g := f
+	var spine []string
 	for n := 0; n < 64 && t != nil; n++ {
 		if arity, ok := tupleArity(t); ok {
-			return g, t.OpenWith([]*core.Term{core.Name("#k")}).Kids[1 : 1+arity], true
+			return g, t.OpenWith([]*core.Term{core.Name("#k")}).Kids[1 : 1+arity], spine, true
 		}
 		if core.IsRequireWhere(t) {
 			t = t.Kids[3]
 			continue
 		}
+		if r.storeChain(t) {
+			return g, []*core.Term{t}, spine, true
+		}
 		if pr, args, k, ok := multiPrimCall(r.tgt, t); ok {
 			g = r.hostCallFacts(pr, args, k, g)
+			spine = append(spine, k.Params...)
 			t = k.Body()
 			continue
 		}
 		if v, lam, ok := asLet(r.tgt, t); ok && len(lam.Params) == 1 {
 			g = r.letInner(v, lam.Params[0], g)
+			spine = append(spine, lam.Params[0])
 			t = lam.Body()
 			continue
 		}
@@ -4454,12 +4592,91 @@ func (r *refiner) producerTail(t *core.Term, f *facts) (*facts, []*core.Term, bo
 			// the region's length is its count, `build`'s own `ensure`
 			g = g.clone()
 			assume(g, core.App(core.Name("="), core.App(core.Name("len"), core.Name(t.Kids[2].Params[0])), t.Kids[1]))
+			spine = append(spine, t.Kids[2].Params[0])
 			t = t.Kids[2].Body()
 			continue
 		}
-		return nil, nil, false
+		return nil, nil, nil, false
 	}
-	return nil, nil, false
+	return nil, nil, nil, false
+}
+
+// PlantBlocksStoreUnread reads nothing of a block that ends in a store: TinyRetroPad's load is refused, its table not known to hold
+// the NUL it stores (TestABlocksStoreIsItsName).
+var PlantBlocksStoreUnread bool
+
+// straightStore is the strongest postcondition of a region that runs straight to a store, the store and the region's names.
+func (r *refiner) straightStore(v *core.Term, f *facts) (*facts, *core.Term, []string, bool) {
+	// what it ends in, before its facts are taken
+	end, region := v, false
+	for n := 0; end != nil && n < 64; n++ {
+		if end.Kind == core.KFn {
+			end = end.Body()
+		} else if isApp(end, "build", 2) {
+			end, region = end.Kids[2], true
+		} else if core.IsRequireWhere(end) {
+			end = end.Kids[3]
+		} else if _, _, k, ok := multiPrimCall(r.tgt, end); ok {
+			end = k
+		} else if _, lam, ok := asLet(r.tgt, end); ok {
+			end = lam
+		} else {
+			break
+		}
+	}
+	if end == nil || !region || !r.storeChain(end) {
+		return nil, nil, nil, false
+	}
+	g, t, spine, ok := r.producerTail(v, f)
+	if !ok || len(t) != 1 {
+		return nil, nil, nil, false
+	}
+	return g, t[0], spine, true
+}
+
+// spineApart is the spine's names a continuation must be named apart from: each, but one that a parameter of the same
+// spelling is, as (a, b) = { …; (a, b) } binds the block's own.
+func spineApart(spine, params []string, comps []*core.Term) []string {
+	var out []string
+	for _, y := range spine {
+		same := false
+		for j, p := range params {
+			same = same || p == y && comps[j].Kind == core.KName && comps[j].Name == y
+		}
+		if !same {
+			out = append(out, y)
+		}
+	}
+	return out
+}
+
+// PlantSpineNamesShared leaves a block's names and its continuation's one, as before: a read 200 past a table's end is
+// accepted where both bind a t (TestAFactIsOfItsOwnVariable).
+var PlantSpineNamesShared bool
+
+// PlantNameKeptItsPast leaves a name bound again what it was known by, as before: an assertion about a process's id is
+// proven of x + 1, which a block before it calls t (TestAFactIsOfItsOwnVariable).
+var PlantNameKeptItsPast bool
+
+// forget drops what is known of names from a binder of theirs that has ended: the maps the walk keeps by name say what a
+// name is, and a sibling scope's binder of one spelling is another variable.
+func (r *refiner) forget(names ...string) {
+	if PlantNameKeptItsPast {
+		return
+	}
+	for _, n := range names {
+		delete(r.storeDefs, n)
+		delete(r.letDefs, n)
+		delete(r.ruleDefs, n)
+		delete(r.cellSets, n)
+		delete(r.cellNats, n)
+		delete(r.structRefs, n)
+		delete(r.strChoices, n)
+		delete(r.litTables, n)
+		delete(r.refTerms, n)
+		delete(r.structCalls, n)
+		delete(r.mapBinders, n)
+	}
 }
 
 // PlantProducerTailUnread binds a block's components by their projections

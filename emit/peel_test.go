@@ -72,3 +72,40 @@ func TestAFailedConjunctionIsResolvedByALaterGuard(t *testing.T) {
 		t.Errorf("c, which is not b, resolved the clause: %v", err)
 	}
 }
+
+// A PEELED LOOP'S CANDIDATE IS A FORMULA AT ITS HEAD (the book's finding 193): the next iteration's name is not this one's.
+func TestAPeeledCandidateIsInScope(t *testing.T) {
+	const head = "use go\nexport "
+	// s + 1 bound and read twice, so the back edge's argument is a name of the body: k runs to −82
+	bad := `fn f(n ∈ 0..1000, p ∈ Array(0..100)) (Int) where len(p) == 20 {
+    var b := array { 0 : i ∈ 0..19 }
+    loop k = 19, s = 0 {
+        s > 100 -> s + b[0]
+        else -> {
+            t = s + 1
+            b[k] := p[if t > 9 { 9 } else { t }]
+            again(k - 1, t)
+        }
+    }
+}`
+	if err := refineGo(t, head+bad); err == nil || !strings.Contains(err.Error(), "0 <= k") {
+		t.Errorf("an index that runs below 0: want it refused naming 0 <= k, got %v", err)
+	}
+	PlantPeeledNameOfTheBody, PlantPeeledLetKept = true, true
+	err := refineGo(t, head+bad)
+	PlantPeeledNameOfTheBody, PlantPeeledLetKept = false, false
+	if err != nil {
+		t.Errorf("with the body's names in the candidates it is refused still, so the case cannot fail: %v", err)
+	}
+	// its binding's value is a formula at the head: from the second iteration on, 1 <= d
+	good := `fn f(t ∈ Array(Int), n ∈ 0..100) (Int) where len(t) == n {
+    loop k = 0, d = 0, s = 0 {
+        k >= n -> s
+        k == 0 -> { e = d + 1; again(k + 1, e, s + t[e - 1]) }
+        else -> again(k + 1, d, s + t[d - 1])
+    }
+}`
+	if err := refineGo(t, head+good); err != nil {
+		t.Errorf("a name whose value is linear: %v", err)
+	}
+}

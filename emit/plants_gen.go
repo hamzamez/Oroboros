@@ -4,7 +4,7 @@ package emit
 
 import "oroboros/core"
 
-// 200 planted faults, registered so that a memo can key on the active ones.
+// 205 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("emit", map[string]any{
 		"PlantASCIINotInV":                 &PlantASCIINotInV,
@@ -18,6 +18,7 @@ func init() {
 		"PlantArrowBoundsToIntervals":      &PlantArrowBoundsToIntervals,
 		"PlantArrowPurityIgnored":          &PlantArrowPurityIgnored,
 		"PlantBigOffsetDropped":            &PlantBigOffsetDropped,
+		"PlantBlocksStoreUnread":           &PlantBlocksStoreUnread,
 		"PlantBottomFault":                 &PlantBottomFault,
 		"PlantBoundsUnproven":              &PlantBoundsUnproven,
 		"PlantBuildTailsOpaque":            &PlantBuildTailsOpaque,
@@ -99,6 +100,7 @@ func init() {
 		"PlantMarkOpaqueToLinearity":       &PlantMarkOpaqueToLinearity,
 		"PlantMarkedNumber":                &PlantMarkedNumber,
 		"PlantMultiCallbackUnchecked":      &PlantMultiCallbackUnchecked,
+		"PlantNameKeptItsPast":             &PlantNameKeptItsPast,
 		"PlantNatBase64":                   &PlantNatBase64,
 		"PlantNaturalLayout":               &PlantNaturalLayout,
 		"PlantNaturalsCType":               &PlantNaturalsCType,
@@ -132,6 +134,8 @@ func init() {
 		"PlantOutEnsureUnread":             &PlantOutEnsureUnread,
 		"PlantOverIgnored":                 &PlantOverIgnored,
 		"PlantPastWordAccepted":            &PlantPastWordAccepted,
+		"PlantPeeledLetKept":               &PlantPeeledLetKept,
+		"PlantPeeledNameOfTheBody":         &PlantPeeledNameOfTheBody,
 		"PlantPostUnchecked":               &PlantPostUnchecked,
 		"PlantPrimNoVersion":               &PlantPrimNoVersion,
 		"PlantPrimedComponentShifted":      &PlantPrimedComponentShifted,
@@ -166,6 +170,7 @@ func init() {
 		"PlantSegmentsOverlap":             &PlantSegmentsOverlap,
 		"PlantSkolemShared":                &PlantSkolemShared,
 		"PlantSpellingFault":               &PlantSpellingFault,
+		"PlantSpineNamesShared":            &PlantSpineNamesShared,
 		"PlantSplitInsideLen":              &PlantSplitInsideLen,
 		"PlantSquareFault":                 &PlantSquareFault,
 		"PlantSquareOpaque":                &PlantSquareOpaque,

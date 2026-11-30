@@ -145,7 +145,7 @@ program needs, a linear extension of what is stated over what.
 | 4 | ~~ADR 0194, `__chkstk`~~ done ([sigmart](../gauntlet/results/sigmart-2026-11-29.md)) | a program with a large frame does not link |
 | 5 | `kept` on Windows (FINDREPLACEA), ~~`&f`~~ done ([byaddress](../gauntlet/results/byaddress-2026-11-29.md)), ~~two segments of one buffer~~ done ([segments](../gauntlet/results/segments-2026-11-29.md)); TinyRetroPad's modules | a program half written |
 | 6 | the browser's ~~`kept` and counter~~ done ([kept](../gauntlet/results/kept-2026-11-30.md)); the `node` layer (ADR 0193) | a primary target with no program |
-| 7 | T1b, `x'` in a program's `ensure` | ReadAt's contract a clamp on two targets |
+| 7 | T1b, `x'` in a program's `ensure`, ~~a lent buffer's and a caller's fact~~ done ([ensured](../gauntlet/results/ensured-2026-11-30.md)), a cell's left | ReadAt's contract a clamp on two targets |
 | 8 | ADR 0189 items 1–6: tables past the word, LLVM's widths | `prefix_sums` refused |
 | 9 | ADR 0189 item 7, `Map(K, V)` | `freq`; the gauntlet's G4 and G3's tally on windows |
 | 10 | ADR 0190 items 1 and 4: the segment's call, `any` at a stated type | `os.ReadAt` into a part; `json.Marshal` |

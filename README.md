@@ -168,7 +168,7 @@ each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
 5. Two parts of one buffer given to one call, **done** ([segments](gauntlet/results/segments-2026-11-29.md)), and a C struct
    holding another's address, **done** ([byaddress](gauntlet/results/byaddress-2026-11-29.md)); a function the platform keeps,
    **done** in the browser ([kept](gauntlet/results/kept-2026-11-30.md)), **next** on Windows, and TinyRetroPad's modules; 6. the browser, its first page **done**, its layer apart from Node's.
-7. A function's promise about a table it was given to fill. 8. Tables of integers of any size, and narrower tables on
+7. A function's promise about a table it was given to fill, **done** ([ensured](gauntlet/results/ensured-2026-11-30.md)). 8. Tables of integers of any size, and narrower tables on
    Windows. 9. Maps keyed by anything that has equality. 10. Go's `json.Marshal`. 11. An error's place in a call.
    12. The words the language no longer needs. 13. The run table, numerals in a base, further packages.
 

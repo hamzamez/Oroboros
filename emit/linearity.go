@@ -141,6 +141,36 @@ func (c *linChecker) scan(t *core.Term, env, taken map[string]bool) error {
 		defer bindBufs(env, raw, bufs)()
 		return c.scan(body, env, taken)
 	}
+	// A LOOP'S TUPLE TAKEN APART, ((loop …) (fn (x̄) b)): xⱼ is the loop's j-th
+	// projection, a loop that differs in its exits alone (ADR 0031 §3), so it is a buffer
+	// where that projection is, and is checked as one. A definition that fills a buffer it
+	// is lent and answers a number is such a loop, and a store after its call was one into
+	// "a frozen table" (the book's 165).
+	if t.Kind == core.KApp && len(t.Kids) == 2 && t.Kids[1].Kind == core.KFn && len(t.Kids[1].Params) > 1 && !PlantLoopsTupleFrozen {
+		prod := t.Kids[0]
+		for core.IsRequireWhere(prod) {
+			prod = prod.Kids[3]
+		}
+		if isProducer(c.tgt, prod) && !isScopeTerm(c.tgt, prod) {
+			if err := c.scan(t.Kids[0], env, taken); err != nil {
+				return err
+			}
+			k := t.Kids[1]
+			ps := projections(c.tgt, prod, len(k.Params))
+			body, raw, _ := openFresh(k, taken, sameName)
+			bufs := make([]bool, len(raw))
+			for i, name := range raw {
+				if i < len(ps) && c.isBuf(ps[i], env, taken) {
+					bufs[i] = true
+					if err := c.walk(body, name, &linState{origin: "a loop that hands it back"}); err != nil {
+						return err
+					}
+				}
+			}
+			defer bindBufs(env, raw, bufs)()
+			return c.scan(body, env, taken)
+		}
+	}
 	switch {
 	// A MAP BUFFER IS A BUFFER (maps.md §3.3, tables.md §2.5). Its binder is
 	// checked by the same walk as `build`'s: no check looked at one before, and a
@@ -297,6 +327,14 @@ func (c *linChecker) bufferArgs(p Prim, args []*core.Term, env, taken map[string
 	}
 	return nil
 }
+
+// PlantLoopBodyFirst walks a loop's body before its initial values: a buffer handed to one
+// call twice is then read in the loop that stores it (TestALentBufferIsNoalias).
+var PlantLoopBodyFirst bool
+
+// PlantLoopsTupleFrozen reads no component of a loop's tuple as a buffer
+// (TestALentBuffersEnsure).
+var PlantLoopsTupleFrozen bool
 
 // isBuf reports whether a term's value is a buffer. It is the buffer half of
 // the type, read where the type checker cannot help: `build` is structural and
@@ -508,6 +546,18 @@ func (c *linChecker) walk(t *core.Term, name string, st *linState) error {
 			st.moved = true
 		}
 		return nil
+	}
+
+	// A LOOP'S INITIAL VALUES ARE EVALUATED BEFORE ITS BODY, so a buffer handed on as one
+	// is gone in the body, where a read of it would see what the loop stores through the
+	// name it has there
+	if c.isKind(t, "iterate") && len(t.Kids) >= 3 && t.Kids[1].Kind == core.KFn && !PlantLoopBodyFirst {
+		for _, z := range t.Kids[2:] {
+			if err := c.walk(z, name, st); err != nil {
+				return err
+			}
+		}
+		return c.walk(t.Kids[1], name, st)
 	}
 
 	// `if`: the condition, then the branches INDEPENDENTLY. A buffer moved in

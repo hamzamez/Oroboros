@@ -1273,7 +1273,7 @@ point too, found eleven, four fixed:
      and refused as `φ ⇒ lo <= hi`, which is how a definition's claim is decided (2026-11-29). **Fixed** ([claimfacts](../../gauntlet/results/claimfacts-2026-11-29.md)).
 159. **A definition's `ensure` is not a fact of its caller** where the body, in the call's place, does not show it
      again: `(x, y) = f(n)` with f's proven `ensure a <= b` over a loop, then `assert x <= y`, is refused
-     (2026-11-29). **Open**: the order's item 7.
+     (2026-11-29). **Fixed** ([ensured](../../gauntlet/results/ensured-2026-11-30.md)).
 160. **An arm's binder could not shadow a name in scope**: `b = 3; case f(b) { 'some(b) -> … }` was refused as
      "a clause pattern is a constructor … got (some #0.0)", found testing `kept` (2026-11-30). **Fixed**
      ([kept](../../gauntlet/results/kept-2026-11-30.md)): the binder is named apart.
@@ -1284,6 +1284,16 @@ point too, found eleven, four fixed:
      it names, `f ∈ fn(e ∈ browser.Event) ()`, is taken (2026-11-30). **Open**.
 163. **A program of a host a target has not is refused for another reason**: the counter on Go is told about its
      cell, not that Go has no `browser/document` (2026-11-30). **Open**.
+164. **One result beside a lent buffer could claim no set**: `fn take(b ∈ Array(0..9) linear) (r ∈ 0..9)` was refused,
+     "declares 1 result(s) and does not produce them", and an `ensure` on it was read of the pair (2026-11-30).
+     **Fixed** ([ensured](../../gauntlet/results/ensured-2026-11-30.md)).
+165. **A store after a call that filled the buffer in a loop** and answered something was "a store into a frozen
+     table" (2026-11-30). **Fixed** ([ensured](../../gauntlet/results/ensured-2026-11-30.md)): a loop's tuple is taken apart by its projections.
+166. **An assertion with a `∀` over a buffer the program still writes** was refused as a function that mentions a
+     cell, and one before a write as a name nothing defines (2026-11-30). **Fixed** ([ensured](../../gauntlet/results/ensured-2026-11-30.md)).
+167. **An assertion was run**: `assert w(n) == 5` did w's write to `n`, and the assertion's erasure is the language's
+     claim (chapter 17, ADR 0049) (2026-11-30). **Fixed** ([ensured](../../gauntlet/results/ensured-2026-11-30.md)): refused, its condition writes a place.
+168. **An index did not know an assertion before it** (2026-11-30): only the claims after it did. **Fixed** ([ensured](../../gauntlet/results/ensured-2026-11-30.md)).
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

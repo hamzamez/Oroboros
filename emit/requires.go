@@ -341,7 +341,7 @@ func DischargeRequires(set *RequireSet, tgt *Target, what string, sig *core.Sig,
 		}
 		return nil, e
 	}
-	return core.StripRequires(t), nil
+	return core.StripDecided(t), nil
 }
 
 // showDef is the subject of a failed obligation as J writes it: a definition's
@@ -1724,6 +1724,39 @@ func decideClaim(tg *Target, name string, sig *core.Sig, nf *core.Term, bounds b
 		comps := resultComponents(st)
 		mark = mapTails(body, func(v *core.Term) *core.Term {
 			at := map[string]*core.Term{core.ResultName: v}
+			if comps == 0 && len(sig.Results) < 2 && !PlantLentResultWhole {
+				// ONE RESULT BESIDE THE BUFFERS LENT is the last of the tuple S makes
+				// of them: the claim is of it, and not of the tuple
+				lent := 0
+				for _, p := range sig.Params {
+					if core.IsBuffer(p.Type) {
+						lent++
+					}
+				}
+				if vs, ok := tailComponents(v, false); ok && lent > 0 && len(vs) == lent+1 {
+					at[core.ResultName] = vs[lent]
+				}
+			}
+			// A BUFFER LENT IS b′ AFTER THE CALL (ADR 0066 item 7), the component S hands
+			// it back as, the first ones of the tuple, or the value itself where it is all
+			// there is
+			if lent := lentNames(sig); len(lent) > 0 && mentionsPrimed(st, lent) {
+				vs, ok := tailComponents(v, false)
+				if !ok && len(lent) == 1 && len(sig.Results) < 2 && (sig.Result == "" || sig.Result == core.UnitType) {
+					vs, ok = []*core.Term{v}, true
+				}
+				if !ok || len(vs) < len(lent) {
+					unread = fmt.Errorf("%s: its `ensure` says what a buffer it is lent is after it, and a value its body "+
+						"gives, %s, hands none back that the claim can be read of", core.ShowName(name), core.ShowTerm(v))
+				} else {
+					for j, b := range lent {
+						at[b+"'"] = vs[j]
+						if PlantPrimedComponentShifted {
+							at[b+"'"] = vs[len(lent)-1-j]
+						}
+					}
+				}
+			}
 			if comps > 0 {
 				// A COMPONENT OF A PRODUCT is its projection at each tail, which
 				// is a tuple: the buffers a definition lends are handed back
@@ -1766,6 +1799,45 @@ func decideClaim(tg *Target, name string, sig *core.Sig, nf *core.Term, bounds b
 	_, err := DischargeRequires(nil, tg, name, sig, t, nil)
 	return err
 }
+
+// PlantPrimedComponentShifted takes one lent buffer's value after the call for another's
+// (TestALentBuffersEnsure).
+var PlantPrimedComponentShifted bool
+
+// lentNames are the buffers a definition is lent, in order.
+func lentNames(sig *core.Sig) []string {
+	var out []string
+	for _, p := range sig.Params {
+		if core.IsBuffer(p.Type) {
+			out = append(out, p.Name)
+		}
+	}
+	return out
+}
+
+// mentionsPrimed says t names one of xs after the call.
+func mentionsPrimed(t *core.Term, xs []string) bool {
+	if t == nil {
+		return false
+	}
+	if t.Kind == core.KName {
+		for _, x := range xs {
+			if t.Name == x+"'" {
+				return true
+			}
+		}
+	}
+	for _, k := range t.Kids {
+		if mentionsPrimed(k, xs) {
+			return true
+		}
+	}
+	return false
+}
+
+// PlantLentResultWhole reads a claim on the one result of a definition lent a buffer as of
+// the tuple the state translation makes, the buffer first (TestAnEnsureIsItsCallersFact).
+var PlantLentResultWhole bool
 
 // DecideComponentSet decides component j's declared set by the logic, as
 // DecideRangeClaim decides a result's.

@@ -1060,6 +1060,21 @@ func (c *cellTr) stLoop(t *Term, inLoop bool, carried []string) (*Term, error) {
 		}
 		return &Term{Kind: KApp, Kids: []*Term{t.Kids[0], t.Kids[1], inv, body}}, nil
 	}
+	// A CLAIM, an assertion's or a definition's `ensure` at its caller
+	// (ensured.go), is logic over the state at its point, read by its threaded names and
+	// never run: no argument of the call it stands before, and a λ in it a quantifier's
+	if headIs(t, RequireWhereName) && len(t.Kids) == 4 && t.Kids[1].Kind == KStr &&
+		(IsAssertion(t.Kids[1].Str) || t.Kids[1].Str == ProvenFactDef) && !PlantClaimIsAClosure {
+		if writesAPlace(t.Kids[2]) && !PlantAssertedWriteLost {
+			return nil, fmt.Errorf("an `assert`'s condition writes a place: it is a claim, decided and never run " +
+				"(ADR 0049), so what it would write is not written. Call the function before it, and assert of its result")
+		}
+		body, err := c.stLoop(t.Kids[3], inLoop, carried)
+		if err != nil {
+			return nil, err
+		}
+		return &Term{Kind: KApp, Kids: []*Term{t.Kids[0], t.Kids[1], c.renamePlaces(t.Kids[2]), body}}, nil
+	}
 	// A λ THE HOST APPLIES DURING THE CALL (ADR 0143) that mentions a cell.
 	if h := t.Kids[0]; h.Kind == KName && c.cbs[h.Name] != nil && !PlantCallbackCellRefused {
 		if u, ok, err := c.callbackCells(t, c.cbs[h.Name]); err != nil {
@@ -1259,6 +1274,30 @@ func (e *Env) isData(t *Term) bool {
 	}
 	return true
 }
+
+// writesAPlace says t holds a write, `x := v`.
+func writesAPlace(t *Term) bool {
+	if t == nil {
+		return false
+	}
+	if headIs(t, "set") && (len(t.Kids) == 3 || len(t.Kids) == 4) {
+		return true
+	}
+	for _, k := range t.Kids {
+		if writesAPlace(k) {
+			return true
+		}
+	}
+	return false
+}
+
+// PlantAssertedWriteLost takes an assertion whose condition writes: the write is then said
+// with a message about another thing (TestAnAssertionIsNeverRun).
+var PlantAssertedWriteLost bool
+
+// PlantClaimIsAClosure reads a quantified claim over a buffer as a function that mentions
+// a cell: an assertion of one the program still writes is refused (TestALentBuffersEnsure).
+var PlantClaimIsAClosure bool
 
 // PlantLetLambdaCellUnchecked lets a λ bound by a let mention a cell, the
 // wrong answer callbacks-derivation-2026-11-20 found.

@@ -280,8 +280,28 @@ func (p *Program) AscribeWide(w Word) {
 		if !ok || sig == nil || w.ValueType(sig.Result) != BigType { // above the word, ℤ included
 			continue
 		}
+		// A RESULT BESIDE BUFFERS LENT is a component of the tuple its body gives, and
+		// the ascription would be of the whole; its claim is decided (ADR 0072), and ρ
+		// chooses from the facts (ADR 0150)
+		if len(sig.Results) == 0 && lendsBuffer(sig) && !PlantLentAscribedWhole {
+			continue
+		}
 		p.Defs[q] = ascribeResult(body, sig.Result)
 	}
+}
+
+// PlantLentAscribedWhole ascribes a result past the word beside a lent buffer to the tuple
+// of the two: `fn take(b ∈ Array(0..9) linear) (r ∈ 0..)` is refused
+// (TestOneResultBesideALentBuffer).
+var PlantLentAscribedWhole bool
+
+func lendsBuffer(sig *Sig) bool {
+	for _, p := range sig.Params {
+		if IsBuffer(p.Type) {
+			return true
+		}
+	}
+	return false
 }
 
 // RequireName marks an argument with the range its parameter declares — a
@@ -902,43 +922,57 @@ func (e *Env) markWhere(def string, subs, args []*Term, body *Term, fuel *int) (
 
 // StripRequires erases every measurement mark, leaving the argument it wrapped.
 // A loop's invariant, decided, stays as its proven mark (LoopInvariantProven).
-func StripRequires(t *Term) *Term { return stripMarks(t, !PlantInvariantErased) }
+func StripRequires(t *Term) *Term { return stripMarks(t, !PlantInvariantErased, false) }
+
+// StripDecided is StripRequires of a residual every mark of which has been decided, and no
+// other: what it leaves are facts. An assertion, once decided, joins Γ after its point for
+// every obligation there (spec/abstract.md §7), as a proven claim does, a definition's
+// `ensure` at its caller (ensured.go). StripRequires reads terms in the middle of
+// reduction too, where a copy's assertion is not decided, and drops it.
+func StripDecided(t *Term) *Term {
+	return stripMarks(t, !PlantInvariantErased, !PlantProvenErased)
+}
 
 // PlantElementFactErased erases a decided element claim with the other marks,
 // so the call's body no longer assumes it: TestADefinitionIsABuffersHost must
 // see the histogram's store refused inside an inlined call.
 var PlantElementFactErased bool
 
+// PlantProvenErased erases a proven claim and an assertion with the other marks, as
+// before: an index obligation after it does not know it (TestAnEnsureIsItsCallersFact).
+var PlantProvenErased bool
+
 // PlantInvariantErased erases a decided invariant with the other marks, so the
 // refinement layer's walk no longer assumes it in the loop's body.
 var PlantInvariantErased bool
 
-func stripMarks(t *Term, keepInv bool) *Term {
+func stripMarks(t *Term, keepInv, decided bool) *Term {
 	if t == nil {
 		return nil
 	}
 	switch t.Kind {
 	case KApp:
 		if IsRequire(t) {
-			return stripMarks(t.Kids[4], keepInv)
+			return stripMarks(t.Kids[4], keepInv, decided)
 		}
 		if IsInvariantMark(t) && keepInv {
-			return &Term{Kind: KApp, Kids: []*Term{t.Kids[0], Str(LoopInvariantProven), t.Kids[2], stripMarks(t.Kids[3], keepInv)}}
+			return &Term{Kind: KApp, Kids: []*Term{t.Kids[0], Str(LoopInvariantProven), t.Kids[2], stripMarks(t.Kids[3], keepInv, decided)}}
 		}
 		// AN ELEMENT CLAIM, decided (every mark left at StripRequires is), is a
 		// fact of the call's body (ProvenFactDef)
 		if IsRequireWhere(t) && keepInv && !PlantElementFactErased {
-			if _, _, _, ok := ElementsOf(t.Kids[2]); ok {
-				return &Term{Kind: KApp, Kids: []*Term{t.Kids[0], Str(ProvenFactDef), t.Kids[2], stripMarks(t.Kids[3], keepInv)}}
+			_, _, _, elems := ElementsOf(t.Kids[2])
+			if elems || decided && (IsProvenFact(t) || t.Kids[1].Kind == KStr && t.Kids[1].Str == AssertDef) {
+				return &Term{Kind: KApp, Kids: []*Term{t.Kids[0], Str(ProvenFactDef), t.Kids[2], stripMarks(t.Kids[3], keepInv, decided)}}
 			}
 		}
 		if IsRequireWhere(t) {
-			return stripMarks(t.Kids[3], keepInv)
+			return stripMarks(t.Kids[3], keepInv, decided)
 		}
 		kids := make([]*Term, len(t.Kids))
 		changed := false
 		for i, k := range t.Kids {
-			kids[i] = stripMarks(k, keepInv)
+			kids[i] = stripMarks(k, keepInv, decided)
 			changed = changed || kids[i] != k
 		}
 		if !changed {
@@ -948,7 +982,7 @@ func stripMarks(t *Term, keepInv bool) *Term {
 		c.Kids = kids
 		return &c
 	case KFn:
-		b := stripMarks(t.Kids[0], keepInv)
+		b := stripMarks(t.Kids[0], keepInv, decided)
 		if b == t.Kids[0] {
 			return t
 		}
@@ -1678,6 +1712,9 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 		}
 		terms = append(terms, t)
 	}
+	// A DEFINITION'S `ensure` IS A FACT OF ITS CALLER (ensured.go): as the program's
+	// headers and bindings are written, before any of them is flattened.
+	terms = ensuredCalls(p, terms)
 	// A RECORD IN A HEADER IS CURRIED (ADR 0128 item 7, record.go): after
 	// resolution, so a definition's name is its qualified one; before every
 	// pass that reads a header, so none meets a record there.
@@ -6251,6 +6288,7 @@ func (m *Module) qualifySig(sig *Sig) *Sig {
 	out.Where = q(sig.Where, map[string]bool{})
 	out.Written = q(sig.Written, map[string]bool{})
 	out.Ensures = q(sig.Ensures, map[string]bool{})
+	out.Claim = q(sig.Claim, map[string]bool{})
 	out.ResultRange = q(sig.ResultRange, map[string]bool{})
 	return &out
 }

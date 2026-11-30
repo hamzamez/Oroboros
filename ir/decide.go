@@ -457,6 +457,12 @@ func cloneRegion(r *Region) *Region {
 // analysis passed such a claim with "propagated and not proven", which is the
 // shape that rule removed everywhere else.
 func CheckEnsures(tg *emit.Target, f *Func, sig *core.Sig) error {
+	return checkEnsuresAt(tg, f, sig, 0)
+}
+
+// checkEnsuresAt is CheckEnsures of the result that is component j of what f gives: a
+// definition lent buffers gives them first.
+func checkEnsuresAt(tg *emit.Target, f *Func, sig *core.Sig, j int) error {
 	if sig == nil || sig.Ensures == nil {
 		return nil
 	}
@@ -478,7 +484,7 @@ func CheckEnsures(tg *emit.Target, f *Func, sig *core.Sig) error {
 			"(constant bounds on the result, and their conjunctions); an obligation is "+
 			"discharged or the program is refused (refinements.md §3a)", core.ShowTerm(ens))
 	}
-	if r, ok := resultWithin(tg, f, 0, lo, hi); !ok {
+	if r, ok := resultWithin(tg, f, j, lo, hi); !ok {
 		// A CLAIM IS DECIDED HERE OR REFUSED, past the word as inside it (ADR
 		// 0179): the run-time check this left to ADR 0029 tested the program's
 		// one set by sign and bit length, not the claim, and where the result
@@ -493,7 +499,7 @@ func CheckEnsures(tg *emit.Target, f *Func, sig *core.Sig) error {
 			if !ok {
 				return fmt.Errorf("the postcondition %s is outside what the compiler decides", core.ShowTerm(st))
 			}
-			if r, ok := resultWithin(tg, f, 0, slo, shi); !ok {
+			if r, ok := resultWithin(tg, f, j, slo, shi); !ok {
 				return fmt.Errorf("the body does not establish %s; its result is %s", core.ShowTerm(st), termShow(r))
 			}
 		}

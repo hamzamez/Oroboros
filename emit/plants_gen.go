@@ -4,7 +4,7 @@ package emit
 
 import "oroboros/core"
 
-// 169 planted faults, registered so that a memo can key on the active ones.
+// 174 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("emit", map[string]any{
 		"PlantASCIINotInV":                 &PlantASCIINotInV,
@@ -73,9 +73,12 @@ func init() {
 		"PlantJoinTailUnread":              &PlantJoinTailUnread,
 		"PlantKaratsubaFault":              &PlantKaratsubaFault,
 		"PlantLentLengthDropped":           &PlantLentLengthDropped,
+		"PlantLentResultWhole":             &PlantLentResultWhole,
 		"PlantLetDefsIgnored":              &PlantLetDefsIgnored,
 		"PlantLibFormsUnshared":            &PlantLibFormsUnshared,
 		"PlantLinearWraps":                 &PlantLinearWraps,
+		"PlantLoopBodyFirst":               &PlantLoopBodyFirst,
+		"PlantLoopsTupleFrozen":            &PlantLoopsTupleFrozen,
 		"PlantMapNotEmpty":                 &PlantMapNotEmpty,
 		"PlantMapProductsUnflattened":      &PlantMapProductsUnflattened,
 		"PlantMapReadNoContinuation":       &PlantMapReadNoContinuation,
@@ -115,6 +118,7 @@ func init() {
 		"PlantPastWordAccepted":            &PlantPastWordAccepted,
 		"PlantPostUnchecked":               &PlantPostUnchecked,
 		"PlantPrimNoVersion":               &PlantPrimNoVersion,
+		"PlantPrimedComponentShifted":      &PlantPrimedComponentShifted,
 		"PlantProducerTailUnread":          &PlantProducerTailUnread,
 		"PlantProductEqualityUnsaid":       &PlantProductEqualityUnsaid,
 		"PlantProductsNotCongruent":        &PlantProductsNotCongruent,
@@ -144,6 +148,7 @@ func init() {
 		"PlantSquareFault":                 &PlantSquareFault,
 		"PlantSquareOpaque":                &PlantSquareOpaque,
 		"PlantStatementFirst":              &PlantStatementFirst,
+		"PlantStoreLetUnread":              &PlantStoreLetUnread,
 		"PlantStoreReadOpaque":             &PlantStoreReadOpaque,
 		"PlantStoreUnchecked":              &PlantStoreUnchecked,
 		"PlantStringIsTable":               &PlantStringIsTable,

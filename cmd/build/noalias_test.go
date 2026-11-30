@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"oroboros/core"
+	"oroboros/emit"
 )
 
 // A LENT BUFFER IS NOALIAS, AND ITS PREMISE IS REFUSED TWICE (φ's fourth kind;
@@ -16,8 +17,8 @@ import (
 // premise is that no call hands one buffer to two parameters, and two
 // independent checks refuse such a call:
 //   - R2 (core/place.go): a buffer is handed to one call once;
-//   - with R2 planted off, linearity: the second position reads b as a frozen
-//     table, and the callee's store into b is a store into a frozen table.
+//   - with R2 planted off, linearity: the callee's loop is handed b, and reads it by
+//     the second position's name in its body, after it was handed on.
 //
 // Both refusals are asserted, R2's under its own name. The attribute's place
 // is read off the printed module: the lent buffer takes noalias, and the table
@@ -37,8 +38,14 @@ func TestALentBufferIsNoalias(t *testing.T) {
 	core.PlantR2Off = true
 	_, err := buildAndRunNoExec(t, aliased, "windows")
 	core.PlantR2Off = false
-	if err == nil || !strings.Contains(err.Error(), "frozen") {
-		t.Errorf("with R2 off, linearity should refuse the store into b read as frozen, got %v", err)
+	if err == nil || !strings.Contains(err.Error(), "after it has already been handed on") {
+		t.Errorf("with R2 off, linearity should refuse the read of b after it was handed on, got %v", err)
+	}
+	core.PlantR2Off, emit.PlantLoopBodyFirst = true, true
+	_, err = buildAndRunNoExec(t, aliased, "windows")
+	core.PlantR2Off, emit.PlantLoopBodyFirst = false, false
+	if err != nil && strings.Contains(err.Error(), "after it has already been handed on") {
+		t.Errorf("a loop's body walked before its initial values: refused still, the plant unseen: %v", err)
 	}
 	apart := plantOnce(t, src, "MAIN", "c = alloc(array { k mod 256 : k ∈ 0..255 })\n    z = shift(b, c) + shift(b, c)\n    w = shift(b, c) + shift(b, c) + shift(b, c)")
 	code, err := emittedLL(t, apart)

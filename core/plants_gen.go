@@ -2,7 +2,7 @@
 
 package core
 
-// 147 planted faults, registered so that a memo can key on the active ones.
+// 154 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	RegisterPlants("core", map[string]any{
 		"PlantAliasRaw":                   &PlantAliasRaw,
@@ -10,6 +10,7 @@ func init() {
 		"PlantArmBinderShared":            &PlantArmBinderShared,
 		"PlantArrowArgPurityUnowed":       &PlantArrowArgPurityUnowed,
 		"PlantArrowCodomainDropped":       &PlantArrowCodomainDropped,
+		"PlantAssertedWriteLost":          &PlantAssertedWriteLost,
 		"PlantBitsUnfolded":               &PlantBitsUnfolded,
 		"PlantBorrowCellRefused":          &PlantBorrowCellRefused,
 		"PlantBufferHigherNotExpanded":    &PlantBufferHigherNotExpanded,
@@ -46,6 +47,7 @@ func init() {
 		"PlantClaimEndsDropped":           &PlantClaimEndsDropped,
 		"PlantClaimEqualityStuck":         &PlantClaimEqualityStuck,
 		"PlantClaimHidesRecord":           &PlantClaimHidesRecord,
+		"PlantClaimIsAClosure":            &PlantClaimIsAClosure,
 		"PlantComponentIsTheResult":       &PlantComponentIsTheResult,
 		"PlantConstEndOpaque":             &PlantConstEndOpaque,
 		"PlantConstFieldReadBack":         &PlantConstFieldReadBack,
@@ -63,6 +65,8 @@ func init() {
 		"PlantElementsUnfolded":           &PlantElementsUnfolded,
 		"PlantElimThreaded":               &PlantElimThreaded,
 		"PlantEncodeUnfolded":             &PlantEncodeUnfolded,
+		"PlantEnsureAnyValue":             &PlantEnsureAnyValue,
+		"PlantEnsureForgotten":            &PlantEnsureForgotten,
 		"PlantFillApplied":                &PlantFillApplied,
 		"PlantFoldImpure":                 &PlantFoldImpure,
 		"PlantFoldInWord":                 &PlantFoldInWord,
@@ -87,6 +91,7 @@ func init() {
 		"PlantLanguageBinder":             &PlantLanguageBinder,
 		"PlantLeafRedexKept":              &PlantLeafRedexKept,
 		"PlantLeafSetNoPremise":           &PlantLeafSetNoPremise,
+		"PlantLentAscribedWhole":          &PlantLentAscribedWhole,
 		"PlantLentBesideRecord":           &PlantLentBesideRecord,
 		"PlantLentTakesValue":             &PlantLentTakesValue,
 		"PlantLetLambdaCellUnchecked":     &PlantLetLambdaCellUnchecked,
@@ -109,8 +114,10 @@ func init() {
 		"PlantOptionStringUnclaimed":      &PlantOptionStringUnclaimed,
 		"PlantOutsUnfilled":               &PlantOutsUnfilled,
 		"PlantPrefixMinusUnary":           &PlantPrefixMinusUnary,
+		"PlantPrimedIsTheOld":             &PlantPrimedIsTheOld,
 		"PlantProductEqualityUnexpanded":  &PlantProductEqualityUnexpanded,
 		"PlantProjectionAsImport":         &PlantProjectionAsImport,
+		"PlantProvenErased":               &PlantProvenErased,
 		"PlantPutGetStale":                &PlantPutGetStale,
 		"PlantR2Off":                      &PlantR2Off,
 		"PlantRecordClaimDropped":         &PlantRecordClaimDropped,

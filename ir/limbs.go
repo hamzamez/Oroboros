@@ -707,6 +707,11 @@ func lentSig(sig *core.Sig) (*core.Sig, int) {
 	return &s, len(bufs)
 }
 
+// PlantLentResultAlone lowers a definition lent a buffer with its one result alone, as
+// before: `fn take(b ∈ Array(0..9) linear) (r ∈ 0..9)` is refused
+// (TestOneResultBesideALentBuffer).
+var PlantLentResultAlone bool
+
 // checkResultClaim decides a definition's postcondition, its result's set
 // included (the reader makes `(R)` the conjunct `lo <= result && result <= hi`
 // of sig.Ensures), against the definition's own body: lowered with each
@@ -799,8 +804,9 @@ func checkResultClaim(tg *emit.Target, name string, sig *core.Sig, nf *core.Term
 	// A BORROWING BODY'S VALUE IS ITS LENT BUFFERS' VERSIONS, THEN THE DECLARED
 	// RESULT (spec/local.md §2.1): the claim is about the factors after them
 	// (ADR 0112's windows ReadAt and readinto).
+	// So is the claim of the one result it has (the book's finding 164).
 	lent := 0
-	if !ensures {
+	if !ensures || !PlantLentResultAlone {
 		fsig, lent = lentSig(fsig)
 		for i := range factors {
 			factors[i].j += lent
@@ -846,7 +852,7 @@ func checkResultClaim(tg *emit.Target, name string, sig *core.Sig, nf *core.Term
 	if ensures {
 		// the logic decides what the intervals, which forget relations, do not
 		// establish, before it is refused (emit.DecideRangeClaim)
-		if err := CheckEnsures(tg, f, fsig); err != nil && emit.DecideRangeClaim(tg, name, sig, nf) != nil {
+		if err := checkEnsuresAt(tg, f, sig, lent); err != nil && emit.DecideRangeClaim(tg, name, sig, nf) != nil {
 			return fmt.Errorf("%v%s", err, hint)
 		}
 	}
@@ -855,6 +861,9 @@ func checkResultClaim(tg *emit.Target, name string, sig *core.Sig, nf *core.Term
 			// and here the logic, where the intervals forget how the component is
 			// related to the parameters, as they do for a result that is one
 			if len(sig.Results) > 1 && !PlantComponentSetByIntervals && emit.DecideComponentSet(tg, name, sig, nf, c.j-lent, c.lo, c.hi) == nil {
+				continue
+			}
+			if len(sig.Results) <= 1 && lent > 0 && emit.DecideRangeClaim(tg, name, sig, nf) == nil {
 				continue
 			}
 			what := fmt.Sprintf("component %d of its result", c.j-lent+1)

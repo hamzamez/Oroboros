@@ -84,8 +84,8 @@ Where a claim is checked depends on which side of it you are on:
 
 - A function's **parameter sets and `where`** are obligations at every place it is *called*,
   and facts *inside* its body.
-- Its **result set and `ensure`** are obligations inside its body. A caller sees the body in the call's place,
-  so what the body shows is a fact for the caller.
+- Its **result set and `ensure`** are obligations inside its body, and facts for the caller that names the result: `x = f(a)`,
+  `(x, y) = f(a)`, or the call as a statement.
 - For an **exported** function the caller is outside the program, where nothing can be
   checked. So an export's parameter claims are simply assumed, and they are the program's
   statement to the outside world of what it accepts.
@@ -1282,6 +1282,67 @@ export fn main() { io.print_int(last_zero(array { 3, 1, 0 })) }
 A "there is" that is *known*, as a promise of one, names its position: a position about which
 exactly that is known, and nothing else. The C chapter's buffers are proven so (19.9): Windows
 promises a 0 somewhere in the path it wrote, and that position is the one the claim is proven at.
+
+### A table a function fills
+
+A function that is lent a buffer returns nothing for what it did to it. What it did is the buffer, after the call.
+In an `ensure`, `b'` is that: the buffer b handed back.
+
+<!-- file docs/book/code/claims/no-fill.oro -->
+```go
+use io
+
+fn fill(b ∈ Array(0..9) linear, v ∈ 0..9) () ensure ∀ i ∈ 0..len(b) - 1 : b'[i] == v {
+    loop k = 1 invariant 0 <= k && k <= len(b) + 1 && (∀ i ∈ 1..k - 1 : b[i] == v) {
+        k >= len(b) -> ()
+        else -> { b[k] := v; again(k + 1) }
+    }
+}
+
+export fn main() {
+    var b := array { 0 : _ ∈ 0..4 }
+    fill(b, 7)
+    io.print_int(b[0])
+}
+```
+
+<!-- build go docs/book/code/claims/no-fill.oro -->
+```
+build: fill: fill: the body does not establish its `ensure`: 0 <= v && v <= 9 ⇒ (∀ i ∈ 0..len(b) - 1 : #vb(i) == v) does not follow from the parameters' sets and its `where`
+```
+
+The loop begins at 1, so `b[0]` is whatever it was. Begun at 0, the invariant at the loop's end is the claim:
+
+<!-- file docs/book/code/claims/fill.oro -->
+```go
+use io
+
+fn fill(b ∈ Array(0..9) linear, v ∈ 0..9) () ensure ∀ i ∈ 0..len(b) - 1 : b'[i] == v {
+    loop k = 0 invariant 0 <= k && k <= len(b) && (∀ i ∈ 0..k - 1 : b[i] == v) {
+        k >= len(b) -> ()
+        else -> { b[k] := v; again(k + 1) }
+    }
+}
+
+export fn main() {
+    var b := array { 0 : _ ∈ 0..4 }
+    fill(b, 7)
+    assert b[3] == 7
+    b[3] := 1
+    assert b[2] + b[3] == 8
+    io.print_int(b[2] + b[3])
+}
+```
+
+<!-- run go docs/book/code/claims/fill.oro -->
+```
+8
+```
+
+`main` never sees the loop's invariant. It sees the header: after `fill(b, 7)`, every element of `b` is 7. The
+assignment `b[3] := 1` then makes another table, whose element 3 is 1 and whose other elements are what they were,
+and the second assertion is of that one. An assertion is a claim and is never run, so its condition may not write
+anything.
 
 ### Claims about a function
 

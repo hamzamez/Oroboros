@@ -107,7 +107,7 @@ wrong about half the time.
 
 **The current assessment is [assessment-2026-11-29.md](docs/assessment-2026-11-29.md)**; read it before
 planning. **Its plan, §5, is the order in force** (hamza, 2026-11-29: "I agree to the order"), its items 0 to 2 done (the
-last [ordered](gauntlet/results/ordered-2026-11-29.md), and the book's finding 145, [constclaim](gauntlet/results/constclaim-2026-11-29.md), and item 3, the zero and the bytes, [absent](gauntlet/results/absent-2026-11-29.md), and item 4, what the code generator leaves free, [sigmart](gauntlet/results/sigmart-2026-11-29.md)); item 5's two segments of one buffer ([segments](gauntlet/results/segments-2026-11-29.md)) and its `&f` ([byaddress](gauntlet/results/byaddress-2026-11-29.md)) done, with the claims the first met ([claimfacts](gauntlet/results/claimfacts-2026-11-29.md)); next TinyRetroPad's modules; item 6's `kept` and counter done ([kept](gauntlet/results/kept-2026-11-30.md)), its `node` layer not. **The plan before it**, [assessment-2026-11-28](docs/assessment-2026-11-28.md) §5 (set 2026-11-28, during hamza's night for the Go library: "what needs a
+last [ordered](gauntlet/results/ordered-2026-11-29.md), and the book's finding 145, [constclaim](gauntlet/results/constclaim-2026-11-29.md), and item 3, the zero and the bytes, [absent](gauntlet/results/absent-2026-11-29.md), and item 4, what the code generator leaves free, [sigmart](gauntlet/results/sigmart-2026-11-29.md)); item 5's two segments of one buffer ([segments](gauntlet/results/segments-2026-11-29.md)) and its `&f` ([byaddress](gauntlet/results/byaddress-2026-11-29.md)) done, with the claims the first met ([claimfacts](gauntlet/results/claimfacts-2026-11-29.md)); next TinyRetroPad's modules; item 6's `kept` and counter done ([kept](gauntlet/results/kept-2026-11-30.md)), its `node` layer not; item 7, a caller's facts and `b'` ([ensured](gauntlet/results/ensured-2026-11-30.md)), a cell's `x'` left. **The plan before it**, [assessment-2026-11-28](docs/assessment-2026-11-28.md) §5 (set 2026-11-28, during hamza's night for the Go library: "what needs a
 choice or a decision or a wall set it aside, everything else add it"), in order: 1. ~~the full check~~ done
 (878518da);
 **the order of everything open, here and in not-built.md, is the algebra's and the need's** (hamza,
@@ -658,8 +658,7 @@ refused (ADR 0196, [tagset](gauntlet/results/tagset-2026-11-29.md)): a tag was i
 - segments (ADR 0084 item 6, 0070, 0191): two written segments of one buffer, a definition with two segment parameters, a
   statement lending two buffers; a kept definition's table parameter as a read; a buffer read in the bounds of a segment
   the call lends (`b[b[0]:n]`);
-- claimfacts ([claimfacts](gauntlet/results/claimfacts-2026-11-29.md)): a definition's `ensure` a fact of its caller (the
-  book's 159, with the order's item 7); a claim on a result that is a variant; a cell's read in a definition decided alone
+- claimfacts ([claimfacts](gauntlet/results/claimfacts-2026-11-29.md)): a claim on a result that is a variant; a cell's read in a definition decided alone
   is its set (`s := n; s + n` in 0..20 refused as 0..1010);
 - sigmart (ADR 0194): a large inline array copied by text, a load and a store a word (a loop past a size); an import
   library written by the compiler instead of by `llvm-dlltool`, 49 ms a library; the differential's printing, each host's

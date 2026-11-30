@@ -273,9 +273,9 @@ func (r *refiner) groundHolds(pr *prepare, s sequent, f *facts, expand, full boo
 	if len(r.syms) > 0 && !PlantSymbolLetsUnread {
 		ground = append(ground, r.symbolLets(append(append([]*core.Term(nil), ground...), s.goal))...)
 	}
-	goal := readOverWrite(lit(s.goal), f.zero)
+	goal := readOverWrite(lit(s.goal), f.zero, r.storeDefs)
 	for i := range ground {
-		ground[i] = readOverWrite(lit(ground[i]), f.zero)
+		ground[i] = readOverWrite(lit(ground[i]), f.zero, r.storeDefs)
 	}
 	// THE RANK READING (ADR 0180): a comparator licensed a total preorder,
 	// read through its rank where the goal uses it only against 0
@@ -364,7 +364,7 @@ func (r *refiner) groundHolds(pr *prepare, s sequent, f *facts, expand, full boo
 		var each func(i int)
 		each = func(i int) {
 			if i == k {
-				instances = append(instances, readOverWrite(lit(sc.body(append([]*core.Term(nil), ts...))), f.zero))
+				instances = append(instances, readOverWrite(lit(sc.body(append([]*core.Term(nil), ts...))), f.zero, r.storeDefs))
 				return
 			}
 			dom := I
@@ -641,26 +641,43 @@ func (r *refiner) reads(t *core.Term) []*core.Term {
 	return out
 }
 
+// storeChain says t is a store, or stores over one another, into a named table, each
+// index and value a term.
+func (r *refiner) storeChain(t *core.Term) bool {
+	return isApp(t, "set", 3) && r.pureTerm(t.Kids[2]) && r.pureTerm(t.Kids[3]) &&
+		(t.Kids[1].Kind == core.KName || r.storeChain(t.Kids[1]))
+}
+
+// PlantStoreLetUnread leaves a buffer's version a let names an unknown table: what a
+// definition writes outside a loop is then no part of what it can claim
+// (TestALentBuffersEnsure).
+var PlantStoreLetUnread bool
+
 // readOverWrite is t with each read of a store read by McCarthy's axiom (1962):
 // set(b, k, v)(e) = (e = k ? v : b(e)), a store chain read down to the table it
 // began from; the array property fragment takes updates by exactly this
 // reduction (Bradley, Manna and Sipma 2006, §5). So an invariant over a buffer
 // the loop writes is owed at an `again` whose argument is the buffer's next
 // version, a store.
-func readOverWrite(t *core.Term, zero map[string]bool) *core.Term {
+func readOverWrite(t *core.Term, zero map[string]bool, defs map[string]*core.Term) *core.Term {
 	if t == nil || t.Kind != core.KApp || PlantStoreReadOpaque {
 		return t
 	}
 	kids := make([]*core.Term, len(t.Kids))
 	changed := false
 	for i, k := range t.Kids {
-		kids[i] = readOverWrite(k, zero)
+		kids[i] = readOverWrite(k, zero, defs)
 		changed = changed || kids[i] != k
 	}
 	if len(kids) == 2 {
+		// a version a let names is its store, #v ≐ set(b, k, v): 𝒪's let clause, at the
+		// array sort
+		if st := kids[0]; st.Kind == core.KName && defs[st.Name] != nil && !PlantStoreLetUnread {
+			return readOverWrite(core.App(defs[st.Name], kids[1]), zero, defs)
+		}
 		if st := kids[0]; st.Kind == core.KApp && len(st.Kids) == 4 && st.Kids[0].Kind == core.KName && st.Kids[0].Name == "set" {
 			e := kids[1]
-			older := readOverWrite(core.App(st.Kids[1], e), zero)
+			older := readOverWrite(core.App(st.Kids[1], e), zero, defs)
 			return core.App(core.Name("if"), core.App(core.Name("="), e, st.Kids[2]), st.Kids[3], older)
 		}
 		// THE CHAIN'S BASE, THEOREM S: a `build`'s binder still at its zero

@@ -1,0 +1,14 @@
+use io
+
+fn fill(b ∈ Array(0..9) linear, v ∈ 0..9) () ensure ∀ i ∈ 0..len(b) - 1 : b'[i] == v {
+    loop k = 1 invariant 0 <= k && k <= len(b) + 1 && (∀ i ∈ 1..k - 1 : b[i] == v) {
+        k >= len(b) -> ()
+        else -> { b[k] := v; again(k + 1) }
+    }
+}
+
+export fn main() {
+    var b := array { 0 : _ ∈ 0..4 }
+    fill(b, 7)
+    io.print_int(b[0])
+}

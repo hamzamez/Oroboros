@@ -33,6 +33,8 @@ type refiner struct {
 	rankable map[string]*core.Term
 	rankOK   map[string]bool
 
+	// storeDefs are the buffers' versions a let names, each the store that made it.
+	storeDefs map[string]*core.Term
 	// letDefs are the pure definitions of let-bound names, x ≐ e, for the
 	// logic's translation (ADR 0145)
 	letDefs map[string]*core.Term
@@ -1324,6 +1326,13 @@ func (r *refiner) let(args []*core.Term, f *facts) error {
 			r.letDefs = map[string]*core.Term{}
 		}
 		r.letDefs[k.Params[0]] = val
+	}
+	// A BUFFER'S VERSION is its store (readOverWrite), whose index and value are terms
+	if r.storeChain(val) {
+		if r.storeDefs == nil {
+			r.storeDefs = map[string]*core.Term{}
+		}
+		r.storeDefs[k.Params[0]] = val
 	}
 	// A TABLE STORED FROM A RULE is the rule's extension (ADR 0115), its storage
 	// the program's and its value a function of the index: read where a claim is

@@ -95,6 +95,10 @@ type Sig struct {
 	// body (ADR 0072); reduction inlining the call makes it redundant only as an
 	// assumption (postconditions.md §3).
 	Ensures *Term
+	// Claim is the `ensure` as the header writes it, its results named as its caller
+	// binds them, whatever Ensures becomes when a sum or a record is flattened: the
+	// caller's fact (ensured.go).
+	Claim *Term
 	// ResultRange is the conjunct of Ensures that the RESULT'S RANGE
 	// contributed, kept apart because whether it is a contract depends on the
 	// target (ADR 0026): `(int 0 (pow 2 60))` is a word on Go, where the body
@@ -464,6 +468,7 @@ func toForm(t *Term) (Form, error) {
 			if rest.Kind == KApp && rest.Kids[0].Kind == KName &&
 				rest.Kids[0].Name == "ensures" && len(rest.Kids) == 2 {
 				sig.Ensures = rest.Kids[1]
+				sig.Claim = rest.Kids[1]
 				continue
 			}
 			return Form{}, fmt.Errorf("sig %s: unexpected %s", t.Kids[1].Name, rest)

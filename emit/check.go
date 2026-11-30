@@ -1148,6 +1148,10 @@ func CheckSignatures(tgt *Target, prog *core.Program, env *core.Env,
 			}
 			nf, err := core.Normalize(body, env, core.DefaultFuel)
 			if err != nil {
+				if sig.Claim != nil {
+					// what its callers assume is decided or the program is refused
+					return fmt.Errorf("%s: its `ensure` is not decided: %w", core.ShowLifted(n), err)
+				}
 				continue // reduction already reports this better
 			}
 			nf = EtaTails(tgt, nf) // η for products (tables.md §2.5)

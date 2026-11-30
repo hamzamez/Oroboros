@@ -1,6 +1,6 @@
 use io
 
-fn part(s ∈ String) (String) where nulfree(s) && nonempty(s) { s ++ "/" }
+fn part(s ∈ String) (String) where nulfree(s) && s != "" { s ++ "/" }
 
 fn path(i ∈ 0..2) (String) {
     names = array { "usr", "local", "bin" }

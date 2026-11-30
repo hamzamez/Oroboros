@@ -287,20 +287,18 @@ conversion, because the map into C strings is the identity on its domain (llvm.m
 does not apply: an unproven `where` is refused.
 
 **A homomorphism into (𝔹, ∨, false) is fixed by its generators** ([ADR 0163](../decisions/0163-a-list-of-c-strings-is-a-prefix-codes-concatenation.md)):
-for G ⊆ Σ, h_G(s) is "s holds a scalar of G", and ν = h_{U+0000}. The other the language names is
-λ = h_Σ, true exactly on a non-empty string:
-
-    nonempty(s ∈ String) ∈ Bool          λ(s): λ(ε) = false, λ(a ++ b) = λ(a) ∨ λ(b), λ(⟨c⟩) = true
-
-total and pure, Go's `len(s) > 0`, the JVM's `!s.isEmpty()`, JavaScript's `s.length > 0`, windows its
-UTF-8's length. It is decided at a `where` by the same procedure as ν, h_G on the argument's term:
+for G ⊆ Σ, h_G(s) is "s holds a scalar of G", and ν = h_{U+0000}. The other a claim needs is
+λ = h_Σ, true exactly on a non-empty string, λ(ε) = false, λ(a ++ b) = λ(a) ∨ λ(b), λ(⟨c⟩) = true. **It
+is written `s != ""`** and has no word ([ADR 0191](../decisions/0191-what-a-call-is-lent-is-a-formula.md)
+item 6; `nonempty(s)` until 2026-11-30): λ(s) ⇔ s ≠ ε, ε the one element λ sends to false, so the equation
+is the homomorphism. It is decided at a `where` by the same procedure as ν, h_G on the argument's term:
 `a ++ b` by either side, `string_of(c)` always, and a read of a literal table, `t[i]`, by each of
 t's entries, whatever i is.
 
 **A list of C strings** (ADR 0163) is C's double-NUL list, `PCZZSTR`: E(s₁, …, sₙ) = s₁ 0 ⋯ sₙ 0,
 then the table's trailing 0. {s 0 : s ∈ (Σ ∖ {0})⁺} is a prefix code, so E is injective and a C
 reader decodes it from the left to the first empty part; each part is therefore claimed
-`nulfree(s) && nonempty(s)`, ker ν ∩ λ⁻¹(true), and the empty list is the one NUL, "none". At a
+`nulfree(s) && s != ""`, ker ν ∩ λ⁻¹(true), and the empty list is the one NUL, "none". At a
 struct field (llvm.md §6b) a table of strings, or of tuples of strings flattened in order, is such a
 list, E computed at the call.
 

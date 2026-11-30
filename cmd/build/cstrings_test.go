@@ -16,7 +16,7 @@ import (
 // list as any C reader does, to its first empty part, and deletes each file:
 // both gone, on both triples. The faults: each part's NUL dropped (one name
 // made of the two, nothing deleted); an empty part, which would end the list,
-// refused naming nonempty, and with the claim dropped it builds; a part
+// refused naming s != "", and with the claim dropped it builds; a part
 // holding a NUL refused naming nulfree.
 func TestAListOfCStringsIsAPrefixCode(t *testing.T) {
 	// lit is a path as a J literal, its backslashes escaped
@@ -61,8 +61,8 @@ func TestAListOfCStringsIsAPrefixCode(t *testing.T) {
 	}
 	_, a, _ = two()
 	empty := src(lit(a), `""`)
-	if _, err := buildAndRunNoExec(t, empty, "windows"); err == nil || !strings.Contains(err.Error(), "nonempty") {
-		t.Errorf("a list with an empty part: %v, want a refusal naming nonempty", err)
+	if _, err := buildAndRunNoExec(t, empty, "windows"); err == nil || !strings.Contains(err.Error(), `!= ""`) {
+		t.Errorf("a list with an empty part: %v, want a refusal naming its claim", err)
 	}
 	core.PlantCStringPartUnclaimed = true
 	defer func() { core.PlantCStringPartUnclaimed = false }()
@@ -84,7 +84,7 @@ func TestAListOfCStringsIsAPrefixCode(t *testing.T) {
 // check (CDERR_LOCKRESFAILURE, 8), on both triples, the filter still two
 // pairs. The faults: the table's entries unread (the parts unknown, refused);
 // the filter read back from the host's copy (a C string into ours, refused);
-// and an empty description refused, naming nonempty.
+// and an empty description refused, naming s != "".
 func TestAFilterIsAListOfPairs(t *testing.T) {
 	src := func(filter string) string {
 		return "use win/print\nuse windows/commdlg\nuse llvm\n\nexport fn main() {\n" +
@@ -115,7 +115,7 @@ func TestAFilterIsAListOfPairs(t *testing.T) {
 	if err == nil {
 		t.Errorf("with the filter read back from the host's copy the program still builds: the case cannot fail")
 	}
-	if _, err := buildAndRunNoExec(t, src(`("", "*.*")`), "windows"); err == nil || !strings.Contains(err.Error(), "nonempty") {
-		t.Errorf("an empty description: %v, want a refusal naming nonempty", err)
+	if _, err := buildAndRunNoExec(t, src(`("", "*.*")`), "windows"); err == nil || !strings.Contains(err.Error(), `!= ""`) {
+		t.Errorf("an empty description: %v, want a refusal naming its claim", err)
 	}
 }

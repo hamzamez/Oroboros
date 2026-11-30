@@ -186,7 +186,7 @@ The measurement: `gauntlet/surface/words.py`'s count with the words added since 
 | `calls K` | the number of activations, a usage grade in 𝕌; the promise the B bound and `calls 0..1`'s effect rest on. Incomplete, not redundant: K should be a term over earlier binders (`over`'s other half) |
 | `ctx` | the C context word, `ctx(f)` among a C call's arguments: representation in the host clause, where ADR 0130 puts it |
 | `niche`, `NULL`, `niche -1` | the host's failure value inside its own type, the retraction r : P → Option(K): representation in the host clause |
-| `nulfree`, `nonempty` | the kernels of two homomorphisms Σ* → (𝔹, ∨): strings have no length in the core (length means three things, strings.md §2), so neither is `len(s) > 0`; each is the portable statement of its predicate |
+| `nulfree` (and `nonempty`, withdrawn 2026-11-30: `s != ""`, ADR 0191 item 6) | the kernels of two homomorphisms Σ* → (𝔹, ∨): strings have no length in the core (length means three things, strings.md §2), so neither is `len(s) > 0`; each is the portable statement of its predicate |
 | `string_of` | the free monoid's generator, a scalar to a one-scalar string; not a rendering |
 | `decimal` | ℤ's rendering, the one (ADR 0147) |
 | `utf8_decode`, `utf8_valid` | ι_V and V's predicate, V = φ⁻¹(F): the inclusion bytes have into text, and its domain |

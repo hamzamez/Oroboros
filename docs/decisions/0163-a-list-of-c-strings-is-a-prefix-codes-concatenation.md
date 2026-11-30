@@ -5,7 +5,8 @@ Status: Accepted (hamza, 2026-11-24: "go ahead. always mathematical and algebrai
 points to something better, don't ignore it", on the open dialog's filter). Amends
 [ADR 0091](0091-a-c-string-is-the-kernel-of-the-nul-homomorphism.md)'s planned list of C strings, and
 applies [ADR 0136](0136-a-struct-field-is-a-value-and-its-pointer-is-the-layouts.md)'s law to it.
-Built ([cstrings](../../gauntlet/results/cstrings-2026-11-24.md)).
+Built ([cstrings](../../gauntlet/results/cstrings-2026-11-24.md)). Its word `nonempty(s)` is `s != ""` since
+2026-11-30 ([ADR 0191](0191-what-a-call-is-lent-is-a-formula.md) item 6).
 
 ## Context
 

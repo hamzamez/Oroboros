@@ -467,6 +467,10 @@ func showIf(c, a, b *Term, min int) string {
 	case jumps(a) || jumps(b):
 		// a clause whose arm jumps is no connective: `again` is a tail
 	case isB(a, false) && isB(b, true):
+		// `a != b` is D's (if (= a b) false true), and reads back as it was written
+		if c.Kind == KApp && len(c.Kids) == 3 && c.Kids[0].Kind == KName && c.Kids[0].Name == "=" {
+			return paren(showAt(c.Kids[1], pCmp+1)+" != "+showAt(c.Kids[2], pCmp+1), pCmp, min)
+		}
 		return paren("!"+showAt(c, pPrefix), pPrefix, min)
 	case isB(b, false):
 		return paren(showAt(c, pAnd+1)+" && "+showAt(a, pAnd), pAnd, min)

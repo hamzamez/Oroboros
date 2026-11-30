@@ -432,6 +432,10 @@ func (f requireFail) message(n int) string {
 		return b.String()
 	case f.param == "where" && f.literal:
 		fmt.Fprintf(&b, "%s's `where` is false at a call: %s", f.def, f.arg)
+		if why := falseOfLiterals(f.cond); why != "" {
+			b.WriteString(": " + why)
+			return b.String()
+		}
 	case f.param == "where" && strings.HasPrefix(f.def, "the claim "):
 		fmt.Fprintf(&b, "%s is not proven: %s does not follow\n  known: %s\n"+
 			"  A binder's claim, `b ∈ S = e`, is an obligation: proven of e, or the program is refused\n"+
@@ -1168,7 +1172,7 @@ func conjunction(cond *core.Term) (*core.Term, *core.Term, bool) {
 }
 
 // hasAtom reports a conjunct that is one of the decision's atoms: `nulfree`,
-// `nonempty` or `utf8_valid`, or a conjunction holding one.
+// `s != ""` or `utf8_valid`, or a conjunction holding one.
 func hasAtom(t *core.Term) bool {
 	if _, ok := nulfreeArg(t); ok {
 		return true
@@ -1394,15 +1398,34 @@ func sameTerm(a, b *core.Term) bool { return a.String() == b.String() }
 // nulfreeArg is s when cond is `nulfree(s)`.
 func nulfreeArg(cond *core.Term) (*core.Term, bool) { return strPredArg(cond, "nulfree") }
 
-// nonemptyArg is s when cond is `nonempty(s)`.
+// nonemptyArg is s when cond is `s != ""`.
 func nonemptyArg(cond *core.Term) (*core.Term, bool) { return strPredArg(cond, "nonempty") }
 
+// λ IS AN EQUATION'S NEGATION (ADR 0191 item 6): λ(s) = true iff s ≠ ε, so it is written
+// `s != ""`, (if (= s "") false true), and has no word of its own.
 func strPredArg(cond *core.Term, name string) (*core.Term, bool) {
+	if name == "nonempty" {
+		if cond.Kind == core.KApp && len(cond.Kids) == 4 && cond.Kids[0].Kind == core.KName && cond.Kids[0].Name == "if" &&
+			cond.Kids[2].Kind == core.KBool && !cond.Kids[2].IsTrue() && cond.Kids[3].Kind == core.KBool && cond.Kids[3].IsTrue() {
+			if e := cond.Kids[1]; e.Kind == core.KApp && len(e.Kids) == 3 && e.Kids[0].Kind == core.KName && e.Kids[0].Name == "=" {
+				for k := 1; k <= 2; k++ {
+					if x := e.Kids[k]; x.Kind == core.KStr && x.Str == "" && !PlantNotEmptyUnread {
+						return e.Kids[3-k], true
+					}
+				}
+			}
+		}
+		return nil, false
+	}
 	if cond.Kind == core.KApp && len(cond.Kids) == 2 && cond.Kids[0].Kind == core.KName && cond.Kids[0].Name == name {
 		return cond.Kids[1], true
 	}
 	return nil, false
 }
+
+// PlantNotEmptyUnread reads `s != ""` as no homomorphism's: a joined string's part is then
+// proven non-empty by nothing but the same guard (TestANonEmptyStringIsDecidedByItsHomomorphism).
+var PlantNotEmptyUnread bool
 
 // A HOMOMORPHISM Σ* → (𝔹, ∨, false) IS FIXED BY ITS GENERATORS (ADR 0163): by
 // the free monoid's universal property each subset G ⊆ Σ gives exactly one,
@@ -1501,6 +1524,11 @@ func (r *refiner) strHolds(h strHom, s *core.Term, f *facts) bool {
 				return r.strHolds(h, s.Kids[2], f) && r.strHolds(h, s.Kids[3], f)
 			}
 		}
+	}
+	if h.name == "nonempty" {
+		// an assumed negation of an equation is its disequality's key, either way round
+		ne := func(a, b *core.Term) bool { return f.entailsOpaque(opaqueKey(core.App(core.Name("!="), a, b))) }
+		return ne(s, core.Str("")) || ne(core.Str(""), s) || f.entailsOpaque(opaqueKey(core.NotEmpty(s)))
 	}
 	return f.entailsOpaque(opaqueKey(core.App(core.Name(h.name), s)))
 }
@@ -2062,21 +2090,41 @@ func loopTails(t *core.Term, leaf func(*core.Term) *core.Term) *core.Term {
 // `mid(bot + n, top - n)` at S₆₄'s ends (TestAnObligationPastInt64IsDecided).
 var PlantObligationLinearOnly bool
 
+// literalWhy is why a homomorphism's claim is false of a literal, or "".
+func literalWhy(s *core.Term, pred string) string {
+	switch {
+	case pred == "nonempty" && s.Kind == core.KStr && s.Str == "":
+		return "the string is empty"
+	case pred == "nulfree" && s.Kind == core.KStr && strings.ContainsRune(s.Str, 0):
+		return fmt.Sprintf("%s holds U+0000 after %d byte(s), and a C string ends at its first NUL (ADR 0091)",
+			core.ShowTerm(s), strings.IndexRune(s.Str, 0))
+	}
+	return ""
+}
+
+// falseOfLiterals is literalWhy of cond's first conjunct that is false.
+func falseOfLiterals(cond *core.Term) string {
+	if cond == nil {
+		return ""
+	}
+	for _, c := range conjuncts(cond) {
+		for _, pred := range []string{"nonempty", "nulfree"} {
+			if s, ok := strPredArg(c, pred); ok {
+				if w := literalWhy(s, pred); w != "" {
+					return w
+				}
+			}
+		}
+	}
+	return ""
+}
+
 // literalFalse is why a conjunct of cond is false on a literal, or "": an
 // empty string where λ is required, a NUL where ¬ν is (ADR 0091, 0163); the
 // literal the argument is, or one of the literal table entries it is read
 // from (strChoices).
 func (r *refiner) literalFalse(cond *core.Term) (string, bool) {
-	why := func(s *core.Term, pred string) string {
-		switch {
-		case pred == "nonempty" && s.Kind == core.KStr && s.Str == "":
-			return "the string is empty, and a part of a C string list may not be (ADR 0163)"
-		case pred == "nulfree" && s.Kind == core.KStr && strings.ContainsRune(s.Str, 0):
-			return fmt.Sprintf("%s holds U+0000 after %d byte(s), and a C string ends at its first NUL (ADR 0091)",
-				core.ShowTerm(s), strings.IndexRune(s.Str, 0))
-		}
-		return ""
-	}
+	why := literalWhy
 	for _, c := range conjuncts(cond) {
 		for _, pred := range []string{"nonempty", "nulfree"} {
 			s, ok := strPredArg(c, pred)

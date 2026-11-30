@@ -1143,6 +1143,40 @@ is passed: in, and back out. It is a *mode*, a word about the relation between `
 `n`, and not a set: there is no set of cells, only of values. Each call is a value in and a value
 out, so `bump(n, 3)` is `n := n + 3`, and after two calls `n` is 13.
 
+The set may be any, a string's or a table's as well as a range:
+
+<!-- file docs/book/code/state/cell-any.oro -->
+```go
+use io
+
+fn shout(s ∈ String inout) { s := s ++ "!" }
+fn swap_in(t ∈ Array(0..99) inout, k ∈ 0..99) { t := array { k, k } }
+
+export fn main() {
+    var word := "hey"
+    shout(word)
+    shout(word)
+    io.print_line(word)
+    var t := alloc(array { 1 : i ∈ 0..4 })
+    before = t
+    swap_in(t, 7)
+    io.print_int(len(t))
+    io.print_int(len(before))
+}
+```
+
+<!-- run go docs/book/code/state/cell-any.oro -->
+```
+hey!!
+2
+5
+```
+
+`t ∈ Array(0..99) inout` and `b ∈ Array(0..99) linear` are two different things, and the difference is what is lent. With
+`inout` it is the *place*: `swap_in` puts another table there, and the old one, which `before` still names, is as it was.
+With `linear` it is the table's own *memory*, and the function writes its entries, one by one. A table does not
+change; a place can hold another.
+
 A cell lent twice to one call would be two copies of one place, and the one written back last
 would win. So a call is lent a cell once, as it is a buffer:
 

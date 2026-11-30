@@ -153,7 +153,13 @@ func entry(tg *emit.Target, name, irName string, sig *core.Sig, nf *core.Term, a
 	// Check the residual before emitting it (docs/spec/types.md). On Go and
 	// Java the host would catch most of this; on JavaScript nothing would. It
 	// reads the residual with a buffer's declared sort still on it.
-	plain := emit.Check(tg, name, checking)
+	// A PARAMETER'S SORT IS ITS DECLARED SET'S, not only what its uses demand: at `s == ""` it
+	// was untyped when the operand was read, and an integer after
+	ascribed := checking
+	if !PlantParamSortFromUse {
+		ascribed = emit.AscribeParams(sig, checking)
+	}
+	plain := emit.Check(tg, name, ascribed)
 	// THE TYPING MARKS, each a binding of its claim nothing reads, checked on
 	// the residual as it was before the passes above took it apart. A call's
 	// claim (ADR 0154) stands before the body it is a call of, so where the
@@ -420,3 +426,7 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 	}
 	return leg, nil
 }
+
+// PlantParamSortFromUse types an entry point's parameter by its uses alone, as before: one
+// whose one use is `s == ""` is an integer, and the program refused (TestEqualityTypesWhatItCompares).
+var PlantParamSortFromUse bool

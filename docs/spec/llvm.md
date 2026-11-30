@@ -566,7 +566,7 @@ escapes, a leak of one region per call and never a use after free.
 **A list of C strings** (ADR 0163), a field whose set is a table of strings or of tuples of strings,
 `lpstrFilter ∈ Array((String, String))`, `pFrom ∈ Array(String)`, is C's `PCZZSTR`: laid out as a
 pointer and written as the bytes of E(t) = s₁ 0 ⋯ sₙ 0, the call's term (core/outcell.go), a
-tuple's components flattened in order, each part claimed `nulfree(s) && nonempty(s)`; the String's
+tuple's components flattened in order, each part claimed `nulfree(s) && s != ""`; the String's
 own trailing 0 ends the list. **A `const char *` field**, a String or such a list, is not read back
 after an `inout` call: const is the host's promise, so the field is the value written.
 

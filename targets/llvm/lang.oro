@@ -56,10 +56,6 @@ module lang {
         }
     }
 
-    // λ (ADR 0163): true on every generator, so on a non-empty string, whose
-    // UTF-8 is non-empty exactly then.
-    fn not_empty(s ∈ String) (Bool) { len(str.utf8(s)) > 0 }
-
     // V'S AUTOMATON (ADR 0112, strings.md §11), Table 3-7: the state (k, lo,
     // hi), k continuation bytes still owed and the next one's range. b ∈ V iff
     // the bytes run from owing nothing back to owing nothing.

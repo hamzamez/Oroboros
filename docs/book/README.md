@@ -1332,6 +1332,12 @@ point too, found eleven, four fixed:
      as a scope whose value is a function (2026-11-30). **Fixed** ([argerror](../../gauntlet/results/argerror-2026-11-30.md)).
 185. **A `case` on a call that fills a cell is refused**: `case json.Unmarshal(data, n) { … }` gives its λ three values where
      the call has one, and `r = json.Unmarshal(data, n); case r { … }` compiles (2026-11-30). **Fixed** ([argerror](../../gauntlet/results/argerror-2026-11-30.md)).
+186. **An entry point's parameter was typed by its uses, its declared set unread**: `fn h(s ∈ String) (Int) { if s == "" {
+     1 } else { 0 } }` was refused, "an integer and a String" (2026-11-30). **Fixed** ([words](../../gauntlet/results/words-2026-11-30.md)).
+187. **`==` is not built at a table of integers past the word**: `a == b` at two parameters in `Array(Int)` is refused by
+     the IR's own verifier, and at two tables of cubes as an operation left the word (2026-11-30). **Open**.
+188. **A cell lent to a definition was of a range or a record only**: `fn p(s ∈ String inout) () { s := s ++ "x" }` was
+     refused at every call, "the claim s ∈ String is not proven" (2026-11-30). **Fixed** ([words](../../gauntlet/results/words-2026-11-30.md)).
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

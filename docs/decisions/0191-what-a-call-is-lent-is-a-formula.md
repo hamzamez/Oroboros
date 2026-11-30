@@ -9,7 +9,8 @@ variadic of places "agree to b, refuse it now"; on a λ over a lent cell "refuse
 [0048](0048-a-host-writes-a-cell-through-a-reference.md), [0046](0046-a-variadic-call-is-its-declaration-applied-to-a-word.md).
 **Item 5 built** ([modes](../../gauntlet/results/modes-2026-11-29.md)), **items 2
 and 3** ([unwritten](../../gauntlet/results/unwritten-2026-11-29.md), [window](../../gauntlet/results/window-2026-11-29.md)), but
-`GlobalLock`'s; items 4 and 6 not.
+`GlobalLock`'s, and **item 6 as corrected** ([words](../../gauntlet/results/words-2026-11-30.md)): `nonempty` is
+gone, `comma_ok`, `inout` and `linear` stay ("Why not").
 
 ## Context
 
@@ -60,6 +61,16 @@ forgotten.
   [0135](0135-a-cell-parameter-is-the-mode-inout-not-the-set-cell.md) removed.
 - **Two copies of one place, value-result's reading**: the last written back wins, and `fmt.Sscan("1 2", a, a)` answered 1
   where Go's own answers 2.
+
+- **`comma_ok` withdrawn now** (item 6 said so; corrected 2026-11-30): its claim is not there. Go's `errors.AsType`
+  answers (e, ok) with e ∈ E **only where ok**, and nil where not. Written as a declaration of two results the header
+  would claim e ∈ E, a false claim, and a program could read the nil; a component's set under another component's value
+  is a claim no header states. `comma_ok` is that claim's name, and goes when a header can write it.
+
+- **`inout` and `linear` one word** (item 6 said so; corrected 2026-11-30): they are one shape of claim over two resources,
+  and the set does not say which. `t ∈ Array(V) inout` is x ↦ t, a place holding a table, which the definition replaces
+  and may not write into; `t ∈ Array(V) linear` is ∗ᵢ t + i ↦ _, the table's own memory, which it writes into. Both are
+  written of one set, so one word would have to lose one of them.
 
 ## Consequences
 

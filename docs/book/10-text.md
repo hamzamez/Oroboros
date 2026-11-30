@@ -1102,14 +1102,14 @@ export fn unknown(s ∈ String) (String) { open_name(s) }
 gen: text-unknown: open_name requires nulfree(s) at a call, which does not follow
 ```
 
-There is a second homomorphism of the same kind. **`nonempty(s)`** says `s` has at least one
-character, and
+There is a second homomorphism of the same kind, and you can already write it. **`s != ""`** says `s`
+has at least one character, and
 
-> **`nonempty(a ++ b)` is exactly `nonempty(a) || nonempty(b)`.**
+> **`a ++ b != ""` is exactly `a != "" || b != ""`.**
 
-A joined string is empty only if both pieces are. `nulfree` turns `++` into `&&`, and `nonempty`
+A joined string is empty only if both pieces are. `nulfree` turns `++` into `&&`, and `!= ""`
 turns it into `||`. Both look at each character and ask one question of it: "is it 0?" for
-`nulfree`, and "is it a character at all?", always yes, for `nonempty`. A homomorphism from
+`nulfree`, and "is it a character at all?", always yes, for `!= ""`. A homomorphism from
 strings into true and false is fixed by which characters it says yes to, so these two are the
 same idea with different answers.
 
@@ -1119,14 +1119,14 @@ and may not be empty, which would end the list early:
 
 <!-- file docs/book/code/text/no-empty.oro -->
 ```go
-fn part(s ∈ String) (String) where nulfree(s) && nonempty(s) { s ++ "/" }
+fn part(s ∈ String) (String) where nulfree(s) && s != "" { s ++ "/" }
 
 export fn blank() (String) { part("") }
 ```
 
 <!-- gen go docs/book/code/text/no-empty.oro -->
 ```
-gen: text-blank: part requires nulfree("") && nonempty("") at a call, which is false there: the string is empty, and a part of a C string list may not be (ADR 0163)
+gen: text-blank: part's `where` is false at a call: nulfree("") && "" != "": the string is empty
 ```
 
 A piece built from a non-empty one, or read from a table whose every entry is non-empty, is
@@ -1136,7 +1136,7 @@ proven so whichever entry is read:
 ```go
 use io
 
-fn part(s ∈ String) (String) where nulfree(s) && nonempty(s) { s ++ "/" }
+fn part(s ∈ String) (String) where nulfree(s) && s != "" { s ++ "/" }
 
 fn path(i ∈ 0..2) (String) {
     names = array { "usr", "local", "bin" }
@@ -1275,8 +1275,8 @@ far from where it was made.
   difference deciding and a prefix first: the order of their UTF-8 bytes, the same on every
   host, where JavaScript's and Java's own comparisons are not.
 - **`nulfree(s)`** says `s` has no character 0, and `nulfree(a ++ b)` is `nulfree(a) &&
-  nulfree(b)`: a property proven piece by piece. **`nonempty(s)`** says it has a character, and
-  `nonempty(a ++ b)` is `nonempty(a) || nonempty(b)`.
+  nulfree(b)`: a property proven piece by piece. **`s != ""`** says it has a character, and
+  `a ++ b != ""` is `a != "" || b != ""`.
 - **A host's string is the host's** (`go.bytestring`); `go.text` brings one into `String`.
 
 Next: [chapter 11](11-data.md), Tuples and variants. Two values at once, and one value out of several

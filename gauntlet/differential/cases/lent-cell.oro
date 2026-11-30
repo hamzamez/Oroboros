@@ -1,0 +1,23 @@
+// A CELL LENT IS OF ANY SET (ADR 0135): a String, a Bool and a table of digits, each a value the
+// definition reads and writes, each claimed in its set where it is handed back.
+//
+// run(n) = 10·[the text is "ab" after the call, and n is not 2] + 100·[n is 2, flipped twice] + t[0],
+// t = [n % 10, 1] once its call has run.
+//
+// expect: 10 11 102 13 14
+fn add(s ∈ String inout, n ∈ 0..100) () { s := if n % 2 == 0 { "ab" } else { s ++ "b" } }
+fn flip(b ∈ Bool inout) () { b := !b }
+fn first(t ∈ Array(0..9) inout, n ∈ 0..100) () { t := array { n % 10, 1 } }
+
+export fn run(n ∈ 0..100) {
+    var s := "a"
+    var b := n == 2
+    var t := alloc(array { 5 : k ∈ 0..2 })
+    add(s, n)
+    flip(b)
+    flip(b)
+    first(t, n)
+    x = if s == "ab" && n != 2 { 10 } else { 0 }
+    y = if b { 100 } else { 0 }
+    x + y + t[0]
+}

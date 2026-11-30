@@ -1,0 +1,16 @@
+use io
+
+fn shout(s ∈ String inout) { s := s ++ "!" }
+fn swap_in(t ∈ Array(0..99) inout, k ∈ 0..99) { t := array { k, k } }
+
+export fn main() {
+    var word := "hey"
+    shout(word)
+    shout(word)
+    io.print_line(word)
+    var t := alloc(array { 1 : i ∈ 0..4 })
+    before = t
+    swap_in(t, 7)
+    io.print_int(len(t))
+    io.print_int(len(before))
+}

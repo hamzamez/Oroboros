@@ -65,7 +65,6 @@ module js {
     // ¬ν, ν : Σ* → (𝔹, ∨) the homomorphism true exactly on U+0000 (ADR 0091): a
     // string is a C string iff it holds no NUL. Found by spelling.
     fn nulfree(s ∈ String) (Bool) pure { host expr "!${s}.includes(String.fromCharCode(0))" }
-    fn nonempty(s ∈ String) (Bool) pure { host expr "(${s}.length > 0)" }
 
     // V, THE VALID UTF-8 (ADR 0112, strings.md §11): the WHATWG decoder with
     // `fatal` rejects exactly what Table 3-7 rejects (overlongs, surrogates, past

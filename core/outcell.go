@@ -555,7 +555,7 @@ func IsCStringList(ty string) bool {
 //
 // is injective and a C reader decodes it from the left, stopping at the
 // first empty part, the double NUL. So each part is claimed in ker ν ∩
-// λ⁻¹(true), `nulfree(s) && nonempty(s)`: an empty part would end the list
+// λ⁻¹(true), `nulfree(s) && s != ""`: an empty part would end the list
 // early, and a NUL split a part in two. The empty list is the one NUL, which a
 // reader reads as no part at all, NULL's meaning.
 //
@@ -576,7 +576,7 @@ func (c *cellTr) cstringList(t *Term, lf leaf) *Term {
 		if PlantCStringPartUnclaimed {
 			return body
 		}
-		body = &Term{Kind: KApp, Kids: []*Term{Name(RequireWhereName), Str(def), App(Name("nonempty"), s), body}}
+		body = &Term{Kind: KApp, Kids: []*Term{Name(RequireWhereName), Str(def), NotEmpty(s), body}}
 		return &Term{Kind: KApp, Kids: []*Term{Name(RequireWhereName), Str(def), App(Name("nulfree"), s), body}}
 	}
 	var next *Term

@@ -299,6 +299,11 @@ func tuplesOpened(t *Term, n *int) *Term {
 	return &c
 }
 
+// NotEmpty is `s != ""`, λ(s): s is no product of no generators (ADR 0163).
+func NotEmpty(s *Term) *Term {
+	return App(Name("if"), App(Name("="), s, Str("")), Bool(false), Bool(true))
+}
+
 // IsUnit reports the unit, λk. k.
 func IsUnit(t *Term) bool { return isUnit(t) }
 

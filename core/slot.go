@@ -485,7 +485,7 @@ func valueVariant(p *Program, f string, at []int, orig map[string]*Term, variant
 		set := CellElem(sig.Params[i].Type)
 		params[i] = s + "#in"
 		vs.Params[i] = SigParam{Name: params[i], Type: set}
-		rest = append(rest, &Term{Kind: KApp, Kids: []*Term{Name(RequireName), Str(ClaimDef), Str(s), Str(set), Name(s)}})
+		rest = append(rest, cellClaim(f, i, s, set))
 	}
 	// THE BUFFERS IT BORROWS ARE THE VARIANT'S, their scope outermost, where the state
 	// translation reads what a definition borrows (BorrowsOf)
@@ -920,6 +920,21 @@ func slotRead(n, ty string, k *int) *Term {
 	}
 	return &Term{Kind: KApp, Kids: kids}
 }
+
+// cellClaim is cell s's last value claimed in its set, where a definition lent it hands it
+// back: a range's mark, and of a set that is no range what a call owes of an argument
+// (ADR 0154, 0170), its sort the type checker's and a table's elements the formula's.
+func cellClaim(f string, i int, s, set string) *Term {
+	if _, _, isRange := IntRangeBig(set); isRange || set == "int" || IsRecord(set) || PlantCellClaimIsARange {
+		return &Term{Kind: KApp, Kids: []*Term{Name(RequireName), Str(ClaimDef), Str(s), Str(set), Name(s)}}
+	}
+	claim := App(Name(SortClaimName), Str(set), Name("#cc"), Str(fmt.Sprint(i+1)))
+	return App(Fn([]string{"#cc"}, App(Name(RequireWhereName), Str(f), claim, Name("#cc"))), Name(s))
+}
+
+// PlantCellClaimIsARange marks every lent cell's value as a range's, as before: a String's,
+// a Bool's or a table's is decided by nothing and the call refused (TestALentCellOfAnySet).
+var PlantCellClaimIsARange bool
 
 // slotClaim is v claimed in the leaf's set, decided where it is written.
 func slotClaim(name, ty string, v *Term) *Term {

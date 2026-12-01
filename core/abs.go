@@ -210,10 +210,12 @@ type Write struct {
 }
 
 // Place is what a write assigns: a state binder, an element of a buffer
-// `b[i]`, or a component of a record of a table of tuples `b[i][j]`.
+// `b[i]`, or a component of a record of a table of tuples `b[i][j]`; Path is the
+// record's component it names there, `p.l.m`, the others' values kept.
 type Place struct {
 	Name string
 	At   []Expr
+	Path []string
 }
 
 // BuildMap is a scoped map buffer, `(build-map m cap … body)`: local state whose

@@ -121,7 +121,9 @@ func (c *checker) walk(t *core.Term, want string) (string, error) {
 	// never run (ADR 0049): its type is its body's, and its formula is no term
 	// the checker types. Typed, `path(k) <= 255` unified a C-string buffer's
 	// elements with an unranged int, and ADR 0168's variant was not chosen.
-	if core.IsProvenFact(t) && !core.IsProvenInvariant(t) {
+	// An obligation's mark is its value too, and its formula is decided elsewhere: unread, a value under a
+	// `where` had no type, and a C string's buffer was taken for a string (the document module, 2026-12-01).
+	if core.IsProvenFact(t) && !core.IsProvenInvariant(t) || core.IsRequireWhere(t) && !PlantMarkUntyped {
 		return c.walk(t.Kids[3], want)
 	}
 	switch t.Kind {
@@ -647,7 +649,7 @@ func (c *checker) walk(t *core.Term, want string) (string, error) {
 	// variadic one's, which is the unit: its argument 0 is the list
 	// (spec/variadic.md §3).
 	res := p.Result
-	if p.UnitValue() {
+	if p.UnitValue() || p.Unit && !PlantKeptUnitIsZero {
 		res = core.UnitType
 	} else if p.Kind == "stmt" && len(args) > p.Value {
 		if ty, _ := c.walk(args[p.Value], ""); ty != "" {
@@ -1763,3 +1765,11 @@ func (c *checker) tailTypes(t *core.Term, p *productTails) error {
 	}
 	return nil
 }
+
+// PlantMarkUntyped gives a value under an obligation's mark no type: a definition with a `where` that answers a buffer holding a C
+// string is a string at a C parameter, and refused (TestTinyRetroPadsDocument).
+var PlantMarkUntyped bool
+
+// PlantKeptUnitIsZero types a kept definition's unit as 0..0, the IR's, as before: called in one arm of a conditional, the other
+// the unit, it is refused and the program inlined (TestAKeptCallIsTested).
+var PlantKeptUnitIsZero bool

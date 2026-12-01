@@ -1,0 +1,55 @@
+// TINYRETROPAD in J: the program. MainEntry (trpad.asm 1793–1980): the window's class, the window, the startup file, the messages.
+//
+//   build -target=windows -o trp.exe examples/trp/trp.oro
+use windows/winuser
+use windows/minwindef
+use windows/commdlg
+use windows/libloaderapi
+use llvm as x
+use document
+use dialogs
+use find
+use window
+
+wm_keydown = 256
+
+// GetKeyState's top bit: the key is down
+fn down(k ∈ 0..255) (Bool) { winuser.GetKeyState(k) < 0 }
+
+export fn main() {
+    ignore(case libloaderapi.LoadLibraryA("Msftedit.dll") { 'some(m) -> 1; 'none -> 0 })
+    var s := record { edit : 'none, bar : 'none, find : 'none, find_msg : 0, path : array { 0 : _ ∈ 0..127 }, dirty : false,
+        wraps : true, shown : false }
+    var fr := record { hwndOwner : 'none, Flags : 1, lpstrFindWhat : alloc(array { 0 : _ ∈ 0..127 }),
+        lpstrReplaceWith : alloc(array { 0 : _ ∈ 0..127 }) }
+    s.find_msg := winuser.RegisterWindowMessageA("commdlg_FindReplace")
+    wc = record { style : 0, lpfnWndProc : fn(h, m, w, l) { window.step(s, fr, h, m, w, l) }, cbClsExtra : 0, cbWndExtra : 0,
+        hInstance : 'none, hIcon : 'none, hCursor : 'none, hbrBackground : 'none, lpszClassName : "TinyRetroPad" }
+    a = winuser.RegisterClassA(wc)
+    case winuser.CreateWindowExA(0, "TinyRetroPad", "", window.overlapped_visible, window.use_default, window.use_default, 800, 640, 'none, 'none,
+        'none, x.null()) {
+        'some(h) -> {
+            case s.edit { 'some(e) -> window.load(s, h, e, document.startup_file(window.command_line())); 'none -> () }
+            loop running = true {
+                !running -> ()
+                else -> {
+                    (msg, r) = winuser.GetMessageA('none, 0, 0)
+                    if r > 0 {
+                        theirs = case s.find { 'some(d) -> winuser.IsDialogMessageA(d, msg) != 0; 'none -> false }
+                        if !theirs {
+                            id = if msg.message == wm_keydown { window.accelerator(msg.wParam, down(17), down(16)) } else { 0 }
+                            if id != 0 {
+                                ignore(winuser.SendMessageA(h, window.wm_command, id, 0))
+                            } else {
+                                ignore(winuser.TranslateMessage(msg))
+                                ignore(winuser.DispatchMessageA(msg))
+                            }
+                        }
+                    }
+                    again(r > 0)
+                }
+            }
+        }
+        'none -> ()
+    }
+}

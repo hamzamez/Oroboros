@@ -169,8 +169,49 @@ func flattenSig(sig *core.Sig) *core.Sig {
 
 type flattener struct {
 	tgt   *Target
-	arity map[string]int // a table's name -> the arity of its product element
+	arity map[string]int          // a table's name -> the arity of its product element
+	split map[string][]*core.Term // a literal table of tuples of several sorts -> its columns, each a table
 	n     int
+}
+
+// columns is a literal table of k-tuples as its k columns, where they are not all of one sort: [0, n) → A × B ≅ ([0, n) → A) × ([0, n) → B),
+// where the interleaving of Theorem P needs one table's element set to hold A and B. A string's column beside an integer's was put in one
+// table, which no host has (a menu's (command, text), 2026-12-01).
+func (f *flattener) columns(t *core.Term) []*core.Term {
+	k, flat := f.litProduct(t)
+	if k == 0 || PlantMixedTupleInterleaved {
+		return nil
+	}
+	cols := make([]*core.Term, k)
+	sorts := map[core.Kind]bool{}
+	for j := range cols {
+		kids := []*core.Term{t.Kids[0]}
+		for i := 1 + j; i < len(flat.Kids); i += k {
+			kids = append(kids, flat.Kids[i])
+			switch e := flat.Kids[i].Kind; e {
+			case core.KStr, core.KBool:
+				sorts[e] = true
+			default:
+				sorts[core.KInt] = true
+			}
+		}
+		cols[j] = &core.Term{Kind: core.KApp, Kids: kids}
+	}
+	if len(sorts) < 2 {
+		return nil
+	}
+	return cols
+}
+
+// PlantMixedTupleInterleaved puts a literal table of tuples of several sorts in one table (TestTinyRetroPadsMenus).
+var PlantMixedTupleInterleaved bool
+
+// columnsOf are the columns a table read's head is read through, where it is split.
+func (f *flattener) columnsOf(h *core.Term) []*core.Term {
+	if h.Kind == core.KName {
+		return f.split[h.Name]
+	}
+	return f.columns(h)
 }
 
 // anyProduct is the cheap test that lets a program with no products pay nothing:
@@ -312,9 +353,60 @@ func add(e *core.Term, j int) *core.Term {
 	return core.App(core.Name("+"), e, core.Int(int64(j)))
 }
 
+// elements are the components of an element of a table of products, `(t i)`.
+func (f *flattener) elements(t *core.Term) []*core.Term {
+	if t == nil || t.Kind != core.KApp || len(t.Kids) != 2 || t.Kids[0].Kind != core.KName {
+		return nil
+	}
+	n := f.arity[t.Kids[0].Name]
+	if n == 0 {
+		return nil
+	}
+	out := make([]*core.Term, n)
+	for j := range out {
+		out[j] = core.App(t, core.Int(int64(j)))
+	}
+	return out
+}
+
 func (f *flattener) walk(t *core.Term) (*core.Term, error) {
 	if t == nil {
 		return nil, nil
+	}
+
+	// A TABLE SPLIT INTO ITS COLUMNS, read: each component is its column's element
+	if t.Kind == core.KApp && len(t.Kids) == 2 && t.Kids[0].Kind == core.KApp && len(t.Kids[0].Kids) == 2 {
+		if cols := f.columnsOf(t.Kids[0].Kids[0]); cols != nil {
+			idx := t.Kids[0].Kids[1]
+			switch k := t.Kids[1]; {
+			case k.Kind == core.KFn && len(k.Params) == len(cols):
+				body, raw, _ := openFresh(k, map[string]bool{}, mangle)
+				out, err := f.walk(body)
+				if err != nil {
+					return nil, err
+				}
+				ix, err := f.walk(idx)
+				if err != nil {
+					return nil, err
+				}
+				for j := len(cols) - 1; j >= 0; j-- {
+					c, err := f.walk(cols[j])
+					if err != nil {
+						return nil, err
+					}
+					out = core.App(core.Name("let"), core.App(c, ix), core.Fn([]string{raw[j]}, out))
+				}
+				f.n++
+				return out, nil
+			case k.Kind == core.KInt && k.Int >= 0 && int(k.Int) < len(cols):
+				f.n++
+				return f.walk(core.App(cols[k.Int], idx))
+			}
+		}
+	}
+	if f.isKind(t, "len") && len(t.Kids) == 2 && t.Kids[1].Kind == core.KName && f.split[t.Kids[1].Name] != nil {
+		f.n++
+		return core.App(t.Kids[0], f.split[t.Kids[1].Name][0]), nil
 	}
 
 	// ELIMINATION — `((t i) (fn (x₀ … xₖ₋₁) M))`, a tuple pattern on an element,
@@ -346,6 +438,13 @@ func (f *flattener) walk(t *core.Term) (*core.Term, error) {
 				}
 				return f.walk(core.App(k, projs...))
 			}
+		}
+	}
+
+	// PROJECTION of a product written out, `((fn (k) (k a b)) j)`: its component.
+	if t.Kind == core.KApp && len(t.Kids) == 2 && t.Kids[1].Kind == core.KInt && !PlantProductStoredBare {
+		if vs := f.prodLit(t.Kids[0]); vs != nil && t.Kids[1].Int >= 0 && t.Kids[1].Int < int64(len(vs)) {
+			return f.walk(vs[t.Kids[1].Int])
 		}
 	}
 
@@ -403,7 +502,30 @@ func (f *flattener) walk(t *core.Term) (*core.Term, error) {
 	if f.isKind(t, "table-set") && len(t.Kids) == 4 {
 		if root := BufferRoot(t.Kids[1]); root != "" {
 			if k, ok := f.arity[root]; ok {
-				vs := f.prodLit(t.Kids[3])
+				// THE VALUE UNDER BINDINGS, `b[i] := (x = e; (…))` and `b[i] := b[i] with { l : e }`:
+				// E[let x = e in v] is let x = e in E[v], where the buffer is a name and
+				// the index a value, both evaluated whenever; and a binding of an element
+				// of a table of products is its projections' name, so it is them.
+				value := t.Kids[3]
+				var outer []*core.Term
+				whole := t.Kids[1].Kind == core.KName && !PlantProductStoredBare
+				for whole && value.Kind == core.KApp && len(value.Kids) == 3 && value.Kids[0].Kind == core.KName &&
+					value.Kids[0].Name == "let" && value.Kids[2].Kind == core.KFn && len(value.Kids[2].Params) == 1 {
+					e := value.Kids[1]
+					if e.Kind == core.KApp && len(e.Kids) == 2 {
+						if n, _ := f.headArity(e.Kids[0]); n > 0 {
+							value = value.Kids[2].OpenWith([]*core.Term{e})
+							continue
+						}
+					}
+					body, raw, _ := openFresh(value.Kids[2], map[string]bool{}, mangle)
+					outer = append(outer, core.App(value.Kids[0], e, core.Fn(raw, core.Name(raw[0]))))
+					value = body
+				}
+				vs := f.prodLit(value)
+				if whole && vs == nil {
+					vs = f.elements(value)
+				}
 				if vs == nil {
 					return nil, fmt.Errorf("a table whose element is a %d-component "+
 						"product is written with a tuple, `(v1, …, v%d)`, not with a scalar", k, k)
@@ -425,9 +547,24 @@ func (f *flattener) walk(t *core.Term) (*core.Term, error) {
 					if err != nil {
 						return nil, err
 					}
+					// the k stores are one, of a value evaluated before it: a component
+					// that reads the buffer is read before the first of them
+					if whole && j > 0 && mentionsName(vv, root) {
+						n := fmt.Sprintf("%s#c%d", root, 1000*f.n+len(outer))
+						outer = append(outer, core.App(core.Name("let"), vv, core.Fn([]string{n}, core.Name(n))))
+						vv = core.Name(n)
+					}
 					b = core.App(t.Kids[0], b, add(mul(k, idx), j), vv)
 				}
 				f.n++
+				for j := len(outer) - 1; j >= 0; j-- {
+					l := outer[j]
+					e, err := f.walk(l.Kids[1])
+					if err != nil {
+						return nil, err
+					}
+					b = core.App(l.Kids[0], e, core.Fn([]string{l.Kids[2].Params[0]}, b))
+				}
 				return b, nil
 			}
 		}
@@ -465,6 +602,33 @@ func (f *flattener) walk(t *core.Term) (*core.Term, error) {
 			}
 			f.n++
 			return core.App(t.Kids[0], mul(k, n), core.Fn(raw, inner)), nil
+		}
+	}
+
+	// A PRODUCT OF SEVERAL VALUES TAKEN APART, one of them a version of a product table: what a
+	// conditional, or a loop, that writes it beside something else hands on.
+	if t.Kind == core.KApp && len(t.Kids) == 2 && t.Kids[1].Kind == core.KFn && t.Kids[0].Kind == core.KApp {
+		body, raw, _ := openFresh(t.Kids[1], map[string]bool{}, mangle)
+		var bound []string
+		for i, k := range f.handing(func(n string) int { return f.arity[n] }).of(t.Kids[0], len(raw), nil) {
+			if k > 0 {
+				f.arity[raw[i]] = k
+				bound = append(bound, raw[i])
+			}
+		}
+		if len(bound) > 0 {
+			inner, err := f.walk(body)
+			for _, n := range bound {
+				delete(f.arity, n)
+			}
+			if err != nil {
+				return nil, err
+			}
+			e, err := f.walk(t.Kids[0])
+			if err != nil {
+				return nil, err
+			}
+			return core.App(e, core.Fn(raw, inner)), nil
 		}
 	}
 
@@ -513,7 +677,58 @@ func (f *flattener) walk(t *core.Term) (*core.Term, error) {
 		if err != nil {
 			return nil, err
 		}
+		// AN ELEMENT OF A TABLE OF PRODUCTS, BOUND, is its components bound, what a store of it
+		// whole reads: a swap's `b[i], b[j] := b[j], b[i]`.
+		if es := f.elements(t.Kids[1]); es != nil && !PlantProductStoredBare {
+			names := make([]string, len(es))
+			refs := make([]*core.Term, len(es)+1)
+			refs[0] = core.Name("#k")
+			_, raw, _ := openFresh(t.Kids[2], map[string]bool{}, mangle)
+			for j := range es {
+				names[j] = fmt.Sprintf("%s#e%d", raw[0], j)
+				refs[j+1] = core.Name(names[j])
+			}
+			out, err := f.walk(t.Kids[2].OpenWith([]*core.Term{core.Fn([]string{"#k"}, &core.Term{Kind: core.KApp, Kids: refs})}))
+			if err != nil {
+				return nil, err
+			}
+			for j := len(es) - 1; j >= 0; j-- {
+				e, err := f.walk(es[j])
+				if err != nil {
+					return nil, err
+				}
+				out = core.App(t.Kids[0], e, core.Fn([]string{names[j]}, out))
+			}
+			f.n++
+			return out, nil
+		}
 		body, raw, _ := openFresh(t.Kids[2], map[string]bool{}, mangle)
+		if cols := f.columns(t.Kids[1]); cols != nil && onlyReads(body, raw[0], len(cols)) {
+			names := make([]string, len(cols))
+			refs := make([]*core.Term, len(cols))
+			for j := range cols {
+				names[j] = fmt.Sprintf("%s#%d", raw[0], j)
+				refs[j] = core.Name(names[j])
+			}
+			if f.split == nil {
+				f.split = map[string][]*core.Term{}
+			}
+			f.split[raw[0]] = refs
+			out, err := f.walk(body)
+			delete(f.split, raw[0])
+			if err != nil {
+				return nil, err
+			}
+			for j := len(cols) - 1; j >= 0; j-- {
+				c, err := f.walk(cols[j])
+				if err != nil {
+					return nil, err
+				}
+				out = core.App(t.Kids[0], c, core.Fn([]string{names[j]}, out))
+			}
+			f.n++
+			return out, nil
+		}
 		k := f.arityOf(t.Kids[1])
 		// A LITERAL TABLE OF TUPLES BOUND TO A NAME is its flat table where
 		// every use of the name reads through the arity: a tuple pattern on an
@@ -607,8 +822,10 @@ func (f *flattener) arityOf(t *core.Term) int {
 		body, raw, _ := openFresh(t.Kids[2], map[string]bool{}, mangle)
 		return f.storedArity(body, raw[0])
 	}
-	return 0
+	return f.handing(func(n string) int { return f.arity[n] }).of(t, 1, nil)[0]
 }
+
+func (f *flattener) handing(at func(string) int) handing { return handing{f.tgt, BufferRoot, at} }
 
 // storedArity reads a local buffer's product arity off its stores, which is the
 // same syntactic evidence `bufferElem` reads an element width from.
@@ -630,10 +847,28 @@ func (f *flattener) storedArity(body *core.Term, name string) int {
 		}
 		return BufferRoot(t)
 	}
+	versions := f.handing(func(n string) int {
+		if alias[n] {
+			return 1
+		}
+		return 0
+	})
 	found := 0
 	var walk func(*core.Term)
 	walk = func(t *core.Term) {
 		if t == nil || found < 0 {
+			return
+		}
+		// what a product of several values hands on, taken apart
+		if t.Kind == core.KApp && len(t.Kids) == 2 && t.Kids[1].Kind == core.KFn && t.Kids[0].Kind == core.KApp {
+			b, raw, _ := openFresh(t.Kids[1], map[string]bool{}, mangle)
+			for i, k := range versions.of(t.Kids[0], len(raw), nil) {
+				if k > 0 {
+					alias[raw[i]] = true
+				}
+			}
+			walk(t.Kids[0])
+			walk(b)
 			return
 		}
 		if f.isKind(t, "iterate") && len(t.Kids) >= 2 && t.Kids[1].Kind == core.KFn {
@@ -653,7 +888,8 @@ func (f *flattener) storedArity(body *core.Term, name string) int {
 			t.Kids[0].Name == "let" && t.Kids[2].Kind == core.KFn &&
 			len(t.Kids[2].Params) == 1 {
 			b, raw, _ := openFresh(t.Kids[2], map[string]bool{}, mangle)
-			if alias[rootOf(t.Kids[1])] || f.threads(t.Kids[1], func(z *core.Term) bool { return alias[rootOf(z)] }) {
+			if alias[rootOf(t.Kids[1])] || f.threads(t.Kids[1], func(z *core.Term) bool { return alias[rootOf(z)] }) ||
+				versions.of(t.Kids[1], 1, nil)[0] > 0 {
 				alias[raw[0]] = true
 			}
 			walk(t.Kids[1])
@@ -708,3 +944,8 @@ var PlantNoLoopVersion bool
 // finding 64's shape: TestATuplePatternOnAnElementIsItsProjections must catch
 // it.
 var PlantNoProductElim bool
+
+// PlantProductStoredBare stores a product only where it is written as one, and its components
+// one at a time, as before: `b[i].l := e` is refused, and so is a component that reads what
+// another replaces (TestAComponentsWriteIsItsOwn).
+var PlantProductStoredBare bool

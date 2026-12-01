@@ -280,6 +280,7 @@ homomorphism:
 | `a ++ b` | both |
 | `string_of(c)` | c ≠ 0 from the facts |
 | `if c { a } else { b }` | both arms |
+| `decimal(n)` | always: a numeral is a word of {−, 0, …, 9}⁺ |
 | anything else | an identical assumption: a guard `if nulfree(s)` on its arm |
 
 So a string from input reaches C through the guard, which scans it once; there is no other

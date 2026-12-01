@@ -115,7 +115,9 @@ speed on any host. The other two are a target declaration and a benchmark, in th
 
 **A component that is not an integer has no flat representation.** `(array int string)` is a type,
 canonicalises, and type-checks; it is refused where it tries to exist rather than flattened into a
-slot that cannot hold both. §7.
+slot that cannot hold both. §7. **But a literal table of tuples of several sorts** (2026-12-01): it is
+its columns, the second isomorphism, each a table of one sort, wherever every use reads through the
+arity; a loop over a menu's (command, text) reads two tables at one index (emit/product.go, `columns`).
 
 **The flat element is the join of the components' ranges**, through `IntRange` and not `ValueType` —
 scalarrange-2026-08-31's distinction, because `ValueType` gives the typing answer and this wants the

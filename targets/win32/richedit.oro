@@ -66,6 +66,37 @@ module windows/richedit {
     fn FindTextEx(w ∈ windef.HWND, flags ∈ minwindef.WPARAM, ft ∈ FINDTEXTEXW inout) (r ∈ minwindef.LRESULT) {
         host expr call SendMessageA(w, 1148, flags, &ft) stdcall lib "user32"
     }
+    // typedef struct _charformat { UINT cbSize; DWORD dwMask; DWORD dwEffects; LONG yHeight; LONG yOffset; COLORREF crTextColor;
+    // BYTE bCharSet; BYTE bPitchAndFamily; char szFaceName[LF_FACESIZE]; } CHARFORMATA: cbSize is the struct's size, by which the
+    // control tells it from CHARFORMATW, and the face's name an inline array of 32 (ADR 0136 item 3), a C string.
+    set CHARFORMATA = record {
+        dwMask ∈ minwindef.DWORD, dwEffects ∈ minwindef.DWORD, yHeight ∈ winnt.LONG, yOffset ∈ winnt.LONG,
+        crTextColor ∈ minwindef.DWORD, bCharSet ∈ minwindef.BYTE, bPitchAndFamily ∈ minwindef.BYTE, szFaceName ∈ Array(0..255)
+    }
+    repr CHARFORMATA c(cbSize ∈ minwindef.UINT = size, dwMask, dwEffects, yHeight, yOffset, crTextColor, bCharSet,
+        bPitchAndFamily, szFaceName[32]) pack(4)
+    // EM_SETCHARFORMAT (WM_USER + 68): the format given to the text `scope` names, SCF_ALL 4 the whole
+    fn SetCharFormat(w ∈ windef.HWND, scope ∈ minwindef.WPARAM, cf ∈ CHARFORMATA) (r ∈ minwindef.LRESULT) {
+        host expr call SendMessageA(w, 1092, scope, &cf) stdcall lib "user32"
+    }
+    // EM_GETCHARFORMAT (WM_USER + 58): the format of the text `scope` names, SCF_DEFAULT 0 and SCF_SELECTION 1; what is asked for is
+    // the control's whole answer, its mask
+    fn GetCharFormat(w ∈ windef.HWND, scope ∈ minwindef.WPARAM) (cf ∈ CHARFORMATA, r ∈ minwindef.LRESULT) {
+        host expr call SendMessageA(w, 1082, scope, &cf) stdcall lib "user32"
+    }
+    // EM_FORMATRANGE (WM_USER + 57): the text of fr's range laid out in its rectangle on its device, drawn where draw is 1 and
+    // measured where 0; the index after the last character that fits
+    fn FormatRange(w ∈ windef.HWND, draw ∈ minwindef.WPARAM, fr ∈ FORMATRANGE) (r ∈ minwindef.LRESULT) {
+        host expr call SendMessageA(w, 1081, draw, &fr) stdcall lib "user32"
+    }
+    // EM_FORMATRANGE at NULL: what the control keeps of the layout is let go
+    fn FormatRangeDone(w ∈ windef.HWND) (r ∈ minwindef.LRESULT) {
+        host expr call SendMessageA(w, 1081, 0, 0) stdcall lib "user32"
+    }
+    // EM_SETTARGETDEVICE (WM_USER + 72), the device none: the width lines wrap at, 0 the window's and 1 none
+    fn SetTargetWidth(w ∈ windef.HWND, width ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) {
+        host expr call SendMessageA(w, 1096, 0, width) stdcall lib "user32"
+    }
     // EM_SCROLLCARET (0x00B7): the caret scrolled into view
     fn ScrollCaret(w ∈ windef.HWND) (r ∈ minwindef.LRESULT) {
         host expr call SendMessageA(w, 183, 0, 0) stdcall lib "user32"

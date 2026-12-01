@@ -1,0 +1,83 @@
+// TINYRETROPAD'S PRINTING in J (TinyRetroPad 42f4c6c, trpad.asm 982–1108), the eighth of its modules (plan item 3): PrintDoc.
+//
+// THE ALGEBRA. A page is the text from k that fits a rectangle, and the control answers where it ends: next : Index → Index. A document is the
+// orbit 0, next(0), next(next(0)), … until the text's length. It ends where next is strictly above its argument, which no host promises,
+// so the module asks for it at each page: where a page takes no character the document ends there, and TinyRetroPad's loop
+// does not end.
+//
+// Where it differs from TinyRetroPad besides: a page of no width or no height prints nothing; and a print job that does not start is not
+// drawn.
+use windows/commdlg
+use windows/richedit
+use windows/wingdi
+use windows/windef
+
+// HORZRES, VERTRES, LOGPIXELSX, LOGPIXELSY (wingdi.h)
+horz_res = 8
+vert_res = 10
+log_pixels_x = 88
+log_pixels_y = 90
+
+// PD_RETURNDC | PD_NOPAGENUMS | PD_NOSELECTION (commdlg.h), and the window message that asks a text's length (winuser.h)
+return_dc = 268
+
+// a length of the device's in twips, 1,440 to the inch; 0 where the device says nothing
+fn twips(pixels ∈ Int, per_inch ∈ Int) (0..2^30-1) {
+    if pixels <= 0 || per_inch <= 0 || pixels > 2^20 { 0 } else {
+        t = pixels * 1440 / per_inch
+        if t > 2^30 - 1 { 2^30 - 1 } else { t }
+    }
+}
+
+// the page of a device, in twips
+pub fn page(dc ∈ windef.HDC) (w ∈ 0..2^30-1, h ∈ 0..2^30-1) {
+    w = twips(wingdi.GetDeviceCaps('some(dc), horz_res), wingdi.GetDeviceCaps('some(dc), log_pixels_x))
+    h = twips(wingdi.GetDeviceCaps('some(dc), vert_res), wingdi.GetDeviceCaps('some(dc), log_pixels_y))
+    (w, h)
+}
+
+// the index after the last character of the page from k, drawn or measured
+pub fn page_from(edit ∈ windef.HWND, dc ∈ windef.HDC, w ∈ 0..2^30-1, h ∈ 0..2^30-1, k ∈ 0..2^30, n ∈ 0..2^30, draw ∈ Bool) (0..2^30) {
+    rc = record { left : 0, top : 0, right : w, bottom : h }
+    r = richedit.FormatRange(edit, if draw { 1 } else { 0 },
+        record { hdc : dc, hdcTarget : dc, rc : rc, rcPage : rc, chrg : record { cpMin : k, cpMax : n } })
+    if r <= k { n } else if r > n { n } else { r }
+}
+
+// the pages of the text's n characters, each drawn where draw is true; how many
+pub fn pages(edit ∈ windef.HWND, dc ∈ windef.HDC, w ∈ 0..2^30-1, h ∈ 0..2^30-1, n ∈ 0..2^30, draw ∈ Bool) (Nat) {
+    c = loop k = 0, c = 0 {
+        w == 0 || h == 0 || k >= n || c >= 100000 -> c
+        else -> {
+            if draw { ignore(wingdi.StartPage(dc)) } else { () }
+            next = page_from(edit, dc, w, h, k, n, draw)
+            if draw { ignore(wingdi.EndPage(dc)) } else { () }
+            again(next, c + 1)
+        }
+    }
+    ignore(richedit.FormatRangeDone(edit))
+    c
+}
+
+// PrintDoc: the print dialog, and the document on the printer it answers; how many pages, 0 where none was printed.
+pub fn print_doc(owner ∈ windef.HWND, edit ∈ windef.HWND, n ∈ 0..2^30) (Nat) {
+    var pd := record { hwndOwner : 'some(owner), hDevMode : 'none, hDevNames : 'none, hDC : 'none, Flags : return_dc, nFromPage : 0, nToPage : 0,
+        nMinPage : 0, nMaxPage : 0, nCopies : 1 }
+    r = commdlg.PrintDlgA(pd)
+    if r == 0 { 0 } else {
+        case pd.hDC {
+            'some(dc) -> {
+                job = wingdi.StartDocA(dc, record { lpszDocName : "Notepad", lpszOutput : 'none })
+                c = if job <= 0 { 0 } else {
+                    (w, h) = page(dc)
+                    c = pages(edit, dc, w, h, n, true)
+                    ignore(wingdi.EndDoc(dc))
+                    c
+                }
+                ignore(wingdi.DeleteDC(dc))
+                c
+            }
+            'none -> 0
+        }
+    }
+}

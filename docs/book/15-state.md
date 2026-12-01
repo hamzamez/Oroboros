@@ -269,6 +269,74 @@ export fn main() {
 because only `p`'s own block can name `p`. Every value here is known, so the compiler computed
 the program: `main` prints −2 and 6.
 
+The value comes first and the write after it, in whatever `p` then holds. It matters where the value
+is a block that writes `p` too:
+
+<!-- file docs/book/code/state/pen-last.oro -->
+```go
+use io
+
+set Point = record { x ∈ -100..100, y ∈ -100..100 }
+
+export fn main() {
+    var p := zero(Point)
+    p.x := { p.y := 7; 5 }
+    io.print_int(p.x)
+    io.print_int(p.y)
+}
+```
+
+<!-- run go docs/book/code/state/pen-last.oro -->
+```
+5
+7
+```
+
+`p.x := …` writes `x` and nothing else, so the 7 stays. Read as `p := p with { x : … }`, with `p`
+taken before the block ran, it would have put the old `y` back.
+
+Several places can be written in one statement. Every value is worked out first, so two parts swap
+with no third name:
+
+<!-- file docs/book/code/state/pen-swap.oro -->
+```go
+use io
+
+set Point = record { x ∈ -100..100, y ∈ -100..100 }
+
+export fn main() {
+    var p := record { x : 3, y : 8 }
+    p.x, p.y := p.y, p.x
+    io.print_int(p.x)
+    io.print_int(p.y)
+}
+```
+
+<!-- run go docs/book/code/state/pen-swap.oro -->
+```
+8
+3
+```
+
+The places must be different ones. A statement that writes one place twice has no answer, so it is
+refused:
+
+<!-- file docs/book/code/state/pen-twice.oro -->
+```go
+use io
+
+export fn main() {
+    var p := record { x : 3, y : 8 }
+    p, p.x := record { x : 1, y : 2 }, 9
+    io.print_int(p.x)
+}
+```
+
+<!-- gen go docs/book/code/state/pen-twice.oro -->
+```
+gen: docs/book/code/state/pen-twice.oro: line 6: p is written twice in one assignment, whose places are distinct (Dijkstra's concurrent assignment; docs/spec/local.md §2.1): write one, and then the other
+```
+
 ### A cell and a function
 
 A function written inside the cell's block may not mention the cell:

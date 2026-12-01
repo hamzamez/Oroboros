@@ -156,9 +156,10 @@ export fn main() {
 		{&core.PlantVariantHidesLent, "the buffer's scope inside the variant", "a cell and a buffer"},
 		{&core.PlantLeafSetNoPremise, "a leaf's set no premise", "all of them"},
 	} {
-		*c.plant = true
+		// a claim's condition is reduced where it is made, and again at the end (trpdocument-2026-12-01, putorder-2026-12-01)
+		*c.plant, core.PlantHoistedUnread, core.PlantClaimsFieldStuck = true, true, true
 		_, err := runOnMayFail(t, progs[c.prog].src, "go")
-		*c.plant = false
+		*c.plant, core.PlantHoistedUnread, core.PlantClaimsFieldStuck = false, false, false
 		if err == nil {
 			t.Errorf("%s: want %q refused, the fault seen", c.what, c.prog)
 		}

@@ -138,21 +138,6 @@ func recordProjection(e Expr, label string) Expr {
 	return &Apply{Fn: &Var{Name: GetName}, Args: []Expr{&Lit{T: Str(label)}, e}}
 }
 
-// withPath is base with { path : v }, one pair: the base and the value bound
-// once, as override binds them.
-func withPath(base Expr, path []string, v Expr) Expr {
-	var up func(from Expr, path []string) Expr
-	up = func(from Expr, path []string) Expr {
-		var inner Expr = &Var{Name: "#wv0"}
-		if len(path) > 1 {
-			inner = up(recordProjection(from, path[0]), path[1:])
-		}
-		return &Apply{Fn: &Var{Name: WithName}, Args: []Expr{&Lit{T: Str(path[0])}, from, inner}}
-	}
-	return &Apply{Fn: &Lam{Params: []string{"#wb", "#wv0"}, Body: up(&Var{Name: "#wb"}, path)},
-		Args: []Expr{base, v}}
-}
-
 // override reads `{ p : e, … }` after `with`, and builds base with the pairs
 // (data.md §4.3). Its meaning is function override composed along each path,
 // r with { l.m : e } = r with { l : r.l with { m : e } } (lenses compose).

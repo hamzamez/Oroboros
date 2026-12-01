@@ -773,9 +773,9 @@ func curryRecords(p *Program, terms []*Term) ([]*Term, error) {
 		nsig.Params = sps
 		for i, pm := range sig.Params {
 			if IsRecord(pm.Type) {
-				nsig.Where = substFree(nsig.Where, pm.Name, subs[i])
-				nsig.Written = substFree(nsig.Written, pm.Name, subs[i])
-				nsig.Ensures = substFree(nsig.Ensures, pm.Name, subs[i])
+				nsig.Where = projected(substFree(nsig.Where, pm.Name, subs[i]))
+				nsig.Written = projected(substFree(nsig.Written, pm.Name, subs[i]))
+				nsig.Ensures = projected(substFree(nsig.Ensures, pm.Name, subs[i]))
 			}
 		}
 		for _, c := range leafSets {
@@ -1637,6 +1637,27 @@ func fieldName(x, l string, in ...*Term) string {
 // PlantAgainCaptured names a product an `again` passes #ag1 whatever its arguments mention: a loop that carries a record and an option
 // passes the record where the option's tag was (TestALoopCarriesAnOption).
 var PlantAgainCaptured bool
+
+// projected is a claim with each projection of a record written out its component: π_l ∘ ⟨…⟩, which the claim of a record's leaves is
+// said with, and nothing reduces a claim before it is decided.
+func projected(t *Term) *Term {
+	if t == nil || len(t.Kids) == 0 {
+		return t
+	}
+	out := *t
+	out.Kids = make([]*Term, len(t.Kids))
+	for i, k := range t.Kids {
+		out.Kids[i] = projected(k)
+	}
+	if isRecForm(&out, GetName, 2) && out.Kids[1].Kind == KStr {
+		if labels, ok := isRecValue(out.Kids[2]); ok {
+			if j := slices.Index(labels, out.Kids[1].Str); j >= 0 {
+				return out.Kids[2].Kids[2+j]
+			}
+		}
+	}
+	return &out
+}
 
 // leafClaim is a struct's leaf v under the claim that it is in its set, the claim of a call that encodes it (ADR 0094): a range's, decided as
 // any is. A struct's parameter was read as a type, and 2^40 at a LONG's field compiled, the host given its low half.

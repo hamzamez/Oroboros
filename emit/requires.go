@@ -373,7 +373,7 @@ func DischargeRequires(set *RequireSet, tgt *Target, what string, sig *core.Sig,
 		// intervals decide nothing then, and what the logic could not decide alone is no fault of the program's
 		if routeErr != nil {
 			var at *ClaimAtError
-			if err := Check(tgt, what, CStringBuffers(tgt, TypingMarksAsLets(AscribeParams(sig, KeepSortAscriptions(tgt.Word, false, t))))); errors.As(err, &at) {
+			if err := Check(tgt, what, CStringBuffers(tgt, nil, TypingMarksAsLets(AscribeParams(sig, KeepSortAscriptions(tgt.Word, false, t))))); errors.As(err, &at) {
 				return nil, fmt.Errorf("%s: %w", what, at)
 			}
 		}
@@ -1476,6 +1476,7 @@ var PlantNotEmptyUnread bool
 //	h(a ++ b)        h(a) ∨ h(b): false needs both false, true either true
 //	h(string_of(c))  h(⟨c⟩), by the facts on c
 //	h(if c a b)      both arms
+//	h(decimal(n))    a numeral is a word of {−, 0, …, 9}⁺: no NUL in it, and not empty, whatever n is
 //	h(x)             each value x may be: a record's leaf, a literal table's
 //	                 entries where x was read from one (strChoices)
 //
@@ -1558,6 +1559,8 @@ func (r *refiner) strHolds(h strHom, s *core.Term, f *facts) bool {
 				return r.eta(h, c, f)
 			case op.Name == "if" && len(s.Kids) == 4:
 				return r.strHolds(h, s.Kids[2], f) && r.strHolds(h, s.Kids[3], f)
+			case op.Name == "decimal" && len(s.Kids) == 2 && !PlantNumeralOpaque:
+				return true
 			}
 		}
 	}
@@ -2209,3 +2212,7 @@ var PlantRefUnresolved bool
 // PlantParamSetNoPremise decides a definition's marks without its table parameters' sets: one with an `ensure` that calls another with
 // its own table is refused (TestTinyRetroPadsTitle).
 var PlantParamSetNoPremise bool
+
+// PlantNumeralOpaque knows nothing of an integer's numeral: a window's text with a number in it is refused
+// (TestTinyRetroPadsStatusLine).
+var PlantNumeralOpaque bool

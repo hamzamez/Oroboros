@@ -3,6 +3,8 @@ package ir
 import (
 	"fmt"
 	"math/big"
+	"strconv"
+	"strings"
 
 	"oroboros/core"
 	"oroboros/emit"
@@ -83,8 +85,13 @@ func decideMarks(tg *emit.Target, sig *core.Sig, t *core.Term) (map[*core.Term]*
 		// marks are decided. A mark is logic, carried through flattening as
 		// it is, so its claim is decided there and handed back to the mark it
 		// came from; the other marks fall to the logic, as before.
-		return elementsFlattened(tg, sig, t), nil, fmt.Errorf("the residual does not lower: %v", err)
+		return marksFlattened(tg, sig, t), nil, fmt.Errorf("the residual does not lower: %v", err)
 	}
+	return decideLowered(tg, f)
+}
+
+// decideLowered decides the marks of a residual that lowered.
+func decideLowered(tg *emit.Target, f *Func) (map[*core.Term]*core.Term, []RangeVerdict, error) {
 	if len(f.marks) == 0 && len(f.elemMarks) == 0 {
 		return nil, nil, nil
 	}
@@ -258,70 +265,126 @@ func provenElements(f *Func, fs []fact) map[*core.Term]bool {
 	return out
 }
 
-// elementsFlattened decides t's element claims on FlattenProducts(t), each
-// mark of t paired with the flattened term's in the order a walk meets them,
-// the pairing kept only where every pair has one label and one pair of ends;
-// nil where flattening changes nothing, fails, or does not lower.
-func elementsFlattened(tg *emit.Target, sig *core.Sig, t *core.Term) map[*core.Term]*core.Term {
+// marksFlattened decides t's marks on FlattenProducts(t), an isomorphic term: each mark of t is given its number in its label, the
+// flattened term carries it wherever flattening puts it, once or more, and the mark is proven where every one of its copies is. nil
+// where flattening changes nothing, fails, or does not lower. An element claim and a range alike: a range proven is its argument, and
+// one proven in part stays whole.
+func marksFlattened(tg *emit.Target, sig *core.Sig, t *core.Term) map[*core.Term]*core.Term {
 	if PlantElementsUnflattened {
 		return nil
 	}
-	fl, fsig, k, err := emit.FlattenProducts(tg, sig, t)
-	if err != nil || k == 0 {
+	var orig []*core.Term
+	// a rule at a host's argument is its extension here as it is emitted (ADR 0176)
+	numbered := numberMarks(t, &orig)
+	whole := numbered
+	if !PlantClaimRuleLeft {
+		whole = emit.MaterializeHostArgs(tg, numbered)
+	}
+	fl, fsig, k, err := emit.FlattenProducts(tg, sig, whole)
+	if err != nil || k == 0 && whole == numbered {
 		return nil
 	}
 	if fsig != nil {
 		fsig, _ = lentSig(fsig)
 	}
 	f, err := Lower(tg, "require", fsig, fl, Options{Elements: true})
-	if err != nil || len(f.elemMarks) == 0 {
+	if err != nil {
 		return nil
 	}
-	proven := provenElements(f, analyse(tg, f))
-	orig, got := elementMarks(t, nil), elementMarks(fl, nil)
-	if len(orig) != len(got) {
+	decided, _, err := decideLowered(tg, f)
+	if err != nil {
 		return nil
 	}
-	for i := range orig {
-		_, lo1, hi1, _ := emit.ElementsOf(orig[i].Kids[2])
-		_, lo2, hi2, _ := emit.ElementsOf(got[i].Kids[2])
-		if !orig[i].Kids[1].Equal(got[i].Kids[1]) || !sameEnd(lo1, lo2) || !sameEnd(hi1, hi2) {
-			return nil
+	copies, proven := make([]int, len(orig)), make([]int, len(orig))
+	var count func(m *core.Term)
+	count = func(m *core.Term) {
+		if m == nil {
+			return
+		}
+		if n, where := markNumber(m); n >= 0 && n < len(orig) {
+			copies[n]++
+			if d := decided[m]; d != nil && (where || d == m.Kids[4]) {
+				proven[n]++
+			}
+		}
+		for _, k := range m.Kids {
+			count(k)
 		}
 	}
+	count(fl)
 	out := map[*core.Term]*core.Term{}
-	for i := range orig {
-		if proven[got[i]] {
-			out[orig[i]] = orig[i].Kids[3]
+	for i, m := range orig {
+		if copies[i] > 0 && copies[i] == proven[i] {
+			out[m] = m.Kids[len(m.Kids)-1]
 		}
 	}
 	return out
 }
+
+// numberMarks is t with each mark the IR may decide numbered, in its where-mark's label or its range's parameter, and the marks.
+func numberMarks(t *core.Term, out *[]*core.Term) *core.Term {
+	if t == nil || len(t.Kids) == 0 {
+		return t
+	}
+	c := *t
+	c.Kids = append([]*core.Term(nil), t.Kids...)
+	at := 0
+	switch {
+	case core.IsRequire(t) && !PlantRangesUnflattened:
+		at = 2
+	case core.IsRequireWhere(t) && !core.IsProvenFact(t) && t.Kids[1].Kind == core.KStr:
+		_, _, _, elems := emit.ElementsOf(t.Kids[2])
+		if _, _, _, hoisted := core.HoistedRange(t); elems || hoisted && !PlantRangesUnflattened {
+			at = 1
+		}
+	}
+	if at > 0 && c.Kids[at].Kind == core.KStr {
+		c.Kids[at] = core.Str(fmt.Sprintf("%s%d\x00%s", markTag, len(*out), c.Kids[at].Str))
+		*out = append(*out, t)
+	}
+	for i, k := range c.Kids {
+		if i != at || at == 0 {
+			c.Kids[i] = numberMarks(k, out)
+		}
+	}
+	return &c
+}
+
+// markTag begins a numbered mark's label, a byte no program writes.
+const markTag = "\x00mark "
+
+// markNumber is the number numberMarks gave m, and whether m is a where-mark; -1 none.
+func markNumber(m *core.Term) (int, bool) {
+	at := 0
+	switch {
+	case core.IsRequire(m):
+		at = 2
+	case core.IsRequireWhere(m):
+		at = 1
+	}
+	if at == 0 || m.Kids[at].Kind != core.KStr {
+		return -1, false
+	}
+	s, ok := strings.CutPrefix(m.Kids[at].Str, markTag)
+	if !ok {
+		return -1, false
+	}
+	num, _, _ := strings.Cut(s, "\x00")
+	n, err := strconv.Atoi(num)
+	if err != nil {
+		return -1, false
+	}
+	return n, at == 1
+}
+
+// PlantRangesUnflattened decides no range on a flattened residual: an entry of a literal table of tuples, read at a host's parameter, is
+// refused (TestTinyRetroPadsMenus).
+var PlantRangesUnflattened bool
 
 // PlantElementsUnflattened decides no element claim on a flattened residual:
 // TestATablesSetIsOwedAtACall must see a table of pairs' program refuse a
 // host-filled buffer's claim again.
 var PlantElementsUnflattened bool
-
-// elementMarks are t's element claims in the order a walk meets them.
-func elementMarks(t *core.Term, out []*core.Term) []*core.Term {
-	if t == nil {
-		return out
-	}
-	if core.IsRequireWhere(t) && !core.IsProvenFact(t) {
-		if _, _, _, ok := emit.ElementsOf(t.Kids[2]); ok {
-			out = append(out, t)
-		}
-	}
-	for _, k := range t.Kids {
-		out = elementMarks(k, out)
-	}
-	return out
-}
-
-func sameEnd(a, b *big.Int) bool {
-	return a == nil && b == nil || a != nil && b != nil && a.Cmp(b) == 0
-}
 
 // elemWithin says an element interval lies in [lo, hi], each nil end open.
 func elemWithin(x iv, lo, hi *big.Int) bool {

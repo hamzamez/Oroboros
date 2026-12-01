@@ -1471,6 +1471,56 @@ export fn main() {
 The 3-4-5 triangle has area 6, so 12; the square of side 5 walked clockwise has −50. The list is
 one table of coordinates, x then y for each corner, as if the program had built it.
 
+A pair's two halves need not be of one set. Written out, such a list is two tables read at one
+index, because no table holds both a string and an integer, and because a function into pairs *is* a
+pair of functions:
+
+<!-- file docs/book/code/tables/planets.oro -->
+```go
+use io
+
+fn show(p ∈ Array((String, Int))) {
+    loop i = 0 {
+        i >= len(p) -> ()
+        else -> {
+            (name, moons) = p[i]
+            ignore(io.print_line(name))
+            ignore(io.print_int(moons))
+            again(i + 1)
+        }
+    }
+}
+
+export fn main() {
+    show(array { ("Mars", 2), ("Jupiter", 95), ("Saturn", 146) })
+}
+```
+
+<!-- gen go docs/book/code/tables/planets.oro -->
+```go
+func TablesMain() int {
+    v3 := []string{"Mars", "Jupiter", "Saturn"}
+    v7 := []byte{2, 95, 146}
+    var v10 int = 0
+    var v9 int
+    for ; ; v10 = (v10 + 1) {
+        v11 := len(v3)
+        v12 := (v10 >= v11)
+        if v12 {
+            v9 = 0
+            break
+        }
+        v18 := v3[v10]
+        v19 := int(v7[v10])
+        fmt.Println(v18)
+        v23 := (strconv.Itoa(v19))
+        fmt.Println(v23)
+        continue
+    }
+    return v9
+}
+```
+
 And a table of tables may be written out the same way, a square as its rows. Lo Shu, the magic
 square of order 3, has every row, column and diagonal summing to 15:
 

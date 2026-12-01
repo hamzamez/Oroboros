@@ -6310,3 +6310,54 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/table/shoelace.oro windows`
 - emitted text changed — `examples/table/sieve-win.oro windows`
 - emitted text changed — `gauntlet/differential/cases/quotient-corner.oro windows`
+
+## 2026-12-01 — on 1c3c961b, with uncommitted changes
+
+**Reason:** TinyRetroPad whole (ADR 0199, trpwindow-2026-12-01): a window's state read and written by component, a definition lent it kept, in wndproc-win and find-win; a component's write reads its place after its value (putorder-2026-12-01); the modules, trp.oro and component-write are new sources
+
+1075 runs: 719 emitted, 356 refused; 14881 of 14933 integer operations bounded, 2150 of 2463 loops proven. compiler pass, differential pass, tooling pass.
+
+42 change(s):
+
+- compiler output changed — `examples/native/find-win.oro go`
+- compiler output changed — `examples/native/find-win.oro java`
+- emitted text changed — `examples/native/find-win.oro windows`
+- compiler output changed — `examples/native/find-win.oro windows`
+- emitted text changed — `examples/native/wndproc-win.oro windows`
+- compiler output changed — `examples/native/wndproc-win.oro windows`
+- new source — `examples/trp/document.oro browser`
+- new source — `examples/trp/document.oro go`
+- new source — `examples/trp/document.oro java`
+- new source — `examples/trp/document.oro windows`
+- new source — `examples/trp/font.oro browser`
+- new source — `examples/trp/font.oro go`
+- new source — `examples/trp/font.oro java`
+- new source — `examples/trp/font.oro windows`
+- new source — `examples/trp/goto.oro browser`
+- new source — `examples/trp/goto.oro go`
+- new source — `examples/trp/goto.oro java`
+- new source — `examples/trp/goto.oro windows`
+- new source — `examples/trp/menus.oro browser`
+- new source — `examples/trp/menus.oro go`
+- new source — `examples/trp/menus.oro java`
+- new source — `examples/trp/menus.oro windows`
+- new source — `examples/trp/printing.oro browser`
+- new source — `examples/trp/printing.oro go`
+- new source — `examples/trp/printing.oro java`
+- new source — `examples/trp/printing.oro windows`
+- new source — `examples/trp/status.oro browser`
+- new source — `examples/trp/status.oro go`
+- new source — `examples/trp/status.oro java`
+- new source — `examples/trp/status.oro windows`
+- new source — `examples/trp/trp.oro browser`
+- new source — `examples/trp/trp.oro go`
+- new source — `examples/trp/trp.oro java`
+- new source — `examples/trp/trp.oro windows`
+- new source — `examples/trp/window.oro browser`
+- new source — `examples/trp/window.oro go`
+- new source — `examples/trp/window.oro java`
+- new source — `examples/trp/window.oro windows`
+- new source — `gauntlet/differential/cases/component-write.oro browser`
+- new source — `gauntlet/differential/cases/component-write.oro go`
+- new source — `gauntlet/differential/cases/component-write.oro java`
+- new source — `gauntlet/differential/cases/component-write.oro windows`

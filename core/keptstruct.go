@@ -56,6 +56,41 @@ func HostSlot(n string) (ctype string, lens map[int]int64, ok bool) {
 	return parts[1], lens, true
 }
 
+// tableMark separates a program slot's name from the lengths of its tables, `main~slot1=1.128`, as hostMark does a host
+// slot's: a table [0, N) → V is N cells, so a leaf that is one is N of them, and N is in the name, which an IR file's calls carry.
+const tableMark = "="
+
+// SlotTables are the lengths of slot n's tables, by leaf.
+func SlotTables(n string) map[int]int64 {
+	if _, lens, ok := HostSlot(n); ok {
+		return lens
+	}
+	_, ls, ok := strings.Cut(n, tableMark)
+	if !ok {
+		return nil
+	}
+	_, lens, _ := HostSlot("x" + hostMark + "x" + hostMark + strings.ReplaceAll(ls, ":", "."))
+	return lens
+}
+
+// IsTableSlot says slot n has a table among its leaves.
+func IsTableSlot(n string) bool { return strings.Contains(n, tableMark) }
+
+// slotName is a program slot's name with the length of each table its initial value gives one of its leaves.
+func (p *Program) slotName(base, set, x string, init *Term) (string, error) {
+	if !IsRecord(set) || PlantSlotNoTable {
+		return base, nil
+	}
+	ls, err := p.slotLens(recordLeaves("", set, nil), x, init, "a callback's state")
+	if err != nil || ls == "" {
+		return base, err
+	}
+	return base + tableMark + strings.ReplaceAll(ls, ".", ":"), nil
+}
+
+// PlantSlotNoTable keeps no table in a callback's state, as before (TestAWindowKeepsATable).
+var PlantSlotNoTable bool
+
 // keptStructs are the declarations that keep a struct, each with its parameters' C types.
 func keptStructs(p *Program) map[string]map[int]string {
 	out := map[string]map[int]string{}
@@ -186,18 +221,28 @@ func (p *Program) markKept() {
 // hostSlotName is the slot's name with its C type and, by leaf, the length of each table its initial value gives a
 // table field, which is the static buffer's and so a constant.
 func (p *Program) hostSlotName(base, ctype, x string, init *Term) (string, error) {
+	ls, err := p.slotLens(p.hostLeaves(ctype), x, init, "a struct a host keeps")
+	if err != nil {
+		return "", err
+	}
+	return base + hostMark + ctype + hostMark + ls, nil
+}
+
+// slotLens are the lengths of the tables init gives a slot's leaves, a name's part: each a constant, since the slot's memory
+// is the program's for the whole run.
+func (p *Program) slotLens(leaves []leaf, x string, init *Term, what string) (string, error) {
 	fields := initFields(init, nil)
 	var js []int
 	lens := map[int]int64{}
-	for j, lf := range p.hostLeaves(ctype) {
+	for j, lf := range leaves {
 		if ArrayElem(lf.ty) == "" || IsCStringList(lf.ty) {
 			continue
 		}
 		e := fields[strings.Join(lf.path, ".")]
 		n, ok := p.tableLen(e)
 		if !ok {
-			return "", fmt.Errorf("%s.%s is a buffer of a struct a host keeps, whose memory is the program's for the whole "+
-				"run, so its length is a constant: give it `alloc(array { e : k ∈ 0..n - 1 })` or a literal", Spell(x), strings.Join(lf.path, "."))
+			return "", fmt.Errorf("%s.%s is a buffer of %s, whose memory is the program's for the whole "+
+				"run, so its length is a constant: give it `alloc(array { e : k ∈ 0..n - 1 })` or a literal", Spell(x), strings.Join(lf.path, "."), what)
 		}
 		js, lens[j] = append(js, j), n
 	}
@@ -206,7 +251,7 @@ func (p *Program) hostSlotName(base, ctype, x string, init *Term) (string, error
 	for _, j := range js {
 		parts = append(parts, fmt.Sprintf("%d.%d", j, lens[j]))
 	}
-	return base + hostMark + ctype + hostMark + strings.Join(parts, "_"), nil
+	return strings.Join(parts, "_"), nil
 }
 
 // hostLeaves are the leaves of the record a C type is.
@@ -284,7 +329,7 @@ func (p *Program) constInt(t *Term, depth int) (int64, bool) {
 	return 0, false
 }
 
-// hostPath is the host slot and the path a projection of its read names, (#get "l" (#sget N)), `fr.l`.
+// hostPath is the slot and the path a projection of its read names, (#get "l" (#sget N)), `fr.l`.
 func hostPath(t *Term) (n, path string, ok bool) {
 	var labels []string
 	for headIs(t, GetName) && len(t.Kids) == 3 && t.Kids[1].Kind == KStr {
@@ -294,7 +339,8 @@ func hostPath(t *Term) (n, path string, ok bool) {
 	if headIs(t, DerefPName) && len(t.Kids) == 2 && isSRef(t.Kids[1]) {
 		t = App(Name(SGetName), t.Kids[1].Kids[1])
 	}
-	if headIs(t, SGetName) && len(t.Kids) == 2 && t.Kids[1].Kind == KStr && IsHostSlot(t.Kids[1].Str) {
+	if headIs(t, SGetName) && len(t.Kids) == 2 && t.Kids[1].Kind == KStr &&
+		(IsHostSlot(t.Kids[1].Str) || !PlantSlotReadWhole) {
 		return t.Kids[1].Str, strings.Join(labels, "."), true
 	}
 	return "", "", false
@@ -342,7 +388,7 @@ func hostLeafRead(n string, j int, ct string) *Term {
 		return optionRetraction(get, x, func() string { return "#hs" })
 	}
 	if ArrayElem(ct) != "" && !IsCStringList(ct) {
-		_, lens, _ := HostSlot(n)
+		lens := SlotTables(n)
 		if PlantKeptTableShared {
 			return get
 		}
@@ -374,10 +420,15 @@ func hostSlotWrite(n, ty string, v *Term) *Term {
 	return App(Fn([]string{"#sv"}, body), v)
 }
 
-// hostFieldWrite is a write of fields alone, `fr.l := e`, the reader's ((fn (#wb #wv…) (#with "l" #wb #wv)) fr e):
-// each value bound in order, then each field stored, the rest of the struct as it is. nil for any other value.
+// hostFieldWrite is a write of a field alone, `fr.l := v`, D's ((fn (#wb) (#with "l" #wb v)) fr), v bound before it:
+// the field stored, the rest of the struct as it is. nil for any other value, `fr with { l : e }` among them, which is
+// the struct read and then written whole.
 func hostFieldWrite(n, ty string, v *Term) *Term {
-	if v.Kind != KApp || len(v.Kids) < 3 || v.Kids[0].Kind != KFn || len(v.Kids[0].Params) != len(v.Kids)-1 ||
+	// the same, reduced before the place was known: the place's read is an effect, so its binding is a let
+	if headIs(v, "let") && len(v.Kids) == 3 && v.Kids[2].Kind == KFn {
+		v = &Term{Kind: KApp, Kids: []*Term{v.Kids[2], v.Kids[1]}}
+	}
+	if v.Kind != KApp || len(v.Kids) != 2 || v.Kids[0].Kind != KFn || len(v.Kids[0].Params) != 1 ||
 		v.Kids[0].Params[0] != "#wb" || PlantKeptWrittenWhole {
 		return nil
 	}
@@ -406,7 +457,7 @@ func hostFieldWrite(n, ty string, v *Term) *Term {
 		puts = append(puts, put{strings.Join(p, "."), t.Kids[3]})
 		return walk(t.Kids[2], at)
 	}
-	if !walk(v.Kids[0].Body(), nil) {
+	if !walk(openNamed(v.Kids[0]), nil) {
 		return nil
 	}
 	body := tupleOf(nil)
@@ -427,7 +478,7 @@ func hostFieldWrite(n, ty string, v *Term) *Term {
 			return nil
 		}
 	}
-	return &Term{Kind: KApp, Kids: append([]*Term{Fn(v.Kids[0].Params[1:], body)}, v.Kids[2:]...)}
+	return body
 }
 
 // PlantKeptWrittenWhole writes every field for one, the buffers' copies with them (TestAStructTheHostKeeps).
@@ -436,6 +487,11 @@ var PlantKeptWrittenWhole bool
 func hostLeafWrite(n string, j int, lf leaf, v *Term) *Term {
 	set := func(x *Term) *Term { return App(Name(SlotLeafName(n, j, "set")), x) }
 	name := strings.Join(lf.path, ".")
+	if base, _, _ := strings.Cut(n, tableMark); !IsHostSlot(n) && len(lf.path) > 0 {
+		name = base + "#" + name
+	} else if !IsHostSlot(n) {
+		name = base
+	}
 	if OptionElem(lf.ty) != "" {
 		return set(optionSectionTerm(v, lf.ty, lf.path, func() func() string {
 			k := 0
@@ -444,9 +500,13 @@ func hostLeafWrite(n string, j int, lf leaf, v *Term) *Term {
 	}
 	if ArrayElem(lf.ty) != "" && !IsCStringList(lf.ty) {
 		// the buffer is the struct's, so what is stored is the table's entries, and it has as many
-		_, lens, _ := HostSlot(n)
+		lens := SlotTables(n)
 		cond := App(Name("="), App(Name("len"), Name("#ht")), Int(lens[j]))
-		return App(Fn([]string{"#ht"}, App(Name(RequireWhereName), Str("len("+name+")"), cond, set(Name("#ht")))), v)
+		in := Name("#ht")
+		if IsTableSlot(n) {
+			in = slotClaim(name, lf.ty, in)
+		}
+		return App(Fn([]string{"#ht"}, App(Name(RequireWhereName), Str("len("+strings.Join(lf.path, ".")+")"), cond, set(in))), App(Name(SExtName), v))
 	}
 	return set(slotClaim(name, lf.ty, v))
 }
@@ -454,6 +514,53 @@ func hostLeafWrite(n string, j int, lf leaf, v *Term) *Term {
 // PlantKeptTableShared reads a buffer of a kept struct as the buffer and not its copy: what the host writes next
 // changes a table the program already read (TestAStructTheHostKeeps).
 var PlantKeptTableShared bool
+
+// SExtName is a table stored in a slot's leaf, (#sext v): a rule there is its extension, as at any host's argument (ADR 0176),
+// since what is stored is its entries.
+const SExtName = "#sext"
+
+// slotExt is (#sext v), v where it is no rule.
+//
+//go:noinline
+func (e *Env) slotExt(v *Term, fuel *int) (*Term, error) {
+	n, err := normalize(v, e, fuel)
+	if err != nil {
+		return nil, err
+	}
+	if headIs(n, "table") {
+		return normalize(App(Name("alloc"), n), e, fuel)
+	}
+	return n, nil
+}
+
+// allocFields is a record value with each rule among its components its extension.
+func allocFields(init *Term) *Term {
+	for _, e := range initFields(init, nil) {
+		if headIs(e, "table") {
+			init = replaceTerm(init, e, App(Name("alloc"), e))
+		}
+	}
+	return init
+}
+
+func replaceTerm(t, from, to *Term) *Term {
+	if t == from {
+		return to
+	}
+	if t == nil || len(t.Kids) == 0 {
+		return t
+	}
+	c := *t
+	c.Kids = make([]*Term, len(t.Kids))
+	for i, k := range t.Kids {
+		c.Kids[i] = replaceTerm(k, from, to)
+	}
+	return &c
+}
+
+// PlantSlotReadWhole reads the whole of a callback's state for one component, as before: every leaf loaded, a table copied
+// (TestAStatesComponentIsReadAlone).
+var PlantSlotReadWhole bool
 
 // passedAtNone says cell x is passed at no cell parameter of the program's.
 func passedAtNone(p *Program, t *Term, x string, cellParams map[string][]int) bool {

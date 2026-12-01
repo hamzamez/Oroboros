@@ -1,0 +1,12 @@
+use windows/libloaderapi
+use win/print
+
+fn loaded(n ∈ 0..99) {
+    name = "kernel" ++ decimal(n) ++ ".dll"
+    case libloaderapi.GetModuleHandleA(name) { 'some(m) -> "yes"; 'none -> "no" }
+}
+
+export fn main() {
+    ignore(print.print_str(loaded(32)))
+    ignore(print.print_str(loaded(64)))
+}

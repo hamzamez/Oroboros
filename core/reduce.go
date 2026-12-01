@@ -90,6 +90,9 @@ type Env struct {
 	// LiftedWheres are the contracts ir's Keep strengthened, as they were, nil
 	// where there was none, so a rebuild restores them.
 	LiftedWheres map[string]*WhereContract
+
+	// marked are the heads of the kept calls that stand under their marks (keptCall).
+	marked map[*Term]bool
 	// Callbacks are the callback types' claims, by qualified name, and Lifted
 	// the λs a program puts at their fields, by lifted name; Slots the cells
 	// such a λ captures, with their sets (ADR 0133).
@@ -4155,6 +4158,9 @@ func normalizeStep(t *Term, e *Env, fuel *int) (*Term, error) {
 				return normalize(App(Name(SGetName), Str(n), Str(path)), e, fuel)
 			}
 		}
+		if op.Kind == KName && op.Name == SExtName && len(args) == 1 {
+			return e.slotExt(args[0], fuel)
+		}
 		if op.Kind == KName && (op.Name == SGetName || op.Name == SSetName || op.Name == DerefPName || op.Name == SetRefName || op.Name == SAddrName) {
 			if v, ok, err := e.slotStep(op, args); err != nil {
 				return nil, err
@@ -6489,7 +6495,7 @@ var setOperators = map[string]string{
 // was read as a bare name nothing defines, and the obligation never reduced
 // (ADR 0084's build). The main module's names are unqualified already.
 func (m *Module) qualifySig(sig *Sig) *Sig {
-	if sig == nil || (m.Path == "" && len(m.Uses) == 0) {
+	if sig == nil {
 		return sig
 	}
 	params := map[string]bool{ResultName: true}
@@ -6515,6 +6521,14 @@ func (m *Module) qualifySig(sig *Sig) *Sig {
 			// name nothing defines, and the obligation never reduced
 			// (ADR 0122's readall).
 			if i := strings.Index(t.Name, "."); i > 0 && !bound[t.Name] && !PlantSigAliasUnresolved {
+				// THE BINDER DECIDES WHAT a.b IS in a claim as in a body (ADR 0128 item 3): a parameter's field is its projection
+				if a := t.Name[:i]; (params[a] || bound[a]) && !PlantClaimsFieldName {
+					r := Name(a)
+					for _, l := range strings.Split(t.Name[i+1:], ".") {
+						r = &Term{Kind: KApp, Kids: []*Term{Name(GetName), Str(l), r}}
+					}
+					return r
+				}
 				if path, ok := m.Uses[t.Name[:i]]; ok {
 					return Name(qualify(path, t.Name[i+1:]))
 				}
@@ -6833,6 +6847,13 @@ func needsReduction(t *Term) bool {
 		t.Kids[1].Kind == KApp {
 		return true
 	}
+	// A PROJECTION OF A RECORD is its component: a claim that read a record's field while the record was a name meets it where the record
+	// is taken apart
+	if isRecForm(t, GetName, 2) && !PlantClaimsFieldStuck {
+		if _, rec := isRecValue(t.Kids[2]); rec {
+			return true
+		}
+	}
 	// AN EQUALITY WITH A PRODUCT ON A SIDE is Δ's rule, componentwise (ADR 0186): a
 	// claim's copy made while a record was a name meets its components where the
 	// record is taken apart (claimeq-2026-11-29)
@@ -6994,6 +7015,14 @@ func (e *Env) infSup(op, arg *Term, fuel *int) (*Term, error) {
 // TestAKeptCallCarriesItsWhere must then see a call outside it accepted.
 var PlantKeptNoWhere bool
 
+// PlantKeptImpureRefused marks a kept call of an argument with an effect false, as before: the program is inlined
+// (TestAKeptCallIsTested).
+var PlantKeptImpureRefused bool
+
+// PlantKeptMarkedAgain marks a kept call each time it is reduced, as before: one with a `where`, tested, has no normal form, and the
+// program is inlined whole (TestAKeptCallIsTested).
+var PlantKeptMarkedAgain bool
+
 // PlantKeptNoFold keeps a kept call on literals as a call: codecs' width_of is
 // then no constant at its callers (TestAKeptCallOnLiteralsIsItsValue).
 var PlantKeptNoFold bool
@@ -7088,6 +7117,31 @@ func (e *Env) keptCall(t *Term, callee string, fuel *int) (*Term, error) {
 	if callee == "" || PlantKeptNoWhere {
 		return call, nil
 	}
+	// AN ARGUMENT WITH AN EFFECT IS BOUND, f(e) = (fn (x) (f x)) e, and the mark reads its name: the condition is of the value the
+	// call is given, which the term alone does not say. Marked as it stood, no call with one was ever proven.
+	if !pure && !PlantKeptImpureRefused {
+		var ps []string
+		var as []*Term
+		for i, a := range kids[1:] {
+			if !e.pureTerm(a, map[string]bool{}) {
+				n := fmt.Sprintf("#ka%d", i)
+				ps, as, kids[i+1] = append(ps, n), append(as, a), Name(n)
+			}
+		}
+		return normalize(App(Fn(ps, call), as...), e, fuel)
+	}
+	// A CALL IS MARKED ONCE: its normal form is the call under its mark, and the call inside it is its own. Marked each time it
+	// was reduced, a rule that peels a mark and reduces what stood under it, `if`'s or an application's, met the mark again, and
+	// the program had no normal form (finding 211). The head is the call's own, so it is known wherever the term is carried, with
+	// its mark around it; a copy of the name is another call's, and is marked.
+	if e.marked[t.Op()] && !PlantKeptMarkedAgain {
+		return call, nil
+	}
+	kids[0] = Name(name)
+	if e.marked == nil {
+		e.marked = map[*Term]bool{}
+	}
+	e.marked[kids[0]] = true
 	if !pure {
 		return &Term{Kind: KApp, Kids: []*Term{Name(RequireWhereName), Str(callee),
 			App(Name(RequireFalseName), e.Wheres[callee].Cond), call}}, nil
@@ -7232,7 +7286,8 @@ func (e *Env) hoistObligations(v, body *Term, fuel *int) *Term {
 // range would have been, on the IR's interval of a, as well as by the logic.
 func HoistedRange(t *Term) (a *Term, lo, hi *big.Int, ok bool) {
 	if !IsRequireWhere(t) || t.Kids[1].Kind != KStr || PlantHoistedRangeByLogic ||
-		!strings.Contains(t.Kids[1].Str, "'s parameter ") || !strings.HasSuffix(t.Kids[1].Str, ",") {
+		(!strings.Contains(t.Kids[1].Str, "'s parameter ") || !strings.HasSuffix(t.Kids[1].Str, ",")) &&
+			(!strings.Contains(t.Kids[1].Str, "the claim ") || PlantHoistedClaimByLogic) {
 		return nil, nil, nil, false
 	}
 	c := t.Kids[2]
@@ -7259,6 +7314,10 @@ func HoistedRange(t *Term) (a *Term, lo, hi *big.Int, ok bool) {
 // PlantTupleMarkDropped drops the marks of a tuple's components with a tuple nothing reads, as before: f('some(1000)) at a
 // parameter nothing reads compiles (TestAClaimActsOnItsSetsComponents).
 var PlantTupleMarkDropped bool
+
+// PlantHoistedClaimByLogic decides a dropped value's own claim by the logic alone, as before: a lent record's component read by
+// nothing is proven nowhere (TestAComponentsWriteIsItsOwn).
+var PlantHoistedClaimByLogic bool
 
 // PlantHoistedRangeByLogic decides a dropped value's range obligation by the logic alone:
 // `ignore(os.WriteFile(…))` is then refused on windows, whose error is a loop's result
@@ -7572,6 +7631,14 @@ var PlantChildUnresolved bool
 // PlantChildTwiceUnchecked admits a path that is both a file and a block: the
 // one read first wins (TestAChildModuleIsABlockOfItsParent).
 var PlantChildTwiceUnchecked bool
+
+// PlantClaimsFieldName reads a parameter's field in a claim as a name of its own, `p.t`: no call proves it, and the body has a fact of nothing
+// (TestAClaimReadsARecordsField).
+var PlantClaimsFieldName bool
+
+// PlantClaimsFieldStuck leaves a projection of a record written out in a mark's condition: a claim that reads a nested field is refused
+// (TestAClaimReadsARecordsField).
+var PlantClaimsFieldStuck bool
 
 // PlantOpenEndUnbound refuses an open end of a set in a claim its caller assumes, `∃ j ∈ 0.. : r == j` (TestAClaimWithQuantifiersIsDecided).
 var PlantOpenEndUnbound bool

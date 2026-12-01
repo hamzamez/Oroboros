@@ -1,0 +1,281 @@
+// TINYRETROPAD'S WINDOW in J (TinyRetroPad 42f4c6c, trpad.asm 1172–1230, 1793–2660), the last of its modules (plan item 3): PageSetup,
+// RelayoutClient, the window's procedure and its messages' loop.
+//
+// THE ALGEBRA. A window is a Mealy machine over its messages, M × State → State × LRESULT: `step` is its transition, the state a cell the
+// scope that installs it holds and the procedure writes in place (ADR 0133, 0199), a product of handles that are not there yet, of flags,
+// and of the document (path, dirty). The document's commands are Kleisli's over 1 + _ (document.oro), so a command that says no leaves it.
+// The accelerators are a partial function from keys to commands, and a command is one message, whoever sends it.
+//
+// Where it differs from TinyRetroPad: a right click is learnt from WM_PARENTNOTIFY and a moved caret from any WM_NOTIFY, since what a
+// notification's lParam points at is the sender's memory and is not read here; a save clears the document's mark; a file whose name is as
+// long as the buffer is not opened; and the process ends by returning from main.
+use windows/winuser
+use windows/windef
+use windows/minwindef
+use windows/commdlg
+use windows/libloaderapi
+use windows/processenv
+use windows/winbase
+use windows/shellapi
+use llvm as x
+use dialogs
+use document
+use file
+use find
+use font
+use goto
+use menus
+use printing
+use status
+use title
+
+set State = record {
+    edit ∈ Option(windef.HWND), bar ∈ Option(windef.HWND), find ∈ Option(windef.HWND), find_msg ∈ 0..2^32-1,
+    path ∈ Array(0..255), dirty ∈ Bool, wraps ∈ Bool, shown ∈ Bool
+}
+
+// WM_CREATE, WM_DESTROY, WM_SIZE, WM_NOTIFY, WM_COMMAND, WM_SYSCOMMAND, WM_PARENTNOTIFY and WM_RBUTTONDOWN (winuser.h)
+wm_create = 1
+wm_destroy = 2
+wm_size = 5
+wm_notify = 78
+pub wm_command = 273
+wm_syscommand = 274
+wm_parentnotify = 528
+wm_rbuttondown = 516
+
+// WM_CUT, WM_COPY, WM_PASTE, WM_CLEAR, WM_UNDO, EM_SETSEL (winuser.h), EM_EXLIMITTEXT, EM_SETEVENTMASK, ENM_CHANGE | ENM_SELCHANGE and
+// EN_CHANGE (richedit.h)
+wm_cut = 768
+wm_copy = 769
+wm_paste = 770
+wm_clear = 771
+wm_undo = 772
+em_setsel = 177
+em_exlimittext = 1077
+em_seteventmask = 1093
+change_and_selection = 524289
+en_change = 768
+
+// WS_CHILD | WS_VISIBLE | WS_BORDER | WS_VSCROLL | ES_MULTILINE | ES_AUTOVSCROLL, WS_CHILD | WS_VISIBLE, WS_EX_STATICEDGE,
+// WS_OVERLAPPEDWINDOW | WS_VISIBLE, CW_USEDEFAULT and SWP_NOZORDER
+edit_style = 1352663108
+child_visible = 1342177280
+static_edge = 131072
+pub overlapped_visible = 282001408
+pub use_default = -2147483648
+no_zorder = 4
+
+pub bar_height = 20
+pub fr_down = 1
+
+// a path in the state's length, where it is one
+pub fn fits(p ∈ Array(0..255)) (Bool) { len(p) == dialogs.cap }
+
+// the document's path, a C string whatever it holds
+fn path_of(p ∈ Array(0..255)) (r ∈ Array(0..255)) ensure len(r) == dialogs.cap && (∃ i ∈ 0..len(r) - 1 : r[i] == 0) {
+    if len(p) == dialogs.cap { find.ended(p) } else { document.no_file() }
+}
+
+// what a command works on, where the window has made it
+fn caret_shown(s ∈ State inout) () {
+    case s.edit { 'some(e) -> { case s.bar { 'some(b) -> ignore(status.update_status(e, b, s.shown)); 'none -> () } }; 'none -> () }
+}
+
+// WM_CREATE: the edit control, the system menu's Save, the menus, the status bar.
+fn create(s ∈ State inout, h ∈ windef.HWND) () {
+    s.edit := winuser.CreateWindowExA(0, "RICHEDIT50W", "", edit_style, 0, 0, 0, 0, 'some(h), 'none, 'none, x.null())
+    case s.edit {
+        'some(e) -> {
+            ignore(winuser.SendMessageA(e, em_seteventmask, 0, change_and_selection))
+            ignore(winuser.SendMessageA(e, em_exlimittext, 0, 2147483646))
+        }
+        'none -> ()
+    }
+    ignore(winuser.AppendMenuA(winuser.GetSystemMenu(h, 0), 0, menus.cmd_save, "&Save"))
+    ignore(menus.create(h))
+    s.bar := winuser.CreateWindowExA(static_edge, "STATIC", "", child_visible, 0, 0, 0, 0, 'some(h), 'none, 'none, x.null())
+}
+
+// WM_SIZE: the edit control over the client area, the status bar below it where it is shown.
+fn size(s ∈ State inout, w ∈ 0..65535, height ∈ 0..65535) () {
+    below = if s.shown && height > bar_height { bar_height } else { 0 }
+    if below > 0 {
+        case s.bar { 'some(b) -> ignore(winuser.SetWindowPos(b, 'none, 0, height - below, w, below, no_zorder)); 'none -> () }
+    }
+    case s.edit { 'some(e) -> ignore(winuser.SetWindowPos(e, 'none, 0, 0, w, height - below, no_zorder)); 'none -> () }
+}
+
+// RelayoutClient: the window's own size, sent to it.
+fn relayout(h ∈ windef.HWND) () {
+    (rc, r) = winuser.GetClientRect(h)
+    ignore(r)
+    ignore(winuser.SendMessageA(h, wm_size, 0, (rc.bottom & 32767) * 65536 + (rc.right & 65535)))
+}
+
+// the document the caption names
+fn named(s ∈ State inout, h ∈ windef.HWND, p ∈ Array(0..255)) () where len(p) == dialogs.cap && (∃ i ∈ 0..len(p) - 1 : p[i] == 0) {
+    s.path := p
+    s.dirty := false
+    ignore(title.apply_title(h, p))
+}
+
+// SaveFile at a path, the document then that file's and unmarked; a save that fails leaves it.
+fn save_at(s ∈ State inout, h ∈ windef.HWND, e ∈ windef.HWND, p ∈ Array(0..255)) ()
+    where len(p) == dialogs.cap && (∃ i ∈ 0..len(p) - 1 : p[i] == 0)
+{
+    if document.save_file(e, p) { named(s, h, p) }
+}
+
+fn save_as(s ∈ State inout, h ∈ windef.HWND, e ∈ windef.HWND) () {
+    case dialogs.pick_save('some(h), path_of(s.path)) {
+        'some(p) -> if len(p) == dialogs.cap { save_at(s, h, e, find.ended(p)) }
+        'none -> ()
+    }
+}
+
+fn save(s ∈ State inout, h ∈ windef.HWND, e ∈ windef.HWND) () {
+    p = path_of(s.path)
+    if p[0] == 0 { save_as(s, h, e) } else { save_at(s, h, e, p) }
+}
+
+// the file a path names, in the window
+pub fn load(s ∈ State inout, h ∈ windef.HWND, e ∈ windef.HWND, p ∈ Array(0..255)) ()
+    where len(p) == dialogs.cap && (∃ i ∈ 0..len(p) - 1 : p[i] == 0)
+{
+    ignore(file.load_file(e, p))
+    named(s, h, p)
+}
+
+// whether the document may be left: saved, or let go
+fn left(s ∈ State inout, h ∈ windef.HWND, e ∈ windef.HWND) (Bool) {
+    case document.maybe_save(h, e, path_of(s.path), s.dirty) { 'some(p) -> len(p) >= 0; 'none -> false }
+}
+
+// a message to the edit control, the command its whole meaning
+fn tell(e ∈ windef.HWND, m ∈ 0..65535) () { ignore(winuser.SendMessageA(e, m, 0, 0)) }
+
+// PageSetup: the common dialog.
+fn page_setup(h ∈ windef.HWND) (Bool) {
+    zero = record { left : 0, top : 0, right : 0, bottom : 0 }
+    var ps := record { hwndOwner : 'some(h), hDevMode : 'none, hDevNames : 'none, Flags : 0, ptPaperSize : record { x : 0, y : 0 },
+        rtMinMargin : zero, rtMargin : zero }
+    commdlg.PageSetupDlgA(ps) != 0
+}
+
+// a command, whoever sent it: a menu, a key, the system menu
+pub fn command(s ∈ State inout, fr ∈ commdlg.FINDREPLACEA inout, h ∈ windef.HWND, e ∈ windef.HWND, id ∈ 0..65535) () {
+    case {
+        id == menus.cmd_new -> if left(s, h, e) { s.path := document.new_file(h, e); s.dirty := false }
+        id == menus.cmd_open -> {
+            if left(s, h, e) {
+                case dialogs.pick_open('some(h)) {
+                    'some(p) -> if len(p) == dialogs.cap { load(s, h, e, find.ended(p)) }
+                    'none -> ()
+                }
+            }
+        }
+        id == menus.cmd_save -> save(s, h, e)
+        id == menus.cmd_save_as -> save_as(s, h, e)
+        id == menus.cmd_print -> {
+            n = winuser.SendMessageA(e, 14, 0, 0)
+            ignore(printing.print_doc(h, e, if n < 0 || n > 2^30 { 0 } else { n }))
+        }
+        id == menus.cmd_page_setup -> ignore(page_setup(h))
+        id == menus.cmd_exit -> if left(s, h, e) { ignore(winuser.DestroyWindow(h)) }
+        id == menus.cmd_undo -> tell(e, wm_undo)
+        id == menus.cmd_cut -> tell(e, wm_cut)
+        id == menus.cmd_copy -> tell(e, wm_copy)
+        id == menus.cmd_paste -> tell(e, wm_paste)
+        id == menus.cmd_delete -> tell(e, wm_clear)
+        id == menus.cmd_select_all -> {
+            ignore(winuser.SetFocus('some(e)))
+            ignore(winuser.SendMessageA(e, em_setsel, 0, -1))
+        }
+        id == menus.cmd_time -> {
+            ignore(winuser.SetFocus('some(e)))
+            ignore(document.insert_time_date(e))
+        }
+        id == menus.cmd_find -> {
+            fr.hwndOwner := 'some(h)
+            fr.Flags := fr_down
+            s.find := commdlg.FindTextA(fr)
+        }
+        id == menus.cmd_find_next -> {
+            w = fr.lpstrFindWhat
+            if len(w) == find.cap { ignore(find.find_next(e, fr.Flags, w)) }
+        }
+        id == menus.cmd_replace -> {
+            fr.hwndOwner := 'some(h)
+            fr.Flags := fr_down
+            s.find := commdlg.ReplaceTextA(fr)
+        }
+        id == menus.cmd_goto -> ignore(goto.ask(h, e))
+        id == menus.cmd_wrap -> { s.wraps := document.toggle_wrap(e, s.wraps) }
+        id == menus.cmd_font -> ignore(font.choose_font(h, e))
+        id == menus.cmd_status -> {
+            s.shown := !s.shown
+            case s.bar { 'some(b) -> ignore(winuser.ShowWindow(b, if s.shown { 5 } else { 0 })); 'none -> () }
+            relayout(h)
+            caret_shown(s)
+        }
+        id == menus.cmd_about -> ignore(winuser.MessageBoxA('some(h), "TinyRetroPad - tiny notepad-style editor", "TinyRetroPad", 64))
+        id == menus.cmd_help -> ignore(shellapi.ShellExecuteA('none, "open", "https://github.com/davepl", "", "", 1))
+        else -> ()
+    }
+}
+
+// WndProc: one message.
+pub fn step(s ∈ State inout, fr ∈ commdlg.FINDREPLACEA inout, h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (minwindef.LRESULT) {
+    case {
+        m == wm_create -> { create(s, h); caret_shown(s); 0 }
+        m == s.find_msg && m != 0 -> {
+            case s.edit { 'some(e) -> if find.on_message(fr, e) { s.find := 'none }; 'none -> () }
+            0
+        }
+        m == wm_syscommand && w == menus.cmd_save -> {
+            case s.edit { 'some(e) -> save(s, h, e); 'none -> () }
+            0
+        }
+        m == wm_command -> {
+            if (w >> 16) % 65536 == en_change {
+                if !s.dirty { s.dirty := true; ignore(title.apply_title(h, path_of(s.path))) }
+            } else {
+                case s.edit { 'some(e) -> command(s, fr, h, e, w % 65536); 'none -> () }
+            }
+            0
+        }
+        m == wm_notify -> { caret_shown(s); 0 }
+        m == wm_parentnotify && w % 65536 == wm_rbuttondown -> { ignore(menus.show_context(h)); 0 }
+        m == wm_size -> { size(s, l & 65535, (l >> 16) & 65535); 0 }
+        m == wm_destroy -> { winuser.PostQuitMessage(0); 0 }
+        else -> winuser.DefWindowProcA(h, m, w, l)
+    }
+}
+
+// the command a key asks for, 0 none: F3, F5, and the letters under Control, S under Shift too
+pub fn accelerator(key ∈ 0..2^64-1, control ∈ Bool, shift ∈ Bool) (0..65535) {
+    case {
+        key == 114 -> menus.cmd_find_next
+        key == 116 -> menus.cmd_time
+        !control -> 0
+        key == 78 -> menus.cmd_new
+        key == 79 -> menus.cmd_open
+        key == 83 -> if shift { menus.cmd_save_as } else { menus.cmd_save }
+        key == 80 -> menus.cmd_print
+        key == 70 -> menus.cmd_find
+        key == 72 -> menus.cmd_replace
+        key == 71 -> menus.cmd_goto
+        else -> 0
+    }
+}
+
+// the command line's bytes, a 0 last
+pub fn command_line() (r ∈ Array(0..255)) {
+    p = processenv.GetCommandLineA()
+    n0 = winbase.lstrlenA(p)
+    n = if n0 < 0 { 0 } else if n0 > 32767 { 32767 } else { n0 }
+    var c := array { 0 : _ ∈ 0..n }
+    ignore(winbase.lstrcpynA(c, p, n + 1))
+    c
+}

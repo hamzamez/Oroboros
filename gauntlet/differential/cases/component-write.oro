@@ -1,0 +1,30 @@
+// A COMPONENT'S WRITE IS ITS OWN, AND SEVERAL AT ONCE, ON FOUR TARGETS (spec/local.md 2.1).
+// inputs: 0 3 9
+// expect: 89676 120099 180945
+// opaque
+//
+// p.l := e writes l after e, in what p then holds, so what e wrote in the rest of p stays; several
+// places are written from the state before, their indices with it; an element of a buffer of records
+// is read whole before any of it is written.
+//
+//   s = (5 + k, 700 + k),  t = (k + 1, 2),  c = (k + 8, 0, 0),  b = (k, 20) (20, 2) (3, k) (3, 30)
+set P = record { a ∈ 0..1000, b ∈ 0..1000 }
+
+fn bump(s ∈ P inout, k ∈ 0..9) (0..1000) { s.b := 700 + k; 5 + k }
+
+fn run(k ∈ 0..9) (Int) {
+    var s := record { a : 0, b : 0 }
+    s.a := bump(s, k)
+    var t := record { a : 0, b : 0 }
+    t.a, t.b := k + 1, t.a + 2
+    var i := 0
+    var c := array { 0, 0, 0 }
+    i, c[i] := 2, k + 8
+    var b := array { record { x : j, y : 10 * j } : j ∈ 0..3 }
+    b[1], b[2] := b[2], b[1]
+    b[1].x, b[1].y := b[1].y, b[1].x
+    b[i].x := { b[2].y := k; 3 }
+    b[0] := record { x : b[2].y, y : b[0].x + b[1].x }
+    s.a + 10 * s.b + 100 * t.a + 1000 * t.b + 10000 * c[0] + 100000 * c[2] +
+        7 * b[0].x + 11 * b[0].y + 13 * b[1].x + 17 * b[1].y + 19 * b[2].x + 23 * b[2].y
+}

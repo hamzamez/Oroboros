@@ -119,8 +119,22 @@ module windows/winuser {
     {
         host expr call GetWindowTextA(w, b, len(b)) stdcall lib "user32"
     }
+    // HDC GetDC(_In_opt_ HWND hWnd): the window's device context, the screen's for none; NULL on failure. int ReleaseDC(_In_opt_ HWND
+    // hWnd, _In_ HDC hDC) gives it back: 1 where it did.
+    fn GetDC(w ∈ Option(windef.HWND)) (r ∈ Option(windef.HDC)) { host expr call GetDC stdcall lib "user32" niche NULL }
+    fn ReleaseDC(w ∈ Option(windef.HWND), d ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call ReleaseDC stdcall lib "user32" }
     fn SetFocus(w ∈ Option(windef.HWND)) (r ∈ Option(windef.HWND)) { host expr call SetFocus stdcall lib "user32" niche NULL }
     fn InvalidateRect(w ∈ Option(windef.HWND), rc ∈ ptr, e ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call InvalidateRect stdcall lib "user32" }
+
+    // A DIALOG. typedef INT_PTR (CALLBACK* DLGPROC)(HWND, UINT, WPARAM, LPARAM): a window procedure whose answer is whether it took the
+    // message. DialogBoxIndirectParamA(_In_opt_ HINSTANCE, _In_ LPCDLGTEMPLATEA, _In_opt_ HWND, _In_opt_ DLGPROC, _In_ LPARAM) runs the
+    // dialog that the template's bytes lay out, its procedure applied to its messages one after another until EndDialog, whose value it
+    // answers; -1 where there is none.
+    set DLGPROC = fn(h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (r ∈ basetsd.INT_PTR) ordered
+    repr DLGPROC c(h, m, w, l) stdcall
+    fn DialogBoxIndirectParamA(i ∈ Option(minwindef.HINSTANCE), t ∈ Array(0..255), w ∈ Option(windef.HWND), f ∈ DLGPROC, lp ∈ minwindef.LPARAM) (r ∈ basetsd.INT_PTR) ensure t' == t && t' ↦ _ {
+        host expr call DialogBoxIndirectParamA stdcall lib "user32"
+    }
 
     // MESSAGES. SendMessageA(window, message, wparam, lparam) answers the
     // window procedure's LRESULT; DefWindowProcA(…) is the default procedure's
@@ -169,6 +183,8 @@ module windows/winuser {
     fn CreatePopupMenu() (r ∈ windef.HMENU) { host expr call CreatePopupMenu stdcall lib "user32" }
     fn DestroyMenu(m ∈ windef.HMENU) (r ∈ minwindef.BOOL) { host expr call DestroyMenu stdcall lib "user32" }
     fn AppendMenuA(m ∈ windef.HMENU, f ∈ minwindef.UINT, id ∈ basetsd.UINT_PTR, t ∈ String) (r ∈ minwindef.BOOL) where nulfree(t) { host expr call AppendMenuA stdcall lib "user32" }
+    // AppendMenuA of a popup, MF_POPUP | MF_STRING, whose identifier is the menu it opens: the function's member there (ADR 0141)
+    fn AppendPopupA(m ∈ windef.HMENU, popup ∈ windef.HMENU, t ∈ String) (r ∈ minwindef.BOOL) where nulfree(t) { host expr call AppendMenuA(m, 16, popup, t) stdcall lib "user32" }
     fn CheckMenuItem(m ∈ windef.HMENU, id ∈ minwindef.UINT, c ∈ minwindef.UINT) (r ∈ minwindef.DWORD) { host expr call CheckMenuItem stdcall lib "user32" }
     fn GetMenu(w ∈ windef.HWND) (r ∈ windef.HMENU) { host expr call GetMenu stdcall lib "user32" }
     fn SetMenu(w ∈ windef.HWND, m ∈ Option(windef.HMENU)) (r ∈ minwindef.BOOL) { host expr call SetMenu stdcall lib "user32" }

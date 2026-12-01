@@ -138,7 +138,9 @@ func TestAKeptFunctionReadsItsTablesAtItsWidths(t *testing.T) {
 	core.PlantKeptRule = true
 	err = run("../../targets", "../../examples/io/freq.oro", "windows", filepath.Join(t.TempDir(), "freq.exe"), "../../lib", false, false, "")
 	core.PlantKeptRule = false
-	if err == nil {
-		t.Error("a rule kept at the call: freq should be refused, a rule having no table to pass")
+	// the definition is not kept then, and the program is inlined whole, which compiles since the IR decides
+	// what it could not (putorder-2026-12-01)
+	if err == nil && len(ir.LastKept()) > 0 {
+		t.Errorf("a rule kept at the call: nothing of freq should be kept, a rule having no table to pass; kept %v", ir.LastKept())
 	}
 }

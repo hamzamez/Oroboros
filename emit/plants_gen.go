@@ -4,7 +4,7 @@ package emit
 
 import "oroboros/core"
 
-// 217 planted faults, registered so that a memo can key on the active ones.
+// 224 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("emit", map[string]any{
 		"PlantASCIINotInV":                 &PlantASCIINotInV,
@@ -13,6 +13,7 @@ func init() {
 		"PlantAppliedTableLeft":            &PlantAppliedTableLeft,
 		"PlantAppsShownRaw":                &PlantAppsShownRaw,
 		"PlantArgumentErrorBare":           &PlantArgumentErrorBare,
+		"PlantArmsHandNothing":             &PlantArmsHandNothing,
 		"PlantArraysBypassed":              &PlantArraysBypassed,
 		"PlantArrowBodyPerInstance":        &PlantArrowBodyPerInstance,
 		"PlantArrowBoundsToIntervals":      &PlantArrowBoundsToIntervals,
@@ -24,6 +25,7 @@ func init() {
 		"PlantBuildTailsOpaque":            &PlantBuildTailsOpaque,
 		"PlantCArgDropped":                 &PlantCArgDropped,
 		"PlantCResultUnbounded":            &PlantCResultUnbounded,
+		"PlantCStrParamUnread":             &PlantCStrParamUnread,
 		"PlantCStringFault":                &PlantCStringFault,
 		"PlantCallbackUnencoded":           &PlantCallbackUnencoded,
 		"PlantCaseOnNoVariant":             &PlantCaseOnNoVariant,
@@ -84,6 +86,7 @@ func init() {
 		"PlantJoinsValueUnread":            &PlantJoinsValueUnread,
 		"PlantKaratsubaFault":              &PlantKaratsubaFault,
 		"PlantKeptStructUninit":            &PlantKeptStructUninit,
+		"PlantKeptUnitIsZero":              &PlantKeptUnitIsZero,
 		"PlantKeysMove":                    &PlantKeysMove,
 		"PlantLentElementsUnowed":          &PlantLentElementsUnowed,
 		"PlantLentLengthDropped":           &PlantLentLengthDropped,
@@ -103,7 +106,9 @@ func init() {
 		"PlantMarkEndsChain":               &PlantMarkEndsChain,
 		"PlantMarkNoLength":                &PlantMarkNoLength,
 		"PlantMarkOpaqueToLinearity":       &PlantMarkOpaqueToLinearity,
+		"PlantMarkUntyped":                 &PlantMarkUntyped,
 		"PlantMarkedNumber":                &PlantMarkedNumber,
+		"PlantMixedTupleInterleaved":       &PlantMixedTupleInterleaved,
 		"PlantMultiCallbackUnchecked":      &PlantMultiCallbackUnchecked,
 		"PlantNameKeptItsPast":             &PlantNameKeptItsPast,
 		"PlantNatBase64":                   &PlantNatBase64,
@@ -133,6 +138,7 @@ func init() {
 		"PlantNotEmptyUnread":              &PlantNotEmptyUnread,
 		"PlantNulFault":                    &PlantNulFault,
 		"PlantNulUnclaimed":                &PlantNulUnclaimed,
+		"PlantNumeralOpaque":               &PlantNumeralOpaque,
 		"PlantObligationLinearOnly":        &PlantObligationLinearOnly,
 		"PlantObserverFault":               &PlantObserverFault,
 		"PlantOneSort":                     &PlantOneSort,
@@ -148,6 +154,7 @@ func init() {
 		"PlantPrimedComponentShifted":      &PlantPrimedComponentShifted,
 		"PlantProducerTailUnread":          &PlantProducerTailUnread,
 		"PlantProductEqualityUnsaid":       &PlantProductEqualityUnsaid,
+		"PlantProductStoredBare":           &PlantProductStoredBare,
 		"PlantProductsNotCongruent":        &PlantProductsNotCongruent,
 		"PlantProvidesOwnNameOnly":         &PlantProvidesOwnNameOnly,
 		"PlantRangeClaimUnread":            &PlantRangeClaimUnread,

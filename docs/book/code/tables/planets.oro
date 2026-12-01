@@ -1,0 +1,17 @@
+use io
+
+fn show(p ∈ Array((String, Int))) {
+    loop i = 0 {
+        i >= len(p) -> ()
+        else -> {
+            (name, moons) = p[i]
+            ignore(io.print_line(name))
+            ignore(io.print_int(moons))
+            again(i + 1)
+        }
+    }
+}
+
+export fn main() {
+    show(array { ("Mars", 2), ("Jupiter", 95), ("Saturn", 146) })
+}

@@ -344,33 +344,93 @@ func (d *desugarer) let(binds []LetBind, body *Term) *Term {
 // index takes the value, `x := e` ↦ (set x e), the cell's write; an element is
 // the place's store on its current version, `b[i] := e` ↦ (set b (set b i e)),
 // McCarthy's; a record's component is the curried store, `b[i][j] := e` ↦
-// (set b (set (b i) j e)). Several places are written concurrently: every value
-// is bound first, in the state before, then each place written,
-// `x̄ := ē` ↦ let t̄ = ē in x₁ := t₁; …; xₖ := tₖ (Dijkstra 1975).
+// (set b (set (b i) j e)).
+//
+// A COMPONENT OF A RECORD IS A LENS PUT IN THE STATE MONAD, e >>= λv. modify (put_l v):
+// the value is evaluated, and the place read after it, `p.l := e` ↦ let v = e in
+// p := p with { l : v }, so whatever e's own effects wrote in the rest of p stays, the
+// frame rule's {p.l ↦ _} p.l := e {p.l ↦ v} (Reynolds 2002).
+//
+// SEVERAL PLACES ARE WRITTEN CONCURRENTLY: every index and every value is bound first, in
+// the state before, then each place written in order, `x̄[ī] := ē` ↦
+// let j̄ = ī, t̄ = ē in x₁[j₁] := t₁; …; xₖ[jₖ] := tₖ (Dijkstra 1975; Gries 1981).
 func (d *desugarer) write(w *Write) *Term {
-	one := func(p Place, v *Term) *Term {
-		if len(p.At) == 0 {
-			return App(Name("set"), Name(p.Name), v)
+	var names []string
+	var bound []*Term
+	bind := func(prefix string, v *Term) *Term {
+		n := prefix + itoaInt(len(names)+1)
+		names, bound = append(names, n), append(bound, v)
+		return Name(n)
+	}
+	several := len(w.Places) > 1
+	at := make([][]*Term, len(w.Places))
+	values := make([]*Term, len(w.Places))
+	for k, p := range w.Places {
+		for _, e := range p.At {
+			i := d.term(e)
+			if (several && !PlantIndexReadAfter || len(p.Path) > 0) && i.Kind != KInt {
+				i = bind("#wi", i)
+			}
+			at[k] = append(at[k], i)
 		}
-		var at *Term = Name(p.Name)
-		for _, i := range p.At[:len(p.At)-1] {
-			at = App(at, d.term(i))
+	}
+	for k, p := range w.Places {
+		v := d.term(w.Values[k])
+		if len(p.Path) > 0 && PlantPlaceReadFirst {
+			v = withPath(d.element(p, at[k]), p.Path, v)
 		}
-		return App(Name("set"), Name(p.Name), App(Name("set"), at, d.term(p.At[len(p.At)-1]), v))
+		if several || len(p.Path) > 0 && !PlantPlaceReadFirst {
+			v = bind("#w", v)
+		}
+		values[k] = v
 	}
-	if len(w.Places) == 1 {
-		return one(w.Places[0], d.term(w.Values[0]))
+	one := func(k int) *Term {
+		p, v := w.Places[k], values[k]
+		if len(p.Path) > 0 && !PlantPlaceReadFirst {
+			v = withPath(d.element(p, at[k]), p.Path, v)
+		}
+		if n := len(p.At); n > 0 {
+			v = App(Name("set"), d.element(p, at[k][:n-1]), at[k][n-1], v)
+		}
+		return App(Name("set"), Name(p.Name), v)
 	}
-	names := make([]string, len(w.Places))
-	for i := range w.Places {
-		names[i] = "#w" + itoaInt(i+1)
+	t := one(len(w.Places) - 1)
+	for k := len(w.Places) - 2; k >= 0; k-- {
+		t = App(Fn([]string{"#_"}, t), one(k))
 	}
-	t := one(w.Places[len(w.Places)-1], Name(names[len(names)-1]))
-	for i := len(w.Places) - 2; i >= 0; i-- {
-		t = App(Fn([]string{"#_"}, t), one(w.Places[i], Name(names[i])))
+	if len(names) == 0 {
+		return t
 	}
-	return App(Fn(names, t), d.terms(w.Values)...)
+	return App(Fn(names, t), bound...)
 }
+
+// element is place p at its first indices.
+func (d *desugarer) element(p Place, at []*Term) *Term {
+	t := Name(p.Name)
+	for _, i := range at {
+		t = App(t, i)
+	}
+	return t
+}
+
+// withPath is base with { path : v }, the base bound once.
+func withPath(base *Term, path []string, v *Term) *Term {
+	var up func(from *Term, path []string) *Term
+	up = func(from *Term, path []string) *Term {
+		inner := v
+		if len(path) > 1 {
+			inner = up(App(Name(GetName), Str(path[0]), from), path[1:])
+		}
+		return App(Name(WithName), Str(path[0]), from, inner)
+	}
+	return App(Fn([]string{"#wb"}, up(Name("#wb"), path)), base)
+}
+
+// PlantPlaceReadFirst reads the place before the value written in its component, as before:
+// what the value's own effects wrote in the other components is lost, and of two components
+// written at once the first (TestAComponentsWriteIsItsOwn). PlantIndexReadAfter reads an
+// index where its place is written, after the places before it.
+var PlantPlaceReadFirst, PlantIndexReadAfter bool
 
 func itoaInt(n int) string { return fmt.Sprint(n) }
 

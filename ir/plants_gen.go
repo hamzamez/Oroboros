@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 244 planted faults, registered so that a memo can key on the active ones.
+// 248 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAnalysisKeyNoBody":            &PlantAnalysisKeyNoBody,
@@ -40,6 +40,8 @@ func init() {
 		"PlantClaimBeforeNumbers":           &PlantClaimBeforeNumbers,
 		"PlantClaimOverWords":               &PlantClaimOverWords,
 		"PlantClaimResultUndemanded":        &PlantClaimResultUndemanded,
+		"PlantClaimRuleLeft":                &PlantClaimRuleLeft,
+		"PlantClaimUnflattened":             &PlantClaimUnflattened,
 		"PlantClosedTermsOnLimbs":           &PlantClosedTermsOnLimbs,
 		"PlantCoercionBorrows":              &PlantCoercionBorrows,
 		"PlantComponentEnsuresIgnored":      &PlantComponentEnsuresIgnored,
@@ -95,6 +97,7 @@ func init() {
 		"PlantKeepNothing":                  &PlantKeepNothing,
 		"PlantKeptCallByName":               &PlantKeptCallByName,
 		"PlantKeptCallSink":                 &PlantKeptCallSink,
+		"PlantKeptConstantUnread":           &PlantKeptConstantUnread,
 		"PlantKeptNumeralAsTable":           &PlantKeptNumeralAsTable,
 		"PlantKeptRangeDropped":             &PlantKeptRangeDropped,
 		"PlantKeptTypingResult":             &PlantKeptTypingResult,
@@ -166,6 +169,7 @@ func init() {
 		"PlantQuotientUnasked":              &PlantQuotientUnasked,
 		"PlantQuotientWordOnly":             &PlantQuotientWordOnly,
 		"PlantRangeRouteSilent":             &PlantRangeRouteSilent,
+		"PlantRangesUnflattened":            &PlantRangesUnflattened,
 		"PlantReadShapeLoose":               &PlantReadShapeLoose,
 		"PlantRealizeUnasked":               &PlantRealizeUnasked,
 		"PlantRecombinePoints":              &PlantRecombinePoints,

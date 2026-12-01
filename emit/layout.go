@@ -103,9 +103,11 @@ func (tg *Target) RegisterSlotLeaf(n string, k int, lt string) error {
 		ll, zero = "i1", "false"
 	case tg.HandleKind(lt) && !PlantHandleNoState:
 		ll, zero = "ptr", "null" // a handle, the host's pointer (ADR 0146)
+	case core.ArrayElem(lt) != "":
+		return tg.registerSlotTable(n, k, lt)
 	case !strings.HasPrefix(lt, "int"):
-		return fmt.Errorf("a callback's state is a record of integers, booleans and pointers "+
-			"(ADR 0133), and its leaf %s is %s", core.ShowName(n), core.ShowSet(lt))
+		return fmt.Errorf("a callback's state is a record of integers, booleans, pointers, handles, an Option of these two, "+
+			"and tables of integers of one length (ADR 0133, 0199), and its leaf %s is %s", core.ShowName(n), core.ShowSet(lt))
 	}
 	g := fmt.Sprintf("@%q", fmt.Sprintf("%s~%d", n, k))
 	decl := fmt.Sprintf("%s = internal global %s %s", g, ll, zero)
@@ -114,6 +116,46 @@ func (tg *Target) RegisterSlotLeaf(n string, k int, lt string) error {
 	tg.SetPrim(set, Prim{Name: set, Args: []string{lt}, Names: []string{"v"}, Result: lt, Kind: "stmt",
 		Form: fmt.Sprintf("store %%1, ptr %s", g), Import: decl})
 	return nil
+}
+
+// registerSlotTable is the leaf of a slot that is a table, N cells: a static region after its length (llvm.md §4), N in the
+// slot's name, `n~k~get` its address, of which the reader takes a copy, and `n~k~set` the copy of a table's N elements into it.
+func (tg *Target) registerSlotTable(n string, k int, lt string) error {
+	l, ok := core.SlotTables(n)[k]
+	lo, hi, isRange := core.IntRange(core.ArrayElem(lt))
+	if !ok || l <= 0 || l > 1<<16 || !isRange && core.ArrayElem(lt) != "int" {
+		return fmt.Errorf("a callback's state keeps a table of integers of a constant length, up to 65536 (ADR 0199), and its leaf "+
+			"%s is %s", core.ShowName(n), core.ShowSet(lt))
+	}
+	w := int64(8)
+	if isRange {
+		w = int64(tg.ReprBytes(lo, hi))
+	}
+	g := fmt.Sprintf("@%q", fmt.Sprintf("%s~%d", n, k))
+	decl := fmt.Sprintf("%s = internal global { i64, [%d x i%d] } { i64 %d, [%d x i%d] zeroinitializer }, align 8", g, l, 8*w, l, l, 8*w)
+	get, set := core.SlotLeafName(n, k, "get"), core.SlotLeafName(n, k, "set")
+	tg.SetPrim(get, Prim{Name: get, Result: lt, Kind: "expr", Form: fmt.Sprintf("getelementptr i8, ptr %s, i64 0", g), Import: decl,
+		Ensures: core.App(core.Name("="), core.App(core.Name("len"), core.Name(core.ResultName)), core.Int(l))})
+	tg.SetPrim(set, Prim{Name: set, Args: []string{lt}, Names: []string{"t"}, Unwritten: map[string]bool{"t": true}, Back: map[string]bool{"t": true},
+		Result: lt, Kind: "stmt", Form: strings.Join(copyBytes("%%1", g, l*w), "\n"), Import: decl})
+	return nil
+}
+
+// copyBytes copies n bytes of a table's elements into the region g after its length, a word at a time.
+func copyBytes(from, g string, n int64) []string {
+	var out []string
+	for i := int64(0); i < n; {
+		w := int64(8)
+		for w > n-i {
+			w /= 2
+		}
+		out = append(out,
+			fmt.Sprintf("%%%%f%d%%u = getelementptr i8, %s, i64 %d", i, strings.ReplaceAll(from, "%%", "%"), 8+i),
+			fmt.Sprintf("%%%%v%d%%u = load i%d, ptr %%%%f%d%%u, align 1", i, 8*w, i),
+			fmt.Sprintf("store i%d %%%%v%d%%u, ptr getelementptr (i8, ptr %s, i64 %d), align 1", 8*w, i, g, 8+i))
+		i += w
+	}
+	return out
 }
 
 // PlantHandleNoState refuses a handle in a callback's state, as before (TestTinyRetroPadFindsAndReplaces).

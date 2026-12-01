@@ -187,6 +187,9 @@ func buildCallback(tg *emit.Target, env *core.Env, reqs *emit.RequireSet, n stri
 		return nil, nil, err
 	}
 	nf = emit.EtaTails(tg, nf)
+	if !PlantClaimRuleLeft {
+		nf = emit.MaterializeHostArgs(tg, nf)
+	}
 	if err := emit.CheckJoins(tg, nf); err != nil {
 		return nil, nil, err
 	}

@@ -21,7 +21,7 @@ func TestRelevantUsageAgreesOnTheCorpus(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	params, programs, unusedSomewhere := 0, 0, 0
+	params, programs, unusedSomewhere, beyond := 0, 0, 0, 0
 	var disagree []string
 	for _, dir := range []string{"../examples", "../lib", "../gauntlet/stdlib/acceptance"} {
 		filepath.Walk(dir, func(p string, info os.FileInfo, err error) error {
@@ -83,6 +83,12 @@ func TestRelevantUsageAgreesOnTheCorpus(t *testing.T) {
 					if _, own := prog.Defs[q+core.OwnSuffix]; own {
 						q += core.OwnSuffix
 					}
+					// the trees are one file's: a call of another file's definition uses what it is given, for
+					// them, and the reducer reads that definition
+					if callsBeyond(prog, q, m.path) {
+						beyond++
+						continue
+					}
 					for j := range m.defs[n].Params {
 						tree := u.ParamUsage(n, j).Relevant()
 						today := env.ParamUsed(q, j)
@@ -101,11 +107,36 @@ func TestRelevantUsageAgreesOnTheCorpus(t *testing.T) {
 			return nil
 		})
 	}
-	t.Logf("%d parameters of %d programs compared; %d not used on every path", params, programs, unusedSomewhere)
+	t.Logf("%d parameters of %d programs compared; %d not used on every path; %d definitions call another file's", params, programs, unusedSomewhere, beyond)
 	for _, d := range disagree {
 		t.Error(d)
 	}
 	if programs < 40 {
 		t.Fatalf("only %d programs loaded: the walk found too little to test", programs)
 	}
+}
+
+// callsBeyond says definition q, of module path, names a definition of a module a program's file is, and not its own.
+func callsBeyond(prog *core.Program, q, path string) bool {
+	found := false
+	var walk func(t *core.Term)
+	walk = func(t *core.Term) {
+		if t == nil || found {
+			return
+		}
+		if t.Kind == core.KName && t.Name != q {
+			if d, ok := prog.Defs[t.Name]; ok && d != nil && d.Kind == core.KFn {
+				mod := ""
+				if i := strings.LastIndex(t.Name, "."); i >= 0 {
+					mod = t.Name[:i]
+				}
+				found = mod != path && mod != "" && !strings.Contains(mod, "/")
+			}
+		}
+		for _, k := range t.Kids {
+			walk(k)
+		}
+	}
+	walk(prog.Defs[q])
+	return found
 }

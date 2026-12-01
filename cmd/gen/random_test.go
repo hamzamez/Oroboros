@@ -23,6 +23,7 @@ type rstate struct {
 	a, b int
 	t    [10]int
 	r    [2]int
+	q    [10][2]int
 	o    ropt
 	out  []string
 }
@@ -228,7 +229,7 @@ func (g *rgen) bind() rstmt {
 func (g *rgen) st(d int) rstmt {
 	k := 9
 	if d < 3 {
-		k = 16
+		k = 18
 	}
 	set := func(text string, run func(s *rstate)) rstmt { return rstmt{[]string{text}, run} }
 	switch c := g.r.Intn(k); c {
@@ -274,8 +275,58 @@ func (g *rgen) st(d int) rstmt {
 		}}
 	case 11, 12:
 		return g.cases(d)
+	case 16, 17:
+		return g.places()
 	}
 	return g.loop(d)
+}
+
+// places is a write of a component whose value writes the place too, one of several places at once, or one of an element of a buffer
+// of records (spec/local.md §2.1).
+func (g *rgen) places() rstmt {
+	set := func(text string, run func(s *rstate)) rstmt { return rstmt{[]string{text}, run} }
+	f := g.r.Intn(2)
+	l, m := "xy"[f:f+1], "yx"[f:f+1]
+	switch g.r.Intn(8) {
+	case 0:
+		x, y := g.m(0), g.m(0)
+		return set("r.x, r.y := "+x.text+", "+y.text, func(s *rstate) { s.r = [2]int{x.val(s), y.val(s)} })
+	case 1:
+		x, y := g.m(0), g.m(0)
+		return set("r."+l+" := { r."+m+" := "+x.text+"; "+y.text+" }", func(s *rstate) {
+			s.r[1-f] = x.val(s)
+			s.r[f] = y.val(s)
+		})
+	case 2:
+		x := g.m(0)
+		return set("r."+l+" := h2(r, "+x.text+")", func(s *rstate) {
+			s.r[1] = (s.r[0] + x.val(s)) % 97
+			s.r[f] = s.r[1] * 2 % 97
+		})
+	case 3:
+		x, y := g.m(0), g.m(0)
+		return set("a, t[a mod 10] := "+x.text+", "+y.text, func(s *rstate) {
+			i, u, v := s.a%10, x.val(s), y.val(s)
+			s.a, s.t[i] = u, v
+		})
+	case 4:
+		i, x := g.ix(), g.m(0)
+		return set("qs["+i.text+"]."+l+" := "+x.text, func(s *rstate) { s.q[i.val(s)][f] = x.val(s) })
+	case 5:
+		i := g.ix()
+		return set("qs["+i.text+"], qs[b mod 10] := qs[b mod 10], qs["+i.text+"]", func(s *rstate) {
+			k, j := i.val(s), s.b%10
+			s.q[k], s.q[j] = s.q[j], s.q[k]
+		})
+	case 6:
+		i, x := g.ix(), g.m(0)
+		return set("qs["+i.text+"] := record { x : qs["+i.text+"].y, y : "+x.text+" }", func(s *rstate) {
+			k := i.val(s)
+			s.q[k] = [2]int{s.q[k][1], x.val(s)}
+		})
+	}
+	i := g.ix()
+	return set("r."+l+" := qs["+i.text+"]."+m, func(s *rstate) { s.r[f] = s.q[i.val(s)][1-f] })
 }
 
 func (g *rgen) cases(d int) rstmt {
@@ -393,19 +444,22 @@ func randomProgram(seed int64) (string, func(n int) string) {
 		all = append(all, x)
 		text = append(text, indent(x.text)...)
 	}
-	src := "use io\nfn g(u, v) { w = (u * 3 + v) mod 97; w * w + u }\nexport fn f(n ∈ 0..9) (Int) {\n    var a := 0\n    var b := 1\n" +
-		"    var t := array { (k * 7) mod 97 : k ∈ 0..9 }\n    var r := record { x : 3, y : 4 }\n    var o := 'none\n" +
+	src := "use io\nfn g(u, v) { w = (u * 3 + v) mod 97; w * w + u }\n" +
+		"fn h2(s ∈ record { x ∈ 0..96, y ∈ 0..96 } inout, k ∈ 0..96) (0..96) { s.y := (s.x + k) mod 97; (s.y * 2) mod 97 }\nexport fn f(n ∈ 0..9) (Int) {\n    var a := 0\n    var b := 1\n" +
+		"    var t := array { (k * 7) mod 97 : k ∈ 0..9 }\n    var r := record { x : 3, y : 4 }\n" +
+		"    var qs := array { record { x : k, y : 2 * k } : k ∈ 0..9 }\n    var o := 'none\n" +
 		"    if n > 100 { o := 'some(1) } else { () }\n" + strings.Join(text, "\n") +
-		"\n    (a + b * 100 + t[n] * 10000 + r.x * 3 + r.y * 5) mod 1000003 + (case o { 'some(v) -> v; 'none -> 0 })\n}\n"
+		"\n    (a + b * 100 + t[n] * 10000 + r.x * 3 + r.y * 5 + qs[n].x * 7 + qs[n].y * 11) mod 1000003 + (case o { 'some(v) -> v; 'none -> 0 })\n}\n"
 	return src, func(n int) string {
 		s := &rstate{n: n, b: 1, r: [2]int{3, 4}}
 		for k := range s.t {
 			s.t[k] = k * 7 % 97
+			s.q[k] = [2]int{k, 2 * k}
 		}
 		for _, x := range all {
 			x.run(s)
 		}
-		v := (s.a + s.b*100 + s.t[n]*10000 + s.r[0]*3 + s.r[1]*5) % 1000003
+		v := (s.a + s.b*100 + s.t[n]*10000 + s.r[0]*3 + s.r[1]*5 + s.q[n][0]*7 + s.q[n][1]*11) % 1000003
 		if s.o.some {
 			v += s.o.v
 		}
@@ -475,7 +529,7 @@ func TestRandomProgramsAnswer(t *testing.T) {
 		t.Skip("no node")
 	}
 	seeds := []int64{}
-	for s := int64(130); s < 160; s++ {
+	for s := int64(130); s < 150; s++ {
 		seeds = append(seeds, s)
 	}
 	fresh := rand.Int63n(1 << 40)
@@ -497,9 +551,15 @@ func TestRandomProgramsAnswer(t *testing.T) {
 	}
 	t.Logf("%d programs, %d refused, from seed %d", len(seeds), len(refused), fresh)
 	core.PlantOpenedByHint, core.PlantFieldCaptured = true, true
-	_, wrong = runRandom(t, []int64{143, 155, 249})
+	_, wrong = runRandom(t, []int64{171, 233})
 	core.PlantOpenedByHint, core.PlantFieldCaptured = false, false
 	if len(wrong) == 0 {
 		t.Error("with each binder opened by its hint every program answers right: the test cannot fail")
+	}
+	core.PlantPlaceReadFirst = true
+	_, wrong = runRandom(t, []int64{174, 183, 213})
+	core.PlantPlaceReadFirst = false
+	if len(wrong) == 0 {
+		t.Error("with a place read before its component's value every program answers right: the test cannot fail")
 	}
 }

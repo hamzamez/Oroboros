@@ -72,20 +72,8 @@ func (tg *Target) RegisterHostSlot(n string) ([]string, error) {
 			get := core.SlotLeafName(n, j, "get")
 			add(Prim{Name: get, Result: types[j], Kind: "expr", Form: fmt.Sprintf("getelementptr i8, ptr %s, i64 0", buf(j)),
 				Ensures: core.App(core.Name("="), core.App(core.Name("len"), core.Name(core.ResultName)), core.Int(l))})
-			var copy []string
-			for i := int64(0); i < l; {
-				w := int64(8)
-				for w > l-i {
-					w /= 2
-				}
-				copy = append(copy,
-					fmt.Sprintf("%%%%f%d%%u = getelementptr i8, %%1, i64 %d", i, 8+i),
-					fmt.Sprintf("%%%%v%d%%u = load i%d, ptr %%%%f%d%%u, align 1", i, 8*w, i),
-					fmt.Sprintf("store i%d %%%%v%d%%u, ptr getelementptr (i8, ptr %s, i64 %d), align 1", 8*w, i, buf(j), 8+i))
-				i += w
-			}
 			add(Prim{Name: core.SlotLeafName(n, j, "set"), Args: []string{types[j]}, Names: []string{"t"}, Unwritten: map[string]bool{"t": true}, Back: map[string]bool{"t": true}, Result: types[j], Kind: "stmt",
-				Form: strings.Join(copy, "\n")})
+				Form: strings.Join(copyBytes("%%1", buf(j), l), "\n")})
 			continue
 		}
 		ty := core.CLeafType(types[j])

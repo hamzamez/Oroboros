@@ -260,6 +260,11 @@ wc = record { …, lpfnWndProc : fn(h, m, w, l) { step(s, h, m, w, l) } }
   (LRESULT)`, whose S is the slot's. A read is known in S, a write is claimed in S and proven or the
   program refused. In the step a parameter's read is the slot's load and its write the slot's store,
   so its writes are the caller's cell's, in program order.
+- **A leaf is an integer, a Boolean, a pointer, a handle, an `Option` of these two, or a table of integers of one length**
+  (ADR 0199). An Option is a pointer, NULL its `'none` (ADR 0164). A table is N cells, N the constant length its initial value
+  gives it: a read is a copy, a write owes `len(t) == N` and the elements' set. `s.l` loads l alone, and `s.l := e` stores it.
+- **A definition lent the slot is specialized to it**, f(…, N, …) = f_N(…) (ADR 0199 item 4), and kept where it pays, unless a
+  formula of its header names the place.
 - **A read knows only S.** Two reads are two loads, and nothing proves them equal, even with no host
   call between: a guard on `s.clicks` does not bound a later `s.clicks`. A program keeps the fact by
   reading once, `c = s.clicks`, and guarding and writing through `c`.

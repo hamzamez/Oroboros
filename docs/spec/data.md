@@ -360,7 +360,7 @@ Its operand is a family of (path, value) pairs:
 - `b[i] := v` writes a **linear buffer** in program order (ADR 0052);
 - `with` builds a **new value** and consumes nothing;
 - a cell's component write `p.l := e` is that cell's `with` in program order, by the state
-  translation (ADR 0047).
+  translation (ADR 0047), of what the cell holds after `e` (local.md §2.1).
 
 **Laws.** Override on the functions on L is a monoid, associative, with the empty family as its
 unit. Projection and update are a *very well-behaved lens*:

@@ -425,9 +425,9 @@ var published = map[string][]string{
 		// (cstrings-2026-11-24), SHELLEXECUTEINFOA (optfield-2026-11-24): one
 		// more by each; FILETIME, WIN32_FIND_DATAA, PAINTSTRUCT and LOGFONTA
 		// (inlinearray-2026-11-29): 22 more together
-		"callable, structs the target declares: 4439 35.9%",
+		"callable, structs the target declares: 4440 35.9%",
 		"callable, every struct the SDK defines: 5771 46.6%",
-		"CALLABLE AND IT LINKS, today's model: 3808 30.8% of the flat API",
+		"CALLABLE AND IT LINKS, today's model: 3809 30.8% of the flat API",
 	},
 	"jvm": { // surveys-2026-09-10, corrected by tooling-2026-09-11
 		"4508 public types",
@@ -1526,7 +1526,7 @@ var handDeclared = []handEntry{
 		"go/encoding/json.Unmarshal":      "a function over Go's `any`, which the survey does not generate",
 		"go/encoding/json/Encoder.Encode": "a function over Go's `any`, which the survey does not generate",
 		"go/encoding/json/Decoder.Decode": "a function over Go's `any`, which the survey does not generate",
-		"go/encoding/json.NumberOf": "the conversion json.Number(s), a named string type's, which the survey does not generate",
+		"go/encoding/json.NumberOf":       "the conversion json.Number(s), a named string type's, which the survey does not generate",
 	}, nil, nil},
 	{"go", "targets/go", "mime.oro", []string{"go/mime", "go/mime/WordEncoder", "go/mime/WordDecoder"}, nil, true, map[string]string{
 		"go/mime.QEncoder":        "the WordEncoder value QEncoding, read as an encoder, where BEncoding and QEncoding are declared as the bytes they are",

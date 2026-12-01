@@ -49,7 +49,7 @@ func TestAStructsLayoutIsTheCCompilers(t *testing.T) {
 			fmt.Fprintf(&b, "_Static_assert(_Alignof(%s) == %d, \"%s's alignment on %s\");\n", c, align, c, target)
 			for i, l := range labels {
 				fmt.Fprintf(&b, "_Static_assert(offsetof(%s, %s) == %d, \"%s.%s's offset on %s\");\n",
-					c, core.Spell(l), offs[i], c, core.Spell(l), target)
+					c, strings.ReplaceAll(strings.ReplaceAll(l, "-", "_"), "`", ""), offs[i], c, strings.ReplaceAll(l, "-", "_"), target)
 			}
 		}
 		src := filepath.Join(t.TempDir(), "layout.c")

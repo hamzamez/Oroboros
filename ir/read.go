@@ -106,6 +106,9 @@ func (rd *reader) function(t *core.Term) (*Func, error) {
 		callback = t.Kids[4].Kids[1].Str
 		t = &core.Term{Kind: t.Kind, Kids: append(append([]*core.Term(nil), t.Kids[:4]...), t.Kids[5])}
 	}
+	if len(t.Kids) == 5 && t.Kids[1].Kind == core.KStr { // a name no program can write, quoted as a call of it is
+		t = &core.Term{Kind: t.Kind, Kids: append([]*core.Term{t.Kids[0], core.Name(t.Kids[1].Str)}, t.Kids[2:]...)}
+	}
 	if len(t.Kids) != 5 || t.Kids[1].Kind != core.KName || head(t.Kids[2]) != "params" || head(t.Kids[3]) != "results" {
 		return nil, fmt.Errorf("(func NAME (params …) (results …) [(callback \"Q\")] (region …))")
 	}

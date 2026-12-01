@@ -1,0 +1,27 @@
+// TINYRETROPAD'S STATUS LINE in J (TinyRetroPad 42f4c6c, trpad.asm 1110–1167), the sixth of its modules (plan item 3): UpdateStatus.
+//
+// THE ALGEBRA. The caret is a character's index k; the lines are the partition of the indices by their first, so (line, column) is
+// (ℓ(k), k − first(ℓ(k))), each one greater as it is shown. The text is the free monoid's word "Ln " ++ ⟨line⟩ ++ ", Col " ++ ⟨column⟩,
+// an integer its numeral (ADR 0147), where TinyRetroPad's is wsprintfA's, with a format nothing checks and a buffer of its own.
+use windows/winuser
+use windows/windef
+use windows/richedit
+
+// the caret's line and column, from 1
+pub fn caret(edit ∈ windef.HWND) (line ∈ 1..2^31-1, column ∈ 1..2^31) {
+    (cr, g) = richedit.ExGetSel(edit)
+    ignore(g)
+    l = richedit.ExLineFromChar(edit, cr.cpMax)
+    if l < 0 || l > 2^31 - 2 { (1, 1) } else {
+        first = richedit.LineIndex(edit, l)
+        (l + 1, if first < 0 || first > cr.cpMax { 1 } else { cr.cpMax - first + 1 })
+    }
+}
+
+// UpdateStatus: the caret's line and column in the status window, where it is shown.
+pub fn update_status(edit ∈ windef.HWND, bar ∈ windef.HWND, shown ∈ Bool) (Bool) {
+    if shown {
+        (l, c) = caret(edit)
+        winuser.SetWindowTextA(bar, "Ln " ++ decimal(l) ++ ", Col " ++ decimal(c)) != 0
+    } else { true }
+}

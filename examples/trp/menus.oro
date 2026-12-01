@@ -1,0 +1,93 @@
+// TINYRETROPAD'S MENUS in J (TinyRetroPad 42f4c6c, trpad.asm 1325–1611), the ninth of its modules (plan item 3): CreateNotepadMenus and
+// ShowContextMenu.
+//
+// THE ALGEBRA. A menu is a table of (command, text), a separator the command 0, and a menu bar a table of (text, menu): data, and Windows'
+// objects its image under one fold, append over create. TinyRetroPad's is 190 lines of calls, one for each entry.
+//
+// Where it differs from TinyRetroPad: its two optional features, the line numbers and the dark mode, have no item.
+use windows/winuser
+use windows/windef
+use llvm as x
+
+// the commands, as TinyRetroPad numbers them
+pub cmd_save = 57600
+pub cmd_new = 57856
+pub cmd_exit = 57857
+pub cmd_open = 57858
+pub cmd_save_as = 57859
+pub cmd_print = 57860
+pub cmd_page_setup = 57861
+pub cmd_undo = 57872
+pub cmd_cut = 57873
+pub cmd_copy = 57874
+pub cmd_paste = 57875
+pub cmd_delete = 57876
+pub cmd_select_all = 57877
+pub cmd_time = 57878
+pub cmd_find = 57879
+pub cmd_find_next = 57880
+pub cmd_replace = 57881
+pub cmd_goto = 57882
+pub cmd_wrap = 57888
+pub cmd_font = 57889
+pub cmd_status = 57904
+pub cmd_about = 57920
+pub cmd_help = 57921
+
+file_menu = array { (57856, "&New"), (57858, "&Open..."), (57600, "&Save"), (57859, "Save &As..."), (0, ""), (57861, "Page Set&up..."),
+    (57860, "&Print..."), (0, ""), (57857, "E&xit") }
+edit_menu = array { (57872, "&Undo"), (0, ""), (57873, "Cu&t"), (57874, "&Copy"), (57875, "&Paste"), (57876, "De&lete"), (0, ""),
+    (57879, "&Find..."), (57880, "Find &Next"), (57881, "&Replace..."), (57882, "&Go To..."), (0, ""), (57877, "Select &All"),
+    (57878, "Time/&Date") }
+format_menu = array { (57888, "&Word Wrap"), (57889, "&Font...") }
+view_menu = array { (57904, "&Status Bar") }
+help_menu = array { (57921, "&View Help"), (57920, "&About TinyRetroPad") }
+context_menu = array { (57872, "&Undo"), (0, ""), (57873, "Cu&t"), (57874, "&Copy"), (57875, "&Paste"), (57876, "De&lete"), (0, ""),
+    (57877, "Select &All") }
+
+// MF_STRING, MF_SEPARATOR (winuser.h)
+mf_string = 0
+mf_separator = 2048
+
+// a menu's entries appended to it
+fn fill(m ∈ windef.HMENU, items ∈ Array((Int, String))) (Bool) {
+    loop i = 0 {
+        i >= len(items) -> true
+        else -> {
+            (id, text) = items[i]
+            ignore(winuser.AppendMenuA(m, if id == 0 { mf_separator } else { mf_string }, id, text))
+            again(i + 1)
+        }
+    }
+}
+
+// CreateNotepadMenus: the window's menu bar.
+pub fn create(w ∈ windef.HWND) (Bool) {
+    bar = winuser.CreateMenu()
+    file = winuser.CreatePopupMenu()
+    ignore(fill(file, file_menu))
+    ignore(winuser.AppendPopupA(bar, file, "&File"))
+    edit = winuser.CreatePopupMenu()
+    ignore(fill(edit, edit_menu))
+    ignore(winuser.AppendPopupA(bar, edit, "&Edit"))
+    format = winuser.CreatePopupMenu()
+    ignore(fill(format, format_menu))
+    ignore(winuser.AppendPopupA(bar, format, "F&ormat"))
+    view = winuser.CreatePopupMenu()
+    ignore(fill(view, view_menu))
+    ignore(winuser.AppendPopupA(bar, view, "&View"))
+    help = winuser.CreatePopupMenu()
+    ignore(fill(help, help_menu))
+    ignore(winuser.AppendPopupA(bar, help, "&Help"))
+    winuser.SetMenu(w, 'some(bar)) != 0
+}
+
+// ShowContextMenu: the editing commands at the cursor, the chosen one sent to w as a command.
+pub fn show_context(w ∈ windef.HWND) (Bool) {
+    m = winuser.CreatePopupMenu()
+    ignore(fill(m, context_menu))
+    at = winuser.GetMessagePos()
+    r = winuser.TrackPopupMenu(m, 0, at & 65535, at >> 16, 0, w, x.null())
+    ignore(winuser.DestroyMenu(m))
+    r != 0
+}

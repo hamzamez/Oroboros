@@ -31,6 +31,7 @@ type shape struct {
 	labels []string
 	comps  []*shape
 	elem   *shape
+	parts  []*shape // a product of several values, not a record: its components' shapes
 }
 
 func (s *shape) record() bool { return s != nil && s.labels != nil }
@@ -65,8 +66,13 @@ func sameShape(a, b *shape) bool {
 		return a == b
 	case strings.Join(a.labels, " ") != strings.Join(b.labels, " ") || len(a.comps) != len(b.comps):
 		return false
-	case !sameShape(a.elem, b.elem):
+	case !sameShape(a.elem, b.elem) || len(a.parts) != len(b.parts):
 		return false
+	}
+	for i := range a.parts {
+		if !sameShape(a.parts[i], b.parts[i]) {
+			return false
+		}
 	}
 	for i := range a.comps {
 		if !sameShape(a.comps[i], b.comps[i]) {
@@ -125,11 +131,26 @@ func join(a, b *shape) (*shape, bool) {
 		return b, true
 	case b == noTail:
 		return a, true
+	case a != nil && b != nil && len(a.parts) > 0 && len(a.parts) == len(b.parts):
+		// a product of values, its components' shapes: one arm's says the other's
+		p := make([]*shape, len(a.parts))
+		for i := range p {
+			if p[i], _ = join(a.parts[i], b.parts[i]); p[i] == nil && (a.parts[i] == nil || b.parts[i] == nil) {
+				if p[i] = a.parts[i]; p[i] == nil {
+					p[i] = b.parts[i]
+				}
+			}
+		}
+		return &shape{parts: p}, true
 	case sameShape(a, b):
 		return a, true
 	}
 	return nil, false
 }
+
+// PlantProductUnshaped forgets the shapes of a product's components, as before: a buffer of records written in a loop beside
+// another cell is refused where it is next read (TestABufferOfProductsWrittenInAnArm).
+var PlantProductUnshaped bool
 
 func (x *eraser) name() string {
 	x.fresh++
@@ -202,7 +223,18 @@ func (x *eraser) walk(t *Term) (*Term, *shape, error) {
 	case KName:
 		return t, x.env[t.Name], nil
 	case KFn:
-		b, _, err := x.walk(openNamed(t))
+		body := openNamed(t)
+		// A PRODUCT OF SEVERAL VALUES, (fn (k) (k a b)), which a loop or a conditional that writes
+		// several state binders hands on: its shape is its components'.
+		if len(t.Params) == 1 && body.Kind == KApp && len(body.Kids) > 2 && body.Kids[0].Kind == KName &&
+			body.Kids[0].Name == t.Params[0] && !PlantProductUnshaped {
+			kids, shapes, err := x.walkShapes(body.Kids)
+			if err != nil {
+				return nil, nil, err
+			}
+			return Fn(t.Params, &Term{Kind: KApp, Kids: kids}), &shape{parts: shapes[1:]}, nil
+		}
+		b, _, err := x.walk(body)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -241,6 +273,24 @@ func (x *eraser) walk(t *Term) (*Term, *shape, error) {
 			}
 			return App(App(t.Kids[0].Kids[0], k), Fn(f.Params, b)), bs, nil
 		}
+	}
+	// A PRODUCT TAKEN APART, (e (fn (a b) B)): each name has its component's shape.
+	if op.Kind == KApp && len(t.Kids) == 2 && t.Kids[1].Kind == KFn && len(t.Kids[1].Params) > 1 && !PlantProductUnshaped {
+		e, s, err := x.walk(op)
+		if err != nil {
+			return nil, nil, err
+		}
+		f := t.Kids[1]
+		if s != nil && len(s.parts) == len(f.Params) {
+			for i, p := range s.parts {
+				x.learn(f.Params[i], p)
+			}
+		}
+		b, bs, err := x.walk(openNamed(f))
+		if err != nil {
+			return nil, nil, err
+		}
+		return App(e, Fn(f.Params, b)), bs, nil
 	}
 	if op.Kind == KName {
 		switch {
@@ -536,6 +586,7 @@ func (e *Env) eraseRecords(nf *Term, fuel *int) (*Term, error) {
 	if PlantRecordsUnerased {
 		return nf, nil
 	}
+	nf = e.readClaims(nf, fuel)
 	x := &eraser{e: e, env: map[string]*shape{}, infer: true}
 	for i := 0; i < 64; i++ {
 		x.changed = false
@@ -590,3 +641,31 @@ func leafNames(t *Term, p string, names []string) *Term {
 	out.Kids = kids
 	return &out
 }
+
+// readClaims is nf with each claim's condition that holds a record's form reduced again: a claim hoisted from a value nothing
+// reads is of the term as it was written, and what its names stand for was substituted into it after, (#get l (#with m r x)) at
+// a record r the lens laws read. Erased as it is, it would be a product, of which neither the IR nor the logic knows a thing.
+func (e *Env) readClaims(t *Term, fuel *int) *Term {
+	if t == nil || PlantHoistedUnread || !containsRecordForms(t) {
+		return t
+	}
+	if t.Kind == KFn {
+		return Fn(t.Params, e.readClaims(openNamed(t), fuel))
+	}
+	if t.Kind != KApp {
+		return t
+	}
+	c := *t
+	c.Kids = make([]*Term, len(t.Kids))
+	for i, k := range t.Kids {
+		c.Kids[i] = e.readClaims(k, fuel)
+	}
+	if IsRequireWhere(&c) && !IsInvariantMark(&c) && containsRecordForms(c.Kids[2]) {
+		return e.reduceCondition(&c, c.Kids[3], fuel)
+	}
+	return &c
+}
+
+// PlantHoistedUnread erases a hoisted claim's condition as it was written, as before: a lent record's component is proven nowhere
+// (TestAComponentsWriteIsItsOwn).
+var PlantHoistedUnread bool

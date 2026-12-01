@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"oroboros/emit"
+	"oroboros/ir"
 )
 
 // A RANGE MARK THE INTERVALS LEFT IS DECIDED BY THE FACTS (llvm-2026-11-02).
@@ -27,6 +28,11 @@ func TestARangeMarkTheIntervalsLeftIsDecidedByTheFacts(t *testing.T) {
 	accepts(t, "a guard that proves the range", body("100"))
 	refuses(t, "a guard that does not", body("200"), "w's parameter n")
 
+	// the IR decides the range on the flattened residual (trpdocument-2026-12-01), so the rule
+	// is reached where it does not
+	ir.PlantRangesUnflattened = true
+	defer func() { ir.PlantRangesUnflattened = false }()
+	accepts(t, "a guard that proves the range, by the facts alone", body("100"))
 	emit.PlantRangeMarkFault(true)
 	defer emit.PlantRangeMarkFault(false)
 	if _, err := compileGo(t, body("100")); err == nil {

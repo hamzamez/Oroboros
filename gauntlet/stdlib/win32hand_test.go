@@ -50,7 +50,7 @@ func TestWin32DeclarationsAreTheirPrototypes(t *testing.T) {
 		// the function it calls, in that function's header; a raw call (an
 		// Option result or argument, ADR 0146) as its declaration
 		n = declOf(n)
-		if p.CSym != "" && strings.HasPrefix(n, "windows/") && !isMember(p) {
+		if p.CSym != "" && strings.HasPrefix(n, "windows/") && !isMember(n, p) {
 			modules[n[:strings.LastIndex(n, ".")]] = true
 		}
 	}
@@ -89,13 +89,13 @@ func TestWin32DeclarationsAreTheirPrototypes(t *testing.T) {
 		// against the prototype in its place (ADR 0132), as a lending variant is
 		// (emit/lend.go)
 		if p.CSym != "" && modules[moduleOfName(n)] && !strings.Contains(n, "#seg") && p.LendOf == "" &&
-			!isMember(p) { // a member is checked below, in its family's header or in another
+			!isMember(n, p) { // a member is checked below, in its family's header or in another
 			names = append(names, n)
 		}
 		// A FAMILY'S MEMBER (ADR 0084's P5, ADR 0141): its C arguments against
 		// the SDK's declaration of the function it calls, a constant within the
 		// prototype's set at its position.
-		if p.CSym != "" && strings.HasPrefix(n, "windows/") && isMember(p) {
+		if p.CSym != "" && strings.HasPrefix(n, "windows/") && isMember(n, p) {
 			g, ok := sdkByCSym(tg, p.CSym)
 			if !ok {
 				t.Errorf("%s is a member of %s's family, and the SDK declares no %s", n, p.CSym, p.CSym)
@@ -182,7 +182,7 @@ func TestWin32DeclarationsAreTheirPrototypes(t *testing.T) {
 		}
 	}
 	for n, why := range win32Exempt {
-		if _, ok := tg.Prims[n]; !ok {
+		if prim(n).CSym == "" {
 			t.Errorf("%s is exempt (%s), and no hand file declares it: the exemption is dead", n, why)
 		}
 	}
@@ -227,6 +227,8 @@ var win32Exempt = map[string]string{
 	"windows/winuser.EnumWindows": "a function pointer, WNDENUMPROC, which the survey refuses; its C signature is " +
 		"`repr WNDENUMPROC c(h, ctx) stdcall`, run on both triples (ADR 0143, " +
 		"TestACallbackCapturesItsEnvironmentThroughTheContextWord)",
+	"windows/winuser.DialogBoxIndirectParamA": "a function pointer, DLGPROC, which the survey refuses; its C signature is " +
+		"`repr DLGPROC c(h, m, w, l) stdcall`, run on both triples (TestTinyRetroPadsGoTo)",
 	"windows/winnls.EnumSystemGeoID": "a function pointer, GEO_ENUMPROC, which the survey refuses; its C signature is " +
 		"`repr GEO_ENUMPROC c(g) stdcall`, no context word, run on both triples (ADR 0143, " +
 		"TestACallbackCapturesItsEnvironmentThroughTheContextWord)",
@@ -290,7 +292,11 @@ func mutateC(tg *emit.Target, n string, f func(*emit.Prim)) (string, emit.Prim) 
 
 // isMember says whether p is a member of a family its C function indexes by a
 // constant (ADR 0141): a constant among its written C arguments.
-func isMember(p emit.Prim) bool {
+func isMember(n string, p emit.Prim) bool {
+	// a function declared under a name of its own, the C function at NULL: GetDateDefaultA is GetDateFormatA's (ADR 0141)
+	if base := n[strings.LastIndex(n, ".")+1:]; base != p.CSym && p.CSym != "" && strings.HasSuffix(base, "DefaultA") {
+		return true
+	}
 	for _, c := range p.CArgs {
 		if c.Kind == emit.CConst {
 			return true
@@ -361,7 +367,7 @@ func checkOptional(tg *emit.Target, names []string, prim func(string) emit.Prim,
 	var errs []string
 	for _, n := range names {
 		p := prim(n)
-		if p.CSym == "" || isMember(p) {
+		if p.CSym == "" || isMember(n, p) {
 			continue
 		}
 		isOpt := map[int]bool{}
@@ -546,7 +552,8 @@ var trpSurface = []string{"1", "5", "1", "3", "1", "1", "1", "0", "8", "42949672
 // returns, this structure contains information about the user's file
 // selection"), written by hand (ADR 0022). The model is held to its own rule
 // there: it must still say not callable, for no other reason than that argument.
-var undirected = map[string]bool{"GetOpenFileNameA": true, "GetSaveFileNameA": true}
+var undirected = map[string]string{"GetOpenFileNameA": "LPOPENFILENAMEA", "GetSaveFileNameA": "LPOPENFILENAMEA", "ChooseFontA": "LPCHOOSEFONTA",
+	"PageSetupDlgA": "LPPAGESETUPDLGA"}
 
 func TestTheSurveysModelCallsWhatTheTargetDeclares(t *testing.T) {
 	surveyOf(t, "win32") // the SDK is installed, or the test is skipped
@@ -594,8 +601,8 @@ func TestTheSurveysModelCallsWhatTheTargetDeclares(t *testing.T) {
 			t.Logf("%s: not among the SDK's declared functions, outside the survey's universe", n)
 			continue
 		}
-		if undirected[n] {
-			if verdict[n] != "not callable" || !strings.Contains(reason[n], "an argument it cannot pass, LPOPENFILENAMEA") {
+		if p := undirected[n]; p != "" {
+			if verdict[n] != "not callable" || !strings.Contains(reason[n], "an argument it cannot pass, "+p) {
 				t.Errorf("%s's prototype has no SAL, and the survey's model says %q (%s): it reads a direction it was not given",
 					n, verdict[n], reason[n])
 			}

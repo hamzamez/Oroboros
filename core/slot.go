@@ -114,6 +114,13 @@ func slotCells(p *Program) error {
 		}
 		p.Defs[q] = t
 	}
+	// A SLOT AT A CELL PARAMETER is a static value (slotVariant)
+	slotted := map[string]string{}
+	for _, q := range append([]string(nil), p.Order...) {
+		if p.Defs[q] != nil && !PlantSlotInlined {
+			p.Defs[q] = slotCalls(p, p.Defs[q], cellParams, slotted)
+		}
+	}
 	// AN ORDINARY CELL AT A CELL PARAMETER (ADR 0133 item 6): the call is the
 	// state-passing translation's, f : S × X → S × R. The definition's value
 	// variant takes the cell's value, holds it in a local cell, and returns
@@ -448,6 +455,105 @@ func cellCalls(p *Program, t *Term, cells map[string]bool, cellParams map[string
 	return App(call, Fn(ps, body)), nil
 }
 
+// A DEFINITION LENT A SLOT, SPECIALIZED TO IT. A slot is one for the whole run (core/kept.go, Theorem 1), so its reference is a
+// static value, and f(…, (#sref N), …) is f's residual at it, f_N(…): partial evaluation in its one argument that is static
+// (Jones, Gomard and Sestoft 1993). f_N has no cell parameter, its body reads and writes N by the slot's own operations, and it
+// is a definition like any other, decided once and kept as a function (ADR 0113), where f, whose place is unknown, is inlined at
+// every call. One f_N for each f and N, so there are finitely many.
+func slotCalls(p *Program, t *Term, cellParams map[string][]int, made map[string]string) *Term {
+	if t == nil || len(t.Kids) == 0 {
+		return t
+	}
+	c := *t
+	c.Kids = make([]*Term, len(t.Kids))
+	for i, k := range t.Kids {
+		c.Kids[i] = slotCalls(p, k, cellParams, made)
+	}
+	if c.Kind != KApp || c.Kids[0].Kind != KName {
+		return &c
+	}
+	f := c.Kids[0].Name
+	at := cellParams[f]
+	if len(at) == 0 {
+		return &c
+	}
+	var slots []string
+	isAt := map[int]bool{}
+	for _, i := range at {
+		if i+1 >= len(c.Kids) || !isSRef(c.Kids[i+1]) {
+			return &c
+		}
+		slots, isAt[i] = append(slots, c.Kids[i+1].Kids[1].Str), true
+	}
+	v := slotVariant(p, f, isAt, slots, cellParams, made)
+	if v == "" {
+		return &c
+	}
+	args := []*Term{Name(v)}
+	for i, a := range c.Kids[1:] {
+		if !isAt[i] {
+			args = append(args, a)
+		}
+	}
+	return &Term{Kind: KApp, Kids: args}
+}
+
+// slotVariant is f at its slots, made once: "" where a claim of f's reads the place, which a header's formula does by its name.
+func slotVariant(p *Program, f string, isAt map[int]bool, slots []string, cellParams map[string][]int, made map[string]string) string {
+	key := f + "|" + strings.Join(slots, "|")
+	if v, ok := made[key]; ok {
+		return v
+	}
+	d, sig := p.Defs[f], p.Sigs[f]
+	if d == nil || sig == nil || d.Kind != KFn || len(d.Params) != len(sig.Params) {
+		return ""
+	}
+	v := fmt.Sprintf("%s~at%d", f, len(made)+1)
+	vs := *sig
+	vs.Params = nil
+	var params []string
+	body, k := d.Body(), 0
+	for i, x := range d.Params {
+		if !isAt[i] {
+			params, vs.Params = append(params, x), append(vs.Params, sig.Params[i])
+			continue
+		}
+		if sig.Where != nil && mentionsPlace(sig.Where, x) {
+			return ""
+		}
+		if mentionsPlace(sig.Ensures, x) {
+			return ""
+		}
+		body = substFree(body, x, App(Name(SRefName), Str(slots[k])))
+		k++
+	}
+	made[key] = v
+	p.Sigs[v] = &vs
+	p.Order = append(p.Order, v)
+	p.Defs[v] = Fn(params, slotCalls(p, body, cellParams, made))
+	return v
+}
+
+// mentionsPlace says a formula names x or a component of it.
+func mentionsPlace(t *Term, x string) bool {
+	if t == nil {
+		return false
+	}
+	if t.Kind == KName && (t.Name == x || strings.HasPrefix(t.Name, x+".")) {
+		return true
+	}
+	for _, k := range t.Kids {
+		if mentionsPlace(k, x) {
+			return true
+		}
+	}
+	return false
+}
+
+// PlantSlotInlined specializes no definition to the slot it is lent, as before: each is inlined at every call
+// (TestAWindowKeepsATable).
+var PlantSlotInlined bool
+
 // intoTail is a write-back's body, ((fn (#_) … #cr) (set x #v)), with the result taken
 // apart by k at its end.
 func intoTail(t, k *Term) *Term {
@@ -624,9 +730,12 @@ func slotScopes(p *Program, q string, t *Term, cellParams map[string][]int, n *i
 			*n++
 			name := fmt.Sprintf("%s~slot%d", strings.NewReplacer("/", "_", ".", "_", "-", "_").Replace(q), *n)
 			if ctype != "" {
-				if name, err = p.hostSlotName(name, ctype, x, t.Kids[1]); err != nil {
-					return nil, err
-				}
+				name, err = p.hostSlotName(name, ctype, x, t.Kids[1])
+			} else {
+				name, err = p.slotName(name, set, x, t.Kids[1])
+			}
+			if err != nil {
+				return nil, err
 			}
 			p.Slots[name] = set
 			body = fieldLambdas(body, x, func(l *Term) *Term { return App(Name(CbFnName), l) })
@@ -647,6 +756,9 @@ func slotScopes(p *Program, q string, t *Term, cellParams map[string][]int, n *i
 			}
 			if PlantSlotUnshared {
 				b = App(Fn([]string{"#_"}, b), App(Name(SSetName), Str(outer), App(Name(SGetName), Str(name))))
+			}
+			if IsTableSlot(name) {
+				init = allocFields(init)
 			}
 			set0 := App(Fn([]string{"#_"}, b), App(Name(SSetName), Str(name), init))
 			if ctype != "" {
@@ -923,15 +1035,14 @@ func (e *Env) slotStep(op *Term, args []*Term) (*Term, bool, error) {
 			if !ok {
 				return nil, true, fmt.Errorf("slot %s has no set", args[0].Str)
 			}
-			if IsHostSlot(args[0].Str) {
+			if IsRecord(ty) {
 				path := ""
 				if len(args) == 2 {
 					path = args[1].Str
 				}
 				return hostSlotRead(args[0].Str, ty, path), true, nil
 			}
-			k := 0
-			return slotRead(args[0].Str, ty, &k), true, nil
+			return hostLeafRead(args[0].Str, 0, ty), true, nil
 		}
 	case SSetName:
 		if len(args) == 2 && args[0].Kind == KStr {
@@ -940,27 +1051,11 @@ func (e *Env) slotStep(op *Term, args []*Term) (*Term, bool, error) {
 			if !ok {
 				return nil, true, fmt.Errorf("slot %s has no set", n)
 			}
-			if IsHostSlot(n) {
+			if IsRecord(ty) {
 				return hostSlotWrite(n, ty, args[1]), true, nil
 			}
-			// let t = v in each leaf stored, in canonical order, claimed in its set
-			var stores []*Term
-			if !IsRecord(ty) {
-				stores = append(stores, App(Name(SlotLeafName(n, 0, "set")), slotClaim(n, ty, Name("#sv"))))
-			} else {
-				for k, lf := range recordLeaves("", ty, nil) {
-					g := Name("#sv")
-					for _, l := range lf.path {
-						g = App(Name(GetName), Str(l), g)
-					}
-					stores = append(stores, App(Name(SlotLeafName(n, k, "set")), slotClaim(n+"#"+strings.Join(lf.path, "."), lf.ty, g)))
-				}
-			}
-			body := tupleOf(nil) // the unit, a write's value
-			for i := len(stores) - 1; i >= 0; i-- {
-				body = App(Fn([]string{"#_"}, body), stores[i])
-			}
-			return App(Fn([]string{"#sv"}, body), args[1]), true, nil
+			// let t = v in its store, claimed in its set
+			return App(Fn([]string{"#sv"}, App(Fn([]string{"#_"}, tupleOf(nil)), hostLeafWrite(n, 0, leaf{ty: ty}, Name("#sv")))), args[1]), true, nil
 		}
 	}
 	return nil, false, nil
@@ -975,31 +1070,39 @@ func isSRef(t *Term) bool {
 	return t.Kind == KApp && len(t.Kids) == 2 && t.Kids[0].Kind == KName && t.Kids[0].Name == SRefName && t.Kids[1].Kind == KStr
 }
 
-// slotRead is slot n's value: its leaves' loads, the record of them where its
-// set is a record.
-func slotRead(n, ty string, k *int) *Term {
-	if !IsRecord(ty) {
-		r := App(Name(SlotLeafName(n, *k, "get")))
-		*k++
-		return r
-	}
-	labels, types := RecordFields(ty)
-	kids := []*Term{Name(RecName), Str(strings.Join(labels, " "))}
-	for _, ct := range types {
-		kids = append(kids, slotRead(n, ct, k))
-	}
-	return &Term{Kind: KApp, Kids: kids}
-}
-
 // cellClaim is cell s's last value claimed in its set, where a definition lent it hands it
 // back: a range's mark, and of a set that is no range what a call owes of an argument
 // (ADR 0154, 0170), its sort the type checker's and a table's elements the formula's.
 func cellClaim(f string, i int, s, set string) *Term {
+	if IsRecord(set) && !PlantRecordClaimedWhole {
+		// a claim on a product is one on each component
+		var of func(set string, v *Term, name string) *Term
+		of = func(set string, v *Term, name string) *Term {
+			if !IsRecord(set) {
+				return cellLeafClaim(f, i, name, set, v)
+			}
+			labels, types := RecordFields(set)
+			kids := []*Term{Name(RecName), Str(strings.Join(labels, " "))}
+			for j, l := range labels {
+				kids = append(kids, of(types[j], App(Name(GetName), Str(l), v), name+"."+l))
+			}
+			return &Term{Kind: KApp, Kids: kids}
+		}
+		return of(set, Name(s), s)
+	}
+	return cellLeafClaim(f, i, s, set, Name(s))
+}
+
+// PlantRecordClaimedWhole claims a lent record whole, as before: a tuple no range bounds, so a
+// definition that writes a component with a value it computes is refused (TestAComponentsWriteIsItsOwn).
+var PlantRecordClaimedWhole bool
+
+func cellLeafClaim(f string, i int, s, set string, v *Term) *Term {
 	if _, _, isRange := IntRangeBig(set); isRange || set == "int" || IsRecord(set) || PlantCellClaimIsARange {
-		return &Term{Kind: KApp, Kids: []*Term{Name(RequireName), Str(ClaimDef), Str(s), Str(set), Name(s)}}
+		return &Term{Kind: KApp, Kids: []*Term{Name(RequireName), Str(ClaimDef), Str(s), Str(set), v}}
 	}
 	claim := App(Name(SortClaimName), Str(set), Name("#cc"), Str(fmt.Sprint(i+1)))
-	return App(Fn([]string{"#cc"}, App(Name(RequireWhereName), Str(f), claim, Name("#cc"))), Name(s))
+	return App(Fn([]string{"#cc"}, App(Name(RequireWhereName), Str(f), claim, Name("#cc"))), v)
 }
 
 // PlantCellClaimIsARange marks every lent cell's value as a range's, as before: a String's,

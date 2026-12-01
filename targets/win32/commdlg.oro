@@ -9,6 +9,7 @@ module windows/commdlg {
     use windows/minwindef
     use windows/windef
     use windows/winnt
+    use windows/wingdi
 
     // typedef struct tagPDA { DWORD lStructSize; HWND hwndOwner; HGLOBAL
     // hDevMode; HGLOBAL hDevNames; HDC hDC; DWORD Flags; WORD nFromPage; WORD
@@ -34,6 +35,32 @@ module windows/commdlg {
     // BOOL PrintDlgA(_Inout_ LPPRINTDLGA pPD): with PD_RETURNDEFAULT (0x400)
     // the default printer's, and no dialog shown.
     fn PrintDlgA(pd ∈ PRINTDLGA inout) (r ∈ minwindef.BOOL) { host expr call PrintDlgA stdcall lib "comdlg32" }
+    // typedef struct tagPSDA { DWORD lStructSize; HWND hwndOwner; HGLOBAL hDevMode; HGLOBAL hDevNames; DWORD Flags; POINT ptPaperSize; RECT
+    // rtMinMargin; RECT rtMargin; HINSTANCE hInstance; LPARAM lCustData; LPPAGESETUPHOOK lpfnPageSetupHook; LPPAGEPAINTHOOK
+    // lpfnPagePaintHook; LPCSTR lpPageSetupTemplateName; HGLOBAL hPageSetupTemplate; } PAGESETUPDLGA: no hook and no template, each 0.
+    set PAGESETUPDLGA = record {
+        hwndOwner ∈ Option(windef.HWND), hDevMode ∈ Option(minwindef.HGLOBAL), hDevNames ∈ Option(minwindef.HGLOBAL),
+        Flags ∈ minwindef.DWORD, ptPaperSize ∈ windef.POINT, rtMinMargin ∈ windef.RECT, rtMargin ∈ windef.RECT
+    }
+    repr PAGESETUPDLGA c(lStructSize ∈ minwindef.DWORD = size, hwndOwner, hDevMode, hDevNames, Flags, ptPaperSize, rtMinMargin, rtMargin,
+        hInstance ∈ ptr = 0, lCustData ∈ minwindef.LPARAM = 0, lpfnPageSetupHook ∈ ptr = 0, lpfnPagePaintHook ∈ ptr = 0,
+        lpPageSetupTemplateName ∈ ptr = 0, hPageSetupTemplate ∈ ptr = 0) pack(ILP32 : 1)
+    // BOOL PageSetupDlgA(_Inout_ LPPAGESETUPDLGA): with PSD_RETURNDEFAULT (0x400) the default printer's page, and no dialog shown
+    fn PageSetupDlgA(ps ∈ PAGESETUPDLGA inout) (r ∈ minwindef.BOOL) { host expr call PageSetupDlgA stdcall lib "comdlg32" }
+    // typedef struct tagCHOOSEFONTA { DWORD lStructSize; HWND hwndOwner; HDC hDC; LPLOGFONTA lpLogFont; INT iPointSize; DWORD Flags;
+    // COLORREF rgbColors; LPARAM lCustData; LPCFHOOKPROC lpfnHook; LPCSTR lpTemplateName; HINSTANCE hInstance; LPSTR lpszStyle; WORD
+    // nFontType; WORD ___MISSING_ALIGNMENT__; INT nSizeMin; INT nSizeMax; } CHOOSEFONTA: the font a record by its address (ADR 0136
+    // item 2), no printer, hook, template or style, each 0.
+    set CHOOSEFONTA = record {
+        hwndOwner ∈ Option(windef.HWND), lpLogFont ∈ wingdi.LOGFONTA, iPointSize ∈ minwindef.INT, Flags ∈ minwindef.DWORD,
+        rgbColors ∈ minwindef.DWORD, nFontType ∈ minwindef.WORD
+    }
+    repr CHOOSEFONTA c(lStructSize ∈ minwindef.DWORD = size, hwndOwner, hDC ∈ ptr = 0, &lpLogFont, iPointSize, Flags, rgbColors,
+        lCustData ∈ minwindef.LPARAM = 0, lpfnHook ∈ ptr = 0, lpTemplateName ∈ ptr = 0, hInstance ∈ ptr = 0,
+        lpszStyle ∈ ptr = 0, nFontType, ___MISSING_ALIGNMENT__ ∈ minwindef.WORD = 0, nSizeMin ∈ minwindef.INT = 0,
+        nSizeMax ∈ minwindef.INT = 0) pack(ILP32 : 1)
+    // BOOL ChooseFontA(_Inout_ LPCHOOSEFONTA lpcf): the font dialog, the record written where the user chose one
+    fn ChooseFontA(cf ∈ CHOOSEFONTA inout) (r ∈ minwindef.BOOL) { host expr call ChooseFontA stdcall lib "comdlg32" }
     // typedef struct tagOFNA { DWORD lStructSize; HWND hwndOwner; HINSTANCE
     // hInstance; LPCSTR lpstrFilter; LPSTR lpstrCustomFilter; DWORD
     // nMaxCustFilter; DWORD nFilterIndex; LPSTR lpstrFile; DWORD nMaxFile;

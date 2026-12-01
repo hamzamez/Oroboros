@@ -229,7 +229,24 @@ func ClaimsGap(v0 int, v1 int) int {
 `a <= b` is the statement `b - a >= 0`, a bound on a *difference*, and the compiler keeps it
 beside the intervals: `b - a` meets it and is 0..100. A table of such bounds, one per pair of
 names, is what the literature calls a **zone** (Antoine Miné, 2001), and the compiler keeps
-only the entries a program wrote. A branch's condition is the other kind, inside its branch:
+only the entries a program wrote. The two names may be one record's fields, which a header reads
+as a body does:
+
+<!-- file docs/book/code/claims/rec-gap.oro -->
+```go
+export fn gap(p ∈ record { lo ∈ 0..100, hi ∈ 0..100 }) (0..100) where p.lo <= p.hi { p.hi - p.lo }
+```
+
+<!-- gen go docs/book/code/claims/rec-gap.oro -->
+```go
+func ClaimsGap(v0 int, v1 int) int {
+    v31 := (v0 - v1)
+    return v31
+}
+```
+
+Go's function takes the fields in their alphabetical order, `hi` and then `lo`, so `v0 - v1` is
+`p.hi - p.lo`. A branch's condition is the other kind, inside its branch:
 
 <!-- file docs/book/code/claims/guard-gap.oro -->
 ```go

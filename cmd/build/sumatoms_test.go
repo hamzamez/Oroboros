@@ -120,8 +120,9 @@ export fn main() {
 			t.Errorf("%s: %q, %v; want same different", target, got, err)
 		}
 	}
-	core.PlantClaimEqualityStuck = true
-	defer func() { core.PlantClaimEqualityStuck = false }()
+	// and not read again at the end (putorder-2026-12-01)
+	core.PlantClaimEqualityStuck, core.PlantHoistedUnread = true, true
+	defer func() { core.PlantClaimEqualityStuck, core.PlantHoistedUnread = false, false }()
 	if _, err := buildAndRunNoExec(t, src, "go"); err == nil || !strings.Contains(err.Error(), "Δ_S is a relation on one sort") {
 		t.Errorf("with the rule left waiting: %v; want the refusal", err)
 	}

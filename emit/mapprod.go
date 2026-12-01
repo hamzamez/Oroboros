@@ -152,8 +152,13 @@ func (f *mapFlattener) arityOf(t *core.Term) int {
 		body, raw, _ := openFresh(t.Kids[2], map[string]bool{}, mangle)
 		return f.inserted(body, raw[0])
 	}
-	return literalArity(f.tgt, t)
+	if k := literalArity(f.tgt, t); k > 0 {
+		return k
+	}
+	return f.handing(func(n string) int { return f.arity[n] }).of(t, 1, nil)[0]
 }
+
+func (f *mapFlattener) handing(at func(string) int) handing { return handing{f.tgt, f.mapRoot, at} }
 
 // literalArity is a map literal's value arity, when every row's value is a
 // tuple of one arity n ≥ 2; 0 otherwise.
@@ -180,10 +185,27 @@ func literalArity(tgt *Target, t *core.Term) int {
 // arities into one map are no product, and answer 0.
 func (f *mapFlattener) inserted(body *core.Term, name string) int {
 	alias := map[string]bool{name: true}
+	versions := f.handing(func(n string) int {
+		if alias[n] {
+			return 1
+		}
+		return 0
+	})
 	found := 0
 	var walk func(*core.Term)
 	walk = func(t *core.Term) {
 		if t == nil || found < 0 {
+			return
+		}
+		if t.Kind == core.KApp && len(t.Kids) == 2 && t.Kids[1].Kind == core.KFn && t.Kids[0].Kind == core.KApp {
+			b, raw, _ := openFresh(t.Kids[1], map[string]bool{}, mangle)
+			for i, k := range versions.of(t.Kids[0], len(raw), nil) {
+				if k > 0 {
+					alias[raw[i]] = true
+				}
+			}
+			walk(t.Kids[0])
+			walk(b)
 			return
 		}
 		if isPrimKind(f.tgt, t, "iterate") && len(t.Kids) >= 2 && t.Kids[1].Kind == core.KFn {
@@ -200,7 +222,7 @@ func (f *mapFlattener) inserted(body *core.Term, name string) int {
 		if t.Kind == core.KApp && len(t.Kids) == 3 && t.Kids[0].Kind == core.KName && t.Kids[0].Name == "let" &&
 			t.Kids[2].Kind == core.KFn && len(t.Kids[2].Params) == 1 {
 			b, raw, _ := openFresh(t.Kids[2], map[string]bool{}, mangle)
-			if alias[f.mapRoot(t.Kids[1])] {
+			if alias[f.mapRoot(t.Kids[1])] || versions.of(t.Kids[1], 1, nil)[0] > 0 {
 				alias[raw[0]] = true
 			}
 			walk(t.Kids[1])
@@ -347,6 +369,26 @@ func (f *mapFlattener) walk(t *core.Term) (*core.Term, error) {
 				return nil, err
 			}
 			return core.App(t.Kids[0], c, lam), nil
+		}
+	}
+	// A PRODUCT OF SEVERAL VALUES TAKEN APART, one of them a version of the map.
+	if t.Kind == core.KApp && len(t.Kids) == 2 && t.Kids[1].Kind == core.KFn && t.Kids[0].Kind == core.KApp {
+		ks := map[int]int{}
+		for i, k := range f.handing(func(n string) int { return f.arity[n] }).of(t.Kids[0], len(t.Kids[1].Params), nil) {
+			if k > 0 {
+				ks[i] = k
+			}
+		}
+		if len(ks) > 0 {
+			e, err := f.walk(t.Kids[0])
+			if err != nil {
+				return nil, err
+			}
+			lam, err := f.bindWalk(t.Kids[1], ks)
+			if err != nil {
+				return nil, err
+			}
+			return core.App(e, lam), nil
 		}
 	}
 	// A LOOP'S VARIABLE AND A LET'S BINDER CARRY A MAP'S ARITY with them.

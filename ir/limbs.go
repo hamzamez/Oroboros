@@ -624,6 +624,10 @@ var PlantLimbsBeyondWidth bool
 // only by a program that calls it there.
 func CheckClaim(tg *emit.Target, all []*core.Sig) func(string, *core.Sig, *core.Term) error {
 	return func(name string, sig *core.Sig, nf *core.Term) error {
+		// a rule at a host's argument is its extension (ADR 0176), as the program's is
+		if !PlantClaimRuleLeft {
+			nf = emit.MaterializeHostArgs(tg, nf)
+		}
 		// THE RESULT'S CLAIM, decided at the definition (ADR 0072): the
 		// header is f ∈ Π(x ∈ P). R, so the obligation is ∀x ∈ P. ⟦B⟧(x) ∈ R,
 		// the export's postcondition (postconditions.md §2), whether or not
@@ -661,6 +665,13 @@ func CheckClaim(tg *emit.Target, all []*core.Sig) func(string, *core.Sig, *core.
 				}
 			}
 			sig = tablesOfZ(&c)
+		}
+		// what is lowered is the flattened term, as the pipeline's is: a buffer of
+		// products beside an integer held above the word was refused as no value
+		if nfl, s, k, err := emit.FlattenProducts(tg, sig, nf); err != nil {
+			return err
+		} else if k > 0 && !PlantClaimUnflattened {
+			nf, sig = nfl, s
 		}
 		lsig, _ := lentSig(sig)
 		f, err := Lower(tg, name, lsig, nf, Options{Decided: true})
@@ -1192,3 +1203,11 @@ func unclaimedApplied(sig *core.Sig, t *core.Term) (string, bool) {
 	walk(t.Kids[0], 0)
 	return found, found != ""
 }
+
+// PlantClaimUnflattened lowers a definition for its claim with its tables of products as they are, as before: one that prints a number
+// and fills a buffer of tuples is refused (TestABufferOfProductsWrittenInAnArm).
+var PlantClaimUnflattened bool
+
+// PlantClaimRuleLeft decides a definition's claim, and keeps one, with a rule at a host's argument as it is, as before: one that gives a
+// host a rule is refused, and inlined (TestAWindowKeepsATable).
+var PlantClaimRuleLeft bool

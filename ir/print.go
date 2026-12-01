@@ -115,7 +115,7 @@ func funcLines(f *Func) []string {
 	for i, r := range f.Results {
 		results[i] = TypeText(r)
 	}
-	head := fmt.Sprintf("(func %s (params%s) (results%s)", f.Name, lead(params), lead(results))
+	head := fmt.Sprintf("(func %s (params%s) (results%s)", primText(f.Name), lead(params), lead(results))
 	if f.Callback != "" {
 		head += fmt.Sprintf(" (callback %q)", f.Callback)
 	}
@@ -287,7 +287,7 @@ func (pr *printer) store(s *Stmt) string {
 // raw call behind a fallible declaration (`#raw:go/os:Open`) and a niche's test,
 // precisely so that a program cannot reach them (emit/retract.go).
 func primText(n string) string {
-	if strings.ContainsRune(n, '#') || core.IsHostSlot(n) {
+	if strings.ContainsRune(n, '#') || core.IsHostSlot(n) || core.IsTableSlot(n) {
 		return quote(n)
 	}
 	return n

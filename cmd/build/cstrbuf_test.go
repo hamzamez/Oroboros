@@ -241,7 +241,7 @@ func besideTRP(t *testing.T, src, target string) (string, error) {
 func besideTRPWith(t *testing.T, src, target, from, to string) (string, error) {
 	t.Helper()
 	dir := t.TempDir()
-	for _, m := range []string{"dialogs.oro", "file.oro", "find.oro", "title.oro"} {
+	for _, m := range []string{"dialogs.oro", "file.oro", "find.oro", "title.oro", "document.oro", "status.oro", "font.oro", "printing.oro", "menus.oro", "goto.oro", "window.oro"} {
 		mod, err := os.ReadFile(filepath.Join("..", "..", "examples", "trp", m))
 		if err != nil {
 			t.Fatal(err)

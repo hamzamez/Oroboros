@@ -1,0 +1,52 @@
+// TINYRETROPAD'S FONT in J (TinyRetroPad 42f4c6c, trpad.asm 745–827), the seventh of its modules (plan item 3): ChooseFontDlg.
+//
+// THE ALGEBRA. The dialog answers a font two ways, a LOGFONTA and a size in tenths of a point, and the control wants one record of its own.
+// format_of : LOGFONTA × points → CHARFORMATA is the map between them, pure, so it is said once and tested without a dialog: the weight and
+// the slant become two effects, the size is twentieths of a point, and the face's name is the same table.
+//
+// Where it differs from TinyRetroPad: the A functions, whose names are bytes, where its are the W ones; a size no font has leaves the text
+// as it is; and the effects the mask does not name are 0.
+use windows/commdlg
+use windows/richedit
+use windows/wingdi
+use windows/windef
+
+// CF_SCREENFONTS | CF_EFFECTS (commdlg.h)
+screen_effects = 257
+
+// CFM_FACE | CFM_SIZE | CFM_BOLD | CFM_ITALIC, CFE_BOLD, CFE_ITALIC and SCF_ALL (richedit.h)
+face_size_bold_italic = 2684354563
+bold = 1
+italic = 2
+all_text = 4
+
+// FW_BOLD (wingdi.h)
+bold_weight = 700
+
+pub fn format_of(lf ∈ wingdi.LOGFONTA, points ∈ 0..2^30-1) where len(lf.lfFaceName) == 32 {
+    heavy = if lf.lfWeight >= bold_weight { bold } else { 0 }
+    slant = if lf.lfItalic != 0 { italic } else { 0 }
+    record { dwMask : face_size_bold_italic, dwEffects : heavy + slant, yHeight : points * 2, yOffset : 0, crTextColor : 0,
+        bCharSet : 0, bPitchAndFamily : 0, szFaceName : lf.lfFaceName }
+}
+
+// the whole text in a font
+pub fn set_font(edit ∈ windef.HWND, lf ∈ wingdi.LOGFONTA, points ∈ Int) (Bool) where len(lf.lfFaceName) == 32 {
+    if points < 0 || points > 2^30 - 1 { false } else {
+        richedit.SetCharFormat(edit, all_text, format_of(lf, points)) != 0
+    }
+}
+
+// a LOGFONTA of nothing, what the dialog begins at
+fn no_font() {
+    record { lfHeight : 0, lfWidth : 0, lfEscapement : 0, lfOrientation : 0, lfWeight : 0, lfItalic : 0, lfUnderline : 0, lfStrikeOut : 0,
+        lfCharSet : 0, lfOutPrecision : 0, lfClipPrecision : 0, lfQuality : 0, lfPitchAndFamily : 0,
+        lfFaceName : alloc(array { 0 : _ ∈ 0..31 }) }
+}
+
+// ChooseFontDlg: the font the user chose, given to the whole text; false where none was.
+pub fn choose_font(owner ∈ windef.HWND, edit ∈ windef.HWND) (Bool) {
+    var cf := record { hwndOwner : 'some(owner), lpLogFont : no_font(), iPointSize : 0, Flags : screen_effects, rgbColors : 0, nFontType : 0 }
+    r = commdlg.ChooseFontA(cf)
+    if r != 0 { set_font(edit, cf.lpLogFont, cf.iPointSize) } else { false }
+}

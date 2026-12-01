@@ -970,20 +970,20 @@
    gen: examples/native/filter-go.oro: in positive: go.`f>` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/native/find-win.oro go refused
-   gen: examples/native/find-win.oro: a callback's state is a record of integers, booleans and pointers (ADR 0133), and its leaf `main~slot1` is `windows/minwindef`.UINT
+   gen: examples/native/find-win.oro: a callback's state is a record of integers, booleans, pointers, handles, an Option of these two, and tables of integers of one length (ADR 0133, 0199), and its leaf `main~slot1` is `windows/minwindef`.UINT
 == examples/native/find-win.oro browser refused
    gen: examples/native/find-win.oro: a kept function's state is a record of integers of the word, booleans and strings (ADR 0193), and its leaf `main~slot1` is `windows/minwindef`.UINT
 == examples/native/find-win.oro java refused
-   gen: examples/native/find-win.oro: a callback's state is a record of integers, booleans and pointers (ADR 0133), and its leaf `main~slot1` is `windows/minwindef`.UINT
-== examples/native/find-win.oro windows emitted c91cfd3e22a393181a2e5d55410fb29c23bc24575cfcddf7751f92009974efcc
-   note: step is inlined: the projection find reads a term whose record labels are not known where it is a value (ADR 0128, data.md §4.7): #deref-p(s)
+   gen: examples/native/find-win.oro: a callback's state is a record of integers, booleans, pointers, handles, an Option of these two, and tables of integers of one length (ADR 0133, 0199), and its leaf `main~slot1` is `windows/minwindef`.UINT
+== examples/native/find-win.oro windows emitted 5851ae2d4250d42e8f3983917a9c66b5f8243d8dddb324d07de4dcc18b9b7d93
    note: gen-main: 5 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
-   note: 3 definition(s) kept as functions, 1 inlined by their contracts
+   note: 4 definition(s) kept as functions, 0 inlined by their contracts
    note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: win/print.print-str (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: win/print.print-int (kept): 9 of 9 integer operations bounded; 5 of 5 loop(s) proven terminating
-   note: cb8d313903~cb (kept): 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: step~at1 (kept): 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: cb92b7bcae~cb (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/native/generic-go.oro go emitted cdea61621ab8f572a2c099041a9a170c6b830d5d588ed2a87c58fba0cddb0c90
    note: gen-sum-of: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-word-tally: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -1238,14 +1238,15 @@
 == examples/native/wndproc-win.oro java refused
    gen: examples/native/wndproc-win.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
-== examples/native/wndproc-win.oro windows emitted 77fcbb0a5250380fe6d230a05cb075a9cff02748bf54a49dffbb30b2b49e3d5c
+== examples/native/wndproc-win.oro windows emitted 80062311ab427aed018ee6a820495d45f2ad25d0e9aa231a8739b62dfea28951
    note: gen-main: 7 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
-   note: 3 definition(s) kept as functions, 0 inlined by their contracts
+   note: 4 definition(s) kept as functions, 0 inlined by their contracts
    note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: win/print.print-str (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: win/print.print-int (kept): 9 of 9 integer operations bounded; 5 of 5 loop(s) proven terminating
-   note: cb3860894d~cb (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: step~at1 (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: cb92b7bcae~cb (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/native/wordcount-go.oro go emitted d85ac7920528ce0d4cfba4e86d04fc49b5d8cb9aa2a556ca00a594d48c9bc3c9
    note: gen-tally: 1 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-tally-inc: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -1604,6 +1605,16 @@
    gen: examples/trp/dialogs.oro: in open_with: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
 == examples/trp/dialogs.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
+== examples/trp/document.oro go refused
+   gen: examples/trp/document.oro: in dialogs.open_with: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
+== examples/trp/document.oro browser refused
+   gen: examples/trp/document.oro: in dialogs.open_with: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
+== examples/trp/document.oro java refused
+   gen: examples/trp/document.oro: in dialogs.open_with: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
+== examples/trp/document.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == examples/trp/file.oro go refused
    gen: examples/trp/file.oro: in load_file: `windows/fileapi`.CreateFileA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
@@ -1624,6 +1635,56 @@
    gen: examples/trp/find.oro: in find_next: `windows/richedit`.ExGetSel is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
 == examples/trp/find.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
+== examples/trp/font.oro go refused
+   gen: examples/trp/font.oro: in choose_font: `windows/commdlg`.ChooseFontA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
+== examples/trp/font.oro browser refused
+   gen: examples/trp/font.oro: in choose_font: `windows/commdlg`.ChooseFontA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
+== examples/trp/font.oro java refused
+   gen: examples/trp/font.oro: in choose_font: `windows/commdlg`.ChooseFontA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
+== examples/trp/font.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
+== examples/trp/goto.oro go refused
+   gen: examples/trp/goto.oro: in answer: `windows/winuser`.GetDlgItemInt is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
+== examples/trp/goto.oro browser refused
+   gen: examples/trp/goto.oro: in answer: `windows/winuser`.GetDlgItemInt is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
+== examples/trp/goto.oro java refused
+   gen: examples/trp/goto.oro: in answer: `windows/winuser`.GetDlgItemInt is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
+== examples/trp/goto.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
+== examples/trp/menus.oro go refused
+   gen: examples/trp/menus.oro: in create: `windows/winuser`.SetMenu is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
+== examples/trp/menus.oro browser refused
+   gen: examples/trp/menus.oro: in create: `windows/winuser`.SetMenu is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
+== examples/trp/menus.oro java refused
+   gen: examples/trp/menus.oro: in create: `windows/winuser`.SetMenu is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
+== examples/trp/menus.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
+== examples/trp/printing.oro go refused
+   gen: examples/trp/printing.oro: in page: `windows/wingdi`.GetDeviceCaps is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/wingdi` matched no file on the search path and this target provides no module windows/wingdi either, so every name from it is unbound. Check the path.
+== examples/trp/printing.oro browser refused
+   gen: examples/trp/printing.oro: in page: `windows/wingdi`.GetDeviceCaps is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/wingdi` matched no file on the search path and this target provides no module windows/wingdi either, so every name from it is unbound. Check the path.
+== examples/trp/printing.oro java refused
+   gen: examples/trp/printing.oro: in page: `windows/wingdi`.GetDeviceCaps is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/wingdi` matched no file on the search path and this target provides no module windows/wingdi either, so every name from it is unbound. Check the path.
+== examples/trp/printing.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
+== examples/trp/status.oro go refused
+   gen: examples/trp/status.oro: in caret: `windows/richedit`.ExGetSel is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
+== examples/trp/status.oro browser refused
+   gen: examples/trp/status.oro: in caret: `windows/richedit`.ExGetSel is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
+== examples/trp/status.oro java refused
+   gen: examples/trp/status.oro: in caret: `windows/richedit`.ExGetSel is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
+== examples/trp/status.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == examples/trp/title.oro go refused
    gen: examples/trp/title.oro: in apply_title: `windows/winuser`.SetWindowTextA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
@@ -1634,6 +1695,68 @@
    gen: examples/trp/title.oro: in apply_title: `windows/winuser`.SetWindowTextA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/trp/title.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
+== examples/trp/trp.oro go refused
+   gen: examples/trp/trp.oro: a callback's state is a record of integers, booleans, pointers, handles, an Option of these two, and tables of integers of one length (ADR 0133, 0199), and its leaf `main~slot1=5:128` is Option(`windows/windef`.HWND)
+== examples/trp/trp.oro browser refused
+   gen: examples/trp/trp.oro: a kept function's state is a record of integers of the word, booleans and strings (ADR 0193), and its leaf `main~slot1=5:128` is Option(`windows/windef`.HWND)
+== examples/trp/trp.oro java refused
+   gen: examples/trp/trp.oro: a callback's state is a record of integers, booleans, pointers, handles, an Option of these two, and tables of integers of one length (ADR 0133, 0199), and its leaf `main~slot1=5:128` is Option(`windows/windef`.HWND)
+== examples/trp/trp.oro windows emitted f5c43b77ff4b0e9d7a73bf3114b590ee8c59b3226a7270c87dcd44d5342dcae4
+   note: dialogs.ofn is inlined: dialogs.ofn: lowering: fn(#k1) { #k1("All Files", "*.*") } is 2 values where one is wanted: a tuple, or a variant, which is its tag and its slots (ADR 0042), has no representation in this position (a table of tuples is flattened only where the program builds it, products.md; a variant is one value only where case-of-case eliminates it)
+   note: dialogs.save-with is inlined: dialogs.save-with: lowering: a λ in value position is a closure (callbacks.md): fn(#s1, #s2) { if #s1 == 0 { #s2 } else { #null:windows/windef:HWND() } }
+   note: document.answered is inlined: W13: a program function returns its parameter %2, which its caller still owns
+   note: menus.fill is inlined: menus.fill: `windows/winuser`.AppendMenuA requires nulfree(text), which is outside the decided fragment and does not follow
+   note: dialogs.open-with is inlined: dialogs.open-with: lowering: a λ in value position is a closure (callbacks.md): fn(#s1, #s2) { if #s1 == 0 { #s2 } else { #null:windows/windef:HWND() } }
+   note: gen-main: 1 operation(s) or conversion(s) in the unsigned word
+   note: gen-main: 0 of 0 integer operations bounded; 0 of 1 loop(s) proven terminating
+   note: 36 definition(s) kept as functions, 5 inlined by their contracts
+   note: title.last-segment (kept): 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: title.title (kept): 10 of 10 integer operations bounded; 4 of 4 loop(s) proven terminating
+   note: title.apply-title (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: window.named~at2 (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: document.save-file (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: find.ended (kept): 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: document.no-file (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: window.path-of (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: status.caret (kept): 3 of 3 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: printing.page-from (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: find.wide (kept): 3 of 3 integer operations bounded; 2 of 2 loop(s) proven terminating
+   note: window.save-as~at8 (kept): 5 of 5 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: file.load-file (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: status.update-status (kept): 0 of 0 integer operations bounded; 4 of 4 loop(s) proven terminating
+   note: printing.pages (kept): 8 of 8 integer operations bounded; 2 of 2 loop(s) proven terminating
+   note: goto.go-to (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: goto.answer (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: find.find-next (kept): 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: menus.create (kept): 5 of 5 integer operations bounded; 5 of 5 loop(s) proven terminating
+   note: window.relayout (kept): 4 of 4 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: window.page-setup (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: window.left~at11 (kept): 5 of 5 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: window.caret-shown~at4 (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: printing.print-doc (kept): 25 of 25 integer operations bounded; 3 of 3 loop(s) proven terminating
+   note: font.choose-font (kept): 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: document.insert-time-date (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: find.replace-all (kept): 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: window.size~at12 (kept): 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: window.create~at5 (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: window.command~at10 (kept): 9 of 9 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: find.on-message~at6 (kept): 3 of 3 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: document.after-program (kept): 3 of 3 integer operations bounded; 2 of 2 loop(s) proven terminating
+   note: window.step~at3 (kept): 6 of 6 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: window.command-line (kept): 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: window.accelerator (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: document.startup-file (kept): 6 of 6 integer operations bounded; 2 of 2 loop(s) proven terminating
+   note: cb6ffcb01c~cb (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+== examples/trp/window.oro go refused
+   gen: examples/trp/window.oro: in command: `windows/winuser`.SendMessageA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
+== examples/trp/window.oro browser refused
+   gen: examples/trp/window.oro: in command: `windows/winuser`.SendMessageA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
+== examples/trp/window.oro java refused
+   gen: examples/trp/window.oro: in command: `windows/winuser`.SendMessageA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
+== examples/trp/window.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == examples/u128/factorials.oro go emitted 629dc6aed562f52e82c3919493f9fa9030756e015f69f7fe0782273ac72f45e8
    note: gen-main: 21 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 5 of 5 integer operations bounded; 2 of 3 loop(s) proven terminating
@@ -1863,6 +1986,10 @@
    note: bytes.width-of (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: fill (kept): 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: copies (kept): 11 of 11 integer operations bounded; 3 of 3 loop(s) proven terminating
+== gauntlet/differential/cases/component-write.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
+== gauntlet/differential/cases/component-write.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
+== gauntlet/differential/cases/component-write.oro java emitted 69ea8e847477eeeb3e3783a63bc4647e71e436a80864840c41c7b942a6a1981b
+== gauntlet/differential/cases/component-write.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == gauntlet/differential/cases/double-word.oro go emitted 0b89a718f15c05ee7650b135f3a6d2edb1a616f3a6b0ccb1ed2a2da014e691ae
    note: gen-cmp: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: gen-fits: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating

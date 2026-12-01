@@ -1,0 +1,7 @@
+use io
+
+export fn main() {
+    var p := record { x : 3, y : 8 }
+    p, p.x := record { x : 1, y : 2 }, 9
+    io.print_int(p.x)
+}

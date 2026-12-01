@@ -71,6 +71,9 @@ type Prim struct {
 	// holds (ADR 0101, ir.md §2.5): a library instance called, not inlined. Its
 	// arguments are borrowed and its result is a birth (the frame rule).
 	Program bool
+	// Unit says a program function's declared result is `()`: the IR's is 0, the unit's
+	// one value, and in the residual the call is the unit, as the definition was.
+	Unit bool
 	// Variadic is declared `variadic`: the host function takes a LIST as its
 	// last parameter, f : X × T* → B, the parameter a table and the template
 	// spreading it (`%s...`). A call's trailing arguments are the list, and
@@ -4500,6 +4503,9 @@ func (tg *Target) Env(p *core.Program) (*core.Env, error) {
 			continue
 		}
 		for k, lt := range core.SlotLeaves(ty) {
+			if x := core.OptionElem(lt); x == "ptr" || tg.HandleKind(x) {
+				lt = x // NULL its 'none (ADR 0164)
+			}
 			if err := tg.RegisterSlotLeaf(n, k, lt); err != nil {
 				return nil, err
 			}

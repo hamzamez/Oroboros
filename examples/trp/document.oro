@@ -1,0 +1,173 @@
+// TINYRETROPAD'S DOCUMENT in J (TinyRetroPad 42f4c6c, trpad.asm 449–560, 619–741, 1708–1790), the fifth of its modules (plan item 3):
+// ParseStartupFile, NewFile, SaveFile, MaybeSaveChanges, InsertTimeDate and ToggleWrap.
+//
+// THE ALGEBRA. A document is (path, dirty), path a buffer holding a C string, empty where it has none, and each command is an arrow of
+// Kleisli's category of 1 + _: it gives the next document, or 'none where the user or the disk says no, and the caller's document is then
+// what it was. TinyRetroPad's are procedures over the globals CmdFile and fDirty.
+//
+// Where it differs from TinyRetroPad: a save that fails, to open or to write whole, is 'none, where SaveFile answers nothing and
+// MaybeSaveChanges goes on to drop the text; and the file's first argument is read to the command line's end.
+use windows/fileapi
+use windows/handleapi
+use windows/winuser
+use windows/windef
+use windows/sysinfoapi
+use windows/datetimeapi
+use windows/richedit
+use llvm as x
+use dialogs
+use title
+
+// GENERIC_WRITE, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL (winnt.h, fileapi.h), WM_GETTEXTLENGTH (winuser.h)
+generic_write = 2^30
+create_always = 2
+attribute_normal = 128
+wm_gettextlength = 14
+
+quote = 34
+space = 32
+tab = 9
+
+// LOCALE_USER_DEFAULT and DATE_SHORTDATE (winnls.h)
+user_locale = 1024
+short_date = 1
+
+// MB_YESNOCANCEL | MB_ICONQUESTION
+yes_no_cancel = 35
+
+// SaveFile: the edit control's text into the file `path` names; true where all of it was written.
+pub fn save_file(edit ∈ windef.HWND, path ∈ Array(0..255)) (Bool) where ∃ i ∈ 0..len(path) - 1 : path[i] == 0 {
+    n = winuser.SendMessageA(edit, wm_gettextlength, 0, 0)
+    if n < 0 || n > 2^30 { false } else {
+        (text, r) = {
+            var b := array { 0 : _ ∈ 0..n }
+            r = winuser.GetWindowTextA(edit, b)
+            (b, r)
+        }
+        case fileapi.CreateFileA(path, generic_write, 0, x.null(), create_always, attribute_normal, 'none) {
+            'some(h) -> {
+                (put, ok) = fileapi.WriteFile(h, text[0:r])
+                ignore(handleapi.CloseHandle(h))
+                ok != 0 && put == r
+            }
+            'none -> false
+        }
+    }
+}
+
+// where the program's name ends on the command line: after its closing quote, or at the first space or tab
+fn after_program(line ∈ Array(0..255)) (r ∈ Int) ensure 0 <= r && r <= len(line) {
+    if len(line) > 0 && line[0] == quote {
+        loop i = 1 invariant 1 <= i && i <= len(line) {
+            i >= len(line) -> len(line)
+            line[i] == quote -> i + 1
+            line[i] == 0 -> len(line)
+            else -> again(i + 1)
+        }
+    } else {
+        loop i = 0 invariant 0 <= i && i <= len(line) {
+            i >= len(line) -> len(line)
+            line[i] == 0 || line[i] == space || line[i] == tab -> i
+            else -> again(i + 1)
+        }
+    }
+}
+
+fn skip_white(line ∈ Array(0..255), from ∈ Int) (r ∈ Int) where 0 <= from && from <= len(line) ensure from <= r && r <= len(line) {
+    loop i = from invariant from <= i && i <= len(line) {
+        i >= len(line) -> len(line)
+        line[i] == space || line[i] == tab -> again(i + 1)
+        else -> i
+    }
+}
+
+// the byte that ends an argument
+fn ends(c ∈ 0..255, quoted ∈ Bool) (Bool) { c == 0 || (if quoted { c == quote } else { c == space || c == tab }) }
+
+// ParseStartupFile: the command line's first argument, a C string of at most cap − 1 bytes, quoted or not; empty where there is none.
+pub fn startup_file(line ∈ Array(0..255)) (r ∈ Array(0..255)) ensure len(r) == dialogs.cap && (∃ i ∈ 0..len(r) - 1 : r[i] == 0) {
+    e = after_program(line)
+    s = skip_white(line, e)
+    quoted = s < len(line) && line[s] == quote
+    first = if quoted { s + 1 } else { s }
+    var b := array { 0 : _ ∈ 0..dialogs.cap - 1 }
+    loop k = 0 invariant 0 <= k && k <= dialogs.cap - 1 {
+        k >= dialogs.cap - 1 || first + k >= len(line) -> ()
+        ends(line[first + k], quoted) -> ()
+        else -> {
+            b[k] := line[first + k]
+            again(k + 1)
+        }
+    }
+    b[dialogs.cap - 1] := 0
+    b
+}
+
+// a document that has no file: an empty path
+pub fn no_file() (r ∈ Array(0..255)) ensure len(r) == dialogs.cap && (∃ i ∈ 0..len(r) - 1 : r[i] == 0) {
+    var b := array { 0 : _ ∈ 0..dialogs.cap - 1 }
+    b[dialogs.cap - 1] := 0
+    b
+}
+
+// NewFile: the control emptied, the caption "Untitled", and the empty document's path.
+pub fn new_file(owner ∈ windef.HWND, edit ∈ windef.HWND) (Array(0..255)) {
+    ignore(winuser.SetWindowTextA(edit, ""))
+    p = no_file()
+    ignore(title.apply_title(owner, p))
+    p
+}
+
+// MaybeSaveChanges after its question: the path the caller goes on with, or 'none to stay. A document of no file is asked for one.
+pub fn answered(owner ∈ windef.HWND, edit ∈ windef.HWND, path ∈ Array(0..255), answer ∈ Int) (Option(Array(0..255)))
+    where len(path) == dialogs.cap && (∃ i ∈ 0..len(path) - 1 : path[i] == 0)
+{
+    case answer {
+        2 -> 'none       // IDCANCEL (winuser.h)
+        7 -> 'some(path) // IDNO
+        _ -> {
+            case (if path[0] != 0 { 'some(path) } else { dialogs.pick_save('some(owner), path) }) {
+                'some(p) -> if save_file(edit, p) { 'some(p) } else { 'none }
+                'none -> 'none
+            }
+        }
+    }
+}
+
+// MaybeSaveChanges: the question, where there is something to save.
+pub fn maybe_save(owner ∈ windef.HWND, edit ∈ windef.HWND, path ∈ Array(0..255), dirty ∈ Bool) (Option(Array(0..255)))
+    where len(path) == dialogs.cap && (∃ i ∈ 0..len(path) - 1 : path[i] == 0)
+{
+    if dirty {
+        answered(owner, edit, path, winuser.MessageBoxA('some(owner), "Save changes?", "Notepad", yes_no_cancel))
+    } else { 'some(path) }
+}
+
+// InsertTimeDate: the date and the time, as the user writes them, in the selection's place. Each is 32 bytes, its last a 0 whatever
+// Windows wrote.
+pub fn insert_time_date(edit ∈ windef.HWND) (Bool) {
+    (now, g) = sysinfoapi.GetLocalTime()
+    ignore(g)
+    date = {
+        var b := array { 0 : _ ∈ 0..31 }
+        ignore(datetimeapi.GetDateDefaultA(user_locale, short_date, now, b))
+        b[31] := 0
+        b
+    }
+    time = {
+        var b := array { 0 : _ ∈ 0..31 }
+        ignore(datetimeapi.GetTimeDefaultA(user_locale, 0, now, b))
+        b[31] := 0
+        b
+    }
+    ignore(richedit.ReplaceSel(edit, 1, date))
+    ignore(richedit.ReplaceSel(edit, 1, " "))
+    ignore(richedit.ReplaceSel(edit, 1, time))
+    true
+}
+
+// ToggleWrap: whether lines wrap at the window's width now.
+pub fn toggle_wrap(edit ∈ windef.HWND, wraps ∈ Bool) (Bool) {
+    ignore(richedit.SetTargetWidth(edit, if wraps { 1 } else { 0 }))
+    !wraps
+}

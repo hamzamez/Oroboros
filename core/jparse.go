@@ -1483,7 +1483,6 @@ func (p *parser) isWrite() bool {
 // assignment, every value in the state before (spec/local.md §2.1).
 func (p *parser) write() (*Write, error) {
 	w := &Write{}
-	var paths [][]string // each place's record path, p.l.m := e (ADR 0128)
 	for {
 		pl := Place{Name: p.name()}
 		for p.accept("[") {
@@ -1498,7 +1497,7 @@ func (p *parser) write() (*Write, error) {
 			}
 			pl.At = append(pl.At, i)
 		}
-		var path []string
+		var path []string // the record's component it names, p.l.m := e (ADR 0128)
 		for p.is(".") && p.peekN(1).kind == tIdent {
 			p.next()
 			path = append(path, Unspell(p.next().text))
@@ -1507,8 +1506,8 @@ func (p *parser) write() (*Write, error) {
 			return nil, p.errorf("a write indexes a table and then names a record's component, " +
 				"`b[i].l := e`; a table inside a record is written whole, `p := p with { l : … }`")
 		}
+		pl.Path = path
 		w.Places = append(w.Places, pl)
-		paths = append(paths, path)
 		if !p.accept(",") {
 			break
 		}
@@ -1529,23 +1528,34 @@ func (p *parser) write() (*Write, error) {
 	if len(w.Values) != len(w.Places) {
 		return nil, p.errorf("%d places and %d values in one assignment", len(w.Places), len(w.Values))
 	}
-	// A RECORD'S COMPONENT IS WRITTEN AS ITS WHOLE VALUE, OVERRIDDEN: p.l := e is
-	// p := p with { l : e } (ADR 0128 item 5), G6's place extended to a label,
-	// and the state translation threads the cell as it threads any write. The
-	// place's old value is read in the state before, as a concurrent
-	// assignment's every right side is.
-	for i, path := range paths {
-		if len(path) == 0 {
-			continue
+	// THE PLACES OF ONE ASSIGNMENT ARE DISTINCT (Dijkstra 1975): no two may name one
+	// cell, or a cell and its own component, which no order of the writes could keep.
+	// Two elements of a buffer are two places wherever their indices differ, and
+	// written left to right where they do not (Gries 1981).
+	for i, a := range w.Places {
+		for _, b := range w.Places[:i] {
+			if a.Name == b.Name && (len(a.At) == 0 || len(b.At) == 0) && prefixPath(a.Path, b.Path) && !PlantPlaceWrittenTwice {
+				return nil, p.errorf("%s is written twice in one assignment, whose places are distinct (Dijkstra's "+
+					"concurrent assignment; docs/spec/local.md §2.1): write one, and then the other", Spell(a.Name))
+			}
 		}
-		var old Expr = &Var{Name: w.Places[i].Name}
-		for _, at := range w.Places[i].At {
-			old = &Index{Table: old, At: at}
-		}
-		w.Values[i] = withPath(old, path, w.Values[i])
 	}
 	return w, nil
 }
+
+// prefixPath reports that one of two paths of labels begins with the other.
+func prefixPath(a, b []string) bool {
+	for i := 0; i < len(a) && i < len(b); i++ {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}
+
+// PlantPlaceWrittenTwice lets one assignment write one cell twice, as before: the first
+// write is lost (TestAComponentsWriteIsItsOwn).
+var PlantPlaceWrittenTwice bool
 
 // tupleBinding reports whether `(` begins a tuple pattern bound by `=`.
 func (p *parser) tupleBinding() bool {

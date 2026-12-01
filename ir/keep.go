@@ -185,6 +185,14 @@ func Keep(tg *emit.Target, prog *core.Program, env *core.Env, reqs *emit.Require
 			registerThreaded(tg, n, f, lent)
 			regOf(tg).keptOn = append(regOf(tg).keptOn, n)
 		}
+		if s := prog.Sigs[n]; s != nil && s.Result == core.UnitType && len(s.Results) == 0 {
+			for _, k := range []string{n, f.Name} {
+				if p, ok := tg.Prims[k]; ok {
+					p.Unit = true
+					tg.SetPrim(k, p)
+				}
+			}
+		}
 		// ψ, assumed at each call where its `where` held (ADR 0028's Lemma 1;
 		// the call's mark decides φ, or the program is refused)
 		if p := tg.Prims[n]; post.core != nil {
@@ -456,6 +464,8 @@ func buildKept(tg *emit.Target, prog *core.Program, env *core.Env, reqs *emit.Re
 		for _, ty := range sig.Results {
 			s.Results = append(s.Results, tg.UnfoldType(emit.ModuleOf(n), ty))
 		}
+		// and its formulas' constants are their values, which a name is not
+		s.Where, s.Ensures = constants(env, s.Where), constants(env, s.Ensures)
 		sig = &s
 	}
 	var lent []int
@@ -489,6 +499,9 @@ func buildKept(tg *emit.Target, prog *core.Program, env *core.Env, reqs *emit.Re
 		return nil, nil, nil, keptPost{}, err
 	}
 	nf = emit.EtaTails(tg, nf)
+	if !PlantClaimRuleLeft {
+		nf = emit.MaterializeHostArgs(tg, nf)
+	}
 	if err := emit.CheckJoins(tg, nf); err != nil {
 		return nil, nil, nil, keptPost{}, err
 	}
@@ -543,8 +556,37 @@ func buildKept(tg *emit.Target, prog *core.Program, env *core.Env, reqs *emit.Re
 	}
 	resultElems(tg, f, declaredResults(sig, f), unstated)
 	SelectShifts(tg, f)
-	return f, lent, leg, derivePost(tg, emit.ModuleOf(n), prog.Sigs[n], nf, f, len(lent)), nil
+	return f, lent, leg, derivePost(tg, emit.ModuleOf(n), sig, nf, f, len(lent)), nil
 }
+
+// constants is a formula with each constant the program defines read: `len(p) == cap`, cap = 128. A header's formula is the logic's,
+// which no reduction reads, so the name was an atom of which nothing is known, and a definition that needs its value was inlined.
+func constants(env *core.Env, t *core.Term) *core.Term {
+	if t == nil || PlantKeptConstantUnread {
+		return t
+	}
+	if t.Kind == core.KName {
+		if d := env.Defs[t.Name]; d != nil && d.Kind != core.KFn && !env.Prim[t.Name] {
+			if v, err := core.Normalize(d, env, core.DefaultFuel); err == nil && v.Kind == core.KInt {
+				return v
+			}
+		}
+		return t
+	}
+	if len(t.Kids) == 0 {
+		return t
+	}
+	c := *t
+	c.Kids = make([]*core.Term, len(t.Kids))
+	for i, k := range t.Kids {
+		c.Kids[i] = constants(env, k)
+	}
+	return &c
+}
+
+// PlantKeptConstantUnread leaves a constant of a kept definition's formulas as its name, as before: one whose `where` needs the
+// value is inlined (TestAWindowKeepsATable).
+var PlantKeptConstantUnread bool
 
 // liftable are the conditions of a refusal of a kept body that are formulas
 // over its parameters alone (Theorem 4), or ok false if any is not: a

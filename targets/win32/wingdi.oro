@@ -36,6 +36,14 @@ module windows/wingdi {
     fn DeleteDC(d ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call DeleteDC stdcall lib "gdi32" }
     fn GetDeviceCaps(d ∈ Option(windef.HDC), i ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call GetDeviceCaps stdcall lib "gdi32" }
     fn SetBkMode(d ∈ windef.HDC, m ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call SetBkMode stdcall lib "gdi32" }
+    // typedef struct _DOCINFOA { int cbSize; LPCSTR lpszDocName; LPCSTR lpszOutput; LPCSTR lpszDatatype; DWORD fwType; }: a
+    // document's name, and the file its pages go to where it names one
+    set DOCINFOA = record { lpszDocName ∈ String, lpszOutput ∈ Option(String) }
+    repr DOCINFOA c(cbSize ∈ minwindef.INT = size, lpszDocName, lpszOutput, lpszDatatype ∈ ptr = 0, fwType ∈ minwindef.DWORD = 0)
+    // int StartDocA(_In_ HDC hdc, _In_ CONST DOCINFOA *lpdi): the print job's identifier, 0 or less on failure
+    fn StartDocA(d ∈ windef.HDC, di ∈ DOCINFOA) (r ∈ minwindef.INT) where nulfree(di.lpszDocName) {
+        host expr call StartDocA(d, &di) stdcall lib "gdi32"
+    }
     fn StartPage(d ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call StartPage stdcall lib "gdi32" }
     fn EndPage(d ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call EndPage stdcall lib "gdi32" }
     fn EndDoc(d ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call EndDoc stdcall lib "gdi32" }

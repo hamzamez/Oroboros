@@ -378,7 +378,8 @@ func isBlock(t *Term) bool {
 	if len(t.Kids) == 2 && t.Kids[0].Kind == KFn && len(t.Kids[0].Params) == 1 {
 		return true
 	}
-	if len(t.Kids) == 3 && t.Kids[0].Kind == KName && t.Kids[0].Name == "let" {
+	if len(t.Kids) == 3 && t.Kids[0].Kind == KName && t.Kids[0].Name == "let" &&
+		t.Kids[2].Kind == KFn && len(t.Kids[2].Params) == 1 {
 		return true
 	}
 	_, _, _, ok := tupleBinding(t)
@@ -537,7 +538,17 @@ func isChoice(t *Term) bool {
 
 // jumps reports an `again` in t's tails, outside any loop of its own.
 func jumps(t *Term) bool {
-	if t.Kind != KApp || len(t.Kids) == 0 || t.Kids[0].Kind != KName {
+	if t.Kind != KApp || len(t.Kids) == 0 {
+		return false
+	}
+	// a block's: a binding's body, a statement's, and what takes a tuple apart
+	if len(t.Kids) == 2 && t.Kids[0].Kind == KFn {
+		return jumps(t.Kids[0].Closed())
+	}
+	if _, _, b, ok := tupleBinding(t); ok {
+		return jumps(b)
+	}
+	if t.Kids[0].Kind != KName {
 		return false
 	}
 	switch t.Kids[0].Name {

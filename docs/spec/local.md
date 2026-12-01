@@ -79,7 +79,9 @@ operator whose equation is its D image, so S needs one new clause, the borrow:
 |---|---|---|
 | `b[i] := e` | `b := set(b, i, e)` | McCarthy's store on the current version |
 | `b[i][j] := e` | `b := set(b[i], j, e)` | a table of tuples is [0,n) → (Fin k → V); the curried store `(set (b i) j e)` is the point update of its uncurried form at (i, j) (products.md) |
-| `x₁, …, xₖ := e₁, …, eₖ` | `let t₁ = e₁ … tₖ = eₖ in x₁ := t₁; …; xₖ := tₖ` | Dijkstra's concurrent assignment (1975): every right side in the state before |
+| `p.l := e` | `let v = e in p := p with { l : v }` | a lens put in the state monad, e >>= modify ∘ put_l: p is read after e, so what e's effects wrote in the rest of p stays, the frame rule's {p.l ↦ _} p.l := e {p.l ↦ v} (Reynolds 2002; 2026-12-01, finding 208) |
+| `b[i].l := e` | `let j = i, v = e in b[j] := b[j] with { l : v }` | the same, of an element; the index once |
+| `x₁[i₁], …, xₖ[iₖ] := e₁, …, eₖ` | `let j̄ = ī, t̄ = ē in x₁[j₁] := t₁; …; xₖ[jₖ] := tₖ` | Dijkstra's concurrent assignment (1975; Gries 1981): every index and every right side in the state before. Its places are distinct: no two name one cell, or a cell and its component; two elements of a buffer are written left to right where their indices are equal (finding 209) |
 | `var b := t`, t a fresh table | `build` as §1, its body a state scope on b | the region is `build`'s, the binder state |
 | `fn f(…, p linear, …) { e }` | λ(…, p, …). a state scope on p, whose value is (p, e) | a borrowed parameter is a place in the body |
 

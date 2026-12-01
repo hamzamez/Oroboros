@@ -324,6 +324,16 @@ func (e *Env) factsOut(out []*Term) *Term {
 	}
 	for i := 1; i < len(out); i++ {
 		a := out[i]
+		// A PRODUCT UNDER AN OBLIGATION: the obligation stands around the call, p(#reqw φ v) = #reqw φ p(v), and the argument is the
+		// product it is, which a host's struct takes apart (a definition with a `where` that answers a record)
+		if IsRequireWhere(a) && !IsProvenFact(a) && !PlantProductsMarkKept {
+			in, ms := peelWheres(a)
+			if _, rec := isRecValue(in); rec {
+				kids := append([]*Term(nil), out...)
+				kids[i] = in
+				return wrapWheres(e.factsOut(kids), ms)
+			}
+		}
 		if a.Kind == KApp && len(a.Kids) == 3 && a.Kids[0].Kind == KName && a.Kids[0].Name == "let" && a.Kids[2].Kind == KFn &&
 			len(a.Kids[2].Params) == 1 && a.Kids[2].Params[0] == EnsuredArg {
 			names := e.freshNames(1, append([]*Term{a}, out...)...)
@@ -341,3 +351,7 @@ func (e *Env) factsOut(out []*Term) *Term {
 	}
 	return t
 }
+
+// PlantProductsMarkKept leaves an obligation's mark around a record that is an argument: a host's struct does not take it apart, and
+// the program does not lower (TestTinyRetroPadsFont).
+var PlantProductsMarkKept bool

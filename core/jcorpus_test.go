@@ -96,7 +96,13 @@ func TestEveryCorpusFileReadsInJ(t *testing.T) {
 			models++
 			continue
 		}
-		if _, err := ReadEntry(src, path); err != nil {
+		_, err = ReadEntry(src, path)
+		// the book's program its reader refuses, for what it says
+		if strings.HasSuffix(slash, "docs/book/code/state/pen-twice.oro") {
+			if err == nil || !strings.Contains(err.Error(), "is written twice in one assignment") {
+				t.Errorf("%s: %v; want the refusal the chapter shows", path, err)
+			}
+		} else if err != nil {
 			t.Errorf("%s: %v", path, err)
 		}
 		programs++

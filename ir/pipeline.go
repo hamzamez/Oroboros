@@ -143,7 +143,7 @@ func entry(tg *emit.Target, name, irName string, sig *core.Sig, nf *core.Term, a
 	// argument is a byte table is its declaration's buffer variant, chosen by
 	// the argument's sort, before the residual is checked and its obligations
 	// decided; the typing marks' copy alike
-	nf = emit.CStringBuffers(tg, nf)
+	nf = emit.CStringBuffers(tg, sig, nf)
 	checking := emit.KeepSortAscriptions(tg.Word, plan.Holds(), nf)
 	if plan.Holds() {
 		nf = emit.EraseWordAscriptions(tg.Word, nf)
@@ -166,7 +166,7 @@ func entry(tg *emit.Target, name, irName string, sig *core.Sig, nf *core.Term, a
 	// first refusal in the program's order is one, it is reported at the call;
 	// any other is the plain check's.
 	if typed != nil {
-		if err := emit.Check(tg, name, emit.CStringBuffers(tg, emit.TypingMarksAsLets(emit.AscribeParams(tsig, emit.KeepSortAscriptions(tg.Word, plan.Holds(), typed))))); err != nil {
+		if err := emit.Check(tg, name, emit.CStringBuffers(tg, nil, emit.TypingMarksAsLets(emit.AscribeParams(tsig, emit.KeepSortAscriptions(tg.Word, plan.Holds(), typed))))); err != nil {
 			var at *emit.ClaimAtError
 			switch {
 			case errors.As(err, &at):

@@ -169,7 +169,7 @@ func isByteTable(ty string) bool {
 // typed by the checker's own walk, twice as Check walks it, and each call it
 // finds rebuilt with the variant at its head. A program with no such call is
 // returned as it was.
-func CStringBuffers(tg *Target, t *core.Term) *core.Term {
+func CStringBuffers(tg *Target, sig *core.Sig, t *core.Term) *core.Term {
 	if t == nil || len(tg.CStrVariants) == 0 {
 		return t
 	}
@@ -177,14 +177,23 @@ func CStringBuffers(tg *Target, t *core.Term) *core.Term {
 	// shares a name's node between the copies of an inlined body
 	t = freshHeads(tg, t)
 	c := &checker{tgt: tg, types: map[string]string{}, cbuf: map[*core.Term]uint{}}
-	_, _ = c.walk(t, "")
+	// a parameter's sort is its declared set's, and the heads the walk keys by are t's own
+	typed := t
+	if !PlantCStrParamUnread {
+		typed = AscribeParams(sig, t)
+	}
+	_, _ = c.walk(typed, "")
 	c.maybe = nil
-	_, _ = c.walk(t, "")
+	_, _ = c.walk(typed, "")
 	if len(c.cbuf) == 0 {
 		return t
 	}
 	return retargetCStr(tg, t, c.cbuf)
 }
+
+// PlantCStrParamUnread chooses a C string's variant by the uses of a parameter alone, as before: a definition that hands its byte
+// table to a host and reads none of it is inlined (TestAWindowKeepsATable).
+var PlantCStrParamUnread bool
 
 func retargetCStr(tg *Target, t *core.Term, at map[*core.Term]uint) *core.Term {
 	if t == nil || len(t.Kids) == 0 {

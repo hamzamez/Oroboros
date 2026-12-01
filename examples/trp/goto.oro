@@ -1,0 +1,61 @@
+// TINYRETROPAD'S GO TO in J (TinyRetroPad 42f4c6c, trpad.asm 1231–1320), the tenth of its modules (plan item 3): GoToProc and GoToDlg.
+//
+// THE ALGEBRA. A dialog is a function 1 → 1 + ℕ run by Windows: its procedure is a map of messages, and EndDialog's value the answer, 0 for
+// none. What is done with the answer is a map of the control, so it is said by itself and tested without a person.
+//
+// Where it differs from TinyRetroPad: a number the edit field does not hold (none, or one past 2^31 − 1) is no line.
+use windows/winuser
+use windows/windef
+use windows/richedit
+
+// WM_INITDIALOG, WM_COMMAND, IDOK, IDCANCEL (winuser.h), and the edit field's number
+wm_initdialog = 272
+wm_command = 273
+id_ok = 1
+id_cancel = 2
+pub id_line = 1000
+
+// the dialog's template, TinyRetroPad's: DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, two controls, the caption "Go To"; a number's
+// edit field; the button "OK". Words, each two bytes, and a control begins at a multiple of four.
+template = array {
+    128, 33992, 0, 0, 2, 0, 0, 150, 46, 0, 0, 71, 111, 32, 84, 111, 0, 0,
+    8192, 20609, 0, 0, 7, 7, 136, 12, 1000, 65535, 129, 0, 0, 0,
+    1, 20481, 0, 0, 50, 26, 50, 14, 1, 65535, 128, 79, 75, 0, 0, 0
+}
+
+pub fn template_bytes() (Array(0..255)) {
+    alloc(array { (if k % 2 == 0 { template[k / 2] % 256 } else { template[k / 2] / 256 }) : k ∈ 0..2 * len(template) - 1 })
+}
+
+// GoToProc: whether the dialog took the message. OK ends it with the number, anything else it can end with ends it with 0.
+pub fn answer(h ∈ windef.HWND, m ∈ 0..2^32-1, w ∈ 0..2^32-1) (0..1) {
+    case {
+        m == wm_initdialog -> 1
+        m == wm_command && w % 65536 == id_ok -> {
+            (ok, n) = winuser.GetDlgItemInt(h, id_line, 0)
+            ignore(winuser.EndDialog(h, if ok != 0 && n < 2^31 { n } else { 0 }))
+            1
+        }
+        m == wm_command && w % 65536 == id_cancel -> { ignore(winuser.EndDialog(h, 0)); 1 }
+        else -> 0
+    }
+}
+
+// the caret at a line's beginning, the first line 1; false where there is no such line
+pub fn go_to(edit ∈ windef.HWND, line ∈ Int) (Bool) {
+    if line < 1 || line > 2^31 - 1 { false } else {
+        k = richedit.LineIndex(edit, line - 1)
+        if k < 0 || k > 2^31 - 1 { false } else {
+            ignore(richedit.ExSetSel(edit, record { cpMin : k, cpMax : k }))
+            ignore(richedit.ScrollCaret(edit))
+            ignore(winuser.SetFocus('some(edit)))
+            true
+        }
+    }
+}
+
+// GoToDlg: the line the user asks for, and the caret there.
+pub fn ask(owner ∈ windef.HWND, edit ∈ windef.HWND) (Bool) {
+    r = winuser.DialogBoxIndirectParamA('none, template_bytes(), 'some(owner), fn(h, m, w, l) { answer(h, m, w & (2^32 - 1)) }, 0)
+    go_to(edit, r)
+}

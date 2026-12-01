@@ -26,44 +26,16 @@ declare void @llvm.trap()
 @.str.3 = private unnamed_addr constant { i64, [21 x i8] } { i64 20, [21 x i8] c"-9223372036854775808\00" }, align 8
 @.str.4 = private unnamed_addr constant { i64, [69 x i8] } { i64 68, [69 x i8] c"print_int: more than 20 digits, which the first arm sends to decimal\00" }, align 8
 
-define i64 @"cb3860894d~cb"(ptr %v0, i64 range(i64 0, 4294967296) %v1, i64 %v2, i64 %v3) #0 {
+define i64 @"cb92b7bcae~cb"(ptr %v0, i64 range(i64 0, 4294967296) %v1, i64 %v2, i64 %v3) #0 {
 entry:
-  %.s7 = alloca i1
-  %v4 = load i64, ptr @"main~slot1~0"
-  %v8 = icmp eq i64 %v1, 1025
-  br i1 %v8, label %.then3, label %.else4
-.then3:
-  %v12 = icmp samesign slt i64 %v4, 1000
-  store i1 %v12, ptr %.s7
-  br label %.join5
-.else4:
-  store i1 false, ptr %.s7
-  br label %.join5
-.join5:
-  %v9 = load i1, ptr %.s7
-  br i1 %v9, label %.then8, label %.else9
-.then8:
-  %v17 = load i64, ptr @"main~slot1~0"
-  %v19 = add nuw nsw i64 %v4, 1
-  store i64 %v19, ptr @"main~slot1~0"
-  ret i64 0
-.else9:
-  %v23 = icmp eq i64 %v1, 1026
-  br i1 %v23, label %.then14, label %.else15
-.then14:
-  %.c16 = trunc i64 %v4 to i32
-  call void @PostQuitMessage(i32 %.c16)
-  ret i64 0
-.else15:
-  %.c17 = trunc i64 %v1 to i32
-  %v28 = call i64 @DefWindowProcA(ptr %v0, i32 %.c17, i64 %v2, i64 %v3)
-  ret i64 %v28
+  %v4 = call i64 @"step~at1"(ptr %v0, i64 %v1, i64 %v2, i64 %v3)
+  ret i64 %v4
 }
 
-define internal i64 @"cb3860894d~cb~c"(ptr %a0, i32 %a1, i64 %a2, i64 %a3) #0 {
+define internal i64 @"cb92b7bcae~cb~c"(ptr %a0, i32 %a1, i64 %a2, i64 %a3) #0 {
 entry:
   %b1 = zext i32 %a1 to i64
-  %r = call i64 @"cb3860894d~cb"(ptr %a0, i64 %b1, i64 %a2, i64 %a3)
+  %r = call i64 @"cb92b7bcae~cb"(ptr %a0, i64 %b1, i64 %a2, i64 %a3)
   ret i64 %r
 }
 
@@ -85,7 +57,7 @@ entry:
   %v5 = getelementptr i8, ptr null, i64 0
   %v6 = getelementptr i8, ptr null, i64 0
   %v7 = getelementptr i8, ptr null, i64 0
-  %v8 = getelementptr i8, ptr @"cb3860894d~cb~c", i64 0
+  %v8 = getelementptr i8, ptr @"cb92b7bcae~cb~c", i64 0
   store [72 x i8] zeroinitializer, ptr %.st7, align 8
   %.c8 = trunc i64 0 to i32
   %.f9 = getelementptr i8, ptr %.st7, i64 16
@@ -293,6 +265,39 @@ entry:
 .exit51:
   %v52 = load i64, ptr %.s60
   ret i64 %v52
+}
+
+define i64 @"step~at1"(ptr %v0, i64 range(i64 0, 4294967296) %v1, i64 %v2, i64 %v3) #0 {
+entry:
+  %.s7 = alloca i1
+  %v4 = load i64, ptr @"main~slot1~0"
+  %v8 = icmp eq i64 %v1, 1025
+  br i1 %v8, label %.then3, label %.else4
+.then3:
+  %v12 = icmp samesign slt i64 %v4, 1000
+  store i1 %v12, ptr %.s7
+  br label %.join5
+.else4:
+  store i1 false, ptr %.s7
+  br label %.join5
+.join5:
+  %v9 = load i1, ptr %.s7
+  br i1 %v9, label %.then8, label %.else9
+.then8:
+  %v18 = add nuw nsw i64 %v4, 1
+  store i64 %v18, ptr @"main~slot1~0"
+  ret i64 0
+.else9:
+  %v22 = icmp eq i64 %v1, 1026
+  br i1 %v22, label %.then13, label %.else14
+.then13:
+  %.c15 = trunc i64 %v4 to i32
+  call void @PostQuitMessage(i32 %.c15)
+  ret i64 0
+.else14:
+  %.c16 = trunc i64 %v1 to i32
+  %v27 = call i64 @DefWindowProcA(ptr %v0, i32 %.c16, i64 %v2, i64 %v3)
+  ret i64 %v27
 }
 
 define i1 @"win/print.print_int"(i64 %v0) #0 {

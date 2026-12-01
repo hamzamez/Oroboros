@@ -1369,10 +1369,29 @@ point too, found eleven, four fixed:
 201. **A loop that carries a record or an option was refused** in 89 of 120 random programs: a loop's variable was a product where no rule took
      it apart, a loop of the unit before a jump, a buffer handed on by an arm that runs a loop first, a remainder bounded before `mod` was
      defined and not after (2026-12-01). **Fixed** ([loopcarry](../../gauntlet/results/loopcarry-2026-12-01.md)).
+202. **A claim that reads a record parameter's field was proven by no call**: `where p.x < p.y` kept `p.x` a name of its own, and the body assumed
+     of nothing (2026-12-01). **Fixed** ([trpdocument](../../gauntlet/results/trpdocument-2026-12-01.md)).
+203. **A table that a definition with a `where` answers was a `String` at a C string's parameter** (2026-12-01): the checker read nothing under the
+     obligation. **Fixed** (the same).
+204. **An integer's numeral was not known to hold no NUL**: `"Ln " ++ decimal(n)` at SetWindowTextA was refused (2026-12-01). **Fixed** (the
+     same).
+205. **A table of tuples of two sorts, written out, was one table**: `array { (0, "a"), (1, "b") }` read in a loop was refused, a string beside an
+     integer (2026-12-01). **Fixed** (the same).
 206. **A read past a table's end compiled** (2026-12-01): `t[k]` at a window message's answer k, beside `len(t)`. Two facts' constants were added and
      wrapped. **Fixed** ([exactcomb](../../gauntlet/results/exactcomb-2026-12-01.md)).
 207. **A number too large for a C struct's field compiled** (2026-12-01): `record { x : 2^32 + 1, y : 1 }` at a POINT was the point (1, 1), and at a LONG
      by address the same. No field was claimed in its set. **Fixed** ([structleaf](../../gauntlet/results/structleaf-2026-12-01.md)).
+208. **What a value's own call wrote in a record was lost** (2026-12-01), on every target: `s.a := bump(s)`, where `bump` sets `s.b`, put the old `s.b`
+     back, and so did a window procedure's write inside `s.a := SendMessageA(…)`. `p.l := e` read p before e. **Fixed**
+     ([putorder](../../gauntlet/results/putorder-2026-12-01.md)).
+209. **Two components written at once were one** (2026-12-01): `s.a, s.b := 1, 2` left `s.a` 0, `i, b[i] := 2, 8` wrote `b[2]`, and `x, x := 1, 2` was
+     accepted. **Fixed** (the same).
+210. **A buffer of tuples written in a conditional was refused where it was next read** (2026-12-01), and so a map of them, since a conditional that writes
+     is a join (ADR 0198); an element `b[i].x := v`, a swap of two elements, a buffer of records beside another cell in a loop, since they could be
+     written. **Fixed** (the same).
+211. **A kept definition with a `where`, called in a condition, made the compiler reduce until it gave up** (2026-12-01), and the program was inlined
+     whole, in silence, since definitions were kept: the call was marked each time it was reduced. **Fixed**
+     ([trpwindow](../../gauntlet/results/trpwindow-2026-12-01.md)).
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

@@ -1,0 +1,10 @@
+use io
+
+set Point = record { x ∈ -100..100, y ∈ -100..100 }
+
+export fn main() {
+    var p := record { x : 3, y : 8 }
+    p.x, p.y := p.y, p.x
+    io.print_int(p.x)
+    io.print_int(p.y)
+}

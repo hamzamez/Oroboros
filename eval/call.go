@@ -115,7 +115,7 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 		parts = p.vs
 	}
 	for k, p := range places {
-		e.write(p, e.version(e.read(p), parts[k]))
+		e.write(p, e.version(e.read(p), e.later(e.read(p), parts[k])))
 	}
 	for _, r := range refs {
 		e.write(r.p, e.one(ir.Stmt{Op: ir.OCellGet, Args: []ir.V{r.r.v}}))
@@ -218,6 +218,7 @@ func (e *ev) applyThreaded(f Val, as []Val, n int) Val {
 // known is a host's value of a set.
 func (e *ev) known(v ir.V, ty string) Val {
 	ty = e.tg.UnfoldType("", ty)
+	e.sorts[v] = sortIn(ty)
 	live := strings.HasPrefix(ty, "buffer ")
 	if el := core.ArrayElem(ty); el != "" || live {
 		if live {
@@ -474,6 +475,9 @@ func (e *ev) prim(name string, as []Val) Val {
 	if len(p.Static) > 0 {
 		return e.instance(name, p, as)
 	}
+	if len(as) == 2 && (name == "=" || name == "==") {
+		e.oneSet(as[0], as[1])
+	}
 	if v, ok := fold(name, as); ok {
 		return v
 	}
@@ -512,6 +516,9 @@ func (e *ev) prim(name string, as []Val) Val {
 		return e.length(e.read(as[0]))
 	}
 	e.owes(name, p, as)
+	if l, ok := first(as).(lit); ok && name == "utf8-encode" && l.t.Kind == core.KStr {
+		return bytesOf(l.t.Str)
+	}
 	if o, m, v, ok := e.b.Integer(name, len(as)); ok {
 		vs := e.atoms(as)
 		d := e.one(ir.Stmt{Op: o, Mode: m, Args: vs, Via: v, Src: e.said_(name, as)})
@@ -870,4 +877,20 @@ func constant(z *big.Int) Val {
 		return integer(z.Int64())
 	}
 	return num{z}
+}
+
+func first(as []Val) Val {
+	if len(as) == 0 {
+		return nil
+	}
+	return as[0]
+}
+
+// bytesOf is a literal's UTF-8 (ADR 0187).
+func bytesOf(s string) Val {
+	vs := make([]Val, len(s))
+	for i := range vs {
+		vs[i] = integer(int64(s[i]))
+	}
+	return graph{vs}
 }

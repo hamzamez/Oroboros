@@ -2,6 +2,7 @@ package eval
 
 import (
 	"fmt"
+	"math/big"
 	"os"
 	"strings"
 
@@ -16,11 +17,13 @@ type Program struct {
 	Target  *emit.Target
 	rd      *reader
 	claimed map[string]status
+	tags    map[string]string
+	tagOf   map[*core.Term]string
 }
 
 // New is a resolved program for its target.
 func New(tg *emit.Target, p *core.Resolved) *Program {
-	return &Program{p, tg, &reader{memo: map[*core.Term]Exp{}}, map[string]status{}}
+	return &Program{p, tg, &reader{memo: map[*core.Term]Exp{}}, map[string]status{}, nil, nil}
 }
 
 // flat is a header whose records and products are their components, in order: a boundary's are a value's atoms.
@@ -153,7 +156,8 @@ func (p *Program) Entry(name, irName string) (f *ir.Func, sig *core.Sig, err err
 // ev is an evaluator of the program, of a function of its own.
 func (p *Program) ev(sig *core.Sig) *ev {
 	return &ev{tg: p.Target, p: p.Resolved, prog: p, rd: p.rd, b: ir.NewBuilder(p.Target, sig), store: map[int]Val{}, ren: map[ir.V]ir.V{},
-		said: map[ir.V]says{}, lenOf: map[ir.V]ir.V{}, shape: map[int]Val{}, names: map[ir.V]*core.Term{}, conds: map[string]clo{}}
+		said: map[ir.V]says{}, lenOf: map[ir.V]ir.V{}, shape: map[int]Val{}, names: map[ir.V]*core.Term{}, conds: map[string]clo{},
+		sorts: map[ir.V]string{}, tagsOf: map[ir.V]string{}}
 }
 
 // places makes each argument a definition is lent a place that holds it.
@@ -226,7 +230,8 @@ func (e *ev) unknown(ty string, params *[]ir.V) Val {
 	}
 	v := e.b.Fresh()
 	*params = append(*params, v)
-	e.b.Declare(v, ty)
+	e.b.Declare(v, flatTable(e.tg.UnfoldType("", ty), ty))
+	e.sorts[v] = sortIn(e.tg.UnfoldType("", ty))
 	return e.known(v, ty)
 }
 
@@ -280,4 +285,34 @@ func Run(tg *emit.Target, r *core.Resolved, checked bool, note func(string)) (*i
 		return nil, nil, "", err
 	}
 	return f, leg, strings.TrimPrefix(entry, "#"), leg.SizeRefusal(entry, tg)
+}
+
+// flatTable is a table of products as its host gives it: the components beside each other, in the set that holds them all.
+func flatTable(unfolded, ty string) string {
+	for _, p := range []string{"array ", "buffer "} {
+		el := strings.TrimPrefix(unfolded, p)
+		if el == unfolded || core.ProdTypes(el) == nil && !core.IsRecord(el) {
+			continue
+		}
+		var lo, hi *big.Int
+		open := false
+		for _, t := range leaves(el) {
+			l, h, ok := core.RangeEnds(t)
+			if !ok && t != "int" {
+				return ty
+			}
+			open = open || l == nil || h == nil
+			if l != nil && (lo == nil || l.Cmp(lo) < 0) {
+				lo = l
+			}
+			if h != nil && (hi == nil || h.Cmp(hi) > 0) {
+				hi = h
+			}
+		}
+		if open {
+			return p + "int"
+		}
+		return p + "int " + lo.String() + " " + hi.String()
+	}
+	return ty
 }

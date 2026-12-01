@@ -162,6 +162,12 @@ func Complete(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked 
 	}
 	Fuse(tg, f)
 	leg := DecideExpanded(tg, f, checked)
+	if err := CheckCallbackResults(tg, f); err != nil {
+		return nil, nil, fmt.Errorf("%s: %v", f.Name, err)
+	}
+	if err := CheckCallbackEffects(tg, f); err != nil {
+		return nil, nil, fmt.Errorf("%s: %v", f.Name, err)
+	}
 	if RecombineYields(tg, f, sig) {
 		leg = Decide(tg, f, checked)
 	}

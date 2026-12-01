@@ -46,6 +46,8 @@ type prover struct {
 	tabs         map[V][]*cand
 	skolems      []string
 	divs         []division
+	tables       map[V]V
+	firstOf      map[string]V
 	syms         map[string]sym // a pure function at arguments
 	symOrder     []string
 	inside       map[*Stmt]bool // the joins being made
@@ -89,7 +91,8 @@ type pvar struct {
 	home  *Region
 	of    []string // what it is computed of
 	sides []*presburger.Formula
-	s     *Stmt // the conditional or the loop it is a result of
+	s     *Stmt   // the conditional or the loop it is a result of
+	ss    []*Stmt // those it is a result of, computed alike
 	v     V
 }
 
@@ -114,7 +117,7 @@ type read struct {
 func newProver(tg *emit.Target, f *Func) *prover {
 	x := &prover{tg: tg, f: f, def: map[V]*Stmt{}, pos: map[V]int{}, home: map[V]*Region{}, pi: map[V]Pi{}, up: map[*Region]rgn{},
 		param: map[V]*Stmt{}, nth: map[V]int{}, lenTo: map[V]V{}, facts: map[*Region][]fct{}, vars: map[string]*pvar{},
-		reads: map[string]*read{}, inv: map[*Stmt][]*cand{}, claimAt: map[*Stmt]step{}, same_: map[V]string{}, texts: map[string]int{}, ctx: presburger.NewContext(), inside: map[*Stmt]bool{}, syms: map[string]sym{}}
+		reads: map[string]*read{}, inv: map[*Stmt][]*cand{}, claimAt: map[*Stmt]step{}, same_: map[V]string{}, texts: map[string]int{}, ctx: presburger.NewContext(), inside: map[*Stmt]bool{}, syms: map[string]sym{}, tables: map[V]V{}, firstOf: map[string]V{}}
 	for _, p := range f.Params {
 		x.home[p] = f.Body
 	}
@@ -174,6 +177,23 @@ func (x *prover) rep(v V) V {
 		if s := x.def[v]; s != nil && (s.Op == OThe || s.Op == OFreeze) {
 			v = s.Args[0]
 			continue
+		}
+		if s := x.def[v]; s != nil && s.Op == OTabulate { // one rule's table, made twice, is one table
+			if w, ok := x.tables[v]; ok {
+				return w
+			}
+			x.tables[v] = v
+			c := &canon{x: x, at: map[V]int{}}
+			c.stmt(s)
+			if !c.bad {
+				text := c.b.String()
+				if w, ok := x.firstOf[text]; ok {
+					x.tables[v] = w
+				} else {
+					x.firstOf[text] = v
+				}
+			}
+			return x.tables[v]
 		}
 		return v
 	}
@@ -405,8 +425,17 @@ func (x *prover) lin(v V) presburger.Lin {
 	}
 	if n := x.congruent(v); n != "" {
 		l := x.variable(n, nil, nil)
-		if x.vars[n].s == nil {
-			x.vars[n].v, x.vars[n].s = v, s
+		p := x.vars[n]
+		if len(p.ss) == 0 {
+			p.v = v
+		}
+		// one value, computed in several places: what each place knows of it holds there and nowhere else
+		known := false
+		for _, o := range p.ss {
+			known = known || o == s
+		}
+		if !known {
+			p.ss = append(p.ss, s)
 		}
 		return l
 	}
@@ -455,6 +484,8 @@ func (x *prover) valueName(v V) string {
 		switch {
 		case s.Op == OConst:
 			return s.Lit.String()
+		case s.Op.IsCmp() || s.Op == OIndex || s.Op == ONot:
+			return fmt.Sprintf("(%s %s)", s.Op, x.names(s.Args))
 		case s.Op == OCall && len(s.Res) == 1 && x.tg.Prims[s.Name].Pure:
 			return s.Name + "(" + x.names(s.Args) + ")"
 		}
@@ -479,17 +510,23 @@ func (x *prover) arith(o Op, a, b presburger.Lin) presburger.Lin {
 	switch o {
 	case OMul:
 		if ok {
-			return a.Scale(k)
+			if l, fits := times(a, k); fits {
+				return l
+			}
 		}
 		if k, ok := small(a); ok {
-			return b.Scale(k)
+			if l, fits := times(b, k); fits {
+				return l
+			}
 		}
 		if a.String() > b.String() {
 			a, b = b, a
 		}
 	case OShl:
-		if ok && k >= 0 && k < 32 {
-			return a.Scale(1 << k)
+		if ok && k >= 0 && k < 62 {
+			if l, fits := times(a, 1<<k); fits {
+				return l
+			}
 		}
 	case OShr:
 		if ok && k >= 0 && k < 32 {
@@ -527,6 +564,8 @@ func (x *prover) arith(o Op, a, b presburger.Lin) presburger.Lin {
 			nnb := presburger.Ge(b)
 			out = append(out, presburger.Implies(presburger.And(nn, pos), presburger.Ge(l.Add(a, -1))),
 				presburger.Implies(presburger.And(nnb, presburger.Ge(a.Add(presburger.Const(1), -1))), presburger.Ge(l.Add(b, -1))))
+		case OShl: // a·2ᵏ, k ≥ 0
+			out = append(out, presburger.Implies(presburger.And(nn, presburger.Ge(b)), presburger.Ge(l.Add(a, -1))))
 		case OAnd:
 			out = append(out, presburger.Implies(nn, presburger.And(presburger.Ge(l), presburger.Ge(a.Add(l, -1)))))
 			out = append(out, presburger.Implies(presburger.Ge(b), presburger.And(presburger.Ge(l), presburger.Ge(b.Add(l, -1)))))
@@ -648,6 +687,7 @@ func (x *prover) read(t V, i presburger.Lin) presburger.Lin {
 		x.reads[n] = &read{name: n, t: t, i: i}
 		x.order = append(x.order, n)
 	}
+	defer func() { x.vars[n].home = x.home[t] }() // what its elements are is known where it is
 	return x.compound(n, []presburger.Lin{i}, func(l presburger.Lin) []*presburger.Formula {
 		var out []*presburger.Formula
 		if e := x.fact(t); e.hasEl && !e.el.bot {
@@ -948,6 +988,11 @@ func (q *query) spread(n int) {
 			for _, f := range p.sides {
 				q.add(f)
 			}
+			for _, s := range p.ss {
+				if _, in := q.way[x_(q, s)]; in && q.hard && !q.x.inside[s] {
+					q.add(q.x.joined(s, q.depth))
+				}
+			}
 			if p.s != nil && q.hard && !q.x.inside[p.s] {
 				q.add(q.x.joined(p.s, q.depth))
 			}
@@ -1184,6 +1229,13 @@ func (x *prover) formula(p *Prop, no bool, args []V, env map[string]presburger.L
 			rel = relNot(rel)
 		}
 		return x.atom(rel, p.L, p.R, args, env)
+	}
+	if p.K == PSet { // a set of numbers is their pass's: what reaches here is not proven
+		f := presburger.Prop("set(" + x.exprName(p.L, args, env) + "," + p.X + ")")
+		if no {
+			f = presburger.Not(f)
+		}
+		return f
 	}
 	all := (p.K == PForall) != no
 	if !all {
@@ -1524,6 +1576,9 @@ func (x *prover) prove(r *Region, at int, p *Prop, args []V) (how int) {
 		}
 		return how
 	}
+	if x.byFact(p, args) {
+		return 1
+	}
 	return x.decide(way, x.formula(p, true, args, nil), 4)
 }
 
@@ -1531,6 +1586,7 @@ func (x *prover) prove(r *Region, at int, p *Prop, args []V) (how int) {
 func (x *prover) decide(way []step, neg *presburger.Formula, upto int) int {
 	if x.Trace != nil {
 		x.Trace("goal " + neg.String())
+		x.Trace(fmt.Sprint("facts of ", len(x.f.facts)))
 		for v := range neg.Free() {
 			if p := x.vars[v]; p != nil {
 				x.Trace(fmt.Sprintf("  %s: %v", v, x.fact(p.v)))
@@ -1795,6 +1851,15 @@ func (x *prover) search(open []*Stmt) {
 		}
 	}()
 	x.houdini(open)
+	if ProveSay != nil {
+		for l, cs := range x.inv {
+			for _, c := range cs {
+				if !c.dead {
+					ProveSay(fmt.Sprint("KEPT ", l.Res, " ", c.head))
+				}
+			}
+		}
+	}
 }
 
 // fits is whether a computation stays in the arithmetic's words.
@@ -1809,4 +1874,39 @@ func fits(f func()) (ok bool) {
 	}()
 	f()
 	return true
+}
+
+// x_ is the region a statement is in.
+func x_(q *query, s *Stmt) *Region { return q.x.home[s.Res[0]] }
+
+// byFact is a comparison of a value with a constant, where the intervals say it.
+func (x *prover) byFact(p *Prop, args []V) bool {
+	if p.K != PCmp || p.L.K != EArg || p.R.K != EConst || !isInt(x.f.Types[args[p.L.I]]) {
+		return false
+	}
+	i := x.fact(args[p.L.I]).v
+	if i.bot {
+		return true
+	}
+	c, ok := fromBig(p.R.N)
+	if !ok {
+		return false
+	}
+	switch p.Rel {
+	case "ge":
+		return !i.nlo && !i.lo.lt(c)
+	case "gt":
+		return !i.nlo && c.lt(i.lo)
+	case "le":
+		return !i.phi && !c.lt(i.hi)
+	case "lt":
+		return !i.phi && i.hi.lt(c)
+	}
+	return false
+}
+
+// times is k·a, where its coefficients stay words.
+func times(a presburger.Lin, k int64) (l presburger.Lin, ok bool) {
+	ok = fits(func() { l = a.Scale(k) })
+	return l, ok
 }

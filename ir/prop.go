@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"math/big"
 	"strings"
+
+	"oroboros/core"
 )
 
 // A CLAIM'S FORMULA (spec/eval.md §5, ADR 0145): logic over the values of the function, decided and never run. Its terms name a value
@@ -52,6 +54,7 @@ const (
 	PNot
 	PForall // for every X, where Dom holds: Subs[1]
 	PExists
+	PSet // L is in the set X, a set of numbers
 )
 
 // Prop is a formula. A quantifier's Subs are its domain and its body.
@@ -162,6 +165,8 @@ func (p *Prop) show(arg func(int) string) string {
 		return p.L.show(arg) + " " + rel + " " + p.R.show(arg)
 	case PBool:
 		return p.L.show(arg)
+	case PSet:
+		return p.L.show(arg) + " ∈ " + core.ShowSet(p.X)
 	case PAnd:
 		return join(" && ")
 	case POr:

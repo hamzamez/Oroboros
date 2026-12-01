@@ -913,6 +913,8 @@ var PlantSrcNotInherited bool
 // stmt appends to r the rewrite of s.
 func (n *numbers) stmt(r *Region, s Stmt) {
 	switch {
+	case s.Op == ORequire && s.Claim != nil:
+		n.claim(r, s)
 	case len(s.Res) == 1 && n.inf[s.Res[0]] && (numberOp(&s) || s.Op == OQuo || s.Op == OThe):
 		n.rational(r, s)
 	case s.Op.IsCmp() && (n.inf[s.Args[0]] || n.inf[s.Args[1]]):

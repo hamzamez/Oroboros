@@ -143,6 +143,7 @@ func (e *ev) loop(t Loop, en *env) Val {
 			}
 		}
 		snap := e.snap()
+		gone := len(e.log)
 		e.within(body, func() {
 			e.store = copyStore(held)
 			e.invariant(inv, now.(tup).vs, false)
@@ -165,11 +166,13 @@ func (e *ev) loop(t Loop, en *env) Val {
 		if changed {
 			state, store = state2, store2
 			e.undo(snap)
+			e.forget(gone)
 			continue
 		}
 		if len(cs) == 0 {
 			// it never goes round: its body, evaluated where it is
 			e.undo(snap)
+			e.forget(gone)
 			return e.eval(t.Body, &env{inits, en})
 		}
 		pick := func(assumed, actual Val, put func(Val)) {

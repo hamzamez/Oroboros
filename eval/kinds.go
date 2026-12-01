@@ -1,0 +1,337 @@
+package eval
+
+import (
+	"fmt"
+	"strings"
+
+	"oroboros/core"
+	"oroboros/emit"
+	"oroboros/ir"
+)
+
+// WHAT KIND OF THING A VALUE IS. A set's claim is first of a kind (an integer, a text, a truth value, a table, a record), which the value
+// shows; then of a formula, which the logic decides. A variant's tag is an element of its set (ADR 0196), and a value of a relevant variant
+// is used on every path (ADR 0043): both are read here, where a value meets a binder, a test or a join.
+
+// sortOf is a value's kind where it is known, "" where not.
+func (e *ev) sortOf(v Val) string {
+	switch w := v.(type) {
+	case lit:
+		switch w.t.Kind {
+		case core.KInt:
+			return "int"
+		case core.KStr:
+			return "string"
+		case core.KBool:
+			return "bool"
+		case core.KDec:
+			return "num"
+		}
+	case num:
+		return "int"
+	case dyn:
+		return e.sorts[w.v]
+	case tab, rule, graph, seg:
+		return "table"
+	case mapv, mapLit:
+		return "map"
+	case rec:
+		return "record"
+	case tup:
+		return "tuple"
+	case clo:
+		return "function"
+	}
+	return ""
+}
+
+// sortIn is the kind a set's elements are of.
+func sortIn(ty string) string {
+	switch {
+	case ty == "int" || strings.HasPrefix(ty, "int "):
+		return "int"
+	case ty == "string" || ty == "bool":
+		return ty
+	case ty == core.NumType || ty == core.F64Name || strings.HasPrefix(ty, "fixed ") || core.IsF64Set(ty):
+		return "num"
+	case core.ArrayElem(ty) != "":
+		return "table"
+	case strings.HasPrefix(ty, "map "):
+		return "map"
+	case core.IsRecord(ty):
+		return "record"
+	case core.ProdTypes(ty) != nil:
+		return "tuple"
+	}
+	return ""
+}
+
+// fits refuses a value of another kind than a set's.
+func (e *ev) fits(v Val, ty, where string) {
+	have, want := e.sortOf(v), sortIn(ty)
+	if have == "" || want == "" || have == want || have == "int" && want == "num" {
+		return
+	}
+	if e.tagOf(v) != "" || want == "tuple" && have == "record" {
+		return
+	}
+	show := map[string]string{"int": "Int", "string": "String", "bool": "Bool", "num": "N", "table": "a table", "map": "a map",
+		"record": "a record", "tuple": "a tuple", "function": "a function"}
+	e.refuse("%s: %s is %s, but %s is required here", where, kind(v), show[have], core.ShowSet(ty))
+}
+
+// sortStmt gives what a statement makes its kind.
+func (e *ev) sortStmt(s *ir.Stmt) {
+	set := func(k string) {
+		if k != "" {
+			for _, v := range s.Res {
+				e.sorts[v] = k
+			}
+		}
+	}
+	switch s.Op {
+	case ir.OAdd, ir.OSub, ir.OMul, ir.ONeg:
+		for _, a := range s.Args {
+			if e.sorts[a] == "num" {
+				set("num")
+				return
+			}
+		}
+		set("int")
+	case ir.ODiv, ir.ORem, ir.OMod, ir.OAnd, ir.OOr, ir.OXor, ir.ONot, ir.OShl, ir.OShr, ir.OPow, ir.OLen:
+		set("int")
+	case ir.OEq, ir.ONe, ir.OLt, ir.OLe, ir.OGt, ir.OGe:
+		set("bool")
+	case ir.OConst:
+		set(e.sortOf(lit{s.Lit}))
+	case ir.ORound, ir.OQuo:
+		if s.Op == ir.ORound && sortIn(s.Type) == "int" {
+			set("int")
+		} else {
+			set("num")
+		}
+	case ir.OThe:
+		if k := sortIn(s.Type); k != "" {
+			set(k)
+		} else if len(s.Args) == 1 {
+			set(e.sorts[s.Args[0]])
+		}
+	}
+}
+
+// ---- tags
+
+// tagSets is each variant's set, by its tag's name.
+func (p *Program) tagSets() map[string]string {
+	if p.tags == nil {
+		p.tags = map[string]string{}
+		for key, s := range p.Sums {
+			path := ""
+			if i := strings.LastIndex(key, "."); i >= 0 {
+				path = key[:i+1]
+			}
+			for _, v := range s.Variants {
+				p.tags[path+v.Name+"#tag"] = key
+			}
+		}
+	}
+	return p.tags
+}
+
+// tagged is a tag's number, of its set.
+func (e *ev) tagged(name string, v Val) Val {
+	set, ok := e.prog.tagSets()[name]
+	l, isLit := v.(lit)
+	if !ok || !isLit || l.t.Kind != core.KInt {
+		return v
+	}
+	t := core.Int(l.t.Int)
+	if e.prog.tagOf == nil {
+		e.prog.tagOf = map[*core.Term]string{}
+	}
+	e.prog.tagOf[t] = set
+	return lit{t}
+}
+
+// tagOf is the variant a value is a tag of, "" where it is of none or not known.
+func (e *ev) tagOf(v Val) string {
+	switch w := v.(type) {
+	case lit:
+		return e.prog.tagOf[w.t]
+	case dyn:
+		return e.tagsOf[w.v]
+	}
+	return ""
+}
+
+// oneSet refuses a test of two variants' tags: two sets, whatever their shapes.
+func (e *ev) oneSet(a, b Val) {
+	x, y := e.tagOf(a), e.tagOf(b)
+	if x != "" && y != "" && x != y {
+		e.refuse("a `case` takes apart a value of one variant, and this one tests a value of %s for a constructor of %s: two variants are two sets, whatever their shapes (ADR 0196)",
+			core.ShowName(x), core.ShowName(y))
+	}
+}
+
+// ---- relevance
+
+// owing marks a relevant variant's value: what it is bound to is used on every path.
+func (e *ev) owing(v Val) Val {
+	if t, ok := v.(tup); ok && len(t.vs) > 0 {
+		if e.rel == nil {
+			e.rel = map[*Val]bool{}
+		}
+		e.rel[&t.vs[0]] = true
+	}
+	return v
+}
+
+func (e *ev) owed(v Val) bool {
+	t, ok := v.(tup)
+	return ok && len(t.vs) > 0 && e.rel[&t.vs[0]]
+}
+
+// bound refuses a relevant value its binder does not use on every path.
+func (e *ev) bound(x string, v Val, body Exp, i int) {
+	if !e.owed(v) || everyPath(body, 0, i) {
+		return
+	}
+	if strings.HasPrefix(x, "#") || x == "_" {
+		e.refuse("a value of a relevant type (spec/errors.md §7) is discarded: use it, or discard it with ignore(…)")
+	}
+	e.refuse("a value of a relevant type (spec/errors.md §7), and the binder %s is not used on every path: use it, or discard it with ignore(…)", core.ShowName(x))
+}
+
+// everyPath is whether every path through a tree that ends uses the variable (d, i).
+func everyPath(x Exp, d, i int) bool {
+	any := func(ts ...Exp) bool {
+		for _, t := range ts {
+			if t != nil && everyPath(t, d, i) {
+				return true
+			}
+		}
+		return false
+	}
+	switch t := x.(type) {
+	case Var:
+		return t.D == d && t.I == i
+	case Glob:
+		return t.Name == "abandon"
+	case Lam:
+		return everyPath(t.Body, d+1, i)
+	case Tuple:
+		for _, y := range t.Xs {
+			if everyPath(y, d+1, i) {
+				return true
+			}
+		}
+	case App:
+		return any(t.F) || any(t.Args...)
+	case If:
+		return any(t.C) || any(t.A) && any(t.B)
+	case Loop:
+		return any(t.Inits...) || everyPath(t.Body, d+1, i)
+	case Again:
+		return true // a path that goes round ends at another's
+	case Rec:
+		return any(t.Xs...)
+	case Get:
+		return any(t.X)
+	case With:
+		return any(t.X, t.V)
+	case Cell:
+		return any(t.Init) || everyPath(t.Body, d+1, i)
+	case Borrow:
+		return any(t.Xs...) || everyPath(t.Body, d+1, i)
+	case Build:
+		return any(t.N) || everyPath(t.Body, d+1, i)
+	case Adopt:
+		return any(t.X) || everyPath(t.Body, d+1, i)
+	case Assign:
+		return any(t.P, t.X)
+	case Ignore:
+		return any(t.X)
+	case Require:
+		return any(t.X)
+	case Where:
+		return any(t.Cond, t.Body)
+	case Claim:
+		return any(t.X)
+	case The:
+		return any(t.X)
+	case Round:
+		return any(t.X)
+	case MapLit:
+		for _, r := range t.Rows {
+			if any(r[0], r[1]) {
+				return true
+			}
+		}
+	case Segment:
+		return any(t.B, t.Lo, t.Hi)
+	case Spread:
+		return any(t.X)
+	case Owned:
+		return any(t.X)
+	}
+	return false
+}
+
+// labels refuses a record whose labels are not its set's (data.md §4.2).
+func (e *ev) labels(r rec, ty, where string) {
+	ls, _ := core.RecordFields(ty)
+	has := func(xs []string, l string) bool {
+		for _, x := range xs {
+			if x == l {
+				return true
+			}
+		}
+		return false
+	}
+	for _, l := range r.labels {
+		if !has(ls, l) {
+			e.refuse("a value of %s gives %s, which is not among its labels (data.md §4.2, X3)%s", core.ShowSet(ty), l, where)
+		}
+	}
+	for _, l := range ls {
+		if !has(r.labels, l) {
+			e.refuse("a value of %s gives no %s (data.md §4.2, X2): a record is total on its labels; a default is `zero(T) with { … }`%s", core.ShowSet(ty), l, where)
+		}
+	}
+}
+
+// shared refuses a table other names have at a parameter the call may write (ADR 0191).
+func (e *ev) shared(name string, p emit.Prim, as []Val, ts []Exp) {
+	for i, a := range as {
+		if i >= len(ts) || !e.tg.MayWrite(p, i) {
+			continue
+		}
+		switch w := a.(type) {
+		case tab:
+			if w.live {
+				continue
+			}
+		case rule, graph:
+			if _, named := ts[i].(Var); !named {
+				continue
+			}
+		default:
+			continue
+		}
+		e.refuse("argument %d of %s is a table the call may write: it is not pure, and its declaration does not say it is left as it was (ADR 0191). "+
+			"A table is immutable, and every other name of it would see the write: %s", i+1, core.ShowName(name),
+			fmt.Sprintf("declare it `ensure x' == x` where the host says so, or `linear`; or give it a buffer, or a copy"))
+	}
+}
+
+// ofVariant gives what a constructor makes its tag's set.
+func (e *ev) ofVariant(def string, v Val) Val {
+	t, ok := v.(tup)
+	if !ok || def == "" || len(t.vs) == 0 || e.prog.tagSets()[def+"#tag"] == "" {
+		return v
+	}
+	if e.tagOf(t.vs[0]) == "" {
+		t.vs[0] = e.tagged(def+"#tag", t.vs[0])
+	}
+	return v
+}

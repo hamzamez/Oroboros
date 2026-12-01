@@ -188,6 +188,9 @@ func (tg *Target) mayWrite(p Prim, i int) bool {
 	return true
 }
 
+// MayWrite reports that a call of p may write the table it is given at i.
+func (tg *Target) MayWrite(p Prim, i int) bool { return tg.mayWrite(p, i) }
+
 // PlantTablesUnwritten reads every table a host call is given as left as it was,
 // as before ADR 0191 (TestATableACallMayWrite).
 var PlantTablesUnwritten bool

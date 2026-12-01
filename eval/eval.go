@@ -35,6 +35,10 @@ type ev struct {
 	again  func([]Val)
 	gone   map[ir.V]string // a buffer's version that is written over, and by what (P3)
 	log    []ir.V
+	sorts  map[ir.V]string
+	tagsOf map[ir.V]string
+	rel    map[*Val]bool
+	after  map[ir.V]ir.V       // a buffer after a call that wrote it in place, which the IR calls by one name
 	given_ bool                // a definition's body at unknowns: what it owes is its calls'
 	names  map[ir.V]*core.Term // how a message shows a value
 	conds  map[string]clo      // a condition over names, read
@@ -86,6 +90,7 @@ func (e *ev) emit(s ir.Stmt) {
 	if e.logic != nil {
 		panic(undecided{"an operation the logic has no meaning for, (" + s.Op.String() + " " + s.Name + ")"})
 	}
+	e.sortStmt(&s)
 	if !e.cur.closed {
 		e.cur.Stmts = append(e.cur.Stmts, s)
 	}
@@ -420,6 +425,10 @@ func (e *ev) length(t Val) Val {
 		return e.prim("-", []Val{t.hi, t.lo})
 	case mapLit:
 		return integer(int64(len(t.rows)))
+	case dyn, lit:
+		if e.sortOf(t) == "string" {
+			e.refuse("len(…) is a table's, and a String is text, the free monoid over Unicode scalars, not a table: its length and its indexing are not in the language: utf8_encode gives its bytes (docs/spec/strings.md)")
+		}
 	case tab:
 		n := e.lenAtom(t.cols[0])
 		if k := len(atoms(t.shape)); t.strided && k > 1 {
@@ -580,7 +589,11 @@ func (e *ev) eval(t Exp, en *env) Val {
 	case Lam:
 		return clo{t, en, ""}
 	case Tuple:
-		return tup{e.evals(t.Xs, &env{[]Val{nil}, en})}
+		v := tup{e.evals(t.Xs, &env{[]Val{nil}, en})}
+		if t.rel {
+			return e.owing(v)
+		}
+		return v
 	case If:
 		return e.branch(e.eval(t.C, en), func() Val { return e.eval(t.A, en) }, func() Val { return e.eval(t.B, en) })
 	case Loop:
@@ -722,6 +735,7 @@ func (e *ev) building(t Build, f func() Val) (v Val) {
 	for {
 		again := false
 		func() {
+			gone := len(e.log)
 			cur, st, ren, outer, depth, s := e.cur, copyStore(e.store), e.ren, len(e.outer), e.depth, e.snap()
 			defer func() {
 				if x := recover(); x != nil {
@@ -731,6 +745,7 @@ func (e *ev) building(t Build, f func() Val) (v Val) {
 					}
 					e.cur, e.store, e.ren, e.outer, e.depth = cur, st, ren, e.outer[:outer], depth
 					e.undo(s)
+					e.forget(gone)
 					e.shape[t.id] = r.shape
 					again = true
 				}
@@ -791,7 +806,7 @@ func (e *ev) tableLike(v Val) Val {
 func (e *ev) the(t The, en *env) Val {
 	v := e.eval(t.X, en)
 	if l, ok := t.Set.(Lit); ok && l.T.Kind == core.KStr {
-		return e.in(v, l.T.Str, "", "")
+		return e.in(v, l.T.Str, core.ClaimDef, "the value")
 	}
 	return v
 }
@@ -833,10 +848,14 @@ func (e *ev) global(n string) Val {
 			e.refuse("%s does not end", core.ShowName(n))
 		}
 		v := e.eval(e.rd.exp(d), nil)
+		if strings.HasSuffix(n, "#tag") {
+			v = e.tagged(n, v)
+		}
 		if c, ok := v.(clo); ok && c.env == nil {
 			c.def = n
 			v = c
 		}
+		v = e.ofVariant(n, v)
 		e.depth--
 		return v
 	}
@@ -848,6 +867,9 @@ func (e *ev) global(n string) Val {
 			return tup{[]Val{integer(0), glob{"+inf"}}}
 		}
 		return set{n}
+	}
+	if _, ok := e.tg.Prims["go."+n]; ok && e.logic != nil {
+		return glob{"go." + n}
 	}
 	if e.logic != nil && logicName(n) {
 		return glob{n}
@@ -883,6 +905,9 @@ func (e *ev) call(t App, en *env) (Val, []Val) {
 		}
 	}
 	e.apart(g.Name, as)
+	if p, ok := e.tg.Prims[g.Name]; ok && named && e.logic == nil {
+		e.shared(g.Name, p, as, t.Args)
+	}
 	if named {
 		if n, bs, ok := e.restricted(g.Name, as); ok {
 			g.Name, as, f = n, bs, e.callee(n)
@@ -1078,13 +1103,18 @@ func (e *ev) apply(f Val, as []Val) Val {
 		as = e.header(f, as)
 		before := e.before(f, as)
 		for i, a := range as {
+			if e.logic == nil {
+				e.bound(f.lam.Params[i], a, f.lam.Body, i)
+			}
+		}
+		for i, a := range as {
 			if d, ok := a.(dyn); ok && e.names[d.v] == nil && !strings.HasPrefix(f.lam.Params[i], "#") {
 				e.names[d.v] = core.Name(f.lam.Params[i])
 			}
 		}
 		v := e.eval(f.lam.Body, &env{as, f.env})
 		e.depth--
-		return e.answers(f, as, before, v)
+		return e.answers(f, as, before, e.ofVariant(f.def, v))
 	case glob:
 		return e.prim(f.name, as)
 	case threaded:

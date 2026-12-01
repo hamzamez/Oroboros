@@ -337,6 +337,11 @@ func (d *doubles) region(r *Region) {
 			d.round(r, s)
 		case s.Op.IsCmp() && (d.isDouble(s.Args[0]) || d.isDouble(s.Args[1])):
 			d.compare(r, s)
+		case s.Op == ORequire && s.Claim != nil && s.Claim.P.K == PSet && s.Claim.P.L.K == EArg &&
+			d.isDouble(s.Args[s.Claim.P.L.I]) && core.IsF64Set(s.Claim.P.X):
+			if b, ok := f64Bounds(s.Claim.P.X); ok && !s.Claim.Assumed {
+				d.within = append(d.within, inSet{v: s.Args[s.Claim.P.L.I], in: b, what: core.ShowName(s.Claim.Of)})
+			}
 		default:
 			r.Stmts = append(r.Stmts, s)
 		}

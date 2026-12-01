@@ -84,6 +84,9 @@ func (e *ev) answers(f clo, as, before []Val, v Val) Val {
 
 // in is v as a value of a set, at def's parameter.
 func (e *ev) in(v Val, ty, def, param string) Val {
+	if def != "" && e.logic == nil {
+		e.fits(v, e.tg.UnfoldType("", ty), core.ShowName(def)+"'s "+core.ShowName(param))
+	}
 	switch w := v.(type) {
 	case tup:
 		if cs := core.ProdTypes(ty); len(cs) == len(w.vs) && cs != nil {
@@ -95,6 +98,9 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 		}
 	case rec:
 		if core.IsRecord(ty) {
+			if e.logic == nil {
+				e.labels(w, ty, "")
+			}
 			ls, ts := core.RecordFields(ty)
 			vs := append([]Val(nil), w.vs...)
 			for i, l := range ls {
@@ -107,6 +113,7 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 			return rec{w.labels, vs}
 		}
 	case dyn:
+		e.owesNumbers(v, ty, def, param)
 		lo, hi, ok := core.RangeEnds(ty)
 		if !ok || lo == nil && hi == nil && ty != core.ZRange || strings.HasPrefix(ty, "cell ") {
 			return v
@@ -122,6 +129,7 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 		}
 		return e.one(ir.Stmt{Op: ir.OThe, Type: ty, Args: []ir.V{e.atom(w)}})
 	case lit, num:
+		e.owesNumbers(v, ty, def, param)
 		lo, hi, ok := core.RangeEnds(ty)
 		n, isInt := intOf(v)
 		if ok && isInt && (lo != nil && n.Cmp(lo) < 0 || hi != nil && n.Cmp(hi) > 0) && def != "" {
@@ -147,13 +155,12 @@ func (e *ev) zero(ty string) Val {
 	}
 	switch {
 	case strings.HasPrefix(ty, "int"):
+		if lo, hi, ok := core.RangeEnds(ty); ok && (lo != nil && lo.Sign() > 0 || hi != nil && hi.Sign() < 0) {
+			e.refuse("zero(T): %s has no zero (data.md §4.6, X11): 0 is not in it", core.ShowSet(ty))
+		}
 		return integer(0)
 	case strings.HasPrefix(ty, "option"):
 		return e.global("none")
-	case ty == "bool":
-		return boolean(false)
-	case ty == "string":
-		return lit{core.Str("")}
 	case ty == "ptr":
 		return e.prim("llvm.null", nil)
 	case ty == "f64" || ty == core.NumType:
@@ -248,6 +255,9 @@ func (e *ev) claimed(t Claim, en *env) Val {
 	if p == nil {
 		e.refuse("the claim on %s is not decided: %s", core.ShowName(t.Name), why)
 	}
+	if p.K == ir.PFalse {
+		e.refuse("the claim on %s is false (ADR 0049)", core.ShowName(t.Name))
+	}
 	e.require(p, args, core.ClaimDef, e.what(p, args))
 	// its ends that are constants are the intervals' too
 	var s Val
@@ -303,6 +313,9 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 		} else if i < len(p.Args) {
 			ty = p.Args[i]
 		}
+		if _, cmp := cmpOf(name); !cmp && name != "+" && name != "-" && name != "*" && name != "=" {
+			e.fits(a, ty, fmt.Sprintf("argument %d of %s", i+1, core.ShowName(name)))
+		}
 		if strings.Contains(ty, "|") { // a union of ranges
 			f, args, _ := e.formula(func() Val {
 				var ps []*ir.Prop
@@ -315,6 +328,16 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 				e.require(f, args, name, e.what(f, args))
 			}
 			continue
+		}
+		if g, ok := a.(graph); ok && core.ArrayElem(ty) != "" && sortIn(core.ArrayElem(ty)) == "" {
+			for k, x := range g.vs {
+				switch s := e.sortOf(x); s {
+				case "table", "map", "record", "function":
+					if core.ArrayElem(e.tg.UnfoldType("", core.ArrayElem(ty))) == "" {
+						e.refuse("in argument %d of %s: in entry %d of a table: %s is a %s, but %s is required here", i+1, core.ShowName(name), k+1, kind(x), s, core.ShowSet(core.ArrayElem(ty)))
+					}
+				}
+			}
 		}
 		if core.ArrayElem(ty) != "" && saysOf(ty) && !e.hostWide(ty) {
 			switch w := e.read(a).(type) {
@@ -341,7 +364,7 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 		as = append([]Val(nil), as...)
 		for i, a := range as {
 			switch a.(type) {
-			case rule, graph: // the host is given the table it makes
+			case rule, graph, seg: // the host is given the table it makes
 				as[i] = e.table(a)
 			}
 		}

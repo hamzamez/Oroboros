@@ -188,7 +188,15 @@ func (e *ev) logicPrim(name string, as []Val) Val {
 	case local == "!" && len(as) == 1:
 		return prop{ir.Neg(e.propOf(as[0]))}
 	}
+	if (strings.HasSuffix(name, "bytes_of_string") || strings.HasSuffix(name, "bytes-of-string")) && len(as) == 1 || name == "utf8-encode" {
+		if l, ok := as[0].(lit); ok && l.t.Kind == core.KStr {
+			return bytesOf(l.t.Str)
+		}
+	}
 	p, known := e.tg.Prims[name]
+	if !known && e.tg.Prims["go."+name].Name != "" { // a bare name in an axiom of Go's is of Go's own module
+		return e.logicPrim("go."+name, as)
+	}
 	if !known {
 		if d := e.p.Defs[name]; d != nil {
 			return e.apply(e.global(name), as)
@@ -251,6 +259,9 @@ func (e *ev) logicCompare(rel string, a, b Val) Val {
 func (e *ev) quantified(name string, as []Val) Val {
 	if len(as) != 2 {
 		panic(undecided{"a quantifier of no body"})
+	}
+	if p, ok := e.each(name, as); ok {
+		return prop{p}
 	}
 	e.logic.n++
 	x := fmt.Sprintf("x%d", e.logic.n)
@@ -325,6 +336,9 @@ func (e *ev) inSet(v Val, ty string) *ir.Prop {
 			ps = append(ps, ir.Cmp("le", e.termOf(v), ir.ConstBig(hi)))
 		}
 		return ir.All(ps...)
+	}
+	if ofNumbers(ty) {
+		return e.inNumbers(v, ty)
 	}
 	if el := core.ArrayElem(ty); el != "" && saysOf(el) {
 		e.logic.n++
@@ -425,4 +439,33 @@ func logicName(n string) bool {
 	_, op := logicOps[n]
 	_, cmp := cmpOf(n)
 	return op || cmp || n == core.ForallName || n == core.ExistsName || n == core.ImpliesName || n == core.IffName
+}
+
+// each is a quantifier over a few known elements, where what it says of each is known: a literal table's.
+func (e *ev) each(name string, as []Val) (*ir.Prop, bool) {
+	r, ok := as[0].(tup)
+	if !ok || len(r.vs) != 2 {
+		return nil, false
+	}
+	lo, ok1 := intOf(r.vs[0])
+	hi, ok2 := intOf(r.vs[1])
+	if !ok1 || !ok2 || !lo.IsInt64() || !hi.IsInt64() || hi.Int64()-lo.Int64() > 255 {
+		return nil, false
+	}
+	all := name == core.ForallName
+	for k := lo.Int64(); k <= hi.Int64(); k++ {
+		p := e.propOf(e.apply(as[1], []Val{integer(k)}))
+		switch {
+		case p.K == ir.PTrue && !all:
+			return ir.True, true
+		case p.K == ir.PFalse && all:
+			return ir.False, true
+		case p.K != ir.PTrue && p.K != ir.PFalse:
+			return nil, false
+		}
+	}
+	if all {
+		return ir.True, true
+	}
+	return ir.False, true
 }

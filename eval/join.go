@@ -1,6 +1,8 @@
 package eval
 
 import (
+	"strings"
+
 	"oroboros/ir"
 )
 
@@ -76,6 +78,11 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 			w, ok := v.(rec)
 			if !ok || len(w.vs) != len(f.vs) {
 				e.refuse("one arm of a choice gives %s and another %s", kind(first), kind(v))
+			}
+			for k, l := range f.labels {
+				if w.labels[k] != l {
+					e.refuse("one arm of a choice gives a record of %s and another of %s (data.md §4.7)", strings.Join(f.labels, ", "), strings.Join(w.labels, ", "))
+				}
 			}
 			return w.vs[i]
 		})}
@@ -153,6 +160,28 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 	}
 	*cols = append(*cols, append([]Val(nil), vs...))
 	r := e.b.Fresh()
+	k, tag := "", ""
+	for i, v := range vs {
+		if _, none := v.(absent); none {
+			continue
+		}
+		if s := e.sortOf(v); k == "" {
+			k = s
+		} else if s == "num" {
+			k = s
+		}
+		if t := e.tagOf(v); i == 0 || tag == t {
+			tag = t
+		} else {
+			tag = ""
+		}
+	}
+	if k != "" {
+		e.sorts[r] = k
+	}
+	if tag != "" {
+		e.tagsOf[r] = tag
+	}
 	*res = append(*res, r)
 	return dyn{r}
 }
@@ -193,6 +222,13 @@ func (e *ev) merge(xs []exit, mark ir.V, outer map[int]Val) (Val, map[int]Val, [
 	for k, x := range open {
 		vals[k] = x.val
 	}
+	for k, v := range vals { // what a conditional gives is one kind of thing
+		a, b := e.sortOf(vals[0]), e.sortOf(v)
+		scalar := func(s string) bool { return s == "int" || s == "string" || s == "bool" }
+		if k > 0 && a != b && scalar(a) && scalar(b) && e.tagOf(v) == "" {
+			e.refuse("the branches of a conditional are %s and %s", a, b)
+		}
+	}
 	v := e.join(vals, mark, &cols, &res)
 	st := make(map[int]Val, len(outer))
 	for id := 1; id <= e.nloc; id++ {
@@ -228,10 +264,7 @@ func (e *ev) within(r *region, f func()) {
 	n := len(e.log)
 	f()
 	r.over = append(r.over, e.log[n:]...)
-	for _, v := range e.log[n:] {
-		delete(e.gone, v)
-	}
-	e.log = e.log[:n]
+	e.forget(n)
 	e.outer = e.outer[:len(e.outer)-1]
 	e.cur, e.store, e.ren = sr, ss, sren
 }
@@ -289,6 +322,9 @@ func (e *ev) name(v ir.V) ir.V {
 	for {
 		w, ok := e.ren[v]
 		if !ok {
+			w, ok = e.after[v]
+		}
+		if !ok {
 			return v
 		}
 		v = w
@@ -319,7 +355,9 @@ func (e *ev) branch(c Val, a, b func() Val) Val {
 			v := f()
 			xs = append(xs, exit{r, v, e.store, e.ren})
 		})
-		over = append(over, r.over...)
+		if !r.closed {
+			over = append(over, r.over...)
+		}
 		if r.closed {
 			r.T = ir.TUnreachable
 		}
@@ -334,6 +372,11 @@ func (e *ev) branch(c Val, a, b func() Val) Val {
 		e.cur.closed = true
 	}
 	e.sayJoin(v, cv, xs)
+	for _, x := range xs {
+		if !x.r.closed && e.owed(x.val) {
+			e.owing(v)
+		}
+	}
 	return v
 }
 

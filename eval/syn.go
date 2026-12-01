@@ -42,7 +42,8 @@ type (
 	// Tuple is a product, its components under one binder (core's #k).
 	Tuple struct {
 		jump
-		Xs []Exp
+		Xs  []Exp
+		rel bool // a relevant variant's (ADR 0043)
 	}
 	App struct {
 		jump
@@ -244,7 +245,7 @@ func (r *reader) read(t *core.Term) Exp {
 	case core.KFn:
 		if parts, ok := tupleParts(t); ok {
 			xs, j := r.all(parts)
-			return Tuple{j, xs}
+			return Tuple{j, xs, core.IsRelevantBinder(t.Params[0])}
 		}
 		return Lam{id: r.id(), Params: t.Params, Body: r.exp(t.Closed())}
 	}

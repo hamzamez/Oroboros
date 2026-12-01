@@ -35,3 +35,56 @@ func (e *ev) stands(c Val) {
 		}
 	}
 }
+
+// forget drops what was written over past the n-th, in code that is thrown away.
+func (e *ev) forget(n int) {
+	for _, v := range e.log[n:] {
+		delete(e.gone, v)
+	}
+	e.log = e.log[:n]
+}
+
+// later gives a buffer a call wrote in place a name of its own, so that what it held before is known from what it holds.
+func (e *ev) later(old, v Val) Val {
+	var was ir.V
+	switch o := old.(type) {
+	case tab:
+		if d, ok := o.cols[0].(dyn); ok && len(o.cols) == 1 {
+			was = d.v
+		} else {
+			return v
+		}
+	case mapv:
+		if d, ok := o.v.(dyn); ok {
+			was = d.v
+		} else {
+			return v
+		}
+	default:
+		return v
+	}
+	fresh := func(d dyn) dyn {
+		if d.v != was && e.name(d.v) != e.name(was) {
+			return d
+		}
+		if e.after == nil {
+			e.after = map[ir.V]ir.V{}
+		}
+		n := e.b.Fresh()
+		e.after[n] = d.v
+		return dyn{n}
+	}
+	switch w := v.(type) {
+	case dyn:
+		return fresh(w)
+	case tab:
+		if d, ok := w.cols[0].(dyn); ok && len(w.cols) == 1 {
+			return tab{shape: w.shape, cols: []Val{fresh(d)}, live: w.live, strided: w.strided}
+		}
+	case mapv:
+		if d, ok := w.v.(dyn); ok {
+			return mapv{w.shape, fresh(d), w.live, w.cap}
+		}
+	}
+	return v
+}

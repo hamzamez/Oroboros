@@ -1,0 +1,8 @@
+use io
+
+fn next_second(t ∈ 0..2^31-1) (0..2^31) { t + 1 }
+
+export fn main() {
+    io.print_int(next_second(2147483646))
+    io.print_int(next_second(2147483647))
+}

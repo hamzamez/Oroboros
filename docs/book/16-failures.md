@@ -6,7 +6,12 @@ number written in the text `"12x"`, and there is no answer to give.
 
 This is not a corner of programming. Most of the code in a serious program is about what
 happens when something does not work, and most of the bugs that matter are in it, because
-it is the code that runs least and is tested least. So the question of this chapter is:
+it is the code that runs least and is tested least. That is measured, not folklore: a 2014 study
+took 198 failures that users of five large data systems had reported, the kind that lose data or
+take a whole cluster down, and found that 92 in 100 of the catastrophic ones began with an error
+that was detected and then handled wrongly. A third of those were handlers that were empty, or
+that caught a failure and logged it and went on, or that held a comment saying *TODO*. So the
+question of this chapter is:
 **what does a function say when it cannot do what it was asked, and how do you make sure
 someone listens?**
 
@@ -26,7 +31,7 @@ unheard error, why "it cannot fail" should be written down as a sentence in the 
 what a file system can say besides yes.
 
 The examples are in [code/fail/](code/fail/). `go run docs/book/check.go
-docs/book/16-failures.md` re-runs every block. Checked 2026-11-16.
+docs/book/16-failures.md` re-runs every block. Checked 2026-12-01.
 
 ---
 
@@ -96,7 +101,7 @@ pub set Result(T, E) = 'ok(T) ∪ 'err(E) success 'ok relevant
 
 a variant with two cases and two parameters: **`'ok(T)`** carries an answer of kind `T`, and
 **`'err(E)`** carries a description of the failure, of kind `E`. (The two words after the
-cases, `success` and `relevant`, are what this chapter is about. They come in 15.3 and 15.5.)
+cases, `success` and `relevant`, are what this chapter is about. They come in §16.3 and §16.5.)
 Since it lives in another module, its tags are written `result.'ok` and `result.'err`
 (chapter 11).
 
@@ -405,6 +410,14 @@ Failure-as-a-value has one weakness that exceptions do not: a value can be throw
 a function that can fail, ignore what it returns, and you have C's `errno` again. This is
 not hypothetical. C programs that never check whether `write` or `close` succeeded are the
 rule, and files have been silently lost to them for fifty years.
+
+One dropped result opened most of the Android phones of 2010. A system program on the phone
+started with full powers and gave them up with a call, `setuid`, before doing anything a user
+asked. That call can fail, and when it does it says so in its return value and changes nothing.
+The program did not look. An attacker's program first used up the phone's quota of processes,
+which is one of the reasons `setuid` fails, then had the system program restarted: it asked to
+give up its powers, was told no, did not hear, and carried on as the most powerful program on
+the device, taking the attacker's orders. The fix was to read one integer.
 
 So the second extra word on `Result` is **`relevant`**: a value of this variant *must be
 used*.
@@ -990,5 +1003,31 @@ passes it on with one word.
   `result.err_map` translates one kind of failure into another.
 - **It costs nothing inside a program**: the variants dissolve and the early exits are plain
   returns.
+
+## Not built yet, and the decisions
+
+Not built, each waiting for a program that needs it:
+
+- **A handler on `try`**: doing something with a failure on its way out (adding where it
+  happened, releasing something) without writing the `case` by hand.
+- **A crash that another part of the program survives.** `expect` stops the whole program.
+  Supervising a failed part and restarting it is part of the design for concurrency
+  ([ADR 0081](../decisions/0081-concurrency-is-typed-processes.md)), which is not built.
+- **The reasons a host can give are four**, not found, exists, permission and other; a host's
+  finer reasons are read through the host's own module.
+
+Deliberately not in the language: exceptions, and a `null`.
+
+The decisions behind the chapter, each with what was rejected: a failure is a value of a marked
+variant, `try` passes it on and `expect` is the one way to give up
+([ADR 0040](../decisions/0040-a-failure-is-a-value-of-a-marked-sum.md),
+[0057](../decisions/0057-the-handled-bind-and-its-tail.md)); a success arm may hold `again`
+([0041](../decisions/0041-a-success-arm-is-a-tail.md)); a `relevant` value is used on every path
+([0043](../decisions/0043-relevance-is-checked-where-a-binder-meets-its-value.md),
+[0044](../decisions/0044-a-partial-successs-error-is-relevant.md)); a function that never returns
+([0090](../decisions/0090-a-function-into-the-empty-set-never-returns.md)). The specification is
+[spec/errors.md](../spec/errors.md).
+
+---
 
 Next: [chapter 17](17-claims.md), Claims. How the compiler proves what a header says.

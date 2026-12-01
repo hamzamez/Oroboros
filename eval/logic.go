@@ -69,7 +69,7 @@ func (e *ev) require(p *ir.Prop, args []ir.V, of, what string) {
 	if p.K == ir.PTrue {
 		return
 	}
-	e.emit(ir.Stmt{Op: ir.ORequire, Args: args, Claim: &ir.Claim{P: p, Of: of, What: what}})
+	e.emit(ir.Stmt{Op: ir.ORequire, Args: args, Claim: &ir.Claim{P: p, Of: of, What: what, Assumed: e.given_}})
 }
 
 // assumeThat states p, proven elsewhere or a host's word.
@@ -326,7 +326,26 @@ func (e *ev) inSet(v Val, ty string) *ir.Prop {
 		}
 		return ir.All(ps...)
 	}
+	if el := core.ArrayElem(ty); el != "" && saysOf(el) {
+		e.logic.n++
+		x := fmt.Sprintf("x%d", e.logic.n)
+		i := term{&ir.Expr{K: ir.EVar, X: x}}
+		v = e.read(v)
+		in := ir.All(ir.Cmp("le", ir.Const(0), i.x), ir.Cmp("lt", i.x, e.termOf(e.length(v))))
+		return &ir.Prop{K: ir.PForall, X: x, Subs: []*ir.Prop{in, e.inSet(e.elementAt(v, i), el)}}
+	}
 	return ir.True
+}
+
+// elementAt is a table's element in a formula.
+func (e *ev) elementAt(v Val, i term) Val {
+	switch t := v.(type) {
+	case rule:
+		return e.apply(t.f, []Val{i})
+	case seg:
+		return e.elementAt(e.read(t.b), term{ir.Binary(ir.EAdd, e.termOf(t.lo), i.x)})
+	}
+	return e.logicAt(v, i)
 }
 
 // logicIf is a choice in the logic.

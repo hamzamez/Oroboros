@@ -40,6 +40,9 @@ func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 		sigs = append(sigs, s)
 	}
 	var out []Unit
+	if err := p.Claims(); err != nil {
+		return nil, err
+	}
 	for _, q := range r.Exports {
 		local := strings.TrimSuffix(q[strings.LastIndex(q, ".")+1:], core.OwnSuffix)
 		u := Unit{Name: prefix + "-" + local}

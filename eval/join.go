@@ -15,7 +15,7 @@ type exit struct {
 	r     *region
 	val   Val
 	store map[int]Val
-	ren map[ir.V]ir.V // what the arms around it know of what is there
+	ren   map[ir.V]ir.V // what the arms around it know of what is there
 }
 
 // guard is what a condition says of two values on one side of it: a rel b.

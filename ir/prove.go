@@ -665,6 +665,12 @@ func (x *prover) truth(v V, depth int) *presburger.Formula {
 				return e
 			}
 			if s.Op == OEq || s.Op == ONe {
+				if f, ok := x.emptyEq(s.Args[0], s.Args[1]); ok {
+					if s.Op == ONe {
+						f = presburger.Not(f)
+					}
+					return f
+				}
 				p := presburger.Prop("eq(" + x.names(s.Args) + ")")
 				if s.Op == ONe {
 					return presburger.Not(p)
@@ -691,6 +697,9 @@ func (x *prover) truth(v V, depth int) *presburger.Formula {
 			if len(s.Res) == 1 && x.tg.Prims[s.Name].Pure {
 				if s.Name == "!" || s.Name == "not" {
 					return presburger.Not(x.truth(s.Args[0], depth+1))
+				}
+				if strName[s.Name] && len(s.Args) == 1 {
+					return x.strPred(s.Name, s.Args[0], 0)
 				}
 				return presburger.Prop("s" + s.Name + "(" + x.names(s.Args) + ")")
 			}
@@ -1258,8 +1267,19 @@ func (x *prover) same(rel string, l, r *Expr, args []V, env map[string]presburge
 	if a == "bool" || b == "bool" {
 		f = presburger.Iff(x.boolOf(l, args, env), x.boolOf(r, args, env))
 	} else {
+		empty := func(e *Expr) bool { return e.K == ESym && e.X == `""` }
+		if empty(l) {
+			l, r = r, l
+		}
+		if empty(r) {
+			if g, ok := x.strArg("nonempty", l, args); ok {
+				f = presburger.Not(g)
+			}
+		}
 		ns := []string{x.exprName(l, args, env), x.exprName(r, args, env)}
-		f = presburger.Prop("eq(" + strings.Join(ns, ",") + ")")
+		if f == nil {
+			f = presburger.Prop("eq(" + strings.Join(ns, ",") + ")")
+		}
 	}
 	if rel == "ne" {
 		f = presburger.Not(f)
@@ -1297,6 +1317,11 @@ func (x *prover) boolOf(e *Expr, args []V, env map[string]presburger.Lin) *presb
 		}
 		return presburger.Or()
 	case ESym:
+		if strName[e.X] && len(e.Args) == 1 {
+			if f, ok := x.strArg(e.X, e.Args[0], args); ok {
+				return f
+			}
+		}
 		return presburger.Prop("s" + x.exprName(e, args, env))
 	case EAt:
 		if e.L.K == EArg {
@@ -1664,3 +1689,11 @@ func (x *prover) assumes(c *cand) {
 }
 
 var dbg int
+
+// ProveDefinition decides a definition's claim, f its body at unknowns.
+func ProveDefinition(tg *emit.Target, f *Func) error {
+	if _, err := SelectNumbers(tg, f); err != nil {
+		return err
+	}
+	return decideClaims(tg, f, false)
+}

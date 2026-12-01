@@ -26,11 +26,28 @@ func (e *ev) header(f clo, as []Val) []Val {
 	return out
 }
 
+// before is what a definition is given, as it is before it is run.
+func (e *ev) before(f clo, as []Val) []Val {
+	if f.def == "" || e.logic != nil || !claims(e.p.Sigs[f.def]) {
+		return nil
+	}
+	return e.reads(as)
+}
+
 // answers is what a definition gives, in the set its header says.
-func (e *ev) answers(f clo, v Val) Val {
+func (e *ev) answers(f clo, as, before []Val, v Val) Val {
 	sig := e.p.Sigs[f.def]
-	if f.def == "" || sig == nil || e.cur.closed || e.logic != nil {
+	if f.def == "" || sig == nil || e.cur.closed || e.logic != nil || !claims(sig) {
 		return v
+	}
+	if e.prog.claim(f.def) == each && !e.given_ {
+		e.owesOwn(f.def, sig, as, before, v)
+	} else if t := sig.Stated(); t != nil {
+		defer func() {
+			if !e.cur.closed {
+				e.ofResult(f.def, sig, t, as, before, v, true)
+			}
+		}()
 	}
 	if len(sig.Results) > 1 {
 		if t, ok := v.(tup); ok && len(t.vs) == len(sig.Results) {

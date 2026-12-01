@@ -12,10 +12,11 @@ import (
 
 // ev evaluates one entry point.
 type ev struct {
-	tg *emit.Target
-	p  *core.Resolved
-	rd *reader
-	b  *ir.Builder
+	tg   *emit.Target
+	p    *core.Resolved
+	prog *Program
+	rd   *reader
+	b    *ir.Builder
 
 	cur   *region
 	outer []*region
@@ -30,10 +31,11 @@ type ev struct {
 	// logic is the formula being made, where a tree means one (logic.go)
 	logic *claimant
 	// inv is the invariant of the loop about to begin, and again what the innermost loop's back edges owe
-	inv   *clo
-	again func([]Val)
-	names map[ir.V]*core.Term // how a message shows a value
-	conds map[string]clo      // a condition over names, read
+	inv    *clo
+	again  func([]Val)
+	given_ bool                // a definition's body at unknowns: what it owes is its calls'
+	names  map[ir.V]*core.Term // how a message shows a value
+	conds  map[string]clo      // a condition over names, read
 }
 
 // refusal is a program staging has no value for.
@@ -1063,6 +1065,7 @@ func (e *ev) apply(f Val, as []Val) Val {
 			e.refuse("staging does not end: the depth limit")
 		}
 		as = e.header(f, as)
+		before := e.before(f, as)
 		for i, a := range as {
 			if d, ok := a.(dyn); ok && e.names[d.v] == nil && !strings.HasPrefix(f.lam.Params[i], "#") {
 				e.names[d.v] = core.Name(f.lam.Params[i])
@@ -1070,7 +1073,7 @@ func (e *ev) apply(f Val, as []Val) Val {
 		}
 		v := e.eval(f.lam.Body, &env{as, f.env})
 		e.depth--
-		return e.answers(f, v)
+		return e.answers(f, as, before, v)
 	case glob:
 		return e.prim(f.name, as)
 	case threaded:

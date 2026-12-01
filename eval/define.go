@@ -1,0 +1,211 @@
+package eval
+
+import (
+	"fmt"
+	"sort"
+
+	"oroboros/core"
+	"oroboros/ir"
+)
+
+// A DEFINITION'S OWN CLAIM IS PROVEN ONCE, of its body at unknowns of its sets (spec/eval.md §5, Hoare's procedure rule): its calls then
+// assume it. Where there is no unknown of a parameter's set, a function's, each call proves it of its own.
+
+// status is what is known of a definition's claim.
+type status uint8
+
+const (
+	unasked status = iota
+	proven         // of every argument its sets hold
+	each           // of no argument but a call's own
+)
+
+// claims is whether a header says anything of what its definition gives.
+func claims(sig *core.Sig) bool {
+	if sig == nil || sig.Derived {
+		return false
+	}
+	if sig.Stated() != nil || sig.ResultRange != nil {
+		return true
+	}
+	says := func(ty string) bool { return saysOf(ty) }
+	for _, r := range sig.Results {
+		if says(r) {
+			return true
+		}
+	}
+	return says(sig.Result)
+}
+
+// saysOf is whether being in a set says more than its kind: a range, or a product, a record or a table of one.
+func saysOf(ty string) bool {
+	if lo, hi, ok := core.RangeEnds(ty); ok {
+		return lo != nil || hi != nil
+	}
+	if core.IsRecord(ty) {
+		_, ts := core.RecordFields(ty)
+		for _, t := range ts {
+			if saysOf(t) {
+				return true
+			}
+		}
+		return false
+	}
+	for _, c := range core.ProdTypes(ty) {
+		if saysOf(c) {
+			return true
+		}
+	}
+	if el := core.ArrayElem(ty); el != "" {
+		return saysOf(el)
+	}
+	return false
+}
+
+// claim decides a definition's, once.
+func (p *Program) claim(name string) status {
+	if s := p.claimed[name]; s != unasked {
+		return s
+	}
+	p.claimed[name] = each
+	f, err := p.atUnknowns(name)
+	if err == nil {
+		if why := ir.ProveDefinition(p.Target, f); why != nil {
+			panic(refusal{fmt.Sprintf("%s: %v", core.ShowLifted(name), why)})
+		}
+		p.claimed[name] = proven
+	}
+	return p.claimed[name]
+}
+
+// atUnknowns is a definition's body at unknowns of its sets, owing its claim and nothing else: what its body owes is each call's.
+func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
+	def, sig := p.Defs[name], p.Sigs[name]
+	if def == nil || def.Kind != core.KFn || sig == nil || len(def.Params) != len(sig.Params) {
+		return nil, fmt.Errorf("no body")
+	}
+	for _, q := range sig.Params {
+		if q.Arrow != nil {
+			return nil, fmt.Errorf("a function")
+		}
+	}
+	e := p.ev(sig)
+	e.given_ = true
+	defer func() {
+		switch x := recover().(type) {
+		case nil:
+		case refusal:
+			f, err = nil, fmt.Errorf("%s", x.msg)
+		case ir.Refused:
+			f, err = nil, fmt.Errorf("%s", x.Msg)
+		case reshape:
+			f, err = nil, fmt.Errorf("a shape")
+		default:
+			panic(x)
+		}
+	}()
+	body := &region{Region: &ir.Region{T: ir.TYield}}
+	e.cur = body
+	var params []ir.V
+	v := e.eval(p.rd.exp(def), nil)
+	c, ok := v.(clo)
+	if !ok {
+		return nil, fmt.Errorf("no function")
+	}
+	var as []Val
+	for _, q := range sig.Params {
+		a := e.unknown(q.Type, &params)
+		as = append(as, a)
+	}
+	e.places(name, v, as)
+	e.given(name, as)
+	as = e.header(c, as)
+	before := e.reads(as)
+	r := e.eval(c.lam.Body, &env{as, c.env})
+	if !e.cur.closed {
+		e.given_ = false
+		e.owesOwn(name, sig, as, before, r)
+	}
+	if body.closed {
+		body.T = ir.TUnreachable
+	}
+	ir.Prune(p.Target, body.Region, params)
+	return e.b.Finish("claim-"+name, params, body.Region)
+}
+
+// reads is arguments as they are now, a place by what it holds.
+func (e *ev) reads(as []Val) []Val {
+	out := make([]Val, len(as))
+	for i, a := range as {
+		out[i] = e.read(a)
+	}
+	return out
+}
+
+// owesOwn is a definition's claim of what it gives.
+func (e *ev) owesOwn(name string, sig *core.Sig, as, before []Val, r Val) {
+	if len(sig.Results) > 1 {
+		if t, ok := r.(tup); ok && len(t.vs) == len(sig.Results) {
+			for i, x := range t.vs {
+				e.owesSet(name, x, sig.Results[i])
+			}
+		}
+	} else {
+		e.owesSet(name, r, sig.Result)
+	}
+	if t := sig.Stated(); t != nil {
+		e.ofResult(name, sig, t, as, before, r, false)
+	}
+}
+
+func (e *ev) owesSet(name string, v Val, ty string) {
+	if !saysOf(ty) {
+		return
+	}
+	p, args, why := e.formula(func() Val { return prop{e.inSet(e.read(v), ty)} })
+	if p == nil {
+		e.refuse("%s's result in %s is not decided: %s", core.ShowName(name), core.ShowSet(ty), why)
+	}
+	e.require(p, args, name, e.what(p, args)+" of its result")
+}
+
+// ofResult owes or assumes a header's `ensure`: over its parameters, each a lent one's value before it, and what it gives.
+func (e *ev) ofResult(name string, sig *core.Sig, t *core.Term, as, before []Val, r Val, assumed bool) {
+	ns, vs := names(sig), append([]Val(nil), before...)
+	for i, a := range as {
+		if _, ok := a.(place); ok {
+			ns, vs = append(ns, sig.Params[i].Name+"'"), append(vs, e.read(a))
+		}
+	}
+	ns, vs = append(ns, core.ResultName), append(vs, r)
+	if t, ok := r.(tup); ok {
+		for j, x := range t.vs {
+			ns, vs = append(ns, core.ResultComponent(j)), append(vs, x)
+		}
+	}
+	e.holds(e.over(name+"#ensure", t, ns), vs, name, assumed)
+}
+
+// Claims decides every definition's claim, its program's and its libraries', whether anything calls it or not (ADR 0204).
+func (p *Program) Claims() (err error) {
+	var ns []string
+	for n, sig := range p.Sigs {
+		if _, host := p.Target.Prims[n]; !host && p.Defs[n] != nil && claims(sig) {
+			ns = append(ns, n)
+		}
+	}
+	sort.Strings(ns)
+	defer func() {
+		switch x := recover().(type) {
+		case nil:
+		case refusal:
+			err = fmt.Errorf("%s", x.msg)
+		default:
+			panic(x)
+		}
+	}()
+	for _, n := range ns {
+		p.claim(n)
+	}
+	return nil
+}

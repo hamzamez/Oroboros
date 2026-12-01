@@ -13,13 +13,14 @@ import (
 // Program is a program being staged for a target.
 type Program struct {
 	*core.Resolved
-	Target *emit.Target
-	rd     *reader
+	Target  *emit.Target
+	rd      *reader
+	claimed map[string]status
 }
 
 // New is a resolved program for its target.
 func New(tg *emit.Target, p *core.Resolved) *Program {
-	return &Program{p, tg, &reader{memo: map[*core.Term]Exp{}}}
+	return &Program{p, tg, &reader{memo: map[*core.Term]Exp{}}, map[string]status{}}
 }
 
 // flat is a header whose records and products are their components, in order: a boundary's are a value's atoms.
@@ -83,8 +84,7 @@ func (p *Program) Entry(name, irName string) (f *ir.Func, sig *core.Sig, err err
 		return nil, nil, fmt.Errorf("%s is not defined", core.ShowName(name))
 	}
 	sig = emit.EntrySig(p.Target, flat(p.Target, p.Sigs[name]))
-	e := &ev{tg: p.Target, p: p.Resolved, rd: p.rd, b: ir.NewBuilder(p.Target, sig), store: map[int]Val{}, ren: map[ir.V]ir.V{},
-		said: map[ir.V]says{}, lenOf: map[ir.V]ir.V{}, shape: map[int]Val{}, names: map[ir.V]*core.Term{}, conds: map[string]clo{}}
+	e := p.ev(sig)
 	defer func() {
 		switch x := recover().(type) {
 		case nil:
@@ -113,19 +113,8 @@ func (p *Program) Entry(name, irName string) (f *ir.Func, sig *core.Sig, err err
 				}
 				as = append(as, e.unknown(ty, &params))
 			}
+			e.places(name, v, as)
 			lent := e.modes(name, v)
-			for i := range as {
-				if lent != nil && lent(i) {
-					e.nloc++
-					w := as[i]
-					if t, ok := w.(tab); ok {
-						t.live = true
-						w = t
-					}
-					e.store[e.nloc] = w
-					as[i] = place{l: e.nloc}
-				}
-			}
 			e.given(name, as)
 			v = e.apply(v, as)
 			var back []Val
@@ -159,6 +148,29 @@ func (p *Program) Entry(name, irName string) (f *ir.Func, sig *core.Sig, err err
 		os.WriteFile(w, []byte(ir.Print(&ir.Program{Target: p.Target.Name, Stage: ir.StageA, Funcs: []*ir.Func{f}})), 0o644)
 	}
 	return f, sig, err
+}
+
+// ev is an evaluator of the program, of a function of its own.
+func (p *Program) ev(sig *core.Sig) *ev {
+	return &ev{tg: p.Target, p: p.Resolved, prog: p, rd: p.rd, b: ir.NewBuilder(p.Target, sig), store: map[int]Val{}, ren: map[ir.V]ir.V{},
+		said: map[ir.V]says{}, lenOf: map[ir.V]ir.V{}, shape: map[int]Val{}, names: map[ir.V]*core.Term{}, conds: map[string]clo{}}
+}
+
+// places makes each argument a definition is lent a place that holds it.
+func (e *ev) places(name string, v Val, as []Val) {
+	lent := e.modes(name, v)
+	for i := range as {
+		if lent != nil && lent(i) {
+			e.nloc++
+			w := as[i]
+			if t, ok := w.(tab); ok {
+				t.live = true
+				w = t
+			}
+			e.store[e.nloc] = w
+			as[i] = place{l: e.nloc}
+		}
+	}
 }
 
 // results are the values an entry point answers: its value's atoms, a unit's the integer 0 alone.

@@ -15,7 +15,7 @@ fn cstrlen(b ∈ Array(0..255), r ∈ Int) (n ∈ Int)
 }
 
 // the window's text: read inside the buffer's scope, whose value is its frozen
-// table and the count (ADR 0031), the host's promise carried to both
+// table and the count, the host's promise carried to both
 fn show(w ∈ windef.HWND) {
     (b, r) = {
         var t := array { 0 : _ ∈ 0..63 }
@@ -36,7 +36,7 @@ fn show(w ∈ windef.HWND) {
 }
 
 // a window, or none: CreateWindowExA's failure is NULL, its result's niche
-// (ADR 0146), and the parent, menu and instance are none, each its NULL
+// and the parent, menu and instance are none, each its NULL
 export fn main() {
     case winuser.CreateWindowExA(0, "STATIC", "TinyRetroPad", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, 'none) {
         'some(w) -> {

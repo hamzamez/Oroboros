@@ -77,8 +77,24 @@ func (x *prover) headed(s *Stmt, l presburger.Lin) bool {
 		if p == nil {
 			return false
 		}
-		if _, mine := own[v]; !mine && p.home != nil && !on[p.home] {
+		_, mine := own[v]
+		if !mine && p.home != nil && !on[p.home] {
 			return false
+		}
+		if p.home == nil && p.of == nil && (p.v < 0 || !on[x.home[p.v]]) {
+			return false
+		}
+		if r := x.reads[v]; r != nil && !on[x.home[r.t]] {
+			return false
+		}
+		// what is computed of a variable is another thing at each turn, which its name does not say
+		for _, w := range p.of {
+			if _, mine := own[w]; mine {
+				return false
+			}
+			if r := x.vars[w]; r != nil && r.home != nil && !on[r.home] {
+				return false
+			}
 		}
 	}
 	return true

@@ -2,6 +2,7 @@ package eval
 
 import (
 	"fmt"
+	"os"
 	"sort"
 
 	"oroboros/core"
@@ -69,6 +70,9 @@ func (p *Program) claim(name string) status {
 	}
 	p.claimed[name] = each
 	f, err := p.atUnknowns(name)
+	if err != nil && os.Getenv("ORO_DEF") != "" {
+		fmt.Println("DEF", name, err)
+	}
 	if err == nil {
 		if why := ir.ProveDefinition(p.Target, f); why != nil {
 			panic(refusal{fmt.Sprintf("%s: %v", core.ShowLifted(name), why)})
@@ -89,7 +93,7 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 			return nil, fmt.Errorf("a function")
 		}
 	}
-	e := p.ev(sig)
+	e := p.ev(&core.Sig{Params: sig.Params, Result: "any", Unstated: true})
 	e.given_ = true
 	defer func() {
 		switch x := recover().(type) {

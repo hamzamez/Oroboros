@@ -45,7 +45,8 @@ type prover struct {
 	by           map[*cand]bool // the candidates the decision in hand assumes
 	tabs         map[V][]*cand
 	skolems      []string
-	divs         []division
+	divs []division
+	inside map[*Stmt]bool // the joins being made
 	ctx          *presburger.Context
 	same_        map[V]string
 	texts        map[string]int
@@ -111,7 +112,7 @@ type read struct {
 func newProver(tg *emit.Target, f *Func) *prover {
 	x := &prover{tg: tg, f: f, def: map[V]*Stmt{}, pos: map[V]int{}, home: map[V]*Region{}, pi: map[V]Pi{}, up: map[*Region]rgn{},
 		param: map[V]*Stmt{}, nth: map[V]int{}, lenTo: map[V]V{}, facts: map[*Region][]fct{}, vars: map[string]*pvar{},
-		reads: map[string]*read{}, inv: map[*Stmt][]*cand{}, claimAt: map[*Stmt]step{}, same_: map[V]string{}, texts: map[string]int{}, ctx: presburger.NewContext()}
+		reads: map[string]*read{}, inv: map[*Stmt][]*cand{}, claimAt: map[*Stmt]step{}, same_: map[V]string{}, texts: map[string]int{}, ctx: presburger.NewContext(), inside: map[*Stmt]bool{}}
 	for _, p := range f.Params {
 		x.home[p] = f.Body
 	}
@@ -390,7 +391,9 @@ func (x *prover) lin(v V) presburger.Lin {
 		case OCall:
 			if len(s.Res) == 1 && x.tg.Prims[s.Name].Pure {
 				n := "s" + s.Name + "(" + x.names(s.Args) + ")"
-				return x.variable(n, nil, nil)
+				l := x.variable(n, nil, nil)
+				x.vars[n].v = v
+				return l
 			}
 		}
 	}
@@ -887,6 +890,9 @@ func (q *query) add(f *presburger.Formula) {
 	for v := range f.Free() {
 		if !q.seen[v] {
 			q.seen[v] = true
+			if r := q.x.reads[v]; r != nil {
+				q.seen[tableMark(r.t)] = true
+			}
 			q.todo = append(q.todo, v)
 		}
 	}
@@ -910,7 +916,7 @@ func (q *query) spread(n int) {
 			for _, f := range p.sides {
 				q.add(f)
 			}
-			if p.s != nil && q.hard {
+			if p.s != nil && q.hard && !q.x.inside[p.s] {
 				q.add(q.x.joined(p.s, q.depth))
 			}
 		}
@@ -931,7 +937,7 @@ func (q *query) spread(n int) {
 					fs[i].f = g
 					f.f = g
 				}
-				if q.touches(f.f) {
+				if q.touches(f.f) || f.p != nil && q.about(f.p) {
 					q.used[r][i] = true
 					q.add(f.f)
 				}
@@ -975,6 +981,24 @@ func (x *prover) depthOf(r *Region) int {
 	return n
 }
 
+func tableMark(t V) string { return fmt.Sprintf("T%d", t) }
+
+// about is whether a claim is of something the decision is of.
+func (q *query) about(s *stated) bool {
+	x := q.x
+	if hasReads(s.p) {
+		if q.depth > 0 { // in a join, which is made once for all that ask
+			return true
+		}
+		for _, a := range s.args {
+			if isTable(x.f.Types[a]) && q.seen[tableMark(x.rep(a))] {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func (q *query) touches(f *presburger.Formula) bool {
 	vs := f.Free()
 	if len(vs) == 0 {
@@ -1012,6 +1036,8 @@ func (x *prover) joined(s *Stmt, depth int) *presburger.Formula {
 	}
 	by := x.by
 	x.by = map[*cand]bool{}
+	x.inside[s] = true
+	defer delete(x.inside, s)
 	var ds []*presburger.Formula
 	term := TYield
 	if s.Op == OLoop {
@@ -1491,6 +1517,12 @@ func (x *prover) decide(way []step, neg *presburger.Formula, upto int) int {
 			}
 		}
 		if x.ctx.Quick(q.hyps) == presburger.Unsat {
+			if ProveSay != nil {
+				ProveSay(fmt.Sprint("PROVEN at ", k))
+				for _, h := range q.hyps {
+					ProveSay("   " + h.String())
+				}
+			}
 			return k/2 + 1
 		}
 		if upto < 4 || x.quick {
@@ -1525,7 +1557,19 @@ func last(fs []*presburger.Formula) []*presburger.Formula {
 
 // Prove decides f's claims and takes them out of it: what it returns is the claims not proven, each as a message has it.
 func Prove(tg *emit.Target, f *Func) (*ProveStats, []*Stmt) {
-	x := newProver(tg, f)
+	var x *prover
+	if !fits(func() { x = newProver(tg, f) }) {
+		x = &prover{f: f}
+		var all []*Stmt
+		f.Walk(func(r *Region) {
+			for i := range r.Stmts {
+				if s := &r.Stmts[i]; s.Op == ORequire && s.Claim != nil && !s.Claim.Assumed {
+					all = append(all, s)
+				}
+			}
+		})
+		return &x.Stats, all
+	}
 	var open []*Stmt
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
@@ -1549,7 +1593,7 @@ func Prove(tg *emit.Target, f *Func) (*ProveStats, []*Stmt) {
 		}
 	})
 	if len(open) > 0 {
-		x.houdini(open)
+		x.search(open)
 		var still []*Stmt
 		for _, s := range open {
 			at := x.claimAt[s]
@@ -1696,4 +1740,34 @@ func ProveDefinition(tg *emit.Target, f *Func) error {
 		return err
 	}
 	return decideClaims(tg, f, false)
+}
+
+// ProveSay traces what proves a claim.
+var ProveSay func(string)
+
+// search finds the loops' invariants, none where the arithmetic leaves the word.
+func (x *prover) search(open []*Stmt) {
+	defer func() {
+		if e := recover(); e != nil {
+			if !presburger.Overflowed(e) {
+				panic(e)
+			}
+			x.inv, x.tabs, x.joins, x.by, x.quick = map[*Stmt][]*cand{}, nil, nil, nil, false
+		}
+	}()
+	x.houdini(open)
+}
+
+// fits is whether a computation stays in the arithmetic's words.
+func fits(f func()) (ok bool) {
+	defer func() {
+		if e := recover(); e != nil {
+			if !presburger.Overflowed(e) {
+				panic(e)
+			}
+			ok = false
+		}
+	}()
+	f()
+	return true
 }

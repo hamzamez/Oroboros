@@ -29,6 +29,9 @@ func compileNoting(target, src string, checked bool, note func(string)) error {
 
 func compileWith(target, src, out, prefix string, checked bool, note func(string)) (units []eval.Unit, err error) {
 	ir.ProveWhere = filepath.Base(src)
+	if os.Getenv("ORO_SAY") != "" {
+		ir.ProveSay = func(s string) { fmt.Println(s) }
+	}
 	if os.Getenv("ORO_TRACE") != "" {
 		ir.ProveWhy = func(s string) { fmt.Println(s) }
 	}

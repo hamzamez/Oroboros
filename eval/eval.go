@@ -856,6 +856,11 @@ func (e *ev) call(t App, en *env) (Val, []Val) {
 	} else {
 		f = e.eval(t.F, en)
 	}
+	if p, ok := e.tg.Prims[g.Name]; named && ok && p.Kind == "table-set" && len(t.Args) == 3 {
+		if f, as, ok := e.component(t, en); ok {
+			return f, as
+		}
+	}
 	modes := e.modes(g.Name, f)
 	as := make([]Val, len(t.Args))
 	for i, a := range t.Args {
@@ -882,6 +887,24 @@ func (e *ev) call(t App, en *env) (Val, []Val) {
 		}
 	}
 	return f, as
+}
+
+// component is a store into a component of an element, `t[i][k] := x`: the element with that component x, stored whole.
+func (e *ev) component(t App, en *env) (Val, []Val, bool) {
+	in, ok := t.Args[0].(App)
+	if !ok || len(in.Args) != 1 {
+		return nil, nil, false
+	}
+	if _, ok := in.F.(Var); !ok {
+		return nil, nil, false
+	}
+	b := e.read(e.eval(in.F, en))
+	if _, ok := b.(tab); !ok {
+		return nil, nil, false
+	}
+	i, k, x := e.eval(in.Args[0], en), e.eval(t.Args[1], en), e.eval(t.Args[2], en)
+	was := e.apply(b, []Val{i})
+	return e.callee(t.F.(Glob).Name), []Val{b, i, e.storeInto(was, k, x)}, true
 }
 
 // restricted is a call of a declaration at parts of buffers, b[lo:hi]: its variant over (b, lo, hi) in the part's place (ADR 0132), the

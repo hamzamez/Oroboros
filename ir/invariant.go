@@ -327,71 +327,71 @@ func (x *prover) houdini(open []*Stmt) {
 			}
 		})
 	}
-	x.gen++
-	for round := 0; round < 12; round++ {
-		changed := false
-		for _, s := range loops {
-			body := s.Sub[0]
-			in := x.up[body]
-			for _, c := range x.inv[s] {
-				if c.dead {
-					continue
-				}
-				ok := x.follows(in.in, in.at, c.at(x.state(s, s.Args)))
-				var each func(r *Region)
-				each = func(r *Region) {
-					if !ok {
-						return
-					}
-					switch r.T {
-					case TBranch:
-						each(r.Then)
-						each(r.Else)
-					case TContinue:
-						ok = x.follows(r, len(r.Stmts), c.at(x.state(s, r.Args)))
-					}
-				}
-				each(body)
-				if !ok {
-					c.dead, changed = true, true
-					x.gen++
-				}
-			}
-		}
-		for _, c := range tabs {
-			if c.dead {
-				continue
-			}
-			body := c.loop.Sub[0]
-			in := x.up[body]
-			ok := x.keeps(c, in.in, in.at, c.loop.Args)
-			where := "at first"
+	// each candidate is owed of the first state and of every next one: what proves an obligation is kept, and it is asked again
+	// only where a candidate that proved it is dropped
+	type owed struct {
+		c   *cand
+		ask func() bool
+		by  map[*cand]bool
+	}
+	var todo []*owed
+	owe := func(c *cand, ask func() bool) { todo = append(todo, &owed{c: c, ask: ask}) }
+	for _, s := range loops {
+		body, in := s.Sub[0], x.up[s.Sub[0]]
+		for _, c := range x.inv[s] {
+			c, s := c, s
+			owe(c, func() bool { return x.follows(in.in, in.at, c.at(x.state(s, s.Args))) })
 			for _, r := range leaves(body, TContinue) {
-				if ok && !x.keeps(c, r, len(r.Stmts), r.Args) {
-					ok, where = false, fmt.Sprint("at ", r.Args)
-				}
+				r := r
+				owe(c, func() bool { return x.follows(r, len(r.Stmts), c.at(x.state(s, r.Args))) })
 			}
-			if !ok && ProveWhy != nil {
-				ProveWhy(fmt.Sprint("DROP ", round, " ", c.loop.Res, " table ", c.tab, " ", c.l, " mod ", c.mod, " ", where))
-			}
-			if !ok {
-				c.dead, changed = true, true
-				x.gen++
-			}
-		}
-		if !changed {
-			return
 		}
 	}
 	for _, c := range tabs {
-		c.dead = true
-	}
-	for _, s := range loops {
-		for _, c := range x.inv[s] {
-			c.dead = true
+		c := c
+		body, in := c.loop.Sub[0], x.up[c.loop.Sub[0]]
+		owe(c, func() bool { return x.keeps(c, in.in, in.at, c.loop.Args) })
+		for _, r := range leaves(body, TContinue) {
+			r := r
+			owe(c, func() bool { return x.keeps(c, r, len(r.Stmts), r.Args) })
 		}
 	}
-	x.gen++
+	x.joins = nil
+	done := todo[:0:0]
+	for len(todo) > 0 {
+		o := todo[0]
+		todo = todo[1:]
+		if o.c.dead {
+			continue
+		}
+		x.by = map[*cand]bool{}
+		x.quick = true
+		ok := o.ask()
+		x.quick = false
+		o.by, x.by = x.by, nil
+		if ok {
+			done = append(done, o)
+			continue
+		}
+		o.c.dead = true
+		if ProveWhy != nil {
+			ProveWhy(fmt.Sprint("DROP ", o.c.loop.Res, " table ", o.c.tab, " ", o.c.l, " mod ", o.c.mod))
+		}
+		for k, j := range x.joins {
+			if j.by[o.c] {
+				delete(x.joins, k)
+			}
+		}
+		kept := done[:0]
+		for _, d := range done {
+			if d.by[o.c] {
+				todo = append(todo, d)
+			} else {
+				kept = append(kept, d)
+			}
+		}
+		done = kept
+	}
 }
 
 // leaves are the regions below r that end in t.

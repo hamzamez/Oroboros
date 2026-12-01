@@ -578,7 +578,7 @@ func plain(v Val) bool {
 	case dyn, num:
 		return true
 	case lit:
-		return l.t.Kind == core.KInt
+		return l.t.Kind == core.KInt || l.t.Kind == core.KDec
 	}
 	return false
 }
@@ -637,6 +637,12 @@ func (e *ev) storeInto(b, i, x Val) Val {
 		return seg{e.storeInto(t.b, e.prim("+", []Val{t.lo, i}), x), t.lo, t.hi}
 	case absent:
 		return t
+	case tup: // a component of a table's element, written alone (products.md)
+		if n, ok := intOf(i); ok && n.IsInt64() && n.Sign() >= 0 && n.Int64() < int64(len(t.vs)) {
+			vs := append([]Val(nil), t.vs...)
+			vs[n.Int64()] = x
+			return tup{vs}
+		}
 	}
 	e.refuse("a store into %s, which is no buffer", kind(b))
 	return nil

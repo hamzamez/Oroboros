@@ -95,6 +95,7 @@ func (q *query) defined(r *read) {
 	v := presburger.Var(r.name)
 	for _, c := range x.tabs[r.t] {
 		if !c.dead && !q.off[c] {
+			x.assumes(c)
 			q.add(c.of(r.i, v, x.length(r.t), nil))
 		}
 	}
@@ -217,6 +218,13 @@ func (x *prover) tableCands(s *Stmt, goals []presburger.Lin, root func(V) V) []*
 		}
 		one := presburger.Const(1)
 		e := presburger.Var(elemVar)
+		for _, g := range goals { // the length or the bound the claim is under
+			for v, k := range g.Coef {
+				if k > 0 && x.reads[v] == nil && v != elemVar {
+					add(presburger.Var(v).Add(e, -1), 0, 0)
+				}
+			}
+		}
 		read := false
 		for _, g := range goals {
 			for v := range g.Coef {

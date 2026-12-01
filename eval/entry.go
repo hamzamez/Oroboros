@@ -135,7 +135,12 @@ func (p *Program) Entry(name, irName string) (f *ir.Func, sig *core.Sig, err err
 				}
 			}
 			if len(back) > 0 {
-				v = tup{append(back, v)}
+				u, unit := v.(tup)
+				if unit && len(u.vs) == 0 {
+					v = tup{back} // what is left in what it was lent is all it answers
+				} else {
+					v = tup{append(back, v)}
+				}
 			}
 		}
 		val = v

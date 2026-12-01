@@ -12,7 +12,7 @@ func (e *ev) tail(t Exp, en *env, xs, cs *[]exit) {
 		if e.cur.closed {
 			e.cur.T = ir.TUnreachable
 		}
-		*xs = append(*xs, exit{e.cur, v, e.store})
+		*xs = append(*xs, exit{e.cur, v, e.store, e.ren})
 		return
 	}
 	switch t := t.(type) {
@@ -25,7 +25,7 @@ func (e *ev) tail(t Exp, en *env, xs, cs *[]exit) {
 		if e.cur.closed {
 			e.cur.T = ir.TUnreachable
 		}
-		*cs = append(*cs, exit{e.cur, tup{vs}, e.store})
+		*cs = append(*cs, exit{e.cur, tup{vs}, e.store, e.ren})
 	case If:
 		c := e.eval(t.C, en)
 		if b, ok := truth(c); ok {
@@ -75,7 +75,7 @@ func (e *ev) tail(t Exp, en *env, xs, cs *[]exit) {
 				}
 			case absent: // after a crash
 				e.cur.T = ir.TUnreachable
-				*xs = append(*xs, exit{e.cur, absent{}, e.store})
+				*xs = append(*xs, exit{e.cur, absent{}, e.store, e.ren})
 				return
 			case rule, graph, tab, mapv, dyn, mapLit:
 				// a read eliminated: its value's components are what the arm is given

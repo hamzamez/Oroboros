@@ -39,7 +39,9 @@ type prover struct {
 	Open         []string // the claims not proven
 	Stats        ProveStats
 	gen, joinsOf int
-	joins        map[string]*presburger.Formula
+	quick        bool // the quick decision alone
+	joins        map[string]*join_
+	by           map[*cand]bool // the candidates the decision in hand assumes
 	tabs         map[V][]*cand
 	skolems      []string
 	claimAt      map[*Stmt]step
@@ -905,6 +907,7 @@ func (q *query) spread(n int) {
 				for _, c := range q.x.inv[s] {
 					if !c.dead && !q.cands[c] && q.touches(c.head) {
 						q.cands[c] = true
+						q.x.assumes(c)
 						q.add(c.head)
 					}
 				}
@@ -964,13 +967,18 @@ func (x *prover) joined(s *Stmt, depth int) *presburger.Formula {
 	if depth > 2 {
 		return presburger.And()
 	}
-	if x.joinsOf != x.gen || x.joins == nil {
-		x.joins, x.joinsOf = map[string]*presburger.Formula{}, x.gen
+	if x.joins == nil {
+		x.joins = map[string]*join_{}
 	}
 	key := fmt.Sprint(s.Res[0], depth)
-	if f, ok := x.joins[key]; ok {
-		return f
+	if j, ok := x.joins[key]; ok {
+		for c := range j.by {
+			x.assumes(c)
+		}
+		return j.f
 	}
+	by := x.by
+	x.by = map[*cand]bool{}
 	var ds []*presburger.Formula
 	term := TYield
 	if s.Op == OLoop {
@@ -1024,7 +1032,13 @@ func (x *prover) joined(s *Stmt, depth int) *presburger.Formula {
 		walk(sub)
 	}
 	f := presburger.Or(ds...)
-	x.joins[key] = f
+	x.joins[key] = &join_{f, x.by}
+	for c := range x.by {
+		if by != nil {
+			by[c] = true
+		}
+	}
+	x.by = by
 	return f
 }
 
@@ -1424,6 +1438,19 @@ func (x *prover) decide(way []step, neg *presburger.Formula, upto int) int {
 				x.Trace("   " + h.String())
 			}
 		}
+		if presburger.Quick(q.hyps) == presburger.Unsat {
+			return k/2 + 1
+		}
+		if upto < 4 || x.quick {
+			if ProveWhy != nil && dbg < 2 && k >= 2 && presburger.SatisfiesAll(last(q.hyps)) == presburger.Unsat {
+				dbg++
+				ProveWhy("MISSED")
+				for _, h := range q.hyps {
+					ProveWhy("M  " + h.String())
+				}
+			}
+			continue
+		}
 		switch presburger.SatisfiesAll(last(q.hyps)) {
 		case presburger.Unsat:
 			return k/2 + 1
@@ -1546,6 +1573,10 @@ func decideClaims(tg *emit.Target, f *Func, checked bool) error {
 	for _, s := range open {
 		ProveOpen = append(ProveOpen, fmt.Sprintf("%s: %s: %s: %s", ProveWhere, f.Name, s.Claim.Of, s.Claim.What))
 	}
+	if len(open) > 0 {
+		c := open[0].Claim
+		return fmt.Errorf("%s: %s requires %s, which is not proven", f.Name, core.ShowName(c.Of), c.What)
+	}
 	for s, m := range was {
 		s.Mode = m
 	}
@@ -1588,3 +1619,17 @@ func below(s *Stmt, in map[*Region]bool) {
 		walk(q)
 	}
 }
+
+// join_ is a join's formula, and the candidates it assumes.
+type join_ struct {
+	f  *presburger.Formula
+	by map[*cand]bool
+}
+
+func (x *prover) assumes(c *cand) {
+	if x.by != nil {
+		x.by[c] = true
+	}
+}
+
+var dbg int

@@ -14,6 +14,7 @@ import (
 	"oroboros/emit"
 	"oroboros/eval"
 	"oroboros/ir"
+	"oroboros/presburger"
 )
 
 // compile takes a source through the evaluator for a target, and writes the host's file.
@@ -282,6 +283,7 @@ func TestCases(t *testing.T) {
 
 func claims(t *testing.T) {
 	t.Logf("claims %+v", ir.ProveTotal)
+	t.Log("quick", presburger.QuickN, "overflow", presburger.QuickOver, "budget", presburger.QuickOut)
 	if os.Getenv("ORO_OPEN") != "" {
 		for _, o := range ir.ProveOpen {
 			t.Log("open ", o)

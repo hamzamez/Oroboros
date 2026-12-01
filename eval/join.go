@@ -15,6 +15,7 @@ type exit struct {
 	r     *region
 	val   Val
 	store map[int]Val
+	ren map[ir.V]ir.V // what the arms around it know of what is there
 }
 
 // guard is what a condition says of two values on one side of it: a rel b.
@@ -202,7 +203,10 @@ func (e *ev) merge(xs []exit, mark ir.V, outer map[int]Val) (Val, map[int]Val, [
 		}
 		st[id] = e.join(vals, mark, &cols, &res)
 	}
+	ren := e.ren
+	defer func() { e.ren = ren }()
 	for k, x := range open {
+		e.ren = x.ren
 		x.r.Args = nil
 		for _, c := range cols {
 			x.r.Args = append(x.r.Args, e.lift(c[k], x.r))
@@ -305,7 +309,7 @@ func (e *ev) branch(c Val, a, b func() Val) Val {
 		e.within(r, func() {
 			e.assume(cv, i == 0)
 			v := f()
-			xs = append(xs, exit{r, v, e.store})
+			xs = append(xs, exit{r, v, e.store, e.ren})
 		})
 		if r.closed {
 			r.T = ir.TUnreachable

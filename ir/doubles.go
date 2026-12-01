@@ -932,7 +932,7 @@ func (d *doubles) hostDoubles() {
 							changed = add(v) || changed
 						}
 					}
-				case OThe, ONeg, OIndex, ORestrict, OSet, OArray:
+				case OThe, ONeg, OIndex, ORestrict, OSet, OArray, OFreeze:
 					for _, a := range s.Args {
 						if host[a] && len(s.Res) == 1 {
 							changed = add(s.Res[0]) || changed
@@ -1411,10 +1411,12 @@ func (a *dfacts) stmt(s *Stmt) {
 		if res >= 0 && len(s.Args) > 0 {
 			a.set(res, a.get(s.Args[0]))
 		}
-	case ORestrict:
+	case ORestrict, OFreeze:
 		if res >= 0 {
 			a.set(res, a.get(s.Args[0]))
 		}
+	case ONew: // zeros
+		a.set(res, rv{})
 	case OSet:
 		if res >= 0 && len(s.Args) == 3 {
 			a.set(res, a.get(s.Args[0]).join(a.get(s.Args[2])))

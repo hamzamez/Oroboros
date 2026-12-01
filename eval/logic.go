@@ -2,6 +2,7 @@ package eval
 
 import (
 	"fmt"
+	"strings"
 
 	"oroboros/core"
 	"oroboros/ir"
@@ -178,6 +179,14 @@ func (e *ev) logicPrim(name string, as []Val) Val {
 			}
 			return e.logicCompare(ir.Rel(o), as[0], as[1])
 		}
+	}
+	switch local := name[strings.LastIndex(name, ".")+1:]; {
+	case local == "&&" && len(as) == 2:
+		return prop{ir.All(e.propOf(as[0]), e.propOf(as[1]))}
+	case local == "||" && len(as) == 2:
+		return prop{ir.Any(e.propOf(as[0]), e.propOf(as[1]))}
+	case local == "!" && len(as) == 1:
+		return prop{ir.Neg(e.propOf(as[0]))}
 	}
 	p, known := e.tg.Prims[name]
 	if !known {

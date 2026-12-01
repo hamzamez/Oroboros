@@ -621,7 +621,7 @@ export fn main() {
 ```
 
 The smallest box around two points: its low corner takes the smaller of each coordinate, its high
-corner the larger. A header may name the two results and claim something of their parts (chapter 17), and
+corner the larger. A header may name the two results and claim something of their parts (chapter 19), and
 the claim is proven of every pair of points:
 
 <!-- file docs/book/code/records/box.oro -->
@@ -817,7 +817,7 @@ payload, `'rect(Int × Int)`, is refused the same way. Chapter 14 carries a rect
 keeps its width and height in tables.
 
 **Labels are names, never values.** There is no `p[l]` with `l` computed: a label decided while
-the program runs would be a dictionary, and chapter 15's maps are that.
+the program runs would be a dictionary, and chapter 16's maps are that.
 
 ---
 
@@ -882,7 +882,7 @@ Not built, each waiting for a program that needs it:
   record have a zero, so `zero` of a record with a table part is refused, and there is no set of
   "tables of exactly n elements" to give it one.
 - **A record whose layout the program chooses** (which part first, how many bytes each) exists
-  only for a C struct, declared by a target (chapter 19). A program's own record has no layout,
+  only for a C struct, declared by a target (chapter 21). A program's own record has no layout,
   because it has no existence at run time.
 
 Deliberately not in the language: a record whose labels depend on a run-time choice, and a

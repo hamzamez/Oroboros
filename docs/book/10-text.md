@@ -789,7 +789,7 @@ Be clear about how much that is. A program in this language can *produce* any te
 two. It cannot yet *take text apart*: it cannot count, search or split a `String`. The message's
 last sentence says where that work goes: "read its bytes". Text that a program must examine
 is handled as a table of bytes (chapter 14), where length and position are plain integer
-questions with one answer each, and it becomes a `String` at the end, by 9.10's operations. The
+questions with one answer each, and it becomes a `String` at the end, by §10.10's operations. The
 repository's JSON reader and its word counter are written this way.
 
 Why not simply count characters, the one count every host could agree on? It could be done,
@@ -884,7 +884,7 @@ Hi!
 ```
 
 **`utf8_decode(bytes)`** is the string those bytes encode in UTF-8. One byte for `A`, two for
-`é`, three for `日`, four for the smile: 9.8's table, run forwards. Work the second one by
+`é`, three for `日`, four for the smile: §10.8's table, run forwards. Work the second one by
 hand. C3 is `11000011` and A9 is `10101001`; the table's second row says keep the last five
 bits of the first and the last six of the second: `00011` and `101001`, together `11101001`,
 which is 0xE9, `é`.
@@ -1169,7 +1169,7 @@ turns it into `||`. Both look at each character and ask one question of it: "is 
 strings into true and false is fixed by which characters it says yes to, so these two are the
 same idea with different answers.
 
-Chapter 19 needs both at once. Some C functions take a list of strings, each followed by its own
+Chapter 21 needs both at once. Some C functions take a list of strings, each followed by its own
 0, the list ending where two 0s meet. A piece of that list may not hold a 0, which would split it,
 and may not be empty, which would end the list early:
 
@@ -1274,7 +1274,7 @@ replaces anything that is not well-formed UTF-8 with the character U+FFFD, `�`
 reserves for "something unreadable was here". It never fails. `strings.ToUpper` needed no such
 step, because Go's source shows it always produces valid text, and its declaration says so.
 
-Chapter 18 is about writing those declarations.
+Chapter 20 is about writing those declarations.
 
 ---
 

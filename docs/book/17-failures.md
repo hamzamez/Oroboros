@@ -1,4 +1,4 @@
-# 16. Failures
+# 17. Failures
 
 Every function so far has done what it was asked. Give `half` an even number and it halves
 it. But ask for half of 7, or for the contents of a file that is not there, or for the
@@ -31,11 +31,11 @@ unheard error, why "it cannot fail" should be written down as a sentence in the 
 what a file system can say besides yes.
 
 The examples are in [code/fail/](code/fail/). `go run docs/book/check.go
-docs/book/16-failures.md` re-runs every block. Checked 2026-12-01.
+docs/book/17-failures.md` re-runs every block. Checked 2026-12-01.
 
 ---
 
-## 16.1 Three answers that do not work
+## 17.1 Three answers that do not work
 
 **Return a special number.** C's `getchar` returns −1 at the end of input; `indexOf` returns
 −1 for "not found". Chapter 11 met this: the special number is also an ordinary number, and
@@ -65,7 +65,7 @@ find out by reading the manual, or by an outage.
 
 ---
 
-## 16.2 A failure is a value
+## 17.2 A failure is a value
 
 Chapter 11 already has the right tool. "An answer, or a reason there is none" is a variant
 with two cases.
@@ -101,7 +101,7 @@ pub set Result(T, E) = 'ok(T) ∪ 'err(E) success 'ok relevant
 
 a variant with two cases and two parameters: **`'ok(T)`** carries an answer of kind `T`, and
 **`'err(E)`** carries a description of the failure, of kind `E`. (The two words after the
-cases, `success` and `relevant`, are what this chapter is about. They come in §16.3 and §16.5.)
+cases, `success` and `relevant`, are what this chapter is about. They come in §17.3 and §17.5.)
 Since it lives in another module, its tags are written `result.'ok` and `result.'err`
 (chapter 11).
 
@@ -120,7 +120,7 @@ know which of several things went wrong, use the second.
 
 ---
 
-## 16.3 Passing a failure on: `try`
+## 17.3 Passing a failure on: `try`
 
 One step that can fail is easy. Real work is several in a row, each needing the one before:
 open the file, *then* read it, *then* parse what was read. If any step fails, the whole
@@ -306,7 +306,7 @@ The result exists only at the export's edge, as chapter 11's tag and slots: 0 or
 
 ---
 
-## 16.4 A step that needs an earlier answer
+## 17.4 A step that needs an earlier answer
 
 In `eighth` each step used the answer of the one just before. Often a later step needs
 answers from *two* earlier ones: half of `a` plus half of `b`. Put one `try` inside the
@@ -404,7 +404,7 @@ fail, and the reader should be able to see the whole sequence at a glance.
 
 ---
 
-## 16.5 A result must be used
+## 17.5 A result must be used
 
 Failure-as-a-value has one weakness that exceptions do not: a value can be thrown away. Call
 a function that can fail, ignore what it returns, and you have C's `errno` again. This is
@@ -534,7 +534,7 @@ not be dropped has a name, relevance logic, and that is where the word is from.
 
 ---
 
-## 16.6 Giving up on purpose: `expect`
+## 17.6 Giving up on purpose: `expect`
 
 Some failures are part of the job. The user typed a file name that does not exist: tell them
 and carry on. Others mean the program itself is wrong. The configuration this program wrote
@@ -667,7 +667,7 @@ and the program stops.
 
 ---
 
-## 16.7 Failure in a loop
+## 17.7 Failure in a loop
 
 A `try` may be the last thing in a loop's arm, with `again` inside its block. If the step
 succeeds the loop goes round. If it fails, the failure is the loop's answer, and the loop is
@@ -719,7 +719,7 @@ its complete list of ways round, and the `try` adds one way out.
 
 ---
 
-## 16.8 The world can say no
+## 17.8 The world can say no
 
 So far the failures were invented. Here is a real one. Reading a file can fail in ways no
 program can prevent, and the library function says so in what it returns:
@@ -853,7 +853,7 @@ worked has nothing to report.)
 
 ---
 
-## 16.9 Failures of your own
+## 17.9 Failures of your own
 
 `Result` is a library declaration, not a built-in. Any variant can say which case is its
 success and that it must not be dropped:
@@ -951,7 +951,7 @@ problem needed.
 
 ---
 
-## 16.10 What other languages do
+## 17.10 What other languages do
 
 | | a failure is | passing it on | can it be silently dropped? | giving up |
 |---|---|---|---|---|
@@ -1030,4 +1030,4 @@ variant, `try` passes it on and `expect` is the one way to give up
 
 ---
 
-Next: [chapter 17](17-claims.md), Claims. How the compiler proves what a header says.
+Next: [chapter 18](18-claims.md), Claims. How the compiler proves what a header says.

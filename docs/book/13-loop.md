@@ -1125,7 +1125,7 @@ Each `again` belongs to the nearest loop around it: the inner one restarts the i
 the outer one the outer. Both loops are proven to stop, and all four additions to fit, the
 inner bound depending on the outer variable.
 
-When a loop body grows, the cleaner habit is 12.4's: give the inner loop a name by making it
+When a loop body grows, the cleaner habit is §13.4's: give the inner loop a name by making it
 a function (`stars`), and call it.
 
 An inner loop may give several values, which a tuple pattern takes apart before the outer loop

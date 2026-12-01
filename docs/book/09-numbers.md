@@ -113,7 +113,7 @@ moved one place left, 0.0825 is 825 with the point moved four.
 
 So every such number is **an integer divided by a power of ten**. Call the integer the
 **numerator** and the count of places the **scale**. These are the numbers a program can
-write. Dividing them makes more (9.4), and the whole set, every fraction of two integers, is
+write. Dividing them makes more (§9.4), and the whole set, every fraction of two integers, is
 what the compiler's messages call **N**, so this chapter will too.
 
 A literal can be written several ways, and each way names one number:
@@ -717,7 +717,7 @@ the documentation has a paragraph explaining that this is not a bug: Python's 2.
 2.675, but a number a hair below it. Here it is 2.675, so the tie is a real tie and the rule
 for ties applies.
 
-That also explains 8.1's pair: `num.decimal(x, 0)` rounds to the nearest with ties to even, so
+That also explains §9.1's pair: `num.decimal(x, 0)` rounds to the nearest with ties to even, so
 12.5 printed 12 and 13.5 printed 14.
 
 ---
@@ -970,7 +970,7 @@ func NumbersDearer(v0 int, v1 int) bool {
 ```
 
 Integers, and nothing else. No point anywhere, no library, no allocation. Read it as
-8.2's school arithmetic:
+§9.2's school arithmetic:
 
 - `money(a)` is `a` hundredths: the numerator is `a` itself, over 100.
 - `0.005` is 1/200. To add, both go over 200: `a * 2` two-hundredths plus 1.
@@ -1257,7 +1257,7 @@ no rounding at all.
 
 So the famous wrong answer is not wrong. It is the right answer to a different question, "what
 do three roundings give?", and the trouble in other languages is only that the roundings are
-invisible. Outside the block the same literals are exact (8.2's `laws.oro` printed 1 for the
+invisible. Outside the block the same literals are exact (§9.2's `laws.oro` printed 1 for the
 same grouping test). The block's braces show you exactly which operations are approximate.
 
 In 1991 a Patriot missile battery in Dhahran failed to intercept an incoming missile, and 28
@@ -1283,7 +1283,7 @@ export fn add(x ∈ F64, y ∈ F64) (F64) {
 gen: numbers-add: numbers-add: round(F64, #0.0 + #0.1) may overflow F64: its term within ±(2^1024 - 2^970) is not proven (it is in [-Inf, +Inf]); narrow the operands' sets, F64 ∩ [lo, hi] as set { x ∈ F64 : lo <= x && x <= hi }, or bound a loop's trip count (ADR 0086, numbers.md §3, §5)
 ```
 
-Refused, and for 8.7's reason: a rounding must land in its set. `F64` has a largest element,
+Refused, and for §9.7's reason: a rounding must land in its set. `F64` has a largest element,
 about 1.8 × 10³⁰⁸. Add two doubles near it and the sum is past the end. IEEE's answer is a
 special value called infinity. This language has no infinity: `F64` is a set of numbers, and
 infinity is not a number. So the sum must be proven to fit, and the message says how (`#0.0`

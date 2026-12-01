@@ -440,7 +440,7 @@ func TourMain() int {
 
 **Unlike** C's `assert` or Python's: **an `assert` never runs.** It is proven when the program is
 compiled, for every argument the header admits, or the program is refused; then it is erased. Here
-both calls had known arguments, so `main` is its two answers. Chapter 17 is the logic: what it
+both calls had known arguments, so `main` is its two answers. Chapter 19 is the logic: what it
 proves, how, and what it cannot.
 
 ## 1.5 An integer is an integer
@@ -615,7 +615,7 @@ gen: tour-square: its parameter n ∈ Int is any integer, and an entry point of 
 ```
 
 The program itself runs on Windows, since `main` takes nothing; it is the exported `square` that
-no C caller could use. Chapter 19 says what a Windows export can take and give. A bounded range is no trouble anywhere, even one whose square is above every
+no C caller could use. Chapter 21 says what a Windows export can take and give. A bounded range is no trouble anywhere, even one whose square is above every
 word:
 
 <!-- file docs/book/code/tour/wide.oro -->
@@ -906,8 +906,8 @@ func TourMain() string {
 back. Usenet used it in the 1980s to hide a joke's punchline from anyone who did not ask to see
 it.) The λ became a Go function literal over `int32`, the set Go's declaration of `Map` gives its
 argument, and its body was proven under that set. Go holds nothing after `Map` returns, so nothing
-outlives the call. Chapter 18 is functions a host calls: what the host promises about the order
-and number of its calls, and what a λ may do under each promise. Chapter 19 is the one function
+outlives the call. Chapter 20 is functions a host calls: what the host promises about the order
+and number of its calls, and what a λ may do under each promise. Chapter 21 is the one function
 Windows keeps, a window procedure.
 
 ## 1.7 One loop, and no recursion
@@ -1366,7 +1366,7 @@ This program too has a story. In 1986 Jon Bentley asked Donald Knuth to write, a
 his "literate programming", a program that prints the most frequent words of a text. Knuth's
 answer ran to ten pages of Pascal and a data structure invented for the occasion. Bentley then
 asked Doug McIlroy to review it, and McIlroy praised it and replied with six commands joined by
-Unix pipes that did the same job. Chapter 20 reads a whole program that does it a third way.
+Unix pipes that did the same job. Chapter 23 reads a whole program that does it a third way.
 
 ## 1.9 Variants and `case`
 

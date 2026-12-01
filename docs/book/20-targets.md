@@ -1,4 +1,4 @@
-# 18. Targets
+# 20. Targets
 
 One line has been in nearly every program since chapter 1, and it has never been explained:
 
@@ -28,11 +28,11 @@ implementations, what happens when a declaration lies, and where the "word" of c
 and the `[]byte` of chapter 14 were actually decided.
 
 The examples are in [code/hosts/](code/hosts/). `go run docs/book/check.go
-docs/book/18-targets.md` re-runs every block. Checked 2026-12-01.
+docs/book/20-targets.md` re-runs every block. Checked 2026-12-01.
 
 ---
 
-## 18.1 What `io.print_line` is
+## 20.1 What `io.print_line` is
 
 <!-- file docs/book/code/hosts/hello.oro -->
 ```go
@@ -127,7 +127,7 @@ host's big integer's. One name, `n ∈ Int`, prints every integer.
 
 ---
 
-## 18.2 The anatomy of a declaration
+## 20.2 The anatomy of a declaration
 
 Go's own library is declared the same way, a file per package, under `targets/go/`. Three
 declarations from `go/strings`, which chapter 10 used:
@@ -164,7 +164,7 @@ optimization.
 `set Word = -2^63..2^63-1`. Not `Int`, which is every integer and which no Go function takes. A
 call must prove its count is a word, as a table's store must prove its value is. And `where
 count >= 0`: Go's `strings.Repeat` panics on a negative count. Declared this way, that panic is
-chapter 17's obligation. Every call must prove `count >= 0`, and a program that could pass −1
+chapter 18's obligation. Every call must prove `count >= 0`, and a program that could pass −1
 does not compile.
 
 **The result's set.** `(-1..2^63-1)` for `Index`: Go's documentation says it returns −1 for
@@ -180,7 +180,7 @@ treats a call of it exactly as it treats a call of yours.
 
 ---
 
-## 18.3 Writing one
+## 20.3 Writing one
 
 Declarations are not reserved for the people who wrote the compiler. Go has a clock, and
 nothing in the library reaches it. Make a folder named for the module, and in it a file
@@ -310,7 +310,7 @@ is where that fact came from.
 
 ---
 
-## 18.4 One name, several hosts
+## 20.4 One name, several hosts
 
 The program above says `clock.year_of`. It does not say Go. Give JavaScript a file of its
 own:
@@ -382,7 +382,7 @@ right to object to a hand-written print routine in a language that has `fmt`.
 
 ---
 
-## 18.5 A declaration is believed
+## 20.5 A declaration is believed
 
 Here is the uncomfortable part. Nothing checks a declaration against the host. The compiler
 cannot read Go's source, or JavaScript's engine, or Windows. It takes your header as true.
@@ -466,7 +466,7 @@ one place, and be readable by a person. Here it is a set of headers, in the lang
 notation, in files you can open.
 
 This is why the project's host declarations are written by hand, by someone who read the
-host's source or documentation, with the evidence in a comment beside each (§18.2's million
+host's source or documentation, with the evidence in a comment beside each (§20.2's million
 inputs). A tool then compares each one with the host's actual signature and reports any
 that disagree. A declaration that claims less than the truth is safe and merely weak:
 `(Int)` where `(0..9)` would do loses you a proof and nothing else. A declaration that
@@ -633,7 +633,7 @@ with what was on the other side until the spacecraft did.
 That is this section's `small`, at a cost of 125 million dollars. It is why the declarations in
 this project are compared with the host by a tool, and why the tool's limits are stated.
 
-## 18.6 A function the host calls
+## 20.6 A function the host calls
 
 Some host functions take a function. Go's `strings.Map` takes one from scalars to scalars and
 applies it to every scalar of a string:
@@ -677,7 +677,7 @@ set RuneMap = fn(r ∈ int32) (m ∈ int32)
 fn Map(mapping ∈ RuneMap, s ∈ bytestring) (String) pure { host expr "strings.Map(${mapping}, ${s})" import "strings" }
 ```
 
-`RuneMap` is a *claim*, the set of functions of that shape (chapter 17). The host promises
+`RuneMap` is a *claim*, the set of functions of that shape (chapter 19). The host promises
 `r ∈ int32`, so the λ's body is decided under that. The λ owes its result in `int32`, because
 Go receives it as one; `fn(r) { r + 1 }` is refused, since `r + 1` can reach 2³¹. And the λ
 is applied only during the call: Go holds nothing afterwards, so it may read the values around
@@ -853,7 +853,7 @@ gen: hosts-main: h[x] := … is a store, defined only on its table's domain, and
 ```
 
 `t`'s elements are any integers, so `x` may be −1 or 16. The header says which they are, a
-claim on every element as chapter 17 writes one:
+claim on every element as chapter 19 writes one:
 
 <!-- file docs/book/code/hosts/histogram-js.oro -->
 ```go
@@ -937,7 +937,7 @@ variable of the program's, and one given to `allMatch` may not.
 
 A third kind of host promises its calls one after another and no order for them: it hands over a
 list one element at a time, and the list is its answer. A directory's listing is such an answer,
-and so are the windows of 19.8. Its declaration is `ordered` too, since the calls are a sequence,
+and so are the windows of §21.8. Its declaration is `ordered` too, since the calls are a sequence,
 and a count or a collection of what it visits is as good as a loop's over that list. What is not
 `ordered` is a host whose calls are only how it computes something else, as `allMatch`'s are.
 
@@ -1008,7 +1008,7 @@ in, a `nil` becomes `'none` and anything else `'some` of it. Coming out, `'some(
 is the *zero* of Go's type, `error(nil)`. They are exact because the test that reads a missing value
 (`== nil`) holds of the zero that writes one, and a type of which that is not so is refused.
 
-`ordered` is a claim like `pure` (§18.5): believed, not proven. The project keeps, beside each
+`ordered` is a claim like `pure` (§20.5): believed, not proven. The project keeps, beside each
 one, the sentence of the host's documentation that promises it, and a tool checks that the
 sentence is there: against `go doc` for Go, against the JDK's own source files for the JVM, and
 for JavaScript and Windows the sentence and the page it came from are kept, read once by a person.
@@ -1032,7 +1032,7 @@ number:
 
 <!-- file docs/book/code/hosts/counter.oro -->
 ```go
-// docs/book/18-targets.md §18.6: a function the browser keeps.
+// docs/book/20-targets.md §20.6: a function the browser keeps.
 use browser
 use browser/document
 use browser/Node
@@ -1089,7 +1089,7 @@ one variable cannot be two, so it is refused:
 
 <!-- file docs/book/code/hosts/no-page.oro -->
 ```go
-// docs/book/18-targets.md §18.6: two pages of a state in a definition's own scope.
+// docs/book/20-targets.md §20.6: two pages of a state in a definition's own scope.
 use browser
 use browser/document
 use browser/EventTarget
@@ -1138,7 +1138,7 @@ interface, and by asking a browser.
 
 ---
 
-## 18.7 What else a target says
+## 20.7 What else a target says
 
 Declarations of functions are most of a target. The rest is a short list of facts about the
 host, and several things earlier chapters stated as given were read from it.
@@ -1313,12 +1313,12 @@ export fn main() {
 string, a Boolean or a double has one Go type and needs no saying. `Unmarshal` goes the other way. It is given a *place*,
 the cell `n`, and reads from the note that it holds an integer.
 
-## 18.8 The four targets
+## 20.8 The four targets
 
 | target | the host | a program becomes |
 |---|---|---|
 | `go` | the Go toolchain | Go source |
-| `browser` | a browser: a JavaScript engine and a page's document (§18.6) | an ES module |
+| `browser` | a browser: a JavaScript engine and a page's document (§20.6) | an ES module |
 | `java` | the Java virtual machine: Android | Java source |
 | `windows` | Windows on x86-64, through LLVM | LLVM IR, then a native executable |
 
@@ -1351,7 +1351,7 @@ operating system's exported calls, and things such as printing an integer or joi
 strings are written in this language on top of those. Chapter 10's string of bytes with its
 length in front, chapter 15's block of memory for a buffer: on Windows somebody had to
 decide those, and it is all in `targets/llvm/`, `targets/win32/` and each member's directory.
-Calling the operating system from a program, as C does, is chapter 19.
+Calling the operating system from a program, as C does, is chapter 21.
 
 That the same source means the same thing on all of them is the claim the whole design is
 built to keep. It is why an integer is an integer and not a machine word (chapter 7), why a
@@ -1373,7 +1373,7 @@ says which.
 
 ---
 
-## 18.9 What other languages do
+## 20.9 What other languages do
 
 Calling code written in another language is called a **foreign function interface**, and
 every language has to have one, because the operating system is foreign to all of them.
@@ -1390,13 +1390,13 @@ every language has to have one, because the operating system is foreign to all o
 
 Two of those rows are close relatives.
 
-TypeScript's declaration files are this chapter's §18.5. A `.d.ts` file states the types of
+TypeScript's declaration files are this chapter's §20.5. A `.d.ts` file states the types of
 a JavaScript library that was written without any, the compiler believes it, and a wrong
 one makes the type checker confidently wrong. The TypeScript community's answer is the
 same as this project's: write them carefully, keep them in one known place, and test them
 against the real library.
 
-Kotlin Multiplatform's `expect` and `actual` are §18.4: declare a name once, provide it
+Kotlin Multiplatform's `expect` and `actual` are §20.4: declare a name once, provide it
 per platform. The difference here is that the provided thing may be one line of host text,
 with no wrapper function left at run time. `io.print_line("hello")` on Go *is*
 `fmt.Println("hello")`, and nothing stands between them.
@@ -1480,5 +1480,5 @@ a target states how it realizes each of the language's names
 
 ---
 
-Next: [chapter 19](19-c.md), Calling C. The operating system's own functions, declared as C
+Next: [chapter 21](21-c.md), Calling C. The operating system's own functions, declared as C
 declares them.

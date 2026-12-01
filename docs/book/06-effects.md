@@ -607,7 +607,7 @@ it checked: effect types were decided against, and §6.14 says what was bought w
 There is one place the word may be asked for, and it is the other way round: a function you
 *receive*. A definition that takes a function as a parameter may require a pure one, `c ∈
 fn(u ∈ Int, v ∈ Int) (Int) pure`, and then each call owes an argument that reaches no effect.
-That is how a sort can reason about its comparator, and it is chapter 17's, since it needs
+That is how a sort can reason about its comparator, and it is chapter 19's, since it needs
 sets. The word is still a claim about what is called, never a declaration that makes
 something so.
 
@@ -893,7 +893,7 @@ Three later chapters meet effects again, and each adds one thing:
 - **State** ([chapter 15](15-state.md)). Writing to storage is an effect, and so is reading storage
   that may be written. It is an effect the language itself has, where all of this chapter's came
   from the host.
-- **Failures** ([chapter 16](16-failures.md)). Giving up is an effect too: it is something an
+- **Failures** ([chapter 17](17-failures.md)). Giving up is an effect too: it is something an
   expression does besides having a value.
 
 ---
@@ -905,7 +905,7 @@ Three later chapters meet effects again, and each adds one thing:
   by equals, so effects are its one condition.
 - **One word, `pure`, on each host operation**, in the target's file. No word means an effect. A
   program cannot write it on its own definitions; a function of yours has an effect if applying it
-  reaches one. A definition may *require* a pure function as a parameter (chapter 17).
+  reaches one. A definition may *require* a pure function as a parameter (chapter 19).
 - **Without an effect, an expression may be dropped, copied and moved. With one, it is evaluated
   exactly once, where it was written, in the order written.** Gentzen's weakening, contraction
   and exchange, each denied.

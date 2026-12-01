@@ -484,7 +484,7 @@ public class UseSum {
 }
 ```
 
-**Windows.** A function exported for C callers is chapter 19 §19.10's.
+**Windows.** A function exported for C callers is chapter 21 §21.10's.
 
 ## 0.6 Working outside the repository
 

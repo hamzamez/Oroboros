@@ -832,7 +832,7 @@ equal
 ```
 
 Reversing twice changes nothing, reversing once does here, and `1, 2, 1` reads the same both
-ways. No reversed table is ever built: `reversed(t)` is a rule (14.5), and comparing a rule with a
+ways. No reversed table is ever built: `reversed(t)` is a rule (§14.5), and comparing a rule with a
 table reads both at each position, so the comparison is one loop over `t`. Where two stored tables
 are compared, each host's own comparison does it (Go's `slices.Equal`, the JVM's
 `Arrays.equals`), and on a host with none, a loop written in the language.

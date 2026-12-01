@@ -609,7 +609,7 @@ Interval arithmetic is from Ramon Moore's work on numerical error (1966). Using 
 facts about a program without running it is the founding example of **abstract interpretation**
 (Patrick and Radhia Cousot, 1977): run the program not on numbers but on *descriptions* of
 numbers, here "somewhere between lo and hi", and whatever holds of the description holds of
-every run. The compiler has finer tools than intervals, and [chapter 17](17-claims.md) is about
+every run. The compiler has finer tools than intervals, and [chapter 18](18-claims.md) is about
 them. Most of the time intervals are enough.
 
 ## 7.6 A condition is a fact
@@ -853,7 +853,7 @@ it is the same function; `(0..2^80)` says more, and the compiler proves it (§7.
 
 **Or ask for the trap.** `-checked` is a flag of the compiler, and it applies where a value must
 be held in a word by something other than a claim: an index of a table (chapter 14) or a
-host's parameter (chapter 18), which the program cannot prove it fits. There it emits the host's
+host's parameter (chapter 20), which the program cannot prove it fits. There it emits the host's
 own checked arithmetic, and the program stops when it runs if the value leaves the word. A claim
 in a header is never a trap: it is decided when the program is compiled, as `square64`'s was.
 
@@ -1406,8 +1406,8 @@ portable to go, browser, java — not windows
 number up to 2⁶⁰, which a JavaScript number cannot hold exactly, so on JavaScript its parameter
 is a `BigInt` and on the other three an integer word: the same set, two representations. `next`
 takes every integer. Go, the JVM and JavaScript each have a type for that, and Windows does not:
-a Windows program's callers are C's, and C has no integer of any size (chapter 19,
-§19.10, has the
+a Windows program's callers are C's, and C has no integer of any size (chapter 21,
+§21.10, has the
 whole of what a Windows export takes and gives).
 
 <!-- gen windows docs/book/code/integers/words.oro -->
@@ -1617,7 +1617,7 @@ func IntegersGrows(v0 int, v1 int) int {
 }
 ```
 
-Chapter 17 says how such a promise is decided, and what else one may say: "for every" and
+Chapters 18 and 19 say how such a promise is decided, and what else one may say: "for every" and
 "there is".
 
 **An entry point's parameters need their sets.** A function used only inside the program takes
@@ -1754,7 +1754,7 @@ func IntegersRun(v0 int) int {
 }
 ```
 
-How harder claims are proven is [chapter 17](17-claims.md). Where they live: **on a function, in
+How harder claims are proven is [chapter 18](18-claims.md). Where they live: **on a function, in
 its header, named or not, and nowhere else.** An expression carries no annotation.
 
 ## 7.13 What other languages do
@@ -1831,9 +1831,9 @@ Not built, each waiting for a program that needs it:
 
 - **An integer of any size at a Windows export.** A C caller has no such type, so an exported
   parameter that is any integer is refused there, and the format a library would hand one to C in
-  (digits and a count, or text) is undecided. Chapter 19 §19.10.
+  (digits and a count, or text) is undecided. Chapter 21 §21.10.
 - **A map read at a key of any size** is refused as an operand held above the word, though the
-  answer is known: no such key is in the map. Chapter 15.
+  answer is known: no such key is in the map. Chapter 16.
 - **On JavaScript**, the unsigned word as two halves does not yet divide by a small constant or
   shift by a variable; those values are `BigInt`s, correct and slower.
 - **A dead guard** is not refused (chapter 5).

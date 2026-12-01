@@ -1,0 +1,63 @@
+// words: how often each word of a file occurs, the most frequent first.
+//
+// A word is a run of ASCII letters, folded to lower case. The report is the ten most
+// frequent, the more frequent first, and words equally frequent in alphabetical order.
+use os
+use io
+use result
+use sort
+
+cap_in = 2^24   // the largest file accepted, in bytes
+wmax = 2^20     // the most distinct words counted
+top = 10        // how many the report shows
+
+fn letter?(c) { c >= 65 && c <= 90 || c >= 97 && c <= 122 }
+
+// a capital as its small letter, and a byte that is not ASCII as a space
+fn fold(c) { if c >= 65 && c <= 90 { c + 32 } else if c < 128 { c } else { 32 } }
+
+// the position just past the word that starts at i
+fn word_end(src, i) {
+    loop j = i + 1 {
+        j < 0 || j >= len(src) -> j
+        letter?(src[j]) -> again(j + 1)
+        else -> j
+    }
+}
+
+fn count(src) {
+    n = len(src)
+    low = alloc(array { fold(src[i]) : i ∈ 0..n-1 })
+    var m := map(wmax)
+    loop i = 0 {
+        i < 0 || i >= n || len(m) >= wmax -> ()
+        letter?(src[i]) -> {
+            e = word_end(src, i)
+            w = ascii(low, i, e - i)
+            m[w] := (case m[w] { 'some(k) -> k; 'none -> 0 }) + 1
+            again(e)
+        }
+        else -> again(i + 1)
+    }
+    m
+}
+
+fn report(m) {
+    ks = keys(m)
+    n = len(ks)
+    ns = alloc(array { case m[ks[i]] { 'some(k) -> k; 'none -> 0 } : i ∈ 0..n-1 })
+    ord = sort.by(array { i : i ∈ 0..n-1 }, fn(i, j) { ns[j] - ns[i] })
+    loop i = 0 {
+        i >= n || i >= top -> ()
+        else -> { io.print_line(decimal(ns[ord[i]]) ++ "\t" ++ ks[ord[i]]); again(i + 1) }
+    }
+    io.print_line(decimal(n) ++ " distinct words")
+}
+
+pub fn run(path ∈ String) {
+    case os.ReadFile(path) {
+        result.'ok(src) ->
+            if len(src) > cap_in { io.print_line("words: file is larger than this tool accepts") } else { report(count(src)) }
+        result.'err(k) -> io.print_line("words: cannot read that file")
+    }
+}

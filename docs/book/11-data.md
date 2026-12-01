@@ -442,7 +442,7 @@ build: a `case` takes apart a value of one variant, and this one tests a value o
 ```
 
 It is worth asking how the compiler could get this wrong. A light is held as a number, 0 for
-`'red`, 1 for `'green`, and a switch is held as a number too, 1 for `'on` (11.9). Compare the two
+`'red`, 1 for `'green`, and a switch is held as a number too, 1 for `'on` (§11.9). Compare the two
 numbers and `'on` *is* `'green`: the answer is 25, and nothing in the machine objects. The number is
 the tag's place in its own variant, and it says nothing of which variant. (The compiler did get it
 wrong until 2026-11-29.) So two variants are two sets however alike their members look, and
@@ -621,7 +621,7 @@ func DataFive(v0 int) bool {
 The tags became the test `n > 4`, as in `or_zero`, and the payloads `n == 5`. There is no `'some`
 left to compare.
 
-Looking something up in a map (chapter 15) answers with it, and chapter 16's failures are the
+Looking something up in a map (chapter 16) answers with it, and chapter 17's failures are the
 same shape with a reason attached to the "nothing".
 
 ---
@@ -795,7 +795,7 @@ Fizz
 
 An arm with a guard takes only some of its pattern's values, so by itself it covers nothing for
 certain. Two guards can cover something together, and that is a claim about arithmetic, which the
-logic of chapter 17 decides. These two leave out 0:
+logic of chapter 19 decides. These two leave out 0:
 
 <!-- file docs/book/code/data/no-guard-cover.oro -->
 ```go
@@ -1135,7 +1135,7 @@ func DataCode(v0 int) int {
 ```
 
 A light inside a maybe, two `case`s deep, and the residue is two comparisons of `n`. The
-`'amber` arm had to be written (11.5) and costs nothing: `signal` never makes an amber, so no
+`'amber` arm had to be written (§11.5) and costs nothing: `signal` never makes an amber, so no
 path reaches it.
 
 `digit_of` from 11.7 compiles the same way:
@@ -1236,7 +1236,7 @@ have the caller look at the error first. That is a variant spelled as a tuple: t
 where the rule "exactly one of them means something" lives in the programmer's head. Here the
 rule is in the declaration, and the tuple is what the compiler emits to honour it.
 
-On JavaScript the same three functions return `{f0: …, f1: …}`, as 11.2's tuples did.
+On JavaScript the same three functions return `{f0: …, f1: …}`, as §11.2's tuples did.
 
 **Into an exported function, a variant does not go.** A caller outside the program would have to
 send the tag and the slots itself, and that is not built:

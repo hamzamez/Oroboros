@@ -968,7 +968,7 @@ export fn main() {
 (`io.print_line` prints a line and `decimal` is a number's text; both are chapter 1's.) Programs
 get the middle test wrong in both directions. Lotus 1-2-3, the spreadsheet of the 1980s, treated
 1900 as a leap year; Microsoft Excel copied the mistake on purpose so that Lotus files would open
-with the same dates, and to this day Excel has a 29 February 1900 that never happened. Chapter 17
+with the same dates, and to this day Excel has a 29 February 1900 that never happened. Chapter 19
 comes back to this function and proves a claim about it.
 
 Every piece of this chapter is in that output. The `&&` is an `if`, with `false` for its other

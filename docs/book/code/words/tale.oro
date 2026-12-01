@@ -1,0 +1,5 @@
+use words
+
+export fn main() {
+    words.run("docs/book/code/words/tale.txt")
+}

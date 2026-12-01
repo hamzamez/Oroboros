@@ -1,6 +1,6 @@
-# 20. A whole program
+# 22. A whole program
 
-Sixteen chapters, each about one idea, each with examples of five or ten lines. A reader
+Twenty chapters, each about one idea, each with examples of five or ten lines. A reader
 could finish them knowing every construct and still not know what a *program* looks like:
 which constructs carry the weight, how the pieces meet, how much of the text is about the
 problem and how much is about proof.
@@ -21,11 +21,11 @@ and prints the subtotal, the sales tax and the total:
 It is 74 lines. It reads a file that may not exist, treats text that may be malformed, does
 exact arithmetic on money, and runs unchanged on Go, the JVM, Windows and Node. It is adapted from
 `examples/num/ledger.oro` in this repository, and it is in [code/whole/](code/whole/). `go
-run docs/book/check.go docs/book/20-whole.md` re-runs every block. Checked 2026-11-16.
+run docs/book/check.go docs/book/22-whole.md` re-runs every block. Checked 2026-12-01.
 
 ---
 
-## 20.1 Running it
+## 22.1 Running it
 
 Before reading it, watch it work. The program is a module, `ledger`, with one public
 function, and a three-line entry program names the file:
@@ -73,7 +73,7 @@ Windows executable with no runtime under it. Now the source.
 
 ---
 
-## 20.2 The header
+## 22.2 The header
 
 <!-- part docs/book/code/whole/ledger.oro -->
 ```go
@@ -96,16 +96,16 @@ Chapter 9 said that choice belongs in the program text. It belongs in the first 
 
 **Four `use` lines** (chapter 4). Not one of them is the language. `io` prints, `os` reads
 files, `num` writes a number as text, `result` is the variant a fallible function returns.
-Chapter 18 showed what each is underneath: a folder with a file per target. This program
+Chapter 20 showed what each is underneath: a folder with a file per target. This program
 never says which target, and that is why it runs on four.
 
 **`cap_in = 2^16`** is a constant (chapter 3): a name for a number, computed while
-compiling. It is the largest file the program accepts, 65536 bytes, and 20.7 asks what
+compiling. It is the largest file the program accepts, 65536 bytes, and §22.7 asks what
 depends on it.
 
 ---
 
-## 20.3 Two small functions
+## 22.3 Two small functions
 
 <!-- part docs/book/code/whole/ledger.oro -->
 ```go
@@ -135,8 +135,8 @@ Three things are packed into those six lines.
 
 - **`0.01` is one hundredth, exactly** (chapter 9). `digits * 0.01` is an exact decimal. No
   double is anywhere in this program.
-- **The header's sets are claims** (chapters 7 and 17). `digits ∈ 0..10^7` and `places ∈
-  0..2` are obligations on whoever calls `price`. The loop must prove them, and 19.5 shows
+- **The header's sets are claims** (chapters 7 and 18). `digits ∈ 0..10^7` and `places ∈
+  0..2` are obligations on whoever calls `price`. The loop must prove them, and §22.5 shows
   how.
 - **The three arms give three different scales**: hundredths, tenths, units. The compiler
   holds a decimal as an integer numerator at a scale known while compiling (chapter 9), so
@@ -148,7 +148,7 @@ Neither function exists when the program runs. Both are unfolded where they are 
 
 ---
 
-## 20.4 The report
+## 22.4 The report
 
 <!-- part docs/book/code/whole/ledger.oro -->
 ```go
@@ -170,7 +170,7 @@ one expression.
   two places. *Within what*: 0 to 10¹⁰. *Which way*: `'half_away`, a half-cent goes up. That
   mode is the tax authority's choice. The default, ties to even, would be the statistician's.
 - The rounding **must land in its set**, an obligation. It is proven from a bound on `sum`
-  that the loop maintains, and 19.6 removes that bound to show the refusal.
+  that the loop maintains, and §22.6 removes that bound to show the refusal.
 
 Then three lines of output. `num.decimal(sum, 2)` is the number as text with two places,
 `++` joins text (chapter 10), and `io.print_line` is the effect (chapter 6). The three prints
@@ -181,7 +181,7 @@ In a program that used doubles they would add up most of the time.
 
 ---
 
-## 20.5 The loop
+## 22.5 The loop
 
 This is the heart: thirty-six lines that turn bytes into a sum.
 
@@ -261,7 +261,7 @@ the line is over.
 - Then five cells go back to their starting values, ready for the next line.
 
 The `&& sum < 10^10` is a guard of the kind chapter 13 described: a bound stated where the
-compiler can lean on it. 19.6 returns to it.
+compiler can lean on it. §22.6 returns to it.
 
 <!-- part docs/book/code/whole/ledger.oro -->
 ```go
@@ -324,7 +324,7 @@ past it.
 
 ---
 
-## 20.6 The world
+## 22.6 The world
 
 <!-- part docs/book/code/whole/ledger.oro -->
 ```go
@@ -338,7 +338,7 @@ pub fn run(path) {
 
 The last function, and the only `pub` one (chapter 4): the module's whole interface.
 
-`os.ReadFile(path)` returns a result (chapter 16), and the `case` answers for both tags.
+`os.ReadFile(path)` returns a result (chapter 17), and the `case` answers for both tags.
 There is no way to reach `src` except through the `'ok` arm, so there is no way to forget
 that the file might not be there.
 
@@ -385,7 +385,7 @@ job.
 
 ---
 
-## 20.7 Taking the guards out
+## 22.7 Taking the guards out
 
 The claim of this book is that those guards are not decoration. The way to check a claim
 like that is to remove one and see what happens. Each program below is the ledger with one
@@ -459,12 +459,12 @@ line to see what breaks is how you find which lines carry the proof.
 One honest note about the messages. Remove `digits < 10^6` and the refusal comes from far
 away, inside the library function that prints the result, which is the first place the
 too-large number gets somewhere it does not fit. The compiler tells you where the proof
-broke, and that is not always where the cause is. Chapter 17's advice applies: state what
+broke, and that is not always where the cause is. Chapter 18's advice applies: state what
 you believe near where you believe it, and the refusal moves there.
 
 ---
 
-## 20.8 What came out
+## 22.8 What came out
 
 <!-- gen go docs/book/code/whole/purchases.oro -->
 ```go
@@ -513,19 +513,19 @@ said.
 
 ---
 
-## 20.9 What the program is made of
+## 22.9 What the program is made of
 
 Count the 74 lines by what they are for.
 
 | | lines | chapters |
 |---|---|---|
 | comments and blank lines | 13 | |
-| imports and a constant | 5 | 2, 3 |
-| the two helpers | 8 | 4, 6, 8, 9 |
-| the report: arithmetic and printing | 6 | 5, 8, 9 |
-| the state: seven cells | 7 | 13 |
-| the loop and its arms | 29 | 4, 10, 11, 12 |
-| the file and its failures | 6 | 3, 14, 16 |
+| imports and a constant | 5 | 3, 4 |
+| the two helpers | 8 | 5, 7, 9, 10 |
+| the report: arithmetic and printing | 6 | 6, 9, 10 |
+| the state: seven cells | 7 | 15 |
+| the loop and its arms | 29 | 5, 11, 13, 14 |
+| the file and its failures | 6 | 4, 17, 20 |
 
 And by a different cut: of the lines that do something, which are about the *problem* and
 which are about *proof*?
@@ -534,7 +534,7 @@ Almost none are about proof alone. There is no annotation here that exists only 
 the compiler: no invariant, no assertion, no cast. What there is instead are five small
 tests (`digits < 10^6`, `places < 2`, `qty < 100`, `sum < 10^10`, `len(src) >= cap_in`), and
 each is also a statement of what input the program accepts. The sets on `price`'s header
-are two more. That is the whole cost of every guarantee in 19.7.
+are two more. That is the whole cost of every guarantee in §22.7.
 
 It is worth saying what those guarantees are, for this one program, as a list:
 
@@ -549,7 +549,7 @@ every file that could ever be given to it.
 
 ---
 
-## 20.10 Where to go from here
+## 22.10 Where to go from here
 
 This book has taught what is decided and built. The repository holds a good deal more.
 
@@ -569,15 +569,14 @@ rejected. If something in this language seemed strange to you (no recursion, no 
 length, a guard where you wanted an assertion), the reason is written down there, and so is
 the argument against it.
 
-**What is not built.** Callbacks a host calls during a call, concurrency, text you can take
-apart, a variant that carries a record. Each is specified or researched and waiting for a program
-that needs it. This book's own [README](README.md) lists, by number, every place where writing a
+**What is not built.** Concurrency, text you can take apart, a table that grows, a variant that
+carries a record. Each is specified or researched and waiting for a program that needs it, and
+each chapter ends with its own list. This book's own [README](README.md) lists, by number, every place where writing a
 chapter found the compiler doing something other than what the specification says. It is a
 long list. A language whose book is checked against its compiler has one.
 
-The idea under all nineteen chapters is small enough to say in a breath. *Write what you
-mean: an integer, a set, a table, a failure. Let the compiler turn it into what the host
-already does well. And have it prove, before the program exists, that the two agree.*
+**Two more programs.** The next two chapters read a program that collects, a word counter,
+and a program that waits, a text editor with a window.
 
 ---
 
@@ -593,3 +592,19 @@ already does well. And have it prove, before the program exists, that the two ag
 - **Take a guard out and read the refusal.** It is the fastest way to learn what a line was
   for.
 - **Nothing that helped you write the program is left in what runs.**
+
+## Not built yet, and the decisions
+
+What this program had to work around is in its chapters' own lists: text is examined as bytes
+([chapter 10](10-text.md)), a number with a point lives in bindings and cells of a fixed
+scale ([chapter 9](09-numbers.md)), and the file is read whole, with a stated limit.
+
+The decisions the program leans on: exact numbers and one written rounding
+([ADR 0086](../decisions/0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md));
+a failure is a value ([0040](../decisions/0040-a-failure-is-a-value-of-a-marked-sum.md)); local
+state as cells ([0047](../decisions/0047-local-state-is-a-scope-and-a-cell-is-a-loop-variable.md));
+portability computed ([0026](../decisions/0026-an-int-is-an-integer.md)).
+
+---
+
+Next: [chapter 23](23-words.md), a second program: counting words, and an argument from 1986.

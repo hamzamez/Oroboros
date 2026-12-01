@@ -135,6 +135,9 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 func (e *ev) version(old, v Val) Val {
 	switch o := old.(type) {
 	case tab:
+		for _, c := range o.cols {
+			e.writes(c, "a call it is lent to")
+		}
 		switch n := v.(type) {
 		case tab:
 			return tab{shape: o.shape, cols: n.cols, live: true, strided: o.strided}
@@ -142,11 +145,12 @@ func (e *ev) version(old, v Val) Val {
 			return tab{shape: o.shape, cols: []Val{n}, live: true, strided: o.strided}
 		}
 	case mapv:
+		e.writes(o.v, "a call it is lent to")
 		switch n := v.(type) {
 		case mapv:
-			return mapv{o.shape, n.v, true}
+			return mapv{o.shape, n.v, true, o.cap}
 		case dyn:
-			return mapv{o.shape, n, true}
+			return mapv{o.shape, n, true, o.cap}
 		}
 	}
 	return v
@@ -165,6 +169,17 @@ func (e *ev) apart(name string, as []Val) {
 				over := true
 				for i := 0; i < n; i++ {
 					over = over && p.path[i] == q.path[i]
+				}
+				if over && p.of != nil && q.of != nil {
+					f, args, _ := e.formula(func() Val {
+						a := e.propOf(e.logicPrim("<=", []Val{p.of.hi, q.of.lo}))
+						b := e.propOf(e.logicPrim("<=", []Val{q.of.hi, p.of.lo}))
+						return prop{ir.Any(a, b)}
+					})
+					if f != nil {
+						e.require(f, args, name, e.what(f, args)+", two parts of one buffer lent at once")
+						continue
+					}
 				}
 				if over {
 					e.refuse("one place is lent to one call of %s twice (ADR 0205, P2)", core.ShowName(name))
@@ -212,7 +227,7 @@ func (e *ev) known(v ir.V, ty string) Val {
 		return tab{shape: sh, cols: []Val{dyn{v}}, live: live, strided: len(atoms(sh)) > 1}
 	}
 	if _, x, ok := core.MapTypes(ty); ok {
-		return mapv{e.ofSet(x), dyn{v}, false}
+		return mapv{e.ofSet(x), dyn{v}, false, nil}
 	}
 	return dyn{v}
 }
@@ -657,8 +672,17 @@ func (e *ev) insert(m, k, x Val) Val {
 	if t.shape != nil && len(xs) != len(atoms(t.shape)) {
 		panic(reshape{shape: shapeOf(x)})
 	}
+	e.stands(t.v)
+	if t.cap != nil {
+		n := e.length(t)
+		p, ps, _ := e.formula(func() Val { return e.logicPrim("<", []Val{n, t.cap}) })
+		if p != nil {
+			e.require(p, ps, "a map's capacity", e.what(p, ps))
+		}
+	}
 	args := append([]ir.V{e.atom(t.v), e.atom(k)}, e.atoms(xs)...)
-	return mapv{shapeOf(x), e.one(ir.Stmt{Op: ir.OInsert, Args: args}), true}
+	e.writes(t.v, "an insert")
+	return mapv{shapeOf(x), e.one(ir.Stmt{Op: ir.OInsert, Args: args}), true, t.cap}
 }
 
 // end is a range's least or greatest element.

@@ -8,6 +8,7 @@ import (
 type region struct {
 	*ir.Region
 	closed bool
+	over   []ir.V // what was written over in it
 }
 
 // exit is where an edge leaves: the region it leaves, its value, and what the places hold there.
@@ -130,7 +131,7 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 				e.refuse("one arm of a choice gives a map and another %s", kind(v))
 			}
 			return w.v
-		})[0], f.live}
+		})[0], f.live, f.cap}
 	}
 	for _, v := range vs {
 		switch v.(type) {
@@ -224,7 +225,13 @@ func (e *ev) within(r *region, f func()) {
 	for k, v := range sren {
 		e.ren[k] = v
 	}
+	n := len(e.log)
 	f()
+	r.over = append(r.over, e.log[n:]...)
+	for _, v := range e.log[n:] {
+		delete(e.gone, v)
+	}
+	e.log = e.log[:n]
 	e.outer = e.outer[:len(e.outer)-1]
 	e.cur, e.store, e.ren = sr, ss, sren
 }
@@ -303,6 +310,7 @@ func (e *ev) branch(c Val, a, b func() Val) Val {
 	mark := e.b.Next()
 	var xs []exit
 	var subs []*ir.Region
+	var over []ir.V
 	for i, f := range []func() Val{a, b} {
 		r := &region{Region: &ir.Region{T: ir.TYield}}
 		subs = append(subs, r.Region)
@@ -311,10 +319,12 @@ func (e *ev) branch(c Val, a, b func() Val) Val {
 			v := f()
 			xs = append(xs, exit{r, v, e.store, e.ren})
 		})
+		over = append(over, r.over...)
 		if r.closed {
 			r.T = ir.TUnreachable
 		}
 	}
+	e.again_(over)
 	v, st, res := e.merge(xs, mark, e.store)
 	e.store = st
 	if len(res) > 0 || len(subs[0].Stmts) > 0 || len(subs[1].Stmts) > 0 {

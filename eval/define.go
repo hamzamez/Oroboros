@@ -4,8 +4,10 @@ import (
 	"fmt"
 	"os"
 	"sort"
+	"strings"
 
 	"oroboros/core"
+	"oroboros/emit"
 	"oroboros/ir"
 )
 
@@ -28,6 +30,11 @@ func claims(sig *core.Sig) bool {
 	}
 	if sig.Stated() != nil || sig.ResultRange != nil {
 		return true
+	}
+	for _, p := range sig.Params {
+		if strings.HasPrefix(p.Type, "buffer ") && saysOf(p.Type) {
+			return true
+		}
 	}
 	says := func(ty string) bool { return saysOf(ty) }
 	for _, r := range sig.Results {
@@ -69,6 +76,7 @@ func (p *Program) claim(name string) status {
 		return s
 	}
 	p.claimed[name] = each
+	defer p.arrows(name)()
 	f, err := p.atUnknowns(name)
 	if err != nil && os.Getenv("ORO_DEF") != "" {
 		fmt.Println("DEF", name, err)
@@ -89,7 +97,7 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 		return nil, fmt.Errorf("no body")
 	}
 	for _, q := range sig.Params {
-		if q.Arrow != nil {
+		if q.Arrow != nil && p.Target.Prims[arrowName(q.Name)].Form == "" {
 			return nil, fmt.Errorf("a function")
 		}
 	}
@@ -118,8 +126,11 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 	}
 	var as []Val
 	for _, q := range sig.Params {
-		a := e.unknown(q.Type, &params)
-		as = append(as, a)
+		if q.Arrow != nil {
+			as = append(as, glob{arrowName(q.Name)})
+			continue
+		}
+		as = append(as, e.unknown(q.Type, &params))
 	}
 	e.places(name, v, as)
 	e.given(name, as)
@@ -156,6 +167,11 @@ func (e *ev) owesOwn(name string, sig *core.Sig, as, before []Val, r Val) {
 		}
 	} else {
 		e.owesSet(name, r, sig.Result)
+	}
+	for i, p := range sig.Params { // what is left in what it was lent
+		if _, ok := as[i].(place); ok && core.ArrayElem(p.Type) != "" && saysOf(p.Type) {
+			e.owesSet(name, as[i], p.Type)
+		}
 	}
 	if t := sig.Stated(); t != nil {
 		e.ofResult(name, sig, t, as, before, r, false)
@@ -212,4 +228,45 @@ func (p *Program) Claims() (err error) {
 		p.claim(n)
 	}
 	return nil
+}
+
+// A PURE ARROW'S PARAMETER IS A SYMBOL (ADR 0178): a function of integers nothing is known of but what the header says.
+func arrowName(param string) string { return "#arrow:" + param }
+
+// arrows gives a definition's pure arrows over the integers their symbols, until what it returns is called.
+func (p *Program) arrows(name string) func() {
+	var ns []string
+	for _, q := range p.Sigs[name].Params {
+		if q.Arrow == nil {
+			continue
+		}
+		sets, res, pure := core.ArrowParts(q.Arrow)
+		if !pure || !overInts(res) {
+			continue
+		}
+		pr := emit.Prim{Result: "int", Pure: true, Form: "#"}
+		ok := true
+		for range sets {
+			pr.Args = append(pr.Args, "int")
+		}
+		for _, s := range sets {
+			ok = ok && overInts(s)
+		}
+		if n := arrowName(q.Name); ok {
+			pr.Name = n
+			p.Target.Prims[n] = pr
+			ns = append(ns, n)
+		}
+	}
+	return func() {
+		for _, n := range ns {
+			delete(p.Target.Prims, n)
+		}
+	}
+}
+
+func overInts(t *core.Term) bool {
+	return t.Kind == core.KName && (t.Name == "Int" || t.Name == "int" || t.Name == core.NatSet) ||
+		t.Kind == core.KApp && len(t.Kids) == 3 && t.Kids[0].Kind == core.KName && t.Kids[0].Name == "int" ||
+		t.Kind == core.KStr && (t.Str == "int" || len(t.Str) > 4 && t.Str[:4] == "int ")
 }

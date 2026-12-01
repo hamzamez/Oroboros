@@ -57,7 +57,7 @@ func (x *prover) state(s *Stmt, vs []V) map[string]presburger.Lin {
 		switch {
 		case isInt(x.f.Types[p]):
 			out[fmt.Sprintf("v%d", p)] = x.lin(vs[k])
-		case isTable(x.f.Types[p]) && x.lroot(p) == p:
+		case isSized(x.f.Types[p]) && x.lroot(p) == p:
 			out[fmt.Sprintf("n%d", p)] = x.length(vs[k])
 		}
 	}
@@ -181,8 +181,17 @@ func (x *prover) candidates(s *Stmt, goals []presburger.Lin) []*cand {
 		}
 	}
 	for k, p := range body.Params {
-		if isTable(x.f.Types[p]) && x.lroot(p) == p && k < len(s.Args) {
-			add(x.length(p).Add(x.length(s.Args[k]), -1), true)
+		if isSized(x.f.Types[p]) && x.lroot(p) == p && k < len(s.Args) {
+			n, z := x.length(p), x.length(s.Args[k])
+			add(n.Add(z, -1), true)
+			if !isTable(x.f.Types[p]) { // a map gains at most as fast as what moves
+				add(n.Add(z, -1), false)
+				for _, m := range ms {
+					if up, ok := moving(m); ok && up {
+						add(m.p.Add(m.z, -1).Add(n.Add(z, -1), -1), false)
+					}
+				}
+			}
 		}
 	}
 	var steady []move

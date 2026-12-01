@@ -33,6 +33,8 @@ type ev struct {
 	// inv is the invariant of the loop about to begin, and again what the innermost loop's back edges owe
 	inv    *clo
 	again  func([]Val)
+	gone   map[ir.V]string // a buffer's version that is written over, and by what (P3)
+	log    []ir.V
 	given_ bool                // a definition's body at unknowns: what it owes is its calls'
 	names  map[ir.V]*core.Term // how a message shows a value
 	conds  map[string]clo      // a condition over names, read
@@ -357,6 +359,7 @@ func (e *ev) put(b tab, i, x Val) tab {
 	e.inDomain(b, i, "a store")
 	if b.strided {
 		c := b.cols[0]
+		e.writes(c, "a store")
 		for k, v := range like(b.shape, x) {
 			at := e.atom(e.strideAt(b, i, k))
 			xv := e.atom(v)
@@ -375,7 +378,11 @@ func (e *ev) put(b tab, i, x Val) tab {
 	}
 	iv := e.atom(i)
 	out := tab{shape: b.shape, live: true}
+	for _, c := range b.cols {
+		e.stands(c)
+	}
 	for k, c := range b.cols {
+		e.writes(c, "a store")
 		cv, xv := e.atom(c), e.atom(xs[k])
 		out.cols = append(out.cols, e.one(ir.Stmt{Op: ir.OSet, Args: []ir.V{cv, iv, xv}}))
 	}
@@ -384,6 +391,9 @@ func (e *ev) put(b tab, i, x Val) tab {
 
 // at is a table's element.
 func (e *ev) at(t tab, i Val) Val {
+	for _, c := range t.cols {
+		e.stands(c)
+	}
 	if t.strided {
 		as := atoms(t.shape)
 		vs := make([]Val, len(as))
@@ -671,7 +681,7 @@ func (e *ev) leave(v Val, first int) Val {
 		return e.freeze(v)
 	case mapv:
 		if v.live {
-			return mapv{v.shape, e.one(ir.Stmt{Op: ir.OFreeze, Args: []ir.V{e.atom(v.v)}}), false}
+			return mapv{v.shape, e.one(ir.Stmt{Op: ir.OFreeze, Args: []ir.V{e.atom(v.v)}}), false, v.cap}
 		}
 		return v
 	case tup:
@@ -699,7 +709,7 @@ func (e *ev) newBuffer(t Build, en *env) Val {
 	n := e.eval(t.N, en)
 	shape, ok := e.shape[t.id]
 	if t.Map {
-		return mapv{shape, e.one(ir.Stmt{Op: ir.ONewMap, Args: []ir.V{e.atom(n)}}), true}
+		return mapv{shape, e.one(ir.Stmt{Op: ir.ONewMap, Args: []ir.V{e.atom(n)}}), true, n}
 	}
 	if !ok {
 		shape = dyn{-1}
@@ -872,6 +882,7 @@ func (e *ev) call(t App, en *env) (Val, []Val) {
 			as[i] = e.eval(a, en)
 		}
 	}
+	e.apart(g.Name, as)
 	if named {
 		if n, bs, ok := e.restricted(g.Name, as); ok {
 			g.Name, as, f = n, bs, e.callee(n)
@@ -1186,7 +1197,7 @@ func (e *ev) index(t, i Val) Val {
 				return e.global("none")
 			}
 		}
-		return e.index(mapv{dyn{-1}, e.lit1(t), false}, i)
+		return e.index(mapv{dyn{-1}, e.lit1(t), false, nil}, i)
 	}
 	e.refuse("%s is indexed", kind(t))
 	return nil

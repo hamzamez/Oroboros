@@ -19,11 +19,31 @@ func (e *ev) header(f clo, as []Val) []Val {
 	out := append([]Val(nil), as...)
 	for i, p := range sig.Params {
 		out[i] = e.in(as[i], p.Type, f.def, p.Name)
+		if e.logic == nil && !e.cur.closed && saysOf(p.Type) {
+			switch w := e.read(as[i]).(type) {
+			case tab, rule, graph, seg:
+				e.tableIn(w, p.Type, f.def, p.Name)
+			}
+		}
 	}
 	if sig.Written != nil && e.logic == nil {
 		e.holds(e.over(f.def+"#where", sig.Written, names(sig)), out, f.def, false)
 	}
 	return out
+}
+
+// tableIn owes a table's set of its elements (ADR 0170): the logic's, and where a rule's element is none of the logic's, of the table
+// the rule makes.
+func (e *ev) tableIn(w Val, ty, def, param string) {
+	p, args, _ := e.formula(func() Val { return prop{e.inSet(w, ty)} })
+	if p == nil {
+		t := e.table(w)
+		var why string
+		if p, args, why = e.formula(func() Val { return prop{e.inSet(t, ty)} }); p == nil {
+			e.refuse("%s's %s in %s is not decided: %s", core.ShowName(def), core.ShowName(param), core.ShowSet(ty), why)
+		}
+	}
+	e.require(p, args, def, e.what(p, args)+" at "+core.ShowName(param))
 }
 
 // before is what a definition is given, as it is before it is run.
@@ -283,6 +303,26 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 		} else if i < len(p.Args) {
 			ty = p.Args[i]
 		}
+		if strings.Contains(ty, "|") { // a union of ranges
+			f, args, _ := e.formula(func() Val {
+				var ps []*ir.Prop
+				for _, r := range strings.Split(ty, "|") {
+					ps = append(ps, e.inSet(a, r))
+				}
+				return prop{ir.Any(ps...)}
+			})
+			if f != nil {
+				e.require(f, args, name, e.what(f, args))
+			}
+			continue
+		}
+		if core.ArrayElem(ty) != "" && saysOf(ty) && !e.hostWide(ty) {
+			switch w := e.read(a).(type) {
+			case tab, rule, graph, seg:
+				e.tableIn(w, ty, name, "")
+			}
+			continue
+		}
 		lo, hi, ok := core.RangeEnds(ty)
 		if !ok || (lo == nil || lo.Cmp(big.NewInt(e.tg.Word.Lo)) <= 0) && (hi == nil || hi.Cmp(big.NewInt(e.tg.Word.Hi)) >= 0) {
 			continue // what is in the word is the decision's
@@ -298,6 +338,13 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 		}
 	}
 	if p.Where != nil && len(p.Names) == len(as) {
+		as = append([]Val(nil), as...)
+		for i, a := range as {
+			switch a.(type) {
+			case rule, graph: // the host is given the table it makes
+				as[i] = e.table(a)
+			}
+		}
 		e.holds(e.over(name+"#where", p.Where, p.Names), as, name, false)
 	}
 }
@@ -366,4 +413,10 @@ func (e *ev) assumed(c clo, as []Val) {
 	if d, ok := v.(dyn); ok {
 		e.emit(ir.Stmt{Op: ir.OAssume, Args: []ir.V{d.v}})
 	}
+}
+
+// hostWide is a table's set that says nothing a value of the word does not.
+func (e *ev) hostWide(ty string) bool {
+	lo, hi, ok := core.RangeEnds(core.ArrayElem(ty))
+	return ok && (lo == nil || lo.Cmp(big.NewInt(e.tg.Word.Lo)) <= 0) && (hi == nil || hi.Cmp(big.NewInt(e.tg.Word.Hi)) >= 0)
 }

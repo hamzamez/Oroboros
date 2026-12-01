@@ -200,6 +200,9 @@ func (e *ev) loop(t Loop, en *env) Val {
 			c.r.Args = nil
 			each(c.val, c.store, func(w Val) { c.r.Args = append(c.r.Args, e.lift(w, c.r)) })
 		}
+		for _, a := range args {
+			e.writes(dyn{a}, "the loop")
+		}
 		v, st, res := e.merge(xs, mark, e.store)
 		e.store = st
 		e.emit(ir.Stmt{Op: ir.OLoop, Args: args, Res: res, Sub: []*ir.Region{body.Region}})
@@ -300,7 +303,7 @@ func (e *ev) widen(assumed, now, got Val, changed *bool) Val {
 			if (a.shape == nil) != (sh == nil) {
 				*changed = true
 			}
-			return mapv{sh, e.widen(a.v, n.v, g.v, changed), a.live && g.live}
+			return mapv{sh, e.widen(a.v, n.v, g.v, changed), a.live && g.live, a.cap}
 		}
 	case graph, rule:
 		// a static table that changes is one the program has

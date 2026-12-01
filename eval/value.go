@@ -42,6 +42,7 @@ type (
 		shape Val
 		v     Val
 		live  bool
+		cap   Val // what it holds at most, where it is said
 	}
 	// mapLit is a map given by its rows.
 	mapLit struct{ rows [][2]Val }
@@ -142,7 +143,7 @@ func refill(v Val, vs []Val) (Val, []Val) {
 	case tab:
 		return tab{shape: s.shape, cols: append([]Val(nil), vs[:len(s.cols)]...), live: s.live, strided: s.strided}, vs[len(s.cols):]
 	case mapv:
-		return mapv{s.shape, vs[0], s.live}, vs[1:]
+		return mapv{s.shape, vs[0], s.live, s.cap}, vs[1:]
 	}
 	return vs[0], vs[1:]
 }

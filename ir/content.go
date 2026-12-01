@@ -26,9 +26,16 @@ func (q *query) contents() bool {
 			rs = append(rs, x.reads[n])
 		}
 	}
-	if len(rs) == 0 || len(rs) > 60 {
+	if len(rs) > 60 {
 		return false
 	}
+	syms := q.symbols()
+	old := q.early
+	if q.round < 2 {
+		old = syms
+		q.early = syms
+	}
+	q.round++
 	for _, r := range rs {
 		if !q.read[r.name] {
 			q.read[r.name] = true
@@ -67,10 +74,17 @@ func (q *query) contents() bool {
 		}
 	}
 	for _, s := range x.sch {
+		if x.Trace != nil && q.seen["?"+s.proxy] {
+			var rt []V
+			for _, r := range rs {
+				rt = append(rt, r.t)
+			}
+			x.Trace(fmt.Sprint("SCH ", s.proxy, " ", s.x, " args ", s.args, " reads of ", rt, " at ", x.matching(s, rs, syms, old, q.seen)))
+		}
 		if !q.seen["?"+s.proxy] {
 			continue
 		}
-		for _, i := range x.indices(rs, q.seen) {
+		for _, i := range x.matching(s, rs, syms, old, q.seen) {
 			k := s.proxy + "@" + i.String()
 			if q.read[k] || len(q.hyps) > 600 {
 				continue
@@ -86,7 +100,7 @@ func (q *query) contents() bool {
 }
 
 // indices are the terms a ∀ is instantiated at: what is read at, and what a hypothesis's own variable is.
-func (x *prover) indices(rs []*read, seen map[string]bool) []presburger.Lin {
+func (x *prover) indices(rs []*read, syms []sym, seen map[string]bool) []presburger.Lin {
 	var out []presburger.Lin
 	had := map[string]bool{}
 	add := func(l presburger.Lin) {
@@ -97,6 +111,11 @@ func (x *prover) indices(rs []*read, seen map[string]bool) []presburger.Lin {
 	}
 	for _, r := range rs {
 		add(r.i)
+	}
+	for _, s := range syms {
+		for _, a := range s.as {
+			add(a)
+		}
 	}
 	for _, n := range x.skolems {
 		if seen[n] {
@@ -353,4 +372,167 @@ type division struct {
 	k    int64
 	a    presburger.Lin
 	q, r string
+}
+
+// sym is a pure function the logic knows nothing of, at integers.
+type sym struct {
+	f  string
+	as []presburger.Lin
+}
+
+func (x *prover) symbol(n, f string, args []V) {
+	var as []presburger.Lin
+	for _, a := range args {
+		if !isInt(x.f.Types[a]) {
+			return
+		}
+		as = append(as, x.lin(a))
+	}
+	x.symAt(n, f, as)
+}
+
+func (x *prover) symbolOf(n string, e *Expr, args []V, env map[string]presburger.Lin) {
+	var as []presburger.Lin
+	for _, a := range e.Args {
+		if a.K == EArg && !isInt(x.f.Types[args[a.I]]) || a.K == ESym && len(a.Args) == 0 {
+			return
+		}
+		cs := x.term(a, args, env)
+		if len(cs) != 1 || len(cs[0].ex) > 0 || len(cs[0].when) > 0 {
+			return
+		}
+		as = append(as, cs[0].l)
+	}
+	x.symAt(n, e.X, as)
+}
+
+func (x *prover) symAt(n, f string, as []presburger.Lin) {
+	if _, ok := x.syms[n]; !ok && len(as) > 0 {
+		x.syms[n] = sym{f, as}
+		x.symOrder = append(x.symOrder, n)
+	}
+}
+
+// symbols adds the congruence of the symbols there are: one function at equal arguments is one value.
+func (q *query) symbols() []sym {
+	x := q.x
+	var ns []string
+	var out []sym
+	for _, n := range x.symOrder {
+		if q.seen[n] {
+			ns, out = append(ns, n), append(out, x.syms[n])
+		}
+	}
+	for i, a := range ns {
+		for j := 0; j < i && i < 24; j++ {
+			b := ns[j]
+			s, t := x.syms[a], x.syms[b]
+			if s.f != t.f || len(s.as) != len(t.as) || q.read[a+"="+b] {
+				continue
+			}
+			q.read[a+"="+b] = true
+			or := []*presburger.Formula{presburger.EqF(presburger.Var(a).Add(presburger.Var(b), -1))}
+			for k := range s.as {
+				or = append(or, presburger.Not(presburger.EqF(s.as[k].Add(t.as[k], -1))))
+			}
+			q.add(presburger.Or(or...))
+		}
+	}
+	return out
+}
+
+// matching are the terms a ∀ is instantiated at: what its variable indexes, the tables' reads there are, and what it is an argument of,
+// the function's arguments there are; every index where neither is seen.
+func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[string]bool) []presburger.Lin {
+	tables := map[V]bool{}
+	fs := map[string]map[int]bool{}
+	other := false
+	var ex func(e *Expr)
+	var pr func(p *Prop)
+	mentions := func(e *Expr) bool { return e.mentions(s.x) }
+	ex = func(e *Expr) {
+		if e == nil {
+			return
+		}
+		switch e.K {
+		case EAt:
+			if mentions(e.R) {
+				if e.L.K == EArg {
+					tables[x.rep(s.args[e.L.I])] = true
+				} else {
+					other = true
+				}
+			}
+		case ESym:
+			for i, a := range e.Args {
+				if a.K == EVar && a.X == s.x {
+					if fs[e.X] == nil {
+						fs[e.X] = map[int]bool{}
+					}
+					fs[e.X][i] = true
+				} else if mentions(a) && a.K != EAt && a.K != EVar {
+					other = true
+				}
+			}
+		}
+		ex(e.L)
+		ex(e.R)
+		for _, a := range e.Args {
+			ex(a)
+		}
+		if e.Cond != nil {
+			pr(e.Cond)
+		}
+	}
+	pr = func(p *Prop) {
+		ex(p.L)
+		ex(p.R)
+		for _, q := range p.Subs {
+			pr(q)
+		}
+	}
+	pr(s.dom)
+	pr(s.body)
+	if other || len(tables) == 0 && len(fs) == 0 {
+		return x.indices(rs, syms, seen)
+	}
+	var out []presburger.Lin
+	had := map[string]bool{}
+	add := func(l presburger.Lin) {
+		if k := l.String(); !had[k] && len(out) < 24 {
+			had[k] = true
+			out = append(out, l)
+		}
+	}
+	for _, r := range rs {
+		if tables[r.t] {
+			add(r.i)
+		}
+	}
+	if len(tables) == 0 { // a law of the function alone: what it gives rise to does not ask it again
+		syms = old
+	}
+	for _, f := range syms {
+		for i, a := range f.as {
+			if fs[f.f][i] {
+				add(a)
+			}
+		}
+	}
+	return out
+}
+
+func (e *Expr) mentions(v string) bool {
+	if e == nil {
+		return false
+	}
+	if e.K == EVar && e.X == v || e.L.mentions(v) || e.R.mentions(v) {
+		return true
+	}
+	for _, a := range e.Args {
+		if a.mentions(v) {
+			return true
+		}
+	}
+	return false
 }

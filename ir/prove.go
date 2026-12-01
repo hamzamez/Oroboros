@@ -45,8 +45,10 @@ type prover struct {
 	by           map[*cand]bool // the candidates the decision in hand assumes
 	tabs         map[V][]*cand
 	skolems      []string
-	divs []division
-	inside map[*Stmt]bool // the joins being made
+	divs         []division
+	syms         map[string]sym // a pure function at arguments
+	symOrder     []string
+	inside       map[*Stmt]bool // the joins being made
 	ctx          *presburger.Context
 	same_        map[V]string
 	texts        map[string]int
@@ -112,7 +114,7 @@ type read struct {
 func newProver(tg *emit.Target, f *Func) *prover {
 	x := &prover{tg: tg, f: f, def: map[V]*Stmt{}, pos: map[V]int{}, home: map[V]*Region{}, pi: map[V]Pi{}, up: map[*Region]rgn{},
 		param: map[V]*Stmt{}, nth: map[V]int{}, lenTo: map[V]V{}, facts: map[*Region][]fct{}, vars: map[string]*pvar{},
-		reads: map[string]*read{}, inv: map[*Stmt][]*cand{}, claimAt: map[*Stmt]step{}, same_: map[V]string{}, texts: map[string]int{}, ctx: presburger.NewContext(), inside: map[*Stmt]bool{}}
+		reads: map[string]*read{}, inv: map[*Stmt][]*cand{}, claimAt: map[*Stmt]step{}, same_: map[V]string{}, texts: map[string]int{}, ctx: presburger.NewContext(), inside: map[*Stmt]bool{}, syms: map[string]sym{}}
 	for _, p := range f.Params {
 		x.home[p] = f.Body
 	}
@@ -159,6 +161,9 @@ func isTable(t string) bool {
 	return strings.HasPrefix(t, "array") || strings.HasPrefix(t, "buffer") || strings.HasPrefix(t, "segment")
 }
 
+// isSized is whether a set's values have a length: a table's, and a map's count.
+func isSized(t string) bool { return isTable(t) || strings.HasPrefix(t, "map") }
+
 // rep is the value v is another name for.
 func (x *prover) rep(v V) V {
 	for {
@@ -184,13 +189,13 @@ func (x *prover) lengths() {
 				s := &r.Stmts[i]
 				switch s.Op {
 				case OSet, OFreeze, OThe:
-					if isTable(x.f.Types[s.Res[0]]) {
+					if isSized(x.f.Types[s.Res[0]]) {
 						x.lenTo[s.Res[0]] = s.Args[0]
 					}
 				case OZero:
 				case OLoop:
 					for k, p := range s.Sub[0].Params {
-						if isTable(x.f.Types[p]) && !own[p] && k < len(s.Args) {
+						if isSized(x.f.Types[p]) && !own[p] && k < len(s.Args) {
 							x.lenTo[p] = s.Args[k]
 						}
 					}
@@ -223,7 +228,7 @@ func (x *prover) lengths() {
 				s := &r.Stmts[i]
 				inside := map[*Region]bool{}
 				check := func(v V, as ...V) {
-					if !isTable(x.f.Types[v]) || own[v] {
+					if !isSized(x.f.Types[v]) || own[v] {
 						return
 					}
 					for _, a := range as {
@@ -266,7 +271,7 @@ func (x *prover) lengths() {
 
 func (x *prover) oneLen(s *Stmt, t Term, own map[V]bool) {
 	for k, v := range s.Res {
-		if !isTable(x.f.Types[v]) || own[v] {
+		if !isSized(x.f.Types[v]) || own[v] {
 			continue
 		}
 		for _, q := range s.Sub {
@@ -393,6 +398,7 @@ func (x *prover) lin(v V) presburger.Lin {
 				n := "s" + s.Name + "(" + x.names(s.Args) + ")"
 				l := x.variable(n, nil, nil)
 				x.vars[n].v = v
+				x.symbol(n, s.Name, s.Args)
 				return l
 			}
 		}
@@ -599,6 +605,16 @@ func (x *prover) length(t V) presburger.Lin {
 			if s.Lit.Kind == core.KStr {
 				return presburger.Const(int64(len(s.Lit.Str)))
 			}
+		case OKeys:
+			return x.length(s.Args[0])
+		case ONewMap:
+			return presburger.Const(0)
+		case OInsert: // a key that is there, or one more
+			n := fmt.Sprintf("n%d", r)
+			return x.variable(n, x.home[r], func(l presburger.Lin) []*presburger.Formula {
+				d := l.Add(x.length(s.Args[0]), -1)
+				return []*presburger.Formula{presburger.Ge(d), presburger.Ge(presburger.Const(1).Add(d, -1)), presburger.Ge(l)}
+			})
 		case ORestrict:
 			if len(s.Args) == 3 {
 				return x.lin(s.Args[2]).Add(x.lin(s.Args[1]), -1)
@@ -871,6 +887,8 @@ type query struct {
 	hard  bool
 	n     int
 	cands map[*cand]bool
+	early []sym
+	round int
 	read  map[string]bool // the axioms added
 	off   map[*cand]bool
 	depth int
@@ -888,12 +906,26 @@ func (x *prover) query(way []step, hard bool) *query {
 func (q *query) add(f *presburger.Formula) {
 	q.hyps = append(q.hyps, f)
 	for v := range f.Free() {
-		if !q.seen[v] {
-			q.seen[v] = true
-			if r := q.x.reads[v]; r != nil {
-				q.seen[tableMark(r.t)] = true
+		q.see(v)
+	}
+}
+
+// see takes a variable, and what it is computed of.
+func (q *query) see(v string) {
+	if q.seen[v] {
+		return
+	}
+	q.seen[v] = true
+	q.todo = append(q.todo, v)
+	if r := q.x.reads[v]; r != nil {
+		q.seen[tableMark(r.t)] = true
+	}
+	if s, ok := q.x.syms[v]; ok {
+		q.seen["F"+s.f] = true
+		for _, a := range s.as {
+			for w := range a.Coef {
+				q.see(w)
 			}
-			q.todo = append(q.todo, v)
 		}
 	}
 }
@@ -995,6 +1027,9 @@ func (q *query) about(s *stated) bool {
 				return true
 			}
 		}
+		is := false
+		s.p.exprs(func(e *Expr) { is = is || e.K == ESym && q.seen["F"+e.X] })
+		return is
 	}
 	return false
 }
@@ -1064,7 +1099,7 @@ func (x *prover) joined(s *Stmt, depth int) *presburger.Formula {
 				switch {
 				case isInt(x.f.Types[v]):
 					q.add(presburger.EqF(x.atomOf(v).Add(x.lin(r.Args[k]), -1)))
-				case isTable(x.f.Types[v]) && x.lroot(v) == v:
+				case isSized(x.f.Types[v]) && x.lroot(v) == v:
 					q.add(presburger.EqF(x.length(v).Add(x.length(r.Args[k]), -1)))
 				}
 			}
@@ -1283,6 +1318,9 @@ func (x *prover) same(rel string, l, r *Expr, args []V, env map[string]presburge
 		if e.K == EArg {
 			return x.f.Types[args[e.I]]
 		}
+		if e.K == ESym && strings.HasPrefix(e.X, "\"") {
+			return "string"
+		}
 		return ""
 	}
 	a, b := sort(l), sort(r)
@@ -1401,6 +1439,7 @@ func (x *prover) term(e *Expr, args []V, env map[string]presburger.Lin) []termCa
 		return out
 	case ESym:
 		n := "s" + x.exprName(e, args, env)
+		x.symbolOf(n, e, args, env)
 		return one(x.variable(n, nil, nil))
 	case EIte:
 		c := x.native(e.Cond, args, env)
@@ -1506,7 +1545,7 @@ func (x *prover) decide(way []step, neg *presburger.Formula, upto int) int {
 		q.add(neg)
 		q.spread(try.n)
 		if try.hard {
-			for n := 0; n < 4 && q.contents(); n++ {
+			for n := 0; n < 8 && q.contents(); n++ {
 				q.spread(2)
 			}
 		}

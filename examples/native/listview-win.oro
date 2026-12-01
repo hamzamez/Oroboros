@@ -1,0 +1,90 @@
+// What a window procedure is lent (ADR 0200): four messages whose lParam is the address of memory Windows lends until
+// the procedure returns, each read, or written, by the reader that asks for the message it is.
+//
+//   - WM_CREATE's CREATESTRUCTA: the width the window is made with, and its name, a C string behind the struct;
+//   - WM_GETMINMAXINFO's MINMAXINFO, written: the window may not be narrower than 400;
+//   - WM_NOTIFY's NMLISTVIEW, where the notification's code says it is one: the row that was selected;
+//   - WM_COPYDATA's bytes, as many as the struct beside them says.
+//
+// It prints 300, then 4 110 (the name's length and its first letter), 5 111 (the bytes' count and the last of them), the
+// row selected, 2, and 1, the window having been made wider than it asked.
+use win/print
+use windows/winuser
+use windows/windef
+use windows/minwindef
+use windows/commctrl
+use windows/lent
+
+set S = record { row ∈ -1..1000 }
+
+wm_create = 1
+wm_getminmaxinfo = 36
+wm_copydata = 74
+wm_notify = 78
+lvn_itemchanged = 2^32 - 101
+lvis_selected = 2
+
+fn say(n ∈ Int) () { ignore(print.print_int(n)) }
+
+fn step(s ∈ S inout, h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (minwindef.LRESULT) where winuser.message(m, w, l) {
+    case {
+        m == wm_create -> {
+            c = winuser.Create(m, w, l)
+            say(c.cx)
+            var name := array { 0 : _ ∈ 0..63 }
+            n = lent.CreateName(m, w, l, name)
+            say(n)
+            say(if len(name) > 0 { name[0] } else { 0 })
+            0
+        }
+        m == wm_getminmaxinfo -> {
+            i = winuser.GetMinMaxInfo(m, w, l)
+            ignore(winuser.SetMinMaxInfo(m, w, l, i with { ptMinTrackSize : record { x : 400, y : i.ptMinTrackSize.y } }))
+            0
+        }
+        m == wm_notify -> {
+            n = winuser.Notify(m, w, l)
+            if n.code == lvn_itemchanged {
+                v = commctrl.ItemChanged(m, w, l)
+                if v.uNewState == lvis_selected && v.iItem >= 0 && v.iItem <= 1000 { s.row := v.iItem }
+            }
+            0
+        }
+        m == wm_copydata -> {
+            var b := array { 0 : _ ∈ 0..63 }
+            n = lent.CopyData(m, w, l, b)
+            say(n)
+            say(if len(b) > 4 { b[4] } else { 0 })
+            1
+        }
+        else -> winuser.DefWindowProcA(h, m, w, l)
+    }
+}
+
+fn fill(list ∈ windef.HWND) () {
+    item = record { mask : 1, iItem : 0, iSubItem : 0, state : 0, stateMask : 0, pszText : 'some("row"), lParam : 0 }
+    ignore(commctrl.InsertItem(list, item))
+    ignore(commctrl.InsertItem(list, item))
+    ignore(commctrl.InsertItem(list, item))
+    ignore(commctrl.SetItemState(list, 2, record { mask : 0, iItem : 0, iSubItem : 0, state : 2, stateMask : 2, pszText : 'none, lParam : 0 }))
+}
+
+export fn main() {
+    var s := record { row : -1 }
+    ignore(commctrl.InitCommonControlsEx(record { dwICC : 1 })) // ICC_LISTVIEW_CLASSES
+    ignore(winuser.RegisterClassA(record { style : 0, lpfnWndProc : fn(h, m, w, l) { step(s, h, m, w, l) }, cbClsExtra : 0, cbWndExtra : 0,
+        hInstance : 'none, hIcon : 'none, hCursor : 'none, hbrBackground : 'none, lpszClassName : "OroLent" }))
+    case winuser.CreateWindowExA(0, "OroLent", "name", 13565952, 1, 2, 300, 200, 'none, 'none, 'none, 'none) { // WS_OVERLAPPEDWINDOW
+        'some(h) -> {
+            case winuser.CreateWindowExA(0, "SysListView32", "", 2^30 + 1, 0, 0, 100, 100, 'some(h), 'none, 'none, 'none) { // WS_CHILD, LVS_REPORT
+                'some(list) -> fill(list)
+                'none -> ignore(print.print_str("no list"))
+            }
+            ignore(winuser.SendCopyData(h, 0, record { dwData : 7, lpData : array { 104, 101, 108, 108, 111 } }))
+            say(s.row)
+            (rc, ok) = winuser.GetClientRect(h)
+            say(if rc.right > 300 { 1 } else { 0 })
+        }
+        'none -> ignore(print.print_str("no window"))
+    }
+}

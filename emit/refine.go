@@ -395,7 +395,7 @@ func (r *refiner) lendCall(t *core.Term, f *facts) (bool, error) {
 		return false, nil
 	}
 	p, ok := r.tgt.Prims[t.Kids[0].Name]
-	if !ok || p.LendOf == "" && len(p.Over) == 0 || p.LendOf != "" && p.LendArg+1 >= len(t.Kids) {
+	if !ok || p.LendOf == "" && len(p.Over) == 0 && !r.tgt.givesClaim(p) || p.LendOf != "" && p.LendArg+1 >= len(t.Kids) {
 		return false, nil
 	}
 	var lent *core.Term
@@ -442,6 +442,10 @@ func (r *refiner) lendCall(t *core.Term, f *facts) (bool, error) {
 					}
 				}
 			}
+		}
+		// what the host promises of what it gives the λ (ADR 0200)
+		if given := r.tgt.Callbacks[strings.TrimPrefix(p.Args[i], CallbackPrefix)].Given(a.Params); given != nil {
+			assume(g, given)
 		}
 		for _, n := range a.Params {
 			r.markName(n)
@@ -1919,7 +1923,7 @@ func (r *refiner) discharge(name string, p Prim, args []*core.Term, f *facts) (b
 	if !PlantWhereProjectionUnread {
 		where = core.ProjectBound(where, sub)
 	}
-	want := core.Rename2(where, sub)
+	want := r.tgt.refFields(core.Rename2(where, sub))
 	// THE HOST'S OWN LAWS (hostlaw.go), a claim over a string's bytes being one
 	// over a table, and A CLOSED FORMULA BY EVALUATION, its first false instance
 	// the refusal's reason, in the declaration's words
@@ -2104,8 +2108,20 @@ func (r *refiner) discharge(name string, p Prim, args []*core.Term, f *facts) (b
 			if r.probe {
 				return false, nil
 			}
-			return false, fmt.Errorf("%s requires %s <= 0, which does not follow\n  known: %s",
-				core.ShowName(name), g.String(), f.known())
+			shown := g.String() + " <= 0"
+			if r.tgt.hasSpec(want) {
+				// a symbol of the logic has no linear term a program wrote: the conjunct
+				// that does not follow, as it is written
+				shown = r.tgt.ShowClaim(want)
+				for _, c := range conjuncts(want) {
+					if cg, ok := f.oblig(c); ok && !allEntailed(f, cg) {
+						shown = r.tgt.ShowClaim(c)
+						break
+					}
+				}
+			}
+			return false, fmt.Errorf("%s requires %s, which does not follow\n  known: %s",
+				core.ShowName(name), shown, f.known())
 		}
 	}
 	return true, nil

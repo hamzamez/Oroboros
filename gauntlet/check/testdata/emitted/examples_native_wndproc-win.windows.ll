@@ -26,16 +26,16 @@ declare void @llvm.trap()
 @.str.3 = private unnamed_addr constant { i64, [21 x i8] } { i64 20, [21 x i8] c"-9223372036854775808\00" }, align 8
 @.str.4 = private unnamed_addr constant { i64, [69 x i8] } { i64 68, [69 x i8] c"print_int: more than 20 digits, which the first arm sends to decimal\00" }, align 8
 
-define i64 @"cb92b7bcae~cb"(ptr %v0, i64 range(i64 0, 4294967296) %v1, i64 %v2, i64 %v3) #0 {
+define i64 @"cb894624e6~cb"(ptr %v0, i64 range(i64 0, 4294967296) %v1, i64 %v2, i64 %v3) #0 {
 entry:
   %v4 = call i64 @"step~at1"(ptr %v0, i64 %v1, i64 %v2, i64 %v3)
   ret i64 %v4
 }
 
-define internal i64 @"cb92b7bcae~cb~c"(ptr %a0, i32 %a1, i64 %a2, i64 %a3) #0 {
+define internal i64 @"cb894624e6~cb~c"(ptr %a0, i32 %a1, i64 %a2, i64 %a3) #0 {
 entry:
   %b1 = zext i32 %a1 to i64
-  %r = call i64 @"cb92b7bcae~cb"(ptr %a0, i64 %b1, i64 %a2, i64 %a3)
+  %r = call i64 @"cb894624e6~cb"(ptr %a0, i64 %b1, i64 %a2, i64 %a3)
   ret i64 %r
 }
 
@@ -57,7 +57,7 @@ entry:
   %v5 = getelementptr i8, ptr null, i64 0
   %v6 = getelementptr i8, ptr null, i64 0
   %v7 = getelementptr i8, ptr null, i64 0
-  %v8 = getelementptr i8, ptr @"cb92b7bcae~cb~c", i64 0
+  %v8 = getelementptr i8, ptr @"cb894624e6~cb~c", i64 0
   store [72 x i8] zeroinitializer, ptr %.st7, align 8
   %.c8 = trunc i64 0 to i32
   %.f9 = getelementptr i8, ptr %.st7, i64 16
@@ -104,19 +104,19 @@ entry:
   ret i64 0
 .else36:
   %v33 = or i64 0, 0
-  %.c39 = trunc i64 1025 to i32
+  %.c39 = trunc i64 32769 to i32
   %.c40 = call i32 @PostMessageA(ptr %v25, i32 %.c39, i64 %v33, i64 0)
   %v34 = sext i32 %.c40 to i64
   %v38 = or i64 0, 0
-  %.c42 = trunc i64 1025 to i32
+  %.c42 = trunc i64 32769 to i32
   %.c43 = call i32 @PostMessageA(ptr %v25, i32 %.c42, i64 %v38, i64 0)
   %v39 = sext i32 %.c43 to i64
   %v43 = or i64 0, 0
-  %.c45 = trunc i64 1025 to i32
+  %.c45 = trunc i64 32769 to i32
   %.c46 = call i32 @PostMessageA(ptr %v25, i32 %.c45, i64 %v43, i64 0)
   %v44 = sext i32 %.c46 to i64
   %v48 = or i64 0, 0
-  %.c48 = trunc i64 1026 to i32
+  %.c48 = trunc i64 32770 to i32
   %.c49 = call i32 @PostMessageA(ptr %v25, i32 %.c48, i64 %v48, i64 0)
   %v49 = sext i32 %.c49 to i64
   store i64 0, ptr %.s52
@@ -271,7 +271,7 @@ define i64 @"step~at1"(ptr %v0, i64 range(i64 0, 4294967296) %v1, i64 %v2, i64 %
 entry:
   %.s7 = alloca i1
   %v4 = load i64, ptr @"main~slot1~0"
-  %v8 = icmp eq i64 %v1, 1025
+  %v8 = icmp eq i64 %v1, 32769
   br i1 %v8, label %.then3, label %.else4
 .then3:
   %v12 = icmp samesign slt i64 %v4, 1000
@@ -288,7 +288,7 @@ entry:
   store i64 %v18, ptr @"main~slot1~0"
   ret i64 0
 .else9:
-  %v22 = icmp eq i64 %v1, 1026
+  %v22 = icmp eq i64 %v1, 32770
   br i1 %v22, label %.then13, label %.else14
 .then13:
   %.c15 = trunc i64 %v4 to i32

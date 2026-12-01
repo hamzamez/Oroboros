@@ -934,7 +934,7 @@ func (r *refiner) requireMark(t *core.Term, f *facts) error {
 				raw = r.rangeDef
 			}
 			fail := requireFail{def: t.Kids[1].Str, param: "where",
-				arg: core.ShowTerm(cond), known: f.known(), raw: raw, cond: cond}
+				arg: r.tgt.ShowClaim(cond), known: f.known(), raw: raw, cond: cond}
 			fail.why, fail.may = r.literalFalse(cond)
 			// A BINDER NO PROGRAM WROTE is said as what it is, a part of the
 			// list, not by its compiler name (the book's finding 129)

@@ -525,8 +525,8 @@ ADR 0135, 0139, the pairs, windows32's tier, 0138, 0137; ADR 0140 and 0141 built
    widened into the rung above (u128-2026-11-19), four realizations owed;
 3. **ADR 0136's struct forms**, with TinyRetroPad's modules (plan item 1).
 
-**To discuss with hamza**: what a callback is lent, a message's `lParam`, and what a program may send
-([callback-lent-research.md](docs/callback-lent-research.md): option D and its four recommendations agreed, and its surface (§11), 2026-12-01: to be built; open, its §12, a window's class and a dialog's template). Every earlier decision was answered on 2026-11-29, ADR 0189–0195 and the table at the
+**To discuss with hamza**: nothing. A message's lParam is built (ADR 0200); of [callback-lent-research.md](docs/callback-lent-research.md) §12, agreed 2026-12-01, the
+kinds of a window's class (finding 216) are next, then the Win32 declarations' audit, then a dialog as a value (217), its surface shown first. Every earlier decision was answered on 2026-11-29, ADR 0189–0195 and the table at the
 head of [set-aside-2026-11-28.md](docs/set-aside-2026-11-28.md); what waits for a program is "Waiting on a trigger". The
 order of what they leave to build is the assessment's, derived again that day.
 
@@ -680,11 +680,12 @@ refused ([prodelems](gauntlet/results/prodelems-2026-12-01.md)): `f(t ∈ Array(
 read past a table's end compiled. ~~an address made by a program~~ refused
 ([noaddress](gauntlet/results/noaddress-2026-12-01.md)): `str.at(1234567)` was a String, `HeapFree` twice of a block corrupted the heap, a
 window procedure read memory at its `lParam`, since the LLVM layer; the set `ptr` is abstract outside a target's own layers (ADR 0084 item 3).
-**Open**: `SendMessageA(h, 12, 0, 1234567)`, the other direction, with [callback-lent-research](docs/callback-lent-research.md) for hamza.
+and what a message's lParam is the address of, with what a program sends, asked of the logic (ADR 0200,
+[lent](gauntlet/results/lent-2026-12-01.md)).
 
 **Owed from finished steps** (each named in its result document):
 - noaddress (ADR 0084 item 3): an `&x` struct argument inside a target's own definition (`cell(S) is required here`); a host `ensure` naming
-  another module's operation through its import; the Win32 survey's "callable" taken again, a pointer no longer a program's value;
+  another module's operation through its import;
 - segments (ADR 0084 item 6, 0070, 0191): two written segments of one buffer, a definition with two segment parameters, a
   statement lending two buffers; a kept definition's table parameter as a read; a buffer read in the bounds of a segment
   the call lends (`b[b[0]:n]`);
@@ -889,9 +890,9 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
-- **Provability**: **14,881 of 14,933** integer operations proven inside their target's word, the 52 left
+- **Provability**: **14,891 of 14,943** integer operations proven inside their target's word, the 52 left
   meant to be refused (`examples/int/`, `kara`) or in a case whose `run` takes an unbounded parameter
-  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **2,150 of 2,463** loops proven to
+  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **2,155 of 2,468** loops proven to
   terminate (size-change termination; of the 313 left, one is TinyRetroPad's loop over its messages, whose end is Windows', twelve are `words`' (`examples/map/words.oro`: its scans, and on windows its map's heap and slots), two are `pe`'s on windows, which compiles there since ADR 0176, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 38 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21, shortcircuit-win's since disjuncts-2026-11-27), among
   them `wc`'s and `wc-nested`'s read loops and fourteen windows `os` cell loops whose progress is a
   count the host returns; 247 are Stein's and popcount's loops over numerals (stein's on JavaScript proven, two since pairsel-2026-11-21 and three since rational-2026-11-29), whose measures, a
@@ -901,11 +902,11 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   program refused counts the entry points decided before its refusal (the logic midpoint on JavaScript counted since midpoint-2026-11-21, its 2⁶² held exactly). Both
   counts are pinned by `cmd/check`.
 - **Host APIs** (surveys, declarable / usable): Go 87.8% / 60.5%, the JVM 81.4% / 60.9%, Win32 91.2%
-  declarable and 30.8% callable and linkable by today's model, 35.9% callable, 46.6% if every struct were
+  declarable and 29.9% callable and linkable by today's model, 34.8% callable, 45.4% if every struct were
   declared (12,377 entry points, survey-2026-11-19, a function pointer counted since callbacks-2026-11-20,
   a record under any of its typedef names since callbacks-written-2026-11-20, a handle a kind of its own
-  since handle-2026-11-20 (an _Out_ pointer to one is no word's cell),
-  an upper bound; the old model's 32.0% counted UTF-16 strings); `go run gauntlet/stdlib/coverage.go` gives the declared
+  since handle-2026-11-20 (an _Out_ pointer to one is no word's cell), a pointer no value of a program's since
+  noaddress-2026-12-01, an upper bound; the old model's 32.0% counted UTF-16 strings); `go run gauntlet/stdlib/coverage.go` gives the declared
   share of the Go packages with a file ([gocoverage-2026-10-06](gauntlet/results/gocoverage-2026-10-06.md)).
   **Supported** (declared by hand, checked against the host, exercised by a program, ADR 0022):
   whole or but their set-aside names (assessment-2026-11-28 §4, each golib result's "not declared"):
@@ -1379,6 +1380,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A tag is an element of its variant's set T_S, kept beside its integer; two sets' tags meet in no test, at β or, by unification, in the residual; a declared variant's result a claim on its tag; amends 0042 | [0196](docs/decisions/0196-a-tag-is-an-element-of-its-variants-set.md) |
 | A conditional that writes m state binders is a join point, a φ of m names, what follows it once: the unit's component none, a record's its fields, a sum's or a function's pushed as before; what is known after it is what both arms know; a jump after a join is its arms' on IR_P, deciding nothing; a loop hands a record back by its fields | [0198](docs/decisions/0198-a-conditional-that-writes-is-a-join-point.md) |
 | A window keeps what its scope could: an `Option` of a handle (NULL its none), a table of a constant length (a copy read, its length owed), each component read and written alone; a definition lent a slot is specialized to it, f(…, N, …) = f_N(…), and kept; a kept call is marked once, an argument with an effect bound | [0199](docs/decisions/0199-a-window-keeps-what-its-scope-could-and-a-definition-lent-it-is-specialized.md) |
+| What a callback is lent is a fact only its host gives: a target's `spec f(…) (R)` with no body, a symbol of the logic in a `where`, an `ensure` or an `assert`; a callback's claim with a `where`; `winuser.message(m, w, l)`, asked by each reader of what lParam is the address of, `queued` by DispatchMessageA; raw sends in WM_APP's range, every other message a member; `size(r)` in a C call | [0200](docs/decisions/0200-what-a-callback-is-lent-is-a-fact-only-its-host-gives.md) |
 | A header's set is a claim whatever it is of: the whole word, a target's name of a range, a lent buffer's elements and a map's values owed at the call, a table's, a map's and what is left in a lent buffer decided at the definition; a kept result in its header's set; amends 0028, 0072, 0170 | [0197](docs/decisions/0197-a-headers-set-is-a-claim-whatever-it-is-of.md) |
 
 ## Build commands

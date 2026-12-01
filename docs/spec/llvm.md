@@ -430,6 +430,8 @@ declaration's parameters and results:
 |---|---|---|
 | `x` | the parameter by its C type (the table above); a byte table decays to its first element, s + 8 (§4); a bare struct by value (ADR 0129) | as above |
 | `len(s)`, s a byte table | its length, as the C integer its `where` bounds it in: `len(s) <= 2^32-1` is a DWORD | the length at s, then `trunc` |
+| `size(r)`, r a struct the call takes by its address | the size of r's layout on the triple, C's `sizeof` (ADR 0200) | a constant of the prototype's type |
+| an integer parameter where the prototype has a pointer | the pointer it carries, a message's lParam (ADR 0200) | `inttoptr` |
 | `&x`, x a parameter whose set is a C struct | &x of a fresh copy of x's encoding, `const T*` (ADR 0130) | the copy's address, `ptr` |
 | `&r`, r a result | the address of a fresh cell of r's set, which r is after the call (ADR 0131) | an `alloca`, read after the call |
 | `&b[lo]`, b a byte table, lo ∈ ℕ ∩ W, `where` lo ≤ len(b) | &b[lo] | `getelementptr inbounds i8, ptr s, i64 8`, then `getelementptr inbounds i8, ptr %c, i64 lo` |

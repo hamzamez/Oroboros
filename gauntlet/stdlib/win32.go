@@ -559,6 +559,8 @@ func model2(f fn, structs, handles, callbacks map[string]bool, alias map[string]
 	switch classify(f.result, structs, handles, callbacks, alias) {
 	case shStruct, shFloat, shUnknown, shFunc:
 		return false, false // a struct result by value is a hidden pointer nothing emits
+	case shPtr, shString:
+		return false, false // an address, which a program has none of (ADR 0084 item 3, finding 213)
 	case shVoid:
 		if len(f.params) == 0 {
 			return false, false // the format's: a stmt hands back its first argument
@@ -668,16 +670,8 @@ func canPass2(p param, sh shape, f fn, structs map[string]bool, alias map[string
 			return true
 		}
 	}
-	// A POINTER THE HOST GAVE, handed back as the value `ptr` (HeapFree,
-	// HeapSize, VirtualFree): a void* the callee reads or frees, not writes
-	if byteType(pt) && (pt == "void" || pt == "VOID") {
-		for _, w := range strings.Fields(p.sal) {
-			switch {
-			case w == "_In_", strings.HasPrefix(w, "_Frees_ptr_"), w == "_Pre_notnull_":
-				return true
-			}
-		}
-	}
+	// A POINTER THE HOST GAVE is no value of a program's since 2026-12-01 (ADR 0084
+	// item 3, finding 213): HeapFree's and VirtualFree's are the target's to call
 	if byteType(pt) && segmentSAL(base) {
 		if n := salArg(p.sal); n != "" {
 			for _, q := range f.params {

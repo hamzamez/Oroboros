@@ -13,7 +13,7 @@ What is built and what is not, read off the reader by a probe of each form throu
 |---|---|---|
 | §1 lexical | NFC, bidi refused, gaps, every token class, §1.6's symbols with their ASCII, §1.7's line rule | **§1.4's reservation**: a word is a keyword only where the grammar takes it, so `spec`, `set`, `map`, `export` and others are accepted as names |
 | §2.1–2.3 files | `use … as`, `module`, `provides`, companions, `pub`, `export`, `axiom` | |
-| §2.2 declarations | `fn`, `set` (variants with `success` and `relevant`), `set N = S` (a set definition, unfolded where its module uses it; ADR 0084), a value, a host constant | **`spec` and `lemma`** (ADR 0062) |
+| §2.2 declarations | `fn`, `set` (variants with `success` and `relevant`), `set N = S` (a set definition, unfolded where its module uses it; ADR 0084), a value, a host constant | **`lemma`, and `spec`** but a target's with no body, `spec f(x ∈ S, …) (R)` (ADR 0062, 0200) |
 | §2.4 headers | binders with sets and modes, a telescope, the three result forms, `where`, `ensure`, `pure`, `index`, `variadic`; `x'` in a host result (ADR 0070) and a program's, the `linear` parameter x handed back, `(x' ∈ Array(V) linear)` (ADR 0140); an unprimed `linear` result, a region moved to the caller (ADR 0084); the arrow as a binder's set, at a host's callback parameter (ADR 0175) and a program's definition (ADR 0178) | **a ⊆-binder in a program** (built in a target file's host declaration, `errors.AsType(E ⊆ error)`); **`x'` of an `inout` cell in a program's `ensure`**, refused as what the body does not establish; a `linear` buffer's `b'` is built (ensured-2026-11-30) |
 | §2.6 blocks | `=`, `var … :=`, writes, concurrent (G5) and into a record (G6), a binder's claim, `expect`, a one-armed `if`, `assert φ` (ADR 0145 stage 2), a local named `fn` (ADR 0064) | |
 | §2.7 expressions | application, indexing, a segment `b[lo:hi]` and `b[lo:]`, tags, tuples, a record `record { l : e }`, `r.l`, `r with { p : e }` and `zero(T)` (ADR 0128), `++`, `!=`, `out S` (G1; on a set of tables, a fresh region, ADR 0084), `xs...` (G2), `fn(a, b) { e }` and its header, a claimed parameter or result on an anonymous `fn` (ADR 0158: lifted to a definition), `inf(S)` and `sup(S)` of a range; `round(S, e)`, `round(S, e, 'mode)`, `a ÷ b` (`\div`) at a rounding's root, and the scope `round(S) { … }` (ADR 0086, numbers.md §3), membership `e ∈ S` and `e ∉ S` as a test on a set of integers, χ_S(e) (ADR 0061) | **membership in a set of tags or of products**, refused with what it is |
@@ -619,9 +619,9 @@ concrete tree:
 | **J2** | A primed name `x'` appears only in an `ensure`, and x is an `inout` or `linear` binder of that header; and, in a host declaration's result, as `p' ∈ S`, the storage a `linear` p hands back (ADR 0070). |
 | **J3** | `^`'s exponent is a natural number: `x ^ n` owes `n >= 0` at the call, as a divisor owes being nonzero (ADR 0185). Both operands static, it folds. |
 | **J4** | A ⊆-binder of a computation's λ takes only a static set (Law S); a host body lies only under ⊆-λs. |
-| **J5** | A host body, an `axiom` and the model's data appear only in a target file or a fragment. |
+| **J5** | A host body, an `axiom`, the model's data, a `spec` with no body and a `where` after an arrow appear only in a target file or a fragment. |
 | **J6** | `pub` and `export` appear only on a declaration at a module's level, each at most once. |
-| **J7** | A quantifier, `⇒`, `⇔`, a primed name and a `spec`'s call appear only in a claim position (W6). |
+| **J7** | A quantifier, `⇒`, `⇔`, a primed name and a `spec`'s call appear only in a claim position (W6); a spec with no body, a target's symbol of the logic (ADR 0200), not in an `invariant`, which would keep a fact past the call it is of. |
 | **J8** | A name is spelled by σ_J injectively: a program in which two names spell alike is refused. |
 | **J9** | A `var` binder's initializer satisfies R0 when the binder is written element-wise (ADR 0052). |
 

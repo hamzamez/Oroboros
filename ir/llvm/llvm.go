@@ -1381,6 +1381,11 @@ func (p *printer) cCall(q emit.Prim, s *ir.Stmt) {
 		tys = tys[:len(tys)-1]
 		ll, _, _, _ := p.tg.CType(c.Set)
 		r := "%" + p.fresh("c")
+		if ll == "ptr" { // the pointer an integer carries (ADR 0200)
+			p.line("%s = inttoptr %s to ptr", r, v)
+			tys = append(tys, "ptr")
+			return "ptr " + r
+		}
 		p.line("%s = ptrtoint ptr %s to %s", r, v, ll)
 		tys = append(tys, ll)
 		return ll + " " + r

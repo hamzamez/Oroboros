@@ -33,7 +33,12 @@ module windows/winuser {
     // THE WINDOW PROCEDURE. typedef LRESULT (CALLBACK* WNDPROC)(HWND, UINT,
     // WPARAM, LPARAM): a named claim, the operators of that shape (ADR 0053),
     // and its C signature, CALLBACK being __stdcall (ADR 0133, llvm.md §6c).
-    set WNDPROC = fn(h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT)
+    // WHAT AN ACTIVATION IS GIVEN (ADR 0200): message(m, w, l), the three are the message
+    // Windows called the procedure with, so what m's page says l is the address of is
+    // lent until the procedure returns. A symbol of the logic: only Windows gives it,
+    // and a reader of what is lent asks for it, and for its own message's number.
+    spec message(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (Bool)
+    set WNDPROC = fn(h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) where message(m, w, l)
     repr WNDPROC c(h, m, w, l) stdcall
 
     // ENUMERATING THE TOP-LEVEL WINDOWS, a callback during the call (ADR 0143).
@@ -130,7 +135,7 @@ module windows/winuser {
     // message. DialogBoxIndirectParamA(_In_opt_ HINSTANCE, _In_ LPCDLGTEMPLATEA, _In_opt_ HWND, _In_opt_ DLGPROC, _In_ LPARAM) runs the
     // dialog that the template's bytes lay out, its procedure applied to its messages one after another until EndDialog, whose value it
     // answers; -1 where there is none.
-    set DLGPROC = fn(h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (r ∈ basetsd.INT_PTR) ordered
+    set DLGPROC = fn(h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (r ∈ basetsd.INT_PTR) where message(m, w, l) ordered
     repr DLGPROC c(h, m, w, l) stdcall
     fn DialogBoxIndirectParamA(i ∈ Option(minwindef.HINSTANCE), t ∈ Array(0..255), w ∈ Option(windef.HWND), f ∈ DLGPROC, lp ∈ minwindef.LPARAM) (r ∈ basetsd.INT_PTR) ensure t' == t && t' ↦ _ {
         host expr call DialogBoxIndirectParamA stdcall lib "user32"
@@ -140,12 +145,79 @@ module windows/winuser {
     // window procedure's LRESULT; DefWindowProcA(…) is the default procedure's
     // answer to the same four. WPARAM, LPARAM and LRESULT are the data model's
     // (basetsd.h by way of minwindef.h).
-    fn SendMessageA(w ∈ windef.HWND, m ∈ minwindef.UINT, wp ∈ minwindef.WPARAM, lp ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) { host expr call SendMessageA stdcall lib "user32" }
-    fn DefWindowProcA(w ∈ windef.HWND, m ∈ minwindef.UINT, wp ∈ minwindef.WPARAM, lp ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) { host expr call DefWindowProcA stdcall lib "user32" }
+    fn SendMessageA(w ∈ windef.HWND, m ∈ minwindef.UINT, wp ∈ minwindef.WPARAM, lp ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) where 32768 <= m && m <= 49151 { host expr call SendMessageA stdcall lib "user32" }
+    fn DefWindowProcA(w ∈ windef.HWND, m ∈ minwindef.UINT, wp ∈ minwindef.WPARAM, lp ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) where message(m, wp, lp) { host expr call DefWindowProcA stdcall lib "user32" }
+    // THE READS OF WHAT A MESSAGE LENDS (ADR 0200), each a copy, the page its claim.
+    // code(m, w, l) is the code in the notification the message carries.
+    spec code(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (minwindef.UINT)
+    // typedef struct tagNMHDR { HWND hwndFrom; UINT_PTR idFrom; UINT code; } NMHDR
+    set NMHDR = record { hwndFrom ∈ Option(windef.HWND), idFrom ∈ basetsd.UINT_PTR, code ∈ minwindef.UINT }
+    repr NMHDR c(hwndFrom, idFrom, code)
+    fn Notify(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (n ∈ NMHDR)
+            where message(m, w, l) && m == 78 ensure n.code == code(m, w, l) {
+        host stmt call RtlMoveMemory(&n, l, size(n)) stdcall lib "kernel32"
+    }
+    // WM_CREATE (1). typedef struct tagCREATESTRUCTA { LPVOID lpCreateParams; HINSTANCE hInstance; HMENU hMenu; HWND hwndParent;
+    // int cy; int cx; int y; int x; LONG style; LPCSTR lpszName; LPCSTR lpszClass; DWORD dwExStyle; } CREATESTRUCTA: the two
+    // strings' addresses are integers, which a program reads nothing at; lent.CreateName copies the first.
+    set CREATESTRUCTA = record {
+        lpCreateParams ∈ basetsd.ULONG_PTR, hInstance ∈ Option(minwindef.HINSTANCE), hMenu ∈ Option(windef.HMENU), hwndParent ∈ Option(windef.HWND),
+        cy ∈ minwindef.INT, cx ∈ minwindef.INT, y ∈ minwindef.INT, x ∈ minwindef.INT, style ∈ winnt.LONG,
+        lpszName ∈ basetsd.ULONG_PTR, lpszClass ∈ basetsd.ULONG_PTR, dwExStyle ∈ minwindef.DWORD
+    }
+    repr CREATESTRUCTA c(lpCreateParams, hInstance, hMenu, hwndParent, cy, cx, y, x, style, lpszName, lpszClass, dwExStyle)
+    fn Create(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (c ∈ CREATESTRUCTA) where message(m, w, l) && m == 1 {
+        host stmt call RtlMoveMemory(&c, l, size(c)) stdcall lib "kernel32"
+    }
+    // WM_GETMINMAXINFO (36), whose struct the procedure may write: the sizes the window may be dragged to.
+    // typedef struct tagMINMAXINFO { POINT ptReserved; POINT ptMaxSize; POINT ptMaxPosition; POINT ptMinTrackSize; POINT ptMaxTrackSize; }
+    // MINMAXINFO.
+    set MINMAXINFO = record {
+        ptReserved ∈ windef.POINT, ptMaxSize ∈ windef.POINT, ptMaxPosition ∈ windef.POINT, ptMinTrackSize ∈ windef.POINT,
+        ptMaxTrackSize ∈ windef.POINT
+    }
+    repr MINMAXINFO c(ptReserved, ptMaxSize, ptMaxPosition, ptMinTrackSize, ptMaxTrackSize)
+    fn GetMinMaxInfo(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (i ∈ MINMAXINFO) where message(m, w, l) && m == 36 {
+        host stmt call RtlMoveMemory(&i, l, size(i)) stdcall lib "kernel32"
+    }
+    fn SetMinMaxInfo(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM, i ∈ MINMAXINFO) (Bool) where message(m, w, l) && m == 36 {
+        host stmt call RtlMoveMemory(l, &i, size(i)) stdcall lib "kernel32"
+    }
+    // WM_COPYDATA (74), the bytes another window sends. typedef struct tagCOPYDATASTRUCT { ULONG_PTR dwData; DWORD cbData; PVOID lpData; }
+    // COPYDATASTRUCT. lent.CopyData copies them, and SendCopyData sends a table's.
+    set COPYDATASTRUCT = record { dwData ∈ basetsd.ULONG_PTR, cbData ∈ minwindef.DWORD, lpData ∈ basetsd.ULONG_PTR }
+    repr COPYDATASTRUCT c(dwData, cbData, lpData)
+    fn CopyData(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (c ∈ COPYDATASTRUCT) where message(m, w, l) && m == 74 {
+        host stmt call RtlMoveMemory(&c, l, size(c)) stdcall lib "kernel32"
+    }
+    set COPYDATA = record { dwData ∈ basetsd.ULONG_PTR, lpData ∈ Array(0..255) }
+    repr COPYDATA c(dwData, cbData ∈ minwindef.DWORD = len(lpData), lpData)
+    fn SendCopyData(w ∈ windef.HWND, from ∈ minwindef.WPARAM, c ∈ COPYDATA) (r ∈ minwindef.LRESULT) {
+        host expr call SendMessageA(w, 74, from, &c) stdcall lib "user32"
+    }
     fn PostQuitMessage(c ∈ minwindef.INT) (Bool) { host stmt call PostQuitMessage stdcall lib "user32" }
     // BOOL PostMessageA(HWND, UINT, WPARAM, LPARAM): the message queued for the
     // window's thread, answered by its procedure when the loop dispatches it.
-    fn PostMessageA(w ∈ Option(windef.HWND), m ∈ minwindef.UINT, wp ∈ minwindef.WPARAM, lp ∈ minwindef.LPARAM) (r ∈ minwindef.BOOL) { host expr call PostMessageA stdcall lib "user32" }
+    fn PostMessageA(w ∈ Option(windef.HWND), m ∈ minwindef.UINT, wp ∈ minwindef.WPARAM, lp ∈ minwindef.LPARAM) (r ∈ minwindef.BOOL) where 32768 <= m && m <= 49151 { host expr call PostMessageA stdcall lib "user32" }
+
+    // A MESSAGE OF THE PROGRAM'S OWN is in WM_APP's range, 0x8000..0xBFFF, "messages available for use by applications", whose
+    // two integers are integers to every window. Any other number is Windows' or a window class's, and what its integers are is
+    // that message's: each is a member of the family, at its number, with its own parameters (ADR 0141, 0200).
+    // WM_SIZE (5), how 0 for a plain sizing, the client area's width and height in l's halves.
+    fn Size(w ∈ windef.HWND, how ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) {
+        host expr call SendMessageA(w, 5, how, l) stdcall lib "user32"
+    }
+    // WM_GETTEXTLENGTH (14): the length of the window's text, its NUL not counted.
+    fn GetTextLength(w ∈ windef.HWND) (r ∈ minwindef.LRESULT) { host expr call SendMessageA(w, 14, 0, 0) stdcall lib "user32" }
+    // WM_COMMAND (273) from a menu or an accelerator: the command, and no control. Sent, and queued.
+    fn Command(w ∈ windef.HWND, id ∈ minwindef.WPARAM) (r ∈ minwindef.LRESULT) { host expr call SendMessageA(w, 273, id, 0) stdcall lib "user32" }
+    fn PostCommand(w ∈ windef.HWND, id ∈ minwindef.WPARAM) (r ∈ minwindef.BOOL) { host expr call PostMessageA(w, 273, id, 0) stdcall lib "user32" }
+    // WM_CUT, WM_COPY, WM_PASTE, WM_CLEAR, WM_UNDO (768..772): the selection and the clipboard, and the last change.
+    fn Cut(w ∈ windef.HWND) (r ∈ minwindef.LRESULT) { host expr call SendMessageA(w, 768, 0, 0) stdcall lib "user32" }
+    fn Copy(w ∈ windef.HWND) (r ∈ minwindef.LRESULT) { host expr call SendMessageA(w, 769, 0, 0) stdcall lib "user32" }
+    fn Paste(w ∈ windef.HWND) (r ∈ minwindef.LRESULT) { host expr call SendMessageA(w, 770, 0, 0) stdcall lib "user32" }
+    fn Clear(w ∈ windef.HWND) (r ∈ minwindef.LRESULT) { host expr call SendMessageA(w, 771, 0, 0) stdcall lib "user32" }
+    fn Undo(w ∈ windef.HWND) (r ∈ minwindef.LRESULT) { host expr call SendMessageA(w, 772, 0, 0) stdcall lib "user32" }
 
     // THE MESSAGE LOOP. typedef struct tagMSG { HWND hwnd; UINT message; WPARAM
     // wParam; LPARAM lParam; DWORD time; POINT pt; } MSG (lPrivate is _MAC's).
@@ -159,15 +231,20 @@ module windows/winuser {
     // wMsgFilterMin, _In_ UINT wMsgFilterMax): the next message, a result
     // (ADR 0131); 0 for WM_QUIT, -1 on an error, nonzero otherwise. It
     // dispatches sent messages to the thread's procedures while it waits.
-    fn GetMessageA(w ∈ Option(windef.HWND), lo ∈ minwindef.UINT, hi ∈ minwindef.UINT) (msg ∈ MSG, r ∈ minwindef.BOOL) { host expr call GetMessageA(&msg, w, lo, hi) stdcall lib "user32" }
+    // What it answers is a message Windows queued, which the two below ask for: a program's
+    // own would hand a procedure an lParam that is no memory (ADR 0200). Queued and no
+    // more, since what a message lends it lends to the procedure it is sent to.
+    spec queued(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (Bool)
+    fn GetMessageA(w ∈ Option(windef.HWND), lo ∈ minwindef.UINT, hi ∈ minwindef.UINT) (msg ∈ MSG, r ∈ minwindef.BOOL)
+            ensure queued(msg.message, msg.wParam, msg.lParam) { host expr call GetMessageA(&msg, w, lo, hi) stdcall lib "user32" }
     // BOOL TranslateMessage(_In_ CONST MSG *lpMsg) and LRESULT
     // DispatchMessageA(_In_ CONST MSG *lpMsg): the message passed by its
     // const T*, &msg (ADR 0130); DispatchMessageA calls the window's procedure.
     fn TranslateMessage(msg ∈ MSG) (r ∈ minwindef.BOOL) { host expr call TranslateMessage(&msg) stdcall lib "user32" }
-    fn DispatchMessageA(msg ∈ MSG) (r ∈ minwindef.LRESULT) { host expr call DispatchMessageA(&msg) stdcall lib "user32" }
+    fn DispatchMessageA(msg ∈ MSG) (r ∈ minwindef.LRESULT) where queued(msg.message, msg.wParam, msg.lParam) { host expr call DispatchMessageA(&msg) stdcall lib "user32" }
     // BOOL IsDialogMessageA(_In_ HWND hDlg, _In_ LPMSG lpMsg): a modeless
     // dialog's message, dispatched to it when it is one, by &msg.
-    fn IsDialogMessageA(d ∈ windef.HWND, msg ∈ MSG) (r ∈ minwindef.BOOL) { host expr call IsDialogMessageA(d, &msg) stdcall lib "user32" }
+    fn IsDialogMessageA(d ∈ windef.HWND, msg ∈ MSG) (r ∈ minwindef.BOOL) where queued(msg.message, msg.wParam, msg.lParam) { host expr call IsDialogMessageA(d, &msg) stdcall lib "user32" }
     // int FillRect(_In_ HDC hDC, _In_ CONST RECT *lprc, _In_ HBRUSH hbr): the
     // rectangle filled with the brush, by its const T*.
     fn FillRect(dc ∈ windef.HDC, rc ∈ windef.RECT, b ∈ windef.HBRUSH) (r ∈ minwindef.INT) { host expr call FillRect(dc, &rc, b) stdcall lib "user32" }

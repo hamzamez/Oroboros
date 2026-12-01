@@ -95,6 +95,9 @@ func BuildCallbacks(tg *emit.Target, env *core.Env, reqs *emit.RequireSet, all [
 		for i, t := range d.Params {
 			sig.Params = append(sig.Params, core.SigParam{Name: l.Lam.Params[i], Type: t})
 		}
+		// WHAT THE HOST PROMISES OF WHAT IT GIVES (ADR 0200): the claim's `where`,
+		// assumed in the λ as a definition's is in its body
+		sig.Where = cs.Given(l.Lam.Params)
 		if _, err := callbackSig(tg, l.Claim, cs, d); err != nil {
 			return fmt.Errorf("%s: %w", n, err)
 		}

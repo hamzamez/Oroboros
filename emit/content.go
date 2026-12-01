@@ -563,6 +563,19 @@ func (r *refiner) assumeTableField(inner *facts, x string, v *core.Term) {
 		}
 		r.structRefs[x] = leaves
 		r.refTerms[x] = v
+	case v.Op().Name == core.FreshName && v.Kids[1].Kind == core.KStr && !PlantFreshStructEnsureUnread:
+		// AN _Out_ STRUCT'S PROMISE is read at its leaves as an _Inout_'s is (ADR
+		// 0200): what the call says of the code it writes into an NMHDR is what
+		// the program reads there
+		_, rec, ok := r.tgt.CStruct(v.Kids[1].Str)
+		if !ok {
+			return
+		}
+		if r.structRefs == nil {
+			r.structRefs, r.refTerms = map[string][]*core.Term{}, map[string]*core.Term{}
+		}
+		r.structRefs[x] = make([]*core.Term, len(core.RecordLeafTypes(rec)))
+		r.refTerms[x] = v
 	case v.Op().Name == core.DerefName && len(v.Kids) == 3 && v.Kids[1].Kind == core.KName && v.Kids[2].Kind == core.KInt && !PlantTableFieldLengthLost:
 		leaves := r.structRefs[v.Kids[1].Name]
 		j := int(v.Kids[2].Int)
@@ -632,7 +645,19 @@ type structCall struct {
 	prim   Prim
 	param  int
 	result string
+	args   []*core.Term
+	// leaves are the names the program's reads of the struct after the call are
+	// bound to, by path: a promise over several is assumed at the last of them
+	leaves map[string]string
 }
+
+// PlantOneLeafPromise assumes a promise over one leaf alone, as before: GetMessageA's, of three, is then
+// never assumed (TestAMessageIsDispatchedWhereItCameFrom).
+var PlantOneLeafPromise bool
+
+// PlantFreshStructEnsureUnread reads no host promise about a struct the call answers
+// (TestAWindowProcedureReadsWhatItIsLent).
+var PlantFreshStructEnsureUnread bool
 
 // noteStructCall records x = F(…, ref, …), a host call with an `ensure` lent
 // a struct's reference (ADR 0168): its promise is about the struct after the
@@ -650,7 +675,7 @@ func (r *refiner) noteStructCall(x string, v *core.Term) {
 			if r.structCalls == nil {
 				r.structCalls = map[string]structCall{}
 			}
-			r.structCalls[a.Name] = structCall{prim: p, param: i, result: x}
+			r.structCalls[a.Name] = structCall{prim: p, param: i, result: x, args: v.Args(), leaves: map[string]string{}}
 		}
 	}
 }
@@ -678,7 +703,19 @@ func (r *refiner) assumeStructEnsure(inner *facts, x, ref string, j int) {
 		return
 	}
 	o := sc.prim.Names[sc.param]
-	sub := map[string]*core.Term{o + "." + paths[j]: core.Name(x), core.ResultName: core.Name(sc.result)}
+	sub := map[string]*core.Term{core.ResultName: core.Name(sc.result)}
+	sc.leaves[paths[j]] = x
+	if PlantOneLeafPromise {
+		sc.leaves = map[string]string{paths[j]: x}
+	}
+	for p, n := range sc.leaves {
+		sub[o+"."+p] = core.Name(n)
+	}
+	for i, n := range sc.prim.Names {
+		if n != "" && i != sc.param && i < len(sc.args) {
+			sub[n] = sc.args[i]
+		}
+	}
 	q := core.Rename2(sc.prim.Ensures, sub)
 	unread := false
 	var scan func(t *core.Term)

@@ -6,14 +6,14 @@
 // and of the document (path, dirty). The document's commands are Kleisli's over 1 + _ (document.oro), so a command that says no leaves it.
 // The accelerators are a partial function from keys to commands, and a command is one message, whoever sends it.
 //
-// Where it differs from TinyRetroPad: a right click is learnt from WM_PARENTNOTIFY and a moved caret from any WM_NOTIFY, since what a
-// notification's lParam points at is the sender's memory and is not read here; a save clears the document's mark; a file whose name is as
-// long as the buffer is not opened; and the process ends by returning from main.
+// Where it differs from TinyRetroPad: a save clears the document's mark; a file whose name is as long as the buffer is not opened; and the
+// process ends by returning from main.
 use windows/winuser
 use windows/windef
 use windows/minwindef
 use windows/commdlg
 use windows/libloaderapi
+use windows/richedit
 use windows/processenv
 use windows/winbase
 use windows/shellapi
@@ -33,27 +33,19 @@ set State = record {
     path ∈ Array(0..255), dirty ∈ Bool, wraps ∈ Bool, shown ∈ Bool
 }
 
-// WM_CREATE, WM_DESTROY, WM_SIZE, WM_NOTIFY, WM_COMMAND, WM_SYSCOMMAND, WM_PARENTNOTIFY and WM_RBUTTONDOWN (winuser.h)
+// WM_CREATE, WM_DESTROY, WM_SIZE, WM_NOTIFY, WM_COMMAND, WM_SYSCOMMAND and WM_RBUTTONUP (winuser.h)
 wm_create = 1
 wm_destroy = 2
 wm_size = 5
 wm_notify = 78
 pub wm_command = 273
 wm_syscommand = 274
-wm_parentnotify = 528
-wm_rbuttondown = 516
+wm_rbuttonup = 517
 
-// WM_CUT, WM_COPY, WM_PASTE, WM_CLEAR, WM_UNDO, EM_SETSEL (winuser.h), EM_EXLIMITTEXT, EM_SETEVENTMASK, ENM_CHANGE | ENM_SELCHANGE and
-// EN_CHANGE (richedit.h)
-wm_cut = 768
-wm_copy = 769
-wm_paste = 770
-wm_clear = 771
-wm_undo = 772
-em_setsel = 177
-em_exlimittext = 1077
-em_seteventmask = 1093
-change_and_selection = 524289
+// ENM_CHANGE | ENM_MOUSEEVENTS | ENM_SELCHANGE, EN_CHANGE, EN_MSGFILTER and EN_SELCHANGE (richedit.h)
+change_mouse_and_selection = 655361
+en_msgfilter = 1792
+en_selchange = 1794
 en_change = 768
 
 // WS_CHILD | WS_VISIBLE | WS_BORDER | WS_VSCROLL | ES_MULTILINE | ES_AUTOVSCROLL, WS_CHILD | WS_VISIBLE, WS_EX_STATICEDGE,
@@ -86,8 +78,8 @@ fn create(s ∈ State inout, h ∈ windef.HWND) () {
     s.edit := winuser.CreateWindowExA(0, "RICHEDIT50W", "", edit_style, 0, 0, 0, 0, 'some(h), 'none, 'none, 'none)
     case s.edit {
         'some(e) -> {
-            ignore(winuser.SendMessageA(e, em_seteventmask, 0, change_and_selection))
-            ignore(winuser.SendMessageA(e, em_exlimittext, 0, 2147483646))
+            ignore(richedit.SetEventMask(e, change_mouse_and_selection))
+            ignore(richedit.ExLimitText(e, 2147483646))
         }
         'none -> ()
     }
@@ -109,7 +101,7 @@ fn size(s ∈ State inout, w ∈ 0..65535, height ∈ 0..65535) () {
 fn relayout(h ∈ windef.HWND) () {
     (rc, r) = winuser.GetClientRect(h)
     ignore(r)
-    ignore(winuser.SendMessageA(h, wm_size, 0, (rc.bottom & 32767) * 65536 + (rc.right & 65535)))
+    ignore(winuser.Size(h, 0, (rc.bottom & 32767) * 65536 + (rc.right & 65535)))
 }
 
 // the document the caption names
@@ -152,7 +144,6 @@ fn left(s ∈ State inout, h ∈ windef.HWND, e ∈ windef.HWND) (Bool) {
 }
 
 // a message to the edit control, the command its whole meaning
-fn tell(e ∈ windef.HWND, m ∈ 0..65535) () { ignore(winuser.SendMessageA(e, m, 0, 0)) }
 
 // PageSetup: the common dialog.
 fn page_setup(h ∈ windef.HWND) (Bool) {
@@ -177,19 +168,19 @@ pub fn command(s ∈ State inout, fr ∈ commdlg.FINDREPLACEA inout, h ∈ winde
         id == menus.cmd_save -> save(s, h, e)
         id == menus.cmd_save_as -> save_as(s, h, e)
         id == menus.cmd_print -> {
-            n = winuser.SendMessageA(e, 14, 0, 0)
+            n = winuser.GetTextLength(e)
             ignore(printing.print_doc(h, e, if n < 0 || n > 2^30 { 0 } else { n }))
         }
         id == menus.cmd_page_setup -> ignore(page_setup(h))
         id == menus.cmd_exit -> if left(s, h, e) { ignore(winuser.DestroyWindow(h)) }
-        id == menus.cmd_undo -> tell(e, wm_undo)
-        id == menus.cmd_cut -> tell(e, wm_cut)
-        id == menus.cmd_copy -> tell(e, wm_copy)
-        id == menus.cmd_paste -> tell(e, wm_paste)
-        id == menus.cmd_delete -> tell(e, wm_clear)
+        id == menus.cmd_undo -> ignore(winuser.Undo(e))
+        id == menus.cmd_cut -> ignore(winuser.Cut(e))
+        id == menus.cmd_copy -> ignore(winuser.Copy(e))
+        id == menus.cmd_paste -> ignore(winuser.Paste(e))
+        id == menus.cmd_delete -> ignore(winuser.Clear(e))
         id == menus.cmd_select_all -> {
             ignore(winuser.SetFocus('some(e)))
-            ignore(winuser.SendMessageA(e, em_setsel, 0, -1))
+            ignore(richedit.SetSel(e, 0, -1))
         }
         id == menus.cmd_time -> {
             ignore(winuser.SetFocus('some(e)))
@@ -225,7 +216,7 @@ pub fn command(s ∈ State inout, fr ∈ commdlg.FINDREPLACEA inout, h ∈ winde
 }
 
 // WndProc: one message.
-pub fn step(s ∈ State inout, fr ∈ commdlg.FINDREPLACEA inout, h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (minwindef.LRESULT) {
+pub fn step(s ∈ State inout, fr ∈ commdlg.FINDREPLACEA inout, h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (minwindef.LRESULT) where winuser.message(m, w, l) {
     case {
         m == wm_create -> { create(s, h); caret_shown(s); 0 }
         m == s.find_msg && m != 0 -> {
@@ -244,8 +235,14 @@ pub fn step(s ∈ State inout, fr ∈ commdlg.FINDREPLACEA inout, h ∈ windef.H
             }
             0
         }
-        m == wm_notify -> { caret_shown(s); 0 }
-        m == wm_parentnotify && w % 65536 == wm_rbuttondown -> { ignore(menus.show_context(h)); 0 }
+        m == wm_notify -> {
+            n = winuser.Notify(m, w, l)
+            if n.code == en_selchange { caret_shown(s) }
+            if n.code == en_msgfilter {
+                f = richedit.MsgFilter(m, w, l)
+                if f.msg == wm_rbuttonup { ignore(menus.show_context(h)); 1 } else { 0 }
+            } else { 0 }
+        }
         m == wm_size -> { size(s, l & 65535, (l >> 16) & 65535); 0 }
         m == wm_destroy -> { winuser.PostQuitMessage(0); 0 }
         else -> winuser.DefWindowProcA(h, m, w, l)

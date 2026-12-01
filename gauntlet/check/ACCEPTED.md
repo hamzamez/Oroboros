@@ -6371,3 +6371,25 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 1 change(s):
 
 - emitted text changed — `examples/map/words.oro windows`
+
+## 2026-12-01 — on 110571b6, with uncommitted changes
+
+**Reason:** a window procedure reads what it is lent (ADR 0200): the messages of three examples renumbered into WM_APP's range or sent by their members, TinyRetroPad's notification read; a new program, listview-win
+
+1079 runs: 720 emitted, 359 refused; 14891 of 14943 integer operations bounded, 2155 of 2468 loops proven. compiler pass, differential pass, tooling pass.
+
+13 change(s):
+
+- emitted text changed — `examples/native/find-win.oro windows`
+- compiler output changed — `examples/native/find-win.oro windows`
+- new source — `examples/native/listview-win.oro browser`
+- new source — `examples/native/listview-win.oro go`
+- new source — `examples/native/listview-win.oro java`
+- new source — `examples/native/listview-win.oro windows`
+- emitted text changed — `examples/native/wndproc-win.oro windows`
+- compiler output changed — `examples/native/wndproc-win.oro windows`
+- emitted text changed — `examples/trp/trp.oro windows`
+- compiler output changed — `examples/trp/trp.oro windows`
+- compiler output changed — `examples/trp/window.oro browser`
+- compiler output changed — `examples/trp/window.oro go`
+- compiler output changed — `examples/trp/window.oro java`

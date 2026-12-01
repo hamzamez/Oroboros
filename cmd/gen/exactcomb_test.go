@@ -17,7 +17,7 @@ use llvm as x
 export fn main() {
     case winuser.CreateWindowExA(0, "STATIC", "x", 0, 0, 0, 30, 20, 'none, 'none, 'none, 'none) {
         'some(e) -> {
-            k = winuser.SendMessageA(e, 14, 0, 0)
+            k = winuser.GetTextLength(e)
             t = alloc(array { 0 : _ ∈ 0..31 })
             ignore(print.print_int(len(t)))
             ` + use + `

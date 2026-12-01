@@ -97,6 +97,9 @@ func TestWin32DeclarationsAreTheirPrototypes(t *testing.T) {
 		// prototype's set at its position.
 		if p.CSym != "" && strings.HasPrefix(n, "windows/") && isMember(n, p) {
 			g, ok := sdkByCSym(tg, p.CSym)
+			if _, macro := win32Exempt["windows/winnt."+p.CSym]; !ok && macro {
+				continue // a reader of what a message lends: a macro in the SDK, checked by its prototype here
+			}
 			if !ok {
 				t.Errorf("%s is a member of %s's family, and the SDK declares no %s", n, p.CSym, p.CSym)
 				continue
@@ -221,6 +224,10 @@ func lacksPrototype(tg *emit.Target, n string) bool {
 // win32Exempt: the hand declarations the generator cannot produce, each with why.
 var win32Exempt = map[string]string{
 	"windows/winnt.RtlZeroMemory": "winnt.h writes it as a macro over memset; kernel32 exports the function",
+	"windows/winnt.MoveMemory":    "RtlMoveMemory by its C prototype, addresses, what a target's own terms call (ADR 0200)",
+	"windows/winnt.Copy":          "RtlMoveMemory from an address, a target's own",
+	"windows/winnt.lstrcpy":       "lstrcpynA from an address, a target's own",
+	"windows/winnt.lstrlen":       "lstrlenA of an address, a target's own",
 	"windows/winnt.RtlMoveMemory": "winnt.h writes it as a macro over memmove; kernel32 exports the function",
 	"windows/fileapi.ReadFile":    "the survey cannot resolve LPOVERLAPPED's typedef",
 	"windows/heapapi.HeapFree":    "the survey cannot resolve the `__drv_freesMem(Mem) LPVOID` parameter",
@@ -593,9 +600,12 @@ func TestTheSurveysModelCallsWhatTheTargetDeclares(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// what a program calls: an operation over addresses is the target's own (ADR 0084 item 3, finding 213), and
+	// the process's command line, a pointer by its prototype, is a kind of its own here
 	declared := map[string]bool{}
+	own := map[string]bool{"GetCommandLineA": true, "lstrcpynA": true}
 	for n, p := range hand.Prims {
-		if p.CSym != "" && strings.HasPrefix(n, "windows/") && !strings.Contains(n, "#seg") {
+		if p.CSym != "" && strings.HasPrefix(n, "windows/") && !strings.Contains(n, "#seg") && hand.Address(declOf(n)) == "" && !own[p.CSym] {
 			declared[p.CSym] = true
 		}
 	}

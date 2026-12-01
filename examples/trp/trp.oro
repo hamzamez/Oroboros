@@ -38,7 +38,7 @@ export fn main() {
                         if !theirs {
                             id = if msg.message == wm_keydown { window.accelerator(msg.wParam, down(17), down(16)) } else { 0 }
                             if id != 0 {
-                                ignore(winuser.SendMessageA(h, window.wm_command, id, 0))
+                                ignore(winuser.Command(h, id))
                             } else {
                                 ignore(winuser.TranslateMessage(msg))
                                 ignore(winuser.DispatchMessageA(msg))

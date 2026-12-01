@@ -7,14 +7,14 @@ set S = record { child ∈ Option(windef.HWND), name ∈ Array(0..255) }
 
 fn step(s ∈ S inout, h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (minwindef.LRESULT) {
     case {
-        m == 1024 -> {
+        m == 32768 -> {
             old = s.name
             s.name := array { 74, 0 }
             s.child := 'some(h)
             ignore(print.print_int(old[0]))
             0
         }
-        m == 1025 -> {
+        m == 32769 -> {
             ignore(print.print_int(case s.child { 'some(c) -> if c == h { 1 } else { 2 }; 'none -> 0 }))
             t = s.name
             ignore(print.print_int(t[0]))
@@ -31,9 +31,9 @@ export fn main() {
     ignore(winuser.RegisterClassA(wc))
     case winuser.CreateWindowExA(0, "OroRemember", "", 0, 0, 0, 0, 0, 'none, 'none, 'none, 'none) {
         'some(h) -> {
-            ignore(winuser.SendMessageA(h, 1025, 0, 0))
-            ignore(winuser.SendMessageA(h, 1024, 0, 0))
-            ignore(winuser.SendMessageA(h, 1025, 0, 0))
+            ignore(winuser.SendMessageA(h, 32769, 0, 0))
+            ignore(winuser.SendMessageA(h, 32768, 0, 0))
+            ignore(winuser.SendMessageA(h, 32769, 0, 0))
         }
         'none -> ignore(print.print_str("no window"))
     }

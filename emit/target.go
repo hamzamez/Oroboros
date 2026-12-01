@@ -67,6 +67,9 @@ type Prim struct {
 	// silently reached 666 of 4,093 callable Win32 names (target-files.md §6a).
 	Lib  string
 	Pure bool // declared `pure`; DEFAULTS TO FALSE, deliberately — see below
+	// Spec is a symbol of the logic, with no form and computed by nothing (ADR 0200);
+	// SpecBool says its set is Bool, read as 0..1 by χ.
+	Spec, SpecBool bool
 	// Program is a function of the program, an IR function the program's text
 	// holds (ADR 0101, ir.md §2.5): a library instance called, not inlined. Its
 	// arguments are borrowed and its result is a birth (the frame rule).
@@ -676,6 +679,10 @@ func (tg *Target) finish(wrap func(error) error) error {
 	if err := tg.unfoldAliases(); err != nil {
 		return wrap(err)
 	}
+	// A SPEC'S NAME IN A CLAIM IS ITS MODULE'S, and one in Bool its equation (spec.go)
+	if err := tg.readSpecs(); err != nil {
+		return wrap(err)
+	}
 	// A C FUNCTION'S PROTOTYPE IS ITS SETS (ADR 0094), each one a C type, read
 	// through their definitions: Win32's DWORD is 0..2^32-1 (ADR 0112).
 	tg.foldSetEnds()
@@ -921,6 +928,10 @@ func (tg *Target) cellParams() error {
 			}
 		case len(p.Results) > 0:
 			p.Arity = len(p.Results)
+		case len(p.Outs) > 0 && p.Result == core.UnitType:
+			// A VOID C FUNCTION ANSWERS NOTHING beside what it writes: the call's value
+			// is the cells' values, A × 1 ≅ A (ADR 0200, 0131)
+			p.Arity = 0
 		}
 		tg.SetPrim(n, p)
 	}
@@ -2574,6 +2585,9 @@ func (tg *Target) combine(o *Target, from string, how combiner) error {
 		if c.Conv == "" {
 			c.Order, c.Conv = old.Order, old.Conv
 		}
+		if c.Where == nil {
+			c.Where = old.Where
+		}
 		tg.Callbacks[n] = c
 	}
 	for n, l := range o.Layouts {
@@ -2882,8 +2896,11 @@ func (tg *Target) cPrototypes() error {
 		// array of them, and its offset an integer: &b[lo], whose extent the
 		// declaration's `where` states.
 		if q.cargTerm != nil {
-			args, err := resolveCArgs(q)
+			args, err := tg.resolveCArgs(q)
 			if err != nil {
+				return fmt.Errorf("%s: %v", core.ShowName(n), err)
+			}
+			if err := tg.sizeArgs(q, args); err != nil {
 				return fmt.Errorf("%s: %v", core.ShowName(n), err)
 			}
 			if err := tg.memberOfFamily(n, q, args); err != nil {
@@ -4247,6 +4264,11 @@ func declareModule(frag *Target, f *core.Term, prefix, path string) error {
 			if err := parseType(inner, frag, mod, path); err != nil {
 				return err
 			}
+		case "spec":
+			// `spec f(x ∈ S, …) (R)`, a symbol of the logic (ADR 0200, core/spec.go)
+			if err := frag.declareSpec(inner, mod, path); err != nil {
+				return err
+			}
 		case "callback-set":
 			// `set Q = fn(x ∈ S, …) (r ∈ R)`: a named claim, Q's set the
 			// operators of that shape (ADR 0053, 0133)
@@ -4261,6 +4283,8 @@ func declareModule(frag *Target, f *core.Term, prefix, path string) error {
 				last := bs[len(bs)-1]
 				if formWord(last) == "ordered" {
 					c.Ordered = true
+				} else if formWord(last) == "where" && len(last.Kids) == 2 {
+					c.Where = last.Kids[1]
 				} else if formWord(last) == "calls" && len(last.Kids) == 2 {
 					c.Calls = core.TypeName(last.Kids[1])
 					if n, err := strconv.ParseInt(c.Calls, 10, 64); err == nil {
@@ -4651,6 +4675,9 @@ func (tg *Target) hostRequires(e *core.Env) {
 		p := tg.Prims[n]
 		if p.Kind != "expr" && p.Kind != "stmt" {
 			continue
+		}
+		if p.Spec && !PlantSpecOwesRange {
+			continue // a symbol of the logic is total: nothing converts its argument, and a mark there is another term
 		}
 		tys := make([]string, len(p.Args))
 		ranged := false
@@ -5861,6 +5888,7 @@ const (
 	CLen                   // len(s), s a byte table: its length as the C integer of J bits, Signed its type's sign
 	CDiff                  // hi − lo, a segment's length, I hi, J lo, as the C integer of K bits, Signed as CLen's
 	CConst                 // a constant, Val, of the prototype's type at its position, Set (ADR 0141)
+	CSize                  // size(r), r a struct the call takes by its address: its layout's size, a constant (ADR 0200)
 	CCtx                   // ctx(f), the address of callback parameter I's environment (ADR 0143)
 )
 
@@ -5870,7 +5898,7 @@ var PlantCArgDropped bool
 
 // resolveCArgs is q's written C arguments, each name a parameter's index, and
 // every parameter used exactly once among them.
-func resolveCArgs(q Prim) ([]CArg, error) {
+func (tg *Target) resolveCArgs(q Prim) ([]CArg, error) {
 	index := map[string]int{}
 	for i, n := range q.Names {
 		if n != "" {
@@ -5913,6 +5941,13 @@ func resolveCArgs(q Prim) ([]CArg, error) {
 			default:
 				return nil, fmt.Errorf("&%s is a struct's const T* or a cell's address, and %s's set %s is neither: a scalar the host writes is a result or a cell", core.ShowName(t.Kids[1].Name), core.ShowName(t.Kids[1].Name), core.ShowSet(q.Args[i]))
 			}
+		case t.Kind == core.KApp && len(t.Kids) == 2 && t.Kids[0].Kind == core.KName && t.Kids[0].Name == "size":
+			// size(r): a struct's size, which goes with no argument (ADR 0200)
+			i, ok := index[t.Kids[1].Name]
+			if !ok {
+				return nil, fmt.Errorf("size(%s) names no parameter and no result", core.ShowName(t.Kids[1].Name))
+			}
+			out = append(out, CArg{Kind: CSize, I: i})
 		case t.Kind == core.KApp && len(t.Kids) == 2 && t.Kids[0].Kind == core.KName && t.Kids[0].Name == "ctx":
 			// ctx(f): the context word C passes back to the callback f, the
 			// address of f's environment (ADR 0143); f itself is passed too
@@ -5959,6 +5994,7 @@ func resolveCArgs(q Prim) ([]CArg, error) {
 			out = append(out, CArg{Kind: CParam, I: i})
 		}
 	}
+	ghost := ghosts(q, tg.Spec)
 	for i, u := range used {
 		if lens[i] > 1 {
 			return nil, fmt.Errorf("its parameter %s's length appears %d times among the C arguments; a table's (address, length) is taken apart once (ADR 0132)", core.ShowName(nameAt(q.Names, i)), lens[i])
@@ -5966,7 +6002,7 @@ func resolveCArgs(q Prim) ([]CArg, error) {
 		if lens[i] == 1 && u != 1 {
 			return nil, fmt.Errorf("len(%s) is among the C arguments and %s's address is not: a table's length goes with its address (ADR 0132)", core.ShowName(nameAt(q.Names, i)), core.ShowName(nameAt(q.Names, i)))
 		}
-		if u != 1 && !(u == 0 && PlantCArgDropped) {
+		if u != 1 && !(u == 0 && (PlantCArgDropped || ghost[i])) {
 			return nil, fmt.Errorf("its parameter %s appears %d times among the C arguments; each is used exactly once, so the call is a function of all of them and of nothing else", core.ShowName(nameAt(q.Names, i)), u)
 		}
 	}
@@ -6205,10 +6241,18 @@ func (tg *Target) memberOfFamily(n string, q Prim, args []CArg) error {
 				// C string's bytes
 				args[i].Set = set
 			}
+			if ok && bll == "ptr" && strings.HasPrefix(hll, "i") && !PlantAddressUncarried {
+				// and the pointer an integer carries, a message's lParam (ADR 0200)
+				args[i].Set = set
+			}
 		}
 	}
 	return nil
 }
+
+// PlantAddressUncarried passes the integer itself where the prototype takes a pointer: on i686 its two words
+// are then two arguments (TestAWindowProcedureReadsWhatItIsLent).
+var PlantAddressUncarried bool
 
 // PlantFamilyUntyped refuses every member of a family, as if its C function's
 // declaration were missing (TestAFamilyIsOneDeclarationPerMember).

@@ -4,11 +4,12 @@ package emit
 
 import "oroboros/core"
 
-// 229 planted faults, registered so that a memo can key on the active ones.
+// 237 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("emit", map[string]any{
 		"PlantASCIINotInV":                 &PlantASCIINotInV,
 		"PlantAbsentUnchecked":             &PlantAbsentUnchecked,
+		"PlantAddressUncarried":            &PlantAddressUncarried,
 		"PlantAllocOpaque":                 &PlantAllocOpaque,
 		"PlantAppliedTableLeft":            &PlantAppliedTableLeft,
 		"PlantAppsShownRaw":                &PlantAppsShownRaw,
@@ -38,6 +39,7 @@ func init() {
 		"PlantClaimErasedBesideZ":          &PlantClaimErasedBesideZ,
 		"PlantClaimOpaque":                 &PlantClaimOpaque,
 		"PlantClaimSetUnread":              &PlantClaimSetUnread,
+		"PlantClaimWhereUnread":            &PlantClaimWhereUnread,
 		"PlantClosedDisequalityUndecided":  &PlantClosedDisequalityUndecided,
 		"PlantClosedLetOpaque":             &PlantClosedLetOpaque,
 		"PlantCombinationWraps":            &PlantCombinationWraps,
@@ -62,6 +64,7 @@ func init() {
 		"PlantFormulaInvUnchecked":         &PlantFormulaInvUnchecked,
 		"PlantFragment":                    &PlantFragment,
 		"PlantFragmentAnyPackage":          &PlantFragmentAnyPackage,
+		"PlantFreshStructEnsureUnread":     &PlantFreshStructEnsureUnread,
 		"PlantGivenBackConsumed":           &PlantGivenBackConsumed,
 		"PlantGlueFault":                   &PlantGlueFault,
 		"PlantGoalExistsUninstantiated":    &PlantGoalExistsUninstantiated,
@@ -141,6 +144,7 @@ func init() {
 		"PlantNumeralOpaque":               &PlantNumeralOpaque,
 		"PlantObligationLinearOnly":        &PlantObligationLinearOnly,
 		"PlantObserverFault":               &PlantObserverFault,
+		"PlantOneLeafPromise":              &PlantOneLeafPromise,
 		"PlantOneSort":                     &PlantOneSort,
 		"PlantOutEnsureUnread":             &PlantOutEnsureUnread,
 		"PlantOverIgnored":                 &PlantOverIgnored,
@@ -169,6 +173,7 @@ func init() {
 		"PlantRecordTableKept":             &PlantRecordTableKept,
 		"PlantRedexBodyFirst":              &PlantRedexBodyFirst,
 		"PlantRefByValue":                  &PlantRefByValue,
+		"PlantRefFieldOpaque":              &PlantRefFieldOpaque,
 		"PlantRefUnresolved":               &PlantRefUnresolved,
 		"PlantResultUnflattened":           &PlantResultUnflattened,
 		"PlantRuleAtBoundary":              &PlantRuleAtBoundary,
@@ -185,7 +190,10 @@ func init() {
 		"PlantSegmentReadKept":             &PlantSegmentReadKept,
 		"PlantSegmentReadsUnshifted":       &PlantSegmentReadsUnshifted,
 		"PlantSegmentsOverlap":             &PlantSegmentsOverlap,
+		"PlantSizeWrong":                   &PlantSizeWrong,
 		"PlantSkolemShared":                &PlantSkolemShared,
+		"PlantSpecNameBare":                &PlantSpecNameBare,
+		"PlantSpecOwesRange":               &PlantSpecOwesRange,
 		"PlantSpellingFault":               &PlantSpellingFault,
 		"PlantSpineNamesShared":            &PlantSpineNamesShared,
 		"PlantSplitInsideLen":              &PlantSplitInsideLen,

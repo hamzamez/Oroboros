@@ -65,7 +65,7 @@ export fn main() {
             'some(dc) -> {
                 (w, h) = printing.page(dc)
                 ignore(print.print_int(bit(w > 1000 && h > 1000)))
-                n = winuser.SendMessageA(e, 14, 0, 0)
+                n = winuser.GetTextLength(e)
                 m = if n < 0 || n > 2^30 { 0 } else { n }
                 ignore(print.print_int(printing.pages(e, dc, w, h, m, false)))
                 k = printing.pages(e, dc, w, 1440, m, false)
@@ -154,7 +154,7 @@ fn run(text, command) {
         case {
             m == 272 -> {
                 ignore(winuser.SetDlgItemTextA(h, goto.id_line, text))
-                ignore(winuser.PostMessageA('some(h), 273, command, 0))
+                ignore(winuser.PostCommand(h, command))
                 1
             }
             else -> goto.answer(h, m, w % 2^32)

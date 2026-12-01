@@ -19,7 +19,7 @@ fn weight(t ∈ Array(0..255)) (0..32640) where len(t) == 128 {
     loop i = 0, n = 0 { i >= len(t) -> n; t[i] == 0 -> n; else -> again(i + 1, n + t[i]) }
 }
 
-fn step(s ∈ S inout, fr ∈ commdlg.FINDREPLACEA inout, h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (minwindef.LRESULT) {
+fn step(s ∈ S inout, fr ∈ commdlg.FINDREPLACEA inout, h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (minwindef.LRESULT) where winuser.message(m, w, l) {
     find = s.find
     if m == find && find != 0 {
         flags = fr.Flags
@@ -52,8 +52,8 @@ export fn main() {
             case commdlg.FindTextA(fr) {
                 'some(d) -> {
                     ignore(winuser.SetDlgItemTextA(d, 1152, "needle"))
-                    ignore(winuser.PostMessageA('some(d), 273, 1, 0))
-                    ignore(winuser.PostMessageA('some(d), 273, 2, 0))
+                    ignore(winuser.PostCommand(d, 1))
+                    ignore(winuser.PostCommand(d, 2))
                     loop n = 0, quit = 0 - 1 {
                         quit >= 0 -> {
                             ignore(print.print_int(quit))

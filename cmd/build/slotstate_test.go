@@ -57,9 +57,9 @@ fn show(s ∈ State inout, h ∈ windef.HWND) () {
 
 fn step(s ∈ State inout, h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (minwindef.LRESULT) {
     case {
-        m == 1024 -> { s.path := nothing(97); s.dirty := true; s.edit := 'some(h); s.marks := array { -5, 300, 7 }; 0 }
-        m == 1025 -> { show(s, h); 0 }
-        m == 1026 -> { s.edit := 'none; s.marks := array { k : k ∈ 0..2 }; 0 }
+        m == 32768 -> { s.path := nothing(97); s.dirty := true; s.edit := 'some(h); s.marks := array { -5, 300, 7 }; 0 }
+        m == 32769 -> { show(s, h); 0 }
+        m == 32770 -> { s.edit := 'none; s.marks := array { k : k ∈ 0..2 }; 0 }
         else -> winuser.DefWindowProcA(h, m, w, l)
     }
 }
@@ -71,11 +71,11 @@ export fn main() {
     a = winuser.RegisterClassA(wc)
     case winuser.CreateWindowExA(0, "w", "", 0, 0, 0, 0, 0, 'none, 'none, 'none, 'none) {
         'some(h) -> {
-            ignore(winuser.SendMessageA(h, 1025, 0, 0))
-            ignore(winuser.SendMessageA(h, 1024, 0, 0))
-            ignore(winuser.SendMessageA(h, 1025, 0, 0))
-            ignore(winuser.SendMessageA(h, 1026, 0, 0))
-            ignore(winuser.SendMessageA(h, 1025, 0, 0))
+            ignore(winuser.SendMessageA(h, 32769, 0, 0))
+            ignore(winuser.SendMessageA(h, 32768, 0, 0))
+            ignore(winuser.SendMessageA(h, 32769, 0, 0))
+            ignore(winuser.SendMessageA(h, 32770, 0, 0))
+            ignore(winuser.SendMessageA(h, 32769, 0, 0))
         }
         'none -> ()
     }

@@ -8,8 +8,8 @@ set S = record { clicks ∈ 0..1000 }
 fn step(s ∈ S inout, h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (minwindef.LRESULT) {
     c = s.clicks
     case {
-        m == 1025 && c < 1000 -> { s.clicks := c + 1; 0 }
-        m == 1026 -> { winuser.PostQuitMessage(c); 0 }
+        m == 32769 && c < 1000 -> { s.clicks := c + 1; 0 }
+        m == 32770 -> { winuser.PostQuitMessage(c); 0 }
         else -> winuser.DefWindowProcA(h, m, w, l)
     }
 }
@@ -21,10 +21,10 @@ export fn main() {
     a = winuser.RegisterClassA(wc)
     case winuser.CreateWindowExA(0, "OroWndProc", "", 0, 0, 0, 0, 0, 'none, 'none, 'none, 'none) {
         'some(h) -> {
-            ignore(winuser.PostMessageA('some(h), 1025, 0, 0))
-            ignore(winuser.PostMessageA('some(h), 1025, 0, 0))
-            ignore(winuser.PostMessageA('some(h), 1025, 0, 0))
-            ignore(winuser.PostMessageA('some(h), 1026, 0, 0))
+            ignore(winuser.PostMessageA('some(h), 32769, 0, 0))
+            ignore(winuser.PostMessageA('some(h), 32769, 0, 0))
+            ignore(winuser.PostMessageA('some(h), 32769, 0, 0))
+            ignore(winuser.PostMessageA('some(h), 32770, 0, 0))
             loop n = 0, quit = 0 - 1 {
                 quit >= 0 -> { ignore(print.print_int(quit)); ignore(print.print_int(s.clicks)) }
                 n > 1000 -> ()

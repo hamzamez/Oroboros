@@ -424,10 +424,12 @@ var published = map[string][]string{
 		// MENUITEMINFOA declared (tablefield-2026-11-24), SHFILEOPSTRUCTA
 		// (cstrings-2026-11-24), SHELLEXECUTEINFOA (optfield-2026-11-24): one
 		// more by each; FILETIME, WIN32_FIND_DATAA, PAINTSTRUCT and LOGFONTA
-		// (inlinearray-2026-11-29): 22 more together
-		"callable, structs the target declares: 4440 35.9%",
-		"callable, every struct the SDK defines: 5771 46.6%",
-		"CALLABLE AND IT LINKS, today's model: 3809 30.8% of the flat API",
+		// (inlinearray-2026-11-29): 22 more together; the structs ADR 0200 declared, 39 more; and
+		// 166 fewer, a pointer no longer a program's value, as an argument or a result
+		// (finding 213, noaddress-2026-12-01)
+		"callable, structs the target declares: 4313 34.8%",
+		"callable, every struct the SDK defines: 5619 45.4%",
+		"CALLABLE AND IT LINKS, today's model: 3702 29.9% of the flat API",
 	},
 	"jvm": { // surveys-2026-09-10, corrected by tooling-2026-09-11
 		"4508 public types",

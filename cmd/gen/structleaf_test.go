@@ -22,7 +22,7 @@ use llvm as x
 export fn main() {
     case winuser.CreateWindowExA(0, "STATIC", "x", 0, 0, 0, 30, 20, 'none, 'none, 'none, 'none) {
         'some(e) -> {
-            k = winuser.SendMessageA(e, 14, 0, 0)
+            k = winuser.GetTextLength(e)
             m = if k < 0 || k > 1000 { 0 } else { k }
             ignore(m)
             ` + use + `

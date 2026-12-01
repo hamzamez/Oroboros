@@ -1739,6 +1739,10 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 	if err := noAddresses(p, terms, trusted, th); err != nil {
 		return nil, nil, err
 	}
+	// A SPEC IS THE LOGIC'S (ADR 0200, spec.go)
+	if err := specClaims(p, terms, th); err != nil {
+		return nil, nil, err
+	}
 	// A DEFINITION'S `ensure` IS A FACT OF ITS CALLER (ensured.go): as the program's
 	// headers and bindings are written, before any of them is flattened.
 	terms = ensuredCalls(p, terms)

@@ -975,7 +975,7 @@
    gen: examples/native/find-win.oro: a kept function's state is a record of integers of the word, booleans and strings (ADR 0193), and its leaf `main~slot1` is `windows/minwindef`.UINT
 == examples/native/find-win.oro java refused
    gen: examples/native/find-win.oro: a callback's state is a record of integers, booleans, pointers, handles, an Option of these two, and tables of integers of one length (ADR 0133, 0199), and its leaf `main~slot1` is `windows/minwindef`.UINT
-== examples/native/find-win.oro windows emitted 5851ae2d4250d42e8f3983917a9c66b5f8243d8dddb324d07de4dcc18b9b7d93
+== examples/native/find-win.oro windows emitted 1d03efdfe3e25660407b86039c6d8c78a96db613d2fb719bd2fd530a072ebb7e
    note: gen-main: 5 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: 4 definition(s) kept as functions, 0 inlined by their contracts
@@ -983,7 +983,7 @@
    note: win/print.print-str (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: win/print.print-int (kept): 9 of 9 integer operations bounded; 5 of 5 loop(s) proven terminating
    note: step~at1 (kept): 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
-   note: cb92b7bcae~cb (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: cb894624e6~cb (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/native/generic-go.oro go emitted cdea61621ab8f572a2c099041a9a170c6b830d5d588ed2a87c58fba0cddb0c90
    note: gen-sum-of: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-word-tally: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -1054,6 +1054,26 @@
 == examples/native/hello-win.oro windows emitted e51357d7f1aaae6281542e09adf3c652565fbf780ba328219c14b673a3351ef0
    note: 1 definition(s) kept as functions, 0 inlined by their contracts
    note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+== examples/native/listview-win.oro go refused
+   gen: examples/native/listview-win.oro: in fill: `windows/commctrl`.SetItemState is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/commctrl` matched no file on the search path and this target provides no module windows/commctrl either, so every name from it is unbound. Check the path.
+== examples/native/listview-win.oro browser refused
+   gen: examples/native/listview-win.oro: in fill: `windows/commctrl`.SetItemState is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/commctrl` matched no file on the search path and this target provides no module windows/commctrl either, so every name from it is unbound. Check the path.
+== examples/native/listview-win.oro java refused
+   gen: examples/native/listview-win.oro: in fill: `windows/commctrl`.SetItemState is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/commctrl` matched no file on the search path and this target provides no module windows/commctrl either, so every name from it is unbound. Check the path.
+== examples/native/listview-win.oro windows emitted b1dd17357ea53c543fa4c423a9cbf51397503c95a99f82d4f4ebdd52e7c62349
+   note: windows/lent.CreateName is inlined: windows/lent.CreateName: the body does not establish -2147483648 <= result && result <= 2147483647; its result is [-inf, +inf]
+   note: windows/lent.CopyData is inlined: windows/lent.CopyData: the body does not establish 0 <= result && result <= 4294967295; its result is [-inf, +inf]
+   note: gen-main: 1 operation(s) or conversion(s) in the unsigned word
+   note: 5 definition(s) kept as functions, 2 inlined by their contracts
+   note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: win/print.print-str (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: win/print.print-int (kept): 9 of 9 integer operations bounded; 5 of 5 loop(s) proven terminating
+   note: step~at1 (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: fill (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: cb894624e6~cb (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/native/report-go.oro go emitted a24ccc4c1179e9ebfac86c64188cb79c9512a63b8bf8ee6676508fecef0099d3
    note: gen-main: 2 of 2 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/native/report-go.oro browser refused
@@ -1238,7 +1258,7 @@
 == examples/native/wndproc-win.oro java refused
    gen: examples/native/wndproc-win.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
-== examples/native/wndproc-win.oro windows emitted 80062311ab427aed018ee6a820495d45f2ad25d0e9aa231a8739b62dfea28951
+== examples/native/wndproc-win.oro windows emitted cf2f0d77c52f6d1d80752c53109c60b72702571516a7a75a93bb27303166d2e1
    note: gen-main: 7 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: 4 definition(s) kept as functions, 0 inlined by their contracts
@@ -1246,7 +1266,7 @@
    note: win/print.print-str (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: win/print.print-int (kept): 9 of 9 integer operations bounded; 5 of 5 loop(s) proven terminating
    note: step~at1 (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
-   note: cb92b7bcae~cb (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: cb894624e6~cb (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/native/wordcount-go.oro go emitted d85ac7920528ce0d4cfba4e86d04fc49b5d8cb9aa2a556ca00a594d48c9bc3c9
    note: gen-tally: 1 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-tally-inc: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -1701,7 +1721,7 @@
    gen: examples/trp/trp.oro: a kept function's state is a record of integers of the word, booleans and strings (ADR 0193), and its leaf `main~slot1=5:128` is Option(`windows/windef`.HWND)
 == examples/trp/trp.oro java refused
    gen: examples/trp/trp.oro: a callback's state is a record of integers, booleans, pointers, handles, an Option of these two, and tables of integers of one length (ADR 0133, 0199), and its leaf `main~slot1=5:128` is Option(`windows/windef`.HWND)
-== examples/trp/trp.oro windows emitted f5c43b77ff4b0e9d7a73bf3114b590ee8c59b3226a7270c87dcd44d5342dcae4
+== examples/trp/trp.oro windows emitted e6a01f914f43ca58e05794d93828750a5840ec1d47a92ca71b9b8957d24bf596
    note: dialogs.ofn is inlined: dialogs.ofn: lowering: fn(#k1) { #k1("All Files", "*.*") } is 2 values where one is wanted: a tuple, or a variant, which is its tag and its slots (ADR 0042), has no representation in this position (a table of tuples is flattened only where the program builds it, products.md; a variant is one value only where case-of-case eliminates it)
    note: dialogs.save-with is inlined: dialogs.save-with: lowering: a λ in value position is a closure (callbacks.md): fn(#s1, #s2) { if #s1 == 0 { #s2 } else { #null:windows/windef:HWND() } }
    note: document.answered is inlined: W13: a program function returns its parameter %2, which its caller still owns
@@ -1746,15 +1766,15 @@
    note: window.command-line (kept): 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: window.accelerator (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: document.startup-file (kept): 6 of 6 integer operations bounded; 2 of 2 loop(s) proven terminating
-   note: cb6ffcb01c~cb (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: cb26f5c386~cb (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/trp/window.oro go refused
-   gen: examples/trp/window.oro: in command: `windows/winuser`.SendMessageA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/window.oro: in command: `windows/winuser`.GetTextLength is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/trp/window.oro browser refused
-   gen: examples/trp/window.oro: in command: `windows/winuser`.SendMessageA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/window.oro: in command: `windows/winuser`.GetTextLength is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/trp/window.oro java refused
-   gen: examples/trp/window.oro: in command: `windows/winuser`.SendMessageA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/window.oro: in command: `windows/winuser`.GetTextLength is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/trp/window.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == examples/u128/factorials.oro go emitted 629dc6aed562f52e82c3919493f9fa9030756e015f69f7fe0782273ac72f45e8

@@ -26,4 +26,34 @@ module windows/commctrl {
     fn Layout(w ∈ windef.HWND, hdl ∈ HDLAYOUT inout) (r ∈ minwindef.LRESULT) {
         host expr call SendMessageA(w, 4613, 0, &hdl) stdcall lib "user32"
     }
+
+    // THE LIST VIEW. typedef struct tagLVITEMA { UINT mask; int iItem; int iSubItem; UINT state; UINT stateMask; LPSTR pszText;
+    // int cchTextMax; int iImage; LPARAM lParam; int iIndent; int iGroupId; UINT cColumns; PUINT puColumns; int *piColFmt; int iGroup; }
+    // LVITEMA, as an item is given: its text, its state and its number.
+    set LVITEMA = record {
+        mask ∈ minwindef.UINT, iItem ∈ minwindef.INT, iSubItem ∈ minwindef.INT, state ∈ minwindef.UINT, stateMask ∈ minwindef.UINT,
+        pszText ∈ Option(String), lParam ∈ minwindef.LPARAM
+    }
+    repr LVITEMA c(mask, iItem, iSubItem, state, stateMask, pszText, cchTextMax ∈ minwindef.INT = 0, iImage ∈ minwindef.INT = 0, lParam,
+        iIndent ∈ minwindef.INT = 0, iGroupId ∈ minwindef.INT = 0, cColumns ∈ minwindef.UINT = 0, puColumns ∈ ptr = 0, piColFmt ∈ ptr = 0,
+        iGroup ∈ minwindef.INT = 0)
+    // LVM_INSERTITEMA (LVM_FIRST + 7): the item's place, or −1. LVM_SETITEMSTATE (LVM_FIRST + 43): item i's state, the bits of
+    // stateMask, i −1 for all. LVIS_SELECTED is 2, LVIF_TEXT 1.
+    fn InsertItem(w ∈ windef.HWND, it ∈ LVITEMA) (r ∈ minwindef.LRESULT) {
+        host expr call SendMessageA(w, 4103, 0, &it) stdcall lib "user32"
+    }
+    fn SetItemState(w ∈ windef.HWND, i ∈ minwindef.WPARAM, it ∈ LVITEMA) (r ∈ minwindef.LRESULT) {
+        host expr call SendMessageA(w, 4139, i, &it) stdcall lib "user32"
+    }
+    // LVN_ITEMCHANGED (LVN_FIRST − 1), the notification that an item's state changed.
+    // typedef struct tagNMLISTVIEW { NMHDR hdr; int iItem; int iSubItem; UINT uNewState; UINT uOldState; UINT uChanged; POINT ptAction;
+    // LPARAM lParam; } NMLISTVIEW.
+    set NMLISTVIEW = record {
+        hdr ∈ winuser.NMHDR, iItem ∈ minwindef.INT, iSubItem ∈ minwindef.INT, uNewState ∈ minwindef.UINT, uOldState ∈ minwindef.UINT,
+        uChanged ∈ minwindef.UINT, ptAction ∈ windef.POINT, lParam ∈ minwindef.LPARAM
+    }
+    repr NMLISTVIEW c(hdr, iItem, iSubItem, uNewState, uOldState, uChanged, ptAction, lParam)
+    fn ItemChanged(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (n ∈ NMLISTVIEW) where winuser.message(m, w, l) && m == 78 && winuser.code(m, w, l) == 2^32 - 101 {
+        host stmt call RtlMoveMemory(&n, l, size(n)) stdcall lib "kernel32"
+    }
 }

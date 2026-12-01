@@ -17,6 +17,7 @@ module windows/richedit {
     use windows/minwindef
     use windows/winnt
     use windows/windef
+    use windows/winuser
 
     // typedef struct _charrange { LONG cpMin; LONG cpMax; } CHARRANGE
     set CHARRANGE = record { cpMin ∈ winnt.LONG, cpMax ∈ winnt.LONG }
@@ -36,6 +37,18 @@ module windows/richedit {
     // selection's end
     fn ExSetSel(w ∈ windef.HWND, cr ∈ CHARRANGE) (r ∈ minwindef.LRESULT) {
         host expr call SendMessageA(w, 1079, 0, &cr) stdcall lib "user32"
+    }
+    // EM_SETSEL (0x00B1): the characters lo..hi selected, hi −1 for the end
+    fn SetSel(w ∈ windef.HWND, lo ∈ minwindef.WPARAM, hi ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) {
+        host expr call SendMessageA(w, 177, lo, hi) stdcall lib "user32"
+    }
+    // EM_EXLIMITTEXT (WM_USER + 53): the most characters a user may type
+    fn ExLimitText(w ∈ windef.HWND, n ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) {
+        host expr call SendMessageA(w, 1077, 0, n) stdcall lib "user32"
+    }
+    // EM_SETEVENTMASK (WM_USER + 69): the notifications the control sends its parent; the mask before
+    fn SetEventMask(w ∈ windef.HWND, mask ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) {
+        host expr call SendMessageA(w, 1093, 0, mask) stdcall lib "user32"
     }
     // EM_EXLINEFROMCHAR (WM_USER + 54): the 0-based line holding character ch
     fn ExLineFromChar(w ∈ windef.HWND, ch ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) {
@@ -96,6 +109,14 @@ module windows/richedit {
     // EM_SETTARGETDEVICE (WM_USER + 72), the device none: the width lines wrap at, 0 the window's and 1 none
     fn SetTargetWidth(w ∈ windef.HWND, width ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) {
         host expr call SendMessageA(w, 1096, 0, width) stdcall lib "user32"
+    }
+    // EN_MSGFILTER (0x0700), the notification that the control is given a mouse or a keyboard message (ENM_MOUSEEVENTS, ENM_KEYEVENTS),
+    // answered 0 to let it have it. typedef struct _msgfilter { NMHDR nmhdr; UINT msg; WPARAM wParam; LPARAM lParam; } MSGFILTER.
+    set MSGFILTER = record { nmhdr ∈ winuser.NMHDR, msg ∈ minwindef.UINT, wParam ∈ minwindef.WPARAM, lParam ∈ minwindef.LPARAM }
+    repr MSGFILTER c(nmhdr, msg, wParam, lParam) pack(4)
+    fn MsgFilter(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (f ∈ MSGFILTER)
+            where winuser.message(m, w, l) && m == 78 && winuser.code(m, w, l) == 1792 {
+        host stmt call RtlMoveMemory(&f, l, size(f)) stdcall lib "kernel32"
     }
     // EM_SCROLLCARET (0x00B7): the caret scrolled into view
     fn ScrollCaret(w ∈ windef.HWND) (r ∈ minwindef.LRESULT) {

@@ -151,6 +151,8 @@ func (p *parser) targetItem() (*Term, error) {
 		return app(append([]*Term{Name(programGroup)}, ts...)...), nil
 	case p.is("fn"):
 		return p.hostFn()
+	case p.is("spec") && p.peekN(1).kind == tIdent && p.peekN(2).text == "(":
+		return p.specForm()
 	case p.is("set") && p.peekN(1).kind != tSym:
 		return p.hostSet()
 	case p.accept("axiom"):
@@ -733,6 +735,19 @@ func (p *parser) hostBodyDatum(params, statics []string, result string) (*Term, 
 						return nil, p.errorf("len(s) takes one parameter")
 					}
 					args = append(args, app(Name("len"), Name(x)))
+				case p.is("size") && p.peekN(1).text == "(":
+					// THE SIZE OF A STRUCT (ADR 0200): size(r), the layout's N of the
+					// struct r, the C integer its prototype takes there
+					p.next()
+					p.next()
+					x, err := ident("size(r)")
+					if err != nil {
+						return nil, err
+					}
+					if !p.accept(")") {
+						return nil, p.errorf("size(r) takes one struct")
+					}
+					args = append(args, app(Name("size"), Name(x)))
 				case p.is("ctx") && p.peekN(1).text == "(":
 					// THE CONTEXT WORD (ADR 0143): ctx(f), the address of the
 					// callback parameter f's environment, which C passes back
@@ -767,7 +782,7 @@ func (p *parser) hostBodyDatum(params, statics []string, result string) (*Term, 
 					}
 					args = append(args, Int(v))
 				default:
-					return nil, p.errorf("a C argument is a parameter, a constant, &x, &b[lo], len(s), ctx(f) or NULL, got %s", p.peek())
+					return nil, p.errorf("a C argument is a parameter, a constant, &x, &b[lo], len(s), size(r), ctx(f) or NULL, got %s", p.peek())
 				}
 				if !p.accept(",") {
 					break
@@ -1265,11 +1280,67 @@ func (p *parser) claimSet(name *Term) (*Term, error) {
 	return p.claimMarkers(kids)
 }
 
+// specForm reads a spec with no body, `spec f(x ∈ S, …) (R)` (ADR 0200): a symbol
+// of the logic, whose facts are what the host's claims give.
+func (p *parser) specForm() (*Term, error) {
+	p.next()
+	name := Name(Unspell(p.next().text))
+	if err := p.expect("("); err != nil {
+		return nil, err
+	}
+	p.open(true)
+	var params []*Term
+	for !p.is(")") {
+		n := p.name()
+		if err := p.expect("∈"); err != nil {
+			p.close()
+			return nil, err
+		}
+		s, err := p.expr()
+		if err != nil {
+			p.close()
+			return nil, err
+		}
+		params = append(params, app(Name(n), p.setDatum(s, "")))
+		if !p.accept(",") {
+			break
+		}
+	}
+	p.close()
+	if err := p.expect(")"); err != nil {
+		return nil, err
+	}
+	if err := p.expect("("); err != nil {
+		return nil, p.errorf("a spec states its set, `spec f(x ∈ S) (Bool)`")
+	}
+	r, err := p.expr()
+	if err != nil {
+		return nil, err
+	}
+	if err := p.expect(")"); err != nil {
+		return nil, err
+	}
+	if p.is("{") || !p.lineEnds() && !p.is("}") {
+		return nil, p.errorf("a target's spec has no body and no claim: what is known of it is what the host's claims give (ADR 0200)")
+	}
+	return app(Name("spec"), name, app(params...), p.setDatum(r, "")), nil
+}
+
 // claimMarkers reads THE HOST'S PROMISES ABOUT ITS CALLS (ADR 0143), after the
 // result as `pure` follows an arrow: `calls K`, K a set of naturals written as
 // a range (`1`, `0..1`, `0..`), and `ordered`, read (calls "K") and (ordered)
 // after the result.
+//
+// And first A CLAIM'S `where` (ADR 0200): the host calls the λ only where φ holds
+// of what it gives it, so it is assumed there, as a definition's is in its body.
 func (p *parser) claimMarkers(kids []*Term) (*Term, error) {
+	if p.accept("where") {
+		e, err := p.rawExprTerm()
+		if err != nil {
+			return nil, err
+		}
+		kids = append(kids, app(Name("where"), e))
+	}
 	for !p.peek().nl {
 		switch {
 		case p.is("calls"):

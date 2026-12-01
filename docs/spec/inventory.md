@@ -39,7 +39,7 @@ tested by `core/comment_test.go` and the J reader's tests.
 
 | status | count |
 |---|---:|
-| `specified` — a spec states it | 173 |
+| `specified` — a spec states it | 175 |
 | `recorded` — only research, a result document or code comments | 24 |
 | `reserved` — refused, and specified as owed | 3 |
 | `refused` — an old spelling, refused naming the new one | 11 |
@@ -67,7 +67,7 @@ loop again case if else try expect assert use module provides pub export axiom t
 variadic inout out linear as host expr stmt import lib checked jump comma_ok success relevant`), and
 **the model's data words** of a target file (`repr`, `fact`, `backend`, …, j.md §2.12).
 
-Two of them are not built, and are named in j.md's status: `spec` and `lemma`; `assert` and
+Two of them are not built, and are named in j.md's status: `spec` (but a target's with no body, ADR 0200) and `lemma`; `assert` and
 `invariant` are built (ADR 0145 stages 2–3). And the
 reservation itself is not: J's reader takes a word as a keyword only where its grammar meets it, so
 `set` or `map` is accepted as a parameter's name.
@@ -239,6 +239,8 @@ From `core/jreadtarget.go`, which reads a target file's J into these forms, and 
 | `elems` | specified — `elems(a)`, the image of the table a, {a(k) : k ∈ 0..len(a) − 1}, as a set in an arrow written as a host parameter's set (j.md §2.4, a telescope over the declaration's earlier binders): the claim parameter is an element of a, its set a's element set | [ADR 0175](../decisions/0175-a-callbacks-tables-are-its-arrows-sets.md) |
 | `calls-len` | specified — the loader's form `(calls-len i k…)`: the callback parameter i's count at most the length of each table k, read from the arrow's `calls 0..len(a)` (ADR 0175) | [ADR 0175](../decisions/0175-a-callbacks-tables-are-its-arrows-sets.md) |
 | `ctx` | specified — among a C call's arguments, `ctx(f)`, the address of the callback parameter f's environment, and in a callback's C signature, `repr Q c(x, ctx) stdcall`, where the host hands it back: the context word (ADR 0143) | [ADR 0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) |
+| `size` | specified — among a C call's arguments, `size(r)`, the size of the struct r takes the address of on the triple, C's `sizeof` (llvm.md §6a); `repr`'s determined field `= size` is the same word | [ADR 0200](../decisions/0200-what-a-callback-is-lent-is-a-fact-only-its-host-gives.md) |
+| `spec` | specified — in a target file, a symbol of the logic with no body, `spec f(x ∈ S, …) (R)`, what the host's claims say of it all that is known (j.md J5, J7; callbacks.md) | [ADR 0200](../decisions/0200-what-a-callback-is-lent-is-a-fact-only-its-host-gives.md) |
 | `kept` | specified — on a host's callback parameter, `f ∈ Q kept`, read `(kept i…)`: the host holds the function after the call (ADR 0191, 0193), its state a cell of `main`'s block | [callbacks.md](callbacks.md) §9 |
 | `callbacks` | specified — the loader's form for a host operation's callback parameters, `(callbacks i o …)`, each index and 1 where its host promises its order, handed from the target as `cells` is: the state translation threads a cell a λ there writes only under the promise | [ADR 0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) |
 | `cells` | specified — the loader's form for a declaration's cell parameters, `(cells ARITY LIST i…)`, handed from the target as `variadic` is | [local.md](local.md) §5 |

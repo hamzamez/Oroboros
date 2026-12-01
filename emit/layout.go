@@ -52,6 +52,8 @@ type CallbackSig struct {
 	// sequence documented or the host's answer (ADR 0192).
 	Calls   string
 	Ordered bool
+	// Where is what the host promises of what it gives the λ, over Params (ADR 0200).
+	Where *core.Term
 	// Lent says the claim is a lending variant's (lend.go): its last parameter
 	// and its result's first component the buffer the call lends, which the
 	// host never passes; a printer binds it to the lent buffer.

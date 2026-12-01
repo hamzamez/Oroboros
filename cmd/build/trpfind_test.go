@@ -101,8 +101,8 @@ export fn main() {
                         'some(d) -> {
                             ignore(winuser.SetDlgItemTextA(d, 1152, "one"))
                             ignore(winuser.SetDlgItemTextA(d, 1153, "four"))
-                            ignore(winuser.PostMessageA('some(d), 273, 1025, 0))
-                            ignore(winuser.PostMessageA('some(d), 273, 2, 0))
+                            ignore(winuser.PostCommand(d, 1025))
+                            ignore(winuser.PostCommand(d, 2))
                             loop n = 0, quit = 0 - 1 {
                                 quit >= 0 -> {
                                     ignore(print.print_int(quit))

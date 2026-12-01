@@ -1,7 +1,7 @@
 # What a callback is lent: a message's `lParam`
 
 2026-12-01, for hamza's decision ("go ahead. show me the options with examples in the research note"). **Decided the same day** (hamza: "I agree
-to the recommendations. D it is. before anything is built. show me what changes in the surface"); the surface, and four corrections of this note, are §11. Every program below
+to the recommendations. D it is. before anything is built. show me what changes in the surface"); the surface, and four corrections of this note, are §11. **Built**: ADR 0200, [lent](../gauntlet/results/lent-2026-12-01.md). Every program below
 was compiled and run on this machine, x86_64 and i686 where it says both, over research layers of the target that stand for
 what is not built ([experiments/lent](../experiments/lent/README.md)); what each prints or is refused with is quoted from the run. Nothing
 here is built in the language.

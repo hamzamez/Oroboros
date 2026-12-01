@@ -390,6 +390,9 @@ func (c *cellTr) translateCall(call *Term, d CellDecl, k *Term, inLoop bool, car
 		}
 		if k != nil {
 			inner := after(body, append(append([]string(nil), outParams...), cellNames...), append(outs, cells...))
+			if d.Arity == 0 {
+				return App(Fn([]string{c.fresh()}, inner), call)
+			}
 			if d.Arity == 1 {
 				// ONE RESULT IS NO PRODUCT, so its elimination is a let: the call,
 				// impure, is bound first (ADR 0010), and the cells are read after it
@@ -403,7 +406,11 @@ func (c *cellTr) translateCall(call *Term, d CellDecl, k *Term, inLoop bool, car
 		y := c.fresh()
 		value := Name(y)
 		if len(outAt) > 0 {
-			if d.Arity == 1 {
+			if d.Arity == 0 && len(outs) == 1 {
+				value = outs[0]
+			} else if d.Arity == 0 {
+				value = Fn([]string{"#k"}, App(Name("#k"), outs...))
+			} else if d.Arity == 1 {
 				value = Fn([]string{"#k"}, App(Name("#k"), append(outs, Name(y))...))
 			} else {
 				ys := make([]string, d.Arity)

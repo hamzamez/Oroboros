@@ -335,3 +335,11 @@ offset, an Option's retraction, a table's copy; `fr.l := e` writes l alone, a ta
 
 **Not built**: `kept` at a callback parameter on Go, the JVM and LLVM (there its code is lifted as at a field, §7, and a C struct holds it);
 taking a kept function back (`removeEventListener`), where the host compares functions by identity.
+
+## What the host gives the λ (ADR 0200)
+
+A claim has a `where` after its result, over its parameters: `set WNDPROC = fn(h ∈ HWND, m ∈ UINT, w ∈ WPARAM, l ∈ LPARAM) (r ∈ LRESULT) where
+message(m, w, l)`. It is the host's promise, assumed where the λ is decided, as a definition's `where` is in its body; nobody owes it, and it is
+only a host's claim that has one. `message` is a `spec` with no body: a fact that only this promise gives, and that each declaration reading what `l`
+is the address of asks for, with its message's number. A definition the λ calls may state it in its header, and is then a function; one that does not is
+expanded where its claims need it.

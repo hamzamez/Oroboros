@@ -36,7 +36,7 @@ yes_no_cancel = 35
 
 // SaveFile: the edit control's text into the file `path` names; true where all of it was written.
 pub fn save_file(edit ∈ windef.HWND, path ∈ Array(0..255)) (Bool) where ∃ i ∈ 0..len(path) - 1 : path[i] == 0 {
-    n = winuser.SendMessageA(edit, wm_gettextlength, 0, 0)
+    n = winuser.GetTextLength(edit)
     if n < 0 || n > 2^30 { false } else {
         (text, r) = {
             var b := array { 0 : _ ∈ 0..n }

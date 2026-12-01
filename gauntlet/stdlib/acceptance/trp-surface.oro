@@ -38,9 +38,9 @@ fn present(o) (Bool) {
 }
 
 fn window(w ∈ windef.HWND) {
-    print.print_int(winuser.SendMessageA(w, 14, 0, 0)) // WM_GETTEXTLENGTH
+    print.print_int(winuser.GetTextLength(w)) // WM_GETTEXTLENGTH
     print.print_int(bit(winuser.SetWindowTextA(w, "abc") != 0))
-    print.print_int(winuser.DefWindowProcA(w, 14, 0, 0))
+    print.print_int(winuser.GetTextLength(w))
     print.print_int(bit(winuser.SetWindowPos(w, 'none, 0, 0, 20, 20, 20) != 0)) // SWP_NOZORDER | SWP_NOACTIVATE
     print.print_int(bit(winuser.DestroyWindow(w) != 0))
 }

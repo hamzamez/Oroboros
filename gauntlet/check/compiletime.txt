@@ -311,6 +311,10 @@ examples/native/hello-win.oro go 109
 examples/native/hello-win.oro browser 109
 examples/native/hello-win.oro java 46
 examples/native/hello-win.oro windows 156
+examples/native/listview-win.oro go 234
+examples/native/listview-win.oro browser 62
+examples/native/listview-win.oro java 31
+examples/native/listview-win.oro windows 1093
 examples/native/report-go.oro go 140
 examples/native/report-go.oro browser 78
 examples/native/report-go.oro java 62

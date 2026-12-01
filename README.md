@@ -157,6 +157,11 @@ them and checked against the SDK's prototypes.
 *Updated 2026-12-01.* The latest assessment is [docs/assessment-2026-12-01.md](docs/assessment-2026-12-01.md);
 each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
 
+**The compiler is being rewritten** (agreed 2026-12-01): how a program is compiled becomes an evaluator of the language, as its own algebra states it, where it was a rewriting of terms
+([why, measured, with the case against](docs/rewrite-research.md); [the specification](docs/spec/eval.md)). Six steps: the specification (done), the evaluator, the proofs moved onto what it
+makes, functions, the machine representations as data, the old compiler deleted. The language's syntax does not change; what it accepts changes in four ways (ADR 0204 to 0206). The old compiler
+is the one that ships until the last step, and the plan below waits for it.
+
 **The plan of the latest assessment**, a wrong answer first, then what a program needs first:
 1. **Done** ([tails](gauntlet/results/tails-2026-12-01.md), with a program that read before a table's first element and compiled): correct programs refused, found writing the book: a record handed from one function to another, an assumption that does not prove itself, and a choice
    (`case`, `if`) whose sides go round the loop.

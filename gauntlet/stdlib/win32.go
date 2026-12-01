@@ -446,6 +446,10 @@ func cleanType(t string) string {
 		"union ", "enum ", "volatile "} {
 		t = strings.TrimPrefix(t, q)
 	}
+	// `typedef DWORD far *LPDWORD;`: a segment's qualifier, which means nothing since Win16
+	for _, q := range []string{" far", " near", " FAR", " NEAR"} {
+		t = strings.TrimSuffix(t, q)
+	}
 	return strings.TrimSpace(t)
 }
 

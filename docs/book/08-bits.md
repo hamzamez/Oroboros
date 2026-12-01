@@ -1182,7 +1182,8 @@ The loop goes round once for each 1, not once for each bit, so a sparse number i
 quickly. (`loop` is chapter 13's. The `count < 63` in the guard is what lets the compiler prove
 the result's set: a number below 2⁶² has at most 62 ones, but the compiler does not know that
 arithmetic fact, and is told a limit it can check instead.) The method was published by Peter
-Wegner in 1960 and is usually called Kernighan's, after the book that made it famous.
+Wegner in 1960 and is usually called Kernighan's, after the book that made it famous. Chapter 13
+comes back to this loop for numbers of any size, where no such limit can be written.
 
 Counting ones matters more than it looks. It is the size of a set stored as bits (§8.6): how many
 permissions, how many pawns. It is the distance between two messages, the number of positions in

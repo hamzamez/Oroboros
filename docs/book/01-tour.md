@@ -13,10 +13,10 @@ what the compiler made of it.
 **Everything printed below is real.** Each source is a file in [code/tour/](code/tour/); each
 emitted function, each refusal and each program's output is what the compiler gave, and
 `go run docs/book/check.go docs/book/01-tour.md` re-runs all of it and compares. A line `…` stands
-for lines left out. Checked 2026-11-21.
+for lines left out. Checked 2026-12-01.
 
-Only what is **decided and built** is here. What is specified and not built is named once, in
-§1.14, so that nothing in between is a promise.
+Only what is **decided and built** is here. What is specified and not built is named once, at the
+chapter's end, so that nothing in between is a promise.
 
 ---
 
@@ -56,7 +56,7 @@ and there are no semicolons to forget.
 
 - **There is no runtime.** No prelude, no support library, no garbage collector of ours. The
   emitted Go is a `package main` holding your functions, and the binary is what `go build` makes of
-  it. The language is a **parasite** ([ADR 0001](../decisions/0001-parasite-model.md)): it lives on
+  it. The language is a **parasite**: it lives on
   a host's ecosystem and brings nothing of its own.
 - **A file is a module**, named by its path. It has no `package` line and no header.
 - **`export` marks what the host can call.** `export fn main()` is the program's entry.
@@ -164,8 +164,7 @@ Java's primitives, and on Windows LLVM IR that links against `kernel32` alone.
 - **There is no `for`.** `loop` with `again` is the only iteration, and it was *proven
   terminating* (§1.7).
 
-The targets are Go, Windows, Android and the browser
-([ADR 0039](../decisions/0039-the-targets-are-go-windows-android-and-the-browser.md)); Java is how
+The targets are Go, Windows, Android and the browser; Java is how
 Android is reached, and JavaScript the browser.
 
 ## 1.3 A block's value is its last expression
@@ -259,7 +258,7 @@ Three spellings you will get wrong once each:
 ## 1.4 A type is a set
 
 `n ∈ 0..65536` is not notation for a type. It *is* the type: a set, and the statement that `n` is a
-member of it ([ADR 0049](../decisions/0049-types-are-sets-and-the-logic-never-prints.md)). You can
+member of it. You can
 type `∈` as `\in`; every symbol has an ASCII spelling, and the reader takes both:
 
 | symbol | ASCII | | symbol | ASCII |
@@ -278,7 +277,7 @@ The sets you will write:
 | `Bool`, `String` | `true` and `false`; text |
 | `F64` | the numbers a double holds |
 | `Array(V)` | tables of V, indexed from 0 |
-| `Map(Int, V)` | finite maps from integers to V |
+| `Map(K, V)` | finite maps from K, integers or text, to V |
 | `A × B` | pairs |
 | `'a ∪ 'b(T)` | a variant: a tag, or a tag carrying a T (§1.9) |
 
@@ -306,7 +305,17 @@ gen: clamp: the body does not establish 0 <= result && result <= 255; its result
 ```
 
 In Go, `uint8(n)` would compile and truncate. Here the header said the result is a byte, the body
-can return 1000, and that is a false statement. Make it true:
+can return 1000, and that is a false statement.
+
+It is also the most expensive line of code on record. On 4 June 1996 the first Ariane 5 turned
+sideways and broke up about forty seconds after lift-off. Its guidance software, carried over from
+Ariane 4, converted a 64-bit floating-point number, the rocket's horizontal velocity, into a
+16-bit signed integer. Ariane 4 never flew fast enough for the number to pass 32,767. Ariane 5 did,
+the conversion failed, both inertial computers shut down, and the rocket steered by what was left:
+an error code read as flight data. Nobody had written a wrong formula. Somebody had written
+`(0..65535)` in their head about a value that was `(0..1000000)`, and no tool asked.
+
+Here the tool asks. Make the claim true:
 
 <!-- file docs/book/code/tour/clamp.oro -->
 ```go
@@ -387,7 +396,13 @@ gen: tour-main: an `assert` is false: 2 * 6 == 3 + 10
 ```
 
 The claim is false when `lo + hi` is odd, and the compiler found the call where it is. What is
-true is weaker:
+true is weaker.
+
+The midpoint has a history. Written the obvious way, `(lo + hi) / 2`, it sat in the binary search
+of Java's own library for nine years, and in Jon Bentley's *Programming Pearls* for twenty, before
+Joshua Bloch reported in 2006 that it fails on a table of more than 2³⁰ elements: `lo + hi` passes
+the largest `int` and comes back negative. The form below is his repair. Chapter 7 goes through the
+whole family, and shows that here the obvious form is not a bug at all:
 
 <!-- file docs/book/code/tour/mid.oro -->
 ```go
@@ -431,9 +446,7 @@ proves, how, and what it cannot.
 ## 1.5 An integer is an integer
 
 This is the largest difference from every host, and it is one sentence: **`Int` means ℤ, and an
-arithmetic operation computes the integer it means**
-([ADR 0026](../decisions/0026-an-int-is-an-integer.md),
-[ADR 0147](../decisions/0147-int-is-the-integers-at-an-entry-point-and-decimal-renders-them.md)).
+arithmetic operation computes the integer it means**.
 
 <!-- file docs/book/code/tour/square.oro -->
 ```go
@@ -454,7 +467,10 @@ export fn main() {
 ```
 
 In Go, Java and C the second line wraps to a wrong number; in JavaScript it loses its low digits.
-Here it is 10²⁰, exactly, on every host:
+Wrapping is not a rare accident. In December 2014 the video of *Gangnam Style* was watched for the
+2,147,483,648th time, one more than a signed 32-bit counter holds, and YouTube had to change the
+counter's type. (Look back at §1.2: `sum_to(65536)` printed 2147450880, some thirty thousand short
+of that same limit.) Here the product is 10²⁰, exactly, on every host:
 
 <!-- run browser docs/book/code/tour/square.oro -->
 ```
@@ -479,13 +495,10 @@ func TourSquare(v0 *big.Int) *big.Int {
 ```
 
 **The source names no representation**, and the compiler chooses one for each value from what it
-proves about it
-([ADR 0079](../decisions/0079-a-declared-set-is-a-claim-and-the-facts-choose-the-representation.md)).
+proves about it.
 `square(12)` is 144, which fits a word, so it is the constant 144. `square(10000000000)` is
-computed while compiling too, exactly, since an integer is an integer at any size
-([ADR 0156](../decisions/0156-an-integer-constant-is-an-element-of-z.md)), and 10²⁰ does not fit a
-word, so it is a constant of Go's `*big.Int`, `oroBig0`, made once when the program starts
-([ADR 0157](../decisions/0157-a-constant-of-z-is-the-hosts-own.md)); returned, it is a copy, since a
+computed while compiling too, exactly, since an integer is an integer at any size, and 10²⁰ does not fit a
+word, so it is a constant of Go's `*big.Int`, `oroBig0`, made once when the program starts; returned, it is a copy, since a
 `*big.Int` can be written into. And `square` itself, which a host may call with any integer, takes
 and returns a `*big.Int`, because nothing bounds its `n`.
 
@@ -643,8 +656,7 @@ exact
 83
 ```
 
-**Like:** the literals look the same. **Unlike:** `0.1` is one tenth, exactly
-([ADR 0086](../decisions/0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md)).
+**Like:** the literals look the same. **Unlike:** `0.1` is one tenth, exactly.
 A number is a fraction, `+`, `-`, `*`, `÷` and the comparisons on them are exact, and one tenth
 plus two tenths is three tenths, even in JavaScript, where `0.1 + 0.2 === 0.3` is `false`.
 
@@ -669,7 +681,13 @@ export function tourTax(v0) {
 }
 ```
 
-No double anywhere. The compiler holds each numeral as an integer over a known one: `exact`
+One tenth has no exact form in binary, as one third has none in decimal, and that has cost more
+than surprise. A Patriot missile battery at Dhahran in 1991 counted time in tenths of a second and
+multiplied the count by a 24-bit binary approximation of 0.1. After a hundred hours of running, the
+error had grown to a third of a second, the battery looked for an incoming missile in the wrong
+place, and twenty-eight soldiers died. Chapter 9 has the arithmetic.
+
+No double anywhere here. The compiler holds each numeral as an integer over a known one: `exact`
 compares tenths, `1 + 2` with `3`, and `tax` multiplies by 33 (0.0825 is 33/400), then divides by
 400 and looks at twice the remainder to round. `F64` is a set like the others; a rounding onto
 it is a host's floating-point operation. `/` is integer division and needs integer operands.
@@ -731,8 +749,7 @@ function.
 
 Reduction copies a definition into every place that uses it. For a small one that is exactly
 right. For a large one used many times it is the same code many times over, so **the compiler
-may keep a definition as one real function and call it**
-([ADR 0113](../decisions/0113-a-programs-definitions-are-kept-as-functions-where-the-target-prints-them.md)).
+may keep a definition as one real function and call it**.
 It decides; the source has no word for it:
 
 <!-- file docs/book/code/tour/kept.oro -->
@@ -885,7 +902,9 @@ func TourMain() string {
 }
 ```
 
-The λ became a Go function literal over `int32`, the set Go's declaration of `Map` gives its
+(ROT13 turns each letter thirteen places round the alphabet, so doing it twice gives the text
+back. Usenet used it in the 1980s to hide a joke's punchline from anyone who did not ask to see
+it.) The λ became a Go function literal over `int32`, the set Go's declaration of `Map` gives its
 argument, and its body was proven under that set. Go holds nothing after `Map` returns, so nothing
 outlives the call. Chapter 18 is functions a host calls: what the host promises about the order
 and number of its calls, and what a λ may do under each promise. Chapter 19 is the one function
@@ -975,6 +994,10 @@ func TourMain() *big.Int {
     return v19
 }
 ```
+
+`gcd` is the oldest program in this book. It is Proposition 2 of Book VII of Euclid's *Elements*,
+written about 300 BC, and it has been run unchanged ever since. `fact` is the first one most of us
+wrote.
 
 Read a `loop` as a table. `loop i = 1, acc = 1` names the variables and their first values. Each
 arm is `guard -> what happens`, tried in order:
@@ -1169,7 +1192,12 @@ gen: tour-third: t[2] is an indexing, and 2 < len(t) does not follow
   known: nothing
 ```
 
-There is no index-out-of-range at run time, because a read that might be one does not compile. A
+There is no index-out-of-range at run time, because a read that might be one does not compile.
+The alternative has a name. In 2014 a few lines of OpenSSL were found to copy back as many bytes as
+a message *said* it held, without comparing that number with how many it did hold; a reader could
+ask for 64,000 bytes of a one-byte message and receive whatever lay next in the server's memory,
+passwords and private keys included. That was Heartbleed, in about two thirds of the web's secure
+servers, for two years. It is the line above with a different `2`. A
 table is a function on `0..len-1`, and applying it outside its domain means nothing. Say why the
 index is good, either as a precondition your callers must meet or as a test:
 
@@ -1291,6 +1319,55 @@ func TourKnown(v0 int) int {
 read `m[k]` cannot be assumed to find its key, so its value is `'some(v)` or `'none`, and you say
 what happens in each case. Go's own `v, ok := m[k]` is what it became.
 
+A key may be text. Counting words is the program a map is for:
+
+<!-- file docs/book/code/tour/counts.oro -->
+```go
+use io
+
+fn count_of(m, w) { case m[w] { 'some(k) -> k; 'none -> 0 } }
+
+export fn main() {
+    words = array { "the", "quick", "the", "lazy", "the", "quick" }
+    var m := map(16)
+    loop i = 0 {
+        i < len(words) -> {
+            w = words[i]
+            m[w] := count_of(m, w) + 1
+            again(i + 1)
+        }
+        else -> ()
+    }
+    io.print_int(count_of(m, "the"))
+    io.print_int(count_of(m, "quick"))
+    io.print_int(count_of(m, "dog"))
+}
+```
+
+<!-- run go docs/book/code/tour/counts.oro -->
+```
+3
+2
+0
+```
+
+<!-- run windows docs/book/code/tour/counts.oro -->
+```
+3
+2
+0
+```
+
+`map(16)` is a map that will hold at most sixteen keys; the capacity is part of what is proven
+about it. On Go it is a `map[string]int`. Windows has no map to borrow, so there it is a table
+written in this language, each word found by a hash of its bytes, and the answers are the same.
+
+This program too has a story. In 1986 Jon Bentley asked Donald Knuth to write, as a showpiece of
+his "literate programming", a program that prints the most frequent words of a text. Knuth's
+answer ran to ten pages of Pascal and a data structure invented for the occasion. Bentley then
+asked Doug McIlroy to review it, and McIlroy praised it and replied with six commands joined by
+Unix pipes that did the same job. Chapter 20 reads a whole program that does it a third way.
+
 ## 1.9 Variants and `case`
 
 <!-- file docs/book/code/tour/shapes.oro -->
@@ -1395,8 +1472,11 @@ pushed into its branches, so what is left is the `if` that decided it.
 
 ## 1.10 A failure is a value
 
-There are no exceptions and there is no `null`. A computation that may fail returns a variant that
-says so. The library's is `Result`, and it is the whole of
+There are no exceptions and there is no `null`. Tony Hoare put the null reference into ALGOL W in
+1965, "simply because it was so easy to implement", and in 2009 called it his billion-dollar
+mistake: a value of every type that is not a value of that type, which every use must remember to
+test for and nothing makes it. A computation that may fail here returns a variant that says so,
+and §1.8's map read already did: `'some(v)` or `'none`, and `case` will not let you forget one. The library's is `Result`, and it is the whole of
 [lib/result.oro](../../lib/result.oro):
 
 ```go
@@ -1626,15 +1706,17 @@ clear
 **Unlike:**
 
 - **`flags & mask == 0` means `(flags & mask) == 0`.** In C, Java, JavaScript and Go's ancestors
-  `==` binds tighter than `&`, and that line tests the wrong thing. Here every arithmetic and bit
+  `==` binds tighter than `&`, and that line tests the wrong thing. Dennis Ritchie explained how it
+  happened: early C had no `&&`, `&` did both jobs, and when `&&` was added the old precedence was
+  kept so that the few hundred kilobytes of C then in existence would not break. Fifty years of
+  programmers have paid for that compatibility. Here every arithmetic and bit
   operator binds tighter than every comparison: 12 is `1100` and 3 is `0011`, so they share no bit.
 - **Xor is `⊕`**, typed `\oplus`. `^` is the power, as in mathematics, its exponent a natural
   number.
 - **Nothing wraps unless you say so.** There is no `uint32` whose multiplication silently drops
   bits. FNV-1a's step is *xor, multiply, keep the low 32 bits*, and the last part is written:
   `mod 2^32`. The compiler then computes the whole step in the host's wrapping arithmetic, because
-  under `mod 2ⁿ` that is correct
-  ([ADR 0082](../decisions/0082-wrapping-is-the-residue-map-and-the-bits-are-the-integers.md)):
+  under `mod 2ⁿ` that is correct:
 
 <!-- gen go docs/book/code/tour/bits.oro -->
 ```go
@@ -1658,7 +1740,9 @@ func TourFnv32(v0 []byte) int {
 }
 ```
 
-1335831723 is the 32-bit FNV-1a hash of `hello`, as Go's `hash/fnv` computes it. This function is
+1335831723 is the 32-bit FNV-1a hash of `hello`, as Go's `hash/fnv` computes it. (FNV is Fowler,
+Noll and Vo, who proposed it in 1991; the odd-looking 16777619 is a prime, 2²⁴ + 403, chosen for
+how well it scatters.) This function is
 from a real program, [examples/hash/fnv.oro](../../examples/hash/fnv.oro), whose output equals Go's
 on three hosts.
 
@@ -1686,8 +1770,7 @@ export fn main() {
 **Like:** `import`. `use shapes` binds the module's name, `use go/os as gos` binds another, and a
 member is `module.name`.
 
-**Unlike:** there are two markers, and they answer different questions
-([ADR 0078](../decisions/0078-a-modules-interface-is-what-it-marks-pub.md)).
+**Unlike:** there are two markers, and they answer different questions.
 
 - **`pub`: may another module name this?** Private is the default. `shapes.sq` has no `pub`:
 
@@ -1821,11 +1904,6 @@ on Windows the processor's own, an illegal instruction.
 | operator overloading | none |
 | a garbage collector or runtime of its own | none (§1.1) |
 
-**Specified, and not built yet**, so not in this chapter: the logic's own definitions (`spec`, and
-`lemma` proven by induction), a guard on a `case` arm, handlers on `try`, a function a host
-returns, and concurrency. [spec/j.md](../spec/j.md)'s status table is the exact list. Not built:
-on Windows, a table whose elements pass two machine words (§1.8).
-
 ## 1.15 From what you write to what you write here
 
 | elsewhere | here |
@@ -1885,6 +1963,32 @@ on Windows, a table whose elements pass two machine words (§1.8).
 - **A failure is a value**, and a `relevant` one cannot be dropped silently.
 - **`pub` is for other modules, `export` is for the host.** A host's library is used under its own
   names, and how portable that leaves a program is computed.
+
+## Not built yet
+
+Specified and not built, so not in this chapter: the logic's own definitions (`spec`, and `lemma`
+proven by induction), handlers on `try`, a function a host returns, and concurrency.
+[spec/j.md](../spec/j.md)'s status table is the exact list, and
+[not-built.md](../decisions/not-built.md) the decisions' open items.
+
+The decisions behind this chapter, for a reader who wants the argument and what was rejected:
+a language that lives on its hosts ([ADR 0001](../decisions/0001-parasite-model.md)) and which
+hosts ([ADR 0039](../decisions/0039-the-targets-are-go-windows-android-and-the-browser.md));
+types as sets ([ADR 0049](../decisions/0049-types-are-sets-and-the-logic-never-prints.md));
+`Int` as ℤ ([ADR 0026](../decisions/0026-an-int-is-an-integer.md),
+[0147](../decisions/0147-int-is-the-integers-at-an-entry-point-and-decimal-renders-them.md)),
+its constants ([0156](../decisions/0156-an-integer-constant-is-an-element-of-z.md),
+[0157](../decisions/0157-a-constant-of-z-is-the-hosts-own.md)) and its representation chosen from
+what is proven ([0079](../decisions/0079-a-declared-set-is-a-claim-and-the-facts-choose-the-representation.md));
+exact numbers ([0086](../decisions/0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md),
+[0188](../decisions/0188-the-numeric-sort-is-the-field-q.md));
+definitions kept as functions ([0113](../decisions/0113-a-programs-definitions-are-kept-as-functions-where-the-target-prints-them.md));
+no recursion and one loop ([0014](../decisions/0014-recursion-is-not-in-the-language.md),
+[0015](../decisions/0015-loop-and-again.md));
+wrapping as `mod 2ⁿ` ([0082](../decisions/0082-wrapping-is-the-residue-map-and-the-bits-are-the-integers.md));
+`pub` and `export` ([0078](../decisions/0078-a-modules-interface-is-what-it-marks-pub.md)).
+
+---
 
 Next: [`fn`](02-fn.md), and how reduction does all of this. From there the book goes one brick at a
 time, each chapter using only what the ones before it introduced; [the book's README](README.md)

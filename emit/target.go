@@ -6438,7 +6438,8 @@ func (tg *Target) EnvResolved(r *core.Resolved) (*core.Env, error) {
 		}
 	}
 	for _, n := range []string{"let", "inf", "sup", "..", "set", core.RoundName, core.QuoName, core.AnyName, core.IgnoreName,
-		core.CellName, core.PlaceName, core.MapPlaceName, core.BorrowName, core.SegmentName, core.OutName, core.SpreadName} {
+		core.CellName, core.PlaceName, core.MapPlaceName, core.BorrowName, core.SegmentName, core.OutName, core.SpreadName,
+		core.RequireName, core.RequireWhereName, core.ClaimName, core.SortClaimName, core.TypingName, "#false"} {
 		e.Prim[n], e.Pure[n] = true, true
 	}
 	e.MarkRecursive()

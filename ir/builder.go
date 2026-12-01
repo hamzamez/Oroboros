@@ -136,7 +136,7 @@ func (b *Builder) Finish(name string, params []V, body *Region) (f *Func, err er
 }
 
 // Complete takes a function made by a Builder through the decision and the representations, as Entry takes a residual's.
-func Complete(tg *emit.Target, f *Func, sig *core.Sig, checked bool, note func(Note)) (*Func, *Legality, error) {
+func Complete(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked bool, note func(Note)) (*Func, *Legality, error) {
 	if note == nil {
 		note = func(Note) {}
 	}
@@ -150,30 +150,109 @@ func Complete(tg *emit.Target, f *Func, sig *core.Sig, checked bool, note func(N
 	if _, err := SelectNumbers(tg, f); err != nil {
 		return nil, nil, fmt.Errorf("%s: %v", f.Name, err)
 	}
+	plan, err := emit.PlanBig(tg, sig, holdsWide(tg, f), all...)
+	if err != nil {
+		return nil, nil, fmt.Errorf("%s: %w", f.Name, err)
+	}
+	if !plan.Holds() {
+		eraseWide(tg, f)
+	}
 	Fuse(tg, f)
 	leg := DecideExpanded(tg, f, checked)
 	if RecombineYields(tg, f, sig) {
 		leg = Decide(tg, f, checked)
 	}
-	plan := emit.BigPlan{Host: tg.HasBig(), Var: !tg.HasBig(), Signed: !tg.HasBig()}
 	if d, rep := exactDemand(tg, f, sig); len(d) > 0 {
 		f.exactDemand = d
+		if !plan.Holds() {
+			plan = emit.BigPlan{Host: tg.HasBig(), Var: !tg.HasBig(), Signed: !tg.HasBig()}
+		}
 		for _, t := range exactNotes(f.Name, rep) {
 			note(Note{Kind: NoteRefine, Text: t})
 		}
 	}
-	n, err := SelectRung(tg, f, sig, plan)
-	f.exactDemand = nil
-	if err != nil {
-		return nil, nil, fmt.Errorf("%s: %v", f.Name, err)
+	if plan.Holds() {
+		n, err := SelectRung(tg, f, sig, plan)
+		f.exactDemand = nil
+		if err != nil {
+			return nil, nil, fmt.Errorf("%s: %v", f.Name, err)
+		}
+		if n > 0 {
+			note(Note{Kind: NoteBig, N: n})
+		}
+		leg = Decide(tg, f, checked)
 	}
-	if n > 0 {
-		note(Note{Kind: NoteBig, N: n})
-	}
-	leg = Decide(tg, f, checked)
 	leg, err = afterRung(tg, f, f.Name, sig, checked, leg, note)
 	if err != nil {
 		return nil, nil, err
 	}
 	return f, leg, nil
+}
+
+// holdsWide is a term that asks for an integer above the word where the function does: what PlanBig reads.
+func holdsWide(tg *emit.Target, f *Func) *core.Term {
+	out := core.Int(0)
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			switch s.Op {
+			case OCall:
+				if t := core.App(core.Name(s.Name)); emit.MentionsBig(tg.Word, t) {
+					out = t
+				}
+			case OThe:
+				if t := core.App(core.Name(core.AscribeName), core.Str(s.Type), core.Int(0)); emit.MentionsBig(tg.Word, t) {
+					out = t
+				}
+			}
+		}
+	})
+	return out
+}
+
+// eraseWide removes the claims above the word of a function that holds nothing there: a range inside it stays a fact.
+func eraseWide(tg *emit.Target, f *Func) {
+	as := map[V]V{}
+	f.Walk(func(r *Region) {
+		var out []Stmt
+		for _, s := range r.Stmts {
+			if s.Op == OThe && len(s.Args) == 1 && len(s.Res) == 1 {
+				lo, hi, ok := core.IntRangeBig(s.Type)
+				if !ok || lo == nil || hi == nil || !lo.IsInt64() || !hi.IsInt64() || !tg.Word.Contains(lo, hi) {
+					as[s.Res[0]] = s.Args[0]
+					continue
+				}
+			}
+			out = append(out, s)
+		}
+		r.Stmts = out
+	})
+	if len(as) == 0 {
+		return
+	}
+	to := func(v V) V {
+		for {
+			w, ok := as[v]
+			if !ok {
+				return v
+			}
+			v = w
+		}
+	}
+	f.Walk(func(r *Region) {
+		for i := range r.Pis {
+			r.Pis[i].Of, r.Pis[i].Other = to(r.Pis[i].Of), to(r.Pis[i].Other)
+		}
+		for i := range r.Stmts {
+			for j, a := range r.Stmts[i].Args {
+				r.Stmts[i].Args[j] = to(a)
+			}
+		}
+		for j, a := range r.Args {
+			r.Args[j] = to(a)
+		}
+		if r.T == TBranch {
+			r.Cond = to(r.Cond)
+		}
+	})
 }

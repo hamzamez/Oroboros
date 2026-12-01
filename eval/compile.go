@@ -35,6 +35,10 @@ func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 		return nil, err
 	}
 	p := New(tg, r)
+	var sigs []*core.Sig
+	for _, s := range r.Sigs {
+		sigs = append(sigs, s)
+	}
 	var out []Unit
 	for _, q := range r.Exports {
 		local := strings.TrimSuffix(q[strings.LastIndex(q, ".")+1:], core.OwnSuffix)
@@ -43,7 +47,7 @@ func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 		if err != nil {
 			return nil, err
 		}
-		f, leg, err := ir.Complete(tg, f, sig, checked, func(n ir.Note) {
+		f, leg, err := ir.Complete(tg, f, sig, sigs, checked, func(n ir.Note) {
 			if note != nil && n.Text != "" {
 				note(n.Text)
 			}

@@ -3,6 +3,7 @@ package eval
 import (
 	"fmt"
 	"math/big"
+	"strings"
 
 	"oroboros/core"
 	"oroboros/emit"
@@ -26,7 +27,7 @@ type ev struct {
 	shape map[int]Val   // the shape of the buffer a tree makes, once a store has said it
 	depth int
 	steps int
-	sort  map[ir.V]string // what is declared of a value
+	names map[ir.V]*core.Term // how a message shows a value
 }
 
 // refusal is a program staging has no value for.
@@ -118,7 +119,7 @@ func (e *ev) lift(v Val, r *region) ir.V {
 		if len(v.cols) == 1 {
 			return e.lift(v.cols[0], r)
 		}
-		e.refuse("a table of products is several tables where one is wanted")
+		return e.lift(e.interleave(v), r)
 	case mapv:
 		return e.lift(v.v, r)
 	case mapLit:
@@ -301,8 +302,54 @@ func (e *ev) freeze(b tab) tab {
 	return out
 }
 
+// strideAt is where component c of element i is in a strided table.
+func (e *ev) strideAt(t tab, i Val, c int) Val {
+	return e.prim("+", []Val{e.prim("*", []Val{integer(int64(len(atoms(t.shape)))), i}), integer(int64(c))})
+}
+
+// interleave is a table of products as the one table a host reads, an element's atoms beside each other.
+func (e *ev) interleave(t tab) Val {
+	k := int64(len(t.cols))
+	n := e.prim("*", []Val{e.length(t), integer(k)})
+	flat := e.fresh(n, dyn{-1})
+	flat.shape, flat.strided = t.shape, true
+	b := e.fillStrided(flat, e.length(t), t)
+	out := e.freeze(tab{shape: dyn{-1}, cols: b.cols, live: true})
+	return out.cols[0]
+}
+
+// fillStrided stores each element of t in the strided b.
+func (e *ev) fillStrided(b tab, n Val, t tab) tab {
+	body := &region{Region: &ir.Region{Params: e.b.FreshN(2)}}
+	i, buf := dyn{body.Params[0]}, dyn{body.Params[1]}
+	e.within(body, func() {
+		c := e.prim(">=", []Val{i, n})
+		th, el := &region{Region: &ir.Region{T: ir.TBreak}}, &region{Region: &ir.Region{T: ir.TContinue}}
+		cv := e.atom(c)
+		body.T, body.Cond, body.Then, body.Else = ir.TBranch, cv, th.Region, el.Region
+		e.within(th, func() { e.assume(cv, true); th.Args = []ir.V{e.atom(buf)} })
+		e.within(el, func() {
+			e.assume(cv, false)
+			next := e.put(tab{shape: b.shape, cols: []Val{buf}, live: true, strided: true}, i, e.at(t, i))
+			el.Args = []ir.V{e.atom(e.prim("+", []Val{i, integer(1)})), e.atom(next.cols[0])}
+		})
+	})
+	r := e.b.Fresh()
+	e.emit(ir.Stmt{Op: ir.OLoop, Args: []ir.V{e.atom(integer(0)), e.atom(b.cols[0])}, Res: []ir.V{r}, Sub: []*ir.Region{body.Region}})
+	return tab{shape: b.shape, cols: []Val{dyn{r}}, live: true, strided: true}
+}
+
 // put is b with x at i.
 func (e *ev) put(b tab, i, x Val) tab {
+	if b.strided {
+		c := b.cols[0]
+		for k, v := range like(b.shape, x) {
+			at := e.atom(e.strideAt(b, i, k))
+			xv := e.atom(v)
+			c = e.one(ir.Stmt{Op: ir.OSet, Args: []ir.V{e.atom(c), at, xv}})
+		}
+		return tab{shape: b.shape, cols: []Val{c}, live: true, strided: true}
+	}
 	xs := like(b.shape, x)
 	if len(xs) != len(b.cols) {
 		e.refuse("a table of elements of one shape is given %s", kind(x))
@@ -323,6 +370,14 @@ func (e *ev) put(b tab, i, x Val) tab {
 
 // at is a table's element.
 func (e *ev) at(t tab, i Val) Val {
+	if t.strided {
+		as := atoms(t.shape)
+		vs := make([]Val, len(as))
+		for c := range as {
+			vs[c] = e.one(ir.Stmt{Op: ir.OIndex, Args: []ir.V{e.atom(t.cols[0]), e.atom(e.strideAt(t, i, c))}})
+		}
+		return with(t.shape, vs)
+	}
 	iv := e.atom(i)
 	var vs []Val
 	for _, c := range t.cols {
@@ -342,7 +397,11 @@ func (e *ev) length(t Val) Val {
 	case mapLit:
 		return integer(int64(len(t.rows)))
 	case tab:
-		return e.lenAtom(t.cols[0])
+		n := e.lenAtom(t.cols[0])
+		if k := len(atoms(t.shape)); t.strided && k > 1 {
+			return e.prim("/", []Val{n, integer(int64(k))})
+		}
+		return n
 	case mapv:
 		return e.lenAtom(t.v)
 	case tup, rec, clo, glob, set, place:
@@ -381,6 +440,9 @@ func (e *ev) read(v Val) Val {
 	for _, l := range p.path {
 		w = e.get(w, l)
 	}
+	if p.of != nil {
+		return seg{w, p.of.lo, p.of.hi}
+	}
 	return w
 }
 
@@ -391,6 +453,13 @@ func (e *ev) write(v Val, x Val) {
 	}
 	if _, ok := e.store[p.l]; !ok {
 		e.refuse("a place is written out of its scope (ADR 0205, P1)")
+	}
+	if p.of != nil { // a window's writes are its buffer's
+		s, ok := x.(seg)
+		if !ok {
+			e.refuse("a part of a buffer is written by its elements, and here by %s", kind(x))
+		}
+		x = s.b
 	}
 	var at func(v Val, path []string) Val
 	at = func(v Val, path []string) Val {
@@ -441,12 +510,20 @@ func (e *ev) lent(t Exp, en *env) Val {
 		return en.at(t.D, t.I)
 	case Get:
 		if p, ok := e.lent(t.X, en).(place); ok {
-			return place{p.l, append(append([]string(nil), p.path...), t.L)}
+			return place{l: p.l, path: append(append([]string(nil), p.path...), t.L)}
 		}
 	case Out:
 		return out{t.Set}
 	case Segment:
-		return seg{e.lent(t.B, en), e.eval(t.Lo, en), e.eval(t.Hi, en)}
+		b := e.lent(t.B, en)
+		lo, hi := e.eval(t.Lo, en), e.eval(t.Hi, en)
+		if p, ok := b.(place); ok {
+			if p.of != nil {
+				lo, hi = e.prim("+", []Val{p.of.lo, lo}), e.prim("+", []Val{p.of.lo, hi})
+			}
+			return place{p.l, p.path, &window{lo, hi}}
+		}
+		return seg{b, lo, hi}
 	}
 	return e.eval(t, en)
 }
@@ -471,7 +548,7 @@ func (e *ev) eval(t Exp, en *env) Val {
 	case Glob:
 		return e.global(t.Name)
 	case Lam:
-		return clo{t, en}
+		return clo{t, en, ""}
 	case Tuple:
 		return tup{e.evals(t.Xs, &env{[]Val{nil}, en})}
 	case If:
@@ -527,6 +604,11 @@ func (e *ev) eval(t Exp, en *env) Val {
 		return mapLit{rows}
 	case Spread:
 		return word{e.eval(t.X, en)}
+	case Zero:
+		if e.p.Defs[core.ZeroName] != nil {
+			return e.eval(t.Call, en)
+		}
+		return e.zero(t.Set)
 	case Out:
 		return out{t.Set}
 	case Owned:
@@ -668,6 +750,8 @@ func (e *ev) tableLike(v Val) Val {
 		return tab{shape: dyn{-1}, cols: []Val{v}}
 	case seg:
 		return e.tableLike(v.b)
+	case shifted:
+		return e.tableLike(v.b)
 	}
 	return v
 }
@@ -675,6 +759,9 @@ func (e *ev) tableLike(v Val) Val {
 // the is a claim a program or the compiler makes of a value.
 func (e *ev) the(t The, en *env) Val {
 	v := e.eval(t.X, en)
+	if l, ok := t.Set.(Lit); ok && l.T.Kind == core.KStr {
+		return e.in(v, l.T.Str, "", "")
+	}
 	return v
 }
 
@@ -712,8 +799,15 @@ func (e *ev) global(n string) Val {
 			e.refuse("%s does not end", core.ShowName(n))
 		}
 		v := e.eval(e.rd.exp(d), nil)
+		if c, ok := v.(clo); ok && c.env == nil {
+			c.def = n
+			v = c
+		}
 		e.depth--
 		return v
+	}
+	if n == core.ZeroName {
+		return glob{n}
 	}
 	if _, ok := e.tg.Types[n]; ok {
 		return set{n}
@@ -741,6 +835,9 @@ func (e *ev) call(t App, en *env) (Val, []Val) {
 		}
 	}
 	if named {
+		if n, bs, ok := e.restricted(g.Name, as); ok {
+			g.Name, as, f = n, bs, e.callee(n)
+		}
 		if k, ok := e.p.Variadic[g.Name]; ok && len(as) >= k {
 			as = e.gather(as, k)
 		}
@@ -754,6 +851,73 @@ func (e *ev) call(t App, en *env) (Val, []Val) {
 		}
 	}
 	return f, as
+}
+
+// restricted is a call of a declaration at parts of buffers, b[lo:hi]: its variant over (b, lo, hi) in the part's place (ADR 0132), the
+// one at the most parts, of one buffer first where they are of one.
+func (e *ev) restricted(name string, as []Val) (string, []Val, bool) {
+	sas := e.p.Segments[name]
+	if len(sas) == 0 {
+		return "", nil, false
+	}
+	part := func(i int) (b, lo, hi Val, ok bool) {
+		if i >= len(as) {
+			return
+		}
+		switch a := as[i].(type) {
+		case place:
+			if a.of != nil {
+				return place{l: a.l, path: a.path}, a.of.lo, a.of.hi, true
+			}
+		case seg:
+			return a.b, a.lo, a.hi, true
+		}
+		return
+	}
+	var best *core.SegmentArg
+	for k := range sas {
+		sa := &sas[k]
+		ok := true
+		for _, i := range sa.Index {
+			_, _, _, is := part(i)
+			ok = ok && is
+		}
+		if !ok {
+			continue
+		}
+		if sa.Same {
+			a, _, _, _ := part(sa.Index[0])
+			b, _, _, _ := part(sa.Index[1])
+			if !same(a, b, 1<<30) {
+				continue
+			}
+		}
+		if best == nil || len(sa.Index) > len(best.Index) || len(sa.Index) == len(best.Index) && sa.Same && !best.Same {
+			best = sa
+		}
+	}
+	if best == nil {
+		return "", nil, false
+	}
+	var out []Val
+	for i, a := range as {
+		at := -1
+		for k, j := range best.Index {
+			if i == j {
+				at = k
+			}
+		}
+		b, lo, hi, _ := part(i)
+		switch {
+		case at < 0:
+			out = append(out, a)
+		case best.Same && at > 0:
+			out = append(out, lo, hi)
+		default:
+			out = append(out, b, lo, hi)
+		}
+	}
+	return best.Variant, out, true
 }
 
 // callee is what a called name is, a primitive left to its call.
@@ -844,9 +1008,15 @@ func (e *ev) apply(f Val, as []Val) Val {
 		if e.depth > 5000 {
 			e.refuse("staging does not end: the depth limit")
 		}
+		as = e.header(f, as)
+		for i, a := range as {
+			if d, ok := a.(dyn); ok && e.names[d.v] == nil && !strings.HasPrefix(f.lam.Params[i], "#") {
+				e.names[d.v] = core.Name(f.lam.Params[i])
+			}
+		}
 		v := e.eval(f.lam.Body, &env{as, f.env})
 		e.depth--
-		return v
+		return e.answers(f, v)
 	case glob:
 		return e.prim(f.name, as)
 	case threaded:
@@ -891,7 +1061,7 @@ func (e *ev) index(t, i Val) Val {
 	case shifted:
 		return e.index(t.b, e.prim("+", []Val{t.lo, i}))
 	case seg:
-		return e.index(e.read(t.b), e.prim("+", []Val{t.lo, i}))
+		return e.index(t.b, e.prim("+", []Val{t.lo, i}))
 	case graph:
 		if l, ok := i.(lit); ok && l.t.Kind == core.KInt && l.t.Int >= 0 && l.t.Int < int64(len(t.vs)) {
 			return t.vs[l.t.Int]

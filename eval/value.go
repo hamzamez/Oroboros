@@ -34,6 +34,8 @@ type (
 		cols  []Val
 		live  bool
 		fresh []ir.V // the columns as they were before their freezing
+		// strided is a table a host gave: one column, an element's atoms beside each other in it
+		strided bool
 	}
 	// mapv is a map, its value's shape beside it.
 	mapv struct {
@@ -43,16 +45,20 @@ type (
 	}
 	// mapLit is a map given by its rows.
 	mapLit struct{ rows [][2]Val }
-	clo    struct {
+	// clo is a λ where it is; def is the definition it is, whose header its calls owe.
+	clo struct {
 		lam Lam
 		env *env
+		def string
 	}
 	// part is a primitive or a definition applied to some of its arguments.
 	glob struct{ name string }
 	// place is a location and a path into what it holds.
+	// of is the window b[lo:hi] of a buffer it is, if one.
 	place struct {
 		l    int
 		path []string
+		of   *window
 	}
 	// set is a set's canonical spelling.
 	set struct{ ty string }
@@ -65,6 +71,9 @@ type (
 	// changes marks, in a loop's state, an atom a back edge changes.
 	changes struct{}
 )
+
+// window is a place's part, lo..hi of what it holds.
+type window struct{ lo, hi Val }
 
 // env is an environment: the names each binder around a tree binds.
 type env struct {
@@ -131,7 +140,7 @@ func refill(v Val, vs []Val) (Val, []Val) {
 	case rec:
 		return rec{s.labels, each(s.vs)}, vs
 	case tab:
-		return tab{shape: s.shape, cols: append([]Val(nil), vs[:len(s.cols)]...), live: s.live}, vs[len(s.cols):]
+		return tab{shape: s.shape, cols: append([]Val(nil), vs[:len(s.cols)]...), live: s.live, strided: s.strided}, vs[len(s.cols):]
 	case mapv:
 		return mapv{s.shape, vs[0], s.live}, vs[1:]
 	}
@@ -223,7 +232,10 @@ func same(a, b Val, mark ir.V) bool {
 		return ok && a == b
 	case place:
 		b, ok := b.(place)
-		if !ok || a.l != b.l || len(a.path) != len(b.path) {
+		if !ok || a.l != b.l || len(a.path) != len(b.path) || (a.of == nil) != (b.of == nil) {
+			return false
+		}
+		if a.of != nil && (!same(a.of.lo, b.of.lo, mark) || !same(a.of.hi, b.of.hi, mark)) {
 			return false
 		}
 		for i := range a.path {

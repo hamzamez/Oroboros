@@ -6,6 +6,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -69,8 +70,8 @@ func (c *tally) add(err error, where string) {
 	if i := strings.Index(s, ": "); i > 0 && i < 24 {
 		s = s[i+2:]
 	}
-	if len(s) > 110 {
-		s = s[:110]
+	if n, _ := strconv.Atoi(os.Getenv("ORO_WIDE")); len(s) > 110+n {
+		s = s[:110+n]
 	}
 	c.why[s]++
 	c.ex[s] = where

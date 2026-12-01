@@ -94,7 +94,7 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 		if len(t.cols) == 0 {
 			t = tab{shape: e.element(first), cols: make([]Val, len(atoms(e.element(first))))}
 		}
-		return tab{shape: t.shape, live: live, cols: parts(len(t.cols), func(v Val, i int) Val {
+		return tab{shape: t.shape, live: live, strided: t.strided, cols: parts(len(t.cols), func(v Val, i int) Val {
 			switch w := v.(type) {
 			case tab:
 				if len(w.cols) != len(t.cols) {

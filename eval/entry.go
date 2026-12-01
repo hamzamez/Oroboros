@@ -83,7 +83,7 @@ func (p *Program) Entry(name, irName string) (f *ir.Func, sig *core.Sig, err err
 	}
 	sig = emit.EntrySig(p.Target, flat(p.Target, p.Sigs[name]))
 	e := &ev{tg: p.Target, p: p.Resolved, rd: p.rd, b: ir.NewBuilder(p.Target, sig), store: map[int]Val{}, ren: map[ir.V]ir.V{},
-		said: map[ir.V]says{}, lenOf: map[ir.V]ir.V{}, shape: map[int]Val{}}
+		said: map[ir.V]says{}, lenOf: map[ir.V]ir.V{}, shape: map[int]Val{}, names: map[ir.V]*core.Term{}}
 	defer func() {
 		switch x := recover().(type) {
 		case nil:
@@ -155,12 +155,10 @@ func (p *Program) Entry(name, irName string) (f *ir.Func, sig *core.Sig, err err
 func (e *ev) results(v Val) []Val {
 	switch w := v.(type) {
 	case tup:
-		if len(w.vs) == 0 {
-			return nil
-		}
 		var out []Val
 		for _, x := range w.vs {
 			if u, ok := x.(tup); ok && len(u.vs) == 0 {
+				out = append(out, integer(0)) // 1 is represented by {0} (data.md §3.6)
 				continue
 			}
 			out = append(out, e.results(x)...)
@@ -172,9 +170,12 @@ func (e *ev) results(v Val) []Val {
 			out = append(out, e.results(x)...)
 		}
 		return out
-	case graph, rule:
-		return e.table(w).cols
+	case graph, rule, seg:
+		return e.results(e.table(w))
 	case tab:
+		if len(w.cols) > 1 {
+			return []Val{e.interleave(w)}
+		}
 		return e.freeze(w).cols
 	}
 	return []Val{v}

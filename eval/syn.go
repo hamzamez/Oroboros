@@ -149,6 +149,12 @@ type (
 		jump
 		B, Lo, Hi Exp
 	}
+	// Zero is zero(T), the language's where no definition has the name (Call, that definition's).
+	Zero struct {
+		jump
+		Set  string
+		Call Exp
+	}
 	Spread struct {
 		jump
 		X Exp
@@ -342,6 +348,10 @@ func (r *reader) read(t *core.Term) Exp {
 	case core.SegmentName:
 		if len(args) == 3 {
 			return Segment{false, r.exp(args[0]), r.exp(args[1]), r.exp(args[2])}
+		}
+	case core.ZeroName:
+		if len(args) == 1 {
+			return Zero{false, core.TypeName(args[0]), App{false, Glob{Name: core.ZeroName}, []Exp{r.exp(args[0])}}}
 		}
 	case core.SpreadName:
 		if len(args) == 1 {

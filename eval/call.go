@@ -137,9 +137,9 @@ func (e *ev) version(old, v Val) Val {
 	case tab:
 		switch n := v.(type) {
 		case tab:
-			return tab{shape: o.shape, cols: n.cols, live: true}
+			return tab{shape: o.shape, cols: n.cols, live: true, strided: o.strided}
 		case dyn:
-			return tab{shape: o.shape, cols: []Val{n}, live: true}
+			return tab{shape: o.shape, cols: []Val{n}, live: true, strided: o.strided}
 		}
 	case mapv:
 		switch n := v.(type) {
@@ -182,18 +182,8 @@ func (e *ev) applyThreaded(f Val, as []Val, n int) Val {
 		return e.apply(f, as)
 	}
 	p := e.tg.Prims[g.name]
-	vs := e.hostArgs(g.name, p, as)
+	res := e.host(g.name, p, as)
 	if e.cur.closed {
-		return absent{}
-	}
-	var res []ir.V
-	if p.Host != "" {
-		res = e.b.Threaded(e.cur.Region, g.name, p, vs)
-	} else {
-		res = e.b.Call(e.cur.Region, g.name, p, vs)
-	}
-	if e.tg.IsBottom(g.name) {
-		e.cur.closed = true
 		return absent{}
 	}
 	if len(res) == 1 {
@@ -213,11 +203,13 @@ func (e *ev) applyThreaded(f Val, as []Val, n int) Val {
 // known is a host's value of a set.
 func (e *ev) known(v ir.V, ty string) Val {
 	ty = e.tg.UnfoldType("", ty)
-	if strings.HasPrefix(ty, "buffer ") {
-		return tab{shape: dyn{-1}, cols: []Val{dyn{v}}, live: true}
-	}
-	if core.ArrayElem(ty) != "" {
-		return tab{shape: dyn{-1}, cols: []Val{dyn{v}}}
+	live := strings.HasPrefix(ty, "buffer ")
+	if el := core.ArrayElem(ty); el != "" || live {
+		if live {
+			el = strings.TrimPrefix(ty, "buffer ")
+		}
+		sh := e.ofSet(el)
+		return tab{shape: sh, cols: []Val{dyn{v}}, live: live, strided: len(atoms(sh)) > 1}
 	}
 	if _, x, ok := core.MapTypes(ty); ok {
 		return mapv{e.ofSet(x), dyn{v}, false}
@@ -261,11 +253,49 @@ func (e *ev) reflect(p emit.Prim, res []ir.V) Val {
 	return tup{out}
 }
 
+// host emits a call of a primitive, and is what it answers: its results, after its lent buffers' versions where it is lent some.
+func (e *ev) host(name string, p emit.Prim, as []Val) []ir.V {
+	c := &applied{name: name, p: p}
+	vs := e.hostArgs(c, as)
+	if e.cur.closed {
+		return nil
+	}
+	var res []ir.V
+	switch {
+	case c.lent != nil:
+		vs = append(vs, c.before)
+		res = e.b.Call(e.cur.Region, c.name, c.p, vs)
+		e.write(*c.lent, e.version(e.read(*c.lent), dyn{res[0]}))
+		res = res[1:]
+	case p.Host != "":
+		res = e.b.Threaded(e.cur.Region, name, p, vs)
+	default:
+		res = e.b.Call(e.cur.Region, name, p, vs)
+	}
+	for _, f := range c.after {
+		f()
+	}
+	if e.tg.IsBottom(name) {
+		e.cur.closed = true
+	}
+	return res
+}
+
+// applied is a host call being made: lent is the buffer a function given to it writes, and after what is read when it is done.
+type applied struct {
+	name   string
+	p      emit.Prim
+	lent   *place
+	before ir.V
+	after  []func()
+}
+
 // hostArgs reifies a call's arguments, a function the host applies during it a region of it (ADR 0143).
-func (e *ev) hostArgs(name string, p emit.Prim, as []Val) []ir.V {
+func (e *ev) hostArgs(c *applied, as []Val) []ir.V {
+	p := c.p
 	cb := ir.CallbackParams(p)
 	if len(p.Args) > 0 && len(as) != len(p.Args) {
-		e.refuse("%s takes %d argument(s), given %d", core.ShowName(name), len(p.Args), len(as))
+		e.refuse("%s takes %d argument(s), given %d", core.ShowName(c.name), len(p.Args), len(as))
 	}
 	vs := make([]ir.V, len(as))
 	for i, a := range as {
@@ -276,40 +306,116 @@ func (e *ev) hostArgs(name string, p emit.Prim, as []Val) []ir.V {
 			vs[i] = e.atom(a)
 			continue
 		}
-		vs[i] = e.callback(name, p.Args[i], a)
+		vs[i] = e.callback(c, i, p.Args[i], a)
 	}
 	return vs
 }
 
-// callback is a function a host applies during its call, a region whose parameters are the claim's unknowns.
-func (e *ev) callback(name, ty string, f Val) ir.V {
+// callback is a function a host applies during its call, a region whose parameters are the claim's unknowns. What it writes of the
+// program's is threaded by the host's order, which the claim must promise: a cell through a reference, a buffer lent to the call.
+func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 	q := strings.TrimPrefix(ty, core.CallbackPrefix)
-	d, _, ok := e.tg.CallbackDecl(q)
+	d, cs, ok := e.tg.CallbackDecl(q)
 	if !ok {
-		e.refuse("%s's callback %s is not declared", core.ShowName(name), q)
+		e.refuse("%s's callback %s is not declared", core.ShowName(c.name), q)
 	}
-	body := &region{Region: &ir.Region{Params: e.b.FreshN(len(d.Params)), T: ir.TYield}}
-	var args []Val
-	for j, v := range body.Params {
-		e.b.Declare(v, d.Params[j])
-		args = append(args, e.known(v, d.Params[j]))
+	unknowns := func() ([]ir.V, []Val) {
+		vs := e.b.FreshN(len(d.Params))
+		var args []Val
+		for j, v := range vs {
+			e.b.Declare(v, d.Params[j])
+			args = append(args, e.known(v, d.Params[j]))
+		}
+		return vs, args
 	}
+	// what it writes
+	var wrote []int
 	before := e.store
+	e.scratch(func() {
+		_, args := unknowns()
+		e.apply(f, args)
+		for id := 1; id <= e.nloc; id++ {
+			w, had := before[id]
+			if x, ok := e.store[id]; had && ok && !same(w, x, 1<<30) {
+				wrote = append(wrote, id)
+			}
+		}
+	})
+	if len(wrote) > 0 && !cs.InOrder() {
+		e.refuse("the function given to %s writes a place, and the host does not promise the order of its calls (ADR 0143)", core.ShowName(c.name))
+	}
+	type held struct {
+		id   int
+		refs []dyn
+	}
+	var cells []held
+	for _, id := range wrote {
+		w := e.store[id]
+		if t, ok := w.(tab); ok {
+			if c.lent != nil || len(t.cols) != 1 {
+				e.refuse("the function given to %s writes two buffers: not built", core.ShowName(c.name))
+			}
+			v, known := e.tg.Prims[c.name+emit.LendSuffix]
+			if !known {
+				e.refuse("the function given to %s writes a buffer, and the call cannot be lent one", core.ShowName(c.name))
+			}
+			c.lent, c.before = &place{l: id}, e.atom(t.cols[0])
+			c.p, c.name = v, c.name+emit.LendSuffix
+			ty = c.p.Args[i]
+			continue
+		}
+		var h held
+		h.id = id
+		for _, a := range atoms(w) {
+			h.refs = append(h.refs, e.one(ir.Stmt{Op: ir.OCellRef, Args: []ir.V{e.atom(a)}}))
+		}
+		cells = append(cells, h)
+	}
+	fetch := func(h held) Val {
+		var vs []Val
+		for _, r := range h.refs {
+			vs = append(vs, e.one(ir.Stmt{Op: ir.OCellGet, Args: []ir.V{e.name(r.v)}}))
+		}
+		return with(e.store[h.id], vs)
+	}
+	ps, args := unknowns()
+	body := &region{Region: &ir.Region{Params: ps, T: ir.TYield}}
+	st := ir.Stmt{Op: ir.OFn, Type: ty}
+	if c.lent != nil {
+		st.Args = []ir.V{c.before}
+		body.Params = append(body.Params, e.b.Fresh())
+	}
 	e.within(body, func() {
+		for _, h := range cells {
+			e.store[h.id] = fetch(h)
+		}
+		if c.lent != nil {
+			e.write(*c.lent, e.version(e.read(*c.lent), dyn{body.Params[len(body.Params)-1]}))
+		}
 		v := e.apply(f, args)
 		if e.cur.closed {
 			body.T = ir.TUnreachable
 			return
 		}
-		for id, w := range before {
-			if x, ok := e.store[id]; ok && !same(w, x, 1<<30) {
-				e.refuse("the function given to %s writes a place: not built in the evaluator", core.ShowName(name))
+		for _, h := range cells {
+			for k, a := range like(before[h.id], e.store[h.id]) {
+				e.emit(ir.Stmt{Op: ir.OCellSet, Args: []ir.V{e.name(h.refs[k].v), e.atom(a)}})
 			}
 		}
-		body.Args = []ir.V{e.atom(v)}
+		if c.lent != nil {
+			body.Args = []ir.V{e.atom(e.read(*c.lent))}
+			if t, ok := v.(tup); ok && len(t.vs) == 0 && (cs.Result == "" || cs.Result == core.UnitType) {
+				return
+			}
+		}
+		body.Args = append(body.Args, e.atom(v))
 	})
-	r := e.one(ir.Stmt{Op: ir.OFn, Type: ty, Sub: []*ir.Region{body.Region}})
+	st.Sub = []*ir.Region{body.Region}
+	r := e.one(st)
 	e.b.Declare(r.v, ty)
+	for _, h := range cells {
+		c.after = append(c.after, func() { e.store[h.id] = fetch(h) })
+	}
 	return r.v
 }
 
@@ -321,6 +427,12 @@ func (e *ev) prim(name string, as []Val) Val {
 	p, known := e.tg.Prims[name]
 	if !known {
 		switch name {
+		case core.ZeroName:
+			s, ok := as[0].(set)
+			if !ok {
+				e.refuse("zero takes a set")
+			}
+			return e.zero(s.ty)
 		case core.QuoName:
 			return e.one(ir.Stmt{Op: ir.OQuo, Args: e.atoms(as)})
 		case "array":
@@ -382,24 +494,15 @@ func (e *ev) prim(name string, as []Val) Val {
 		return e.length(e.read(as[0]))
 	}
 	if o, m, v, ok := e.b.Integer(name, len(as)); ok {
-		d := e.one(ir.Stmt{Op: o, Mode: m, Args: e.atoms(as), Via: v})
+		d := e.one(ir.Stmt{Op: o, Mode: m, Args: e.atoms(as), Via: v, Src: e.said_(name, as)})
+		e.names[d.v] = e.said_(name, as)
 		if o.IsCmp() {
 			e.sayCompare(d.v, o, as)
 		}
 		return d
 	}
-	vs := e.hostArgs(name, p, as)
+	res := e.host(name, p, as)
 	if e.cur.closed {
-		return absent{}
-	}
-	var res []ir.V
-	if p.Host != "" {
-		res = e.b.Threaded(e.cur.Region, name, p, vs)
-	} else {
-		res = e.b.Call(e.cur.Region, name, p, vs)
-	}
-	if e.tg.IsBottom(name) {
-		e.cur.closed = true
 		return absent{}
 	}
 	if p.UnitValue() {
@@ -412,6 +515,32 @@ func (e *ev) prim(name string, as []Val) Val {
 		}
 	}
 	return v
+}
+
+// said_ is an application as a message shows it.
+func (e *ev) said_(name string, as []Val) *core.Term {
+	t := core.App(core.Name(name))
+	for _, a := range as {
+		switch v := a.(type) {
+		case lit:
+			t.Kids = append(t.Kids, v.t)
+		case num:
+			t.Kids = append(t.Kids, core.Name(v.n.String()))
+		case dyn:
+			t.Kids = append(t.Kids, e.shown(v.v))
+		default:
+			t.Kids = append(t.Kids, core.Name("…"))
+		}
+	}
+	return t
+}
+
+// shown is a value as a message shows it: by the name that binds it, or by what computes it.
+func (e *ev) shown(v ir.V) *core.Term {
+	if t, ok := e.names[v]; ok {
+		return t
+	}
+	return core.Name("…")
 }
 
 // cmpOf is the comparison a name spells, an overloaded operator's decided by its operands' sort.
@@ -483,11 +612,13 @@ func (e *ev) alloc(v Val) Val {
 func (e *ev) storeInto(b, i, x Val) Val {
 	switch t := b.(type) {
 	case tab:
-		return e.put(tab{shape: t.shape, cols: t.cols, live: true}, i, x)
+		return e.put(tab{shape: t.shape, cols: t.cols, live: true, strided: t.strided}, i, x)
 	case dyn:
 		return e.put(tab{shape: dyn{-1}, cols: []Val{t}, live: true}, i, x)
 	case mapv, mapLit:
 		return e.insert(b, i, x)
+	case seg:
+		return seg{e.storeInto(t.b, e.prim("+", []Val{t.lo, i}), x), t.lo, t.hi}
 	case absent:
 		return t
 	}

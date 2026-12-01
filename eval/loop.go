@@ -60,6 +60,7 @@ func (e *ev) tail(t Exp, en *env, xs, cs *[]exit) {
 		for {
 			switch g := f.(type) {
 			case clo:
+				as = e.header(g, as)
 				if len(g.lam.Params) != len(as) {
 					e.refuse("a function of %d argument(s) is given %d", len(g.lam.Params), len(as))
 				}
@@ -264,7 +265,7 @@ func (e *ev) widen(assumed, now, got Val, changed *bool) Val {
 			if len(g.cols) != len(a.cols) {
 				e.refuse("a loop's state is a table of one shape and then of another")
 			}
-			return tab{shape: a.shape, cols: each(a.cols, n.cols, g.cols), live: a.live && g.live}
+			return tab{shape: a.shape, cols: each(a.cols, n.cols, g.cols), live: a.live && g.live, strided: a.strided}
 		case dyn:
 			if len(a.cols) == 1 {
 				return tab{shape: a.shape, cols: each(a.cols, n.cols, []Val{g}), live: false}

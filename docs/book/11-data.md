@@ -25,7 +25,7 @@ in the history of programming languages (its inventor's words), why these are ca
 and sums, and what a compiler can check for you once it knows all the cases.
 
 The examples are in [code/data/](code/data/). `go run docs/book/check.go docs/book/11-data.md`
-re-runs every block. Checked 2026-11-16.
+re-runs every block. Checked 2026-12-01.
 
 ---
 
@@ -565,6 +565,16 @@ not that absence exists. It is that with `null`, *every* value might be absent a
 the program says which ones, so every use is a possible crash. With `Maybe`, only the values
 declared so can be absent, and the only way to reach the inside is a `case` that has a
 `'nothing` arm. Forgetting to check is not a bug you find in production. It does not compile.
+
+The cousin of `null` is the *magic value*: an ordinary value that a program agrees to read as
+"none". A security researcher in California ordered the licence plate `NULL` in 2016, half hoping
+that a plate reader's database would lose his tickets. It did the opposite. The system that
+collected unpaid fines stored a ticket whose plate could not be read as the text "NULL", so every
+such ticket in the state became his, and he was billed for twelve thousand dollars of other
+people's parking. People whose surname is Null report forms that will not accept it. Wherever one
+value of a set is given a second meaning, some real member of the set turns out to have that
+value. A `'none` is not a string and not a plate; it is a different case, and nothing can be
+mistaken for it.
 
 You do not have to declare this one. The language has it ready-made as **`'some(v)`** and
 **`'none`**:
@@ -1344,10 +1354,44 @@ gen: docs/book/code/data/no-single.oro.txt: variant wrapped: a variant type has 
 **No names for a tuple's parts.** A tuple with named parts is a *record* (a `struct`), and it is
 the next chapter.
 
-**A variant's name goes on a result, and not yet on a parameter.** `(Light)` as a result's set
-was used above. `fn name(l ∈ Light)` is refused today (README item 54), which is why this
-chapter's functions take `l` and `s` with no set written. The `case` inside them says what
-they accept.
+**A variant's name goes on a result and on a parameter, but not on an entry point's parameter.**
+`(Light)` as a result's set was used above. Most of this chapter's functions take `l` and `s`
+with no set written, and the `case` inside them says what they accept; a function of yours may
+say it in the header too:
+
+<!-- file docs/book/code/data/light-param.oro -->
+```go
+use io
+
+set Light = 'red ∪ 'green ∪ 'amber
+
+fn wait(l ∈ Light) (0..60) {
+    case l {
+        'red -> 60
+        'green -> 0
+        'amber -> 5
+    }
+}
+
+export fn main() {
+    io.print_int(wait('red))
+    io.print_int(wait('amber))
+}
+```
+
+<!-- run go docs/book/code/data/light-param.oro -->
+```
+60
+5
+```
+
+A call with a value of another variant is refused where the two meet, as in §11.5: `wait('on)`,
+with `'on` a `Switch`'s, is *a value of switch ('off, 'on)* tested *for a constructor of light*.
+What is not built is the same header on an `export`. A host calls an entry point with the host's
+own values, a variant would have to arrive as its tag number and its slots (§11.10 shows that
+form for a result), and that arrangement for a parameter is decided and not built. Until it is,
+an entry point takes the integers or text that say which case is meant, and builds the variant
+inside.
 
 ### Across modules
 
@@ -1433,5 +1477,34 @@ payloads, and a comment asking you to check the tag before reading the union.
 - **Tuples multiply and variants add** the number of values. Pick the representation with no
   impossible states.
 - **No recursive variants and no one-case variants.** Unbounded data is a table.
+
+## Not built yet, and the decisions
+
+Not built, each waiting for a program that needs it:
+
+- **A variant as an entry point's parameter** (§11.12): a definition takes one, an `export`
+  does not yet.
+- **A literal string in a pattern**, `case s { "yes" -> … }`: strings have an equality (chapter
+  10), and patterns do not use it yet.
+- **A guard chain's dead arm** is not refused, though a pattern's is (§11.8, chapter 5).
+- **Symbols**, tags that belong to no declared variant, are specified and not built.
+
+Deliberately not in the language: a variant that contains itself, and a variant of one case
+(§11.12).
+
+The decisions behind the chapter, each with what was rejected: a tag is a quoted symbol and a
+variant a union of them ([ADR 0059](../decisions/0059-a-tag-is-a-quoted-symbol-and-collections-have-one-former.md),
+[0060](../decisions/0060-j-set-operators-and-qualified-tags.md)); a variant's value at the
+program's edge is its tag and one slot per kind of payload
+([0042](../decisions/0042-a-variants-value-is-its-tag-and-its-slots.md)); a tag belongs to its own
+variant's set ([0196](../decisions/0196-a-tag-is-an-element-of-its-variants-set.md)); a pattern is
+a subset and the arms a partition
+([0162](../decisions/0162-a-pattern-is-a-subset-and-the-arms-a-partition.md)); a variant at a
+definition's parameter ([0165](../decisions/0165-a-sum-at-a-definitions-parameter-is-reduced-away.md));
+a scope's value may be several values at once
+([0031](../decisions/0031-a-builds-result-is-a-product.md)). The specifications are
+[spec/products.md](../spec/products.md) and [spec/data.md](../spec/data.md).
+
+---
 
 Next: [chapter 12](12-records.md), Records. A tuple whose parts have names.

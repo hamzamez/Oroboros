@@ -1,0 +1,16 @@
+use io
+
+set Light = 'red ∪ 'green ∪ 'amber
+
+fn wait(l ∈ Light) (0..60) {
+    case l {
+        'red -> 60
+        'green -> 0
+        'amber -> 5
+    }
+}
+
+export fn main() {
+    io.print_int(wait('red))
+    io.print_int(wait('amber))
+}

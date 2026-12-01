@@ -370,6 +370,10 @@ func isProducer(tg *Target, t *core.Term) bool {
 	if isScopeTerm(tg, t) {
 		return true
 	}
+	// a φ: a conditional taken apart where it stands (core/phi.go)
+	if t.Kind == core.KApp && len(t.Kids) == 4 && t.Kids[0].Kind == core.KName && tg.Prims[t.Kids[0].Name].Kind == "cond" {
+		return true
+	}
 	if t.Kind != core.KApp || len(t.Kids) < 2 || t.Kids[0].Kind != core.KName {
 		return false
 	}

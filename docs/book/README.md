@@ -1349,15 +1349,26 @@ point too, found eleven, four fixed:
      called with a variable `x`, beside a store of a record, gave 808 for 708, on every target (2026-11-30). Since records, 2026-11-17.
      **Fixed** ([recordvar](../../gauntlet/results/recordvar-2026-11-30.md)).
 192. **Each `if` statement with an effect doubled the code after it**: eight in a row compiled to 1,541 lines of Go, twenty not at
-     all (2026-11-30). **Fixed** where the statement writes nothing ([unitjoin](../../gauntlet/results/unitjoin-2026-11-30.md)); one that
-     writes a cell or a buffer beside its effect is **open**.
+     all (2026-11-30). **Fixed** where the statement writes nothing ([unitjoin](../../gauntlet/results/unitjoin-2026-11-30.md)), and where it
+     writes cells and buffers ([joins](../../gauntlet/results/joins-2026-11-30.md)).
 193. **A loop that drives its index below 0 was accepted**, and on Windows wrote 81 entries before its buffer: `t = s + 1` in its
      body, `again(k - 1, t)`, the next iteration's t read as this one's (2026-11-30). Since 2026-10-13. **Fixed**
      ([ownvar](../../gauntlet/results/ownvar-2026-11-30.md)).
 194. **A read 200 past a table's end was accepted** where a block before it binds a name of the same spelling (2026-11-30). Since
      2026-11-20. **Fixed** (the same).
 195. **An assertion about a process's id was proven** of what a block before it called by the same name (2026-11-30). **Fixed** (the same).
+196. **A block with a record's cell and a loop that reads a buffer was refused**: `r.x` after it is "the projection x reads a term whose
+     record labels are not known" (2026-11-30). **Fixed** ([joins](../../gauntlet/results/joins-2026-11-30.md)).
+197. **A record of one field was refused** as a result, a loop's variable or a table's element, and a literal table of records read by a label
+     (2026-11-30). **Fixed** ([setclaim](../../gauntlet/results/setclaim-2026-11-30.md)).
+198. **Five claims were decided by nothing**: a variant's payload at a parameter, an arrow's domain where it is applied, the same under a λ that
+     writes a cell, a table and a map at a binder (2026-11-30). No body was decided under them. **Fixed**
+     ([setclaim](../../gauntlet/results/setclaim-2026-11-30.md)).
+199. **A tuple or a variant could not be claimed at a binder**, and `p[x mod 10]` of a table of ten was refused (2026-11-30). **Fixed** (the same).
 200. **A record read its next version's field** (2026-12-01): `p = record { … }; p = record { x : …, y : p.x * p.x }` in a block whose value is a conditional of records gave `p.y` the new x squared, 256272 for 1272, on every target. **Fixed** ([openapart](../../gauntlet/results/openapart-2026-12-01.md)).
+201. **A loop that carries a record or an option was refused** in 89 of 120 random programs: a loop's variable was a product where no rule took
+     it apart, a loop of the unit before a jump, a buffer handed on by an arm that runs a loop first, a remainder bounded before `mod` was
+     defined and not after (2026-12-01). **Fixed** ([loopcarry](../../gauntlet/results/loopcarry-2026-12-01.md)).
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

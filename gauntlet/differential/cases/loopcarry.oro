@@ -1,0 +1,55 @@
+// A LOOP CARRIES A RECORD AND AN OPTION BY THEIR COMPONENTS (record.go, loopVars), each written in an arm of the other's, by a loop
+// inside a loop, and read by the next version's own value. Expected values computed apart, in Python.
+// opaque
+// inputs: 0 1 2 3 4 5 6 7 8 9
+// expect: 669279 252278 22163 481945 229813 754932 729168 400466 504777 468313
+fn run(n ∈ 0..9) (Int) {
+    var a := 0
+    var b := 1
+    var t := array { (k * 7) mod 97 : k ∈ 0..9 }
+    var r := record { x : 3, y : 4 }
+    var o := if n > 7 { 'some(6) } else { 'none }
+    // an option and a record carried by a loop, each written in an arm of the other's
+    loop i = 0 {
+        i >= 10 -> ()
+        else -> {
+            case o {
+                'some(v) -> {
+                    // a loop of the unit, and the jump after it
+                    loop j = 0 { j >= n -> (); else -> { a := (a + v + j) mod 97; again(j + 1) } }
+                    o := 'none
+                }
+                'none -> {
+                    r := record { x : (r.y + t[i]) mod 97, y : r.x }
+                    if r.x > 40 { o := 'some(r.y) } else { () }
+                }
+            }
+            again(i + 1)
+        }
+    }
+    // a join whose arms each run a loop and hand the buffer on
+    loop i = 0 {
+        i >= 5 -> ()
+        else -> {
+            case o {
+                'some(v) -> {
+                    w = loop j = 0, z = 1 { j >= 10 -> z; else -> { r.x := t[j] mod 97; again(j + 1, (z * 3 + t[j]) mod 97) } }
+                    b := (b + v + w) mod 97
+                    o := 'none
+                }
+                'none -> {
+                    w = loop j = 0, z = 1 { j >= 10 -> z; else -> { o := 'some((b + j) mod 97); again(j + 1, (z * 3 + t[j]) mod 97) } }
+                    if n <= r.x { t[n] := (t[i] + w) mod 97 } else { () }
+                }
+            }
+            if i < 3 { t[i] := b mod 97 } else { () }
+            again(i + 1)
+        }
+    }
+    // a remainder in one arm and the variable itself in the other
+    c = loop i = 0, c = 0 { i >= 10 -> c + 9; else -> again(i + 1, if n > 4 { ((if n < c { 3 } else { 11 }) + i) mod 97 } else { c }) }
+    // a cell read from the buffer, and a loop whose writes are never taken
+    if n == 1 { if b > 50 { () } else { r := record { x : t[4], y : r.y } } } else { () }
+    loop i = 0 { i >= 10 -> (); else -> { if n > 3 { if a == a { () } else { t[i] := 4 } } else { () }; again(i + 1) } }
+    (a + b * 100 + t[n] * 10000 + r.x * 3 + r.y * 5 + c * 7) mod 1000003 + (case o { 'some(v) -> v; 'none -> 0 })
+}

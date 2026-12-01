@@ -442,8 +442,29 @@ func (r *refiner) groundHolds(pr *prepare, s sequent, f *facts, expand, full boo
 		// where a table the claim reads was stored
 		fv := map[string]bool{}
 		freeNames(g.Kids[2], fv)
+		starts := []*core.Term{}
 		for n := range fv {
-			for d, depth := r.storeDefs[n], 0; d != nil && depth < 16; depth++ {
+			if PlantStoreNoWitness {
+				break
+			}
+			starts = append(starts, r.storeDefs[n])
+		}
+		// and a store the claim reads as it is written, set(b, k, v)(i)
+		var reads func(t *core.Term)
+		reads = func(t *core.Term) {
+			if t == nil {
+				return
+			}
+			if t.Kind == core.KApp && len(t.Kids) == 2 && isApp(t.Kids[0], "set", 3) && !PlantStoreNoWitness {
+				starts = append(starts, t.Kids[0])
+			}
+			for _, k := range t.Kids {
+				reads(k)
+			}
+		}
+		reads(g.Kids[2])
+		for _, start := range starts {
+			for d, depth := start, 0; d != nil && depth < 16; depth++ {
 				switch {
 				case isApp(d, "set", 3):
 					if !hasBoundIndex(d.Kids[2]) {
@@ -1284,3 +1305,6 @@ func sortedTerms(m map[string]*core.Term) []*core.Term {
 	}
 	return out
 }
+
+// PlantStoreNoWitness looks for an ∃ goal's witness nowhere a table was stored (TestTinyRetroPadsTitle).
+var PlantStoreNoWitness bool

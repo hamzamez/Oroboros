@@ -111,6 +111,7 @@ func installContracts(env *core.Env, prog *core.Program, tg *Target) {
 	for _, m := range []string{core.RequireName, core.RequireWhereName, core.RequireFalseName, core.ClaimName, core.SortClaimName, ValuesName} {
 		env.Prim[m], env.Pure[m] = true, true
 	}
+	env.SumDecls = prog.Sums
 	env.InRange = func(ty string, v int64) bool { return literalIn(w, ty, big.NewInt(v)) }
 	for name, sig := range prog.Sigs {
 		if sig == nil {
@@ -146,6 +147,10 @@ func installContracts(env *core.Env, prog *core.Program, tg *Target) {
 			} else if core.IsRecord(p.Type) {
 				// A RECORD SET: r ∈ Π S_l iff each r.l ∈ S_l, so the mark is split
 				// into one per component where the argument is seen (core/record.go)
+				tys[i], ranged = p.Type, true
+			} else if (core.IsProd(p.Type) || sumSet(prog, p.Type)) && env.OwesRange(p.Type) {
+				// A TUPLE'S OR A VARIANT'S SET OF SETS: the claim acts on the
+				// components, where the argument is taken apart (core/setclaim.go)
 				tys[i], ranged = p.Type, true
 			}
 		}
@@ -334,6 +339,17 @@ func DischargeRequires(set *RequireSet, tgt *Target, what string, sig *core.Sig,
 			if rest.Kind == core.KFn && sig != nil && sig.Where != nil {
 				assume(f, sig.Where)
 			}
+			// A PARAMETER'S SET IS A PREMISE, a table's as Refine assumes it: a definition with an `ensure` that hands a table it
+			// is given to another owes the table's set there, and its own header says it
+			if rest.Kind == core.KFn && sig != nil && !PlantParamSetNoPremise {
+				for i, name := range rest.Params {
+					if i < len(sig.Params) {
+						if phi := tableSetFormula(tgt, sig.Params[i].Type, name); phi != nil {
+							assume(f, phi)
+						}
+					}
+				}
+			}
 			seedFacts(f, rest, langFacts)
 			seedInsertSizes(tgt, f, rest)
 			seedResultSets(tgt, f, rest)
@@ -393,6 +409,17 @@ func (f requireFail) message(n int) string {
 	}
 	f.def = showDef(f.def)
 	if a, lo, hi, ok := ElementsOf(f.cond); ok {
+		if x, ok := strings.CutPrefix(f.def, core.BinderClaim); ok {
+			what, set := core.ShowTerm(a), "Array("+rangeText(lo)+".."+rangeText(hi)+")"
+			if m, isMap := ValuesOf(a); isMap {
+				what, set = core.ShowTerm(m), "a map of values in "+rangeText(lo)+".."+rangeText(hi)
+			}
+			fmt.Fprintf(&b, "the claim %s ∈ %s is not proven: an element of %s is not proven in %s..%s\n"+
+				"  A binder's claim, `b ∈ S = e`, is an obligation: proven of e, or the program is refused\n"+
+				"  (ADR 0049). Prove it — narrow what e comes from — or drop the claim.",
+				core.ShowName(x), set, what, rangeText(lo), rangeText(hi))
+			return b.String()
+		}
 		if m, isMap := ValuesOf(a); isMap {
 			fmt.Fprintf(&b, "%s takes a map whose values are in %s..%s, and a value of %s is not proven in it at a call\n"+
 				"  A map's set is a claim on every value, owed of the argument at the call, whatever the body reads.",
@@ -2178,3 +2205,7 @@ func (r *refiner) literalFalse(cond *core.Term) (string, bool) {
 // PlantRefUnresolved leaves a projection of an `inout` struct's reference
 // unresolved: ShellExecuteExA's `where nulfree(e.lpFile)` is then undecided.
 var PlantRefUnresolved bool
+
+// PlantParamSetNoPremise decides a definition's marks without its table parameters' sets: one with an `ensure` that calls another with
+// its own table is refused (TestTinyRetroPadsTitle).
+var PlantParamSetNoPremise bool

@@ -1710,7 +1710,6 @@ this book has walked into.
 | the true thing | why it is not found | seen in |
 |---|---|---|
 | `row * width + col >= 0` | the same | 12 |
-| `n mod 2` is 0 or 1, as a position | the same, for `mod` | below |
 | `a != b` gives `a - b != 0` | "not equal" is two cases, not one inequality | below |
 | `n < 0xD800 \|\| n > 0xDFFF` | an "or" in a fact is two cases | 9 |
 | `hi - lo` shrinks from both ends | termination looks for one variable moving | 12 |
@@ -1754,33 +1753,35 @@ gen: product: the body does not establish 0 <= result && result <= 1000000; its 
 
 which is right: `x * y` is −1000000 at x = 1000, y = −1000.
 
-<!-- file docs/book/code/claims/no-mod.oro -->
+A second law is stated the same way, and it was on the list until it was written down. Chapter 7
+said `mod` is the remainder that is *never negative*: for n ≥ 1, `x mod n` is in 0..n−1 whatever x
+is. So a table of two is read at it, for an `n` on either side of zero:
+
+<!-- file docs/book/code/claims/mod.oro -->
 ```go
-export fn parity(n ∈ 0..100, t ∈ Array(Int)) (Int) where len(t) == 2 { t[n mod 2] }
+export fn parity(n ∈ -100..100, t ∈ Array(Int)) (Int) where len(t) == 2 { t[n mod 2] }
 ```
 
-<!-- gen go docs/book/code/claims/no-mod.oro -->
-```
-gen: claims-parity: t[n mod 2] is an indexing, and 0 <= n mod 2 does not follow
-  known: assumed -n <= 0, assumed n + -100 <= 0
-```
-
-Chapter 7 said `mod` is the remainder that is *never negative*. That is its definition, and
-here it is not known. The other remainder is, for a dividend that is not negative, so this
-compiles:
-
-<!-- file docs/book/code/claims/parity.oro -->
-```go
-export fn parity(n ∈ 0..100, t ∈ Array(Int)) (Int) where len(t) == 2 { t[n % 2] }
-```
-
-<!-- gen go docs/book/code/claims/parity.oro -->
+<!-- gen go docs/book/code/claims/mod.oro -->
 ```go
 func ClaimsParity(v0 int, v1 []*big.Int) *big.Int {
     v17 := (v0 & 1)
     v18 := v1[v17]
     return v18
 }
+```
+
+The other remainder takes the dividend's sign, so −1 % 2 is −1, and the same program with it is
+refused, rightly:
+
+<!-- file docs/book/code/claims/no-rem.oro -->
+```go
+export fn parity(n ∈ -100..100, t ∈ Array(Int)) (Int) where len(t) == 2 { t[n % 2] }
+```
+
+<!-- gen go docs/book/code/claims/no-rem.oro -->
+```
+gen: claims-parity: t[n % 2] is an indexing, and 0 <= n % 2 does not follow
 ```
 
 <!-- file docs/book/code/claims/no-unequal.oro -->

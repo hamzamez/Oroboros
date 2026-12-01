@@ -83,6 +83,10 @@ type Program struct {
 // Env is a program viewed through one target: which names reduce, and which are
 // the irreducible floor.
 type Env struct {
+	// SumDecls are the program's variants, by key: a structured claim's shape (setclaim.go).
+	SumDecls map[string]*Sum
+	// tailDepth is how many binders mapTails has gone under.
+	tailDepth int
 	// LiftedWheres are the contracts ir's Keep strengthened, as they were, nil
 	// where there was none, so a rebuild restores them.
 	LiftedWheres map[string]*WhereContract
@@ -1819,6 +1823,12 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 		}
 	}
 	for _, q := range p.Order {
+		p.Defs[q] = arrowDomains(p.Defs[q], p.Sigs)
+	}
+	for i, t := range terms {
+		terms[i] = arrowDomains(t, p.Sigs)
+	}
+	for _, q := range p.Order {
 		t, err := translateCells(p.Defs[q], cells, borrows, cbs, p.Defs, p.declaresProduct(q))
 		if err != nil {
 			return nil, nil, p.unprovided(q, p.Defs[q], th, fmt.Errorf("%s: %w", q, err))
@@ -3280,7 +3290,7 @@ func stripElim(t *Term) *Term {
 	var kids []*Term
 	for i, k := range t.Kids {
 		n := stripElim(k)
-		if i == 0 && t.Kind == KApp && isElimMark(n) {
+		if i == 0 && t.Kind == KApp && (isElimMark(n) || isPhi(n)) {
 			n = n.Kids[1]
 		}
 		if n != k && kids == nil {
@@ -3377,6 +3387,9 @@ func normalizeStep(t *Term, e *Env, fuel *int) (*Term, error) {
 		}
 		if e.Requires != nil && t.Op().Kind == KName {
 			if t.Op().Name == RequireName && len(t.Kids) == 5 {
+				if u, ok, err := e.structuredRequire(t.Kids[1:], fuel); ok || err != nil {
+					return u, err
+				}
 				a, err := normalize(t.Kids[4], e, fuel)
 				if err != nil {
 					return nil, err
@@ -3438,6 +3451,9 @@ func normalizeStep(t *Term, e *Env, fuel *int) (*Term, error) {
 		// AN ELIMINATION A CELL'S TRANSLATION CLAIMED, ((#elim op) λ): op's
 		// normal form must be data, so that λ runs once, now (core/cell.go).
 		// A function instead is a closure over the scope's cells, refused.
+		if isPhi(op) {
+			return e.phiJoin(op, args, fuel)
+		}
 		if isElimMark(op) {
 			// A VARIABLE IS NOT DECIDED YET: a λ's body is normalized before
 			// the λ is applied, and β renormalizes it once the variable has a
@@ -3616,16 +3632,7 @@ func normalizeStep(t *Term, e *Env, fuel *int) (*Term, error) {
 		// host call still runs once and first, the eliminator is pure so moving
 		// it inside reorders no effect (ADR 0010), and the binders are fresh.
 		if isMultiApp(op, e) && allPure(args, e) {
-			lam := op.Kids[1]
-			names := e.freshNames(len(lam.Params), append([]*Term{lam}, args...)...)
-			fresh := make([]*Term, len(lam.Params))
-			for i := range names {
-				fresh[i] = Name(names[i])
-			}
-			inner := lam.OpenWith(fresh)
-			app := append([]*Term{inner}, args...)
-			out := &Term{Kind: KApp, Kids: []*Term{op.Kids[0], Fn(names, &Term{Kind: KApp, Kids: app})}}
-			return normalize(out, e, fuel)
+			return normalize(e.multiPush(op, args), e, fuel)
 		}
 
 		if isIfApp(op, e) && allPure(args, e) {
@@ -3666,6 +3673,9 @@ func normalizeStep(t *Term, e *Env, fuel *int) (*Term, error) {
 					return normalize(loop, e, fuel)
 				}
 			}
+		}
+		if t, ok := e.recordExits(op, args, fuel); ok {
+			return normalize(t, e, fuel)
 		}
 		// A SELECTION OF A REGION, ((build n F) σ) ⟶ build with σ at its body's
 		// tails: a region's value is its body's, with its buffer frozen, which
@@ -4174,22 +4184,8 @@ func normalizeStep(t *Term, e *Env, fuel *int) (*Term, error) {
 		}
 		// A LOOP OVER A RECORD IS A LOOP OVER ITS COMPONENTS (record.go, curryLoop).
 		if op.Kind == KName && op.Name == "loop" && e.Prim["loop"] && len(args) >= 2 && args[0].Kind == KFn && !PlantRecordLetWhole {
-			inits := make([]*Term, len(args)-1)
-			anyRec := false
-			for i, z := range args[1:] {
-				nz, err := normalize(z, e, fuel)
-				if err != nil {
-					return nil, err
-				}
-				inits[i] = nz
-				if _, ok := isRecValue(nz); ok {
-					anyRec = true
-				}
-			}
-			if anyRec {
-				if c, ok := e.curryLoop(op, append([]*Term{args[0]}, inits...)); ok {
-					return normalize(c, e, fuel)
-				}
+			if c, ok, err := e.loopVars(op, args, fuel); ok || err != nil {
+				return c, err
 			}
 		}
 		// A CLAIM ON A RECORD IS A CLAIM ON EACH COMPONENT (ADR 0128, data.md
@@ -4310,7 +4306,7 @@ func normalizeStep(t *Term, e *Env, fuel *int) (*Term, error) {
 				return a, nil
 			}
 		}
-		return &Term{Kind: KApp, Kids: out}, nil
+		return e.constantVars(e.factsOut(out), fuel)
 	}
 	return nil, fmt.Errorf("unknown term kind %d", t.Kind)
 }
@@ -4769,7 +4765,7 @@ func Residual(t *Term, e *Env) []string {
 			// the logic's formers live in a claim's condition, which ε
 			// erases (ADR 0145): a proven invariant's mark keeps its
 			// formula as a fact of its loop, and no printer reads it
-			if !e.Prim[t.Name] && !e.Rec[t.Name] && !e.Kept[t.Name] && !IsFormulaHead(t.Name) {
+			if !e.Prim[t.Name] && !e.Rec[t.Name] && !e.Kept[t.Name] && !IsFormulaHead(t.Name) && !openEnd(t.Name) {
 				found[t.Name] = true
 			}
 		case KInt, KDec, KStr, KBool, KBound:
@@ -4861,8 +4857,9 @@ func (e *Env) scope(t *Term, bound map[string]bool, where string) error {
 		// `#elim`, the cell translation's claim the reducer decides; and
 		// `#segment`, J's b[lo:hi], which δ rewrites to a rule (segment); and a
 		// range, a static value Law S keeps out of the residual (staged).
-		if bound[t.Name] || e.Prim[t.Name] || e.Sets[t.Name] || t.Name == AnyName || t.Name == ElimName || t.Name == SegmentName ||
+		if bound[t.Name] || e.Prim[t.Name] || e.Sets[t.Name] || t.Name == AnyName || t.Name == ElimName || t.Name == PhiName || t.Name == SegmentName ||
 			t.Name == ".." || t.Name == AdoptName || t.Name == OwnedName ||
+			openEnd(t.Name) || // of a claim's set, carried to its caller
 			t.Name == RecName || t.Name == RecSetName || t.Name == GetName || t.Name == WithName ||
 			t.Name == SGetName || t.Name == SSetName || t.Name == SAddrName || t.Name == SRefName || t.Name == DerefPName || t.Name == SetRefName ||
 			t.Name == CbFnName || IsFormulaHead(t.Name) {
@@ -5177,7 +5174,7 @@ func (e *Env) reduceLet(op *Term, args []*Term, fuel *int) (*Term, error) {
 	// stuck on it, it is taken apart where it is bound. A let whose value stood under a claimed call's mark was left a
 	// tuple in a variable: a cell `fn p(e) { q(e) }` did not lower where `p = q`
 	// did (sumbind-2026-11-29).
-	if n, ok := e.tupleTails(v, false); ok && n != 1 && eliminated(k.Closed(), 0) && !PlantLetTupleWhole {
+	if n, ok := e.tupleTails(v, false); ok && n != 1 && (eliminated(k.Closed(), 0) || handedOn(k.Closed(), 0) && !PlantLetTupleKept) && !PlantLetTupleWhole {
 		if IsRequireWhere(v) {
 			in, ms := peelWheres(v)
 			inner, err := normalize(App(op, in, k), e, fuel)
@@ -5189,7 +5186,10 @@ func (e *Env) reduceLet(op *Term, args []*Term, fuel *int) (*Term, error) {
 		if !IsRequire(v) && e.pureTerm(v, map[string]bool{}) && e.workOccurrences(k.Closed(), 0, 0, []bool{false}) <= 1 {
 			return normalize(k.OpenWith([]*Term{v}), e, fuel)
 		}
-		return normalize(e.tupleApart(v, n, k), e, fuel)
+		if eliminated(k.Closed(), 0) || inPhi(k.Closed(), 0) {
+			return normalize(e.tupleApart(v, n, k), e, fuel)
+		}
+		return normalize(e.tupleJoin(v, n, k), e, fuel)
 	}
 	// THE RIGHT UNIT LAW, m >>= return = m: `(let v (fn (x) x))` is v,
 	// whatever v's effects, since they run once, in place, either way.
@@ -5208,7 +5208,7 @@ func (e *Env) reduceLet(op *Term, args []*Term, fuel *int) (*Term, error) {
 func isMultiApp(t *Term, e *Env) bool {
 	return t.Kind == KApp && len(t.Kids) == 2 && t.Kids[1].Kind == KFn &&
 		t.Kids[0].Kind == KApp && len(t.Kids[0].Kids) >= 1 &&
-		t.Kids[0].Kids[0].Kind == KName && (e.Prim[t.Kids[0].Kids[0].Name] || e.Kept[t.Kids[0].Kids[0].Name])
+		t.Kids[0].Kids[0].Kind == KName && (e.Prim[t.Kids[0].Kids[0].Name] || e.Kept[t.Kids[0].Kids[0].Name] || isPhi(t.Kids[0]))
 }
 
 // isLetApp reports whether t is a residual `let` — a binding β introduced
@@ -5356,7 +5356,7 @@ func (e *Env) tupleTails(t *Term, inLoop bool) (int, bool) {
 	}
 	// A host call's continuation: ((p a…) (fn (x̄) M)), which runs once, now.
 	if op := t.Kids[0]; op.Kind == KApp && len(op.Kids) > 0 && op.Kids[0].Kind == KName &&
-		(e.Prim[op.Kids[0].Name] || e.Kept[op.Kids[0].Name]) && len(t.Kids) == 2 && t.Kids[1].Kind == KFn {
+		(e.Prim[op.Kids[0].Name] || e.Kept[op.Kids[0].Name] || isPhi(op)) && len(t.Kids) == 2 && t.Kids[1].Kind == KFn {
 		return e.tupleTails(t.Kids[1].Closed(), inLoop)
 	}
 	op := t.Kids[0]
@@ -5606,6 +5606,20 @@ func (e *Env) projectTails(t *Term, j, n int) (*Term, bool) {
 // selectTails is projectTails for a selection: each n-tuple tail becomes its
 // selected component, or the tuple of its selected components.
 func (e *Env) selectTails(t *Term, sel []int, n int) (*Term, bool) {
+	return e.mapTails(t, n, func(comps []*Term) *Term {
+		if len(sel) == 1 {
+			return comps[sel[0]]
+		}
+		picked := make([]*Term, len(sel))
+		for i, j := range sel {
+			picked[i] = comps[j]
+		}
+		return Fn([]string{"#k"}, App(Name("#k"), picked...))
+	})
+}
+
+// mapTails is t with each tail, an n-tuple, made what f gives of its components.
+func (e *Env) mapTails(t *Term, n int, f func(comps []*Term) *Term) (*Term, bool) {
 	with := func(i int, k *Term) *Term {
 		kids := append([]*Term(nil), t.Kids...)
 		kids[i] = k
@@ -5613,7 +5627,9 @@ func (e *Env) selectTails(t *Term, sel []int, n int) (*Term, bool) {
 	}
 	under := func(i int) (*Term, bool) { // t.Kids[i] is a λ whose body holds tails
 		lam := t.Kids[i]
-		b, ok := e.selectTails(lam.Closed(), sel, n)
+		e.tailDepth++
+		b, ok := e.mapTails(lam.Closed(), n, f)
+		e.tailDepth--
 		if !ok {
 			return nil, false
 		}
@@ -5625,15 +5641,7 @@ func (e *Env) selectTails(t *Term, sel []int, n int) (*Term, bool) {
 			b.Kids[0].Depth == 0 && b.Kids[0].Index == 0 {
 			// the component lives under the tuple's binder #k, which it does
 			// not mention: opening drops that binder
-			comps := t.OpenWith([]*Term{Name("#k")}).Kids[1:]
-			if len(sel) == 1 {
-				return comps[sel[0]], true
-			}
-			picked := make([]*Term, len(sel))
-			for i, j := range sel {
-				picked[i] = comps[j]
-			}
-			return Fn([]string{"#k"}, App(Name("#k"), picked...)), true
+			return f(t.OpenWith([]*Term{Name("#k")}).Kids[1:]), true
 		}
 		return nil, false
 	}
@@ -5642,7 +5650,7 @@ func (e *Env) selectTails(t *Term, sel []int, n int) (*Term, bool) {
 	}
 	op := t.Kids[0]
 	if op.Kind == KApp && len(op.Kids) > 0 && op.Kids[0].Kind == KName &&
-		(e.Prim[op.Kids[0].Name] || e.Kept[op.Kids[0].Name]) && len(t.Kids) == 2 && t.Kids[1].Kind == KFn {
+		(e.Prim[op.Kids[0].Name] || e.Kept[op.Kids[0].Name] || isPhi(op)) && len(t.Kids) == 2 && t.Kids[1].Kind == KFn {
 		return under(1) // a host call's continuation
 	}
 	if op.Kind != KName {
@@ -5654,7 +5662,7 @@ func (e *Env) selectTails(t *Term, sel []int, n int) (*Term, bool) {
 	case op.Name == "abandon" && e.Prim["abandon"] || e.Bottom[op.Name]:
 		return t, true // π(h w) = h w for h into ∅: a crash absorbs a strict context
 	case op.Name == RequireWhereName && len(t.Kids) == 4:
-		k, ok := e.selectTails(t.Kids[3], sel, n)
+		k, ok := e.mapTails(t.Kids[3], n, f)
 		if !ok {
 			return nil, false
 		}
@@ -5662,8 +5670,8 @@ func (e *Env) selectTails(t *Term, sel []int, n int) (*Term, bool) {
 	case !e.Prim[op.Name]:
 		return nil, false
 	case op.Name == "if" && len(t.Kids) == 4:
-		a, oka := e.selectTails(t.Kids[2], sel, n)
-		b, okb := e.selectTails(t.Kids[3], sel, n)
+		a, oka := e.mapTails(t.Kids[2], n, f)
+		b, okb := e.mapTails(t.Kids[3], n, f)
 		if !oka || !okb {
 			return nil, false
 		}
@@ -5754,7 +5762,7 @@ func (e *Env) relevant(t *Term, inLoop bool) bool {
 	}
 	op := t.Kids[0]
 	if op.Kind == KApp && len(op.Kids) > 0 && op.Kids[0].Kind == KName &&
-		(e.Prim[op.Kids[0].Name] || e.Kept[op.Kids[0].Name]) && len(t.Kids) == 2 && t.Kids[1].Kind == KFn {
+		(e.Prim[op.Kids[0].Name] || e.Kept[op.Kids[0].Name] || isPhi(op)) && len(t.Kids) == 2 && t.Kids[1].Kind == KFn {
 		return e.relevant(t.Kids[1].Closed(), inLoop) // a host call's continuation
 	}
 	if op.Kind != KName {
@@ -7165,9 +7173,33 @@ func showEnds(lo, hi *Term) string {
 // dropped; its marks' conditions name only what is in scope at body, since v
 // was bound there. A range not in the word's int64 ends, or a loop's
 // invariant, keeps nothing (neither is written of a dead value in the corpus).
+//
+// A tuple's components are its own marks', and an arm's are under its condition: 'some(n) where n < 10 owes nothing
+// where it is not, and the implication c ⇒ φ is (if c φ true).
 func (e *Env) hoistObligations(v, body *Term, fuel *int) *Term {
+	if v != nil && v.Kind == KFn && len(v.Params) == 1 && IsTupleBinder(v.Params[0]) && !PlantTupleMarkDropped {
+		if t := v.OpenWith([]*Term{Name(TupleBinder)}); t.Kind == KApp {
+			for _, k := range t.Kids[1:] {
+				body = e.hoistObligations(k, body, fuel)
+			}
+		}
+		return body
+	}
 	if v == nil || v.Kind != KApp {
 		return body
+	}
+	if headIs(v, "if") && len(v.Kids) == 4 && (v.Kids[2].Kind == KFn || v.Kids[3].Kind == KFn) {
+		for i, arm := range v.Kids[2:] {
+			for m := e.hoistObligations(arm, Unit(), fuel); IsRequireWhere(m); m = m.Kids[3] {
+				g := StripRequires(v.Kids[1])
+				c := App(Name("if"), g, m.Kids[2], Bool(true))
+				if i == 1 {
+					c = App(Name("if"), g, Bool(true), m.Kids[2])
+				}
+				body = &Term{Kind: KApp, Kids: []*Term{m.Kids[0], m.Kids[1], c, body}}
+			}
+		}
+		return e.hoistObligations(v.Kids[1], body, fuel)
 	}
 	for _, k := range v.Kids {
 		body = e.hoistObligations(k, body, fuel)
@@ -7204,6 +7236,16 @@ func HoistedRange(t *Term) (a *Term, lo, hi *big.Int, ok bool) {
 		return nil, nil, nil, false
 	}
 	c := t.Kids[2]
+	// an arm's is under the arm's condition, and holds where it holds without it
+	for headIs(c, "if") && len(c.Kids) == 4 {
+		if x := c.Kids[3]; x.Equal(Bool(true)) {
+			c = c.Kids[2]
+		} else if x := c.Kids[2]; x.Equal(Bool(true)) {
+			c = c.Kids[3]
+		} else {
+			break
+		}
+	}
 	if !headIs(c, "if") || len(c.Kids) != 4 || !headIs(c.Kids[1], "<=") || !headIs(c.Kids[2], "<=") {
 		return nil, nil, nil, false
 	}
@@ -7213,6 +7255,10 @@ func HoistedRange(t *Term) (a *Term, lo, hi *big.Int, ok bool) {
 	}
 	return h.Kids[1], big.NewInt(l.Kids[1].Int), big.NewInt(h.Kids[2].Int), true
 }
+
+// PlantTupleMarkDropped drops the marks of a tuple's components with a tuple nothing reads, as before: f('some(1000)) at a
+// parameter nothing reads compiles (TestAClaimActsOnItsSetsComponents).
+var PlantTupleMarkDropped bool
 
 // PlantHoistedRangeByLogic decides a dropped value's range obligation by the logic alone:
 // `ignore(os.WriteFile(…))` is then refused on windows, whose error is a loop's result
@@ -7526,3 +7572,9 @@ var PlantChildUnresolved bool
 // PlantChildTwiceUnchecked admits a path that is both a file and a block: the
 // one read first wins (TestAChildModuleIsABlockOfItsParent).
 var PlantChildTwiceUnchecked bool
+
+// PlantOpenEndUnbound refuses an open end of a set in a claim its caller assumes, `∃ j ∈ 0.. : r == j` (TestAClaimWithQuantifiersIsDecided).
+var PlantOpenEndUnbound bool
+
+// openEnd is an end of a set that has none there, a name of the logic's.
+func openEnd(n string) bool { return (n == "+inf" || n == "-inf") && !PlantOpenEndUnbound }

@@ -52,3 +52,6 @@ gauntlet/windows/*.exe
 
 # The one-command check (cmd/check): this run's emission and logs
 /.check/
+
+# a test of cmd/gen compiles here, under the repository; a killed one leaves its folder
+cmd/gen/surfacetest*/

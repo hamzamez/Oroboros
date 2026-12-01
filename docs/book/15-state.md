@@ -149,7 +149,8 @@ end. Each is computed once and never altered. The compiler gave each one its own
 
 That is the whole meaning of a cell: **each `:=` starts a new name, and every later use of
 the cell means the latest one.** A write under an `if` means "the new value on that path, the
-old value on the other", and the two are joined after it. `x := x + 10` does not change a
+old value on the other", and the two are joined after it, one new name for each cell either
+path wrote; what comes next is compiled once, after the join. `x := x + 10` does not change a
 value. It retires a name.
 
 `snapshot` shows why it matters. `y = x` took the *value* `x` had at that moment, 1. The

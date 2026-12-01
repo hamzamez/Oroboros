@@ -234,12 +234,20 @@ func besideDialogsErr(t *testing.T, src, target string) error {
 // besideTRP builds src for target beside TinyRetroPad's modules
 // (examples/trp), answering the program's path and the build's verdict.
 func besideTRP(t *testing.T, src, target string) (string, error) {
+	return besideTRPWith(t, src, target, "", "")
+}
+
+// besideTRPWith is besideTRP with from written to in each module.
+func besideTRPWith(t *testing.T, src, target, from, to string) (string, error) {
 	t.Helper()
 	dir := t.TempDir()
-	for _, m := range []string{"dialogs.oro", "file.oro", "find.oro"} {
+	for _, m := range []string{"dialogs.oro", "file.oro", "find.oro", "title.oro"} {
 		mod, err := os.ReadFile(filepath.Join("..", "..", "examples", "trp", m))
 		if err != nil {
 			t.Fatal(err)
+		}
+		if from != "" {
+			mod = []byte(strings.ReplaceAll(string(mod), from, to))
 		}
 		if err := os.WriteFile(filepath.Join(dir, m), mod, 0o644); err != nil {
 			t.Fatal(err)

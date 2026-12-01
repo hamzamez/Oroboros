@@ -209,6 +209,8 @@ func unitBody(t *Term, borrows map[string]BorrowDecl) bool {
 	switch {
 	case headIs(t, "set") && len(args) == 2:
 		return true
+	case headIs(t, IgnoreName) && len(args) == 1 && !PlantIgnoreNoUnit:
+		return true // !_A : A → 1
 	case headIs(t, "if") && len(args) == 3:
 		return unitBody(args[1], borrows) && unitBody(args[2], borrows)
 	case headIs(t, "loop") && len(args) >= 1 && args[0].Kind == KFn:
@@ -358,23 +360,20 @@ func (c *cellTr) writes(t *Term, x string) bool {
 	return false
 }
 
-// phi reports an if whose branches are statements, unit-valued and with no
-// jump, that write exactly one state binder between them: its value is a φ on
-// that binder (cell.go).
-func (c *cellTr) phi(a, b *Term, inLoop bool) (string, bool) {
+// phis is the state binders written by an if whose branches are statements,
+// unit-valued and with no jump, in binding order: its value is a φ on them
+// (cell.go).
+func (c *cellTr) phis(a, b *Term) []string {
 	if hasOwnAgain(a) || hasOwnAgain(b) || !unitBody(a, c.borrows) || !unitBody(b, c.borrows) {
-		return "", false
+		return nil
 	}
-	x := ""
+	var xs []string
 	for _, n := range c.xs {
 		if c.writes(a, c.userOf(n)) || c.writes(b, c.userOf(n)) {
-			if x != "" {
-				return "", false
-			}
-			x = n
+			xs = append(xs, n)
 		}
 	}
-	return x, x != ""
+	return xs
 }
 
 // borrowCallOf reports a call of a callee that borrows, whatever its arguments.
@@ -878,3 +877,7 @@ var PlantMarkIsAClosure bool
 // premise of `noalias` on a lent buffer (ir/llvm.tableAttr), which
 // TestALentBufferIsNoalias must see LLVM read once R2 is gone.
 var PlantR2Off bool
+
+// PlantIgnoreNoUnit reads `ignore(e)` as a value that may be any: a conditional whose arm ends in one is no φ, and what
+// follows it is copied (TestAStatementThatWritesIsAJoin).
+var PlantIgnoreNoUnit bool

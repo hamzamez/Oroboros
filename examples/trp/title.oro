@@ -1,0 +1,48 @@
+// TINYRETROPAD'S TITLE in J (TinyRetroPad 42f4c6c, trpad.asm 355–443), the fourth of its modules (plan item 3): BuildTitle and
+// ApplyTitle.
+//
+// THE ALGEBRA. A path is a buffer holding a C string, w 0 …, and w = w₀ '\' w₁ '\' … '\' wₙ over the separator. The title is
+// wₙ ++ " - Notepad", or "Untitled - Notepad" where w is empty: the last factor of the free monoid's decomposition at '\', which
+// a fold finds, its state (the last factor's start, the place read), one pass and no backtracking.
+//
+// Where it differs from TinyRetroPad: a path that holds no 0 is read to its end, where BuildTitle reads past the buffer; and the
+// title is a table of its own, of the path's length and the two texts', where TitleBuf is 160 bytes whatever the path.
+use windows/winuser
+use windows/windef
+
+// "\" and the two texts
+separator = 92
+untitled = array { 85, 110, 116, 105, 116, 108, 101, 100 }
+notepad = array { 32, 45, 32, 78, 111, 116, 101, 112, 97, 100 }
+
+// where the last segment starts, and where the string ends
+fn last_segment(path ∈ Array(0..255)) (s ∈ Int, e ∈ Int) ensure 0 <= s && s <= e && e <= len(path) {
+    loop i = 0, s = 0 invariant 0 <= s && s <= i && i <= len(path) {
+        i >= len(path) -> (s, i)
+        path[i] == 0 -> (s, i)
+        path[i] == separator -> again(i + 1, i + 1)
+        else -> again(i + 1, s)
+    }
+}
+
+// BuildTitle: the last segment's name, then " - Notepad", a C string.
+pub fn title(path ∈ Array(0..255)) (r ∈ Array(0..255)) where len(path) <= 65536 ensure ∃ i ∈ 0..len(r) - 1 : r[i] == 0 {
+    (s, e) = last_segment(path)
+    var b := array { 0 : k ∈ 0..len(path) + 18 }
+    var n := 0
+    if e == 0 {
+        loop i = 0 { i >= 8 -> (); else -> { b[i] := untitled[i]; again(i + 1) } }
+        n := 8
+    } else {
+        loop i = s { i >= e -> (); else -> { b[i - s] := path[i]; again(i + 1) } }
+        n := e - s
+    }
+    loop i = 0 { i >= 10 -> (); else -> { b[n + i] := notepad[i]; again(i + 1) } }
+    b[n + 10] := 0
+    b
+}
+
+// ApplyTitle: the window's caption.
+pub fn apply_title(w ∈ windef.HWND, path ∈ Array(0..255)) (Bool) where len(path) <= 65536 {
+    winuser.SetWindowTextA(w, title(path)) != 0
+}

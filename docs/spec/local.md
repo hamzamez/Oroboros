@@ -108,6 +108,12 @@ order is chosen by measurement (gauntlet/surface/stores.go): 49 of the corpus's 
 buffer by hand put it first, in binding order, so S of their program-order form is their header. This
 also holds of cells: §3's translation carried a cell the loop only read, appended.
 
+**A loop's variable that is a product is its components** (2026-12-01): a record's fields, a tuple's
+parts, an option's tag and its slots, by the currying isomorphism at the loop's binder, whatever its
+first value is, written out or a conditional's. And a variable every `again` passes unchanged is its
+first value, where that is a name or a literal: what the fourth line above says of S's loops, for
+every loop, after the reduction that may fold a write away.
+
 **The rules** (ADR 0052, R0–R4), checked by S on each place's scope:
 
 | | rule | an occurrence of a buffer b is legal only |
@@ -137,8 +143,11 @@ R0–R4 hold as written: a map's value is fresh, an empty map of a capacity. U s
 **What S produces** is today's threaded residual: the store chain, the loop variable and the φ at a
 join that today's programs write by hand. The prediction of storeorder-research §2.6, checked by the
 gate, held once S learned what storeorder-2026-10-15 §2 records:
-- **a statement `if` that writes one state binder is a φ on it**, x := if c then π_x(S⟦a⟧) else
-  π_x(S⟦b⟧), so the rest of the block is not copied into both branches;
+- **a statement `if` that writes state binders is a φ on them**, (x̄) := if c then π(S⟦a⟧) else π(S⟦b⟧), π
+  the selection of what either branch writes, so the rest of the block is not copied into both (ADR 0198). It is marked,
+  ((#phi V) (fn (x̄) K)), and where each component is data V is a join point and K its continuation; a record's and a
+  tuple's component is its components, the unit's none, and a component that is a sum's value or a function has K pushed
+  into the branches, where it reduces against it;
 - **an argument that writes no state is evaluated where it stands**, when no argument after it writes;
 - **a place is threaded under its version name** (`#v` and its own), and β puts a version used once,
   first, where it is used: let x = e in E[x] = E[e] for E evaluating its hole first and

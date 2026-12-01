@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"oroboros/core"
 	"oroboros/ir"
 	"oroboros/planted"
 )
@@ -53,9 +54,11 @@ func TestAKeptNumeralIsAnIntegerAtItsCallers(t *testing.T) {
 		t.Error("calc was not kept: the witness does not reach a kept definition's numeral")
 	}
 	if planted.Due(t) {
-		ir.PlantKeptNumeralAsTable = true
+		// with main's loop of the unit left to the lowering, as it was: taken apart first (loopcarry-2026-12-01) the kept call is
+		// refused and the program inlined, which answers
+		ir.PlantKeptNumeralAsTable, core.PlantExitsRecordWhole = true, true
 		got, err = runOnMayFail(t, numeral, "windows")
-		ir.PlantKeptNumeralAsTable = false
+		ir.PlantKeptNumeralAsTable, core.PlantExitsRecordWhole = false, false
 		if err == nil || !strings.Contains(err.Error(), "W5") {
 			t.Errorf("with the numeral registered by its carrier, want W5's refusal, got %q, %v", got, err)
 		}
@@ -89,9 +92,9 @@ func TestAKeptNumeralIsAnIntegerAtItsCallers(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	ir.PlantKeepFixedLimbs = true
+	ir.PlantKeepFixedLimbs, core.PlantExitsRecordWhole = true, true
 	got, err = runOnMayFail(t, limbs, "windows")
-	ir.PlantKeepFixedLimbs = false
+	ir.PlantKeepFixedLimbs, core.PlantExitsRecordWhole = false, false
 	t.Logf("kept on fixed limbs: %q, %v", got, firstLine(fmt.Sprint(err)))
 	if err == nil && got == wantL {
 		t.Error("kept on fixed limbs, calc still answers: the witness cannot fail")

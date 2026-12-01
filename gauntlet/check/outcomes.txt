@@ -280,7 +280,7 @@
 == examples/callbacks/visitor.oro java refused
    gen: examples/callbacks/visitor.oro: in main: `windows/winuser`.EnumWindows is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
-== examples/callbacks/visitor.oro windows emitted 4891115727d88ce2ba8efe8cc8bc9643346420139a3f6bb7ecc87c6e64c0cdab
+== examples/callbacks/visitor.oro windows emitted c02ee1887a5df78616c34756a32ca91e7a63060697cfbc9207d08a56d9ac76e1
    note: gen-main: 8 of 8 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: 3 definition(s) kept as functions, 0 inlined by their contracts
    note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
@@ -537,16 +537,16 @@
    note: os/host.Args (kept): 39 of 39 integer operations bounded; 5 of 5 loop(s) proven terminating
 == examples/io/cmp.oro node emitted 98ba1f8e22ee1db896b25c2b39730394884427e1eae09618ffee213d86acdc9d
    note: gen-main: 7 of 7 integer operations bounded; 4 of 4 loop(s) proven terminating
-== examples/io/count.oro go emitted f1935b0400d778096b5745d825efec3c2d9e04276f7ba2b49d3bf33d59c60875
-   note: gen-main: 5 of 5 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/io/count.oro go emitted d532a347ef0b6e7d6e3456b8fa80faea8fcc42471424ffe5916f858f1a249fdc
+   note: gen-main: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/io/count.oro browser refused
    gen: examples/io/count.oro: in os.Args: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
-== examples/io/count.oro java emitted 65525d2c824893ab46e2c920b462196e79e88d34c42a4fb1c8a25a29ca22b81c
-   note: gen-main: 5 of 5 integer operations bounded; 1 of 1 loop(s) proven terminating
-== examples/io/count.oro windows emitted 30d7eeb1f8f7d069610477f213d18eec465a3c3199347383a5162a79db415f53
+== examples/io/count.oro java emitted 3b0a5a3ac93c0692b2c078e06a6eaaf049718b76924012d10549f5c2c81bd270
+   note: gen-main: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/io/count.oro windows emitted 3483be0fc70c66a5fc7bf67c048c2c731f8876b355e6f5e6633f63129e0ddd3d
    note: os/host.argv is inlined: os/host.argv: 14 of 34 integer operation(s) cannot be proven to stay inside the word of target windows, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
-   note: gen-main: 5 of 5 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: gen-main: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: 8 definition(s) kept as functions, 1 inlined by their contracts
    note: os/host.readinto (kept): 3 of 3 integer operations bounded; 0 of 1 loop(s) proven terminating
    note: os/host.put (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
@@ -557,18 +557,18 @@
    note: os/host.Args (kept): 39 of 39 integer operations bounded; 5 of 5 loop(s) proven terminating
    note: win/print.print-int (kept): 9 of 9 integer operations bounded; 5 of 5 loop(s) proven terminating
 == examples/io/count.oro node emitted 22bdc652381d3eb9327f75543af51be0826742549ea4ec4087f01d6d8a332f23
-   note: gen-main: 5 of 5 integer operations bounded; 1 of 1 loop(s) proven terminating
-== examples/io/freq.oro go emitted dc53d02b04db6ca08b43406212cc24f828b882cd27a9b971bab81d74c210657c
+   note: gen-main: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/io/freq.oro go emitted 5be88355922e2ed109c0db8d7eeafab7519b22f57e28ead57ba5a5026f8c43c0
    note: gen-main: 67 product access(es) flattened
    note: gen-main: 230 of 230 integer operations bounded; 25 of 29 loop(s) proven terminating
    note: gen-main: 2 division(s) became a shift or a mask
 == examples/io/freq.oro browser refused
    gen: examples/io/freq.oro: in main: io.print is not bound — it is not a parameter, not a definition, and not a primitive on this target
-== examples/io/freq.oro java emitted 76614b466b96f3d55e995af2e6e091d13b62c8d41353daecd73ce0fc87e6a485
+== examples/io/freq.oro java emitted bfbc1b8d0da2a7dac1f26d61a4abf7a7112cb1478ca987a385759f7020d4d062
    note: gen-main: 67 product access(es) flattened
    note: gen-main: 230 of 230 integer operations bounded; 25 of 29 loop(s) proven terminating
    note: gen-main: 2 division(s) became a shift or a mask
-== examples/io/freq.oro windows emitted dac95f7d3e5d1a0d02fd5585d1a8ce86bc5c73c723f7ae0a7350e2607bc092a1
+== examples/io/freq.oro windows emitted d5c1f4fbdb50c20fdae0399e948a836b0609bc99258e785cd64e8111519f93a3
    note: sort.merge is inlined: sort.merge: #vb[i + (j - mid)] := … is a store, defined only on its table's domain, and 0 <= i + (j - mid) does not follow
    note: os/host.argv is inlined: os/host.argv: 14 of 34 integer operation(s) cannot be proven to stay inside the word of target windows, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
    note: sort.pass is inlined: sort.pass~lent: lowering: a bound variable applied to 2 arguments: #4.4(#4.0(#0.2), #4.0(#0.1))
@@ -583,7 +583,7 @@
    note: os/host.readfile (kept): 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: os/host.Args (kept): 39 of 39 integer operations bounded; 5 of 5 loop(s) proven terminating
-== examples/io/freq.oro node emitted 3de3d60138fedaaa6e905ad61c73acd168b01400a2790dd500056ad797562993
+== examples/io/freq.oro node emitted 8f99be5645b1186f155a3919b376f5abb40c7135e5dec42dcc8724e3ad519782
    note: gen-main: 67 product access(es) flattened
    note: gen-main: 230 of 230 integer operations bounded; 25 of 29 loop(s) proven terminating
    note: gen-main: 2 division(s) became a shift or a mask
@@ -710,8 +710,8 @@
 == examples/kara/workspace.oro windows emitted bedc34066f00385ac0cbc1f69cbc31d95baaafca8e9b5bbda8dc46e159450387
    note: gen-mac-fresh: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-mac-into: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
-== examples/lines/ages.oro go emitted ea3f68f44633e73cb9360428946dd875734cdd435d1b1525ba19cd73669f9077
-   note: gen-main: 13 of 13 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/lines/ages.oro go emitted 9e73972ca05df81e546aa217752ef2d9ae6bbe033c3dea58506a780e89ac2393
+   note: gen-main: 11 of 11 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/lines/ages.oro browser refused
    gen: examples/lines/ages.oro: in main: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
@@ -844,7 +844,7 @@
 == examples/map/collatz.oro java emitted 269040b3637ed6100f6f26475101d9c1124723ade7e7cdd5a6d2978edc374c0d
    note: gen-main: 22 of 22 integer operations bounded; 5 of 5 loop(s) proven terminating
    note: gen-main: 12 division(s) became a shift or a mask
-== examples/map/collatz.oro windows emitted 25605d62da7931db4c55f5ee7b6691e9d30f4a9615b1c95deb266bc44d25e459
+== examples/map/collatz.oro windows emitted f2634212e9e9e7a4a021ae360f00ffe7efb5570fda2545a4c3f8484c6dfc1739
    note: every definition inlined: kept, gen-main: a result is [1000, +inf], which is not inside target windows's signed word [-9223372036854775808, 9223372036854775807], and only a value in the signed word widens into arbitrary precision (`big-of`); compute it exactly, or prove it inside the word
    note: gen-main: 48 of 48 integer operations bounded; 20 of 21 loop(s) proven terminating
 == examples/map/dynamic.oro go emitted 68a285373ab475814232f7296a0841e91d332c5a653b699e4a8e60c98b496d7a
@@ -858,20 +858,20 @@
 == examples/map/dynamic.oro windows refused
    gen: examples/map/dynamic.oro: in build3: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
-== examples/map/twosum.oro go emitted d8740bae6ebe6a63ecd1db04481c1a17e6ef331b30b736a4288ab3ac8b24c269
-   note: gen-main: 13 of 13 integer operations bounded; 6 of 6 loop(s) proven terminating
-== examples/map/twosum.oro browser emitted ec705b60b2547663cadbd44513bf0caf6861cff71ba0ce0db21ce40da1e4f40e
-   note: gen-main: 13 of 13 integer operations bounded; 6 of 6 loop(s) proven terminating
-== examples/map/twosum.oro java emitted 703812f6379e9ac82f77c7d134c2892b43628f528e395e6ce2036f2a60fbddbf
-   note: gen-main: 13 of 13 integer operations bounded; 6 of 6 loop(s) proven terminating
-== examples/map/twosum.oro windows emitted 9907ac103474f578ae9eb5a29c0ec89abac73ffc32808a7175f01ae089b87ccf
+== examples/map/twosum.oro go emitted 38a66781ac3cd4e18894e7f6dc89ff231a873d33e3c4a3482c120ac7d9909057
+   note: gen-main: 11 of 11 integer operations bounded; 6 of 6 loop(s) proven terminating
+== examples/map/twosum.oro browser emitted 55465ad50d681bc07d196512b693a01513050765f75a971776bbcd7116d8e26a
+   note: gen-main: 11 of 11 integer operations bounded; 6 of 6 loop(s) proven terminating
+== examples/map/twosum.oro java emitted 31f315a5ac2647b650a1fde718e04d7ec521a33a4f3816e45f3b979c21f81100
+   note: gen-main: 11 of 11 integer operations bounded; 6 of 6 loop(s) proven terminating
+== examples/map/twosum.oro windows emitted 8944b9c2ddcc1ca7ca50c932f17a696daa65abf4f3d701ad31dbf1641d08cc3e
    note: gen-main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: 5 definition(s) kept as functions, 0 inlined by their contracts
    note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: win/print.print-str (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: win/print.print-int (kept): 9 of 9 integer operations bounded; 5 of 5 loop(s) proven terminating
    note: by-search (kept): 5 of 5 integer operations bounded; 3 of 3 loop(s) proven terminating
-   note: by-map (kept): 3 of 3 integer operations bounded; 4 of 5 loop(s) proven terminating
+   note: by-map (kept): 2 of 2 integer operations bounded; 3 of 4 loop(s) proven terminating
 == examples/map/words.oro go emitted 2c4da22cff987814f8f2d2802fec6a15b2fb70973886e07c59e51c2a2ce7fbe6
    note: gen-main: 21 of 21 integer operations bounded; 5 of 7 loop(s) proven terminating
 == examples/map/words.oro browser refused
@@ -879,7 +879,7 @@
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == examples/map/words.oro java emitted 79f04d9e214ed7b60cae4d26173417d86daf99674667e7d95b591ad5e8205248
    note: gen-main: 21 of 21 integer operations bounded; 5 of 7 loop(s) proven terminating
-== examples/map/words.oro windows emitted 47f8aed733bde3eeb64badfe89b0f2a5fcfcdde4deeb5fe74bd0fed264bd7d2a
+== examples/map/words.oro windows emitted 0227541779659b0951410436a9519e569dac16037eefa795fc462be03a260a1a
    note: sort.merge is inlined: sort.merge: #vb[i + (j - mid)] := … is a store, defined only on its table's domain, and 0 <= i + (j - mid) does not follow
    note: sort.pass is inlined: sort.pass~lent: lowering: a bound variable applied to 2 arguments: #4.4(#4.0(#0.2), #4.0(#0.1))
    note: os/host.argv is inlined: os/host.argv: 14 of 34 integer operation(s) cannot be proven to stay inside the word of target windows, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
@@ -975,7 +975,7 @@
    gen: examples/native/find-win.oro: a kept function's state is a record of integers of the word, booleans and strings (ADR 0193), and its leaf `main~slot1` is `windows/minwindef`.UINT
 == examples/native/find-win.oro java refused
    gen: examples/native/find-win.oro: a callback's state is a record of integers, booleans and pointers (ADR 0133), and its leaf `main~slot1` is `windows/minwindef`.UINT
-== examples/native/find-win.oro windows emitted 44d730d54f625a4b5ebb5443a873afba77ebc4a12cb0ceafd159e57945692b1f
+== examples/native/find-win.oro windows emitted 75cfacb40a23df6cc5103eb16067ff27f8d77b3bf9e45f8bffef3bce544248fb
    note: step is inlined: the projection find reads a term whose record labels are not known where it is a value (ADR 0128, data.md §4.7): #deref-p(s)
    note: gen-main: 5 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -983,7 +983,7 @@
    note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: win/print.print-str (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: win/print.print-int (kept): 9 of 9 integer operations bounded; 5 of 5 loop(s) proven terminating
-   note: cbf6a59327~cb (kept): 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: cb8d313903~cb (kept): 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/native/generic-go.oro go emitted cdea61621ab8f572a2c099041a9a170c6b830d5d588ed2a87c58fba0cddb0c90
    note: gen-sum-of: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-word-tally: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -1238,14 +1238,14 @@
 == examples/native/wndproc-win.oro java refused
    gen: examples/native/wndproc-win.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
-== examples/native/wndproc-win.oro windows emitted 3d7a4535eff93e518ecba80af63e5b370bd1e2694f471c54bfbc0e7caa8802cf
+== examples/native/wndproc-win.oro windows emitted 249ac972ae55b3ad85e6541e4e90f6bd4e61b212ef3b77e05c5dc6958b00d9a5
    note: gen-main: 7 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: 3 definition(s) kept as functions, 0 inlined by their contracts
    note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: win/print.print-str (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: win/print.print-int (kept): 9 of 9 integer operations bounded; 5 of 5 loop(s) proven terminating
-   note: cb3b0bcbdd~cb (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: cb3860894d~cb (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/native/wordcount-go.oro go emitted d85ac7920528ce0d4cfba4e86d04fc49b5d8cb9aa2a556ca00a594d48c9bc3c9
    note: gen-tally: 1 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-tally-inc: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -1305,17 +1305,17 @@
    note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: win/print.print-str (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: win/print.print-int (kept): 9 of 9 integer operations bounded; 5 of 5 loop(s) proven terminating
-== examples/num/ledger.oro go emitted 15159d76d2d149b2edc504fc1b1d1080fc01bd6adb0024e64e5ff2b70d7f08c8
-   note: gen-main: 268 of 268 integer operations bounded; 7 of 7 loop(s) proven terminating
+== examples/num/ledger.oro go emitted 21570b6a9cfe5cd0bf5997d806d2f469acdd131e90fe39b9a37282af9ca0fdb9
+   note: gen-main: 160 of 160 integer operations bounded; 7 of 7 loop(s) proven terminating
 == examples/num/ledger.oro browser refused
    gen: examples/num/ledger.oro: in os.Args: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
-== examples/num/ledger.oro java emitted 9cf277938fdff9222ab1ed7e5dec75e7dee5a71606a1bd6eec9a52ca4458cfb9
-   note: gen-main: 268 of 268 integer operations bounded; 7 of 7 loop(s) proven terminating
-== examples/num/ledger.oro windows emitted 652acda28b5bc3fea9c4b9ab8467031964148b5884497b96f38673784187b363
+== examples/num/ledger.oro java emitted f88b4c23fd38a23be8079a63a8fce2263f3a770e1ad1016fea4356e3660604e0
+   note: gen-main: 160 of 160 integer operations bounded; 7 of 7 loop(s) proven terminating
+== examples/num/ledger.oro windows emitted 245bac5fed445635c1b2febf38f62cc7465ccbda48482a7122b2d7b1d3abed29
    note: os/host.argv is inlined: os/host.argv: 14 of 34 integer operation(s) cannot be proven to stay inside the word of target windows, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
    note: num.decimal is inlined: num.decimal: num.digits's parameter n, declared in 0..2^63-1, requires a / p <= 9223372036854775807 at a call, which does not follow
-   note: gen-main: 250 of 250 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: gen-main: 142 of 142 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: 8 definition(s) kept as functions, 2 inlined by their contracts
    note: os/host.readinto (kept): 3 of 3 integer operations bounded; 0 of 1 loop(s) proven terminating
    note: os/host.put (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
@@ -1325,8 +1325,8 @@
    note: num.digits (kept): 3 of 3 integer operations bounded; 2 of 2 loop(s) proven terminating
    note: os/host.Args (kept): 39 of 39 integer operations bounded; 5 of 5 loop(s) proven terminating
    note: win/print.print-str (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
-== examples/num/ledger.oro node emitted d80274a621556969798bba69358e20bc062df79d67ca2ea06055e4a4b9bea08a
-   note: gen-main: 268 of 268 integer operations bounded; 7 of 7 loop(s) proven terminating
+== examples/num/ledger.oro node emitted 7aa3ee7b23a67a8885d9f00d5028a233741de6e52794783248dd57d529a902c7
+   note: gen-main: 160 of 160 integer operations bounded; 7 of 7 loop(s) proven terminating
 == examples/num/ybc7289.oro go emitted e0678a38fbfc7a325f2be7f9e6f3b8994b7a4d6cfc86bc2b542ac095246db3fa
    note: gen-main: 84 of 84 integer operations bounded; 17 of 17 loop(s) proven terminating
 == examples/num/ybc7289.oro browser emitted b8cabc32bbef168551712010218824a626437757ac93c89eb7783433fc432efc
@@ -1508,13 +1508,13 @@
    note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: win/print.print-str (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: win/print.print-int (kept): 9 of 9 integer operations bounded; 5 of 5 loop(s) proven terminating
-== examples/table/pascal.oro go emitted ddb82dd5722cad0ec9998c858e2327cea8c9f0a69905e597b42e48aee4196ded
+== examples/table/pascal.oro go emitted dd6f751c43ff0cf7f2ac9b02eb0738eaabe7c7d5b4b8959607444a7689bf6b27
    note: gen-main: 4 operation(s) in arbitrary precision
    note: gen-main: 10 of 10 integer operations bounded; 7 of 7 loop(s) proven terminating
-== examples/table/pascal.oro browser emitted c0fc820fd93a07d2442bef61ade49dd625c17601ff71585c5dc5108d24e90f97
+== examples/table/pascal.oro browser emitted a10b2628872c7f00d94175a89834feb7aeaf3fbc2f68bbe786c638c6ed91cbb9
    note: gen-main: 4 operation(s) in arbitrary precision
    note: gen-main: 10 of 10 integer operations bounded; 7 of 7 loop(s) proven terminating
-== examples/table/pascal.oro java emitted 8f4fb9e1dc4a11e677858344bab7bd03e1f961ab47671d0c1b8214d2ebb5802e
+== examples/table/pascal.oro java emitted 028bebb4f03aa857bb302f05586bba15f055e7b26325c584410a61a605512a58
    note: gen-main: 4 operation(s) in arbitrary precision
    note: gen-main: 10 of 10 integer operations bounded; 7 of 7 loop(s) proven terminating
 == examples/table/pascal.oro windows refused
@@ -1624,6 +1624,16 @@
    gen: examples/trp/find.oro: in find_next: `windows/richedit`.ExGetSel is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
 == examples/trp/find.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
+== examples/trp/title.oro go refused
+   gen: examples/trp/title.oro: in apply_title: `windows/winuser`.SetWindowTextA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
+== examples/trp/title.oro browser refused
+   gen: examples/trp/title.oro: in apply_title: `windows/winuser`.SetWindowTextA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
+== examples/trp/title.oro java refused
+   gen: examples/trp/title.oro: in apply_title: `windows/winuser`.SetWindowTextA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
+== examples/trp/title.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == examples/u128/factorials.oro go emitted 629dc6aed562f52e82c3919493f9fa9030756e015f69f7fe0782273ac72f45e8
    note: gen-main: 21 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 5 of 5 integer operations bounded; 2 of 3 loop(s) proven terminating
@@ -1942,6 +1952,10 @@
 == gauntlet/differential/cases/fnv64.oro windows emitted 8cc30a21b15e74c81965d1a44c20720bf26acd80f8fa1f96c70bb150721c3c03
    note: gen-run: 7 operation(s) or conversion(s) in the unsigned word
    note: gen-run: 5 of 5 integer operations bounded; 1 of 1 loop(s) proven terminating
+== gauntlet/differential/cases/joins.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
+== gauntlet/differential/cases/joins.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
+== gauntlet/differential/cases/joins.oro java emitted 9261e00d99312aa752f1d82d37d5feb49c543d82d5b50070bb37cd2330a966a1
+== gauntlet/differential/cases/joins.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == gauntlet/differential/cases/json-tokenize.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == gauntlet/differential/cases/json-tokenize.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/json-tokenize.oro java emitted c1da358348d4706072b906ded86469c965cd23b8b3aff4461fd9d979468f77f6
@@ -2009,6 +2023,10 @@
 == gauntlet/differential/cases/loop-counter.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/loop-counter.oro java emitted 6cf51be0872d52b4c869bf5b9ce5919e3a7941eb811c6b5d5707577a3fbfbdb3
 == gauntlet/differential/cases/loop-counter.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
+== gauntlet/differential/cases/loopcarry.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
+== gauntlet/differential/cases/loopcarry.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
+== gauntlet/differential/cases/loopcarry.oro java emitted 4447386a4d885f149b11646b1a96b173a63a25f25dded8bceeef1a6be79aead3
+== gauntlet/differential/cases/loopcarry.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == gauntlet/differential/cases/map-built.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == gauntlet/differential/cases/map-built.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/map-built.oro java emitted cf03a3c189c3ac43954e2fdffdb19521207e58ca9a61c984301227e6337f4994

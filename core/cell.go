@@ -783,30 +783,43 @@ func (c *cellTr) stLoop(t *Term, inLoop bool, carried []string) (*Term, error) {
 		if err != nil {
 			return nil, err
 		}
-		// A STATEMENT IF THAT WRITES ONE STATE BINDER is a φ on its value:
-		// x := if c then π_x(S⟦a⟧) else π_x(S⟦b⟧). Each branch runs once, in its
+		// A STATEMENT IF THAT WRITES STATE BINDERS is a φ on their values (phi.go):
+		// (x̄) := if c then π(S⟦a⟧) else π(S⟦b⟧). Each branch runs once, in its
 		// own component, so no effect is duplicated, and the rest of the block
 		// stays after the join instead of being copied into both branches, as
 		// the reducer's case-of-case would copy a continuation eliminating a
 		// tuple. SSA's φ (Appel 1998); today's programs write it as a value,
 		// `(again (if c (nl out) out) …)` (storeorder-2026-10-15).
-		if x, ok := c.phi(args[1], args[2], inLoop); ok {
+		if xs := c.phis(args[1], args[2]); len(xs) >= 1 {
 			proj := func(tt *Term) *Term {
 				r := c.fresh()
-				return App(tt, Fn(append([]string{r}, c.xs...), Name(x)))
-			}
-			s := c.fresh()
-			if c.places[c.userOf(x)] {
-				s = c.freshVersion()
+				var sel []*Term
+				for _, x := range xs {
+					sel = append(sel, Name(x))
+				}
+				if len(sel) == 1 {
+					return App(tt, Fn(append([]string{r}, c.xs...), sel[0]))
+				}
+				return App(tt, Fn(append([]string{r}, c.xs...), tupleTerm(sel)))
 			}
 			after := c.state()
-			for i, n := range c.xs {
-				if n == x {
-					after[i] = Name(s)
+			ss := make([]string, len(xs))
+			for j, x := range xs {
+				ss[j] = x // the program's name, where β keeps the join
+				if len(xs) == 1 {
+					ss[j] = c.fresh()
+					if c.places[c.userOf(x)] {
+						ss[j] = c.freshVersion()
+					}
+				}
+				for i, n := range c.xs {
+					if n == x {
+						after[i] = Name(ss[j])
+					}
 				}
 			}
 			join := func(cond *Term) *Term {
-				return App(Fn([]string{s}, tupOf(Unit(), after)), App(Name("if"), cond, proj(ta), proj(tb)))
+				return App(App(Name(PhiName), App(Name("if"), cond, proj(ta), proj(tb))), Fn(ss, tupOf(Unit(), after)))
 			}
 			if !c.mentions(args[0], inLoop) {
 				return join(args[0]), nil

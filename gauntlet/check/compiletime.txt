@@ -489,6 +489,10 @@ examples/trp/find.oro go 156
 examples/trp/find.oro browser 46
 examples/trp/find.oro java 31
 examples/trp/find.oro windows 125
+examples/trp/title.oro go 140
+examples/trp/title.oro browser 46
+examples/trp/title.oro java 31
+examples/trp/title.oro windows 265
 examples/u128/factorials.oro go 640
 examples/u128/factorials.oro browser 78
 examples/u128/factorials.oro java 46
@@ -645,6 +649,10 @@ gauntlet/differential/cases/fnv64.oro go 125
 gauntlet/differential/cases/fnv64.oro browser 156
 gauntlet/differential/cases/fnv64.oro java 62
 gauntlet/differential/cases/fnv64.oro windows 109
+gauntlet/differential/cases/joins.oro go 281
+gauntlet/differential/cases/joins.oro browser 156
+gauntlet/differential/cases/joins.oro java 93
+gauntlet/differential/cases/joins.oro windows 140
 gauntlet/differential/cases/json-tokenize.oro go 125
 gauntlet/differential/cases/json-tokenize.oro browser 109
 gauntlet/differential/cases/json-tokenize.oro java 62
@@ -689,6 +697,10 @@ gauntlet/differential/cases/loop-counter.oro go 78
 gauntlet/differential/cases/loop-counter.oro browser 109
 gauntlet/differential/cases/loop-counter.oro java 31
 gauntlet/differential/cases/loop-counter.oro windows 78
+gauntlet/differential/cases/loopcarry.oro go 359
+gauntlet/differential/cases/loopcarry.oro browser 140
+gauntlet/differential/cases/loopcarry.oro java 125
+gauntlet/differential/cases/loopcarry.oro windows 156
 gauntlet/differential/cases/map-built.oro go 109
 gauntlet/differential/cases/map-built.oro browser 125
 gauntlet/differential/cases/map-built.oro java 46

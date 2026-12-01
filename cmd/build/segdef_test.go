@@ -99,9 +99,9 @@ func TestASegmentIsLentToADefinition(t *testing.T) {
 	if err == nil || strings.Contains(err.Error(), "f takes a table in") {
 		t.Errorf("with the premises unowed the read past h should compile and fail: %v", err)
 	}
-	emit.PlantMarkEndsChain = true
+	emit.PlantMarkEndsChain, core.PlantExitsRecordWhole = true, true // with the loop's values all handed back
 	_, err = runOnMayFail(t, lentSegments, "go")
-	emit.PlantMarkEndsChain = false
+	emit.PlantMarkEndsChain, core.PlantExitsRecordWhole = false, false
 	if err == nil || !strings.Contains(err.Error(), "takes apart a `build` or a `loop`") {
 		t.Errorf("a mark read as a loop's exit should refuse the pattern over it: %v", err)
 	}

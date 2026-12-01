@@ -25,6 +25,7 @@ import (
 // compiles `(f64.add "hello" 1.0)` into a program that prints `hello1`.
 
 type checker struct {
+	tails []*productTails // the producers being walked (componentTypes); nil for a walk that is none of their tails
 	tgt   *Target
 	types map[string]string // name -> the type demanded of it
 	// widened is set when an `again` passed a value larger than its loop
@@ -182,6 +183,10 @@ func (c *checker) walk(t *core.Term, want string) (string, error) {
 				return core.UnitType, c.agree("the unit ()", core.UnitType, want)
 			}
 		}
+		// a tail of the producer componentTypes walks
+		if n := len(c.tails); n > 0 && c.tails[n-1] != nil && len(t.Params) == 1 && core.IsTupleBinder(t.Params[0]) {
+			return "", c.tailTypes(t, c.tails[n-1])
+		}
 		// Walk the body. The top-level term of every residual is an
 		// abstraction, so skipping these checked nothing at all — which is
 		// what the first run of this checker did.
@@ -220,6 +225,11 @@ func (c *checker) walk(t *core.Term, want string) (string, error) {
 		// producer itself would check nothing past its tails, whose operator `#k`
 		// is no primitive.
 		if prod, k, ok := tupleElim(c.tgt, t); ok {
+			if got, ok := c.componentTypes(prod, len(k.Params)); ok {
+				body, raw, _ := openFresh(k, map[string]bool{}, func(s string) string { return s })
+				defer c.bind(raw, got)()
+				return c.walk(body, want)
+			}
 			tys := make([]string, len(k.Params))
 			for j, pj := range projections(c.tgt, prod, len(k.Params)) {
 				ty, err := c.walk(pj, "")
@@ -971,7 +981,10 @@ func (c *checker) loopBody(t *core.Term, params, tys []string, want string) (str
 	// the clause chain goes on in the body, so its `again`s are checked as the
 	// enclosing loop's.
 	if k, ok := joinLet(c.tgt, t); ok {
-		if _, err := c.walk(t.Kids[0], ""); err != nil {
+		c.tails = append(c.tails, nil)
+		_, err := c.walk(t.Kids[0], "")
+		c.tails = c.tails[:len(c.tails)-1]
+		if err != nil {
 			return "", err
 		}
 		body, raw, _ := openFresh(k, map[string]bool{}, func(s string) string { return s })
@@ -1133,6 +1146,9 @@ func atCall(claim *core.Term, err error) error {
 	def := claim.Args()[2].Str
 	if d, ok := DeclaredName(def); ok {
 		def = d
+	}
+	if strings.HasPrefix(def, core.BinderClaim) {
+		return &ClaimAtError{Err: fmt.Errorf("in %s: %w", def, err)}
 	}
 	return &ClaimAtError{Err: fmt.Errorf("in argument %s of %s: %w", claim.Args()[3].Str, showDef(def), err)}
 }
@@ -1669,3 +1685,81 @@ func (c *checker) elemWithin(a, b string) bool {
 // several results against the callback type, as before the claim was checked
 // there.
 var PlantMultiCallbackUnchecked bool
+
+// THE TYPES OF A PRODUCT'S COMPONENTS IN ONE WALK of the producer, each tail's components joined with the tails' before it. A
+// projection walked for each component walks the producer m times, and n patterns one in another mⁿ times. It answers where the
+// tails agree at once; where one does not, the projections say what is wrong.
+type productTails struct {
+	tys  []string
+	seen int
+	ok   bool
+	// how many scopes the walk is inside of, whose value is frozen at its exit: a component there is a table, no buffer
+	scopes int
+}
+
+// PlantTailNotFrozen leaves a component a scope hands back the live buffer it was inside (TestALoopsTailsAgree).
+var PlantTailNotFrozen bool
+
+// scopeTails is said where a scope's body is walked, and what it answers where it ends.
+func (c *checker) scopeTails() func() {
+	n := len(c.tails)
+	if n == 0 || c.tails[n-1] == nil || PlantTailNotFrozen {
+		return func() {}
+	}
+	p := c.tails[n-1]
+	p.scopes++
+	return func() { p.scopes-- }
+}
+
+// PlantTailTypesFirst takes the first tail's types for every tail's: a loop that answers a string in one exit and an integer in
+// another is accepted (TestALoopsTailsAgree).
+var PlantTailTypesFirst bool
+
+func (c *checker) componentTypes(prod *core.Term, m int) ([]string, bool) {
+	p := &productTails{tys: make([]string, m), ok: true}
+	c.tails = append(c.tails, p)
+	_, err := c.walk(prod, "")
+	c.tails = c.tails[:len(c.tails)-1]
+	if err != nil || !p.ok || p.seen == 0 {
+		return nil, false
+	}
+	for j, ty := range p.tys {
+		if ty != "" {
+			continue
+		}
+		if pj, ok := projectTail(c.tgt, prod, j, m); ok && unselected(c.tgt, pj, false) {
+			p.tys[j] = bottom
+		}
+	}
+	return p.tys, true
+}
+
+// tailTypes joins a tail's components' types into p's.
+func (c *checker) tailTypes(t *core.Term, p *productTails) error {
+	if n, ok := tupleArity(t); !ok || n != len(p.tys) {
+		p.ok = false
+		return nil
+	}
+	p.seen++
+	c.tails = append(c.tails, nil) // a component's own tails are not the producer's
+	defer func() { c.tails = c.tails[:len(c.tails)-1] }()
+	for j, x := range t.OpenWith([]*core.Term{core.Name(core.TupleBinder)}).Kids[1:] {
+		ty, err := c.walk(x, "")
+		if err != nil {
+			return err
+		}
+		if p.scopes > 0 {
+			ty = frozen(ty)
+		}
+		if PlantTailTypesFirst && p.seen > 1 {
+			continue
+		}
+		switch {
+		case p.tys[j] == "":
+			p.tys[j] = ty
+		case ty != "" && ty != p.tys[j]:
+			p.ok = false
+		}
+	}
+	return nil
+}

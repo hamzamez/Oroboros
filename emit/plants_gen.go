@@ -4,7 +4,7 @@ package emit
 
 import "oroboros/core"
 
-// 205 planted faults, registered so that a memo can key on the active ones.
+// 216 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("emit", map[string]any{
 		"PlantASCIINotInV":                 &PlantASCIINotInV,
@@ -72,6 +72,7 @@ func init() {
 		"PlantInPlaceEnsureOld":            &PlantInPlaceEnsureOld,
 		"PlantInPlaceNoLength":             &PlantInPlaceNoLength,
 		"PlantIndexSetShort":               &PlantIndexSetShort,
+		"PlantInitsInOrder":                &PlantInitsInOrder,
 		"PlantInlineAsPointer":             &PlantInlineAsPointer,
 		"PlantInsertUnbounded":             &PlantInsertUnbounded,
 		"PlantInvariantHidesLoop":          &PlantInvariantHidesLoop,
@@ -79,6 +80,7 @@ func init() {
 		"PlantInvariantUnchecked":          &PlantInvariantUnchecked,
 		"PlantJoinLetUnread":               &PlantJoinLetUnread,
 		"PlantJoinTailUnread":              &PlantJoinTailUnread,
+		"PlantJoinsValueUnread":            &PlantJoinsValueUnread,
 		"PlantKaratsubaFault":              &PlantKaratsubaFault,
 		"PlantKeptStructUninit":            &PlantKeptStructUninit,
 		"PlantKeysMove":                    &PlantKeysMove,
@@ -91,6 +93,8 @@ func init() {
 		"PlantLoopBodyFirst":               &PlantLoopBodyFirst,
 		"PlantLoopsTupleFrozen":            &PlantLoopsTupleFrozen,
 		"PlantManifestSetOpaque":           &PlantManifestSetOpaque,
+		"PlantMapJoinOneArm":               &PlantMapJoinOneArm,
+		"PlantMapJoinUnsized":              &PlantMapJoinUnsized,
 		"PlantMapNotEmpty":                 &PlantMapNotEmpty,
 		"PlantMapProductsUnflattened":      &PlantMapProductsUnflattened,
 		"PlantMapReadNoContinuation":       &PlantMapReadNoContinuation,
@@ -133,7 +137,9 @@ func init() {
 		"PlantOneSort":                     &PlantOneSort,
 		"PlantOutEnsureUnread":             &PlantOutEnsureUnread,
 		"PlantOverIgnored":                 &PlantOverIgnored,
+		"PlantParamSetNoPremise":           &PlantParamSetNoPremise,
 		"PlantPastWordAccepted":            &PlantPastWordAccepted,
+		"PlantPatternNoBuffer":             &PlantPatternNoBuffer,
 		"PlantPeeledLetKept":               &PlantPeeledLetKept,
 		"PlantPeeledNameOfTheBody":         &PlantPeeledNameOfTheBody,
 		"PlantPostUnchecked":               &PlantPostUnchecked,
@@ -176,6 +182,7 @@ func init() {
 		"PlantSquareOpaque":                &PlantSquareOpaque,
 		"PlantStatementFirst":              &PlantStatementFirst,
 		"PlantStoreLetUnread":              &PlantStoreLetUnread,
+		"PlantStoreNoWitness":              &PlantStoreNoWitness,
 		"PlantStoreReadOpaque":             &PlantStoreReadOpaque,
 		"PlantStoreUnchecked":              &PlantStoreUnchecked,
 		"PlantStringIsTable":               &PlantStringIsTable,
@@ -188,6 +195,10 @@ func init() {
 		"PlantTableSetNarrowed":            &PlantTableSetNarrowed,
 		"PlantTableSetUnassumed":           &PlantTableSetUnassumed,
 		"PlantTablesUnwritten":             &PlantTablesUnwritten,
+		"PlantTailNotFrozen":               &PlantTailNotFrozen,
+		"PlantTailTypesFirst":              &PlantTailTypesFirst,
+		"PlantTermsLengthOpaque":           &PlantTermsLengthOpaque,
+		"PlantTermsTableUnmeasured":        &PlantTermsTableUnmeasured,
 		"PlantTreeNoAddBack":               &PlantTreeNoAddBack,
 		"PlantTupleNoLength":               &PlantTupleNoLength,
 		"PlantUTF8Fault":                   &PlantUTF8Fault,

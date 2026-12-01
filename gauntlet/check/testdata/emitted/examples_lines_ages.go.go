@@ -41,71 +41,71 @@ func GenMain() int {
 				if v35 {
 					v38 := (v32 <= 150)
 					if v38 {
-						v41 := (v9 < 16777216)
-						if v41 {
-							v44 := (v9 + 1)
-							v45 := (v10 + v32)
-							v46 := (v32 > v12)
-							if v46 {
-								v9, v10, v11, v12 = v44, v45, v31, v32
+						v43 := (v9 < 16777216)
+						if v43 {
+							v46 := (v9 + 1)
+							v47 := (v10 + v32)
+							v48 := (v32 > v12)
+							if v48 {
+								v9, v10, v11, v12 = v46, v47, v31, v32
 								continue
 							}
-							v9, v10 = v44, v45
+							v9, v10 = v46, v47
 							continue
 						}
-						v57 := (v13 < 16777216)
-						var v58 int
-						if v57 {
-							v61 := (v13 + 1)
-							v58 = v61
+						v55 := (v13 < 16777216)
+						var v56 int
+						if v55 {
+							v59 := (v13 + 1)
+							v56 = v59
 						} else {
-							v58 = v13
+							v56 = v13
 						}
-						v13 = v58
+						v13 = v56
 						continue
 					}
-					v67 := (v13 < 16777216)
-					var v68 int
-					if v67 {
-						v71 := (v13 + 1)
-						v68 = v71
+					v63 := (v13 < 16777216)
+					var v64 int
+					if v63 {
+						v67 := (v13 + 1)
+						v64 = v67
 					} else {
-						v68 = v13
+						v64 = v13
 					}
-					v13 = v68
+					v13 = v64
 					continue
 				}
-				v77 := (v13 < 16777216)
-				var v78 int
-				if v77 {
-					v81 := (v13 + 1)
-					v78 = v81
+				v73 := (v13 < 16777216)
+				var v74 int
+				if v73 {
+					v77 := (v13 + 1)
+					v74 = v77
 				} else {
-					v78 = v13
+					v74 = v13
 				}
-				v13 = v78
+				v13 = v74
 				continue
 			}
-			v86 := (v13 < 16777216)
-			var v87 int
-			if v86 {
-				v90 := (v13 + 1)
-				v87 = v90
+			v82 := (v13 < 16777216)
+			var v83 int
+			if v82 {
+				v86 := (v13 + 1)
+				v83 = v86
 			} else {
-				v87 = v13
+				v83 = v13
 			}
-			v13 = v87
+			v13 = v83
 			continue
 		}
-		v94 := (v1.Err())
-		v95 := (v94 == nil)
-		if v95 {
-			v97 := (v9 == 0)
-			if v97 {
+		v90 := (v1.Err())
+		v91 := (v90 == nil)
+		if v91 {
+			v93 := (v9 == 0)
+			if v93 {
 				fmt.Println("no people")
 			} else {
-				v106 := (v10 / v9)
-				fmt.Printf("%d people, mean age %d, oldest %s (%d)\n", v9, v106, v11, v12)
+				v102 := (v10 / v9)
+				fmt.Printf("%d people, mean age %d, oldest %s (%d)\n", v9, v102, v11, v12)
 			}
 			fmt.Printf("%d lines skipped\n", v13)
 			v8 = 0

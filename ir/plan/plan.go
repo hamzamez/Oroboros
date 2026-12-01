@@ -633,10 +633,16 @@ func (p *Plan) decidePost(s *ir.Stmt, out *Loop) {
 	for j, q := range body.Params {
 		var step *core.Term
 		ok := len(conts) > 0
+		// the continues that pass the value, which is each of its reads: one
+		// step before a join is one value at every arm's jump (ir/sink.go)
+		passed := map[ir.V]int{}
+		for _, c := range conts {
+			passed[p.Res(c[j])]++
+		}
 		for _, c := range conts {
 			d := defs[c[j]]
 			if d == nil || d.Op != ir.OAdd || d.Mode == ir.MTrap || p.Res(d.Args[0]) != p.Res(q) ||
-				p.Const[d.Args[1]] == nil || p.Uses[p.Res(c[j])] != 1 {
+				p.Const[d.Args[1]] == nil || p.Uses[p.Res(c[j])] != passed[p.Res(c[j])] {
 				ok = false
 				break
 			}

@@ -368,6 +368,13 @@ func (tr *formulaTr) term(t *core.Term) (presburger.Lin, bool) {
 			return presburger.Var(m), true
 		}
 	}
+	// THE LENGTH OF A TERM IS ITS LENGTH: a store's is its table's, a loop's what it carries (valueLength), where the term itself
+	// is an atom nothing is known of
+	if op.Kind == core.KName && isLenOp(op.Name) && len(args) == 1 && args[0].Kind == core.KApp && !tr.mentionsBound(t) && !PlantTermsLengthOpaque {
+		if l, ok := tr.r.valueLength(args[0], newLenEnv(), 0); ok {
+			return toLin(l), true
+		}
+	}
 	// ANY OTHER TERM is the variable the facts name it by, or its printed form
 	if l, ok := asLinearIn(tr.r.pure, t); ok && !tr.mentionsBound(t) {
 		return toLin(l), true
@@ -472,3 +479,6 @@ func (r *refiner) pureTerm(t *core.Term) bool {
 	}
 	return true
 }
+
+// PlantTermsLengthOpaque reads the length of a table that is a term as an atom (TestTinyRetroPadsTitle).
+var PlantTermsLengthOpaque bool

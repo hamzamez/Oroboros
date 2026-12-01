@@ -156,12 +156,10 @@ func (c *linChecker) scan(t *core.Term, env, taken map[string]bool) error {
 				return err
 			}
 			k := t.Kids[1]
-			ps := projections(c.tgt, prod, len(k.Params))
+			bufs := c.patternBufs(t, env, taken)
 			body, raw, _ := openFresh(k, taken, sameName)
-			bufs := make([]bool, len(raw))
 			for i, name := range raw {
-				if i < len(ps) && c.isBuf(ps[i], env, taken) {
-					bufs[i] = true
+				if bufs[i] {
 					if err := c.walk(body, name, &linState{origin: "a loop that hands it back"}); err != nil {
 						return err
 					}
@@ -364,6 +362,14 @@ func (c *linChecker) isBuf(t *core.Term, env, taken map[string]bool) bool {
 	if t.Kind == core.KName {
 		return env[t.Name]
 	}
+	// A TUPLE PATTERN'S VALUE IS ITS BODY'S, the names its components: a join's arm that runs a loop first and then hands the
+	// buffer on is the buffer (seed 192 of the random programs)
+	if t.Kind == core.KApp && len(t.Kids) == 2 && t.Kids[1].Kind == core.KFn && len(t.Kids[1].Params) > 1 && !PlantPatternNoBuffer {
+		bufs := c.patternBufs(t, env, taken)
+		body, raw, _ := openFresh(t.Kids[1], taken, sameName)
+		defer bindBufs(env, raw, bufs)()
+		return c.isBuf(body, env, taken)
+	}
 	if t.Kind != core.KApp || len(t.Kids) == 0 || t.Kids[0].Kind != core.KName {
 		return false
 	}
@@ -550,11 +556,10 @@ func (c *linChecker) walk(t *core.Term, name string, st *linState) error {
 	// the tokeniser's shape — is handed on at the JUMP, after the read beside it,
 	// not before. A store among the arguments is still evaluated where it stands,
 	// so `(again (set stk sp x) … (stk sp))` is still a read after a move.
-	if t.Kind == core.KApp && len(t.Kids) > 0 && t.Kids[0].Kind == core.KName &&
-		t.Kids[0].Name == "again" {
+	simultaneous := func(as []*core.Term) error {
 		passes := 0
-		for _, a := range t.Kids[1:] {
-			if a.Kind == core.KName && a.Name == name {
+		for _, a := range as {
+			if a.Kind == core.KName && a.Name == name && !PlantInitsInOrder {
 				passes++
 				continue
 			}
@@ -570,15 +575,17 @@ func (c *linChecker) walk(t *core.Term, name string, st *linState) error {
 		}
 		return nil
 	}
+	if t.Kind == core.KApp && len(t.Kids) > 0 && t.Kids[0].Kind == core.KName &&
+		t.Kids[0].Name == "again" {
+		return simultaneous(t.Kids[1:])
+	}
 
 	// A LOOP'S INITIAL VALUES ARE EVALUATED BEFORE ITS BODY, so a buffer handed on as one
 	// is gone in the body, where a read of it would see what the loop stores through the
-	// name it has there
+	// name it has there; and they are simultaneous, as `again`'s arguments are
 	if c.isKind(t, "iterate") && len(t.Kids) >= 3 && t.Kids[1].Kind == core.KFn && !PlantLoopBodyFirst {
-		for _, z := range t.Kids[2:] {
-			if err := c.walk(z, name, st); err != nil {
-				return err
-			}
+		if err := simultaneous(t.Kids[2:]); err != nil {
+			return err
 		}
 		return c.walk(t.Kids[1], name, st)
 	}
@@ -661,3 +668,76 @@ func sameName(s string) string { return s }
 // PlantRedexBodyFirst walks a redex's body before its arguments, as before: a tuple read and
 // then stored over is refused as read after it was handed on (TestAReadNamedBeforeAStore).
 var PlantRedexBodyFirst bool
+
+// PlantPatternNoBuffer reads no tuple pattern's value as a buffer: a join whose arms each run a loop before they hand a buffer on is
+// refused as a frozen table's store (TestALoopCarriesAnOption).
+var PlantPatternNoBuffer bool
+
+// patternBufs is which names of a tuple pattern (P (fn (x̄) b)) are buffers: a host call's declared results, or the components of the
+// product P gives.
+func (c *linChecker) patternBufs(t *core.Term, env, taken map[string]bool) []bool {
+	k := t.Kids[1]
+	if p, _, _, host := multiPrimCall(c.tgt, t); host {
+		bufs := make([]bool, len(k.Params))
+		for i := range bufs {
+			bufs[i] = i < len(p.Results) && core.IsBuffer(p.Results[i])
+		}
+		return bufs
+	}
+	prod := t.Kids[0]
+	for core.IsRequireWhere(prod) {
+		prod = prod.Kids[3]
+	}
+	if isProducer(c.tgt, prod) && !isScopeTerm(c.tgt, prod) {
+		return c.tailBufs(prod, len(k.Params), env, taken)
+	}
+	return make([]bool, len(k.Params))
+}
+
+// tailBufs is which of the m components of t's tails are buffers, in one walk: a projection for each, walked apart, is mⁿ walks of n
+// patterns one in another.
+func (c *linChecker) tailBufs(t *core.Term, m int, env, taken map[string]bool) []bool {
+	out := make([]bool, m)
+	under := func(k *core.Term, bufs []bool) []bool {
+		body, raw, _ := openFresh(k, taken, sameName)
+		defer bindBufs(env, raw, bufs)()
+		return c.tailBufs(body, m, env, taken)
+	}
+	if n, ok := tupleArity(t); ok {
+		if n == m {
+			for i, x := range t.OpenWith([]*core.Term{core.Name("#k")}).Kids[1:] {
+				out[i] = c.isBuf(x, env, taken)
+			}
+		}
+		return out
+	}
+	if t.Kind != core.KApp || len(t.Kids) == 0 {
+		return out
+	}
+	if core.IsRequireWhere(t) {
+		return c.tailBufs(t.Kids[3], m, env, taken)
+	}
+	if len(t.Kids) == 2 && t.Kids[1].Kind == core.KFn && len(t.Kids[1].Params) > 1 && !PlantPatternNoBuffer {
+		return under(t.Kids[1], c.patternBufs(t, env, taken))
+	}
+	switch {
+	case c.isKind(t, "cond") && len(t.Kids) == 4:
+		a, b := c.tailBufs(t.Kids[2], m, env, taken), c.tailBufs(t.Kids[3], m, env, taken)
+		for i := range out {
+			out[i] = a[i] || b[i]
+		}
+	case c.isKind(t, "let") && len(t.Kids) == 3 && t.Kids[2].Kind == core.KFn && len(t.Kids[2].Params) == 1:
+		return under(t.Kids[2], []bool{c.isBuf(t.Kids[1], env, taken)})
+	case c.isKind(t, "iterate") && len(t.Kids) >= 3 && t.Kids[1].Kind == core.KFn && len(t.Kids[1].Params) == len(t.Kids)-2:
+		bufs := make([]bool, len(t.Kids)-2)
+		for i, z := range t.Kids[2:] {
+			bufs[i] = c.isBuf(z, env, taken)
+		}
+		return under(t.Kids[1], bufs) // an `again` gives no component
+	}
+	return out
+}
+
+// PlantInitsInOrder reads a loop's initial values, and an `again`'s arguments, one after another: a buffer handed on is gone for the
+// read beside it (TestALoopCarriesAnOption).
+var PlantInitsInOrder bool

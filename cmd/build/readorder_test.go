@@ -129,9 +129,9 @@ func TestANestedLoopKeepsItsBuffersLength(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	emit.PlantTupleNoLength = true
+	emit.PlantTupleNoLength, core.PlantExitsRecordWhole = true, true // with the loop's values all handed back
 	_, err := runOn(t, pascal, "go")
-	emit.PlantTupleNoLength = false
+	emit.PlantTupleNoLength, core.PlantExitsRecordWhole = false, false
 	if err == nil {
 		t.Error("with no length for the tuple's components the store should be refused")
 	}

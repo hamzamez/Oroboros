@@ -3,6 +3,7 @@ package core
 import (
 	"fmt"
 	"math/big"
+	"strings"
 )
 
 // D, DESUGARING — docs/spec/abstract.md §6.
@@ -214,6 +215,9 @@ func (d *desugarer) build(a Tail) *Term {
 		// the IR may read. Trusted, `x ∈ 0..5 = 10` compiled (ownbuf-2026-10-21).
 		if _, _, isRange := IntRangeBig(ty); isRange && a.Name != "" {
 			e = &Term{Kind: KApp, Kids: []*Term{Name(RequireName), Str(ClaimDef), Str(a.Name), Str(ty), e}}
+		} else if _, _, sum := Applied(ty); (sum || IsProd(ty)) && a.Name != "" && !strings.HasPrefix(ty, CallbackPrefix) && !PlantStructuredClaimUnowed {
+			// A TUPLE'S OR A VARIANT'S SET: the claim is its components' (setclaim.go)
+			return &Term{Kind: KApp, Kids: []*Term{Name(RequireName), Str(ClaimDef), Str(a.Name), Str(ty), e}}
 		} else if ty == "" && a.Name != "" {
 			// A SET NAMING A CONSTANT, `0..size_buf`, is canonical only once
 			// reduction has unfolded it: the reducer makes the mark then (ClaimName).
@@ -221,7 +225,15 @@ func (d *desugarer) build(a Tail) *Term {
 			// bound terms, which print as indices.
 			e = &Term{Kind: KApp, Kids: []*Term{Name(ClaimName), Str(a.Name), d.term(a.Set), e, Str(showSetTerm(d.term(a.Set)))}}
 		}
-		return &Term{Kind: KApp, Kids: []*Term{Name(AscribeName), set, e}}
+		t := &Term{Kind: KApp, Kids: []*Term{Name(AscribeName), set, e}}
+		// A TABLE'S SET IS A FORMULA (ADR 0170), a binder's as a parameter's: its value is
+		// bound, and the claim on the name is the one a call owes of an argument
+		if a.Name != "" && claimsElements(ty) && !PlantBinderTableUnowed {
+			claim := App(Name(SortClaimName), Str(ty), Name(a.Name), Str("1"))
+			return App(Fn([]string{a.Name}, App(Name(RequireWhereName), Str(BinderClaim+a.Name), claim,
+				&Term{Kind: KApp, Kids: []*Term{Name(AscribeName), set, Name(a.Name)}})), e)
+		}
+		return t
 	case *Case:
 		kids := []*Term{Name("case"), d.term(a.Scrut)}
 		for _, arm := range a.Arms {

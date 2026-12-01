@@ -91,6 +91,7 @@ compiler's own procedure still decides.
 | F6 | `\|a % b\| ≤ min(\|a\|, \|b\| − 1)`, sign of the dividend | interval.go:197 `remI` | interval transfer |
 | F7 | `\|a % d\| ≤ \|d\| − 1` for a literal `d` | target.go:2471 `storedRange` | syntactic element range |
 | F8 | `\|a % k\| ≤ k − 1` for the bignum remainder by a word | interval.go:1322 `transfer` | interval transfer, by name |
+| F6m | `b ≥ 1 ⊢ 0 ≤ a mod b ≤ b − 1`, ℤ's residue (ADR 0082, 0182), a fact of lang since [setclaim-2026-11-30](../gauntlet/results/setclaim-2026-11-30.md) | `emit/lang-facts.oro` | fact |
 | F9 | `m ≥ 0 constant ⊢ 0 ≤ x & m ≤ m`; `a, b ≥ 0 ⊢ 0 ≤ a & b ≤ min(a, b)` | interval.go:3063 `andI` | interval transfer |
 | F10 | `x ≥ 0, 0 ≤ k ≤ 62 ⊢ x >> k = ⌊x / 2ᵏ⌋` | interval.go:3100 `shrI` | interval transfer |
 | F11 | `0 ≤ len a ≤ maxlen_T` | interval.go:1226; `isLenTerm` as the source of `x ≥ 0` in F1–F2 | interval, and implicit in the linear layer |

@@ -871,6 +871,13 @@ func (r *refiner) walk(t *core.Term, f *facts) error {
 					at = nil
 				}
 				g = r.letInnerAt(pj, k.Params[j], g, at)
+				// a join's component is a conditional of its arms' values, for the logic
+				if d, ok := r.armsValue(pj, 0); ok && isApp(d, "if", 3) && !PlantJoinsValueUnread {
+					if r.letDefs == nil {
+						r.letDefs = map[string]*core.Term{}
+					}
+					r.letDefs[k.Params[j]] = d
+				}
 			}
 			for _, n := range k.Params {
 				r.markName(n)
@@ -1319,6 +1326,10 @@ func (r *refiner) let(args []*core.Term, f *facts) error {
 		assume(inner, val.Kids[2])
 		val = val.Kids[3]
 	}
+	// AND A FACT OF THE NAME IT IS BOUND TO INSIDE is one of this name: x = (let y = v in y under φ) is v under φ[x/y]
+	for _, c := range r.identityFacts(val, k.Params[0]) {
+		assume(inner, c)
+	}
 	// A MARK IS THE IDENTITY ON ITS VALUE: a loop under its stated invariant, or
 	// under a call's obligation, is the loop, and the walk above decided the mark and
 	// left the loop's facts, under what the mark's body was walked with (requireMark).
@@ -1375,6 +1386,7 @@ func (r *refiner) let(args []*core.Term, f *facts) error {
 		r.ruleDefs[k.Params[0]] = val
 	}
 	r.assumeLength(inner, k.Params[0], val)
+	r.assumeMapSize(inner, k.Params[0], val)
 	r.assumeCellValue(inner, k.Params[0], val)
 	// A CELL A λ WRITES, whose values are naturals (cellNat): its reads are
 	// assumed so by assumeCellValue
@@ -3460,20 +3472,23 @@ var PlantMarkNoLength bool
 // fact constrains, and when two fills were in scope, one variable for both: the
 // first table's length was equated with the second's, and an index proven
 // against the longer one read past the shorter (localtab-2026-10-14).
+//
+// A length is asked for where a name is measured, so a component's is found then (lazyLen): a join hands on what it wrote, most of it
+// no table, and a projection walked for each component is mⁿ walks of n patterns one in another.
 type lenEnv struct {
-	lens map[string]*linear
+	lens map[string]*lazyLen
 	vals map[string]*core.Term
 }
 
 func newLenEnv() lenEnv {
-	return lenEnv{lens: map[string]*linear{}, vals: map[string]*core.Term{}}
+	return lenEnv{lens: map[string]*lazyLen{}, vals: map[string]*core.Term{}}
 }
 
 // with is env with x bound inside, of length e (nil if unknown) and value val
 // (nil unless a closed linear term). A binder of the same spelling below
 // shadows the one above, value and all.
 func (env lenEnv) with(x string, e *linear, val *core.Term) lenEnv {
-	out := lenEnv{lens: make(map[string]*linear, len(env.lens)+1), vals: make(map[string]*core.Term, len(env.vals)+1)}
+	out := lenEnv{lens: make(map[string]*lazyLen, len(env.lens)+1), vals: make(map[string]*core.Term, len(env.vals)+1)}
 	for k, v := range env.lens {
 		out.lens[k] = v
 	}
@@ -3482,11 +3497,26 @@ func (env lenEnv) with(x string, e *linear, val *core.Term) lenEnv {
 			out.vals[k] = v
 		}
 	}
-	out.lens[x] = e
+	out.lens[x] = &lazyLen{e: e}
 	if val != nil {
 		out.vals[x] = val
 	}
 	return out
+}
+
+// lazyLen is a length, found when it is first asked for.
+type lazyLen struct {
+	e    *linear
+	find func() *linear
+}
+
+func (l *lazyLen) get() *linear {
+	if l.find != nil {
+		f := l.find
+		l.find = nil
+		l.e = f()
+	}
+	return l.e
 }
 
 // close is t with every name bound inside replaced by its value: β on the
@@ -3636,7 +3666,8 @@ func (r *refiner) valueLength(t *core.Term, env lenEnv, depth int) (*linear, boo
 		// length here, and a loop variable threading a buffer got the buffer's
 		// only by being spelled like it.
 		if e, inside := env.lens[t.Name]; inside {
-			return e, e != nil
+			l := e.get()
+			return l, l != nil
 		}
 		if r.bound[t.Name] {
 			if _, isPrim := r.tgt.Prims[t.Name]; !isPrim {
@@ -3814,17 +3845,21 @@ func (r *refiner) yieldsNothing(t *core.Term) bool {
 // written by an inner loop had no length at the outer loop's next iteration, and Pascal's
 // triangle in place was refused.
 func (r *refiner) bindComponents(env lenEnv, prod, k *core.Term, depth int) lenEnv {
-	ps := projections(r.tgt, prod, len(k.Params))
+	out := env
 	for j, y := range k.Params {
-		var l *linear
+		out = out.with(y, nil, nil)
 		if !PlantTupleNoLength {
-			if got, have := r.valueLength(ps[j], env, depth+1); have {
-				l = got
+			out.lens[y].find = func() *linear {
+				pj, ok := projectTail(r.tgt, prod, j, len(k.Params))
+				if !ok {
+					return nil
+				}
+				l, _ := r.valueLength(pj, env, depth+1)
+				return l
 			}
 		}
-		env = env.with(y, l, nil)
 	}
-	return env
+	return out
 }
 
 // threadLengths gives each variable of a loop the length it has at EVERY
@@ -4089,12 +4124,25 @@ func (r *refiner) undeclaredNote(tab *core.Term) string {
 // precondition with either, and `lengthVar` keys on the name it finds.
 func (r *refiner) indexObligation(tab, idx *core.Term, f *facts) error {
 	f = instantiatedAt(f, idx)
+	// A TABLE THAT IS A TERM, a loop that fills it read where it stands, has the length a name bound to it would
+	named := tab
+	if tab.Kind == core.KApp && !PlantTermsTableUnmeasured {
+		if n, ok := r.valueLength(tab, newLenEnv(), 0); ok {
+			r.splitFresh++
+			named = core.Name(fmt.Sprintf("#tm%d", r.splitFresh))
+			f = f.clone()
+			r.assumeLengthEq(f, named.Name, n)
+		}
+	}
 	lo := &core.Term{Kind: core.KApp, Kids: []*core.Term{
 		core.Name("<="), &core.Term{Kind: core.KInt}, idx}}
 	hi := &core.Term{Kind: core.KApp, Kids: []*core.Term{
 		core.Name("<"), idx,
-		&core.Term{Kind: core.KApp, Kids: []*core.Term{core.Name("len"), tab}}}}
-	for _, want := range []*core.Term{lo, hi} {
+		&core.Term{Kind: core.KApp, Kids: []*core.Term{core.Name("len"), named}}}}
+	// what the refusal says names the table as the program wrote it
+	said := []*core.Term{lo, {Kind: core.KApp, Kids: []*core.Term{core.Name("<"), idx,
+		{Kind: core.KApp, Kids: []*core.Term{core.Name("len"), tab}}}}}
+	for i, want := range []*core.Term{lo, hi} {
 		goals, ok := f.oblig(want)
 		if !ok {
 			budget := splitBudget
@@ -4116,7 +4164,7 @@ func (r *refiner) indexObligation(tab, idx *core.Term, f *facts) error {
 				"  domain, so 0 <= i < len is the condition for the application to be DEFINED,\n"+
 				"  and an application not known to be defined is refused (docs/spec/tables.md §6,\n"+
 				"  refinements.md §3a). A guard that tests the index against len(%s) is a proof.%s",
-				r.indexWhat(tab, idx), core.ShowTerm(want), f.known(), core.ShowTerm(tab), r.undeclaredNote(tab))
+				r.indexWhat(tab, idx), core.ShowTerm(said[i]), f.known(), core.ShowTerm(tab), r.undeclaredNote(tab))
 		}
 		// A READ IN THE GOAL is a linear atom (refinements.md §5e), and its
 		// table's content facts reach the goal only by naming it: the split.
@@ -4138,7 +4186,7 @@ func (r *refiner) indexObligation(tab, idx *core.Term, f *facts) error {
 				"  known: %s\n"+
 				"  A table is a function with a finite domain, so 0 <= i < len is the\n"+
 				"  condition for the application to be DEFINED — not a check bolted on\n"+
-				"  (docs/spec/tables.md §6).%s", r.indexWhat(tab, idx), core.ShowTerm(want), f.known(), r.undeclaredNote(tab))
+				"  (docs/spec/tables.md §6).%s", r.indexWhat(tab, idx), core.ShowTerm(said[i]), f.known(), r.undeclaredNote(tab))
 		}
 	}
 	return nil
@@ -4600,6 +4648,10 @@ func (r *refiner) producerTail(t *core.Term, f *facts) (*facts, []*core.Term, []
 	}
 	return nil, nil, nil, false
 }
+
+// PlantTermsTableUnmeasured reads the length of a table that is a term as an atom nothing is known of: a store after a loop that fills
+// the buffer is refused (TestAStoreAfterALoopThatFills).
+var PlantTermsTableUnmeasured bool
 
 // PlantBlocksStoreUnread reads nothing of a block that ends in a store: TinyRetroPad's load is refused, its table not known to hold
 // the NUL it stores (TestABlocksStoreIsItsName).

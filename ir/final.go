@@ -658,6 +658,9 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 	// `the` is erased: its result is renamed to its operand, and the statement
 	// is dropped. Uses are rewritten through the renaming.
 	eraseThe(f)
+	if sinkJumps(f, f.Body) {
+		Canonicalize(f)
+	}
 	// A VALUE NOTHING TYPES, like a parameter, has no final type on a target
 	// that types its values. Said here, in words, before W9 says it in a rule
 	// number: a refusal names what the program lacks, and a verifier failure

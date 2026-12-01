@@ -483,6 +483,7 @@ func (r *refiner) letInnerAt(v *core.Term, x string, f, at *facts) *facts {
 		assumeBigOffset(inner, x, v)
 	}
 	r.assumeLength(inner, x, v)
+	r.assumeMapSize(inner, x, v)
 	r.assumeCellValue(inner, x, v)
 	r.joinConditional(inner, x, v, f)
 	r.summarizeLoopAt(inner, x, v, at)

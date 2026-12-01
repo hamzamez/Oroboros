@@ -10,78 +10,78 @@ export function genMain() {
 		if ((v10 > 200)) {
 			break;
 		}
-		let v17 = v9;
-		let v18 = v10;
+		let v16 = v9;
+		let v17 = v10;
 		for (;;) {
-			if ((v18 < 1)) {
+			if ((v17 < 1)) {
 				break;
 			}
-			v17[v18] = ((v17[v18] + v17[(v18 - 1)]));
-			v18 = (v18 - 1);
+			v16[v17] = ((v16[v17] + v16[(v17 - 1)]));
+			v17 = (v17 - 1);
 			continue;
 		}
-		v9 = v17;
+		v9 = v16;
 		continue;
 	}
 	v1 = v9;
 	console.log((String(v1[100])));
-	const v40 = new Array(101).fill(0n);
-	let v39;
-	v40[0] = (BigInt(1));
-	let v47 = v40;
-	let v48 = 1;
-	for (;; v48 = (v48 + 1)) {
-		if ((v48 > 100)) {
+	const v38 = new Array(101).fill(0n);
+	let v37;
+	v38[0] = (BigInt(1));
+	let v45 = v38;
+	let v46 = 1;
+	for (;; v46 = (v46 + 1)) {
+		if ((v46 > 100)) {
 			break;
 		}
-		let v55 = v47;
-		let v56 = v48;
+		let v52 = v45;
+		let v53 = v46;
 		for (;;) {
-			if ((v56 < 1)) {
+			if ((v53 < 1)) {
 				break;
 			}
-			v55[v56] = ((v55[v56] + v55[(v56 - 1)]));
-			v56 = (v56 - 1);
+			v52[v53] = ((v52[v53] + v52[(v53 - 1)]));
+			v53 = (v53 - 1);
 			continue;
 		}
-		v47 = v55;
+		v45 = v52;
 		continue;
 	}
-	v39 = v47;
-	let v76 = 0;
-	let v77 = (BigInt(0));
-	for (;; v76 = (v76 + 1)) {
-		if ((v76 >= v39.length)) {
+	v37 = v45;
+	let v72 = 0;
+	let v73 = (BigInt(0));
+	for (;; v72 = (v72 + 1)) {
+		if ((v72 >= v37.length)) {
 			break;
 		}
-		v77 = ((v77 + v39[v76]));
+		v73 = ((v73 + v37[v72]));
 		continue;
 	}
-	console.log((String(v77)));
-	const v92 = new Array(201).fill(0n);
-	let v91;
-	v92[0] = (BigInt(1));
-	let v100 = v92;
-	let v101 = 1;
-	for (;; v101 = (v101 + 1)) {
-		if ((v101 > 200)) {
+	console.log((String(v73)));
+	const v88 = new Array(201).fill(0n);
+	let v87;
+	v88[0] = (BigInt(1));
+	let v95 = v88;
+	let v96 = 1;
+	for (;; v96 = (v96 + 1)) {
+		if ((v96 > 200)) {
 			break;
 		}
-		let v109 = v100;
-		let v110 = v101;
-		for (;; v110 = (v110 + 1)) {
-			if (((v110 > 200) || (v110 < v101))) {
+		let v102 = v95;
+		let v103 = v96;
+		for (;; v103 = (v103 + 1)) {
+			if (((v103 > 200) || (v103 < v96))) {
 				break;
 			}
-			v109[v110] = ((v109[v110] + v109[(v110 - v101)]));
+			v102[v103] = ((v102[v103] + v102[(v103 - v96)]));
 			continue;
 		}
-		v100 = v109;
+		v95 = v102;
 		continue;
 	}
-	v91 = v100[200];
-	const v134 = (String(v91));
-	console.log(v134);
-	return v134;
+	v87 = v95[200];
+	const v126 = (String(v87));
+	console.log(v126);
+	return v126;
 }
 

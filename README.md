@@ -102,8 +102,8 @@ rejected and why.
 | | how | the numbers |
 |---|---|---|
 | **as fast as hand-written code** | seven benchmark programs against hand-written Go, JavaScript, Java, and C on Windows compiled by the same compiler | generated over hand-written: **1.001** on Go, **0.965** on JavaScript, **1.012** on Java, **0.978** on Windows (geometric means, 45 comparisons from 0.85× to 1.18×, each above 1.05× explained) ([gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md)) |
-| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused where a word is required | **15,219 of 15,271** integer operations in the corpus proven; the rest are meant to be refused, or are proven where the test harness builds them |
-| **loops stop** | size-change termination | **2,120 of 2,432** loops proven; the rest read input or the file system, count through numbers past the word (a halving, a bit cleared), or shrink a range from both ends (binary search), in a way the check does not see |
+| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused where a word is required | **14,770 of 14,822** integer operations in the corpus proven; the rest are meant to be refused, or are proven where the test harness builds them |
+| **loops stop** | size-change termination | **2,119 of 2,431** loops proven; the rest read input or the file system, count through numbers past the word (a halving, a bit cleared), or shrink a range from both ends (binary search), in a way the check does not see |
 | **every platform agrees** | 91 test programs built and run on every platform that accepts them, each required to print the same, correct answer | 89 on all four (2026-11-22), every one on 32-bit Windows ([gauntlet/differential/](gauntlet/differential/)) |
 | **each rule is tested broken** | a fault is planted in every rule that decides what is legal, and its test must fail | listed with each result in [gauntlet/results/](gauntlet/results/) |
 | **nothing drifts by accident** | every emitted file, proof count and error message, on five platform targets, compared with a committed baseline | `go run ./cmd/check` |
@@ -153,14 +153,16 @@ them and checked against the SDK's prototypes.
 each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
 
 **The plan of the latest assessment**, a wrong answer first, then what a program needs first:
-1. A statement `if` that does something, or writes something, is compiled once, with what follows it once: today what
-   follows is copied into each side, so sixteen in a row do not compile.
-2. Every place a program states a claim, against what checks it and what believes it: four of the last round's nine faults
-   were claims believed that nothing checked.
-3. TinyRetroPad's fonts, printing and window; its dialogs, files and find and replace are written
-   ([trpfind](gauntlet/results/trpfind-2026-11-30.md)).
+1. A statement `if` that does something, or writes something, is compiled once, with what follows it once, **done**
+   ([joins](gauntlet/results/joins-2026-11-30.md)): what follows was copied into each side, and sixteen in a row did not compile.
+2. Every place a program states a claim, against what checks it and what believes it, **done**
+   ([setclaim](gauntlet/results/setclaim-2026-11-30.md)), and before it three programs that read or wrote past a table's end and compiled
+   ([ownvar](gauntlet/results/ownvar-2026-11-30.md)).
+3. TinyRetroPad's fonts, printing and window; its dialogs, files, find and replace, and title are written
+   ([trptitle](gauntlet/results/trptitle-2026-11-30.md)).
 4. A claim on a result made from a variant, a cell's value after a call, and one wrong bound on Windows.
-5. The shapes of the faults found, run on every target. 6. The two of the gauntlet's seven programs Windows lacks for want of their C
+5. The shapes of the faults found, run on every target; fifty random programs, each checked against what it means, are in every check
+   ([loopcarry](gauntlet/results/loopcarry-2026-12-01.md)). 6. The two of the gauntlet's seven programs Windows lacks for want of their C
    references. 7. The merge sort's own claim. 8. Further Go packages.
 
 **The plan before it** (agreed 2026-11-29) is done but what is above: what a call does to the memory it is given, two parts of

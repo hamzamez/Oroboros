@@ -59,6 +59,10 @@ func crlfFiles(listing string, read func(string) ([]byte, error)) ([]string, err
 		if bytes.IndexByte(b, '\r') >= 0 {
 			bad = append(bad, path)
 		}
+		// an emptied file is a write that lost its text: README.md was committed so (2026-11-30)
+		if len(b) == 0 {
+			bad = append(bad, path+" (empty)")
+		}
 	}
 	sort.Strings(bad)
 	return bad, nil
@@ -77,7 +81,7 @@ func (c *checker) endings() result {
 	}
 	n := strings.Count(string(out), "eol=lf")
 	if len(bad) > 0 {
-		return result{status: fail, detail: fmt.Sprintf("%d tracked text file(s) hold a carriage return; "+
+		return result{status: fail, detail: fmt.Sprintf("%d tracked text file(s) hold a carriage return, or nothing; "+
 			"rewrite each with LF (rm it and `git checkout -- PATH` restores the index's LF)", len(bad)),
 			log: "   " + strings.Join(bad, "\n   ")}
 	}

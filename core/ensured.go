@@ -143,6 +143,13 @@ func (e *ensurer) walk(t *Term) *Term {
 	changed := false
 	for i, k := range t.Kids {
 		kids[i] = e.walk(k)
+		// A CALL WRITTEN AS AN ARGUMENT is its value bound where it stands, f(g(a)) = let x = g(a) in f(x)
+		if i > 0 && t.Kind == KApp && e.call(k) != nil && len(e.call(k).Results) < 2 && !PlantArgumentsEnsureForgotten {
+			x := []*Term{Name(EnsuredArg)}
+			if c := e.fact(k, x); c != nil {
+				kids[i] = App(Fn([]string{EnsuredArg}, App(Name(RequireWhereName), Str(ProvenFactDef), c, x[0])), kids[i])
+			}
+		}
 		changed = changed || kids[i] != k
 	}
 	if !changed {
@@ -152,6 +159,10 @@ func (e *ensurer) walk(t *Term) *Term {
 	c.Kids = kids
 	return &c
 }
+
+// PlantArgumentsEnsureForgotten leaves a call that is an argument without its definition's `ensure`
+// (TestTinyRetroPadsTitle).
+var PlantArgumentsEnsureForgotten bool
 
 // under is the λ t walked, with fact's claim of its parameters, if any, assumed in its
 // body. Opened at names of its own and closed again, its hints kept.
@@ -296,4 +307,37 @@ func ArithClaim(t *Term) bool {
 		return true
 	}
 	return false
+}
+
+// EnsuredArg is the binder of a call that is an argument, under its definition's `ensure`.
+const EnsuredArg = "#ea"
+
+// factsOut is a strict operation's application with each argument that is a call's value under its `ensure` bound before it,
+// p(let x = g(a) in x under φ) = let x = g(a) in p(x) under φ: the commuting conversion at an argument, where what is
+// evaluated before it is pure, so the order is what it was. A contract of p is then of a name that something is known of.
+//
+//go:noinline
+func (e *Env) factsOut(out []*Term) *Term {
+	t := &Term{Kind: KApp, Kids: out}
+	if out[0].Kind != KName || !e.Prim[out[0].Name] || out[0].Name == "if" || out[0].Name == "let" || PlantArgumentsEnsureForgotten {
+		return t
+	}
+	for i := 1; i < len(out); i++ {
+		a := out[i]
+		if a.Kind == KApp && len(a.Kids) == 3 && a.Kids[0].Kind == KName && a.Kids[0].Name == "let" && a.Kids[2].Kind == KFn &&
+			len(a.Kids[2].Params) == 1 && a.Kids[2].Params[0] == EnsuredArg {
+			names := e.freshNames(1, append([]*Term{a}, out...)...)
+			body := a.Kids[2].OpenWith([]*Term{Name(names[0])})
+			kids := append([]*Term(nil), out...)
+			if IsProvenFact(body) && body.Kids[3].Kind == KName && body.Kids[3].Name == names[0] {
+				kids[i] = Name(names[0])
+				in := e.factsOut(kids)
+				return App(Name("let"), a.Kids[1], Fn(names, App(body.Kids[0], body.Kids[1], body.Kids[2], in)))
+			}
+		}
+		if a.Kind != KFn && !e.pureTerm(a, map[string]bool{}) {
+			return t
+		}
+	}
+	return t
 }

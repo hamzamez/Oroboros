@@ -3378,7 +3378,9 @@ func (a *intervals) loopThresholds(s *Stmt) []ep {
 			// A TERM'S LEMMA BOUND IS ONE OF ITS CONSTANTS (pow.go): a power's
 			// products lie in [−M, M], so its loop's variables, joined from them,
 			// do too, and the widening stops there rather than at ∞
-			if t.Lemma && t.Type != "" && !PlantLemmaNoThreshold {
+			// AN ASCRIPTION'S ENDS ARE CONSTANTS THE LOOP STATES: `mod`'s definition (ADR 0182) has the remainder in
+			// `the (int 3 20)`, where the `mod` had its divisor, and a variable another arm passes through was bounded by it
+			if t.Lemma && t.Type != "" && !PlantLemmaNoThreshold || t.Op == OThe && t.Type != "" && !PlantAscriptionNoThreshold {
 				if b := a.rangeOf(t.Type); !b.bot && b.finite() {
 					lemmaEnds = append(lemmaEnds, b.lo, b.hi)
 				}
@@ -3738,6 +3740,10 @@ var PlantCellTop bool
 // PlantEnsureDifferenceUnread a premise's difference by its ends alone: a loop that moves
 // by what it decoded is then not proven to stop (TestAClaimUnderAPremiseHoldsWhereItDoes).
 var PlantEnsurePremiseUnread, PlantEnsureDifferenceUnread bool
+
+// PlantAscriptionNoThreshold leaves an ascription's ends out of its loop's thresholds, as before: a variable that is a remainder in one
+// arm and itself in the other is proven before `mod` is defined and not after (TestARemainderPassedThroughIsBounded).
+var PlantAscriptionNoThreshold bool
 
 // PlantLemmaNoThreshold leaves a lemma's bound out of its loop's thresholds,
 // as before: x^41's square-and-multiply widens r to ∞, and an export's claim

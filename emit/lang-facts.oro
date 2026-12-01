@@ -34,6 +34,9 @@ fact rem_divisor_pos (a ∈ Int, b ∈ Int) when(1 <= b) 1 - b <= a % b && a % b
 
 fact rem_divisor_neg (a ∈ Int, b ∈ Int) when(b <= -1) b + 1 <= a % b && a % b <= -1 - b
 
+// The Euclidean remainder is the residue in [0, b), whatever the dividend (ADR 0082, 0182).
+fact mod_divisor_pos (a ∈ Int, b ∈ Int) when(1 <= b) 0 <= a mod b && a mod b <= b - 1
+
 fact rem_dividend_nonneg (a ∈ Int, b ∈ Int) when(0 <= a) 0 <= a % b && a % b <= a
 
 fact rem_dividend_nonpos (a ∈ Int, b ∈ Int) when(a <= 0) a <= a % b && a % b <= 0

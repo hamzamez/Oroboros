@@ -6204,3 +6204,63 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/os/ls.oro go`
 - emitted text changed — `examples/os/wc-nested.oro go`
 - emitted text changed — `examples/os/wc.oro go`
+
+## 2026-12-01 — on 8254d5e0, with uncommitted changes
+
+**Reason:** a conditional that writes is a join point (ADR 0198, joins-2026-11-30): ledger, count, ages, twosum, pascal and words have what follows a conditional once (ledger 449 operations fewer, copies); a loop hands back and carries what it writes by its components, and one variable fewer where every again passes it on (freq, collatz; loopcarry-2026-12-01); visitor, find-win and wndproc-win renumbered; title, joins and loopcarry new sources
+
+1039 runs: 707 emitted, 332 refused; 14770 of 14822 integer operations bounded, 2119 of 2431 loops proven. compiler pass, differential pass, tooling pass.
+
+51 change(s):
+
+- emitted text changed — `examples/callbacks/visitor.oro windows`
+- emitted text changed — `examples/io/count.oro go`
+- compiler output changed — `examples/io/count.oro go`
+- emitted text changed — `examples/io/count.oro java`
+- compiler output changed — `examples/io/count.oro java`
+- compiler output changed — `examples/io/count.oro node`
+- emitted text changed — `examples/io/count.oro windows`
+- compiler output changed — `examples/io/count.oro windows`
+- emitted text changed — `examples/io/freq.oro go`
+- emitted text changed — `examples/io/freq.oro java`
+- emitted text changed — `examples/io/freq.oro node`
+- emitted text changed — `examples/io/freq.oro windows`
+- emitted text changed — `examples/lines/ages.oro go`
+- compiler output changed — `examples/lines/ages.oro go`
+- emitted text changed — `examples/map/collatz.oro windows`
+- emitted text changed — `examples/map/twosum.oro browser`
+- compiler output changed — `examples/map/twosum.oro browser`
+- emitted text changed — `examples/map/twosum.oro go`
+- compiler output changed — `examples/map/twosum.oro go`
+- emitted text changed — `examples/map/twosum.oro java`
+- compiler output changed — `examples/map/twosum.oro java`
+- emitted text changed — `examples/map/twosum.oro windows`
+- compiler output changed — `examples/map/twosum.oro windows`
+- emitted text changed — `examples/map/words.oro windows`
+- emitted text changed — `examples/native/find-win.oro windows`
+- compiler output changed — `examples/native/find-win.oro windows`
+- emitted text changed — `examples/native/wndproc-win.oro windows`
+- compiler output changed — `examples/native/wndproc-win.oro windows`
+- emitted text changed — `examples/num/ledger.oro go`
+- compiler output changed — `examples/num/ledger.oro go`
+- emitted text changed — `examples/num/ledger.oro java`
+- compiler output changed — `examples/num/ledger.oro java`
+- emitted text changed — `examples/num/ledger.oro node`
+- compiler output changed — `examples/num/ledger.oro node`
+- emitted text changed — `examples/num/ledger.oro windows`
+- compiler output changed — `examples/num/ledger.oro windows`
+- emitted text changed — `examples/table/pascal.oro browser`
+- emitted text changed — `examples/table/pascal.oro go`
+- emitted text changed — `examples/table/pascal.oro java`
+- new source — `examples/trp/title.oro browser`
+- new source — `examples/trp/title.oro go`
+- new source — `examples/trp/title.oro java`
+- new source — `examples/trp/title.oro windows`
+- new source — `gauntlet/differential/cases/joins.oro browser`
+- new source — `gauntlet/differential/cases/joins.oro go`
+- new source — `gauntlet/differential/cases/joins.oro java`
+- new source — `gauntlet/differential/cases/joins.oro windows`
+- new source — `gauntlet/differential/cases/loopcarry.oro browser`
+- new source — `gauntlet/differential/cases/loopcarry.oro go`
+- new source — `gauntlet/differential/cases/loopcarry.oro java`
+- new source — `gauntlet/differential/cases/loopcarry.oro windows`

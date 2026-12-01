@@ -205,7 +205,7 @@ func (e *Env) recordTails(t *Term, inLoop bool) (string, bool) {
 		return "", false
 	}
 	if op := t.Kids[0]; op.Kind == KApp && len(op.Kids) > 0 && op.Kids[0].Kind == KName &&
-		(e.Prim[op.Kids[0].Name] || e.Kept[op.Kids[0].Name]) && len(t.Kids) == 2 && t.Kids[1].Kind == KFn {
+		(e.Prim[op.Kids[0].Name] || e.Kept[op.Kids[0].Name] || isPhi(op)) && len(t.Kids) == 2 && t.Kids[1].Kind == KFn {
 		return e.recordTails(t.Kids[1].Closed(), inLoop)
 	}
 	op := t.Kids[0]
@@ -241,7 +241,7 @@ func (e *Env) recordTails(t *Term, inLoop bool) (string, bool) {
 // and closed again, so no index moves.
 func (e *Env) tuplifyTails(t *Term, inLoop bool) *Term {
 	if _, ok := isRecValue(t); ok {
-		return Fn([]string{TupleBinder}, App(Name(TupleBinder), t.Kids[2:]...))
+		return productOf(t.Kids[2:])
 	}
 	under := func(f *Term, inLoop bool) *Term {
 		ps, b := openApart(f)
@@ -283,6 +283,9 @@ func (e *Env) takeApart(v *Term, labels string, k *Term) *Term {
 		cs[i] = fieldName(k.Params[0], l, k)
 		names = append(names, Name(cs[i]))
 	}
+	if len(cs) == 1 && !PlantProductOfOne {
+		return App(Fn(cs, k.OpenWith([]*Term{{Kind: KApp, Kids: names}})), e.tuplifyTails(v, false))
+	}
 	return App(e.tuplifyTails(v, false), Fn(cs, k.OpenWith([]*Term{{Kind: KApp, Kids: names}})))
 }
 
@@ -300,8 +303,22 @@ func (e *Env) curryLoop(op *Term, args []*Term) (*Term, bool) {
 	var inits []*Term
 	subs := make([]*Term, len(f.Params))
 	rec := make([][]string, len(f.Params))
+	tup := make([]int, len(f.Params))
 	own := apartFrom(f.Params, f)
 	for i, z := range args[1:] {
+		// A PRODUCT'S VARIABLE IS ITS COMPONENTS', a sum's among them, its tag and its slots
+		if m, b, ok := tupleValue(z); ok && m >= 2 && !PlantLoopTupleWhole {
+			tup[i] = m
+			var names []*Term
+			for j, c := range z.OpenWith([]*Term{Name(TupleBinder)}).Kids[1:] {
+				n := fieldName(f.Params[i], strconv.Itoa(j), f)
+				params = append(params, n)
+				inits = append(inits, c)
+				names = append(names, Name(n))
+			}
+			subs[i] = Fn([]string{b}, App(Name(b), names...))
+			continue
+		}
 		labels, ok := isRecValue(z)
 		if !ok {
 			params = append(params, own[i])
@@ -319,7 +336,11 @@ func (e *Env) curryLoop(op *Term, args []*Term) (*Term, bool) {
 		}
 		subs[i] = &Term{Kind: KApp, Kids: names}
 	}
-	if len(params) == len(f.Params) {
+	changed := false
+	for i := range rec {
+		changed = changed || rec[i] != nil || tup[i] > 0
+	}
+	if !changed {
 		return nil, false
 	}
 	k := 0
@@ -348,24 +369,46 @@ func (e *Env) curryLoop(op *Term, args []*Term) (*Term, bool) {
 		if h := t.Kids[0]; h.Kind != KName || h.Name != "again" || len(t.Kids) != len(f.Params)+1 {
 			return &Term{Kind: KApp, Kids: kids}
 		}
+		// a name no argument mentions: a binder this loop's last currying wrote is one of them
+		temp := func() string {
+			for {
+				k++
+				n := fmt.Sprintf("#ag%d", k)
+				if PlantAgainCaptured || !slices.ContainsFunc(kids, func(a *Term) bool { return occurrences(a, n) > 0 }) {
+					return n
+				}
+			}
+		}
 		out := []*Term{Name("again")}
-		var binds []string
+		var binds [][]string
 		var vals []*Term
 		for i, a := range kids[1:] {
+			if tup[i] > 0 {
+				var ns []string
+				for j := 0; j < tup[i]; j++ {
+					ns = append(ns, temp())
+					out = append(out, Name(ns[j]))
+				}
+				binds, vals = append(binds, ns), append(vals, a)
+				continue
+			}
 			if rec[i] == nil {
 				out = append(out, a)
 				continue
 			}
-			k++
-			n := fmt.Sprintf("#ag%d", k)
-			binds, vals = append(binds, n), append(vals, a)
+			n := temp()
+			binds, vals = append(binds, []string{n}), append(vals, a)
 			for _, l := range rec[i] {
 				out = append(out, App(Name(GetName), Str(l), Name(n)))
 			}
 		}
 		body := App(out[0], out[1:]...)
 		for i := len(binds) - 1; i >= 0; i-- {
-			body = App(Name("let"), vals[i], Fn([]string{binds[i]}, body))
+			if len(binds[i]) > 1 {
+				body = App(vals[i], Fn(binds[i], body)) // a product's eliminator
+				continue
+			}
+			body = App(Name("let"), vals[i], Fn(binds[i], body))
 		}
 		return body
 	}
@@ -954,7 +997,7 @@ func curryResults(sig *Sig, results []string, body, call *Term) (*Term, *Term) {
 		return tuple(ts)
 	}
 	// the body's value η-expanded into its leaves, and the call's rebuilt from them
-	if len(reads) == 1 {
+	if len(reads) == 1 && PlantProductOfOne {
 		body = open(body, ins, tuple(reads))
 	} else {
 		body = open(body, ins, one(reads))
@@ -1462,6 +1505,108 @@ var PlantNestedLeafUnprojected bool
 // WNDCLASSA then does not lower (TestAnInStructsOptionIsItsSection).
 var PlantInStructOptionRaw bool
 
+// PlantLoopTupleWhole leaves a product a loop's variable: a cell holding an option, written in a loop, is refused
+// (TestALoopCarriesAnOption).
+var PlantLoopTupleWhole bool
+
+// tupleValue is a written tuple's size and its binder.
+func tupleValue(t *Term) (int, string, bool) {
+	if t.Kind != KFn || len(t.Params) != 1 || !IsTupleBinder(t.Params[0]) {
+		return 0, "", false
+	}
+	b := t.Closed()
+	if b.Kind != KApp || b.Kids[0].Kind != KBound || b.Kids[0].Depth != 0 {
+		return 0, "", false
+	}
+	return len(b.Kids) - 1, t.Params[0], true
+}
+
+// loopVars is a loop with each of its variables that is a product its components: a record's fields, a tuple's, a sum's tag and
+// slots (curryLoop), and one whose first value is a product at each tail, a conditional's, taken apart before the loop, where what
+// is evaluated before it is pure. A function of its own, so normalizeStep's frame does not grow.
+//
+//go:noinline
+func (e *Env) loopVars(op *Term, args []*Term, fuel *int) (*Term, bool, error) {
+	inits := make([]*Term, len(args)-1)
+	product, at := false, -1
+	for i, z := range args[1:] {
+		nz, err := normalize(z, e, fuel)
+		if err != nil {
+			return nil, false, err
+		}
+		inits[i] = nz
+		_, rec := isRecValue(nz)
+		m, _, tup := tupleValue(nz)
+		tup = tup && m >= 2 && !PlantLoopTupleWhole
+		product = product || rec || tup
+		if at < 0 && !rec && !tup && !PlantLoopTupleWhole {
+			_, recs := e.recordTails(nz, false)
+			if m, ok := e.tupleTails(nz, false); recs || ok && m >= 2 {
+				at = i
+			}
+		}
+	}
+	// what is evaluated before it, and is an effect, is bound before it, in its order
+	var before []string
+	var vals []*Term
+	for i := 0; i < at; i++ {
+		if !e.pureTerm(inits[i], map[string]bool{}) {
+			n := e.freshNames(1, append(append([]*Term{args[0]}, inits...), namesTerms(before)...)...)[0]
+			if i < len(args[0].Params) && strings.HasPrefix(args[0].Params[i], VersionPrefix) {
+				n = VersionPrefix + n
+			}
+			before, vals = append(before, n), append(vals, inits[i])
+			inits[i] = Name(n)
+		}
+	}
+	bound := func(t *Term) (*Term, bool, error) {
+		for i := len(before) - 1; i >= 0; i-- {
+			t = App(Name("let"), vals[i], Fn([]string{before[i]}, t))
+		}
+		t, err := normalize(t, e, fuel)
+		return t, true, err
+	}
+	loop := func() *Term { return App(op, append([]*Term{args[0]}, inits...)...) }
+	if at >= 0 {
+		z := inits[at]
+		if labels, ok := e.recordTails(z, false); ok {
+			ls := strings.Fields(labels)
+			cs, names := make([]string, len(ls)), []*Term{Name(RecName), Str(labels)}
+			for j, n := range e.freshNames(len(ls), append([]*Term{args[0]}, inits...)...) {
+				cs[j], names = n, append(names, Name(n))
+			}
+			inits[at] = &Term{Kind: KApp, Kids: names}
+			if len(cs) == 1 {
+				return bound(App(Fn(cs, loop()), e.tuplifyTails(z, false)))
+			}
+			return bound(App(e.tuplifyTails(z, false), Fn(cs, loop())))
+		}
+		n, _ := e.tupleTails(z, false)
+		cs := e.freshNames(n, append([]*Term{args[0]}, inits...)...)
+		var names []*Term
+		for _, c := range cs {
+			names = append(names, Name(c))
+		}
+		inits[at] = tupleTerm(names)
+		return bound(App(z, Fn(cs, loop())))
+	}
+	if product {
+		if c, ok := e.curryLoop(op, append([]*Term{args[0]}, inits...)); ok {
+			t, err := normalize(c, e, fuel)
+			return t, true, err
+		}
+	}
+	return nil, false, nil
+}
+
+func namesTerms(ns []string) []*Term {
+	out := make([]*Term, len(ns))
+	for i, n := range ns {
+		out[i] = Name(n)
+	}
+	return out
+}
+
 // PlantFieldCaptured names a record's field by its variable and its label whatever is in scope: `r := record { x : e, y : r.x }` in a
 // loop gives y the new x (TestARecordsFieldsAreNamedApart).
 var PlantFieldCaptured bool
@@ -1483,10 +1628,6 @@ func fieldName(x, l string, in ...*Term) string {
 	return n
 }
 
-func namesTerms(ns []string) []*Term {
-	out := make([]*Term, len(ns))
-	for i, n := range ns {
-		out[i] = Name(n)
-	}
-	return out
-}
+// PlantAgainCaptured names a product an `again` passes #ag1 whatever its arguments mention: a loop that carries a record and an option
+// passes the record where the option's tag was (TestALoopCarriesAnOption).
+var PlantAgainCaptured bool

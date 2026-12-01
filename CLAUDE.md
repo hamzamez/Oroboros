@@ -107,11 +107,12 @@ wrong about half the time.
 
 **The current assessment is [assessment-2026-11-30.md](docs/assessment-2026-11-30.md)**; read it before
 planning. **Its plan, §5, is the order in force** (the rule hamza's, 2026-11-28: a wrong answer first, then what a
-program needs, a linear extension of what is stated over what): 1. a conditional that writes is a join point
-(finding 192): the unit's ([unitjoin](gauntlet/results/unitjoin-2026-11-30.md)), then m cells'; 2. what decides each claim: every
-position a claim can stand in, against what owes it and what assumes it, a program per cell; 3. TinyRetroPad's
-fonts, printing and window (its dialogs, file and find done, `examples/trp/`); 4. finding 180, a cell's `x'`, finding 137; 5. the
-round's fault shapes as differential cases; 6. the gauntlet's G4 and G3's tally on windows; 7. the run table, then
+program needs, a linear extension of what is stated over what): 1. ~~a conditional that writes is a join point~~
+done (ADR 0198, [unitjoin](gauntlet/results/unitjoin-2026-11-30.md), [joins](gauntlet/results/joins-2026-11-30.md)); 2. ~~what decides each
+claim~~ done ([setclaim](gauntlet/results/setclaim-2026-11-30.md), but a table of products' elements), and three false proofs it was
+preceded by ([ownvar](gauntlet/results/ownvar-2026-11-30.md)); 3. TinyRetroPad's
+fonts, printing and window (its dialogs, file, find and title done, `examples/trp/`, [trptitle](gauntlet/results/trptitle-2026-11-30.md)); 4. finding 180, a cell's `x'`, finding 137; 5. the
+round's fault shapes as differential cases (random programs with an oracle, 50 a run, done: `cmd/gen/random_test.go`, [loopcarry](gauntlet/results/loopcarry-2026-12-01.md)); 6. the gauntlet's G4 and G3's tally on windows; 7. the run table, then
 binary search and the merge's `ensure` (ADR 0177); 8. further packages by golib's method; Q. the quiet machine's list.
 **The plan before it**, [assessment-2026-11-29](docs/assessment-2026-11-29.md) §5 (hamza, 2026-11-29: "I agree to the order"), done but
 its items 5, 7 and 13's remainders, which are items 3, 4 and 7 above. **The plan before that**,
@@ -667,7 +668,7 @@ that follow it~~ fixed (the same), on every target: W7 exempted every `len`, tru
 [setclaims](gauntlet/results/setclaims-2026-11-30.md)): a parameter in the whole word, a lent buffer's and a map's set, unchecked
 at the call, made an `ensure` a false fact, and a read past a table's end compiled. ~~a length taken from one
 arm where the other's is unknown~~ fixed (the same): `if c { a } else { strings.Fields(s) }` had `len(a)`. ~~a record reading its
-next version's field~~ fixed ([openapart](gauntlet/results/openapart-2026-12-01.md)): a rule opened a binder by its hint where its body
+next version's field~~ fixed ([openapart](gauntlet/results/openapart-2026-12-01.md), found asking where else the law a random program broke was not kept): a rule opened a binder by its hint where its body
 mentioned that name, and a block's `p.y` was the new `p.x` squared, since records were built.
 
 **Owed from finished steps** (each named in its result document):
@@ -875,9 +876,9 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
-- **Provability**: **15,219 of 15,271** integer operations proven inside their target's word, the 52 left
+- **Provability**: **14,770 of 14,822** integer operations proven inside their target's word, the 52 left
   meant to be refused (`examples/int/`, `kara`) or in a case whose `run` takes an unbounded parameter
-  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **2,120 of 2,432** loops proven to
+  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **2,119 of 2,431** loops proven to
   terminate (size-change termination; of the 312 left, twelve are `words`' (`examples/map/words.oro`: its scans, and on windows its map's heap and slots), two are `pe`'s on windows, which compiles there since ADR 0176, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 38 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21, shortcircuit-win's since disjuncts-2026-11-27), among
   them `wc`'s and `wc-nested`'s read loops and fourteen windows `os` cell loops whose progress is a
   count the host returns; 247 are Stein's and popcount's loops over numerals (stein's on JavaScript proven, two since pairsel-2026-11-21 and three since rational-2026-11-29), whose measures, a
@@ -1363,6 +1364,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A symbol the code generator leaves free may be a DLL's: `__chkstk` and `_fltused` are `ntdll`'s; Σ_RT(t) is computed, each generator compiled alone | [0194](docs/decisions/0194-a-symbol-the-code-generator-calls-may-be-a-dlls.md) |
 | An argument's error is reported at its call, and a library's cell is a declared call | [0195](docs/decisions/0195-an-arguments-error-is-reported-at-its-call.md) |
 | A tag is an element of its variant's set T_S, kept beside its integer; two sets' tags meet in no test, at β or, by unification, in the residual; a declared variant's result a claim on its tag; amends 0042 | [0196](docs/decisions/0196-a-tag-is-an-element-of-its-variants-set.md) |
+| A conditional that writes m state binders is a join point, a φ of m names, what follows it once: the unit's component none, a record's its fields, a sum's or a function's pushed as before; what is known after it is what both arms know; a jump after a join is its arms' on IR_P, deciding nothing; a loop hands a record back by its fields | [0198](docs/decisions/0198-a-conditional-that-writes-is-a-join-point.md) |
 | A header's set is a claim whatever it is of: the whole word, a target's name of a range, a lent buffer's elements and a map's values owed at the call, a table's, a map's and what is left in a lent buffer decided at the definition; a kept result in its header's set; amends 0028, 0072, 0170 | [0197](docs/decisions/0197-a-headers-set-is-a-claim-whatever-it-is-of.md) |
 
 ## Build commands

@@ -52,9 +52,9 @@ public final class examples_io_count.java {
 				} else {
 					v47 = v27;
 				}
-				final boolean v56 = (v44 == 32);
-				final boolean v57 = (v56 || ((v44 >= 9) && (v44 <= 13)));
-				if (v57) {
+				final boolean v58 = (v44 == 32);
+				final boolean v59 = (v58 || ((v44 >= 9) && (v44 <= 13)));
+				if (v59) {
 					v27 = v47;
 					v29 = false;
 					continue;
@@ -63,9 +63,9 @@ public final class examples_io_count.java {
 					v27 = v47;
 					continue;
 				}
-				final int v75 = (v28 + 1);
+				final int v73 = (v28 + 1);
 				v27 = v47;
-				v28 = v75;
+				v28 = v73;
 				v29 = true;
 				continue;
 			}

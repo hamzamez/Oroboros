@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"oroboros/core"
 	"oroboros/emit"
 	"oroboros/presburger"
 )
@@ -88,6 +89,12 @@ func TestAClaimWithQuantifiersIsDecided(t *testing.T) {
 		t.Errorf("x·x ∈ 0.. from lang's square fact: want accepted, got %v", err)
 	}
 	var err error
+	core.PlantOpenEndUnbound = true
+	_, err = buildOnly(t, square, "go")
+	core.PlantOpenEndUnbound = false
+	if err == nil {
+		t.Error("with the open end a name nothing binds the program builds: the case cannot fail")
+	}
 	emit.PlantFormulaHypsDropped = true
 	_, err = buildOnly(t, square, "go")
 	emit.PlantFormulaHypsDropped = false

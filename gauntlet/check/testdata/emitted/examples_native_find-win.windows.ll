@@ -38,7 +38,7 @@ declare void @llvm.trap()
 @.str.5 = private unnamed_addr constant { i64, [21 x i8] } { i64 20, [21 x i8] c"-9223372036854775808\00" }, align 8
 @.str.6 = private unnamed_addr constant { i64, [69 x i8] } { i64 68, [69 x i8] c"print_int: more than 20 digits, which the first arm sends to decimal\00" }, align 8
 
-define i64 @"cbf6a59327~cb"(ptr %v0, i64 range(i64 0, 4294967296) %v1, i64 %v2, i64 %v3) #0 {
+define i64 @"cb8d313903~cb"(ptr %v0, i64 range(i64 0, 4294967296) %v1, i64 %v2, i64 %v3) #0 {
 entry:
   %.s11 = alloca i1
   %.s28 = alloca i1
@@ -347,23 +347,23 @@ entry:
   store i64 %v144, ptr @"main~slot1~0"
   store i64 %v145, ptr @"main~slot1~1"
   store i64 %v149, ptr @"main~slot1~2"
-  %v213 = load i64, ptr @"main~slot1~0"
-  %v214 = load i64, ptr @"main~slot1~1"
-  %v215 = load i64, ptr @"main~slot1~2"
-  store i64 %v213, ptr @"main~slot1~0"
-  %v218 = icmp samesign slt i64 %v28, 1000
-  br i1 %v218, label %.then176, label %.else177
+  %v212 = load i64, ptr @"main~slot1~0"
+  %v213 = load i64, ptr @"main~slot1~1"
+  %v214 = load i64, ptr @"main~slot1~2"
+  store i64 %v212, ptr @"main~slot1~0"
+  %v217 = icmp samesign slt i64 %v28, 1000
+  br i1 %v217, label %.then176, label %.else177
 .then176:
-  %v222 = add nuw nsw i64 %v28, 1
-  store i64 %v222, ptr %.s180
+  %v221 = add nuw nsw i64 %v28, 1
+  store i64 %v221, ptr %.s180
   br label %.join178
 .else177:
   store i64 %v28, ptr %.s180
   br label %.join178
 .join178:
-  %v219 = load i64, ptr %.s180
-  store i64 %v219, ptr @"main~slot1~1"
-  store i64 %v215, ptr @"main~slot1~2"
+  %v218 = load i64, ptr %.s180
+  store i64 %v218, ptr @"main~slot1~1"
+  store i64 %v214, ptr @"main~slot1~2"
   ret i64 0
 .else18:
   %.c183 = trunc i64 7 to i32
@@ -371,14 +371,14 @@ entry:
   ret i64 0
 .else13:
   %.c184 = trunc i64 %v1 to i32
-  %v231 = call i64 @DefWindowProcA(ptr %v0, i32 %.c184, i64 %v2, i64 %v3)
-  ret i64 %v231
+  %v229 = call i64 @DefWindowProcA(ptr %v0, i32 %.c184, i64 %v2, i64 %v3)
+  ret i64 %v229
 }
 
-define internal i64 @"cbf6a59327~cb~c"(ptr %a0, i32 %a1, i64 %a2, i64 %a3) #0 {
+define internal i64 @"cb8d313903~cb~c"(ptr %a0, i32 %a1, i64 %a2, i64 %a3) #0 {
 entry:
   %b1 = zext i32 %a1 to i64
-  %r = call i64 @"cbf6a59327~cb"(ptr %a0, i64 %b1, i64 %a2, i64 %a3)
+  %r = call i64 @"cb8d313903~cb"(ptr %a0, i64 %b1, i64 %a2, i64 %a3)
   ret i64 %r
 }
 
@@ -848,7 +848,7 @@ entry:
   %v250 = getelementptr i8, ptr null, i64 0
   %v251 = getelementptr i8, ptr null, i64 0
   %v252 = getelementptr i8, ptr null, i64 0
-  %v253 = getelementptr i8, ptr @"cbf6a59327~cb~c", i64 0
+  %v253 = getelementptr i8, ptr @"cb8d313903~cb~c", i64 0
   store [72 x i8] zeroinitializer, ptr %.st201, align 8
   %.c202 = trunc i64 0 to i32
   %.f203 = getelementptr i8, ptr %.st201, i64 16

@@ -110,7 +110,8 @@ func TestAComparatorIsAPureArrow(t *testing.T) {
 		{"the claim refused as over an unclaimed function", &ir.PlantArrowClaimRefused, pickSrc, "no set to decide it over"},
 		{"the codomain dropped", &core.PlantArrowCodomainDropped, codomainSrc, "does not establish"},
 		{"the argument's purity unowed", &core.PlantArrowArgPurityUnowed, refused[3].src, ""},
-		{"a pure arrow's bounds left to the intervals", &emit.PlantArrowBoundsToIntervals, falseBound, ""},
+		// accepted at its definition, and false where its caller's value is computed
+		{"a pure arrow's bounds left to the intervals", &emit.PlantArrowBoundsToIntervals, falseBound, "a proven claim's `where` is false"},
 		{"a fact over c shown raw", &emit.PlantAppsShownRaw, strings.Replace(max3Src, arrowLaws, "", 1), "app(c m z)"},
 	} {
 		*f.on = true

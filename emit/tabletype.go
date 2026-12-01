@@ -341,7 +341,9 @@ func (c *checker) tableForm(kind string, args []*core.Term, want string) (ty str
 		if _, table := c.tgt.tableElem(want); table || c.tgt.HasSubtypes(c.tgt.ValueType(want)) {
 			inner = ""
 		}
+		thaw := c.scopeTails()
 		ty, err := c.walk(args[1].Body(), inner)
+		thaw()
 		if err != nil {
 			return "", true, err
 		}

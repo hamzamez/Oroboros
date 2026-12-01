@@ -140,6 +140,9 @@ func (x *eraser) name() string {
 // projections at each leaf position.
 func leavesOf(r *Term, s *shape) []*Term {
 	out := make([]*Term, s.leaves())
+	if len(out) == 1 && !PlantProductOfOne {
+		return []*Term{r} // a product of one factor is its factor (data.md §3.6)
+	}
 	for i := range out {
 		out[i] = App(r, Int(int64(i)))
 	}
@@ -168,6 +171,18 @@ func leafAt(r *Term, i int) *Term {
 // PlantLeafRedexKept leaves the projection of a record written out a redex
 // (TestARecordIsAResultBesideOthers).
 var PlantLeafRedexKept bool
+
+// productOf is the product of cs: a product of one factor is its factor (data.md §3.6), no tuple.
+func productOf(cs []*Term) *Term {
+	if len(cs) == 1 && !PlantProductOfOne {
+		return cs[0]
+	}
+	return tupleOf(cs)
+}
+
+// PlantProductOfOne makes a record of one field a tuple of one: a table of them, a loop over one and a result that is one are
+// refused, the tuple read as a table (TestARecordOfOneFieldIsItsField).
+var PlantProductOfOne bool
 
 func tupleOf(cs []*Term) *Term {
 	return Fn([]string{TupleBinder}, App(Name(TupleBinder), cs...))
@@ -249,7 +264,7 @@ func (x *eraser) walk(t *Term) (*Term, *shape, error) {
 				binds, names = append(binds, c2), append(names, n)
 				leaves = append(leaves, leavesOf(Name(n), cs)...)
 			}
-			out := tupleOf(leaves)
+			out := productOf(leaves)
 			for i := len(names) - 1; i >= 0; i-- {
 				out = App(Name("let"), binds[i], Fn([]string{names[i]}, out))
 			}
@@ -270,6 +285,9 @@ func (x *eraser) walk(t *Term) (*Term, *shape, error) {
 			if !ok {
 				return nil, nil, outsideProjection(t.Kids[1].Str, s.labels)
 			}
+			if s.leaves() == 1 && !PlantProductOfOne {
+				return r, cs, nil
+			}
 			if !cs.record() {
 				return leafAt(r, o), cs, nil
 			}
@@ -278,7 +296,7 @@ func (x *eraser) walk(t *Term) (*Term, *shape, error) {
 				for i := range cs {
 					cs[i] = App(n, Int(int64(o+i)))
 				}
-				return tupleOf(cs)
+				return productOf(cs)
 			}), cs, nil
 		case op.Name == WithName && len(t.Kids) == 4 && t.Kids[1].Kind == KStr:
 			r, s, err := x.walk(t.Kids[2])
@@ -314,7 +332,7 @@ func (x *eraser) walk(t *Term) (*Term, *shape, error) {
 					} else {
 						leaves[o] = vn
 					}
-					return tupleOf(leaves)
+					return productOf(leaves)
 				})
 			})
 			return out, s, nil
@@ -462,6 +480,14 @@ func (x *eraser) walk(t *Term) (*Term, *shape, error) {
 			}
 			return App(op, kids...), nil, nil
 		}
+		// alloc(t) is t, extensionally (ADR 0115), and so is its shape
+		if op.Name == "alloc" && len(t.Kids) == 2 && !PlantLiteralUnshaped {
+			a, s, err := x.walk(t.Kids[1])
+			if err != nil {
+				return nil, nil, err
+			}
+			return App(op, a), s, nil
+		}
 		// A TABLE READ, (t i), of a table whose elements are records.
 		if s := x.env[op.Name]; s != nil && s.elem != nil && len(t.Kids) == 2 {
 			i, _, err := x.walk(t.Kids[1])
@@ -471,12 +497,20 @@ func (x *eraser) walk(t *Term) (*Term, *shape, error) {
 			return App(op, i), s.elem, nil
 		}
 	}
-	kids, err := x.walkAll(t.Kids)
+	kids, shapes, err := x.walkShapes(t.Kids)
 	if err != nil {
 		return nil, nil, err
 	}
+	// a literal table's read, ((array e…) i): an entry's shape
+	if op.Kind == KApp && len(t.Kids) == 2 && shapes[0] != nil && shapes[0].elem.record() && !PlantLiteralUnshaped {
+		return &Term{Kind: KApp, Kids: kids}, shapes[0].elem, nil
+	}
 	return &Term{Kind: KApp, Kids: kids}, nil, nil
 }
+
+// PlantLiteralUnshaped forgets a literal table's records: `t[i].x` of a table written out is refused as a projection of no known
+// labels (TestARecordOfOneFieldIsItsField).
+var PlantLiteralUnshaped bool
 
 func (x *eraser) walkAll(ts []*Term) ([]*Term, error) {
 	out, _, err := x.walkShapes(ts)

@@ -63,9 +63,9 @@ func GenMain() int {
 			} else {
 				v64 = v38
 			}
-			v73 := (v61 == 32)
-			v74 := (v73 || ((v61 >= 9) && (v61 <= 13)))
-			if v74 {
+			v75 := (v61 == 32)
+			v76 := (v75 || ((v61 >= 9) && (v61 <= 13)))
+			if v76 {
 				v38, v40 = v64, false
 				continue
 			}
@@ -73,8 +73,8 @@ func GenMain() int {
 				v38 = v64
 				continue
 			}
-			v92 := (v39 + 1)
-			v38, v39, v40 = v64, v92, true
+			v90 := (v39 + 1)
+			v38, v39, v40 = v64, v90, true
 			continue
 		}
 		return v37

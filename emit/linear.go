@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"math/big"
+	"slices"
 	"sort"
 	"strings"
 
@@ -166,6 +167,10 @@ func addInt64(a, b int64) (int64, bool) {
 // PlantLinearWraps lets a linear term's constant wrap, as before: `p = 2^200;
 // 0 - p - p` is then proven in −2²⁰⁰..2²⁰⁰ (TestAClaimAboveTheWordIsDecided).
 var PlantLinearWraps bool
+
+// PlantCombinationWraps adds two facts' constants as int64 does, as before: `k <= 2^63 - 1` and `-32 <= 0` are then `k <= -2^63 + 31`, and a
+// message's answer is proven below 5 (TestAFactIsCombinedExactly).
+var PlantCombinationWraps bool
 
 // sameVars reports whether two expressions differ only in their constant.
 func sameVars(a, b *linear) bool {
@@ -512,7 +517,21 @@ func (f *facts) rewrites(e *linear) bool {
 func combMatch(a *linear, ma int64, b *linear, mb int64, g *linear, scale bool) bool {
 	n := 0
 	var q int64
-	check := func(k string, s int64) bool {
+	// EXACT, OR NO: a sum that leaves int64 is not the combination, and its wrapped constant proved what the facts do not
+	sum := func(x, y int64) (int64, bool) {
+		p, ok1 := mulInt64(ma, x)
+		r, ok2 := mulInt64(mb, y)
+		s, ok3 := addInt64(p, r)
+		if PlantCombinationWraps {
+			return ma*x + mb*y, true
+		}
+		return s, ok1 && ok2 && ok3
+	}
+	check := func(k string, x, y int64) bool {
+		s, exact := sum(x, y)
+		if !exact {
+			return false
+		}
 		if s == 0 {
 			return true
 		}
@@ -534,7 +553,7 @@ func combMatch(a *linear, ma int64, b *linear, mb int64, g *linear, scale bool) 
 		return q == qq
 	}
 	for k, av := range a.coef {
-		if !check(k, ma*av+mb*b.coef[k]) {
+		if !check(k, av, b.coef[k]) {
 			return false
 		}
 	}
@@ -542,7 +561,7 @@ func combMatch(a *linear, ma int64, b *linear, mb int64, g *linear, scale bool) 
 		if _, in := a.coef[k]; in {
 			continue
 		}
-		if !check(k, mb*bv) {
+		if !check(k, 0, bv) {
 			return false
 		}
 	}
@@ -552,7 +571,12 @@ func combMatch(a *linear, ma int64, b *linear, mb int64, g *linear, scale bool) 
 	if !scale {
 		q = 1
 	}
-	return (ma*a.konst+mb*b.konst)*q >= g.konst
+	k, exact := sum(a.konst, b.konst)
+	p, exact2 := mulInt64(k, q)
+	if PlantCombinationWraps {
+		p, exact, exact2 = k*q, true, true
+	}
+	return exact && exact2 && p >= g.konst
 }
 
 // entails reports whether the facts prove `goal <= 0`.
@@ -684,12 +708,16 @@ func (f *facts) entailsFM(goal *linear) bool {
 	// said "the facts entail everything" for as long as nothing here read it
 	// (sumrep-2026-10-06). Checked after the goal's own shape, it missed a
 	// dead arm whose goal the equations had already reduced to a constant.
-	for _, fact := range f.substituted() {
-		if len(fact.coef) == 0 && fact.konst > 0 {
+	le := f.substituted()
+	for _, fact := range le {
+		if len(fact.coef) == 0 && fact.konst > 0 && !fact.bad {
 			return true
 		}
 	}
 	g := f.substitute(goal)
+	if g.bad && !PlantCombinationWraps {
+		return false // its arithmetic left int64: no linear form of the goal
+	}
 	if len(g.coef) == 0 {
 		return g.konst <= 0
 	}
@@ -699,7 +727,16 @@ func (f *facts) entailsFM(goal *linear) bool {
 	// `let` — so a fact kept `len(enc)` while the goal, rewritten now, said
 	// `2·len(a)`, and they stopped matching (hex-2026-09-14 §3). Equality is a
 	// congruence, so rewriting both sides by one set of equations is sound.
-	le := f.substituted()
+	// A fact whose arithmetic left int64 under the equations is no fact, and takes no part
+	if slices.ContainsFunc(le, func(l *linear) bool { return l.bad }) && !PlantCombinationWraps {
+		var exact []*linear
+		for _, l := range le {
+			if !l.bad {
+				exact = append(exact, l)
+			}
+		}
+		le = exact
+	}
 	// A single fact, after substitution.
 	for _, fact := range le {
 		// `fact` says L + a <= 0, i.e. L <= -a. `g` says L + b <= 0, i.e.
@@ -712,8 +749,10 @@ func (f *facts) entailsFM(goal *linear) bool {
 		// The same fact SCALED. `m*L + m*a <= 0` implies `L' + b <= 0` whenever
 		// m*L is exactly L' and m*a >= b — one Farkas multiplier, and what a
 		// strided index needs.
-		if m, ok := scaleTo(fact, g); ok && fact.konst*m >= g.konst {
-			return true
+		if m, ok := scaleTo(fact, g); ok {
+			if p, exact := mulInt64(fact.konst, m); exact && p >= g.konst || PlantCombinationWraps && fact.konst*m >= g.konst {
+				return true
+			}
 		}
 	}
 	// Or the sum of two. `i < alen p` plus `alen p <= alen q` gives
@@ -992,6 +1031,9 @@ func combine(a *linear, ma int64, b *linear, mb int64) (*linear, bool) {
 // constant up — valid over the integers, and the reason a parity fact can close
 // a gap a rational certificate cannot.
 func normalizeRow(r *linear) (*linear, bool) {
+	if r.bad && !PlantCombinationWraps {
+		return nil, false
+	}
 	out := constant(r.konst)
 	var d int64
 	for v, c := range r.coef {
@@ -1002,6 +1044,9 @@ func normalizeRow(r *linear) (*linear, bool) {
 		a := c
 		if a < 0 {
 			a = -a
+		}
+		if a < 0 {
+			return nil, false // −2⁶³ has no magnitude in int64
 		}
 		if d == 0 {
 			d = a

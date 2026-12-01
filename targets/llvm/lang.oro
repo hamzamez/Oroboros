@@ -267,7 +267,7 @@ module lang {
             n < -9223372036854775807 -> "-9223372036854775808"
             else -> {
                 var b := array { 48 : _ ∈ 0..19 }
-                loop m = if n < 0 { 0 - n } else { n }, k = 0, top = 19 {
+                loop m = if n < 0 { 0 - n } else { n }, k = 0, top = 19 invariant 1 <= top {
                     k > 18 && n < 0 -> { b[top - 1] := 45; ascii(b, top - 1, 21 - top) }
                     k > 18 -> ascii(b, top, 20 - top)
                     else -> {

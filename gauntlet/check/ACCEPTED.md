@@ -6264,3 +6264,49 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `gauntlet/differential/cases/loopcarry.oro go`
 - new source — `gauntlet/differential/cases/loopcarry.oro java`
 - new source — `gauntlet/differential/cases/loopcarry.oro windows`
+
+## 2026-12-01 — on b84f2a48, with uncommitted changes
+
+**Reason:** lang.render states its loop's invariant, which a wrapped sum had proven (exactcomb-2026-12-01): one comparison LLVM drops in each windows program that prints an integer, the rest renumbered
+
+1039 runs: 707 emitted, 332 refused; 14770 of 14822 integer operations bounded, 2119 of 2431 loops proven. compiler pass, differential pass, tooling pass.
+
+37 change(s):
+
+- emitted text changed — `examples/callbacks/allwindows.oro windows`
+- emitted text changed — `examples/callbacks/csort.oro windows`
+- emitted text changed — `examples/callbacks/horner.oro windows`
+- emitted text changed — `examples/callbacks/once.oro windows`
+- emitted text changed — `examples/callbacks/visitor.oro windows`
+- emitted text changed — `examples/case/calendar.oro windows`
+- emitted text changed — `examples/io/cmp.oro windows`
+- emitted text changed — `examples/io/count.oro windows`
+- compiler output changed — `examples/io/freq.oro windows`
+- emitted text changed — `examples/io/roundtrip.oro windows`
+- emitted text changed — `examples/io/wc.oro windows`
+- emitted text changed — `examples/logic/bsearch.oro windows`
+- emitted text changed — `examples/logic/leap.oro windows`
+- emitted text changed — `examples/logic/maximum.oro windows`
+- emitted text changed — `examples/logic/merge.oro windows`
+- emitted text changed — `examples/logic/midpoint.oro windows`
+- emitted text changed — `examples/logic/segment.oro windows`
+- emitted text changed — `examples/logic/sorted.oro windows`
+- emitted text changed — `examples/logic/windowtext.oro windows`
+- emitted text changed — `examples/map/collatz.oro windows`
+- emitted text changed — `examples/map/twosum.oro windows`
+- emitted text changed — `examples/map/words.oro windows`
+- compiler output changed — `examples/map/words.oro windows`
+- emitted text changed — `examples/native/find-win.oro windows`
+- emitted text changed — `examples/native/header-win.oro windows`
+- emitted text changed — `examples/native/save-win.oro windows`
+- emitted text changed — `examples/native/shortcircuit-win.oro windows`
+- emitted text changed — `examples/native/status-win.oro windows`
+- emitted text changed — `examples/native/tail-win.oro windows`
+- emitted text changed — `examples/native/wndproc-win.oro windows`
+- emitted text changed — `examples/num/closest.oro windows`
+- emitted text changed — `examples/num/heron.oro windows`
+- emitted text changed — `examples/table/idot.oro windows`
+- emitted text changed — `examples/table/magic.oro windows`
+- emitted text changed — `examples/table/shoelace.oro windows`
+- emitted text changed — `examples/table/sieve-win.oro windows`
+- emitted text changed — `gauntlet/differential/cases/quotient-corner.oro windows`

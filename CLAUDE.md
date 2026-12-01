@@ -669,7 +669,11 @@ that follow it~~ fixed (the same), on every target: W7 exempted every `len`, tru
 at the call, made an `ensure` a false fact, and a read past a table's end compiled. ~~a length taken from one
 arm where the other's is unknown~~ fixed (the same): `if c { a } else { strings.Fields(s) }` had `len(a)`. ~~a record reading its
 next version's field~~ fixed ([openapart](gauntlet/results/openapart-2026-12-01.md), found asking where else the law a random program broke was not kept): a rule opened a binder by its hint where its body
-mentioned that name, and a block's `p.y` was the new `p.x` squared, since records were built.
+mentioned that name, and a block's `p.y` was the new `p.x` squared, since records were built. ~~two facts'
+constants added and wrapped~~ fixed ([exactcomb](gauntlet/results/exactcomb-2026-12-01.md)): `t[k]` at a window message's answer compiled,
+`k <= 2^63-1` beside `-32 <= 0` read as `k <= -2^63+31`. ~~a C struct's
+field claimed by nothing~~ fixed ([structleaf](gauntlet/results/structleaf-2026-12-01.md)): 2^32 + 1 at a POINT's LONG was 1, since structs
+were built.
 
 **Owed from finished steps** (each named in its result document):
 - segments (ADR 0084 item 6, 0070, 0191): two written segments of one buffer, a definition with two segment parameters, a

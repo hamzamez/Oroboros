@@ -1369,6 +1369,10 @@ point too, found eleven, four fixed:
 201. **A loop that carries a record or an option was refused** in 89 of 120 random programs: a loop's variable was a product where no rule took
      it apart, a loop of the unit before a jump, a buffer handed on by an arm that runs a loop first, a remainder bounded before `mod` was
      defined and not after (2026-12-01). **Fixed** ([loopcarry](../../gauntlet/results/loopcarry-2026-12-01.md)).
+206. **A read past a table's end compiled** (2026-12-01): `t[k]` at a window message's answer k, beside `len(t)`. Two facts' constants were added and
+     wrapped. **Fixed** ([exactcomb](../../gauntlet/results/exactcomb-2026-12-01.md)).
+207. **A number too large for a C struct's field compiled** (2026-12-01): `record { x : 2^32 + 1, y : 1 }` at a POINT was the point (1, 1), and at a LONG
+     by address the same. No field was claimed in its set. **Fixed** ([structleaf](../../gauntlet/results/structleaf-2026-12-01.md)).
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

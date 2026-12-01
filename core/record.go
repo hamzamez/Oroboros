@@ -1303,6 +1303,12 @@ func (e *Env) inStructArgs(op *Term, args []*Term, fuel *int) (*Term, bool, erro
 					leaves[j] = optionSectionTerm(leaves[j], lf.ty, lf.path, func() string { k++; return ns[k-1] })
 				}
 			}
+			// EACH LEAF IS IN ITS SET: the encoding is defined there alone, and a C field of fewer bits holds another number
+			for j, lf := range recordLeaves("", in.Rec, nil) {
+				if j < len(leaves) {
+					leaves[j] = leafClaim(lf, leaves[j])
+				}
+			}
 			// AN INLINE ARRAY IS A TABLE OF ITS DECLARATOR'S LENGTH (ADR 0136 item
 			// 3): claimed, since the printer reads that many bytes of it
 			for j, lf := range recordLeaves("", in.Rec, nil) {
@@ -1631,3 +1637,15 @@ func fieldName(x, l string, in ...*Term) string {
 // PlantAgainCaptured names a product an `again` passes #ag1 whatever its arguments mention: a loop that carries a record and an option
 // passes the record where the option's tag was (TestALoopCarriesAnOption).
 var PlantAgainCaptured bool
+
+// leafClaim is a struct's leaf v under the claim that it is in its set, the claim of a call that encodes it (ADR 0094): a range's, decided as
+// any is. A struct's parameter was read as a type, and 2^40 at a LONG's field compiled, the host given its low half.
+func leafClaim(lf leaf, v *Term) *Term {
+	if _, _, ok := IntRangeBig(lf.ty); !ok || PlantStructLeafUnclaimed {
+		return v
+	}
+	return &Term{Kind: KApp, Kids: []*Term{Name(RequireName), Str(ClaimDef), Str(strings.Join(lf.path, ".")), Str(lf.ty), v}}
+}
+
+// PlantStructLeafUnclaimed passes a struct's fields with no claim on their sets (TestAStructsFieldsAreClaimed).
+var PlantStructLeafUnclaimed bool

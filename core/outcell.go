@@ -431,7 +431,7 @@ func (c *cellTr) hostCellRef(d CellDecl, i int, a *Term) *Term {
 		// canonical order, and read back leaf by leaf.
 		ref := []*Term{Name(RefName), Str(st)}
 		for j, lf := range recordLeaves("", rec, nil) {
-			v := lf.read(a)
+			v := leafClaim(lf, lf.read(a))
 			switch {
 			case OptionElem(lf.ty) != "":
 				v = c.optionSection(v, lf)

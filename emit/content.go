@@ -234,7 +234,7 @@ func (r *refiner) recStore(t *core.Term, f *facts, cands []*core.Term, depth int
 				b := l.clone().addScaled(constant(c), -1)
 				if record == nil {
 					record = b
-				} else if d := record.clone().addScaled(b, -1); len(d.coef) != 0 || d.konst != 0 {
+				} else if d := record.clone().addScaled(b, -1); d.bad || len(d.coef) != 0 || d.konst != 0 {
 					whole = false
 					break
 				}
@@ -325,7 +325,7 @@ func (r *refiner) isRecordRun(t *core.Term, k int64, f *facts) bool {
 		b := l.clone().addScaled(constant(c), -1)
 		if record == nil {
 			record = b
-		} else if d := record.clone().addScaled(b, -1); len(d.coef) != 0 || d.konst != 0 {
+		} else if d := record.clone().addScaled(b, -1); d.bad || len(d.coef) != 0 || d.konst != 0 {
 			return false
 		}
 		t = t.Args()[0]

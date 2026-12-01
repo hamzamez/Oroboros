@@ -1,0 +1,20 @@
+use io
+
+fn leap(y ∈ 1980..2300) (Bool) { y % 4 == 0 && (y % 100 != 0 || y % 400 == 0) }
+
+fn year_of(days ∈ 1..100000) (1980..2300) {
+    loop d = days, y = 1980 {
+        y >= 2300 -> y
+        d > 366 && leap(y) -> again(d - 366, y + 1)
+        d > 365 && !leap(y) -> again(d - 365, y + 1)
+        else -> y
+    }
+}
+
+export fn main() {
+    io.print_int(year_of(1))
+    io.print_int(year_of(366))
+    io.print_int(year_of(367))
+    io.print_int(year_of(10593))
+    io.print_int(year_of(10594))
+}

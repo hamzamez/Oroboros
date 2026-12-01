@@ -1,0 +1,733 @@
+# 16. Maps
+
+A table answers one kind of question: *what is at position 7?* Most of the questions a program
+asks are not about positions. How many times have I seen this word? What is the name for error
+404? Have I met this customer number before? The thing you have in your hand is not a place in
+a row. It is a number from anywhere, or a piece of text.
+
+[Chapter 15](15-state.md) ended with a buffer and a count beside it. This chapter is one more
+kind of state, built on that one, and it is the data structure programs lean on more than any
+other except the table itself. So the question is: **how does a program find something by what
+it is, and not by where it was put?**
+
+The answer is three sentences.
+
+> **A map is a table whose positions are keys you choose**: integers from anywhere, or text.
+> `m[k] := v` stores, and `m[k]` looks up.
+>
+> **A lookup can miss**, so its answer is `'some(v)` or `'none`, and a `case` answers for both.
+>
+> **A map is made with room for a stated number of keys, `map(c)`**, and every store is proven
+> to have room.
+
+Along the way: the answer every language gives when a key is missing and why most of them are
+wrong, an IBM memorandum from 1953, the request that stopped half the web's servers in 2011,
+and the program a map was invented for, counting words.
+
+The examples are in [code/state/](code/state/), with chapter 15's. `go run docs/book/check.go
+docs/book/16-maps.md` re-runs every block. Checked 2026-12-01.
+
+---
+
+## 16.1 A table with keys you choose
+
+A table's positions are 0, 1, 2, … in a row. Often the thing you want to look up *by* is not
+like that: a customer number, an error code, a year. A **map** is a table whose positions,
+called **keys**, are whatever integers you put in, or whatever strings (below).
+
+<!-- file docs/book/code/state/map.oro -->
+```go
+use io
+
+fn look(m, k) { case m[k] { 'some(v) -> v; 'none -> -1 } }
+
+export fn main() {
+    m = {
+        var m := map(8)
+        m[42] := 1
+        m[7] := 2
+        m[42] := 3
+        m
+    }
+    io.print_int(look(m, 42))
+    io.print_int(look(m, 7))
+    io.print_int(look(m, 5))
+    io.print_int(len(m))
+
+    codes = map { 200 : 1, 404 : 2, 500 : 3 }
+    io.print_int(look(codes, 404))
+    io.print_int(look(codes, 418))
+}
+```
+
+<!-- run go docs/book/code/state/map.oro -->
+```
+3
+2
+-1
+2
+2
+-1
+```
+
+- **`var m := map(8)`** is an empty map buffer with room declared for 8 keys.
+- **`m[42] := 1`** stores under the key 42. A second store under the same key replaces the
+  first, so `m[42]` ends as 3 and the map has two keys, not three.
+- **`map { 200 : 1, 404 : 2, 500 : 3 }`** writes a map out, as `array { … }` writes a table.
+- **`m[k]`** looks a key up, and here is the difference from a table.
+
+A table's positions are known from its length, so the compiler can *prove* `t[i]` is there.
+A map's keys are whatever was stored, and nothing can know while compiling whether 418 is
+among them. So `m[k]` does not give a value. It gives chapter 11's "something or nothing":
+**`'some(v)`** if the key is there, **`'none`** if it is not. You cannot use the answer
+without a `case`, and the `case` must say what to do about `'none`. `look` says "−1".
+
+Chapter 14 called a table a function on its positions. A map is a function on its keys, and
+each kind of function pays for "is this argument allowed?" in its own way:
+
+| | defined on | how you know the argument is allowed |
+|---|---|---|
+| a function | every member of its parameter's set | the caller proves it, while compiling |
+| a table | positions 0 to len − 1 | you prove `0 <= i < len`, while compiling |
+| a map | the keys stored | you cannot know: the answer is `'some` or `'none`, at run time |
+
+That third row is where other languages each made a choice, and it is instructive how different
+the choices are:
+
+| | a lookup of a key that is not there |
+|---|---|
+| Python | stops the program with `KeyError`, unless you wrote `m.get(k)`, which gives `None` |
+| Java | gives `null`, which is also what it gives for a key stored *with* `null` |
+| Go | gives the zero value, so a missing count and a stored count of 0 look the same unless you ask for the second result, `v, ok := m[k]` |
+| JavaScript, an object used as a map | gives `undefined`, except for keys such as `"constructor"` and `"toString"`, which every object has without your storing them |
+| C++ | `m[k]` *inserts* the key with a default value, so looking can change the map |
+
+Each of these is a way of answering a question that has two answers with a type that has room
+for one. The bugs are the ones you would expect: a null used as if it were a value, a zero
+believed, a web form with a field named `constructor`, a map that grew because someone printed
+it. Go's two-result form and Python's `get` are the honest versions, and both are optional. Here
+the two-answer form is the only one there is.
+
+<!-- file docs/book/code/state/lookup.oro -->
+```go
+export fn lookup(k ∈ 0..1000) (Int) {
+    m = map { 1 : 10, 2 : 20, 5 : 50 }
+    case m[k] { 'some(v) -> v; 'none -> 0 }
+}
+```
+
+<!-- gen go docs/book/code/state/lookup.oro -->
+```go
+func StateLookup(v0 int) int {
+    v15 := map[int]int{1: 10, 2: 20, 5: 50}
+    v17, ok16 := v15[v0]
+    v16 := 1
+    if ok16 {
+        v16 = 0
+    }
+    v19 := (v16 == 0)
+    if v19 {
+        return v17
+    }
+    return 0
+}
+```
+
+<!-- gen browser docs/book/code/state/lookup.oro -->
+```js
+export function stateLookup(v0) {
+    const v15 = {1: 10, 2: 20, 5: 50};
+    const r1 = v15[v0];
+    const v16 = r1 === undefined ? 1 : 0;
+    const v17 = r1 ?? 0;
+    if ((v16 === 0)) {
+        return v17;
+    }
+    return 0;
+}
+```
+
+(The key is `0..1000` and not `Int`. A map's keys are held in words, as a table's elements are,
+and a key of any size, `k ∈ Int`, is refused at the read, though its answer outside the word is
+plainly `'none`; that is not built.)
+
+On Go a map is Go's own `map`, and the lookup is Go's two-result form, `v, ok := m[k]`, which
+is the same "something or nothing" with the flag carried beside the value. JavaScript has
+nothing of the kind: a missing key gives `undefined`, and the compiler turns that into the
+flag, and the value into 0, what Go's `v` holds for a missing key. A `'none` has no value, but
+its place holds the same 0 wherever a `'none` comes from, so two `'none`s compare equal
+(chapter 11) whether one was looked up and the other written.
+
+A map is filled the way §15.3's histogram was, and it removes the histogram's restriction to
+digits. Count how often each value occurs, whatever the values are:
+
+<!-- file docs/book/code/state/tally.oro -->
+```go
+use io
+
+fn look(m, k) { case m[k] { 'some(v) -> v; 'none -> 0 } }
+
+fn tally(t) {
+    var m := map(16)
+    loop i = 0 {
+        i >= len(t) -> m
+        else -> {
+            c = look(m, t[i])
+            m[t[i]] := if 0 <= c && c < 1000000 { c + 1 } else { c }
+            again(i + 1)
+        }
+    }
+}
+
+export fn main() {
+    m = tally(array { 3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5 })
+    io.print_int(len(m))
+    io.print_int(look(m, 5))
+    io.print_int(look(m, 7))
+    ks = keys(m)
+    loop j = 0 {
+        j < len(ks) -> { io.print_int(ks[j]); again(j + 1) }
+        else -> io.print_line("end")
+    }
+}
+```
+
+<!-- run go docs/book/code/state/tally.oro -->
+```
+7
+3
+0
+1
+2
+3
+4
+5
+6
+9
+end
+```
+
+Seven different values, 5 seen three times, 7 never. `look(m, t[i])` reads the count so far
+(0 if the key is new), and the store writes it back one higher. The `if` around `c + 1` is
+chapter 13's stated bound: a value that comes out of a map could be anything, so the program
+says how high a count may go before it stops counting.
+
+**`keys(m)`** is a table of the map's keys, **in ascending order**. That is a decision worth
+knowing. Most languages hand back a map's keys in whatever order their hash table happens to
+hold them, and it differs from run to run and from one machine to another: Go even shuffles
+it on purpose so that nobody relies on it. A program whose output depended on that order
+would not mean one thing. Sorted keys cost a sort, and the same program prints the same lines
+everywhere.
+
+On windows there is no map to borrow: the target is LLVM, and LLVM has integers and memory.
+The compiler builds the map from a table and the program does not change:
+
+<!-- run windows docs/book/code/state/tally.oro -->
+```
+7
+3
+0
+1
+2
+3
+4
+5
+6
+9
+end
+```
+
+## 16.2 The capacity is a promise
+
+The 16 in `map(16)` is the most keys the map will ever hold. Go's maps and JavaScript's
+grow without limit, so why say it? Because a map that grows is an allocation nobody wrote,
+somewhere in the middle of a loop, and because on a target with no map of its own the
+compiler builds one from a table, and a table has a length. One declared number makes the
+map the same thing everywhere.
+
+And a promise in this language is proven. Three keys do not go into a map of two:
+
+<!-- file docs/book/code/state/no-full.oro -->
+```go
+use io
+
+export fn main() {
+    var m := map(2)
+    m[1] := 10
+    m[2] := 20
+    m[3] := 30
+    io.print_int(len(m))
+}
+```
+
+<!-- gen go docs/book/code/state/no-full.oro -->
+```
+gen: state-main: a map's capacity requires len(#vm1) < 2 at a call, which does not follow
+```
+
+(`#vm1` is the compiler's name for the map as it stands after the second store.) Before each
+store the compiler must know that there is room: that the map holds fewer keys than its
+capacity. It counts. An empty map has none, and a store adds at most one: at most, because
+storing to a key already present adds nothing. After two stores there may be two, and two
+is not less than two.
+
+In a loop the count is the loop's:
+
+<!-- file docs/book/code/state/distinct.oro -->
+```go
+export fn distinct(t ∈ Array(0..10^6)) (Int) where len(t) <= 16 {
+    var m := map(16)
+    loop i = 0 {
+        i >= len(t) -> len(m)
+        else -> { m[t[i]] := 1; again(i + 1) }
+    }
+}
+```
+
+<!-- gen go docs/book/code/state/distinct.oro -->
+```go
+note: state-distinct: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
+…
+func StateDistinct(v0 []uint32) int {
+    v6 := make(map[int]int, 16)
+    var v5 int
+    v9 := v6
+    var v10 int = 0
+    var v8 int
+    for ; ; v10 = (v10 + 1) {
+        v11 := len(v0)
+        v12 := (v10 >= v11)
+        if v12 {
+            v15 := len(v9)
+            v8 = v15
+            break
+        }
+        v18 := int(v0[v10])
+        v9[v18] = 1
+        continue
+    }
+    v5 = v8
+    return v5
+}
+```
+
+How many different values are in a table? Store each as a key and count the keys. The
+header says the table has at most 16 values. After `i` trips the map has at most `i` keys
+(the compiler finds that for itself: it is true at the start and each trip keeps it), `i`
+is less than `len(t)` inside the arm, and `len(t)` is at most 16. So there is room, every
+time, and the Go has no test for it. `make(map[int]int, 16)` is Go being told the size in
+advance.
+
+Let the table be one longer and the same loop is refused:
+
+<!-- file docs/book/code/state/no-distinct.oro -->
+```go
+export fn distinct(t ∈ Array(0..10^6)) (Int) where len(t) <= 17 {
+    var m := map(16)
+    loop i = 0 {
+        i >= len(t) -> len(m)
+        else -> { m[t[i]] := 1; again(i + 1) }
+    }
+}
+```
+
+<!-- gen go docs/book/code/state/no-distinct.oro -->
+```
+gen: state-distinct: a map's capacity requires len(#vm) < 16 at a call, which does not follow
+```
+
+Seventeen different values would be seventeen keys. When nothing bounds the input, ask the
+map itself, and decide what the program does when it is full:
+
+<!-- file docs/book/code/state/distinct-guard.oro -->
+```go
+export fn distinct(t ∈ Array(0..10^6)) (Int) {
+    var m := map(16)
+    loop i = 0 {
+        i >= len(t) -> len(m)
+        len(m) < 16 -> { m[t[i]] := 1; again(i + 1) }
+        else -> -1
+    }
+}
+```
+
+<!-- gen go docs/book/code/state/distinct-guard.oro -->
+```go
+note: state-distinct: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
+```
+
+`len(m) < 16` is the fact the store needs, tested where it is needed, and the `else` arm is
+the program's answer to "too many": here −1. That is not a way round the rule. It is what
+the rule is for: the question "what if there are more than I planned for?" has to be
+answered by somebody, and the only choice is whether it is answered in the source or
+discovered in production.
+
+`tally` above needed neither a header nor a test, because it is called on a table written
+out in the program, eleven values long, and the compiler can count to eleven.
+
+A map's values may be records, read with chapter 12's dot after the `case` has found one:
+
+<!-- file docs/book/code/state/mapped.oro -->
+```go
+use io
+
+set Stock = record { count ∈ 0..1000, price ∈ 0..100 }
+
+fn value(m, k) { case m[k] { 'some(s) -> s.count * s.price; 'none -> -1 } }
+
+export fn main() {
+    m = {
+        var m := map(4)
+        m[7] := record { count : 3, price : 20 }
+        m[9] := record { count : 10, price : 5 }
+        m[7] := record { count : 4, price : 20 }
+        m
+    }
+    io.print_int(value(m, 7))
+    io.print_int(value(m, 9))
+    io.print_int(value(m, 8))
+}
+```
+
+<!-- run go docs/book/code/state/mapped.oro -->
+```
+80
+50
+-1
+```
+
+<!-- run windows docs/book/code/state/mapped.oro -->
+```
+80
+50
+-1
+```
+
+Item 7 was written twice, and the second record replaced the first: 4 at 20 is 80. Go keeps the
+records as `struct`s in its own `map`; Windows, which has no map of its own, keeps each record's
+two parts side by side in the slots of a table the program's own code manages.
+
+A map can be read while it is still being filled, and that is what makes it a **memo**: a table
+of answers already found. The Collatz map sends an even n to n/2 and an odd one to 3n + 1, and
+the number of steps to reach 1 obeys L(2k) = L(k) + 1. So for an even n the answer is one more
+than the one already stored for n/2:
+
+<!-- file docs/book/code/state/memo.oro -->
+```go
+use io
+
+fn steps(n ∈ 1..100) (Nat) {
+    loop x = n, k = 0 {
+        x > 1 && k < 1000 && x < 100000000 -> again(if x % 2 == 0 { x / 2 } else { 3 * x + 1 }, k + 1)
+        else -> k
+    }
+}
+
+export fn main() {
+    var m := map(32)
+    m[1] := 0
+    loop n = 2 {
+        n <= 20 -> {
+            l = if n % 2 == 0 {
+                case m[n / 2] { 'some(x) -> if x < 1000 { x + 1 } else { x }; 'none -> steps(n) }
+            } else { steps(n) }
+            m[n] := l
+            again(n + 1)
+        }
+        else -> ()
+    }
+    io.print_int(case m[9] { 'some(x) -> x; 'none -> -1 })
+    io.print_int(case m[18] { 'some(x) -> x; 'none -> -1 })
+}
+```
+
+<!-- run go docs/book/code/state/memo.oro -->
+```
+19
+20
+```
+
+<!-- run windows docs/book/code/state/memo.oro -->
+```
+19
+20
+```
+
+Each pass reads `m[n / 2]` and then stores `m[n]`. The read changes nothing, so the map after it
+is the map before it, and the store is proven to have room: one key per pass, nineteen passes,
+32 places. L(9) = 19 was computed by `steps`, and L(18) = 20 was found in the map.
+
+Two maps are equal when they have the same keys and the same value at each: the diagonal again,
+for a function defined on finitely many keys. The order the keys went in is not part of it:
+
+<!-- file docs/book/code/state/same-map.oro -->
+```go
+use io
+
+fn pair(a ∈ 1..3, b ∈ 1..3) {
+    var m := map(8)
+    m[a] := 10 * a
+    m[b] := 10 * b
+    m
+}
+
+fn yes(b ∈ Bool) (String) { if b { "equal" } else { "different" } }
+
+export fn main() {
+    io.print_line(yes(pair(1, 2) == pair(2, 1)))
+    io.print_line(yes(pair(1, 2) == pair(1, 3)))
+    io.print_line(yes(pair(2, 2) == pair(2, 2)))
+}
+```
+
+<!-- run go docs/book/code/state/same-map.oro -->
+```
+equal
+different
+equal
+```
+
+<!-- run windows docs/book/code/state/same-map.oro -->
+```
+equal
+different
+equal
+```
+
+Go compares with `maps.Equal` and the JVM with its map's `equals`. On Windows a map is a table
+of places, and where a key lands depends on what was inserted before it, so two equal maps can
+be two different tables: there `==` is a loop in the language, over the keys of one, looking
+each up in the other, after comparing how many keys each has.
+
+## 16.3 Words as keys
+
+A key may also be a string, and then a map counts words:
+
+<!-- file docs/book/code/state/words.oro -->
+```go
+use io
+
+fn count(ws ∈ Array(String)) where len(ws) <= 100 {
+    var m := map(100)
+    loop i = 0 {
+        i >= len(ws) -> ()
+        else -> {
+            m[ws[i]] := (case m[ws[i]] { 'some(n) -> n; 'none -> 0 }) + 1
+            again(i + 1)
+        }
+    }
+    m
+}
+
+fn show(m, k) { io.print_line(k ++ " " ++ (case m[k] { 'some(n) -> decimal(n); 'none -> "never" })) }
+
+export fn main() {
+    m = count(array { "the", "cat", "saw", "the", "toString", "the" })
+    show(m, "the")
+    show(m, "toString")
+    show(m, "constructor")
+    ks = keys(m)
+    loop i = 0 {
+        i >= len(ks) -> ()
+        else -> { io.print(ks[i] ++ " "); again(i + 1) }
+    }
+    io.print_line("")
+}
+```
+
+<!-- run go docs/book/code/state/words.oro -->
+```
+the 3
+toString 1
+constructor never
+cat saw the toString
+```
+
+<!-- run windows docs/book/code/state/words.oro -->
+```
+the 3
+toString 1
+constructor never
+cat saw the toString
+```
+
+`toString` and `constructor` are there on purpose. On JavaScript the first dictionary anyone
+reaches for is an object, and an object answers for names nobody stored: `m["constructor"]` is
+a function. The word was never counted, and a program that asked would be told it was. The
+language's map answers for what was stored and for nothing else, on every host: Go's
+`map[string]int`, the JVM's `HashMap`, JavaScript's `Map`, and on Windows the program's own
+table, where a word is found by a **hash**, a number computed from its letters, so that two
+equal words begin looking in the same place. `keys` are in the order on strings (chapter 10).
+
+Nothing here needed a guard. A count starts at 1 and grows by one each time round, and the loop
+goes round at most a hundred times, so `n + 1` is proven: what is read back from a map is
+bounded by what was stored in it.
+
+**Some history.** Hashing is Hans Peter Luhn's idea, in an IBM memorandum of January 1953, for
+finding a word by arithmetic on its letters; Arnold Dumey printed it first, in 1956. The hash
+here is Fowler, Noll and Vo's (1991), a multiplication and an exclusive or for each byte.
+
+A hash table is fast only while its keys land in different places, and somebody who knows the
+hash function can choose keys that do not. In December 2011 two researchers showed that a single
+web request carrying a few hundred kilobytes of chosen form-field names would keep a server busy
+for minutes, on PHP, Java, Python, Ruby and most of the rest at once, because every one of them
+put the names into a hash table with a function anyone could read. The languages answered by
+mixing a secret, chosen when the program starts, into the hash. On Go, Java and JavaScript the
+map here is the host's own and has the host's defences. On Windows it is the table described
+above, with a plain FNV, and a program that takes its keys from strangers should bound how many
+it accepts, which `map(c)` makes it say anyway.
+
+A key of any other kind is refused:
+
+<!-- file docs/book/code/state/no-bool-key.oro -->
+```go
+export fn flags(b ∈ Bool) (Int) {
+    var m := map(4)
+    m[b] := 1
+    len(m)
+}
+```
+
+<!-- gen go docs/book/code/state/no-bool-key.oro -->
+```
+gen: state-flags: a map's key is an integer or a string, and this one's is Bool: a lookup needs a dictionary whose equality is the key's on every target, built for the two alone (maps.md §2, ADR 0189)
+```
+
+## 16.4 Two numbers that add up
+
+The best-known small problem a map solves is the first one on the list every programmer
+practises from before an interview: *given some numbers and a target, find two of them that add
+up to the target.* The obvious program tries every pair, which for a million numbers is half a
+trillion additions. The map makes it one pass. Walk the numbers once, and at each ask: *have I
+already seen the number that would complete this one?* If the target is 9 and this number is 7,
+the question is whether 2 has gone by.
+
+<!-- file docs/book/code/state/two-sum.oro -->
+```go
+use io
+
+// the positions of two elements that add up to t, or (-1, -1)
+fn two_sum(a ∈ Array(0..1000), t ∈ 0..2000) (-1..1000, -1..1000) {
+    var seen := map(16)
+    var first := -1
+    var second := -1
+    loop j = 0 {
+        j < len(a) && j < 16 && first < 0 -> {
+            case seen[t - a[j]] {
+                'some(i) -> { first := i; second := j }
+                'none -> ()
+            }
+            seen[a[j]] := j
+            again(j + 1)
+        }
+        else -> ()
+    }
+    (first, second)
+}
+
+fn show(a ∈ Array(0..1000), t ∈ 0..2000) {
+    (i, j) = two_sum(a, t)
+    io.print_line(decimal(t) ++ ": " ++ decimal(i) ++ " " ++ decimal(j))
+}
+
+export fn main() {
+    a = array { 2, 7, 11, 15 }
+    show(a, 9)
+    show(a, 26)
+    show(a, 22)
+    show(a, 5)
+}
+```
+
+<!-- run go docs/book/code/state/two-sum.oro -->
+```
+9: 0 1
+26: 2 3
+22: 1 3
+5: -1 -1
+```
+
+<!-- run windows docs/book/code/state/two-sum.oro -->
+```
+9: 0 1
+26: 2 3
+22: 1 3
+5: -1 -1
+```
+
+`seen` maps each number met so far to the position it was met at. At position `j` the program
+looks up `t - a[j]`, the number that would complete this one. `'some(i)` means it went by at
+position `i`, and the pair is found; `'none` means not yet. Either way this number is then
+stored, for whoever comes later. 2 + 7 is 9, at positions 0 and 1. 11 + 15 is 26. 7 + 15 is 22.
+Nothing here adds up to 5, and the answer for that is the pair of −1s the cells started with.
+
+Three small things, each from an earlier section.
+
+- **The key may be negative.** With a target of 5 and the number 15 the lookup is at −10. No
+  such key was ever stored, the answer is `'none`, and nothing needed guarding. A table could
+  not be asked that question at all.
+- **`j < 16` is the room.** The map was made for sixteen keys and one is stored per trip, so
+  the guard is what proves each store fits (§16.2). A real version would take the capacity
+  from the table's length.
+- **`first < 0` stops at the first pair.** A `loop` has no `break`; the condition for going on
+  says it.
+
+The quadratic program and this one give the same answers, and `examples/map/twosum.oro` in the
+repository runs both on every target and counts the agreements.
+
+## 16.5 What is not here
+
+What maps do not do today, plainly:
+
+- **Keys are integers and strings.** A key needs `==`, which every first-order value has, and on
+  every host a dictionary that decides by it, which is built for those two. A pair, a record or
+  a Boolean is no key yet.
+- **A value is bounded by its loop, where the loop is.** Counted in one loop it needs no guard;
+  a map handed to a function and stored into there is bounded by what that function says.
+
+---
+
+## What to remember
+
+- **A map is a table with keys you choose, integers or strings.** `m[k] := v` stores, `m[k]`
+  gives `'some(v)` or `'none`, `keys(m)` is the keys in ascending order, `len(m)` how many.
+- **A lookup that might miss says so.** There is no default value and no error at run time;
+  the `case` on the answer is where the program says what a missing key means.
+- **`map { k : v, … }` is a map written out**, and `var m := map(c)` one you fill, in a scope,
+  as a buffer is filled.
+- **`map(c)` holds at most `c` keys, and each store is proven to have room**: from a bound on
+  the input, or under `len(m) < c`.
+- **Ask the map the question whose answer you want next.** Two Sum looks up the number that
+  would complete the one in hand, and one pass replaces every pair.
+- **A value read back is bounded by what was stored**, so a count kept in a map needs no guard
+  where the loop that counts is the loop that bounds it.
+- **Two maps are equal when they hold the same keys with the same values.**
+- **On Go, the JVM and JavaScript a map is the host's own.** On Windows it is a table in this
+  language, each key found by a hash of its bytes, and the answers are the same.
+
+## Not built yet, and the decisions
+
+Not built, each waiting for a program that needs it:
+
+- **A map read at a key of any size** (§16.1): `m[k]` with `k ∈ Int` is refused as an operand
+  above the word, though no such key can be in the map and the answer is `'none`.
+- **A key that is neither an integer nor text**: a pair, a record, a Boolean, a table.
+- **A map that grows past its capacity**, and removing a key.
+- **A number with a point as a map's value** (chapter 9).
+- **A map handed to an entry point by its host**, as Go's own `map[string]int`, is set aside.
+
+The decisions behind the chapter, each with what was rejected: a map is state in a scope, as a
+buffer is ([ADR 0058](../decisions/0058-a-map-buffer-is-a-state-binder-holding-a-map.md)); its
+capacity is a claim about how many keys it holds
+([0121](../decisions/0121-a-maps-capacity-is-a-claim-on-its-len.md)); on the hosts without a
+map it is a table of cells, made after everything is proven
+([0120](../decisions/0120-a-map-on-the-llvm-layer-is-realized-after-the-decision.md)); a map is
+held position by position as a table is, and its key may be anything with an equality every
+host can decide, which today is integers and text
+([0189](../decisions/0189-a-table-is-represented-position-by-position.md)); equality of maps
+([0186](../decisions/0186-equality-is-the-diagonal.md)). The specification is
+[spec/maps.md](../spec/maps.md).
+
+---
+
+Next: [chapter 17](17-failures.md), Failures. What a function says when it cannot do what it was asked.

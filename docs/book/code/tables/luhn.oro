@@ -1,0 +1,28 @@
+use io
+
+// One digit's share of the sum: every second digit, counting from the right, is doubled,
+// and a doubled digit above 9 has its own two digits added, which is the same as taking 9 off.
+fn share(x ∈ 0..9, doubled ∈ Bool) (0..9) {
+    case {
+        !doubled  -> x
+        x * 2 > 9 -> x * 2 - 9
+        else      -> x * 2
+    }
+}
+
+fn luhn?(d ∈ Array(0..9)) (Bool) {
+    n = len(d)
+    total = loop i = 0, sum = 0 {
+        i < n -> again(i + 1, sum + share(d[n - 1 - i], i % 2 == 1))
+        else -> sum
+    }
+    total % 10 == 0
+}
+
+fn says(ok ∈ Bool) (String) { if ok { "a possible card number" } else { "mistyped" } }
+
+export fn main() {
+    io.print_line(says(luhn?(array { 4, 5, 3, 9, 1, 4, 8, 8, 0, 3, 4, 3, 6, 4, 6, 7 })))
+    io.print_line(says(luhn?(array { 4, 5, 3, 9, 1, 4, 8, 8, 0, 3, 4, 3, 6, 4, 7, 6 })))
+    io.print_line(says(luhn?(array { 4, 5, 3, 9, 1, 4, 8, 8, 0, 3, 4, 3, 6, 4, 6, 8 })))
+}

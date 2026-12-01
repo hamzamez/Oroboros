@@ -33,13 +33,18 @@ across 21 chapters, and a chapter that stops saying what the compiler gives fail
 | | **III. Repetition and storage** | |
 | 13 | [`loop`](docs/book/13-loop.md) | the one way to repeat, and knowing that it stops |
 | 14 | [Tables](docs/book/14-tables.md) | a table is a function on `0..len-1`, and an index is proven |
-| 15 | [State](docs/book/15-state.md) | `var`, buffers, maps, cells lent with `inout` |
-| 16 | [Failures](docs/book/16-failures.md) | a failure is a value: `try`, `expect`, and results that must be used |
+| 15 | [State](docs/book/15-state.md) | `var`, buffers, cells lent with `inout` |
+| 16 | [Maps](docs/book/16-maps.md) | a map of a stated capacity; a read is an option |
+| 17 | [Failures](docs/book/17-failures.md) | a failure is a value: `try`, `expect`, and results that must be used |
 | | **IV. Claims and hosts** | |
-| 17 | [Claims](docs/book/17-claims.md) | how a header's claims are proven, and where the method stops |
-| 18 | [Targets](docs/book/18-targets.md) | declaring a platform's function, a function the platform calls, and portability computed |
-| 19 | [Calling C](docs/book/19-c.md) | a C function by its prototype, structs as records, a window procedure |
-| 20 | [A whole program](docs/book/20-whole.md) | one real program, read from its first line to its last |
+| 18 | [Claims](docs/book/18-claims.md) | how a header's claims are proven |
+| 19 | [Proofs](docs/book/19-proofs.md) | `ensure`, formulas, assertions, a table's order proven, and where the method stops |
+| 20 | [Targets](docs/book/20-targets.md) | declaring a platform's function, a function the platform calls, and portability computed |
+| 21 | [Calling C](docs/book/21-c.md) | a C function by its prototype, structs as records, a window procedure |
+| | **V. Whole programs** | |
+| 22 | [A whole program](docs/book/22-whole.md) | one real program, read from its first line to its last |
+| 23 | [Counting words](docs/book/23-words.md) | a second, with a map |
+| 24 | [A text editor](docs/book/24-window.md) | a third, with a window |
 
 ## A first program
 

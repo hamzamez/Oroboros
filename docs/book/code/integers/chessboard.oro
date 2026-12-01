@@ -1,0 +1,9 @@
+use io
+
+export fn main() {
+    total = loop square = 1, grains = 1, total = 0 {
+        square <= 64 -> again(square + 1, grains * 2, total + grains)
+        else -> total
+    }
+    io.print_int(total)
+}

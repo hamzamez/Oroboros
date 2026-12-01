@@ -1,0 +1,19 @@
+use io
+
+fn count_of(m, w) { case m[w] { 'some(k) -> k; 'none -> 0 } }
+
+export fn main() {
+    words = array { "the", "quick", "the", "lazy", "the", "quick" }
+    var m := map(16)
+    loop i = 0 {
+        i < len(words) -> {
+            w = words[i]
+            m[w] := count_of(m, w) + 1
+            again(i + 1)
+        }
+        else -> ()
+    }
+    io.print_int(count_of(m, "the"))
+    io.print_int(count_of(m, "quick"))
+    io.print_int(count_of(m, "dog"))
+}

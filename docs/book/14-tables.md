@@ -26,7 +26,7 @@ Along the way: why counting starts at zero, the bug that leaked the internet's p
 billion in thirty steps, and how to build lists and grids when there are no pointers.
 
 The examples are in [code/tables/](code/tables/). `go run docs/book/check.go
-docs/book/14-tables.md` re-runs every block. Checked 2026-11-16.
+docs/book/14-tables.md` re-runs every block. Checked 2026-12-01.
 
 ---
 
@@ -425,6 +425,65 @@ element, and elements are in 0..1000.
 
 ---
 
+### A check you have used: the last digit of a card number
+
+The last digit of a credit card number is not part of the account. It is computed from the
+others, so that a mistyped number is almost never another valid number. The method is Hans Peter
+Luhn's, an engineer at IBM, who patented it in 1960 for a hand-held mechanical device. Walk the
+digits from the right. Double every second one, and if doubling gives two digits, add them
+together. Sum everything. A valid number's sum ends in 0.
+
+<!-- file docs/book/code/tables/luhn.oro -->
+```go
+use io
+
+// One digit's share of the sum: every second digit, counting from the right, is doubled,
+// and a doubled digit above 9 has its own two digits added, which is the same as taking 9 off.
+fn share(x ∈ 0..9, doubled ∈ Bool) (0..9) {
+    case {
+        !doubled  -> x
+        x * 2 > 9 -> x * 2 - 9
+        else      -> x * 2
+    }
+}
+
+fn luhn?(d ∈ Array(0..9)) (Bool) {
+    n = len(d)
+    total = loop i = 0, sum = 0 {
+        i < n -> again(i + 1, sum + share(d[n - 1 - i], i % 2 == 1))
+        else -> sum
+    }
+    total % 10 == 0
+}
+
+fn says(ok ∈ Bool) (String) { if ok { "a possible card number" } else { "mistyped" } }
+
+export fn main() {
+    io.print_line(says(luhn?(array { 4, 5, 3, 9, 1, 4, 8, 8, 0, 3, 4, 3, 6, 4, 6, 7 })))
+    io.print_line(says(luhn?(array { 4, 5, 3, 9, 1, 4, 8, 8, 0, 3, 4, 3, 6, 4, 7, 6 })))
+    io.print_line(says(luhn?(array { 4, 5, 3, 9, 1, 4, 8, 8, 0, 3, 4, 3, 6, 4, 6, 8 })))
+}
+```
+
+<!-- run go docs/book/code/tables/luhn.oro -->
+```
+a possible card number
+mistyped
+mistyped
+```
+
+The second number has its last two digits swapped and the third has one digit wrong, the two
+mistakes people make most. Three things in it are this chapter's:
+
+- **The walk is from the right**, `d[n - 1 - i]`. The compiler has to see that `n - 1 - i` is a
+  position: at least 0 because `i < n`, and below `n` because `i` is at least 0. Both follow from
+  the guard, and nothing is checked when it runs.
+- **`d ∈ Array(0..9)`** says every element is a digit, so `share` may claim its argument is in
+  `0..9`, and the call proves it from the table's set alone.
+- **The sum is an ordinary machine integer**, with no limit written: each share is at most 9,
+  and the compiler knows that no table has more positions than a machine can address, so nine
+  times that many still fits a word.
+
 ## 14.4 A table by a rule
 
 Listing values is fine for twelve months. For the first thousand squares you want to say
@@ -580,7 +639,7 @@ func TablesTwoOfThem(v0 int) int {
 
 There is no table in either function. No `make`, no storage, nothing filled in.
 
-It follows from 13.1: a table is a function. A table given by a rule is a function given by
+It follows from §14.1: a table is a function. A table given by a rule is a function given by
 a formula, and **looking up position `k` in it is calling that function**: put `k` where the
 rule has `i`. So `sq[i]` is `i * i`, by chapter 2's substitution. `len(sq)` is `n`, because
 the rule says so. `sq[3]` is `3 * 3`, which is 9, computed while compiling. The name `sq` was
@@ -630,14 +689,50 @@ other languages work hard to find it. Here it is not an optimization that may or
 happen. It is what the words mean.
 
 So when *is* a rule stored? When it has to exist as a block of memory: above all, when a
-table is the result of an exported function, as in 13.4. The caller is outside the program
+table is the result of an exported function, as in §14.4. The caller is outside the program
 and cannot be handed a formula. Inside a program a rule is a formula until something
 forces the issue.
 
 A rule is recomputed at each lookup. That is the price: `sq[i]` costs a multiplication each
 time, where a stored table costs a memory read. For a cheap rule that is a good trade. For a
-rule that is expensive and looked up many times, you want it stored, and chapter 15 has the
-way to build a table in memory.
+rule that is expensive and looked up many times, you want it stored, and you say so:
+**`alloc(rule)`** is the same table, written out in memory once.
+
+<!-- file docs/book/code/tables/stored.oro -->
+```go
+export fn both_ends(n ∈ 0..1000) (Int) {
+    sq = alloc(array { k * k : k ∈ 0..n-1 })
+    loop i = 0, acc = 0 {
+        i < n -> again(i + 1, acc + sq[i] * sq[n - 1 - i])
+        else -> acc
+    }
+}
+```
+
+<!-- gen go docs/book/code/tables/stored.oro -->
+```go
+func TablesBothEnds(v0 int) int {
+    var n9 int = v0
+    v9 := make([]uint32, n9)
+    for v10 := 0; v10 < n9; v10++ {
+        var e9 int
+        v11 := (v10 * v10)
+        e9 = v11
+        v9[v10] = uint32(e9)
+    }
+…
+            v22 := int(v9[v15])
+…
+            v26 := int(v9[v25])
+```
+
+Now there is a `make`, a loop that fills it, and two reads per trip where the rule alone would
+have multiplied twice. Notice the element: a `uint32`. Nobody wrote a width. The squares of
+numbers below 1000 are below a million, which fits in 32 bits, and the compiler chose the
+narrowest element the proof allows, a quarter of the memory of a table of Go `int`s.
+
+`alloc` changes no answer, only where the work is done, so try the program without it first.
+Chapter 15 has the other way to get a table in memory: build it a piece at a time.
 
 ---
 
@@ -737,7 +832,7 @@ equal
 ```
 
 Reversing twice changes nothing, reversing once does here, and `1, 2, 1` reads the same both
-ways. No reversed table is ever built: `reversed(t)` is a rule (14.5), and comparing a rule with a
+ways. No reversed table is ever built: `reversed(t)` is a rule (§14.5), and comparing a rule with a
 table reads both at each position, so the comparison is one loop over `t`. Where two stored tables
 are compared, each host's own comparison does it (Go's `slices.Equal`, the JVM's
 `Arrays.equals`), and on a host with none, a loop written in the language.
@@ -1006,6 +1101,57 @@ counter begins: walk the bytes until one is a space (32).
 
 ---
 
+### A whole message
+
+Chapter 10 enciphered Caesar's letters one at a time, because a program cannot walk along a
+string. It can walk along bytes. Here is the cipher for a whole message, any shift:
+
+<!-- file docs/book/code/tables/caesar.oro -->
+```go
+use io
+
+fn shift(c ∈ 0..127, k ∈ 0..25) (0..127) {
+    case {
+        65 <= c && c <= 90  -> 65 + (c - 65 + k) % 26
+        97 <= c && c <= 122 -> 97 + (c - 97 + k) % 26
+        else                -> c
+    }
+}
+
+fn caesar(message ∈ Array(0..127), k ∈ 0..25) (String) {
+    coded = alloc(array { shift(message[i], k) : i ∈ 0..len(message)-1 })
+    ascii(coded, 0, len(coded))
+}
+
+export fn main() {
+    // "Veni, vidi, vici"
+    plain = array { 86, 101, 110, 105, 44, 32, 118, 105, 100, 105, 44, 32, 118, 105, 99, 105 }
+    io.print_line(caesar(plain, 3))
+    io.print_line(caesar(plain, 13))
+    io.print_line(caesar(plain, 0))
+}
+```
+
+<!-- run go docs/book/code/tables/caesar.oro -->
+```
+Yhql, ylgl, ylfl
+Irav, ivqv, ivpv
+Veni, vidi, vici
+```
+
+<!-- run windows docs/book/code/tables/caesar.oro -->
+```
+Yhql, ylgl, ylfl
+Irav, ivqv, ivpv
+Veni, vidi, vici
+```
+
+The coded message is a table by a rule, one `shift` per position, stored with `alloc` because
+`ascii` needs real bytes to make text from. Capitals and small letters each go round their own
+alphabet, and the commas and spaces fall to the last arm and pass through. A shift of 13 is
+chapter 1's ROT13, and a shift of 0 is the proof that nothing else was changed. `ascii` asks that
+every byte be below 128 (chapter 10), and `shift`'s result set, `(0..127)`, is what tells it so.
+
 ## 14.10 Thirty steps to search a billion
 
 To find a name in a phone book you do not start at page one. You open in the middle, see
@@ -1211,8 +1357,8 @@ func TablesMain() int {
 `t[i].area` reads a record out of a table and a part out of the record. And look at what ran:
 no table at all, and no `side`. §14.5's rule took no memory, the loop asked only for `area`, and
 `k * k` was computed where it was read. A table of records written as a list of values,
-`array { record { … }, record { … } }`, is refused today where its index is not known (13.12),
-as a table of tuples is.
+`array { record { … }, record { … } }`, works the same way, and where it must be stored it is
+stored as its parts, one table for each.
 
 Then the three debts.
 
@@ -1388,7 +1534,7 @@ func TablesArea(v0 []byte) int {
 `sides[i][0]` is the first part of pair `i`, and `sides[i][1]` the second. `0..100 × 0..100`
 is chapter 11's product set. Look at what Go received: one flat `[]byte`, the pairs laid end
 to end. Pair `i` is at positions `2 * i` and `2 * i + 1`, and the number of pairs is the
-byte count halved (`>> 1`). It is 13.11's grid, two wide, worked out for you, with every
+byte count halved (`>> 1`). It is §14.11's grid, two wide, worked out for you, with every
 index proven from the one guard `i < len(sides)`.
 
 Chapter 11's pattern takes a pair apart by name, here as anywhere:
@@ -1558,7 +1704,7 @@ read of it is checked against its own length. `i` must still be proven in 0..2, 
 - **A table cannot be changed.** Building one a piece at a time, or updating a position, is
   chapter 15.
 - **A table of tables is written out, never made by a rule, received or built.** A grid that is
-  computed is one table (13.11).
+  computed is one table (§14.11).
 - **`==` on tables of integers, Booleans and strings only.** A table of tables is compared by
   its rows, in a loop.
 
@@ -1608,6 +1754,41 @@ the rule that takes no memory until needed is from APL (1962) and its descendant
 - **Binary search**: keep a segment and its midpoint, halve each time. Carry the facts the
   compiler cannot find as a guard, and check termination yourself where it says "0 of 1".
 - **For records, lists, trees and grids, hold positions where others hold pointers.**
+
+## Not built yet, and the decisions
+
+Not built, each waiting for a program that needs it:
+
+- **A table of tables made by a rule, received, or built** (§14.12): one written out as a list
+  works. On the hosts that have their own tables of tables it is a matter of saying so; on
+  Windows it needs storage inside storage, with each inner table released at the right moment.
+- **A fold run several elements at a time.** A sum or a comparison over a table is the kind of
+  loop a processor's vector instructions do four or eight elements at once; the rule that says
+  when that is correct is decided
+  ([ADR 0085](../decisions/0085-a-vector-is-a-representation-of-a-table-and-a-fold-vectorizes-iff-it-is-a-homomorphism.md))
+  and not built.
+- **A loop over a table's elements without an index**, and the comprehensions other languages
+  have (filter, group), are researched and wait for programs that ask
+  ([formers-research.md](../formers-research.md)).
+
+The decisions behind the chapter, each with what was rejected: a table is a function on its
+positions, and every data form is a function with a different domain
+([spec/tables.md](../spec/tables.md), [spec/data.md](../spec/data.md)); one former for
+collections ([ADR 0059](../decisions/0059-a-tag-is-a-quoted-symbol-and-collections-have-one-former.md));
+a rule is stored at the program's edge, or where the author writes `alloc`
+([0115](../decisions/0115-a-rule-at-an-exports-boundary-is-its-extension.md),
+[0176](../decisions/0176-a-rule-at-a-hosts-argument-is-its-extension.md)); a table's set is a
+claim about each element, owed at a call
+([0170](../decisions/0170-a-tables-set-is-a-formula-at-a-call-and-in-a-body.md),
+[0197](../decisions/0197-a-headers-set-is-a-claim-whatever-it-is-of.md)); each element is held
+as narrowly as its set is proven
+([0189](../decisions/0189-a-table-is-represented-position-by-position.md)); a part of a table
+([0074](../decisions/0074-a-segment-is-its-function-restricted-wherever-its-table-is.md)); the
+midpoint decided in Presburger arithmetic
+([0148](../decisions/0148-where-the-box-forgets-a-relation-presburger-arithmetic-decides.md)); the
+order on tables ([0187](../decisions/0187-utf-8-is-an-isomorphism-and-the-order-is-its-pullback.md)).
+
+---
 
 Next: [chapter 15](15-state.md), State. Building a table a piece at a time, and why a table still never
 changes under you.

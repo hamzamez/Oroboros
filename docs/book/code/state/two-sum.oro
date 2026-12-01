@@ -1,0 +1,33 @@
+use io
+
+// the positions of two elements that add up to t, or (-1, -1)
+fn two_sum(a ∈ Array(0..1000), t ∈ 0..2000) (-1..1000, -1..1000) {
+    var seen := map(16)
+    var first := -1
+    var second := -1
+    loop j = 0 {
+        j < len(a) && j < 16 && first < 0 -> {
+            case seen[t - a[j]] {
+                'some(i) -> { first := i; second := j }
+                'none -> ()
+            }
+            seen[a[j]] := j
+            again(j + 1)
+        }
+        else -> ()
+    }
+    (first, second)
+}
+
+fn show(a ∈ Array(0..1000), t ∈ 0..2000) {
+    (i, j) = two_sum(a, t)
+    io.print_line(decimal(t) ++ ": " ++ decimal(i) ++ " " ++ decimal(j))
+}
+
+export fn main() {
+    a = array { 2, 7, 11, 15 }
+    show(a, 9)
+    show(a, 26)
+    show(a, 22)
+    show(a, 5)
+}

@@ -29,7 +29,7 @@ has two names for one thing, a way of finding primes that is twenty-two centurie
 what a compiler really does with your variables.
 
 The examples are in [code/state/](code/state/). `go run docs/book/check.go
-docs/book/15-state.md` re-runs every block. Checked 2026-11-16.
+docs/book/15-state.md` re-runs every block. Checked 2026-12-01.
 
 ---
 
@@ -364,7 +364,7 @@ The reading above says why. Each `:=` starts a new name, and a later use means t
 handed to something that applies it later. Where `add` is written, "the latest `n`" has no
 answer. Of the functions met so far, a loop's body is the one that may mention a cell, because
 `loop` applies it in an order the program states, and `again` passes the cell's next value as it
-passes the counter's. Chapter 19 meets one more, a window procedure, for the same kind of reason.
+passes the counter's. Chapter 21 meets one more, a window procedure, for the same kind of reason.
 
 The working form says what `add` meant: take the value in, give the new one back, and let the
 block write it.
@@ -388,8 +388,8 @@ export fn main() {
 3
 ```
 
-Until 2026-11-20 the first program compiled and printed 0, the writes inside `add` lost (the
-book's finding 102). A function *read* the cell no better: `get = fn() { n }` gave the cell's
+Until 2026-11-20 the first program compiled and printed 0, the writes inside `add` lost. A
+function *read* the cell no better: `get = fn() { n }` gave the cell's
 first value, whatever had been written since.
 
 The same function may write the cell when it is handed straight to a definition:
@@ -890,11 +890,26 @@ either being wrong on its own:
 ```
 
 Two names for one changeable thing is called **aliasing**. Every "who changed my list?" bug
-is this. Section 14.2 said `y = x` takes a value that then stays put, and that has to hold
+is this. §15.2 said `y = x` takes a value that then stays put, and that has to hold
 for tables as well. With a number it is free: the number is copied. With a million-element
 buffer there are only three choices. Copy it (slow, and silently so). Let the two names share
 it (the bug above). Or refuse the second name while writing is possible. This language takes
 the third.
+
+The worst aliasing is between two things running at once. The Therac-25 was a radiation therapy
+machine of the 1980s, controlled by one program in which the task that read the operator's
+keyboard and the task that set up the beam shared a few variables in memory, with nothing to
+stop one reading while the other was half way through writing. An operator who typed a
+prescription, noticed a slip and corrected it within about eight seconds could leave the two
+tasks believing different things: the screen showed the corrected, gentle mode, and the machine
+fired the other, about a hundred times the dose. Six patients were badly overdosed between 1985
+and 1987, and at least three died. The earlier model had the same fault in its program and a
+mechanical lock that hid it; the Therac-25 had taken the lock out and trusted the software.
+Nancy Leveson's report on the accidents is the paper every software engineer should read once.
+
+This language has no tasks yet, so that exact accident cannot be written. The rule that prevents
+its small cousin above is the same one a design with tasks will need: something that can change
+has one name, and whoever has the name is the only one who can be looking.
 
 That is the full answer to the chapter's question. A value you hold never changes, because
 the only things that change are buffers, and nobody but the one name that is filling a
@@ -996,7 +1011,7 @@ bottom. Everything below `i` is already in order when `sink` starts, so one valu
 into place keeps it in order.
 
 The swap is three lines and a name, `tmp`. `tmp = b[j]` takes the *value* at `j`, a number,
-which stays what it was when `b[j]` is overwritten on the next line: 14.2 again.
+which stays what it was when `b[j]` is overwritten on the next line: §15.2 again.
 
 `sink`'s first arm is its guard and its proof: below it `0 < j` and `j < len(b)`, so both
 `b[j]` and `b[j - 1]` are positions.
@@ -1073,7 +1088,7 @@ export fn both(n ∈ 0..100) (Int) {
 gen: docs/book/code/state/no-twice.oro: both: R2: the buffer b is handed to one call twice (a call borrows a buffer once; spec/local.md §2.1, ADR 0052): mix(b, b)
 ```
 
-Inside `mix`, `a` and `c` would be two names for one buffer: 14.5's alias, arriving through
+Inside `mix`, `a` and `c` would be two names for one buffer: §15.5's alias, arriving through
 the parameter list.
 
 <!-- run browser docs/book/code/state/insertion.oro -->
@@ -1509,568 +1524,17 @@ until there is none". Neither is wrong. This one makes you write the limit down.
 
 ---
 
-## 15.9 Maps
-
-A table's positions are 0, 1, 2, … in a row. Often the thing you want to look up *by* is not
-like that: a customer number, an error code, a year. A **map** is a table whose positions,
-called **keys**, are whatever integers you put in, or whatever strings (below).
-
-<!-- file docs/book/code/state/map.oro -->
-```go
-use io
-
-fn look(m, k) { case m[k] { 'some(v) -> v; 'none -> -1 } }
-
-export fn main() {
-    m = {
-        var m := map(8)
-        m[42] := 1
-        m[7] := 2
-        m[42] := 3
-        m
-    }
-    io.print_int(look(m, 42))
-    io.print_int(look(m, 7))
-    io.print_int(look(m, 5))
-    io.print_int(len(m))
-
-    codes = map { 200 : 1, 404 : 2, 500 : 3 }
-    io.print_int(look(codes, 404))
-    io.print_int(look(codes, 418))
-}
-```
-
-<!-- run go docs/book/code/state/map.oro -->
-```
-3
-2
--1
-2
-2
--1
-```
-
-- **`var m := map(8)`** is an empty map buffer with room declared for 8 keys.
-- **`m[42] := 1`** stores under the key 42. A second store under the same key replaces the
-  first, so `m[42]` ends as 3 and the map has two keys, not three.
-- **`map { 200 : 1, 404 : 2, 500 : 3 }`** writes a map out, as `array { … }` writes a table.
-- **`m[k]`** looks a key up, and here is the difference from a table.
-
-A table's positions are known from its length, so the compiler can *prove* `t[i]` is there.
-A map's keys are whatever was stored, and nothing can know while compiling whether 418 is
-among them. So `m[k]` does not give a value. It gives chapter 11's "something or nothing":
-**`'some(v)`** if the key is there, **`'none`** if it is not. You cannot use the answer
-without a `case`, and the `case` must say what to do about `'none`. `look` says "−1".
-
-Chapter 14 called a table a function on its positions. A map is a function on its keys, and
-each kind of function pays for "is this argument allowed?" in its own way:
-
-| | defined on | how you know the argument is allowed |
-|---|---|---|
-| a function | every member of its parameter's set | the caller proves it, while compiling |
-| a table | positions 0 to len − 1 | you prove `0 <= i < len`, while compiling |
-| a map | the keys stored | you cannot know: the answer is `'some` or `'none`, at run time |
-
-<!-- file docs/book/code/state/lookup.oro -->
-```go
-export fn lookup(k ∈ 0..1000) (Int) {
-    m = map { 1 : 10, 2 : 20, 5 : 50 }
-    case m[k] { 'some(v) -> v; 'none -> 0 }
-}
-```
-
-<!-- gen go docs/book/code/state/lookup.oro -->
-```go
-func StateLookup(v0 int) int {
-    v15 := map[int]int{1: 10, 2: 20, 5: 50}
-    v17, ok16 := v15[v0]
-    v16 := 1
-    if ok16 {
-        v16 = 0
-    }
-    v19 := (v16 == 0)
-    if v19 {
-        return v17
-    }
-    return 0
-}
-```
-
-<!-- gen browser docs/book/code/state/lookup.oro -->
-```js
-export function stateLookup(v0) {
-    const v15 = {1: 10, 2: 20, 5: 50};
-    const r1 = v15[v0];
-    const v16 = r1 === undefined ? 1 : 0;
-    const v17 = r1 ?? 0;
-    if ((v16 === 0)) {
-        return v17;
-    }
-    return 0;
-}
-```
-
-(The key is `0..1000` and not `Int`. A map's keys are held in words, as a table's elements are,
-and a key of any size, `k ∈ Int`, is refused at the read, though its answer outside the word is
-plainly `'none`: the book's finding 111.)
-
-On Go a map is Go's own `map`, and the lookup is Go's two-result form, `v, ok := m[k]`, which
-is the same "something or nothing" with the flag carried beside the value. JavaScript has
-nothing of the kind: a missing key gives `undefined`, and the compiler turns that into the
-flag, and the value into 0, what Go's `v` holds for a missing key. A `'none` has no value, but
-its place holds the same 0 wherever a `'none` comes from, so two `'none`s compare equal
-(chapter 11) whether one was looked up and the other written.
-
-A map is filled the way 14.3's histogram was, and it removes the histogram's restriction to
-digits. Count how often each value occurs, whatever the values are:
-
-<!-- file docs/book/code/state/tally.oro -->
-```go
-use io
-
-fn look(m, k) { case m[k] { 'some(v) -> v; 'none -> 0 } }
-
-fn tally(t) {
-    var m := map(16)
-    loop i = 0 {
-        i >= len(t) -> m
-        else -> {
-            c = look(m, t[i])
-            m[t[i]] := if 0 <= c && c < 1000000 { c + 1 } else { c }
-            again(i + 1)
-        }
-    }
-}
-
-export fn main() {
-    m = tally(array { 3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5 })
-    io.print_int(len(m))
-    io.print_int(look(m, 5))
-    io.print_int(look(m, 7))
-    ks = keys(m)
-    loop j = 0 {
-        j < len(ks) -> { io.print_int(ks[j]); again(j + 1) }
-        else -> io.print_line("end")
-    }
-}
-```
-
-<!-- run go docs/book/code/state/tally.oro -->
-```
-7
-3
-0
-1
-2
-3
-4
-5
-6
-9
-end
-```
-
-Seven different values, 5 seen three times, 7 never. `look(m, t[i])` reads the count so far
-(0 if the key is new), and the store writes it back one higher. The `if` around `c + 1` is
-chapter 13's stated bound: a value that comes out of a map could be anything, so the program
-says how high a count may go before it stops counting.
-
-**`keys(m)`** is a table of the map's keys, **in ascending order**. That is a decision worth
-knowing. Most languages hand back a map's keys in whatever order their hash table happens to
-hold them, and it differs from run to run and from one machine to another: Go even shuffles
-it on purpose so that nobody relies on it. A program whose output depended on that order
-would not mean one thing. Sorted keys cost a sort, and the same program prints the same lines
-everywhere.
-
-On windows there is no map to borrow: the target is LLVM, and LLVM has integers and memory.
-The compiler builds the map from a table and the program does not change:
-
-<!-- run windows docs/book/code/state/tally.oro -->
-```
-7
-3
-0
-1
-2
-3
-4
-5
-6
-9
-end
-```
-
-### The capacity is a promise
-
-The 16 in `map(16)` is the most keys the map will ever hold. Go's maps and JavaScript's
-grow without limit, so why say it? Because a map that grows is an allocation nobody wrote,
-somewhere in the middle of a loop, and because on a target with no map of its own the
-compiler builds one from a table, and a table has a length. One declared number makes the
-map the same thing everywhere.
-
-And a promise in this language is proven. Three keys do not go into a map of two:
-
-<!-- file docs/book/code/state/no-full.oro -->
-```go
-use io
-
-export fn main() {
-    var m := map(2)
-    m[1] := 10
-    m[2] := 20
-    m[3] := 30
-    io.print_int(len(m))
-}
-```
-
-<!-- gen go docs/book/code/state/no-full.oro -->
-```
-gen: state-main: a map's capacity requires len(#vm1) < 2 at a call, which does not follow
-```
-
-(`#vm1` is the compiler's name for the map as it stands after the second store.) Before each
-store the compiler must know that there is room: that the map holds fewer keys than its
-capacity. It counts. An empty map has none, and a store adds at most one: at most, because
-storing to a key already present adds nothing. After two stores there may be two, and two
-is not less than two.
-
-In a loop the count is the loop's:
-
-<!-- file docs/book/code/state/distinct.oro -->
-```go
-export fn distinct(t ∈ Array(0..10^6)) (Int) where len(t) <= 16 {
-    var m := map(16)
-    loop i = 0 {
-        i >= len(t) -> len(m)
-        else -> { m[t[i]] := 1; again(i + 1) }
-    }
-}
-```
-
-<!-- gen go docs/book/code/state/distinct.oro -->
-```go
-note: state-distinct: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
-…
-func StateDistinct(v0 []uint32) int {
-    v6 := make(map[int]int, 16)
-    var v5 int
-    v9 := v6
-    var v10 int = 0
-    var v8 int
-    for ; ; v10 = (v10 + 1) {
-        v11 := len(v0)
-        v12 := (v10 >= v11)
-        if v12 {
-            v15 := len(v9)
-            v8 = v15
-            break
-        }
-        v18 := int(v0[v10])
-        v9[v18] = 1
-        continue
-    }
-    v5 = v8
-    return v5
-}
-```
-
-How many different values are in a table? Store each as a key and count the keys. The
-header says the table has at most 16 values. After `i` trips the map has at most `i` keys
-(the compiler finds that for itself: it is true at the start and each trip keeps it), `i`
-is less than `len(t)` inside the arm, and `len(t)` is at most 16. So there is room, every
-time, and the Go has no test for it. `make(map[int]int, 16)` is Go being told the size in
-advance.
-
-Let the table be one longer and the same loop is refused:
-
-<!-- file docs/book/code/state/no-distinct.oro -->
-```go
-export fn distinct(t ∈ Array(0..10^6)) (Int) where len(t) <= 17 {
-    var m := map(16)
-    loop i = 0 {
-        i >= len(t) -> len(m)
-        else -> { m[t[i]] := 1; again(i + 1) }
-    }
-}
-```
-
-<!-- gen go docs/book/code/state/no-distinct.oro -->
-```
-gen: state-distinct: a map's capacity requires len(#vm) < 16 at a call, which does not follow
-```
-
-Seventeen different values would be seventeen keys. When nothing bounds the input, ask the
-map itself, and decide what the program does when it is full:
-
-<!-- file docs/book/code/state/distinct-guard.oro -->
-```go
-export fn distinct(t ∈ Array(0..10^6)) (Int) {
-    var m := map(16)
-    loop i = 0 {
-        i >= len(t) -> len(m)
-        len(m) < 16 -> { m[t[i]] := 1; again(i + 1) }
-        else -> -1
-    }
-}
-```
-
-<!-- gen go docs/book/code/state/distinct-guard.oro -->
-```go
-note: state-distinct: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
-```
-
-`len(m) < 16` is the fact the store needs, tested where it is needed, and the `else` arm is
-the program's answer to "too many": here −1. That is not a way round the rule. It is what
-the rule is for: the question "what if there are more than I planned for?" has to be
-answered by somebody, and the only choice is whether it is answered in the source or
-discovered in production.
-
-`tally` above needed neither a header nor a test, because it is called on a table written
-out in the program, eleven values long, and the compiler can count to eleven.
-
-A map's values may be records, read with chapter 12's dot after the `case` has found one:
-
-<!-- file docs/book/code/state/mapped.oro -->
-```go
-use io
-
-set Stock = record { count ∈ 0..1000, price ∈ 0..100 }
-
-fn value(m, k) { case m[k] { 'some(s) -> s.count * s.price; 'none -> -1 } }
-
-export fn main() {
-    m = {
-        var m := map(4)
-        m[7] := record { count : 3, price : 20 }
-        m[9] := record { count : 10, price : 5 }
-        m[7] := record { count : 4, price : 20 }
-        m
-    }
-    io.print_int(value(m, 7))
-    io.print_int(value(m, 9))
-    io.print_int(value(m, 8))
-}
-```
-
-<!-- run go docs/book/code/state/mapped.oro -->
-```
-80
-50
--1
-```
-
-<!-- run windows docs/book/code/state/mapped.oro -->
-```
-80
-50
--1
-```
-
-Item 7 was written twice, and the second record replaced the first: 4 at 20 is 80. Go keeps the
-records as `struct`s in its own `map`; Windows, which has no map of its own, keeps each record's
-two parts side by side in the slots of a table the program's own code manages.
-
-A map can be read while it is still being filled, and that is what makes it a **memo**: a table
-of answers already found. The Collatz map sends an even n to n/2 and an odd one to 3n + 1, and
-the number of steps to reach 1 obeys L(2k) = L(k) + 1. So for an even n the answer is one more
-than the one already stored for n/2:
-
-<!-- file docs/book/code/state/memo.oro -->
-```go
-use io
-
-fn steps(n ∈ 1..100) (Nat) {
-    loop x = n, k = 0 {
-        x > 1 && k < 1000 && x < 100000000 -> again(if x % 2 == 0 { x / 2 } else { 3 * x + 1 }, k + 1)
-        else -> k
-    }
-}
-
-export fn main() {
-    var m := map(32)
-    m[1] := 0
-    loop n = 2 {
-        n <= 20 -> {
-            l = if n % 2 == 0 {
-                case m[n / 2] { 'some(x) -> if x < 1000 { x + 1 } else { x }; 'none -> steps(n) }
-            } else { steps(n) }
-            m[n] := l
-            again(n + 1)
-        }
-        else -> ()
-    }
-    io.print_int(case m[9] { 'some(x) -> x; 'none -> -1 })
-    io.print_int(case m[18] { 'some(x) -> x; 'none -> -1 })
-}
-```
-
-<!-- run go docs/book/code/state/memo.oro -->
-```
-19
-20
-```
-
-<!-- run windows docs/book/code/state/memo.oro -->
-```
-19
-20
-```
-
-Each pass reads `m[n / 2]` and then stores `m[n]`. The read changes nothing, so the map after it
-is the map before it, and the store is proven to have room: one key per pass, nineteen passes,
-32 places. L(9) = 19 was computed by `steps`, and L(18) = 20 was found in the map.
-
-Two maps are equal when they have the same keys and the same value at each: the diagonal again,
-for a function defined on finitely many keys. The order the keys went in is not part of it:
-
-<!-- file docs/book/code/state/same-map.oro -->
-```go
-use io
-
-fn pair(a ∈ 1..3, b ∈ 1..3) {
-    var m := map(8)
-    m[a] := 10 * a
-    m[b] := 10 * b
-    m
-}
-
-fn yes(b ∈ Bool) (String) { if b { "equal" } else { "different" } }
-
-export fn main() {
-    io.print_line(yes(pair(1, 2) == pair(2, 1)))
-    io.print_line(yes(pair(1, 2) == pair(1, 3)))
-    io.print_line(yes(pair(2, 2) == pair(2, 2)))
-}
-```
-
-<!-- run go docs/book/code/state/same-map.oro -->
-```
-equal
-different
-equal
-```
-
-<!-- run windows docs/book/code/state/same-map.oro -->
-```
-equal
-different
-equal
-```
-
-Go compares with `maps.Equal` and the JVM with its map's `equals`. On Windows a map is a table
-of places, and where a key lands depends on what was inserted before it, so two equal maps can
-be two different tables: there `==` is a loop in the language, over the keys of one, looking
-each up in the other, after comparing how many keys each has.
-
-### Words as keys
-
-A key may also be a string, and then a map counts words:
-
-<!-- file docs/book/code/state/words.oro -->
-```go
-use io
-
-fn count(ws ∈ Array(String)) where len(ws) <= 100 {
-    var m := map(100)
-    loop i = 0 {
-        i >= len(ws) -> ()
-        else -> {
-            m[ws[i]] := (case m[ws[i]] { 'some(n) -> n; 'none -> 0 }) + 1
-            again(i + 1)
-        }
-    }
-    m
-}
-
-fn show(m, k) { io.print_line(k ++ " " ++ (case m[k] { 'some(n) -> decimal(n); 'none -> "never" })) }
-
-export fn main() {
-    m = count(array { "the", "cat", "saw", "the", "toString", "the" })
-    show(m, "the")
-    show(m, "toString")
-    show(m, "constructor")
-    ks = keys(m)
-    loop i = 0 {
-        i >= len(ks) -> ()
-        else -> { io.print(ks[i] ++ " "); again(i + 1) }
-    }
-    io.print_line("")
-}
-```
-
-<!-- run go docs/book/code/state/words.oro -->
-```
-the 3
-toString 1
-constructor never
-cat saw the toString
-```
-
-<!-- run windows docs/book/code/state/words.oro -->
-```
-the 3
-toString 1
-constructor never
-cat saw the toString
-```
-
-`toString` and `constructor` are there on purpose. On JavaScript the first dictionary anyone
-reaches for is an object, and an object answers for names nobody stored: `m["constructor"]` is
-a function. The word was never counted, and a program that asked would be told it was. The
-language's map answers for what was stored and for nothing else, on every host: Go's
-`map[string]int`, the JVM's `HashMap`, JavaScript's `Map`, and on Windows the program's own
-table, where a word is found by a **hash**, a number computed from its letters, so that two
-equal words begin looking in the same place. `keys` are in the order on strings (chapter 10).
-
-Nothing here needed a guard. A count starts at 1 and grows by one each time round, and the loop
-goes round at most a hundred times, so `n + 1` is proven: what is read back from a map is
-bounded by what was stored in it.
-
-**Some history.** Hashing is Hans Peter Luhn's idea, in an IBM memorandum of January 1953, for
-finding a word by arithmetic on its letters; Arnold Dumey printed it first, in 1956. The hash
-here is Fowler, Noll and Vo's (1991), a multiplication and an exclusive or for each byte.
-
-A key of any other kind is refused:
-
-<!-- file docs/book/code/state/no-bool-key.oro -->
-```go
-export fn flags(b ∈ Bool) (Int) {
-    var m := map(4)
-    m[b] := 1
-    len(m)
-}
-```
-
-<!-- gen go docs/book/code/state/no-bool-key.oro -->
-```
-gen: state-flags: a map's key is an integer or a string, and this one's is Bool: a lookup needs a dictionary whose equality is the key's on every target, built for the two alone (maps.md §2, ADR 0189)
-```
-
-What maps do not do today, plainly:
-
-- **Keys are integers and strings.** A key needs `==`, which every first-order value has, and on
-  every host a dictionary that decides by it, which is built for those two. A pair, a record or
-  a Boolean is no key yet.
-- **A value is bounded by its loop, where the loop is.** Counted in one loop it needs no guard;
-  a map handed to a function and stored into there is bounded by what that function says.
-
----
-
-## 15.10 What is not here
+## 15.9 What is not here
 
 - **A function captures a cell or a buffer only where its caller is predictable.** A `fn` bound
   to a name cannot write the block's `var`; one handed straight to a definition can write a cell
-  (15.2) or a buffer (15.3), and one handed to a platform that promises the order of its calls a
-  cell or a buffer (18.6). One handed to any platform may read a buffer (18.6). State is
+  (§15.2) or a buffer (§15.3), and one handed to a platform that promises the order of its calls a
+  cell or a buffer (§20.6). One handed to any platform may read a buffer (§20.6). State is
   otherwise passed: a buffer is lent with `linear`, and a cell with `inout`. (A window
   procedure, a function Windows calls back with each message, keeps its state in a cell of the
-  block around it. Chapter 19.)
-- **No growing.** A buffer's length is fixed where it is made (14.8). Appending to a table
+  block around it. Chapter 21.)
+- **No growing.** A buffer's length is fixed where it is made (§15.8). Appending to a table
   that grows is not in the language.
-- **One loop fills a buffer, or functions are lent it.** Today a buffer written by a loop
-  that answers `()` cannot be written again after that loop (README item 73). `sort` and
-  `sieve` show the shape that works: the loop gives the buffer as its answer, or the writing
-  is done by functions that borrow it.
 - **No global variables.** There is nowhere outside a block to put a `var`. Everything a
   function can change is in its parameter list.
 
@@ -2081,7 +1545,7 @@ says `linear`.
 
 ---
 
-## 15.11 What other languages do
+## 15.10 What other languages do
 
 | | a changeable variable | two names for one changeable table | may a function alter its caller's table? | when does a table stop changing? |
 |---|---|---|---|---|
@@ -2094,11 +1558,11 @@ says `linear`.
 
 Rust is the nearest relative for the fourth chapter running. Its rule is "any number of
 readers, or exactly one writer, never both", checked by the *borrow checker*; `&mut` is this
-chapter's `linear`, and the thing it refuses is 14.5's alias. Rust tracks this for every
+chapter's `linear`, and the thing it refuses is §15.5's alias. Rust tracks this for every
 value through the whole program, with lifetimes. Here the rule is narrower and needs no
 annotations beyond the one word: a buffer has one name, in one scope, and then it is frozen.
 
-Clojure's transients are the closest match for 14.4: build in place under one owner, then
+Clojure's transients are the closest match for §15.4: build in place under one owner, then
 freeze, and the freeze is free.
 
 The idea that a buffer may be updated in place *because* nothing else can see it is from the
@@ -2129,9 +1593,45 @@ is the logic chapter 6 met: a thing that must be used exactly once.
   and returned. One buffer is not lent twice in one call.
 - **For an unknown number of results, keep a buffer and a count**, and say what happens when
   it is full.
-- **A map is a table with keys you choose, integers or strings.** `m[k] := v` stores, `m[k]` gives
-  `'some(v)` or `'none`, `keys(m)` is the keys in ascending order.
-- **`map(c)` holds at most `c` keys, and each store is proven to have room**: from a bound on
-  the input, or under `len(m) < c`.
 
-Next: [chapter 16](16-failures.md), Failures. What a function says when it cannot do what it was asked.
+## Not built yet, and the decisions
+
+Not built, each waiting for a program that needs it:
+
+- **A table that grows.** A buffer's length is fixed where it is made.
+- **A number with a point in a cell or a buffer** (chapter 9).
+- **A borrow that a later call ends**, such as a lock held until an unlock, and a buffer handed
+  to something that keeps it; chapter 21 has the one case built, a window's state.
+- **Tasks.** Nothing here runs at the same time as anything else. Concurrency is designed, as
+  processes that share nothing and send each other messages
+  ([ADR 0081](../decisions/0081-concurrency-is-typed-processes.md)), and not built.
+
+Deliberately not in the language: a global variable, and a second name for something that can
+change.
+
+The decisions behind the chapter, each with what was rejected: values do not change, and one
+scoped buffer does ([ADR 0018](../decisions/0018-immutable-values-linear-buffers.md),
+[0020](../decisions/0020-uniqueness-on-parameters.md)); local state is a scope and a cell is a
+loop's variable
+([0047](../decisions/0047-local-state-is-a-scope-and-a-cell-is-a-loop-variable.md),
+[0054](../decisions/0054-let-and-local-are-one-scope.md)); a buffer and a map buffer, written in
+program order ([0052](../decisions/0052-a-buffer-is-a-state-binder-holding-a-table.md), with
+[storeorder-research.md](../storeorder-research.md)); a store owes its position
+([0119](../decisions/0119-a-store-owes-its-tables-domain.md)); lending: `linear`,
+`inout`, a part of a buffer, and what a call gives back
+([0070](../decisions/0070-a-header-is-the-callers-view-of-a-borrow.md),
+[0074](../decisions/0074-a-segment-is-its-function-restricted-wherever-its-table-is.md),
+[0135](../decisions/0135-a-cell-parameter-is-the-mode-inout-not-the-set-cell.md),
+[0140](../decisions/0140-a-lent-buffer-handed-back-is-a-primed-result.md),
+[0191](../decisions/0191-what-a-call-is-lent-is-a-formula.md)); a function that writes a cell
+([0144](../decisions/0144-a-definition-applied-to-a-lambda-is-expanded-before-the-state-translation.md));
+a conditional that writes ([0198](../decisions/0198-a-conditional-that-writes-is-a-join-point.md));
+a table held position by position
+([0189](../decisions/0189-a-table-is-represented-position-by-position.md)); the sort
+([0173](../decisions/0173-a-sort-by-a-comparator-is-the-languages-and-stable.md)). The
+specification is [spec/local.md](../spec/local.md).
+
+---
+
+Next: [chapter 16](16-maps.md), Maps. A table whose positions are not 0, 1, 2 but whatever you
+choose: a number, a word.

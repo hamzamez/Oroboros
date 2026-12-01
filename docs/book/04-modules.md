@@ -19,7 +19,7 @@ go run ./cmd/oro -j -target=tutorial docs/book/code/area.oro
 Two targets appear: `tutorial`, from chapters 2 and 3, and `tutorial-native`, which is the same
 target with one more declaration; §4.10 is what that declaration does. A file named `no-…` is
 meant to be refused. `go run docs/book/check.go docs/book/04-modules.md` re-runs every block.
-Checked 2026-11-24.
+Checked 2026-12-01.
 
 ---
 
@@ -303,14 +303,21 @@ export fn run(u) { geometry.volume(u, u) }
 oro: docs/book/code/no-member.oro: run: module geometry has no member volume
 ```
 
-- **Private is the default.** A module's interface is exactly what it marks
-  ([ADR 0078](../decisions/0078-a-modules-interface-is-what-it-marks-pub.md)). `pub` goes on a
+- **Private is the default.** A module's interface is exactly what it marks. `pub` goes on a
   function, a value or a `set`.
 - **`pub` controls only the outside view.** Inside the module every definition is in scope: a
   `pub` function may call a private one, and the private one is unfolded into the caller's code
   like any other.
 - **Case means nothing.** There is no capital-letter rule as in Go, and no leading underscore as
   in Python.
+
+The idea that a module should *hide* things is younger than modules. In 1972 David Parnas took
+one small program, an index of the words in a text, and split it into modules two ways: once by
+the steps of the processing, as everyone did, and once so that each module kept one decision to
+itself, such as how a line is stored. Then he listed likely changes and counted the modules each
+split would force you to edit. The second won every time, and "information hiding" has been the
+reason for a `pub` (or its absence) ever since. Private by default is the same advice turned into
+the path of least effort.
 
 **`pub` and `export` answer different questions**, and neither implies the other. `pub`: *may
 another module name this?* `export`: *does the host get a function for this?* (§4.5). `box.oro`
@@ -573,6 +580,14 @@ fn(u) { u * 10 * 2 + 1 }
 followed until nothing new is found, and a module already loaded is not read again, so the cycle
 ends by itself. There are no header guards, no forward declarations, and no order to get right.
 
+Other languages make you get it right. Go refuses an import cycle outright, and a Go project that
+grows one has to move code into a third package to break it. Python allows the cycle and then runs
+the two files in whatever order the first import happened to start: the second module sees a
+half-made first one, and the error, *cannot import name … from partially initialized module*,
+arrives or does not depending on which file the program was started from. Both troubles come from
+a module being something that *runs* when it is imported. Here a module is a set of definitions,
+nothing in it runs (§3.1), and so there is no order for a cycle to confuse.
+
 What may not form a cycle is the calls. Two modules can be arranged the same way with the calls
 closing on themselves, `a.f` calling `b.g` and `b.g` calling `a.f`:
 
@@ -610,8 +625,7 @@ which does not.
 
 ## 4.8 What reduction sees: nothing
 
-> **Modules are resolution, not reduction**
-> ([ADR 0011](../decisions/0011-modules-add-nothing-to-the-reducer.md)). Before reduction starts,
+> **Modules are resolution, not reduction.** Before reduction starts,
 > every name has been replaced by its full, qualified one, and there are no modules left. β and δ
 > cannot tell that they ever existed.
 
@@ -880,6 +894,13 @@ can also write into. That is §4.10, and it is the reason modules exist.
   `-path` names), and that is all. Versions, fetching and publishing do not exist and are not
   designed.
 
+That last absence is not a boast. A package manager is how real programs get most of their code,
+and it brings its own stories: in March 2016 one author, in a dispute over a name, withdrew his
+packages from JavaScript's registry, among them `left-pad`, eleven lines that pad a string with
+spaces. Thousands of builds around the world stopped within the hour, including those of projects
+whose authors had never heard of it; it was a dependency of a dependency. Whatever this language
+one day does about sharing code, a program's modules today are files you can see.
+
 ---
 
 ## What to remember
@@ -902,6 +923,28 @@ can also write into. That is §4.10, and it is the reason modules exist.
 - **One namespace for targets and libraries.** That is what lets a library's definition be the
   fallback for a target's own operation.
 - **A functor is a function.** Modules stayed small because `fn` had already done the hard part.
+
+## Not built yet, and the decisions
+
+Not built, and not designed: separate compilation, versions, and fetching a module from anywhere
+but the search path (§4.11). One rule is built and not taught above because a program meets it only
+when writing a library for several targets: a `provides TARGET MODULE { … }` block is read only
+from a file in that module's own package, the first segment of its path
+([ADR 0184](../decisions/0184-a-fragment-is-its-packages.md)).
+
+The decisions behind the chapter, each with what was rejected: modules are resolved before
+reduction ([ADR 0011](../decisions/0011-modules-add-nothing-to-the-reducer.md)); a module's
+interface is what it marks `pub`, and `export` is the host's
+([0078](../decisions/0078-a-modules-interface-is-what-it-marks-pub.md)); a file is a module and a
+declaration a header and a body
+([0064](../decisions/0064-a-file-is-a-theory-and-a-declaration-is-a-header-and-one-body.md)); a
+block in a library file is its child
+([0166](../decisions/0166-a-block-in-a-library-file-is-its-child.md)); a host module keeps its
+host's path ([0025](../decisions/0025-a-module-path-is-the-hosts.md)); a target and a library write
+into one namespace ([0021](../decisions/0021-declarations-are-theories.md),
+[0002](../decisions/0002-capability-graph.md)).
+
+---
 
 Next: [choice](05-choice.md), the first piece of data: a value that is one of two, and what a
 program does with it.

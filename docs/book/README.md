@@ -3,7 +3,7 @@
 Chapters, in order. Each is written for someone learning the language — human or model — and
 leans on examples rather than explanation.
 
-**Where the book stands, 2026-11-23.** The surface is J ([spec/j.md](../spec/j.md), ADR 0068). The
+**Where the book stands, 2026-12-01.** The surface is J ([spec/j.md](../spec/j.md), ADR 0068). The
 book introduces the language **one brick at a time**: a chapter uses only what the chapters before
 it introduced, opens with the question the last one left, and shows a thing refused before it
 shows it working (hamza, 2026-11-15: the order of Feynman's lectures, where nothing is used before
@@ -16,41 +16,71 @@ step: its examples written, run and checked, and its "what is not here" made tru
 chapter teaches it yet, one is written or split, and the chapters renumbered. `cmd/check`'s book step
 runs every chapter, so a chapter that no longer says what the compiler gives fails the check.
 
-| | chapter | the one idea | state |
-|---|---|---|---|
-| 0 | [From a file to a program](00-compiling.md) | the tools, the eight stages, the targets, working outside the repository | J; 38 blocks checked 2026-11-23 (new) |
-| 1 | [A tour](01-tour.md) | the map | J; 108 blocks checked 2026-11-23 |
-| | **I. How a program is reduced** | | |
-| 2 | [`fn`](02-fn.md) | β; reduction is compilation | J; 68 blocks checked 2026-11-23 |
-| 3 | [Definitions](03-def.md) | δ; a name is an abbreviation | J; 85 blocks checked 2026-11-23 |
-| 4 | [Modules](04-modules.md) | where a name lives; the target can supply it | J; 72 blocks checked 2026-11-27 |
-| 5 | [Choice](05-choice.md) | `Bool`, `if`, guards; a known condition keeps one branch | J; 54 blocks checked 2026-11-23 |
-| 6 | [Effects](06-effects.md) | what β may not drop, copy or move; a statement is a binding nobody reads | J; 40 blocks checked 2026-11-23 |
-| | **II. What a program computes with** | | |
-| 7 | [Integers](07-integers.md) | ℤ, a range is a set, the word, proven or refused, the double word and ℤ, the midpoint's family of bugs, above the word, a λ's header | J; 119 blocks checked 2026-11-27 |
-| 8 | [Bits](08-bits.md) | the bits are the integer's; wrapping is `mod 2ⁿ`; the same past the word | J; 68 blocks checked 2026-11-23 |
-| 9 | [Numbers with a point](09-numbers.md) | exact decimals; `round` the one place precision is lost; `F64` | J; 74 blocks checked 2026-11-23 |
-| 10 | [Text](10-text.md) | strings as sequences, `++`, the host's strings, bytes | J; 69 blocks checked 2026-11-23 |
-| 11 | [Tuples and variants](11-data.md) | "and" and "or" of data; `case` with patterns | J; 46 blocks checked 2026-11-23 |
-| 12 | [Records](12-records.md) | a record is a function on its labels; `with`; the zero | J; 47 blocks checked 2026-11-23 |
-| | **III. Repetition and storage** | | |
-| 13 | [`loop`](13-loop.md) | the one iteration; termination | J; 61 blocks checked 2026-11-23 |
-| 14 | [Tables](14-tables.md) | a table is a function on `0..len-1`; an index is proven; fusion | J; 69 blocks checked 2026-11-23 |
-| 15 | [State](15-state.md) | `var`, buffers, maps, `inout`; why a table never changes under you | J; 105 blocks checked 2026-11-29 |
-| 16 | [Failures](16-failures.md) | `Result`, `try`, `expect`, `relevant` | J; 44 blocks checked 2026-11-23 |
-| | **IV. Claims and hosts** | | |
-| 17 | [Claims](17-claims.md) | how a header's sets are proven: intervals, zones, facts, obligations | J; 114 blocks checked 2026-11-27 |
-| 18 | [Targets](18-targets.md) | host modules, writing a declaration, a function the host calls, portability computed | J; 51 blocks checked 2026-11-29 |
-| 19 | [Calling C](19-c.md) | a C function by its prototype; structs are records; a function Windows calls during a call; a window procedure; your own export as a C function | J; 73 blocks checked 2026-11-29 |
-| 20 | [A whole program](20-whole.md) | one real program read line by line | J; 24 blocks checked 2026-11-27 |
+| | chapter | the one idea |
+|---|---|---|
+| 0 | [From a file to a program](00-compiling.md) | the tools, the eight stages, the targets, working outside the repository |
+| 1 | [A tour](01-tour.md) | the map |
+| | **I. How a program is reduced** | |
+| 2 | [`fn`](02-fn.md) | β; reduction is compilation |
+| 3 | [Definitions](03-def.md) | δ; a name is an abbreviation |
+| 4 | [Modules](04-modules.md) | where a name lives; the target can supply it |
+| 5 | [Choice](05-choice.md) | `Bool`, `if`, guards; a known condition keeps one branch |
+| 6 | [Effects](06-effects.md) | what β may not drop, copy or move; a statement is a binding nobody reads |
+| | **II. What a program computes with** | |
+| 7 | [Integers](07-integers.md) | ℤ, a range is a set, the word, proven or refused, the double word and ℤ, above the word |
+| 8 | [Bits](08-bits.md) | the bits are the integer's; wrapping is `mod 2ⁿ`; the same past the word |
+| 9 | [Numbers with a point](09-numbers.md) | exact fractions; `round` the one place precision is lost; `F64` |
+| 10 | [Text](10-text.md) | strings as sequences, `++`, equality and order, bytes, the host's strings |
+| 11 | [Tuples and variants](11-data.md) | "and" and "or" of data; `case` with patterns |
+| 12 | [Records](12-records.md) | a record is a function on its labels; `with`; the zero |
+| | **III. Repetition and storage** | |
+| 13 | [`loop`](13-loop.md) | the one iteration; termination |
+| 14 | [Tables](14-tables.md) | a table is a function on `0..len-1`; an index is proven; a rule, and `alloc` |
+| 15 | [State](15-state.md) | `var`, buffers, `inout`; why a table never changes under you |
+| 16 | [Maps](16-maps.md) | a table with keys you choose, integers or text; a capacity is a promise |
+| 17 | [Failures](17-failures.md) | `Result`, `try`, `expect`, `relevant` |
+| | **IV. Claims and proofs** | |
+| 18 | [Claims](18-claims.md) | how a header's sets are proven: intervals, facts, invariants |
+| 19 | [Proofs](19-proofs.md) | `ensure`, `assert`, `∀` and `∃`; claims about tables and functions; sound and not complete |
+| | **V. Hosts** | |
+| 20 | [Targets](20-targets.md) | host modules, writing a declaration, a function the host calls, portability computed |
+| 21 | [Calling C](21-c.md) | a C function by its prototype; structs are records; a window procedure; an export as a C function |
+| | **VI. Whole programs** | |
+| 22 | [A ledger](22-whole.md) | one real program read line by line |
+| 23 | [Counting words](23-words.md) | a program that collects: a map, a sort, and an argument from 1986 |
+| 24 | [A text editor](24-window.md) | a program that waits: TinyRetroPad, a window, its messages and what it remembers |
 
-**Renumbered twice.** On 2026-11-20 two chapters were added, Records and Calling C, and the
-chapters after each moved up. On 2026-11-23 "From a file to a program" became chapter 0, before
-the tour, and every chapter after it moved up by one: the tour is 1, `fn` 2, Calling C 19, A
-whole program 20 (hamza, 2026-11-23: "should't be chapter 0 and we renumber everything else?").
-The findings below name chapters and sections by the numbers of 2026-11-23; the result documents
-and the ADRs keep the numbers of their day. Nothing specified and not built gets a chapter
-(concurrency, `spec` and `lemma`); each is named in a line where it would belong.
+Every chapter was checked on 2026-12-01; `go run docs/book/check.go FILE` says how many blocks
+each has.
+
+**How a chapter is written** (hamza, 2026-12-01). The explanation and the stories go together: a
+chapter tells where an idea came from and what went wrong without it, with programs that are
+famous or historic where one fits, and many examples. A chapter's body links to no decision
+record, finding or result document. Each chapter ends with **"Not built yet, and the
+decisions"**: what is specified and not built, and the decisions behind the chapter, with their
+links. A story is told only where its facts are known, and an example only where it was run.
+
+**Renumbered three times.** On 2026-11-20 two chapters were added, Records and Calling C, and the
+chapters after each moved up. On 2026-11-23 "From a file to a program" became chapter 0 and every
+chapter after it moved up by one. On 2026-12-01 Maps was split from State and Proofs from Claims,
+and two whole programs were added:
+
+| the numbers of 2026-11-23 | the numbers of 2026-12-01 |
+|---|---|
+| 15 State §15.1–15.8, §15.10, §15.11 | 15 State §15.1–15.8, §15.9, §15.10 |
+| 15 State §15.9 Maps | 16 Maps |
+| 16 Failures | 17 Failures |
+| 17 Claims §17.1–17.6 | 18 Claims |
+| 17 Claims §17.7, then §17.8–17.12 | 19 Proofs §19.1–19.8, then §19.9–19.13 |
+| 18 Targets | 20 Targets |
+| 19 Calling C | 21 Calling C |
+| 20 A whole program | 22 A ledger |
+| | 23 Counting words, 24 A text editor |
+
+**The findings below name chapters and sections by the numbers of 2026-11-23**; the result
+documents and the ADRs keep the numbers of their day. Nothing specified and not built gets a
+chapter (concurrency, `spec` and `lemma`); each is named in the last section of the chapter it
+would belong to.
 
 ```bash
 go run docs/book/check.go docs/book/05-choice.md      # from the repository's root; any written chapter
@@ -86,7 +116,7 @@ compiled with `cmd/gen`, built and run with `cmd/build`, and measured with `cmd/
 named `no-…` is meant to be refused, and the chapter prints the refusal. The chapter it replaced was
 about s-expressions, the notation before J, and is in git at `a50bd47`.
 
-Chapter 17, as it was written, uses `cmd/gen` and `cmd/build` rather than `oro`, because the checker lives at the
+Chapters 18 and 19, as they were written, use `cmd/gen` and `cmd/build` rather than `oro`, because the checker lives at the
 emission boundary and the teaching target emits nothing. That is the lesson, not a workaround.
 
 Chapter 4's library files are real and live in [code/](code/). Its examples run against two
@@ -1401,6 +1431,35 @@ point too, found eleven, four fixed:
      **Fixed** (the same).
 215. **A quoted name could be the compiler's own** (2026-12-01): `` `#null:windows/windef:HWND`() `` was a window that is none, and a parameter named
      `` `#k` `` captured the tuple's. **Fixed** (the same).
+216. **A window's message sent to a window of another class** (2026-12-01, the compiler's session):
+     `richedit.ExLineFromChar(w, 1234567)`, w a tooltip, crashes on both Windows triples; `w ∈ HWND` is any window. Open.
+217. **A dialog's template is any table of bytes** (2026-12-01, the compiler's session): `DialogBoxIndirectParamA` of 18 bytes
+     promising 200 controls crashes. Open.
+218. **`FindTextEx`'s text with no UTF-16 zero compiles** (2026-12-01, the compiler's session), reading past the text. Open.
+
+Findings 219–299 are the compiler's session's to give, and 300 on the book's
+(`C:/d/oroboros-data/exchange/`, where each is recorded with its smallest program). Sections are
+named by the numbers of 2026-12-01 from here on.
+
+300. **A result bounded only by an invariant relating three terms is ⊤ at its claim** (found 2026-11-23, recorded 2026-12-01):
+     `invariant … ans + ans + a <= n …` is accepted and the result's claim then refused as `[-inf, +inf]`; a first arm the invariant
+     excludes makes it compile, as `examples/logic/bsearch.oro` has. Open.
+301. **A `where y != 0` at an entry point does not discharge the same `where` of what it calls** (2026-12-01): `divide requires y != 0
+     at a call, which does not follow`, with `ne(+0,y)` known. Open.
+302. **A parameter's set on a helper hides the argument from the invariant's entry check** (2026-12-01): `0 <= x && x <=
+     #req("q", "n", …, x)` does not hold on entry. Open.
+303. **A loop variable started from a conditional or a shift is no term the entry check reads** (2026-12-01). Open.
+304. **A `case` ending a block that ends a loop's arm is refused as no tail** (2026-12-01), which costs a binary search its midpoint
+     written twice (chapter 1's tour avoids it; a question, if the rule is meant). Open.
+305. **The JVM's result type is `long` for a result claimed inside 32 bits** (2026-12-01). No wrong answer. Open.
+306. **No zero of a record with a table component** (2026-12-01): a gap, not a defect; chapter 12's last section.
+307. **A variant at an entry point's parameter is refused as a closure**, `fn(#t, #p) { … }` (2026-12-01): the refusal is decided,
+     the message is not about it. Chapter 11 §11.12 says in prose what is refused. Open.
+308. **A record handed from one definition's parameter to another's is an arity error** (2026-12-01), found writing chapter 12:
+     `fn says(p ∈ Place) { … north?(p) … }`. The chapter's example calls its one definition from `main`. Open.
+309. **The length of a rule stored for a host is not known to be the rule's** (2026-12-01), found writing chapter 14: `ascii(coded,
+     0, len(coded))` with `coded` a rule is refused, and compiles with `alloc` written by the author, as the chapter's example does.
+     Open.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

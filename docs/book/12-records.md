@@ -23,7 +23,7 @@ breaks, how two records are compared, what a "zero" value is and why `Bool` has 
 record sets written in different orders are the same set.
 
 The examples are in [code/records/](code/records/). `go run docs/book/check.go docs/book/12-records.md`
-re-runs every block. Checked 2026-11-20.
+re-runs every block. Checked 2026-12-01.
 
 ---
 
@@ -71,6 +71,72 @@ language, and `:` says "is".
 **`p.x` reads a part.** The distance walks 3 across and 4 up: 7.
 
 `shop` was written `y` first. That made no difference to anything, and §12.4 says why.
+
+### The pair everyone swaps
+
+The best-known pair of numbers that gets swapped is a place on the Earth. Navigators and most
+people say latitude first, *49 north, 2 east*. Mathematicians and most map software say `x`
+first, which is longitude. Both are written as a pair, and the file formats disagree: one popular
+format for map data orders its pairs longitude, latitude, and the programs that read it into
+libraries expecting the other order have put a great many cities in the sea. A record ends the
+argument about order, and a claim on each part catches some of the swaps that remain:
+
+<!-- file docs/book/code/records/no-place.oro -->
+```go
+use io
+
+set Place = record { lat ∈ -90..90, lon ∈ -180..180 }
+
+fn hemisphere(p ∈ Place) (String) { if p.lat > 0 { "north" } else { "south, or on the line" } }
+
+export fn main() {
+    sydney ∈ Place = record { lat : 151, lon : -34 }
+    io.print_line(hemisphere(sydney))
+}
+```
+
+<!-- build go docs/book/code/records/no-place.oro -->
+```
+build: main: the claim lat ∈ -90..90 is false: -90 <= 151 && 151 <= 90
+…
+```
+
+Sydney is 34 degrees south and 151 east. Written the wrong way round, 151 is no latitude, and the
+program does not compile. (Paris swapped, 2 and 49, would pass: both numbers are possible either
+way. A claim catches what it can state.) The right way round, in whichever order you like:
+
+<!-- file docs/book/code/records/place.oro -->
+```go
+use io
+
+set Place = record { lat ∈ -90..90, lon ∈ -180..180 }
+
+fn hemisphere(p ∈ Place) (String) { if p.lat > 0 { "north" } else { "south, or on the line" } }
+
+export fn main() {
+    sydney ∈ Place = record { lon : 151, lat : -34 }
+    paris = record { lat : 49, lon : 2 }
+    io.print_line(hemisphere(sydney))
+    io.print_line(hemisphere(paris))
+    io.print_line(hemisphere(zero(Place)))
+}
+```
+
+<!-- run go docs/book/code/records/place.oro -->
+```
+south, or on the line
+north
+south, or on the line
+```
+
+The last line is `zero(Place)`, latitude 0 and longitude 0, which §12.7 explains. That place
+exists: it is a patch of the Gulf of Guinea about 600 kilometres off the coast of Ghana, where
+the equator meets the meridian of Greenwich, and there is nothing there but a weather buoy.
+Mapmakers call it *Null Island*, because so much of the world's data arrives at it: every address
+a program failed to locate and recorded as zero, zero. Shops, photographs, crimes and earthquakes
+have all been plotted there. It is §11.7's magic value again, a real member of the set doing duty
+for "unknown". A place that might not be known is an `Option` of a `Place`, and its `'none` is on
+no map.
 
 ---
 
@@ -555,7 +621,7 @@ export fn main() {
 ```
 
 The smallest box around two points: its low corner takes the smaller of each coordinate, its high
-corner the larger. A header may name the two results and claim something of their parts (chapter 17), and
+corner the larger. A header may name the two results and claim something of their parts (chapter 19), and
 the claim is proven of every pair of points:
 
 <!-- file docs/book/code/records/box.oro -->
@@ -751,7 +817,7 @@ payload, `'rect(Int × Int)`, is refused the same way. Chapter 14 carries a rect
 keeps its width and height in tables.
 
 **Labels are names, never values.** There is no `p[l]` with `l` computed: a label decided while
-the program runs would be a dictionary, and chapter 15's maps are that.
+the program runs would be a dictionary, and chapter 16's maps are that.
 
 ---
 
@@ -805,5 +871,33 @@ nobody else is looking.
 - **`==` on two records is their parts'**, and a record is equal only to a record.
 - **No records whose labels depend on a run-time choice**, no record that contains itself, and
   no record carried by a variant yet.
+
+## Not built yet, and the decisions
+
+Not built, each waiting for a program that needs it:
+
+- **A record carried by a variant**, `'rect(record { … })`: a variant's payload is one value
+  today (§12.10).
+- **A zero for a record with a table in it**: only an integer set holding 0, an `Option` and a
+  record have a zero, so `zero` of a record with a table part is refused, and there is no set of
+  "tables of exactly n elements" to give it one.
+- **A record whose layout the program chooses** (which part first, how many bytes each) exists
+  only for a C struct, declared by a target (chapter 21). A program's own record has no layout,
+  because it has no existence at run time.
+
+Deliberately not in the language: a record whose labels depend on a run-time choice, and a
+record that contains itself (§12.10).
+
+The decisions behind the chapter, each with what was rejected: a record is built whole, with
+`with`, paths and `zero`
+([ADR 0128](../decisions/0128-a-record-is-built-whole-and-a-host-struct-is-its-layout.md), with
+[records-research.md](../records-research.md)); a binder's claim is checked whoever reads it
+([0049](../decisions/0049-types-are-sets-and-the-logic-never-prints.md),
+[0137](../decisions/0137-an-unread-binders-typing-claim-is-checked.md)); equality part by part
+([0186](../decisions/0186-equality-is-the-diagonal.md)); a variant's payload
+([0042](../decisions/0042-a-variants-value-is-its-tag-and-its-slots.md)). The specification is
+[spec/data.md](../spec/data.md) §4.
+
+---
 
 Next: [chapter 13](13-loop.md), `loop`. Doing something more than once, and knowing that it stops.

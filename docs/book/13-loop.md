@@ -27,7 +27,7 @@ Along the way: the oldest algorithm still in use, why a loop is a function that 
 understand that no mathematician can prove ends.
 
 The examples are in [code/loop/](code/loop/). `go run docs/book/check.go docs/book/13-loop.md`
-re-runs every block. Checked 2026-11-16.
+re-runs every block. Checked 2026-12-01.
 
 ---
 
@@ -44,6 +44,13 @@ export fn sum_to(n ∈ 0..1000) (Int) {
     }
 }
 ```
+
+There is a story about this sum that every mathematician is told. In the 1780s a schoolmaster in
+Brunswick, wanting an hour's quiet, set his class to add the numbers from 1 to 100. A boy of
+about nine wrote one number on his slate and put it on the desk: 5050. Carl Friedrich Gauss had
+seen that 1 and 100, 2 and 99, 3 and 98 each make 101, and there are fifty such pairs. He had a
+formula. A machine does not need one, and the rest of the class's method is the first loop
+anyone writes.
 
 Read it aloud. *Start with `i` as 1 and `s` as 0. If `i` is at most `n`, go round again with
 `i + 1` for `i` and `s + i` for `s`. Otherwise the answer is `s`.*
@@ -891,6 +898,90 @@ is refused, because you can always fix it by saying more, and an unproven termin
 counted and shown. Read the count. **A loop the compiler could not prove is a loop to look at
 again.**
 
+A loop to look at again once shipped in a music player. On the last day of 2008 every
+Zune 30, Microsoft's music player, froze at its start-up screen and stayed frozen until its
+battery ran flat. Its clock kept time as a count of days since 1 January 1980, and at start-up
+turned the count into a year with a loop. Here it is, arm for arm:
+
+<!-- file docs/book/code/loop/zune.oro -->
+```go
+use io
+
+fn leap(y ∈ 1980..2300) (Bool) { y % 4 == 0 && (y % 100 != 0 || y % 400 == 0) }
+
+// The year that holds day number `days`, counting 1 January 1980 as day 1, as the player's
+// clock did.
+export fn year_of(days ∈ 1..100000) (1980..2300) {
+    loop d = days, y = 1980 {
+        y >= 2300 -> y
+        d > 366 && leap(y) -> again(d - 366, y + 1)
+        d > 365 && !leap(y) -> again(d - 365, y + 1)
+        d > 365 -> again(d, y)
+        else -> y
+    }
+}
+```
+
+<!-- gen go docs/book/code/loop/zune.oro -->
+```
+note: loop-year-of: 4 of 4 integer operations bounded; 0 of 1 loop(s) proven terminating
+…
+```
+
+While more than a year of days is left, take a year off: 366 days if it is a leap year, 365 if
+not. The fourth arm is the one the original hid inside an `if` with no `else`. It is reached when
+the year is a leap year and exactly 366 days are left, which is the 31st of December of a leap
+year, and it goes round again with nothing changed. In C that case was simply a path on which
+nothing happened; written as an arm it has to say what the next values are, and they are the
+ones it started with. **0 of 1 proven**: no measure shrinks on that arm, because nothing does.
+
+The players came back to life at midnight, when the count of days became 367 for that year.
+The repair is to notice that day 366 of a leap year is in that year, which the last arm already
+says, so the stuck arm goes:
+
+<!-- file docs/book/code/loop/zune-fixed.oro -->
+```go
+use io
+
+fn leap(y ∈ 1980..2300) (Bool) { y % 4 == 0 && (y % 100 != 0 || y % 400 == 0) }
+
+fn year_of(days ∈ 1..100000) (1980..2300) {
+    loop d = days, y = 1980 {
+        y >= 2300 -> y
+        d > 366 && leap(y) -> again(d - 366, y + 1)
+        d > 365 && !leap(y) -> again(d - 365, y + 1)
+        else -> y
+    }
+}
+
+export fn main() {
+    io.print_int(year_of(1))
+    io.print_int(year_of(366))
+    io.print_int(year_of(367))
+    io.print_int(year_of(10593))
+    io.print_int(year_of(10594))
+}
+```
+
+<!-- run go docs/book/code/loop/zune-fixed.oro -->
+```
+1980
+1980
+1981
+2008
+2009
+```
+
+<!-- gen go docs/book/code/loop/zune-fixed.oro -->
+```
+note: loop-main: 20 of 20 integer operations bounded; 5 of 5 loop(s) proven terminating
+…
+```
+
+Day 10593 is the day the players froze, and it is in 2008. Every loop is proven now: `d` shrinks
+on each trip and cannot pass below 1. (The first arm, `y >= 2300 -> y`, is there for the other
+proof, that `y + 1` stays in the range the header claims; §13.7.)
+
 Here is a loop no one can prove, in any language:
 
 <!-- file docs/book/code/loop/collatz-run.oro -->
@@ -1034,7 +1125,7 @@ Each `again` belongs to the nearest loop around it: the inner one restarts the i
 the outer one the outer. Both loops are proven to stop, and all four additions to fit, the
 inner bound depending on the outer variable.
 
-When a loop body grows, the cleaner habit is 12.4's: give the inner loop a name by making it
+When a loop body grows, the cleaner habit is §13.4's: give the inner loop a name by making it
 a function (`stars`), and call it.
 
 An inner loop may give several values, which a tuple pattern takes apart before the outer loop
@@ -1198,5 +1289,32 @@ rest: it proves what it can, refuses nothing on that ground, and tells you the s
   compiles: look at it again.
 - **When no measure exists, make one**: count the steps and give up at a limit.
 - **The compiler does not run loops.** They are what is left for the machine.
+
+## Not built yet, and the decisions
+
+Not built, each waiting for a program that needs it:
+
+- **Termination by a measure you state.** The compiler finds a measure when sizes shrink; it
+  does not yet take one from the program (*this quantity falls each trip*), so a loop that halves
+  a big number, clears a bit, or closes in from both ends, as binary search does, is counted as
+  unproven though its author knows why it stops.
+- **A pattern in a loop's arm**, as `case` has them, and a loop over the elements of a table
+  without an index.
+- **An unproven loop is reported, never refused** (§13.8); there is no flag yet that refuses it.
+
+Deliberately not in the language: `break`, `continue`, `while`, `for`, and recursion.
+
+The decisions behind the chapter, each with what was rejected: recursion is not in the language
+([ADR 0014](../decisions/0014-recursion-is-not-in-the-language.md)); `loop` and `again`
+([0015](../decisions/0015-loop-and-again.md)), a loop's variables bound as a function's
+parameters are ([0055](../decisions/0055-a-loop-variable-is-bound-by-application.md)); where
+`again` may stand ([0027](../decisions/0027-a-host-calls-continuation-is-a-tail.md),
+[0041](../decisions/0041-a-success-arm-is-a-tail.md),
+[0076](../decisions/0076-a-case-in-a-tail-is-a-tail-when-its-arms-are.md),
+[0139](../decisions/0139-a-tuple-pattern-over-a-loop-is-a-let-of-several-names.md)); a loop's
+variable held in the double word
+([0153](../decisions/0153-the-double-word-holds-a-loops-variable.md)).
+
+---
 
 Next: [chapter 14](14-tables.md), Tables. Many values of one kind, and how an index is proven to be inside.

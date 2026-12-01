@@ -9,7 +9,7 @@ Like the tour that follows, this chapter is a map, not a brick. It uses words th
 explain (a *range*, a *claim*, *reduction*), and each is named here only so you can recognize it
 when the compiler prints it. Every block below is checked: `go run docs/book/check.go
 docs/book/00-compiling.md` re-runs it. The exceptions are the shell commands and the code written
-outside the repository in §0.5 and §0.6, which were run by hand on 2026-11-23. Checked 2026-11-23.
+outside the repository in §0.5 and §0.6, which were run by hand on 2026-11-23. Checked 2026-12-01.
 
 ---
 
@@ -42,7 +42,10 @@ from its own declarations, so nothing but LLVM has to be installed where it is b
 
 ## 0.2 One file, five tools
 
-Here is a program:
+Here is a program. It is the one every language is shown with first: Brian Kernighan printed
+`hello, world` in his tutorials for B and C in the early 1970s, the 1978 book he wrote with Dennis
+Ritchie opened with it, and it has been the test that the tools are installed ever since. That is
+what it is here too.
 
 <!-- file docs/book/code/compile/hello.oro -->
 ```go
@@ -161,7 +164,8 @@ portable to go, browser, java, windows
 
 A sixth, `go run ./cmd/check`, is the repository's own gate: it runs every test, recompiles every
 example on every target and compares each with what was recorded. It is for changing the compiler,
-not for using it, and takes about a quarter of an hour.
+not for using it. It remembers what it has already checked, so on an unchanged tree it answers in
+seconds, and from nothing it takes over twenty minutes.
 
 ## 0.3 The stages
 
@@ -480,7 +484,7 @@ public class UseSum {
 }
 ```
 
-**Windows.** A function exported for C callers is chapter 19 §19.10's.
+**Windows.** A function exported for C callers is chapter 21 §21.10's.
 
 ## 0.6 Working outside the repository
 

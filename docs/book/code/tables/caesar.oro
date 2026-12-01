@@ -1,0 +1,22 @@
+use io
+
+fn shift(c ∈ 0..127, k ∈ 0..25) (0..127) {
+    case {
+        65 <= c && c <= 90  -> 65 + (c - 65 + k) % 26
+        97 <= c && c <= 122 -> 97 + (c - 97 + k) % 26
+        else                -> c
+    }
+}
+
+fn caesar(message ∈ Array(0..127), k ∈ 0..25) (String) {
+    coded = alloc(array { shift(message[i], k) : i ∈ 0..len(message)-1 })
+    ascii(coded, 0, len(coded))
+}
+
+export fn main() {
+    // "Veni, vidi, vici"
+    plain = array { 86, 101, 110, 105, 44, 32, 118, 105, 100, 105, 44, 32, 118, 105, 99, 105 }
+    io.print_line(caesar(plain, 3))
+    io.print_line(caesar(plain, 13))
+    io.print_line(caesar(plain, 0))
+}

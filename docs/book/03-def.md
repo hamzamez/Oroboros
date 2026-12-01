@@ -26,7 +26,7 @@ go run ./cmd/oro -j -target=tutorial docs/book/code/def/name.oro
 the opaque functions `f`, `g` (one argument) and `h` (two), the opaque values `x()`, `y()`, `z()`,
 and `shout`, which has an effect. A file named `no-…` is meant to be refused; one the reader
 itself refuses ends in `.oro.txt`. `go run docs/book/check.go docs/book/03-def.md` re-runs every
-block. Checked 2026-11-23.
+block. Checked 2026-12-01.
 
 ---
 
@@ -264,6 +264,22 @@ oro: docs/book/code/def/no-effect.oro: the body of noisy is a computation, not a
   Give it an empty parameter list — fn noisy() { … } — and apply it,
   or bind it in a block at the point of use.
 ```
+
+C programmers know the wrong answer this prevents, because C's abbreviations allow it. A C macro
+is also a name replaced by its text:
+
+```c
+#define SQUARE(x) ((x) * (x))
+
+int n = 3;
+int s = SQUARE(n++);   /* ((n++) * (n++)) */
+```
+
+The author meant *square n, then add one to it*. The text says to increment twice, and what `s` and
+`n` hold afterwards the C standard declines to say. Every C textbook has warned about it since the
+1970s and every large C program has met it anyway, because the call looks exactly like a function
+call. Here the copying is the same and the accident cannot happen: a term whose copies would differ
+from one evaluation is not allowed to be a definition.
 
 The message names both repairs, and they are different programs:
 
@@ -669,7 +685,14 @@ There is a second reason, about the hosts. A recursive function emitted as a hos
 calls itself can go only as deep as that host's stack, and that depth differs by orders of
 magnitude between Go, the JVM and a browser, none of which promises tail calls. One program and
 one input would finish on one target and crash on another, which is the thing this language
-exists to prevent ([ADR 0014](../decisions/0014-recursion-is-not-in-the-language.md)).
+exists to prevent.
+
+The language is in careful company. The first of the ten rules the Jet Propulsion Laboratory
+gives for the software it sends to other planets (Gerard Holzmann's "Power of Ten", 2006) is: no
+recursion, direct or indirect, so that the depth of the stack is known before launch. The
+automotive standard MISRA C says the same. And when a jury in 2013 heard why a Toyota Camry's
+throttle software could not be shown safe, one finding of the expert who had read the source was
+recursion in a system whose stack had no margin and nothing watching for its overflow.
 
 Repetition is `loop`, which the language owns and every target turns into its own loop:
 
@@ -863,12 +886,11 @@ Two loops, because the name was used twice. Nothing ran twice that the source di
 twice; what doubled is the *code*. For most definitions that is the right trade: no call, and
 each copy proven and optimized for its own arguments. Where it is not, the compiler may keep a
 large definition as one host function, on a target and for a definition where it can prove that
-changes no answer and no verdict
-([ADR 0113](../decisions/0113-a-programs-definitions-are-kept-as-functions-where-the-target-prints-them.md));
+changes no answer and no verdict;
 the source says nothing either way, and means the same.
 
 Today that target is windows, whose LLVM IR the compiler writes with functions of its own; Go,
-JavaScript and Java get every copy. Among ADR 0113's conditions, a definition is kept only when its
+JavaScript and Java get every copy. Among the conditions, a definition is kept only when its
 size times its uses after the first passes a threshold, 64 nodes. `sum_below` used twice, above, is under it, so even windows
 copies it. Used four times, it is over:
 
@@ -1028,7 +1050,8 @@ Build a pair, swap it, take the first: `v`. No pair was ever built.
 
 ### Numbers
 
-A Church numeral is *apply this function n times*:
+Church needed numbers in a calculus that has only functions, and found them: three is *do
+something three times*. A Church numeral is *apply this function n times*:
 
 <!-- file docs/book/code/def/numerals.oro -->
 ```go
@@ -1271,5 +1294,28 @@ the target's operations are left. The language's own tuples, variants and tables
   a large one as a function, which changes no answer.
 - **Functions and definitions alone can encode booleans, pairs, numbers and lists**, and here the
   encodings cost nothing, because whatever takes one apart is known at compile time.
+
+## Not built yet, and the decisions
+
+Everything in this chapter is built. What it leaves open is a matter of where, not whether: only
+the windows targets keep a large definition as a function today, since only their output is
+printed with functions of the compiler's own; Go, JavaScript and Java copy every definition.
+
+The decisions behind the chapter, each with what was rejected: a file is a set of declarations
+([ADR 0064](../decisions/0064-a-file-is-a-theory-and-a-declaration-is-a-header-and-one-body.md)) and
+a definition is a named λ ([0051](../decisions/0051-a-definition-is-a-named-lambda.md)); no module
+defines one of the language's own names, and no binder takes one
+([0159](../decisions/0159-no-binder-binds-a-symbol-of-the-languages-signature.md),
+[0160](../decisions/0160-the-language-signature-is-the-names-the-language-interprets.md)); a
+program and its target share only the language's names
+([0161](../decisions/0161-a-program-and-its-target-share-only-the-language.md)); recursion is not
+in the language ([0014](../decisions/0014-recursion-is-not-in-the-language.md)) and `loop` is
+([0015](../decisions/0015-loop-and-again.md)); a definition may be kept as a function where that
+changes nothing
+([0113](../decisions/0113-a-programs-definitions-are-kept-as-functions-where-the-target-prints-them.md),
+[0102](../decisions/0102-factoring-never-changes-an-answer-or-a-verdict.md)). Shadowing without a
+warning is argued in [def.md §11](../spec/def.md).
+
+---
 
 Next: [modules](04-modules.md), how a name in another file is reached.

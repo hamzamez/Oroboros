@@ -1,0 +1,12 @@
+use io
+
+fn leap(y ∈ 1..9999) (Bool) { y % 4 == 0 && (y % 100 != 0 || y % 400 == 0) }
+
+fn says(y ∈ 1..9999) (String) { decimal(y) ++ (if leap(y) { " is a leap year" } else { " is not" }) }
+
+export fn main() {
+    io.print_line(says(1900))
+    io.print_line(says(2000))
+    io.print_line(says(2024))
+    io.print_line(says(2100))
+}

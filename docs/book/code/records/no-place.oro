@@ -1,0 +1,10 @@
+use io
+
+set Place = record { lat ∈ -90..90, lon ∈ -180..180 }
+
+fn hemisphere(p ∈ Place) (String) { if p.lat > 0 { "north" } else { "south, or on the line" } }
+
+export fn main() {
+    sydney ∈ Place = record { lat : 151, lon : -34 }
+    io.print_line(hemisphere(sydney))
+}

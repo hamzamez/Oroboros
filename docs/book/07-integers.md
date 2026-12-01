@@ -21,7 +21,7 @@ program analysis there is), preconditions (Hoare, 1969), and the most famous one
 computing, which this language cannot express.
 
 The examples are in [code/integers/](code/integers/), compiled for real targets, mostly Go.
-`go run docs/book/check.go docs/book/07-integers.md` re-runs every block. Checked 2026-11-27.
+`go run docs/book/check.go docs/book/07-integers.md` re-runs every block. Checked 2026-12-01.
 
 ---
 
@@ -88,9 +88,9 @@ export fn power(n ∈ -2..10) (Int) { 2^n }
 gen: integers-power: `^` requires -n <= 0, which does not follow
 ```
 
-There is no digit separator ([ADR 0067](../decisions/0067-the-lexical-level.md): the long literals measured were powers): a million
+There is no digit separator (the long literals measured were powers): a million
 is `1000000` or `10^6`. And a power's exponent cannot be
-negative: 2⁻¹ is a half, which is no integer. The exponent is owed at the call ([ADR 0185](../decisions/0185-the-power-is-the-monoid-homomorphism-of-n-into-z.md)),
+negative: 2⁻¹ is a half, which is no integer. The exponent is owed at the call,
 as a divisor's
 being nonzero is (§7.2), and `n ∈ -2..10` does not pay it. With `n ∈ 0..10` the same function
 compiles, and its result, 1 to 1024, is decided like any other operation's (§7.4):
@@ -251,7 +251,7 @@ func IntegersWeekday(v0 int) int {
 the four platforms; the language defines it from `%`: a mod m is a % m, moved up by m where that
 came out negative. `clock` is that definition, the remainder and a correction. `weekday`'s left
 side is never negative, so its remainder is never negative either and `mod` is `%` alone: the
-compiler applies the definition at each use, with what it knows there (ADR 0182). The
+compiler applies the definition at each use, with what it knows there. The
 notation `a ∈ -1000..1000` in those headers has been used since chapter 1 without explanation.
 It is next.
 
@@ -339,9 +339,8 @@ the compiler chooses how to hold them. Four of the five functions above take a G
 takes every integer, and Go's type for every integer is `*big.Int` (§7.4).
 
 **A range written with its ends reversed is refused.** `9..0` is the empty set, of which no call
-could supply a member, and the reversed order is read as a slip (this book's finding 25). The
-empty set itself is a set, ∅, and a function that never returns has it as its result
-([ADR 0090](../decisions/0090-a-function-into-the-empty-set-never-returns.md)):
+could supply a member, and the reversed order is read as a slip. The
+empty set itself is a set, ∅, and a function that never returns has it as its result:
 
 <!-- file docs/book/code/integers/no-empty.oro.txt -->
 ```go
@@ -384,7 +383,7 @@ func IntegersNearHalf(v0 int) bool {
 `cap` is written once and the three ranges follow it. `half ∈ 0..cap = cap / 2` says what
 `half` is and which set it must be in, and the Go shows it was computed: 50. Change the
 definition to `cap * 2` and the program is refused at the constant, under its name, whether or
-not anything reads it ([ADR 0137](../decisions/0137-an-unread-binders-typing-claim-is-checked.md)):
+not anything reads it:
 
 <!-- gen go docs/book/code/integers/no-limit.oro -->
 ```
@@ -437,6 +436,17 @@ signal: the program continues with a wrong number. In 1996 the first Ariane 5 ro
 forty seconds after launch because a number too large for the 16 bits it was being stored in
 went unnoticed in a piece of code that had worked for years on a slower rocket.
 
+The odometer has rolled over in more ordinary places. *Pac-Man* (1980) keeps its level number in
+one byte, and a player who clears level 255 reaches a level whose number, plus one, is zero in
+eight bits; the routine that draws one fruit per level then draws 256 of them, across the maze
+and the memory beside it, and the right half of the screen becomes letters and scraps. Nobody can
+finish it, and players call it the kill screen. In 2015 the American aviation regulator ordered
+every Boeing 787 to be switched off and on again at least once every 248 days: its generator
+control units count time in hundredths of a second in a signed 32-bit word, and 2³¹ hundredths
+of a second is 248 days, 13 hours and some minutes, after which all four units would shut down
+together, in flight or not. And Unix time, the count of seconds since 1970 that most of the
+world's computers keep, passes 2³¹ − 1 at 03:14:07 on 19 January 2038. §7.5 writes that one down.
+
 `square` takes any integer, and `n * n` means the integer n². The compiler cannot prove that it
 fits a word, since it does not, so it does not use one:
 
@@ -470,7 +480,7 @@ The header claims the square is in the word, for every integer `n`, and that is 
 interval it printed for the product, `[0, +inf]`, is all the compiler knows about it: a square is
 never negative, so the claim's lower end holds, and it has no largest value, so its upper end does
 not. Overflow is not an outcome here: a value that must be held in a set it is not proven to be in is refused
-before the program runs ([ADR 0019](../decisions/0019-precision-by-declaration.md), [ADR 0072](../decisions/0072-a-declared-result-is-a-claim-decided-at-its-definition.md)). Narrow the parameter and the claim is true:
+before the program runs. Narrow the parameter and the claim is true:
 
 <!-- file docs/book/code/integers/word.oro -->
 ```go
@@ -493,6 +503,46 @@ one machine multiplication with nothing checked.
 **The word is the target's.** Go, the JVM and Windows have the 64-bit word. JavaScript has no
 integers at all: its numbers are floating-point, exact only from −(2⁵³ − 1) to 2⁵³ − 1, and that
 is its word (§7.11).
+
+### The year 2038, written down
+
+Here is the clock's step, with the 32-bit claim its designers made in 1970:
+
+<!-- file docs/book/code/integers/no-2038.oro -->
+```go
+export fn next_second(t ∈ 0..2^31-1) (0..2^31-1) { t + 1 }
+```
+
+<!-- gen go docs/book/code/integers/no-2038.oro -->
+```
+gen: next-second: the body does not establish 0 <= result && result <= 2147483647; its result is [1, 2147483648]
+…
+```
+
+The compiler answers with the one value the claim forgot, 2147483648, the second after
+03:14:07 on that January morning. It did not need to know anything about clocks. A header that says
+*every second has a next second, and both fit in 31 bits* is false for exactly one second, and
+that is enough. Say what is true and it compiles, and counts on:
+
+<!-- file docs/book/code/integers/2038.oro -->
+```go
+use io
+
+fn next_second(t ∈ 0..2^31-1) (0..2^31) { t + 1 }
+
+export fn main() {
+    io.print_int(next_second(2147483646))
+    io.print_int(next_second(2147483647))
+}
+```
+
+<!-- run go docs/book/code/integers/2038.oro -->
+```
+2147483647
+2147483648
+```
+
+In C the second line prints −2147483648, which a calendar reads as a Friday in December 1901.
 
 ## 7.5 How the compiler knows: intervals
 
@@ -539,7 +589,7 @@ If `a` is somewhere in 0..100 and `b` somewhere in 1..50, then:
 Add the ends, subtract the opposite ends, try all four corners of a product. Each result set in
 the source is exactly the interval in the table, and each was accepted: *1 of 1 integer
 operations bounded* is the compiler reporting that it did the same sum. Claim one less and it is
-refused ([ADR 0072](../decisions/0072-a-declared-result-is-a-claim-decided-at-its-definition.md)), with the interval it found:
+refused, with the interval it found:
 
 <!-- file docs/book/code/integers/no-tight.oro -->
 ```go
@@ -559,7 +609,7 @@ Interval arithmetic is from Ramon Moore's work on numerical error (1966). Using 
 facts about a program without running it is the founding example of **abstract interpretation**
 (Patrick and Radhia Cousot, 1977): run the program not on numbers but on *descriptions* of
 numbers, here "somewhere between lo and hi", and whatever holds of the description holds of
-every run. The compiler has finer tools than intervals, and [chapter 17](17-claims.md) is about
+every run. The compiler has finer tools than intervals, and [chapter 18](18-claims.md) is about
 them. Most of the time intervals are enough.
 
 ## 7.6 A condition is a fact
@@ -688,10 +738,17 @@ gen: integers-share: `/` requires people != 0, which does not follow
   known: assumed -total <= 0, assumed total + -100 <= 0, assumed -people <= 0, assumed people + -100 <= 0
 ```
 
+On 21 September 1997 the cruiser USS *Yorktown*, a test ship for the Navy's new computerised
+engine controls, was on manoeuvres off Virginia when a crew member typed a zero into a field of
+its database. A program divided by that field. The error was not caught where it happened; it
+took down the application, then the machines on the ship's network one after another, and with
+them the control of the engines. The ship lay dead in the water for two hours and forty-five
+minutes. The line that did it looked like the one above.
+
 There is no integer that is `total / 0`. The hosts disagree about what to do instead: Go and
 Java stop the program, and JavaScript produces `Infinity`, which is not an integer, and carries
 on. So the language does not pick a behaviour. It states a **precondition**: `/` requires its
-right side not to be zero, and a program that cannot show it is refused ([ADR 0088](../decisions/0088-a-target-states-its-realizations-and-a-host-operation-is-declared-as-it-is.md)). The
+right side not to be zero, and a program that cannot show it is refused. The
 message says what
 was required, and under *known* everything the compiler had to work with: `people` is at least 0
 and at most 100. Zero is not excluded.
@@ -796,7 +853,7 @@ it is the same function; `(0..2^80)` says more, and the compiler proves it (§7.
 
 **Or ask for the trap.** `-checked` is a flag of the compiler, and it applies where a value must
 be held in a word by something other than a claim: an index of a table (chapter 14) or a
-host's parameter (chapter 18), which the program cannot prove it fits. There it emits the host's
+host's parameter (chapter 20), which the program cannot prove it fits. There it emits the host's
 own checked arithmetic, and the program stops when it runs if the value leaves the word. A claim
 in a header is never a trap: it is decided when the program is compiled, as `square64`'s was.
 
@@ -807,8 +864,8 @@ in a header is never a trap: it is decided when the program is compiled, as `squ
 | `-checked`, where a word is required | the machine's operation, and a stop on overflow | a test per unproven operation |
 
 What you cannot get is the fourth thing, the one every host gives by default: the machine's
-operation, unproven and unchecked ([ADR 0019](../decisions/0019-precision-by-declaration.md)). Wrapping, where it is meant, is written as the
-remainder it is, `mod 2^64` ([ADR 0082](../decisions/0082-wrapping-is-the-residue-map-and-the-bits-are-the-integers.md)). And a value inside an expression, which no claim, table or host
+operation, unproven and unchecked. Wrapping, where it is meant, is written as the
+remainder it is, `mod 2^64`. And a value inside an expression, which no claim, table or host
 holds, needs none of the three: it is held in the first of the machine's readings that holds it, and
 past them as the integer itself (§7.9).
 
@@ -839,6 +896,40 @@ func IntegersSquare(v0 int) uint64 {
 
 The square of a number under 2³² is under 2⁶⁴: too big for the signed reading, fine for the
 unsigned one. The result's set says so, and the function returns a `uint64`.
+
+The largest unsigned word has a story older than computing. A king, the legend says, offered the
+inventor of chess any reward he named, and the inventor asked for grain: one grain on the first
+square of the board, two on the second, four on the third, doubling to the sixty-fourth. The king
+laughed at the modesty of it and sent for a sack.
+
+<!-- file docs/book/code/integers/chessboard.oro -->
+```go
+use io
+
+export fn main() {
+    total = loop square = 1, grains = 1, total = 0 {
+        square <= 64 -> again(square + 1, grains * 2, total + grains)
+        else -> total
+    }
+    io.print_int(total)
+}
+```
+
+<!-- run go docs/book/code/integers/chessboard.oro -->
+```
+18446744073709551615
+```
+
+<!-- run windows docs/book/code/integers/chessboard.oro -->
+```
+18446744073709551615
+```
+
+That is 2⁶⁴ − 1, about two thousand years of the world's present wheat harvest, and it is to the
+grain the largest number an unsigned 64-bit word holds: sixty-four squares, sixty-four bits, each
+square one bit set. (`loop` is chapter 13's; read it here as *start with these three values, and
+while the square is on the board, go round with the next three*.) Counting one square further is
+the subject of §7.10.
 
 Now the bug. To search a sorted list you look at the middle, and the middle of `lo` and `hi` is
 their average:
@@ -966,8 +1057,7 @@ Go's `*big.Int`, and the remainder by 7 is a word again, which the claim `(-6..6
 in the program asked for this, and nothing needs to. Every value is held in the first reading that
 holds it, and the last reading, the integer itself, holds every value; it costs an allocation per
 operation, which is why the note names each one. A program that must allocate nothing builds with
-`-words`, and then such an operation is refused, as it was before this rule existed
-([ADR 0150](../decisions/0150-a-set-is-a-claim-and-rho-alone-chooses.md)). `a * b` alone
+`-words`, and then such an operation is refused, as it was before this rule existed. `a * b` alone
 would fit the double word; it is held exactly because its one use, the product with `c`, is.
 
 **Then the algebra is how a program gets cheaper.** Bloch's other fix measures the distance from
@@ -1212,8 +1302,7 @@ func IntegersNatural(v0 *big.Int) *big.Int {
 Here, at last, `n + 1` is the next integer with no "unless". `Int` at an entry point is the
 same: §7.3's `any` and §7.4's `square` take a `*big.Int`, since a host may pass them any integer.
 
-**A claim above the word is decided when the program is compiled**, as one inside it is (§7.12,
-[ADR 0179](../decisions/0179-a-claim-above-the-word-is-decided-like-any-other.md)):
+**A claim above the word is decided when the program is compiled**, as one inside it is (§7.12):
 proven, or the program is refused. Nothing about it is left to the run. `wide` of §7.8, in full:
 
 <!-- gen go docs/book/code/integers/above.oro -->
@@ -1251,9 +1340,7 @@ breaks it need not be written for the program to be refused.
 
 **A value above the word comes back down where it is proven to fit.** Squaring and then
 dividing gives a number in [0, 2⁴⁰], and the compiler brings it back into the word by the
-inclusion's inverse, `Int64`, which loses nothing on a value proven inside the word
-([ADR 0079](../decisions/0079-a-declared-set-is-a-claim-and-the-facts-choose-the-representation.md)
-item 4):
+inclusion's inverse, `Int64`, which loses nothing on a value proven inside the word:
 
 <!-- file docs/book/code/integers/down.oro -->
 ```go
@@ -1289,8 +1376,7 @@ gen: doubled: the body does not establish -9223372036854775808 <= result && resu
 2⁶² + 2⁶² is 2⁶³, one past the signed word. A compiler that folded this in 64-bit arithmetic
 would write −2⁶³ into the program; one that folded it exactly and then stored it in an `int`
 would do the same a step later. This one computes 2⁶³ and notices that it does not fit where the
-header says it goes. Claim `(Int)` and the function returns 2⁶³, exactly. **Computing at compile time never changes an answer**
-([ADR 0009](../decisions/0009-staging-preserves-results.md)).
+header says it goes. Claim `(Int)` and the function returns 2⁶³, exactly. **Computing at compile time never changes an answer**.
 
 ## 7.11 Which word, and so which targets
 
@@ -1320,8 +1406,8 @@ portable to go, browser, java — not windows
 number up to 2⁶⁰, which a JavaScript number cannot hold exactly, so on JavaScript its parameter
 is a `BigInt` and on the other three an integer word: the same set, two representations. `next`
 takes every integer. Go, the JVM and JavaScript each have a type for that, and Windows does not:
-a Windows program's callers are C's, and C has no integer of any size ([ADR 0147](../decisions/0147-int-is-the-integers-at-an-entry-point-and-decimal-renders-them.md); chapter 19,
-§19.10, has the
+a Windows program's callers are C's, and C has no integer of any size (chapter 21,
+§21.10, has the
 whole of what a Windows export takes and gives).
 
 <!-- gen windows docs/book/code/integers/words.oro -->
@@ -1403,8 +1489,7 @@ Every header in this chapter has been making claims. Here is the form in full:
 fn name(x ∈ S, y ∈ T) (R) where φ ensure ψ { body }
 ```
 
-**A parameter's set is an obligation on every caller**
-([ADR 0028](../decisions/0028-a-definitions-contract-is-checked-at-its-calls.md)):
+**A parameter's set is an obligation on every caller**:
 
 <!-- file docs/book/code/integers/no-digit.oro -->
 ```go
@@ -1489,7 +1574,7 @@ func IntegersAGroup(v0 int, v1 int) (int, int) {
 | `(q ∈ Int, m ∈ 0..999)` | a pair of results; on Go, two return values |
 
 A result's claim is about *every* argument the parameters' sets allow, and one that fails for
-some is refused ([ADR 0072](../decisions/0072-a-declared-result-is-a-claim-decided-at-its-definition.md)), with what the body can actually give:
+some is refused, with what the body can actually give:
 
 <!-- file docs/book/code/integers/no-result.oro -->
 ```go
@@ -1503,8 +1588,7 @@ gen: result: the body does not establish 0 <= result && result <= 5; its result 
 ```
 
 `where` is the precondition and `ensure` the **postcondition**: what the function promises in
-return. A promise may relate the result to the parameters, and it is decided like any other
-([ADR 0145](../decisions/0145-the-logic-quantified-formulas-over-sets-proven-by-own-procedures.md)).
+return. A promise may relate the result to the parameters, and it is decided like any other.
 This one is false, because b may be 0:
 
 <!-- file docs/book/code/integers/no-ensure.oro -->
@@ -1533,7 +1617,7 @@ func IntegersGrows(v0 int, v1 int) int {
 }
 ```
 
-Chapter 17 says how such a promise is decided, and what else one may say: "for every" and
+Chapters 18 and 19 say how such a promise is decided, and what else one may say: "for every" and
 "there is".
 
 **An entry point's parameters need their sets.** A function used only inside the program takes
@@ -1633,7 +1717,7 @@ func IntegersRun(v0 int) int {
 }
 ```
 
-Any other name it sees has no set there ([ADR 0158](../decisions/0158-a-claimed-lambda-is-a-definition-with-a-name-of-its-own.md): the λ is lifted over the names it sees,
+Any other name it sees has no set there (the λ is lifted over the names it sees,
 and only the definition's parameters bring their sets), so a claim that holds only by what the
 body around it computed is refused, though `j` is `k + 1` and so in `1..6`:
 
@@ -1670,7 +1754,7 @@ func IntegersRun(v0 int) int {
 }
 ```
 
-How harder claims are proven is [chapter 17](17-claims.md). Where they live: **on a function, in
+How harder claims are proven is [chapter 18](18-claims.md). Where they live: **on a function, in
 its header, named or not, and nowhere else.** An expression carries no annotation.
 
 ## 7.13 What other languages do
@@ -1740,6 +1824,55 @@ say what your numbers are.
 - **A header's sets, `where` and `ensure` are claims**: obligations on callers, promises about
   the result, proven or refused. A λ's header is a definition's, its result decided for every
   argument and every value of a name it sees that has no set.
+
+## Not built yet, and the decisions
+
+Not built, each waiting for a program that needs it:
+
+- **An integer of any size at a Windows export.** A C caller has no such type, so an exported
+  parameter that is any integer is refused there, and the format a library would hand one to C in
+  (digits and a count, or text) is undecided. Chapter 21 §21.10.
+- **A map read at a key of any size** is refused as an operand held above the word, though the
+  answer is known: no such key is in the map. Chapter 16.
+- **On JavaScript**, the unsigned word as two halves does not yet divide by a small constant or
+  shift by a variable; those values are `BigInt`s, correct and slower.
+- **A dead guard** is not refused (chapter 5).
+
+The decisions behind the chapter, each with what was rejected: an `Int` is an integer
+([ADR 0026](../decisions/0026-an-int-is-an-integer.md)), at an entry point too
+([0147](../decisions/0147-int-is-the-integers-at-an-entry-point-and-decimal-renders-them.md));
+bounded by default, proven or refused ([0019](../decisions/0019-precision-by-declaration.md)); a
+declared result is a claim decided at its definition
+([0072](../decisions/0072-a-declared-result-is-a-claim-decided-at-its-definition.md)), above the
+word like any other
+([0179](../decisions/0179-a-claim-above-the-word-is-decided-like-any-other.md)); a set is a claim
+and the facts choose the representation
+([0079](../decisions/0079-a-declared-set-is-a-claim-and-the-facts-choose-the-representation.md),
+[0150](../decisions/0150-a-set-is-a-claim-and-rho-alone-chooses.md)); the unsigned word
+([0033](../decisions/0033-an-integers-representation-is-chosen-on-the-ir.md)) and JavaScript's two
+halves ([0083](../decisions/0083-a-representation-is-an-abstraction-function-chosen-by-place.md),
+[0151](../decisions/0151-a-representation-holds-a-value-only-where-it-computes-its-uses.md)); the
+double word ([0103](../decisions/0103-an-intermediate-above-the-word-is-computed-in-the-double-word.md),
+[0149](../decisions/0149-the-double-word-is-every-hosts.md),
+[0153](../decisions/0153-the-double-word-holds-a-loops-variable.md)); where intervals forget a
+relation, Presburger arithmetic decides
+([0148](../decisions/0148-where-the-box-forgets-a-relation-presburger-arithmetic-decides.md)); an
+integer with no host bignum is the language's own digits
+([0099](../decisions/0099-an-unbounded-integer-is-a-numeral-of-any-length-with-its-signed-size-last.md));
+constants are exact ([0156](../decisions/0156-an-integer-constant-is-an-element-of-z.md),
+[0157](../decisions/0157-a-constant-of-z-is-the-hosts-own.md)); `mod` and the power
+([0182](../decisions/0182-mod-is-the-languages-definition-over-rem.md),
+[0185](../decisions/0185-the-power-is-the-monoid-homomorphism-of-n-into-z.md)); an operation's
+domain is its `where` ([0088](../decisions/0088-a-target-states-its-realizations-and-a-host-operation-is-declared-as-it-is.md));
+a header's sets are claims at each call
+([0028](../decisions/0028-a-definitions-contract-is-checked-at-its-calls.md),
+[0154](../decisions/0154-a-calls-sort-claim-is-decided-at-the-call.md),
+[0197](../decisions/0197-a-headers-set-is-a-claim-whatever-it-is-of.md)), a λ's too
+([0158](../decisions/0158-a-claimed-lambda-is-a-definition-with-a-name-of-its-own.md)); an
+unbounded end is omitted ([0077](../decisions/0077-an-unbounded-end-is-omitted.md)); the lexical
+level, with no digit separator ([0067](../decisions/0067-the-lexical-level.md)).
+
+---
 
 Next: chapter 8, Bits. The same integers, looked at as the machine holds them: `&`, `|`, `⊕`,
 shifts, and arithmetic that wraps on purpose.

@@ -18,7 +18,7 @@ The examples are in [code/choice/](code/choice/). Those about the *shape* of a c
 about. Those that compare real integers are compiled for Go, and their headers say which integers
 they take: `score ∈ 0..100` reads *score is one of 0 to 100*, and `p ∈ Bool` reads *p is true or
 false*. Chapter 7 is about that notation; here it is only a label.
-`go run docs/book/check.go docs/book/05-choice.md` re-runs every block. Checked 2026-11-27.
+`go run docs/book/check.go docs/book/05-choice.md` re-runs every block. Checked 2026-12-01.
 
 ---
 
@@ -157,10 +157,29 @@ Because the braces are always there, one famous ambiguity cannot be written. In 
 `if (a) if (b) x(); else y();` leaves a reader to wonder which `if` the `else` belongs to, the
 *dangling else*. Here each `else` follows the closing brace of its own `if`.
 
+Optional braces have done worse than puzzle readers. In February 2014 Apple shipped a fix for the
+code that checks a secure connection's signature on every iPhone and Mac. The function was a run
+of checks, each in C's brace-less form:
+
+```c
+if ((err = SSLHashSHA1.update(&hashCtx, &signedParams)) != 0)
+    goto fail;
+    goto fail;
+if ((err = SSLHashSHA1.final(&hashCtx, &hashOut)) != 0)
+    goto fail;
+```
+
+The second `goto fail` is indented like the first and belongs to no `if`. It always runs, with
+`err` still zero, which means *no error*; the checks below it, the one that verifies the signature
+among them, were never reached. For about a year and a half anyone between a user and a server
+could pass for the server. Nobody knows whether it was a merge gone wrong or a slip of the
+editor. With required braces the duplicated line is inside the `if` or visibly outside it, and
+either way a reader sees which.
+
 ## 5.3 Only a `Bool` chooses
 
 In C, `if (n)` means *if n is not zero*. In Python and JavaScript an empty string, an empty list
-and zero are all "falsy". Here a condition is a `Bool`, and nothing else is one ([ADR 0017](../decisions/0017-booleans-are-in-the-language.md)):
+and zero are all "falsy". Here a condition is a `Bool`, and nothing else is one:
 
 <!-- file docs/book/code/choice/no-truthy.oro -->
 ```go
@@ -178,7 +197,11 @@ gen: run: in a condition: s is String, but Bool is required here
 ```
 
 Say what you mean: `if n != 0 { … }`. The rule costs four characters, and it removes a whole
-family of bugs in which a value that *happened* to be zero or empty was read as "no".
+family of bugs in which a value that *happened* to be zero or empty was read as "no". The family
+is large. In Python, midnight was "falsy" until version 3.5, so `if start_time:` skipped
+appointments at 00:00 and at no other minute of the day. In JavaScript `[] == ![]` is `true`, and
+`if ("0")` takes the branch while `if (0)` and `if ("")` do not. Each of those rules was somebody's
+convenience once.
 
 **The two branches must be the same kind of thing**, since the `if` has one value and whoever
 uses it must know what it is:
@@ -491,7 +514,7 @@ func ChoiceSafe(v0 int, v1 int) bool {
 
 The division is reached only where `b != 0` is true, so it cannot divide by zero, and the
 compiler accepted it for that reason: `/` owes a divisor that is not zero wherever it is used
-([ADR 0088](../decisions/0088-a-target-states-its-realizations-and-a-host-operation-is-declared-as-it-is.md), §7.7). Turn the two halves round and it does not:
+(§7.7). Turn the two halves round and it does not:
 
 <!-- file docs/book/code/choice/no-guard.oro -->
 ```go
@@ -525,7 +548,7 @@ export fn same(p ∈ Bool, n ∈ 0..1) (Bool) { p == n }
 gen: same: `==` between p and n: Δ_S is a relation on one sort S, and these are a Bool and an integer, which no value is both of (ADR 0186)
 ```
 
-(`Δ_S` is the diagonal of a set `S`, and a *sort* is a kind of value: [ADR 0186](../decisions/0186-equality-is-the-diagonal.md).) Many languages answer
+(`Δ_S` is the diagonal of a set `S`, and a *sort* is a kind of value.) Many languages answer
 `true == 1` anyway, by turning one side into the other first. Here the two would have to be one
 value, and no value is both a `Bool` and a number.
 
@@ -591,7 +614,7 @@ gen: between: in argument 1 of `<`: `<` is Bool, but Int is required here
 
 Write `a < b && b < c`. (C accepts the chain, and compares 0 or 1 with `c`.) `<` is the integers'
 order. An order on other kinds of values is the library's `order.compare`, for tables and
-strings (chapters 10 and 14, [ADR 0187](../decisions/0187-utf-8-is-an-isomorphism-and-the-order-is-its-pullback.md)), and `<` stays the integers'.
+strings (chapters 10 and 14), and `<` stays the integers'.
 
 ## 5.8 More than two ways
 
@@ -681,11 +704,11 @@ func ChoiceGrade(v0 int) string {
 so the line means *80 to 89* without saying so. `wrong_order` has the same four lines and gives
 everybody from 70 up a C: a 95 is `>= 70`, and that guard comes first. Its second and third arms
 can never be reached. It compiles, and nothing warns you: a guard whose every value an earlier
-guard takes is not refused yet. (A `case` on patterns refuses such an arm, [ADR 0162](../decisions/0162-a-pattern-is-a-subset-and-the-arms-a-partition.md); for
+guard takes is not refused yet. (A `case` on patterns refuses such an arm, chapter 11; for
 guards it is not built.) When guards overlap, put the narrowest first.
 
 **The last arm is `else`, always.** A chain with no `else` would have no value when every guard
-failed, so it is refused ([ADR 0056](../decisions/0056-the-surface-is-d-or-j-and-its-choice-and-iteration.md)), and so is an arm after the `else`, which could never be reached:
+failed, so it is refused, and so is an arm after the `else`, which could never be reached:
 
 <!-- file docs/book/code/choice/no-else.oro.txt -->
 ```go
@@ -705,6 +728,15 @@ oro: docs/book/code/choice/no-else-first.oro.txt: line 1: the last arm of case m
 A function that has an answer for every input is called **total**. C's `switch` with no
 `default`, and an `if` chain with no final `else`, are how functions quietly stop being total;
 here the shape of the form does not let it happen.
+
+The best-known failure of the other shape is C's `switch`, where each arm must end in `break` or
+fall into the next, and a `break` leaves whichever `switch` or loop is nearest. On 15 January 1990
+the long-distance telephone network of AT&T stopped connecting about half its calls for nine
+hours. The cause was one `break` in the recovery code of its switches: written inside an `if`
+inside a `switch`, it was meant to leave the `if` and left the `switch`, skipping the lines that
+would have reset some data. A switch that recovered sent its neighbours a message that made them
+do the same, and the fault went round the network for the rest of the day. A form in which every
+arm has one value and one way out has no place to put that `break`.
 
 This is McCarthy's `cond` (1960) exactly: guards tried in order, the first true one taken.
 Dijkstra's *guarded commands* (1975) look the same and differ in one deep way: there, when two
@@ -903,6 +935,42 @@ func ChoiceLeap(v0 int) bool {
 }
 ```
 
+The rule itself is a repair. Julius Caesar's calendar had a leap year every fourth year, which
+makes the year eleven minutes too long, and by the sixteenth century the calendar had slipped ten
+days against the sun. Pope Gregory XIII's reform of 1582 dropped the ten days and three leap years
+in every four hundred: a century year is a leap year only if 400 divides it. So 1900 was not one
+and 2000 was:
+
+<!-- file docs/book/code/choice/leap-years.oro -->
+```go
+use io
+
+fn leap(y ∈ 1..9999) (Bool) { y % 4 == 0 && (y % 100 != 0 || y % 400 == 0) }
+
+fn says(y ∈ 1..9999) (String) { decimal(y) ++ (if leap(y) { " is a leap year" } else { " is not" }) }
+
+export fn main() {
+    io.print_line(says(1900))
+    io.print_line(says(2000))
+    io.print_line(says(2024))
+    io.print_line(says(2100))
+}
+```
+
+<!-- run go docs/book/code/choice/leap-years.oro -->
+```
+1900 is not
+2000 is a leap year
+2024 is a leap year
+2100 is not
+```
+
+(`io.print_line` prints a line and `decimal` is a number's text; both are chapter 1's.) Programs
+get the middle test wrong in both directions. Lotus 1-2-3, the spreadsheet of the 1980s, treated
+1900 as a leap year; Microsoft Excel copied the mistake on purpose so that Lotus files would open
+with the same dates, and to this day Excel has a 29 February 1900 that never happened. Chapter 19
+comes back to this function and proves a claim about it.
+
 Every piece of this chapter is in that output. The `&&` is an `if`, with `false` for its other
 branch. The right side waits: a year not divisible by 4 never has its remainder by 100 taken.
 The `||` is Go's own, which short-circuits too. And `y % 4` became `y & 3`, because for a year
@@ -927,6 +995,24 @@ that cannot be negative they are the same, and the second is cheaper; chapter 8 
   nothing.
 - **An `if` is not a function**: a function evaluates all its arguments before it can choose.
 
+## Not built yet, and the decisions
+
+Not built: a guard chain's dead arm is not refused. `wrong_order` in §5.8 compiles though two of
+its arms can never be taken; the rule that would refuse it is decided for a `case` on patterns
+([ADR 0162](../decisions/0162-a-pattern-is-a-subset-and-the-arms-a-partition.md), chapter 11) and
+is owed for guards.
+
+The decisions behind the chapter, each with what was rejected: booleans and `if` are the
+language's ([ADR 0017](../decisions/0017-booleans-are-in-the-language.md)); one grammar of arms
+for choice and iteration, the last arm `else`
+([0056](../decisions/0056-the-surface-is-d-or-j-and-its-choice-and-iteration.md)); equality is the
+diagonal of each kind of value ([0186](../decisions/0186-equality-is-the-diagonal.md)); the order
+on text and tables is the library's
+([0187](../decisions/0187-utf-8-is-an-isomorphism-and-the-order-is-its-pullback.md)); an operation
+owes its domain where it is used, as `/` owes a divisor that is not zero
+([0088](../decisions/0088-a-target-states-its-realizations-and-a-host-operation-is-declared-as-it-is.md)).
+
+---
+
 Next: [effects](06-effects.md), what it means for an expression to *do* something, and why that
-is the one thing reduction may not move. That chapter is still in the notation this surface
-replaced, and is the next to be rewritten.
+is the one thing reduction may not move.

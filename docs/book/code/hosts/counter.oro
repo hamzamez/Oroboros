@@ -1,4 +1,4 @@
-// docs/book/18-targets.md §18.6: a function the browser keeps.
+// docs/book/20-targets.md §20.6: a function the browser keeps.
 use browser
 use browser/document
 use browser/Node

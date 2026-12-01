@@ -1,4 +1,4 @@
-# 16. Failures
+# 17. Failures
 
 Every function so far has done what it was asked. Give `half` an even number and it halves
 it. But ask for half of 7, or for the contents of a file that is not there, or for the
@@ -6,7 +6,12 @@ number written in the text `"12x"`, and there is no answer to give.
 
 This is not a corner of programming. Most of the code in a serious program is about what
 happens when something does not work, and most of the bugs that matter are in it, because
-it is the code that runs least and is tested least. So the question of this chapter is:
+it is the code that runs least and is tested least. That is measured, not folklore: a 2014 study
+took 198 failures that users of five large data systems had reported, the kind that lose data or
+take a whole cluster down, and found that 92 in 100 of the catastrophic ones began with an error
+that was detected and then handled wrongly. A third of those were handlers that were empty, or
+that caught a failure and logged it and went on, or that held a comment saying *TODO*. So the
+question of this chapter is:
 **what does a function say when it cannot do what it was asked, and how do you make sure
 someone listens?**
 
@@ -26,11 +31,11 @@ unheard error, why "it cannot fail" should be written down as a sentence in the 
 what a file system can say besides yes.
 
 The examples are in [code/fail/](code/fail/). `go run docs/book/check.go
-docs/book/16-failures.md` re-runs every block. Checked 2026-11-16.
+docs/book/17-failures.md` re-runs every block. Checked 2026-12-01.
 
 ---
 
-## 16.1 Three answers that do not work
+## 17.1 Three answers that do not work
 
 **Return a special number.** C's `getchar` returns −1 at the end of input; `indexOf` returns
 −1 for "not found". Chapter 11 met this: the special number is also an ordinary number, and
@@ -60,7 +65,7 @@ find out by reading the manual, or by an outage.
 
 ---
 
-## 16.2 A failure is a value
+## 17.2 A failure is a value
 
 Chapter 11 already has the right tool. "An answer, or a reason there is none" is a variant
 with two cases.
@@ -96,7 +101,7 @@ pub set Result(T, E) = 'ok(T) ∪ 'err(E) success 'ok relevant
 
 a variant with two cases and two parameters: **`'ok(T)`** carries an answer of kind `T`, and
 **`'err(E)`** carries a description of the failure, of kind `E`. (The two words after the
-cases, `success` and `relevant`, are what this chapter is about. They come in 15.3 and 15.5.)
+cases, `success` and `relevant`, are what this chapter is about. They come in §17.3 and §17.5.)
 Since it lives in another module, its tags are written `result.'ok` and `result.'err`
 (chapter 11).
 
@@ -115,7 +120,7 @@ know which of several things went wrong, use the second.
 
 ---
 
-## 16.3 Passing a failure on: `try`
+## 17.3 Passing a failure on: `try`
 
 One step that can fail is easy. Real work is several in a row, each needing the one before:
 open the file, *then* read it, *then* parse what was read. If any step fails, the whole
@@ -301,7 +306,7 @@ The result exists only at the export's edge, as chapter 11's tag and slots: 0 or
 
 ---
 
-## 16.4 A step that needs an earlier answer
+## 17.4 A step that needs an earlier answer
 
 In `eighth` each step used the answer of the one just before. Often a later step needs
 answers from *two* earlier ones: half of `a` plus half of `b`. Put one `try` inside the
@@ -399,12 +404,20 @@ fail, and the reader should be able to see the whole sequence at a glance.
 
 ---
 
-## 16.5 A result must be used
+## 17.5 A result must be used
 
 Failure-as-a-value has one weakness that exceptions do not: a value can be thrown away. Call
 a function that can fail, ignore what it returns, and you have C's `errno` again. This is
 not hypothetical. C programs that never check whether `write` or `close` succeeded are the
 rule, and files have been silently lost to them for fifty years.
+
+One dropped result opened most of the Android phones of 2010. A system program on the phone
+started with full powers and gave them up with a call, `setuid`, before doing anything a user
+asked. That call can fail, and when it does it says so in its return value and changes nothing.
+The program did not look. An attacker's program first used up the phone's quota of processes,
+which is one of the reasons `setuid` fails, then had the system program restarted: it asked to
+give up its powers, was told no, did not hear, and carried on as the most powerful program on
+the device, taking the attacker's orders. The fix was to read one integer.
 
 So the second extra word on `Result` is **`relevant`**: a value of this variant *must be
 used*.
@@ -521,7 +534,7 @@ not be dropped has a name, relevance logic, and that is where the word is from.
 
 ---
 
-## 16.6 Giving up on purpose: `expect`
+## 17.6 Giving up on purpose: `expect`
 
 Some failures are part of the job. The user typed a file name that does not exist: tell them
 and carry on. Others mean the program itself is wrong. The configuration this program wrote
@@ -654,7 +667,7 @@ and the program stops.
 
 ---
 
-## 16.7 Failure in a loop
+## 17.7 Failure in a loop
 
 A `try` may be the last thing in a loop's arm, with `again` inside its block. If the step
 succeeds the loop goes round. If it fails, the failure is the loop's answer, and the loop is
@@ -706,7 +719,7 @@ its complete list of ways round, and the `try` adds one way out.
 
 ---
 
-## 16.8 The world can say no
+## 17.8 The world can say no
 
 So far the failures were invented. Here is a real one. Reading a file can fail in ways no
 program can prevent, and the library function says so in what it returns:
@@ -840,7 +853,7 @@ worked has nothing to report.)
 
 ---
 
-## 16.9 Failures of your own
+## 17.9 Failures of your own
 
 `Result` is a library declaration, not a built-in. Any variant can say which case is its
 success and that it must not be dropped:
@@ -938,7 +951,7 @@ problem needed.
 
 ---
 
-## 16.10 What other languages do
+## 17.10 What other languages do
 
 | | a failure is | passing it on | can it be silently dropped? | giving up |
 |---|---|---|---|---|
@@ -991,4 +1004,30 @@ passes it on with one word.
 - **It costs nothing inside a program**: the variants dissolve and the early exits are plain
   returns.
 
-Next: [chapter 17](17-claims.md), Claims. How the compiler proves what a header says.
+## Not built yet, and the decisions
+
+Not built, each waiting for a program that needs it:
+
+- **A handler on `try`**: doing something with a failure on its way out (adding where it
+  happened, releasing something) without writing the `case` by hand.
+- **A crash that another part of the program survives.** `expect` stops the whole program.
+  Supervising a failed part and restarting it is part of the design for concurrency
+  ([ADR 0081](../decisions/0081-concurrency-is-typed-processes.md)), which is not built.
+- **The reasons a host can give are four**, not found, exists, permission and other; a host's
+  finer reasons are read through the host's own module.
+
+Deliberately not in the language: exceptions, and a `null`.
+
+The decisions behind the chapter, each with what was rejected: a failure is a value of a marked
+variant, `try` passes it on and `expect` is the one way to give up
+([ADR 0040](../decisions/0040-a-failure-is-a-value-of-a-marked-sum.md),
+[0057](../decisions/0057-the-handled-bind-and-its-tail.md)); a success arm may hold `again`
+([0041](../decisions/0041-a-success-arm-is-a-tail.md)); a `relevant` value is used on every path
+([0043](../decisions/0043-relevance-is-checked-where-a-binder-meets-its-value.md),
+[0044](../decisions/0044-a-partial-successs-error-is-relevant.md)); a function that never returns
+([0090](../decisions/0090-a-function-into-the-empty-set-never-returns.md)). The specification is
+[spec/errors.md](../spec/errors.md).
+
+---
+
+Next: [chapter 18](18-claims.md), Claims. How the compiler proves what a header says.

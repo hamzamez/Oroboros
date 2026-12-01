@@ -279,7 +279,7 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
      consents; an operation past S, U and E that reaches no sink is ℤ, reported; a value flowing
      into a sink stays a word (the taint, the rung's closure backward); `-words` refuses instead;
    - ~~the book~~ done with E and A: chapter 7 §7.9 on S, U, E, ℤ through the five programs,
-     chapters 8, 9 and 19 (the book's numbers since 2026-11-23);
+     chapters 8, 9 and 21 (the book's numbers since 2026-12-01);
    - **A's three open items** (hamza, 2026-11-21: "why don't we close the 3 open: start with the
      javascript one"): ~~JavaScript's pairs~~ done (ADR 0151,
      [pairsel](gauntlet/results/pairsel-2026-11-21.md)): a value of U a pair only where the pair
@@ -833,7 +833,7 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   for its key (an insert stays one). The build: the rung pass branches a read whose key is held
   above the word on its fit, the key's π under the branch the word by ρ, a conversion from the
   big integer to the word on each target (whether ρ narrows at a π is the first measurement); an
-  ADR amending 0147/0150, its planted fault the branch dropped; chapter 15's `lookup` then takes
+  ADR amending 0147/0150, its planted fault the branch dropped; chapter 16's `lookup` then takes
   `k ∈ Int`; trigger a program reading a map at a key computed past the word;
 - **printing an integer on Go** (intboundary-2026-11-21): `strconv.Itoa` then `fmt.Println(s)`
   where it was `fmt.Println(n)`, 52 ns against 36 into `io.Discard`, inside the noise into a file
@@ -867,7 +867,7 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   for it"): a data structure's literal `F { a, b, c }` as its free algebra's term, comprehensions by
   the Boom hierarchy's laws, block formers as handlers run in staging, the trailing block
   `f(a…) { x̄ -> b }` the first step; F1–F5 decided when a program asks;
-- **an integer of any size at a Windows export** (the book's §19.10 and finding 113, hamza
+- **an integer of any size at a Windows export** (the book's §21.10 and finding 113, hamza
   2026-11-21: "leave it this for now until there is demand"): a parameter refused, a result `Int`
   past the word refused, a result `Nat` returned as the program's own numeral; the boundary format,
   a C struct of digits and count or decimal text, decided both ways at once; trigger a library that

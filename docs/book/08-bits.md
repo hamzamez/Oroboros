@@ -21,7 +21,7 @@ a machine writes a negative number, sets as integers, the circuit that adds, clo
 and a hash function used in real systems, in one line.
 
 The examples are in [code/bits/](code/bits/). `go run docs/book/check.go docs/book/08-bits.md`
-re-runs every block. Checked 2026-11-16.
+re-runs every block. Checked 2026-12-01.
 
 ---
 
@@ -507,7 +507,15 @@ permissions is then one number, with a 1 in the column of every member:
      1    0    1      =  5   the set {read, run}
 ```
 
-and the set operations of school are the bit operations of §8.2:
+This is no classroom example. It is how Unix has stored a file's permissions since the early
+1970s: nine bits, read, write and run for the owner, the owner's group and everyone else, which
+is why `chmod 755` is written in octal, three bits to a digit, 7 being all three and 5 being read
+and run. Chess programs do the same with the board: sixty-four squares, sixty-four bits, so "the
+squares the white pawns stand on" is one word, and "the squares they attack" is that word shifted
+and masked. The Soviet program Kaissa, world champion in 1974, was built on such *bitboards*, and
+every strong engine since has been.
+
+The set operations of school are the bit operations of §8.2:
 
 | sets | bits |
 |---|---|
@@ -767,6 +775,64 @@ export fn main() {
 ```
 
 440920331 is `0x1A47E90B`, the value every FNV-1a implementation in the world gives for `abc`.
+
+### A famous bad idea, in one line
+
+Wrapping makes hashes, and it makes random numbers, or things that pass for them. A *linear
+congruential generator* multiplies its last number by a constant and keeps the low bits. IBM
+shipped one called RANDU with its System/360 computers in the 1960s, and for a decade it was
+the random-number generator of scientific computing:
+
+> the next number is 65539 times the last, **keeping the low 31 bits**.
+
+The multiplier was chosen because 65539 is 2¹⁶ + 3, so the multiplication was two shifts and an
+addition on the machines of the day. It was a terrible choice, and the program below shows why.
+
+<!-- file docs/book/code/bits/randu.oro -->
+```go
+use io
+
+// RANDU: the next number is 65539 times the last, keeping the low 31 bits.
+fn randu(x ∈ 0..2^31-1) (0..2^31-1) { (65539 * x) mod 2^31 }
+
+// What Marsaglia noticed: each number is fixed by the two before it.
+fn predicted(a ∈ 0..2^31-1, b ∈ 0..2^31-1) (0..2^31-1) { (6 * b - 9 * a) mod 2^31 }
+
+export fn main() {
+    a = randu(1)
+    b = randu(a)
+    c = randu(b)
+    d = randu(c)
+    io.print_int(a)
+    io.print_int(b)
+    io.print_int(c)
+    io.print_int(d)
+    io.print_int(predicted(a, b))
+    io.print_int(predicted(b, c))
+}
+```
+
+<!-- run go docs/book/code/bits/randu.oro -->
+```
+65539
+393225
+1769499
+7077969
+1769499
+7077969
+```
+
+The last two lines are the third and fourth numbers again, computed without the generator, from
+the two numbers before each. Since 65539² is 6 · 65539 − 9 once the high bits are dropped, every
+RANDU number is six times the last minus nine times the one before, mod 2³¹. Three numbers in a
+row are therefore never independent: plotted as points in space, all of them lie on just fifteen
+planes. George Marsaglia published that in 1968 under the title "Random numbers fall mainly in
+the planes", Donald Knuth called RANDU "truly horrible", and an unknown number of simulations run
+with it in the meantime had to be thought about again.
+
+Here both functions say `mod 2^31` where the dropping happens, and both results are claimed to be
+in `0..2^31-1` and proven so. The flaw is still there, since it is a flaw of the arithmetic, but
+it is arithmetic you can see.
 
 ### Why the machine may wrap early
 
@@ -1077,6 +1143,55 @@ export fn main() {
   it everything is flipped, below it everything is 0. So `n & -n` is **the lowest 1 alone**:
   32.
 
+### Counting the ones
+
+The second trick, repeated, counts the 1s in a number: remove the lowest until none is left, and
+count the removals.
+
+<!-- file docs/book/code/bits/ones.oro -->
+```go
+use io
+
+// How many ones are in n's numeral: remove the lowest 1 until none is left.
+fn ones(n ∈ 0..2^62) (0..63) {
+    loop m = n, count = 0 {
+        m != 0 && count < 63 -> again(m & (m - 1), count + 1)
+        else -> count
+    }
+}
+
+export fn main() {
+    io.print_int(ones(0))
+    io.print_int(ones(96))
+    io.print_int(ones(255))
+    io.print_int(ones(0xFF00))
+    io.print_int(ones(2^62 - 1))
+}
+```
+
+<!-- run go docs/book/code/bits/ones.oro -->
+```
+0
+2
+8
+8
+62
+```
+
+The loop goes round once for each 1, not once for each bit, so a sparse number is counted
+quickly. (`loop` is chapter 13's. The `count < 63` in the guard is what lets the compiler prove
+the result's set: a number below 2⁶² has at most 62 ones, but the compiler does not know that
+arithmetic fact, and is told a limit it can check instead.) The method was published by Peter
+Wegner in 1960 and is usually called Kernighan's, after the book that made it famous. Chapter 13
+comes back to this loop for numbers of any size, where no such limit can be written.
+
+Counting ones matters more than it looks. It is the size of a set stored as bits (§8.6): how many
+permissions, how many pawns. It is the distance between two messages, the number of positions in
+which they differ, which is `ones(a ⊕ b)`. That second use is why, by an old and unconfirmed
+story, the codebreakers of the American National Security Agency asked for it as a single machine
+instruction on the supercomputers they bought in the 1960s. Ordinary processors got the same
+instruction, `popcnt`, in 2008.
+
 ## 8.11 JavaScript's bit operators see 32 bits
 
 Chapter 7 ended on portability: a program is legal on a target or it is not, and the compiler
@@ -1179,7 +1294,7 @@ W(go, browser, java, windows) = [-9007199254740991, 9007199254740991]   (the mee
 ```
 
 The cost differs by target and the answer does not: a `BigInt` `&` per call on JavaScript, an
-`and` instruction elsewhere ([bigbits-2026-11-19](../../gauntlet/results/bigbits-2026-11-19.md)).
+`and` instruction elsewhere.
 
 ## 8.12 The bits of a number past the word
 
@@ -1311,12 +1426,33 @@ says it computes that meaning.
   commute with those operations. Division, comparison and `>>` do not commute, and stop it.
 - **A 32-bit complement is `a ⊕ 0xFFFFFFFF`**; a 32-bit rotation is `(x << k | x >> (32 - k))
   mod 2^32`.
-- **`n & (n - 1)` removes the lowest 1; `n & -n` isolates it.**
+- **`n & (n - 1)` removes the lowest 1; `n & -n` isolates it.** Removing until nothing is left
+  counts the ones.
 - **On JavaScript** the compiler uses the host's 32-bit operators only where the result is
   proven to fit, and something exact elsewhere: inside its word, the number cut at 32 bits and
   each part operated on alone.
 - **A number past the word has the same bits**, and every operation here works on it exactly;
   a result proven small, as `n & 255` is, comes back as a machine integer.
+
+## Not built yet, and the decisions
+
+Not built: on JavaScript, a shift by a count that is not a constant, on a value held as two
+32-bit halves, is done on a `BigInt` (correct, slower); and a rotation has no operator of its own,
+it is written with two shifts as in §8.9.
+
+The decisions behind the chapter, each with what was rejected: wrapping is `mod 2ⁿ` on the
+integers and no type, and the bit operators are the integers' own
+([ADR 0082](../decisions/0082-wrapping-is-the-residue-map-and-the-bits-are-the-integers.md)); a
+result's set is a claim
+([0072](../decisions/0072-a-declared-result-is-a-claim-decided-at-its-definition.md)); the meet of
+the targets' words is computed ([0026](../decisions/0026-an-int-is-an-integer.md)); JavaScript's
+two halves ([0083](../decisions/0083-a-representation-is-an-abstraction-function-chosen-by-place.md),
+[0151](../decisions/0151-a-representation-holds-a-value-only-where-it-computes-its-uses.md)). The
+measurements of the bit operations past the word are in
+[bigbits-2026-11-19](../../gauntlet/results/bigbits-2026-11-19.md) and
+[split53-2026-11-21](../../gauntlet/results/split53-2026-11-21.md).
+
+---
 
 Next: [chapter 9](09-numbers.md), Numbers with a point. What 0.1 + 0.2 is, and the one operation that is
 allowed to lose anything.

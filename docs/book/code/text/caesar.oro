@@ -1,0 +1,13 @@
+use io
+
+// A capital letter, three places on, round the alphabet.
+fn caesar(c ∈ 65..90) (String) { string_of(65 + (c - 65 + 3) % 26) }
+
+// And back: three places is twenty-three the other way.
+fn back(c ∈ 65..90) (String) { string_of(65 + (c - 65 + 23) % 26) }
+
+export fn main() {
+    io.print_line(caesar(86) ++ caesar(69) ++ caesar(78) ++ caesar(73))
+    io.print_line(back(89) ++ back(72) ++ back(81) ++ back(76))
+    io.print_line(caesar(88) ++ caesar(89) ++ caesar(90))
+}

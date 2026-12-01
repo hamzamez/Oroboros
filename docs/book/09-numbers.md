@@ -28,7 +28,7 @@ and why, how a machine holds 12.50 without any "floating point", what a `double`
 and why 0.1 is not one.
 
 The examples are in [code/numbers/](code/numbers/). `go run docs/book/check.go
-docs/book/09-numbers.md` re-runs every block. Checked 2026-11-16.
+docs/book/09-numbers.md` re-runs every block. Checked 2026-12-01.
 
 ---
 
@@ -96,7 +96,7 @@ export fn main() {
 
 Asking for more places than the number has pads with zeros. Asking for fewer has to drop
 something: 12.5 with no places printed 12, and 13.5 printed 14. Hold on to that pair. One went
-down and one went up, and section 8.6 says why.
+down and one went up, and §9.6 says why.
 
 ---
 
@@ -113,7 +113,7 @@ moved one place left, 0.0825 is 825 with the point moved four.
 
 So every such number is **an integer divided by a power of ten**. Call the integer the
 **numerator** and the count of places the **scale**. These are the numbers a program can
-write. Dividing them makes more (9.4), and the whole set, every fraction of two integers, is
+write. Dividing them makes more (§9.4), and the whole set, every fraction of two integers, is
 what the compiler's messages call **N**, so this chapter will too.
 
 A literal can be written several ways, and each way names one number:
@@ -350,6 +350,40 @@ export fn main() {
 0.333333
 1
 ```
+
+Exact division is something people assume they already have. In the autumn of 1994 Thomas
+Nicely, a mathematics professor in Virginia, was summing the reciprocals of twin primes on several
+computers and found that the new one, with Intel's Pentium processor, disagreed with the others
+in the tenth digit. He traced it to the division instruction itself. The chip divided by looking
+digits up in a table of 1,066 entries, five of which had been left empty by a mistake in the
+script that loaded them. The pair of numbers that became famous is this one:
+
+<!-- file docs/book/code/numbers/fdiv.oro -->
+```go
+use io
+use num
+
+fn bit(c ∈ Bool) (0..1) { if c { 1 } else { 0 } }
+
+export fn main() {
+    x = 4195835
+    y = 3145727
+    io.print_line(num.decimal(x ÷ y, 9))
+    io.print_int(bit(x - (x ÷ y) * y == 0))
+}
+```
+
+<!-- run go docs/book/code/numbers/fdiv.oro -->
+```
+1.333820449
+1
+```
+
+The flawed Pentium answered 1.333739069, wrong from the fifth digit, and for it `x - (x / y) * y`
+was 256 where it should be 0. Intel first said an ordinary user would meet the error once in
+27,000 years, and then replaced every chip that anyone asked to have replaced, at a cost of 475
+million dollars. Here the second line is not an approximation that happens to come out right. A
+quotient times its divisor *is* the dividend, because the quotient is the fraction.
 
 Three thirds are one. Nothing was rounded until `num.decimal` was asked for six digits, and a
 half and a third are five sixths because `÷` follows the rules fractions follow in school:
@@ -683,7 +717,7 @@ the documentation has a paragraph explaining that this is not a bug: Python's 2.
 2.675, but a number a hair below it. Here it is 2.675, so the tie is a real tie and the rule
 for ties applies.
 
-That also explains 8.1's pair: `num.decimal(x, 0)` rounds to the nearest with ties to even, so
+That also explains §9.1's pair: `num.decimal(x, 0)` rounds to the nearest with ties to even, so
 12.5 printed 12 and 13.5 printed 14.
 
 ---
@@ -865,7 +899,18 @@ In a language where every operation rounds a little, this difference is buried u
 digits of noise and you find it in an audit. Here the two programs are visibly two programs:
 the `round` is in a different place.
 
-The same with interest. Section 8.2 computed 1000 at 5% for three years exactly. A bank
+The direction matters as much as the place. In January 1982 the Vancouver Stock Exchange started
+a new index at 1000.000 and recomputed it after every trade, about three thousand times a day,
+keeping three digits after the point. The program did not round the fourth digit, it dropped it,
+which is rounding `'down` every time. Each drop lost half a thousandth on average, always in the
+same direction. Twenty-two months later the index stood at 524.811 while the market had risen;
+recomputed from the prices, it was 1098.892. Nearly half its value had been thrown away one
+ten-thousandth at a time, and nobody had written a line that said *subtract*. (The opposite
+trick, collecting the dropped fractions into an account of one's own, is the plot of more than
+one film and at least one real fraud.) A rounding to the nearest loses nothing on average, and
+§9.6's rule for ties is there to make that true even of the halves.
+
+The same with interest. §9.2 computed 1000 at 5% for three years exactly. A bank
 credits interest once a year, in whole cents:
 
 <!-- file docs/book/code/numbers/interest.oro -->
@@ -925,7 +970,7 @@ func NumbersDearer(v0 int, v1 int) bool {
 ```
 
 Integers, and nothing else. No point anywhere, no library, no allocation. Read it as
-8.2's school arithmetic:
+§9.2's school arithmetic:
 
 - `money(a)` is `a` hundredths: the numerator is `a` itself, over 100.
 - `0.005` is 1/200. To add, both go over 200: `a * 2` two-hundredths plus 1.
@@ -1127,6 +1172,48 @@ Line by line:
 5. 2⁵³ + 1 is not: it needs 54 bits. From 2⁵³ upward the doubles are two apart, and the tie
    goes to the even one. This is the 2⁵³ of chapter 7, where JavaScript's word ended.
 
+That 0.1 is not a binary number has a casualty list. On 25 February 1991, during the Gulf War, a
+Patriot missile battery at Dhahran in Saudi Arabia failed to fire at an incoming Scud, which hit a
+barracks and killed twenty-eight American soldiers. The battery's computer counted time in tenths
+of a second, as an integer, and turned the count into seconds by multiplying by one tenth held in
+a 24-bit register: 0.1 with its binary numeral cut off, not even rounded. The arithmetic of what
+followed can be done here exactly, since every number in it is one of ours:
+
+<!-- file docs/book/code/numbers/patriot.oro -->
+```go
+use io
+use num
+
+export fn main() {
+    stored = 209715 ÷ 2097152
+    error = 0.1 - stored
+    ticks = 100 * 60 * 60 * 10
+    drift = ticks * error
+    io.print_line(num.decimal(stored, 12))
+    io.print_line(num.decimal(error, 12))
+    io.print_line(num.decimal(drift, 6))
+    io.print_line(num.decimal(drift * 1676, 0))
+}
+```
+
+<!-- run go docs/book/code/numbers/patriot.oro -->
+```
+0.099999904633
+0.000000095367
+0.343323
+575
+```
+
+`stored` is the register's tenth, 209715 over 2²¹. It is short of a tenth by less than a
+ten-millionth, which is the second line. The battery had been running for a hundred hours, which
+is 3,600,000 ticks, so its clock was wrong by a third of a second. A Scud covers 1676 metres in
+a second, and so the place the battery looked for it was 575 metres from where it was. The
+manufacturer had found the drift and sent corrected software, which reached Dhahran the next day.
+
+No one multiplied wrongly. A constant that could not be written in the machine's base was written
+anyway, and the language of the program had no way to say that anything had been lost. Here that
+line would have to be `round(…, 0.1, 'down)`, with the set it rounds onto, written by someone.
+
 ### IEEE arithmetic is "round after every operation"
 
 When a C program computes `0.1 + 0.2` with doubles it does three roundings: 0.1 to the nearest
@@ -1170,7 +1257,7 @@ no rounding at all.
 
 So the famous wrong answer is not wrong. It is the right answer to a different question, "what
 do three roundings give?", and the trouble in other languages is only that the roundings are
-invisible. Outside the block the same literals are exact (8.2's `laws.oro` printed 1 for the
+invisible. Outside the block the same literals are exact (§9.2's `laws.oro` printed 1 for the
 same grouping test). The block's braces show you exactly which operations are approximate.
 
 In 1991 a Patriot missile battery in Dhahran failed to intercept an incoming missile, and 28
@@ -1196,7 +1283,7 @@ export fn add(x ∈ F64, y ∈ F64) (F64) {
 gen: numbers-add: numbers-add: round(F64, #0.0 + #0.1) may overflow F64: its term within ±(2^1024 - 2^970) is not proven (it is in [-Inf, +Inf]); narrow the operands' sets, F64 ∩ [lo, hi] as set { x ∈ F64 : lo <= x && x <= hi }, or bound a loop's trip count (ADR 0086, numbers.md §3, §5)
 ```
 
-Refused, and for 8.7's reason: a rounding must land in its set. `F64` has a largest element,
+Refused, and for §9.7's reason: a rounding must land in its set. `F64` has a largest element,
 about 1.8 × 10³⁰⁸. Add two doubles near it and the sum is past the end. IEEE's answer is a
 special value called infinity. This language has no infinity: `F64` is a set of numbers, and
 infinity is not a number. So the sum must be proven to fit, and the message says how (`#0.0`
@@ -1478,6 +1565,31 @@ rounding mode. Here one third is a number like any other.
 - **`round(F64) { … }` is IEEE arithmetic**: every operation inside is rounded to the nearest
   double. Outside the block nothing is.
 - **No NaN, no infinity, no −0.** Overflow and a zero divisor are things to prove.
+
+## Not built yet, and the decisions
+
+Not built, each waiting for a program that needs it:
+
+- **`float(b, p, emin, emax)`**, a floating-point format as a set a program names, of which `F64`
+  would be one; and decimal floating point.
+- **A literal in another base**: `num.base` makes a number from its digits in any base (§9.4),
+  and there is no way to write one as a literal, such as a binary or hexadecimal fraction.
+- **A number in a table, a map or a `var`**: a number with a point lives in bindings and
+  parameters today, on a grid it was rounded onto.
+- **`sqrt`, a fused multiply-add, and the directed rounding modes onto `F64`**: only rounding to
+  the nearest is realized on every target.
+- **A sum or a dot product rounded once**, exactly: the terms can be held exactly, and the single
+  correct rounding at the end is not an operation yet.
+
+The decisions behind the chapter, each with what was rejected: a number is exact and `round` is
+the one place precision is lost
+([ADR 0086](../decisions/0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md));
+the numbers are the fractions, `÷` is exact, and `fixed` names a grid
+([0188](../decisions/0188-the-numeric-sort-is-the-field-q.md), with
+[bases-research.md](../bases-research.md) for why a number has no base). The specification is
+[spec/numbers.md](../spec/numbers.md).
+
+---
 
 Next: [chapter 10](10-text.md), Text. What a string is made of, and why its length is a harder question than
 it looks.

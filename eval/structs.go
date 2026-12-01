@@ -96,7 +96,7 @@ func (e *ev) retraction(h Val, x string) Val {
 }
 
 // readBack is the record a struct's region holds, each leaf read; a leaf the host only reads is what was written.
-func (e *ev) readBack(r dyn, rec string, before Val) Val {
+func (e *ev) readBack(r dyn, rec string, before Val, lens func(j int) string) Val {
 	j := 0
 	var build func(ty string, path []string) Val
 	build = func(ty string, path []string) Val {
@@ -110,6 +110,19 @@ func (e *ev) readBack(r dyn, rec string, before Val) Val {
 			}
 			read := func() Val {
 				d := e.one(ir.Stmt{Op: ir.OCellGet, Args: []ir.V{e.name(r.v)}, Lit: core.Int(int64(j))})
+				if core.ArrayElem(t) != "" { // the copy the call was given, of the length it had
+					if lens != nil {
+						if n, fixed := core.FixedLenOf(lens(j)); fixed {
+							if e.lens == nil {
+								e.lens = map[ir.V]Val{}
+							}
+							e.lens[d.v] = integer(n)
+						}
+					}
+					if before != nil {
+						e.sameLen(tab{shape: dyn{-1}, cols: []Val{d}}, e.along(before, p))
+					}
+				}
 				if core.OptionElem(t) == "" {
 					return e.known(d.v, t)
 				}
@@ -188,4 +201,12 @@ func (e *ev) inStructs(name string, as []Val) []Val {
 		}, false)
 	}
 	return out
+}
+
+// sameLen assumes two tables are as long as each other.
+func (e *ev) sameLen(a, b Val) {
+	p, args, _ := e.formula(func() Val { return e.logicCompare("eq", e.length(a), e.length(b)) })
+	if p != nil {
+		e.assumeThat(p, args, "a table's copy")
+	}
 }

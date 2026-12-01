@@ -3,6 +3,7 @@ package ir
 import (
 	"fmt"
 	"math/big"
+	"sort"
 	"strings"
 
 	"oroboros/presburger"
@@ -532,6 +533,7 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 	for t := range tables {
 		ts = append(ts, t)
 	}
+	sort.Slice(ts, func(i, j int) bool { return ts[i] < ts[j] })
 	for _, t := range ts {
 		from(t, 0)
 	}
@@ -540,7 +542,12 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 			add(r.i)
 		}
 	}
-	for t := range tables { // and where it was written
+	ts = ts[:0]
+	for t := range tables {
+		ts = append(ts, t)
+	}
+	sort.Slice(ts, func(i, j int) bool { return ts[i] < ts[j] })
+	for _, t := range ts { // and where it was written
 		for k := 0; k < 8; k++ {
 			d := x.def[t]
 			if d == nil || d.Op != OSet {

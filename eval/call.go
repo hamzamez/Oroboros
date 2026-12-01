@@ -61,8 +61,17 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 	var outs []dyn
 	structs := map[int]string{} // the struct a cell argument is of
 	var outRecs []string
+	var outAt []int
 	for i := range args {
-		if !cells || !cd.At(i) || isLent[i] {
+		if !cells || !cd.At(i) && keptAt(cd, i) == "" || isLent[i] {
+			continue
+		}
+		if c := keptAt(cd, i); c != "" {
+			p, ok := args[i].(place)
+			if !ok {
+				e.refuse("argument %d of %s is a struct the host keeps, and takes a cell; %s is none (ADR 0191)", i+1, core.ShowName(name), kind(args[i]))
+			}
+			args[i] = e.address(p, c)
 			continue
 		}
 		if st, rec := cd.StructAt(i); st != "" {
@@ -85,7 +94,7 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 					r = e.one(ir.Stmt{Op: ir.OCellFresh, Type: ty})
 					e.b.Declare(r.v, "cell "+ty)
 				}
-				outs, outRecs = append(outs, r), append(outRecs, rec)
+				outs, outRecs, outAt = append(outs, r), append(outRecs, rec), append(outAt, i)
 				args[i] = r
 			default:
 				e.refuse("argument %d of %s is a cell the host writes, and takes a cell in scope or `out S`; %s is neither (spec/local.md §5)",
@@ -115,7 +124,7 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 			ty = strings.TrimPrefix(e.tg.UnfoldType("", "cell "+a.ty), "cell ")
 			r := e.one(ir.Stmt{Op: ir.OCellFresh, Type: ty})
 			e.b.Declare(r.v, "cell "+ty)
-			outs, outRecs = append(outs, r), append(outRecs, "")
+			outs, outRecs, outAt = append(outs, r), append(outRecs, ""), append(outAt, i)
 			args[i] = r
 		default:
 			e.refuse("argument %d of %s is a cell the host writes, and takes a cell in scope or `out S`; %s is neither (spec/local.md §5)",
@@ -143,7 +152,8 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 	}
 	for _, r := range refs {
 		if rec := structs[r.at]; rec != "" {
-			e.write(r.p, e.readBack(r.r, rec, e.read(r.p)))
+			at := r.at
+			e.write(r.p, e.readBack(r.r, rec, e.read(r.p), func(j int) string { return cd.LenAt(at, j) }))
 			continue
 		}
 		e.write(r.p, e.one(ir.Stmt{Op: ir.OCellGet, Args: []ir.V{r.r.v}}))
@@ -151,7 +161,8 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 	var val []Val
 	for k, o := range outs {
 		if outRecs[k] != "" {
-			val = append(val, e.readBack(o, outRecs[k], nil))
+			at := outAt[k]
+			val = append(val, e.readBack(o, outRecs[k], nil, func(j int) string { return cd.LenAt(at, j) }))
 			continue
 		}
 		val = append(val, e.one(ir.Stmt{Op: ir.OCellGet, Args: []ir.V{o.v}}))
@@ -229,6 +240,7 @@ func (e *ev) applyThreaded(f Val, as []Val, n int) Val {
 	if !ok {
 		return e.apply(f, as)
 	}
+	g.name = e.byBuffer(g.name, as)
 	p := e.tg.Prims[g.name]
 	res := e.host(g.name, p, as)
 	if e.cur.closed {
@@ -477,6 +489,7 @@ func (e *ev) prim(name string, as []Val) Val {
 	if e.logic != nil {
 		return e.logicPrim(name, as)
 	}
+	name = e.byBuffer(name, as)
 	p, known := e.tg.Prims[name]
 	if !known {
 		switch name {
@@ -927,4 +940,35 @@ func bytesOf(s string) Val {
 		vs[i] = integer(int64(s[i]))
 	}
 	return graph{vs}
+}
+
+// byBuffer is a C function's variant at the buffers given for its C strings (ADR 0168).
+func (e *ev) byBuffer(name string, as []Val) string {
+	vs := e.tg.CStrVariants[name]
+	if len(vs) == 0 || e.logic != nil {
+		return name
+	}
+	var mask uint
+	args := e.tg.Prims[name].Args
+	for i, a := range as {
+		if i < len(args) && args[i] == "string" && e.sortOf(e.read(a)) == "table" {
+			mask |= 1 << i
+		}
+	}
+	for _, v := range vs {
+		if v.Mask == mask {
+			return v.Variant
+		}
+	}
+	return name
+}
+
+// keptAt is the C struct a declaration keeps at an argument, or "".
+func keptAt(d core.CellDecl, i int) string {
+	for j, k := range d.Kept {
+		if k == i {
+			return d.KeptTypes[j]
+		}
+	}
+	return ""
 }

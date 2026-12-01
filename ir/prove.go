@@ -1109,7 +1109,7 @@ func (q *query) touches(f *presburger.Formula) bool {
 
 // joined is what a conditional's or a loop's results are: one of its exits, each with what holds there.
 func (x *prover) joined(s *Stmt, depth int) *presburger.Formula {
-	if depth > 2 {
+	if depth > 4 {
 		return presburger.And()
 	}
 	if x.joins == nil {

@@ -89,7 +89,9 @@ func (e *ev) answers(f clo, as, before []Val, v Val) Val {
 // in is v as a value of a set, at def's parameter.
 func (e *ev) in(v Val, ty, def, param string) Val {
 	if def != "" && e.logic == nil {
-		e.fits(v, e.tg.UnfoldType("", ty), core.ShowName(def)+"'s "+core.ShowName(param))
+		if _, raw := e.tg.Prims[emit.RawName(def)]; !raw || e.sortOf(v) != "table" {
+			e.fits(v, e.tg.UnfoldType("", ty), core.ShowName(def)+"'s "+core.ShowName(param))
+		}
 	}
 	switch w := v.(type) {
 	case tup:
@@ -400,7 +402,7 @@ func (e *ev) ensures(name string, p emit.Prim, as []Val, v Val) {
 			continue
 		}
 		if _, r, isStruct := e.tg.CStruct(el); isStruct {
-			vs[i] = e.readBack(d, r, nil)
+			vs[i] = e.readBack(d, r, nil, nil)
 		} else {
 			vs[i] = e.one(ir.Stmt{Op: ir.OCellGet, Args: []ir.V{e.name(d.v)}})
 		}
@@ -493,7 +495,7 @@ func (e *ev) ensured(f Val, given, as, outs, val []Val) {
 	if p.Ensures == nil || len(p.Names) < len(as) {
 		return
 	}
-	// a lent buffer's name is of what the call left in it (ADR 0070), and a cell's of what it held
+	// a lent buffer's name is of what the call left in it (ADR 0070), and a struct's (ADR 0168); a cell's of what it held
 	in := map[int]int{}
 	for _, ip := range p.InPlace {
 		in[ip.Result] = ip.Arg
@@ -506,7 +508,7 @@ func (e *ev) ensured(f Val, given, as, outs, val []Val) {
 	for i := range as {
 		x := given[i]
 		if pl, ok := as[i].(place); ok {
-			if lent[i] {
+			if _, isRec := given[i].(rec); lent[i] || isRec {
 				x = e.read(pl)
 			}
 			ns, vs = append(ns, p.Names[i]+"'"), append(vs, e.read(pl))

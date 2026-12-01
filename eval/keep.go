@@ -2,6 +2,7 @@ package eval
 
 import (
 	"fmt"
+	"os"
 
 	"oroboros/core"
 	"oroboros/emit"
@@ -70,6 +71,9 @@ func (p *Program) keeping(sigs []*core.Sig, note func(string)) {
 		fn, err := e.b.Finish(name, params, body.Region)
 		if err != nil {
 			return err
+		}
+		if w := os.Getenv("ORO_IRA"); w != "" {
+			os.WriteFile(w+".cb", []byte(ir.Print(&ir.Program{Target: p.Target.Name, Stage: ir.StageA, Funcs: []*ir.Func{fn}})), 0o644)
 		}
 		return ir.KeepCallback(p.Target, fn, sig, sigs, q, func(n ir.Note) {
 			if note != nil && n.Text != "" {

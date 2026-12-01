@@ -20,13 +20,14 @@ type Program struct {
 	tags       map[string]string
 	tagOf      map[*core.Term]string
 	env        *core.Env
-	slots, cbs int // how many there are
+	hostAt     map[int]string // the C struct a place is held as, from its beginning
+	slots, cbs int            // how many there are
 	keep       func(e *ev, name, q string, f Val, d core.CallbackDecl, cs emit.CallbackSig, held map[int]slot) error
 }
 
 // New is a resolved program for its target.
 func New(tg *emit.Target, p *core.Resolved) *Program {
-	return &Program{p, tg, &reader{memo: map[*core.Term]Exp{}}, map[string]status{}, nil, nil, nil, 0, 0, nil}
+	return &Program{Resolved: p, Target: tg, rd: &reader{memo: map[*core.Term]Exp{}}, claimed: map[string]status{}, hostAt: map[int]string{}}
 }
 
 // flat is a header whose records and products are their components, in order: a boundary's are a value's atoms.
@@ -85,15 +86,29 @@ func leaves(ty string) []string {
 
 // Entry is an entry point as a function of the IR.
 func (p *Program) Entry(name, irName string) (f *ir.Func, sig *core.Sig, err error) {
+	p.hostAt = map[int]string{}
+	for again := 0; ; again++ {
+		slots, cbs, more := p.slots, p.cbs, false
+		f, sig, more, err = p.entry(name, irName)
+		if !more || again > 20 {
+			return f, sig, err
+		}
+		p.slots, p.cbs = slots, cbs
+	}
+}
+
+func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bool, err error) {
 	def := p.Defs[name]
 	if def == nil {
-		return nil, nil, fmt.Errorf("%s is not defined", core.ShowName(name))
+		return nil, nil, false, fmt.Errorf("%s is not defined", core.ShowName(name))
 	}
 	sig = emit.EntrySig(p.Target, flat(p.Target, p.Sigs[name]))
 	e := p.ev(sig)
 	defer func() {
 		switch x := recover().(type) {
 		case nil:
+		case restart:
+			more = true
 		case refusal:
 			f, err = nil, fmt.Errorf("%s: %s", core.ShowName(name), x.msg)
 		case ir.Refused:
@@ -154,7 +169,7 @@ func (p *Program) Entry(name, irName string) (f *ir.Func, sig *core.Sig, err err
 	if w := os.Getenv("ORO_IRA"); w != "" && f != nil {
 		os.WriteFile(w, []byte(ir.Print(&ir.Program{Target: p.Target.Name, Stage: ir.StageA, Funcs: []*ir.Func{f}})), 0o644)
 	}
-	return f, sig, err
+	return f, sig, false, err
 }
 
 // ev is an evaluator of the program, of a function of its own.

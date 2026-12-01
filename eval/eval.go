@@ -40,6 +40,8 @@ type ev struct {
 	rel    map[*Val]bool
 	after  map[ir.V]ir.V // a buffer after a call that wrote it in place, which the IR calls by one name
 	watch  *seen
+	consts map[ir.V]Val
+	lens   map[ir.V]Val        // how long a table is, where it was made of a known length
 	fname  string              // the function being made
 	given_ bool                // a definition's body at unknowns: what it owes is its calls'
 	names  map[ir.V]*core.Term // how a message shows a value
@@ -93,6 +95,7 @@ func (e *ev) emit(s ir.Stmt) {
 		panic(undecided{"an operation the logic has no meaning for, (" + s.Op.String() + " " + s.Name + ")"})
 	}
 	e.sortStmt(&s)
+	e.sizes(&s)
 	if !e.cur.closed {
 		e.cur.Stmts = append(e.cur.Stmts, s)
 	}
@@ -432,7 +435,10 @@ func (e *ev) length(t Val) Val {
 			e.refuse("len(…) is a table's, and a String is text, the free monoid over Unicode scalars, not a table: its length and its indexing are not in the language: utf8_encode gives its bytes (docs/spec/strings.md)")
 		}
 	case tab:
-		n := e.lenAtom(t.cols[0])
+		n := e.madeLen(t)
+		if n == nil {
+			n = e.lenAtom(t.cols[0])
+		}
 		if k := len(atoms(t.shape)); t.strided && k > 1 {
 			return e.prim("/", []Val{n, integer(int64(k))})
 		}
@@ -1091,7 +1097,7 @@ func (e *ev) modes(name string, f Val) func(int) bool {
 
 func (e *ev) cellAt(name string, i int) bool {
 	d, ok := e.p.Cells[name]
-	return ok && d.At(i)
+	return ok && (d.At(i) || keptAt(d, i) != "")
 }
 
 // gather is a variadic call's trailing arguments as the list they spell (spec/variadic.md).
@@ -1295,4 +1301,46 @@ func intOf(v Val) (*big.Int, bool) {
 		return big.NewInt(l.t.Int), true
 	}
 	return nil, false
+}
+
+// madeLen is a table's length where it was made of a constant one.
+func (e *ev) madeLen(t tab) Val {
+	if d, ok := t.cols[0].(dyn); ok {
+		if n, ok := e.lens[d.v]; ok {
+			return n
+		}
+	}
+	return nil
+}
+
+// sizes notes how long what a statement makes is, where that is a constant.
+func (e *ev) sizes(s *ir.Stmt) {
+	if len(s.Res) != 1 {
+		return
+	}
+	set := func(v Val) {
+		if e.lens == nil {
+			e.lens = map[ir.V]Val{}
+		}
+		e.lens[s.Res[0]] = v
+	}
+	switch s.Op {
+	case ir.OConst:
+		if s.Lit.Kind == core.KInt {
+			if e.consts == nil {
+				e.consts = map[ir.V]Val{}
+			}
+			e.consts[s.Res[0]] = lit{s.Lit}
+		}
+	case ir.OArray:
+		set(integer(int64(len(s.Args))))
+	case ir.OTabulate, ir.ONew:
+		if n, ok := e.consts[s.Args[0]]; ok {
+			set(n)
+		}
+	case ir.OSet, ir.OFreeze:
+		if n, ok := e.lens[s.Args[0]]; ok {
+			set(n)
+		}
+	}
 }

@@ -62,7 +62,13 @@ func (e *ev) load(s slot) Val {
 			v = e.retraction(d, x)
 		case core.ArrayElem(lf.Type) != "": // a copy: what the host writes next is another
 			e.b.Declare(d.v, "array "+core.ArrayElem(lf.Type))
-			v = e.tabulate(rule{e.length(tab{shape: dyn{-1}, cols: []Val{d}}), tab{shape: dyn{-1}, cols: []Val{d}}})
+			t := tab{shape: dyn{-1}, cols: []Val{d}}
+			n := Val(integer(core.SlotTables(s.name)[k]))
+			if e.lens == nil {
+				e.lens = map[ir.V]Val{}
+			}
+			e.lens[d.v] = n
+			v = e.tabulate(rule{n, t})
 		default:
 			e.sorts[d.v] = sortIn(lf.Type)
 		}
@@ -127,6 +133,7 @@ type seen struct {
 	below int // a place past it is the function's own
 	at    map[int]bool
 	sets  map[int]string
+	hosts map[int]string // the C struct a place is held as, where the host keeps its address
 }
 
 func (e *ev) touch(l int) {
@@ -146,7 +153,7 @@ func (e *ev) lentAt(p place, ty string) {
 }
 
 // slotOf makes a place's contents a slot of a set; tables of it are of the lengths they have.
-func (e *ev) slotOf(l int, set string) slot {
+func (e *ev) slotOf(l int, set, host string) slot {
 	if s, ok := e.store[l].(slot); ok {
 		return s
 	}
@@ -163,6 +170,13 @@ func (e *ev) slotOf(l int, set string) slot {
 				e.refuse("a callback's state keeps a table of a constant length (ADR 0199), and %s's is not known", lf.PathOf())
 			}
 			lens = append(lens, fmt.Sprintf("%d:%s", k, n))
+		}
+		if host != "" {
+			name += "@" + host + "@" + strings.ReplaceAll(strings.Join(lens, "_"), ":", ".")
+			if _, err := e.tg.RegisterHostSlot(name); err != nil {
+				e.refuse("%v", err)
+			}
+			return slot{name: name, rec: set}
 		}
 		if len(lens) > 0 {
 			name += "=" + strings.Join(lens, "_")
@@ -203,7 +217,7 @@ func (e *ev) kept(f Val, q string) Val {
 		f = e.etaOf(g, len(d.Params))
 	}
 	// what it touches, and the sets it is lent at
-	w := &seen{below: e.nloc, at: map[int]bool{}, sets: map[int]string{}}
+	w := &seen{below: e.nloc, at: map[int]bool{}, sets: map[int]string{}, hosts: map[int]string{}}
 	e.scratch(func() {
 		was := e.watch
 		e.watch = w
@@ -224,12 +238,20 @@ func (e *ev) kept(f Val, q string) Val {
 	held := map[int]slot{}
 	for _, l := range ids {
 		set := w.sets[l]
+		if c := w.hosts[l]; c != "" {
+			_, set, _ = e.tg.CStruct(c)
+		}
 		if set == "" {
 			if _, is := e.store[l].(slot); !is {
 				set = e.plainSet(e.store[l])
 			}
 		}
-		held[l] = e.slotOf(l, set)
+		host := w.hosts[l]
+		if c := e.prog.hostAt[l]; c != "" {
+			host = c
+			_, set, _ = e.tg.CStruct(c)
+		}
+		held[l] = e.slotOf(l, set, host)
 	}
 	e.prog.cbs++
 	name := fmt.Sprintf("%s~%d~cb", e.fname, e.prog.cbs)
@@ -242,7 +264,7 @@ func (e *ev) kept(f Val, q string) Val {
 	// from here the places are the program's static state
 	for _, l := range ids {
 		if _, is := e.store[l].(slot); !is {
-			e.save(held[l], e.store[l])
+			e.begin(held[l], e.store[l])
 			e.store[l] = held[l]
 		}
 	}
@@ -273,3 +295,49 @@ func (e *ev) placeAt(t Exp, en *env) (place, bool) {
 	}
 	return place{}, false
 }
+
+// begin writes a slot's first contents, a C struct's constant fields before them.
+func (e *ev) begin(s slot, v Val) {
+	if core.IsHostSlot(s.name) {
+		if n := core.HostSlotName(s.name, "init"); e.tg.Prims[n].Form != "" {
+			e.one_(n, nil)
+		}
+	}
+	e.save(s, v)
+}
+
+// address is a place's contents where the host keeps their address (ADR 0191): its slot's, in the C layout.
+func (e *ev) address(p place, ctype string) Val {
+	if len(p.path) > 0 || p.of != nil {
+		e.refuse("a struct the host keeps is a cell of its own, and this is a part of one (ADR 0191)")
+	}
+	ty, rec, ok := e.tg.CStruct(ctype)
+	if !ok {
+		e.refuse("%s has no C layout", core.ShowSet(ctype))
+	}
+	if e.watch != nil && p.l <= e.watch.below {
+		e.watch.at[p.l] = true
+		e.watch.hosts[p.l] = ty
+		r := e.one(ir.Stmt{Op: ir.OCellFresh, Type: ty})
+		e.b.Declare(r.v, "cell "+ty)
+		return r
+	}
+	s, held := e.store[p.l].(slot)
+	if !held {
+		s = e.slotOf(p.l, rec, ty)
+		e.begin(s, e.store[p.l])
+		e.store[p.l] = s
+	}
+	if !core.IsHostSlot(s.name) {
+		if e.prog.hostAt[p.l] != "" {
+			e.refuse("a struct the host keeps is held as the host holds it, and this one is held already (ADR 0191)")
+		}
+		// it was given to a function the host keeps before it was given to the host: from the start, then, as the host holds it
+		e.prog.hostAt[p.l] = ty
+		panic(restart{})
+	}
+	return e.prim(core.HostSlotName(s.name, "addr"), nil)
+}
+
+// restart begins an entry point again, knowing which of its places the host keeps.
+type restart struct{}

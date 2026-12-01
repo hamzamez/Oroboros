@@ -82,7 +82,7 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
-			if (s.Op != OBuild && s.Op != OTabulate) || len(s.Args) == 0 {
+			if (s.Op != OBuild && s.Op != OTabulate && s.Op != ONew) || len(s.Args) == 0 {
 				continue
 			}
 			rep.Sizes++

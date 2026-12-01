@@ -505,6 +505,21 @@ func (p *printer) stmt(s *ir.Stmt) {
 			p.line("const %s = {};", p.name(buf))
 		}
 		p.body(s, buf)
+	case ir.ONew:
+		if sp, ok := p.spare[s]; ok {
+			p.line("%s.fill(%s);", sp, p.zeroElem(s.Res[0]))
+			p.line("const %s = %s;", p.name(s.Res[0]), sp)
+		} else {
+			p.line("const %s = %s;", p.name(s.Res[0]), p.newTable(s.Res[0], p.ref(s.Args[0])))
+		}
+	case ir.ONewMap:
+		if p.keyedByStrings(s.Res[0]) {
+			p.line("const %s = new Map();", p.name(s.Res[0]))
+		} else {
+			p.line("const %s = {};", p.name(s.Res[0]))
+		}
+	case ir.OFreeze:
+		p.pl.Alias[s.Res[0]] = p.pl.Res(s.Args[0])
 	case ir.OTabulate:
 		p.tabulate(s)
 	case ir.OCellRef:

@@ -684,6 +684,12 @@ func (p *printer) stmt(s *ir.Stmt) {
 		p.fnLit(s)
 	case ir.OBuild, ir.OBuildMap:
 		p.build(s)
+	case ir.ONew:
+		p.newBuf(s, s.Res[0])
+	case ir.ONewMap:
+		p.line("%s := make(%s, %s)", p.name(s.Res[0]), p.typeOf(s.Res[0]), p.ref(s.Args[0]))
+	case ir.OFreeze:
+		p.pl.Alias[s.Res[0]] = p.pl.Res(s.Args[0])
 	case ir.OTabulate:
 		p.tabulate(s)
 	case ir.ORestrict:
@@ -946,23 +952,42 @@ func (p *printer) ifOp(s *ir.Stmt) {
 }
 
 func (p *printer) build(s *ir.Stmt) {
-	body := s.Sub[0]
-	buf := body.Params[0]
+	buf := s.Sub[0].Params[0]
 	if sp, ok := p.spare[s]; ok {
 		// A back-edge build writes into its loop's spare, cleared because a
 		// build zero-fills (tables.md §14.3) and the program may rely on it.
 		p.line("clear(%s)", sp)
 		p.line("%s := %s", p.name(buf), sp)
 	} else {
-		size := p.ref(s.Args[0])
-		if p.dblTab(buf) {
-			size = "2*" + size
-		}
-		p.line("%s := make(%s, %s)", p.name(buf), p.typeOf(buf), size)
+		p.make(s, buf)
 	}
-	// THE ZERO OF ℤ IS AN INTEGER (tables.md §14.3): a table of integers of any size
-	// (ztable.go) begins with it at every index, one object, since nothing writes into an
-	// element, and this table's own, since one of them may leave by a result
+	p.zeros(s, buf)
+	p.buildBody(s, buf)
+}
+
+// newBuf is a buffer's statement (spec/eval.md §7).
+func (p *printer) newBuf(s *ir.Stmt, buf ir.V) {
+	if sp, ok := p.spare[s]; ok {
+		p.line("clear(%s)", sp)
+		p.line("%s := %s", p.name(buf), sp)
+	} else {
+		p.make(s, buf)
+	}
+	p.zeros(s, buf)
+}
+
+func (p *printer) make(s *ir.Stmt, buf ir.V) {
+	size := p.ref(s.Args[0])
+	if p.dblTab(buf) {
+		size = "2*" + size
+	}
+	p.line("%s := make(%s, %s)", p.name(buf), p.typeOf(buf), size)
+}
+
+// zeros: THE ZERO OF ℤ IS AN INTEGER (tables.md §14.3): a table of integers of any size
+// (ztable.go) begins with it at every index, one object, since nothing writes into an
+// element, and this table's own, since one of them may leave by a result
+func (p *printer) zeros(s *ir.Stmt, buf ir.V) {
 	if ir.ExactElems(p.f.Types[buf]) && !ir.PlantZeroFillNil && !ir.FillDead(p.f, s) {
 		z, i := fmt.Sprintf("z%d", buf), fmt.Sprintf("i%d", buf)
 		p.imps["math/big"] = true
@@ -973,6 +998,10 @@ func (p *printer) build(s *ir.Stmt) {
 		p.ind--
 		p.line("}")
 	}
+}
+
+func (p *printer) buildBody(s *ir.Stmt, buf ir.V) {
+	body := s.Sub[0]
 	// A build whose every yield is its own buffer IS that buffer (ADR 0031's
 	// freeze copies nothing).
 	if len(s.Res) == 1 && p.pl.YieldsOnly(body, buf) {

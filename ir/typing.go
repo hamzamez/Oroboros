@@ -536,6 +536,14 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 				is(s.Args[0], "int")
 				mapOf(s.Sub[0].Params[0])
 				yields(s.Sub[0], TYield, s.Res)
+			case ONew:
+				is(s.Args[0], "int")
+				zeroFilled = append(zeroFilled, elem(s.Res[0]))
+			case ONewMap:
+				is(s.Args[0], "int")
+				mapOf(s.Res[0])
+			case OFreeze:
+				u.unify(node[s.Res[0]], node[s.Args[0]])
 			case OTabulate:
 				is(s.Args[0], "int")
 				is(s.Sub[0].Params[0], "int")
@@ -820,7 +828,7 @@ func buffers(tg *emit.Target, f *Func) []bool {
 				switch s.Op {
 				case OBuild, OBuildMap:
 					set(s.Sub[0].Params[0], true)
-				case OSet, OInsert:
+				case OSet, OInsert, ONew, ONewMap:
 					set(s.Res[0], true)
 				case OCall:
 					if p := tg.Prims[s.Name]; p.LendOf != "" && p.LendArg < len(s.Args) && len(s.Res) > 0 {
@@ -1048,6 +1056,13 @@ func numSorts(tg *emit.Target, f *Func, decl map[V]string) (map[V]bool, map[V]bo
 				case s.Op == OCall && len(s.Res) == 1 && double(tg.Prims[s.Name].Result):
 					changed = add(s.Res[0]) || changed
 					changed = addD(s.Res[0]) || changed
+				case s.Op == OFreeze:
+					if in[s.Args[0]] {
+						changed = add(s.Res[0]) || changed
+					}
+					if dbl[s.Args[0]] {
+						changed = addD(s.Res[0]) || changed
+					}
 				case s.Op == OSet && len(s.Res) == 1 && len(s.Args) == 3:
 					// a store's table holds what it held and what is stored
 					for _, a := range []V{s.Args[0], s.Args[2]} {

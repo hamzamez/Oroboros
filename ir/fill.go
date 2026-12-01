@@ -56,11 +56,16 @@ func fillDead(f *Func, s *Stmt) bool {
 	if PlantFillDead {
 		return true
 	}
-	if s.Op != OBuild || len(s.Sub) != 1 || len(s.Args) != 1 || len(s.Sub[0].Params) != 1 {
+	var stmts []Stmt
+	var b0 V
+	switch {
+	case s.Op == ONew && len(s.Args) == 1 && len(s.Res) == 1:
+		stmts, b0 = after(f, s), s.Res[0]
+	case s.Op == OBuild && len(s.Sub) == 1 && len(s.Args) == 1 && len(s.Sub[0].Params) == 1:
+		stmts, b0 = s.Sub[0].Stmts, s.Sub[0].Params[0]
+	default:
 		return false
 	}
-	body := s.Sub[0]
-	b0 := body.Params[0]
 	def := map[V]*Stmt{}
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
@@ -162,8 +167,8 @@ func fillDead(f *Func, s *Stmt) bool {
 	}
 	// Before the loop: no read of the buffer. The loop must be the body's one
 	// statement that carries it.
-	for i := range body.Stmts {
-		st := &body.Stmts[i]
+	for i := range stmts {
+		st := &stmts[i]
 		if st.Op != OLoop {
 			if reads(st) {
 				return false

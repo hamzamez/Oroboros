@@ -1,0 +1,278 @@
+package eval_test
+
+import (
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"sort"
+	"strings"
+	"testing"
+
+	"oroboros/core"
+	"oroboros/emit"
+	"oroboros/eval"
+	"oroboros/ir"
+)
+
+// compile takes a source through the evaluator for a target, and writes the host's file.
+func compile(target, src, out, prefix string, checked bool) (units []eval.Unit, err error) {
+	emit.ResetImports()
+	layers, err := emit.SearchPath(src, "../targets")
+	if err != nil {
+		return nil, err
+	}
+	libs := []string{filepath.Dir(src), "../lib"}
+	tg, err := emit.LoadTargetLayers(target, layers, libs)
+	if err != nil {
+		return nil, err
+	}
+	text, err := os.ReadFile(src)
+	if err != nil {
+		return nil, err
+	}
+	forms, err := core.ReadModule(string(text), src, core.ModulePath(src, []string{"../lib"}))
+	if err != nil {
+		return nil, err
+	}
+	r, err := core.LoadResolved(forms, core.SearchPath(libs), tg)
+	if err != nil {
+		return nil, err
+	}
+	units, err = eval.Compile(tg, r, prefix, checked, nil)
+	if err != nil || out == "" {
+		return units, err
+	}
+	funcs := map[string]string{}
+	for _, u := range units {
+		funcs[u.Name] = u.Code
+	}
+	var t string
+	switch b, _ := tg.ResolveBackend(); b {
+	case "go":
+		t = emit.File("main", funcs)
+	case "js":
+		t = emit.JSFile(funcs)
+	case "java":
+		t = emit.JavaFile(strings.TrimSuffix(filepath.Base(out), ".java"), funcs)
+	}
+	return units, os.WriteFile(out, []byte(t), 0o644)
+}
+
+type tally struct {
+	why map[string]int
+	ex  map[string]string
+}
+
+func (c *tally) add(err error, where string) {
+	s := strings.Join(strings.Fields(err.Error()), " ")
+	if i := strings.Index(s, ": "); i > 0 && i < 24 {
+		s = s[i+2:]
+	}
+	if len(s) > 110 {
+		s = s[:110]
+	}
+	c.why[s]++
+	c.ex[s] = where
+}
+
+func (c *tally) report(t *testing.T) {
+	var ks []string
+	for k := range c.why {
+		ks = append(ks, k)
+	}
+	sort.Slice(ks, func(i, j int) bool { return c.why[ks[i]] > c.why[ks[j]] })
+	for _, k := range ks {
+		t.Log(c.why[k], k, "  ", c.ex[k])
+	}
+}
+
+// guard turns a fault of the evaluator's into its report.
+func guard(f func() error) (err error) {
+	defer func() {
+		if x := recover(); x != nil {
+			if os.Getenv("ORO_PANIC") != "" {
+				panic(x)
+			}
+			err = fmt.Errorf("PANIC %v", x)
+		}
+	}()
+	return f()
+}
+
+// The random programs of ORO_SEEDS, a directory of p*.oro with each one's answers on 0..9 beside it.
+func TestSeeds(t *testing.T) {
+	dir := os.Getenv("ORO_SEEDS")
+	if dir == "" {
+		t.Skip("ORO_SEEDS")
+	}
+	fs, _ := filepath.Glob(dir + "/p*.oro")
+	c := &tally{map[string]int{}, map[string]string{}}
+	var js strings.Builder
+	js.WriteString("let L = []; console.log = (x) => L.push(String(x));\nconst one = async (k, f) => { const m = await import(f); " +
+		"for (let n = 0; n < 10; n++) { L = []; let v; try { v = Object.values(m)[0](n); } catch (e) { v = e.message } " +
+		"process.stdout.write(k + '|' + n + '|' + L.join(' ') + ' = ' + String(v) + '\\n'); } };\n")
+	ok := 0
+	for _, f := range fs {
+		base := strings.TrimSuffix(filepath.Base(f), ".oro")
+		err := guard(func() error {
+			_, err := compile("node", f, filepath.Join(dir, base+".ev.mjs"), "a", false)
+			return err
+		})
+		if err != nil {
+			c.add(err, base)
+			continue
+		}
+		ok++
+		fmt.Fprintf(&js, "await one('%s', './%s.ev.mjs');\n", base, base)
+	}
+	main := filepath.Join(dir, "evmain.mjs")
+	if err := os.WriteFile(main, []byte(js.String()), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	out, err := exec.Command("node", main).CombinedOutput()
+	if err != nil {
+		t.Fatalf("node: %v\n%s", err, out)
+	}
+	got := map[string][]string{}
+	for _, l := range strings.Split(string(out), "\n") {
+		if p := strings.SplitN(l, "|", 3); len(p) == 3 {
+			got[p[0]] = append(got[p[0]], p[2])
+		}
+	}
+	right := 0
+	for k, g := range got {
+		w, _ := os.ReadFile(filepath.Join(dir, k+".want"))
+		want := strings.Split(strings.TrimSpace(strings.ReplaceAll(string(w), "\r", "")), "\n")
+		good := len(g) == len(want)
+		for i := range g {
+			if good && strings.TrimSpace(g[i]) != strings.TrimSpace(want[i]) {
+				good = false
+				t.Errorf("%s: f(%d) is %q, want %q", k, i, g[i], want[i])
+			}
+		}
+		if good {
+			right++
+		}
+	}
+	c.report(t)
+	t.Logf("%d of %d accepted, %d right", ok, len(fs), right)
+}
+
+// The differential's cases, for Go.
+func TestCases(t *testing.T) {
+	if os.Getenv("ORO_CASES") == "" {
+		t.Skip("ORO_CASES")
+	}
+	fs, _ := filepath.Glob("../gauntlet/differential/cases/*.oro")
+	c := &tally{map[string]int{}, map[string]string{}}
+	root := t.TempDir()
+	ok, right, total := 0, 0, 0
+	for _, f := range fs {
+		b, _ := os.ReadFile(f)
+		src := string(b)
+		base := strings.TrimSuffix(filepath.Base(f), ".oro")
+		if only := os.Getenv("ORO_ONLY"); only != "" && base != only {
+			continue
+		}
+		inputs := strings.Fields("0 1 2 3 5 8 13 21 34")
+		expect, skip := "", false
+		for _, l := range strings.Split(src, "\n") {
+			l = strings.TrimSpace(l)
+			if strings.HasPrefix(l, "// inputs:") {
+				inputs = strings.Fields(l[10:])
+			}
+			if strings.HasPrefix(l, "// expect:") {
+				expect = strings.TrimSpace(l[10:])
+			}
+			if strings.HasPrefix(l, "// skip:") && strings.HasPrefix(strings.TrimSpace(l[8:]), "go") {
+				skip = true
+			}
+		}
+		if !strings.Contains(src, "fn run(") || skip {
+			continue
+		}
+		total++
+		main := "use go\nuse go/fmt\n" + src + "\nexport fn main() {\n"
+		for _, n := range inputs {
+			main += "    fmt.Println(run(" + n + "))\n"
+		}
+		main += "}\n"
+		dir := filepath.Join(root, strings.ReplaceAll(base, "-", "_"))
+		os.MkdirAll(dir, 0o755)
+		file := filepath.Join(dir, "case.oro")
+		os.WriteFile(file, []byte(main), 0o644)
+		err := guard(func() error { _, err := compile("go", file, filepath.Join(dir, "case.go"), "a", true); return err })
+		if err != nil {
+			c.add(err, base)
+			continue
+		}
+		ok++
+		g, _ := os.ReadFile(filepath.Join(dir, "case.go"))
+		os.WriteFile(filepath.Join(dir, "case.go"), append(g, []byte("\nfunc main() { AMain() }\n")...), 0o644)
+		run := exec.Command("go", "run", "case.go")
+		run.Dir = dir
+		out, err := run.CombinedOutput()
+		got := strings.Join(strings.Fields(string(out)), " ")
+		want := strings.Join(strings.Fields(expect), " ")
+		if strings.HasSuffix(want, "abandon") {
+			pre := strings.TrimSpace(strings.TrimSuffix(want, "abandon"))
+			if strings.HasPrefix(got, pre+" panic") {
+				right++
+				continue
+			}
+		}
+		if err != nil || got != want {
+			if len(got) > 400 {
+				got = got[:400]
+			}
+			t.Errorf("%s: %s\n   want %s", base, got, want)
+			if os.Getenv("ORO_ONLY") != "" {
+				t.Log(string(g))
+			}
+			continue
+		}
+		right++
+	}
+	c.report(t)
+	t.Logf("%d of %d accepted, %d right", ok, total, right)
+}
+
+// Every program of the corpus, for Go: what is refused and why.
+func TestCorpus(t *testing.T) {
+	target := os.Getenv("ORO_CORPUS")
+	if target == "" {
+		t.Skip("ORO_CORPUS")
+	}
+	var fs []string
+	for _, g := range []string{"../examples/*.oro", "../examples/*/*.oro", "../docs/book/code/*/*.oro"} {
+		m, _ := filepath.Glob(g)
+		fs = append(fs, m...)
+	}
+	c := &tally{map[string]int{}, map[string]string{}}
+	ok, n := 0, 0
+	var statements int
+	for _, f := range fs {
+		if strings.HasPrefix(filepath.Base(f), "no-") {
+			continue
+		}
+		n++
+		err := guard(func() error {
+			us, err := compile(target, f, "", "a", false)
+			for _, u := range us {
+				u.Func.Walk(func(r *ir.Region) { statements += len(r.Stmts) })
+			}
+			return err
+		})
+		if err != nil {
+			c.add(err, f[3:])
+			if os.Getenv("ORO_WHY") != "" {
+				t.Log(f, err)
+			}
+			continue
+		}
+		ok++
+	}
+	c.report(t)
+	t.Logf("%d of %d compiled, %d statements", ok, n, statements)
+}

@@ -6417,3 +6417,30 @@ var PlantDiagonalOfWordsOnly bool
 // is a measurement's (TestEqualityIsTheDiagonal). A string's stays the host's:
 // the language has no term for Σ*'s, which no portable operation indexes.
 var PlantDiagonalDerivedEverywhere bool
+
+// EnvResolved is a resolved program viewed through the target: which names are its own (spec/eval.md).
+func (tg *Target) EnvResolved(r *core.Resolved) (*core.Env, error) {
+	p := r.Program
+	for n, sig := range p.Sigs {
+		p.Sigs[n] = hullSig(tg, sig)
+	}
+	e := &core.Env{Defs: p.Defs, Prim: map[string]bool{}, Pure: map[string]bool{}, Rec: map[string]bool{}, Word: tg.Word}
+	e.SetUnresolved(p.Unresolved)
+	e.Misplaced = tg.Misplaced
+	e.Sets, e.Static = map[string]bool{}, map[string]int{}
+	for n := range tg.Types {
+		e.Sets[n] = true
+	}
+	for _, n := range tg.Names {
+		e.Prim[n], e.Pure[n] = true, tg.Prims[n].Pure
+		if k := len(tg.Prims[n].Static); k > 0 {
+			e.Static[n] = k
+		}
+	}
+	for _, n := range []string{"let", "inf", "sup", "..", "set", core.RoundName, core.QuoName, core.AnyName, core.IgnoreName,
+		core.CellName, core.PlaceName, core.MapPlaceName, core.BorrowName, core.SegmentName, core.OutName, core.SpreadName} {
+		e.Prim[n], e.Pure[n] = true, true
+	}
+	e.MarkRecursive()
+	return e, e.CheckDefs()
+}

@@ -1185,13 +1185,47 @@ func LoadWith(forms []Form, resolve Resolver) (*Program, []*Term, error) {
 }
 
 func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Term, error) {
+	r, err := LoadResolved(forms, resolve, th)
+	if err != nil {
+		return nil, nil, err
+	}
+	return r.lower(th)
+}
+
+// Resolved is a program whose every name is a definition's, a target's or the language's (ADR 0011), and nothing more: its state, its
+// records and its claims as they were written. Staging begins here (spec/eval.md).
+type Resolved struct {
+	*Program
+	Terms     []*Term
+	Variadic  map[string]int
+	Cells     map[string]CellDecl
+	Borrows   map[string]BorrowDecl
+	Callbacks map[string][]CallbackArg
+	Segments  map[string][]SegmentArg
+	// trusted are the target's own definitions, which may have addresses (address.go)
+	trusted map[string]bool
+	// paths are the modules, and spread those that define the language's `spread`
+	spread []string
+}
+
+// LoadResolved reads a program and its imports and resolves it.
+func LoadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Resolved, error) {
+	p, terms, rest, err := loadResolved(forms, resolve, th)
+	if err != nil {
+		return nil, err
+	}
+	rest.Program, rest.Terms = p, terms
+	return rest, nil
+}
+
+func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Term, *Resolved, error) {
 	var dt TargetDefs
 	if th != nil {
 		dt = th.Library()
 	}
 	mods, entries, err := partition(forms)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
 	entryPaths := map[string]bool{}
 	for _, m := range mods {
@@ -1310,7 +1344,7 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 		}
 	}
 	if err := closeImports(); err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
 	// `D_T` — the target's own definitions, injected once every library the
 	// program uses has been read.
@@ -1381,7 +1415,7 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 				switch f.Kind {
 				case "use":
 					if prev, dup := m.Uses[f.Alias]; dup && prev != f.Name {
-						return nil, nil, fmt.Errorf("a target's `provides … %s { … }` binds %s to %s, "+
+						return nil, nil, nil, fmt.Errorf("a target's `provides … %s { … }` binds %s to %s, "+
 							"and the module binds it to %s", path, ShowName(f.Alias), f.Name, prev)
 					}
 					m.Uses[f.Alias] = f.Name
@@ -1402,7 +1436,7 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 				case "cells":
 					d, err := readCellDecl(f.Term)
 					if err != nil {
-						return nil, nil, fmt.Errorf("%s: %w", qualify(path, f.Name), err)
+						return nil, nil, nil, fmt.Errorf("%s: %w", qualify(path, f.Name), err)
 					}
 					cells[qualify(path, f.Name)] = d
 				case "segments":
@@ -1427,11 +1461,11 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 				case "borrows":
 					d, err := readBorrowDecl(f.Term)
 					if err != nil {
-						return nil, nil, fmt.Errorf("%s: %w", qualify(path, f.Name), err)
+						return nil, nil, nil, fmt.Errorf("%s: %w", qualify(path, f.Name), err)
 					}
 					borrows[qualify(path, f.Name)] = d
 				default:
-					return nil, nil, fmt.Errorf("a target's `provides … %s { … }` may hold `use` and "+
+					return nil, nil, nil, fmt.Errorf("a target's `provides … %s { … }` may hold `use` and "+
 						"definitions; got a %s", path, f.Kind)
 				}
 			}
@@ -1440,7 +1474,7 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 			break
 		}
 		if err := closeImports(); err != nil {
-			return nil, nil, err
+			return nil, nil, nil, err
 		}
 	}
 
@@ -1457,7 +1491,7 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 		}
 		if len(noDef) > 0 {
 			sort.Strings(noDef)
-			return nil, nil, fmt.Errorf("%s exports %s, which it does not define",
+			return nil, nil, nil, fmt.Errorf("%s exports %s, which it does not define",
 				modLabel(m.Path), strings.Join(noDef, ", "))
 		}
 		for n := range m.Pub {
@@ -1467,7 +1501,7 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 		}
 		if len(noDef) > 0 {
 			sort.Strings(noDef)
-			return nil, nil, fmt.Errorf("%s makes %s `pub`, which it does not define",
+			return nil, nil, nil, fmt.Errorf("%s makes %s `pub`, which it does not define",
 				modLabel(m.Path), strings.Join(noDef, ", "))
 		}
 		noDef = nil
@@ -1478,7 +1512,7 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 		}
 		if len(noDef) > 0 {
 			sort.Strings(noDef)
-			return nil, nil, fmt.Errorf("%s states a header for %s but gives no body: %s",
+			return nil, nil, nil, fmt.Errorf("%s states a header for %s but gives no body: %s",
 				modLabel(m.Path), ShowName(noDef[0]), strings.Join(ShowNames(noDef), ", "))
 		}
 	}
@@ -1497,7 +1531,7 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 		for _, sum := range m.Sums {
 			k := sumKey(m.Path, sum)
 			if _, own := langSums[k]; own {
-				return nil, nil, fmt.Errorf("%s declares the variant %s, which is the language's "+
+				return nil, nil, nil, fmt.Errorf("%s declares the variant %s, which is the language's "+
 					"own. The main module's names are unqualified, like the language's, so they "+
 					"would be one name; declare it in a `module … { … }`, where it shadows the "+
 					"language's", modLabel(m.Path), ShowSet(sum.Name))
@@ -1510,7 +1544,7 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 		for n, body := range m.Defs {
 			x, err := expandCase(body, look)
 			if err != nil {
-				return nil, nil, fmt.Errorf("%s: %w", qualify(m.Path, n), err)
+				return nil, nil, nil, fmt.Errorf("%s: %w", qualify(m.Path, n), err)
 			}
 			m.Defs[n] = x
 		}
@@ -1527,7 +1561,7 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 		look := func(sp string) (ctorRef, error) { return m.constructor(sp, byPath, mods) }
 		x, err := expandCase(entries[i].term, look)
 		if err != nil {
-			return nil, nil, fmt.Errorf("%s: %w", modLabel(entries[i].mod.Path), err)
+			return nil, nil, nil, fmt.Errorf("%s: %w", modLabel(entries[i].mod.Path), err)
 		}
 		entries[i].term = x
 	}
@@ -1541,7 +1575,7 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 		for n, sig := range m.Sigs {
 			for _, ty := range sigTypes(sig) {
 				if def, ok := m.definitionNamed(ty, byPath); ok {
-					return nil, nil, fmt.Errorf("%s: its header names %s, a definition, as a set; "+
+					return nil, nil, nil, fmt.Errorf("%s: its header names %s, a definition, as a set; "+
 						"a program cannot yet name its own set (spec/typevalues.md §1, step 2 of §10), "+
 						"so write the set where it is used, as 0..255", ShowName(qualify(m.Path, n)), ShowName(def))
 				}
@@ -1565,7 +1599,7 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 			// at each call (ADR 0154), and a sum needs no representation there.
 			for _, pm := range sig.Params {
 				if _, _, applied := Applied(pm.Type); applied && (m.Exports[n] || PlantSumParamRefused) {
-					return nil, nil, fmt.Errorf("%s's parameter %s ∈ %s is a variant, and %s is an entry point: a "+
+					return nil, nil, nil, fmt.Errorf("%s's parameter %s ∈ %s is a variant, and %s is an entry point: a "+
 						"variant crosses an entry point as a result, its tag and its slots, and as a parameter it is "+
 						"not built. Inside the program a definition may take one", ShowName(q), ShowName(pm.Name),
 						ShowSet(pm.Type), ShowName(q))
@@ -1583,11 +1617,11 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 				for j, r := range sig.Results {
 					inst, err := m.instance(q, r, byPath)
 					if err != nil {
-						return nil, nil, err
+						return nil, nil, nil, err
 					}
 					places[ResultComponent(j)] = ResultComponent(len(flat))
 					if inst != nil && mentionsName(sig.Ensures, ResultComponent(j)) {
-						return nil, nil, fmt.Errorf("%s's `ensure` names a result that is a variant, %s, whose value is its "+
+						return nil, nil, nil, fmt.Errorf("%s's `ensure` names a result that is a variant, %s, whose value is its "+
 							"tag and its slots: a claim on it is not built", ShowName(q), ShowSet(r))
 					}
 					if inst == nil {
@@ -1607,7 +1641,7 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 			}
 			inst, err := m.instance(q, sig.Result, byPath)
 			if err != nil {
-				return nil, nil, err
+				return nil, nil, nil, err
 			}
 			if inst == nil {
 				continue
@@ -1668,7 +1702,7 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 	for _, m := range mods {
 		for _, n := range m.Order {
 			if LanguageSignature[n] && !(PlantLiteralsDefinable && (n == "true" || n == "false")) {
-				return nil, nil, fmt.Errorf("%s defines %s, which is the language's own: J's reader "+
+				return nil, nil, nil, fmt.Errorf("%s defines %s, which is the language's own: J's reader "+
 					"writes its constructs with these names (`if c { a } else { b }` is `if`, `a + b` is "+
 					"`+`), so a definition would capture them in its module or be ignored beside the "+
 					"target's. A definition introduces a fresh name; choose another",
@@ -1689,17 +1723,17 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 		for _, n := range m.Order {
 			body, err := m.resolve(m.Defs[n], map[string]bool{}, mods)
 			if err != nil {
-				return nil, nil, fmt.Errorf("%s: %w", qualify(m.Path, n), err)
+				return nil, nil, nil, fmt.Errorf("%s: %w", qualify(m.Path, n), err)
 			}
 			q := m.qualified(n)
 			if _, own := langDefs[q]; own {
-				return nil, nil, fmt.Errorf("%s defines %s, which is the language's own. The main "+
+				return nil, nil, nil, fmt.Errorf("%s defines %s, which is the language's own. The main "+
 					"module's names are unqualified, like the language's, so they would be one "+
 					"name; define it in a `module … { … }`, where it shadows the language's",
 					modLabel(m.Path), ShowName(q))
 			}
 			if _, dup := p.Defs[q]; dup {
-				return nil, nil, fmt.Errorf("%s is defined twice", q)
+				return nil, nil, nil, fmt.Errorf("%s is defined twice", q)
 			}
 			p.Defs[q] = body
 			p.Order = append(p.Order, q)
@@ -1731,10 +1765,24 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 	for _, e := range entries {
 		t, err := e.mod.resolve(e.term, map[string]bool{}, mods)
 		if err != nil {
-			return nil, nil, err
+			return nil, nil, nil, err
 		}
 		terms = append(terms, t)
 	}
+	var spread []string
+	for _, m := range mods {
+		if _, ok := m.Defs[SpreadName]; ok {
+			spread = append(spread, modLabel(m.Path))
+		}
+	}
+	return p, terms, &Resolved{Variadic: variadic, Cells: cells, Borrows: borrows, Callbacks: cbs, Segments: segs, trusted: trusted, spread: spread}, nil
+}
+
+// lower is the old compiler's: the passes that write state, records, segments and variadic calls in the term.
+func (r *Resolved) lower(th TargetTheory) (*Program, []*Term, error) {
+	p, terms := r.Program, r.Terms
+	variadic, cells, borrows, cbs, segs, trusted := r.Variadic, r.Cells, r.Borrows, r.Callbacks, r.Segments, r.trusted
+	var err error
 	// A PROGRAM HAS NO ADDRESSES (ADR 0084, address.go)
 	if err := noAddresses(p, terms, trusted, th); err != nil {
 		return nil, nil, err
@@ -1754,11 +1802,9 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 	}
 	// VARIADIC CALLS, once, after resolution (spec/variadic.md §3): a call's
 	// trailing arguments become the list. Every definition and every entry term.
-	for _, m := range mods {
-		if _, ok := m.Defs[SpreadName]; ok {
-			return nil, nil, fmt.Errorf("%s defines %s, which is the language's: `f(xs...)` passes a "+
-				"table as a variadic call's arguments (spec/variadic.md)", modLabel(m.Path), SpreadName)
-		}
+	for _, m := range r.spread {
+		return nil, nil, fmt.Errorf("%s defines %s, which is the language's: `f(xs...)` passes a "+
+			"table as a variadic call's arguments (spec/variadic.md)", m, SpreadName)
 	}
 	p.Variadic = variadic
 	// CELLS, after the arms they flow through exist and after resolution,

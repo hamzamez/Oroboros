@@ -106,6 +106,12 @@ const (
 	// cell's read is: a λ the host applies during a call writes a cell of the
 	// caller's this way, and the read after the call sees the last write.
 	OCellSet
+	// A FRESH BUFFER AS A STATEMENT (spec/eval.md §7): `(new %n)` a buffer of n zeros, `(new-map %n)`
+	// an empty map of capacity n, each live from where it stands, its versions threaded by `set` and
+	// `insert` (W7) and found dead by liveness; `(freeze %b)` the table it holds, read and no more written.
+	ONew
+	ONewMap
+	OFreeze
 	numOps
 )
 
@@ -120,6 +126,7 @@ var opNames = [numOps]string{
 	OThe: "the", ORequire: "require", OZero: "zero",
 	OCellRef: "cell-ref", OCellFresh: "cell-fresh", OCellGet: "cell-get",
 	ORestrict: "restrict", OAssume: "assume", ORound: "round", OQuo: "quo", OStorage: "storage", OFn: "fn", OCellSet: "cell-set",
+	ONew: "new", ONewMap: "new-map", OFreeze: "freeze",
 }
 
 func (o Op) String() string {
@@ -152,7 +159,7 @@ func (o Op) IsCmp() bool { return o >= OEq && o <= OGe }
 // its primitive's declared bit, which the caller supplies.
 func (o Op) Pure() bool {
 	switch o {
-	case OSet, OInsert, OBuild, OBuildMap, OCellSet:
+	case OSet, OInsert, OBuild, OBuildMap, OCellSet, ONew, ONewMap, OFreeze:
 		return false
 	}
 	return true

@@ -1,0 +1,369 @@
+// Package eval is staging: the evaluator of the language (docs/spec/eval.md, ADR 0203). What a program knows is a value of the compiler and
+// what it does not know is a value of the IR, made by the statement that computes it, in the order the program runs.
+package eval
+
+import (
+	"fmt"
+	"strings"
+
+	"oroboros/core"
+)
+
+// Exp is a tree of the language whose names are resolved and whose variables are places in their environment.
+type Exp interface{ jumps() bool }
+
+// jump says whether a tree holds a back edge of the loop around it.
+type jump bool
+
+func (j jump) jumps() bool { return bool(j) }
+
+type (
+	// Lit is a constant.
+	Lit struct {
+		jump
+		T *core.Term
+	}
+	// Var is the I-th name the D-th binder out binds.
+	Var struct {
+		jump
+		D, I int
+	}
+	// Glob is a definition, a primitive of the target, or a set.
+	Glob struct {
+		jump
+		Name string
+	}
+	Lam struct {
+		jump
+		id     int
+		Params []string
+		Body   Exp
+	}
+	// Tuple is a product, its components under one binder (core's #k).
+	Tuple struct {
+		jump
+		Xs []Exp
+	}
+	App struct {
+		jump
+		F    Exp
+		Args []Exp
+	}
+	If struct {
+		jump
+		C, A, B Exp
+	}
+	// Loop's Body is under its variables.
+	Loop struct {
+		jump
+		Params []string
+		Inits  []Exp
+		Body   Exp
+	}
+	Again struct {
+		jump
+		Args []Exp
+	}
+	Rec struct {
+		jump
+		Labels []string
+		Xs     []Exp
+	}
+	Get struct {
+		jump
+		L string
+		X Exp
+	}
+	With struct {
+		jump
+		L    string
+		X, V Exp
+	}
+	// Cell is a state binder, Body under it: a cell, a buffer or a map; Cap is a map's capacity where its claim names it.
+	Cell struct {
+		jump
+		Init, Body Exp
+	}
+	// Borrow is a definition's body under the places its caller lends.
+	Borrow struct {
+		jump
+		Xs   []Exp
+		Body Exp
+	}
+	// Build is a fresh buffer or map, Body under it.
+	Build struct {
+		jump
+		N, Body Exp
+		Map     bool
+		id      int
+	}
+	// Adopt is a buffer begun with a table's contents, Body under it.
+	Adopt struct {
+		jump
+		X, Body Exp
+	}
+	Assign struct {
+		jump
+		P, X Exp
+	}
+	Ignore struct {
+		jump
+		X Exp
+	}
+	// Require is the claim that X is in a set, Where that a condition holds, and Claim a binder's whose set is a term.
+	Require struct {
+		jump
+		Def, Name, Set string
+		X              Exp
+	}
+	Where struct {
+		jump
+		Def  string
+		Cond Exp
+		Body Exp
+	}
+	Claim struct {
+		jump
+		Name string
+		Set  Exp
+		X    Exp
+	}
+	// The is a claim already proven or believed: X's value is in Set.
+	The struct {
+		jump
+		Set Exp
+		X   Exp
+	}
+	Round struct {
+		jump
+		Set, Mode string
+		X         Exp
+		Scoped    bool
+	}
+	// MapLit is a map given by its rows, each a key and a value.
+	MapLit struct {
+		jump
+		Rows [][2]Exp
+	}
+	Segment struct {
+		jump
+		B, Lo, Hi Exp
+	}
+	Spread struct {
+		jump
+		X Exp
+	}
+	Out struct {
+		jump
+		Set string
+	}
+	Owned struct {
+		jump
+		X Exp
+	}
+)
+
+// reader reads a core term as a tree.
+type reader struct {
+	memo map[*core.Term]Exp
+	n    int
+}
+
+func (r *reader) id() int { r.n++; return r.n }
+
+func any_(xs ...Exp) jump {
+	for _, x := range xs {
+		if x != nil && x.jumps() {
+			return true
+		}
+	}
+	return false
+}
+
+func (r *reader) all(ts []*core.Term) ([]Exp, jump) {
+	out := make([]Exp, len(ts))
+	var j jump
+	for i, t := range ts {
+		out[i] = r.exp(t)
+		j = j || jump(out[i].jumps())
+	}
+	return out, j
+}
+
+func (r *reader) exp(t *core.Term) Exp {
+	if x, ok := r.memo[t]; ok {
+		return x
+	}
+	x := r.read(t)
+	r.memo[t] = x
+	return x
+}
+
+func head(t *core.Term) string {
+	if t.Kind == core.KApp && len(t.Kids) > 0 && t.Kids[0].Kind == core.KName {
+		return t.Kids[0].Name
+	}
+	return ""
+}
+
+func tupleParts(t *core.Term) ([]*core.Term, bool) {
+	if t.Kind != core.KFn || len(t.Params) != 1 || !core.IsTupleBinder(t.Params[0]) {
+		return nil, false
+	}
+	b := t.Closed()
+	if b.Kind == core.KApp && len(b.Kids) > 0 && b.Kids[0].Kind == core.KBound && b.Kids[0].Depth == 0 && b.Kids[0].Index == 0 {
+		return b.Kids[1:], true
+	}
+	return nil, false
+}
+
+func setText(t *core.Term) string {
+	if t.Kind == core.KStr {
+		return t.Str
+	}
+	if s := core.TypeTerm(t); s != "" {
+		return s
+	}
+	return ""
+}
+
+func (r *reader) read(t *core.Term) Exp {
+	switch t.Kind {
+	case core.KInt, core.KDec, core.KStr, core.KBool:
+		return Lit{T: t}
+	case core.KBound:
+		return Var{D: t.Depth, I: t.Index}
+	case core.KName:
+		return Glob{Name: t.Name}
+	case core.KFn:
+		if parts, ok := tupleParts(t); ok {
+			xs, j := r.all(parts)
+			return Tuple{j, xs}
+		}
+		return Lam{id: r.id(), Params: t.Params, Body: r.exp(t.Closed())}
+	}
+	if len(t.Kids) == 0 {
+		return Tuple{}
+	}
+	args := t.Kids[1:]
+	body := func(i int) (Exp, bool) {
+		if i < len(args) && args[i].Kind == core.KFn && len(args[i].Params) >= 1 {
+			return r.exp(args[i].Closed()), true
+		}
+		return nil, false
+	}
+	h := head(t)
+	switch h {
+	case "if":
+		if len(args) == 3 {
+			c, a, b := r.exp(args[0]), r.exp(args[1]), r.exp(args[2])
+			return If{any_(c, a, b), c, a, b}
+		}
+	case "loop":
+		if len(args) >= 1 && args[0].Kind == core.KFn {
+			in, j := r.all(args[1:])
+			return Loop{j, args[0].Params, in, r.exp(args[0].Closed())}
+		}
+	case "again":
+		xs, _ := r.all(args)
+		return Again{true, xs}
+	case core.RecName:
+		xs, j := r.all(args[1:])
+		return Rec{j, strings.Fields(args[0].Str), xs}
+	case core.GetName:
+		x := r.exp(args[1])
+		return Get{any_(x), args[0].Str, x}
+	case core.WithName:
+		x, v := r.exp(args[1]), r.exp(args[2])
+		return With{any_(x, v), args[0].Str, x, v}
+	case core.CellName, core.PlaceName, core.MapPlaceName:
+		if b, ok := body(1); ok {
+			x := r.exp(args[0])
+			return Cell{any_(x, b), x, b}
+		}
+	case core.BorrowName:
+		xs, _ := r.all(args[:len(args)-1])
+		b, _ := body(len(args) - 1)
+		return Borrow{any_(b), xs, b}
+	case "build", "build-map":
+		if b, ok := body(1); ok {
+			n := r.exp(args[0])
+			return Build{any_(n, b), n, b, h == "build-map", r.id()}
+		}
+	case core.AdoptName:
+		if b, ok := body(1); ok {
+			x := r.exp(args[0])
+			return Adopt{any_(x, b), x, b}
+		}
+	case core.OwnedName:
+		x := r.exp(args[0])
+		return Owned{any_(x), x}
+	case "set":
+		if len(args) == 2 {
+			p, x := r.exp(args[0]), r.exp(args[1])
+			return Assign{any_(x), p, x}
+		}
+	case core.IgnoreName:
+		x := r.exp(args[0])
+		return Ignore{any_(x), x}
+	case core.RequireName:
+		if len(args) == 4 {
+			x := r.exp(args[3])
+			return Require{any_(x), args[0].Str, args[1].Str, args[2].Str, x}
+		}
+	case core.RequireWhereName:
+		if len(args) == 3 {
+			b := r.exp(args[2])
+			return Where{any_(b), args[0].Str, r.exp(args[1]), b}
+		}
+	case core.ClaimName:
+		if len(args) >= 3 {
+			x := r.exp(args[2])
+			return Claim{any_(x), args[0].Str, r.exp(args[1]), x}
+		}
+	case core.AscribeName:
+		if len(args) == 2 {
+			x := r.exp(args[1])
+			return The{any_(x), r.exp(args[0]), x}
+		}
+	case core.RoundName:
+		if len(args) >= 3 {
+			x := r.exp(args[1])
+			return Round{any_(x), setText(args[0]), args[2].Str, x, len(args) == 4}
+		}
+	case "map":
+		m := MapLit{}
+		for _, a := range args {
+			if a.Kind == core.KApp && len(a.Kids) == 2 {
+				m.Rows = append(m.Rows, [2]Exp{r.exp(a.Kids[0]), r.exp(a.Kids[1])})
+			}
+		}
+		return m
+	case core.SegmentName:
+		if len(args) == 3 {
+			return Segment{false, r.exp(args[0]), r.exp(args[1]), r.exp(args[2])}
+		}
+	case core.SpreadName:
+		if len(args) == 1 {
+			return Spread{false, r.exp(args[0])}
+		}
+	case core.OutName:
+		if len(args) == 1 {
+			return Out{false, setText(args[0])}
+		}
+	}
+	f := r.exp(t.Kids[0])
+	xs, j := r.all(args)
+	// a λ applied, or an eliminator given, where it is written runs its body there: a tail's path goes through it
+	if l, ok := f.(Lam); ok && l.Body.jumps() {
+		j = true
+	}
+	for _, x := range xs {
+		if l, ok := x.(Lam); ok && l.Body.jumps() {
+			j = true
+		}
+	}
+	return App{j, f, xs}
+}
+
+func show(t *core.Term) string { return fmt.Sprint(core.ShowTerm(t)) }

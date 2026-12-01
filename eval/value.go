@@ -1,0 +1,277 @@
+package eval
+
+import (
+	"math/big"
+
+	"oroboros/core"
+	"oroboros/ir"
+)
+
+// Val is a value of the compiler (spec/eval.md §1).
+type Val interface{}
+
+type (
+	// dyn is an unknown, a value of the IR.
+	dyn struct{ v ir.V }
+	// lit is a constant.
+	lit struct{ t *core.Term }
+	// num is an integer past the word, exactly (ADR 0156).
+	num struct{ n *big.Int }
+	// absent is ⊥: a slot no constructor selects, and what follows a crash.
+	absent struct{}
+	tup    struct{ vs []Val }
+	rec    struct {
+		labels []string
+		vs     []Val
+	}
+	// rule is a table by a rule, graph one by its values, both static.
+	rule  struct{ n, f Val }
+	graph struct{ vs []Val }
+	// tab is a table the program has: an element's shape, and a column for each of its atoms. A live one is a buffer's version, and a
+	// fresh one a buffer's whose scope has ended and which nothing else holds.
+	tab struct {
+		shape Val
+		cols  []Val
+		live  bool
+		fresh []ir.V // the columns as they were before their freezing
+	}
+	// mapv is a map, its value's shape beside it.
+	mapv struct {
+		shape Val
+		v     Val
+		live  bool
+	}
+	// mapLit is a map given by its rows.
+	mapLit struct{ rows [][2]Val }
+	clo    struct {
+		lam Lam
+		env *env
+	}
+	// part is a primitive or a definition applied to some of its arguments.
+	glob struct{ name string }
+	// place is a location and a path into what it holds.
+	place struct {
+		l    int
+		path []string
+	}
+	// set is a set's canonical spelling.
+	set struct{ ty string }
+	// seg is a table's segment b[lo:hi], not yet a table.
+	seg struct{ b, lo, hi Val }
+	// word is a variadic call's list, written as one.
+	word struct{ x Val }
+	// out is a host's cell for this one call.
+	out struct{ ty string }
+	// changes marks, in a loop's state, an atom a back edge changes.
+	changes struct{}
+)
+
+// env is an environment: the names each binder around a tree binds.
+type env struct {
+	vs []Val
+	up *env
+}
+
+func (e *env) at(d, i int) Val {
+	for ; d > 0; d-- {
+		e = e.up
+	}
+	return e.vs[i]
+}
+
+func unit() Val { return tup{} }
+
+func integer(n int64) Val { return lit{core.Int(n)} }
+
+func boolean(b bool) Val { return lit{core.Bool(b)} }
+
+// truth is a constant truth value's.
+func truth(v Val) (bool, bool) {
+	l, ok := v.(lit)
+	if !ok || l.t.Kind != core.KBool {
+		return false, false
+	}
+	return l.t.IsTrue(), true
+}
+
+// atoms are a value's leaves, in order.
+func atoms(v Val) []Val {
+	var o []Val
+	switch v := v.(type) {
+	case tup:
+		for _, x := range v.vs {
+			o = append(o, atoms(x)...)
+		}
+		return o
+	case rec:
+		for _, x := range v.vs {
+			o = append(o, atoms(x)...)
+		}
+		return o
+	case tab:
+		return v.cols
+	case mapv:
+		return []Val{v.v}
+	}
+	return []Val{v}
+}
+
+// refill is v with vs in the places of its leaves, and what is left of vs.
+func refill(v Val, vs []Val) (Val, []Val) {
+	each := func(xs []Val) []Val {
+		out := make([]Val, len(xs))
+		for i, x := range xs {
+			out[i], vs = refill(x, vs)
+		}
+		return out
+	}
+	switch s := v.(type) {
+	case tup:
+		return tup{each(s.vs)}, vs
+	case rec:
+		return rec{s.labels, each(s.vs)}, vs
+	case tab:
+		return tab{shape: s.shape, cols: append([]Val(nil), vs[:len(s.cols)]...), live: s.live}, vs[len(s.cols):]
+	case mapv:
+		return mapv{s.shape, vs[0], s.live}, vs[1:]
+	}
+	return vs[0], vs[1:]
+}
+
+// with is v with vs in the places of its leaves.
+func with(v Val, vs []Val) Val { w, _ := refill(v, vs); return w }
+
+// shapeOf is v with its leaves forgotten.
+func shapeOf(v Val) Val {
+	as := append([]Val(nil), atoms(v)...)
+	for i := range as {
+		as[i] = dyn{-1}
+	}
+	return with(v, as)
+}
+
+// like is v's leaves where shape's are: one for each of an absent value's.
+func like(shape, v Val) []Val {
+	if _, ok := v.(absent); ok {
+		out := make([]Val, len(atoms(shape)))
+		for i := range out {
+			out[i] = absent{}
+		}
+		return out
+	}
+	var o []Val
+	switch s := shape.(type) {
+	case tup:
+		w, ok := v.(tup)
+		if !ok || len(w.vs) != len(s.vs) {
+			return []Val{v}
+		}
+		for i := range s.vs {
+			o = append(o, like(s.vs[i], w.vs[i])...)
+		}
+		return o
+	case rec:
+		w, ok := v.(rec)
+		if !ok || len(w.vs) != len(s.vs) {
+			return []Val{v}
+		}
+		for i := range s.vs {
+			o = append(o, like(s.vs[i], w.vs[i])...)
+		}
+		return o
+	case tab:
+		if w, ok := v.(tab); ok {
+			return w.cols
+		}
+	case mapv:
+		if w, ok := v.(mapv); ok {
+			return []Val{w.v}
+		}
+	}
+	return []Val{v}
+}
+
+// same is whether a and b are one value wherever either is, made before mark.
+func same(a, b Val, mark ir.V) bool {
+	switch a := a.(type) {
+	case dyn:
+		b, ok := b.(dyn)
+		return ok && a.v == b.v && a.v < mark
+	case lit:
+		b, ok := b.(lit)
+		return ok && a.t.Equal(b.t)
+	case num:
+		b, ok := b.(num)
+		return ok && a.n.Cmp(b.n) == 0
+	case shifted:
+		b, ok := b.(shifted)
+		return ok && same(a.b, b.b, mark) && same(a.lo, b.lo, mark)
+	case absent:
+		_, ok := b.(absent)
+		return ok
+	case clo:
+		b, ok := b.(clo)
+		if !ok || len(a.lam.Params) != len(b.lam.Params) || a.lam.id != b.lam.id {
+			return false
+		}
+		return sameEnv(a.env, b.env, mark)
+	case glob:
+		b, ok := b.(glob)
+		return ok && a == b
+	case set:
+		b, ok := b.(set)
+		return ok && a == b
+	case place:
+		b, ok := b.(place)
+		if !ok || a.l != b.l || len(a.path) != len(b.path) {
+			return false
+		}
+		for i := range a.path {
+			if a.path[i] != b.path[i] {
+				return false
+			}
+		}
+		return true
+	case tup:
+		b, ok := b.(tup)
+		return ok && sames(a.vs, b.vs, mark)
+	case rec:
+		b, ok := b.(rec)
+		return ok && sames(a.vs, b.vs, mark)
+	case graph:
+		b, ok := b.(graph)
+		return ok && sames(a.vs, b.vs, mark)
+	case rule:
+		b, ok := b.(rule)
+		return ok && same(a.n, b.n, mark) && same(a.f, b.f, mark)
+	case tab:
+		b, ok := b.(tab)
+		return ok && sames(a.cols, b.cols, mark)
+	case mapv:
+		b, ok := b.(mapv)
+		return ok && same(a.v, b.v, mark)
+	}
+	return false
+}
+
+func sames(a, b []Val, mark ir.V) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if !same(a[i], b[i], mark) {
+			return false
+		}
+	}
+	return true
+}
+
+func sameEnv(a, b *env, mark ir.V) bool {
+	for a != b {
+		if a == nil || b == nil || !sames(a.vs, b.vs, mark) {
+			return false
+		}
+		a, b = a.up, b.up
+	}
+	return true
+}

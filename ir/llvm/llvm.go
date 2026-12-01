@@ -871,6 +871,10 @@ func (p *printer) stmt(s *ir.Stmt, x exits) {
 		p.region(s.Sub[0], inner(x, &target{slots: s.Res, label: done}))
 		p.label(done)
 		p.load(s.Res)
+	case ir.ONew:
+		p.names[s.Res[0]] = p.table(s.Res[0], p.as(s.Args[0], "i64"), s.Store)
+	case ir.OFreeze:
+		p.pl.Alias[s.Res[0]] = p.pl.Res(s.Args[0])
 	case ir.OArray:
 		t := p.table(s.Res[0], strconv.Itoa(len(s.Args)), s.Store)
 		p.names[s.Res[0]] = t

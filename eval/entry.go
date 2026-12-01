@@ -1,0 +1,208 @@
+package eval
+
+import (
+	"fmt"
+	"strings"
+
+	"oroboros/core"
+	"oroboros/emit"
+	"oroboros/ir"
+)
+
+// Program is a program being staged for a target.
+type Program struct {
+	*core.Resolved
+	Target *emit.Target
+	rd     *reader
+}
+
+// New is a resolved program for its target.
+func New(tg *emit.Target, p *core.Resolved) *Program {
+	return &Program{p, tg, &reader{memo: map[*core.Term]Exp{}}}
+}
+
+// flat is a header whose records and products are their components, in order: a boundary's are a value's atoms.
+func flat(tg *emit.Target, sig *core.Sig) *core.Sig {
+	if sig == nil {
+		return nil
+	}
+	s := *sig
+	s.Params, s.Results = nil, nil
+	for _, p := range sig.Params {
+		for k, ty := range leaves(p.Type) {
+			n := p.Name
+			if k > 0 || ty != p.Type {
+				n = fmt.Sprintf("%s.%d", p.Name, k)
+			}
+			q := p
+			q.Name, q.Type = n, ty
+			s.Params = append(s.Params, q)
+		}
+	}
+	rs := sig.Results
+	if len(rs) == 0 && sig.Result != "" {
+		rs = []string{sig.Result}
+	}
+	var out []string
+	for _, r := range rs {
+		out = append(out, leaves(r)...)
+	}
+	s.Result, s.Results = "", nil
+	if len(out) == 1 {
+		s.Result = out[0]
+	} else {
+		s.Results = out
+	}
+	return &s
+}
+
+func leaves(ty string) []string {
+	if core.IsRecord(ty) {
+		_, ts := core.RecordFields(ty)
+		var out []string
+		for _, t := range ts {
+			out = append(out, leaves(t)...)
+		}
+		return out
+	}
+	if cs := core.ProdTypes(ty); cs != nil {
+		var out []string
+		for _, t := range cs {
+			out = append(out, leaves(t)...)
+		}
+		return out
+	}
+	return []string{ty}
+}
+
+// Entry is an entry point as a function of the IR.
+func (p *Program) Entry(name, irName string) (f *ir.Func, sig *core.Sig, err error) {
+	def := p.Defs[name]
+	if def == nil {
+		return nil, nil, fmt.Errorf("%s is not defined", core.ShowName(name))
+	}
+	sig = emit.EntrySig(p.Target, flat(p.Target, p.Sigs[name]))
+	e := &ev{tg: p.Target, p: p.Resolved, rd: p.rd, b: ir.NewBuilder(p.Target, sig), store: map[int]Val{}, ren: map[ir.V]ir.V{},
+		said: map[ir.V]says{}, lenOf: map[ir.V]ir.V{}, shape: map[int]Val{}}
+	defer func() {
+		switch x := recover().(type) {
+		case nil:
+		case refusal:
+			f, err = nil, fmt.Errorf("%s: %s", core.ShowName(name), x.msg)
+		case ir.Refused:
+			f, err = nil, fmt.Errorf("%s: lowering: %s", core.ShowName(name), x.Msg)
+		case reshape:
+			f, err = nil, fmt.Errorf("%s: a table of elements of one shape is given %s", core.ShowName(name), kind(x.shape))
+		default:
+			panic(x)
+		}
+	}()
+	body := &region{Region: &ir.Region{T: ir.TYield}}
+	e.cur = body
+	var params []ir.V
+	var val Val
+	run := func() {
+		v := e.eval(p.rd.exp(def), nil)
+		if c, ok := v.(clo); ok {
+			var as []Val
+			for i := range c.lam.Params {
+				ty := ""
+				if orig := p.Sigs[name]; orig != nil && i < len(orig.Params) {
+					ty = orig.Params[i].Type
+				}
+				as = append(as, e.unknown(ty, &params))
+			}
+			lent := e.modes(name, v)
+			for i := range as {
+				if lent != nil && lent(i) {
+					e.nloc++
+					w := as[i]
+					if t, ok := w.(tab); ok {
+						t.live = true
+						w = t
+					}
+					e.store[e.nloc] = w
+					as[i] = place{l: e.nloc}
+				}
+			}
+			v = e.apply(v, as)
+			var back []Val
+			for i := range as {
+				if lent != nil && lent(i) {
+					back = append(back, e.read(as[i]))
+				}
+			}
+			if len(back) > 0 {
+				v = tup{append(back, v)}
+			}
+		}
+		val = v
+	}
+	run()
+	if body.closed {
+		body.T = ir.TUnreachable
+	} else {
+		for _, a := range e.results(val) {
+			body.Args = append(body.Args, e.atom(a))
+		}
+	}
+	prune(p.Target, body.Region, params)
+	f, err = e.b.Finish(irName, params, body.Region)
+	return f, sig, err
+}
+
+// results are the values an entry point answers: its value's atoms, a unit's the integer 0 alone.
+func (e *ev) results(v Val) []Val {
+	switch w := v.(type) {
+	case tup:
+		if len(w.vs) == 0 {
+			return nil
+		}
+		var out []Val
+		for _, x := range w.vs {
+			if u, ok := x.(tup); ok && len(u.vs) == 0 {
+				continue
+			}
+			out = append(out, e.results(x)...)
+		}
+		return out
+	case rec:
+		var out []Val
+		for _, x := range w.vs {
+			out = append(out, e.results(x)...)
+		}
+		return out
+	case graph, rule:
+		return e.table(w).cols
+	case tab:
+		return e.freeze(w).cols
+	}
+	return []Val{v}
+}
+
+// unknown is a parameter's value: what the host gives, whatever its set says it is.
+func (e *ev) unknown(ty string, params *[]ir.V) Val {
+	ty = strings.TrimSpace(ty)
+	if core.IsRecord(ty) {
+		ls, ts := core.RecordFields(ty)
+		vs := make([]Val, len(ts))
+		for i, t := range ts {
+			vs[i] = e.unknown(t, params)
+		}
+		return rec{ls, vs}
+	}
+	if cs := core.ProdTypes(ty); cs != nil {
+		vs := make([]Val, len(cs))
+		for i, t := range cs {
+			vs[i] = e.unknown(t, params)
+		}
+		return tup{vs}
+	}
+	if strings.HasPrefix(ty, "cell ") {
+		return e.unknown(ty[5:], params)
+	}
+	v := e.b.Fresh()
+	*params = append(*params, v)
+	e.b.Declare(v, ty)
+	return e.known(v, ty)
+}

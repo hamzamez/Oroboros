@@ -780,3 +780,8 @@ func CLeafType(ty string) string {
 	}
 	return ty
 }
+
+// At reports whether argument i of a call is a cell parameter, StructAt its C type with a layout and its record, SetAt a scalar's set.
+func (d CellDecl) At(i int) bool                  { return d.at(i) }
+func (d CellDecl) StructAt(i int) (c, rec string) { return d.structAt(i) }
+func (d CellDecl) SetAt(i int) string             { return d.setAt(i) }

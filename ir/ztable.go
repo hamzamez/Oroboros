@@ -204,6 +204,9 @@ func classesOf(tg *emit.Target, f *Func, resultFixed func(j int) bool, freeDiago
 				}
 				exits(s.Sub[0], TContinue, s.Sub[0].Params)
 				exits(s.Sub[0], TBreak, s.Res)
+			case ONew, ONewMap:
+			case OFreeze:
+				union(s.Res[0], s.Args[0])
 			case OBuild:
 				exits(s.Sub[0], TYield, s.Res)
 			case OBuildMap:

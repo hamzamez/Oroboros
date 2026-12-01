@@ -1,0 +1,348 @@
+package eval
+
+import (
+	"oroboros/ir"
+)
+
+// region is a region being written; closed is after a crash, where nothing is.
+type region struct {
+	*ir.Region
+	closed bool
+}
+
+// exit is where an edge leaves: the region it leaves, its value, and what the places hold there.
+type exit struct {
+	r     *region
+	val   Val
+	store map[int]Val
+}
+
+// guard is what a condition says of two values on one side of it: a rel b.
+type guard struct {
+	rel  string
+	a, b Val
+}
+
+// says is what a truth value says where it is true and where it is false.
+type says struct{ yes, no []guard }
+
+// join is the value that is vs[k] where the k-th edge was taken (spec/eval.md §2): a leaf every edge has, made before mark, is
+// itself; another is a φ, its arguments a column of cols.
+func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
+	first := vs[0]
+	for _, v := range vs {
+		if _, ok := v.(absent); !ok {
+			first = v
+			break
+		}
+	}
+	all := true
+	for _, v := range vs {
+		all = all && same(first, v, mark)
+	}
+	if all {
+		return first
+	}
+	parts := func(n int, part func(v Val, i int) Val) []Val {
+		o := make([]Val, n)
+		for i := range o {
+			xs := make([]Val, len(vs))
+			for k, v := range vs {
+				if _, ok := v.(absent); ok {
+					xs[k] = v
+				} else {
+					xs[k] = part(v, i)
+				}
+			}
+			o[i] = e.join(xs, mark, cols, res)
+		}
+		return o
+	}
+	switch f := first.(type) {
+	case tup:
+		return tup{parts(len(f.vs), func(v Val, i int) Val {
+			w, ok := v.(tup)
+			if !ok || len(w.vs) != len(f.vs) {
+				e.refuse("one arm of a choice gives %s and another %s", kind(first), kind(v))
+			}
+			return w.vs[i]
+		})}
+	case rec:
+		return rec{f.labels, parts(len(f.vs), func(v Val, i int) Val {
+			w, ok := v.(rec)
+			if !ok || len(w.vs) != len(f.vs) {
+				e.refuse("one arm of a choice gives %s and another %s", kind(first), kind(v))
+			}
+			return w.vs[i]
+		})}
+	case tab, graph, rule:
+		// a table on every edge: as many columns as an element has atoms
+		ts := make([]Val, len(vs))
+		var t tab
+		live := true
+		for k, v := range vs {
+			ts[k] = v
+			switch w := v.(type) {
+			case tab:
+				t = w
+				live = live && w.live
+			case absent:
+			default:
+				live = false
+			}
+		}
+		if len(t.cols) == 0 {
+			t = tab{shape: e.element(first), cols: make([]Val, len(atoms(e.element(first))))}
+		}
+		return tab{shape: t.shape, live: live, cols: parts(len(t.cols), func(v Val, i int) Val {
+			switch w := v.(type) {
+			case tab:
+				if len(w.cols) != len(t.cols) {
+					e.refuse("one arm of a choice gives a table of one shape and another of another")
+				}
+				if w.live && !live {
+					return frozen{w.cols[i]}
+				}
+				return w.cols[i]
+			case graph:
+				return column{w, i}
+			case rule:
+				return column{w, i}
+			case dyn:
+				return w
+			}
+			e.refuse("one arm of a choice gives a table and another %s", kind(v))
+			return nil
+		})}
+	case mapv:
+		return mapv{f.shape, parts(1, func(v Val, i int) Val {
+			w, ok := v.(mapv)
+			if !ok {
+				e.refuse("one arm of a choice gives a map and another %s", kind(v))
+			}
+			return w.v
+		})[0], f.live}
+	}
+	for _, v := range vs {
+		switch v.(type) {
+		case dyn, lit, num, absent, frozen, column, mapLit:
+		case clo, glob:
+			e.refuse("which function a choice gives is not known before the program runs, and a function is a value of staging " +
+				"(closures-direction.md): apply it in each arm")
+		case tab, graph, rule:
+			return e.join(tables(vs), mark, cols, res)
+		default:
+			e.refuse("a choice gives %s", kind(v))
+		}
+	}
+	// one φ for one value, however many names have it: a buffer the loop leaves with as its value and in its place is one
+	for i, c := range *cols {
+		if sames(c, vs, 1<<30) {
+			return dyn{(*res)[i]}
+		}
+	}
+	*cols = append(*cols, append([]Val(nil), vs...))
+	r := e.b.Fresh()
+	*res = append(*res, r)
+	return dyn{r}
+}
+
+// tables reads an unknown beside a table as one of one column.
+func tables(vs []Val) []Val {
+	out := make([]Val, len(vs))
+	for i, v := range vs {
+		out[i] = v
+		if d, ok := v.(dyn); ok {
+			out[i] = tab{shape: dyn{-1}, cols: []Val{d}}
+		}
+	}
+	return out
+}
+
+// frozen is a live buffer's column at a join with a table, column a static table's, each made where its edge leaves.
+type frozen struct{ c Val }
+type column struct {
+	t Val
+	i int
+}
+
+// merge joins exits: their values and what the places in scope before them hold, each φ's arguments placed where its edge leaves.
+func (e *ev) merge(xs []exit, mark ir.V, outer map[int]Val) (Val, map[int]Val, []ir.V) {
+	var open []exit
+	for _, x := range xs {
+		if !x.r.closed {
+			open = append(open, x)
+		}
+	}
+	if len(open) == 0 {
+		return absent{}, outer, nil
+	}
+	var cols [][]Val
+	var res []ir.V
+	vals := make([]Val, len(open))
+	for k, x := range open {
+		vals[k] = x.val
+	}
+	v := e.join(vals, mark, &cols, &res)
+	st := make(map[int]Val, len(outer))
+	for id := 1; id <= e.nloc; id++ {
+		if _, ok := outer[id]; !ok {
+			continue
+		}
+		for k, x := range open {
+			vals[k] = x.store[id]
+		}
+		st[id] = e.join(vals, mark, &cols, &res)
+	}
+	for k, x := range open {
+		x.r.Args = nil
+		for _, c := range cols {
+			x.r.Args = append(x.r.Args, e.lift(c[k], x.r))
+		}
+	}
+	return v, st, res
+}
+
+// within evaluates f in region r, from the state here, and leaves the state as it was.
+func (e *ev) within(r *region, f func()) {
+	sr, ss, sren := e.cur, e.store, e.ren
+	e.outer = append(e.outer, sr)
+	e.cur, e.store = r, copyStore(ss)
+	e.ren = make(map[ir.V]ir.V, len(sren))
+	for k, v := range sren {
+		e.ren[k] = v
+	}
+	f()
+	e.outer = e.outer[:len(e.outer)-1]
+	e.cur, e.store, e.ren = sr, ss, sren
+}
+
+func copyStore(s map[int]Val) map[int]Val {
+	o := make(map[int]Val, len(s))
+	for k, v := range s {
+		o[k] = v
+	}
+	return o
+}
+
+// assume begins an arm with what its condition says: a π of each value it compares.
+func (e *ev) assume(c ir.V, yes bool) {
+	s, ok := e.said[c]
+	if !ok {
+		return
+	}
+	gs := s.no
+	if yes {
+		gs = s.yes
+	}
+	for _, g := range gs {
+		e.pi(g.a, g.rel, g.b)
+		e.pi(g.b, ir.Flip(g.rel), g.a)
+	}
+}
+
+func (e *ev) pi(a Val, rel string, b Val) {
+	d, ok := a.(dyn)
+	if !ok {
+		return
+	}
+	o := e.lift(b, e.outer[len(e.outer)-1]) // a constant is made before the arm
+	if t, ok := e.lenOf[d.v]; ok {
+		of := e.name(t)
+		p := ir.Pi{V: e.b.Fresh(), Of: of, Rel: rel, Other: o, Len: true}
+		e.cur.Pis = append(e.cur.Pis, p)
+		e.ren[of] = p.V
+		return
+	}
+	of := e.name(d.v)
+	p := ir.Pi{V: e.b.Fresh(), Of: of, Rel: rel, Other: o}
+	e.cur.Pis = append(e.cur.Pis, p)
+	e.ren[of] = p.V
+}
+
+// name is v's name here: what the arms around it know of it.
+func (e *ev) name(v ir.V) ir.V {
+	for {
+		w, ok := e.ren[v]
+		if !ok {
+			return v
+		}
+		v = w
+	}
+}
+
+// branch is the choice of c between a and b, each evaluated from here, and their join.
+func (e *ev) branch(c Val, a, b func() Val) Val {
+	if t, ok := truth(c); ok {
+		if t {
+			return a()
+		}
+		return b()
+	}
+	cv := e.atom(c)
+	mark := e.b.Next()
+	var xs []exit
+	var subs []*ir.Region
+	for i, f := range []func() Val{a, b} {
+		r := &region{Region: &ir.Region{T: ir.TYield}}
+		subs = append(subs, r.Region)
+		e.within(r, func() {
+			e.assume(cv, i == 0)
+			v := f()
+			xs = append(xs, exit{r, v, e.store})
+		})
+		if r.closed {
+			r.T = ir.TUnreachable
+		}
+	}
+	v, st, res := e.merge(xs, mark, e.store)
+	e.store = st
+	if len(res) > 0 || len(subs[0].Stmts) > 0 || len(subs[1].Stmts) > 0 {
+		e.emit(ir.Stmt{Op: ir.OIf, Args: []ir.V{cv}, Res: res, Sub: subs})
+	}
+	if xs[0].r.closed && xs[1].r.closed {
+		e.cur.closed = true
+	}
+	e.sayJoin(v, cv, xs)
+	return v
+}
+
+// sayJoin is what a join of truth values says: c && y, where one arm is false, says both where it is true; c || y neither where false.
+func (e *ev) sayJoin(v Val, c ir.V, xs []exit) {
+	d, ok := v.(dyn)
+	if !ok || xs[0].r.closed || xs[1].r.closed {
+		return
+	}
+	outer := func(gs []guard, mark ir.V) []guard {
+		var o []guard
+		for _, g := range gs {
+			old := func(v Val) bool { w, ok := v.(dyn); return !ok || w.v < mark }
+			if old(g.a) && old(g.b) {
+				o = append(o, g)
+			}
+		}
+		return o
+	}
+	a, aLit := truth(xs[0].val)
+	b, bLit := truth(xs[1].val)
+	of := func(x Val, yes bool) []guard {
+		w, ok := x.(dyn)
+		if !ok {
+			return nil
+		}
+		if yes {
+			return e.said[w.v].yes
+		}
+		return e.said[w.v].no
+	}
+	switch {
+	case aLit && bLit && a && !b:
+		e.said[d.v] = e.said[c]
+	case aLit && bLit && !a && b:
+		e.said[d.v] = says{e.said[c].no, e.said[c].yes}
+	case bLit && !b:
+		e.said[d.v] = says{yes: append(append([]guard{}, e.said[c].yes...), outer(of(xs[0].val, true), c+1)...)}
+	case aLit && a:
+		e.said[d.v] = says{no: append(append([]guard{}, e.said[c].no...), outer(of(xs[1].val, false), c+1)...)}
+	}
+}

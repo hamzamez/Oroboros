@@ -512,6 +512,9 @@ func (w *words) stmt(s *Stmt) {
 			s.Args[2] = w.conv(s.Args[2], w.elemU(s), true, "a stored value")
 		}
 		w.stmts = append(w.stmts, *s)
+	case s.Op == ONew || s.Op == ONewMap:
+		s.Args[0] = w.conv(s.Args[0], false, true, "a size")
+		w.stmts = append(w.stmts, *s)
 	case s.Op == OBuild || s.Op == OTabulate || s.Op == OBuildMap:
 		s.Args[0] = w.conv(s.Args[0], false, true, "a size")
 		w.stmts = append(w.stmts, *s)

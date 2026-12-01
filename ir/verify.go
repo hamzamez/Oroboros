@@ -822,6 +822,7 @@ var sigma = map[Op][2]int{
 	ORestrict: {2, 1}, OAssume: {1, 0}, OZero: {0, 1},
 	OCellRef: {-1, 1}, OCellFresh: {0, 1}, OCellGet: {1, 1}, OStorage: {1, 1},
 	OFn: {-1, 1}, OCellSet: {2, 0},
+	ONew: {1, 1}, ONewMap: {1, 1}, OFreeze: {1, 1},
 }
 
 var subs = map[Op]int{OIf: 2, OLoop: 1, OBuild: 1, OBuildMap: 1, OTabulate: 1, OFn: 1}
@@ -834,7 +835,7 @@ func (v *verifier) stmt(s *Stmt) {
 	// A TABLE'S STORAGE (ADR 0092): one pointer, used by a statement that makes
 	// a table.
 	if len(s.Store) > 0 {
-		if len(s.Store) != 1 || (s.Op != OBuild && s.Op != OTabulate && s.Op != OArray) {
+		if len(s.Store) != 1 || (s.Op != OBuild && s.Op != ONew && s.Op != OTabulate && s.Op != OArray) {
 			v.add("W4: %s takes no storage", where)
 		}
 		for _, a := range s.Store {
@@ -1080,6 +1081,8 @@ func (l *linear) region(r *Region, consumed map[V]bool, loop int) map[V]bool {
 				}
 				cons(s.Args[0], where)
 			}
+		case OFreeze:
+			cons(s.Args[0], where)
 		case OCall:
 			if p := l.v.tg.Prims[s.Name]; p.Kind == "stmt" && len(s.Args) > p.Value {
 				cons(s.Args[p.Value], s.Name)

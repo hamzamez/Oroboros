@@ -635,6 +635,12 @@ func (p *printer) stmt(s *ir.Stmt) {
 		buf := s.Sub[0].Params[0]
 		p.line("final %s %s = new java.util.HashMap<>((int) %s);", p.tyOf(buf), p.name(buf), p.ref(s.Args[0]))
 		p.body(s, buf)
+	case ir.ONew:
+		p.newBuf(s, s.Res[0])
+	case ir.ONewMap:
+		p.line("final %s %s = new java.util.HashMap<>((int) %s);", p.tyOf(s.Res[0]), p.name(s.Res[0]), p.ref(s.Args[0]))
+	case ir.OFreeze:
+		p.pl.Alias[s.Res[0]] = p.pl.Res(s.Args[0])
 	case ir.OTabulate:
 		p.tabulate(s)
 	case ir.OCellRef:
@@ -903,7 +909,12 @@ const byCodePoint = "(java.util.Comparator<String>) ((String a$, String b$) -> {
 const bigZero = "java.math.BigInteger.ZERO"
 
 func (p *printer) build(s *ir.Stmt) {
-	buf := s.Sub[0].Params[0]
+	p.newBuf(s, s.Sub[0].Params[0])
+	p.body(s, s.Sub[0].Params[0])
+}
+
+// newBuf is a buffer's making, a build's or a statement's (spec/eval.md §7).
+func (p *printer) newBuf(s *ir.Stmt, buf ir.V) {
 	ty := p.tyOf(buf)
 	if sp, ok := p.spare[s]; ok {
 		// A back-edge build writes into its loop's spare; the zero needs the
@@ -927,7 +938,6 @@ func (p *printer) build(s *ir.Stmt) {
 			p.line("java.util.Arrays.fill(%s, %s);", p.name(buf), bigZero)
 		}
 	}
-	p.body(s, buf)
 }
 
 func (p *printer) body(s *ir.Stmt, buf ir.V) {

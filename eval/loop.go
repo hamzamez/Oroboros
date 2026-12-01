@@ -1,0 +1,320 @@
+package eval
+
+import (
+	"oroboros/ir"
+)
+
+// tail evaluates a loop's body: each path ends in an exit of *xs or a back edge of *cs (abstract.md §2.5).
+func (e *ev) tail(t Exp, en *env, xs, cs *[]exit) {
+	if !t.jumps() {
+		v := e.eval(t, en)
+		e.cur.T = ir.TBreak
+		if e.cur.closed {
+			e.cur.T = ir.TUnreachable
+		}
+		*xs = append(*xs, exit{e.cur, v, e.store})
+		return
+	}
+	switch t := t.(type) {
+	case Again:
+		vs := e.evals(t.Args, en)
+		e.cur.T = ir.TContinue
+		if e.cur.closed {
+			e.cur.T = ir.TUnreachable
+		}
+		*cs = append(*cs, exit{e.cur, tup{vs}, e.store})
+	case If:
+		c := e.eval(t.C, en)
+		if b, ok := truth(c); ok {
+			if b {
+				e.tail(t.A, en, xs, cs)
+			} else {
+				e.tail(t.B, en, xs, cs)
+			}
+			return
+		}
+		cv := e.atom(c)
+		if e.cur.closed {
+			e.cur.T = ir.TUnreachable
+			return
+		}
+		r := e.cur
+		th, el := &region{Region: &ir.Region{}}, &region{Region: &ir.Region{}}
+		r.T, r.Cond, r.Then, r.Else = ir.TBranch, cv, th.Region, el.Region
+		e.within(th, func() { e.assume(cv, true); e.tail(t.A, en, xs, cs) })
+		e.within(el, func() { e.assume(cv, false); e.tail(t.B, en, xs, cs) })
+	case Where:
+		e.tail(t.Body, en, xs, cs)
+	case Cell:
+		e.tail(t.Body, e.cell(t, en), xs, cs)
+	case Build:
+		e.tail(t.Body, &env{[]Val{e.newBuffer(t, en)}, en}, xs, cs)
+	case Adopt:
+		e.tail(t.Body, &env{[]Val{e.adopt(e.eval(t.X, en))}, en}, xs, cs)
+	case Require:
+		e.tail(t.X, en, xs, cs)
+	case The:
+		e.tail(t.X, en, xs, cs)
+	case App:
+		f, as := e.call(t, en)
+		for {
+			switch g := f.(type) {
+			case clo:
+				if len(g.lam.Params) != len(as) {
+					e.refuse("a function of %d argument(s) is given %d", len(g.lam.Params), len(as))
+				}
+				e.tail(g.lam.Body, &env{as, g.env}, xs, cs)
+				return
+			case tup:
+				if len(as) == 1 {
+					f, as = as[0], g.vs
+					continue
+				}
+			case absent: // after a crash
+				e.cur.T = ir.TUnreachable
+				*xs = append(*xs, exit{e.cur, absent{}, e.store})
+				return
+			case rule, graph, tab, mapv, dyn, mapLit:
+				// a read eliminated: its value's components are what the arm is given
+				if len(as) == 1 {
+					if l, ok := as[0].(clo); ok {
+						_ = l
+						e.refuse("%s is taken apart as a product", kind(f))
+					}
+				}
+			}
+			break
+		}
+		e.refuse("a loop's arm goes round through %s", kind(f))
+	default:
+		e.refuse("a loop's arm goes round where no tail is")
+	}
+}
+
+// loop is an iteration (spec/eval.md §4): its state the variables and what the places hold, each leaf of it a back edge changes a
+// variable of the IR's loop, the least such set, found from below.
+func (e *ev) loop(t Loop, en *env) Val {
+	inits := e.evals(t.Inits, en)
+	if e.cur.closed {
+		return absent{}
+	}
+	if !t.Body.jumps() {
+		return e.eval(t.Body, &env{inits, en})
+	}
+	state := Val(tup{inits})
+	store := copyStore(e.store)
+	mark := e.b.Next()
+	for round := 0; ; round++ {
+		if round > 200 {
+			e.refuse("a loop's state does not settle")
+		}
+		body := &region{Region: &ir.Region{}}
+		var xs, cs []exit
+		gen := func(v Val) Val {
+			as := atoms(v)
+			out := make([]Val, len(as))
+			for i, a := range as {
+				out[i] = a
+				if _, ok := a.(changes); ok {
+					p := e.b.Fresh()
+					body.Params = append(body.Params, p)
+					out[i] = dyn{p}
+				}
+			}
+			return with(v, out)
+		}
+		now := gen(state)
+		held := make(map[int]Val, len(store))
+		outer := e.nloc
+		for id := 1; id <= outer; id++ {
+			if v, ok := store[id]; ok {
+				held[id] = gen(v)
+			}
+		}
+		snap := e.snap()
+		e.within(body, func() {
+			e.store = copyStore(held)
+			e.tail(t.Body, &env{now.(tup).vs, en}, &xs, &cs)
+		})
+		changed := false
+		state2, store2 := state, copyStore(store)
+		for _, c := range cs {
+			if c.r.closed {
+				continue
+			}
+			state2 = e.widen(state2, now, c.val, &changed)
+			for id := 1; id <= outer; id++ {
+				if v, ok := store2[id]; ok {
+					store2[id] = e.widen(v, held[id], c.store[id], &changed)
+				}
+			}
+		}
+		if changed {
+			state, store = state2, store2
+			e.undo(snap)
+			continue
+		}
+		pick := func(assumed, actual Val, put func(Val)) {
+			as, bs := atoms(assumed), like(assumed, actual)
+			if len(as) != len(bs) {
+				e.refuse("a loop's state is %s and then %s", kind(assumed), kind(actual))
+			}
+			for i := range as {
+				if _, ok := as[i].(changes); ok {
+					put(bs[i])
+				}
+			}
+		}
+		each := func(val Val, s map[int]Val, put func(Val)) {
+			pick(state, val, put)
+			for id := 1; id <= outer; id++ {
+				if v, ok := store[id]; ok {
+					pick(v, s[id], put)
+				}
+			}
+		}
+		var args []ir.V
+		each(tup{inits}, e.store, func(v Val) { args = append(args, e.atom(v)) })
+		for _, c := range cs {
+			if c.r.closed {
+				continue
+			}
+			c.r.Args = nil
+			each(c.val, c.store, func(w Val) { c.r.Args = append(c.r.Args, e.lift(w, c.r)) })
+		}
+		v, st, res := e.merge(xs, mark, e.store)
+		e.store = st
+		e.emit(ir.Stmt{Op: ir.OLoop, Args: args, Res: res, Sub: []*ir.Region{body.Region}})
+		open := false
+		for _, x := range xs {
+			open = open || !x.r.closed
+		}
+		if !open {
+			// every path goes round or crashes: nothing follows it
+			e.cur.closed = true
+		}
+		return v
+	}
+}
+
+// widen is the assumed state over what a back edge brings: a leaf it changes is a variable.
+func (e *ev) widen(assumed, now, got Val, changed *bool) Val {
+	all := func(v Val) Val {
+		as := append([]Val(nil), atoms(v)...)
+		for i := range as {
+			if _, ok := as[i].(changes); !ok {
+				*changed = true
+			}
+			as[i] = changes{}
+		}
+		return with(v, as)
+	}
+	_, gotAbsent := got.(absent)
+	switch assumed.(type) {
+	case changes:
+		if len(atoms(got)) != 1 && !gotAbsent {
+			e.refuse("a loop's variable is one value and then %s", kind(got))
+		}
+		return assumed
+	case absent:
+		if gotAbsent {
+			return assumed
+		}
+		switch got.(type) {
+		case tab, mapv, tup, rec:
+			*changed = true
+			return all(got)
+		}
+		*changed = true
+		return changes{}
+	}
+	if same(now, got, 1<<30) {
+		return assumed
+	}
+	if gotAbsent {
+		return all(assumed)
+	}
+	each := func(a, n, g []Val) []Val {
+		if len(a) != len(g) || len(a) != len(n) {
+			e.refuse("a loop's state changes its shape")
+		}
+		o := make([]Val, len(a))
+		for i := range a {
+			o[i] = e.widen(a[i], n[i], g[i], changed)
+		}
+		return o
+	}
+	switch a := assumed.(type) {
+	case tup:
+		g, ok1 := got.(tup)
+		n, ok2 := now.(tup)
+		if ok1 && ok2 {
+			return tup{each(a.vs, n.vs, g.vs)}
+		}
+	case rec:
+		g, ok1 := got.(rec)
+		n, ok2 := now.(rec)
+		if ok1 && ok2 {
+			return rec{a.labels, each(a.vs, n.vs, g.vs)}
+		}
+	case tab:
+		n, _ := now.(tab)
+		switch g := got.(type) {
+		case tab:
+			if len(g.cols) != len(a.cols) {
+				e.refuse("a loop's state is a table of one shape and then of another")
+			}
+			return tab{shape: a.shape, cols: each(a.cols, n.cols, g.cols), live: a.live && g.live}
+		case dyn:
+			if len(a.cols) == 1 {
+				return tab{shape: a.shape, cols: each(a.cols, n.cols, []Val{g}), live: false}
+			}
+		case graph, rule:
+			return all(tab{shape: a.shape, cols: a.cols})
+		}
+	case mapv:
+		n, _ := now.(mapv)
+		if g, ok := got.(mapv); ok {
+			if len(atoms(a.shape)) != len(atoms(g.shape)) {
+				*changed = true
+			}
+			return mapv{g.shape, e.widen(a.v, n.v, g.v, changed), a.live && g.live}
+		}
+	case graph, rule:
+		// a static table that changes is one the program has
+		switch g := got.(type) {
+		case tab:
+			return all(tab{shape: g.shape, cols: g.cols})
+		case graph, rule:
+			sh := e.element(assumed)
+			return all(tab{shape: sh, cols: make([]Val, len(atoms(sh)))})
+		case dyn:
+			return all(tab{shape: dyn{-1}, cols: []Val{g}})
+		}
+	case dyn, lit, num, mapLit:
+		switch g := got.(type) {
+		case dyn, lit, num:
+			*changed = true
+			return changes{}
+		case tab:
+			if _, ok := assumed.(dyn); ok && len(g.cols) == 1 {
+				return all(tab{shape: g.shape, cols: g.cols})
+			}
+		case mapv:
+			*changed = true
+			return all(g)
+		}
+	}
+	e.refuse("a loop's state is %s and then %s", kind(assumed), kind(got))
+	return nil
+}
+
+// snap and undo forget the code and the places of a round that did not settle.
+type snap struct{ stmts, nloc int }
+
+func (e *ev) snap() snap { return snap{len(e.cur.Stmts), e.nloc} }
+
+func (e *ev) undo(s snap) {
+	e.cur.Stmts = e.cur.Stmts[:s.stmts]
+	e.nloc = s.nloc
+}

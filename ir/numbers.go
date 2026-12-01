@@ -668,7 +668,7 @@ func (n *numbers) step(s *Stmt) bool {
 					"(numbers.md §9, part 4); round it to an integer first", n.f.Name, core.ShowName(s.Name))
 			}
 		}
-	case OIndex, OSet, OArray, OBuild, OTabulate, OMap, ORead, OInsert, OBuildMap, OCellRef, OCellGet, OCellFresh:
+	case OIndex, OSet, OArray, OBuild, OTabulate, OMap, ORead, OInsert, OBuildMap, OCellRef, OCellGet, OCellFresh, ONew, ONewMap, OFreeze:
 		for _, v := range append(append([]V{}, s.Args...), s.Res...) {
 			if n.isNum(v) {
 				n.fail("%s: a number of N in a table, a map or a cell is not built (numbers.md §9)", n.f.Name)

@@ -331,7 +331,7 @@ func (rd *reader) op(t *core.Term) (Stmt, error) {
 	args := t.Kids[1:]
 	var err error
 	// A TABLE'S STORAGE (ADR 0092): `store %p` after the operation's name.
-	if (o == OBuild || o == OTabulate || o == OArray) && len(args) >= 2 && args[0].Kind == core.KName && args[0].Name == "store" {
+	if (o == OBuild || o == ONew || o == OTabulate || o == OArray) && len(args) >= 2 && args[0].Kind == core.KName && args[0].Name == "store" {
 		if s.Store, err = rd.values(args[1:2]); err != nil {
 			return s, err
 		}

@@ -505,15 +505,18 @@ func meetF(a, b fact) fact {
 
 // intervals analyses one function and returns every value's fact.
 type intervals struct {
-	tg     *emit.Target
-	f      *Func
-	maxLen int64
-	fs     []fact
-	loops  []*exitFacts
-	def    map[V]*Stmt
-	piOf   map[V]V  // a π-parameter's source: the same value, renamed on an arm
-	piRel  map[V]Pi // a π-parameter itself: its guard's relation and other side
-	thresh []ep     // the widening's thresholds (widenIVT), the function's
+	// roots and written are what hosts write, by buffer (newbuf.go)
+	roots   func(V) V
+	written map[V]iv
+	tg      *emit.Target
+	f       *Func
+	maxLen  int64
+	fs      []fact
+	loops   []*exitFacts
+	def     map[V]*Stmt
+	piOf    map[V]V  // a π-parameter's source: the same value, renamed on an arm
+	piRel   map[V]Pi // a π-parameter itself: its guard's relation and other side
+	thresh  []ep     // the widening's thresholds (widenIVT), the function's
 	// loopT is each loop's own structural thresholds, its constants and its
 	// guards' images (loopThresholds); consts the function's integer constants.
 	loopT  map[*Stmt][]ep
@@ -1253,6 +1256,16 @@ func (a *intervals) stmt(s *Stmt) {
 		} else {
 			a.never(s.Res)
 		}
+	case ONew:
+		el := exactIV(0) // zero-filled (tables.md §14.3)
+		if w, ok := a.hostWritesTo(s.Res[0]); ok {
+			el = joinIV(el, w)
+		}
+		one(fact{v: ivTop, hasLn: true, ln: meetIV(args[0].v, rangeIV(0, a.maxLen)), hasEl: true, el: el})
+	case ONewMap:
+		one(fact{v: ivTop, el: ivBot, hasEl: true}) // empty: no cells
+	case OFreeze:
+		one(args[0])
 	case OBuildMap:
 		a.fs[s.Sub[0].Params[0]] = fact{v: ivTop, el: ivBot, hasEl: true} // empty: no cells
 		if y, ok := a.region(s.Sub[0]); ok {

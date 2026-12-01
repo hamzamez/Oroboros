@@ -1,0 +1,991 @@
+package eval
+
+import (
+	"fmt"
+	"math/big"
+
+	"oroboros/core"
+	"oroboros/emit"
+	"oroboros/ir"
+)
+
+// ev evaluates one entry point.
+type ev struct {
+	tg *emit.Target
+	p  *core.Resolved
+	rd *reader
+	b  *ir.Builder
+
+	cur   *region
+	outer []*region
+	store map[int]Val
+	nloc  int
+	ren   map[ir.V]ir.V // what the arms around here rename
+	said  map[ir.V]says // what each truth value says
+	lenOf map[ir.V]ir.V // a length's table
+	shape map[int]Val   // the shape of the buffer a tree makes, once a store has said it
+	depth int
+	steps int
+	sort  map[ir.V]string // what is declared of a value
+}
+
+// refusal is a program staging has no value for.
+type refusal struct{ msg string }
+
+// reshape restarts a buffer whose first store says its elements have another shape.
+type reshape struct {
+	at    ir.V
+	shape Val
+}
+
+func (e *ev) refuse(f string, a ...any) { panic(refusal{fmt.Sprintf(f, a...)}) }
+
+// kind is what a message calls a value.
+func kind(v Val) string {
+	switch v := v.(type) {
+	case dyn, lit, num:
+		return "a value"
+	case absent:
+		return "nothing"
+	case tup:
+		if len(v.vs) == 0 {
+			return "()"
+		}
+		return fmt.Sprintf("a tuple of %d", len(v.vs))
+	case rec:
+		return "a record"
+	case rule, graph, tab:
+		return "a table"
+	case mapv, mapLit:
+		return "a map"
+	case clo, glob:
+		return "a function"
+	case place:
+		return "a place"
+	case set:
+		return "a set"
+	case seg:
+		return "a segment"
+	}
+	return fmt.Sprintf("%T", v)
+}
+
+// emit writes a statement where the program is; after a crash nothing is written.
+func (e *ev) emit(s ir.Stmt) {
+	if !e.cur.closed {
+		e.cur.Stmts = append(e.cur.Stmts, s)
+	}
+}
+
+func (e *ev) one(s ir.Stmt) dyn {
+	v := e.b.Fresh()
+	s.Res = []ir.V{v}
+	e.emit(s)
+	return dyn{v}
+}
+
+// atom is a value as one of the IR's, where the program is.
+func (e *ev) atom(v Val) ir.V { return e.lift(v, e.cur) }
+
+func (e *ev) atoms(vs []Val) []ir.V {
+	out := make([]ir.V, len(vs))
+	for i, v := range vs {
+		out[i] = e.atom(v)
+	}
+	return out
+}
+
+// lift is reify (spec/eval.md §1), at the end of r.
+func (e *ev) lift(v Val, r *region) ir.V {
+	sr := e.cur
+	e.cur = r
+	defer func() { e.cur = sr }()
+	switch v := v.(type) {
+	case dyn:
+		return e.name(v.v)
+	case lit:
+		return e.one(ir.Stmt{Op: ir.OConst, Lit: v.t}).v
+	case num:
+		return e.numeral(v.n)
+	case absent:
+		return e.one(ir.Stmt{Op: ir.OZero}).v
+	case tup:
+		if len(v.vs) == 0 { // 1 is represented by {0} (data.md §3.6)
+			return e.one(ir.Stmt{Op: ir.OConst, Lit: core.Int(0)}).v
+		}
+		e.refuse("a tuple of %d is several values where one is wanted", len(v.vs))
+	case tab:
+		if len(v.cols) == 1 {
+			return e.lift(v.cols[0], r)
+		}
+		e.refuse("a table of products is several tables where one is wanted")
+	case mapv:
+		return e.lift(v.v, r)
+	case mapLit:
+		var as []ir.V
+		for _, row := range v.rows {
+			as = append(as, e.lift(row[0], r), e.lift(row[1], r))
+		}
+		return e.one(ir.Stmt{Op: ir.OMap, Args: as}).v
+	case graph:
+		return e.lift(e.table(v), r)
+	case rule:
+		return e.lift(e.table(v), r)
+	case seg:
+		return e.lift(e.table(v), r)
+	case frozen:
+		return e.one(ir.Stmt{Op: ir.OFreeze, Args: []ir.V{e.lift(v.c, r)}}).v
+	case column:
+		return e.lift(e.table(v.t).cols[v.i], r)
+	case word:
+		return e.lift(v.x, r)
+	case clo, glob:
+		e.refuse("a function is a value of staging, and here the program would hold one (closures-direction.md)")
+	case place:
+		e.refuse("a place leaves its scope (ADR 0205, P1)")
+	case set:
+		e.refuse("%s is a set, a static value, and has no value at run time", core.ShowSet(v.ty))
+	}
+	e.refuse("%s where one value is wanted", kind(v))
+	return 0
+}
+
+// ---- tables
+
+// element is the shape of a table's elements.
+func (e *ev) element(t Val) Val {
+	switch t := t.(type) {
+	case tab:
+		return t.shape
+	case graph:
+		if len(t.vs) == 0 {
+			return dyn{-1}
+		}
+		return e.joinShape(t.vs)
+	case rule:
+		var out Val = dyn{-1}
+		e.scratch(func() { out = shapeOf(e.apply(t.f, []Val{dyn{e.b.Fresh()}})) })
+		return out
+	}
+	return dyn{-1}
+}
+
+// joinShape is the shape the elements of a literal have together: an absent slot is its neighbour's.
+func (e *ev) joinShape(vs []Val) Val {
+	var out Val = dyn{-1}
+	e.scratch(func() {
+		var cols [][]Val
+		var res []ir.V
+		w := append([]Val(nil), vs...)
+		if len(w) == 1 {
+			w = append(w, w[0])
+		}
+		out = shapeOf(e.join(w, 0, &cols, &res))
+	})
+	return out
+}
+
+// scratch evaluates f and forgets its code.
+func (e *ev) scratch(f func()) {
+	sn := e.nloc
+	e.within(&region{Region: &ir.Region{}}, f)
+	e.nloc = sn
+}
+
+// table is a static table as one the program has.
+func (e *ev) table(t Val) tab {
+	switch t := t.(type) {
+	case tab:
+		return t
+	case dyn:
+		return tab{shape: dyn{-1}, cols: []Val{t}}
+	case graph:
+		shape := e.element(t)
+		n := len(atoms(shape))
+		cols := make([]Val, n)
+		for c := range cols {
+			as := make([]ir.V, len(t.vs))
+			for i, x := range t.vs {
+				as[i] = e.atom(like(shape, x)[c])
+			}
+			cols[c] = e.one(ir.Stmt{Op: ir.OArray, Args: as})
+		}
+		return tab{shape: shape, cols: cols}
+	case rule:
+		return e.tabulate(t)
+	case seg:
+		return e.tabulate(e.segRule(t))
+	}
+	e.refuse("%s where a table is wanted", kind(t))
+	return tab{}
+}
+
+// tabulate is a rule's extension, allocated: a column for each atom of its elements.
+func (e *ev) tabulate(t rule) tab {
+	n := e.atom(t.n)
+	shape := e.element(t)
+	k := len(atoms(shape))
+	if k == 1 {
+		body := &region{Region: &ir.Region{Params: e.b.FreshN(1), T: ir.TYield}}
+		var arg ir.V
+		e.within(body, func() {
+			v := e.apply(t.f, []Val{dyn{body.Params[0]}})
+			if !e.cur.closed {
+				arg = e.atom(atoms(v)[0])
+			}
+		})
+		body.Args = []ir.V{arg}
+		if body.closed {
+			body.T, body.Args = ir.TUnreachable, nil
+		}
+		return tab{shape: shape, cols: []Val{e.one(ir.Stmt{Op: ir.OTabulate, Args: []ir.V{n}, Sub: []*ir.Region{body.Region}})}}
+	}
+	b := e.fresh(dyn{n}, shape)
+	return e.freeze(e.fill(b, dyn{n}, t.f))
+}
+
+// fresh is a new buffer of n elements of the shape.
+func (e *ev) fresh(n Val, shape Val) tab {
+	cols := make([]Val, len(atoms(shape)))
+	nv := e.atom(n)
+	for i := range cols {
+		cols[i] = e.one(ir.Stmt{Op: ir.ONew, Args: []ir.V{nv}})
+	}
+	return tab{shape: shape, cols: cols, live: true}
+}
+
+// fill stores the rule f at every index of b.
+func (e *ev) fill(b tab, n Val, f Val) tab {
+	body := &region{Region: &ir.Region{Params: e.b.FreshN(1 + len(b.cols))}}
+	i := dyn{body.Params[0]}
+	cols := make([]Val, len(b.cols))
+	for k := range cols {
+		cols[k] = dyn{body.Params[1+k]}
+	}
+	e.within(body, func() {
+		c := e.prim(">=", []Val{i, n}).(dyn)
+		th, el := &region{Region: &ir.Region{T: ir.TBreak}}, &region{Region: &ir.Region{T: ir.TContinue}}
+		body.T, body.Cond, body.Then, body.Else = ir.TBranch, e.atom(c), th.Region, el.Region
+		e.within(th, func() { e.assume(c.v, true); th.Args = e.atoms(cols) })
+		e.within(el, func() {
+			e.assume(c.v, false)
+			v := e.apply(f, []Val{i})
+			next := e.put(tab{shape: b.shape, cols: cols, live: true}, i, v)
+			el.Args = append([]ir.V{e.atom(e.prim("+", []Val{i, integer(1)}))}, e.atoms(next.cols)...)
+			if el.closed {
+				el.T, el.Args = ir.TUnreachable, nil
+			}
+		})
+	})
+	args := append([]ir.V{e.atom(integer(0))}, e.atoms(b.cols)...)
+	res := e.b.FreshN(len(b.cols))
+	e.emit(ir.Stmt{Op: ir.OLoop, Args: args, Res: res, Sub: []*ir.Region{body.Region}})
+	out := tab{shape: b.shape, live: true}
+	for _, r := range res {
+		out.cols = append(out.cols, dyn{r})
+	}
+	return out
+}
+
+// freeze is a buffer's table, read and no more written.
+func (e *ev) freeze(b tab) tab {
+	if !b.live {
+		return b
+	}
+	out := tab{shape: b.shape}
+	for _, c := range b.cols {
+		v := e.atom(c)
+		out.fresh = append(out.fresh, v)
+		out.cols = append(out.cols, e.one(ir.Stmt{Op: ir.OFreeze, Args: []ir.V{v}}))
+	}
+	return out
+}
+
+// put is b with x at i.
+func (e *ev) put(b tab, i, x Val) tab {
+	xs := like(b.shape, x)
+	if len(xs) != len(b.cols) {
+		e.refuse("a table of elements of one shape is given %s", kind(x))
+	}
+	for _, v := range xs {
+		if n := len(atoms(v)); n != 1 {
+			panic(reshape{shape: shapeOf(x)})
+		}
+	}
+	iv := e.atom(i)
+	out := tab{shape: b.shape, live: true}
+	for k, c := range b.cols {
+		cv, xv := e.atom(c), e.atom(xs[k])
+		out.cols = append(out.cols, e.one(ir.Stmt{Op: ir.OSet, Args: []ir.V{cv, iv, xv}}))
+	}
+	return out
+}
+
+// at is a table's element.
+func (e *ev) at(t tab, i Val) Val {
+	iv := e.atom(i)
+	var vs []Val
+	for _, c := range t.cols {
+		vs = append(vs, e.one(ir.Stmt{Op: ir.OIndex, Args: []ir.V{e.atom(c), iv}}))
+	}
+	return with(t.shape, vs)
+}
+
+func (e *ev) length(t Val) Val {
+	switch t := t.(type) {
+	case rule:
+		return t.n
+	case graph:
+		return integer(int64(len(t.vs)))
+	case seg:
+		return e.prim("-", []Val{t.hi, t.lo})
+	case mapLit:
+		return integer(int64(len(t.rows)))
+	case tab:
+		return e.lenAtom(t.cols[0])
+	case mapv:
+		return e.lenAtom(t.v)
+	case tup, rec, clo, glob, set, place:
+		e.refuse("len of %s", kind(t))
+	}
+	return e.lenAtom(t)
+}
+
+func (e *ev) lenAtom(v Val) Val {
+	t := e.atom(v)
+	d := e.one(ir.Stmt{Op: ir.OLen, Args: []ir.V{t}})
+	e.lenOf[d.v] = t
+	return d
+}
+
+// segRule is a segment as the rule it is.
+func (e *ev) segRule(s seg) rule {
+	return rule{e.length(s), shifted{s.b, s.lo}}
+}
+
+// shifted is k ↦ b(lo + k).
+type shifted struct{ b, lo Val }
+
+// ---- places
+
+// read is what a place holds.
+func (e *ev) read(v Val) Val {
+	p, ok := v.(place)
+	if !ok {
+		return v
+	}
+	w, ok := e.store[p.l]
+	if !ok {
+		e.refuse("a place is read out of its scope (ADR 0205, P1)")
+	}
+	for _, l := range p.path {
+		w = e.get(w, l)
+	}
+	return w
+}
+
+func (e *ev) write(v Val, x Val) {
+	p, ok := v.(place)
+	if !ok {
+		e.refuse("a write into %s, which is no `var`", kind(v))
+	}
+	if _, ok := e.store[p.l]; !ok {
+		e.refuse("a place is written out of its scope (ADR 0205, P1)")
+	}
+	var at func(v Val, path []string) Val
+	at = func(v Val, path []string) Val {
+		if len(path) == 0 {
+			return x
+		}
+		return e.override(v, path[0], at(e.get(v, path[0]), path[1:]))
+	}
+	e.store[p.l] = at(e.store[p.l], p.path)
+}
+
+func (e *ev) get(v Val, l string) Val {
+	switch r := v.(type) {
+	case rec:
+		for i, n := range r.labels {
+			if n == l {
+				return r.vs[i]
+			}
+		}
+		e.refuse("a record of %v has no %s", r.labels, l)
+	case absent:
+		return r
+	}
+	e.refuse(".%s of %s", l, kind(v))
+	return nil
+}
+
+func (e *ev) override(v Val, l string, x Val) Val {
+	r, ok := v.(rec)
+	if !ok {
+		e.refuse("%s is no record, to be overridden at %s", kind(v), l)
+	}
+	vs := append([]Val(nil), r.vs...)
+	for i, n := range r.labels {
+		if n == l {
+			vs[i] = x
+			return rec{r.labels, vs}
+		}
+	}
+	e.refuse("a record of %v has no %s", r.labels, l)
+	return nil
+}
+
+// lent is a tree as the place it names: a state binder, a component of one; any other tree is its value.
+func (e *ev) lent(t Exp, en *env) Val {
+	switch t := t.(type) {
+	case Var:
+		return en.at(t.D, t.I)
+	case Get:
+		if p, ok := e.lent(t.X, en).(place); ok {
+			return place{p.l, append(append([]string(nil), p.path...), t.L)}
+		}
+	case Out:
+		return out{t.Set}
+	case Segment:
+		return seg{e.lent(t.B, en), e.eval(t.Lo, en), e.eval(t.Hi, en)}
+	}
+	return e.eval(t, en)
+}
+
+// ---- evaluation
+
+func (e *ev) evals(ts []Exp, en *env) []Val {
+	vs := make([]Val, len(ts))
+	for i, t := range ts {
+		vs[i] = e.eval(t, en)
+	}
+	return vs
+}
+
+// eval is ⟦t⟧ (spec/eval.md §3).
+func (e *ev) eval(t Exp, en *env) Val {
+	switch t := t.(type) {
+	case Lit:
+		return lit{t.T}
+	case Var:
+		return e.read(en.at(t.D, t.I))
+	case Glob:
+		return e.global(t.Name)
+	case Lam:
+		return clo{t, en}
+	case Tuple:
+		return tup{e.evals(t.Xs, &env{[]Val{nil}, en})}
+	case If:
+		return e.branch(e.eval(t.C, en), func() Val { return e.eval(t.A, en) }, func() Val { return e.eval(t.B, en) })
+	case Loop:
+		return e.loop(t, en)
+	case Again:
+		e.refuse("`again` is a jump, and stands only in a tail")
+	case Rec:
+		return rec{t.Labels, e.evals(t.Xs, en)}
+	case Get:
+		return e.get(e.eval(t.X, en), t.L)
+	case With:
+		x := e.eval(t.X, en)
+		return e.override(x, t.L, e.eval(t.V, en))
+	case Cell:
+		return e.scoped(func() Val { return e.eval(t.Body, e.cell(t, en)) })
+	case Borrow:
+		var vs []Val
+		for _, x := range t.Xs {
+			vs = append(vs, e.lent(x, en))
+		}
+		return e.eval(t.Body, &env{vs, en})
+	case Build:
+		return e.building(t, func() Val { return e.eval(t.Body, &env{[]Val{e.newBuffer(t, en)}, en}) })
+	case Adopt:
+		return e.eval(t.Body, &env{[]Val{e.adopt(e.eval(t.X, en))}, en})
+	case Assign:
+		p := e.lent(t.P, en)
+		e.write(p, e.eval(t.X, en))
+		return unit()
+	case Ignore:
+		e.eval(t.X, en)
+		return unit()
+	case Require:
+		return e.eval(t.X, en)
+	case Where:
+		return e.eval(t.Body, en)
+	case Claim:
+		return e.eval(t.X, en)
+	case The:
+		return e.the(t, en)
+	case Round:
+		return e.round(t, en)
+	case Segment:
+		return seg{e.eval(t.B, en), e.eval(t.Lo, en), e.eval(t.Hi, en)}
+	case MapLit:
+		var rows [][2]Val
+		for _, r := range t.Rows {
+			k := e.eval(r[0], en)
+			rows = append(rows, [2]Val{k, e.eval(r[1], en)})
+		}
+		return mapLit{rows}
+	case Spread:
+		return word{e.eval(t.X, en)}
+	case Out:
+		return out{t.Set}
+	case Owned:
+		return e.eval(t.X, en)
+	case App:
+		f, as := e.call(t, en)
+		return e.apply(f, as)
+	}
+	e.refuse("a tree the evaluator does not know: %T", t)
+	return nil
+}
+
+// cell is the environment a state binder's scope runs in.
+func (e *ev) cell(t Cell, en *env) *env {
+	v := e.eval(t.Init, en)
+	e.nloc++
+	e.store[e.nloc] = v
+	return &env{[]Val{place{l: e.nloc}}, en}
+}
+
+// scoped evaluates a scope: at its end its places are gone, and a buffer in its value is the table it holds.
+func (e *ev) scoped(f func() Val) Val {
+	first := e.nloc + 1
+	v := f()
+	if e.cur.closed {
+		return absent{}
+	}
+	v = e.leave(v, first)
+	for id := first; id <= e.nloc; id++ {
+		delete(e.store, id)
+	}
+	return v
+}
+
+// leave is a value as it leaves a scope: a live buffer in it frozen.
+func (e *ev) leave(v Val, first int) Val {
+	switch v := v.(type) {
+	case tab:
+		return e.freeze(v)
+	case mapv:
+		if v.live {
+			return mapv{v.shape, e.one(ir.Stmt{Op: ir.OFreeze, Args: []ir.V{e.atom(v.v)}}), false}
+		}
+		return v
+	case tup:
+		vs := make([]Val, len(v.vs))
+		for i, x := range v.vs {
+			vs[i] = e.leave(x, first)
+		}
+		return tup{vs}
+	case rec:
+		vs := make([]Val, len(v.vs))
+		for i, x := range v.vs {
+			vs[i] = e.leave(x, first)
+		}
+		return rec{v.labels, vs}
+	case place:
+		if v.l >= first {
+			e.refuse("a place leaves its scope (ADR 0205, P1)")
+		}
+	}
+	return v
+}
+
+// newBuffer is a fresh buffer or map.
+func (e *ev) newBuffer(t Build, en *env) Val {
+	n := e.eval(t.N, en)
+	shape, ok := e.shape[t.id]
+	if !ok {
+		shape = dyn{-1}
+	}
+	if t.Map {
+		return mapv{shape, e.one(ir.Stmt{Op: ir.ONewMap, Args: []ir.V{e.atom(n)}}), true}
+	}
+	return e.fresh(n, shape)
+}
+
+// building evaluates a buffer's scope, again if a store says its elements have another shape.
+func (e *ev) building(t Build, f func() Val) (v Val) {
+	for {
+		again := false
+		func() {
+			cur, st, ren, outer, depth, s := e.cur, copyStore(e.store), e.ren, len(e.outer), e.depth, e.snap()
+			defer func() {
+				if x := recover(); x != nil {
+					r, ok := x.(reshape)
+					if old, known := e.shape[t.id]; !ok || known && len(atoms(old)) == len(atoms(r.shape)) {
+						panic(x)
+					}
+					e.cur, e.store, e.ren, e.outer, e.depth = cur, st, ren, e.outer[:outer], depth
+					e.undo(s)
+					e.shape[t.id] = r.shape
+					again = true
+				}
+			}()
+			v = f()
+		}()
+		if !again {
+			return v
+		}
+	}
+}
+
+// adopt is a buffer that begins with a table's contents: the table's own storage where nothing else holds it, else a copy.
+func (e *ev) adopt(v Val) Val {
+	switch t := v.(type) {
+	case tab:
+		k := len(t.fresh)
+		n := len(e.cur.Stmts)
+		if k > 0 && k == len(t.cols) && n >= k {
+			own := true
+			for i, c := range t.cols {
+				s := e.cur.Stmts[n-k+i]
+				d, ok := c.(dyn)
+				own = own && ok && s.Op == ir.OFreeze && s.Res[0] == d.v
+			}
+			if own {
+				e.cur.Stmts = e.cur.Stmts[:n-k]
+				out := tab{shape: t.shape, live: true}
+				for _, x := range t.fresh {
+					out.cols = append(out.cols, dyn{x})
+				}
+				return out
+			}
+		}
+		if t.live {
+			return t
+		}
+	case mapv, mapLit:
+		e.refuse("a map is copied into a buffer: not built")
+	}
+	n := e.length(v)
+	return e.fill(e.fresh(n, e.element(e.tableLike(v))), n, v)
+}
+
+func (e *ev) tableLike(v Val) Val {
+	switch v := v.(type) {
+	case dyn:
+		return tab{shape: dyn{-1}, cols: []Val{v}}
+	case seg:
+		return e.tableLike(v.b)
+	}
+	return v
+}
+
+// the is a claim a program or the compiler makes of a value.
+func (e *ev) the(t The, en *env) Val {
+	v := e.eval(t.X, en)
+	return v
+}
+
+func (e *ev) round(t Round, en *env) Val {
+	s := ir.Stmt{Op: ir.ORound, Type: t.Set, Name: t.Mode, Scoped: t.Scoped}
+	if q, ok := t.X.(App); ok {
+		if g, ok := q.F.(Glob); ok && g.Name == core.QuoName && len(q.Args) == 2 {
+			vs := e.evals(q.Args, en)
+			s.Args = e.atoms(vs)
+			return e.one(s)
+		}
+	}
+	s.Args = []ir.V{e.atom(e.eval(t.X, en))}
+	return e.one(s)
+}
+
+// global is what a name is: a definition's value, a primitive, a set.
+func (e *ev) global(n string) Val {
+	if n == core.AnyName {
+		return absent{}
+	}
+	if p, ok := e.tg.Prims[n]; ok {
+		if len(p.Args) == 0 && len(p.Static) == 0 && (p.Form != "" || p.CSym != "") && p.Kind != "stmt" {
+			return e.reflect(p, e.b.Call(e.cur.Region, n, p, nil))
+		}
+		return glob{n}
+	}
+	switch n {
+	case core.QuoName, "inf", "sup", "..", "array", "map", "table", "len", "alloc", "abandon":
+		return glob{n}
+	}
+	if d := e.p.Defs[n]; d != nil {
+		e.depth++
+		if e.depth > 5000 {
+			e.refuse("%s does not end", core.ShowName(n))
+		}
+		v := e.eval(e.rd.exp(d), nil)
+		e.depth--
+		return v
+	}
+	if _, ok := e.tg.Types[n]; ok {
+		return set{n}
+	}
+	e.refuse("%s is not bound: it is not a parameter, not a definition, and not a primitive on this target", core.ShowName(n))
+	return nil
+}
+
+// call is an application's function and its arguments, in that order: at a parameter that is a place, the place.
+func (e *ev) call(t App, en *env) (Val, []Val) {
+	g, named := t.F.(Glob)
+	var f Val
+	if named {
+		f = e.callee(g.Name)
+	} else {
+		f = e.eval(t.F, en)
+	}
+	modes := e.modes(g.Name, f)
+	as := make([]Val, len(t.Args))
+	for i, a := range t.Args {
+		if modes != nil && modes(i) {
+			as[i] = e.lent(a, en)
+		} else {
+			as[i] = e.eval(a, en)
+		}
+	}
+	if named {
+		if k, ok := e.p.Variadic[g.Name]; ok && len(as) >= k {
+			as = e.gather(as, k)
+		}
+		if d, ok := e.p.Borrows[g.Name]; ok {
+			if _, own := f.(clo); !own || !e.borrowing(f) {
+				return threaded{f, d, g.Name}, as
+			}
+		}
+		if d, ok := e.p.Cells[g.Name]; ok {
+			return celled{f, d, g.Name}, as
+		}
+	}
+	return f, as
+}
+
+// callee is what a called name is, a primitive left to its call.
+func (e *ev) callee(n string) Val {
+	if _, ok := e.tg.Prims[n]; ok {
+		return glob{n}
+	}
+	return e.global(n)
+}
+
+// borrowing says whether a definition's body is a scope of the places it is lent.
+func (e *ev) borrowing(f Val) bool {
+	c, ok := f.(clo)
+	if !ok {
+		return false
+	}
+	_, ok = c.lam.Body.(Borrow)
+	return ok
+}
+
+// modes says which parameters of a call take a place.
+func (e *ev) modes(name string, f Val) func(int) bool {
+	var lent map[int]bool
+	if c, ok := f.(clo); ok {
+		if b, ok := c.lam.Body.(Borrow); ok {
+			lent = map[int]bool{}
+			for _, x := range b.Xs {
+				if v, ok := x.(Var); ok && v.D == 0 {
+					lent[v.I] = true
+				}
+			}
+		}
+	}
+	if name != "" {
+		if d, ok := e.p.Borrows[name]; ok {
+			b := d
+			prev := lent
+			return func(i int) bool { return prev[i] || b.At(i) || e.cellAt(name, i) }
+		}
+		if sig := e.p.Sigs[name]; sig != nil {
+			for i, p := range sig.Params {
+				if len(p.Type) > 5 && p.Type[:5] == "cell " {
+					if lent == nil {
+						lent = map[int]bool{}
+					}
+					lent[i] = true
+				}
+			}
+		}
+		if _, ok := e.p.Cells[name]; ok {
+			prev := lent
+			return func(i int) bool { return prev[i] || e.cellAt(name, i) }
+		}
+	}
+	if lent == nil {
+		return nil
+	}
+	return func(i int) bool { return lent[i] }
+}
+
+func (e *ev) cellAt(name string, i int) bool {
+	d, ok := e.p.Cells[name]
+	return ok && d.At(i)
+}
+
+// gather is a variadic call's trailing arguments as the list they spell (spec/variadic.md).
+func (e *ev) gather(as []Val, k int) []Val {
+	out := append([]Val(nil), as[:k]...)
+	if len(as) == k+1 {
+		if w, ok := as[k].(word); ok {
+			return append(out, w.x)
+		}
+	}
+	return append(out, graph{append([]Val(nil), as[k:]...)})
+}
+
+// apply is a function's value at arguments.
+func (e *ev) apply(f Val, as []Val) Val {
+	if e.steps++; e.steps > 20_000_000 {
+		e.refuse("staging does not end: the step limit")
+	}
+	switch f := f.(type) {
+	case clo:
+		if len(f.lam.Params) != len(as) {
+			e.refuse("a function of %d argument(s) is given %d", len(f.lam.Params), len(as))
+		}
+		e.depth++
+		if e.depth > 5000 {
+			e.refuse("staging does not end: the depth limit")
+		}
+		v := e.eval(f.lam.Body, &env{as, f.env})
+		e.depth--
+		return v
+	case glob:
+		return e.prim(f.name, as)
+	case threaded:
+		return e.lendCall(f, as)
+	case celled:
+		return e.cellCall(f, as)
+	case tup:
+		if len(as) == 1 {
+			if l, ok := as[0].(lit); ok && l.t.Kind == core.KInt { // a component by its place
+				if l.t.Int < 0 || l.t.Int >= int64(len(f.vs)) {
+					e.refuse("a tuple of %d has no component %d", len(f.vs), l.t.Int)
+				}
+				return f.vs[l.t.Int]
+			}
+			return e.apply(as[0], f.vs)
+		}
+	case absent:
+		return absent{}
+	case rule, graph, tab, seg, shifted, mapv, mapLit, dyn:
+		if len(as) == 1 {
+			return e.index(f, as[0])
+		}
+	case lit:
+		// a rule that is a constant, k ↦ c
+		if len(as) == 1 {
+			return f
+		}
+	}
+	e.refuse("%s is applied to %d argument(s)", kind(f), len(as))
+	return nil
+}
+
+// index is a table's or a map's value at i.
+func (e *ev) index(t, i Val) Val {
+	switch i.(type) {
+	case clo, glob:
+		e.refuse("%s is applied to a function", kind(t))
+	}
+	switch t := t.(type) {
+	case rule:
+		return e.apply(t.f, []Val{i})
+	case shifted:
+		return e.index(t.b, e.prim("+", []Val{t.lo, i}))
+	case seg:
+		return e.index(e.read(t.b), e.prim("+", []Val{t.lo, i}))
+	case graph:
+		if l, ok := i.(lit); ok && l.t.Kind == core.KInt && l.t.Int >= 0 && l.t.Int < int64(len(t.vs)) {
+			return t.vs[l.t.Int]
+		}
+		if e.nested(t) {
+			// a table of tables, the n-way choice on its index (tables.md)
+			k := i
+			var pick func(j int) Val
+			pick = func(j int) Val {
+				if j == len(t.vs)-1 {
+					return t.vs[j]
+				}
+				return e.branch(e.prim("=", []Val{k, integer(int64(j))}), func() Val { return t.vs[j] }, func() Val { return pick(j + 1) })
+			}
+			return pick(0)
+		}
+		return e.at(e.table(t), i)
+	case tab:
+		return e.at(t, i)
+	case dyn:
+		return e.one(ir.Stmt{Op: ir.OIndex, Args: []ir.V{e.atom(t), e.atom(i)}})
+	case mapv:
+		n := len(atoms(t.shape))
+		res := e.b.FreshN(1 + n)
+		e.emit(ir.Stmt{Op: ir.ORead, Args: []ir.V{e.atom(t.v), e.atom(i)}, Res: res})
+		vs := make([]Val, n)
+		for k := range vs {
+			vs[k] = dyn{res[1+k]}
+		}
+		return tup{[]Val{dyn{res[0]}, with(t.shape, vs)}}
+	case mapLit:
+		if k, ok := i.(lit); ok {
+			known := true
+			for _, r := range t.rows {
+				rk, ok := r[0].(lit)
+				if !ok {
+					known = false
+					break
+				}
+				if rk.t.Equal(k.t) {
+					return e.apply(e.global("some"), []Val{r[1]})
+				}
+			}
+			if known {
+				return e.global("none")
+			}
+		}
+		return e.index(mapv{dyn{-1}, e.lit1(t), false}, i)
+	}
+	e.refuse("%s is indexed", kind(t))
+	return nil
+}
+
+func (e *ev) lit1(m mapLit) Val { return dyn{e.atom(m)} }
+
+// nested says whether a literal's elements are tables.
+func (e *ev) nested(g graph) bool {
+	for _, v := range g.vs {
+		switch v.(type) {
+		case graph, rule:
+			return true
+		}
+	}
+	return false
+}
+
+// numeral is an integer past the word as the reader writes one, Horner's over 10¹⁵ (ADR 0156).
+func (e *ev) numeral(n *big.Int) ir.V {
+	var w func(t *core.Term) ir.V
+	w = func(t *core.Term) ir.V {
+		if t.Kind != core.KApp {
+			return e.one(ir.Stmt{Op: ir.OConst, Lit: t}).v
+		}
+		a, b := w(t.Kids[1]), w(t.Kids[2])
+		o, m, v, ok := e.b.Integer(t.Kids[0].Name, 2)
+		if !ok {
+			e.refuse("an integer past the word has no form on this target")
+		}
+		return e.one(ir.Stmt{Op: o, Mode: m, Args: []ir.V{a, b}, Via: v}).v
+	}
+	return w(core.Numeral(n, e.tg.Word))
+}
+
+func intOf(v Val) (*big.Int, bool) {
+	if n, ok := v.(num); ok {
+		return n.n, true
+	}
+	l, ok := v.(lit)
+	if !ok {
+		return nil, false
+	}
+	switch l.t.Kind {
+	case core.KInt:
+		return big.NewInt(l.t.Int), true
+	}
+	return nil, false
+}

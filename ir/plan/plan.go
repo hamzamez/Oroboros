@@ -440,7 +440,7 @@ func (p *Plan) liveIn(s *ir.Stmt, uses []int) bool {
 		if !p.PureRegion(s.Sub[0]) || !p.PureRegion(s.Sub[1]) {
 			return true
 		}
-	case ir.OLoop, ir.OBuild, ir.OBuildMap, ir.OTabulate, ir.OSet, ir.OInsert, ir.OCellSet:
+	case ir.OLoop, ir.OBuild, ir.OBuildMap, ir.OTabulate, ir.OSet, ir.OInsert, ir.OCellSet, ir.ONew, ir.ONewMap:
 		return true
 	case ir.OCall:
 		if p.CallEffect(s) {
@@ -464,7 +464,7 @@ func (p *Plan) PureRegion(r *ir.Region) bool {
 	for i := range r.Stmts {
 		s := &r.Stmts[i]
 		switch s.Op {
-		case ir.OLoop, ir.OBuild, ir.OBuildMap, ir.OTabulate, ir.OSet, ir.OInsert, ir.OCellSet:
+		case ir.OLoop, ir.OBuild, ir.OBuildMap, ir.OTabulate, ir.OSet, ir.OInsert, ir.OCellSet, ir.ONew, ir.ONewMap:
 			return false
 		case ir.OCall:
 			if p.CallEffect(s) {
@@ -1060,7 +1060,7 @@ func (p *Plan) Inlinable() map[ir.V]bool {
 		}
 		effect := func(s *ir.Stmt) bool {
 			switch s.Op {
-			case ir.OSet, ir.OInsert, ir.OLoop, ir.OBuild, ir.OBuildMap, ir.OTabulate, ir.OCellSet:
+			case ir.OSet, ir.OInsert, ir.OLoop, ir.OBuild, ir.OBuildMap, ir.OTabulate, ir.OCellSet, ir.ONew, ir.ONewMap:
 				return true
 			case ir.OCall:
 				return p.CallEffect(s)

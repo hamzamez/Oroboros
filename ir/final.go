@@ -315,6 +315,8 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 						}
 					}
 				}
+			case OFreeze:
+				union(s.Res[0], s.Args[0])
 			case OIf:
 				edge(s.Sub[0], TYield, s.Res)
 				edge(s.Sub[1], TYield, s.Res)
@@ -328,6 +330,8 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 				b := s.Sub[0].Params[0]
 				sources[b] = rangeSource(tg, f.Types[b])
 				edge(s.Sub[0], TYield, s.Res)
+			case ONew:
+				sources[s.Res[0]] = rangeSource(tg, f.Types[s.Res[0]])
 			case OTabulate:
 				sources[s.Res[0]] = tclass{unknown: true, sawAny: true}
 			case OKeys:
@@ -450,6 +454,8 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 			switch s.Op {
 			case OBuild:
 				place(s.Sub[0].Params[0], exactIV(0)) // zero-filled (tables.md §14.3)
+			case ONew:
+				place(s.Res[0], exactIV(0)) // zero-filled
 			case OSet:
 				place(s.Args[0], fs[s.Args[2]].v)
 			case OArray:

@@ -91,6 +91,23 @@ each kind of function pays for "is this argument allowed?" in its own way:
 | a table | positions 0 to len − 1 | you prove `0 <= i < len`, while compiling |
 | a map | the keys stored | you cannot know: the answer is `'some` or `'none`, at run time |
 
+That third row is where other languages each made a choice, and it is instructive how different
+the choices are:
+
+| | a lookup of a key that is not there |
+|---|---|
+| Python | stops the program with `KeyError`, unless you wrote `m.get(k)`, which gives `None` |
+| Java | gives `null`, which is also what it gives for a key stored *with* `null` |
+| Go | gives the zero value, so a missing count and a stored count of 0 look the same unless you ask for the second result, `v, ok := m[k]` |
+| JavaScript, an object used as a map | gives `undefined`, except for keys such as `"constructor"` and `"toString"`, which every object has without your storing them |
+| C++ | `m[k]` *inserts* the key with a default value, so looking can change the map |
+
+Each of these is a way of answering a question that has two answers with a type that has room
+for one. The bugs are the ones you would expect: a null used as if it were a value, a zero
+believed, a web form with a field named `constructor`, a map that grew because someone printed
+it. Go's two-result form and Python's `get` are the honest versions, and both are optional. Here
+the two-answer form is the only one there is.
+
 <!-- file docs/book/code/state/lookup.oro -->
 ```go
 export fn lookup(k ∈ 0..1000) (Int) {
@@ -576,7 +593,89 @@ export fn flags(b ∈ Bool) (Int) {
 gen: state-flags: a map's key is an integer or a string, and this one's is Bool: a lookup needs a dictionary whose equality is the key's on every target, built for the two alone (maps.md §2, ADR 0189)
 ```
 
-## 16.4 What is not here
+## 16.4 Two numbers that add up
+
+The best-known small problem a map solves is the first one on the list every programmer
+practises from before an interview: *given some numbers and a target, find two of them that add
+up to the target.* The obvious program tries every pair, which for a million numbers is half a
+trillion additions. The map makes it one pass. Walk the numbers once, and at each ask: *have I
+already seen the number that would complete this one?* If the target is 9 and this number is 7,
+the question is whether 2 has gone by.
+
+<!-- file docs/book/code/state/two-sum.oro -->
+```go
+use io
+
+// the positions of two elements that add up to t, or (-1, -1)
+fn two_sum(a ∈ Array(0..1000), t ∈ 0..2000) (-1..1000, -1..1000) {
+    var seen := map(16)
+    var first := -1
+    var second := -1
+    loop j = 0 {
+        j < len(a) && j < 16 && first < 0 -> {
+            case seen[t - a[j]] {
+                'some(i) -> { first := i; second := j }
+                'none -> ()
+            }
+            seen[a[j]] := j
+            again(j + 1)
+        }
+        else -> ()
+    }
+    (first, second)
+}
+
+fn show(a ∈ Array(0..1000), t ∈ 0..2000) {
+    (i, j) = two_sum(a, t)
+    io.print_line(decimal(t) ++ ": " ++ decimal(i) ++ " " ++ decimal(j))
+}
+
+export fn main() {
+    a = array { 2, 7, 11, 15 }
+    show(a, 9)
+    show(a, 26)
+    show(a, 22)
+    show(a, 5)
+}
+```
+
+<!-- run go docs/book/code/state/two-sum.oro -->
+```
+9: 0 1
+26: 2 3
+22: 1 3
+5: -1 -1
+```
+
+<!-- run windows docs/book/code/state/two-sum.oro -->
+```
+9: 0 1
+26: 2 3
+22: 1 3
+5: -1 -1
+```
+
+`seen` maps each number met so far to the position it was met at. At position `j` the program
+looks up `t - a[j]`, the number that would complete this one. `'some(i)` means it went by at
+position `i`, and the pair is found; `'none` means not yet. Either way this number is then
+stored, for whoever comes later. 2 + 7 is 9, at positions 0 and 1. 11 + 15 is 26. 7 + 15 is 22.
+Nothing here adds up to 5, and the answer for that is the pair of −1s the cells started with.
+
+Three small things, each from an earlier section.
+
+- **The key may be negative.** With a target of 5 and the number 15 the lookup is at −10. No
+  such key was ever stored, the answer is `'none`, and nothing needed guarding. A table could
+  not be asked that question at all.
+- **`j < 16` is the room.** The map was made for sixteen keys and one is stored per trip, so
+  the guard is what proves each store fits (§16.2). A real version would take the capacity
+  from the table's length.
+- **`first < 0` stops at the first pair.** A `loop` has no `break`; the condition for going on
+  says it.
+
+The quadratic program and this one give the same answers, and `examples/map/twosum.oro` in the
+repository runs both on every target and counts the agreements.
+
+## 16.5 What is not here
 
 What maps do not do today, plainly:
 
@@ -598,6 +697,8 @@ What maps do not do today, plainly:
   as a buffer is filled.
 - **`map(c)` holds at most `c` keys, and each store is proven to have room**: from a bound on
   the input, or under `len(m) < c`.
+- **Ask the map the question whose answer you want next.** Two Sum looks up the number that
+  would complete the one in hand, and one pass replaces every pair.
 - **A value read back is bounded by what was stored**, so a count kept in a map needs no guard
   where the loop that counts is the loop that bounds it.
 - **Two maps are equal when they hold the same keys with the same values.**

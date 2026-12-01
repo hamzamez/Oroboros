@@ -1,0 +1,13 @@
+use io
+use num
+
+export fn main() {
+    stored = 209715 ÷ 2097152
+    error = 0.1 - stored
+    ticks = 100 * 60 * 60 * 10
+    drift = ticks * error
+    io.print_line(num.decimal(stored, 12))
+    io.print_line(num.decimal(error, 12))
+    io.print_line(num.decimal(drift, 6))
+    io.print_line(num.decimal(drift * 1676, 0))
+}

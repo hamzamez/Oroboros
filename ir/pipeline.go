@@ -102,10 +102,54 @@ func Entry(tg *emit.Target, name, irName string, sig *core.Sig, nf *core.Term, a
 		f, leg, err := entry(tg, name, irName, sig, nf, all, checked, note, inline)
 		var cs *CallSetError
 		if err == nil || PlantNoInlineFallback || !errors.As(err, &cs) || inline[cs.instance()] {
+			if err == nil {
+				err = addressInferred(tg, name, sig, f)
+			}
 			return f, leg, err
 		}
 		inline[cs.instance()] = true
 	}
+}
+
+// PlantAddressInferred lets an unclaimed parameter be an address by its use.
+var PlantAddressInferred bool
+
+// addressInferred refuses a parameter no header claims whose use makes it an address: an
+// entry point's set is the host's interface, and a program has none of that one (ADR 0084,
+// core/address.go). A target's own term declares it. A parameter nothing types (`any`) may
+// be one where a call is given it, so what no set was found for is no address either.
+func addressInferred(tg *emit.Target, name string, sig *core.Sig, f *Func) error {
+	if f == nil || PlantAddressInferred {
+		return nil
+	}
+	used := func(what string) error {
+		return fmt.Errorf("%s: %s is used as an address (ptr), and a program has none (ADR 0084): a caller would "+
+			"give one, and nothing states what it is the address of", name, what)
+	}
+	for i, x := range f.Params {
+		if f.Types[x] != "ptr" || sig != nil && i < len(sig.Params) && sig.Params[i].Type != "" && sig.Params[i].Type != "any" {
+			continue
+		}
+		if sig != nil && i < len(sig.Params) {
+			return used("its parameter " + core.ShowName(sig.Params[i].Name))
+		}
+		return used(fmt.Sprintf("its parameter %d", i+1))
+	}
+	var bad error
+	f.Walk(func(r *Region) {
+		for _, s := range r.Stmts {
+			p, ok := tg.Prims[s.Name]
+			if s.Op != OCall || !ok {
+				continue
+			}
+			for i, a := range s.Args {
+				if i < len(p.Args) && p.Args[i] == "ptr" && f.Types[a] == "any" && bad == nil {
+					bad = used("what it gives " + core.ShowName(s.Name) + ", a value of no set,")
+				}
+			}
+		}
+	})
+	return bad
 }
 
 func entry(tg *emit.Target, name, irName string, sig *core.Sig, nf *core.Term, all []*core.Sig,

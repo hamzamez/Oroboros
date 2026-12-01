@@ -1,11 +1,10 @@
 use windows/winuser
 use windows/commctrl
-use llvm as x
 use win/print
 
 export fn main() {
     ignore(commctrl.InitCommonControlsEx(record { dwICC : 1 }))
-    case winuser.CreateWindowExA(0, "SysHeader32", "", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, x.null()) {
+    case winuser.CreateWindowExA(0, "SysHeader32", "", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, 'none) {
         'some(w) -> {
             var hdl := record {
                 prc : record { left : 0, top : 0, right : 200, bottom : 100 },

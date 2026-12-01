@@ -155,6 +155,9 @@ type Form struct {
 	Term  *Term
 	Sig   *Sig
 	Sum   *Sum
+	// Fragment says a target's definition is a library fragment's (`provides T M`), no declaration of the
+	// target's own layers: what the target trusts in its terms it does not trust there (address.go).
+	Fragment bool
 }
 
 // Sum is a closed, finite, NON-RECURSIVE sum type — Σ over a finite index set,

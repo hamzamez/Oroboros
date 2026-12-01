@@ -137,7 +137,7 @@ func TestWin32DeclarationsAreTheirPrototypes(t *testing.T) {
 	}
 	checked := 0
 	for _, n := range names {
-		g, inSDK := tg.Prims[sdkName(n)]
+		g, inSDK := sdkPrim(tg, n)
 		why, exempt := win32Exempt[n]
 		switch {
 		case exempt && inSDK:
@@ -177,6 +177,10 @@ func TestWin32DeclarationsAreTheirPrototypes(t *testing.T) {
 		if len(checkOptional(tg, names, bad("windows/fileapi.CreateFileA", func(q *emit.Prim) { q.OptArgs = nil }), opt)) == 0 {
 			t.Error("planted: an _In_opt_ handle declared bare was not caught")
 		}
+		// and a pointer the SDK lets be NULL, its security attributes, an address: no program could call it
+		if len(checkOptional(tg, names, bad("windows/fileapi.CreateFileA", func(q *emit.Prim) { q.OptArgs = q.OptArgs[1:] }), opt)) == 0 {
+			t.Error("planted: an _In_opt_ pointer declared bare was not caught")
+		}
 		if len(checkOptional(tg, names, bad("windows/handleapi.CloseHandle", func(q *emit.Prim) { q.OptArgs = []int{0} }), opt)) == 0 {
 			t.Error("planted: an _In_ handle declared Option was not caught")
 		}
@@ -193,14 +197,14 @@ func TestWin32DeclarationsAreTheirPrototypes(t *testing.T) {
 
 	for what, plant := range win32Mistakes {
 		n, p := plant(tg)
-		if err := agreeC(tg, n, p, tg.Prims[sdkName(n)]); err == nil {
+		if err := agreeC(tg, n, p, sdkOf(tg, n)); err == nil {
 			t.Errorf("planted: %s (%s) was not caught", what, n)
 		}
 	}
 	// A NAME THE SDK LACKS, the coverage half: planted in a hand module, the
 	// loop above must have refused it.
 	tg.SetPrim("windows/fileapi.Bogus", tg.Prims[emit.RawName("windows/fileapi.CreateFileA")])
-	if _, ok := tg.Prims[sdkName("windows/fileapi.Bogus")]; ok || !lacksPrototype(tg, "windows/fileapi.Bogus") {
+	if _, ok := sdkPrim(tg, "windows/fileapi.Bogus"); ok || !lacksPrototype(tg, "windows/fileapi.Bogus") {
 		t.Error("planted: a name the SDK lacks was not caught")
 	}
 	tg.DeletePrim("windows/fileapi.Bogus")
@@ -209,7 +213,7 @@ func TestWin32DeclarationsAreTheirPrototypes(t *testing.T) {
 // lacksPrototype is the loop's refusal of a hand name: not exempt, and no
 // generated declaration of the name.
 func lacksPrototype(tg *emit.Target, n string) bool {
-	_, inSDK := tg.Prims[sdkName(n)]
+	_, inSDK := sdkPrim(tg, n)
 	_, exempt := win32Exempt[n]
 	return !inSDK && !exempt
 }
@@ -310,7 +314,7 @@ func isMember(n string, p emit.Prim) bool {
 func sdkByCSym(tg *emit.Target, sym string) (emit.Prim, bool) {
 	var names []string
 	for n, g := range tg.Prims {
-		if strings.HasPrefix(n, "win/") && g.CSym == sym {
+		if strings.HasPrefix(declOf(n), "win/") && g.CSym == sym {
 			names = append(names, n)
 		}
 	}
@@ -323,6 +327,17 @@ func sdkByCSym(tg *emit.Target, sym string) (emit.Prim, bool) {
 
 // sdkName is a hand name's generated counterpart: windows/H.F is win/H.F.
 func sdkName(n string) string { return "win/" + strings.TrimPrefix(n, "windows/") }
+
+// sdkPrim is the generated declaration of a hand name, by its raw call where a pointer of it may be NULL.
+func sdkPrim(tg *emit.Target, n string) (emit.Prim, bool) {
+	p, ok := tg.Prims[sdkName(n)]
+	if !ok {
+		p, ok = tg.Prims[emit.RawName(sdkName(n))]
+	}
+	return p, ok
+}
+
+func sdkOf(tg *emit.Target, n string) emit.Prim { p, _ := sdkPrim(tg, n); return p }
 
 // declOf is a raw call's declaration, emit.RawName undone (a module path holds
 // no `:`), and any other name itself.
@@ -396,12 +411,29 @@ func checkOptional(tg *emit.Target, names []string, prim func(string) emit.Prim,
 			switch {
 			case sdkOpt && !isOpt[i] && tg.HandleKind(p.Args[i]):
 				errs = append(errs, fmt.Sprintf("%s: C argument %d is a handle the SDK marks _opt_, and the declaration takes %s, not Option(%s) (ADR 0146)", n, k, p.Args[i], p.Args[i]))
+			case sdkOpt && !isOpt[i] && p.Args[i] == "ptr" && onlyAddress(p, i):
+				errs = append(errs, fmt.Sprintf("%s: C argument %d is a pointer the SDK lets be NULL, and the declaration takes ptr, not Option(ptr), so no program can call it (ADR 0084 item 9)", n, k))
 			case isOpt[i] && !sdkOpt:
 				errs = append(errs, fmt.Sprintf("%s: C argument %d is declared Option(%s), and the SDK does not mark it _opt_ (ADR 0146)", n, k, p.Args[i]))
 			}
 		}
 	}
 	return errs
+}
+
+// onlyAddress says parameter i is the declaration's one address: with another, only a target's own definitions
+// call it (core/address.go), and they have NULL.
+func onlyAddress(p emit.Prim, i int) bool {
+	for j, a := range p.Args {
+		opt := false
+		for _, k := range p.OptArgs {
+			opt = opt || k == j
+		}
+		if j != i && !opt && a == "ptr" {
+			return false
+		}
+	}
+	return p.Result != "ptr"
 }
 
 func moduleOfName(n string) string {

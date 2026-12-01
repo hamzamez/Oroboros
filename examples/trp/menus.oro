@@ -7,7 +7,6 @@
 // Where it differs from TinyRetroPad: its two optional features, the line numbers and the dark mode, have no item.
 use windows/winuser
 use windows/windef
-use llvm as x
 
 // the commands, as TinyRetroPad numbers them
 pub cmd_save = 57600
@@ -87,7 +86,7 @@ pub fn show_context(w ∈ windef.HWND) (Bool) {
     m = winuser.CreatePopupMenu()
     ignore(fill(m, context_menu))
     at = winuser.GetMessagePos()
-    r = winuser.TrackPopupMenu(m, 0, at & 65535, at >> 16, 0, w, x.null())
+    r = winuser.TrackPopupMenu(m, 0, at & 65535, at >> 16, 0, w, 'none)
     ignore(winuser.DestroyMenu(m))
     r != 0
 }

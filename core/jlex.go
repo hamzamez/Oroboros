@@ -105,6 +105,13 @@ func lex(src string) ([]token, error) {
 				return nil, fmt.Errorf("line %d: a quoted name has no closing backquote", line)
 			}
 			t.kind, t.text = tQuoted, src[i+1:i+1+j]
+			// A `#` IS THE COMPILER'S: a name with one is a generated binder (`#k`), a
+			// variant (`F#seg`), a raw call or a NULL, which hygiene and the loader keep
+			// from a program by this rule, so it is the reader's to keep (finding 215).
+			if strings.Contains(t.text, "#") && !PlantHashQuotable {
+				return nil, fmt.Errorf("line %d: `%s` has a `#` in it, which the names the compiler makes have, "+
+					"and a program's have not", line, t.text)
+			}
 			i += j + 2
 		case r == '0' && i+2 < len(src) && (src[i+1] == 'x' || src[i+1] == 'X') && isHexDigit(src[i+2]):
 			// A HEXADECIMAL LITERAL (ADR 0082 item 6) is the same integer as its
@@ -324,3 +331,6 @@ func scalarEscape(s string, line int) (rune, int, error) {
 func isHexDigit(c byte) bool {
 	return c >= '0' && c <= '9' || c >= 'a' && c <= 'f' || c >= 'A' && c <= 'F'
 }
+
+// PlantHashQuotable reads a quoted name holding a `#`, as before (TestAQuotedNameHasNoHash).
+var PlantHashQuotable bool

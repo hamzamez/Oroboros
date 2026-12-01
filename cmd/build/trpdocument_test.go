@@ -36,7 +36,7 @@ export fn main() {
     show(array { 97, 98, 32, 32, 0 })
     show(array { 34, 97 })
     ignore(print.print_int(0))
-    case winuser.CreateWindowExA(0, "STATIC", "hello there", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, x.null()) {
+    case winuser.CreateWindowExA(0, "STATIC", "hello there", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, 'none) {
         'some(w) -> {
             p = document.startup_file(array { 97, 32, 111, 117, 116, 46, 116, 120, 116, 0 })
             ignore(print.print_int(bit(document.save_file(w, p))))
@@ -68,7 +68,7 @@ fn bit(b) { if b { 1 } else { 0 } }
 
 export fn main() {
     ignore(bit(case libloaderapi.LoadLibraryA("Msftedit.dll") { 'some(m) -> true; 'none -> false }))
-    case winuser.CreateWindowExA(0, "RICHEDIT50W", "one two three four five six seven eight nine ten", 4, 0, 0, 100, 200, 'none, 'none, 'none, x.null()) {
+    case winuser.CreateWindowExA(0, "RICHEDIT50W", "one two three four five six seven eight nine ten", 4, 0, 0, 100, 200, 'none, 'none, 'none, 'none) {
         'some(e) -> {
             ignore(print.print_int(bit(richedit.GetLineCount(e) > 1)))
             w1 = document.toggle_wrap(e, true)

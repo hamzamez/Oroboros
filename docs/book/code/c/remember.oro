@@ -2,7 +2,6 @@ use win/print
 use windows/winuser
 use windows/windef
 use windows/minwindef
-use llvm
 
 set S = record { child ∈ Option(windef.HWND), name ∈ Array(0..255) }
 
@@ -30,7 +29,7 @@ export fn main() {
     wc = record { style : 0, lpfnWndProc : fn(h, m, w, l) { step(s, h, m, w, l) }, cbClsExtra : 0, cbWndExtra : 0,
         hInstance : 'none, hIcon : 'none, hCursor : 'none, hbrBackground : 'none, lpszClassName : "OroRemember" }
     ignore(winuser.RegisterClassA(wc))
-    case winuser.CreateWindowExA(0, "OroRemember", "", 0, 0, 0, 0, 0, 'none, 'none, 'none, llvm.null()) {
+    case winuser.CreateWindowExA(0, "OroRemember", "", 0, 0, 0, 0, 0, 'none, 'none, 'none, 'none) {
         'some(h) -> {
             ignore(winuser.SendMessageA(h, 1025, 0, 0))
             ignore(winuser.SendMessageA(h, 1024, 0, 0))

@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"oroboros/core"
 )
 
 // A REGION IS ANSWERED BY ITS CAPACITY CLASS (ADR 0107): class(b') = class(b)
@@ -62,7 +64,12 @@ const classSrc = "use win/print\n" +
 // THE PLANTED FAULT is the allocator before ADR 0107 under its class: region
 // asks the heap for b bytes exactly while class still names b's power of two,
 // so a longer request of the class would write past its block.
+//
+// The program names the allocator's own terms, whose headers have addresses, so
+// it is a target's and no program's (ADR 0084 item 3, core/address.go).
 func TestARegionIsAnsweredByItsCapacityClass(t *testing.T) {
+	core.PlantAddressesNamed = true
+	defer func() { core.PlantAddressesNamed = false }()
 	if out, err := buildAndRun(t, classSrc, "windows", ""); err != nil || strings.TrimSpace(out) != "0" {
 		t.Fatalf("the capacity law on windows: %q sizes fail, %v; want 0", out, err)
 	}

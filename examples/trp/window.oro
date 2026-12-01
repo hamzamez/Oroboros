@@ -17,7 +17,6 @@ use windows/libloaderapi
 use windows/processenv
 use windows/winbase
 use windows/shellapi
-use llvm as x
 use dialogs
 use document
 use file
@@ -84,7 +83,7 @@ fn caret_shown(s ∈ State inout) () {
 
 // WM_CREATE: the edit control, the system menu's Save, the menus, the status bar.
 fn create(s ∈ State inout, h ∈ windef.HWND) () {
-    s.edit := winuser.CreateWindowExA(0, "RICHEDIT50W", "", edit_style, 0, 0, 0, 0, 'some(h), 'none, 'none, x.null())
+    s.edit := winuser.CreateWindowExA(0, "RICHEDIT50W", "", edit_style, 0, 0, 0, 0, 'some(h), 'none, 'none, 'none)
     case s.edit {
         'some(e) -> {
             ignore(winuser.SendMessageA(e, em_seteventmask, 0, change_and_selection))
@@ -94,7 +93,7 @@ fn create(s ∈ State inout, h ∈ windef.HWND) () {
     }
     ignore(winuser.AppendMenuA(winuser.GetSystemMenu(h, 0), 0, menus.cmd_save, "&Save"))
     ignore(menus.create(h))
-    s.bar := winuser.CreateWindowExA(static_edge, "STATIC", "", child_visible, 0, 0, 0, 0, 'some(h), 'none, 'none, x.null())
+    s.bar := winuser.CreateWindowExA(static_edge, "STATIC", "", child_visible, 0, 0, 0, 0, 'some(h), 'none, 'none, 'none)
 }
 
 // WM_SIZE: the edit control over the client area, the status bar below it where it is shown.

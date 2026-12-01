@@ -25,7 +25,7 @@ module windows/winuser {
 
     // WINDOWS. CreateWindowExA(exstyle, class, name, style, x, y, w, h, parent,
     // menu, instance, param) answers the window or null; DestroyWindow ends one.
-    fn CreateWindowExA(xs ∈ minwindef.DWORD, c ∈ String, t ∈ String, s ∈ minwindef.DWORD, x ∈ minwindef.INT, y ∈ minwindef.INT, w ∈ minwindef.INT, h ∈ minwindef.INT, p ∈ Option(windef.HWND), m ∈ Option(windef.HMENU), i ∈ Option(minwindef.HINSTANCE), a ∈ ptr) (r ∈ Option(windef.HWND)) where nulfree(c) && nulfree(t) {
+    fn CreateWindowExA(xs ∈ minwindef.DWORD, c ∈ String, t ∈ String, s ∈ minwindef.DWORD, x ∈ minwindef.INT, y ∈ minwindef.INT, w ∈ minwindef.INT, h ∈ minwindef.INT, p ∈ Option(windef.HWND), m ∈ Option(windef.HMENU), i ∈ Option(minwindef.HINSTANCE), a ∈ Option(ptr)) (r ∈ Option(windef.HWND)) where nulfree(c) && nulfree(t) {
         host expr call CreateWindowExA stdcall lib "user32" niche NULL
     }
     fn DestroyWindow(w ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call DestroyWindow stdcall lib "user32" }
@@ -124,7 +124,7 @@ module windows/winuser {
     fn GetDC(w ∈ Option(windef.HWND)) (r ∈ Option(windef.HDC)) { host expr call GetDC stdcall lib "user32" niche NULL }
     fn ReleaseDC(w ∈ Option(windef.HWND), d ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call ReleaseDC stdcall lib "user32" }
     fn SetFocus(w ∈ Option(windef.HWND)) (r ∈ Option(windef.HWND)) { host expr call SetFocus stdcall lib "user32" niche NULL }
-    fn InvalidateRect(w ∈ Option(windef.HWND), rc ∈ ptr, e ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call InvalidateRect stdcall lib "user32" }
+    fn InvalidateRect(w ∈ Option(windef.HWND), rc ∈ Option(ptr), e ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call InvalidateRect stdcall lib "user32" }
 
     // A DIALOG. typedef INT_PTR (CALLBACK* DLGPROC)(HWND, UINT, WPARAM, LPARAM): a window procedure whose answer is whether it took the
     // message. DialogBoxIndirectParamA(_In_opt_ HINSTANCE, _In_ LPCDLGTEMPLATEA, _In_opt_ HWND, _In_opt_ DLGPROC, _In_ LPARAM) runs the
@@ -189,7 +189,7 @@ module windows/winuser {
     fn GetMenu(w ∈ windef.HWND) (r ∈ windef.HMENU) { host expr call GetMenu stdcall lib "user32" }
     fn SetMenu(w ∈ windef.HWND, m ∈ Option(windef.HMENU)) (r ∈ minwindef.BOOL) { host expr call SetMenu stdcall lib "user32" }
     fn GetSystemMenu(w ∈ windef.HWND, revert ∈ minwindef.BOOL) (r ∈ windef.HMENU) { host expr call GetSystemMenu stdcall lib "user32" }
-    fn TrackPopupMenu(m ∈ windef.HMENU, f ∈ minwindef.UINT, x ∈ minwindef.INT, y ∈ minwindef.INT, z ∈ minwindef.INT, w ∈ windef.HWND, rc ∈ ptr) (r ∈ minwindef.BOOL) { host expr call TrackPopupMenu stdcall lib "user32" }
+    fn TrackPopupMenu(m ∈ windef.HMENU, f ∈ minwindef.UINT, x ∈ minwindef.INT, y ∈ minwindef.INT, z ∈ minwindef.INT, w ∈ windef.HWND, rc ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call TrackPopupMenu stdcall lib "user32" }
     // typedef struct tagMENUITEMINFOA { UINT cbSize; UINT fMask; UINT fType;
     // UINT fState; UINT wID; HMENU hSubMenu; HBITMAP hbmpChecked; HBITMAP
     // hbmpUnchecked; ULONG_PTR dwItemData; LPSTR dwTypeData; UINT cch; HBITMAP

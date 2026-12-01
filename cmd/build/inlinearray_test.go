@@ -75,7 +75,7 @@ export fn main() {
     wc = record { style : 0, lpfnWndProc : fn(h, m, w, l) { winuser.DefWindowProcA(h, m, w, l) }, cbClsExtra : 0,
         cbWndExtra : 0, hInstance : 'none, hIcon : 'none, hCursor : 'none, hbrBackground : 'none, lpszClassName : "OroPaint" }
     a = winuser.RegisterClassA(wc)
-    case winuser.CreateWindowExA(0, "OroPaint", "", 0, 0, 0, 0, 0, 'none, 'none, 'none, llvm.null()) {
+    case winuser.CreateWindowExA(0, "OroPaint", "", 0, 0, 0, 0, 0, 'none, 'none, 'none, 'none) {
         'some(h) -> {
             (ps, dc) = winuser.BeginPaint(h)
             print.print_int(len(ps.rgbReserved))

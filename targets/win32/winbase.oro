@@ -2,14 +2,17 @@
 module windows/winbase {
     use windows/basetsd
     use windows/minwindef
+    use windows/processenv
+    use windows/winnt
 
     // A C STRING WIN32 OWNS, INTO OURS (ADR 0091's other half, ADR 0112):
     // lstrlenA(p) its length before the NUL, an int, and lstrcpynA(d, s, n) its
     // first n − 1 bytes and a NUL into a table the program lends (its elements'
     // address), answering d: a write-borrow with a result (ADR 0070). The
-    // language reads nothing through s (ADR 0084).
-    fn lstrlenA(p ∈ ptr) (r ∈ minwindef.INT) { host expr call lstrlenA stdcall lib "kernel32" }
-    fn lstrcpynA(d ∈ Array(0..255) linear, s ∈ ptr, n ∈ minwindef.INT) (r ∈ ptr) where n >= 1 && n <= len(d) { host expr call lstrcpynA stdcall lib "kernel32" }
+    // language reads nothing through s (ADR 0084), and s is the one C string whose
+    // life is the process's; what they answer is an address nothing takes.
+    fn lstrlenA(p ∈ processenv.CommandLine) (r ∈ minwindef.INT) { host expr call lstrlenA stdcall lib "kernel32" }
+    fn lstrcpynA(d ∈ Array(0..255) linear, s ∈ processenv.CommandLine, n ∈ minwindef.INT) (r ∈ winnt.LPSTR) where n >= 1 && n <= len(d) { host expr call lstrcpynA stdcall lib "kernel32" }
 
     // THE GLOBAL HEAP (TinyRetroPad's clipboard and edit buffers): GlobalAlloc(
     // flags, size) a block, GMEM_FIXED (0) its address and GMEM_ZEROINIT (64)

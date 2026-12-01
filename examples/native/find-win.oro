@@ -11,7 +11,6 @@ use windows/winuser
 use windows/windef
 use windows/minwindef
 use windows/commdlg
-use llvm
 
 set S = record { find ∈ minwindef.UINT, seen ∈ 0..1000, sum ∈ 0..100000 }
 
@@ -47,7 +46,7 @@ export fn main() {
     wc = record { style : 0, lpfnWndProc : fn(h, m, w, l) { step(s, fr, h, m, w, l) }, cbClsExtra : 0, cbWndExtra : 0,
         hInstance : 'none, hIcon : 'none, hCursor : 'none, hbrBackground : 'none, lpszClassName : "OroFind" }
     a = winuser.RegisterClassA(wc)
-    case winuser.CreateWindowExA(0, "OroFind", "", 0, 0, 0, 0, 0, 'none, 'none, 'none, llvm.null()) {
+    case winuser.CreateWindowExA(0, "OroFind", "", 0, 0, 0, 0, 0, 'none, 'none, 'none, 'none) {
         'some(h) -> {
             fr.hwndOwner := 'some(h)
             case commdlg.FindTextA(fr) {

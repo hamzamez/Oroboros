@@ -1,0 +1,10 @@
+use win/print
+use windows/heapapi
+
+export fn main() {
+    h = heapapi.GetProcessHeap()
+    p = heapapi.HeapAlloc(h, 0, 64)
+    ignore(heapapi.HeapFree(h, 0, p))
+    ignore(heapapi.HeapFree(h, 0, p))
+    print.print_str("freed")
+}

@@ -119,6 +119,13 @@ linear result and the codecs.
 12. **P5: a family indexed by a constant is one declaration per member** (`SendMessage`'s messages, as
     `windowsx.h`'s crackers); the integer carrying a pointer is the template's.
 
+    *Enforced since 2026-12-01* ([noaddress](../../gauntlet/results/noaddress-2026-12-01.md), finding 213): item 3
+    had been kept for handles and buffers and not for `ptr`, so a program named `inttoptr`, `HeapFree` and the
+    allocator's terms. The set is abstract outside the target's own layers; an optional pointer is `Option(ptr)`,
+    the SDK's `_opt_` and `_Reserved_` deciding which; GetCommandLineA's C string is a kind of its own (item 13).
+    What a message's integers carry (item 12's other direction, `SendMessageA(h, 12, 0, l)` with l any integer) is open:
+    [callback-lent-research](../callback-lent-research.md).
+
 13. **P6: memory the host returns is a view kind**: owned (`VirtualAlloc`), lent for an epoch
     (`GlobalLock`, borrow-research's `lent`), or persistent (`GetCommandLineA`, decoded at the boundary,
     ADR 0030).

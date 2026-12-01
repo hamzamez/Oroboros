@@ -16,14 +16,13 @@
 use windows/winuser
 use windows/windef
 use windows/commctrl
-use llvm as x
 use win/print
 
 fn bit(c ∈ Bool) { if c { 1 } else { 0 } }
 
 export fn main() {
     ignore(commctrl.InitCommonControlsEx(record { dwICC : 1 })) // ICC_LISTVIEW_CLASSES
-    case winuser.CreateWindowExA(0, "SysHeader32", "", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, x.null()) { // WS_POPUP
+    case winuser.CreateWindowExA(0, "SysHeader32", "", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, 'none) { // WS_POPUP
         'some(w) -> {
             rc = record { left : 0, top : 0, right : 200, bottom : 100 }
             var hdl := record { prc : rc, pwpos : zero(winuser.WINDOWPOS) }

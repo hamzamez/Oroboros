@@ -1,16 +1,17 @@
 // ACCEPTANCE TEST for arity past the old ceiling.
 //
-// `CreateFileA` takes SEVEN arguments — three past the four Win64 passes in
-// registers, and one past the six the emitter used to reserve room for. The
-// template puts arguments 5, 6 and 7 at [rsp+32], [rsp+40] and [rsp+48], which
-// only works because asmShadow reserves them.
+// `RmRegisterResources` takes SEVEN arguments and `HttpQueryServiceConfiguration`
+// EIGHT — three and four past the four Win64 passes in registers, past the six
+// the emitter once reserved room for. Every pointer of theirs is one the SDK lets
+// be NULL, 'none. (Until 2026-12-01 the witness was CreateFileA, whose result the
+// generator declares an address, and no program has one, ADR 0084.)
 //
-// Opening a file that does not exist must set ERROR_FILE_NOT_FOUND, which is 2.
-use win/errhandlingapi
-use llvm as x
-use win/fileapi as f
+// A session that does not exist is ERROR_INVALID_HANDLE, 6, and a service that is
+// not initialized ERROR_INVALID_PARAMETER, 87, as a C program on this host sees.
+use win/restartmanager as rm
+use win/http
 use win/print
 export fn main() {
-    f.CreateFileA("no-such-file-here.txt", 2^31, 0, x.null(), 3, 128, x.null())
-    print.print_int(errhandlingapi.GetLastError())
+    print.print_int(rm.RmRegisterResources(9999, 0, 'none, 0, 'none, 0, 'none))
+    print.print_int(http.HttpQueryServiceConfiguration('none, 0, 'none, 0, 'none, 0, 'none, 'none))
 }

@@ -1,0 +1,24 @@
+// A RESEARCH LAYER: the crackers of option 1, reads at an integer.
+module windows/lent {
+    use llvm
+    use windows/lentraw as raw
+    use windows/minwindef
+    use windows/winnt
+    use windows/windef
+    use windows/basetsd
+
+    set NMHDR = record { hwndFrom ∈ Option(windef.HWND), idFrom ∈ basetsd.UINT_PTR, code ∈ minwindef.UINT }
+    repr NMHDR c(hwndFrom, idFrom, code)
+    set NMLISTVIEW = record { hdr ∈ NMHDR, iItem ∈ minwindef.INT, iSubItem ∈ minwindef.INT, uNewState ∈ minwindef.UINT,
+        uOldState ∈ minwindef.UINT, uChanged ∈ minwindef.UINT, ptAction ∈ windef.POINT, lParam ∈ minwindef.LPARAM }
+    repr NMLISTVIEW c(hdr, iItem, iSubItem, uNewState, uOldState, uChanged, ptAction, lParam)
+    set LVITEMA = record { mask ∈ minwindef.UINT, iItem ∈ minwindef.INT, iSubItem ∈ minwindef.INT, state ∈ minwindef.UINT,
+        stateMask ∈ minwindef.UINT, pszText ∈ String, lParam ∈ minwindef.LPARAM }
+    repr LVITEMA c(mask, iItem, iSubItem, state, stateMask, pszText, cchTextMax ∈ minwindef.INT = 0, iImage ∈ minwindef.INT = 0, lParam,
+        iIndent ∈ minwindef.INT = 0, iGroupId ∈ minwindef.INT = 0, cColumns ∈ minwindef.UINT = 0, puColumns ∈ ptr = 0, piColFmt ∈ ptr = 0, iGroup ∈ minwindef.INT = 0)
+
+    fn notice(l ∈ minwindef.LPARAM) (NMHDR) { (n, r) = raw.CopyNotice(llvm.pointer(l)); n }
+    fn listview(l ∈ minwindef.LPARAM) (NMLISTVIEW) { (n, r) = raw.CopyListview(llvm.pointer(l)); n }
+    fn InsertItem(w ∈ windef.HWND, it ∈ LVITEMA) (r ∈ minwindef.LRESULT) where nulfree(it.pszText) { host expr call SendMessageA(w, 4103, 0, &it) stdcall lib "user32" }
+    fn SetItemState(w ∈ windef.HWND, i ∈ minwindef.WPARAM, it ∈ LVITEMA) (r ∈ minwindef.LRESULT) where nulfree(it.pszText) { host expr call SendMessageA(w, 4139, i, &it) stdcall lib "user32" }
+}

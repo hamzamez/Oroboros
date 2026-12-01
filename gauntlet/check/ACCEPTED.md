@@ -6361,3 +6361,13 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `gauntlet/differential/cases/component-write.oro go`
 - new source — `gauntlet/differential/cases/component-write.oro java`
 - new source — `gauntlet/differential/cases/component-write.oro windows`
+
+## 2026-12-01 — on 259ac86e, with uncommitted changes
+
+**Reason:** a map's string cell is read by inttoptr into a ptr and the String at it, two operations where it was one, so that a program cannot name the second with an integer (finding 213): one program's text, a getelementptr of 0 more, its machine code at -O2 the same
+
+1075 runs: 719 emitted, 356 refused; 14881 of 14933 integer operations bounded, 2150 of 2463 loops proven. compiler pass, differential pass, tooling pass.
+
+1 change(s):
+
+- emitted text changed — `examples/map/words.oro windows`

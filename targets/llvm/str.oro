@@ -18,12 +18,13 @@ module llvm/str {
 
     // ρ⁻¹ on (B₇)*, ASCII: V's automaton loops at its start on every byte
     // below 128, so (B₇)* ⊆ V and the obligation is the element set itself.
-    // A STRING'S ADDRESS, `ptrtoint`, and the string at one, `inttoptr`, its partial inverse
-    // (ADR 0084: an address is an integer): what holds a string in a cell of integers, a
-    // map's (lang.oro). The second's domain is the first's image, which no logic here
-    // states; a string is never released, so an address read back is still one's.
+    // A STRING'S ADDRESS, `ptrtoint`, and the string at one, its partial inverse past
+    // `inttoptr` (llvm.pointer; ADR 0084: an address is an integer): what holds a string in a
+    // cell of integers, a map's (lang.oro). The second's domain is the first's image, which no
+    // logic here states, so its parameter is a `ptr` and a program has none (core/address.go);
+    // a string is never released, so an address read back is still one's.
     fn address(s ∈ String) (-2^63..2^63-1) pure { host expr "ptrtoint ${s} to i64" }
-    fn at(a ∈ -2^63..2^63-1) (String) pure { host expr "inttoptr ${a} to ptr" }
+    fn at(p ∈ ptr) (String) pure { host expr "getelementptr i8, ${p}, i64 0" }
 
     fn text_ascii(b ∈ Array(0..127)) (String) pure { host expr "getelementptr i8, ${b}, i64 0" }
 }

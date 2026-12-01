@@ -1,0 +1,44 @@
+use win/print
+use windows/winuser
+use windows/windef
+use windows/minwindef
+use windows/commctrl
+use windows/lent
+
+set S = record { sel ∈ -1..1000 }
+
+fn step(s ∈ S inout, h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (minwindef.LRESULT) {
+    if m == 78 {
+        n = lent.notice(l)
+        if n.code == 2^32 - 101 {
+            v = lent.listview(l)
+            if v.uNewState == 2 && v.iItem >= 0 && v.iItem <= 1000 { s.sel := v.iItem }
+        }
+        0
+    } else { winuser.DefWindowProcA(h, m, w, l) }
+}
+
+fn fill(list ∈ windef.HWND) {
+    item = record { mask : 1, iItem : 0, iSubItem : 0, state : 2, stateMask : 2, pszText : "row", lParam : 0 }
+    ignore(lent.InsertItem(list, item))
+    ignore(lent.InsertItem(list, item))
+    ignore(lent.InsertItem(list, item))
+    ignore(lent.SetItemState(list, 2, item))
+}
+
+export fn main() {
+    var s := record { sel : -1 }
+    ignore(commctrl.InitCommonControlsEx(record { dwICC : 1 }))
+    ignore(winuser.RegisterClassA(record { style : 0, lpfnWndProc : fn(h, m, w, l) { step(s, h, m, w, l) }, cbClsExtra : 0, cbWndExtra : 0,
+        hInstance : 'none, hIcon : 'none, hCursor : 'none, hbrBackground : 'none, lpszClassName : "OroLent" }))
+    case winuser.CreateWindowExA(0, "OroLent", "", 0, 0, 0, 300, 200, 'none, 'none, 'none, 'none) {
+        'some(h) -> {
+            case winuser.CreateWindowExA(0, "SysListView32", "", 2^30 + 1, 0, 0, 100, 100, 'some(h), 'none, 'none, 'none) {
+                'some(list) -> fill(list)
+                'none -> ignore(print.print_str("no list"))
+            }
+            ignore(print.print_int(s.sel))
+        }
+        'none -> ignore(print.print_str("no window"))
+    }
+}

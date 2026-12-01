@@ -688,14 +688,14 @@ func acceptance() map[string]accept {
 		// an enum whose two values must give two different errors. None needs
 		// `-checked`: each result is declared with its C type's range, which the
 		// decision reads (mastretire-2026-11-03); on MASM every one did.
-		"wide-call": {host: "win32", target: "windows", layer: "tg", want: []string{"2"},
-			files: map[string]string{"tg/windows/fileapi.oro": "fileapi.oro", "tg/windows/errhandlingapi.oro": "errhandlingapi.oro"}},
+		"wide-call": {host: "win32", target: "windows", layer: "tg", want: []string{"6", "87"},
+			files: map[string]string{"tg/windows/restartmanager.oro": "restartmanager.oro", "tg/windows/http.oro": "http.oro"}},
 		"void-stmt": {host: "win32", target: "windows", layer: "tg", want: []string{"1"},
 			files: map[string]string{"tg/windows/fileapi.oro": "fileapi.oro", "tg/windows/errhandlingapi.oro": "errhandlingapi.oro"}},
 		"signed-result": {host: "win32", target: "windows", layer: "tg", want: []string{"1", "79"},
 			files: map[string]string{"tg/windows/winbase.oro": "winbase.oro"}},
-		"enum-param": {host: "win32", target: "windows", layer: "tg", want: []string{"0", "24", "87"},
-			files: map[string]string{"tg/windows/winbase.oro": "winbase.oro"}},
+		"enum-param": {host: "win32", target: "windows", layer: "tg", want: []string{"0", "122", "87"},
+			files: map[string]string{"tg/windows/heapapi.oro": "heapapi.oro"}},
 		// And a parameter written `TYPE *name`, which the survey read as a
 		// value by value: `IsBadReadPtr(NULL, 1)` is TRUE and
 		// `IsBadReadPtr(NULL, 0)` is FALSE, so one declaration gives two

@@ -24,7 +24,6 @@ use windows/winuser
 use windows/windef
 use windows/fileapi
 use windows/processenv
-use llvm as x
 use win/print
 
 fn cstrlen(b ∈ Array(0..255), r ∈ Int) (n ∈ Int)
@@ -61,7 +60,7 @@ fn show(w ∈ windef.HWND) {
 // a window, or none: CreateWindowExA's failure is NULL, its result's niche
 // (ADR 0146), and the parent, menu and instance are none, each its NULL
 export fn main() {
-    case winuser.CreateWindowExA(0, "STATIC", "TinyRetroPad", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, x.null()) {
+    case winuser.CreateWindowExA(0, "STATIC", "TinyRetroPad", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, 'none) {
         'some(w) -> {
             ignore(print.print_int(1))
             show(w)

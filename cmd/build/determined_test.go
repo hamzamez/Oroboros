@@ -86,7 +86,7 @@ func TestACellAfterAnOutCallIsACell(t *testing.T) {
 	src := "use win/print\nuse windows/fileapi\nuse windows/sysinfoapi\nuse llvm\n\n" +
 		"export fn main() {\n" +
 		"    (d, u) = sysinfoapi.GetLocalTime()\n" +
-		"    expect 'some(h) = fileapi.CreateFileA(\"" + path + "\", 3221225472, 0, llvm.null(), 2, 128, 'none) else \"no file\"\n" +
+		"    expect 'some(h) = fileapi.CreateFileA(\"" + path + "\", 3221225472, 0, 'none, 2, 128, 'none) else \"no file\"\n" +
 		"    var hi := 0\n" +
 		"    lo = fileapi.SetFilePointer(h, 0, hi, 2)\n" +
 		"    ignore(print.print_int(d.wYear))\n    ignore(print.print_int(lo))\n    ignore(print.print_int(hi))\n    ignore(u)\n}\n"

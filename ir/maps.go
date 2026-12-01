@@ -181,8 +181,9 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 			s, zero := konst(nil, 0)
 			return t, append(s, Stmt{Op: ONe, Args: []V{t, zero}, Res: []V{v}})
 		case "string":
-			t := fresh("int")
-			return t, []Stmt{{Op: OCall, Name: "llvm/str.at", Args: []V{t}, Res: []V{v}}}
+			t, p := fresh("int"), fresh("ptr")
+			return t, []Stmt{{Op: OCall, Name: "llvm.pointer", Args: []V{t}, Res: []V{p}},
+				{Op: OCall, Name: "llvm/str.at", Args: []V{p}, Res: []V{v}}}
 		}
 		return v, nil
 	}

@@ -525,7 +525,8 @@ ADR 0135, 0139, the pairs, windows32's tier, 0138, 0137; ADR 0140 and 0141 built
    widened into the rung above (u128-2026-11-19), four realizations owed;
 3. **ADR 0136's struct forms**, with TinyRetroPad's modules (plan item 1).
 
-**To discuss with hamza**: nothing. Every open decision was answered on 2026-11-29, ADR 0189–0195 and the table at the
+**To discuss with hamza**: what a callback is lent, a message's `lParam`, and what a program may send
+([callback-lent-research.md](docs/callback-lent-research.md) §10, four questions, 2026-12-01). Every earlier decision was answered on 2026-11-29, ADR 0189–0195 and the table at the
 head of [set-aside-2026-11-28.md](docs/set-aside-2026-11-28.md); what waits for a program is "Waiting on a trigger". The
 order of what they leave to build is the assessment's, derived again that day.
 
@@ -676,9 +677,14 @@ field claimed by nothing~~ fixed ([structleaf](gauntlet/results/structleaf-2026-
 were built. ~~what a value's own call wrote in a record lost~~ fixed ([putorder](gauntlet/results/putorder-2026-12-01.md)): `s.a := bump(s)` put
 the old `s.b` back, `s.a, s.b := 1, 2` left `s.a`, `i, b[i] := 2, 8` wrote `b[2]`, on every target, since records and concurrent writes were built. ~~a table of products' elements owed at no call~~
 refused ([prodelems](gauntlet/results/prodelems-2026-12-01.md)): `f(t ∈ Array((0..9, 0..9))) (r ∈ 0..9)` of a table of others was believed in 0..9, and a
-read past a table's end compiled.
+read past a table's end compiled. ~~an address made by a program~~ refused
+([noaddress](gauntlet/results/noaddress-2026-12-01.md)): `str.at(1234567)` was a String, `HeapFree` twice of a block corrupted the heap, a
+window procedure read memory at its `lParam`, since the LLVM layer; the set `ptr` is abstract outside a target's own layers (ADR 0084 item 3).
+**Open**: `SendMessageA(h, 12, 0, 1234567)`, the other direction, with [callback-lent-research](docs/callback-lent-research.md) for hamza.
 
 **Owed from finished steps** (each named in its result document):
+- noaddress (ADR 0084 item 3): an `&x` struct argument inside a target's own definition (`cell(S) is required here`); a host `ensure` naming
+  another module's operation through its import; the Win32 survey's "callable" taken again, a pointer no longer a program's value;
 - segments (ADR 0084 item 6, 0070, 0191): two written segments of one buffer, a definition with two segment parameters, a
   statement lending two buffers; a kept definition's table parameter as a read; a buffer read in the bounds of a segment
   the call lends (`b[b[0]:n]`);

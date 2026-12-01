@@ -1,0 +1,70 @@
+// A RESEARCH LAYER: the crackers of option 1, reads at an integer.
+module windows/lent {
+    use llvm
+    use windows/lentraw as raw
+    use windows/atoms as a
+    use windows/minwindef
+    use windows/winnt
+    use windows/windef
+    use windows/basetsd
+
+    set NMHDR = record { hwndFrom ∈ Option(windef.HWND), idFrom ∈ basetsd.UINT_PTR, code ∈ minwindef.UINT }
+    repr NMHDR c(hwndFrom, idFrom, code)
+    set NMLISTVIEW = record { hdr ∈ NMHDR, iItem ∈ minwindef.INT, iSubItem ∈ minwindef.INT, uNewState ∈ minwindef.UINT,
+        uOldState ∈ minwindef.UINT, uChanged ∈ minwindef.UINT, ptAction ∈ windef.POINT, lParam ∈ minwindef.LPARAM }
+    repr NMLISTVIEW c(hdr, iItem, iSubItem, uNewState, uOldState, uChanged, ptAction, lParam)
+    set LVITEMA = record { mask ∈ minwindef.UINT, iItem ∈ minwindef.INT, iSubItem ∈ minwindef.INT, state ∈ minwindef.UINT,
+        stateMask ∈ minwindef.UINT, pszText ∈ String, lParam ∈ minwindef.LPARAM }
+    repr LVITEMA c(mask, iItem, iSubItem, state, stateMask, pszText, cchTextMax ∈ minwindef.INT = 0, iImage ∈ minwindef.INT = 0, lParam,
+        iIndent ∈ minwindef.INT = 0, iGroupId ∈ minwindef.INT = 0, cColumns ∈ minwindef.UINT = 0, puColumns ∈ ptr = 0, piColFmt ∈ ptr = 0, iGroup ∈ minwindef.INT = 0)
+
+    set CREATESTRUCTA = record { lpCreateParams ∈ basetsd.ULONG_PTR, hInstance ∈ basetsd.ULONG_PTR, hMenu ∈ basetsd.ULONG_PTR,
+        hwndParent ∈ basetsd.ULONG_PTR, cy ∈ minwindef.INT, cx ∈ minwindef.INT, y ∈ minwindef.INT, x ∈ minwindef.INT,
+        style ∈ winnt.LONG, lpszName ∈ basetsd.ULONG_PTR, lpszClass ∈ basetsd.ULONG_PTR, dwExStyle ∈ minwindef.DWORD }
+    repr CREATESTRUCTA c(lpCreateParams, hInstance, hMenu, hwndParent, cy, cx, y, x, style, lpszName, lpszClass, dwExStyle)
+    set MINMAXINFO = record { ptReserved ∈ windef.POINT, ptMaxSize ∈ windef.POINT, ptMaxPosition ∈ windef.POINT,
+        ptMinTrackSize ∈ windef.POINT, ptMaxTrackSize ∈ windef.POINT }
+    repr MINMAXINFO c(ptReserved, ptMaxSize, ptMaxPosition, ptMinTrackSize, ptMaxTrackSize)
+    set COPYDATASTRUCT = record { dwData ∈ basetsd.ULONG_PTR, cbData ∈ minwindef.DWORD, lpData ∈ basetsd.ULONG_PTR }
+    repr COPYDATASTRUCT c(dwData, cbData, lpData)
+
+    set SENDDATA = record { dwData ∈ basetsd.ULONG_PTR, lpData ∈ Array(0..255) }
+    repr SENDDATA c(dwData, cbData ∈ minwindef.DWORD = len(lpData), lpData)
+    fn SendData(w ∈ windef.HWND, c ∈ SENDDATA) (r ∈ minwindef.LRESULT) { host expr call SendMessageA(w, 74, 0, &c) stdcall lib "user32" }
+    fn addr(x ∈ basetsd.ULONG_PTR) (minwindef.LPARAM) { if x > 2^31-1 { x - 2^32 } else { x } }
+    // THE READS, each where the message is one Windows gave this activation and is the one that lends it
+    fn notice(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (NMHDR) where a.message(m, w, l) == 1 && m == 78 {
+        (n, r) = raw.CopyNotice(llvm.pointer(l))
+        n
+    }
+    fn listview(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (NMLISTVIEW) where a.message(m, w, l) == 1 && m == 78 && a.changed(l) == 1 {
+        (n, r) = raw.CopyListview(llvm.pointer(l))
+        n
+    }
+    fn created(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (CREATESTRUCTA) where a.message(m, w, l) == 1 && m == 1 {
+        (c, r) = raw.CopyCreate(llvm.pointer(l))
+        c
+    }
+    // the window's name, copied into b, and its length
+    fn name(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM, b ∈ Array(0..255) linear) (minwindef.INT) where a.message(m, w, l) == 1 && m == 1 && len(b) >= 1 && len(b) <= 2^31-1 {
+        (c, r) = raw.CopyCreate(llvm.pointer(l))
+        ignore(raw.CopyString(b, llvm.pointer(addr(c.lpszName)), len(b)))
+        raw.Length(llvm.pointer(addr(c.lpszName)))
+    }
+    fn minmax(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (MINMAXINFO) where a.message(m, w, l) == 1 && m == 36 {
+        (c, r) = raw.CopyMinMax(llvm.pointer(l))
+        c
+    }
+    fn set_minmax(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM, v ∈ MINMAXINFO) where a.message(m, w, l) == 1 && m == 36 {
+        var q := v
+        ignore(raw.PutMinMax(llvm.pointer(l), q))
+    }
+    // the bytes sent, copied into b where they fit, and how many they are
+    fn data(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM, b ∈ Array(0..255) linear) (0..2^32-1) where a.message(m, w, l) == 1 && m == 74 {
+        (c, r) = raw.CopyData(llvm.pointer(l))
+        if c.cbData <= len(b) { ignore(raw.CopyBytes(b, llvm.pointer(addr(c.lpData)), c.cbData)) }
+        c.cbData
+    }
+    fn InsertItem(w ∈ windef.HWND, it ∈ LVITEMA) (r ∈ minwindef.LRESULT) where nulfree(it.pszText) { host expr call SendMessageA(w, 4103, 0, &it) stdcall lib "user32" }
+    fn SetItemState(w ∈ windef.HWND, i ∈ minwindef.WPARAM, it ∈ LVITEMA) (r ∈ minwindef.LRESULT) where nulfree(it.pszText) { host expr call SendMessageA(w, 4139, i, &it) stdcall lib "user32" }
+}

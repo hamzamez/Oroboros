@@ -611,7 +611,7 @@ module lang {
         }
     }
     // a cell's string; a cell off the table is the empty one
-    fn maps_key(t ∈ Array(Int), x ∈ Int) (String) { if x < 0 || x >= len(t) { "" } else { str.at(t[x]) } }
+    fn maps_key(t ∈ Array(Int), x ∈ Int) (String) { if x < 0 || x >= len(t) { "" } else { str.at(llvm.pointer(t[x])) } }
 
     fn maps_find(t ∈ Array(Int), k ∈ String, w ∈ 1..2^8) (-1..(2 + 2^8) * 2^46) {
         n = mapw_n(t, w)

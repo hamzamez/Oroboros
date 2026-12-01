@@ -26,7 +26,7 @@ fn show(w ∈ windef.HWND, path ∈ Array(0..255)) (Int) where len(path) <= 6553
 }
 
 export fn main() {
-    case winuser.CreateWindowExA(0, "STATIC", "", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, x.null()) {
+    case winuser.CreateWindowExA(0, "STATIC", "", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, 'none) {
         'some(w) -> {
             // c:\\a\\bc.txt and a 0, then what is past it; the empty path; one with no 0
             ignore(show(w, array { 99, 58, 92, 97, 92, 98, 99, 46, 116, 120, 116, 0, 92, 120 }))

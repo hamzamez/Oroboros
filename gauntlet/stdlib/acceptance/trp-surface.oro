@@ -24,7 +24,6 @@ use windows/libloaderapi
 use windows/winbase
 use windows/winuser
 use windows/windef
-use llvm as x
 use win/print
 
 fn bit(b ∈ Bool) { if b { 1 } else { 0 } }
@@ -47,7 +46,7 @@ fn window(w ∈ windef.HWND) {
 }
 
 export fn main() {
-    case winuser.CreateWindowExA(0, "STATIC", "hello", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, x.null()) {
+    case winuser.CreateWindowExA(0, "STATIC", "hello", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, 'none) {
         'some(w) -> {
             ignore(print.print_int(1))
             ignore(window(w))
@@ -73,7 +72,7 @@ export fn main() {
     }
 
     var b := array { 0 : _ ∈ 0..15 }
-    n = datetimeapi.GetDateFormatA(127, 0, x.null(), "yyyy", b, 16) // LOCALE_INVARIANT
+    n = datetimeapi.GetDateFormatA(127, 0, 'none, "yyyy", b, 16) // LOCALE_INVARIANT
     print.print_int(n)
 
     print.print_int(bit(present(winuser.GetSysColorBrush(5)))) // COLOR_WINDOW

@@ -69,7 +69,7 @@ export fn main() {
     wc = record { style : 0, lpfnWndProc : fn(h, m, w, l) { step(s, h, m, w, l) }, cbClsExtra : 0, cbWndExtra : 0,
         hInstance : 'none, hIcon : 'none, hCursor : 'none, hbrBackground : 'none, lpszClassName : "w" }
     a = winuser.RegisterClassA(wc)
-    case winuser.CreateWindowExA(0, "w", "", 0, 0, 0, 0, 0, 'none, 'none, 'none, x.null()) {
+    case winuser.CreateWindowExA(0, "w", "", 0, 0, 0, 0, 0, 'none, 'none, 'none, 'none) {
         'some(h) -> {
             ignore(winuser.SendMessageA(h, 1025, 0, 0))
             ignore(winuser.SendMessageA(h, 1024, 0, 0))
@@ -196,7 +196,7 @@ export fn main() {
         b[127] := 0
         b
     }
-    case winuser.CreateWindowExA(0, "STATIC", "x", 0, 0, 0, 30, 20, 'none, 'none, 'none, x.null()) {
+    case winuser.CreateWindowExA(0, "STATIC", "x", 0, 0, 0, 30, 20, 'none, 'none, 'none, 'none) {
         'some(h) -> ignore(print.print_int(if mm.titled(h, t) { 1 } else { 0 }))
         'none -> ()
     }

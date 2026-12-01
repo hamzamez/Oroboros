@@ -1394,6 +1394,13 @@ point too, found eleven, four fixed:
      ([trpwindow](../../gauntlet/results/trpwindow-2026-12-01.md)).
 212. **A read past a table's end compiled** (2026-12-01): a call of `f(t ∈ Array((0..9, 0..9))) (r ∈ 0..9)` owed nothing of the table's elements, and
      what f answered was believed in 0..9. **Fixed** ([prodelems](../../gauntlet/results/prodelems-2026-12-01.md)).
+213. **A program could make an address** (2026-12-01): `str.at(1234567)` was a String, `HeapFree` twice of one block corrupted the heap, and a window
+     procedure could read memory at the integer `lParam`, the wrong place on i686; since the LLVM layer. **Fixed**
+     ([noaddress](../../gauntlet/results/noaddress-2026-12-01.md)).
+214. **The Win32 generator declared every `HRESULT`, and an enum whose name begins with H, a pointer**, in 2,452 of its 11,284 declarations (2026-12-01).
+     **Fixed** (the same).
+215. **A quoted name could be the compiler's own** (2026-12-01): `` `#null:windows/windef:HWND`() `` was a window that is none, and a parameter named
+     `` `#k` `` captured the tuple's. **Fixed** (the same).
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

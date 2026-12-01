@@ -879,7 +879,7 @@
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == examples/map/words.oro java emitted 79f04d9e214ed7b60cae4d26173417d86daf99674667e7d95b591ad5e8205248
    note: gen-main: 21 of 21 integer operations bounded; 5 of 7 loop(s) proven terminating
-== examples/map/words.oro windows emitted e602830629ed9328f9321b5c5cdc2a3b44adaf44bd195ef8e285146a5c9d9666
+== examples/map/words.oro windows emitted 273cb03e2e968c79eeb900a7e677557601cf4427ac5bd9950921ec9f123074a0
    note: sort.merge is inlined: sort.merge: a[j] is an indexing, and 0 <= j does not follow
    note: sort.pass is inlined: sort.pass: a[j] is an indexing, and 0 <= j does not follow
    note: os/host.argv is inlined: os/host.argv: 14 of 34 integer operation(s) cannot be proven to stay inside the word of target windows, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]

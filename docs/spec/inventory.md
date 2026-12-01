@@ -363,7 +363,8 @@ read them:
 - JavaScript declares everything `any`.
 
 `ptr`, which the last audit found undocumented, is windows' address type; it is a target type name
-like the others and is declared in `targets/windows/`.
+like the others and is declared in `targets/llvm/llvm.oro`. Since 2026-12-01 a program has none: the set is abstract outside
+the target's own layers (llvm.md §6a, ADR 0084 item 3).
 
 ---
 

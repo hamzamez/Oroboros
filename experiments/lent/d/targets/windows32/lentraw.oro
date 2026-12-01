@@ -1,0 +1,16 @@
+module windows/lentraw {
+    use windows/basetsd
+    use windows/winnt
+    use windows/minwindef
+    use windows/lent
+    fn memcpy(d ∈ ptr, s ∈ ptr, n ∈ basetsd.SIZE_T) (r ∈ winnt.LPSTR) { host expr call memcpy lib "ntdll" }
+    fn CopyNotice(p ∈ ptr) (n ∈ lent.NMHDR, r ∈ winnt.LPSTR) { host expr call memcpy(&n, p, 12) lib "ntdll" }
+    fn CopyListview(p ∈ ptr) (n ∈ lent.NMLISTVIEW, r ∈ winnt.LPSTR) { host expr call memcpy(&n, p, 44) lib "ntdll" }
+    fn CopyCreate(p ∈ ptr) (n ∈ lent.CREATESTRUCTA, r ∈ winnt.LPSTR) { host expr call memcpy(&n, p, 48) lib "ntdll" }
+    fn CopyMinMax(p ∈ ptr) (n ∈ lent.MINMAXINFO, r ∈ winnt.LPSTR) { host expr call memcpy(&n, p, 40) lib "ntdll" }
+    fn PutMinMax(p ∈ ptr, v ∈ lent.MINMAXINFO inout) (r ∈ winnt.LPSTR) { host expr call memcpy(p, &v, 40) lib "ntdll" }
+    fn CopyData(p ∈ ptr) (n ∈ lent.COPYDATASTRUCT, r ∈ winnt.LPSTR) { host expr call memcpy(&n, p, 12) lib "ntdll" }
+    fn CopyBytes(b ∈ Array(0..255) linear, p ∈ ptr, n ∈ basetsd.SIZE_T) (r ∈ winnt.LPSTR) where n <= len(b) { host expr call memcpy lib "ntdll" }
+    fn CopyString(b ∈ Array(0..255) linear, p ∈ ptr, n ∈ minwindef.INT) (r ∈ winnt.LPSTR) where n >= 1 && n <= len(b) { host expr call lstrcpynA stdcall lib "kernel32" }
+    fn Length(p ∈ ptr) (r ∈ minwindef.INT) { host expr call lstrlenA stdcall lib "kernel32" }
+}

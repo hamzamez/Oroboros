@@ -1,0 +1,5 @@
+module windows/atoms {
+    use windows/minwindef
+    fn message(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (0..1) pure { host expr "add i64 ${l}, 0" }
+    fn changed(l ∈ minwindef.LPARAM) (0..1) pure { host expr "add i64 ${l}, 0" }
+}

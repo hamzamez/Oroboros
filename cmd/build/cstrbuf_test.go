@@ -32,7 +32,7 @@ fn touch(w ∈ windef.HWND) {
     ignore(print.print_int(r))
     case {
         GUARD -> {
-            made = case fileapi.CreateFileA(b, 2^30, 0, x.null(), 2, 128, 'none) {
+            made = case fileapi.CreateFileA(b, 2^30, 0, 'none, 2, 128, 'none) {
                 'some(h) -> {
                     ignore(handleapi.CloseHandle(h))
                     1
@@ -47,7 +47,7 @@ fn touch(w ∈ windef.HWND) {
 }
 
 export fn main() {
-    case winuser.CreateWindowExA(0, "STATIC", "trp-cbuf.txt", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, x.null()) {
+    case winuser.CreateWindowExA(0, "STATIC", "trp-cbuf.txt", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, 'none) {
         'some(w) -> {
             touch(w)
             ignore(winuser.DestroyWindow(w))
@@ -104,7 +104,7 @@ use dialogs
 
 export fn main() {
     case dialogs.pick_open('none) {
-        'some(p) -> case fileapi.CreateFileA(p, 2^31, 1, x.null(), 3, 128, 'none) {
+        'some(p) -> case fileapi.CreateFileA(p, 2^31, 1, 'none, 3, 128, 'none) {
             'some(h) -> ignore(handleapi.CloseHandle(h))
             'none -> ignore(print.print_int(-2))
         }
@@ -276,7 +276,7 @@ use file
 fn bit(c ∈ Bool) { if c { 1 } else { 0 } }
 
 export fn main() {
-    made = case fileapi.CreateFileA("trp-load.txt", 2^30, 0, x.null(), 2, 128, 'none) {
+    made = case fileapi.CreateFileA("trp-load.txt", 2^30, 0, 'none, 2, 128, 'none) {
         'some(h) -> {
             (put, ok) = fileapi.WriteFile(h, array { 104, 101, 108, 108, 111 })
             ignore(ok)
@@ -286,7 +286,7 @@ export fn main() {
         'none -> -1
     }
     ignore(print.print_int(made))
-    case winuser.CreateWindowExA(0, "STATIC", "", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, x.null()) {
+    case winuser.CreateWindowExA(0, "STATIC", "", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, 'none) {
         'some(w) -> {
             loaded = file.load_file(w, array { 116, 114, 112, 45, 108, 111, 97, 100, 46, 116, 120, 116, 0 })
             ignore(print.print_int(bit(loaded)))
@@ -342,7 +342,7 @@ use file
 fn bit(c ∈ Bool) { if c { 1 } else { 0 } }
 
 export fn main() {
-    case winuser.CreateWindowExA(0, "STATIC", "", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, x.null()) {
+    case winuser.CreateWindowExA(0, "STATIC", "", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, 'none) {
         'some(w) -> {
             case dialogs.pick_open('some(w)) {
                 'some(p) -> ignore(print.print_int(bit(file.load_file(w, p))))

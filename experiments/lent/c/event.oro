@@ -1,0 +1,6 @@
+use windows/minwindef
+use windows/lent
+pub set Event = 'itemchanged(lent.NMLISTVIEW) ∪ 'other
+pub fn event(m ∈ minwindef.UINT, l ∈ minwindef.LPARAM) {
+    if m == 78 && lent.notice(l).code == 2^32 - 101 { 'itemchanged(lent.listview(l)) } else { 'other }
+}

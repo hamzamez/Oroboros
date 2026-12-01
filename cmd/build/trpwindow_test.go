@@ -37,7 +37,7 @@ export fn main() {
     wc = record { style : 0, lpfnWndProc : fn(h, m, w, l) { window.step(s, fr, h, m, w, l) }, cbClsExtra : 0, cbWndExtra : 0,
         hInstance : 'none, hIcon : 'none, hCursor : 'none, hbrBackground : 'none, lpszClassName : "OroTrp" }
     a = winuser.RegisterClassA(wc)
-    case winuser.CreateWindowExA(0, "OroTrp", "", 13565952, 0, 0, 400, 300, 'none, 'none, 'none, x.null()) {
+    case winuser.CreateWindowExA(0, "OroTrp", "", 13565952, 0, 0, 400, 300, 'none, 'none, 'none, 'none) {
         'some(h) -> {
             case s.edit {
                 'some(e) -> {

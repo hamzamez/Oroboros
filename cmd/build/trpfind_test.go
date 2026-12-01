@@ -30,7 +30,7 @@ fn bit(b) { if b { 1 } else { 0 } }
 
 export fn main() {
     ignore(bit(case libloaderapi.LoadLibraryA("Msftedit.dll") { 'some(m) -> true; 'none -> false }))
-    case winuser.CreateWindowExA(0, "RICHEDIT50W", "", 4, 0, 0, 300, 200, 'none, 'none, 'none, llvm.null()) {
+    case winuser.CreateWindowExA(0, "RICHEDIT50W", "", 4, 0, 0, 300, 200, 'none, 'none, 'none, 'none) {
         'some(e) -> {
             ignore(winuser.SetWindowTextA(e, "one two one three"))
             ignore(richedit.ExSetSel(e, record { cpMin : 0, cpMax : 0 }))
@@ -82,7 +82,7 @@ fn step(s ∈ S inout, fr ∈ commdlg.FINDREPLACEA inout, h ∈ windef.HWND, m �
 
 export fn main() {
     ignore(case libloaderapi.LoadLibraryA("Msftedit.dll") { 'some(m) -> 1; 'none -> 0 })
-    case winuser.CreateWindowExA(0, "RICHEDIT50W", "", 4, 0, 0, 300, 200, 'none, 'none, 'none, llvm.null()) {
+    case winuser.CreateWindowExA(0, "RICHEDIT50W", "", 4, 0, 0, 300, 200, 'none, 'none, 'none, 'none) {
         'none -> ignore(print.print_str("no control"))
         'some(e) -> {
             ignore(winuser.SetWindowTextA(e, "one two one three"))
@@ -92,7 +92,7 @@ export fn main() {
             wc = record { style : 0, lpfnWndProc : fn(h, m, w, l) { step(s, fr, h, m, w, l) }, cbClsExtra : 0, cbWndExtra : 0,
                 hInstance : 'none, hIcon : 'none, hCursor : 'none, hbrBackground : 'none, lpszClassName : "OroReplace" }
             a = winuser.RegisterClassA(wc)
-            case winuser.CreateWindowExA(0, "OroReplace", "", 0, 0, 0, 0, 0, 'none, 'none, 'none, llvm.null()) {
+            case winuser.CreateWindowExA(0, "OroReplace", "", 0, 0, 0, 0, 0, 'none, 'none, 'none, 'none) {
                 'none -> ignore(print.print_str("no window"))
                 'some(h) -> {
                     fr.hwndOwner := 'some(h)

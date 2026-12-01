@@ -21,7 +21,6 @@ use windows/fileapi
 use windows/handleapi
 use windows/winuser
 use windows/windef
-use llvm as x
 use llvm/os as los
 
 // GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL (winnt.h, fileapi.h)
@@ -38,7 +37,7 @@ invalid_size = 4294967295
 pub fn load_file(edit ∈ windef.HWND, path ∈ Array(0..255)) (Bool)
     where ∃ i ∈ 0..len(path) - 1 : path[i] == 0
 {
-    case fileapi.CreateFileA(path, generic_read, share_read, x.null(), open_existing, attribute_normal, 'none) {
+    case fileapi.CreateFileA(path, generic_read, share_read, 'none, open_existing, attribute_normal, 'none) {
         'some(h) -> {
             (hi, size) = fileapi.GetFileSize(h)
             done = case {

@@ -24,7 +24,7 @@ import (
 //   - a missing file: CreateFileA's −1 is 'none, `none`.
 //
 // What must be refused, each its reason checked: a device context where a
-// window is wanted; `==` between two kinds; `x.null()` where an Option is
+// window is wanted; `==` between two kinds; a handle where an Option is
 // wanted, in the checker's words and not the lowering's.
 //
 // And the faults, each failing a program: the niche swapped (a missing file
@@ -39,15 +39,15 @@ func TestAHandleIsAHostTypeAndItsFailureANiche(t *testing.T) {
 	const equal = "use windows/winuser\nuse windows/windef\nuse llvm as x\nuse win/print\n" +
 		"fn same(a ∈ windef.HWND, b ∈ windef.HWND) (Int) { if a == b { 1 } else { 0 } }\n" +
 		"fn two(w ∈ windef.HWND) {\n" +
-		"    case winuser.CreateWindowExA(0, \"STATIC\", \"b\", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, x.null()) {\n" +
+		"    case winuser.CreateWindowExA(0, \"STATIC\", \"b\", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, 'none) {\n" +
 		"        'some(v) -> { ignore(print.print_int(same(w, w))); ignore(print.print_int(same(w, v))); ignore(winuser.DestroyWindow(v)) }\n" +
 		"        'none -> ignore(print.print_str(\"no window\"))\n    }\n    ignore(winuser.DestroyWindow(w))\n}\n" +
 		"export fn main() {\n" +
-		"    case winuser.CreateWindowExA(0, \"STATIC\", \"a\", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, x.null()) {\n" +
+		"    case winuser.CreateWindowExA(0, \"STATIC\", \"a\", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, 'none) {\n" +
 		"        'some(w) -> two(w)\n        'none -> ignore(print.print_str(\"no window\"))\n    }\n}\n"
 	const missing = "use windows/fileapi\nuse windows/handleapi\nuse llvm as x\nuse win/print\n" +
 		"export fn main() {\n" +
-		"    case fileapi.CreateFileA(\"no-such-file-here.txt\", 2^31, 1, x.null(), 3, 128, 'none) {\n" +
+		"    case fileapi.CreateFileA(\"no-such-file-here.txt\", 2^31, 1, 'none, 3, 128, 'none) {\n" +
 		"        'some(h) -> { ignore(handleapi.CloseHandle(h)); ignore(print.print_str(\"opened\")) }\n" +
 		"        'none -> ignore(print.print_str(\"none\"))\n    }\n}\n"
 	for _, tg := range []string{"windows", "windows32"} {
@@ -74,8 +74,9 @@ func TestAHandleIsAHostTypeAndItsFailureANiche(t *testing.T) {
 	refuse("== between two kinds",
 		"use windows/windef\nuse win/print\nfn cmp(w ∈ windef.HWND, d ∈ windef.HDC) (Bool) { w == d }\nexport fn main() { ignore(print.print_int(0)) }\n",
 		"a handle's one operation is equality with a handle of its own kind")
-	nullOpt := strings.Replace(missing, "128, 'none)", "128, x.null())", 1)
-	refuse("x.null() where an Option is wanted", nullOpt, "which is no variant")
+	nullOpt := strings.Replace(strings.Replace(missing, "128, 'none)", "128, processenv.GetStdHandle(4294967286))", 1),
+		"use windows/fileapi\n", "use windows/fileapi\nuse windows/processenv\n", 1)
+	refuse("a handle where an Option is wanted", nullOpt, "which is no variant")
 
 	// the faults
 	emit.PlantNicheSwapped = true

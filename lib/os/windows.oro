@@ -19,7 +19,6 @@
 // count come back through `out S`, an alloca the printer allocates.
 provides win32 os/host {
     use result
-    use llvm
     use llvm/os as los
     use windows/errhandlingapi
     use windows/fileapi
@@ -63,7 +62,7 @@ provides win32 os/host {
                 // (Go answers EINVAL), ERROR_INVALID_NAME (123); a C string is
                 // the kernel of ν (ADR 0091), and the guard decides it.
                 if nulfree(path) {
-                    case fileapi.CreateFileA(path, 2147483648, 1, llvm.null(), 3, 128, 'none) { // GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING
+                    case fileapi.CreateFileA(path, 2147483648, 1, 'none, 3, 128, 'none) { // GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING
                         'none -> (alloc(array { 0 : _ ∈ 0..-1 }), failed(errhandlingapi.GetLastError()))
                         'some(h) -> {
                             (sz, ok) = fileapi.GetFileSizeEx(h)
@@ -137,7 +136,7 @@ provides win32 os/host {
         loop once = 0 {
             else -> {
                 if nulfree(path) {
-                    case fileapi.CreateFileA(path, 1073741824, 1, llvm.null(), 2, 128, 'none) { // GENERIC_WRITE, FILE_SHARE_READ, CREATE_ALWAYS
+                    case fileapi.CreateFileA(path, 1073741824, 1, 'none, 2, 128, 'none) { // GENERIC_WRITE, FILE_SHARE_READ, CREATE_ALWAYS
                         'none -> failed(errhandlingapi.GetLastError())
                         'some(h) -> {
                             e = writeall(h, data)
@@ -196,10 +195,10 @@ provides win32 os/host {
         loop once = 0 {
             else -> {
                 if nulfree(path) {
-                    case fileapi.CreateFileA(path, 2147483648, 1, llvm.null(), 3, 128, 'none) { // GENERIC_READ, OPEN_EXISTING
+                    case fileapi.CreateFileA(path, 2147483648, 1, 'none, 3, 128, 'none) { // GENERIC_READ, OPEN_EXISTING
                         'none -> (0, failed(errhandlingapi.GetLastError()))
                         'some(h) -> {
-                            s = fileapi.SetFilePointerEx(h, off, llvm.null(), 0) // FILE_BEGIN
+                            s = fileapi.SetFilePointerEx(h, off, 'none, 0) // FILE_BEGIN
                             case {
                                 s == 0 -> { e = failed(errhandlingapi.GetLastError()); ignore(handleapi.CloseHandle(h)); (0, e) }
                                 else -> {

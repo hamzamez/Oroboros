@@ -1,0 +1,11 @@
+use win/print
+use windows/winuser
+use windows/windef
+use windows/commctrl
+export fn main() {
+    ignore(commctrl.InitCommonControlsEx(record { dwICC : 1 }))
+    case winuser.CreateWindowExA(0, "SysHeader32", "x", 2^31, 0, 0, 30, 20, 'none, 'none, 'none, 'none) {
+        'some(h) -> { ignore(winuser.SendMessageA(h, 32769, 1234567, 1234567)); ignore(print.print_int(7)) }
+        'none -> ignore(print.print_str("no window"))
+    }
+}

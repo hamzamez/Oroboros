@@ -1,0 +1,8 @@
+module windows/views {
+    use windows/minwindef
+    use windows/atoms
+    // stands for the claim's `where` on WNDPROC, which no callback's claim takes yet
+    fn entered(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (r ∈ 0..1) pure ensure r <= `windows/atoms.message`(m, w, l) { host expr "add i64 0, 1" }
+    // stands for the `ensure` on notice's result
+    fn changed(l ∈ minwindef.LPARAM, code ∈ minwindef.UINT) (r ∈ 0..1) pure ensure r <= `windows/atoms.changed`(l) { host expr "add i64 0, 1" }
+}

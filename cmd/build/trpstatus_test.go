@@ -19,8 +19,8 @@ use llvm as x
 fn bit(b) { if b { 1 } else { 0 } }
 export fn main() {
     ignore(bit(case libloaderapi.LoadLibraryA("Msftedit.dll") { 'some(m) -> true; 'none -> false }))
-    case winuser.CreateWindowExA(0, "RICHEDIT50W", "", 4, 0, 0, 300, 200, 'none, 'none, 'none, x.null()) {
-        'some(e) -> case winuser.CreateWindowExA(0, "STATIC", "", 0, 0, 0, 10, 10, 'none, 'none, 'none, x.null()) {
+    case winuser.CreateWindowExA(0, "RICHEDIT50W", "", 4, 0, 0, 300, 200, 'none, 'none, 'none, 'none) {
+        'some(e) -> case winuser.CreateWindowExA(0, "STATIC", "", 0, 0, 0, 10, 10, 'none, 'none, 'none, 'none) {
             'some(bar) -> {
                 ignore(winuser.SetWindowTextA(e, "ab\r\ncde\r\nf"))
                 ignore(richedit.ExSetSel(e, record { cpMin : 5, cpMax : 5 }))

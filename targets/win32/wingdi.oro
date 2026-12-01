@@ -25,7 +25,7 @@ module windows/wingdi {
     }
     // int GetObjectA(HANDLE h, int c, LPVOID pv), the family: an object's
     // description into pv, c bytes of it (none, and the size needed, at NULL).
-    fn GetObjectA(h ∈ winnt.HANDLE, c ∈ minwindef.INT, pv ∈ ptr) (r ∈ minwindef.INT) { host expr call GetObjectA stdcall lib "gdi32" }
+    fn GetObjectA(h ∈ winnt.HANDLE, c ∈ minwindef.INT, pv ∈ Option(ptr)) (r ∈ minwindef.INT) { host expr call GetObjectA stdcall lib "gdi32" }
     // GetObjectA of a font, its LOGFONTA (ADR 0141): the size is the struct's, 60 on
     // both triples, and the answer the bytes written, 0 on failure.
     fn GetObjectA_LOGFONTA(h ∈ windef.HFONT) (lf ∈ LOGFONTA, n ∈ minwindef.INT) {

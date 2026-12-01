@@ -1,0 +1,8 @@
+module windows/lentraw {
+    use windows/basetsd
+    use windows/winnt
+    use windows/lent
+    fn memcpy(d ∈ ptr, s ∈ ptr, n ∈ basetsd.SIZE_T) (r ∈ winnt.LPSTR) { host expr call memcpy lib "ntdll" }
+    fn CopyNotice(p ∈ ptr) (n ∈ lent.NMHDR, r ∈ winnt.LPSTR) { host expr call memcpy(&n, p, 24) lib "ntdll" }
+    fn CopyListview(p ∈ ptr) (n ∈ lent.NMLISTVIEW, r ∈ winnt.LPSTR) { host expr call memcpy(&n, p, 64) lib "ntdll" }
+}

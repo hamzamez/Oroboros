@@ -1327,6 +1327,7 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 	// closes the imports; it stops when a pass glues nothing, which it must,
 	// since each pass glues at least one of finitely many paths.
 	var overridden []string
+	trusted := map[string]bool{} // the target's own definitions, which may have addresses (address.go)
 	glued := map[string]bool{}
 	// A VARIADIC DECLARATION's fixed parameter count, by the qualified name a
 	// call resolves to (spec/variadic.md §3): the target's `variadic` forms.
@@ -1385,6 +1386,7 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 					}
 					m.Uses[f.Alias] = f.Name
 				case "def":
+					trusted[qualify(path, f.Name)] = !f.Fragment || PlantFragmentIsTarget
 					if _, dup := m.Defs[f.Name]; dup {
 						overridden = append(overridden, qualify(path, f.Name))
 					} else {
@@ -1732,6 +1734,10 @@ func loadWith(forms []Form, resolve Resolver, th TargetTheory) (*Program, []*Ter
 			return nil, nil, err
 		}
 		terms = append(terms, t)
+	}
+	// A PROGRAM HAS NO ADDRESSES (ADR 0084, address.go)
+	if err := noAddresses(p, terms, trusted, th); err != nil {
+		return nil, nil, err
 	}
 	// A DEFINITION'S `ensure` IS A FACT OF ITS CALLER (ensured.go): as the program's
 	// headers and bindings are written, before any of them is flattened.

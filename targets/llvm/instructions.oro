@@ -163,6 +163,9 @@ module llvm {
     // zero-extended to the word where the triple's pointer is narrower (i686's
     // 32 bits, ADR 0122 item 6), so a sentinel is not compared through it.
     fn address(p ∈ ptr) (-2^63..2^63-1) pure { host expr "ptrtoint ${p} to i64" }
+    // `inttoptr`, the pointer at an integer: total, and its result is an address, which no
+    // program has (ADR 0084 item 5; core/address.go). A target's term says whose it is.
+    fn pointer(a ∈ -2^63..2^63-1) (ptr) pure { host expr "inttoptr ${a} to ptr" }
     // THE ALL-ONES POINTER at the triple's width: Win32's INVALID_HANDLE_VALUE,
     // (HANDLE)−1 (ADR 0112). `inttoptr` of −1 truncates to the pointer's width,
     // so the comparison is right on every triple, where address(p) == −1 is

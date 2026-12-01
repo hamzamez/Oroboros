@@ -24,7 +24,6 @@ use windows/windef
 use windows/fileapi
 use windows/handleapi
 use windows/processenv
-use llvm as x
 use win/print
 
 fn bit(c ∈ Bool) { if c { 1 } else { 0 } }
@@ -37,7 +36,7 @@ fn save(path ∈ String, w ∈ windef.HWND) (Int) where nulfree(path) {
         n = winuser.GetWindowTextA(w, t)
         (t, n)
     }
-    case fileapi.CreateFileA(path, 2^30, 0, x.null(), 2, 128, 'none) { // GENERIC_WRITE, CREATE_ALWAYS
+    case fileapi.CreateFileA(path, 2^30, 0, 'none, 2, 128, 'none) { // GENERIC_WRITE, CREATE_ALWAYS
         'some(h) -> {
             (put, ok) = fileapi.WriteFile(h, b[0:r])
             ignore(ok)
@@ -51,7 +50,7 @@ fn save(path ∈ String, w ∈ windef.HWND) (Int) where nulfree(path) {
 // LOAD: the file's first 64 bytes, OPEN_EXISTING; the count read, its bytes
 // printed, or −1 where the file could not be opened
 fn load(path ∈ String) (Int) where nulfree(path) {
-    case fileapi.CreateFileA(path, 2^31, 1, x.null(), 3, 128, 'none) { // GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING
+    case fileapi.CreateFileA(path, 2^31, 1, 'none, 3, 128, 'none) { // GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING
         'some(h) -> {
             (b, got) = {
                 var t := array { 0 : _ ∈ 0..63 }
@@ -71,7 +70,7 @@ fn load(path ∈ String) (Int) where nulfree(path) {
 }
 
 export fn main() {
-    case winuser.CreateWindowExA(0, "STATIC", "TinyRetroPad", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, x.null()) {
+    case winuser.CreateWindowExA(0, "STATIC", "TinyRetroPad", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, 'none) {
         'some(w) -> {
             ignore(print.print_int(save("trp-save.txt", w)))
             ignore(winuser.DestroyWindow(w))

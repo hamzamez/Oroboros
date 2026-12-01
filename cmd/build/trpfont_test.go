@@ -32,7 +32,7 @@ fn courier() (r ∈ Array(0..255)) ensure len(r) == 32 {
 }
 export fn main() {
     ignore(bit(case libloaderapi.LoadLibraryA("Msftedit.dll") { 'some(m) -> true; 'none -> false }))
-    case winuser.CreateWindowExA(0, "RICHEDIT50W", "text", 4, 0, 0, 100, 200, 'none, 'none, 'none, x.null()) {
+    case winuser.CreateWindowExA(0, "RICHEDIT50W", "text", 4, 0, 0, 100, 200, 'none, 'none, 'none, 'none) {
         'some(e) -> {
             lf = record { lfHeight : 0, lfWidth : 0, lfEscapement : 0, lfOrientation : 0, lfWeight : 700, lfItalic : 1, lfUnderline : 0, lfStrikeOut : 0,
                 lfCharSet : 0, lfOutPrecision : 0, lfClipPrecision : 0, lfQuality : 0, lfPitchAndFamily : 0, lfFaceName : courier() }
@@ -60,7 +60,7 @@ use llvm as x
 fn bit(b) { if b { 1 } else { 0 } }
 export fn main() {
     ignore(bit(case libloaderapi.LoadLibraryA("Msftedit.dll") { 'some(m) -> true; 'none -> false }))
-    case winuser.CreateWindowExA(0, "RICHEDIT50W", "a\nb\nc\nd\ne\nf\ng\nh\ni\nj\nk\nl", 4, 0, 0, 300, 200, 'none, 'none, 'none, x.null()) {
+    case winuser.CreateWindowExA(0, "RICHEDIT50W", "a\nb\nc\nd\ne\nf\ng\nh\ni\nj\nk\nl", 4, 0, 0, 300, 200, 'none, 'none, 'none, 'none) {
         'some(e) -> case winuser.GetDC('none) {
             'some(dc) -> {
                 (w, h) = printing.page(dc)
@@ -106,7 +106,7 @@ use menus
 use llvm as x
 fn bit(b) { if b { 1 } else { 0 } }
 export fn main() {
-    case winuser.CreateWindowExA(0, "STATIC", "x", 12582912, 0, 0, 100, 100, 'none, 'none, 'none, x.null()) {
+    case winuser.CreateWindowExA(0, "STATIC", "x", 12582912, 0, 0, 100, 100, 'none, 'none, 'none, 'none) {
         'some(w) -> {
             ignore(print.print_int(bit(menus.create(w))))
             m = winuser.GetMenu(w)
@@ -167,7 +167,7 @@ export fn main() {
     ignore(print.print_int(run("37", 2)))
     ignore(print.print_int(run("", 1)))
     ignore(bit(case libloaderapi.LoadLibraryA("Msftedit.dll") { 'some(m) -> true; 'none -> false }))
-    case winuser.CreateWindowExA(0, "RICHEDIT50W", "ab\ncde\nf", 4, 0, 0, 300, 200, 'none, 'none, 'none, x.null()) {
+    case winuser.CreateWindowExA(0, "RICHEDIT50W", "ab\ncde\nf", 4, 0, 0, 300, 200, 'none, 'none, 'none, 'none) {
         'some(e) -> {
             ignore(print.print_int(bit(goto.go_to(e, 2))))
             ignore(print.print_int(at(e)))

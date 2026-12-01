@@ -20,7 +20,6 @@ use windows/winnt
 use windows/fileapi
 use windows/handleapi
 use windows/processenv
-use llvm as x
 use win/print
 
 cap = 16
@@ -69,7 +68,7 @@ fn read_all(h ∈ winnt.HANDLE, out ∈ winnt.HANDLE) {
 export fn main() {
     data = utf8_encode(text)
     out = processenv.GetStdHandle(2^32 - 11)
-    case fileapi.CreateFileA("oro-tail.tmp", 2^31 + 2^30, 0, x.null(), 2, 128, 'none) {
+    case fileapi.CreateFileA("oro-tail.tmp", 2^31 + 2^30, 0, 'none, 2, 128, 'none) {
         'some(h) -> {
             ignore(fileapi.WriteFile(h, data))
             var hi := 0

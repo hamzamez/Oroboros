@@ -14,7 +14,6 @@ use windows/windef
 use windows/sysinfoapi
 use windows/datetimeapi
 use windows/richedit
-use llvm as x
 use dialogs
 use title
 
@@ -44,7 +43,7 @@ pub fn save_file(edit ∈ windef.HWND, path ∈ Array(0..255)) (Bool) where ∃ 
             r = winuser.GetWindowTextA(edit, b)
             (b, r)
         }
-        case fileapi.CreateFileA(path, generic_write, 0, x.null(), create_always, attribute_normal, 'none) {
+        case fileapi.CreateFileA(path, generic_write, 0, 'none, create_always, attribute_normal, 'none) {
             'some(h) -> {
                 (put, ok) = fileapi.WriteFile(h, text[0:r])
                 ignore(handleapi.CloseHandle(h))

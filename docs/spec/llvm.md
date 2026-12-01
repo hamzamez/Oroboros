@@ -396,11 +396,23 @@ triple (ADR 0126).
 | 0..2^w−1, w ∈ {8, 16, 32} | unsigned, `iw` | `trunc` from i64 | `zext` to i64 |
 | −2⁶³..2⁶³−1 | 64-bit, `i64` | as it is | as it is |
 | 0..2⁶⁴−1, where the target realizes the unsigned word | 64-bit unsigned, `i64` | the unsigned word, `u64-of` from the word | the unsigned word |
-| `ptr` | a pointer, `ptr` | as it is | as it is |
+| `ptr` | a pointer, `ptr`: only a target's own definitions have one (below) | as it is | as it is |
+| `Option(ptr)`, a pointer that may be NULL (ADR 0084 item 9) | a pointer, `ptr` | none ↦ `null`, and a program has no some | — |
 | a host type `host "T*"`, a handle kind (ADR 0146) | `T*`, `ptr` | as it is | as it is |
 | `Option(K)`, K a handle kind (ADR 0146) | K, `ptr` | some(h) ↦ h, none ↦ `null` | the declaration's `niche` ↦ none, h ↦ some(h) |
 | `String`, `where nulfree(a)` | `const char *`, `ptr` | its bytes, s + 8 (§4) | — |
 | ∅, or `host stmt` | `void` | — | — |
+
+**A program has no addresses** (ADR 0084 item 3, `core/address.go`, finding 213). An operation over `ptr` has a
+domain no header states: which addresses are mapped, whose region each is in, until when. So the set is abstract
+outside the target's own layers, as a type is outside its module (Reynolds 1983: a client with no operation that
+answers or takes a T is parametric in T): a definition of a program, of a library, or of a library's `provides`
+fragment names no operation, declared or defined, with `ptr` in its result or its parameters, and has no `ptr` in
+its header; an entry point's parameter with no set, or `Any`, is not made one by its use. `Option(ptr)` at a
+parameter is no address: its one value there is `'none`. What a target's definitions do with addresses is trusted as
+its declarations are. The operations are so `inttoptr` and what reads through it (`llvm.pointer`, `str.at`), and
+Win32's `HeapAlloc`, `HeapFree`, `VirtualAlloc`, `RtlZeroMemory`, and the allocator's own. A pointer Windows gives for
+the life of the process is a kind of its own, as a handle is (`processenv.CommandLine`, item 13).
 
 `trunc` is exact on the set it is applied to, and `sext` and `zext` are the embedding back, so the
 call is ℤ's: out ∘ F ∘ in. The `declare` is the prototype's image, `dllimport` on a Windows triple,

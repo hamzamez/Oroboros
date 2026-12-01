@@ -15,7 +15,7 @@ module windows/fileapi {
     // answers a HANDLE, INVALID_HANDLE_VALUE ((HANDLE)−1) on failure, the reason
     // in GetLastError. The path is a C string, read as UTF-8 under the
     // manifest's code page (ADR 0091).
-    fn CreateFileA(p ∈ String, a ∈ minwindef.DWORD, s ∈ minwindef.DWORD, sa ∈ ptr, d ∈ minwindef.DWORD, f ∈ minwindef.DWORD, t ∈ Option(winnt.HANDLE)) (r ∈ Option(winnt.HANDLE)) where nulfree(p) {
+    fn CreateFileA(p ∈ String, a ∈ minwindef.DWORD, s ∈ minwindef.DWORD, sa ∈ Option(ptr), d ∈ minwindef.DWORD, f ∈ minwindef.DWORD, t ∈ Option(winnt.HANDLE)) (r ∈ Option(winnt.HANDLE)) where nulfree(p) {
         host expr call CreateFileA stdcall lib "kernel32" niche -1
     }
 
@@ -70,7 +70,7 @@ module windows/fileapi {
     // SetFilePointerEx(h, distance, &new, method): the LARGE_INTEGER by value,
     // eight bytes in one register on x86-64 and two stack slots on i686, as an
     // i64 is; the new position not asked for (null), FILE_BEGIN 0.
-    fn SetFilePointerEx(h ∈ winnt.HANDLE, d ∈ winnt.LARGE_INTEGER, np ∈ ptr, m ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetFilePointerEx stdcall lib "kernel32" }
+    fn SetFilePointerEx(h ∈ winnt.HANDLE, d ∈ winnt.LARGE_INTEGER, np ∈ Option(ptr), m ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetFilePointerEx stdcall lib "kernel32" }
 
     // DWORD SetFilePointer(_In_ HANDLE hFile, _In_ LONG lDistanceToMove,
     // _Inout_opt_ PLONG lpDistanceToMoveHigh, _In_ DWORD dwMoveMethod): the

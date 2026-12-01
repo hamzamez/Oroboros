@@ -9,8 +9,11 @@ module windows/processenv {
     // integers 4294967286, 4294967285 and 4294967284.
     fn GetStdHandle(n ∈ minwindef.DWORD) (r ∈ winnt.HANDLE) { host expr call GetStdHandle stdcall lib "kernel32" }
 
-    // THE COMMAND LINE, a C string Win32 owns (the process's, never freed).
-    fn GetCommandLineA() (r ∈ ptr) { host expr call GetCommandLineA stdcall lib "kernel32" }
+    // THE COMMAND LINE, a C string Win32 owns, the process's and never freed: a view that
+    // lasts (ADR 0084 item 13), so a kind of its own, as a handle is, of which a program holds the one
+    // value Win32 gives it and which lstrlenA and lstrcpynA take (winbase.oro).
+    set CommandLine = host "COMMANDLINE__*"
+    fn GetCommandLineA() (r ∈ CommandLine) { host expr call GetCommandLineA stdcall lib "kernel32" }
 
     // GetEnvironmentVariableA(name, buffer, size): the length without the NUL
     // when it fits, the size it needs with the NUL when not, 0 when absent or

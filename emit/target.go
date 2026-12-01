@@ -1354,6 +1354,12 @@ func loadProvides(im *core.Imports, name string, libDirs []string) (*Target, []s
 			return nil, nil, err
 		}
 	}
+	for m, fs := range out.Defs {
+		for i := range fs {
+			fs[i].Fragment = true
+		}
+		out.Defs[m] = fs
+	}
 	if len(out.Prims) == 0 && len(out.Defs) == 0 {
 		if len(out.Misplaced) > 0 {
 			return &Target{Name: name, Types: map[string]string{}, Prims: map[string]Prim{},

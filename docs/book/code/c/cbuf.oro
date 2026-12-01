@@ -2,7 +2,6 @@ use windows/winuser
 use windows/windef
 use windows/fileapi
 use windows/handleapi
-use llvm as x
 use win/print
 
 fn bit(c ∈ Bool) { if c { 1 } else { 0 } }
@@ -16,7 +15,7 @@ fn touch(w ∈ windef.HWND) {
     ignore(print.print_int(r))
     case {
         r > 0 -> {
-            made = case fileapi.CreateFileA(b, 2^30, 0, x.null(), 2, 128, 'none) {
+            made = case fileapi.CreateFileA(b, 2^30, 0, 'none, 2, 128, 'none) {
                 'some(h) -> {
                     ignore(handleapi.CloseHandle(h))
                     1
@@ -31,7 +30,7 @@ fn touch(w ∈ windef.HWND) {
 }
 
 export fn main() {
-    case winuser.CreateWindowExA(0, "STATIC", "trp-name.txt", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, x.null()) {
+    case winuser.CreateWindowExA(0, "STATIC", "trp-name.txt", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, 'none) {
         'some(w) -> {
             touch(w)
             ignore(winuser.DestroyWindow(w))

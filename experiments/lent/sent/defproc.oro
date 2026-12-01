@@ -1,0 +1,9 @@
+use win/print
+use windows/winuser
+use windows/windef
+export fn main() {
+    case winuser.CreateWindowExA(0, "STATIC", "x", 0, 0, 0, 30, 20, 'none, 'none, 'none, 'none) {
+        'some(h) -> { ignore(winuser.DefWindowProcA(h, 12, 0, 1234567)); ignore(print.print_int(7)) }
+        'none -> ignore(print.print_str("no window"))
+    }
+}

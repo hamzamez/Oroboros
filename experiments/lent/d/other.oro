@@ -1,0 +1,75 @@
+use win/print
+use windows/winuser
+use windows/windef
+use windows/minwindef
+use windows/commctrl
+use windows/lent
+use windows/views
+
+set S = record { sel ∈ -1..1000 }
+
+fn step(s ∈ S inout, h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (minwindef.LRESULT) {
+    k = views.entered(m, w, l)
+    case {
+        k != 1 -> 0
+        m == 1 -> {
+            var b := array { 0 : _ ∈ 0..63 }
+            n = lent.name(m, w, l, b)
+            c = lent.created(m, w, l)
+            ignore(print.print_int(c.cx))
+            ignore(print.print_int(n))
+            ignore(print.print_int(if len(b) > 0 { b[0] } else { 0 }))
+            0
+        }
+        m == 36 -> {
+            mm = lent.minmax(m, w, w)
+            lent.set_minmax(m, w, l, mm with { ptMinTrackSize : record { x : 400, y : mm.ptMinTrackSize.y } })
+            0
+        }
+        m == 78 -> {
+            n = lent.notice(m, w, l)
+            c = views.changed(l, n.code)
+            if c == 1 && n.code == 2^32 - 101 {
+                v = lent.listview(m, w, l)
+                if v.uNewState == 2 && v.iItem >= 0 && v.iItem <= 1000 { s.sel := v.iItem }
+            }
+            0
+        }
+        m == 74 -> {
+            var b := array { 0 : _ ∈ 0..63 }
+            n = lent.data(m, w, l, b)
+            ignore(print.print_int(n))
+            ignore(print.print_int(if len(b) > 4 { b[4] } else { 0 }))
+            1
+        }
+        else -> winuser.DefWindowProcA(h, m, w, l)
+    }
+}
+
+fn fill(list ∈ windef.HWND) {
+    item = record { mask : 1, iItem : 0, iSubItem : 0, state : 2, stateMask : 2, pszText : "row", lParam : 0 }
+    ignore(lent.InsertItem(list, item))
+    ignore(lent.InsertItem(list, item))
+    ignore(lent.InsertItem(list, item))
+    ignore(lent.SetItemState(list, 2, item))
+}
+
+export fn main() {
+    var s := record { sel : -1 }
+    ignore(commctrl.InitCommonControlsEx(record { dwICC : 1 }))
+    ignore(winuser.RegisterClassA(record { style : 0, lpfnWndProc : fn(h, m, w, l) { step(s, h, m, w, l) }, cbClsExtra : 0, cbWndExtra : 0,
+        hInstance : 'none, hIcon : 'none, hCursor : 'none, hbrBackground : 'none, lpszClassName : "OroLent" }))
+    case winuser.CreateWindowExA(0, "OroLent", "name", 13565952, 1, 2, 300, 200, 'none, 'none, 'none, 'none) {
+        'some(h) -> {
+            case winuser.CreateWindowExA(0, "SysListView32", "", 2^30 + 1, 0, 0, 100, 100, 'some(h), 'none, 'none, 'none) {
+                'some(list) -> fill(list)
+                'none -> ignore(print.print_str("no list"))
+            }
+            ignore(lent.SendData(h, record { dwData : 7, lpData : array { 104, 101, 108, 108, 111 } }))
+            ignore(print.print_int(s.sel))
+            (rc, ok) = winuser.GetClientRect(h)
+            ignore(print.print_int(if rc.right > 300 { 1 } else { 0 }))
+        }
+        'none -> ignore(print.print_str("no window"))
+    }
+}

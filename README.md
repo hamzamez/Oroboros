@@ -154,28 +154,27 @@ them and checked against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-11-30.* The latest assessment is [docs/assessment-2026-11-30.md](docs/assessment-2026-11-30.md);
+*Updated 2026-12-01.* The latest assessment is [docs/assessment-2026-12-01.md](docs/assessment-2026-12-01.md);
 each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
 
 **The plan of the latest assessment**, a wrong answer first, then what a program needs first:
-1. A statement `if` that does something, or writes something, is compiled once, with what follows it once, **done**
-   ([joins](gauntlet/results/joins-2026-11-30.md)): what follows was copied into each side, and sixteen in a row did not compile.
-2. Every place a program states a claim, against what checks it and what believes it, **done**
-   ([setclaim](gauntlet/results/setclaim-2026-11-30.md)), and before it three programs that read or wrote past a table's end and compiled
-   ([ownvar](gauntlet/results/ownvar-2026-11-30.md)).
-3. TinyRetroPad, a Notepad in assembly, written in the language whole, **done** (2026-12-01,
-   [trpwindow](gauntlet/results/trpwindow-2026-12-01.md)): twelve modules, its window last, on 32- and 64-bit Windows.
-4. A claim on a result made from a variant, **done** ([prodelems](gauntlet/results/prodelems-2026-12-01.md), with a program
-   that read past a table's end and compiled); a cell's value after a call; one wrong bound on Windows.
-5. The shapes of the faults found, run on every target; forty random programs, each checked against what it means, are in every check
-   ([loopcarry](gauntlet/results/loopcarry-2026-12-01.md)). 6. The two of the gauntlet's seven programs Windows lacks for want of their C
-   references. 7. The merge sort's own claim. 8. Further Go packages.
+1. Correct programs refused, found writing the book: a record handed from one function to another, an assumption that does not prove itself, and a choice
+   (`case`, `if`) whose sides go round the loop.
+2. Windows calls a program can still crash: a file search used after it is closed, a block of memory freed twice, a text searched with no
+   zero at its end; and a dialog written as a value, where today it is bytes.
+3. The rest of what the book found. 4. A cell's value after a call; one wrong bound on Windows. 5. The two of the gauntlet's seven programs Windows lacks for want
+   of their C references. 6. The merge sort's own claim. 7. Further Go packages. 8. What the compiler's tests spend their time on.
 
-**The plan before it** (agreed 2026-11-29) is done but what is above: what a call does to the memory it is given, two parts of
+**The plan before it** (2026-11-30) is done but what is above: a statement `if` compiled once with what follows it, every claim against what checks it, TinyRetroPad,
+a Notepad in assembly, written in the language whole, on 32- and 64-bit Windows ([trpwindow](gauntlet/results/trpwindow-2026-12-01.md)), and forty
+random programs, each checked against what it means, in every check; and, unplanned, what Windows reads of a number a program gives it
+([lent](gauntlet/results/lent-2026-12-01.md), [winclass](gauntlet/results/winclass-2026-12-01.md)).
+
+**The one before it** (agreed 2026-11-29) is done but what is above: what a call does to the memory it is given, two parts of
 one buffer, structs the platform keeps, the browser's first page, functions' promises about what they fill, tables of integers
 of any size, maps keyed by strings, Go's `json.Marshal`, errors at their place, numerals in a base.
 
-**The one before** (set 2026-11-28), in order:
+**And the one before** (set 2026-11-28), in order:
 1. The full check, **done** (2026-11-28, [targetleak](gauntlet/results/targetleak-2026-11-28.md)).
    **Next**: the operations a library takes from each platform, written as the platform's own checked
    declarations and not as copied text. On Go the files and the environment are done

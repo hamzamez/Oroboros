@@ -105,17 +105,19 @@ ADRs, [spec/state.md](docs/spec/state.md), and the current assessment. Measureme
 [gauntlet/results/](gauntlet/results/) are the authority: every design claim here not measured has been
 wrong about half the time.
 
-**The current assessment is [assessment-2026-11-30.md](docs/assessment-2026-11-30.md)**; read it before
+**The current assessment is [assessment-2026-12-01.md](docs/assessment-2026-12-01.md)**; read it before
 planning. **Its plan, §5, is the order in force** (the rule hamza's, 2026-11-28: a wrong answer first, then what a
-program needs, a linear extension of what is stated over what): 1. ~~a conditional that writes is a join point~~
-done (ADR 0198, [unitjoin](gauntlet/results/unitjoin-2026-11-30.md), [joins](gauntlet/results/joins-2026-11-30.md)); 2. ~~what decides each
-claim~~ done ([setclaim](gauntlet/results/setclaim-2026-11-30.md)), and three false proofs it was
-preceded by ([ownvar](gauntlet/results/ownvar-2026-11-30.md)); 3. ~~TinyRetroPad~~
-done, whole, on both triples (`examples/trp/`, [trpdocument](gauntlet/results/trpdocument-2026-12-01.md), ADR 0199, [trpwindow](gauntlet/results/trpwindow-2026-12-01.md)); 4. ~~finding 180~~ done ([prodelems](gauntlet/results/prodelems-2026-12-01.md)), a cell's `x'`, finding 137; 5. the
-round's fault shapes as differential cases (random programs with an oracle, 40 a run, done: `cmd/gen/random_test.go`, [loopcarry](gauntlet/results/loopcarry-2026-12-01.md)); 6. the gauntlet's G4 and G3's tally on windows; 7. the run table, then
-binary search and the merge's `ensure` (ADR 0177); 8. further packages by golib's method; Q. the quiet machine's list.
-**The plan before it**, [assessment-2026-11-29](docs/assessment-2026-11-29.md) §5 (hamza, 2026-11-29: "I agree to the order"), done but
-its items 5, 7 and 13's remainders, which are items 3, 4 and 7 above. **The plan before that**,
+program needs, a linear extension of what is stated over what): 1. the book's 308, 301, 302, then 304 (a tail under the guarded choice and
+`if`, agreed); 2. Win32's agreed four (a search as a scope, the global heap the target's, FindTextEx's zero; a dialog as a value, its surface first); 3. the book's
+300, 303, 309, 307, 305, 306; 4. a cell's `x'` (branch `cell-prime`), finding 137; 5. the gauntlet's G4 and G3's tally on windows; 6. the run table, then
+binary search and the merge's `ensure` (ADR 0177); 7. further packages by golib's method; 8. what `cmd/build`'s 1,382 s of tests time; Q. the quiet machine's list.
+**The plan before it**, [assessment-2026-11-30](docs/assessment-2026-11-30.md) §5, is done but its items 4's remainders, 6, 7 and 8, which are items 4 to 7 above: a join
+point (ADR 0198, [unitjoin](gauntlet/results/unitjoin-2026-11-30.md), [joins](gauntlet/results/joins-2026-11-30.md)), what decides each
+claim ([setclaim](gauntlet/results/setclaim-2026-11-30.md), [ownvar](gauntlet/results/ownvar-2026-11-30.md)), TinyRetroPad
+whole, on both triples (`examples/trp/`, [trpdocument](gauntlet/results/trpdocument-2026-12-01.md), ADR 0199, [trpwindow](gauntlet/results/trpwindow-2026-12-01.md)), finding 180
+([prodelems](gauntlet/results/prodelems-2026-12-01.md)), the fault shapes as random programs with an oracle, 40 a run (`cmd/gen/random_test.go`, [loopcarry](gauntlet/results/loopcarry-2026-12-01.md)).
+**The one before**, [assessment-2026-11-29](docs/assessment-2026-11-29.md) §5 (hamza, 2026-11-29: "I agree to the order"), done but
+its items 7 and 13's remainders, which are items 4, 6 and 7 above. **The plan before that**,
 [assessment-2026-11-28](docs/assessment-2026-11-28.md) §5 (set 2026-11-28, during hamza's night for the Go library: "what needs a
 choice or a decision or a wall set it aside, everything else add it"), in order: 1. ~~the full check~~ done
 (878518da);

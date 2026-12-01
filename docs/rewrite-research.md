@@ -111,7 +111,7 @@ d = a / b;  if b != 0 { d } else { 0 }           // accepted
 d = a / b;  if b != 0 { d + d } else { 0 }       // refused: `/` requires b != 0
 ```
 
-and `x = t[i]; if i < len(t) { x }` is accepted, `{ x + x }` refused. β substitutes what is read once, so a line's obligation is owed under a guard the line is not under. **A verdict depends on how
+and `x = t[i]; if i < len(t) { x }` is accepted, `{ x + x }` refused. β substitutes what is read once, so a line's obligation is owed under a guard the line is not under, and a line nothing reads owes nothing: `x = t[i]; 7` is accepted whatever i is. **A verdict depends on how
 many times a name is read.** No answer is wrong, since nothing is evaluated where it is not defined. But it is not a law a program can be written to.
 
 ---
@@ -242,13 +242,14 @@ is the Omega test (tables of integers, nothing else), and it would be the larges
 **L1. A binding is evaluated where it is written, and its obligations are owed there.** `d = a / b` owes `b != 0` at that line, read once, twice or never. It settles finding 237, and makes ADR 0071's sentence the semantics instead of a property of β. A program that leaned on the other is refused and moves its line under its guard. (A rule `array { e : k }`
 and a λ are values: their bodies owe at each application, as now.) **Recommended: yes.**
 
-**L2. A place is a static value while its scope lasts.** A λ may capture one, hand it on, be bound and called; a definition may take one. Two rules replace R0–R4, M1–M4 and three refusals: *a place does not leave its scope* (in a result, a table, a host's keeping), and *what a host's call is lent does not overlap* (ADR 0191). **Recommended: yes.** It accepts the four
+**L2. A place is a static value while its scope lasts.** A λ may capture one, hand it on, be bound and called; a definition may take one. Three rules replace R0–R4, M1–M4 and three refusals: *a place does not leave its scope* (in a result, a table, a host's keeping); *what a call is lent does not overlap* (ADR 0191); and *a buffer's value is not read once the buffer is written over* (W7, linearity, which the IR decides). The third is R1's, kept for what it protects: `d = b; b[0] := 7; d[0]` is refused still, `d = b; x = d[0]; b[0] := 7` no more.
+(Corrected the same day: this said two rules, and the book's §15.5 run on the prototype is refused by W7, whose message would be the surface's.) **Recommended: yes.** It accepts the four
 programs of §1.3. One question inside it: `both(n, n)` on two `inout` parameters has a meaning by reference (one place), and another by copy; keep it refused.
 
 **L3. A `var` may stand around a jump.** The reader's sort forbids it only because a scope was a region. **Recommended: yes.**
 
 **L4. An entry point's parameters state their sets.** 98 of the 104 exports with parameters already do. An unknown value is then born with its kind (2.7), and the inference of a parameter from its uses goes (and `addressInferred`, `AscribeParams`, *cannot determine a type*). A definition that is no entry point stays a template, its
-parameters free. **Recommended: yes.** The differential's `run` is no entry point.
+parameters free. **Recommended: yes**, where a program is compiled: `oro`, which only reduces, asks nothing, so the book's chapters 2 to 6 stand. Of the book's 358 compiled exports with parameters two state a set short, both meant to be refused.
 
 ### 4.2 Rules that cost and buy nothing
 
@@ -313,7 +314,7 @@ datum, the IR: specified and its four printers built in two days in September, i
 
 1. **The rewrite**: the evaluator (recommended), or the term typed and kept, or as we are.
 2. **L1**, a binding's obligations owed at its line.
-3. **L2**, a place a static value, two rules for nine.
+3. **L2**, a place a static value, three rules for nine.
 4. **L3**, a `var` around a jump. **L4**, an entry point states its sets.
 5. **The gate** of §4.4 in the place of byte identity, for the rewrite's length.
 6. **The order**: the rewrite now, the plan in force after it.

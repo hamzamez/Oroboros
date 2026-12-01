@@ -402,6 +402,49 @@ Without the `1 +` it compiles. A loop's own arms are still the better place for 
 are a list of what the loop can do, every way round and every way out, in one flat column. An `if` inside an arm is for a decision
 that reads what the arm has just bound, as a binary search reads its middle element.
 
+Here is such a decision. The square root of a whole number, rounded down, can be found the way
+a word is found in a dictionary: keep two numbers the answer lies between, look at the middle,
+and throw away the half it is not in.
+
+<!-- file docs/book/code/loop/isqrt.oro -->
+```go
+use io
+
+// the largest r with r * r <= n
+fn isqrt(n ∈ 0..10^12) (Int) {
+    loop lo = 0, hi = 1000001 {
+        hi - lo <= 1 -> lo
+        else -> {
+            mid = lo + (hi - lo) / 2
+            if mid * mid <= n { again(mid, hi) } else { again(lo, mid) }
+        }
+    }
+}
+
+export fn main() {
+    io.print_int(isqrt(0))
+    io.print_int(isqrt(15))
+    io.print_int(isqrt(16))
+    io.print_int(isqrt(2000000))
+    io.print_int(isqrt(10^12))
+}
+```
+
+<!-- run go docs/book/code/loop/isqrt.oro -->
+```
+0
+3
+4
+1414
+1000000
+```
+
+The loop keeps `lo` and `hi` with `lo * lo <= n` and `hi * hi > n`. Each turn it binds the
+middle, `mid`, once, and then *chooses how to go round*: the `if` is the last thing the arm does,
+and each side is an `again`. Without a choice in that place the middle would have to be written
+out in two guards and again in each `again`, four times. Twenty turns find the root of a
+million million, since each halves what is left.
+
 With the wrong number of values:
 
 <!-- file docs/book/code/loop/no-arity.oro.txt -->

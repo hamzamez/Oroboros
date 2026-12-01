@@ -1432,10 +1432,21 @@ point too, found eleven, four fixed:
 215. **A quoted name could be the compiler's own** (2026-12-01): `` `#null:windows/windef:HWND`() `` was a window that is none, and a parameter named
      `` `#k` `` captured the tuple's. **Fixed** (the same).
 216. **A window's message sent to a window of another class** (2026-12-01, the compiler's session):
-     `richedit.ExLineFromChar(w, 1234567)`, w a tooltip, crashes on both Windows triples; `w ∈ HWND` is any window. Open.
+     `richedit.ExLineFromChar(w, 1234567)`, w a tooltip, crashes on both Windows triples; `w ∈ HWND` is any window. **Fixed** for the
+     rich edit control (ADR 0201: `richedit.RICHEDIT`, chapter 21 §21.4); other classes of window have no kind yet.
 217. **A dialog's template is any table of bytes** (2026-12-01, the compiler's session): `DialogBoxIndirectParamA` of 18 bytes
      promising 200 controls crashes. Open.
 218. **`FindTextEx`'s text with no UTF-16 zero compiles** (2026-12-01, the compiler's session), reading past the text. Open.
+219. **A find handle is any HANDLE** (2026-12-01, the compiler's session): `FindNextFileA` of a console handle, or after `FindClose`,
+     crashes. The first half **fixed** (ADR 0201, a search's handle is a `fileapi.FIND`); a handle used after it is closed is open.
+220. **`winbase.GlobalFree` twice of one block** corrupts the heap (2026-12-01, the compiler's session). Open.
+221. **`InitOnceExecuteOnce` of a block the program made** crashed or hung (2026-12-01, the compiler's session). **Fixed** (ADR 0201:
+     the block is made by `synchapi.InitOnceInitialize()`).
+222. **`CreateWindowExA` of the class `MDICLIENT`** with no parameter crashes (2026-12-01, the compiler's session). Open.
+223. **An `Option` of a handle kind no struct holds was refused in a window's state**, with `#null?:…` in the message (2026-12-01,
+     the compiler's session). **Fixed** (ADR 0201).
+224. **A claim past int64 that the body does not read was owed by nobody** (2026-12-01, the compiler's session): `fn f(n ∈ 0..2^64-1)
+     { 0 }` called at -5 compiled, and so did a parameter only an `invariant` or a ∀ reads. **Refused** (ADR 0202's step).
 
 Findings 219–299 are the compiler's session's to give, and 300 on the book's
 (`C:/d/oroboros-data/exchange/`, where each is recorded with its smallest program). Sections are
@@ -1445,18 +1456,20 @@ named by the numbers of 2026-12-01 from here on.
      `invariant … ans + ans + a <= n …` is accepted and the result's claim then refused as `[-inf, +inf]`; a first arm the invariant
      excludes makes it compile, as `examples/logic/bsearch.oro` has. Open.
 301. **A `where y != 0` at an entry point does not discharge the same `where` of what it calls** (2026-12-01): `divide requires y != 0
-     at a call, which does not follow`, with `ne(+0,y)` known. Open.
+     at a call, which does not follow`, with `ne(+0,y)` known. **Fixed** (2026-12-01, with ADR 0202).
 302. **A parameter's set on a helper hides the argument from the invariant's entry check** (2026-12-01): `0 <= x && x <=
-     #req("q", "n", …, x)` does not hold on entry. Open.
+     #req("q", "n", …, x)` does not hold on entry. **Fixed** (2026-12-01, with ADR 0202).
 303. **A loop variable started from a conditional or a shift is no term the entry check reads** (2026-12-01). Open.
 304. **A `case` ending a block that ends a loop's arm is refused as no tail** (2026-12-01), which costs a binary search its midpoint
-     written twice (chapter 1's tour avoids it; a question, if the rule is meant). Open.
+     written twice. **Answered and built** (ADR 0202, hamza 2026-12-01): a choice whose arms jump is a tail where it ends a clause or a
+     block. Chapter 13 §13.5 (a square root by bisection) and chapter 14 §14.10 (the search with its middle bound once) use it.
 305. **The JVM's result type is `long` for a result claimed inside 32 bits** (2026-12-01). No wrong answer. Open.
 306. **No zero of a record with a table component** (2026-12-01): a gap, not a defect; chapter 12's last section.
 307. **A variant at an entry point's parameter is refused as a closure**, `fn(#t, #p) { … }` (2026-12-01): the refusal is decided,
      the message is not about it. Chapter 11 §11.12 says in prose what is refused. Open.
 308. **A record handed from one definition's parameter to another's is an arity error** (2026-12-01), found writing chapter 12:
-     `fn says(p ∈ Place) { … north?(p) … }`. The chapter's example calls its one definition from `main`. Open.
+     `fn says(p ∈ Place) { … north?(p) … }`. The chapter's example calls its one definition from `main`. **Fixed** (2026-12-01, with
+     ADR 0202).
 309. **The length of a rule stored for a host is not known to be the rule's** (2026-12-01), found writing chapter 14: `ascii(coded,
      0, len(coded))` with `coded` a rule is refused, and compiles with `alloc` written by the author, as the chapter's example does.
      Open.

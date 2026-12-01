@@ -1245,6 +1245,48 @@ export fn main() {
 -1
 ```
 
+The middle position is written four times there. Since an arm may end in a choice whose sides
+each go round (chapter 13 §13.5), it can be bound once, and this is the form to write:
+
+<!-- file docs/book/code/tables/search-once.oro -->
+```go
+use io
+
+fn search(t, x) {
+    loop lo = 0, hi = len(t) {
+        lo < 0 || hi > len(t) || lo >= hi -> -1
+        else -> {
+            m = lo + (hi - lo) / 2
+            case {
+                t[m] < x -> again(m + 1, hi)
+                t[m] > x -> again(lo, m)
+                else -> m
+            }
+        }
+    }
+}
+
+export fn main() {
+    primes = array { 2, 3, 5, 7, 11, 13, 17, 19, 23, 29 }
+    io.print_int(search(primes, 17))
+    io.print_int(search(primes, 2))
+    io.print_int(search(primes, 29))
+    io.print_int(search(primes, 18))
+    io.print_int(search(array { }, 5))
+}
+```
+
+<!-- run go docs/book/code/tables/search-once.oro -->
+```
+6
+0
+9
+-1
+-1
+```
+
+The three forms are one search, and the arithmetic below is about all of them.
+
 Past the first arm, `0 <= lo`, `lo < hi` and `hi <= len(t)`. The index is lo + q with
 d = hi − lo ≥ 1 and q = ⌊d/2⌋, so 2q ≤ d, and q ≤ d − 1 because d ≥ 1. Then
 lo ≤ lo + q ≤ lo + d − 1 = hi − 1 < len(t): the index is in the table. Intervals cannot see it,

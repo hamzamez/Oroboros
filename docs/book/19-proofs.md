@@ -477,8 +477,9 @@ says *not proven*: the part between shrinks from both ends, which the terminatio
 not follow.
 
 Two lines of the program are there for the compiler and not for you. The midpoint is carried
-as a third loop variable instead of being computed where it is used, and the first arm tests
-five things the invariant already rules out. Both are because the analysis that keeps
+as a third loop variable, so that the invariant can speak of it, instead of being bound in the
+arm as chapter 14 §14.10's last form does. And the first arm tests five things the invariant
+already rules out. Both are because the analysis that keeps
 arithmetic inside the machine word reads ranges and not invariants: it has to see `lo < hi`
 as a test to know that `m` is a position. That is a gap in the compiler, and it is on the list
 at the end of this chapter. The first arm can never run, the invariant proves that it cannot,

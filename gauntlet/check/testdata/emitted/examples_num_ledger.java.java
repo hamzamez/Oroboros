@@ -5,1576 +5,416 @@ import java.nio.file.*;
 
 public final class examples_num_ledger.java {
 	public static long genMain() {
-		final String[] v2 = (oroArgs);
-		final int v3 = v2.length;
-		final boolean v5 = (v3 < 2);
-		if (v5) {
+		final String[] v1 = (oroArgs);
+		final int v2 = v1.length;
+		final boolean v4 = (v2 < 2);
+		if (v4) {
 			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept("usage: ledger FILE" + "\n");
 			return 0;
 		}
-		final String v12 = v2[1];
-		byte[] v13;
-		Exception v14;
-		try { v13 = Files.readAllBytes(Path.of(v12)); v14 = null; } catch (Exception $oroE) { v13 = null; v14 = $oroE; }
-		final boolean v15 = (v14 == null);
-		if (v15) {
-			final int v16 = v13.length;
-			final boolean v18 = (v16 >= 65536);
-			if (v18) {
+		final String v11 = v1[1];
+		byte[] v12;
+		Exception v13;
+		try { v12 = Files.readAllBytes(Path.of(v11)); v13 = null; } catch (Exception $oroE) { v12 = null; v13 = $oroE; }
+		final boolean v14 = (v13 == null);
+		if (v14) {
+			final int v15 = v12.length;
+			final boolean v17 = (v15 >= 65536);
+			if (v17) {
 				((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept("ledger: file is larger than this tool accepts" + "\n");
 				return 0;
 			}
-			int v34 = 0;
-			int v35 = 0;
-			boolean v36 = false;
-			int v37 = 0;
-			int v38 = 0;
-			long v39 = 0;
-			boolean v40 = false;
-			int v41 = 0;
 			int v33 = 0;
-			for (;; v41 = (v41 + 1)) {
-				final int v42 = v13.length;
-				final boolean v43 = (v41 > v42);
-				if (v43) {
-					if (v40) {
+			int v34 = 0;
+			boolean v35 = false;
+			int v36 = 0;
+			int v37 = 0;
+			long v38 = 0;
+			boolean v39 = false;
+			int v40 = 0;
+			int v32 = 0;
+			for (;; v40 = (v40 + 1)) {
+				final int v41 = v12.length;
+				final boolean v42 = (v40 > v41);
+				if (v42) {
+					if (v39) {
 						((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept("ledger: a line is not PRICE QUANTITY within the limits" + "\n");
-						v33 = 0;
+						v32 = 0;
 						break;
 					}
-					final long v50 = (v39 * 33);
-					final int v52 = (int) ((v50 % 400));
-					final long v53 = (v50 - v52);
-					final long v54 = (v53 / 400);
-					final int v57 = (v52 * 2);
-					final boolean v58 = (v57 > 400);
-					final boolean v59 = (v57 == 400);
-					long v60 = 0;
-					if (v58) {
-						final long v61 = (v54 + 1);
-						v60 = v61;
+					final long v49 = (v38 * 33);
+					final int v51 = (int) ((v49 % 400));
+					final long v52 = (v49 - v51);
+					final long v53 = (v52 / 400);
+					final int v56 = (v51 * 2);
+					final boolean v57 = (v56 > 400);
+					final boolean v58 = (v56 == 400);
+					long v59 = 0;
+					if (v57) {
+						final long v60 = (v53 + 1);
+						v59 = v60;
 					} else {
-						long v62 = 0;
-						if (v59) {
-							final boolean v64 = (v50 >= 0);
-							long v65 = 0;
-							if (v64) {
-								final long v66 = (v54 + 1);
-								v65 = v66;
+						long v61 = 0;
+						if (v58) {
+							final boolean v63 = (v49 >= 0);
+							long v64 = 0;
+							if (v63) {
+								final long v65 = (v53 + 1);
+								v64 = v65;
 							} else {
-								v65 = v54;
+								v64 = v53;
 							}
-							v62 = v65;
+							v61 = v64;
 						} else {
-							v62 = v54;
+							v61 = v53;
 						}
-						v60 = v62;
+						v59 = v61;
 					}
-					final long v69 = (v39 * 100);
-					final int v71 = (int) ((v69 % 100));
-					final long v72 = (v69 - v71);
-					final long v73 = (v72 / 100);
-					final int v76 = (v71 * 2);
-					final boolean v77 = (v76 > 100);
-					final boolean v78 = (v76 == 100);
-					long v79 = 0;
-					if (v77) {
-						final long v80 = (v73 + 1);
-						v79 = v80;
+					final long v68 = (v38 * 100);
+					final int v70 = (int) ((v68 % 100));
+					final long v71 = (v68 - v70);
+					final long v72 = (v71 / 100);
+					final int v75 = (v70 * 2);
+					final boolean v76 = (v75 > 100);
+					final boolean v77 = (v75 == 100);
+					long v78 = 0;
+					if (v76) {
+						final long v79 = (v72 + 1);
+						v78 = v79;
 					} else {
-						long v81 = 0;
-						if (v78) {
-							final int v83 = (int) ((v73 & 1));
-							final long v84 = (v73 + v83);
-							v81 = v84;
+						long v80 = 0;
+						if (v77) {
+							final int v82 = (int) ((v72 & 1));
+							final long v83 = (v72 + v82);
+							v80 = v83;
 						} else {
-							v81 = v73;
+							v80 = v72;
 						}
-						v79 = v81;
+						v78 = v80;
 					}
-					final boolean v86 = (v79 < 0);
-					long v87 = 0;
-					if (v86) {
-						final long v90 = (0 - v79);
-						v87 = v90;
+					final boolean v85 = (v78 < 0);
+					long v86 = 0;
+					if (v85) {
+						final long v89 = (0 - v78);
+						v86 = v89;
 					} else {
-						v87 = v79;
+						v86 = v78;
 					}
-					final boolean v93 = (v79 < 0);
-					String v94 = "";
-					if (v93) {
-						v94 = "-";
+					final boolean v92 = (v78 < 0);
+					String v93 = "";
+					if (v92) {
+						v93 = "-";
 					} else {
-						v94 = "";
+						v93 = "";
 					}
-					final long v101 = (v87 / 100);
-					int v104 = 0;
-					long v105 = v101;
-					String v106 = "";
-					for (;; v104 = (v104 + 1)) {
-						final boolean v111 = (v104 < 19);
-						final boolean v112 = (v111 && ((v104 < 1) || (v105 > 0)));
-						if (v112) {
-							final int v127 = (int) ((v105 / 10));
-							final int v130 = (int) ((v105 % 10));
-							final int v131 = (48 + v130);
-							final String v132 = (new String(Character.toChars((int) v131)));
-							final String v133 = (v132.concat(v106));
-							v105 = v127;
-							v106 = v133;
+					final long v100 = (v86 / 100);
+					int v103 = 0;
+					long v104 = v100;
+					String v105 = "";
+					for (;; v103 = (v103 + 1)) {
+						final boolean v110 = (v103 < 19);
+						final boolean v111 = (v110 && ((v103 < 1) || (v104 > 0)));
+						if (v111) {
+							final int v126 = (int) ((v104 / 10));
+							final int v129 = (int) ((v104 % 10));
+							final int v130 = (48 + v129);
+							final String v131 = (new String(Character.toChars((int) v130)));
+							final String v132 = (v131.concat(v105));
+							v104 = v126;
+							v105 = v132;
 							continue;
 						}
 						break;
 					}
-					final String v134 = (v94.concat(v106));
-					final String v136 = (v134.concat("."));
-					final int v139 = (int) ((v87 % 100));
-					int v142 = 0;
-					int v143 = v139;
-					String v144 = "";
-					for (;; v142 = (v142 + 1)) {
-						final boolean v149 = (v142 < 19);
-						final boolean v150 = (v149 && ((v142 < 2) || (v143 > 0)));
-						if (v150) {
-							final int v165 = (v143 / 10);
-							final int v168 = (v143 % 10);
-							final int v169 = (48 + v168);
-							final String v170 = (new String(Character.toChars((int) v169)));
-							final String v171 = (v170.concat(v144));
-							v143 = v165;
-							v144 = v171;
+					final String v133 = (v93.concat(v105));
+					final String v135 = (v133.concat("."));
+					final int v138 = (int) ((v86 % 100));
+					int v141 = 0;
+					int v142 = v138;
+					String v143 = "";
+					for (;; v141 = (v141 + 1)) {
+						final boolean v148 = (v141 < 19);
+						final boolean v149 = (v148 && ((v141 < 2) || (v142 > 0)));
+						if (v149) {
+							final int v164 = (v142 / 10);
+							final int v167 = (v142 % 10);
+							final int v168 = (48 + v167);
+							final String v169 = (new String(Character.toChars((int) v168)));
+							final String v170 = (v169.concat(v143));
+							v142 = v164;
+							v143 = v170;
 							continue;
 						}
 						break;
 					}
-					final String v172 = (v136.concat(v144));
-					final String v173 = ("subtotal ".concat(v172));
-					((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v173 + "\n");
-					final long v177 = (v60 * 100);
-					final int v179 = (int) ((v177 % 100));
-					final long v180 = (v177 - v179);
-					final long v181 = (v180 / 100);
-					final int v184 = (v179 * 2);
-					final boolean v185 = (v184 > 100);
-					final boolean v186 = (v184 == 100);
-					long v187 = 0;
-					if (v185) {
-						final long v188 = (v181 + 1);
-						v187 = v188;
+					final String v171 = (v135.concat(v143));
+					final String v172 = ("subtotal ".concat(v171));
+					((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v172 + "\n");
+					final long v176 = (v59 * 100);
+					final int v178 = (int) ((v176 % 100));
+					final long v179 = (v176 - v178);
+					final long v180 = (v179 / 100);
+					final int v183 = (v178 * 2);
+					final boolean v184 = (v183 > 100);
+					final boolean v185 = (v183 == 100);
+					long v186 = 0;
+					if (v184) {
+						final long v187 = (v180 + 1);
+						v186 = v187;
 					} else {
-						long v189 = 0;
-						if (v186) {
-							final int v191 = (int) ((v181 & 1));
-							final long v192 = (v181 + v191);
-							v189 = v192;
+						long v188 = 0;
+						if (v185) {
+							final int v190 = (int) ((v180 & 1));
+							final long v191 = (v180 + v190);
+							v188 = v191;
 						} else {
-							v189 = v181;
+							v188 = v180;
 						}
-						v187 = v189;
+						v186 = v188;
 					}
-					final boolean v194 = (v187 < 0);
-					long v195 = 0;
-					if (v194) {
-						final long v198 = (0 - v187);
-						v195 = v198;
+					final boolean v193 = (v186 < 0);
+					long v194 = 0;
+					if (v193) {
+						final long v197 = (0 - v186);
+						v194 = v197;
 					} else {
-						v195 = v187;
+						v194 = v186;
 					}
-					final boolean v201 = (v187 < 0);
-					String v202 = "";
-					if (v201) {
-						v202 = "-";
+					final boolean v200 = (v186 < 0);
+					String v201 = "";
+					if (v200) {
+						v201 = "-";
 					} else {
-						v202 = "";
+						v201 = "";
 					}
-					final int v209 = (int) ((v195 / 100));
-					int v212 = 0;
-					int v213 = v209;
-					String v214 = "";
-					for (;; v212 = (v212 + 1)) {
-						final boolean v219 = (v212 < 19);
-						final boolean v220 = (v219 && ((v212 < 1) || (v213 > 0)));
-						if (v220) {
-							final int v235 = (v213 / 10);
-							final int v238 = (v213 % 10);
-							final int v239 = (48 + v238);
-							final String v240 = (new String(Character.toChars((int) v239)));
-							final String v241 = (v240.concat(v214));
-							v213 = v235;
-							v214 = v241;
+					final int v208 = (int) ((v194 / 100));
+					int v211 = 0;
+					int v212 = v208;
+					String v213 = "";
+					for (;; v211 = (v211 + 1)) {
+						final boolean v218 = (v211 < 19);
+						final boolean v219 = (v218 && ((v211 < 1) || (v212 > 0)));
+						if (v219) {
+							final int v234 = (v212 / 10);
+							final int v237 = (v212 % 10);
+							final int v238 = (48 + v237);
+							final String v239 = (new String(Character.toChars((int) v238)));
+							final String v240 = (v239.concat(v213));
+							v212 = v234;
+							v213 = v240;
 							continue;
 						}
 						break;
 					}
-					final String v242 = (v202.concat(v214));
-					final String v244 = (v242.concat("."));
-					final int v247 = (int) ((v195 % 100));
-					int v250 = 0;
-					int v251 = v247;
-					String v252 = "";
-					for (;; v250 = (v250 + 1)) {
-						final boolean v257 = (v250 < 19);
-						final boolean v258 = (v257 && ((v250 < 2) || (v251 > 0)));
-						if (v258) {
-							final int v273 = (v251 / 10);
-							final int v276 = (v251 % 10);
-							final int v277 = (48 + v276);
-							final String v278 = (new String(Character.toChars((int) v277)));
-							final String v279 = (v278.concat(v252));
-							v251 = v273;
-							v252 = v279;
+					final String v241 = (v201.concat(v213));
+					final String v243 = (v241.concat("."));
+					final int v246 = (int) ((v194 % 100));
+					int v249 = 0;
+					int v250 = v246;
+					String v251 = "";
+					for (;; v249 = (v249 + 1)) {
+						final boolean v256 = (v249 < 19);
+						final boolean v257 = (v256 && ((v249 < 2) || (v250 > 0)));
+						if (v257) {
+							final int v272 = (v250 / 10);
+							final int v275 = (v250 % 10);
+							final int v276 = (48 + v275);
+							final String v277 = (new String(Character.toChars((int) v276)));
+							final String v278 = (v277.concat(v251));
+							v250 = v272;
+							v251 = v278;
 							continue;
 						}
 						break;
 					}
-					final String v280 = (v244.concat(v252));
-					final String v281 = ("tax      ".concat(v280));
-					((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v281 + "\n");
-					final long v284 = (v39 + v60);
-					final long v286 = (v284 * 100);
-					final int v288 = (int) ((v286 % 100));
-					final long v289 = (v286 - v288);
-					final long v290 = (v289 / 100);
-					final int v293 = (v288 * 2);
-					final boolean v294 = (v293 > 100);
-					final boolean v295 = (v293 == 100);
-					long v296 = 0;
-					if (v294) {
-						final long v297 = (v290 + 1);
-						v296 = v297;
+					final String v279 = (v243.concat(v251));
+					final String v280 = ("tax      ".concat(v279));
+					((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v280 + "\n");
+					final long v283 = (v38 + v59);
+					final long v285 = (v283 * 100);
+					final int v287 = (int) ((v285 % 100));
+					final long v288 = (v285 - v287);
+					final long v289 = (v288 / 100);
+					final int v292 = (v287 * 2);
+					final boolean v293 = (v292 > 100);
+					final boolean v294 = (v292 == 100);
+					long v295 = 0;
+					if (v293) {
+						final long v296 = (v289 + 1);
+						v295 = v296;
 					} else {
-						long v298 = 0;
-						if (v295) {
-							final int v300 = (int) ((v290 & 1));
-							final long v301 = (v290 + v300);
-							v298 = v301;
+						long v297 = 0;
+						if (v294) {
+							final int v299 = (int) ((v289 & 1));
+							final long v300 = (v289 + v299);
+							v297 = v300;
 						} else {
-							v298 = v290;
+							v297 = v289;
 						}
-						v296 = v298;
+						v295 = v297;
 					}
-					final boolean v303 = (v296 < 0);
-					long v304 = 0;
-					if (v303) {
-						final long v307 = (0 - v296);
-						v304 = v307;
+					final boolean v302 = (v295 < 0);
+					long v303 = 0;
+					if (v302) {
+						final long v306 = (0 - v295);
+						v303 = v306;
 					} else {
-						v304 = v296;
+						v303 = v295;
 					}
-					final boolean v310 = (v296 < 0);
-					String v311 = "";
-					if (v310) {
-						v311 = "-";
+					final boolean v309 = (v295 < 0);
+					String v310 = "";
+					if (v309) {
+						v310 = "-";
 					} else {
-						v311 = "";
+						v310 = "";
 					}
-					final long v318 = (v304 / 100);
-					int v321 = 0;
-					long v322 = v318;
-					String v323 = "";
-					for (;; v321 = (v321 + 1)) {
-						final boolean v328 = (v321 < 19);
-						final boolean v329 = (v328 && ((v321 < 1) || (v322 > 0)));
-						if (v329) {
-							final long v344 = (v322 / 10);
-							final int v347 = (int) ((v322 % 10));
-							final int v348 = (48 + v347);
-							final String v349 = (new String(Character.toChars((int) v348)));
-							final String v350 = (v349.concat(v323));
-							v322 = v344;
-							v323 = v350;
+					final long v317 = (v303 / 100);
+					int v320 = 0;
+					long v321 = v317;
+					String v322 = "";
+					for (;; v320 = (v320 + 1)) {
+						final boolean v327 = (v320 < 19);
+						final boolean v328 = (v327 && ((v320 < 1) || (v321 > 0)));
+						if (v328) {
+							final long v343 = (v321 / 10);
+							final int v346 = (int) ((v321 % 10));
+							final int v347 = (48 + v346);
+							final String v348 = (new String(Character.toChars((int) v347)));
+							final String v349 = (v348.concat(v322));
+							v321 = v343;
+							v322 = v349;
 							continue;
 						}
 						break;
 					}
-					final String v351 = (v311.concat(v323));
-					final String v353 = (v351.concat("."));
-					final int v356 = (int) ((v304 % 100));
-					int v359 = 0;
-					int v360 = v356;
-					String v361 = "";
-					for (;; v359 = (v359 + 1)) {
-						final boolean v366 = (v359 < 19);
-						final boolean v367 = (v366 && ((v359 < 2) || (v360 > 0)));
-						if (v367) {
-							final int v382 = (v360 / 10);
-							final int v385 = (v360 % 10);
-							final int v386 = (48 + v385);
-							final String v387 = (new String(Character.toChars((int) v386)));
-							final String v388 = (v387.concat(v361));
-							v360 = v382;
-							v361 = v388;
+					final String v350 = (v310.concat(v322));
+					final String v352 = (v350.concat("."));
+					final int v355 = (int) ((v303 % 100));
+					int v358 = 0;
+					int v359 = v355;
+					String v360 = "";
+					for (;; v358 = (v358 + 1)) {
+						final boolean v365 = (v358 < 19);
+						final boolean v366 = (v365 && ((v358 < 2) || (v359 > 0)));
+						if (v366) {
+							final int v381 = (v359 / 10);
+							final int v384 = (v359 % 10);
+							final int v385 = (48 + v384);
+							final String v386 = (new String(Character.toChars((int) v385)));
+							final String v387 = (v386.concat(v360));
+							v359 = v381;
+							v360 = v387;
 							continue;
 						}
 						break;
 					}
-					final String v389 = (v353.concat(v361));
-					final String v390 = ("total    ".concat(v389));
-					((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v390 + "\n");
-					v33 = 0;
+					final String v388 = (v352.concat(v360));
+					final String v389 = ("total    ".concat(v388));
+					((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v389 + "\n");
+					v32 = 0;
 					break;
 				}
-				final int v395 = v13.length;
-				final boolean v396 = (v41 < v395);
-				int v397 = 0;
-				if (v396) {
-					final int v400 = (v13[v41] & 0xFF);
-					v397 = v400;
+				final int v394 = v12.length;
+				final boolean v395 = (v40 < v394);
+				int v396 = 0;
+				if (v395) {
+					final int v399 = (v12[v40] & 0xFF);
+					v396 = v399;
 				} else {
-					v397 = 10;
+					v396 = 10;
 				}
-				final boolean v407 = (v397 == 10);
-				if (v407) {
-					final boolean v410 = (v38 == 1);
-					if (v410) {
-						final boolean v414 = (v39 < 1000000000000L);
-						long v415 = 0;
-						if (v414) {
-							final boolean v418 = (v35 == 2);
-							int v419 = 0;
-							if (v418) {
-								final int v422 = (v34 * 1);
-								v419 = v422;
-							} else {
-								final boolean v425 = (v35 == 1);
-								if (v425) {
-									final int v428 = (v34 * 1);
-									final int v430 = (v428 * 10);
-									v419 = v430;
-								} else {
-									final int v433 = (v34 * 1);
-									final int v435 = (v433 * 100);
-									v419 = v435;
-								}
-							}
-							final long v436 = (((long) v419) * v37);
-							final long v437 = (v39 + v436);
-							v415 = v437;
+				final boolean v406 = (v396 == 10);
+				if (v406) {
+					final boolean v411 = (v37 == 1);
+					final boolean v412 = (v411 && (v38 < 1000000000000L));
+					long v419 = 0;
+					if (v412) {
+						final boolean v423 = (v34 == 2);
+						int v424 = 0;
+						if (v423) {
+							final int v427 = (v33 * 1);
+							v424 = v427;
 						} else {
-							v415 = v39;
-						}
-						final boolean v440 = (v38 == 0);
-						if (v440) {
-							final boolean v443 = (v34 > 0);
-							final boolean v444 = (v443 || v40);
-							v34 = (int) (0);
-							v35 = (int) (0);
-							v36 = false;
-							v37 = (int) (0);
-							v38 = (int) (0);
-							v39 = v415;
-							v40 = v444;
-							continue;
-						}
-						v34 = 0;
-						v35 = 0;
-						v36 = false;
-						v37 = 0;
-						v38 = 0;
-						v39 = v415;
-						continue;
-					}
-					final boolean v461 = (v38 == 0);
-					if (v461) {
-						final boolean v464 = (v34 > 0);
-						final boolean v465 = (v464 || v40);
-						v34 = 0;
-						v35 = 0;
-						v36 = false;
-						v37 = 0;
-						v38 = 0;
-						v40 = v465;
-						continue;
-					}
-					v34 = (int) (0);
-					v35 = (int) (0);
-					v36 = false;
-					v37 = (int) (0);
-					v38 = (int) (0);
-					continue;
-				}
-				final boolean v482 = (v397 == 32);
-				if (v482) {
-					final boolean v485 = (v38 == 0);
-					if (v485) {
-						v38 = 1;
-						continue;
-					}
-					final boolean v490 = (v397 == 46);
-					if (v490) {
-						final boolean v493 = (v38 == 0);
-						if (v493) {
-							if (v36) {
-								final boolean v498 = (v397 >= 48);
-								final boolean v499 = (v498 && (v397 <= 57));
-								if (v499) {
-									final boolean v508 = (v38 == 0);
-									if (v508) {
-										final boolean v511 = (v34 < 1000000);
-										if (v511) {
-											final boolean v514 = (v35 < 2);
-											if (v514) {
-												final long v517 = (v34 * 10);
-												final long v519 = (v397 - 48);
-												final long v520 = (v517 + v519);
-												final long v522 = (v35 + 1);
-												v34 = (int) (v520);
-												v35 = (int) (v522);
-												continue;
-											}
-											final boolean v527 = (v397 >= 48);
-											final boolean v528 = (v527 && (v397 <= 57));
-											if (v528) {
-												final boolean v537 = (v38 == 1);
-												if (v537) {
-													final boolean v540 = (v37 < 100);
-													if (v540) {
-														final long v543 = (v37 * 10);
-														final long v545 = (v397 - 48);
-														final long v546 = (v543 + v545);
-														v37 = (int) (v546);
-														continue;
-													}
-													final boolean v549 = (v397 == 13);
-													boolean v550 = false;
-													if (v549) {
-														v550 = v40;
-													} else {
-														v550 = true;
-													}
-													v40 = v550;
-													continue;
-												}
-												final boolean v556 = (v397 == 13);
-												boolean v557 = false;
-												if (v556) {
-													v557 = v40;
-												} else {
-													v557 = true;
-												}
-												v40 = v557;
-												continue;
-											}
-											final boolean v562 = (v397 == 13);
-											boolean v563 = false;
-											if (v562) {
-												v563 = v40;
-											} else {
-												v563 = true;
-											}
-											v40 = v563;
-											continue;
-										}
-										final boolean v571 = (v397 >= 48);
-										final boolean v572 = (v571 && (v397 <= 57));
-										if (v572) {
-											final boolean v581 = (v38 == 1);
-											if (v581) {
-												final boolean v584 = (v37 < 100);
-												if (v584) {
-													final long v587 = (v37 * 10);
-													final long v589 = (v397 - 48);
-													final long v590 = (v587 + v589);
-													v37 = (int) (v590);
-													continue;
-												}
-												final boolean v593 = (v397 == 13);
-												boolean v594 = false;
-												if (v593) {
-													v594 = v40;
-												} else {
-													v594 = true;
-												}
-												v40 = v594;
-												continue;
-											}
-											final boolean v600 = (v397 == 13);
-											boolean v601 = false;
-											if (v600) {
-												v601 = v40;
-											} else {
-												v601 = true;
-											}
-											v40 = v601;
-											continue;
-										}
-										final boolean v606 = (v397 == 13);
-										boolean v607 = false;
-										if (v606) {
-											v607 = v40;
-										} else {
-											v607 = true;
-										}
-										v40 = v607;
-										continue;
-									}
-									final boolean v615 = (v397 >= 48);
-									final boolean v616 = (v615 && (v397 <= 57));
-									if (v616) {
-										final boolean v625 = (v38 == 1);
-										if (v625) {
-											final boolean v628 = (v37 < 100);
-											if (v628) {
-												final long v631 = (v37 * 10);
-												final long v633 = (v397 - 48);
-												final long v634 = (v631 + v633);
-												v37 = (int) (v634);
-												continue;
-											}
-											final boolean v637 = (v397 == 13);
-											boolean v638 = false;
-											if (v637) {
-												v638 = v40;
-											} else {
-												v638 = true;
-											}
-											v40 = v638;
-											continue;
-										}
-										final boolean v644 = (v397 == 13);
-										boolean v645 = false;
-										if (v644) {
-											v645 = v40;
-										} else {
-											v645 = true;
-										}
-										v40 = v645;
-										continue;
-									}
-									final boolean v650 = (v397 == 13);
-									boolean v651 = false;
-									if (v650) {
-										v651 = v40;
-									} else {
-										v651 = true;
-									}
-									v40 = v651;
-									continue;
-								}
-								final boolean v658 = (v397 >= 48);
-								final boolean v659 = (v658 && (v397 <= 57));
-								if (v659) {
-									final boolean v668 = (v38 == 1);
-									if (v668) {
-										final boolean v671 = (v37 < 100);
-										if (v671) {
-											final long v674 = (v37 * 10);
-											final long v676 = (v397 - 48);
-											final long v677 = (v674 + v676);
-											v37 = (int) (v677);
-											continue;
-										}
-										final boolean v680 = (v397 == 13);
-										boolean v681 = false;
-										if (v680) {
-											v681 = v40;
-										} else {
-											v681 = true;
-										}
-										v40 = v681;
-										continue;
-									}
-									final boolean v687 = (v397 == 13);
-									boolean v688 = false;
-									if (v687) {
-										v688 = v40;
-									} else {
-										v688 = true;
-									}
-									v40 = v688;
-									continue;
-								}
-								final boolean v693 = (v397 == 13);
-								boolean v694 = false;
-								if (v693) {
-									v694 = v40;
-								} else {
-									v694 = true;
-								}
-								v40 = v694;
-								continue;
-							}
-							v36 = true;
-							continue;
-						}
-						final boolean v703 = (v397 >= 48);
-						final boolean v704 = (v703 && (v397 <= 57));
-						if (v704) {
-							final boolean v713 = (v38 == 0);
-							if (v713) {
-								final boolean v716 = (v34 < 1000000);
-								if (v716) {
-									final boolean v719 = (v35 < 2);
-									if (v719) {
-										final long v722 = (v34 * 10);
-										final long v724 = (v397 - 48);
-										final long v725 = (v722 + v724);
-										long v726 = 0;
-										if (v36) {
-											final long v728 = (v35 + 1);
-											v726 = v728;
-										} else {
-											v726 = v35;
-										}
-										v34 = (int) (v725);
-										v35 = (int) (v726);
-										continue;
-									}
-									final boolean v733 = (v397 >= 48);
-									final boolean v734 = (v733 && (v397 <= 57));
-									if (v734) {
-										final boolean v743 = (v38 == 1);
-										if (v743) {
-											final boolean v746 = (v37 < 100);
-											if (v746) {
-												final long v749 = (v37 * 10);
-												final long v751 = (v397 - 48);
-												final long v752 = (v749 + v751);
-												v37 = (int) (v752);
-												continue;
-											}
-											final boolean v755 = (v397 == 13);
-											boolean v756 = false;
-											if (v755) {
-												v756 = v40;
-											} else {
-												v756 = true;
-											}
-											v40 = v756;
-											continue;
-										}
-										final boolean v762 = (v397 == 13);
-										boolean v763 = false;
-										if (v762) {
-											v763 = v40;
-										} else {
-											v763 = true;
-										}
-										v40 = v763;
-										continue;
-									}
-									final boolean v768 = (v397 == 13);
-									boolean v769 = false;
-									if (v768) {
-										v769 = v40;
-									} else {
-										v769 = true;
-									}
-									v40 = v769;
-									continue;
-								}
-								final boolean v777 = (v397 >= 48);
-								final boolean v778 = (v777 && (v397 <= 57));
-								if (v778) {
-									final boolean v787 = (v38 == 1);
-									if (v787) {
-										final boolean v790 = (v37 < 100);
-										if (v790) {
-											final long v793 = (v37 * 10);
-											final long v795 = (v397 - 48);
-											final long v796 = (v793 + v795);
-											v37 = (int) (v796);
-											continue;
-										}
-										final boolean v799 = (v397 == 13);
-										boolean v800 = false;
-										if (v799) {
-											v800 = v40;
-										} else {
-											v800 = true;
-										}
-										v40 = v800;
-										continue;
-									}
-									final boolean v806 = (v397 == 13);
-									boolean v807 = false;
-									if (v806) {
-										v807 = v40;
-									} else {
-										v807 = true;
-									}
-									v40 = v807;
-									continue;
-								}
-								final boolean v812 = (v397 == 13);
-								boolean v813 = false;
-								if (v812) {
-									v813 = v40;
-								} else {
-									v813 = true;
-								}
-								v40 = v813;
-								continue;
-							}
-							final boolean v821 = (v397 >= 48);
-							final boolean v822 = (v821 && (v397 <= 57));
-							if (v822) {
-								final boolean v831 = (v38 == 1);
-								if (v831) {
-									final boolean v834 = (v37 < 100);
-									if (v834) {
-										final long v837 = (v37 * 10);
-										final long v839 = (v397 - 48);
-										final long v840 = (v837 + v839);
-										v37 = (int) (v840);
-										continue;
-									}
-									final boolean v843 = (v397 == 13);
-									boolean v844 = false;
-									if (v843) {
-										v844 = v40;
-									} else {
-										v844 = true;
-									}
-									v40 = v844;
-									continue;
-								}
-								final boolean v850 = (v397 == 13);
-								boolean v851 = false;
-								if (v850) {
-									v851 = v40;
-								} else {
-									v851 = true;
-								}
-								v40 = v851;
-								continue;
-							}
-							final boolean v856 = (v397 == 13);
-							boolean v857 = false;
-							if (v856) {
-								v857 = v40;
+							final boolean v430 = (v34 == 1);
+							if (v430) {
+								final int v433 = (v33 * 1);
+								final int v435 = (v433 * 10);
+								v424 = v435;
 							} else {
-								v857 = true;
+								final int v438 = (v33 * 1);
+								final int v440 = (v438 * 100);
+								v424 = v440;
 							}
-							v40 = v857;
-							continue;
 						}
-						final boolean v864 = (v397 >= 48);
-						final boolean v865 = (v864 && (v397 <= 57));
-						if (v865) {
-							final boolean v874 = (v38 == 1);
-							if (v874) {
-								final boolean v877 = (v37 < 100);
-								if (v877) {
-									final long v880 = (v37 * 10);
-									final long v882 = (v397 - 48);
-									final long v883 = (v880 + v882);
-									v37 = (int) (v883);
-									continue;
-								}
-								final boolean v886 = (v397 == 13);
-								boolean v887 = false;
-								if (v886) {
-									v887 = v40;
-								} else {
-									v887 = true;
-								}
-								v40 = v887;
-								continue;
-							}
-							final boolean v893 = (v397 == 13);
-							boolean v894 = false;
-							if (v893) {
-								v894 = v40;
-							} else {
-								v894 = true;
-							}
-							v40 = v894;
-							continue;
-						}
-						final boolean v899 = (v397 == 13);
-						boolean v900 = false;
-						if (v899) {
-							v900 = v40;
-						} else {
-							v900 = true;
-						}
-						v40 = v900;
-						continue;
-					}
-					final boolean v908 = (v397 >= 48);
-					final boolean v909 = (v908 && (v397 <= 57));
-					if (v909) {
-						final boolean v918 = (v38 == 0);
-						if (v918) {
-							final boolean v921 = (v34 < 1000000);
-							if (v921) {
-								final boolean v924 = (v35 < 2);
-								if (v924) {
-									final long v927 = (v34 * 10);
-									final long v929 = (v397 - 48);
-									final long v930 = (v927 + v929);
-									long v931 = 0;
-									if (v36) {
-										final long v933 = (v35 + 1);
-										v931 = v933;
-									} else {
-										v931 = v35;
-									}
-									v34 = (int) (v930);
-									v35 = (int) (v931);
-									continue;
-								}
-								final boolean v938 = (v397 >= 48);
-								final boolean v939 = (v938 && (v397 <= 57));
-								if (v939) {
-									final boolean v948 = (v38 == 1);
-									if (v948) {
-										final boolean v951 = (v37 < 100);
-										if (v951) {
-											final long v954 = (v37 * 10);
-											final long v956 = (v397 - 48);
-											final long v957 = (v954 + v956);
-											v37 = (int) (v957);
-											continue;
-										}
-										final boolean v960 = (v397 == 13);
-										boolean v961 = false;
-										if (v960) {
-											v961 = v40;
-										} else {
-											v961 = true;
-										}
-										v40 = v961;
-										continue;
-									}
-									final boolean v967 = (v397 == 13);
-									boolean v968 = false;
-									if (v967) {
-										v968 = v40;
-									} else {
-										v968 = true;
-									}
-									v40 = v968;
-									continue;
-								}
-								final boolean v973 = (v397 == 13);
-								boolean v974 = false;
-								if (v973) {
-									v974 = v40;
-								} else {
-									v974 = true;
-								}
-								v40 = v974;
-								continue;
-							}
-							final boolean v982 = (v397 >= 48);
-							final boolean v983 = (v982 && (v397 <= 57));
-							if (v983) {
-								final boolean v992 = (v38 == 1);
-								if (v992) {
-									final boolean v995 = (v37 < 100);
-									if (v995) {
-										final long v998 = (v37 * 10);
-										final long v1000 = (v397 - 48);
-										final long v1001 = (v998 + v1000);
-										v37 = (int) (v1001);
-										continue;
-									}
-									final boolean v1004 = (v397 == 13);
-									boolean v1005 = false;
-									if (v1004) {
-										v1005 = v40;
-									} else {
-										v1005 = true;
-									}
-									v40 = v1005;
-									continue;
-								}
-								final boolean v1011 = (v397 == 13);
-								boolean v1012 = false;
-								if (v1011) {
-									v1012 = v40;
-								} else {
-									v1012 = true;
-								}
-								v40 = v1012;
-								continue;
-							}
-							final boolean v1017 = (v397 == 13);
-							boolean v1018 = false;
-							if (v1017) {
-								v1018 = v40;
-							} else {
-								v1018 = true;
-							}
-							v40 = v1018;
-							continue;
-						}
-						final boolean v1026 = (v397 >= 48);
-						final boolean v1027 = (v1026 && (v397 <= 57));
-						if (v1027) {
-							final boolean v1036 = (v38 == 1);
-							if (v1036) {
-								final boolean v1039 = (v37 < 100);
-								if (v1039) {
-									final long v1042 = (v37 * 10);
-									final long v1044 = (v397 - 48);
-									final long v1045 = (v1042 + v1044);
-									v37 = (int) (v1045);
-									continue;
-								}
-								final boolean v1048 = (v397 == 13);
-								boolean v1049 = false;
-								if (v1048) {
-									v1049 = v40;
-								} else {
-									v1049 = true;
-								}
-								v40 = v1049;
-								continue;
-							}
-							final boolean v1055 = (v397 == 13);
-							boolean v1056 = false;
-							if (v1055) {
-								v1056 = v40;
-							} else {
-								v1056 = true;
-							}
-							v40 = v1056;
-							continue;
-						}
-						final boolean v1061 = (v397 == 13);
-						boolean v1062 = false;
-						if (v1061) {
-							v1062 = v40;
-						} else {
-							v1062 = true;
-						}
-						v40 = v1062;
-						continue;
-					}
-					final boolean v1069 = (v397 >= 48);
-					final boolean v1070 = (v1069 && (v397 <= 57));
-					if (v1070) {
-						final boolean v1079 = (v38 == 1);
-						if (v1079) {
-							final boolean v1082 = (v37 < 100);
-							if (v1082) {
-								final long v1085 = (v37 * 10);
-								final long v1087 = (v397 - 48);
-								final long v1088 = (v1085 + v1087);
-								v37 = (int) (v1088);
-								continue;
-							}
-							final boolean v1091 = (v397 == 13);
-							boolean v1092 = false;
-							if (v1091) {
-								v1092 = v40;
-							} else {
-								v1092 = true;
-							}
-							v40 = v1092;
-							continue;
-						}
-						final boolean v1098 = (v397 == 13);
-						boolean v1099 = false;
-						if (v1098) {
-							v1099 = v40;
-						} else {
-							v1099 = true;
-						}
-						v40 = v1099;
-						continue;
-					}
-					final boolean v1104 = (v397 == 13);
-					boolean v1105 = false;
-					if (v1104) {
-						v1105 = v40;
+						final long v441 = (((long) v424) * v36);
+						final long v442 = (v38 + v441);
+						v419 = v442;
 					} else {
-						v1105 = true;
+						v419 = v38;
 					}
-					v40 = v1105;
+					final boolean v446 = (v37 == 0);
+					final boolean v447 = (v446 && (v33 > 0));
+					final boolean v453 = (v447 || v39);
+					v33 = 0;
+					v34 = 0;
+					v35 = false;
+					v36 = 0;
+					v37 = 0;
+					v38 = v419;
+					v39 = v453;
 					continue;
 				}
-				final boolean v1111 = (v397 == 46);
-				if (v1111) {
-					final boolean v1114 = (v38 == 0);
-					if (v1114) {
-						if (v36) {
-							final boolean v1119 = (v397 >= 48);
-							final boolean v1120 = (v1119 && (v397 <= 57));
-							if (v1120) {
-								final boolean v1129 = (v38 == 0);
-								if (v1129) {
-									final boolean v1132 = (v34 < 1000000);
-									if (v1132) {
-										final boolean v1135 = (v35 < 2);
-										if (v1135) {
-											final long v1138 = (v34 * 10);
-											final long v1140 = (v397 - 48);
-											final long v1141 = (v1138 + v1140);
-											final long v1143 = (v35 + 1);
-											v34 = (int) (v1141);
-											v35 = (int) (v1143);
-											continue;
-										}
-										final boolean v1148 = (v397 >= 48);
-										final boolean v1149 = (v1148 && (v397 <= 57));
-										if (v1149) {
-											final boolean v1158 = (v38 == 1);
-											if (v1158) {
-												final boolean v1161 = (v37 < 100);
-												if (v1161) {
-													final long v1164 = (v37 * 10);
-													final long v1166 = (v397 - 48);
-													final long v1167 = (v1164 + v1166);
-													v37 = (int) (v1167);
-													continue;
-												}
-												final boolean v1170 = (v397 == 13);
-												boolean v1171 = false;
-												if (v1170) {
-													v1171 = v40;
-												} else {
-													v1171 = true;
-												}
-												v40 = v1171;
-												continue;
-											}
-											final boolean v1177 = (v397 == 13);
-											boolean v1178 = false;
-											if (v1177) {
-												v1178 = v40;
-											} else {
-												v1178 = true;
-											}
-											v40 = v1178;
-											continue;
-										}
-										final boolean v1183 = (v397 == 13);
-										boolean v1184 = false;
-										if (v1183) {
-											v1184 = v40;
-										} else {
-											v1184 = true;
-										}
-										v40 = v1184;
-										continue;
-									}
-									final boolean v1192 = (v397 >= 48);
-									final boolean v1193 = (v1192 && (v397 <= 57));
-									if (v1193) {
-										final boolean v1202 = (v38 == 1);
-										if (v1202) {
-											final boolean v1205 = (v37 < 100);
-											if (v1205) {
-												final long v1208 = (v37 * 10);
-												final long v1210 = (v397 - 48);
-												final long v1211 = (v1208 + v1210);
-												v37 = (int) (v1211);
-												continue;
-											}
-											final boolean v1214 = (v397 == 13);
-											boolean v1215 = false;
-											if (v1214) {
-												v1215 = v40;
-											} else {
-												v1215 = true;
-											}
-											v40 = v1215;
-											continue;
-										}
-										final boolean v1221 = (v397 == 13);
-										boolean v1222 = false;
-										if (v1221) {
-											v1222 = v40;
-										} else {
-											v1222 = true;
-										}
-										v40 = v1222;
-										continue;
-									}
-									final boolean v1227 = (v397 == 13);
-									boolean v1228 = false;
-									if (v1227) {
-										v1228 = v40;
-									} else {
-										v1228 = true;
-									}
-									v40 = v1228;
-									continue;
-								}
-								final boolean v1236 = (v397 >= 48);
-								final boolean v1237 = (v1236 && (v397 <= 57));
-								if (v1237) {
-									final boolean v1246 = (v38 == 1);
-									if (v1246) {
-										final boolean v1249 = (v37 < 100);
-										if (v1249) {
-											final long v1252 = (v37 * 10);
-											final long v1254 = (v397 - 48);
-											final long v1255 = (v1252 + v1254);
-											v37 = (int) (v1255);
-											continue;
-										}
-										final boolean v1258 = (v397 == 13);
-										boolean v1259 = false;
-										if (v1258) {
-											v1259 = v40;
-										} else {
-											v1259 = true;
-										}
-										v40 = v1259;
-										continue;
-									}
-									final boolean v1265 = (v397 == 13);
-									boolean v1266 = false;
-									if (v1265) {
-										v1266 = v40;
-									} else {
-										v1266 = true;
-									}
-									v40 = v1266;
-									continue;
-								}
-								final boolean v1271 = (v397 == 13);
-								boolean v1272 = false;
-								if (v1271) {
-									v1272 = v40;
-								} else {
-									v1272 = true;
-								}
-								v40 = v1272;
-								continue;
-							}
-							final boolean v1279 = (v397 >= 48);
-							final boolean v1280 = (v1279 && (v397 <= 57));
-							if (v1280) {
-								final boolean v1289 = (v38 == 1);
-								if (v1289) {
-									final boolean v1292 = (v37 < 100);
-									if (v1292) {
-										final long v1295 = (v37 * 10);
-										final long v1297 = (v397 - 48);
-										final long v1298 = (v1295 + v1297);
-										v37 = (int) (v1298);
-										continue;
-									}
-									final boolean v1301 = (v397 == 13);
-									boolean v1302 = false;
-									if (v1301) {
-										v1302 = v40;
-									} else {
-										v1302 = true;
-									}
-									v40 = v1302;
-									continue;
-								}
-								final boolean v1308 = (v397 == 13);
-								boolean v1309 = false;
-								if (v1308) {
-									v1309 = v40;
-								} else {
-									v1309 = true;
-								}
-								v40 = v1309;
-								continue;
-							}
-							final boolean v1314 = (v397 == 13);
-							boolean v1315 = false;
-							if (v1314) {
-								v1315 = v40;
-							} else {
-								v1315 = true;
-							}
-							v40 = v1315;
-							continue;
-						}
-						v36 = true;
-						continue;
-					}
-					final boolean v1324 = (v397 >= 48);
-					final boolean v1325 = (v1324 && (v397 <= 57));
-					if (v1325) {
-						final boolean v1334 = (v38 == 0);
-						if (v1334) {
-							final boolean v1337 = (v34 < 1000000);
-							if (v1337) {
-								final boolean v1340 = (v35 < 2);
-								if (v1340) {
-									final long v1343 = (v34 * 10);
-									final long v1345 = (v397 - 48);
-									final long v1346 = (v1343 + v1345);
-									long v1347 = 0;
-									if (v36) {
-										final long v1349 = (v35 + 1);
-										v1347 = v1349;
-									} else {
-										v1347 = v35;
-									}
-									v34 = (int) (v1346);
-									v35 = (int) (v1347);
-									continue;
-								}
-								final boolean v1354 = (v397 >= 48);
-								final boolean v1355 = (v1354 && (v397 <= 57));
-								if (v1355) {
-									final boolean v1364 = (v38 == 1);
-									if (v1364) {
-										final boolean v1367 = (v37 < 100);
-										if (v1367) {
-											final long v1370 = (v37 * 10);
-											final long v1372 = (v397 - 48);
-											final long v1373 = (v1370 + v1372);
-											v37 = (int) (v1373);
-											continue;
-										}
-										final boolean v1376 = (v397 == 13);
-										boolean v1377 = false;
-										if (v1376) {
-											v1377 = v40;
-										} else {
-											v1377 = true;
-										}
-										v40 = v1377;
-										continue;
-									}
-									final boolean v1383 = (v397 == 13);
-									boolean v1384 = false;
-									if (v1383) {
-										v1384 = v40;
-									} else {
-										v1384 = true;
-									}
-									v40 = v1384;
-									continue;
-								}
-								final boolean v1389 = (v397 == 13);
-								boolean v1390 = false;
-								if (v1389) {
-									v1390 = v40;
-								} else {
-									v1390 = true;
-								}
-								v40 = v1390;
-								continue;
-							}
-							final boolean v1398 = (v397 >= 48);
-							final boolean v1399 = (v1398 && (v397 <= 57));
-							if (v1399) {
-								final boolean v1408 = (v38 == 1);
-								if (v1408) {
-									final boolean v1411 = (v37 < 100);
-									if (v1411) {
-										final long v1414 = (v37 * 10);
-										final long v1416 = (v397 - 48);
-										final long v1417 = (v1414 + v1416);
-										v37 = (int) (v1417);
-										continue;
-									}
-									final boolean v1420 = (v397 == 13);
-									boolean v1421 = false;
-									if (v1420) {
-										v1421 = v40;
-									} else {
-										v1421 = true;
-									}
-									v40 = v1421;
-									continue;
-								}
-								final boolean v1427 = (v397 == 13);
-								boolean v1428 = false;
-								if (v1427) {
-									v1428 = v40;
-								} else {
-									v1428 = true;
-								}
-								v40 = v1428;
-								continue;
-							}
-							final boolean v1433 = (v397 == 13);
-							boolean v1434 = false;
-							if (v1433) {
-								v1434 = v40;
-							} else {
-								v1434 = true;
-							}
-							v40 = v1434;
-							continue;
-						}
-						final boolean v1442 = (v397 >= 48);
-						final boolean v1443 = (v1442 && (v397 <= 57));
-						if (v1443) {
-							final boolean v1452 = (v38 == 1);
-							if (v1452) {
-								final boolean v1455 = (v37 < 100);
-								if (v1455) {
-									final long v1458 = (v37 * 10);
-									final long v1460 = (v397 - 48);
-									final long v1461 = (v1458 + v1460);
-									v37 = (int) (v1461);
-									continue;
-								}
-								final boolean v1464 = (v397 == 13);
-								boolean v1465 = false;
-								if (v1464) {
-									v1465 = v40;
-								} else {
-									v1465 = true;
-								}
-								v40 = v1465;
-								continue;
-							}
-							final boolean v1471 = (v397 == 13);
-							boolean v1472 = false;
-							if (v1471) {
-								v1472 = v40;
-							} else {
-								v1472 = true;
-							}
-							v40 = v1472;
-							continue;
-						}
-						final boolean v1477 = (v397 == 13);
-						boolean v1478 = false;
-						if (v1477) {
-							v1478 = v40;
-						} else {
-							v1478 = true;
-						}
-						v40 = v1478;
-						continue;
-					}
-					final boolean v1485 = (v397 >= 48);
-					final boolean v1486 = (v1485 && (v397 <= 57));
-					if (v1486) {
-						final boolean v1495 = (v38 == 1);
-						if (v1495) {
-							final boolean v1498 = (v37 < 100);
-							if (v1498) {
-								final long v1501 = (v37 * 10);
-								final long v1503 = (v397 - 48);
-								final long v1504 = (v1501 + v1503);
-								v37 = (int) (v1504);
-								continue;
-							}
-							final boolean v1507 = (v397 == 13);
-							boolean v1508 = false;
-							if (v1507) {
-								v1508 = v40;
-							} else {
-								v1508 = true;
-							}
-							v40 = v1508;
-							continue;
-						}
-						final boolean v1514 = (v397 == 13);
-						boolean v1515 = false;
-						if (v1514) {
-							v1515 = v40;
-						} else {
-							v1515 = true;
-						}
-						v40 = v1515;
-						continue;
-					}
-					final boolean v1520 = (v397 == 13);
-					boolean v1521 = false;
-					if (v1520) {
-						v1521 = v40;
+				final boolean v466 = (v396 == 32);
+				final boolean v467 = (v466 && (v37 == 0));
+				if (v467) {
+					v37 = 1;
+					continue;
+				}
+				final boolean v479 = (v396 == 46);
+				final boolean v480 = (v479 && ((v37 == 0) && (!v35)));
+				if (v480) {
+					v35 = true;
+					continue;
+				}
+				final boolean v502 = (v396 >= 48);
+				final boolean v503 = (v502 && (v396 <= 57));
+				final boolean v509 = (v503 && ((v37 == 0) && ((v33 < 1000000) && (v34 < 2))));
+				if (v509) {
+					final int v531 = (v33 * 10);
+					final int v533 = (v396 - 48);
+					final int v534 = (v531 + v533);
+					int v535 = 0;
+					if (v35) {
+						final int v537 = (v34 + 1);
+						v535 = v537;
 					} else {
-						v1521 = true;
+						v535 = v34;
 					}
-					v40 = v1521;
+					v33 = v534;
+					v34 = v535;
 					continue;
 				}
-				final boolean v1529 = (v397 >= 48);
-				final boolean v1530 = (v1529 && (v397 <= 57));
-				if (v1530) {
-					final boolean v1539 = (v38 == 0);
-					if (v1539) {
-						final boolean v1542 = (v34 < 1000000);
-						if (v1542) {
-							final boolean v1545 = (v35 < 2);
-							if (v1545) {
-								final int v1548 = (v34 * 10);
-								final int v1550 = (v397 - 48);
-								final int v1551 = (v1548 + v1550);
-								int v1552 = 0;
-								if (v36) {
-									final int v1554 = (v35 + 1);
-									v1552 = v1554;
-								} else {
-									v1552 = v35;
-								}
-								v34 = v1551;
-								v35 = v1552;
-								continue;
-							}
-							final boolean v1559 = (v397 >= 48);
-							final boolean v1560 = (v1559 && (v397 <= 57));
-							if (v1560) {
-								final boolean v1569 = (v38 == 1);
-								if (v1569) {
-									final boolean v1572 = (v37 < 100);
-									if (v1572) {
-										final long v1575 = (v37 * 10);
-										final long v1577 = (v397 - 48);
-										final long v1578 = (v1575 + v1577);
-										v37 = (int) (v1578);
-										continue;
-									}
-									final boolean v1581 = (v397 == 13);
-									boolean v1582 = false;
-									if (v1581) {
-										v1582 = v40;
-									} else {
-										v1582 = true;
-									}
-									v40 = v1582;
-									continue;
-								}
-								final boolean v1588 = (v397 == 13);
-								boolean v1589 = false;
-								if (v1588) {
-									v1589 = v40;
-								} else {
-									v1589 = true;
-								}
-								v40 = v1589;
-								continue;
-							}
-							final boolean v1594 = (v397 == 13);
-							boolean v1595 = false;
-							if (v1594) {
-								v1595 = v40;
-							} else {
-								v1595 = true;
-							}
-							v40 = v1595;
-							continue;
-						}
-						final boolean v1603 = (v397 >= 48);
-						final boolean v1604 = (v1603 && (v397 <= 57));
-						if (v1604) {
-							final boolean v1613 = (v38 == 1);
-							if (v1613) {
-								final boolean v1616 = (v37 < 100);
-								if (v1616) {
-									final long v1619 = (v37 * 10);
-									final long v1621 = (v397 - 48);
-									final long v1622 = (v1619 + v1621);
-									v37 = (int) (v1622);
-									continue;
-								}
-								final boolean v1625 = (v397 == 13);
-								boolean v1626 = false;
-								if (v1625) {
-									v1626 = v40;
-								} else {
-									v1626 = true;
-								}
-								v40 = v1626;
-								continue;
-							}
-							final boolean v1632 = (v397 == 13);
-							boolean v1633 = false;
-							if (v1632) {
-								v1633 = v40;
-							} else {
-								v1633 = true;
-							}
-							v40 = v1633;
-							continue;
-						}
-						final boolean v1638 = (v397 == 13);
-						boolean v1639 = false;
-						if (v1638) {
-							v1639 = v40;
-						} else {
-							v1639 = true;
-						}
-						v40 = v1639;
-						continue;
-					}
-					final boolean v1647 = (v397 >= 48);
-					final boolean v1648 = (v1647 && (v397 <= 57));
-					if (v1648) {
-						final boolean v1657 = (v38 == 1);
-						if (v1657) {
-							final boolean v1660 = (v37 < 100);
-							if (v1660) {
-								final int v1663 = (v37 * 10);
-								final int v1665 = (v397 - 48);
-								final int v1666 = (v1663 + v1665);
-								v37 = v1666;
-								continue;
-							}
-							final boolean v1669 = (v397 == 13);
-							boolean v1670 = false;
-							if (v1669) {
-								v1670 = v40;
-							} else {
-								v1670 = true;
-							}
-							v40 = v1670;
-							continue;
-						}
-						final boolean v1676 = (v397 == 13);
-						boolean v1677 = false;
-						if (v1676) {
-							v1677 = v40;
-						} else {
-							v1677 = true;
-						}
-						v40 = v1677;
-						continue;
-					}
-					final boolean v1682 = (v397 == 13);
-					boolean v1683 = false;
-					if (v1682) {
-						v1683 = v40;
-					} else {
-						v1683 = true;
-					}
-					v40 = v1683;
+				final boolean v545 = (v396 >= 48);
+				final boolean v546 = (v545 && (v396 <= 57));
+				final boolean v552 = (v546 && ((v37 == 1) && (v36 < 100)));
+				if (v552) {
+					final int v568 = (v36 * 10);
+					final int v570 = (v396 - 48);
+					final int v571 = (v568 + v570);
+					v36 = v571;
 					continue;
 				}
-				final boolean v1690 = (v397 >= 48);
-				final boolean v1691 = (v1690 && (v397 <= 57));
-				if (v1691) {
-					final boolean v1700 = (v38 == 1);
-					if (v1700) {
-						final boolean v1703 = (v37 < 100);
-						if (v1703) {
-							final long v1706 = (v37 * 10);
-							final long v1708 = (v397 - 48);
-							final long v1709 = (v1706 + v1708);
-							v37 = (int) (v1709);
-							continue;
-						}
-						final boolean v1712 = (v397 == 13);
-						boolean v1713 = false;
-						if (v1712) {
-							v1713 = v40;
-						} else {
-							v1713 = true;
-						}
-						v40 = v1713;
-						continue;
-					}
-					final boolean v1719 = (v397 == 13);
-					boolean v1720 = false;
-					if (v1719) {
-						v1720 = v40;
-					} else {
-						v1720 = true;
-					}
-					v40 = v1720;
-					continue;
-				}
-				final boolean v1725 = (v397 == 13);
-				boolean v1726 = false;
-				if (v1725) {
-					v1726 = v40;
+				final boolean v573 = (v396 == 13);
+				boolean v574 = false;
+				if (v573) {
+					v574 = v39;
 				} else {
-					v1726 = true;
+					v574 = true;
 				}
-				v40 = v1726;
+				v39 = v574;
 				continue;
 			}
-			return v33;
+			return v32;
 		}
 		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept("ledger: cannot read that file" + "\n");
 		return 0;

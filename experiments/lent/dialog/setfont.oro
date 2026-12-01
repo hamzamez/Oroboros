@@ -1,0 +1,43 @@
+// A DIALOG AS A VALUE, over today's DialogBoxIndirectParamA: a record, and its template's bytes (docs/dialog-research.md).
+use win/print
+use windows/winuser
+
+set S16 = -32768..32767
+set ITEM = record { class ∈ 128..133, style ∈ 0..2^32-1, id ∈ 0..65535, x ∈ S16, y ∈ S16, cx ∈ S16, cy ∈ S16, text ∈ String }
+set DIALOG = record { style ∈ 0..2^32-1, x ∈ S16, y ∈ S16, cx ∈ S16, cy ∈ S16, title ∈ String, items ∈ Array(ITEM) }
+
+fn even(n) { n + n % 2 }
+// words at word `at`, where they fit; the word after them
+fn put(b ∈ Array(0..255) linear, at ∈ 0..60000, ws ∈ Array(0..65535)) (0..130000) {
+    loop i = 0 {
+        i >= len(ws) || i > 60000 -> at + i
+        else -> { if at + i >= 0 && 2 * (at + i) + 1 < len(b) { b[2 * (at + i)] := ws[i] & 255; b[2 * (at + i) + 1] := ws[i] >> 8 }
+            again(i + 1) }
+    }
+}
+fn w(n ∈ 0..2^32-1) (0..65535) { n & 65535 }
+fn chars(s ∈ String) { u = utf8_encode(s)
+    alloc(array { (if k < len(u) && k >= 0 { u[k] } else { 0 }) : k ∈ 0..len(u) }) }
+fn size(title ∈ String, n ∈ 0..100) (0..60000) { 512 }
+
+export fn main() {
+    var b := array { 0 : _ ∈ 0..1023 }
+    items = array { (129, 1350639616, 1000, 7, 7, 136, 12, ""), (128, 1342242817, 1, 50, 26, 50, 14, "OK") }
+    h = put(b, 0, array { w(2160591040), 33992 & 65535, 0, 0, 2, 0, 0, 150, 46, 0, 0 })
+    t = if h > 60000 { 0 } else { put(b, h, chars("Go To")) }
+    e = loop k = 0, at = even(t) {
+        k >= len(items) -> at
+        at > 50000 -> at
+        else -> {
+            (c, st, id, x, y, cx, cy, text) = items[k]
+            p = put(b, at, array { st & 65535, (st >> 16) & 65535, 0, 0, x, y, cx, cy, id, 65535, c })
+            q = if p > 60000 { 0 } else { put(b, p, chars(text)) }
+            again(k + 1, even(q + 1))
+        }
+    }
+    r = winuser.DialogBoxIndirectParamA('none, alloc(array { b[k] : k ∈ 0..1023 }), 'none, fn(h, m, w, l) {
+        if m == 272 { ignore(winuser.EndDialog(h, 5)) }
+        0 }, 0)
+    ignore(print.print_int(e))
+    ignore(print.print_int(r))
+}

@@ -7,1552 +7,411 @@ import "os"
 import "unicode/utf8"
 
 func GenMain() int {
-	v2 := (os.Args)
-	v3 := len(v2)
-	var n4 int = v3
-	v4 := make([]string, n4)
-	for v5 := 0; v5 < n4; v5++ {
-		var e4 string
-		v6 := v2[v5]
-		v7 := (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v6))
-		e4 = v7
-		v4[v5] = e4
+	v1 := (os.Args)
+	v2 := len(v1)
+	var n3 int = v2
+	v3 := make([]string, n3)
+	for v4 := 0; v4 < n3; v4++ {
+		var e3 string
+		v5 := v1[v4]
+		v6 := (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v5))
+		e3 = v6
+		v3[v4] = e3
 	}
-	v8 := len(v4)
-	v10 := (v8 < 2)
-	if v10 {
+	v7 := len(v3)
+	v9 := (v7 < 2)
+	if v9 {
 		fmt.Println("usage: ledger FILE")
 		return 0
 	}
-	v20 := v4[1]
-	v21, v22 := os.ReadFile(v20)
-	v23 := (v22 == nil)
-	if v23 {
-		v24 := len(v21)
-		v26 := (v24 >= 65536)
-		if v26 {
+	v19 := v3[1]
+	v20, v21 := os.ReadFile(v19)
+	v22 := (v21 == nil)
+	if v22 {
+		v23 := len(v20)
+		v25 := (v23 >= 65536)
+		if v25 {
 			fmt.Println("ledger: file is larger than this tool accepts")
 			return 0
 		}
+		var v44 int = 0
 		var v45 int = 0
-		var v46 int = 0
-		var v47 bool = false
+		var v46 bool = false
+		var v47 int = 0
 		var v48 int = 0
 		var v49 int = 0
-		var v50 int = 0
-		var v51 bool = false
-		var v52 int = 0
-		var v44 int
-		for ; ; v52 = (v52 + 1) {
-			v53 := len(v21)
-			v54 := (v52 > v53)
-			if v54 {
-				if v51 {
+		var v50 bool = false
+		var v51 int = 0
+		var v43 int
+		for ; ; v51 = (v51 + 1) {
+			v52 := len(v20)
+			v53 := (v51 > v52)
+			if v53 {
+				if v50 {
 					fmt.Println("ledger: a line is not PRICE QUANTITY within the limits")
-					v44 = 0
+					v43 = 0
 					break
 				}
-				v64 := (v50 * 33)
-				v66 := (v64 % 400)
-				v67 := (v64 - v66)
-				v68 := (v67 / 400)
-				v71 := (v66 * 2)
-				v72 := (v71 > 400)
-				v73 := (v71 == 400)
-				var v74 int
-				if v72 {
-					v75 := (v68 + 1)
-					v74 = v75
+				v63 := (v49 * 33)
+				v65 := (v63 % 400)
+				v66 := (v63 - v65)
+				v67 := (v66 / 400)
+				v70 := (v65 * 2)
+				v71 := (v70 > 400)
+				v72 := (v70 == 400)
+				var v73 int
+				if v71 {
+					v74 := (v67 + 1)
+					v73 = v74
 				} else {
-					var v76 int
-					if v73 {
-						v78 := (v64 >= 0)
-						var v79 int
-						if v78 {
-							v80 := (v68 + 1)
-							v79 = v80
+					var v75 int
+					if v72 {
+						v77 := (v63 >= 0)
+						var v78 int
+						if v77 {
+							v79 := (v67 + 1)
+							v78 = v79
 						} else {
-							v79 = v68
+							v78 = v67
 						}
-						v76 = v79
+						v75 = v78
 					} else {
-						v76 = v68
+						v75 = v67
 					}
-					v74 = v76
+					v73 = v75
 				}
-				v83 := (v50 * 100)
-				v85 := (v83 % 100)
-				v86 := (v83 - v85)
-				v87 := (v86 / 100)
-				v90 := (v85 * 2)
-				v91 := (v90 > 100)
-				v92 := (v90 == 100)
-				var v93 int
-				if v91 {
-					v94 := (v87 + 1)
-					v93 = v94
+				v82 := (v49 * 100)
+				v84 := (v82 % 100)
+				v85 := (v82 - v84)
+				v86 := (v85 / 100)
+				v89 := (v84 * 2)
+				v90 := (v89 > 100)
+				v91 := (v89 == 100)
+				var v92 int
+				if v90 {
+					v93 := (v86 + 1)
+					v92 = v93
 				} else {
-					var v95 int
-					if v92 {
-						v97 := (v87 & 1)
-						v98 := (v87 + v97)
-						v95 = v98
+					var v94 int
+					if v91 {
+						v96 := (v86 & 1)
+						v97 := (v86 + v96)
+						v94 = v97
 					} else {
-						v95 = v87
+						v94 = v86
 					}
-					v93 = v95
+					v92 = v94
 				}
-				v100 := (v93 < 0)
-				var v101 int
-				if v100 {
-					v104 := (0 - v93)
-					v101 = v104
+				v99 := (v92 < 0)
+				var v100 int
+				if v99 {
+					v103 := (0 - v92)
+					v100 = v103
 				} else {
-					v101 = v93
+					v100 = v92
 				}
-				v107 := (v93 < 0)
-				var v108 string
-				if v107 {
-					v108 = "-"
+				v106 := (v92 < 0)
+				var v107 string
+				if v106 {
+					v107 = "-"
 				} else {
-					v108 = ""
+					v107 = ""
 				}
-				v115 := (v101 / 100)
-				var v118 int = 0
-				var v119 int = v115
-				var v120 string = ""
-				for ; ; v118 = (v118 + 1) {
-					v125 := (v118 < 19)
-					v126 := (v125 && ((v118 < 1) || (v119 > 0)))
-					if v126 {
-						v141 := (v119 / 10)
-						v144 := (v119 % 10)
-						v145 := (48 + v144)
-						v146 := (string(rune(v145)))
-						v147 := (v146 + v120)
-						v119, v120 = v141, v147
+				v114 := (v100 / 100)
+				var v117 int = 0
+				var v118 int = v114
+				var v119 string = ""
+				for ; ; v117 = (v117 + 1) {
+					v124 := (v117 < 19)
+					v125 := (v124 && ((v117 < 1) || (v118 > 0)))
+					if v125 {
+						v140 := (v118 / 10)
+						v143 := (v118 % 10)
+						v144 := (48 + v143)
+						v145 := (string(rune(v144)))
+						v146 := (v145 + v119)
+						v118, v119 = v140, v146
 						continue
 					}
 					break
 				}
-				v148 := (v108 + v120)
-				v150 := (v148 + ".")
-				v153 := (v101 % 100)
-				var v156 int = 0
-				var v157 int = v153
-				var v158 string = ""
-				for ; ; v156 = (v156 + 1) {
-					v163 := (v156 < 19)
-					v164 := (v163 && ((v156 < 2) || (v157 > 0)))
-					if v164 {
-						v179 := (v157 / 10)
-						v182 := (v157 % 10)
-						v183 := (48 + v182)
-						v184 := (string(rune(v183)))
-						v185 := (v184 + v158)
-						v157, v158 = v179, v185
+				v147 := (v107 + v119)
+				v149 := (v147 + ".")
+				v152 := (v100 % 100)
+				var v155 int = 0
+				var v156 int = v152
+				var v157 string = ""
+				for ; ; v155 = (v155 + 1) {
+					v162 := (v155 < 19)
+					v163 := (v162 && ((v155 < 2) || (v156 > 0)))
+					if v163 {
+						v178 := (v156 / 10)
+						v181 := (v156 % 10)
+						v182 := (48 + v181)
+						v183 := (string(rune(v182)))
+						v184 := (v183 + v157)
+						v156, v157 = v178, v184
 						continue
 					}
 					break
 				}
-				v186 := (v150 + v158)
-				v187 := ("subtotal " + v186)
-				fmt.Println(v187)
-				v193 := (v74 * 100)
-				v195 := (v193 % 100)
-				v196 := (v193 - v195)
-				v197 := (v196 / 100)
-				v200 := (v195 * 2)
-				v201 := (v200 > 100)
-				v202 := (v200 == 100)
-				var v203 int
-				if v201 {
-					v204 := (v197 + 1)
-					v203 = v204
+				v185 := (v149 + v157)
+				v186 := ("subtotal " + v185)
+				fmt.Println(v186)
+				v192 := (v73 * 100)
+				v194 := (v192 % 100)
+				v195 := (v192 - v194)
+				v196 := (v195 / 100)
+				v199 := (v194 * 2)
+				v200 := (v199 > 100)
+				v201 := (v199 == 100)
+				var v202 int
+				if v200 {
+					v203 := (v196 + 1)
+					v202 = v203
 				} else {
-					var v205 int
-					if v202 {
-						v207 := (v197 & 1)
-						v208 := (v197 + v207)
-						v205 = v208
+					var v204 int
+					if v201 {
+						v206 := (v196 & 1)
+						v207 := (v196 + v206)
+						v204 = v207
 					} else {
-						v205 = v197
+						v204 = v196
 					}
-					v203 = v205
+					v202 = v204
 				}
-				v210 := (v203 < 0)
-				var v211 int
-				if v210 {
-					v214 := (0 - v203)
-					v211 = v214
+				v209 := (v202 < 0)
+				var v210 int
+				if v209 {
+					v213 := (0 - v202)
+					v210 = v213
 				} else {
-					v211 = v203
+					v210 = v202
 				}
-				v217 := (v203 < 0)
-				var v218 string
-				if v217 {
-					v218 = "-"
+				v216 := (v202 < 0)
+				var v217 string
+				if v216 {
+					v217 = "-"
 				} else {
-					v218 = ""
+					v217 = ""
 				}
-				v225 := (v211 / 100)
-				var v228 int = 0
-				var v229 int = v225
-				var v230 string = ""
-				for ; ; v228 = (v228 + 1) {
-					v235 := (v228 < 19)
-					v236 := (v235 && ((v228 < 1) || (v229 > 0)))
-					if v236 {
-						v251 := (v229 / 10)
-						v254 := (v229 % 10)
-						v255 := (48 + v254)
-						v256 := (string(rune(v255)))
-						v257 := (v256 + v230)
-						v229, v230 = v251, v257
+				v224 := (v210 / 100)
+				var v227 int = 0
+				var v228 int = v224
+				var v229 string = ""
+				for ; ; v227 = (v227 + 1) {
+					v234 := (v227 < 19)
+					v235 := (v234 && ((v227 < 1) || (v228 > 0)))
+					if v235 {
+						v250 := (v228 / 10)
+						v253 := (v228 % 10)
+						v254 := (48 + v253)
+						v255 := (string(rune(v254)))
+						v256 := (v255 + v229)
+						v228, v229 = v250, v256
 						continue
 					}
 					break
 				}
-				v258 := (v218 + v230)
-				v260 := (v258 + ".")
-				v263 := (v211 % 100)
-				var v266 int = 0
-				var v267 int = v263
-				var v268 string = ""
-				for ; ; v266 = (v266 + 1) {
-					v273 := (v266 < 19)
-					v274 := (v273 && ((v266 < 2) || (v267 > 0)))
-					if v274 {
-						v289 := (v267 / 10)
-						v292 := (v267 % 10)
-						v293 := (48 + v292)
-						v294 := (string(rune(v293)))
-						v295 := (v294 + v268)
-						v267, v268 = v289, v295
+				v257 := (v217 + v229)
+				v259 := (v257 + ".")
+				v262 := (v210 % 100)
+				var v265 int = 0
+				var v266 int = v262
+				var v267 string = ""
+				for ; ; v265 = (v265 + 1) {
+					v272 := (v265 < 19)
+					v273 := (v272 && ((v265 < 2) || (v266 > 0)))
+					if v273 {
+						v288 := (v266 / 10)
+						v291 := (v266 % 10)
+						v292 := (48 + v291)
+						v293 := (string(rune(v292)))
+						v294 := (v293 + v267)
+						v266, v267 = v288, v294
 						continue
 					}
 					break
 				}
-				v296 := (v260 + v268)
-				v297 := ("tax      " + v296)
-				fmt.Println(v297)
-				v302 := (v50 + v74)
-				v304 := (v302 * 100)
-				v306 := (v304 % 100)
-				v307 := (v304 - v306)
-				v308 := (v307 / 100)
-				v311 := (v306 * 2)
-				v312 := (v311 > 100)
-				v313 := (v311 == 100)
-				var v314 int
-				if v312 {
-					v315 := (v308 + 1)
-					v314 = v315
+				v295 := (v259 + v267)
+				v296 := ("tax      " + v295)
+				fmt.Println(v296)
+				v301 := (v49 + v73)
+				v303 := (v301 * 100)
+				v305 := (v303 % 100)
+				v306 := (v303 - v305)
+				v307 := (v306 / 100)
+				v310 := (v305 * 2)
+				v311 := (v310 > 100)
+				v312 := (v310 == 100)
+				var v313 int
+				if v311 {
+					v314 := (v307 + 1)
+					v313 = v314
 				} else {
-					var v316 int
-					if v313 {
-						v318 := (v308 & 1)
-						v319 := (v308 + v318)
-						v316 = v319
+					var v315 int
+					if v312 {
+						v317 := (v307 & 1)
+						v318 := (v307 + v317)
+						v315 = v318
 					} else {
-						v316 = v308
+						v315 = v307
 					}
-					v314 = v316
+					v313 = v315
 				}
-				v321 := (v314 < 0)
-				var v322 int
-				if v321 {
-					v325 := (0 - v314)
-					v322 = v325
+				v320 := (v313 < 0)
+				var v321 int
+				if v320 {
+					v324 := (0 - v313)
+					v321 = v324
 				} else {
-					v322 = v314
+					v321 = v313
 				}
-				v328 := (v314 < 0)
-				var v329 string
-				if v328 {
-					v329 = "-"
+				v327 := (v313 < 0)
+				var v328 string
+				if v327 {
+					v328 = "-"
 				} else {
-					v329 = ""
+					v328 = ""
 				}
-				v336 := (v322 / 100)
-				var v339 int = 0
-				var v340 int = v336
-				var v341 string = ""
-				for ; ; v339 = (v339 + 1) {
-					v346 := (v339 < 19)
-					v347 := (v346 && ((v339 < 1) || (v340 > 0)))
-					if v347 {
-						v362 := (v340 / 10)
-						v365 := (v340 % 10)
-						v366 := (48 + v365)
-						v367 := (string(rune(v366)))
-						v368 := (v367 + v341)
-						v340, v341 = v362, v368
+				v335 := (v321 / 100)
+				var v338 int = 0
+				var v339 int = v335
+				var v340 string = ""
+				for ; ; v338 = (v338 + 1) {
+					v345 := (v338 < 19)
+					v346 := (v345 && ((v338 < 1) || (v339 > 0)))
+					if v346 {
+						v361 := (v339 / 10)
+						v364 := (v339 % 10)
+						v365 := (48 + v364)
+						v366 := (string(rune(v365)))
+						v367 := (v366 + v340)
+						v339, v340 = v361, v367
 						continue
 					}
 					break
 				}
-				v369 := (v329 + v341)
-				v371 := (v369 + ".")
-				v374 := (v322 % 100)
-				var v377 int = 0
-				var v378 int = v374
-				var v379 string = ""
-				for ; ; v377 = (v377 + 1) {
-					v384 := (v377 < 19)
-					v385 := (v384 && ((v377 < 2) || (v378 > 0)))
-					if v385 {
-						v400 := (v378 / 10)
-						v403 := (v378 % 10)
-						v404 := (48 + v403)
-						v405 := (string(rune(v404)))
-						v406 := (v405 + v379)
-						v378, v379 = v400, v406
+				v368 := (v328 + v340)
+				v370 := (v368 + ".")
+				v373 := (v321 % 100)
+				var v376 int = 0
+				var v377 int = v373
+				var v378 string = ""
+				for ; ; v376 = (v376 + 1) {
+					v383 := (v376 < 19)
+					v384 := (v383 && ((v376 < 2) || (v377 > 0)))
+					if v384 {
+						v399 := (v377 / 10)
+						v402 := (v377 % 10)
+						v403 := (48 + v402)
+						v404 := (string(rune(v403)))
+						v405 := (v404 + v378)
+						v377, v378 = v399, v405
 						continue
 					}
 					break
 				}
-				v407 := (v371 + v379)
-				v408 := ("total    " + v407)
-				fmt.Println(v408)
-				v44 = 0
+				v406 := (v370 + v378)
+				v407 := ("total    " + v406)
+				fmt.Println(v407)
+				v43 = 0
 				break
 			}
-			v415 := len(v21)
-			v416 := (v52 < v415)
-			var v417 int
-			if v416 {
-				v420 := int(v21[v52])
-				v417 = v420
+			v414 := len(v20)
+			v415 := (v51 < v414)
+			var v416 int
+			if v415 {
+				v419 := int(v20[v51])
+				v416 = v419
 			} else {
-				v417 = 10
+				v416 = 10
 			}
-			v427 := (v417 == 10)
-			if v427 {
-				v430 := (v49 == 1)
-				if v430 {
-					v434 := (v50 < 1000000000000)
-					var v435 int
-					if v434 {
-						v438 := (v46 == 2)
-						var v439 int
-						if v438 {
-							v442 := (v45 * 1)
-							v439 = v442
-						} else {
-							v445 := (v46 == 1)
-							if v445 {
-								v448 := (v45 * 1)
-								v450 := (v448 * 10)
-								v439 = v450
-							} else {
-								v453 := (v45 * 1)
-								v455 := (v453 * 100)
-								v439 = v455
-							}
-						}
-						v456 := (v439 * v48)
-						v457 := (v50 + v456)
-						v435 = v457
+			v426 := (v416 == 10)
+			if v426 {
+				v431 := (v48 == 1)
+				v432 := (v431 && (v49 < 1000000000000))
+				var v439 int
+				if v432 {
+					v443 := (v45 == 2)
+					var v444 int
+					if v443 {
+						v447 := (v44 * 1)
+						v444 = v447
 					} else {
-						v435 = v50
-					}
-					v460 := (v49 == 0)
-					if v460 {
-						v463 := (v45 > 0)
-						v464 := (v463 || v51)
-						v45, v46, v47, v48, v49, v50, v51 = 0, 0, false, 0, 0, v435, v464
-						continue
-					}
-					v45, v46, v47, v48, v49, v50 = 0, 0, false, 0, 0, v435
-					continue
-				}
-				v481 := (v49 == 0)
-				if v481 {
-					v484 := (v45 > 0)
-					v485 := (v484 || v51)
-					v45, v46, v47, v48, v49, v51 = 0, 0, false, 0, 0, v485
-					continue
-				}
-				v45, v46, v47, v48, v49 = 0, 0, false, 0, 0
-				continue
-			}
-			v502 := (v417 == 32)
-			if v502 {
-				v505 := (v49 == 0)
-				if v505 {
-					v49 = 1
-					continue
-				}
-				v510 := (v417 == 46)
-				if v510 {
-					v513 := (v49 == 0)
-					if v513 {
-						if v47 {
-							v518 := (v417 >= 48)
-							v519 := (v518 && (v417 <= 57))
-							if v519 {
-								v528 := (v49 == 0)
-								if v528 {
-									v531 := (v45 < 1000000)
-									if v531 {
-										v534 := (v46 < 2)
-										if v534 {
-											v537 := (v45 * 10)
-											v539 := (v417 - 48)
-											v540 := (v537 + v539)
-											v542 := (v46 + 1)
-											v45, v46 = v540, v542
-											continue
-										}
-										v547 := (v417 >= 48)
-										v548 := (v547 && (v417 <= 57))
-										if v548 {
-											v557 := (v49 == 1)
-											if v557 {
-												v560 := (v48 < 100)
-												if v560 {
-													v563 := (v48 * 10)
-													v565 := (v417 - 48)
-													v566 := (v563 + v565)
-													v48 = v566
-													continue
-												}
-												v569 := (v417 == 13)
-												var v570 bool
-												if v569 {
-													v570 = v51
-												} else {
-													v570 = true
-												}
-												v51 = v570
-												continue
-											}
-											v576 := (v417 == 13)
-											var v577 bool
-											if v576 {
-												v577 = v51
-											} else {
-												v577 = true
-											}
-											v51 = v577
-											continue
-										}
-										v582 := (v417 == 13)
-										var v583 bool
-										if v582 {
-											v583 = v51
-										} else {
-											v583 = true
-										}
-										v51 = v583
-										continue
-									}
-									v591 := (v417 >= 48)
-									v592 := (v591 && (v417 <= 57))
-									if v592 {
-										v601 := (v49 == 1)
-										if v601 {
-											v604 := (v48 < 100)
-											if v604 {
-												v607 := (v48 * 10)
-												v609 := (v417 - 48)
-												v610 := (v607 + v609)
-												v48 = v610
-												continue
-											}
-											v613 := (v417 == 13)
-											var v614 bool
-											if v613 {
-												v614 = v51
-											} else {
-												v614 = true
-											}
-											v51 = v614
-											continue
-										}
-										v620 := (v417 == 13)
-										var v621 bool
-										if v620 {
-											v621 = v51
-										} else {
-											v621 = true
-										}
-										v51 = v621
-										continue
-									}
-									v626 := (v417 == 13)
-									var v627 bool
-									if v626 {
-										v627 = v51
-									} else {
-										v627 = true
-									}
-									v51 = v627
-									continue
-								}
-								v635 := (v417 >= 48)
-								v636 := (v635 && (v417 <= 57))
-								if v636 {
-									v645 := (v49 == 1)
-									if v645 {
-										v648 := (v48 < 100)
-										if v648 {
-											v651 := (v48 * 10)
-											v653 := (v417 - 48)
-											v654 := (v651 + v653)
-											v48 = v654
-											continue
-										}
-										v657 := (v417 == 13)
-										var v658 bool
-										if v657 {
-											v658 = v51
-										} else {
-											v658 = true
-										}
-										v51 = v658
-										continue
-									}
-									v664 := (v417 == 13)
-									var v665 bool
-									if v664 {
-										v665 = v51
-									} else {
-										v665 = true
-									}
-									v51 = v665
-									continue
-								}
-								v670 := (v417 == 13)
-								var v671 bool
-								if v670 {
-									v671 = v51
-								} else {
-									v671 = true
-								}
-								v51 = v671
-								continue
-							}
-							v678 := (v417 >= 48)
-							v679 := (v678 && (v417 <= 57))
-							if v679 {
-								v688 := (v49 == 1)
-								if v688 {
-									v691 := (v48 < 100)
-									if v691 {
-										v694 := (v48 * 10)
-										v696 := (v417 - 48)
-										v697 := (v694 + v696)
-										v48 = v697
-										continue
-									}
-									v700 := (v417 == 13)
-									var v701 bool
-									if v700 {
-										v701 = v51
-									} else {
-										v701 = true
-									}
-									v51 = v701
-									continue
-								}
-								v707 := (v417 == 13)
-								var v708 bool
-								if v707 {
-									v708 = v51
-								} else {
-									v708 = true
-								}
-								v51 = v708
-								continue
-							}
-							v713 := (v417 == 13)
-							var v714 bool
-							if v713 {
-								v714 = v51
-							} else {
-								v714 = true
-							}
-							v51 = v714
-							continue
-						}
-						v47 = true
-						continue
-					}
-					v723 := (v417 >= 48)
-					v724 := (v723 && (v417 <= 57))
-					if v724 {
-						v733 := (v49 == 0)
-						if v733 {
-							v736 := (v45 < 1000000)
-							if v736 {
-								v739 := (v46 < 2)
-								if v739 {
-									v742 := (v45 * 10)
-									v744 := (v417 - 48)
-									v745 := (v742 + v744)
-									var v746 int
-									if v47 {
-										v748 := (v46 + 1)
-										v746 = v748
-									} else {
-										v746 = v46
-									}
-									v45, v46 = v745, v746
-									continue
-								}
-								v753 := (v417 >= 48)
-								v754 := (v753 && (v417 <= 57))
-								if v754 {
-									v763 := (v49 == 1)
-									if v763 {
-										v766 := (v48 < 100)
-										if v766 {
-											v769 := (v48 * 10)
-											v771 := (v417 - 48)
-											v772 := (v769 + v771)
-											v48 = v772
-											continue
-										}
-										v775 := (v417 == 13)
-										var v776 bool
-										if v775 {
-											v776 = v51
-										} else {
-											v776 = true
-										}
-										v51 = v776
-										continue
-									}
-									v782 := (v417 == 13)
-									var v783 bool
-									if v782 {
-										v783 = v51
-									} else {
-										v783 = true
-									}
-									v51 = v783
-									continue
-								}
-								v788 := (v417 == 13)
-								var v789 bool
-								if v788 {
-									v789 = v51
-								} else {
-									v789 = true
-								}
-								v51 = v789
-								continue
-							}
-							v797 := (v417 >= 48)
-							v798 := (v797 && (v417 <= 57))
-							if v798 {
-								v807 := (v49 == 1)
-								if v807 {
-									v810 := (v48 < 100)
-									if v810 {
-										v813 := (v48 * 10)
-										v815 := (v417 - 48)
-										v816 := (v813 + v815)
-										v48 = v816
-										continue
-									}
-									v819 := (v417 == 13)
-									var v820 bool
-									if v819 {
-										v820 = v51
-									} else {
-										v820 = true
-									}
-									v51 = v820
-									continue
-								}
-								v826 := (v417 == 13)
-								var v827 bool
-								if v826 {
-									v827 = v51
-								} else {
-									v827 = true
-								}
-								v51 = v827
-								continue
-							}
-							v832 := (v417 == 13)
-							var v833 bool
-							if v832 {
-								v833 = v51
-							} else {
-								v833 = true
-							}
-							v51 = v833
-							continue
-						}
-						v841 := (v417 >= 48)
-						v842 := (v841 && (v417 <= 57))
-						if v842 {
-							v851 := (v49 == 1)
-							if v851 {
-								v854 := (v48 < 100)
-								if v854 {
-									v857 := (v48 * 10)
-									v859 := (v417 - 48)
-									v860 := (v857 + v859)
-									v48 = v860
-									continue
-								}
-								v863 := (v417 == 13)
-								var v864 bool
-								if v863 {
-									v864 = v51
-								} else {
-									v864 = true
-								}
-								v51 = v864
-								continue
-							}
-							v870 := (v417 == 13)
-							var v871 bool
-							if v870 {
-								v871 = v51
-							} else {
-								v871 = true
-							}
-							v51 = v871
-							continue
-						}
-						v876 := (v417 == 13)
-						var v877 bool
-						if v876 {
-							v877 = v51
+						v450 := (v45 == 1)
+						if v450 {
+							v453 := (v44 * 1)
+							v455 := (v453 * 10)
+							v444 = v455
 						} else {
-							v877 = true
+							v458 := (v44 * 1)
+							v460 := (v458 * 100)
+							v444 = v460
 						}
-						v51 = v877
-						continue
 					}
-					v884 := (v417 >= 48)
-					v885 := (v884 && (v417 <= 57))
-					if v885 {
-						v894 := (v49 == 1)
-						if v894 {
-							v897 := (v48 < 100)
-							if v897 {
-								v900 := (v48 * 10)
-								v902 := (v417 - 48)
-								v903 := (v900 + v902)
-								v48 = v903
-								continue
-							}
-							v906 := (v417 == 13)
-							var v907 bool
-							if v906 {
-								v907 = v51
-							} else {
-								v907 = true
-							}
-							v51 = v907
-							continue
-						}
-						v913 := (v417 == 13)
-						var v914 bool
-						if v913 {
-							v914 = v51
-						} else {
-							v914 = true
-						}
-						v51 = v914
-						continue
-					}
-					v919 := (v417 == 13)
-					var v920 bool
-					if v919 {
-						v920 = v51
-					} else {
-						v920 = true
-					}
-					v51 = v920
-					continue
-				}
-				v928 := (v417 >= 48)
-				v929 := (v928 && (v417 <= 57))
-				if v929 {
-					v938 := (v49 == 0)
-					if v938 {
-						v941 := (v45 < 1000000)
-						if v941 {
-							v944 := (v46 < 2)
-							if v944 {
-								v947 := (v45 * 10)
-								v949 := (v417 - 48)
-								v950 := (v947 + v949)
-								var v951 int
-								if v47 {
-									v953 := (v46 + 1)
-									v951 = v953
-								} else {
-									v951 = v46
-								}
-								v45, v46 = v950, v951
-								continue
-							}
-							v958 := (v417 >= 48)
-							v959 := (v958 && (v417 <= 57))
-							if v959 {
-								v968 := (v49 == 1)
-								if v968 {
-									v971 := (v48 < 100)
-									if v971 {
-										v974 := (v48 * 10)
-										v976 := (v417 - 48)
-										v977 := (v974 + v976)
-										v48 = v977
-										continue
-									}
-									v980 := (v417 == 13)
-									var v981 bool
-									if v980 {
-										v981 = v51
-									} else {
-										v981 = true
-									}
-									v51 = v981
-									continue
-								}
-								v987 := (v417 == 13)
-								var v988 bool
-								if v987 {
-									v988 = v51
-								} else {
-									v988 = true
-								}
-								v51 = v988
-								continue
-							}
-							v993 := (v417 == 13)
-							var v994 bool
-							if v993 {
-								v994 = v51
-							} else {
-								v994 = true
-							}
-							v51 = v994
-							continue
-						}
-						v1002 := (v417 >= 48)
-						v1003 := (v1002 && (v417 <= 57))
-						if v1003 {
-							v1012 := (v49 == 1)
-							if v1012 {
-								v1015 := (v48 < 100)
-								if v1015 {
-									v1018 := (v48 * 10)
-									v1020 := (v417 - 48)
-									v1021 := (v1018 + v1020)
-									v48 = v1021
-									continue
-								}
-								v1024 := (v417 == 13)
-								var v1025 bool
-								if v1024 {
-									v1025 = v51
-								} else {
-									v1025 = true
-								}
-								v51 = v1025
-								continue
-							}
-							v1031 := (v417 == 13)
-							var v1032 bool
-							if v1031 {
-								v1032 = v51
-							} else {
-								v1032 = true
-							}
-							v51 = v1032
-							continue
-						}
-						v1037 := (v417 == 13)
-						var v1038 bool
-						if v1037 {
-							v1038 = v51
-						} else {
-							v1038 = true
-						}
-						v51 = v1038
-						continue
-					}
-					v1046 := (v417 >= 48)
-					v1047 := (v1046 && (v417 <= 57))
-					if v1047 {
-						v1056 := (v49 == 1)
-						if v1056 {
-							v1059 := (v48 < 100)
-							if v1059 {
-								v1062 := (v48 * 10)
-								v1064 := (v417 - 48)
-								v1065 := (v1062 + v1064)
-								v48 = v1065
-								continue
-							}
-							v1068 := (v417 == 13)
-							var v1069 bool
-							if v1068 {
-								v1069 = v51
-							} else {
-								v1069 = true
-							}
-							v51 = v1069
-							continue
-						}
-						v1075 := (v417 == 13)
-						var v1076 bool
-						if v1075 {
-							v1076 = v51
-						} else {
-							v1076 = true
-						}
-						v51 = v1076
-						continue
-					}
-					v1081 := (v417 == 13)
-					var v1082 bool
-					if v1081 {
-						v1082 = v51
-					} else {
-						v1082 = true
-					}
-					v51 = v1082
-					continue
-				}
-				v1089 := (v417 >= 48)
-				v1090 := (v1089 && (v417 <= 57))
-				if v1090 {
-					v1099 := (v49 == 1)
-					if v1099 {
-						v1102 := (v48 < 100)
-						if v1102 {
-							v1105 := (v48 * 10)
-							v1107 := (v417 - 48)
-							v1108 := (v1105 + v1107)
-							v48 = v1108
-							continue
-						}
-						v1111 := (v417 == 13)
-						var v1112 bool
-						if v1111 {
-							v1112 = v51
-						} else {
-							v1112 = true
-						}
-						v51 = v1112
-						continue
-					}
-					v1118 := (v417 == 13)
-					var v1119 bool
-					if v1118 {
-						v1119 = v51
-					} else {
-						v1119 = true
-					}
-					v51 = v1119
-					continue
-				}
-				v1124 := (v417 == 13)
-				var v1125 bool
-				if v1124 {
-					v1125 = v51
+					v461 := (v444 * v47)
+					v462 := (v49 + v461)
+					v439 = v462
 				} else {
-					v1125 = true
+					v439 = v49
 				}
-				v51 = v1125
+				v466 := (v48 == 0)
+				v467 := (v466 && (v44 > 0))
+				v473 := (v467 || v50)
+				v44, v45, v46, v47, v48, v49, v50 = 0, 0, false, 0, 0, v439, v473
 				continue
 			}
-			v1131 := (v417 == 46)
-			if v1131 {
-				v1134 := (v49 == 0)
-				if v1134 {
-					if v47 {
-						v1139 := (v417 >= 48)
-						v1140 := (v1139 && (v417 <= 57))
-						if v1140 {
-							v1149 := (v49 == 0)
-							if v1149 {
-								v1152 := (v45 < 1000000)
-								if v1152 {
-									v1155 := (v46 < 2)
-									if v1155 {
-										v1158 := (v45 * 10)
-										v1160 := (v417 - 48)
-										v1161 := (v1158 + v1160)
-										v1163 := (v46 + 1)
-										v45, v46 = v1161, v1163
-										continue
-									}
-									v1168 := (v417 >= 48)
-									v1169 := (v1168 && (v417 <= 57))
-									if v1169 {
-										v1178 := (v49 == 1)
-										if v1178 {
-											v1181 := (v48 < 100)
-											if v1181 {
-												v1184 := (v48 * 10)
-												v1186 := (v417 - 48)
-												v1187 := (v1184 + v1186)
-												v48 = v1187
-												continue
-											}
-											v1190 := (v417 == 13)
-											var v1191 bool
-											if v1190 {
-												v1191 = v51
-											} else {
-												v1191 = true
-											}
-											v51 = v1191
-											continue
-										}
-										v1197 := (v417 == 13)
-										var v1198 bool
-										if v1197 {
-											v1198 = v51
-										} else {
-											v1198 = true
-										}
-										v51 = v1198
-										continue
-									}
-									v1203 := (v417 == 13)
-									var v1204 bool
-									if v1203 {
-										v1204 = v51
-									} else {
-										v1204 = true
-									}
-									v51 = v1204
-									continue
-								}
-								v1212 := (v417 >= 48)
-								v1213 := (v1212 && (v417 <= 57))
-								if v1213 {
-									v1222 := (v49 == 1)
-									if v1222 {
-										v1225 := (v48 < 100)
-										if v1225 {
-											v1228 := (v48 * 10)
-											v1230 := (v417 - 48)
-											v1231 := (v1228 + v1230)
-											v48 = v1231
-											continue
-										}
-										v1234 := (v417 == 13)
-										var v1235 bool
-										if v1234 {
-											v1235 = v51
-										} else {
-											v1235 = true
-										}
-										v51 = v1235
-										continue
-									}
-									v1241 := (v417 == 13)
-									var v1242 bool
-									if v1241 {
-										v1242 = v51
-									} else {
-										v1242 = true
-									}
-									v51 = v1242
-									continue
-								}
-								v1247 := (v417 == 13)
-								var v1248 bool
-								if v1247 {
-									v1248 = v51
-								} else {
-									v1248 = true
-								}
-								v51 = v1248
-								continue
-							}
-							v1256 := (v417 >= 48)
-							v1257 := (v1256 && (v417 <= 57))
-							if v1257 {
-								v1266 := (v49 == 1)
-								if v1266 {
-									v1269 := (v48 < 100)
-									if v1269 {
-										v1272 := (v48 * 10)
-										v1274 := (v417 - 48)
-										v1275 := (v1272 + v1274)
-										v48 = v1275
-										continue
-									}
-									v1278 := (v417 == 13)
-									var v1279 bool
-									if v1278 {
-										v1279 = v51
-									} else {
-										v1279 = true
-									}
-									v51 = v1279
-									continue
-								}
-								v1285 := (v417 == 13)
-								var v1286 bool
-								if v1285 {
-									v1286 = v51
-								} else {
-									v1286 = true
-								}
-								v51 = v1286
-								continue
-							}
-							v1291 := (v417 == 13)
-							var v1292 bool
-							if v1291 {
-								v1292 = v51
-							} else {
-								v1292 = true
-							}
-							v51 = v1292
-							continue
-						}
-						v1299 := (v417 >= 48)
-						v1300 := (v1299 && (v417 <= 57))
-						if v1300 {
-							v1309 := (v49 == 1)
-							if v1309 {
-								v1312 := (v48 < 100)
-								if v1312 {
-									v1315 := (v48 * 10)
-									v1317 := (v417 - 48)
-									v1318 := (v1315 + v1317)
-									v48 = v1318
-									continue
-								}
-								v1321 := (v417 == 13)
-								var v1322 bool
-								if v1321 {
-									v1322 = v51
-								} else {
-									v1322 = true
-								}
-								v51 = v1322
-								continue
-							}
-							v1328 := (v417 == 13)
-							var v1329 bool
-							if v1328 {
-								v1329 = v51
-							} else {
-								v1329 = true
-							}
-							v51 = v1329
-							continue
-						}
-						v1334 := (v417 == 13)
-						var v1335 bool
-						if v1334 {
-							v1335 = v51
-						} else {
-							v1335 = true
-						}
-						v51 = v1335
-						continue
-					}
-					v47 = true
-					continue
-				}
-				v1344 := (v417 >= 48)
-				v1345 := (v1344 && (v417 <= 57))
-				if v1345 {
-					v1354 := (v49 == 0)
-					if v1354 {
-						v1357 := (v45 < 1000000)
-						if v1357 {
-							v1360 := (v46 < 2)
-							if v1360 {
-								v1363 := (v45 * 10)
-								v1365 := (v417 - 48)
-								v1366 := (v1363 + v1365)
-								var v1367 int
-								if v47 {
-									v1369 := (v46 + 1)
-									v1367 = v1369
-								} else {
-									v1367 = v46
-								}
-								v45, v46 = v1366, v1367
-								continue
-							}
-							v1374 := (v417 >= 48)
-							v1375 := (v1374 && (v417 <= 57))
-							if v1375 {
-								v1384 := (v49 == 1)
-								if v1384 {
-									v1387 := (v48 < 100)
-									if v1387 {
-										v1390 := (v48 * 10)
-										v1392 := (v417 - 48)
-										v1393 := (v1390 + v1392)
-										v48 = v1393
-										continue
-									}
-									v1396 := (v417 == 13)
-									var v1397 bool
-									if v1396 {
-										v1397 = v51
-									} else {
-										v1397 = true
-									}
-									v51 = v1397
-									continue
-								}
-								v1403 := (v417 == 13)
-								var v1404 bool
-								if v1403 {
-									v1404 = v51
-								} else {
-									v1404 = true
-								}
-								v51 = v1404
-								continue
-							}
-							v1409 := (v417 == 13)
-							var v1410 bool
-							if v1409 {
-								v1410 = v51
-							} else {
-								v1410 = true
-							}
-							v51 = v1410
-							continue
-						}
-						v1418 := (v417 >= 48)
-						v1419 := (v1418 && (v417 <= 57))
-						if v1419 {
-							v1428 := (v49 == 1)
-							if v1428 {
-								v1431 := (v48 < 100)
-								if v1431 {
-									v1434 := (v48 * 10)
-									v1436 := (v417 - 48)
-									v1437 := (v1434 + v1436)
-									v48 = v1437
-									continue
-								}
-								v1440 := (v417 == 13)
-								var v1441 bool
-								if v1440 {
-									v1441 = v51
-								} else {
-									v1441 = true
-								}
-								v51 = v1441
-								continue
-							}
-							v1447 := (v417 == 13)
-							var v1448 bool
-							if v1447 {
-								v1448 = v51
-							} else {
-								v1448 = true
-							}
-							v51 = v1448
-							continue
-						}
-						v1453 := (v417 == 13)
-						var v1454 bool
-						if v1453 {
-							v1454 = v51
-						} else {
-							v1454 = true
-						}
-						v51 = v1454
-						continue
-					}
-					v1462 := (v417 >= 48)
-					v1463 := (v1462 && (v417 <= 57))
-					if v1463 {
-						v1472 := (v49 == 1)
-						if v1472 {
-							v1475 := (v48 < 100)
-							if v1475 {
-								v1478 := (v48 * 10)
-								v1480 := (v417 - 48)
-								v1481 := (v1478 + v1480)
-								v48 = v1481
-								continue
-							}
-							v1484 := (v417 == 13)
-							var v1485 bool
-							if v1484 {
-								v1485 = v51
-							} else {
-								v1485 = true
-							}
-							v51 = v1485
-							continue
-						}
-						v1491 := (v417 == 13)
-						var v1492 bool
-						if v1491 {
-							v1492 = v51
-						} else {
-							v1492 = true
-						}
-						v51 = v1492
-						continue
-					}
-					v1497 := (v417 == 13)
-					var v1498 bool
-					if v1497 {
-						v1498 = v51
-					} else {
-						v1498 = true
-					}
-					v51 = v1498
-					continue
-				}
-				v1505 := (v417 >= 48)
-				v1506 := (v1505 && (v417 <= 57))
-				if v1506 {
-					v1515 := (v49 == 1)
-					if v1515 {
-						v1518 := (v48 < 100)
-						if v1518 {
-							v1521 := (v48 * 10)
-							v1523 := (v417 - 48)
-							v1524 := (v1521 + v1523)
-							v48 = v1524
-							continue
-						}
-						v1527 := (v417 == 13)
-						var v1528 bool
-						if v1527 {
-							v1528 = v51
-						} else {
-							v1528 = true
-						}
-						v51 = v1528
-						continue
-					}
-					v1534 := (v417 == 13)
-					var v1535 bool
-					if v1534 {
-						v1535 = v51
-					} else {
-						v1535 = true
-					}
-					v51 = v1535
-					continue
-				}
-				v1540 := (v417 == 13)
-				var v1541 bool
-				if v1540 {
-					v1541 = v51
+			v486 := (v416 == 32)
+			v487 := (v486 && (v48 == 0))
+			if v487 {
+				v48 = 1
+				continue
+			}
+			v499 := (v416 == 46)
+			v500 := (v499 && ((v48 == 0) && (!v46)))
+			if v500 {
+				v46 = true
+				continue
+			}
+			v522 := (v416 >= 48)
+			v523 := (v522 && (v416 <= 57))
+			v529 := (v523 && ((v48 == 0) && ((v44 < 1000000) && (v45 < 2))))
+			if v529 {
+				v551 := (v44 * 10)
+				v553 := (v416 - 48)
+				v554 := (v551 + v553)
+				var v555 int
+				if v46 {
+					v557 := (v45 + 1)
+					v555 = v557
 				} else {
-					v1541 = true
+					v555 = v45
 				}
-				v51 = v1541
+				v44, v45 = v554, v555
 				continue
 			}
-			v1549 := (v417 >= 48)
-			v1550 := (v1549 && (v417 <= 57))
-			if v1550 {
-				v1559 := (v49 == 0)
-				if v1559 {
-					v1562 := (v45 < 1000000)
-					if v1562 {
-						v1565 := (v46 < 2)
-						if v1565 {
-							v1568 := (v45 * 10)
-							v1570 := (v417 - 48)
-							v1571 := (v1568 + v1570)
-							var v1572 int
-							if v47 {
-								v1574 := (v46 + 1)
-								v1572 = v1574
-							} else {
-								v1572 = v46
-							}
-							v45, v46 = v1571, v1572
-							continue
-						}
-						v1579 := (v417 >= 48)
-						v1580 := (v1579 && (v417 <= 57))
-						if v1580 {
-							v1589 := (v49 == 1)
-							if v1589 {
-								v1592 := (v48 < 100)
-								if v1592 {
-									v1595 := (v48 * 10)
-									v1597 := (v417 - 48)
-									v1598 := (v1595 + v1597)
-									v48 = v1598
-									continue
-								}
-								v1601 := (v417 == 13)
-								var v1602 bool
-								if v1601 {
-									v1602 = v51
-								} else {
-									v1602 = true
-								}
-								v51 = v1602
-								continue
-							}
-							v1608 := (v417 == 13)
-							var v1609 bool
-							if v1608 {
-								v1609 = v51
-							} else {
-								v1609 = true
-							}
-							v51 = v1609
-							continue
-						}
-						v1614 := (v417 == 13)
-						var v1615 bool
-						if v1614 {
-							v1615 = v51
-						} else {
-							v1615 = true
-						}
-						v51 = v1615
-						continue
-					}
-					v1623 := (v417 >= 48)
-					v1624 := (v1623 && (v417 <= 57))
-					if v1624 {
-						v1633 := (v49 == 1)
-						if v1633 {
-							v1636 := (v48 < 100)
-							if v1636 {
-								v1639 := (v48 * 10)
-								v1641 := (v417 - 48)
-								v1642 := (v1639 + v1641)
-								v48 = v1642
-								continue
-							}
-							v1645 := (v417 == 13)
-							var v1646 bool
-							if v1645 {
-								v1646 = v51
-							} else {
-								v1646 = true
-							}
-							v51 = v1646
-							continue
-						}
-						v1652 := (v417 == 13)
-						var v1653 bool
-						if v1652 {
-							v1653 = v51
-						} else {
-							v1653 = true
-						}
-						v51 = v1653
-						continue
-					}
-					v1658 := (v417 == 13)
-					var v1659 bool
-					if v1658 {
-						v1659 = v51
-					} else {
-						v1659 = true
-					}
-					v51 = v1659
-					continue
-				}
-				v1667 := (v417 >= 48)
-				v1668 := (v1667 && (v417 <= 57))
-				if v1668 {
-					v1677 := (v49 == 1)
-					if v1677 {
-						v1680 := (v48 < 100)
-						if v1680 {
-							v1683 := (v48 * 10)
-							v1685 := (v417 - 48)
-							v1686 := (v1683 + v1685)
-							v48 = v1686
-							continue
-						}
-						v1689 := (v417 == 13)
-						var v1690 bool
-						if v1689 {
-							v1690 = v51
-						} else {
-							v1690 = true
-						}
-						v51 = v1690
-						continue
-					}
-					v1696 := (v417 == 13)
-					var v1697 bool
-					if v1696 {
-						v1697 = v51
-					} else {
-						v1697 = true
-					}
-					v51 = v1697
-					continue
-				}
-				v1702 := (v417 == 13)
-				var v1703 bool
-				if v1702 {
-					v1703 = v51
-				} else {
-					v1703 = true
-				}
-				v51 = v1703
+			v565 := (v416 >= 48)
+			v566 := (v565 && (v416 <= 57))
+			v572 := (v566 && ((v48 == 1) && (v47 < 100)))
+			if v572 {
+				v588 := (v47 * 10)
+				v590 := (v416 - 48)
+				v591 := (v588 + v590)
+				v47 = v591
 				continue
 			}
-			v1710 := (v417 >= 48)
-			v1711 := (v1710 && (v417 <= 57))
-			if v1711 {
-				v1720 := (v49 == 1)
-				if v1720 {
-					v1723 := (v48 < 100)
-					if v1723 {
-						v1726 := (v48 * 10)
-						v1728 := (v417 - 48)
-						v1729 := (v1726 + v1728)
-						v48 = v1729
-						continue
-					}
-					v1732 := (v417 == 13)
-					var v1733 bool
-					if v1732 {
-						v1733 = v51
-					} else {
-						v1733 = true
-					}
-					v51 = v1733
-					continue
-				}
-				v1739 := (v417 == 13)
-				var v1740 bool
-				if v1739 {
-					v1740 = v51
-				} else {
-					v1740 = true
-				}
-				v51 = v1740
-				continue
-			}
-			v1745 := (v417 == 13)
-			var v1746 bool
-			if v1745 {
-				v1746 = v51
+			v593 := (v416 == 13)
+			var v594 bool
+			if v593 {
+				v594 = v50
 			} else {
-				v1746 = true
+				v594 = true
 			}
-			v51 = v1746
+			v50 = v594
 			continue
 		}
-		return v44
+		return v43
 	}
 	fmt.Println("ledger: cannot read that file")
 	return 0

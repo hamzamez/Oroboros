@@ -10,29 +10,23 @@ export function genMain() {
 	let v20 = -1;
 	let v21 = 0;
 	for (;; v21 = (v21 + 1)) {
-		if ((v21 < v6.length)) {
-			if ((v21 < 16)) {
-				if ((v19 < 0)) {
-					const r1 = v18[(9 - v6[v21])];
-					const v35 = r1 === undefined ? 1 : 0;
-					const v36 = r1 ?? 0;
-					let v39;
-					let v40;
-					if ((v35 === 0)) {
-						v39 = v36;
-						v40 = v21;
-					} else {
-						v39 = v19;
-						v40 = v20;
-					}
-					v18[v6[v21]] = v21;
-					v19 = v39;
-					v20 = v40;
-					continue;
-				}
-				break;
+		if (((v21 < v6.length) && ((v21 < 16) && (v19 < 0)))) {
+			const r1 = v18[(9 - v6[v21])];
+			const v44 = r1 === undefined ? 1 : 0;
+			const v45 = r1 ?? 0;
+			let v48;
+			let v49;
+			if ((v44 === 0)) {
+				v48 = v45;
+				v49 = v21;
+			} else {
+				v48 = v19;
+				v49 = v20;
 			}
-			break;
+			v18[v6[v21]] = v21;
+			v19 = v48;
+			v20 = v49;
+			continue;
 		}
 		break;
 	}
@@ -40,91 +34,85 @@ export function genMain() {
 	v9 = v20;
 	console.log((String(v8)));
 	console.log((String(v9)));
-	let v61 = 3;
-	let v62 = 0;
-	for (;; v61 = (v61 + 1)) {
-		if ((v61 <= 17)) {
-			const v69 = {};
-			let v67;
-			let v68;
-			let v77 = v69;
-			let v78 = -1;
-			let v79 = -1;
-			let v80 = 0;
-			for (;; v80 = (v80 + 1)) {
-				if ((v80 < v6.length)) {
-					if ((v80 < 16)) {
-						if ((v78 < 0)) {
-							const r2 = v77[(v61 - v6[v80])];
-							const v93 = r2 === undefined ? 1 : 0;
-							const v94 = r2 ?? 0;
-							let v97;
-							let v98;
-							if ((v93 === 0)) {
-								v97 = v94;
-								v98 = v80;
-							} else {
-								v97 = v78;
-								v98 = v79;
-							}
-							v77[v6[v80]] = v80;
-							v78 = v97;
-							v79 = v98;
-							continue;
-						}
-						break;
+	let v64 = 3;
+	let v65 = 0;
+	for (;; v64 = (v64 + 1)) {
+		if ((v64 <= 17)) {
+			const v72 = {};
+			let v70;
+			let v71;
+			let v80 = v72;
+			let v81 = -1;
+			let v82 = -1;
+			let v83 = 0;
+			for (;; v83 = (v83 + 1)) {
+				if (((v83 < v6.length) && ((v83 < 16) && (v81 < 0)))) {
+					const r2 = v80[(v64 - v6[v83])];
+					const v105 = r2 === undefined ? 1 : 0;
+					const v106 = r2 ?? 0;
+					let v109;
+					let v110;
+					if ((v105 === 0)) {
+						v109 = v106;
+						v110 = v83;
+					} else {
+						v109 = v81;
+						v110 = v82;
 					}
-					break;
+					v80[v6[v83]] = v83;
+					v81 = v109;
+					v82 = v110;
+					continue;
 				}
 				break;
 			}
-			v67 = v78;
-			v68 = v79;
-			let v115 = 0;
-			let v113;
-			let v114;
-			for (;; v115 = (v115 + 1)) {
-				let v119;
-				if ((v115 < v6.length)) {
-					if ((v115 < 16)) {
-						let v127 = 0;
-						for (;; v127 = (v127 + 1)) {
-							if (((v127 < v115) && ((v127 < v6.length) && (!((v6[v127] + v6[v115]) === v61))))) {
+			v70 = v81;
+			v71 = v82;
+			let v121 = 0;
+			let v119;
+			let v120;
+			for (;; v121 = (v121 + 1)) {
+				let v125;
+				if ((v121 < v6.length)) {
+					if ((v121 < 16)) {
+						let v133 = 0;
+						for (;; v133 = (v133 + 1)) {
+							if (((v133 < v121) && ((v133 < v6.length) && (!((v6[v133] + v6[v121]) === v64))))) {
 								continue;
 							}
 							break;
 						}
-						v119 = (v127 < v115);
+						v125 = (v133 < v121);
 					} else {
-						v119 = false;
+						v125 = false;
 					}
 				} else {
-					v119 = false;
+					v125 = false;
 				}
-				if (v119) {
-					let v163 = 0;
-					for (;; v163 = (v163 + 1)) {
-						if (((v163 < v115) && ((v163 < v6.length) && (!((v6[v163] + v6[v115]) === v61))))) {
+				if (v125) {
+					let v169 = 0;
+					for (;; v169 = (v169 + 1)) {
+						if (((v169 < v121) && ((v169 < v6.length) && (!((v6[v169] + v6[v121]) === v64))))) {
 							continue;
 						}
 						break;
 					}
-					v113 = v163;
-					v114 = v115;
+					v119 = v169;
+					v120 = v121;
 					break;
 				}
-				if (((v115 < v6.length) && (v115 < 16))) {
+				if (((v121 < v6.length) && (v121 < 16))) {
 					continue;
 				}
-				v113 = -1;
-				v114 = -1;
+				v119 = -1;
+				v120 = -1;
 				break;
 			}
-			v62 = (((v67 === v113) && ((v68 === v114) && (v62 < 100))) ? (v62 + 1) : v62);
+			v65 = (((v70 === v119) && ((v71 === v120) && (v65 < 100))) ? (v65 + 1) : v65);
 			continue;
 		}
-		console.log((String(v62)));
-		return v62;
+		console.log((String(v65)));
+		return v65;
 	}
 }
 

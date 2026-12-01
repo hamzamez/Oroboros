@@ -101,7 +101,7 @@ func (e *Env) columns(v *Term, n int, exits bool) ([]column, bool, bool) {
 	cols := make([]column, n)
 	flat := true
 	for j := range cols {
-		pj, ok := e.selectTails(v, []int{j}, n)
+		pj, ok := e.columnTails(v, j, n)
 		if !ok {
 			return nil, false, false
 		}
@@ -130,7 +130,7 @@ func (e *Env) flatten(v, lam *Term, cols []column) (*Term, *Term, bool) {
 		xs := e.freshNames(cols[j].size, c)
 		return App(c, Fn(xs, Name(xs[i])))
 	}
-	nv, ok := e.mapTails(v, len(cols), func(comps []*Term) *Term {
+	apart := func(comps []*Term) *Term {
 		var out []*Term
 		for j, c := range comps {
 			if cols[j].size < 0 {
@@ -144,7 +144,8 @@ func (e *Env) flatten(v, lam *Term, cols []column) (*Term, *Term, bool) {
 			return out[0]
 		}
 		return tupleTerm(out)
-	})
+	}
+	nv, ok := e.mapTails(v, len(cols), func(comps []*Term) *Term { return e.evaluated(comps, apart) })
 	if !ok {
 		return nil, nil, false
 	}
@@ -201,7 +202,7 @@ func (e *Env) recordExits(op *Term, args []*Term, fuel *int) (*Term, bool) {
 	// an unselected slot's value is read by an arm its tag never takes, and is read by nothing once that is seen
 	unselected := false
 	for j := range cols {
-		pj, ok := e.selectTails(op, []int{j}, len(cols))
+		pj, ok := e.columnTails(op, j, len(cols))
 		unselected = unselected || ok && e.anyTails(pj)
 	}
 	if unselected {
@@ -242,7 +243,7 @@ func (e *Env) constantColumns(v, lam *Term, cols []column) (*Term, bool) {
 				same[j] = false // an unselected slot's value is no value, where something reads it
 			case cols[j].size < 0 && !literalTerm(c):
 				same[j] = false
-			case !closedTerm(c, 0, e.tailDepth-base) || !duplicable(c):
+			case !closedTerm(c, 0, e.tailDepth-base) || !duplicable(c) || !e.settled(c):
 				same[j] = false
 			default:
 				// in the scope v is in, past the binders its exit is under

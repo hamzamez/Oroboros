@@ -1,0 +1,45 @@
+// FORM B of docs/dialog-research.md: the controls made by functions that answer records, the dialog a function of them and of its procedure.
+use win/print
+use windows/winuser
+
+fn even(n) { n + n % 2 }
+// words at word `at`, where they fit; the word after them
+fn put(b ∈ Array(0..255) linear, at ∈ 0..60000, ws ∈ Array(0..65535)) (0..130000) {
+    loop i = 0 {
+        i >= len(ws) || i > 60000 -> at + i
+        else -> { if at + i >= 0 && 2 * (at + i) + 1 < len(b) { b[2 * (at + i)] := ws[i] & 255; b[2 * (at + i) + 1] := ws[i] >> 8 }
+            again(i + 1) }
+    }
+}
+fn chars(s ∈ String) { u = utf8_encode(s)
+    alloc(array { (if k < len(u) && k >= 0 { u[k] } else { 0 }) : k ∈ 0..len(u) }) }
+
+// WS_CHILD | WS_VISIBLE | WS_TABSTOP, and what each kind adds: ES_NUMBER and a border, BS_DEFPUSHBUTTON
+fn number(id, x, y, cx, cy) { record { class : 129, style : 1350639616, id : id, x : x, y : y, cx : cx, cy : cy, text : "" } }
+fn default(id, text, x, y, cx, cy) { record { class : 128, style : 1342242817, id : id, x : x, y : y, cx : cx, cy : cy, text : text } }
+
+fn box(title, cx, cy, items, f) { winuser.DialogBoxIndirectParamA('none, template(title, cx, cy, items), 'none, f, 0) }
+fn template(title, cx, cy, items) (Array(0..255)) {
+    var b := array { 0 : _ ∈ 0..1023 }
+    h = put(b, 0, array { 2227699840 & 65535, 2227699840 >> 16, 0, 0, len(items) & 65535, 0, 0, cx, cy, 0, 0 })
+    t = if h > 60000 { 0 } else { put(b, h, chars(title)) }
+    e = loop k = 0, at = even(t) {
+        k >= len(items) -> at
+        at > 50000 -> at
+        else -> {
+            c = items[k]
+            p = put(b, at, array { c.style & 65535, (c.style >> 16) & 65535, 0, 0, c.x & 65535, c.y & 65535, c.cx & 65535, c.cy & 65535, c.id & 65535, 65535,
+                c.class & 65535 })
+            q = if p > 60000 { 0 } else { put(b, p, chars(c.text)) }
+            again(k + 1, even(q + 1))
+        }
+    }
+    if e > 0 { b[1023] := 0 }
+    b
+}
+
+export fn main() {
+    r = box("Go To", 150, 46, array { number(1000, 7, 7, 136, 12), default(1, "OK", 50, 26, 50, 14) },
+        fn(h, m, w, l) { if m == 272 { ignore(winuser.EndDialog(h, 5)) }; 0 })
+    ignore(print.print_int(r))
+}

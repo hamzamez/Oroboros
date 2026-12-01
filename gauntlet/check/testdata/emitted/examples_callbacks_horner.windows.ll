@@ -308,8 +308,9 @@ entry:
   %.s6 = alloca i1
   %.s9 = alloca i64
   %.s10 = alloca i64
-  %.s26 = alloca i64
-  %.s29 = alloca i64
+  %.s19 = alloca i1
+  %.s28 = alloca i64
+  %.s30 = alloca i64
   %v3 = icmp samesign sle i64 0, %v1
   br i1 %v3, label %.then2, label %.else3
 .then2:
@@ -331,39 +332,41 @@ entry:
   %v16 = icmp samesign slt i64 %v14, %v15
   br i1 %v16, label %.then12, label %.else13
 .then12:
-  %v20 = icmp slt i64 -1000000000, %v13
-  br i1 %v20, label %.then15, label %.else16
+  %v22 = icmp slt i64 -1000000000, %v13
+  br i1 %v22, label %.then15, label %.else16
 .then15:
-  %v23 = icmp slt i64 %v13, 1000000000
-  br i1 %v23, label %.then18, label %.else19
-.then18:
-  %v26 = mul nsw i64 %v13, %v1
-  %.d22 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e23 = getelementptr inbounds i8, ptr %.d22, i64 %v14
-  %.b24 = load i8, ptr %.e23
-  %v27 = sext i8 %.b24 to i64
-  %v28 = add nsw i64 %v26, %v27
-  store i64 %v28, ptr %.s26
-  br label %.join20
-.else19:
-  store i64 %v13, ptr %.s26
-  br label %.join20
-.join20:
-  %v24 = load i64, ptr %.s26
-  %v31 = add nuw nsw i64 %v14, 1
-  store i64 %v24, ptr %.s9
-  store i64 %v31, ptr %.s10
-  br label %.head7
+  %v26 = icmp slt i64 %v13, 1000000000
+  store i1 %v26, ptr %.s19
+  br label %.join17
 .else16:
-  %v34 = add nuw nsw i64 %v14, 1
-  store i64 %v13, ptr %.s9
-  store i64 %v34, ptr %.s10
+  store i1 false, ptr %.s19
+  br label %.join17
+.join17:
+  %v23 = load i1, ptr %.s19
+  br i1 %v23, label %.then20, label %.else21
+.then20:
+  %v32 = mul nsw i64 %v13, %v1
+  %.d24 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e25 = getelementptr inbounds i8, ptr %.d24, i64 %v14
+  %.b26 = load i8, ptr %.e25
+  %v33 = sext i8 %.b26 to i64
+  %v34 = add nsw i64 %v32, %v33
+  store i64 %v34, ptr %.s28
+  br label %.join22
+.else21:
+  store i64 %v13, ptr %.s28
+  br label %.join22
+.join22:
+  %v29 = load i64, ptr %.s28
+  %v36 = add nuw nsw i64 %v14, 1
+  store i64 %v29, ptr %.s9
+  store i64 %v36, ptr %.s10
   br label %.head7
 .else13:
-  store i64 %v13, ptr %.s29
+  store i64 %v13, ptr %.s30
   br label %.exit8
 .exit8:
-  %v12 = load i64, ptr %.s29
+  %v12 = load i64, ptr %.s30
   ret i64 %v12
 }
 

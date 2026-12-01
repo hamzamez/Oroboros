@@ -150,7 +150,7 @@ export fn main() {
 	}{
 		{&core.PlantLentBesideRecord, "the isomorphism outside the borrow", "a record and a lent buffer"},
 		{&core.PlantCellParamUnlowered, "a cell's operations unread", "a cell and a declared number"},
-		{&core.PlantCellProductOutside, "the write-back inside the product", "a cell and several results"},
+		{&core.PlantPatternsValueACall, "what a pattern takes apart read as a call", "a cell and several results"},
 		{&core.PlantViewKeepsPlace, "a view of the cell", "a cell and a record"},
 		{&core.PlantLeafRedexKept, "the leaf a redex", "a cell and a record parameter"},
 		{&core.PlantVariantHidesLent, "the buffer's scope inside the variant", "a cell and a buffer"},

@@ -469,45 +469,45 @@ you believe near where you believe it, and the refusal moves there.
 <!-- gen go docs/book/code/whole/purchases.oro -->
 ```go
 func WholeMain() string {
-    v3, v4 := os.ReadFile("docs/book/code/whole/purchases.txt")
-    v5 := (v4 == nil)
-    if v5 {
-        v6 := len(v3)
-        v8 := (v6 >= 65536)
-        if v8 {
+    v2, v3 := os.ReadFile("docs/book/code/whole/purchases.txt")
+    v4 := (v3 == nil)
+    if v4 {
+        v5 := len(v2)
+        v7 := (v5 >= 65536)
+        if v7 {
             fmt.Println("file is too large")
             return "file is too large"
         }
+        var v25 int = 0
         var v26 int = 0
-        var v27 int = 0
-        var v28 bool = false
+        var v27 bool = false
+        var v28 int = 0
         var v29 int = 0
         var v30 int = 0
-        var v31 int = 0
-        var v32 bool = false
-        var v33 int = 0
-        var v25 string
-        for ; ; v33 = (v33 + 1) {
+        var v31 bool = false
+        var v32 int = 0
+        var v24 string
+        for ; ; v32 = (v32 + 1) {
 ```
 
 The first twenty lines of the Go, and every source construct can be found in them.
 
 - `os.ReadFile(…)` is Go's own, returning its own `(bytes, error)`, and the `case` on the
-  result is `v4 == nil`. The `result` variant is nowhere.
+  result is `v3 == nil`. The `result` variant is nowhere.
 - `cap_in` is `65536`.
-- The seven cells are seven Go variables. `sum`, the decimal, is `v28`, an `int`: the
-  subtotal in hundredths. A few lines further on the tax is `v28 * 825`, and the rounding
-  is an integer division by 10000 with a correction for the half.
+- The seven cells are seven Go variables. `sum`, the decimal, is `v30`, an `int`: the
+  subtotal in hundredths. A few lines further on the tax is `v30 * 33` over 400, which is 0.0825 in
+  lowest terms, and the rounding is an integer division with a correction for the half.
 - The loop is a `for`.
 
 There is one function. `ledger`, `report`, `price`, `digit?` and `run` were all unfolded
 into it, along with `num.decimal`. No function is called except Go's own, nothing is
 allocated except the strings that are printed, and no check runs that the source did not
-write. The note above that function reads *268 of 268 integer operations bounded; 7 of 7
+write. The note above that function reads *71 of 71 integer operations bounded; 7 of 7
 loops proven terminating*.
 
-It is also long: about 1500 lines of Go from 74 of source, because the chain of arms is
-repeated where the compiler specialized it. That is the price of unfolding everything, it
+It is also long: about 400 lines of Go from 74 of source, because `num.decimal` is unfolded at each of
+its three uses. That is the price of unfolding everything, it
 is the kind of cost this project measures and has not finished reducing, and it should be
 said.
 

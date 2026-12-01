@@ -267,13 +267,9 @@ public final class examples_io_jsonfmt.java {
 				final int v390 = v10.length;
 				final boolean v391 = (v387 >= v390);
 				if (v391) {
-					final boolean v395 = (v386 < 0);
-					if (v395) {
-						break;
-					}
-					final int v398 = v385.length;
-					final boolean v399 = (v386 >= v398);
-					if (v399) {
+					final boolean v396 = (v386 < 0);
+					final boolean v397 = (v396 || (v386 >= v385.length));
+					if (v397) {
 						break;
 					}
 					v385[v386] = (byte) 10;
@@ -281,13 +277,9 @@ public final class examples_io_jsonfmt.java {
 				}
 				final boolean v409 = (v388 >= 64);
 				if (v409) {
-					final boolean v412 = (v386 < 0);
-					if (v412) {
-						break;
-					}
-					final int v415 = v385.length;
-					final boolean v416 = (v386 >= v415);
-					if (v416) {
+					final boolean v413 = (v386 < 0);
+					final boolean v414 = (v413 || (v386 >= v385.length));
+					if (v414) {
 						break;
 					}
 					v385[v386] = (byte) 10;
@@ -318,22 +310,17 @@ public final class examples_io_jsonfmt.java {
 					byte[] v466 = null;
 					if (v465) {
 						final int v469 = (2 * v388);
-						final boolean v471 = (v386 < 0);
-						byte[] v472 = null;
-						if (v471) {
-							v472 = v385;
+						final boolean v472 = (v386 < 0);
+						final boolean v473 = (v472 || (v386 >= v385.length));
+						byte[] v479 = null;
+						if (v473) {
+							v479 = v385;
 						} else {
-							final int v475 = v385.length;
-							final boolean v476 = (v386 >= v475);
-							if (v476) {
-								v472 = v385;
-							} else {
-								v385[v386] = (byte) 10;
-								v472 = v385;
-							}
+							v385[v386] = (byte) 10;
+							v479 = v385;
 						}
 						final int v485 = (v386 + 1);
-						byte[] v487 = v472;
+						byte[] v487 = v479;
 						int v488 = 0;
 						int v489 = v485;
 						for (;; v488 = (v488 + 1), v489 = (v489 + 1)) {
@@ -341,13 +328,9 @@ public final class examples_io_jsonfmt.java {
 							if (v490) {
 								break;
 							}
-							final boolean v496 = (v489 < 0);
-							if (v496) {
-								break;
-							}
-							final int v499 = v487.length;
-							final boolean v500 = (v489 >= v499);
-							if (v500) {
+							final boolean v497 = (v489 < 0);
+							final boolean v498 = (v497 || (v489 >= v487.length));
+							if (v498) {
 								break;
 							}
 							v487[v489] = (byte) 32;
@@ -366,25 +349,20 @@ public final class examples_io_jsonfmt.java {
 					} else {
 						v516 = 91;
 					}
-					final boolean v520 = (v512 < 0);
-					byte[] v521 = null;
-					if (v520) {
-						v521 = v466;
+					final boolean v521 = (v512 < 0);
+					final boolean v522 = (v521 || (v512 >= v466.length));
+					byte[] v528 = null;
+					if (v522) {
+						v528 = v466;
 					} else {
-						final int v524 = v466.length;
-						final boolean v525 = (v512 >= v524);
-						if (v525) {
-							v521 = v466;
-						} else {
-							v466[v512] = (byte) v516;
-							v521 = v466;
-						}
+						v466[v512] = (byte) v516;
+						v528 = v466;
 					}
 					final int v532 = (v456 + 1);
 					final int v533 = (v386 + v532);
 					final int v535 = (v387 + 1);
 					final int v537 = (v388 + 1);
-					v385 = v521;
+					v385 = v528;
 					v386 = v533;
 					v387 = v535;
 					v388 = v537;
@@ -416,22 +394,17 @@ public final class examples_io_jsonfmt.java {
 					byte[] v568 = null;
 					if (v567) {
 						final int v571 = (2 * v550);
-						final boolean v573 = (v386 < 0);
-						byte[] v574 = null;
-						if (v573) {
-							v574 = v385;
+						final boolean v574 = (v386 < 0);
+						final boolean v575 = (v574 || (v386 >= v385.length));
+						byte[] v581 = null;
+						if (v575) {
+							v581 = v385;
 						} else {
-							final int v577 = v385.length;
-							final boolean v578 = (v386 >= v577);
-							if (v578) {
-								v574 = v385;
-							} else {
-								v385[v386] = (byte) 10;
-								v574 = v385;
-							}
+							v385[v386] = (byte) 10;
+							v581 = v385;
 						}
 						final int v587 = (v386 + 1);
-						byte[] v589 = v574;
+						byte[] v589 = v581;
 						int v590 = 0;
 						int v591 = v587;
 						for (;; v590 = (v590 + 1), v591 = (v591 + 1)) {
@@ -439,13 +412,9 @@ public final class examples_io_jsonfmt.java {
 							if (v592) {
 								break;
 							}
-							final boolean v598 = (v591 < 0);
-							if (v598) {
-								break;
-							}
-							final int v601 = v589.length;
-							final boolean v602 = (v591 >= v601);
-							if (v602) {
+							final boolean v599 = (v591 < 0);
+							final boolean v600 = (v599 || (v591 >= v589.length));
+							if (v600) {
 								break;
 							}
 							v589[v591] = (byte) 32;
@@ -464,24 +433,19 @@ public final class examples_io_jsonfmt.java {
 					} else {
 						v618 = 93;
 					}
-					final boolean v622 = (v614 < 0);
-					byte[] v623 = null;
-					if (v622) {
-						v623 = v568;
+					final boolean v623 = (v614 < 0);
+					final boolean v624 = (v623 || (v614 >= v568.length));
+					byte[] v630 = null;
+					if (v624) {
+						v630 = v568;
 					} else {
-						final int v626 = v568.length;
-						final boolean v627 = (v614 >= v626);
-						if (v627) {
-							v623 = v568;
-						} else {
-							v568[v614] = (byte) v618;
-							v623 = v568;
-						}
+						v568[v614] = (byte) v618;
+						v630 = v568;
 					}
 					final int v634 = (v558 + 1);
 					final int v635 = (v386 + v634);
 					final int v637 = (v387 + 1);
-					v385 = v623;
+					v385 = v630;
 					v386 = v635;
 					v387 = v637;
 					v388 = v550;
@@ -491,38 +455,28 @@ public final class examples_io_jsonfmt.java {
 				final int v639 = (v10[v387] & 0xFF);
 				final boolean v641 = (v639 == 44);
 				if (v641) {
-					final boolean v643 = (v386 < 0);
-					byte[] v644 = null;
-					if (v643) {
-						v644 = v385;
+					final boolean v644 = (v386 < 0);
+					final boolean v645 = (v644 || (v386 >= v385.length));
+					byte[] v651 = null;
+					if (v645) {
+						v651 = v385;
 					} else {
-						final int v647 = v385.length;
-						final boolean v648 = (v386 >= v647);
-						if (v648) {
-							v644 = v385;
-						} else {
-							v385[v386] = (byte) 44;
-							v644 = v385;
-						}
+						v385[v386] = (byte) 44;
+						v651 = v385;
 					}
 					final int v656 = (v386 + 1);
 					final int v658 = (2 * v388);
-					final boolean v660 = (v656 < 0);
-					byte[] v661 = null;
-					if (v660) {
-						v661 = v644;
+					final boolean v661 = (v656 < 0);
+					final boolean v662 = (v661 || (v656 >= v651.length));
+					byte[] v668 = null;
+					if (v662) {
+						v668 = v651;
 					} else {
-						final int v664 = v644.length;
-						final boolean v665 = (v656 >= v664);
-						if (v665) {
-							v661 = v644;
-						} else {
-							v644[v656] = (byte) 10;
-							v661 = v644;
-						}
+						v651[v656] = (byte) 10;
+						v668 = v651;
 					}
 					final int v674 = (v656 + 1);
-					byte[] v676 = v661;
+					byte[] v676 = v668;
 					int v677 = 0;
 					int v678 = v674;
 					for (;; v677 = (v677 + 1), v678 = (v678 + 1)) {
@@ -530,13 +484,9 @@ public final class examples_io_jsonfmt.java {
 						if (v679) {
 							break;
 						}
-						final boolean v685 = (v678 < 0);
-						if (v685) {
-							break;
-						}
-						final int v688 = v676.length;
-						final boolean v689 = (v678 >= v688);
-						if (v689) {
+						final boolean v686 = (v678 < 0);
+						final boolean v687 = (v686 || (v678 >= v676.length));
+						if (v687) {
 							break;
 						}
 						v676[v678] = (byte) 32;
@@ -555,38 +505,28 @@ public final class examples_io_jsonfmt.java {
 				final int v708 = (v10[v387] & 0xFF);
 				final boolean v710 = (v708 == 58);
 				if (v710) {
-					final boolean v712 = (v386 < 0);
-					byte[] v713 = null;
-					if (v712) {
-						v713 = v385;
+					final boolean v713 = (v386 < 0);
+					final boolean v714 = (v713 || (v386 >= v385.length));
+					byte[] v720 = null;
+					if (v714) {
+						v720 = v385;
 					} else {
-						final int v716 = v385.length;
-						final boolean v717 = (v386 >= v716);
-						if (v717) {
-							v713 = v385;
-						} else {
-							v385[v386] = (byte) 58;
-							v713 = v385;
-						}
+						v385[v386] = (byte) 58;
+						v720 = v385;
 					}
 					final int v725 = (v386 + 1);
-					final boolean v727 = (v725 < 0);
-					byte[] v728 = null;
-					if (v727) {
-						v728 = v713;
+					final boolean v728 = (v725 < 0);
+					final boolean v729 = (v728 || (v725 >= v720.length));
+					byte[] v735 = null;
+					if (v729) {
+						v735 = v720;
 					} else {
-						final int v731 = v713.length;
-						final boolean v732 = (v725 >= v731);
-						if (v732) {
-							v728 = v713;
-						} else {
-							v713[v725] = (byte) 32;
-							v728 = v713;
-						}
+						v720[v725] = (byte) 32;
+						v735 = v720;
 					}
 					final int v740 = (v386 + 2);
 					final int v742 = (v387 + 1);
-					v385 = v728;
+					v385 = v735;
 					v386 = v740;
 					v387 = v742;
 					continue;
@@ -714,22 +654,17 @@ public final class examples_io_jsonfmt.java {
 					byte[] v975 = null;
 					if (v974) {
 						final int v978 = (2 * v388);
-						final boolean v980 = (v386 < 0);
-						byte[] v981 = null;
-						if (v980) {
-							v981 = v385;
+						final boolean v981 = (v386 < 0);
+						final boolean v982 = (v981 || (v386 >= v385.length));
+						byte[] v988 = null;
+						if (v982) {
+							v988 = v385;
 						} else {
-							final int v984 = v385.length;
-							final boolean v985 = (v386 >= v984);
-							if (v985) {
-								v981 = v385;
-							} else {
-								v385[v386] = (byte) 10;
-								v981 = v385;
-							}
+							v385[v386] = (byte) 10;
+							v988 = v385;
 						}
 						final int v994 = (v386 + 1);
-						byte[] v996 = v981;
+						byte[] v996 = v988;
 						int v997 = 0;
 						int v998 = v994;
 						for (;; v997 = (v997 + 1), v998 = (v998 + 1)) {
@@ -737,13 +672,9 @@ public final class examples_io_jsonfmt.java {
 							if (v999) {
 								break;
 							}
-							final boolean v1005 = (v998 < 0);
-							if (v1005) {
-								break;
-							}
-							final int v1008 = v996.length;
-							final boolean v1009 = (v998 >= v1008);
-							if (v1009) {
+							final boolean v1006 = (v998 < 0);
+							final boolean v1007 = (v1006 || (v998 >= v996.length));
+							if (v1007) {
 								break;
 							}
 							v996[v998] = (byte) 32;
@@ -767,13 +698,9 @@ public final class examples_io_jsonfmt.java {
 						if (v1032) {
 							break;
 						}
-						final boolean v1038 = (v1025 < 0);
-						if (v1038) {
-							break;
-						}
-						final int v1041 = v1023.length;
-						final boolean v1042 = (v1025 >= v1041);
-						if (v1042) {
+						final boolean v1039 = (v1025 < 0);
+						final boolean v1040 = (v1039 || (v1025 >= v1023.length));
+						if (v1040) {
 							break;
 						}
 						final int v1047 = (v10[v1024] & 0xFF);

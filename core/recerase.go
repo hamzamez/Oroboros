@@ -413,6 +413,13 @@ func (x *eraser) walk(t *Term) (*Term, *shape, error) {
 			}
 			s, _ := join(as, bs)
 			return App(op, c, a, b), s, nil
+		case isPhi(t) && !PlantPhiUnshaped:
+			// a φ of m names is its conditional's product (the book's finding 228)
+			v, s, err := x.walk(t.Kids[1])
+			if err != nil {
+				return nil, nil, err
+			}
+			return App(op, v), s, nil
 		case op.Name == "again":
 			kids, shapes, err := x.walkShapes(t.Kids[1:])
 			if err != nil {
@@ -557,6 +564,10 @@ func (x *eraser) walk(t *Term) (*Term, *shape, error) {
 	}
 	return &Term{Kind: KApp, Kids: kids}, nil, nil
 }
+
+// PlantPhiUnshaped forgets what a φ's components are, as before: `qs[n].x` after a conditional that writes qs and another cell, inside one
+// more conditional, is a projection of no known labels (TestAPhisComponentsHaveTheirShapes).
+var PlantPhiUnshaped bool
 
 // PlantLiteralUnshaped forgets a literal table's records: `t[i].x` of a table written out is refused as a projection of no known
 // labels (TestARecordOfOneFieldIsItsField).

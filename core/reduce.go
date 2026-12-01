@@ -4453,7 +4453,7 @@ func (e *Env) headUse(t *Term, depth, index int) (found, stop bool) {
 			if f, s := e.headUse(k, depth, index); f || s {
 				return f, true
 			}
-			if !e.pureTerm(k, map[string]bool{}) {
+			if !e.settled(k) {
 				return false, true
 			}
 		}
@@ -5625,7 +5625,18 @@ func (e *Env) projectTails(t *Term, j, n int) (*Term, bool) {
 // selectTails is projectTails for a selection: each n-tuple tail becomes its
 // selected component, or the tuple of its selected components.
 func (e *Env) selectTails(t *Term, sel []int, n int) (*Term, bool) {
-	return e.mapTails(t, n, func(comps []*Term) *Term {
+	pick := picked(sel)
+	return e.mapTails(t, n, func(comps []*Term) *Term { return e.evaluated(comps, pick) })
+}
+
+// columnTails is t's j-th component at each tail, to be read and not to be run.
+func (e *Env) columnTails(t *Term, j, n int) (*Term, bool) {
+	return e.mapTails(t, n, picked([]int{j}))
+}
+
+// picked is a selection of a tuple's components.
+func picked(sel []int) func([]*Term) *Term {
+	return func(comps []*Term) *Term {
 		if len(sel) == 1 {
 			return comps[sel[0]]
 		}
@@ -5634,8 +5645,68 @@ func (e *Env) selectTails(t *Term, sel []int, n int) (*Term, bool) {
 			picked[i] = comps[j]
 		}
 		return Fn([]string{"#k"}, App(Name("#k"), picked...))
-	})
+	}
 }
+
+// evaluated is f of a tuple's components, each with an effect evaluated once, in order, whatever f takes of them (the book's finding
+// 227): a scalar is bound by β, a product and a record taken apart and given f again as what its parts made it. A tuple is a λ, and
+// a λ is a value, so what one of its components does is asked of it here.
+func (e *Env) evaluated(comps []*Term, f func([]*Term) *Term) *Term {
+	if PlantSelectedEffectDropped {
+		return f(comps)
+	}
+	var next func(j int, vals []*Term) *Term
+	next = func(j int, vals []*Term) *Term {
+		if j == len(comps) {
+			return f(vals)
+		}
+		c := comps[j]
+		vals = vals[:len(vals):len(vals)]
+		if e.settled(c) {
+			return next(j+1, append(vals, c))
+		}
+		if n, ok := e.tupleTails(c, false); ok && n > 0 {
+			xs := e.freshNames(n, comps...)
+			return App(c, Fn(xs, next(j+1, append(vals, tupleTerm(namesTerms(xs))))))
+		}
+		x := e.freshNames(1, comps...)[0]
+		k := Fn([]string{x}, next(j+1, append(vals, Name(x))))
+		if ls, ok := e.recordTails(c, false); ok && len(strings.Fields(ls)) > 0 {
+			return e.takeApart(c, ls, k)
+		}
+		return App(k, c)
+	}
+	return next(0, nil)
+}
+
+// settled is whether a value does nothing, its components as it.
+func (e *Env) settled(t *Term) bool {
+	if t.Kind == KFn {
+		return len(t.Params) != 1 || !IsTupleBinder(t.Params[0]) || e.settled(t.Closed())
+	}
+	if !e.pureTerm(t, map[string]bool{}) {
+		return false
+	}
+	for i, k := range t.Kids {
+		if i == 0 && t.Kind == KApp && k.Kind != KFn {
+			continue
+		}
+		if k.Kind == KFn && !IsTupleBinder(k.Params[0]) {
+			if !e.settled(k.Closed()) && isLet(t) {
+				return false
+			}
+			continue
+		}
+		if !e.settled(k) {
+			return false
+		}
+	}
+	return true
+}
+
+// PlantSelectedEffectDropped takes a loop's exit for the component that is read, as before: `(fmt.Println("x"), 2)` at an exit prints nothing
+// where the loop's second component alone is read (TestAnExitsComponentIsEvaluated).
+var PlantSelectedEffectDropped bool
 
 // mapTails is t with each tail, an n-tuple, made what f gives of its components.
 func (e *Env) mapTails(t *Term, n int, f func(comps []*Term) *Term) (*Term, bool) {

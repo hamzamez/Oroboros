@@ -48,7 +48,7 @@ export fn main() { var n := 0; y = inc(n, fn() { n }); io.print_int(y) }`,
 		{"a λ writing another cell", `use io
 fn inc(x ∈ 0..1000 inout, f) { f(); if x < 900 { x := x + 1 } }
 export fn main() { var n := 0; var m := 0; inc(n, fn() { m := 5 }); io.print_int(n + m) }`,
-			"writes m, and inc lends a place", []*bool{&core.PlantModedLambdaWrites}, "1"},
+			"writes m, and inc lends a place", []*bool{&core.PlantModedLambdaWrites}, "6"}, // right since effects-2026-12-01: the refusal is wider than it need be
 		{"a λ writing a cell beside a buffer", `use io
 fn fill(b ∈ Array(0..1000) linear, f) { f(); if len(b) > 0 { b[0] := 7 } }
 export fn main() { var b := array { 0 : _ ∈ 0..3 }; var m := 0; fill(b, fn() { m := 5 }); io.print_int(m) }`,

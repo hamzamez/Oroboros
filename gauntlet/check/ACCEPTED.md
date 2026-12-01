@@ -6428,3 +6428,82 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `gauntlet/differential/cases/tail-choice.oro go`
 - new source — `gauntlet/differential/cases/tail-choice.oro java`
 - new source — `gauntlet/differential/cases/tail-choice.oro windows`
+
+## 2026-12-01 — on e06895e2, with uncommitted changes
+
+**Reason:** a term that only reads state is a value beside it, so a guard of several conditions and a conditional's value are written once; an exit's component and a tuple pattern's arm are evaluated once (findings 226, 227, 229)
+
+1083 runs: 724 emitted, 359 refused; 14482 of 14534 integer operations bounded, 2144 of 2457 loops proven. compiler pass, differential pass, tooling pass.
+
+70 change(s):
+
+- emitted text changed — `examples/big/fib.oro windows`
+- emitted text changed — `examples/big/pair.oro windows`
+- emitted text changed — `examples/big/popcount.oro windows`
+- emitted text changed — `examples/big/power.oro windows`
+- emitted text changed — `examples/big/stein.oro windows`
+- emitted text changed — `examples/callbacks/csort.oro browser`
+- compiler output changed — `examples/callbacks/csort.oro browser`
+- emitted text changed — `examples/callbacks/csort.oro go`
+- compiler output changed — `examples/callbacks/csort.oro go`
+- emitted text changed — `examples/callbacks/csort.oro java`
+- compiler output changed — `examples/callbacks/csort.oro java`
+- emitted text changed — `examples/callbacks/csort.oro windows`
+- compiler output changed — `examples/callbacks/csort.oro windows`
+- emitted text changed — `examples/callbacks/dyck.oro browser`
+- emitted text changed — `examples/callbacks/horner.oro browser`
+- compiler output changed — `examples/callbacks/horner.oro browser`
+- emitted text changed — `examples/callbacks/horner.oro go`
+- compiler output changed — `examples/callbacks/horner.oro go`
+- emitted text changed — `examples/callbacks/horner.oro java`
+- compiler output changed — `examples/callbacks/horner.oro java`
+- emitted text changed — `examples/callbacks/horner.oro windows`
+- compiler output changed — `examples/callbacks/horner.oro windows`
+- emitted text changed — `examples/callbacks/kadane.oro java`
+- emitted text changed — `examples/callbacks/visitor.oro windows`
+- emitted text changed — `examples/hash/crc32.oro windows`
+- emitted text changed — `examples/hash/fnv.oro windows`
+- emitted text changed — `examples/io/cmp.oro windows`
+- emitted text changed — `examples/io/count.oro windows`
+- emitted text changed — `examples/io/freq.oro go`
+- emitted text changed — `examples/io/freq.oro java`
+- emitted text changed — `examples/io/freq.oro node`
+- emitted text changed — `examples/io/freq.oro windows`
+- emitted text changed — `examples/io/jsonfmt.oro go`
+- emitted text changed — `examples/io/jsonfmt.oro java`
+- emitted text changed — `examples/io/jsonfmt.oro node`
+- emitted text changed — `examples/io/jsonfmt.oro windows`
+- emitted text changed — `examples/io/roundtrip.oro windows`
+- emitted text changed — `examples/io/wc.oro windows`
+- emitted text changed — `examples/lines/ages.oro go`
+- compiler output changed — `examples/lines/ages.oro go`
+- emitted text changed — `examples/map/collatz.oro windows`
+- emitted text changed — `examples/map/twosum.oro browser`
+- emitted text changed — `examples/map/twosum.oro go`
+- emitted text changed — `examples/map/twosum.oro java`
+- emitted text changed — `examples/map/twosum.oro windows`
+- emitted text changed — `examples/map/words.oro go`
+- emitted text changed — `examples/map/words.oro java`
+- emitted text changed — `examples/map/words.oro node`
+- emitted text changed — `examples/map/words.oro windows`
+- compiler output changed — `examples/map/words.oro windows`
+- emitted text changed — `examples/num/ledger.oro go`
+- compiler output changed — `examples/num/ledger.oro go`
+- emitted text changed — `examples/num/ledger.oro java`
+- compiler output changed — `examples/num/ledger.oro java`
+- emitted text changed — `examples/num/ledger.oro node`
+- compiler output changed — `examples/num/ledger.oro node`
+- emitted text changed — `examples/num/ledger.oro windows`
+- compiler output changed — `examples/num/ledger.oro windows`
+- emitted text changed — `examples/pe/pe.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-bits.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-popcount.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-stein.oro windows`
+- emitted text changed — `gauntlet/differential/cases/lent-cell.oro browser`
+- compiler output changed — `gauntlet/differential/cases/lent-cell.oro browser`
+- emitted text changed — `gauntlet/differential/cases/lent-cell.oro go`
+- compiler output changed — `gauntlet/differential/cases/lent-cell.oro go`
+- emitted text changed — `gauntlet/differential/cases/lent-cell.oro java`
+- compiler output changed — `gauntlet/differential/cases/lent-cell.oro java`
+- emitted text changed — `gauntlet/differential/cases/lent-cell.oro windows`
+- compiler output changed — `gauntlet/differential/cases/lent-cell.oro windows`

@@ -683,6 +683,9 @@ read past a table's end compiled. ~~an address made by a program~~ refused
 window procedure read memory at its `lParam`, since the LLVM layer; the set `ptr` is abstract outside a target's own layers (ADR 0084 item 3).
 ~~a claim on what a body does not read, past the word~~ refused ([tails](gauntlet/results/tails-2026-12-01.md), finding 224): `f(n ∈ 0..2^64-1)
 ensure r <= n`, n unread, owed nothing of x ∈ -5..5, and `t[x]` after `f(x)` compiled, since 11-16; a parameter only an invariant or a ∀ read owed nothing either.
+~~an effect at a loop's exit dropped~~ fixed ([effects](gauntlet/results/effects-2026-12-01.md), finding 227): `{ o := 2; ignore(io.print_int(n)); () }` at an exit printed
+nothing where o alone is read after. ~~both arms of a tuple pattern's conditional written~~ fixed (the same, 229): `(a, b) = if c { o := 2; (7, 2) } else { (1, 2) }` wrote o whatever c was,
+on every target, since cells.
 and what a message's lParam is the address of, with what a program sends, asked of the logic (ADR 0200,
 [lent](gauntlet/results/lent-2026-12-01.md)).
 
@@ -893,9 +896,9 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
-- **Provability**: **14,891 of 14,943** integer operations proven inside their target's word, the 52 left
+- **Provability**: **14,482 of 14,534** integer operations proven inside their target's word, the 52 left
   meant to be refused (`examples/int/`, `kara`) or in a case whose `run` takes an unbounded parameter
-  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **2,155 of 2,468** loops proven to
+  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **2,144 of 2,457** loops proven to
   terminate (size-change termination; of the 313 left, one is TinyRetroPad's loop over its messages, whose end is Windows', twelve are `words`' (`examples/map/words.oro`: its scans, and on windows its map's heap and slots), two are `pe`'s on windows, which compiles there since ADR 0176, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 38 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21, shortcircuit-win's since disjuncts-2026-11-27), among
   them `wc`'s and `wc-nested`'s read loops and fourteen windows `os` cell loops whose progress is a
   count the host returns; 247 are Stein's and popcount's loops over numerals (stein's on JavaScript proven, two since pairsel-2026-11-21 and three since rational-2026-11-29), whose measures, a

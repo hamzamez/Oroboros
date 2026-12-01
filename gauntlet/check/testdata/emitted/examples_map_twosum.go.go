@@ -15,156 +15,142 @@ func GenMain() int {
 	var v20 int = -1
 	var v21 int = 0
 	for ; ; v21 = (v21 + 1) {
-		v22 := len(v6)
-		v23 := (v21 < v22)
-		if v23 {
-			v27 := (v21 < 16)
-			if v27 {
-				v30 := (v19 < 0)
-				if v30 {
-					v33 := int(v6[v21])
-					v34 := (9 - v33)
-					v36, ok35 := v18[v34]
-					v35 := 1
-					if ok35 {
-						v35 = 0
-					}
-					v38 := (v35 == 0)
-					var v39 int
-					var v40 int
-					if v38 {
-						v39, v40 = v36, v21
-					} else {
-						v39, v40 = v19, v20
-					}
-					v43 := int(v6[v21])
-					v18[v43] = v21
-					v19, v20 = v39, v40
-					continue
-				}
-				break
+		v24 := len(v6)
+		v25 := (v21 < v24)
+		v26 := (v25 && ((v21 < 16) && (v19 < 0)))
+		if v26 {
+			v42 := int(v6[v21])
+			v43 := (9 - v42)
+			v45, ok44 := v18[v43]
+			v44 := 1
+			if ok44 {
+				v44 = 0
 			}
-			break
+			v47 := (v44 == 0)
+			var v48 int
+			var v49 int
+			if v47 {
+				v48, v49 = v45, v21
+			} else {
+				v48, v49 = v19, v20
+			}
+			v52 := int(v6[v21])
+			v18[v52] = v21
+			v19, v20 = v48, v49
+			continue
 		}
 		break
 	}
 	v8, v9 = v19, v20
-	v54 := (strconv.Itoa(v8))
-	fmt.Println(v54)
-	v58 := (strconv.Itoa(v9))
-	fmt.Println(v58)
-	var v65 int = 3
-	var v66 int = 0
-	for ; ; v65 = (v65 + 1) {
-		v68 := (v65 <= 17)
-		if v68 {
-			v73 := make(map[int]int, 16)
-			var v71 int
-			var v72 int
-			v81 := v73
-			var v82 int = -1
-			var v83 int = -1
-			var v84 int = 0
-			for ; ; v84 = (v84 + 1) {
-				v85 := len(v6)
-				v86 := (v84 < v85)
-				if v86 {
-					v90 := (v84 < 16)
-					if v90 {
-						v93 := (v82 < 0)
-						if v93 {
-							v95 := int(v6[v84])
-							v96 := (v65 - v95)
-							v98, ok97 := v81[v96]
-							v97 := 1
-							if ok97 {
-								v97 = 0
-							}
-							v100 := (v97 == 0)
-							var v101 int
-							var v102 int
-							if v100 {
-								v101, v102 = v98, v84
-							} else {
-								v101, v102 = v82, v83
-							}
-							v105 := int(v6[v84])
-							v81[v105] = v84
-							v82, v83 = v101, v102
-							continue
-						}
-						break
+	v57 := (strconv.Itoa(v8))
+	fmt.Println(v57)
+	v61 := (strconv.Itoa(v9))
+	fmt.Println(v61)
+	var v68 int = 3
+	var v69 int = 0
+	for ; ; v68 = (v68 + 1) {
+		v71 := (v68 <= 17)
+		if v71 {
+			v76 := make(map[int]int, 16)
+			var v74 int
+			var v75 int
+			v84 := v76
+			var v85 int = -1
+			var v86 int = -1
+			var v87 int = 0
+			for ; ; v87 = (v87 + 1) {
+				v90 := len(v6)
+				v91 := (v87 < v90)
+				v92 := (v91 && ((v87 < 16) && (v85 < 0)))
+				if v92 {
+					v107 := int(v6[v87])
+					v108 := (v68 - v107)
+					v110, ok109 := v84[v108]
+					v109 := 1
+					if ok109 {
+						v109 = 0
 					}
-					break
+					v112 := (v109 == 0)
+					var v113 int
+					var v114 int
+					if v112 {
+						v113, v114 = v110, v87
+					} else {
+						v113, v114 = v85, v86
+					}
+					v117 := int(v6[v87])
+					v84[v117] = v87
+					v85, v86 = v113, v114
+					continue
 				}
 				break
 			}
-			v71, v72 = v82, v83
-			var v119 int = 0
-			var v117 int
-			var v118 int
-			for ; ; v119 = (v119 + 1) {
-				v121 := len(v6)
-				v122 := (v119 < v121)
-				var v123 bool
-				if v122 {
-					v127 := (v119 < 16)
-					if v127 {
-						var v131 int = 0
-						for ; ; v131 = (v131 + 1) {
-							v132 := (v131 < v119)
-							v133 := (v132 && ((v131 < len(v6)) && (!((int(v6[v131]) + int(v6[v119])) == v65))))
-							if v133 {
+			v74, v75 = v85, v86
+			var v125 int = 0
+			var v123 int
+			var v124 int
+			for ; ; v125 = (v125 + 1) {
+				v127 := len(v6)
+				v128 := (v125 < v127)
+				var v129 bool
+				if v128 {
+					v133 := (v125 < 16)
+					if v133 {
+						var v137 int = 0
+						for ; ; v137 = (v137 + 1) {
+							v138 := (v137 < v125)
+							v139 := (v138 && ((v137 < len(v6)) && (!((int(v6[v137]) + int(v6[v125])) == v68))))
+							if v139 {
 								continue
 							}
 							break
 						}
-						v158 := (v131 < v119)
-						v123 = v158
+						v164 := (v137 < v125)
+						v129 = v164
 					} else {
-						v123 = false
+						v129 = false
 					}
 				} else {
-					v123 = false
+					v129 = false
 				}
-				if v123 {
-					var v167 int = 0
-					for ; ; v167 = (v167 + 1) {
-						v168 := (v167 < v119)
-						v169 := (v168 && ((v167 < len(v6)) && (!((int(v6[v167]) + int(v6[v119])) == v65))))
-						if v169 {
+				if v129 {
+					var v173 int = 0
+					for ; ; v173 = (v173 + 1) {
+						v174 := (v173 < v125)
+						v175 := (v174 && ((v173 < len(v6)) && (!((int(v6[v173]) + int(v6[v125])) == v68))))
+						if v175 {
 							continue
 						}
 						break
 					}
-					v117, v118 = v167, v119
+					v123, v124 = v173, v125
 					break
 				}
-				v195 := len(v6)
-				v196 := (v119 < v195)
-				v197 := (v196 && (v119 < 16))
-				if v197 {
+				v201 := len(v6)
+				v202 := (v125 < v201)
+				v203 := (v202 && (v125 < 16))
+				if v203 {
 					continue
 				}
-				v117, v118 = -1, -1
+				v123, v124 = -1, -1
 				break
 			}
-			v213 := (v71 == v117)
-			v214 := (v213 && ((v72 == v118) && (v66 < 100)))
-			var v228 int
-			if v214 {
-				v235 := (v66 + 1)
-				v228 = v235
+			v219 := (v74 == v123)
+			v220 := (v219 && ((v75 == v124) && (v69 < 100)))
+			var v234 int
+			if v220 {
+				v241 := (v69 + 1)
+				v234 = v241
 			} else {
-				v228 = v66
+				v234 = v69
 			}
-			v66 = v228
+			v69 = v234
 			continue
 		}
-		v237 := (strconv.Itoa(v66))
-		fmt.Println(v237)
+		v243 := (strconv.Itoa(v69))
+		fmt.Println(v243)
 		break
 	}
-	return v66
+	return v69
 }
 

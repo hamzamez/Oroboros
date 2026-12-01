@@ -2,7 +2,7 @@
 
 package core
 
-// 222 planted faults, registered so that a memo can key on the active ones.
+// 225 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	RegisterPlants("core", map[string]any{
 		"PlantAddressSetFree":             &PlantAddressSetFree,
@@ -43,7 +43,6 @@ func init() {
 		"PlantCellLentTwice":              &PlantCellLentTwice,
 		"PlantCellNamesClash":             &PlantCellNamesClash,
 		"PlantCellParamUnlowered":         &PlantCellParamUnlowered,
-		"PlantCellProductOutside":         &PlantCellProductOutside,
 		"PlantCellSetUnclaimed":           &PlantCellSetUnclaimed,
 		"PlantCellTakesValue":             &PlantCellTakesValue,
 		"PlantCellWriteBackDropped":       &PlantCellWriteBackDropped,
@@ -155,8 +154,11 @@ func init() {
 		"PlantOptionSomeNull":             &PlantOptionSomeNull,
 		"PlantOptionStringUnclaimed":      &PlantOptionStringUnclaimed,
 		"PlantOutsUnfilled":               &PlantOutsUnfilled,
+		"PlantPatternsValueACall":         &PlantPatternsValueACall,
 		"PlantPayloadElementsUnowed":      &PlantPayloadElementsUnowed,
+		"PlantPhiGuardPushed":             &PlantPhiGuardPushed,
 		"PlantPhiPushed":                  &PlantPhiPushed,
+		"PlantPhiUnshaped":                &PlantPhiUnshaped,
 		"PlantPlaceReadFirst":             &PlantPlaceReadFirst,
 		"PlantPlaceReadWhereLent":         &PlantPlaceReadWhereLent,
 		"PlantPlaceWrittenTwice":          &PlantPlaceWrittenTwice,
@@ -186,6 +188,7 @@ func init() {
 		"PlantSegmentDefUnrestricted":     &PlantSegmentDefUnrestricted,
 		"PlantSegmentStoreAtStart":        &PlantSegmentStoreAtStart,
 		"PlantSegmentsLate":               &PlantSegmentsLate,
+		"PlantSelectedEffectDropped":      &PlantSelectedEffectDropped,
 		"PlantSelfSetAccepted":            &PlantSelfSetAccepted,
 		"PlantSetFnUnfolded":              &PlantSetFnUnfolded,
 		"PlantSetFnsUnimported":           &PlantSetFnsUnimported,

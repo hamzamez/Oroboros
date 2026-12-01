@@ -77,9 +77,15 @@ var (
 func (g *rgen) e(d int) rval[int] {
 	k := 6
 	if d < 2 {
-		k = 11
+		k = 12
 	}
 	switch g.r.Intn(k) {
+	case 11: // a value that prints, wherever one may stand
+		x, y := g.m(d+1), g.e(d+1)
+		return of("{ ignore(io.print_int("+x.text+")); "+y.text+" }", func(s *rstate) int {
+			s.out = append(s.out, strconv.Itoa(x.val(s)))
+			return y.val(s)
+		})
 	case 0:
 		return lit(g.r.Intn(12))
 	case 1:
@@ -136,7 +142,23 @@ func (g *rgen) proj() rval[int] {
 
 func (g *rgen) ix() rval[int] { return among(g, g.loops, lit(g.r.Intn(10)), rparam) }
 
+// c is a condition, of one comparison or of two.
 func (g *rgen) c() rval[bool] {
+	x := g.cmp()
+	switch g.r.Intn(8) {
+	case 0:
+		y := g.cmp()
+		return of("("+x.text+" && "+y.text+")", func(s *rstate) bool { return x.val(s) && y.val(s) })
+	case 1:
+		y := g.cmp()
+		return of("("+x.text+" || "+y.text+")", func(s *rstate) bool { return x.val(s) || y.val(s) })
+	case 2:
+		return of("!("+x.text+")", func(s *rstate) bool { return !x.val(s) })
+	}
+	return x
+}
+
+func (g *rgen) cmp() rval[bool] {
 	x := among(g, append(append([]rval[int]{}, g.loops...), g.nums...), rparam, rcellA, rcellB,
 		of("r.x", func(s *rstate) int { return s.r[0] }), of("r.y", func(s *rstate) int { return s.r[1] }))
 	y := pick(g, rcellA, rcellB, lit(g.r.Intn(10)), lit(g.r.Intn(60)))
@@ -229,7 +251,7 @@ func (g *rgen) bind() rstmt {
 func (g *rgen) st(d int) rstmt {
 	k := 9
 	if d < 3 {
-		k = 18
+		k = 20
 	}
 	set := func(text string, run func(s *rstate)) rstmt { return rstmt{[]string{text}, run} }
 	switch c := g.r.Intn(k); c {
@@ -277,6 +299,8 @@ func (g *rgen) st(d int) rstmt {
 		return g.cases(d)
 	case 16, 17:
 		return g.places()
+	case 18, 19:
+		return g.pattern(d)
 	}
 	return g.loop(d)
 }
@@ -351,6 +375,97 @@ func (g *rgen) cases(d int) rstmt {
 	}}
 }
 
+// pattern binds one name or two to what a conditional, a block, a loop or a case gives, each of whose arms does something first (the
+// book's finding 229): `(u, v) = if c { a := 1; (x, y) } else { b := 2; (z, w) }`, and then reads them.
+func (g *rgen) pattern(d int) rstmt {
+	g.n++
+	u, v, two := fmt.Sprintf("u%d", g.n), fmt.Sprintf("v%d", g.n), g.r.Intn(3) > 0
+	got := new([2]int)
+	type arm struct {
+		text []string
+		run  func(s *rstate)
+	}
+	mk := func() arm {
+		var x, y rval[int]
+		A := g.block(d+1, func() { x, y = g.m(0), g.m(0) })
+		val := x.text
+		if two {
+			val = "(" + x.text + ", " + y.text + ")"
+		}
+		return arm{append(append([]string{}, A.text...), "    "+val), func(s *rstate) {
+			A.run(s)
+			got[0] = x.val(s)
+			if two {
+				got[1] = y.val(s)
+			}
+		}}
+	}
+	name, use, read := u, "a := (a + "+u+") mod 97", func(s *rstate) { s.a = (s.a + got[0]) % 97 }
+	if two {
+		name, use = "("+u+", "+v+")", "a := (a + "+u+" * 3 + "+v+") mod 97"
+		read = func(s *rstate) { s.a = (s.a + got[0]*3 + got[1]) % 97 }
+	}
+	var text []string
+	var run func(s *rstate)
+	switch g.r.Intn(4) {
+	case 0:
+		q, A, B := g.c(), mk(), mk()
+		text = append(append([]string{name + " = if " + q.text + " {"}, A.text...), "} else {")
+		text = append(append(text, B.text...), "}")
+		run = func(s *rstate) {
+			if q.val(s) {
+				A.run(s)
+			} else {
+				B.run(s)
+			}
+		}
+	case 1:
+		A := mk()
+		text = append(append([]string{name + " = {"}, A.text...), "}")
+		run = A.run
+	case 2:
+		g.n++
+		i, at := fmt.Sprintf("i%d", g.n), new(int)
+		B := mk()
+		g.loops = append(g.loops, of(i, func(*rstate) int { return *at }))
+		A := g.bl(d + 2)
+		g.loops = g.loops[:len(g.loops)-1]
+		text = append([]string{name + " = loop " + i + " = 0 {", "    " + i + " >= 10 -> {"}, indent(B.text)...)
+		text = append(append(text, "    }", "    else -> {"), indent(A.text)...)
+		text = append(text, "        again("+i+" + 1)", "    }", "}")
+		run = func(s *rstate) {
+			for k := 0; k < 10; k++ {
+				*at = k
+				A.run(s)
+			}
+			B.run(s)
+		}
+	default:
+		o, at := among(g, g.opts, rcellO), new(int)
+		g.n++
+		w := fmt.Sprintf("v%d", g.n)
+		g.nums = append(g.nums, of(w, func(*rstate) int { return *at }))
+		A := mk()
+		g.nums = g.nums[:len(g.nums)-1]
+		B := mk()
+		text = append([]string{name + " = case " + o.text + " {", "    'some(" + w + ") -> {"}, indent(A.text)...)
+		text = append(append(text, "    }", "    'none -> {"), indent(B.text)...)
+		text = append(text, "    }", "}")
+		run = func(s *rstate) {
+			if z := o.val(s); z.some {
+				*at = z.v
+				A.run(s)
+			} else {
+				B.run(s)
+			}
+		}
+	}
+	return rstmt{append(text, use), func(s *rstate) {
+		run(s)
+		read(s)
+	}}
+}
+
 // loop is a loop of the unit, one that carries a record of its own, or one that gives a number.
 func (g *rgen) loop(d int) rstmt {
 	g.n++
@@ -371,7 +486,7 @@ func (g *rgen) loop(d int) rstmt {
 		if kind == 1 {
 			x = g.rec(1) // the jump's, in the block's scope: a `p` bound in it is this one's
 		} else if turn > 0 {
-			q, E = g.c(), g.bl(d+1)
+			q, E = g.c(), g.bl(d+3)
 			leave = kind == 0 && g.r.Intn(2) == 0
 		}
 	})
@@ -562,15 +677,13 @@ func TestRandomProgramsAnswer(t *testing.T) {
 	if _, err := exec.LookPath("node"); err != nil {
 		t.Skip("no node")
 	}
-	seeds := []int64{}
-	for s := int64(130); s < 150; s++ {
-		seeds = append(seeds, s)
-	}
+	// the faults below are each seen by one of these
+	seeds := []int64{100, 101, 102, 103, 105, 107, 108, 112, 113, 114, 120, 135}
 	fresh := rand.Int63n(1 << 40)
 	if s := os.Getenv("ORO_SEED"); s != "" {
 		fresh, _ = strconv.ParseInt(s, 10, 64)
 	}
-	for k := int64(0); k < 20; k++ {
+	for k := int64(0); k < 16; k++ {
 		seeds = append(seeds, fresh+k)
 	}
 	refused, wrong := runRandom(t, seeds)
@@ -584,16 +697,25 @@ func TestRandomProgramsAnswer(t *testing.T) {
 		t.Errorf("%d of %d programs are refused: the test reads too few", len(refused), len(seeds))
 	}
 	t.Logf("%d programs, %d refused, from seed %d", len(seeds), len(refused), fresh)
-	core.PlantOpenedByHint, core.PlantFieldCaptured = true, true
-	_, wrong = runRandom(t, []int64{171, 233})
-	core.PlantOpenedByHint, core.PlantFieldCaptured = false, false
-	if len(wrong) == 0 {
-		t.Error("with each binder opened by its hint every program answers right: the test cannot fail")
-	}
-	core.PlantPlaceReadFirst = true
-	_, wrong = runRandom(t, []int64{174, 183, 213})
-	core.PlantPlaceReadFirst = false
-	if len(wrong) == 0 {
-		t.Error("with a place read before its component's value every program answers right: the test cannot fail")
+	for _, f := range []struct {
+		what   string
+		seeds  []int64
+		plants []*bool
+	}{
+		{"each binder opened by its hint", []int64{112, 135}, []*bool{&core.PlantOpenedByHint, &core.PlantFieldCaptured}},
+		{"a place read before its component's value", []int64{108, 113}, []*bool{&core.PlantPlaceReadFirst}},
+		{"an exit's unread component dropped", []int64{101, 114}, []*bool{&core.PlantSelectedEffectDropped}},
+		{"what a pattern takes apart read as a call", []int64{105, 120}, []*bool{&core.PlantPatternsValueACall}},
+	} {
+		for _, p := range f.plants {
+			*p = true
+		}
+		_, wrong = runRandom(t, f.seeds)
+		for _, p := range f.plants {
+			*p = false
+		}
+		if len(wrong) == 0 {
+			t.Errorf("with %s every program answers right: the test cannot fail", f.what)
+		}
 	}
 }

@@ -1130,13 +1130,9 @@ public final class examples_io_freq.java {
 					if (v1323) {
 						break;
 					}
-					final boolean v1327 = (v1320 < 0);
-					if (v1327) {
-						break;
-					}
-					final int v1330 = v1319.length;
-					final boolean v1331 = (v1320 >= v1330);
-					if (v1331) {
+					final boolean v1328 = (v1320 < 0);
+					final boolean v1329 = (v1328 || (v1320 >= v1319.length));
+					if (v1329) {
 						break;
 					}
 					final int v1337 = (v1276 / v1321);
@@ -1163,19 +1159,14 @@ public final class examples_io_freq.java {
 					continue;
 				}
 				final int v1362 = (v1255 + v1348);
-				final boolean v1364 = (v1362 < 0);
-				byte[] v1365 = null;
-				if (v1364) {
-					v1365 = v1319;
+				final boolean v1365 = (v1362 < 0);
+				final boolean v1366 = (v1365 || (v1362 >= v1319.length));
+				byte[] v1372 = null;
+				if (v1366) {
+					v1372 = v1319;
 				} else {
-					final int v1368 = v1319.length;
-					final boolean v1369 = (v1362 >= v1368);
-					if (v1369) {
-						v1365 = v1319;
-					} else {
-						v1319[v1362] = (byte) 32;
-						v1365 = v1319;
-					}
+					v1319[v1362] = (byte) 32;
+					v1372 = v1319;
 				}
 				int v1378 = 1;
 				int v1379 = v1276;
@@ -1194,7 +1185,7 @@ public final class examples_io_freq.java {
 				}
 				final int v1393 = (v1378 + 1);
 				final int v1394 = (v1255 + v1393);
-				byte[] v1397 = v1365;
+				byte[] v1397 = v1372;
 				int v1398 = v1394;
 				int v1399 = 0;
 				for (;; v1398 = (v1398 + 1), v1399 = (v1399 + 1)) {
@@ -1220,13 +1211,9 @@ public final class examples_io_freq.java {
 					if (v1420) {
 						break;
 					}
-					final boolean v1424 = (v1398 < 0);
-					if (v1424) {
-						break;
-					}
-					final int v1427 = v1397.length;
-					final boolean v1428 = (v1398 >= v1427);
-					if (v1428) {
+					final boolean v1425 = (v1398 < 0);
+					final boolean v1426 = (v1425 || (v1398 >= v1397.length));
+					if (v1426) {
 						break;
 					}
 					final int v1434 = (2 * v1279);
@@ -1278,19 +1265,14 @@ public final class examples_io_freq.java {
 				final int v1489 = (v1450 + v1488);
 				final int v1491 = (v1489 - 1);
 				final int v1492 = (v1255 + v1491);
-				final boolean v1494 = (v1492 < 0);
-				byte[] v1495 = null;
-				if (v1494) {
-					v1495 = v1397;
+				final boolean v1495 = (v1492 < 0);
+				final boolean v1496 = (v1495 || (v1492 >= v1397.length));
+				byte[] v1502 = null;
+				if (v1496) {
+					v1502 = v1397;
 				} else {
-					final int v1498 = v1397.length;
-					final boolean v1499 = (v1492 >= v1498);
-					if (v1499) {
-						v1495 = v1397;
-					} else {
-						v1397[v1492] = (byte) 10;
-						v1495 = v1397;
-					}
+					v1397[v1492] = (byte) 10;
+					v1502 = v1397;
 				}
 				final int v1508 = (2 * v1271);
 				final int v1510 = (v1508 + 1);
@@ -1333,7 +1315,7 @@ public final class examples_io_freq.java {
 				final int v1551 = (2 + v1542);
 				final int v1552 = (v1513 + v1551);
 				final int v1553 = (v1255 + v1552);
-				v1254 = v1495;
+				v1254 = v1502;
 				v1255 = v1553;
 				continue;
 			}

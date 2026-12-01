@@ -3,82 +3,44 @@
 package gauntlet
 
 func GenRun(v0 int) int {
-	v10 := (v0 == 2)
-	var n12 int = 3
-	v12 := make([]byte, n12)
-	for v13 := 0; v13 < n12; v13++ {
-		var e12 int
-		e12 = 5
-		v12[v13] = byte(e12)
+	var n10 int = 3
+	v10 := make([]byte, n10)
+	for v11 := 0; v11 < n10; v11++ {
+		var e10 int
+		e10 = 5
+		v10[v11] = byte(e10)
 	}
-	v16 := (v0 & 1)
-	v18 := (v16 == 0)
-	if v18 {
-		if v10 {
-			v20 := (v0 % 10)
-			v22 := []byte{byte(v20), 1}
-			v24 := (v0 == 2)
-			v25 := (!v24)
-			if v25 {
-				v32 := int(v22[0])
-				v33 := (110 + v32)
-				return v33
-			}
-			v36 := int(v22[0])
-			v37 := (100 + v36)
-			return v37
-		}
-		v39 := (v0 % 10)
-		v41 := []byte{byte(v39), 1}
-		v43 := (v0 == 2)
-		v44 := (!v43)
-		if v44 {
-			v51 := int(v41[0])
-			v52 := (10 + v51)
-			return v52
-		}
-		v55 := int(v41[0])
-		v56 := (0 + v55)
-		return v56
+	v14 := (v0 & 1)
+	v16 := (v14 == 0)
+	var v17 string
+	if v16 {
+		v17 = "ab"
+	} else {
+		v21 := ("a" + "b")
+		v17 = v21
 	}
-	v59 := ("a" + "b")
-	if v10 {
-		v61 := (v0 % 10)
-		v63 := []byte{byte(v61), 1}
-		v65 := ((v59 == "ab"))
-		if v65 {
-			v67 := (v0 == 2)
-			v68 := (!v67)
-			if v68 {
-				v75 := int(v63[0])
-				v76 := (110 + v75)
-				return v76
-			}
-			v79 := int(v63[0])
-			v80 := (100 + v79)
-			return v80
-		}
-		v83 := int(v63[0])
-		v84 := (100 + v83)
-		return v84
+	v23 := (v0 == 2)
+	v24 := (!v23)
+	v29 := (!v24)
+	v33 := (v0 % 10)
+	v35 := []byte{byte(v33), 1}
+	v37 := ((v17 == "ab"))
+	v38 := (v37 && (!(v0 == 2)))
+	var v46 int
+	if v38 {
+		v46 = 10
+	} else {
+		v46 = 0
 	}
-	v86 := (v0 % 10)
-	v88 := []byte{byte(v86), 1}
-	v90 := ((v59 == "ab"))
-	if v90 {
-		v92 := (v0 == 2)
-		v93 := (!v92)
-		if v93 {
-			v100 := int(v88[0])
-			v101 := (10 + v100)
-			return v101
-		}
-		v104 := int(v88[0])
-		v105 := (0 + v104)
-		return v105
+	var v49 int
+	if v29 {
+		v49 = 100
+	} else {
+		v49 = 0
 	}
-	v108 := int(v88[0])
-	v109 := (0 + v108)
-	return v109
+	v52 := (v46 + v49)
+	v54 := int(v35[0])
+	v55 := (v52 + v54)
+	return v55
 }
 

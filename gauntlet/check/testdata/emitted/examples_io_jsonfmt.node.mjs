@@ -144,20 +144,14 @@ export function genMain() {
 		let v389 = 0;
 		for (;;) {
 			if ((v387 >= v10.length)) {
-				if ((v386 < 0)) {
-					break;
-				}
-				if ((v386 >= v385.length)) {
+				if (((v386 < 0) || (v386 >= v385.length))) {
 					break;
 				}
 				v385[v386] = 10;
 				break;
 			}
 			if ((v388 >= 64)) {
-				if ((v386 < 0)) {
-					break;
-				}
-				if ((v386 >= v385.length)) {
+				if (((v386 < 0) || (v386 >= v385.length))) {
 					break;
 				}
 				v385[v386] = 10;
@@ -174,28 +168,21 @@ export function genMain() {
 				let v466;
 				if ((v389 === 1)) {
 					const v469 = (2 * v388);
-					let v472;
-					if ((v386 < 0)) {
-						v472 = v385;
+					let v479;
+					if (((v386 < 0) || (v386 >= v385.length))) {
+						v479 = v385;
 					} else {
-						if ((v386 >= v385.length)) {
-							v472 = v385;
-						} else {
-							v385[v386] = 10;
-							v472 = v385;
-						}
+						v385[v386] = 10;
+						v479 = v385;
 					}
-					let v487 = v472;
+					let v487 = v479;
 					let v488 = 0;
 					let v489 = (v386 + 1);
 					for (;; v488 = (v488 + 1), v489 = (v489 + 1)) {
 						if ((v488 >= v469)) {
 							break;
 						}
-						if ((v489 < 0)) {
-							break;
-						}
-						if ((v489 >= v487.length)) {
+						if (((v489 < 0) || (v489 >= v487.length))) {
 							break;
 						}
 						v487[v489] = 32;
@@ -207,18 +194,14 @@ export function genMain() {
 				}
 				const v512 = (v386 + v456);
 				const v516 = ((v10[v387] === 123) ? 123 : 91);
-				let v521;
-				if ((v512 < 0)) {
-					v521 = v466;
+				let v528;
+				if (((v512 < 0) || (v512 >= v466.length))) {
+					v528 = v466;
 				} else {
-					if ((v512 >= v466.length)) {
-						v521 = v466;
-					} else {
-						v466[v512] = v516;
-						v521 = v466;
-					}
+					v466[v512] = v516;
+					v528 = v466;
 				}
-				v385 = v521;
+				v385 = v528;
 				v386 = (v386 + (v456 + 1));
 				v387 = (v387 + 1);
 				v388 = (v388 + 1);
@@ -232,28 +215,21 @@ export function genMain() {
 				let v568;
 				if ((v389 === 0)) {
 					const v571 = (2 * v550);
-					let v574;
-					if ((v386 < 0)) {
-						v574 = v385;
+					let v581;
+					if (((v386 < 0) || (v386 >= v385.length))) {
+						v581 = v385;
 					} else {
-						if ((v386 >= v385.length)) {
-							v574 = v385;
-						} else {
-							v385[v386] = 10;
-							v574 = v385;
-						}
+						v385[v386] = 10;
+						v581 = v385;
 					}
-					let v589 = v574;
+					let v589 = v581;
 					let v590 = 0;
 					let v591 = (v386 + 1);
 					for (;; v590 = (v590 + 1), v591 = (v591 + 1)) {
 						if ((v590 >= v571)) {
 							break;
 						}
-						if ((v591 < 0)) {
-							break;
-						}
-						if ((v591 >= v589.length)) {
+						if (((v591 < 0) || (v591 >= v589.length))) {
 							break;
 						}
 						v589[v591] = 32;
@@ -265,18 +241,14 @@ export function genMain() {
 				}
 				const v614 = (v386 + v558);
 				const v618 = ((v10[v387] === 125) ? 125 : 93);
-				let v623;
-				if ((v614 < 0)) {
-					v623 = v568;
+				let v630;
+				if (((v614 < 0) || (v614 >= v568.length))) {
+					v630 = v568;
 				} else {
-					if ((v614 >= v568.length)) {
-						v623 = v568;
-					} else {
-						v568[v614] = v618;
-						v623 = v568;
-					}
+					v568[v614] = v618;
+					v630 = v568;
 				}
-				v385 = v623;
+				v385 = v630;
 				v386 = (v386 + (v558 + 1));
 				v387 = (v387 + 1);
 				v388 = v550;
@@ -284,41 +256,30 @@ export function genMain() {
 				continue;
 			}
 			if ((v10[v387] === 44)) {
-				let v644;
-				if ((v386 < 0)) {
-					v644 = v385;
+				let v651;
+				if (((v386 < 0) || (v386 >= v385.length))) {
+					v651 = v385;
 				} else {
-					if ((v386 >= v385.length)) {
-						v644 = v385;
-					} else {
-						v385[v386] = 44;
-						v644 = v385;
-					}
+					v385[v386] = 44;
+					v651 = v385;
 				}
 				const v656 = (v386 + 1);
 				const v658 = (2 * v388);
-				let v661;
-				if ((v656 < 0)) {
-					v661 = v644;
+				let v668;
+				if (((v656 < 0) || (v656 >= v651.length))) {
+					v668 = v651;
 				} else {
-					if ((v656 >= v644.length)) {
-						v661 = v644;
-					} else {
-						v644[v656] = 10;
-						v661 = v644;
-					}
+					v651[v656] = 10;
+					v668 = v651;
 				}
-				let v676 = v661;
+				let v676 = v668;
 				let v677 = 0;
 				let v678 = (v656 + 1);
 				for (;; v677 = (v677 + 1), v678 = (v678 + 1)) {
 					if ((v677 >= v658)) {
 						break;
 					}
-					if ((v678 < 0)) {
-						break;
-					}
-					if ((v678 >= v676.length)) {
+					if (((v678 < 0) || (v678 >= v676.length))) {
 						break;
 					}
 					v676[v678] = 32;
@@ -331,30 +292,22 @@ export function genMain() {
 				continue;
 			}
 			if ((v10[v387] === 58)) {
-				let v713;
-				if ((v386 < 0)) {
-					v713 = v385;
+				let v720;
+				if (((v386 < 0) || (v386 >= v385.length))) {
+					v720 = v385;
 				} else {
-					if ((v386 >= v385.length)) {
-						v713 = v385;
-					} else {
-						v385[v386] = 58;
-						v713 = v385;
-					}
+					v385[v386] = 58;
+					v720 = v385;
 				}
 				const v725 = (v386 + 1);
-				let v728;
-				if ((v725 < 0)) {
-					v728 = v713;
+				let v735;
+				if (((v725 < 0) || (v725 >= v720.length))) {
+					v735 = v720;
 				} else {
-					if ((v725 >= v713.length)) {
-						v728 = v713;
-					} else {
-						v713[v725] = 32;
-						v728 = v713;
-					}
+					v720[v725] = 32;
+					v735 = v720;
 				}
-				v385 = v728;
+				v385 = v735;
 				v386 = (v386 + 2);
 				v387 = (v387 + 1);
 				continue;
@@ -430,28 +383,21 @@ export function genMain() {
 				let v975;
 				if ((v389 === 1)) {
 					const v978 = (2 * v388);
-					let v981;
-					if ((v386 < 0)) {
-						v981 = v385;
+					let v988;
+					if (((v386 < 0) || (v386 >= v385.length))) {
+						v988 = v385;
 					} else {
-						if ((v386 >= v385.length)) {
-							v981 = v385;
-						} else {
-							v385[v386] = 10;
-							v981 = v385;
-						}
+						v385[v386] = 10;
+						v988 = v385;
 					}
-					let v996 = v981;
+					let v996 = v988;
 					let v997 = 0;
 					let v998 = (v386 + 1);
 					for (;; v997 = (v997 + 1), v998 = (v998 + 1)) {
 						if ((v997 >= v978)) {
 							break;
 						}
-						if ((v998 < 0)) {
-							break;
-						}
-						if ((v998 >= v996.length)) {
+						if (((v998 < 0) || (v998 >= v996.length))) {
 							break;
 						}
 						v996[v998] = 32;
@@ -471,10 +417,7 @@ export function genMain() {
 					if ((v1024 >= v10.length)) {
 						break;
 					}
-					if ((v1025 < 0)) {
-						break;
-					}
-					if ((v1025 >= v1023.length)) {
+					if (((v1025 < 0) || (v1025 >= v1023.length))) {
 						break;
 					}
 					v1023[v1025] = v10[v1024];

@@ -6,53 +6,47 @@ export function genMain() {
 	let v11 = 0;
 	for (;; v11 = (v11 + 1)) {
 		if ((v11 < v6.length)) {
-			if ((-1000000000 < v10)) {
-				v10 = ((v10 < 1000000000) ? ((v10 * 2) + v6[v11]) : v10);
-				continue;
-			}
+			v10 = (((-1000000000 < v10) && (v10 < 1000000000)) ? ((v10 * 2) + v6[v11]) : v10);
 			continue;
 		}
 		break;
 	}
 	console.log((String(v10)));
-	let v40 = 0;
-	let v41 = 0;
-	for (;; v40 = (v40 + 1)) {
-		if ((v40 <= 9)) {
-			let v51 = 0;
-			let v52 = 0;
-			for (;; v52 = (v52 + 1)) {
-				if ((v52 < v6.length)) {
-					if ((-1000000000 < v51)) {
-						v51 = ((v51 < 1000000000) ? ((v51 * v40) + v6[v52]) : v51);
-						continue;
-					}
+	let v42 = 0;
+	let v43 = 0;
+	for (;; v42 = (v42 + 1)) {
+		if ((v42 <= 9)) {
+			let v53 = 0;
+			let v54 = 0;
+			for (;; v54 = (v54 + 1)) {
+				if ((v54 < v6.length)) {
+					v53 = (((-1000000000 < v53) && (v53 < 1000000000)) ? ((v53 * v42) + v6[v54]) : v53);
 					continue;
 				}
 				break;
 			}
-			let v78 = 0;
-			let v79 = 0;
-			for (;; v78 = (v78 + 1)) {
-				if (((v78 < v6.length) && (v78 < 9))) {
-					let v98 = 0;
-					let v99 = 1;
-					for (;; v98 = (v98 + 1)) {
-						if (((v98 < ((v6.length - 1) - v78)) && (v99 < 1000000))) {
-							v99 = (v99 * v40);
+			let v82 = 0;
+			let v83 = 0;
+			for (;; v82 = (v82 + 1)) {
+				if (((v82 < v6.length) && (v82 < 9))) {
+					let v102 = 0;
+					let v103 = 1;
+					for (;; v102 = (v102 + 1)) {
+						if (((v102 < ((v6.length - 1) - v82)) && (v103 < 1000000))) {
+							v103 = (v103 * v42);
 							continue;
 						}
 						break;
 					}
-					v79 = (v79 + (v6[v78] * v99));
+					v83 = (v83 + (v6[v82] * v103));
 					continue;
 				}
 				break;
 			}
-			v41 = (((v51 === v79) && (v41 < 10)) ? (v41 + 1) : v41);
+			v43 = (((v53 === v83) && (v43 < 10)) ? (v43 + 1) : v43);
 			continue;
 		}
-		console.log((String(v41)));
+		console.log((String(v43)));
 		break;
 	}
 	console.log((String(7)));

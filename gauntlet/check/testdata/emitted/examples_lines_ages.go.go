@@ -35,77 +35,39 @@ func GenMain() int {
 			_, v30 := fmt.Sscan(v25, v26, v27)
 			v31 := *v26
 			v32 := *v27
-			v33 := (v30 == nil)
-			if v33 {
-				v35 := (v32 >= 0)
-				if v35 {
-					v38 := (v32 <= 150)
-					if v38 {
-						v43 := (v9 < 16777216)
-						if v43 {
-							v46 := (v9 + 1)
-							v47 := (v10 + v32)
-							v48 := (v32 > v12)
-							if v48 {
-								v9, v10, v11, v12 = v46, v47, v31, v32
-								continue
-							}
-							v9, v10 = v46, v47
-							continue
-						}
-						v55 := (v13 < 16777216)
-						var v56 int
-						if v55 {
-							v59 := (v13 + 1)
-							v56 = v59
-						} else {
-							v56 = v13
-						}
-						v13 = v56
-						continue
-					}
-					v63 := (v13 < 16777216)
-					var v64 int
-					if v63 {
-						v67 := (v13 + 1)
-						v64 = v67
-					} else {
-						v64 = v13
-					}
-					v13 = v64
+			v36 := (v30 == nil)
+			v39 := (v36 && ((v32 >= 0) && ((v32 <= 150) && (v9 < 16777216))))
+			if v39 {
+				v57 := (v9 + 1)
+				v58 := (v10 + v32)
+				v59 := (v32 > v12)
+				if v59 {
+					v9, v10, v11, v12 = v57, v58, v31, v32
 					continue
 				}
-				v73 := (v13 < 16777216)
-				var v74 int
-				if v73 {
-					v77 := (v13 + 1)
-					v74 = v77
-				} else {
-					v74 = v13
-				}
-				v13 = v74
+				v9, v10 = v57, v58
 				continue
 			}
-			v82 := (v13 < 16777216)
-			var v83 int
-			if v82 {
-				v86 := (v13 + 1)
-				v83 = v86
+			v65 := (v13 < 16777216)
+			var v66 int
+			if v65 {
+				v69 := (v13 + 1)
+				v66 = v69
 			} else {
-				v83 = v13
+				v66 = v13
 			}
-			v13 = v83
+			v13 = v66
 			continue
 		}
-		v90 := (v1.Err())
-		v91 := (v90 == nil)
-		if v91 {
-			v93 := (v9 == 0)
-			if v93 {
+		v71 := (v1.Err())
+		v72 := (v71 == nil)
+		if v72 {
+			v74 := (v9 == 0)
+			if v74 {
 				fmt.Println("no people")
 			} else {
-				v102 := (v10 / v9)
-				fmt.Printf("%d people, mean age %d, oldest %s (%d)\n", v9, v102, v11, v12)
+				v83 := (v10 / v9)
+				fmt.Printf("%d people, mean age %d, oldest %s (%d)\n", v9, v83, v11, v12)
 			}
 			fmt.Printf("%d lines skipped\n", v13)
 			v8 = 0

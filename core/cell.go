@@ -495,6 +495,33 @@ func (c *cellTr) hasCellCall(t *Term) bool {
 	return false
 }
 
+// reads is a term that writes no state and has no λ, its reads the state's current versions, and whether t is one.
+func (c *cellTr) reads(t *Term, inLoop bool) (*Term, bool) {
+	if containsFn(t) || !c.readsOnly(t, inLoop) {
+		return nil, false
+	}
+	return c.renamePlaces(t), true
+}
+
+func containsFn(t *Term) bool {
+	if t == nil {
+		return false
+	}
+	if t.Kind == KFn {
+		return true
+	}
+	for _, k := range t.Kids {
+		if containsFn(k) {
+			return true
+		}
+	}
+	return false
+}
+
+// PlantPhiGuardPushed takes a guard that reads state apart as a product, as before: eight conditional stores under `i >= 0 && i < len(b)`
+// pass the reduction's step limit (TestAGuardOfSeveralConditionsIsTheJoins).
+var PlantPhiGuardPushed bool
+
 func (c *cellTr) mentionsCells(t *Term) bool {
 	for _, x := range c.xs {
 		if mentionsName(t, c.userOf(x)) {
@@ -775,6 +802,13 @@ func (c *cellTr) stLoop(t *Term, inLoop bool, carried []string) (*Term, error) {
 
 	// (if c a b): the condition, then each branch from the state after it.
 	if headIs(t, "if") && len(args) == 3 {
+		// (if c x x) is c and then x: its condition alone is bound, and no arm is chosen
+		sameArms := args[1].Equal(args[2])
+		// AND SO IS A CONDITIONAL'S VALUE THAT READS STATE AND WRITES NONE: one value, the state beside it as it was, where taken apart
+		// as a product its arms would each carry what follows
+		if v, ok := c.reads(t, inLoop); ok && !sameArms && !PlantPhiGuardPushed {
+			return c.tup(v), nil
+		}
 		ta, err := c.stLoop(args[1], inLoop, carried)
 		if err != nil {
 			return nil, err
@@ -824,6 +858,12 @@ func (c *cellTr) stLoop(t *Term, inLoop bool, carried []string) (*Term, error) {
 			if !c.mentions(args[0], inLoop) {
 				return join(args[0]), nil
 			}
+			// A CONDITION THAT READS STATE AND WRITES NONE is the φ's own: taken apart as a
+			// product, `a && b` (if a b false) would carry the φ, and what follows it, into both
+			// its sides (the book's finding 226)
+			if cond, ok := c.reads(args[0], inLoop); ok && !PlantPhiGuardPushed {
+				return join(cond), nil
+			}
 			tc, err := c.stLoop(args[0], inLoop, carried)
 			if err != nil {
 				return nil, err
@@ -836,6 +876,10 @@ func (c *cellTr) stLoop(t *Term, inLoop bool, carried []string) (*Term, error) {
 		// let β keeps when it reads a table and a branch has effects.
 		if !c.mentions(args[0], inLoop) {
 			return App(Name("if"), args[0], ta, tb), nil
+		}
+		// nor has one that reads it: bound, a guard of several conditions was a name, and what it says no fact
+		if cond, ok := c.reads(args[0], inLoop); ok && !sameArms && !PlantPhiGuardPushed {
+			return App(Name("if"), cond, ta, tb), nil
 		}
 		tc, err := c.stLoop(args[0], inLoop, carried)
 		if err != nil {
@@ -988,7 +1032,7 @@ func (c *cellTr) stLoop(t *Term, inLoop bool, carried []string) (*Term, error) {
 			if !c.mentions(op, false) {
 				return c.tup(App(marked(op), lam)), nil
 			}
-			if op.Kind == KApp && op.Kids[0].Kind != KFn {
+			if c.isCallTerm(op) || PlantPatternsValueACall && op.Kind == KApp && op.Kids[0].Kind != KFn {
 				return c.thread(op.Kids, inLoop, carried, false, func(vs []*Term) *Term {
 					return App(marked(App(vs[0], vs[1:]...)), lam)
 				})
@@ -1020,7 +1064,7 @@ func (c *cellTr) stLoop(t *Term, inLoop bool, carried []string) (*Term, error) {
 		// A call (p a…) keeps its shape, its arguments threaded. Any other
 		// term (a pair's own elimination) is evaluated, its value bound, then
 		// eliminated; η for products takes the binding apart.
-		if op.Kind == KApp && op.Kids[0].Kind != KFn {
+		if c.isCallTerm(op) || PlantPatternsValueACall && op.Kind == KApp && op.Kids[0].Kind != KFn {
 			return c.thread(op.Kids, inLoop, carried, true, func(vs []*Term) *Term {
 				return App(mark(App(vs[0], vs[1:]...)), k)
 			})
@@ -1115,6 +1159,28 @@ func (c *cellTr) stLoop(t *Term, inLoop bool, carried []string) (*Term, error) {
 	}
 	return c.thread(t.Kids, inLoop, carried, false, func(vs []*Term) *Term { return App(vs[0], vs[1:]...) })
 }
+
+// isCallTerm is whether t is an application of a name that is no form of the language, whose arguments are values, each
+// evaluated: a conditional's arms are not, nor a loop's body, nor what an elimination's λ does (the book's finding 229).
+func (c *cellTr) isCallTerm(t *Term) bool {
+	if t.Kind != KApp || t.Kids[0].Kind != KName {
+		return false
+	}
+	switch t.Kids[0].Name {
+	case "if", "loop", "build", "build-map", "let", AdoptName, RequireWhereName, RequireName, ElimName, PhiName:
+		return false
+	}
+	for _, a := range t.Kids[1:] {
+		if a.Kind == KFn && c.mentions(a, false) {
+			return false // what takes a sum apart, or a host's callback
+		}
+	}
+	return !isCellScope(t) && !isBorrowScope(t)
+}
+
+// PlantPatternsValueACall reads what a tuple pattern takes apart as a call whatever it is, as before: in `(a, b) = if c { o := 2; (7, 2) } else { (1, 2) }`
+// both arms write o (TestAPatternsValueIsEvaluatedOnce).
+var PlantPatternsValueACall bool
 
 // thread binds each term's value in order, then builds the result from them.
 // pair says the result is already a state tuple (a loop, a scope, a let, an

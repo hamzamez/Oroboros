@@ -18,41 +18,36 @@ export function genMain() {
 			const v20 = (v21) => {
 				const v22 = v19;
 				const v23 = v17;
-				if ((-1000 < v23)) {
-					const v29 = ((v23 < 1000) ? ((v21 === 1) ? (v23 + 1) : (v23 - 1)) : v23);
-					v17 = v29;
-					v19 = ((v29 < v22) ? v29 : v22);
-					return;
-				}
-				v17 = v23;
-				v19 = ((v23 < v22) ? v23 : v22);
+				const v34 = (((-1000 < v23) && (v23 < 1000)) ? ((v21 === 1) ? (v23 + 1) : (v23 - 1)) : v23);
+				v17 = v34;
+				v19 = ((v34 < v22) ? v34 : v22);
 				return;
 			};
 			v11.forEach(v20);
-			const v60 = v17;
-			const v61 = v19;
-			const v64 = ((v60 === 0) && (v61 >= 0));
-			let v73 = 0;
-			let v74 = 0;
-			let v72;
-			for (;; v73 = (v73 + 1)) {
-				if (((v73 < v11.length) && (v11[v73] === 1))) {
-					v74 = (v74 + 1);
+			const v55 = v17;
+			const v56 = v19;
+			const v59 = ((v55 === 0) && (v56 >= 0));
+			let v68 = 0;
+			let v69 = 0;
+			let v67;
+			for (;; v68 = (v68 + 1)) {
+				if (((v68 < v11.length) && (v11[v68] === 1))) {
+					v69 = (v69 + 1);
 					continue;
 				}
-				if (((v73 < v11.length) && (v74 > 0))) {
-					v74 = (v74 - 1);
+				if (((v68 < v11.length) && (v69 > 0))) {
+					v69 = (v69 - 1);
 					continue;
 				}
-				if ((v73 < v11.length)) {
-					v72 = false;
+				if ((v68 < v11.length)) {
+					v67 = false;
 					break;
 				}
-				v72 = (v74 === 0);
+				v67 = (v69 === 0);
 				break;
 			}
-			v5 = ((v64 && (v5 < 256)) ? (v5 + 1) : v5);
-			v6 = ((((v64 && v72) || ((!v64) && (!v72))) && (v6 < 256)) ? (v6 + 1) : v6);
+			v5 = ((v59 && (v5 < 256)) ? (v5 + 1) : v5);
+			v6 = ((((v59 && v67) || ((!v59) && (!v67))) && (v6 < 256)) ? (v6 + 1) : v6);
 			continue;
 		}
 		console.log((String(v5)));

@@ -1772,6 +1772,9 @@ func decideClaims(tg *emit.Target, f *Func, checked bool) error {
 		c := open[0].Claim
 		return fmt.Errorf("%s: %s requires %s, which is not proven", f.Name, core.ShowName(c.Of), c.What)
 	}
+	if ProveHook != nil {
+		ProveHook(f)
+	}
 	for s, m := range was {
 		s.Mode = m
 	}
@@ -1910,3 +1913,6 @@ func times(a presburger.Lin, k int64) (l presburger.Lin, ok bool) {
 	ok = fits(func() { l = a.Scale(k) })
 	return l, ok
 }
+
+// ProveHook is given a function whose claims are proven, before they are taken out of it.
+var ProveHook func(*Func)

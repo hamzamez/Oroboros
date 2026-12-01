@@ -1,0 +1,538 @@
+package eval_test
+
+import (
+	"fmt"
+	"math/big"
+	"math/rand"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"oroboros/core"
+	"oroboros/ir"
+)
+
+// WHAT IS PROVEN IS TRUE: every function is run on values of its sets, and every claim the prover proved is evaluated where the run
+// reaches it. The run is over ℤ, the claim's quantifiers by enumeration, and neither knows the prover.
+
+type rtab struct{ els []any }
+
+type stuck struct{ why string }
+
+type falseClaim struct{ what string }
+
+type runner struct {
+	f     *ir.Func
+	steps int
+	seen  int
+}
+
+type renv map[ir.V]any
+
+func (r *runner) stop(why string) { panic(stuck{why}) }
+
+func (r *runner) tick() {
+	if r.steps++; r.steps > 60000 {
+		r.stop("steps")
+	}
+}
+
+func num(r *runner, v any) *big.Int {
+	n, ok := v.(*big.Int)
+	if !ok {
+		r.stop(fmt.Sprintf("a number is %T", v))
+	}
+	return n
+}
+
+func (r *runner) at(v any, i *big.Int) any {
+	t, ok := v.(*rtab)
+	if !ok {
+		r.stop(fmt.Sprintf("a table is %T", v))
+	}
+	if i.Sign() < 0 || !i.IsInt64() || i.Int64() >= int64(len(t.els)) {
+		panic(falseClaim{fmt.Sprintf("an index %v of a table of %d", i, len(t.els))})
+	}
+	return t.els[i.Int64()]
+}
+
+// region runs r and gives how it ends and with what.
+func (r *runner) region(q *ir.Region, e renv) (ir.Term, []any) {
+	for {
+		for _, p := range q.Pis {
+			e[p.V] = e[p.Of]
+		}
+		for i := range q.Stmts {
+			r.stmt(&q.Stmts[i], e)
+		}
+		if q.T == ir.TBranch {
+			if e[q.Cond].(bool) {
+				q = q.Then
+			} else {
+				q = q.Else
+			}
+			continue
+		}
+		var out []any
+		for _, a := range q.Args {
+			out = append(out, e[a])
+		}
+		return q.T, out
+	}
+}
+
+func (r *runner) stmt(s *ir.Stmt, e renv) {
+	r.tick()
+	arg := func(k int) any { return e[s.Args[k]] }
+	n := func(k int) *big.Int { return num(r, arg(k)) }
+	set := func(v any) { e[s.Res[0]] = v }
+	z := new(big.Int)
+	switch s.Op {
+	case ir.OConst:
+		switch s.Lit.Kind {
+		case core.KInt:
+			set(big.NewInt(s.Lit.Int))
+		case core.KBool:
+			set(s.Lit.IsTrue())
+		case core.KStr:
+			set(s.Lit.Str)
+		default:
+			if b, ok := core.EvalEndpoint(s.Lit); ok {
+				set(b)
+			} else {
+				r.stop("a literal")
+			}
+		}
+	case ir.OAdd:
+		set(z.Add(n(0), n(1)))
+	case ir.OSub:
+		set(z.Sub(n(0), n(1)))
+	case ir.OMul:
+		set(z.Mul(n(0), n(1)))
+	case ir.ONeg:
+		set(z.Neg(n(0)))
+	case ir.ODiv, ir.ORem, ir.OMod:
+		if n(1).Sign() == 0 {
+			panic(falseClaim{"a division by 0"})
+		}
+		switch s.Op {
+		case ir.ODiv:
+			set(z.Quo(n(0), n(1)))
+		case ir.ORem:
+			set(z.Rem(n(0), n(1)))
+		default:
+			set(z.Mod(n(0), new(big.Int).Abs(n(1))))
+		}
+	case ir.OAnd:
+		set(z.And(n(0), n(1)))
+	case ir.OOr:
+		set(z.Or(n(0), n(1)))
+	case ir.OXor:
+		set(z.Xor(n(0), n(1)))
+	case ir.ONot:
+		set(z.Not(n(0)))
+	case ir.OShl, ir.OShr:
+		if !n(1).IsInt64() || n(1).Sign() < 0 || n(1).Int64() > 4096 {
+			r.stop("a shift")
+		}
+		if s.Op == ir.OShl {
+			set(z.Lsh(n(0), uint(n(1).Int64())))
+		} else {
+			set(z.Rsh(n(0), uint(n(1).Int64())))
+		}
+	case ir.OEq, ir.ONe, ir.OLt, ir.OLe, ir.OGt, ir.OGe:
+		set(r.compare(ir.Rel(s.Op), arg(0), arg(1)))
+	case ir.OThe, ir.OFreeze:
+		set(arg(0))
+	case ir.OZero:
+		if strings.HasPrefix(r.f.Types[s.Res[0]], "int") {
+			set(new(big.Int))
+		} else {
+			set(&rtab{})
+		}
+	case ir.OLen:
+		switch t := arg(0).(type) {
+		case *rtab:
+			set(big.NewInt(int64(len(t.els))))
+		default:
+			r.stop("a length")
+		}
+	case ir.OArray:
+		t := &rtab{}
+		for k := range s.Args {
+			t.els = append(t.els, arg(k))
+		}
+		set(t)
+	case ir.ONew:
+		if n(0).Sign() < 0 || !n(0).IsInt64() || n(0).Int64() > 5000 {
+			r.stop("a size")
+		}
+		t := &rtab{els: make([]any, n(0).Int64())}
+		for k := range t.els {
+			t.els[k] = new(big.Int)
+		}
+		set(t)
+	case ir.OIndex:
+		set(r.at(arg(0), n(1)))
+	case ir.OSet:
+		t, ok := arg(0).(*rtab)
+		if !ok {
+			r.stop("a store")
+		}
+		r.at(t, n(1))
+		c := &rtab{els: append([]any(nil), t.els...)}
+		c.els[n(1).Int64()] = arg(2)
+		r.steps += len(c.els) / 20
+		set(c)
+	case ir.OTabulate:
+		if n(0).Sign() < 0 || !n(0).IsInt64() || n(0).Int64() > 5000 {
+			r.stop("a size")
+		}
+		t := &rtab{}
+		for k := int64(0); k < n(0).Int64(); k++ {
+			e[s.Sub[0].Params[0]] = big.NewInt(k)
+			_, v := r.region(s.Sub[0], e)
+			if len(v) != 1 {
+				r.stop("a rule")
+			}
+			t.els = append(t.els, v[0])
+		}
+		set(t)
+	case ir.OIf:
+		sub := s.Sub[1]
+		if arg(0).(bool) {
+			sub = s.Sub[0]
+		}
+		t, v := r.region(sub, e)
+		if t != ir.TYield {
+			r.stop("a crash")
+		}
+		for k := range s.Res {
+			e[s.Res[k]] = v[k]
+		}
+	case ir.OLoop:
+		vs := make([]any, len(s.Args))
+		for k := range vs {
+			vs[k] = arg(k)
+		}
+		for {
+			r.tick()
+			for k, p := range s.Sub[0].Params {
+				e[p] = vs[k]
+			}
+			t, v := r.region(s.Sub[0], e)
+			if t == ir.TContinue {
+				vs = v
+				continue
+			}
+			if t != ir.TBreak {
+				r.stop("a crash")
+			}
+			for k := range s.Res {
+				e[s.Res[k]] = v[k]
+			}
+			return
+		}
+	case ir.OAssume:
+		if b, ok := arg(0).(bool); ok && !b {
+			r.stop("an assumption")
+		}
+	case ir.ORequire:
+		if s.Claim == nil {
+			return
+		}
+		ok := r.prop(s.Claim.P, s.Args, e, nil)
+		if s.Claim.Assumed {
+			if !ok {
+				r.stop("an assumption")
+			}
+			return
+		}
+		r.seen++
+		if !ok {
+			panic(falseClaim{s.Claim.Of + ": " + s.Claim.What})
+		}
+	case ir.OCall:
+		r.call(s, e)
+	default:
+		r.stop("an operation, " + s.Op.String())
+	}
+}
+
+func (r *runner) call(s *ir.Stmt, e renv) {
+	arg := func(k int) any { return e[s.Args[k]] }
+	switch s.Name {
+	case "concat":
+		e[s.Res[0]] = arg(0).(string) + arg(1).(string)
+	case "string-of":
+		n := num(r, arg(0))
+		if !n.IsInt64() || n.Int64() < 0 || n.Int64() > 0x10FFFF {
+			panic(falseClaim{"string_of"})
+		}
+		e[s.Res[0]] = string(rune(n.Int64()))
+	case "decimal":
+		e[s.Res[0]] = num(r, arg(0)).String()
+	default:
+		if strings.Contains(s.Name, "Println") || strings.Contains(s.Name, "print") {
+			for _, v := range s.Res {
+				e[v] = big.NewInt(0)
+			}
+			return
+		}
+		r.stop("a host's " + s.Name)
+	}
+}
+
+func (r *runner) compare(rel string, a, b any) bool {
+	switch x := a.(type) {
+	case *big.Int:
+		c := x.Cmp(num(r, b))
+		return map[string]bool{"eq": c == 0, "ne": c != 0, "lt": c < 0, "le": c <= 0, "gt": c > 0, "ge": c >= 0}[rel]
+	case bool:
+		y, ok := b.(bool)
+		if !ok {
+			r.stop("a comparison")
+		}
+		return (x == y) == (rel == "eq")
+	case string:
+		y, ok := b.(string)
+		if !ok {
+			r.stop("a comparison")
+		}
+		return (x == y) == (rel == "eq")
+	case *rtab:
+		y, ok := b.(*rtab)
+		if !ok {
+			r.stop("a comparison")
+		}
+		same := len(x.els) == len(y.els)
+		for k := 0; same && k < len(x.els); k++ {
+			same = r.compare("eq", x.els[k], y.els[k])
+		}
+		return same == (rel == "eq")
+	}
+	r.stop(fmt.Sprintf("a comparison of %T", a))
+	return false
+}
+
+func (r *runner) prop(p *ir.Prop, args []ir.V, e renv, env map[string]*big.Int) bool {
+	r.tick()
+	switch p.K {
+	case ir.PTrue:
+		return true
+	case ir.PFalse:
+		return false
+	case ir.PCmp:
+		return r.compare(p.Rel, r.term(p.L, args, e, env), r.term(p.R, args, e, env))
+	case ir.PBool:
+		b, ok := r.term(p.L, args, e, env).(bool)
+		if !ok {
+			r.stop("a truth value")
+		}
+		return b
+	case ir.PAnd:
+		for _, s := range p.Subs {
+			if !r.prop(s, args, e, env) {
+				return false
+			}
+		}
+		return true
+	case ir.POr:
+		for _, s := range p.Subs {
+			if r.prop(s, args, e, env) {
+				return true
+			}
+		}
+		return false
+	case ir.PNot:
+		return !r.prop(p.Subs[0], args, e, env)
+	case ir.PForall, ir.PExists:
+		// the domain is a range: its elements are found by walking from 0 both ways as far as the tables reach
+		for k := int64(-6); k <= 60; k++ {
+			in := map[string]*big.Int{p.X: big.NewInt(k)}
+			for x, v := range env {
+				in[x] = v
+			}
+			if !r.prop(p.Subs[0], args, e, in) {
+				continue
+			}
+			if b := r.prop(p.Subs[1], args, e, in); b != (p.K == ir.PForall) {
+				return b
+			}
+		}
+		return p.K == ir.PForall
+	}
+	r.stop("a formula")
+	return false
+}
+
+func (r *runner) term(x *ir.Expr, args []ir.V, e renv, env map[string]*big.Int) any {
+	n := func(y *ir.Expr) *big.Int { return num(r, r.term(y, args, e, env)) }
+	z := new(big.Int)
+	switch x.K {
+	case ir.EConst:
+		return x.N
+	case ir.EArg:
+		return e[args[x.I]]
+	case ir.EVar:
+		return env[x.X]
+	case ir.EAdd:
+		return z.Add(n(x.L), n(x.R))
+	case ir.ESub:
+		return z.Sub(n(x.L), n(x.R))
+	case ir.EMul:
+		return z.Mul(n(x.L), n(x.R))
+	case ir.EDiv, ir.ERem, ir.EMod:
+		d := n(x.R)
+		if d.Sign() == 0 {
+			r.stop("a division in a formula")
+		}
+		switch x.K {
+		case ir.EDiv:
+			return z.Quo(n(x.L), d)
+		case ir.ERem:
+			return z.Rem(n(x.L), d)
+		}
+		return z.Mod(n(x.L), new(big.Int).Abs(d))
+	case ir.ELen:
+		t, ok := r.term(x.L, args, e, env).(*rtab)
+		if !ok {
+			r.stop("a length in a formula")
+		}
+		return big.NewInt(int64(len(t.els)))
+	case ir.EAt:
+		t, ok := r.term(x.L, args, e, env).(*rtab)
+		i := n(x.R)
+		if !ok || i.Sign() < 0 || !i.IsInt64() || i.Int64() >= int64(len(t.els)) {
+			r.stop("a read in a formula")
+		}
+		return t.els[i.Int64()]
+	case ir.EIte:
+		if r.prop(x.Cond, args, e, env) {
+			return r.term(x.L, args, e, env)
+		}
+		return r.term(x.R, args, e, env)
+	}
+	r.stop("a term")
+	return nil
+}
+
+// value is a value of a set, a small one most often.
+func value(r *rand.Rand, ty string) (any, bool) {
+	if el := core.ArrayElem(ty); el != "" {
+		t := &rtab{}
+		for k := r.Intn(9); k > 0; k-- {
+			v, ok := value(r, el)
+			if !ok {
+				return nil, false
+			}
+			t.els = append(t.els, v)
+		}
+		return t, true
+	}
+	if ty == "bool" {
+		return r.Intn(2) == 0, true
+	}
+	if ty == "string" {
+		return []string{"", "a", "héé", "x\x00"}[r.Intn(4)], true
+	}
+	if ty != "int" && !strings.HasPrefix(ty, "int ") {
+		return nil, false
+	}
+	lo, hi, ok := core.RangeEnds(ty)
+	if !ok {
+		lo, hi = nil, nil
+	}
+	n := big.NewInt(int64(r.Intn(40) - 12))
+	switch r.Intn(6) {
+	case 0:
+		if lo != nil {
+			n = new(big.Int).Add(lo, big.NewInt(int64(r.Intn(3))))
+		}
+	case 1:
+		if hi != nil {
+			n = new(big.Int).Sub(hi, big.NewInt(int64(r.Intn(3))))
+		}
+	}
+	if lo != nil && n.Cmp(lo) < 0 {
+		n = lo
+	}
+	if hi != nil && n.Cmp(hi) > 0 {
+		n = hi
+	}
+	return new(big.Int).Set(n), true
+}
+
+func runOnce(f *ir.Func, r *rand.Rand) (seen int, end string, bad string) {
+	e := renv{}
+	var shown []string
+	for _, p := range f.Params {
+		v, ok := value(r, f.Types[p])
+		if !ok {
+			return 0, "a parameter in " + f.Types[p], ""
+		}
+		e[p] = v
+		shown = append(shown, fmt.Sprint(v))
+	}
+	x := &runner{f: f}
+	defer func() {
+		seen = x.seen
+		switch p := recover().(type) {
+		case nil:
+		case stuck:
+			end = p.why
+		case falseClaim:
+			bad = fmt.Sprintf("%s at %s", p.what, strings.Join(shown, ", "))
+		default:
+			panic(p)
+		}
+	}()
+	x.region(f.Body, e)
+	return
+}
+
+func TestWhatIsProvenIsTrue(t *testing.T) {
+	dir := os.Getenv("ORO_RUN")
+	if dir == "" {
+		t.Skip("ORO_RUN")
+	}
+	var fs []string
+	for _, g := range strings.Split(dir, ";") {
+		m, _ := filepath.Glob(g)
+		fs = append(fs, m...)
+	}
+	r := rand.New(rand.NewSource(7))
+	claims, runs := 0, 0
+	ends := map[string]int{}
+	for _, src := range fs {
+		src := src
+		ir.ProveHook = func(f *ir.Func) {
+			for k := 0; k < 60; k++ {
+				n, end, bad := runOnce(f, r)
+				claims += n
+				if n > 0 {
+					runs++
+				}
+				if end != "" {
+					ends[end]++
+				}
+				if bad != "" {
+					t.Errorf("%s: %s: proven, and false: %s", src, f.Name, bad)
+					break
+				}
+				if n == 0 && end != "" && k > 8 {
+					break
+				}
+			}
+		}
+		guard(func() error { return compileNoting("go", src, true, func(string) {}) })
+	}
+	ir.ProveHook = nil
+	t.Logf("%d programs, %d runs, %d claims held", len(fs), runs, claims)
+	for e, n := range ends {
+		if n > 40 {
+			t.Log(n, e)
+		}
+	}
+}

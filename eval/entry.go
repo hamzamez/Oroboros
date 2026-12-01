@@ -2,6 +2,7 @@ package eval
 
 import (
 	"fmt"
+	"os"
 	"strings"
 
 	"oroboros/core"
@@ -148,6 +149,9 @@ func (p *Program) Entry(name, irName string) (f *ir.Func, sig *core.Sig, err err
 	}
 	prune(p.Target, body.Region, params)
 	f, err = e.b.Finish(irName, params, body.Region)
+	if w := os.Getenv("ORO_IRA"); w != "" && f != nil {
+		os.WriteFile(w, []byte(ir.Print(&ir.Program{Target: p.Target.Name, Stage: ir.StageA, Funcs: []*ir.Func{f}})), 0o644)
+	}
 	return f, sig, err
 }
 

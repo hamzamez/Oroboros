@@ -494,10 +494,11 @@ func (e *ev) prim(name string, as []Val) Val {
 		return e.length(e.read(as[0]))
 	}
 	if o, m, v, ok := e.b.Integer(name, len(as)); ok {
-		d := e.one(ir.Stmt{Op: o, Mode: m, Args: e.atoms(as), Via: v, Src: e.said_(name, as)})
+		vs := e.atoms(as)
+		d := e.one(ir.Stmt{Op: o, Mode: m, Args: vs, Via: v, Src: e.said_(name, as)})
 		e.names[d.v] = e.said_(name, as)
 		if o.IsCmp() {
-			e.sayCompare(d.v, o, as)
+			e.sayCompare(d.v, o, as, vs)
 		}
 		return d
 	}
@@ -511,7 +512,7 @@ func (e *ev) prim(name string, as []Val) Val {
 	v := e.reflect(p, res)
 	if d, ok := v.(dyn); ok && len(as) == 2 {
 		if o, ok := cmpOf(name); ok {
-			e.sayCompare(d.v, o, as)
+			e.sayCompare(d.v, o, as, e.lastArgs(d.v))
 		}
 	}
 	return v
@@ -549,12 +550,22 @@ func cmpOf(name string) (ir.Op, bool) {
 	return o, ok
 }
 
-func (e *ev) sayCompare(v ir.V, o ir.Op, as []Val) {
+// lastArgs are the operands of the statement that made v, the last one written.
+func (e *ev) lastArgs(v ir.V) []ir.V {
+	if n := len(e.cur.Stmts); n > 0 {
+		if s := e.cur.Stmts[n-1]; len(s.Res) == 1 && s.Res[0] == v && len(s.Args) == 2 {
+			return s.Args
+		}
+	}
+	return []ir.V{-1, -1}
+}
+
+func (e *ev) sayCompare(v ir.V, o ir.Op, as []Val, vs []ir.V) {
 	if !plain(as[0]) || !plain(as[1]) {
 		return
 	}
 	rel := ir.Rel(o)
-	e.said[v] = says{yes: []guard{{rel, as[0], as[1]}}, no: []guard{{ir.Negate(rel), as[0], as[1]}}}
+	e.said[v] = says{yes: []guard{{rel, as[0], as[1], vs[0], vs[1]}}, no: []guard{{ir.Negate(rel), as[0], as[1], vs[0], vs[1]}}}
 }
 
 func plain(v Val) bool {

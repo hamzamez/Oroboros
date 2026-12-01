@@ -9,7 +9,7 @@ import (
 // is computed of. What is needed is the least set that holds what has an effect, what is claimed and what the function answers, and
 // each needed value's operands. A loop stays: one that does not end is no value.
 func prune(tg *emit.Target, body *ir.Region, params []ir.V) {
-	p := &pruner{tg: tg, def: map[ir.V]*ir.Stmt{}, of: map[ir.V]ir.Pi{}, owner: map[ir.V]*ir.Stmt{}, need: map[ir.V]bool{}}
+	p := &pruner{tg: tg, def: map[ir.V]*ir.Stmt{}, of: map[ir.V]ir.Pi{}, pis: map[ir.V][]ir.Pi{}, owner: map[ir.V]*ir.Stmt{}, need: map[ir.V]bool{}}
 	p.index(body)
 	p.roots(body, true)
 	for len(p.work) > 0 {
@@ -24,6 +24,7 @@ type pruner struct {
 	tg    *emit.Target
 	def   map[ir.V]*ir.Stmt
 	of    map[ir.V]ir.Pi    // a π's value
+	pis   map[ir.V][]ir.Pi  // what is known of a value on its arms, which the decision reads whoever else does
 	owner map[ir.V]*ir.Stmt // a loop's variable's loop
 	need  map[ir.V]bool
 	work  []ir.V
@@ -32,6 +33,7 @@ type pruner struct {
 func (p *pruner) index(r *ir.Region) {
 	for _, q := range r.Pis {
 		p.of[q.V] = q
+		p.pis[q.Of] = append(p.pis[q.Of], q)
 	}
 	for i := range r.Stmts {
 		s := &r.Stmts[i]
@@ -56,6 +58,9 @@ func (p *pruner) index(r *ir.Region) {
 func (p *pruner) mark(v ir.V) {
 	if !p.need[v] {
 		p.need[v] = true
+		for _, q := range p.pis[v] {
+			p.mark(q.V)
+		}
 		p.work = append(p.work, v)
 	}
 }

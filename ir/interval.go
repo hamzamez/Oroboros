@@ -1256,6 +1256,13 @@ func (a *intervals) stmt(s *Stmt) {
 		} else {
 			a.never(s.Res)
 		}
+	case OZero:
+		// a slot no constructor selected, which nothing reads (Theorem R): a table of no elements, the join's unit
+		if core.ArrayElem(a.f.Types[s.Res[0]]) != "" {
+			one(fact{v: ivTop, hasLn: true, ln: ivBot, hasEl: true, el: ivBot})
+		} else {
+			one(topFact)
+		}
 	case ONew:
 		el := exactIV(0) // zero-filled (tables.md §14.3)
 		if w, ok := a.hostWritesTo(s.Res[0]); ok {

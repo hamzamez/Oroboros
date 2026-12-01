@@ -18,9 +18,11 @@ type exit struct {
 }
 
 // guard is what a condition says of two values on one side of it: a rel b.
+// av and bv are the two as the comparison has them, −1 where the choice's arms do not see them.
 type guard struct {
-	rel  string
-	a, b Val
+	rel    string
+	a, b   Val
+	av, bv ir.V
 }
 
 // says is what a truth value says where it is true and where it is false.
@@ -242,17 +244,22 @@ func (e *ev) assume(c ir.V, yes bool) {
 		gs = s.yes
 	}
 	for _, g := range gs {
-		e.pi(g.a, g.rel, g.b)
-		e.pi(g.b, ir.Flip(g.rel), g.a)
+		e.pi(g.a, g.rel, g.b, g.bv)
+		e.pi(g.b, ir.Flip(g.rel), g.a, g.av)
 	}
 }
 
-func (e *ev) pi(a Val, rel string, b Val) {
+func (e *ev) pi(a Val, rel string, b Val, bv ir.V) {
 	d, ok := a.(dyn)
 	if !ok {
 		return
 	}
-	o := e.lift(b, e.outer[len(e.outer)-1]) // a constant is made before the arm
+	o := bv
+	if w, ok := b.(dyn); ok {
+		o = e.name(w.v)
+	} else if o < 0 {
+		o = e.lift(b, e.outer[len(e.outer)-1]) // a constant is made before the arm
+	}
 	if t, ok := e.lenOf[d.v]; ok {
 		of := e.name(t)
 		p := ir.Pi{V: e.b.Fresh(), Of: of, Rel: rel, Other: o, Len: true}
@@ -324,6 +331,12 @@ func (e *ev) sayJoin(v Val, c ir.V, xs []exit) {
 		for _, g := range gs {
 			old := func(v Val) bool { w, ok := v.(dyn); return !ok || w.v < mark }
 			if old(g.a) && old(g.b) {
+				if g.av >= mark {
+					g.av = -1
+				}
+				if g.bv >= mark {
+					g.bv = -1
+				}
 				o = append(o, g)
 			}
 		}

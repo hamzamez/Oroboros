@@ -666,7 +666,9 @@ JavaScript `x = t[0] + t[1]; t[0] := t[1]; t[1] := x` read `t[0]` after its stor
 that follow it~~ fixed (the same), on every target: W7 exempted every `len`, true of a table's. ~~a premise assumed and never owed~~ refused (ADR 0197,
 [setclaims](gauntlet/results/setclaims-2026-11-30.md)): a parameter in the whole word, a lent buffer's and a map's set, unchecked
 at the call, made an `ensure` a false fact, and a read past a table's end compiled. ~~a length taken from one
-arm where the other's is unknown~~ fixed (the same): `if c { a } else { strings.Fields(s) }` had `len(a)`.
+arm where the other's is unknown~~ fixed (the same): `if c { a } else { strings.Fields(s) }` had `len(a)`. ~~a record reading its
+next version's field~~ fixed ([openapart](gauntlet/results/openapart-2026-12-01.md)): a rule opened a binder by its hint where its body
+mentioned that name, and a block's `p.y` was the new `p.x` squared, since records were built.
 
 **Owed from finished steps** (each named in its result document):
 - segments (ADR 0084 item 6, 0070, 0191): two written segments of one buffer, a definition with two segment parameters, a

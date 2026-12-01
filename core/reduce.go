@@ -3595,16 +3595,7 @@ func normalizeStep(t *Term, e *Env, fuel *int) (*Term, error) {
 			// binding's facts on its name, so a program's `c` renamed `#c` lost
 			// them and freq's digit count was summarised six times over
 			// (storeorder-2026-10-15). A version keeps its mark (VersionPrefix).
-			c := lam.Params[0]
-			for _, a := range args {
-				if occurrences(a, c) > 0 {
-					c = "#c"
-					if strings.HasPrefix(lam.Params[0], VersionPrefix) {
-						c = VersionPrefix + "c"
-					}
-					break
-				}
-			}
+			c := apartFrom(lam.Params, append([]*Term{lam}, args...)...)[0]
 			inner := lam.OpenWith([]*Term{Name(c)})
 			app := append([]*Term{inner}, args...)
 			out := &Term{Kind: KApp, Kids: []*Term{op.Kids[0], op.Kids[1],
@@ -5113,7 +5104,7 @@ func (e *Env) reduceLet(op *Term, args []*Term, fuel *int) (*Term, error) {
 	// the inner let's body, where the rule below sees it. Only there, so no other
 	// residual's shape changes.
 	if isRecordTail(v) && isForm(v, e, "let") && len(v.Kids) == 3 && v.Kids[2].Kind == KFn && len(v.Kids[2].Params) == 1 {
-		x := v.Kids[2].Params[0] + "#a"
+		x := fieldName(v.Kids[2].Params[0], "a", args[1], v.Kids[2])
 		inner := App(Name("let"), v.Kids[2].OpenWith([]*Term{Name(x)}), args[1])
 		return normalize(App(Name("let"), v.Kids[1], Fn([]string{x}, inner)), e, fuel)
 	}
@@ -5127,7 +5118,7 @@ func (e *Env) reduceLet(op *Term, args []*Term, fuel *int) (*Term, error) {
 	if labels, ok := isRecValue(v); ok && !PlantRecordLetWhole {
 		names := make([]*Term, len(labels))
 		for i, l := range labels {
-			names[i] = Name(args[1].Params[0] + "#" + l)
+			names[i] = Name(fieldName(args[1].Params[0], l, args[1], v))
 		}
 		body := args[1].OpenWith([]*Term{App(Name(RecName), append([]*Term{v.Kids[1]}, names...)...)})
 		for i := len(labels) - 1; i >= 0; i-- {

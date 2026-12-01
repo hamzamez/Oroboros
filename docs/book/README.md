@@ -1357,6 +1357,7 @@ point too, found eleven, four fixed:
 194. **A read 200 past a table's end was accepted** where a block before it binds a name of the same spelling (2026-11-30). Since
      2026-11-20. **Fixed** (the same).
 195. **An assertion about a process's id was proven** of what a block before it called by the same name (2026-11-30). **Fixed** (the same).
+200. **A record read its next version's field** (2026-12-01): `p = record { … }; p = record { x : …, y : p.x * p.x }` in a block whose value is a conditional of records gave `p.y` the new x squared, 256272 for 1272, on every target. **Fixed** ([openapart](../../gauntlet/results/openapart-2026-12-01.md)).
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

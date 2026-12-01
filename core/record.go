@@ -3,6 +3,8 @@ package core
 import (
 	"crypto/sha256"
 	"fmt"
+	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -141,18 +143,19 @@ func curryRecordArgs(op *Term, args []*Term) (*Term, bool) {
 	var params []string
 	var nargs []*Term
 	subs := make([]*Term, len(args))
+	own := apartFrom(op.Params, op)
 	for i, a := range args {
 		labels, ok := isRecValue(a)
 		if !ok || duplicable(a) {
-			params = append(params, op.Params[i])
+			params = append(params, own[i])
 			nargs = append(nargs, a)
-			subs[i] = Name(op.Params[i])
+			subs[i] = Name(own[i])
 			continue
 		}
 		changed = true
 		names := []*Term{Name(RecName), a.Kids[1]}
 		for j, l := range labels {
-			n := op.Params[i] + "#" + l
+			n := fieldName(op.Params[i], l, op)
 			params = append(params, n)
 			nargs = append(nargs, a.Kids[2+j])
 			names = append(names, Name(n))
@@ -240,7 +243,10 @@ func (e *Env) tuplifyTails(t *Term, inLoop bool) *Term {
 	if _, ok := isRecValue(t); ok {
 		return Fn([]string{TupleBinder}, App(Name(TupleBinder), t.Kids[2:]...))
 	}
-	under := func(f *Term, inLoop bool) *Term { return Fn(f.Params, e.tuplifyTails(openNamed(f), inLoop)) }
+	under := func(f *Term, inLoop bool) *Term {
+		ps, b := openApart(f)
+		return Fn(ps, e.tuplifyTails(b, inLoop))
+	}
 	if t.Kind != KApp || len(t.Kids) == 0 {
 		return t
 	}
@@ -274,7 +280,7 @@ func (e *Env) takeApart(v *Term, labels string, k *Term) *Term {
 	names := []*Term{Name(RecName), Str(labels)}
 	cs := make([]string, len(ls))
 	for i, l := range ls {
-		cs[i] = k.Params[0] + "#" + l
+		cs[i] = fieldName(k.Params[0], l, k)
 		names = append(names, Name(cs[i]))
 	}
 	return App(e.tuplifyTails(v, false), Fn(cs, k.OpenWith([]*Term{{Kind: KApp, Kids: names}})))
@@ -294,18 +300,19 @@ func (e *Env) curryLoop(op *Term, args []*Term) (*Term, bool) {
 	var inits []*Term
 	subs := make([]*Term, len(f.Params))
 	rec := make([][]string, len(f.Params))
+	own := apartFrom(f.Params, f)
 	for i, z := range args[1:] {
 		labels, ok := isRecValue(z)
 		if !ok {
-			params = append(params, f.Params[i])
+			params = append(params, own[i])
 			inits = append(inits, z)
-			subs[i] = Name(f.Params[i])
+			subs[i] = Name(own[i])
 			continue
 		}
 		rec[i] = labels
 		names := []*Term{Name(RecName), z.Kids[1]}
 		for j, l := range labels {
-			n := f.Params[i] + "#" + l
+			n := fieldName(f.Params[i], l, f)
 			params = append(params, n)
 			inits = append(inits, z.Kids[2+j])
 			names = append(names, Name(n))
@@ -320,7 +327,8 @@ func (e *Env) curryLoop(op *Term, args []*Term) (*Term, bool) {
 	again = func(t *Term) *Term {
 		switch t.Kind {
 		case KFn:
-			return Fn(t.Params, again(openNamed(t)))
+			ps, b := openApart(t)
+			return Fn(ps, again(b))
 		case KApp:
 		default:
 			return t
@@ -365,8 +373,43 @@ func (e *Env) curryLoop(op *Term, args []*Term) (*Term, bool) {
 	return App(op, append([]*Term{Fn(params, body)}, inits...)...), true
 }
 
+// openApart is openNamed with each parameter a name its body does not mention free, and those names: Fn closes that back to itself.
+// Two binders of one hint, the outer read under the inner, opened by their hints are one name, and closing the inner takes the
+// outer's reads with it (v1 of openapart-2026-12-01: 1272 computed as 256272).
+func openApart(f *Term) ([]string, *Term) {
+	ps := apartFrom(f.Params, f)
+	return ps, f.OpenWith(namesTerms(ps))
+}
+
+// apartFrom is each name that no term given mentions free, and no name before it is: the binders a rule writes over those terms.
+func apartFrom(hints []string, ts ...*Term) []string {
+	ps := make([]string, len(hints))
+	taken := func(i int) bool {
+		if slices.Contains(ps[:i], ps[i]) {
+			return true
+		}
+		for _, t := range ts {
+			if t != nil && occurrences(t, ps[i]) > 0 {
+				return true
+			}
+		}
+		return false
+	}
+	for i, p := range hints {
+		ps[i] = p
+		for k := 2; !PlantOpenedByHint && taken(i); k++ {
+			ps[i] = p + "#" + strconv.Itoa(k)
+		}
+	}
+	return ps
+}
+
+// PlantOpenedByHint opens a binder by its hint whatever its body mentions (TestARecordsFieldsAreNamedApart).
+var PlantOpenedByHint bool
+
 // openNamed opens an abstraction by its parameters' names, lowering every
-// index that looked through it, so Fn closes it back to itself: Body, which
+// index that looked through it, so Fn closes it back to itself where no
+// parameter's name is free in it (openApart): Body, which
 // lowers nothing, is for a term with no outer binders, and the reducer's terms
 // have them.
 func openNamed(f *Term) *Term {
@@ -1418,3 +1461,32 @@ var PlantNestedLeafUnprojected bool
 // is, its tag and its slot, where the C value is one pointer: RegisterClassA's
 // WNDCLASSA then does not lower (TestAnInStructsOptionIsItsSection).
 var PlantInStructOptionRaw bool
+
+// PlantFieldCaptured names a record's field by its variable and its label whatever is in scope: `r := record { x : e, y : r.x }` in a
+// loop gives y the new x (TestARecordsFieldsAreNamedApart).
+var PlantFieldCaptured bool
+
+// fieldName names component l of what x is bound to: x#l, which no term given mentions free. A cell's versions are one name, so the
+// fields of the next version are named as this one's, and a term under their binders may read this one's: r.x of `y : r.x`.
+func fieldName(x, l string, in ...*Term) string {
+	n := x + "#" + l
+	for k := 2; !PlantFieldCaptured; k++ {
+		free := true
+		for _, t := range in {
+			free = free && occurrences(t, n) == 0
+		}
+		if free {
+			return n
+		}
+		n = x + "#" + l + "#" + strconv.Itoa(k)
+	}
+	return n
+}
+
+func namesTerms(ns []string) []*Term {
+	out := make([]*Term, len(ns))
+	for i, n := range ns {
+		out[i] = Name(n)
+	}
+	return out
+}

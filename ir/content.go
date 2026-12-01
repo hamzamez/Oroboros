@@ -114,12 +114,12 @@ func (q *query) defined(r *read) {
 			if n.Sign() == 0 {
 				q.add(eq(x.lin(s.Args[2])))
 			} else {
-				q.add(eq(x.read(s.Args[0], r.i, nil, ivTop)))
+				q.add(eq(x.read(s.Args[0], r.i)))
 			}
 			return
 		}
 		at := presburger.EqF(d)
-		q.add(presburger.Or(presburger.And(at, eq(x.lin(s.Args[2]))), presburger.And(presburger.Not(at), eq(x.read(s.Args[0], r.i, nil, ivTop)))))
+		q.add(presburger.Or(presburger.And(at, eq(x.lin(s.Args[2]))), presburger.And(presburger.Not(at), eq(x.read(s.Args[0], r.i)))))
 	case OTabulate:
 		b := s.Sub[0]
 		if b.T != TYield || len(b.Args) != 1 || !isInt(x.f.Types[b.Args[0]]) {
@@ -148,7 +148,7 @@ func (q *query) defined(r *read) {
 			p := presburger.Prop(exitName(s, n))
 			n++
 			if k := x.nth[r.t]; k < len(e.Args) {
-				q.add(presburger.Or(presburger.Not(p), eq(x.read(e.Args[k], r.i, nil, ivTop))))
+				q.add(presburger.Or(presburger.Not(p), eq(x.read(e.Args[k], r.i))))
 			}
 		})
 	}
@@ -272,7 +272,7 @@ func (x *prover) keeps(c *cand, r *Region, at int, vs []V) (ok bool) {
 	x.skolems = append(x.skolems, k)
 	i := presburger.Var(k)
 	t := vs[x.nth[c.tab]]
-	goal := c.of(i, x.read(t, i, nil, x.fact(t).el), x.length(t), x.state(c.loop, vs))
+	goal := c.of(i, x.read(t, i), x.length(t), x.state(c.loop, vs))
 	return x.decide(x.way(r, at, nil), presburger.Not(goal), 4) > 0
 }
 
@@ -309,7 +309,7 @@ func (x *prover) instance(l presburger.Lin, b *Region, i presburger.Lin) (presbu
 			if !ok {
 				return l, false
 			}
-			out = out.Add(x.read(r.t, j, nil, ivTop), k)
+			out = out.Add(x.read(r.t, j), k)
 		case x.vars[v] != nil && in[x.vars[v].home]:
 			return l, false
 		default:

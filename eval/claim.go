@@ -212,6 +212,20 @@ func (e *ev) claimed(t Claim, en *env) Val {
 		e.refuse("the claim on %s is not decided: %s", core.ShowName(t.Name), why)
 	}
 	e.require(p, args, core.ClaimDef, e.what(p, args))
+	// its ends that are constants are the intervals' too
+	var s Val
+	e.formula(func() Val { s = e.eval(t.Set, en); return prop{ir.True} })
+	if r, ok := s.(tup); ok && len(r.vs) == 2 {
+		end := func(v Val, inf string) string {
+			if n, ok := intOf(v); ok {
+				return n.String()
+			}
+			return inf
+		}
+		if d, ok := v.(dyn); ok {
+			return e.in(d, "int "+end(r.vs[0], "-inf")+" "+end(r.vs[1], "+inf"), "", "")
+		}
+	}
 	return v
 }
 

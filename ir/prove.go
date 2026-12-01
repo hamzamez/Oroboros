@@ -77,6 +77,7 @@ type stated struct {
 // pvar is a variable of the arithmetic: where it is of, and what is known of it.
 type pvar struct {
 	home  *Region
+	of    []string // what it is computed of
 	sides []*presburger.Formula
 	s     *Stmt // the conditional or the loop it is a result of
 	v     V
@@ -317,6 +318,23 @@ func (x *prover) variable(name string, home *Region, make func(l presburger.Lin)
 	return l
 }
 
+// compound is a variable that is a function of others: what is known of it holds wherever they are.
+func (x *prover) compound(name string, of []presburger.Lin, make func(l presburger.Lin) []*presburger.Formula) presburger.Lin {
+	_, had := x.vars[name]
+	l := x.variable(name, nil, make)
+	if !had {
+		for _, a := range of {
+			for v := range a.Coef {
+				x.vars[name].of = append(x.vars[name].of, v)
+				if p := x.vars[v]; p != nil {
+					x.vars[name].of = append(x.vars[name].of, p.of...)
+				}
+			}
+		}
+	}
+	return l
+}
+
 func (x *prover) newVar(home *Region) string {
 	x.fresh++
 	n := fmt.Sprintf("k%d", x.fresh)
@@ -357,15 +375,15 @@ func (x *prover) lin(v V) presburger.Lin {
 			return x.lin(s.Args[0]).Scale(-1)
 		case OMul, ODiv, ORem, OMod, OAnd, OShl, OShr:
 			a, b := x.lin(s.Args[0]), x.lin(s.Args[1])
-			return x.arith(s.Op, a, b, x.home[v], x.fact(v).v)
+			return x.arith(s.Op, a, b)
 		case OLen:
 			return x.length(s.Args[0])
 		case OIndex:
-			return x.read(s.Args[0], x.lin(s.Args[1]), x.home[v], x.fact(v).v)
+			return x.read(s.Args[0], x.lin(s.Args[1]))
 		case OCall:
 			if len(s.Res) == 1 && x.tg.Prims[s.Name].Pure {
 				n := "s" + s.Name + "(" + x.names(s.Args) + ")"
-				return x.variable(n, x.home[v], func(l presburger.Lin) []*presburger.Formula { return boundsOf(x.fact(v).v, l) })
+				return x.variable(n, nil, nil)
 			}
 		}
 	}
@@ -424,7 +442,7 @@ func (x *prover) valueName(v V) string {
 func isInt(t string) bool { return strings.HasPrefix(t, "int") }
 
 // arith is a product, a quotient or a bit operation: exact by a constant, and a variable with what is known of it.
-func (x *prover) arith(o Op, a, b presburger.Lin, home *Region, f iv) presburger.Lin {
+func (x *prover) arith(o Op, a, b presburger.Lin) presburger.Lin {
 	ka, oka := number(a)
 	k, ok := small(b)
 	if kb, okb := number(b); oka && okb {
@@ -449,23 +467,23 @@ func (x *prover) arith(o Op, a, b presburger.Lin, home *Region, f iv) presburger
 		}
 	case OShr:
 		if ok && k >= 0 && k < 32 {
-			return x.divide(OShr, a, 1<<k, home)
+			return x.divide(OShr, a, 1<<k)
 		}
 	case OAnd:
 		if ok && k > 0 && (k+1)&k == 0 {
-			return x.divide(OMod, a, k+1, home)
+			return x.divide(OMod, a, k+1)
 		}
 		if k, ok := small(a); ok && k > 0 && (k+1)&k == 0 {
-			return x.divide(OMod, b, k+1, home)
+			return x.divide(OMod, b, k+1)
 		}
 	case ODiv, ORem, OMod:
 		if ok && k > 0 {
-			return x.divide(o, a, k, home)
+			return x.divide(o, a, k)
 		}
 	}
 	n := fmt.Sprintf("%s(%s,%s)", o, a, b)
-	return x.variable(n, home, func(l presburger.Lin) []*presburger.Formula {
-		out := boundsOf(f, l)
+	return x.compound(n, []presburger.Lin{a, b}, func(l presburger.Lin) []*presburger.Formula {
+		var out []*presburger.Formula
 		pos := presburger.Ge(b.Add(presburger.Const(1), -1))
 		nn := presburger.Ge(a)
 		zero := presburger.Const(0)
@@ -477,9 +495,12 @@ func (x *prover) arith(o Op, a, b presburger.Lin, home *Region, f iv) presburger
 		case OMod:
 			out = append(out, presburger.Implies(pos, presburger.And(presburger.Ge(l), presburger.Ge(b.Add(l, -1).Add(presburger.Const(1), -1)))))
 		case OMul:
-			if a.String() == b.String() {
-				out = append(out, presburger.Ge(l))
+			if a.String() == b.String() { // x² ≥ |x| on the integers
+				return append(out, presburger.Ge(l.Add(a, -1)), presburger.Ge(l.Add(a, 1)))
 			}
+			nnb := presburger.Ge(b)
+			out = append(out, presburger.Implies(presburger.And(nn, pos), presburger.Ge(l.Add(a, -1))),
+				presburger.Implies(presburger.And(nnb, presburger.Ge(a.Add(presburger.Const(1), -1))), presburger.Ge(l.Add(b, -1))))
 		case OAnd:
 			out = append(out, presburger.Implies(nn, presburger.And(presburger.Ge(l), presburger.Ge(a.Add(l, -1)))))
 			out = append(out, presburger.Implies(presburger.Ge(b), presburger.And(presburger.Ge(l), presburger.Ge(b.Add(l, -1)))))
@@ -511,7 +532,7 @@ func foldInt(o Op, a, b *big.Int) (*big.Int, bool) {
 }
 
 // divide is a ÷ k, k > 0: a = k·q + r, r's range by the operation and, where it truncates, by a's sign.
-func (x *prover) divide(o Op, a presburger.Lin, k int64, home *Region) presburger.Lin {
+func (x *prover) divide(o Op, a presburger.Lin, k int64) presburger.Lin {
 	floor := o == OMod || o == OShr
 	if k == 1 {
 		if o == ODiv || o == OShr {
@@ -533,8 +554,8 @@ func (x *prover) divide(o Op, a presburger.Lin, k int64, home *Region) presburge
 		side = presburger.Or(presburger.And(presburger.Ge(a), up), presburger.And(presburger.Ge(a.Scale(-1).Add(presburger.Const(1), -1)), down))
 	}
 	all := []*presburger.Formula{eq, side}
-	x.variable("q"+key, home, func(presburger.Lin) []*presburger.Formula { return all })
-	x.variable("r"+key, home, func(presburger.Lin) []*presburger.Formula { return all })
+	x.compound("q"+key, []presburger.Lin{a}, func(presburger.Lin) []*presburger.Formula { return all })
+	x.compound("r"+key, []presburger.Lin{a}, func(presburger.Lin) []*presburger.Formula { return all })
 	if o == ODiv || o == OShr {
 		return q
 	}
@@ -581,18 +602,15 @@ func (x *prover) length(t V) presburger.Lin {
 }
 
 // read is t[i], one variable for each version of t and each index written alike.
-func (x *prover) read(t V, i presburger.Lin, home *Region, f iv) presburger.Lin {
+func (x *prover) read(t V, i presburger.Lin) presburger.Lin {
 	t = x.rep(t)
 	n := fmt.Sprintf("e%d[%s]", t, i)
-	if home == nil {
-		home = x.home[t]
-	}
 	if _, ok := x.reads[n]; !ok {
 		x.reads[n] = &read{name: n, t: t, i: i}
 		x.order = append(x.order, n)
 	}
-	return x.variable(n, home, func(l presburger.Lin) []*presburger.Formula {
-		out := boundsOf(f, l)
+	return x.compound(n, []presburger.Lin{i}, func(l presburger.Lin) []*presburger.Formula {
+		var out []*presburger.Formula
 		if e := x.fact(t); e.hasEl && !e.el.bot {
 			out = append(out, boundsOf(e.el, l)...)
 		}
@@ -721,6 +739,14 @@ func (x *prover) say(r *Region) {
 	}
 	for i := range r.Stmts {
 		s := &r.Stmts[i]
+		if len(s.Res) == 1 && isInt(x.f.Types[s.Res[0]]) {
+			switch s.Op {
+			case OMul, ODiv, ORem, OMod, OAnd, OShl, OShr, OIndex, OCall:
+				for _, f := range boundsOf(x.fact(s.Res[0]).v, x.lin(s.Res[0])) {
+					add(i, false, f)
+				}
+			}
+		}
 		switch {
 		case s.Op == ORequire && s.Claim != nil:
 			out = append(out, fct{at: i, p: &stated{p: s.Claim.P, args: s.Args}, hard: !conjunctive(s.Claim.P)})
@@ -921,6 +947,13 @@ func (q *query) touches(f *presburger.Formula) bool {
 	for v := range vs {
 		if q.seen[v] {
 			return true
+		}
+		if p := q.x.vars[v]; p != nil {
+			for _, w := range p.of {
+				if q.seen[w] {
+					return true
+				}
+			}
 		}
 	}
 	return false
@@ -1267,7 +1300,7 @@ func (x *prover) term(e *Expr, args []V, env map[string]presburger.Lin) []termCa
 		var out []termCase
 		for _, c := range x.term(e.R, args, env) {
 			if e.L.K == EArg {
-				c.l = x.read(args[e.L.I], c.l, nil, ivTop)
+				c.l = x.read(args[e.L.I], c.l)
 			} else {
 				c.l = x.variable("e"+x.exprName(e.L, args, env)+"["+c.l.String()+"]", nil, nil)
 			}
@@ -1321,7 +1354,7 @@ func (x *prover) term(e *Expr, args []V, env map[string]presburger.Lin) []termCa
 					}
 					break
 				}
-				c.l = x.arith(o, a.l, b.l, nil, ivTop)
+				c.l = x.arith(o, a.l, b.l)
 			}
 			out = append(out, c)
 		}
@@ -1367,6 +1400,11 @@ func (x *prover) prove(r *Region, at int, p *Prop, args []V) (how int) {
 func (x *prover) decide(way []step, neg *presburger.Formula, upto int) int {
 	if x.Trace != nil {
 		x.Trace("goal " + neg.String())
+		for v := range neg.Free() {
+			if p := x.vars[v]; p != nil {
+				x.Trace(fmt.Sprintf("  %s: %v", v, x.fact(p.v)))
+			}
+		}
 	}
 	for k, try := range []struct {
 		hard bool

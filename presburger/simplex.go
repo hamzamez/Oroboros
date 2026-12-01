@@ -448,6 +448,16 @@ func (q *quick) conv(f *Formula, neg bool) *qf {
 		return &qf{k: qAnd, xs: []*qf{q.ge(f.T), q.ge(f.T.Scale(-1))}}
 	case FDiv, FNDiv:
 		div := (f.Kind == FDiv) != neg
+		all := f.D > 0
+		for _, c := range f.T.Coef {
+			all = all && c%f.D == 0
+		}
+		if all {
+			if (new(big.Int).Mod(kOf(f.T.K), big.NewInt(f.D)).Sign() == 0) == div {
+				return qTrue
+			}
+			return qFalse
+		}
 		q.ints++
 		k := Var("#" + string(rune('a'+q.ints%26)) + big.NewInt(int64(q.ints)).String())
 		t := f.T.Add(k, -f.D)

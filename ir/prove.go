@@ -1442,7 +1442,7 @@ func (x *prover) decide(way []step, neg *presburger.Formula, upto int) int {
 			return k/2 + 1
 		}
 		if upto < 4 || x.quick {
-			if ProveWhy != nil && dbg < 2 && k >= 2 && presburger.SatisfiesAll(last(q.hyps)) == presburger.Unsat {
+			if ProveWhy != nil && dbg < 0 && k >= 2 && presburger.SatisfiesAll(last(q.hyps)) == presburger.Unsat {
 				dbg++
 				ProveWhy("MISSED")
 				for _, h := range q.hyps {

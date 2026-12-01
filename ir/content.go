@@ -279,6 +279,9 @@ func (x *prover) keeps(c *cand, r *Region, at int, vs []V) (ok bool) {
 	k := x.newVar(nil)
 	x.skolems = append(x.skolems, k)
 	i := presburger.Var(k)
+	if c.mod > 1 { // every index of its class
+		i = i.Scale(c.mod).Add(presburger.Const(c.res), 1)
+	}
 	t := vs[x.nth[c.tab]]
 	goal := c.of(i, x.read(t, i), x.length(t), x.state(c.loop, vs))
 	return x.decide(x.way(r, at, nil), presburger.Not(goal), 4) > 0

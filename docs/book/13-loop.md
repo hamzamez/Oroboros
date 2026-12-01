@@ -375,32 +375,32 @@ export fn count(n ∈ 0..9) (Int) {
 
 <!-- gen go docs/book/code/loop/no-inside.oro.txt -->
 ```
-gen: docs/book/code/loop/no-inside.oro.txt: line 2: `again` may be a clause body, or sit under a `let`, but not under an `if` or inside an expression — write another clause instead, so the clause list stays the loop's whole control flow
+gen: docs/book/code/loop/no-inside.oro.txt: line 2: `again` is a jump, and stands only in a tail: a clause's body, a block's end, or an arm of a choice in one; not inside an expression
 ```
 
 `1 + again(…)` asks to go round again *and then* add 1 to what comes back. Nothing comes
 back from a jump. (What you meant is an accumulator: carry the count in a second variable.)
 
-Under an `if`:
+An `if` at the end of an arm may have an `again` at the end of either side, and so may a `case`: whichever
+side runs, it is the last thing the arm does. What may not happen is that something waits for its value:
 
 <!-- file docs/book/code/loop/no-under-if.oro.txt -->
 ```go
 export fn count(n ∈ 0..9) (Int) {
     loop i = 0 {
-        else -> if i < n { again(i + 1) } else { i }
+        else -> 1 + if i < n { again(i + 1) } else { i }
     }
 }
 ```
 
 <!-- gen go docs/book/code/loop/no-under-if.oro.txt -->
 ```
-gen: docs/book/code/loop/no-under-if.oro.txt: line 3: `again` under an if (ADR 0015)
+gen: docs/book/code/loop/no-under-if.oro.txt: line 3: a choice (`case`, `if`) with an arm that jumps is a tail, and stands only where a tail may, a clause's body or the body of a binding in one (ADR 0076, 0202)
 ```
 
-The message before this one says why: "write another clause instead, so the clause list
-stays the loop's whole control flow". The arms of a loop are a complete list of what the loop
-can do: every way round and every way out, in one flat column, readable at a glance. A jump
-buried in a nested `if` would be a way round that the list does not show.
+Without the `1 +` it compiles. A loop's own arms are still the better place for a decision that needs nothing computed first: they
+are a list of what the loop can do, every way round and every way out, in one flat column. An `if` inside an arm is for a decision
+that reads what the arm has just bound, as a binary search reads its middle element.
 
 With the wrong number of values:
 
@@ -1276,8 +1276,8 @@ rest: it proves what it can, refuses nothing on that ground, and tells you the s
   from the current values, then bound together.
 - **An arm without `again` is an exit**, and its value is the loop's value. There may be
   several exits. The value may be a number, text, a tuple, a variant.
-- **`again` is a jump and stands only at the end of an arm**: not inside an expression, not
-  under an `if`.
+- **`again` is a jump and stands only at the end of an arm**, or of a side of an `if` or a `case` that
+  ends one: not inside an expression.
 - **Nothing changes.** A loop is a function that calls itself last, which costs no memory.
   Ordinary recursion is refused.
 - **Most loops count with one variable and accumulate with another**, starting from the value

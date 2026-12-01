@@ -105,6 +105,10 @@ func visit(t Tail, f func(Expr)) {
 		case *TMonad:
 			exprs(t.Items)
 			tail(t.Body)
+		case *TIf:
+			expr(t.C)
+			tail(t.A)
+			tail(t.B)
 		case *TCase:
 			expr(t.Scrut)
 			for _, a := range t.Arms {
@@ -174,6 +178,8 @@ func rename(t Tail, m map[string]string) Tail {
 		return &Index{Table: re(t.Table), At: re(t.At)}
 	case *If:
 		return &If{C: re(t.C), A: re(t.A), B: re(t.B)}
+	case *TIf:
+		return &TIf{C: re(t.C), A: renameTail(t.A, m), B: renameTail(t.B, m)}
 	case *And:
 		return &And{Xs: res(t.Xs)}
 	case *Or:

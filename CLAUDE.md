@@ -107,8 +107,8 @@ wrong about half the time.
 
 **The current assessment is [assessment-2026-12-01.md](docs/assessment-2026-12-01.md)**; read it before
 planning. **Its plan, §5, is the order in force** (the rule hamza's, 2026-11-28: a wrong answer first, then what a
-program needs, a linear extension of what is stated over what): 1. the book's 308, 301, 302, then 304 (a tail under the guarded choice and
-`if`, agreed); 2. Win32's agreed four (a search as a scope, the global heap the target's, FindTextEx's zero; a dialog as a value, its surface first); 3. the book's
+program needs, a linear extension of what is stated over what): 1. ~~the book's 308, 301, 302, then 304 (a tail under the guarded choice and
+`if`)~~ done, with finding 224 ([tails](gauntlet/results/tails-2026-12-01.md), ADR 0202); 2. Win32's agreed four (a search as a scope, the global heap the target's, FindTextEx's zero; a dialog as a value, its surface first); 3. the book's
 300, 303, 309, 307, 305, 306; 4. a cell's `x'` (branch `cell-prime`), finding 137; 5. the gauntlet's G4 and G3's tally on windows; 6. the run table, then
 binary search and the merge's `ensure` (ADR 0177); 7. further packages by golib's method; 8. what `cmd/build`'s 1,382 s of tests time; Q. the quiet machine's list.
 **The plan before it**, [assessment-2026-11-30](docs/assessment-2026-11-30.md) §5, is done but its items 4's remainders, 6, 7 and 8, which are items 4 to 7 above: a join
@@ -527,8 +527,7 @@ ADR 0135, 0139, the pairs, windows32's tier, 0138, 0137; ADR 0140 and 0141 built
    widened into the rung above (u128-2026-11-19), four realizations owed;
 3. **ADR 0136's struct forms**, with TinyRetroPad's modules (plan item 1).
 
-**To discuss with hamza**: a dialog as a value (217, agreed, its surface first). Agreed and to be built ([set-aside-2026-12-01.md](docs/set-aside-2026-12-01.md)): the guarded choice and `if` in a
-tail (the book's 304), a file search as a scope and the global heap the target's (219, 220), FindTextEx's zero the target's (218); not now, a window of any class (222). A message's lParam is built (ADR 0200), and the kinds of a window's class, a search and a block of memory (ADR 0201). Every earlier decision was answered on 2026-11-29, ADR 0189–0195 and the table at the
+**To discuss with hamza**: a dialog as a value (217, agreed, its surface first). Agreed and to be built ([set-aside-2026-12-01.md](docs/set-aside-2026-12-01.md)): a file search as a scope and the global heap the target's (219, 220), FindTextEx's zero the target's (218); not now, a window of any class (222). A message's lParam is built (ADR 0200), and the kinds of a window's class, a search and a block of memory (ADR 0201). Every earlier decision was answered on 2026-11-29, ADR 0189–0195 and the table at the
 head of [set-aside-2026-11-28.md](docs/set-aside-2026-11-28.md); what waits for a program is "Waiting on a trigger". The
 order of what they leave to build is the assessment's, derived again that day.
 
@@ -682,6 +681,8 @@ refused ([prodelems](gauntlet/results/prodelems-2026-12-01.md)): `f(t ∈ Array(
 read past a table's end compiled. ~~an address made by a program~~ refused
 ([noaddress](gauntlet/results/noaddress-2026-12-01.md)): `str.at(1234567)` was a String, `HeapFree` twice of a block corrupted the heap, a
 window procedure read memory at its `lParam`, since the LLVM layer; the set `ptr` is abstract outside a target's own layers (ADR 0084 item 3).
+~~a claim on what a body does not read, past the word~~ refused ([tails](gauntlet/results/tails-2026-12-01.md), finding 224): `f(n ∈ 0..2^64-1)
+ensure r <= n`, n unread, owed nothing of x ∈ -5..5, and `t[x]` after `f(x)` compiled, since 11-16; a parameter only an invariant or a ∀ read owed nothing either.
 and what a message's lParam is the address of, with what a program sends, asked of the logic (ADR 0200,
 [lent](gauntlet/results/lent-2026-12-01.md)).
 
@@ -1006,8 +1007,8 @@ option (b), jswitch5b-2026-10-16).
   evaluations in {0, 1, ω}** (ADR 0071): a pure argument is substituted when evaluated at most once.
 - **Iteration is `loop x = z { φ -> again(…); else -> r }`** (ADR 0015). `again` is a jump in a tail: an
   arm's body, a block's end, a host call's continuation (ADR 0027), a `try` or `expect` success arm
-  (ADR 0041), each arm of a `case` in a tail (ADR 0076), the body of a tuple pattern over a loop in a
-  tail (ADR 0139); never under an `if`. In the reader the rule is a sort. Every walker of a clause chain
+  (ADR 0041), each arm of a `case` or an `if` in a tail (ADR 0076, 0202), the body of a tuple pattern over a loop in a
+  tail (ADR 0139); never inside an expression. In the reader the rule is a sort. Every walker of a clause chain
   walks all four forms, a host call's continuation and a pattern over a loop being one (`continuation`),
   or it is unsound. **No recursion**
   (ADR 0014); a balanced recursion is a loop over levels.
@@ -1384,6 +1385,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A window keeps what its scope could: an `Option` of a handle (NULL its none), a table of a constant length (a copy read, its length owed), each component read and written alone; a definition lent a slot is specialized to it, f(…, N, …) = f_N(…), and kept; a kept call is marked once, an argument with an effect bound | [0199](docs/decisions/0199-a-window-keeps-what-its-scope-could-and-a-definition-lent-it-is-specialized.md) |
 | What a callback is lent is a fact only its host gives: a target's `spec f(…) (R)` with no body, a symbol of the logic in a `where`, an `ensure` or an `assert`; a callback's claim with a `where`; `winuser.message(m, w, l)`, asked by each reader of what lParam is the address of, `queued` by DispatchMessageA; raw sends in WM_APP's range, every other message a member; `size(r)` in a C call | [0200](docs/decisions/0200-what-a-callback-is-lent-is-a-fact-only-its-host-gives.md) |
 | A handle is of the kind of what follows it: a window's class is a kind (`richedit.RICHEDIT`, made by its `Create`, `window` its HWND), a search and a block of memory too, an INIT_ONCE in `block`; a C call's argument may be a C string constant, a member indexed by a name; every kind has an Option | [0201](docs/decisions/0201-a-handle-of-what-follows-it-is-a-kind.md) |
+| A choice in a tail is a tail when its arms are: `case`, the guarded choice and `if`, 𝔹 = 1 + 1 a sum; reverses 0015's "never under an `if`" and 0076's item 4 | [0202](docs/decisions/0202-a-choice-in-a-tail-is-a-tail-when-its-arms-are.md) |
 | A header's set is a claim whatever it is of: the whole word, a target's name of a range, a lent buffer's elements and a map's values owed at the call, a table's, a map's and what is left in a lent buffer decided at the definition; a kept result in its header's set; amends 0028, 0072, 0170 | [0197](docs/decisions/0197-a-headers-set-is-a-claim-whatever-it-is-of.md) |
 
 ## Build commands

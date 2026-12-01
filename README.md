@@ -158,7 +158,7 @@ them and checked against the SDK's prototypes.
 each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
 
 **The plan of the latest assessment**, a wrong answer first, then what a program needs first:
-1. Correct programs refused, found writing the book: a record handed from one function to another, an assumption that does not prove itself, and a choice
+1. **Done** ([tails](gauntlet/results/tails-2026-12-01.md), with a program that read before a table's first element and compiled): correct programs refused, found writing the book: a record handed from one function to another, an assumption that does not prove itself, and a choice
    (`case`, `if`) whose sides go round the loop.
 2. Windows calls a program can still crash: a file search used after it is closed, a block of memory freed twice, a text searched with no
    zero at its end; and a dialog written as a value, where today it is bytes.

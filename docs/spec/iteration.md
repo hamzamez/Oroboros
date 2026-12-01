@@ -118,8 +118,10 @@ position, which costs nothing and cannot be got wrong.
 
 ### Where `again` may appear
 
-**As the whole of a clause body, or under a `let`.** Not under an `if`, not as an argument to
-anything else.
+**Where the clause ends** (ADR 0202, which amends what follows): a clause's body, a block's end, or an arm of an
+`if` or a `case` that stands there. Not as an argument to anything.
+
+The rule as ADR 0015 had it, until 2026-12-01: as the whole of a clause body, or under a `let`, and not under an `if`.
 
 The rule is not arbitrary — it is one sentence:
 

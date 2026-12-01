@@ -67,7 +67,7 @@ and nothing else.
 allows it; ML does not; we do not, because it would smuggle in an equality the language has no
 portable spelling for.
 
-**`again` under an `if` in a clause body.** ADR 0015's rule reaches through the sugar. See §3.
+**`again` under an `if` in a clause body.** ADR 0015's rule reached through the sugar (it is accepted since ADR 0202). See §3.
 
 ## 3. `when`, and why building this produced it
 

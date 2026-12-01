@@ -2,7 +2,7 @@
 
 package core
 
-// 217 planted faults, registered so that a memo can key on the active ones.
+// 222 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	RegisterPlants("core", map[string]any{
 		"PlantAddressSetFree":             &PlantAddressSetFree,
@@ -19,6 +19,8 @@ func init() {
 		"PlantBinderTableUnowed":          &PlantBinderTableUnowed,
 		"PlantBitsUnfolded":               &PlantBitsUnfolded,
 		"PlantBorrowCellRefused":          &PlantBorrowCellRefused,
+		"PlantBoundMarkOpaque":            &PlantBoundMarkOpaque,
+		"PlantBoundMarkUnowed":            &PlantBoundMarkUnowed,
 		"PlantBufferHigherNotExpanded":    &PlantBufferHigherNotExpanded,
 		"PlantBufferInvariantRefused":     &PlantBufferInvariantRefused,
 		"PlantBufferLendRefused":          &PlantBufferLendRefused,
@@ -65,6 +67,7 @@ func init() {
 		"PlantConstantVariableFirst":      &PlantConstantVariableFirst,
 		"PlantCoreFormerAccepted":         &PlantCoreFormerAccepted,
 		"PlantCrashAtHeadStuck":           &PlantCrashAtHeadStuck,
+		"PlantCurriedCallsCurried":        &PlantCurriedCallsCurried,
 		"PlantDeadCallContractDropped":    &PlantDeadCallContractDropped,
 		"PlantDeadClaimDropped":           &PlantDeadClaimDropped,
 		"PlantDeadMarkDropped":            &PlantDeadMarkDropped,
@@ -92,9 +95,11 @@ func init() {
 		"PlantHeaderUnshaped":             &PlantHeaderUnshaped,
 		"PlantHigherNotExpanded":          &PlantHigherNotExpanded,
 		"PlantHoistedClaimByLogic":        &PlantHoistedClaimByLogic,
+		"PlantHoistedPastWord":            &PlantHoistedPastWord,
 		"PlantHoistedRangeByLogic":        &PlantHoistedRangeByLogic,
 		"PlantHoistedUnread":              &PlantHoistedUnread,
 		"PlantHostRuleMoved":              &PlantHostRuleMoved,
+		"PlantIfArmUnchecked":             &PlantIfArmUnchecked,
 		"PlantIgnoreNoUnit":               &PlantIgnoreNoUnit,
 		"PlantIgnoredUnmarked":            &PlantIgnoredUnmarked,
 		"PlantImportsUnshared":            &PlantImportsUnshared,

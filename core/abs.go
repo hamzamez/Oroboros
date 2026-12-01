@@ -311,6 +311,14 @@ type TCase struct {
 	Arms  []TCaseArm
 }
 
+// TIf is an `if` with an arm that is a tail and no expression, and a guarded
+// choice's link (ADR 0202): 𝔹 = 1 + 1 is a sum, so its eliminator in a tail is a tail
+// when its arms are.
+type TIf struct {
+	C    Expr
+	A, B Tail
+}
+
 // TCaseArm is a pattern, as written, and its body, a tail.
 type TCaseArm struct {
 	Pat  Expr
@@ -351,6 +359,7 @@ func (*TLet) tailSort()      {}
 func (*TSeq) tailSort()      {}
 func (*TMonad) tailSort()    {}
 func (*TCase) tailSort()     {}
+func (*TIf) tailSort()       {}
 
 func (*Var) exprSort()       {}
 func (*Lit) exprSort()       {}

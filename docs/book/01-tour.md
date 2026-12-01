@@ -1014,14 +1014,14 @@ going to write, with the recursion spelled `again`. Two consequences:
 
 - **The compiler proves termination** where it can, by size-change analysis, and reports the loops
   it cannot.
-- **`again` stands only where the loop's turn ends**: as an arm's value, or last in an arm's block.
-  It may not sit under an `if`:
+- **`again` stands only where the loop's turn ends**: as an arm's value, last in an arm's block, or
+  last in a side of an `if` or a `case` that stands there. It is no value, to be added to:
 
 <!-- file docs/book/code/tour/no-again.oro.txt -->
 ```go
 export fn skip(n ∈ 0..10) (Int) {
     loop i = 0 {
-        i < n -> if i == 5 { again(i + 2) } else { again(i + 1) }
+        i < n -> 1 + again(i + 1)
         else  -> i
     }
 }
@@ -1029,11 +1029,11 @@ export fn skip(n ∈ 0..10) (Int) {
 
 <!-- gen go docs/book/code/tour/no-again.oro.txt -->
 ```
-gen: docs/book/code/tour/no-again.oro.txt: line 3: `again` under an if (ADR 0015)
+gen: docs/book/code/tour/no-again.oro.txt: line 2: `again` is a jump, and stands only in a tail: a clause's body, a block's end, or an arm of a choice in one; not inside an expression
 ```
 
-The condition belongs in the guards: `i < n && i == 5 -> again(i + 2)`, then `i < n ->
-again(i + 1)`. A loop's arms are where its decisions are written.
+Nothing comes back from a jump. `i < n -> if i == 5 { again(i + 2) } else { again(i + 1) }` is fine: each
+side ends the turn.
 
 And look at `fact`'s result, `Nat`, and 30! in the output: 33 digits, past every word. `gcd` is a
 loop over two `int`s and `fact` a loop whose counter is an `int` and whose product is a

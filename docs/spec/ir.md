@@ -146,7 +146,7 @@ The reducer chose between them, and the IR keeps its choice.
 
 **There are no multi-level exits.** A `break` or `continue` leaves only the innermost loop, and no
 terminator leaves any other region. This is a theorem about the residual, not a restriction added
-here: `again` may not sit under an `if` in value position (ADR 0015), so a loop is left only by its own
+here: `again` may not sit under an `if` in value position (ADR 0202), so a loop is left only by its own
 clauses. Peterson, Kasami and Tokura (1973) need multi-level exits for *every* reducible graph. The
 residual's graphs are a subclass, the one that single-level exits express. P2 printed seven programs
 with no label and no `goto` (irp2 §5).

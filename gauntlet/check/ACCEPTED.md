@@ -6415,3 +6415,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `examples/trp/window.oro browser`
 - compiler output changed — `examples/trp/window.oro go`
 - compiler output changed — `examples/trp/window.oro java`
+
+## 2026-12-01 — on ff1d25cf, with uncommitted changes
+
+**Reason:** the differential case tail-choice is new (ADR 0202)
+
+1083 runs: 724 emitted, 359 refused; 14891 of 14943 integer operations bounded, 2155 of 2468 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `gauntlet/differential/cases/tail-choice.oro browser`
+- new source — `gauntlet/differential/cases/tail-choice.oro go`
+- new source — `gauntlet/differential/cases/tail-choice.oro java`
+- new source — `gauntlet/differential/cases/tail-choice.oro windows`

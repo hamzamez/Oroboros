@@ -498,19 +498,20 @@ func elementsIn(t *core.Term, lo, hi *big.Int) *core.Term {
 	return readsIn(t, func(k *core.Term) *core.Term { return core.App(t, k) }, lo, hi)
 }
 
-// readsIn is elementsIn of what `of` reads at each index of t.
+// readsIn is elementsIn of what `of` reads at each index of t, its ends of any size: what a call owes
+// is owed whatever the word is (the book's finding 224), where what a body assumes is a fact the logic holds.
 func readsIn(t *core.Term, of func(k *core.Term) *core.Term, lo, hi *big.Int) *core.Term {
-	if lo == nil && hi == nil || lo != nil && !lo.IsInt64() || hi != nil && !hi.IsInt64() {
+	if lo == nil && hi == nil || core.PlantHoistedPastWord && (lo != nil && !lo.IsInt64() || hi != nil && !hi.IsInt64()) {
 		return nil
 	}
 	const k = "#tk"
 	read := of(core.Name(k))
 	var parts []*core.Term
 	if lo != nil {
-		parts = append(parts, core.App(core.Name("<="), core.Int(lo.Int64()), read))
+		parts = append(parts, core.App(core.Name("<="), core.IntLiteral(lo.String()), read))
 	}
 	if hi != nil {
-		parts = append(parts, core.App(core.Name("<="), read, core.Int(hi.Int64())))
+		parts = append(parts, core.App(core.Name("<="), read, core.IntLiteral(hi.String())))
 	}
 	body := parts[0]
 	if len(parts) == 2 {

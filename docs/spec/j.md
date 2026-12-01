@@ -456,11 +456,10 @@ pattern     ::= "_" | ident | literal | ( ident "." )? tag ( "(" pattern,* ")" )
   the loop's; a buffer or cell in scope appears in I only as `len(b)`, which no store changes. A
   claim never prints: I is logic, decided and erased (ADR 0049).
 - **A tail** is an expression, an `again`, a block whose statements end in a tail, a `try` whose body
-  is a tail, or a `case` on a scrutinee whose arms are tails (ADR 0076): the tail sort is closed under a
-  sum's eliminator, each arm running once. A `case` with an arm that jumps stands only where a tail may.
+  is a tail, or a `case` or an `if` whose arms are tails (ADR 0076, 0202): the tail sort is closed under a
+  sum's eliminator, 𝔹's among them, each arm running once. A choice with an arm that jumps stands only where a tail may.
   A `try`'s handler arms leave the loop with their value (ADR 0057 item 5; by ADR 0076 item 5 they are
-  tails too, when handlers are built). `again` is never under an `if` (ADR 0015): an `if`'s condition
-  belongs in the loop's guards, and only a pattern's binders need the case.
+  tails too, when handlers are built).
 - **`try p₁ = e₁ [else h₁], … { body } [else h]`** is the handled bind, a group of n binders n nested
   binds; with no handler a failure passes through re-built (ADR 0057 items 1–2). Bind is associative,
   so `try b₁, …, bₙ { e }` = `try b₁ { try b₂, …, bₙ { e } }`, each bᵢ seeing the names bound before it.

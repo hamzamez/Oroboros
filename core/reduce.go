@@ -6969,6 +6969,15 @@ func (e *Env) reduceCondition(t, b *Term, fuel *int) *Term {
 	// becomes its own formula's where-mark around this one, so the call's
 	// obligation is kept and this one is not an opaque atom.
 	var m *Term
+	if c, marks := boundMarks(cond); c != cond && !PlantBoundMarkOpaque {
+		m = &Term{Kind: KApp, Kids: []*Term{t.Kids[0], t.Kids[1], c, b}}
+		for _, r := range marks {
+			if !PlantBoundMarkUnowed {
+				m = e.hoistObligations(r, m, fuel)
+			}
+		}
+		return wrapWheres(m, inner)
+	}
 	if containsRequire(cond) && !PlantClaimEndsDropped {
 		m = e.hoistObligations(cond, &Term{Kind: KApp, Kids: []*Term{t.Kids[0], t.Kids[1], StripRequires(cond), b}}, fuel)
 	} else {
@@ -6976,6 +6985,55 @@ func (e *Env) reduceCondition(t, b *Term, fuel *int) *Term {
 	}
 	return wrapWheres(m, inner)
 }
+
+// boundMarks is a condition with a mark under a binder, a loop's invariant (fn (x̄) I) or a ∀'s
+// body: the condition over its marks' values, and the marks that are over none of its
+// binders, a call's, each owed around it as one outside a binder is. One over a
+// binder is the logic's own, of a term nothing computes.
+func boundMarks(cond *Term) (*Term, []*Term) {
+	var out []*Term
+	under := false
+	var walk func(t *Term, own []string)
+	walk = func(t *Term, own []string) {
+		if t == nil {
+			return
+		}
+		if t.Kind == KFn {
+			names := apartFrom(t.Params, cond)
+			for i := range names {
+				names[i] = fmt.Sprintf("#bm%d%s", len(own), names[i])
+			}
+			walk(t.OpenWith(namesTerms(names)), append(own[:len(own):len(own)], names...))
+			return
+		}
+		if t.Kind != KApp {
+			return
+		}
+		if IsRequire(t) {
+			free, over := freeVars(t.Kids[4]), false
+			for _, p := range own {
+				over = over || free[p]
+			}
+			under = under || len(own) > 0
+			if !over {
+				out = append(out, t)
+			}
+		}
+		for _, k := range t.Kids {
+			walk(k, own)
+		}
+	}
+	walk(cond, nil)
+	if !under {
+		return cond, nil
+	}
+	return StripRequires(cond), out
+}
+
+// PlantBoundMarkUnowed drops a call's argument mark under a claim's binder, where nothing decides it: n ∈ 0..10 that only an
+// invariant, or a ∀, reads is owed by no call; and PlantBoundMarkOpaque leaves it there, a term no fact is of, so `a <= n` of the
+// call's n is refused on entry (TestAnInvariantReadsThroughAMark).
+var PlantBoundMarkUnowed, PlantBoundMarkOpaque bool
 
 // applyMarked applies a function under an obligation: (#reqw c t) applied is
 // t applied, under c, as `len` reads through one. A segment's formation stands
@@ -7238,8 +7296,9 @@ func showEnds(lo, hi *Term) string {
 // range mark (#req d p ty a) as the where-mark of its formula, lo <= a <= hi,
 // and a where-mark as itself. v is a pure value nothing reads, about to be
 // dropped; its marks' conditions name only what is in scope at body, since v
-// was bound there. A range not in the word's int64 ends, or a loop's
-// invariant, keeps nothing (neither is written of a dead value in the corpus).
+// was bound there. Its ends may be of any size (the book's finding 224: a range
+// past int64 was dropped, so n ∈ 0..2^64-1 read by nothing was owed by no call,
+// and an `ensure` over n a false fact). A loop's invariant keeps nothing.
 //
 // A tuple's components are its own marks', and an arm's are under its condition: 'some(n) where n < 10 owes nothing
 // where it is not, and the implication c ⇒ φ is (if c φ true).
@@ -7277,12 +7336,10 @@ func (e *Env) hoistObligations(v, body *Term, fuel *int) *Term {
 		// type checker as the ascription it is.
 		return &Term{Kind: KApp, Kids: []*Term{Name(TypingName), v.Kids[1], v.Kids[2], body}}
 	case IsRequire(v):
-		lo, hi, ok := IntRangeBig(v.Kids[3].Str)
-		if !ok || !lo.IsInt64() || !hi.IsInt64() {
+		cond := e.memberOf(v.Kids[3].Str, StripRequires(v.Kids[4]))
+		if cond == nil {
 			return body
 		}
-		a := StripRequires(v.Kids[4])
-		cond := App(Name("if"), App(Name("<="), Int(lo.Int64()), a), App(Name("<="), a, Int(hi.Int64())), Bool(false))
 		label := ShowName(v.Kids[1].Str) + "'s parameter " + ShowName(v.Kids[2].Str) + ", declared in " + ShowSet(v.Kids[3].Str) + ","
 		if v.Kids[1].Str == ClaimDef {
 			label = "the claim " + ShowName(v.Kids[2].Str) + " ∈ " + ShowSet(v.Kids[3].Str)
@@ -7293,6 +7350,38 @@ func (e *Env) hoistObligations(v, body *Term, fuel *int) *Term {
 	}
 	return body
 }
+
+// memberOf is a ∈ S for a range of integers, or a union of them, as a formula, nil where S is
+// neither.
+func (e *Env) memberOf(ty string, a *Term) *Term {
+	var cond *Term
+	members := strings.Split(ty, "|")
+	for i := len(members) - 1; i >= 0; i-- {
+		lo, hi, ok := IntRangeBig(members[i])
+		if !ok || PlantHoistedPastWord && (!lo.IsInt64() || !hi.IsInt64()) {
+			return nil
+		}
+		m := App(Name("if"), App(Name("<="), intTerm(lo, e.Word), a), App(Name("<="), a, intTerm(hi, e.Word)), Bool(false))
+		if cond == nil {
+			cond = m
+		} else {
+			cond = App(Name("if"), m, Bool(true), cond)
+		}
+	}
+	return cond
+}
+
+// intTerm is v in normal form, a literal or its numeral.
+func intTerm(v *big.Int, w Word) *Term {
+	if v.IsInt64() {
+		return Int(v.Int64())
+	}
+	return Numeral(v, w)
+}
+
+// PlantHoistedPastWord drops a dropped value's range where an end is past int64, as before: f(x) with x ∈ -5..5 and
+// f's n ∈ 0..2^64-1 read by nothing compiles, and its `ensure r <= n` proves x >= 0 (TestAnUnreadClaimIsOwedAtEverySize).
+var PlantHoistedPastWord bool
 
 // HoistedRange reads back a dropped value's range obligation, the where-mark
 // hoistObligations made of (#req d p S a): its value a and S's ends, decided where the
@@ -7318,10 +7407,12 @@ func HoistedRange(t *Term) (a *Term, lo, hi *big.Int, ok bool) {
 		return nil, nil, nil, false
 	}
 	l, h := c.Kids[1], c.Kids[2]
-	if l.Kids[1].Kind != KInt || h.Kids[2].Kind != KInt || !l.Kids[2].Equal(h.Kids[1]) {
+	low, ok1 := closedBig(l.Kids[1])
+	high, ok2 := closedBig(h.Kids[2])
+	if !ok1 || !ok2 || !l.Kids[2].Equal(h.Kids[1]) {
 		return nil, nil, nil, false
 	}
-	return h.Kids[1], big.NewInt(l.Kids[1].Int), big.NewInt(h.Kids[2].Int), true
+	return h.Kids[1], low, high, true
 }
 
 // PlantTupleMarkDropped drops the marks of a tuple's components with a tuple nothing reads, as before: f('some(1000)) at a

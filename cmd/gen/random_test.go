@@ -364,15 +364,45 @@ func (g *rgen) loop(d int) rstmt {
 	}
 	g.loops = append(g.loops, of(i, func(*rstate) int { return *at }))
 	x := rval[[2]int]{}
+	// A CHOICE AT THE BLOCK'S END (ADR 0202): one arm goes round at once, the other does something first, or leaves
+	turn, leave := g.r.Intn(3), false
+	q, E := rval[bool]{}, rstmt{run: func(*rstate) {}}
 	A := g.block(d+1, func() {
 		if kind == 1 {
 			x = g.rec(1) // the jump's, in the block's scope: a `p` bound in it is this one's
+		} else if turn > 0 {
+			q, E = g.c(), g.bl(d+1)
+			leave = kind == 0 && g.r.Intn(2) == 0
 		}
 	})
+	if kind == 1 {
+		turn = 0
+	}
+	// step is an iteration after its block, whether the loop goes round
+	step := func(s *rstate) bool {
+		if turn == 0 || q.val(s) {
+			return true
+		}
+		E.run(s)
+		return !leave
+	}
 	g.loops, g.recs = g.loops[:len(g.loops)-1], recs
 	body := func(head, exit, again string) []string {
 		text := append([]string{head, "    " + i + " >= 10 -> " + exit, "    else -> {"}, indent(A.text)...)
-		return append(text, "        again("+i+" + 1"+again+")", "    }", "}")
+		jump := "again(" + i + " + 1" + again + ")"
+		if turn == 0 {
+			return append(text, "        "+jump, "    }", "}")
+		}
+		other := append(append([]string{}, indent(indent(E.text))...), "            "+jump)
+		if leave {
+			other[len(other)-1] = "            " + exit
+		}
+		first, second := "        if "+q.text+" { "+jump+" } else {", "        }"
+		if turn == 2 {
+			text = append(text, "        case {", "        "+q.text+" -> "+jump, "        else -> {")
+			return append(append(text, other...), "        }", "        }", "    }", "}")
+		}
+		return append(append(append(text, first), other...), second, "    }", "}")
 	}
 	switch kind {
 	case 0:
@@ -380,6 +410,9 @@ func (g *rgen) loop(d int) rstmt {
 			for k := 0; k < 10; k++ {
 				*at = k
 				A.run(s)
+				if !step(s) {
+					break
+				}
 			}
 		}}
 	case 1:
@@ -400,6 +433,7 @@ func (g *rgen) loop(d int) rstmt {
 		for k := 0; k < 10; k++ {
 			*at = k
 			A.run(s)
+			step(s)
 			z = (z*3 + s.t[k]) % 97
 		}
 		s.a = (s.a + z) % 97

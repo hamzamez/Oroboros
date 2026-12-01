@@ -4,7 +4,8 @@ Date: 2026-10-24
 Status: Accepted (hamza, 2026-10-24: "go ahead with (a)", on wc-2026-10-24 §6). Extends
 [ADR 0041](0041-a-success-arm-is-a-tail.md) and [ADR 0057](0057-the-handled-bind-and-its-tail.md) item 5,
 whose rule was "exactly one arm continues"; amends [spec/abstract.md](../spec/abstract.md) §2.5's Tail
-and [spec/j.md](../spec/j.md) §2.8.
+and [spec/j.md](../spec/j.md) §2.8. Its item 4 is reversed by [0202](0202-a-choice-in-a-tail-is-a-tail-when-its-arms-are.md) (2026-12-01): an `if`'s condition
+cannot move into the guards where it reads what the arm bound.
 
 ## Context
 

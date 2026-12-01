@@ -918,6 +918,10 @@ gauntlet/differential/cases/table-past-word.oro go 250
 gauntlet/differential/cases/table-past-word.oro browser 93
 gauntlet/differential/cases/table-past-word.oro java 62
 gauntlet/differential/cases/table-past-word.oro windows 140
+gauntlet/differential/cases/tail-choice.oro go 250
+gauntlet/differential/cases/tail-choice.oro browser 93
+gauntlet/differential/cases/tail-choice.oro java 78
+gauntlet/differential/cases/tail-choice.oro windows 187
 gauntlet/differential/cases/text-of.oro go 93
 gauntlet/differential/cases/text-of.oro browser 109
 gauntlet/differential/cases/text-of.oro java 46

@@ -32,6 +32,15 @@ func TestTheTailRuleIsASort(t *testing.T) {
 		`{ x = 1; case r { 'ok(v) -> again(v, x); 'err(e) -> { ignore(e); 0 } } }`,
 		`case r { 'ok(v) -> case s { 'ok(w) -> again(v, w); 'err(e) -> 1 }; 'err(e) -> 2 }`,
 		`case r { 'ok(v) -> v + 1; 'err(e) -> 0 } + 1`,
+		// 𝔹'S ELIMINATOR IS A SUM'S (ADR 0202), and the guarded choice its chain
+		`if c { again(i, j) } else { 2 }`,
+		`if c { again(i, j) }`,
+		`if c { 1 } else if d { again(i, j) } else { f(i); again(j, i) }`,
+		`{ x = f(i); if x { again(x, j) } else { x } }`,
+		`case { c -> again(i, j); d -> 1; else -> { x = 1; again(x, j) } }`,
+		`case r { 'ok(v) -> if c { again(v, j) } else { 1 }; 'err(e) -> 0 }`,
+		`try 'ok(v) = r(i) { if v { again(v, j) } else { 'ok(v) } }`,
+		`if c { 1 } else { 2 } + 1`,
 	}
 	for _, b := range ok {
 		if _, err := ReadTerm(wrap(b)); err != nil {
@@ -39,15 +48,23 @@ func TestTheTailRuleIsASort(t *testing.T) {
 		}
 	}
 	refused := []struct{ body, why string }{
-		{`if c { again(i, j) } else { 2 }`, "under an if"},
-		{`c && again(i, j)`, "may be a clause body"},
-		{`!again(i, j)`, "may be a clause body"},
-		{`f(again(i, j))`, "may be a clause body"},
-		{`(again(i, j), 1)`, "may be a clause body"},
-		{`{ x = again(i, j); x }`, "may be a clause body"},
-		{`{ x = 1 + again(i, j); again(x, j) }`, "may be a clause body"},
+		{`if c { again(i) } else { 2 }`, "again takes 2 argument(s)"},
+		{`if again(i, j) { 1 } else { 2 }`, "stands only in a tail"},
+		{`if c { again(i, j) } else { 2 } + 1`, "stands only where a tail may"},
+		{`f(if c { again(i, j) } else { 2 })`, "stands only where a tail may"},
+		{`{ x = if c { again(i, j) } else { 2 }; x }`, "stands only where a tail may"},
+		{`{ if c { again(i, j) }; 2 }`, "a jump stands before the end of its block"},
+		{`case { c -> again(i); else -> 2 }`, "again takes 2 argument(s)"},
+		{`f(case { c -> again(i, j); else -> 2 })`, "stands only where a tail may"},
+		{`case { again(i, j) -> 1; else -> 2 }`, "stands only in a tail"},
+		{`c && again(i, j)`, "stands only in a tail"},
+		{`!again(i, j)`, "stands only in a tail"},
+		{`f(again(i, j))`, "stands only in a tail"},
+		{`(again(i, j), 1)`, "stands only in a tail"},
+		{`{ x = again(i, j); x }`, "stands only in a tail"},
+		{`{ x = 1 + again(i, j); again(x, j) }`, "stands only in a tail"},
 		{`{ again(i, j); 1 }`, "a jump stands before the end of its block"},
-		{`try 'ok(v) = again(i, j) { v }`, "may be a clause body"},
+		{`try 'ok(v) = again(i, j) { v }`, "stands only in a tail"},
 		// …and only in a tail: as an operand, a binding's value, an argument or a
 		// scrutinee it is a jump inside an expression.
 		{`case r { 'ok(v) -> again(v, j); 'err(e) -> 0 } + 1`, "stands only where a tail may"},
@@ -55,7 +72,7 @@ func TestTheTailRuleIsASort(t *testing.T) {
 		{`{ x = case r { 'ok(v) -> again(v, j); 'err(e) -> 0 }; x }`, "stands only where a tail may"},
 		{`case (case r { 'ok(v) -> again(v, j); 'err(e) -> 0 }) { 'ok(w) -> w; 'err(e) -> 0 }`, "stands only where a tail may"},
 		{`case r { 'ok(v) -> again(v); 'err(e) -> 0 }`, "again takes 2 argument(s)"},
-		{`case r { 'ok(v) -> if c { again(v, j) } else { 1 }; 'err(e) -> 0 }`, "under an if"},
+		{`case r { 'ok(v) -> if c { again(v) } else { 1 }; 'err(e) -> 0 }`, "again takes 2 argument(s)"},
 		{`f(fn(a, b) { again(a, b) })`, "a λ's body is never a tail"},
 		{`fn(x) { again(x, j) }`, "a λ's body is never a tail"},
 		{`fn(x, y) { again(x, y) }(1, 2)`, "a λ's body is never a tail"},
@@ -63,7 +80,7 @@ func TestTheTailRuleIsASort(t *testing.T) {
 		// A λ of one parameter applied by hand is not a binding (ADR 0051, D5):
 		// `let` is how a jump is bound.
 		{`fn(x) { again(x, j) }(f(i))`, "a λ's body is never a tail"},
-		{`loop k = again(i, j) { k >= 2 -> k; else -> again(k + 1) }`, "may be a clause body"},
+		{`loop k = again(i, j) { k >= 2 -> k; else -> again(k + 1) }`, "stands only in a tail"},
 		{`again(i)`, "again takes 2 argument(s)"},
 		{`{ x = 1; again(x, j, 3) }`, "again takes 2 argument(s)"},
 		{`try 'ok(v) = r(i) { again(v) }`, "again takes 2 argument(s)"},
@@ -74,9 +91,15 @@ func TestTheTailRuleIsASort(t *testing.T) {
 			t.Errorf("%s: want refused (%s), got %v", c.body, c.why, err)
 		}
 	}
+	// the fault: a choice's arms taken for tails of any loop
+	PlantIfArmUnchecked = true
+	_, err := ReadTerm(wrap(`if c { again(i) } else { 2 }`))
+	PlantIfArmUnchecked = false
+	if err != nil {
+		t.Errorf("with a choice's arms unchecked the reader still refuses (%v), so the case cannot fail", err)
+	}
 	// Outside every loop an `again` in an expression is the free name it is, an
-	// application refused later as unbound; under an `if`, J refuses it as a
-	// jump wherever it stands.
+	// application refused later as unbound.
 	if _, err := ReadTerm(`f(again(1))`); err != nil {
 		t.Errorf("an again with no loop is not the reader's to refuse: %v", err)
 	}

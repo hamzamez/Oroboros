@@ -1613,9 +1613,13 @@ func (p *parser) tail() (Tail, error) {
 	}
 	// A CASE IN A TAIL may have arms that are tails (ADR 0076). One whose arms
 	// are all expressions is an expression, and the expression goes on from it.
-	if p.is("case") && p.peekN(1).text != "{" {
+	if p.is("case") || p.is("if") {
+		read := p.caseAny
+		if p.is("if") {
+			read = p.ifAny
+		}
 		p.next()
-		t, err := p.caseAny()
+		t, err := read()
 		if err != nil {
 			return nil, err
 		}
@@ -1629,8 +1633,7 @@ func (p *parser) tail() (Tail, error) {
 		// a jump inside one.
 		if n := p.peek(); !p.lineEnds() && n.kind == tSym {
 			if _, op := binary[n.text]; op || n.text == "(" || n.text == "[" || n.text == "." {
-				return nil, p.errorf("a case with an arm that jumps is a tail, and stands only where a tail " +
-					"may, a clause's body or the body of a binding in one (ADR 0076)")
+				return nil, jumpingOperand(n.line)
 			}
 		}
 		return t, nil
@@ -2093,18 +2096,25 @@ func (p *parser) primary() (Expr, error) {
 				return p.recordFormer()
 			}
 		case "if":
-			p.next()
-			return p.ifExpr()
+			line := p.next().line
+			t, err := p.ifAny()
+			if err != nil {
+				return nil, err
+			}
+			e, ok := t.(Expr)
+			if !ok {
+				return nil, jumpingOperand(line)
+			}
+			return e, nil
 		case "case":
-			p.next()
+			line := p.next().line
 			t, err := p.caseAny()
 			if err != nil {
 				return nil, err
 			}
 			e, ok := t.(Expr)
 			if !ok {
-				return nil, p.errorf("a case with an arm that jumps is a tail, and stands only where a tail " +
-					"may, a clause's body or the body of a binding in one (ADR 0076)")
+				return nil, jumpingOperand(line)
 			}
 			return e, nil
 		case "loop":
@@ -2289,49 +2299,58 @@ func (p *parser) count(hi Expr) Expr {
 	return &Apply{Fn: &Var{Name: "+"}, Args: []Expr{hi, &Lit{T: Int(1)}}}
 }
 
-func (p *parser) ifExpr() (Expr, error) {
+// ifAny reads `if c { a } else { b }`, whose arms may be tails (ADR 0202): an If when
+// both are expressions, a TIf when one is not. With no `else` the other arm is ().
+func (p *parser) ifAny() (Tail, error) {
 	c, err := p.expr()
 	if err != nil {
 		return nil, err
 	}
-	a, err := p.valueBlock()
+	a, err := p.block()
 	if err != nil {
 		return nil, err
 	}
-	if !p.is("else") {
-		return &If{C: c, A: a, B: &Apply{Fn: &Var{Name: "tuple"}}}, nil
+	var b Tail = &Apply{Fn: &Var{Name: "tuple"}}
+	if p.accept("else") {
+		if p.accept("if") {
+			b, err = p.ifAny()
+		} else {
+			b, err = p.block()
+		}
+		if err != nil {
+			return nil, err
+		}
 	}
-	p.next()
-	if p.accept("if") {
-		b, err := p.ifExpr()
-		return &If{C: c, A: a, B: b}, err
-	}
-	b, err := p.valueBlock()
-	return &If{C: c, A: a, B: b}, err
+	return choice(c, a, b), nil
 }
 
-func (p *parser) valueBlock() (Expr, error) {
-	b, err := p.block()
-	if err != nil {
-		return nil, err
+// choice is 𝔹's eliminator: an expression where its arms are, and a tail otherwise.
+func choice(c Expr, a, b Tail) Tail {
+	x, ok1 := a.(Expr)
+	y, ok2 := b.(Expr)
+	if ok1 && ok2 {
+		return &If{C: c, A: x, B: y}
 	}
-	e, ok := b.(Expr)
-	if !ok {
-		return nil, p.errorf("`again` under an if (ADR 0015)")
-	}
-	return e, nil
+	return &TIf{C: c, A: a, B: b}
 }
 
-// caseAny reads `case { g -> b … }`, the guarded choice (ADR 0056 item 2), whose
-// arms are expressions (a guard is the loop's to hold, ADR 0015), or
-// `case e { p -> b … }`, whose arms may be tails (ADR 0076): a Case when every
-// arm is an expression, a TCase when one is not.
+// jumpingOperand refuses a choice with an arm that jumps where a value is wanted.
+func jumpingOperand(line int) error {
+	return fmt.Errorf("line %d: a choice (`case`, `if`) with an arm that jumps is a tail, and stands only where a tail "+
+		"may, a clause's body or the body of a binding in one (ADR 0076, 0202)", line)
+}
+
+// caseAny reads `case { g -> b … }`, the guarded choice (ADR 0056 item 2), or
+// `case e { p -> b … }`, whose arms may be tails (ADR 0076, 0202): a Case or a Cond when
+// every arm is an expression, a TCase or a chain of TIf when one is not.
 func (p *parser) caseAny() (Tail, error) {
 	line := p.peek().line
 	if p.is("{") {
 		p.next()
 		p.open(false)
 		var arms []CondArm
+		var bodies []Tail
+		jumps := false
 		for {
 			p.endOfStatement()
 			if p.accept("}") {
@@ -2348,11 +2367,14 @@ func (p *parser) caseAny() (Tail, error) {
 			if err := p.expect("->"); err != nil {
 				return nil, err
 			}
-			b, err := p.armValue()
+			b, err := p.tail()
 			if err != nil {
 				return nil, err
 			}
-			arms = append(arms, CondArm{Guard: guard, Body: b})
+			e, ok := b.(Expr)
+			jumps = jumps || !ok
+			bodies = append(bodies, b)
+			arms = append(arms, CondArm{Guard: guard, Body: e})
 		}
 		p.close()
 		// The last arm is `else`, and only the last, as a loop's is (booleans.md
@@ -2367,6 +2389,13 @@ func (p *parser) caseAny() (Tail, error) {
 				return nil, fmt.Errorf("line %d: the last arm of case must be `else`, and only the last, "+
 					"so that the choice has a value whatever its guards are (booleans.md §4)", line)
 			}
+		}
+		if jumps {
+			t := bodies[len(bodies)-1]
+			for i := len(bodies) - 2; i >= 0; i-- {
+				t = &TIf{C: arms[i].Guard, A: bodies[i], B: t}
+			}
+			return t, nil
 		}
 		return &Cond{Arms: arms}, nil
 	}
@@ -2413,18 +2442,6 @@ func (p *parser) caseAny() (Tail, error) {
 		c.Arms = append(c.Arms, CaseArm{Pat: a.Pat, Body: e})
 	}
 	return c, nil
-}
-
-func (p *parser) armValue() (Expr, error) {
-	t, err := p.tail()
-	if err != nil {
-		return nil, err
-	}
-	e, ok := t.(Expr)
-	if !ok {
-		return nil, p.errorf("a case arm is no tail")
-	}
-	return e, nil
 }
 
 // loop reads `loop x = e, … { guard -> tail … }` (ADR 0055, 0015).
@@ -2559,6 +2576,18 @@ func tailOK(t Tail, arity, line int) error {
 			}
 		}
 		return tailOK(t.Body, arity, line)
+	case *TIf:
+		// 𝔹's eliminator (ADR 0202), as a sum's
+		if strays(t.C) {
+			return strayAgain(line)
+		}
+		if PlantIfArmUnchecked {
+			return nil
+		}
+		if err := tailOK(t.A, arity, line); err != nil {
+			return err
+		}
+		return tailOK(t.B, arity, line)
 	case *TCase:
 		// The tail sort closed under the eliminator (ADR 0076): the scrutinee
 		// and the patterns are expressions, each arm a tail.
@@ -2579,6 +2608,10 @@ func tailOK(t Tail, arity, line int) error {
 	return nil
 }
 
+// PlantIfArmUnchecked takes an `if`'s arms for tails of any loop: an `again` of another arity
+// compiles to whatever the reducer makes of it (TestAChoiceInATailIsATail).
+var PlantIfArmUnchecked bool
+
 // strays reports an `again` inside an expression: in J an `again` that is no
 // clause body reads as the name applied, which inside a loop is a jump where
 // none may stand.
@@ -2595,9 +2628,8 @@ func strays(e Expr) bool {
 }
 
 func strayAgain(line int) error {
-	return fmt.Errorf("line %d: `again` may be a clause body, or sit under a `let`, but "+
-		"not under an `if` or inside an expression — write another clause instead, so "+
-		"the clause list stays the loop's whole control flow", line)
+	return fmt.Errorf("line %d: `again` is a jump, and stands only in a tail: a clause's body, a block's end, "+
+		"or an arm of a choice in one; not inside an expression", line)
 }
 
 // PlantTryCommaReversed nests the binds last-first, so a bind meets a name an

@@ -130,6 +130,8 @@ func (u *UsageEnv) Of(x string, t Tail, outer bool) Usage {
 		return u.seq(x, t.Xs, t.Last, outer)
 	case *If:
 		return u.Of(x, t.C, outer).Plus(u.Of(x, t.A, outer).Join(u.Of(x, t.B, outer)))
+	case *TIf:
+		return u.Of(x, t.C, outer).Plus(u.Of(x, t.A, outer).Join(u.Of(x, t.B, outer)))
 	case *And: // (and a b …) = (if a (and b …) false)
 		return u.chain(x, t.Xs, outer, false)
 	case *Or: // (or a b …) = (if a true (or b …))

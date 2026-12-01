@@ -70,11 +70,12 @@ func TestTheBindingFormRefusesWhatItCannotMean(t *testing.T) {
 // bindings are nested lets, so the rule reaches through a chain of them. A
 // TUPLE pattern is a binding too (ADR 0027), and the chain may mix the two.
 // What stays refused is a jump inside a λ the program wrote, whose body may run
-// twice or never, and one under an `if`.
+// twice or never.
 func TestAgainReachesThroughAChainOfBindings(t *testing.T) {
 	for _, ok := range []string{
 		`loop i = 0 { i < 10 -> { a = i + 1; b = a * 2; again(b) }; else -> i }`,
 		`loop i = 0 { i < 10 -> { (a, b) = f(i); again(a) }; else -> i }`,
+		`loop i = 0 { i < 10 -> { (a, b) = f(i); if a { again(a) } else { b } }; else -> i }`,
 		`loop i = 0 { i < 10 -> { x = i + 1; (a, b) = f(x); y = a * 2; again(y) }; else -> i }`,
 	} {
 		if _, err := ReadTerm(ok); err != nil {
@@ -84,7 +85,6 @@ func TestAgainReachesThroughAChainOfBindings(t *testing.T) {
 	for _, bad := range []struct{ src, why string }{
 		{`loop i = 0 { i < 10 -> f(i, fn(a, b) { again(a) }); else -> i }`, "never a tail"},
 		{`loop i = 0 { i < 10 -> f(i)(fn(a, b) { again(a) }); else -> i }`, "never a tail"},
-		{`loop i = 0 { i < 10 -> { (a, b) = f(i); if a { again(a) } else { b } }; else -> i }`, "under an if"},
 	} {
 		if _, err := ReadTerm(bad.src); err == nil || !strings.Contains(err.Error(), bad.why) {
 			t.Errorf("%s: want refused (%s), got %v", bad.src, bad.why, err)

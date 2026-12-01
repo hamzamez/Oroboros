@@ -248,6 +248,8 @@ func (d *desugarer) build(a Tail) *Term {
 			kids = append(kids, pat, body)
 		}
 		return &Term{Kind: KApp, Kids: kids}
+	case *TIf:
+		return &Term{Kind: KApp, Kids: []*Term{Name("if"), d.term(a.C), d.term(a.A), d.term(a.B)}}
 	case *Monad:
 		return d.monad(a.Form, a.Items, d.term(a.Body))
 	case *TMonad:
@@ -560,11 +562,13 @@ func ElementsOf(cond *Term) (a *Term, lo, hi *big.Int, ok bool) {
 		if p.Kind != KApp || len(p.Kids) != 3 || p.Kids[0].Kind != KName || p.Kids[0].Name != "<=" {
 			return nil, nil, nil, false
 		}
+		l, isLo := closedBig(p.Kids[1])
+		h, isHi := closedBig(p.Kids[2])
 		switch {
-		case p.Kids[1].Kind == KInt && isRead(p.Kids[2]) && lo == nil:
-			lo = big.NewInt(p.Kids[1].Int)
-		case isRead(p.Kids[1]) && p.Kids[2].Kind == KInt && hi == nil:
-			hi = big.NewInt(p.Kids[2].Int)
+		case isLo && isRead(p.Kids[2]) && lo == nil:
+			lo = l
+		case isRead(p.Kids[1]) && isHi && hi == nil:
+			hi = h
 		default:
 			return nil, nil, nil, false
 		}

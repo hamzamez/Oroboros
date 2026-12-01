@@ -47,7 +47,7 @@ func ElementsClaim(ty string, a *core.Term) *core.Term {
 	if !ok {
 		return nil
 	}
-	return elementsIn(a, lo, hi)
+	return readsIn(a, func(k *core.Term) *core.Term { return core.App(a, k) }, lo, hi)
 }
 
 // ElementsClaims are the formulas a ∈ ty owes for its elements: ElementsClaim, and of a table of products, or of records, each
@@ -71,7 +71,7 @@ func ElementsClaims(ty string, a *core.Term) []*core.Term {
 		lo, hi, ok := core.RangeEnds(s)
 		// a literal's is its column's, a table of integers
 		if col := literalColumn(a, j, len(leaves)); col != nil {
-			if phi := elementsIn(col, lo, hi); ok && phi != nil {
+			if phi := readsIn(col, func(k *core.Term) *core.Term { return core.App(col, k) }, lo, hi); ok && phi != nil {
 				out = append(out, phi)
 			}
 			continue

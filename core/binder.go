@@ -249,6 +249,10 @@ func bv(t Tail, f func(string)) {
 		case *TMonad:
 			monad(t.Form, t.Items)
 			tail(t.Body)
+		case *TIf:
+			expr(t.C)
+			tail(t.A)
+			tail(t.B)
 		case *TCase:
 			expr(t.Scrut)
 			for _, a := range t.Arms {

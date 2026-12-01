@@ -1175,6 +1175,10 @@ func (r *refiner) proveCond(cond *core.Term, f *facts) bool {
 		return v
 	}
 	if lo, hi, isNe := disequality(cond); isNe {
+		// AN ASSUMED ≠ IS AN ATOM, as at a primitive's call (goalHolds; the book's finding 301)
+		if k, ok := neKey(cond); ok && f.entailsOpaque(k) && !PlantNeGoalUnmatched {
+			return true
+		}
 		return f.entailsEither(lo, hi)
 	}
 	// Γ ⊢ a ∧ b iff Γ ⊢ a and Γ ⊢ b, when a conjunct is an atom (ADR 0112).

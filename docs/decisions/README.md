@@ -236,3 +236,4 @@ What the decisions below left unbuilt or partly built, and what blocks each: [no
 | [0200](0200-what-a-callback-is-lent-is-a-fact-only-its-host-gives.md) | What a callback is lent is a fact only its host gives: a `spec` with no body, a claim's `where`, and what a program sends |
 | [0199](0199-a-window-keeps-what-its-scope-could-and-a-definition-lent-it-is-specialized.md) | A window keeps an Option and a table; a definition lent its state is specialized to it |
 | [0201](0201-a-handle-of-what-follows-it-is-a-kind.md) | A handle is of the kind of what follows it: a window's class, a search, a block of memory; a C string constant among a call's arguments |
+| [0202](0202-a-choice-in-a-tail-is-a-tail-when-its-arms-are.md) | A choice in a tail is a tail when its arms are: `case`, the guarded choice and `if` |

@@ -845,8 +845,8 @@ func curryRecords(p *Program, terms []*Term) ([]*Term, error) {
 	}
 	p.Order = order
 	for _, q := range p.Order {
-		if _, own := renamed[q]; own {
-			continue // the curried definition calls nothing of its own record view
+		if _, own := renamed[q]; own && PlantCurriedCallsCurried {
+			continue
 		}
 		if strings.HasSuffix(q, "#r") && renamed[strings.TrimSuffix(q, "#r")] == q {
 			continue // the record view calls the curried definition by its name
@@ -858,6 +858,11 @@ func curryRecords(p *Program, terms []*Term) ([]*Term, error) {
 	}
 	return terms, nil
 }
+
+// PlantCurriedCallsCurried leaves the calls in a curried definition as they were
+// written, f(r) with f of r's leaves: a record handed from one definition's parameter
+// to another's is an arity error (TestARecordIsHandedOn; the book's finding 308).
+var PlantCurriedCallsCurried bool
 
 // recordResults is a header's results, where one is a record.
 func recordResults(sig *Sig) (results []string, ok bool) {

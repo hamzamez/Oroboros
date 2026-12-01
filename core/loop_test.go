@@ -23,7 +23,6 @@ func TestLoopDesugars(t *testing.T) {
 	for _, bad := range []string{
 		`loop i = 0 { lt(i, 3) -> again(add(i, 1)) }`,
 		`loop i = 0 { else -> i; lt(i, 3) -> again(add(i, 1)) }`,
-		`loop i = 0 { lt(i, 3) -> if p { again(add(i, 1)) } else { again(i) }; else -> i }`,
 		`loop i = 0 { lt(i, 3) -> f(again(add(i, 1))); else -> i }`,
 		`loop i = 0, i = 1 { else -> i }`,
 		`loop again = 0 { else -> again }`,

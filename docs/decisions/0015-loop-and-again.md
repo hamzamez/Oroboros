@@ -1,7 +1,7 @@
 # 0015 — `loop` and `again`
 
 Date: 2026-08-19
-Status: Accepted
+Status: Accepted; "never under an `if`" reversed by [0202](0202-a-choice-in-a-tail-is-a-tail-when-its-arms-are.md) (2026-12-01): a choice in a tail is a tail.
 
 ## Context
 

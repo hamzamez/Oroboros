@@ -113,7 +113,8 @@ is an operator.
 **Subsorts** (order-sorted algebra, Goguen and Meseguer 1992): Expr ⊆ Tail and Expr ⊆ Formula. The
 two inclusions carry two of the language's laws:
 - **ADR 0015's tail rule** is Tail ⊋ Expr: `again` is an operator of sort Tail and of no other sort,
-  so an `again` under an `if` is not a tree;
+  so an `again` inside an expression is not a tree; a choice's eliminator, a sum's and 𝔹's, is a Tail where its
+  arms are (ADR 0076, 0202);
 - **ADR 0049's two languages** are Formula ⊋ Expr: the claim-only operators (∀, ∃, a specification
   function's call, equality off the integers) are of sort Formula, so the computation cannot contain
   them.

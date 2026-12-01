@@ -147,6 +147,9 @@ func (w *winCtx) scan(r *Region) {
 				})
 			}
 		case OThe, ORequire, OAssume:
+			if s.Claim != nil {
+				break
+			}
 			for _, a := range s.Args {
 				for _, v := range s.Res {
 					w.flows(a, v)

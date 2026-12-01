@@ -1,0 +1,241 @@
+package ir
+
+import (
+	"fmt"
+	"math/big"
+	"strings"
+)
+
+// A CLAIM'S FORMULA (spec/eval.md §5, ADR 0145): logic over the values of the function, decided and never run. Its terms name a value
+// by its place among the statement's operands, so what renames an operand renames the claim.
+
+// ExprKind is a term's former.
+type ExprKind uint8
+
+const (
+	EConst ExprKind = iota
+	EArg            // the statement's operand I
+	EVar            // a quantifier's variable X
+	EAdd
+	ESub
+	EMul
+	EDiv
+	ERem
+	EMod
+	ELen // the length of L
+	EAt  // L at R
+	ESym // the symbol X at Args: a pure function the logic knows nothing of
+	EIte // Cond ? L : R
+)
+
+// Expr is a term of the logic.
+type Expr struct {
+	K    ExprKind
+	N    *big.Int
+	I    int
+	X    string
+	L, R *Expr
+	Args []*Expr
+	Cond *Prop
+}
+
+// PropKind is a formula's former.
+type PropKind uint8
+
+const (
+	PTrue PropKind = iota
+	PFalse
+	PCmp  // L Rel R
+	PBool // the truth value L
+	PAnd
+	POr
+	PNot
+	PForall // for every X, where Dom holds: Subs[1]
+	PExists
+)
+
+// Prop is a formula. A quantifier's Subs are its domain and its body.
+type Prop struct {
+	K    PropKind
+	Rel  string
+	L, R *Expr
+	X    string
+	Subs []*Prop
+}
+
+func Const(n int64) *Expr                 { return &Expr{K: EConst, N: big.NewInt(n)} }
+func ConstBig(n *big.Int) *Expr           { return &Expr{K: EConst, N: n} }
+func Binary(k ExprKind, l, r *Expr) *Expr { return &Expr{K: k, L: l, R: r} }
+func Cmp(rel string, l, r *Expr) *Prop    { return &Prop{K: PCmp, Rel: rel, L: l, R: r} }
+
+var (
+	True  = &Prop{K: PTrue}
+	False = &Prop{K: PFalse}
+)
+
+// All is a conjunction, Any a disjunction, Neg a negation, each with its unit and zero taken.
+func All(ps ...*Prop) *Prop {
+	var out []*Prop
+	for _, p := range ps {
+		switch p.K {
+		case PTrue:
+		case PFalse:
+			return False
+		case PAnd:
+			out = append(out, p.Subs...)
+		default:
+			out = append(out, p)
+		}
+	}
+	switch len(out) {
+	case 0:
+		return True
+	case 1:
+		return out[0]
+	}
+	return &Prop{K: PAnd, Subs: out}
+}
+
+func Any(ps ...*Prop) *Prop {
+	var out []*Prop
+	for _, p := range ps {
+		switch p.K {
+		case PFalse:
+		case PTrue:
+			return True
+		case POr:
+			out = append(out, p.Subs...)
+		default:
+			out = append(out, p)
+		}
+	}
+	switch len(out) {
+	case 0:
+		return False
+	case 1:
+		return out[0]
+	}
+	return &Prop{K: POr, Subs: out}
+}
+
+func Neg(p *Prop) *Prop {
+	switch p.K {
+	case PTrue:
+		return False
+	case PFalse:
+		return True
+	case PNot:
+		return p.Subs[0]
+	case PCmp:
+		return &Prop{K: PCmp, Rel: negate(p.Rel), L: p.L, R: p.R}
+	}
+	return &Prop{K: PNot, Subs: []*Prop{p}}
+}
+
+func Implies(a, b *Prop) *Prop { return Any(Neg(a), b) }
+
+// Claim is a statement's: what it claims, what a message says of it, and how it is called.
+type Claim struct {
+	P *Prop
+	// Of is the definition whose claim it is, or a label; What the claim as the program wrote it.
+	Of, What string
+	// Assumed is a fact, and not an obligation: proven elsewhere, or a host's word.
+	Assumed bool
+}
+
+// String is the claim's formula, its operands by their values.
+func (p *Prop) show(arg func(int) string) string {
+	join := func(op string) string {
+		var out []string
+		for _, s := range p.Subs {
+			out = append(out, s.show(arg))
+		}
+		return "(" + strings.Join(out, op) + ")"
+	}
+	switch p.K {
+	case PTrue:
+		return "true"
+	case PFalse:
+		return "false"
+	case PCmp:
+		rel := map[string]string{"lt": "<", "le": "<=", "gt": ">", "ge": ">=", "eq": "=", "ne": "!="}[p.Rel]
+		return p.L.show(arg) + " " + rel + " " + p.R.show(arg)
+	case PBool:
+		return p.L.show(arg)
+	case PAnd:
+		return join(" && ")
+	case POr:
+		return join(" || ")
+	case PNot:
+		return "!(" + p.Subs[0].show(arg) + ")"
+	case PForall:
+		return fmt.Sprintf("∀ %s : %s ⇒ %s", p.X, p.Subs[0].show(arg), p.Subs[1].show(arg))
+	case PExists:
+		return fmt.Sprintf("∃ %s : %s && %s", p.X, p.Subs[0].show(arg), p.Subs[1].show(arg))
+	}
+	return "?"
+}
+
+func (x *Expr) show(arg func(int) string) string {
+	bin := func(op string) string { return "(" + x.L.show(arg) + op + x.R.show(arg) + ")" }
+	switch x.K {
+	case EConst:
+		return x.N.String()
+	case EArg:
+		return arg(x.I)
+	case EVar:
+		return x.X
+	case EAdd:
+		return bin(" + ")
+	case ESub:
+		return bin(" - ")
+	case EMul:
+		return bin(" * ")
+	case EDiv:
+		return bin(" / ")
+	case ERem:
+		return bin(" % ")
+	case EMod:
+		return bin(" mod ")
+	case ELen:
+		return "len(" + x.L.show(arg) + ")"
+	case EAt:
+		return x.L.show(arg) + "[" + x.R.show(arg) + "]"
+	case ESym:
+		var as []string
+		for _, a := range x.Args {
+			as = append(as, a.show(arg))
+		}
+		return x.X + "(" + strings.Join(as, ", ") + ")"
+	case EIte:
+		return "(if " + x.Cond.show(arg) + " { " + x.L.show(arg) + " } else { " + x.R.show(arg) + " })"
+	}
+	return "?"
+}
+
+// Show is the formula as a message has it, each operand as arg says.
+func (p *Prop) Show(arg func(int) string) string { return p.show(arg) }
+
+// exprs visits a formula's terms.
+func (p *Prop) exprs(f func(*Expr)) {
+	var ex func(x *Expr)
+	ex = func(x *Expr) {
+		if x == nil {
+			return
+		}
+		f(x)
+		ex(x.L)
+		ex(x.R)
+		for _, a := range x.Args {
+			ex(a)
+		}
+		if x.Cond != nil {
+			x.Cond.exprs(f)
+		}
+	}
+	ex(p.L)
+	ex(p.R)
+	for _, s := range p.Subs {
+		s.exprs(f)
+	}
+}

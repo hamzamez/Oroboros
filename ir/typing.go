@@ -596,6 +596,9 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 				// the value written is of the cell's element (ADR 0143)
 				u.unify(node[s.Args[0]], u.mk("cell", node[s.Args[1]]))
 			case ORequire, OAssume:
+				if s.Claim != nil {
+					break
+				}
 				is(s.Args[0], "bool")
 			case ORestrict:
 				eq(s.Res[0], s.Args[0])

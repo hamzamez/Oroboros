@@ -18,6 +18,9 @@ func (e *ev) tail(t Exp, en *env, xs, cs *[]exit) {
 	switch t := t.(type) {
 	case Again:
 		vs := e.evals(t.Args, en)
+		if e.again != nil {
+			e.again(vs)
+		}
 		e.cur.T = ir.TContinue
 		if e.cur.closed {
 			e.cur.T = ir.TUnreachable
@@ -44,6 +47,7 @@ func (e *ev) tail(t Exp, en *env, xs, cs *[]exit) {
 		e.within(th, func() { e.assume(cv, true); e.tail(t.A, en, xs, cs) })
 		e.within(el, func() { e.assume(cv, false); e.tail(t.B, en, xs, cs) })
 	case Where:
+		e.where(t, en)
 		e.tail(t.Body, en, xs, cs)
 	case Cell:
 		e.tail(t.Body, e.cell(t, en), xs, cs)
@@ -51,8 +55,6 @@ func (e *ev) tail(t Exp, en *env, xs, cs *[]exit) {
 		e.tail(t.Body, &env{[]Val{e.newBuffer(t, en)}, en}, xs, cs)
 	case Adopt:
 		e.tail(t.Body, &env{[]Val{e.adopt(e.eval(t.X, en))}, en}, xs, cs)
-	case Require:
-		e.tail(t.X, en, xs, cs)
 	case The:
 		e.tail(t.X, en, xs, cs)
 	case App:
@@ -95,6 +97,11 @@ func (e *ev) tail(t Exp, en *env, xs, cs *[]exit) {
 // loop is an iteration (spec/eval.md §4): its state the variables and what the places hold, each leaf of it a back edge changes a
 // variable of the IR's loop, the least such set, found from below.
 func (e *ev) loop(t Loop, en *env) Val {
+	inv := e.inv
+	e.inv = nil
+	if e.logic != nil {
+		panic(undecided{"a loop in a formula"})
+	}
 	inits := e.evals(t.Inits, en)
 	if e.cur.closed {
 		return absent{}
@@ -102,6 +109,9 @@ func (e *ev) loop(t Loop, en *env) Val {
 	if !t.Body.jumps() {
 		return e.eval(t.Body, &env{inits, en})
 	}
+	e.invariant(inv, inits, true)
+	was := e.again
+	defer func() { e.again = was }()
 	state := Val(tup{inits})
 	store := copyStore(e.store)
 	mark := e.b.Next()
@@ -135,6 +145,8 @@ func (e *ev) loop(t Loop, en *env) Val {
 		snap := e.snap()
 		e.within(body, func() {
 			e.store = copyStore(held)
+			e.invariant(inv, now.(tup).vs, false)
+			e.again = func(vs []Val) { e.invariant(inv, vs, true) }
 			e.tail(t.Body, &env{now.(tup).vs, en}, &xs, &cs)
 		})
 		changed := false

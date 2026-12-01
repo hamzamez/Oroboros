@@ -818,7 +818,7 @@ var sigma = map[Op][2]int{
 	OIndex: {2, 1}, OLen: {1, 1}, OArray: {-1, 1}, OMap: {-1, 1}, ORead: {2, -1},
 	OKeys: {1, 1}, OSet: {3, 1}, OInsert: {-1, 1},
 	OIf: {1, -1}, OLoop: {-1, -1}, OBuild: {1, -1}, OBuildMap: {1, -1}, OTabulate: {1, 1},
-	OThe: {1, 1}, ORequire: {1, 0},
+	OThe: {1, 1}, ORequire: {-1, 0},
 	ORestrict: {2, 1}, OAssume: {1, 0}, OZero: {0, 1},
 	OCellRef: {-1, 1}, OCellFresh: {0, 1}, OCellGet: {1, 1}, OStorage: {1, 1},
 	OFn: {-1, 1}, OCellSet: {2, 0},
@@ -932,6 +932,7 @@ func (v *verifier) stmt(s *Stmt) {
 		for _, a := range s.Args {
 			v.flow(a, "int", where)
 		}
+	case s.Op == ORequire && s.Claim != nil:
 	case s.Op == OIf || s.Op == ORequire || s.Op == OAssume:
 		v.flow(s.Args[0], "bool", where)
 	case s.Op == ORestrict:

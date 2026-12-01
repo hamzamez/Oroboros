@@ -27,7 +27,13 @@ type ev struct {
 	shape map[int]Val   // the shape of the buffer a tree makes, once a store has said it
 	depth int
 	steps int
+	// logic is the formula being made, where a tree means one (logic.go)
+	logic *claimant
+	// inv is the invariant of the loop about to begin, and again what the innermost loop's back edges owe
+	inv   *clo
+	again func([]Val)
 	names map[ir.V]*core.Term // how a message shows a value
+	conds map[string]clo      // a condition over names, read
 }
 
 // refusal is a program staging has no value for.
@@ -73,6 +79,9 @@ func kind(v Val) string {
 
 // emit writes a statement where the program is; after a crash nothing is written.
 func (e *ev) emit(s ir.Stmt) {
+	if e.logic != nil {
+		panic(undecided{"an operation the logic has no meaning for, (" + s.Op.String() + " " + s.Name + ")"})
+	}
 	if !e.cur.closed {
 		e.cur.Stmts = append(e.cur.Stmts, s)
 	}
@@ -110,6 +119,8 @@ func (e *ev) lift(v Val, r *region) ir.V {
 		return e.numeral(v.n)
 	case absent:
 		return e.one(ir.Stmt{Op: ir.OZero}).v
+	case term, prop:
+		panic(undecided{"a term of the logic as a value"})
 	case tup:
 		if len(v.vs) == 0 { // 1 is represented by {0} (data.md §3.6)
 			return e.one(ir.Stmt{Op: ir.OConst, Lit: core.Int(0)}).v
@@ -341,6 +352,7 @@ func (e *ev) fillStrided(b tab, n Val, t tab) tab {
 
 // put is b with x at i.
 func (e *ev) put(b tab, i, x Val) tab {
+	e.inDomain(b, i, "a store")
 	if b.strided {
 		c := b.cols[0]
 		for k, v := range like(b.shape, x) {
@@ -414,6 +426,9 @@ func (e *ev) length(t Val) Val {
 }
 
 func (e *ev) lenAtom(v Val) Val {
+	if e.logic != nil {
+		return term{&ir.Expr{K: ir.ELen, L: e.termOf(v)}}
+	}
 	t := e.atom(v)
 	d := e.one(ir.Stmt{Op: ir.OLen, Args: []ir.V{t}})
 	e.lenOf[d.v] = t
@@ -587,11 +602,12 @@ func (e *ev) eval(t Exp, en *env) Val {
 		e.eval(t.X, en)
 		return unit()
 	case Require:
-		return e.eval(t.X, en)
+		return e.in(e.eval(t.X, en), t.Set, t.Def, t.Name)
 	case Where:
+		e.where(t, en)
 		return e.eval(t.Body, en)
 	case Claim:
-		return e.eval(t.X, en)
+		return e.claimed(t, en)
 	case The:
 		return e.the(t, en)
 	case Round:
@@ -1041,6 +1057,10 @@ func (e *ev) apply(f Val, as []Val) Val {
 		}
 	case absent:
 		return absent{}
+	case term:
+		if len(as) == 1 {
+			return term{&ir.Expr{K: ir.EAt, L: f.x, R: e.termOf(as[0])}}
+		}
 	case rule, graph, tab, seg, shifted, mapv, mapLit, dyn:
 		if len(as) == 1 {
 			return e.index(f, as[0])
@@ -1061,6 +1081,7 @@ func (e *ev) index(t, i Val) Val {
 	case clo, glob:
 		e.refuse("%s is applied to a function", kind(t))
 	}
+	e.within_(t, i)
 	switch t := t.(type) {
 	case rule:
 		return e.apply(t.f, []Val{i})
@@ -1071,6 +1092,9 @@ func (e *ev) index(t, i Val) Val {
 	case graph:
 		if l, ok := i.(lit); ok && l.t.Kind == core.KInt && l.t.Int >= 0 && l.t.Int < int64(len(t.vs)) {
 			return t.vs[l.t.Int]
+		}
+		if e.logic != nil {
+			return e.logicAt(t, i)
 		}
 		if e.nested(t) {
 			// a table of tables, the n-way choice on its index (tables.md)
@@ -1086,8 +1110,14 @@ func (e *ev) index(t, i Val) Val {
 		}
 		return e.at(e.table(t), i)
 	case tab:
+		if e.logic != nil {
+			return e.logicAt(t, i)
+		}
 		return e.at(t, i)
 	case dyn:
+		if e.logic != nil {
+			return e.logicAt(t, i)
+		}
 		return e.one(ir.Stmt{Op: ir.OIndex, Args: []ir.V{e.atom(t), e.atom(i)}})
 	case mapv:
 		if t.shape == nil {

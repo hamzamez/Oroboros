@@ -424,6 +424,9 @@ func (e *ev) prim(name string, as []Val) Val {
 	if e.cur.closed {
 		return absent{}
 	}
+	if e.logic != nil {
+		return e.logicPrim(name, as)
+	}
 	p, known := e.tg.Prims[name]
 	if !known {
 		switch name {
@@ -493,6 +496,7 @@ func (e *ev) prim(name string, as []Val) Val {
 	if e.tg.IsLengthName(name) && len(as) == 1 {
 		return e.length(e.read(as[0]))
 	}
+	e.owes(name, p, as)
 	if o, m, v, ok := e.b.Integer(name, len(as)); ok {
 		vs := e.atoms(as)
 		d := e.one(ir.Stmt{Op: o, Mode: m, Args: vs, Via: v, Src: e.said_(name, as)})
@@ -510,6 +514,7 @@ func (e *ev) prim(name string, as []Val) Val {
 		return unit()
 	}
 	v := e.reflect(p, res)
+	e.ensures(name, p, as, v)
 	if d, ok := v.(dyn); ok && len(as) == 2 {
 		if o, ok := cmpOf(name); ok {
 			e.sayCompare(d.v, o, as, e.lastArgs(d.v))

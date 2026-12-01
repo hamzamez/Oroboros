@@ -292,6 +292,9 @@ func (e *ev) branch(c Val, a, b func() Val) Val {
 		}
 		return b()
 	}
+	if e.logic != nil {
+		return e.logicIf(c, a, b)
+	}
 	cv := e.atom(c)
 	mark := e.b.Next()
 	var xs []exit

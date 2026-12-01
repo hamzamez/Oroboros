@@ -232,6 +232,9 @@ type Stmt struct {
 	// term proves where the intervals cannot: a power's square-and-multiply,
 	// each product x^k with k ≤ n (pow.go). In memory only, as FromTerm.
 	Lemma bool
+	// Claim is an ORequire's formula over its operands (prop.go), where it is not one truth value: the evaluator's claims. In memory only,
+	// and gone once decided.
+	Claim *Claim
 	// Store is the storage of a table a build, a tabulate or an array makes,
 	// on a target that realizes the allocator by a term (ADR 0092,
 	// ir/storage.go): the value `alloc` answered, one or none. Printed

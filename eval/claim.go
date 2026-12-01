@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"oroboros/core"
+	"oroboros/emit"
 	"oroboros/ir"
 )
 
@@ -17,13 +18,16 @@ func (e *ev) header(f clo, as []Val) []Val {
 	for i, p := range sig.Params {
 		out[i] = e.in(as[i], p.Type, f.def, p.Name)
 	}
+	if sig.Written != nil && e.logic == nil {
+		e.holds(e.over(f.def+"#where", sig.Written, names(sig)), out, f.def, false)
+	}
 	return out
 }
 
 // answers is what a definition gives, in the set its header says.
 func (e *ev) answers(f clo, v Val) Val {
 	sig := e.p.Sigs[f.def]
-	if f.def == "" || sig == nil || e.cur.closed {
+	if f.def == "" || sig == nil || e.cur.closed || e.logic != nil {
 		return v
 	}
 	if len(sig.Results) > 1 {
@@ -67,6 +71,15 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 		lo, hi, ok := core.IntRangeBig(ty)
 		if !ok || lo == nil && hi == nil && ty != core.ZRange || strings.HasPrefix(ty, "cell ") {
 			return v
+		}
+		if e.logic != nil {
+			return v
+		}
+		if def != "" {
+			p, args, _ := e.formula(func() Val { return prop{e.inSet(w, ty)} })
+			if p != nil {
+				e.require(p, args, def, e.what(p, args)+" at "+core.ShowName(param))
+			}
 		}
 		return e.one(ir.Stmt{Op: ir.OThe, Type: ty, Args: []ir.V{e.atom(w)}})
 	case lit, num:
@@ -112,4 +125,155 @@ func (e *ev) zero(ty string) Val {
 	}
 	e.refuse("zero(T) is a record set's zero (data.md §4.6), and %s has none", core.ShowSet(ty))
 	return nil
+}
+
+func names(sig *core.Sig) []string {
+	out := make([]string, len(sig.Params))
+	for i, p := range sig.Params {
+		out[i] = p.Name
+	}
+	return out
+}
+
+// over is a condition over names as a function of them, read once.
+func (e *ev) over(key string, t *core.Term, names []string) clo {
+	if c, ok := e.conds[key]; ok {
+		return c
+	}
+	c := clo{lam: e.rd.exp(core.Fn(names, t)).(Lam)}
+	e.conds[key] = c
+	return c
+}
+
+// what is a formula as a message has it.
+func (e *ev) what(p *ir.Prop, args []ir.V) string {
+	return p.Show(func(i int) string { return core.ShowTerm(e.shown(args[i])) })
+}
+
+// holds owes or assumes a condition at arguments.
+func (e *ev) holds(c clo, as []Val, of string, assumed bool) {
+	p, args, why := e.formula(func() Val { return e.apply(clo{lam: c.lam, env: c.env}, as) })
+	switch {
+	case p == nil && assumed:
+	case p == nil:
+		e.refuse("%s's condition is not decided: %s", core.ShowName(of), why)
+	case assumed:
+		e.assumeThat(p, args, of)
+	default:
+		if p.K == ir.PFalse {
+			e.refuse("%s requires what does not hold here", core.ShowName(of))
+		}
+		e.require(p, args, of, e.what(p, args))
+	}
+}
+
+// where is a claim the program writes: an assertion, a case's coverage, a loop's invariant.
+func (e *ev) where(t Where, en *env) {
+	if l, ok := t.Cond.(Lam); ok && (t.Def == core.LoopInvariantDef || t.Def == core.LoopInvariantProven) {
+		e.inv = &clo{lam: l, env: en}
+		return
+	}
+	if e.logic != nil {
+		return
+	}
+	p, args, why := e.formula(func() Val { return e.eval(t.Cond, en) })
+	if p == nil {
+		e.refuse("%s is not decided: %s", t.Def, why)
+	}
+	e.require(p, args, t.Def, e.what(p, args))
+}
+
+// invariant owes a loop's invariant at a state, or assumes it of the head's.
+func (e *ev) invariant(inv *clo, vs []Val, owed bool) {
+	if inv == nil || e.cur.closed {
+		return
+	}
+	if len(inv.lam.Params) != len(vs) {
+		e.refuse("an invariant of %d variable(s) for a loop of %d", len(inv.lam.Params), len(vs))
+	}
+	e.holds(*inv, vs, core.LoopInvariantDef, !owed)
+}
+
+// claimed is a binder's claim whose set is a term, `x ∈ lo..hi = e`.
+func (e *ev) claimed(t Claim, en *env) Val {
+	v := e.eval(t.X, en)
+	if e.logic != nil {
+		return v
+	}
+	p, args, why := e.formula(func() Val { return prop{e.member(v, e.eval(t.Set, en))} })
+	if p == nil {
+		e.refuse("the claim on %s is not decided: %s", core.ShowName(t.Name), why)
+	}
+	e.require(p, args, core.ClaimDef, e.what(p, args))
+	return v
+}
+
+// within_ owes an index its table's domain.
+func (e *ev) within_(t, i Val) {
+	switch t.(type) {
+	case mapv, mapLit, shifted:
+		return
+	}
+	e.inDomain(t, i, "an index")
+}
+
+func (e *ev) inDomain(t, i Val, what string) {
+	if e.logic != nil || e.cur.closed {
+		return
+	}
+	if l, ok := i.(lit); ok && l.t.Kind != core.KInt {
+		return
+	}
+	p, args, _ := e.formula(func() Val {
+		n := e.length(t)
+		return prop{ir.All(
+			e.propOf(e.logicPrim("<=", []Val{integer(0), i})),
+			e.propOf(e.logicPrim("<", []Val{i, n})))}
+	})
+	if p == nil {
+		e.refuse("%s is not decided", what)
+	}
+	e.require(p, args, what, e.what(p, args))
+}
+
+// owes claims what a primitive's declaration states of its arguments.
+func (e *ev) owes(name string, p emit.Prim, as []Val) {
+	for i, a := range as {
+		ty := ""
+		if i < len(p.Bounds) && p.Bounds[i] != "" {
+			ty = p.Bounds[i]
+		} else if i < len(p.Args) {
+			ty = p.Args[i]
+		}
+		if lo, hi, ok := core.IntRangeBig(ty); !ok || lo == nil && hi == nil {
+			continue
+		}
+		switch a.(type) {
+		case dyn, lit, num:
+		default:
+			continue
+		}
+		f, args, _ := e.formula(func() Val { return prop{e.inSet(a, ty)} })
+		if f != nil {
+			e.require(f, args, name, e.what(f, args))
+		}
+	}
+	if p.Where != nil && len(p.Names) == len(as) {
+		e.holds(e.over(name+"#where", p.Where, p.Names), as, name, false)
+	}
+}
+
+// ensures assumes what a primitive's declaration states of what it answers.
+func (e *ev) ensures(name string, p emit.Prim, as []Val, v Val) {
+	if p.Ensures == nil || len(p.Names) != len(as) {
+		return
+	}
+	ns := append(append([]string(nil), p.Names...), core.ResultName)
+	vs := append(append([]Val(nil), as...), v)
+	if t, ok := v.(tup); ok {
+		for j, x := range t.vs {
+			ns, vs = append(ns, core.ResultComponent(j)), append(vs, x)
+		}
+	}
+	e.holds(e.over(name+"#ensures", p.Ensures, ns), vs, name, true)
 }

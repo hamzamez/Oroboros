@@ -1214,6 +1214,9 @@ func (a *intervals) stmt(s *Stmt) {
 			one(meetF(args[0], a.declared(s.Type)))
 		}
 	case ORequire:
+		if s.Claim != nil {
+			break
+		}
 	case OAssume:
 		a.assume(s.Args[0])
 	case ORestrict:

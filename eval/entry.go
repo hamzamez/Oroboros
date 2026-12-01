@@ -84,7 +84,7 @@ func (p *Program) Entry(name, irName string) (f *ir.Func, sig *core.Sig, err err
 	}
 	sig = emit.EntrySig(p.Target, flat(p.Target, p.Sigs[name]))
 	e := &ev{tg: p.Target, p: p.Resolved, rd: p.rd, b: ir.NewBuilder(p.Target, sig), store: map[int]Val{}, ren: map[ir.V]ir.V{},
-		said: map[ir.V]says{}, lenOf: map[ir.V]ir.V{}, shape: map[int]Val{}, names: map[ir.V]*core.Term{}}
+		said: map[ir.V]says{}, lenOf: map[ir.V]ir.V{}, shape: map[int]Val{}, names: map[ir.V]*core.Term{}, conds: map[string]clo{}}
 	defer func() {
 		switch x := recover().(type) {
 		case nil:

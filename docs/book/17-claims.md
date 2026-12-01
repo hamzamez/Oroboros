@@ -24,7 +24,7 @@ solving inequalities that is two hundred years old, the theorem that says where 
 checker must stop, and a way to ask the compiler what it knows.
 
 The examples are in [code/claims/](code/claims/). `go run docs/book/check.go
-docs/book/17-claims.md` re-runs every block. Checked 2026-11-20.
+docs/book/17-claims.md` re-runs every block. Checked 2026-12-01.
 
 ---
 
@@ -208,7 +208,7 @@ note: claims-gap: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven termi
 ```
 
 because a claim that intervals do not establish is not refused yet: it goes to the second
-method, facts (16.4), which reads `a <= c` and `c <= b` together and finds `a <= b`.
+method, facts (§17.4), which reads `a <= c` and `c <= b` together and finds `a <= b`.
 
 Intervals themselves do keep two kinds of relation, the ones a program writes as a single
 comparison of two names. A `where` is one, everywhere in the function:
@@ -308,7 +308,7 @@ func ClaimsGap(v0 int, v1 int) int {
 
 `d ∈ 0..100 = b - a` is a binding with a claim: *`d` is `b - a`, and I say it is in 0..100.*
 A claim on a binding is decided by the second method, which can use `a <= b`. It is proven,
-`d` is then known to be in 0..100, and the result claim follows. (Section 16.6 is about this
+`d` is then known to be in 0..100, and the result claim follows. (§17.6 is about this
 construct.)
 
 Take the `where` away to see what the compiler was working with:
@@ -725,16 +725,27 @@ every proof of a loop goes, by hand or by machine. Most loops in this book neede
 invariant because theirs was one of the simple shapes. When a loop of yours is refused, ask
 what is true every time round, and whether the `known:` line has it.
 
+The skill pays even when the program already works. Timsort is the sorting method of Python,
+of Java and of Android, written by Tim Peters in 2002 and run uncountably often since. In 2015
+five researchers set out to prove Java's version correct with a proof tool, expecting a formality.
+They could not find an invariant that the code kept. The method holds a short stack of sorted
+runs waiting to be merged and relies on their lengths growing in a certain way, and the code
+that restored that property after a merge looked at the top three runs where four could be
+out of order. So the stated invariant was false, and from the way it was false they built an
+input, a table of sixty-seven million elements arranged just so, that made the standard sort of
+a billion devices stop with an index out of range. Thirteen years of testing had not found it.
+Asking *what is true every time round* found it in weeks, and the repair was one more comparison.
+
 An invariant here is linear arithmetic over the loop's variables, like every fact in this
 chapter. The factorial's real invariant, "`p` is the factorial of `i - 1`", is not that, so
 chapter 13's guard stays a guard. An invariant may also speak of what a buffer the loop fills
-*holds*, which needs a `∀` over its positions, so it waits for 17.7.
+*holds*, which needs a `∀` over its positions, so it waits for §17.7.
 
 ---
 
 ## 17.6 A claim on a binding
 
-`x ∈ S = e` binds `x` to `e` and claims `e` is in `S`. Section 16.4 used one to get a
+`x ∈ S = e` binds `x` to `e` and claims `e` is in `S`. §17.4 used one to get a
 relational fact to a result. It has a second use that is worth more: it is how you *ask the
 compiler what it knows*.
 
@@ -876,7 +887,7 @@ func ClaimsClamp(v0 *big.Int, v1 *big.Int, v2 *big.Int) *big.Int {
 (`Int` is every integer, so a host hands `clamp` three `*big.Int`s, chapter 7's rule; the claim
 is the same at any size.) The claim is about the three branches at once, and the compiler takes it apart the same way. In
 the first, `x < lo` and the result is `lo`. In the second, `x > hi` and it is `hi`. In the third,
-the two failed tests leave `lo <= x <= hi`. Each case is a question of the kind 16.4 answers.
+the two failed tests leave `lo <= x <= hi`. Each case is a question of the kind §17.4 answers.
 
 A function with several results names each, and a claim may relate them. Half of a number, rounded down, and
 the rest of it:
@@ -987,10 +998,10 @@ decided, true or false (Presburger, 1929). Two steps make it practical:
   about which nothing is known. The quantifier becomes a name.
 - **"There is" in what is to be proven is the hard case.** The compiler removes it by Cooper's
   method (1972), which turns `∃ k ∈ Int : y == 4 * k` into "4 divides y". What is left has no
-  quantifier, and is decided by the method of 16.4 with integers instead of fractions (the Omega
+  quantifier, and is decided by the method of §17.4 with integers instead of fractions (the Omega
   test, 1991).
 
-`y % 4`, a remainder, is read exactly here, as `y = 4 · q + m` with `0 <= m <= 3`, which 16.8's
+`y % 4`, a remainder, is read exactly here, as `y = 4 · q + m` with `0 <= m <= 3`, which §17.8's
 table says the facts cannot do. A formula is the place to say it.
 
 ### `assert`
@@ -1118,7 +1129,7 @@ claim reads, here 0 and k: i = 0 and j = k give `0 <= k ⇒ a[0] <= a[k]`, which
 those positions always suffice, when every read inside the `∀` is at its own variable, is a
 theorem (Bradley, Manna and Sipma, 2006), and so the method is complete there.
 
-A loop's invariant (16.5) may be such a statement too. A table's greatest element is kept in `m`
+A loop's invariant (§17.5) may be such a statement too. A table's greatest element is kept in `m`
 while `i` walks the table, and the invariant says `m` is at least everything walked so far. Here
 the step keeps the smaller one, a mistake:
 
@@ -1616,7 +1627,7 @@ ranks. So where a definition only compares c's answers with 0, as here, the comp
 comparisons is decided at once, where reading the second law at every three of its seventeen
 values would be 4,913 instances. It reads c that way only after proving, from c's laws and nothing
 else, that they make it a total preorder: the name `Preorder` is a convenience, and a set spelled
-differently with the same laws is read the same way, while `Antisym` is not. (ADR 0180.)
+differently with the same laws is read the same way, while `Antisym` is not.
 
 A comparison need not range over every integer. `order.Preorder(0..9)` holds the comparisons whose
 laws hold on 0..9, and says nothing of any other value. So the ranking is used only where the
@@ -1647,7 +1658,7 @@ gen: before3: before3: the body does not establish its `ensure`: ((((∀ u ∈ 0
   A declared result is a claim decided at its definition (ADR 0072), a formula by the logic's own procedures (ADR 0145): every quantifier taken by its polarity, the rest by the Omega test. Fix the body, or the claim, or narrow a parameter's set.
 ```
 
-With `b ∈ 0..9` it is proven, as `before3` was over `Int`. (ADR 0181.)
+With `b ∈ 0..9` it is proven, as `before3` was over `Int`.
 
 Here is the ranking at work on a whole algorithm: two tables, each sorted by c, merged into one
 sorted by c. The merge takes the smaller head each step, the left table's on a tie. Its invariant
@@ -1749,7 +1760,7 @@ func ClaimsSquare(v0 int) int {
 
 A square is never negative, and a child knows it, and both methods know it now. Intervals take
 `n * n` as one number times itself: the image of −1000..1000 under squaring is 0..1000000, where
-two *independent* factors from −1000..1000 would give −1000000..1000000 (ADR 0110). The image of
+two *independent* factors from −1000..1000 would give −1000000..1000000. The image of
 any interval lo..hi is m²..M², M the larger of |lo| and |hi| and m the smallest |n| in it, 0 when
 the interval holds 0. The facts know one thing about products: `n * n` is an unknown of its own,
 with the fact `0 <= n * n` attached, a theorem stated once for every square. So this `ensure` and
@@ -1814,7 +1825,7 @@ gen: claims-ratio: `/` requires a - b != 0, which does not follow
 
 The fact is right there in the list, `ne(a,b)`, and the goal is the same statement moved
 across the equals sign. "Not equal" means "less *or* greater", two cases, and the method
-works with single inequalities. Write `a < b` (16.4's `strict`) and it is one.
+works with single inequalities. Write `a < b` (§17.4's `strict`) and it is one.
 
 <!-- file docs/book/code/claims/no-steps.oro -->
 ```go
@@ -1841,7 +1852,7 @@ gen: ends: ends: the body does not establish its `ensure`: len(a) >= 1 && (∀ i
 the last. But that takes one step per position, `a[0] <= a[1] <= … <= a[n-1]`, as many steps as
 the table is long: an induction, and applying the `∀` at a few chosen positions never makes one.
 The read `a[i+1]` is not at the `∀`'s own variable, which is exactly where the theorem above stops.
-Say *sorted* the way 16.7 does, every pair, and it is one step.
+Say *sorted* the way §17.7 does, every pair, and it is one step.
 
 Some of these are gaps that will close: nothing deep stops a compiler learning that a
 square is not negative. But the wall as a whole is not an accident, and the next section is
@@ -1858,7 +1869,7 @@ accepted.
 
 This compiler aims to be sound and makes no attempt to be complete. That is a choice, and
 it is forced. In 1929 Mojżesz Presburger proved that statements of linear arithmetic over
-the whole numbers, the kind in 16.4, can *always* be decided: there is a procedure that
+the whole numbers, the kind in §17.4, can *always* be decided: there is a procedure that
 answers true or false for every one. Add multiplication of unknowns and the picture
 changes completely. In 1970 Yuri Matiyasevich finished the proof that no procedure can
 decide whether an equation in whole numbers with multiplication has a solution. And in 1953
@@ -1878,7 +1889,7 @@ sometimes answers "does not follow" about something true.
 
 That changes how to read a refusal. **"Does not follow" is not "this is wrong".** It is "I
 could not show this from what I have". Sometimes the program is wrong, and the compiler has
-just saved you (16.4's `no-strict`, every off-by-one in chapter 14). Sometimes the program
+just saved you (§17.4's `no-strict`, every off-by-one in chapter 14). Sometimes the program
 is right and the compiler is short of a fact or of a method. You have three responses, and
 you have used all three.
 
@@ -2030,6 +2041,16 @@ the call's obligation and `at`'s range are `v0[2]`. `twice`'s set is `v0 + v0`.
 gone. The program that runs is the program you would have written in C with no checks at
 all, and the difference is that someone checked.
 
+The industry has changed its mind about that price more than once, and each time after a bill.
+Intel paid 475 million dollars for the Pentium's division (chapter 9) and afterwards began proving
+its processors' arithmetic correct instead of only testing it. The software that flies the Paris
+Métro's driverless line 14, running since 1998, was developed with 27,000 proved lemmas and no
+unit tests. A complete operating system kernel, seL4, was proved in 2009 to do what its
+specification says, at a cost of about twenty person-years for under ten thousand lines of C.
+Those are heroic efforts with specialist tools. The bet of this language is a modest one: that a
+compiler can prove the small, common things, every index and every overflow, for everybody, with
+no tool to learn.
+
 That is the other half of chapter 7's bargain. A language that checks at run time (Go's
 index checks, Java's exceptions) pays a little on every operation, forever, and still finds
 the bug only when the bad input arrives, in production. A language that does not check (C)
@@ -2098,6 +2119,52 @@ test* (1991), a descendant of Fourier's.
   arithmetic, build with `-checked`.
 - **A type is a set.** A type error is the coarsest kind of refused membership.
 - **A proven claim is erased.** It costs nothing at run time.
+
+## Not built yet, and the decisions
+
+Not built, each waiting for its turn in the plan or for a program that needs it:
+
+- **`spec` and `lemma`**: a definition that exists only to be reasoned about, and a statement
+  proven once, by its steps, by induction where it needs it, and then used. Without them a
+  claim that needs induction, such as "the sum of this table is …", cannot be stated.
+- **`-checked` for a bounded `∀`**: running the statement as a loop where it could not be proven.
+- **A quantifier over several names at once**, and a claim about a cell's value across a loop.
+- **A sort's promise.** `sort.by` is used in this book and its result is sorted, but the
+  statement that it is, and is a rearrangement of its input, is not yet a claim the compiler has
+  proven of it; the merge inside it is (§17.7).
+- **Sets of text.** A claim such as "this string is a date" needs sets of strings described by
+  patterns, which are in the research and not in the language.
+- **A dead guard** is not refused (chapter 5).
+
+The decisions behind the chapter, each with what was rejected: types are sets and the logic is
+a second language that never runs
+([ADR 0049](../decisions/0049-types-are-sets-and-the-logic-never-prints.md), with
+[settypes-research.md](../settypes-research.md)); a header is a statement of membership
+([0062](../decisions/0062-a-header-is-a-membership-statement-and-the-logic-has-three-definitions.md));
+a parameter's set is owed at each call and a result's decided at its definition
+([0028](../decisions/0028-a-definitions-contract-is-checked-at-its-calls.md),
+[0072](../decisions/0072-a-declared-result-is-a-claim-decided-at-its-definition.md),
+[0197](../decisions/0197-a-headers-set-is-a-claim-whatever-it-is-of.md)); every obligation is in
+the program and decided by one procedure
+([0037](../decisions/0037-a-programs-obligations-are-in-its-residual.md)); a claim on a binding
+is checked whoever reads it ([0137](../decisions/0137-an-unread-binders-typing-claim-is-checked.md));
+a condition narrows what is known, case by case
+([0183](../decisions/0183-a-condition-is-refined-as-the-join-of-its-disjuncts.md)); where
+intervals forget a relation, Presburger arithmetic decides
+([0148](../decisions/0148-where-the-box-forgets-a-relation-presburger-arithmetic-decides.md));
+the logic's formulas, `assert`, and what is proven by which procedure
+([0145](../decisions/0145-the-logic-quantified-formulas-over-sets-proven-by-own-procedures.md),
+with [logic-research.md](../logic-research.md)); a table's set is a statement about each element
+([0170](../decisions/0170-a-tables-set-is-a-formula-at-a-call-and-in-a-body.md)); a function as
+a parameter, its set an arrow, and a pure one something the logic can reason about
+([0178](../decisions/0178-a-function-parameters-set-is-an-arrow-and-a-pure-one-is-a-symbol-of-the-logic.md));
+a named set of functions, an order read through its rank, and what a sort owes
+([0180](../decisions/0180-a-preorder-is-read-through-its-rank-licensed-by-a-proof.md),
+[0181](../decisions/0181-a-sort-owes-its-comparators-law-over-its-elements.md),
+[0177](../decisions/0177-the-sorts-ensure-is-a-theorem-in-the-theory-of-a-preorder.md)); a square
+is one number twice ([0110](../decisions/0110-a-square-is-the-products-quadratic-form-by-polarization.md)).
+
+---
 
 Next: [chapter 18](18-targets.md), Targets. Where `io.print_line` comes from, and how to describe a host's
 function so that the compiler can check what you say about it.

@@ -39,11 +39,16 @@ type prover struct {
 	Open         []string // the claims not proven
 	Stats        ProveStats
 	gen, joinsOf int
+	final        bool // the last attempt
 	quick        bool // the quick decision alone
 	joins        map[string]*join_
 	by           map[*cand]bool // the candidates the decision in hand assumes
 	tabs         map[V][]*cand
 	skolems      []string
+	divs         []division
+	ctx          *presburger.Context
+	same_        map[V]string
+	texts        map[string]int
 	claimAt      map[*Stmt]step
 	inv          map[*Stmt][]*cand
 	Trace        func(string)
@@ -106,7 +111,7 @@ type read struct {
 func newProver(tg *emit.Target, f *Func) *prover {
 	x := &prover{tg: tg, f: f, def: map[V]*Stmt{}, pos: map[V]int{}, home: map[V]*Region{}, pi: map[V]Pi{}, up: map[*Region]rgn{},
 		param: map[V]*Stmt{}, nth: map[V]int{}, lenTo: map[V]V{}, facts: map[*Region][]fct{}, vars: map[string]*pvar{},
-		reads: map[string]*read{}, inv: map[*Stmt][]*cand{}, claimAt: map[*Stmt]step{}}
+		reads: map[string]*read{}, inv: map[*Stmt][]*cand{}, claimAt: map[*Stmt]step{}, same_: map[V]string{}, texts: map[string]int{}, ctx: presburger.NewContext()}
 	for _, p := range f.Params {
 		x.home[p] = f.Body
 	}
@@ -389,6 +394,13 @@ func (x *prover) lin(v V) presburger.Lin {
 			}
 		}
 	}
+	if n := x.congruent(v); n != "" {
+		l := x.variable(n, nil, nil)
+		if x.vars[n].s == nil {
+			x.vars[n].v, x.vars[n].s = v, s
+		}
+		return l
+	}
 	n := fmt.Sprintf("v%d", v)
 	l := x.variable(n, x.home[v], func(l presburger.Lin) []*presburger.Formula { return boundsOf(x.fact(v).v, l) })
 	x.vars[n].v = v
@@ -437,6 +449,9 @@ func (x *prover) valueName(v V) string {
 		case s.Op == OCall && len(s.Res) == 1 && x.tg.Prims[s.Name].Pure:
 			return s.Name + "(" + x.names(s.Args) + ")"
 		}
+	}
+	if n := x.congruent(v); n != "" {
+		return n
 	}
 	return fmt.Sprintf("v%d", v)
 }
@@ -548,6 +563,9 @@ func (x *prover) divide(o Op, a presburger.Lin, k int64) presburger.Lin {
 	}
 	key := fmt.Sprintf("%s%d(%s)", kind, k, a)
 	q, r := presburger.Var("q"+key), presburger.Var("r"+key)
+	if x.vars["q"+key] == nil {
+		x.divs = append(x.divs, division{kind: kind, k: k, a: a, q: "q" + key, r: "r" + key})
+	}
 	eq := presburger.EqF(a.Add(q.Scale(k), -1).Add(r, -1))
 	up := presburger.And(presburger.Ge(r), presburger.Ge(presburger.Const(k-1).Add(r, -1)))
 	side := up
@@ -680,6 +698,9 @@ func (x *prover) truth(v V, depth int) *presburger.Formula {
 			return presburger.Prop(fmt.Sprintf("e%d[%s]", x.rep(s.Args[0]), x.lin(s.Args[1])))
 		}
 	}
+	if n := x.congruent(v); n != "" {
+		return presburger.Prop(n)
+	}
 	return presburger.Prop(fmt.Sprintf("b%d", v))
 }
 
@@ -741,10 +762,13 @@ func (x *prover) say(r *Region) {
 	}
 	for i := range r.Stmts {
 		s := &r.Stmts[i]
-		if len(s.Res) == 1 && isInt(x.f.Types[s.Res[0]]) {
+		for _, v := range s.Res {
+			if !isInt(x.f.Types[v]) {
+				continue
+			}
 			switch s.Op {
-			case OMul, ODiv, ORem, OMod, OAnd, OShl, OShr, OIndex, OCall:
-				for _, f := range boundsOf(x.fact(s.Res[0]).v, x.lin(s.Res[0])) {
+			case OMul, ODiv, ORem, OMod, OAnd, OShl, OShr, OIndex, OCall, OIf, OLoop:
+				for _, f := range boundsOf(x.fact(v).v, x.lin(v)) {
 					add(i, false, f)
 				}
 			}
@@ -1044,6 +1068,9 @@ func (x *prover) joined(s *Stmt, depth int) *presburger.Formula {
 
 // atomOf is a join's own result, as a variable.
 func (x *prover) atomOf(v V) presburger.Lin {
+	if n := x.congruent(v); n != "" {
+		return x.lin(v)
+	}
 	n := fmt.Sprintf("v%d", v)
 	l := x.variable(n, x.home[v], func(l presburger.Lin) []*presburger.Formula { return boundsOf(x.fact(v).v, l) })
 	x.vars[n].v, x.vars[n].s = v, x.def[v]
@@ -1438,7 +1465,7 @@ func (x *prover) decide(way []step, neg *presburger.Formula, upto int) int {
 				x.Trace("   " + h.String())
 			}
 		}
-		if presburger.Quick(q.hyps) == presburger.Unsat {
+		if x.ctx.Quick(q.hyps) == presburger.Unsat {
 			return k/2 + 1
 		}
 		if upto < 4 || x.quick {
@@ -1449,6 +1476,9 @@ func (x *prover) decide(way []step, neg *presburger.Formula, upto int) int {
 					ProveWhy("M  " + h.String())
 				}
 			}
+			continue
+		}
+		if k < 2 && len(q.hyps) > 40 || k >= 2 && (!x.final || len(q.hyps) > 120) {
 			continue
 		}
 		switch presburger.SatisfiesAll(last(q.hyps)) {
@@ -1498,6 +1528,7 @@ func Prove(tg *emit.Target, f *Func) (*ProveStats, []*Stmt) {
 		var still []*Stmt
 		for _, s := range open {
 			at := x.claimAt[s]
+			x.final = true
 			if x.prove(at.r, at.at, s.Claim.P, s.Args) > 0 {
 				x.Stats.Invariant++
 				x.Stats.Open--

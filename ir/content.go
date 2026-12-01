@@ -49,6 +49,23 @@ func (q *query) contents() bool {
 			q.add(presburger.Or(presburger.Not(presburger.EqF(a.i.Add(b.i, -1))), same))
 		}
 	}
+	var ds []division
+	for _, d := range x.divs {
+		if q.seen[d.q] || q.seen[d.r] {
+			ds = append(ds, d)
+		}
+	}
+	for i, a := range ds {
+		for _, b := range ds[:i] {
+			k := a.q + "=" + b.q
+			if a.kind != b.kind || a.k != b.k || q.read[k] || i > 12 {
+				continue
+			}
+			q.read[k] = true
+			q.add(presburger.Or(presburger.Not(presburger.EqF(a.a.Add(b.a, -1))), presburger.And(
+				presburger.EqF(presburger.Var(a.q).Add(presburger.Var(b.q), -1)), presburger.EqF(presburger.Var(a.r).Add(presburger.Var(b.r), -1)))))
+		}
+	}
 	for _, s := range x.sch {
 		if !q.seen["?"+s.proxy] {
 			continue
@@ -328,4 +345,12 @@ func (x *prover) instance(l presburger.Lin, b *Region, i presburger.Lin) (presbu
 		}
 	}
 	return out, true
+}
+
+// division is a quotient by a constant and its remainder, a function of what it divides.
+type division struct {
+	kind string
+	k    int64
+	a    presburger.Lin
+	q, r string
 }

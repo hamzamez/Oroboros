@@ -4,6 +4,7 @@ import (
 	"math/big"
 	"math/bits"
 	"sort"
+	"strconv"
 )
 
 // THE QUICK DECISION: the simplex method with bounds that are asserted and retracted (Dutertre and de Moura 2006), under DPLL's search,
@@ -105,6 +106,7 @@ type cell struct {
 type bnd struct {
 	has bool
 	v   int64
+	dep uint64 // the decisions it is under
 }
 
 type simplex struct {
@@ -115,6 +117,7 @@ type simplex struct {
 	rows   [][]cell
 	trail  []undo
 	props  []int8
+	pdep   []uint64
 	ints   int
 	steps  int
 }
@@ -224,8 +227,8 @@ func (s *simplex) move(c int, v rat) {
 func (s *simplex) below(v int) bool { return s.lo[v].has && s.val[v].less(rat{s.lo[v].v, 1}) }
 func (s *simplex) above(v int) bool { return s.hi[v].has && (rat{s.hi[v].v, 1}).less(s.val[v]) }
 
-// check is whether the bounds have a rational model, by Bland's rule.
-func (s *simplex) check() bool {
+// check is whether the bounds have a rational model, by Bland's rule, and the decisions of the bounds that say not.
+func (s *simplex) check() (bool, uint64) {
 	for {
 		s.steps++
 		if s.steps > 20000 {
@@ -238,7 +241,7 @@ func (s *simplex) check() bool {
 			}
 		}
 		if b < 0 {
-			return true
+			return true, 0
 		}
 		r := s.rowOf[b]
 		up := s.below(b)
@@ -257,7 +260,18 @@ func (s *simplex) check() bool {
 			}
 		}
 		if c < 0 {
-			return false
+			why := s.hi[b].dep
+			if up {
+				why = s.lo[b].dep
+			}
+			for _, e := range s.rows[r] {
+				if (e.a.n > 0) == up {
+					why |= s.hi[e.c].dep
+				} else {
+					why |= s.lo[e.c].dep
+				}
+			}
+			return false, why
 		}
 		d := target.sub(s.val[b]).mul(k.inv())
 		s.move(c, s.val[c].add(d))
@@ -266,33 +280,33 @@ func (s *simplex) check() bool {
 }
 
 // assert bounds a variable from one side, and reports a contradiction.
-func (s *simplex) assert(v int, hi bool, k int64) bool {
+func (s *simplex) assert(v int, hi bool, k int64, dep uint64) (bool, uint64) {
 	if hi {
 		if s.hi[v].has && s.hi[v].v <= k {
-			return true
+			return true, 0
 		}
 		if s.lo[v].has && s.lo[v].v > k {
-			return false
+			return false, dep | s.lo[v].dep
 		}
 		s.trail = append(s.trail, undo{v: v, hi: true, was: s.hi[v]})
-		s.hi[v] = bnd{true, k}
+		s.hi[v] = bnd{true, k, dep}
 		if s.rowOf[v] < 0 && s.above(v) {
 			s.move(v, rat{k, 1})
 		}
-		return true
+		return true, 0
 	}
 	if s.lo[v].has && s.lo[v].v >= k {
-		return true
+		return true, 0
 	}
 	if s.hi[v].has && s.hi[v].v < k {
-		return false
+		return false, dep | s.hi[v].dep
 	}
 	s.trail = append(s.trail, undo{v: v, was: s.lo[v]})
-	s.lo[v] = bnd{true, k}
+	s.lo[v] = bnd{true, k, dep}
 	if s.rowOf[v] < 0 && s.below(v) {
 		s.move(v, rat{k, 1})
 	}
-	return true
+	return true, 0
 }
 
 func (s *simplex) back(to int) {
@@ -335,30 +349,84 @@ var (
 	qFalse = &qf{k: qOr}
 )
 
-type quick struct {
-	simplex
+// Context is the linear forms and the propositions of formulas that are decided many times over: each formula is read once.
+type Context struct {
 	vars  map[string]int
 	forms map[string]int
 	ps    map[string]int
-	over  map[string]bool // a quantifier's variables, which no bound is of
+	of    [][]cell // a form's variables; none for a variable
+	memo  map[*Formula][2]*qf
+	ints  int
+	local []int32 // where a form is in the decision in hand
+	used  []int
 }
 
-func (q *quick) variable(x string) int {
+// NewContext is one with nothing read.
+func NewContext() *Context {
+	return &Context{vars: map[string]int{}, forms: map[string]int{}, ps: map[string]int{}, memo: map[*Formula][2]*qf{}}
+}
+
+type quick struct {
+	simplex
+	*Context
+	limit int64 // a bound past it is not read
+	cut   bool
+}
+
+func (q *Context) variable(x string) int {
 	v, ok := q.vars[x]
 	if !ok {
-		v = q.newVar()
+		v = len(q.of)
+		q.of = append(q.of, nil)
 		q.vars[x] = v
 	}
 	return v
 }
 
-// form is a linear term as a variable and the gcd of its coefficients: t = g·v + k; sign says v is of −t.
-func (q *quick) form(t Lin) (v int, g int64, neg bool, ok bool) {
+// at is a form's variable in this decision, its row made at its first use.
+func (q *quick) at_(g int) int {
+	for len(q.local) <= g {
+		q.local = append(q.local, 0)
+	}
+	if l := q.local[g]; l > 0 {
+		return int(l - 1)
+	}
+	cs := q.of[g]
+	var l int
+	if cs == nil {
+		l = q.newVar()
+	} else {
+		row := make([]cell, len(cs))
+		for i, c := range cs {
+			row[i] = cell{q.at_(c.c), c.a}
+		}
+		l = q.row(row)
+	}
+	q.local[g] = int32(l + 1)
+	q.used = append(q.used, g)
+	return l
+}
+
+// place gives every form of a formula its variable, before the search moves any.
+func (q *quick) place(f *qf) {
+	switch f.k {
+	case qBound:
+		q.at_(f.v)
+	case qAnd, qOr:
+		for _, x := range f.xs {
+			q.place(x)
+		}
+	}
+}
+
+// form is a linear term as a form and the gcd of its coefficients: t = g·v + k; sign says v is of −t.
+func (q *Context) form(t Lin) (v int, g int64, neg bool, ok bool) {
 	type kv struct {
 		x string
 		c int64
 	}
-	var cs []kv
+	var buf [8]kv
+	cs := buf[:0]
 	for x, c := range t.Coef {
 		if c != 0 {
 			if c > 1<<40 || c < -(1<<40) {
@@ -385,22 +453,23 @@ func (q *quick) form(t Lin) (v int, g int64, neg bool, ok bool) {
 	row := make([]cell, 0, len(cs))
 	for _, e := range cs {
 		v := q.variable(e.x)
-		key = append(key, e.x...)
+		key = strconv.AppendInt(key, int64(v), 10)
 		key = append(key, ':')
-		key = big.NewInt(e.c/g).Append(key, 10)
+		key = strconv.AppendInt(key, e.c/g, 10)
 		key = append(key, ' ')
 		row = append(row, cell{v, rat{e.c / g, 1}})
 	}
 	if w, ok := q.forms[string(key)]; ok {
 		return w, g, neg, true
 	}
-	w := q.row(row)
+	w := len(q.of)
+	q.of = append(q.of, row)
 	q.forms[string(key)] = w
 	return w, g, neg, true
 }
 
 // ge is t ≥ 0 as a bound: g·v + k ≥ 0 is v ≥ ⌈−k/g⌉, and of −t, v ≤ ⌊k/g⌋.
-func (q *quick) ge(t Lin) *qf {
+func (q *Context) ge(t Lin) *qf {
 	k := kOf(t.K)
 	v, g, neg, ok := q.form(t)
 	if !ok {
@@ -418,7 +487,7 @@ func (q *quick) ge(t Lin) *qf {
 	} else {
 		b.Neg(new(big.Int).Div(k, big.NewInt(g)))
 	}
-	if !b.IsInt64() || b.Int64() > 1<<44 || b.Int64() < -(1<<44) {
+	if !b.IsInt64() || b.Int64() > 1<<62 || b.Int64() < -(1<<62) {
 		return &qf{k: qSkip}
 	}
 	return &qf{k: qBound, v: v, hi: neg, b: b.Int64()}
@@ -431,7 +500,22 @@ func plusK(t Lin, k int64) Lin {
 }
 
 // conv is a formula, or its negation, as the search reads it. Every free variable is ∃.
-func (q *quick) conv(f *Formula, neg bool) *qf {
+func (q *Context) conv(f *Formula, neg bool) *qf {
+	k := 0
+	if neg {
+		k = 1
+	}
+	if m := q.memo[f]; m[k] != nil {
+		return m[k]
+	}
+	out := q.read(f, neg)
+	m := q.memo[f]
+	m[k] = out
+	q.memo[f] = m
+	return out
+}
+
+func (q *Context) read(f *Formula, neg bool) *qf {
 	switch f.Kind {
 	case FGe:
 		if neg {
@@ -468,9 +552,8 @@ func (q *quick) conv(f *Formula, neg bool) *qf {
 	case FProp, FNProp:
 		p, ok := q.ps[f.Name]
 		if !ok {
-			p = len(q.props)
+			p = len(q.ps)
 			q.ps[f.Name] = p
-			q.props = append(q.props, 0)
 		}
 		return &qf{k: qProp, v: p, neg: (f.Kind == FNProp) != neg}
 	case FNot:
@@ -509,7 +592,7 @@ func (q *quick) conv(f *Formula, neg bool) *qf {
 }
 
 // even is an equation no integer solves, where its coefficients' gcd does not divide its constant.
-func (q *quick) even(t Lin) (*qf, bool) {
+func (q *Context) even(t Lin) (*qf, bool) {
 	var g int64
 	for _, c := range t.Coef {
 		g = gcd64(g, c)
@@ -538,74 +621,97 @@ func (f *Formula) rename(x, y string) *Formula {
 	return &c
 }
 
-// truth is what the bounds say of a formula: 1 it holds, −1 it does not, 0 neither.
-func (q *quick) truth(f *qf) int8 {
+// truth is what the bounds say of a formula: 1 it holds, −1 it does not, 0 neither; and where it does not, the decisions that say so.
+func (q *quick) truth(f *qf) (int8, uint64) {
 	switch f.k {
 	case qBound:
+		if f.b > q.limit || f.b < -q.limit {
+			q.cut = true
+			return 1, 0
+		}
+		v := q.at_(f.v)
 		if f.hi {
-			if q.hi[f.v].has && q.hi[f.v].v <= f.b {
-				return 1
+			if q.hi[v].has && q.hi[v].v <= f.b {
+				return 1, 0
 			}
-			if q.lo[f.v].has && q.lo[f.v].v > f.b {
-				return -1
+			if q.lo[v].has && q.lo[v].v > f.b {
+				return -1, q.lo[v].dep
 			}
-			return 0
+			return 0, 0
 		}
-		if q.lo[f.v].has && q.lo[f.v].v >= f.b {
-			return 1
+		if q.lo[v].has && q.lo[v].v >= f.b {
+			return 1, 0
 		}
-		if q.hi[f.v].has && q.hi[f.v].v < f.b {
-			return -1
+		if q.hi[v].has && q.hi[v].v < f.b {
+			return -1, q.hi[v].dep
 		}
-		return 0
+		return 0, 0
 	case qProp:
 		p := q.props[f.v]
 		if f.neg {
-			return -p
+			p = -p
 		}
-		return p
+		if p < 0 {
+			return p, q.pdep[f.v]
+		}
+		return p, 0
 	case qAnd:
 		all := int8(1)
 		for _, x := range f.xs {
-			switch q.truth(x) {
+			switch v, why := q.truth(x); v {
 			case -1:
-				return -1
+				return -1, why
 			case 0:
 				all = 0
 			}
 		}
-		return all
+		return all, 0
 	case qOr:
 		none := int8(-1)
+		var dep uint64
 		for _, x := range f.xs {
-			switch q.truth(x) {
+			switch v, why := q.truth(x); v {
 			case 1:
-				return 1
+				return 1, 0
 			case 0:
 				none = 0
+			default:
+				dep |= why
 			}
 		}
-		return none
+		return none, dep
 	}
-	return 1
+	return 1, 0
 }
 
-// search is whether the pending formulas have no model with what is asserted.
-func (q *quick) unsat(pending []*qf, depth int) bool {
-	var ors []*qf
-	work := append([]*qf(nil), pending...)
+// due is a formula still to hold, and the decisions it holds under.
+type due struct {
+	f   *qf
+	dep uint64
+}
+
+// unsat is whether the pending formulas have no model with what is asserted, and the decisions that say so: a decision that is none of
+// them is not asked the other way (conflict-directed backjumping, Prosser 1993).
+func (q *quick) unsat(pending []due, depth int) (bool, uint64) {
+	var ors []due
+	work := append([]due(nil), pending...)
 	for {
 		changed := false
 		ors = ors[:0]
 		for i := 0; i < len(work); i++ {
-			f := work[i]
+			f, dep := work[i].f, work[i].dep
 			switch f.k {
 			case qSkip:
 			case qBound:
-				if !q.assert(f.v, f.hi, f.b) {
-					return true
+				if f.b > q.limit || f.b < -q.limit {
+					q.cut = true
+					continue
 				}
-				changed = true
+				n := len(q.trail)
+				if ok, why := q.assert(q.at_(f.v), f.hi, f.b, dep); !ok {
+					return true, why
+				}
+				changed = changed || len(q.trail) > n
 			case qProp:
 				want := int8(1)
 				if f.neg {
@@ -614,101 +720,139 @@ func (q *quick) unsat(pending []*qf, depth int) bool {
 				switch q.props[f.v] {
 				case 0:
 					q.trail = append(q.trail, undo{v: f.v, prop: true})
-					q.props[f.v] = want
+					q.props[f.v], q.pdep[f.v] = want, dep
 					changed = true
 				case want:
 				default:
-					return true
+					return true, dep | q.pdep[f.v]
 				}
 			case qAnd:
-				work = append(work, f.xs...)
+				for _, x := range f.xs {
+					work = append(work, due{x, dep})
+				}
 			case qOr:
 				var open []*qf
 				sat := false
 				for _, x := range f.xs {
-					switch q.truth(x) {
+					switch v, why := q.truth(x); v {
 					case 1:
 						sat = true
 					case 0:
 						open = append(open, x)
+					default:
+						dep |= why
 					}
 				}
 				switch {
 				case sat:
 				case len(open) == 0:
-					return true
+					return true, dep
 				case len(open) == 1:
-					work = append(work, open[0])
+					work = append(work, due{open[0], dep})
 				case len(open) == len(f.xs):
-					ors = append(ors, f)
+					ors = append(ors, due{f, dep})
 				default:
-					ors = append(ors, &qf{k: qOr, xs: open})
+					ors = append(ors, due{&qf{k: qOr, xs: open}, dep})
 				}
 			}
 		}
-		work = append([]*qf(nil), ors...)
+		work = append([]due(nil), ors...)
 		if !changed {
 			break
 		}
 	}
-	if !q.check() {
-		return true
+	if ok, why := q.check(); !ok {
+		return true, why
 	}
-	if len(ors) == 0 {
-		return q.integers(8)
-	}
-	if depth > 40 {
+	if depth >= 60 {
 		panic(errBudget)
 	}
+	if len(ors) == 0 {
+		return q.integers(8, depth)
+	}
 	best := 0
-	for i, f := range ors {
-		if len(f.xs) < len(ors[best].xs) {
+	for i, o := range ors {
+		if len(o.f.xs) < len(ors[best].f.xs) {
 			best = i
 		}
 	}
-	rest := append(append([]*qf(nil), ors[:best]...), ors[best+1:]...)
-	for _, x := range ors[best].xs {
+	rest := append(append([]due(nil), ors[:best]...), ors[best+1:]...)
+	me := uint64(1) << depth
+	all := ors[best].dep
+	for _, x := range ors[best].f.xs {
 		mark := len(q.trail)
-		ok := q.unsat(append(append([]*qf(nil), rest...), x), depth+1)
+		ok, why := q.unsat(append(append([]due(nil), rest...), due{x, me | ors[best].dep}), depth+1)
 		q.back(mark)
 		if !ok {
-			return false
+			return false, 0
 		}
+		if why&me == 0 {
+			return true, why
+		}
+		all |= why &^ me
 	}
-	return true
+	return true, all
 }
 
 // integers branches on a variable whose value is no integer, a few times.
-func (q *quick) integers(n int) bool {
-	if n == 0 {
-		return false
+func (q *quick) integers(n, depth int) (bool, uint64) {
+	if n == 0 || depth >= 60 {
+		return false, 0
 	}
 	for v := range q.val {
 		if q.val[v].d == 1 {
 			continue
 		}
 		f := q.val[v].floor()
-		mark := len(q.trail)
-		low := !q.assert(v, true, f) || !q.check() || q.integers(n-1)
-		q.back(mark)
-		if !low {
-			return false
+		me := uint64(1) << depth
+		side := func(hi bool, k int64) (bool, uint64) {
+			mark := len(q.trail)
+			defer q.back(mark)
+			if ok, why := q.assert(v, hi, k, me); !ok {
+				return true, why
+			}
+			if ok, why := q.check(); !ok {
+				return true, why
+			}
+			return q.integers(n-1, depth+1)
 		}
-		high := !q.assert(v, false, f+1) || !q.check() || q.integers(n-1)
-		q.back(mark)
-		return high
+		ok, why := side(true, f)
+		if !ok || why&me == 0 {
+			return ok, why
+		}
+		ok, more := side(false, f+1)
+		if !ok || more&me == 0 {
+			return ok, more
+		}
+		return true, (why | more) &^ me
 	}
-	return false
+	return false, 0
 }
 
 // Quick decides that a conjunction has no integer model, or does not know. What it does not read it takes as true.
-func Quick(fs []*Formula) (r Result) {
+func Quick(fs []*Formula) Result { return NewContext().Quick(fs) }
+
+// Quick decides it with what the context has read.
+func (c *Context) Quick(fs []*Formula) Result {
+	r, cut := c.quickly(fs, 1<<44)
+	if r != Unsat && cut {
+		r, _ = c.quickly(fs, 1<<62)
+	}
+	return r
+}
+
+func (c *Context) quickly(fs []*Formula, limit int64) (r Result, cut bool) {
+	q := &quick{Context: c, limit: limit}
 	defer func() {
+		for _, g := range c.used {
+			c.local[g] = 0
+		}
+		c.used = c.used[:0]
 		if e := recover(); e != nil {
 			if e != errOverflow && e != errBudget {
 				panic(e)
 			}
-			r = Unknown
+			r, cut = Unknown, q.cut
 			if e == errOverflow {
 				QuickOver++
 			} else {
@@ -717,15 +861,17 @@ func Quick(fs []*Formula) (r Result) {
 		}
 	}()
 	QuickN++
-	q := &quick{vars: map[string]int{}, forms: map[string]int{}, ps: map[string]int{}}
-	var all []*qf
+	var all []due
 	for _, f := range fs {
-		all = append(all, q.conv(f, false))
+		g := c.conv(f, false)
+		q.place(g)
+		all = append(all, due{g, 0})
 	}
-	if q.unsat(all, 0) {
-		return Unsat
+	q.props, q.pdep = make([]int8, len(c.ps)), make([]uint64, len(c.ps))
+	if ok, _ := q.unsat(all, 0); ok {
+		return Unsat, q.cut
 	}
-	return Unknown
+	return Unknown, q.cut
 }
 
 var QuickN, QuickOver, QuickOut int

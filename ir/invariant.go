@@ -17,6 +17,7 @@ type cand struct {
 	l        presburger.Lin
 	eq       bool
 	head     *presburger.Formula
+	first    *presburger.Lin // 0 at the first state alone
 	dead     bool
 	tab      V     // the table it is of, where it is of what one holds
 	mod, res int64 // at the indices ≡ res (mod mod) alone, where mod > 1
@@ -31,10 +32,22 @@ func (c *cand) at(sub map[string]presburger.Lin) *presburger.Formula {
 			l = l.Add(presburger.Var(v), k)
 		}
 	}
+	f := presburger.Ge(l)
 	if c.eq {
-		return presburger.EqF(l)
+		f = presburger.EqF(l)
 	}
-	return presburger.Ge(l)
+	if c.first != nil { // at the first state, or after it
+		z := presburger.ConstBig(presburger.KOf(*c.first))
+		for v, k := range c.first.Coef {
+			if w, ok := sub[v]; ok {
+				z = z.Add(w, k)
+			} else {
+				z = z.Add(presburger.Var(v), k)
+			}
+		}
+		f = presburger.Or(presburger.EqF(z), f)
+	}
+	return f
 }
 
 // state is a loop's variables as a state's values.
@@ -82,6 +95,7 @@ func (x *prover) candidates(s *Stmt, goals []presburger.Lin) []*cand {
 	var out []*cand
 	seen := map[string]bool{}
 	own := x.state(s, s.Args)
+	var first *presburger.Lin
 	add := func(l presburger.Lin, eq bool) {
 		if len(l.Coef) == 0 || len(l.Coef) > 5 || len(out) > 80 || !x.headed(s, l) {
 			return
@@ -92,12 +106,12 @@ func (x *prover) candidates(s *Stmt, goals []presburger.Lin) []*cand {
 				moves = true
 			}
 		}
-		k := fmt.Sprint(l, eq)
+		k := fmt.Sprint(l, eq, first != nil)
 		if !moves || seen[k] {
 			return
 		}
 		seen[k] = true
-		c := &cand{loop: s, l: l, eq: eq}
+		c := &cand{loop: s, l: l, eq: eq, first: first}
 		c.head = c.at(nil)
 		out = append(out, c)
 	}
@@ -199,6 +213,15 @@ func (x *prover) candidates(s *Stmt, goals []presburger.Lin) []*cand {
 	arms(body)
 	for _, g := range goals {
 		step(g)
+		for _, m := range ms { // what the first turn makes true
+			if up, ok := moving(m); ok && up {
+				z := m.p.Add(m.z, -1)
+				first = &z
+				add(g, false)
+				first = nil
+				break
+			}
+		}
 	}
 	return out
 }
@@ -499,4 +522,15 @@ func kernel(ms []move) [][]int64 {
 		}
 	}
 	return out
+}
+
+// moving is whether every turn moves a variable one way.
+func moving(m move) (up, ok bool) {
+	for i, d := range m.d {
+		if d.Sign() == 0 || i > 0 && (d.Sign() > 0) != up {
+			return false, false
+		}
+		up = d.Sign() > 0
+	}
+	return up, m.known && len(m.d) > 0
 }

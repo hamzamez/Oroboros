@@ -28,7 +28,7 @@ implementations, what happens when a declaration lies, and where the "word" of c
 and the `[]byte` of chapter 14 were actually decided.
 
 The examples are in [code/hosts/](code/hosts/). `go run docs/book/check.go
-docs/book/18-targets.md` re-runs every block. Checked 2026-11-16.
+docs/book/18-targets.md` re-runs every block. Checked 2026-12-01.
 
 ---
 
@@ -466,7 +466,7 @@ one place, and be readable by a person. Here it is a set of headers, in the lang
 notation, in files you can open.
 
 This is why the project's host declarations are written by hand, by someone who read the
-host's source or documentation, with the evidence in a comment beside each (17.2's million
+host's source or documentation, with the evidence in a comment beside each (§18.2's million
 inputs). A tool then compares each one with the host's actual signature and reports any
 that disagree. A declaration that claims less than the truth is safe and merely weak:
 `(Int)` where `(0..9)` would do loses you a proof and nothing else. A declaration that
@@ -618,6 +618,21 @@ export fn main() {
 
 ---
 
+### What a believed interface has cost
+
+On 23 September 1999 the Mars Climate Orbiter arrived at Mars after nine months of flight, fired
+its engine to enter orbit, passed behind the planet and was never heard from again. It had come
+in at 57 kilometres above the surface where 150 or so was intended, and at that height the
+atmosphere tore it apart. Throughout the flight a program on the ground, written by the
+spacecraft's builder, had reported how much each small thruster firing had pushed the craft. The
+written interface between that program and the navigators' said the figures were in newton
+seconds. The program wrote them in pound-force seconds, 4.45 times smaller. Both teams' software
+worked. The file format matched. The declaration between them was false, and nothing compared it
+with what was on the other side until the spacecraft did.
+
+That is this section's `small`, at a cost of 125 million dollars. It is why the declarations in
+this project are compared with the host by a tool, and why the tool's limits are stated.
+
 ## 18.6 A function the host calls
 
 Some host functions take a function. Go's `strings.Map` takes one from scalars to scalars and
@@ -689,8 +704,7 @@ gen: hosts-comma: fn(r) { #_ = { #nl6 = { s1 = decimal(r); #_ = `go/fmt`.Println
 
 The print is shown as chapter 6 shows a statement, a binding nobody reads, `#_`, and as the
 compiler holds it: `io.print_int` unfolded into its definition, whose effect is
-`io.print_line`'s (a term a message quotes is shown reduced, the half of the book's finding 110
-not fixed). And a count is
+`io.print_line`'s. And a count is
 refused too, since writing a cell is an effect:
 
 <!-- file docs/book/code/hosts/no-count.oro -->
@@ -714,6 +728,15 @@ This is not caution for its own sake. Go's `strings.FieldsFunc` once called its 
 for every scalar, and now calls it once, and its documentation never promised either. A count
 written in it would give one answer on one Go release and another on the next. A pure λ cannot
 tell: whatever order and however many calls, `Map` sees the same answers.
+
+Engineers at Google have a name for what happens otherwise, Hyrum's law: *with enough users of an
+interface, it does not matter what you promise; every behaviour that can be observed will be
+depended on by somebody.* Go's own authors met it early. The order in which a Go program walks a
+map was never specified, but in early versions it was the same from run to run, and programs
+came to rely on it. Changing the hash would break them. So since Go 1.0 the runtime starts each
+walk at a random place, on purpose, so that nobody can depend on an order that was never
+promised. Here the dependence is refused instead, at the one place it can enter: an effect
+inside a function the host calls.
 
 Reading is not doing. A λ may read a buffer of the program's (chapter 15) under any host, a table
 built by stores before the call:
@@ -985,7 +1008,7 @@ in, a `nil` becomes `'none` and anything else `'some` of it. Coming out, `'some(
 is the *zero* of Go's type, `error(nil)`. They are exact because the test that reads a missing value
 (`== nil`) holds of the zero that writes one, and a type of which that is not so is refused.
 
-`ordered` is a claim like `pure` (17.5): believed, not proven. The project keeps, beside each
+`ordered` is a claim like `pure` (§18.5): believed, not proven. The project keeps, beside each
 one, the sentence of the host's documentation that promises it, and a tool checks that the
 sentence is there: against `go doc` for Go, against the JDK's own source files for the JVM, and
 for JavaScript and Windows the sentence and the page it came from are kept, read once by a person.
@@ -1367,13 +1390,13 @@ every language has to have one, because the operating system is foreign to all o
 
 Two of those rows are close relatives.
 
-TypeScript's declaration files are this chapter's 17.5. A `.d.ts` file states the types of
+TypeScript's declaration files are this chapter's §18.5. A `.d.ts` file states the types of
 a JavaScript library that was written without any, the compiler believes it, and a wrong
 one makes the type checker confidently wrong. The TypeScript community's answer is the
 same as this project's: write them carefully, keep them in one known place, and test them
 against the real library.
 
-Kotlin Multiplatform's `expect` and `actual` are 17.4: declare a name once, provide it
+Kotlin Multiplatform's `expect` and `actual` are §18.4: declare a name once, provide it
 per platform. The difference here is that the provided thing may be one line of host text,
 with no wrapper function left at run time. `io.print_line("hello")` on Go *is*
 `fmt.Println("hello")`, and nothing stands between them.
@@ -1411,6 +1434,51 @@ program, which hosts a given program is native to.
 - **`kept`** says a host holds the function after the call. Its state is a `var` of `main`'s own block.
 - **A target may name its machine**: `windows-v3` is `windows` with `cpu "x86-64-v3"`, faster
   and runnable on fewer machines.
+
+## Not built yet, and the decisions
+
+Not built, each waiting for a program that needs it:
+
+- **A function the host gives back**, to be called later, as Go's `bufio.ScanWords` is handed to
+  a scanner. A named host function passed along as a value works; one the program applies does
+  not.
+- **A function called on another thread while the call waits**, as Go's `testing` and Java's
+  parallel streams do: it waits for concurrency.
+- **Android's own toolkit.** The Java target reaches the Java library; the classes an Android
+  app is made of (an activity, a view) need decisions that are written down and not taken
+  ([android-research.md](../android-research.md)).
+- **The browser's page.** The browser target is built and checked against the browser's own
+  interface descriptions; this book's examples print to the console, and a chapter on the page,
+  its elements and its events is owed.
+- **Linux, macOS and ARM** have no targets.
+- **A host's reflection**, and a host map handed over whole, are set aside.
+
+The decisions behind the chapter, each with what was rejected: a language that lives on its
+hosts ([ADR 0001](../decisions/0001-parasite-model.md)), by a graph of what is required and
+provided ([0002](../decisions/0002-capability-graph.md)); declarations as theories and a target
+as a chain of layers ([0021](../decisions/0021-declarations-are-theories.md),
+[spec/target-system.md](../spec/target-system.md)); host declarations written by hand and
+checked by a tool that claims nothing it cannot justify
+([0022](../decisions/0022-host-declarations-are-written-by-hand.md),
+[0023](../decisions/0023-a-generator-does-not-make-a-claim-it-cannot-justify.md)); a host
+module keeps the host's path ([0025](../decisions/0025-a-module-path-is-the-hosts.md)) and a
+library's part for one target lives in its own package
+([0184](../decisions/0184-a-fragment-is-its-packages.md),
+[0195](../decisions/0195-an-arguments-error-is-reported-at-its-call.md)); a function the host
+calls during the call, and its promises
+([0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md),
+[0171](../decisions/0171-a-buffer-written-in-an-ordered-hosts-lambda-is-lent-to-the-call.md),
+[0175](../decisions/0175-a-callbacks-tables-are-its-arrows-sets.md),
+[0192](../decisions/0192-a-visitors-calls-are-its-answer.md)); what a call is lent, keeps and
+gives back ([0191](../decisions/0191-what-a-call-is-lent-is-a-formula.md),
+[0190](../decisions/0190-a-value-reaches-a-host-by-a-stated-representation.md)); the targets
+([0039](../decisions/0039-the-targets-are-go-windows-android-and-the-browser.md)) and the browser
+as a layer over JavaScript ([0193](../decisions/0193-the-browser-is-a-layer-over-js-declared-by-its-own-names.md));
+a target states how it realizes each of the language's names
+([0088](../decisions/0088-a-target-states-its-realizations-and-a-host-operation-is-declared-as-it-is.md),
+[0089](../decisions/0089-a-realization-is-a-term-over-the-hosts-operations.md)).
+
+---
 
 Next: [chapter 19](19-c.md), Calling C. The operating system's own functions, declared as C
 declares them.

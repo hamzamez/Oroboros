@@ -1,0 +1,42 @@
+use win/print
+use windows/winuser
+use windows/windef
+use windows/minwindef
+
+set S = record { clicks ∈ 0..1000 }
+
+fn step(s ∈ S inout, h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (minwindef.LRESULT) where winuser.message(m, w, l) {
+    c = s.clicks
+    case {
+        m == 32769 && c < 1000 -> { s.clicks := c + 1; 0 }
+        m == 32770 -> { winuser.PostQuitMessage(c); 0 }
+        m == 78 -> { n = winuser.Notify(m, w, 1234567); if n.code == 0 { 0 } else { 1 } }
+        else -> winuser.DefWindowProcA(h, m, w, l)
+    }
+}
+
+export fn main() {
+    var s := record { clicks : 0 }
+    wc = record { style : 0, lpfnWndProc : fn(h, m, w, l) { step(s, h, m, w, l) }, cbClsExtra : 0, cbWndExtra : 0,
+        hInstance : 'none, hIcon : 'none, hCursor : 'none, hbrBackground : 'none, lpszClassName : "OroWndProc" }
+    a = winuser.RegisterClassA(wc)
+    case winuser.CreateWindowExA(0, "OroWndProc", "", 0, 0, 0, 0, 0, 'none, 'none, 'none, 'none) {
+        'some(h) -> {
+            ignore(winuser.PostMessageA('some(h), 32769, 0, 0))
+            ignore(winuser.PostMessageA('some(h), 32769, 0, 0))
+            ignore(winuser.PostMessageA('some(h), 32769, 0, 0))
+            ignore(winuser.PostMessageA('some(h), 32770, 0, 0))
+            loop n = 0, quit = 0 - 1 {
+                quit >= 0 -> { ignore(print.print_int(quit)); ignore(print.print_int(s.clicks)) }
+                n > 1000 -> ()
+                else -> {
+                    (msg, r) = winuser.GetMessageA('none, 0, 0)
+                    ignore(winuser.TranslateMessage(msg))
+                    ignore(winuser.DispatchMessageA(msg))
+                    again(n + 1, if r > 0 { 0 - 1 } else { if msg.wParam < 1000 { msg.wParam } else { 1000 } })
+                }
+            }
+        }
+        'none -> ignore(print.print_str("no window"))
+    }
+}

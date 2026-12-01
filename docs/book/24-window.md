@@ -7,7 +7,7 @@ presses a key or picks a menu, then a little happens, then they wait again, for 
 
 This chapter reads one of those: a Notepad. It has a window, a menu bar, Open and Save dialogs,
 Find and Replace, Go To, a font chooser, printing, word wrap and a status line that says
-"Ln 2, Col 5". It is 1,090 lines in twelve files, [examples/trp/](../../examples/trp/), and it
+"Ln 2, Col 5". It is 1,087 lines in twelve files, [examples/trp/](../../examples/trp/), and it
 is the largest program written in this language so far. Nothing in it is new; it is chapter 21
 used in earnest. So this chapter does not read every line. It reads the five places where a
 program that waits differs from a program that runs.
@@ -34,12 +34,12 @@ Here are the two programs side by side, honestly:
 | | TinyRetroPad | this chapter's |
 |---|---|---|
 | written in | x86 assembly, one file | this language, twelve modules |
-| lines | 2,686 | 1,090 |
-| the executable | about 2,500 bytes, compressed by its linker | 36,352 bytes, not compressed |
+| lines | 2,686 | 1,087 |
+| the executable | about 2,500 bytes, compressed by its linker | 36,864 bytes, not compressed |
 | built as | a 32-bit program | a 32-bit or a 64-bit program, from one source |
 | what is checked before it runs | that it assembles | every claim in this chapter |
 
-The original is fourteen times smaller, and no part of this chapter argues otherwise. Its
+The original is about fifteen times smaller, and no part of this chapter argues otherwise. Its
 author counted bytes, and a compiler that writes ordinary functions and an ordinary linker do
 not. What the translation buys is the last row.
 
@@ -170,8 +170,9 @@ pub fn step(s ∈ State inout, fr ∈ commdlg.FINDREPLACEA inout, h ∈ windef.H
 }
 ```
 
-Nine arms. The window was created: make its parts. A command arrived: do it. The window was
-resized: lay its parts out again. The window was destroyed: tell the loop to stop. And the
+Eight arms. The window was created: make its parts. A command arrived: do it. A part of the
+window has news: read it. The window was resized: lay its parts out again. The window was
+destroyed: tell the loop to stop. And the
 last arm, for the several hundred messages this program has no opinion about, hands the
 message to Windows' own default, which is what makes the window drag, resize, minimise and
 close like every other window without one line here.
@@ -183,7 +184,38 @@ the height in the next sixteen, and the arm takes it apart with `&` and `>>`
 prove to `size`, whose header says `w ∈ 0..65535`, that it is being called with numbers in that
 range.
 
-The first parameter is the part that had no counterpart in the ledger.
+### What comes with a message
+
+The `wm_notify` arm does something the others do not: it reads memory the program did not
+make. When the edit control has news (the caret moved, a mouse button went up over the text),
+it sends its parent this message with `l` holding an *address*, and at that address a small
+struct saying which control and what news. `winuser.Notify(m, w, l)` is that struct, read.
+
+Chapter 21 §21.4 said a program has no addresses, and this is the one place a number becomes
+one. So look at what licenses it. `step`'s header ends in a `where` that is not about ranges:
+
+```
+where winuser.message(m, w, l)
+```
+
+`winuser.message` is declared in the target with no body. Nothing can compute it. It stands for
+a sentence in Windows' documentation, *these three values are a message as Windows delivers
+one*, and the only thing that can supply it is the set of functions Windows calls, which says
+of every window procedure that its arguments satisfy it. `Notify`'s own header then asks for
+two things: that fact, and `m == 78`, the number of `wm_notify`, which the arm's guard gives.
+Take either away and the read is refused. Hand `Notify` a number of your own, as
+`winuser.Notify(m, w, 1234567)`, and the fact is about a different triple and does not follow.
+
+This is a declaration believed, of chapter 20's kind, and it is believed in exactly one place.
+A window procedure that reads at `l` under the wrong message number, the commonest way such
+code goes wrong, does not compile. The second read in the arm, `richedit.MsgFilter`, asks the
+same fact and more: that the news is of the one kind whose struct is that shape.
+
+What the arm does with the news is small. A moved caret updates the status line. A right
+mouse button released over the text shows the context menu, and the arm answers 1, which tells
+the control the click has been dealt with.
+
+The first parameter of `step` is the part that had no counterpart in the ledger.
 
 ## 24.3 What a window remembers
 
@@ -201,7 +233,12 @@ set State = record {
 
 Eight parts, and it is worth reading them as a description of the program. Three windows that
 may or may not exist yet: the edit control that holds the text, the status bar, the Find
-dialog. A message number Windows assigns at run time. The file's path. And three yes-or-no
+dialog. The first has a set of its own, `richedit.RICHEDIT`, and not the plain `windef.HWND` of
+the other two. To Windows they are all window handles, and a message meant for an edit control,
+sent to a status bar, means something else or nothing and may crash it. Here the functions that
+talk to an edit control take a `RICHEDIT`, the only way to get one is to create that kind of
+control, and `richedit.window(e)` gives back the plain handle for the things any window can do,
+such as being moved. A message number Windows assigns at run time. The file's path. And three yes-or-no
 facts: changed since saved, wrapping lines, showing the status bar.
 
 The record lives in one `var` in `main`, and the function handed to Windows passes it along:
@@ -377,29 +414,31 @@ right.
 
 ## 24.7 What the translation found
 
-Writing the program down in a language that asks questions found four places where the
-original's answer was not the one its author would have chosen. They are listed at the top of
-`window.oro`:
+Writing the program down in a language that asks questions found three places where the
+original's answer was not the one its author would have chosen:
 
 - **Cancelling Save As lost the document's name** (§24.4).
 - **Saving did not clear the "changed" mark.** Here a save that succeeds does, and one that
   fails does not.
 - **A file name exactly as long as the path buffer** leaves no room for the 0 that ends it.
   Here such a name is not opened.
-- **A right click and a moved caret** were learnt by reading memory at an address that came
-  with a message. Here they are learnt from the message's number alone.
 
-The last is the interesting one, and it is not finished. A message's second parameter is
-often an address: *the details are over there*. The original reads there. But the address is
-whatever the sender put in the message, any program on the machine may send a window a
-message, and so a window procedure that reads at `l` is reading wherever a stranger points.
-This program reads no such address, and loses nothing visible by it. What a window procedure
-*may* safely be lent with each kind of message, stated so that a compiler can check it, is the
-question the language is working on now.
+And it found one place where the *language* was not ready for the program. The original learns
+of a right click and a moved caret by reading the struct that comes with a notification, as
+§24.2 now does. For a while this translation could not. A program here has no addresses, and
+there was no way to say "this number is an address, because Windows says so, for this message
+only". So the first version learnt the same things from the messages' numbers alone, and was a
+little less exact about where a right click counts. The missing sentence became a feature of
+the language, the fact a window procedure's header states, and the program was changed back to
+read what the original reads. The same work found that a message meant for one kind of window
+could be sent to another, which is where `RICHEDIT` came from.
 
-None of the four is a criticism of a program whose purpose was to be small. They are what the
-book has been saying since chapter 7, at the size of a real program: an assumption that is
-written down gets checked, and one that is not gets found by a user.
+That is the traffic the book has been describing since chapter 7, in both directions, at the
+size of a real program. An assumption the original left unwritten was written down and
+checked, and three turned out to be false. And an assumption the language could not yet write
+was the reason to extend it.
+
+None of this is a criticism of a program whose purpose was to be small.
 
 ---
 
@@ -415,6 +454,8 @@ written down gets checked, and one that is not gets found by a user.
   nothing.
 - **What Windows keeps must outlive the call**: a struct a dialog writes into lives in `main`.
 - **A path is bytes with a 0 in them, and every function that touches one says so.**
+- **An address arrives only with a message, and is read only under that message's number**,
+  on a fact the procedure's header takes from Windows.
 - **Test what a control answers.** A number from code you did not write is in the set you
   proved, not the set you hoped.
 
@@ -422,11 +463,10 @@ written down gets checked, and one that is not gets found by a user.
 
 Not built, and visible in this program:
 
-- **What a window procedure may read at a message's address** (§24.7), and a restriction on
-  which messages a program may send; the design is in
-  [callback-lent-research.md](../callback-lent-research.md).
-- **A window's class in its type**, so that a message for an edit control cannot be sent to a
-  status bar; and **a dialog laid out by the program** as a value, not as a table of bytes.
+- **A kind for every class of window.** The rich edit control has one; a status bar, a
+  button and a list are still plain window handles, and a message for one can be sent to
+  another.
+- **A dialog laid out by the program** as a value, not as a table of bytes.
 - **Windows' text as a `String`.** The document's text passes from the control to a file and
   back as bytes, and is never text to this program (chapter 21 §21.11).
 - **A resource file**: an icon, a version, an accelerator table. The shortcuts are a function
@@ -444,7 +484,11 @@ a handle and its absence
 a C string ([0168](../decisions/0168-a-buffer-holding-a-c-string-is-one.md)); a dialog as a
 function into a path or nothing
 ([0165](../decisions/0165-a-sum-at-a-definitions-parameter-is-reduced-away.md)); a program has
-no addresses ([0084](../decisions/0084-an-address-is-an-integer-and-ownership-is-a-view.md)). The
+no addresses ([0084](../decisions/0084-an-address-is-an-integer-and-ownership-is-a-view.md));
+what a window procedure is lent with a message, and which messages a program may send
+([0200](../decisions/0200-what-a-callback-is-lent-is-a-fact-only-its-host-gives.md), with
+[callback-lent-research.md](../callback-lent-research.md)); a handle's kind by its window's
+class ([0201](../decisions/0201-a-handle-of-what-follows-it-is-a-kind.md)). The
 results that record the translation, module by module, are
 [trpdialogs](../../gauntlet/results/trpdialogs-2026-11-24.md),
 [trpload](../../gauntlet/results/trpload-2026-11-25.md),

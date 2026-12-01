@@ -434,7 +434,7 @@ func (e *ev) prim(name string, as []Val) Val {
 			}
 			return e.zero(s.ty)
 		case core.QuoName:
-			return e.one(ir.Stmt{Op: ir.OQuo, Args: e.atoms(as)})
+			return e.one(ir.Stmt{Op: ir.OQuo, Args: e.atoms(as), Src: e.said_(name, as)})
 		case "array":
 			return graph{as}
 		case "table":

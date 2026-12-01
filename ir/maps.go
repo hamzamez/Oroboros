@@ -229,6 +229,19 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 				out = call(out, "mapw-cells", []V{s.Args[0], w}, []V{cells})
 				s.Op, s.Args = OBuild, []V{cells}
 				out = append(out, s)
+			case s.Op == ONewMap && wide(s.Res[0]):
+				var w V
+				out, w = konst(out, stride(s.Res[0]))
+				cells := fresh("int")
+				out = call(out, "mapw-cells", []V{s.Args[0], w}, []V{cells})
+				s.Op, s.Args = ONew, []V{cells}
+				out = append(out, s)
+			case s.Op == ONewMap:
+				cells := V(len(f.Types))
+				f.Types = append(f.Types, "int")
+				out = inline(out, "build-map", s.Args, []V{cells})
+				s.Op, s.Args = ONew, []V{cells}
+				out = append(out, s)
 			case s.Op == OInsert && wide(s.Args[0]):
 				// insert(m, k, v₀ … v_{w−1}) ↦ x = claim(t, k, w); set(t, x, j, vⱼ) for each j
 				var w V

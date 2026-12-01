@@ -774,10 +774,13 @@ func (e *ev) round(t Round, en *env) Val {
 		if g, ok := q.F.(Glob); ok && g.Name == core.QuoName && len(q.Args) == 2 {
 			vs := e.evals(q.Args, en)
 			s.Args = e.atoms(vs)
+			s.Src = core.App(core.Name(core.RoundName), core.Str(t.Set), e.said_(core.QuoName, vs), core.Str(t.Mode))
 			return e.one(s)
 		}
 	}
-	s.Args = []ir.V{e.atom(e.eval(t.X, en))}
+	x := e.eval(t.X, en)
+	s.Args = []ir.V{e.atom(x)}
+	s.Src = core.App(core.Name(core.RoundName), core.Str(t.Set), e.said_("", []Val{x}).Kids[1], core.Str(t.Mode))
 	return e.one(s)
 }
 

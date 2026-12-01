@@ -17,7 +17,7 @@ use windows/synchapi
 
 fn twice(ok ∈ 0..1) (Nat, 0..1, 0..1) {
     var n := 0
-    var b := zero(synchapi.INIT_ONCE)
+    var b := synchapi.InitOnceInitialize()
     r1 = synchapi.InitOnceExecuteOnce(b, fn(o, c) { if n < 100 { n := n + 1 }; ok })
     r2 = synchapi.InitOnceExecuteOnce(b, fn(o, c) { if n < 100 { n := n + 1 }; ok })
     (n, if r1 != 0 { 1 } else { 0 }, if r2 != 0 { 1 } else { 0 })

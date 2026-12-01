@@ -6393,3 +6393,25 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `examples/trp/window.oro browser`
 - compiler output changed — `examples/trp/window.oro go`
 - compiler output changed — `examples/trp/window.oro java`
+
+## 2026-12-01 — on 870f707b, with uncommitted changes
+
+**Reason:** a window's class, a search and a block of memory are kinds (ADR 0201): TinyRetroPad, status-win and once hold a RICHEDIT and a block Windows made; on the hosts without Win32 their sources' first refused operation is another
+
+1079 runs: 720 emitted, 359 refused; 14891 of 14943 integer operations bounded, 2155 of 2468 loops proven. compiler pass, differential pass, tooling pass.
+
+13 change(s):
+
+- compiler output changed — `examples/callbacks/once.oro browser`
+- compiler output changed — `examples/callbacks/once.oro go`
+- compiler output changed — `examples/callbacks/once.oro java`
+- emitted text changed — `examples/callbacks/once.oro windows`
+- compiler output changed — `examples/native/status-win.oro browser`
+- compiler output changed — `examples/native/status-win.oro go`
+- compiler output changed — `examples/native/status-win.oro java`
+- emitted text changed — `examples/native/status-win.oro windows`
+- emitted text changed — `examples/trp/trp.oro windows`
+- compiler output changed — `examples/trp/trp.oro windows`
+- compiler output changed — `examples/trp/window.oro browser`
+- compiler output changed — `examples/trp/window.oro go`
+- compiler output changed — `examples/trp/window.oro java`

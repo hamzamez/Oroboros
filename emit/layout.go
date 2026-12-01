@@ -593,7 +593,10 @@ func (tg *Target) FieldLayout(name string) ([]string, []int64, int64, int64, err
 // rec needs at a C struct (ADR 0164, core/outcell.go): a C string's bytes, NULL
 // at each kind, and NULL's test, the LLVM layer's own `null` and `is_null`
 // typed at the kind.
-func (tg *Target) optionPrims(rec string) {
+func (tg *Target) optionPrims(rec string) { tg.optionLeafPrims(core.RecordLeafTypes(rec)) }
+
+// optionLeafPrims is optionPrims of the leaves alone.
+func (tg *Target) optionLeafPrims(leaves []string) {
 	null, ok1 := tg.Prims["llvm.null"]
 	isNull, ok2 := tg.Prims["llvm.is-null"]
 	if !ok1 || !ok2 {
@@ -605,7 +608,7 @@ func (tg *Target) optionPrims(rec string) {
 			tg.Names = append(tg.Names, p.Name)
 		}
 	}
-	for _, ty := range core.RecordLeafTypes(rec) {
+	for _, ty := range leaves {
 		x := core.OptionElem(ty)
 		switch {
 		case x == "":

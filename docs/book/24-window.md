@@ -53,7 +53,7 @@ go run ./cmd/build -target=windows -o trp.exe examples/trp/trp.oro
 
 <!-- build windows examples/trp/trp.oro -->
 ```
-note: 36 definition(s) kept as functions, 5 inlined by their contracts
+note: 37 definition(s) kept as functions, 5 inlined by their contracts
 ```
 
 ---
@@ -194,7 +194,7 @@ there are none ([chapter 15](15-state.md)), and the state is a record:
 <!-- part examples/trp/window.oro -->
 ```go
 set State = record {
-    edit ∈ Option(windef.HWND), bar ∈ Option(windef.HWND), find ∈ Option(windef.HWND), find_msg ∈ 0..2^32-1,
+    edit ∈ Option(richedit.RICHEDIT), bar ∈ Option(windef.HWND), find ∈ Option(windef.HWND), find_msg ∈ 0..2^32-1,
     path ∈ Array(0..255), dirty ∈ Bool, wraps ∈ Bool, shown ∈ Bool
 }
 ```
@@ -237,7 +237,7 @@ fn size(s ∈ State inout, w ∈ 0..65535, height ∈ 0..65535) () {
     if below > 0 {
         case s.bar { 'some(b) -> ignore(winuser.SetWindowPos(b, 'none, 0, height - below, w, below, no_zorder)); 'none -> () }
     }
-    case s.edit { 'some(e) -> ignore(winuser.SetWindowPos(e, 'none, 0, 0, w, height - below, no_zorder)); 'none -> () }
+    case s.edit { 'some(e) -> ignore(winuser.SetWindowPos(richedit.window(e), 'none, 0, 0, w, height - below, no_zorder)); 'none -> () }
 }
 ```
 
@@ -254,20 +254,20 @@ edit control the message for cut*. Save is the one with something to decide:
 
 <!-- part examples/trp/window.oro -->
 ```go
-fn save_at(s ∈ State inout, h ∈ windef.HWND, e ∈ windef.HWND, p ∈ Array(0..255)) ()
+fn save_at(s ∈ State inout, h ∈ windef.HWND, e ∈ richedit.RICHEDIT, p ∈ Array(0..255)) ()
     where len(p) == dialogs.cap && (∃ i ∈ 0..len(p) - 1 : p[i] == 0)
 {
-    if document.save_file(e, p) { named(s, h, p) }
+    if document.save_file(richedit.window(e), p) { named(s, h, p) }
 }
 
-fn save_as(s ∈ State inout, h ∈ windef.HWND, e ∈ windef.HWND) () {
+fn save_as(s ∈ State inout, h ∈ windef.HWND, e ∈ richedit.RICHEDIT) () {
     case dialogs.pick_save('some(h), path_of(s.path)) {
         'some(p) -> if len(p) == dialogs.cap { save_at(s, h, e, find.ended(p)) }
         'none -> ()
     }
 }
 
-fn save(s ∈ State inout, h ∈ windef.HWND, e ∈ windef.HWND) () {
+fn save(s ∈ State inout, h ∈ windef.HWND, e ∈ richedit.RICHEDIT) () {
     p = path_of(s.path)
     if p[0] == 0 { save_as(s, h, e) } else { save_at(s, h, e, p) }
 }
@@ -342,7 +342,7 @@ Small, and the one place the program does arithmetic on text positions:
 
 <!-- part examples/trp/status.oro -->
 ```go
-pub fn caret(edit ∈ windef.HWND) (line ∈ 1..2^31-1, column ∈ 1..2^31) {
+pub fn caret(edit ∈ richedit.RICHEDIT) (line ∈ 1..2^31-1, column ∈ 1..2^31) {
     (cr, g) = richedit.ExGetSel(edit)
     ignore(g)
     l = richedit.ExLineFromChar(edit, cr.cpMax)
@@ -353,7 +353,7 @@ pub fn caret(edit ∈ windef.HWND) (line ∈ 1..2^31-1, column ∈ 1..2^31) {
 }
 
 // UpdateStatus: the caret's line and column in the status window, where it is shown.
-pub fn update_status(edit ∈ windef.HWND, bar ∈ windef.HWND, shown ∈ Bool) (Bool) {
+pub fn update_status(edit ∈ richedit.RICHEDIT, bar ∈ windef.HWND, shown ∈ Bool) (Bool) {
     if shown {
         (l, c) = caret(edit)
         winuser.SetWindowTextA(bar, "Ln " ++ decimal(l) ++ ", Col " ++ decimal(c)) != 0

@@ -1,0 +1,15 @@
+use win/print
+use windows/winuser
+use windows/windef
+use windows/minwindef
+use windows/winnt
+use windows/fileapi
+use windows/processenv
+use windows/winbase
+use windows/synchapi
+use windows/shellapi
+use windows/heapapi
+export fn main() {
+    ignore(print.print_int(fileapi.FindClose(processenv.GetStdHandle(4294967285))))
+    ignore(print.print_int(7))
+}

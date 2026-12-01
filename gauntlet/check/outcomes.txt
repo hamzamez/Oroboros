@@ -223,15 +223,15 @@
    gen: examples/callbacks/kadane.oro: in by_host: `java/Arrays`.forEachOrdered is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java/Arrays` matched no file on the search path and this target provides no module java/Arrays either, so every name from it is unbound. Check the path.
 == examples/callbacks/once.oro go refused
-   gen: examples/callbacks/once.oro: in twice: `windows/synchapi`.INIT_ONCE is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/once.oro: in twice: `windows/synchapi`.InitOnceInitialize is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/synchapi` matched no file on the search path and this target provides no module windows/synchapi either, so every name from it is unbound. Check the path.
 == examples/callbacks/once.oro browser refused
-   gen: examples/callbacks/once.oro: in twice: `windows/synchapi`.INIT_ONCE is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/once.oro: in twice: `windows/synchapi`.InitOnceInitialize is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/synchapi` matched no file on the search path and this target provides no module windows/synchapi either, so every name from it is unbound. Check the path.
 == examples/callbacks/once.oro java refused
-   gen: examples/callbacks/once.oro: in twice: `windows/synchapi`.INIT_ONCE is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/once.oro: in twice: `windows/synchapi`.InitOnceInitialize is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/synchapi` matched no file on the search path and this target provides no module windows/synchapi either, so every name from it is unbound. Check the path.
-== examples/callbacks/once.oro windows emitted 5ee8490ba32a8ff72caf9e71c6a25d7155151ba20db19e5e4fc442ae948d0742
+== examples/callbacks/once.oro windows emitted f05bbd537360cc4bdac22ca9d3c0a9c87332841a97ecbda2e43ee14a9007f0de
    note: twice is inlined: twice: a result held as a numeral: its result's elements are [0, 0], not inside 0..18446744073709551615, which its callers would read
    note: gen-main: 4 of 4 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: 3 definition(s) kept as functions, 1 inlined by their contracts
@@ -1217,15 +1217,15 @@
    gen: examples/native/smooth-js.oro: in fill_into: js.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js` matched no file on the search path and this target provides no module js either, so every name from it is unbound. Check the path.
 == examples/native/status-win.oro go refused
-   gen: examples/native/status-win.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
+   gen: examples/native/status-win.oro: in main: `windows/richedit`.Create is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
 == examples/native/status-win.oro browser refused
-   gen: examples/native/status-win.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
+   gen: examples/native/status-win.oro: in main: `windows/richedit`.Create is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
 == examples/native/status-win.oro java refused
-   gen: examples/native/status-win.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
-== examples/native/status-win.oro windows emitted f3a57e31b1b6e439e05a8051649e9a578d179ec8980cb364d6d01ac67faa106f
+   gen: examples/native/status-win.oro: in main: `windows/richedit`.Create is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
+== examples/native/status-win.oro windows emitted 841b10aba84e45798ddfc096ccdd53981ed6df1874605e6f53bc2a4cef9d480b
    note: 5 definition(s) kept as functions, 0 inlined by their contracts
    note: win/print.write (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: win/print.print-str (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
@@ -1721,7 +1721,7 @@
    gen: examples/trp/trp.oro: a kept function's state is a record of integers of the word, booleans and strings (ADR 0193), and its leaf `main~slot1=5:128` is Option(`windows/windef`.HWND)
 == examples/trp/trp.oro java refused
    gen: examples/trp/trp.oro: a callback's state is a record of integers, booleans, pointers, handles, an Option of these two, and tables of integers of one length (ADR 0133, 0199), and its leaf `main~slot1=5:128` is Option(`windows/windef`.HWND)
-== examples/trp/trp.oro windows emitted e6a01f914f43ca58e05794d93828750a5840ec1d47a92ca71b9b8957d24bf596
+== examples/trp/trp.oro windows emitted a761967833cf8fd6a508ec24f89fc797fb17dc8c7bea41efc8b5777eb874f1dc
    note: dialogs.ofn is inlined: dialogs.ofn: lowering: fn(#k1) { #k1("All Files", "*.*") } is 2 values where one is wanted: a tuple, or a variant, which is its tag and its slots (ADR 0042), has no representation in this position (a table of tuples is flattened only where the program builds it, products.md; a variant is one value only where case-of-case eliminates it)
    note: dialogs.save-with is inlined: dialogs.save-with: lowering: a λ in value position is a closure (callbacks.md): fn(#s1, #s2) { if #s1 == 0 { #s2 } else { #null:windows/windef:HWND() } }
    note: document.answered is inlined: W13: a program function returns its parameter %2, which its caller still owns
@@ -1729,7 +1729,7 @@
    note: dialogs.open-with is inlined: dialogs.open-with: lowering: a λ in value position is a closure (callbacks.md): fn(#s1, #s2) { if #s1 == 0 { #s2 } else { #null:windows/windef:HWND() } }
    note: gen-main: 1 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 0 of 0 integer operations bounded; 0 of 1 loop(s) proven terminating
-   note: 36 definition(s) kept as functions, 5 inlined by their contracts
+   note: 37 definition(s) kept as functions, 5 inlined by their contracts
    note: title.last-segment (kept): 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: title.title (kept): 10 of 10 integer operations bounded; 4 of 4 loop(s) proven terminating
    note: title.apply-title (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
@@ -1737,6 +1737,7 @@
    note: document.save-file (kept): 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: find.ended (kept): 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: document.no-file (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: window.save-at~at9 (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: window.path-of (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: status.caret (kept): 3 of 3 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: printing.page-from (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
@@ -1768,14 +1769,14 @@
    note: document.startup-file (kept): 6 of 6 integer operations bounded; 2 of 2 loop(s) proven terminating
    note: cb26f5c386~cb (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/trp/window.oro go refused
-   gen: examples/trp/window.oro: in command: `windows/winuser`.GetTextLength is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
+   gen: examples/trp/window.oro: in command: `windows/richedit`.window is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
 == examples/trp/window.oro browser refused
-   gen: examples/trp/window.oro: in command: `windows/winuser`.GetTextLength is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
+   gen: examples/trp/window.oro: in command: `windows/richedit`.window is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
 == examples/trp/window.oro java refused
-   gen: examples/trp/window.oro: in command: `windows/winuser`.GetTextLength is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
+   gen: examples/trp/window.oro: in command: `windows/richedit`.window is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
 == examples/trp/window.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == examples/u128/factorials.oro go emitted 629dc6aed562f52e82c3919493f9fa9030756e015f69f7fe0782273ac72f45e8
    note: gen-main: 21 operation(s) or conversion(s) in the unsigned word

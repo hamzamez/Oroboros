@@ -40,7 +40,7 @@ fn wide(t ∈ Array(0..255)) (Array(0..255)) where len(t) == cap {
 }
 
 // DoFindNext: the next match after the selection, selected and scrolled to; false where there is none.
-pub fn find_next(edit ∈ windef.HWND, flags ∈ 0..2^32-1, what ∈ Array(0..255)) (Bool) where len(what) == cap {
+pub fn find_next(edit ∈ richedit.RICHEDIT, flags ∈ 0..2^32-1, what ∈ Array(0..255)) (Bool) where len(what) == cap {
     (sel, g) = richedit.ExGetSel(edit)
     ignore(g)
     var ft := record { chrg : record { cpMin : sel.cpMax, cpMax : 0 - 1 }, lpstrText : wide(what),
@@ -55,7 +55,7 @@ pub fn find_next(edit ∈ windef.HWND, flags ∈ 0..2^32-1, what ∈ Array(0..25
 }
 
 // DoReplaceOne: the selection replaced, undoable, and the next match found.
-pub fn replace_one(edit ∈ windef.HWND, flags ∈ 0..2^32-1, what ∈ Array(0..255), put ∈ Array(0..255)) (Bool)
+pub fn replace_one(edit ∈ richedit.RICHEDIT, flags ∈ 0..2^32-1, what ∈ Array(0..255), put ∈ Array(0..255)) (Bool)
     where len(what) == cap && len(put) == cap
 {
     text = ended(put)
@@ -64,7 +64,7 @@ pub fn replace_one(edit ∈ windef.HWND, flags ∈ 0..2^32-1, what ∈ Array(0..
 }
 
 // DoReplaceAll: every match from the top; how many.
-pub fn replace_all(edit ∈ windef.HWND, flags ∈ 0..2^32-1, what ∈ Array(0..255), put ∈ Array(0..255)) (0..10000)
+pub fn replace_all(edit ∈ richedit.RICHEDIT, flags ∈ 0..2^32-1, what ∈ Array(0..255), put ∈ Array(0..255)) (0..10000)
     where len(what) == cap && len(put) == cap
 {
     text = ended(put)
@@ -80,7 +80,7 @@ pub fn replace_all(edit ∈ windef.HWND, flags ∈ 0..2^32-1, what ∈ Array(0..
 }
 
 // OnFindReplaceMsg: what the dialog asked, done; true where it closed.
-pub fn on_message(fr ∈ commdlg.FINDREPLACEA inout, edit ∈ windef.HWND) (Bool) {
+pub fn on_message(fr ∈ commdlg.FINDREPLACEA inout, edit ∈ richedit.RICHEDIT) (Bool) {
     flags = fr.Flags
     if flags & fr_dialogterm != 0 { true } else {
         w = fr.lpstrFindWhat

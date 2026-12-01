@@ -1,0 +1,12 @@
+use win/print
+use windows/winuser
+use windows/windef
+use windows/minwindef
+use windows/commdlg
+use windows/wingdi
+use windows/shellapi
+export fn main() {
+    var o := record { hwndOwner : 'none, lpstrFilter : array { ("All", "*.*") }, nFilterIndex : 1, lpstrFile : alloc(array { 0 : _ ∈ 0..259 }),
+        lpstrInitialDir : 'none, lpstrTitle : 'none, Flags : 524320, nFileOffset : 0, nFileExtension : 0, lpstrDefExt : 'none, FlagsEx : 0 }
+    ignore(commdlg.GetOpenFileNameA(o))
+}

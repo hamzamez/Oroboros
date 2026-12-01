@@ -769,6 +769,10 @@ func (p *parser) hostBodyDatum(params, statics []string, result string) (*Term, 
 					return nil, p.errorf("C's null pointer is written `NULL` (ADR 0131)")
 				case p.peek().kind == tIdent:
 					args = append(args, Name(Unspell(p.next().text)))
+				case p.peek().kind == tString:
+					// A C STRING CONSTANT, the member a C function indexes by a name:
+					// CreateWindowExA's class (ADR 0201)
+					args = append(args, Str(p.next().text))
 				case p.peek().kind == tInt || (p.is("-") && p.peekN(1).kind == tInt):
 					// A CONSTANT, the member of a family a C function indexes by
 					// it (ADR 0084's P5, ADR 0141): SendMessageA's message
@@ -782,7 +786,7 @@ func (p *parser) hostBodyDatum(params, statics []string, result string) (*Term, 
 					}
 					args = append(args, Int(v))
 				default:
-					return nil, p.errorf("a C argument is a parameter, a constant, &x, &b[lo], len(s), size(r), ctx(f) or NULL, got %s", p.peek())
+					return nil, p.errorf("a C argument is a parameter, a constant, a string, &x, &b[lo], len(s), size(r), ctx(f) or NULL, got %s", p.peek())
 				}
 				if !p.accept(",") {
 					break

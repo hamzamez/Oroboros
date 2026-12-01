@@ -1,0 +1,20 @@
+use win/print
+use windows/winuser
+use windows/windef
+use windows/minwindef
+use windows/commdlg
+use windows/wingdi
+use windows/shellapi
+export fn main() {
+    var fr := record { hwndOwner : 'none, Flags : 1, lpstrFindWhat : alloc(array { 0 : _ ∈ 0..127 }), lpstrReplaceWith : alloc(array { 0 : _ ∈ 0..127 }) }
+    case winuser.CreateWindowExA(0, "STATIC", "", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, 'none) {
+        'some(h) -> {
+            fr.hwndOwner := 'some(h)
+            case commdlg.FindTextA(fr) {
+                'some(d) -> loop i = 0 { i > 200 -> (); else -> { (msg, r) = winuser.GetMessageA('none, 0, 0); if winuser.IsDialogMessageA(d, msg) == 0 { ignore(winuser.DispatchMessageA(msg)) }; again(i + 1) } }
+                'none -> ignore(print.print_int(commdlg.CommDlgExtendedError()))
+            }
+        }
+        'none -> ()
+    }
+}

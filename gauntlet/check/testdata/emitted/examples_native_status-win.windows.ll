@@ -2076,49 +2076,47 @@ entry:
 
 define i1 @gen_main() #0 {
 entry:
-  %.st20 = alloca [8 x i8], align 4
+  %.st18 = alloca [8 x i8], align 4
   %.c1 = getelementptr inbounds i8, ptr @.str.2, i64 8
   %v1 = call ptr @LoadLibraryA(ptr %.c1)
-  %v10 = getelementptr i8, ptr null, i64 0
-  %v11 = getelementptr i8, ptr null, i64 0
-  %v12 = getelementptr i8, ptr null, i64 0
-  %v13 = getelementptr i8, ptr null, i64 0
-  %.c6 = trunc i64 0 to i32
-  %.c7 = getelementptr inbounds i8, ptr @.str.3, i64 8
-  %.c8 = getelementptr inbounds i8, ptr @.str.0, i64 8
-  %.c9 = trunc i64 4 to i32
-  %.c10 = trunc i64 0 to i32
-  %.c11 = trunc i64 0 to i32
-  %.c12 = trunc i64 200 to i32
-  %.c13 = trunc i64 100 to i32
-  %v14 = call ptr @CreateWindowExA(i32 %.c6, ptr %.c7, ptr %.c8, i32 %.c9, i32 %.c10, i32 %.c11, i32 %.c12, i32 %.c13, ptr %v10, ptr %v11, ptr %v12, ptr %v13)
-  %v15 = icmp eq ptr %v14, null
-  br i1 %v15, label %.then15, label %.else16
-.then15:
-  %v17 = call i1 @"win/print.print_str"(ptr @.str.4)
-  ret i1 %v17
-.else16:
-  %.c18 = getelementptr inbounds i8, ptr @.str.5, i64 8
-  %.c19 = call i32 @SetWindowTextA(ptr %v14, ptr %.c18)
-  %v19 = sext i32 %.c19 to i64
-  store [8 x i8] zeroinitializer, ptr %.st20, align 4
+  %v9 = getelementptr i8, ptr null, i64 0
+  %.c3 = trunc i64 0 to i32
+  %.c4 = getelementptr inbounds i8, ptr @.str.3, i64 8
+  %.c5 = getelementptr inbounds i8, ptr @.str.0, i64 8
+  %.c6 = trunc i64 4 to i32
+  %.c7 = trunc i64 0 to i32
+  %.c8 = trunc i64 0 to i32
+  %.c9 = trunc i64 200 to i32
+  %.c10 = trunc i64 100 to i32
+  %v10 = call ptr @CreateWindowExA(i32 %.c3, ptr %.c4, ptr %.c5, i32 %.c6, i32 %.c7, i32 %.c8, i32 %.c9, i32 %.c10, ptr %v9, ptr null, ptr null, ptr null)
+  %v11 = icmp eq ptr %v10, null
+  br i1 %v11, label %.then12, label %.else13
+.then12:
+  %v13 = call i1 @"win/print.print_str"(ptr @.str.4)
+  ret i1 %v13
+.else13:
+  %v14 = getelementptr i8, ptr %v10, i64 0
+  %.c16 = getelementptr inbounds i8, ptr @.str.5, i64 8
+  %.c17 = call i32 @SetWindowTextA(ptr %v14, ptr %.c16)
+  %v16 = sext i32 %.c17 to i64
+  store [8 x i8] zeroinitializer, ptr %.st18, align 4
+  %.c19 = trunc i64 15 to i32
+  %.f20 = getelementptr i8, ptr %.st18, i64 4
+  store i32 %.c19, ptr %.f20, align 4
   %.c21 = trunc i64 15 to i32
-  %.f22 = getelementptr i8, ptr %.st20, i64 4
+  %.f22 = getelementptr i8, ptr %.st18, i64 0
   store i32 %.c21, ptr %.f22, align 4
-  %.c23 = trunc i64 15 to i32
-  %.f24 = getelementptr i8, ptr %.st20, i64 0
-  store i32 %.c23, ptr %.f24, align 4
-  %v22 = getelementptr i8, ptr %.st20, i64 0
-  %.c25 = ptrtoint ptr %v22 to i64
-  %v23 = call i64 @SendMessageA(ptr %v14, i32 1079, i64 0, i64 %.c25)
-  %v24 = call i1 @status(ptr %v14)
-  %v25 = call i64 @SendMessageA(ptr %v14, i32 186, i64 0, i64 0)
-  %v26 = call i1 @"win/print.print_int"(i64 %v25)
-  %.c28 = getelementptr inbounds i8, ptr @.str.6, i64 8
-  %.c29 = ptrtoint ptr %.c28 to i64
-  %v29 = call i64 @SendMessageA(ptr %v14, i32 194, i64 1, i64 %.c29)
-  %v30 = call i1 @status(ptr %v14)
-  ret i1 %v30
+  %v19 = getelementptr i8, ptr %.st18, i64 0
+  %.c23 = ptrtoint ptr %v19 to i64
+  %v20 = call i64 @SendMessageA(ptr %v10, i32 1079, i64 0, i64 %.c23)
+  %v21 = call i1 @status(ptr %v10)
+  %v22 = call i64 @SendMessageA(ptr %v10, i32 186, i64 0, i64 0)
+  %v23 = call i1 @"win/print.print_int"(i64 %v22)
+  %.c26 = getelementptr inbounds i8, ptr @.str.6, i64 8
+  %.c27 = ptrtoint ptr %.c26 to i64
+  %v26 = call i64 @SendMessageA(ptr %v10, i32 194, i64 1, i64 %.c27)
+  %v27 = call i1 @status(ptr %v10)
+  ret i1 %v27
 }
 
 define i1 @status(ptr %v0) #0 {

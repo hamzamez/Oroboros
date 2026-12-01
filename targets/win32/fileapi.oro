@@ -50,13 +50,17 @@ module windows/fileapi {
     // result the function writes, and a search handle, INVALID_HANDLE_VALUE where
     // none is. FindNextFileA's data is the next one's, and its BOOL 0 at the end
     // (ERROR_NO_MORE_FILES); FindClose ends the search.
-    fn FindFirstFileA(p ∈ String) (d ∈ minwinbase.WIN32_FIND_DATAA, r ∈ Option(winnt.HANDLE)) where nulfree(p) {
+    // A SEARCH IS A KIND OF ITS OWN (ADR 0146): the handle is an address in this process that
+    // these two follow, where every other HANDLE is the kernel's number, so a HANDLE
+    // handed to FindNextFileA crashed (the book's finding 219).
+    set FIND = host "FIND__*"
+    fn FindFirstFileA(p ∈ String) (d ∈ minwinbase.WIN32_FIND_DATAA, r ∈ Option(FIND)) where nulfree(p) {
         host expr call FindFirstFileA(p, &d) stdcall lib "kernel32" niche -1
     }
-    fn FindNextFileA(h ∈ winnt.HANDLE) (d ∈ minwinbase.WIN32_FIND_DATAA, r ∈ minwindef.BOOL) {
+    fn FindNextFileA(h ∈ FIND) (d ∈ minwinbase.WIN32_FIND_DATAA, r ∈ minwindef.BOOL) {
         host expr call FindNextFileA(h, &d) stdcall lib "kernel32"
     }
-    fn FindClose(h ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call FindClose stdcall lib "kernel32" }
+    fn FindClose(h ∈ FIND) (r ∈ minwindef.BOOL) { host expr call FindClose stdcall lib "kernel32" }
 
     // GetFileSizeEx(h, &size): the size, a result the host writes through its
     // LARGE_INTEGER* (ADR 0131), and a BOOL.

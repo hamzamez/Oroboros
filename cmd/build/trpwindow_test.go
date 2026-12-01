@@ -13,6 +13,7 @@ import (
 // trpWindow is TinyRetroPad's window, not shown, loaded from its command line and sent commands; no dialog is opened.
 const trpWindow = `use win/print
 use windows/winuser
+use windows/richedit
 use windows/windef
 use windows/commdlg
 use windows/libloaderapi
@@ -43,14 +44,14 @@ export fn main() {
                 'some(e) -> {
                     window.load(s, h, e, document.startup_file(window.command_line()))
                     say(titled(h))
-                    say(winuser.GetTextLength(e))
+                    say(winuser.GetTextLength(richedit.window(e)))
                     say(bit(s.dirty))
                     ignore(winuser.Command(h, menus.cmd_select_all))
                     ignore(winuser.Command(h, menus.cmd_delete))
-                    say(winuser.GetTextLength(e))
+                    say(winuser.GetTextLength(richedit.window(e)))
                     say(bit(s.dirty))
                     ignore(winuser.Command(h, menus.cmd_time))
-                    say(bit(winuser.GetTextLength(e) > 8))
+                    say(bit(winuser.GetTextLength(richedit.window(e)) > 8))
                     say(bit(s.shown))
                     ignore(winuser.Command(h, menus.cmd_status))
                     say(bit(s.shown))
@@ -61,7 +62,7 @@ export fn main() {
                     say(bit(s.wraps))
                     (rc, r) = winuser.GetClientRect(h)
                     ignore(r)
-                    (er, r2) = winuser.GetClientRect(e)
+                    (er, r2) = winuser.GetClientRect(richedit.window(e))
                     ignore(r2)
                     say(bit(rc.bottom - er.bottom >= 20 && er.bottom > 0))
                     ignore(winuser.Command(h, menus.cmd_save))
@@ -72,7 +73,7 @@ export fn main() {
                     say(window.accelerator(83, false, false) + window.accelerator(65, true, false))
                     ignore(winuser.Command(h, menus.cmd_new))
                     say(titled(h))
-                    say(winuser.GetTextLength(e))
+                    say(winuser.GetTextLength(richedit.window(e)))
                     say(s.path[0])
                     ignore(winuser.Command(h, menus.cmd_exit))
                     (msg, g) = winuser.GetMessageA('none, 0, 0)

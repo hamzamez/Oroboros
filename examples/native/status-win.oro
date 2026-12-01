@@ -28,7 +28,7 @@ fn digits(n ∈ 0..2^31-1) (String) {
 // A control's lines and characters are counted in LONGs, CHARRANGE's own
 // fields: a line or an index outside 0..2^31-1 is no answer of a Rich Edit
 // control, and the status says so.
-fn status(h ∈ windef.HWND) (Bool) {
+fn status(h ∈ richedit.RICHEDIT) (Bool) {
     (cr, r) = richedit.ExGetSel(h)
     ignore(r)
     line = richedit.ExLineFromChar(h, cr.cpMax)
@@ -47,9 +47,9 @@ fn status(h ∈ windef.HWND) (Bool) {
 
 export fn main() {
     ignore(libloaderapi.LoadLibraryA("Msftedit.dll"))
-    case winuser.CreateWindowExA(0, "RICHEDIT50W", "", 4, 0, 0, 200, 100, 'none, 'none, 'none, 'none) {
+    case richedit.Create(0, "", 4, 0, 0, 200, 100, 'none) {
         'some(h) -> {
-            ignore(winuser.SetWindowTextA(h, "first line\nsecond line"))
+            ignore(winuser.SetWindowTextA(richedit.window(h), "first line\nsecond line"))
             ignore(richedit.ExSetSel(h, record { cpMin : 15, cpMax : 15 }))
             ignore(status(h))
             ignore(print.print_int(richedit.GetLineCount(h)))

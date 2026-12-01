@@ -47,12 +47,12 @@ func TestABufferWrittenInAnOrderedHost(t *testing.T) {
 		}
 	}
 	const once = "use win/print\nuse windows/synchapi\n\n" +
-		"fn seven() (Array(0..9)) {\n    var t := array { 0 : _ ∈ 0..3 }\n    var b := zero(synchapi.INIT_ONCE)\n" +
+		"fn seven() (Array(0..9)) {\n    var t := array { 0 : _ ∈ 0..3 }\n    var b := synchapi.InitOnceInitialize()\n" +
 		"    r1 = synchapi.InitOnceExecuteOnce(b, fn(o, c) { t[1] := 7; 1 })\n" +
 		"    r2 = synchapi.InitOnceExecuteOnce(b, fn(o, c) { t[2] := 9; 1 })\n    t\n}\n\n" +
 		"export fn main() {\n    t = seven()\n    print.print_int(t[1])\n    print.print_int(t[2])\n}\n"
 	const squares = "use win/print\nuse windows/synchapi\n\n" +
-		"fn squares() (Array(0..81)) {\n    var t := array { 0 : _ ∈ 0..9 }\n    var b := zero(synchapi.INIT_ONCE)\n" +
+		"fn squares() (Array(0..81)) {\n    var t := array { 0 : _ ∈ 0..9 }\n    var b := synchapi.InitOnceInitialize()\n" +
 		"    r1 = synchapi.InitOnceExecuteOnce(b, fn(o, c) {\n        loop i = 0 {\n" +
 		"            i < 10 -> { t[i] := i * i; again(i + 1) }\n            else -> 1\n        }\n    })\n" +
 		"    r2 = synchapi.InitOnceExecuteOnce(b, fn(o, c) { t[0] := 7; 1 })\n    t\n}\n\n" +

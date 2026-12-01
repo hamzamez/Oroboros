@@ -8,7 +8,7 @@ use windows/windef
 use windows/richedit
 
 // the caret's line and column, from 1
-pub fn caret(edit ∈ windef.HWND) (line ∈ 1..2^31-1, column ∈ 1..2^31) {
+pub fn caret(edit ∈ richedit.RICHEDIT) (line ∈ 1..2^31-1, column ∈ 1..2^31) {
     (cr, g) = richedit.ExGetSel(edit)
     ignore(g)
     l = richedit.ExLineFromChar(edit, cr.cpMax)
@@ -19,7 +19,7 @@ pub fn caret(edit ∈ windef.HWND) (line ∈ 1..2^31-1, column ∈ 1..2^31) {
 }
 
 // UpdateStatus: the caret's line and column in the status window, where it is shown.
-pub fn update_status(edit ∈ windef.HWND, bar ∈ windef.HWND, shown ∈ Bool) (Bool) {
+pub fn update_status(edit ∈ richedit.RICHEDIT, bar ∈ windef.HWND, shown ∈ Bool) (Bool) {
     if shown {
         (l, c) = caret(edit)
         winuser.SetWindowTextA(bar, "Ln " ++ decimal(l) ++ ", Col " ++ decimal(c)) != 0

@@ -525,8 +525,8 @@ ADR 0135, 0139, the pairs, windows32's tier, 0138, 0137; ADR 0140 and 0141 built
    widened into the rung above (u128-2026-11-19), four realizations owed;
 3. **ADR 0136's struct forms**, with TinyRetroPad's modules (plan item 1).
 
-**To discuss with hamza**: nothing. A message's lParam is built (ADR 0200); of [callback-lent-research.md](docs/callback-lent-research.md) §12, agreed 2026-12-01, the
-kinds of a window's class (finding 216) are next, then the Win32 declarations' audit, then a dialog as a value (217), its surface shown first. Every earlier decision was answered on 2026-11-29, ADR 0189–0195 and the table at the
+**To discuss with hamza**: a dialog as a value (217, agreed, its surface first). Agreed and to be built ([set-aside-2026-12-01.md](docs/set-aside-2026-12-01.md)): the guarded choice and `if` in a
+tail (the book's 304), a file search as a scope and the global heap the target's (219, 220), FindTextEx's zero the target's (218); not now, a window of any class (222). A message's lParam is built (ADR 0200), and the kinds of a window's class, a search and a block of memory (ADR 0201). Every earlier decision was answered on 2026-11-29, ADR 0189–0195 and the table at the
 head of [set-aside-2026-11-28.md](docs/set-aside-2026-11-28.md); what waits for a program is "Waiting on a trigger". The
 order of what they leave to build is the assessment's, derived again that day.
 
@@ -916,7 +916,7 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   `io/fs`, `os`, `bufio`, `time`, `regexp`, `html`, `sort`, `text/tabwriter`, `net/url`, `mime`,
   the five compressors, `log`, `os/exec`, `os/user`; **partial and checked**: `fmt`, `errors`, `encoding/json`'s byte
   level. A package variable and a constant are checked against Go's manifest
-  (golib-tables, golib-time); 1,654 of the coverage tool's 1,983 names in 52 packages, 83.4%; Win32 by header, 124 declarations in 19
+  (golib-tables, golib-time); 1,654 of the coverage tool's 1,983 names in 52 packages, 83.4%; Win32 by header, 126 declarations in 19
   headers checked against their prototypes, 10 exempt (ADR 0126, `TestWin32DeclarationsAreTheirPrototypes`,
   2026-12-01). The portable `os` (`lib/os.oro`) runs
   on Go, JavaScript and Java with one output.
@@ -1381,6 +1381,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A conditional that writes m state binders is a join point, a φ of m names, what follows it once: the unit's component none, a record's its fields, a sum's or a function's pushed as before; what is known after it is what both arms know; a jump after a join is its arms' on IR_P, deciding nothing; a loop hands a record back by its fields | [0198](docs/decisions/0198-a-conditional-that-writes-is-a-join-point.md) |
 | A window keeps what its scope could: an `Option` of a handle (NULL its none), a table of a constant length (a copy read, its length owed), each component read and written alone; a definition lent a slot is specialized to it, f(…, N, …) = f_N(…), and kept; a kept call is marked once, an argument with an effect bound | [0199](docs/decisions/0199-a-window-keeps-what-its-scope-could-and-a-definition-lent-it-is-specialized.md) |
 | What a callback is lent is a fact only its host gives: a target's `spec f(…) (R)` with no body, a symbol of the logic in a `where`, an `ensure` or an `assert`; a callback's claim with a `where`; `winuser.message(m, w, l)`, asked by each reader of what lParam is the address of, `queued` by DispatchMessageA; raw sends in WM_APP's range, every other message a member; `size(r)` in a C call | [0200](docs/decisions/0200-what-a-callback-is-lent-is-a-fact-only-its-host-gives.md) |
+| A handle is of the kind of what follows it: a window's class is a kind (`richedit.RICHEDIT`, made by its `Create`, `window` its HWND), a search and a block of memory too, an INIT_ONCE in `block`; a C call's argument may be a C string constant, a member indexed by a name; every kind has an Option | [0201](docs/decisions/0201-a-handle-of-what-follows-it-is-a-kind.md) |
 | A header's set is a claim whatever it is of: the whole word, a target's name of a range, a lent buffer's elements and a map's values owed at the call, a table's, a map's and what is left in a lent buffer decided at the definition; a kept result in its header's set; amends 0028, 0072, 0170 | [0197](docs/decisions/0197-a-headers-set-is-a-claim-whatever-it-is-of.md) |
 
 ## Build commands

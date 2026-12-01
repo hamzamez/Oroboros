@@ -309,7 +309,7 @@ func isMember(n string, p emit.Prim) bool {
 		return true
 	}
 	for _, c := range p.CArgs {
-		if c.Kind == emit.CConst {
+		if c.Kind == emit.CConst || c.Kind == emit.CStr {
 			return true
 		}
 	}
@@ -487,6 +487,8 @@ func agreeC(tg *emit.Target, n string, h, g emit.Prim) error {
 				cs = append(cs, "null")
 			case emit.CRef:
 				cs = append(cs, h.Args[c.I]) // the copy's address: a struct's cell is ptr
+			case emit.CStr:
+				cs = append(cs, "string") // a C string, only where the prototype has one (ADR 0201)
 			case emit.CConst:
 				cs = append(cs, c.Set) // the prototype's own set, its value within it
 			case emit.CLen:

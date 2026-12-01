@@ -11,6 +11,7 @@ Each was built and run on 2026-12-01. The target files here are research layers,
 - `d/`: the membership in the logic, all four messages, on both triples. `p` runs; every other program is refused.
 - `sent/`: what a program sends. Over `targets/` as it is; and again with SendMessageA and PostMessageA `where 32768 <= m && m <= 49151`.
 - `class/`: §12: a member sent to another class, the kinds (`k_right`, `k_wrong`, over a `targets/` with RICHEDIT), the dialog's bytes, the text with no 0.
+- `audit/`: docs/win32-audit-2026-12-01.md's programs, each built at 870f707b; what the declarations refuse since no longer compiles.
 
 A program is built with its layer before the built-in targets:
 

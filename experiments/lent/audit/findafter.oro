@@ -1,0 +1,16 @@
+use win/print
+use windows/winuser
+use windows/windef
+use windows/minwindef
+use windows/winnt
+use windows/fileapi
+use windows/processenv
+use windows/winbase
+use windows/synchapi
+use windows/shellapi
+use windows/heapapi
+export fn main() {
+    (d, h) = fileapi.FindFirstFileA("*")
+    case h { 'some(f) -> { ignore(fileapi.FindClose(f)); (e, r) = fileapi.FindNextFileA(f); ignore(print.print_int(r)) }; 'none -> () }
+    ignore(print.print_int(7))
+}

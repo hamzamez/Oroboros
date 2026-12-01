@@ -144,7 +144,7 @@ pub fn maybe_save(owner ∈ windef.HWND, edit ∈ windef.HWND, path ∈ Array(0.
 
 // InsertTimeDate: the date and the time, as the user writes them, in the selection's place. Each is 32 bytes, its last a 0 whatever
 // Windows wrote.
-pub fn insert_time_date(edit ∈ windef.HWND) (Bool) {
+pub fn insert_time_date(edit ∈ richedit.RICHEDIT) (Bool) {
     (now, g) = sysinfoapi.GetLocalTime()
     ignore(g)
     date = {
@@ -166,7 +166,7 @@ pub fn insert_time_date(edit ∈ windef.HWND) (Bool) {
 }
 
 // ToggleWrap: whether lines wrap at the window's width now.
-pub fn toggle_wrap(edit ∈ windef.HWND, wraps ∈ Bool) (Bool) {
+pub fn toggle_wrap(edit ∈ richedit.RICHEDIT, wraps ∈ Bool) (Bool) {
     ignore(richedit.SetTargetWidth(edit, if wraps { 1 } else { 0 }))
     !wraps
 }

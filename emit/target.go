@@ -5875,6 +5875,7 @@ type CArg struct {
 	// prototype takes an integer, the integer carrying it (P5).
 	Val int64
 	Set string
+	Str string // a CStr's text
 }
 
 // CArgKind is a C argument term's form.
@@ -5888,6 +5889,7 @@ const (
 	CLen                   // len(s), s a byte table: its length as the C integer of J bits, Signed its type's sign
 	CDiff                  // hi − lo, a segment's length, I hi, J lo, as the C integer of K bits, Signed as CLen's
 	CConst                 // a constant, Val, of the prototype's type at its position, Set (ADR 0141)
+	CStr                   // a C string constant, Str, where the prototype has a C string (ADR 0201)
 	CSize                  // size(r), r a struct the call takes by its address: its layout's size, a constant (ADR 0200)
 	CCtx                   // ctx(f), the address of callback parameter I's environment (ADR 0143)
 )
@@ -5923,6 +5925,11 @@ func (tg *Target) resolveCArgs(q Prim) ([]CArg, error) {
 		switch {
 		case t.Kind == core.KInt:
 			out = append(out, CArg{Kind: CConst, Val: t.Int})
+		case t.Kind == core.KStr:
+			if strings.ContainsRune(t.Str, 0) {
+				return nil, fmt.Errorf("a C string constant ends at its first NUL, and %q holds one", t.Str)
+			}
+			out = append(out, CArg{Kind: CStr, Str: t.Str})
 		case t.Kind == core.KName && t.Name == "null":
 			out = append(out, CArg{Kind: CNull})
 		case t.Kind == core.KApp && len(t.Kids) == 2 && t.Kids[0].Kind == core.KName && t.Kids[0].Name == "amp":
@@ -6191,7 +6198,7 @@ func containsInt(xs []int, x int) bool {
 func (tg *Target) memberOfFamily(n string, q Prim, args []CArg) error {
 	member := false
 	for _, c := range args {
-		if c.Kind == CConst {
+		if c.Kind == CConst || c.Kind == CStr {
 			member = true
 		}
 	}
@@ -6231,6 +6238,10 @@ func (tg *Target) memberOfFamily(n string, q Prim, args []CArg) error {
 				return fmt.Errorf("%s: the constant %d at argument %d is not in %s's parameter set %s", core.ShowName(n), args[i].Val, i+1, q.CSym, core.ShowSet(set))
 			}
 			args[i].Set = set
+		case CStr:
+			if set != "string" {
+				return fmt.Errorf("%s: the string %q at argument %d is where %s has %s", core.ShowName(n), args[i].Str, i+1, q.CSym, core.ShowSet(set))
+			}
 		case CParam, CRef:
 			hll, _, _, ok := tg.CType(q.Args[args[i].I])
 			if args[i].Kind == CRef || ok && hll == "ptr" {
@@ -6270,6 +6281,9 @@ func (tg *Target) HandleKind(ty string) bool {
 // between two of its handles is (ADR 0146 item 2).
 func HandleEq(ty string) string { return "#eq:" + strings.ReplaceAll(ty, ".", ":") }
 
+// PlantKindNoOption gives a handle kind no Option but where a struct has one (TestAWindowsClassIsAKind).
+var PlantKindNoOption bool
+
 // handleEqualities declares each handle kind's equality, h == g at the kind,
 // by the LLVM layer's own integer comparison's template, `icmp eq`, whose
 // operand type is the pointer's: Tier 2, a host operation and no portability
@@ -6283,6 +6297,11 @@ func (tg *Target) handleEqualities() {
 	for ty := range tg.Types {
 		if !tg.HandleKind(ty) {
 			continue
+		}
+		// AND AN OPTION OF ITS KIND (ADR 0146, 0164), NULL its none: a kind no struct
+		// declares an Option of is one a program's own state may hold (ADR 0201)
+		if !PlantKindNoOption {
+			tg.optionLeafPrims([]string{"option(" + ty + ")"})
 		}
 		n := HandleEq(ty)
 		tg.SetPrim(n, Prim{Name: n, Args: []string{ty, ty}, Names: []string{"a", "b"}, Result: "bool", Kind: "expr", Form: eq.Form, Pure: true})

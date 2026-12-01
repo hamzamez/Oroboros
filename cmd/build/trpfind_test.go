@@ -30,9 +30,9 @@ fn bit(b) { if b { 1 } else { 0 } }
 
 export fn main() {
     ignore(bit(case libloaderapi.LoadLibraryA("Msftedit.dll") { 'some(m) -> true; 'none -> false }))
-    case winuser.CreateWindowExA(0, "RICHEDIT50W", "", 4, 0, 0, 300, 200, 'none, 'none, 'none, 'none) {
+    case richedit.Create(0, "", 4, 0, 0, 300, 200, 'none) {
         'some(e) -> {
-            ignore(winuser.SetWindowTextA(e, "one two one three"))
+            ignore(winuser.SetWindowTextA(richedit.window(e), "one two one three"))
             ignore(richedit.ExSetSel(e, record { cpMin : 0, cpMax : 0 }))
             what = bytes(111, 110, 101)
             put = bytes(79, 78, 69)
@@ -47,7 +47,7 @@ export fn main() {
             ignore(print.print_int(bit(find.find_next(e, 5, what))))
             ignore(print.print_int(find.replace_all(e, 1, what, bytes(33, 0, 0))))
             var t := array { 0 : k ∈ 0..63 }
-            n = winuser.GetWindowTextA(e, t)
+            n = winuser.GetWindowTextA(richedit.window(e), t)
             ignore(print.print_int(n))
             ignore(print.print_int(t[0]))
         }
@@ -60,6 +60,7 @@ export fn main() {
 // window procedure hands fr to on_message, which changes the control.
 const trpReplace = `use win/print
 use windows/winuser
+use windows/richedit
 use windows/windef
 use windows/minwindef
 use windows/commdlg
@@ -67,7 +68,7 @@ use windows/libloaderapi
 use find
 use llvm
 
-set S = record { msg ∈ minwindef.UINT, edit ∈ windef.HWND }
+set S = record { msg ∈ minwindef.UINT, edit ∈ richedit.RICHEDIT }
 
 fn step(s ∈ S inout, fr ∈ commdlg.FINDREPLACEA inout, h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (minwindef.LRESULT) {
     asked = s.msg
@@ -82,10 +83,10 @@ fn step(s ∈ S inout, fr ∈ commdlg.FINDREPLACEA inout, h ∈ windef.HWND, m �
 
 export fn main() {
     ignore(case libloaderapi.LoadLibraryA("Msftedit.dll") { 'some(m) -> 1; 'none -> 0 })
-    case winuser.CreateWindowExA(0, "RICHEDIT50W", "", 4, 0, 0, 300, 200, 'none, 'none, 'none, 'none) {
+    case richedit.Create(0, "", 4, 0, 0, 300, 200, 'none) {
         'none -> ignore(print.print_str("no control"))
         'some(e) -> {
-            ignore(winuser.SetWindowTextA(e, "one two one three"))
+            ignore(winuser.SetWindowTextA(richedit.window(e), "one two one three"))
             var s := record { msg : winuser.RegisterWindowMessageA("commdlg_FindReplace"), edit : e }
             var fr := record { hwndOwner : 'none, Flags : 1, lpstrFindWhat : alloc(array { 0 : k ∈ 0..127 }),
                 lpstrReplaceWith : alloc(array { 0 : k ∈ 0..127 }) }
@@ -107,7 +108,7 @@ export fn main() {
                                 quit >= 0 -> {
                                     ignore(print.print_int(quit))
                                     var t := array { 0 : k ∈ 0..63 }
-                                    len2 = winuser.GetWindowTextA(e, t)
+                                    len2 = winuser.GetWindowTextA(richedit.window(e), t)
                                     ignore(print.print_int(len2))
                                     ignore(print.print_int(t[0] * 1000 + t[9]))
                                 }

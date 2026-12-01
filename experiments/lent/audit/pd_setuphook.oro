@@ -1,0 +1,11 @@
+use win/print
+use windows/winuser
+use windows/windef
+use windows/minwindef
+use windows/commdlg
+use windows/wingdi
+use windows/shellapi
+export fn main() {
+    var pd := record { hwndOwner : 'none, hDevMode : 'none, hDevNames : 'none, hDC : 'none, Flags : 8256, nFromPage : 0, nToPage : 0, nMinPage : 0, nMaxPage : 0, nCopies : 1 }
+    ignore(commdlg.PrintDlgA(pd))
+}

@@ -68,7 +68,7 @@ fn bit(b) { if b { 1 } else { 0 } }
 
 export fn main() {
     ignore(bit(case libloaderapi.LoadLibraryA("Msftedit.dll") { 'some(m) -> true; 'none -> false }))
-    case winuser.CreateWindowExA(0, "RICHEDIT50W", "one two three four five six seven eight nine ten", 4, 0, 0, 100, 200, 'none, 'none, 'none, 'none) {
+    case richedit.Create(0, "one two three four five six seven eight nine ten", 4, 0, 0, 100, 200, 'none) {
         'some(e) -> {
             ignore(print.print_int(bit(richedit.GetLineCount(e) > 1)))
             w1 = document.toggle_wrap(e, true)
@@ -77,10 +77,10 @@ export fn main() {
             w2 = document.toggle_wrap(e, w1)
             ignore(print.print_int(bit(w2)))
             ignore(print.print_int(bit(richedit.GetLineCount(e) > 1)))
-            ignore(winuser.SetWindowTextA(e, ""))
+            ignore(winuser.SetWindowTextA(richedit.window(e), ""))
             ignore(document.insert_time_date(e))
             var t := array { 0 : _ ∈ 0..63 }
-            n = winuser.GetWindowTextA(e, t)
+            n = winuser.GetWindowTextA(richedit.window(e), t)
             loop i = 0 { i >= n || i >= 63 -> (); else -> { ignore(print.print_int(t[i])); again(i + 1) } }
         }
         'none -> ignore(print.print_int(0))

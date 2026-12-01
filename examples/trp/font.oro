@@ -31,7 +31,7 @@ pub fn format_of(lf ∈ wingdi.LOGFONTA, points ∈ 0..2^30-1) where len(lf.lfFa
 }
 
 // the whole text in a font
-pub fn set_font(edit ∈ windef.HWND, lf ∈ wingdi.LOGFONTA, points ∈ Int) (Bool) where len(lf.lfFaceName) == 32 {
+pub fn set_font(edit ∈ richedit.RICHEDIT, lf ∈ wingdi.LOGFONTA, points ∈ Int) (Bool) where len(lf.lfFaceName) == 32 {
     if points < 0 || points > 2^30 - 1 { false } else {
         richedit.SetCharFormat(edit, all_text, format_of(lf, points)) != 0
     }
@@ -45,7 +45,7 @@ fn no_font() {
 }
 
 // ChooseFontDlg: the font the user chose, given to the whole text; false where none was.
-pub fn choose_font(owner ∈ windef.HWND, edit ∈ windef.HWND) (Bool) {
+pub fn choose_font(owner ∈ windef.HWND, edit ∈ richedit.RICHEDIT) (Bool) {
     var cf := record { hwndOwner : 'some(owner), lpLogFont : no_font(), iPointSize : 0, Flags : screen_effects, rgbColors : 0, nFontType : 0 }
     r = commdlg.ChooseFontA(cf)
     if r != 0 { set_font(edit, cf.lpLogFont, cf.iPointSize) } else { false }

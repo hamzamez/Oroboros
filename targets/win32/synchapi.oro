@@ -25,7 +25,11 @@ module windows/synchapi {
     repr INIT_ONCE c(Ptr)
     set INIT_ONCE_FN = fn(o ∈ winnt.HANDLE, c ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) calls 0..1
     repr INIT_ONCE_FN c(o, ctx, c) stdcall
-    fn InitOnceExecuteOnce(once ∈ INIT_ONCE inout, f ∈ INIT_ONCE_FN) (r ∈ minwindef.BOOL) {
+    // A BLOCK IS WINDOWS' (ADR 0200, the book's finding 221): its one field is a state or an address Windows follows, so a block the program made,
+    // Ptr 1234567, crashed, hung, or answered that f had run. InitOnceInitialize makes one, and each call gives it back.
+    spec block(p ∈ basetsd.ULONG_PTR) (Bool)
+    fn InitOnceInitialize() (b ∈ INIT_ONCE) ensure block(b.Ptr) { host stmt call InitOnceInitialize(&b) stdcall lib "kernel32" }
+    fn InitOnceExecuteOnce(once ∈ INIT_ONCE inout, f ∈ INIT_ONCE_FN) (r ∈ minwindef.BOOL) where block(once.Ptr) ensure block(once.Ptr) {
         host expr call InitOnceExecuteOnce(&once, f, ctx(f), NULL) stdcall lib "kernel32"
     }
 

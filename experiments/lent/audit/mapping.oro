@@ -1,0 +1,16 @@
+use win/print
+use windows/winuser
+use windows/windef
+use windows/minwindef
+use windows/winnt
+use windows/fileapi
+use windows/processenv
+use windows/winbase
+use windows/synchapi
+use windows/shellapi
+use windows/heapapi
+export fn main() {
+    var op := record { hwnd : 'none, wFunc : 3, pFrom : array { "no-such-file-at-all" }, fFlags : 1556 + 32, fAnyOperationsAborted : 0 }
+    ignore(print.print_int(shellapi.SHFileOperationA(op)))
+    ignore(print.print_int(7))
+}

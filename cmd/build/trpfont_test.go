@@ -32,7 +32,7 @@ fn courier() (r ∈ Array(0..255)) ensure len(r) == 32 {
 }
 export fn main() {
     ignore(bit(case libloaderapi.LoadLibraryA("Msftedit.dll") { 'some(m) -> true; 'none -> false }))
-    case winuser.CreateWindowExA(0, "RICHEDIT50W", "text", 4, 0, 0, 100, 200, 'none, 'none, 'none, 'none) {
+    case richedit.Create(0, "text", 4, 0, 0, 100, 200, 'none) {
         'some(e) -> {
             lf = record { lfHeight : 0, lfWidth : 0, lfEscapement : 0, lfOrientation : 0, lfWeight : 700, lfItalic : 1, lfUnderline : 0, lfStrikeOut : 0,
                 lfCharSet : 0, lfOutPrecision : 0, lfClipPrecision : 0, lfQuality : 0, lfPitchAndFamily : 0, lfFaceName : courier() }
@@ -60,12 +60,12 @@ use llvm as x
 fn bit(b) { if b { 1 } else { 0 } }
 export fn main() {
     ignore(bit(case libloaderapi.LoadLibraryA("Msftedit.dll") { 'some(m) -> true; 'none -> false }))
-    case winuser.CreateWindowExA(0, "RICHEDIT50W", "a\nb\nc\nd\ne\nf\ng\nh\ni\nj\nk\nl", 4, 0, 0, 300, 200, 'none, 'none, 'none, 'none) {
+    case richedit.Create(0, "a\nb\nc\nd\ne\nf\ng\nh\ni\nj\nk\nl", 4, 0, 0, 300, 200, 'none) {
         'some(e) -> case winuser.GetDC('none) {
             'some(dc) -> {
                 (w, h) = printing.page(dc)
                 ignore(print.print_int(bit(w > 1000 && h > 1000)))
-                n = winuser.GetTextLength(e)
+                n = winuser.GetTextLength(richedit.window(e))
                 m = if n < 0 || n > 2^30 { 0 } else { n }
                 ignore(print.print_int(printing.pages(e, dc, w, h, m, false)))
                 k = printing.pages(e, dc, w, 1440, m, false)
@@ -161,13 +161,13 @@ fn run(text, command) {
         }
     }, 0)
 }
-fn at(e ∈ windef.HWND) { (cr, g) = richedit.ExGetSel(e); cr.cpMin }
+fn at(e ∈ richedit.RICHEDIT) { (cr, g) = richedit.ExGetSel(e); cr.cpMin }
 export fn main() {
     ignore(print.print_int(run("37", 1)))
     ignore(print.print_int(run("37", 2)))
     ignore(print.print_int(run("", 1)))
     ignore(bit(case libloaderapi.LoadLibraryA("Msftedit.dll") { 'some(m) -> true; 'none -> false }))
-    case winuser.CreateWindowExA(0, "RICHEDIT50W", "ab\ncde\nf", 4, 0, 0, 300, 200, 'none, 'none, 'none, 'none) {
+    case richedit.Create(0, "ab\ncde\nf", 4, 0, 0, 300, 200, 'none) {
         'some(e) -> {
             ignore(print.print_int(bit(goto.go_to(e, 2))))
             ignore(print.print_int(at(e)))

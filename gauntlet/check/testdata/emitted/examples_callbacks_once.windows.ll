@@ -11,28 +11,29 @@ declare dllimport ptr @GetStdHandle(i32)
 declare dllimport ptr @HeapAlloc(ptr, i32, i64)
 declare dllimport ptr @VirtualAlloc(ptr, i64, i32, i32)
 declare dllimport void @ExitProcess(i32)
+declare dllimport void @InitOnceInitialize(ptr)
 declare void @llvm.trap()
 @.str.0 = private unnamed_addr constant { i64, [21 x i8] } { i64 20, [21 x i8] c"-9223372036854775808\00" }, align 8
 @.str.1 = private unnamed_addr constant { i64, [69 x i8] } { i64 68, [69 x i8] c"print_int: more than 20 digits, which the first arm sends to decimal\00" }, align 8
 
-define internal i64 @"gen_main~fn1"(ptr %v5, ptr %v6, ptr %ctx) #0 {
+define internal i64 @"gen_main~fn1"(ptr %v8, ptr %v9, ptr %ctx) #0 {
 entry:
   %.s6 = alloca i64
   %c0.p = getelementptr inbounds { ptr }, ptr %ctx, i32 0, i32 0
   %c0 = load ptr, ptr %c0.p
-  %v7 = load i64, ptr %c0
-  %v9 = icmp samesign slt i64 %v7, 100
-  br i1 %v9, label %.then2, label %.else3
+  %v10 = load i64, ptr %c0
+  %v12 = icmp samesign slt i64 %v10, 100
+  br i1 %v12, label %.then2, label %.else3
 .then2:
-  %v13 = add nuw nsw i64 %v7, 1
-  store i64 %v13, ptr %.s6
+  %v16 = add nuw nsw i64 %v10, 1
+  store i64 %v16, ptr %.s6
   br label %.join4
 .else3:
-  store i64 %v7, ptr %.s6
+  store i64 %v10, ptr %.s6
   br label %.join4
 .join4:
-  %v10 = load i64, ptr %.s6
-  store i64 %v10, ptr %c0
+  %v13 = load i64, ptr %.s6
+  store i64 %v13, ptr %c0
   ret i64 1
 }
 
@@ -44,24 +45,24 @@ entry:
 }
 
 
-define internal i64 @"gen_main~fn2"(ptr %v23, ptr %v24, ptr %ctx) #0 {
+define internal i64 @"gen_main~fn2"(ptr %v26, ptr %v27, ptr %ctx) #0 {
 entry:
   %.s6 = alloca i64
   %c0.p = getelementptr inbounds { ptr }, ptr %ctx, i32 0, i32 0
   %c0 = load ptr, ptr %c0.p
-  %v25 = load i64, ptr %c0
-  %v27 = icmp samesign slt i64 %v25, 100
-  br i1 %v27, label %.then2, label %.else3
+  %v28 = load i64, ptr %c0
+  %v30 = icmp samesign slt i64 %v28, 100
+  br i1 %v30, label %.then2, label %.else3
 .then2:
-  %v31 = add nuw nsw i64 %v25, 1
-  store i64 %v31, ptr %.s6
+  %v34 = add nuw nsw i64 %v28, 1
+  store i64 %v34, ptr %.s6
   br label %.join4
 .else3:
-  store i64 %v25, ptr %.s6
+  store i64 %v28, ptr %.s6
   br label %.join4
 .join4:
-  %v28 = load i64, ptr %.s6
-  store i64 %v28, ptr %c0
+  %v31 = load i64, ptr %.s6
+  store i64 %v31, ptr %c0
   ret i64 1
 }
 
@@ -73,24 +74,24 @@ entry:
 }
 
 
-define internal i64 @"gen_main~fn3"(ptr %v60, ptr %v61, ptr %ctx) #0 {
+define internal i64 @"gen_main~fn3"(ptr %v66, ptr %v67, ptr %ctx) #0 {
 entry:
   %.s6 = alloca i64
   %c0.p = getelementptr inbounds { ptr }, ptr %ctx, i32 0, i32 0
   %c0 = load ptr, ptr %c0.p
-  %v62 = load i64, ptr %c0
-  %v64 = icmp samesign slt i64 %v62, 100
-  br i1 %v64, label %.then2, label %.else3
+  %v68 = load i64, ptr %c0
+  %v70 = icmp samesign slt i64 %v68, 100
+  br i1 %v70, label %.then2, label %.else3
 .then2:
-  %v68 = add nuw nsw i64 %v62, 1
-  store i64 %v68, ptr %.s6
+  %v74 = add nuw nsw i64 %v68, 1
+  store i64 %v74, ptr %.s6
   br label %.join4
 .else3:
-  store i64 %v62, ptr %.s6
+  store i64 %v68, ptr %.s6
   br label %.join4
 .join4:
-  %v65 = load i64, ptr %.s6
-  store i64 %v65, ptr %c0
+  %v71 = load i64, ptr %.s6
+  store i64 %v71, ptr %c0
   ret i64 0
 }
 
@@ -102,24 +103,24 @@ entry:
 }
 
 
-define internal i64 @"gen_main~fn4"(ptr %v78, ptr %v79, ptr %ctx) #0 {
+define internal i64 @"gen_main~fn4"(ptr %v84, ptr %v85, ptr %ctx) #0 {
 entry:
   %.s6 = alloca i64
   %c0.p = getelementptr inbounds { ptr }, ptr %ctx, i32 0, i32 0
   %c0 = load ptr, ptr %c0.p
-  %v80 = load i64, ptr %c0
-  %v82 = icmp samesign slt i64 %v80, 100
-  br i1 %v82, label %.then2, label %.else3
+  %v86 = load i64, ptr %c0
+  %v88 = icmp samesign slt i64 %v86, 100
+  br i1 %v88, label %.then2, label %.else3
 .then2:
-  %v86 = add nuw nsw i64 %v80, 1
-  store i64 %v86, ptr %.s6
+  %v92 = add nuw nsw i64 %v86, 1
+  store i64 %v92, ptr %.s6
   br label %.join4
 .else3:
-  store i64 %v80, ptr %.s6
+  store i64 %v86, ptr %.s6
   br label %.join4
 .join4:
-  %v83 = load i64, ptr %.s6
-  store i64 %v83, ptr %c0
+  %v89 = load i64, ptr %.s6
+  store i64 %v89, ptr %c0
   ret i64 0
 }
 
@@ -133,121 +134,133 @@ entry:
 
 define i1 @gen_main() #0 {
 entry:
-  %.cell1 = alloca i64
-  %.st2 = alloca [8 x i8], align 8
-  %.env4 = alloca { ptr }
-  %.cell8 = alloca i64
-  %.st9 = alloca [8 x i8], align 8
-  %.env11 = alloca { ptr }
-  %.s20 = alloca i64
-  %.s26 = alloca i64
-  %.cell28 = alloca i64
-  %.st29 = alloca [8 x i8], align 8
-  %.env31 = alloca { ptr }
-  %.cell35 = alloca i64
-  %.st36 = alloca [8 x i8], align 8
-  %.env38 = alloca { ptr }
-  %.s47 = alloca i64
-  %.s53 = alloca i64
-  store i64 0, ptr %.cell1
-  %v1 = getelementptr i8, ptr %.cell1, i64 0
-  store [8 x i8] zeroinitializer, ptr %.st2, align 8
-  %.f3 = getelementptr i8, ptr %.st2, i64 0
-  store i64 0, ptr %.f3, align 8
-  %v3 = getelementptr i8, ptr %.st2, i64 0
-  %.e5 = getelementptr inbounds { ptr }, ptr %.env4, i32 0, i32 0
-  store ptr %v1, ptr %.e5
-  %.c6 = call i32 @InitOnceExecuteOnce(ptr %v3, ptr @"gen_main~fn1~c", ptr %.env4, ptr null)
-  %v17 = sext i32 %.c6 to i64
-  %.f7 = getelementptr i8, ptr %v3, i64 0
-  %v18 = load i64, ptr %.f7, align 8
-  %v19 = load i64, ptr %v1
-  store i64 %v19, ptr %.cell8
-  %v20 = getelementptr i8, ptr %.cell8, i64 0
-  store [8 x i8] zeroinitializer, ptr %.st9, align 8
-  %.f10 = getelementptr i8, ptr %.st9, i64 0
-  store i64 %v18, ptr %.f10, align 8
-  %v21 = getelementptr i8, ptr %.st9, i64 0
-  %.e12 = getelementptr inbounds { ptr }, ptr %.env11, i32 0, i32 0
-  store ptr %v20, ptr %.e12
-  %.c13 = call i32 @InitOnceExecuteOnce(ptr %v21, ptr @"gen_main~fn2~c", ptr %.env11, ptr null)
-  %v35 = sext i32 %.c13 to i64
-  %.f14 = getelementptr i8, ptr %v21, i64 0
-  %v36 = load i64, ptr %.f14, align 8
-  %v37 = load i64, ptr %v20
-  %v38 = call i1 @"win/print.print_int"(i64 %v37)
-  %v40 = icmp eq i64 %v17, 0
-  br i1 %v40, label %.then17, label %.else18
-.then17:
-  store i64 0, ptr %.s20
-  br label %.join19
-.else18:
-  store i64 1, ptr %.s20
-  br label %.join19
-.join19:
-  %v41 = load i64, ptr %.s20
-  %v46 = call i1 @"win/print.print_int"(i64 %v41)
-  %v48 = icmp eq i64 %v35, 0
-  br i1 %v48, label %.then23, label %.else24
-.then23:
-  store i64 0, ptr %.s26
-  br label %.join25
-.else24:
-  store i64 1, ptr %.s26
-  br label %.join25
-.join25:
-  %v49 = load i64, ptr %.s26
-  %v54 = call i1 @"win/print.print_int"(i64 %v49)
-  store i64 0, ptr %.cell28
-  %v56 = getelementptr i8, ptr %.cell28, i64 0
-  store [8 x i8] zeroinitializer, ptr %.st29, align 8
-  %.f30 = getelementptr i8, ptr %.st29, i64 0
-  store i64 0, ptr %.f30, align 8
-  %v58 = getelementptr i8, ptr %.st29, i64 0
-  %.e32 = getelementptr inbounds { ptr }, ptr %.env31, i32 0, i32 0
-  store ptr %v56, ptr %.e32
-  %.c33 = call i32 @InitOnceExecuteOnce(ptr %v58, ptr @"gen_main~fn3~c", ptr %.env31, ptr null)
-  %v72 = sext i32 %.c33 to i64
-  %.f34 = getelementptr i8, ptr %v58, i64 0
-  %v73 = load i64, ptr %.f34, align 8
-  %v74 = load i64, ptr %v56
-  store i64 %v74, ptr %.cell35
-  %v75 = getelementptr i8, ptr %.cell35, i64 0
-  store [8 x i8] zeroinitializer, ptr %.st36, align 8
-  %.f37 = getelementptr i8, ptr %.st36, i64 0
-  store i64 %v73, ptr %.f37, align 8
-  %v76 = getelementptr i8, ptr %.st36, i64 0
-  %.e39 = getelementptr inbounds { ptr }, ptr %.env38, i32 0, i32 0
-  store ptr %v75, ptr %.e39
-  %.c40 = call i32 @InitOnceExecuteOnce(ptr %v76, ptr @"gen_main~fn4~c", ptr %.env38, ptr null)
-  %v90 = sext i32 %.c40 to i64
-  %.f41 = getelementptr i8, ptr %v76, i64 0
-  %v91 = load i64, ptr %.f41, align 8
-  %v92 = load i64, ptr %v75
-  %v93 = call i1 @"win/print.print_int"(i64 %v92)
-  %v95 = icmp eq i64 %v72, 0
-  br i1 %v95, label %.then44, label %.else45
-.then44:
-  store i64 0, ptr %.s47
-  br label %.join46
-.else45:
-  store i64 1, ptr %.s47
-  br label %.join46
-.join46:
-  %v96 = load i64, ptr %.s47
-  %v101 = call i1 @"win/print.print_int"(i64 %v96)
-  %v103 = icmp eq i64 %v90, 0
-  br i1 %v103, label %.then50, label %.else51
-.then50:
-  store i64 0, ptr %.s53
-  br label %.join52
-.else51:
-  store i64 1, ptr %.s53
-  br label %.join52
-.join52:
-  %v104 = load i64, ptr %.s53
-  %v109 = call i1 @"win/print.print_int"(i64 %v104)
-  ret i1 %v109
+  %.st1 = alloca [8 x i8], align 8
+  %.cell3 = alloca i64
+  %.st4 = alloca [8 x i8], align 8
+  %.env6 = alloca { ptr }
+  %.cell10 = alloca i64
+  %.st11 = alloca [8 x i8], align 8
+  %.env13 = alloca { ptr }
+  %.s22 = alloca i64
+  %.s28 = alloca i64
+  %.st30 = alloca [8 x i8], align 8
+  %.cell32 = alloca i64
+  %.st33 = alloca [8 x i8], align 8
+  %.env35 = alloca { ptr }
+  %.cell39 = alloca i64
+  %.st40 = alloca [8 x i8], align 8
+  %.env42 = alloca { ptr }
+  %.s51 = alloca i64
+  %.s57 = alloca i64
+  store [8 x i8] zeroinitializer, ptr %.st1, align 8
+  %v0 = getelementptr i8, ptr %.st1, i64 0
+  call void @InitOnceInitialize(ptr %v0)
+  %.f2 = getelementptr i8, ptr %v0, i64 0
+  %v3 = load i64, ptr %.f2, align 8
+  store i64 0, ptr %.cell3
+  %v5 = getelementptr i8, ptr %.cell3, i64 0
+  store [8 x i8] zeroinitializer, ptr %.st4, align 8
+  %.f5 = getelementptr i8, ptr %.st4, i64 0
+  store i64 %v3, ptr %.f5, align 8
+  %v6 = getelementptr i8, ptr %.st4, i64 0
+  %.e7 = getelementptr inbounds { ptr }, ptr %.env6, i32 0, i32 0
+  store ptr %v5, ptr %.e7
+  %.c8 = call i32 @InitOnceExecuteOnce(ptr %v6, ptr @"gen_main~fn1~c", ptr %.env6, ptr null)
+  %v20 = sext i32 %.c8 to i64
+  %.f9 = getelementptr i8, ptr %v6, i64 0
+  %v21 = load i64, ptr %.f9, align 8
+  %v22 = load i64, ptr %v5
+  store i64 %v22, ptr %.cell10
+  %v23 = getelementptr i8, ptr %.cell10, i64 0
+  store [8 x i8] zeroinitializer, ptr %.st11, align 8
+  %.f12 = getelementptr i8, ptr %.st11, i64 0
+  store i64 %v21, ptr %.f12, align 8
+  %v24 = getelementptr i8, ptr %.st11, i64 0
+  %.e14 = getelementptr inbounds { ptr }, ptr %.env13, i32 0, i32 0
+  store ptr %v23, ptr %.e14
+  %.c15 = call i32 @InitOnceExecuteOnce(ptr %v24, ptr @"gen_main~fn2~c", ptr %.env13, ptr null)
+  %v38 = sext i32 %.c15 to i64
+  %.f16 = getelementptr i8, ptr %v24, i64 0
+  %v39 = load i64, ptr %.f16, align 8
+  %v40 = load i64, ptr %v23
+  %v41 = call i1 @"win/print.print_int"(i64 %v40)
+  %v43 = icmp eq i64 %v20, 0
+  br i1 %v43, label %.then19, label %.else20
+.then19:
+  store i64 0, ptr %.s22
+  br label %.join21
+.else20:
+  store i64 1, ptr %.s22
+  br label %.join21
+.join21:
+  %v44 = load i64, ptr %.s22
+  %v49 = call i1 @"win/print.print_int"(i64 %v44)
+  %v51 = icmp eq i64 %v38, 0
+  br i1 %v51, label %.then25, label %.else26
+.then25:
+  store i64 0, ptr %.s28
+  br label %.join27
+.else26:
+  store i64 1, ptr %.s28
+  br label %.join27
+.join27:
+  %v52 = load i64, ptr %.s28
+  %v57 = call i1 @"win/print.print_int"(i64 %v52)
+  store [8 x i8] zeroinitializer, ptr %.st30, align 8
+  %v58 = getelementptr i8, ptr %.st30, i64 0
+  call void @InitOnceInitialize(ptr %v58)
+  %.f31 = getelementptr i8, ptr %v58, i64 0
+  %v61 = load i64, ptr %.f31, align 8
+  store i64 0, ptr %.cell32
+  %v63 = getelementptr i8, ptr %.cell32, i64 0
+  store [8 x i8] zeroinitializer, ptr %.st33, align 8
+  %.f34 = getelementptr i8, ptr %.st33, i64 0
+  store i64 %v61, ptr %.f34, align 8
+  %v64 = getelementptr i8, ptr %.st33, i64 0
+  %.e36 = getelementptr inbounds { ptr }, ptr %.env35, i32 0, i32 0
+  store ptr %v63, ptr %.e36
+  %.c37 = call i32 @InitOnceExecuteOnce(ptr %v64, ptr @"gen_main~fn3~c", ptr %.env35, ptr null)
+  %v78 = sext i32 %.c37 to i64
+  %.f38 = getelementptr i8, ptr %v64, i64 0
+  %v79 = load i64, ptr %.f38, align 8
+  %v80 = load i64, ptr %v63
+  store i64 %v80, ptr %.cell39
+  %v81 = getelementptr i8, ptr %.cell39, i64 0
+  store [8 x i8] zeroinitializer, ptr %.st40, align 8
+  %.f41 = getelementptr i8, ptr %.st40, i64 0
+  store i64 %v79, ptr %.f41, align 8
+  %v82 = getelementptr i8, ptr %.st40, i64 0
+  %.e43 = getelementptr inbounds { ptr }, ptr %.env42, i32 0, i32 0
+  store ptr %v81, ptr %.e43
+  %.c44 = call i32 @InitOnceExecuteOnce(ptr %v82, ptr @"gen_main~fn4~c", ptr %.env42, ptr null)
+  %v96 = sext i32 %.c44 to i64
+  %.f45 = getelementptr i8, ptr %v82, i64 0
+  %v97 = load i64, ptr %.f45, align 8
+  %v98 = load i64, ptr %v81
+  %v99 = call i1 @"win/print.print_int"(i64 %v98)
+  %v101 = icmp eq i64 %v78, 0
+  br i1 %v101, label %.then48, label %.else49
+.then48:
+  store i64 0, ptr %.s51
+  br label %.join50
+.else49:
+  store i64 1, ptr %.s51
+  br label %.join50
+.join50:
+  %v102 = load i64, ptr %.s51
+  %v107 = call i1 @"win/print.print_int"(i64 %v102)
+  %v109 = icmp eq i64 %v96, 0
+  br i1 %v109, label %.then54, label %.else55
+.then54:
+  store i64 0, ptr %.s57
+  br label %.join56
+.else55:
+  store i64 1, ptr %.s57
+  br label %.join56
+.join56:
+  %v110 = load i64, ptr %.s57
+  %v115 = call i1 @"win/print.print_int"(i64 %v110)
+  ret i1 %v115
 }
 
 define i1 @"win/print.print_int"(i64 %v0) #0 {

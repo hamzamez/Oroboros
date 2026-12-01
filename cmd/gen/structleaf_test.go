@@ -20,9 +20,9 @@ use windows/wingdi
 use windows/commdlg
 use llvm as x
 export fn main() {
-    case winuser.CreateWindowExA(0, "STATIC", "x", 0, 0, 0, 30, 20, 'none, 'none, 'none, 'none) {
+    case richedit.Create(0, "x", 0, 0, 0, 30, 20, 'none) {
         'some(e) -> {
-            k = winuser.GetTextLength(e)
+            k = winuser.GetTextLength(richedit.window(e))
             m = if k < 0 || k > 1000 { 0 } else { k }
             ignore(m)
             ` + use + `

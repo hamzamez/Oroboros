@@ -1422,6 +1422,11 @@ func (p *printer) cCall(q emit.Prim, s *ir.Stmt) {
 				ll = "i64"
 			}
 			ops, tys = append(ops, fmt.Sprintf("%s %d", ll, c.Val)), append(tys, ll)
+		case emit.CStr:
+			// a C string constant's bytes, past its table's length (ADR 0201)
+			r := "%" + p.fresh("c")
+			p.line("%s = getelementptr inbounds i8, ptr %s, i64 8", r, p.str(c.Str))
+			ops, tys = append(ops, "ptr "+r), append(tys, "ptr")
 		case emit.CRef:
 			// &x: the struct's fresh copy, a reference, by its address (ADR 0130)
 			if c.Set != "" {

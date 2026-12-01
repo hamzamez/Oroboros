@@ -1923,6 +1923,16 @@ func (r *refiner) discharge(name string, p Prim, args []*core.Term, f *facts) (b
 	if !PlantWhereProjectionUnread {
 		where = core.ProjectBound(where, sub)
 	}
+	// a reference bound to a name is what it was built of: it is the one call's
+	if !PlantRefFieldOpaque && !PlantRefUnresolved {
+		for n, a := range sub {
+			if a.Kind == core.KName {
+				if ref := r.refTerms[a.Name]; ref != nil && ref.Op().Name == core.RefName {
+					sub[n] = ref
+				}
+			}
+		}
+	}
 	want := r.tgt.refFields(core.Rename2(where, sub))
 	// THE HOST'S OWN LAWS (hostlaw.go), a claim over a string's bytes being one
 	// over a table, and A CLOSED FORMULA BY EVALUATION, its first false instance

@@ -42,20 +42,20 @@ pub fn answer(h ∈ windef.HWND, m ∈ 0..2^32-1, w ∈ 0..2^32-1) (0..1) {
 }
 
 // the caret at a line's beginning, the first line 1; false where there is no such line
-pub fn go_to(edit ∈ windef.HWND, line ∈ Int) (Bool) {
+pub fn go_to(edit ∈ richedit.RICHEDIT, line ∈ Int) (Bool) {
     if line < 1 || line > 2^31 - 1 { false } else {
         k = richedit.LineIndex(edit, line - 1)
         if k < 0 || k > 2^31 - 1 { false } else {
             ignore(richedit.ExSetSel(edit, record { cpMin : k, cpMax : k }))
             ignore(richedit.ScrollCaret(edit))
-            ignore(winuser.SetFocus('some(edit)))
+            ignore(winuser.SetFocus('some(richedit.window(edit))))
             true
         }
     }
 }
 
 // GoToDlg: the line the user asks for, and the caret there.
-pub fn ask(owner ∈ windef.HWND, edit ∈ windef.HWND) (Bool) {
+pub fn ask(owner ∈ windef.HWND, edit ∈ richedit.RICHEDIT) (Bool) {
     r = winuser.DialogBoxIndirectParamA('none, template_bytes(), 'some(owner), fn(h, m, w, l) { answer(h, m, w & (2^32 - 1)) }, 0)
     go_to(edit, r)
 }

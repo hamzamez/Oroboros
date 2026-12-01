@@ -1,0 +1,7 @@
+use win/print
+use windows/winuser
+use windows/minwindef
+export fn main() {
+    r = winuser.DialogBoxIndirectParamA('none, array { 0, 0, 0, 128, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 10, 0, 10, 0 }, 'none, fn(h, m, w, l) { if m == 272 { ignore(winuser.EndDialog(h, 5)) }; 0 }, 0)
+    ignore(print.print_int(r))
+}

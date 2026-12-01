@@ -1,6 +1,7 @@
 package emit
 
 import (
+	"errors"
 	"go/ast"
 	"go/parser"
 	"go/token"
@@ -69,11 +70,16 @@ func directPrimWrites(t *testing.T, name, src string) []string {
 // compiler's source, its tests included. Planted: the forms a write may take,
 // keep.go's before analysismemofix-2026-11-28 among them, each found.
 func TestEveryWriteOfADeclarationTakesAVersion(t *testing.T) {
+	read := 0
 	for _, dir := range []string{"core", "emit", "ir", "presburger", "cmd", "gauntlet"} {
 		err := filepath.WalkDir(filepath.Join("..", dir), func(p string, d fs.DirEntry, err error) error {
+			if errors.Is(err, fs.ErrNotExist) {
+				return nil // another package's test made it and removed it, mid-walk
+			}
 			if err != nil {
 				return err
 			}
+			read++
 			if d.IsDir() || !strings.HasSuffix(p, ".go") || filepath.Base(p) == "version.go" {
 				return nil
 			}
@@ -85,6 +91,9 @@ func TestEveryWriteOfADeclarationTakesAVersion(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+	}
+	if read < 500 {
+		t.Errorf("%d files read: the walk does not reach the compiler's source", read)
 	}
 	for _, w := range []string{"tg.Prims[n] = p", "delete(tg.Prims, n)", "tg.Prims[n].Args[0] = s",
 		"a, tg.Prims[n] = 1, p", "m := tg.Prims", "tg.Prims = nil"} {

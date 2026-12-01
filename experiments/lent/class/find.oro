@@ -1,0 +1,16 @@
+use win/print
+use windows/winuser
+use windows/windef
+use windows/commctrl
+use windows/richedit
+use windows/minwindef
+use windows/libloaderapi
+fn on(w ∈ windef.HWND) () { var ft := record { chrg : record { cpMin : 0, cpMax : -1 }, lpstrText : array { 97, 0, 98, 0 }, chrgText : record { cpMin : 0, cpMax : 0 } }; r = richedit.FindTextEx(w, 1, ft); ignore(print.print_int(r)) }
+export fn main() {
+    ignore(case libloaderapi.LoadLibraryA("Msftedit.dll") { 'some(m) -> 1; 'none -> 0 })
+    ignore(commctrl.InitCommonControlsEx(record { dwICC : 255 }))
+    case winuser.CreateWindowExA(0, "RICHEDIT50W", "", 4, 0, 0, 100, 50, 'none, 'none, 'none, 'none) {
+        'some(w) -> { on(w); ignore(print.print_int(7)) }
+        'none -> ignore(print.print_str("no window"))
+    }
+}

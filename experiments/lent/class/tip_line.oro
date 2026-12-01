@@ -1,0 +1,14 @@
+use win/print
+use windows/winuser
+use windows/windef
+use windows/commctrl
+use windows/richedit
+use windows/minwindef
+fn on(w ∈ windef.HWND) () { ignore(richedit.ExLineFromChar(w, 1234567)) }
+export fn main() {
+    ignore(commctrl.InitCommonControlsEx(record { dwICC : 255 }))
+    case winuser.CreateWindowExA(0, "tooltips_class32", "", 2^31, 0, 0, 100, 50, 'none, 'none, 'none, 'none) {
+        'some(w) -> { on(w); ignore(print.print_int(7)) }
+        'none -> ignore(print.print_str("no window"))
+    }
+}

@@ -1,0 +1,18 @@
+use win/print
+use windows/winuser
+use windows/windef
+use windows/richedit
+use windows/libloaderapi
+fn on(e ∈ richedit.RICHEDIT) () {
+    ignore(winuser.SetWindowTextA(richedit.window(e), "one two"))
+    ignore(richedit.ExSetSel(e, record { cpMin : 1, cpMax : 5 }))
+    (cr, r) = richedit.ExGetSel(e)
+    ignore(print.print_int(cr.cpMin * 10 + cr.cpMax))
+}
+export fn main() {
+    ignore(case libloaderapi.LoadLibraryA("Msftedit.dll") { 'some(m) -> 1; 'none -> 0 })
+    case richedit.Make(0, "RICHEDIT50W", "", 4, 0, 0, 200, 100, 'none) {
+        'some(e) -> on(e)
+        'none -> ignore(print.print_str("no window"))
+    }
+}

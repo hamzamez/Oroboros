@@ -322,3 +322,20 @@ activation to the next, so it is refused there, and the symbol needs no index.
 3. **TinyRetroPad sends eleven messages raw, not seven**: `tell(e, m)` sends five. In the repository there are 51 raw sends, 20 of them `WM_USER`'s.
 4. **`DispatchMessageA`'s claim is not decided today**, even for the loop every program writes: its `where` reads the fields of a struct passed by address, and
    the decision does not see through the encoding. Found by running it; the build has to add it.
+
+## 12. Two declarations whose domain is not stated, and a third
+
+hamza agreed to §11's surface (2026-12-01: "agree. anymore questions for me?"). Asking what it would still trust, ten programs were run on both triples.
+
+1. **A member is sound only for its window's class.** `richedit.ExLineFromChar(w, 1234567)` with w a tooltip: 0xc0000005 on both. 1078 is
+   EM_EXLINEFROMCHAR to a rich edit control, whose `l` is a character's index, and TTM_SETTOOLINFOW to a tooltip, whose `l` is an address. Below 1024 and at
+   the common controls' own ranges a number is one message; from 1024 to 0x7FFF it is its class's. So §8's "every other message a member" needs the class.
+   - *A kind for each class*, run: `set RICHEDIT = host "RICHEDIT__*"`, the members' `w ∈ RICHEDIT`, `richedit.window(e)` its HWND. The right program prints 15 on both
+     triples, and the tooltip is refused: *w is HWND, but RICHEDIT is required here*. What makes one must fix the class: `call CreateWindowExA(xs, "RICHEDIT50W", …)`, a C string
+     constant among a C call's arguments, refused today (*a C argument is a parameter, a constant, &x, …*).
+   - *A claim on the class's name*, `where c == "RICHEDIT50W"`, run: outside the decided fragment, even for the same literal twice.
+   - *A `spec class(w)`*, true for a window's life: a record's field that holds the window would need it in its set, and a
+     separation inside a former is refused today. Not run.
+2. **A dialog's template is bytes Windows interprets.** `DialogBoxIndirectParamA` of 18 bytes that promise 200 controls: 0xc0000005 on both. With one promised and none given it answered
+   -1, and with none promised, 5. Its set is a language of byte tables no `where` here states.
+3. **`FindTextEx`'s text needs its UTF-16 0**, and `array { 97, 0, 98, 0 }` compiles; it answered -1. A `where` on the field's last two bytes states it, and needs no decision.

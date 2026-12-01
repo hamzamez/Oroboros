@@ -8,7 +8,7 @@ the step as before it.
 
 That claim has a condition, and chapter 2 stated it in one section (§2.11) and moved on: the
 replaced thing must do nothing but have a value. This chapter is the fifth brick, and it is not a
-new form. **There is no effect form** ([ADR 0010](../decisions/0010-effects-as-structural-rules.md)): no `IO`, no `do`, no `async`, nothing to import. There is
+new form. **There is no effect form**: no `IO`, no `do`, no `async`, nothing to import. There is
 one word in a target's file, and a rule about what reduction may not do to an expression that
 reaches it.
 
@@ -20,7 +20,7 @@ saying so: in what order do things happen?
 The examples are in [code/effects/](code/effects/). Most run on the `tutorial` target, where
 `f`, `g`, `h` have no effect and `shout`, `whisper`, `tick` have one; the last sections compile
 real programs that print. `go run docs/book/check.go docs/book/06-effects.md` re-runs every block.
-Checked 2026-11-27.
+Checked 2026-12-01.
 
 ---
 
@@ -127,8 +127,7 @@ and gives a `num`, exactly as `f` does.
 Three things follow, and each gets a section later:
 
 - **The word belongs to a host operation, and a program cannot write it** on its own functions.
-  Whether a function you define has an effect is computed from what it calls (§6.10,
-  [ADR 0010](../decisions/0010-effects-as-structural-rules.md)).
+  Whether a function you define has an effect is computed from what it calls (§6.10).
 
 <!-- file docs/book/code/effects/no-pure.oro.txt -->
 ```go
@@ -251,6 +250,22 @@ fn() { t = tick(); 7 }
 
 Dead-code elimination is one of the first things any optimizing compiler does. Here it is not a
 separate pass. It is β on a parameter that appears no times, with one condition.
+
+The condition is where compilers have hurt people. A careful C program that has finished with a
+password overwrites the buffer before giving the memory back:
+
+```c
+memset(password, 0, sizeof password);
+free(password);
+```
+
+To an optimizer the `memset` is a write that nothing reads afterwards, so it has no effect the
+program can observe, so it is dead code, and several widely used compilers remove it. The
+password then stays in memory for whoever reads that memory next. The compilers are following
+their rules and the programmers are following theirs; they disagree about what counts as an
+effect. The repair, years later, was a second function the compiler promises never to drop
+(`explicit_bzero`, `memset_s`, `SecureZeroMemory`). Whether an operation "does something" is a
+decision somebody has to write down, and here it is written in one place, beside the operation.
 
 ## 6.6 Copying: purity is not cheapness
 
@@ -519,7 +534,7 @@ oro: docs/book/code/def/no-effect.oro: the body of noisy is a computation, not a
 A top-level name is an abbreviation, replaced by its definition wherever it appears (δ). That is
 copying, and there is no place *before* the copies to do the effect once, since a file's
 definitions are not in any order and do not run. So a top-level definition must be a value
-([ADR 0064](../decisions/0064-a-file-is-a-theory-and-a-declaration-is-a-header-and-one-body.md): a constant is a value). Every
+(a constant is a value). Every
 `fn` is one. Inside a function, `noisy = shout(1)` is fine: a block is in order, and the shout
 happens at that line.
 
@@ -585,10 +600,16 @@ The rule is: applying a host operation has an effect unless the target says `pur
 function of yours has one if evaluating its body does; and a literal, a name or a function, just
 standing there, has none.
 
-This is a real limit, and it should be said plainly. Nothing in a header says whether a function
-has an effect. You cannot write "this function does not print" and have it checked: effect types
-were decided against ([ADR 0010](../decisions/0010-effects-as-structural-rules.md), its "Why not"). §6.14 says
-what was bought with that.
+This is a real limit, and it should be said plainly. Nothing in a definition's header says whether
+it has an effect. You cannot write "this function does not print" on a function of yours and have
+it checked: effect types were decided against, and §6.14 says what was bought with that.
+
+There is one place the word may be asked for, and it is the other way round: a function you
+*receive*. A definition that takes a function as a parameter may require a pure one, `c ∈
+fn(u ∈ Int, v ∈ Int) (Int) pure`, and then each call owes an argument that reaches no effect.
+That is how a sort can reason about its comparator, and it is chapter 17's, since it needs
+sets. The word is still a claim about what is called, never a declaration that makes
+something so.
 
 ## 6.11 A statement is a binding nobody reads
 
@@ -635,8 +656,7 @@ oro: a statement's value is a function, shout, which does nothing until it is ap
   and a function has no effect until it is applied, so the statement could only be dead code. It
   is the likeliest slip of someone arriving from a language where a bare name can be a call, and
   a line that silently did nothing would be the worst way to learn it. If you do mean to name a
-  function and drop it, `ignore(shout)` says so
-  ([ADR 0116](../decisions/0116-a-statement-whose-value-is-a-function-is-refused.md)).
+  function and drop it, `ignore(shout)` says so.
 
 Languages descended from Algol have two kinds of thing, expressions (which have values) and
 statements (which do something), with separate rules for each. Here there is one kind. A
@@ -867,13 +887,13 @@ with an effect in the bottom, and one word in a target's file says which.
 
 Three later chapters meet effects again, and each adds one thing:
 
-- **Repetition** ([chapter 13](README.md)). A function's body may run many times. An effect
+- **Repetition** ([chapter 13](13-loop.md)). A function's body may run many times. An effect
   written outside a loop and used inside it must not be moved in, or one print becomes a
   thousand. It is §6.8's rule with a loop where the branch was.
-- **State** ([chapter 15](README.md)). Writing to storage is an effect, and so is reading storage
+- **State** ([chapter 15](15-state.md)). Writing to storage is an effect, and so is reading storage
   that may be written. It is an effect the language itself has, where all of this chapter's came
   from the host.
-- **Failures** ([chapter 16](README.md)). Giving up is an effect too: it is something an
+- **Failures** ([chapter 16](16-failures.md)). Giving up is an effect too: it is something an
   expression does besides having a value.
 
 ---
@@ -884,7 +904,8 @@ Three later chapters meet effects again, and each adds one thing:
 - **Equals may replace equals** only where there is no effect. Reduction is replacement of equals
   by equals, so effects are its one condition.
 - **One word, `pure`, on each host operation**, in the target's file. No word means an effect. A
-  program cannot write it; a function of yours has an effect if applying it reaches one.
+  program cannot write it on its own definitions; a function of yours has an effect if applying it
+  reaches one. A definition may *require* a pure function as a parameter (chapter 17).
 - **Without an effect, an expression may be dropped, copied and moved. With one, it is evaluated
   exactly once, where it was written, in the order written.** Gentzen's weakening, contraction
   and exchange, each denied.
@@ -901,6 +922,25 @@ Three later chapters meet effects again, and each adds one thing:
   without parentheses is not a call, and vanishes.
 - **The default is "has an effect"**, because a forgotten mark should make a program slow, not
   wrong.
+
+## Not built yet, and the decisions
+
+Not built, by decision: an effect in a type. No header of a definition says "this does not
+print", and none is planned. The one checked use of the word outside a target's file is a
+parameter that must be a pure function
+([ADR 0178](../decisions/0178-a-function-parameters-set-is-an-arrow-and-a-pure-one-is-a-symbol-of-the-logic.md)).
+
+The decisions behind the chapter, each with what was rejected: effects are a condition on
+reduction and not a form ([ADR 0010](../decisions/0010-effects-as-structural-rules.md), whose
+"Why not" is the case against effect types); work stays where it was written
+([0071](../decisions/0071-work-stays-where-it-was-written.md)); a fold is an equation between pure
+terms ([0114](../decisions/0114-a-fold-is-an-equation-between-pure-terms.md)); a top-level constant
+is a value
+([0064](../decisions/0064-a-file-is-a-theory-and-a-declaration-is-a-header-and-one-body.md)); a
+statement whose value is a function is refused
+([0116](../decisions/0116-a-statement-whose-value-is-a-function-is-refused.md)).
+
+---
 
 Next: [chapter 7, Integers](07-integers.md). Part I was about how a program is reduced; part II
 is about what it computes with, starting with the numbers that have been standing in the examples

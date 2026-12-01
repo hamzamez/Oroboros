@@ -322,6 +322,12 @@ moved past that call is another value. Which binder is a window is its declarati
 calls a declaration answering one, and only there, a pure host call with a table parameter applied to a bound variable
 is a read of a table through it, as an observer's is. Every other program reduces as it did.
 
+### A call of a function not yet known (2026-12-01)
+
+(x a), x a variable, reads a table or calls a function, and for a call the term cannot say what it does: the arrow's latent effect is known when the function is. **The program says what x may hold** (0-CFA,
+`core/latent.go`, [latent](../../gauntlet/results/latent-2026-12-01.md)): a call of a variable that may hold a λ that does something is `((#fn x) a…)`, impure while x is a variable and (v a…) when it is v. Whether a definition applied to functions
+does anything is its body's, a call of its own parameter being as pure as the argument, and the arguments'.
+
 ### An observer applied to a bound variable is such a read (2026-10-21)
 
 ADR 0069 lets a pure host call with scalar results read a live buffer at a table parameter, an

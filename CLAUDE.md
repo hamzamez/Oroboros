@@ -686,6 +686,8 @@ ensure r <= n`, n unread, owed nothing of x ∈ -5..5, and `t[x]` after `f(x)` c
 ~~an effect at a loop's exit dropped~~ fixed ([effects](gauntlet/results/effects-2026-12-01.md), finding 227): `{ o := 2; ignore(io.print_int(n)); () }` at an exit printed
 nothing where o alone is read after. ~~both arms of a tuple pattern's conditional written~~ fixed (the same, 229): `(a, b) = if c { o := 2; (7, 2) } else { (1, 2) }` wrote o whatever c was,
 on every target, since cells.
+~~a call of a function not yet known dropped~~ fixed ([latent](gauntlet/results/latent-2026-12-01.md), finding 235): `rep(fn(w) { ignore(io.print_int(w)) })` printed nothing,
+since effects. ~~a definition's local read for a cell~~ fixed (the same, 234): a definition applied to a λ that reads a cell of one of its locals' name.
 and what a message's lParam is the address of, with what a program sends, asked of the logic (ADR 0200,
 [lent](gauntlet/results/lent-2026-12-01.md)).
 

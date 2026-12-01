@@ -34,6 +34,14 @@ func ShowName(n string) string {
 	if strings.HasPrefix(n, "#") {
 		return n
 	}
+	// an expanded definition's binder is the name the program wrote (hintsApart)
+	if i := strings.Index(n, apartSuffix); i > 0 {
+		k := i + len(apartSuffix)
+		for k < len(n) && n[k] >= '0' && n[k] <= '9' {
+			k++
+		}
+		return ShowName(n[:i] + n[k:])
+	}
 	// a kept call's fresh symbol is the definition the program wrote (ADR 0160)
 	if k, ok := strings.CutPrefix(n, KeptCallPrefix); ok {
 		return ShowName(strings.ReplaceAll(k, "·", "."))
@@ -203,7 +211,7 @@ func splitTop(s string) []string {
 func ShowIndex(table, at *Term) string { return showAt(table, pPost) + "[" + ShowTerm(at) + "]" }
 
 // ShowTerm is a core term as J writes it.
-func ShowTerm(t *Term) string { return showAt(t, pLowest) }
+func ShowTerm(t *Term) string { return showAt(stripFnCalls(t), pLowest) }
 
 // ShowTerms renders each term of a list, separated as J separates a list.
 func ShowTerms(ts []*Term) string {

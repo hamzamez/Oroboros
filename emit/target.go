@@ -4653,6 +4653,7 @@ func (tg *Target) Env(p *core.Program) (*core.Env, error) {
 		}
 	}
 	tg.Cache().Store(constantsKey{}, consts)
+	e.MarkLatent(p)
 	e.MarkRecursive()
 	e.MarkIgnored()
 	return e, e.CheckDefs()

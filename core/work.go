@@ -134,6 +134,9 @@ func (w *workWalk) lam(f *Term, d int, flags []bool, once bool) int {
 // eliminates reports whether (op λ) applies λ once: op is data or a host call
 // in progress, not a definition, a primitive or a variable holding a λ.
 func (w *workWalk) eliminates(op *Term, d int) bool {
+	if isFnCall(op) {
+		op = op.Kids[1] // a call of an unknown function is its variable's
+	}
 	switch op.Kind {
 	case KApp:
 		return true

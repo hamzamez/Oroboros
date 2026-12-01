@@ -1425,6 +1425,11 @@ func (c *cellTr) expandHigherIf(t *Term, picks func(*Term) bool) (*Term, bool) {
 	if !cellLam {
 		return nil, false
 	}
+	// THE DEFINITION'S BINDERS ARE NAMED APART from all its λs mention and from the cells in scope: it is put where they
+	// stand, and what follows opens a binder by its name (the book's finding 234)
+	if !PlantExpandedCaptures {
+		d = c.hintsApart(d)
+	}
 	m := map[string]*Term{}
 	var names []string
 	var vals []*Term
@@ -1443,6 +1448,37 @@ func (c *cellTr) expandHigherIf(t *Term, picks func(*Term) bool) (*Term, bool) {
 	}
 	return body, true
 }
+
+// apartSuffix marks a binder of an expanded definition, what a message shows being the name before it.
+const apartSuffix = "#'"
+
+// hintsApart is t with each binder a program wrote under a name of its own.
+func (c *cellTr) hintsApart(t *Term) *Term {
+	if t == nil || len(t.Kids) == 0 {
+		return t
+	}
+	kids := make([]*Term, len(t.Kids))
+	for i, k := range t.Kids {
+		kids[i] = c.hintsApart(k)
+	}
+	u := *t
+	u.Kids = kids
+	if t.Kind == KFn {
+		u.Params = append([]string(nil), t.Params...)
+		for i, p := range u.Params {
+			if !strings.HasPrefix(p, "#") {
+				p, _, _ = strings.Cut(p, apartSuffix)
+				c.n++
+				u.Params[i] = fmt.Sprintf("%s%s%d", p, apartSuffix, c.n)
+			}
+		}
+	}
+	return &u
+}
+
+// PlantExpandedCaptures puts a definition's body beside its λ with the names it was written with: `fn search(m, f) { n = m + 5; f(n) + n }` at
+// fn(d) { n + d }, n the caller's cell, reads its own n for the cell's (TestAnExpandedDefinitionCapturesNothing).
+var PlantExpandedCaptures bool
 
 // expandFor is t with every application of a definition of the program's to a
 // λ that mentions the place b expanded (expandHigherIf), inner ones first and
@@ -1495,9 +1531,14 @@ func betaLams(t *Term) *Term {
 		kids[i] = betaLams(k)
 	}
 	if h := kids[0]; h.Kind == KFn && len(h.Params) == len(kids)-1 && len(h.Params) > 1 {
-		body := h.Body()
-		for i := len(h.Params) - 1; i >= 0; i-- {
-			body = App(Fn([]string{h.Params[i]}, body), kids[1+i])
+		// each argument is written where the parameters before it are bound, and mentions none
+		names := h.Params
+		if !PlantExpandedCaptures {
+			names = apartFrom(h.Params, kids...)
+		}
+		body := h.OpenWith(namesTerms(names))
+		for i := len(names) - 1; i >= 0; i-- {
+			body = App(Fn([]string{names[i]}, body), kids[1+i])
 		}
 		return body
 	}

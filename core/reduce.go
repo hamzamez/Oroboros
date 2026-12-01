@@ -2776,17 +2776,21 @@ func (e *Env) pureTerm(t *Term, seen map[string]bool) bool {
 			// (outcells-2026-10-09).
 			b := a
 			for b.Kind == KFn {
-				b = b.Body()
+				b = openRun(b)
 			}
-			if !e.pureTerm(b, seen) {
+			if !e.pureTerm(b, seen) || e.latentArg(op, a, seen) {
 				return false
 			}
 		}
 		switch op.Kind {
 		case KFn:
-			return e.pureTerm(op.Body(), seen) // applying a λ runs its body
+			return e.pureTerm(openRun(op), seen) // applying a λ runs its body
 		case KName:
-			return e.pureName(op.Name, seen)
+			return e.pureCall(op.Name, len(t.Args()), seen)
+		}
+		// a call of a function not yet known has its latent effect (latent.go)
+		if isFnCall(op) && e.unknownFn(op.Kids[1]) {
+			return false
 		}
 		return e.pureTerm(op, seen)
 	}
@@ -2809,7 +2813,21 @@ func (e *Env) pureName(n string, seen map[string]bool) bool {
 	}
 	seen[n] = true
 	for body.Kind == KFn {
-		body = body.Body()
+		body = openRun(body)
+	}
+	return e.pureTerm(body, seen)
+}
+
+// pureCall is pureName of a definition applied to k arguments: one that answers a λ, a static pair, runs none of it.
+func (e *Env) pureCall(n string, k int, seen map[string]bool) bool {
+	body, ok := e.Defs[n]
+	if e.Prim[n] || !ok || seen[n] {
+		return e.pureName(n, seen)
+	}
+	seen[n] = true
+	for body.Kind == KFn && (k > 0 || len(body.Params) == 0) {
+		k -= max(len(body.Params), 1)
+		body = openRun(body)
 	}
 	return e.pureTerm(body, seen)
 }
@@ -3304,9 +3322,12 @@ func stripElim(t *Term) *Term {
 		return t
 	}
 	var kids []*Term
+	if isFnCall(t) {
+		return stripElim(t.Kids[1])
+	}
 	for i, k := range t.Kids {
 		n := stripElim(k)
-		if i == 0 && t.Kind == KApp && (isElimMark(n) || isPhi(n)) {
+		if i == 0 && t.Kind == KApp && (isElimMark(n) || isPhi(n) || isFnCall(n)) {
 			n = n.Kids[1]
 		}
 		if n != k && kids == nil {
@@ -3469,6 +3490,9 @@ func normalizeStep(t *Term, e *Env, fuel *int) (*Term, error) {
 		// A function instead is a closure over the scope's cells, refused.
 		if isPhi(op) {
 			return e.phiJoin(op, args, fuel)
+		}
+		if isFnCall(op) || op.Kind == KName && op.Name == FnCallName {
+			return e.fnCall(op, args, fuel)
 		}
 		if isElimMark(op) {
 			// A VARIABLE IS NOT DECIDED YET: a λ's body is normalized before
@@ -3854,6 +3878,11 @@ func normalizeStep(t *Term, e *Env, fuel *int) (*Term, error) {
 					}
 					if err := relevant(i, na); err != nil {
 						return nil, err
+					}
+					// a function its call answered is a value, whatever it does when it is called
+					if na.Kind == KFn && !isTupleLam(na) && !PlantLatentUnread {
+						subs[i] = na
+						continue
 					}
 					nm := e.bindName(p, op.Params, used)
 					used[nm] = true
@@ -4352,8 +4381,8 @@ func duplicable(t *Term) bool {
 	case KInt, KDec, KStr, KBool, KName, KFn, KBound:
 		return true
 	}
-	// A SLOT'S REFERENCE is its name, a constant (core/slot.go)
-	if isSRef(t) {
+	// A SLOT'S REFERENCE is its name, a constant (core/slot.go), and a variable handed on a variable (latent.go)
+	if isSRef(t) || isFnCall(t) {
 		return true
 	}
 	// A CLOSED INTEGER ONE WORD HOLDS is a constant, a literal past the signed
@@ -4876,7 +4905,7 @@ func (e *Env) scope(t *Term, bound map[string]bool, where string) error {
 		// `#elim`, the cell translation's claim the reducer decides; and
 		// `#segment`, J's b[lo:hi], which δ rewrites to a rule (segment); and a
 		// range, a static value Law S keeps out of the residual (staged).
-		if bound[t.Name] || e.Prim[t.Name] || e.Sets[t.Name] || t.Name == AnyName || t.Name == ElimName || t.Name == PhiName || t.Name == SegmentName ||
+		if bound[t.Name] || e.Prim[t.Name] || e.Sets[t.Name] || t.Name == AnyName || t.Name == ElimName || t.Name == FnCallName || t.Name == PhiName || t.Name == SegmentName ||
 			t.Name == ".." || t.Name == AdoptName || t.Name == OwnedName ||
 			openEnd(t.Name) || // of a claim's set, carried to its caller
 			t.Name == RecName || t.Name == RecSetName || t.Name == GetName || t.Name == WithName ||

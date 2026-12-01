@@ -52,7 +52,7 @@ export fn main() { var n := 0; var m := 0; inc(n, fn() { m := 5 }); io.print_int
 		{"a λ writing a cell beside a buffer", `use io
 fn fill(b ∈ Array(0..1000) linear, f) { f(); if len(b) > 0 { b[0] := 7 } }
 export fn main() { var b := array { 0 : _ ∈ 0..3 }; var m := 0; fill(b, fn() { m := 5 }); io.print_int(m) }`,
-			"writes m, and fill lends a place", []*bool{&core.PlantModedLambdaWrites}, "0"},
+			"writes m, and fill lends a place", []*bool{&core.PlantModedLambdaWrites}, ""}, // refused, and not by its rule, since latent-2026-12-01
 	} {
 		if _, err := buildOnly(t, c.src, "go"); err == nil || !strings.Contains(err.Error(), c.why) {
 			t.Errorf("%s: %v; want it refused with %q", c.name, err, c.why)
@@ -63,6 +63,12 @@ export fn main() { var b := array { 0 : _ ∈ 0..3 }; var m := 0; fill(b, fn() {
 		out, err := runOn(t, c.src, "go")
 		for _, p := range c.plants {
 			*p = false
+		}
+		if c.lost == "" {
+			if err == nil || strings.Contains(err.Error(), c.why) {
+				t.Errorf("%s, planted: %q, %v; want it refused for another reason than %q", c.name, out, err, c.why)
+			}
+			continue
 		}
 		if err != nil || out != c.lost {
 			t.Errorf("%s, planted: %q, %v; want %q, the write lost", c.name, out, err, c.lost)

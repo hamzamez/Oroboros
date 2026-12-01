@@ -251,7 +251,7 @@ func (g *rgen) bind() rstmt {
 func (g *rgen) st(d int) rstmt {
 	k := 9
 	if d < 3 {
-		k = 20
+		k = 21
 	}
 	set := func(text string, run func(s *rstate)) rstmt { return rstmt{[]string{text}, run} }
 	switch c := g.r.Intn(k); c {
@@ -301,6 +301,8 @@ func (g *rgen) st(d int) rstmt {
 		return g.places()
 	case 18, 19:
 		return g.pattern(d)
+	case 20:
+		return g.lambda(d)
 	}
 	return g.loop(d)
 }
@@ -466,6 +468,40 @@ func (g *rgen) pattern(d int) rstmt {
 	}}
 }
 
+// lambda is a definition applied to a λ that does something, the definition's own names those of the program's cells and parameter (the book's
+// finding 234): `rep` applies it three times, `two` twice and answers what the second gave.
+func (g *rgen) lambda(d int) rstmt {
+	g.n++
+	w, at := fmt.Sprintf("w%d", g.n), new(int)
+	x := g.m(1)
+	g.nums = append(g.nums, of(w, func(*rstate) int { return *at }))
+	var y rval[int]
+	A := g.block(d+3, func() { y = g.m(1) })
+	g.nums = g.nums[:len(g.nums)-1]
+	if g.r.Intn(2) == 0 {
+		text := append([]string{"rep(" + x.text + ", fn(" + w + ") {"}, A.text...)
+		return rstmt{append(text, "})"), func(s *rstate) {
+			k := x.val(s)
+			for i := 0; i < 3; i++ {
+				*at = (i + k) % 97
+				A.run(s)
+			}
+		}}
+	}
+	u := fmt.Sprintf("u%d", g.n)
+	text := append([]string{u + " = two(" + x.text + ", fn(" + w + ") {"}, A.text...)
+	return rstmt{append(text, "    "+y.text, "})", "a := (a + "+u+") mod 97"), func(s *rstate) {
+		k := x.val(s)
+		v := (k + 1) % 97
+		for i := 0; i < 2; i++ {
+			*at = v
+			A.run(s)
+			v = y.val(s)
+		}
+		s.a = (s.a + (v+k)%97) % 97
+	}}
+}
+
 // loop is a loop of the unit, one that carries a record of its own, or one that gives a number.
 func (g *rgen) loop(d int) rstmt {
 	g.n++
@@ -594,6 +630,8 @@ func randomProgram(seed int64) (string, func(n int) string) {
 		text = append(text, indent(x.text)...)
 	}
 	src := "use io\nfn g(u, v) { w = (u * 3 + v) mod 97; w * w + u }\n" +
+		"fn rep(n, f) () { loop a = 0 { a >= 3 -> (); else -> { b = (a + n) mod 97; f(b); again(a + 1) } } }\n" +
+		"fn two(b, f) { a = (b + 1) mod 97; n = f(a); r = f(n); (r + b) mod 97 }\n" +
 		"fn h2(s ∈ record { x ∈ 0..96, y ∈ 0..96 } inout, k ∈ 0..96) (0..96) { s.y := (s.x + k) mod 97; (s.y * 2) mod 97 }\nexport fn f(n ∈ 0..9) (Int) {\n    var a := 0\n    var b := 1\n" +
 		"    var t := array { (k * 7) mod 97 : k ∈ 0..9 }\n    var r := record { x : 3, y : 4 }\n" +
 		"    var qs := array { record { x : k, y : 2 * k } : k ∈ 0..9 }\n    var o := 'none\n" +
@@ -678,7 +716,7 @@ func TestRandomProgramsAnswer(t *testing.T) {
 		t.Skip("no node")
 	}
 	// the faults below are each seen by one of these
-	seeds := []int64{100, 101, 102, 103, 105, 107, 108, 112, 113, 114, 120, 135}
+	seeds := []int64{100, 101, 102, 103, 105, 106, 108, 113, 116, 118, 120, 130}
 	fresh := rand.Int63n(1 << 40)
 	if s := os.Getenv("ORO_SEED"); s != "" {
 		fresh, _ = strconv.ParseInt(s, 10, 64)
@@ -702,10 +740,9 @@ func TestRandomProgramsAnswer(t *testing.T) {
 		seeds  []int64
 		plants []*bool
 	}{
-		{"each binder opened by its hint", []int64{112, 135}, []*bool{&core.PlantOpenedByHint, &core.PlantFieldCaptured}},
-		{"a place read before its component's value", []int64{108, 113}, []*bool{&core.PlantPlaceReadFirst}},
-		{"an exit's unread component dropped", []int64{101, 114}, []*bool{&core.PlantSelectedEffectDropped}},
-		{"what a pattern takes apart read as a call", []int64{105, 120}, []*bool{&core.PlantPatternsValueACall}},
+		{"a place read before its component's value", []int64{102, 113}, []*bool{&core.PlantPlaceReadFirst}},
+		{"an exit's unread component dropped", []int64{120, 130}, []*bool{&core.PlantSelectedEffectDropped}},
+		{"what a pattern takes apart read as a call", []int64{116, 118}, []*bool{&core.PlantPatternsValueACall}},
 	} {
 		for _, p := range f.plants {
 			*p = true

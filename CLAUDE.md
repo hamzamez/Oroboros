@@ -526,7 +526,8 @@ ADR 0135, 0139, the pairs, windows32's tier, 0138, 0137; ADR 0140 and 0141 built
 3. **ADR 0136's struct forms**, with TinyRetroPad's modules (plan item 1).
 
 **To discuss with hamza**: what a callback is lent, a message's `lParam`, and what a program may send
-([callback-lent-research.md](docs/callback-lent-research.md) §10, four questions, 2026-12-01). Every earlier decision was answered on 2026-11-29, ADR 0189–0195 and the table at the
+([callback-lent-research.md](docs/callback-lent-research.md): option D and its four recommendations agreed, 2026-12-01; nothing built before hamza has
+seen the surface, its §11). Every earlier decision was answered on 2026-11-29, ADR 0189–0195 and the table at the
 head of [set-aside-2026-11-28.md](docs/set-aside-2026-11-28.md); what waits for a program is "Waiting on a trigger". The
 order of what they leave to build is the assessment's, derived again that day.
 

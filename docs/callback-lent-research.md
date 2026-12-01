@@ -1,6 +1,7 @@
 # What a callback is lent: a message's `lParam`
 
-2026-12-01, for hamza's decision ("go ahead. show me the options with examples in the research note"). Every program below
+2026-12-01, for hamza's decision ("go ahead. show me the options with examples in the research note"). **Decided the same day** (hamza: "I agree
+to the recommendations. D it is. before anything is built. show me what changes in the surface"); the surface, and four corrections of this note, are §11. Every program below
 was compiled and run on this machine, x86_64 and i686 where it says both, over research layers of the target that stand for
 what is not built ([experiments/lent](../experiments/lent/README.md)); what each prints or is refused with is quoted from the run. Nothing
 here is built in the language.
@@ -293,3 +294,31 @@ answers with the address of **its** text, is lending outward for longer than a c
    Recommended: **(b)**. Both mean the same. (b) is a logic's symbol stated as one; (a) would make `set … = host` mean two things, a host's type and a predicate.
    ADR 0145's `spec` is not built, and a bodiless one is its least part.
 4. **A read copies** (§7). Recommended: **yes**. A view read in place would have to be second-class through every binder, for 1 to 2 ns of 41.
+
+## 11. The surface, and corrections
+
+Nothing is built. Every form below was tried against the compiler of 8ebb0892, the last column its answer.
+
+| | where | form | today |
+|---|---|---|---|
+| S1 | a target file | `spec message(m ∈ UINT, w ∈ WPARAM, l ∈ LPARAM) (Bool)`, no body | *"spec" begins no form of a target file* |
+| S2 | a target file | `set WNDPROC = fn(…) (r ∈ LRESULT) where message(m, w, l)` | *"where" begins no form of a target file* |
+| S3 | a target file | `call RtlMoveMemory(&n, l, size(n))`, the layout's size | *a C call's arguments end with `)`* |
+| S4 | a program | `winuser.message(m, w, l)` in a `where`, an `ensure` or an `assert`, and nowhere else | no such name |
+
+S3 is needed because the windows family is one set of files: `NMHDR` is 24 bytes on x86_64 and 12 on i686, so no constant can be written there. An integer
+at a pointer argument, and `&n`, are taken already.
+
+S4's "nowhere else" is Theorem 3 in the surface: in an `invariant`, or in a binder's `set { … : φ }`, the fact would be kept from one
+activation to the next, so it is refused there, and the symbol needs no index.
+
+**Corrections.**
+
+1. **No `⇒` is needed, nor a predicate for each code.** A `spec` may have any set: `spec code(m, w, l) (UINT)`, `notice … ensure n.code == code(m, w, l)`, and
+   `listview … where message(m, w, l) && m == 78 && code(m, w, l) == 2^32 - 101`. Run: the program prints what it did, on x86_64, and
+   with the test reversed it is refused. §9's item 3 loses its first half.
+2. **The window's `step` needs no new line** in its header: it is inlined where its claims need the caller's facts (P4), and run so. With
+   `where winuser.message(m, w, l)` it is kept a function, and run so too.
+3. **TinyRetroPad sends eleven messages raw, not seven**: `tell(e, m)` sends five. In the repository there are 51 raw sends, 20 of them `WM_USER`'s.
+4. **`DispatchMessageA`'s claim is not decided today**, even for the loop every program writes: its `where` reads the fields of a struct passed by address, and
+   the decision does not see through the encoding. Found by running it; the build has to add it.

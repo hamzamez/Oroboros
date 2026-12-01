@@ -1,0 +1,17 @@
+use io
+
+// How many ones are in n's numeral: remove the lowest 1 until none is left.
+fn ones(n ∈ 0..2^62) (0..63) {
+    loop m = n, count = 0 {
+        m != 0 && count < 63 -> again(m & (m - 1), count + 1)
+        else -> count
+    }
+}
+
+export fn main() {
+    io.print_int(ones(0))
+    io.print_int(ones(96))
+    io.print_int(ones(255))
+    io.print_int(ones(0xFF00))
+    io.print_int(ones(2^62 - 1))
+}

@@ -1,0 +1,20 @@
+use io
+
+// RANDU: the next number is 65539 times the last, keeping the low 31 bits.
+fn randu(x ∈ 0..2^31-1) (0..2^31-1) { (65539 * x) mod 2^31 }
+
+// What Marsaglia noticed: each number is fixed by the two before it.
+fn predicted(a ∈ 0..2^31-1, b ∈ 0..2^31-1) (0..2^31-1) { (6 * b - 9 * a) mod 2^31 }
+
+export fn main() {
+    a = randu(1)
+    b = randu(a)
+    c = randu(b)
+    d = randu(c)
+    io.print_int(a)
+    io.print_int(b)
+    io.print_int(c)
+    io.print_int(d)
+    io.print_int(predicted(a, b))
+    io.print_int(predicted(b, c))
+}

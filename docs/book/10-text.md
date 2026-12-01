@@ -21,7 +21,8 @@ The answer is two sentences.
 > assigned.** How a machine stores the sequence is not part of it, and no program can see it.
 >
 > **You can write a string, join two with `++`, and make a one-character string from its
-> number with `string_of`.** That is the whole list, and it is enough to produce any text.
+> number with `string_of`.** That is enough to produce any text. To examine text you compare two
+> strings, or turn one into its bytes; there is no length and no index.
 
 Along the way: where the numbers came from, why there is a hole in them, the three ways
 machines store text and why they disagree about length, a structure called a monoid that you
@@ -29,7 +30,7 @@ have been using since chapter 5, and the one-byte decision in 1972 that security
 still paying for.
 
 The examples are in [code/text/](code/text/). `go run docs/book/check.go docs/book/10-text.md`
-re-runs every block. Checked 2026-11-16.
+re-runs every block. Checked 2026-12-01.
 
 ---
 
@@ -415,6 +416,41 @@ Alan    41
 `row` ends its text with `\n`, so three rows joined are three lines, and one `io.print` (the
 one that adds no line break of its own) writes the table.
 
+The oldest text-processing program is of this kind. Suetonius records that Julius Caesar wrote
+to his friends with every letter replaced by the one three places further along the alphabet, D
+for A, and that anyone who wanted the sense had to count back. A letter is a number (§10.2), so
+the cipher is arithmetic and `string_of`:
+
+<!-- file docs/book/code/text/caesar.oro -->
+```go
+use io
+
+// A capital letter, three places on, round the alphabet.
+fn caesar(c ∈ 65..90) (String) { string_of(65 + (c - 65 + 3) % 26) }
+
+// And back: three places is twenty-three the other way.
+fn back(c ∈ 65..90) (String) { string_of(65 + (c - 65 + 23) % 26) }
+
+export fn main() {
+    io.print_line(caesar(86) ++ caesar(69) ++ caesar(78) ++ caesar(73))
+    io.print_line(back(89) ++ back(72) ++ back(81) ++ back(76))
+    io.print_line(caesar(88) ++ caesar(89) ++ caesar(90))
+}
+```
+
+<!-- run go docs/book/code/text/caesar.oro -->
+```
+YHQL
+VENI
+ABC
+```
+
+86, 69, 78, 73 are V, E, N, I. The `% 26` is what takes X, Y, Z round to A, B, C. The functions
+take a letter's number and not a string because a program cannot yet walk along a string, which
+§10.9 explains; chapter 14 does a whole message, as a table of bytes. As a cipher it kept
+secrets from people who could not read at all, and Caesar's successor Augustus is said to have
+used a shift of one.
+
 A string never changes. `twice(s)` does not double `s`; it makes a new string and `s` is what
 it was. There is no operation in the language that alters a string, so two parts of a program
 that hold the same string can never surprise each other. (C's strings can be overwritten in
@@ -619,6 +655,11 @@ than 65536 characters, so two bytes each would always do. Java (1995), JavaScrip
 Windows all built their strings on that promise. Then Unicode outgrew it. The repair was to
 take 2048 numbers out of the table, the hole, and use a *pair* of them to stand for each
 character past 65535. Those are the **surrogates**. `🙂`, U+1F642, is the pair D83D DE42.
+
+You have paid for this one yourself. A phone's text message holds 160 characters of a small
+alphabet agreed in the 1980s. Put one character from outside it into the message, an emoji or a
+curly quotation mark pasted from a document, and the whole message is sent in UTF-16 instead,
+where it holds 70; a message that was one text becomes three.
 
 **UTF-8: one to four bytes per character.** Designed by Ken Thompson and Rob Pike in 1992, on
 a placemat in a New Jersey diner. ASCII characters are one byte, themselves, so every ASCII
@@ -848,6 +889,13 @@ hand. C3 is `11000011` and A9 is `10101001`; the table's second row says keep th
 bits of the first and the last six of the second: `00011` and `101001`, together `11101001`,
 which is 0xE9, `é`.
 
+Bytes do not say which encoding they are in, and a program that guesses can guess wrong. For
+years, typing `Bush hid the facts` into Windows Notepad, saving the file and opening it again
+showed nine Chinese characters. Nothing was corrupted. Asked to open a file with no label,
+Notepad ran a statistical test for UTF-16, and those eighteen bytes of ASCII, read two at a time,
+happen to pass it. Here nothing guesses: `utf8_decode` is told the bytes are UTF-8, and bytes
+that are not are refused or tested for, below.
+
 **`ascii(bytes, start, count)`** is for the simple case: `count` bytes from `start`, each
 below 128, each its own character.
 
@@ -1001,6 +1049,14 @@ still do. It has a consequence: **a string that contains character number 0 cann
 to them**, because they will stop reading at it. A file name `report` + (number 0) + `.txt`
 passes a check that it "ends in .txt" and then opens the file `report`. That exact trick has
 broken security checks in real systems for decades.
+
+The same decision has a second consequence, the more famous one: since nothing stores how long a
+C string is, nothing stops a program writing past the end of the space set aside for one. On 2
+November 1988 a graduate student's program used exactly that, in a network service that read a
+line of text into 512 bytes without counting, to copy itself from machine to machine; within a
+day it had stopped about a tenth of the computers then on the internet. That was the Morris worm,
+the first of a kind that has not ended. Chapter 14 is about why a read or a write past the end
+does not compile here.
 
 Character 0 is a legitimate character here (U+0000), so a `String` may contain it. The
 predicate **`nulfree(s)`** says it does not:
@@ -1278,6 +1334,35 @@ far from where it was made.
   nulfree(b)`: a property proven piece by piece. **`s != ""`** says it has a character, and
   `a ++ b != ""` is `a != "" || b != ""`.
 - **A host's string is the host's** (`go.bytestring`); `go.text` brings one into `String`.
+
+## Not built yet, and the decisions
+
+Not built, each waiting for a program that needs it:
+
+- **Walking a string**: a length in characters, the n-th character, a loop over characters. Text
+  a program examines is bytes (`utf8_encode`, chapter 14), made a `String` at the end.
+- **Graphemes**, what a reader calls a character (a flag, an accented letter in two parts), and
+  the rest of Unicode's tables: case, normalization, collation by language. A host's library has
+  them (§10.12).
+- **Windows' text as text**: a C string read from Windows goes back to Windows as bytes; turning
+  it into a `String` (it may be in a code page, or UTF-16 from the `W` functions) is not built.
+- **A regular pattern as a set of strings**, so that "a date" or "an identifier" could be a
+  claim, is in the research and not in the language.
+
+The decisions behind the chapter, each with what was rejected: a host's string is the host's,
+and ours is entered by one decode
+([ADR 0030](../decisions/0030-a-hosts-string-is-the-hosts.md)); UTF-8 is a one-to-one
+correspondence between strings and valid bytes, and the order on strings comes from it
+([0187](../decisions/0187-utf-8-is-an-isomorphism-and-the-order-is-its-pullback.md)); equality is
+each kind's own ([0186](../decisions/0186-equality-is-the-diagonal.md)); text from ASCII bytes
+([0095](../decisions/0095-text-from-ascii-is-the-inclusion-and-rendering-is-integers-at-every-sort.md));
+a C string is a string with no character 0, and that property is proven piece by piece
+([0091](../decisions/0091-a-c-string-is-the-kernel-of-the-nul-homomorphism.md),
+[0163](../decisions/0163-a-list-of-c-strings-is-a-prefix-codes-concatenation.md),
+[0168](../decisions/0168-a-buffer-holding-a-c-string-is-one.md)). The specification is
+[spec/strings.md](../spec/strings.md).
+
+---
 
 Next: [chapter 11](11-data.md), Tuples and variants. Two values at once, and one value out of several
 kinds.

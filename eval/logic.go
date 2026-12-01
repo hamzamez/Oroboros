@@ -391,3 +391,10 @@ func (e *ev) logicAt(t Val, i Val) Val {
 	}
 	return term{&ir.Expr{K: ir.EAt, L: e.termOf(t), R: e.termOf(i)}}
 }
+
+// logicName is a name a formula may read that a target need not have.
+func logicName(n string) bool {
+	_, op := logicOps[n]
+	_, cmp := cmpOf(n)
+	return op || cmp || n == core.ForallName || n == core.ExistsName || n == core.ImpliesName || n == core.IffName
+}

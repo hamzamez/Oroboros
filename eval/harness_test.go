@@ -18,6 +18,10 @@ import (
 
 // compile takes a source through the evaluator for a target, and writes the host's file.
 func compile(target, src, out, prefix string, checked bool) (units []eval.Unit, err error) {
+	ir.ProveWhere = filepath.Base(src)
+	if os.Getenv("ORO_TRACE") != "" {
+		ir.ProveWhy = func(s string) { fmt.Println(s) }
+	}
 	emit.ResetImports()
 	layers, err := emit.SearchPath(src, "../targets")
 	if err != nil {
@@ -264,6 +268,16 @@ func TestCases(t *testing.T) {
 	}
 	c.report(t)
 	t.Logf("%d of %d accepted, %d right", ok, total, right)
+	claims(t)
+}
+
+func claims(t *testing.T) {
+	t.Logf("claims %+v", ir.ProveTotal)
+	if os.Getenv("ORO_OPEN") != "" {
+		for _, o := range ir.ProveOpen {
+			t.Log("open ", o)
+		}
+	}
 }
 
 // Every program of the corpus, for Go: what is refused and why.
@@ -303,4 +317,5 @@ func TestCorpus(t *testing.T) {
 	}
 	c.report(t)
 	t.Logf("%d of %d compiled, %d statements", ok, n, statements)
+	claims(t)
 }

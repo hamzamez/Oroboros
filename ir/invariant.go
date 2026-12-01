@@ -1,0 +1,453 @@
+package ir
+
+import (
+	"fmt"
+	"math/big"
+
+	"oroboros/presburger"
+)
+
+// A LOOP'S INVARIANTS ARE FOUND, NOT STATED (Houdini, Flanagan and Leino 2001): every candidate of every loop is assumed at its head,
+// and one that a first state or a next one does not prove is dropped, with all it helped prove asked again, until none is. What is left
+// is the greatest set that is inductive.
+
+// cand is a candidate of a loop's: l ≥ 0, or l = 0, over its variables at the head.
+type cand struct {
+	loop     *Stmt
+	l        presburger.Lin
+	eq       bool
+	head     *presburger.Formula
+	dead     bool
+	tab      V     // the table it is of, where it is of what one holds
+	mod, res int64 // at the indices ≡ res (mod mod) alone, where mod > 1
+}
+
+func (c *cand) at(sub map[string]presburger.Lin) *presburger.Formula {
+	l := presburger.ConstBig(presburger.KOf(c.l))
+	for v, k := range c.l.Coef {
+		if w, ok := sub[v]; ok {
+			l = l.Add(w, k)
+		} else {
+			l = l.Add(presburger.Var(v), k)
+		}
+	}
+	if c.eq {
+		return presburger.EqF(l)
+	}
+	return presburger.Ge(l)
+}
+
+// state is a loop's variables as a state's values.
+func (x *prover) state(s *Stmt, vs []V) map[string]presburger.Lin {
+	out := map[string]presburger.Lin{}
+	for k, p := range s.Sub[0].Params {
+		switch {
+		case isInt(x.f.Types[p]):
+			out[fmt.Sprintf("v%d", p)] = x.lin(vs[k])
+		case isTable(x.f.Types[p]) && x.lroot(p) == p:
+			out[fmt.Sprintf("n%d", p)] = x.length(vs[k])
+		}
+	}
+	return out
+}
+
+// headed is whether a term is over what is seen at a loop's head.
+func (x *prover) headed(s *Stmt, l presburger.Lin) bool {
+	g := x.up[s.Sub[0]]
+	on := map[*Region]bool{}
+	for _, st := range x.way(g.in, g.at, nil) {
+		on[st.r] = true
+	}
+	own := x.state(s, s.Args)
+	for v := range l.Coef {
+		p := x.vars[v]
+		if p == nil {
+			return false
+		}
+		if _, mine := own[v]; !mine && p.home != nil && !on[p.home] {
+			return false
+		}
+	}
+	return true
+}
+
+type move struct {
+	p, z  presburger.Lin
+	known bool
+	d     []*big.Int
+}
+
+// candidates are the loop's, from how its variables move, what its arms ask and what is claimed in it.
+func (x *prover) candidates(s *Stmt, goals []presburger.Lin) []*cand {
+	var out []*cand
+	seen := map[string]bool{}
+	own := x.state(s, s.Args)
+	add := func(l presburger.Lin, eq bool) {
+		if len(l.Coef) == 0 || len(l.Coef) > 5 || len(out) > 80 || !x.headed(s, l) {
+			return
+		}
+		moves := false
+		for v := range l.Coef {
+			if _, mine := own[v]; mine {
+				moves = true
+			}
+		}
+		k := fmt.Sprint(l, eq)
+		if !moves || seen[k] {
+			return
+		}
+		seen[k] = true
+		c := &cand{loop: s, l: l, eq: eq}
+		c.head = c.at(nil)
+		out = append(out, c)
+	}
+	one := presburger.Const(1)
+	body := s.Sub[0]
+	nexts := exitsOf(body, TContinue)
+	var ms []move
+	for k, p := range body.Params {
+		if !isInt(x.f.Types[p]) || k >= len(s.Args) {
+			continue
+		}
+		m := move{p: x.lin(p), z: x.lin(s.Args[k]), known: true}
+		up, down := true, true
+		for _, e := range nexts {
+			d, ok := number(x.lin(e[k]).Add(m.p, -1))
+			if !ok {
+				m.known = false
+				continue
+			}
+			m.d = append(m.d, d)
+			up, down = up && d.Sign() >= 0, down && d.Sign() <= 0
+		}
+		if up {
+			add(m.p.Add(m.z, -1), false)
+		}
+		if down {
+			add(m.z.Add(m.p, -1), false)
+		}
+		ms = append(ms, m)
+	}
+	for i, a := range ms {
+		for j, b := range ms {
+			if i == j {
+				continue
+			}
+			da, db := a.p.Add(a.z, -1), b.p.Add(b.z, -1)
+			if a.known != b.known {
+				add(db.Add(da, -1), false)
+				continue
+			}
+			if !a.known {
+				continue
+			}
+			if c, eq, ok := ratio(a.d, b.d); ok && eq {
+				if i < j || c != 1 {
+					add(db.Scale(c).Add(da, -1), true)
+				}
+			} else if ok && c > 0 {
+				add(db.Scale(c).Add(da, -1), false)
+			}
+		}
+	}
+	for k, p := range body.Params {
+		if isTable(x.f.Types[p]) && x.lroot(p) == p && k < len(s.Args) {
+			add(x.length(p).Add(x.length(s.Args[k]), -1), true)
+		}
+	}
+	var steady []move
+	for _, m := range ms {
+		if m.known {
+			steady = append(steady, m)
+		}
+	}
+	for _, c := range kernel(steady) {
+		l := presburger.Const(0)
+		for i, k := range c {
+			l = l.Add(steady[i].p.Add(steady[i].z, -1), k)
+		}
+		add(l, true)
+	}
+	step := func(l presburger.Lin) {
+		add(l, false)
+		add(l.Add(one, 1), false)
+		add(l.Add(one, -1), false)
+	}
+	var arms func(r *Region)
+	arms = func(r *Region) {
+		ask := func(v V) {
+			x.sides(v, 0, func(l presburger.Lin) {
+				step(l)
+				step(l.Scale(-1))
+			})
+		}
+		for i := range r.Stmts {
+			q := &r.Stmts[i]
+			if q.Op == OIf {
+				ask(q.Args[0])
+			}
+			for _, sub := range q.Sub {
+				arms(sub)
+			}
+		}
+		if r.T == TBranch {
+			ask(r.Cond)
+			arms(r.Then)
+			arms(r.Else)
+		}
+	}
+	arms(body)
+	for _, g := range goals {
+		step(g)
+	}
+	return out
+}
+
+// ratio is the least c for which a gains at most c for each 1 that b gains, b never falling; eq where it is exactly that.
+func ratio(a, b []*big.Int) (c int64, eq, ok bool) {
+	eq = true
+	for n := range a {
+		x, y := a[n], b[n]
+		if !x.IsInt64() || !y.IsInt64() || y.Sign() < 0 || y.Sign() == 0 && x.Sign() > 0 {
+			return 0, false, false
+		}
+		if x.Sign() > 0 {
+			c = max(c, (x.Int64()+y.Int64()-1)/y.Int64())
+		}
+	}
+	for n := range a {
+		if new(big.Int).Mul(big.NewInt(c), b[n]).Cmp(a[n]) != 0 {
+			eq = false
+		}
+	}
+	return c, eq && c > 0, true
+}
+
+// sides are the differences of the comparisons a truth value is made of.
+func (x *prover) sides(v V, depth int, f func(presburger.Lin)) {
+	v = x.rep(v)
+	s := x.def[v]
+	if s == nil || depth > 4 {
+		return
+	}
+	switch s.Op {
+	case OEq, ONe, OLt, OLe, OGt, OGe:
+		if isInt(x.f.Types[s.Args[0]]) && isInt(x.f.Types[s.Args[1]]) {
+			f(x.lin(s.Args[1]).Add(x.lin(s.Args[0]), -1))
+		}
+	case OIf:
+		x.sides(s.Args[0], depth+1, f)
+		for _, r := range s.Sub {
+			if r.T == TYield && x.nth[v] < len(r.Args) {
+				x.sides(r.Args[x.nth[v]], depth+1, f)
+			}
+		}
+	}
+}
+
+// terms are the differences of the comparisons a formula is made of.
+func (x *prover) terms(p *Prop, args []V, f func(presburger.Lin)) {
+	if p.K == PCmp && x.same(p.Rel, p.L, p.R, args, nil) == nil && !hasReads(p) {
+		a, b := x.term(p.L, args, nil), x.term(p.R, args, nil)
+		if len(a) == 1 && len(b) == 1 {
+			f(b[0].l.Add(a[0].l, -1))
+			f(a[0].l.Add(b[0].l, -1))
+		}
+		return
+	}
+	for _, s := range p.Subs {
+		x.terms(s, args, f)
+	}
+}
+
+// houdini keeps of every loop's candidates the greatest inductive set.
+func (x *prover) houdini(open []*Stmt) {
+	var goals []presburger.Lin
+	for _, s := range open {
+		x.terms(s.Claim.P, s.Args, func(l presburger.Lin) { goals = append(goals, l) })
+	}
+	var loops []*Stmt
+	x.f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OLoop {
+				loops = append(loops, s)
+			}
+		}
+	})
+	x.tabs = map[V][]*cand{}
+	var tabs []*cand
+	root := bufRoots(x.f)
+	for _, s := range loops {
+		x.inv[s] = x.candidates(s, goals)
+		for _, c := range x.tableCands(s, goals, root) {
+			x.tabs[c.tab] = append(x.tabs[c.tab], c)
+			tabs = append(tabs, c)
+		}
+	}
+	x.gen++
+	for round := 0; round < 12; round++ {
+		changed := false
+		for _, s := range loops {
+			body := s.Sub[0]
+			in := x.up[body]
+			for _, c := range x.inv[s] {
+				if c.dead {
+					continue
+				}
+				ok := x.follows(in.in, in.at, c.at(x.state(s, s.Args)))
+				var each func(r *Region)
+				each = func(r *Region) {
+					if !ok {
+						return
+					}
+					switch r.T {
+					case TBranch:
+						each(r.Then)
+						each(r.Else)
+					case TContinue:
+						ok = x.follows(r, len(r.Stmts), c.at(x.state(s, r.Args)))
+					}
+				}
+				each(body)
+				if !ok {
+					c.dead, changed = true, true
+					x.gen++
+				}
+			}
+		}
+		for _, c := range tabs {
+			if c.dead {
+				continue
+			}
+			body := c.loop.Sub[0]
+			in := x.up[body]
+			ok := x.keeps(c, in.in, in.at, c.loop.Args)
+			for _, r := range leaves(body, TContinue) {
+				ok = ok && x.keeps(c, r, len(r.Stmts), r.Args)
+			}
+			if !ok {
+				c.dead, changed = true, true
+				x.gen++
+			}
+		}
+		if !changed {
+			return
+		}
+	}
+	for _, c := range tabs {
+		c.dead = true
+	}
+	for _, s := range loops {
+		for _, c := range x.inv[s] {
+			c.dead = true
+		}
+	}
+	x.gen++
+}
+
+// leaves are the regions below r that end in t.
+func leaves(r *Region, t Term) []*Region {
+	if r.T == TBranch {
+		return append(leaves(r.Then, t), leaves(r.Else, t)...)
+	}
+	if r.T == t {
+		return []*Region{r}
+	}
+	return nil
+}
+
+// follows decides a formula of the arithmetic at a point.
+func (x *prover) follows(r *Region, at int, goal *presburger.Formula) (ok bool) {
+	defer func() {
+		if e := recover(); e != nil {
+			if !presburger.Overflowed(e) {
+				panic(e)
+			}
+			ok = false
+		}
+	}()
+	return x.decide(x.way(r, at, nil), presburger.Not(goal), 3) > 0
+}
+
+// kernel is a basis of the combinations that no step moves (Karr 1976): Σ cᵢ·dᵢ = 0 on every back edge.
+func kernel(ms []move) [][]int64 {
+	n := len(ms)
+	if n == 0 || n > 12 {
+		return nil
+	}
+	edges := len(ms[0].d)
+	var rows [][]*big.Rat
+	for e := 0; e < edges; e++ {
+		row := make([]*big.Rat, n)
+		for i := range ms {
+			row[i] = new(big.Rat).SetInt(ms[i].d[e])
+		}
+		rows = append(rows, row)
+	}
+	pivot := make([]int, 0, n)
+	at := 0
+	for c := 0; c < n && at < len(rows); c++ {
+		k := -1
+		for r := at; r < len(rows); r++ {
+			if rows[r][c].Sign() != 0 {
+				k = r
+				break
+			}
+		}
+		if k < 0 {
+			continue
+		}
+		rows[at], rows[k] = rows[k], rows[at]
+		inv := new(big.Rat).Inv(rows[at][c])
+		for j := range rows[at] {
+			rows[at][j] = new(big.Rat).Mul(rows[at][j], inv)
+		}
+		for r := range rows {
+			if r == at || rows[r][c].Sign() == 0 {
+				continue
+			}
+			f := rows[r][c]
+			for j := range rows[r] {
+				rows[r][j] = new(big.Rat).Sub(rows[r][j], new(big.Rat).Mul(f, rows[at][j]))
+			}
+		}
+		pivot = append(pivot, c)
+		at++
+	}
+	is := map[int]int{}
+	for r, c := range pivot {
+		is[c] = r
+	}
+	var out [][]int64
+	for c := 0; c < n; c++ {
+		if _, p := is[c]; p {
+			continue
+		}
+		v := make([]*big.Rat, n)
+		lcm := big.NewInt(1)
+		for j := range v {
+			v[j] = new(big.Rat)
+			if j == c {
+				v[j].SetInt64(1)
+			} else if r, p := is[j]; p {
+				v[j].Neg(rows[r][c])
+			}
+			d := v[j].Denom()
+			lcm.Div(new(big.Int).Mul(lcm, d), new(big.Int).GCD(nil, nil, lcm, d))
+		}
+		ks := make([]int64, n)
+		ok := true
+		for j := range v {
+			k := new(big.Rat).Mul(v[j], new(big.Rat).SetInt(lcm))
+			if !k.Num().IsInt64() || !k.IsInt() {
+				ok = false
+				break
+			}
+			ks[j] = k.Num().Int64()
+		}
+		if ok {
+			out = append(out, ks)
+		}
+	}
+	return out
+}

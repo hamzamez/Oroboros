@@ -1,0 +1,1523 @@
+package ir
+
+import (
+	"fmt"
+	"math/big"
+	"sort"
+	"strings"
+
+	"oroboros/core"
+	"oroboros/emit"
+	"oroboros/presburger"
+)
+
+// A CLAIM IS DECIDED ON THE IR (spec/eval.md §5, ADR 0204). Γ at a statement is what the function says on the way to it: each
+// region's condition, the claims stated before, a loop's invariants, and the definitions of the values read. ¬φ joins it, the
+// quantifiers are taken by polarity, reads are related by McCarthy's and Ackermann's axioms, and the Omega test decides.
+//
+// EVERY FACT HAS A HOME, the region where it holds, and is used at a point only where that region is one of the point's: what an
+// arm says of its own values is said inside that arm's disjunct.
+
+type prover struct {
+	tg    *emit.Target
+	f     *Func
+	def   map[V]*Stmt
+	pos   map[V]int     // the statement's place in its region
+	home  map[V]*Region // the region a value is of
+	pi    map[V]Pi
+	up    map[*Region]rgn // a region's place
+	param map[V]*Stmt     // a loop's parameter ↦ its loop
+	nth   map[V]int       // which of its loop's parameters, or results
+	lenTo map[V]V         // a table ↦ one of the same length
+	facts map[*Region][]fct
+	vars  map[string]*pvar
+	fresh int
+	// what one decision collects
+	sch          []*schema
+	reads        map[string]*read
+	order        []string
+	Open         []string // the claims not proven
+	Stats        ProveStats
+	gen, joinsOf int
+	joins        map[string]*presburger.Formula
+	tabs         map[V][]*cand
+	skolems      []string
+	claimAt      map[*Stmt]step
+	inv          map[*Stmt][]*cand
+	Trace        func(string)
+}
+
+// ProveStats counts a function's claims by what decided them.
+type ProveStats struct{ Claims, Near, Far, Arrays, Invariant, Open int }
+
+// rgn is a region's place: in its parent, at a statement, or below its terminator; on a condition; a loop's body.
+type rgn struct {
+	in    *Region
+	at    int
+	s     *Stmt
+	cond  V
+	sense int8 // 1 where cond holds, −1 where it does not, 0 no condition
+}
+
+// fct is a formula, from the statement at on.
+type fct struct {
+	f    *presburger.Formula
+	at   int
+	hard bool // a disjunction
+	p    *stated
+}
+
+// stated is a formula over a statement's operands, not yet taken.
+type stated struct {
+	p    *Prop
+	args []V
+	no   bool
+}
+
+// pvar is a variable of the arithmetic: where it is of, and what is known of it.
+type pvar struct {
+	home  *Region
+	sides []*presburger.Formula
+	s     *Stmt // the conditional or the loop it is a result of
+	v     V
+}
+
+type schema struct {
+	proxy string
+	x     string
+	dom   *Prop
+	body  *Prop
+	neg   bool // the body is negated: ¬∃
+	args  []V
+	env   map[string]presburger.Lin
+	done  map[string]bool
+}
+
+type read struct {
+	name string
+	t    V
+	i    presburger.Lin
+	done bool
+}
+
+func newProver(tg *emit.Target, f *Func) *prover {
+	x := &prover{tg: tg, f: f, def: map[V]*Stmt{}, pos: map[V]int{}, home: map[V]*Region{}, pi: map[V]Pi{}, up: map[*Region]rgn{},
+		param: map[V]*Stmt{}, nth: map[V]int{}, lenTo: map[V]V{}, facts: map[*Region][]fct{}, vars: map[string]*pvar{},
+		reads: map[string]*read{}, inv: map[*Stmt][]*cand{}, claimAt: map[*Stmt]step{}}
+	for _, p := range f.Params {
+		x.home[p] = f.Body
+	}
+	var walk func(r *Region)
+	walk = func(r *Region) {
+		for _, p := range r.Pis {
+			x.pi[p.V] = p
+			x.home[p.V] = r
+		}
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			for k, v := range s.Res {
+				x.def[v], x.pos[v], x.home[v], x.nth[v] = s, i, r, k
+			}
+			for j, q := range s.Sub {
+				g := rgn{in: r, at: i, s: s}
+				if s.Op == OIf {
+					g.cond, g.sense = s.Args[0], int8(1-2*j)
+				}
+				for k, p := range q.Params {
+					x.home[p] = q
+					if s.Op == OLoop {
+						x.param[p], x.nth[p] = s, k
+					}
+				}
+				x.up[q] = g
+				walk(q)
+			}
+		}
+		if r.T == TBranch {
+			x.up[r.Then] = rgn{in: r, at: len(r.Stmts), cond: r.Cond, sense: 1}
+			x.up[r.Else] = rgn{in: r, at: len(r.Stmts), cond: r.Cond, sense: -1}
+			walk(r.Then)
+			walk(r.Else)
+		}
+	}
+	walk(f.Body)
+	x.lengths()
+	f.Walk(func(r *Region) { x.say(r) })
+	return x
+}
+
+func isTable(t string) bool {
+	return strings.HasPrefix(t, "array") || strings.HasPrefix(t, "buffer") || strings.HasPrefix(t, "segment")
+}
+
+// rep is the value v is another name for.
+func (x *prover) rep(v V) V {
+	for {
+		if p, ok := x.pi[v]; ok {
+			v = p.Of
+			continue
+		}
+		if s := x.def[v]; s != nil && (s.Op == OThe || s.Op == OFreeze) {
+			v = s.Args[0]
+			continue
+		}
+		return v
+	}
+}
+
+// lengths finds the tables of one length: a store's, and a loop's where each turn keeps it.
+func (x *prover) lengths() {
+	own := map[V]bool{}
+	for {
+		x.lenTo = map[V]V{}
+		x.f.Walk(func(r *Region) {
+			for i := range r.Stmts {
+				s := &r.Stmts[i]
+				switch s.Op {
+				case OSet, OFreeze, OThe:
+					if isTable(x.f.Types[s.Res[0]]) {
+						x.lenTo[s.Res[0]] = s.Args[0]
+					}
+				case OZero:
+				case OLoop:
+					for k, p := range s.Sub[0].Params {
+						if isTable(x.f.Types[p]) && !own[p] && k < len(s.Args) {
+							x.lenTo[p] = s.Args[k]
+						}
+					}
+					x.oneLen(s, TBreak, own)
+				case OIf, OBuild:
+					x.oneLen(s, TYield, own)
+				case OCall:
+					for _, a := range s.Args {
+						if strings.HasPrefix(x.f.Types[a], "buffer") {
+							n := 0
+							for _, v := range s.Res {
+								if strings.HasPrefix(x.f.Types[v], "buffer") {
+									x.lenTo[v] = a
+									n++
+								}
+							}
+							if n != 1 {
+								for _, v := range s.Res {
+									delete(x.lenTo, v)
+								}
+							}
+						}
+					}
+				}
+			}
+		})
+		changed := false
+		x.f.Walk(func(r *Region) {
+			for i := range r.Stmts {
+				s := &r.Stmts[i]
+				check := func(v V, as ...V) {
+					if !isTable(x.f.Types[v]) || own[v] {
+						return
+					}
+					for _, a := range as {
+						if x.lroot(a) != x.lroot(v) {
+							own[v], changed = true, true
+							return
+						}
+					}
+				}
+				switch s.Op {
+				case OLoop:
+					for _, e := range exitsOf(s.Sub[0], TContinue) {
+						for k, p := range s.Sub[0].Params {
+							check(p, e[k])
+						}
+					}
+					for _, e := range exitsOf(s.Sub[0], TBreak) {
+						for k, v := range s.Res {
+							check(v, e[k])
+						}
+					}
+				case OIf, OBuild:
+					for _, q := range s.Sub {
+						for _, e := range exitsOf(q, TYield) {
+							for k, v := range s.Res {
+								check(v, e[k])
+							}
+						}
+					}
+				}
+			}
+		})
+		if !changed {
+			return
+		}
+	}
+}
+
+func (x *prover) oneLen(s *Stmt, t Term, own map[V]bool) {
+	for k, v := range s.Res {
+		if !isTable(x.f.Types[v]) || own[v] {
+			continue
+		}
+		for _, q := range s.Sub {
+			if es := exitsOf(q, t); len(es) > 0 && k < len(es[0]) {
+				x.lenTo[v] = es[0][k]
+				break
+			}
+		}
+	}
+}
+
+func (x *prover) lroot(v V) V {
+	for k := 0; k < 10000; k++ {
+		if p, ok := x.pi[v]; ok {
+			v = p.Of
+			continue
+		}
+		w, ok := x.lenTo[v]
+		if !ok || w == v {
+			return v
+		}
+		v = w
+	}
+	return v
+}
+
+func (x *prover) fact(v V) fact {
+	if int(v) >= 0 && int(v) < len(x.f.facts) {
+		return x.f.facts[v]
+	}
+	return topFact
+}
+
+func boundsOf(i iv, t presburger.Lin) []*presburger.Formula {
+	if i.bot {
+		return []*presburger.Formula{presburger.Ge(presburger.Const(-1))}
+	}
+	var out []*presburger.Formula
+	if !i.nlo {
+		out = append(out, presburger.Ge(t.Add(presburger.ConstBig(i.lo.big()), -1)))
+	}
+	if !i.phi {
+		out = append(out, presburger.Ge(presburger.ConstBig(i.hi.big()).Add(t, -1)))
+	}
+	return out
+}
+
+// v is the variable of that name, made by its first mention.
+func (x *prover) variable(name string, home *Region, make func(l presburger.Lin) []*presburger.Formula) presburger.Lin {
+	l := presburger.Var(name)
+	if _, ok := x.vars[name]; !ok {
+		x.vars[name] = &pvar{home: home, v: -1}
+		if make != nil {
+			x.vars[name].sides = make(l)
+		}
+	}
+	return l
+}
+
+func (x *prover) newVar(home *Region) string {
+	x.fresh++
+	n := fmt.Sprintf("k%d", x.fresh)
+	x.vars[n] = &pvar{home: home, v: -1}
+	return n
+}
+
+func number(l presburger.Lin) (*big.Int, bool) {
+	if len(l.Coef) == 0 {
+		return presburger.KOf(l), true
+	}
+	return nil, false
+}
+
+func small(l presburger.Lin) (int64, bool) {
+	n, ok := number(l)
+	if !ok || !n.IsInt64() || n.Int64() > 1<<32 || n.Int64() < -(1<<32) {
+		return 0, false
+	}
+	return n.Int64(), true
+}
+
+// lin is an integer value as a linear term.
+func (x *prover) lin(v V) presburger.Lin {
+	v = x.rep(v)
+	s := x.def[v]
+	if s != nil {
+		switch s.Op {
+		case OConst:
+			if n := constOf(s.Lit); n != nil {
+				return presburger.ConstBig(n)
+			}
+		case OAdd:
+			return x.lin(s.Args[0]).Add(x.lin(s.Args[1]), 1)
+		case OSub:
+			return x.lin(s.Args[0]).Add(x.lin(s.Args[1]), -1)
+		case ONeg:
+			return x.lin(s.Args[0]).Scale(-1)
+		case OMul, ODiv, ORem, OMod, OAnd, OShl, OShr:
+			a, b := x.lin(s.Args[0]), x.lin(s.Args[1])
+			return x.arith(s.Op, a, b, x.home[v], x.fact(v).v)
+		case OLen:
+			return x.length(s.Args[0])
+		case OIndex:
+			return x.read(s.Args[0], x.lin(s.Args[1]), x.home[v], x.fact(v).v)
+		case OCall:
+			if len(s.Res) == 1 && x.tg.Prims[s.Name].Pure {
+				n := "s" + s.Name + "(" + x.names(s.Args) + ")"
+				return x.variable(n, x.home[v], func(l presburger.Lin) []*presburger.Formula { return boundsOf(x.fact(v).v, l) })
+			}
+		}
+	}
+	n := fmt.Sprintf("v%d", v)
+	l := x.variable(n, x.home[v], func(l presburger.Lin) []*presburger.Formula { return boundsOf(x.fact(v).v, l) })
+	x.vars[n].v = v
+	if s != nil && (s.Op == OIf || s.Op == OLoop) {
+		x.vars[n].s = s
+	}
+	return l
+}
+
+func constOf(t *core.Term) *big.Int {
+	switch {
+	case t == nil:
+	case t.Kind == core.KInt:
+		return big.NewInt(t.Int)
+	case t.Kind == core.KBool:
+		if t.IsTrue() {
+			return big.NewInt(1)
+		}
+		return new(big.Int)
+	default:
+		if n, ok := core.EvalEndpoint(t); ok {
+			return n
+		}
+	}
+	return nil
+}
+
+// names is values as a symbol's arguments are written: two spelled alike are equal.
+func (x *prover) names(vs []V) string {
+	out := make([]string, len(vs))
+	for i, v := range vs {
+		out[i] = x.valueName(v)
+	}
+	return strings.Join(out, ",")
+}
+
+func (x *prover) valueName(v V) string {
+	if isInt(x.f.Types[v]) {
+		return x.lin(v).String()
+	}
+	v = x.rep(v)
+	if s := x.def[v]; s != nil {
+		switch {
+		case s.Op == OConst:
+			return s.Lit.String()
+		case s.Op == OCall && len(s.Res) == 1 && x.tg.Prims[s.Name].Pure:
+			return s.Name + "(" + x.names(s.Args) + ")"
+		}
+	}
+	return fmt.Sprintf("v%d", v)
+}
+
+func isInt(t string) bool { return strings.HasPrefix(t, "int") }
+
+// arith is a product, a quotient or a bit operation: exact by a constant, and a variable with what is known of it.
+func (x *prover) arith(o Op, a, b presburger.Lin, home *Region, f iv) presburger.Lin {
+	ka, oka := number(a)
+	k, ok := small(b)
+	if kb, okb := number(b); oka && okb {
+		if v, ok := foldInt(o, ka, kb); ok {
+			return presburger.ConstBig(v)
+		}
+	}
+	switch o {
+	case OMul:
+		if ok {
+			return a.Scale(k)
+		}
+		if k, ok := small(a); ok {
+			return b.Scale(k)
+		}
+		if a.String() > b.String() {
+			a, b = b, a
+		}
+	case OShl:
+		if ok && k >= 0 && k < 32 {
+			return a.Scale(1 << k)
+		}
+	case OShr:
+		if ok && k >= 0 && k < 32 {
+			return x.divide(OShr, a, 1<<k, home)
+		}
+	case OAnd:
+		if ok && k > 0 && (k+1)&k == 0 {
+			return x.divide(OMod, a, k+1, home)
+		}
+		if k, ok := small(a); ok && k > 0 && (k+1)&k == 0 {
+			return x.divide(OMod, b, k+1, home)
+		}
+	case ODiv, ORem, OMod:
+		if ok && k > 0 {
+			return x.divide(o, a, k, home)
+		}
+	}
+	n := fmt.Sprintf("%s(%s,%s)", o, a, b)
+	return x.variable(n, home, func(l presburger.Lin) []*presburger.Formula {
+		out := boundsOf(f, l)
+		pos := presburger.Ge(b.Add(presburger.Const(1), -1))
+		nn := presburger.Ge(a)
+		zero := presburger.Const(0)
+		switch o {
+		case ODiv:
+			out = append(out, presburger.Implies(presburger.And(pos, nn), presburger.And(presburger.Ge(l), presburger.Ge(a.Add(l, -1)))))
+		case ORem:
+			out = append(out, presburger.Implies(presburger.And(pos, nn), presburger.And(presburger.Ge(l), presburger.Ge(a.Add(l, -1)), presburger.Ge(b.Add(l, -1).Add(presburger.Const(1), -1)))))
+		case OMod:
+			out = append(out, presburger.Implies(pos, presburger.And(presburger.Ge(l), presburger.Ge(b.Add(l, -1).Add(presburger.Const(1), -1)))))
+		case OMul:
+			if a.String() == b.String() {
+				out = append(out, presburger.Ge(l))
+			}
+		case OAnd:
+			out = append(out, presburger.Implies(nn, presburger.And(presburger.Ge(l), presburger.Ge(a.Add(l, -1)))))
+			out = append(out, presburger.Implies(presburger.Ge(b), presburger.And(presburger.Ge(l), presburger.Ge(b.Add(l, -1)))))
+		}
+		_ = zero
+		return out
+	})
+}
+
+func foldInt(o Op, a, b *big.Int) (*big.Int, bool) {
+	z := new(big.Int)
+	switch o {
+	case OMul:
+		return z.Mul(a, b), true
+	case ODiv:
+		if b.Sign() != 0 {
+			return z.Quo(a, b), true
+		}
+	case ORem:
+		if b.Sign() != 0 {
+			return z.Rem(a, b), true
+		}
+	case OMod:
+		if b.Sign() > 0 {
+			return z.Mod(a, b), true
+		}
+	}
+	return nil, false
+}
+
+// divide is a ÷ k, k > 0: a = k·q + r, r's range by the operation and, where it truncates, by a's sign.
+func (x *prover) divide(o Op, a presburger.Lin, k int64, home *Region) presburger.Lin {
+	floor := o == OMod || o == OShr
+	if k == 1 {
+		if o == ODiv || o == OShr {
+			return a
+		}
+		return presburger.Const(0)
+	}
+	kind := "t"
+	if floor {
+		kind = "f"
+	}
+	key := fmt.Sprintf("%s%d(%s)", kind, k, a)
+	q, r := presburger.Var("q"+key), presburger.Var("r"+key)
+	eq := presburger.EqF(a.Add(q.Scale(k), -1).Add(r, -1))
+	up := presburger.And(presburger.Ge(r), presburger.Ge(presburger.Const(k-1).Add(r, -1)))
+	side := up
+	if !floor {
+		down := presburger.And(presburger.Ge(r.Scale(-1)), presburger.Ge(presburger.Const(k-1).Add(r, 1)))
+		side = presburger.Or(presburger.And(presburger.Ge(a), up), presburger.And(presburger.Ge(a.Scale(-1).Add(presburger.Const(1), -1)), down))
+	}
+	all := []*presburger.Formula{eq, side}
+	x.variable("q"+key, home, func(presburger.Lin) []*presburger.Formula { return all })
+	x.variable("r"+key, home, func(presburger.Lin) []*presburger.Formula { return all })
+	if o == ODiv || o == OShr {
+		return q
+	}
+	return r
+}
+
+// length is a table's length.
+func (x *prover) length(t V) presburger.Lin {
+	r := x.lroot(t)
+	s := x.def[r]
+	if s != nil {
+		switch s.Op {
+		case OArray:
+			return presburger.Const(int64(len(s.Args)))
+		case ONew, OTabulate:
+			return x.lin(s.Args[0])
+		case OConst:
+			if s.Lit.Kind == core.KStr {
+				return presburger.Const(int64(len(s.Lit.Str)))
+			}
+		case ORestrict:
+			if len(s.Args) == 3 {
+				return x.lin(s.Args[2]).Add(x.lin(s.Args[1]), -1)
+			}
+		case OZero:
+			if isTable(x.f.Types[r]) {
+				return presburger.Const(0)
+			}
+		}
+	}
+	n := fmt.Sprintf("n%d", r)
+	l := x.variable(n, x.home[r], func(l presburger.Lin) []*presburger.Formula {
+		out := []*presburger.Formula{presburger.Ge(l)}
+		if f := x.fact(r); f.hasLn {
+			out = append(out, boundsOf(f.ln, l)...)
+		}
+		return out
+	})
+	x.vars[n].v = -1
+	if s != nil && (s.Op == OIf || s.Op == OLoop) {
+		x.vars[n].s = s
+	}
+	return l
+}
+
+// read is t[i], one variable for each version of t and each index written alike.
+func (x *prover) read(t V, i presburger.Lin, home *Region, f iv) presburger.Lin {
+	t = x.rep(t)
+	n := fmt.Sprintf("e%d[%s]", t, i)
+	if home == nil {
+		home = x.home[t]
+	}
+	if _, ok := x.reads[n]; !ok {
+		x.reads[n] = &read{name: n, t: t, i: i}
+		x.order = append(x.order, n)
+	}
+	return x.variable(n, home, func(l presburger.Lin) []*presburger.Formula {
+		out := boundsOf(f, l)
+		if e := x.fact(t); e.hasEl && !e.el.bot {
+			out = append(out, boundsOf(e.el, l)...)
+		}
+		return out
+	})
+}
+
+// truthOf is a truth value as a formula.
+func (x *prover) truthOf(v V) *presburger.Formula { return x.truth(v, 0) }
+
+func (x *prover) truth(v V, depth int) *presburger.Formula {
+	v = x.rep(v)
+	s := x.def[v]
+	if s != nil {
+		switch s.Op {
+		case OConst:
+			if s.Lit.Kind == core.KBool {
+				if s.Lit.IsTrue() {
+					return presburger.And()
+				}
+				return presburger.Or()
+			}
+		case OEq, ONe, OLt, OLe, OGt, OGe:
+			if isInt(x.f.Types[s.Args[0]]) && isInt(x.f.Types[s.Args[1]]) {
+				return compare(relName(s.Op), x.lin(s.Args[0]), x.lin(s.Args[1]))
+			}
+			if x.f.Types[s.Args[0]] == "bool" && (s.Op == OEq || s.Op == ONe) && depth < 6 {
+				e := presburger.Iff(x.truth(s.Args[0], depth+1), x.truth(s.Args[1], depth+1))
+				if s.Op == ONe {
+					e = presburger.Not(e)
+				}
+				return e
+			}
+			if s.Op == OEq || s.Op == ONe {
+				p := presburger.Prop("eq(" + x.names(s.Args) + ")")
+				if s.Op == ONe {
+					return presburger.Not(p)
+				}
+				return p
+			}
+		case OIf:
+			if depth < 8 && x.f.Types[v] == "bool" {
+				k := x.nth[v]
+				c := x.truth(s.Args[0], depth+1)
+				arm := func(r *Region) (*presburger.Formula, bool) {
+					if r.T != TYield {
+						return presburger.Or(), r.T != TBranch
+					}
+					return x.truth(r.Args[k], depth+1), true
+				}
+				a, ok1 := arm(s.Sub[0])
+				b, ok2 := arm(s.Sub[1])
+				if ok1 && ok2 {
+					return presburger.Or(presburger.And(c, a), presburger.And(presburger.Not(c), b))
+				}
+			}
+		case OCall:
+			if len(s.Res) == 1 && x.tg.Prims[s.Name].Pure {
+				if s.Name == "!" || s.Name == "not" {
+					return presburger.Not(x.truth(s.Args[0], depth+1))
+				}
+				return presburger.Prop("s" + s.Name + "(" + x.names(s.Args) + ")")
+			}
+		case OIndex:
+			return presburger.Prop(fmt.Sprintf("e%d[%s]", x.rep(s.Args[0]), x.lin(s.Args[1])))
+		}
+	}
+	return presburger.Prop(fmt.Sprintf("b%d", v))
+}
+
+func relName(o Op) string {
+	return map[Op]string{OEq: "eq", ONe: "ne", OLt: "lt", OLe: "le", OGt: "gt", OGe: "ge"}[o]
+}
+
+func compare(rel string, a, b presburger.Lin) *presburger.Formula {
+	one := presburger.Const(1)
+	switch rel {
+	case "lt":
+		return presburger.Ge(b.Add(a, -1).Add(one, -1))
+	case "le":
+		return presburger.Ge(b.Add(a, -1))
+	case "gt":
+		return presburger.Ge(a.Add(b, -1).Add(one, -1))
+	case "ge":
+		return presburger.Ge(a.Add(b, -1))
+	case "eq":
+		return presburger.EqF(a.Add(b, -1))
+	}
+	return presburger.Or(presburger.Ge(a.Add(b, -1).Add(one, -1)), presburger.Ge(b.Add(a, -1).Add(one, -1)))
+}
+
+// say collects what a region says: its condition, its π's, and its claims.
+func (x *prover) say(r *Region) {
+	var out []fct
+	add := func(at int, hard bool, f *presburger.Formula) { out = append(out, fct{f: f, at: at, hard: hard}) }
+	for _, p := range r.Pis {
+		var l presburger.Lin
+		switch {
+		case p.Len:
+			l = x.length(p.Of)
+		case isInt(x.f.Types[p.Of]):
+			l = x.lin(p.Of)
+			for _, f := range boundsOf(x.fact(p.V).v, l) {
+				add(-1, false, f)
+			}
+		default:
+			continue
+		}
+		if p.Other < 0 || !isInt(x.f.Types[p.Other]) {
+			continue
+		}
+		add(-1, p.Rel == "ne", compare(p.Rel, l, x.lin(p.Other)))
+	}
+	if g := x.up[r]; g.sense != 0 {
+		c := x.truthOf(g.cond)
+		if g.sense < 0 {
+			c = presburger.Not(c)
+		}
+		add(-1, true, c)
+	}
+	for i := range r.Stmts {
+		s := &r.Stmts[i]
+		switch {
+		case s.Op == ORequire && s.Claim != nil:
+			out = append(out, fct{at: i, p: &stated{p: s.Claim.P, args: s.Args}, hard: !conjunctive(s.Claim.P)})
+		case s.Op == ORequire || s.Op == OAssume:
+			if len(s.Args) == 1 && x.f.Types[s.Args[0]] == "bool" {
+				add(i, true, x.truthOf(s.Args[0]))
+			}
+		case s.Op == OThe:
+			if lo, hi, ok := core.IntRangeBig(s.Type); ok && isInt(x.f.Types[s.Res[0]]) {
+				l := x.lin(s.Args[0])
+				if lo != nil {
+					add(i, false, presburger.Ge(l.Add(presburger.ConstBig(lo), -1)))
+				}
+				if hi != nil {
+					add(i, false, presburger.Ge(presburger.ConstBig(hi).Add(l, -1)))
+				}
+			}
+		}
+	}
+	x.facts[r] = out
+}
+
+func conjunctive(p *Prop) bool {
+	switch p.K {
+	case PCmp:
+		return p.Rel != "ne" && flatTerm(p.L) && flatTerm(p.R)
+	case PAnd:
+		for _, s := range p.Subs {
+			if !conjunctive(s) {
+				return false
+			}
+		}
+		return true
+	}
+	return false
+}
+
+func flatTerm(e *Expr) bool {
+	if e == nil {
+		return true
+	}
+	switch e.K {
+	case EConst, EArg, ELen:
+		return true
+	case EAdd, ESub:
+		return flatTerm(e.L) && flatTerm(e.R)
+	case EMul:
+		return e.L.K == EConst && flatTerm(e.R) || e.R.K == EConst && flatTerm(e.L)
+	}
+	return false
+}
+
+// step is a point: in r, before the statement at.
+type step struct {
+	r  *Region
+	at int
+}
+
+// way is the points from (r, at) up to the region top, outermost last.
+func (x *prover) way(r *Region, at int, top *Region) []step {
+	var out []step
+	for r != nil {
+		out = append(out, step{r, at})
+		if r == top {
+			break
+		}
+		g, ok := x.up[r]
+		if !ok {
+			break
+		}
+		r, at = g.in, g.at
+	}
+	return out
+}
+
+// query is one decision's: the hypotheses, the variables they are of, and where the point is.
+type query struct {
+	x     *prover
+	way   map[*Region]int
+	hyps  []*presburger.Formula
+	seen  map[string]bool
+	todo  []string
+	used  map[*Region][]bool
+	hard  bool
+	n     int
+	cands map[*cand]bool
+	read  map[string]bool // the axioms added
+	off   map[*cand]bool
+	depth int
+}
+
+func (x *prover) query(way []step, hard bool) *query {
+	q := &query{x: x, way: map[*Region]int{}, seen: map[string]bool{}, used: map[*Region][]bool{}, hard: hard, cands: map[*cand]bool{}, read: map[string]bool{}}
+	for _, s := range way {
+		q.way[s.r] = s.at
+	}
+	return q
+}
+
+// add takes a hypothesis and the variables it is of.
+func (q *query) add(f *presburger.Formula) {
+	q.hyps = append(q.hyps, f)
+	for v := range f.Free() {
+		if !q.seen[v] {
+			q.seen[v] = true
+			q.todo = append(q.todo, v)
+		}
+	}
+}
+
+// spread takes what is known of the variables there are, and of what that is of, as far as n rounds.
+func (q *query) spread(n int) {
+	for k := 0; k < n; k++ {
+		before := len(q.hyps)
+		sort.Strings(q.todo)
+		todo := q.todo
+		q.todo = nil
+		for _, v := range todo {
+			p := q.x.vars[v]
+			if p == nil {
+				continue
+			}
+			if _, in := q.way[p.home]; !in && p.home != nil {
+				continue
+			}
+			for _, f := range p.sides {
+				q.add(f)
+			}
+			if p.s != nil && q.hard {
+				q.add(q.x.joined(p.s, q.depth))
+			}
+		}
+		for _, r := range q.regions() {
+			fs := q.x.facts[r]
+			if q.used[r] == nil {
+				q.used[r] = make([]bool, len(fs))
+			}
+			for i, f := range fs {
+				if q.used[r][i] || f.at >= q.way[r] || f.hard && !q.hard {
+					continue
+				}
+				if f.f == nil {
+					if f.p == nil {
+						continue
+					}
+					g := q.x.taken(f.p)
+					fs[i].f = g
+					f.f = g
+				}
+				if q.touches(f.f) {
+					q.used[r][i] = true
+					q.add(f.f)
+				}
+			}
+			if s := q.x.up[r].s; s != nil && s.Op == OLoop {
+				for _, c := range q.x.inv[s] {
+					if !c.dead && !q.cands[c] && q.touches(c.head) {
+						q.cands[c] = true
+						q.add(c.head)
+					}
+				}
+			}
+		}
+		if len(q.hyps) == before && len(q.todo) == 0 || len(q.hyps) > 400 {
+			return
+		}
+	}
+}
+
+// regions is the point's regions, the nearest first.
+func (q *query) regions() []*Region {
+	var out []*Region
+	for r := range q.way {
+		out = append(out, r)
+	}
+	sort.Slice(out, func(i, j int) bool { return q.x.depthOf(out[i]) > q.x.depthOf(out[j]) })
+	return out
+}
+
+func (x *prover) depthOf(r *Region) int {
+	n := 0
+	for r != nil {
+		g, ok := x.up[r]
+		if !ok {
+			break
+		}
+		r = g.in
+		n++
+	}
+	return n
+}
+
+func (q *query) touches(f *presburger.Formula) bool {
+	vs := f.Free()
+	if len(vs) == 0 {
+		return true
+	}
+	for v := range vs {
+		if q.seen[v] {
+			return true
+		}
+	}
+	return false
+}
+
+// joined is what a conditional's or a loop's results are: one of its exits, each with what holds there.
+func (x *prover) joined(s *Stmt, depth int) *presburger.Formula {
+	if depth > 2 {
+		return presburger.And()
+	}
+	if x.joinsOf != x.gen || x.joins == nil {
+		x.joins, x.joinsOf = map[string]*presburger.Formula{}, x.gen
+	}
+	key := fmt.Sprint(s.Res[0], depth)
+	if f, ok := x.joins[key]; ok {
+		return f
+	}
+	var ds []*presburger.Formula
+	term := TYield
+	if s.Op == OLoop {
+		term = TBreak
+	}
+	exit := 0
+	for j, sub := range s.Sub {
+		var walk func(r *Region)
+		walk = func(r *Region) {
+			if r.T == TBranch {
+				walk(r.Then)
+				walk(r.Else)
+				return
+			}
+			if r.T != term {
+				return
+			}
+			q := x.query(x.way(r, len(r.Stmts), sub), true)
+			q.depth = depth + 1
+			for k, v := range s.Res {
+				if k >= len(r.Args) {
+					continue
+				}
+				switch {
+				case isInt(x.f.Types[v]):
+					q.add(presburger.EqF(x.atomOf(v).Add(x.lin(r.Args[k]), -1)))
+				case isTable(x.f.Types[v]) && x.lroot(v) == v:
+					q.add(presburger.EqF(x.length(v).Add(x.length(r.Args[k]), -1)))
+				}
+			}
+			if s.Op == OIf {
+				c := x.truthOf(s.Args[0])
+				if j == 1 {
+					c = presburger.Not(c)
+				}
+				q.add(c)
+			}
+			for _, st := range x.way(r, len(r.Stmts), sub) {
+				if g := x.up[st.r]; g.sense != 0 && st.r != sub {
+					c := x.truthOf(g.cond)
+					if g.sense < 0 {
+						c = presburger.Not(c)
+					}
+					q.add(c)
+				}
+			}
+			q.spread(3)
+			ds = append(ds, presburger.And(append(q.hyps, presburger.Prop(exitName(s, exit)))...))
+			exit++
+		}
+		walk(sub)
+	}
+	f := presburger.Or(ds...)
+	x.joins[key] = f
+	return f
+}
+
+// atomOf is a join's own result, as a variable.
+func (x *prover) atomOf(v V) presburger.Lin {
+	n := fmt.Sprintf("v%d", v)
+	l := x.variable(n, x.home[v], func(l presburger.Lin) []*presburger.Formula { return boundsOf(x.fact(v).v, l) })
+	x.vars[n].v, x.vars[n].s = v, x.def[v]
+	return l
+}
+
+// taken is a claim stated before, as a hypothesis: its quantifiers that read a table are kept as schemas.
+func (x *prover) taken(b *stated) *presburger.Formula {
+	return x.formula(b.p, b.no, b.args, nil)
+}
+
+// formula is p, or its negation, as a hypothesis: an ∃ its witness, a ∀ over reads a schema behind a proposition, any other ∀
+// Presburger's own.
+func (x *prover) formula(p *Prop, no bool, args []V, env map[string]presburger.Lin) *presburger.Formula {
+	switch p.K {
+	case PTrue, PFalse:
+		if (p.K == PTrue) != no {
+			return presburger.And()
+		}
+		return presburger.Or()
+	case PNot:
+		return x.formula(p.Subs[0], !no, args, env)
+	case PAnd, POr:
+		var fs []*presburger.Formula
+		for _, s := range p.Subs {
+			fs = append(fs, x.formula(s, no, args, env))
+		}
+		if (p.K == PAnd) != no {
+			return presburger.And(fs...)
+		}
+		return presburger.Or(fs...)
+	case PBool:
+		f := x.boolOf(p.L, args, env)
+		if no {
+			f = presburger.Not(f)
+		}
+		return f
+	case PCmp:
+		rel := p.Rel
+		if no {
+			rel = relNot(rel)
+		}
+		return x.atom(rel, p.L, p.R, args, env)
+	}
+	all := (p.K == PForall) != no
+	if !all {
+		k := x.newVar(nil)
+		x.skolems = append(x.skolems, k)
+		w := presburger.Var(k)
+		e := extend(env, p.X, w)
+		// ∃x. D ∧ B, or ¬∀x. D ⇒ B = ∃x. D ∧ ¬B
+		return presburger.And(x.formula(p.Subs[0], false, args, e), x.formula(p.Subs[1], no, args, e))
+	}
+	if !hasReads(p) && len(env) == 0 || !hasReads(p) && groundEnv(env) {
+		x.fresh++
+		bv := fmt.Sprintf("x%d", x.fresh)
+		e := extend(env, p.X, presburger.Var(bv))
+		d := x.native(p.Subs[0], args, e)
+		b := x.native(p.Subs[1], args, e)
+		if no {
+			b = presburger.Not(b)
+		}
+		return presburger.Forall(bv, presburger.Implies(d, b))
+	}
+	x.fresh++
+	s := &schema{proxy: fmt.Sprintf("∀%d", x.fresh), x: p.X, dom: p.Subs[0], body: p.Subs[1], neg: no, args: args, env: env, done: map[string]bool{}}
+	x.sch = append(x.sch, s)
+	return presburger.Prop(s.proxy)
+}
+
+func groundEnv(map[string]presburger.Lin) bool { return true }
+
+func extend(env map[string]presburger.Lin, n string, l presburger.Lin) map[string]presburger.Lin {
+	out := map[string]presburger.Lin{n: l}
+	for k, v := range env {
+		if k != n {
+			out[k] = v
+		}
+	}
+	return out
+}
+
+func relNot(rel string) string {
+	return map[string]string{"lt": "ge", "ge": "lt", "gt": "le", "le": "gt", "eq": "ne", "ne": "eq"}[rel]
+}
+
+// native is a formula with no read of its own, its quantifiers Presburger's.
+func (x *prover) native(p *Prop, args []V, env map[string]presburger.Lin) *presburger.Formula {
+	switch p.K {
+	case PNot:
+		return presburger.Not(x.native(p.Subs[0], args, env))
+	case PAnd, POr:
+		var fs []*presburger.Formula
+		for _, s := range p.Subs {
+			fs = append(fs, x.native(s, args, env))
+		}
+		if p.K == PAnd {
+			return presburger.And(fs...)
+		}
+		return presburger.Or(fs...)
+	case PForall, PExists:
+		x.fresh++
+		bv := fmt.Sprintf("x%d", x.fresh)
+		e := extend(env, p.X, presburger.Var(bv))
+		d, b := x.native(p.Subs[0], args, e), x.native(p.Subs[1], args, e)
+		if p.K == PForall {
+			return presburger.Forall(bv, presburger.Implies(d, b))
+		}
+		return presburger.Exists(bv, presburger.And(d, b))
+	case PCmp:
+		return x.atom(p.Rel, p.L, p.R, args, env)
+	}
+	return x.formula(p, false, args, env)
+}
+
+func hasReads(p *Prop) bool {
+	found := false
+	p.exprs(func(e *Expr) {
+		if (e.K == EAt || e.K == ESym) && mentionsVar(e) {
+			found = true
+		}
+	})
+	return found
+}
+
+func mentionsVar(e *Expr) bool {
+	if e == nil {
+		return false
+	}
+	if e.K == EVar || mentionsVar(e.L) || mentionsVar(e.R) {
+		return true
+	}
+	for _, a := range e.Args {
+		if mentionsVar(a) {
+			return true
+		}
+	}
+	return false
+}
+
+// termCase is a term under a condition: a choice's are several.
+type termCase struct {
+	when []*presburger.Formula
+	l    presburger.Lin
+	// ex are the variables a division under a quantifier made, and what defines them
+	ex  []string
+	def []*presburger.Formula
+}
+
+func (x *prover) atom(rel string, l, r *Expr, args []V, env map[string]presburger.Lin) *presburger.Formula {
+	if f := x.same(rel, l, r, args, env); f != nil {
+		return f
+	}
+	var ds []*presburger.Formula
+	for _, a := range x.term(l, args, env) {
+		for _, b := range x.term(r, args, env) {
+			fs := append(append(append(append([]*presburger.Formula{}, a.when...), b.when...), a.def...), b.def...)
+			fs = append(fs, compare(rel, a.l, b.l))
+			f := presburger.And(fs...)
+			for _, v := range append(append([]string{}, a.ex...), b.ex...) {
+				f = presburger.Exists(v, f)
+			}
+			ds = append(ds, f)
+		}
+	}
+	if len(ds) == 1 {
+		return ds[0]
+	}
+	return presburger.Or(ds...)
+}
+
+// same is an equation of two values that are no integers.
+func (x *prover) same(rel string, l, r *Expr, args []V, env map[string]presburger.Lin) *presburger.Formula {
+	sort := func(e *Expr) string {
+		if e.K == EArg {
+			return x.f.Types[args[e.I]]
+		}
+		return ""
+	}
+	a, b := sort(l), sort(r)
+	if a == "" && b == "" || (isInt(a) || a == "") && (isInt(b) || b == "") || rel != "eq" && rel != "ne" {
+		return nil
+	}
+	var f *presburger.Formula
+	if a == "bool" || b == "bool" {
+		f = presburger.Iff(x.boolOf(l, args, env), x.boolOf(r, args, env))
+	} else {
+		ns := []string{x.exprName(l, args, env), x.exprName(r, args, env)}
+		f = presburger.Prop("eq(" + strings.Join(ns, ",") + ")")
+	}
+	if rel == "ne" {
+		f = presburger.Not(f)
+	}
+	return f
+}
+
+func (x *prover) exprName(e *Expr, args []V, env map[string]presburger.Lin) string {
+	if e.K == EArg {
+		return x.valueName(args[e.I])
+	}
+	if e.K == ESym && len(e.Args) == 0 {
+		return e.X
+	}
+	if e.K == ESym {
+		var ns []string
+		for _, a := range e.Args {
+			ns = append(ns, x.exprName(a, args, env))
+		}
+		return e.X + "(" + strings.Join(ns, ",") + ")"
+	}
+	if cs := x.term(e, args, env); len(cs) == 1 && len(cs[0].ex) == 0 {
+		return cs[0].l.String()
+	}
+	return x.newVar(nil)
+}
+
+func (x *prover) boolOf(e *Expr, args []V, env map[string]presburger.Lin) *presburger.Formula {
+	switch e.K {
+	case EArg:
+		return x.truthOf(args[e.I])
+	case EConst:
+		if e.N.Sign() != 0 {
+			return presburger.And()
+		}
+		return presburger.Or()
+	case ESym:
+		return presburger.Prop("s" + x.exprName(e, args, env))
+	case EAt:
+		if e.L.K == EArg {
+			if cs := x.term(e.R, args, env); len(cs) == 1 {
+				return presburger.Prop(fmt.Sprintf("e%d[%s]", x.rep(args[e.L.I]), cs[0].l))
+			}
+		}
+	case EIte:
+		c := x.native(e.Cond, args, env)
+		return presburger.Or(presburger.And(c, x.boolOf(e.L, args, env)), presburger.And(presburger.Not(c), x.boolOf(e.R, args, env)))
+	}
+	return presburger.Prop(x.newVar(nil))
+}
+
+func (x *prover) term(e *Expr, args []V, env map[string]presburger.Lin) []termCase {
+	one := func(l presburger.Lin) []termCase { return []termCase{{l: l}} }
+	switch e.K {
+	case EConst:
+		return one(presburger.ConstBig(e.N))
+	case EArg:
+		v := args[e.I]
+		if x.f.Types[v] == "bool" {
+			c := x.truthOf(v)
+			return []termCase{{when: []*presburger.Formula{c}, l: presburger.Const(1)}, {when: []*presburger.Formula{presburger.Not(c)}, l: presburger.Const(0)}}
+		}
+		return one(x.lin(v))
+	case EVar:
+		if l, ok := env[e.X]; ok {
+			return one(l)
+		}
+		return one(presburger.Var(x.newVar(nil)))
+	case ELen:
+		if e.L.K == EArg {
+			return one(x.length(args[e.L.I]))
+		}
+		if e.L.K == ESym {
+			n := "n" + x.exprName(e.L, args, env)
+			return one(x.variable(n, nil, func(l presburger.Lin) []*presburger.Formula { return []*presburger.Formula{presburger.Ge(l)} }))
+		}
+		return one(x.variable("n"+x.exprName(e.L, args, env), nil, nil))
+	case EAt:
+		var out []termCase
+		for _, c := range x.term(e.R, args, env) {
+			if e.L.K == EArg {
+				c.l = x.read(args[e.L.I], c.l, nil, ivTop)
+			} else {
+				c.l = x.variable("e"+x.exprName(e.L, args, env)+"["+c.l.String()+"]", nil, nil)
+			}
+			out = append(out, c)
+		}
+		return out
+	case ESym:
+		n := "s" + x.exprName(e, args, env)
+		return one(x.variable(n, nil, nil))
+	case EIte:
+		c := x.native(e.Cond, args, env)
+		var out []termCase
+		for _, a := range x.term(e.L, args, env) {
+			a.when = append([]*presburger.Formula{c}, a.when...)
+			out = append(out, a)
+		}
+		for _, a := range x.term(e.R, args, env) {
+			a.when = append([]*presburger.Formula{presburger.Not(c)}, a.when...)
+			out = append(out, a)
+		}
+		return out
+	}
+	var out []termCase
+	for _, a := range x.term(e.L, args, env) {
+		for _, b := range x.term(e.R, args, env) {
+			c := termCase{when: append(append([]*presburger.Formula{}, a.when...), b.when...),
+				ex: append(append([]string{}, a.ex...), b.ex...), def: append(append([]*presburger.Formula{}, a.def...), b.def...)}
+			switch e.K {
+			case EAdd:
+				c.l = a.l.Add(b.l, 1)
+			case ESub:
+				c.l = a.l.Add(b.l, -1)
+			default:
+				o := map[ExprKind]Op{EMul: OMul, EDiv: ODiv, ERem: ORem, EMod: OMod}[e.K]
+				if k, ok := small(b.l); ok && k > 1 && e.K != EMul && bvars(a.l) {
+					// under a quantifier the quotient is the quantifier's
+					x.fresh++
+					q, r := fmt.Sprintf("x%dq", x.fresh), fmt.Sprintf("x%dr", x.fresh)
+					Q, R := presburger.Var(q), presburger.Var(r)
+					up := presburger.And(presburger.Ge(R), presburger.Ge(presburger.Const(k-1).Add(R, -1)))
+					side := up
+					if e.K != EMod {
+						down := presburger.And(presburger.Ge(R.Scale(-1)), presburger.Ge(presburger.Const(k-1).Add(R, 1)))
+						side = presburger.Or(presburger.And(presburger.Ge(a.l), up), presburger.And(presburger.Ge(a.l.Scale(-1).Add(presburger.Const(1), -1)), down))
+					}
+					c.ex = append(c.ex, q, r)
+					c.def = append(c.def, presburger.EqF(a.l.Add(Q.Scale(k), -1).Add(R, -1)), side)
+					c.l = R
+					if e.K == EDiv {
+						c.l = Q
+					}
+					break
+				}
+				c.l = x.arith(o, a.l, b.l, nil, ivTop)
+			}
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+// bvars is whether a linear term reads a quantifier's variable.
+func bvars(l presburger.Lin) bool {
+	for v := range l.Coef {
+		if strings.HasPrefix(v, "x") {
+			return true
+		}
+	}
+	return false
+}
+
+// prove decides a claim at a point, from near to far.
+func (x *prover) prove(r *Region, at int, p *Prop, args []V) (how int) {
+	defer func() {
+		if e := recover(); e != nil {
+			if !presburger.Overflowed(e) {
+				panic(e)
+			}
+			how = 0
+		}
+	}()
+	way := x.way(r, at, nil)
+	if p.K == PAnd {
+		for _, s := range p.Subs {
+			h := x.prove(r, at, s, args)
+			if h == 0 {
+				return 0
+			}
+			how = max(how, h)
+		}
+		return how
+	}
+	return x.decide(way, x.formula(p, true, args, nil), 4)
+}
+
+// decide refutes a negated claim with what is known on the way, from near to far: it is how far it went, 0 where it is not refuted.
+func (x *prover) decide(way []step, neg *presburger.Formula, upto int) int {
+	if x.Trace != nil {
+		x.Trace("goal " + neg.String())
+	}
+	for k, try := range []struct {
+		hard bool
+		n    int
+	}{{false, 1}, {false, 4}, {true, 2}, {true, 12}}[:upto] {
+		q := x.query(way, try.hard)
+		q.add(neg)
+		q.spread(try.n)
+		if try.hard {
+			for n := 0; n < 4 && q.contents(); n++ {
+				q.spread(2)
+			}
+		}
+		if x.Trace != nil {
+			x.Trace(fmt.Sprintf("try %d: %d hypotheses", k, len(q.hyps)))
+			for _, h := range q.hyps {
+				x.Trace("   " + h.String())
+			}
+		}
+		switch presburger.SatisfiesAll(last(q.hyps)) {
+		case presburger.Unsat:
+			return k/2 + 1
+		case presburger.Unknown: // what is large is left out, which only weakens what is known
+			if fs := modest(last(q.hyps)); len(fs) < len(q.hyps) && presburger.SatisfiesAll(fs) == presburger.Unsat {
+				return k/2 + 1
+			}
+		}
+	}
+	return 0
+}
+
+// last is the hypotheses with the first, the negated claim, at the end, where the decision reads it.
+func last(fs []*presburger.Formula) []*presburger.Formula {
+	return append(append([]*presburger.Formula(nil), fs[1:]...), fs[0])
+}
+
+// Prove decides f's claims and takes them out of it: what it returns is the claims not proven, each as a message has it.
+func Prove(tg *emit.Target, f *Func) (*ProveStats, []*Stmt) {
+	x := newProver(tg, f)
+	var open []*Stmt
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if s.Op != ORequire || s.Claim == nil || s.Claim.Assumed {
+				continue
+			}
+			x.Stats.Claims++
+			x.claimAt[s] = step{r, i}
+			switch x.prove(r, i, s.Claim.P, s.Args) {
+			case 1:
+				x.Stats.Near++
+			case 2:
+				x.Stats.Far++
+			case 3:
+				x.Stats.Arrays++
+			default:
+				x.Stats.Open++
+				open = append(open, s)
+			}
+		}
+	})
+	if len(open) > 0 {
+		x.houdini(open)
+		var still []*Stmt
+		for _, s := range open {
+			at := x.claimAt[s]
+			if x.prove(at.r, at.at, s.Claim.P, s.Args) > 0 {
+				x.Stats.Invariant++
+				x.Stats.Open--
+			} else {
+				if ProveWhy != nil {
+					ProveWhy("CLAIM " + s.Claim.Of + ": " + s.Claim.P.Show(func(i int) string { return fmt.Sprintf("%%%d", s.Args[i]) }))
+					for l, cs := range x.inv {
+						for _, c := range cs {
+							if !c.dead {
+								ProveWhy(fmt.Sprint("  inv ", l.Res, " ", c.head))
+							}
+						}
+					}
+					x.Trace = ProveWhy
+					x.prove(at.r, at.at, s.Claim.P, s.Args)
+					x.Trace = nil
+				}
+				still = append(still, s)
+			}
+		}
+		open = still
+	}
+	return &x.Stats, open
+}
+
+// EraseClaims takes f's claims out of it.
+func EraseClaims(f *Func) {
+	f.Walk(func(r *Region) {
+		out := r.Stmts[:0]
+		for _, s := range r.Stmts {
+			if s.Op == ORequire && s.Claim != nil {
+				continue
+			}
+			out = append(out, s)
+		}
+		r.Stmts = out
+	})
+}
+
+// ProveTotal is the sum of every function's claims, and ProveOpen the claims not proven, for a measurement.
+var (
+	ProveTotal ProveStats
+	ProveOpen  []string
+	ProveWhere string
+)
+
+// decideClaims decides f's claims and takes them out, or says the first not proven.
+func decideClaims(tg *emit.Target, f *Func, checked bool) error {
+	n := 0
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if r.Stmts[i].Op == ORequire && r.Stmts[i].Claim != nil {
+				n++
+			}
+		}
+	})
+	if n == 0 {
+		return nil
+	}
+	was := map[*Stmt]Mode{}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			was[&r.Stmts[i]] = r.Stmts[i].Mode
+		}
+	})
+	Decide(tg, f, checked)
+	st, open := Prove(tg, f)
+	ProveTotal.Claims += st.Claims
+	ProveTotal.Near += st.Near
+	ProveTotal.Far += st.Far
+	ProveTotal.Arrays += st.Arrays
+	ProveTotal.Open += st.Open
+	for _, s := range open {
+		ProveOpen = append(ProveOpen, fmt.Sprintf("%s: %s: %s: %s", ProveWhere, f.Name, s.Claim.Of, s.Claim.What))
+	}
+	for s, m := range was {
+		s.Mode = m
+	}
+	EraseClaims(f)
+	Prune(tg, f.Body, f.Params)
+	f.facts = nil
+	return nil
+}
+
+// Why traces the decision of f's n-th claim that is not proven.
+var ProveWhy func(string)
+
+// modest is the hypotheses of small coefficients, the last one kept.
+func modest(fs []*presburger.Formula) []*presburger.Formula {
+	var out []*presburger.Formula
+	for i, f := range fs {
+		if i == len(fs)-1 || !f.Large(1<<20) {
+			out = append(out, f)
+		}
+	}
+	return out
+}

@@ -996,3 +996,53 @@ func sign(a int64) int64 {
 }
 
 func lcm(a, b int64) int64 { return mul(a/gcd(a, b), b) }
+
+// Free is f's free symbols, each proposition's name after "?".
+func (f *Formula) Free() map[string]bool {
+	out := map[string]bool{}
+	f.free(map[string]bool{}, out)
+	return out
+}
+
+func (f *Formula) String() string {
+	var xs []string
+	for _, x := range f.Xs {
+		xs = append(xs, x.String())
+	}
+	switch f.Kind {
+	case FGe:
+		return f.T.String() + " >= 0"
+	case FEq:
+		return f.T.String() + " = 0"
+	case FDiv, FNDiv:
+		return fmt.Sprintf("%d | %s", f.D, f.T)
+	case FProp:
+		return f.Name
+	case FNProp:
+		return "¬" + f.Name
+	case FNot:
+		return "¬(" + xs[0] + ")"
+	case FAnd:
+		return "(" + strings.Join(xs, " ∧ ") + ")"
+	case FOr:
+		return "(" + strings.Join(xs, " ∨ ") + ")"
+	case FExists:
+		return "∃" + f.Var + "." + xs[0]
+	}
+	return "∀" + f.Var + "." + xs[0]
+}
+
+// Large reports a coefficient past n.
+func (f *Formula) Large(n int64) bool {
+	for _, c := range f.T.Coef {
+		if c > n || c < -n {
+			return true
+		}
+	}
+	for _, x := range f.Xs {
+		if x.Large(n) {
+			return true
+		}
+	}
+	return false
+}

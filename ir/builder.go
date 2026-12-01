@@ -150,6 +150,9 @@ func Complete(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked 
 	if _, err := SelectNumbers(tg, f); err != nil {
 		return nil, nil, fmt.Errorf("%s: %v", f.Name, err)
 	}
+	if err := decideClaims(tg, f, checked); err != nil {
+		return nil, nil, err
+	}
 	plan, err := emit.PlanBig(tg, sig, holdsWide(tg, f), all...)
 	if err != nil {
 		return nil, nil, fmt.Errorf("%s: %w", f.Name, err)

@@ -831,6 +831,9 @@ func (e *ev) global(n string) Val {
 	if n == core.ZeroName {
 		return glob{n}
 	}
+	if e.logic != nil && logicName(n) {
+		return glob{n}
+	}
 	if _, ok := e.tg.Types[n]; ok {
 		return set{n}
 	}

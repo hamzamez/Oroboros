@@ -1,15 +1,14 @@
-package eval
+package ir
 
 import (
 	"oroboros/emit"
-	"oroboros/ir"
 )
 
-// prune removes what nothing reads: a statement with no effect and no reader, a φ's component, a loop's variable that only itself
+// Prune removes what nothing reads: a statement with no effect and no reader, a φ's component, a loop's variable that only itself
 // is computed of. What is needed is the least set that holds what has an effect, what is claimed and what the function answers, and
 // each needed value's operands. A loop stays: one that does not end is no value.
-func prune(tg *emit.Target, body *ir.Region, params []ir.V) {
-	p := &pruner{tg: tg, def: map[ir.V]*ir.Stmt{}, of: map[ir.V]ir.Pi{}, pis: map[ir.V][]ir.Pi{}, owner: map[ir.V]*ir.Stmt{}, need: map[ir.V]bool{}}
+func Prune(tg *emit.Target, body *Region, params []V) {
+	p := &pruner{tg: tg, def: map[V]*Stmt{}, of: map[V]Pi{}, pis: map[V][]Pi{}, owner: map[V]*Stmt{}, need: map[V]bool{}}
 	p.index(body)
 	p.roots(body, true)
 	for len(p.work) > 0 {
@@ -22,15 +21,15 @@ func prune(tg *emit.Target, body *ir.Region, params []ir.V) {
 
 type pruner struct {
 	tg    *emit.Target
-	def   map[ir.V]*ir.Stmt
-	of    map[ir.V]ir.Pi    // a π's value
-	pis   map[ir.V][]ir.Pi  // what is known of a value on its arms, which the decision reads whoever else does
-	owner map[ir.V]*ir.Stmt // a loop's variable's loop
-	need  map[ir.V]bool
-	work  []ir.V
+	def   map[V]*Stmt
+	of    map[V]Pi    // a π's value
+	pis   map[V][]Pi  // what is known of a value on its arms, which the decision reads whoever else does
+	owner map[V]*Stmt // a loop's variable's loop
+	need  map[V]bool
+	work  []V
 }
 
-func (p *pruner) index(r *ir.Region) {
+func (p *pruner) index(r *Region) {
 	for _, q := range r.Pis {
 		p.of[q.V] = q
 		p.pis[q.Of] = append(p.pis[q.Of], q)
@@ -40,7 +39,7 @@ func (p *pruner) index(r *ir.Region) {
 		for _, v := range s.Res {
 			p.def[v] = s
 		}
-		if s.Op == ir.OLoop {
+		if s.Op == OLoop {
 			for _, v := range s.Sub[0].Params {
 				p.owner[v] = s
 			}
@@ -49,13 +48,13 @@ func (p *pruner) index(r *ir.Region) {
 			p.index(sub)
 		}
 	}
-	if r.T == ir.TBranch {
+	if r.T == TBranch {
 		p.index(r.Then)
 		p.index(r.Else)
 	}
 }
 
-func (p *pruner) mark(v ir.V) {
+func (p *pruner) mark(v V) {
 	if !p.need[v] {
 		p.need[v] = true
 		for _, q := range p.pis[v] {
@@ -66,27 +65,27 @@ func (p *pruner) mark(v ir.V) {
 }
 
 // effect says whether a statement is done whether or not it is read.
-func (p *pruner) effect(s *ir.Stmt) bool {
+func (p *pruner) effect(s *Stmt) bool {
 	switch s.Op {
-	case ir.OCall:
+	case OCall:
 		q, ok := p.tg.Prims[s.Name]
 		return !ok || !q.Pure
-	case ir.ORequire, ir.OAssume, ir.OCellSet, ir.OCellRef, ir.OCellFresh, ir.OCellGet:
+	case ORequire, OAssume, OCellSet, OCellRef, OCellFresh, OCellGet:
 		return true
-	case ir.OAdd, ir.OSub, ir.OMul, ir.ONeg:
-		return s.Mode == ir.MTrap
+	case OAdd, OSub, OMul, ONeg:
+		return s.Mode == MTrap
 	}
 	return false
 }
 
 // acts says whether a region does anything.
-func (p *pruner) acts(r *ir.Region) bool {
-	if r.T == ir.TUnreachable {
+func (p *pruner) acts(r *Region) bool {
+	if r.T == TUnreachable {
 		return true
 	}
 	for i := range r.Stmts {
 		s := &r.Stmts[i]
-		if p.effect(s) || s.Op == ir.OLoop {
+		if p.effect(s) || s.Op == OLoop {
 			return true
 		}
 		for _, sub := range s.Sub {
@@ -95,11 +94,11 @@ func (p *pruner) acts(r *ir.Region) bool {
 			}
 		}
 	}
-	return r.T == ir.TBranch && (p.acts(r.Then) || p.acts(r.Else))
+	return r.T == TBranch && (p.acts(r.Then) || p.acts(r.Else))
 }
 
 // roots marks what is needed whoever reads it: outer says the region is the function's, whose exits are its answer.
-func (p *pruner) roots(r *ir.Region, outer bool) {
+func (p *pruner) roots(r *Region, outer bool) {
 	for i := range r.Stmts {
 		s := &r.Stmts[i]
 		if p.effect(s) {
@@ -108,11 +107,11 @@ func (p *pruner) roots(r *ir.Region, outer bool) {
 			}
 		}
 		switch s.Op {
-		case ir.OIf:
+		case OIf:
 			if p.acts(s.Sub[0]) || p.acts(s.Sub[1]) {
 				p.mark(s.Args[0])
 			}
-		case ir.OFn:
+		case OFn:
 			// a callback's region answers its host
 			p.answers(s.Sub[0])
 			for _, a := range s.Args {
@@ -122,35 +121,35 @@ func (p *pruner) roots(r *ir.Region, outer bool) {
 		for _, sub := range s.Sub {
 			p.roots(sub, false)
 		}
-		if s.Op == ir.OLoop {
+		if s.Op == OLoop {
 			p.guards(s.Sub[0])
 		}
 	}
 	if outer {
 		p.answers(r)
 	}
-	if r.T == ir.TBranch {
+	if r.T == TBranch {
 		p.mark(r.Cond)
 		p.roots(r.Then, false)
 		p.roots(r.Else, false)
 	}
 }
 
-func (p *pruner) answers(r *ir.Region) {
-	if r.T == ir.TYield {
+func (p *pruner) answers(r *Region) {
+	if r.T == TYield {
 		for _, a := range r.Args {
 			p.mark(a)
 		}
 	}
-	if r.T == ir.TBranch {
+	if r.T == TBranch {
 		p.answers(r.Then)
 		p.answers(r.Else)
 	}
 }
 
 // guards marks what decides where a loop goes.
-func (p *pruner) guards(r *ir.Region) {
-	if r.T == ir.TBranch {
+func (p *pruner) guards(r *Region) {
+	if r.T == TBranch {
 		p.mark(r.Cond)
 		p.guards(r.Then)
 		p.guards(r.Else)
@@ -158,17 +157,17 @@ func (p *pruner) guards(r *ir.Region) {
 }
 
 // exits are a region's edges of one kind.
-func exits(r *ir.Region, t ir.Term, f func(*ir.Region)) {
+func exits(r *Region, t Term, f func(*Region)) {
 	if r.T == t {
 		f(r)
 	}
-	if r.T == ir.TBranch {
+	if r.T == TBranch {
 		exits(r.Then, t, f)
 		exits(r.Else, t, f)
 	}
 }
 
-func at(vs []ir.V, v ir.V) int {
+func at(vs []V, v V) int {
 	for i, w := range vs {
 		if w == v {
 			return i
@@ -178,7 +177,7 @@ func at(vs []ir.V, v ir.V) int {
 }
 
 // operands marks what v is computed of.
-func (p *pruner) operands(v ir.V) {
+func (p *pruner) operands(v V) {
 	if o, ok := p.of[v]; ok {
 		p.mark(o.Of)
 		p.mark(o.Other)
@@ -189,7 +188,7 @@ func (p *pruner) operands(v ir.V) {
 		if j < len(l.Args) {
 			p.mark(l.Args[j])
 		}
-		exits(l.Sub[0], ir.TContinue, func(r *ir.Region) { p.mark(r.Args[j]) })
+		exits(l.Sub[0], TContinue, func(r *Region) { p.mark(r.Args[j]) })
 		return
 	}
 	s := p.def[v]
@@ -197,16 +196,16 @@ func (p *pruner) operands(v ir.V) {
 		return
 	}
 	switch s.Op {
-	case ir.OIf:
+	case OIf:
 		p.mark(s.Args[0])
 		j := at(s.Res, v)
 		for _, sub := range s.Sub {
-			exits(sub, ir.TYield, func(r *ir.Region) { p.mark(r.Args[j]) })
+			exits(sub, TYield, func(r *Region) { p.mark(r.Args[j]) })
 		}
-	case ir.OLoop:
+	case OLoop:
 		j := at(s.Res, v)
-		exits(s.Sub[0], ir.TBreak, func(r *ir.Region) { p.mark(r.Args[j]) })
-	case ir.OTabulate:
+		exits(s.Sub[0], TBreak, func(r *Region) { p.mark(r.Args[j]) })
+	case OTabulate:
 		p.mark(s.Args[0])
 		p.answers(s.Sub[0])
 	default:
@@ -216,7 +215,7 @@ func (p *pruner) operands(v ir.V) {
 	}
 }
 
-func keep(vs []ir.V, ok []bool) []ir.V {
+func keep(vs []V, ok []bool) []V {
 	out := vs[:0:0]
 	for i, v := range vs {
 		if i < len(ok) && ok[i] {
@@ -226,7 +225,7 @@ func keep(vs []ir.V, ok []bool) []ir.V {
 	return out
 }
 
-func (p *pruner) needed(vs []ir.V) []bool {
+func (p *pruner) needed(vs []V) []bool {
 	ok := make([]bool, len(vs))
 	for i, v := range vs {
 		ok[i] = p.need[v]
@@ -234,15 +233,15 @@ func (p *pruner) needed(vs []ir.V) []bool {
 	return ok
 }
 
-func (p *pruner) sweep(r *ir.Region) {
-	var pis []ir.Pi
+func (p *pruner) sweep(r *Region) {
+	var pis []Pi
 	for _, q := range r.Pis {
 		if p.need[q.V] {
 			pis = append(pis, q)
 		}
 	}
 	r.Pis = pis
-	var out []ir.Stmt
+	var out []Stmt
 	for i := range r.Stmts {
 		s := r.Stmts[i]
 		live := p.effect(&s)
@@ -250,11 +249,11 @@ func (p *pruner) sweep(r *ir.Region) {
 			live = live || p.need[v]
 		}
 		switch s.Op {
-		case ir.OIf:
+		case OIf:
 			live = live || p.acts(s.Sub[0]) || p.acts(s.Sub[1])
-		case ir.OLoop, ir.OFn:
+		case OLoop, OFn:
 			live = true
-		case ir.OConst:
+		case OConst:
 			// a π reads it, whose other side it is
 			live = true
 		}
@@ -262,18 +261,18 @@ func (p *pruner) sweep(r *ir.Region) {
 			continue
 		}
 		switch s.Op {
-		case ir.OIf:
+		case OIf:
 			ok := p.needed(s.Res)
 			for _, sub := range s.Sub {
-				exits(sub, ir.TYield, func(r *ir.Region) { r.Args = keep(r.Args, ok) })
+				exits(sub, TYield, func(r *Region) { r.Args = keep(r.Args, ok) })
 			}
 			s.Res = keep(s.Res, ok)
-		case ir.OLoop:
+		case OLoop:
 			ok := p.needed(s.Res)
-			exits(s.Sub[0], ir.TBreak, func(r *ir.Region) { r.Args = keep(r.Args, ok) })
+			exits(s.Sub[0], TBreak, func(r *Region) { r.Args = keep(r.Args, ok) })
 			s.Res = keep(s.Res, ok)
 			ok = p.needed(s.Sub[0].Params)
-			exits(s.Sub[0], ir.TContinue, func(r *ir.Region) { r.Args = keep(r.Args, ok) })
+			exits(s.Sub[0], TContinue, func(r *Region) { r.Args = keep(r.Args, ok) })
 			s.Args = keep(s.Args, ok)
 			s.Sub[0].Params = keep(s.Sub[0].Params, ok)
 		}
@@ -283,7 +282,7 @@ func (p *pruner) sweep(r *ir.Region) {
 		out = append(out, s)
 	}
 	r.Stmts = out
-	if r.T == ir.TBranch {
+	if r.T == TBranch {
 		p.sweep(r.Then)
 		p.sweep(r.Else)
 	}

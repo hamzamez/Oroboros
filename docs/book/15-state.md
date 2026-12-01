@@ -29,7 +29,7 @@ has two names for one thing, a way of finding primes that is twenty-two centurie
 what a compiler really does with your variables.
 
 The examples are in [code/state/](code/state/). `go run docs/book/check.go
-docs/book/15-state.md` re-runs every block. Checked 2026-11-16.
+docs/book/15-state.md` re-runs every block. Checked 2026-12-01.
 
 ---
 
@@ -388,8 +388,8 @@ export fn main() {
 3
 ```
 
-Until 2026-11-20 the first program compiled and printed 0, the writes inside `add` lost (the
-book's finding 102). A function *read* the cell no better: `get = fn() { n }` gave the cell's
+Until 2026-11-20 the first program compiled and printed 0, the writes inside `add` lost. A
+function *read* the cell no better: `get = fn() { n }` gave the cell's
 first value, whatever had been written since.
 
 The same function may write the cell when it is handed straight to a definition:
@@ -890,11 +890,26 @@ either being wrong on its own:
 ```
 
 Two names for one changeable thing is called **aliasing**. Every "who changed my list?" bug
-is this. Section 14.2 said `y = x` takes a value that then stays put, and that has to hold
+is this. §15.2 said `y = x` takes a value that then stays put, and that has to hold
 for tables as well. With a number it is free: the number is copied. With a million-element
 buffer there are only three choices. Copy it (slow, and silently so). Let the two names share
 it (the bug above). Or refuse the second name while writing is possible. This language takes
 the third.
+
+The worst aliasing is between two things running at once. The Therac-25 was a radiation therapy
+machine of the 1980s, controlled by one program in which the task that read the operator's
+keyboard and the task that set up the beam shared a few variables in memory, with nothing to
+stop one reading while the other was half way through writing. An operator who typed a
+prescription, noticed a slip and corrected it within about eight seconds could leave the two
+tasks believing different things: the screen showed the corrected, gentle mode, and the machine
+fired the other, about a hundred times the dose. Six patients were badly overdosed between 1985
+and 1987, and at least three died. The earlier model had the same fault in its program and a
+mechanical lock that hid it; the Therac-25 had taken the lock out and trusted the software.
+Nancy Leveson's report on the accidents is the paper every software engineer should read once.
+
+This language has no tasks yet, so that exact accident cannot be written. The rule that prevents
+its small cousin above is the same one a design with tasks will need: something that can change
+has one name, and whoever has the name is the only one who can be looking.
 
 That is the full answer to the chapter's question. A value you hold never changes, because
 the only things that change are buffers, and nobody but the one name that is filling a
@@ -996,7 +1011,7 @@ bottom. Everything below `i` is already in order when `sink` starts, so one valu
 into place keeps it in order.
 
 The swap is three lines and a name, `tmp`. `tmp = b[j]` takes the *value* at `j`, a number,
-which stays what it was when `b[j]` is overwritten on the next line: 14.2 again.
+which stays what it was when `b[j]` is overwritten on the next line: §15.2 again.
 
 `sink`'s first arm is its guard and its proof: below it `0 < j` and `j < len(b)`, so both
 `b[j]` and `b[j - 1]` are positions.
@@ -1073,7 +1088,7 @@ export fn both(n ∈ 0..100) (Int) {
 gen: docs/book/code/state/no-twice.oro: both: R2: the buffer b is handed to one call twice (a call borrows a buffer once; spec/local.md §2.1, ADR 0052): mix(b, b)
 ```
 
-Inside `mix`, `a` and `c` would be two names for one buffer: 14.5's alias, arriving through
+Inside `mix`, `a` and `c` would be two names for one buffer: §15.5's alias, arriving through
 the parameter list.
 
 <!-- run browser docs/book/code/state/insertion.oro -->
@@ -1612,7 +1627,7 @@ export function stateLookup(v0) {
 
 (The key is `0..1000` and not `Int`. A map's keys are held in words, as a table's elements are,
 and a key of any size, `k ∈ Int`, is refused at the read, though its answer outside the word is
-plainly `'none`: the book's finding 111.)
+plainly `'none`; that is not built.)
 
 On Go a map is Go's own `map`, and the lookup is Go's two-result form, `v, ok := m[k]`, which
 is the same "something or nothing" with the flag carried beside the value. JavaScript has
@@ -1621,7 +1636,7 @@ flag, and the value into 0, what Go's `v` holds for a missing key. A `'none` has
 its place holds the same 0 wherever a `'none` comes from, so two `'none`s compare equal
 (chapter 11) whether one was looked up and the other written.
 
-A map is filled the way 14.3's histogram was, and it removes the histogram's restriction to
+A map is filled the way §15.3's histogram was, and it removes the histogram's restriction to
 digits. Count how often each value occurs, whatever the values are:
 
 <!-- file docs/book/code/state/tally.oro -->
@@ -2030,6 +2045,16 @@ bounded by what was stored in it.
 finding a word by arithmetic on its letters; Arnold Dumey printed it first, in 1956. The hash
 here is Fowler, Noll and Vo's (1991), a multiplication and an exclusive or for each byte.
 
+A hash table is fast only while its keys land in different places, and somebody who knows the
+hash function can choose keys that do not. In December 2011 two researchers showed that a single
+web request carrying a few hundred kilobytes of chosen form-field names would keep a server busy
+for minutes, on PHP, Java, Python, Ruby and most of the rest at once, because every one of them
+put the names into a hash table with a function anyone could read. The languages answered by
+mixing a secret, chosen when the program starts, into the hash. On Go, Java and JavaScript the
+map here is the host's own and has the host's defences. On Windows it is the table described
+above, with a plain FNV, and a program that takes its keys from strangers should bound how many
+it accepts, which `map(c)` makes it say anyway.
+
 A key of any other kind is refused:
 
 <!-- file docs/book/code/state/no-bool-key.oro -->
@@ -2065,12 +2090,8 @@ What maps do not do today, plainly:
   otherwise passed: a buffer is lent with `linear`, and a cell with `inout`. (A window
   procedure, a function Windows calls back with each message, keeps its state in a cell of the
   block around it. Chapter 19.)
-- **No growing.** A buffer's length is fixed where it is made (14.8). Appending to a table
+- **No growing.** A buffer's length is fixed where it is made (§15.8). Appending to a table
   that grows is not in the language.
-- **One loop fills a buffer, or functions are lent it.** Today a buffer written by a loop
-  that answers `()` cannot be written again after that loop (README item 73). `sort` and
-  `sieve` show the shape that works: the loop gives the buffer as its answer, or the writing
-  is done by functions that borrow it.
 - **No global variables.** There is nowhere outside a block to put a `var`. Everything a
   function can change is in its parameter list.
 
@@ -2094,11 +2115,11 @@ says `linear`.
 
 Rust is the nearest relative for the fourth chapter running. Its rule is "any number of
 readers, or exactly one writer, never both", checked by the *borrow checker*; `&mut` is this
-chapter's `linear`, and the thing it refuses is 14.5's alias. Rust tracks this for every
+chapter's `linear`, and the thing it refuses is §15.5's alias. Rust tracks this for every
 value through the whole program, with lifetimes. Here the rule is narrower and needs no
 annotations beyond the one word: a buffer has one name, in one scope, and then it is frozen.
 
-Clojure's transients are the closest match for 14.4: build in place under one owner, then
+Clojure's transients are the closest match for §15.4: build in place under one owner, then
 freeze, and the freeze is free.
 
 The idea that a buffer may be updated in place *because* nothing else can see it is from the
@@ -2133,5 +2154,49 @@ is the logic chapter 6 met: a thing that must be used exactly once.
   `'some(v)` or `'none`, `keys(m)` is the keys in ascending order.
 - **`map(c)` holds at most `c` keys, and each store is proven to have room**: from a bound on
   the input, or under `len(m) < c`.
+
+## Not built yet, and the decisions
+
+Not built, each waiting for a program that needs it:
+
+- **A table that grows.** A buffer's length and a map's capacity are fixed where they are made.
+- **A map read at a key of any size** (§15.9): `m[k]` with `k ∈ Int` is refused as an operand
+  above the word, though no such key can be in the map and the answer is `'none`.
+- **A key that is neither an integer nor text**: a pair, a record, a table.
+- **A number with a point in a cell, a buffer or a map** (chapter 9).
+- **A borrow that a later call ends**, such as a lock held until an unlock, and a buffer handed
+  to something that keeps it; chapter 19 has the one case built, a window's state.
+- **Tasks.** Nothing here runs at the same time as anything else. Concurrency is designed, as
+  processes that share nothing and send each other messages
+  ([ADR 0081](../decisions/0081-concurrency-is-typed-processes.md)), and not built.
+
+Deliberately not in the language: a global variable, and a second name for something that can
+change.
+
+The decisions behind the chapter, each with what was rejected: values do not change, and one
+scoped buffer does ([ADR 0018](../decisions/0018-immutable-values-linear-buffers.md),
+[0020](../decisions/0020-uniqueness-on-parameters.md)); local state is a scope and a cell is a
+loop's variable
+([0047](../decisions/0047-local-state-is-a-scope-and-a-cell-is-a-loop-variable.md),
+[0054](../decisions/0054-let-and-local-are-one-scope.md)); a buffer and a map buffer, written in
+program order ([0052](../decisions/0052-a-buffer-is-a-state-binder-holding-a-table.md),
+[0058](../decisions/0058-a-map-buffer-is-a-state-binder-holding-a-map.md), with
+[storeorder-research.md](../storeorder-research.md)); a store owes its position
+([0119](../decisions/0119-a-store-owes-its-tables-domain.md)); a map's capacity is a claim
+([0121](../decisions/0121-a-maps-capacity-is-a-claim-on-its-len.md)); lending: `linear`,
+`inout`, a part of a buffer, and what a call gives back
+([0070](../decisions/0070-a-header-is-the-callers-view-of-a-borrow.md),
+[0074](../decisions/0074-a-segment-is-its-function-restricted-wherever-its-table-is.md),
+[0135](../decisions/0135-a-cell-parameter-is-the-mode-inout-not-the-set-cell.md),
+[0140](../decisions/0140-a-lent-buffer-handed-back-is-a-primed-result.md),
+[0191](../decisions/0191-what-a-call-is-lent-is-a-formula.md)); a function that writes a cell
+([0144](../decisions/0144-a-definition-applied-to-a-lambda-is-expanded-before-the-state-translation.md));
+a conditional that writes ([0198](../decisions/0198-a-conditional-that-writes-is-a-join-point.md));
+a table and a map held position by position, and a map keyed by text
+([0189](../decisions/0189-a-table-is-represented-position-by-position.md)); the sort
+([0173](../decisions/0173-a-sort-by-a-comparator-is-the-languages-and-stable.md)). The
+specifications are [spec/local.md](../spec/local.md) and [spec/maps.md](../spec/maps.md).
+
+---
 
 Next: [chapter 16](16-failures.md), Failures. What a function says when it cannot do what it was asked.

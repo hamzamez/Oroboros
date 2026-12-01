@@ -588,6 +588,13 @@ func (e *Env) eraseRecords(nf *Term, fuel *int) (*Term, error) {
 	}
 	nf = e.readClaims(nf, fuel)
 	x := &eraser{e: e, env: map[string]*shape{}, infer: true}
+	if nf.Kind == KFn {
+		for _, p := range nf.Params {
+			if s := shapeOf(e.header[p]); s != nil {
+				x.env[p] = s
+			}
+		}
+	}
 	for i := 0; i < 64; i++ {
 		x.changed = false
 		if _, _, err := x.walk(nf); err != nil {
@@ -669,3 +676,37 @@ func (e *Env) readClaims(t *Term, fuel *int) *Term {
 // PlantHoistedUnread erases a hoisted claim's condition as it was written, as before: a lent record's component is proven nowhere
 // (TestAComponentsWriteIsItsOwn).
 var PlantHoistedUnread bool
+
+// NormalizeUnder is Normalize of a definition under its header: a parameter whose set is a record's, or a table's of records, has
+// its labels, which its body alone does not say.
+func NormalizeUnder(sig *Sig, t *Term, e *Env, fuel int) (*Term, error) {
+	if sig != nil && t != nil && t.Kind == KFn && len(t.Params) == len(sig.Params) && !PlantHeaderUnshaped {
+		was := e.header
+		e.header = map[string]string{}
+		for i, p := range t.Params {
+			e.header[p] = sig.Params[i].Type
+		}
+		defer func() { e.header = was }()
+	}
+	return Normalize(t, e, fuel)
+}
+
+// shapeOf is a set's shape: a record's labels, or its elements', nil for any other.
+func shapeOf(ty string) *shape {
+	if IsRecord(ty) {
+		labels, types := RecordFields(ty)
+		s := &shape{labels: labels}
+		for _, t := range types {
+			s.comps = append(s.comps, shapeOf(t))
+		}
+		return s
+	}
+	if elem := ArrayElem(strings.Replace(ty, "buffer ", "array ", 1)); IsRecord(elem) {
+		return &shape{elem: shapeOf(elem)}
+	}
+	return nil
+}
+
+// PlantHeaderUnshaped reduces a definition with no label of its header's, as before: one lent a table of records that writes a
+// component is decided nowhere (TestATableOfProductsOwesItsElements).
+var PlantHeaderUnshaped bool

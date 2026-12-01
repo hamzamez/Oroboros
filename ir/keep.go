@@ -494,7 +494,7 @@ func buildKept(tg *emit.Target, prog *core.Program, env *core.Env, reqs *emit.Re
 			esig, _ = lentSig(sig)
 		}
 	}
-	nf, err := core.Normalize(prog.Defs[n], env, core.DefaultFuel)
+	nf, err := core.NormalizeUnder(sig, prog.Defs[n], env, core.DefaultFuel)
 	if err != nil {
 		return nil, nil, nil, keptPost{}, err
 	}

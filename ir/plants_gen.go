@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 248 planted faults, registered so that a memo can key on the active ones.
+// 249 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAnalysisKeyNoBody":            &PlantAnalysisKeyNoBody,
@@ -164,6 +164,7 @@ func init() {
 		"PlantPowBoundClipped":              &PlantPowBoundClipped,
 		"PlantPowLemmaUnread":               &PlantPowLemmaUnread,
 		"PlantProductByLcm":                 &PlantProductByLcm,
+		"PlantProductResultUnclaimed":       &PlantProductResultUnclaimed,
 		"PlantQuotientFault":                &PlantQuotientFault,
 		"PlantQuotientSign":                 &PlantQuotientSign,
 		"PlantQuotientUnasked":              &PlantQuotientUnasked,

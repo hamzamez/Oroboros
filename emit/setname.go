@@ -21,18 +21,16 @@ import (
 // term's "is not bound": a name nothing binds has no denotation, and a claim
 // about a set that is not one says nothing.
 //
-// A program's variants are not in Γ_T, because none reaches a header by the
-// time it is checked: a variant crossing a boundary is its tag and its slots
-// (ADR 0042, core.Load), and a variant parameter is refused at load (sums.md §6).
-// A variant that did reach one would be refused here, loudly.
+// A program's variants are sets too (sums), since a definition's parameter may be one (ADR 0165); at an entry point one is refused at load
+// (sums.md §6).
 //
-// Until then an unbound name was an opaque type: `fn f(x ∈ Array(Nonesuch))`
+// Before ADR 0073 an unbound name was an opaque type: `fn f(x ∈ Array(Nonesuch))`
 // printed Go's `[]/*Nonesuch?*/`, which does not build, and `fn g(x ∈ Nonesuch)`
 // was refused at its first use as though Nonesuch were a set.
 
 // unboundSet returns the first atom of the canonical set ty that Γ_T does not
 // bind, or "" when ⊢ ty set.
-func (tg *Target) unboundSet(ty string) string {
+func (tg *Target) unboundSet(ty string, sums map[string]*core.Sum) string {
 	switch {
 	case ty == "" || ty == "?" || ty == "?int":
 		return "" // no claim, or an element the first store solves (types.md §3.1)
@@ -45,7 +43,7 @@ func (tg *Target) unboundSet(ty string) string {
 	if def, ok := tg.Aliases[ty]; ok {
 		// its definition read in its own module, where `basetsd.UINT_PTR`
 		// is named (WPARAM's, in a program's header)
-		return tg.unboundSet(tg.resolveSet(moduleOf(ty), def))
+		return tg.unboundSet(tg.resolveSet(moduleOf(ty), def), sums)
 	}
 	// ∅ IS THE LANGUAGE'S ON EVERY TARGET (ADR 0090): it has no element, so
 	// it needs no representation.
@@ -57,22 +55,22 @@ func (tg *Target) unboundSet(ty string) string {
 	}
 	// F64 ∩ [lo, hi] is a subset of F64, so it denotes a set where F64 does.
 	if _, _, ok := core.F64Range(ty); ok {
-		return tg.unboundSet(core.F64Name)
+		return tg.unboundSet(core.F64Name, sums)
 	}
 	for _, elem := range []string{core.ArrayElem(ty), core.BufferElem(ty), core.CellElem(ty)} {
 		if elem != "" {
-			return tg.unboundSet(elem)
+			return tg.unboundSet(elem, sums)
 		}
 	}
 	if k, v, ok := core.MapTypes(ty); ok {
-		if u := tg.unboundSet(k); u != "" {
+		if u := tg.unboundSet(k, sums); u != "" {
 			return u
 		}
-		return tg.unboundSet(v)
+		return tg.unboundSet(v, sums)
 	}
 	if core.IsProd(ty) {
 		for _, f := range core.ProdTypes(ty) {
-			if u := tg.unboundSet(f); u != "" {
+			if u := tg.unboundSet(f, sums); u != "" {
 				return u
 			}
 		}
@@ -82,7 +80,7 @@ func (tg *Target) unboundSet(ty string) string {
 	if core.IsRecord(ty) {
 		_, fs := core.RecordFields(ty)
 		for _, f := range fs {
-			if u := tg.unboundSet(f); u != "" {
+			if u := tg.unboundSet(f, sums); u != "" {
 				return u
 			}
 		}
@@ -90,9 +88,21 @@ func (tg *Target) unboundSet(ty string) string {
 	}
 	// THE LANGUAGE'S OPTION is a set where its argument is one, 1 + X (ADR 0164)
 	if x := core.OptionElem(ty); x != "" {
-		return tg.unboundSet(x)
+		return tg.unboundSet(x, sums)
 	}
-	if head, _, ok := core.Applied(ty); ok {
+	// A PROGRAM'S VARIANT is a set (ADR 0165: a definition's parameter may be one)
+	if s := sums[ty]; s != nil && len(s.Params) == 0 && !PlantVariantNoSet {
+		return ""
+	}
+	if head, args, ok := core.Applied(ty); ok {
+		if s := sums[head]; s != nil && len(s.Params) == len(args) && !PlantVariantNoSet {
+			for _, a := range args {
+				if u := tg.unboundSet(a, sums); u != "" {
+					return u
+				}
+			}
+			return ""
+		}
 		return head // a type constructor applied: no program declares one (above)
 	}
 	// A former the checks above do not take apart (`fn`, `record`: not built)
@@ -105,7 +115,7 @@ func (tg *Target) unboundSet(ty string) string {
 
 // headerSets refuses a header that names a set Γ_T does not bind, saying which
 // position names it.
-func (tg *Target) headerSets(name string, sig *core.Sig) error {
+func (tg *Target) headerSets(name string, sig *core.Sig, sums map[string]*core.Sum) error {
 	refuse := func(where, ty, atom string) error {
 		// A CALLBACK'S NAMED CLAIM is an arrow a host's declaration names (ADR 0133, 0143); a
 		// definition's parameter takes the arrow (ADR 0178)
@@ -132,7 +142,7 @@ func (tg *Target) headerSets(name string, sig *core.Sig) error {
 			core.ShowName(name), where, core.ShowName(atom), tg.Name)
 	}
 	for i, p := range sig.Params {
-		if u := tg.unboundSet(p.Type); u != "" {
+		if u := tg.unboundSet(p.Type, sums); u != "" {
 			what := "parameter " + core.ShowName(p.Name)
 			if p.Name == "" {
 				what = fmt.Sprintf("parameter %d", i+1)
@@ -140,13 +150,17 @@ func (tg *Target) headerSets(name string, sig *core.Sig) error {
 			return refuse(what, p.Type, u)
 		}
 	}
-	if u := tg.unboundSet(sig.Result); u != "" {
+	if u := tg.unboundSet(sig.Result, sums); u != "" {
 		return refuse("result", sig.Result, u)
 	}
 	for j, r := range sig.Results {
-		if u := tg.unboundSet(r); u != "" {
+		if u := tg.unboundSet(r, sums); u != "" {
 			return refuse(fmt.Sprintf("result's component %d", j+1), r, u)
 		}
 	}
 	return nil
 }
+
+// PlantVariantNoSet takes no program's variant for a set, as before: a definition over one that declares its result's set is refused
+// (TestAClaimOverASumIsItsCases).
+var PlantVariantNoSet bool

@@ -50,6 +50,7 @@ What the body was decided under, and what its `ensure` told the caller, was then
 
 - An export of a table of words whose elements are not proven in the word is refused under `-checked` too, where it
   trapped; `(Array(Int))` says the integers.
-- Not built: a table of tables' and a table of tuples' elements, and a sum's payload at a parameter (`Option(0..9)`),
-  owed at no call and decided at no definition; a result claim on a definition over a sum, refused as one over a function
-  is. None is a premise any body is decided under, so none is assumed of anything.
+- A table of tuples' or of records' elements, a buffer's of them, and a table a variant holds, are owed and decided since 2026-12-01
+  ([prodelems](../../gauntlet/results/prodelems-2026-12-01.md)), and a result's claim over a sum is its cases'. This document said none
+  of them was a premise any body is decided under: a table of tuples' hull was, and a read past a table's end compiled.
+- Not built: a table of tables'.

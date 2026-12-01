@@ -171,7 +171,7 @@ func installContracts(env *core.Env, prog *core.Program, tg *Target) {
 			}
 			// a lent buffer's elements are in its set when it is lent, a premise of the
 			// body as a table's are: its sort the mode's, its formula owed (ElementsClaim)
-			if core.IsBuffer(ty) && ElementsClaim(ty, core.Name("b")) != nil {
+			if core.IsBuffer(ty) && len(ElementsClaims(ty, core.Name("b"))) > 0 {
 				sorts[i], sorted = ty, true
 			}
 		}
@@ -538,6 +538,9 @@ func hasRangeMarks(t *core.Term) bool {
 	// (elemclaim.go); a proven one is a fact
 	if core.IsRequireWhere(t) && !core.IsProvenFact(t) {
 		if _, _, _, ok := ElementsOf(t.Kids[2]); ok {
+			return true
+		}
+		if _, _, _, ok := ElementsRead(t.Kids[2]); ok {
 			return true
 		}
 		if _, _, _, ok := core.HoistedRange(t); ok {

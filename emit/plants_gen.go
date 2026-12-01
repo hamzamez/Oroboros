@@ -4,7 +4,7 @@ package emit
 
 import "oroboros/core"
 
-// 224 planted faults, registered so that a memo can key on the active ones.
+// 229 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("emit", map[string]any{
 		"PlantASCIINotInV":                 &PlantASCIINotInV,
@@ -153,6 +153,7 @@ func init() {
 		"PlantPrimNoVersion":               &PlantPrimNoVersion,
 		"PlantPrimedComponentShifted":      &PlantPrimedComponentShifted,
 		"PlantProducerTailUnread":          &PlantProducerTailUnread,
+		"PlantProductElementsUnowed":       &PlantProductElementsUnowed,
 		"PlantProductEqualityUnsaid":       &PlantProductEqualityUnsaid,
 		"PlantProductStoredBare":           &PlantProductStoredBare,
 		"PlantProductsNotCongruent":        &PlantProductsNotCongruent,
@@ -165,9 +166,11 @@ func init() {
 		"PlantReadNamedWhole":              &PlantReadNamedWhole,
 		"PlantReadsNotCongruent":           &PlantReadsNotCongruent,
 		"PlantRealizationCaptures":         &PlantRealizationCaptures,
+		"PlantRecordTableKept":             &PlantRecordTableKept,
 		"PlantRedexBodyFirst":              &PlantRedexBodyFirst,
 		"PlantRefByValue":                  &PlantRefByValue,
 		"PlantRefUnresolved":               &PlantRefUnresolved,
+		"PlantResultUnflattened":           &PlantResultUnflattened,
 		"PlantRuleAtBoundary":              &PlantRuleAtBoundary,
 		"PlantRuleAtHostArg":               &PlantRuleAtHostArg,
 		"PlantRuleMove":                    &PlantRuleMove,
@@ -195,6 +198,7 @@ func init() {
 		"PlantStoreUnchecked":              &PlantStoreUnchecked,
 		"PlantStringIsTable":               &PlantStringIsTable,
 		"PlantStructEnsureUnread":          &PlantStructEnsureUnread,
+		"PlantSumClaimRefused":             &PlantSumClaimRefused,
 		"PlantSymbolArgsImpure":            &PlantSymbolArgsImpure,
 		"PlantSymbolLetsUnread":            &PlantSymbolLetsUnread,
 		"PlantTableEntersBox":              &PlantTableEntersBox,
@@ -216,6 +220,7 @@ func init() {
 		"PlantUnitUnknown":                 &PlantUnitUnknown,
 		"PlantUnknownArmEmpty":             &PlantUnknownArmEmpty,
 		"PlantUnwrittenNotInherited":       &PlantUnwrittenNotInherited,
+		"PlantVariantNoSet":                &PlantVariantNoSet,
 		"PlantVersionReadLinear":           &PlantVersionReadLinear,
 		"PlantWhereProjectionUnread":       &PlantWhereProjectionUnread,
 		"PlantWindowReadMoved":             &PlantWindowReadMoved,

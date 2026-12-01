@@ -160,7 +160,8 @@ each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
    ([ownvar](gauntlet/results/ownvar-2026-11-30.md)).
 3. TinyRetroPad, a Notepad in assembly, written in the language whole, **done** (2026-12-01,
    [trpwindow](gauntlet/results/trpwindow-2026-12-01.md)): twelve modules, its window last, on 32- and 64-bit Windows.
-4. A claim on a result made from a variant, a cell's value after a call, and one wrong bound on Windows.
+4. A claim on a result made from a variant, **done** ([prodelems](gauntlet/results/prodelems-2026-12-01.md), with a program
+   that read past a table's end and compiled); a cell's value after a call; one wrong bound on Windows.
 5. The shapes of the faults found, run on every target; forty random programs, each checked against what it means, are in every check
    ([loopcarry](gauntlet/results/loopcarry-2026-12-01.md)). 6. The two of the gauntlet's seven programs Windows lacks for want of their C
    references. 7. The merge sort's own claim. 8. Further Go packages.

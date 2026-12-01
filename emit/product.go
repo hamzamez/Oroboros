@@ -54,6 +54,9 @@ func prodTable(ty string) (int, string, bool) {
 		return 0, "", false
 	}
 	parts := core.ProdTypes(elem)
+	if core.IsRecord(elem) && !PlantRecordTableKept {
+		parts = core.RecordLeafTypes(elem) // a record is its leaves (data.md §4.7)
+	}
 	if len(parts) < 2 {
 		return 0, "", false
 	}
@@ -159,6 +162,9 @@ func flattenSig(sig *core.Sig) *core.Sig {
 	out.Params = append([]core.SigParam(nil), sig.Params...)
 	for i := range out.Params {
 		out.Params[i].Type = FlattenType(out.Params[i].Type)
+	}
+	if !PlantResultUnflattened {
+		out.Result = FlattenType(out.Result)
 	}
 	out.Results = append([]string(nil), sig.Results...)
 	for i := range out.Results {
@@ -949,3 +955,7 @@ var PlantNoProductElim bool
 // one at a time, as before: `b[i].l := e` is refused, and so is a component that reads what
 // another replaces (TestAComponentsWriteIsItsOwn).
 var PlantProductStoredBare bool
+
+// PlantRecordTableKept flattens no table of records at a header, and PlantResultUnflattened no table of products a definition answers,
+// as before: a claim on either is undecided (TestATableOfProductsOwesItsElements).
+var PlantRecordTableKept, PlantResultUnflattened bool

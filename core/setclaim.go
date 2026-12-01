@@ -2,6 +2,7 @@ package core
 
 import (
 	"strconv"
+	"strings"
 )
 
 // A CLAIM ACTS ON ITS SET'S COMPONENTS. x ∈ S is the partial identity id_S, defined on S, and a set made of sets is a functor
@@ -54,6 +55,9 @@ func (e *Env) OwesRange(ty string) bool {
 		}
 		return false
 	}
+	if elem := ArrayElem(ty); elem != "" {
+		return !PlantPayloadElementsUnowed && e.OwesRange(elem)
+	}
 	_, types := RecordFields(ty)
 	for _, t := range types {
 		if e.OwesRange(t) {
@@ -79,6 +83,11 @@ func (e *Env) structuredRequire(args []*Term, fuel *int) (*Term, bool, error) {
 				return App(Name(AscribeName), Str(t), c)
 			}
 			return c
+		}
+		// a table's is its sort's, and the formula of its elements beside it (ADR 0170)
+		if ArrayElem(t) != "" {
+			claim := App(Name(SortClaimName), Str(t), Name("#tc"), Str("1"))
+			return App(Fn([]string{"#tc"}, App(Name(RequireWhereName), args[0], claim, Name("#tc"))), c)
 		}
 		return App(Name(RequireName), args[0], Str(args[1].Str+name), Str(t), c)
 	}
@@ -220,3 +229,43 @@ func claimsElements(ty string) bool {
 	_, _, ok := IntRangeBig(elem)
 	return ok
 }
+
+// SumCase is one variant of a sum's set: its tag, the parameters its payload is, and the value they make.
+type SumCase struct {
+	Tag    string
+	Params []SigParam
+	Arg    *Term
+}
+
+// SumCases are the cases of a value x of a variant's set ty: ∀ x ∈ 1 + X : φ(x) is φ('none) ∧ ∀ p ∈ X : φ('some(p)), since the set is
+// finite and not recursive. ok false where ty is no variant's.
+func (e *Env) SumCases(x, ty string) ([]SumCase, bool) {
+	s, key, args, ok := e.sumInstance(ty)
+	if !ok {
+		if s = e.SumDecls[ty]; s == nil || len(s.Params) > 0 {
+			return nil, false
+		}
+		key = ty
+	}
+	path := ""
+	if i := strings.LastIndex(key, "."); i >= 0 {
+		path = key[:i+1]
+	}
+	if len(args) > 0 {
+		s = s.instantiate(args)
+	}
+	var out []SumCase
+	for _, v := range s.Variants {
+		c := SumCase{Tag: v.Name, Arg: Name(path + v.Name)}
+		if v.Payload != "" {
+			p := x + "#" + v.Name
+			c.Params, c.Arg = []SigParam{{Name: p, Type: v.Payload}}, App(c.Arg, Name(p))
+		}
+		out = append(out, c)
+	}
+	return out, true
+}
+
+// PlantPayloadElementsUnowed owes nothing of the elements of a table a tuple, a record or a variant holds, as before: f of Option(Array(0..9))
+// given others answers them (TestATableOfProductsOwesItsElements).
+var PlantPayloadElementsUnowed bool

@@ -240,7 +240,7 @@ func run(targetDir, src, target, out, name, path string, checked bool, bigRepr s
 		irErrs = nil
 		err := func() error {
 			for _, u := range units {
-				nf, err := core.Normalize(u.term, env, core.DefaultFuel)
+				nf, err := core.NormalizeUnder(prog.Sigs[u.qual], u.term, env, core.DefaultFuel)
 				if err != nil {
 					return err
 				}

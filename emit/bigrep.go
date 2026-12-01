@@ -409,7 +409,7 @@ func TypingWheresAsMarks(t *core.Term) *core.Term {
 		// A TABLE'S ELEMENTS ARE OWED BESIDE ITS SORT (elemclaim.go): the
 		// checker decides the sort, and the formula is decided by the IR and
 		// the logic, with every other where-mark
-		if phi := ElementsClaim(c.Kids[1].Str, c.Kids[2]); phi != nil {
+		for _, phi := range ElementsClaims(c.Kids[1].Str, c.Kids[2]) {
 			body = &core.Term{Kind: core.KApp, Kids: []*core.Term{core.Name(core.RequireWhereName), t.Kids[1], phi, body}}
 		}
 		if core.IsBuffer(c.Kids[1].Str) {

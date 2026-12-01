@@ -400,6 +400,9 @@ func (l *lowerer) elementClaim(m *core.Term, r *Region) {
 	if !ok {
 		a, _, _, ok = core.HoistedRange(m)
 	}
+	if !ok {
+		a, _, _, ok = emit.ElementsRead(m.Kids[2])
+	}
 	if !ok || !l.opt.Elements || PlantElementsByIROff {
 		return
 	}

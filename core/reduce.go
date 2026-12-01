@@ -91,6 +91,9 @@ type Env struct {
 	// where there was none, so a rebuild restores them.
 	LiftedWheres map[string]*WhereContract
 
+	// header is the sets of the parameters of the definition being reduced (NormalizeUnder).
+	header map[string]string
+
 	// marked are the heads of the kept calls that stand under their marks (keptCall).
 	marked map[*Term]bool
 	// Callbacks are the callback types' claims, by qualified name, and Lifted

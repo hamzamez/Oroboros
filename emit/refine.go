@@ -491,8 +491,16 @@ func elementsIn(t *core.Term, lo, hi *big.Int) *core.Term {
 	if lo == nil && hi == nil || lo != nil && !lo.IsInt64() || hi != nil && !hi.IsInt64() {
 		return nil
 	}
+	return readsIn(t, func(k *core.Term) *core.Term { return core.App(t, k) }, lo, hi)
+}
+
+// readsIn is elementsIn of what `of` reads at each index of t.
+func readsIn(t *core.Term, of func(k *core.Term) *core.Term, lo, hi *big.Int) *core.Term {
+	if lo == nil && hi == nil || lo != nil && !lo.IsInt64() || hi != nil && !hi.IsInt64() {
+		return nil
+	}
 	const k = "#tk"
-	read := core.App(t, core.Name(k))
+	read := of(core.Name(k))
 	var parts []*core.Term
 	if lo != nil {
 		parts = append(parts, core.App(core.Name("<="), core.Int(lo.Int64()), read))

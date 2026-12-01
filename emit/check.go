@@ -1222,7 +1222,7 @@ func CheckSignatures(tgt *Target, prog *core.Program, env *core.Env,
 			if !ok || env == nil || sig.Derived {
 				continue
 			}
-			nf, err := core.Normalize(body, env, core.DefaultFuel)
+			nf, err := core.NormalizeUnder(sig, body, env, core.DefaultFuel)
 			if err != nil {
 				if sig.Claim != nil {
 					// what its callers assume is decided or the program is refused
@@ -1237,7 +1237,7 @@ func CheckSignatures(tgt *Target, prog *core.Program, env *core.Env,
 			// the claim is compared with the body: a claim about a name that is
 			// no set says nothing. After the body normalizes, so a body's own
 			// unbound name is refused first, as it always was.
-			if err := tgt.headerSets(n, sig); err != nil {
+			if err := tgt.headerSets(n, sig, prog.Sums); err != nil {
 				return err
 			}
 			// THE CLAIM'S TYPING is checked on the residual as written: the
@@ -1253,13 +1253,13 @@ func CheckSignatures(tgt *Target, prog *core.Program, env *core.Env,
 				return err
 			}
 			if claim != nil {
-				if err := claim(n, sig, nf); err != nil {
+				if err := claimByCases(prog, env, n, sig, body, nf, claim); err != nil {
 					return fmt.Errorf("%s: %w", core.ShowLifted(n), err)
 				}
 			}
 			continue
 		}
-		if err := tgt.headerSets(n, sig); err != nil {
+		if err := tgt.headerSets(n, sig, prog.Sums); err != nil {
 			return err
 		}
 		if len(p.Args) != len(sig.Params) {
@@ -1773,3 +1773,64 @@ var PlantMarkUntyped bool
 // PlantKeptUnitIsZero types a kept definition's unit as 0..0, the IR's, as before: called in one arm of a conditional, the other
 // the unit, it is refused and the program inlined (TestAKeptCallIsTested).
 var PlantKeptUnitIsZero bool
+
+// FunctionClaimError refuses a result's claim on a definition whose parameter is a function.
+type FunctionClaimError struct{ Param string }
+
+func (e *FunctionClaimError) Error() string {
+	return fmt.Sprintf("its declared result is a claim for every function its parameter %s may be, "+
+		"and a function has no set to decide it over (ADR 0053, not built); a result claim on a "+
+		"definition over a function is decided per instance, which is not built either (ADR 0072). "+
+		"Drop the claim, or state it on a first-order definition", core.ShowName(e.Param))
+}
+
+// claimByCases decides a definition's claim, and where its parameter is a value of a variant's set, which is taken apart by applying
+// it, the claim of each case: ∀ m ∈ 1 + X : R(f(m)) is R(f('none)) ∧ ∀ p ∈ X : R(f('some(p))) (the book's finding 180). A formula of
+// the header that names the parameter is of the value, which no case's parameters are, and the claim is refused as it was.
+func claimByCases(prog *core.Program, env *core.Env, n string, sig *core.Sig, body, nf *core.Term,
+	claim func(string, *core.Sig, *core.Term) error) error {
+	err := claim(n, sig, nf)
+	var fe *FunctionClaimError
+	if !errors.As(err, &fe) || PlantSumClaimRefused || body.Kind != core.KFn || len(body.Params) != len(sig.Params) {
+		return err
+	}
+	for i, p := range sig.Params {
+		if body.Params[i] != fe.Param {
+			continue
+		}
+		cases, ok := env.SumCases(p.Name, p.Type)
+		if !ok || mentionsName(sig.Where, p.Name) || mentionsName(sig.Ensures, p.Name) {
+			return err
+		}
+		for _, c := range cases {
+			cs := *sig
+			cs.Params = append(append(append([]core.SigParam(nil), sig.Params[:i]...), c.Params...), sig.Params[i+1:]...)
+			var names []string
+			for _, q := range cs.Params {
+				names = append(names, q.Name)
+			}
+			var args []*core.Term
+			for j, q := range sig.Params {
+				if j == i {
+					args = append(args, c.Arg)
+				} else {
+					args = append(args, core.Name(q.Name))
+				}
+			}
+			whole := core.Fn(names, core.App(body, args...))
+			cnf, err := core.NormalizeUnder(&cs, whole, env, core.DefaultFuel)
+			if err != nil {
+				return err
+			}
+			if err := claimByCases(prog, env, n, &cs, whole, cnf, claim); err != nil {
+				return fmt.Errorf("where %s is '%s: %w", core.ShowName(p.Name), core.Spell(c.Tag), err)
+			}
+		}
+		return nil
+	}
+	return err
+}
+
+// PlantSumClaimRefused decides no claim by a sum's cases, as before: a definition over an Option that declares its result's set is
+// refused as one over a function (TestAClaimOverASumIsItsCases).
+var PlantSumClaimRefused bool

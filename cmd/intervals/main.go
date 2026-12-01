@@ -86,7 +86,7 @@ func run(targetDir, src, target, path string, verbose bool) error {
 	}
 	total, proven, loops, halts := 0, 0, 0, 0
 	for _, u := range units {
-		nf, err := core.Normalize(u.term, env, core.DefaultFuel)
+		nf, err := core.NormalizeUnder(u.sig, u.term, env, core.DefaultFuel)
 		if err != nil {
 			return fmt.Errorf("%s: %w", u.name, err)
 		}

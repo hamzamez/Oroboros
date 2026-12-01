@@ -1321,8 +1321,8 @@ point too, found eleven, four fixed:
 179. **A kept function's result was in one value's range**, where its set was a target's name (2026-11-30): windows'
      `readfile` was in its failure's 1..2^32-1. Found before a program was wrong. **Fixed** ([setclaims](../../gauntlet/results/setclaims-2026-11-30.md)).
 180. **A result's claim on a function over a sum is refused as one over a function**: `fn f(m ∈ Option(0..9)) (0..9)`
-     (2026-11-30). **Open**: a sum is finitely many cases. And a sum's payload, a table of tables' and a table of tuples'
-     elements are owed at no call.
+     (2026-11-30). **Fixed** ([prodelems](../../gauntlet/results/prodelems-2026-12-01.md)): a sum is finitely many cases. And a sum's
+     payload and a table of tuples' elements were owed at no call, which is finding 212.
 181. **A relevant value is refused as unused where `ignore` discards what was made of it**: `(n, r) = os.ReadAt(…);
      ignore(r)` (2026-11-30). **Fixed** ([ignored](../../gauntlet/results/ignored-2026-11-30.md)).
 182. **A buffer's length was unknown where a loop that hands it back stands where it is read** (2026-11-30). **Closed**: a
@@ -1392,6 +1392,8 @@ point too, found eleven, four fixed:
 211. **A kept definition with a `where`, called in a condition, made the compiler reduce until it gave up** (2026-12-01), and the program was inlined
      whole, in silence, since definitions were kept: the call was marked each time it was reduced. **Fixed**
      ([trpwindow](../../gauntlet/results/trpwindow-2026-12-01.md)).
+212. **A read past a table's end compiled** (2026-12-01): a call of `f(t ∈ Array((0..9, 0..9))) (r ∈ 0..9)` owed nothing of the table's elements, and
+     what f answered was believed in 0..9. **Fixed** ([prodelems](../../gauntlet/results/prodelems-2026-12-01.md)).
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

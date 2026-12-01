@@ -248,6 +248,9 @@ func provenElements(f *Func, fs []fact) map[*core.Term]bool {
 			}
 			continue
 		}
+		if !ok {
+			_, lo, hi, ok = emit.ElementsRead(m.Kids[2])
+		}
 		if !ok || len(vs) == 0 {
 			continue
 		}
@@ -334,7 +337,7 @@ func numberMarks(t *core.Term, out *[]*core.Term) *core.Term {
 		at = 2
 	case core.IsRequireWhere(t) && !core.IsProvenFact(t) && t.Kids[1].Kind == core.KStr:
 		_, _, _, elems := emit.ElementsOf(t.Kids[2])
-		if _, _, _, hoisted := core.HoistedRange(t); elems || hoisted && !PlantRangesUnflattened {
+		if _, _, _, hoisted := core.HoistedRange(t); elems || readsElements(t) || hoisted && !PlantRangesUnflattened {
 			at = 1
 		}
 	}
@@ -417,4 +420,10 @@ func decideMark(tg *emit.Target, m *core.Term, x iv) (bool, *core.Term) {
 		hi = x.hi.big()
 	}
 	return emit.DecideRange(tg, m.Kids[3].Str, lo, hi, x.bot, m.Kids[1].Str, m.Kids[2].Str, m.Kids[4])
+}
+
+// readsElements says a where-mark's condition is one a table's element interval proves.
+func readsElements(m *core.Term) bool {
+	_, _, _, ok := emit.ElementsRead(m.Kids[2])
+	return ok
 }

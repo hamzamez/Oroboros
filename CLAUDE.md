@@ -109,9 +109,9 @@ wrong about half the time.
 planning. **Its plan, §5, is the order in force** (the rule hamza's, 2026-11-28: a wrong answer first, then what a
 program needs, a linear extension of what is stated over what): 1. ~~a conditional that writes is a join point~~
 done (ADR 0198, [unitjoin](gauntlet/results/unitjoin-2026-11-30.md), [joins](gauntlet/results/joins-2026-11-30.md)); 2. ~~what decides each
-claim~~ done ([setclaim](gauntlet/results/setclaim-2026-11-30.md), but a table of products' elements), and three false proofs it was
+claim~~ done ([setclaim](gauntlet/results/setclaim-2026-11-30.md)), and three false proofs it was
 preceded by ([ownvar](gauntlet/results/ownvar-2026-11-30.md)); 3. ~~TinyRetroPad~~
-done, whole, on both triples (`examples/trp/`, [trpdocument](gauntlet/results/trpdocument-2026-12-01.md), ADR 0199, [trpwindow](gauntlet/results/trpwindow-2026-12-01.md)); 4. finding 180, a cell's `x'`, finding 137; 5. the
+done, whole, on both triples (`examples/trp/`, [trpdocument](gauntlet/results/trpdocument-2026-12-01.md), ADR 0199, [trpwindow](gauntlet/results/trpwindow-2026-12-01.md)); 4. ~~finding 180~~ done ([prodelems](gauntlet/results/prodelems-2026-12-01.md)), a cell's `x'`, finding 137; 5. the
 round's fault shapes as differential cases (random programs with an oracle, 40 a run, done: `cmd/gen/random_test.go`, [loopcarry](gauntlet/results/loopcarry-2026-12-01.md)); 6. the gauntlet's G4 and G3's tally on windows; 7. the run table, then
 binary search and the merge's `ensure` (ADR 0177); 8. further packages by golib's method; Q. the quiet machine's list.
 **The plan before it**, [assessment-2026-11-29](docs/assessment-2026-11-29.md) §5 (hamza, 2026-11-29: "I agree to the order"), done but
@@ -674,7 +674,9 @@ constants added and wrapped~~ fixed ([exactcomb](gauntlet/results/exactcomb-2026
 `k <= 2^63-1` beside `-32 <= 0` read as `k <= -2^63+31`. ~~a C struct's
 field claimed by nothing~~ fixed ([structleaf](gauntlet/results/structleaf-2026-12-01.md)): 2^32 + 1 at a POINT's LONG was 1, since structs
 were built. ~~what a value's own call wrote in a record lost~~ fixed ([putorder](gauntlet/results/putorder-2026-12-01.md)): `s.a := bump(s)` put
-the old `s.b` back, `s.a, s.b := 1, 2` left `s.a`, `i, b[i] := 2, 8` wrote `b[2]`, on every target, since records and concurrent writes were built.
+the old `s.b` back, `s.a, s.b := 1, 2` left `s.a`, `i, b[i] := 2, 8` wrote `b[2]`, on every target, since records and concurrent writes were built. ~~a table of products' elements owed at no call~~
+refused ([prodelems](gauntlet/results/prodelems-2026-12-01.md)): `f(t ∈ Array((0..9, 0..9))) (r ∈ 0..9)` of a table of others was believed in 0..9, and a
+read past a table's end compiled.
 
 **Owed from finished steps** (each named in its result document):
 - segments (ADR 0084 item 6, 0070, 0191): two written segments of one buffer, a definition with two segment parameters, a

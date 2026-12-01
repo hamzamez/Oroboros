@@ -832,10 +832,7 @@ func checkResultClaim(tg *emit.Target, name string, sig *core.Sig, nf *core.Term
 		if !ensures && len(factors) == 0 {
 			return nil
 		}
-		return fmt.Errorf("its declared result is a claim for every function its parameter %s may be, "+
-			"and a function has no set to decide it over (ADR 0053, not built); a result claim on a "+
-			"definition over a function is decided per instance, which is not built either (ADR 0072). "+
-			"Drop the claim, or state it on a first-order definition", core.ShowName(p))
+		return &emit.FunctionClaimError{Param: p}
 	}
 	nf = emit.EraseAscriptionsButClaims(tg.Word, nf)
 	// A PLACE IT IS LENT IS A CELL, read and written by the reference (slot.go), and
@@ -1033,6 +1030,13 @@ func elemClaims(sig *core.Sig) []elemClaim {
 		if _, v, ok := core.MapTypes(unbuffer(ty)); ok {
 			e = v
 		}
+		// a table of products' is held flat, and its set is the hull (finding 212)
+		if leaves := emit.ProductLeaves(e); len(leaves) > 0 && !PlantProductResultUnclaimed {
+			if lo, hi, ok := emit.HullOf(leaves); ok && (lo != nil || hi != nil) {
+				out = append(out, elemClaim{j, ty, lo, hi})
+			}
+			continue
+		}
 		if lo, hi, ok := core.RangeEnds(e); ok && (lo != nil || hi != nil) {
 			out = append(out, elemClaim{j, ty, lo, hi})
 		}
@@ -1211,3 +1215,7 @@ var PlantClaimUnflattened bool
 // PlantClaimRuleLeft decides a definition's claim, and keeps one, with a rule at a host's argument as it is, as before: one that gives a
 // host a rule is refused, and inlined (TestAWindowKeepsATable).
 var PlantClaimRuleLeft bool
+
+// PlantProductResultUnclaimed decides nothing of what a definition answers, or leaves in a buffer it is lent, where its elements are
+// products, as before (TestATableOfProductsOwesItsElements).
+var PlantProductResultUnclaimed bool

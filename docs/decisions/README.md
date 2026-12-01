@@ -237,3 +237,8 @@ What the decisions below left unbuilt or partly built, and what blocks each: [no
 | [0199](0199-a-window-keeps-what-its-scope-could-and-a-definition-lent-it-is-specialized.md) | A window keeps an Option and a table; a definition lent its state is specialized to it |
 | [0201](0201-a-handle-of-what-follows-it-is-a-kind.md) | A handle is of the kind of what follows it: a window's class, a search, a block of memory; a C string constant among a call's arguments |
 | [0202](0202-a-choice-in-a-tail-is-a-tail-when-its-arms-are.md) | A choice in a tail is a tail when its arms are: `case`, the guarded choice and `if` |
+| [0203](0203-staging-is-evaluation.md) | Staging is evaluation: ⟦·⟧ out of the trees into values and code, one join; claims are statements |
+| [0204](0204-a-line-owes-what-it-says-where-it-says-it.md) | A line owes what it says, where it says it, read or not |
+| [0205](0205-a-place-is-a-static-value.md) | A place is a static value, with three rules; a `var` may stand around a jump |
+| [0206](0206-an-entry-point-states-its-sets.md) | A compiled entry point states its sets |
+| [0207](0207-the-gate-while-the-compiler-is-rewritten.md) | The gate while the compiler is rewritten: answers, proofs and time, not bytes |

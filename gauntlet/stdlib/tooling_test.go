@@ -357,10 +357,10 @@ func TestEveryDeclarableNameIsEmitted(t *testing.T) {
 // before. A mismatch FAILS rather than skipping, because a test that quietly
 // stops running after an upgrade is a witness that cannot fail.
 var measuredOn = map[string][2]string{
-	"go":    {"go env GOVERSION", "go1.27.0"},
+	"go":    {"go env GOVERSION", "go1.27.4"},
 	"win32": {"", "WINDOWS SDK 10.0.26100.0"}, // the report's own first line
 	"jvm":   {"java -version", `"17.0.12"`},
-	"js":    {"node --version", "v26.8.1"},
+	"js":    {"node --version", "v26.12.1"},
 }
 
 // Each line is one a result document or CLAUDE.md quotes, with the document
@@ -389,15 +389,15 @@ var published = map[string][]string{
 		// grew by 802 when the parser read STDAPI's shell and utility siblings and
 		// CALLBACK (tinyretropad-2026-11-17); 14 typedefs more resolved when a
 		// struct's pointer names were read (survey-2026-11-19)
-		"FLAT C API: 12377",
-		"declarable as a (prim …): 11284 91.2%",
-		"callable by a program: 4483 36.2%",
-		"and the call says it all: 4120 33.3%",
+		"FLAT C API: 12444",
+		"declarable as a (prim …): 11344 91.2%",
+		"callable by a program: 4498 36.1%",
+		"and the call says it all: 4135 33.2%",
 		"(widest is 17 arguments)",
-		"ENUMS: 10109 enum type names; 6031 of them",
+		"ENUMS: 10137 enum type names; 6048 of them",
 		"struct by value 144 1.2%",
-		"floating point 31 0.3%",
-		"emitted 11284 primitives",
+		"floating point 31 0.2%",
+		"emitted 11344 primitives",
 		// structval-2026-09-12. The bucket that was the largest refusal at
 		// 945, and what the ABI does with what is left of it.
 		"STRUCT BY VALUE: 24 aggregate types across 144 refusals",
@@ -407,18 +407,18 @@ var published = map[string][]string{
 		// the link line does not name is a claim. linkline-2026-09-13 computes
 		// the line from the declarations, and these are what that buys and
 		// what it deliberately refuses.
-		"by a library the target always links: 666 14.9%",
-		"bound to ONE DLL by every library: 3301 73.6%",
+		"by a library the target always links: 666 14.8%",
+		"bound to ONE DLL by every library: 3312 73.6%",
 		"refused: bound to two or more DLLs: 157 3.5%",
-		"refused: only through an API set: 61 1.4%",
+		"refused: only through an API set: 62 1.4%",
 		"refused: listed and bound to no DLL: 17 0.4%",
-		"in no import library at all: 281 6.3%",
-		"CALLABLE AND IT LINKS, the model of 2026-09-08: 3967 32.1% of the flat API",
+		"in no import library at all: 284 6.3%",
+		"CALLABLE AND IT LINKS, the model of 2026-09-08: 3978 32.0% of the flat API",
 		// TODAY'S MODEL (survey-2026-11-19, canPass2): the arguments built since,
 		// ADR 0129-0132, wide strings out, a struct counted where the target
 		// declares it; TestTheSurveysModelCallsWhatTheTargetDeclares holds it to
 		// the declarations
-		"the model of 2026-09-08, wide strings out: 3266 26.4%",
+		"the model of 2026-09-08, wide strings out: 3279 26.4%",
 		// a handle a kind of its own (ADR 0146, handle-2026-11-20): an _Out_
 		// pointer to a handle is no word's cell, which no C call passes
 		// MENUITEMINFOA declared (tablefield-2026-11-24), SHFILEOPSTRUCTA
@@ -426,10 +426,10 @@ var published = map[string][]string{
 		// more by each; FILETIME, WIN32_FIND_DATAA, PAINTSTRUCT and LOGFONTA
 		// (inlinearray-2026-11-29): 22 more together; the structs ADR 0200 declared, 39 more; and
 		// 166 fewer, a pointer no longer a program's value, as an argument or a result
-		// (finding 213, noaddress-2026-12-01)
-		"callable, structs the target declares: 4313 34.8%",
-		"callable, every struct the SDK defines: 5619 45.4%",
-		"CALLABLE AND IT LINKS, today's model: 3702 29.9% of the flat API",
+		// (finding 213, noaddress-2026-12-01); the SDK of hostpin-2026-12-01, and `far`, which meant nothing
+		"callable, structs the target declares: 4408 35.4%",
+		"callable, every struct the SDK defines: 5745 46.2%",
+		"CALLABLE AND IT LINKS, today's model: 3783 30.4% of the flat API",
 	},
 	"jvm": { // surveys-2026-09-10, corrected by tooling-2026-09-11
 		"4508 public types",
@@ -447,11 +447,11 @@ var published = map[string][]string{
 		"19 declarable names have no template",
 		"10095 subsumption edges over 3225 subtypes",
 	},
-	"js": { // surveys-2026-09-10 as corrected 2026-09-11, re-measured on v26.8.1 (nodepin-2026-10-20)
-		"DECLARABLE: 2342 of 2356 callable",
+	"js": { // surveys-2026-09-10 as corrected 2026-09-11, re-measured on v26.12.1 (hostpin-2026-12-01)
+		"DECLARABLE: 2365 of 2379 callable",
 		"10 have a key the HOST accepts and OUR READER does not",
-		"618 of 2342 callable members report arity ZERO (26.4%)",
-		"emitted 2342 primitives",
+		"619 of 2365 callable members report arity ZERO (26.2%)",
+		"emitted 2365 primitives",
 	},
 }
 

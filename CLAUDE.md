@@ -105,6 +105,12 @@ ADRs, [spec/state.md](docs/spec/state.md), and the current assessment. Measureme
 [gauntlet/results/](gauntlet/results/) are the authority: every design claim here not measured has been
 wrong about half the time.
 
+**The compiler is being rewritten** (hamza, 2026-12-01: "I agree to everything, go ahead with the rewrite, follow the algebra where it leads"): staging is the evaluator of
+[spec/eval.md](docs/spec/eval.md), ADR 0203 to 0207; why, what was measured, the case against and the plan, [rewrite-research.md](docs/rewrite-research.md), its §6 **the order in force**:
+0. ~~the specification~~; 1. sets, trees resolved, the evaluator, every construct and host form, to IR_A; 2. the decision on the IR (the step that may stop the rest); 3. functions by shape;
+4. ρ and ι as data; 5. the old compiler deleted. Until then the old compiler ships and its baseline holds; the new one is judged by answers, proofs, time and size (ADR 0207); no language feature
+before step 3. What follows below is the old compiler's state and the plan that waits for the rewrite.
+
 **The current assessment is [assessment-2026-12-01.md](docs/assessment-2026-12-01.md)**; read it before
 planning. **Its plan, §5, is the order in force** (the rule hamza's, 2026-11-28: a wrong answer first, then what a
 program needs, a linear extension of what is stated over what): 1. ~~the book's 308, 301, 302, then 304 (a tail under the guarded choice and
@@ -910,8 +916,8 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   program refused counts the entry points decided before its refusal (the logic midpoint on JavaScript counted since midpoint-2026-11-21, its 2⁶² held exactly). Both
   counts are pinned by `cmd/check`.
 - **Host APIs** (surveys, declarable / usable): Go 87.8% / 60.5%, the JVM 81.4% / 60.9%, Win32 91.2%
-  declarable and 29.9% callable and linkable by today's model, 34.8% callable, 45.4% if every struct were
-  declared (12,377 entry points, survey-2026-11-19, a function pointer counted since callbacks-2026-11-20,
+  declarable and 30.4% callable and linkable by today's model, 35.4% callable, 46.2% if every struct were
+  declared (12,444 entry points, hostpin-2026-12-01, a function pointer counted since callbacks-2026-11-20,
   a record under any of its typedef names since callbacks-written-2026-11-20, a handle a kind of its own
   since handle-2026-11-20 (an _Out_ pointer to one is no word's cell), a pointer no value of a program's since
   noaddress-2026-12-01, an upper bound; the old model's 32.0% counted UTF-16 strings); `go run gauntlet/stdlib/coverage.go` gives the declared
@@ -1392,6 +1398,11 @@ Read the ADR, and its "Why not", before relitigating one.
 | A handle is of the kind of what follows it: a window's class is a kind (`richedit.RICHEDIT`, made by its `Create`, `window` its HWND), a search and a block of memory too, an INIT_ONCE in `block`; a C call's argument may be a C string constant, a member indexed by a name; every kind has an Option | [0201](docs/decisions/0201-a-handle-of-what-follows-it-is-a-kind.md) |
 | A choice in a tail is a tail when its arms are: `case`, the guarded choice and `if`, 𝔹 = 1 + 1 a sum; reverses 0015's "never under an `if`" and 0076's item 4 | [0202](docs/decisions/0202-a-choice-in-a-tail-is-a-tail-when-its-arms-are.md) |
 | A header's set is a claim whatever it is of: the whole word, a target's name of a range, a lent buffer's elements and a map's values owed at the call, a table's, a map's and what is left in a lent buffer decided at the definition; a kept result in its header's set; amends 0028, 0072, 0170 | [0197](docs/decisions/0197-a-headers-set-is-a-claim-whatever-it-is-of.md) |
+| Staging is evaluation: ⟦·⟧ out of the trees into values and code, one join; claims are statements | [0203](docs/decisions/0203-staging-is-evaluation.md) |
+| A line owes what it says, where it says it, read or not | [0204](docs/decisions/0204-a-line-owes-what-it-says-where-it-says-it.md) |
+| A place is a static value, with three rules; a `var` may stand around a jump | [0205](docs/decisions/0205-a-place-is-a-static-value.md) |
+| A compiled entry point states its sets | [0206](docs/decisions/0206-an-entry-point-states-its-sets.md) |
+| The gate while the compiler is rewritten: answers, proofs and time, not bytes | [0207](docs/decisions/0207-the-gate-while-the-compiler-is-rewritten.md) |
 
 ## Build commands
 

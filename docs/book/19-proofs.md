@@ -394,9 +394,95 @@ Three things are proven, each with the invariant applied at the positions read:
   gives a[j] <= m, or i itself, where the new m is at least a[i];
 - at the end, i >= len(a), so "everything walked" is the whole table: the `ensure`.
 
-Binary search, whose claim is "found at r, or in no position at all", is proven the same way,
-from the sortedness and an invariant with a `∀` on each side of the part still searched; it is
-`examples/logic/bsearch.oro`.
+### The search, proven
+
+Chapter 14 told the history of binary search: published in 1946, first published without a bug
+in 1962, and written wrongly by most of the professional programmers Jon Bentley asked in the
+1980s. It is the standard example of a short program that is hard to get right, which makes it
+the right place to see what a proof buys. Its promise has two halves, and the second is the one
+tests cannot check: *if it answers a position, the target is there; and if it answers −1, the
+target is nowhere in the table.*
+
+<!-- file docs/book/code/claims/bsearch.oro -->
+```go
+use io
+
+fn search(a ∈ Array(Int), t ∈ Int) (r ∈ Int)
+    where len(a) <= 1000000 && (∀ i ∈ 0..len(a)-1 : ∀ j ∈ 0..len(a)-1 : i <= j ⇒ a[i] <= a[j])
+    ensure (r >= 0 ⇒ r < len(a) && a[r] == t) && (r < 0 ⇒ ∀ k ∈ 0..len(a)-1 : a[k] != t)
+{
+    loop lo = 0, hi = len(a), m = len(a) / 2
+        invariant 0 <= lo && lo <= hi && hi <= len(a) && m == lo + (hi - lo) / 2 &&
+            (∀ k ∈ 0..lo-1 : a[k] < t) && (∀ k ∈ hi..len(a)-1 : t < a[k])
+    {
+        lo < 0 || lo >= hi || hi > len(a) || m < lo || m >= hi -> -1
+        a[m] < t -> again(m + 1, hi, m + 1 + (hi - (m + 1)) / 2)
+        a[m] > t -> again(lo, m, lo + (m - lo) / 2)
+        else -> m
+    }
+}
+
+export fn main() {
+    a = array { 1, 3, 5, 8, 13, 21 }
+    io.print_int(search(a, 8))
+    io.print_int(search(a, 1))
+    io.print_int(search(a, 21))
+    io.print_int(search(a, 4))
+}
+```
+
+<!-- run go docs/book/code/claims/bsearch.oro -->
+```
+3
+0
+5
+-1
+```
+
+Read the header first. The `where` is this section's *sorted*, owed by every caller. The
+`ensure` is the two halves: a result that is not negative is a position holding `t`, and a
+negative one means every position holds something else.
+
+The loop keeps a part of the table still to be searched, from `lo` up to but not including
+`hi`, and `m` is its midpoint. The invariant is the whole idea of the algorithm, written as two
+`∀`s: **everything left of `lo` is too small, and everything from `hi` on is too large.**
+Nothing in the part between has been looked at yet.
+
+- If `a[m]` is too small, so is everything left of it, because the table is sorted: the
+  sortedness applied at each `k` and at `m`. So `lo` may move to `m + 1`, and the first `∀`
+  still holds.
+- If `a[m]` is too large, so is everything right of it, and `hi` may move to `m`.
+- Otherwise `a[m]` is `t`, and `m` is the answer: the first half of the promise.
+- When the part between is empty, `lo >= hi`, the two `∀`s together cover the whole table:
+  every position is too small or too large. That is the second half.
+
+Now make the classic mistake. In the second arm write `again(m, hi, …)` for `again(m + 1,
+hi, …)`: keep the midpoint in the part still to search, although it has just been ruled out.
+
+<!-- gen go docs/book/code/claims/no-bsearch.oro -->
+```
+gen: search: search: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= lo && lo <= hi && hi <= len(a) && m == lo + (hi - lo) / 2 && (∀ k ∈ 0..lo - 1 : a(k) < t) && (∀ k ∈ hi..len(a) - 1 : t < a(k))
+…
+```
+
+Refused. The third value handed to `again` is still the midpoint of `m + 1` and `hi`, which is
+no longer the midpoint of the part the first two describe, so the invariant's
+`m == lo + (hi - lo) / 2` breaks.
+
+It is worth knowing what this proof does *not* say. It is about what the search answers, and
+says nothing about whether it answers. A search that kept the midpoint and recomputed it
+consistently would never answer falsely, and on a part of two elements it would go round
+forever. Chapter 13's count of loops is where that half is kept, and for this search the count
+says *not proven*: the part between shrinks from both ends, which the termination check does
+not follow.
+
+Two lines of the program are there for the compiler and not for you. The midpoint is carried
+as a third loop variable instead of being computed where it is used, and the first arm tests
+five things the invariant already rules out. Both are because the analysis that keeps
+arithmetic inside the machine word reads ranges and not invariants: it has to see `lo < hi`
+as a test to know that `m` is a position. That is a gap in the compiler, and it is on the list
+at the end of this chapter. The first arm can never run, the invariant proves that it cannot,
+and a book that hid it would leave you guessing at the next dead line you meet.
 
 The table may also be one the loop is filling, a buffer (chapter 15). Its invariant speaks of the
 part already written. A running maximum stores, at each position, the greatest element so far,
@@ -935,17 +1021,18 @@ built from it stable.
 
 ## 19.9 The edge of the method
 
-The two methods are strong on one kind of statement: sums of unknowns, each multiplied by a
-constant, compared with `<=`, `<`, `==`. That is called **linear** arithmetic. Outside it
+Chapter 18's two methods, intervals and facts, and this chapter's formulas over them, are
+strong on one kind of statement: sums of unknowns, each multiplied by a constant, compared with
+`<=`, `<`, `==`. That is called **linear** arithmetic. Outside it
 the compiler knows less than you do, and it is worth collecting, in one place, every wall
 this book has walked into.
 
 | the true thing | why it is not found | seen in |
 |---|---|---|
-| `row * width + col >= 0` | the same | 12 |
+| `row * width + col >= 0` | a product of two unknowns is not linear | chapter 14 |
 | `a != b` gives `a - b != 0` | "not equal" is two cases, not one inequality | below |
-| `n < 0xD800 \|\| n > 0xDFFF` | an "or" in a fact is two cases | 9 |
-| `hi - lo` shrinks from both ends | termination looks for one variable moving | 12 |
+| `n < 0xD800 \|\| n > 0xDFFF` | an "or" in a fact is two cases | chapter 10 |
+| `hi - lo` shrinks from both ends | termination looks for one variable moving | chapter 13, §19.4 |
 | each `a[i] <= a[i+1]` gives `a[0] <= a[n-1]` | a chain of n steps: induction, not one instance | below |
 
 One product is not on the list, and it shows how a wall is taken down:
@@ -1057,11 +1144,10 @@ gen: ends: ends: the body does not establish its `ensure`: len(a) >= 1 && (∀ i
 the last. But that takes one step per position, `a[0] <= a[1] <= … <= a[n-1]`, as many steps as
 the table is long: an induction, and applying the `∀` at a few chosen positions never makes one.
 The read `a[i+1]` is not at the `∀`'s own variable, which is exactly where the theorem above stops.
-Say *sorted* the way §19.1 does, every pair, and it is one step.
+Say *sorted* the way §19.4 does, every pair, and it is one step.
 
-Some of these are gaps that will close: nothing deep stops a compiler learning that a
-square is not negative. But the wall as a whole is not an accident, and the next section is
-why.
+Some of these are gaps that will close, as the square's and `mod`'s did. But the wall as a
+whole is not an accident, and the next section is why.
 
 ---
 
@@ -1238,7 +1324,7 @@ a value must be shown to be.
 
 ## 19.12 What it costs
 
-Go back through this chapter's emitted code and look for the claims. `chain`'s three-part
+Go back through the emitted code of this chapter and the last and look for the claims. `chain`'s three-part
 `where` is one table read. `gap`'s claim on a binding is one subtraction. `third`'s header,
 the call's obligation and `at`'s range are `v0[2]`. `twice`'s set is `v0 + v0`.
 
@@ -1269,7 +1355,7 @@ this chapter: a compiler that sometimes needs to be told a thing you consider ob
 
 | | what can be stated | who checks | when | if it cannot be shown |
 |---|---|---|---|---|
-| Oroboros | sets, ranges, linear relations | the compiler's own procedures | compiling | refused; add a fact, a test or `-checked` |
+| Oroboros | sets, ranges, linear relations, and `∀` and `∃` over them | the compiler's own procedures | compiling | refused; add a fact, a test or `-checked` |
 | C, Go, Java | coarse types | a type checker | compiling | n/a: finer facts cannot be stated |
 | Eiffel, and `assert` anywhere | any condition | the running program | at run time | the program stops |
 | Ada SPARK, Dafny, Why3 | any formula | an external theorem prover (SMT) | compiling | a timeout or "unknown"; add annotations |
@@ -1329,6 +1415,9 @@ Not built, each waiting for its turn in the plan or for a program that needs it:
   proven of it; the merge inside it is (§19.8).
 - **Sets of text.** A claim such as "this string is a date" needs sets of strings described by
   patterns, which are in the research and not in the language.
+- **An invariant does not feed the range analysis.** A bound that an invariant proves must be
+  repeated as a test for the arithmetic to be kept in the machine word (§19.4's search), and a
+  result bounded only by an invariant relating three values is not seen as bounded at all.
 - **A dead guard** is not refused (chapter 5).
 
 The decisions behind the chapter, each with what was rejected: the logic's formulas, `assert`,

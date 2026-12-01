@@ -739,7 +739,7 @@ Asking *what is true every time round* found it in weeks, and the repair was one
 An invariant here is linear arithmetic over the loop's variables, like every fact in this
 chapter. The factorial's real invariant, "`p` is the factorial of `i - 1`", is not that, so
 chapter 13's guard stays a guard. An invariant may also speak of what a buffer the loop fills
-*holds*, which needs a `∀` over its positions, so it waits for §19.1.
+*holds*, which needs a `∀` over its positions, so it waits for chapter 19 (§19.4).
 
 ---
 

@@ -1,6 +1,8 @@
 package eval
 
 import (
+	"fmt"
+	"math/big"
 	"strings"
 
 	"oroboros/core"
@@ -68,7 +70,7 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 			return rec{w.labels, vs}
 		}
 	case dyn:
-		lo, hi, ok := core.IntRangeBig(ty)
+		lo, hi, ok := core.RangeEnds(ty)
 		if !ok || lo == nil && hi == nil && ty != core.ZRange || strings.HasPrefix(ty, "cell ") {
 			return v
 		}
@@ -83,7 +85,7 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 		}
 		return e.one(ir.Stmt{Op: ir.OThe, Type: ty, Args: []ir.V{e.atom(w)}})
 	case lit, num:
-		lo, hi, ok := core.IntRangeBig(ty)
+		lo, hi, ok := core.RangeEnds(ty)
 		n, isInt := intOf(v)
 		if ok && isInt && (lo != nil && n.Cmp(lo) < 0 || hi != nil && n.Cmp(hi) > 0) && def != "" {
 			e.refuse("%s's parameter %s is in %s, and is given %s", core.ShowName(def), core.ShowName(param), core.ShowSet(ty), n)
@@ -192,6 +194,11 @@ func (e *ev) invariant(inv *clo, vs []Val, owed bool) {
 		e.refuse("an invariant of %d variable(s) for a loop of %d", len(inv.lam.Params), len(vs))
 	}
 	e.holds(*inv, vs, core.LoopInvariantDef, !owed)
+	if !owed {
+		for _, c := range conjuncts(inv.lam.Body) {
+			e.assumed(clo{lam: Lam{id: inv.lam.id, Params: inv.lam.Params, Body: c}, env: inv.env}, vs)
+		}
+	}
 }
 
 // claimed is a binder's claim whose set is a term, `x ∈ lo..hi = e`.
@@ -245,8 +252,9 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 		} else if i < len(p.Args) {
 			ty = p.Args[i]
 		}
-		if lo, hi, ok := core.IntRangeBig(ty); !ok || lo == nil && hi == nil {
-			continue
+		lo, hi, ok := core.RangeEnds(ty)
+		if !ok || (lo == nil || lo.Cmp(big.NewInt(e.tg.Word.Lo)) <= 0) && (hi == nil || hi.Cmp(big.NewInt(e.tg.Word.Hi)) >= 0) {
+			continue // what is in the word is the decision's
 		}
 		switch a.(type) {
 		case dyn, lit, num:
@@ -276,4 +284,55 @@ func (e *ev) ensures(name string, p emit.Prim, as []Val, v Val) {
 		}
 	}
 	e.holds(e.over(name+"#ensures", p.Ensures, ns), vs, name, true)
+}
+
+// given is an entry point's `where`, which its callers keep (ADR 0028): a fact of the logic, and of the intervals where it is a
+// comparison they read.
+func (e *ev) given(name string, as []Val) {
+	sig := e.p.Sigs[name]
+	if sig == nil || sig.Written == nil || len(sig.Params) != len(as) {
+		return
+	}
+	e.holds(e.over(name+"#where", sig.Written, names(sig)), as, name, true)
+	for i, c := range whole(sig.Written) {
+		if !core.HasFormula(c) {
+			e.assumed(e.over(fmt.Sprintf("%s#where%d", name, i), c, names(sig)), as)
+		}
+	}
+}
+
+// whole is a condition's conjuncts, `a && b` being D's (if a b false).
+func whole(t *core.Term) []*core.Term {
+	if t.Kind == core.KApp && len(t.Kids) == 4 && t.Kids[0].Kind == core.KName && t.Kids[0].Name == "if" && t.Kids[3].Kind == core.KBool && !t.Kids[3].IsTrue() {
+		return append(whole(t.Kids[1]), whole(t.Kids[2])...)
+	}
+	return []*core.Term{t}
+}
+
+func conjuncts(t Exp) []Exp {
+	if i, ok := t.(If); ok {
+		if l, ok := i.B.(Lit); ok && l.T.Kind == core.KBool && !l.T.IsTrue() {
+			return append(conjuncts(i.C), conjuncts(i.A)...)
+		}
+	}
+	return []Exp{t}
+}
+
+// assumed states a comparison where the program is, as a value the intervals read; what is no comparison is left to the logic.
+func (e *ev) assumed(c clo, as []Val) {
+	cur, n, st, depth, outer := e.cur, len(e.cur.Stmts), e.store, e.depth, len(e.outer)
+	defer func() {
+		switch x := recover().(type) {
+		case nil:
+		case refusal, ir.Refused:
+			e.cur, e.store, e.depth, e.outer = cur, st, depth, e.outer[:outer]
+			e.cur.Stmts = e.cur.Stmts[:n]
+		default:
+			panic(x)
+		}
+	}()
+	v := e.apply(c, as)
+	if d, ok := v.(dyn); ok {
+		e.emit(ir.Stmt{Op: ir.OAssume, Args: []ir.V{d.v}})
+	}
 }

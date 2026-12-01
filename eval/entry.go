@@ -126,6 +126,7 @@ func (p *Program) Entry(name, irName string) (f *ir.Func, sig *core.Sig, err err
 					as[i] = place{l: e.nloc}
 				}
 			}
+			e.given(name, as)
 			v = e.apply(v, as)
 			var back []Val
 			for i := range as {

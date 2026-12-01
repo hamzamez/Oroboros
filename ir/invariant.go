@@ -250,8 +250,21 @@ func (x *prover) terms(p *Prop, args []V, f func(presburger.Lin)) {
 	if p.K == PCmp && x.same(p.Rel, p.L, p.R, args, nil) == nil && !hasReads(p) {
 		a, b := x.term(p.L, args, nil), x.term(p.R, args, nil)
 		if len(a) == 1 && len(b) == 1 {
-			f(b[0].l.Add(a[0].l, -1))
-			f(a[0].l.Add(b[0].l, -1))
+			up, down := b[0].l.Add(a[0].l, -1), a[0].l.Add(b[0].l, -1)
+			one := presburger.Const(1)
+			switch p.Rel {
+			case "lt":
+				f(up.Add(one, -1))
+			case "le":
+				f(up)
+			case "gt":
+				f(down.Add(one, -1))
+			case "ge":
+				f(down)
+			default:
+				f(up)
+				f(down)
+			}
 		}
 		return
 	}
@@ -279,10 +292,40 @@ func (x *prover) houdini(open []*Stmt) {
 	root := bufRoots(x.f)
 	for _, s := range loops {
 		x.inv[s] = x.candidates(s, goals)
-		for _, c := range x.tableCands(s, goals, root) {
-			x.tabs[c.tab] = append(x.tabs[c.tab], c)
-			tabs = append(tabs, c)
+	}
+	for round := 0; round < 3; round++ {
+		had := map[string]bool{}
+		for _, c := range tabs {
+			had[fmt.Sprint(c.tab, c.l, c.mod, c.res)] = true
 		}
+		n := len(tabs)
+		for _, s := range loops {
+			for _, c := range x.tableCands(s, goals, root) {
+				if had[fmt.Sprint(c.tab, c.l, c.mod, c.res)] {
+					continue
+				}
+				x.tabs[c.tab] = append(x.tabs[c.tab], c)
+				tabs = append(tabs, c)
+			}
+		}
+		if len(tabs) == n {
+			break
+		}
+		// what a table must hold, what is stored in it must be
+		x.f.Walk(func(r *Region) {
+			for i := range r.Stmts {
+				s := &r.Stmts[i]
+				if s.Op != OSet || !isInt(x.f.Types[s.Args[2]]) {
+					continue
+				}
+				for _, c := range tabs[n:] {
+					if root(c.tab) == root(s.Args[0]) {
+						k := c.l.Coef[elemVar]
+						goals = append(goals, c.l.Add(presburger.Var(elemVar), -k).Add(x.lin(s.Args[2]), k))
+					}
+				}
+			}
+		})
 	}
 	x.gen++
 	for round := 0; round < 12; round++ {
@@ -322,8 +365,14 @@ func (x *prover) houdini(open []*Stmt) {
 			body := c.loop.Sub[0]
 			in := x.up[body]
 			ok := x.keeps(c, in.in, in.at, c.loop.Args)
+			where := "at first"
 			for _, r := range leaves(body, TContinue) {
-				ok = ok && x.keeps(c, r, len(r.Stmts), r.Args)
+				if ok && !x.keeps(c, r, len(r.Stmts), r.Args) {
+					ok, where = false, fmt.Sprint("at ", r.Args)
+				}
+			}
+			if !ok && ProveWhy != nil {
+				ProveWhy(fmt.Sprint("DROP ", round, " ", c.loop.Res, " table ", c.tab, " ", c.l, " mod ", c.mod, " ", where))
 			}
 			if !ok {
 				c.dead, changed = true, true

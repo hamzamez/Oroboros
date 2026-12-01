@@ -831,6 +831,12 @@ func (e *ev) global(n string) Val {
 	if n == core.ZeroName {
 		return glob{n}
 	}
+	if e.logic != nil && (n == "Int" || n == core.NatSet) {
+		if n == core.NatSet {
+			return tup{[]Val{integer(0), glob{"+inf"}}}
+		}
+		return set{n}
+	}
 	if e.logic != nil && logicName(n) {
 		return glob{n}
 	}
@@ -1073,6 +1079,9 @@ func (e *ev) apply(f Val, as []Val) Val {
 		if len(as) == 1 {
 			return f
 		}
+	}
+	if s, ok := f.(set); ok && e.logic != nil && s.ty == "int" && len(as) == 2 {
+		return tup{as}
 	}
 	e.refuse("%s is applied to %d argument(s)", kind(f), len(as))
 	return nil

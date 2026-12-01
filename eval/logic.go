@@ -307,7 +307,7 @@ func (e *ev) inSet(v Val, ty string) *ir.Prop {
 		}
 		return ir.True
 	}
-	if lo, hi, ok := core.IntRangeBig(ty); ok {
+	if lo, hi, ok := core.RangeEnds(ty); ok {
 		var ps []*ir.Prop
 		if lo != nil {
 			ps = append(ps, ir.Cmp("ge", e.termOf(v), ir.ConstBig(lo)))

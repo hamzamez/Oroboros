@@ -120,6 +120,15 @@ func (q *query) defined(r *read) {
 		}
 		at := presburger.EqF(d)
 		q.add(presburger.Or(presburger.And(at, eq(x.lin(s.Args[2]))), presburger.And(presburger.Not(at), eq(x.read(s.Args[0], r.i, nil, ivTop)))))
+	case OTabulate:
+		b := s.Sub[0]
+		if b.T != TYield || len(b.Args) != 1 || !isInt(x.f.Types[b.Args[0]]) {
+			return
+		}
+		if l, ok := x.instance(x.lin(b.Args[0]), b, r.i); ok {
+			out := presburger.Or(presburger.Ge(r.i.Scale(-1).Add(presburger.Const(1), -1)), presburger.Ge(r.i.Add(x.lin(s.Args[0]), -1)))
+			q.add(presburger.Or(out, eq(l)))
+		}
 	case ONew, OZero:
 		q.add(eq(presburger.Const(0)))
 	case OArray:
@@ -197,10 +206,10 @@ func (x *prover) tableCands(s *Stmt, goals []presburger.Lin, root func(V) V) []*
 			continue
 		}
 		add := func(l presburger.Lin, mod, res int64) {
-			key := fmt.Sprint(l, mod, res)
+			key := fmt.Sprint(p, l, mod, res)
 			c := l.Coef[elemVar]
 			rest := l.Add(presburger.Var(elemVar), -c)
-			if c == 0 || seen[key] || len(out) > 40 || !x.headed(s, rest) {
+			if c == 0 || seen[key] || len(out) > 60 || !x.headed(s, rest) {
 				return
 			}
 			seen[key] = true
@@ -214,8 +223,9 @@ func (x *prover) tableCands(s *Stmt, goals []presburger.Lin, root func(V) V) []*
 				if r := x.reads[v]; r != nil && root(r.t) == root(p) {
 					read = true
 					l := g.Add(presburger.Var(v), -g.Coef[v]).Add(e, g.Coef[v])
+					m, k := stride(r.i)
 					add(l, 0, 0)
-					if m, k := stride(r.i); m > 1 {
+					if m > 1 {
 						add(l, m, k)
 					}
 				}
@@ -280,4 +290,31 @@ func stride(l presburger.Lin) (m, res int64) {
 		return 0, 0
 	}
 	return m, new(big.Int).Mod(presburger.KOf(l), big.NewInt(m)).Int64()
+}
+
+// instance is a term of a region of one index, at another: its own index and the reads at it; false where it is of more.
+func (x *prover) instance(l presburger.Lin, b *Region, i presburger.Lin) (presburger.Lin, bool) {
+	out := presburger.ConstBig(presburger.KOf(l))
+	p := fmt.Sprintf("v%d", b.Params[0])
+	in := map[*Region]bool{b: true}
+	for k := range b.Stmts {
+		below(&b.Stmts[k], in)
+	}
+	for v, k := range l.Coef {
+		switch r := x.reads[v]; {
+		case v == p:
+			out = out.Add(i, k)
+		case r != nil && !in[x.home[r.t]]:
+			j, ok := x.instance(r.i, b, i)
+			if !ok {
+				return l, false
+			}
+			out = out.Add(x.read(r.t, j, nil, ivTop), k)
+		case x.vars[v] != nil && in[x.vars[v].home]:
+			return l, false
+		default:
+			out = out.Add(presburger.Var(v), k)
+		}
+	}
+	return out, true
 }

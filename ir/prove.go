@@ -212,12 +212,13 @@ func (x *prover) lengths() {
 		x.f.Walk(func(r *Region) {
 			for i := range r.Stmts {
 				s := &r.Stmts[i]
+				inside := map[*Region]bool{}
 				check := func(v V, as ...V) {
 					if !isTable(x.f.Types[v]) || own[v] {
 						return
 					}
 					for _, a := range as {
-						if x.lroot(a) != x.lroot(v) {
+						if x.lroot(a) != x.lroot(v) || inside[x.home[x.lroot(v)]] {
 							own[v], changed = true, true
 							return
 						}
@@ -230,12 +231,14 @@ func (x *prover) lengths() {
 							check(p, e[k])
 						}
 					}
+					below(s, inside)
 					for _, e := range exitsOf(s.Sub[0], TBreak) {
 						for k, v := range s.Res {
 							check(v, e[k])
 						}
 					}
 				case OIf, OBuild:
+					below(s, inside)
 					for _, q := range s.Sub {
 						for _, e := range exitsOf(q, TYield) {
 							for k, v := range s.Res {
@@ -703,12 +706,18 @@ func (x *prover) say(r *Region) {
 		}
 		add(-1, p.Rel == "ne", compare(p.Rel, l, x.lin(p.Other)))
 	}
-	if g := x.up[r]; g.sense != 0 {
+	g := x.up[r]
+	if g.sense != 0 {
 		c := x.truthOf(g.cond)
 		if g.sense < 0 {
 			c = presburger.Not(c)
 		}
 		add(-1, true, c)
+	}
+	if g.s != nil && g.s.Op == OTabulate && len(r.Params) == 1 {
+		i := x.lin(r.Params[0])
+		add(-1, false, presburger.Ge(i))
+		add(-1, false, compare("lt", i, x.lin(g.s.Args[0])))
 	}
 	for i := range r.Stmts {
 		s := &r.Stmts[i]
@@ -720,7 +729,7 @@ func (x *prover) say(r *Region) {
 				add(i, true, x.truthOf(s.Args[0]))
 			}
 		case s.Op == OThe:
-			if lo, hi, ok := core.IntRangeBig(s.Type); ok && isInt(x.f.Types[s.Res[0]]) {
+			if lo, hi, ok := core.RangeEnds(s.Type); ok && isInt(x.f.Types[s.Res[0]]) {
 				l := x.lin(s.Args[0])
 				if lo != nil {
 					add(i, false, presburger.Ge(l.Add(presburger.ConstBig(lo), -1)))
@@ -1520,4 +1529,24 @@ func modest(fs []*presburger.Formula) []*presburger.Formula {
 		}
 	}
 	return out
+}
+
+// below is the regions inside a statement.
+func below(s *Stmt, in map[*Region]bool) {
+	var walk func(r *Region)
+	walk = func(r *Region) {
+		in[r] = true
+		for i := range r.Stmts {
+			for _, q := range r.Stmts[i].Sub {
+				walk(q)
+			}
+		}
+		if r.T == TBranch {
+			walk(r.Then)
+			walk(r.Else)
+		}
+	}
+	for _, q := range s.Sub {
+		walk(q)
+	}
 }

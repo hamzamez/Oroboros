@@ -18,6 +18,15 @@ import (
 
 // compile takes a source through the evaluator for a target, and writes the host's file.
 func compile(target, src, out, prefix string, checked bool) (units []eval.Unit, err error) {
+	return compileWith(target, src, out, prefix, checked, nil)
+}
+
+func compileNoting(target, src string, checked bool, note func(string)) error {
+	_, err := compileWith(target, src, "", "a", checked, note)
+	return err
+}
+
+func compileWith(target, src, out, prefix string, checked bool, note func(string)) (units []eval.Unit, err error) {
 	ir.ProveWhere = filepath.Base(src)
 	if os.Getenv("ORO_TRACE") != "" {
 		ir.ProveWhy = func(s string) { fmt.Println(s) }
@@ -44,7 +53,7 @@ func compile(target, src, out, prefix string, checked bool) (units []eval.Unit, 
 	if err != nil {
 		return nil, err
 	}
-	units, err = eval.Compile(tg, r, prefix, checked, nil)
+	units, err = eval.Compile(tg, r, prefix, checked, note)
 	if err != nil || out == "" {
 		return units, err
 	}

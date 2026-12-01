@@ -162,8 +162,16 @@ func TestSeeds(t *testing.T) {
 
 // The differential's cases, for Go.
 func TestCases(t *testing.T) {
-	if os.Getenv("ORO_CASES") == "" {
+	target := os.Getenv("ORO_CASES")
+	if target == "" {
 		t.Skip("ORO_CASES")
+	}
+	uses, print, name := "use go\nuse go/fmt", "fmt.Println", "case.go"
+	switch target {
+	case "node", "browser":
+		uses, print, name = "use js\nuse js/console as console", "console.log", "case.mjs"
+	case "java":
+		uses, print, name = "use java\nuse java/System as sys", "sys.out_println", "Case.java"
 	}
 	fs, _ := filepath.Glob("../gauntlet/differential/cases/*.oro")
 	c := &tally{map[string]int{}, map[string]string{}}
@@ -186,7 +194,7 @@ func TestCases(t *testing.T) {
 			if strings.HasPrefix(l, "// expect:") {
 				expect = strings.TrimSpace(l[10:])
 			}
-			if strings.HasPrefix(l, "// skip:") && strings.HasPrefix(strings.TrimSpace(l[8:]), "go") {
+			if strings.HasPrefix(l, "// skip:") && strings.HasPrefix(strings.TrimSpace(l[8:]), target) {
 				skip = true
 			}
 		}
@@ -194,31 +202,50 @@ func TestCases(t *testing.T) {
 			continue
 		}
 		total++
-		main := "use go\nuse go/fmt\n" + src + "\nexport fn main() {\n"
+		main := uses + "\n" + src + "\nexport fn main() {\n"
 		for _, n := range inputs {
-			main += "    fmt.Println(run(" + n + "))\n"
+			main += "    " + print + "(run(" + n + "))\n"
 		}
 		main += "}\n"
 		dir := filepath.Join(root, strings.ReplaceAll(base, "-", "_"))
 		os.MkdirAll(dir, 0o755)
 		file := filepath.Join(dir, "case.oro")
 		os.WriteFile(file, []byte(main), 0o644)
-		err := guard(func() error { _, err := compile("go", file, filepath.Join(dir, "case.go"), "a", true); return err })
+		err := guard(func() error { _, err := compile(target, file, filepath.Join(dir, name), "a", true); return err })
 		if err != nil {
 			c.add(err, base)
 			continue
 		}
 		ok++
-		g, _ := os.ReadFile(filepath.Join(dir, "case.go"))
-		os.WriteFile(filepath.Join(dir, "case.go"), append(g, []byte("\nfunc main() { AMain() }\n")...), 0o644)
-		run := exec.Command("go", "run", "case.go")
+		g, _ := os.ReadFile(filepath.Join(dir, name))
+		var run *exec.Cmd
+		switch target {
+		case "go":
+			os.WriteFile(filepath.Join(dir, name), append(g, []byte("\nfunc main() { AMain() }\n")...), 0o644)
+			run = exec.Command("go", "run", name)
+		case "java":
+			os.WriteFile(filepath.Join(dir, "Run.java"), []byte("public class Run { public static void main(String[] a) { Case.aMain(); } }"), 0o644)
+			c := exec.Command("javac", "-encoding", "UTF-8", "-d", ".", name, "Run.java")
+			c.Dir = dir
+			if out, err := c.CombinedOutput(); err != nil {
+				t.Errorf("%s: javac: %.600s", base, out)
+				if os.Getenv("ORO_ONLY") != "" {
+					t.Log(string(g))
+				}
+				continue
+			}
+			run = exec.Command("java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dsun.stdout.encoding=UTF-8", "-cp", ".", "Run")
+		default:
+			os.WriteFile(filepath.Join(dir, name), append([]byte("import * as fs from 'node:fs';\n"), append(g, []byte("\naMain()\n")...)...), 0o644)
+			run = exec.Command("node", name)
+		}
 		run.Dir = dir
 		out, err := run.CombinedOutput()
 		got := strings.Join(strings.Fields(string(out)), " ")
 		want := strings.Join(strings.Fields(expect), " ")
 		if strings.HasSuffix(want, "abandon") {
 			pre := strings.TrimSpace(strings.TrimSuffix(want, "abandon"))
-			if strings.HasPrefix(got, pre+" panic") {
+			if strings.HasPrefix(got, pre+" panic") || strings.HasPrefix(got, pre+" file:") || strings.HasPrefix(got, pre+" Exception") {
 				right++
 				continue
 			}

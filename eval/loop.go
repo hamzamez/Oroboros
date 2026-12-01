@@ -155,6 +155,11 @@ func (e *ev) loop(t Loop, en *env) Val {
 			e.undo(snap)
 			continue
 		}
+		if len(cs) == 0 {
+			// it never goes round: its body, evaluated where it is
+			e.undo(snap)
+			return e.eval(t.Body, &env{inits, en})
+		}
 		pick := func(assumed, actual Val, put func(Val)) {
 			as, bs := atoms(assumed), like(assumed, actual)
 			if len(as) != len(bs) {

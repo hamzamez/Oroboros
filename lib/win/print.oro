@@ -43,7 +43,7 @@ fn write(b ∈ Array(0..255), lo, n) (Bool) {
 
 // A STRING AND A NEWLINE. A string is its UTF-8 bytes on this target, so the
 // bytes are written as they are.
-pub export fn print_str(s) (Bool) {
+pub export fn print_str(s ∈ String) (Bool) {
     u = str.utf8(s)
     write(u, 0, len(u))
     write(array { 10 }, 0, 1)

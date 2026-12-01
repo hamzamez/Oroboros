@@ -14,16 +14,19 @@ import (
 // Program is a program being staged for a target.
 type Program struct {
 	*core.Resolved
-	Target  *emit.Target
-	rd      *reader
-	claimed map[string]status
-	tags    map[string]string
-	tagOf   map[*core.Term]string
+	Target     *emit.Target
+	rd         *reader
+	claimed    map[string]status
+	tags       map[string]string
+	tagOf      map[*core.Term]string
+	env        *core.Env
+	slots, cbs int // how many there are
+	keep       func(e *ev, name, q string, f Val, d core.CallbackDecl, cs emit.CallbackSig, held map[int]slot) error
 }
 
 // New is a resolved program for its target.
 func New(tg *emit.Target, p *core.Resolved) *Program {
-	return &Program{p, tg, &reader{memo: map[*core.Term]Exp{}}, map[string]status{}, nil, nil}
+	return &Program{p, tg, &reader{memo: map[*core.Term]Exp{}}, map[string]status{}, nil, nil, nil, 0, 0, nil}
 }
 
 // flat is a header whose records and products are their components, in order: a boundary's are a value's atoms.
@@ -103,6 +106,7 @@ func (p *Program) Entry(name, irName string) (f *ir.Func, sig *core.Sig, err err
 	}()
 	body := &region{Region: &ir.Region{T: ir.TYield}}
 	e.cur = body
+	e.fname = irName
 	var params []ir.V
 	var val Val
 	run := func() {
@@ -256,6 +260,7 @@ func Run(tg *emit.Target, r *core.Resolved, checked bool, note func(string)) (*i
 		return nil, nil, "", err
 	}
 	p := New(tg, r)
+	p.env = env
 	def := r.Defs[entry]
 	if def.Kind != core.KFn || len(def.Params) != 0 {
 		return nil, nil, "", fmt.Errorf("main takes no arguments")
@@ -265,13 +270,17 @@ func Run(tg *emit.Target, r *core.Resolved, checked bool, note func(string)) (*i
 		r.Sigs["#run"] = r.Sigs[entry]
 		entry = "#run"
 	}
-	f, sig, err := p.Entry(entry, "oro-main")
-	if err != nil {
-		return nil, nil, "", err
-	}
 	var sigs []*core.Sig
 	for _, s := range r.Sigs {
 		sigs = append(sigs, s)
+	}
+	p.keeping(sigs, note)
+	if err := p.Claims(); err != nil {
+		return nil, nil, "", err
+	}
+	f, sig, err := p.Entry(entry, "oro-main")
+	if err != nil {
+		return nil, nil, "", err
 	}
 	f, leg, err := ir.Complete(tg, f, sig, sigs, checked, func(n ir.Note) {
 		if note != nil && n.Text != "" {

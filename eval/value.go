@@ -245,6 +245,9 @@ func same(a, b Val, mark ir.V) bool {
 			}
 		}
 		return true
+	case slot:
+		b, ok := b.(slot)
+		return ok && a.name == b.name && len(a.path) == len(b.path)
 	case tup:
 		b, ok := b.(tup)
 		return ok && sames(a.vs, b.vs, mark)

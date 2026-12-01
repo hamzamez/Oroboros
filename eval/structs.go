@@ -1,0 +1,191 @@
+package eval
+
+import (
+	"strings"
+
+	"oroboros/core"
+	"oroboros/ir"
+)
+
+// A HOST'S STRUCT IS A RECORD LAID OUT (ADR 0128, llvm.md §6b): a reference to a region written with the record's leaves, each in its
+// set and by its encoding, an Option's section at a pointer, a list of C strings their concatenation, a table its copy; and the record
+// read back leaf by leaf after the call that wrote it.
+
+// structRef is a reference to a record's encoding. lens is the set each table leaf's length is claimed in, copied says the host may
+// write its tables.
+func (e *ev) structRef(st, rec string, v Val, lens func(j int) string, copied bool) dyn {
+	ty, _, ok := e.tg.CStruct(st)
+	if !ok {
+		e.refuse("a struct cell of %s, which has no C layout (llvm.md §6b)", st)
+	}
+	var args []ir.V
+	for j, lf := range core.LeavesOf(rec) {
+		x := e.along(v, lf.Path)
+		set := ""
+		if lens != nil {
+			set = lens(j)
+		}
+		args = append(args, e.atom(e.leaf(x, lf, set, copied)))
+	}
+	r := e.one(ir.Stmt{Op: ir.OCellRef, Type: ty, Args: args})
+	e.b.Declare(r.v, "cell "+ty)
+	return r
+}
+
+// along is a record's component at a path.
+func (e *ev) along(v Val, path []string) Val {
+	for _, l := range path {
+		v = e.get(v, l)
+	}
+	return v
+}
+
+// leaf is a record's component as its struct's field holds it.
+func (e *ev) leaf(x Val, lf core.Leaf, set string, copied bool) Val {
+	path := lf.PathOf()
+	switch o := core.OptionElem(lf.Type); {
+	case strings.HasPrefix(lf.Type, core.CallbackPrefix):
+		return e.kept(x, strings.TrimPrefix(lf.Type, core.CallbackPrefix))
+	case o != "":
+		return e.section(x, o, path)
+	case core.IsCStringList(lf.Type):
+		f := e.eval(e.rd.exp(core.CStringListTerm(lf)), nil)
+		return e.apply(f, []Val{x})
+	case core.ArrayElem(lf.Type) != "":
+		n := e.length(x)
+		if set != "" {
+			if p, args, _ := e.formula(func() Val { return prop{e.inSet(n, set)} }); p != nil {
+				e.require(p, args, core.ClaimDef, e.what(p, args)+" at len("+path+")")
+			}
+		}
+		if !copied {
+			return x
+		}
+		return e.tabulate(rule{n, x})
+	}
+	return e.in(x, lf.Type, core.ClaimDef, path)
+}
+
+// section is s : Option(X) → the pointer, NULL for none (ADR 0164).
+func (e *ev) section(v Val, x, path string) Val {
+	t, ok := v.(tup)
+	if !ok || len(t.vs) != 2 {
+		e.refuse("%s is an Option, and is given %s", path, kind(v))
+	}
+	some := e.global("some#tag")
+	return e.branch(e.prim("=", []Val{t.vs[0], some}), func() Val {
+		if x != "string" {
+			return t.vs[1]
+		}
+		if p, args, _ := e.formula(func() Val { return e.logicPrim("nulfree", []Val{t.vs[1]}) }); p != nil {
+			e.require(p, args, path, e.what(p, args))
+		}
+		return e.prim(core.CStringBytesName, []Val{t.vs[1]})
+	}, func() Val {
+		if x == "string" {
+			return e.prim(core.NullName("ptr"), nil)
+		}
+		return e.prim(core.NullName(x), nil)
+	})
+}
+
+// retraction is r : the pointer → Option(X), NULL's none, its tag computed.
+func (e *ev) retraction(h Val, x string) Val {
+	tag := e.branch(e.prim(core.IsNullName(x), []Val{h}), func() Val { return e.global("none#tag") }, func() Val { return e.global("some#tag") })
+	return tup{[]Val{tag, h}}
+}
+
+// readBack is the record a struct's region holds, each leaf read; a leaf the host only reads is what was written.
+func (e *ev) readBack(r dyn, rec string, before Val) Val {
+	j := 0
+	var build func(ty string, path []string) Val
+	build = func(ty string, path []string) Val {
+		ls, ts := core.RecordFields(ty)
+		vs := make([]Val, len(ts))
+		for i, t := range ts {
+			p := append(append([]string(nil), path...), ls[i])
+			if core.IsRecord(t) {
+				vs[i] = build(t, p)
+				continue
+			}
+			read := func() Val {
+				d := e.one(ir.Stmt{Op: ir.OCellGet, Args: []ir.V{e.name(r.v)}, Lit: core.Int(int64(j))})
+				if core.OptionElem(t) == "" {
+					return e.known(d.v, t)
+				}
+				return d
+			}
+			switch x := core.OptionElem(t); {
+			case (t == "string" || x == "string" || core.IsCStringList(t) || strings.HasPrefix(t, core.CallbackPrefix)) && before != nil:
+				vs[i] = e.along(before, p)
+			case x != "":
+				vs[i] = e.retraction(read(), x)
+			default:
+				vs[i] = read()
+			}
+			j++
+		}
+		return rec_(ls, vs)
+	}
+	return build(rec, nil)
+}
+
+func rec_(ls []string, vs []Val) Val { return rec{ls, vs} }
+
+// zeroLeaves is a struct's zero with its inline arrays tables of zeros, where the host's bytes are read back into.
+func (e *ev) zeroLeaves(d core.CellDecl, i int, rec_ string) Val {
+	j := 0
+	var build func(ty string) Val
+	build = func(ty string) Val {
+		ls, ts := core.RecordFields(ty)
+		vs := make([]Val, len(ts))
+		for k, t := range ts {
+			if core.IsRecord(t) {
+				vs[k] = build(t)
+				continue
+			}
+			if n, fixed := core.FixedLenOf(d.LenAt(i, j)); fixed {
+				vs[k] = e.tabulate(rule{integer(n), zeroRule})
+			} else if strings.HasPrefix(t, "int") {
+				vs[k] = integer(0)
+			} else if x := core.OptionElem(t); x != "" {
+				vs[k] = e.global("none")
+			} else {
+				vs[k] = absent{}
+			}
+			j++
+		}
+		return rec{ls, vs}
+	}
+	return build(rec_)
+}
+
+// zeroRule is the rule of a table of zeros.
+var zeroRule = clo{lam: Lam{id: -1, Params: []string{"_"}, Body: Lit{T: core.Int(0)}}}
+
+// inStructs encodes each `_In_` struct argument (ADR 0130): a reference to a fresh copy, which the host only reads.
+func (e *ev) inStructs(name string, as []Val) []Val {
+	ins := e.prog.env.InStructs[name]
+	if len(ins) == 0 {
+		return as
+	}
+	out := append([]Val(nil), as...)
+	for _, in := range ins {
+		if in.Index >= len(out) {
+			continue
+		}
+		v := e.read(out[in.Index])
+		r, ok := v.(rec)
+		if !ok {
+			e.refuse("argument %d of %s is %s, and is given %s", in.Index+1, core.ShowName(name), core.ShowSet(in.CType), kind(v))
+		}
+		e.labels(r, in.Rec, "")
+		out[in.Index] = e.structRef(in.CType, in.Rec, r, func(j int) string {
+			if n := in.Fixed[j]; n > 0 {
+				return core.FixedLen(n)
+			}
+			return ""
+		}, false)
+	}
+	return out
+}

@@ -402,3 +402,31 @@ func firstEffect(tg *emit.Target, r *Region) (string, bool) {
 // PlantCallbackEffectUnchecked skips Theorem D's check: a print in a λ under
 // an unordered host is then printed, its output the host's order.
 var PlantCallbackEffectUnchecked bool
+
+// KeepCallback takes a function the host keeps through the decision and the representations, and makes its address a name.
+func KeepCallback(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, claim string, note func(Note)) error {
+	f, leg, err := Complete(tg, f, sig, all, false, note)
+	if err != nil {
+		return err
+	}
+	n := f.Name
+	if err := leg.Refusal(n, tg); err != nil {
+		return err
+	}
+	if err := leg.SizeRefusal(n, tg); err != nil {
+		return err
+	}
+	if err := CheckBornIn(tg, f); err != nil {
+		return err
+	}
+	SelectShifts(tg, f)
+	f.Callback = claim
+	regOf(tg).keptLeg = append(regOf(tg).keptLeg, KeptCount{n, leg})
+	calleeMu.Lock()
+	regOf(tg).callees[calleeKey{f.Name, false}] = f
+	calleeMu.Unlock()
+	registerProgramFunc(tg, f)
+	registerCallbackAddr(tg, f)
+	regOf(tg).keptOn = append(regOf(tg).keptOn, f.Name, n+core.AddrSuffix)
+	return nil
+}

@@ -38,7 +38,9 @@ type ev struct {
 	sorts  map[ir.V]string
 	tagsOf map[ir.V]string
 	rel    map[*Val]bool
-	after  map[ir.V]ir.V       // a buffer after a call that wrote it in place, which the IR calls by one name
+	after  map[ir.V]ir.V // a buffer after a call that wrote it in place, which the IR calls by one name
+	watch  *seen
+	fname  string              // the function being made
 	given_ bool                // a definition's body at unknowns: what it owes is its calls'
 	names  map[ir.V]*core.Term // how a message shows a value
 	conds  map[string]clo      // a condition over names, read
@@ -476,8 +478,12 @@ func (e *ev) read(v Val) Val {
 	if !ok {
 		e.refuse("a place is read out of its scope (ADR 0205, P1)")
 	}
+	e.touch(p.l)
 	for _, l := range p.path {
 		w = e.get(w, l)
+	}
+	if s, ok := w.(slot); ok {
+		w = e.load(s)
 	}
 	if p.of != nil {
 		return seg{w, p.of.lo, p.of.hi}
@@ -507,6 +513,14 @@ func (e *ev) write(v Val, x Val) {
 		}
 		return e.override(v, path[0], at(e.get(v, path[0]), path[1:]))
 	}
+	e.touch(p.l)
+	if s, ok := e.store[p.l].(slot); ok {
+		for _, l := range p.path {
+			s = s.in(l)
+		}
+		e.save(s, x)
+		return
+	}
 	e.store[p.l] = at(e.store[p.l], p.path)
 }
 
@@ -521,6 +535,8 @@ func (e *ev) get(v Val, l string) Val {
 		e.refuse("a record of %v has no %s", r.labels, l)
 	case absent:
 		return r
+	case slot:
+		return r.in(l)
 	}
 	e.refuse(".%s of %s", l, kind(v))
 	return nil
@@ -603,6 +619,9 @@ func (e *ev) eval(t Exp, en *env) Val {
 	case Rec:
 		return rec{t.Labels, e.evals(t.Xs, en)}
 	case Get:
+		if p, ok := e.placeAt(t, en); ok { // a component of a place, read alone
+			return e.read(p)
+		}
 		return e.get(e.eval(t.X, en), t.L)
 	case With:
 		x := e.eval(t.X, en)

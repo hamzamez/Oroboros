@@ -4485,29 +4485,7 @@ func (tg *Target) Env(p *core.Program) (*core.Env, error) {
 		}
 		e.Segments[sv.Prim] = append(e.Segments[sv.Prim], core.SegmentArg{Index: sv.Index, Variant: sv.Variant})
 	}
-	// AN `_In_` STRUCT PARAMETER (llvm.md §6b): its argument, a record, is
-	// written into a fresh reference at the call, and nothing is read back.
-	for n, p := range tg.Prims {
-		for _, i := range p.InStructs {
-			if k, rec, ok := tg.CStruct(core.CellElem(p.Args[i])); ok {
-				if e.InStructs == nil {
-					e.InStructs = map[string][]core.InStruct{}
-				}
-				in := core.InStruct{Index: i, CType: k, LeafTypes: core.RecordLeafTypes(rec), Rec: rec}
-				if lay, err := tg.Layout(k); err == nil {
-					for j, lf := range lay.Leaves {
-						if lf.Inline > 0 {
-							if in.Fixed == nil {
-								in.Fixed = map[int]int64{}
-							}
-							in.Fixed[j] = lf.Inline
-						}
-					}
-				}
-				e.InStructs[n] = append(e.InStructs[n], in)
-			}
-		}
-	}
+	tg.envStructs(e)
 	// A CALLBACK'S STATE, ITS SLOT (ADR 0133, core/slot.go): each leaf a
 	// static global of the triple, read by a load and written by a store, in
 	// program order (impure), its set the slot's.
@@ -6442,6 +6420,34 @@ func (tg *Target) EnvResolved(r *core.Resolved) (*core.Env, error) {
 		core.RequireName, core.RequireWhereName, core.ClaimName, core.SortClaimName, core.TypingName, "#false"} {
 		e.Prim[n], e.Pure[n] = true, true
 	}
+	tg.envStructs(e)
 	e.MarkRecursive()
 	return e, e.CheckDefs()
+}
+
+// envStructs gives an environment the declarations' `_In_` struct parameters.
+func (tg *Target) envStructs(e *core.Env) {
+	// AN `_In_` STRUCT PARAMETER (llvm.md §6b): its argument, a record, is
+	// written into a fresh reference at the call, and nothing is read back.
+	for n, p := range tg.Prims {
+		for _, i := range p.InStructs {
+			if k, rec, ok := tg.CStruct(core.CellElem(p.Args[i])); ok {
+				if e.InStructs == nil {
+					e.InStructs = map[string][]core.InStruct{}
+				}
+				in := core.InStruct{Index: i, CType: k, LeafTypes: core.RecordLeafTypes(rec), Rec: rec}
+				if lay, err := tg.Layout(k); err == nil {
+					for j, lf := range lay.Leaves {
+						if lf.Inline > 0 {
+							if in.Fixed == nil {
+								in.Fixed = map[int]int64{}
+							}
+							in.Fixed[j] = lf.Inline
+						}
+					}
+				}
+				e.InStructs[n] = append(e.InStructs[n], in)
+			}
+		}
+	}
 }

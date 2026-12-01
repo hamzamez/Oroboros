@@ -509,6 +509,47 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 			add(r.i)
 		}
 	}
+	var from func(t V, n int) // what a join's table is
+	from = func(t V, n int) {
+		d := x.def[t]
+		if d == nil || n > 4 {
+			return
+		}
+		switch d.Op {
+		case OIf, OLoop:
+			k := x.nth[t]
+			x.exits(d, func(r, _ *Region) {
+				if k < len(r.Args) {
+					if w := x.rep(r.Args[k]); !tables[w] {
+						tables[w] = true
+						from(w, n+1)
+					}
+				}
+			})
+		}
+	}
+	var ts []V
+	for t := range tables {
+		ts = append(ts, t)
+	}
+	for _, t := range ts {
+		from(t, 0)
+	}
+	for _, r := range rs {
+		if tables[r.t] {
+			add(r.i)
+		}
+	}
+	for t := range tables { // and where it was written
+		for k := 0; k < 8; k++ {
+			d := x.def[t]
+			if d == nil || d.Op != OSet {
+				break
+			}
+			add(x.lin(d.Args[1]))
+			t = x.rep(d.Args[0])
+		}
+	}
 	if len(tables) == 0 { // a law of the function alone: what it gives rise to does not ask it again
 		syms = old
 	}

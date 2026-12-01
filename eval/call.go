@@ -40,6 +40,7 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 		}
 	}
 	e.apart(name, args)
+	given := e.reads_(args)
 	isLent := map[int]bool{}
 	places := make([]place, len(lent))
 	for k, i := range lent {
@@ -58,16 +59,39 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 	}
 	var refs []ref
 	var outs []dyn
+	structs := map[int]string{} // the struct a cell argument is of
+	var outRecs []string
 	for i := range args {
 		if !cells || !cd.At(i) || isLent[i] {
 			continue
 		}
-		if cd.CTypes != nil {
-			for j, q := range cd.Params {
-				if q == i && cd.CTypes[j] != "" {
-					e.refuse("a struct a host writes: not built in the evaluator")
+		if st, rec := cd.StructAt(i); st != "" {
+			at := i
+			switch a := args[i].(type) {
+			case place:
+				r := e.structRef(st, rec, e.read(a), func(j int) string { return cd.LenAt(at, j) }, true)
+				refs = append(refs, ref{i, a, r})
+				structs[i] = rec
+				args[i] = r
+			case out:
+				var r dyn
+				if cd.InlineAt(i) {
+					r = e.structRef(st, rec, e.zeroLeaves(cd, i, rec), nil, false)
+				} else {
+					ty, _, ok := e.tg.CStruct(st)
+					if !ok {
+						e.refuse("a struct cell of %s, which has no C layout (llvm.md §6b)", st)
+					}
+					r = e.one(ir.Stmt{Op: ir.OCellFresh, Type: ty})
+					e.b.Declare(r.v, "cell "+ty)
 				}
+				outs, outRecs = append(outs, r), append(outRecs, rec)
+				args[i] = r
+			default:
+				e.refuse("argument %d of %s is a cell the host writes, and takes a cell in scope or `out S`; %s is neither (spec/local.md §5)",
+					i+1, core.ShowName(name), kind(a))
 			}
+			continue
 		}
 		ty := ""
 		for j, q := range cd.Params {
@@ -77,7 +101,7 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 		}
 		switch a := args[i].(type) {
 		case place:
-			s := ir.Stmt{Op: ir.OCellRef, Args: []ir.V{e.atom(e.read(a))}}
+			s := ir.Stmt{Op: ir.OCellRef, Args: []ir.V{e.atom(e.in(e.read(a), ty, core.ClaimDef, "a cell"))}}
 			r := e.one(s)
 			if ty != "" {
 				e.b.Declare(r.v, "cell "+ty)
@@ -91,7 +115,7 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 			ty = strings.TrimPrefix(e.tg.UnfoldType("", "cell "+a.ty), "cell ")
 			r := e.one(ir.Stmt{Op: ir.OCellFresh, Type: ty})
 			e.b.Declare(r.v, "cell "+ty)
-			outs = append(outs, r)
+			outs, outRecs = append(outs, r), append(outRecs, "")
 			args[i] = r
 		default:
 			e.refuse("argument %d of %s is a cell the host writes, and takes a cell in scope or `out S`; %s is neither (spec/local.md §5)",
@@ -118,12 +142,21 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 		e.write(p, e.version(e.read(p), e.later(e.read(p), parts[k])))
 	}
 	for _, r := range refs {
+		if rec := structs[r.at]; rec != "" {
+			e.write(r.p, e.readBack(r.r, rec, e.read(r.p)))
+			continue
+		}
 		e.write(r.p, e.one(ir.Stmt{Op: ir.OCellGet, Args: []ir.V{r.r.v}}))
 	}
 	var val []Val
-	for _, o := range outs {
+	for k, o := range outs {
+		if outRecs[k] != "" {
+			val = append(val, e.readBack(o, outRecs[k], nil))
+			continue
+		}
 		val = append(val, e.one(ir.Stmt{Op: ir.OCellGet, Args: []ir.V{o.v}}))
 	}
+	e.ensured(f, given, as, val, parts[len(lent):])
 	val = append(val, parts[len(lent):]...)
 	if len(val) == 1 {
 		return val[0]
@@ -271,6 +304,7 @@ func (e *ev) reflect(p emit.Prim, res []ir.V) Val {
 
 // host emits a call of a primitive, and is what it answers: its results, after its lent buffers' versions where it is lent some.
 func (e *ev) host(name string, p emit.Prim, as []Val) []ir.V {
+	as = e.inStructs(name, as)
 	c := &applied{name: name, p: p}
 	vs := e.hostArgs(c, as)
 	if e.cur.closed {

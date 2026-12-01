@@ -3,6 +3,7 @@ package eval
 import (
 	"fmt"
 	"math/big"
+	"os"
 	"strings"
 
 	"oroboros/core"
@@ -18,6 +19,9 @@ func (e *ev) header(f clo, as []Val) []Val {
 	}
 	out := append([]Val(nil), as...)
 	for i, p := range sig.Params {
+		if pl, ok := as[i].(place); ok {
+			e.lentAt(pl, p.Type)
+		}
 		out[i] = e.in(as[i], p.Type, f.def, p.Name)
 		if e.logic == nil && !e.cur.closed && saysOf(p.Type) {
 			switch w := e.read(as[i]).(type) {
@@ -186,7 +190,11 @@ func (e *ev) over(key string, t *core.Term, names []string) clo {
 	if c, ok := e.conds[key]; ok {
 		return c
 	}
-	c := clo{lam: e.rd.exp(core.Fn(names, t)).(Lam)}
+	bound := map[string]*core.Term{} // `wc.lpszClassName` is a component of wc (ADR 0128 item 3)
+	for _, n := range names {
+		bound[n] = core.Name(n)
+	}
+	c := clo{lam: e.rd.exp(core.Fn(names, core.ProjectBound(core.Unspec(t, e.tg.Spec), bound))).(Lam)}
 	e.conds[key] = c
 	return c
 }
@@ -201,6 +209,9 @@ func (e *ev) holds(c clo, as []Val, of string, assumed bool) {
 	p, args, why := e.formula(func() Val { return e.apply(clo{lam: c.lam, env: c.env}, as) })
 	switch {
 	case p == nil && assumed:
+		if os.Getenv("ORO_DEF") != "" {
+			fmt.Println("DROPPED", of, why)
+		}
 	case p == nil:
 		e.refuse("%s's condition is not decided: %s", core.ShowName(of), why)
 	case assumed:
@@ -379,6 +390,21 @@ func (e *ev) ensures(name string, p emit.Prim, as []Val, v Val) {
 	}
 	ns := append(append([]string(nil), p.Names...), core.ResultName)
 	vs := append(append([]Val(nil), as...), v)
+	for i, a := range as { // a cell the call wrote is what it holds now
+		d, ok := a.(dyn)
+		if !ok || i >= len(p.Args) {
+			continue
+		}
+		el := strings.TrimPrefix(p.Args[i], "cell ")
+		if el == p.Args[i] {
+			continue
+		}
+		if _, r, isStruct := e.tg.CStruct(el); isStruct {
+			vs[i] = e.readBack(d, r, nil)
+		} else {
+			vs[i] = e.one(ir.Stmt{Op: ir.OCellGet, Args: []ir.V{e.name(d.v)}})
+		}
+	}
 	if t, ok := v.(tup); ok {
 		for j, x := range t.vs {
 			ns, vs = append(ns, core.ResultComponent(j)), append(vs, x)
@@ -442,4 +468,83 @@ func (e *ev) assumed(c clo, as []Val) {
 func (e *ev) hostWide(ty string) bool {
 	lo, hi, ok := core.RangeEnds(core.ArrayElem(ty))
 	return ok && (lo == nil || lo.Cmp(big.NewInt(e.tg.Word.Lo)) <= 0) && (hi == nil || hi.Cmp(big.NewInt(e.tg.Word.Hi)) >= 0)
+}
+
+// reads_ is arguments as they are before a call, each place by what it holds.
+func (e *ev) reads_(as []Val) []Val {
+	out := make([]Val, len(as))
+	for i, a := range as {
+		out[i] = a
+		if p, ok := a.(place); ok {
+			out[i] = e.read(p)
+		}
+	}
+	return out
+}
+
+// ensured assumes what a declaration that writes places states: of its arguments as they were, of what is in what it was lent, x', and
+// of its results, the cells made for the call first.
+func (e *ev) ensured(f Val, given, as, outs, val []Val) {
+	g, ok := f.(glob)
+	if !ok || e.cur.closed {
+		return
+	}
+	p := e.tg.Prims[g.name]
+	if p.Ensures == nil || len(p.Names) < len(as) {
+		return
+	}
+	// a lent buffer's name is of what the call left in it (ADR 0070), and a cell's of what it held
+	in := map[int]int{}
+	for _, ip := range p.InPlace {
+		in[ip.Result] = ip.Arg
+	}
+	lent := map[int]bool{}
+	for _, a := range in {
+		lent[a] = true
+	}
+	ns, vs := []string(nil), []Val(nil)
+	for i := range as {
+		x := given[i]
+		if pl, ok := as[i].(place); ok {
+			if lent[i] {
+				x = e.read(pl)
+			}
+			ns, vs = append(ns, p.Names[i]+"'"), append(vs, e.read(pl))
+		}
+		ns, vs = append(ns, p.Names[i]), append(vs, x)
+	}
+	for k, n := range p.Names[len(as):] { // a C function's out-results, by name
+		if k < len(outs) {
+			ns, vs = append(ns, n), append(vs, outs[k])
+		}
+	}
+	all := val
+	if n := len(p.Results); n > 0 || len(in) > 0 {
+		all = nil
+		if n == 0 {
+			n = 1
+		}
+		k := 0
+		for j := 0; j < n; j++ {
+			if i, ok := in[j]; ok && i < len(as) {
+				all = append(all, e.read(as[i]))
+			} else if k < len(val) {
+				all = append(all, val[k])
+				k++
+			}
+		}
+	} else if len(outs) > 0 {
+		all = append(append([]Val(nil), outs...), val...)
+	}
+	for j, x := range all {
+		ns, vs = append(ns, core.ResultComponent(j)), append(vs, x)
+	}
+	if len(all) == 1 {
+		ns, vs = append(ns, core.ResultName), append(vs, all[0])
+	} else if len(all) > 1 {
+		ns, vs = append(ns, core.ResultName), append(vs, Val(tup{all}))
+	}
+	for i, c := range whole(p.Ensures) {
+		e.holds(e.over(fmt.Sprintf("%s#ensured%d", g.name, i), c, ns), vs, g.name, true)
+	}
 }

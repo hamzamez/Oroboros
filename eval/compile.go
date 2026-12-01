@@ -35,11 +35,13 @@ func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 		return nil, err
 	}
 	p := New(tg, r)
+	p.env = env
 	var sigs []*core.Sig
 	for _, s := range r.Sigs {
 		sigs = append(sigs, s)
 	}
 	var out []Unit
+	p.keeping(sigs, note)
 	if err := p.Claims(); err != nil {
 		return nil, err
 	}

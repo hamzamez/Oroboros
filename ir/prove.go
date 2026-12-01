@@ -46,6 +46,7 @@ type prover struct {
 	tabs         map[V][]*cand
 	skolems      []string
 	divs         []division
+	cells        map[V]int // how many calls are given a host's cell
 	tables       map[V]V
 	firstOf      map[string]V
 	syms         map[string]sym // a pure function at arguments
@@ -423,6 +424,11 @@ func (x *prover) lin(v V) presburger.Lin {
 			}
 		}
 	}
+	if n := x.cellRead(s); n != "" {
+		l := x.variable(n, x.home[v], func(l presburger.Lin) []*presburger.Formula { return boundsOf(x.fact(v).v, l) })
+		x.vars[n].v = v
+		return l
+	}
 	if n := x.congruent(v); n != "" {
 		l := x.variable(n, nil, nil)
 		p := x.vars[n]
@@ -484,6 +490,8 @@ func (x *prover) valueName(v V) string {
 		switch {
 		case s.Op == OConst:
 			return s.Lit.String()
+		case s.Op == OCellGet && x.cellRead(s) != "":
+			return x.cellRead(s)
 		case s.Op.IsCmp() || s.Op == OIndex || s.Op == ONot:
 			return fmt.Sprintf("(%s %s)", s.Op, x.names(s.Args))
 		case s.Op == OCall && len(s.Res) == 1 && x.tg.Prims[s.Name].Pure:
@@ -835,7 +843,7 @@ func (x *prover) say(r *Region) {
 				continue
 			}
 			switch s.Op {
-			case OMul, ODiv, ORem, OMod, OAnd, OShl, OShr, OIndex, OCall, OIf, OLoop:
+			case OMul, ODiv, ORem, OMod, OAnd, OShl, OShr, OIndex, OCall, OIf, OLoop, OCellGet:
 				for _, f := range boundsOf(x.fact(v).v, x.lin(v)) {
 					add(i, false, f)
 				}
@@ -1916,3 +1924,37 @@ func times(a presburger.Lin, k int64) (l presburger.Lin, ok bool) {
 
 // ProveHook is given a function whose claims are proven, before they are taken out of it.
 var ProveHook func(*Func)
+
+// cellRead is a name every read of one leaf of a host's cell has, where one call alone is given it: what it holds after that call is
+// what it holds.
+func (x *prover) cellRead(s *Stmt) string {
+	if s == nil || s.Op != OCellGet || len(s.Args) != 1 {
+		return ""
+	}
+	r := x.rep(s.Args[0])
+	if x.cells == nil {
+		x.cells = map[V]int{}
+		x.f.Walk(func(q *Region) {
+			for i := range q.Stmts {
+				t := &q.Stmts[i]
+				if t.Op != OCall && t.Op != OCellSet {
+					continue
+				}
+				n := 1
+				if t.Op == OCellSet {
+					n = 2
+				}
+				for _, a := range t.Args {
+					x.cells[x.rep(a)] += n
+				}
+			}
+		})
+	}
+	if x.cells[r] > 1 {
+		return ""
+	}
+	if s.Lit != nil {
+		return fmt.Sprintf("c%d.%s", r, s.Lit)
+	}
+	return fmt.Sprintf("c%d", r)
+}

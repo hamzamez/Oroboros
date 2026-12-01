@@ -19,6 +19,7 @@ import (
 
 	"oroboros/core"
 	"oroboros/emit"
+	"oroboros/eval"
 	"oroboros/ir"
 	"oroboros/ir/golang"
 	"oroboros/ir/java"
@@ -42,6 +43,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "usage: build [-target=NAME] [-o ARTIFACT] SRC.oro\n\n")
 		flag.PrintDefaults()
 	}
+	flag.BoolVar(&useEval, "eval", false, "stage the program by the evaluator (docs/spec/eval.md), while it is built beside the old compiler")
 	flag.Parse()
 	if flag.NArg() != 1 {
 		flag.Usage()
@@ -107,113 +109,21 @@ func run(targetDir, src, target, out, path string, keep, checked bool, bigRepr s
 	if b, _ := tg.ResolveBackend(); b == "llvm" {
 		forms = append([]core.Form{{Kind: "use", Name: "llvm/os", Alias: "#llvm-os"}}, forms...)
 	}
-	prog, _, err := core.LoadWithDefs(forms, core.SearchPath(libDirs(src, path)), tg)
-	if err != nil {
-		return fmt.Errorf("%s: %w", src, err)
-	}
-	env, err := tg.Env(prog)
-	if err != nil {
-		return fmt.Errorf("%s: %w", src, err)
-	}
-	// Name resolution, over EVERY definition rather than only what reduction
-	// reaches — a typo in unused code was previously invisible.
-	if err := env.CheckProgram(nil); err != nil {
-		return fmt.Errorf("%s: %w", src, err)
-	}
-	for _, n := range env.Shadowed() {
-		fmt.Fprintf(os.Stderr, "note: %s is defined here and provided natively by target %q; "+
-			"the target's is used\n", n, target)
-	}
-	// `▷` SAID OUT LOUD, one rung further in: a definition the target also
-	// defines is the target's (target-system.md §6.2's `P_T ▷ D_T ▷ D`).
-	for _, n := range prog.TargetDefined {
-		fmt.Fprintf(os.Stderr, "note: %s is defined here and also by target %q; "+
-			"the target's definition is used\n", n, target)
-	}
-
-	// A signature is checked against the TARGET's native implementation as
-	// well as against the definition — the one job no host compiler can do,
-	// since the two live on different targets (docs/spec/types.md).
-	if err := emit.CheckSignatures(tg, prog, env, ir.CheckClaim(tg, allSigs(prog))); err != nil {
-		return err
-	}
-	// A CLAIMED CONSTANT IS DECIDED WHERE IT IS WRITTEN (ADR 0072, finding 45).
-	if err := ir.DecideConstantClaims(tg, prog, env, allSigs(prog)); err != nil {
-		return err
-	}
-
-	// The entry point is an export named `main` taking no arguments — build.md
-	// §2. Distinguished by name and arity, never by module.
 	entry := ""
-	for _, q := range prog.Exports {
-		if q == "main" || strings.HasSuffix(q, ".main") {
-			entry = q
-			break
-		}
-	}
-	if entry == "" {
-		return fmt.Errorf("%s has no entry point: a program needs `export fn main() { … }`", src)
-	}
-	// A DEFINITION'S CONTRACT IS CHECKED AT ITS CALLS (ADR 0028): decided
-	// here, immediately after reduction, and erased before anything else runs.
-	reqs := emit.InstallRequires(env, prog)
-	// A RUN IS exit(0) ∘ main on a target printed as LLVM IR (ADR 0093): ending
-	// the process is the operating system's, Σ_OS's `exit`, which the OS layer
-	// defines. So the entry is the composition λ(). (λ_. exit(0)) (main()), its
-	// argument evaluated first (β's effect rule), and it never returns.
-	root := prog.Defs[entry]
-	if b, _ := tg.ResolveBackend(); b == "llvm" {
-		run := core.App(core.Fn([]string{"_"}, core.App(core.Name("llvm/os.exit"), core.Int(0))), core.App(root))
-		root = core.Fn(nil, run)
-	}
-	// THE DEFINITIONS KEPT AS FUNCTIONS (ADR 0113): chosen by the compiler,
-	// each built once under its contract; one that cannot be kept, or whose
-	// call is outside its contract, is dropped and the program built again
-	// with it inlined (P4), so no verdict depends on the choice.
-	drop := map[string]bool{}
-	var nf *core.Term
 	var fA *ir.Func
 	var leg *ir.Legality
-	for {
-		K, err := ir.Keep(tg, prog, env, reqs, []string{entry}, allSigs(prog), drop)
-		var kd *ir.KeepDrop
-		if errors.As(err, &kd) {
-			drop[kd.Name] = true
-			fmt.Fprintf(os.Stderr, "note: %v\n", firstLine(kd.Error()))
-			continue
-		}
+	if useEval {
+		// THE EVALUATOR (docs/spec/eval.md, ADR 0203), beside the old compiler while it is built
+		r, err := core.LoadResolved(forms, core.SearchPath(libDirs(src, path)), tg)
 		if err != nil {
+			return fmt.Errorf("%s: %w", src, err)
+		}
+		if fA, leg, entry, err = eval.Run(tg, r, checked, func(n string) { fmt.Fprintln(os.Stderr, "note:", n) }); err != nil {
 			return err
 		}
-		nf, fA, leg, err = reduceAndLower(tg, prog, env, reqs, entry, root, target, checked)
-		if n, ok := ir.KeptCallee(err, K); ok {
-			drop[n] = true
-			continue
-		}
-		// P4'S NET (ADR 0102, 0113): a contract proves less than its sites
-		// (Theorem 3), so a refusal with K ≠ ∅ may be K's. K = ∅ is then the
-		// verdict, and no definition is kept.
-		if err != nil && len(K) > 0 {
-			for n := range K {
-				drop[n] = true
-			}
-			fmt.Fprintf(os.Stderr, "note: every definition inlined: kept, %s\n", firstLine(err.Error()))
-			continue
-		}
-		if err != nil {
-			return err
-		}
-		if len(K) > 0 {
-			fmt.Fprintf(os.Stderr, "note: %d definition(s) kept as functions, %d inlined by their contracts\n", len(K), len(drop))
-			// each kept definition's proofs, once, as an entry's are reported
-			for _, kc := range ir.KeptCounts(tg) {
-				fmt.Fprintf(os.Stderr, "note: %s (kept): %d of %d integer operations bounded; "+
-					"%d of %d loop(s) proven terminating\n", kc.Name, kc.Proven, kc.Ops, kc.Halts, kc.Loops)
-			}
-		}
-		break
+	} else if fA, leg, entry, err = reduced(tg, forms, src, target, path, checked); err != nil {
+		return err
 	}
-	_ = nf
 	if leg.Ops > 0 || leg.Loops > 0 {
 		fmt.Fprintf(os.Stderr, "note: %d of %d integer operations bounded; "+
 			"%d of %d loop(s) proven terminating\n",
@@ -461,3 +371,116 @@ func firstLine(s string) string {
 // plant's effect where running cannot (a callback's convention, which user32
 // tolerates either way on i686).
 var lastCode string
+
+// useEval takes the program through the evaluator (docs/spec/eval.md).
+var useEval bool
+
+// reduced is the old compiler's way to the entry point's function: the residual, its definitions kept, the pipeline.
+func reduced(tg *emit.Target, forms []core.Form, src, target, path string, checked bool) (*ir.Func, *ir.Legality, string, error) {
+	prog, _, err := core.LoadWithDefs(forms, core.SearchPath(libDirs(src, path)), tg)
+	if err != nil {
+		return nil, nil, "", fmt.Errorf("%s: %w", src, err)
+	}
+	env, err := tg.Env(prog)
+	if err != nil {
+		return nil, nil, "", fmt.Errorf("%s: %w", src, err)
+	}
+	// Name resolution, over EVERY definition rather than only what reduction
+	// reaches — a typo in unused code was previously invisible.
+	if err := env.CheckProgram(nil); err != nil {
+		return nil, nil, "", fmt.Errorf("%s: %w", src, err)
+	}
+	for _, n := range env.Shadowed() {
+		fmt.Fprintf(os.Stderr, "note: %s is defined here and provided natively by target %q; "+
+			"the target's is used\n", n, target)
+	}
+	// `▷` SAID OUT LOUD, one rung further in: a definition the target also
+	// defines is the target's (target-system.md §6.2's `P_T ▷ D_T ▷ D`).
+	for _, n := range prog.TargetDefined {
+		fmt.Fprintf(os.Stderr, "note: %s is defined here and also by target %q; "+
+			"the target's definition is used\n", n, target)
+	}
+
+	// A signature is checked against the TARGET's native implementation as
+	// well as against the definition — the one job no host compiler can do,
+	// since the two live on different targets (docs/spec/types.md).
+	if err := emit.CheckSignatures(tg, prog, env, ir.CheckClaim(tg, allSigs(prog))); err != nil {
+		return nil, nil, "", err
+	}
+	// A CLAIMED CONSTANT IS DECIDED WHERE IT IS WRITTEN (ADR 0072, finding 45).
+	if err := ir.DecideConstantClaims(tg, prog, env, allSigs(prog)); err != nil {
+		return nil, nil, "", err
+	}
+
+	// The entry point is an export named `main` taking no arguments — build.md
+	// §2. Distinguished by name and arity, never by module.
+	entry := ""
+	for _, q := range prog.Exports {
+		if q == "main" || strings.HasSuffix(q, ".main") {
+			entry = q
+			break
+		}
+	}
+	if entry == "" {
+		return nil, nil, "", fmt.Errorf("%s has no entry point: a program needs `export fn main() { … }`", src)
+	}
+	// A DEFINITION'S CONTRACT IS CHECKED AT ITS CALLS (ADR 0028): decided
+	// here, immediately after reduction, and erased before anything else runs.
+	reqs := emit.InstallRequires(env, prog)
+	// A RUN IS exit(0) ∘ main on a target printed as LLVM IR (ADR 0093): ending
+	// the process is the operating system's, Σ_OS's `exit`, which the OS layer
+	// defines. So the entry is the composition λ(). (λ_. exit(0)) (main()), its
+	// argument evaluated first (β's effect rule), and it never returns.
+	root := prog.Defs[entry]
+	if b, _ := tg.ResolveBackend(); b == "llvm" {
+		run := core.App(core.Fn([]string{"_"}, core.App(core.Name("llvm/os.exit"), core.Int(0))), core.App(root))
+		root = core.Fn(nil, run)
+	}
+	// THE DEFINITIONS KEPT AS FUNCTIONS (ADR 0113): chosen by the compiler,
+	// each built once under its contract; one that cannot be kept, or whose
+	// call is outside its contract, is dropped and the program built again
+	// with it inlined (P4), so no verdict depends on the choice.
+	drop := map[string]bool{}
+	var fA *ir.Func
+	var leg *ir.Legality
+	for {
+		K, err := ir.Keep(tg, prog, env, reqs, []string{entry}, allSigs(prog), drop)
+		var kd *ir.KeepDrop
+		if errors.As(err, &kd) {
+			drop[kd.Name] = true
+			fmt.Fprintf(os.Stderr, "note: %v\n", firstLine(kd.Error()))
+			continue
+		}
+		if err != nil {
+			return nil, nil, "", err
+		}
+		_, fA, leg, err = reduceAndLower(tg, prog, env, reqs, entry, root, target, checked)
+		if n, ok := ir.KeptCallee(err, K); ok {
+			drop[n] = true
+			continue
+		}
+		// P4'S NET (ADR 0102, 0113): a contract proves less than its sites
+		// (Theorem 3), so a refusal with K ≠ ∅ may be K's. K = ∅ is then the
+		// verdict, and no definition is kept.
+		if err != nil && len(K) > 0 {
+			for n := range K {
+				drop[n] = true
+			}
+			fmt.Fprintf(os.Stderr, "note: every definition inlined: kept, %s\n", firstLine(err.Error()))
+			continue
+		}
+		if err != nil {
+			return nil, nil, "", err
+		}
+		if len(K) > 0 {
+			fmt.Fprintf(os.Stderr, "note: %d definition(s) kept as functions, %d inlined by their contracts\n", len(K), len(drop))
+			// each kept definition's proofs, once, as an entry's are reported
+			for _, kc := range ir.KeptCounts(tg) {
+				fmt.Fprintf(os.Stderr, "note: %s (kept): %d of %d integer operations bounded; "+
+					"%d of %d loop(s) proven terminating\n", kc.Name, kc.Proven, kc.Ops, kc.Halts, kc.Loops)
+			}
+		}
+		break
+	}
+	return fA, leg, entry, nil
+}

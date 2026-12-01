@@ -207,3 +207,55 @@ func (e *ev) unknown(ty string, params *[]ir.V) Val {
 	e.b.Declare(v, ty)
 	return e.known(v, ty)
 }
+
+// Run is the program's run as a function: its entry point `main`, and on a target printed as LLVM IR the process's end after it
+// (ADR 0093), decided.
+func Run(tg *emit.Target, r *core.Resolved, checked bool, note func(string)) (*ir.Func, *ir.Legality, string, error) {
+	entry := ""
+	for _, q := range r.Exports {
+		if q == "main" || strings.HasSuffix(q, ".main") {
+			entry = q
+			break
+		}
+	}
+	if entry == "" {
+		return nil, nil, "", fmt.Errorf("the program has no entry point: it needs `export fn main() { … }`")
+	}
+	env, err := tg.EnvResolved(r)
+	if err != nil {
+		return nil, nil, "", err
+	}
+	if err := env.CheckProgram(nil); err != nil {
+		return nil, nil, "", err
+	}
+	p := New(tg, r)
+	def := r.Defs[entry]
+	if def.Kind != core.KFn || len(def.Params) != 0 {
+		return nil, nil, "", fmt.Errorf("main takes no arguments")
+	}
+	if b, _ := tg.ResolveBackend(); b == "llvm" {
+		r.Defs["#run"] = core.Fn(nil, core.App(core.Fn([]string{"_"}, core.App(core.Name("llvm/os.exit"), core.Int(0))), core.App(core.Name(entry))))
+		r.Sigs["#run"] = r.Sigs[entry]
+		entry = "#run"
+	}
+	f, sig, err := p.Entry(entry, "oro-main")
+	if err != nil {
+		return nil, nil, "", err
+	}
+	var sigs []*core.Sig
+	for _, s := range r.Sigs {
+		sigs = append(sigs, s)
+	}
+	f, leg, err := ir.Complete(tg, f, sig, sigs, checked, func(n ir.Note) {
+		if note != nil && n.Text != "" {
+			note(n.Text)
+		}
+	})
+	if err != nil {
+		return nil, nil, "", err
+	}
+	if err := leg.RefusalUnder(entry, tg, checked); err != nil {
+		return nil, nil, "", err
+	}
+	return f, leg, strings.TrimPrefix(entry, "#"), leg.SizeRefusal(entry, tg)
+}

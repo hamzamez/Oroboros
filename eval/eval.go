@@ -403,6 +403,9 @@ func (e *ev) length(t Val) Val {
 		}
 		return n
 	case mapv:
+		if t.shape == nil {
+			return integer(0)
+		}
 		return e.lenAtom(t.v)
 	case tup, rec, clo, glob, set, place:
 		e.refuse("len of %s", kind(t))
@@ -677,11 +680,11 @@ func (e *ev) leave(v Val, first int) Val {
 func (e *ev) newBuffer(t Build, en *env) Val {
 	n := e.eval(t.N, en)
 	shape, ok := e.shape[t.id]
-	if !ok {
-		shape = dyn{-1}
-	}
 	if t.Map {
 		return mapv{shape, e.one(ir.Stmt{Op: ir.ONewMap, Args: []ir.V{e.atom(n)}}), true}
+	}
+	if !ok {
+		shape = dyn{-1}
 	}
 	return e.fresh(n, shape)
 }
@@ -1084,6 +1087,9 @@ func (e *ev) index(t, i Val) Val {
 	case dyn:
 		return e.one(ir.Stmt{Op: ir.OIndex, Args: []ir.V{e.atom(t), e.atom(i)}})
 	case mapv:
+		if t.shape == nil {
+			return e.global("none")
+		}
 		n := len(atoms(t.shape))
 		res := e.b.FreshN(1 + n)
 		e.emit(ir.Stmt{Op: ir.ORead, Args: []ir.V{e.atom(t.v), e.atom(i)}, Res: res})

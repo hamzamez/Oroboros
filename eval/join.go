@@ -115,7 +115,13 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 			return nil
 		})}
 	case mapv:
-		return mapv{f.shape, parts(1, func(v Val, i int) Val {
+		sh := f.shape
+		for _, v := range vs {
+			if w, ok := v.(mapv); ok && sh == nil {
+				sh = w.shape
+			}
+		}
+		return mapv{sh, parts(1, func(v Val, i int) Val {
 			w, ok := v.(mapv)
 			if !ok {
 				e.refuse("one arm of a choice gives a map and another %s", kind(v))

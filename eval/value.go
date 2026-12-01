@@ -37,7 +37,7 @@ type (
 		// strided is a table a host gave: one column, an element's atoms beside each other in it
 		strided bool
 	}
-	// mapv is a map, its value's shape beside it.
+	// mapv is a map, its value's shape beside it: nil where nothing is in it yet.
 	mapv struct {
 		shape Val
 		v     Val

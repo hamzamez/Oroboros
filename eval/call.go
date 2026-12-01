@@ -632,7 +632,7 @@ func (e *ev) insert(m, k, x Val) Val {
 		e.refuse("an insert into %s, which is no map buffer", kind(m))
 	}
 	xs := atoms(x)
-	if len(xs) != len(atoms(t.shape)) {
+	if t.shape != nil && len(xs) != len(atoms(t.shape)) {
 		panic(reshape{shape: shapeOf(x)})
 	}
 	args := append([]ir.V{e.atom(t.v), e.atom(k)}, e.atoms(xs)...)

@@ -276,10 +276,14 @@ func (e *ev) widen(assumed, now, got Val, changed *bool) Val {
 	case mapv:
 		n, _ := now.(mapv)
 		if g, ok := got.(mapv); ok {
-			if len(atoms(a.shape)) != len(atoms(g.shape)) {
+			sh := g.shape
+			if sh == nil {
+				sh = a.shape
+			}
+			if (a.shape == nil) != (sh == nil) {
 				*changed = true
 			}
-			return mapv{g.shape, e.widen(a.v, n.v, g.v, changed), a.live && g.live}
+			return mapv{sh, e.widen(a.v, n.v, g.v, changed), a.live && g.live}
 		}
 	case graph, rule:
 		// a static table that changes is one the program has

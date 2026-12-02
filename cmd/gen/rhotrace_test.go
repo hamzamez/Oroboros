@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"fmt"
+	"math/big"
 	"os"
 	"path/filepath"
 	"sort"
@@ -35,6 +36,7 @@ func TestRhoFactsAcrossThePasses(t *testing.T) {
 	stages := []string{"rung", "double", "words", "pairs", "end"}
 	var traced, funcs int
 	differ := map[string]int{} // "a→b" → values whose fact changed between stages a and b, neither in ℤ
+	rowChanged := map[string]int{} // of those, the values whose cheapest row (S, U, E, past them) the change moves
 	examples := map[string][]string{}
 	type at struct{ fact, ty string }
 	cur := map[string]map[string]map[ir.V]at{} // function → stage → origin → its fact and type
@@ -80,6 +82,9 @@ func TestRhoFactsAcrossThePasses(t *testing.T) {
 						}
 						k := prevName + "→" + st
 						differ[k]++
+						if rowOfFact(p.fact) != rowOfFact(a.fact) {
+							rowChanged[k]++
+						}
 						if len(examples[k]) < 8 {
 							examples[k] = append(examples[k], fmt.Sprintf("%s %s %s v%d: %s %s → %s %s", c.src, c.target, name, o, p.ty, p.fact, a.ty, a.fact))
 						}
@@ -96,9 +101,35 @@ func TestRhoFactsAcrossThePasses(t *testing.T) {
 	}
 	sort.Strings(ks)
 	for _, k := range ks {
-		t.Logf("%s: %d values' facts differ", k, differ[k])
+		t.Logf("%s: %d values' facts differ, %d of them in their cheapest row", k, differ[k], rowChanged[k])
 		for _, e := range examples[k] {
 			t.Logf("    %s", e)
 		}
 	}
+}
+
+// rowOfFact is the cheapest integer row whose domain holds a fact as Fact writes it: S, U, E, or past them ("⊥" is S's).
+func rowOfFact(fact string) string {
+	if fact == "⊥" || fact == "" {
+		return "S"
+	}
+	i := strings.Index(fact, "..")
+	lo, okl := new(big.Int).SetString(fact[:i], 10)
+	hi, okh := new(big.Int).SetString(fact[i+2:], 10)
+	if !okl || !okh {
+		return "past"
+	}
+	in := func(a, b *big.Int) bool { return lo.Cmp(a) >= 0 && hi.Cmp(b) <= 0 }
+	p := func(n uint) *big.Int { return new(big.Int).Lsh(big.NewInt(1), n) }
+	neg := func(x *big.Int) *big.Int { return new(big.Int).Neg(x) }
+	one := big.NewInt(1)
+	switch {
+	case in(neg(p(63)), new(big.Int).Sub(p(63), one)):
+		return "S"
+	case in(big.NewInt(0), new(big.Int).Sub(p(64), one)):
+		return "U"
+	case in(neg(p(127)), new(big.Int).Sub(p(128), one)):
+		return "E"
+	}
+	return "past"
 }

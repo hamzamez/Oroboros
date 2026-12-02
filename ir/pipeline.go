@@ -379,10 +379,12 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 	// where the decision proves it in one of i128's readings; decided again.
 	// The unsigned word then holds what lies in U, the double word's naturals
 	// among them, and leaves the double word's operations alone.
+	//
+	// ONE DECISION FOR BOTH (rhotrace-2026-12-02): a value moved into a row whose domain holds it keeps its integer, so its fact
+	// is unchanged, measured on 131,845 values; the double word renumbers nothing, so the words read the facts it was given,
+	// and the decision is taken once after both.
 	rhoTrace("double", f)
-	if SelectDouble(tg, f) > 0 {
-		leg = Decide(tg, f, checked)
-	}
+	doubled := SelectDouble(tg, f) > 0
 	rhoTrace("words", f)
 	// THE UNSIGNED WORD: each integer value's realization is ρ of its fact;
 	// the decision is taken again on the selected function.
@@ -390,6 +392,8 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 		return nil, fmt.Errorf("%s: %v", name, err)
 	} else if changed {
 		note(Note{Kind: NoteWord, N: WordOps(f)})
+		leg = Decide(tg, f, checked)
+	} else if doubled {
 		leg = Decide(tg, f, checked)
 	}
 	// THE UNSIGNED WORD AS A PAIR (ADR 0083, ir/pairs.go), on a target whose word

@@ -387,9 +387,7 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 			}
 		}
 	})
-	if len(cand) > 0 {
-		f.facts = nil
-	}
+	// the facts stay: nothing is renumbered, and each value marked keeps its integer (rhotrace-2026-12-02)
 	return len(cand)
 }
 

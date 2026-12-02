@@ -1,0 +1,58 @@
+// E, THE DOUBLE WORD, AS A THEORY (iota-research §3.1; ADR 0103, 0105, 0149).
+//
+// An element of E is ℤ/2^128 read by its value's fact, signed on [−2^127, 2^127) or unsigned on [0, 2^128) (ADR 0105), held as two
+// digits of the unsigned word U, (h, l), its integer h·B + l mod B², B = 2^64. Each operation is ℤ/B²'s, in the language's own
+// operations on the digits:
+//
+//   - a sum or a difference of digits taken mod B is U's ring operation (ADR 0082's fusion), and its carry or borrow is a
+//     comparison: l = (a + b) mod B carries exactly when l < a, and (a − b) mod B borrows exactly when a < b;
+//   - a product's low digit is U's product, and its high digit, ⌊a·b / B⌋, is `(a * b) >> 64`: a product of two digits in E and
+//     its read-back by a shift, E's one kernel, which every printer realizes (Go's bits.Mul64, the JVM's multiplyHigh corrected
+//     by the signs, LLVM's i128), and the only place the theory leans on E itself;
+//   - h_a·b_h·B² ≡ 0, so a product's high digit is ⌊a_l·b_l / B⌋ + a_l·b_h + a_h·b_l mod B;
+//   - an order is lexicographic on the digits; the signed reading's high digit is compared with its top bit flipped, which is
+//     the order of [−2^63, 2^63) carried onto [0, 2^64) by x ↦ x + 2^63 mod B.
+//
+// Each operation is a function of the program, decided once under its digits' set (ADR 0035, 0101), and checked against ℤ by the
+// IR's interpreter (ir/double_test.go).
+
+// B, which is no word: a constant of ℤ, read only by `mod` (fusion makes every `mod B` U's residue map)
+b = 18446744073709551616
+
+// 2^63, the top bit of a digit
+t = 9223372036854775808
+
+pub fn add(ah, al, bh, bl) {
+    l = (al + bl) mod b
+    c = if l < al { 1 } else { 0 }
+    ((ah + bh + c) mod b, l)
+}
+
+pub fn sub(ah, al, bh, bl) {
+    l = (al - bl) mod b
+    c = if al < bl { 1 } else { 0 }
+    ((ah - bh - c) mod b, l)
+}
+
+pub fn neg(h, l) {
+    sub(0, 0, h, l)
+}
+
+pub fn mul(ah, al, bh, bl) {
+    p = (al * bl) >> 64
+    ((p + al * bh + ah * bl) mod b, (al * bl) mod b)
+}
+
+// the unsigned reading's order
+pub fn ltu(ah, al, bh, bl) {
+    if ah == bh { al < bl } else { ah < bh }
+}
+
+// the signed reading's order: the high digits' top bits flipped
+pub fn lts(ah, al, bh, bl) {
+    if ah == bh { al < bl } else { (ah + t) mod b < (bh + t) mod b }
+}
+
+pub fn eq(ah, al, bh, bl) {
+    ah == bh && al == bl
+}

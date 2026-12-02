@@ -1,0 +1,104 @@
+package emit
+
+import (
+	_ "embed"
+	"fmt"
+	"strings"
+
+	"oroboros/core"
+)
+
+// E, THE DOUBLE WORD, AS A THEORY (iota-research §3.1): its operations over two digits of the unsigned word, written in the
+// language (double.oro), each instance checked once as a theory, as K(ℕ*)'s are (ADR 0035).
+//
+//go:embed double.oro
+var doubleSrc string
+
+// doublePrefix is the module double.oro is read as.
+const doublePrefix = "dbl/e."
+
+// digitSet is a digit's set, the unsigned word's.
+const digitSet = "int 0 18446744073709551615"
+
+// doubleSigs are the theory's operations: each digit parameter's set and the results.
+var doubleSigs = map[string]struct{ params, results []string }{
+	"add": {[]string{digitSet, digitSet, digitSet, digitSet}, []string{digitSet, digitSet}},
+	"sub": {[]string{digitSet, digitSet, digitSet, digitSet}, []string{digitSet, digitSet}},
+	"mul": {[]string{digitSet, digitSet, digitSet, digitSet}, []string{digitSet, digitSet}},
+	"neg": {[]string{digitSet, digitSet}, []string{digitSet, digitSet}},
+	"ltu": {[]string{digitSet, digitSet, digitSet, digitSet}, []string{"bool"}},
+	"lts": {[]string{digitSet, digitSet, digitSet, digitSet}, []string{"bool"}},
+	"eq":  {[]string{digitSet, digitSet, digitSet, digitSet}, []string{"bool"}},
+}
+
+// PlantDoubleNoCarry drops the theory's carry out of a sum's low digit: TestTheDoubleWordsTheoryIsTheIntegers must see a wrong sum.
+var PlantDoubleNoCarry bool
+
+type doubleKey struct{ fn string }
+
+// DoubleFunc is the theory's operation fn on tgt, checked once: its term and signature.
+func DoubleFunc(tgt *Target, fn string) (*LimbInstance, error) {
+	key := doubleKey{fn}
+	if v, ok := tgt.Cache().Load(key); ok {
+		if err, bad := v.(error); bad {
+			return nil, err
+		}
+		return v.(*LimbInstance), nil
+	}
+	inst, err := doubleFunc(tgt, fn)
+	if err != nil {
+		tgt.Cache().Store(key, err)
+		return nil, err
+	}
+	tgt.Cache().Store(key, inst)
+	return inst, nil
+}
+
+func doubleFunc(tgt *Target, fn string) (*LimbInstance, error) {
+	ty, ok := doubleSigs[fn]
+	if !ok {
+		return nil, fmt.Errorf("the double word's theory has no %s", fn)
+	}
+	fail := func(err error) error { return fmt.Errorf("the double word's %s does not check: %w", fn, err) }
+	src := doubleSrc
+	if PlantDoubleNoCarry {
+		src = strings.Replace(src, "c = if l < al { 1 } else { 0 }", "c = 0", 1)
+	}
+	forms, err := core.ReadModule(src, "emit/double.oro", "dbl/e")
+	if err != nil {
+		return nil, fmt.Errorf("the double word's theory does not parse: %w", err)
+	}
+	prog, _, err := core.Load(forms)
+	if err != nil {
+		return nil, fmt.Errorf("the double word's theory does not load: %w", err)
+	}
+	env, err := tgt.Env(prog)
+	if err != nil {
+		return nil, fmt.Errorf("the double word's theory does not cover on %s: %w", tgt.Name, err)
+	}
+	def, ok := prog.Defs[doublePrefix+fn]
+	if !ok || def.Kind != core.KFn || len(def.Params) != len(ty.params) {
+		return nil, fmt.Errorf("the double word's %s is not a function of %d parameter(s)", fn, len(ty.params))
+	}
+	nf, err := core.Normalize(def, env, core.DefaultFuel)
+	if err != nil {
+		return nil, fail(err)
+	}
+	sig := &core.Sig{}
+	if len(ty.results) == 1 {
+		sig.Result = ty.results[0]
+	} else {
+		sig.Results = ty.results
+	}
+	for i, p := range nf.Params {
+		sig.Params = append(sig.Params, core.SigParam{Name: p, Type: ty.params[i]})
+	}
+	name := "dbl-" + fn
+	if err := Check(tgt, name, nf); err != nil {
+		return nil, fail(err)
+	}
+	if err := CheckAgainstSig(tgt, name, sig, nf); err != nil {
+		return nil, fail(err)
+	}
+	return &LimbInstance{Name: fn, Term: nf, Sig: sig}, nil
+}

@@ -681,97 +681,48 @@ func (g *bigs) solve() {
 	for _, j := range g.joins {
 		promotable[g.r(j.v)] = true
 	}
-	changed := true
-	setB := func(v V) {
-		v = g.r(v)
-		if !g.b[v] {
-			g.b[v], changed = true, true
+	demanded := func(v V) func() bool {
+		return func() bool { v := g.r(v); return g.dem[v] && promotable[v] && !g.fits(v) }
+	}
+	// THE RUNG'S RULES (rho-research §8), each statement's in the order it states them; the solver is the one system's
+	sys := &rhoSystem{root: g.r, b: g.b, d: g.dem}
+	for _, s := range g.ariths {
+		if !langOp(s) {
+			continue
+		}
+		v := s.Res[0]
+		if s.Op == ORem && len(s.Args) == 2 {
+			sys.flow(v, s.Args[1:2], nil) // a remainder is exact where its divisor is
+		} else {
+			sys.flow(v, s.Args, nil)
+		}
+		sys.take(v, demanded(v))
+		sys.need(v, s.Args)
+	}
+	// THE BIT OPERATIONS (ADR 0082): exact when an operand is, and held exactly unless the fact of the result lies in S, where r
+	// brings it back (rewrite's bit). A shift's count is a word, never demanded.
+	for _, s := range g.bitops {
+		v := s.Res[0]
+		sys.flow(v, bitOperands(s), func() bool { return !g.fits(v) })
+		sys.take(v, demanded(v))
+		sys.need(v, bitOperands(s))
+	}
+	for _, s := range g.cmps {
+		if langOp(s) {
+			sys.pair(s.Args[0], s.Args[1])
 		}
 	}
-	setD := func(v V) {
-		v = g.r(v)
-		if !g.dem[v] {
-			g.dem[v], changed = true, true
-		}
+	for _, j := range g.joins {
+		j := j
+		sys.flow(j.v, j.in, nil)
+		// A JOIN IS EXACT BY DEMAND only where some input can be: a language operation, another join, or a value already exact.
+		// One of host results alone (JavaScript's `js.+` on `Any`, sieve-js's count) holds what the host computed, in its word,
+		// and taking it exact refused the host's own operator
+		d := demanded(j.v)
+		sys.take(j.v, func() bool { return d() && (g.anyExactable(j.in, promotable) || PlantJoinOfHostsExact) })
+		sys.need(j.v, j.in)
 	}
-	demanded := func(v V) bool {
-		v = g.r(v)
-		return g.dem[v] && promotable[v] && !g.fits(v)
-	}
-	for changed {
-		changed = false
-		for _, s := range g.ariths {
-			if !langOp(s) {
-				continue
-			}
-			v := s.Res[0]
-			switch {
-			case s.Op == ORem && len(s.Args) == 2:
-				if g.isB(s.Args[1]) {
-					setB(v)
-				}
-			default:
-				for _, a := range s.Args {
-					if g.isB(a) {
-						setB(v)
-					}
-				}
-			}
-			if demanded(v) {
-				setB(v)
-			}
-			if g.isB(v) {
-				for _, a := range s.Args {
-					setD(a)
-				}
-			}
-		}
-		// THE BIT OPERATIONS (ADR 0082): exact when an operand is, and held
-		// exactly unless the fact of the result lies in S, where r brings it
-		// back (rewrite's bit). A shift's count is a word, never demanded.
-		for _, s := range g.bitops {
-			v := s.Res[0]
-			for _, a := range bitOperands(s) {
-				if g.isB(a) && !g.fits(v) {
-					setB(v)
-				}
-			}
-			if demanded(v) {
-				setB(v)
-			}
-			if g.isB(v) {
-				for _, a := range bitOperands(s) {
-					setD(a)
-				}
-			}
-		}
-		for _, s := range g.cmps {
-			if langOp(s) && (g.isB(s.Args[0]) || g.isB(s.Args[1])) {
-				setD(s.Args[0])
-				setD(s.Args[1])
-			}
-		}
-		for _, j := range g.joins {
-			for _, u := range j.in {
-				if g.isB(u) {
-					setB(j.v)
-				}
-			}
-			// A JOIN IS EXACT BY DEMAND only where some input can be: a
-			// language operation, another join, or a value already exact. One
-			// of host results alone (JavaScript's `js.+` on `Any`, sieve-js's
-			// count) holds what the host computed, in its word, and taking it
-			// exact refused the host's own operator
-			if demanded(j.v) && (g.anyExactable(j.in, promotable) || PlantJoinOfHostsExact) {
-				setB(j.v)
-			}
-			if g.isB(j.v) {
-				for _, u := range j.in {
-					setD(u)
-				}
-			}
-		}
-	}
+	sys.solve()
 }
 
 // anyExactable reports some input that can be held exactly: one already in B,

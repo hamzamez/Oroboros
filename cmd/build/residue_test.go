@@ -34,12 +34,56 @@ func TestTheSignedReadingOfAnUnsignedWordCompiles(t *testing.T) {
 			t.Errorf("%s: want %s, got %q, %v", tg, want, got, err)
 		}
 	}
+	// AND PRINTED: io.print_int's parameter is ℤ, which demands σ's value, proven in S and widened where it is read. The
+	// constant 2^63 is a point of U, ρ of which is U where the target realizes it: supplied to ℤ, it took the difference
+	// into ℤ, and the value of U beside it could not widen
+	printed := strings.Replace(src,
+		"            w = array { -1, -9223372036854775808, 1 }\n"+
+			"            io.print_line(if sigma(18446744073709551615 - i * 9223372036854775807) == w[i] { \"right\" } else { \"wrong\" })\n",
+		"            ignore(io.print_int(sigma(18446744073709551615 - i * 9223372036854775807)))\n", 1)
+	const wantPrinted = "-1 -9223372036854775808 1"
+	for _, tg := range []string{"go", "java", "windows"} {
+		got, err := runOn(t, printed, tg)
+		if err != nil || strings.Join(strings.Fields(got), " ") != wantPrinted {
+			t.Errorf("%s, printed: want %s, got %q, %v", tg, wantPrinted, got, err)
+		}
+	}
+	// and a difference of a value of U past S and the constant 2^63, a word added, into ℤ: the constant is the unsigned
+	// word's literal beside a value that cannot widen
+	const into = "use io\n\n" +
+		"fn s(u ∈ 0..2^64-1, v ∈ 0..2^62) (Int) { u - 2^63 + v }\n\n" +
+		"export fn main() {\n" +
+		"    loop i = 0 {\n" +
+		"        i < 3 -> {\n" +
+		"            ignore(io.print_int(s(18446744073709551615 - i * 9223372036854775807, i)))\n" +
+		"            again(i + 1)\n" +
+		"        }\n" +
+		"        else -> ()\n" +
+		"    }\n" +
+		"}\n"
+	const wantInto = "9223372036854775807 1 -9223372036854775805"
+	for _, tg := range []string{"go", "java", "windows"} {
+		got, err := runOn(t, into, tg)
+		if err != nil || strings.Join(strings.Fields(got), " ") != wantInto {
+			t.Errorf("%s, into ℤ: want %s, got %q, %v", tg, wantInto, got, err)
+		}
+	}
 	if !planted.Due(t) {
 		return
 	}
-	ir.PlantResidueRedecided = true
-	defer func() { ir.PlantResidueRedecided = false }()
-	if _, err := runOnMayFail(t, src, "go"); err == nil {
-		t.Error("with PlantResidueRedecided, σ should be refused again, so the witness can fail")
+	for name, c := range map[string]struct {
+		plant *bool
+		src   string
+	}{
+		// the residue's own rule, its mode, is cmd/gen's TestAnOperationOverResiduesIsTheRings
+		"PlantUConstantSupply":         {&ir.PlantUConstantSupply, printed},
+		"PlantRepresentationRedecided": {&ir.PlantRepresentationRedecided, into},
+	} {
+		*c.plant = true
+		_, err := runOnMayFail(t, c.src, "go")
+		*c.plant = false
+		if err == nil {
+			t.Errorf("with %s, the program should be refused again, so the witness can fail", name)
+		}
 	}
 }

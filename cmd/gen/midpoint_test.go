@@ -92,13 +92,21 @@ func TestBlochsMidpointIsProven(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "does not establish") {
 		t.Errorf("with the claim left to the intervals, 0..2^62 should not be established: %v", err)
 	}
-	for name, plant := range map[string]*bool{
-		"PlantRelateOff":         &ir.PlantRelateOff,
-		"PlantRelateWordsOpaque": &ir.PlantRelateWordsOpaque,
+	// The relation not read refuses it at the first decision. The words' operations read as atoms refuse it only where the
+	// program's operations are decided again after ρ chooses, which legality held before ρ no longer does (holdProven,
+	// residue-2026-12-02): that reading now serves an operation ρ's decision decides of its own (a term's, one in U), and
+	// is witnessed here with the program's re-decided too
+	for name, plants := range map[string][]*bool{
+		"PlantRelateOff":         {&ir.PlantRelateOff},
+		"PlantRelateWordsOpaque": {&ir.PlantRelateWordsOpaque, &ir.PlantRepresentationRedecided},
 	} {
-		*plant = true
+		for _, p := range plants {
+			*p = true
+		}
 		_, err := gen("go")
-		*plant = false
+		for _, p := range plants {
+			*p = false
+		}
 		if err == nil {
 			t.Errorf("with %s, Bloch's midpoint should be refused on Go, so the witness can fail", name)
 		}

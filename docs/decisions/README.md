@@ -244,3 +244,4 @@ What the decisions below left unbuilt or partly built, and what blocks each: [no
 | [0207](0207-the-gate-while-the-compiler-is-rewritten.md) | The gate while the compiler is rewritten: answers, proofs and time, not bytes |
 | [0208](0208-an-ascription-chooses-no-representation.md) | An ascription chooses no representation: a value the double word holds is E's; completes 0150, amends 0034's (D) |
 | [0209](0209-a-table-of-constants-is-static-data.md) | A table of constants is static data: the program's one copy, made never, released never, its facts its literal's |
+| [0210](0210-legality-is-decided-before-a-representation-is-chosen.md) | Legality is decided before a representation is chosen: a proven operation Held through ρ, an operation over residues the ring's, what a pass writes decided after it |

@@ -15,6 +15,7 @@ func TestALoopCarriesAnOption(t *testing.T) {
 	cases := []struct {
 		what, src string
 		plant     *bool
+		also      *bool // a second fault the first needs to be seen (ADR 0210: a rule read only by the decision after ρ)
 	}{
 		{"an option cell in a loop", `export fn f(n ∈ 0..9) (Int) {
     var o := if n > 7 { 'some(6) } else { 'none }
@@ -27,7 +28,7 @@ func TestALoopCarriesAnOption(t *testing.T) {
     }
     case o { 'some(v) -> v; 'none -> 0 }
 }
-`, &core.PlantLoopTupleWhole},
+`, &core.PlantLoopTupleWhole, nil},
 		{"an option handed on by a conditional that writes another cell", `export fn f(n ∈ 0..9) (Int) {
     var b := 1
     var r := record { x : 3, y : 4 }
@@ -36,7 +37,7 @@ func TestALoopCarriesAnOption(t *testing.T) {
     if n == 2 { if n > b { r.y := 0; if r.x <= b { o := 'none } } }
     b + r.x + r.y + (case o { 'some(v) -> v; 'none -> 0 })
 }
-`, &core.PlantLetTupleKept},
+`, &core.PlantLetTupleKept, nil},
 		{"an option handed whole to a loop", `export fn f(n ∈ 0..9) (Int) {
     var o := 'none
     if n > 8 { o := 'some(1) } else { () }
@@ -46,7 +47,7 @@ func TestALoopCarriesAnOption(t *testing.T) {
     }
     w + (case o { 'some(v) -> v; 'none -> 0 })
 }
-`, &core.PlantLetTupleKept},
+`, &core.PlantLetTupleKept, nil},
 		{"an option read by nothing after an arm that prints", `use io
 export fn f(n ∈ 0..9) (Int) {
     var o := 'none
@@ -57,7 +58,7 @@ export fn f(n ∈ 0..9) (Int) {
     o := 'none
     case o { 'some(v) -> v; 'none -> 0 }
 }
-`, &core.PlantLetTupleKept},
+`, &core.PlantLetTupleKept, nil},
 		{"a join whose arms each run a loop before they hand the buffer on", `export fn f(n ∈ 0..9) (Int) {
     var b := 1
     var t := array { (k * 7) mod 97 : k ∈ 0..9 }
@@ -82,12 +83,12 @@ export fn f(n ∈ 0..9) (Int) {
     }
     t[n] + r.x + (case o { 'some(v) -> v; 'none -> 0 })
 }
-`, &emit.PlantPatternNoBuffer},
+`, &emit.PlantPatternNoBuffer, nil},
 		{"a loop's initial value read from the buffer it is handed", `export fn f(n ∈ 0..9) (Int) {
     var t := array { k : k ∈ 0..9 }
     loop i = 0, p = t[n] { i >= 10 -> p; else -> { t[i] := 1; again(i + 1, t[n]) } }
 }
-`, &emit.PlantInitsInOrder},
+`, &emit.PlantInitsInOrder, nil},
 		{"a record and an option, the option written by a loop inside", `export fn f(n ∈ 0..9) (Int) {
     var b := 1
     var r := record { x : 3, y : 4 }
@@ -102,19 +103,25 @@ export fn f(n ∈ 0..9) (Int) {
     }
     b * 100 + r.x * 3 + r.y * 5 + (case o { 'some(v) -> v; 'none -> 0 })
 }
-`, &core.PlantAgainCaptured},
+`, &core.PlantAgainCaptured, nil},
 		{"a remainder in one arm, the variable itself in the other", `export fn f(n ∈ 0..9) (Int) {
     loop i = 0, a = 0 { i >= 10 -> a + 9; else -> again(i + 1, if n > 0 { ((if n < a { 3 } else { 11 }) + i) mod 97 } else { a }) }
 }
-`, &ir.PlantAscriptionNoThreshold},
+`, &ir.PlantAscriptionNoThreshold, &ir.PlantRepresentationRedecided},
 	}
 	for _, c := range cases {
 		if _, err := onGo(t, c.src); err != nil {
 			t.Errorf("%s: %v", c.what, err)
 		}
 		*c.plant = true
+		if c.also != nil {
+			*c.also = true
+		}
 		_, err := onGo(t, c.src)
 		*c.plant = false
+		if c.also != nil {
+			*c.also = false
+		}
 		if err == nil {
 			t.Errorf("%s: accepted under its fault, so the case cannot fail", c.what)
 		}

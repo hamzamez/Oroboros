@@ -376,6 +376,33 @@ var PlantNoWordsOnImage bool
 // afterRung is the pipeline after the rung above the word, shared by an entry
 // and a program function (ADR 0101): the unsigned word, its pair, storage,
 // release, reuse and the target's interpretation, each decided again.
+// holdProven marks Held each counted operation of f whose fact the decision proved in the signed word.
+func holdProven(tg *emit.Target, f *Func) {
+	if PlantRepresentationRedecided {
+		return
+	}
+	fs := f.facts
+	if len(fs) != len(f.Types) {
+		fs = analyse(tg, f)
+	}
+	wLo, wHi := ei(tg.Word.Lo), ei(tg.Word.Hi)
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			arith := (s.Op == OAdd || s.Op == OSub || s.Op == OMul || s.Op == OPow || s.Op == ONeg || s.Op == ODiv || s.Op.IsBit()) &&
+				s.Name == ""
+			if arith && len(s.Res) == 1 && s.Mode != MWrap && s.Mode != MWrapPair && s.Mode != MDouble && !s.FromTerm &&
+				int(s.Res[0]) < len(fs) && fs[s.Res[0]].v.within(wLo, wHi) {
+				s.Held = true
+			}
+		}
+	})
+}
+
+// PlantRepresentationRedecided decides the program's operations again after ρ chooses, as before: u − 2^63 + v into ℤ is
+// refused (TestTheSignedReadingOfAnUnsignedWordCompiles).
+var PlantRepresentationRedecided bool
+
 func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked bool, leg *Legality, note func(Note)) (*Legality, error) {
 	// THE DOUBLE WORD (ADR 0103, 0105, ir/double.go), FIRST: an intermediate
 	// outside both words that its term reads back into one, computed in i128
@@ -386,6 +413,10 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 	// ONE DECISION FOR BOTH (rhotrace-2026-12-02): a value moved into a row whose domain holds it keeps its integer, so its fact
 	// is unchanged, measured on 131,845 values; the double word renumbers nothing, so the words read the facts it was given,
 	// and the decision is taken once after both.
+	// LEGALITY IS DECIDED BEFORE ρ CHOOSES (ADR 0089's rule for ι, residue-2026-12-02): a representation changes no value, so an
+	// operation the decision proved in the word stays proven, whatever relation the passes below take from the decision taken
+	// again (u − 2^63 + v proven by relating u − 2^63 to v, then a `wrap` difference over residues, related to nothing)
+	holdProven(tg, f)
 	rhoTrace("double", f)
 	doubled := SelectDouble(tg, f) > 0
 	rhoTrace("words", f)

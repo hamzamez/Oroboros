@@ -342,6 +342,10 @@ func (g *bigs) integer(v V) bool {
 
 func (g *bigs) fits(v V) bool { return g.fact(v).v.within(g.sLo, g.sHi) }
 
+// PlantUConstantSupply supplies ℤ with a closed constant of U beside a residue again: σ printed by io.print_int is refused
+// (TestTheSignedReadingOfAnUnsignedWordCompiles).
+var PlantUConstantSupply bool
+
 // langOp reports whether an integer operation is the LANGUAGE's. A target's own
 // name (`go.+`) is the host's operator with the host's semantics and no
 // portability claim, and turning it into a bignum would change what the
@@ -618,18 +622,39 @@ func (g *bigs) collect(sig *core.Sig) {
 				unmark(a)
 			}
 		}
+		isResidue := func(u V) bool {
+			d := def[u]
+			return d != nil && (d.Op == OCall && d.Name == "u64-of" || d.Op.IsArith() && !langOp(d))
+		}
 		for _, j := range g.joins {
 			residue := false
 			for _, u := range j.in {
-				if d := def[u]; d != nil && (d.Op == OCall && d.Name == "u64-of" || d.Op.IsArith() && !langOp(d)) {
-					residue = true
-				}
+				residue = residue || isResidue(u)
 			}
 			if !residue {
 				continue
 			}
 			for _, u := range j.in {
 				if c, ok := consts[u]; ok && c.Sign() >= 0 && c.BitLen() <= 64 {
+					unmark(u)
+				}
+			}
+		}
+		// AND AN OPERAND BESIDE ONE, OR BESIDE A VALUE OF U PAST S: a closed constant in U that the language's + − · combines
+		// with a residue, or with a value proven in U and outside S, is the unsigned word's literal (residue-2026-12-02). Exact,
+		// 2^63 took σ's difference, ((u + 2^63) mod 2^64) − 2^63, proven in S, into ℤ, and the value of U beside it could not
+		// widen (U ↪ ℤ is not built), so an exact constant there can only make a refusal
+		uOnly := func(u V) bool {
+			x := g.fact(u).v
+			return (g.tg.Word.Unsigned || g.tg.Word.Pair) && x.within(ep{}, u64Max) && !g.fits(u)
+		}
+		for _, s := range g.ariths {
+			if !langOp(s) || len(s.Args) != 2 || PlantUConstantSupply {
+				continue
+			}
+			for j, u := range s.Args {
+				other := s.Args[1-j]
+				if c, ok := consts[u]; ok && c.Sign() >= 0 && c.BitLen() <= 64 && (isResidue(other) || uOnly(other)) {
 					unmark(u)
 				}
 			}

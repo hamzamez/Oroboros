@@ -68,7 +68,15 @@ func (e *ev) load(s slot) Val {
 				e.lens = map[ir.V]Val{}
 			}
 			e.lens[d.v] = n
+			if e.slotTab == nil {
+				e.slotTab = map[ir.V]string{}
+			}
 			v = e.tabulate(rule{n, t})
+			if c, ok := v.(tab); ok && len(c.cols) == 1 {
+				if cd, ok := c.cols[0].(dyn); ok {
+					e.slotTab[cd.v] = fmt.Sprintf("%s@%d", core.SlotLeafName(s.name, k, "get"), e.hostN)
+				}
+			}
 		default:
 			e.sorts[d.v] = e.kindOf(lf.Type)
 		}
@@ -91,6 +99,9 @@ func (e *ev) load(s slot) Val {
 
 // one_ is a slot's primitive applied, its value if it has one.
 func (e *ev) one_(name string, as []ir.V) dyn {
+	if len(as) > 0 {
+		e.hostN++ // a slot written
+	}
 	p, ok := e.tg.Prims[name]
 	if !ok {
 		e.refuse("%s is no leaf of a callback's state", name)
@@ -120,6 +131,11 @@ func (e *ev) save(s slot, v Val) {
 				e.require(p, args, core.ClaimDef, e.what(p, args)+" at "+what)
 			}
 			e.tableIn(e.table(x), lf.Type, core.ClaimDef, what)
+			if t, ok := x.(tab); ok && len(t.cols) == 1 {
+				if d, ok := t.cols[0].(dyn); ok && e.slotTab[e.name(d.v)] == fmt.Sprintf("%s@%d", core.SlotLeafName(s.name, k, "get"), e.hostN) {
+					return // what was read of it, with no call between that could write it: set ∘ get is the identity
+				}
+			}
 			h = x
 		default:
 			h = e.in(x, lf.Type, core.ClaimDef, what)

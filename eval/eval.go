@@ -39,6 +39,8 @@ type ev struct {
 	tagsOf  map[ir.V]string
 	rel     map[*Val]bool
 	watch   *seen
+	slotTab map[ir.V]string // a table read from a slot: the slot's leaf, and how many host calls were made before
+	hostN   int
 	entryOf string
 	defs    int          // how many definitions the point is in, the entry point not counted
 	run     map[int]bool // the places that are for the whole run

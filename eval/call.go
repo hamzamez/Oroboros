@@ -358,6 +358,7 @@ func (e *ev) reflect(p emit.Prim, res []ir.V) Val {
 
 // host emits a call of a primitive, and is what it answers: its results, after its lent buffers' versions where it is lent some.
 func (e *ev) host(name string, p emit.Prim, as []Val) []ir.V {
+	e.hostN++ // what a slot held may be written from here (slots.go)
 	as = e.inStructs(name, as)
 	c := &applied{name: name, p: p}
 	vs := e.hostArgs(c, as)

@@ -388,10 +388,15 @@ func (o *outliner) shape(f *Func, r *Region, at, end int, name string) *block {
 		}
 		for i := range src.Stmts {
 			s := &src.Stmts[i]
-			if isIntConst(s) && isInt(f.Types[of[s.Res[0]]]) && !in[of[s.Res[0]]] {
+			if len(s.Res) == 1 && blockConst(s, f.Types[of[s.Res[0]]]) && !in[of[s.Res[0]]] {
 				b.consts = append(b.consts, of[s.Res[0]])
-				b.literal = append(b.literal, s.Lit.String())
-				dst.Stmts[i].Lit = core.Name("k")
+				if s.Op == OGlobal { // a table of constants, named by its integers (ADR 0209)
+					b.literal = append(b.literal, s.Name)
+					dst.Stmts[i].Name, dst.Stmts[i].Lit = "k", nil
+				} else {
+					b.literal = append(b.literal, s.Lit.String())
+					dst.Stmts[i].Lit = core.Name("k")
+				}
 			}
 			for k, sub := range s.Sub {
 				walk(sub, dst.Stmts[i].Sub[k])
@@ -407,6 +412,18 @@ func (o *outliner) shape(f *Func, r *Region, at, end int, name string) *block {
 }
 
 func isIntConst(s *Stmt) bool { return s.Op == OConst && s.Lit != nil && s.Lit.Kind == core.KInt }
+
+// blockConst is a constant a class of blocks may disagree on and take as a parameter: an integer, or a table of constants, which is
+// a constant too (ADR 0209), its read costing nothing wherever it stands. Read inside a block, each table its own constant in the
+// text, blocks that differ only in the table they read were each a function (the JSON tree's parse four, 1.10 → 1.18× the old
+// compiler's on windows).
+func blockConst(s *Stmt, ty string) bool {
+	return isIntConst(s) && isInt(ty) || s.Op == OGlobal && s.Lit != nil && !PlantGlobalNotLifted
+}
+
+// PlantGlobalNotLifted keeps a table of constants inside each block: blocks that read different tables are then each a function
+// (TestATableReadIsLiftedLikeAConstant).
+var PlantGlobalNotLifted bool
 
 // group makes one function of each class of blocks of one key, with a parameter at each constant they disagree on, and puts each
 // block's call in its place.
@@ -455,7 +472,7 @@ func (o *outliner) group(bs []*block) {
 			var out []Stmt
 			for i := range r.Stmts {
 				s := r.Stmts[i]
-				if isIntConst(&s) && isInt(g.Types[s.Res[0]]) {
+				if len(s.Res) == 1 && blockConst(&s, g.Types[s.Res[0]]) {
 					c := ci
 					ci++
 					if varies[c] {

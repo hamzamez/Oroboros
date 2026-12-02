@@ -780,6 +780,12 @@ func (e *ev) leave(v Val, first int) Val {
 // tree on windows, 2.3x the old compiler's); made at the function's top whatever reads it (7e59053e), the window procedure built
 // every command's tables at every message, each read only in its command's arm (trp.exe 36,864 → 45,056 bytes).
 func (e *ev) constTable(g graph) tab {
+	// A TABLE THAT IS STATIC DATA IS A CONSTANT (ADR 0209), read where it is read as an integer literal is: its read costs
+	// nothing, and made elsewhere it was a value the blocks around its read took as an argument (the JSON tree 1.10 → 1.18×
+	// against the old compiler, read in front of its loop)
+	if e.static(g) && !PlantConstTableAtTop {
+		return e.materialize(g)
+	}
 	// the outermost region around the read that may run more than once, if any
 	var top *region
 	for _, r := range append(append([]*region(nil), e.outer...), e.cur) {
@@ -853,17 +859,7 @@ var PlantConstTableAtTop bool
 // the program's one copy, read where it is read, made never and released never, named by its integers; otherwise the table made of
 // its elements.
 func (e *ev) column(g graph, shape Val, c int) Val {
-	xs := make([]int64, 0, len(g.vs))
-	for _, x := range g.vs {
-		l, ok := like(shape, x)[c].(lit)
-		// an integer every target's word holds, JavaScript's ±(2⁵³ − 1) the narrowest: no printer meets an element of ℤ
-		if !ok || l.t.Kind != core.KInt || l.t.Int > 1<<53-1 || l.t.Int < -(1<<53-1) || PlantNoStaticTables {
-			xs = nil
-			break
-		}
-		xs = append(xs, l.t.Int)
-	}
-	if len(xs) > 0 {
+	if xs, ok := staticInts(g, shape, c); ok {
 		h := fnv.New64a()
 		for _, x := range xs {
 			fmt.Fprintf(h, "%d,", x)
@@ -877,6 +873,34 @@ func (e *ev) column(g graph, shape Val, c int) Val {
 		as[i] = e.atom(like(shape, x)[c])
 	}
 	return e.one(ir.Stmt{Op: ir.OArray, Args: as})
+}
+
+// staticInts are a table's c-th column as static data's integers, where every element is an integer every target's word holds
+// (JavaScript's ±(2⁵³ − 1) the narrowest), so no printer meets an element of ℤ.
+func staticInts(g graph, shape Val, c int) ([]int64, bool) {
+	if PlantNoStaticTables || len(g.vs) == 0 {
+		return nil, false
+	}
+	xs := make([]int64, 0, len(g.vs))
+	for _, x := range g.vs {
+		l, ok := like(shape, x)[c].(lit)
+		if !ok || l.t.Kind != core.KInt || l.t.Int > 1<<53-1 || l.t.Int < -(1<<53-1) {
+			return nil, false
+		}
+		xs = append(xs, l.t.Int)
+	}
+	return xs, true
+}
+
+// static says every column of a table of constants is static data.
+func (e *ev) static(g graph) bool {
+	shape := e.element(g)
+	for c := range atoms(shape) {
+		if _, ok := staticInts(g, shape, c); !ok {
+			return false
+		}
+	}
+	return true
 }
 
 // PlantNoStaticTables makes every table of constants where it is read, as before consttables-research.

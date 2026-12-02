@@ -21,7 +21,10 @@ release per table per message in TinyRetroPad's window procedure, which reads 44
 3. **Each printer writes it once at module level**, beside the host's constants of ℤ: Go a package-level slice, the JVM a static
    array, JavaScript a module constant (a typed array where the table's elements are one), LLVM a private constant in the table's
    layout (its length, then its elements at their width).
-4. **It is never a result a caller releases**: release is decided on the program inlined, before the evaluator's blocks become
+4. **It is read where it is read**, a loop's body included, as an integer literal is: its read costs nothing. And **it is lifted
+   like one**: blocks that differ only in which table they read are one function with the table its parameter, the outliner's
+   anti-unification taking a global read as a constant (`blockConst`).
+5. **It is never a result a caller releases**: release is decided on the program inlined, before the evaluator's blocks become
    functions, so a global is no birth anywhere and nothing frees it.
 
 ## Why not
@@ -35,7 +38,9 @@ release per table per message in TinyRetroPad's window procedure, which reads 44
 
 ## Consequences
 
-`trp.exe` by the evaluator 36,352 → 34,816 bytes (`evalsize.txt` lowered); the old compiler's emission unchanged (it makes no
+`trp.exe` by the evaluator 36,352 → 34,816 bytes (`evalsize.txt` lowered); the windows JSON tree 1.10× the old compiler's, as
+before (read inside each block and not lifted, `parse` was four functions and the tree 1.18×); the old compiler's emission unchanged (it makes no
 global); the eval gate's verdicts the same on four targets. `PlantGlobalFactsDeclared` (a global with only its declared type's
-facts refuses the book's `claims/max.oro`), `PlantNoStaticTables`; `TestATableOfConstantsIsStaticData` (`eval`),
+facts refuses the book's `claims/max.oro`), `PlantGlobalNotLifted`, `PlantNoStaticTables`; `TestATableOfConstantsIsStaticData` and
+`TestATableReadIsLiftedLikeAConstant` (`eval`),
 `TestTablesOfConstantsAreNeverReleased` (`cmd/build`).

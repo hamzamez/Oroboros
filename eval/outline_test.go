@@ -212,3 +212,31 @@ func TestATableOfConstantsIsStaticData(t *testing.T) {
 		t.Error("PlantGlobalFactsDeclared: max.oro is still proven, so this test cannot see the fault")
 	}
 }
+
+// A TABLE READ IS LIFTED LIKE A CONSTANT (ADR 0209): blocks that differ only in which table of constants they read are one
+// function with the table its parameter, as blocks that differ in an integer constant are. The JSON tree parses four documents,
+// module constants reaching `parse` through `report`; kept inside each block, `parse` was four functions and the tree 1.18× the old
+// compiler's on windows where it was 1.10. Lifted, `run`'s four are two (and `measure`'s, which takes its document, one).
+func TestATableReadIsLiftedLikeAConstant(t *testing.T) {
+	n := func() int {
+		us, err := compileWith("windows", "../examples/json/tree.oro", "", "a", false, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defs := map[string]bool{} // each function an entry calls, at any depth, named by `parse~`
+		for _, u := range us {
+			for _, g := range ir.Callees(lastTarget, u.Func) {
+				if strings.HasPrefix(g.Name, "parse~") {
+					defs[g.Name] = true
+				}
+			}
+		}
+		return len(defs)
+	}
+	lifted := n()
+	ir.PlantGlobalNotLifted = true
+	defer func() { ir.PlantGlobalNotLifted = false }()
+	if apart := n(); lifted >= apart {
+		t.Errorf("parse is %d functions lifted and %d with each table kept inside its block: the lift shares none", lifted, apart)
+	}
+}

@@ -1,5 +1,5 @@
 // A table of constants is made where it is read, in the arm that reads it, and once in front of a loop that reads it
-// (TestAConstantTableIsMadeWhereItIsRead).
+// (TestAConstantTableIsMadeWhereItIsRead); static data (ADR 0209) is read where it is read, in a loop too.
 
 export fn pick(c ∈ Bool, i ∈ 0..2) (Int) {
     if c {
@@ -10,10 +10,11 @@ export fn pick(c ∈ Bool, i ∈ 0..2) (Int) {
     }
 }
 
+// an element past 2^53 is no static data (ADR 0209), so this table is made, once in front of the loop
 export fn sum(n ∈ 0..100) (Int) {
-    t = array { 1, 2, 3 }
+    t = array { 1, 2, 1152921504606846976 }
     loop k = 0, s = 0 {
-        k < n -> again(k + 1, s + t[k % 3])
+        k < n -> again(k + 1, s + t[k % 3] % 7)
         else -> s
     }
 }

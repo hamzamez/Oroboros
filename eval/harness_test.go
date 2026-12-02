@@ -27,6 +27,9 @@ func compileNoting(target, src string, checked bool, note func(string)) error {
 	return err
 }
 
+// lastTarget is the target compileWith compiled for last, for a test that reads its registry (ir.Callees).
+var lastTarget *emit.Target
+
 func compileWith(target, src, out, prefix string, checked bool, note func(string)) (units []eval.Unit, err error) {
 	ir.ProveWhere = filepath.Base(src)
 	if os.Getenv("ORO_SAY") != "" {
@@ -45,6 +48,7 @@ func compileWith(target, src, out, prefix string, checked bool, note func(string
 	if err != nil {
 		return nil, err
 	}
+	lastTarget = tg
 	text, err := os.ReadFile(src)
 	if err != nil {
 		return nil, err

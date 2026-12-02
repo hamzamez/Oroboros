@@ -24,6 +24,16 @@ its elements at their width, read signed.
 - The test first counted every `array` and found one: the argument list Go's `fmt.Println` takes, a table of `go.Value`s, no table
   of constants. It counts tables of integers.
 
+**Where a global is read, and the outliner.** The windows gauntlet through the evaluator, measured after (its harness checking all
+22 cases against Go's answers first): the JSON tree **1.18×** the old compiler's, where it was 1.10 before getput. Bisected in a
+worktree to 6b01d4bd (tables made in front of the loop); static data changed nothing (with or without it 1.18), the `fill` flag
+nothing (the file byte-identical). With every block spliced back both placements ran alike, so it was the outlining: a table read
+inside a block is a constant of that block's text, and `parse`, whose four calls read four documents, was four functions (50 in
+the file against 40). A global read is a constant, so the outliner's anti-unification now takes it as one, lifting it to a
+parameter where a class of blocks disagrees on it (`blockConst`): `parse` two functions, the file 40, **the tree 1.10× again**, and
+`trp.exe` 34,816 still (made at the function's top instead, the tree was 1.10 and `trp.exe` 36,864). A static table is read where it
+is read, a loop included.
+
 ## What was measured
 
 | `trp.exe` by the evaluator | bytes |
@@ -36,8 +46,8 @@ The eval gate's verdicts the same on four targets; the old compiler's emission b
 ## Paid and bought
 
 - **Size**: `trp.exe` 36,352 → 34,816 bytes; `evalsize.txt`'s bound lowered.
-- **Run time**: per table per run, one allocation, n stores and one release fewer on windows, one allocation on the hosts; not
-  measured on the gauntlet yet.
+- **Run time**: per table per run, one allocation, n stores and one release fewer on windows, one allocation on the hosts; the
+  JSON tree 1.10× the old compiler's on windows, as before getput (1.18 between).
 - **Proofs**: unchanged (the facts are the literal's wherever the `array`'s were).
 - **Code**: the IR about 60 lines, the four printers about 70, the evaluator about 40; three tests and two programs.
 

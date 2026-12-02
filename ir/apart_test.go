@@ -46,11 +46,16 @@ func TestTheCompilersCallsAreListed(t *testing.T) {
 				check(f, m[1])
 			}
 		}
-		if f == "big.go" {
-			for _, table := range []map[Op]string{bigArith, bigCmp} {
-				for _, n := range table {
-					check(f, n)
+		if f == "words.go" { // the rows' signatures and conversions (intRows, rowConv), named by no literal at their use
+			for _, row := range intRows {
+				for _, table := range []map[Op]string{row.ops, row.bits} {
+					for _, n := range table {
+						check(f, n)
+					}
 				}
+			}
+			for _, n := range rowConv {
+				check(f, n)
 			}
 		}
 	}

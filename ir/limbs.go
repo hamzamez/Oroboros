@@ -416,12 +416,7 @@ func isBigName(name string) bool {
 	if name == "big-of" || name == "big%-small" || name == "decimal" {
 		return true
 	}
-	for _, x := range bigArith {
-		if x == name {
-			return true
-		}
-	}
-	for _, x := range bigCmp {
+	for _, x := range intRows[rowZ].ops {
 		if x == name {
 			return true
 		}

@@ -260,22 +260,30 @@ func (w *words) conv(v V, to int, declared bool, where string) V {
 	return out
 }
 
-// THE INTEGER ROWS of a target with the unsigned word (rho-research §6): each row's IR type, its realizations of the language's
-// operations where they are not the IR's own, and the conversions between rows, the residue maps.
+// THE INTEGER ROWS (rho-research §6, §9): each row's IR type, its signature, the names of its realizations of the language's
+// operations where they are not the IR's own (each target states each name's term over its host), and the conversions between
+// rows: the residue maps between the words, and between the signed word and ℤ the inclusion and its retraction on S.
 const (
 	rowS = 0 // the signed word
 	rowU = 1 // the unsigned word
+	rowZ = 2 // ℤ, the rung (big.go)
 )
 
 type intRow struct {
 	ty   string
 	ops  map[Op]string // + − · / % and the comparisons
-	bits map[Op]string // ADR 0082's, which descend to ℤ/2⁶⁴
+	bits map[Op]string // ADR 0082's: in the words those that descend to ℤ/2⁶⁴, in ℤ all of them
 }
 
-var intRows = []intRow{{ty: "int"}, {ty: "u64", ops: wordOp, bits: wordBit}}
+var intRows = []intRow{{ty: "int"}, {ty: "u64", ops: wordOp, bits: wordBit}, {ty: core.BigType, ops: zOp, bits: zBit}}
 
-var rowConv = map[[2]int]string{{rowS, rowU}: "u64-of", {rowU, rowS}: "int-of-u64"}
+var rowConv = map[[2]int]string{{rowS, rowU}: "u64-of", {rowU, rowS}: "int-of-u64", {rowS, rowZ}: "big-of", {rowZ, rowS}: "big-word"}
+
+// zOp is ℤ's ring, its quotient and remainder, and its order; − of one operand is 0 − a. zBit is ℤ's 2-adic and, or, xor and not,
+// the shifts a·2ᵏ and ⌊a/2ᵏ⌋ with k a word, and the Euclidean remainder.
+var zOp = map[Op]string{OAdd: "big+", OSub: "big-", OMul: "big*", ODiv: "big/", ORem: "big%", ONeg: "big-",
+	OEq: "big=", OLt: "big<", OLe: "big<=", OGt: "big>", OGe: "big>="}
+var zBit = map[Op]string{OAnd: "big&", OOr: "big|", OXor: "big⊕", ONot: "big~", OShl: "big<<", OShr: "big>>", OMod: "big-mod"}
 
 func rowOf(u bool) int {
 	if u {

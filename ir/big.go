@@ -849,7 +849,7 @@ func (g *bigs) bit(s *Stmt) {
 		args = append(args, g.word(a, "the count of "+s.Op.String()))
 	}
 	g.ops++
-	op := Stmt{Op: OCall, Name: bigBit[s.Op], Args: args, Src: s.Src}
+	op := Stmt{Op: OCall, Name: intRows[rowZ].bits[s.Op], Args: args, Src: s.Src}
 	if !g.isB(v) {
 		t := g.fresh(core.BigType)
 		g.fs[t] = g.fs[v]
@@ -970,7 +970,7 @@ func (g *bigs) widen(v V, where string) V {
 	if c := g.fs[v].v; !g.fits(v) && g.tg.Word.Pair && c.within(ep{}, u64Max) && !(c.finite() && c.lo == c.hi) &&
 		!PlantPairsKeepAll {
 		out := g.fresh(core.BigType)
-		g.stmts = append(g.stmts, Stmt{Op: OCall, Name: "big-of", Args: []V{v}, Res: []V{out}})
+		g.stmts = append(g.stmts, Stmt{Op: OCall, Name: rowConv[[2]int{rowS, rowZ}], Args: []V{v}, Res: []V{out}})
 		return out
 	}
 	if !g.fits(v) && g.err == nil {
@@ -979,7 +979,7 @@ func (g *bigs) widen(v V, where string) V {
 			"or prove it inside the word", where, termShow(g.fs[v].v), g.tg.Name, g.tg.Word.Lo, g.tg.Word.Hi)
 	}
 	out := g.fresh(core.BigType)
-	w := Stmt{Op: OCall, Name: "big-of", Args: []V{v}, Res: []V{out}}
+	w := Stmt{Op: OCall, Name: rowConv[[2]int{rowS, rowZ}], Args: []V{v}, Res: []V{out}}
 	// A WIDENING OF A VALUE'S ONLY USE sits immediately after the value, where
 	// the term's `(big-of e)` put it. It is pure, so any point between the
 	// definition and the use is the same program; this one keeps the emitted
@@ -1039,12 +1039,12 @@ func wordType(x iv) string {
 func (g *bigs) back(v, out V) {
 	ty := wordType(g.fs[v].v)
 	if ty == "" || PlantRungOpaque {
-		g.stmts = append(g.stmts, Stmt{Op: OCall, Name: "big-word", Args: []V{v}, Res: []V{out}})
+		g.stmts = append(g.stmts, Stmt{Op: OCall, Name: rowConv[[2]int{rowZ, rowS}], Args: []V{v}, Res: []V{out}})
 		return
 	}
 	w := g.fresh("int")
 	g.fs[w] = fact{v: g.fs[v].v}
-	g.stmts = append(g.stmts, Stmt{Op: OCall, Name: "big-word", Args: []V{v}, Res: []V{w}},
+	g.stmts = append(g.stmts, Stmt{Op: OCall, Name: rowConv[[2]int{rowZ, rowS}], Args: []V{v}, Res: []V{w}},
 		Stmt{Op: OThe, Name: backName, Type: ty, Args: []V{w}, Res: []V{out}})
 }
 
@@ -1103,11 +1103,6 @@ func resultUnclaimed(sig *core.Sig, j int) bool {
 	return j == 0 && (sig.Result == "" || sig.Result == "any")
 }
 
-// bigBit is each of ADR 0082's operations on the rung: ℤ's 2-adic and, or,
-// xor and not, the shifts a·2ᵏ and ⌊a/2ᵏ⌋ with k a word, and the Euclidean
-// remainder.
-var bigBit = map[Op]string{OAnd: "big&", OOr: "big|", OXor: "big⊕", ONot: "big~", OShl: "big<<", OShr: "big>>", OMod: "big-mod"}
-
 // bitOperands is a bit operation's operands that may be held exactly: a
 // shift's count is a word.
 func bitOperands(s *Stmt) []V {
@@ -1116,9 +1111,6 @@ func bitOperands(s *Stmt) []V {
 	}
 	return s.Args
 }
-
-var bigArith = map[Op]string{OAdd: "big+", OSub: "big-", OMul: "big*", ODiv: "big/", ORem: "big%", ONeg: "big-"}
-var bigCmp = map[Op]string{OEq: "big=", OLt: "big<", OLe: "big<=", OGt: "big>", OGe: "big>="}
 
 func (g *bigs) rewrite(sig *core.Sig) {
 	f := g.f
@@ -1256,7 +1248,7 @@ func (g *bigs) stmt(s *Stmt) {
 			}
 			g.ops++
 			g.f.Types[v] = core.BigType
-			op := Stmt{Op: OCall, Name: bigArith[s.Op], Args: args, Res: []V{v}, Src: s.Src}
+			op := Stmt{Op: OCall, Name: intRows[rowZ].ops[s.Op], Args: args, Res: []V{v}, Src: s.Src}
 			if g.fit == "" || g.proven(v) {
 				g.stmts = append(g.stmts, op)
 				return
@@ -1282,7 +1274,7 @@ func (g *bigs) stmt(s *Stmt) {
 			g.stmts = append(g.stmts, *s)
 			return
 		}
-		name, ok := bigCmp[s.Op]
+		name, ok := intRows[rowZ].ops[s.Op]
 		if !ok || !langOp(s) {
 			s.Args[0] = g.word(s.Args[0], "an operand of "+s.Op.String())
 			s.Args[1] = g.word(s.Args[1], "an operand of "+s.Op.String())
@@ -1527,14 +1519,8 @@ func BigOps(f *Func) int {
 			if s.Op != OCall {
 				continue
 			}
-			for _, name := range bigArith {
+			for _, name := range intRows[rowZ].ops {
 				if s.Name == name || s.Name == name+"!" {
-					n++
-					goto next
-				}
-			}
-			for _, name := range bigCmp {
-				if s.Name == name {
 					n++
 					goto next
 				}
@@ -1627,7 +1613,7 @@ func (g *bigs) spine(c *big.Int) V {
 		g.stmts = append(g.stmts, Stmt{Op: OConst, Lit: core.Int(k), Res: []V{w}})
 		out := g.fresh(core.BigType)
 		g.fs[out] = fact{v: exactIV(k)}
-		g.stmts = append(g.stmts, Stmt{Op: OCall, Name: "big-of", Args: []V{w}, Res: []V{out}})
+		g.stmts = append(g.stmts, Stmt{Op: OCall, Name: rowConv[[2]int{rowS, rowZ}], Args: []V{w}, Res: []V{out}})
 		return out
 	}
 	acc := konst(digits[len(digits)-1])

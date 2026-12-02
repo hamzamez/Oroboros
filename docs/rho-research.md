@@ -67,3 +67,25 @@ It replaces about 11,000 lines of passes (words 744, pairs 1,230, double 711, bi
 fuse 314, exact 462, realize 601, mod 127) by one solver and data; rewrite-research §6 estimated 6,000 lines and data from 12,000.
 The standing measure (windows against Go) must not get worse: each step's emission is unchanged, so it cannot, until a row is
 added that today's passes lack.
+
+## 6. What is a row and what is a carrier
+
+The pair (ADR 0083, 0151) is not a row: it holds U, as Go's `uint64` and LLVM's i64 read unsigned do. Which integers a value may
+be is ρ's (the domain, a property of the integers); how a target holds them is ι's (the carrier, a property of the host). So the
+integer rows are four, **S ⊂ E**, **U ⊂ E**, **E ⊂ ℤ**, and **ℤ**, with each target's carrier for each: S the word; U `uint64`,
+i64 read unsigned, or JavaScript's pair or BigInt by cost (ADR 0151's choice, a cost of ι); E two words, Go's `math/bits`, the
+JVM's carries, i128; ℤ the host's integer, limbs or K(ℕ\*). SelectPairs is ι of U on JavaScript; SelectRung's limbs and numerals
+are ι of ℤ on windows.
+
+ADR 0033's three rules are ρ's demand for any two rows whose domains meet, by what the operation is:
+
+- **a ring operation** (+ − · neg, and `mod 2ⁿ`'s fused forms) is a homomorphism ℤ → ℤ/2ⁿ for every n a carrier has, so it is
+  computed in its result's row, each operand taken there by the residue map, exact because the result is proven in it;
+- **an order operation** (/ % and the comparisons) is not, so it is computed in a row holding both operands, where the
+  conversions are the identity on the values that occur; a comparison the facts decide is its constant;
+- **a declared position** (a host's argument, an index, a length, a result) takes the value in the declared row, an obligation
+  discharged by the value's fact or refused naming it.
+
+The engine is these three rules over a list of rows and their conversions; words.go is it over {S, U}, double.go its E with the
+greatest fixed point of candidates (an E value never reaches a declared position), big.go its ℤ with the least fixed point of
+supply and demand. Step 4.1 is the engine over {S, U}, byte for byte words.go's output; 4.2 adds E; 4.3 ℤ.

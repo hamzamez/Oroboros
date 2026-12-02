@@ -1,0 +1,49 @@
+// A RE-ENTERED WINDOW PROCEDURE'S WRITE IS NOT LOST (TestAReentrantWriteIsNotLost). The handler of 32770 asks a definition
+// lent the state, which reads it and sends 32769 (whose activation adds 1 to a), and then writes b: the state comes back from
+// the definition as the slot holds it, so the quit code a·100 + b is 101; as read before the send, a would be 0 and the code 1.
+use win/print
+use windows/winuser
+use windows/windef
+use windows/minwindef
+
+set S = record { a ∈ 0..1000, b ∈ 0..1000 }
+
+// reads the state, sends 32769 (whose activation adds 1 to a), and answers
+fn ask(s ∈ S inout, h ∈ windef.HWND) (Bool) {
+    x = s.a
+    ignore(winuser.SendMessageA(h, 32769, 0, 0))
+    x < 1000
+}
+
+fn step(s ∈ S inout, h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (minwindef.LRESULT) where winuser.message(m, w, l) {
+    case {
+        m == 32769 -> { x = s.a; if x < 1000 { s.a := x + 1 }; 0 }
+        m == 32770 -> { if ask(s, h) { s.b := 1 }; 0 }
+        m == 32771 -> { winuser.PostQuitMessage(s.a * 100 + s.b); 0 }
+        else -> winuser.DefWindowProcA(h, m, w, l)
+    }
+}
+
+export fn main() {
+    var s := record { a : 0, b : 0 }
+    wc = record { style : 0, lpfnWndProc : fn(h, m, w, l) { step(s, h, m, w, l) }, cbClsExtra : 0, cbWndExtra : 0,
+        hInstance : 'none, hIcon : 'none, hCursor : 'none, hbrBackground : 'none, lpszClassName : "OroLost" }
+    a = winuser.RegisterClassA(wc)
+    case winuser.CreateWindowExA(0, "OroLost", "", 0, 0, 0, 0, 0, 'none, 'none, 'none, 'none) {
+        'some(h) -> {
+            ignore(winuser.PostMessageA('some(h), 32770, 0, 0))
+            ignore(winuser.PostMessageA('some(h), 32771, 0, 0))
+            loop n = 0, quit = 0 - 1 {
+                quit >= 0 -> { ignore(print.print_int(quit)) }
+                n > 1000 -> ()
+                else -> {
+                    (msg, r) = winuser.GetMessageA('none, 0, 0)
+                    ignore(winuser.TranslateMessage(msg))
+                    ignore(winuser.DispatchMessageA(msg))
+                    again(n + 1, if r > 0 { 0 - 1 } else { if msg.wParam < 100000 { msg.wParam } else { 100000 } })
+                }
+            }
+        }
+        'none -> ignore(print.print_str("no window"))
+    }
+}

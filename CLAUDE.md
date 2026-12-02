@@ -115,8 +115,8 @@ four targets, every proven claim run over ℤ (`eval/claimrun_test.go`, a host's
 `trp.exe` 73,216 → 36,864 bytes, the 16 KB bound not met. Until then the old compiler ships and its baseline holds; the new one is judged by answers, proofs, time and size (ADR 0207); no language feature
 before step 3. What follows below is the old compiler's state and the plan that waits for the rewrite.
 
-**The current assessment is [assessment-2026-12-01.md](docs/assessment-2026-12-01.md)**; read it before
-planning. **Its plan, §5, is the order in force** (the rule hamza's, 2026-11-28: a wrong answer first, then what a
+**The current assessment is [assessment-2026-12-02.md](docs/assessment-2026-12-02.md)**, the rewrite's, its §5 the rewrite's next
+steps (step 4, ρ and ι as data, first). **The plan of [assessment-2026-12-01.md](docs/assessment-2026-12-01.md), §5, waits for the rewrite** (the rule hamza's, 2026-11-28: a wrong answer first, then what a
 program needs, a linear extension of what is stated over what): 1. ~~the book's 308, 301, 302, then 304 (a tail under the guarded choice and
 `if`)~~ done, with finding 224 ([tails](gauntlet/results/tails-2026-12-01.md), ADR 0202); 2. Win32's agreed four (a search as a scope, the global heap the target's, FindTextEx's zero; a dialog as a value, its surface first); 3. the book's
 300, 303, 309, 307, 305, 306; 4. a cell's `x'` (branch `cell-prime`), finding 137; 5. the gauntlet's G4 and G3's tally on windows; 6. the run table, then

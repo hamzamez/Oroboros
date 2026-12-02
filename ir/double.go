@@ -3,6 +3,7 @@ package ir
 import (
 	"fmt"
 	"math/big"
+	"sort"
 	"strings"
 
 	"oroboros/core"
@@ -208,7 +209,9 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 	}
 	// an operand of a double-word computation: a word, signed or unsigned
 	// (a natural's zero extension is exact), or a candidate
-	operand := func(v V) bool { return cand[v] || inWord(v) || inU(v) }
+	out := map[V]bool{} // the candidates that are not, as the system finds them
+	inE := func(v V) bool { return cand[v] && !out[v] }
+	operand := func(v V) bool { return inE(v) || inWord(v) || inU(v) }
 	// THE 2-BY-1 DIVISION, where the triple has one (targets/windows/x64.oro):
 	// a natural by a positive word whose quotient the decision proves in the
 	// word (the two-digit lemma, numeralQuotient), its remainder by the same
@@ -226,7 +229,7 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 	})
 	byWord := func(s *Stmt) bool {
 		d := s.Args[1]
-		if !twoByOne || cand[d] || !fs[d].v.within(ei(1), u64Max) || !nat(s.Args[0]) {
+		if !twoByOne || inE(d) || !fs[d].v.within(ei(1), u64Max) || !nat(s.Args[0]) {
 			return false
 		}
 		return quot[[2]V{s.Args[0], d}]
@@ -238,7 +241,7 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 			return true
 		}
 		if u.join >= 0 { // into a join: the double word's where the join is
-			return cand[u.join]
+			return inE(u.join)
 		}
 		if u.pi >= 0 { // a π's uses are its source's
 			for _, w := range uses[u.pi] {
@@ -258,7 +261,7 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 		}
 		switch s.Op {
 		case OAdd, OSub, OMul, ONeg:
-			return cand[s.Res[0]] || back(s.Res[0])
+			return inE(s.Res[0]) || back(s.Res[0])
 		case ODiv, ORem, OMod:
 			if u.j == 0 && (s.Op == ODiv || s.Op == ORem) && !positive(s.Args[1], 1<<62) {
 				return byWord(s) && back(s.Res[0])
@@ -272,13 +275,13 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 			// literal): in [0, m] whatever m, and t mod 2ᵏ where m = 2ᵏ − 1;
 			// ℤ's & is 2-adic, the same on its i128 residue
 			m := s.Args[1-u.j]
-			return !cand[m] && inU(m) && back(s.Res[0])
+			return !inE(m) && inU(m) && back(s.Res[0])
 		case OShr:
 			// by a count in [0, 127], a constant or a word: `lshr i128` by a
 			// register is an instruction, not a call; the result an intermediate
 			// or back in the word
 			k := s.Args[1]
-			return u.j == 0 && !cand[k] && fs[k].v.within(ei(0), ei(127)) && (cand[s.Res[0]] || back(s.Res[0]))
+			return u.j == 0 && !inE(k) && fs[k].v.within(ei(0), ei(127)) && (inE(s.Res[0]) || back(s.Res[0]))
 		case OEq, ONe, OLt, OLe, OGt, OGe:
 			// one reading for both sides: naturals compared unsigned, or both
 			// inside (−2¹²⁷, 2¹²⁷) compared signed
@@ -288,30 +291,38 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 		}
 		return false
 	}
-	for changed := true; changed; {
-		changed = false
-		for v := range cand {
-			ok := true
+	// THE GREATEST SET is the complement of a least one (rho-research §8): a candidate is out when an input of it is neither a
+	// word nor in, or a use of it has no realization in the double word, and the out set only grows, so the one system's
+	// iteration, from none out, ends at it
+	var vs []V
+	for v := range cand {
+		vs = append(vs, v)
+	}
+	sort.Slice(vs, func(i, j int) bool { return vs[i] < vs[j] })
+	sys := &rhoSystem{root: func(v V) V { return v }, b: out, d: map[V]bool{}}
+	for _, v := range vs {
+		v := v
+		sys.take(v, func() bool {
 			in := joinIn[v]
 			if d := def[v]; d != nil && in == nil {
 				in = d.Args
 			}
 			for _, a := range in {
 				if !operand(a) {
-					ok = false
+					return true
 				}
 			}
 			for _, u := range uses[v] {
-				if !ok || !allowed(u) {
-					ok = false
-					break
+				if !allowed(u) {
+					return true
 				}
 			}
-			if !ok {
-				delete(cand, v)
-				changed = true
-			}
-		}
+			return false
+		})
+	}
+	sys.solve()
+	for v := range out {
+		delete(cand, v)
 	}
 	// each marked, and typed by its proof in E, which the printer reads: `nuw`,
 	// and LLVM's unsigned quotient of a natural

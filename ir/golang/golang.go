@@ -599,6 +599,19 @@ func (p *printer) stmt(s *ir.Stmt) {
 	case ir.OConst, ir.OZero:
 		// inline at every read
 	case ir.OGlobal:
+		// A TABLE OF CONSTANTS IS STATIC DATA (consttables-research): a package-level slice, the program's one copy, which
+		// nothing writes (a table is a value; a buffer made of one is a copy)
+		if xs, ok := ir.GlobalInts(s); ok {
+			ty := p.typeOf(s.Res[0])
+			el := make([]string, len(xs))
+			for i, x := range xs {
+				el[i] = strconv.FormatInt(x, 10)
+			}
+			n := "oro" + s.Name + "_" + ir.Ident(ty)
+			emit.GoTableDecls[fmt.Sprintf("var %s = %s{%s}", n, ty, strings.Join(el, ", "))] = true
+			p.define(s.Res[0], n)
+			return
+		}
 		p.define(s.Res[0], emit.ExportName(s.Name))
 	case ir.OAdd, ir.OSub, ir.OMul, ir.ONeg, ir.ODiv, ir.ORem, ir.OEq, ir.ONe, ir.OLt, ir.OLe, ir.OGt, ir.OGe,
 		ir.OAnd, ir.OOr, ir.OXor, ir.ONot, ir.OShl, ir.OShr, ir.OMod:

@@ -465,3 +465,52 @@ func (f *Func) Walk(visit func(r *Region)) {
 	}
 	walk(f.Body)
 }
+
+// A TABLE OF CONSTANTS IS STATIC DATA (consttables-research): `(global NAME (array c₀ … cₙ₋₁))` reads the program's one copy of
+// the integers cᵢ, made never and released never. GlobalTable is that statement; GlobalInts its integers.
+func GlobalTable(name string, xs []int64) Stmt {
+	var kids []*core.Term
+	for _, x := range xs {
+		kids = append(kids, core.Int(x))
+	}
+	return Stmt{Op: OGlobal, Name: name, Lit: core.App(core.Name("array"), kids...)}
+}
+
+// GlobalInts are a table global's integers, where s is one.
+func GlobalInts(s *Stmt) ([]int64, bool) {
+	if s.Op != OGlobal || s.Lit == nil || s.Lit.Kind != core.KApp || len(s.Lit.Kids) == 0 || s.Lit.Kids[0].Kind != core.KName ||
+		s.Lit.Kids[0].Name != "array" {
+		return nil, false
+	}
+	xs := make([]int64, 0, len(s.Lit.Kids)-1)
+	for _, k := range s.Lit.Kids[1:] {
+		if k.Kind != core.KInt {
+			return nil, false
+		}
+		xs = append(xs, k.Int)
+	}
+	return xs, true
+}
+
+// globalIntsOf is GlobalInts of a definition that may be absent.
+func globalIntsOf(s *Stmt) ([]int64, bool) {
+	if s == nil {
+		return nil, false
+	}
+	return GlobalInts(s)
+}
+
+// PlantGlobalFactsDeclared gives a table global only its declared type's facts, its length unknown: an index its literal's length
+// proves is then refused (TestATableOfConstantsIsStaticData).
+var PlantGlobalFactsDeclared bool
+
+// Ident is a type's text as a part of an identifier: each character outside [A-Za-z0-9] an underscore.
+func Ident(s string) string {
+	b := []byte(s)
+	for i, c := range b {
+		if !(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9') {
+			b[i] = '_'
+		}
+	}
+	return string(b)
+}

@@ -1,0 +1,18 @@
+// A TABLE OF CONSTANTS RETURNED BY A DEFINITION (consttables-research §3 item 2, TestTablesOfConstantsAreNeverReleased): each
+// literal is static data, the join of the two a slot holding either address, read by sum and released by nobody; 14 20 14 20.
+use io
+
+fn digits(k ∈ 0..1) (Array(0..9)) {
+    if k == 0 { array { 3, 1, 4, 1, 5 } } else { array { 2, 7, 1, 8, 2 } }
+}
+
+fn sum(t ∈ Array(0..9)) (0..100) {
+    loop i = 0, s = 0 { i < len(t) && i < 10 -> again(i + 1, s + t[i]); else -> s }
+}
+
+export fn main() {
+    loop j = 0 {
+        j < 4 -> { io.print_int(sum(digits(j % 2))); again(j + 1) }
+        else -> ()
+    }
+}

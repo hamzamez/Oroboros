@@ -2,6 +2,7 @@ package eval
 
 import (
 	"fmt"
+	"hash/fnv"
 	"math/big"
 	"strings"
 
@@ -812,11 +813,7 @@ func (e *ev) constTable(g graph) tab {
 	shape := e.element(g)
 	cols := make([]Val, len(atoms(shape)))
 	for c := range cols {
-		as := make([]ir.V, len(g.vs))
-		for i, x := range g.vs {
-			as[i] = e.atom(like(shape, x)[c])
-		}
-		cols[c] = e.one(ir.Stmt{Op: ir.OArray, Args: as})
+		cols[c] = e.column(g, shape, c)
 	}
 	e.cur = cur
 	// placed in front of the loop when the loop is made (pendingFor), or under the fault at the body's top (top): a region being
@@ -852,16 +849,45 @@ type constKey struct {
 // builds every command's tables at every message (TestAConstantTableIsMadeWhereItIsRead).
 var PlantConstTableAtTop bool
 
+// column is a table of constants' c-th column. Where every element is an integer constant it is STATIC DATA (consttables-research):
+// the program's one copy, read where it is read, made never and released never, named by its integers; otherwise the table made of
+// its elements.
+func (e *ev) column(g graph, shape Val, c int) Val {
+	xs := make([]int64, 0, len(g.vs))
+	for _, x := range g.vs {
+		l, ok := like(shape, x)[c].(lit)
+		// an integer every target's word holds, JavaScript's ±(2⁵³ − 1) the narrowest: no printer meets an element of ℤ
+		if !ok || l.t.Kind != core.KInt || l.t.Int > 1<<53-1 || l.t.Int < -(1<<53-1) || PlantNoStaticTables {
+			xs = nil
+			break
+		}
+		xs = append(xs, l.t.Int)
+	}
+	if len(xs) > 0 {
+		h := fnv.New64a()
+		for _, x := range xs {
+			fmt.Fprintf(h, "%d,", x)
+		}
+		d := e.one(ir.GlobalTable(fmt.Sprintf("tbl%x", h.Sum64()), xs))
+		e.b.Declare(d.v, "array int")
+		return d
+	}
+	as := make([]ir.V, len(g.vs))
+	for i, x := range g.vs {
+		as[i] = e.atom(like(shape, x)[c])
+	}
+	return e.one(ir.Stmt{Op: ir.OArray, Args: as})
+}
+
+// PlantNoStaticTables makes every table of constants where it is read, as before consttables-research.
+var PlantNoStaticTables bool
+
 // materialize is a table of constants made where it is read.
 func (e *ev) materialize(g graph) tab {
 	shape := e.element(g)
 	cols := make([]Val, len(atoms(shape)))
 	for c := range cols {
-		as := make([]ir.V, len(g.vs))
-		for i, x := range g.vs {
-			as[i] = e.atom(like(shape, x)[c])
-		}
-		cols[c] = e.one(ir.Stmt{Op: ir.OArray, Args: as})
+		cols[c] = e.column(g, shape, c)
 	}
 	return tab{shape: shape, cols: cols}
 }
@@ -1478,6 +1504,10 @@ func (e *ev) sizes(s *ir.Stmt) {
 		}
 	case ir.OArray:
 		set(integer(int64(len(s.Args))))
+	case ir.OGlobal:
+		if xs, ok := ir.GlobalInts(s); ok {
+			set(integer(int64(len(xs))))
+		}
 	case ir.OTabulate, ir.ONew:
 		if n, ok := e.consts[s.Args[0]]; ok {
 			set(n)

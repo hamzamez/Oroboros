@@ -915,7 +915,7 @@ func (v *verifier) stmt(s *Stmt) {
 		v.add("W4: %s owns no region", where)
 		return
 	}
-	if s.Op == OGlobal && !v.globals[s.Name] {
+	if s.Op == OGlobal && s.Lit == nil && !v.globals[s.Name] {
 		v.add("W2: the global %s is not declared", s.Name)
 	}
 	// W5: operand sorts.

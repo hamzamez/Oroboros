@@ -511,6 +511,27 @@ func (p *printer) stmt(s *ir.Stmt) {
 	switch s.Op {
 	case ir.OConst, ir.OAssume, ir.OZero:
 	case ir.OGlobal:
+		// a table of constants: the class's static array, the program's one copy (ir/golang's)
+		if xs, ok := ir.GlobalInts(s); ok {
+			e := p.elemTy(s.Res[0])
+			r, written := p.reading(s.Res[0])
+			el := make([]string, len(xs))
+			for i, x := range xs {
+				t := strconv.FormatInt(x, 10)
+				if e == "long" && (x > 2147483647 || x < -2147483648) {
+					t += "L"
+				}
+				if written && r.Write != "" {
+					t = emit.Fill(r.Write, t)
+				}
+				el[i] = t
+			}
+			ty := p.tyOf(s.Res[0])
+			n := "oro" + s.Name + "_" + ir.Ident(ty)
+			emit.JavaTableDecls[fmt.Sprintf("    private static final %s %s = new %s{%s};", ty, n, ty, strings.Join(el, ", "))] = true
+			p.define(s.Res[0], n)
+			return
+		}
 		p.define(s.Res[0], emit.JavaMangle(s.Name))
 	case ir.OAdd, ir.OSub, ir.OMul, ir.ONeg, ir.ODiv, ir.ORem, ir.OEq, ir.ONe, ir.OLt, ir.OLe, ir.OGt, ir.OGe,
 		ir.OAnd, ir.OOr, ir.OXor, ir.ONot, ir.OShl, ir.OShr, ir.OMod:

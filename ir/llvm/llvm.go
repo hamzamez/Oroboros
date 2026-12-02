@@ -891,6 +891,32 @@ func (p *printer) stmt(s *ir.Stmt, x exits) {
 		p.names[s.Res[0]] = p.table(s.Res[0], p.as(s.Args[0], "i64"), s.Store)
 	case ir.OFreeze:
 		p.pl.Alias[s.Res[0]] = p.pl.Res(s.Args[0])
+	case ir.OGlobal:
+		// A TABLE OF CONSTANTS IS STATIC DATA (consttables-research): a module constant in the table's layout, its length and
+		// then its elements (llvm.md §4), never allocated, never released; the table is its address
+		xs, ok := ir.GlobalInts(s)
+		if !ok {
+			p.fail("(global %s) is not printed on LLVM", s.Name)
+			return
+		}
+		et, _ := p.elem(s.Res[0])
+		bits := map[string]uint{"i8": 8, "i16": 16, "i32": 32, "i64": 64}[et]
+		if bits == 0 {
+			p.fail("a table of constants of elements %s is not printed on LLVM", et)
+			return
+		}
+		el := make([]string, len(xs))
+		for i, x := range xs {
+			v := x
+			if bits < 64 { // the element's bits, read signed, which is how LLVM writes a constant of its width
+				v = x << (64 - bits) >> (64 - bits)
+			}
+			el[i] = fmt.Sprintf("%s %d", et, v)
+		}
+		n := fmt.Sprintf("@oro%s_%s", s.Name, et)
+		emit.LLVMImports[fmt.Sprintf("%s = private unnamed_addr constant { i64, [%d x %s] } { i64 %d, [%d x %s] [%s] }, align 8",
+			n, len(xs), et, len(xs), len(xs), et, strings.Join(el, ", "))] = true
+		p.names[s.Res[0]] = n
 	case ir.OArray:
 		t := p.table(s.Res[0], strconv.Itoa(len(s.Args)), s.Store)
 		p.names[s.Res[0]] = t

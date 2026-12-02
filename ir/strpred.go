@@ -42,6 +42,20 @@ func (x *prover) strPred(name string, v V, depth int) *presburger.Formula {
 				return of(utf8.Valid(b))
 			}
 		}
+		// a table of constants as static data: its bytes, as the `array`'s above (consttables-research)
+		if xs, ok := globalIntsOf(s); ok && !PlantGlobalFactsDeclared {
+			b := make([]byte, 0, len(xs))
+			for _, c := range xs {
+				if c < 0 || c > 255 {
+					b = nil
+					break
+				}
+				b = append(b, byte(c))
+			}
+			if len(b) == len(xs) {
+				return of(utf8.Valid(b))
+			}
+		}
 		if s != nil && s.Op == OCall && s.Name == "utf8-encode" {
 			return yes
 		}

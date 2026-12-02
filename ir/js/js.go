@@ -362,6 +362,21 @@ func (p *printer) stmt(s *ir.Stmt) {
 	switch s.Op {
 	case ir.OConst, ir.OAssume, ir.OZero:
 	case ir.OGlobal:
+		// a table of constants: a module constant, the program's one copy (ir/golang's)
+		if xs, ok := ir.GlobalInts(s); ok {
+			el := make([]string, len(xs))
+			for i, x := range xs {
+				el[i] = strconv.FormatInt(x, 10)
+			}
+			text, tag := "["+strings.Join(el, ", ")+"]", "a"
+			if ta := p.typed(s.Res[0]); ta != "" {
+				text, tag = ta+".of("+strings.Join(el, ", ")+")", ir.Ident(ta)
+			}
+			n := "oro" + s.Name + "_" + tag
+			emit.JSGlobals[fmt.Sprintf("const %s = %s;", n, text)] = true
+			p.define(s.Res[0], n)
+			return
+		}
 		p.define(s.Res[0], emit.JSMangle(s.Name))
 	case ir.OAdd, ir.OSub, ir.OMul, ir.ONeg, ir.ODiv, ir.ORem, ir.OEq, ir.ONe, ir.OLt, ir.OLe, ir.OGt, ir.OGe,
 		ir.OAnd, ir.OOr, ir.OXor, ir.ONot, ir.OShl, ir.OShr, ir.OMod:

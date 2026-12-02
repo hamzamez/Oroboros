@@ -209,6 +209,9 @@ func (pr *printer) op(s *Stmt) []string {
 		}
 		return []string{"(const " + litText(s.Lit) + ")"}
 	case OGlobal:
+		if s.Lit != nil { // a table of constants, its literal with it (GlobalInts)
+			return []string{"(global " + s.Name + " " + litText(s.Lit) + ")"}
+		}
 		return []string{"(global " + s.Name + ")"}
 	case OCall:
 		return []string{"(call " + primText(s.Name) + lead([]string{pr.vs(s.Args)}) + ")"}

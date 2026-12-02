@@ -365,6 +365,9 @@ func (rd *reader) op(t *core.Term) (Stmt, error) {
 		}
 		s.Name = args[0].Name
 		if o == OGlobal {
+			if len(args) == 2 {
+				s.Lit = args[1]
+			}
 			return s, nil
 		}
 		s.Args, err = rd.values(args[1:])

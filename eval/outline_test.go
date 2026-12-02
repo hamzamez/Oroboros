@@ -97,20 +97,20 @@ func TestAConstantTableIsMadeWhereItIsRead(t *testing.T) {
 			switch {
 			case strings.HasSuffix(u.Func.Name, "pick"):
 				for _, s := range body.Stmts {
-					if s.Op == ir.OArray {
+					if s.Op == ir.OArray || s.Op == ir.OGlobal {
 						topPick++
 					}
 				}
 			case strings.HasSuffix(u.Func.Name, "sum"):
 				for _, s := range body.Stmts {
-					if s.Op == ir.OArray {
+					if s.Op == ir.OArray || s.Op == ir.OGlobal {
 						beforeLoop++
 					}
 					if s.Op == ir.OLoop {
 						var walk func(r *ir.Region)
 						walk = func(r *ir.Region) {
 							for _, x := range r.Stmts {
-								if x.Op == ir.OArray {
+								if x.Op == ir.OArray || x.Op == ir.OGlobal {
 									inLoop++
 								}
 								for _, sub := range x.Sub {
@@ -167,5 +167,48 @@ func TestALeafIsWrittenBackOnlyWhereItChanged(t *testing.T) {
 	defer func() { eval.PlantStampBlindToHosts = false }()
 	if a, b := sets(); a != 1 || b != 0 {
 		t.Errorf("PlantStampBlindToHosts writes a %d and b %d time(s), want 1 and 0: the test cannot see the fault", a, b)
+	}
+}
+
+// A TABLE OF CONSTANTS IS STATIC DATA (consttables-research): the program's one copy, read where it is read, made never and released
+// never. The book's `claims/max.oro` reads its literal table in a loop whose invariant states its elements; the table is a global,
+// nothing makes an `array`, and the proof stands, the global's facts its literal's. With only its declared type's facts (the
+// fault), the invariant is not proven and the program is refused.
+func TestATableOfConstantsIsStaticData(t *testing.T) {
+	for _, target := range []string{"go", "windows"} {
+		us, err := compileWith(target, "../docs/book/code/claims/max.oro", "", "a", false, nil)
+		if err != nil {
+			t.Fatalf("%s: %v", target, err)
+		}
+		globals, arrays := 0, 0
+		for _, u := range us {
+			var walk func(r *ir.Region)
+			walk = func(r *ir.Region) {
+				for _, s := range r.Stmts {
+					switch {
+					case s.Op == ir.OGlobal:
+						globals++
+					case s.Op == ir.OArray && strings.Contains(u.Func.Types[s.Res[0]], "int"): // a host's variadic list is no table of integers
+						arrays++
+					}
+					for _, sub := range s.Sub {
+						walk(sub)
+					}
+				}
+				if r.T == ir.TBranch {
+					walk(r.Then)
+					walk(r.Else)
+				}
+			}
+			walk(u.Func.Body)
+		}
+		if globals == 0 || arrays != 0 {
+			t.Errorf("%s: %d global table read(s), want some; %d tables made, want none", target, globals, arrays)
+		}
+	}
+	ir.PlantGlobalFactsDeclared = true
+	defer func() { ir.PlantGlobalFactsDeclared = false }()
+	if _, err := compileWith("go", "../docs/book/code/claims/max.oro", "", "a", false, nil); err == nil {
+		t.Error("PlantGlobalFactsDeclared: max.oro is still proven, so this test cannot see the fault")
 	}
 }

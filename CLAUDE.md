@@ -112,7 +112,8 @@ wrong about half the time.
 claims decided on the IR (`ir/prove.go`), every difference from the old compiler's verdicts listed with its reason in `gauntlet/check/eval.txt` and held there by `cmd/check`'s `eval` step on
 four targets, every proven claim run over ℤ (`eval/claimrun_test.go`, a host's call an oracle); open of step 1: sets as data, resolution with lines, a callback writing two buffers.
 **Step 3 begun** ([shapes](gauntlet/results/shapes-2026-12-02.md)): a definition's call a block, decided inlined and outlined after IR_P by anti-unification (`ir/outline.go`), on LLVM;
-`trp.exe` 73,216 → 36,864 → 36,352 bytes ([getput](gauntlet/results/getput-2026-12-02.md): a regression of 7e59053e undone, a leaf written back only where it changed), the 16 KB bound not met. **Step 4 begun** ([rhotrace](gauntlet/results/rhotrace-2026-12-02.md), [rho-research](docs/rho-research.md) §8–9): the
+`trp.exe` 73,216 → 36,864 → 36,352 → 34,816 bytes ([getput](gauntlet/results/getput-2026-12-02.md): a regression of 7e59053e undone, a leaf written back only where it changed;
+[consttables](gauntlet/results/consttables-2026-12-02.md): a table of constants static data, ADR 0209), held by `gauntlet/check/evalsize.txt`, the 16 KB bound not met. **Step 4 begun** ([rhotrace](gauntlet/results/rhotrace-2026-12-02.md), [rho-research](docs/rho-research.md) §8–9): the
 integer rows' choices rules of one system (`ir/rho.go`), measured to be one choice from one set of facts, one decision for the double word and the words; ADR 0208 (an ascription chooses
 no representation), findings 240 and 241 fixed; next, §6's rewrite once over S, U, ℤ. Until then the old compiler ships and its baseline holds; the new one is judged by answers, proofs, time and size (ADR 0207); no language feature
 before step 3. What follows below is the old compiler's state and the plan that waits for the rewrite.
@@ -1411,6 +1412,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A compiled entry point states its sets | [0206](docs/decisions/0206-an-entry-point-states-its-sets.md) |
 | The gate while the compiler is rewritten: answers, proofs and time, not bytes | [0207](docs/decisions/0207-the-gate-while-the-compiler-is-rewritten.md) |
 | An ascription chooses no representation: a value the double word holds is E's (`square(n) / 2^40` in two words); completes 0150, amends 0034's (D) | [0208](docs/decisions/0208-an-ascription-chooses-no-representation.md) |
+| A table of integer constants is static data: the program's one copy in read-only data, borrowed by every read, made never and released never, its facts its literal's; written once by each printer | [0209](docs/decisions/0209-a-table-of-constants-is-static-data.md) |
 
 ## Build commands
 

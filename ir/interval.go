@@ -903,6 +903,16 @@ func (a *intervals) stmt(s *Stmt) {
 			one(topFact)
 		}
 	case OGlobal:
+		// A TABLE OF CONSTANTS AS STATIC DATA carries its literal (consttables-research): its facts are the literal's, as the
+		// `array` of those constants it replaces has them
+		if xs, ok := GlobalInts(s); ok && !PlantGlobalFactsDeclared {
+			out := fact{v: ivTop, hasLn: true, ln: exactIV(int64(len(xs))), hasEl: true, el: ivBot}
+			for _, x := range xs {
+				out.el = joinIV(out.el, exactIV(x))
+			}
+			one(out)
+			break
+		}
 		one(a.declared(a.f.Types[s.Res[0]]))
 	case OAdd:
 		one(fact{v: a.relate(s, addIV(args[0].v, args[1].v))})

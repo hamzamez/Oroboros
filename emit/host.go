@@ -32,6 +32,8 @@ func ResetImports() {
 	clear(LLVMStrings)
 	clear(GoBigConsts)
 	clear(JavaBigConsts)
+	clear(GoTableDecls)
+	clear(JavaTableDecls)
 	clear(LLVMNumerals)
 }
 
@@ -45,6 +47,13 @@ var (
 	GoBigConsts   = map[string]string{}
 	JavaBigConsts = map[string]string{}
 	LLVMNumerals  = map[string][2]string{}
+)
+
+// THE TABLES OF CONSTANTS (consttables-research), each the program's one copy: a declaration line per table, keyed by its text,
+// written once beside the constants of ℤ. JavaScript's are JSGlobals' lines, LLVM's LLVMImports'.
+var (
+	GoTableDecls   = map[string]bool{}
+	JavaTableDecls = map[string]bool{}
 )
 
 // GoBigConst is the name of the package-level *big.Int holding dec.
@@ -81,10 +90,14 @@ func sortedConsts(m map[string]string, line func(name, dec string) string) []str
 // GoConstDecls are the Go file's constants of ℤ, one package-level *big.Int
 // each, made once when the program starts: what both file writers emit.
 func GoConstDecls() string {
-	if len(GoBigConsts) == 0 {
+	if len(GoBigConsts) == 0 && len(GoTableDecls) == 0 {
 		return ""
 	}
 	var b strings.Builder
+	for _, l := range sortedSet(GoTableDecls) {
+		b.WriteString(l)
+		b.WriteByte('\n')
+	}
 	for _, l := range sortedConsts(GoBigConsts, func(name, dec string) string {
 		return fmt.Sprintf("var %s, _ = new(big.Int).SetString(%q, 10)\n", name, dec)
 	}) {
@@ -96,10 +109,14 @@ func GoConstDecls() string {
 
 // JavaConstDecls are the class's constants of ℤ, one static BigInteger each.
 func JavaConstDecls() string {
-	if len(JavaBigConsts) == 0 {
+	if len(JavaBigConsts) == 0 && len(JavaTableDecls) == 0 {
 		return ""
 	}
 	var b strings.Builder
+	for _, l := range sortedSet(JavaTableDecls) {
+		b.WriteString(l)
+		b.WriteByte('\n')
+	}
 	for _, l := range sortedConsts(JavaBigConsts, func(name, dec string) string {
 		return fmt.Sprintf("    private static final java.math.BigInteger %s = new java.math.BigInteger(%q);\n", name, dec)
 	}) {

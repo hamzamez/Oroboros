@@ -179,6 +179,18 @@ func (q *query) defined(r *read) {
 		}
 		out := presburger.Or(presburger.Ge(r.i.Scale(-1).Add(presburger.Const(1), -1)), presburger.Ge(r.i.Add(presburger.Const(int64(len(s.Args))), -1)))
 		q.add(presburger.Or(append(ds, out)...))
+	case OGlobal:
+		// a table of constants as static data reads as the `array` of its constants does (consttables-research)
+		xs, ok := GlobalInts(s)
+		if !ok || len(xs) == 0 || len(xs) > 32 || PlantGlobalFactsDeclared {
+			return
+		}
+		var ds []*presburger.Formula
+		for k, c := range xs {
+			ds = append(ds, presburger.And(presburger.EqF(r.i.Add(presburger.Const(int64(k)), -1)), eq(presburger.Const(c))))
+		}
+		out := presburger.Or(presburger.Ge(r.i.Scale(-1).Add(presburger.Const(1), -1)), presburger.Ge(r.i.Add(presburger.Const(int64(len(xs))), -1)))
+		q.add(presburger.Or(append(ds, out)...))
 	case OIf, OLoop:
 		q.add(x.joined(s, q.depth))
 		n := 0

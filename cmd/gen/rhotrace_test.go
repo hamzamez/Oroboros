@@ -35,7 +35,7 @@ func TestRhoFactsAcrossThePasses(t *testing.T) {
 	fh.Close()
 	stages := []string{"rung", "double", "words", "pairs", "end"}
 	var traced, funcs int
-	differ := map[string]int{} // "a→b" → values whose fact changed between stages a and b, neither in ℤ
+	differ := map[string]int{}     // "a→b" → values whose fact changed between stages a and b, neither in ℤ
 	rowChanged := map[string]int{} // of those, the values whose cheapest row (S, U, E, past them) the change moves
 	examples := map[string][]string{}
 	type at struct{ fact, ty string }

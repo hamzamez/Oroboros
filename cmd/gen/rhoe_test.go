@@ -93,4 +93,3 @@ func TestRhoDoubleWordPredicted(t *testing.T) {
 		t.Logf("    %s", e)
 	}
 }
-

@@ -119,9 +119,11 @@ integer rows' choices rules of one system (`ir/rho.go`), measured to be one choi
 no representation), findings 240 and 241 fixed; ι as data begun ([iota-research](docs/iota-research.md), [iota](gauntlet/results/iota-2026-12-02.md)): E a theory in the language (`emit/double.oro`), its kernel a sum, difference or product of two digits read back as its two digits, inlined on Go where a function's E is its operations and quotients by any constant ([divisor](gauntlet/results/divisor-2026-12-02.md): the 2-by-1 division over the digits composed, `(h << 64) | l`), a table of E its stride and E's shifts and masks read back ([etables](gauntlet/results/etables-2026-12-02.md)), every function of the corpus holding E; next the printers' E code deleted but the kernel. Until then the old compiler ships and its baseline holds; the new one is judged by answers, proofs, time and size (ADR 0207); no language feature
 before step 3. What follows below is the old compiler's state and the plan that waits for the rewrite.
 
-**The current assessment is [assessment-2026-12-02b.md](docs/assessment-2026-12-02b.md)**, step 4's first round, its §5 the
-rewrite's next steps: a table of constants as static data, then step 4's ι (the rewrite once, the passes deleted), step 3's 16 KB,
-the windows `tree`, step 5. **The plan of [assessment-2026-12-01.md](docs/assessment-2026-12-01.md), §5, waits for the rewrite** (the rule hamza's, 2026-11-28: a wrong answer first, then what a
+**The current assessment is [assessment-2026-12-02c.md](docs/assessment-2026-12-02c.md)**, the double word as a theory and ADR
+0210, its §5 the rewrite's next steps: 1. the Go printer's E code deleted but its kernel (a `-checked` trap Held, an E-valued `if` a
+join, a division by a run-time word's relational precondition, a note first); 2. the JVM's U operations, then the JVM by the theory;
+3. step 4's rewrite once over S, U, ℤ, the passes deleted; 4. the Go printer's value read once printed at its read; 5. the windows
+`tree`, step 3's 16 KB, step 5. **The plan of [assessment-2026-12-01.md](docs/assessment-2026-12-01.md), §5, waits for the rewrite** (the rule hamza's, 2026-11-28: a wrong answer first, then what a
 program needs, a linear extension of what is stated over what): 1. ~~the book's 308, 301, 302, then 304 (a tail under the guarded choice and
 `if`)~~ done, with finding 224 ([tails](gauntlet/results/tails-2026-12-01.md), ADR 0202); 2. Win32's agreed four (a search as a scope, the global heap the target's, FindTextEx's zero; a dialog as a value, its surface first); 3. the book's
 300, 303, 309, 307, 305, 306; 4. a cell's `x'` (branch `cell-prime`), finding 137; 5. the gauntlet's G4 and G3's tally on windows; 6. the run table, then

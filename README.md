@@ -164,8 +164,9 @@ is the one that ships until the last step, and the plan below waits for it. **Wh
 checked against it on every target by the check's `eval` step ([rewrite12](gauntlet/results/rewrite12-2026-12-02.md)); functions by shape are begun, and TinyRetroPad's
 executable is half the size the evaluator first made it, now a little below the old compiler's, not yet the 16 KB aimed at ([shapes](gauntlet/results/shapes-2026-12-02.md),
 [getput](gauntlet/results/getput-2026-12-02.md)). The machine representations of integers are measured to be one choice from one set of facts ([rhotrace](gauntlet/results/rhotrace-2026-12-02.md)),
-which found two old defects and a rule (ADR 0208). Next ([assessment-2026-12-02b](docs/assessment-2026-12-02b.md)): a table of constants as static data, then the representations' rewrites
-made one and the passes they replace deleted.
+which found two old defects and a rule (ADR 0208). A table of constants is now static data (ADR 0209), and on Go the double word is a theory written in the language, at the old code's
+speed or better; following it found correct programs refused once the compiler had chosen a representation, now never (ADR 0210). Next ([assessment-2026-12-02c](docs/assessment-2026-12-02c.md)):
+the printers' code for the double word deleted but its kernel, the JVM's, then the representations' rewrites made one and the passes they replace deleted.
 
 **The plan of the latest assessment**, a wrong answer first, then what a program needs first:
 1. **Done** ([tails](gauntlet/results/tails-2026-12-01.md), with a program that read before a table's first element and compiled): correct programs refused, found writing the book: a record handed from one function to another, an assumption that does not prove itself, and a choice

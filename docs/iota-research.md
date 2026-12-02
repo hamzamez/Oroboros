@@ -81,9 +81,10 @@ is the measurement asking for a host operation, not for the printer code back.
 
 ## 5. The order
 
-1. **E as one theory over U and mulhu** (§3.1): written once, mulhu and the 2-by-1 division declared by Go and the JVM; checked
-   over ℤ by the IR's interpreter (mulhu's meaning ⌊a·b / 2⁶⁴⌋); then the expansion for a two-component carrier on Go, the
-   differential's double-word cases the judge, their time measured against the printer's code.
+1. **E as one theory in the language** (§3.1): its operations over the two digits, mulhu as `(a * b) >> 64` and the 2-by-1
+   division as E's own read-backs, the printers' kernel; checked once on each target (ADR 0035), and over ℤ by the IR's
+   interpreter; then the expansion for a two-component carrier on Go, the differential's double-word cases the judge, their time
+   measured against the printer's code.
 2. The JVM by the same theory; LLVM keeps i128, one component.
 3. The pair on JavaScript, `ir/pairs.go`'s rewriting replaced by its theory.
 4. The limbs' expansion and the new one made one.

@@ -52,6 +52,18 @@ its components, an operation the call of its term's instance (a block, step 3's)
 **The algebra's check** on each term is the one K(ℕ\*)'s has: the term is a program, decided once under its parameters' sets
 (ADR 0035), and its agreement with ℤ's operation is the IR interpreter's property test (`ir/realize_test.go`'s, over ℤ).
 
+### 3.1 One theory of E, and one host operation
+
+E's operations need one thing the unsigned word U does not have: **the high half of a product**, mulhu(a, b) = ⌊a·b / 2⁶⁴⌋.
+Everything else is U's: the ring operations mod 2⁶⁴ are U's own (ADR 0082's fusion), a carry is a comparison,
+c = [(a + b) mod 2⁶⁴ < a], a borrow likewise, a shift crosses digits by U's shifts, and a comparison is lexicographic on the digits.
+So **E is one theory written once in the language over U**, for every target with a 64-bit word, and each target realizes one
+operation: mulhu, Go's `bits.Mul64`'s high result, the JVM's `Math.multiplyHigh` corrected by the operands' signs (Warren §8-3),
+LLVM's i128 product shifted (or LLVM keeps E as its own one-component i128). The 2-by-1 division a quotient by a constant uses is
+a second: Go's `bits.Div64`, Knuth's on the JVM, LLVM's `udiv i128`. That is ι at its smallest: the target states two operations
+it has, and everything E does is a program over them, checked once (ADR 0035). And K(ℕ\*), whose digit steps are E's
+intermediates, then rests on the same two operations.
+
 ## 4. What it costs and what is judged
 
 The emitted text changes on Go, the JVM and JavaScript wherever E or the pair is used (the corpus' double-word cases, JavaScript's
@@ -62,10 +74,10 @@ is the measurement asking for a host operation, not for the printer code back.
 
 ## 5. The order
 
-1. **E on Go as a theory**: the operations of `ir/golang/double.go` written in the language over the word and `math/bits`'s
-   declared operations; the expansion for a two-component carrier; the differential's double-word cases the judge, their time
-   measured. The smallest carrier with the most hand code.
-2. E on the JVM the same way; LLVM keeps i128, one component.
+1. **E as one theory over U and mulhu** (§3.1): written once, mulhu and the 2-by-1 division declared by Go and the JVM; checked
+   over ℤ by the IR's interpreter (mulhu's meaning ⌊a·b / 2⁶⁴⌋); then the expansion for a two-component carrier on Go, the
+   differential's double-word cases the judge, their time measured against the printer's code.
+2. The JVM by the same theory; LLVM keeps i128, one component.
 3. The pair on JavaScript, `ir/pairs.go`'s rewriting replaced by its theory.
 4. The limbs' expansion and the new one made one.
 5. Each pass's remainder deleted in the step that replaces it.

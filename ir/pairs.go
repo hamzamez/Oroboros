@@ -485,20 +485,18 @@ func (p *pairs) classify() {
 	}
 	walk(f.Body, recv{fn: true}, recv{}, recv{})
 	p.flows = flows
-	// A JOIN WITH A PAIR COMING IN IS A PAIR: the least fixed point.
-	for changed := true; changed; {
-		changed = false
-		for _, e := range flows {
-			if !p.pair[e.src] {
-				continue
-			}
-			if e.fn {
-				if e.j < len(p.resPar) && !p.resPar[e.j] {
-					p.resPar[e.j], changed = true, true
-				}
-			} else if !p.pair[e.dst] {
-				p.pair[e.dst], changed = true, true
-			}
+	// A JOIN WITH A PAIR COMING IN IS A PAIR: the least fixed point, the one system's flow (rho-research §8); the function's
+	// results, which flow into nothing, read off it after
+	sys := &rhoSystem{root: func(v V) V { return v }, b: p.pair, d: map[V]bool{}}
+	for _, e := range flows {
+		if !e.fn {
+			sys.flow(e.dst, []V{e.src}, nil)
+		}
+	}
+	sys.solve()
+	for _, e := range flows {
+		if e.fn && p.pair[e.src] && e.j < len(p.resPar) {
+			p.resPar[e.j] = true
 		}
 	}
 	// A RESULT HELD AS A PAIR LEAVES AS U ONLY WHERE IT IS DECLARED IN U (ADR

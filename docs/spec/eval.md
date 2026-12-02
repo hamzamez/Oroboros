@@ -140,4 +140,5 @@ so by P1 it is of the entry point's own block outside every loop and every defin
 Steps 1 and 2 of rewrite-research §6, beside the old compiler (rewrite12-2026-12-02): `eval/` is ⟦·⟧ to IR_A for every construct and host form but
 those its result lists; the claims are statements, decided on the IR after the representations of numbers (`ir/prove.go` and its files). Not yet:
 the variadic cell list, a callback writing two buffers, a listener JavaScript keeps, windows32 and windows-v3, sets as data, resolution with lines,
-and steps 3 to 5.
+and steps 3 to 5. Step 3 is begun (shapes-2026-12-02): a definition's body at a call is a block between two marks, every pass reading it as inlined, and after
+IR_P the program's blocks are calls of functions by anti-unification (`ir/outline.go`), on LLVM.

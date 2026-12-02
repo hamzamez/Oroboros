@@ -108,7 +108,11 @@ wrong about half the time.
 **The compiler is being rewritten** (hamza, 2026-12-01: "I agree to everything, go ahead with the rewrite, follow the algebra where it leads"): staging is the evaluator of
 [spec/eval.md](docs/spec/eval.md), ADR 0203 to 0207; why, what was measured, the case against and the plan, [rewrite-research.md](docs/rewrite-research.md), its §6 **the order in force**:
 0. ~~the specification~~; 1. sets, trees resolved, the evaluator, every construct and host form, to IR_A; 2. the decision on the IR (the step that may stop the rest); 3. functions by shape;
-4. ρ and ι as data; 5. the old compiler deleted. Until then the old compiler ships and its baseline holds; the new one is judged by answers, proofs, time and size (ADR 0207); no language feature
+4. ρ and ι as data; 5. the old compiler deleted. **Steps 1 and 2 stand** ([rewrite12](gauntlet/results/rewrite12-2026-12-02.md)): `eval/` beside the old compiler, `cmd/build -eval`, the
+claims decided on the IR (`ir/prove.go`), every difference from the old compiler's verdicts listed with its reason in `gauntlet/check/eval.txt` and held there by `cmd/check`'s `eval` step on
+four targets, every proven claim run over ℤ (`eval/claimrun_test.go`, a host's call an oracle); open of step 1: sets as data, resolution with lines, a callback writing two buffers.
+**Step 3 begun** ([shapes](gauntlet/results/shapes-2026-12-02.md)): a definition's call a block, decided inlined and outlined after IR_P by anti-unification (`ir/outline.go`), on LLVM;
+`trp.exe` 73,216 → 36,864 bytes, the 16 KB bound not met. Until then the old compiler ships and its baseline holds; the new one is judged by answers, proofs, time and size (ADR 0207); no language feature
 before step 3. What follows below is the old compiler's state and the plan that waits for the rewrite.
 
 **The current assessment is [assessment-2026-12-01.md](docs/assessment-2026-12-01.md)**; read it before

@@ -64,6 +64,13 @@ a second: Go's `bits.Div64`, Knuth's on the JVM, LLVM's `udiv i128`. That is ι 
 it has, and everything E does is a program over them, checked once (ADR 0035). And K(ℕ\*), whose digit steps are E's
 intermediates, then rests on the same two operations.
 
+**To decide first: how a theory names the target's mulhu.** A program may name a target's operation (`go.u64+`), but that name is
+one target's, and a theory of E is every target's. `natnum.oro` needed no such name: its steps are E's intermediates, which the
+printers realize. The candidate is a compiler name, `u64*hi`, beside `u64+` (`core.CompilerOps`, `emit/opnames.go`), declared by
+each target with U (Go `bits.Mul64`'s high result, the JVM `Math.multiplyHigh` corrected by the signs, LLVM its i128 product
+shifted), its meaning ⌊a·b / 2⁶⁴⌋ in the IR's interpreter, and callable by the compiler's own theories only, as the IR's other
+compiler names are. An ADR with the theory.
+
 ## 4. What it costs and what is judged
 
 The emitted text changes on Go, the JVM and JavaScript wherever E or the pair is used (the corpus' double-word cases, JavaScript's

@@ -51,6 +51,14 @@ The eval gate's verdicts the same on four targets; the old compiler's emission b
 - **Proofs**: unchanged (the facts are the literal's wherever the `array`'s were).
 - **Code**: the IR about 60 lines, the four printers about 70, the evaluator about 40; three tests and two programs.
 
+## The tree's remaining 1.10×, narrowed
+
+With every block spliced back the evaluator's tree is still 1.10× the old compiler's (3,010 ns against 2,740), so the rest is in
+the code, not the outlining. `tree_measure` at the build's `-O2`, the two compilers': 2,791 lines of assembly against 2,281, 355
+jumps against 298, 72 calls against 64, and **15 stack references against 21** (rewrite12 had 54 against 21: the stack is no
+longer the difference). Same allocations per run (8 release sites against 3, on more paths, one run each). So it is more branching
+code on the parser's path; which branches are hot needs a profile. Owed before step 5, as before.
+
 ## Not built
 
 - A table of strings on LLVM (`@.str.N` pointers are constants too), an element of ℤ, a record's columns of mixed sorts: when a

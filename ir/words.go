@@ -293,46 +293,23 @@ var wordOp = map[Op]string{OAdd: "u64+", OSub: "u64-", OMul: "u64*", ODiv: "u64/
 
 // rewrite rebuilds every region, statement by statement.
 func (w *words) rewrite() {
-	var region func(r *Region, recv []bool)
-	// recv: for a region's yields/breaks, the realization each exit value is
-	// received in (nil: decided by the terminator's own receiver below).
-	region = func(r *Region, recv []bool) {
-		for _, pi := range r.Pis {
-			if w.at[pi.V] == rowU {
-				w.f.Types[pi.V] = "u64"
+	// recv: for a region's yields/breaks, the realization each exit value is received in (nil: decided by the terminator's own
+	// receiver); the walk is the one system's (rho.go)
+	walk := &rowWalk{stmts: &w.stmts, loops: &w.loopParams, stmt: w.stmt,
+		pi: func(v V) {
+			if w.at[v] == rowU {
+				w.f.Types[v] = "u64"
 			}
-		}
-		outer := w.stmts
-		w.stmts = nil
-		for i := range r.Stmts {
-			s := r.Stmts[i]
-			w.stmt(&s)
-		}
-		// terminators
-		switch r.T {
-		case TYield, TBreak:
-			for j, a := range r.Args {
-				if j < len(recv) {
-					r.Args[j] = w.conv(a, rowOf(recv[j]), true, "a result")
-				}
+		},
+		exit: func(a V, recv []bool, j int, what string) V {
+			if j < len(recv) {
+				return w.conv(a, rowOf(recv[j]), true, what)
 			}
-		case TContinue:
-			if len(w.loopParams) > 0 {
-				ps := w.loopParams[len(w.loopParams)-1]
-				for j, a := range r.Args {
-					if j < len(ps) {
-						r.Args[j] = w.conv(a, rowOf((w.at[ps[j]] == rowU)), true, "a loop variable")
-					}
-				}
-			}
-		}
-		r.Stmts = w.stmts
-		w.stmts = outer
-		if r.T == TBranch {
-			region(r.Then, recv)
-			region(r.Else, recv)
-		}
+			return a
+		},
+		held: func(p V) bool { return w.at[p] == rowU },
 	}
+	region := walk.region
 	w.region = region
 	resU := make([]bool, len(w.f.Results))
 	for j, ty := range w.f.Results {

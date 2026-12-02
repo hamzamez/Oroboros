@@ -80,3 +80,52 @@ func (s *rhoSystem) solve() {
 		}
 	}
 }
+
+// rowWalk is the walk a representation's rewrite makes of a function (rho-research §8): each region's statements rewritten in
+// order, each value leaving a region taken into the row its receiver holds it in (a yield's, a break's, a loop variable's).
+// The unsigned word and the rung each state what a statement becomes, a π's type, and what an exit does; the walk is theirs both.
+type rowWalk struct {
+	stmts *[]Stmt
+	loops *[][]V
+	stmt  func(s *Stmt)
+	pi    func(v V)
+	exit  func(a V, recv []bool, j int, what string) V
+	held  func(p V) bool // a loop variable's receiver
+}
+
+func (w *rowWalk) region(r *Region, recv []bool) {
+	for _, pi := range r.Pis {
+		w.pi(pi.V)
+	}
+	outer := *w.stmts
+	*w.stmts = nil
+	for i := range r.Stmts {
+		s := r.Stmts[i]
+		w.stmt(&s)
+	}
+	switch r.T {
+	case TYield, TBreak:
+		for j, a := range r.Args {
+			r.Args[j] = w.exit(a, recv, j, "a result")
+		}
+	case TContinue:
+		if n := len(*w.loops); n > 0 {
+			ps := (*w.loops)[n-1]
+			pr := make([]bool, len(ps))
+			for j, p := range ps {
+				pr[j] = w.held(p)
+			}
+			for j, a := range r.Args {
+				if j < len(ps) {
+					r.Args[j] = w.exit(a, pr, j, "a loop variable")
+				}
+			}
+		}
+	}
+	r.Stmts = *w.stmts
+	*w.stmts = outer
+	if r.T == TBranch {
+		w.region(r.Then, recv)
+		w.region(r.Else, recv)
+	}
+}

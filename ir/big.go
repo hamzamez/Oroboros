@@ -1118,45 +1118,22 @@ func (g *bigs) rewrite(sig *core.Sig) {
 // region rebuilds a region; recv is, for each value its yields or breaks
 // hand over, whether the receiver holds it exactly (nil: a word receiver).
 func (g *bigs) region(r *Region, recv []bool) {
-	for _, pi := range r.Pis {
-		if g.isB(pi.V) {
-			g.f.Types[pi.V] = core.BigType
-		}
-	}
-	outer := g.stmts
-	g.stmts = nil
-	for i := range r.Stmts {
-		s := r.Stmts[i]
-		g.stmt(&s)
-	}
-	exit := func(args []V, recv []bool, what string) {
-		for j, a := range args {
+	walk := &rowWalk{stmts: &g.stmts, loops: &g.loopParams, stmt: g.stmt,
+		pi: func(v V) {
+			if g.isB(v) {
+				g.f.Types[v] = core.BigType
+			}
+		},
+		// a value leaving is widened where its receiver is exact, taken back into the word where not (a refusal if it cannot be)
+		exit: func(a V, recv []bool, j int, what string) V {
 			if j < len(recv) && recv[j] {
-				args[j] = g.widen(a, what)
-			} else {
-				args[j] = g.word(a, what)
+				return g.widen(a, what)
 			}
-		}
+			return g.word(a, what)
+		},
+		held: g.isB,
 	}
-	switch r.T {
-	case TYield, TBreak:
-		exit(r.Args, recv, "a result")
-	case TContinue:
-		if n := len(g.loopParams); n > 0 {
-			ps := g.loopParams[n-1]
-			pr := make([]bool, len(ps))
-			for j, p := range ps {
-				pr[j] = g.isB(p)
-			}
-			exit(r.Args, pr, "a loop variable")
-		}
-	}
-	r.Stmts = g.stmts
-	g.stmts = outer
-	if r.T == TBranch {
-		g.region(r.Then, recv)
-		g.region(r.Else, recv)
-	}
+	walk.region(r, recv)
 }
 
 func (g *bigs) recvOf(res []V) []bool {

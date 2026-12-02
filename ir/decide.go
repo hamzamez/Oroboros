@@ -31,6 +31,9 @@ import (
 // Legality is the decision's report.
 type Legality struct {
 	Ops, Proven int
+	// TermCounted: a term's statements (FromTerm) counted, each unproven, trapped or closed rather than proven: after the double
+	// word's expansion, a theory not proven where it is inlined (ExpandDouble)
+	TermCounted int
 	Unproven    []string // "prim [lo, hi] in source", the refusal's lines
 	// Outside: an unproven operation IS bounded, only not by this target's
 	// word, so declaring the range is the answer (ADR 0026).
@@ -138,6 +141,11 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 		// program's term (lo + (hi − lo) / 2 is proven by relating its quotient to hi − lo, which no digit is)
 		if s.Held && !PlantExpansionRedecided {
 			rep.Ops++
+			// ITS VERDICT, a proof or, under -checked, a trap (ADR 0210): a trapped operation keeps its trap
+			if s.Mode == MTrap && !PlantHeldTrapProven {
+				rep.Trapped++
+				return
+			}
 			rep.Proven++
 			if arith {
 				s.Mode = MExact
@@ -196,6 +204,9 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 			}
 		}
 		rep.Ops++
+		if s.FromTerm {
+			rep.TermCounted++
+		}
 		if proven {
 			rep.Proven++
 			if arith {
@@ -251,6 +262,10 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 	rep.Proven += f.taken
 	return rep
 }
+
+// PlantHeldTrapProven reads a Held operation's trap as a proof, so its mode becomes exact: a -checked sum beside the double word
+// loses its trap once the function is expanded (TestBlochsMidpointIsProven).
+var PlantHeldTrapProven bool
 
 // PlantExpansionRedecided decides the program's operations again after the double word's expansion, as before: Bloch's
 // midpoint without lo <= hi is refused on Go (TestBlochsMidpointIsProven).

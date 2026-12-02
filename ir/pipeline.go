@@ -449,7 +449,7 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 		// decided again is the theory's statements, each the term's (FromTerm), counted only if unproven
 		first := leg
 		leg = Decide(tg, f, checked)
-		if leg.Proven != leg.Ops {
+		if leg.TermCounted > 0 {
 			return nil, fmt.Errorf("%s: the double word's theory is not proven where it is inlined: %v", name, leg.Refusal(name, tg))
 		}
 		f.taken = first.Ops - leg.Ops

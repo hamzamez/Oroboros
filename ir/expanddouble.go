@@ -30,9 +30,6 @@ const digitType = "int 0 18446744073709551615"
 // otherwise bypasses where it takes a function (TestTheDoubleWordOnEveryHost's planted printer faults). Not a fault.
 var DoubleExpansionOff bool
 
-// PlantExpandUnproven expands a function the decision did not prove whole, its trapped operations Held as proven: a -checked
-// sum beside the double word loses its trap (TestBlochsMidpointIsProven).
-var PlantExpandUnproven bool
 
 // ExpandDouble expands f's double word into its theory, where the target's printer is Go's: whether it did.
 func ExpandDouble(tg *emit.Target, f *Func, leg *Legality) (bool, error) {
@@ -43,9 +40,9 @@ func ExpandDouble(tg *emit.Target, f *Func, leg *Legality) (bool, error) {
 	if strings.HasPrefix(f.Name, doublePrefix) {
 		return false, nil
 	}
-	// ONLY A PROGRAM THE DECISION PROVED WHOLE: its legality is kept through the expansion (Held), and a trapped or refused
-	// operation is the printer's
-	if !PlantExpandUnproven && (leg == nil || leg.Proven != leg.Ops) {
+	// ONLY A PROGRAM THE DECISION ACCEPTED: each operation proven or, under -checked, trapped or closed on the word (Lemma C);
+	// its legality is kept through the expansion (Held, a trap a trap). A refused one is refused, and nothing is printed of it
+	if leg == nil || leg.Proven+leg.Trapped+leg.Closed != leg.Ops {
 		if os.Getenv("ORO_EXPANDWHY") != "" && len(Doubles(f)) > 0 {
 			fmt.Fprintln(os.Stderr, "expanddouble:", f.Name, "left to the printer: not proven whole")
 		}
@@ -86,7 +83,8 @@ func ExpandDouble(tg *emit.Target, f *Func, leg *Legality) (bool, error) {
 	// what the expansion wrote is the theory's term; everything else is the program's, as the decision proved it
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
-			if s := &r.Stmts[i]; !s.FromTerm {
+			// a closed one (Lemma C) is decided again, as it was: closed by its operands, which the expansion does not change
+			if s := &r.Stmts[i]; !s.FromTerm && (s.Mode == MTrap || x.provenAt(s)) {
 				s.Held = true
 			}
 		}
@@ -292,6 +290,14 @@ func (x *dexp) byDivisor(out []Stmt, s *Stmt, d int64) []Stmt {
 		out, _ = x.callTo(out, "sgn", []V{h, r[0]}, s.Res)
 	}
 	return out
+}
+
+// provenAt says s's result was proven in the word by the decision before the expansion.
+func (x *dexp) provenAt(s *Stmt) bool {
+	if len(s.Res) != 1 || int(s.Res[0]) >= len(x.fs) {
+		return true // a statement the expansion did not count, or wrote: Held is read only of counted ones
+	}
+	return x.fs[s.Res[0]].v.within(ei(x.tg.Word.Lo), ei(x.tg.Word.Hi)) || x.tg.Word.Unsigned && x.fs[s.Res[0]].v.within(ep{}, u64Max)
 }
 
 // etab says v is a table of E (a buffer or a frozen table), whose stride the expansion makes it.

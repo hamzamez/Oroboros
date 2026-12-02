@@ -44,8 +44,9 @@ correct program it had proven:
   wrote.
 - **Refuse the expansion or the conversion where a relation would be lost.** That makes ρ depend on what the logic can still
   see, which is no property of the value.
-- **Hold every operation, proven or not.** An unproven or trapped one is the program's refusal or trap, and holding it would
-  print a trap away (`PlantExpandUnproven`).
+- **Hold every operation, proven or not.** An unproven one is the program's refusal. A trapped one is held as a trap, its verdict
+  ([checkedheld](../../gauntlet/results/checkedheld-2026-12-02.md)), and read as a proof it would print the trap away
+  (`PlantHeldTrapProven`).
 
 ## Consequences
 
@@ -58,6 +59,6 @@ The relational layer's reading of the words' conversions (relWord) now serves on
 `PlantRelateWordsOpaque` is witnessed with `PlantRepresentationRedecided`, and so is `PlantAscriptionNoThreshold`
 (an ascription's widening threshold, read where ρ's passes leave ascriptions).
 
-Planted faults: `PlantExpansionRedecided`, `PlantExpandUnproven`, `PlantResidueRedecided` (its witness the mode:
+Planted faults: `PlantExpansionRedecided`, `PlantHeldTrapProven`, `PlantResidueRedecided` (its witness the mode:
 `TestAnOperationOverResiduesIsTheRings`), `PlantRepresentationRedecided` and `PlantUConstantSupply`
 (`TestTheSignedReadingOfAnUnsignedWordCompiles`).

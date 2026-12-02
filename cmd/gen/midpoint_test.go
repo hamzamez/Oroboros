@@ -125,16 +125,18 @@ func TestBlochsMidpointIsProven(t *testing.T) {
 	if err == nil {
 		t.Errorf("with PlantExpansionRedecided, the midpoint without lo <= hi should be refused on Go, so the witness can fail")
 	}
-	// and only a program the decision proved whole is expanded: a trapped operation keeps its trap under -checked
+	// and a function -checked traps is expanded too, its trap Held as its verdict (ADR 0210): the double word's sum the theory's
+	// digits, the program's sum still trapped
 	trapped := "use go\nexport fn f(a ∈ -2^63..2^63-1, b ∈ -2^63..2^63-1) (Int) { go.wadd((a + b) / 2 + a, 1) }\n"
-	if code, err := genChecked(t, "go", trapped); err != nil || !strings.Contains(code, "int overflow") {
-		t.Errorf("a trapped sum beside the double word, -checked: want its trap, got %v\n%s", err, code)
+	if code, err := genChecked(t, "go", trapped); err != nil || !strings.Contains(code, "int overflow") ||
+		strings.Contains(code, "uint64(int64(") {
+		t.Errorf("a trapped sum beside the double word, -checked: want its trap and the theory's digits, got %v\n%s", err, code)
 	}
-	ir.PlantExpandUnproven = true
+	ir.PlantHeldTrapProven = true
 	code, err = genChecked(t, "go", trapped)
-	ir.PlantExpandUnproven = false
+	ir.PlantHeldTrapProven = false
 	if err != nil || strings.Contains(code, "int overflow") {
-		t.Errorf("with PlantExpandUnproven, the trap should be lost (Held), so the witness can fail: %v", err)
+		t.Errorf("with PlantHeldTrapProven, the trap should be lost, so the witness can fail: %v", err)
 	}
 }
 

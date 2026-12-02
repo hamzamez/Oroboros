@@ -2,6 +2,7 @@ package eval
 
 import (
 	"fmt"
+	"reflect"
 	"sort"
 	"strings"
 
@@ -55,7 +56,8 @@ func (s slot) leaves(f func(k int, lf core.Leaf)) {
 func (e *ev) load(s slot) Val {
 	vs := map[string]Val{}
 	s.leaves(func(k int, lf core.Leaf) {
-		d := e.one_(core.SlotLeafName(s.name, k, "get"), nil)
+		key := core.SlotLeafName(s.name, k, "get")
+		d := e.one_(key, nil)
 		var v Val = d
 		switch x := core.OptionElem(lf.Type); {
 		case x != "":
@@ -68,18 +70,14 @@ func (e *ev) load(s slot) Val {
 				e.lens = map[ir.V]Val{}
 			}
 			e.lens[d.v] = n
-			if e.slotTab == nil {
-				e.slotTab = map[ir.V]string{}
-			}
 			v = e.tabulate(rule{n, t})
-			if c, ok := v.(tab); ok && len(c.cols) == 1 {
-				if cd, ok := c.cols[0].(dyn); ok {
-					e.slotTab[cd.v] = fmt.Sprintf("%s@%d", core.SlotLeafName(s.name, k, "get"), e.hostN)
-				}
-			}
 		default:
 			e.sorts[d.v] = e.kindOf(lf.Type)
 		}
+		if e.loaded == nil {
+			e.loaded = map[string]loaded{}
+		}
+		e.loaded[key] = loaded{v, e.stamp(key)}
 		vs[strings.Join(lf.Path, ".")] = v
 	})
 	var build func(ty string, path []string) Val
@@ -99,9 +97,6 @@ func (e *ev) load(s slot) Val {
 
 // one_ is a slot's primitive applied, its value if it has one.
 func (e *ev) one_(name string, as []ir.V) dyn {
-	if len(as) > 0 {
-		e.hostN++ // a slot written
-	}
 	p, ok := e.tg.Prims[name]
 	if !ok {
 		e.refuse("%s is no leaf of a callback's state", name)
@@ -112,10 +107,68 @@ func (e *ev) one_(name string, as []ir.V) dyn {
 	return dyn{e.b.Call(e.cur.Region, name, p, as)[0]}
 }
 
+// A LEAF WRITTEN BACK AS ITS OWN READ IS NOT WRITTEN: set ∘ get is the identity (the lens law GetPut), where nothing between could
+// have written the leaf, no host call (which may reach a slot) and no write of that leaf (a write of another is disjoint storage).
+// So a function lent the whole state writes only the leaves it changed, and Prune removes the reads nothing else needs: TinyRetroPad's
+// commands copied the window's eight leaves out and back at each call (shapes-2026-12-02). An Option's leaf is its retraction, and
+// s ∘ r is the identity on the slot's image (ADR 0164); a table's, its copy, the case 419f2edd had alone.
+type loaded struct {
+	v     Val
+	stamp string
+}
+
+// stamp is what a leaf's read depends on: the host calls before it and the leaf's own writes.
+func (e *ev) stamp(key string) string {
+	if PlantStampBlindToHosts {
+		return fmt.Sprintf("@%d", e.leafSets[key])
+	}
+	return fmt.Sprintf("%d@%d", e.hostN, e.leafSets[key])
+}
+
+// sameVal says a and b are one value, through the renamings of the joins between.
+func (e *ev) sameVal(a, b Val) bool {
+	switch x := a.(type) {
+	case dyn:
+		y, ok := b.(dyn)
+		return ok && e.name(x.v) == e.name(y.v)
+	case tup:
+		y, ok := b.(tup)
+		if !ok || len(x.vs) != len(y.vs) {
+			return false
+		}
+		for i := range x.vs {
+			if !e.sameVal(x.vs[i], y.vs[i]) {
+				return false
+			}
+		}
+		return true
+	case tab:
+		y, ok := b.(tab)
+		if !ok || len(x.cols) != len(y.cols) {
+			return false
+		}
+		for i := range x.cols {
+			if !e.sameVal(x.cols[i], y.cols[i]) {
+				return false
+			}
+		}
+		return true
+	}
+	return reflect.DeepEqual(a, b)
+}
+
+// PlantStampBlindToHosts stamps a leaf's read without the host calls before it: a leaf read, a host call that may write it, and
+// the read written back is then not written (TestALeafIsWrittenBackOnlyWhereItChanged).
+var PlantStampBlindToHosts bool
+
 // save writes what a slot holds, each leaf in its set.
 func (e *ev) save(s slot, v Val) {
 	s.leaves(func(k int, lf core.Leaf) {
+		key := core.SlotLeafName(s.name, k, "get")
 		x := e.along(v, lf.Path[len(s.path):])
+		if r, ok := e.loaded[key]; ok && r.stamp == e.stamp(key) && e.sameVal(x, r.v) {
+			return
+		}
 		what := s.name
 		if len(lf.Path) > 0 {
 			what = lf.PathOf()
@@ -131,16 +184,15 @@ func (e *ev) save(s slot, v Val) {
 				e.require(p, args, core.ClaimDef, e.what(p, args)+" at "+what)
 			}
 			e.tableIn(e.table(x), lf.Type, core.ClaimDef, what)
-			if t, ok := x.(tab); ok && len(t.cols) == 1 {
-				if d, ok := t.cols[0].(dyn); ok && e.slotTab[e.name(d.v)] == fmt.Sprintf("%s@%d", core.SlotLeafName(s.name, k, "get"), e.hostN) {
-					return // what was read of it, with no call between that could write it: set ∘ get is the identity
-				}
-			}
 			h = x
 		default:
 			h = e.in(x, lf.Type, core.ClaimDef, what)
 		}
 		e.one_(core.SlotLeafName(s.name, k, "set"), []ir.V{e.atom(h)})
+		if e.leafSets == nil {
+			e.leafSets = map[string]int{}
+		}
+		e.leafSets[key]++
 	})
 }
 

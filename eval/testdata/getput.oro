@@ -1,0 +1,23 @@
+// A slot's leaf is written back only where it changed, or where a host call between its read and the write could have changed it
+// (TestALeafIsWrittenBackOnlyWhereItChanged): on one message the state is read whole, a message posted, and the state written back
+// as read, both leaves; on another a alone changes, with no call, and b is not written.
+use windows/winuser
+use windows/windef
+use windows/minwindef
+
+set S = record { a ∈ 0..1000, b ∈ 0..1000 }
+
+fn step(s ∈ S inout, h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (minwindef.LRESULT) where winuser.message(m, w, l) {
+    case {
+        m == 32769 -> { t = s; ignore(winuser.PostMessageA('some(h), 32770, 0, 0)); s := t; 0 }
+        m == 32771 -> { s.a := 7; 0 }
+        else -> winuser.DefWindowProcA(h, m, w, l)
+    }
+}
+
+export fn main() {
+    var s := record { a : 0, b : 0 }
+    wc = record { style : 0, lpfnWndProc : fn(h, m, w, l) { step(s, h, m, w, l) }, cbClsExtra : 0, cbWndExtra : 0,
+        hInstance : 'none, hIcon : 'none, hCursor : 'none, hbrBackground : 'none, lpszClassName : "OroGetPut" }
+    ignore(winuser.RegisterClassA(wc))
+}

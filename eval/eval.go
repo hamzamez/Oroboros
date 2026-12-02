@@ -41,7 +41,8 @@ type ev struct {
 	watch   *seen
 	consts_ map[constKey]tab // a table of constants, made once where it is (constTable)
 	hoisted []ir.Stmt        // what constTable made, for the body's top
-	slotTab map[ir.V]string  // a table read from a slot: the slot's leaf, and how many host calls were made before
+	loaded   map[string]loaded // each slot leaf's last read and its stamp (slots.go, set ∘ get)
+	leafSets map[string]int    // each slot leaf's writes so far
 	hostN   int
 	entryOf string
 	defs    int          // how many definitions the point is in, the entry point not counted
@@ -294,7 +295,7 @@ func (e *ev) fresh(n Val, shape Val) tab {
 
 // fill stores the rule f at every index of b.
 func (e *ev) fill(b tab, n Val, f Val) tab {
-	body := &region{Region: &ir.Region{Params: e.b.FreshN(1 + len(b.cols))}}
+	body := &region{Region: &ir.Region{Params: e.b.FreshN(1 + len(b.cols))}, many: true} // the rule's body, at every index
 	i := dyn{body.Params[0]}
 	cols := make([]Val, len(b.cols))
 	for k := range cols {
@@ -317,6 +318,7 @@ func (e *ev) fill(b tab, n Val, f Val) tab {
 	})
 	args := append([]ir.V{e.atom(integer(0))}, e.atoms(b.cols)...)
 	res := e.b.FreshN(len(b.cols))
+	e.pendingFor(body)
 	e.emit(ir.Stmt{Op: ir.OLoop, Args: args, Res: res, Sub: []*ir.Region{body.Region}})
 	out := tab{shape: b.shape, live: true}
 	for _, r := range res {
@@ -771,11 +773,24 @@ func (e *ev) leave(v Val, first int) Val {
 	return v
 }
 
-// constTable is a table of constants as the program holds it: made once, where nothing it depends on is not yet made, which is the
-// top of the function, or of the function a host is given that it is in, and read wherever it is read. Made at each read, a literal
-// table read in a loop was allocated at each turn (the JSON tree on windows, 2.3x the old compiler's; it bound it once).
+// constTable is a table of constants as the program holds it: made where it is read, once per run of that point; and where that
+// point may run more than once, a loop's body or a rule's, made once in front of the outermost such loop, where everything it
+// depends on (constants) is already made. Made at each read, a literal table read in a loop was allocated at each turn (the JSON
+// tree on windows, 2.3x the old compiler's); made at the function's top whatever reads it (7e59053e), the window procedure built
+// every command's tables at every message, each read only in its command's arm (trp.exe 36,864 → 45,056 bytes).
 func (e *ev) constTable(g graph) tab {
-	// the function's own top, unless the table is read in a function a host is given, where it is made where it is read
+	// the outermost region around the read that may run more than once, if any
+	var top *region
+	for _, r := range append(append([]*region(nil), e.outer...), e.cur) {
+		if r.many {
+			top = r
+			break
+		}
+	}
+	if top == nil && !PlantConstTableAtTop {
+		return e.materialize(g) // the point runs once: made there, in the arm that reads it
+	}
+	// a function a host is given is its own top: made where it is read
 	if e.cur.fn {
 		return e.materialize(g)
 	}
@@ -784,7 +799,10 @@ func (e *ev) constTable(g graph) tab {
 			return e.materialize(g)
 		}
 	}
-	key := constKey{nil, &g.vs[0], len(g.vs)}
+	if PlantConstTableAtTop {
+		top = nil
+	}
+	key := constKey{top, &g.vs[0], len(g.vs)}
 	if t, ok := e.consts_[key]; ok {
 		return t
 	}
@@ -801,8 +819,13 @@ func (e *ev) constTable(g graph) tab {
 		cols[c] = e.one(ir.Stmt{Op: ir.OArray, Args: as})
 	}
 	e.cur = cur
-	// placed at the body's top when it is done (hoisted): a region being written is truncated to a length where code is undone
-	e.hoisted = append(e.hoisted, r.Stmts...)
+	// placed in front of the loop when the loop is made (pendingFor), or under the fault at the body's top (top): a region being
+	// written is truncated to a length where code is undone, so nothing is placed in one while it is written
+	if top == nil {
+		e.hoisted = append(e.hoisted, r.Stmts...)
+	} else {
+		top.pending = append(top.pending, r.Stmts...)
+	}
 	t := tab{shape: shape, cols: cols}
 	if e.consts_ == nil {
 		e.consts_ = map[constKey]tab{}
@@ -811,11 +834,23 @@ func (e *ev) constTable(g graph) tab {
 	return t
 }
 
+// pendingFor emits, in front of the loop whose body is body, the tables of constants made for it.
+func (e *ev) pendingFor(body *region) {
+	for _, s := range body.pending {
+		e.emit(s)
+	}
+	body.pending = nil
+}
+
 type constKey struct {
 	top *region
 	at  *Val
 	n   int
 }
+
+// PlantConstTableAtTop makes every table of constants at its function's top, as 7e59053e did: TinyRetroPad's window procedure then
+// builds every command's tables at every message (TestAConstantTableIsMadeWhereItIsRead).
+var PlantConstTableAtTop bool
 
 // materialize is a table of constants made where it is read.
 func (e *ev) materialize(g graph) tab {

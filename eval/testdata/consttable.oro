@@ -1,0 +1,19 @@
+// A table of constants is made where it is read, in the arm that reads it, and once in front of a loop that reads it
+// (TestAConstantTableIsMadeWhereItIsRead).
+
+export fn pick(c ∈ Bool, i ∈ 0..2) (Int) {
+    if c {
+        t = array { 10, 20, 30 }
+        t[i]
+    } else {
+        0
+    }
+}
+
+export fn sum(n ∈ 0..100) (Int) {
+    t = array { 1, 2, 3 }
+    loop k = 0, s = 0 {
+        k < n -> again(k + 1, s + t[k % 3])
+        else -> s
+    }
+}

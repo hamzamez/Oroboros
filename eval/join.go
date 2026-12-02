@@ -14,6 +14,9 @@ type region struct {
 	over   []ir.V // what was written over in it
 	many   bool   // it may run more than once
 	fn     bool   // a function a host is given: its own top
+	// pending is what constTable made for a read in this region, when it is the outermost one around the read that may run more
+	// than once: placed in front of its loop, once
+	pending []ir.Stmt
 }
 
 // exit is where an edge leaves: the region it leaves, its value, and what the places hold there.

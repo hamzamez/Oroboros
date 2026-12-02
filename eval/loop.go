@@ -208,6 +208,7 @@ func (e *ev) loop(t Loop, en *env) Val {
 		}
 		v, st, res := e.merge(xs, mark, e.store)
 		e.store = st
+		e.pendingFor(body)
 		e.emit(ir.Stmt{Op: ir.OLoop, Args: args, Res: res, Sub: []*ir.Region{body.Region}})
 		open := false
 		for _, x := range xs {

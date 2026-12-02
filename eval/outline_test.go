@@ -1,6 +1,8 @@
 package eval_test
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -78,5 +80,92 @@ func TestTheEvaluatorsBuffersAreReleased(t *testing.T) {
 	defer func() { ir.PlantNewUnreleased = false }()
 	if m := frees(); m >= n {
 		t.Fatalf("%d releases, and as many or more (%d) under the planted fault: the buffers are not released", n, m)
+	}
+}
+
+// A TABLE OF CONSTANTS IS MADE WHERE IT IS READ, once per run of that point: in the arm that reads it, and once in front of a loop
+// that reads it (7e59053e had made every one at its function's top, so TinyRetroPad's window procedure built every command's
+// tables at every message). The fault puts them back at the top.
+func TestAConstantTableIsMadeWhereItIsRead(t *testing.T) {
+	where := func() (topPick, inLoop, beforeLoop int) {
+		us, err := compileWith("go", "testdata/consttable.oro", "", "a", false, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, u := range us {
+			body := u.Func.Body
+			switch {
+			case strings.HasSuffix(u.Func.Name, "pick"):
+				for _, s := range body.Stmts {
+					if s.Op == ir.OArray {
+						topPick++
+					}
+				}
+			case strings.HasSuffix(u.Func.Name, "sum"):
+				for _, s := range body.Stmts {
+					if s.Op == ir.OArray {
+						beforeLoop++
+					}
+					if s.Op == ir.OLoop {
+						var walk func(r *ir.Region)
+						walk = func(r *ir.Region) {
+							for _, x := range r.Stmts {
+								if x.Op == ir.OArray {
+									inLoop++
+								}
+								for _, sub := range x.Sub {
+									walk(sub)
+								}
+							}
+							if r.T == ir.TBranch {
+								walk(r.Then)
+								walk(r.Else)
+							}
+						}
+						walk(s.Sub[0])
+					}
+				}
+			}
+		}
+		return
+	}
+	if top, in, before := where(); top != 0 || in != 0 || before != 1 {
+		t.Errorf("pick's table at its top %d time(s), want 0; sum's in its loop %d, want 0, and before it %d, want 1", top, in, before)
+	}
+	eval.PlantConstTableAtTop = true
+	defer func() { eval.PlantConstTableAtTop = false }()
+	if top, _, _ := where(); top == 0 {
+		t.Error("PlantConstTableAtTop leaves pick's table in its arm: the test cannot see the fault")
+	}
+}
+
+// A LEAF IS WRITTEN BACK ONLY WHERE IT CHANGED (set ∘ get is the identity, the lens law GetPut), or where a host call between its
+// read and its write could have changed it: so a function lent a callback's state writes what it changed, and TinyRetroPad's
+// commands no longer copy the window's eight leaves out and back. The premise is the stamp: blind to host calls, the state read
+// before a posted message and written back whole after it is not written, and what the call changed would stay.
+func TestALeafIsWrittenBackOnlyWhereItChanged(t *testing.T) {
+	// the callback's IR_A, which the evaluator writes where ORO_IRA says (keep.go)
+	at := filepath.Join(t.TempDir(), "getput")
+	t.Setenv("ORO_IRA", at)
+	sets := func() (a, b int) {
+		if _, err := compileWith("windows", "testdata/getput.oro", "", "a", false, nil); err != nil {
+			t.Fatal(err)
+		}
+		text, err := os.ReadFile(at + ".cb")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(string(text), "PostMessageA") {
+			t.Fatalf("the callback's text is not the step's: %s", text)
+		}
+		return strings.Count(string(text), "slot1~0~set"), strings.Count(string(text), "slot1~1~set")
+	}
+	if a, b := sets(); a != 2 || b != 1 {
+		t.Errorf("in the callback, leaf a written %d time(s), want 2 (after the call, and its 7); leaf b %d, want 1 (after the call)", a, b)
+	}
+	eval.PlantStampBlindToHosts = true
+	defer func() { eval.PlantStampBlindToHosts = false }()
+	if a, b := sets(); a != 1 || b != 0 {
+		t.Errorf("PlantStampBlindToHosts writes a %d and b %d time(s), want 1 and 0: the test cannot see the fault", a, b)
 	}
 }

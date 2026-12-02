@@ -6557,3 +6557,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 1 change(s):
 
 - compiler output changed — `examples/big/stein.oro browser`
+
+## 2026-12-02 — on 83aeecf1, with uncommitted changes
+
+**Reason:** ADR 0208: an ascription chooses no representation; the differential case ascription-double added (n·n in the double word on go, java, windows; BigInt on browser); no other emitted file changes
+
+1087 runs: 728 emitted, 359 refused; 14488 of 14540 integer operations bounded, 2139 of 2457 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `gauntlet/differential/cases/ascription-double.oro browser`
+- new source — `gauntlet/differential/cases/ascription-double.oro go`
+- new source — `gauntlet/differential/cases/ascription-double.oro java`
+- new source — `gauntlet/differential/cases/ascription-double.oro windows`

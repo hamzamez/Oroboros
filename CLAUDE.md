@@ -908,7 +908,7 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
-- **Provability**: **14,482 of 14,534** integer operations proven inside their target's word, the 52 left
+- **Provability**: **14,488 of 14,540** integer operations proven inside their target's word, the 52 left
   meant to be refused (`examples/int/`, `kara`) or in a case whose `run` takes an unbounded parameter
   (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **2,139 of 2,457** loops proven to
   terminate (size-change termination; of the 318 left, one is TinyRetroPad's loop over its messages, whose end is Windows', twelve are `words`' (`examples/map/words.oro`: its scans, and on windows its map's heap and slots), two are `pe`'s on windows, which compiles there since ADR 0176, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 38 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21, shortcircuit-win's since disjuncts-2026-11-27), among
@@ -1407,6 +1407,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A place is a static value, with three rules; a `var` may stand around a jump | [0205](docs/decisions/0205-a-place-is-a-static-value.md) |
 | A compiled entry point states its sets | [0206](docs/decisions/0206-an-entry-point-states-its-sets.md) |
 | The gate while the compiler is rewritten: answers, proofs and time, not bytes | [0207](docs/decisions/0207-the-gate-while-the-compiler-is-rewritten.md) |
+| An ascription chooses no representation: a value the double word holds is E's (`square(n) / 2^40` in two words); completes 0150, amends 0034's (D) | [0208](docs/decisions/0208-an-ascription-chooses-no-representation.md) |
 
 ## Build commands
 

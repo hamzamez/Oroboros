@@ -231,9 +231,11 @@ func TestADeclaredWideningSurvivesInlining(t *testing.T) {
 	}
 	// `scaled` is not exported and `run` returns an ordinary `int`, so after
 	// inlining nothing in the residual mentions a big type — except the
-	// ascription.
+	// ascription. Seven steps take the accumulator to 57·999983⁷ ≈ 5.7·10⁴³,
+	// past the double word, which would hold six (ADR 0208: an ascription
+	// demands nothing of a value the double word holds).
 	src := `fn scaled(n ∈ 0..50) (0..2^200) {
-    loop acc = n + 7, i = 0 { i >= 6 -> acc; else -> again(acc * 999983, i + 1) }
+    loop acc = n + 7, i = 0 { i >= 7 -> acc; else -> again(acc * 999983, i + 1) }
 }
 export fn run(n ∈ 0..50) (Int) { scaled(n) % 100000000 }
 `

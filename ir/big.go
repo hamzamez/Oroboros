@@ -42,8 +42,9 @@ import (
 //	      word is a Horner spine of words, core/read.go).
 //	(D) DEMAND. A position that requires an exact integer demands its value:
 //	    the function's result declared above the word, a primitive's `big`
-//	    argument, an ascription above the word (a claim inlined, whose value is
-//	    its operand's: ADR 0079), every incoming value of a join
+//	    argument, an ascription above the word where no double word holds its
+//	    operand (a claim inlined, whose value is its operand's: ADR 0079; a value
+//	    E holds is E's or D_A's, ADR 0208), every incoming value of a join
 //	    in B, and every operand of an operation in B (both operands of a
 //	    comparison with one in B). A demanded v is in B iff fact(v) ⊄ S;
 //	    otherwise it stays in the word and is widened where it is used, by the
@@ -160,6 +161,7 @@ func selectBig(tg *emit.Target, f *Func, sig *core.Sig, bits int, signed, closed
 }
 
 type bigs struct {
+	inE      map[V]bool // the double word's selection at the rung's input (heldInE)
 	tg       *emit.Target
 	f        *Func
 	closed   bool // a closed term held exactly is its constant (selectBig)
@@ -207,6 +209,10 @@ type bigs struct {
 // there the ascriptions are not placed: stein's gcd over Nat on windows, its
 // D_A non-empty, compiled in 40 s without them and did not end in an hour with
 // them (pairsel-2026-11-21). Everywhere else the rung runs, they are owed.
+// PlantAscriptionDemands makes an ascription above the word demand ℤ of a value the double word holds, as ADR 0079's
+// consent did: `square(n) / 2^40` is then held in ℤ on Go and refused on windows (TestAnAscriptionKeepsTheDoubleWord).
+var PlantAscriptionDemands bool
+
 // PlantAscribeRenumbered renumbers the function before the rung's ascriptions read their facts, as before 2026-12-02:
 // TestTheRungAscribesItsInputsFacts must see a loop made ⊥.
 var PlantAscribeRenumbered bool
@@ -353,6 +359,31 @@ func langOp(s *Stmt) bool {
 
 // collect reads the constraints off f once: the operations, the joins, the
 // fixed demands and the seeds.
+// heldInE says the double word's selection takes v (doublesAfterTheRung).
+func (g *bigs) heldInE(v V) bool {
+	if g.tg.DoubleWidth != 128 || !inDouble(g.fs[v].v) {
+		return false
+	}
+	if g.inE == nil {
+		g.inE = doublesAfterTheRung(g.tg, g.f)
+	}
+	return g.inE[v]
+}
+
+// doublesAfterTheRung is the double word's selection as the pipeline takes it after the rung, read at the rung's input: on a
+// copy of f with its keeping ascriptions erased (eraseTheKeeping's, here without renumbering, so a value is the copy's too).
+// The rung's demand (heldInE) and D_A (exact.go) both read it, so a value the double word holds is demanded by neither.
+func doublesAfterTheRung(tg *emit.Target, f *Func) map[V]bool {
+	c := f.Clone()
+	c.facts = f.facts
+	if !PlantAscriptionDemands {
+		eraseTheIf(c, keeping, false)
+		c.facts = nil
+	}
+	SelectDouble(tg, c)
+	return Doubles(c)
+}
+
 func (g *bigs) collect(sig *core.Sig) {
 	f := g.f
 
@@ -478,7 +509,9 @@ func (g *bigs) collect(sig *core.Sig) {
 				}
 			case s.Op == OThe && len(s.Res) == 1 && len(s.Args) == 1:
 				g.root[s.Res[0]] = s.Args[0]
-				if g.bigType(s.Type) {
+				// AN ASCRIPTION CHOOSES NOTHING (ADR 0208; ADR 0150: no declared set consents): a value the double word holds
+				// is E's, so the ascription demands ℤ only of a value the double word's selection does not take
+				if g.bigType(s.Type) && (!g.heldInE(s.Args[0]) || PlantAscriptionDemands) {
 					g.dem[s.Args[0]] = true
 				}
 			case s.Op == OIf && len(s.Sub) == 2, isScope(s):

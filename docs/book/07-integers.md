@@ -1338,9 +1338,10 @@ gen: square: the body does not establish 0 <= result && result <= 12089258196146
 `square(2^41)` would be 2⁸², past the claim. The claim is about every argument, so the call that
 breaks it need not be written for the program to be refused.
 
-**A value above the word comes back down where it is proven to fit.** Squaring and then
-dividing gives a number in [0, 2⁴⁰], and the compiler brings it back into the word by the
-inclusion's inverse, `Int64`, which loses nothing on a value proven inside the word:
+**A value above the word comes back down where it is proven to fit.** Squaring gives a number
+up to 2⁸⁰, which the double word holds (§7.9), and dividing by 2⁴⁰ gives one in [0, 2⁴⁰], which
+the compiler brings back into the word, losing nothing on a value proven inside it. `square`'s
+`Nat` is a claim, and chooses nothing:
 
 <!-- file docs/book/code/integers/down.oro -->
 ```go
@@ -1352,9 +1353,11 @@ export fn scaled(n ∈ 0..2^40) (0..2^40) { square(n) / 2^40 }
 <!-- gen go docs/book/code/integers/down.oro -->
 ```go
 …
-    v14 := (new(big.Int).Quo(v11, v13))
-    v15 := (int(v14.Int64()))
-    return v15
+    v9h0, v9l := bits.Mul64(uint64(v0), uint64(v0))
+    v9h := v9h0 + uint64(v0)*uint64(v0 >> 63) + uint64(v0 >> 63)*uint64(v0)
+    v11ql := v9l>>40 | v9h<<24
+    v11 := int(v11ql)
+    return v11
 }
 ```
 

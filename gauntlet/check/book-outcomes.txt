@@ -1061,7 +1061,7 @@ windows	docs/book/code/integers/clamp.oro	0
 windows	docs/book/code/integers/compare.oro	0	
 windows	docs/book/code/integers/corner.oro	0	
 windows	docs/book/code/integers/divide.oro	0	
-windows	docs/book/code/integers/down.oro	1	gen: gen-scaled: a lt of [-inf, +inf] against [0, 18446744073709551615]: one is held in the unsigned word and the other may be negative, and no realization holds both (ADR 0026, ADR 0033). The two agr
+windows	docs/book/code/integers/down.oro	0	
 windows	docs/book/code/integers/edge.oro	0	
 windows	docs/book/code/integers/euclid.oro	1	gen: gen-is-even: its parameter n ∈ Int is any integer, and an entry point of target windows takes no integer above its word: its callers are C's, and C has none (K(ℕ*) is this program's own). Bound i
 windows	docs/book/code/integers/facts.oro	0	

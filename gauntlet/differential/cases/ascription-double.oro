@@ -1,0 +1,10 @@
+// AN ASCRIPTION CHOOSES NOTHING (ADR 0208, rhotrace-2026-12-02): `square`'s declared `Nat`, inlined, is an
+// ascription on n·n, which lies in [0, 2⁸⁰], the double word's; the quotient by 2⁴⁰ is back in the word.
+// Held in E on Go, the JVM and windows (it was ℤ on Go and the JVM, and refused on windows); BigInt on
+// JavaScript, which has no double word. ⌊n²/2⁴⁰⌋ at the top of 0..2⁴⁰, n² near 2⁸⁰, each input unknown to run.
+// opaque
+// expect: 1099511627764 1099511627766 1099511627768 1099511627770 1099511627772 1099511627774 1099511627776
+// inputs: 1099511627770 1099511627771 1099511627772 1099511627773 1099511627774 1099511627775 1099511627776
+fn square(n ∈ Nat) (Nat) { n * n }
+
+export fn run(n ∈ 0..2^40) (0..2^40) { square(n) / 2^40 }

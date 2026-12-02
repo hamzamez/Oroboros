@@ -913,7 +913,7 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
-- **Provability**: **14,488 of 14,540** integer operations proven inside their target's word, the 52 left
+- **Provability**: **14,491 of 14,543** integer operations proven inside their target's word, the 52 left
   meant to be refused (`examples/int/`, `kara`) or in a case whose `run` takes an unbounded parameter
   (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **2,139 of 2,457** loops proven to
   terminate (size-change termination; of the 318 left, one is TinyRetroPad's loop over its messages, whose end is Windows', twelve are `words`' (`examples/map/words.oro`: its scans, and on windows its map's heap and slots), two are `pe`'s on windows, which compiles there since ADR 0176, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 38 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21, shortcircuit-win's since disjuncts-2026-11-27), among

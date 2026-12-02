@@ -1,0 +1,22 @@
+// THE DOUBLE WORD AS ITS THEORY ON GO (iota-research §3.1, TestTheDoubleWordIsItsTheoryOnGo): a − b past every word, compared
+// with 0 in E, which Go now computes by the theory's digits; a and b from a loop's counter, so nothing folds.
+use io
+
+fn cmp(a ∈ -2^63..2^63-1, b ∈ -2^63..2^63-1) (-1..1) {
+    d = a - b
+    if d < 0 { -1 } else { if d > 0 { 1 } else { 0 } }
+}
+
+export fn main() {
+    loop i = 0 {
+        i < 3 -> {
+            a = -9223372036854775807 + i
+            b = 9223372036854775807 - i
+            ignore(io.print_int(cmp(a, b)))
+            ignore(io.print_int(cmp(b, a)))
+            ignore(io.print_int(cmp(a, a)))
+            again(i + 1)
+        }
+        else -> ()
+    }
+}

@@ -82,6 +82,16 @@ is refused by its harness, not by the theory: its expected digits, literals past
 terms held in ℤ there, and a value of U compared with one needs U₆₄ ↪ ℤ (a literal of U in an ordinary comparison compiles on every
 target). The theory's text is every target's; the harness owes a form with no such literal.
 
+**Built** (2026-12-02): stage A, the theory (`emit/double.oro`: `add`, `sub`, `mul`, `neg`, `ltu`, `lts`, `eq`), each instance
+decided on Go, the JVM and windows and run over ℤ against ℤ/2^128 (`TestTheDoubleWordsTheoryIsTheIntegers`, `PlantDoubleNoCarry`).
+Stage B, the expansion on Go (`ir/expanddouble.go`): a function whose every use of E is a sum, a difference, a negation, a
+product, an order or a ring operation read back into the word, and whose joins of E are loops', has E's values as digits and
+its operations as the theory's instances inlined; any other function is left whole to the printer. In the corpus it takes
+`double-word`'s `cmp`, and the theory's order first lost 1.55× to the printer's (`if ah == bh … else …`, a branch); written as the
+printer writes it, `a < b || a == b && c < d`, it runs at the printer's speed (1.7 ns against 1.6–2.4). `PlantDoubleDigitsSwapped`,
+`TestTheDoubleWordIsItsTheoryOnGo`. Next, stage C: quotients and remainders by a constant, shifts, masks and tables of E, so the
+printer's code for each can go.
+
 ## 4. What it costs and what is judged
 
 The emitted text changes on Go, the JVM and JavaScript wherever E or the pair is used (the corpus' double-word cases, JavaScript's

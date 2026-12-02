@@ -5,24 +5,86 @@ package gauntlet
 import "math/bits"
 
 func GenCmp(v0 int, v1 int) int {
-	v23l, v23c := bits.Sub64(uint64(v0), uint64(v1), 0)
-	v23h := uint64(v0 >> 63) - uint64(v1 >> 63) - v23c
-	v25 := (int64(v23h) < int64(uint64(0)) || v23h == uint64(0) && v23l < uint64(0))
-	if v25 {
+	v23 := (uint64(v0))
+	v25 := (v0 >> 63)
+	v26 := (uint64(v25))
+	v27 := (uint64(v1))
+	v29 := (v1 >> 63)
+	v30 := (uint64(v29))
+	v31 := (int(v23))
+	v32 := (int(v27))
+	v33 := (v31 - v32)
+	v34 := (uint64(v33))
+	v35 := ((v23 < v27))
+	var v36 int
+	if v35 {
+		v36 = 1
+	} else {
+		v36 = 0
+	}
+	v43 := (int(v26))
+	v44 := (int(v30))
+	v45 := (v43 - v44)
+	v46 := (v45 - v36)
+	v47 := (uint64(v46))
+	v49 := (uint64(0))
+	v51 := (uint64(0))
+	v53 := (int(v47))
+	v54 := (v53 + -9223372036854775808)
+	v55 := (uint64(v54))
+	v57 := (int(v51))
+	v58 := (v57 + -9223372036854775808)
+	v59 := (uint64(v58))
+	v60 := ((v55 < v59))
+	v61 := (v60 || (((v47 == v51)) && ((v34 < v49))))
+	if v61 {
 		return -1
 	}
-	v30 := (int64(uint64(0)) < int64(v23h) || uint64(0) == v23h && uint64(0) < v23l)
-	if v30 {
+	v72 := (uint64(0))
+	v74 := (uint64(0))
+	v76 := (int(v74))
+	v77 := (v76 + -9223372036854775808)
+	v78 := (uint64(v77))
+	v80 := (int(v47))
+	v81 := (v80 + -9223372036854775808)
+	v82 := (uint64(v81))
+	v83 := ((v78 < v82))
+	v84 := (v83 || (((v74 == v47)) && ((v72 < v34))))
+	if v84 {
 		return 1
 	}
 	return 0
 }
 
 func GenFits(v0 int, v1 int) bool {
-	v23h0, v23l := bits.Mul64(uint64(v0), uint64(v1))
-	v23h := v23h0
-	v25 := (!(uint64(0) < v23h || uint64(0) == v23h && uint64(1000000) < v23l))
-	return v25
+	v23 := (uint64(v0))
+	v25 := (uint64(0))
+	v26 := (uint64(v1))
+	v28 := (uint64(0))
+	v29h0, _ := bits.Mul64(v23, v26)
+	v29h := v29h0
+	v31sl := v29h >> 0
+	v31 := v31sl
+	v32 := (int(v23))
+	v33 := (int(v28))
+	v34 := (v32 * v33)
+	v35 := (int(v31))
+	v36 := (v35 + v34)
+	v37 := (int(v25))
+	v38 := (int(v26))
+	v39 := (v37 * v38)
+	v40 := (v36 + v39)
+	v41 := (uint64(v40))
+	v42 := (int(v23))
+	v43 := (int(v26))
+	v44 := (v42 * v43)
+	v45 := (uint64(v44))
+	v47 := (uint64(1000000))
+	v49 := (uint64(0))
+	v50 := ((v49 < v41))
+	v51 := (v50 || (((v49 == v41)) && ((v47 < v45))))
+	v64 := (!v51)
+	return v64
 }
 
 func GenM7(v0 int) int {
@@ -57,10 +119,39 @@ func GenMid(v0 int, v1 int) int {
 }
 
 func GenOverflows(v0 int, v1 int) bool {
-	v23l, v23c := bits.Add64(uint64(v0), uint64(v1), 0)
-	v23h := uint64(v0 >> 63) + uint64(v1 >> 63) + v23c
-	v25 := (int64(uint64(0)) < int64(v23h) || uint64(0) == v23h && uint64(9223372036854775807) < v23l)
-	return v25
+	v23 := (uint64(v0))
+	v25 := (v0 >> 63)
+	v26 := (uint64(v25))
+	v27 := (uint64(v1))
+	v29 := (v1 >> 63)
+	v30 := (uint64(v29))
+	v31 := (int(v23))
+	v32 := (int(v27))
+	v33 := (v31 + v32)
+	v34 := (uint64(v33))
+	v35 := ((v34 < v23))
+	var v36 int
+	if v35 {
+		v36 = 1
+	} else {
+		v36 = 0
+	}
+	v43 := (int(v26))
+	v44 := (int(v30))
+	v45 := (v43 + v44)
+	v46 := (v45 + v36)
+	v47 := (uint64(v46))
+	v49 := (uint64(9223372036854775807))
+	v51 := (uint64(0))
+	v53 := (int(v51))
+	v54 := (v53 + -9223372036854775808)
+	v55 := (uint64(v54))
+	v57 := (int(v47))
+	v58 := (v57 + -9223372036854775808)
+	v59 := (uint64(v58))
+	v60 := ((v55 < v59))
+	v61 := (v60 || (((v51 == v47)) && ((v49 < v34))))
+	return v61
 }
 
 func GenQ7(v0 int) int {

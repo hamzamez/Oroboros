@@ -2019,12 +2019,12 @@
 == gauntlet/differential/cases/component-write.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/component-write.oro java emitted 69ea8e847477eeeb3e3783a63bc4647e71e436a80864840c41c7b942a6a1981b
 == gauntlet/differential/cases/component-write.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== gauntlet/differential/cases/double-word.oro go emitted fbf8be6bca87f2fe4609d2c81cb3760dfe746f02af340b5a6611d93827ef5988
-   note: gen-cmp: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
-   note: gen-fits: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+== gauntlet/differential/cases/double-word.oro go emitted 9ce34ab30f85fa9f2c76055132a4654453f82f554e87b02f42ac81565fff5fce
+   note: gen-cmp: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: gen-fits: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: gen-m7: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: gen-mid: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
-   note: gen-overflows: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: gen-overflows: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: gen-q7: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: gen-three-quarters: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
 == gauntlet/differential/cases/double-word.oro browser emitted 7c8f698c99f33afee018ccfbfc601ac6bab10153946e4d4a427d0a92d8982355

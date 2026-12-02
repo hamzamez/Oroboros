@@ -43,14 +43,14 @@ pub fn mul(ah, al, bh, bl) {
     ((p + al * bh + ah * bl) mod b, (al * bl) mod b)
 }
 
-// the unsigned reading's order
+// the unsigned reading's order, lexicographic
 pub fn ltu(ah, al, bh, bl) {
-    if ah == bh { al < bl } else { ah < bh }
+    ah < bh || ah == bh && al < bl
 }
 
 // the signed reading's order: the high digits' top bits flipped
 pub fn lts(ah, al, bh, bl) {
-    if ah == bh { al < bl } else { (ah + t) mod b < (bh + t) mod b }
+    (ah + t) mod b < (bh + t) mod b || ah == bh && al < bl
 }
 
 pub fn eq(ah, al, bh, bl) {

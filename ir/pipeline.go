@@ -409,6 +409,13 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 		leg = Decide(tg, f, checked)
 	}
 	rhoTrace("end", f)
+	// THE DOUBLE WORD AS ITS THEORY (iota-research §3.1) where the printer is Go's: its values digits, its operations the
+	// theory's instances inlined; decided again, which proves the digits' operations
+	if expanded, err := ExpandDouble(tg, f); err != nil {
+		return nil, fmt.Errorf("%s: %v", name, err)
+	} else if expanded {
+		leg = Decide(tg, f, checked)
+	}
 	// THE MAP, REALIZED AFTER THE DECISION (ADR 0120): on a target with no host
 	// map, each map operation becomes its term over the table of its cells, the
 	// decision having seen the map; before storage, so a build-map's table is

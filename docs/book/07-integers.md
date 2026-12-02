@@ -1029,13 +1029,17 @@ export fn compare(a ∈ -2^63..2^63-1, b ∈ -2^63..2^63-1) (-1..1) {
 <!-- gen go docs/book/code/integers/compare.oro -->
 ```go
 func IntegersCompare(v0 int, v1 int) int {
-    v23l, v23c := bits.Sub64(uint64(v0), uint64(v1), 0)
-    v23h := uint64(v0 >> 63) - uint64(v1 >> 63) - v23c
+…
+    v33 := (v31 - v32)
+    v34 := (uint64(v33))
+    v35 := ((v23 < v27))
 …
 ```
 
 `d` is never a word, only a pair of digits, and `d < 0` is a comparison of pairs: the high digits
-first, read signed, then the low ones.
+first, read signed, then the low ones. Here the low digits are subtracted and their borrow is a
+comparison, `v23 < v27`: the compiler writes the double word's operations in the language's own
+operations, where the midpoint above is still Go's `bits` functions.
 
 **Past the double word, the integer itself.** A product of three words reaches 2¹⁸⁹, past every
 reading the machine has:

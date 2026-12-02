@@ -248,6 +248,14 @@ func (x *prover) candidates(s *Stmt, goals []presburger.Lin) []*cand {
 			}
 		}
 	}
+	// the octagon's differences (Miné 2006): one variable at most another, wherever both stand
+	for i, a := range ms {
+		for j, b := range ms {
+			if i != j {
+				add(a.p.Add(b.p, -1), false)
+			}
+		}
+	}
 	return out
 }
 

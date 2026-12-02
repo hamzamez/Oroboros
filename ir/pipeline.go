@@ -77,25 +77,9 @@ func Entry(tg *emit.Target, name, irName string, sig *core.Sig, nf *core.Term, a
 	if note == nil {
 		note = func(Note) {}
 	}
-	// AN ENTRY POINT'S HEADER IS THE HOST'S INTERFACE (integers-boundary §2):
-	// an `Int` its header does not bound inside the word is the host's integer
-	// of any size, and a target with none (windows: K(ℕ*) is the program's own
-	// numeral, no C type a caller passes) cannot take it, a true answer
-	if es := emit.EntrySig(tg, sig); es != sig {
-		for i, p := range es.Params {
-			if p.Type != sig.Params[i].Type && !tg.HasBig() && strings.HasPrefix(p.Type, "array ") {
-				return nil, nil, fmt.Errorf("%s: its parameter %s ∈ Array(Int) is a table of any integers, and an entry point "+
-					"of target %s takes none above its word: its callers are C's, and C has none. Give its elements a range "+
-					"inside the word, `%s ∈ Array(-2^63..2^63-1)`", name, core.ShowName(p.Name), tg.Name, core.ShowName(p.Name))
-			}
-			if p.Type != sig.Params[i].Type && !tg.HasBig() {
-				return nil, nil, fmt.Errorf("%s: its parameter %s ∈ Int is any integer, and an entry point of target %s "+
-					"takes no integer above its word: its callers are C's, and C has none (K(ℕ*) is this "+
-					"program's own). Bound it, `where %s <= …`, or give it a range inside the word",
-					name, core.ShowName(p.Name), tg.Name, core.ShowName(p.Name))
-			}
-		}
-		sig = es
+	sig, err := EntryHeader(tg, name, sig)
+	if err != nil {
+		return nil, nil, err
 	}
 	inline := map[string]bool{}
 	for {
@@ -103,7 +87,7 @@ func Entry(tg *emit.Target, name, irName string, sig *core.Sig, nf *core.Term, a
 		var cs *CallSetError
 		if err == nil || PlantNoInlineFallback || !errors.As(err, &cs) || inline[cs.instance()] {
 			if err == nil {
-				err = addressInferred(tg, name, sig, f)
+				err = AddressInferred(tg, name, sig, f)
 			}
 			return f, leg, err
 		}
@@ -111,14 +95,39 @@ func Entry(tg *emit.Target, name, irName string, sig *core.Sig, nf *core.Term, a
 	}
 }
 
+// EntryHeader is an entry point's header as the target holds it.
+func EntryHeader(tg *emit.Target, name string, sig *core.Sig) (*core.Sig, error) {
+	// AN ENTRY POINT'S HEADER IS THE HOST'S INTERFACE (integers-boundary §2):
+	// an `Int` its header does not bound inside the word is the host's integer
+	// of any size, and a target with none (windows: K(ℕ*) is the program's own
+	// numeral, no C type a caller passes) cannot take it, a true answer
+	if es := emit.EntrySig(tg, sig); es != sig {
+		for i, p := range es.Params {
+			if p.Type != sig.Params[i].Type && !tg.HasBig() && strings.HasPrefix(p.Type, "array ") {
+				return nil, fmt.Errorf("%s: its parameter %s ∈ Array(Int) is a table of any integers, and an entry point "+
+					"of target %s takes none above its word: its callers are C's, and C has none. Give its elements a range "+
+					"inside the word, `%s ∈ Array(-2^63..2^63-1)`", name, core.ShowName(p.Name), tg.Name, core.ShowName(p.Name))
+			}
+			if p.Type != sig.Params[i].Type && !tg.HasBig() {
+				return nil, fmt.Errorf("%s: its parameter %s ∈ Int is any integer, and an entry point of target %s "+
+					"takes no integer above its word: its callers are C's, and C has none (K(ℕ*) is this "+
+					"program's own). Bound it, `where %s <= …`, or give it a range inside the word",
+					name, core.ShowName(p.Name), tg.Name, core.ShowName(p.Name))
+			}
+		}
+		sig = es
+	}
+	return sig, nil
+}
+
 // PlantAddressInferred lets an unclaimed parameter be an address by its use.
 var PlantAddressInferred bool
 
-// addressInferred refuses a parameter no header claims whose use makes it an address: an
+// AddressInferred refuses a parameter no header claims whose use makes it an address: an
 // entry point's set is the host's interface, and a program has none of that one (ADR 0084,
 // core/address.go). A target's own term declares it. A parameter nothing types (`any`) may
 // be one where a call is given it, so what no set was found for is no address either.
-func addressInferred(tg *emit.Target, name string, sig *core.Sig, f *Func) error {
+func AddressInferred(tg *emit.Target, name string, sig *core.Sig, f *Func) error {
 	if f == nil || PlantAddressInferred {
 		return nil
 	}

@@ -31,25 +31,30 @@ type ev struct {
 	// logic is the formula being made, where a tree means one (logic.go)
 	logic *claimant
 	// inv is the invariant of the loop about to begin, and again what the innermost loop's back edges owe
-	inv    *clo
-	again  func([]Val)
-	gone   map[ir.V]string // a buffer's version that is written over, and by what (P3)
-	log    []ir.V
-	sorts  map[ir.V]string
-	tagsOf map[ir.V]string
-	rel    map[*Val]bool
-	after  map[ir.V]ir.V // a buffer after a call that wrote it in place, which the IR calls by one name
-	watch  *seen
-	consts map[ir.V]Val
-	lens   map[ir.V]Val        // how long a table is, where it was made of a known length
-	fname  string              // the function being made
-	given_ bool                // a definition's body at unknowns: what it owes is its calls'
-	names  map[ir.V]*core.Term // how a message shows a value
-	conds  map[string]clo      // a condition over names, read
+	inv     *clo
+	again   func([]Val)
+	gone    map[ir.V]string // a buffer's version that is written over, and by what (P3)
+	log     []ir.V
+	sorts   map[ir.V]string
+	tagsOf  map[ir.V]string
+	rel     map[*Val]bool
+	watch   *seen
+	entryOf string
+	defs    int          // how many definitions the point is in, the entry point not counted
+	run     map[int]bool // the places that are for the whole run
+	consts  map[ir.V]Val
+	lens    map[ir.V]Val        // how long a table is, where it was made of a known length
+	fname   string              // the function being made
+	given_  bool                // a definition's body at unknowns: what it owes is its calls'
+	names   map[ir.V]*core.Term // how a message shows a value
+	conds   map[string]clo      // a condition over names, read
 }
 
 // refusal is a program staging has no value for.
-type refusal struct{ msg string }
+type refusal struct {
+	msg  string
+	sort bool // of a value's kind, which no argument changes
+}
 
 // reshape restarts a buffer whose first store says its elements have another shape.
 type reshape struct {
@@ -57,7 +62,7 @@ type reshape struct {
 	shape Val
 }
 
-func (e *ev) refuse(f string, a ...any) { panic(refusal{fmt.Sprintf(f, a...)}) }
+func (e *ev) refuse(f string, a ...any) { panic(refusal{msg: fmt.Sprintf(f, a...)}) }
 
 // kind is what a message calls a value.
 func kind(v Val) string {
@@ -695,7 +700,20 @@ func (e *ev) cell(t Cell, en *env) *env {
 	v := e.eval(t.Init, en)
 	e.nloc++
 	e.store[e.nloc] = v
+	e.whole(e.nloc)
 	return &env{[]Val{place{l: e.nloc}}, en}
+}
+
+// whole notes a place that is for the whole run: of a block of the entry point's own that runs once.
+func (e *ev) whole(l int) {
+	if e.run == nil {
+		e.run = map[int]bool{}
+	}
+	once := e.defs == 0 && !e.cur.many && len(e.cur.Params) == 0
+	for _, r := range e.outer {
+		once = once && !r.many && (len(r.Params) == 0 || r == e.outer[0])
+	}
+	e.run[l] = once
 }
 
 // scoped evaluates a scope: at its end its places are gone, and a buffer in its value is the table it holds.
@@ -761,14 +779,14 @@ func (e *ev) building(t Build, f func() Val) (v Val) {
 		again := false
 		func() {
 			gone := len(e.log)
-			cur, st, ren, outer, depth, s := e.cur, copyStore(e.store), e.ren, len(e.outer), e.depth, e.snap()
+			cur, st, ren, outer, depth, defs, s := e.cur, copyStore(e.store), e.ren, len(e.outer), e.depth, e.defs, e.snap()
 			defer func() {
 				if x := recover(); x != nil {
 					r, ok := x.(reshape)
 					if old, known := e.shape[t.id]; !ok || known && len(atoms(old)) == len(atoms(r.shape)) {
 						panic(x)
 					}
-					e.cur, e.store, e.ren, e.outer, e.depth = cur, st, ren, e.outer[:outer], depth
+					e.cur, e.store, e.ren, e.outer, e.depth, e.defs = cur, st, ren, e.outer[:outer], depth, defs
 					e.undo(s)
 					e.forget(gone)
 					e.shape[t.id] = r.shape
@@ -931,6 +949,7 @@ func (e *ev) call(t App, en *env) (Val, []Val) {
 	}
 	e.apart(g.Name, as)
 	if p, ok := e.tg.Prims[g.Name]; ok && named && e.logic == nil {
+		e.readApart(g.Name, as)
 		e.shared(g.Name, p, as, t.Args)
 	}
 	if named {
@@ -1137,7 +1156,16 @@ func (e *ev) apply(f Val, as []Val) Val {
 				e.names[d.v] = core.Name(f.lam.Params[i])
 			}
 		}
+		if f.def != "" && f.def != e.entryOf {
+			e.defs++
+		}
+		if f.def != "" && !e.given_ {
+			e.prog.applied[f.def] = true
+		}
 		v := e.eval(f.lam.Body, &env{as, f.env})
+		if f.def != "" && f.def != e.entryOf {
+			e.defs--
+		}
 		e.depth--
 		return e.answers(f, as, before, e.ofVariant(f.def, v))
 	case glob:

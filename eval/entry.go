@@ -20,14 +20,15 @@ type Program struct {
 	tags       map[string]string
 	tagOf      map[*core.Term]string
 	env        *core.Env
-	hostAt     map[int]string // the C struct a place is held as, from its beginning
-	slots, cbs int            // how many there are
+	hostAt     map[int]string  // the C struct a place is held as, from its beginning
+	applied    map[string]bool // the definitions something calls
+	slots, cbs int             // how many there are
 	keep       func(e *ev, name, q string, f Val, d core.CallbackDecl, cs emit.CallbackSig, held map[int]slot) error
 }
 
 // New is a resolved program for its target.
 func New(tg *emit.Target, p *core.Resolved) *Program {
-	return &Program{Resolved: p, Target: tg, rd: &reader{memo: map[*core.Term]Exp{}}, claimed: map[string]status{}, hostAt: map[int]string{}}
+	return &Program{Resolved: p, Target: tg, rd: &reader{memo: map[*core.Term]Exp{}}, claimed: map[string]status{}, hostAt: map[int]string{}, applied: map[string]bool{}}
 }
 
 // flat is a header whose records and products are their components, in order: a boundary's are a value's atoms.
@@ -121,7 +122,7 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 	}()
 	body := &region{Region: &ir.Region{T: ir.TYield}}
 	e.cur = body
-	e.fname = irName
+	e.fname, e.entryOf = irName, name
 	var params []ir.V
 	var val Val
 	run := func() {

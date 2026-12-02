@@ -1778,13 +1778,18 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 	return p, terms, &Resolved{Variadic: variadic, Cells: cells, Borrows: borrows, Callbacks: cbs, Segments: segs, trusted: trusted, spread: spread}, nil
 }
 
+// CheckAddresses refuses a program that has an address (ADR 0084, address.go).
+func (r *Resolved) CheckAddresses(th TargetTheory) error {
+	return noAddresses(r.Program, r.Terms, r.trusted, th)
+}
+
 // lower is the old compiler's: the passes that write state, records, segments and variadic calls in the term.
 func (r *Resolved) lower(th TargetTheory) (*Program, []*Term, error) {
 	p, terms := r.Program, r.Terms
-	variadic, cells, borrows, cbs, segs, trusted := r.Variadic, r.Cells, r.Borrows, r.Callbacks, r.Segments, r.trusted
+	variadic, cells, borrows, cbs, segs := r.Variadic, r.Cells, r.Borrows, r.Callbacks, r.Segments
 	var err error
 	// A PROGRAM HAS NO ADDRESSES (ADR 0084, address.go)
-	if err := noAddresses(p, terms, trusted, th); err != nil {
+	if err := r.CheckAddresses(th); err != nil {
 		return nil, nil, err
 	}
 	// A SPEC IS THE LOGIC'S (ADR 0200, spec.go)

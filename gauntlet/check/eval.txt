@@ -1,0 +1,44 @@
+# The evaluator's differences from the compiler it replaces (ADR 0207), each with its reason: kind, target, program, why.
+# eval/gate_test.go fails on a difference not here and on one here that is gone.
+LOST	go	examples/lines/ages.oro	not built: a variadic call's cells (Sscan)
+LOST	go	gauntlet/differential/cases/limb-subdiv.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
+LOST	go	gauntlet/differential/cases/shift-div.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
+LOST	java	gauntlet/differential/cases/limb-subdiv.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
+LOST	java	gauntlet/differential/cases/shift-div.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
+LOST	browser	examples/browser/counter.oro	not built: a listener JavaScript keeps
+LOST	browser	examples/native/generic-js.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
+LOST	browser	examples/native/smooth-js.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
+LOST	browser	examples/native/wordcount-js.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
+LOST	browser	gauntlet/differential/cases/limb-subdiv.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
+LOST	browser	gauntlet/differential/cases/shift-div.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
+LOST	browser	gauntlet/differential/cases/string-escapes.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
+LOST	browser	gauntlet/differential/cases/utf8-widths.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
+LESS	windows	examples/io/cmp.oro	step 3: a definition inlined at each call, each copy counted
+LESS	windows	examples/io/roundtrip.oro	step 3: a definition inlined at each call, each copy counted
+LESS	windows	examples/logic/bsearch.oro	step 3: a definition inlined at each call, each copy counted
+LESS	windows	examples/map/twosum.oro	step 3: a definition inlined at each call, each copy counted
+LESS	windows	examples/pe/pe.oro	step 3: a definition inlined at each call, each copy counted
+LOST	windows	gauntlet/differential/cases/limb-subdiv.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
+LOST	windows	gauntlet/differential/cases/shift-div.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
+LOST	windows	gauntlet/differential/cases/string-escapes.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
+LOST	windows	gauntlet/differential/cases/utf8-widths.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
+LOST	go	docs/book/code/choice/chain.oro	ADR 0206: a compiled entry point states its sets
+LOST	go	docs/book/code/choice/clamp.oro	ADR 0206: a compiled entry point states its sets
+LOST	go	docs/book/code/choice/connectives.oro	ADR 0206: a compiled entry point states its sets
+GAINED	go	docs/book/code/claims/no-unequal.oro	proven by the decision on the IR (a guard's difference, a walk's invariant): the chapter to say so
+GAINED	go	docs/book/code/claims/no-walk.oro	proven by the decision on the IR (a guard's difference, a walk's invariant): the chapter to say so
+GAINED	go	docs/book/code/state/no-closure.oro	ADR 0205: a place is a static value, so a λ that writes one is legal
+GAINED	go	docs/book/code/state/no-count.oro	ADR 0205: a place is a static value, so a λ that writes one is legal
+GAINED	go	docs/book/code/state/no-lambda-writes.oro	ADR 0205: a place is a static value, so a λ that writes one is legal
+LOST	windows	docs/book/code/choice/chain.oro	ADR 0206: a compiled entry point states its sets
+LOST	windows	docs/book/code/choice/clamp.oro	ADR 0206: a compiled entry point states its sets
+LOST	windows	docs/book/code/choice/connectives.oro	ADR 0206: a compiled entry point states its sets
+LOST	windows	docs/book/code/choice/decided.oro	ADR 0206: a compiled entry point states its sets
+LOST	windows	docs/book/code/choice/known.oro	ADR 0206: a compiled entry point states its sets
+GAINED	windows	docs/book/code/claims/no-unequal.oro	proven by the decision on the IR (a guard's difference, a walk's invariant): the chapter to say so
+GAINED	windows	docs/book/code/claims/no-walk.oro	proven by the decision on the IR (a guard's difference, a walk's invariant): the chapter to say so
+LOST	windows	docs/book/code/def/pair.oro	ADR 0206: a compiled entry point states its sets
+LOST	windows	docs/book/code/fn/empty.oro	ADR 0206: a compiled entry point states its sets
+GAINED	windows	docs/book/code/state/no-closure.oro	ADR 0205: a place is a static value, so a λ that writes one is legal
+GAINED	windows	docs/book/code/state/no-count.oro	ADR 0205: a place is a static value, so a λ that writes one is legal
+GAINED	windows	docs/book/code/state/no-lambda-writes.oro	ADR 0205: a place is a static value, so a λ that writes one is legal

@@ -34,6 +34,9 @@ func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	if err := env.CheckProgram(r.Terms); err != nil {
 		return nil, err
 	}
+	if err := r.CheckAddresses(tg); err != nil {
+		return nil, err
+	}
 	p := New(tg, r)
 	p.env = env
 	var sigs []*core.Sig
@@ -58,6 +61,9 @@ func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 				}
 			}
 		}
+		if _, err := ir.EntryHeader(tg, u.Name, r.Sigs[q]); err != nil {
+			return nil, err
+		}
 		f, sig, err := p.Entry(q, u.Name)
 		if err != nil {
 			return nil, err
@@ -68,6 +74,9 @@ func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 			}
 		})
 		if err != nil {
+			return nil, err
+		}
+		if err := ir.AddressInferred(tg, u.Name, r.Sigs[q], f); err != nil {
 			return nil, err
 		}
 		if err := leg.RefusalUnder(u.Name, tg, checked); err != nil {
@@ -97,6 +106,9 @@ func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 		}
 		u.Func = f
 		out = append(out, u)
+	}
+	if err := p.Kinds(); err != nil {
+		return nil, err
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out, nil

@@ -70,7 +70,7 @@ func (e *ev) load(s slot) Val {
 			e.lens[d.v] = n
 			v = e.tabulate(rule{n, t})
 		default:
-			e.sorts[d.v] = sortIn(lf.Type)
+			e.sorts[d.v] = e.kindOf(lf.Type)
 		}
 		vs[strings.Join(lf.Path, ".")] = v
 	})
@@ -259,7 +259,7 @@ func (e *ev) kept(f Val, q string) Val {
 		e.refuse("a function the host keeps is built for a program, and this is a part of one")
 	}
 	if err := e.prog.keep(e, name, q, f, d, cs, held); err != nil {
-		panic(refusal{fmt.Sprintf("the %s at its field: %v", core.ShowSet(q), err)})
+		panic(refusal{msg: fmt.Sprintf("the %s at its field: %v", core.ShowSet(q), err)})
 	}
 	// from here the places are the program's static state
 	for _, l := range ids {
@@ -314,6 +314,10 @@ func (e *ev) address(p place, ctype string) Val {
 	ty, rec, ok := e.tg.CStruct(ctype)
 	if !ok {
 		e.refuse("%s has no C layout", core.ShowSet(ctype))
+	}
+	_, static := e.store[p.l].(slot)
+	if !e.run[p.l] && !static && e.logic == nil && !e.given_ && (e.watch == nil || p.l > e.watch.below) {
+		e.refuse("a host keeps the address of the struct it is given here, and the `var` is of a scope that runs more than once, or is not the entry point's: it takes a `var` of the entry point's own block, one for the whole run (ADR 0191)")
 	}
 	if e.watch != nil && p.l <= e.watch.below {
 		e.watch.at[p.l] = true

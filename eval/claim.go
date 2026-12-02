@@ -373,7 +373,7 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 			e.require(f, args, name, e.what(f, args))
 		}
 	}
-	if p.Where != nil && len(p.Names) == len(as) {
+	if p.Where != nil && len(p.Names) >= len(as) {
 		as = append([]Val(nil), as...)
 		for i, a := range as {
 			switch a.(type) {
@@ -381,7 +381,7 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 				as[i] = e.table(a)
 			}
 		}
-		e.holds(e.over(name+"#where", p.Where, p.Names), as, name, false)
+		e.holds(e.over(name+"#where", p.Where, p.Names[:len(as)]), as, name, false)
 	}
 }
 
@@ -449,12 +449,12 @@ func conjuncts(t Exp) []Exp {
 
 // assumed states a comparison where the program is, as a value the intervals read; what is no comparison is left to the logic.
 func (e *ev) assumed(c clo, as []Val) {
-	cur, n, st, depth, outer := e.cur, len(e.cur.Stmts), e.store, e.depth, len(e.outer)
+	cur, n, st, depth, defs, outer := e.cur, len(e.cur.Stmts), e.store, e.depth, e.defs, len(e.outer)
 	defer func() {
 		switch x := recover().(type) {
 		case nil:
 		case refusal, ir.Refused:
-			e.cur, e.store, e.depth, e.outer = cur, st, depth, e.outer[:outer]
+			e.cur, e.store, e.depth, e.defs, e.outer = cur, st, depth, defs, e.outer[:outer]
 			e.cur.Stmts = e.cur.Stmts[:n]
 		default:
 			panic(x)

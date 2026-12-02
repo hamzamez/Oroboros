@@ -66,9 +66,17 @@ func sortIn(ty string) string {
 	return ""
 }
 
+// kindOf is sortIn, a handle's kind one of its own (ADR 0146).
+func (e *ev) kindOf(ty string) string {
+	if e.tg.HandleKind(ty) {
+		return ty
+	}
+	return sortIn(ty)
+}
+
 // fits refuses a value of another kind than a set's.
 func (e *ev) fits(v Val, ty, where string) {
-	have, want := e.sortOf(v), sortIn(ty)
+	have, want := e.sortOf(v), e.kindOf(ty)
 	if have == "" || want == "" || have == want || have == "int" && want == "num" {
 		return
 	}
@@ -77,7 +85,10 @@ func (e *ev) fits(v Val, ty, where string) {
 	}
 	show := map[string]string{"int": "Int", "string": "String", "bool": "Bool", "num": "N", "table": "a table", "map": "a map",
 		"record": "a record", "tuple": "a tuple", "function": "a function"}
-	e.refuse("%s: %s is %s, but %s is required here", where, kind(v), show[have], core.ShowSet(ty))
+	if show[have] == "" { // a handle's kind
+		show[have] = core.ShowSet(have)
+	}
+	panic(refusal{fmt.Sprintf("%s: %s is %s, but %s is required here", where, kind(v), show[have], core.ShowSet(ty)), true})
 }
 
 // sortStmt gives what a statement makes its kind.

@@ -11,6 +11,7 @@ type region struct {
 	*ir.Region
 	closed bool
 	over   []ir.V // what was written over in it
+	many   bool   // it may run more than once
 }
 
 // exit is where an edge leaves: the region it leaves, its value, and what the places hold there.
@@ -321,9 +322,6 @@ func (e *ev) pi(a Val, rel string, b Val, bv ir.V) {
 func (e *ev) name(v ir.V) ir.V {
 	for {
 		w, ok := e.ren[v]
-		if !ok {
-			w, ok = e.after[v]
-		}
 		if !ok {
 			return v
 		}

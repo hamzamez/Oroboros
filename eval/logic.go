@@ -40,13 +40,13 @@ type undecided struct{ what string }
 func (e *ev) formula(t func() Val) (p *ir.Prop, args []ir.V, why string) {
 	was := e.logic
 	e.logic = &claimant{}
-	cur, st, outer, depth, n := e.cur, e.store, len(e.outer), e.depth, len(e.cur.Stmts)
+	cur, st, outer, depth, defs, n := e.cur, e.store, len(e.outer), e.depth, e.defs, len(e.cur.Stmts)
 	closed := e.cur.closed
 	defer func() {
 		c := e.logic
 		e.logic = was
 		if x := recover(); x != nil {
-			e.cur, e.store, e.outer, e.depth = cur, st, e.outer[:outer], depth
+			e.cur, e.store, e.outer, e.depth, e.defs = cur, st, e.outer[:outer], depth, defs
 			e.cur.Stmts = e.cur.Stmts[:n]
 			e.cur.closed = closed
 			switch x := x.(type) {

@@ -67,12 +67,7 @@ func (e *ev) later(old, v Val) Val {
 		if d.v != was && e.name(d.v) != e.name(was) {
 			return d
 		}
-		if e.after == nil {
-			e.after = map[ir.V]ir.V{}
-		}
-		n := e.b.Fresh()
-		e.after[n] = d.v
-		return dyn{n}
+		return e.one(ir.Stmt{Op: ir.OThe, Name: ir.AfterName, Args: []ir.V{e.name(d.v)}})
 	}
 	switch w := v.(type) {
 	case dyn:

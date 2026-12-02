@@ -41,6 +41,12 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 	}
 	e.apart(name, args)
 	given := e.reads_(args)
+	if g, ok := f.(glob); ok {
+		n := e.byBuffer(g.name, args)
+		if p, ok := e.tg.Prims[n]; ok {
+			e.owes(n, p, given[:len(as)])
+		}
+	}
 	isLent := map[int]bool{}
 	places := make([]place, len(lent))
 	for k, i := range lent {
@@ -234,6 +240,42 @@ func (e *ev) apart(name string, as []Val) {
 	}
 }
 
+// readApart holds a host's call to P2 of what it reads: no part of a buffer it is lent another part of (ADR 0084 item 6).
+func (e *ev) readApart(name string, as []Val) {
+	if strings.Contains(name, "#seg") { // a part's variant, over the buffer and its ends: its parts were held at its call
+		return
+	}
+	for _, l := range as {
+		p, ok := l.(place)
+		if !ok {
+			continue
+		}
+		for _, a := range as {
+			var lo, hi Val
+			t, whole := a.(tab)
+			if s, ok := a.(seg); ok {
+				t, _ = s.b.(tab)
+				lo, hi = s.lo, s.hi
+			} else if !whole {
+				continue
+			}
+			held, ok := e.store[p.l].(tab)
+			if !ok || len(p.path) > 0 || !t.live || len(t.cols) == 0 || len(held.cols) == 0 || !same(t.cols[0], held.cols[0], 1<<30) {
+				continue
+			}
+			if lo == nil || p.of == nil {
+				e.refuse("one buffer is lent to one call of %s and read by it: a call owns what it is lent (ADR 0084)", core.ShowName(name))
+			}
+			f, args, _ := e.formula(func() Val {
+				return prop{ir.Any(e.propOf(e.logicPrim("<=", []Val{p.of.hi, lo})), e.propOf(e.logicPrim("<=", []Val{hi, p.of.lo})))}
+			})
+			if f != nil {
+				e.require(f, args, name, e.what(f, args)+", two parts of one buffer lent at once")
+			}
+		}
+	}
+}
+
 // applyThreaded applies a callee to what it is lent, a host's by the primitive whose results are the buffers' versions first.
 func (e *ev) applyThreaded(f Val, as []Val, n int) Val {
 	g, ok := f.(glob)
@@ -263,7 +305,7 @@ func (e *ev) applyThreaded(f Val, as []Val, n int) Val {
 // known is a host's value of a set.
 func (e *ev) known(v ir.V, ty string) Val {
 	ty = e.tg.UnfoldType("", ty)
-	e.sorts[v] = sortIn(ty)
+	e.sorts[v] = e.kindOf(ty)
 	live := strings.HasPrefix(ty, "buffer ")
 	if el := core.ArrayElem(ty); el != "" || live {
 		if live {
@@ -441,7 +483,7 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 		return with(e.store[h.id], vs)
 	}
 	ps, args := unknowns()
-	body := &region{Region: &ir.Region{Params: ps, T: ir.TYield}}
+	body := &region{Region: &ir.Region{Params: ps, T: ir.TYield}, many: true}
 	st := ir.Stmt{Op: ir.OFn, Type: ty}
 	if c.lent != nil {
 		st.Args = []ir.V{c.before}
@@ -668,7 +710,7 @@ func (e *ev) instance(name string, p emit.Prim, as []Val) Val {
 	}
 	q, err := e.tg.Instantiate(name, sets)
 	if err != nil {
-		panic(refusal{err.Error()})
+		panic(refusal{msg: err.Error()})
 	}
 	if len(as) == n {
 		return glob{q}

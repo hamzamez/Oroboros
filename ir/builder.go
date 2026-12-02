@@ -236,6 +236,11 @@ func eraseWide(tg *emit.Target, f *Func) {
 		}
 		r.Stmts = out
 	})
+	f.rename(as)
+}
+
+// rename reads each value of as by the name it is of.
+func (f *Func) rename(as map[V]V) {
 	if len(as) == 0 {
 		return
 	}

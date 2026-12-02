@@ -62,7 +62,7 @@ func (c *canon) use(v V) {
 			v = p.Of
 			continue
 		}
-		if s := c.x.def[v]; s != nil && (s.Op == OThe || s.Op == OFreeze) {
+		if s := c.x.def[v]; s != nil && (s.Op == OThe && (s.Name != AfterName || PlantOneVersion) || s.Op == OFreeze) {
 			v = s.Args[0]
 			continue
 		}

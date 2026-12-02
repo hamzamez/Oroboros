@@ -83,7 +83,7 @@ func (p *Program) claim(name string) status {
 	}
 	if err == nil {
 		if why := ir.ProveDefinition(p.Target, f); why != nil {
-			panic(refusal{fmt.Sprintf("%s: %v", core.ShowLifted(name), why)})
+			panic(refusal{msg: fmt.Sprintf("%s: %v", core.ShowLifted(name), why)})
 		}
 		p.claimed[name] = proven
 	}
@@ -107,10 +107,10 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 		switch x := recover().(type) {
 		case nil:
 		case refusal:
-			f, err = nil, fmt.Errorf("%s", x.msg)
+			f, err = nil, unknowns{x}
 		case ir.Refused:
 			f, err = nil, fmt.Errorf("%s", x.Msg)
-		case reshape:
+		case reshape, restart:
 			f, err = nil, fmt.Errorf("a shape")
 		default:
 			panic(x)
@@ -146,6 +146,38 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 	}
 	ir.Prune(p.Target, body.Region, params)
 	return e.b.Finish("claim-"+name, params, body.Region)
+}
+
+// unknowns is a refusal a definition's body met at unknowns.
+type unknowns struct{ refusal }
+
+func (u unknowns) Error() string { return u.msg }
+
+// Kinds refuses a definition nothing calls whose body takes a value of one kind for another: every value of its sets does (ADR 0204).
+func (p *Program) Kinds() error {
+	var ns []string
+	for n, sig := range p.Sigs {
+		d := p.Defs[n]
+		if _, host := p.Target.Prims[n]; host || d == nil || p.applied[n] || d.Kind != core.KFn || len(d.Params) != len(sig.Params) {
+			continue
+		}
+		stated := true
+		for _, q := range sig.Params {
+			stated = stated && q.Type != "" && q.Type != "any" && q.Arrow == nil
+		}
+		if stated {
+			ns = append(ns, n)
+		}
+	}
+	sort.Strings(ns)
+	for _, n := range ns {
+		if _, err := p.atUnknowns(n); err != nil {
+			if u, ok := err.(unknowns); ok && u.sort {
+				return fmt.Errorf("%s: %s", core.ShowName(n), u.msg)
+			}
+		}
+	}
+	return nil
 }
 
 // reads is arguments as they are now, a place by what it holds.

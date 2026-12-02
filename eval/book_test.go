@@ -13,6 +13,10 @@ func TestBook(t *testing.T) {
 		t.Skip("ORO_BOOK")
 	}
 	text, _ := os.ReadFile(list)
+	target := os.Getenv("ORO_TARGET")
+	if target == "" {
+		target = "go"
+	}
 	n, lost, gained := 0, 0, 0
 	for _, l := range strings.Split(strings.TrimSpace(string(text)), "\n") {
 		w := strings.SplitN(strings.TrimSpace(l), "\t", 3)
@@ -20,7 +24,7 @@ func TestBook(t *testing.T) {
 			continue
 		}
 		n++
-		err := guard(func() error { return compileNoting("go", "../"+w[0], false, func(string) {}) })
+		err := guard(func() error { return compileNoting(target, "../"+w[0], false, func(string) {}) })
 		switch {
 		case err != nil && w[1] == "0":
 			lost++

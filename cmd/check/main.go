@@ -149,7 +149,7 @@ func flagConflict(retime, retest, timing bool) string {
 	return ""
 }
 
-var stepNames = []string{"vet", "endings", "compiler", "emission", "gauntlet", "ir", "assemble", "differential", "book", "tooling"}
+var stepNames = []string{"vet", "endings", "compiler", "emission", "gauntlet", "ir", "assemble", "differential", "book", "tooling", "eval"}
 
 // THE SECOND TIER (CLAUDE.md, hamza 2026-11-19: windows32 "a second tier
 // platform, check less often than the others"): `-tier2` adds windows32's
@@ -320,6 +320,7 @@ func main() {
 		{"tooling", func(c *checker) result {
 			return c.command("tooling", c.root, "go", "test", "-count=1", "-timeout", "60m", "./gauntlet/stdlib/")
 		}},
+		{"eval", (*checker).evalGate},
 	}
 	if c32 != nil {
 		steps = append(steps,
@@ -631,6 +632,43 @@ func (c *checker) command(name, dir string, argv ...string) result {
 		return result{status: fail, detail: fmt.Sprintf("%v — %s", err, filepath.ToSlash(rel)), log: tail(out.String(), 30)}
 	}
 	return result{status: pass, detail: filepath.ToSlash(rel)}
+}
+
+// THE EVALUATOR'S GATE (ADR 0207): while the compiler is rewritten, the new one's answers and proofs against the old one's, on every
+// target at once, each a process of its own (eval/gate_test.go, gauntlet/check/eval.txt).
+func (c *checker) evalGate() result {
+	targets := []string{"go", "java", "browser", "windows"}
+	rs := make([]result, len(targets))
+	var wg sync.WaitGroup
+	for i, t := range targets {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			logPath := filepath.Join(c.work, "logs", "eval-"+t+".log")
+			var out bytes.Buffer
+			cmd := exec.Command("go", "test", "./eval", "-run", "TestGate", "-count=1", "-timeout", "90m", "-v")
+			cmd.Dir = c.root
+			cmd.Env = append(os.Environ(), "ORO_GATE="+t)
+			cmd.Stdout, cmd.Stderr = &out, &out
+			err := cmd.Run()
+			_ = os.WriteFile(logPath, out.Bytes(), 0o644)
+			rel, _ := filepath.Rel(c.root, logPath)
+			if err != nil {
+				rs[i] = result{status: fail, detail: fmt.Sprintf("%s: %v — %s", t, err, filepath.ToSlash(rel)), log: tail(out.String(), 30)}
+				return
+			}
+			rs[i] = result{status: pass, detail: filepath.ToSlash(rel)}
+		}()
+	}
+	wg.Wait()
+	var details []string
+	for _, r := range rs {
+		if r.status != pass {
+			return r
+		}
+		details = append(details, r.detail)
+	}
+	return result{status: pass, detail: strings.Join(details, ", ")}
 }
 
 func tail(s string, n int) string {

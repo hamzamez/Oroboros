@@ -1,0 +1,1392 @@
+go	docs/book/code/bits/binary.oro	0	
+go	docs/book/code/bits/colour.oro	0	
+go	docs/book/code/bits/facts.oro	0	
+go	docs/book/code/bits/flags.oro	0	
+go	docs/book/code/bits/hash.oro	0	
+go	docs/book/code/bits/hash64.oro	0	
+go	docs/book/code/bits/huge.oro	0	
+go	docs/book/code/bits/hugemask.oro	0	
+go	docs/book/code/bits/laws.oro	0	
+go	docs/book/code/bits/narrow.oro	0	
+go	docs/book/code/bits/negative.oro	0	
+go	docs/book/code/bits/no-count.oro	1	gen: gen-scale: `<<` requires -k <= 0, which does not follow   known: assumed -n <= 0, assumed n + -255 <= 0, assumed -k + -1 <= 0, assumed k + -8 <= 0
+go	docs/book/code/bits/no-join.oro	1	gen: join: the body does not establish 0 <= result && result <= 200; its result is [0, 255]   A definition's declared result is a claim about every argument its parameters' sets admit (ADR 0072): narr
+go	docs/book/code/bits/no-js.oro	0	
+go	docs/book/code/bits/no-not.oro	1	gen: flip: the body does not establish 0 <= result && result <= 4294967295; its result is [-4294967296, -1]   A definition's declared result is a claim about every argument its parameters' sets admit 
+go	docs/book/code/bits/no-shift.oro	1	gen: scale: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [0, 4703919738795935662080]   A definition's declared result is a claim about eve
+go	docs/book/code/bits/no-wrap.oro	1	gen: step: the body does not establish 0 <= result && result <= 4294967295; its result is [0, 72059324892970605]   A definition's declared result is a claim about every argument its parameters' sets a
+go	docs/book/code/bits/not32.oro	0	
+go	docs/book/code/bits/ones.oro	0	
+go	docs/book/code/bits/ops.oro	0	
+go	docs/book/code/bits/precedence.oro	0	
+go	docs/book/code/bits/product.oro	0	
+go	docs/book/code/bits/randu.oro	0	
+go	docs/book/code/bits/rotate.oro	0	
+go	docs/book/code/bits/scale.oro	0	
+go	docs/book/code/bits/shift.oro	0	
+go	docs/book/code/bits/third.oro	0	
+go	docs/book/code/bits/tricks.oro	0	
+go	docs/book/code/bits/wide.oro	0	
+go	docs/book/code/bits/wrap.oro	0	
+go	docs/book/code/bits/wrap64.oro	0	
+go	docs/book/code/c/allwindows.oro	1	gen: docs/book/code/c/allwindows.oro: in main: `windows/winuser`.EnumWindows is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/winuser` matched 
+go	docs/book/code/c/big-inside.oro	0	
+go	docs/book/code/c/cbuf.oro	1	gen: docs/book/code/c/cbuf.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/winuser` matched no
+go	docs/book/code/c/cstring.oro	1	gen: docs/book/code/c/cstring.oro: in loaded: `windows/libloaderapi`.GetModuleHandleA is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/libloade
+go	docs/book/code/c/export-int.oro	0	
+go	docs/book/code/c/export-nat.oro	0	
+go	docs/book/code/c/export-word.oro	0	
+go	docs/book/code/c/filter.oro	1	gen: docs/book/code/c/filter.oro: in main: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/commdlg` matched
+go	docs/book/code/c/find.oro	1	gen: docs/book/code/c/find.oro: in main: `windows/fileapi`.FindFirstFileA is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/fileapi` matched no 
+go	docs/book/code/c/header.oro	1	gen: docs/book/code/c/header.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/winuser` matched 
+go	docs/book/code/c/inside.oro	1	gen: docs/book/code/c/inside.oro: in main: `windows/winuser`.PtInRect is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/winuser` matched no file
+go	docs/book/code/c/kept-find.oro	1	gen: docs/book/code/c/kept-find.oro: a callback's state is a record of integers, booleans, pointers, handles, an Option of these two, and tables of integers of one length (ADR 0133, 0199), and its lea
+go	docs/book/code/c/menutext.oro	1	gen: docs/book/code/c/menutext.oro: in main: `windows/winuser`.GetMenuItemInfoA is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/winuser` match
+go	docs/book/code/c/missing.oro	1	gen: docs/book/code/c/missing.oro: in main: `windows/fileapi`.CreateFileA is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/fileapi` matched no 
+go	docs/book/code/c/no-address.oro	1	gen: docs/book/code/c/no-address.oro: in main: `windows/heapapi`.HeapFree is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/heapapi` matched no 
+go	docs/book/code/c/no-cbuf.oro	1	gen: docs/book/code/c/no-cbuf.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/winuser` matched
+go	docs/book/code/c/no-cstr.oro	1	gen: docs/book/code/c/no-cstr.oro: in `win/print`.print_str: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use llvm/str` matched no file
+go	docs/book/code/c/no-export-int.oro	0	
+go	docs/book/code/c/no-filter.oro	1	gen: docs/book/code/c/no-filter.oro: in main: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/commdlg` matc
+go	docs/book/code/c/no-kept.oro	1	gen: docs/book/code/c/no-kept.oro: in ask: `windows/commdlg`.FindTextA is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/commdlg` matched no fil
+go	docs/book/code/c/no-kind.oro	1	gen: docs/book/code/c/no-kind.oro: in close: `windows/winuser`.DestroyWindow is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/winuser` matched 
+go	docs/book/code/c/no-menu-long.oro	1	gen: docs/book/code/c/no-menu-long.oro: in main: `windows/winuser`.GetMenuItemInfoA is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/winuser` m
+go	docs/book/code/c/no-notify-number.oro	1	gen: docs/book/code/c/no-notify-number.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/winuser
+go	docs/book/code/c/no-notify.oro	1	gen: docs/book/code/c/no-notify.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/winuser` match
+go	docs/book/code/c/no-nul.oro	1	gen: docs/book/code/c/no-nul.oro: in main: `windows/libloaderapi`.GetModuleHandleA is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/libloaderap
+go	docs/book/code/c/no-option.oro	1	gen: docs/book/code/c/no-option.oro: in main: `windows/shellapi`.ShellExecuteExA is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/shellapi` mat
+go	docs/book/code/c/no-optional.oro	1	gen: docs/book/code/c/no-optional.oro: in main: `windows/fileapi`.CreateFileA is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/fileapi` matched
+go	docs/book/code/c/no-past.oro	1	gen: docs/book/code/c/no-past.oro: in main: `windows/fileapi`.WriteFile is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/fileapi` matched no fi
+go	docs/book/code/c/no-remember.oro	1	gen: docs/book/code/c/no-remember.oro: a callback's state is a record of integers, booleans, pointers, handles, an Option of these two, and tables of integers of one length (ADR 0133, 0199), and its l
+go	docs/book/code/c/no-send.oro	1	gen: docs/book/code/c/no-send.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/winuser` matched
+go	docs/book/code/c/no-two-parts.oro	1	gen: docs/book/code/c/no-two-parts.oro: in main: `windows/winnt`.RtlMoveMemory is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/winnt` matched 
+go	docs/book/code/c/no-visitor.oro	1	gen: docs/book/code/c/no-visitor.oro: in main: `windows/winuser`.EnumWindows is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/winuser` matched 
+go	docs/book/code/c/notify.oro	1	gen: docs/book/code/c/notify.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/winuser` matched 
+go	docs/book/code/c/numbered.oro	1	gen: docs/book/code/c/numbered.oro: in loaded: `windows/libloaderapi`.GetModuleHandleA is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/libload
+go	docs/book/code/c/remember.oro	1	gen: docs/book/code/c/remember.oro: a callback's state is a record of integers, booleans, pointers, handles, an Option of these two, and tables of integers of one length (ADR 0133, 0199), and its leaf
+go	docs/book/code/c/same.oro	1	gen: docs/book/code/c/same.oro: in compare: `windows/winuser`.DestroyWindow is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/winuser` matched n
+go	docs/book/code/c/shellexec.oro	1	gen: docs/book/code/c/shellexec.oro: in main: `windows/shellapi`.ShellExecuteExA is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/shellapi` mat
+go	docs/book/code/c/status.oro	1	gen: docs/book/code/c/status.oro: in main: `windows/richedit`.Create is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/richedit` matched no file
+go	docs/book/code/c/twice.oro	1	gen: docs/book/code/c/twice.oro: in main: `windows/fileapi`.WriteFile is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/fileapi` matched no file
+go	docs/book/code/c/two-parts.oro	1	gen: docs/book/code/c/two-parts.oro: in forward: `windows/winnt`.RtlMoveMemory is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/winnt` matched 
+go	docs/book/code/c/visitor.oro	1	gen: docs/book/code/c/visitor.oro: in main: `windows/winuser`.EnumWindows is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/winuser` matched no 
+go	docs/book/code/c/window.oro	1	gen: docs/book/code/c/window.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/winuser` matched 
+go	docs/book/code/c/windowtext.oro	1	gen: docs/book/code/c/windowtext.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/winuser` matc
+go	docs/book/code/c/write.oro	1	gen: docs/book/code/c/write.oro: in main: `windows/fileapi`.WriteFile is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use windows/fileapi` matched no file
+go	docs/book/code/choice/chain.oro	0	
+go	docs/book/code/choice/clamp.oro	0	
+go	docs/book/code/choice/connectives.oro	0	
+go	docs/book/code/choice/decided.oro	1	gen: gen-both: cannot determine a type for parameter 2: no header declares it, and it is never passed to an operation or a primitive whose header would fix it
+go	docs/book/code/choice/equal.oro	0	
+go	docs/book/code/choice/grade.oro	0	
+go	docs/book/code/choice/guard.oro	0	
+go	docs/book/code/choice/if.oro	1	gen: docs/book/code/choice/if.oro: in computed: f is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/choice/known.oro	1	gen: gen-first-is-true: cannot determine a type for parameter 1: no header declares it, and it is never passed to an operation or a primitive whose header would fix it
+go	docs/book/code/choice/laws.oro	1	gen: docs/book/code/choice/laws.oro: in same_branches: f is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/choice/lazy.oro	1	gen: docs/book/code/choice/lazy.oro: in pure_arguments: f is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/choice/leap-years.oro	0	
+go	docs/book/code/choice/leap.oro	0	
+go	docs/book/code/choice/moves.oro	1	gen: docs/book/code/choice/moves.oro: in applied: f is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/choice/no-chain.oro	1	gen: between: in argument 1 of `<`: `<` is Bool, but Int is required here
+go	docs/book/code/choice/no-equal.oro	1	gen: same: `==` between p and n: Δ_S is a relation on one sort S, and these are a Bool and an integer, which no value is both of (ADR 0186)
+go	docs/book/code/choice/no-fn-equal.oro	1	gen: same: in argument 1 of `==`: fn(x) { x + a } is a function, and equality of functions is extensional, f = g iff f(x) = g(x) for every x, which no procedure decides (Rice): `==` is the diagonal of
+go	docs/book/code/choice/no-guard.oro	1	gen: gen-unsafe: `/` requires b != 0, which does not follow   known: assumed -a <= 0, assumed a + -100 <= 0, assumed -b <= 0, assumed b + -100 <= 0
+go	docs/book/code/choice/no-mixed.oro	1	gen: run: the branches of a conditional are Int and String
+go	docs/book/code/choice/no-one-arm.oro	1	gen: sometimes: the unit () is (), but Int is required here
+go	docs/book/code/choice/no-truthy-text.oro	1	gen: run: in a condition: s is String, but Bool is required here
+go	docs/book/code/choice/no-truthy.oro	1	gen: run: in a condition: n is 0..9, but Bool is required here
+go	docs/book/code/choice/one-arm.oro	1	gen: docs/book/code/choice/one-arm.oro: in alone: shout is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/choice/precedence.oro	1	gen: gen-and-first: cannot determine a type for parameter 3: no header declares it, and it is never passed to an operation or a primitive whose header would fix it
+go	docs/book/code/choice/shape.oro	1	gen: docs/book/code/choice/shape.oro: in as_an_argument: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/choice/shortcut.oro	1	gen: docs/book/code/choice/shortcut.oro: in a_function_is_eager: shout is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/choice/tables.oro	0	
+go	docs/book/code/choice/values.oro	1	gen: docs/book/code/choice/values.oro: in unknown: x is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/claims/assert.oro	0	
+go	docs/book/code/claims/before3.oro	0	
+go	docs/book/code/claims/bsearch.oro	0	
+go	docs/book/code/claims/chain.oro	0	
+go	docs/book/code/claims/clamp.oro	0	
+go	docs/book/code/claims/combine.oro	0	
+go	docs/book/code/claims/digits.oro	0	
+go	docs/book/code/claims/ensure.oro	0	
+go	docs/book/code/claims/fill.oro	0	
+go	docs/book/code/claims/gap.oro	0	
+go	docs/book/code/claims/guard-gap.oro	0	
+go	docs/book/code/claims/larger.oro	0	
+go	docs/book/code/claims/leap.oro	0	
+go	docs/book/code/claims/least.oro	0	
+go	docs/book/code/claims/lemma.oro	0	
+go	docs/book/code/claims/max.oro	0	
+go	docs/book/code/claims/merge.oro	0	
+go	docs/book/code/claims/mix.oro	0	
+go	docs/book/code/claims/mod.oro	0	
+go	docs/book/code/claims/no-add.oro	1	gen: gen-sum-text: 1 of 1 integer operation(s) cannot be proven to stay inside the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]   + [-184467440737095516
+go	docs/book/code/claims/no-assert.oro	1	gen: gen-main: an `assert` does not follow at its point: 2 * m == k + 10   known: 0 <= k, assumed k + -4 <= 0, assumed k + -3 <= 0, assumed k + -3 <= 0   An assertion is a claim the program makes ther
+go	docs/book/code/claims/no-before3.oro	1	gen: before3: before3: the body does not establish its `ensure`: (∀ u ∈ `Int` : ∀ v ∈ `Int` : c(u, v) == 0 - c(v, u)) && c(a, b) <= 0 && c(b, d) <= 0 ⇒ c(a, d) <= 0 does not follow from the parameters
+go	docs/book/code/claims/no-between.oro	1	gen: gen-pick: the claim k ∈ lo..hi - 1 is not proven: lo <= i && i <= hi - 1 does not follow   known: assumed -lo <= 0, assumed -hi + lo <= 0, assumed hi + -len(t) <= 0   A binder's claim, `b ∈ S = e
+go	docs/book/code/claims/no-bsearch.oro	1	gen: search: search: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= lo && lo <= hi && hi <= len(a) && m == lo + (hi - lo) / 2 && (∀ k ∈ 0..lo - 1 : a(k) < t
+go	docs/book/code/claims/no-bump.oro	1	gen: bump: the body does not establish that what it leaves in the buffer it is lent is in Array(0..9): its elements are [0, 10]   A definition's declared result is a claim about every argument its par
+go	docs/book/code/claims/no-chain.oro	1	gen: gen-chain: t[i] is an indexing, and i < len(t) does not follow   known: assumed -i <= 0, assumed i + -n <= 0, assumed -len(t) + n <= 0   A table is a function with a finite domain, so 0 <= i < le
+go	docs/book/code/claims/no-combine.oro	1	gen: gen-combine: t[2 * x] is an indexing, and 2 * x < len(t) does not follow   known: assumed -len(t) + x + y + +1 <= 0, assumed -x <= 0, assumed x + -100 <= 0, assumed -y <= 0, assumed y + -100 <= 0
+go	docs/book/code/claims/no-digits.oro	1	gen: digits: the body does not establish that its result is in Array(0..9): its elements are [0, 1000]   A definition's declared result is a claim about every argument its parameters' sets admit (ADR 
+go	docs/book/code/claims/no-entry.oro	1	gen: gen-walk: a loop's invariant does not hold on entry: 1 <= 0 && 0 <= 2 * 0   known: assumed -turns <= 0, assumed turns + -100 <= 0   `invariant I` is Hoare's rule (j.md §2.8): I holds on entry and
+go	docs/book/code/claims/no-fill.oro	1	gen: fill: fill: the body does not establish its `ensure`: 0 <= v && v <= 9 ⇒ (∀ i ∈ 0..len(b) - 1 : #vb(i) == v) does not follow from the parameters' sets and its `where`   known: assumed -v <= 0, as
+go	docs/book/code/claims/no-gap-fact.oro	1	gen: gen-gap: the claim d ∈ 0..100 is not proven: 0 <= b - a does not follow   known: assumed -a <= 0, assumed a + -100 <= 0, assumed -b <= 0, assumed b + -100 <= 0   A binder's claim, `b ∈ S = e`, is
+go	docs/book/code/claims/no-idle.oro	1	gen: gen-f: the claim k ∈ 0..5 is not proven: 0 <= n && n <= 5 does not follow   known: assumed -n <= 0, assumed n + -100 <= 0   A binder's claim, `b ∈ S = e`, is an obligation: proven of e, or the pr
+go	docs/book/code/claims/no-kept.oro	1	gen: gen-walk: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= s && s <= i   known: assumed -turns <= 0, assumed turns + -100 <= 0   `invariant I` is Hoare's
+go	docs/book/code/claims/no-larger-call.oro	1	gen: gen-main: larger requires ∀ u ∈ `Int` : ∀ v ∈ `Int` : u == 0 - v at a call, which does not follow   known: nothing   A definition's declared parameter range and `where` are obligations at every c
+go	docs/book/code/claims/no-larger.oro	1	gen: larger: larger: the body does not establish its `ensure`: c(x, x) >= 0 && c(x, y) >= 0 does not follow from the parameters' sets and its `where`   known: assumed -c(x, y) <= 0, assumed -c(x, y) <
+go	docs/book/code/claims/no-leap.oro	1	gen: leap: leap: the body does not establish its `ensure`: 1 <= y && y <= 9999 ⇒ (y % 400 == 0 ⇔ (∃ k ∈ `Int` : y == 4 * k) && !(∃ k ∈ `Int` : y == 200 * k) || (∃ k ∈ `Int` : y == 400 * k)) does not f
+go	docs/book/code/claims/no-least.oro	1	gen: gen-main: least requires ∀ i ∈ 0..2 : ∀ j ∈ 0..2 : i <= j ⇒ `array`(3, 1, 2)(i) <= `array`(3, 1, 2)(j) at a call, which does not follow   known: nothing   A definition's declared parameter range 
+go	docs/book/code/claims/no-lemma.oro	1	gen: gen-total: the claim s ∈ 0..150 is not proven: n + m <= 150 does not follow   known: assumed -n <= 0, assumed n + -100 <= 0, assumed -m <= 0, assumed m + -100 <= 0   A binder's claim, `b ∈ S = e`
+go	docs/book/code/claims/no-lend.oro	1	gen: gen-pair: total takes a table in Array(0..9), and an element of t1 is not proven in 0..9 at a call   A table's set is a claim on every element: t ∈ Array(S) is ∀ k ∈ 0..len(t) - 1 : t[k] ∈ S,   o
+go	docs/book/code/claims/no-max.oro	1	gen: max: max: a loop's invariant does not hold at every iteration: it is not kept by every `again`, ∀ j ∈ 0..i - 1 : a(j) <= m   known: assumed -len(a) + +1 <= 0, assumed -len(a) <= 0 (fact len-nonne
+go	docs/book/code/claims/no-number.oro	1	gen: name: n is 0..9, but String is required here
+go	docs/book/code/claims/no-outside.oro	1	gen: before3: before3: the body does not establish its `ensure`: ((((∀ u ∈ 0..9 : ∀ v ∈ 0..9 : c(u, v) == 0 - c(v, u)) && (∀ u ∈ 0..9 : ∀ v ∈ 0..9 : ∀ w ∈ 0..9 : c(u, v) <= 0 && c(v, w) <= 0 ⇒ c(u, w)
+go	docs/book/code/claims/no-pmax.oro	1	gen: pmax: pmax: a loop's invariant does not hold at every iteration: it is not kept by every `again`, ∀ j ∈ 0..i - 1 : m(j) >= t(j)   known: assumed -len(t) + +1 <= 0, assumed -len(t) <= 0 (fact len-
+go	docs/book/code/claims/no-product.oro	1	gen: product: the body does not establish 0 <= result && result <= 1000000; its result is [-1000000, 1000000]   A definition's declared result is a claim about every argument its parameters' sets admi
+go	docs/book/code/claims/no-rem.oro	1	gen: gen-parity: t[n % 2] is an indexing, and 0 <= n % 2 does not follow   known: assumed -n + -100 <= 0, assumed n + -100 <= 0, assumed -rem(n, 2) + -1 <= 0 (fact rem-divisor-pos), assumed rem(n, 2) 
+go	docs/book/code/claims/no-split.oro	1	gen: split: split: the body does not establish its `ensure`: 0 <= n && n <= 1000 ⇒ n - n / 2 <= n / 2 && n - n / 2 + n / 2 == n does not follow from the parameters' sets and its `where`   known: assum
+go	docs/book/code/claims/no-steps.oro	1	gen: ends: ends: the body does not establish its `ensure`: len(a) >= 1 && (∀ i ∈ 0..len(a) - 2 : a(i) <= a(i + 1)) ⇒ a(0) <= a(len(a) - 1) does not follow from the parameters' sets and its `where`   k
+go	docs/book/code/claims/no-strict.oro	1	gen: gen-strict: `/` requires b - a != 0, which does not follow   known: assumed a + -b <= 0, assumed -a <= 0, assumed a + -100 <= 0, assumed -b <= 0, assumed b + -100 <= 0
+go	docs/book/code/claims/no-table.oro	1	gen: bump: in argument 1 of `+`: t is Array(Int), but Int is required here
+go	docs/book/code/claims/no-text.oro	1	gen: plus: in argument 2 of `+`: a string literal is String, but Int is required here
+go	docs/book/code/claims/no-third.oro	1	gen: gen-third: at requires 2 <= len(t) - 1 at a call, which does not follow   known: assumed -len(t) + +2 <= 0, assumed -len(t) <= 0 (fact len-nonneg)   A definition's declared parameter range and `w
+go	docs/book/code/claims/no-unequal.oro	1	gen: gen-ratio: `/` requires a - b != 0, which does not follow   known: assumed ne(a,b), assumed -a <= 0, assumed a + -9 <= 0, assumed -b <= 0, assumed b + -9 <= 0
+go	docs/book/code/claims/no-walk.oro	1	gen: gen-walk: board[s] is an indexing, and s < len(board) does not follow   known: assumed -turns <= 0, assumed turns + -100 <= 0, 0 <= i, 0 <= s, assumed i + -turns <= 0, assumed i + -s <= 0, assume
+go	docs/book/code/claims/no-word.oro	1	gen: gen-top: grade's parameter v, declared in -2^63..2^63-1, requires 9223372036854775808 + n <= 9223372036854775807 at a call, which does not follow   known: assumed -n <= 0, assumed n + -9 <= 0   A
+go	docs/book/code/claims/no-zero.oro	1	gen: gen-main: an `assert` does not follow at its point: ∃ i ∈ 0..len(a) - 2 : a(i) == 0   known: assumed -len(a) <= 0 (fact len-nonneg), assumed (utf8-valid a)   An assertion is a claim the program m
+go	docs/book/code/claims/pmax.oro	0	
+go	docs/book/code/claims/rec-gap.oro	0	
+go	docs/book/code/claims/sources.oro	0	
+go	docs/book/code/claims/split.oro	0	
+go	docs/book/code/claims/square.oro	0	
+go	docs/book/code/claims/subtract.oro	0	
+go	docs/book/code/claims/through.oro	0	
+go	docs/book/code/claims/types.oro	0	
+go	docs/book/code/claims/unread-ok.oro	0	
+go	docs/book/code/claims/unread.oro	1	gen: gen-main: in argument 1 of label: 3 is Int, but String is required here
+go	docs/book/code/claims/walk.oro	0	
+go	docs/book/code/claims/where-gap.oro	0	
+go	docs/book/code/claims/zero.oro	0	
+go	docs/book/code/compile/hello.oro	0	
+go	docs/book/code/compile/main.oro	0	
+go	docs/book/code/compile/no-arity.oro	1	gen: arity: a function of 2 parameter(s) is applied to 1 argument(s): (fn(a, b) { a })(1)
+go	docs/book/code/compile/no-claim.oro	1	gen: grow: the body does not establish 0 <= result && result <= 150; its result is [0, 200]   A definition's declared result is a claim about every argument its parameters' sets admit (ADR 0072): narr
+go	docs/book/code/compile/no-closure.oro	1	gen: gen-make: lowering: a λ in value position is a closure (callbacks.md): fn(v) { v * k }
+go	docs/book/code/compile/no-main.oro	0	
+go	docs/book/code/compile/no-name.oro	1	gen: docs/book/code/compile/no-name.oro: in run: totl is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/compile/shape.oro	1	gen: docs/book/code/compile/shape.oro: in shape: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/compile/twice.oro	0	
+go	docs/book/code/compile/upper.oro	0	
+go	docs/book/code/cyc/a.oro	1	gen: docs/book/code/cyc/a.oro: in f: `cyc/b`.g is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use cyc/b` matched no file on the search path and this targ
+go	docs/book/code/cyc/b.oro	1	gen: docs/book/code/cyc/b.oro: in g: `cyc/a`.base is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use cyc/a` matched no file on the search path and this t
+go	docs/book/code/data/back.oro	0	
+go	docs/book/code/data/boundary.oro	0	
+go	docs/book/code/data/crt.oro	0	
+go	docs/book/code/data/days.oro	0	
+go	docs/book/code/data/divmod.oro	0	
+go	docs/book/code/data/five.oro	0	
+go	docs/book/code/data/fizzbuzz-pair.oro	0	
+go	docs/book/code/data/fizzbuzz.oro	0	
+go	docs/book/code/data/gone.oro	1	gen: docs/book/code/data/gone.oro: in chosen: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/data/guard-cover.oro	0	
+go	docs/book/code/data/header.oro	0	
+go	docs/book/code/data/known.oro	0	
+go	docs/book/code/data/light-param.oro	0	
+go	docs/book/code/data/light.oro	0	
+go	docs/book/code/data/maybe.oro	0	
+go	docs/book/code/data/mod7.oro	0	
+go	docs/book/code/data/named.oro	0	
+go	docs/book/code/data/nested.oro	0	
+go	docs/book/code/data/no-cover.oro	1	gen: gen-name: a case is not proven exhaustive: what its other arms leave is not inside its last arm: the value == 5 does not follow   known: assumed -n <= 0, assumed n + -1000 <= 0, assumed -rem(n, 7
+go	docs/book/code/data/no-crt.oro	1	gen: gen-six: a case is not proven exhaustive: what its other arms leave is not inside its last arm: part 1 == 1 && part 2 == 2 does not follow   known: assumed -n <= 0, assumed n + -1000 <= 0, assume
+go	docs/book/code/data/no-dead-arm.oro	1	gen: docs/book/code/data/no-dead-arm.oro: f: case: the arm 5 can never be chosen: every value it matches is taken by the arms above it
+go	docs/book/code/data/no-dead.oro	1	gen: docs/book/code/data/no-dead.oro: stop: case on light: every variant is matched, so `else` is dead code — remove it
+go	docs/book/code/data/no-guard-cover.oro	1	gen: gen-sign: a case is not proven exhaustive: what its other arms leave is not inside its last arm: n < 0 does not follow   known: assumed -n + -9 <= 0, assumed n + -9 <= 0, assumed n <= 0, assumed 
+go	docs/book/code/data/no-missing.oro	1	gen: docs/book/code/data/no-missing.oro: stop: case on light is not exhaustive: amber is unmatched. Add it a clause, or an `else`
+go	docs/book/code/data/no-named.oro	1	gen: divmod: the body does not establish that component 1 of its result is in 0..10; it is [0, 1000]   A definition's declared result is a claim about every argument its parameters' sets admit (ADR 00
+go	docs/book/code/data/no-nested-cover.oro	1	gen: docs/book/code/data/no-nested-cover.oro: f: case is not exhaustive: 'full('b) is matched by no arm. Add the arm, or an `else`
+go	docs/book/code/data/no-sum-param.oro	1	gen: docs/book/code/data/no-sum-param.oro: first_or's parameter x ∈ Option(Int) is a variant, and first_or is an entry point: a variant crosses an entry point as a result, its tag and its slots, and a
+go	docs/book/code/data/no-switch.oro	1	gen: a `case` takes apart a value of one variant, and this one tests a value of switch ('off, 'on) for a constructor of light ('red, 'green, 'amber): two variants are two sets, whatever their shapes (
+go	docs/book/code/data/no-tag.oro	1	gen: docs/book/code/data/no-tag.oro: stop: case: 'yellow is not a constructor of any variant type in scope. A variant type is declared `set S = 'c(T) ∪ …` (ADR 0064 item 7)
+go	docs/book/code/data/option.oro	0	
+go	docs/book/code/data/partial.oro	0	
+go	docs/book/code/data/payloads.oro	0	
+go	docs/book/code/data/same.oro	0	
+go	docs/book/code/data/shape.oro	0	
+go	docs/book/code/data/shapes.oro	0	
+go	docs/book/code/data/sum-param.oro	0	
+go	docs/book/code/data/tag-in-tag.oro	0	
+go	docs/book/code/data/uses-shapes.oro	0	
+go	docs/book/code/data/value.oro	0	
+go	docs/book/code/def/alias.oro	1	gen: docs/book/code/def/alias.oro: in square: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/def/block-order.oro	1	gen: docs/book/code/def/block-order.oro: in as_functions: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/def/block-outer.oro	1	gen: docs/book/code/def/block-outer.oro: in reversed: f is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/def/block-rebound.oro	1	gen: docs/book/code/def/block-rebound.oro: in rebound: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/def/bool.oro	1	gen: gen-no-or-no: cannot determine a type for parameter 1: no header declares it, and it is never passed to an operation or a primitive whose header would fix it
+go	docs/book/code/def/copies.oro	0	
+go	docs/book/code/def/effect.oro	1	gen: docs/book/code/def/effect.oro: in noisy: shout is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/def/emitted.oro	0	
+go	docs/book/code/def/exports-host.oro	0	
+go	docs/book/code/def/exports.oro	1	gen: docs/book/code/def/exports.oro: in never_used: g is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/def/kept.oro	0	
+go	docs/book/code/def/list.oro	1	gen: docs/book/code/def/list.oro: in mapped: g is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/def/local-wrap.oro	0	
+go	docs/book/code/def/loop.oro	1	gen: docs/book/code/def/loop.oro: in total: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/def/name.oro	1	gen: docs/book/code/def/name.oro: in run: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/def/no-block-order.oro	1	gen: docs/book/code/def/no-block-order.oro: in reversed: f is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/def/no-countdown.oro	1	gen: docs/book/code/def/no-countdown.oro: countdown is recursive: it is defined in terms of itself, and recursion is not in the language, since δ unfolds a definition and a cycle has no normal form (A
+go	docs/book/code/def/no-cycle.oro	1	gen: docs/book/code/def/no-cycle.oro: a, b are mutually recursive, and recursion is not in the language, since δ unfolds a definition and a cycle has no normal form (ADR 0014). Iteration is `loop` wit
+go	docs/book/code/def/no-effect.oro	1	gen: docs/book/code/def/no-effect.oro: in noisy: shout is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/def/no-exp.oro	1	gen: docs/book/code/def/no-exp.oro: in run: g is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/def/no-helper.oro	1	gen: docs/book/code/def/no-helper.oro: in helper: qq is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/def/no-language.oro	1	gen: docs/book/code/def/no-language.oro: the program defines len, which is the language's own: J's reader writes its constructs with these names (`if c { a } else { b }` is `if`, `a + b` is `+`), so a
+go	docs/book/code/def/no-mutual.oro	1	gen: docs/book/code/def/no-mutual.oro: even?, odd? are mutually recursive, and recursion is not in the language, since δ unfolds a definition and a cycle has no normal form (ADR 0014). Iteration is `l
+go	docs/book/code/def/no-operator.oro	1	gen: docs/book/code/def/no-operator.oro: the program defines `+`, which is the language's own: J's reader writes its constructs with these names (`if c { a } else { b }` is `if`, `a + b` is `+`), so a
+go	docs/book/code/def/no-realization.oro	1	gen: docs/book/code/def/no-realization.oro: main: big_of is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/def/no-size.oro	1	gen: docs/book/code/def/no-size.oro: size is recursive: it is defined in terms of itself, and recursion is not in the language, since δ unfolds a definition and a cycle has no normal form (ADR 0014). 
+go	docs/book/code/def/no-twice.oro	1	gen: docs/book/code/def/no-twice.oro: sq is defined twice
+go	docs/book/code/def/no-y.oro	1	gen: docs/book/code/def/no-y.oro: in run: f is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/def/numerals.oro	1	gen: docs/book/code/def/numerals.oro: in show_three: g is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/def/order.oro	1	gen: docs/book/code/def/order.oro: in inner: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/def/override.oro	0	
+go	docs/book/code/def/own-decimal.oro	0	
+go	docs/book/code/def/own-name.oro	0	
+go	docs/book/code/def/pair.oro	1	gen: gen-first: cannot determine a type for parameter 1: no header declares it, and it is never passed to an operation or a primitive whose header would fix it
+go	docs/book/code/def/pred.oro	1	gen: docs/book/code/def/pred.oro: in run: g is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/def/shadow.oro	1	gen: docs/book/code/def/shadow.oro: in a_binding: f is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/def/share.oro	1	gen: docs/book/code/def/share.oro: in at_the_top: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/def/ski.oro	1	gen: gen-skk: lowering: a λ in value position is a closure (callbacks.md): fn(c) { c }
+go	docs/book/code/def/unfold.oro	1	gen: docs/book/code/def/unfold.oro: in four: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/def/unicode.oro	0	
+go	docs/book/code/def/vec.oro	1	gen: docs/book/code/def/vec.oro: in element: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/effects/copy.oro	1	gen: docs/book/code/effects/copy.oro: in a_literal: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/effects/drop.oro	1	gen: docs/book/code/effects/drop.oro: in all_pure: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/effects/hello.oro	0	
+go	docs/book/code/effects/inferred.oro	1	gen: docs/book/code/effects/inferred.oro: in ignore_it: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/effects/journal.oro	1	gen: docs/book/code/effects/journal.oro: in note: shout is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/effects/order.oro	1	gen: docs/book/code/effects/order.oro: in as_written: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/effects/report.oro	0	
+go	docs/book/code/effects/run.oro	0	
+go	docs/book/code/effects/same.oro	1	gen: docs/book/code/effects/same.oro: in clock_named: tick is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/effects/short.oro	1	gen: docs/book/code/effects/short.oro: in does_not_skip: shout is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/effects/site.oro	1	gen: docs/book/code/effects/site.oro: in a_block_too: shout is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/effects/sloppy.oro	1	gen: docs/book/code/effects/sloppy.oro: in swapped: x is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/effects/stmt.oro	1	gen: docs/book/code/effects/stmt.oro: in forgot_the_call: shout is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/effects/three.oro	1	gen: docs/book/code/effects/three.oro: in dropped: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/effects/trace.oro	0	
+go	docs/book/code/effects/value.oro	1	gen: docs/book/code/effects/value.oro: in applied_twice: shout is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/fail/both.oro	0	
+go	docs/book/code/fail/crash.oro	0	
+go	docs/book/code/fail/file.oro	0	
+go	docs/book/code/fail/half.oro	0	
+go	docs/book/code/fail/ignore.oro	0	
+go	docs/book/code/fail/kinds.oro	0	
+go	docs/book/code/fail/loop.oro	0	
+go	docs/book/code/fail/must.oro	0	
+go	docs/book/code/fail/no-dropped.oro	1	gen: the result of half is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
+go	docs/book/code/fail/no-err.oro	1	gen: docs/book/code/fail/no-err.oro: f: try: err is not the success constructor of variant result, which is ok: try continues on success alone
+go	docs/book/code/fail/no-one-path.oro	1	gen: the result of half is a value of a relevant type (spec/errors.md §7), and the binder r is not used on every path: use it, or discard it with ignore(…)
+go	docs/book/code/fail/no-save.oro	1	gen: the result of os.WriteFile is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
+go	docs/book/code/fail/no-success.oro	1	gen: docs/book/code/fail/no-success.oro: f: try: variant light declares no (success …) constructor, so it is not a model of the exception monad (spec/errors.md §2)
+go	docs/book/code/fail/no-unread.oro	1	gen: the result of half is a value of a relevant type (spec/errors.md §7), and the binder r is not used on every path: use it, or discard it with ignore(…)
+go	docs/book/code/fail/own.oro	0	
+go	docs/book/code/fail/put.oro	0	
+go	docs/book/code/fail/pyramid.oro	0	
+go	docs/book/code/fail/quarter.oro	0	
+go	docs/book/code/fail/save.oro	0	
+go	docs/book/code/fail/several.oro	0	
+go	docs/book/code/fail/try.oro	0	
+go	docs/book/code/fn/apply.oro	1	gen: docs/book/code/fn/apply.oro: in nullary: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/fn/block.oro	1	gen: docs/book/code/fn/block.oro: in a_local_fn: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/fn/capture.oro	1	gen: docs/book/code/fn/capture.oro: in run: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/fn/claimed.oro	0	
+go	docs/book/code/fn/curry.oro	1	gen: docs/book/code/fn/curry.oro: in both: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/fn/effects.oro	1	gen: docs/book/code/fn/effects.oro: in in_order: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/fn/empty.oro	1	gen: gen-nothing-of: cannot determine a type for parameter 1: no header declares it, and it is never passed to an operation or a primitive whose header would fix it
+go	docs/book/code/fn/fold.oro	1	gen: docs/book/code/fn/fold.oro: in unknown: x is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/fn/free.oro	1	gen: docs/book/code/fn/free.oro: in run: y is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/fn/helper.oro	0	
+go	docs/book/code/fn/hof.oro	1	gen: docs/book/code/fn/hof.oro: in composed: f is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/fn/local-named.oro	1	gen: docs/book/code/fn/local-named.oro: in run: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/fn/names.oro	1	gen: docs/book/code/fn/names.oro: in cased: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/fn/newline.oro	1	gen: docs/book/code/fn/newline.oro: in arguments_wrap: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/fn/no-callback.oro	1	gen: gen-apply: k[n] is an indexing, and n < len(k) does not follow   known: assumed -n <= 0, assumed n + -9 <= 0   A table is a function with a finite domain, so 0 <= i < len is the   condition for t
+go	docs/book/code/fn/no-closure.oro	1	gen: gen-make: lowering: a λ in value position is a closure (callbacks.md): fn(v) { v * k }
+go	docs/book/code/fn/no-few.oro	1	gen: docs/book/code/fn/no-few.oro: in run: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/fn/no-local-later.oro	1	gen: docs/book/code/fn/no-local-later.oro: in run: second is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/fn/no-many.oro	1	gen: docs/book/code/fn/no-many.oro: in run: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/fn/no-omega.oro	1	gen: reduction did not terminate within the step limit, reducing fn() { k = fn(k) { k(k) }; k(k) }
+go	docs/book/code/fn/no-typo.oro	1	gen: docs/book/code/fn/no-typo.oro: in never_called: totl is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/fn/no-unbound.oro	1	gen: docs/book/code/fn/no-unbound.oro: in run: q is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/fn/not-eta.oro	1	gen: docs/book/code/fn/not-eta.oro: in applied: f is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/fn/operator.oro	1	gen: gen-addition: lowering: a λ in value position is a closure (callbacks.md): fn(plus) { 3 }
+go	docs/book/code/fn/quoted.oro	0	
+go	docs/book/code/fn/shadow.oro	1	gen: docs/book/code/fn/shadow.oro: in thrice: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/fn/survive.oro	1	gen: docs/book/code/fn/survive.oro: in half_applied: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/fn/under.oro	1	gen: gen-fourth: 2 of 2 integer operation(s) cannot be proven to stay inside the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]   * [0, +inf] in n * n   *
+go	docs/book/code/fn/value.oro	1	gen: gen-cube: 2 of 2 integer operation(s) cannot be proven to stay inside the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]   * [0, +inf] in n * n   * [
+go	docs/book/code/fn/work.oro	1	gen: docs/book/code/fn/work.oro: in a_value: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/hosts/alphabet.oro	0	
+go	docs/book/code/hosts/boxed.oro	0	
+go	docs/book/code/hosts/compared.oro	0	
+go	docs/book/code/hosts/counter.oro	1	gen: docs/book/code/hosts/counter.oro: in show: `browser/document`.getElementById is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use browser/document` ma
+go	docs/book/code/hosts/delim.oro	0	
+go	docs/book/code/hosts/every-java.oro	1	gen: docs/book/code/hosts/every-java.oro: in main: `java/Arrays`.allMatch is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use java/Arrays` matched no file
+go	docs/book/code/hosts/every-js.oro	1	gen: docs/book/code/hosts/every-js.oro: in main: `js/Array`.every is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use js/Array` matched no file on the sea
+go	docs/book/code/hosts/hello.oro	0	
+go	docs/book/code/hosts/histogram-any.oro	1	gen: docs/book/code/hosts/histogram-any.oro: in histogram: `js/Array`.forEach is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use js/Array` matched no fil
+go	docs/book/code/hosts/histogram-js.oro	1	gen: docs/book/code/hosts/histogram-js.oro: in histogram: `js/Array`.forEach is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use js/Array` matched no file
+go	docs/book/code/hosts/lies-run.oro	0	
+go	docs/book/code/hosts/lies.oro	0	
+go	docs/book/code/hosts/no-alphabet.oro	1	gen: gen-main: `go/encoding/base64`.NewEncoding requires bytes_of_string(encoder)(0) != bytes_of_string(encoder)(52), which is false at this call
+go	docs/book/code/hosts/no-box.oro	1	gen: gen-main: in argument 1 of `go/fmt`.Println: in entry 1 of a table: array { … } is a table, but go.Value is required here
+go	docs/book/code/hosts/no-count.oro	1	gen: docs/book/code/hosts/no-count.oro: letters: fn(r) { if n < 1000000 { n := n + 1 } else { () }; r } writes the cell n, and `go/strings`.`Map` does not promise the order or the number of its calls 
+go	docs/book/code/hosts/no-page.oro	1	gen: docs/book/code/hosts/no-page.oro: in button: `browser/document`.getElementById is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use browser/document` 
+go	docs/book/code/hosts/no-part.oro	1	gen: docs/book/code/hosts/no-part.oro: f: argument 1 of `go/strconv`.AppendBool, s[2:8], is a segment, and `go/strconv`.AppendBool writes what it is lent there: the host has no value for part of a tab
+go	docs/book/code/hosts/no-print.oro	1	gen: gen-comma: fn(r) { #_ = { #nl6 = { s1 = decimal(r); #_ = `go/fmt`.Println(`array`(s1)); s1 }; r }; r == 44 } calls `go/fmt`.Println, an effect, and its host does not promise the order or the numb
+go	docs/book/code/hosts/no-silent.oro	1	gen: gen-first: argument 1 of silent.fill, t, is a table silent.fill may write: it is not pure, and its declaration does not say b is left as it was (ADR 0191). A table is immutable, and every other n
+go	docs/book/code/hosts/no-window.oro	1	gen: gen-main: `go/bytes/Buffer`.Bytes is a window into the host's memory, and it is read after `go/bytes/Buffer`.Reset, which may write that memory. Copy it before that call, or read it before (ADR 0
+go	docs/book/code/hosts/now.oro	0	
+go	docs/book/code/hosts/part.oro	0	
+go	docs/book/code/hosts/rot13.oro	0	
+go	docs/book/code/hosts/walk.oro	0	
+go	docs/book/code/hosts/when.oro	1	gen: docs/book/code/hosts/when.oro: in main: calendar.seconds is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use calendar` matched no file on the search 
+go	docs/book/code/hosts/window.oro	0	
+go	docs/book/code/hosts/year.oro	0	
+go	docs/book/code/integers/2038.oro	0	
+go	docs/book/code/integers/above.oro	0	
+go	docs/book/code/integers/bloch.oro	0	
+go	docs/book/code/integers/chain.oro	0	
+go	docs/book/code/integers/chessboard.oro	0	
+go	docs/book/code/integers/claims.oro	0	
+go	docs/book/code/integers/clamp.oro	0	
+go	docs/book/code/integers/compare.oro	0	
+go	docs/book/code/integers/corner.oro	0	
+go	docs/book/code/integers/divide.oro	0	
+go	docs/book/code/integers/down.oro	0	
+go	docs/book/code/integers/edge.oro	0	
+go	docs/book/code/integers/euclid.oro	0	
+go	docs/book/code/integers/facts.oro	0	
+go	docs/book/code/integers/fold.oro	0	
+go	docs/book/code/integers/generic.oro	0	
+go	docs/book/code/integers/grows.oro	0	
+go	docs/book/code/integers/huge.oro	0	
+go	docs/book/code/integers/intervals.oro	0	
+go	docs/book/code/integers/lambda-context.oro	0	
+go	docs/book/code/integers/lambda.oro	0	
+go	docs/book/code/integers/limit.oro	0	
+go	docs/book/code/integers/literals.oro	0	
+go	docs/book/code/integers/membership.oro	0	
+go	docs/book/code/integers/mid-signed.oro	0	
+go	docs/book/code/integers/midpoint.oro	0	
+go	docs/book/code/integers/next-int.oro	0	
+go	docs/book/code/integers/next-u.oro	0	
+go	docs/book/code/integers/no-2038.oro	1	gen: next-second: the body does not establish 0 <= result && result <= 2147483647; its result is [1, 2147483648]   A definition's declared result is a claim about every argument its parameters' sets a
+go	docs/book/code/integers/no-chain.oro	1	gen: between: in argument 1 of `<`: `<` is Bool, but Int is required here
+go	docs/book/code/integers/no-corner.oro	1	gen: negative-divisor: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [-9223372036854775807, 9223372036854775808]   A definition's declared 
+go	docs/book/code/integers/no-digit.oro	1	gen: gen-run: digit's parameter d, declared in 0..9, requires n <= 9 at a call, which does not follow   known: assumed -n <= 0, assumed n + -100 <= 0   A definition's declared parameter range and `whe
+go	docs/book/code/integers/no-ensure.oro	1	gen: grows: grows: the body does not establish its `ensure`: (0 <= a && a <= 9) && 0 <= b && b <= 9 ⇒ a + b > a does not follow from the parameters' sets and its `where`   known: assumed -a <= 0, assu
+go	docs/book/code/integers/no-fold.oro	1	gen: doubled: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [9223372036854775808, 9223372036854775808]   A definition's declared result is 
+go	docs/book/code/integers/no-lambda-arg.oro	1	gen: gen-run: the λ at line 1's parameter d is declared in 0..9, and a call passes 10   A definition's declared parameter range and `where` are obligations at every call it is   inlined into (ADR 0028
+go	docs/book/code/integers/no-lambda-context.oro	1	gen: the λ at line 3: the body does not establish 0 <= result && result <= 15; its result is [-inf, +inf]   A definition's declared result is a claim about every argument its parameters' sets admit (A
+go	docs/book/code/integers/no-lambda-result.oro	1	gen: the λ at line 1: the body does not establish 0 <= result && result <= 9; its result is [-inf, +inf]   A definition's declared result is a claim about every argument its parameters' sets admit (AD
+go	docs/book/code/integers/no-limit.oro	1	gen: half: the claim half ∈ 0..100 is false: its value is 200
+go	docs/book/code/integers/no-mixed.oro	1	gen: of-strings: in argument 1 of `+`: s is String, but Int is required here
+go	docs/book/code/integers/no-power.oro	1	gen: gen-power: `^` requires -n <= 0, which does not follow   known: assumed -n + -2 <= 0, assumed n + -10 <= 0
+go	docs/book/code/integers/no-result.oro	1	gen: result: the body does not establish 0 <= result && result <= 5; its result is [0, 9]   A definition's declared result is a claim about every argument its parameters' sets admit (ADR 0072): narrow
+go	docs/book/code/integers/no-square.oro	1	gen: square64: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [0, +inf]   A definition's declared result is a claim about every argument its
+go	docs/book/code/integers/no-tight.oro	1	gen: too-tight: the body does not establish 1 <= result && result <= 149; its result is [1, 150]   A definition's declared result is a claim about every argument its parameters' sets admit (ADR 0072):
+go	docs/book/code/integers/no-unsigned.oro	0	
+go	docs/book/code/integers/no-untyped.oro	1	gen: gen-inc: 1 of 1 integer operation(s) cannot be proven to stay inside the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]   + [-inf, +inf] in n + 1   O
+go	docs/book/code/integers/no-where.oro	1	gen: gen-run: span requires a <= b at a call, which does not follow   known: assumed -a <= 0, assumed a + -10 <= 0, assumed -b <= 0, assumed b + -10 <= 0   A definition's declared parameter range and 
+go	docs/book/code/integers/no-wide.oro	1	gen: square: the body does not establish 0 <= result && result <= 1208925819614629174706176; its result is [0, +inf]   A definition's declared result is a claim about every argument its parameters' se
+go	docs/book/code/integers/no-zero-literal.oro	1	gen: gen-one-over-nothing: `/` requires 0 != 0, which is false at this call
+go	docs/book/code/integers/no-zero.oro	1	gen: gen-share: `/` requires people != 0, which does not follow   known: assumed -total <= 0, assumed total + -100 <= 0, assumed -people <= 0, assumed people + -100 <= 0
+go	docs/book/code/integers/open.oro	0	
+go	docs/book/code/integers/pair.oro	0	
+go	docs/book/code/integers/past-e.oro	0	
+go	docs/book/code/integers/power.oro	0	
+go	docs/book/code/integers/results.oro	0	
+go	docs/book/code/integers/sets.oro	0	
+go	docs/book/code/integers/square.oro	0	
+go	docs/book/code/integers/unsigned.oro	0	
+go	docs/book/code/integers/word.oro	0	
+go	docs/book/code/integers/words.oro	0	
+go	docs/book/code/integers/zero.oro	0	
+go	docs/book/code/loop/collatz-run.oro	0	
+go	docs/book/code/loop/collatz.oro	0	
+go	docs/book/code/loop/count.oro	0	
+go	docs/book/code/loop/digits.oro	0	
+go	docs/book/code/loop/digitsums.oro	0	
+go	docs/book/code/loop/fact-run.oro	0	
+go	docs/book/code/loop/fact.oro	0	
+go	docs/book/code/loop/fib-gen.oro	0	
+go	docs/book/code/loop/fib.oro	0	
+go	docs/book/code/loop/gcd-gen.oro	0	
+go	docs/book/code/loop/gcd.oro	0	
+go	docs/book/code/loop/isqrt.oro	0	
+go	docs/book/code/loop/nested.oro	0	
+go	docs/book/code/loop/no-bound.oro	1	gen: sum-to: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [0, +inf]   A definition's declared result is a claim about every argument its p
+go	docs/book/code/loop/no-fact.oro	1	gen: fact: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [1, 51090942171709440000]   A definition's declared result is a claim about every 
+go	docs/book/code/loop/no-recursion.oro	1	gen: docs/book/code/loop/no-recursion.oro: count is recursive: it is defined in terms of itself, and recursion is not in the language, since δ unfolds a definition and a cycle has no normal form (ADR 
+go	docs/book/code/loop/ones.oro	0	
+go	docs/book/code/loop/prime.oro	0	
+go	docs/book/code/loop/residual.oro	1	gen: docs/book/code/loop/residual.oro: in fold: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+go	docs/book/code/loop/stars.oro	0	
+go	docs/book/code/loop/static.oro	0	
+go	docs/book/code/loop/stops.oro	0	
+go	docs/book/code/loop/stuck.oro	0	
+go	docs/book/code/loop/sum-run.oro	0	
+go	docs/book/code/loop/sum.oro	0	
+go	docs/book/code/loop/values.oro	0	
+go	docs/book/code/loop/wide-sum.oro	0	
+go	docs/book/code/loop/zune-fixed.oro	0	
+go	docs/book/code/loop/zune.oro	0	
+go	docs/book/code/mutual/a.oro	1	gen: docs/book/code/mutual/a.oro: in f: `mutual/b`.g is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use mutual/b` matched no file on the search path and 
+go	docs/book/code/mutual/b.oro	1	gen: docs/book/code/mutual/b.oro: in g: `mutual/a`.f is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use mutual/a` matched no file on the search path and 
+go	docs/book/code/numbers/back.oro	0	
+go	docs/book/code/numbers/below.oro	0	
+go	docs/book/code/numbers/cents.oro	0	
+go	docs/book/code/numbers/dearer.oro	0	
+go	docs/book/code/numbers/dms.oro	0	
+go	docs/book/code/numbers/dot.oro	0	
+go	docs/book/code/numbers/double.oro	0	
+go	docs/book/code/numbers/each.oro	0	
+go	docs/book/code/numbers/even.oro	0	
+go	docs/book/code/numbers/fdiv.oro	0	
+go	docs/book/code/numbers/grid.oro	0	
+go	docs/book/code/numbers/half.oro	0	
+go	docs/book/code/numbers/harmonic.oro	0	
+go	docs/book/code/numbers/ieee.oro	0	
+go	docs/book/code/numbers/interest.oro	0	
+go	docs/book/code/numbers/laws.oro	0	
+go	docs/book/code/numbers/literals.oro	0	
+go	docs/book/code/numbers/mean.oro	0	
+go	docs/book/code/numbers/modes.oro	0	
+go	docs/book/code/numbers/money.oro	0	
+go	docs/book/code/numbers/near.oro	0	
+go	docs/book/code/numbers/no-digit.oro	1	gen: gen-x: num.base requires ∀ i ∈ 0..1 : `array`(1, 12)(i) < 10 at a call, which does not follow   known: assumed -len(digits) <= 0 (fact len-nonneg), assumed -rem(m, 10) + -9 <= 0 (fact rem-divisor
+go	docs/book/code/numbers/no-down.oro	1	gen: gen-floor-sum: gen-floor-sum: round(F64, #0.0 + #0.1), 'down: no target realizes a rounding onto F64 but to the nearest: IEEE 754's directed modes are the host's dynamic state (ADR 0086, numbers.
+go	docs/book/code/numbers/no-exact.oro	1	gen: gen-half: gen-half: an integer made a double in round(F64, #0.0 ÷ 2) must be within ±2^53, where it is one: not proven (it is in [0, 1.152921504606847e+18]) (ADR 0086, numbers.md §3, §5)
+go	docs/book/code/numbers/no-fit.oro	1	gen: gen-main: gen-main: round(D(2, 0..1), …)'s value inside its set: not proven (the numerator is [550, 550], its set's ends 0..100) (ADR 0086, numbers.md §3)
+go	docs/book/code/numbers/no-fused.oro	1	gen: gen-fused: gen-fused: round(F64, #0.0 * #0.1 + #0.2): no declaration of target go realizes it (numbers.md §6.2): a target realizes round(F64, t) by a declaration whose ensure is r == round(F64, t
+go	docs/book/code/numbers/no-grid.oro	1	gen: gen-third: gen-third: a result of sort N names no grid, so no numerator a caller reads holds it: declare it in D(k, lo..hi) or fixed(d, lo..hi) (ADR 0188, numbers.md §2)
+go	docs/book/code/numbers/no-int.oro	1	gen: gen-main: in argument 1 of io.print_int: 0.5 + 0.5 is N, but Int is required here
+go	docs/book/code/numbers/no-interior.oro	1	gen: gen-positive: gen-positive: x + y is a number of N made from doubles and not rounded: no representation holds it yet, an exact interior is step 2 (numbers.md §5, §9); round it, round(F64, …), or 
+go	docs/book/code/numbers/no-overflow.oro	1	gen: gen-add: gen-add: round(F64, #0.0 + #0.1) may overflow F64: its term within ±(2^1024 - 2^970) is not proven (it is in [-Inf, +Inf]); narrow the operands' sets, F64 ∩ [lo, hi] as set { x ∈ F64 : l
+go	docs/book/code/numbers/no-places.oro	1	gen: gen-over: twice's parameter a is declared in D(2, 0..1000000000), and at a call the argument mills * 0.001 is not proven in it   known: assumed -mills <= 0, assumed mills + -1000 <= 0   A definit
+go	docs/book/code/numbers/no-slash.oro	1	gen: gen-main: in argument 1 of io.print_int: in argument 1 of `/`: `*` is N, but Int is required here
+go	docs/book/code/numbers/past-e.oro	0	
+go	docs/book/code/numbers/patriot.oro	0	
+go	docs/book/code/numbers/quotient.oro	0	
+go	docs/book/code/numbers/ring.oro	0	
+go	docs/book/code/numbers/sat.oro	0	
+go	docs/book/code/numbers/show.oro	0	
+go	docs/book/code/numbers/split.oro	0	
+go	docs/book/code/numbers/sum.oro	0	
+go	docs/book/code/numbers/tablet.oro	0	
+go	docs/book/code/numbers/tax.oro	0	
+go	docs/book/code/numbers/third.oro	0	
+go	docs/book/code/numbers/two-scales.oro	0	
+go	docs/book/code/records/box.oro	0	
+go	docs/book/code/records/equal.oro	0	
+go	docs/book/code/records/header.oro	0	
+go	docs/book/code/records/inside.oro	0	
+go	docs/book/code/records/laws.oro	0	
+go	docs/book/code/records/no-arms.oro	1	gen: the projection x reads a term whose record labels are not known where it is a value (ADR 0128, data.md §4.7): if c { record { x : 1 } } else { record { y : 2 } }
+go	docs/book/code/records/no-claim-part.oro	1	gen: gen-main: the claim ink ∈ 0..255 is false: 0 <= 300 && 300 <= 255   A binder's claim, `b ∈ S = e`, is an obligation: proven of e, or the program is refused   (ADR 0049), whoever reads b.
+go	docs/book/code/records/no-equal.oro	1	gen: gen-main: in argument 1 of io.print_line: in a condition: in argument 1 of `==`: (1, 2) is a tuple or a record, several values, and the other side is one value: Δ_S is a relation on one sort S (A
+go	docs/book/code/records/no-extra.oro	1	gen: a value of record { x ∈ Int, y ∈ Int } gives z, which is not among its labels (data.md §4.2, X3)
+go	docs/book/code/records/no-label.oro	1	gen: projection of z from a record whose labels are x, y (data.md §4.2, X3): application outside its domain
+go	docs/book/code/records/no-missing.oro	1	gen: a value of record { x ∈ Int, y ∈ Int } gives no y (data.md §4.2, X2): a record is total on its labels; a default is `zero(T) with { … }`
+go	docs/book/code/records/no-place.oro	1	gen: gen-main: the claim lat ∈ -90..90 is false: -90 <= 151 && 151 <= 90   A binder's claim, `b ∈ S = e`, is an obligation: proven of e, or the program is refused   (ADR 0049), whoever reads b.
+go	docs/book/code/records/no-zero-bool.oro	1	gen: zero(record { on ∈ Bool, watts ∈ 0..100 }): its component on ∈ Bool has no zero (data.md §4.6, X11): only an integer set holding 0, an Option and a record have one
+go	docs/book/code/records/no-zero-range.oro	1	gen: zero(record { ink ∈ 0..255, width ∈ 1..9 }): its component width ∈ 1..9 has no zero (data.md §4.6, X11): 0 is not in 1..9
+go	docs/book/code/records/no-zero.oro	1	gen: zero(record { age ∈ 0..150, name ∈ String }): its component name ∈ String has no zero (data.md §4.6, X11): only an integer set holding 0, an Option and a record have one
+go	docs/book/code/records/order.oro	0	
+go	docs/book/code/records/pair.oro	0	
+go	docs/book/code/records/place.oro	0	
+go	docs/book/code/records/point.oro	0	
+go	docs/book/code/records/structural.oro	0	
+go	docs/book/code/records/with.oro	0	
+go	docs/book/code/records/zero.oro	0	
+go	docs/book/code/shapes/circle.oro	1	gen: docs/book/code/shapes/circle.oro: in point_at: `math/trig`.cos is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use math/trig` matched no file on the 
+go	docs/book/code/state/add.oro	0	
+go	docs/book/code/state/bump-cell.oro	0	
+go	docs/book/code/state/bump.oro	0	
+go	docs/book/code/state/by-digit.oro	0	
+go	docs/book/code/state/cell-any.oro	0	
+go	docs/book/code/state/cell.oro	0	
+go	docs/book/code/state/cells.oro	0	
+go	docs/book/code/state/copy.oro	0	
+go	docs/book/code/state/counters.oro	0	
+go	docs/book/code/state/digits.oro	0	
+go	docs/book/code/state/distinct-guard.oro	0	
+go	docs/book/code/state/distinct.oro	0	
+go	docs/book/code/state/each-hist.oro	0	
+go	docs/book/code/state/evens.oro	0	
+go	docs/book/code/state/frozen.oro	0	
+go	docs/book/code/state/handback.oro	0	
+go	docs/book/code/state/histogram.oro	0	
+go	docs/book/code/state/insertion.oro	0	
+go	docs/book/code/state/lookup.oro	0	
+go	docs/book/code/state/map.oro	0	
+go	docs/book/code/state/mapped.oro	0	
+go	docs/book/code/state/memo.oro	0	
+go	docs/book/code/state/no-alias.oro	1	gen: docs/book/code/state/no-alias.oro: two-names: R1: the buffer b is bound to another name (a buffer is named only by its binder; spec/local.md §2.1, ADR 0052): { d = b; b := store(b, 0, 7); d(0) }
+go	docs/book/code/state/no-bool-key.oro	1	gen: gen-flags: a map's key is an integer or a string, and this one's is Bool: a lookup needs a dictionary whose equality is the key's on every target, built for the two alone (maps.md §2, ADR 0189)
+go	docs/book/code/state/no-closure.oro	1	gen: docs/book/code/state/no-closure.oro: main: a function that mentions a cell (n): fn(x) { n := n + x } may run any number of times, or later, so the cell's order would not be the program's. A cell 
+go	docs/book/code/state/no-count.oro	1	gen: docs/book/code/state/no-count.oro: main: R3: the buffer h is mentioned by a function (no closure over a buffer; spec/local.md §2.1, ADR 0052): fn(x) { h := store(h, x, h(x) + 1) }
+go	docs/book/code/state/no-digit-call.oro	1	gen: gen-main: histogram takes a table in Array(0..9), and an element of `array`(3, 10) is not proven in 0..9 at a call   A table's set is a claim on every element: t ∈ Array(S) is ∀ k ∈ 0..len(t) - 1
+go	docs/book/code/state/no-digits.oro	1	gen: gen-main: #vh[t(i)] := … is a store, defined only on its table's domain, and t(i) < len(#vh) does not follow   known: assumed -len(t) <= 0 (fact len-nonneg), assumed (utf8-valid t), 0 <= i, assum
+go	docs/book/code/state/no-distinct.oro	1	gen: gen-distinct: a map's capacity requires len(#vm) < 16 at a call, which does not follow   known: assumed len(t) + -17 <= 0, assumed -len(t) <= 0 (fact len-nonneg), assumed -len(#vm) <= 0 (fact len
+go	docs/book/code/state/no-frozen.oro	1	gen: gen-seven: a store writes into t, which is a frozen table, not a buffer.   A store writes a LIVE buffer, one a scope such as `var b := array { 0 : _ ∈ 0..n-1 }` is still filling. A frozen   table
+go	docs/book/code/state/no-full.oro	1	gen: gen-main: a map's capacity requires len(#vm1) < 2 at a call, which does not follow   known: assumed -len(m) <= 0 (fact len-nonneg), assumed -len(#vm) <= 0 (fact len-nonneg), assumed -len(#vm1) <=
+go	docs/book/code/state/no-handed.oro	1	gen: docs/book/code/state/no-handed.oro: run: inc takes a place (`inout`), and a mode is read at a call: it is called by its name, and not bound to another or handed on, where its write would reach no
+go	docs/book/code/state/no-lambda-writes.oro	1	gen: docs/book/code/state/no-lambda-writes.oro: run: the λ that is argument 2 of inc writes m, and inc lends a place: such a call is not expanded (ADR 0144), so the write would reach nothing (spec/loc
+go	docs/book/code/state/no-param.oro	1	gen: gen-zero-first: a store writes into t, which is a frozen table, not a buffer.   A store writes a LIVE buffer, one a scope such as `var b := array { 0 : _ ∈ 0..n-1 }` is still filling. A frozen   
+go	docs/book/code/state/no-part.oro	1	gen: gen-f: first_two requires (0 <= k && k <= len(b) && len(b) <= len(b)) && len(b) - k >= 2 at a call, which does not follow   known: assumed -k <= 0, assumed k + -4 <= 0, assumed -len(b) <= 0 (fact
+go	docs/book/code/state/no-past.oro	1	gen: gen-seven: b[n] := … is a store, defined only on its table's domain, and n < len(b) does not follow   known: assumed -n + +1 <= 0, assumed n + -100 <= 0   A table is a function with a finite doma
+go	docs/book/code/state/no-twice-cell.oro	1	gen: docs/book/code/state/no-twice-cell.oro: run: R2: one cell is lent to one call twice, as arguments 1 and 2 of both (a call is lent a place once; spec/local.md §5, ADR 0052)
+go	docs/book/code/state/no-twice.oro	1	gen: docs/book/code/state/no-twice.oro: both: R2: the buffer b is handed to one call twice (a call borrows a buffer once; spec/local.md §2.1, ADR 0052): mix(b, b)
+go	docs/book/code/state/no-write.oro	1	gen: gen-f: `:=` writes a `var`, and the place written here, 1, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the n
+go	docs/book/code/state/observe.oro	0	
+go	docs/book/code/state/pen-last.oro	0	
+go	docs/book/code/state/pen-swap.oro	0	
+go	docs/book/code/state/pen-twice.oro	1	gen: docs/book/code/state/pen-twice.oro: line 6: p is written twice in one assignment, whose places are distinct (Dijkstra's concurrent assignment; docs/spec/local.md §2.1): write one, and then the ot
+go	docs/book/code/state/pen.oro	0	
+go	docs/book/code/state/rotate.oro	0	
+go	docs/book/code/state/same-map.oro	0	
+go	docs/book/code/state/sieve.oro	0	
+go	docs/book/code/state/squares.oro	0	
+go	docs/book/code/state/sum.oro	0	
+go	docs/book/code/state/tally.oro	0	
+go	docs/book/code/state/twice-cell.oro	0	
+go	docs/book/code/state/two-sum.oro	0	
+go	docs/book/code/state/words.oro	0	
+go	docs/book/code/tables/ascii-text.oro	0	
+go	docs/book/code/tables/at.oro	0	
+go	docs/book/code/tables/bytes.oro	0	
+go	docs/book/code/tables/caesar.oro	0	
+go	docs/book/code/tables/chain.oro	0	
+go	docs/book/code/tables/dot.oro	0	
+go	docs/book/code/tables/first.oro	0	
+go	docs/book/code/tables/fused.oro	0	
+go	docs/book/code/tables/grid.oro	0	
+go	docs/book/code/tables/lex.oro	0	
+go	docs/book/code/tables/library.oro	0	
+go	docs/book/code/tables/list.oro	0	
+go	docs/book/code/tables/loshu.oro	0	
+go	docs/book/code/tables/luhn.oro	0	
+go	docs/book/code/tables/month.oro	0	
+go	docs/book/code/tables/no-at.oro	1	gen: gen-at: t[i] is an indexing, and 0 <= i does not follow   known: nothing   A table is a function with a finite domain, so 0 <= i < len is the   condition for the application to be DEFINED — not a
+go	docs/book/code/tables/no-dot.oro	1	gen: gen-dot: b[i] is an indexing, and i < len(b) does not follow   known: assumed len(a) + -1000000 <= 0, assumed -len(a) <= 0 (fact len-nonneg), 0 <= i, assumed i + -len(a) <= 0, assumed i + -len(a)
+go	docs/book/code/tables/no-first.oro	1	gen: gen-first: t[0] is an indexing, and 0 < len(t) does not follow   known: nothing   A table is a function with a finite domain, so 0 <= i < len is the   condition for the application to be DEFINED 
+go	docs/book/code/tables/no-gaps.oro	1	gen: gen-gaps: t[i + 1] is an indexing, and i + 1 < len(t) does not follow   known: assumed -len(t) <= 0 (fact len-nonneg), 0 <= i, i < (len t)   A table is a function with a finite domain, so 0 <= i 
+go	docs/book/code/tables/no-long.oro	0	
+go	docs/book/code/tables/no-off-by-one.oro	1	gen: gen-total: t[i] is an indexing, and i < len(t) does not follow   known: assumed len(t) + -1000000 <= 0, assumed -len(t) <= 0 (fact len-nonneg), 0 <= i, assumed i + -len(t) <= 0, assumed i + -len(
+go	docs/book/code/tables/no-outside.oro	1	gen: gen-main: `array`(2, 3, 5, 7, 11)[5] is an indexing, and 5 < len(`array`(2, 3, 5, 7, 11)) does not follow   known: nothing   A table is a function with a finite domain, so 0 <= i < len is the   c
+go	docs/book/code/tables/pairs-named.oro	0	
+go	docs/book/code/tables/pairs.oro	0	
+go	docs/book/code/tables/planets.oro	0	
+go	docs/book/code/tables/rule.oro	0	
+go	docs/book/code/tables/rules.oro	0	
+go	docs/book/code/tables/search-gen.oro	0	
+go	docs/book/code/tables/search-once.oro	0	
+go	docs/book/code/tables/search-plain.oro	0	
+go	docs/book/code/tables/search.oro	0	
+go	docs/book/code/tables/segment.oro	0	
+go	docs/book/code/tables/shapes.oro	0	
+go	docs/book/code/tables/shoelace.oro	0	
+go	docs/book/code/tables/squares.oro	0	
+go	docs/book/code/tables/stored.oro	0	
+go	docs/book/code/tables/total.oro	0	
+go	docs/book/code/tables/twice.oro	0	
+go	docs/book/code/tables/walks.oro	0	
+go	docs/book/code/tables/word.oro	0	
+go	docs/book/code/text/accents.oro	0	
+go	docs/book/code/text/ascii.oro	0	
+go	docs/book/code/text/back.oro	0	
+go	docs/book/code/text/before.oro	0	
+go	docs/book/code/text/build.oro	0	
+go	docs/book/code/text/bytes.oro	0	
+go	docs/book/code/text/caesar.oro	0	
+go	docs/book/code/text/cname.oro	0	
+go	docs/book/code/text/digits.oro	0	
+go	docs/book/code/text/equal.oro	0	
+go	docs/book/code/text/escapes.oro	0	
+go	docs/book/code/text/greet.oro	0	
+go	docs/book/code/text/hello.oro	0	
+go	docs/book/code/text/hole.oro	0	
+go	docs/book/code/text/host.oro	0	
+go	docs/book/code/text/join.oro	0	
+go	docs/book/code/text/letter.oro	0	
+go	docs/book/code/text/looks.oro	0	
+go	docs/book/code/text/no-any.oro	1	gen: gen-any: string_of's parameter c, declared in 0..1114111, requires 0 <= n && n <= 1114111 at a call, which does not follow   known: nothing   A definition's declared parameter range and `where` a
+go	docs/book/code/text/no-cname.oro	1	gen: gen-hidden: open_name requires nulfree("report\u{0}.txt") at a call, which is false there: "report\u{0}.txt" holds U+0000 after 6 byte(s), and a C string ends at its first NUL (ADR 0091)
+go	docs/book/code/text/no-empty.oro	1	gen: gen-blank: part's `where` is false at a call: nulfree("") && "" != "": the string is empty
+go	docs/book/code/text/no-hole.oro	1	gen: gen-wide: `string_of` requires n <= 55295 || n >= 57344 at a call, which does not follow   known: assumed -n <= 0, assumed n + -70000 <= 0   A definition's declared parameter range and `where` ar
+go	docs/book/code/text/no-host.oro	1	gen: gen-main: in argument 1 of io.print_line: in argument 1 of concat: `go/strings`.Repeat is go.bytestring, but String is required here
+go	docs/book/code/text/no-index.oro	1	gen: first: indexing, s[…], is a table's, and a String is text, the free monoid over Unicode scalars, not a table: its length and its indexing are not in the language, because Go counts bytes and Java
+go	docs/book/code/text/no-len.oro	1	gen: count: len(…) is a table's, and a String is text, the free monoid over Unicode scalars, not a table: its length and its indexing are not in the language, because Go counts bytes and JavaScript an
+go	docs/book/code/text/no-mix.oro	1	gen: gen-main: in argument 1 of io.print_line: in argument 2 of concat: an integer literal is Int, but String is required here
+go	docs/book/code/text/no-plus.oro	1	gen: gen-main: in argument 1 of io.print_line: in argument 1 of `+`: a string literal is String, but Int is required here
+go	docs/book/code/text/no-unknown.oro	1	gen: gen-unknown: open_name requires nulfree(s) at a call, which does not follow   known: nothing   A definition's declared parameter range and `where` are obligations at every call it is   inlined in
+go	docs/book/code/text/nonempty.oro	0	
+go	docs/book/code/text/price.oro	0	
+go	docs/book/code/text/scalars.oro	0	
+go	docs/book/code/text/smile.oro	0	
+go	docs/book/code/text/valid.oro	0	
+go	docs/book/code/text/zero-char.oro	0	
+go	docs/book/code/tour/bits.oro	0	
+go	docs/book/code/tour/blocks.oro	0	
+go	docs/book/code/tour/cells.oro	0	
+go	docs/book/code/tour/clamp.oro	0	
+go	docs/book/code/tour/counts.oro	0	
+go	docs/book/code/tour/exact.oro	0	
+go	docs/book/code/tour/fact.oro	0	
+go	docs/book/code/tour/grow.oro	0	
+go	docs/book/code/tour/half.oro	0	
+go	docs/book/code/tour/hello.oro	0	
+go	docs/book/code/tour/index.oro	0	
+go	docs/book/code/tour/kept.oro	0	
+go	docs/book/code/tour/maps.oro	0	
+go	docs/book/code/tour/mid.oro	0	
+go	docs/book/code/tour/no-case.oro	1	gen: docs/book/code/tour/no-case.oro: round?: case on shape is not exhaustive: square is unmatched. Add it a clause, or an `else`
+go	docs/book/code/tour/no-clamp.oro	1	gen: clamp: the body does not establish 0 <= result && result <= 255; its result is [0, 1000]   A definition's declared result is a claim about every argument its parameters' sets admit (ADR 0072): na
+go	docs/book/code/tour/no-closure.oro	1	gen: gen-adder: lowering: a λ in value position is a closure (callbacks.md): fn(x) { x + n }
+go	docs/book/code/tour/no-fact.oro	1	gen: docs/book/code/tour/no-fact.oro: fact is recursive: it is defined in terms of itself, and recursion is not in the language, since δ unfolds a definition and a cycle has no normal form (ADR 0014).
+go	docs/book/code/tour/no-index.oro	1	gen: gen-third: t[2] is an indexing, and 2 < len(t) does not follow   known: nothing   A table is a function with a finite domain, so 0 <= i < len is the   condition for the application to be DEFINED 
+go	docs/book/code/tour/no-mid.oro	1	gen: gen-main: an `assert` is false: 2 * 6 == 3 + 10
+go	docs/book/code/tour/no-private.oro	1	gen: docs/book/code/tour/no-private.oro: f: module shapes defines sq and does not make it `pub`: a declaration is private to its module unless marked `pub` (ADR 0078)
+go	docs/book/code/tour/no-store.oro	1	gen: gen-first-one: a store writes into t, which is a frozen table, not a buffer.   A store writes a LIVE buffer, one a scope such as `var b := array { 0 : _ ∈ 0..n-1 }` is still filling. A frozen   t
+go	docs/book/code/tour/no-word.oro	1	gen: square64: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [0, +inf]   A definition's declared result is a claim about every argument its
+go	docs/book/code/tour/pick.oro	0	
+go	docs/book/code/tour/prefix.oro	0	
+go	docs/book/code/tour/records.oro	0	
+go	docs/book/code/tour/room.oro	0	
+go	docs/book/code/tour/rot13.oro	0	
+go	docs/book/code/tour/shapes.oro	0	
+go	docs/book/code/tour/square.oro	0	
+go	docs/book/code/tour/squares.oro	0	
+go	docs/book/code/tour/sum.oro	0	
+go	docs/book/code/tour/sums.oro	0	
+go	docs/book/code/tour/trap.oro	1	gen: gen-main: 1 of 2 integer operation(s) cannot be proven to stay inside the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]   * [9, +inf] in p * p   Out
+go	docs/book/code/tour/tuples.oro	0	
+go	docs/book/code/tour/twice.oro	0	
+go	docs/book/code/tour/upper.oro	0	
+go	docs/book/code/tour/wide.oro	0	
+go	docs/book/code/tour/word.oro	0	
+go	docs/book/code/whole/ledger.oro	0	
+go	docs/book/code/whole/missing.oro	0	
+go	docs/book/code/whole/no-digits.oro	1	gen: gen-main: num.digits's parameter n, declared in 0..2^63-1, requires a / 100 <= 9223372036854775807 at a call, which does not follow   known: assumed -len(#nl67) <= 0 (fact len-nonneg), assumed -r
+go	docs/book/code/whole/no-end.oro	1	gen: gen-main: #nl67[i] is an indexing, and i < len(#nl67) does not follow   known: assumed -len(#nl67) <= 0 (fact len-nonneg), assumed -rem(m, 10) + -9 <= 0 (fact rem-divisor-pos), assumed rem(m, 10)
+go	docs/book/code/whole/no-err.oro	1	gen: docs/book/code/whole/no-err.oro: run: case on result is not exhaustive: err is unmatched. Add it a clause, or an `else`
+go	docs/book/code/whole/no-places.oro	1	gen: gen-main: price's parameter places, declared in 0..2, requires places <= 2 at a call, which does not follow   known: assumed -len(#nl67) <= 0 (fact len-nonneg), assumed -rem(m, 10) + -9 <= 0 (fac
+go	docs/book/code/whole/no-qty.oro	1	gen: gen-main: num.digits's parameter n, declared in 0..2^63-1, requires a / 100 <= 9223372036854775807 at a call, which does not follow   known: assumed -len(#nl67) <= 0 (fact len-nonneg), assumed -r
+go	docs/book/code/whole/no-size.oro	0	
+go	docs/book/code/whole/no-sum.oro	1	gen: gen-main: gen-main: round(D(2, 0..10000000000), …)'s value inside its set: not proven (the numerator is [0, 5406720000000000], its set's ends 0..1000000000000) (ADR 0086, numbers.md §3)
+go	docs/book/code/whole/purchases.oro	0	
+go	docs/book/code/whole/typo.oro	0	
+go	docs/book/code/words/no-fold.oro	1	gen: run: in argument 1 of ascii: #nl67 is Array(0..255), but Array(0..127) is required here
+go	docs/book/code/words/no-room.oro	1	gen: gen-main: a map's capacity requires len(#vm) < 1048576 at a call, which does not follow   known: assumed -len(#nl78) <= 0 (fact len-nonneg), assumed -len(#vm) <= 0 (fact len-nonneg), assumed -len
+go	docs/book/code/words/tale.oro	0	
+go	docs/book/code/words/words.oro	0	
+windows	docs/book/code/bits/binary.oro	0	
+windows	docs/book/code/bits/colour.oro	0	
+windows	docs/book/code/bits/facts.oro	0	
+windows	docs/book/code/bits/flags.oro	0	
+windows	docs/book/code/bits/hash.oro	0	
+windows	docs/book/code/bits/hash64.oro	0	
+windows	docs/book/code/bits/huge.oro	0	
+windows	docs/book/code/bits/hugemask.oro	1	gen: gen-half: a result held as a numeral: its result's elements are [-inf, +inf], not inside 0..18446744073709551615, which its callers would read
+windows	docs/book/code/bits/laws.oro	0	
+windows	docs/book/code/bits/narrow.oro	0	
+windows	docs/book/code/bits/negative.oro	0	
+windows	docs/book/code/bits/no-count.oro	1	gen: gen-scale: `<<` requires -k <= 0, which does not follow   known: assumed -n <= 0, assumed n + -255 <= 0, assumed -k + -1 <= 0, assumed k + -8 <= 0
+windows	docs/book/code/bits/no-join.oro	1	gen: join: the body does not establish 0 <= result && result <= 200; its result is [0, 255]   A definition's declared result is a claim about every argument its parameters' sets admit (ADR 0072): narr
+windows	docs/book/code/bits/no-js.oro	0	
+windows	docs/book/code/bits/no-not.oro	1	gen: flip: the body does not establish 0 <= result && result <= 4294967295; its result is [-4294967296, -1]   A definition's declared result is a claim about every argument its parameters' sets admit 
+windows	docs/book/code/bits/no-shift.oro	1	gen: scale: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [0, 4703919738795935662080]   A definition's declared result is a claim about eve
+windows	docs/book/code/bits/no-wrap.oro	1	gen: step: the body does not establish 0 <= result && result <= 4294967295; its result is [0, 72059324892970605]   A definition's declared result is a claim about every argument its parameters' sets a
+windows	docs/book/code/bits/not32.oro	0	
+windows	docs/book/code/bits/ones.oro	0	
+windows	docs/book/code/bits/ops.oro	0	
+windows	docs/book/code/bits/precedence.oro	0	
+windows	docs/book/code/bits/product.oro	0	
+windows	docs/book/code/bits/randu.oro	0	
+windows	docs/book/code/bits/rotate.oro	0	
+windows	docs/book/code/bits/scale.oro	0	
+windows	docs/book/code/bits/shift.oro	0	
+windows	docs/book/code/bits/third.oro	0	
+windows	docs/book/code/bits/tricks.oro	0	
+windows	docs/book/code/bits/wide.oro	0	
+windows	docs/book/code/bits/wrap.oro	0	
+windows	docs/book/code/bits/wrap64.oro	0	
+windows	docs/book/code/c/allwindows.oro	0	
+windows	docs/book/code/c/big-inside.oro	0	
+windows	docs/book/code/c/cbuf.oro	0	
+windows	docs/book/code/c/cstring.oro	0	
+windows	docs/book/code/c/export-int.oro	0	
+windows	docs/book/code/c/export-nat.oro	0	
+windows	docs/book/code/c/export-word.oro	0	
+windows	docs/book/code/c/filter.oro	0	
+windows	docs/book/code/c/find.oro	0	
+windows	docs/book/code/c/header.oro	0	
+windows	docs/book/code/c/inside.oro	0	
+windows	docs/book/code/c/kept-find.oro	0	
+windows	docs/book/code/c/menutext.oro	0	
+windows	docs/book/code/c/missing.oro	0	
+windows	docs/book/code/c/no-address.oro	1	gen: docs/book/code/c/no-address.oro: main: `windows/heapapi`.HeapFree has an address (ptr) as its parameter p, and a program has none (ADR 0084: no load or store without a view). Memory here is a tab
+windows	docs/book/code/c/no-cbuf.oro	1	gen: gen-main: `windows/fileapi`.CreateFileA's argument 1 is a table where a C string is wanted, and a table is one only where it holds a 0, its first 0 ending the string: it requires ∃ i ∈ 0..len(p) 
+windows	docs/book/code/c/no-cstr.oro	1	gen: gen-main: cstrlen's `where` is false at a call: 0 <= 2 && 2 < len(`array`(72, 105, 33)) && (∀ i ∈ 0..2 - 1 : `array`(72, 105, 33)(i) != 0) && `array`(72, 105, 33)(2) == 0   A definition's declare
+windows	docs/book/code/c/no-export-int.oro	1	gen: gen-square: its parameter n ∈ Int is any integer, and an entry point of target windows takes no integer above its word: its callers are C's, and C has none (K(ℕ*) is this program's own). Bound it
+windows	docs/book/code/c/no-filter.oro	1	gen: gen-main: lpstrFilter requires part != "" at a call, which does not follow: each part is read from a literal table, one of whose entries is "": the string is empty   The IR's intervals decided no
+windows	docs/book/code/c/no-kept.oro	1	gen: docs/book/code/c/no-kept.oro: ask: a host keeps the address of the struct it is given here, and fr is of a scope that runs more than once, or is not the entry point's: it takes a `var` of the ent
+windows	docs/book/code/c/no-kind.oro	1	gen: close: in argument 1 of `windows/winuser`.DestroyWindow: d is `windows/windef`.HDC, but `windows/windef`.HWND is required here
+windows	docs/book/code/c/no-menu-long.oro	1	gen: gen-main: the claim `len(dwTypeData)` ∈ 0..2^32-1 is not proven: len(#rc8#a) <= 4294967295 does not follow   known: assumed -len(#rc8#a) <= 0 (fact len-nonneg), assumed -len(u) <= 0 (fact len-non
+windows	docs/book/code/c/no-notify-number.oro	1	gen: the `windows/winuser`.WNDPROC at its field: cb79c38a6f~cb: `windows/winuser`.Notify requires m == 78, which does not follow   known: assumed ne(+32770,m)
+windows	docs/book/code/c/no-notify.oro	1	gen: the `windows/winuser`.WNDPROC at its field: cb2849f7db~cb: `windows/winuser`.Notify requires `windows/winuser`.message(m, w, 1234567), which does not follow   known: assumed ne(+32770,m)
+windows	docs/book/code/c/no-nul.oro	1	gen: gen-main: `windows/libloaderapi`.GetModuleHandleA requires nulfree("kernel32\u{0}.dll"), which is false at this call: the string holds U+0000 after 8 byte(s), and a C string ends at its first NUL
+windows	docs/book/code/c/no-option.oro	1	gen: gen-main: lpParameters requires nulfree("/c exit 3\u{0}rm -rf") at a call, which is false there: "/c exit 3\u{0}rm -rf" holds U+0000 after 9 byte(s), and a C string ends at its first NUL (ADR 009
+windows	docs/book/code/c/no-optional.oro	1	gen: gen-main: in argument 7 of `windows/fileapi`.CreateFileA: a `case` reads a variant's tag and its payload, and out is `windows/winnt`.HANDLE, which is no variant: a value of `Option(T)` is 'some(x
+windows	docs/book/code/c/no-past.oro	1	gen: gen-main: `windows/fileapi`.`WriteFile#seg` requires (0 <= 1 && 1 <= 5 && 5 <= len(`array`(104, 105, 10))) && 5 - 1 <= 4294967295, which is false at this call
+windows	docs/book/code/c/no-remember.oro	1	gen: the `windows/winuser`.WNDPROC at its field: cb1c215983~cb: `len(name)` requires len(#w1) == 4 at a call, which does not follow   known: assumed -len(#w1) <= 0 (fact len-nonneg), assumed -len(u) <
+windows	docs/book/code/c/no-send.oro	1	gen: gen-main: `windows/winuser`.SendMessageA's parameter m is declared in 32768..49151, and a call passes 12   A definition's declared parameter range and `where` are obligations at every call it is 
+windows	docs/book/code/c/no-two-parts.oro	1	gen: gen-main: `windows/winnt`.RtlMoveMemory is lent two segments of one buffer, b1[0:4] and b1[2:6], and a call owns what it is lent separately, so they must be apart: 4 <= 2 or 6 <= 0, which is fals
+windows	docs/book/code/c/no-visitor.oro	1	gen: gen-main: kept[#s3] := … is a store, defined only on its table's domain, and #s3 < len(#lp2) does not follow   known: assumed -len(u) <= 0 (fact len-nonneg), assumed -1 <= 0 (fact len-nonneg), as
+windows	docs/book/code/c/notify.oro	0	
+windows	docs/book/code/c/numbered.oro	0	
+windows	docs/book/code/c/remember.oro	0	
+windows	docs/book/code/c/same.oro	0	
+windows	docs/book/code/c/shellexec.oro	0	
+windows	docs/book/code/c/status.oro	0	
+windows	docs/book/code/c/twice.oro	0	
+windows	docs/book/code/c/two-parts.oro	0	
+windows	docs/book/code/c/visitor.oro	0	
+windows	docs/book/code/c/window.oro	0	
+windows	docs/book/code/c/windowtext.oro	0	
+windows	docs/book/code/c/write.oro	0	
+windows	docs/book/code/choice/chain.oro	0	
+windows	docs/book/code/choice/clamp.oro	0	
+windows	docs/book/code/choice/connectives.oro	0	
+windows	docs/book/code/choice/decided.oro	0	
+windows	docs/book/code/choice/equal.oro	0	
+windows	docs/book/code/choice/grade.oro	0	
+windows	docs/book/code/choice/guard.oro	0	
+windows	docs/book/code/choice/if.oro	1	gen: docs/book/code/choice/if.oro: in computed: f is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/choice/known.oro	0	
+windows	docs/book/code/choice/laws.oro	1	gen: docs/book/code/choice/laws.oro: in same_branches: f is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/choice/lazy.oro	1	gen: docs/book/code/choice/lazy.oro: in pure_arguments: f is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/choice/leap-years.oro	0	
+windows	docs/book/code/choice/leap.oro	0	
+windows	docs/book/code/choice/moves.oro	1	gen: docs/book/code/choice/moves.oro: in applied: f is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/choice/no-chain.oro	1	gen: between: in argument 1 of `<`: `<` is Bool, but Int is required here
+windows	docs/book/code/choice/no-equal.oro	1	gen: same: `==` between p and n: Δ_S is a relation on one sort S, and these are a Bool and an integer, which no value is both of (ADR 0186)
+windows	docs/book/code/choice/no-fn-equal.oro	1	gen: same: in argument 1 of `==`: fn(x) { x + a } is a function, and equality of functions is extensional, f = g iff f(x) = g(x) for every x, which no procedure decides (Rice): `==` is the diagonal of
+windows	docs/book/code/choice/no-guard.oro	1	gen: gen-unsafe: `/` requires b != 0, which does not follow   known: assumed -a <= 0, assumed a + -100 <= 0, assumed -b <= 0, assumed b + -100 <= 0
+windows	docs/book/code/choice/no-mixed.oro	1	gen: run: the branches of a conditional are Int and String
+windows	docs/book/code/choice/no-one-arm.oro	1	gen: sometimes: the unit () is (), but Int is required here
+windows	docs/book/code/choice/no-truthy-text.oro	1	gen: run: in a condition: s is String, but Bool is required here
+windows	docs/book/code/choice/no-truthy.oro	1	gen: run: in a condition: n is 0..9, but Bool is required here
+windows	docs/book/code/choice/one-arm.oro	1	gen: docs/book/code/choice/one-arm.oro: in alone: shout is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/choice/precedence.oro	1	gen: gen-and-first: a value of type ptr where i1 is held (ADR 0127)
+windows	docs/book/code/choice/shape.oro	1	gen: docs/book/code/choice/shape.oro: in as_an_argument: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/choice/shortcut.oro	1	gen: docs/book/code/choice/shortcut.oro: in a_function_is_eager: shout is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/choice/tables.oro	0	
+windows	docs/book/code/choice/values.oro	1	gen: docs/book/code/choice/values.oro: in unknown: x is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/claims/assert.oro	0	
+windows	docs/book/code/claims/before3.oro	0	
+windows	docs/book/code/claims/bsearch.oro	0	
+windows	docs/book/code/claims/chain.oro	1	gen: gen-chain: its parameter t ∈ Array(Int) is a table of any integers, and an entry point of target windows takes none above its word: its callers are C's, and C has none. Give its elements a range 
+windows	docs/book/code/claims/clamp.oro	1	gen: gen-clamp: its parameter x ∈ Int is any integer, and an entry point of target windows takes no integer above its word: its callers are C's, and C has none (K(ℕ*) is this program's own). Bound it,
+windows	docs/book/code/claims/combine.oro	1	gen: gen-combine: its parameter t ∈ Array(Int) is a table of any integers, and an entry point of target windows takes none above its word: its callers are C's, and C has none. Give its elements a rang
+windows	docs/book/code/claims/digits.oro	0	
+windows	docs/book/code/claims/ensure.oro	0	
+windows	docs/book/code/claims/fill.oro	0	
+windows	docs/book/code/claims/gap.oro	0	
+windows	docs/book/code/claims/guard-gap.oro	0	
+windows	docs/book/code/claims/larger.oro	0	
+windows	docs/book/code/claims/leap.oro	0	
+windows	docs/book/code/claims/least.oro	0	
+windows	docs/book/code/claims/lemma.oro	0	
+windows	docs/book/code/claims/max.oro	0	
+windows	docs/book/code/claims/merge.oro	0	
+windows	docs/book/code/claims/mix.oro	0	
+windows	docs/book/code/claims/mod.oro	1	gen: gen-parity: its parameter t ∈ Array(Int) is a table of any integers, and an entry point of target windows takes none above its word: its callers are C's, and C has none. Give its elements a range
+windows	docs/book/code/claims/no-add.oro	1	gen: docs/book/code/claims/no-add.oro: in sum_text: `go/strconv`.Itoa is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use go/strconv` matched no file on t
+windows	docs/book/code/claims/no-assert.oro	1	gen: gen-main: an `assert` does not follow at its point: 2 * m == k + 10   known: assumed -len(u) <= 0 (fact len-nonneg), assumed -len(b) <= 0 (fact len-nonneg), assumed -rem(m, 10) + -9 <= 0 (fact re
+windows	docs/book/code/claims/no-before3.oro	1	gen: before3: before3: the body does not establish its `ensure`: (∀ u ∈ `Int` : ∀ v ∈ `Int` : c(u, v) == 0 - c(v, u)) && c(a, b) <= 0 && c(b, d) <= 0 ⇒ c(a, d) <= 0 does not follow from the parameters
+windows	docs/book/code/claims/no-between.oro	1	gen: gen-pick: the claim k ∈ lo..hi - 1 is not proven: lo <= i && i <= hi - 1 does not follow   known: assumed -lo <= 0, assumed -hi + lo <= 0, assumed hi + -len(t) <= 0   A binder's claim, `b ∈ S = e
+windows	docs/book/code/claims/no-bsearch.oro	1	gen: search: search: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= lo && lo <= hi && hi <= len(a) && m == lo + (hi - lo) / 2 && (∀ k ∈ 0..lo - 1 : a(k) < t
+windows	docs/book/code/claims/no-bump.oro	1	gen: bump: the body does not establish that what it leaves in the buffer it is lent is in Array(0..9): its elements are [0, 10]   A definition's declared result is a claim about every argument its par
+windows	docs/book/code/claims/no-chain.oro	1	gen: gen-chain: its parameter t ∈ Array(Int) is a table of any integers, and an entry point of target windows takes none above its word: its callers are C's, and C has none. Give its elements a range 
+windows	docs/book/code/claims/no-combine.oro	1	gen: gen-combine: its parameter t ∈ Array(Int) is a table of any integers, and an entry point of target windows takes none above its word: its callers are C's, and C has none. Give its elements a rang
+windows	docs/book/code/claims/no-digits.oro	1	gen: digits: the body does not establish that its result is in Array(0..9): its elements are [0, 1000]   A definition's declared result is a claim about every argument its parameters' sets admit (ADR 
+windows	docs/book/code/claims/no-entry.oro	1	gen: gen-walk: a loop's invariant does not hold on entry: 1 <= 0 && 0 <= 2 * 0   known: assumed -turns <= 0, assumed turns + -100 <= 0   `invariant I` is Hoare's rule (j.md §2.8): I holds on entry and
+windows	docs/book/code/claims/no-fill.oro	1	gen: fill: fill: the body does not establish its `ensure`: 0 <= v && v <= 9 ⇒ (∀ i ∈ 0..len(b) - 1 : #vb(i) == v) does not follow from the parameters' sets and its `where`   known: assumed -v <= 0, as
+windows	docs/book/code/claims/no-gap-fact.oro	1	gen: gen-gap: the claim d ∈ 0..100 is not proven: 0 <= b - a does not follow   known: assumed -a <= 0, assumed a + -100 <= 0, assumed -b <= 0, assumed b + -100 <= 0   A binder's claim, `b ∈ S = e`, is
+windows	docs/book/code/claims/no-idle.oro	1	gen: gen-f: the claim k ∈ 0..5 is not proven: 0 <= n && n <= 5 does not follow   known: assumed -n <= 0, assumed n + -100 <= 0   A binder's claim, `b ∈ S = e`, is an obligation: proven of e, or the pr
+windows	docs/book/code/claims/no-kept.oro	1	gen: gen-walk: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= s && s <= i   known: assumed -turns <= 0, assumed turns + -100 <= 0   `invariant I` is Hoare's
+windows	docs/book/code/claims/no-larger-call.oro	1	gen: gen-main: larger requires ∀ u ∈ `Int` : ∀ v ∈ `Int` : u == 0 - v at a call, which does not follow   known: assumed -len(b) <= 0 (fact len-nonneg), assumed -rem(m, 10) + -9 <= 0 (fact rem-divisor-
+windows	docs/book/code/claims/no-larger.oro	1	gen: larger: larger: the body does not establish its `ensure`: c(x, x) >= 0 && c(x, y) >= 0 does not follow from the parameters' sets and its `where`   known: assumed -c(x, y) <= 0, assumed -c(x, y) <
+windows	docs/book/code/claims/no-leap.oro	1	gen: leap: leap: the body does not establish its `ensure`: 1 <= y && y <= 9999 ⇒ (y % 400 == 0 ⇔ (∃ k ∈ `Int` : y == 4 * k) && !(∃ k ∈ `Int` : y == 200 * k) || (∃ k ∈ `Int` : y == 400 * k)) does not f
+windows	docs/book/code/claims/no-least.oro	1	gen: gen-main: least requires ∀ i ∈ 0..2 : ∀ j ∈ 0..2 : i <= j ⇒ `array`(3, 1, 2)(i) <= `array`(3, 1, 2)(j) at a call, which does not follow   known: assumed -len(b) <= 0 (fact len-nonneg), assumed -r
+windows	docs/book/code/claims/no-lemma.oro	1	gen: gen-total: the claim s ∈ 0..150 is not proven: n + m <= 150 does not follow   known: assumed -n <= 0, assumed n + -100 <= 0, assumed -m <= 0, assumed m + -100 <= 0   A binder's claim, `b ∈ S = e`
+windows	docs/book/code/claims/no-lend.oro	1	gen: gen-pair: total takes a table in Array(0..9), and an element of t1 is not proven in 0..9 at a call   A table's set is a claim on every element: t ∈ Array(S) is ∀ k ∈ 0..len(t) - 1 : t[k] ∈ S,   o
+windows	docs/book/code/claims/no-max.oro	1	gen: max: max: a loop's invariant does not hold at every iteration: it is not kept by every `again`, ∀ j ∈ 0..i - 1 : a(j) <= m   known: assumed -len(a) + +1 <= 0, assumed -len(a) <= 0 (fact len-nonne
+windows	docs/book/code/claims/no-number.oro	1	gen: name: n is 0..9, but String is required here
+windows	docs/book/code/claims/no-outside.oro	1	gen: before3: before3: the body does not establish its `ensure`: ((((∀ u ∈ 0..9 : ∀ v ∈ 0..9 : c(u, v) == 0 - c(v, u)) && (∀ u ∈ 0..9 : ∀ v ∈ 0..9 : ∀ w ∈ 0..9 : c(u, v) <= 0 && c(v, w) <= 0 ⇒ c(u, w)
+windows	docs/book/code/claims/no-pmax.oro	1	gen: pmax: pmax: a loop's invariant does not hold at every iteration: it is not kept by every `again`, ∀ j ∈ 0..i - 1 : m(j) >= t(j)   known: assumed -len(t) + +1 <= 0, assumed -len(t) <= 0 (fact len-
+windows	docs/book/code/claims/no-product.oro	1	gen: product: the body does not establish 0 <= result && result <= 1000000; its result is [-1000000, 1000000]   A definition's declared result is a claim about every argument its parameters' sets admi
+windows	docs/book/code/claims/no-rem.oro	1	gen: gen-parity: its parameter t ∈ Array(Int) is a table of any integers, and an entry point of target windows takes none above its word: its callers are C's, and C has none. Give its elements a range
+windows	docs/book/code/claims/no-split.oro	1	gen: split: split: the body does not establish its `ensure`: 0 <= n && n <= 1000 ⇒ n - n / 2 <= n / 2 && n - n / 2 + n / 2 == n does not follow from the parameters' sets and its `where`   known: assum
+windows	docs/book/code/claims/no-steps.oro	1	gen: ends: ends: the body does not establish its `ensure`: len(a) >= 1 && (∀ i ∈ 0..len(a) - 2 : a(i) <= a(i + 1)) ⇒ a(0) <= a(len(a) - 1) does not follow from the parameters' sets and its `where`   k
+windows	docs/book/code/claims/no-strict.oro	1	gen: gen-strict: `/` requires b - a != 0, which does not follow   known: assumed a + -b <= 0, assumed -a <= 0, assumed a + -100 <= 0, assumed -b <= 0, assumed b + -100 <= 0
+windows	docs/book/code/claims/no-table.oro	1	gen: bump: in argument 1 of `+`: t is Array(Int), but Int is required here
+windows	docs/book/code/claims/no-text.oro	1	gen: plus: in argument 2 of `+`: a string literal is String, but Int is required here
+windows	docs/book/code/claims/no-third.oro	1	gen: gen-third: at requires 2 <= len(t) - 1 at a call, which does not follow   known: assumed -len(t) + +2 <= 0, assumed -len(t) <= 0 (fact len-nonneg)   A definition's declared parameter range and `w
+windows	docs/book/code/claims/no-unequal.oro	1	gen: gen-ratio: `/` requires a - b != 0, which does not follow   known: assumed ne(a,b), assumed -a <= 0, assumed a + -9 <= 0, assumed -b <= 0, assumed b + -9 <= 0
+windows	docs/book/code/claims/no-walk.oro	1	gen: gen-walk: board[s] is an indexing, and s < len(board) does not follow   known: assumed -turns <= 0, assumed turns + -100 <= 0, 0 <= i, 0 <= s, assumed i + -turns <= 0, assumed i + -s <= 0, assume
+windows	docs/book/code/claims/no-word.oro	1	gen: gen-top: grade's parameter v, declared in -2^63..2^63-1, requires 9223372036854775808 + n <= 9223372036854775807 at a call, which does not follow   known: assumed -n <= 0, assumed n + -9 <= 0   A
+windows	docs/book/code/claims/no-zero.oro	1	gen: gen-main: an `assert` does not follow at its point: ∃ i ∈ 0..len(a) - 2 : a(i) == 0   known: assumed -len(a) <= 0 (fact len-nonneg), assumed -len(u) <= 0 (fact len-nonneg), assumed -len(b) <= 0 (
+windows	docs/book/code/claims/pmax.oro	0	
+windows	docs/book/code/claims/rec-gap.oro	0	
+windows	docs/book/code/claims/sources.oro	1	gen: gen-either: its parameter t ∈ Array(Int) is a table of any integers, and an entry point of target windows takes none above its word: its callers are C's, and C has none. Give its elements a range
+windows	docs/book/code/claims/split.oro	0	
+windows	docs/book/code/claims/square.oro	0	
+windows	docs/book/code/claims/subtract.oro	0	
+windows	docs/book/code/claims/through.oro	0	
+windows	docs/book/code/claims/types.oro	0	
+windows	docs/book/code/claims/unread-ok.oro	0	
+windows	docs/book/code/claims/unread.oro	1	gen: gen-main: in argument 1 of label: 3 is Int, but String is required here
+windows	docs/book/code/claims/walk.oro	0	
+windows	docs/book/code/claims/where-gap.oro	0	
+windows	docs/book/code/claims/zero.oro	0	
+windows	docs/book/code/compile/hello.oro	0	
+windows	docs/book/code/compile/main.oro	0	
+windows	docs/book/code/compile/no-arity.oro	1	gen: arity: a function of 2 parameter(s) is applied to 1 argument(s): (fn(a, b) { a })(1)
+windows	docs/book/code/compile/no-claim.oro	1	gen: grow: the body does not establish 0 <= result && result <= 150; its result is [0, 200]   A definition's declared result is a claim about every argument its parameters' sets admit (ADR 0072): narr
+windows	docs/book/code/compile/no-closure.oro	1	gen: gen-make: lowering: a λ in value position is a closure (callbacks.md): fn(v) { v * k }
+windows	docs/book/code/compile/no-main.oro	0	
+windows	docs/book/code/compile/no-name.oro	1	gen: docs/book/code/compile/no-name.oro: in run: totl is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/compile/shape.oro	1	gen: docs/book/code/compile/shape.oro: in shape: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/compile/twice.oro	0	
+windows	docs/book/code/compile/upper.oro	1	gen: docs/book/code/compile/upper.oro: in main: `go/strings`.ToUpper is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use go/strings` matched no file on th
+windows	docs/book/code/cyc/a.oro	1	gen: docs/book/code/cyc/a.oro: in f: `cyc/b`.g is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use cyc/b` matched no file on the search path and this targ
+windows	docs/book/code/cyc/b.oro	1	gen: docs/book/code/cyc/b.oro: in g: `cyc/a`.base is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use cyc/a` matched no file on the search path and this t
+windows	docs/book/code/data/back.oro	0	
+windows	docs/book/code/data/boundary.oro	0	
+windows	docs/book/code/data/crt.oro	0	
+windows	docs/book/code/data/days.oro	0	
+windows	docs/book/code/data/divmod.oro	0	
+windows	docs/book/code/data/five.oro	0	
+windows	docs/book/code/data/fizzbuzz-pair.oro	0	
+windows	docs/book/code/data/fizzbuzz.oro	0	
+windows	docs/book/code/data/gone.oro	1	gen: docs/book/code/data/gone.oro: in chosen: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/data/guard-cover.oro	0	
+windows	docs/book/code/data/header.oro	1	gen: gen-swap: its parameter a ∈ Int is any integer, and an entry point of target windows takes no integer above its word: its callers are C's, and C has none (K(ℕ*) is this program's own). Bound it, 
+windows	docs/book/code/data/known.oro	0	
+windows	docs/book/code/data/light-param.oro	0	
+windows	docs/book/code/data/light.oro	0	
+windows	docs/book/code/data/maybe.oro	0	
+windows	docs/book/code/data/mod7.oro	0	
+windows	docs/book/code/data/named.oro	0	
+windows	docs/book/code/data/nested.oro	0	
+windows	docs/book/code/data/no-cover.oro	1	gen: gen-name: a case is not proven exhaustive: what its other arms leave is not inside its last arm: the value == 5 does not follow   known: assumed -n <= 0, assumed n + -1000 <= 0, assumed -rem(n, 7
+windows	docs/book/code/data/no-crt.oro	1	gen: gen-six: a case is not proven exhaustive: what its other arms leave is not inside its last arm: part 1 == 1 && part 2 == 2 does not follow   known: assumed -n <= 0, assumed n + -1000 <= 0, assume
+windows	docs/book/code/data/no-dead-arm.oro	1	gen: docs/book/code/data/no-dead-arm.oro: f: case: the arm 5 can never be chosen: every value it matches is taken by the arms above it
+windows	docs/book/code/data/no-dead.oro	1	gen: docs/book/code/data/no-dead.oro: stop: case on light: every variant is matched, so `else` is dead code — remove it
+windows	docs/book/code/data/no-guard-cover.oro	1	gen: gen-sign: a case is not proven exhaustive: what its other arms leave is not inside its last arm: n < 0 does not follow   known: assumed -n + -9 <= 0, assumed n + -9 <= 0, assumed n <= 0, assumed 
+windows	docs/book/code/data/no-missing.oro	1	gen: docs/book/code/data/no-missing.oro: stop: case on light is not exhaustive: amber is unmatched. Add it a clause, or an `else`
+windows	docs/book/code/data/no-named.oro	1	gen: divmod: the body does not establish that component 1 of its result is in 0..10; it is [0, 1000]   A definition's declared result is a claim about every argument its parameters' sets admit (ADR 00
+windows	docs/book/code/data/no-nested-cover.oro	1	gen: docs/book/code/data/no-nested-cover.oro: f: case is not exhaustive: 'full('b) is matched by no arm. Add the arm, or an `else`
+windows	docs/book/code/data/no-sum-param.oro	1	gen: docs/book/code/data/no-sum-param.oro: first_or's parameter x ∈ Option(Int) is a variant, and first_or is an entry point: a variant crosses an entry point as a result, its tag and its slots, and a
+windows	docs/book/code/data/no-switch.oro	1	gen: a `case` takes apart a value of one variant, and this one tests a value of switch ('off, 'on) for a constructor of light ('red, 'green, 'amber): two variants are two sets, whatever their shapes (
+windows	docs/book/code/data/no-tag.oro	1	gen: docs/book/code/data/no-tag.oro: stop: case: 'yellow is not a constructor of any variant type in scope. A variant type is declared `set S = 'c(T) ∪ …` (ADR 0064 item 7)
+windows	docs/book/code/data/option.oro	0	
+windows	docs/book/code/data/partial.oro	0	
+windows	docs/book/code/data/payloads.oro	0	
+windows	docs/book/code/data/same.oro	0	
+windows	docs/book/code/data/shape.oro	0	
+windows	docs/book/code/data/shapes.oro	0	
+windows	docs/book/code/data/sum-param.oro	0	
+windows	docs/book/code/data/tag-in-tag.oro	0	
+windows	docs/book/code/data/uses-shapes.oro	0	
+windows	docs/book/code/data/value.oro	0	
+windows	docs/book/code/def/alias.oro	1	gen: docs/book/code/def/alias.oro: in square: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/def/block-order.oro	1	gen: docs/book/code/def/block-order.oro: in as_functions: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/def/block-outer.oro	1	gen: docs/book/code/def/block-outer.oro: in reversed: f is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/def/block-rebound.oro	1	gen: docs/book/code/def/block-rebound.oro: in rebound: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/def/bool.oro	1	gen: gen-not-yes: lowering: a λ in value position is a closure (callbacks.md): fn(t, e) { e }
+windows	docs/book/code/def/copies.oro	0	
+windows	docs/book/code/def/effect.oro	1	gen: docs/book/code/def/effect.oro: in noisy: shout is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/def/emitted.oro	0	
+windows	docs/book/code/def/exports-host.oro	0	
+windows	docs/book/code/def/exports.oro	1	gen: docs/book/code/def/exports.oro: in never_used: g is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/def/kept.oro	0	
+windows	docs/book/code/def/list.oro	1	gen: docs/book/code/def/list.oro: in mapped: g is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/def/local-wrap.oro	0	
+windows	docs/book/code/def/loop.oro	1	gen: docs/book/code/def/loop.oro: in total: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/def/name.oro	1	gen: docs/book/code/def/name.oro: in run: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/def/no-block-order.oro	1	gen: docs/book/code/def/no-block-order.oro: in reversed: f is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/def/no-countdown.oro	1	gen: docs/book/code/def/no-countdown.oro: countdown is recursive: it is defined in terms of itself, and recursion is not in the language, since δ unfolds a definition and a cycle has no normal form (A
+windows	docs/book/code/def/no-cycle.oro	1	gen: docs/book/code/def/no-cycle.oro: a, b are mutually recursive, and recursion is not in the language, since δ unfolds a definition and a cycle has no normal form (ADR 0014). Iteration is `loop` wit
+windows	docs/book/code/def/no-effect.oro	1	gen: docs/book/code/def/no-effect.oro: in noisy: shout is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/def/no-exp.oro	1	gen: docs/book/code/def/no-exp.oro: in run: g is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/def/no-helper.oro	1	gen: docs/book/code/def/no-helper.oro: in helper: qq is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/def/no-language.oro	1	gen: docs/book/code/def/no-language.oro: the program defines len, which is the language's own: J's reader writes its constructs with these names (`if c { a } else { b }` is `if`, `a + b` is `+`), so a
+windows	docs/book/code/def/no-mutual.oro	1	gen: docs/book/code/def/no-mutual.oro: even?, odd? are mutually recursive, and recursion is not in the language, since δ unfolds a definition and a cycle has no normal form (ADR 0014). Iteration is `l
+windows	docs/book/code/def/no-operator.oro	1	gen: docs/book/code/def/no-operator.oro: the program defines `+`, which is the language's own: J's reader writes its constructs with these names (`if c { a } else { b }` is `if`, `a + b` is `+`), so a
+windows	docs/book/code/def/no-realization.oro	1	gen: docs/book/code/def/no-realization.oro: main: big_of is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/def/no-size.oro	1	gen: docs/book/code/def/no-size.oro: size is recursive: it is defined in terms of itself, and recursion is not in the language, since δ unfolds a definition and a cycle has no normal form (ADR 0014). 
+windows	docs/book/code/def/no-twice.oro	1	gen: docs/book/code/def/no-twice.oro: sq is defined twice
+windows	docs/book/code/def/no-y.oro	1	gen: docs/book/code/def/no-y.oro: in run: f is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/def/numerals.oro	1	gen: docs/book/code/def/numerals.oro: in show_three: g is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/def/order.oro	1	gen: docs/book/code/def/order.oro: in inner: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/def/override.oro	0	
+windows	docs/book/code/def/own-decimal.oro	0	
+windows	docs/book/code/def/own-name.oro	0	
+windows	docs/book/code/def/pair.oro	0	
+windows	docs/book/code/def/pred.oro	1	gen: docs/book/code/def/pred.oro: in run: g is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/def/shadow.oro	1	gen: docs/book/code/def/shadow.oro: in a_binding: f is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/def/share.oro	1	gen: docs/book/code/def/share.oro: in at_the_top: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/def/ski.oro	1	gen: gen-skk: lowering: a λ in value position is a closure (callbacks.md): fn(c) { c }
+windows	docs/book/code/def/unfold.oro	1	gen: docs/book/code/def/unfold.oro: in four: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/def/unicode.oro	0	
+windows	docs/book/code/def/vec.oro	1	gen: docs/book/code/def/vec.oro: in element: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/effects/copy.oro	1	gen: docs/book/code/effects/copy.oro: in a_literal: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/effects/drop.oro	1	gen: docs/book/code/effects/drop.oro: in all_pure: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/effects/hello.oro	0	
+windows	docs/book/code/effects/inferred.oro	1	gen: docs/book/code/effects/inferred.oro: in ignore_it: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/effects/journal.oro	1	gen: docs/book/code/effects/journal.oro: in note: shout is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/effects/order.oro	1	gen: docs/book/code/effects/order.oro: in as_written: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/effects/report.oro	0	
+windows	docs/book/code/effects/run.oro	0	
+windows	docs/book/code/effects/same.oro	1	gen: docs/book/code/effects/same.oro: in clock_named: tick is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/effects/short.oro	1	gen: docs/book/code/effects/short.oro: in does_not_skip: shout is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/effects/site.oro	1	gen: docs/book/code/effects/site.oro: in a_block_too: shout is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/effects/sloppy.oro	1	gen: docs/book/code/effects/sloppy.oro: in swapped: x is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/effects/stmt.oro	1	gen: docs/book/code/effects/stmt.oro: in forgot_the_call: shout is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/effects/three.oro	1	gen: docs/book/code/effects/three.oro: in dropped: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/effects/trace.oro	0	
+windows	docs/book/code/effects/value.oro	1	gen: docs/book/code/effects/value.oro: in applied_twice: shout is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/fail/both.oro	0	
+windows	docs/book/code/fail/crash.oro	0	
+windows	docs/book/code/fail/file.oro	0	
+windows	docs/book/code/fail/half.oro	0	
+windows	docs/book/code/fail/ignore.oro	0	
+windows	docs/book/code/fail/kinds.oro	0	
+windows	docs/book/code/fail/loop.oro	0	
+windows	docs/book/code/fail/must.oro	0	
+windows	docs/book/code/fail/no-dropped.oro	1	gen: the result of half is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
+windows	docs/book/code/fail/no-err.oro	1	gen: docs/book/code/fail/no-err.oro: f: try: err is not the success constructor of variant result, which is ok: try continues on success alone
+windows	docs/book/code/fail/no-one-path.oro	1	gen: the result of half is a value of a relevant type (spec/errors.md §7), and the binder r is not used on every path: use it, or discard it with ignore(…)
+windows	docs/book/code/fail/no-save.oro	1	gen: the result of os.WriteFile is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
+windows	docs/book/code/fail/no-success.oro	1	gen: docs/book/code/fail/no-success.oro: f: try: variant light declares no (success …) constructor, so it is not a model of the exception monad (spec/errors.md §2)
+windows	docs/book/code/fail/no-unread.oro	1	gen: the result of half is a value of a relevant type (spec/errors.md §7), and the binder r is not used on every path: use it, or discard it with ignore(…)
+windows	docs/book/code/fail/own.oro	0	
+windows	docs/book/code/fail/put.oro	0	
+windows	docs/book/code/fail/pyramid.oro	0	
+windows	docs/book/code/fail/quarter.oro	0	
+windows	docs/book/code/fail/save.oro	0	
+windows	docs/book/code/fail/several.oro	0	
+windows	docs/book/code/fail/try.oro	0	
+windows	docs/book/code/fn/apply.oro	1	gen: docs/book/code/fn/apply.oro: in nullary: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/fn/block.oro	1	gen: docs/book/code/fn/block.oro: in a_local_fn: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/fn/capture.oro	1	gen: docs/book/code/fn/capture.oro: in run: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/fn/claimed.oro	0	
+windows	docs/book/code/fn/curry.oro	1	gen: docs/book/code/fn/curry.oro: in both: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/fn/effects.oro	1	gen: docs/book/code/fn/effects.oro: in in_order: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/fn/empty.oro	0	
+windows	docs/book/code/fn/fold.oro	1	gen: docs/book/code/fn/fold.oro: in unknown: x is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/fn/free.oro	1	gen: docs/book/code/fn/free.oro: in run: y is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/fn/helper.oro	0	
+windows	docs/book/code/fn/hof.oro	1	gen: docs/book/code/fn/hof.oro: in composed: f is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/fn/local-named.oro	1	gen: docs/book/code/fn/local-named.oro: in run: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/fn/names.oro	1	gen: docs/book/code/fn/names.oro: in cased: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/fn/newline.oro	1	gen: docs/book/code/fn/newline.oro: in arguments_wrap: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/fn/no-callback.oro	1	gen: gen-apply: k[n] is an indexing, and n < len(k) does not follow   known: assumed -n <= 0, assumed n + -9 <= 0   A table is a function with a finite domain, so 0 <= i < len is the   condition for t
+windows	docs/book/code/fn/no-closure.oro	1	gen: gen-make: lowering: a λ in value position is a closure (callbacks.md): fn(v) { v * k }
+windows	docs/book/code/fn/no-few.oro	1	gen: docs/book/code/fn/no-few.oro: in run: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/fn/no-local-later.oro	1	gen: docs/book/code/fn/no-local-later.oro: in run: second is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/fn/no-many.oro	1	gen: docs/book/code/fn/no-many.oro: in run: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/fn/no-omega.oro	1	gen: reduction did not terminate within the step limit, reducing fn() { k = fn(k) { k(k) }; k(k) }
+windows	docs/book/code/fn/no-typo.oro	1	gen: docs/book/code/fn/no-typo.oro: in never_called: totl is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/fn/no-unbound.oro	1	gen: docs/book/code/fn/no-unbound.oro: in run: q is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/fn/not-eta.oro	1	gen: docs/book/code/fn/not-eta.oro: in applied: f is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/fn/operator.oro	1	gen: gen-addition: lowering: a λ in value position is a closure (callbacks.md): fn(plus) { 3 }
+windows	docs/book/code/fn/quoted.oro	0	
+windows	docs/book/code/fn/shadow.oro	1	gen: docs/book/code/fn/shadow.oro: in thrice: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/fn/survive.oro	1	gen: docs/book/code/fn/survive.oro: in half_applied: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/fn/under.oro	1	gen: gen-fourth: 2 of 2 integer operation(s) cannot be proven to stay inside the word of target windows, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]   * [0, +inf] in n * 
+windows	docs/book/code/fn/value.oro	1	gen: gen-cube: 2 of 2 integer operation(s) cannot be proven to stay inside the word of target windows, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]   * [0, +inf] in n * n 
+windows	docs/book/code/fn/work.oro	1	gen: docs/book/code/fn/work.oro: in a_value: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/hosts/alphabet.oro	1	gen: docs/book/code/hosts/alphabet.oro: in main: `go/encoding/base64/Encoding`.EncodeToString is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use go/encod
+windows	docs/book/code/hosts/boxed.oro	1	gen: docs/book/code/hosts/boxed.oro: in main: `go/encoding/json`.Unmarshal is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use go/encoding/json` matched n
+windows	docs/book/code/hosts/compared.oro	1	gen: docs/book/code/hosts/compared.oro: in main: `go/slices`.EqualFunc is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use go/slices` matched no file on t
+windows	docs/book/code/hosts/counter.oro	1	gen: docs/book/code/hosts/counter.oro: in show: `browser/document`.getElementById is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use browser/document` ma
+windows	docs/book/code/hosts/delim.oro	1	gen: docs/book/code/hosts/delim.oro: in first_delim: `go/strings`.IndexFunc is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use go/strings` matched no fil
+windows	docs/book/code/hosts/every-java.oro	1	gen: docs/book/code/hosts/every-java.oro: in main: `java/Arrays`.allMatch is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use java/Arrays` matched no file
+windows	docs/book/code/hosts/every-js.oro	1	gen: docs/book/code/hosts/every-js.oro: in main: `js/Array`.every is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use js/Array` matched no file on the sea
+windows	docs/book/code/hosts/hello.oro	0	
+windows	docs/book/code/hosts/histogram-any.oro	1	gen: docs/book/code/hosts/histogram-any.oro: in histogram: `js/Array`.forEach is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use js/Array` matched no fil
+windows	docs/book/code/hosts/histogram-js.oro	1	gen: docs/book/code/hosts/histogram-js.oro: in histogram: `js/Array`.forEach is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use js/Array` matched no file
+windows	docs/book/code/hosts/lies-run.oro	1	gen: docs/book/code/hosts/lies-run.oro: in main: liar.small is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use liar` matched no file on the search path a
+windows	docs/book/code/hosts/lies.oro	1	gen: docs/book/code/hosts/lies.oro: in overflow: liar.small is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use liar` matched no file on the search path a
+windows	docs/book/code/hosts/no-alphabet.oro	1	gen: docs/book/code/hosts/no-alphabet.oro: in main: `go/encoding/base64/Encoding`.EncodeToString is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use go/en
+windows	docs/book/code/hosts/no-box.oro	1	gen: docs/book/code/hosts/no-box.oro: in main: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use go/fmt` matched no file on the search 
+windows	docs/book/code/hosts/no-count.oro	1	gen: docs/book/code/hosts/no-count.oro: in letters: `go/strings`.`Map` is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use go/strings` matched no file on 
+windows	docs/book/code/hosts/no-page.oro	1	gen: docs/book/code/hosts/no-page.oro: in button: `browser/document`.getElementById is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use browser/document` 
+windows	docs/book/code/hosts/no-part.oro	1	gen: docs/book/code/hosts/no-part.oro: in f: `go/strconv`.AppendBool is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use go/strconv` matched no file on th
+windows	docs/book/code/hosts/no-print.oro	1	gen: docs/book/code/hosts/no-print.oro: in comma: `go/strings`.IndexFunc is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use go/strings` matched no file o
+windows	docs/book/code/hosts/no-silent.oro	1	gen: docs/book/code/hosts/no-silent.oro: in first: silent.fill is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use silent` matched no file on the search p
+windows	docs/book/code/hosts/no-window.oro	1	gen: docs/book/code/hosts/no-window.oro: in main: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use go/fmt` matched no file on the sear
+windows	docs/book/code/hosts/now.oro	1	gen: docs/book/code/hosts/now.oro: in elapsed: clock.seconds is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use clock` matched no file on the search path
+windows	docs/book/code/hosts/part.oro	1	gen: docs/book/code/hosts/part.oro: in framed: `go/encoding/hex`.Encode is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use go/encoding/hex` matched no fi
+windows	docs/book/code/hosts/rot13.oro	1	gen: docs/book/code/hosts/rot13.oro: in main: `go/strings`.`Map` is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use go/strings` matched no file on the se
+windows	docs/book/code/hosts/walk.oro	1	gen: docs/book/code/hosts/walk.oro: in walk: `go/path/filepath`.WalkDir is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use go/path/filepath` matched no f
+windows	docs/book/code/hosts/when.oro	1	gen: docs/book/code/hosts/when.oro: in main: calendar.seconds is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use calendar` matched no file on the search 
+windows	docs/book/code/hosts/window.oro	1	gen: docs/book/code/hosts/window.oro: in main: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use go/fmt` matched no file on the search 
+windows	docs/book/code/hosts/year.oro	1	gen: docs/book/code/hosts/year.oro: in main: clock.year_of is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use clock` matched no file on the search path a
+windows	docs/book/code/integers/2038.oro	0	
+windows	docs/book/code/integers/above.oro	0	
+windows	docs/book/code/integers/bloch.oro	0	
+windows	docs/book/code/integers/chain.oro	0	
+windows	docs/book/code/integers/chessboard.oro	1	gen: gen-main: a result is [0, 18446744073709551615], which is outside target windows's signed word [-9223372036854775808, 9223372036854775807] and inside [0, 18446744073709551615], so it is held in t
+windows	docs/book/code/integers/claims.oro	0	
+windows	docs/book/code/integers/clamp.oro	0	
+windows	docs/book/code/integers/compare.oro	0	
+windows	docs/book/code/integers/corner.oro	0	
+windows	docs/book/code/integers/divide.oro	0	
+windows	docs/book/code/integers/down.oro	1	gen: gen-scaled: a lt of [-inf, +inf] against [0, 18446744073709551615]: one is held in the unsigned word and the other may be negative, and no realization holds both (ADR 0026, ADR 0033). The two agr
+windows	docs/book/code/integers/edge.oro	0	
+windows	docs/book/code/integers/euclid.oro	1	gen: gen-is-even: its parameter n ∈ Int is any integer, and an entry point of target windows takes no integer above its word: its callers are C's, and C has none (K(ℕ*) is this program's own). Bound i
+windows	docs/book/code/integers/facts.oro	0	
+windows	docs/book/code/integers/fold.oro	0	
+windows	docs/book/code/integers/generic.oro	0	
+windows	docs/book/code/integers/grows.oro	0	
+windows	docs/book/code/integers/huge.oro	0	
+windows	docs/book/code/integers/intervals.oro	0	
+windows	docs/book/code/integers/lambda-context.oro	0	
+windows	docs/book/code/integers/lambda.oro	0	
+windows	docs/book/code/integers/limit.oro	0	
+windows	docs/book/code/integers/literals.oro	0	
+windows	docs/book/code/integers/membership.oro	0	
+windows	docs/book/code/integers/mid-signed.oro	0	
+windows	docs/book/code/integers/midpoint.oro	0	
+windows	docs/book/code/integers/next-int.oro	1	gen: gen-next: a result is [1, 9223372036854775808], which is outside target windows's signed word [-9223372036854775808, 9223372036854775807] and inside [0, 18446744073709551615], so it is held in th
+windows	docs/book/code/integers/next-u.oro	0	
+windows	docs/book/code/integers/no-2038.oro	1	gen: next-second: the body does not establish 0 <= result && result <= 2147483647; its result is [1, 2147483648]   A definition's declared result is a claim about every argument its parameters' sets a
+windows	docs/book/code/integers/no-chain.oro	1	gen: between: in argument 1 of `<`: `<` is Bool, but Int is required here
+windows	docs/book/code/integers/no-corner.oro	1	gen: negative-divisor: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [-9223372036854775807, 9223372036854775808]   A definition's declared 
+windows	docs/book/code/integers/no-digit.oro	1	gen: gen-run: digit's parameter d, declared in 0..9, requires n <= 9 at a call, which does not follow   known: assumed -n <= 0, assumed n + -100 <= 0   A definition's declared parameter range and `whe
+windows	docs/book/code/integers/no-ensure.oro	1	gen: grows: grows: the body does not establish its `ensure`: (0 <= a && a <= 9) && 0 <= b && b <= 9 ⇒ a + b > a does not follow from the parameters' sets and its `where`   known: assumed -a <= 0, assu
+windows	docs/book/code/integers/no-fold.oro	1	gen: doubled: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [9223372036854775808, 9223372036854775808]   A definition's declared result is 
+windows	docs/book/code/integers/no-lambda-arg.oro	1	gen: gen-run: the λ at line 1's parameter d is declared in 0..9, and a call passes 10   A definition's declared parameter range and `where` are obligations at every call it is   inlined into (ADR 0028
+windows	docs/book/code/integers/no-lambda-context.oro	1	gen: the λ at line 3: the body does not establish 0 <= result && result <= 15; its result is [-inf, +inf]   A definition's declared result is a claim about every argument its parameters' sets admit (A
+windows	docs/book/code/integers/no-lambda-result.oro	1	gen: the λ at line 1: the body does not establish 0 <= result && result <= 9; its result is [-inf, +inf]   A definition's declared result is a claim about every argument its parameters' sets admit (AD
+windows	docs/book/code/integers/no-limit.oro	1	gen: half: the claim half ∈ 0..100 is false: its value is 200
+windows	docs/book/code/integers/no-mixed.oro	1	gen: of-strings: in argument 1 of `+`: s is String, but Int is required here
+windows	docs/book/code/integers/no-power.oro	1	gen: gen-power: `^` requires -n <= 0, which does not follow   known: assumed -n + -2 <= 0, assumed n + -10 <= 0
+windows	docs/book/code/integers/no-result.oro	1	gen: result: the body does not establish 0 <= result && result <= 5; its result is [0, 9]   A definition's declared result is a claim about every argument its parameters' sets admit (ADR 0072): narrow
+windows	docs/book/code/integers/no-square.oro	1	gen: square64: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [0, +inf]   A definition's declared result is a claim about every argument its
+windows	docs/book/code/integers/no-tight.oro	1	gen: too-tight: the body does not establish 1 <= result && result <= 149; its result is [1, 150]   A definition's declared result is a claim about every argument its parameters' sets admit (ADR 0072):
+windows	docs/book/code/integers/no-unsigned.oro	1	gen: gen-square: a result is [0, 18446744065119617025], which is outside target windows's signed word [-9223372036854775808, 9223372036854775807] and inside [0, 18446744073709551615], so it is held in
+windows	docs/book/code/integers/no-untyped.oro	1	gen: gen-inc: 1 of 1 integer operation(s) cannot be proven to stay inside the word of target windows, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]   + [-inf, +inf] in n + 
+windows	docs/book/code/integers/no-where.oro	1	gen: gen-run: span requires a <= b at a call, which does not follow   known: assumed -a <= 0, assumed a + -10 <= 0, assumed -b <= 0, assumed b + -10 <= 0   A definition's declared parameter range and 
+windows	docs/book/code/integers/no-wide.oro	1	gen: square: the body does not establish 0 <= result && result <= 1208925819614629174706176; its result is [0, +inf]   A definition's declared result is a claim about every argument its parameters' se
+windows	docs/book/code/integers/no-zero-literal.oro	1	gen: gen-one-over-nothing: `/` requires 0 != 0, which is false at this call
+windows	docs/book/code/integers/no-zero.oro	1	gen: gen-share: `/` requires people != 0, which does not follow   known: assumed -total <= 0, assumed total + -100 <= 0, assumed -people <= 0, assumed people + -100 <= 0
+windows	docs/book/code/integers/open.oro	1	gen: gen-from-five: type big has no LLVM type on target windows
+windows	docs/book/code/integers/pair.oro	0	
+windows	docs/book/code/integers/past-e.oro	0	
+windows	docs/book/code/integers/power.oro	0	
+windows	docs/book/code/integers/results.oro	0	
+windows	docs/book/code/integers/sets.oro	1	gen: gen-any: its parameter n ∈ Int is any integer, and an entry point of target windows takes no integer above its word: its callers are C's, and C has none (K(ℕ*) is this program's own). Bound it, `
+windows	docs/book/code/integers/square.oro	1	gen: gen-main: a result is [16000000000000000000, 16000000000000000000], which is outside target windows's signed word [-9223372036854775808, 9223372036854775807] and inside [0, 18446744073709551615],
+windows	docs/book/code/integers/unsigned.oro	0	
+windows	docs/book/code/integers/word.oro	0	
+windows	docs/book/code/integers/words.oro	1	gen: gen-next: its parameter n ∈ Int is any integer, and an entry point of target windows takes no integer above its word: its callers are C's, and C has none (K(ℕ*) is this program's own). Bound it, 
+windows	docs/book/code/integers/zero.oro	0	
+windows	docs/book/code/loop/collatz-run.oro	0	
+windows	docs/book/code/loop/collatz.oro	0	
+windows	docs/book/code/loop/count.oro	0	
+windows	docs/book/code/loop/digits.oro	0	
+windows	docs/book/code/loop/digitsums.oro	0	
+windows	docs/book/code/loop/fact-run.oro	0	
+windows	docs/book/code/loop/fact.oro	0	
+windows	docs/book/code/loop/fib-gen.oro	0	
+windows	docs/book/code/loop/fib.oro	0	
+windows	docs/book/code/loop/gcd-gen.oro	0	
+windows	docs/book/code/loop/gcd.oro	0	
+windows	docs/book/code/loop/isqrt.oro	0	
+windows	docs/book/code/loop/nested.oro	0	
+windows	docs/book/code/loop/no-bound.oro	1	gen: sum-to: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [0, +inf]   A definition's declared result is a claim about every argument its p
+windows	docs/book/code/loop/no-fact.oro	1	gen: fact: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [1, 51090942171709440000]   A definition's declared result is a claim about every 
+windows	docs/book/code/loop/no-recursion.oro	1	gen: docs/book/code/loop/no-recursion.oro: count is recursive: it is defined in terms of itself, and recursion is not in the language, since δ unfolds a definition and a cycle has no normal form (ADR 
+windows	docs/book/code/loop/ones.oro	0	
+windows	docs/book/code/loop/prime.oro	0	
+windows	docs/book/code/loop/residual.oro	1	gen: docs/book/code/loop/residual.oro: in fold: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+windows	docs/book/code/loop/stars.oro	0	
+windows	docs/book/code/loop/static.oro	0	
+windows	docs/book/code/loop/stops.oro	0	
+windows	docs/book/code/loop/stuck.oro	0	
+windows	docs/book/code/loop/sum-run.oro	0	
+windows	docs/book/code/loop/sum.oro	0	
+windows	docs/book/code/loop/values.oro	0	
+windows	docs/book/code/loop/wide-sum.oro	0	
+windows	docs/book/code/loop/zune-fixed.oro	0	
+windows	docs/book/code/loop/zune.oro	0	
+windows	docs/book/code/mutual/a.oro	1	gen: docs/book/code/mutual/a.oro: in f: `mutual/b`.g is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use mutual/b` matched no file on the search path and 
+windows	docs/book/code/mutual/b.oro	1	gen: docs/book/code/mutual/b.oro: in g: `mutual/a`.f is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use mutual/a` matched no file on the search path and 
+windows	docs/book/code/numbers/back.oro	0	
+windows	docs/book/code/numbers/below.oro	0	
+windows	docs/book/code/numbers/cents.oro	0	
+windows	docs/book/code/numbers/dearer.oro	0	
+windows	docs/book/code/numbers/dms.oro	0	
+windows	docs/book/code/numbers/dot.oro	0	
+windows	docs/book/code/numbers/double.oro	0	
+windows	docs/book/code/numbers/each.oro	0	
+windows	docs/book/code/numbers/even.oro	0	
+windows	docs/book/code/numbers/fdiv.oro	0	
+windows	docs/book/code/numbers/grid.oro	0	
+windows	docs/book/code/numbers/half.oro	0	
+windows	docs/book/code/numbers/harmonic.oro	0	
+windows	docs/book/code/numbers/ieee.oro	0	
+windows	docs/book/code/numbers/interest.oro	0	
+windows	docs/book/code/numbers/laws.oro	0	
+windows	docs/book/code/numbers/literals.oro	0	
+windows	docs/book/code/numbers/mean.oro	0	
+windows	docs/book/code/numbers/modes.oro	0	
+windows	docs/book/code/numbers/money.oro	0	
+windows	docs/book/code/numbers/near.oro	0	
+windows	docs/book/code/numbers/no-digit.oro	1	gen: gen-x: num.base requires ∀ i ∈ 0..1 : `array`(1, 12)(i) < 10 at a call, which does not follow   known: assumed -len(digits) <= 0 (fact len-nonneg), assumed -rem(m, 10) + -9 <= 0 (fact rem-divisor
+windows	docs/book/code/numbers/no-down.oro	1	gen: gen-floor-sum: gen-floor-sum: round(F64, #0.0 + #0.1), 'down: no target realizes a rounding onto F64 but to the nearest: IEEE 754's directed modes are the host's dynamic state (ADR 0086, numbers.
+windows	docs/book/code/numbers/no-exact.oro	1	gen: gen-half: gen-half: an integer made a double in round(F64, #0.0 ÷ 2) must be within ±2^53, where it is one: not proven (it is in [0, 1.152921504606847e+18]) (ADR 0086, numbers.md §3, §5)
+windows	docs/book/code/numbers/no-fit.oro	1	gen: gen-main: gen-main: round(D(2, 0..1), …)'s value inside its set: not proven (the numerator is [550, 550], its set's ends 0..100) (ADR 0086, numbers.md §3)
+windows	docs/book/code/numbers/no-fused.oro	1	gen: gen-fused: gen-fused: round(F64, #0.0 * #0.1 + #0.2): no declaration of target windows realizes it (numbers.md §6.2): a target realizes round(F64, t) by a declaration whose ensure is r == round(F
+windows	docs/book/code/numbers/no-grid.oro	1	gen: gen-third: gen-third: a result of sort N names no grid, so no numerator a caller reads holds it: declare it in D(k, lo..hi) or fixed(d, lo..hi) (ADR 0188, numbers.md §2)
+windows	docs/book/code/numbers/no-int.oro	1	gen: gen-main: in argument 1 of io.print_int: 0.5 + 0.5 is N, but Int is required here
+windows	docs/book/code/numbers/no-interior.oro	1	gen: gen-positive: gen-positive: x + y is a number of N made from doubles and not rounded: no representation holds it yet, an exact interior is step 2 (numbers.md §5, §9); round it, round(F64, …), or 
+windows	docs/book/code/numbers/no-overflow.oro	1	gen: gen-add: gen-add: round(F64, #0.0 + #0.1) may overflow F64: its term within ±(2^1024 - 2^970) is not proven (it is in [-Inf, +Inf]); narrow the operands' sets, F64 ∩ [lo, hi] as set { x ∈ F64 : l
+windows	docs/book/code/numbers/no-places.oro	1	gen: gen-over: twice's parameter a is declared in D(2, 0..1000000000), and at a call the argument mills * 0.001 is not proven in it   known: assumed -mills <= 0, assumed mills + -1000 <= 0   A definit
+windows	docs/book/code/numbers/no-slash.oro	1	gen: gen-main: in argument 1 of io.print_int: in argument 1 of `/`: `*` is N, but Int is required here
+windows	docs/book/code/numbers/past-e.oro	0	
+windows	docs/book/code/numbers/patriot.oro	0	
+windows	docs/book/code/numbers/quotient.oro	0	
+windows	docs/book/code/numbers/ring.oro	0	
+windows	docs/book/code/numbers/sat.oro	0	
+windows	docs/book/code/numbers/show.oro	0	
+windows	docs/book/code/numbers/split.oro	0	
+windows	docs/book/code/numbers/sum.oro	0	
+windows	docs/book/code/numbers/tablet.oro	0	
+windows	docs/book/code/numbers/tax.oro	0	
+windows	docs/book/code/numbers/third.oro	0	
+windows	docs/book/code/numbers/two-scales.oro	0	
+windows	docs/book/code/records/box.oro	0	
+windows	docs/book/code/records/equal.oro	0	
+windows	docs/book/code/records/header.oro	0	
+windows	docs/book/code/records/inside.oro	0	
+windows	docs/book/code/records/laws.oro	0	
+windows	docs/book/code/records/no-arms.oro	1	gen: the projection x reads a term whose record labels are not known where it is a value (ADR 0128, data.md §4.7): if c { record { x : 1 } } else { record { y : 2 } }
+windows	docs/book/code/records/no-claim-part.oro	1	gen: gen-main: the claim ink ∈ 0..255 is false: 0 <= 300 && 300 <= 255   A binder's claim, `b ∈ S = e`, is an obligation: proven of e, or the program is refused   (ADR 0049), whoever reads b.
+windows	docs/book/code/records/no-equal.oro	1	gen: gen-main: in argument 1 of io.print_line: in a condition: in argument 1 of `==`: (1, 2) is a tuple or a record, several values, and the other side is one value: Δ_S is a relation on one sort S (A
+windows	docs/book/code/records/no-extra.oro	1	gen: a value of record { x ∈ Int, y ∈ Int } gives z, which is not among its labels (data.md §4.2, X3)
+windows	docs/book/code/records/no-label.oro	1	gen: projection of z from a record whose labels are x, y (data.md §4.2, X3): application outside its domain
+windows	docs/book/code/records/no-missing.oro	1	gen: a value of record { x ∈ Int, y ∈ Int } gives no y (data.md §4.2, X2): a record is total on its labels; a default is `zero(T) with { … }`
+windows	docs/book/code/records/no-place.oro	1	gen: gen-main: the claim lat ∈ -90..90 is false: -90 <= 151 && 151 <= 90   A binder's claim, `b ∈ S = e`, is an obligation: proven of e, or the program is refused   (ADR 0049), whoever reads b.
+windows	docs/book/code/records/no-zero-bool.oro	1	gen: zero(record { on ∈ Bool, watts ∈ 0..100 }): its component on ∈ Bool has no zero (data.md §4.6, X11): only an integer set holding 0, an Option and a record have one
+windows	docs/book/code/records/no-zero-range.oro	1	gen: zero(record { ink ∈ 0..255, width ∈ 1..9 }): its component width ∈ 1..9 has no zero (data.md §4.6, X11): 0 is not in 1..9
+windows	docs/book/code/records/no-zero.oro	1	gen: zero(record { age ∈ 0..150, name ∈ String }): its component name ∈ String has no zero (data.md §4.6, X11): only an integer set holding 0, an Option and a record have one
+windows	docs/book/code/records/order.oro	0	
+windows	docs/book/code/records/pair.oro	0	
+windows	docs/book/code/records/place.oro	0	
+windows	docs/book/code/records/point.oro	0	
+windows	docs/book/code/records/structural.oro	0	
+windows	docs/book/code/records/with.oro	0	
+windows	docs/book/code/records/zero.oro	0	
+windows	docs/book/code/shapes/circle.oro	1	gen: docs/book/code/shapes/circle.oro: in point_at: `math/trig`.cos is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use math/trig` matched no file on the 
+windows	docs/book/code/state/add.oro	0	
+windows	docs/book/code/state/bump-cell.oro	0	
+windows	docs/book/code/state/bump.oro	0	
+windows	docs/book/code/state/by-digit.oro	0	
+windows	docs/book/code/state/cell-any.oro	0	
+windows	docs/book/code/state/cell.oro	0	
+windows	docs/book/code/state/cells.oro	0	
+windows	docs/book/code/state/copy.oro	1	gen: gen-zero-first: its parameter t ∈ Array(Int) is a table of any integers, and an entry point of target windows takes none above its word: its callers are C's, and C has none. Give its elements a r
+windows	docs/book/code/state/counters.oro	0	
+windows	docs/book/code/state/digits.oro	0	
+windows	docs/book/code/state/distinct-guard.oro	0	
+windows	docs/book/code/state/distinct.oro	0	
+windows	docs/book/code/state/each-hist.oro	0	
+windows	docs/book/code/state/evens.oro	0	
+windows	docs/book/code/state/frozen.oro	0	
+windows	docs/book/code/state/handback.oro	0	
+windows	docs/book/code/state/histogram.oro	0	
+windows	docs/book/code/state/insertion.oro	0	
+windows	docs/book/code/state/lookup.oro	0	
+windows	docs/book/code/state/map.oro	0	
+windows	docs/book/code/state/mapped.oro	0	
+windows	docs/book/code/state/memo.oro	0	
+windows	docs/book/code/state/no-alias.oro	1	gen: docs/book/code/state/no-alias.oro: two-names: R1: the buffer b is bound to another name (a buffer is named only by its binder; spec/local.md §2.1, ADR 0052): { d = b; b := store(b, 0, 7); d(0) }
+windows	docs/book/code/state/no-bool-key.oro	1	gen: gen-flags: a map's key is an integer or a string, and this one's is Bool: a lookup needs a dictionary whose equality is the key's on every target, built for the two alone (maps.md §2, ADR 0189)
+windows	docs/book/code/state/no-closure.oro	1	gen: docs/book/code/state/no-closure.oro: main: a function that mentions a cell (n): fn(x) { n := n + x } may run any number of times, or later, so the cell's order would not be the program's. A cell 
+windows	docs/book/code/state/no-count.oro	1	gen: docs/book/code/state/no-count.oro: main: R3: the buffer h is mentioned by a function (no closure over a buffer; spec/local.md §2.1, ADR 0052): fn(x) { h := store(h, x, h(x) + 1) }
+windows	docs/book/code/state/no-digit-call.oro	1	gen: gen-main: histogram takes a table in Array(0..9), and an element of `array`(3, 10) is not proven in 0..9 at a call   A table's set is a claim on every element: t ∈ Array(S) is ∀ k ∈ 0..len(t) - 1
+windows	docs/book/code/state/no-digits.oro	1	gen: gen-main: #vh[t(i)] := … is a store, defined only on its table's domain, and t(i) < len(#vh) does not follow   known: assumed -len(t) <= 0 (fact len-nonneg), assumed -len(u) <= 0 (fact len-nonneg
+windows	docs/book/code/state/no-distinct.oro	1	gen: gen-distinct: a map's capacity requires len(#vm) < 16 at a call, which does not follow   known: assumed len(t) + -17 <= 0, assumed -len(t) <= 0 (fact len-nonneg), assumed -len(#vm) <= 0 (fact len
+windows	docs/book/code/state/no-frozen.oro	1	gen: gen-seven: a store writes into t, which is a frozen table, not a buffer.   A store writes a LIVE buffer, one a scope such as `var b := array { 0 : _ ∈ 0..n-1 }` is still filling. A frozen   table
+windows	docs/book/code/state/no-full.oro	1	gen: gen-main: a map's capacity requires len(#vm1) < 2 at a call, which does not follow   known: assumed -len(m) <= 0 (fact len-nonneg), assumed -len(#vm) <= 0 (fact len-nonneg), assumed -len(#vm1) <=
+windows	docs/book/code/state/no-handed.oro	1	gen: docs/book/code/state/no-handed.oro: run: inc takes a place (`inout`), and a mode is read at a call: it is called by its name, and not bound to another or handed on, where its write would reach no
+windows	docs/book/code/state/no-lambda-writes.oro	1	gen: docs/book/code/state/no-lambda-writes.oro: run: the λ that is argument 2 of inc writes m, and inc lends a place: such a call is not expanded (ADR 0144), so the write would reach nothing (spec/loc
+windows	docs/book/code/state/no-param.oro	1	gen: gen-zero-first: its parameter t ∈ Array(Int) is a table of any integers, and an entry point of target windows takes none above its word: its callers are C's, and C has none. Give its elements a r
+windows	docs/book/code/state/no-part.oro	1	gen: gen-f: first_two requires (0 <= k && k <= len(b) && len(b) <= len(b)) && len(b) - k >= 2 at a call, which does not follow   known: assumed -k <= 0, assumed k + -4 <= 0, assumed -len(b) <= 0 (fact
+windows	docs/book/code/state/no-past.oro	1	gen: gen-seven: b[n] := … is a store, defined only on its table's domain, and n < len(b) does not follow   known: assumed -n + +1 <= 0, assumed n + -100 <= 0   A table is a function with a finite doma
+windows	docs/book/code/state/no-twice-cell.oro	1	gen: docs/book/code/state/no-twice-cell.oro: run: R2: one cell is lent to one call twice, as arguments 1 and 2 of both (a call is lent a place once; spec/local.md §5, ADR 0052)
+windows	docs/book/code/state/no-twice.oro	1	gen: docs/book/code/state/no-twice.oro: both: R2: the buffer b is handed to one call twice (a call borrows a buffer once; spec/local.md §2.1, ADR 0052): mix(b, b)
+windows	docs/book/code/state/no-write.oro	1	gen: gen-f: `:=` writes a `var`, and the place written here, 1, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the n
+windows	docs/book/code/state/observe.oro	0	
+windows	docs/book/code/state/pen-last.oro	0	
+windows	docs/book/code/state/pen-swap.oro	0	
+windows	docs/book/code/state/pen-twice.oro	1	gen: docs/book/code/state/pen-twice.oro: line 6: p is written twice in one assignment, whose places are distinct (Dijkstra's concurrent assignment; docs/spec/local.md §2.1): write one, and then the ot
+windows	docs/book/code/state/pen.oro	0	
+windows	docs/book/code/state/rotate.oro	0	
+windows	docs/book/code/state/same-map.oro	0	
+windows	docs/book/code/state/sieve.oro	0	
+windows	docs/book/code/state/squares.oro	0	
+windows	docs/book/code/state/sum.oro	0	
+windows	docs/book/code/state/tally.oro	0	
+windows	docs/book/code/state/twice-cell.oro	0	
+windows	docs/book/code/state/two-sum.oro	0	
+windows	docs/book/code/state/words.oro	0	
+windows	docs/book/code/tables/ascii-text.oro	0	
+windows	docs/book/code/tables/at.oro	1	gen: gen-first: its parameter t ∈ Array(Int) is a table of any integers, and an entry point of target windows takes none above its word: its callers are C's, and C has none. Give its elements a range 
+windows	docs/book/code/tables/bytes.oro	0	
+windows	docs/book/code/tables/caesar.oro	0	
+windows	docs/book/code/tables/chain.oro	0	
+windows	docs/book/code/tables/dot.oro	0	
+windows	docs/book/code/tables/first.oro	0	
+windows	docs/book/code/tables/fused.oro	0	
+windows	docs/book/code/tables/grid.oro	1	gen: gen-cell: its parameter grid ∈ Array(Int) is a table of any integers, and an entry point of target windows takes none above its word: its callers are C's, and C has none. Give its elements a rang
+windows	docs/book/code/tables/lex.oro	0	
+windows	docs/book/code/tables/library.oro	0	
+windows	docs/book/code/tables/list.oro	0	
+windows	docs/book/code/tables/loshu.oro	0	
+windows	docs/book/code/tables/luhn.oro	0	
+windows	docs/book/code/tables/month.oro	0	
+windows	docs/book/code/tables/no-at.oro	1	gen: gen-at: its parameter t ∈ Array(Int) is a table of any integers, and an entry point of target windows takes none above its word: its callers are C's, and C has none. Give its elements a range ins
+windows	docs/book/code/tables/no-dot.oro	1	gen: gen-dot: b[i] is an indexing, and i < len(b) does not follow   known: assumed len(a) + -1000000 <= 0, assumed -len(a) <= 0 (fact len-nonneg), 0 <= i, assumed i + -len(a) <= 0, assumed i + -len(a)
+windows	docs/book/code/tables/no-first.oro	1	gen: gen-first: its parameter t ∈ Array(Int) is a table of any integers, and an entry point of target windows takes none above its word: its callers are C's, and C has none. Give its elements a range 
+windows	docs/book/code/tables/no-gaps.oro	1	gen: gen-gaps: t[i + 1] is an indexing, and i + 1 < len(t) does not follow   known: assumed -len(t) <= 0 (fact len-nonneg), 0 <= i, i < (len t)   A table is a function with a finite domain, so 0 <= i 
+windows	docs/book/code/tables/no-long.oro	0	
+windows	docs/book/code/tables/no-off-by-one.oro	1	gen: gen-total: t[i] is an indexing, and i < len(t) does not follow   known: assumed len(t) + -1000000 <= 0, assumed -len(t) <= 0 (fact len-nonneg), 0 <= i, assumed i + -len(t) <= 0, assumed i + -len(
+windows	docs/book/code/tables/no-outside.oro	1	gen: gen-main: `array`(2, 3, 5, 7, 11)[5] is an indexing, and 5 < len(`array`(2, 3, 5, 7, 11)) does not follow   known: assumed -len(u) <= 0 (fact len-nonneg), assumed -1 <= 0 (fact len-nonneg), assum
+windows	docs/book/code/tables/pairs-named.oro	0	
+windows	docs/book/code/tables/pairs.oro	0	
+windows	docs/book/code/tables/planets.oro	0	
+windows	docs/book/code/tables/rule.oro	0	
+windows	docs/book/code/tables/rules.oro	1	gen: gen-reversed: its parameter t ∈ Array(Int) is a table of any integers, and an entry point of target windows takes none above its word: its callers are C's, and C has none. Give its elements a ran
+windows	docs/book/code/tables/search-gen.oro	1	gen: gen-search: its parameter t ∈ Array(Int) is a table of any integers, and an entry point of target windows takes none above its word: its callers are C's, and C has none. Give its elements a range
+windows	docs/book/code/tables/search-once.oro	0	
+windows	docs/book/code/tables/search-plain.oro	0	
+windows	docs/book/code/tables/search.oro	0	
+windows	docs/book/code/tables/segment.oro	0	
+windows	docs/book/code/tables/shapes.oro	0	
+windows	docs/book/code/tables/shoelace.oro	0	
+windows	docs/book/code/tables/squares.oro	0	
+windows	docs/book/code/tables/stored.oro	0	
+windows	docs/book/code/tables/total.oro	0	
+windows	docs/book/code/tables/twice.oro	0	
+windows	docs/book/code/tables/walks.oro	1	gen: gen-position: its parameter t ∈ Array(Int) is a table of any integers, and an entry point of target windows takes none above its word: its callers are C's, and C has none. Give its elements a ran
+windows	docs/book/code/tables/word.oro	0	
+windows	docs/book/code/text/accents.oro	0	
+windows	docs/book/code/text/ascii.oro	0	
+windows	docs/book/code/text/back.oro	0	
+windows	docs/book/code/text/before.oro	0	
+windows	docs/book/code/text/build.oro	0	
+windows	docs/book/code/text/bytes.oro	0	
+windows	docs/book/code/text/caesar.oro	0	
+windows	docs/book/code/text/cname.oro	0	
+windows	docs/book/code/text/digits.oro	0	
+windows	docs/book/code/text/equal.oro	0	
+windows	docs/book/code/text/escapes.oro	0	
+windows	docs/book/code/text/greet.oro	0	
+windows	docs/book/code/text/hello.oro	0	
+windows	docs/book/code/text/hole.oro	0	
+windows	docs/book/code/text/host.oro	1	gen: docs/book/code/text/host.oro: in main: go.text is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use go` matched no file on the search path and this ta
+windows	docs/book/code/text/join.oro	0	
+windows	docs/book/code/text/letter.oro	0	
+windows	docs/book/code/text/looks.oro	0	
+windows	docs/book/code/text/no-any.oro	1	gen: gen-any: string_of's parameter c, declared in 0..1114111, requires 0 <= n && n <= 1114111 at a call, which does not follow   known: nothing   A definition's declared parameter range and `where` a
+windows	docs/book/code/text/no-cname.oro	1	gen: gen-hidden: open_name requires nulfree("report\u{0}.txt") at a call, which is false there: "report\u{0}.txt" holds U+0000 after 6 byte(s), and a C string ends at its first NUL (ADR 0091)
+windows	docs/book/code/text/no-empty.oro	1	gen: gen-blank: part's `where` is false at a call: nulfree("") && "" != "": the string is empty
+windows	docs/book/code/text/no-hole.oro	1	gen: gen-wide: `string_of` requires n <= 55295 || n >= 57344 at a call, which does not follow   known: assumed -n <= 0, assumed n + -70000 <= 0   A definition's declared parameter range and `where` ar
+windows	docs/book/code/text/no-host.oro	1	gen: docs/book/code/text/no-host.oro: in main: `go/strings`.Repeat is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use go/strings` matched no file on the 
+windows	docs/book/code/text/no-index.oro	1	gen: first: indexing, s[…], is a table's, and a String is text, the free monoid over Unicode scalars, not a table: its length and its indexing are not in the language, because Go counts bytes and Java
+windows	docs/book/code/text/no-len.oro	1	gen: count: len(…) is a table's, and a String is text, the free monoid over Unicode scalars, not a table: its length and its indexing are not in the language, because Go counts bytes and JavaScript an
+windows	docs/book/code/text/no-mix.oro	1	gen: gen-main: in argument 1 of io.print_line: in argument 2 of concat: an integer literal is Int, but String is required here
+windows	docs/book/code/text/no-plus.oro	1	gen: gen-main: in argument 1 of io.print_line: in argument 1 of `+`: a string literal is String, but Int is required here
+windows	docs/book/code/text/no-unknown.oro	1	gen: gen-unknown: open_name requires nulfree(s) at a call, which does not follow   known: nothing   A definition's declared parameter range and `where` are obligations at every call it is   inlined in
+windows	docs/book/code/text/nonempty.oro	0	
+windows	docs/book/code/text/price.oro	0	
+windows	docs/book/code/text/scalars.oro	0	
+windows	docs/book/code/text/smile.oro	0	
+windows	docs/book/code/text/valid.oro	0	
+windows	docs/book/code/text/zero-char.oro	0	
+windows	docs/book/code/tour/bits.oro	0	
+windows	docs/book/code/tour/blocks.oro	0	
+windows	docs/book/code/tour/cells.oro	0	
+windows	docs/book/code/tour/clamp.oro	0	
+windows	docs/book/code/tour/counts.oro	0	
+windows	docs/book/code/tour/exact.oro	0	
+windows	docs/book/code/tour/fact.oro	0	
+windows	docs/book/code/tour/grow.oro	0	
+windows	docs/book/code/tour/half.oro	0	
+windows	docs/book/code/tour/hello.oro	0	
+windows	docs/book/code/tour/index.oro	1	gen: gen-third: its parameter t ∈ Array(Int) is a table of any integers, and an entry point of target windows takes none above its word: its callers are C's, and C has none. Give its elements a range 
+windows	docs/book/code/tour/kept.oro	0	
+windows	docs/book/code/tour/maps.oro	0	
+windows	docs/book/code/tour/mid.oro	0	
+windows	docs/book/code/tour/no-case.oro	1	gen: docs/book/code/tour/no-case.oro: round?: case on shape is not exhaustive: square is unmatched. Add it a clause, or an `else`
+windows	docs/book/code/tour/no-clamp.oro	1	gen: clamp: the body does not establish 0 <= result && result <= 255; its result is [0, 1000]   A definition's declared result is a claim about every argument its parameters' sets admit (ADR 0072): na
+windows	docs/book/code/tour/no-closure.oro	1	gen: gen-adder: lowering: a λ in value position is a closure (callbacks.md): fn(x) { x + n }
+windows	docs/book/code/tour/no-fact.oro	1	gen: docs/book/code/tour/no-fact.oro: fact is recursive: it is defined in terms of itself, and recursion is not in the language, since δ unfolds a definition and a cycle has no normal form (ADR 0014).
+windows	docs/book/code/tour/no-index.oro	1	gen: gen-third: its parameter t ∈ Array(Int) is a table of any integers, and an entry point of target windows takes none above its word: its callers are C's, and C has none. Give its elements a range 
+windows	docs/book/code/tour/no-mid.oro	1	gen: gen-main: an `assert` is false: 2 * 6 == 3 + 10
+windows	docs/book/code/tour/no-private.oro	1	gen: docs/book/code/tour/no-private.oro: f: module shapes defines sq and does not make it `pub`: a declaration is private to its module unless marked `pub` (ADR 0078)
+windows	docs/book/code/tour/no-store.oro	1	gen: gen-first-one: its parameter t ∈ Array(Int) is a table of any integers, and an entry point of target windows takes none above its word: its callers are C's, and C has none. Give its elements a ra
+windows	docs/book/code/tour/no-word.oro	1	gen: square64: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [0, +inf]   A definition's declared result is a claim about every argument its
+windows	docs/book/code/tour/pick.oro	0	
+windows	docs/book/code/tour/prefix.oro	0	
+windows	docs/book/code/tour/records.oro	0	
+windows	docs/book/code/tour/room.oro	0	
+windows	docs/book/code/tour/rot13.oro	1	gen: docs/book/code/tour/rot13.oro: in main: `go/strings`.`Map` is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use go/strings` matched no file on the sea
+windows	docs/book/code/tour/shapes.oro	0	
+windows	docs/book/code/tour/square.oro	1	gen: gen-square: its parameter n ∈ Int is any integer, and an entry point of target windows takes no integer above its word: its callers are C's, and C has none (K(ℕ*) is this program's own). Bound it
+windows	docs/book/code/tour/squares.oro	0	
+windows	docs/book/code/tour/sum.oro	0	
+windows	docs/book/code/tour/sums.oro	0	
+windows	docs/book/code/tour/trap.oro	1	gen: docs/book/code/tour/trap.oro: in main: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use go/fmt` matched no file on the search pat
+windows	docs/book/code/tour/tuples.oro	0	
+windows	docs/book/code/tour/twice.oro	0	
+windows	docs/book/code/tour/upper.oro	1	gen: docs/book/code/tour/upper.oro: in main: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use go/fmt` matched no file on the search pa
+windows	docs/book/code/tour/wide.oro	0	
+windows	docs/book/code/tour/word.oro	0	
+windows	docs/book/code/whole/ledger.oro	0	
+windows	docs/book/code/whole/missing.oro	0	
+windows	docs/book/code/whole/no-digits.oro	1	gen: gen-main: num.digits's parameter n, declared in 0..2^63-1, requires a / 100 <= 9223372036854775807 at a call, which does not follow   known: assumed -len(b) <= 0 (fact len-nonneg), assumed -len(u
+windows	docs/book/code/whole/no-end.oro	1	gen: gen-main: b[i] is an indexing, and i < len(b) does not follow   known: assumed -len(b) <= 0 (fact len-nonneg), assumed -len(u) <= 0 (fact len-nonneg), assumed -1 <= 0 (fact len-nonneg), assumed -
+windows	docs/book/code/whole/no-err.oro	1	gen: docs/book/code/whole/no-err.oro: run: case on result is not exhaustive: err is unmatched. Add it a clause, or an `else`
+windows	docs/book/code/whole/no-places.oro	1	gen: gen-main: price's parameter places, declared in 0..2, requires places <= 2 at a call, which does not follow   known: assumed -len(b) <= 0 (fact len-nonneg), assumed -len(u) <= 0 (fact len-nonneg)
+windows	docs/book/code/whole/no-qty.oro	1	gen: gen-main: num.digits's parameter n, declared in 0..2^63-1, requires a / 100 <= 9223372036854775807 at a call, which does not follow   known: assumed -len(b) <= 0 (fact len-nonneg), assumed -len(u
+windows	docs/book/code/whole/no-size.oro	0	
+windows	docs/book/code/whole/no-sum.oro	1	gen: gen-main: gen-main: round(D(2, 0..10000000000), …)'s value inside its set: not proven (the numerator is [0, 5406720000000000], its set's ends 0..1000000000000) (ADR 0086, numbers.md §3)
+windows	docs/book/code/whole/purchases.oro	0	
+windows	docs/book/code/whole/typo.oro	0	
+windows	docs/book/code/words/no-fold.oro	1	gen: gen-main: a table takes the declared element 0..127, but its elements are only known to lie in [0, 255]: the declaration's premise is an obligation, and nothing discharges it (literal-elements.md
+windows	docs/book/code/words/no-room.oro	1	gen: gen-main: a map's capacity requires len(#vm) < 1048576 at a call, which does not follow   known: assumed -len(b) <= 0 (fact len-nonneg), assumed -len(u) <= 0 (fact len-nonneg), assumed -len(b1) <
+windows	docs/book/code/words/tale.oro	0	
+windows	docs/book/code/words/words.oro	0	

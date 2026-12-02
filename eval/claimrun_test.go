@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"oroboros/core"
+	"oroboros/emit"
 	"oroboros/ir"
 )
 
@@ -22,7 +23,18 @@ type stuck struct{ why string }
 
 type falseClaim struct{ what string }
 
+// rcell is a cell's region, its leaves; rfn a function given to a host.
+type rcell struct{ leaves []any }
+
+type rfn struct {
+	body  *ir.Region
+	env   renv
+	state []any // what is threaded through its calls: a buffer lent to the call
+}
+
 type runner struct {
+	tg    *emit.Target
+	rnd   *rand.Rand
 	f     *ir.Func
 	steps int
 	seen  int
@@ -144,7 +156,60 @@ func (r *runner) stmt(s *ir.Stmt, e renv) {
 	case ir.OEq, ir.ONe, ir.OLt, ir.OLe, ir.OGt, ir.OGe:
 		set(r.compare(ir.Rel(s.Op), arg(0), arg(1)))
 	case ir.OThe, ir.OFreeze:
+		if s.Name == ir.AfterName { // what a host wrote over it is anything, that the host's word is true of
+			set(r.any(arg(0)))
+			return
+		}
 		set(arg(0))
+	case ir.OCellRef:
+		c := &rcell{}
+		for k := range s.Args {
+			c.leaves = append(c.leaves, arg(k))
+		}
+		set(c)
+	case ir.OCellFresh:
+		ty := s.Type
+		if _, rec, ok := r.tg.CStruct(ty); ok {
+			ty = rec
+		}
+		c := &rcell{}
+		for _, t := range leafTypes(ty) {
+			v, ok := value(r.rnd, t)
+			if !ok {
+				v = token{}
+			}
+			c.leaves = append(c.leaves, v)
+		}
+		set(c)
+	case ir.OCellGet:
+		c, ok := arg(0).(*rcell)
+		k := 0
+		if s.Lit != nil {
+			k = int(s.Lit.Int)
+		}
+		if !ok || k >= len(c.leaves) {
+			r.stop("a cell")
+		}
+		set(c.leaves[k])
+	case ir.OCellSet:
+		c, ok := arg(0).(*rcell)
+		if !ok {
+			r.stop("a cell")
+		}
+		k := 0
+		if s.Lit != nil {
+			k = int(s.Lit.Int)
+		}
+		if k >= len(c.leaves) {
+			r.stop("a cell")
+		}
+		c.leaves[k] = arg(1)
+	case ir.OFn:
+		f := &rfn{body: s.Sub[0], env: e}
+		for k := range s.Args {
+			f.state = append(f.state, arg(k))
+		}
+		set(f)
 	case ir.OZero:
 		if strings.HasPrefix(r.f.Types[s.Res[0]], "int") {
 			set(new(big.Int))
@@ -251,7 +316,11 @@ func (r *runner) stmt(s *ir.Stmt, e renv) {
 		}
 		r.seen++
 		if !ok {
-			panic(falseClaim{s.Claim.Of + ": " + s.Claim.What})
+			var vs []string
+			for _, a := range s.Args {
+				vs = append(vs, fmt.Sprintf("%%%d=%v", a, show(e[a])))
+			}
+			panic(falseClaim{s.Claim.Of + ": " + s.Claim.What + " where " + strings.Join(vs, " ")})
 		}
 	case ir.OCall:
 		r.call(s, e)
@@ -280,8 +349,126 @@ func (r *runner) call(s *ir.Stmt, e renv) {
 			}
 			return
 		}
-		r.stop("a host's " + s.Name)
+		r.host(s, e)
 	}
+}
+
+func show(v any) string {
+	if t, ok := v.(*rtab); ok {
+		var xs []string
+		for _, x := range t.els {
+			xs = append(xs, show(x))
+		}
+		return "[" + strings.Join(xs, " ") + "]"
+	}
+	return fmt.Sprint(v)
+}
+
+// token is a host's value, whose kind has no values of a program's.
+type token struct{ n int }
+
+func leafTypes(ty string) []string {
+	if !core.IsRecord(ty) {
+		return []string{ty}
+	}
+	var out []string
+	for _, l := range core.LeavesOf(ty) {
+		out = append(out, l.Type)
+	}
+	return out
+}
+
+// host is a call: it answers anything of its sets, writes anything in what it is lent, and calls what it is given a few times. What its
+// declaration says of what it did is assumed where the program is, and a run it is false in is no run.
+func (r *runner) host(s *ir.Stmt, e renv) {
+	if r.tg.IsBottom(s.Name) {
+		r.stop("the program's end")
+	}
+	var lent []any
+	for _, a := range s.Args {
+		switch x := e[a].(type) {
+		case *rcell:
+			for k, v := range x.leaves {
+				x.leaves[k] = r.any(v)
+			}
+		case *rfn:
+			state := x.state
+			for n := r.rnd.Intn(4); n > 0; n-- {
+				ps := x.body.Params
+				for _, p := range ps[:len(ps)-len(state)] {
+					v, ok := value(r.rnd, r.f.Types[p])
+					if !ok {
+						v = token{r.rnd.Intn(3)}
+					}
+					x.env[p] = v
+				}
+				for k, p := range ps[len(ps)-len(state):] {
+					x.env[p] = state[k]
+				}
+				t, v := r.region(x.body, x.env)
+				if t != ir.TYield || len(v) < len(state) {
+					r.stop("a callback's end")
+				}
+				state = v[:len(state)]
+			}
+			lent = append(lent, state...)
+		}
+	}
+	p := r.tg.Prims[s.Name]
+	for j, v := range s.Res {
+		ty := r.f.Types[v]
+		x, ok := value(r.rnd, ty)
+		if !ok {
+			x = token{r.rnd.Intn(3)}
+		}
+		in := p.InPlace
+		if len(in) == 0 && (strings.HasPrefix(ty, "buffer") || strings.HasPrefix(ty, "array")) { // the buffers it is lent, in order
+			for i, a := range p.Args {
+				if strings.HasPrefix(a, "buffer") || strings.HasSuffix(a, " linear") {
+					in = append(in, emit.InPlace{Result: len(in), Arg: i})
+				}
+			}
+		}
+		for _, ip := range in {
+			if ip.Result == j && ip.Arg < len(s.Args) {
+				x = r.any(e[s.Args[ip.Arg]])
+			}
+		}
+		if j < len(lent) && len(p.InPlace) == 0 {
+			x = lent[j] // what the calls left in the buffer they were lent
+		}
+		e[v] = x
+	}
+}
+
+// any is a value of the same kind and shape, a bit of it as it was.
+func (r *runner) any(v any) any {
+	switch x := v.(type) {
+	case *big.Int:
+		if r.rnd.Intn(3) == 0 {
+			return x
+		}
+		return big.NewInt(int64(r.rnd.Intn(12)))
+	case bool:
+		return r.rnd.Intn(2) == 0
+	case *rtab:
+		t := &rtab{}
+		still := r.rnd.Intn(4) == 0
+		for _, y := range x.els {
+			switch z := y.(type) {
+			case *big.Int:
+				if still {
+					t.els = append(t.els, z)
+				} else {
+					t.els = append(t.els, big.NewInt(int64([]int{0, 1, 2, 65, 200, 255}[r.rnd.Intn(6)])))
+				}
+			default:
+				t.els = append(t.els, y)
+			}
+		}
+		return t
+	}
+	return v
 }
 
 func (r *runner) compare(rel string, a, b any) bool {
@@ -297,6 +484,12 @@ func (r *runner) compare(rel string, a, b any) bool {
 		return (x == y) == (rel == "eq")
 	case string:
 		y, ok := b.(string)
+		if !ok {
+			r.stop("a comparison")
+		}
+		return (x == y) == (rel == "eq")
+	case token:
+		y, ok := b.(token)
 		if !ok {
 			r.stop("a comparison")
 		}
@@ -464,18 +657,18 @@ func value(r *rand.Rand, ty string) (any, bool) {
 	return new(big.Int).Set(n), true
 }
 
-func runOnce(f *ir.Func, r *rand.Rand) (seen int, end string, bad string) {
+func runOnce(tg *emit.Target, f *ir.Func, r *rand.Rand) (seen int, end string, bad string) {
 	e := renv{}
 	var shown []string
 	for _, p := range f.Params {
 		v, ok := value(r, f.Types[p])
 		if !ok {
-			return 0, "a parameter in " + f.Types[p], ""
+			v = token{r.Intn(3)}
 		}
 		e[p] = v
 		shown = append(shown, fmt.Sprint(v))
 	}
-	x := &runner{f: f}
+	x := &runner{f: f, tg: tg, rnd: r}
 	defer func() {
 		seen = x.seen
 		switch p := recover().(type) {
@@ -497,6 +690,10 @@ func TestWhatIsProvenIsTrue(t *testing.T) {
 	if dir == "" {
 		t.Skip("ORO_RUN")
 	}
+	target := os.Getenv("ORO_TARGET")
+	if target == "" {
+		target = "go"
+	}
 	var fs []string
 	for _, g := range strings.Split(dir, ";") {
 		m, _ := filepath.Glob(g)
@@ -507,9 +704,9 @@ func TestWhatIsProvenIsTrue(t *testing.T) {
 	ends := map[string]int{}
 	for _, src := range fs {
 		src := src
-		ir.ProveHook = func(f *ir.Func) {
-			for k := 0; k < 60; k++ {
-				n, end, bad := runOnce(f, r)
+		ir.ProveHook = func(tg *emit.Target, f *ir.Func) {
+			for k := 0; k < 300; k++ {
+				n, end, bad := runOnce(tg, f, r)
 				claims += n
 				if n > 0 {
 					runs++
@@ -519,14 +716,17 @@ func TestWhatIsProvenIsTrue(t *testing.T) {
 				}
 				if bad != "" {
 					t.Errorf("%s: %s: proven, and false: %s", src, f.Name, bad)
+					if w := os.Getenv("ORO_FALSE"); w != "" {
+						os.WriteFile(w, []byte(ir.Print(&ir.Program{Target: tg.Name, Stage: ir.StageA, Funcs: []*ir.Func{f}})), 0o644)
+					}
 					break
 				}
-				if n == 0 && end != "" && k > 8 {
+				if n == 0 && end != "" && k > 30 {
 					break
 				}
 			}
 		}
-		guard(func() error { return compileNoting("go", src, true, func(string) {}) })
+		guard(func() error { return compileNoting(target, src, true, func(string) {}) })
 	}
 	ir.ProveHook = nil
 	t.Logf("%d programs, %d runs, %d claims held", len(fs), runs, claims)

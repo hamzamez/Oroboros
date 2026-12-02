@@ -119,7 +119,7 @@ func (e *ev) loop(t Loop, en *env) Val {
 		if round > 200 {
 			e.refuse("a loop's state does not settle")
 		}
-		body := &region{Region: &ir.Region{}}
+		body := &region{Region: &ir.Region{}, many: true}
 		var xs, cs []exit
 		gen := func(v Val) Val {
 			as := atoms(v)

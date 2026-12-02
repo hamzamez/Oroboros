@@ -34,6 +34,7 @@ type prover struct {
 	fresh int
 	// what one decision collects
 	sch          []*schema
+	boxed        map[string]*schema // by its proxy
 	reads        map[string]*read
 	order        []string
 	Open         []string // the claims not proven
@@ -175,7 +176,7 @@ func (x *prover) rep(v V) V {
 			v = p.Of
 			continue
 		}
-		if s := x.def[v]; s != nil && (s.Op == OThe || s.Op == OFreeze) {
+		if s := x.def[v]; s != nil && (s.Op == OThe && (s.Name != AfterName || PlantOneVersion) || s.Op == OFreeze) {
 			v = s.Args[0]
 			continue
 		}
@@ -956,6 +957,22 @@ func (q *query) add(f *presburger.Formula) {
 	for v := range f.Free() {
 		q.see(v)
 	}
+	var box func(f *presburger.Formula)
+	box = func(f *presburger.Formula) {
+		if s := q.x.boxed[f.Name]; s != nil && !q.seen[f.Name] { // what is said of every element is of the table
+			q.seen[f.Name] = true
+			for _, a := range s.args {
+				if isTable(q.x.f.Types[a]) {
+					q.seen[tableMark(q.x.rep(a))] = true
+					q.seen["every"+tableMark(q.x.rep(a))] = true
+				}
+			}
+		}
+		for _, g := range f.Xs {
+			box(g)
+		}
+	}
+	box(f)
 }
 
 // see takes a variable, and what it is computed of.
@@ -1094,6 +1111,9 @@ func (q *query) touches(f *presburger.Formula) bool {
 	}
 	for v := range vs {
 		if q.seen[v] {
+			return true
+		}
+		if r := q.x.reads[v]; r != nil && q.seen["every"+tableMark(r.t)] { // an element of a table something is said of every element of
 			return true
 		}
 		if p := q.x.vars[v]; p != nil {
@@ -1268,6 +1288,10 @@ func (x *prover) formula(p *Prop, no bool, args []V, env map[string]presburger.L
 	x.fresh++
 	s := &schema{proxy: fmt.Sprintf("∀%d", x.fresh), x: p.X, dom: p.Subs[0], body: p.Subs[1], neg: no, args: args, env: env, done: map[string]bool{}}
 	x.sch = append(x.sch, s)
+	if x.boxed == nil {
+		x.boxed = map[string]*schema{}
+	}
+	x.boxed[s.proxy] = s
 	return presburger.Prop(s.proxy)
 }
 
@@ -1740,6 +1764,29 @@ func EraseClaims(f *Func) {
 	})
 }
 
+// AfterName names an OThe that is its operand after a call wrote it in place: the same storage, whose contents are another's. It is for
+// the claims, whose terms are of contents, and is gone before the storage is planned.
+const AfterName = "#after"
+
+// PlantOneVersion reads a buffer a host wrote in place as it was before.
+var PlantOneVersion bool
+
+func eraseAfter(f *Func) {
+	as := map[V]V{}
+	f.Walk(func(r *Region) {
+		out := r.Stmts[:0]
+		for _, s := range r.Stmts {
+			if s.Op == OThe && s.Name == AfterName {
+				as[s.Res[0]] = s.Args[0]
+				continue
+			}
+			out = append(out, s)
+		}
+		r.Stmts = out
+	})
+	f.rename(as)
+}
+
 // ProveTotal is the sum of every function's claims, and ProveOpen the claims not proven, for a measurement.
 var (
 	ProveTotal ProveStats
@@ -1757,6 +1804,7 @@ func decideClaims(tg *emit.Target, f *Func, checked bool) error {
 			}
 		}
 	})
+	defer eraseAfter(f)
 	if n == 0 {
 		return nil
 	}
@@ -1781,7 +1829,7 @@ func decideClaims(tg *emit.Target, f *Func, checked bool) error {
 		return fmt.Errorf("%s: %s requires %s, which is not proven", f.Name, core.ShowName(c.Of), c.What)
 	}
 	if ProveHook != nil {
-		ProveHook(f)
+		ProveHook(tg, f)
 	}
 	for s, m := range was {
 		s.Mode = m
@@ -1923,7 +1971,7 @@ func times(a presburger.Lin, k int64) (l presburger.Lin, ok bool) {
 }
 
 // ProveHook is given a function whose claims are proven, before they are taken out of it.
-var ProveHook func(*Func)
+var ProveHook func(*emit.Target, *Func)
 
 // cellRead is a name every read of one leaf of a host's cell has, where one call alone is given it: what it holds after that call is
 // what it holds.

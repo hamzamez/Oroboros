@@ -126,7 +126,10 @@ A place is a value of the compiler, as a closure is: named, captured, passed, re
 - **P2** two places lent to one call do not overlap: not the same path, nor one a prefix of the other, nor two segments of one buffer unless proven disjoint.
 - **P3** a buffer's version is not read once it is written over (ir.md W7), and the message names the write.
 
-A buffer is `new n`, then `set`, then `freeze`, statements; it is no region.
+A buffer is `new n`, then `set`, then `freeze`, statements; it is no region. A host's call that writes a buffer in place leaves its storage and makes
+its contents another's: the version after it is `the #after b`, the same storage to every pass and another table to the claims, which read contents
+(rewrite12-2026-12-02: one name for both was a false fact). A place a host keeps the address of, a struct's or a kept function's, outlives its scope,
+so by P1 it is of the entry point's own block outside every loop and every definition: the whole run's.
 
 ## 8. The decision, the representations
 
@@ -134,4 +137,7 @@ A buffer is `new n`, then `set`, then `freeze`, statements; it is no region.
 
 ## 9. Built
 
-Nothing yet.
+Steps 1 and 2 of rewrite-research §6, beside the old compiler (rewrite12-2026-12-02): `eval/` is ⟦·⟧ to IR_A for every construct and host form but
+those its result lists; the claims are statements, decided on the IR after the representations of numbers (`ir/prove.go` and its files). Not yet:
+the variadic cell list, a callback writing two buffers, a listener JavaScript keeps, windows32 and windows-v3, sets as data, resolution with lines,
+and steps 3 to 5.

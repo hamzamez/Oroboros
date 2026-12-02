@@ -1814,7 +1814,7 @@
 == gauntlet/differential/cases/ascii.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/ascii.oro java emitted 64cb35efaa8760423ec371fb098d96d6954d0a2db4222862b210b62824956909
 == gauntlet/differential/cases/ascii.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== gauntlet/differential/cases/ascription-double.oro go emitted 0c1e3028a59b7b382f644a82e4ffb9b787b06c2660db24d745cc7edab2c8ade6
+== gauntlet/differential/cases/ascription-double.oro go emitted 0e6847b759d15a936f20f0c4c4b20d29a52ae0f56c88a4a533c8e7bb54cc8b75
    note: gen-run: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
 == gauntlet/differential/cases/ascription-double.oro browser emitted 6e09d0694c5a749fa8985eecc5862882d6d035e1cdb93d2201578e53886aed8f
    note: gen-run: 2 operation(s) in arbitrary precision

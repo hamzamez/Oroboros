@@ -56,3 +56,15 @@ pub fn lts(ah, al, bh, bl) {
 pub fn eq(ah, al, bh, bl) {
     ah == bh && al == bl
 }
+
+// ⌊x / 2^k⌋ for a natural x and 1 <= k <= 63, its low digit: the low digit's high bits and the high digit's low bits, which share
+// no bit, so `|` joins them; the quotient is the site's, proven in a word, so its low digit is it. k is the instance's constant,
+// a divisor's exponent at every site, so each shift is by a constant and fuses under `mod b`
+pub fn shrq(k, h, l) {
+    (l >> k) | ((h << (64 - k)) mod b)
+}
+
+// x mod 2^k for a natural x and 1 <= k <= 63: the low digit's low bits, k the instance's constant
+pub fn remp(k, h, l) {
+    l & ((1 << k) - 1)
+}

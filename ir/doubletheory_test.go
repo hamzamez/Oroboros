@@ -81,6 +81,35 @@ func TestTheDoubleWordsTheoryIsTheIntegers(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		// a shift and a remainder by 2^k of a natural: ⌊x / 2^k⌋ mod 2^64, x mod 2^k
+		for _, fn := range []string{"shrq", "remp"} {
+			for _, k := range []int64{1, 40, 63} {
+				f, err := doubleCallee(tg, fmt.Sprintf("%s~%d", fn, k))
+				if err != nil {
+					t.Errorf("%s: %s~%d: %v", target, fn, k, err)
+					continue
+				}
+				if target == "windows" {
+					continue // decided; U's shifts are LLVM's realized terms there, which the interpreter does not model, and
+					// windows keeps E as its own i128
+				}
+				for _, x := range vals {
+					xh, xl := digits(x)
+					out, err := runResults(f, []cval{{i: xh}, {i: xl}})
+					if err != nil {
+						t.Fatalf("%s: %s(%v, %d): %v", target, fn, x, k, err)
+					}
+					p := new(big.Int).Lsh(big.NewInt(1), uint(k))
+					want := new(big.Int).Mod(new(big.Int).Quo(x, p), B)
+					if fn == "remp" {
+						want = new(big.Int).Mod(x, p)
+					}
+					if len(out) != 1 || out[0].i == nil || out[0].i.Cmp(want) != 0 {
+						t.Fatalf("%s: %s(%v, %d) is %v, want %v", target, fn, x, k, out, want)
+					}
+				}
+			}
+		}
 		for _, fn := range []string{"add", "sub", "mul", "neg", "ltu", "lts", "eq"} {
 			f, err := doubleCallee(tg, fn)
 			if err != nil {

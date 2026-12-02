@@ -6606,3 +6606,13 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 
 - emitted text changed — `gauntlet/differential/cases/double-word.oro go`
 - compiler output changed — `gauntlet/differential/cases/double-word.oro go`
+
+## 2026-12-02 — on 4ab0cc27, with uncommitted changes
+
+**Reason:** iota stage C, first piece: a natural's quotient and remainder by 2^k in the double word's theory on Go (ascription-double; parity with the printer's form); chapter 7's down listing
+
+1087 runs: 728 emitted, 359 refused; 14491 of 14543 integer operations bounded, 2139 of 2457 loops proven. compiler pass, differential pass, tooling pass.
+
+1 change(s):
+
+- emitted text changed — `gauntlet/differential/cases/ascription-double.oro go`

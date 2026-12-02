@@ -89,7 +89,9 @@ product, an order or a ring operation read back into the word, and whose joins o
 its operations as the theory's instances inlined; any other function is left whole to the printer. In the corpus it takes
 `double-word`'s `cmp`, and the theory's order first lost 1.55× to the printer's (`if ah == bh … else …`, a branch); written as the
 printer writes it, `a < b || a == b && c < d`, it runs at the printer's speed (1.7 ns against 1.6–2.4). `PlantDoubleDigitsSwapped`,
-`TestTheDoubleWordIsItsTheoryOnGo`. Next, stage C, in the order the corpus needs it (on Go five files use E: `Div64` ten times in four, `Mul64`, the
+`TestTheDoubleWordIsItsTheoryOnGo`. Stage C's first piece, built: a quotient and a remainder of a natural of E by a constant 2^k, the theory's `shrq~k` and `remp~k`
+(k each instance's constant, so every shift fuses), `ascription-double` (and the book's `down.oro`) on Go by them, 1.65 ns against
+the printer's 1.64. Next, stage C, in the order the corpus needs it (on Go five files use E: `Div64` ten times in four, `Mul64`, the
 kernel, ten in five): (1) **the digits carry their value's facts**: a natural x ∈ [lo, hi] split into (h, l) has
 h ∈ [⌊lo / 2⁶⁴⌋, ⌊hi / 2⁶⁴⌋], a proven fact, written as an ascription, without which no precondition on a digit is decidable at
 its site; (2) **a quotient and a remainder by a positive constant**: `divu(h, l, d) where h < d` is `(h * b + l) / d`, the

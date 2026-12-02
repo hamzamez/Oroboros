@@ -3,6 +3,7 @@ package emit
 import (
 	_ "embed"
 	"fmt"
+	"strconv"
 	"strings"
 
 	"oroboros/core"
@@ -22,13 +23,15 @@ const digitSet = "int 0 18446744073709551615"
 
 // doubleSigs are the theory's operations: each digit parameter's set and the results.
 var doubleSigs = map[string]struct{ params, results []string }{
-	"add": {[]string{digitSet, digitSet, digitSet, digitSet}, []string{digitSet, digitSet}},
-	"sub": {[]string{digitSet, digitSet, digitSet, digitSet}, []string{digitSet, digitSet}},
-	"mul": {[]string{digitSet, digitSet, digitSet, digitSet}, []string{digitSet, digitSet}},
-	"neg": {[]string{digitSet, digitSet}, []string{digitSet, digitSet}},
-	"ltu": {[]string{digitSet, digitSet, digitSet, digitSet}, []string{"bool"}},
-	"lts": {[]string{digitSet, digitSet, digitSet, digitSet}, []string{"bool"}},
-	"eq":  {[]string{digitSet, digitSet, digitSet, digitSet}, []string{"bool"}},
+	"add":  {[]string{digitSet, digitSet, digitSet, digitSet}, []string{digitSet, digitSet}},
+	"sub":  {[]string{digitSet, digitSet, digitSet, digitSet}, []string{digitSet, digitSet}},
+	"mul":  {[]string{digitSet, digitSet, digitSet, digitSet}, []string{digitSet, digitSet}},
+	"neg":  {[]string{digitSet, digitSet}, []string{digitSet, digitSet}},
+	"ltu":  {[]string{digitSet, digitSet, digitSet, digitSet}, []string{"bool"}},
+	"lts":  {[]string{digitSet, digitSet, digitSet, digitSet}, []string{"bool"}},
+	"eq":   {[]string{digitSet, digitSet, digitSet, digitSet}, []string{"bool"}},
+	"shrq": {[]string{digitSet, digitSet}, []string{digitSet}}, // shrq~k, k its constant first parameter
+	"remp": {[]string{digitSet, digitSet}, []string{digitSet}},
 }
 
 // PlantDoubleNoCarry drops the theory's carry out of a sum's low digit: TestTheDoubleWordsTheoryIsTheIntegers must see a wrong sum.
@@ -36,7 +39,8 @@ var PlantDoubleNoCarry bool
 
 type doubleKey struct{ fn string }
 
-// DoubleFunc is the theory's operation fn on tgt, checked once: its term and signature.
+// DoubleFunc is the theory's operation fn on tgt, checked once: its term and signature. fn~k is fn specialized to its first
+// parameter k, a constant at every site (shrq~40).
 func DoubleFunc(tgt *Target, fn string) (*LimbInstance, error) {
 	key := doubleKey{fn}
 	if v, ok := tgt.Cache().Load(key); ok {
@@ -55,6 +59,15 @@ func DoubleFunc(tgt *Target, fn string) (*LimbInstance, error) {
 }
 
 func doubleFunc(tgt *Target, fn string) (*LimbInstance, error) {
+	fn, kArg, special := strings.Cut(fn, "~")
+	var pre []*core.Term
+	if special {
+		k, err := strconv.ParseInt(kArg, 10, 64)
+		if err != nil {
+			return nil, fmt.Errorf("the double word's %s~%s: %v", fn, kArg, err)
+		}
+		pre = append(pre, core.Int(k))
+	}
 	ty, ok := doubleSigs[fn]
 	if !ok {
 		return nil, fmt.Errorf("the double word's theory has no %s", fn)
@@ -77,10 +90,20 @@ func doubleFunc(tgt *Target, fn string) (*LimbInstance, error) {
 		return nil, fmt.Errorf("the double word's theory does not cover on %s: %w", tgt.Name, err)
 	}
 	def, ok := prog.Defs[doublePrefix+fn]
-	if !ok || def.Kind != core.KFn || len(def.Params) != len(ty.params) {
-		return nil, fmt.Errorf("the double word's %s is not a function of %d parameter(s)", fn, len(ty.params))
+	if !ok || def.Kind != core.KFn || len(def.Params) != len(pre)+len(ty.params) {
+		return nil, fmt.Errorf("the double word's %s is not a function of %d parameter(s)", fn, len(pre)+len(ty.params))
 	}
-	nf, err := core.Normalize(def, env, core.DefaultFuel)
+	// THE SPECIALIZATION IS AN η-EXPANSION, λx̄. f pre x̄, normalized, as K(ℕ*)'s is (libFunc)
+	t := def
+	if len(pre) > 0 {
+		xs := def.Params[len(pre):]
+		app := append([]*core.Term{core.Name(doublePrefix + fn)}, pre...)
+		for _, x := range xs {
+			app = append(app, core.Name(x))
+		}
+		t = core.Fn(xs, &core.Term{Kind: core.KApp, Kids: app})
+	}
+	nf, err := core.Normalize(t, env, core.DefaultFuel)
 	if err != nil {
 		return nil, fail(err)
 	}
@@ -94,6 +117,9 @@ func doubleFunc(tgt *Target, fn string) (*LimbInstance, error) {
 		sig.Params = append(sig.Params, core.SigParam{Name: p, Type: ty.params[i]})
 	}
 	name := "dbl-" + fn
+	if special {
+		name += "~" + kArg
+	}
 	if err := Check(tgt, name, nf); err != nil {
 		return nil, fail(err)
 	}

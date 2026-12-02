@@ -5,10 +5,34 @@ package gauntlet
 import "math/bits"
 
 func GenRun(v0 int) int {
-	v9h0, v9l := bits.Mul64(uint64(v0), uint64(v0))
-	v9h := v9h0
-	v11ql := v9l>>40 | v9h<<24
-	v11 := int(v11ql)
-	return v11
+	v9 := (uint64(v0))
+	v11 := (uint64(0))
+	v12 := (uint64(v0))
+	v14 := (uint64(0))
+	v15h0, _ := bits.Mul64(v9, v12)
+	v15h := v15h0
+	v17sl := v15h >> 0
+	v17 := v17sl
+	v18 := (int(v9))
+	v19 := (int(v14))
+	v20 := (v18 * v19)
+	v21 := (int(v17))
+	v22 := (v21 + v20)
+	v23 := (int(v11))
+	v24 := (int(v12))
+	v25 := (v23 * v24)
+	v26 := (v22 + v25)
+	v27 := (uint64(v26))
+	v28 := (int(v9))
+	v29 := (int(v12))
+	v30 := (v28 * v29)
+	v31 := (uint64(v30))
+	v34 := ((v31 >> 40))
+	v37 := (int(v27))
+	v38 := (v37 << 24)
+	v39 := (uint64(v38))
+	v40 := ((v34 | v39))
+	v41 := (int(v40))
+	return v41
 }
 

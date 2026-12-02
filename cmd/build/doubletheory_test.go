@@ -17,7 +17,7 @@ func TestTheDoubleWordIsItsTheoryOnGo(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	const want = "-1 1 0 -1 1 0 -1 1 0"
+	const want = "-1 1 0 1099511627776 -1 1 0 1099511627774 -1 1 0 1099511627772"
 	if out, err := runOn(t, string(src), "go"); err != nil || out != want {
 		t.Errorf("%q, %v; want %q", out, err, want)
 	}

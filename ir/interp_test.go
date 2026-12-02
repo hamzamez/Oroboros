@@ -404,6 +404,16 @@ func (in *interp) call(s *Stmt, a func(int) cval) cval {
 			return cval{i: new(big.Int).Quo(a(0).i, a(1).i)}
 		}
 		return cval{i: new(big.Int).Rem(a(0).i, a(1).i)}
+	case "u64>>":
+		return cval{i: new(big.Int).Rsh(a(0).i, uint(a(1).i.Uint64()))}
+	case "u64<<":
+		return cval{i: rU(new(big.Int).Lsh(a(0).i, uint(a(1).i.Uint64())))}
+	case "u64&":
+		return cval{i: new(big.Int).And(a(0).i, a(1).i)}
+	case "u64|":
+		return cval{i: new(big.Int).Or(a(0).i, a(1).i)}
+	case "u64^":
+		return cval{i: new(big.Int).Xor(a(0).i, a(1).i)}
 	case "u64<", "u64<=", "u64>", "u64>=", "u64=":
 		c := a(0).i.Cmp(a(1).i)
 		return cval{b: map[string]bool{"u64<": c < 0, "u64<=": c <= 0, "u64>": c > 0, "u64>=": c >= 0, "u64=": c == 0}[s.Name]}

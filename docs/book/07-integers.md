@@ -1357,11 +1357,15 @@ export fn scaled(n ∈ 0..2^40) (0..2^40) { square(n) / 2^40 }
 <!-- gen go docs/book/code/integers/down.oro -->
 ```go
 …
-    v9h0, v9l := bits.Mul64(uint64(v0), uint64(v0))
-    v9h := v9h0
-    v11ql := v9l>>40 | v9h<<24
-    v11 := int(v11ql)
-    return v11
+    v15h0, _ := bits.Mul64(v9, v12)
+…
+    v34 := ((v31 >> 40))
+…
+    v38 := (v37 << 24)
+    v39 := (uint64(v38))
+    v40 := ((v34 | v39))
+    v41 := (int(v40))
+    return v41
 }
 ```
 

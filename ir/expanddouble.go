@@ -2,6 +2,8 @@ package ir
 
 import (
 	"fmt"
+	"math/big"
+	"math/bits"
 
 	"oroboros/core"
 	"oroboros/emit"
@@ -27,8 +29,15 @@ func ExpandDouble(tg *emit.Target, f *Func) (bool, error) {
 	if len(dbl) == 0 {
 		return false, nil
 	}
-	x := &dexp{tg: tg, f: f, dbl: dbl, dig: map[V][2]V{}, ren: map[V]V{}, alias: map[V]V{}}
+	x := &dexp{tg: tg, f: f, dbl: dbl, dig: map[V][2]V{}, ren: map[V]V{}, alias: map[V]V{}, def: map[V]*Stmt{}}
 	x.fs = analyse(tg, f)
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			for _, v := range r.Stmts[i].Res {
+				x.def[v] = &r.Stmts[i]
+			}
+		}
+	})
 	if !x.expandable(f.Body) {
 		return false, nil
 	}
@@ -50,7 +59,37 @@ type dexp struct {
 	ren   map[V]V    // a result renamed to an inlined body's value
 	alias map[V]V    // a π of E, its source
 	loops [][]V      // the loops' variables, innermost last
+	def   map[V]*Stmt
 	err   error
+}
+
+// natural is a value's fact's upper end where the fact is a finite natural one, the digits' facts following from it.
+func (x *dexp) natural(v V) (*big.Int, bool) {
+	r := x.root(v)
+	if int(r) >= len(x.fs) {
+		return nil, false
+	}
+	f := x.fs[r].v
+	if !f.finite() || f.lo.lt(ei(0)) {
+		return nil, false
+	}
+	return f.hi.big(), true
+}
+
+// pow2 is k where v is the constant 2^k, 1 <= k <= 63.
+func (x *dexp) pow2(v V) (int, bool) {
+	d := x.def[v]
+	if d == nil || d.Op != OConst || d.Lit == nil || d.Lit.Kind != core.KInt || d.Lit.Int <= 1 || d.Lit.Int&(d.Lit.Int-1) != 0 {
+		return 0, false
+	}
+	return bits.TrailingZeros64(uint64(d.Lit.Int)), true
+}
+
+// split gives a value of E its digits. (Its fact carried to the high digit, ⌊hi / 2⁶⁴⌋, waits for the quotient by a general
+// divisor, whose precondition h < d needs it; a quotient by 2^k is total and needs none.)
+func (x *dexp) split(out []Stmt, v V, h, l V) []Stmt {
+	x.dig[v] = [2]V{h, l}
+	return out
 }
 
 func (x *dexp) root(v V) V {
@@ -99,6 +138,14 @@ func (x *dexp) expandable(r *Region) bool {
 		case readsE && s.Name == "" && len(s.Res) == 1 && (s.Op == OAdd || s.Op == OSub || s.Op == OMul) && !x.dbl[s.Res[0]]:
 			// read back into a word by the low digits
 		case readsE && s.Name == "" && len(s.Res) == 1 && s.Op.IsCmp():
+		case readsE && s.Name == "" && len(s.Res) == 1 && (s.Op == ODiv || s.Op == ORem || s.Op == OMod) && x.isE(s.Args[0]) &&
+			!x.isE(s.Args[1]) && !x.dbl[s.Res[0]]:
+			if _, ok := x.natural(s.Args[0]); !ok {
+				return false
+			}
+			if _, ok := x.pow2(s.Args[1]); !ok {
+				return false
+			}
 		case readsE:
 			return false
 		}
@@ -261,15 +308,15 @@ func (x *dexp) stmt(out []Stmt, s Stmt) []Stmt {
 			args = append(args, h, l)
 		}
 		d := [2]V{x.fresh(core.U64Type), x.fresh(core.U64Type)}
-		x.dig[s.Res[0]] = d
-		return x.call(out, dexpOps[s.Op], args, d[:])
+		out = x.call(out, dexpOps[s.Op], args, d[:])
+		return x.split(out, s.Res[0], d[0], d[1])
 	case s.Op == OLoop && len(s.Sub) == 1:
 		body := s.Sub[0]
 		var params, inits []V
 		for j, p := range body.Params {
 			if x.dbl[p] {
 				d := [2]V{x.fresh(core.U64Type), x.fresh(core.U64Type)}
-				x.dig[p] = d
+				body.Stmts = x.split(body.Stmts, p, d[0], d[1])
 				params = append(params, d[0], d[1])
 				if j < len(s.Args) {
 					var h, l V
@@ -286,10 +333,11 @@ func (x *dexp) stmt(out []Stmt, s Stmt) []Stmt {
 		old := append([]V(nil), body.Params...)
 		body.Params, s.Args = params, inits
 		var res []V
+		var after []Stmt
 		for _, v := range s.Res {
 			if x.dbl[v] {
 				d := [2]V{x.fresh(core.U64Type), x.fresh(core.U64Type)}
-				x.dig[v] = d
+				after = x.split(after, v, d[0], d[1])
 				res = append(res, d[0], d[1])
 				continue
 			}
@@ -301,7 +349,7 @@ func (x *dexp) stmt(out []Stmt, s Stmt) []Stmt {
 		// the breaks after the body, whose values' digits it made
 		x.breakArgs(body, s.Res)
 		s.Res = res
-		return append(out, s)
+		return append(append(out, s), after...)
 	case s.Name == "" && len(s.Res) == 1 && (s.Op == OAdd || s.Op == OSub || s.Op == OMul) && (x.isE(s.Args[0]) || x.isE(s.Args[1])):
 		// READ BACK INTO A WORD: ℤ → ℤ/2⁶⁴ is a ring homomorphism, so the result is the low digits' own operation
 		var ls []V
@@ -315,6 +363,21 @@ func (x *dexp) stmt(out []Stmt, s Stmt) []Stmt {
 		}
 		var u V
 		out, u = x.emit(out, Stmt{Op: OCall, Name: intRows[rowU].ops[s.Op], Args: ls, Res: []V{x.fresh(core.U64Type)}})
+		return append(out, Stmt{Op: OCall, Name: rowConv[[2]int{rowU, rowS}], Args: []V{u}, Res: s.Res, Src: s.Src})
+	case s.Name == "" && len(s.Res) == 1 && (s.Op == ODiv || s.Op == ORem || s.Op == OMod) && x.isE(s.Args[0]):
+		// A QUOTIENT OR REMAINDER OF A NATURAL BY 2^k: its low digit, the theory's shift or mask at k
+		k, _ := x.pow2(s.Args[1])
+		var h, l V
+		out, h, l = x.digits(out, s.Args[0])
+		fn := fmt.Sprintf("shrq~%d", k)
+		if s.Op != ODiv {
+			fn = fmt.Sprintf("remp~%d", k)
+		}
+		if x.f.Types[s.Res[0]] == core.U64Type {
+			return x.call(out, fn, []V{h, l}, s.Res)
+		}
+		u := x.fresh(core.U64Type)
+		out = x.call(out, fn, []V{h, l}, []V{u})
 		return append(out, Stmt{Op: OCall, Name: rowConv[[2]int{rowU, rowS}], Args: []V{u}, Res: s.Res, Src: s.Src})
 	case s.Name == "" && len(s.Res) == 1 && s.Op.IsCmp() && (x.isE(s.Args[0]) || x.isE(s.Args[1])):
 		a, b := s.Args[0], s.Args[1]

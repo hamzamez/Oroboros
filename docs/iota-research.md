@@ -1,0 +1,73 @@
+# ι as data: a carrier is a product, an operation a term over its components (rewrite step 4, its second half)
+
+rho-research §9 settled ρ, measured: the integer rows' choices are one choice from one set of facts. What remains of "fourteen
+passes are two" is ι, the realization of each operation at its rows. This note says what ι is, where each row's is today, and the
+order in which they become one.
+
+## 1. What ι is
+
+A row r is held by a **carrier** C_r, a product of host values, C_r = H₁ × … × Hₖ, with an abstraction d_r : C_r ⇀ ℤ injective on
+the row's domain (ADR 0083). A one-component carrier is the host's own value; a several-component one is a numeral in some base:
+
+| row | carrier, by target | d |
+|---|---|---|
+| S | the word | the word read signed |
+| U | the word (Go `uint64`, LLVM i64, the JVM `long`) or a pair of words (JavaScript, ADR 0151) | read unsigned; h·2³² + l |
+| E | two words (Go, the JVM) or one i128 (LLVM) | h·2⁶⁴ + l mod 2¹²⁸, read by the fact (ADR 0105) |
+| ℤ | the host's integer, or n limbs, or K(ℕ\*)'s numeral | the host's; Σ dᵢ·2⁶⁴ⁱ with a sign (ADR 0098, 0099) |
+
+An operation f at rows r̄ → r is realized by **a term over the components**: for each component of the result, an expression in
+the components of the arguments and the host's operations on them. A conversion r → r′ is one too. That is ι : Σ_L → T(Σ_H)
+(ADR 0089) extended from one-component carriers to products: the realization of `+` at E on Go is
+(h, l) = (a_h + b_h + c, l) where (l, c) = `bits.Add64`(a_l, b_l, 0), two components of a term.
+
+## 2. Where each row's ι is today
+
+- **S, and U where it is one word**: the host's operations, or named primitives the target declares (`u64+` is `(a + b)` on
+  `uint64` in `targets/go/u64.oro`), applied by the words' rewrite (`ir/words.go`, 753 lines): already data, one component.
+- **ℤ as fixed limbs and as K(ℕ\*)**: **already the algebra's form**: theories written in the language over the word's operations
+  (`emit/bignum.oro`, 509 lines; `emit/natnum.oro`, 1,477), checked once and instantiated per program (ADR 0035, 0101); the passes
+  that apply them (`ir/limbs.go`, 1,216 lines) expand a value into its table and each operation into a call of its instance.
+- **ℤ as the host's integer**: named primitives (`big+`), one component.
+- **E**: **code in each printer** (`ir/golang/double.go` 451 lines, `ir/java/double.go` 416, LLVM's i128 one component), each
+  operation written out per host as Go or Java text, after the selection marks it (`ir/double.go`, 725 lines).
+- **U as JavaScript's pair**: **a pass of its own** (`ir/pairs.go`, 1,228 lines), each operation rewritten into the digits'
+  operations by Go code.
+
+So two of the rows are terms in the language and the others are Go code: in a printer, or in a pass that writes the terms out by
+hand.
+
+## 3. What follows
+
+Each several-component carrier's operations are terms in the language, as K(ℕ\*)'s are: the double word over the word's operations
+and the host's carries and high products (Go's `bits.Add64` and `bits.Mul64`, the JVM's `Math.multiplyHigh`, declared as the host
+operations they are), the pair over the 32-bit digits. One expansion, shared by every several-component carrier: a value becomes
+its components, an operation the call of its term's instance (a block, step 3's), a conversion likewise. Then:
+
+- the printers' double-word code goes, each host's E a theory in its target's files;
+- `ir/pairs.go`'s rewriting goes, the pair a theory in `targets/js`;
+- `ir/limbs.go`'s expansion and the new one are one;
+- what is left of the passes is ρ (the one choice, `ir/rho.go`'s system) and ι (the expansion and the terms' instances).
+
+**The algebra's check** on each term is the one K(ℕ\*)'s has: the term is a program, decided once under its parameters' sets
+(ADR 0035), and its agreement with ℤ's operation is the IR interpreter's property test (`ir/realize_test.go`'s, over ℤ).
+
+## 4. What it costs and what is judged
+
+The emitted text changes on Go, the JVM and JavaScript wherever E or the pair is used (the corpus' double-word cases, JavaScript's
+U), so each move is judged as ADR 0207 judges the rewrite: the same answers (the differential, whose double-word and pair cases
+exist), no proof lost, and **the run time measured against the old printers' code** (the gauntlet has no double-word case: the
+differential's `double-word`, `ascription-double` and the pair's cases, timed). A term that loses to the hand-written printer code
+is the measurement asking for a host operation, not for the printer code back.
+
+## 5. The order
+
+1. **E on Go as a theory**: the operations of `ir/golang/double.go` written in the language over the word and `math/bits`'s
+   declared operations; the expansion for a two-component carrier; the differential's double-word cases the judge, their time
+   measured. The smallest carrier with the most hand code.
+2. E on the JVM the same way; LLVM keeps i128, one component.
+3. The pair on JavaScript, `ir/pairs.go`'s rewriting replaced by its theory.
+4. The limbs' expansion and the new one made one.
+5. Each pass's remainder deleted in the step that replaces it.
+
+Stop where a term cannot say what the printer's code does (a host's carry flag no operation exposes, say), and name it.

@@ -156,3 +156,5 @@ function of the sweep that goes through it (3 of 3 values).
 (operation, row) ↦ name (`wordOp`, `bigArith`, `bigCmp`, `bigBit`) with its conversions, and the rewrite that applies it, written
 once per pass (`words.stmt`, `bigs.stmt`) over §6's three rules. The next step is that rewrite once: §6's rules over the chain
 S, U, ℤ with each row's signature a row of one table, the words and the rung its two instances, each move held byte-identical.
+And the several-component carriers (the double word, JavaScript's pair, the limbs): their operations as terms in the language,
+as K(ℕ\*)'s are, [iota-research.md](iota-research.md).

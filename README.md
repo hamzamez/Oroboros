@@ -162,7 +162,10 @@ each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
 makes, functions, the machine representations as data, the old compiler deleted. The language's syntax does not change; what it accepts changes in four ways (ADR 0204 to 0206). The old compiler
 is the one that ships until the last step, and the plan below waits for it. **Where it is** (2026-12-02): the evaluator and the proofs on what it makes stand beside the old compiler,
 checked against it on every target by the check's `eval` step ([rewrite12](gauntlet/results/rewrite12-2026-12-02.md)); functions by shape are begun, and TinyRetroPad's
-executable is half the size the evaluator first made it, the old compiler's size, not yet the 16 KB aimed at ([shapes](gauntlet/results/shapes-2026-12-02.md)).
+executable is half the size the evaluator first made it, now a little below the old compiler's, not yet the 16 KB aimed at ([shapes](gauntlet/results/shapes-2026-12-02.md),
+[getput](gauntlet/results/getput-2026-12-02.md)). The machine representations of integers are measured to be one choice from one set of facts ([rhotrace](gauntlet/results/rhotrace-2026-12-02.md)),
+which found two old defects and a rule (ADR 0208). Next ([assessment-2026-12-02b](docs/assessment-2026-12-02b.md)): a table of constants as static data, then the representations' rewrites
+made one and the passes they replace deleted.
 
 **The plan of the latest assessment**, a wrong answer first, then what a program needs first:
 1. **Done** ([tails](gauntlet/results/tails-2026-12-01.md), with a program that read before a table's first element and compiled): correct programs refused, found writing the book: a record handed from one function to another, an assumption that does not prove itself, and a choice

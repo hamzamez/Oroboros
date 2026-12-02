@@ -10519,7 +10519,7 @@ entry:
   ret ptr %v549
 }
 
-define i1 @"win/print.print_str"(ptr %v0) #0 {
+define i1 @"win/print.print_str"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s8 = alloca i1
   %.s14 = alloca i1

@@ -11,7 +11,7 @@ declare dllimport ptr @HeapAlloc(ptr, i32, i64)
 declare dllimport ptr @VirtualAlloc(ptr, i64, i32, i32)
 declare void @llvm.trap()
 
-define i1 @gen_print_str(ptr %v0) #0 {
+define i1 @gen_print_str(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s8 = alloca i1
   %.s14 = alloca i1

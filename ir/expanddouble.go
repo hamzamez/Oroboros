@@ -46,6 +46,9 @@ func ExpandDouble(tg *emit.Target, f *Func, leg *Legality) (bool, error) {
 	// ONLY A PROGRAM THE DECISION PROVED WHOLE: its legality is kept through the expansion (Held), and a trapped or refused
 	// operation is the printer's
 	if !PlantExpandUnproven && (leg == nil || leg.Proven != leg.Ops) {
+		if os.Getenv("ORO_EXPANDWHY") != "" && len(Doubles(f)) > 0 {
+			fmt.Fprintln(os.Stderr, "expanddouble:", f.Name, "left to the printer: not proven whole")
+		}
 		return false, nil
 	}
 	dbl := Doubles(f)

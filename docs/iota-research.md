@@ -105,7 +105,9 @@ built ([divisor](../gauntlet/results/divisor-2026-12-02.md)): a quotient and a r
 digit ascribed ⌊max(−lo, hi) / 2⁶⁴⌋ from its value's fact, a remainder past it by Horner's rule; q7 even, m7 0.88×. Items (3)
 to (5) built ([etables](../gauntlet/results/etables-2026-12-02.md)): a table of E its stride of U, a shift and a mask of E read
 back into a word, a digit read signed by `sread` = u − ⌊u / 2⁶³⌋·B; table-double 0.57×, and every function of the corpus holding
-E the theory's on Go. Then, stage C, in the order the corpus needs it (on Go five files use E: `Div64` ten times in four, `Mul64`, the
+E the theory's on Go. The JVM by the same theory measured and not taken ([iotajvm](../gauntlet/results/iotajvm-2026-12-02.md)):
+1.13–1.36× slower but mid and overflows, the signed order of digits flipped there and flipped back by `compareUnsigned`, σ kept in E
+where it should be read back. Then, stage C, in the order the corpus needs it (on Go five files use E: `Div64` ten times in four, `Mul64`, the
 kernel, ten in five): (1) **the digits carry their value's facts**: a natural x ∈ [lo, hi] split into (h, l) has
 h ∈ [⌊lo / 2⁶⁴⌋, ⌊hi / 2⁶⁴⌋], a proven fact, written as an ascription, without which no precondition on a digit is decidable at
 its site; (2) **a quotient and a remainder by a positive constant**: `divu(h, l, d) where h < d` is `(h * b + l) / d`, the

@@ -519,7 +519,7 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 		return with(e.store[h.id], vs)
 	}
 	ps, args := unknowns()
-	body := &region{Region: &ir.Region{Params: ps, T: ir.TYield}, many: true}
+	body := &region{Region: &ir.Region{Params: ps, T: ir.TYield}, many: true, fn: true}
 	st := ir.Stmt{Op: ir.OFn, Type: ty}
 	if c.lent != nil {
 		st.Args = []ir.V{c.before}

@@ -13,6 +13,7 @@ type region struct {
 	closed bool
 	over   []ir.V // what was written over in it
 	many   bool   // it may run more than once
+	fn     bool   // a function a host is given: its own top
 }
 
 // exit is where an edge leaves: the region it leaves, its value, and what the places hold there.

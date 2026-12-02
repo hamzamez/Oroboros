@@ -156,8 +156,27 @@ func run(targetDir, src, target, out, name, path string, checked bool, bigRepr s
 			text = emit.JavaFile(strings.TrimSuffix(filepath.Base(out), ".java"), funcs)
 		case "go":
 			text = emit.File(goPackage, funcs)
+		case "llvm": // and the program functions each entry calls, the outlined ones among them, the module's own
+			inner := map[string]bool{}
+			var irFuncs []*ir.Func
+			for _, u := range us {
+				cs, fs, err := llvm.Callees(tg, u.Func)
+				if err != nil {
+					return fmt.Errorf("%s: %w", src, err)
+				}
+				for n, c := range cs {
+					funcs[n], inner[n] = c, true
+				}
+				irFuncs = append(append(irFuncs, u.Func), fs...)
+			}
+			if irOut != "" {
+				if err := os.WriteFile(irOut, []byte(ir.Print(&ir.Program{Target: target, Stage: ir.StageP, Funcs: irFuncs})), 0o644); err != nil {
+					return err
+				}
+			}
+			text = llvm.FileOf(tg, funcs, "", inner)
 		default:
-			return fmt.Errorf("-eval writes a file of the hosts' backends, and %s is %s", target, backend)
+			return fmt.Errorf("no code generator for backend %q", backend)
 		}
 		return os.WriteFile(out, []byte(text), 0o644)
 	}

@@ -231,6 +231,7 @@ type loc struct {
 type relCtx struct {
 	tg     *emit.Target
 	f      *Func
+	news   bool             // its buffers are the evaluator's, made by `new`
 	parent map[*Region]loc  // the statement or terminator a region is nested in
 	loopOf map[*Region]bool // a loop's body
 	def    map[V]loc        // a value's definition: a statement, or a region's start (i = −1)
@@ -253,6 +254,9 @@ const (
 	useEscape
 )
 
+// PlantNewUnreleased leaves a buffer the evaluator makes unreleased, as before: a call leaks its tables (the JSON tree on windows).
+var PlantNewUnreleased bool
+
 // rootOf is the reference a π's name renames, or v.
 func (c *relCtx) rootOf(v V) V {
 	for {
@@ -265,7 +269,8 @@ func (c *relCtx) rootOf(v V) V {
 }
 
 func (c *relCtx) table(v V) bool {
-	return v >= 0 && int(v) < len(c.f.Types) && strings.HasPrefix(c.f.Types[v], "array")
+	return v >= 0 && int(v) < len(c.f.Types) && (strings.HasPrefix(c.f.Types[v], "array") ||
+		c.news && strings.HasPrefix(c.f.Types[v], "buffer"))
 }
 
 // analyse indexes the function: its region tree, its definitions, the table
@@ -273,6 +278,12 @@ func (c *relCtx) table(v V) bool {
 func newRelCtx(tg *emit.Target, f *Func) *relCtx {
 	c := &relCtx{tg: tg, f: f, parent: map[*Region]loc{}, loopOf: map[*Region]bool{}, def: map[V]loc{},
 		uses: map[V][]use{}, births: map[V]bool{}, edges: map[V][]V{}, moves: map[V][]use{}, alias: map[V]V{}}
+	// A BUFFER AS THE EVALUATOR MAKES ONE (spec/eval.md §7): `new` its birth, each `set` and its `freeze` a move of the one storage
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			c.news = c.news || r.Stmts[i].Op == ONew && !PlantNewUnreleased
+		}
+	})
 	// A π IS A RENAMING WITH A FACT: its name is the same reference as its
 	// source, so its uses are the source's, at their own points.
 	root := func(v V) V {
@@ -402,6 +413,18 @@ func newRelCtx(tg *emit.Target, f *Func) *relCtx {
 			case OThe:
 				add(s.Args[0], use{at: at, kind: useMove, to: s.Res[0]})
 				edge(s.Res[0], s.Args[0])
+			case OSet, OFreeze:
+				if !c.news {
+					for _, a := range s.Args {
+						add(a, use{at: at, kind: useEscape})
+					}
+					break
+				}
+				add(s.Args[0], use{at: at, kind: useMove, to: s.Res[0]})
+				edge(s.Res[0], s.Args[0])
+				for _, a := range s.Args[1:] {
+					add(a, use{at: at, kind: useEscape})
+				}
 			case OLoop:
 				body := s.Sub[0]
 				for j, a := range s.Args {
@@ -435,7 +458,7 @@ func newRelCtx(tg *emit.Target, f *Func) *relCtx {
 				}
 			}
 			// A BIRTH: the one table a storage-bearing statement makes.
-			if len(s.Store) > 0 && (s.Op == OBuild || s.Op == OTabulate || s.Op == OArray) {
+			if len(s.Store) > 0 && (s.Op == OBuild || s.Op == OTabulate || s.Op == OArray || s.Op == ONew && c.news) {
 				var made []V
 				for _, v := range s.Res {
 					if c.table(v) {
@@ -629,7 +652,7 @@ func (c *relCtx) mayFollow(d *Region, a, b loc) bool {
 // moveOK reports v's move m is its only one, nothing uses v after it, and no
 // loop lies between v's definition and it.
 func (c *relCtx) moveOK(v V, m use) bool {
-	if len(c.moves[v]) != 1 {
+	if len(c.moves[v]) != 1 && !c.oneJoin(v) {
 		return false
 	}
 	d := c.def[v].r
@@ -643,6 +666,27 @@ func (c *relCtx) moveOK(v V, m use) bool {
 	}
 	return true
 }
+
+// oneJoin says a buffer of the evaluator's is moved once on every path: its moves each on a path of its own, none of them
+// possibly followed by another (a `set` in one arm of a choice and a yield in the other), as a single move is.
+func (c *relCtx) oneJoin(v V) bool {
+	if !c.news || PlantJoinMovesTwice || len(c.moves[v]) == 0 {
+		return false
+	}
+	d := c.def[v].r
+	ms := c.moves[v]
+	for i := range ms {
+		for j := range ms {
+			if i != j && c.mayFollow(d, ms[i].at, ms[j].at) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// PlantJoinMovesTwice reads a buffer yielded from two arms as moved twice, as before: it is never released.
+var PlantJoinMovesTwice bool
 
 // ownership is the greatest fixed point of the rules: every table owned to
 // begin with, and each that a rule refuses removed until none is.
@@ -908,20 +952,23 @@ func CheckReleases(tg *emit.Target, f *Func) error {
 			return false
 		}
 		for _, s := range srcs {
-			if !owned(s, seen) || len(c.moves[s]) != 1 {
+			ms := c.moves[s]
+			if !owned(s, seen) || len(ms) == 0 || len(ms) > 1 && (!c.news || PlantJoinMovesTwice) {
 				return false
 			}
-			m := c.moves[s][0]
 			d := c.def[s].r
-			if c.loopBetween(d, m.at) {
-				return false
-			}
-			for _, u := range c.uses[s] {
-				if u.at != m.at && c.mayFollow(d, m.at, u.at) {
+			// moved once on every path: several moves of the evaluator's buffer only where none may follow another
+			for _, m := range ms {
+				if c.loopBetween(d, m.at) {
 					return false
 				}
-				if u.kind == useEscape {
-					return false
+				for _, u := range c.uses[s] {
+					if u.at != m.at && c.mayFollow(d, m.at, u.at) {
+						return false
+					}
+					if u.kind == useEscape {
+						return false
+					}
 				}
 			}
 		}

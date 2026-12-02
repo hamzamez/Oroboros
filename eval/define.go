@@ -144,6 +144,7 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 	if body.closed {
 		body.T = ir.TUnreachable
 	}
+	e.top(body.Region)
 	ir.Prune(p.Target, body.Region, params)
 	return e.b.Finish("claim-"+name, params, body.Region)
 }

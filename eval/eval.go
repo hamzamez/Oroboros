@@ -39,7 +39,9 @@ type ev struct {
 	tagsOf  map[ir.V]string
 	rel     map[*Val]bool
 	watch   *seen
-	slotTab map[ir.V]string // a table read from a slot: the slot's leaf, and how many host calls were made before
+	consts_ map[constKey]tab // a table of constants, made once where it is (constTable)
+	hoisted []ir.Stmt        // what constTable made, for the body's top
+	slotTab map[ir.V]string  // a table read from a slot: the slot's leaf, and how many host calls were made before
 	hostN   int
 	entryOf string
 	defs    int          // how many definitions the point is in, the entry point not counted
@@ -233,6 +235,9 @@ func (e *ev) table(t Val) tab {
 	case dyn:
 		return tab{shape: dyn{-1}, cols: []Val{t}}
 	case graph:
+		if literal(t) && e.logic == nil && !e.cur.closed {
+			return e.constTable(t)
+		}
 		shape := e.element(t)
 		n := len(atoms(shape))
 		cols := make([]Val, n)
@@ -764,6 +769,72 @@ func (e *ev) leave(v Val, first int) Val {
 		}
 	}
 	return v
+}
+
+// constTable is a table of constants as the program holds it: made once, where nothing it depends on is not yet made, which is the
+// top of the function, or of the function a host is given that it is in, and read wherever it is read. Made at each read, a literal
+// table read in a loop was allocated at each turn (the JSON tree on windows, 2.3x the old compiler's; it bound it once).
+func (e *ev) constTable(g graph) tab {
+	// the function's own top, unless the table is read in a function a host is given, where it is made where it is read
+	if e.cur.fn {
+		return e.materialize(g)
+	}
+	for _, r := range e.outer {
+		if r.fn {
+			return e.materialize(g)
+		}
+	}
+	key := constKey{nil, &g.vs[0], len(g.vs)}
+	if t, ok := e.consts_[key]; ok {
+		return t
+	}
+	r := &region{Region: &ir.Region{}}
+	cur := e.cur
+	e.cur = r
+	shape := e.element(g)
+	cols := make([]Val, len(atoms(shape)))
+	for c := range cols {
+		as := make([]ir.V, len(g.vs))
+		for i, x := range g.vs {
+			as[i] = e.atom(like(shape, x)[c])
+		}
+		cols[c] = e.one(ir.Stmt{Op: ir.OArray, Args: as})
+	}
+	e.cur = cur
+	// placed at the body's top when it is done (hoisted): a region being written is truncated to a length where code is undone
+	e.hoisted = append(e.hoisted, r.Stmts...)
+	t := tab{shape: shape, cols: cols}
+	if e.consts_ == nil {
+		e.consts_ = map[constKey]tab{}
+	}
+	e.consts_[key] = t
+	return t
+}
+
+type constKey struct {
+	top *region
+	at  *Val
+	n   int
+}
+
+// materialize is a table of constants made where it is read.
+func (e *ev) materialize(g graph) tab {
+	shape := e.element(g)
+	cols := make([]Val, len(atoms(shape)))
+	for c := range cols {
+		as := make([]ir.V, len(g.vs))
+		for i, x := range g.vs {
+			as[i] = e.atom(like(shape, x)[c])
+		}
+		cols[c] = e.one(ir.Stmt{Op: ir.OArray, Args: as})
+	}
+	return tab{shape: shape, cols: cols}
+}
+
+// top puts what was hoisted at the top of a function's body.
+func (e *ev) top(body *ir.Region) {
+	body.Stmts = append(e.hoisted, body.Stmts...)
+	e.hoisted = nil
 }
 
 // newBuffer is a fresh buffer or map.

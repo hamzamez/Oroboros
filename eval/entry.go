@@ -179,6 +179,7 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 			body.Args = append(body.Args, e.atom(a))
 		}
 	}
+	e.top(body.Region)
 	ir.Prune(p.Target, body.Region, params)
 	f, err = e.b.Finish(irName, params, body.Region)
 	if w := os.Getenv("ORO_IRA"); w != "" && f != nil {

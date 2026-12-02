@@ -57,3 +57,26 @@ func TestTheSizeDialKeepsTheVerdict(t *testing.T) {
 		t.Fatalf("under the planted fault: %v", err)
 	}
 }
+
+// A buffer the evaluator makes is released at its death, moved on each path once (ir/release.go's oneJoin): the JSON tree's
+// tables were never released, and a call leaked them (569 MB where the old compiler's took 7.8). Under the planted fault, none is.
+func TestTheEvaluatorsBuffersAreReleased(t *testing.T) {
+	t.Setenv("ORO_NOBLOCKS", "1")
+	frees := func() int {
+		us, err := compileWith("windows", "../examples/json/tree.oro", "", "a", false, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		n := 0
+		for _, u := range us {
+			n += strings.Count(u.Code, "@HeapFree") + strings.Count(u.Code, "@VirtualFree")
+		}
+		return n
+	}
+	n := frees()
+	ir.PlantNewUnreleased = true
+	defer func() { ir.PlantNewUnreleased = false }()
+	if m := frees(); m >= n {
+		t.Fatalf("%d releases, and as many or more (%d) under the planted fault: the buffers are not released", n, m)
+	}
+}

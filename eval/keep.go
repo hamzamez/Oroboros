@@ -67,6 +67,7 @@ func (p *Program) keeping(sigs []*core.Sig, note func(string)) {
 				body.Args = append(body.Args, e.atom(a))
 			}
 		}
+		e.top(body.Region)
 		ir.Prune(p.Target, body.Region, params)
 		fn, err := e.b.Finish(name, params, body.Region)
 		if err != nil {

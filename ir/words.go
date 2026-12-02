@@ -57,7 +57,7 @@ func selectWords(tg *emit.Target, f *Func, keep bool) (bool, error) {
 	if len(fs) != f.NV() {
 		fs = analyse(tg, f)
 	}
-	w := &words{tg: tg, f: f, fs: fs, u: map[V]bool{}, s: ei(tg.Word.Lo), S: ei(tg.Word.Hi), convOf: map[V]V{}, keep: keep}
+	w := &words{tg: tg, f: f, fs: fs, at: map[V]int{}, s: ei(tg.Word.Lo), S: ei(tg.Word.Hi), convOf: map[V]V{}, keep: keep}
 	w.choose()
 	if !w.any {
 		return false, nil
@@ -79,8 +79,8 @@ type words struct {
 	tg    *emit.Target
 	f     *Func
 	fs    []fact
-	u     map[V]bool // the values realized in U
-	s, S  ep         // the signed word's ends
+	at    map[V]int // each value's row, rowS or rowU (rho-research §6)
+	s, S  ep        // the signed word's ends
 	any   bool
 	err   error
 	stmts []Stmt // the region being rebuilt
@@ -131,7 +131,7 @@ func (w *words) choose() {
 	f := w.f
 	for _, p := range f.Params {
 		if w.isU(f.Types[p]) || f.Types[p] == "u64" {
-			w.u[p] = true
+			w.at[p] = rowU
 		}
 	}
 	pis := map[V]V{}
@@ -149,20 +149,20 @@ func (w *words) choose() {
 						ty = p.Results[j]
 					}
 					if w.isU(ty) {
-						w.u[v] = true
+						w.at[v] = rowU
 					}
 				}
 				continue
 			}
 			for _, v := range s.Res {
 				if w.integer(v) && !w.inS(v) && w.inU(v) {
-					w.u[v] = true
+					w.at[v] = rowU
 				}
 			}
 			if s.Op == OLoop {
 				for _, p := range s.Sub[0].Params {
 					if w.integer(p) && !w.inS(p) && w.inU(p) {
-						w.u[p] = true
+						w.at[p] = rowU
 					}
 				}
 			}
@@ -176,14 +176,14 @@ func (w *words) choose() {
 			}
 			break
 		}
-		w.u[v] = w.u[of]
+		w.at[v] = w.at[of]
 	}
 	// ON ι's IMAGE the type already is the representation: kept.
 	if w.keep {
-		w.u = map[V]bool{}
+		w.at = map[V]int{}
 		for v := 0; v < f.NV(); v++ {
 			if x := V(v); w.integer(x) && (w.isU(f.Types[x]) || f.Types[x] == "u64") {
-				w.u[x] = true
+				w.at[x] = rowU
 			}
 		}
 	}
@@ -199,17 +199,17 @@ func (w *words) choose() {
 		}
 		ty := f.Types[x]
 		switch isU := w.isU(ty) || ty == "u64"; {
-		case w.u[x] && !isU:
+		case (w.at[x] == rowU) && !isU:
 			f.Types[x] = "u64"
 			w.retyped++
-		case !w.u[x] && isU:
+		case !(w.at[x] == rowU) && isU:
 			f.Types[x] = "int"
 			w.retyped++
 		}
 	}
 	// ON ι's IMAGE a declared position may disagree with a value no selection
 	// made U, so the rewrite always runs; it reports whether it converted.
-	w.any = len(w.u) > 0 || w.retyped > 0 || w.keep
+	w.any = len(w.at) > 0 || w.retyped > 0 || w.keep
 }
 
 // fresh is a new value of the given type.
@@ -221,28 +221,28 @@ func (w *words) fresh(ty string) V {
 	return v
 }
 
-// conv returns v in realization toU, emitting a conversion into w.stmts when
+// conv returns v in the row to, emitting a conversion into w.stmts when
 // v is in the other one. declared says membership is an OBLIGATION: into a
 // declaration, and into a join (a result, a loop variable, a stored value),
 // whose incoming fact lies in the receiver's, so the conversion is the
 // identity unless the receiver itself is unbounded, where a silent residue
 // would change the integer. Only an operand of + − · converts freely, by the
 // homomorphism.
-func (w *words) conv(v V, toU bool, declared bool, where string) V {
-	if v < 0 || !w.integer(v) || w.u[v] == toU {
+func (w *words) conv(v V, to int, declared bool, where string) V {
+	if v < 0 || !w.integer(v) || w.at[v] == to {
 		return v
 	}
-	if src, ok := w.convOf[v]; ok && w.u[src] == toU {
+	if src, ok := w.convOf[v]; ok && w.at[src] == to {
 		return src // a conversion back cancels
 	}
-	if toU {
+	if to == rowU {
 		if declared && !w.inU(v) && w.err == nil {
 			w.err = fmt.Errorf("%s is %s, which is not inside [0, 18446744073709551615], the unsigned word "+
 				"it is declared in (ADR 0026, ADR 0033); prove it non-negative and below 2^64", where, termShow(w.fs[v].v))
 		}
-		out := w.fresh("u64")
-		w.stmts = append(w.stmts, Stmt{Op: OCall, Name: "u64-of", Args: []V{v}, Res: []V{out}})
-		w.u[out] = true
+		out := w.fresh(intRows[rowU].ty)
+		w.stmts = append(w.stmts, Stmt{Op: OCall, Name: rowConv[[2]int{rowS, rowU}], Args: []V{v}, Res: []V{out}})
+		w.at[out] = rowU
 		w.convOf[out] = v
 		return out
 	}
@@ -254,10 +254,34 @@ func (w *words) conv(v V, toU bool, declared bool, where string) V {
 			"word (narrow it, or divide it down), or declare the destination 0..2^64-1.",
 			where, termShow(w.fs[v].v), w.tg.Name, w.tg.Word.Lo, w.tg.Word.Hi)
 	}
-	out := w.fresh("int")
-	w.stmts = append(w.stmts, Stmt{Op: OCall, Name: "int-of-u64", Args: []V{v}, Res: []V{out}})
+	out := w.fresh(intRows[rowS].ty)
+	w.stmts = append(w.stmts, Stmt{Op: OCall, Name: rowConv[[2]int{rowU, rowS}], Args: []V{v}, Res: []V{out}})
 	w.convOf[out] = v
 	return out
+}
+
+// THE INTEGER ROWS of a target with the unsigned word (rho-research §6): each row's IR type, its realizations of the language's
+// operations where they are not the IR's own, and the conversions between rows, the residue maps.
+const (
+	rowS = 0 // the signed word
+	rowU = 1 // the unsigned word
+)
+
+type intRow struct {
+	ty   string
+	ops  map[Op]string // + − · / % and the comparisons
+	bits map[Op]string // ADR 0082's, which descend to ℤ/2⁶⁴
+}
+
+var intRows = []intRow{{ty: "int"}, {ty: "u64", ops: wordOp, bits: wordBit}}
+
+var rowConv = map[[2]int]string{{rowS, rowU}: "u64-of", {rowU, rowS}: "int-of-u64"}
+
+func rowOf(u bool) int {
+	if u {
+		return rowU
+	}
+	return rowS
 }
 
 // wordBit are the operations ADR 0082 added that descend to ℤ/2⁶⁴, by their
@@ -274,7 +298,7 @@ func (w *words) rewrite() {
 	// received in (nil: decided by the terminator's own receiver below).
 	region = func(r *Region, recv []bool) {
 		for _, pi := range r.Pis {
-			if w.u[pi.V] {
+			if w.at[pi.V] == rowU {
 				w.f.Types[pi.V] = "u64"
 			}
 		}
@@ -289,7 +313,7 @@ func (w *words) rewrite() {
 		case TYield, TBreak:
 			for j, a := range r.Args {
 				if j < len(recv) {
-					r.Args[j] = w.conv(a, recv[j], true, "a result")
+					r.Args[j] = w.conv(a, rowOf(recv[j]), true, "a result")
 				}
 			}
 		case TContinue:
@@ -297,7 +321,7 @@ func (w *words) rewrite() {
 				ps := w.loopParams[len(w.loopParams)-1]
 				for j, a := range r.Args {
 					if j < len(ps) {
-						r.Args[j] = w.conv(a, w.u[ps[j]], true, "a loop variable")
+						r.Args[j] = w.conv(a, rowOf((w.at[ps[j]] == rowU)), true, "a loop variable")
 					}
 				}
 			}
@@ -344,35 +368,35 @@ func (w *words) stmt(s *Stmt) {
 	// `where a + b <= 10` (templates-2026-11-26's wc).
 	case s.Op == OThe && len(s.Args) == 1 && len(s.Res) == 1 && !PlantTheUnconverted &&
 		w.integer(s.Args[0]) && w.integer(s.Res[0]) && w.inS(s.Res[0]) && w.inU(s.Res[0]):
-		s.Args[0] = w.conv(s.Args[0], w.u[s.Res[0]], false, "an ascription")
+		s.Args[0] = w.conv(s.Args[0], rowOf((w.at[s.Res[0]] == rowU)), false, "an ascription")
 		w.stmts = append(w.stmts, *s)
 		return
 	case (s.Op == OAdd || s.Op == OSub || s.Op == OMul) && s.Name == "" && len(s.Res) == 1:
-		toU := w.u[s.Res[0]]
+		toU := (w.at[s.Res[0]] == rowU)
 		for j, a := range s.Args {
-			s.Args[j] = w.conv(a, toU, false, "an operand")
+			s.Args[j] = w.conv(a, rowOf(toU), false, "an operand")
 		}
 		if toU {
-			s.Op, s.Mode, s.Name = OCall, MNone, wordOp[s.Op]
+			s.Op, s.Mode, s.Name = OCall, MNone, intRows[rowU].ops[s.Op]
 			w.f.Types[s.Res[0]] = "u64"
 			w.rewrote++
 		}
 		w.stmts = append(w.stmts, *s)
 	case s.Op == OShr && s.Mode != MWrap && len(s.Args) == 2 && len(s.Res) == 1 &&
-		(w.u[s.Args[0]] || w.inU(s.Args[0]) && !w.inS(s.Args[0])) && w.has("u64>>"):
+		((w.at[s.Args[0]] == rowU) || w.inU(s.Args[0]) && !w.inS(s.Args[0])) && w.has("u64>>"):
 		// ⌊a/2ᵏ⌋ OF A VALUE IN U is computed there, by the logical shift: on a
 		// non-negative a it is the floor, and it does not leave U.
-		a := w.conv(s.Args[0], true, true, "an operand of shr")
-		k := w.conv(s.Args[1], false, true, "a shift count")
+		a := w.conv(s.Args[0], rowU, true, "an operand of shr")
+		k := w.conv(s.Args[1], rowS, true, "a shift count")
 		res := s.Res[0]
 		w.rewrote++
-		if w.u[res] {
+		if w.at[res] == rowU {
 			w.f.Types[res] = "u64"
 			w.stmts = append(w.stmts, Stmt{Op: OCall, Name: "u64>>", Args: []V{a, k}, Res: []V{res}, Src: s.Src})
 			return
 		}
 		q := w.fresh("u64")
-		w.u[q] = true
+		w.at[q] = rowU
 		w.stmts = append(w.stmts, Stmt{Op: OCall, Name: "u64>>", Args: []V{a, k}, Res: []V{q}, Src: s.Src})
 		w.stmts = append(w.stmts, Stmt{Op: OCall, Name: "int-of-u64", Args: []V{q}, Res: []V{res}})
 		w.convOf[res] = q
@@ -385,10 +409,10 @@ func (w *words) stmt(s *Stmt) {
 		descends := s.Mode == MWrap || s.Op == OAnd || s.Op == OOr || s.Op == OXor || s.Op == ONot || s.Op == OShl
 		// A RESULT IN U of an operation that descends is computed there, by the
 		// target's own operator on the residues (`u64|`, uint64's `|`).
-		if name, ok := wordBit[s.Op]; ok && w.u[s.Res[0]] && s.Mode != MWrap && w.has(name) {
+		if name, ok := intRows[rowU].bits[s.Op]; ok && (w.at[s.Res[0]] == rowU) && s.Mode != MWrap && w.has(name) {
 			for j, a := range s.Args {
 				count := s.Op == OShl && j == 1
-				s.Args[j] = w.conv(a, !count, count, "an operand of "+s.Op.String())
+				s.Args[j] = w.conv(a, rowOf(!count), count, "an operand of "+s.Op.String())
 			}
 			s.Op, s.Mode, s.Name = OCall, MNone, name
 			w.f.Types[s.Res[0]] = "u64"
@@ -398,31 +422,31 @@ func (w *words) stmt(s *Stmt) {
 		}
 		for j, a := range s.Args {
 			free := descends && !(s.Op == OShl && j == 1)
-			s.Args[j] = w.conv(a, false, !free, "an operand of "+s.Op.String())
+			s.Args[j] = w.conv(a, rowS, !free, "an operand of "+s.Op.String())
 		}
-		if w.u[s.Res[0]] && w.err == nil {
+		if (w.at[s.Res[0]] == rowU) && w.err == nil {
 			w.err = fmt.Errorf("the result of %s is %s, in the unsigned word and outside the signed one, where "+
 				"%s is not built (ADR 0082); keep it below 2^63, or reduce it with `mod 2^64`",
 				s.Op, termShow(w.fs[s.Res[0]].v), s.Op)
 		}
 		w.stmts = append(w.stmts, *s)
 	case s.Op == ONeg && len(s.Res) == 1:
-		s.Args[0] = w.conv(s.Args[0], false, false, "an operand")
-		w.u[s.Res[0]] = false
+		s.Args[0] = w.conv(s.Args[0], rowS, false, "an operand")
+		w.at[s.Res[0]] = rowS
 		w.stmts = append(w.stmts, *s)
 	case (s.Op == ODiv || s.Op == ORem || s.Op.IsCmp()) && s.Name == "" && len(s.Args) == 2:
 		a, b := s.Args[0], s.Args[1]
 		bothS := (!w.integer(a) || w.inS(a)) && (!w.integer(b) || w.inS(b))
 		bothU := w.integer(a) && w.integer(b) && w.inU(a) && w.inU(b)
 		switch {
-		case bothS && !w.u[a] && !w.u[b]:
+		case bothS && !(w.at[a] == rowU) && !(w.at[b] == rowU):
 			w.stmts = append(w.stmts, *s)
 		case bothS:
-			s.Args[0], s.Args[1] = w.conv(a, false, false, "an operand"), w.conv(b, false, false, "an operand")
+			s.Args[0], s.Args[1] = w.conv(a, rowS, false, "an operand"), w.conv(b, rowS, false, "an operand")
 			w.stmts = append(w.stmts, *s)
 		case bothU && s.Op != ONe:
-			s.Args[0], s.Args[1] = w.conv(a, true, false, "an operand"), w.conv(b, true, false, "an operand")
-			name := wordOp[s.Op]
+			s.Args[0], s.Args[1] = w.conv(a, rowU, false, "an operand"), w.conv(b, rowU, false, "an operand")
+			name := intRows[rowU].ops[s.Op]
 			w.rewrote++
 			if s.Op.IsCmp() {
 				s.Op, s.Mode, s.Name = OCall, MNone, name
@@ -432,18 +456,18 @@ func (w *words) stmt(s *Stmt) {
 			// the quotient or remainder is in U; converted back where its own
 			// value is realized in S
 			res := s.Res[0]
-			if w.u[res] {
+			if w.at[res] == rowU {
 				s.Op, s.Mode, s.Name = OCall, MNone, name
 				w.f.Types[res] = "u64"
 				w.stmts = append(w.stmts, *s)
 				return
 			}
 			q := w.fresh("u64")
-			w.u[q] = true
+			w.at[q] = rowU
 			w.stmts = append(w.stmts, Stmt{Op: OCall, Name: name, Args: s.Args, Res: []V{q}})
 			w.stmts = append(w.stmts, Stmt{Op: OCall, Name: "int-of-u64", Args: []V{q}, Res: []V{res}})
 			w.convOf[res] = q
-		case s.Op.IsCmp() && len(s.Res) == 1 && (w.u[a] || w.u[b]) && decided(s.Op, w.fs[a].v, w.fs[b].v) != nil && !PlantDecidedFault:
+		case s.Op.IsCmp() && len(s.Res) == 1 && ((w.at[a] == rowU) || (w.at[b] == rowU)) && decided(s.Op, w.fs[a].v, w.fs[b].v) != nil && !PlantDecidedFault:
 			// A COMPARISON THE FACTS DECIDE needs no word holding both operands:
 			// x ∈ [0, 2⁶⁴) against c < 0 is x < c false whatever x is. It is
 			// its truth value, a constant (render's sign test on a U value).
@@ -461,7 +485,7 @@ func (w *words) stmt(s *Stmt) {
 			// negative one): q preserves order and division in neither, so the
 			// operation has no word-width meaning. Refused by name when a U
 			// value is involved; otherwise left for the decision.
-			if (w.u[a] || w.u[b]) && w.err == nil {
+			if ((w.at[a] == rowU) || (w.at[b] == rowU)) && w.err == nil {
 				w.err = fmt.Errorf("a %s of %s against %s: one is held in the unsigned word and the other "+
 					"may be negative, and no realization holds both (ADR 0026, ADR 0033). The two agree only "+
 					"modulo 2^64, which preserves neither order nor division; prove both in one word, or compare "+
@@ -483,40 +507,40 @@ func (w *words) stmt(s *Stmt) {
 				// and an unsigned value reaches a C int only converted
 				switch {
 				case p.CSym != "" && w.isU(ty) && !PlantCStmtUUnconverted:
-					s.Args[j] = w.conv(a, true, true, fmt.Sprintf("argument %d of %s", j+1, s.Name))
+					s.Args[j] = w.conv(a, rowU, true, fmt.Sprintf("argument %d of %s", j+1, s.Name))
 				case p.CSym != "" && w.signedRange(ty) && !PlantCStmtUnconverted:
-					s.Args[j] = w.conv(a, false, true, fmt.Sprintf("argument %d of %s", j+1, s.Name))
+					s.Args[j] = w.conv(a, rowS, true, fmt.Sprintf("argument %d of %s", j+1, s.Name))
 				}
 			case w.isU(ty):
-				s.Args[j] = w.conv(a, true, true, fmt.Sprintf("argument %d of %s", j+1, s.Name))
+				s.Args[j] = w.conv(a, rowU, true, fmt.Sprintf("argument %d of %s", j+1, s.Name))
 			case ty == "int" || w.tg.ValueType(ty) == "int" || w.signedRange(ty) && !PlantCStmtUnconverted:
 				// a range with a negative end inside the signed word, a C
 				// int's: the value converted where it is proven there,
 				// refused otherwise
-				s.Args[j] = w.conv(a, false, true, fmt.Sprintf("argument %d of %s", j+1, s.Name))
+				s.Args[j] = w.conv(a, rowS, true, fmt.Sprintf("argument %d of %s", j+1, s.Name))
 			}
 		}
 		for j, v := range s.Res {
-			if w.u[v] {
+			if w.at[v] == rowU {
 				w.f.Types[v] = "u64"
 			}
 			_ = j
 		}
 		w.stmts = append(w.stmts, *s)
 	case s.Op == OIndex || s.Op == OSet:
-		s.Args[1] = w.conv(s.Args[1], false, true, "an index")
+		s.Args[1] = w.conv(s.Args[1], rowS, true, "an index")
 		if s.Op == OSet {
 			// A TABLE'S ELEMENTS ARE ρ OF ITS ELEMENT SET (ADR 0083 item 5,
 			// Theorem D′): a set inside U and outside S is held in U, the same
 			// i64 read unsigned, as a base-2⁶⁴ digit's is (ADR 0105)
-			s.Args[2] = w.conv(s.Args[2], w.elemU(s), true, "a stored value")
+			s.Args[2] = w.conv(s.Args[2], rowOf(w.elemU(s)), true, "a stored value")
 		}
 		w.stmts = append(w.stmts, *s)
 	case s.Op == ONew || s.Op == ONewMap:
-		s.Args[0] = w.conv(s.Args[0], false, true, "a size")
+		s.Args[0] = w.conv(s.Args[0], rowS, true, "a size")
 		w.stmts = append(w.stmts, *s)
 	case s.Op == OBuild || s.Op == OTabulate || s.Op == OBuildMap:
-		s.Args[0] = w.conv(s.Args[0], false, true, "a size")
+		s.Args[0] = w.conv(s.Args[0], rowS, true, "a size")
 		w.stmts = append(w.stmts, *s)
 		recv := w.recvOf(s.Res)
 		if s.Op == OTabulate && !PlantRuleElemSigned {
@@ -531,7 +555,7 @@ func (w *words) stmt(s *Stmt) {
 	case s.Op == OIf:
 		recv := w.recvOf(s.Res)
 		for _, v := range s.Res {
-			if w.u[v] {
+			if w.at[v] == rowU {
 				w.f.Types[v] = "u64"
 			}
 		}
@@ -543,16 +567,16 @@ func (w *words) stmt(s *Stmt) {
 		body := s.Sub[0]
 		for j, a := range s.Args {
 			if j < len(body.Params) {
-				s.Args[j] = w.conv(a, w.u[body.Params[j]], true, "a loop's initial value")
+				s.Args[j] = w.conv(a, rowOf((w.at[body.Params[j]] == rowU)), true, "a loop's initial value")
 			}
 		}
 		for _, p := range body.Params {
-			if w.u[p] {
+			if w.at[p] == rowU {
 				w.f.Types[p] = "u64"
 			}
 		}
 		for _, v := range s.Res {
-			if w.u[v] {
+			if w.at[v] == rowU {
 				w.f.Types[v] = "u64"
 			}
 		}
@@ -585,7 +609,7 @@ func (w *words) elemU(s *Stmt) bool {
 func (w *words) recvOf(res []V) []bool {
 	out := make([]bool, len(res))
 	for j, v := range res {
-		out[j] = w.u[v]
+		out[j] = (w.at[v] == rowU)
 	}
 	return out
 }

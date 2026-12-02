@@ -409,5 +409,17 @@ func Canonicalize(f *Func) {
 			ms[t] = out
 		}
 	}
+	if f.origin != nil {
+		origin := make([]V, pr.n)
+		for v, n := range pr.num {
+			if n >= 0 {
+				origin[n] = -1
+				if v < len(f.origin) {
+					origin[n] = f.origin[v]
+				}
+			}
+		}
+		f.origin = origin
+	}
 	f.Types = types
 }

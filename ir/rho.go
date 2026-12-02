@@ -5,6 +5,51 @@ package ir
 // rule monotone in B and D, so it ends at the least B closing them. The rung (big.go) is its first user, its five kinds of rule
 // those of §8 for the rows {S, ℤ}; the double word and the unsigned word are to state theirs the same way.
 
+// RhoTrace, when a test sets it, is called at each integer representation pass's input ("rung", "double", "words", "pairs")
+// and after them ("end"), the function as decided there: rho-research §8's measurement of whether one ρ can be taken at one
+// point. Each value's number at the rung's input is f.Origin's.
+var RhoTrace func(stage string, f *Func)
+
+func rhoTrace(stage string, f *Func) {
+	if RhoTrace == nil {
+		return
+	}
+	if stage == "rung" || f.origin == nil {
+		f.origin = make([]V, f.NV())
+		for v := range f.origin {
+			f.origin[v] = V(v)
+		}
+	}
+	RhoTrace(stage, f)
+}
+
+// Origin is v's number at the rung's input, or −1 (RhoTrace).
+func (f *Func) Origin(v V) V {
+	if v < 0 || int(v) >= len(f.origin) {
+		return -1
+	}
+	return f.origin[v]
+}
+
+// Fact is v's interval as last decided, as text ("" where none is kept).
+func (f *Func) Fact(v V) string {
+	if int(v) >= len(f.facts) || v < 0 || len(f.facts) != f.NV() {
+		return ""
+	}
+	x := f.facts[v].v
+	if x.bot {
+		return "⊥"
+	}
+	lo, hi := "-inf", "+inf"
+	if !x.nlo {
+		lo = x.lo.String()
+	}
+	if !x.phi {
+		hi = x.hi.String()
+	}
+	return lo + ".." + hi
+}
+
 // rhoRule is one rule, applied in the order the pass states them.
 type rhoRule struct {
 	kind rhoKind

@@ -119,7 +119,7 @@
    note: gen-run: 2 of 2 integer operations bounded; 2 of 7 loop(s) proven terminating
 == examples/big/stein.oro browser emitted c0913f94c0b83f630d520ec7ceae3ba971b06f7727e00d4638e2931626b11a70
    note: gen-main: 30 operation(s) in arbitrary precision
-   note: gen-main: 6 of 6 integer operations bounded; 11 of 21 loop(s) proven terminating
+   note: gen-main: 6 of 6 integer operations bounded; 6 of 21 loop(s) proven terminating
    note: gen-run: 10 operation(s) in arbitrary precision
    note: gen-run: 2 of 2 integer operations bounded; 2 of 7 loop(s) proven terminating
 == examples/big/stein.oro java emitted 2a278815123047a6863cd2409cb41dab6e6a813f7d74f1ed7f3a207b036adf5e

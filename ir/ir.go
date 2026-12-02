@@ -347,6 +347,9 @@ type Func struct {
 	final bool
 	// same says a parameter is another renamed at every call (Outline), as a π is its source: the verifier reads them as one. In memory only.
 	same map[V]V
+	// origin is, while RhoTrace is set, each value's number at the rung's input (−1 for one made since), carried through every
+	// renumbering (Canonicalize). In memory only.
+	origin []V
 	// ResultTok is a token variant's two last parameters, (tok, k_tok): a dead
 	// region its caller hands it and that region's element count, which its
 	// result's storage takes by fit (ADR 0125). Empty for every other function.

@@ -334,6 +334,7 @@ func entry(tg *emit.Target, name, irName string, sig *core.Sig, nf *core.Term, a
 	// decided function's facts; decided again after, where no operation held
 	// exactly is counted.
 	if plan.Holds() {
+		rhoTrace("rung", f)
 		n, err := SelectRung(tg, f, sig, plan)
 		f.exactDemand = nil
 		if err != nil {
@@ -378,9 +379,11 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 	// where the decision proves it in one of i128's readings; decided again.
 	// The unsigned word then holds what lies in U, the double word's naturals
 	// among them, and leaves the double word's operations alone.
+	rhoTrace("double", f)
 	if SelectDouble(tg, f) > 0 {
 		leg = Decide(tg, f, checked)
 	}
+	rhoTrace("words", f)
 	// THE UNSIGNED WORD: each integer value's realization is ρ of its fact;
 	// the decision is taken again on the selected function.
 	if changed, err := SelectWords(tg, f); err != nil {
@@ -392,11 +395,13 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 	// THE UNSIGNED WORD AS A PAIR (ADR 0083, ir/pairs.go), on a target whose word
 	// is narrower: every value held there, and every operation on one, expanded
 	// into the halves' operations, which the decision then proves.
+	rhoTrace("pairs", f)
 	if changed, err := SelectPairs(tg, f, sig); err != nil {
 		return nil, fmt.Errorf("%s: %v", name, err)
 	} else if changed {
 		leg = Decide(tg, f, checked)
 	}
+	rhoTrace("end", f)
 	// THE MAP, REALIZED AFTER THE DECISION (ADR 0120): on a target with no host
 	// map, each map operation becomes its term over the table of its cells, the
 	// decision having seen the map; before storage, so a build-map's table is

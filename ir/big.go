@@ -138,7 +138,14 @@ func selectBig(tg *emit.Target, f *Func, sig *core.Sig, bits int, signed, closed
 	if PlantClaimAtRunTime {
 		g.fitClaims()
 	}
-	eraseTheKeeping(f)
+	// THE FACTS ARE THE RUNG'S INPUT'S, in its numbering: the ascriptions are written before anything renumbers (eraseTheKeeping
+	// would), or a loop's counter is ascribed another value's fact, `popcount`'s 0..1000 the constant 1000's, and the decision
+	// after makes the loop ⊥ (rhotrace, 2026-12-02)
+	if PlantAscribeRenumbered {
+		eraseTheKeeping(f)
+	} else {
+		eraseTheIf(f, keeping, false)
+	}
 	if len(f.exactDemand) > 0 && tg.BigRepr == "host" && !PlantRungFactsForgotten {
 		g.ascribe()
 	}
@@ -200,6 +207,10 @@ type bigs struct {
 // there the ascriptions are not placed: stein's gcd over Nat on windows, its
 // D_A non-empty, compiled in 40 s without them and did not end in an hour with
 // them (pairsel-2026-11-21). Everywhere else the rung runs, they are owed.
+// PlantAscribeRenumbered renumbers the function before the rung's ascriptions read their facts, as before 2026-12-02:
+// TestTheRungAscribesItsInputsFacts must see a loop made ⊥.
+var PlantAscribeRenumbered bool
+
 func (g *bigs) ascribe() {
 	the := func(v V) (Stmt, bool) {
 		x := g.fs[v].v

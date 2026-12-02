@@ -777,17 +777,20 @@ func declaresTable(tg *emit.Target, ty string) bool {
 }
 
 // eraseThe removes every `the`, renaming its result to its operand.
-func eraseThe(f *Func) { eraseTheIf(f, func(*Stmt) bool { return true }) }
+func eraseThe(f *Func) { eraseTheIf(f, func(*Stmt) bool { return true }, true) }
 
 // eraseTheKeeping is the rung's erasure: every `the` but a realized one in the
 // word (a proven power's, pow.go), which the decisions after it count where
 // the program's operation stood, and a word read back from the rung with its
 // proven fact (back); the final one (eraseThe) removes it.
-func eraseTheKeeping(f *Func) {
-	eraseTheIf(f, func(s *Stmt) bool { return !s.Realized && s.Name != backName })
-}
+func eraseTheKeeping(f *Func) { eraseTheIf(f, keeping, true) }
 
-func eraseTheIf(f *Func, drop func(*Stmt) bool) {
+// keeping is an ascription that only kept a fact: neither a realization's nor the rung's `back`.
+func keeping(s *Stmt) bool { return !s.Realized && s.Name != backName }
+
+// eraseTheIf erases the ascriptions drop says, renaming each to its operand, and renumbers the function when renumber says
+// (a caller holding facts in its numbering renumbers later).
+func eraseTheIf(f *Func, drop func(*Stmt) bool, renumber bool) {
 	ren := map[V]V{}
 	f.Walk(func(r *Region) {
 		out := r.Stmts[:0]
@@ -831,7 +834,9 @@ func eraseTheIf(f *Func, drop func(*Stmt) bool) {
 			r.Cond = m(r.Cond)
 		}
 	})
-	Canonicalize(f)
+	if renumber {
+		Canonicalize(f)
+	}
 }
 
 // selectRealizations chooses, for each Boolean operation the target realizes

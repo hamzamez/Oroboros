@@ -6547,3 +6547,13 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/table/magic.oro windows`
 - emitted text changed — `examples/table/shoelace.oro windows`
 - emitted text changed — `lib/win/print.oro windows`
+
+## 2026-12-02 — on c4e28dbc, with uncommitted changes
+
+**Reason:** stein on browser: 5 loops no longer counted proven; their facts were ⊥ by an ascription read in the wrong numbering (rhotrace-2026-12-02, finding 240); emitted text unchanged
+
+1083 runs: 724 emitted, 359 refused; 14482 of 14534 integer operations bounded, 2139 of 2457 loops proven. compiler pass, differential pass, tooling pass.
+
+1 change(s):
+
+- compiler output changed — `examples/big/stein.oro browser`

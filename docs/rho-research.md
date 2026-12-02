@@ -148,6 +148,9 @@ the double word's selection, which saw an ascription the pipeline's own selectio
 measurement: the rung's ascriptions read in the wrong numbering (finding 240), and a statement's value given a row apart from its
 argument's (finding 241).
 
+The double word's selection predicted at the rung's input (`doublesAfterTheRung`) is the selection made after the rung, on every
+function of the sweep that goes through it (3 of 3 values).
+
 **What remains is ι.** Each target already states each row's operations as host terms (`targets/go/u64.oro`'s `u64+` is
 `(a + b)` on `uint64`, `bigint.oro`'s `big+`), so ι is data per target; what is code is each row's signature, the map
 (operation, row) ↦ name (`wordOp`, `bigArith`, `bigCmp`, `bigBit`) with its conversions, and the rewrite that applies it, written

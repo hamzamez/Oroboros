@@ -335,6 +335,9 @@ func entry(tg *emit.Target, name, irName string, sig *core.Sig, nf *core.Term, a
 	// exactly is counted.
 	if plan.Holds() {
 		rhoTrace("rung", f)
+		if RhoTrace != nil && RhoPredictedE != nil {
+			RhoPredictedE[f] = doublesAfterTheRung(tg, f)
+		}
 		n, err := SelectRung(tg, f, sig, plan)
 		f.exactDemand = nil
 		if err != nil {

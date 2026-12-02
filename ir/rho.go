@@ -10,6 +10,10 @@ package ir
 // point. Each value's number at the rung's input is f.Origin's.
 var RhoTrace func(stage string, f *Func)
 
+// RhoPredictedE, when a test sets it with RhoTrace, receives at the rung's input the double word's selection predicted there
+// (doublesAfterTheRung), keyed by the function, its values their own origins.
+var RhoPredictedE map[*Func]map[V]bool
+
 func rhoTrace(stage string, f *Func) {
 	if RhoTrace == nil {
 		return

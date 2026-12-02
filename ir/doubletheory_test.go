@@ -168,6 +168,22 @@ func TestTheDoubleWordsTheoryIsTheIntegers(t *testing.T) {
 				}
 			}
 		}
+		// a digit read signed
+		if f, err := doubleCallee(tg, "sread"); err != nil {
+			t.Errorf("%s: sread: %v", target, err)
+		} else if target != "windows" {
+			for _, x := range vals {
+				_, xl := digits(x)
+				want := new(big.Int).Set(xl)
+				if xl.Cmp(new(big.Int).Lsh(big.NewInt(1), 63)) >= 0 {
+					want.Sub(want, B)
+				}
+				out, err := runResults(f, []cval{{i: xl}})
+				if err != nil || len(out) != 1 || out[0].i == nil || out[0].i.Cmp(want) != 0 {
+					t.Fatalf("%s: sread(%v) is %v (%v), want %v", target, xl, out, err, want)
+				}
+			}
+		}
 		if f, err := doubleCallee(tg, "sgn"); err != nil {
 			t.Errorf("%s: sgn: %v", target, err)
 		} else if target != "windows" {

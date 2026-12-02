@@ -245,6 +245,11 @@ func (p *printer) into(tab, v ir.V, x string) string {
 
 func (p *printer) outOf(tab, res ir.V, read string) string {
 	h, narrow := p.storage(tab)
+	// into the value's own carrier: a digit of E read from a table of U is U's (the double word's stride), any other value
+	// the word's
+	if h == p.tg.HostType("u64") && p.isU(res) {
+		return read
+	}
 	if narrow || h == p.tg.HostType("u64") && !p.isU(res) && !PlantUElemUnconverted {
 		return p.tg.HostType("int") + "(" + read + ")"
 	}

@@ -19,6 +19,21 @@ fn m7(x ∈ -2^63..2^63-1, y ∈ -2^63..2^63-1) (0..6) { x * y mod 7 }
 
 fn r7(y ∈ -2^63..2^63-1) (-6..6) { y * 3 % 7 }
 
+// a table of E, its stride of U: products of two words stored by one loop and read by another, each element's remainder by a
+// constant no power of two and its shift by 70 read back, and two elements compared (the differential's table-double)
+fn tab(k ∈ 0..9) (Int) {
+    n = k + 40
+    var p := array { 0 : _ ∈ 0..n-1 }
+    loop i = 0 {
+        i >= n -> ()
+        else -> { p[i] := (i * 2^55 + k) * (2^61 - i * 3^37); again(i + 1) }
+    }
+    loop i = 0, acc = 0 {
+        i >= len(p) -> acc
+        else -> again(i + 1, (acc + (p[i] mod 1000003) + (p[i] >> 70)) mod 1000003)
+    } + (if p[1] < p[0] { 1000000007 } else { 0 })
+}
+
 export fn main() {
     loop i = 0 {
         i < 3 -> {
@@ -36,4 +51,6 @@ export fn main() {
         }
         else -> ()
     }
+    ignore(io.print_int(tab(0)))
+    ignore(io.print_int(tab(9)))
 }

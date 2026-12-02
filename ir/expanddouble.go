@@ -23,6 +23,9 @@ import (
 // PlantDoubleDigitsSwapped enters a word into E with its digits swapped: TestTheDoubleWordIsItsTheoryOnGo must see a wrong answer.
 var PlantDoubleDigitsSwapped bool
 
+// digitType is a digit's type, the unsigned word's range.
+const digitType = "int 0 18446744073709551615"
+
 // DoubleExpansionOff leaves E to the Go printer whole, for a test of the printer's own code for it, which the expansion
 // otherwise bypasses where it takes a function (TestTheDoubleWordOnEveryHost's planted printer faults). Not a fault.
 var DoubleExpansionOff bool
@@ -59,10 +62,23 @@ func ExpandDouble(tg *emit.Target, f *Func, leg *Legality) (bool, error) {
 		}
 	})
 	if !x.expandable(f.Body) {
+		// a measurement (which functions the printer keeps, and at what): ORO_EXPANDWHY=1
+		if os.Getenv("ORO_EXPANDWHY") != "" {
+			fmt.Fprintln(os.Stderr, "expanddouble:", f.Name, "left to the printer at", x.why)
+		}
 		return false, nil
 	}
 	if err := x.region(f.Body); err != nil {
 		return false, err
+	}
+	// A TABLE OF E IS ITS STRIDE OF U, retyped once every statement reading it is rewritten
+	for v, ty := range f.Types {
+		if DoubleTable(ty) {
+			f.Types[v] = "array " + digitType
+			if strings.HasPrefix(ty, "buffer ") {
+				f.Types[v] = "buffer " + digitType
+			}
+		}
 	}
 	// what the expansion wrote is the theory's term; everything else is the program's, as the decision proved it
 	f.Walk(func(r *Region) {
@@ -75,9 +91,6 @@ func ExpandDouble(tg *emit.Target, f *Func, leg *Legality) (bool, error) {
 	renameAway(f, x.ren)
 	Canonicalize(f)
 	f.facts = nil
-	if os.Getenv("ORO_DBGX") != "" {
-		fmt.Fprintln(os.Stderr, Print(&Program{Funcs: []*Func{f}}))
-	}
 	return true, nil
 }
 
@@ -92,6 +105,7 @@ type dexp struct {
 	loops [][]V      // the loops' variables, innermost last
 	def   map[V]*Stmt
 	err   error
+	why   string // the statement expandable stopped at, for ORO_EXPANDWHY
 }
 
 // natural is a value's fact's upper end where the fact is a finite natural one, the digits' facts following from it.
@@ -277,6 +291,36 @@ func (x *dexp) byDivisor(out []Stmt, s *Stmt, d int64) []Stmt {
 	return out
 }
 
+// etab says v is a table of E (a buffer or a frozen table), whose stride the expansion makes it.
+func (x *dexp) etab(v V) bool { return v >= 0 && int(v) < len(x.f.Types) && DoubleTable(x.f.Types[v]) }
+
+// constInt is v's integer where v is a constant.
+func (x *dexp) constInt(v V) (int64, bool) {
+	d := x.def[v]
+	if d == nil || d.Op != OConst || d.Lit == nil || d.Lit.Kind != core.KInt {
+		return 0, false
+	}
+	return d.Lit.Int, true
+}
+
+// twice is 2n, a table of E's length in digits.
+func (x *dexp) twice(out []Stmt, n V) ([]Stmt, V) {
+	return x.emit(out, Stmt{Op: OAdd, Mode: MExact, Args: []V{n, n}, Res: []V{x.fresh("int")}})
+}
+
+// stride is position i's two places, 2i and 2i + 1.
+func (x *dexp) stride(out []Stmt, i V) ([]Stmt, V, V) {
+	var i0, one, i1 V
+	out, i0 = x.twice(out, i)
+	out, one = x.emit(out, Stmt{Op: OConst, Lit: core.Int(1), Res: []V{x.fresh("int")}})
+	out, i1 = x.emit(out, Stmt{Op: OAdd, Mode: MExact, Args: []V{i0, one}, Res: []V{x.fresh("int")}})
+	return out, i0, i1
+}
+
+// PlantStrideSwapped stores a position's digits the other way round from how they are read, the high one at 2i: the table in
+// TestTheDoubleWordIsItsTheoryOnGo then answers wrong.
+var PlantStrideSwapped bool
+
 // split gives a value of E its digits. (Its fact carried to the high digit, ⌊hi / 2⁶⁴⌋, waits for the quotient by a general
 // divisor, whose precondition h < d needs it; a quotient by 2^k is total and needs none.)
 func (x *dexp) split(out []Stmt, v V, h, l V) []Stmt {
@@ -314,7 +358,25 @@ func (x *dexp) expandable(r *Region) bool {
 		for _, a := range s.Args {
 			readsE = readsE || x.isE(a)
 		}
+		x.why = fmt.Sprintf("(%s %s %s)", s.Op, s.Mode, s.Name)
+		touchesTable := false
+		for _, v := range append(append([]V(nil), s.Args...), s.Res...) {
+			touchesTable = touchesTable || x.etab(v)
+		}
+		for _, sub := range s.Sub {
+			for _, v := range sub.Params {
+				touchesTable = touchesTable || x.etab(v)
+			}
+		}
 		switch {
+		case touchesTable:
+			// A TABLE OF E is its stride (stride): its stores, reads, length, storage and restriction, and its versions
+			// through loops, joins and πs; a call given one, or anything else, is the printer's
+			switch s.Op {
+			case OSet, OIndex, OLen, OBuild, ONew, OArray, ORestrict, OFreeze, OLoop, OIf:
+			default:
+				return false
+			}
 		case s.Mode == MDouble:
 			if _, ok := dexpOps[s.Op]; !ok || s.Name != "" || len(s.Res) != 1 {
 				return false
@@ -330,6 +392,20 @@ func (x *dexp) expandable(r *Region) bool {
 		case readsE && s.Name == "" && len(s.Res) == 1 && (s.Op == OAdd || s.Op == OSub || s.Op == OMul) && !x.dbl[s.Res[0]]:
 			// read back into a word by the low digits
 		case readsE && s.Name == "" && len(s.Res) == 1 && s.Op.IsCmp():
+		case readsE && s.Name == "" && len(s.Res) == 1 && s.Op == OShr && x.isE(s.Args[0]) && !x.dbl[s.Res[0]]:
+			// read back into a word by a constant count
+			if k, ok := x.constInt(s.Args[1]); !ok || k < 1 || k > 127 {
+				return false
+			}
+		case readsE && s.Name == "" && len(s.Res) == 1 && s.Op == OAnd && !x.dbl[s.Res[0]]:
+			// by a natural mask, a word: the low digit's
+			m := s.Args[1]
+			if x.isE(m) {
+				m = s.Args[0]
+			}
+			if x.isE(m) || int(m) >= len(x.fs) || x.fs[m].v.nlo || x.fs[m].v.lo.lt(ei(0)) {
+				return false
+			}
 		case readsE && s.Name == "" && len(s.Res) == 1 && (s.Op == ODiv || s.Op == ORem || s.Op == OMod) && x.isE(s.Args[0]) &&
 			!x.isE(s.Args[1]) && !x.dbl[s.Res[0]]:
 			if k, ok := x.pow2(s.Args[1]); ok {
@@ -341,13 +417,6 @@ func (x *dexp) expandable(r *Region) bool {
 			}
 		case readsE:
 			return false
-		}
-		if s.Op == OIndex || s.Op == OSet || s.Op == OArray {
-			for _, v := range append(append([]V(nil), s.Args...), s.Res...) {
-				if DoubleTable(x.f.Types[v]) {
-					return false
-				}
-			}
 		}
 		for _, sub := range s.Sub {
 			if !x.expandable(sub) {
@@ -438,6 +507,12 @@ func (x *dexp) region(r *Region) error {
 		if x.isE(pi.V) || x.isE(pi.Of) || x.isE(pi.Other) {
 			continue // a π of E is its source, and a guard against E's value is the theory's order now
 		}
+		if pi.Len && x.etab(pi.Of) {
+			// a table of E's length against a guard: its stride's length is twice the guard's, so the π states what the
+			// guard no longer implies (W6); the table is its source, its reads' domain decided before the IR
+			x.ren[pi.V] = pi.Of
+			continue
+		}
 		pis = append(pis, pi)
 	}
 	r.Pis = pis
@@ -506,7 +581,94 @@ func (x *dexp) breakArgs(r *Region, res []V) {
 }
 
 func (x *dexp) stmt(out []Stmt, s Stmt) []Stmt {
+	// a table of E's storage and restriction are twice its length (stride)
+	if (s.Op == OBuild && len(s.Sub) == 1 && len(s.Sub[0].Params) > 0 && x.etab(s.Sub[0].Params[0]) ||
+		s.Op == ONew && len(s.Res) == 1 && x.etab(s.Res[0])) && len(s.Args) > 0 {
+		out, s.Args[0] = x.twice(out, s.Args[0])
+	}
+	if s.Op == ORestrict && len(s.Args) == 2 && x.etab(s.Args[0]) {
+		out, s.Args[1] = x.twice(out, s.Args[1])
+	}
 	switch {
+	case s.Op == OSet && len(s.Args) == 3 && x.etab(s.Args[0]):
+		// A TABLE OF E IS ITS STRIDE (products.md §4, ADR 0189): [0, n) → U × U ≅ [0, 2n) → U, position i's digits at 2i and
+		// 2i + 1, the low one first, as every target has held it
+		var i0, i1, h, l V
+		out, i0, i1 = x.stride(out, s.Args[1])
+		out, h, l = x.digits(out, s.Args[2])
+		if PlantStrideSwapped {
+			h, l = l, h
+		}
+		t := x.fresh(x.f.Types[s.Args[0]])
+		out = append(out, Stmt{Op: OSet, Args: []V{s.Args[0], i0, l}, Res: []V{t}, Src: s.Src, FromTerm: true})
+		return append(out, Stmt{Op: OSet, Args: []V{t, i1, h}, Res: s.Res, Src: s.Src, FromTerm: true})
+	case s.Op == OIndex && len(s.Args) == 2 && x.etab(s.Args[0]):
+		var i0, i1 V
+		out, i0, i1 = x.stride(out, s.Args[1])
+		l, h := x.fresh(core.U64Type), x.fresh(core.U64Type)
+		out = append(out, Stmt{Op: OIndex, Args: []V{s.Args[0], i0}, Res: []V{l}, Src: s.Src, FromTerm: true},
+			Stmt{Op: OIndex, Args: []V{s.Args[0], i1}, Res: []V{h}, Src: s.Src, FromTerm: true})
+		return x.split(out, s.Res[0], h, l)
+	case s.Op == OLen && len(s.Args) == 1 && x.etab(s.Args[0]):
+		n2 := x.fresh("int")
+		out = append(out, Stmt{Op: OLen, Args: s.Args, Res: []V{n2}, Src: s.Src, FromTerm: true})
+		var two V
+		out, two = x.emit(out, Stmt{Op: OConst, Lit: core.Int(2), Res: []V{x.fresh("int")}})
+		return append(out, Stmt{Op: ODiv, Mode: MExact, Args: []V{n2, two}, Res: s.Res, Src: s.Src, FromTerm: true})
+	case s.Op == OArray && len(s.Res) == 1 && x.etab(s.Res[0]):
+		var ds []V
+		for _, a := range s.Args {
+			var h, l V
+			out, h, l = x.digits(out, a)
+			ds = append(ds, l, h)
+		}
+		s.Args, s.FromTerm = ds, true
+		return append(out, s)
+	case s.Name == "" && len(s.Res) == 1 && s.Op == OShr && x.isE(s.Args[0]) && !x.dbl[s.Res[0]]:
+		// x >> k READ BACK INTO A WORD, ⌊x / 2^k⌋: below 64 the 128-bit shift's low digit (shrq, the same bits for either
+		// reading), from 64 on the high digit's own shift; a signed result its digit read signed (sread), then shifted by S's >>
+		k, _ := x.constInt(s.Args[1])
+		var h, l V
+		out, h, l = x.digits(out, s.Args[0])
+		_, nat := x.natural(s.Args[0])
+		res := x.uRow(x.f.Types[s.Res[0]])
+		var u []V
+		switch {
+		case k <= 63:
+			out, u = x.callTo(out, fmt.Sprintf("shrq~%d", k), []V{h, l}, []V{-1})
+			if nat {
+				out, _ = x.toRow(out, u[0], res, s.Res[0])
+				return out
+			}
+			out, _ = x.callTo(out, "sread", u, s.Res)
+			return out
+		case nat:
+			var j, q V
+			out, j = x.emit(out, Stmt{Op: OConst, Lit: core.Int(k - 64), Res: []V{x.fresh("int")}})
+			out, q = x.emit(out, Stmt{Op: OCall, Name: "u64>>", Args: []V{h, j}, Res: []V{x.fresh(core.U64Type)}})
+			out, _ = x.toRow(out, q, res, s.Res[0])
+			return out
+		case k == 64:
+			out, _ = x.callTo(out, "sread", []V{h}, s.Res)
+			return out
+		default:
+			out, u = x.callTo(out, "sread", []V{h}, []V{-1})
+			var j V
+			out, j = x.emit(out, Stmt{Op: OConst, Lit: core.Int(k - 64), Res: []V{x.fresh("int")}})
+			return append(out, Stmt{Op: OShr, Mode: MExact, Args: []V{u[0], j}, Res: s.Res, Src: s.Src, FromTerm: true})
+		}
+	case s.Name == "" && len(s.Res) == 1 && s.Op == OAnd && (x.isE(s.Args[0]) || x.isE(s.Args[1])) && !x.dbl[s.Res[0]]:
+		// x & m FOR A NATURAL MASK m, a word: the low digit's, ℤ's & being 2-adic and m's high digit 0
+		e, m := s.Args[0], s.Args[1]
+		if x.isE(m) {
+			e, m = m, e
+		}
+		var l, q V
+		out, _, l = x.digits(out, e)
+		out, m = x.toRow(out, m, true, -1)
+		out, q = x.emit(out, Stmt{Op: OCall, Name: "u64&", Args: []V{l, m}, Res: []V{x.fresh(core.U64Type)}})
+		out, _ = x.toRow(out, q, x.uRow(x.f.Types[s.Res[0]]), s.Res[0])
+		return out
 	case s.Mode == MDouble:
 		var args []V
 		for _, a := range s.Args {

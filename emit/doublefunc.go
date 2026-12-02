@@ -36,10 +36,11 @@ var doubleSigs = map[string]struct{ params, results []string }{
 	"rems": {[]string{digitSet, digitSet}, []string{"int -9223372036854775808 9223372036854775807"}},
 	"abs":  {[]string{digitSet, digitSet}, []string{digitSet, digitSet}},
 	// divq~d, remq~d and mods~d: the high digit, and mods' remainder, in [0, d − 1] (bySpecial)
-	"divq": {[]string{"", digitSet}, []string{digitSet}},
-	"remq": {[]string{"", digitSet}, []string{""}},
-	"sgn":  {[]string{digitSet, "int 0 9223372036854775807"}, []string{"int -9223372036854775807 9223372036854775807"}},
-	"mods": {[]string{digitSet, ""}, []string{""}},
+	"divq":  {[]string{"", digitSet}, []string{digitSet}},
+	"remq":  {[]string{"", digitSet}, []string{""}},
+	"sgn":   {[]string{digitSet, "int 0 9223372036854775807"}, []string{"int -9223372036854775807 9223372036854775807"}},
+	"mods":  {[]string{digitSet, ""}, []string{""}},
+	"sread": {[]string{digitSet}, []string{"int -9223372036854775808 9223372036854775807"}},
 }
 
 // bySpecial fills a signature's sets that depend on the instance's constant d: the high digit below d, a remainder in [0, d − 1].

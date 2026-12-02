@@ -19,7 +19,7 @@ func TestTheDoubleWordIsItsTheoryOnGo(t *testing.T) {
 	}
 	const want = "-1 1 0 1099511627776 -6588122883467697005 6588122883467697005 0 0 " +
 		"-1 1 0 1099511627774 -6588122883467697004 6588122883467697004 6 -4 " +
-		"-1 1 0 1099511627772 -6588122883467697003 6588122883467697003 3 -1"
+		"-1 1 0 1099511627772 -6588122883467697003 6588122883467697003 3 -1 620399 368015"
 	if out, err := runOn(t, string(src), "go"); err != nil || out != want {
 		t.Errorf("%q, %v; want %q", out, err, want)
 	}
@@ -30,7 +30,9 @@ func TestTheDoubleWordIsItsTheoryOnGo(t *testing.T) {
 		"PlantDoubleDigitsSwapped": &ir.PlantDoubleDigitsSwapped,
 		// the 2-by-1 division's precondition h < d undecided where it is inlined: the program refused
 		"PlantDigitFactsDropped": &ir.PlantDigitFactsDropped,
-		"PlantDoubleNoCompose": &ir.PlantDoubleNoCompose,
+		"PlantDoubleNoCompose":   &ir.PlantDoubleNoCompose,
+		// a table of E's digits stored the other way round from how they are read
+		"PlantStrideSwapped": &ir.PlantStrideSwapped,
 	} {
 		*plant = true
 		out, err := runOn(t, string(src), "go")

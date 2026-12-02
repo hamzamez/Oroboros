@@ -117,3 +117,11 @@ pub fn sgn(h, q) {
 pub fn mods(d, h, r) {
     if h >= t && r != 0 { d - r } else { r }
 }
+
+// a digit read signed, σ(u) = u − B·[u ≥ 2^63] = u − ⌊u / 2^63⌋·B, the residue map's section into the signed word (written by a quotient, which the
+// logic reads exactly, where a shift's box loses the relation): ⌊u / 2^63⌋·B is 0 or B, a
+// value of E, and the difference a value of S read back from E (ℤ → ℤ/2^64 is a ring homomorphism), which a printer of two
+// digits writes as the low digits' own difference, u − 0, read signed
+pub fn sread(u) {
+    u - (u / t) * b
+}

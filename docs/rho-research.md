@@ -89,3 +89,27 @@ ADR 0033's three rules are ρ's demand for any two rows whose domains meet, by w
 The engine is these three rules over a list of rows and their conversions; words.go is it over {S, U}, double.go its E with the
 greatest fixed point of candidates (an E value never reaches a declared position), big.go its ℤ with the least fixed point of
 supply and demand. Step 4.1 is the engine over {S, U}, byte for byte words.go's output; 4.2 adds E; 4.3 ℤ.
+
+## 7. ρ as one least fixed point
+
+Order the integer rows by cost, S < U < E < ℤ (per target: on JavaScript U's carrier is a pair or a BigInt, ADR 0151, a cost of
+ι), and give each value v its supply sup(v) = {r : φ(v) ⊆ D(r)}, a declared position its one row. Each use u of v admits a set
+A(u) of rows for v, given the rows of what u is in: a ring operation any row whose residue map reaches its result's; an order
+operation a row holding both operands; a join the row of the join; a declared position its row; and E only where its
+realizations exist (double.go's `allowed`: a ring operation, a quotient or remainder by a positive constant or by a word through
+the 2-by-1 division, a right shift by a constant, a comparison, a join in E).
+
+**ρ is the least fixed point of raising**: start each value at the cheapest row of its supply; while some use does not admit its
+value's row, raise the value to the cheapest row its supply and every one of its uses admit. Raising is monotone (a value's row
+only rises, and a use's admitted set depends monotonically on the rows of the values it is with), and the rows are finite, so by
+Kleene's theorem the iteration ends at the least admissible assignment.
+
+The three passes are this iteration read on three sublattices: SelectWords stops at its first step (S or U by supply, conversions
+for the rest); SelectDouble is it on {E, ℤ} read from E's end, the greatest set of E-candidates being the complement of the least
+set raised to ℤ; SelectRung is it on {word, ℤ}, the least fixed point of supply and demand (ADR 0034). pairs.go says the same of
+its two carriers: "the greatest fixed point of every use covered on the pair and the least on ℤ, the same lattice read from both
+ends". One iteration over {S, U, E, ℤ} is all three.
+
+The engine (ir/words.go, its rows {S, U} since 4.1) grows to it in two moves: E's admitted uses as data of row E, the iteration
+raising a value to E or ℤ; then the rung's demand (a declared position past the word, a claim above it) as the same raising on ℤ,
+SelectRung's lowering into limbs, numerals or the host's integer kept as ι of ℤ. The oracle stays the old compiler's emission.

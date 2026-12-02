@@ -416,15 +416,23 @@ func (p *printer) region(r *ir.Region, lp *loopCtx, top bool) {
 // move is the parallel move dst ← vs, each value coerced to its destination's
 // type, sequentialised by ir/plan.
 func (p *printer) move(dst, tys []string, vs []ir.V) {
-	d := make([]string, len(dst))
-	src := make([]string, len(dst))
+	var d, src, ts []string
 	for j := range dst {
-		if j < len(vs) && dst[j] != "" {
-			d[j], src[j] = dst[j], p.refAs(vs[j], tys[j])
+		if j >= len(vs) || dst[j] == "" {
+			continue
 		}
+		if tys[j] == dblJoin {
+			h, l := p.halves(vs[j])
+			d, src, ts = append(d, dst[j]+"h", dst[j]+"l"), append(src, h, l), append(ts, "long", "long")
+			continue
+		}
+		d, src, ts = append(d, dst[j]), append(src, p.refAs(vs[j], tys[j])), append(ts, tys[j])
 	}
-	p.moves(d, src, tys)
+	p.moves(d, src, ts)
 }
+
+// dblJoin marks a destination holding a value of the double word, its two digits.
+const dblJoin = "<double word>"
 
 func (p *printer) moves(dst, src, tys []string) {
 	tyOf := map[string]string{}
@@ -885,6 +893,14 @@ func (p *printer) declare(res []ir.V) ([]string, []string) {
 	dst := make([]string, len(res))
 	tys := make([]string, len(res))
 	for j, v := range res {
+		// AN `if`'S RESULT OF THE DOUBLE WORD (eshapes-research §1) is its two digits, as a loop's is
+		if p.isDbl(v) {
+			if p.pl.Read(v) {
+				dst[j], tys[j] = p.name(v), dblJoin
+				p.line("long %sh = 0L, %sl = 0L;", dst[j], dst[j])
+			}
+			continue
+		}
 		tys[j] = p.tyOf(v)
 		if p.pl.Read(v) {
 			dst[j] = p.name(v)

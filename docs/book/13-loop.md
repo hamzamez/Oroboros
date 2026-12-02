@@ -721,14 +721,13 @@ export fn sum_to(n ∈ 0..2^40) (Int) {
 <!-- gen go docs/book/code/loop/wide-sum.oro -->
 ```go
 …
-    var v13h, v13l uint64 = uint64(0), uint64(0)
+            v27l, v27c := bits.Add64(v18, v24, 0)
+            v27h := uint64(0) + v27c
 …
-            v19l, v19c := bits.Add64(v13l, uint64(v12), 0)
-            v19h := v13h + v19c
-            v13h, v13l = v19h, v19l
+            v17, v18 = v34, v43
 …
-    v36 := (new(big.Int).Add(v35, v30))
-    return v36
+    v77 := (new(big.Int).Add(v76, v71))
+    return v77
 }
 ```
 

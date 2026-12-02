@@ -77,6 +77,42 @@ func (p *Plan) joinDigits(dbl map[ir.V]bool) map[ir.V]bool {
 	return need
 }
 
+// ifJoins are each `if`'s results of the double word with the values its arms yield into them (eshapes-research §1): a
+// digit of the result read is that digit of each input read.
+func (p *Plan) ifJoins(dbl map[ir.V]bool) [][2]ir.V {
+	var out [][2]ir.V
+	p.F.Walk(func(r *ir.Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if s.Op != ir.OIf || len(s.Sub) != 2 {
+				continue
+			}
+			for _, sub := range s.Sub {
+				for _, args := range ir.OwnExits(sub, ir.TYield) {
+					for j, a := range args {
+						if j < len(s.Res) && (dbl[s.Res[j]] || dbl[p.Res(s.Res[j])]) {
+							out = append(out, [2]ir.V{s.Res[j], a})
+						}
+					}
+				}
+			}
+		}
+	})
+	return out
+}
+
+// joinNeed carries a need from each `if`'s result to its inputs: whether it grew.
+func (p *Plan) joinNeed(joins [][2]ir.V, dbl, need map[ir.V]bool) bool {
+	grew := false
+	for _, j := range joins {
+		if k := p.Res(j[1]); need[p.Res(j[0])] && (dbl[j[1]] || dbl[k]) && !need[k] {
+			need[k] = true
+			grew = true
+		}
+	}
+	return grew
+}
+
 // DoubleHighs is the set of double-word values, by Res, whose high digit a use
 // reads.
 func (p *Plan) DoubleHighs(dbl map[ir.V]bool) map[ir.V]bool {
@@ -90,8 +126,9 @@ func (p *Plan) DoubleHighs(dbl map[ir.V]bool) map[ir.V]bool {
 		}
 	})
 	ring := func(op ir.Op) bool { return op == ir.OAdd || op == ir.OSub || op == ir.ONeg || op == ir.OMul }
+	joins := p.ifJoins(dbl)
 	for changed := true; changed; {
-		changed = false
+		changed = p.joinNeed(joins, dbl, need)
 		for _, s := range stmts {
 			var reads bool
 			switch {
@@ -153,8 +190,9 @@ func (p *Plan) DoubleLows(dbl, highs map[ir.V]bool) map[ir.V]bool {
 		d := p.Const[p.Res(s.Args[1])]
 		return d != nil && d.Kind == core.KInt && d.Int >= 64
 	}
+	joins := p.ifJoins(dbl)
 	for changed := true; changed; {
-		changed = false
+		changed = p.joinNeed(joins, dbl, need)
 		for _, s := range stmts {
 			res := p.Res(s.Res[0])
 			var reads bool

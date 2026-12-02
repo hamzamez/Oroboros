@@ -346,25 +346,25 @@ export fn total(t ∈ Array(0..1000)) (Int) {
 ```go
 note: tables-total: 2 operation(s) in arbitrary precision
 …
-    var v5h, v5l uint64 = uint64(0), uint64(0)
+        if v12 {
+            v17 := int(v0[v8])
+            v18 := (uint64(v17))
 …
-        if v7 {
-            v12 := int(v0[v4])
-            v13l, v13c := bits.Add64(v5l, uint64(v12), 0)
-            v13h := v5h + v13c
-            v5h, v5l = v13h, v13l
+            v21l, v21c := bits.Add64(v10, v18, 0)
+…
+            v9, v10 = v28, v37
             continue
         }
 …
-    v29 := (new(big.Int).Mul(v27, v28))
-    v30 := (new(big.Int).Add(v29, v24))
-    return v30
+    v70 := (new(big.Int).Mul(v68, v69))
+    v71 := (new(big.Int).Add(v70, v65))
+    return v71
 }
 ```
 
 A table could in principle have 2⁶³ − 1 positions, and that many values of up to 1000 do
 not fit in a word: the sum can reach 1000 · (2⁶³ − 1), about 2⁷³. It does fit in two words, the
-double word of chapter 7, so the loop carries `s` as two of them, `v5h` and `v5l`, and each
+double word of chapter 7, so the loop carries `s` as two of them, `v9` and `v10`, and each
 step is an addition with its carry. The result is claimed `Int`, every integer, so at the end
 the sum becomes Go's `*big.Int` once, from its digits: the *2 operations in arbitrary precision*
 the note counts are that last multiplication and addition. `where len(t) <= 10^6` makes the

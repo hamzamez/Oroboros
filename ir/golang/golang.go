@@ -120,6 +120,7 @@ type printer struct {
 	// dbl are the values held in the double word (ADR 0103, double.go), highs
 	// and lows those whose high and low digits some use reads
 	dbl, highs, lows map[ir.V]bool
+	dblJoin          map[string][2]bool // an `if`'s result of the double word, the digits its uses read (declare)
 }
 
 // variadicWords are the table literals a variadic call's list reads and
@@ -524,6 +525,18 @@ func (p *printer) region(r *ir.Region, lp *loopCtx, top bool) {
 func (p *printer) assign(dst []string, vs []ir.V) {
 	var lhs, rhs []string
 	for j, v := range vs {
+		if j < len(dst) && dst[j] != "" && v >= 0 {
+			if need, ok := p.dblJoin[dst[j]]; ok {
+				h, l := p.halves(v)
+				if need[0] {
+					lhs, rhs = append(lhs, dst[j]+"h"), append(rhs, h)
+				}
+				if need[1] {
+					lhs, rhs = append(lhs, dst[j]+"l"), append(rhs, l)
+				}
+				continue
+			}
+		}
 		if v >= 0 && j < len(dst) && dst[j] != "" && dst[j] != p.ref(v) {
 			lhs, rhs = append(lhs, dst[j]), append(rhs, p.ref(v))
 		}
@@ -937,6 +950,27 @@ func (p *printer) declare(res []ir.V) []string {
 	dst := make([]string, len(res))
 	for j, v := range res {
 		if p.pl.Uses[p.pl.Res(v)] == 0 {
+			continue
+		}
+		// AN `if`'S RESULT OF THE DOUBLE WORD (eshapes-research §1): the digits its uses read, Go refusing a variable unread
+		if p.isDbl(v) {
+			r := p.pl.Res(v)
+			n := p.name(v)
+			need := [2]bool{p.highs[r], p.lows[r]}
+			if !need[0] && !need[1] {
+				continue
+			}
+			if p.dblJoin == nil {
+				p.dblJoin = map[string][2]bool{}
+			}
+			p.dblJoin[n] = need
+			if need[0] {
+				p.line("var %sh uint64", n)
+			}
+			if need[1] {
+				p.line("var %sl uint64", n)
+			}
+			dst[j] = n
 			continue
 		}
 		dst[j] = p.name(v)

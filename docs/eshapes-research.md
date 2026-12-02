@@ -7,6 +7,8 @@ decided.
 
 ## 1. An `if` whose value is in E
 
+**Built** ([ifjoin](../gauntlet/results/ifjoin-2026-12-02.md)), on Go, the JVM and windows.
+
 **What happens.** `x = if k == 0 { a + b } else { a - b }; x / 2` over full words is refused on Go, the JVM and windows: "2 of 3
 integer operation(s) cannot be proven". Each arm's value lies in E, and the quotient is a word. The double word's selection
 (ir/double.go) carries a loop's variable and result as E's residue (ADR 0153). An `if`'s result it reads as a use that leaves E,

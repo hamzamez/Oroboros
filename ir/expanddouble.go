@@ -30,7 +30,6 @@ const digitType = "int 0 18446744073709551615"
 // otherwise bypasses where it takes a function (TestTheDoubleWordOnEveryHost's planted printer faults). Not a fault.
 var DoubleExpansionOff bool
 
-
 // ExpandDouble expands f's double word into its theory, where the target's printer is Go's: whether it did.
 func ExpandDouble(tg *emit.Target, f *Func, leg *Legality) (bool, error) {
 	if b, err := tg.ResolveBackend(); err != nil || b != "go" || tg.DoubleWidth != 128 || DoubleExpansionOff {
@@ -393,9 +392,12 @@ func (x *dexp) expandable(r *Region) bool {
 		case s.Op == OLoop && len(s.Sub) == 1:
 			// a loop's variables in E take words or E's values (ADR 0153)
 		case s.Op == OIf:
-			for _, v := range s.Res {
-				if x.dbl[v] {
-					return false
+			// an `if`'s result of E is a join (eshapes-research §1), two digits, each arm's yield its value's
+			if len(s.Sub) != 2 {
+				for _, v := range s.Res {
+					if x.dbl[v] {
+						return false
+					}
 				}
 			}
 		case readsE && s.Name == "" && len(s.Res) == 1 && (s.Op == OAdd || s.Op == OSub || s.Op == OMul) && !x.dbl[s.Res[0]]:
@@ -589,6 +591,41 @@ func (x *dexp) breakArgs(r *Region, res []V) {
 	}
 }
 
+// anyDbl says some value of vs is E's.
+func (x *dexp) anyDbl(vs []V) bool {
+	for _, v := range vs {
+		if x.dbl[v] {
+			return true
+		}
+	}
+	return false
+}
+
+// yieldArgs gives each of r's own yields into an `if`'s result of E its value's digits, as breakArgs does a loop's breaks.
+func (x *dexp) yieldArgs(r *Region, res []V) {
+	if r == nil {
+		return
+	}
+	switch r.T {
+	case TYield:
+		var args []V
+		out := r.Stmts
+		for j, a := range r.Args {
+			if j < len(res) && x.dbl[res[j]] {
+				var h, l V
+				out, h, l = x.digits(out, a)
+				args = append(args, h, l)
+				continue
+			}
+			args = append(args, a)
+		}
+		r.Stmts, r.Args = out, args
+	case TBranch:
+		x.yieldArgs(r.Then, res)
+		x.yieldArgs(r.Else, res)
+	}
+}
+
 func (x *dexp) stmt(out []Stmt, s Stmt) []Stmt {
 	// a table of E's storage and restriction are twice its length (stride)
 	if (s.Op == OBuild && len(s.Sub) == 1 && len(s.Sub[0].Params) > 0 && x.etab(s.Sub[0].Params[0]) ||
@@ -688,6 +725,27 @@ func (x *dexp) stmt(out []Stmt, s Stmt) []Stmt {
 		d := [2]V{x.fresh(core.U64Type), x.fresh(core.U64Type)}
 		out = x.call(out, dexpOps[s.Op], args, d[:])
 		return x.split(out, s.Res[0], d[0], d[1])
+	case s.Op == OIf && len(s.Sub) == 2 && x.anyDbl(s.Res):
+		// AN `if`'S RESULT OF E IS A JOIN (eshapes-research §1): its two digits, each arm's yield giving its value's
+		var res []V
+		var after []Stmt
+		for _, v := range s.Res {
+			if x.dbl[v] {
+				d := [2]V{x.fresh(core.U64Type), x.fresh(core.U64Type)}
+				after = x.split(after, v, d[0], d[1])
+				res = append(res, d[0], d[1])
+				continue
+			}
+			res = append(res, v)
+		}
+		for _, sub := range s.Sub {
+			if err := x.region(sub); err != nil {
+				x.err = err
+			}
+			x.yieldArgs(sub, s.Res)
+		}
+		s.Res = res
+		return append(append(out, s), after...)
 	case s.Op == OLoop && len(s.Sub) == 1:
 		body := s.Sub[0]
 		var params, inits []V

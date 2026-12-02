@@ -108,6 +108,15 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 				for _, args := range ownExits(body, TBreak) {
 					flow(args, s.Res)
 				}
+			case s.Op == OIf && len(s.Sub) == 2 && !PlantDoubleNoIfJoins:
+				// AN `if`'S RESULT IS A JOIN TOO (ADR 0198, eshapes-research §1): r : ℤ → ℤ/2¹²⁸ commutes with the choice,
+				// r(if c then a else b) = if c then r(a) else r(b), so each arm's yield flows into it, as a break into a
+				// loop's result
+				for _, sub := range s.Sub {
+					for _, args := range ownExits(sub, TYield) {
+						flow(args, s.Res)
+					}
+				}
 			case s.Op == OLoop && len(s.Sub) == 1:
 				for _, args := range ownExits(s.Sub[0], TContinue) {
 					leave(args)
@@ -360,7 +369,8 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 		delete(cand, e)
 	}
 	for v := range cand {
-		if d := def[v]; d != nil && !isRead[v] {
+		// an operation's, not a join's: a loop's and an `if`'s results are marked by their type (below)
+		if d := def[v]; d != nil && !isRead[v] && d.Op != OIf && d.Op != OLoop {
 			d.Mode = MDouble
 		}
 		// A JOIN IS MARKED BY ITS TYPE (ADR 0153): an `int` past both words is
@@ -433,6 +443,10 @@ func inDouble(x iv) bool {
 // where it pays, a clone's selection holding v in E with it. Three digits and
 // not two: 2⁶⁴ is no literal, and a digit in U does not widen into the rung on
 // every host.
+// PlantDoubleNoIfJoins leaves an `if`'s result out of the double word's joins, as before: x = if k == 0 { a + b } else
+// { a - b }; x / 2 over full words is refused (TestAnIfInTheDoubleWordIsAJoin).
+var PlantDoubleNoIfJoins bool
+
 // PlantDoubleNoCompose leaves E's shift left and or out of the double word, as before: the theory's 2-by-1 division then
 // composes its dividend by the general product and sum, and TestTheDoubleWordIsItsTheoryOnGo's q7 is not one Div64.
 var PlantDoubleNoCompose bool
@@ -720,6 +734,14 @@ func Doubles(f *Func) map[V]bool {
 			}
 			if s.Op == OLoop && len(s.Sub) == 1 {
 				for _, v := range append(append([]V(nil), s.Sub[0].Params...), s.Res...) {
+					if pastBothWords(f.Types[v]) {
+						out[v] = true
+					}
+				}
+			}
+			// an `if`'s result the double word holds is marked by its type, as a loop's is
+			if s.Op == OIf {
+				for _, v := range s.Res {
 					if pastBothWords(f.Types[v]) {
 						out[v] = true
 					}

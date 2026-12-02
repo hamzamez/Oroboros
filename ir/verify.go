@@ -272,6 +272,26 @@ func (v *verifier) double() {
 			}
 		}
 	})
+	// AN `if`'S YIELDS flow into its results, a join too (eshapes-research §1): each arm's own yields, a branch's arms included,
+	// not a nested statement's
+	var yields func(r *Region, res []V)
+	yields = func(r *Region, res []V) {
+		switch r.T {
+		case TYield:
+			into[r] = res
+		case TBranch:
+			yields(r.Then, res)
+			yields(r.Else, res)
+		}
+	}
+	v.f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OIf && len(s.Sub) == 2 {
+				yields(s.Sub[0], s.Res)
+				yields(s.Sub[1], s.Res)
+			}
+		}
+	})
 	v.f.Walk(func(r *Region) {
 		for j, a := range r.Args {
 			if v.dbl[a] && !(PlantW14JoinsUnread == false && j < len(into[r]) && v.dbl[into[r][j]]) {
@@ -1019,6 +1039,12 @@ func (v *verifier) results(exits [][]V, res []V, where string) {
 			continue
 		}
 		for j, y := range ys {
+			// A WORD INTO A JOIN THE DOUBLE WORD HOLDS (ADR 0153, eshapes-research §1) is extended by every printer: its
+			// sort is what agrees, its range a fact the join's type need not contain
+			if v.dbl[res[j]] && (v.ty(y) == "int" || v.ty(y) == core.U64Type || strings.HasPrefix(v.ty(y), "int ")) &&
+				!PlantW5DoubleJoinRange {
+				continue
+			}
 			v.flow(y, v.ty(res[j]), where+"'s result")
 		}
 	}
@@ -1041,6 +1067,10 @@ func (l *linear) root(x V) V {
 	}
 	return x
 }
+
+// PlantW5DoubleJoinRange checks a word yielded into a join of the double word by its range, as before: the JVM's rationals,
+// whose `if` joins a word of all S into the double word, are refused (TestARationalOfAnySize).
+var PlantW5DoubleJoinRange bool
 
 // PlantW14TableUnread reads no table of double words in W14 (TestADoubleWordTable).
 var PlantW14TableUnread bool

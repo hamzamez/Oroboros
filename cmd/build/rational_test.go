@@ -64,6 +64,12 @@ func TestARationalOfAnySize(t *testing.T) {
 		}
 		t.Logf("%s: %q, %v", name, out, err)
 	}
+	// an `if` of the double word joins a word of all S (eshapes-research §1): W5 reads its sort there, not its range
+	ir.PlantW5DoubleJoinRange = true
+	if _, err := runOnMayFail(t, rationals, "java"); err == nil {
+		t.Error("with PlantW5DoubleJoinRange, the JVM's rationals should be refused, so the witness can fail")
+	}
+	ir.PlantW5DoubleJoinRange = false
 	ir.WordsOnly = true
 	defer func() { ir.WordsOnly = false }()
 	if out, err := runOn(t, rationals, "go"); err == nil {

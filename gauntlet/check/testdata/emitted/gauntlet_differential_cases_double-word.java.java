@@ -47,14 +47,14 @@ public final class gauntlet_differential_cases_double-word.java {
 
 	public static boolean genFits(long v0, long v1) {
 		final long v23l = (v0 * v1);
-		final long v23h = Math.multiplyHigh(v0, v1) + ((v0 >> 63) & v1) + ((v1 >> 63) & v0) + v0 * (v1 >> 63) + (v0 >> 63) * v1;
+		final long v23h = Math.multiplyHigh(v0, v1);
 		final boolean v25 = (!(Long.compareUnsigned(0L, v23h) < 0 || 0L == v23h && Long.compareUnsigned(1000000L, v23l) < 0));
 		return v25;
 	}
 
 	public static long genM7(long v0) {
 		final long v10l = (v0 * 3L);
-		final long v10h = Math.multiplyHigh(v0, 3L) + ((v0 >> 63) & 3L) + ((3L >> 63) & v0) + v0 * 0L + (v0 >> 63) * 3L;
+		final long v10h = Math.multiplyHigh(v0, 3L);
 		final boolean v12s = v10h < 0;
 		final long v12ml = v12s ? -v10l : v10l;
 		final long v12mh = v12s ? -v10h - (v10l != 0 ? 1L : 0L) : v10h;
@@ -83,7 +83,7 @@ public final class gauntlet_differential_cases_double-word.java {
 
 	public static long genQ7(long v0) {
 		final long v10l = (v0 * 5L);
-		final long v10h = Math.multiplyHigh(v0, 5L) + ((v0 >> 63) & 5L) + ((5L >> 63) & v0) + v0 * 0L + (v0 >> 63) * 5L;
+		final long v10h = Math.multiplyHigh(v0, 5L);
 		final boolean v12s = v10h < 0;
 		final long v12ml = v12s ? -v10l : v10l;
 		final long v12mh = v12s ? -v10h - (v10l != 0 ? 1L : 0L) : v10h;
@@ -94,7 +94,7 @@ public final class gauntlet_differential_cases_double-word.java {
 
 	public static long genThreeQuarters(long v0) {
 		final long v10l = (v0 * 3L);
-		final long v10h = Math.multiplyHigh(v0, 3L) + ((v0 >> 63) & 3L) + ((3L >> 63) & v0) + v0 * 0L + (v0 >> 63) * 3L;
+		final long v10h = Math.multiplyHigh(v0, 3L);
 		final long v12bp = (v10h >> 63) & 3L;
 		final long v12bl = v10l + v12bp;
 		final long v12ql = (v12bl >>> 2) | ((v10h + (((v10l & v12bp) | ((v10l | v12bp) & ~v12bl)) >>> 63)) << 62);

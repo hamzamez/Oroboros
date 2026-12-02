@@ -321,7 +321,7 @@ public final class examples_num_ybc7289.java {
 		final long v411 = (((long) v9) * v9);
 		final long v413 = (93312000000L - v411);
 		final long v415l = (v413 * 46656000000L);
-		final long v415h = Math.multiplyHigh(v413, 46656000000L) + ((v413 >> 63) & 46656000000L) + ((46656000000L >> 63) & v413) + v413 * 0L + (v413 >> 63) * 46656000000L;
+		final long v415h = Math.multiplyHigh(v413, 46656000000L);
 		final boolean v417s = v415h < 0;
 		final long v417ml = v417s ? -v415l : v415l;
 		final long v417mh = v417s ? -v415h - (v415l != 0 ? 1L : 0L) : v415h;

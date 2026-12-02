@@ -3,7 +3,7 @@
 public final class gauntlet_differential_cases_ascription-double.java {
 	public static long genRun(long v0) {
 		final long v9l = (v0 * v0);
-		final long v9h = Math.multiplyHigh(v0, v0) + ((v0 >> 63) & v0) + ((v0 >> 63) & v0) + v0 * (v0 >> 63) + (v0 >> 63) * v0;
+		final long v9h = Math.multiplyHigh(v0, v0);
 		final long v11ql = (v9l >>> 40) | (v9h << 24);
 		final long v11 = v11ql;
 		return v11;

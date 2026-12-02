@@ -391,6 +391,11 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 	return len(cand)
 }
 
+// PlantSignedReadNatural reads every word entering the double word as a natural, its high digit 0, where the printers read so
+// only a word the facts prove non-negative (ir/golang's and ir/java's halves): a negative operand's product is then wrong
+// (TestANaturalsHighDigitIsZero, cmd/build).
+var PlantSignedReadNatural bool
+
 // inDouble says an interval is the double word's: inside one of i128's two
 // readings, (−2¹²⁷, 2¹²⁷) signed or [0, 2¹²⁸) unsigned. The residue map
 // ℤ → ℤ/2¹²⁸ is injective on any interval of 2¹²⁸ integers, so either is exact

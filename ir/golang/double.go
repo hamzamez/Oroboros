@@ -85,6 +85,12 @@ func (p *printer) halves(v ir.V) (h, l string) {
 	if p.typeOf(v) == "uint64" {
 		return "uint64(0)", x
 	}
+	// A NATURAL'S SIGN EXTENSION IS ITS ZERO EXTENSION: x >> 63 is 0 for x ≥ 0, which the facts prove and the host's compiler
+	// does not know, so the digit is the constant and a product's corrections fold away (ADR 0088: the narrowest realization
+	// the facts allow)
+	if p.nat(v) || ir.PlantSignedReadNatural {
+		return "uint64(0)", "uint64(" + x + ")"
+	}
 	return "uint64(" + x + " >> 63)", "uint64(" + x + ")"
 }
 
@@ -174,6 +180,11 @@ func (p *printer) dop(s *ir.Stmt) {
 			p.line("%sh := %s %s %s", n, h[0], sign, h[1])
 			return
 		}
+		// a second high digit of 0, a natural's (halves), is left out
+		if h[1] == "uint64(0)" {
+			p.line("%sh := %s %s %sc", n, h[0], sign, n)
+			return
+		}
 		p.line("%sh := %s %s %s %s %sc", n, h[0], sign, h[1], sign, n)
 	case ir.ONeg:
 		if !needH {
@@ -188,7 +199,15 @@ func (p *printer) dop(s *ir.Stmt) {
 			return
 		}
 		p.line("%sh0, %s := bits.Mul64(%s, %s)", n, lv, l[0], l[1])
-		p.line("%sh := %sh0 + %s*%s + %s*%s", n, n, l[0], h[1], h[0], l[1])
+		// the cross terms, each 0 where a natural's high digit is (halves)
+		hi := n + "h0"
+		if h[1] != "uint64(0)" {
+			hi += " + " + l[0] + "*" + h[1]
+		}
+		if h[0] != "uint64(0)" {
+			hi += " + " + h[0] + "*" + l[1]
+		}
+		p.line("%sh := %s", n, hi)
 	case ir.OAnd:
 		put("", fmt.Sprintf("(%s & %s)", l[0], l[1]))
 	case ir.OShr:

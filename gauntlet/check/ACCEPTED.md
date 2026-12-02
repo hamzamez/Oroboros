@@ -6570,3 +6570,28 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `gauntlet/differential/cases/ascription-double.oro go`
 - new source — `gauntlet/differential/cases/ascription-double.oro java`
 - new source — `gauntlet/differential/cases/ascription-double.oro windows`
+
+## 2026-12-02 — on 2984ac72, with uncommitted changes
+
+**Reason:** a product in the double word by its narrowest realization: Go a natural's high digit 0, the JVM two signed words' product multiplyHigh alone (rhotrace-2026-12-02); 6 files
+
+1087 runs: 728 emitted, 359 refused; 14488 of 14540 integer operations bounded, 2139 of 2457 loops proven. compiler pass, differential pass, tooling pass.
+
+6 change(s):
+
+- emitted text changed — `examples/num/ybc7289.oro go`
+- emitted text changed — `examples/num/ybc7289.oro java`
+- emitted text changed — `gauntlet/differential/cases/ascription-double.oro go`
+- emitted text changed — `gauntlet/differential/cases/ascription-double.oro java`
+- emitted text changed — `gauntlet/differential/cases/double-word.oro go`
+- emitted text changed — `gauntlet/differential/cases/double-word.oro java`
+
+## 2026-12-02 — on 2984ac72, with uncommitted changes
+
+**Reason:** a product in the double word by its narrowest realization: Go a natural's high digit 0 (its sums and products without the zero terms), the JVM two signed words' product multiplyHigh alone (rhotrace-2026-12-02); three book listings
+
+1087 runs: 728 emitted, 359 refused; 14488 of 14540 integer operations bounded, 2139 of 2457 loops proven. compiler pass, differential pass, tooling pass.
+
+1 change(s):
+
+- emitted text changed — `examples/num/ybc7289.oro go`

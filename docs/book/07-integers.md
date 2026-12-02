@@ -1354,7 +1354,7 @@ export fn scaled(n ∈ 0..2^40) (0..2^40) { square(n) / 2^40 }
 ```go
 …
     v9h0, v9l := bits.Mul64(uint64(v0), uint64(v0))
-    v9h := v9h0 + uint64(v0)*uint64(v0 >> 63) + uint64(v0 >> 63)*uint64(v0)
+    v9h := v9h0
     v11ql := v9l>>40 | v9h<<24
     v11 := int(v11ql)
     return v11

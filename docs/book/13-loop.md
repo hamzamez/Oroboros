@@ -724,7 +724,7 @@ export fn sum_to(n ∈ 0..2^40) (Int) {
     var v13h, v13l uint64 = uint64(0), uint64(0)
 …
             v19l, v19c := bits.Add64(v13l, uint64(v12), 0)
-            v19h := v13h + uint64(v12 >> 63) + v19c
+            v19h := v13h + v19c
             v13h, v13l = v19h, v19l
 …
     v36 := (new(big.Int).Add(v35, v30))

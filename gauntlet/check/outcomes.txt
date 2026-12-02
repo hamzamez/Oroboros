@@ -1348,14 +1348,14 @@
    note: win/print.print-str (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/num/ledger.oro node emitted 52c53dad65760257e6f7fd8331b3b1fa0b2dc190eced94ca3c91a4f1cec65ba3
    note: gen-main: 71 of 71 integer operations bounded; 7 of 7 loop(s) proven terminating
-== examples/num/ybc7289.oro go emitted e0678a38fbfc7a325f2be7f9e6f3b8994b7a4d6cfc86bc2b542ac095246db3fa
+== examples/num/ybc7289.oro go emitted ed7a23b595c784deb2b791fea8372c8e215f212e2070fdd38d48a82cb65d6526
    note: gen-main: 84 of 84 integer operations bounded; 17 of 17 loop(s) proven terminating
 == examples/num/ybc7289.oro browser emitted b8cabc32bbef168551712010218824a626437757ac93c89eb7783433fc432efc
    note: gen-main: 3 operation(s) past every word and the double word, held exactly: sub in round("int", #1.0 * 1000000000, "nearest"); (2 - root * root) * 46656000000; sub in round("int", (2 - #3.0 * #3.0) * 46656000000,...
    note: gen-main: 1 operation(s) of the unsigned word that its pair does not compute, held exactly: root * 1000000000
    note: gen-main: 27 operation(s) in arbitrary precision
    note: gen-main: 64 of 64 integer operations bounded; 17 of 17 loop(s) proven terminating
-== examples/num/ybc7289.oro java emitted 4ea4cd56e5587dfb8f422ed3070ef94409453c49ed89b2e6d2e73adfbf89ae7d
+== examples/num/ybc7289.oro java emitted fff8fc02e33f9a5d0f60bcdcbc0689c762bda76b1ccb080c487d407bc7f22a7f
    note: gen-main: 84 of 84 integer operations bounded; 17 of 17 loop(s) proven terminating
 == examples/num/ybc7289.oro windows emitted 00cf29c665783b1d13cb83e805c8087e05e96531b54482fcd31ce13fa9669d56
    note: num.sexagesimal is inlined: num.sexagesimal: num.sixties's parameter n, declared in 0..2^63-1, requires a <= 9223372036854775807 at a call, which does not follow
@@ -1814,11 +1814,11 @@
 == gauntlet/differential/cases/ascii.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/ascii.oro java emitted 64cb35efaa8760423ec371fb098d96d6954d0a2db4222862b210b62824956909
 == gauntlet/differential/cases/ascii.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== gauntlet/differential/cases/ascription-double.oro go emitted e8dc131bd6a44d5439b813faef06c24c5bb13fd7f355fa193b74ffd6eb48f6d2
+== gauntlet/differential/cases/ascription-double.oro go emitted 0c1e3028a59b7b382f644a82e4ffb9b787b06c2660db24d745cc7edab2c8ade6
    note: gen-run: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
 == gauntlet/differential/cases/ascription-double.oro browser emitted 6e09d0694c5a749fa8985eecc5862882d6d035e1cdb93d2201578e53886aed8f
    note: gen-run: 2 operation(s) in arbitrary precision
-== gauntlet/differential/cases/ascription-double.oro java emitted 456257679502fa9e9e974042dd7c080e9efaec6d3fedd1dcf0426befb64100ce
+== gauntlet/differential/cases/ascription-double.oro java emitted 5a080d2dc9f3d5e147330d2fc534fe07c2d15a43dc4f7fe7da4ed48f53c9c5c3
    note: gen-run: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
 == gauntlet/differential/cases/ascription-double.oro windows emitted 0c09ebdec3eaf0919722957759ce1696b70429a9ba19278499a0fe961631ce3b
    note: gen-run: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
@@ -2019,7 +2019,7 @@
 == gauntlet/differential/cases/component-write.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/component-write.oro java emitted 69ea8e847477eeeb3e3783a63bc4647e71e436a80864840c41c7b942a6a1981b
 == gauntlet/differential/cases/component-write.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== gauntlet/differential/cases/double-word.oro go emitted 0b89a718f15c05ee7650b135f3a6d2edb1a616f3a6b0ccb1ed2a2da014e691ae
+== gauntlet/differential/cases/double-word.oro go emitted fbf8be6bca87f2fe4609d2c81cb3760dfe746f02af340b5a6611d93827ef5988
    note: gen-cmp: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: gen-fits: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: gen-m7: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
@@ -2035,7 +2035,7 @@
    note: gen-overflows: 2 operation(s) in arbitrary precision
    note: gen-q7: 2 operation(s) in arbitrary precision
    note: gen-three-quarters: 2 operation(s) in arbitrary precision
-== gauntlet/differential/cases/double-word.oro java emitted 35f39acedd5abc008024f397c653a97be4f7515e0a63e4726999f5053d8ca707
+== gauntlet/differential/cases/double-word.oro java emitted 0084dd3357933b0b57b3284c9f80e03c271befba8dd3f9e4e5d2a1e21e800c7c
    note: gen-cmp: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: gen-fits: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: gen-m7: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating

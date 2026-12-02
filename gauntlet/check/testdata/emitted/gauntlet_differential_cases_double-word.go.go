@@ -20,14 +20,14 @@ func GenCmp(v0 int, v1 int) int {
 
 func GenFits(v0 int, v1 int) bool {
 	v23h0, v23l := bits.Mul64(uint64(v0), uint64(v1))
-	v23h := v23h0 + uint64(v0)*uint64(v1 >> 63) + uint64(v0 >> 63)*uint64(v1)
+	v23h := v23h0
 	v25 := (!(uint64(0) < v23h || uint64(0) == v23h && uint64(1000000) < v23l))
 	return v25
 }
 
 func GenM7(v0 int) int {
 	v10h0, v10l := bits.Mul64(uint64(v0), uint64(3))
-	v10h := v10h0 + uint64(v0)*uint64(0) + uint64(v0 >> 63)*uint64(3)
+	v10h := v10h0 + uint64(v0 >> 63)*uint64(3)
 	v12s := int64(v10h) < 0
 	v12mh, v12ml := v10h, v10l
 	if v12s {
@@ -65,7 +65,7 @@ func GenOverflows(v0 int, v1 int) bool {
 
 func GenQ7(v0 int) int {
 	v10h0, v10l := bits.Mul64(uint64(v0), uint64(5))
-	v10h := v10h0 + uint64(v0)*uint64(0) + uint64(v0 >> 63)*uint64(5)
+	v10h := v10h0 + uint64(v0 >> 63)*uint64(5)
 	v12s := int64(v10h) < 0
 	v12mh, v12ml := v10h, v10l
 	if v12s {
@@ -83,7 +83,7 @@ func GenQ7(v0 int) int {
 
 func GenThreeQuarters(v0 int) int {
 	v10h0, v10l := bits.Mul64(uint64(v0), uint64(3))
-	v10h := v10h0 + uint64(v0)*uint64(0) + uint64(v0 >> 63)*uint64(3)
+	v10h := v10h0 + uint64(v0 >> 63)*uint64(3)
 	v12bl, v12bc := bits.Add64(v10l, uint64(int64(v10h)>>63)&uint64(3), 0)
 	v12ql := v12bl>>2 | (v10h+v12bc)<<62
 	v12 := int(v12ql)

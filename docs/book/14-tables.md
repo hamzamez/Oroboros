@@ -351,7 +351,7 @@ note: tables-total: 2 operation(s) in arbitrary precision
         if v7 {
             v12 := int(v0[v4])
             v13l, v13c := bits.Add64(v5l, uint64(v12), 0)
-            v13h := v5h + uint64(v12 >> 63) + v13c
+            v13h := v5h + v13c
             v5h, v5l = v13h, v13l
             continue
         }

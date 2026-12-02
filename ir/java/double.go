@@ -183,8 +183,22 @@ func (p *printer) dop(s *ir.Stmt) {
 			return
 		}
 		p.line("final long %sl = %s;", n, lE)
-		p.line("final long %sh = Math.multiplyHigh(%s, %s) + ((%s >> 63) & %s) + ((%s >> 63) & %s) + %s * %s + %s * %s;",
-			n, l[0], l[1], l[0], l[1], l[1], l[0], l[0], h[1], h[0], l[1])
+		// THE SIGNED PRODUCT OF TWO WORDS IS (mulhs(a, b), a·b): with each high digit its sign extension, h = a >> 63, the
+		// unsigned correction mulhu = mulhs + (a >> 63 ∧ b) + (b >> 63 ∧ a) and the cross terms h_a·b + a·h_b cancel mod 2⁶⁴,
+		// whatever the signs. Otherwise (an intermediate's high digit, or a value of U, whose top bit is a digit) the terms are
+		// each written, the ones a digit of 0 makes vanish left out
+		word := func(v ir.V) bool { return !p.isDbl(v) && p.f.Types[p.pl.Res(v)] != core.U64Type }
+		hi := fmt.Sprintf("Math.multiplyHigh(%s, %s)", l[0], l[1])
+		if !(word(s.Args[0]) && word(s.Args[1])) || ir.PlantSignedReadNatural {
+			hi += fmt.Sprintf(" + ((%s >> 63) & %s) + ((%s >> 63) & %s)", l[0], l[1], l[1], l[0])
+			if h[1] != "0L" {
+				hi += fmt.Sprintf(" + %s * %s", l[0], h[1])
+			}
+			if h[0] != "0L" {
+				hi += fmt.Sprintf(" + %s * %s", h[0], l[1])
+			}
+		}
+		p.line("final long %sh = %s;", n, hi)
 	case ir.OAnd:
 		put("", fmt.Sprintf("(%s & %s)", l[0], l[1]))
 	case ir.OShr:

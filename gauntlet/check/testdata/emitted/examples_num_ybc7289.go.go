@@ -285,7 +285,7 @@ func GenMain() string {
 	v417 := (v9 * v9)
 	v419 := (93312000000 - v417)
 	v421h0, v421l := bits.Mul64(uint64(v419), uint64(46656000000))
-	v421h := v421h0 + uint64(v419)*uint64(0) + uint64(v419 >> 63)*uint64(46656000000)
+	v421h := v421h0 + uint64(v419 >> 63)*uint64(46656000000)
 	v423s := int64(v421h) < 0
 	v423mh, v423ml := v421h, v421l
 	if v423s {
@@ -303,7 +303,7 @@ func GenMain() string {
 	}
 	v423 := int(v423r)
 	v424l, v424c := bits.Sub64(v421l, uint64(v423), 0)
-	v424h := v421h - uint64(v423 >> 63) - v424c
+	v424h := v421h - v424c
 	v425s := int64(v424h) < 0
 	v425mh, v425ml := v424h, v424l
 	if v425s {

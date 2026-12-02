@@ -209,6 +209,10 @@ type bigs struct {
 // there the ascriptions are not placed: stein's gcd over Nat on windows, its
 // D_A non-empty, compiled in 40 s without them and did not end in an hour with
 // them (pairsel-2026-11-21). Everywhere else the rung runs, they are owed.
+// PlantStmtValueApart gives a statement's value a row of its own, apart from its argument's, as before finding 241: a JVM
+// `main` ending in `out_println` of a value in ℤ then returns a BigInteger as a long (TestAStatementsValueIsItsArgumentsRow).
+var PlantStmtValueApart bool
+
 // PlantAscriptionDemands makes an ascription above the word demand ℤ of a value the double word holds, as ADR 0079's
 // consent did: `square(n) / 2^40` is then held in ℤ on Go and refused on windows (TestAnAscriptionKeepsTheDoubleWord).
 var PlantAscriptionDemands bool
@@ -506,6 +510,11 @@ func (g *bigs) collect(sig *core.Sig) {
 					if g.bigType(ty) {
 						g.b[v] = true
 					}
+				}
+				// A STATEMENT'S VALUE IS ITS ARGUMENT (ir.md), the identity, so one value to the rung, as an ascription is: a
+				// `main` ending in `out_println(x)` with x in ℤ returned it as the word, which javac refused (finding 241)
+				if p.Kind == "stmt" && len(s.Res) == 1 && len(s.Args) > p.Value && !PlantStmtValueApart {
+					g.root[s.Res[0]] = s.Args[p.Value]
 				}
 			case s.Op == OThe && len(s.Res) == 1 && len(s.Args) == 1:
 				g.root[s.Res[0]] = s.Args[0]

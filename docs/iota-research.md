@@ -1,5 +1,9 @@
 # ι as data: a carrier is a product, an operation a term over its components (rewrite step 4, its second half)
 
+**Agreed** (hamza, 2026-12-02: "Agree to the recommendations, go ahead"): the printers' double-word code and JavaScript's pair pass
+become theories in the language, the emitted text of Go, the JVM and JavaScript changing where E or the pair is used, each change
+accepted with its reason and judged by answers, proofs and measured run time (ADR 0207's measure), not byte identity.
+
 rho-research §9 settled ρ, measured: the integer rows' choices are one choice from one set of facts. What remains of "fourteen
 passes are two" is ι, the realization of each operation at its rows. This note says what ι is, where each row's is today, and the
 order in which they become one.

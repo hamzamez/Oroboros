@@ -113,3 +113,23 @@ ends". One iteration over {S, U, E, ℤ} is all three.
 The engine (ir/words.go, its rows {S, U} since 4.1) grows to it in two moves: E's admitted uses as data of row E, the iteration
 raising a value to E or ℤ; then the rung's demand (a declared position past the word, a claim above it) as the same raising on ℤ,
 SelectRung's lowering into limbs, numerals or the host's integer kept as ι of ℤ. The oracle stays the old compiler's emission.
+
+## 8. The one constraint system
+
+Read off the three solvers (big.go's `collect` and `solve`, double.go's candidates and `allowed`, words.go's `choose`), each pass
+states constraints of five forms over a value's row ρ(v), and one solver takes the least ρ satisfying all of them:
+
+| form | constraint | from |
+|---|---|---|
+| supply | ρ(v) ≥ r₀(v), the least row whose domain holds φ(v), or the row a declaration fixes | all three |
+| an exact operation | ρ(y) ≥ ρ(xᵢ) for + − · / (a remainder: its divisor), unless φ(y) ⊆ D(S) and the operation is one r brings back (a bit operation, `mod`, a remainder by a word) | big.go (S) |
+| demand | ρ(x) ≥ r where a position wants r and φ(x) ⊄ D(r′) for every r′ < r it could be converted from | big.go (D), words.go's obligations |
+| a join | ρ(v) ≥ ρ(xᵢ) for each input, and each input demanded at ρ(v) | big.go, double.go (ADR 0153) |
+| admission | ρ(v) = E only if every use of v has a realization at E; otherwise ρ(v) ≥ ℤ | double.go's `allowed` |
+
+Every form is monotone in ρ, so the least solution is Kleene's iteration from supply. Where today's passes run in an order
+(the rung, then the double word, then the words), a value a later pass leaves unproven is one the earlier did not raise: the one
+solver raises it, so the program it gives is never refused where the passes' would be accepted, and may be accepted where theirs
+is refused (an E candidate with a use E cannot realize goes to ℤ instead of to a refusal). That difference is the measurement to
+take before any pass is replaced: each pass's own choice against the solver's, at the pass's input, on every program the emission
+sweep compiles.

@@ -71,6 +71,13 @@ of E is then written in the language alone, and each printer keeps one kernel of
 compiler name is added, and no target declares anything new. (A first draft proposed a name, `u64*hi`; the algebra makes it
 unnecessary.)
 
+**A first probe** ([iota/e-theory-probe.oro](iota/e-theory-probe.oro), 2026-12-02): `add`, `sub` and `mul` of E written over
+two digits of U in the language alone, the carry a comparison and the product's high half `(a * b) >> 64`, proven by the decision
+and right on 15 checks against ℤ (five pairs of values, both readings' extremes among them) on windows. On Go and the JVM the probe
+is refused by its harness, not by the theory: its expected digits, literals past `int64`, reach a definition's parameter as closed
+terms held in ℤ there, and a value of U compared with one needs U₆₄ ↪ ℤ (a literal of U in an ordinary comparison compiles on every
+target). The theory's text is every target's; the harness owes a form with no such literal.
+
 ## 4. What it costs and what is judged
 
 The emitted text changes on Go, the JVM and JavaScript wherever E or the pair is used (the corpus' double-word cases, JavaScript's

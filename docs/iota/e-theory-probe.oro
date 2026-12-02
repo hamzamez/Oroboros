@@ -1,0 +1,61 @@
+// THE DOUBLE WORD AS A THEORY (iota-research §3.1), first as a program: an element of E is two digits of U, (h, l), its integer
+// h·2^64 + l mod 2^128; each operation over the digits in the language's own operations, a carry a comparison, the high half
+// of a product (a * b) >> 64, E's kernel. Checked against ℤ on chosen values.
+use io
+
+d = 18446744073709551616
+
+set D = 0..18446744073709551615
+
+fn add(ah ∈ D, al ∈ D, bh ∈ D, bl ∈ D) (D × D) {
+    l = (al + bl) mod d
+    c = if l < al { 1 } else { 0 }
+    ((ah + bh + c) mod d, l)
+}
+
+fn sub(ah ∈ D, al ∈ D, bh ∈ D, bl ∈ D) (D × D) {
+    l = (al - bl) mod d
+    b = if al < bl { 1 } else { 0 }
+    ((ah - bh - b) mod d, l)
+}
+
+fn mul(ah ∈ D, al ∈ D, bh ∈ D, bl ∈ D) (D × D) {
+    hi = (al * bl) >> 64
+    ((hi + al * bh + ah * bl) mod d, (al * bl) mod d)
+}
+
+// 1 where an element is (eh, el)
+fn same(h ∈ D, l ∈ D, eh ∈ D, el ∈ D) (0..1) { if h == eh && l == el { 1 } else { 0 } }
+
+export fn main() {
+    (h0, l0) = add(0, 18446744073709551615, 0, 1)
+    ignore(io.print_int(same(h0, l0, 1, 0)))
+    (h1, l1) = sub(0, 18446744073709551615, 0, 1)
+    ignore(io.print_int(same(h1, l1, 0, 18446744073709551614)))
+    (h2, l2) = mul(0, 18446744073709551615, 0, 1)
+    ignore(io.print_int(same(h2, l2, 0, 18446744073709551615)))
+    (h3, l3) = add(18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615)
+    ignore(io.print_int(same(h3, l3, 18446744073709551615, 18446744073709551614)))
+    (h4, l4) = sub(18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615)
+    ignore(io.print_int(same(h4, l4, 0, 0)))
+    (h5, l5) = mul(18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615)
+    ignore(io.print_int(same(h5, l5, 0, 1)))
+    (h6, l6) = add(6692605942, 14083847773837265618, 5, 6531711741328785130)
+    ignore(io.print_int(same(h6, l6, 6692605948, 2168815441456499132)))
+    (h7, l7) = sub(6692605942, 14083847773837265618, 5, 6531711741328785130)
+    ignore(io.print_int(same(h7, l7, 6692605937, 7552136032508480488)))
+    (h8, l8) = mul(6692605942, 14083847773837265618, 5, 6531711741328785130)
+    ignore(io.print_int(same(h8, l8, 11376455305756043102, 2406169390834728948)))
+    (h9, l9) = add(0, 0, 1, 0)
+    ignore(io.print_int(same(h9, l9, 1, 0)))
+    (h10, l10) = sub(0, 0, 1, 0)
+    ignore(io.print_int(same(h10, l10, 18446744073709551615, 0)))
+    (h11, l11) = mul(0, 0, 1, 0)
+    ignore(io.print_int(same(h11, l11, 0, 0)))
+    (h12, l12) = add(9223372036854775807, 18446744073709551611, 9223372036854775808, 9)
+    ignore(io.print_int(same(h12, l12, 0, 4)))
+    (h13, l13) = sub(9223372036854775807, 18446744073709551611, 9223372036854775808, 9)
+    ignore(io.print_int(same(h13, l13, 18446744073709551615, 18446744073709551602)))
+    (h14, l14) = mul(9223372036854775807, 18446744073709551611, 9223372036854775808, 9)
+    ignore(io.print_int(same(h14, l14, 18446744073709551615, 18446744073709551571)))
+}

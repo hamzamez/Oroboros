@@ -18,6 +18,7 @@ import (
 
 	"oroboros/core"
 	"oroboros/emit"
+	"oroboros/eval"
 	"oroboros/ir"
 	"oroboros/ir/golang"
 	"oroboros/ir/java"
@@ -35,6 +36,7 @@ func main() {
 	checked := flag.Bool("checked", false,
 		"rewrite integer operations the compiler cannot bound to the target's checked form")
 	flag.StringVar(&runtimeCC, "runtime", "", "print each export also at its own name, with this LLVM calling convention (`x86_stdcallcc`): the module is a triple's runtime, what its code generator calls (ADR 0123)")
+	flag.BoolVar(&useEval, "eval", false, "stage the program by the evaluator (docs/spec/eval.md), while it is built beside the old compiler")
 	cpuprofile := flag.String("cpuprofile", "", "write a CPU profile of this compile to `FILE` (go tool pprof)")
 	flag.StringVar(&irOut, "ir", "", "also lower what the backend receives to the IR (docs/spec/ir.md), verify it, and write its canonical text to `FILE`; a lowering or verification failure is written to FILE.err and changes nothing that is emitted")
 	flag.StringVar(&goPackage, "package", "gauntlet", "the Go package the emitted file declares, on a target whose backend is Go: an identifier, not `_` and not a keyword")
@@ -74,6 +76,8 @@ func main() {
 		os.Exit(1)
 	}
 }
+
+var useEval bool
 
 func run(targetDir, src, target, out, name, path string, checked bool, bigRepr string) error {
 	// each file its own imports, as cmd/build has them: a compile refused
@@ -125,6 +129,37 @@ func run(targetDir, src, target, out, name, path string, checked bool, bigRepr s
 	forms, err := core.ReadModule(string(text), src, core.ModulePath(src, filepath.SplitList(path)))
 	if err != nil {
 		return fmt.Errorf("%s: %w", src, err)
+	}
+	// THE EVALUATOR (docs/spec/eval.md), beside the old compiler while it is built: every entry point, then the file
+	if useEval {
+		r, err := core.LoadResolved(forms, core.SearchPath(libDirs(src, path)), tg)
+		if err != nil {
+			return fmt.Errorf("%s: %w", src, err)
+		}
+		prefix := name
+		if prefix == "" {
+			prefix = "gen"
+		}
+		us, err := eval.Compile(tg, r, prefix, checked, func(n string) { fmt.Fprintln(os.Stderr, "note:", n) })
+		if err != nil {
+			return fmt.Errorf("%s: %w", src, err)
+		}
+		funcs := map[string]string{}
+		for _, u := range us {
+			funcs[u.Name] = u.Code
+		}
+		var text string
+		switch backend {
+		case "js":
+			text = emit.JSFile(funcs)
+		case "java":
+			text = emit.JavaFile(strings.TrimSuffix(filepath.Base(out), ".java"), funcs)
+		case "go":
+			text = emit.File(goPackage, funcs)
+		default:
+			return fmt.Errorf("-eval writes a file of the hosts' backends, and %s is %s", target, backend)
+		}
+		return os.WriteFile(out, []byte(text), 0o644)
 	}
 	prog, terms, err := core.LoadWithDefs(forms, core.SearchPath(libDirs(src, path)), tg)
 	if err != nil {

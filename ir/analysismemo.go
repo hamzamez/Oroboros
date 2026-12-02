@@ -2,6 +2,7 @@ package ir
 
 import (
 	"encoding/binary"
+	"fmt"
 	"hash/maphash"
 	"math/big"
 	"sync"
@@ -198,6 +199,13 @@ func (x *irHash) stmt(s *Stmt) {
 	x.u(uint64(s.RawW))
 	x.head(s.Src)
 	x.head(s.Of)
+	x.b(s.Claim != nil) // a claim's formula, which the decision reads
+	if c := s.Claim; c != nil {
+		x.s(c.P.Show(func(i int) string { return fmt.Sprint(i) }))
+		x.s(c.Of)
+		x.s(c.What)
+		x.b(c.Assumed)
+	}
 }
 
 // analysisKey is A's argument hashed.

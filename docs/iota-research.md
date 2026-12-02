@@ -64,12 +64,12 @@ a second: Go's `bits.Div64`, Knuth's on the JVM, LLVM's `udiv i128`. That is ι 
 it has, and everything E does is a program over them, checked once (ADR 0035). And K(ℕ\*), whose digit steps are E's
 intermediates, then rests on the same two operations.
 
-**To decide first: how a theory names the target's mulhu.** A program may name a target's operation (`go.u64+`), but that name is
-one target's, and a theory of E is every target's. `natnum.oro` needed no such name: its steps are E's intermediates, which the
-printers realize. The candidate is a compiler name, `u64*hi`, beside `u64+` (`core.CompilerOps`, `emit/opnames.go`), declared by
-each target with U (Go `bits.Mul64`'s high result, the JVM `Math.multiplyHigh` corrected by the signs, LLVM its i128 product
-shifted), its meaning ⌊a·b / 2⁶⁴⌋ in the IR's interpreter, and callable by the compiler's own theories only, as the IR's other
-compiler names are. An ADR with the theory.
+**How the theory names mulhu: it needs no name.** K(ℕ\*)'s theory (`natnum.oro`) uses only the language's operations, its steps
+falling into E by their facts. So does this one: mulhu(a, b) is `(a * b) >> 64` of two naturals of U, a product in E read back by
+a shift, which every printer realizes already (Go's `bits.Mul64`, the JVM's `Math.multiplyHigh` corrected, LLVM's i128). The theory
+of E is then written in the language alone, and each printer keeps one kernel of E: a product of two words and its halves. No
+compiler name is added, and no target declares anything new. (A first draft proposed a name, `u64*hi`; the algebra makes it
+unnecessary.)
 
 ## 4. What it costs and what is judged
 

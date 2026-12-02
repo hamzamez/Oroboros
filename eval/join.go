@@ -1,6 +1,7 @@
 package eval
 
 import (
+	"oroboros/core"
 	"strings"
 
 	"oroboros/ir"
@@ -327,6 +328,68 @@ func (e *ev) name(v ir.V) ir.V {
 		}
 		v = w
 	}
+}
+
+// general is a block's arguments as its code takes them: an integer constant a value, which the decision knows exactly and the code
+// does not, so that the calls of one definition at other integers are one code (the size dial's first setting, rewrite-research §3.4).
+// A tag stays what it is: the variant a `case` takes apart is static.
+func (e *ev) general(def string, as []Val) []Val {
+	sig := e.p.Sigs[def]
+	if !e.prog.general || e.logic != nil || e.cur.closed || e.given_ || sig == nil || len(sig.Params) != len(as) {
+		return as
+	}
+	out := append([]Val(nil), as...)
+	for i, a := range as {
+		if l, ok := a.(lit); ok && l.t.Kind == core.KInt && e.tagOf(a) == "" && sortIn(e.tg.UnfoldType("", sig.Params[i].Type)) == "int" {
+			d := dyn{e.atom(a)}
+			e.sorts[d.v] = "int"
+			out[i] = d
+		}
+		if g, ok := a.(graph); ok && literal(g) { // a literal table is constant data, made where it is given
+			out[i] = e.table(g)
+		}
+	}
+	return out
+}
+
+// literal says a table's elements are constants, or products of them.
+func literal(g graph) bool {
+	var is func(v Val) bool
+	is = func(v Val) bool {
+		switch v := v.(type) {
+		case lit: // a number of N is no element a table holds yet (numbers.md §9)
+			return v.t.Kind == core.KInt || v.t.Kind == core.KStr || v.t.Kind == core.KBool
+		case tup:
+			for _, x := range v.vs {
+				if !is(x) {
+					return false
+				}
+			}
+			return true
+		}
+		return false
+	}
+	for _, v := range g.vs {
+		if !is(v) {
+			return false
+		}
+	}
+	return len(g.vs) > 0
+}
+
+// block is a definition's body at a call, between two marks in the region it is in, so that every pass reads it as inlined, which it
+// is, and what the call knows is the body's under the call's. After the representations the statements between the marks are a
+// function's call, one function for the blocks of one text (ir.Outline: facts per instance, code per shape).
+func (e *ev) block(name string, f func() Val) Val {
+	if e.logic != nil || e.cur.closed || !e.prog.blocks || e.given_ {
+		return f()
+	}
+	e.emit(ir.BlockMark(name))
+	v := f()
+	if !e.cur.closed {
+		e.emit(ir.BlockMark(""))
+	}
+	return v
 }
 
 // branch is the choice of c between a and b, each evaluated from here, and their join.

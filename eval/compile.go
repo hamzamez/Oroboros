@@ -21,8 +21,31 @@ type Unit struct {
 	Code string
 }
 
+// outlineAt is the size below which a block is spliced back: every block where the printer is not LLVM's, for now.
+func (p *Program) outlineAt(backend string) int {
+	if !p.blocks {
+		return 0
+	}
+	if backend != "llvm" {
+		return 1 << 30
+	}
+	return 8
+}
+
 // Compile takes every entry point of a program through staging, the decision, the representations and the target's printer.
 func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, note func(string)) ([]Unit, error) {
+	us, err := compile(tg, r, prefix, checked, note, true)
+	if err != nil && byBlocks(tg) && !PlantGeneralVerdict { // the size dial never changes a verdict (general)
+		ir.ForgetBlocked(tg)
+		return compile(tg, r, prefix, checked, note, false)
+	}
+	return us, err
+}
+
+// PlantGeneralVerdict lets the size dial refuse a program that its specialized code would compile.
+var PlantGeneralVerdict bool
+
+func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, note func(string), general bool) ([]Unit, error) {
 	backend, err := tg.ResolveBackend()
 	if err != nil {
 		return nil, err
@@ -37,8 +60,12 @@ func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	if err := r.CheckAddresses(tg); err != nil {
 		return nil, err
 	}
+	if err := r.CheckSpread(); err != nil {
+		return nil, err
+	}
 	p := New(tg, r)
 	p.env = env
+	p.general = p.general && general
 	var sigs []*core.Sig
 	for _, s := range r.Sigs {
 		sigs = append(sigs, s)
@@ -89,23 +116,37 @@ func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 			note(fmt.Sprintf("%s: %d of %d integer operations bounded; %d of %d loop(s) proven terminating", u.Name, leg.Proven, leg.Ops, leg.Halts, leg.Loops))
 		}
 		ir.SelectShifts(tg, f)
+		if p.blocks {
+			if err := ir.Final(tg, f); err != nil {
+				return nil, err
+			}
+		}
+		u.Func = f
+		out = append(out, u)
+	}
+	// the blocks of every entry point are calls, then each is printed
+	if p.blocks {
+		if _, err := ir.Outline(tg, p.outlineAt(backend)); err != nil {
+			return nil, err
+		}
+	}
+	for i := range out {
+		f := out[i].Func
 		switch backend {
 		case "go":
-			u.Code, err = golang.FromFunc(tg, f)
+			out[i].Code, err = golang.FromFunc(tg, f)
 		case "js":
-			u.Code, err = js.FromFunc(tg, f)
+			out[i].Code, err = js.FromFunc(tg, f)
 		case "java":
-			u.Code, err = java.FromFunc(tg, f)
+			out[i].Code, err = java.FromFunc(tg, f)
 		case "llvm":
-			u.Code, err = llvm.FromFunc(tg, f)
+			out[i].Code, err = llvm.FromFunc(tg, f)
 		default:
 			return nil, fmt.Errorf("no code generator for backend %q", backend)
 		}
 		if err != nil {
 			return nil, err
 		}
-		u.Func = f
-		out = append(out, u)
 	}
 	if err := p.Kinds(); err != nil {
 		return nil, err

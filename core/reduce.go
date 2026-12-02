@@ -1778,6 +1778,15 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 	return p, terms, &Resolved{Variadic: variadic, Cells: cells, Borrows: borrows, Callbacks: cbs, Segments: segs, trusted: trusted, spread: spread}, nil
 }
 
+// CheckSpread refuses a module that defines the language's spread.
+func (r *Resolved) CheckSpread() error {
+	for _, m := range r.spread {
+		return fmt.Errorf("%s defines %s, which is the language's: `f(xs...)` passes a "+
+			"table as a variadic call's arguments (spec/variadic.md)", m, SpreadName)
+	}
+	return nil
+}
+
 // CheckAddresses refuses a program that has an address (ADR 0084, address.go).
 func (r *Resolved) CheckAddresses(th TargetTheory) error {
 	return noAddresses(r.Program, r.Terms, r.trusted, th)
@@ -1807,9 +1816,8 @@ func (r *Resolved) lower(th TargetTheory) (*Program, []*Term, error) {
 	}
 	// VARIADIC CALLS, once, after resolution (spec/variadic.md §3): a call's
 	// trailing arguments become the list. Every definition and every entry term.
-	for _, m := range r.spread {
-		return nil, nil, fmt.Errorf("%s defines %s, which is the language's: `f(xs...)` passes a "+
-			"table as a variadic call's arguments (spec/variadic.md)", m, SpreadName)
+	if err := r.CheckSpread(); err != nil {
+		return nil, nil, err
 	}
 	p.Variadic = variadic
 	// CELLS, after the arms they flow through exist and after resolution,

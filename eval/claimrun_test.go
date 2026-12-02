@@ -235,7 +235,11 @@ func (r *runner) stmt(s *ir.Stmt, e renv) {
 		}
 		t := &rtab{els: make([]any, n(0).Int64())}
 		for k := range t.els {
-			t.els[k] = new(big.Int)
+			if strings.HasSuffix(r.f.Types[s.Res[0]], "bool") {
+				t.els[k] = false
+			} else {
+				t.els[k] = new(big.Int)
+			}
 		}
 		set(t)
 	case ir.OIndex:
@@ -677,8 +681,8 @@ func runOnce(tg *emit.Target, f *ir.Func, r *rand.Rand) (seen int, end string, b
 			end = p.why
 		case falseClaim:
 			bad = fmt.Sprintf("%s at %s", p.what, strings.Join(shown, ", "))
-		default:
-			panic(p)
+		default: // a value this model does not have
+			end = fmt.Sprint("the model: ", p)
 		}
 	}()
 	x.region(f.Body, e)

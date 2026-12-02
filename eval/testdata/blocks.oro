@@ -1,0 +1,14 @@
+// One definition called at two constants: one function, its constant a parameter (ir/outline.go).
+use win/print
+
+fn widen(n ∈ 0..1000) (0..10^9) {
+    loop i = 0, s = 0 {
+        i >= n -> s
+        else -> again(i + 1, s + i * i + (i % 7) * 3 + (i / 5))
+    }
+}
+
+export fn main() {
+    ignore(print.print_int(widen(3)))
+    ignore(print.print_int(widen(70)))
+}

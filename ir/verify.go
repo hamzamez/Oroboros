@@ -65,6 +65,7 @@ type verifier struct {
 	depth   []int // the loop depth at each value's definition (W7)
 	def     map[V]*Stmt
 	lits    map[litKey]litSet // implied's memo: a guard's literals, by its value and side
+	consts  map[string]V      // a constant of each literal (verifycall.go)
 	dbl     map[V]bool        // the double word's intermediates (ADR 0103, W14)
 }
 
@@ -141,6 +142,9 @@ func (v *verifier) run() {
 	for _, x := range v.f.Params {
 		def(x, 0)
 	}
+	for p, q := range v.f.same {
+		v.alias[p] = q
+	}
 	defs(v.f.Body, 0)
 	for x := 0; x < nv; x++ {
 		if v.defined[x] && v.f.Types[x] == "" {
@@ -173,7 +177,7 @@ func (v *verifier) run() {
 			for i := range r.Stmts {
 				s := &r.Stmts[i]
 				switch {
-				case s.Op == OThe || s.Op == ORequire:
+				case s.Op == OThe || s.Op == ORequire && !IsBlockMark(s):
 					v.add("W9: (%s …) in IR_P; the step to IR_P erases it", s.Op)
 				case s.Op.IsArith() && s.Mode != MExact && s.Mode != MTrap && s.Mode != MWrap && s.Mode != MWrapPair && s.Mode != MDouble &&
 					!(s.Op == ONeg && v.f.Types[s.Args[0]] == core.F64Name):
@@ -608,6 +612,12 @@ func (v *verifier) implied1(c V, b bool, depth int) ([]literal, bool) {
 		return []literal{{s.Args[0], s.Args[1], rel}}, true
 	case s.Op == OThe && len(s.Args) == 1:
 		return v.implied(s.Args[0], b, depth+1)
+	case s.Op == OCall && v.calleeOf(s.Name) != nil:
+		for k, r := range s.Res {
+			if r == c {
+				return v.throughCall(s, k, b, depth+1)
+			}
+		}
 	case s.Op == OIf && len(s.Sub) == 2 && len(s.Res) == 1:
 		var meet []literal
 		any := false

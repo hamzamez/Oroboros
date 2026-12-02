@@ -404,7 +404,7 @@ func firstEffect(tg *emit.Target, r *Region) (string, bool) {
 var PlantCallbackEffectUnchecked bool
 
 // KeepCallback takes a function the host keeps through the decision and the representations, and makes its address a name.
-func KeepCallback(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, claim string, note func(Note)) error {
+func KeepCallback(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, claim string, small int, note func(Note)) error {
 	f, leg, err := Complete(tg, f, sig, all, false, note)
 	if err != nil {
 		return err
@@ -421,6 +421,11 @@ func KeepCallback(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, clai
 	}
 	SelectShifts(tg, f)
 	f.Callback = claim
+	if small > 0 {
+		if err := Final(tg, f); err != nil {
+			return err
+		}
+	}
 	regOf(tg).keptLeg = append(regOf(tg).keptLeg, KeptCount{n, leg})
 	calleeMu.Lock()
 	regOf(tg).callees[calleeKey{f.Name, false}] = f

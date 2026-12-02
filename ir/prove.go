@@ -1755,7 +1755,7 @@ func EraseClaims(f *Func) {
 	f.Walk(func(r *Region) {
 		out := r.Stmts[:0]
 		for _, s := range r.Stmts {
-			if s.Op == ORequire && s.Claim != nil {
+			if s.Op == ORequire && s.Claim != nil && !IsBlockMark(&s) {
 				continue
 			}
 			out = append(out, s)

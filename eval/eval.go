@@ -1162,9 +1162,13 @@ func (e *ev) apply(f Val, as []Val) Val {
 		if f.def != "" && !e.given_ {
 			e.prog.applied[f.def] = true
 		}
-		v := e.eval(f.lam.Body, &env{as, f.env})
+		var v Val
 		if f.def != "" && f.def != e.entryOf {
+			as := e.general(f.def, as)
+			v = e.block(f.def, func() Val { return e.eval(f.lam.Body, &env{as, f.env}) })
 			e.defs--
+		} else {
+			v = e.eval(f.lam.Body, &env{as, f.env})
 		}
 		e.depth--
 		return e.answers(f, as, before, e.ofVariant(f.def, v))

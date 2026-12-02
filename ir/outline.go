@@ -1,0 +1,765 @@
+package ir
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"math/big"
+	"regexp"
+	"sort"
+	"strings"
+
+	"oroboros/core"
+	"oroboros/emit"
+)
+
+// FUNCTIONS BY SHAPE (rewrite-research §3.4, step 3). The evaluator marks a definition's body at each call, a block between two marks
+// in the region it is in (eval's block), so the decision and the representations read every call's body under that call's facts, as
+// if it were inlined, which it is. After them, the program's blocks are replaced by calls of functions made of their statements:
+// what they read and do not make the parameters, what they make and what follows reads the results.
+//
+// WHICH BLOCKS ARE ONE FUNCTION is anti-unification (Plotkin 1970; Reynolds 1970): the blocks whose texts agree but in their
+// constants and in their values' ranges have, as their least general generalization, the text with a parameter at each constant on
+// which they disagree, and the hull of their ranges; each block is that function applied to its own constants. Constants on which
+// they agree stay in the body. Facts per instance, code per shape: no verdict depends on which blocks are functions, since none was
+// decided on functions, and each call's arguments are the block's own values.
+
+// BlockPrefix names a block's first mark, by the definition whose body it is; its last mark is BlockPrefix alone.
+const BlockPrefix = "#def:"
+
+// BlockMark is a block's first mark, of the definition name, or its last where name is "".
+func BlockMark(name string) Stmt {
+	return Stmt{Op: ORequire, Name: BlockPrefix + name, Claim: &Claim{P: True, Assumed: true}}
+}
+
+// IsBlockMark says a statement is a block's mark.
+func IsBlockMark(s *Stmt) bool { return s.Op == ORequire && strings.HasPrefix(s.Name, BlockPrefix) }
+
+// PlantNoBlockShare makes a function of every block, one per block, as if no two had one shape.
+var PlantNoBlockShare bool
+
+// Final takes f to IR_P, which it is from here and is not taken to again; its blocks wait for Outline.
+func Final(tg *emit.Target, f *Func) error {
+	if err := ToP(tg, f); err != nil {
+		return err
+	}
+	f.final = true
+	regOf(tg).blocked = append(regOf(tg).blocked, f)
+	return nil
+}
+
+// ForgetBlocked drops the functions waiting for Outline, of a compile that is begun again.
+func ForgetBlocked(tg *emit.Target) { regOf(tg).blocked = nil }
+
+// Outline replaces the blocks of every function Final took since the last Outline: a block of fewer than small statements, one
+// whose last mark is not in its region, or one that chooses by a truth value made outside it, is left in its place, and every other
+// is a call. It answers the functions it made.
+func Outline(tg *emit.Target, small int) ([]*Func, error) {
+	reg := regOf(tg)
+	fs := reg.blocked
+	reg.blocked = nil
+	o := &outliner{tg: tg, small: small, def: map[*Func]map[V]*Stmt{}}
+	for {
+		var bs []*block
+		for _, f := range fs {
+			o.index(f)
+			bs = append(bs, o.innermost(f, f.Body)...)
+		}
+		if len(bs) == 0 {
+			break
+		}
+		o.group(bs)
+	}
+	for _, g := range o.made {
+		g.final = true
+		if err := Verify(tg, &Program{Target: tg.Name, Stage: StageP, Funcs: []*Func{g}}); err != nil {
+			return nil, fmt.Errorf("%s: IR_P does not verify:\n%v", g.Name, err)
+		}
+	}
+	for _, f := range fs {
+		if err := Verify(tg, &Program{Target: tg.Name, Stage: StageP, Funcs: []*Func{f}}); err != nil {
+			return nil, fmt.Errorf("%s: IR_P does not verify:\n%v", f.Name, err)
+		}
+	}
+	return o.made, nil
+}
+
+type outliner struct {
+	tg    *emit.Target
+	small int
+	def   map[*Func]map[V]*Stmt
+	of    map[*Func]map[V]V // a π's source, a value's another renames
+	made  []*Func
+	byKey map[string][]*shared
+}
+
+// guard says a statement is a comparison: the language's, or a host's the verifier reads as one (callRel), pure, so made again where
+// its π-parameters are.
+func (o *outliner) guard(f *Func, s *Stmt) bool {
+	if s.Op.IsCmp() {
+		return true
+	}
+	if s.Op != OCall || len(s.Args) != 2 || len(s.Res) != 1 || f.Types[s.Res[0]] != "bool" {
+		return false
+	}
+	p, ok := o.tg.Prims[s.Name]
+	return ok && p.Pure && (&verifier{tg: o.tg}).callRel(s.Name) != ""
+}
+
+// root is what a value of f renames.
+func (o *outliner) root(f *Func, v V) V {
+	for i := 0; i < 256; i++ {
+		w, ok := o.of[f][v]
+		if !ok {
+			if d := o.def[f][v]; d != nil && d.Op == OThe && len(d.Args) == 1 {
+				w, ok = d.Args[0], true
+			}
+		}
+		if !ok {
+			return v
+		}
+		v = w
+	}
+	return v
+}
+
+// block is one block to be a call: its statements in r between its marks at and end, of f.
+type block struct {
+	f       *Func
+	r       *Region
+	at, end int
+	name    string
+	fn      *Func  // its function, numbered from 0
+	free    []V    // its arguments, in the function's order
+	res     []V    // its results
+	again   []Stmt // the comparisons made again after the call
+	consts  []V    // its constants' values, in the order of the function's statements
+	key     string // its text, its constants and ranges abstracted
+	literal []string
+	copied  map[V]bool // what is made again inside it, made before it too
+	call    []Stmt     // what it becomes
+}
+
+func (o *outliner) index(f *Func) {
+	d := map[V]*Stmt{}
+	if o.of == nil {
+		o.of = map[*Func]map[V]V{}
+	}
+	of := map[V]V{}
+	o.of[f] = of
+	for p, q := range f.same {
+		of[p] = q
+	}
+	f.Walk(func(r *Region) {
+		for _, pi := range r.Pis {
+			of[pi.V] = pi.Of
+		}
+		for i := range r.Stmts {
+			for _, v := range r.Stmts[i].Res {
+				d[v] = &r.Stmts[i]
+			}
+		}
+	})
+	o.def[f] = d
+}
+
+// innermost is, of each region of f, its first block that holds no other, made ready to be a call; a block that is not to be one
+// loses its marks on the way.
+func (o *outliner) innermost(f *Func, r *Region) []*block {
+	if r == nil {
+		return nil
+	}
+	var out []*block
+	for i := range r.Stmts {
+		for _, sub := range r.Stmts[i].Sub {
+			out = append(out, o.innermost(f, sub)...)
+		}
+	}
+	out = append(out, o.innermost(f, r.Then)...)
+	out = append(out, o.innermost(f, r.Else)...)
+	for again := true; again; {
+		again = false
+		var marks []int
+		for i := range r.Stmts {
+			if IsBlockMark(&r.Stmts[i]) {
+				marks = append(marks, i)
+			}
+		}
+		begins := 0
+		for _, m := range marks {
+			if r.Stmts[m].Name != BlockPrefix {
+				begins++
+			}
+		}
+		if begins == 0 { // a last mark whose first was another region's
+			for i := len(marks) - 1; i >= 0; i-- {
+				r.Stmts = append(r.Stmts[:marks[i]:marks[i]], r.Stmts[marks[i]+1:]...)
+			}
+			return out
+		}
+		var ready []*block
+		for k, at := range marks {
+			if r.Stmts[at].Name == BlockPrefix {
+				continue
+			}
+			if k+1 == len(marks) { // a block that does not end in its region: it stays where it is
+				r.Stmts = append(r.Stmts[:at:at], r.Stmts[at+1:]...)
+				again = true
+				break
+			}
+			end := marks[k+1]
+			if r.Stmts[end].Name != BlockPrefix {
+				continue // another block begins inside it
+			}
+			body := r.Stmts[at+1 : end]
+			if marked(body) {
+				continue // a block below it is a call first
+			}
+			if n := size(body); n < o.small || o.guardedIn(f, body) {
+				r.Stmts = append(append(r.Stmts[:at:at], r.Stmts[at+1:end]...), r.Stmts[end+1:]...)
+				again = true
+				break
+			}
+			ready = append(ready, o.shape(f, r, at, end, strings.TrimPrefix(r.Stmts[at].Name, BlockPrefix)))
+		}
+		if !again {
+			return append(out, ready...)
+		}
+	}
+	return out
+}
+
+// marked says a block's statements' regions hold a mark.
+func marked(ss []Stmt) bool {
+	for _, s := range ss {
+		for _, sub := range s.Sub {
+			if markedIn(sub) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func markedIn(r *Region) bool {
+	if r == nil {
+		return false
+	}
+	for i := range r.Stmts {
+		if IsBlockMark(&r.Stmts[i]) {
+			return true
+		}
+	}
+	return marked(r.Stmts) || markedIn(r.Then) || markedIn(r.Else)
+}
+
+// size is how many statements there are, their regions' included.
+func size(ss []Stmt) int {
+	n := len(ss)
+	for _, s := range ss {
+		for _, sub := range s.Sub {
+			n += regionSize(sub)
+		}
+	}
+	return n
+}
+
+func regionSize(r *Region) int {
+	if r == nil {
+		return 0
+	}
+	return size(r.Stmts) + regionSize(r.Then) + regionSize(r.Else)
+}
+
+// guardedIn says the block chooses by a truth value made before it and not by a comparison, whose π-parameters only its making
+// justifies (W6): a parameter would hide it, so the block stays where it is.
+func (o *outliner) guardedIn(f *Func, body []Stmt) bool {
+	free := map[V]bool{}
+	for _, v := range freeIn(&Region{Stmts: body, T: TYield}) {
+		if d := o.def[f][v]; d == nil || !o.guard(f, d) && d.Op != OLen {
+			free[v] = true
+		}
+	}
+	found := false
+	var walk func(r *Region)
+	walk = func(r *Region) {
+		if r == nil || found {
+			return
+		}
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if s.Op == OIf && free[s.Args[0]] && (len(s.Sub[0].Pis) > 0 || len(s.Sub[1].Pis) > 0) {
+				found = true
+			}
+			for _, sub := range s.Sub {
+				walk(sub)
+			}
+		}
+		if r.T == TBranch {
+			found = found || free[r.Cond] && (len(r.Then.Pis) > 0 || len(r.Else.Pis) > 0)
+			walk(r.Then)
+			walk(r.Else)
+		}
+	}
+	walk(&Region{Stmts: body, T: TYield})
+	return found
+}
+
+// shape is a block's function, its arguments and results, its constants and its key.
+func (o *outliner) shape(f *Func, r *Region, at, end int, name string) *block {
+	b := &block{f: f, r: r, at: at, end: end, name: name, copied: map[V]bool{}}
+	body := append([]Stmt(nil), r.Stmts[at+1:end]...)
+	blk := &Region{Stmts: body, T: TYield}
+	free := freeIn(blk)
+	// a comparison a π inside reads is made again inside, where the π's guard is (W6), and a length it compares
+	for again := true; again; {
+		again = false
+		for _, v := range free {
+			if d := o.def[f][v]; d != nil && (o.guard(f, d) || d.Op == OLen || d.Op == OConst) {
+				c := *d
+				c.Args, c.Res = append([]V(nil), d.Args...), append([]V(nil), d.Res...)
+				blk.Stmts = append([]Stmt{c}, blk.Stmts...)
+				b.copied[v] = true
+				again = true
+			}
+		}
+		free = freeIn(blk)
+	}
+	// its results, what it makes that what follows reads; a comparison what follows reads is made after the call, where a π's guard
+	// is (W6)
+	tail := &Region{Stmts: r.Stmts[end+1:], T: r.T, Args: r.Args, Cond: r.Cond, Then: r.Then, Else: r.Else}
+	read := map[V]bool{}
+	for _, v := range freeIn(tail) {
+		read[v] = true
+	}
+	for _, s := range body {
+		for _, v := range s.Res {
+			if read[v] && o.guard(f, &s) {
+				b.again = append(b.again, s)
+				for _, a := range s.Args {
+					read[a] = true
+				}
+			}
+		}
+	}
+	in := map[V]bool{}
+	for _, s := range body {
+		for _, v := range s.Res {
+			if read[v] && !o.guard(f, &s) && !in[v] {
+				b.res, in[v] = append(b.res, v), true
+			}
+		}
+	}
+	blk.Args = b.res
+	b.free = free
+	fn := &Func{}
+	num := map[V]V{}
+	var of []V // a number's value
+	var types []string
+	number := func(v V) V {
+		if w, ok := num[v]; ok {
+			return w
+		}
+		w := V(len(types))
+		num[v] = w
+		of = append(of, v)
+		types = append(types, f.Types[v])
+		return w
+	}
+	for _, v := range free {
+		fn.Params = append(fn.Params, number(v))
+	}
+	fn.Body = renumber(blk, number)
+	for _, v := range b.res {
+		fn.Results = append(fn.Results, f.Types[v])
+	}
+	fn.Types = types
+	// its constants in the order of its statements, and its key with them and its ranges abstracted
+	key := &Func{Params: fn.Params, Body: cloneRegion(fn.Body), Types: make([]string, len(types))}
+	for i, t := range types {
+		key.Types[i] = o.repOf(t)
+	}
+	for _, t := range fn.Results {
+		key.Results = append(key.Results, o.repOf(t))
+	}
+	var walk func(src, dst *Region)
+	walk = func(src, dst *Region) {
+		if src == nil {
+			return
+		}
+		for i := range src.Stmts {
+			s := &src.Stmts[i]
+			if isIntConst(s) && isInt(f.Types[of[s.Res[0]]]) && !in[of[s.Res[0]]] {
+				b.consts = append(b.consts, of[s.Res[0]])
+				b.literal = append(b.literal, s.Lit.String())
+				dst.Stmts[i].Lit = core.Name("k")
+			}
+			for k, sub := range s.Sub {
+				walk(sub, dst.Stmts[i].Sub[k])
+			}
+		}
+		walk(src.Then, dst.Then)
+		walk(src.Else, dst.Else)
+	}
+	walk(fn.Body, key.Body)
+	b.fn = fn
+	b.key = Print(&Program{Target: o.tg.Name, Stage: StageP, Funcs: []*Func{key}})
+	return b
+}
+
+func isIntConst(s *Stmt) bool { return s.Op == OConst && s.Lit != nil && s.Lit.Kind == core.KInt }
+
+// group makes one function of each class of blocks of one key, with a parameter at each constant they disagree on, and puts each
+// block's call in its place.
+func (o *outliner) group(bs []*block) {
+	classes := map[string][]*block{}
+	var keys []string
+	for i, b := range bs {
+		k := b.key
+		if PlantNoBlockShare {
+			k += fmt.Sprint(i)
+		}
+		if classes[k] == nil {
+			keys = append(keys, k)
+		}
+		classes[k] = append(classes[k], b)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		cl := classes[k]
+		if o.reuse(k, cl) {
+			continue
+		}
+		g := cl[0].fn
+		varies := map[int]bool{}
+		for _, b := range cl[1:] {
+			for i, l := range b.literal {
+				if l != cl[0].literal[i] {
+					varies[i] = true
+				}
+			}
+			for i, t := range b.fn.Types { // the hull of their ranges
+				g.Types[i] = hullType(g.Types[i], t)
+			}
+			for i, t := range b.fn.Results {
+				g.Results[i] = hullType(g.Results[i], t)
+			}
+		}
+		// a constant they disagree on is a parameter, and its statement leaves the body
+		ci := 0
+		var extra []V
+		var lift func(r *Region)
+		lift = func(r *Region) {
+			if r == nil {
+				return
+			}
+			var out []Stmt
+			for i := range r.Stmts {
+				s := r.Stmts[i]
+				if isIntConst(&s) && isInt(g.Types[s.Res[0]]) {
+					c := ci
+					ci++
+					if varies[c] {
+						extra = append(extra, s.Res[0]) // its set the hull of the blocks'
+						continue
+					}
+				}
+				for _, sub := range s.Sub {
+					lift(sub)
+				}
+				out = append(out, s)
+			}
+			r.Stmts = out
+			lift(r.Then)
+			lift(r.Else)
+		}
+		lift(g.Body)
+		// two parameters every call gives one value renamed are one (W6 reads a π's source through them)
+		for i := range cl[0].free {
+			for j := 0; j < i; j++ {
+				one := true
+				for _, b := range cl {
+					one = one && o.root(b.f, b.free[i]) == o.root(b.f, b.free[j])
+				}
+				if one {
+					if g.same == nil {
+						g.same = map[V]V{}
+					}
+					if _, has := g.same[g.Params[i]]; !has {
+						g.same[g.Params[i]] = g.Params[j]
+					}
+				}
+			}
+		}
+		g.Params = append(g.Params, extra...)
+		if len(g.Results) == 0 { // a call has a value: what does only effects answers 0, which nothing reads
+			z := V(len(g.Types))
+			g.Types = append(g.Types, "int")
+			g.Body.Stmts = append(g.Body.Stmts, Stmt{Op: OConst, Lit: core.Int(0), Res: []V{z}})
+			g.Body.Args = []V{z}
+			g.Results = []string{"int"}
+		}
+		text := Print(&Program{Target: o.tg.Name, Stage: StageP, Funcs: []*Func{g}})
+		sum := sha256.Sum256([]byte(text))
+		g.Name = strings.NewReplacer("/", ".", "#", "~", ":", ".").Replace(fmt.Sprintf("%s~%x", cl[0].name, sum[:5]))
+		o.made = append(o.made, g)
+		calleeMu.Lock()
+		regOf(o.tg).callees[calleeKey{g.Name, false}] = g
+		calleeMu.Unlock()
+		registerProgramFunc(o.tg, g)
+		if o.byKey == nil {
+			o.byKey = map[string][]*shared{}
+		}
+		o.byKey[k] = append(o.byKey[k], &shared{g: g, lit: cl[0].literal, varies: varies})
+		for _, b := range cl {
+			o.callOf(b, g, varies)
+		}
+	}
+	// each block's call in its place, the last of a region first, so that the others' places stand
+	sort.SliceStable(bs, func(i, j int) bool { return bs[i].at > bs[j].at })
+	for _, b := range bs {
+		r := b.r
+		r.Stmts = append(append(append([]Stmt(nil), r.Stmts[:b.at]...), b.call...), r.Stmts[b.end+1:]...)
+	}
+}
+
+// shared is a function made of a key's blocks: their first's constants, and those that are its parameters.
+type shared struct {
+	g      *Func
+	lit    []string
+	varies map[int]bool
+}
+
+// reuse makes a class's blocks calls of a function an earlier round made of their key, where they agree with it on every constant
+// it keeps and on the parameters it reads as one; its sets are then the hull of theirs too.
+func (o *outliner) reuse(k string, cl []*block) bool {
+	if PlantNoBlockShare {
+		return false
+	}
+	for _, sh := range o.byKey[k] {
+		fits := true
+		for _, b := range cl {
+			for i, l := range b.literal {
+				fits = fits && (sh.varies[i] || i < len(sh.lit) && l == sh.lit[i])
+			}
+			for p, q := range sh.g.same {
+				pi, qi := -1, -1
+				for i, x := range sh.g.Params {
+					if x == p {
+						pi = i
+					}
+					if x == q {
+						qi = i
+					}
+				}
+				fits = fits && pi >= 0 && qi >= 0 && pi < len(b.free) && qi < len(b.free) && o.root(b.f, b.free[pi]) == o.root(b.f, b.free[qi])
+			}
+		}
+		if !fits {
+			continue
+		}
+		for _, b := range cl {
+			for i, t := range b.fn.Types {
+				if i < len(sh.g.Types) {
+					sh.g.Types[i] = hullType(sh.g.Types[i], t)
+				}
+			}
+			for i, t := range b.fn.Results {
+				if i < len(sh.g.Results) {
+					sh.g.Results[i] = hullType(sh.g.Results[i], t)
+				}
+			}
+			o.callOf(b, sh.g, sh.varies)
+		}
+		registerProgramFunc(o.tg, sh.g)
+		return true
+	}
+	return false
+}
+
+// callOf is a block's call of g, its varying constants given.
+func (o *outliner) callOf(b *block, g *Func, varies map[int]bool) {
+	{
+		{
+			args := append([]V(nil), b.free...)
+			var call []Stmt
+			for i, v := range b.consts {
+				if varies[i] {
+					if !b.copied[v] {
+						call = append(call, *o.def[b.f][v])
+					}
+					args = append(args, v)
+				}
+			}
+			res := b.res
+			if len(res) == 0 {
+				u := V(len(b.f.Types))
+				b.f.Types = append(b.f.Types, "int")
+				res = []V{u}
+			}
+			call = append(call, Stmt{Op: OCall, Name: g.Name, Args: args, Res: res})
+			for _, s := range b.again {
+				c := s
+				c.Args, c.Res = append([]V(nil), s.Args...), append([]V(nil), s.Res...)
+				call = append(call, c)
+			}
+			b.call = call
+		}
+	}
+}
+
+var rangeIn = regexp.MustCompile(`int (-?[0-9]+) (-?[0-9]+)`)
+
+// repOf is a set as its representation: a range the word, unless the target holds one in a narrower scalar; a table's element by its
+// width.
+func (o *outliner) repOf(t string) string {
+	// a range is its rung: the signed word, the unsigned one, or itself past both (another representation, not abstracted)
+	rung := func(s string) string {
+		m := rangeIn.FindStringSubmatch(s)
+		lo, _ := new(big.Int).SetString(m[1], 10)
+		hi, _ := new(big.Int).SetString(m[2], 10)
+		switch {
+		case lo.IsInt64() && hi.IsInt64() && o.tg.ScalarWidth == 32 && lo.Int64() >= -1<<31 && hi.Int64() < 1<<31:
+			return "int32"
+		case lo.IsInt64() && hi.IsInt64():
+			return "int S"
+		case lo.Sign() >= 0 && hi.IsUint64():
+			return "int U"
+		}
+		return s
+	}
+	out := rangeIn.ReplaceAllStringFunc(t, rung)
+	if strings.HasPrefix(t, "array ") || strings.HasPrefix(t, "buffer ") {
+		return fmt.Sprintf("%s/%d", out, ElemBytes(o.tg, t))
+	}
+	return out
+}
+
+// hullType is the least set of both, where they differ only in their ranges' ends.
+func hullType(a, b string) string {
+	if a == b {
+		return a
+	}
+	if a == "int" || b == "int" { // ℤ is a representation of its own, which no range shares
+		return a
+	}
+	if strings.HasPrefix(a, "array ") != strings.HasPrefix(b, "array ") {
+		return a
+	}
+	ra, rb := rangeIn.FindAllStringSubmatchIndex(a, -1), rangeIn.FindAllStringSubmatchIndex(b, -1)
+	if len(ra) != len(rb) || rangeIn.ReplaceAllString(a, "int") != rangeIn.ReplaceAllString(b, "int") {
+		return a
+	}
+	out, last := "", 0
+	for k := range ra {
+		alo, _ := new(big.Int).SetString(a[ra[k][2]:ra[k][3]], 10)
+		ahi, _ := new(big.Int).SetString(a[ra[k][4]:ra[k][5]], 10)
+		blo, _ := new(big.Int).SetString(b[rb[k][2]:rb[k][3]], 10)
+		bhi, _ := new(big.Int).SetString(b[rb[k][4]:rb[k][5]], 10)
+		if blo.Cmp(alo) < 0 {
+			alo = blo
+		}
+		if bhi.Cmp(ahi) > 0 {
+			ahi = bhi
+		}
+		out += a[last:ra[k][0]] + fmt.Sprintf("int %s %s", alo, ahi)
+		last = ra[k][1]
+	}
+	return out + a[last:]
+}
+
+// freeIn is what a region reads and does not make, in the order it is first read.
+func freeIn(r *Region) []V {
+	made := map[V]bool{}
+	used := map[V]bool{}
+	first := map[V]int{}
+	note := func(v V) {
+		used[v] = true
+		if _, ok := first[v]; !ok {
+			first[v] = len(first)
+		}
+	}
+	var walk func(r *Region)
+	walk = func(r *Region) {
+		if r == nil {
+			return
+		}
+		for _, p := range r.Params {
+			made[p] = true
+		}
+		for _, p := range r.Pis {
+			made[p.V] = true
+			note(p.Of)
+			note(p.Other)
+		}
+		for _, s := range r.Stmts {
+			for _, a := range s.Args {
+				note(a)
+			}
+			for _, a := range s.Store {
+				note(a)
+			}
+			for _, v := range s.Res {
+				made[v] = true
+			}
+			for _, sub := range s.Sub {
+				walk(sub)
+			}
+		}
+		for _, a := range r.Args {
+			note(a)
+		}
+		if r.T == TBranch {
+			note(r.Cond)
+			walk(r.Then)
+			walk(r.Else)
+		}
+	}
+	walk(r)
+	var out []V
+	for v := range used {
+		if !made[v] && v >= 0 {
+			out = append(out, v)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return first[out[i]] < first[out[j]] })
+	return out
+}
+
+// renumber is a copy of r with each value numbered by num.
+func renumber(r *Region, num func(V) V) *Region {
+	if r == nil {
+		return nil
+	}
+	out := &Region{T: r.T}
+	for _, p := range r.Params {
+		out.Params = append(out.Params, num(p))
+	}
+	for _, p := range r.Pis {
+		out.Pis = append(out.Pis, Pi{V: num(p.V), Of: num(p.Of), Other: num(p.Other), Rel: p.Rel, Len: p.Len})
+	}
+	for _, s := range r.Stmts {
+		t := s
+		t.Args, t.Res, t.Sub, t.Store = nil, nil, nil, nil
+		for _, a := range s.Args {
+			t.Args = append(t.Args, num(a))
+		}
+		for _, a := range s.Store {
+			t.Store = append(t.Store, num(a))
+		}
+		for _, v := range s.Res {
+			t.Res = append(t.Res, num(v))
+		}
+		for _, sub := range s.Sub {
+			t.Sub = append(t.Sub, renumber(sub, num))
+		}
+		out.Stmts = append(out.Stmts, t)
+	}
+	for _, a := range r.Args {
+		out.Args = append(out.Args, num(a))
+	}
+	if r.T == TBranch {
+		out.Cond = num(r.Cond)
+		out.Then, out.Else = renumber(r.Then, num), renumber(r.Else, num)
+	}
+	return out
+}

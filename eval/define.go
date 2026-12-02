@@ -158,7 +158,7 @@ func (p *Program) Kinds() error {
 	var ns []string
 	for n, sig := range p.Sigs {
 		d := p.Defs[n]
-		if _, host := p.Target.Prims[n]; host || d == nil || p.applied[n] || d.Kind != core.KFn || len(d.Params) != len(sig.Params) {
+		if _, host := p.Target.Prims[n]; host || d == nil || sig == nil || p.applied[n] || d.Kind != core.KFn || len(d.Params) != len(sig.Params) {
 			continue
 		}
 		stated := true

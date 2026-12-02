@@ -388,6 +388,9 @@ func termShow(a iv) string {
 // ToP is the step from IR_A to IR_P for one decided function: Finalize, then
 // the verifier (W1–W10).
 func ToP(tg *emit.Target, f *Func) error {
+	if f.final { // IR_P already, its facts its caller's (Outline)
+		return nil
+	}
 	// NOTHING IS PRINTED FROM A RESIDUAL THAT STILL CARRIES AN OBLIGATION. Every
 	// printer comes through here, so this is where "decided" is required and
 	// not assumed (hazard-2026-10-02).

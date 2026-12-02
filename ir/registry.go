@@ -17,6 +17,8 @@ type registry struct {
 	keptOn []string
 	// keptLeg are the kept definitions' decisions, callees first
 	keptLeg []KeptCount
+	// blocked are the functions Final took whose blocks wait for Outline
+	blocked []*Func
 }
 
 type registryKey struct{}

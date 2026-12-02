@@ -280,7 +280,11 @@ func registerProgramFunc(tg *emit.Target, f *Func) {
 	var args, holes []string
 	for i, p := range f.Params {
 		args = append(args, f.Types[p])
-		holes = append(holes, fmt.Sprintf("%%%d", i+1))
+		if i < 9 {
+			holes = append(holes, fmt.Sprintf("%%%d", i+1))
+		} else { // a template's bare hole is one digit (llvm's fill): %10 would be %1 and a 0
+			holes = append(holes, fmt.Sprintf("%%{%d}", i+1))
+		}
 	}
 	res := ""
 	var results []string
@@ -289,14 +293,14 @@ func registerProgramFunc(tg *emit.Target, f *Func) {
 	case 0:
 	case 1:
 		res = f.Results[0]
-		ret = llvmType(res)
+		ret = llvmTypeOn(tg, res)
 	default:
 		// SEVERAL RESULTS are the product's factors (ADR 0113, Proposition C): an
 		// aggregate the call's projections take apart (ir/llvm's call)
 		results = append(results, f.Results...)
 		var ts []string
 		for _, r := range f.Results {
-			ts = append(ts, llvmType(r))
+			ts = append(ts, llvmTypeOn(tg, r))
 		}
 		ret = "{ " + strings.Join(ts, ", ") + " }"
 	}
@@ -358,6 +362,33 @@ func llvmType(t string) string {
 		return "i64"
 	}
 	return "ptr"
+}
+
+// llvmTypeOn is a result's LLVM type as ir/llvm's printer has it (llty): an integer of the word or the unsigned word i64, a double,
+// a host's scalar, and every other a pointer.
+func llvmTypeOn(tg *emit.Target, t string) string {
+	switch {
+	case core.IsCell(t), t == "string", ElemOf(tg, t) != "", strings.HasPrefix(t, "map "):
+		return "ptr"
+	case t == "bool":
+		return "i1"
+	}
+	if _, _, ok := core.IntRangeBig(t); ok || core.UnboundedRange(t) {
+		return "i64"
+	}
+	switch tg.ValueType(t) {
+	case "int":
+		return "i64"
+	case "bool":
+		return "i1"
+	case "f64":
+		return "double"
+	}
+	switch h := tg.HostType(t); h {
+	case "i64", "i1", "double":
+		return h
+	}
+	return llvmType(t)
 }
 
 func llvmName(n string) string { return LLVMName(n) }

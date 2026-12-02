@@ -181,6 +181,13 @@ func inlinePlan(tg *emit.Target, f *Func, plan map[*Stmt]string, fs []fact) (int
 	var err error
 	ren := map[V]V{}
 	count := 0
+	// where the program's definitions are blocks, a target's term is one too (outline.go)
+	blocks := false
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			blocks = blocks || IsBlockMark(&r.Stmts[i])
+		}
+	})
 	var region func(r *Region)
 	region = func(r *Region) {
 		var out []Stmt
@@ -201,7 +208,14 @@ func inlinePlan(tg *emit.Target, f *Func, plan map[*Stmt]string, fs []fact) (int
 			}
 			count++
 			if s.Op == OCall || !s.Op.IsArith() {
+				blocks := blocks && !(s.Op == OCall && tg.IsBottom(s.Name)) // a call into ∅ ends its region, as itself
+				if blocks {
+					out = append(out, BlockMark(def))
+				}
 				out = inlineInto(f, out, c, s.Args, s.Res, ren)
+				if blocks {
+					out = append(out, BlockMark(""))
+				}
 				continue
 			}
 			// THE INTERPRETATION IS A HOMOMORPHISM, so what was proven of f(x) holds

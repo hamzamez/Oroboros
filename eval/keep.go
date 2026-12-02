@@ -75,7 +75,7 @@ func (p *Program) keeping(sigs []*core.Sig, note func(string)) {
 		if w := os.Getenv("ORO_IRA"); w != "" {
 			os.WriteFile(w+".cb", []byte(ir.Print(&ir.Program{Target: p.Target.Name, Stage: ir.StageA, Funcs: []*ir.Func{fn}})), 0o644)
 		}
-		return ir.KeepCallback(p.Target, fn, sig, sigs, q, func(n ir.Note) {
+		return ir.KeepCallback(p.Target, fn, sig, sigs, q, p.outlineAt("llvm"), func(n ir.Note) {
 			if note != nil && n.Text != "" {
 				note(n.Text)
 			}

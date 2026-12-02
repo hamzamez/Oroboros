@@ -22,13 +22,22 @@ type Program struct {
 	env        *core.Env
 	hostAt     map[int]string  // the C struct a place is held as, from its beginning
 	applied    map[string]bool // the definitions something calls
+	general    bool            // a block's integer arguments are values (general)
+	blocks     bool            // a definition's call a block of its own (ir.Outline)
 	slots, cbs int             // how many there are
 	keep       func(e *ev, name, q string, f Val, d core.CallbackDecl, cs emit.CallbackSig, held map[int]slot) error
 }
 
+// byBlocks says a target's functions are by shape (ir.Outline): LLVM's, where the code is the program's own and its size is the
+// measure; the hosts' printers are given every block spliced back for now. ORO_NOBLOCKS says no.
+func byBlocks(tg *emit.Target) bool {
+	b, _ := tg.ResolveBackend()
+	return b == "llvm" && os.Getenv("ORO_NOBLOCKS") == ""
+}
+
 // New is a resolved program for its target.
 func New(tg *emit.Target, p *core.Resolved) *Program {
-	return &Program{Resolved: p, Target: tg, rd: &reader{memo: map[*core.Term]Exp{}}, claimed: map[string]status{}, hostAt: map[int]string{}, applied: map[string]bool{}}
+	return &Program{Resolved: p, Target: tg, rd: &reader{memo: map[*core.Term]Exp{}}, claimed: map[string]status{}, hostAt: map[int]string{}, applied: map[string]bool{}, blocks: byBlocks(tg), general: byBlocks(tg) && os.Getenv("ORO_NOGEN") == ""}
 }
 
 // flat is a header whose records and products are their components, in order: a boundary's are a value's atoms.
@@ -258,6 +267,15 @@ func (e *ev) unknown(ty string, params *[]ir.V) Val {
 // Run is the program's run as a function: its entry point `main`, and on a target printed as LLVM IR the process's end after it
 // (ADR 0093), decided.
 func Run(tg *emit.Target, r *core.Resolved, checked bool, note func(string)) (*ir.Func, *ir.Legality, string, error) {
+	f, leg, entry, err := run(tg, r, checked, note, true)
+	if err != nil && byBlocks(tg) && !PlantGeneralVerdict { // the size dial never changes a verdict (general)
+		ir.ForgetBlocked(tg)
+		return run(tg, r, checked, note, false)
+	}
+	return f, leg, entry, err
+}
+
+func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), general bool) (*ir.Func, *ir.Legality, string, error) {
 	entry := ""
 	for _, q := range r.Exports {
 		if q == "main" || strings.HasSuffix(q, ".main") {
@@ -275,8 +293,15 @@ func Run(tg *emit.Target, r *core.Resolved, checked bool, note func(string)) (*i
 	if err := env.CheckProgram(nil); err != nil {
 		return nil, nil, "", err
 	}
+	if err := r.CheckAddresses(tg); err != nil {
+		return nil, nil, "", err
+	}
+	if err := r.CheckSpread(); err != nil {
+		return nil, nil, "", err
+	}
 	p := New(tg, r)
 	p.env = env
+	p.general = p.general && general
 	def := r.Defs[entry]
 	if def.Kind != core.KFn || len(def.Params) != 0 {
 		return nil, nil, "", fmt.Errorf("main takes no arguments")
@@ -308,6 +333,18 @@ func Run(tg *emit.Target, r *core.Resolved, checked bool, note func(string)) (*i
 	}
 	if err := leg.RefusalUnder(entry, tg, checked); err != nil {
 		return nil, nil, "", err
+	}
+	if err := p.Kinds(); err != nil {
+		return nil, nil, "", err
+	}
+	ir.SelectShifts(tg, f)
+	if b, _ := tg.ResolveBackend(); p.blocks {
+		if err := ir.Final(tg, f); err != nil {
+			return nil, nil, "", err
+		}
+		if _, err := ir.Outline(tg, p.outlineAt(b)); err != nil {
+			return nil, nil, "", err
+		}
 	}
 	return f, leg, strings.TrimPrefix(entry, "#"), leg.SizeRefusal(entry, tg)
 }

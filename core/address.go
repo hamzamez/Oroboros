@@ -62,6 +62,9 @@ func noAddresses(p *Program, terms []*Term, trusted map[string]bool, th TargetTh
 	sort.Strings(qs)
 	for _, q := range qs {
 		sig := p.Sigs[q]
+		if sig == nil {
+			continue
+		}
 		has := HasAddress(sig.Result, false)
 		for _, r := range sig.Results {
 			has = has || HasAddress(r, false)

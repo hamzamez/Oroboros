@@ -91,7 +91,14 @@ its operations as the theory's instances inlined; any other function is left who
 printer writes it, `a < b || a == b && c < d`, it runs at the printer's speed (1.7 ns against 1.6–2.4). `PlantDoubleDigitsSwapped`,
 `TestTheDoubleWordIsItsTheoryOnGo`. Stage C's first piece, built: a quotient and a remainder of a natural of E by a constant 2^k, the theory's `shrq~k` and `remp~k`
 (k each instance's constant, so every shift fuses), `ascription-double` (and the book's `down.oro`) on Go by them, 1.65 ns against
-the printer's 1.64. Next, stage C, in the order the corpus needs it (on Go five files use E: `Div64` ten times in four, `Mul64`, the
+the printer's 1.64. Then a signed quotient and remainder by 2^k (`shrs~k`, `rems~k`: a negative dividend raised by −[h ≥ 2⁶³] & (2^k − 1),
+ℤ's & being 2-adic, no branch), the midpoint and `three_quarters` on Go by them; and the kernel restated ([iota](../gauntlet/results/iota-2026-12-02.md)):
+a sum, a difference or a product of two digits is named once and read back as its two digits, `s >> 64` and `s & (2⁶⁴ − 1)`, so
+Go's printer gives both by one `bits.Add64`, `Sub64` or `Mul64`, where the carry was a comparison and the product written twice
+(three_quarters 1.68 → 1.37 ns, the printer's 1.38). Stage B's "at the printer's speed" compared an export Go inlined with one it
+did not: Go's inliner reads source (a budget of 80), and the expansion's one variable per value passes it, so none of
+`double-word`'s seven exports is inlined where five were; at a Go caller `overflows` is 2.6 ns against 1.9 with the same
+instructions. The cure is the Go printer's, not the theory's: a value read once printed at its read. Next, stage C, in the order the corpus needs it (on Go five files use E: `Div64` ten times in four, `Mul64`, the
 kernel, ten in five): (1) **the digits carry their value's facts**: a natural x ∈ [lo, hi] split into (h, l) has
 h ∈ [⌊lo / 2⁶⁴⌋, ⌊hi / 2⁶⁴⌋], a proven fact, written as an ascription, without which no precondition on a digit is decidable at
 its site; (2) **a quotient and a remainder by a positive constant**: `divu(h, l, d) where h < d` is `(h * b + l) / d`, the

@@ -32,6 +32,8 @@ var doubleSigs = map[string]struct{ params, results []string }{
 	"eq":   {[]string{digitSet, digitSet, digitSet, digitSet}, []string{"bool"}},
 	"shrq": {[]string{digitSet, digitSet}, []string{digitSet}}, // shrq~k, k its constant first parameter
 	"remp": {[]string{digitSet, digitSet}, []string{digitSet}},
+	"shrs": {[]string{digitSet, digitSet}, []string{digitSet}},
+	"rems": {[]string{digitSet, digitSet}, []string{"int -9223372036854775808 9223372036854775807"}},
 }
 
 // PlantDoubleNoCarry drops the theory's carry out of a sum's low digit: TestTheDoubleWordsTheoryIsTheIntegers must see a wrong sum.
@@ -75,7 +77,7 @@ func doubleFunc(tgt *Target, fn string) (*LimbInstance, error) {
 	fail := func(err error) error { return fmt.Errorf("the double word's %s does not check: %w", fn, err) }
 	src := doubleSrc
 	if PlantDoubleNoCarry {
-		src = strings.Replace(src, "c = if l < al { 1 } else { 0 }", "c = 0", 1)
+		src = strings.Replace(src, "(ah + bh + (s >> 64))", "(ah + bh)", 1)
 	}
 	forms, err := core.ReadModule(src, "emit/double.oro", "dbl/e")
 	if err != nil {

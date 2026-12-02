@@ -982,12 +982,26 @@ export fn mid(lo ∈ -2^63..2^63-1, hi ∈ -2^63..2^63-1) (-2^63..2^63-1) { (lo 
 note: integers-mid: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func IntegersMid(v0 int, v1 int) int {
-    v23l, v23c := bits.Add64(uint64(v0), uint64(v1), 0)
-    v23h := uint64(v0 >> 63) + uint64(v1 >> 63) + v23c
-    v25bl, v25bc := bits.Add64(v23l, uint64(int64(v23h)>>63)&uint64(1), 0)
-    v25ql := v25bl>>1 | (v23h+v25bc)<<63
-    v25 := int(v25ql)
-    return v25
+…
+    v25 := (v0 >> 63)
+…
+    v31l, v31c := bits.Add64(v23, v27, 0)
+…
+    v37 := (v34 + v36)
+…
+    v51 := ((v38 >> 63))
+    v52 := (int(v51))
+    v53 := (0 - v52)
+    v55 := (v53 & 1)
+    v56l, v56c := bits.Add64(v47, uint64(v55), 0)
+…
+    v67 := ((v65 >> 1))
+…
+    v78 := (v77 << 63)
+    v79 := (uint64(v78))
+    v80 := ((v67 | v79))
+    v81 := (int(v80))
+    return v81
 }
 ```
 
@@ -997,7 +1011,13 @@ Read it as arithmetic on two-digit numbers in base 2⁶⁴, the way you add on p
   h = h₁ + h₂ + c. A word enters as its sign spread over the high digit, `v0 >> 63`, which is 0 for
   a natural and all ones for a negative number.
 - **The half.** `/` rounds toward zero, and a shift right rounds down, so a negative odd sum is
-  first raised by one, (x + [x < 0]) >> 1. The result is a word, so only its low digit is computed.
+  first raised by one, (x + [x < 0]) >> 1. [x < 0] is the high digit's top bit, `v38 >> 63`, and
+  the raise is −[x < 0] & 1, with no branch. The result is a word, so only its low digit is
+  computed: the low digit's bits shifted down, joined with the high digit's lowest bit.
+
+Each line is one of the language's own operations on the digits: the compiler's theory of the
+double word is written in the language. Only a sum, a difference or a product of two digits, read
+back as its two digits, is Go's (`bits.Add64`, `Sub64`, `Mul64`).
 
 On Windows the double word is LLVM's own 128-bit integer, on the JVM two `long`s; JavaScript has no
 64-bit integer at all and holds both parameters as `BigInt`. The bug is not caught by a clever
@@ -1030,16 +1050,18 @@ export fn compare(a ∈ -2^63..2^63-1, b ∈ -2^63..2^63-1) (-1..1) {
 ```go
 func IntegersCompare(v0 int, v1 int) int {
 …
-    v33 := (v31 - v32)
-    v34 := (uint64(v33))
-    v35 := ((v23 < v27))
+    v31l, v31c := bits.Sub64(v23, v27, 0)
+    v31h := uint64(0) - v31c
+…
+    v53 := (int(v38))
+    v54 := (v53 + -9223372036854775808)
 …
 ```
 
 `d` is never a word, only a pair of digits, and `d < 0` is a comparison of pairs: the high digits
-first, read signed, then the low ones. Here the low digits are subtracted and their borrow is a
-comparison, `v23 < v27`: the compiler writes the double word's operations in the language's own
-operations, where the midpoint above is still Go's `bits` functions.
+first, read signed, then the low ones. The low digits are subtracted by `bits.Sub64`, which gives
+the borrow with them, and a high digit is read signed by flipping its top bit, `v53 +
+-9223372036854775808`: the order of [−2⁶³, 2⁶³) carried onto the unsigned digits.
 
 **Past the double word, the integer itself.** A product of three words reaches 2¹⁸⁹, past every
 reading the machine has:
@@ -1357,15 +1379,15 @@ export fn scaled(n ∈ 0..2^40) (0..2^40) { square(n) / 2^40 }
 <!-- gen go docs/book/code/integers/down.oro -->
 ```go
 …
-    v15h0, _ := bits.Mul64(v9, v12)
+    v15h0, v15l := bits.Mul64(v9, v12)
 …
-    v34 := ((v31 >> 40))
+    v39 := ((v36 >> 40))
 …
-    v38 := (v37 << 24)
-    v39 := (uint64(v38))
-    v40 := ((v34 | v39))
-    v41 := (int(v40))
-    return v41
+    v43 := (v42 << 24)
+    v44 := (uint64(v43))
+    v45 := ((v39 | v44))
+    v46 := (int(v45))
+    return v46
 }
 ```
 

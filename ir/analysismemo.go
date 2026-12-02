@@ -194,6 +194,7 @@ func (x *irHash) stmt(s *Stmt) {
 	x.s(s.Via)
 	x.b(s.Realized)
 	x.b(s.FromTerm)
+	x.b(s.Held)
 	x.b(s.Lemma)
 	x.vs(s.Store)
 	x.u(uint64(s.RawW))

@@ -4,11 +4,12 @@
 // digits of the unsigned word U, (h, l), its integer h·B + l mod B², B = 2^64. Each operation is ℤ/B²'s, in the language's own
 // operations on the digits:
 //
-//   - a sum or a difference of digits taken mod B is U's ring operation (ADR 0082's fusion), and its carry or borrow is a
-//     comparison: l = (a + b) mod B carries exactly when l < a, and (a − b) mod B borrows exactly when a < b;
-//   - a product's low digit is U's product, and its high digit, ⌊a·b / B⌋, is `(a * b) >> 64`: a product of two digits in E and
-//     its read-back by a shift, E's one kernel, which every printer realizes (Go's bits.Mul64, the JVM's multiplyHigh corrected
-//     by the signs, LLVM's i128), and the only place the theory leans on E itself;
+//   - a sum, a difference or a product of two digits, s, is a value of E whose two digits are its read-backs, s mod B = s & (B − 1) and
+//     ⌊s / B⌋ = s >> 64: the low digit and the carry (0 or 1), the borrow (−1 or 0) or the product's high digit. This is E's one
+//     kernel, which every printer realizes (Go's bits.Add64, Sub64 and Mul64, the JVM's multiplyHigh corrected by the signs,
+//     LLVM's i128), and the only place the theory leans on E itself. s is named once and read twice, since work stays where it
+//     was written (ADR 0071): the host's full adder or product gives both digits at once, where a carry recomputed by a
+//     comparison, or a product written twice, costs one (measured, 1.68 ns against 1.38);
 //   - h_a·b_h·B² ≡ 0, so a product's high digit is ⌊a_l·b_l / B⌋ + a_l·b_h + a_h·b_l mod B;
 //   - an order is lexicographic on the digits; the signed reading's high digit is compared with its top bit flipped, which is
 //     the order of [−2^63, 2^63) carried onto [0, 2^64) by x ↦ x + 2^63 mod B.
@@ -22,16 +23,18 @@ b = 18446744073709551616
 // 2^63, the top bit of a digit
 t = 9223372036854775808
 
+// 2^64 − 1, a digit's every bit: s & m is s mod B whatever s's sign (ℤ's & is 2-adic), the read-back of s's low digit, which
+// needs no divisor past the word
+m = 18446744073709551615
+
 pub fn add(ah, al, bh, bl) {
-    l = (al + bl) mod b
-    c = if l < al { 1 } else { 0 }
-    ((ah + bh + c) mod b, l)
+    s = al + bl
+    ((ah + bh + (s >> 64)) mod b, s & m)
 }
 
 pub fn sub(ah, al, bh, bl) {
-    l = (al - bl) mod b
-    c = if al < bl { 1 } else { 0 }
-    ((ah - bh - c) mod b, l)
+    s = al - bl
+    ((ah - bh + (s >> 64)) mod b, s & m)
 }
 
 pub fn neg(h, l) {
@@ -39,8 +42,8 @@ pub fn neg(h, l) {
 }
 
 pub fn mul(ah, al, bh, bl) {
-    p = (al * bl) >> 64
-    ((p + al * bh + ah * bl) mod b, (al * bl) mod b)
+    q = al * bl
+    (((q >> 64) + al * bh + ah * bl) mod b, q & m)
 }
 
 // the unsigned reading's order, lexicographic
@@ -67,4 +70,19 @@ pub fn shrq(k, h, l) {
 // x mod 2^k for a natural x and 1 <= k <= 63: the low digit's low bits, k the instance's constant
 pub fn remp(k, h, l) {
     l & ((1 << k) - 1)
+}
+
+// trunc(x / 2^k) for a signed x: a negative one raised by 2^k − 1 first, since `/` truncates and a shift rounds down; the low
+// digit of the floor division of the 128-bit two's complement by 2^k is the natural's formula whatever the sign. The raise is
+// (2^k − 1)·[x < 0] = −[h ≥ 2^63] & (2^k − 1), ℤ's & being 2-adic (−1 & m = m), and [h ≥ 2^63] = h >> 63: no branch
+pub fn shrs(k, h, l) {
+    a = (0 - (h >> 63)) & ((1 << k) - 1)
+    (h2, l2) = add(h, l, 0, a)
+    shrq(k, h2, l2)
+}
+
+// x % 2^k for a signed x, truncated, its sign the dividend's: x mod 2^k, less 2^k where x < 0 and it is not 0; a word, read signed
+pub fn rems(k, h, l) {
+    r = remp(k, h, l)
+    if h >= t && r != 0 { r - (1 << k) } else { r }
 }

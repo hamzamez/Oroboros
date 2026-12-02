@@ -228,6 +228,11 @@ type Stmt struct {
 	// realization's term. In memory only: the decision counts the program's
 	// operations by them (ADR 0089), and `the` does not reach IR_P.
 	Realized, FromTerm bool
+	// Held marks the program's operation as the decision proved it before an expansion into a proven theory (ExpandDouble):
+	// the expansion changes no value, so legality, a statement about the program decided before ι is applied (ADR 0089), is
+	// that decision's, and a later one, which reads the theory's digits where the program's term stood, does not undo it. In
+	// memory only.
+	Held bool
 	// Lemma marks a term's product whose bound, Type, a theorem about the
 	// term proves where the intervals cannot: a power's square-and-multiply,
 	// each product x^k with k ≤ n (pow.go). In memory only, as FromTerm.
@@ -316,6 +321,9 @@ type Func struct {
 	// step to IR_P does not recompute it when nothing between has changed a
 	// value (Finalize). Never printed.
 	facts []fact
+	// taken is how many of the program's counted operations an expansion into a theory took out (ExpandDouble), each proven
+	// by the decision before it: every later decision counts them where they stood, as ι's are (ADR 0089). In memory only.
+	taken int
 	// exactDemand is D_A (exact.go), the operations past every word and E that
 	// the rung holds exactly, set by the pipeline before it runs. In memory only.
 	exactDemand map[V]bool

@@ -109,6 +109,25 @@ func TestBlochsMidpointIsProven(t *testing.T) {
 		!strings.Contains(code, "bits.Sub64") {
 		t.Errorf("the midpoint without lo <= hi: want hi − lo in the double word, got %v\n%s", err, code)
 	}
+	// where the double word is its theory on Go (ir/expanddouble.go), the quotient is digits, which the logic does not relate to
+	// hi − lo: the program's operations keep the decision's verdict from before the expansion (Held, ADR 0089's rule for ι)
+	ir.PlantExpansionRedecided = true
+	_, err = surfaceGen(t, "go", map[string]string{"p.oro": strings.Replace(src, " where lo <= hi", "", 1)})
+	ir.PlantExpansionRedecided = false
+	if err == nil {
+		t.Errorf("with PlantExpansionRedecided, the midpoint without lo <= hi should be refused on Go, so the witness can fail")
+	}
+	// and only a program the decision proved whole is expanded: a trapped operation keeps its trap under -checked
+	trapped := "use go\nexport fn f(a ∈ -2^63..2^63-1, b ∈ -2^63..2^63-1) (Int) { go.wadd((a + b) / 2 + a, 1) }\n"
+	if code, err := genChecked(t, "go", trapped); err != nil || !strings.Contains(code, "int overflow") {
+		t.Errorf("a trapped sum beside the double word, -checked: want its trap, got %v\n%s", err, code)
+	}
+	ir.PlantExpandUnproven = true
+	code, err = genChecked(t, "go", trapped)
+	ir.PlantExpandUnproven = false
+	if err != nil || strings.Contains(code, "int overflow") {
+		t.Errorf("with PlantExpandUnproven, the trap should be lost (Held), so the witness can fail: %v", err)
+	}
 }
 
 //  3. THE RELATIONS ARE READ WHERE THEY HOLD. A `where` assumed false is its

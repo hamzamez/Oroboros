@@ -134,6 +134,16 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 		if !arith && !word {
 			return
 		}
+		// THE PROGRAM'S OPERATION AS PROVEN BEFORE AN EXPANSION (Held): the theory's digits have no relation to the
+		// program's term (lo + (hi − lo) / 2 is proven by relating its quotient to hi − lo, which no digit is)
+		if s.Held && !PlantExpansionRedecided {
+			rep.Ops++
+			rep.Proven++
+			if arith {
+				s.Mode = MExact
+			}
+			return
+		}
 		v := fs[s.Res[0]].v
 		proven := v.within(wLo, wHi)
 		if word {
@@ -236,8 +246,15 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 		}
 		rep.Untrapped = append(rep.Untrapped, unprovenLine(s, v))
 	})
+	// and those an expansion took out, counted where they stood
+	rep.Ops += f.taken
+	rep.Proven += f.taken
 	return rep
 }
+
+// PlantExpansionRedecided decides the program's operations again after the double word's expansion, as before: Bloch's
+// midpoint without lo <= hi is refused on Go (TestBlochsMidpointIsProven).
+var PlantExpansionRedecided bool
 
 // inOrder visits f's statements in PROGRAM ORDER, depth first: a statement's
 // nested regions before the statement after it, a branch's two arms after its

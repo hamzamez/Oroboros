@@ -65,10 +65,10 @@ func TestTheAnalysisKeyHashesEveryField(t *testing.T) {
 		n    int
 		what string
 	}{
-		{Stmt{}, 18, "Stmt: irHash.stmt"},
+		{Stmt{}, 19, "Stmt: irHash.stmt"},
 		{Region{}, 8, "Region: irHash.region"},
 		{Pi{}, 5, "Region's π: irHash.region"},
-		{Func{}, 17, "Func: analysisKey hashes Name, Params, Results, Types and Body, the parts the analysis reads; final and same are Outline's, after it; origin is RhoTrace's, a measurement's"},
+		{Func{}, 18, "Func: analysisKey hashes Name, Params, Results, Types and Body, the parts the analysis reads; final and same are Outline's, after it; origin is RhoTrace's, a measurement's; taken is the decision's count, which the analysis does not read"},
 	} {
 		if got := reflect.TypeOf(c.v).NumField(); got != c.n {
 			t.Errorf("%s has %d fields where the key was written for %d: hash the new one (%s)", reflect.TypeOf(c.v).Name(), got, c.n, c.what)

@@ -411,10 +411,19 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 	rhoTrace("end", f)
 	// THE DOUBLE WORD AS ITS THEORY (iota-research §3.1) where the printer is Go's: its values digits, its operations the
 	// theory's instances inlined; decided again, which proves the digits' operations
-	if expanded, err := ExpandDouble(tg, f); err != nil {
+	if expanded, err := ExpandDouble(tg, f, leg); err != nil {
 		return nil, fmt.Errorf("%s: %v", name, err)
 	} else if expanded {
+		// the program's legality is the decision's before the expansion (Held, and the operations it took out); what is
+		// decided again is the theory's statements, each the term's (FromTerm), counted only if unproven
+		first := leg
 		leg = Decide(tg, f, checked)
+		if leg.Proven != leg.Ops {
+			return nil, fmt.Errorf("%s: the double word's theory is not proven where it is inlined: %v", name, leg.Refusal(name, tg))
+		}
+		f.taken = first.Ops - leg.Ops
+		leg.Ops += f.taken
+		leg.Proven += f.taken
 	}
 	// THE MAP, REALIZED AFTER THE DECISION (ADR 0120): on a target with no host
 	// map, each map operation becomes its term over the table of its cells, the

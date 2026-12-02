@@ -116,7 +116,7 @@ four targets, every proven claim run over ℤ (`eval/claimrun_test.go`, a host's
 [consttables](gauntlet/results/consttables-2026-12-02.md): a table of constants static data, ADR 0209), held by `gauntlet/check/evalsize.txt`, the 16 KB bound not met and no longer step 3's exit (hamza, 2026-12-02, agreeing: kept as the
 direction; step 3 closes when sharing is done, what remains being the program's own distinct code). **Step 4 begun** ([rhotrace](gauntlet/results/rhotrace-2026-12-02.md), [rho-research](docs/rho-research.md) §8–9): the
 integer rows' choices rules of one system (`ir/rho.go`), measured to be one choice from one set of facts, one decision for the double word and the words; ADR 0208 (an ascription chooses
-no representation), findings 240 and 241 fixed; next, §6's rewrite once over S, U, ℤ. Until then the old compiler ships and its baseline holds; the new one is judged by answers, proofs, time and size (ADR 0207); no language feature
+no representation), findings 240 and 241 fixed; ι as data begun ([iota-research](docs/iota-research.md), [iota](gauntlet/results/iota-2026-12-02.md)): E a theory in the language (`emit/double.oro`), its kernel a sum, difference or product of two digits read back as its two digits, inlined on Go where a function's E is its operations and quotients by 2^k; next the general divisor, then the printers' E code deleted but the kernel. Until then the old compiler ships and its baseline holds; the new one is judged by answers, proofs, time and size (ADR 0207); no language feature
 before step 3. What follows below is the old compiler's state and the plan that waits for the rewrite.
 
 **The current assessment is [assessment-2026-12-02b.md](docs/assessment-2026-12-02b.md)**, step 4's first round, its §5 the
@@ -913,7 +913,7 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
-- **Provability**: **14,491 of 14,543** integer operations proven inside their target's word, the 52 left
+- **Provability**: **14,488 of 14,540** integer operations proven inside their target's word, the 52 left
   meant to be refused (`examples/int/`, `kara`) or in a case whose `run` takes an unbounded parameter
   (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **2,139 of 2,457** loops proven to
   terminate (size-change termination; of the 318 left, one is TinyRetroPad's loop over its messages, whose end is Windows', twelve are `words`' (`examples/map/words.oro`: its scans, and on windows its map's heap and slots), two are `pe`'s on windows, which compiles there since ADR 0176, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 38 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21, shortcircuit-win's since disjuncts-2026-11-27), among

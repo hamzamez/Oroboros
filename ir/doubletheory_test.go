@@ -82,8 +82,11 @@ func TestTheDoubleWordsTheoryIsTheIntegers(t *testing.T) {
 			t.Fatal(err)
 		}
 		// a shift and a remainder by 2^k of a natural: ⌊x / 2^k⌋ mod 2^64, x mod 2^k
-		for _, fn := range []string{"shrq", "remp"} {
+		for _, fn := range []string{"shrq", "remp", "shrs", "rems"} {
 			for _, k := range []int64{1, 40, 63} {
+				if fn == "rems" && k == 63 {
+					k = 62 // 2^63 is no word: a truncated remainder by it is taken at k <= 62 (expanddouble.go)
+				}
 				f, err := doubleCallee(tg, fmt.Sprintf("%s~%d", fn, k))
 				if err != nil {
 					t.Errorf("%s: %s~%d: %v", target, fn, k, err)
@@ -101,8 +104,13 @@ func TestTheDoubleWordsTheoryIsTheIntegers(t *testing.T) {
 					}
 					p := new(big.Int).Lsh(big.NewInt(1), uint(k))
 					want := new(big.Int).Mod(new(big.Int).Quo(x, p), B)
-					if fn == "remp" {
+					switch fn {
+					case "remp":
 						want = new(big.Int).Mod(x, p)
+					case "shrs": // trunc(x / 2^k) of the signed reading, its low digit
+						want = new(big.Int).Mod(new(big.Int).Quo(signed(x), p), B)
+					case "rems": // the signed reading's truncated remainder, a word
+						want = new(big.Int).Rem(signed(x), p)
 					}
 					if len(out) != 1 || out[0].i == nil || out[0].i.Cmp(want) != 0 {
 						t.Fatalf("%s: %s(%v, %d) is %v, want %v", target, fn, x, k, out, want)

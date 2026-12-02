@@ -20,9 +20,18 @@ import (
 // PlantDoubleDigitsSwapped enters a word into E with its digits swapped: TestTheDoubleWordIsItsTheoryOnGo must see a wrong answer.
 var PlantDoubleDigitsSwapped bool
 
+// PlantExpandUnproven expands a function the decision did not prove whole, its trapped operations Held as proven: a -checked
+// sum beside the double word loses its trap (TestBlochsMidpointIsProven).
+var PlantExpandUnproven bool
+
 // ExpandDouble expands f's double word into its theory, where the target's printer is Go's: whether it did.
-func ExpandDouble(tg *emit.Target, f *Func) (bool, error) {
+func ExpandDouble(tg *emit.Target, f *Func, leg *Legality) (bool, error) {
 	if b, err := tg.ResolveBackend(); err != nil || b != "go" || tg.DoubleWidth != 128 {
+		return false, nil
+	}
+	// ONLY A PROGRAM THE DECISION PROVED WHOLE: its legality is kept through the expansion (Held), and a trapped or refused
+	// operation is the printer's
+	if !PlantExpandUnproven && (leg == nil || leg.Proven != leg.Ops) {
 		return false, nil
 	}
 	dbl := Doubles(f)
@@ -44,6 +53,14 @@ func ExpandDouble(tg *emit.Target, f *Func) (bool, error) {
 	if err := x.region(f.Body); err != nil {
 		return false, err
 	}
+	// what the expansion wrote is the theory's term; everything else is the program's, as the decision proved it
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; !s.FromTerm {
+				s.Held = true
+			}
+		}
+	})
 	renameAway(f, x.ren)
 	Canonicalize(f)
 	f.facts = nil
@@ -140,11 +157,12 @@ func (x *dexp) expandable(r *Region) bool {
 		case readsE && s.Name == "" && len(s.Res) == 1 && s.Op.IsCmp():
 		case readsE && s.Name == "" && len(s.Res) == 1 && (s.Op == ODiv || s.Op == ORem || s.Op == OMod) && x.isE(s.Args[0]) &&
 			!x.isE(s.Args[1]) && !x.dbl[s.Res[0]]:
-			if _, ok := x.natural(s.Args[0]); !ok {
+			k, ok := x.pow2(s.Args[1])
+			if !ok {
 				return false
 			}
-			if _, ok := x.pow2(s.Args[1]); !ok {
-				return false
+			if _, nat := x.natural(s.Args[0]); !nat && s.Op == ORem && k > 62 {
+				return false // 2^63 is no word: a signed truncated remainder by it is no word's
 			}
 		case readsE:
 			return false
@@ -178,6 +196,7 @@ func (x *dexp) emit(out []Stmt, s Stmt) ([]Stmt, V) {
 	if len(s.Res) == 0 {
 		s.Res = []V{x.fresh("int")}
 	}
+	s.FromTerm = true
 	return append(out, s), s.Res[0]
 }
 
@@ -219,7 +238,20 @@ func (x *dexp) call(out []Stmt, fn string, args, res []V) []Stmt {
 		x.err = fmt.Errorf("the double word's theory: %v", err)
 		return out
 	}
-	return inlineInto(x.f, out, callee, args, res, x.ren)
+	n := len(out)
+	out = inlineInto(x.f, out, callee, args, res, x.ren)
+	// the theory's statements are its term's (FromTerm), decided under the site's facts and counted only if unproven
+	var mark func(ss []Stmt)
+	mark = func(ss []Stmt) {
+		for i := range ss {
+			ss[i].FromTerm = true
+			for _, sub := range ss[i].Sub {
+				mark(sub.Stmts)
+			}
+		}
+	}
+	mark(out[n:])
+	return out
 }
 
 func (x *dexp) region(r *Region) error {
@@ -359,18 +391,28 @@ func (x *dexp) stmt(out []Stmt, s Stmt) []Stmt {
 			ls = append(ls, l)
 		}
 		if x.f.Types[s.Res[0]] == core.U64Type {
-			return append(out, Stmt{Op: OCall, Name: intRows[rowU].ops[s.Op], Args: ls, Res: s.Res, Src: s.Src})
+			return append(out, Stmt{Op: OCall, Name: intRows[rowU].ops[s.Op], Args: ls, Res: s.Res, Src: s.Src, FromTerm: true})
 		}
 		var u V
 		out, u = x.emit(out, Stmt{Op: OCall, Name: intRows[rowU].ops[s.Op], Args: ls, Res: []V{x.fresh(core.U64Type)}})
-		return append(out, Stmt{Op: OCall, Name: rowConv[[2]int{rowU, rowS}], Args: []V{u}, Res: s.Res, Src: s.Src})
+		return append(out, Stmt{Op: OCall, Name: rowConv[[2]int{rowU, rowS}], Args: []V{u}, Res: s.Res, Src: s.Src, FromTerm: true})
 	case s.Name == "" && len(s.Res) == 1 && (s.Op == ODiv || s.Op == ORem || s.Op == OMod) && x.isE(s.Args[0]):
-		// A QUOTIENT OR REMAINDER OF A NATURAL BY 2^k: its low digit, the theory's shift or mask at k
+		// A QUOTIENT OR REMAINDER BY 2^k: its low digit, the theory's shift or mask at k; a signed dividend's quotient raised
+		// first (shrs), its truncated remainder signed (rems), and `mod` the low bits whatever the sign
 		k, _ := x.pow2(s.Args[1])
 		var h, l V
 		out, h, l = x.digits(out, s.Args[0])
-		fn := fmt.Sprintf("shrq~%d", k)
-		if s.Op != ODiv {
+		_, nat := x.natural(s.Args[0])
+		var fn string
+		switch {
+		case s.Op == ODiv && nat:
+			fn = fmt.Sprintf("shrq~%d", k)
+		case s.Op == ODiv:
+			fn = fmt.Sprintf("shrs~%d", k)
+		case s.Op == ORem && !nat:
+			// a word read signed, the result's own
+			return x.call(out, fmt.Sprintf("rems~%d", k), []V{h, l}, s.Res)
+		default:
 			fn = fmt.Sprintf("remp~%d", k)
 		}
 		if x.f.Types[s.Res[0]] == core.U64Type {
@@ -378,7 +420,7 @@ func (x *dexp) stmt(out []Stmt, s Stmt) []Stmt {
 		}
 		u := x.fresh(core.U64Type)
 		out = x.call(out, fn, []V{h, l}, []V{u})
-		return append(out, Stmt{Op: OCall, Name: rowConv[[2]int{rowU, rowS}], Args: []V{u}, Res: s.Res, Src: s.Src})
+		return append(out, Stmt{Op: OCall, Name: rowConv[[2]int{rowU, rowS}], Args: []V{u}, Res: s.Res, Src: s.Src, FromTerm: true})
 	case s.Name == "" && len(s.Res) == 1 && s.Op.IsCmp() && (x.isE(s.Args[0]) || x.isE(s.Args[1])):
 		a, b := s.Args[0], s.Args[1]
 		out, ah, al := x.digits(out, a)
@@ -408,8 +450,8 @@ func (x *dexp) stmt(out []Stmt, s Stmt) []Stmt {
 		t := x.fresh("bool")
 		out = x.call(out, fn, args, []V{t})
 		yes, no := x.fresh("bool"), x.fresh("bool")
-		then := &Region{Stmts: []Stmt{{Op: OConst, Lit: core.Bool(false), Res: []V{yes}}}, T: TYield, Args: []V{yes}}
-		els := &Region{Stmts: []Stmt{{Op: OConst, Lit: core.Bool(true), Res: []V{no}}}, T: TYield, Args: []V{no}}
+		then := &Region{Stmts: []Stmt{{Op: OConst, Lit: core.Bool(false), Res: []V{yes}, FromTerm: true}}, T: TYield, Args: []V{yes}}
+		els := &Region{Stmts: []Stmt{{Op: OConst, Lit: core.Bool(true), Res: []V{no}, FromTerm: true}}, T: TYield, Args: []V{no}}
 		return append(out, Stmt{Op: OIf, Args: []V{t}, Res: s.Res, Sub: []*Region{then, els}, Src: s.Src})
 	}
 	for _, sub := range s.Sub {

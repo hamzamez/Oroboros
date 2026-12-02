@@ -89,8 +89,13 @@ product, an order or a ring operation read back into the word, and whose joins o
 its operations as the theory's instances inlined; any other function is left whole to the printer. In the corpus it takes
 `double-word`'s `cmp`, and the theory's order first lost 1.55× to the printer's (`if ah == bh … else …`, a branch); written as the
 printer writes it, `a < b || a == b && c < d`, it runs at the printer's speed (1.7 ns against 1.6–2.4). `PlantDoubleDigitsSwapped`,
-`TestTheDoubleWordIsItsTheoryOnGo`. Next, stage C: quotients and remainders by a constant, shifts, masks and tables of E, so the
-printer's code for each can go.
+`TestTheDoubleWordIsItsTheoryOnGo`. Next, stage C, in the order the corpus needs it (on Go five files use E: `Div64` ten times in four, `Mul64`, the
+kernel, ten in five): (1) **the digits carry their value's facts**: a natural x ∈ [lo, hi] split into (h, l) has
+h ∈ [⌊lo / 2⁶⁴⌋, ⌊hi / 2⁶⁴⌋], a proven fact, written as an ascription, without which no precondition on a digit is decidable at
+its site; (2) **a quotient and a remainder by a positive constant**: `divu(h, l, d) where h < d` is `(h * b + l) / d`, the
+2-by-1 division, E's kernel, its quotient in U by the where (h < d is |x| < d·2⁶⁴, the quotient in a word); a signed reading by
+its magnitude, the sign put back by truncation; (3) shifts by a constant across the digits; (4) a mask; (5) a table of E, two
+digits a position; then the printer's code for E but its kernel deleted, and the JVM by the same theory.
 
 ## 4. What it costs and what is judged
 

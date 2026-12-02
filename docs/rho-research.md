@@ -133,3 +133,23 @@ solver raises it, so the program it gives is never refused where the passes' wou
 is refused (an E candidate with a use E cannot realize goes to ℤ instead of to a refusal). That difference is the measurement to
 take before any pass is replaced: each pass's own choice against the solver's, at the pass's input, on every program the emission
 sweep compiles.
+
+## 9. What the measurement settled (rhotrace-2026-12-02)
+
+**ρ is one choice at one point.** On the emission sweep's 131,845 integer values, a value's fact at the double word's, the
+words' and the pair's inputs is its fact at the rung's output (one exception, a value the words read back by the residue map,
+sound); and across the rung, the 80 facts that differ move no value's cheapest row. So every integer row's choice is a function
+of one set of facts and the uses, as §7 says; the decision between the double word and the words is redundant and is now taken
+once. What the sequence of passes still costs is the rewrites between them, not the choices.
+
+**Where the passes disagreed with the one ρ**, each a place the passes chose by something other than the facts and the uses:
+the rung's demand by an ascription above the word (ADR 0079's consent, withdrawn by ADR 0150), now ADR 0208; and D_A's copy of
+the double word's selection, which saw an ascription the pipeline's own selection never sees. Two defects were found by the same
+measurement: the rung's ascriptions read in the wrong numbering (finding 240), and a statement's value given a row apart from its
+argument's (finding 241).
+
+**What remains is ι.** Each target already states each row's operations as host terms (`targets/go/u64.oro`'s `u64+` is
+`(a + b)` on `uint64`, `bigint.oro`'s `big+`), so ι is data per target; what is code is each row's signature, the map
+(operation, row) ↦ name (`wordOp`, `bigArith`, `bigCmp`, `bigBit`) with its conversions, and the rewrite that applies it, written
+once per pass (`words.stmt`, `bigs.stmt`) over §6's three rules. The next step is that rewrite once: §6's rules over the chain
+S, U, ℤ with each row's signature a row of one table, the words and the rung its two instances, each move held byte-identical.

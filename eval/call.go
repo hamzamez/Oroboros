@@ -132,6 +132,26 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 			e.b.Declare(r.v, "cell "+ty)
 			outs, outRecs, outAt = append(outs, r), append(outRecs, ""), append(outAt, i)
 			args[i] = r
+		case graph: // a variadic list of cells (fmt.Sscan): each a cell of its own, the list a table of their addresses
+			var vs []ir.V
+			for _, x := range a.vs {
+				switch c := x.(type) {
+				case place:
+					r := e.one(ir.Stmt{Op: ir.OCellRef, Args: []ir.V{e.atom(e.read(c))}})
+					refs = append(refs, ref{i, c, r})
+					vs = append(vs, r.v)
+				case out:
+					ty := strings.TrimPrefix(e.tg.UnfoldType("", "cell "+c.ty), "cell ")
+					r := e.one(ir.Stmt{Op: ir.OCellFresh, Type: ty})
+					e.b.Declare(r.v, "cell "+ty)
+					outs, outRecs, outAt = append(outs, r), append(outRecs, ""), append(outAt, i)
+					vs = append(vs, r.v)
+				default:
+					e.refuse("argument %d of %s is a list of cells the host writes, and one of them is %s (spec/local.md §5)", i+1, core.ShowName(name), kind(x))
+				}
+			}
+			l := e.one(ir.Stmt{Op: ir.OArray, Args: vs})
+			args[i] = l
 		default:
 			e.refuse("argument %d of %s is a cell the host writes, and takes a cell in scope or `out S`; %s is neither (spec/local.md §5)",
 				i+1, core.ShowName(name), kind(a))
@@ -432,6 +452,21 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 			args = append(args, e.known(v, d.Params[j]))
 		}
 		return vs, args
+	}
+	// A FUNCTION THE HOST KEEPS runs after the call, at each event (ADR 0193): what it touches is static state from here, a slot
+	for _, a := range e.p.Callbacks[strings.TrimSuffix(c.name, emit.LendSuffix)] {
+		if a.Index == i && a.Kept {
+			ids, held := e.statics(f, d)
+			again := false
+			for _, l := range ids {
+				if _, is := e.store[l].(slot); !is {
+					e.prog.staticAt[l], again = held[l], true
+				}
+			}
+			if again { // static from where it is made, on every path: the entry point again, knowing it
+				panic(restart{})
+			}
+		}
 	}
 	// what it writes
 	var wrote []int

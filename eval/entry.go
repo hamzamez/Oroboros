@@ -20,7 +20,8 @@ type Program struct {
 	tags       map[string]string
 	tagOf      map[*core.Term]string
 	env        *core.Env
-	hostAt     map[int]string  // the C struct a place is held as, from its beginning
+	hostAt     map[int]string
+	staticAt   map[int]slot    // a place a function the host keeps uses: a slot from where it is made  // the C struct a place is held as, from its beginning
 	applied    map[string]bool // the definitions something calls
 	general    bool            // a block's integer arguments are values (general)
 	blocks     bool            // a definition's call a block of its own (ir.Outline)
@@ -37,7 +38,7 @@ func byBlocks(tg *emit.Target) bool {
 
 // New is a resolved program for its target.
 func New(tg *emit.Target, p *core.Resolved) *Program {
-	return &Program{Resolved: p, Target: tg, rd: &reader{memo: map[*core.Term]Exp{}}, claimed: map[string]status{}, hostAt: map[int]string{}, applied: map[string]bool{}, blocks: byBlocks(tg), general: byBlocks(tg) && os.Getenv("ORO_NOGEN") == ""}
+	return &Program{Resolved: p, Target: tg, rd: &reader{memo: map[*core.Term]Exp{}}, claimed: map[string]status{}, hostAt: map[int]string{}, staticAt: map[int]slot{}, applied: map[string]bool{}, blocks: byBlocks(tg), general: byBlocks(tg) && os.Getenv("ORO_NOGEN") == ""}
 }
 
 // flat is a header whose records and products are their components, in order: a boundary's are a value's atoms.
@@ -97,13 +98,17 @@ func leaves(ty string) []string {
 // Entry is an entry point as a function of the IR.
 func (p *Program) Entry(name, irName string) (f *ir.Func, sig *core.Sig, err error) {
 	p.hostAt = map[int]string{}
+	p.staticAt = map[int]slot{}
 	for again := 0; ; again++ {
 		slots, cbs, more := p.slots, p.cbs, false
 		f, sig, more, err = p.entry(name, irName)
 		if !more || again > 20 {
 			return f, sig, err
 		}
-		p.slots, p.cbs = slots, cbs
+		if len(p.staticAt) == 0 {
+			p.slots = slots // a slot's name stands once given
+		}
+		p.cbs = cbs
 	}
 }
 

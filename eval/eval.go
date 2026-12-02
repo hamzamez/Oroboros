@@ -703,6 +703,10 @@ func (e *ev) cell(t Cell, en *env) *env {
 	e.nloc++
 	e.store[e.nloc] = v
 	e.whole(e.nloc)
+	if s, ok := e.prog.staticAt[e.nloc]; ok && e.logic == nil && !e.given_ {
+		e.begin(s, v)
+		e.store[e.nloc] = s
+	}
 	return &env{[]Val{place{l: e.nloc}}, en}
 }
 

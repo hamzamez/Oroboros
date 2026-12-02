@@ -232,6 +232,31 @@ func (e *ev) kept(f Val, q string) Val {
 	if g, isGlob := f.(glob); isGlob {
 		f = e.etaOf(g, len(d.Params))
 	}
+	ids, held := e.statics(f, d)
+	e.prog.cbs++
+	name := fmt.Sprintf("%s~%d~cb", e.fname, e.prog.cbs)
+	if e.prog.keep == nil {
+		e.refuse("a function the host keeps is built for a program, and this is a part of one")
+	}
+	if err := e.prog.keep(e, name, q, f, d, cs, held); err != nil {
+		panic(refusal{msg: fmt.Sprintf("the %s at its field: %v", core.ShowSet(q), err)})
+	}
+	e.hold(ids, held)
+	return e.prim(name+core.AddrSuffix, nil)
+}
+
+// hold makes places the program's static state from here.
+func (e *ev) hold(ids []int, held map[int]slot) {
+	for _, l := range ids {
+		if _, is := e.store[l].(slot); !is {
+			e.begin(held[l], e.store[l])
+			e.store[l] = held[l]
+		}
+	}
+}
+
+// statics are the places a function the host keeps touches, each made a slot of the set it is lent at.
+func (e *ev) statics(f Val, d core.CallbackDecl) ([]int, map[int]slot) {
 	// what it touches, and the sets it is lent at
 	w := &seen{below: e.nloc, at: map[int]bool{}, sets: map[int]string{}, hosts: map[int]string{}}
 	e.scratch(func() {
@@ -269,22 +294,7 @@ func (e *ev) kept(f Val, q string) Val {
 		}
 		held[l] = e.slotOf(l, set, host)
 	}
-	e.prog.cbs++
-	name := fmt.Sprintf("%s~%d~cb", e.fname, e.prog.cbs)
-	if e.prog.keep == nil {
-		e.refuse("a function the host keeps is built for a program, and this is a part of one")
-	}
-	if err := e.prog.keep(e, name, q, f, d, cs, held); err != nil {
-		panic(refusal{msg: fmt.Sprintf("the %s at its field: %v", core.ShowSet(q), err)})
-	}
-	// from here the places are the program's static state
-	for _, l := range ids {
-		if _, is := e.store[l].(slot); !is {
-			e.begin(held[l], e.store[l])
-			e.store[l] = held[l]
-		}
-	}
-	return e.prim(name+core.AddrSuffix, nil)
+	return ids, held
 }
 
 // etaOf is a name's function, written out.

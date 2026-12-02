@@ -142,6 +142,14 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 			return w.v
 		})[0], f.live, f.cap}
 	}
+	if s, ok := vs[0].(slot); ok { // static storage, where every arm reads and writes it
+		for _, v := range vs[1:] {
+			if !same(s, v, 1<<30) {
+				e.refuse("a choice gives two places' storage")
+			}
+		}
+		return s
+	}
 	for _, v := range vs {
 		switch v.(type) {
 		case dyn, lit, num, absent, frozen, column, mapLit:

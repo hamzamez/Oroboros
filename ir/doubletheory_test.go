@@ -76,6 +76,14 @@ func TestTheDoubleWordsTheoryIsTheIntegers(t *testing.T) {
 		}
 	}
 	emit.PlantDoubleNoCarry = false
+	// and the two-digit lemma reading the digits' composition: without it the division by a word is undecided
+	PlantQuotientNoCompose = true
+	if tg, err := emit.LoadTarget(filepath.Join("..", "targets", "go")); err != nil {
+		t.Fatal(err)
+	} else if _, err := doubleCallee(tg, "divw"); err == nil {
+		t.Error("PlantQuotientNoCompose: divw decided still, so this test cannot see the lemma's reading")
+	}
+	PlantQuotientNoCompose = false
 	for _, target := range []string{"go", "java", "windows"} {
 		tg, err := emit.LoadTarget(filepath.Join("..", "targets", target))
 		if err != nil {
@@ -181,6 +189,47 @@ func TestTheDoubleWordsTheoryIsTheIntegers(t *testing.T) {
 				out, err := runResults(f, []cval{{i: xl}})
 				if err != nil || len(out) != 1 || out[0].i == nil || out[0].i.Cmp(want) != 0 {
 					t.Fatalf("%s: sread(%v) is %v (%v), want %v", target, xl, out[0].i, err, want)
+				}
+			}
+		}
+		// the 2-by-1 division by a run-time word w (eshapes-research §2): ⌊x / w⌋ and x mod w of x = h·B + l with h < w, and a
+		// signed x's remainder from its magnitude's
+		r2 := rand.New(rand.NewSource(2))
+		for _, fn := range []string{"divw", "remw", "modw"} {
+			f, err := doubleCallee(tg, fn)
+			if err != nil {
+				t.Errorf("%s: %s: %v", target, fn, err)
+				continue
+			}
+			if target == "windows" {
+				continue
+			}
+			for _, x := range vals {
+				xh, xl := digits(x)
+				top := B
+				if fn == "modw" {
+					top = new(big.Int).Lsh(big.NewInt(1), 63)
+				}
+				w := new(big.Int).Add(new(big.Int).Rand(r2, new(big.Int).Sub(top, big.NewInt(1))), big.NewInt(1))
+				h := new(big.Int).Mod(xh, w) // the high digit below w
+				n := new(big.Int).Add(new(big.Int).Mul(h, B), xl)
+				var args []cval
+				var want *big.Int
+				switch fn {
+				case "divw":
+					args, want = []cval{{i: h}, {i: xl}, {i: w}}, new(big.Int).Quo(n, w)
+				case "remw":
+					args, want = []cval{{i: h}, {i: xl}, {i: w}}, new(big.Int).Rem(n, w)
+				case "modw":
+					r := new(big.Int).Mod(xl, w)
+					args, want = []cval{{i: xh}, {i: r}, {i: w}}, r
+					if signed(x).Sign() < 0 {
+						want = new(big.Int).Mod(new(big.Int).Neg(r), w)
+					}
+				}
+				out, err := runResults(f, args)
+				if err != nil || len(out) != 1 || out[0].i == nil || out[0].i.Cmp(want) != 0 {
+					t.Fatalf("%s: %s(%v) is %v (%v), want %v", target, fn, args, out, err, want)
 				}
 			}
 		}

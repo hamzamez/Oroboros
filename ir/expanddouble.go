@@ -329,6 +329,85 @@ func (x *dexp) stride(out []Stmt, i V) ([]Stmt, V, V) {
 // TestTheDoubleWordIsItsTheoryOnGo then answers wrong.
 var PlantStrideSwapped bool
 
+// byWord says s, x / w, x % w or x mod w of a value of E by a run-time word w, is the 2-by-1 division by a word
+// (eshapes-research §2): w a positive word, not E's; a quotient's fact a word's, which is the division's precondition by the
+// theorem ⌊x / w⌋ < B ⇔ h < w (and for a signed one, its magnitude below 2^63, the sign put back in the word); a remainder
+// always, by Horner's rule, each step's high digit below w by construction.
+func (x *dexp) byWord(s *Stmt) bool {
+	w := s.Args[1]
+	if PlantWordDivisorPrinted || x.isE(w) || int(w) >= len(x.fs) {
+		return false
+	}
+	fw := x.fs[w].v
+	m, nat, ok := x.magnitude(s.Args[0])
+	if !ok || !fw.finite() || fw.lo.lt(ei(1)) || u64Max.lt(fw.hi) || m == nil {
+		return false
+	}
+	if !nat && !fw.within(ei(1), wordTop) {
+		return false // a signed dividend's remainder and quotient go back into S beside w
+	}
+	if s.Op != ODiv {
+		return true
+	}
+	q := x.fs[s.Res[0]].v
+	if nat {
+		return q.within(ep{}, u64Max)
+	}
+	return q.within(ei(-(1<<63 - 1)), wordTop)
+}
+
+// PlantWordDivisorPrinted leaves a division of E by a run-time word to the printer, as before: the Go printer's bits.Div64
+// stays (TestTheDoubleWordIsItsTheoryOnGo reads the theory's).
+var PlantWordDivisorPrinted bool
+
+// byWordDivisor is s by a run-time word w (byWord): the magnitude's digits, |x|'s by abs where x may be negative; a quotient by
+// the theory's divw, its precondition the theorem's; a remainder by Horner's rule, remw(remw(0, h, w), l, w), each step's
+// high digit below w by construction; the remainder's fact its definition's, [0, w − 1]; the sign put back (sgn, modw).
+func (x *dexp) byWordDivisor(out []Stmt, s *Stmt) []Stmt {
+	w := s.Args[1]
+	_, nat, _ := x.magnitude(s.Args[0])
+	var h, l V
+	out, h, l = x.digits(out, s.Args[0])
+	mh, ml := h, l
+	if !nat {
+		var ds []V
+		out, ds = x.callTo(out, "abs", []V{h, l}, []V{-1, -1})
+		mh, ml = ds[0], ds[1]
+	}
+	zero := new(big.Int)
+	var r []V
+	if s.Op == ODiv {
+		out, r = x.callTo(out, "divw", []V{mh, ml, w}, []V{-1})
+		if !nat {
+			// the magnitude's quotient is |q|, below 2^63 by the site's fact
+			var q V
+			out, q = x.ascribe(out, r[0], zero, big.NewInt(1<<63-1))
+			r = []V{q}
+		}
+	} else {
+		var z V
+		out, z = x.emit(out, Stmt{Op: OConst, Lit: core.Int(0), Res: []V{x.fresh("int")}})
+		out, r = x.callTo(out, "remw", []V{z, mh, w}, []V{-1})
+		out, r = x.callTo(out, "remw", []V{r[0], ml, w}, []V{-1})
+		// a remainder by w is below w: its definition
+		var q V
+		out, q = x.ascribe(out, r[0], zero, new(big.Int).Sub(x.fs[w].v.hi.big(), big.NewInt(1)))
+		r = []V{q}
+	}
+	if x.err != nil {
+		return out
+	}
+	switch {
+	case nat:
+		out, _ = x.toRow(out, r[0], x.uRow(x.f.Types[s.Res[0]]), s.Res[0])
+	case s.Op == OMod:
+		out, _ = x.callTo(out, "modw", []V{h, r[0], w}, s.Res)
+	default:
+		out, _ = x.callTo(out, "sgn", []V{h, r[0]}, s.Res)
+	}
+	return out
+}
+
 // split gives a value of E its digits. (Its fact carried to the high digit, ⌊hi / 2⁶⁴⌋, waits for the quotient by a general
 // divisor, whose precondition h < d needs it; a quotient by 2^k is total and needs none.)
 func (x *dexp) split(out []Stmt, v V, h, l V) []Stmt {
@@ -423,8 +502,12 @@ func (x *dexp) expandable(r *Region) bool {
 				if _, nat := x.natural(s.Args[0]); !nat && s.Op == ORem && k > 62 {
 					return false // 2^63 is no word: a signed truncated remainder by it is no word's
 				}
-			} else if d, ok := x.divisor(s.Args[1]); !ok || !x.byConst(s.Op, s.Args[0], d) {
-				return false // by a run-time word, or a quotient whose digit the facts do not put below d: the printer's
+			} else if d, ok := x.divisor(s.Args[1]); ok {
+				if !x.byConst(s.Op, s.Args[0], d) {
+					return false // a quotient whose digit the facts do not put below d: the printer's
+				}
+			} else if !x.byWord(s) {
+				return false // by a divisor the facts do not make a positive word, or a quotient not proven one
 			}
 		case readsE:
 			return false
@@ -805,6 +888,9 @@ func (x *dexp) stmt(out []Stmt, s Stmt) []Stmt {
 		// first (shrs), its truncated remainder signed (rems), and `mod` the low bits whatever the sign
 		if d, ok := x.divisor(s.Args[1]); ok {
 			return x.byDivisor(out, &s, d)
+		}
+		if _, ok := x.pow2(s.Args[1]); !ok {
+			return x.byWordDivisor(out, &s)
 		}
 		k, _ := x.pow2(s.Args[1])
 		var h, l V

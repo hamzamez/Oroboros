@@ -80,8 +80,10 @@ func TestTheLibraryIsDecidedOnEveryTargetItServes(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	PlantQuotientWordOnly = true
-	defer func() { PlantQuotientWordOnly = false }()
+	// the lemma's reading of the unsigned word's operations decides windows32's div where the words pass has written them,
+	// which only a decision after ρ reads since legality is held before it (ADR 0210): planted with that decision's return
+	PlantQuotientWordOnly, PlantRepresentationRedecided = true, true
+	defer func() { PlantQuotientWordOnly, PlantRepresentationRedecided = false, false }()
 	for _, tg := range tgs {
 		if tg.Name != "windows32" {
 			continue

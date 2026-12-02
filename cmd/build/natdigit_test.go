@@ -48,8 +48,9 @@ export fn main() {
 	if !planted.Due(t) {
 		return
 	}
-	ir.PlantSignedReadNatural = true
-	defer func() { ir.PlantSignedReadNatural = false }()
+	// the Go printer's own code for the double word, which the expansion bypasses where it takes the function (iota)
+	ir.PlantSignedReadNatural, ir.DoubleExpansionOff = true, true
+	defer func() { ir.PlantSignedReadNatural, ir.DoubleExpansionOff = false, false }()
 	for _, target := range []string{"go"} {
 		if out, err := runOn(t, src, target); err == nil && norm(out) == want {
 			t.Errorf("%s: PlantSignedReadNatural still answers %q, so this program cannot see the fault", target, want)

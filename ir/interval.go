@@ -2622,7 +2622,9 @@ func (a *intervals) dead(r *Region) {
 // (ADR 0124).
 func (a *intervals) numeralQuotient(t, d V) (ep, bool) {
 	dt := a.def[a.pl(a.unconv(t))]
-	if dt == nil || !a.isAdd(dt) || len(dt.Args) != 2 {
+	// u·C + w, or the digits' composition (u << k) | w, which is u·2^k + w where w < 2^k: the bits are disjoint
+	// (eshapes-research §2), and w's bound is asked below as the sum's is
+	if dt == nil || !(a.isAdd(dt) || dt.Op == OOr && !PlantQuotientNoCompose && !PlantQuotientWordOnly) || len(dt.Args) != 2 {
 		return ep{}, false
 	}
 	for k := 0; k < 2; k++ {
@@ -2641,8 +2643,14 @@ func (a *intervals) numeralQuotient(t, d V) (ep, bool) {
 		}
 		// the guard u < d is on the integers: through the unsigned word's
 		// conversions, each the identity on the integer it holds
+		// the guard's π is on u as written, a conversion's result where the digit crossed rows (the double word's kernel
+		// inlined at a site, eshapes-research §2), or on the integer beneath
+		u0 := u
 		u, dd := a.unconv(u), a.unconv(d)
-		pi, isPi := a.piRel[u]
+		pi, isPi := a.piRel[u0]
+		if !isPi {
+			pi, isPi = a.piRel[u]
+		}
 		below := isPi && a.pl(a.unconv(pi.Other)) == a.pl(dd) && pi.Rel == "lt"
 		if below || PlantQuotientUnasked {
 			return top, true
@@ -2662,7 +2670,12 @@ func (a *intervals) isMul(d *Stmt) bool {
 	return d.Op == OMul || !PlantQuotientWordOnly && d.Op == OCall && d.Name == "u64*"
 }
 
-// PlantQuotientWordOnly is the lemma on ℤ's operations alone.
+// PlantQuotientNoCompose reads the lemma on a product and a sum alone, as before: the double word's 2-by-1 division by a
+// run-time word, ((h << 64) | l) / w under h < w, is undecided (TestTheDoubleWordsTheoryIsTheIntegers).
+var PlantQuotientNoCompose bool
+
+// PlantQuotientWordOnly is the lemma on ℤ's operations alone, as before ADR 0124 (and before its reading of the digits'
+// composition, which also decides windows32's division).
 var PlantQuotientWordOnly bool
 
 // PlantQuotientUnasked applies the two-digit lemma without its premise
@@ -2677,6 +2690,12 @@ var wordTop = ei(1<<63 - 1)
 // the word is written (2^63 is 2^62 · 2): (u, C).
 func (a *intervals) scaled(m V) (V, *big.Int, bool) {
 	d := a.def[a.pl(a.unconv(m))]
+	// u << k is u·2^k
+	if d != nil && d.Op == OShl && len(d.Args) == 2 && !PlantQuotientNoCompose && !PlantQuotientWordOnly {
+		if k, ok := a.constOf(d.Args[1]); ok && k >= 0 && k <= 64 {
+			return d.Args[0], new(big.Int).Lsh(big.NewInt(1), uint(k)), true
+		}
+	}
 	if d == nil || !a.isMul(d) || len(d.Args) != 2 {
 		return 0, nil, false
 	}

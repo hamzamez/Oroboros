@@ -33,6 +33,8 @@ or E's, and whose fact is E's and neither word's, is E's. Its arms' yields flow 
 
 ## 2. A division by a run-time word
 
+**Built** for a natural dividend ([divw](../gauntlet/results/divw-2026-12-03.md)); a signed one is the selection's, owed.
+
 **What happens.** `(a * 3) / w`, its quotient proven a word, is the double word's 2-by-1 division by w, printed by Go as
 `bits.Div64(h, l, w)`. The expansion leaves the function to the printer at the division (`ORO_EXPANDWHY`). The same program's
 remainder `(a * 3) % w`, whose quotient is not proven a word, goes to ℤ (`*big.Int`) on Go and the JVM. On windows it is refused

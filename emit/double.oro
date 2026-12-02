@@ -109,6 +109,25 @@ pub fn remq(d, h, l) {
     ((h << 64) | l) % d
 }
 
+// ⌊x / w⌋ and x mod w for x = h·B + l and a run-time word w ≥ 1: the 2-by-1 division by a word, the kernel's other form
+// (eshapes-research §2). Its precondition h < w is the two-digit lemma's premise (Knuth): x ≤ (w − 1)·B + B − 1 < w·B, so the
+// quotient is a digit. At every site it is true by the theorem ⌊x / w⌋ < B ⇔ h < w, the site's quotient proven a word, or by
+// Horner's rule's own digits; the guard is the lemma's π, its other arm unreachable
+pub fn divw(h, l, w) {
+    if h < w { ((h << 64) | l) / w } else { abandon("the double word's division by a word: its high digit is not below the divisor") }
+}
+
+// x mod w = x − ⌊x / w⌋·w, below w and so below B: it is l − q·w taken mod B, U's ring operations, no second division
+pub fn remw(h, l, w) {
+    q = divw(h, l, w)
+    (l - q * w) mod b
+}
+
+// x mod w for a signed x from its magnitude's remainder r ∈ [0, w − 1], w a run-time word: w − r where x < 0 and r ≠ 0
+pub fn modw(h, r, w) {
+    if h >= t && r != 0 { w - r } else { r }
+}
+
 // the sign put back on a magnitude q below 2^63, the dividend's high digit h deciding it: truncation's −q where x < 0
 pub fn sgn(h, q) {
     if h >= t { 0 - q } else { q }

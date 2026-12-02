@@ -89,25 +89,74 @@ func GenFits(v0 int, v1 int) bool {
 }
 
 func GenM7(v0 int) int {
-	v10h0, v10l := bits.Mul64(uint64(v0), uint64(3))
-	v10h := v10h0 + uint64(v0 >> 63)*uint64(3)
-	v12s := int64(v10h) < 0
-	v12mh, v12ml := v10h, v10l
-	if v12s {
-		var v12b uint64
-		v12ml, v12b = bits.Sub64(0, v10l, 0)
-		v12mh = 0 - v10h - v12b
+	v10 := (uint64(v0))
+	v12 := (v0 >> 63)
+	v13 := (uint64(v12))
+	v14 := (uint64(3))
+	v16 := (uint64(0))
+	v17h0, v17l := bits.Mul64(v10, v14)
+	v17h := v17h0
+	v19sl := v17h >> 0
+	v19 := v19sl
+	v20 := (int(v10))
+	v21 := (int(v16))
+	v22 := (v20 * v21)
+	v23 := (int(v19))
+	v24 := (v23 + v22)
+	v25 := (int(v13))
+	v26 := (int(v14))
+	v27 := (v25 * v26)
+	v28 := (v24 + v27)
+	v29 := (uint64(v28))
+	v32 := (uint64(18446))
+	v33 := (uint64(1000000000000000))
+	v34 := ((v32 * v33))
+	v36 := (uint64(744073709551615))
+	v37 := ((v34 + v36))
+	v38 := (v17l & v37)
+	v42 := ((v29 >> 63))
+	v43 := (int(v42))
+	v44 := (0 - v43)
+	v45 := (uint64(v44))
+	v46 := ((v38 ^ v45))
+	v47l, v47c := bits.Sub64(v46, v45, 0)
+	v47h := uint64(0) - v47c
+	v48 := (int(v29))
+	v49 := (int(v45))
+	v50 := (v48 ^ v49)
+	v51 := (int(v45))
+	v52 := (v50 - v51)
+	v54sl := uint64(int64(v47h) >> 0)
+	v54 := int(v54sl)
+	v55 := (v52 + v54)
+	v56 := (uint64(v55))
+	v59 := (uint64(18446))
+	v60 := (uint64(1000000000000000))
+	v61 := ((v59 * v60))
+	v63 := (uint64(744073709551615))
+	v64 := ((v61 + v63))
+	v65 := (v47l & v64)
+	v66 := (int(v56))
+	v68l := uint64(0)
+	v68h := (uint64(v66) << 0)
+	v69l := (v68l | v65)
+	v69h := (v68h | uint64(0))
+	_, v71r1 := bits.Div64(0, v69h, uint64(7))
+	_, v71r := bits.Div64(v71r1, v69l, uint64(7))
+	v71 := int(v71r)
+	v74 := (uint64(9223000000000000000))
+	v75 := (uint64(372036854775808))
+	v76 := ((v74 + v75))
+	v77 := ((v29 >= v76))
+	v78 := (v77 && (!(v71 == 0)))
+	var v88 int
+	if v78 {
+		v90 := (7 - v71)
+		v88 = v90
+	} else {
+		v88 = v71
 	}
-	_, v12r1 := bits.Div64(0, v12mh, uint64(7))
-	_, v12r := bits.Div64(v12r1, v12ml, uint64(7))
-	if v12s {
-		v12r = -v12r
-	}
-	if int64(v12r) < 0 {
-		v12r += uint64(7)
-	}
-	v12 := int(v12r)
-	return v12
+	return v88
 }
 
 func GenMid(v0 int, v1 int) int {
@@ -195,21 +244,73 @@ func GenOverflows(v0 int, v1 int) bool {
 }
 
 func GenQ7(v0 int) int {
-	v10h0, v10l := bits.Mul64(uint64(v0), uint64(5))
-	v10h := v10h0 + uint64(v0 >> 63)*uint64(5)
-	v12s := int64(v10h) < 0
-	v12mh, v12ml := v10h, v10l
-	if v12s {
-		var v12b uint64
-		v12ml, v12b = bits.Sub64(0, v10l, 0)
-		v12mh = 0 - v10h - v12b
+	v10 := (uint64(v0))
+	v12 := (v0 >> 63)
+	v13 := (uint64(v12))
+	v14 := (uint64(5))
+	v16 := (uint64(0))
+	v17h0, v17l := bits.Mul64(v10, v14)
+	v17h := v17h0
+	v19sl := v17h >> 0
+	v19 := v19sl
+	v20 := (int(v10))
+	v21 := (int(v16))
+	v22 := (v20 * v21)
+	v23 := (int(v19))
+	v24 := (v23 + v22)
+	v25 := (int(v13))
+	v26 := (int(v14))
+	v27 := (v25 * v26)
+	v28 := (v24 + v27)
+	v29 := (uint64(v28))
+	v32 := (uint64(18446))
+	v33 := (uint64(1000000000000000))
+	v34 := ((v32 * v33))
+	v36 := (uint64(744073709551615))
+	v37 := ((v34 + v36))
+	v38 := (v17l & v37)
+	v42 := ((v29 >> 63))
+	v43 := (int(v42))
+	v44 := (0 - v43)
+	v45 := (uint64(v44))
+	v46 := ((v38 ^ v45))
+	v47l, v47c := bits.Sub64(v46, v45, 0)
+	v47h := uint64(0) - v47c
+	v48 := (int(v29))
+	v49 := (int(v45))
+	v50 := (v48 ^ v49)
+	v51 := (int(v45))
+	v52 := (v50 - v51)
+	v54sl := uint64(int64(v47h) >> 0)
+	v54 := int(v54sl)
+	v55 := (v52 + v54)
+	v56 := (uint64(v55))
+	v59 := (uint64(18446))
+	v60 := (uint64(1000000000000000))
+	v61 := ((v59 * v60))
+	v63 := (uint64(744073709551615))
+	v64 := ((v61 + v63))
+	v65 := (v47l & v64)
+	v66 := (int(v56))
+	v68l := uint64(0)
+	v68h := (uint64(v66) << 0)
+	v69l := (v68l | v65)
+	v69h := (v68h | uint64(0))
+	v71q, _ := bits.Div64(v69h, v69l, uint64(7))
+	v71 := v71q
+	v72 := (int(v71))
+	v75 := (uint64(9223000000000000000))
+	v76 := (uint64(372036854775808))
+	v77 := ((v75 + v76))
+	v78 := ((v29 >= v77))
+	var v79 int
+	if v78 {
+		v82 := (0 - v72)
+		v79 = v82
+	} else {
+		v79 = v72
 	}
-	v12q, _ := bits.Div64(v12mh, v12ml, uint64(7))
-	if v12s {
-		v12q = -v12q
-	}
-	v12 := int(v12q)
-	return v12
+	return v79
 }
 
 func GenThreeQuarters(v0 int) int {

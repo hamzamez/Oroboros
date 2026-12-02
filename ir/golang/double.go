@@ -210,6 +210,20 @@ func (p *printer) dop(s *ir.Stmt) {
 		p.line("%sh := %s", n, hi)
 	case ir.OAnd:
 		put("", fmt.Sprintf("(%s & %s)", l[0], l[1]))
+	case ir.OOr:
+		// ℤ's 2-adic or, digit by digit
+		put(fmt.Sprintf("(%s | %s)", h[0], h[1]), fmt.Sprintf("(%s | %s)", l[0], l[1]))
+	case ir.OShl:
+		// x·2^c by a constant c in [0, 127]: the digits renamed and shifted, the low one 0 from 64 on
+		c := p.pl.Const[p.pl.Res(s.Args[1])].Int
+		switch {
+		case c == 0:
+			put(h[0], l[0])
+		case c < 64:
+			put(fmt.Sprintf("(%s<<%d | %s>>%d)", h[0], c, l[0], 64-c), fmt.Sprintf("(%s << %d)", l[0], c))
+		default:
+			put(fmt.Sprintf("(%s << %d)", l[0], c-64), "uint64(0)")
+		}
 	case ir.OShr:
 		p.shr(s, n, h[0], l[0], needH, needL)
 	case ir.ODiv, ir.ORem, ir.OMod:

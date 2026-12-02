@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"oroboros/ir"
 	"oroboros/ir/golang"
 	"oroboros/ir/java"
 )
@@ -57,8 +58,9 @@ func TestTheDoubleWordOnEveryHost(t *testing.T) {
 			run = runOnMayFail
 		}
 		*plant = true
+		ir.DoubleExpansionOff = true // the printer's own code for E, which the expansion bypasses on Go
 		got, err := run(t, src, tg)
-		*plant = false
+		*plant, ir.DoubleExpansionOff = false, false
 		if err == nil && strings.Join(strings.Fields(got), " ") == want {
 			t.Errorf("%s with a planted fault: still %s, so the witness cannot fail", tg, want)
 		}

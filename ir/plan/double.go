@@ -95,9 +95,12 @@ func (p *Plan) DoubleHighs(dbl map[ir.V]bool) map[ir.V]bool {
 		for _, s := range stmts {
 			var reads bool
 			switch {
-			case s.Mode == ir.MDouble && ring(s.Op):
+			case s.Mode == ir.MDouble && (ring(s.Op) || s.Op == ir.OOr):
 				reads = need[p.Res(s.Res[0])]
-			case s.Mode != ir.MDouble && (ring(s.Op) || s.Op == ir.OAnd):
+			case s.Mode == ir.MDouble && s.Op == ir.OShl:
+				// x << c: the result's high digit reads xₕ only for c < 64
+				reads = need[p.Res(s.Res[0])] && !p.countAtLeast64(s)
+			case s.Mode != ir.MDouble && (ring(s.Op) || s.Op == ir.OAnd || s.Op == ir.OOr || s.Op == ir.OShl):
 				reads = false
 			default: // a shift, a quotient, a remainder, a mod, a comparison
 				reads = true
@@ -114,6 +117,15 @@ func (p *Plan) DoubleHighs(dbl map[ir.V]bool) map[ir.V]bool {
 		}
 	}
 	return need
+}
+
+// countAtLeast64 says s's count, its second operand, is a constant of 64 or more.
+func (p *Plan) countAtLeast64(s *ir.Stmt) bool {
+	if len(s.Args) != 2 {
+		return false
+	}
+	d := p.Const[p.Res(s.Args[1])]
+	return d != nil && d.Kind == core.KInt && d.Int >= 64
 }
 
 // DoubleLows is the set of double-word values, by Res, whose low digit a use
@@ -154,6 +166,9 @@ func (p *Plan) DoubleLows(dbl, highs map[ir.V]bool) map[ir.V]bool {
 				// x >> c: the result's high digit is xₕ's alone, its low digit
 				// xₗ's and xₕ's for c < 64 and xₕ's alone for c ≥ 64
 				reads = need[res] && !shiftAtLeast64(s)
+			case s.Op == ir.OShl:
+				// x << c: the result's high digit reads xₗ always, its low digit xₗ for c < 64 and none (0) for c ≥ 64
+				reads = highs[res] || need[res] && !p.countAtLeast64(s)
 			default: // an intermediate: wherever either of its digits is read
 				reads = need[res] || highs[res]
 			}

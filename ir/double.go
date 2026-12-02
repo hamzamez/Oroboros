@@ -164,8 +164,17 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 			}
 		}
 	})
+	// a count in [0, 127], a constant: x << c is x·2^c, a ring operation's, and `shl i128` an instruction
+	constCount := func(v V) bool {
+		d := def[v]
+		return d != nil && d.Op == OConst && d.Lit != nil && d.Lit.Kind == core.KInt && d.Lit.Int >= 0 && d.Lit.Int <= 127
+	}
+	// THE DIGITS' COMPOSITION (iota-research §3.1): h·2⁶⁴ + l is (h << 64) | l, the inverse of the read-backs, U × U ≅ E; a shift
+	// left by a constant is x·2^c and `|` is ℤ's 2-adic or, each the same on its i128 residue, and printed on two digits as a
+	// renaming and an or with a zero digit
 	ring := func(s *Stmt) bool {
-		return (s.Op == OAdd || s.Op == OSub || s.Op == OMul || s.Op == ONeg || s.Op == OShr) && s.Name == "" && len(s.Res) == 1
+		return (s.Op == OAdd || s.Op == OSub || s.Op == OMul || s.Op == ONeg || s.Op == OShr || s.Op == OOr && !PlantDoubleNoCompose ||
+			s.Op == OShl && len(s.Args) == 2 && constCount(s.Args[1]) && !PlantDoubleNoCompose) && s.Name == "" && len(s.Res) == 1
 	}
 	cand := map[V]bool{}
 	f.Walk(func(r *Region) {
@@ -282,6 +291,10 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 			// or back in the word
 			k := s.Args[1]
 			return u.j == 0 && !inE(k) && fs[k].v.within(ei(0), ei(127)) && (inE(s.Res[0]) || back(s.Res[0]))
+		case OShl:
+			return u.j == 0 && constCount(s.Args[1]) && !PlantDoubleNoCompose && (inE(s.Res[0]) || back(s.Res[0]))
+		case OOr:
+			return !PlantDoubleNoCompose && (inE(s.Res[0]) || back(s.Res[0]))
 		case OEq, ONe, OLt, OLe, OGt, OGe:
 			// one reading for both sides: naturals compared unsigned, or both
 			// inside (−2¹²⁷, 2¹²⁷) compared signed
@@ -420,6 +433,10 @@ func inDouble(x iv) bool {
 // where it pays, a clone's selection holding v in E with it. Three digits and
 // not two: 2⁶⁴ is no literal, and a digit in U does not widen into the rung on
 // every host.
+// PlantDoubleNoCompose leaves E's shift left and or out of the double word, as before: the theory's 2-by-1 division then
+// composes its dividend by the general product and sum, and TestTheDoubleWordIsItsTheoryOnGo's q7 is not one Div64.
+var PlantDoubleNoCompose bool
+
 // PlantRecombinePoints recombines a yield whose fact is a point, as before
 // finding 120's fix: `export fn lit() (Int) { 2^64 }` is refused on Go, the JVM
 // and windows (TestAPointIsItsConstant).

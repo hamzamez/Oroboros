@@ -306,6 +306,12 @@ func (v *verifier) double() {
 					}
 				case OMod, OShr:
 					ok = ok && j == 0
+				case OOr:
+					// the digits' composition, (h << 64) | l (SelectDouble)
+				case OShl:
+					// by a constant count in [0, 127]: x·2^c
+					d := v.def[s.Args[1]]
+					ok = ok && j == 0 && d != nil && d.Op == OConst && d.Lit != nil && d.Lit.Kind == core.KInt && d.Lit.Int >= 0 && d.Lit.Int <= 127
 				case OSet, OArray:
 					// into a table of the double word's, at its element's place
 					t := s.Args[0]

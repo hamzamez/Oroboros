@@ -34,6 +34,23 @@ var doubleSigs = map[string]struct{ params, results []string }{
 	"remp": {[]string{digitSet, digitSet}, []string{digitSet}},
 	"shrs": {[]string{digitSet, digitSet}, []string{digitSet}},
 	"rems": {[]string{digitSet, digitSet}, []string{"int -9223372036854775808 9223372036854775807"}},
+	"abs":  {[]string{digitSet, digitSet}, []string{digitSet, digitSet}},
+	// divq~d, remq~d and mods~d: the high digit, and mods' remainder, in [0, d − 1] (bySpecial)
+	"divq": {[]string{"", digitSet}, []string{digitSet}},
+	"remq": {[]string{"", digitSet}, []string{""}},
+	"sgn":  {[]string{digitSet, "int 0 9223372036854775807"}, []string{"int -9223372036854775807 9223372036854775807"}},
+	"mods": {[]string{digitSet, ""}, []string{""}},
+}
+
+// bySpecial fills a signature's sets that depend on the instance's constant d: the high digit below d, a remainder in [0, d − 1].
+func bySpecial(sets []string, d int64) []string {
+	out := append([]string(nil), sets...)
+	for i, s := range out {
+		if s == "" {
+			out[i] = fmt.Sprintf("int 0 %d", d-1)
+		}
+	}
+	return out
 }
 
 // PlantDoubleNoCarry drops the theory's carry out of a sum's low digit: TestTheDoubleWordsTheoryIsTheIntegers must see a wrong sum.
@@ -73,6 +90,16 @@ func doubleFunc(tgt *Target, fn string) (*LimbInstance, error) {
 	ty, ok := doubleSigs[fn]
 	if !ok {
 		return nil, fmt.Errorf("the double word's theory has no %s", fn)
+	}
+	if special {
+		if d := pre[0].Int; d > 0 {
+			ty.params, ty.results = bySpecial(ty.params, d), bySpecial(ty.results, d)
+		}
+	}
+	for _, s := range append(append([]string(nil), ty.params...), ty.results...) {
+		if s == "" {
+			return nil, fmt.Errorf("the double word's %s needs its constant, %s~d", fn, fn)
+		}
 	}
 	fail := func(err error) error { return fmt.Errorf("the double word's %s does not check: %w", fn, err) }
 	src := doubleSrc

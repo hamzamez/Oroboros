@@ -17,16 +17,26 @@ func TestTheDoubleWordIsItsTheoryOnGo(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	const want = "-1 1 0 1099511627776 -1 1 0 1099511627774 -1 1 0 1099511627772"
+	const want = "-1 1 0 1099511627776 -6588122883467697005 6588122883467697005 0 0 " +
+		"-1 1 0 1099511627774 -6588122883467697004 6588122883467697004 6 -4 " +
+		"-1 1 0 1099511627772 -6588122883467697003 6588122883467697003 3 -1"
 	if out, err := runOn(t, string(src), "go"); err != nil || out != want {
 		t.Errorf("%q, %v; want %q", out, err, want)
 	}
 	if !planted.Due(t) {
 		return
 	}
-	ir.PlantDoubleDigitsSwapped = true
-	defer func() { ir.PlantDoubleDigitsSwapped = false }()
-	if out, err := runOn(t, string(src), "go"); err == nil && out == want {
-		t.Error("PlantDoubleDigitsSwapped: the answers stand, so this program cannot see the fault")
+	for name, plant := range map[string]*bool{
+		"PlantDoubleDigitsSwapped": &ir.PlantDoubleDigitsSwapped,
+		// the 2-by-1 division's precondition h < d undecided where it is inlined: the program refused
+		"PlantDigitFactsDropped": &ir.PlantDigitFactsDropped,
+		"PlantDoubleNoCompose": &ir.PlantDoubleNoCompose,
+	} {
+		*plant = true
+		out, err := runOn(t, string(src), "go")
+		*plant = false
+		if err == nil && out == want {
+			t.Errorf("%s: the answers stand, so this program cannot see the fault", name)
+		}
 	}
 }

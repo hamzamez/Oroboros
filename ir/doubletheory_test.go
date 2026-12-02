@@ -118,6 +118,72 @@ func TestTheDoubleWordsTheoryIsTheIntegers(t *testing.T) {
 				}
 			}
 		}
+		// the magnitude, and the 2-by-1 division with what puts a sign back: |x| of the signed reading as a residue; ⌊x / d⌋ and
+		// x mod d of a natural x whose high digit is below d; −q where the high digit is negative; x mod d from |x|'s remainder
+		if f, err := doubleCallee(tg, "abs"); err != nil {
+			t.Errorf("%s: abs: %v", target, err)
+		} else if target != "windows" {
+			for _, x := range vals {
+				xh, xl := digits(x)
+				out, err := runResults(f, []cval{{i: xh}, {i: xl}})
+				h, l := digits(new(big.Int).Abs(signed(x)))
+				if err != nil || len(out) != 2 || out[0].i.Cmp(h) != 0 || out[1].i.Cmp(l) != 0 {
+					t.Fatalf("%s: abs(%v) is %v (%v), want %v %v", target, x, out, err, h, l)
+				}
+			}
+		}
+		for _, d := range []int64{3, 7, 1000000007, 1<<62 - 1} {
+			D := big.NewInt(d)
+			for _, fn := range []string{"divq", "remq", "mods"} {
+				f, err := doubleCallee(tg, fmt.Sprintf("%s~%d", fn, d))
+				if err != nil {
+					t.Errorf("%s: %s~%d: %v", target, fn, d, err)
+					continue
+				}
+				if target == "windows" {
+					continue
+				}
+				for _, x := range vals {
+					xh, xl := digits(x)
+					h := new(big.Int).Mod(xh, D) // the high digit below d
+					n := new(big.Int).Add(new(big.Int).Mul(h, B), xl)
+					var args []cval
+					var want *big.Int
+					switch fn {
+					case "divq":
+						args, want = []cval{{i: h}, {i: xl}}, new(big.Int).Quo(n, D)
+					case "remq":
+						args, want = []cval{{i: h}, {i: xl}}, new(big.Int).Rem(n, D)
+					case "mods": // a magnitude's remainder r, the sign the high digit's
+						r := new(big.Int).Mod(xl, D)
+						args, want = []cval{{i: xh}, {i: r}}, r
+						if signed(x).Sign() < 0 {
+							want = new(big.Int).Mod(new(big.Int).Neg(r), D)
+						}
+					}
+					out, err := runResults(f, args)
+					if err != nil || len(out) != 1 || out[0].i == nil || out[0].i.Cmp(want) != 0 {
+						t.Fatalf("%s: %s~%d(%v) is %v (%v), want %v", target, fn, d, args, out, err, want)
+					}
+				}
+			}
+		}
+		if f, err := doubleCallee(tg, "sgn"); err != nil {
+			t.Errorf("%s: sgn: %v", target, err)
+		} else if target != "windows" {
+			for _, x := range vals {
+				xh, xl := digits(x)
+				q := new(big.Int).Rsh(xl, 1) // a magnitude below 2^63
+				want := q
+				if signed(x).Sign() < 0 {
+					want = new(big.Int).Neg(q)
+				}
+				out, err := runResults(f, []cval{{i: xh}, {i: q}})
+				if err != nil || len(out) != 1 || out[0].i == nil || out[0].i.Cmp(want) != 0 {
+					t.Fatalf("%s: sgn(%v, %v) is %v (%v), want %v", target, xh, q, out, err, want)
+				}
+			}
+		}
 		for _, fn := range []string{"add", "sub", "mul", "neg", "ltu", "lts", "eq"} {
 			f, err := doubleCallee(tg, fn)
 			if err != nil {

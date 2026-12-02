@@ -98,7 +98,11 @@ Go's printer gives both by one `bits.Add64`, `Sub64` or `Mul64`, where the carry
 (three_quarters 1.68 → 1.37 ns, the printer's 1.38). Stage B's "at the printer's speed" compared an export Go inlined with one it
 did not: Go's inliner reads source (a budget of 80), and the expansion's one variable per value passes it, so none of
 `double-word`'s seven exports is inlined where five were; at a Go caller `overflows` is 2.6 ns against 1.9 with the same
-instructions. The cure is the Go printer's, not the theory's: a value read once printed at its read. Next, stage C, in the order the corpus needs it (on Go five files use E: `Div64` ten times in four, `Mul64`, the
+instructions. The cure is the Go printer's, not the theory's: a value read once printed at its read. Items (1) and (2) below
+built ([divisor](../gauntlet/results/divisor-2026-12-02.md)): a quotient and a remainder by a constant no power of two, the
+2-by-1 division `divq~d` and `remq~d` over the digits composed as `(h << 64) | l` (the read-backs' inverse, a renaming; written
+`h * b + l` it lost 1.24×), a signed dividend by its magnitude, `abs` = (x ⊕ s) − s, and `sgn` or `mods`; the magnitude's high
+digit ascribed ⌊max(−lo, hi) / 2⁶⁴⌋ from its value's fact, a remainder past it by Horner's rule; q7 even, m7 0.88×. Then, stage C, in the order the corpus needs it (on Go five files use E: `Div64` ten times in four, `Mul64`, the
 kernel, ten in five): (1) **the digits carry their value's facts**: a natural x ∈ [lo, hi] split into (h, l) has
 h ∈ [⌊lo / 2⁶⁴⌋, ⌊hi / 2⁶⁴⌋], a proven fact, written as an ascription, without which no precondition on a digit is decidable at
 its site; (2) **a quotient and a remainder by a positive constant**: `divu(h, l, d) where h < d` is `(h * b + l) / d`, the

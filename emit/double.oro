@@ -86,3 +86,34 @@ pub fn rems(k, h, l) {
     r = remp(k, h, l)
     if h >= t && r != 0 { r - (1 << k) } else { r }
 }
+
+// |x| for a signed x: (x ⊕ s) − s for s = −[x < 0], all ones on both digits where x < 0 (ℤ's ⊕ is 2-adic, so x ⊕ −1 = −1 − x),
+// nothing otherwise; −2^127's magnitude 2^127 is its own residue, read unsigned
+pub fn abs(h, l) {
+    s = (0 - (h >> 63)) mod b
+    (mh, ml) = sub(h ⊕ s, l ⊕ s, s, s)
+    (mh, ml)
+}
+
+// ⌊x / d⌋ and x mod d for a natural x = h·B + l whose high digit is below d, d > 0 the instance's constant: E's 2-by-1 division,
+// its kernel with the product's, which every printer realizes (Go's bits.Div64, LLVM's udiv i128). h < d is |x| < d·B, so the
+// quotient is a digit; the instance is decided under h ∈ [0, d − 1], which the site owes (expanddouble.go). The dividend is its
+// digits composed, h·B + l = (h << 64) | l, the read-backs' inverse (U × U ≅ E): a renaming on two digits, where h * b + l is a
+// product and a sum (measured: q7 2.98 ns against 2.45, the whole difference); a | b ≤ a + b keeps its bound exact
+pub fn divq(d, h, l) {
+    ((h << 64) | l) / d
+}
+
+pub fn remq(d, h, l) {
+    ((h << 64) | l) % d
+}
+
+// the sign put back on a magnitude q below 2^63, the dividend's high digit h deciding it: truncation's −q where x < 0
+pub fn sgn(h, q) {
+    if h >= t { 0 - q } else { q }
+}
+
+// x mod d from the magnitude's remainder r ∈ [0, d − 1]: d − r where x < 0 and r ≠ 0, the residue in [0, d)
+pub fn mods(d, h, r) {
+    if h >= t && r != 0 { d - r } else { r }
+}

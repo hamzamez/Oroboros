@@ -1168,6 +1168,11 @@ func (p *printer) dop(s *ir.Stmt) {
 		p.line("%s = select i1 %s, i128 %s, i128 %s", r, n, a, t)
 	case ir.OAnd:
 		p.line("%s = and i128 %s, %s", r, args[0], args[1])
+	case ir.OOr:
+		p.line("%s = or i128 %s, %s", r, args[0], args[1])
+	case ir.OShl:
+		// x·2^c by a constant c in [0, 127], the digits' composition among its uses (SelectDouble)
+		p.line("%s = shl i128 %s, %s", r, args[0], args[1])
 	case ir.OShr:
 		sh := "ashr"
 		if nat(s.Args[0]) {

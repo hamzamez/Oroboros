@@ -6639,3 +6639,13 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 
 - emitted text changed — `examples/num/ybc7289.oro go`
 - emitted text changed — `gauntlet/differential/cases/double-word.oro go`
+
+## 2026-12-02 — on 40073ba1, with uncommitted changes
+
+**Reason:** the double word's lts as S's order pulled back along sigma, the centered residue ((u + 2^63) mod 2^64) - 2^63; an operation whose operand a residue changed computed in the row's ring and ascribed its proven fact (a correct program had been refused)
+
+1087 runs: 728 emitted, 359 refused; 14488 of 14540 integer operations bounded, 2139 of 2457 loops proven. compiler pass, differential pass, tooling pass.
+
+1 change(s):
+
+- emitted text changed — `gauntlet/differential/cases/double-word.oro go`

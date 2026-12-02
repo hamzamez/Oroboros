@@ -145,12 +145,15 @@ func (in *interp) stmt(s *Stmt) {
 		default:
 			panic(errUnsupported)
 		}
-	case OAdd:
-		one(cval{i: new(big.Int).Add(a(0).i, a(1).i)})
-	case OSub:
-		one(cval{i: new(big.Int).Sub(a(0).i, a(1).i)})
-	case OMul:
-		one(cval{i: new(big.Int).Mul(a(0).i, a(1).i)})
+	// AN OPERATION IN THE WORD'S RING (`wrap`, ADR 0082's fusion and the words pass's residues) is S's: r_S of ℤ's result, which
+	// a `mod 2^64` read after it agrees with
+	case OAdd, OSub, OMul:
+		x := map[Op]func(z, a, b *big.Int) *big.Int{OAdd: (*big.Int).Add, OSub: (*big.Int).Sub, OMul: (*big.Int).Mul}[s.Op](
+			new(big.Int), a(0).i, a(1).i)
+		if s.Mode == MWrap {
+			x = residueS(x)
+		}
+		one(cval{i: x})
 	case ONeg:
 		one(cval{i: new(big.Int).Neg(a(0).i)})
 	// ADR 0082's operations, ℤ's 2-adic ones: math/big's are two's complement
@@ -318,20 +321,24 @@ var (
 	two63Big = new(big.Int).Lsh(big.NewInt(1), 63)
 )
 
+// residueU and residueS are the residue map ℤ → ℤ/2⁶⁴'s representatives in U and in S (targets/go/u64.oro).
+func residueU(x *big.Int) *big.Int { return new(big.Int).Mod(x, two64Big) }
+
+func residueS(x *big.Int) *big.Int {
+	y := residueU(x)
+	if y.Cmp(two63Big) >= 0 {
+		y.Sub(y, two64Big)
+	}
+	return y
+}
+
 // call runs the primitives whose meaning is the language's: the unsigned
 // word's, as the residue map ℤ → ℤ/2⁶⁴ with representatives in U or S
 // (targets/go/u64.oro), and the mask and the shift SelectShifts writes, as
 // two's complement AND and the arithmetic right shift. Anything else is a
 // host's, which the interpreter does not run.
 func (in *interp) call(s *Stmt, a func(int) cval) cval {
-	rU := func(x *big.Int) *big.Int { return new(big.Int).Mod(x, two64Big) }
-	rS := func(x *big.Int) *big.Int {
-		y := rU(x)
-		if y.Cmp(two63Big) >= 0 {
-			y.Sub(y, two64Big)
-		}
-		return y
-	}
+	rU, rS := residueU, residueS
 	// ARBITRARY PRECISION is ℤ, and an object: a value is a *big.Int that
 	// π-renaming, binding and `big-fit` share, and a destination form writes
 	// INTO its receiver, as math/big does (d.Mul(a, b)). So a destination whose

@@ -51,9 +51,10 @@ pub fn ltu(ah, al, bh, bl) {
     ah < bh || ah == bh && al < bl
 }
 
-// the signed reading's order: the high digits' top bits flipped
+// the signed reading's order: S's order pulled back along σ (sread) on the high digits, then the low ones' unsigned. The top
+// bits flipped and compared unsigned, (h + 2^63) mod B, is the same order, which the JVM's compareUnsigned flipped back
 pub fn lts(ah, al, bh, bl) {
-    (ah + t) mod b < (bh + t) mod b || ah == bh && al < bl
+    sread(ah) < sread(bh) || ah == bh && al < bl
 }
 
 pub fn eq(ah, al, bh, bl) {
@@ -118,10 +119,11 @@ pub fn mods(d, h, r) {
     if h >= t && r != 0 { d - r } else { r }
 }
 
-// a digit read signed, σ(u) = u − B·[u ≥ 2^63] = u − ⌊u / 2^63⌋·B, the residue map's section into the signed word (written by a quotient, which the
-// logic reads exactly, where a shift's box loses the relation): ⌊u / 2^63⌋·B is 0 or B, a
-// value of E, and the difference a value of S read back from E (ℤ → ℤ/2^64 is a ring homomorphism), which a printer of two
-// digits writes as the low digits' own difference, u − 0, read signed
+// a digit read signed, σ(u) = u − B·[u ≥ 2^63], the residue map's representative in the signed word: the centered residue
+// ((u + 2^63) mod B) − 2^63, whose box, [0, B) − 2^63, is S itself (residue-2026-12-02). Fusion makes its `mod B` U's residue
+// map; the difference is S's ring operation, and a printer adds 2^63 twice around a conversion that is no instruction, which
+// sums to 0 mod B: Go's int(u), the JVM's long. Written u − ⌊u / 2^63⌋·B, its box was [−B, B), a relation with a coefficient
+// past int64 the logic does not read, and in a comparison it stayed in E
 pub fn sread(u) {
-    u - (u / t) * b
+    (u + t) mod b - t
 }

@@ -1,0 +1,45 @@
+package main
+
+import (
+	"strings"
+	"testing"
+
+	"oroboros/ir"
+	"oroboros/planted"
+)
+
+// THE SIGNED READING OF AN UNSIGNED WORD COMPILES (gauntlet/results/residue-2026-12-02.md). σ(u) = ((u + 2^63) mod 2^64) − 2^63,
+// the residue map's representative in S, is proven in S by its box: [0, 2^64) − 2^63. The words pass converts the
+// difference's operand, a value of U past 2^63, into S by r, which changes its integer; the decision taken again over ℤ on the
+// residues read [0, 2^64) and refused it, on every target with a word. The operation is computed in S's ring and its result
+// ascribed what was proven of it. The inputs from a loop's counter, so nothing folds, each answer compared in the program (a
+// value printed by io.print_int is demanded in ℤ, and the rung reads the constant 2^63, a point of U, as ℤ's supply: owed).
+func TestTheSignedReadingOfAnUnsignedWordCompiles(t *testing.T) {
+	const src = "use io\n\n" +
+		"fn sigma(u ∈ 0..2^64-1) (-2^63..2^63-1) { (u + 2^63) mod 2^64 - 2^63 }\n\n" +
+		"export fn main() {\n" +
+		"    loop i = 0 {\n" +
+		"        i < 3 -> {\n" +
+		"            w = array { -1, -9223372036854775808, 1 }\n" +
+		"            io.print_line(if sigma(18446744073709551615 - i * 9223372036854775807) == w[i] { \"right\" } else { \"wrong\" })\n" +
+		"            again(i + 1)\n" +
+		"        }\n" +
+		"        else -> ()\n" +
+		"    }\n" +
+		"}\n"
+	const want = "right right right"
+	for _, tg := range []string{"go", "java", "windows"} {
+		got, err := runOn(t, src, tg)
+		if err != nil || strings.Join(strings.Fields(got), " ") != want {
+			t.Errorf("%s: want %s, got %q, %v", tg, want, got, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantResidueRedecided = true
+	defer func() { ir.PlantResidueRedecided = false }()
+	if _, err := runOnMayFail(t, src, "go"); err == nil {
+		t.Error("with PlantResidueRedecided, σ should be refused again, so the witness can fail")
+	}
+}

@@ -358,6 +358,18 @@ func (w *words) stmt(s *Stmt) {
 		return
 	case (s.Op == OAdd || s.Op == OSub || s.Op == OMul) && s.Name == "" && len(s.Res) == 1:
 		toU := (w.at[s.Res[0]] == rowU)
+		// AN OPERAND CONVERTED BY r CHANGES ITS INTEGER where it lies outside the row (a value of U past 2^63 into S): r is a
+		// ring homomorphism, so the operation computes the residue of its ℤ result, which is that result, proven in the row
+		// by the decision before this one. Taken again over ℤ on the residues, the decision would see another integer (r_S(u)
+		// − r_S(2^63) for σ's u − 2^63, in [0, 2^64)) and refuse a correct program. So the operation is computed in the
+		// row's ring, `wrap`, and its result ascribed what was proven of it, counted where it stood, as ι's are (RealizeOps)
+		residue := false // a fused operation is the ring's already, read through its `mod` (Fuse)
+		for _, a := range s.Args {
+			if s.Mode == MWrap || s.Mode == MWrapPair {
+				break
+			}
+			residue = residue || !toU && w.integer(a) && w.at[a] == rowU && !w.inS(a)
+		}
 		for j, a := range s.Args {
 			s.Args[j] = w.conv(a, rowOf(toU), false, "an operand")
 		}
@@ -365,6 +377,16 @@ func (w *words) stmt(s *Stmt) {
 			s.Op, s.Mode, s.Name = OCall, MNone, intRows[rowU].ops[s.Op]
 			w.f.Types[s.Res[0]] = "u64"
 			w.rewrote++
+		}
+		if residue && !PlantResidueRedecided {
+			site := w.fs[s.Res[0]].v
+			t := w.fresh(w.f.Types[s.Res[0]])
+			// a term's operation (FromTerm) stays the term's, counted only where unproven, which it is not
+			w.stmts = append(w.stmts, Stmt{Op: s.Op, Mode: MWrap, Args: s.Args, Res: []V{t}, Src: s.Src, Of: s.Of, FromTerm: s.FromTerm},
+				Stmt{Op: OThe, Type: factType(w.tg, site), Args: []V{t}, Res: s.Res, Src: s.Src, Of: s.Of, Mode: MExact,
+					Realized: !s.FromTerm, FromTerm: s.FromTerm})
+			w.rewrote++
+			return
 		}
 		w.stmts = append(w.stmts, *s)
 	case s.Op == OShr && s.Mode != MWrap && len(s.Args) == 2 && len(s.Res) == 1 &&
@@ -577,6 +599,10 @@ func (w *words) stmt(s *Stmt) {
 // PlantRuleElemSigned receives a rule's body by the table value, the signed
 // word, as before karatsuba-2026-11-14: TestARulesElementsAreTheUnsignedWord
 // must see the refusal come back.
+// PlantResidueRedecided leaves an operation whose operand a residue map changed to be decided again over ℤ on the residues,
+// as before: σ written out, (u + 2^63) mod 2^64 - 2^63, is refused (TestTheSignedReadingOfAnUnsignedWordCompiles).
+var PlantResidueRedecided bool
+
 var PlantRuleElemSigned bool
 
 // elemU says the table a store or a rule makes has its element set in U and

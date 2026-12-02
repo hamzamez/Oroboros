@@ -180,7 +180,7 @@ func TestTheDoubleWordsTheoryIsTheIntegers(t *testing.T) {
 				}
 				out, err := runResults(f, []cval{{i: xl}})
 				if err != nil || len(out) != 1 || out[0].i == nil || out[0].i.Cmp(want) != 0 {
-					t.Fatalf("%s: sread(%v) is %v (%v), want %v", target, xl, out, err, want)
+					t.Fatalf("%s: sread(%v) is %v (%v), want %v", target, xl, out[0].i, err, want)
 				}
 			}
 		}

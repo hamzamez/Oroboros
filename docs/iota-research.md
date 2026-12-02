@@ -107,7 +107,9 @@ to (5) built ([etables](../gauntlet/results/etables-2026-12-02.md)): a table of 
 back into a word, a digit read signed by `sread` = u − ⌊u / 2⁶³⌋·B; table-double 0.57×, and every function of the corpus holding
 E the theory's on Go. The JVM by the same theory measured and not taken ([iotajvm](../gauntlet/results/iotajvm-2026-12-02.md)):
 1.13–1.36× slower but mid and overflows, the signed order of digits flipped there and flipped back by `compareUnsigned`, σ kept in E
-where it should be read back. Then, stage C, in the order the corpus needs it (on Go five files use E: `Div64` ten times in four, `Mul64`, the
+where it should be read back. σ restated as the centered residue ((u + 2⁶³) mod B) − 2⁶³, its box S, and `lts` as S's
+order pulled back along it ([residue](../gauntlet/results/residue-2026-12-02.md)), which found the words pass refusing a correct
+program (an operand changed by r, decided again over ℤ); the JVM's loss its printer's U operations, not the order. Then, stage C, in the order the corpus needs it (on Go five files use E: `Div64` ten times in four, `Mul64`, the
 kernel, ten in five): (1) **the digits carry their value's facts**: a natural x ∈ [lo, hi] split into (h, l) has
 h ∈ [⌊lo / 2⁶⁴⌋, ⌊hi / 2⁶⁴⌋], a proven fact, written as an ascription, without which no precondition on a digit is decidable at
 its site; (2) **a quotient and a remainder by a positive constant**: `divu(h, l, d) where h < d` is `(h * b + l) / d`, the

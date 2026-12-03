@@ -186,7 +186,10 @@ engine is run twice. Deleting the order is a renumbering, accepted once, and a s
 1. the engine's type and the order rule (the simplest, the same structure in both), both passes calling it;
 2. the ring rule, the words' `residue` and the rung's closed constant as each instance's hooks;
 3. the declared position, `conv`'s and `word`'s obligations one function over `down`;
-4. the remaining cases of each `stmt` (bits, shifts, calls) moved under the rules or named as an instance's own;
+4. the remaining cases of each `stmt` (bits, shifts, calls) moved under the rules or named as an instance's own. Done as the
+   latter, by the algebra (rowsonce-2026-12-03): the ring rule's lower row needs a residue map down the chain, which the words
+   have (S ↔ U, both mod 2⁶⁴) and the rung has not (no host's big integer has a residue past S), so the rung computes a
+   descending bit operation in ℤ and brings it back, the order rule's strategy;
 5. the passes' remaining code (`choose`, `collect`, `solve`) reached through §8's constraint system, ρ's one choice, taken from
    §9's measurement.
 Each move's witness is the emission itself; each pass's planted faults stay where their rules land.

@@ -327,6 +327,7 @@ type changeKind string
 
 const (
 	textChanged  changeKind = "emitted text changed"
+	textRenamed  changeKind = "emitted text renamed (α)" // α-equivalent to the baseline's (alpha.go): one program, no slower by its form
 	notesChanged changeKind = "compiler output changed"
 	nowRefused   changeKind = "now REFUSED"
 	nowEmitted   changeKind = "now emits"
@@ -339,6 +340,17 @@ type change struct {
 	kind changeKind
 	old  outcome
 	new  outcome
+}
+
+// renamings counts the changes that are a renaming alone.
+func renamings(cs []change) int {
+	n := 0
+	for _, c := range cs {
+		if c.kind == textRenamed {
+			n++
+		}
+	}
+	return n
 }
 
 // compare lists every difference between two sweeps, in a total order, so two
@@ -455,6 +467,19 @@ func (c *checker) emission() result {
 		return result{status: fail, detail: err.Error()}
 	}
 	c.changes = compare(old, outs)
+	// A RENAMING ALONE (alpha.go, rho-research §12): a text equal to the baseline's up to a bijection of its bound names is one
+	// program, so the change is reported as such, and an accept of it needs no clock
+	for i, ch := range c.changes {
+		if ch.kind != textChanged {
+			continue
+		}
+		name := emittedName(ch.new.Source, ch.new.Target)
+		a, errA := os.ReadFile(filepath.Join(baseDir, "testdata", "emitted", name))
+		b, errB := os.ReadFile(filepath.Join(newDir, name))
+		if errA == nil && errB == nil && alphaEqual(name, string(a), string(b)) {
+			c.changes[i].kind = textRenamed
+		}
+	}
 	ob, oops, op, oloops := proofTotals(old)
 	if ob != b || oops != ops || op != p || oloops != loops {
 		fmt.Printf("   proof counts: %d of %d operations and %d of %d loops, against %d of %d and %d of %d in the baseline\n",
@@ -462,7 +487,7 @@ func (c *checker) emission() result {
 	}
 	for _, ch := range c.changes {
 		fmt.Printf("   %-24s %s\n", ch.kind, ch.key)
-		if ch.kind == textChanged {
+		if ch.kind == textChanged || ch.kind == textRenamed {
 			name := emittedName(ch.new.Source, ch.new.Target)
 			fmt.Printf("   %-24s git diff --no-index gauntlet/check/testdata/emitted/%s .check/emitted/%s\n", "", name, name)
 		}
@@ -478,7 +503,11 @@ func (c *checker) emission() result {
 	}
 	var why []string
 	if len(c.changes) > 0 {
-		why = append(why, fmt.Sprintf("%d change(s) against the baseline", len(c.changes)))
+		w := fmt.Sprintf("%d change(s) against the baseline", len(c.changes))
+		if n := renamings(c.changes); n > 0 {
+			w += fmt.Sprintf(", %d of them a renaming alone (α-equivalent: the same program, no slower by its form)", n)
+		}
+		why = append(why, w)
 	}
 	if c.medianMovedBy > 0 {
 		why = append(why, fmt.Sprintf("the compiler moved the median compile %.2fx, paired (quiet.go)", c.medianMovedBy))
@@ -563,7 +592,11 @@ func (c *checker) acceptBaseline(reason string, tooling status) error {
 	if c.noBaseline {
 		b.WriteString("The initial baseline.\n")
 	} else if len(c.changes) > 0 {
-		fmt.Fprintf(&b, "%d change(s):\n\n", len(c.changes))
+		fmt.Fprintf(&b, "%d change(s)", len(c.changes))
+		if n := renamings(c.changes); n > 0 {
+			fmt.Fprintf(&b, ", %d of them a renaming alone, α-equivalent to the baseline (alpha.go)", n)
+		}
+		b.WriteString(":\n\n")
 		for _, ch := range c.changes {
 			fmt.Fprintf(&b, "- %s — `%s`\n", ch.kind, ch.key)
 		}

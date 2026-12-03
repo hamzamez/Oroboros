@@ -410,6 +410,9 @@ type Target struct {
 	// 2-by-1 division declares it as ir.TwoByOne instead (x86-64's divq). A
 	// quotient of E by a d that is not a power of two is that division on the
 	// magnitude, so without either it is not computed in E (ir/double.go).
+	// "emulated" is a printer's division that is no instruction (the JVM's
+	// Knuth), where a quotient by a constant is its reciprocal's product
+	// (emit/double.oro's divqr, ir/expanddouble.go).
 	DoubleDivide string
 
 	// ScalarWidth is 32 on a target whose preferred register width for a
@@ -3442,10 +3445,14 @@ func parseRepr(f *core.Term, frag *Target, path string) error {
 		}
 		frag.DoubleWidth = choice.Int
 	case "divide":
-		// the double word's 2-by-1 division, the printer's own (DoubleDivide)
+		// the double word's 2-by-1 division, the printer's own (DoubleDivide): the host's (Go's bits.Div64, a DIVQ), or emulated
+		// (the JVM's Knuth in base 2^32), where a quotient by a constant is its reciprocal's product instead
 		w, ok := word("host")
 		if !ok {
-			return bad("(repr divide host)")
+			w, ok = word("emulated")
+		}
+		if !ok {
+			return bad("(repr divide host) or (repr divide emulated)")
 		}
 		frag.DoubleDivide = w
 	case "scalar":

@@ -30,9 +30,12 @@ repr wrap 64
 // intermediate the decision proves in E, read back into the word, held as two
 // longs and computed by their carries, Math.multiplyHigh and Knuth's two-digit
 // division (ir/java/double.go), as LLVM's i128; its quotient by a word, the
-// quotient proven in the word, is that division, oroDivlu.
+// quotient proven in the word, is that division, oroDivlu. The JVM has no 2-by-1
+// division: it is emulated, two hardware divisions of 64 bits and their
+// corrections, so a quotient by a constant is its reciprocal's product
+// (emit/double.oro's divqr, reciprocal-2026-12-03: 0.44-0.57x Knuth's).
 repr double 128
-repr divide host
+repr divide emulated
 
 module java {
     // THE HOST'S WORD, the set a declaration of this host writes where its host

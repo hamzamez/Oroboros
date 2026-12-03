@@ -109,6 +109,44 @@ pub fn remq(d, h, l) {
     ((h << 64) | l) % d
 }
 
+// THE 2-BY-1 DIVISION BY AN INVARIANT d IS A MULTIPLICATION BY ITS RECIPROCAL (Granlund and Montgomery 1994; Möller and Granlund
+// 2011, "Improved division by invariant integers", Algorithm 4 and Theorem 1). Normalized, n = d·2^s with s the instance's second
+// constant, the count of d's leading zeros, so 2^63 <= n < B; its reciprocal v = ⌊(B² − 1) / n⌋ − B, a digit. Both are constants
+// of the instance, folded exactly (ADR 0156). The dividend normalized, u = x·2^s, has its high digit u1 = h·2^s | ⌊l / 2^(64−s)⌋
+// below n, since h <= d − 1 and the bits taken from l are below 2^s: the theorem's premise u1 < n. Then (q1, q0) = v·u1 + u,
+// q1 + 1, the remainder u0 − q1·n mod B, and at most two corrections give ⌊u / n⌋ = ⌊x / d⌋ and u mod n = (x mod d)·2^s. One
+// product of two digits, where the kernel's division is the host's: Go's DIVQ, the JVM's Knuth in base 2^32 by two hardware
+// divisions. The remainder's set [0, d − 1] is the decision's: in the last correction's arms r < n by its guard, and r − n <= B − 1 − n < n
+pub fn divqr(d, s, h, l) {
+    (q, r) = qrr(d, s, h, l)
+    q
+}
+
+pub fn remqr(d, s, h, l) {
+    (q, r) = qrr(d, s, h, l)
+    r
+}
+
+fn qrr(d, s, h, l) {
+    n = d * (1 << s)
+    v = (b * b - 1) / n - b
+    u1 = ((h << s) mod b) | (l >> (64 - s))
+    u0 = (l << s) mod b
+    p = v * u1
+    (p1, q0) = add(p >> 64, p & m, u1, u0)
+    q1 = (p1 + 1) mod b
+    r1 = (u0 - q1 * n) mod b
+    // THE FIRST CORRECTION BY ITS BORROW, no branch: [r1 > q0] is the borrow of the digits' difference q0 − r1, the kernel's high
+    // digit, c = −[r1 > q0], so the correction is q1 + c mod B and r1 + (c & n), ℤ's & being 2-adic (−1 & n = n). It fires on
+    // about two dividends in three (exhaustively at β = 2^8), so as a branch it was mispredicted, and q7 took 5.3 ns against the
+    // hardware division's 2.4 (reciprocal-2026-12-03); the second correction is rare, and stays a choice
+    w = q0 - r1
+    c = w >> 64
+    q2 = (q1 + c) mod b
+    r2 = (r1 + (c & n)) mod b
+    if r2 >= n { ((q2 + 1) mod b, (r2 - n) >> s) } else { (q2, r2 >> s) }
+}
+
 // ⌊x / w⌋ and x mod w for x = h·B + l and a run-time word w ≥ 1: the 2-by-1 division by a word, the kernel's other form
 // (eshapes-research §2). Its precondition h < w is the two-digit lemma's premise (Knuth): x ≤ (w − 1)·B + B − 1 < w·B, so the
 // quotient is a digit. At every site it is true by the theorem ⌊x / w⌋ < B ⇔ h < w, the site's quotient proven a word, or by

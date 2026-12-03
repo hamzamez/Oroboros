@@ -302,6 +302,19 @@ func (x *dexp) ascribe(out []Stmt, v V, lo, hi *big.Int) ([]Stmt, V) {
 	return x.emit(out, Stmt{Op: OThe, Type: "int " + lo.String() + " " + hi.String(), Args: []V{v}, Res: []V{x.fresh(x.f.Types[v])}})
 }
 
+// remName is the 2-by-1 remainder by a constant: by its reciprocal where the target's division is emulated (Reciprocal), else the
+// kernel's.
+func remName(tg *emit.Target) string {
+	if Reciprocal(tg) {
+		return "remqr"
+	}
+	return "remq"
+}
+
+// PlantDivisionByKernel divides by a constant with the kernel's 2-by-1 division where it is emulated too, as before the
+// reciprocal (TestTheDivisionByAnInvariantIsItsReciprocal).
+var PlantDivisionByKernel bool
+
 // PlantDigitFactsDropped leaves a magnitude's high digit without the fact its value's carries: the 2-by-1 division's precondition
 // h < d is then undecided where it is inlined (TestTheDoubleWordIsItsTheoryOnGo).
 var PlantDigitFactsDropped bool
@@ -328,9 +341,12 @@ func (x *dexp) byDivisor(out []Stmt, s *Stmt, d int64) []Stmt {
 	var r []V
 	if hmax.Cmp(D) < 0 {
 		out, mh = x.ascribe(out, mh, zero, hmax)
-		fn := "remq"
+		fn := remName(x.tg)
 		if s.Op == ODiv {
 			fn = "divq"
+			if Reciprocal(x.tg) {
+				fn = "divqr"
+			}
 		}
 		out, r = x.callTo(out, fmt.Sprintf("%s~%d", fn, d), []V{mh, ml}, []V{-1})
 		if s.Op == ODiv {
@@ -341,8 +357,8 @@ func (x *dexp) byDivisor(out []Stmt, s *Stmt, d int64) []Stmt {
 	} else {
 		var z V
 		out, z = x.emit(out, Stmt{Op: OConst, Lit: core.Int(0), Res: []V{x.fresh("int")}})
-		out, r = x.callTo(out, fmt.Sprintf("remq~%d", d), []V{z, mh}, []V{-1})
-		out, r = x.callTo(out, fmt.Sprintf("remq~%d", d), []V{r[0], ml}, []V{-1})
+		out, r = x.callTo(out, fmt.Sprintf("%s~%d", remName(x.tg), d), []V{z, mh}, []V{-1})
+		out, r = x.callTo(out, fmt.Sprintf("%s~%d", remName(x.tg), d), []V{r[0], ml}, []V{-1})
 	}
 	if x.err != nil {
 		return out

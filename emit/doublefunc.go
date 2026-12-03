@@ -4,6 +4,7 @@ import (
 	_ "embed"
 	"fmt"
 	"math/big"
+	"math/bits"
 	"strconv"
 	"strings"
 
@@ -37,8 +38,11 @@ var doubleSigs = map[string]struct{ params, results []string }{
 	"rems": {[]string{digitSet, digitSet}, []string{"int -9223372036854775808 9223372036854775807"}},
 	"abs":  {[]string{digitSet, digitSet}, []string{digitSet, digitSet}},
 	// divq~d, remq~d and mods~d: the high digit, and mods' remainder, in [0, d − 1] (bySpecial)
-	"divq":  {[]string{"", digitSet}, []string{digitSet}},
-	"remq":  {[]string{"", digitSet}, []string{""}},
+	"divq": {[]string{"", digitSet}, []string{digitSet}},
+	"remq": {[]string{"", digitSet}, []string{""}},
+	// divqr~d and remqr~d: the same, by d's reciprocal; the instance's second constant, s, is d's leading zeros (doubleFunc)
+	"divqr": {[]string{"", digitSet}, []string{digitSet}},
+	"remqr": {[]string{"", digitSet}, []string{""}},
 	"sgn":   {[]string{digitSet, "int 0 9223372036854775807"}, []string{"int -9223372036854775807 9223372036854775807"}},
 	"sgnr":  {[]string{digitSet, digitSet}, []string{"int -9223372036854775808 9223372036854775807"}},
 	"mods":  {[]string{digitSet, ""}, []string{""}},
@@ -67,6 +71,10 @@ func bySpecial(sets []string, d int64) []string {
 // PlantDoubleConstUnowed takes a constant digit without its parameter's set: a constant outside its digit's set
 // (TestADoubleWordInstanceAtAConstantOwesItsSet): remq~7 at 9 would break the kernel's precondition h < d.
 var PlantDoubleConstUnowed bool
+
+// PlantRecipOneCorrection drops the reciprocal division's first correction, r > q0 (TestTheDivisionByAnInvariantIsItsReciprocal):
+// where the estimate is one too large, the remainder wraps below 0 and the quotient comes out wrong.
+var PlantRecipOneCorrection bool
 
 // PlantDoubleNoCarry drops the theory's carry out of a sum's low digit: TestTheDoubleWordsTheoryIsTheIntegers must see a wrong sum.
 var PlantDoubleNoCarry bool
@@ -103,6 +111,11 @@ func doubleFunc(tgt *Target, fn string) (*LimbInstance, error) {
 			return nil, fmt.Errorf("the double word's %s~%s: %v", fn, kArg, err)
 		}
 		pre = append(pre, core.Int(k))
+		// A NORMALIZED DIVISOR'S SHIFT, s = clz(d), the instance's second constant: no operation of the language counts a
+		// word's leading zeros, and s is a constant wherever d is
+		if (fn == "divqr" || fn == "remqr") && k > 0 {
+			pre = append(pre, core.Int(int64(bits.LeadingZeros64(uint64(k)))))
+		}
 	}
 	ty, ok := doubleSigs[fn]
 	if !ok {
@@ -148,6 +161,9 @@ func doubleFunc(tgt *Target, fn string) (*LimbInstance, error) {
 	src := doubleSrc
 	if PlantDoubleNoCarry {
 		src = strings.Replace(src, "(ah + bh + (s >> 64))", "(ah + bh)", 1)
+	}
+	if PlantRecipOneCorrection {
+		src = strings.Replace(src, "q2 = (q1 + c) mod b\n    r2 = (r1 + (c & n)) mod b", "q2 = q1\n    r2 = r1", 1)
 	}
 	forms, err := core.ReadModule(src, "emit/double.oro", "dbl/e")
 	if err != nil {

@@ -697,8 +697,13 @@ const TwoByOne = "llvm/isa.udiv-2by1"
 // divide host`: Go's bits.Div64, the JVM's Knuth division).
 func HasTwoByOne(tg *emit.Target) bool {
 	_, ok := tg.Prims[TwoByOne]
-	return ok || tg.DoubleDivide == "host"
+	return ok || tg.DoubleDivide == "host" || tg.DoubleDivide == "emulated"
 }
+
+// Reciprocal says a quotient of the double word by a constant is its reciprocal's product (emit/double.oro's divqr): the target's
+// 2-by-1 division is emulated, so one product of two digits and a few sums cost less than it (reciprocal-2026-12-03). Where it is
+// an instruction (Go's DIVQ, LLVM's), the instruction is faster than the product's dependent chain, and the kernel's division stays.
+func Reciprocal(tg *emit.Target) bool { return tg.DoubleDivide == "emulated" && !PlantDivisionByKernel }
 
 // PlantDoubleEscape lets a double-word intermediate reach any use, a table or
 // a result included: TestADoubleWordNeverLeavesItsTerm must see it refused

@@ -85,6 +85,8 @@ func ExpandDouble(tg *emit.Target, f *Func, leg *Legality) (bool, error) {
 		}
 	})
 	renameAway(f, x.ren)
+	// THE ORDERS OF ℤ/2⁶⁴ on what the theory wrote (thlaws.go): a translated comparison is S's, one with 0 decided
+	orderLaws(f)
 	Canonicalize(f)
 	f.facts = nil
 	return true, nil

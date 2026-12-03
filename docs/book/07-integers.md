@@ -1001,15 +1001,18 @@ export fn compare(a ∈ -2^63..2^63-1, b ∈ -2^63..2^63-1) (-1..1) {
 func IntegersCompare(v0 int, v1 int) int {
     v23l, v23c := bits.Sub64(uint64(v0), uint64(v1), 0)
     v23h := uint64(v0 >> 63) - uint64(v1 >> 63) - v23c
-…
-    v42 := (v25 + -9223372036854775808)
+    v25 := int(v23h)
+    if (v25 < 0) {
+        return -1
+    }
 …
 ```
 
 `d` is never a word, only a pair of digits, and `d < 0` is a comparison of pairs: the high digits
 first, read signed, then the low ones. The low digits are subtracted by `bits.Sub64`, which gives
-the borrow with them, and a high digit is read signed by flipping its top bit, `v25 +
--9223372036854775808`: the order of [−2⁶³, 2⁶³) carried onto the unsigned digits.
+the borrow with them, and the high digit is read signed, `int(v23h)`. Against 0 the high digit
+decides alone: a pair is negative exactly when its high digit, read signed, is, so `d < 0` is
+`v25 < 0`.
 
 **Past the double word, the integer itself.** A product of three words reaches 2¹⁸⁹, past every
 reading the machine has:

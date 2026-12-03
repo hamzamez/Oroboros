@@ -6920,3 +6920,13 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `gauntlet/differential/cases/bits-edges.oro go`
 - emitted text changed — `gauntlet/differential/cases/double-word.oro go`
 - emitted text changed — `lib/num/u128.oro go`
+
+## 2026-12-03 — on ff4fdd88, with uncommitted changes
+
+**Reason:** the theory's orders are S's (orderlaws-2026-12-03): double-word's GenCmp on Go reads the signed order of the high digit, its machine code 27 instructions to 22, every path shorter
+
+1087 runs: 728 emitted, 359 refused; 14468 of 14520 integer operations bounded, 2128 of 2446 loops proven. compiler pass, differential pass, tooling pass.
+
+1 change(s):
+
+- emitted text changed — `gauntlet/differential/cases/double-word.oro go`

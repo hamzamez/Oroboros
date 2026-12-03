@@ -8,12 +8,10 @@ func GenCmp(v0 int, v1 int) int {
 	v23l, v23c := bits.Sub64(uint64(v0), uint64(v1), 0)
 	v23h := uint64(v0 >> 63) - uint64(v1 >> 63) - v23c
 	v25 := int(v23h)
-	v42 := (v25 + -9223372036854775808)
-	if (((uint64(v42) < uint64(9223372036854775808))) || (((uint64(v25) == uint64(0))) && ((v23l < uint64(0))))) {
+	if (v25 < 0) {
 		return -1
 	}
-	v73 := (v25 + -9223372036854775808)
-	if (((uint64(9223372036854775808) < uint64(v73))) || (((uint64(0) == uint64(v25))) && ((uint64(0) < v23l)))) {
+	if ((0 < v25) || (((uint64(0) == uint64(v25))) && ((uint64(0) < v23l)))) {
 		return 1
 	}
 	return 0
@@ -67,8 +65,7 @@ func GenOverflows(v0 int, v1 int) bool {
 	v23l, v23c := bits.Add64(uint64(v0), uint64(v1), 0)
 	v23h := uint64(v0 >> 63) + uint64(v1 >> 63) + v23c
 	v25 := int(v23h)
-	v47 := (v25 + -9223372036854775808)
-	return (((uint64(9223372036854775808) < uint64(v47))) || (((uint64(0) == uint64(v25))) && ((uint64(9223372036854775807) < v23l))))
+	return ((0 < v25) || (((uint64(0) == uint64(v25))) && ((uint64(9223372036854775807) < v23l))))
 }
 
 func GenQ7(v0 int) int {

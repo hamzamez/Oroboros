@@ -109,9 +109,7 @@
    note: gen-render: 5 operation(s) in arbitrary precision
    note: gen-render: 4 of 4 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/big/render.oro windows refused
-   note: gen-render: 8 operation(s) in arbitrary precision
-   note: gen-render: 20 of 20 integer operations bounded; 11 of 11 loop(s) proven terminating
-   gen: gen-render: int 0 1606938044258990275541962092341162602522202993782792835301376 is not a table
+   gen: render: its parameter x ∈ 0..2^200 lies in no integer type of C, and an entry point of target windows is called from C, whose integers here are int64_t, -2^63..2^63-1 and uint64_t, 0..2^64-1 (finding 113): give it a range inside one of them, or bound it by its `where`
 == examples/big/stein.oro go emitted 687761081a626d70e1e5aeaaf3ef6be7b067f8b68d18322e4bf672efd0a38a23
    note: gen-main: 30 operation(s) in arbitrary precision
    note: gen-main: 6 of 6 integer operations bounded; 6 of 21 loop(s) proven terminating

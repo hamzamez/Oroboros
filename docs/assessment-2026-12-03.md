@@ -71,7 +71,9 @@ without one).
 
 ### 3.2 Precision and performance
 
-- **Proofs**: unchanged, 14,488 of 14,540 operations and 2,139 of 2,457 loops.
+- **Proofs**: 14,468 of 14,520 operations and 2,128 of 2,446 loops (14,488 of 14,540 and 2,139 of 2,457 before
+  wideparam-2026-12-03: `examples/big/render.oro` on windows is refused by its reason before any entry is decided, so its 20
+  operations and 11 loops, all proven, leave both sides of the counts).
 - **Run time**: on Go, every changed export is even or faster (`m7` 0.83×). On the JVM there is no cost (the cut, 1.005–1.006×
   on the JSON cases); the theory there is 1.11–1.20× on divisions, so it is not taken. The windows tree is still 1.10×.
 - **Compile time**: judged on the quiet machine once this round (timing-2026-12-03), with none slower and 24 faster, after dspec
@@ -129,6 +131,11 @@ or its change accepted with its reason:
    - An accept whose every difference is α-equivalent is then "correct and no slower" by its form, with no clock. Its planted
      fault is a real change hidden behind a renaming.
    - Then the walk, and the words, double, rung and pairs passes deleted as its instances take them over.
+   - **With it, the Go printer's laws completed** (the book session's B11 observations, 2026-12-03): a shift by zero is the
+     identity (`(v17 >> 0)` in chapter 13's wide sum, `(v9 >> 0)` in chapter 14's), a closed sum folded on both sides of a
+     conjunction (chapter 7's `(v0 <= (50 + 5))`), and the high word's `uint64 → int → + → uint64` each trip read as one
+     operation of U. Each is a law the printer applies, so it changes emitted text only. Since Go's compiler already applies
+     each, each is judged without a clock, by Go's machine code being the same (`go build -gcflags=-S`).
 3. **The windows `tree`, without a clock**: the dynamic instruction count block by block, the optimized code's instructions
    times the instrumented profile's counts (`prof-old`, `prof-new`), old against `llexp4`. Counts are deterministic.
 4. **The JVM's divisions by the theory**: why `q7`, `m7` and `three_quarters` stay 1.11–1.20×, read by the algebra first (the

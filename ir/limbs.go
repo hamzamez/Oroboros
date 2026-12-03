@@ -644,6 +644,10 @@ var PlantLimbsBeyondWidth bool
 // only by a program that calls it there.
 func CheckClaim(tg *emit.Target, all []*core.Sig) func(string, *core.Sig, *core.Term) error {
 	return func(name string, sig *core.Sig, nf *core.Term) error {
+		// an entry point's integers are its callers' (finding 113), decided before its claim is lowered
+		if err := entryIntegersAreC(tg, sig); err != nil {
+			return err
+		}
 		// a rule at a host's argument is its extension (ADR 0176), as the program's is
 		if !PlantClaimRuleLeft {
 			nf = emit.MaterializeHostArgs(tg, nf)

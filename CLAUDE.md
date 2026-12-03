@@ -123,7 +123,8 @@ before step 3. What follows below is the old compiler's state and the plan that 
 once (`ir/rows.go`, [rowsonce](gauntlet/results/rowsonce-2026-12-03.md)) and the levels' theorem E′ = P ∖ Z (rho-research §11), its §5 the
 rewrite's next steps, separate tasks in their place (hamza, 2026-12-03: "put separate tasks in the plan and do them in the appropriate order"):
 1. a Windows export's parameter past the word refused by its reason (finding 113); 2. the representation passes deleted, a renaming
-judged by α-equivalence of the emission; 3. the windows `tree` by dynamic instruction counts; 4. the JVM's divisions by the theory;
+judged by α-equivalence of the emission, with the Go printer's laws completed (the book's B11: `x >> 0`, a closed sum,
+U's round trip; judged by Go's machine code); 3. the windows `tree` by dynamic instruction counts; 4. the JVM's divisions by the theory;
 5. step 1's open items; 6. step 3's 16 KB, step 5; Q. `-timing` for readonce and rowsonce, the tree's clock, the JVM tokenizer's
 mid-run slowdown. **The plan of [assessment-2026-12-01.md](docs/assessment-2026-12-01.md), §5, waits for the rewrite** (the rule hamza's, 2026-11-28: a wrong answer first, then what a
 program needs, a linear extension of what is stated over what): 1. ~~the book's 308, 301, 302, then 304 (a tail under the guarded choice and
@@ -917,9 +918,9 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
-- **Provability**: **14,488 of 14,540** integer operations proven inside their target's word, the 52 left
+- **Provability**: **14,468 of 14,520** integer operations proven inside their target's word, the 52 left
   meant to be refused (`examples/int/`, `kara`) or in a case whose `run` takes an unbounded parameter
-  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **2,139 of 2,457** loops proven to
+  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **2,128 of 2,446** loops proven to
   terminate (size-change termination; of the 318 left, one is TinyRetroPad's loop over its messages, whose end is Windows', twelve are `words`' (`examples/map/words.oro`: its scans, and on windows its map's heap and slots), two are `pe`'s on windows, which compiles there since ADR 0176, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 38 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21, shortcircuit-win's since disjuncts-2026-11-27), among
   them `wc`'s and `wc-nested`'s read loops and fourteen windows `os` cell loops whose progress is a
   count the host returns; 252 are Stein's and popcount's loops over numerals (stein's five on JavaScript counted proven until [rhotrace](gauntlet/results/rhotrace-2026-12-02.md), on facts a wrong ascription had made ⊥), whose measures, a

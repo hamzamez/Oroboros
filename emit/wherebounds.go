@@ -297,12 +297,19 @@ func EntrySig(tg *Target, sig *core.Sig) *core.Sig {
 	if sig == nil || !sig.Entry || PlantEntryIntIsTheWord {
 		return sig
 	}
+	lo, hi := EntryBounds(tg, sig)
+	return entrySigOf(tg, sig, *sig, lo, hi)
+}
+
+// EntryBounds is each parameter's constant bounds by its header's `where`, nil where it states none: a conjunct comparing it
+// with a constant or a table's length, and the closure of the differences between two parameters (x ≤ y + c).
+func EntryBounds(tg *Target, sig *core.Sig) (lo, hi []*big.Int) {
 	names := make([]string, len(sig.Params))
 	for i, p := range sig.Params {
 		names[i] = p.Name
 	}
-	lo := make([]*big.Int, len(sig.Params))
-	hi := make([]*big.Int, len(sig.Params))
+	lo = make([]*big.Int, len(sig.Params))
+	hi = make([]*big.Int, len(sig.Params))
 	type diff struct {
 		x, y int
 		c    *big.Int // x ≤ y + c
@@ -353,7 +360,11 @@ func EntrySig(tg *Target, sig *core.Sig) *core.Sig {
 			break
 		}
 	}
-	out := *sig
+	return lo, hi
+}
+
+// entrySigOf is EntrySig past its bounds.
+func entrySigOf(tg *Target, sig *core.Sig, out core.Sig, lo, hi []*big.Int) *core.Sig {
 	out.Params = append([]core.SigParam(nil), sig.Params...)
 	wlo, whi := big.NewInt(tg.Word.Lo), big.NewInt(tg.Word.Hi)
 	for i, p := range out.Params {

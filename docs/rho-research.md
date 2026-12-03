@@ -255,3 +255,48 @@ P ∖ Z, so one solution is what they read; the prediction is taken once per fun
 rung's ascription demand, where each took its own). Reading E′ off P ∖ Z after the rung instead of deciding it again is not built:
 the double word's statements still need the facts after the rung for their types, so it saves the solve alone, which no
 measurement names, and its second decision is the theorem's check on every compile.
+
+## 12. The passes deleted: their rewrites fused by the Kleisli law, judged by α-equivalence (2026-12-03)
+
+Assessment-2026-12-03 §5 item 2. §10 kept the two passes because one walk "would make the conversions in another order and
+renumber every program", and the baseline's accept asks "correct and no slower", which needs a clock. Both halves have algebraic
+answers.
+
+**The order.** Each pass is two phases: a choice (§11's graded system, now one solution taken at the rung's input) and a rewrite.
+The rewrite is local: a statement s becomes a list of statements (its operands' conversions, s rewritten, a result's conversion
+back), and an exit's argument is taken into its receiver's row. A rewrite of that shape is a Kleisli arrow of the list monad,
+f : Stmt → [Stmt], applied to a region as concatMap f. Two passes in sequence are concatMap g ∘ concatMap f, and the monad's
+associativity gives
+
+    concatMap g ∘ concatMap f = concatMap (concatMap g ∘ f),
+
+one walk applying, at each statement, the first pass's rewrite and then the second's to each statement it produced. The walk
+writes the same statements in the same order. Only the fresh values' numbers interleave differently, since one counter is
+shared where there were two. The law needs three premises, each to be checked in the code before it is used:
+- (a) **the choices are made before either rewrite**: the theorem of §11 and the facts' invariance (rhotrace) give them at the
+  rung's input;
+- (b) **each rewrite reads only its own choice and the statement in hand**: not a fact decided after the other pass. Today the
+  words read the facts the decision takes again after the rung, which §11's measurement found equal on every value the words
+  touch;
+- (c) **an exit's conversion composes the same way**: rowWalk's exit is the same Kleisli shape over the region's arguments.
+
+**The judgement.** Two emitted texts equal up to a bijection σ of their value names are one program: σ renames bound variables
+injectively and leaves every free name (a function, a package-level constant, a host's operation) alone. That is α-conversion,
+and it preserves meaning. It also preserves cost on every host. Go's compiler, LLVM (`-discard-value-names` is its own
+statement of it), javac's slot allocation and a JavaScript engine all choose code by a value's definition and uses, never by
+its name. So an α-equivalent difference is "correct and no slower" by its form, with no clock.
+
+The canonical form α(T) of a text T is each value name replaced by its index in the order of first occurrence, taken per file.
+Per file is sound, because a name bound in two functions is still renamed by one injection. It can only miss an equivalence,
+never invent one. If α(A) = α(B), then B is σ(A) for the bijection between their first-occurrence orders. Each printer's value
+names form a lexical class of their own: Go's, the JVM's and JavaScript's `v`N, and LLVM's `%v`N with its suffixes. The planted
+fault for the check is a real change hidden behind a renaming, two operands swapped: their first occurrences fix their indices,
+so the swap shows.
+
+**The order of the build:**
+1. α in `cmd/check`: an accept whose every difference is α-equivalent is logged as such, and needs no clock.
+2. Premises (a)–(c) read in the code, each with its witness.
+3. The words' rewrite and the rung's fused into one walk (rowWalk already serves both), the passes' outer functions deleted,
+   the emission α-equivalent to the baseline.
+4. The double word's marking and the pairs' expansion: the first is a marking, not a rewrite, and the second runs on
+   JavaScript alone. Each is read the same way when its turn comes.

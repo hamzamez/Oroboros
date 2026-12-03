@@ -6897,3 +6897,13 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `gauntlet/differential/cases/render.oro go`
 - emitted text changed — `gauntlet/differential/cases/shift-div.oro go`
 - emitted text changed — `lib/num/u128.oro go`
+
+## 2026-12-03 — on c7131558, with uncommitted changes
+
+**Reason:** examples/big/render.oro on windows: its parameter x ∈ 0..2^200 is refused by its reason before any entry is decided (finding 113, wideparam-2026-12-03), where an internal 'is not a table' refused it after; so its 20 operations and 11 loops leave the counts
+
+1087 runs: 728 emitted, 359 refused; 14468 of 14520 integer operations bounded, 2128 of 2446 loops proven. compiler pass, differential pass, tooling pass.
+
+1 change(s):
+
+- compiler output changed — `examples/big/render.oro windows`

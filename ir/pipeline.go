@@ -3,6 +3,7 @@ package ir
 import (
 	"errors"
 	"fmt"
+	"math/big"
 	"strings"
 
 	"oroboros/core"
@@ -97,6 +98,9 @@ func Entry(tg *emit.Target, name, irName string, sig *core.Sig, nf *core.Term, a
 
 // EntryHeader is an entry point's header as the target holds it.
 func EntryHeader(tg *emit.Target, name string, sig *core.Sig) (*core.Sig, error) {
+	if err := entryIntegersAreC(tg, sig); err != nil {
+		return nil, fmt.Errorf("%s: %v", name, err)
+	}
 	// AN ENTRY POINT'S HEADER IS THE HOST'S INTERFACE (integers-boundary §2):
 	// an `Int` its header does not bound inside the word is the host's integer
 	// of any size, and a target with none (windows: K(ℕ*) is the program's own
@@ -119,6 +123,59 @@ func EntryHeader(tg *emit.Target, name string, sig *core.Sig) (*core.Sig, error)
 	}
 	return sig, nil
 }
+
+// entryIntegersAreC: AN ENTRY POINT'S INTEGERS ARE ITS CALLERS' (finding 113, ADR 0147 item 4). On a target with no integer of
+// any size at its boundary (windows: K(ℕ*) is the program's own numeral) the callers are C's, whose integers are the two words,
+// S = int64_t and U = uint64_t where the target reads its word unsigned. A parameter's set, its range met with its `where`'s
+// constant bounds, is passed only if it lies inside one of them; any other set (past both, or straddling them as −1..2⁶⁴ − 1
+// does) has no C type, so it is refused here, by that reason, before a pass meets it. An unbounded `Int` is EntrySig's case,
+// refused with its own advice below.
+func entryIntegersAreC(tg *emit.Target, sig *core.Sig) error {
+	if sig == nil || !sig.Entry || tg.HasBig() || PlantEntryIntegersUnchecked {
+		return nil
+	}
+	wlo, whi := big.NewInt(tg.Word.Lo), big.NewInt(tg.Word.Hi)
+	umax := new(big.Int).Add(new(big.Int).Lsh(whi, 1), big.NewInt(1))
+	in := func(lo, hi, a, b *big.Int) bool { return lo != nil && hi != nil && lo.Cmp(a) >= 0 && hi.Cmp(b) <= 0 }
+	blo, bhi := emit.EntryBounds(tg, sig)
+	for i, p := range sig.Params {
+		ty, table := p.Type, false
+		if t, ok := strings.CutPrefix(ty, "array "); ok {
+			ty, table = t, true
+		}
+		lo, hi, ok := core.RangeEnds(ty)
+		if !ok {
+			continue
+		}
+		if !table {
+			if blo[i] != nil && (lo == nil || blo[i].Cmp(lo) > 0) {
+				lo = blo[i]
+			}
+			if bhi[i] != nil && (hi == nil || bhi[i].Cmp(hi) < 0) {
+				hi = bhi[i]
+			}
+		}
+		if in(lo, hi, wlo, whi) || tg.Word.Unsigned && in(lo, hi, big.NewInt(0), umax) {
+			continue
+		}
+		unsigned := ""
+		if tg.Word.Unsigned {
+			unsigned = " and uint64_t, 0..2^64-1"
+		}
+		what := fmt.Sprintf("its parameter %s ∈ %s lies", core.ShowName(p.Name), core.ShowSet(ty))
+		if table {
+			what = fmt.Sprintf("the elements of its parameter %s ∈ Array(%s) lie", core.ShowName(p.Name), core.ShowSet(ty))
+		}
+		return fmt.Errorf("%s in no integer type of C, and an entry point of target %s is called from C, whose integers "+
+			"here are int64_t, -2^63..2^63-1%s (finding 113): give it a range inside one of them, or bound it by its `where`",
+			what, tg.Name, unsigned)
+	}
+	return nil
+}
+
+// PlantEntryIntegersUnchecked lets an entry point's parameter past both words reach the passes, as before
+// (TestAWindowsExportsIntegersAreCs: the refusals were the passes' internals).
+var PlantEntryIntegersUnchecked bool
 
 // PlantAddressInferred lets an unclaimed parameter be an address by its use.
 var PlantAddressInferred bool

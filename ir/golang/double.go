@@ -12,7 +12,8 @@ import (
 // digits of U and every operation of E as the theory's term over them (emit/double.oro), so what reaches this printer is the
 // theory's kernel, the operations the theory leans on and cannot write over U (iota-research §3.1):
 //
-//	a + b, a − b, a · b of two natural words, into E:  bits.Add64, bits.Sub64, bits.Mul64, the result's two digits;
+//	a + b, a − b, a · b of two words, into E:          bits.Add64, bits.Sub64, bits.Mul64, the result's two digits, a signed
+//	                                                   word's high digit its sign extension (the products' cross terms);
 //	h << 64 and x | l, the digits composed:            the digits renamed;
 //	x >> k by a constant, x & m, read back:            the digits' shift, the low digit's and;
 //	x / d and x % d of a natural:                      bits.Div64(h, l, d), one division, its precondition h < d the
@@ -72,7 +73,7 @@ func (p *printer) kernel() error {
 			ok := false
 			switch s.Op {
 			case ir.OAdd, ir.OSub, ir.OMul:
-				ok = resE && !e(0) && !e(1) && p.nat(s.Args[0]) && p.nat(s.Args[1])
+				ok = resE && !e(0) && !e(1)
 			case ir.OShl:
 				k, kc := c(1)
 				ok = resE && !e(0) && p.nat(s.Args[0]) && kc && k == 64
@@ -117,8 +118,8 @@ func (p *printer) nat(v ir.V) bool {
 	return ok && lo.Sign() >= 0
 }
 
-// halves are v's two digits as typed uint64 expressions: an intermediate's variables, a constant's literals, a natural word's
-// zero extension (the kernel reads no other word).
+// halves are v's two digits as typed uint64 expressions: an intermediate's variables, a constant's literals, a word's sign
+// extension, a natural's zero extension.
 func (p *printer) halves(v ir.V) (h, l string) {
 	if p.isDbl(v) {
 		n := p.name(v)
@@ -131,7 +132,12 @@ func (p *printer) halves(v ir.V) (h, l string) {
 	if p.typeOf(v) == "uint64" {
 		return "uint64(0)", x
 	}
-	return "uint64(0)", "uint64(" + x + ")"
+	// A NATURAL'S SIGN EXTENSION IS ITS ZERO EXTENSION: x >> 63 is 0 for x ≥ 0, which the facts prove and the host's compiler
+	// does not know, so the digit is the constant and a product's corrections fold away (ADR 0088)
+	if p.nat(v) {
+		return "uint64(0)", "uint64(" + x + ")"
+	}
+	return "uint64(" + x + " >> 63)", "uint64(" + x + ")"
 }
 
 // back is a uint64 expression of a read-back's result in the result's type.
@@ -174,7 +180,7 @@ func (p *printer) dop(s *ir.Stmt) {
 	}
 	switch s.Op {
 	case ir.OAdd, ir.OSub:
-		// two naturals' digits (kernel): the high digit the carry, or 0 minus the borrow
+		// two words' digits (kernel): the high digits' sum or difference with the carry or the borrow, a natural's 0 left out
 		f, sign := "Add64", "+"
 		if s.Op == ir.OSub {
 			f, sign = "Sub64", "-"
@@ -184,21 +190,47 @@ func (p *printer) dop(s *ir.Stmt) {
 			return
 		}
 		p.line("%s, %sc := bits.%s(%s, %s, 0)", lv, n, f, l[0], l[1])
+		hi := ""
+		for _, d := range h {
+			if d != "uint64(0)" {
+				hi += d + " " + sign + " "
+			}
+		}
 		switch {
 		case PlantDoubleCarryDropped:
 			p.line("_ = %sc", n)
-			p.line("%sh := uint64(0)", n)
-		case s.Op == ir.OSub:
-			p.line("%sh := 0 - %sc", n, n)
+			if hi == "" {
+				hi = "uint64(0) + "
+			}
+			p.line("%sh := %s0", n, hi)
+		case s.Op == ir.OSub && h[0] == "uint64(0)":
+			hi = ""
+			if h[1] != "uint64(0)" {
+				hi = "- " + h[1] + " "
+			}
+			p.line("%sh := 0 %s- %sc", n, hi, n)
 		default:
-			p.line("%sh := %sc", n, n)
+			p.line("%sh := %s%sc", n, hi, n)
 		}
 	case ir.OMul:
 		if !needH {
 			put("", fmt.Sprintf("(%s * %s)", l[0], l[1]))
 			return
 		}
-		p.line("%sh, %s := bits.Mul64(%s, %s)", n, lv, l[0], l[1])
+		if h[0] == "uint64(0)" && h[1] == "uint64(0)" {
+			p.line("%sh, %s := bits.Mul64(%s, %s)", n, lv, l[0], l[1])
+			return
+		}
+		// the cross terms, x·y mod B² = (h₀ + xₗ·yₕ + xₕ·yₗ)·B + l, each 0 where a natural's high digit is
+		p.line("%sh0, %s := bits.Mul64(%s, %s)", n, lv, l[0], l[1])
+		hi := n + "h0"
+		if h[1] != "uint64(0)" {
+			hi += " + " + l[0] + "*" + h[1]
+		}
+		if h[0] != "uint64(0)" {
+			hi += " + " + h[0] + "*" + l[1]
+		}
+		p.line("%sh := %s", n, hi)
 	case ir.OAnd:
 		put("", fmt.Sprintf("(%s & %s)", l[0], l[1]))
 	case ir.OOr:

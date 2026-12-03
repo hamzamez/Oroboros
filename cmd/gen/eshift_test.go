@@ -13,13 +13,12 @@ import (
 // TestTheSelectionsOperationsAreTheDoubleWords runs the four.
 func TestTheSelectionsOperationsAreTheTheorysOnGo(t *testing.T) {
 	const src = "export fn shr(a ∈ -2^63..2^63-1, b ∈ -2^63..2^63-1) (-2^62..2^62) { ((a * b) >> 5) / 2^60 }\n"
-	const printers = "uint64(int64("
-	code, err := surfaceGen(t, "go", map[string]string{"p.oro": src})
-	if err != nil || strings.Contains(code, printers) {
+	// the theory's shift is implied by the program printing: Go's printer holds E's kernel alone and refuses the rest
+	if code, err := surfaceGen(t, "go", map[string]string{"p.oro": src}); err != nil {
 		t.Fatalf("shr on Go: want the theory's shift, got %v\n%s", err, code)
 	}
 	ir.PlantDoubleShiftsPrinted = true
-	code, err = surfaceGen(t, "go", map[string]string{"p.oro": src})
+	_, err := surfaceGen(t, "go", map[string]string{"p.oro": src})
 	ir.PlantDoubleShiftsPrinted = false
 	// the printer holds only the theory's kernel (ir/golang/double.go): a function the expansion leaves is refused, by name
 	if err == nil || !strings.Contains(err.Error(), "only as its theory's kernel") {

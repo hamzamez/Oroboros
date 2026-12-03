@@ -144,6 +144,11 @@ pub fn mods(d, h, r) {
     if h >= t && r != 0 { d - r } else { r }
 }
 
+// the low digit's mask, B − 1, for a kernel value's read-back (ir/expanddouble.go)
+pub fn ones() {
+    m
+}
+
 // a digit read signed, σ(u) = u − B·[u ≥ 2^63], the residue map's representative in the signed word: the centered residue
 // ((u + 2^63) mod B) − 2^63, whose box, [0, B) − 2^63, is S itself (residue-2026-12-02). Fusion makes its `mod B` U's residue
 // map; the difference is S's ring operation, and a printer adds 2^63 twice around a conversion that is no instruction, which

@@ -423,6 +423,10 @@ func (x *dexp) byWord(s *Stmt) bool {
 	return q.within(ei(-1<<63), wordTop)
 }
 
+// PlantKernelWordsExpanded writes a sum, difference or product of two words into E as the theory's four-digit term, as
+// before: the answers are the same and only the host's code differs (a measurement's switch: jvmtheory §3).
+var PlantKernelWordsExpanded bool
+
 // PlantDoubleShiftsPrinted leaves a shift or an or kept in E to the printer, as before: a function holding one is not expanded
 // (TestTheSelectionsOperationsAreTheTheorysOnGo).
 var PlantDoubleShiftsPrinted bool
@@ -939,6 +943,27 @@ func (x *dexp) stmt(out []Stmt, s Stmt) []Stmt {
 		d := [2]V{x.fresh(core.U64Type), x.fresh(core.U64Type)}
 		out = x.call(out, fmt.Sprintf("%s~%d", fn, k), []V{h, l}, d[:])
 		return x.split(out, s.Res[0], d[0], d[1])
+	case s.Mode == MDouble && (s.Op == OAdd || s.Op == OSub || s.Op == OMul) && len(s.Args) == 2 && len(s.Res) == 1 &&
+		!x.isE(s.Args[0]) && !x.isE(s.Args[1]) && !PlantKernelWordsExpanded:
+		// A SUM, DIFFERENCE OR PRODUCT OF TWO WORDS INTO E IS THE KERNEL ITSELF (jvmtheory §3): ι(a) ∘ ι(b), ι each row's
+		// inclusion into E, whatever the rows; the theory's four-digit term for it is only that kernel at the digits of U, which
+		// hides a signed product from a host whose own is signed (the JVM's Math.multiplyHigh). Kept as it stands, the program's
+		// own statement, its digits read back as the theory reads its own kernel: h = x >> 64 (in its reading's row, then U's
+		// residue), l = x & (2⁶⁴ − 1), the mask the theory's own (ones)
+		out = append(out, s)
+		_, nat := x.natural(s.Res[0])
+		var k, h, l V
+		out, k = x.emit(out, Stmt{Op: OConst, Lit: core.Int(64), Res: []V{x.fresh("int")}})
+		hty := "int"
+		if nat {
+			hty = core.U64Type
+		}
+		out, h = x.emit(out, Stmt{Op: OShr, Mode: MExact, Args: []V{s.Res[0], k}, Res: []V{x.fresh(hty)}})
+		out, h = x.toRow(out, h, true, -1)
+		var m []V
+		out, m = x.callTo(out, "ones", nil, []V{-1})
+		out, l = x.emit(out, Stmt{Op: OAnd, Mode: MExact, Args: []V{s.Res[0], m[0]}, Res: []V{x.fresh(core.U64Type)}})
+		return x.split(out, s.Res[0], h, l)
 	case s.Mode == MDouble:
 		var args []V
 		for _, a := range s.Args {

@@ -13,8 +13,9 @@ import (
 // row's conversion, and IR_P did not verify: `(a * 3) / 4` with a ∈ 0..2^64-1 was refused on Go since ae15990a, where the
 // JVM, windows and JavaScript compiled it.
 func TestAnUnsignedParameterIsItsOwnLowDigit(t *testing.T) {
-	const src = "export fn f(a ∈ 0..2^64-1) (0..2^64-1) { (a * 3) / 4 }\n\n" +
-		"export fn g(a ∈ 0..2^64-1) (0..6) { (a * a) % 7 }\n"
+	// a product of two words is the kernel's as it stands (krow-2026-12-03); a sum of E and the parameter takes its digits
+	const src = "export fn f(a ∈ 0..2^64-1) (0..2^64-1) { (a * 3 + a) / 8 }\n\n" +
+		"export fn g(a ∈ 0..2^64-1) (0..6) { (a * a + a) % 7 }\n"
 	code, err := surfaceGen(t, "go", map[string]string{"p.oro": src})
 	if err != nil || strings.Contains(code, "big.Int") || !strings.Contains(code, "bits.Mul64") {
 		t.Fatalf("on Go: want the theory's digits, no big integer, got %v\n%s", err, code)

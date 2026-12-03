@@ -6773,3 +6773,15 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `gauntlet/differential/cases/quotient-corner.oro java`
 - emitted text changed — `gauntlet/differential/cases/render.oro java`
 - emitted text changed — `gauntlet/differential/cases/shift-div.oro java`
+
+## 2026-12-03 — on 70bb8f76, with uncommitted changes
+
+**Reason:** a sum, difference or product of two words into the double word is the kernel as it stands (krow): Go's text shorter, its machine code the same (fits identical), the JVM's theory 1.11-1.20x on the divisions where it was 1.20-1.49x
+
+1087 runs: 728 emitted, 359 refused; 14488 of 14540 integer operations bounded, 2139 of 2457 loops proven. compiler pass, differential pass, tooling pass.
+
+3 change(s):
+
+- emitted text changed — `examples/num/ybc7289.oro go`
+- emitted text changed — `gauntlet/differential/cases/ascription-double.oro go`
+- emitted text changed — `gauntlet/differential/cases/double-word.oro go`

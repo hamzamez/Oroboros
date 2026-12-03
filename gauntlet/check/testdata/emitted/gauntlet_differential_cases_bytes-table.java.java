@@ -5,18 +5,18 @@ public final class gauntlet_differential_cases_bytes-table.java {
 		final byte[] v11 = new byte[64];
 		byte[] v10 = null;
 		byte[] v14 = v11;
-		int v15 = 0;
+		long v15 = 0;
 		for (;; v15 = (v15 + 1)) {
 			final boolean v17 = (v15 < 64);
 			if (v17) {
 				final long v20 = (((long) v0) * 31);
-				final long v22 = (((long) v15) * 7);
+				final long v22 = (v15 * 7);
 				final long v23 = (v20 + v22);
-				final int v24 = (v15 * v15);
-				final int v26 = (v24 % 13);
+				final long v24 = (v15 * v15);
+				final long v26 = (v24 % 13);
 				final long v27 = (v23 + v26);
 				final int v29 = (int) ((v27 & 255));
-				v14[v15] = (byte) v29;
+				v14[(int) v15] = (byte) v29;
 				continue;
 			}
 			break;

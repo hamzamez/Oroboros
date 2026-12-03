@@ -15,9 +15,9 @@ public final class examples_callbacks_horner.java {
 				final boolean v20 = (v19 && (v10 < 1000000000));
 				long v26 = 0;
 				if (v20) {
-					final int v30 = (int) ((v10 * 2));
+					final long v30 = (v10 * 2);
 					final int v31 = v6[v11];
-					final int v32 = (v30 + v31);
+					final long v32 = (v30 + v31);
 					v26 = v32;
 				} else {
 					v26 = v10;
@@ -29,8 +29,8 @@ public final class examples_callbacks_horner.java {
 		}
 		final String v37 = (Long.toString(v10));
 		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v37 + "\n");
-		int v42 = 0;
-		int v43 = 0;
+		long v42 = 0;
+		long v43 = 0;
 		for (;; v42 = (v42 + 1)) {
 			final boolean v45 = (v42 <= 9);
 			if (v45) {
@@ -57,7 +57,7 @@ public final class examples_callbacks_horner.java {
 					break;
 				}
 				int v82 = 0;
-				int v83 = 0;
+				long v83 = 0;
 				for (;; v82 = (v82 + 1)) {
 					final int v85 = v6.length;
 					final boolean v86 = (v82 < v85);
@@ -65,7 +65,7 @@ public final class examples_callbacks_horner.java {
 					if (v87) {
 						final int v98 = v6[v82];
 						int v102 = 0;
-						int v103 = 1;
+						long v103 = 1;
 						for (;; v102 = (v102 + 1)) {
 							final int v105 = v6.length;
 							final int v107 = (v105 - 1);
@@ -73,14 +73,14 @@ public final class examples_callbacks_horner.java {
 							final boolean v109 = (v102 < v108);
 							final boolean v110 = (v109 && (v103 < 1000000));
 							if (v110) {
-								final int v119 = (v103 * v42);
+								final long v119 = (v103 * v42);
 								v103 = v119;
 								continue;
 							}
 							break;
 						}
-						final int v120 = (v98 * v103);
-						final int v121 = (v83 + v120);
+						final long v120 = (v98 * v103);
+						final long v121 = (v83 + v120);
 						v83 = v121;
 						continue;
 					}
@@ -88,9 +88,9 @@ public final class examples_callbacks_horner.java {
 				}
 				final boolean v122 = (v53 == v83);
 				final boolean v123 = (v122 && (v43 < 10));
-				int v127 = 0;
+				long v127 = 0;
 				if (v123) {
-					final int v130 = (v43 + 1);
+					final long v130 = (v43 + 1);
 					v127 = v130;
 				} else {
 					v127 = v43;

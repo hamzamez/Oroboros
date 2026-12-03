@@ -5,7 +5,7 @@ public final class gauntlet_differential_cases_pow-big.java {
 		final java.math.BigInteger v12 = (java.math.BigInteger.valueOf(1));
 		final java.math.BigInteger v13 = (java.math.BigInteger.valueOf(v0));
 		int v15 = 0;
-		int v16 = 41;
+		long v16 = 41;
 		java.math.BigInteger v17 = v12;
 		java.math.BigInteger v18 = v13;
 		for (;; v15 = (v15 + 1)) {
@@ -17,7 +17,7 @@ public final class gauntlet_differential_cases_pow-big.java {
 			if (v22) {
 				break;
 			}
-			final int v26 = (int) (v16 & 1);
+			final long v26 = (v16 & 1);
 			final boolean v27 = (v26 == 1);
 			java.math.BigInteger v28 = null;
 			if (v27) {
@@ -26,7 +26,7 @@ public final class gauntlet_differential_cases_pow-big.java {
 			} else {
 				v28 = v17;
 			}
-			final int v31 = (int) (v16 >> 1);
+			final long v31 = (v16 >> 1);
 			final boolean v33 = (v31 > 0);
 			java.math.BigInteger v34 = null;
 			if (v33) {
@@ -43,7 +43,7 @@ public final class gauntlet_differential_cases_pow-big.java {
 		final java.math.BigInteger v40 = (java.math.BigInteger.valueOf(1));
 		final java.math.BigInteger v41 = (java.math.BigInteger.valueOf(v0));
 		int v43 = 0;
-		int v44 = 100;
+		long v44 = 100;
 		java.math.BigInteger v45 = v40;
 		java.math.BigInteger v46 = v41;
 		for (;; v43 = (v43 + 1)) {
@@ -55,7 +55,7 @@ public final class gauntlet_differential_cases_pow-big.java {
 			if (v50) {
 				break;
 			}
-			final int v54 = (int) (v44 & 1);
+			final long v54 = (v44 & 1);
 			final boolean v55 = (v54 == 1);
 			java.math.BigInteger v56 = null;
 			if (v55) {
@@ -64,7 +64,7 @@ public final class gauntlet_differential_cases_pow-big.java {
 			} else {
 				v56 = v45;
 			}
-			final int v59 = (int) (v44 >> 1);
+			final long v59 = (v44 >> 1);
 			final boolean v61 = (v59 > 0);
 			java.math.BigInteger v62 = null;
 			if (v61) {
@@ -82,7 +82,7 @@ public final class gauntlet_differential_cases_pow-big.java {
 		final java.math.BigInteger v69 = (java.math.BigInteger.valueOf(1));
 		final java.math.BigInteger v70 = (java.math.BigInteger.valueOf(v0));
 		int v72 = 0;
-		int v73 = 64;
+		long v73 = 64;
 		java.math.BigInteger v74 = v69;
 		java.math.BigInteger v75 = v70;
 		for (;; v72 = (v72 + 1)) {
@@ -94,7 +94,7 @@ public final class gauntlet_differential_cases_pow-big.java {
 			if (v79) {
 				break;
 			}
-			final int v83 = (int) (v73 & 1);
+			final long v83 = (v73 & 1);
 			final boolean v84 = (v83 == 1);
 			java.math.BigInteger v85 = null;
 			if (v84) {
@@ -103,7 +103,7 @@ public final class gauntlet_differential_cases_pow-big.java {
 			} else {
 				v85 = v74;
 			}
-			final int v88 = (int) (v73 >> 1);
+			final long v88 = (v73 >> 1);
 			final boolean v90 = (v88 > 0);
 			java.math.BigInteger v91 = null;
 			if (v90) {

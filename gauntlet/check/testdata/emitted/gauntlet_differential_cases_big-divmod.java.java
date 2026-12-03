@@ -18,7 +18,7 @@ public final class gauntlet_differential_cases_big-divmod.java {
 		}
 		final java.math.BigInteger v26 = (java.math.BigInteger.valueOf(100000000));
 		final java.math.BigInteger v27 = (v14.divide(v26));
-		final int v29 = (int) (v27.remainder(java.math.BigInteger.valueOf(100000000)).longValue());
+		final long v29 = (v27.remainder(java.math.BigInteger.valueOf(100000000)).longValue());
 		final java.math.BigInteger v31 = (java.math.BigInteger.valueOf(11));
 		java.math.BigInteger v34 = v31;
 		int v35 = 0;

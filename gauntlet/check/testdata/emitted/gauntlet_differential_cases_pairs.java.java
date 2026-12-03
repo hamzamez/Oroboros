@@ -4,7 +4,7 @@ public final class gauntlet_differential_cases_pairs.java {
 	public static long genRun(int v0) {
 		final int v11 = (v0 + 1);
 		final long v12 = (((long) v11));
-		int v14 = 0;
+		long v14 = 0;
 		long v15 = v12;
 		for (;; v14 = (v14 + 1)) {
 			final boolean v17 = (v14 < 4);
@@ -33,7 +33,7 @@ public final class gauntlet_differential_cases_pairs.java {
 				final long v46 = (v42);
 				final long v47 = (v46 ^ v45);
 				final long v49 = ((33 >= 64 ? 0L : v42 >>> 33));
-				final int v50 = (int) (v49);
+				final long v50 = (v49);
 				final long v51 = (v47 ^ v50);
 				final long v53 = (v25);
 				final long v54 = (v53 << 32);
@@ -43,10 +43,10 @@ public final class gauntlet_differential_cases_pairs.java {
 				final long v59 = (((long) 1024));
 				final long v60 = (Long.divideUnsigned(v42, v59));
 				final long v61 = (v60);
-				final int v63 = (int) ((v61 & 65535));
+				final long v63 = (v61 & 65535);
 				final long v64 = (v57 ^ v63);
 				final long v66 = (v42);
-				final int v67 = (int) ((v66 & 65535));
+				final long v67 = (v66 & 65535);
 				final long v68 = (v64 ^ v67);
 				final long v69 = (v25);
 				final long v70 = (v25);
@@ -60,7 +60,7 @@ public final class gauntlet_differential_cases_pairs.java {
 				final long v79 = (v77 & 1085102592571150095L);
 				final long v80 = (v74 ^ v79);
 				final long v82 = ((63 >= 64 ? 0L : v39 >>> 63));
-				final int v83 = (int) (v82);
+				final long v83 = (v82);
 				final long v84 = (v80 ^ v83);
 				final long v85 = (((long) v84));
 				v15 = v85;

@@ -47,7 +47,8 @@ public final class examples_map_twosum.java {
 		final String v59 = (Long.toString(v9));
 		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v59 + "\n");
 		int v64 = 3;
-		int v65 = 0;
+		long v65 = 0;
+		int v63 = 0;
 		for (;; v64 = (v64 + 1)) {
 			final boolean v67 = (v64 <= 17);
 			if (v67) {
@@ -171,9 +172,9 @@ public final class examples_map_twosum.java {
 				}
 				final boolean v215 = (v70 == v119);
 				final boolean v216 = (v215 && ((v71 == v120) && (v65 < 100)));
-				int v230 = 0;
+				long v230 = 0;
 				if (v216) {
-					final int v237 = (v65 + 1);
+					final long v237 = (v65 + 1);
 					v230 = v237;
 				} else {
 					v230 = v65;
@@ -183,9 +184,10 @@ public final class examples_map_twosum.java {
 			}
 			final String v239 = (Long.toString(v65));
 			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v239 + "\n");
+			v63 = (int) (v65);
 			break;
 		}
-		return v65;
+		return v63;
 	}
 
 }

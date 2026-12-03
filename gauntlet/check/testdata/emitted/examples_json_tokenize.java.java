@@ -250,21 +250,21 @@ public final class examples_json_tokenize.java {
 			int v355 = 0;
 			byte[] v363 = v356;
 			int v364 = 0;
-			int v365 = 0;
+			long v365 = 0;
 			int v366 = 0;
 			int v367 = 0;
 			int v368 = 1;
-			int v362 = 0;
+			long v362 = 0;
 			for (;;) {
 				final boolean v370 = (v364 < 0);
 				if (v370) {
-					v362 = (int) (0);
+					v362 = 0;
 					break;
 				}
 				final int v374 = v353.length;
 				final boolean v375 = (v364 >= v374);
 				if (v375) {
-					final int v379 = (v365 * 1000);
+					final long v379 = (v365 * 1000);
 					final int v381 = (v367 * 10);
 					final boolean v383 = (v366 == 0);
 					int v384 = 0;
@@ -274,13 +274,13 @@ public final class examples_json_tokenize.java {
 						v384 = 0;
 					}
 					final int v388 = (v381 + v384);
-					final int v389 = (v379 + v388);
+					final long v389 = (v379 + v388);
 					v362 = v389;
 					break;
 				}
 				final boolean v393 = (v366 >= 32);
 				if (v393) {
-					final int v396 = (v365 * 1000);
+					final long v396 = (v365 * 1000);
 					v362 = v396;
 					break;
 				}
@@ -306,7 +306,7 @@ public final class examples_json_tokenize.java {
 					}
 					v363[v366] = (byte) (v431);
 					final int v436 = (v364 + 1);
-					final int v438 = (v365 + 1);
+					final long v438 = (v365 + 1);
 					final int v440 = (v366 + 1);
 					final int v442 = (v366 + 1);
 					final boolean v443 = (v442 > v367);
@@ -328,7 +328,7 @@ public final class examples_json_tokenize.java {
 				final boolean v452 = (v451 || (v449 == 93));
 				if (v452) {
 					final int v459 = (v364 + 1);
-					final int v461 = (v365 + 1);
+					final long v461 = (v365 + 1);
 					final boolean v463 = (v366 < 1);
 					int v464 = 0;
 					if (v463) {
@@ -370,7 +370,7 @@ public final class examples_json_tokenize.java {
 				final boolean v491 = (v490 || (v488 == 44));
 				if (v491) {
 					final int v498 = (v364 + 1);
-					final int v500 = (v365 + 1);
+					final long v500 = (v365 + 1);
 					v364 = v498;
 					v365 = v500;
 					continue;
@@ -413,7 +413,7 @@ public final class examples_json_tokenize.java {
 					}
 					final long v531 = (v365 + 1);
 					v364 = (int) (v506);
-					v365 = (int) (v531);
+					v365 = v531;
 					continue;
 				}
 				final int v532 = v353[v364];
@@ -442,7 +442,7 @@ public final class examples_json_tokenize.java {
 						}
 						break;
 					}
-					final int v623 = (v365 + 1);
+					final long v623 = (v365 + 1);
 					v364 = v572;
 					v365 = v623;
 					continue;
@@ -473,7 +473,7 @@ public final class examples_json_tokenize.java {
 					}
 					final long v659 = (v365 + 1);
 					v364 = (int) (v636);
-					v365 = (int) (v659);
+					v365 = v659;
 					continue;
 				}
 				final int v661 = (v364 + 1);
@@ -481,7 +481,7 @@ public final class examples_json_tokenize.java {
 				v368 = 0;
 				continue;
 			}
-			v355 = v362;
+			v355 = (int) (v362);
 			return v355;
 		}
 		final boolean v665 = (v0 == 2);
@@ -729,54 +729,54 @@ public final class examples_json_tokenize.java {
 		final byte[] v988 = new byte[32];
 		int v987 = 0;
 		byte[] v995 = v988;
-		int v996 = 0;
-		int v997 = 0;
-		int v998 = 0;
-		int v999 = 0;
-		int v1000 = 1;
-		int v994 = 0;
+		long v996 = 0;
+		long v997 = 0;
+		long v998 = 0;
+		long v999 = 0;
+		long v1000 = 1;
+		long v994 = 0;
 		for (;;) {
 			final boolean v1002 = (v996 < 0);
 			if (v1002) {
-				v994 = (int) (0);
+				v994 = 0;
 				break;
 			}
 			final int v1006 = v985.length;
 			final boolean v1007 = (v996 >= v1006);
 			if (v1007) {
-				final int v1011 = (v997 * 1000);
-				final int v1013 = (v999 * 10);
+				final long v1011 = (v997 * 1000);
+				final long v1013 = (v999 * 10);
 				final boolean v1015 = (v998 == 0);
-				int v1016 = 0;
+				long v1016 = 0;
 				if (v1015) {
 					v1016 = v1000;
 				} else {
-					v1016 = (int) (0);
+					v1016 = 0;
 				}
-				final int v1020 = (v1013 + v1016);
-				final int v1021 = (v1011 + v1020);
+				final long v1020 = (v1013 + v1016);
+				final long v1021 = (v1011 + v1020);
 				v994 = v1021;
 				break;
 			}
 			final boolean v1025 = (v998 >= 32);
 			if (v1025) {
 				final long v1028 = (v997 * 1000);
-				v994 = (int) (v1028);
+				v994 = v1028;
 				break;
 			}
-			final int v1030 = v985[v996];
+			final int v1030 = v985[(int) v996];
 			final boolean v1032 = (v1030 == 32);
 			final boolean v1033 = (v1032 || ((v1030 == 9) || ((v1030 == 10) || (v1030 == 13))));
 			if (v1033) {
 				final long v1050 = (v996 + 1);
-				v996 = (int) (v1050);
+				v996 = v1050;
 				continue;
 			}
-			final int v1051 = v985[v996];
+			final int v1051 = v985[(int) v996];
 			final boolean v1053 = (v1051 == 123);
 			final boolean v1054 = (v1053 || (v1051 == 91));
 			if (v1054) {
-				final long v1060 = v985[v996];
+				final long v1060 = v985[(int) v996];
 				final boolean v1062 = (v1060 == 123);
 				long v1063 = 0;
 				if (v1062) {
@@ -784,7 +784,7 @@ public final class examples_json_tokenize.java {
 				} else {
 					v1063 = 93;
 				}
-				v995[v998] = (byte) (v1063);
+				v995[(int) v998] = (byte) (v1063);
 				final long v1068 = (v996 + 1);
 				final long v1070 = (v997 + 1);
 				final long v1072 = (v998 + 1);
@@ -797,28 +797,28 @@ public final class examples_json_tokenize.java {
 				} else {
 					v1076 = v999;
 				}
-				v996 = (int) (v1068);
-				v997 = (int) (v1070);
-				v998 = (int) (v1072);
-				v999 = (int) (v1076);
+				v996 = v1068;
+				v997 = v1070;
+				v998 = v1072;
+				v999 = v1076;
 				continue;
 			}
-			final int v1081 = v985[v996];
+			final int v1081 = v985[(int) v996];
 			final boolean v1083 = (v1081 == 125);
 			final boolean v1084 = (v1083 || (v1081 == 93));
 			if (v1084) {
-				final int v1091 = (v996 + 1);
-				final int v1093 = (v997 + 1);
+				final long v1091 = (v996 + 1);
+				final long v1093 = (v997 + 1);
 				final boolean v1095 = (v998 < 1);
-				int v1096 = 0;
+				long v1096 = 0;
 				if (v1095) {
 					v1096 = 0;
 				} else {
 					final long v1101 = (v998 - 1);
-					v1096 = (int) (v1101);
+					v1096 = v1101;
 				}
 				final boolean v1103 = (v998 < 1);
-				int v1104 = 0;
+				long v1104 = 0;
 				if (v1103) {
 					v1104 = 0;
 				} else {
@@ -831,12 +831,12 @@ public final class examples_json_tokenize.java {
 						v1110 = v1115;
 					}
 					final long v1116 = v995[(int) v1110];
-					final long v1117 = v985[v996];
+					final long v1117 = v985[(int) v996];
 					final boolean v1118 = (v1116 == v1117);
 					if (v1118) {
 						v1104 = v1000;
 					} else {
-						v1104 = (int) (0);
+						v1104 = 0;
 					}
 				}
 				v996 = v1091;
@@ -845,17 +845,17 @@ public final class examples_json_tokenize.java {
 				v1000 = v1104;
 				continue;
 			}
-			final long v1120 = v985[v996];
+			final long v1120 = v985[(int) v996];
 			final boolean v1122 = (v1120 == 58);
 			final boolean v1123 = (v1122 || (v1120 == 44));
 			if (v1123) {
 				final long v1130 = (v996 + 1);
 				final long v1132 = (v997 + 1);
-				v996 = (int) (v1130);
-				v997 = (int) (v1132);
+				v996 = v1130;
+				v997 = v1132;
 				continue;
 			}
-			final long v1133 = v985[v996];
+			final long v1133 = v985[(int) v996];
 			final boolean v1135 = (v1133 == 34);
 			if (v1135) {
 				final long v1137 = (v996 + 1);
@@ -892,11 +892,11 @@ public final class examples_json_tokenize.java {
 					continue;
 				}
 				final long v1163 = (v997 + 1);
-				v996 = (int) (v1138);
-				v997 = (int) (v1163);
+				v996 = v1138;
+				v997 = v1163;
 				continue;
 			}
-			final long v1164 = v985[v996];
+			final long v1164 = v985[(int) v996];
 			final boolean v1168 = (v1164 >= 48);
 			final boolean v1169 = (v1168 && (v1164 <= 57));
 			final boolean v1175 = (v1169 || ((v1164 == 45) || ((v1164 == 43) || ((v1164 == 46) || ((v1164 == 101) || (v1164 == 69))))));
@@ -923,11 +923,11 @@ public final class examples_json_tokenize.java {
 					break;
 				}
 				final long v1255 = (v997 + 1);
-				v996 = (int) (v1204);
-				v997 = (int) (v1255);
+				v996 = v1204;
+				v997 = v1255;
 				continue;
 			}
-			final long v1256 = v985[v996];
+			final long v1256 = v985[(int) v996];
 			final boolean v1258 = (v1256 >= 97);
 			final boolean v1259 = (v1258 && (v1256 <= 122));
 			if (v1259) {
@@ -952,16 +952,16 @@ public final class examples_json_tokenize.java {
 					break;
 				}
 				final long v1291 = (v997 + 1);
-				v996 = (int) (v1268);
-				v997 = (int) (v1291);
+				v996 = v1268;
+				v997 = v1291;
 				continue;
 			}
 			final long v1293 = (v996 + 1);
-			v996 = (int) (v1293);
-			v1000 = (int) (0);
+			v996 = v1293;
+			v1000 = 0;
 			continue;
 		}
-		v987 = v994;
+		v987 = (int) (v994);
 		return v987;
 	}
 

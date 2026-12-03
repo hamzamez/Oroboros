@@ -64,18 +64,19 @@ public final class examples_callbacks_csort.java {
 			break;
 		}
 		int v81 = 0;
-		int v82 = 0;
+		long v82 = 0;
+		int v80 = 0;
 		for (;; v81 = (v81 + 1)) {
 			final boolean v84 = (v81 < 100);
 			if (v84) {
 				final int n1 = 20;
 				final byte[] v87 = new byte[n1];
 				for (int v88 = 0; v88 < n1; v88++) {
-					int e2 = 0;
+					long e2 = 0;
 					final int v90 = (v88 * 7);
 					final int v92 = (v81 * 13);
 					final int v93 = (v90 + v92);
-					final int v95 = (int) (v93 & 15);
+					final long v95 = (v93 & 15);
 					e2 = v95;
 					v87[v88] = (byte) (e2);
 				}
@@ -113,7 +114,7 @@ public final class examples_callbacks_csort.java {
 					final boolean v133 = (v132 && (v125 < v123.length));
 					if (v133) {
 						v123[(int) v125] = (byte) (v124);
-						final int v141 = (int) ((v125 + 1));
+						final long v141 = (v125 + 1);
 						final int v143 = (v126 + 1);
 						v125 = v141;
 						v126 = v143;
@@ -206,9 +207,9 @@ public final class examples_callbacks_csort.java {
 					v167 = false;
 				}
 				final boolean v228 = (v167 && (v82 < 100));
-				int v232 = 0;
+				long v232 = 0;
 				if (v228) {
-					final int v235 = (v82 + 1);
+					final long v235 = (v82 + 1);
 					v232 = v235;
 				} else {
 					v232 = v82;
@@ -218,9 +219,10 @@ public final class examples_callbacks_csort.java {
 			}
 			final String v237 = (Long.toString(v82));
 			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v237 + "\n");
+			v80 = (int) (v82);
 			break;
 		}
-		return v82;
+		return v80;
 	}
 
 }

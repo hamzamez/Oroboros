@@ -2,10 +2,10 @@
 
 public final class gauntlet_differential_cases_pow.java {
 	public static long genRun(int v0) {
-		int v13 = 0;
-		int v14 = 0;
-		int v15 = 1;
-		int v16 = v0;
+		long v13 = 0;
+		long v14 = 0;
+		long v15 = 1;
+		long v16 = v0;
 		for (;; v13 = (v13 + 1)) {
 			final boolean v18 = (v14 == 0);
 			if (v18) {
@@ -19,7 +19,7 @@ public final class gauntlet_differential_cases_pow.java {
 			final boolean v25 = (v24 == 1);
 			long v26 = 0;
 			if (v25) {
-				final long v27 = (((long) v15) * v16);
+				final long v27 = (v15 * v16);
 				v26 = v27;
 			} else {
 				v26 = v15;
@@ -28,20 +28,20 @@ public final class gauntlet_differential_cases_pow.java {
 			final boolean v31 = (v29 > 0);
 			long v32 = 0;
 			if (v31) {
-				final long v33 = (((long) v16) * v16);
+				final long v33 = (v16 * v16);
 				v32 = v33;
 			} else {
 				v32 = v16;
 			}
-			v14 = (int) (v29);
-			v15 = (int) (v26);
-			v16 = (int) (v32);
+			v14 = v29;
+			v15 = v26;
+			v16 = v32;
 			continue;
 		}
 		int v40 = 0;
-		int v41 = 1;
-		int v42 = 1;
-		int v43 = v0;
+		long v41 = 1;
+		long v42 = 1;
+		long v43 = v0;
 		for (;; v40 = (v40 + 1)) {
 			final boolean v45 = (v41 == 0);
 			if (v45) {
@@ -51,21 +51,21 @@ public final class gauntlet_differential_cases_pow.java {
 			if (v47) {
 				break;
 			}
-			final int v51 = (int) (v41 & 1);
+			final long v51 = (v41 & 1);
 			final boolean v52 = (v51 == 1);
-			int v53 = 0;
+			long v53 = 0;
 			if (v52) {
-				final int v54 = (v42 * v43);
+				final long v54 = (v42 * v43);
 				v53 = v54;
 			} else {
 				v53 = v42;
 			}
-			final int v56 = (int) (v41 >> 1);
+			final long v56 = (v41 >> 1);
 			final boolean v58 = (v56 > 0);
-			int v59 = 0;
+			long v59 = 0;
 			if (v58) {
-				final long v60 = (((long) v43) * v43);
-				v59 = (int) (v60);
+				final long v60 = (v43 * v43);
+				v59 = v60;
 			} else {
 				v59 = v43;
 			}
@@ -74,10 +74,10 @@ public final class gauntlet_differential_cases_pow.java {
 			v43 = v59;
 			continue;
 		}
-		final int v62 = (3 * v42);
-		final int v63 = (v15 + v62);
+		final long v62 = (3 * v42);
+		final long v63 = (v15 + v62);
 		int v69 = 0;
-		int v70 = 7;
+		long v70 = 7;
 		int v71 = 1;
 		int v72 = v0;
 		for (;; v69 = (v69 + 1)) {
@@ -89,7 +89,7 @@ public final class gauntlet_differential_cases_pow.java {
 			if (v76) {
 				break;
 			}
-			final int v80 = (int) (v70 & 1);
+			final long v80 = (v70 & 1);
 			final boolean v81 = (v80 == 1);
 			int v82 = 0;
 			if (v81) {
@@ -98,7 +98,7 @@ public final class gauntlet_differential_cases_pow.java {
 			} else {
 				v82 = v71;
 			}
-			final int v85 = (int) (v70 >> 1);
+			final long v85 = (v70 >> 1);
 			final boolean v87 = (v85 > 0);
 			int v88 = 0;
 			if (v87) {
@@ -113,9 +113,9 @@ public final class gauntlet_differential_cases_pow.java {
 			continue;
 		}
 		final int v91 = (5 * v71);
-		final int v92 = (v63 + v91);
+		final long v92 = (v63 + v91);
 		int v97 = 0;
-		int v98 = 13;
+		long v98 = 13;
 		long v99 = 1;
 		long v100 = v0;
 		for (;; v97 = (v97 + 1)) {
@@ -127,7 +127,7 @@ public final class gauntlet_differential_cases_pow.java {
 			if (v104) {
 				break;
 			}
-			final int v108 = (int) (v98 & 1);
+			final long v108 = (v98 & 1);
 			final boolean v109 = (v108 == 1);
 			long v110 = 0;
 			if (v109) {
@@ -136,7 +136,7 @@ public final class gauntlet_differential_cases_pow.java {
 			} else {
 				v110 = v99;
 			}
-			final int v113 = (int) (v98 >> 1);
+			final long v113 = (v98 >> 1);
 			final boolean v115 = (v113 > 0);
 			long v116 = 0;
 			if (v115) {
@@ -152,7 +152,7 @@ public final class gauntlet_differential_cases_pow.java {
 		}
 		final long v119 = (v92 + v99);
 		int v125 = 0;
-		int v126 = 2;
+		long v126 = 2;
 		int v127 = 1;
 		int v128 = v0;
 		for (;; v125 = (v125 + 1)) {
@@ -164,7 +164,7 @@ public final class gauntlet_differential_cases_pow.java {
 			if (v132) {
 				break;
 			}
-			final int v136 = (int) (v126 & 1);
+			final long v136 = (v126 & 1);
 			final boolean v137 = (v136 == 1);
 			int v138 = 0;
 			if (v137) {
@@ -173,7 +173,7 @@ public final class gauntlet_differential_cases_pow.java {
 			} else {
 				v138 = v127;
 			}
-			final int v141 = (int) (v126 >> 1);
+			final long v141 = (v126 >> 1);
 			final boolean v143 = (v141 > 0);
 			int v144 = 0;
 			if (v143) {

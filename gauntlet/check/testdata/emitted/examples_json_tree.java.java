@@ -336,28 +336,28 @@ public final class examples_json_tree.java {
 		v534[1] = (short) (1);
 		short[] v546 = v534;
 		int v547 = 1;
-		int v548 = 0;
+		long v548 = 0;
 		long v549 = 0;
 		int v550 = 0;
 		long v545 = 0;
 		for (;; v548 = (v548 + 1), v550 = (v550 + 1)) {
 			final boolean v552 = (v550 >= 1024);
 			if (v552) {
-				final int v555 = (v548 * 1000);
+				final long v555 = (v548 * 1000);
 				final long v556 = (v555 + v549);
 				v545 = v556;
 				break;
 			}
 			final boolean v559 = (v547 < 1);
 			if (v559) {
-				final int v562 = (v548 * 1000);
+				final long v562 = (v548 * 1000);
 				final long v563 = (v562 + v549);
 				v545 = v563;
 				break;
 			}
 			final boolean v566 = (v547 >= 512);
 			if (v566) {
-				final int v569 = (v548 * 1000);
+				final long v569 = (v548 * 1000);
 				final long v570 = (v569 + v549);
 				v545 = v570;
 				break;

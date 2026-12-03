@@ -6714,3 +6714,62 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/num/ybc7289.oro go`
 - emitted text changed — `gauntlet/differential/cases/ascription-double.oro go`
 - emitted text changed — `gauntlet/differential/cases/double-word.oro go`
+
+## 2026-12-03 — on f3526531, with uncommitted changes
+
+**Reason:** the JVM's int and long per value by a minimum cut (jvmint-research): a small value feeding long arithmetic is a long; the gauntlet's JSON tokenizer and tree 1.005 and 1.006, inside the noise
+
+1087 runs: 728 emitted, 359 refused; 14488 of 14540 integer operations bounded, 2139 of 2457 loops proven. compiler pass, differential pass, tooling pass.
+
+50 change(s):
+
+- emitted text changed — `examples/big/limbs.oro java`
+- emitted text changed — `examples/big/power.oro java`
+- emitted text changed — `examples/big/render.oro java`
+- emitted text changed — `examples/big/stein.oro java`
+- emitted text changed — `examples/callbacks/csort.oro java`
+- emitted text changed — `examples/callbacks/horner.oro java`
+- emitted text changed — `examples/callbacks/kadane.oro java`
+- emitted text changed — `examples/callbacks/semilattice.oro java`
+- emitted text changed — `examples/case/calendar.oro java`
+- emitted text changed — `examples/errors/expect.oro java`
+- emitted text changed — `examples/errors/slots.oro java`
+- emitted text changed — `examples/hash/crc32.oro java`
+- emitted text changed — `examples/hash/fnv.oro java`
+- emitted text changed — `examples/io/count.oro java`
+- emitted text changed — `examples/io/freq.oro java`
+- emitted text changed — `examples/io/wc.oro java`
+- emitted text changed — `examples/json/tokenize.oro java`
+- emitted text changed — `examples/json/tree.oro java`
+- emitted text changed — `examples/logic/bsearch.oro java`
+- emitted text changed — `examples/map/collatz.oro java`
+- emitted text changed — `examples/map/twosum.oro java`
+- emitted text changed — `examples/map/words.oro java`
+- emitted text changed — `examples/native/sieve-java.oro java`
+- emitted text changed — `examples/num/heron.oro java`
+- emitted text changed — `examples/num/ledger.oro java`
+- emitted text changed — `examples/num/ybc7289.oro java`
+- emitted text changed — `examples/pe/pe.oro java`
+- emitted text changed — `examples/table/idot.oro java`
+- emitted text changed — `examples/table/magic.oro java`
+- emitted text changed — `gauntlet/differential/cases/big-bits.oro java`
+- emitted text changed — `gauntlet/differential/cases/big-divmod.oro java`
+- emitted text changed — `gauntlet/differential/cases/big-popcount.oro java`
+- emitted text changed — `gauntlet/differential/cases/big-signed-ops.oro java`
+- emitted text changed — `gauntlet/differential/cases/big-stein.oro java`
+- emitted text changed — `gauntlet/differential/cases/bits-edges.oro java`
+- emitted text changed — `gauntlet/differential/cases/bits.oro java`
+- emitted text changed — `gauntlet/differential/cases/bytes-table.oro java`
+- emitted text changed — `gauntlet/differential/cases/codecs.oro java`
+- emitted text changed — `gauntlet/differential/cases/eq.oro java`
+- emitted text changed — `gauntlet/differential/cases/fnv32.oro java`
+- emitted text changed — `gauntlet/differential/cases/fnv64-fold.oro java`
+- emitted text changed — `gauntlet/differential/cases/fnv64.oro java`
+- emitted text changed — `gauntlet/differential/cases/lent-cell.oro java`
+- emitted text changed — `gauntlet/differential/cases/limb-subdiv.oro java`
+- emitted text changed — `gauntlet/differential/cases/pairs.oro java`
+- emitted text changed — `gauntlet/differential/cases/pow-big.oro java`
+- emitted text changed — `gauntlet/differential/cases/pow.oro java`
+- emitted text changed — `gauntlet/differential/cases/quotient-corner.oro java`
+- emitted text changed — `gauntlet/differential/cases/render.oro java`
+- emitted text changed — `gauntlet/differential/cases/shift-div.oro java`

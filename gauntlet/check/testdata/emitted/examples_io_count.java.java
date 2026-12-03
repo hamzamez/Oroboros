@@ -24,8 +24,8 @@ public final class examples_io_count.java {
 				((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept("count: file is larger than this tool accepts" + "\n");
 				return 0;
 			}
-			int v27 = 0;
-			int v28 = 0;
+			long v27 = 0;
+			long v28 = 0;
 			boolean v29 = false;
 			int v30 = 0;
 			int v26 = 0;
@@ -45,9 +45,9 @@ public final class examples_io_count.java {
 				}
 				final int v44 = (v11[v30] & 0xFF);
 				final boolean v46 = (v44 == 10);
-				int v47 = 0;
+				long v47 = 0;
 				if (v46) {
-					final int v50 = (v27 + 1);
+					final long v50 = (v27 + 1);
 					v47 = v50;
 				} else {
 					v47 = v27;
@@ -63,7 +63,7 @@ public final class examples_io_count.java {
 					v27 = v47;
 					continue;
 				}
-				final int v73 = (v28 + 1);
+				final long v73 = (v28 + 1);
 				v27 = v47;
 				v28 = v73;
 				v29 = true;

@@ -5,27 +5,28 @@ import java.nio.charset.StandardCharsets;
 public final class examples_callbacks_semilattice.java {
 	public static long genMain() {
 		final long[] v8 = new long[]{3, 1, 4, 1, 5, 9, 2, 6};
-		int v12 = 0;
-		int v13 = 0;
+		long v12 = 0;
+		long v13 = 0;
+		int v11 = 0;
 		for (;; v12 = (v12 + 1)) {
 			final boolean v15 = (v12 < 100);
 			if (v15) {
-				final int v18 = (v12 / 10);
-				final int v20 = (v12 % 10);
-				final int v18f21 = v18;
-				final int v20f21 = v20;
+				final long v18 = (v12 / 10);
+				final long v20 = (v12 % 10);
+				final long v18f21 = v18;
+				final long v20f21 = v20;
 				final boolean v30 = (java.util.Arrays.stream(v8).allMatch((v22) -> {
 					final boolean v23 = (v22 > v18f21);
 					return (v23 && (v22 < v20f21));
 				}));
-				final int v18f31 = v18;
+				final long v18f31 = v18;
 				final boolean v34 = (java.util.Arrays.stream(v8).allMatch((v32) -> {
 					final boolean v33 = (v32 > v18f31);
 					return v33;
 				}));
 				boolean v35 = false;
 				if (v34) {
-					final int v20f36 = v20;
+					final long v20f36 = v20;
 					final boolean v39 = (java.util.Arrays.stream(v8).allMatch((v37) -> {
 						final boolean v38 = (v37 < v20f36);
 						return v38;
@@ -34,13 +35,13 @@ public final class examples_callbacks_semilattice.java {
 				} else {
 					v35 = false;
 				}
-				final int v18f41 = v18;
-				final int v20f41 = v20;
+				final long v18f41 = v18;
+				final long v20f41 = v20;
 				final boolean v50 = (java.util.Arrays.stream(v8).anyMatch((v42) -> {
 					final boolean v43 = (v42 > v18f41);
 					return (v43 || (v42 < v20f41));
 				}));
-				final int v18f51 = v18;
+				final long v18f51 = v18;
 				final boolean v54 = (java.util.Arrays.stream(v8).anyMatch((v52) -> {
 					final boolean v53 = (v52 > v18f51);
 					return v53;
@@ -49,7 +50,7 @@ public final class examples_callbacks_semilattice.java {
 				if (v54) {
 					v55 = true;
 				} else {
-					final int v20f57 = v20;
+					final long v20f57 = v20;
 					final boolean v60 = (java.util.Arrays.stream(v8).anyMatch((v58) -> {
 						final boolean v59 = (v58 < v20f57);
 						return v59;
@@ -60,9 +61,9 @@ public final class examples_callbacks_semilattice.java {
 				final boolean v66 = (v64 || ((!v30) && (!v35)));
 				final boolean v74 = (v66 && ((v50 && v55) || ((!v50) && (!v55))));
 				final boolean v85 = (v74 && (v13 < 1000));
-				int v89 = 0;
+				long v89 = 0;
 				if (v85) {
-					final int v92 = (v13 + 1);
+					final long v92 = (v13 + 1);
 					v89 = v92;
 				} else {
 					v89 = v13;
@@ -72,9 +73,10 @@ public final class examples_callbacks_semilattice.java {
 			}
 			final String v94 = (Long.toString(v13));
 			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v94 + "\n");
+			v11 = (int) (v13);
 			break;
 		}
-		return v13;
+		return v11;
 	}
 
 }

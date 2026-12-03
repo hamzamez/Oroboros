@@ -9,11 +9,11 @@ public final class examples_map_collatz.java {
 		v2.put((long) 1, (long) 0);
 		java.util.Map<Long,Long> v10 = v2;
 		int v11 = 2;
-		int v12 = 0;
+		long v12 = 0;
 		for (;; v11 = (v11 + 1)) {
 			final boolean v14 = (v11 <= 40);
 			if (v14) {
-				final int v17 = (int) (v11 & 1);
+				final long v17 = (v11 & 1);
 				final boolean v19 = (v17 == 0);
 				if (v19) {
 					final int v21 = (int) (v11 >> 1);
@@ -31,21 +31,21 @@ public final class examples_map_collatz.java {
 							v26 = v23;
 						}
 					} else {
-						int v37 = v11;
+						long v37 = v11;
 						int v38 = 0;
 						for (;; v38 = (v38 + 1)) {
 							final boolean v43 = (v37 > 1);
 							final boolean v44 = (v43 && ((v38 < 1000) && (v37 < 100000000)));
 							if (v44) {
-								final int v59 = (int) (v37 & 1);
+								final long v59 = (v37 & 1);
 								final boolean v61 = (v59 == 0);
-								int v62 = 0;
+								long v62 = 0;
 								if (v61) {
-									final int v64 = (int) (v37 >> 1);
+									final long v64 = (v37 >> 1);
 									v62 = v64;
 								} else {
-									final int v66 = (3 * v37);
-									final int v68 = (v66 + 1);
+									final long v66 = (3 * v37);
+									final long v68 = (v66 + 1);
 									v62 = v68;
 								}
 								v37 = v62;
@@ -56,25 +56,25 @@ public final class examples_map_collatz.java {
 						v26 = v38;
 					}
 					v10.put((long) v11, (long) v26);
-					final int v77 = (int) (v11 & 1);
+					final long v77 = (v11 & 1);
 					final boolean v79 = (v77 == 0);
 					boolean v80 = false;
 					if (v79) {
-						int v83 = v11;
+						long v83 = v11;
 						int v84 = 0;
 						for (;; v84 = (v84 + 1)) {
 							final boolean v89 = (v83 > 1);
 							final boolean v90 = (v89 && ((v84 < 1000) && (v83 < 100000000)));
 							if (v90) {
-								final int v105 = (int) (v83 & 1);
+								final long v105 = (v83 & 1);
 								final boolean v107 = (v105 == 0);
-								int v108 = 0;
+								long v108 = 0;
 								if (v107) {
-									final int v110 = (int) (v83 >> 1);
+									final long v110 = (v83 >> 1);
 									v108 = v110;
 								} else {
-									final int v112 = (3 * v83);
-									final int v114 = (v112 + 1);
+									final long v112 = (3 * v83);
+									final long v114 = (v112 + 1);
 									v108 = v114;
 								}
 								v83 = v108;
@@ -87,9 +87,9 @@ public final class examples_map_collatz.java {
 					} else {
 						v80 = false;
 					}
-					int v124 = 0;
+					long v124 = 0;
 					if (v80) {
-						final int v127 = (v12 + 1);
+						final long v127 = (v12 + 1);
 						v124 = v127;
 					} else {
 						v124 = v12;
@@ -97,21 +97,21 @@ public final class examples_map_collatz.java {
 					v12 = v124;
 					continue;
 				}
-				int v130 = v11;
+				long v130 = v11;
 				int v131 = 0;
 				for (;; v131 = (v131 + 1)) {
 					final boolean v136 = (v130 > 1);
 					final boolean v137 = (v136 && ((v131 < 1000) && (v130 < 100000000)));
 					if (v137) {
-						final int v152 = (int) (v130 & 1);
+						final long v152 = (v130 & 1);
 						final boolean v154 = (v152 == 0);
-						int v155 = 0;
+						long v155 = 0;
 						if (v154) {
-							final int v157 = (int) (v130 >> 1);
+							final long v157 = (v130 >> 1);
 							v155 = v157;
 						} else {
-							final int v159 = (3 * v130);
-							final int v161 = (v159 + 1);
+							final long v159 = (3 * v130);
+							final long v161 = (v159 + 1);
 							v155 = v161;
 						}
 						v130 = v155;
@@ -120,25 +120,25 @@ public final class examples_map_collatz.java {
 					break;
 				}
 				v10.put((long) v11, (long) v131);
-				final int v170 = (int) (v11 & 1);
+				final long v170 = (v11 & 1);
 				final boolean v172 = (v170 == 0);
 				boolean v173 = false;
 				if (v172) {
-					int v176 = v11;
+					long v176 = v11;
 					int v177 = 0;
 					for (;; v177 = (v177 + 1)) {
 						final boolean v182 = (v176 > 1);
 						final boolean v183 = (v182 && ((v177 < 1000) && (v176 < 100000000)));
 						if (v183) {
-							final int v198 = (int) (v176 & 1);
+							final long v198 = (v176 & 1);
 							final boolean v200 = (v198 == 0);
-							int v201 = 0;
+							long v201 = 0;
 							if (v200) {
-								final int v203 = (int) (v176 >> 1);
+								final long v203 = (v176 >> 1);
 								v201 = v203;
 							} else {
-								final int v205 = (3 * v176);
-								final int v207 = (v205 + 1);
+								final long v205 = (3 * v176);
+								final long v207 = (v205 + 1);
 								v201 = v207;
 							}
 							v176 = v201;
@@ -151,9 +151,9 @@ public final class examples_map_collatz.java {
 				} else {
 					v173 = false;
 				}
-				int v217 = 0;
+				long v217 = 0;
 				if (v173) {
-					final int v220 = (v12 + 1);
+					final long v220 = (v12 + 1);
 					v217 = v220;
 				} else {
 					v217 = v12;
@@ -177,7 +177,7 @@ public final class examples_map_collatz.java {
 		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v231 + "\n");
 		final String v233 = (Long.toString(v12));
 		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v233 + "\n");
-		v1 = v12;
+		v1 = (int) (v12);
 		return v1;
 	}
 

@@ -25,20 +25,22 @@ public final class examples_io_wc.java {
 				return 0;
 			}
 			int v25 = 0;
-			int v26 = 0;
+			long v26 = 0;
+			int v24 = 0;
 			for (;; v25 = (v25 + 1)) {
 				final int v27 = v11.length;
 				final boolean v28 = (v25 >= v27);
 				if (v28) {
 					final String v31 = (Long.toString(v26));
 					((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v31 + "\n");
+					v24 = (int) (v26);
 					break;
 				}
 				final int v37 = (v11[v25] & 0xFF);
 				final boolean v39 = (v37 == 10);
-				int v40 = 0;
+				long v40 = 0;
 				if (v39) {
-					final int v42 = (v26 + 1);
+					final long v42 = (v26 + 1);
 					v40 = v42;
 				} else {
 					v40 = v26;
@@ -46,7 +48,7 @@ public final class examples_io_wc.java {
 				v26 = v40;
 				continue;
 			}
-			return v26;
+			return v24;
 		}
 		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept("wc: cannot read that file" + "\n");
 		return 0;

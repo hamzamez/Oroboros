@@ -50,8 +50,8 @@ step. Time: about an hour, the limit.
 
 ## Not built
 
-- **ρ's `int` on the JVM by a minimum cut**, a note first: the cut's weights (an index, a host's `int` parameter, a `long`
-  operation), the gauntlet's JVM programs measured before and after. It would change many JVM programs' text.
+- ~~**ρ's `int` on the JVM by a minimum cut**~~ built ([jvmint](jvmint-2026-12-03.md), the note
+  [jvmint-research](../../docs/jvmint-research.md)).
 - **The kernel's product of two words in their rows**: Go's printer would hold the signed product's corrections again (the code
   gokernel deleted, now the kernel's), and the JVM's would be `multiplyHigh` alone. Measured on both before it is taken.
 - **The JVM by the theory**, after both, measured again: `q7`, `m7` and `three_quarters` are 1.20–1.47× still.

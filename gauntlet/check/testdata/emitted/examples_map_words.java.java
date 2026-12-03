@@ -146,7 +146,7 @@ public final class examples_map_words.java {
 					if (v193) {
 						break;
 					}
-					final int v198 = (int) ((v148 - v192));
+					final long v198 = (v148 - v192);
 					final boolean v199 = (v181 < v198);
 					long v200 = 0;
 					if (v199) {
@@ -218,7 +218,7 @@ public final class examples_map_words.java {
 					v192 = v206;
 					continue;
 				}
-				final int v262 = (int) ((v148 - v181));
+				final long v262 = (v148 - v181);
 				final boolean v263 = (v181 < v262);
 				long v264 = 0;
 				if (v263) {

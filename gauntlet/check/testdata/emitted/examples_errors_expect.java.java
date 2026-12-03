@@ -6,11 +6,11 @@ public final class examples_errors_expect.java {
 	}
 
 	public static long genQuarter(int v0) {
-		final int v10 = (int) (v0 & 1);
+		final long v10 = (v0 & 1);
 		final boolean v12 = (v10 == 0);
 		if (v12) {
-			final int v14 = (int) (v0 >> 1);
-			final int v16 = (int) (v14 & 1);
+			final long v14 = (v0 >> 1);
+			final long v16 = (v14 & 1);
 			final boolean v18 = (v16 == 0);
 			if (v18) {
 				final int v20 = (int) (v14 >> 1);

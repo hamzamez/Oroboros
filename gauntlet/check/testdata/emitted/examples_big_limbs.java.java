@@ -6,7 +6,7 @@ public final class examples_big_limbs.java {
 		int[] v10 = null;
 		int[] v15 = v11;
 		int v16 = 0;
-		int v17 = 1;
+		long v17 = 1;
 		for (;; v16 = (v16 + 1)) {
 			final boolean v19 = (v16 >= 64);
 			if (v19) {
@@ -14,13 +14,13 @@ public final class examples_big_limbs.java {
 			}
 			final int v23 = (int) (v17 & 16777215);
 			v15[v16] = v23;
-			final int v28 = (int) (v17 >> 24);
+			final long v28 = (v17 >> 24);
 			v17 = v28;
 			continue;
 		}
 		v10 = v15;
 		int[] v31 = v10;
-		int v32 = 2;
+		long v32 = 2;
 		int[] sp31 = new int[64];
 		for (;; v32 = (v32 + 1)) {
 			final boolean v34 = (v32 > 200);
@@ -32,18 +32,18 @@ public final class examples_big_limbs.java {
 			int[] v38 = null;
 			int[] v43 = v39;
 			int v44 = 0;
-			int v45 = 0;
+			long v45 = 0;
 			for (;; v44 = (v44 + 1)) {
 				final boolean v47 = (v44 >= 64);
 				if (v47) {
 					break;
 				}
 				final int v50 = v31[v44];
-				final long v51 = (((long) v50) * v32);
+				final long v51 = (v50 * v32);
 				final long v52 = (v51 + v45);
 				final int v54 = (int) (v52 & 16777215);
 				v43[v44] = v54;
-				final int v59 = (int) (v52 >> 24);
+				final long v59 = (v52 >> 24);
 				v45 = v59;
 				continue;
 			}

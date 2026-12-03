@@ -65,8 +65,8 @@ public final class gauntlet_differential_cases_big-popcount.java {
 			} else {
 				final boolean v818 = (v0 == 2);
 				if (v818) {
-					int v823 = 0;
-					int v824 = 0;
+					long v823 = 0;
+					long v824 = 0;
 					for (;; v824 = (v824 + 1)) {
 						final boolean v826 = (v823 == 0);
 						if (v826) {
@@ -74,7 +74,7 @@ public final class gauntlet_differential_cases_big-popcount.java {
 						}
 						final long v830 = (v823 - 1);
 						final long v831 = (v823 & v830);
-						v823 = (int) (v831);
+						v823 = v831;
 						continue;
 					}
 					final java.math.BigInteger v834 = (java.math.BigInteger.valueOf(v824));
@@ -82,26 +82,26 @@ public final class gauntlet_differential_cases_big-popcount.java {
 				} else {
 					final boolean v837 = (v0 == 3);
 					if (v837) {
-						int v842 = 1;
-						int v843 = 0;
+						long v842 = 1;
+						long v843 = 0;
 						for (;; v843 = (v843 + 1)) {
 							final boolean v845 = (v843 >= 0);
 							if (v845) {
 								break;
 							}
 							final long v849 = (v842 * 3);
-							v842 = (int) (v849);
+							v842 = v849;
 							continue;
 						}
-						int v854 = v842;
-						int v855 = 0;
+						long v854 = v842;
+						long v855 = 0;
 						for (;; v855 = (v855 + 1)) {
 							final boolean v857 = (v854 == 0);
 							if (v857) {
 								break;
 							}
-							final int v861 = (v854 - 1);
-							final int v862 = (v854 & v861);
+							final long v861 = (v854 - 1);
+							final long v862 = (v854 & v861);
 							v854 = v862;
 							continue;
 						}

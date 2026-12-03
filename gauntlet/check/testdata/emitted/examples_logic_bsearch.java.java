@@ -49,11 +49,11 @@ public final class examples_logic_bsearch.java {
 		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v74 + "\n");
 		final int v77 = v6.length;
 		final int v78 = v6.length;
-		final int v80 = (int) (v78 >> 1);
-		int v82 = 0;
-		int v83 = v77;
-		int v84 = v80;
-		int v81 = 0;
+		final long v80 = (v78 >> 1);
+		long v82 = 0;
+		long v83 = v77;
+		long v84 = v80;
+		long v81 = 0;
 		for (;;) {
 			final boolean v90 = (v82 < 0);
 			final boolean v91 = (v90 || ((v82 >= v83) || ((v83 > v6.length) || ((v84 < v82) || (v84 >= v83)))));
@@ -61,7 +61,7 @@ public final class examples_logic_bsearch.java {
 				v81 = -1;
 				break;
 			}
-			final int v123 = v6[v84];
+			final int v123 = v6[(int) v84];
 			final boolean v125 = (v123 < 1);
 			if (v125) {
 				final long v127 = (v84 + 1);
@@ -70,16 +70,16 @@ public final class examples_logic_bsearch.java {
 				final long v132 = (v83 - v131);
 				final long v134 = (v132 >> 1);
 				final long v135 = (v129 + v134);
-				v82 = (int) (v127);
-				v84 = (int) (v135);
+				v82 = v127;
+				v84 = v135;
 				continue;
 			}
-			final int v136 = v6[v84];
+			final int v136 = v6[(int) v84];
 			final boolean v138 = (v136 > 1);
 			if (v138) {
-				final int v139 = (v84 - v82);
-				final int v141 = (int) (v139 >> 1);
-				final int v142 = (v82 + v141);
+				final long v139 = (v84 - v82);
+				final long v141 = (v139 >> 1);
+				final long v142 = (v82 + v141);
 				v83 = v84;
 				v84 = v142;
 				continue;
@@ -91,11 +91,11 @@ public final class examples_logic_bsearch.java {
 		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v143 + "\n");
 		final int v146 = v6.length;
 		final int v147 = v6.length;
-		final int v149 = (int) (v147 >> 1);
-		int v151 = 0;
-		int v152 = v146;
-		int v153 = v149;
-		int v150 = 0;
+		final long v149 = (v147 >> 1);
+		long v151 = 0;
+		long v152 = v146;
+		long v153 = v149;
+		long v150 = 0;
 		for (;;) {
 			final boolean v159 = (v151 < 0);
 			final boolean v160 = (v159 || ((v151 >= v152) || ((v152 > v6.length) || ((v153 < v151) || (v153 >= v152)))));
@@ -103,27 +103,27 @@ public final class examples_logic_bsearch.java {
 				v150 = -1;
 				break;
 			}
-			final int v192 = v6[v153];
+			final int v192 = v6[(int) v153];
 			final boolean v194 = (v192 < 21);
 			if (v194) {
-				final int v196 = (v153 + 1);
-				final int v198 = (v153 + 1);
-				final int v200 = (v153 + 1);
-				final int v201 = (v152 - v200);
-				final int v203 = (int) (v201 >> 1);
-				final int v204 = (v198 + v203);
+				final long v196 = (v153 + 1);
+				final long v198 = (v153 + 1);
+				final long v200 = (v153 + 1);
+				final long v201 = (v152 - v200);
+				final long v203 = (v201 >> 1);
+				final long v204 = (v198 + v203);
 				v151 = v196;
 				v153 = v204;
 				continue;
 			}
-			final int v205 = v6[v153];
+			final int v205 = v6[(int) v153];
 			final boolean v207 = (v205 > 21);
 			if (v207) {
-				final long v208 = (((long) v153) - v151);
+				final long v208 = (v153 - v151);
 				final long v210 = (v208 >> 1);
 				final long v211 = (v151 + v210);
 				v152 = v153;
-				v153 = (int) (v211);
+				v153 = v211;
 				continue;
 			}
 			v150 = v153;

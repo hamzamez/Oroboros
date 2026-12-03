@@ -37,10 +37,12 @@ public final class examples_num_ybc7289.java {
 		final byte[] v4 = new byte[]{1, 24, 51, 10};
 		int v8 = 0;
 		int v9 = 0;
+		long v7 = 0;
 		for (;; v8 = (v8 + 1)) {
 			final int v10 = v4.length;
 			final boolean v11 = (v8 >= v10);
 			if (v11) {
+				v7 = v9;
 				break;
 			}
 			final int v19 = (v9 * 60);
@@ -49,22 +51,22 @@ public final class examples_num_ybc7289.java {
 			v9 = v21;
 			continue;
 		}
-		final long v24 = (((long) v9) * 216000);
-		final int v26 = (int) ((v24 % 216000));
+		final long v24 = (v7 * 216000);
+		final long v26 = (v24 % 216000);
 		final long v27 = (v24 - v26);
-		final int v28 = (int) ((v27 / 216000));
-		final int v31 = (v26 * 2);
+		final long v28 = (v27 / 216000);
+		final long v31 = (v26 * 2);
 		final boolean v32 = (v31 > 216000);
 		final boolean v33 = (v31 == 216000);
-		int v34 = 0;
+		long v34 = 0;
 		if (v32) {
-			final int v35 = (v28 + 1);
+			final long v35 = (v28 + 1);
 			v34 = v35;
 		} else {
-			int v36 = 0;
+			long v36 = 0;
 			if (v33) {
-				final int v38 = (v28 & 1);
-				final int v39 = (v28 + v38);
+				final long v38 = (v28 & 1);
+				final long v39 = (v28 + v38);
 				v36 = v39;
 			} else {
 				v36 = v28;
@@ -72,10 +74,10 @@ public final class examples_num_ybc7289.java {
 			v34 = v36;
 		}
 		final boolean v41 = (v34 < 0);
-		int v42 = 0;
+		long v42 = 0;
 		if (v41) {
 			final long v45 = (0 - v34);
-			v42 = (int) (v45);
+			v42 = v45;
 		} else {
 			v42 = v34;
 		}
@@ -86,29 +88,29 @@ public final class examples_num_ybc7289.java {
 		} else {
 			v49 = "";
 		}
-		final int v56 = (v42 / 216000);
+		final long v56 = (v42 / 216000);
 		int v59 = 0;
-		int v60 = v56;
+		long v60 = v56;
 		String v61 = "";
 		for (;; v59 = (v59 + 1)) {
 			final boolean v66 = (v59 < 11);
 			final boolean v67 = (v66 && ((v59 < 1) || (v60 > 0)));
 			if (v67) {
-				final int v82 = (v60 / 60);
+				final long v82 = (v60 / 60);
 				final boolean v84 = (v59 == 0);
 				String v85 = "";
 				if (v84) {
-					final int v89 = (v60 % 60);
+					final long v89 = (v60 % 60);
 					int v92 = 0;
-					int v93 = v89;
+					long v93 = v89;
 					String v94 = "";
 					for (;; v92 = (v92 + 1)) {
 						final boolean v99 = (v92 < 19);
 						final boolean v100 = (v99 && ((v92 < 1) || (v93 > 0)));
 						if (v100) {
-							final int v115 = (v93 / 10);
-							final int v118 = (v93 % 10);
-							final int v119 = (48 + v118);
+							final long v115 = (v93 / 10);
+							final long v118 = (v93 % 10);
+							final long v119 = (48 + v118);
 							final String v120 = (new String(Character.toChars((int) v119)));
 							final String v121 = (v120.concat(v94));
 							v93 = v115;
@@ -119,17 +121,17 @@ public final class examples_num_ybc7289.java {
 					}
 					v85 = v94;
 				} else {
-					final int v125 = (v60 % 60);
+					final long v125 = (v60 % 60);
 					int v128 = 0;
-					int v129 = v125;
+					long v129 = v125;
 					String v130 = "";
 					for (;; v128 = (v128 + 1)) {
 						final boolean v135 = (v128 < 19);
 						final boolean v136 = (v135 && ((v128 < 1) || (v129 > 0)));
 						if (v136) {
-							final int v151 = (v129 / 10);
-							final int v154 = (v129 % 10);
-							final int v155 = (48 + v154);
+							final long v151 = (v129 / 10);
+							final long v154 = (v129 % 10);
+							final long v155 = (48 + v154);
 							final String v156 = (new String(Character.toChars((int) v155)));
 							final String v157 = (v156.concat(v130));
 							v129 = v151;
@@ -150,29 +152,29 @@ public final class examples_num_ybc7289.java {
 		}
 		final String v161 = (v49.concat(v61));
 		final String v163 = (v161.concat(";"));
-		final int v166 = (v42 % 216000);
+		final long v166 = (v42 % 216000);
 		int v169 = 0;
-		int v170 = v166;
+		long v170 = v166;
 		String v171 = "";
 		for (;; v169 = (v169 + 1)) {
 			final boolean v176 = (v169 < 11);
 			final boolean v177 = (v176 && ((v169 < 3) || (v170 > 0)));
 			if (v177) {
-				final int v192 = (v170 / 60);
+				final long v192 = (v170 / 60);
 				final boolean v194 = (v169 == 0);
 				String v195 = "";
 				if (v194) {
-					final int v199 = (v170 % 60);
+					final long v199 = (v170 % 60);
 					int v202 = 0;
-					int v203 = v199;
+					long v203 = v199;
 					String v204 = "";
 					for (;; v202 = (v202 + 1)) {
 						final boolean v209 = (v202 < 19);
 						final boolean v210 = (v209 && ((v202 < 1) || (v203 > 0)));
 						if (v210) {
-							final int v225 = (v203 / 10);
-							final int v228 = (v203 % 10);
-							final int v229 = (48 + v228);
+							final long v225 = (v203 / 10);
+							final long v228 = (v203 % 10);
+							final long v229 = (48 + v228);
 							final String v230 = (new String(Character.toChars((int) v229)));
 							final String v231 = (v230.concat(v204));
 							v203 = v225;
@@ -183,17 +185,17 @@ public final class examples_num_ybc7289.java {
 					}
 					v195 = v204;
 				} else {
-					final int v235 = (v170 % 60);
+					final long v235 = (v170 % 60);
 					int v238 = 0;
-					int v239 = v235;
+					long v239 = v235;
 					String v240 = "";
 					for (;; v238 = (v238 + 1)) {
 						final boolean v245 = (v238 < 19);
 						final boolean v246 = (v245 && ((v238 < 1) || (v239 > 0)));
 						if (v246) {
-							final int v261 = (v239 / 10);
-							final int v264 = (v239 % 10);
-							final int v265 = (48 + v264);
+							final long v261 = (v239 / 10);
+							final long v264 = (v239 % 10);
+							final long v265 = (48 + v264);
 							final String v266 = (new String(Character.toChars((int) v265)));
 							final String v267 = (v266.concat(v240));
 							v239 = v261;
@@ -214,11 +216,11 @@ public final class examples_num_ybc7289.java {
 		}
 		final String v271 = (v163.concat(v171));
 		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v271 + "\n");
-		final long v274 = (((long) v9) * 1000000000);
-		final int v276 = (int) ((v274 % 216000));
+		final long v274 = (v7 * 1000000000);
+		final long v276 = (v274 % 216000);
 		final long v277 = (v274 - v276);
 		final long v278 = (v277 / 216000);
-		final int v281 = (v276 * 2);
+		final long v281 = (v276 * 2);
 		final boolean v282 = (v281 > 216000);
 		final boolean v283 = (v281 == 216000);
 		long v284 = 0;
@@ -228,7 +230,7 @@ public final class examples_num_ybc7289.java {
 		} else {
 			long v286 = 0;
 			if (v283) {
-				final int v288 = (int) ((v278 & 1));
+				final long v288 = (v278 & 1);
 				final long v289 = (v278 + v288);
 				v286 = v289;
 			} else {
@@ -251,17 +253,17 @@ public final class examples_num_ybc7289.java {
 		} else {
 			v299 = "";
 		}
-		final int v306 = (int) ((v292 / 1000000000));
+		final long v306 = (v292 / 1000000000);
 		int v309 = 0;
-		int v310 = v306;
+		long v310 = v306;
 		String v311 = "";
 		for (;; v309 = (v309 + 1)) {
 			final boolean v316 = (v309 < 19);
 			final boolean v317 = (v316 && ((v309 < 1) || (v310 > 0)));
 			if (v317) {
-				final int v332 = (v310 / 10);
-				final int v335 = (v310 % 10);
-				final int v336 = (48 + v335);
+				final long v332 = (v310 / 10);
+				final long v335 = (v310 % 10);
+				final long v336 = (48 + v335);
 				final String v337 = (new String(Character.toChars((int) v336)));
 				final String v338 = (v337.concat(v311));
 				v310 = v332;
@@ -272,17 +274,17 @@ public final class examples_num_ybc7289.java {
 		}
 		final String v339 = (v299.concat(v311));
 		final String v341 = (v339.concat("."));
-		final int v344 = (int) ((v292 % 1000000000));
+		final long v344 = (v292 % 1000000000);
 		int v347 = 0;
-		int v348 = v344;
+		long v348 = v344;
 		String v349 = "";
 		for (;; v347 = (v347 + 1)) {
 			final boolean v354 = (v347 < 19);
 			final boolean v355 = (v354 && ((v347 < 9) || (v348 > 0)));
 			if (v355) {
-				final int v370 = (v348 / 10);
-				final int v373 = (v348 % 10);
-				final int v374 = (48 + v373);
+				final long v370 = (v348 / 10);
+				final long v373 = (v348 % 10);
+				final long v374 = (48 + v373);
 				final String v375 = (new String(Character.toChars((int) v374)));
 				final String v376 = (v375.concat(v349));
 				v348 = v370;
@@ -293,7 +295,7 @@ public final class examples_num_ybc7289.java {
 		}
 		final String v377 = (v341.concat(v349));
 		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v377 + "\n");
-		final int v380 = (30 * v9);
+		final int v380 = (int) ((30 * v7));
 		final byte[] v384 = new byte[]{42, 25, 35};
 		int v388 = 0;
 		int v389 = 0;
@@ -318,7 +320,7 @@ public final class examples_num_ybc7289.java {
 			v406 = "30 \u00B7 1;24,51,10 is not 42;25,35";
 		}
 		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v406 + "\n");
-		final long v411 = (((long) v9) * v9);
+		final long v411 = (v7 * v7);
 		final long v413 = (93312000000L - v411);
 		final long v415l = (v413 * 46656000000L);
 		final long v415h = Math.multiplyHigh(v413, 46656000000L);
@@ -345,7 +347,7 @@ public final class examples_num_ybc7289.java {
 		} else {
 			long v427 = 0;
 			if (v424) {
-				final int v429 = (int) ((v419 & 1));
+				final long v429 = (v419 & 1);
 				final long v430 = (v419 + v429);
 				v427 = v430;
 			} else {
@@ -368,29 +370,29 @@ public final class examples_num_ybc7289.java {
 		} else {
 			v440 = "";
 		}
-		final int v447 = (int) ((v433 / 46656000000L));
+		final long v447 = (v433 / 46656000000L);
 		int v450 = 0;
-		int v451 = v447;
+		long v451 = v447;
 		String v452 = "";
 		for (;; v450 = (v450 + 1)) {
 			final boolean v457 = (v450 < 11);
 			final boolean v458 = (v457 && ((v450 < 1) || (v451 > 0)));
 			if (v458) {
-				final int v473 = (v451 / 60);
+				final long v473 = (v451 / 60);
 				final boolean v475 = (v450 == 0);
 				String v476 = "";
 				if (v475) {
-					final int v480 = (v451 % 60);
+					final long v480 = (v451 % 60);
 					int v483 = 0;
-					int v484 = v480;
+					long v484 = v480;
 					String v485 = "";
 					for (;; v483 = (v483 + 1)) {
 						final boolean v490 = (v483 < 19);
 						final boolean v491 = (v490 && ((v483 < 1) || (v484 > 0)));
 						if (v491) {
-							final int v506 = (v484 / 10);
-							final int v509 = (v484 % 10);
-							final int v510 = (48 + v509);
+							final long v506 = (v484 / 10);
+							final long v509 = (v484 % 10);
+							final long v510 = (48 + v509);
 							final String v511 = (new String(Character.toChars((int) v510)));
 							final String v512 = (v511.concat(v485));
 							v484 = v506;
@@ -401,17 +403,17 @@ public final class examples_num_ybc7289.java {
 					}
 					v476 = v485;
 				} else {
-					final int v516 = (v451 % 60);
+					final long v516 = (v451 % 60);
 					int v519 = 0;
-					int v520 = v516;
+					long v520 = v516;
 					String v521 = "";
 					for (;; v519 = (v519 + 1)) {
 						final boolean v526 = (v519 < 19);
 						final boolean v527 = (v526 && ((v519 < 1) || (v520 > 0)));
 						if (v527) {
-							final int v542 = (v520 / 10);
-							final int v545 = (v520 % 10);
-							final int v546 = (48 + v545);
+							final long v542 = (v520 / 10);
+							final long v545 = (v520 % 10);
+							final long v546 = (48 + v545);
 							final String v547 = (new String(Character.toChars((int) v546)));
 							final String v548 = (v547.concat(v521));
 							v520 = v542;
@@ -440,21 +442,21 @@ public final class examples_num_ybc7289.java {
 			final boolean v567 = (v560 < 11);
 			final boolean v568 = (v567 && ((v560 < 6) || (v561 > 0)));
 			if (v568) {
-				final int v583 = (int) ((v561 / 60));
+				final long v583 = (v561 / 60);
 				final boolean v585 = (v560 == 0);
 				String v586 = "";
 				if (v585) {
-					final int v590 = (int) ((v561 % 60));
+					final long v590 = (v561 % 60);
 					int v593 = 0;
-					int v594 = v590;
+					long v594 = v590;
 					String v595 = "";
 					for (;; v593 = (v593 + 1)) {
 						final boolean v600 = (v593 < 19);
 						final boolean v601 = (v600 && ((v593 < 1) || (v594 > 0)));
 						if (v601) {
-							final int v616 = (v594 / 10);
-							final int v619 = (v594 % 10);
-							final int v620 = (48 + v619);
+							final long v616 = (v594 / 10);
+							final long v619 = (v594 % 10);
+							final long v620 = (48 + v619);
 							final String v621 = (new String(Character.toChars((int) v620)));
 							final String v622 = (v621.concat(v595));
 							v594 = v616;
@@ -465,17 +467,17 @@ public final class examples_num_ybc7289.java {
 					}
 					v586 = v595;
 				} else {
-					final int v626 = (int) ((v561 % 60));
+					final long v626 = (v561 % 60);
 					int v629 = 0;
-					int v630 = v626;
+					long v630 = v626;
 					String v631 = "";
 					for (;; v629 = (v629 + 1)) {
 						final boolean v636 = (v629 < 19);
 						final boolean v637 = (v636 && ((v629 < 1) || (v630 > 0)));
 						if (v637) {
-							final int v652 = (v630 / 10);
-							final int v655 = (v630 % 10);
-							final int v656 = (48 + v655);
+							final long v652 = (v630 / 10);
+							final long v655 = (v630 % 10);
+							final long v656 = (48 + v655);
 							final String v657 = (new String(Character.toChars((int) v656)));
 							final String v658 = (v657.concat(v631));
 							v630 = v652;
@@ -511,12 +513,12 @@ public final class examples_num_ybc7289.java {
 			v670 = v682;
 			continue;
 		}
-		final int v684 = (v9 + v670);
-		final long v687 = (((long) v9) * v9);
+		final long v684 = (v7 + v670);
+		final long v687 = (v7 * v7);
 		final boolean v690 = (v687 < 93312000000L);
 		boolean v691 = false;
 		if (v690) {
-			final long v692 = (((long) v684) * v684);
+			final long v692 = (v684 * v684);
 			final boolean v695 = (v692 > 93312000000L);
 			v691 = v695;
 		} else {

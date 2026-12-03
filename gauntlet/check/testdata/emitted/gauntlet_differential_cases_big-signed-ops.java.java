@@ -29,7 +29,7 @@ public final class gauntlet_differential_cases_big-signed-ops.java {
 					} else {
 						final boolean v57 = (v0 == 4);
 						if (v57) {
-							final int v62 = (int) (oroBig4.remainder(java.math.BigInteger.valueOf(1000003)).longValue());
+							final long v62 = (oroBig4.remainder(java.math.BigInteger.valueOf(1000003)).longValue());
 							final java.math.BigInteger v63 = (java.math.BigInteger.valueOf(v62));
 							v31 = v63;
 						} else {

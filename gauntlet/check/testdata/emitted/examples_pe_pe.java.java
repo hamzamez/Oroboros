@@ -105,28 +105,28 @@ public final class examples_pe_pe.java {
 					final int v139 = (v137 << 8);
 					final int v140 = (v132 + v139);
 					int v143 = 0;
-					int v144 = v140;
+					long v144 = v140;
 					String v145 = "";
 					for (;; v143 = (v143 + 1)) {
 						final boolean v147 = (v143 >= 4);
 						if (v147) {
 							break;
 						}
-						final int v151 = (int) (v144 & 15);
+						final long v151 = (v144 & 15);
 						final boolean v153 = (v151 < 10);
 						if (v153) {
-							final int v157 = (int) ((((long) v144) >> Math.min(4, 63)));
-							final int v160 = (int) (v144 & 15);
-							final int v161 = (48 + v160);
+							final long v157 = (v144 >> Math.min(4, 63));
+							final long v160 = (v144 & 15);
+							final long v161 = (48 + v160);
 							final String v162 = (new String(Character.toChars((int) v161)));
 							final String v163 = (v162.concat(v145));
 							v144 = v157;
 							v145 = v163;
 							continue;
 						}
-						final int v167 = (int) ((((long) v144) >> Math.min(4, 63)));
-						final int v170 = (int) (v144 & 15);
-						final int v171 = (87 + v170);
+						final long v167 = (v144 >> Math.min(4, 63));
+						final long v170 = (v144 & 15);
+						final long v171 = (87 + v170);
 						final String v172 = (new String(Character.toChars((int) v171)));
 						final String v173 = (v172.concat(v145));
 						v144 = v167;
@@ -136,28 +136,28 @@ public final class examples_pe_pe.java {
 					final String v174 = ("machine ".concat(v145));
 					((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v174 + "\n");
 					int v180 = 0;
-					int v181 = v109;
+					long v181 = v109;
 					String v182 = "";
 					for (;; v180 = (v180 + 1)) {
 						final boolean v184 = (v180 >= 4);
 						if (v184) {
 							break;
 						}
-						final int v188 = (int) (v181 & 15);
+						final long v188 = (v181 & 15);
 						final boolean v190 = (v188 < 10);
 						if (v190) {
-							final int v194 = (int) ((((long) v181) >> Math.min(4, 63)));
-							final int v197 = (int) (v181 & 15);
-							final int v198 = (48 + v197);
+							final long v194 = (v181 >> Math.min(4, 63));
+							final long v197 = (v181 & 15);
+							final long v198 = (48 + v197);
 							final String v199 = (new String(Character.toChars((int) v198)));
 							final String v200 = (v199.concat(v182));
 							v181 = v194;
 							v182 = v200;
 							continue;
 						}
-						final int v204 = (int) ((((long) v181) >> Math.min(4, 63)));
-						final int v207 = (int) (v181 & 15);
-						final int v208 = (87 + v207);
+						final long v204 = (v181 >> Math.min(4, 63));
+						final long v207 = (v181 & 15);
+						final long v208 = (87 + v207);
 						final String v209 = (new String(Character.toChars((int) v208)));
 						final String v210 = (v209.concat(v182));
 						v181 = v204;
@@ -192,21 +192,21 @@ public final class examples_pe_pe.java {
 						if (v250) {
 							break;
 						}
-						final int v254 = (int) (v247 & 15);
+						final long v254 = (v247 & 15);
 						final boolean v256 = (v254 < 10);
 						if (v256) {
-							final int v260 = (int) ((v247 >> Math.min(4, 63)));
-							final int v263 = (int) (v247 & 15);
-							final int v264 = (48 + v263);
+							final long v260 = (v247 >> Math.min(4, 63));
+							final long v263 = (v247 & 15);
+							final long v264 = (48 + v263);
 							final String v265 = (new String(Character.toChars((int) v264)));
 							final String v266 = (v265.concat(v248));
 							v247 = v260;
 							v248 = v266;
 							continue;
 						}
-						final int v270 = (int) ((v247 >> Math.min(4, 63)));
-						final int v273 = (int) (v247 & 15);
-						final int v274 = (87 + v273);
+						final long v270 = (v247 >> Math.min(4, 63));
+						final long v273 = (v247 & 15);
+						final long v274 = (87 + v273);
 						final String v275 = (new String(Character.toChars((int) v274)));
 						final String v276 = (v275.concat(v248));
 						v247 = v270;
@@ -224,28 +224,28 @@ public final class examples_pe_pe.java {
 					final int v292 = (v290 << 8);
 					final int v293 = (v285 + v292);
 					int v296 = 0;
-					int v297 = v293;
+					long v297 = v293;
 					String v298 = "";
 					for (;; v296 = (v296 + 1)) {
 						final boolean v300 = (v296 >= 4);
 						if (v300) {
 							break;
 						}
-						final int v304 = (int) (v297 & 15);
+						final long v304 = (v297 & 15);
 						final boolean v306 = (v304 < 10);
 						if (v306) {
-							final int v310 = (int) ((((long) v297) >> Math.min(4, 63)));
-							final int v313 = (int) (v297 & 15);
-							final int v314 = (48 + v313);
+							final long v310 = (v297 >> Math.min(4, 63));
+							final long v313 = (v297 & 15);
+							final long v314 = (48 + v313);
 							final String v315 = (new String(Character.toChars((int) v314)));
 							final String v316 = (v315.concat(v298));
 							v297 = v310;
 							v298 = v316;
 							continue;
 						}
-						final int v320 = (int) ((((long) v297) >> Math.min(4, 63)));
-						final int v323 = (int) (v297 & 15);
-						final int v324 = (87 + v323);
+						final long v320 = (v297 >> Math.min(4, 63));
+						final long v323 = (v297 & 15);
+						final long v324 = (87 + v323);
 						final String v325 = (new String(Character.toChars((int) v324)));
 						final String v326 = (v325.concat(v298));
 						v297 = v320;
@@ -277,28 +277,28 @@ public final class examples_pe_pe.java {
 						final int v355 = (v353 << 8);
 						final int v356 = (v348 + v355);
 						int v361 = 0;
-						int v362 = v356;
+						long v362 = v356;
 						String v363 = "";
 						for (;; v361 = (v361 + 1)) {
 							final boolean v365 = (v361 >= 4);
 							if (v365) {
 								break;
 							}
-							final int v369 = (int) (v362 & 15);
+							final long v369 = (v362 & 15);
 							final boolean v371 = (v369 < 10);
 							if (v371) {
-								final int v375 = (int) ((((long) v362) >> Math.min(4, 63)));
-								final int v378 = (int) (v362 & 15);
-								final int v379 = (48 + v378);
+								final long v375 = (v362 >> Math.min(4, 63));
+								final long v378 = (v362 & 15);
+								final long v379 = (48 + v378);
 								final String v380 = (new String(Character.toChars((int) v379)));
 								final String v381 = (v380.concat(v363));
 								v362 = v375;
 								v363 = v381;
 								continue;
 							}
-							final int v385 = (int) ((((long) v362) >> Math.min(4, 63)));
-							final int v388 = (int) (v362 & 15);
-							final int v389 = (87 + v388);
+							final long v385 = (v362 >> Math.min(4, 63));
+							final long v388 = (v362 & 15);
+							final long v389 = (87 + v388);
 							final String v390 = (new String(Character.toChars((int) v389)));
 							final String v391 = (v390.concat(v363));
 							v362 = v385;
@@ -333,21 +333,21 @@ public final class examples_pe_pe.java {
 							if (v431) {
 								break;
 							}
-							final int v435 = (int) (v428 & 15);
+							final long v435 = (v428 & 15);
 							final boolean v437 = (v435 < 10);
 							if (v437) {
-								final int v441 = (int) ((v428 >> Math.min(4, 63)));
-								final int v444 = (int) (v428 & 15);
-								final int v445 = (48 + v444);
+								final long v441 = (v428 >> Math.min(4, 63));
+								final long v444 = (v428 & 15);
+								final long v445 = (48 + v444);
 								final String v446 = (new String(Character.toChars((int) v445)));
 								final String v447 = (v446.concat(v429));
 								v428 = v441;
 								v429 = v447;
 								continue;
 							}
-							final int v451 = (int) ((v428 >> Math.min(4, 63)));
-							final int v454 = (int) (v428 & 15);
-							final int v455 = (87 + v454);
+							final long v451 = (v428 >> Math.min(4, 63));
+							final long v454 = (v428 & 15);
+							final long v455 = (87 + v454);
 							final String v456 = (new String(Character.toChars((int) v455)));
 							final String v457 = (v456.concat(v429));
 							v428 = v451;
@@ -408,14 +408,14 @@ public final class examples_pe_pe.java {
 								}
 								final long v539 = (((long) 16));
 								final long v540 = (Long.remainderUnsigned(v532, v539));
-								final int v541 = (int) (v540);
+								final long v541 = (v540);
 								final boolean v543 = (v541 < 10);
 								if (v543) {
 									final long v547 = ((4 >= 64 ? 0L : v532 >>> 4));
 									final long v551 = (((long) 16));
 									final long v552 = (Long.remainderUnsigned(v532, v551));
-									final int v553 = (int) (v552);
-									final int v554 = (48 + v553);
+									final long v553 = (v552);
+									final long v554 = (48 + v553);
 									final String v555 = (new String(Character.toChars((int) v554)));
 									final String v556 = (v555.concat(v533));
 									v532 = v547;
@@ -425,8 +425,8 @@ public final class examples_pe_pe.java {
 								final long v560 = ((4 >= 64 ? 0L : v532 >>> 4));
 								final long v564 = (((long) 16));
 								final long v565 = (Long.remainderUnsigned(v532, v564));
-								final int v566 = (int) (v565);
-								final int v567 = (87 + v566);
+								final long v566 = (v565);
+								final long v567 = (87 + v566);
 								final String v568 = (new String(Character.toChars((int) v567)));
 								final String v569 = (v568.concat(v533));
 								v532 = v560;
@@ -462,21 +462,21 @@ public final class examples_pe_pe.java {
 								if (v610) {
 									break;
 								}
-								final int v614 = (int) (v607 & 15);
+								final long v614 = (v607 & 15);
 								final boolean v616 = (v614 < 10);
 								if (v616) {
-									final int v620 = (int) ((v607 >> Math.min(4, 63)));
-									final int v623 = (int) (v607 & 15);
-									final int v624 = (48 + v623);
+									final long v620 = (v607 >> Math.min(4, 63));
+									final long v623 = (v607 & 15);
+									final long v624 = (48 + v623);
 									final String v625 = (new String(Character.toChars((int) v624)));
 									final String v626 = (v625.concat(v608));
 									v607 = v620;
 									v608 = v626;
 									continue;
 								}
-								final int v630 = (int) ((v607 >> Math.min(4, 63)));
-								final int v633 = (int) (v607 & 15);
-								final int v634 = (87 + v633);
+								final long v630 = (v607 >> Math.min(4, 63));
+								final long v633 = (v607 & 15);
+								final long v634 = (87 + v633);
 								final String v635 = (new String(Character.toChars((int) v634)));
 								final String v636 = (v635.concat(v608));
 								v607 = v630;
@@ -547,21 +547,21 @@ public final class examples_pe_pe.java {
 									if (v717) {
 										break;
 									}
-									final int v721 = (int) (v714 & 15);
+									final long v721 = (v714 & 15);
 									final boolean v723 = (v721 < 10);
 									if (v723) {
-										final int v727 = (int) ((v714 >> Math.min(4, 63)));
-										final int v730 = (int) (v714 & 15);
-										final int v731 = (48 + v730);
+										final long v727 = (v714 >> Math.min(4, 63));
+										final long v730 = (v714 & 15);
+										final long v731 = (48 + v730);
 										final String v732 = (new String(Character.toChars((int) v731)));
 										final String v733 = (v732.concat(v715));
 										v714 = v727;
 										v715 = v733;
 										continue;
 									}
-									final int v737 = (int) ((v714 >> Math.min(4, 63)));
-									final int v740 = (int) (v714 & 15);
-									final int v741 = (87 + v740);
+									final long v737 = (v714 >> Math.min(4, 63));
+									final long v740 = (v714 & 15);
+									final long v741 = (87 + v740);
 									final String v742 = (new String(Character.toChars((int) v741)));
 									final String v743 = (v742.concat(v715));
 									v714 = v737;
@@ -596,21 +596,21 @@ public final class examples_pe_pe.java {
 									if (v783) {
 										break;
 									}
-									final int v787 = (int) (v780 & 15);
+									final long v787 = (v780 & 15);
 									final boolean v789 = (v787 < 10);
 									if (v789) {
-										final int v793 = (int) ((v780 >> Math.min(4, 63)));
-										final int v796 = (int) (v780 & 15);
-										final int v797 = (48 + v796);
+										final long v793 = (v780 >> Math.min(4, 63));
+										final long v796 = (v780 & 15);
+										final long v797 = (48 + v796);
 										final String v798 = (new String(Character.toChars((int) v797)));
 										final String v799 = (v798.concat(v781));
 										v780 = v793;
 										v781 = v799;
 										continue;
 									}
-									final int v803 = (int) ((v780 >> Math.min(4, 63)));
-									final int v806 = (int) (v780 & 15);
-									final int v807 = (87 + v806);
+									final long v803 = (v780 >> Math.min(4, 63));
+									final long v806 = (v780 & 15);
+									final long v807 = (87 + v806);
 									final String v808 = (new String(Character.toChars((int) v807)));
 									final String v809 = (v808.concat(v781));
 									v780 = v803;
@@ -645,21 +645,21 @@ public final class examples_pe_pe.java {
 									if (v849) {
 										break;
 									}
-									final int v853 = (int) (v846 & 15);
+									final long v853 = (v846 & 15);
 									final boolean v855 = (v853 < 10);
 									if (v855) {
-										final int v859 = (int) ((v846 >> Math.min(4, 63)));
-										final int v862 = (int) (v846 & 15);
-										final int v863 = (48 + v862);
+										final long v859 = (v846 >> Math.min(4, 63));
+										final long v862 = (v846 & 15);
+										final long v863 = (48 + v862);
 										final String v864 = (new String(Character.toChars((int) v863)));
 										final String v865 = (v864.concat(v847));
 										v846 = v859;
 										v847 = v865;
 										continue;
 									}
-									final int v869 = (int) ((v846 >> Math.min(4, 63)));
-									final int v872 = (int) (v846 & 15);
-									final int v873 = (87 + v872);
+									final long v869 = (v846 >> Math.min(4, 63));
+									final long v872 = (v846 & 15);
+									final long v873 = (87 + v872);
 									final String v874 = (new String(Character.toChars((int) v873)));
 									final String v875 = (v874.concat(v847));
 									v846 = v869;
@@ -694,21 +694,21 @@ public final class examples_pe_pe.java {
 									if (v915) {
 										break;
 									}
-									final int v919 = (int) (v912 & 15);
+									final long v919 = (v912 & 15);
 									final boolean v921 = (v919 < 10);
 									if (v921) {
-										final int v925 = (int) ((v912 >> Math.min(4, 63)));
-										final int v928 = (int) (v912 & 15);
-										final int v929 = (48 + v928);
+										final long v925 = (v912 >> Math.min(4, 63));
+										final long v928 = (v912 & 15);
+										final long v929 = (48 + v928);
 										final String v930 = (new String(Character.toChars((int) v929)));
 										final String v931 = (v930.concat(v913));
 										v912 = v925;
 										v913 = v931;
 										continue;
 									}
-									final int v935 = (int) ((v912 >> Math.min(4, 63)));
-									final int v938 = (int) (v912 & 15);
-									final int v939 = (87 + v938);
+									final long v935 = (v912 >> Math.min(4, 63));
+									final long v938 = (v912 & 15);
+									final long v939 = (87 + v938);
 									final String v940 = (new String(Character.toChars((int) v939)));
 									final String v941 = (v940.concat(v913));
 									v912 = v935;
@@ -743,21 +743,21 @@ public final class examples_pe_pe.java {
 									if (v981) {
 										break;
 									}
-									final int v985 = (int) (v978 & 15);
+									final long v985 = (v978 & 15);
 									final boolean v987 = (v985 < 10);
 									if (v987) {
-										final int v991 = (int) ((v978 >> Math.min(4, 63)));
-										final int v994 = (int) (v978 & 15);
-										final int v995 = (48 + v994);
+										final long v991 = (v978 >> Math.min(4, 63));
+										final long v994 = (v978 & 15);
+										final long v995 = (48 + v994);
 										final String v996 = (new String(Character.toChars((int) v995)));
 										final String v997 = (v996.concat(v979));
 										v978 = v991;
 										v979 = v997;
 										continue;
 									}
-									final int v1001 = (int) ((v978 >> Math.min(4, 63)));
-									final int v1004 = (int) (v978 & 15);
-									final int v1005 = (87 + v1004);
+									final long v1001 = (v978 >> Math.min(4, 63));
+									final long v1004 = (v978 & 15);
+									final long v1005 = (87 + v1004);
 									final String v1006 = (new String(Character.toChars((int) v1005)));
 									final String v1007 = (v1006.concat(v979));
 									v978 = v1001;
@@ -814,7 +814,7 @@ public final class examples_pe_pe.java {
 								continue;
 							}
 							final int v1066 = v1019.length;
-							final int v1068 = (int) (v1066 & 1);
+							final long v1068 = (v1066 & 1);
 							final boolean v1070 = (v1068 == 1);
 							int v1071 = 0;
 							if (v1070) {
@@ -861,21 +861,21 @@ public final class examples_pe_pe.java {
 								if (v1128) {
 									break;
 								}
-								final int v1132 = (int) (v1125 & 15);
+								final long v1132 = (v1125 & 15);
 								final boolean v1134 = (v1132 < 10);
 								if (v1134) {
-									final int v1138 = (int) ((v1125 >> Math.min(4, 63)));
-									final int v1141 = (int) (v1125 & 15);
-									final int v1142 = (48 + v1141);
+									final long v1138 = (v1125 >> Math.min(4, 63));
+									final long v1141 = (v1125 & 15);
+									final long v1142 = (48 + v1141);
 									final String v1143 = (new String(Character.toChars((int) v1142)));
 									final String v1144 = (v1143.concat(v1126));
 									v1125 = v1138;
 									v1126 = v1144;
 									continue;
 								}
-								final int v1148 = (int) ((v1125 >> Math.min(4, 63)));
-								final int v1151 = (int) (v1125 & 15);
-								final int v1152 = (87 + v1151);
+								final long v1148 = (v1125 >> Math.min(4, 63));
+								final long v1151 = (v1125 & 15);
+								final long v1152 = (87 + v1151);
 								final String v1153 = (new String(Character.toChars((int) v1152)));
 								final String v1154 = (v1153.concat(v1126));
 								v1125 = v1148;
@@ -892,21 +892,21 @@ public final class examples_pe_pe.java {
 								if (v1165) {
 									break;
 								}
-								final int v1169 = (int) (v1162 & 15);
+								final long v1169 = (v1162 & 15);
 								final boolean v1171 = (v1169 < 10);
 								if (v1171) {
-									final int v1175 = (int) ((v1162 >> Math.min(4, 63)));
-									final int v1178 = (int) (v1162 & 15);
-									final int v1179 = (48 + v1178);
+									final long v1175 = (v1162 >> Math.min(4, 63));
+									final long v1178 = (v1162 & 15);
+									final long v1179 = (48 + v1178);
 									final String v1180 = (new String(Character.toChars((int) v1179)));
 									final String v1181 = (v1180.concat(v1163));
 									v1162 = v1175;
 									v1163 = v1181;
 									continue;
 								}
-								final int v1185 = (int) ((v1162 >> Math.min(4, 63)));
-								final int v1188 = (int) (v1162 & 15);
-								final int v1189 = (87 + v1188);
+								final long v1185 = (v1162 >> Math.min(4, 63));
+								final long v1188 = (v1162 & 15);
+								final long v1189 = (87 + v1188);
 								final String v1190 = (new String(Character.toChars((int) v1189)));
 								final String v1191 = (v1190.concat(v1163));
 								v1162 = v1185;

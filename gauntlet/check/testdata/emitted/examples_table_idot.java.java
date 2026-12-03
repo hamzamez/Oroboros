@@ -7,23 +7,23 @@ public final class examples_table_idot.java {
 		final int n1 = 65536;
 		final int[] v1 = new int[n1];
 		for (int v2 = 0; v2 < n1; v2++) {
-			int e2 = 0;
+			long e2 = 0;
 			final int v4 = (v2 * 7919);
-			final int v6 = (int) (v4 & 65535);
+			final long v6 = (v4 & 65535);
 			e2 = v6;
-			v1[v2] = e2;
+			v1[v2] = (int) (e2);
 		}
 		final int n3 = 65536;
 		final int[] v8 = new int[n3];
 		for (int v9 = 0; v9 < n3; v9++) {
-			int e4 = 0;
+			long e4 = 0;
 			final long v11 = (((long) v9) * 104729);
-			final int v13 = (int) (v11 & 65535);
+			final long v13 = (v11 & 65535);
 			e4 = v13;
-			v8[v9] = e4;
+			v8[v9] = (int) (e4);
 		}
-		int v17 = 0;
-		int v18 = 0;
+		long v17 = 0;
+		long v18 = 0;
 		for (;; v17 = (v17 + 1)) {
 			final boolean v20 = (v17 >= 2000);
 			if (v20) {
@@ -46,7 +46,7 @@ public final class examples_table_idot.java {
 			}
 			final long v44 = (v18 + v29);
 			final long v45 = (v44 + v17);
-			final int v47 = (int) ((v45 % 1000000007));
+			final long v47 = (v45 % 1000000007);
 			v18 = v47;
 			continue;
 		}

@@ -1012,7 +1012,7 @@ public final class examples_io_freq.java {
 					break;
 				}
 				final int v1193 = v101.length;
-				final int v1195 = (int) (v1193 >> 1);
+				final long v1195 = (v1193 >> 1);
 				final boolean v1197 = (v1195 < 1);
 				if (v1197) {
 					break;
@@ -1077,7 +1077,7 @@ public final class examples_io_freq.java {
 					break;
 				}
 				final int v1266 = v101.length;
-				final int v1268 = (int) (v1266 >> 1);
+				final long v1268 = (v1266 >> 1);
 				final boolean v1270 = (v1268 < 1);
 				if (v1270) {
 					break;

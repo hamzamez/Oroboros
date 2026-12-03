@@ -14,7 +14,7 @@ public final class gauntlet_differential_cases_limb-subdiv.java {
 			}
 			final int v15 = (int) (v9 & 16777215);
 			v7[v8] = v15;
-			final int v20 = (int) (v9 >> 24);
+			final long v20 = (v9 >> 24);
 			v9 = v20;
 			continue;
 		}
@@ -23,7 +23,7 @@ public final class gauntlet_differential_cases_limb-subdiv.java {
 		int[] v22 = null;
 		int[] v27 = v23;
 		int v28 = 0;
-		int v29 = 14000000;
+		long v29 = 14000000;
 		for (;; v28 = (v28 + 1)) {
 			final boolean v31 = (v28 >= 3);
 			if (v31) {
@@ -31,7 +31,7 @@ public final class gauntlet_differential_cases_limb-subdiv.java {
 			}
 			final int v35 = (int) (v29 & 16777215);
 			v27[v28] = v35;
-			final int v40 = (int) (v29 >> 24);
+			final long v40 = (v29 >> 24);
 			v29 = v40;
 			continue;
 		}

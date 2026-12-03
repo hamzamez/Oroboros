@@ -5,7 +5,7 @@ import java.nio.charset.StandardCharsets;
 public final class examples_table_magic.java {
 	public static long genMain() {
 		int v3 = 0;
-		int v4 = 0;
+		long v4 = 0;
 		for (;; v3 = (v3 + 1)) {
 			final boolean v6 = (v3 < 3);
 			if (v6) {
@@ -48,9 +48,9 @@ public final class examples_table_magic.java {
 				}
 				final int v47 = (v34 + v37);
 				final boolean v49 = (v47 == 15);
-				int v50 = 0;
+				long v50 = 0;
 				if (v49) {
-					final int v52 = (v4 + 1);
+					final long v52 = (v4 + 1);
 					v50 = v52;
 				} else {
 					v50 = v4;
@@ -61,7 +61,7 @@ public final class examples_table_magic.java {
 			break;
 		}
 		int v57 = 0;
-		int v58 = 0;
+		long v58 = 0;
 		for (;; v57 = (v57 + 1)) {
 			final boolean v60 = (v57 < 3);
 			if (v60) {
@@ -74,9 +74,9 @@ public final class examples_table_magic.java {
 				final int v79 = v78[v57];
 				final int v80 = (v74 + v79);
 				final boolean v82 = (v80 == 15);
-				int v83 = 0;
+				long v83 = 0;
 				if (v82) {
-					final int v85 = (v58 + 1);
+					final long v85 = (v58 + 1);
 					v83 = v85;
 				} else {
 					v83 = v58;
@@ -86,9 +86,9 @@ public final class examples_table_magic.java {
 			}
 			break;
 		}
-		final int v87 = (v4 + v58);
-		final int v89 = (v87 + 1);
-		final int v91 = (v89 + 1);
+		final long v87 = (v4 + v58);
+		final long v89 = (v87 + 1);
+		final long v91 = (v89 + 1);
 		final String v92 = (Long.toString(v91));
 		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v92 + "\n");
 		int v97 = 1;

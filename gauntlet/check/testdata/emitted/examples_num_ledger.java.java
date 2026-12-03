@@ -24,10 +24,10 @@ public final class examples_num_ledger.java {
 				((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept("ledger: file is larger than this tool accepts" + "\n");
 				return 0;
 			}
-			int v33 = 0;
+			long v33 = 0;
 			int v34 = 0;
 			boolean v35 = false;
-			int v36 = 0;
+			long v36 = 0;
 			int v37 = 0;
 			long v38 = 0;
 			boolean v39 = false;
@@ -43,10 +43,10 @@ public final class examples_num_ledger.java {
 						break;
 					}
 					final long v49 = (v38 * 33);
-					final int v51 = (int) ((v49 % 400));
+					final long v51 = (v49 % 400);
 					final long v52 = (v49 - v51);
 					final long v53 = (v52 / 400);
-					final int v56 = (v51 * 2);
+					final long v56 = (v51 * 2);
 					final boolean v57 = (v56 > 400);
 					final boolean v58 = (v56 == 400);
 					long v59 = 0;
@@ -71,10 +71,10 @@ public final class examples_num_ledger.java {
 						v59 = v61;
 					}
 					final long v68 = (v38 * 100);
-					final int v70 = (int) ((v68 % 100));
+					final long v70 = (v68 % 100);
 					final long v71 = (v68 - v70);
 					final long v72 = (v71 / 100);
-					final int v75 = (v70 * 2);
+					final long v75 = (v70 * 2);
 					final boolean v76 = (v75 > 100);
 					final boolean v77 = (v75 == 100);
 					long v78 = 0;
@@ -84,7 +84,7 @@ public final class examples_num_ledger.java {
 					} else {
 						long v80 = 0;
 						if (v77) {
-							final int v82 = (int) ((v72 & 1));
+							final long v82 = (v72 & 1);
 							final long v83 = (v72 + v82);
 							v80 = v83;
 						} else {
@@ -115,9 +115,9 @@ public final class examples_num_ledger.java {
 						final boolean v110 = (v103 < 19);
 						final boolean v111 = (v110 && ((v103 < 1) || (v104 > 0)));
 						if (v111) {
-							final int v126 = (int) ((v104 / 10));
-							final int v129 = (int) ((v104 % 10));
-							final int v130 = (48 + v129);
+							final long v126 = (v104 / 10);
+							final long v129 = (v104 % 10);
+							final long v130 = (48 + v129);
 							final String v131 = (new String(Character.toChars((int) v130)));
 							final String v132 = (v131.concat(v105));
 							v104 = v126;
@@ -128,17 +128,17 @@ public final class examples_num_ledger.java {
 					}
 					final String v133 = (v93.concat(v105));
 					final String v135 = (v133.concat("."));
-					final int v138 = (int) ((v86 % 100));
+					final long v138 = (v86 % 100);
 					int v141 = 0;
-					int v142 = v138;
+					long v142 = v138;
 					String v143 = "";
 					for (;; v141 = (v141 + 1)) {
 						final boolean v148 = (v141 < 19);
 						final boolean v149 = (v148 && ((v141 < 2) || (v142 > 0)));
 						if (v149) {
-							final int v164 = (v142 / 10);
-							final int v167 = (v142 % 10);
-							final int v168 = (48 + v167);
+							final long v164 = (v142 / 10);
+							final long v167 = (v142 % 10);
+							final long v168 = (48 + v167);
 							final String v169 = (new String(Character.toChars((int) v168)));
 							final String v170 = (v169.concat(v143));
 							v142 = v164;
@@ -151,10 +151,10 @@ public final class examples_num_ledger.java {
 					final String v172 = ("subtotal ".concat(v171));
 					((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v172 + "\n");
 					final long v176 = (v59 * 100);
-					final int v178 = (int) ((v176 % 100));
+					final long v178 = (v176 % 100);
 					final long v179 = (v176 - v178);
 					final long v180 = (v179 / 100);
-					final int v183 = (v178 * 2);
+					final long v183 = (v178 * 2);
 					final boolean v184 = (v183 > 100);
 					final boolean v185 = (v183 == 100);
 					long v186 = 0;
@@ -164,7 +164,7 @@ public final class examples_num_ledger.java {
 					} else {
 						long v188 = 0;
 						if (v185) {
-							final int v190 = (int) ((v180 & 1));
+							final long v190 = (v180 & 1);
 							final long v191 = (v180 + v190);
 							v188 = v191;
 						} else {
@@ -187,17 +187,17 @@ public final class examples_num_ledger.java {
 					} else {
 						v201 = "";
 					}
-					final int v208 = (int) ((v194 / 100));
+					final long v208 = (v194 / 100);
 					int v211 = 0;
-					int v212 = v208;
+					long v212 = v208;
 					String v213 = "";
 					for (;; v211 = (v211 + 1)) {
 						final boolean v218 = (v211 < 19);
 						final boolean v219 = (v218 && ((v211 < 1) || (v212 > 0)));
 						if (v219) {
-							final int v234 = (v212 / 10);
-							final int v237 = (v212 % 10);
-							final int v238 = (48 + v237);
+							final long v234 = (v212 / 10);
+							final long v237 = (v212 % 10);
+							final long v238 = (48 + v237);
 							final String v239 = (new String(Character.toChars((int) v238)));
 							final String v240 = (v239.concat(v213));
 							v212 = v234;
@@ -208,17 +208,17 @@ public final class examples_num_ledger.java {
 					}
 					final String v241 = (v201.concat(v213));
 					final String v243 = (v241.concat("."));
-					final int v246 = (int) ((v194 % 100));
+					final long v246 = (v194 % 100);
 					int v249 = 0;
-					int v250 = v246;
+					long v250 = v246;
 					String v251 = "";
 					for (;; v249 = (v249 + 1)) {
 						final boolean v256 = (v249 < 19);
 						final boolean v257 = (v256 && ((v249 < 2) || (v250 > 0)));
 						if (v257) {
-							final int v272 = (v250 / 10);
-							final int v275 = (v250 % 10);
-							final int v276 = (48 + v275);
+							final long v272 = (v250 / 10);
+							final long v275 = (v250 % 10);
+							final long v276 = (48 + v275);
 							final String v277 = (new String(Character.toChars((int) v276)));
 							final String v278 = (v277.concat(v251));
 							v250 = v272;
@@ -232,10 +232,10 @@ public final class examples_num_ledger.java {
 					((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v280 + "\n");
 					final long v283 = (v38 + v59);
 					final long v285 = (v283 * 100);
-					final int v287 = (int) ((v285 % 100));
+					final long v287 = (v285 % 100);
 					final long v288 = (v285 - v287);
 					final long v289 = (v288 / 100);
-					final int v292 = (v287 * 2);
+					final long v292 = (v287 * 2);
 					final boolean v293 = (v292 > 100);
 					final boolean v294 = (v292 == 100);
 					long v295 = 0;
@@ -245,7 +245,7 @@ public final class examples_num_ledger.java {
 					} else {
 						long v297 = 0;
 						if (v294) {
-							final int v299 = (int) ((v289 & 1));
+							final long v299 = (v289 & 1);
 							final long v300 = (v289 + v299);
 							v297 = v300;
 						} else {
@@ -277,8 +277,8 @@ public final class examples_num_ledger.java {
 						final boolean v328 = (v327 && ((v320 < 1) || (v321 > 0)));
 						if (v328) {
 							final long v343 = (v321 / 10);
-							final int v346 = (int) ((v321 % 10));
-							final int v347 = (48 + v346);
+							final long v346 = (v321 % 10);
+							final long v347 = (48 + v346);
 							final String v348 = (new String(Character.toChars((int) v347)));
 							final String v349 = (v348.concat(v322));
 							v321 = v343;
@@ -289,17 +289,17 @@ public final class examples_num_ledger.java {
 					}
 					final String v350 = (v310.concat(v322));
 					final String v352 = (v350.concat("."));
-					final int v355 = (int) ((v303 % 100));
+					final long v355 = (v303 % 100);
 					int v358 = 0;
-					int v359 = v355;
+					long v359 = v355;
 					String v360 = "";
 					for (;; v358 = (v358 + 1)) {
 						final boolean v365 = (v358 < 19);
 						final boolean v366 = (v365 && ((v358 < 2) || (v359 > 0)));
 						if (v366) {
-							final int v381 = (v359 / 10);
-							final int v384 = (v359 % 10);
-							final int v385 = (48 + v384);
+							final long v381 = (v359 / 10);
+							final long v384 = (v359 % 10);
+							final long v385 = (48 + v384);
 							final String v386 = (new String(Character.toChars((int) v385)));
 							final String v387 = (v386.concat(v360));
 							v359 = v381;
@@ -316,7 +316,7 @@ public final class examples_num_ledger.java {
 				}
 				final int v394 = v12.length;
 				final boolean v395 = (v40 < v394);
-				int v396 = 0;
+				long v396 = 0;
 				if (v395) {
 					final int v399 = (v12[v40] & 0xFF);
 					v396 = v399;
@@ -330,23 +330,23 @@ public final class examples_num_ledger.java {
 					long v419 = 0;
 					if (v412) {
 						final boolean v423 = (v34 == 2);
-						int v424 = 0;
+						long v424 = 0;
 						if (v423) {
-							final int v427 = (v33 * 1);
+							final long v427 = (v33 * 1);
 							v424 = v427;
 						} else {
 							final boolean v430 = (v34 == 1);
 							if (v430) {
-								final int v433 = (v33 * 1);
-								final int v435 = (v433 * 10);
+								final long v433 = (v33 * 1);
+								final long v435 = (v433 * 10);
 								v424 = v435;
 							} else {
-								final int v438 = (v33 * 1);
-								final int v440 = (v438 * 100);
+								final long v438 = (v33 * 1);
+								final long v440 = (v438 * 100);
 								v424 = v440;
 							}
 						}
-						final long v441 = (((long) v424) * v36);
+						final long v441 = (v424 * v36);
 						final long v442 = (v38 + v441);
 						v419 = v442;
 					} else {
@@ -380,9 +380,9 @@ public final class examples_num_ledger.java {
 				final boolean v503 = (v502 && (v396 <= 57));
 				final boolean v509 = (v503 && ((v37 == 0) && ((v33 < 1000000) && (v34 < 2))));
 				if (v509) {
-					final int v531 = (v33 * 10);
-					final int v533 = (v396 - 48);
-					final int v534 = (v531 + v533);
+					final long v531 = (v33 * 10);
+					final long v533 = (v396 - 48);
+					final long v534 = (v531 + v533);
 					int v535 = 0;
 					if (v35) {
 						final int v537 = (v34 + 1);
@@ -398,9 +398,9 @@ public final class examples_num_ledger.java {
 				final boolean v546 = (v545 && (v396 <= 57));
 				final boolean v552 = (v546 && ((v37 == 1) && (v36 < 100)));
 				if (v552) {
-					final int v568 = (v36 * 10);
-					final int v570 = (v396 - 48);
-					final int v571 = (v568 + v570);
+					final long v568 = (v36 * 10);
+					final long v570 = (v396 - 48);
+					final long v571 = (v568 + v570);
 					v36 = v571;
 					continue;
 				}

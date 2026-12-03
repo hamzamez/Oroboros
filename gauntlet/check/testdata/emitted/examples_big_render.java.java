@@ -24,10 +24,10 @@ public final class examples_big_render.java {
 			final java.math.BigInteger v20 = (v9.divide(v19));
 			final java.math.BigInteger v22 = (java.math.BigInteger.valueOf(0));
 			final boolean v23 = (v20.compareTo(v22) > 0);
-			final int v27 = (int) (v9.remainder(java.math.BigInteger.valueOf(100000000)).longValue());
+			final long v27 = (v9.remainder(java.math.BigInteger.valueOf(100000000)).longValue());
 			String v29 = "";
 			int v30 = 0;
-			int v31 = v27;
+			long v31 = v27;
 			for (;; v30 = (v30 + 1)) {
 				final boolean v33 = (v30 >= 8);
 				if (v33) {
@@ -38,11 +38,11 @@ public final class examples_big_render.java {
 				if (v41) {
 					break;
 				}
-				final int v54 = (v31 % 10);
-				final int v55 = (48 + v54);
+				final long v54 = (v31 % 10);
+				final long v55 = (48 + v54);
 				final String v56 = (new String(Character.toChars((int) v55)));
 				final String v57 = (v56.concat(v29));
-				final int v61 = (v31 / 10);
+				final long v61 = (v31 / 10);
 				v29 = v57;
 				v31 = v61;
 				continue;

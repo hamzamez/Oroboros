@@ -54,7 +54,7 @@ public final class gauntlet_differential_cases_big-stein.java {
 					for (;;) {
 						final java.math.BigInteger v60 = (java.math.BigInteger.valueOf(1));
 						final java.math.BigInteger v61 = (v58.and(v60));
-						final int v62 = (int) (v61.longValue());
+						final long v62 = (v61.longValue());
 						final boolean v64 = (v62 == 0);
 						if (v64) {
 							final java.math.BigInteger v66 = (v58.shiftRight((int) Math.min(1, 2147483647L)));
@@ -67,7 +67,7 @@ public final class gauntlet_differential_cases_big-stein.java {
 					for (;;) {
 						final java.math.BigInteger v70 = (java.math.BigInteger.valueOf(1));
 						final java.math.BigInteger v71 = (v68.and(v70));
-						final int v72 = (int) (v71.longValue());
+						final long v72 = (v71.longValue());
 						final boolean v74 = (v72 == 0);
 						if (v74) {
 							final java.math.BigInteger v76 = (v68.shiftRight((int) Math.min(1, 2147483647L)));
@@ -93,7 +93,7 @@ public final class gauntlet_differential_cases_big-stein.java {
 							for (;;) {
 								final java.math.BigInteger v87 = (java.math.BigInteger.valueOf(1));
 								final java.math.BigInteger v88 = (v85.and(v87));
-								final int v89 = (int) (v88.longValue());
+								final long v89 = (v88.longValue());
 								final boolean v91 = (v89 == 0);
 								if (v91) {
 									final java.math.BigInteger v93 = (v85.shiftRight((int) Math.min(1, 2147483647L)));
@@ -110,7 +110,7 @@ public final class gauntlet_differential_cases_big-stein.java {
 						for (;;) {
 							final java.math.BigInteger v98 = (java.math.BigInteger.valueOf(1));
 							final java.math.BigInteger v99 = (v96.and(v98));
-							final int v100 = (int) (v99.longValue());
+							final long v100 = (v99.longValue());
 							final boolean v102 = (v100 == 0);
 							if (v102) {
 								final java.math.BigInteger v104 = (v96.shiftRight((int) Math.min(1, 2147483647L)));
@@ -178,7 +178,7 @@ public final class gauntlet_differential_cases_big-stein.java {
 						for (;;) {
 							final java.math.BigInteger v156 = (java.math.BigInteger.valueOf(1));
 							final java.math.BigInteger v157 = (v154.and(v156));
-							final int v158 = (int) (v157.longValue());
+							final long v158 = (v157.longValue());
 							final boolean v160 = (v158 == 0);
 							if (v160) {
 								final java.math.BigInteger v162 = (v154.shiftRight((int) Math.min(1, 2147483647L)));
@@ -191,7 +191,7 @@ public final class gauntlet_differential_cases_big-stein.java {
 						for (;;) {
 							final java.math.BigInteger v166 = (java.math.BigInteger.valueOf(1));
 							final java.math.BigInteger v167 = (v164.and(v166));
-							final int v168 = (int) (v167.longValue());
+							final long v168 = (v167.longValue());
 							final boolean v170 = (v168 == 0);
 							if (v170) {
 								final java.math.BigInteger v172 = (v164.shiftRight((int) Math.min(1, 2147483647L)));
@@ -217,7 +217,7 @@ public final class gauntlet_differential_cases_big-stein.java {
 								for (;;) {
 									final java.math.BigInteger v183 = (java.math.BigInteger.valueOf(1));
 									final java.math.BigInteger v184 = (v181.and(v183));
-									final int v185 = (int) (v184.longValue());
+									final long v185 = (v184.longValue());
 									final boolean v187 = (v185 == 0);
 									if (v187) {
 										final java.math.BigInteger v189 = (v181.shiftRight((int) Math.min(1, 2147483647L)));
@@ -234,7 +234,7 @@ public final class gauntlet_differential_cases_big-stein.java {
 							for (;;) {
 								final java.math.BigInteger v194 = (java.math.BigInteger.valueOf(1));
 								final java.math.BigInteger v195 = (v192.and(v194));
-								final int v196 = (int) (v195.longValue());
+								final long v196 = (v195.longValue());
 								final boolean v198 = (v196 == 0);
 								if (v198) {
 									final java.math.BigInteger v200 = (v192.shiftRight((int) Math.min(1, 2147483647L)));
@@ -302,7 +302,7 @@ public final class gauntlet_differential_cases_big-stein.java {
 							for (;;) {
 								final java.math.BigInteger v252 = (java.math.BigInteger.valueOf(1));
 								final java.math.BigInteger v253 = (v250.and(v252));
-								final int v254 = (int) (v253.longValue());
+								final long v254 = (v253.longValue());
 								final boolean v256 = (v254 == 0);
 								if (v256) {
 									final java.math.BigInteger v258 = (v250.shiftRight((int) Math.min(1, 2147483647L)));
@@ -315,7 +315,7 @@ public final class gauntlet_differential_cases_big-stein.java {
 							for (;;) {
 								final java.math.BigInteger v262 = (java.math.BigInteger.valueOf(1));
 								final java.math.BigInteger v263 = (v260.and(v262));
-								final int v264 = (int) (v263.longValue());
+								final long v264 = (v263.longValue());
 								final boolean v266 = (v264 == 0);
 								if (v266) {
 									final java.math.BigInteger v268 = (v260.shiftRight((int) Math.min(1, 2147483647L)));
@@ -341,7 +341,7 @@ public final class gauntlet_differential_cases_big-stein.java {
 									for (;;) {
 										final java.math.BigInteger v279 = (java.math.BigInteger.valueOf(1));
 										final java.math.BigInteger v280 = (v277.and(v279));
-										final int v281 = (int) (v280.longValue());
+										final long v281 = (v280.longValue());
 										final boolean v283 = (v281 == 0);
 										if (v283) {
 											final java.math.BigInteger v285 = (v277.shiftRight((int) Math.min(1, 2147483647L)));
@@ -358,7 +358,7 @@ public final class gauntlet_differential_cases_big-stein.java {
 								for (;;) {
 									final java.math.BigInteger v290 = (java.math.BigInteger.valueOf(1));
 									final java.math.BigInteger v291 = (v288.and(v290));
-									final int v292 = (int) (v291.longValue());
+									final long v292 = (v291.longValue());
 									final boolean v294 = (v292 == 0);
 									if (v294) {
 										final java.math.BigInteger v296 = (v288.shiftRight((int) Math.min(1, 2147483647L)));
@@ -426,7 +426,7 @@ public final class gauntlet_differential_cases_big-stein.java {
 								for (;;) {
 									final java.math.BigInteger v348 = (java.math.BigInteger.valueOf(1));
 									final java.math.BigInteger v349 = (v346.and(v348));
-									final int v350 = (int) (v349.longValue());
+									final long v350 = (v349.longValue());
 									final boolean v352 = (v350 == 0);
 									if (v352) {
 										final java.math.BigInteger v354 = (v346.shiftRight((int) Math.min(1, 2147483647L)));
@@ -439,7 +439,7 @@ public final class gauntlet_differential_cases_big-stein.java {
 								for (;;) {
 									final java.math.BigInteger v358 = (java.math.BigInteger.valueOf(1));
 									final java.math.BigInteger v359 = (v356.and(v358));
-									final int v360 = (int) (v359.longValue());
+									final long v360 = (v359.longValue());
 									final boolean v362 = (v360 == 0);
 									if (v362) {
 										final java.math.BigInteger v364 = (v356.shiftRight((int) Math.min(1, 2147483647L)));
@@ -465,7 +465,7 @@ public final class gauntlet_differential_cases_big-stein.java {
 										for (;;) {
 											final java.math.BigInteger v375 = (java.math.BigInteger.valueOf(1));
 											final java.math.BigInteger v376 = (v373.and(v375));
-											final int v377 = (int) (v376.longValue());
+											final long v377 = (v376.longValue());
 											final boolean v379 = (v377 == 0);
 											if (v379) {
 												final java.math.BigInteger v381 = (v373.shiftRight((int) Math.min(1, 2147483647L)));
@@ -482,7 +482,7 @@ public final class gauntlet_differential_cases_big-stein.java {
 									for (;;) {
 										final java.math.BigInteger v386 = (java.math.BigInteger.valueOf(1));
 										final java.math.BigInteger v387 = (v384.and(v386));
-										final int v388 = (int) (v387.longValue());
+										final long v388 = (v387.longValue());
 										final boolean v390 = (v388 == 0);
 										if (v390) {
 											final java.math.BigInteger v392 = (v384.shiftRight((int) Math.min(1, 2147483647L)));
@@ -550,7 +550,7 @@ public final class gauntlet_differential_cases_big-stein.java {
 									for (;;) {
 										final java.math.BigInteger v444 = (java.math.BigInteger.valueOf(1));
 										final java.math.BigInteger v445 = (v442.and(v444));
-										final int v446 = (int) (v445.longValue());
+										final long v446 = (v445.longValue());
 										final boolean v448 = (v446 == 0);
 										if (v448) {
 											final java.math.BigInteger v450 = (v442.shiftRight((int) Math.min(1, 2147483647L)));
@@ -563,7 +563,7 @@ public final class gauntlet_differential_cases_big-stein.java {
 									for (;;) {
 										final java.math.BigInteger v454 = (java.math.BigInteger.valueOf(1));
 										final java.math.BigInteger v455 = (v452.and(v454));
-										final int v456 = (int) (v455.longValue());
+										final long v456 = (v455.longValue());
 										final boolean v458 = (v456 == 0);
 										if (v458) {
 											final java.math.BigInteger v460 = (v452.shiftRight((int) Math.min(1, 2147483647L)));
@@ -589,7 +589,7 @@ public final class gauntlet_differential_cases_big-stein.java {
 											for (;;) {
 												final java.math.BigInteger v471 = (java.math.BigInteger.valueOf(1));
 												final java.math.BigInteger v472 = (v469.and(v471));
-												final int v473 = (int) (v472.longValue());
+												final long v473 = (v472.longValue());
 												final boolean v475 = (v473 == 0);
 												if (v475) {
 													final java.math.BigInteger v477 = (v469.shiftRight((int) Math.min(1, 2147483647L)));
@@ -606,7 +606,7 @@ public final class gauntlet_differential_cases_big-stein.java {
 										for (;;) {
 											final java.math.BigInteger v482 = (java.math.BigInteger.valueOf(1));
 											final java.math.BigInteger v483 = (v480.and(v482));
-											final int v484 = (int) (v483.longValue());
+											final long v484 = (v483.longValue());
 											final boolean v486 = (v484 == 0);
 											if (v486) {
 												final java.math.BigInteger v488 = (v480.shiftRight((int) Math.min(1, 2147483647L)));
@@ -674,7 +674,7 @@ public final class gauntlet_differential_cases_big-stein.java {
 										for (;;) {
 											final java.math.BigInteger v540 = (java.math.BigInteger.valueOf(1));
 											final java.math.BigInteger v541 = (v538.and(v540));
-											final int v542 = (int) (v541.longValue());
+											final long v542 = (v541.longValue());
 											final boolean v544 = (v542 == 0);
 											if (v544) {
 												final java.math.BigInteger v546 = (v538.shiftRight((int) Math.min(1, 2147483647L)));
@@ -687,7 +687,7 @@ public final class gauntlet_differential_cases_big-stein.java {
 										for (;;) {
 											final java.math.BigInteger v550 = (java.math.BigInteger.valueOf(1));
 											final java.math.BigInteger v551 = (v548.and(v550));
-											final int v552 = (int) (v551.longValue());
+											final long v552 = (v551.longValue());
 											final boolean v554 = (v552 == 0);
 											if (v554) {
 												final java.math.BigInteger v556 = (v548.shiftRight((int) Math.min(1, 2147483647L)));
@@ -713,7 +713,7 @@ public final class gauntlet_differential_cases_big-stein.java {
 												for (;;) {
 													final java.math.BigInteger v567 = (java.math.BigInteger.valueOf(1));
 													final java.math.BigInteger v568 = (v565.and(v567));
-													final int v569 = (int) (v568.longValue());
+													final long v569 = (v568.longValue());
 													final boolean v571 = (v569 == 0);
 													if (v571) {
 														final java.math.BigInteger v573 = (v565.shiftRight((int) Math.min(1, 2147483647L)));
@@ -730,7 +730,7 @@ public final class gauntlet_differential_cases_big-stein.java {
 											for (;;) {
 												final java.math.BigInteger v578 = (java.math.BigInteger.valueOf(1));
 												final java.math.BigInteger v579 = (v576.and(v578));
-												final int v580 = (int) (v579.longValue());
+												final long v580 = (v579.longValue());
 												final boolean v582 = (v580 == 0);
 												if (v582) {
 													final java.math.BigInteger v584 = (v576.shiftRight((int) Math.min(1, 2147483647L)));
@@ -796,7 +796,7 @@ public final class gauntlet_differential_cases_big-stein.java {
 										for (;;) {
 											final java.math.BigInteger v633 = (java.math.BigInteger.valueOf(1));
 											final java.math.BigInteger v634 = (v631.and(v633));
-											final int v635 = (int) (v634.longValue());
+											final long v635 = (v634.longValue());
 											final boolean v637 = (v635 == 0);
 											if (v637) {
 												final java.math.BigInteger v639 = (v631.shiftRight((int) Math.min(1, 2147483647L)));
@@ -809,7 +809,7 @@ public final class gauntlet_differential_cases_big-stein.java {
 										for (;;) {
 											final java.math.BigInteger v643 = (java.math.BigInteger.valueOf(1));
 											final java.math.BigInteger v644 = (v641.and(v643));
-											final int v645 = (int) (v644.longValue());
+											final long v645 = (v644.longValue());
 											final boolean v647 = (v645 == 0);
 											if (v647) {
 												final java.math.BigInteger v649 = (v641.shiftRight((int) Math.min(1, 2147483647L)));
@@ -835,7 +835,7 @@ public final class gauntlet_differential_cases_big-stein.java {
 												for (;;) {
 													final java.math.BigInteger v660 = (java.math.BigInteger.valueOf(1));
 													final java.math.BigInteger v661 = (v658.and(v660));
-													final int v662 = (int) (v661.longValue());
+													final long v662 = (v661.longValue());
 													final boolean v664 = (v662 == 0);
 													if (v664) {
 														final java.math.BigInteger v666 = (v658.shiftRight((int) Math.min(1, 2147483647L)));
@@ -852,7 +852,7 @@ public final class gauntlet_differential_cases_big-stein.java {
 											for (;;) {
 												final java.math.BigInteger v671 = (java.math.BigInteger.valueOf(1));
 												final java.math.BigInteger v672 = (v669.and(v671));
-												final int v673 = (int) (v672.longValue());
+												final long v673 = (v672.longValue());
 												final boolean v675 = (v673 == 0);
 												if (v675) {
 													final java.math.BigInteger v677 = (v669.shiftRight((int) Math.min(1, 2147483647L)));

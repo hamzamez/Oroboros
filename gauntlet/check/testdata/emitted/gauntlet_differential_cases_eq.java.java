@@ -2,7 +2,7 @@
 
 public final class gauntlet_differential_cases_eq.java {
 	public static long genRun(int v0) {
-		final int v10 = (int) (v0 & 1);
+		final long v10 = (v0 & 1);
 		final boolean v12 = (v10 == 0);
 		String v13 = "";
 		if (v12) {
@@ -19,7 +19,7 @@ public final class gauntlet_differential_cases_eq.java {
 		} else {
 			v22 = 0;
 		}
-		final int v29 = (int) (v0 & 1);
+		final long v29 = (v0 & 1);
 		final boolean v31 = (v29 == 0);
 		boolean v32 = false;
 		if (v31) {
@@ -103,7 +103,7 @@ public final class gauntlet_differential_cases_eq.java {
 		final int v124 = (16 * v121);
 		final int v125 = (v98 + v124);
 		final boolean v128 = (v0 > 4);
-		final int v130 = (int) (v0 & 1);
+		final long v130 = (v0 & 1);
 		final boolean v132 = (v130 == 1);
 		final boolean v133 = ((v128 == v132));
 		int v134 = 0;

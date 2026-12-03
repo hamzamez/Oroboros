@@ -4,14 +4,15 @@ import java.nio.charset.StandardCharsets;
 
 public final class examples_num_heron.java {
 	public static long genMain() {
-		int v11 = 0;
-		int v12 = 0;
-		int v13 = 0;
-		int v14 = 0;
+		long v11 = 0;
+		long v12 = 0;
+		long v13 = 0;
+		long v14 = 0;
+		int v10 = 0;
 		for (;; v11 = (v11 + 1)) {
 			final boolean v16 = (v11 < 100);
 			if (v16) {
-				final int v19 = (v11 + 1);
+				final long v19 = (v11 + 1);
 				final double v21 = ((double) v19);
 				int v23 = 0;
 				double v24 = v21;
@@ -39,7 +40,7 @@ public final class examples_num_heron.java {
 					}
 					break;
 				}
-				final int v48 = (v11 + 1);
+				final long v48 = (v11 + 1);
 				final double v49 = (v24 * v24);
 				final double v50 = ((double) v48);
 				final double v51 = (v49 - v50);
@@ -54,24 +55,24 @@ public final class examples_num_heron.java {
 				} else {
 					v56 = false;
 				}
-				int v65 = 0;
+				long v65 = 0;
 				if (v56) {
-					final int v67 = (v12 + 1);
+					final long v67 = (v12 + 1);
 					v65 = v67;
 				} else {
 					v65 = v12;
 				}
 				final double v68 = (v24 * v24);
-				final int v70 = (v11 + 1);
+				final long v70 = (v11 + 1);
 				final double v71 = ((double) v70);
 				final boolean v72 = (v68 == v71);
 				boolean v73 = false;
 				if (v72) {
-					final int v75 = (v11 + 1);
+					final long v75 = (v11 + 1);
 					final double v76 = (v24 * v24);
 					final double v77 = ((double) v75);
 					final double v78 = (v76 - v77);
-					final int v80 = (v75 * 0);
+					final long v80 = (v75 * 0);
 					final double v81 = ((double) v80);
 					final boolean v82 = (v78 <= v81);
 					if (v82) {
@@ -84,14 +85,14 @@ public final class examples_num_heron.java {
 				} else {
 					v73 = false;
 				}
-				int v92 = 0;
+				long v92 = 0;
 				if (v73) {
-					final int v94 = (v13 + 1);
+					final long v94 = (v13 + 1);
 					v92 = v94;
 				} else {
 					v92 = v13;
 				}
-				final int v96 = (v11 + 1);
+				final long v96 = (v11 + 1);
 				final double v97 = (v24 * v24);
 				final double v98 = ((double) v96);
 				final double v99 = (v97 - v98);
@@ -106,9 +107,9 @@ public final class examples_num_heron.java {
 				} else {
 					v104 = false;
 				}
-				int v113 = 0;
+				long v113 = 0;
 				if (v104) {
-					final int v115 = (v14 + 1);
+					final long v115 = (v14 + 1);
 					v113 = v115;
 				} else {
 					v113 = v14;
@@ -124,9 +125,10 @@ public final class examples_num_heron.java {
 			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v119 + "\n");
 			final String v121 = (Long.toString(v14));
 			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v121 + "\n");
+			v10 = (int) (v14);
 			break;
 		}
-		return v14;
+		return v10;
 	}
 
 }

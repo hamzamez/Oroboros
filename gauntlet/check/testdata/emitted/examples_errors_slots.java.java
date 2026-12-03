@@ -23,7 +23,7 @@ public final class examples_errors_slots.java {
 	}
 
 	public static Tup_long_long_long genSave(int v0) {
-		final int v10 = (int) (v0 & 1);
+		final long v10 = (v0 & 1);
 		final boolean v12 = (v10 == 0);
 		if (v12) {
 			return new Tup_long_long_long(0, 0, 0);

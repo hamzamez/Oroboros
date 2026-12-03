@@ -2,10 +2,10 @@
 
 public final class gauntlet_differential_cases_render.java {
 	public static String genRun(int v0) {
-		final int v10 = (25 + v0);
+		final long v10 = (((long) 25) + v0);
 		final java.math.BigInteger v12 = (java.math.BigInteger.valueOf(1));
 		java.math.BigInteger v15 = v12;
-		int v16 = 2;
+		long v16 = 2;
 		for (;; v16 = (v16 + 1)) {
 			final boolean v17 = (v16 > v10);
 			if (v17) {
@@ -38,10 +38,10 @@ public final class gauntlet_differential_cases_render.java {
 			final java.math.BigInteger v45 = (v34.divide(v44));
 			final java.math.BigInteger v47 = (java.math.BigInteger.valueOf(0));
 			final boolean v48 = (v45.compareTo(v47) > 0);
-			final int v52 = (int) (v34.remainder(java.math.BigInteger.valueOf(100000000)).longValue());
+			final long v52 = (v34.remainder(java.math.BigInteger.valueOf(100000000)).longValue());
 			String v54 = "";
 			int v55 = 0;
-			int v56 = v52;
+			long v56 = v52;
 			for (;; v55 = (v55 + 1)) {
 				final boolean v58 = (v55 >= 8);
 				if (v58) {
@@ -52,11 +52,11 @@ public final class gauntlet_differential_cases_render.java {
 				if (v66) {
 					break;
 				}
-				final int v79 = (v56 % 10);
-				final int v80 = (48 + v79);
+				final long v79 = (v56 % 10);
+				final long v80 = (48 + v79);
 				final String v81 = (new String(Character.toChars((int) v80)));
 				final String v82 = (v81.concat(v54));
-				final int v86 = (v56 / 10);
+				final long v86 = (v56 / 10);
 				v54 = v82;
 				v56 = v86;
 				continue;

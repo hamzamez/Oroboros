@@ -41,21 +41,21 @@ public final class examples_hash_fnv.java {
 				if (v40) {
 					break;
 				}
-				final int v44 = (int) (v37 & 15);
+				final long v44 = (v37 & 15);
 				final boolean v46 = (v44 < 10);
 				if (v46) {
-					final int v50 = (int) ((v37 >> Math.min(4, 63)));
-					final int v53 = (int) (v37 & 15);
-					final int v54 = (48 + v53);
+					final long v50 = (v37 >> Math.min(4, 63));
+					final long v53 = (v37 & 15);
+					final long v54 = (48 + v53);
 					final String v55 = (new String(Character.toChars((int) v54)));
 					final String v56 = (v55.concat(v38));
 					v37 = v50;
 					v38 = v56;
 					continue;
 				}
-				final int v60 = (int) ((v37 >> Math.min(4, 63)));
-				final int v63 = (int) (v37 & 15);
-				final int v64 = (87 + v63);
+				final long v60 = (v37 >> Math.min(4, 63));
+				final long v63 = (v37 & 15);
+				final long v64 = (87 + v63);
 				final String v65 = (new String(Character.toChars((int) v64)));
 				final String v66 = (v65.concat(v38));
 				v37 = v60;
@@ -94,14 +94,14 @@ public final class examples_hash_fnv.java {
 				}
 				final long v105 = (((long) 16));
 				final long v106 = (Long.remainderUnsigned(v98, v105));
-				final int v107 = (int) (v106);
+				final long v107 = (v106);
 				final boolean v109 = (v107 < 10);
 				if (v109) {
 					final long v113 = ((4 >= 64 ? 0L : v98 >>> 4));
 					final long v117 = (((long) 16));
 					final long v118 = (Long.remainderUnsigned(v98, v117));
-					final int v119 = (int) (v118);
-					final int v120 = (48 + v119);
+					final long v119 = (v118);
+					final long v120 = (48 + v119);
 					final String v121 = (new String(Character.toChars((int) v120)));
 					final String v122 = (v121.concat(v99));
 					v98 = v113;
@@ -111,8 +111,8 @@ public final class examples_hash_fnv.java {
 				final long v126 = ((4 >= 64 ? 0L : v98 >>> 4));
 				final long v130 = (((long) 16));
 				final long v131 = (Long.remainderUnsigned(v98, v130));
-				final int v132 = (int) (v131);
-				final int v133 = (87 + v132);
+				final long v132 = (v131);
+				final long v133 = (87 + v132);
 				final String v134 = (new String(Character.toChars((int) v133)));
 				final String v135 = (v134.concat(v99));
 				v98 = v126;

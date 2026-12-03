@@ -4,66 +4,66 @@ import java.nio.charset.StandardCharsets;
 
 public final class examples_case_calendar.java {
 	public static String genMain() {
-		int v5 = 0;
-		int v6 = 0;
-		int v7 = 0;
+		long v5 = 0;
+		long v6 = 0;
+		long v7 = 0;
 		for (;; v5 = (v5 + 1)) {
 			final boolean v9 = (v5 < 372);
 			if (v9) {
-				final int v15 = (v5 / 12);
-				final int v16 = (2000 + v15);
-				final int v18 = (v5 % 12);
-				final int v20 = (v18 + 1);
+				final long v15 = (v5 / 12);
+				final long v16 = (2000 + v15);
+				final long v18 = (v5 % 12);
+				final long v20 = (v18 + 1);
 				final boolean v22 = (v20 < 3);
-				int v23 = 0;
+				long v23 = 0;
 				if (v22) {
-					final int v26 = (v16 - 1);
+					final long v26 = (v16 - 1);
 					v23 = v26;
 				} else {
 					v23 = v16;
 				}
-				final int v29 = (v23 % 100);
-				final int v31 = (v23 / 100);
+				final long v29 = (v23 % 100);
+				final long v31 = (v23 / 100);
 				final boolean v35 = (v20 < 3);
-				int v36 = 0;
+				long v36 = 0;
 				if (v35) {
-					final int v39 = (v20 + 12);
+					final long v39 = (v20 + 12);
 					v36 = v39;
 				} else {
 					v36 = v20;
 				}
-				final int v42 = (v36 + 1);
-				final int v43 = (13 * v42);
-				final int v45 = (v43 / 5);
-				final int v46 = (13 + v45);
-				final int v47 = (v46 + v29);
-				final int v49 = (int) (v29 >> 2);
-				final int v50 = (v47 + v49);
-				final int v52 = (int) (v31 >> 2);
-				final int v53 = (v50 + v52);
-				final int v55 = (5 * v31);
-				final int v56 = (v53 + v55);
-				final int v58 = (v56 % 7);
+				final long v42 = (v36 + 1);
+				final long v43 = (13 * v42);
+				final long v45 = (v43 / 5);
+				final long v46 = (13 + v45);
+				final long v47 = (v46 + v29);
+				final long v49 = (v29 >> 2);
+				final long v50 = (v47 + v49);
+				final long v52 = (v31 >> 2);
+				final long v53 = (v50 + v52);
+				final long v55 = (5 * v31);
+				final long v56 = (v53 + v55);
+				final long v58 = (v56 % 7);
 				final boolean v60 = (v58 == 6);
-				int v61 = 0;
+				long v61 = 0;
 				if (v60) {
 					v61 = 1;
 				} else {
 					v61 = 0;
 				}
-				final int v64 = (v6 + v61);
-				final int v66 = (v5 % 12);
-				final int v68 = (v66 + 1);
-				final int v71 = (v5 / 12);
-				final int v72 = (2000 + v71);
+				final long v64 = (v6 + v61);
+				final long v66 = (v5 % 12);
+				final long v68 = (v66 + 1);
+				final long v71 = (v5 / 12);
+				final long v72 = (2000 + v71);
 				final boolean v77 = (v68 == 2);
 				boolean v78 = false;
 				if (v77) {
-					final int v82 = (int) (v72 & 3);
+					final long v82 = (v72 & 3);
 					final boolean v84 = (v82 == 0);
 					boolean v85 = false;
 					if (v84) {
-						final int v87 = (v72 % 100);
+						final long v87 = (v72 % 100);
 						final boolean v89 = (v87 == 0);
 						v85 = (!v89);
 					} else {
@@ -72,14 +72,14 @@ public final class examples_case_calendar.java {
 					if (v85) {
 						v78 = true;
 					} else {
-						final int v95 = (v72 % 400);
+						final long v95 = (v72 % 400);
 						final boolean v97 = (v95 == 0);
 						v78 = v97;
 					}
 				} else {
 					v78 = false;
 				}
-				int v100 = 0;
+				long v100 = 0;
 				if (v78) {
 					v100 = 29;
 				} else {
@@ -110,7 +110,7 @@ public final class examples_case_calendar.java {
 						}
 					}
 				}
-				final int v129 = (v7 + v100);
+				final long v129 = (v7 + v100);
 				v6 = v64;
 				v7 = v129;
 				continue;

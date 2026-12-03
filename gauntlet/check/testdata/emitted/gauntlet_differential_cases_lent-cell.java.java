@@ -9,7 +9,7 @@ public final class gauntlet_differential_cases_lent-cell.java {
 			e2 = 5;
 			v10[v11] = (byte) (e2);
 		}
-		final int v14 = (int) (v0 & 1);
+		final long v14 = (v0 & 1);
 		final boolean v16 = (v14 == 0);
 		String v17 = "";
 		if (v16) {

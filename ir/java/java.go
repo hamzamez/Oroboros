@@ -40,6 +40,7 @@ func Func(tg *emit.Target, f *ir.Func) (string, error) {
 	p.word = tg.HostType("int")
 	p.dbl = ir.Doubles(f)
 	p.highs = p.pl.DoubleHighs(p.dbl)
+	p.wide = p.wideByCut()
 	out, err := p.function()
 	if err != nil {
 		return "", fmt.Errorf("%s: %w", f.Name, err)
@@ -71,6 +72,8 @@ type printer struct {
 	// dbl are the values held in the double word (ADR 0103, double.go), highs
 	// those whose high digit some use reads
 	dbl, highs map[ir.V]bool
+	// wide are the values whose range is `int`'s held in `long` by the cut (narrow.go)
+	wide map[ir.V]bool
 }
 
 type loopCtx struct {
@@ -142,7 +145,13 @@ func (p *printer) jty(t string) string {
 	return p.tg.HostType(t)
 }
 
-func (p *printer) tyOf(v ir.V) string { return p.jty(p.f.Types[p.pl.Res(v)]) }
+func (p *printer) tyOf(v ir.V) string {
+	r := p.pl.Res(v)
+	if t := p.jty(p.f.Types[r]); t != p.int32 || !p.wide[r] {
+		return t
+	}
+	return p.word
+}
 
 // record is a product's record, by its components' Java types, made once per
 // program and shared with every other use of that shape.
@@ -1192,7 +1201,7 @@ func (p *printer) fnLambda(s *ir.Stmt) {
 		fc.Results = []string{plan.UnlentResult(d.Result)}
 	}
 	sub := &printer{tg: p.tg, f: &fc, pl: p.pl, ind: p.ind + 1, int32: p.int32, word: p.word,
-		spare: p.spare, names: inner, own: p.own, dbl: p.dbl, highs: p.highs, lentRet: lent}
+		spare: p.spare, names: inner, own: p.own, dbl: p.dbl, highs: p.highs, wide: p.wide, lentRet: lent}
 	sub.region(body, nil, true)
 	if sub.err != nil {
 		p.fail("%v", sub.err)

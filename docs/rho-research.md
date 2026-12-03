@@ -300,3 +300,13 @@ so the swap shows.
    the emission α-equivalent to the baseline.
 4. The double word's marking and the pairs' expansion: the first is a marking, not a rewrite, and the second runs on
    JavaScript alone. Each is read the same way when its turn comes.
+
+**Measured, and settled** (2026-12-03, a trace at the pipeline's end over the sweep's 728 emitted cases): of 888 functions, 44
+hold ℤ alone, 179 U alone, and one holds both, TinyRetroPad's `window.command~at10`. There the ℤ value is a kept call's declared
+result that nothing reads (`print-doc`), and the U value is a conversion handed to `SetSel`: no statement relates them. So the
+rung's rewrite and the words' act on disjoint supports, and two rewrites with disjoint supports commute (each is the identity on
+what the other touches). Their composition in either order is their product, and the fusion of §12 would change no text beyond
+the numbering. It also buys almost nothing: each function still needs the one decision after its one rewrite, and only the
+walk's driver, about 60 lines, would go. It is not built. α stays in the check for the renumberings still to come (the printers'
+laws, step 5). The levels that do meet are E and ℤ, and §11's theorem already says the passes resolve that meeting as the one
+system would.

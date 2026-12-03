@@ -124,7 +124,8 @@ once (`ir/rows.go`, [rowsonce](gauntlet/results/rowsonce-2026-12-03.md)) and the
 rewrite's next steps, separate tasks in their place (hamza, 2026-12-03: "put separate tasks in the plan and do them in the appropriate order"):
 1. ~~a Windows export's parameter past the word refused by its reason (finding 113)~~ done ([wideparam](gauntlet/results/wideparam-2026-12-03.md));
 2. the representation passes deleted, a renaming judged by α-equivalence of the emission (the check's α built,
-[alpha](gauntlet/results/alpha-2026-12-03.md)), with the Go printer's laws completed (the book's B11: `x >> 0`, a closed sum,
+[alpha](gauntlet/results/alpha-2026-12-03.md); the fusion settled and not built, rho-research §12: the rung and the words act on
+disjoint supports, so they commute), with the Go printer's laws completed (the book's B11: `x >> 0`, a closed sum,
 U's round trip; judged by Go's machine code); 3. the windows `tree` by dynamic instruction counts; 4. the JVM's divisions by the theory;
 5. step 1's open items; 6. step 3's 16 KB, step 5; Q. `-timing` for readonce and rowsonce, the tree's clock, the JVM tokenizer's
 mid-run slowdown. **The plan of [assessment-2026-12-01.md](docs/assessment-2026-12-01.md), §5, waits for the rewrite** (the rule hamza's, 2026-11-28: a wrong answer first, then what a

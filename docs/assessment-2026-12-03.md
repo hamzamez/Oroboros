@@ -131,6 +131,9 @@ or its change accepted with its reason:
    - An accept whose every difference is α-equivalent is then "correct and no slower" by its form, with no clock. Its planted
      fault is a real change hidden behind a renaming.
    - Then the walk, and the words, double, rung and pairs passes deleted as its instances take them over.
+   - *Built*: α ([alpha](../gauntlet/results/alpha-2026-12-03.md)). *Settled, not built* (rho-research §12): the rung and the words
+     act on disjoint supports (one function of 888 holds both rows, with no statement relating them), so the two passes
+     commute. Their fusion changes only the numbering, buys one walk's driver, and is not built.
    - **With it, the Go printer's laws completed** (the book session's B11 observations, 2026-12-03): a shift by zero is the
      identity (`(v17 >> 0)` in chapter 13's wide sum, `(v9 >> 0)` in chapter 14's), a closed sum folded on both sides of a
      conjunction (chapter 7's `(v0 <= (50 + 5))`), and the high word's `uint64 → int → + → uint64` each trip read as one

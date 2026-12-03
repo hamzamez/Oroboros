@@ -6702,3 +6702,15 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/num/ybc7289.oro go`
 - emitted text changed — `gauntlet/differential/cases/ascription-double.oro go`
 - emitted text changed — `gauntlet/differential/cases/double-word.oro go`
+
+## 2026-12-03 — on aef7debe, with uncommitted changes
+
+**Reason:** the double word's theory at constant digits is its instance partially evaluated (dspec): Go's text shorter, its machine code the same or folded (fits identical), every export within noise
+
+1087 runs: 728 emitted, 359 refused; 14488 of 14540 integer operations bounded, 2139 of 2457 loops proven. compiler pass, differential pass, tooling pass.
+
+3 change(s):
+
+- emitted text changed — `examples/num/ybc7289.oro go`
+- emitted text changed — `gauntlet/differential/cases/ascription-double.oro go`
+- emitted text changed — `gauntlet/differential/cases/double-word.oro go`

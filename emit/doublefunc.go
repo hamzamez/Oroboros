@@ -3,6 +3,7 @@ package emit
 import (
 	_ "embed"
 	"fmt"
+	"math/big"
 	"strconv"
 	"strings"
 
@@ -62,6 +63,10 @@ func bySpecial(sets []string, d int64) []string {
 	return out
 }
 
+// PlantDoubleConstUnowed takes a constant digit without its parameter's set: a constant outside its digit's set
+// (TestADoubleWordInstanceAtAConstantOwesItsSet): remq~7 at 9 would break the kernel's precondition h < d.
+var PlantDoubleConstUnowed bool
+
 // PlantDoubleNoCarry drops the theory's carry out of a sum's low digit: TestTheDoubleWordsTheoryIsTheIntegers must see a wrong sum.
 var PlantDoubleNoCarry bool
 
@@ -87,6 +92,8 @@ func DoubleFunc(tgt *Target, fn string) (*LimbInstance, error) {
 }
 
 func doubleFunc(tgt *Target, fn string) (*LimbInstance, error) {
+	whole := fn
+	fn, mask, masked := strings.Cut(fn, "@")
 	fn, kArg, special := strings.Cut(fn, "~")
 	var pre []*core.Term
 	if special {
@@ -110,6 +117,32 @@ func doubleFunc(tgt *Target, fn string) (*LimbInstance, error) {
 			return nil, fmt.Errorf("the double word's %s needs its constant, %s~d", fn, fn)
 		}
 	}
+	// A CONSTANT DIGIT IS STATIC (fn@x_x_0_0): the instance at it is fn partially evaluated, λ(the others). fn … c …, which the
+	// reducer folds exactly (ADR 0156); the constant is owed in its parameter's set, which the instance no longer assumes
+	var konst []*core.Term // per digit parameter: its constant, or nil
+	if masked {
+		parts := strings.Split(mask, "_")
+		if len(parts) != len(ty.params) {
+			return nil, fmt.Errorf("the double word's %s: %d positions for %d digits", whole, len(parts), len(ty.params))
+		}
+		konst = make([]*core.Term, len(parts))
+		var free []string
+		for i, part := range parts {
+			if part == "x" {
+				free = append(free, ty.params[i])
+				continue
+			}
+			c, err := strconv.ParseInt(part, 10, 64)
+			if err != nil {
+				return nil, fmt.Errorf("the double word's %s: %v", whole, err)
+			}
+			if lo, hi, ok := core.IntRangeBig(ty.params[i]); !PlantDoubleConstUnowed && (!ok || big.NewInt(c).Cmp(lo) < 0 || big.NewInt(c).Cmp(hi) > 0) {
+				return nil, fmt.Errorf("the double word's %s: the constant %d is not in its digit's set, %s", whole, c, ty.params[i])
+			}
+			konst[i] = core.Int(c)
+		}
+		ty.params = free
+	}
 	fail := func(err error) error { return fmt.Errorf("the double word's %s does not check: %w", fn, err) }
 	src := doubleSrc
 	if PlantDoubleNoCarry {
@@ -128,15 +161,20 @@ func doubleFunc(tgt *Target, fn string) (*LimbInstance, error) {
 		return nil, fmt.Errorf("the double word's theory does not cover on %s: %w", tgt.Name, err)
 	}
 	def, ok := prog.Defs[doublePrefix+fn]
-	if !ok || def.Kind != core.KFn || len(def.Params) != len(pre)+len(ty.params) {
+	if !ok || def.Kind != core.KFn || len(def.Params) != len(pre)+max(len(ty.params), len(konst)) {
 		return nil, fmt.Errorf("the double word's %s is not a function of %d parameter(s)", fn, len(pre)+len(ty.params))
 	}
-	// THE SPECIALIZATION IS AN η-EXPANSION, λx̄. f pre x̄, normalized, as K(ℕ*)'s is (libFunc)
+	// THE SPECIALIZATION IS AN η-EXPANSION, λx̄. f pre x̄, normalized, as K(ℕ*)'s is (libFunc), a constant digit in its place
 	t := def
-	if len(pre) > 0 {
-		xs := def.Params[len(pre):]
+	if len(pre) > 0 || konst != nil {
+		var xs []string
 		app := append([]*core.Term{core.Name(doublePrefix + fn)}, pre...)
-		for _, x := range xs {
+		for i, x := range def.Params[len(pre):] {
+			if konst != nil && konst[i] != nil {
+				app = append(app, konst[i])
+				continue
+			}
+			xs = append(xs, x)
 			app = append(app, core.Name(x))
 		}
 		t = core.Fn(xs, &core.Term{Kind: core.KApp, Kids: app})
@@ -157,6 +195,9 @@ func doubleFunc(tgt *Target, fn string) (*LimbInstance, error) {
 	name := "dbl-" + fn
 	if special {
 		name += "~" + kArg
+	}
+	if masked {
+		name += "@" + mask
 	}
 	if err := Check(tgt, name, nf); err != nil {
 		return nil, fail(err)

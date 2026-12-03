@@ -101,7 +101,8 @@ type dexp struct {
 	loops [][]V      // the loops' variables, innermost last
 	def   map[V]*Stmt
 	err   error
-	why   string // the statement expandable stopped at, for ORO_EXPANDWHY
+	why   string     // the statement expandable stopped at, for ORO_EXPANDWHY
+	made  map[V]Stmt // the statements the expansion wrote, by result: what constOf reads besides def
 }
 
 // natural is a value's fact's upper end where the fact is a finite natural one, the digits' facts following from it.
@@ -220,7 +221,46 @@ func (x *dexp) toRow(out []Stmt, v V, u bool, into V) ([]Stmt, V) {
 	if into < 0 {
 		into = x.fresh(ty)
 	}
-	return append(out, Stmt{Op: OCall, Name: name, Args: []V{v}, Res: []V{into}, FromTerm: true}), into
+	conv := Stmt{Op: OCall, Name: name, Args: []V{v}, Res: []V{into}, FromTerm: true}
+	x.remember(conv)
+	return append(out, conv), into
+}
+
+// remember records a statement the expansion wrote, for constOf.
+func (x *dexp) remember(s Stmt) {
+	if x.made == nil {
+		x.made = map[V]Stmt{}
+	}
+	for _, v := range s.Res {
+		x.made[v] = s
+	}
+}
+
+// constOf is v's value where v is a constant in [0, 2⁶³), through the renames and the rows' conversions (the identity there).
+func (x *dexp) constOf(v V) (int64, bool) {
+	for i := 0; i < 16; i++ {
+		r, ok := x.ren[v]
+		if !ok || r == v {
+			break
+		}
+		v = r
+	}
+	s, ok := x.made[v]
+	if !ok {
+		if d := x.def[v]; d != nil {
+			s, ok = *d, true
+		}
+	}
+	if !ok || len(s.Res) != 1 {
+		return 0, false
+	}
+	switch {
+	case s.Op == OConst && s.Lit != nil && s.Lit.Kind == core.KInt && s.Lit.Int >= 0:
+		return s.Lit.Int, true
+	case s.Op == OCall && (s.Name == "u64-of" || s.Name == "int-of-u64") && len(s.Args) == 1:
+		return x.constOf(s.Args[0])
+	}
+	return 0, false
 }
 
 // callTo inlines fn on args, each taken to its parameter's row, and its results into res, each taken to res's row; a result
@@ -586,6 +626,7 @@ func (x *dexp) emit(out []Stmt, s Stmt) ([]Stmt, V) {
 		s.Res = []V{x.fresh("int")}
 	}
 	s.FromTerm = true
+	x.remember(s)
 	return append(out, s), s.Res[0]
 }
 
@@ -627,11 +668,37 @@ var PlantDigitRowBySpelling bool
 
 // call inlines the theory's fn on args, its results res.
 func (x *dexp) call(out []Stmt, fn string, args, res []V) []Stmt {
+	// A CONSTANT DIGIT IS STATIC: the instance at it, fn partially evaluated (fn@x_x_0_0, emit.DoubleFunc), its free digits
+	// the arguments; where none is constant, or that instance does not build, fn itself
+	if !PlantDoubleUnspecialized {
+		mask, free, any := make([]string, len(args)), []V(nil), false
+		for j, a := range args {
+			if c, ok := x.constOf(a); ok {
+				mask[j], any = fmt.Sprint(c), true
+				continue
+			}
+			mask[j], free = "x", append(free, a)
+		}
+		if any {
+			if callee, err := doubleCallee(x.tg, fn+"@"+strings.Join(mask, "_")); err == nil {
+				return x.inline(out, callee, free, res)
+			}
+		}
+	}
 	callee, err := doubleCallee(x.tg, fn)
 	if err != nil {
 		x.err = fmt.Errorf("the double word's theory: %v", err)
 		return out
 	}
+	return x.inline(out, callee, args, res)
+}
+
+// PlantDoubleUnspecialized inlines the theory's general instance at constant digits too: the answers are the same and only
+// the code's size differs (a measurement's switch, as PlantDoubleDivByShiftOff was).
+var PlantDoubleUnspecialized bool
+
+// inline inlines the instance callee on args, its results res.
+func (x *dexp) inline(out []Stmt, callee *Func, args, res []V) []Stmt {
 	n := len(out)
 	out = inlineInto(x.f, out, callee, args, res, x.ren)
 	// the theory's statements are its term's (FromTerm), decided under the site's facts and counted only if unproven
@@ -645,6 +712,9 @@ func (x *dexp) call(out []Stmt, fn string, args, res []V) []Stmt {
 		}
 	}
 	mark(out[n:])
+	for i := n; i < len(out); i++ {
+		x.remember(out[i])
+	}
 	return out
 }
 

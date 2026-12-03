@@ -966,6 +966,38 @@ func (g *bigs) fresh(ty string) V {
 	return v
 }
 
+// THE RUNG AS AN INSTANCE OF THE RULES (rows.go): the chain S < ℤ, its choice of ρ already made (solve), a value going up by
+// the inclusion (`big-of`, a constant past the word its spine or the host's constant) and down by the retraction (`big-word`,
+// its fact stated). The word admits what is held there; ℤ admits every integer, for the language's own operations.
+
+func (g *bigs) held(v V) int {
+	if g.isB(v) {
+		return upper
+	}
+	return lower
+}
+
+func (g *bigs) setHeld(v V, r int) {} // a value the rung makes is typed by what it is (fresh)
+
+func (g *bigs) admits(v V, r int, s *Stmt) bool {
+	if r == lower {
+		return !g.isB(v)
+	}
+	return langOp(s)
+}
+
+func (g *bigs) up(v V, where string) V   { return g.widen(v, where) }
+func (g *bigs) down(v V, where string) V { return g.word(v, where) }
+func (g *bigs) downInto(q, res V)        { g.back(q, res) }
+func (g *bigs) upperRow() intRow         { return intRows[rowZ] }
+
+func (g *bigs) call(s *Stmt, name string, args []V) {
+	g.ops++
+	g.stmts = append(g.stmts, Stmt{Op: OCall, Name: name, Args: args, Res: s.Res, Src: s.Src})
+}
+
+func (g *bigs) put(s Stmt) { g.stmts = append(g.stmts, s) }
+
 // widen returns v held exactly: v itself when it is in B, otherwise
 // `big-of v`, the inclusion S ↪ ℤ, whose premise is that v lies in S.
 func (g *bigs) widen(v V, where string) V {
@@ -1295,21 +1327,13 @@ func (g *bigs) stmt(s *Stmt) {
 			g.stmts = append(g.stmts, *s)
 		}
 	case s.Op.IsCmp() && s.Name == "" && len(s.Args) == 2:
-		if !g.isB(s.Args[0]) && !g.isB(s.Args[1]) {
-			g.stmts = append(g.stmts, *s)
+		// §6's ORDER RULE, once (rows.go): the word where neither is held in ℤ, else ℤ
+		if order(g, s) {
 			return
 		}
-		name, ok := intRows[rowZ].ops[s.Op]
-		if !ok || !langOp(s) {
-			s.Args[0] = g.word(s.Args[0], "an operand of "+s.Op.String())
-			s.Args[1] = g.word(s.Args[1], "an operand of "+s.Op.String())
-			g.stmts = append(g.stmts, *s)
-			return
-		}
-		g.ops++
-		a := g.widen(s.Args[0], "an operand")
-		b := g.widen(s.Args[1], "an operand")
-		g.stmts = append(g.stmts, Stmt{Op: OCall, Name: name, Args: []V{a, b}, Res: s.Res, Src: s.Src})
+		s.Args[0] = g.word(s.Args[0], "an operand of "+s.Op.String())
+		s.Args[1] = g.word(s.Args[1], "an operand of "+s.Op.String())
+		g.stmts = append(g.stmts, *s)
 	case s.Op == OCall:
 		p := g.tg.Prims[s.Name]
 		for j, a := range s.Args {

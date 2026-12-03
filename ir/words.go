@@ -299,6 +299,49 @@ var wordBit = map[Op]string{OAnd: "u64&", OOr: "u64|", OXor: "u64^", OShl: "u64<
 var wordOp = map[Op]string{OAdd: "u64+", OSub: "u64-", OMul: "u64*", ODiv: "u64/", ORem: "u64%",
 	OEq: "u64=", OLt: "u64<", OLe: "u64<=", OGt: "u64>", OGe: "u64>="}
 
+// THE WORDS AS AN INSTANCE OF THE RULES (rows.go): the chain S < U, a value going up by the residue map (`u64-of`) and down
+// by the other (`int-of-u64`), the identity on the values the rules take there.
+
+func (w *words) held(v V) int {
+	if w.at[v] == rowU {
+		return upper
+	}
+	return lower
+}
+
+func (w *words) setHeld(v V, r int) { w.at[v] = []int{rowS, rowU}[r] }
+
+// admits: S holds a value of S (or no integer); U one of U, an integer
+func (w *words) admits(v V, r int, s *Stmt) bool {
+	if r == lower {
+		return !w.integer(v) || w.inS(v)
+	}
+	return w.integer(v) && w.inU(v)
+}
+
+func (w *words) up(v V, where string) V   { return w.conv(v, rowU, false, where) }
+func (w *words) down(v V, where string) V { return w.conv(v, rowS, false, where) }
+
+func (w *words) downInto(q, res V) {
+	w.rewrote++
+	w.stmts = append(w.stmts, Stmt{Op: OCall, Name: "int-of-u64", Args: []V{q}, Res: []V{res}})
+	w.convOf[res] = q
+}
+
+func (w *words) upperRow() intRow { return intRows[rowU] }
+
+func (w *words) call(s *Stmt, name string, args []V) {
+	w.rewrote++
+	s.Args[0], s.Args[1] = args[0], args[1]
+	s.Op, s.Mode, s.Name = OCall, MNone, name
+	if len(s.Res) == 1 && w.at[s.Res[0]] == rowU && !s.Op.IsCmp() {
+		w.f.Types[s.Res[0]] = "u64"
+	}
+	w.stmts = append(w.stmts, *s)
+}
+
+func (w *words) put(s Stmt) { w.stmts = append(w.stmts, s) }
+
 // rewrite rebuilds every region, statement by statement.
 func (w *words) rewrite() {
 	// recv: for a region's yields/breaks, the realization each exit value is received in (nil: decided by the terminator's own
@@ -442,38 +485,12 @@ func (w *words) stmt(s *Stmt) {
 		w.at[s.Res[0]] = rowS
 		w.stmts = append(w.stmts, *s)
 	case (s.Op == ODiv || s.Op == ORem || s.Op.IsCmp()) && s.Name == "" && len(s.Args) == 2:
+		// §6's ORDER RULE, once (rows.go): S where it holds both, else U
+		if order(w, s) {
+			return
+		}
 		a, b := s.Args[0], s.Args[1]
-		bothS := (!w.integer(a) || w.inS(a)) && (!w.integer(b) || w.inS(b))
-		bothU := w.integer(a) && w.integer(b) && w.inU(a) && w.inU(b)
 		switch {
-		case bothS && !(w.at[a] == rowU) && !(w.at[b] == rowU):
-			w.stmts = append(w.stmts, *s)
-		case bothS:
-			s.Args[0], s.Args[1] = w.conv(a, rowS, false, "an operand"), w.conv(b, rowS, false, "an operand")
-			w.stmts = append(w.stmts, *s)
-		case bothU && s.Op != ONe:
-			s.Args[0], s.Args[1] = w.conv(a, rowU, false, "an operand"), w.conv(b, rowU, false, "an operand")
-			name := intRows[rowU].ops[s.Op]
-			w.rewrote++
-			if s.Op.IsCmp() {
-				s.Op, s.Mode, s.Name = OCall, MNone, name
-				w.stmts = append(w.stmts, *s)
-				return
-			}
-			// the quotient or remainder is in U; converted back where its own
-			// value is realized in S
-			res := s.Res[0]
-			if w.at[res] == rowU {
-				s.Op, s.Mode, s.Name = OCall, MNone, name
-				w.f.Types[res] = "u64"
-				w.stmts = append(w.stmts, *s)
-				return
-			}
-			q := w.fresh("u64")
-			w.at[q] = rowU
-			w.stmts = append(w.stmts, Stmt{Op: OCall, Name: name, Args: s.Args, Res: []V{q}})
-			w.stmts = append(w.stmts, Stmt{Op: OCall, Name: "int-of-u64", Args: []V{q}, Res: []V{res}})
-			w.convOf[res] = q
 		case s.Op.IsCmp() && len(s.Res) == 1 && ((w.at[a] == rowU) || (w.at[b] == rowU)) && decided(s.Op, w.fs[a].v, w.fs[b].v) != nil && !PlantDecidedFault:
 			// A COMPARISON THE FACTS DECIDE needs no word holding both operands:
 			// x ∈ [0, 2⁶⁴) against c < 0 is x < c false whatever x is. It is

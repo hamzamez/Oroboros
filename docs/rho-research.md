@@ -215,3 +215,12 @@ reverse.
 **The measurement before any pass reads it** (5c): the one system stated at the rung's input, its levels {ρ = ℤ}, {ρ = E} and
 {ρ = U} compared, value by value through `Origin`, with the rung's B, the double word's selection and the words' U on every
 program of the emission sweep. Each difference is either a program the passes refuse or a finding.
+
+**Measured** (2026-12-03, `TestRhoDoubleWordPredicted` and `TestRhoFactsAcrossThePasses`, `ORO_RHOTRACE=1`, on the tree of the
+graded system): 554 cases, 217 functions through the rung; 3 values predicted in E at the rung's input and 3 selected after it,
+none predicted and not selected, none the rung held in ℤ, none selected and not predicted. Across 728 cases and 77,896 integer
+values the facts agree pass to pass (80 differ, none in its cheapest row). So on the corpus the levels never meet: no value E
+would hold has an operand in ℤ. The algebra says why it cannot happen through an exact operation: the rung's flow rule takes a
+language operation with an operand in ℤ into ℤ itself, so such a value is the rung's before the double word looks. The coupling
+§11 names is left only to operations that are not the language's (a host's), and the corpus has none. Three values is thin
+coverage: the random programs (cmd/gen/random_test.go) are the place to widen it.

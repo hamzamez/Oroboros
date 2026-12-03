@@ -356,6 +356,10 @@ func (x *dexp) byWord(s *Stmt) bool {
 	return q.within(ei(-(1<<63 - 1)), wordTop)
 }
 
+// PlantDoubleShiftsPrinted leaves a shift or an or kept in E to the printer, as before: a function holding one is not expanded
+// (TestTheSelectionsOperationsAreTheTheorysOnGo).
+var PlantDoubleShiftsPrinted bool
+
 // PlantWordDivisorPrinted leaves a division of E by a run-time word to the printer, as before: the Go printer's bits.Div64
 // stays (TestTheDoubleWordIsItsTheoryOnGo reads the theory's).
 var PlantWordDivisorPrinted bool
@@ -427,7 +431,7 @@ func (x *dexp) root(v V) V {
 
 func (x *dexp) isE(v V) bool { return v >= 0 && x.dbl[x.root(v)] }
 
-var dexpOps = map[Op]string{OAdd: "add", OSub: "sub", OMul: "mul", ONeg: "neg"}
+var dexpOps = map[Op]string{OAdd: "add", OSub: "sub", OMul: "mul", ONeg: "neg", OOr: "eor"}
 
 // expandable says every use of E in r is one the expansion takes.
 func (x *dexp) expandable(r *Region) bool {
@@ -464,8 +468,13 @@ func (x *dexp) expandable(r *Region) bool {
 			default:
 				return false
 			}
+		case s.Mode == MDouble && (s.Op == OShl || s.Op == OShr) && len(s.Args) == 2 && !PlantDoubleShiftsPrinted:
+			// a shift by a constant kept in E (eshapes-research §3)
+			if k, ok := x.constInt(s.Args[1]); !ok || k < 1 || k > 127 || s.Name != "" || len(s.Res) != 1 {
+				return false
+			}
 		case s.Mode == MDouble:
-			if _, ok := dexpOps[s.Op]; !ok || s.Name != "" || len(s.Res) != 1 {
+			if _, ok := dexpOps[s.Op]; !ok || s.Name != "" || len(s.Res) != 1 || s.Op == OOr && PlantDoubleShiftsPrinted {
 				return false
 			}
 		case s.Op == OLoop && len(s.Sub) == 1:
@@ -798,6 +807,21 @@ func (x *dexp) stmt(out []Stmt, s Stmt) []Stmt {
 		out, q = x.emit(out, Stmt{Op: OCall, Name: "u64&", Args: []V{l, m}, Res: []V{x.fresh(core.U64Type)}})
 		out, _ = x.toRow(out, q, x.uRow(x.f.Types[s.Res[0]]), s.Res[0])
 		return out
+	case s.Mode == MDouble && (s.Op == OShl || s.Op == OShr):
+		// x·2^k, or ⌊x / 2^k⌋ by x's reading, kept in E: the theory's digit-wise shift at k
+		k, _ := x.constInt(s.Args[1])
+		var h, l V
+		out, h, l = x.digits(out, s.Args[0])
+		fn := "eshl"
+		if s.Op == OShr {
+			fn = "eshrs"
+			if _, nat := x.natural(s.Args[0]); nat {
+				fn = "eshru"
+			}
+		}
+		d := [2]V{x.fresh(core.U64Type), x.fresh(core.U64Type)}
+		out = x.call(out, fmt.Sprintf("%s~%d", fn, k), []V{h, l}, d[:])
+		return x.split(out, s.Res[0], d[0], d[1])
 	case s.Mode == MDouble:
 		var args []V
 		for _, a := range s.Args {

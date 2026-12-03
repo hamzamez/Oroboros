@@ -16,6 +16,10 @@ import (
 // flow, the values whose high digit is printed: a host that refuses an unused
 // variable (Go) prints no other, and none is any use's.
 
+// PlantDeadReadsDigits lets a statement nothing reads read its operands' digits, as before: Go refuses the digit it declares and
+// never reads (TestTheSelectionsOperationsAreTheDoubleWords' shru, whose product's low digit only a dead read-back reads).
+var PlantDeadReadsDigits bool
+
 // ReadsDouble says s computes an intermediate in E or reads one back.
 func (p *Plan) ReadsDouble(s *ir.Stmt, dbl map[ir.V]bool) bool {
 	if s.Mode == ir.MDouble {
@@ -120,7 +124,8 @@ func (p *Plan) DoubleHighs(dbl map[ir.V]bool) map[ir.V]bool {
 	var stmts []*ir.Stmt
 	p.F.Walk(func(r *ir.Region) {
 		for i := range r.Stmts {
-			if s := &r.Stmts[i]; p.ReadsDouble(s, dbl) {
+			// a statement no live value reads is not printed, so it reads no digit: liveness's own fixed point (Live)
+			if s := &r.Stmts[i]; p.ReadsDouble(s, dbl) && (p.Live(s) || PlantDeadReadsDigits) {
 				stmts = append(stmts, s)
 			}
 		}
@@ -177,7 +182,8 @@ func (p *Plan) DoubleLows(dbl, highs map[ir.V]bool) map[ir.V]bool {
 	var stmts []*ir.Stmt
 	p.F.Walk(func(r *ir.Region) {
 		for i := range r.Stmts {
-			if s := &r.Stmts[i]; p.ReadsDouble(s, dbl) {
+			// a statement no live value reads is not printed, so it reads no digit: liveness's own fixed point (Live)
+			if s := &r.Stmts[i]; p.ReadsDouble(s, dbl) && (p.Live(s) || PlantDeadReadsDigits) {
 				stmts = append(stmts, s)
 			}
 		}

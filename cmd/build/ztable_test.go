@@ -286,6 +286,9 @@ func TestADoubleWordTable(t *testing.T) {
 	if errWin == nil {
 		t.Error("no double word: windows should refuse the table")
 	}
+	// the Go printer's own table of the double word and W14's, which the expansion bypasses where it takes the function
+	ir.DoubleExpansionOff = true
+	defer func() { ir.DoubleExpansionOff = false }()
 	golang.PlantTableDigitsSwapped = true
 	out, err = runOn(t, doubleTable, "go")
 	golang.PlantTableDigitsSwapped = false

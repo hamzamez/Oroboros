@@ -74,13 +74,28 @@ relational. That precondition is exactly the theorem's left side, the program's 
 - **Write it as Horner's two divisions by w.** Each step's dividend is (r·2⁶⁴ + digit) with r < w, the same precondition one
   level down. Nothing is gained.
 
-## 3. Noted on the way
+## 3. Before the deletion: the expansion total over the selection
+
+**Built** ([eshift](../gauntlet/results/eshift-2026-12-03.md)): `eshl`, `eshru`, `eshrs` and `eor`, the expansion taking each.
+
+Measured on 2026-12-03 by a probe in the Go printer over the emission sweep, the differential and the book: the printer's code for
+the double word is reached only by kernel forms. Those are a sum, difference or product of two words, the digits' composition,
+the read-backs `>> 64` and `& (2⁶⁴ − 1)`, and the 2-by-1 divisions. 222 statements, none with an operand of E meeting E. The
+rest is reached only by the tests that switch the expansion off.
+
+The deletion is sound only where the expansion takes every operation the double word's selection can produce. Otherwise a correct
+program the selection accepts would be refused on Go alone, and the language promises every target. Three selected forms have no
+theory yet: a shift by a constant kept in E (`<<`, and `>>` of each reading), and `|` of two values of E. Each is a digit-wise
+term (a shift moves bits between the digits; an or is the digits' or). They come before the deletion, then the deletion, its
+witnesses the forms' answers over ℤ.
+
+## 4. Noted on the way
 
 On windows, `(a * 3) % w` with w a run-time word whose quotient is not proven a word is refused at its fixed limbs ("r ·
 4611686018427387904 · 4"). Go and the JVM hold it in ℤ. Whether windows's K(ℕ\*) or fixed limbs should take it is the rung's, not
 the double word's. It is recorded for the rewrite once over S, U, ℤ.
 
-## 4. The order
+## 5. The order
 
 §1 first: a correct program refused comes before the deletion, which changes no answer. Then §2, then the Go printer's E code
 deleted but the kernel's lines, measured by what the deletion removes.

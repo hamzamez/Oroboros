@@ -146,3 +146,31 @@ pub fn mods(d, h, r) {
 pub fn sread(u) {
     (u + t) mod b - t
 }
+
+// SHIFTS AND OR KEPT IN E (eshapes-research §3), the selection's other operations, each digit-wise. x·2^k mod B² for 1 <= k
+// <= 127, the instance's constant: below 64 each digit's bits move up, the low digit's top bits into the high one; from 64 on
+// the low digit becomes the high one, shifted on
+pub fn eshl(k, h, l) {
+    if k < 64 { (((h << k) | (l >> (64 - k))) mod b, (l << k) mod b) } else { ((l << (k - 64)) mod b, 0) }
+}
+
+// ⌊x / 2^k⌋ of a natural x: the bits move down, the high digit's low bits into the low one
+pub fn eshru(k, h, l) {
+    if k < 64 { (h >> k, (l >> k) | ((h << (64 - k)) mod b)) } else { (0, h >> (k - 64)) }
+}
+
+// ⌊x / 2^k⌋ of a signed x, the floor: the high digit read signed (sread) and shifted by S's >>, which keeps the sign, its residue
+// the new high digit, taken by & m, the residue of a word (a shift right stops fusion, so `mod B` has no word to take it); from
+// 64 on both digits are the high one's, shifted
+pub fn eshrs(k, h, l) {
+    if k < 64 {
+        ((sread(h) >> k) & m, (l >> k) | ((h << (64 - k)) mod b))
+    } else {
+        ((sread(h) >> 63) & m, (sread(h) >> (k - 64)) & m)
+    }
+}
+
+// ℤ's 2-adic or on two values of E, digit by digit
+pub fn eor(ah, al, bh, bl) {
+    (ah | bh, al | bl)
+}

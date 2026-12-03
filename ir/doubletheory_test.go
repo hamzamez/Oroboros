@@ -233,6 +233,50 @@ func TestTheDoubleWordsTheoryIsTheIntegers(t *testing.T) {
 				}
 			}
 		}
+		// shifts kept in E, x·2^k and ⌊x / 2^k⌋ of each reading, as residues, and the 2-adic or (eshapes-research §3)
+		for _, k := range []int64{1, 40, 63, 64, 100, 127} {
+			for _, fn := range []string{"eshl", "eshru", "eshrs"} {
+				f, err := doubleCallee(tg, fmt.Sprintf("%s~%d", fn, k))
+				if err != nil {
+					t.Errorf("%s: %s~%d: %v", target, fn, k, err)
+					continue
+				}
+				if target == "windows" {
+					continue
+				}
+				for _, x := range vals {
+					xh, xl := digits(x)
+					var z *big.Int
+					switch fn {
+					case "eshl":
+						z = new(big.Int).Lsh(x, uint(k))
+					case "eshru":
+						z = new(big.Int).Rsh(new(big.Int).Mod(x, M), uint(k))
+					case "eshrs":
+						z = new(big.Int).Rsh(signed(x), uint(k)) // math/big's Rsh floors
+					}
+					h, l := digits(z)
+					out, err := runResults(f, []cval{{i: xh}, {i: xl}})
+					if err != nil || len(out) != 2 || out[0].i.Cmp(h) != 0 || out[1].i.Cmp(l) != 0 {
+						t.Fatalf("%s: %s~%d(%v) is %v (%v), want %v %v", target, fn, k, x, out, err, h, l)
+					}
+				}
+			}
+		}
+		if f, err := doubleCallee(tg, "eor"); err != nil {
+			t.Errorf("%s: eor: %v", target, err)
+		} else if target != "windows" {
+			for i, x := range vals {
+				y := vals[(i*7+3)%len(vals)]
+				xh, xl := digits(x)
+				yh, yl := digits(y)
+				h, l := digits(new(big.Int).Or(new(big.Int).Mod(x, M), new(big.Int).Mod(y, M)))
+				out, err := runResults(f, []cval{{i: xh}, {i: xl}, {i: yh}, {i: yl}})
+				if err != nil || len(out) != 2 || out[0].i.Cmp(h) != 0 || out[1].i.Cmp(l) != 0 {
+					t.Fatalf("%s: eor(%v, %v) is %v (%v), want %v %v", target, x, y, out, err, h, l)
+				}
+			}
+		}
 		if f, err := doubleCallee(tg, "sgn"); err != nil {
 			t.Errorf("%s: sgn: %v", target, err)
 		} else if target != "windows" {

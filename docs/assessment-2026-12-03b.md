@@ -124,6 +124,10 @@ mid-run slowdown.
 
 ## 6. For hamza
 
+**Decided** (hamza, 2026-12-03: "(a) for step 4, and go ahead with step 5, follow the algebra where it leads"): step 4 is done
+as the algebra has it, the rules written once and ρ one system, the passes' order immaterial, and their fusion not built; step 5
+begins. Item 3, the printers' laws in one copy, was built while the question waited (`ir/plan/laws.go`, byte-identical).
+
 1. **Step 4's exit.** rewrite-research §6 says step 4 is done when "fourteen passes are two". This round measured that the two
    passes still separate, the rung (ℤ) and the words (U), act on disjoint values in every program of the corpus, so they
    commute. Fusing them would change only the numbering, which α now accepts, and would delete one walk's driver, about 60

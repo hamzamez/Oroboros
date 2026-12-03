@@ -129,9 +129,10 @@ double word deleted to the kernel ([reciprocal](gauntlet/results/reciprocal-2026
 [jvmlaws](gauntlet/results/jvmlaws-2026-12-03.md), [jvmkernel](gauntlet/results/jvmkernel-2026-12-03.md)), the old reducer's step limit
 named ([stepbound](gauntlet/results/stepbound-2026-12-03.md)), 10,000 random programs through the evaluator
 ([random10k](gauntlet/results/random10k-2026-12-03.md)), TinyRetroPad's size its own code ([trpsize](gauntlet/results/trpsize-2026-12-03.md)).
-Its §5: 1. step 4's exit, for hamza (§6: the passes commute, fusion not built, recommended); 2. step 5, the evaluator the compiler,
+Its §5: 1. ~~step 4's exit~~ decided (hamza, 2026-12-03: "(a) for step 4, and go ahead with step 5, follow the algebra where it
+leads": step 4 done as the algebra has it, the passes commuting, their fusion not built); 2. step 5, the evaluator the compiler,
 (a) the 25 LOST programs state their sets, (b) the 10 GAINED in the book, (c) the 5 LESS, (d) the evaluator by default, (e) the old
-reducer deleted; 3. the printers' laws shared in `ir/plan`; 4. JavaScript's pair as a theory; Q. `-timing` for readonce and rowsonce,
+reducer deleted; 3. ~~the printers' laws shared in `ir/plan`~~ done (`ir/plan/laws.go`, byte-identical); 4. JavaScript's pair as a theory; Q. `-timing` for readonce and rowsonce,
 the windows tree's clock, the JVM tokenizer. **The plan of [assessment-2026-12-01.md](docs/assessment-2026-12-01.md), §5, waits for the rewrite** (the rule hamza's, 2026-11-28: a wrong answer first, then what a
 program needs, a linear extension of what is stated over what): 1. ~~the book's 308, 301, 302, then 304 (a tail under the guarded choice and
 `if`)~~ done, with finding 224 ([tails](gauntlet/results/tails-2026-12-01.md), ADR 0202); 2. Win32's agreed four (a search as a scope, the global heap the target's, FindTextEx's zero; a dialog as a value, its surface first); 3. the book's

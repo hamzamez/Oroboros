@@ -618,72 +618,22 @@ var PlantCopyBound bool
 // three statements) was variables Go's inliner counted. Shifts and the Boolean operations are not folded; their closed values
 // stay variables (readOnce).
 func (p *printer) fold() map[ir.V]*big.Int {
-	out := map[ir.V]*big.Int{}
 	if PlantNoFold {
-		return out
-	}
-	val := func(a ir.V) *big.Int {
-		a = p.pl.Res(a)
-		if x, ok := out[a]; ok {
-			return x
-		}
-		if d := p.pl.Const[a]; d != nil && d.Kind == core.KInt {
-			return big.NewInt(d.Int)
-		}
-		return nil
+		return map[ir.V]*big.Int{}
 	}
 	b64 := new(big.Int).Lsh(big.NewInt(1), 64)
 	t63 := new(big.Int).Lsh(big.NewInt(1), 63)
-	p.f.Walk(func(r *ir.Region) {
-		for i := range r.Stmts {
-			s := &r.Stmts[i]
-			if len(s.Res) != 1 || len(s.Sub) > 0 || p.pl.Res(s.Res[0]) != s.Res[0] {
-				continue
-			}
-			args := make([]*big.Int, len(s.Args))
-			ok := len(s.Args) > 0
-			for j, a := range s.Args {
-				args[j] = val(a)
-				ok = ok && args[j] != nil
-			}
-			if !ok {
-				continue
-			}
-			var x *big.Int
-			op := s.Op
-			switch {
-			case s.Op == ir.OCall && len(args) == 2 && (s.Name == "u64+" || s.Name == "u64-" || s.Name == "u64*"):
-				op = map[string]ir.Op{"u64+": ir.OAdd, "u64-": ir.OSub, "u64*": ir.OMul}[s.Name]
-			case s.Op == ir.OCall && len(args) == 1 && (s.Name == "u64-of" || s.Name == "int-of-u64"):
-				x = new(big.Int).Set(args[0])
-			case s.Name != "" || len(args) != 2 || s.Mode == ir.MDouble || s.Mode == ir.MTrap:
-				continue
-			}
-			if x == nil {
-				switch op {
-				case ir.OAdd:
-					x = new(big.Int).Add(args[0], args[1])
-				case ir.OSub:
-					x = new(big.Int).Sub(args[0], args[1])
-				case ir.OMul:
-					x = new(big.Int).Mul(args[0], args[1])
-				default:
-					continue
-				}
-			}
-			switch p.typeOf(s.Res[0]) {
-			case "uint64":
-				x.Mod(x, b64)
-			case p.tg.HostType("int"):
-				x.Mod(x.Add(x, t63), b64)
-				x.Sub(x, t63)
-			default:
-				continue
-			}
-			out[s.Res[0]] = x
+	// Go's residues: uint64's [0, 2⁶⁴), int's [−2⁶³, 2⁶³)
+	return p.pl.Fold(func(v ir.V, x *big.Int) (*big.Int, bool) {
+		switch p.typeOf(v) {
+		case "uint64":
+			return x.Mod(x, b64), true
+		case p.tg.HostType("int"):
+			x.Mod(x.Add(x, t63), b64)
+			return x.Sub(x, t63), true
 		}
-	})
-	return out
+		return nil, false
+	}, nil)
 }
 
 // PlantNoFold leaves every closed value to its statements, as before: Go's inliner counts them (TestAValueReadOnceIsWrittenAtItsRead).
@@ -697,59 +647,18 @@ var PlantNoFold bool
 // x·2⁰ = x = ⌊x/2⁰⌋, on the IR's shifts and on U's `u64<<` and `u64>>`; the count's type is the count's own, so only the shifted
 // operand's is the result's (the book's wide sum read back its high digit as `(v17 >> 0)`, B11).
 func (p *printer) identity(s *ir.Stmt) (ir.V, bool) {
-	if len(s.Args) != 2 || len(s.Res) != 1 || PlantNoIdentity {
+	if PlantNoIdentity || PlantShiftByZeroKept && (s.Op == ir.OShl || s.Op == ir.OShr || s.Name == "u64<<" || s.Name == "u64>>") {
 		return 0, false
 	}
-	c := func(j int) *big.Int { return p.constOf(s.Args[j]) }
-	is := func(j int, x int64) bool { v := c(j); return v != nil && v.Cmp(big.NewInt(x)) == 0 }
-	shift := s.Name == "" && (s.Op == ir.OShl || s.Op == ir.OShr) || s.Op == ir.OCall && (s.Name == "u64<<" || s.Name == "u64>>")
-	if shift && is(1, 0) && p.typeOf(s.Args[0]) == p.typeOf(s.Res[0]) && !PlantShiftByZeroKept {
-		return s.Args[0], true
+	// all ones in Go's types: uint64's 2⁶⁴ − 1, int's −1
+	ones := func(v ir.V) *big.Int {
+		if p.typeOf(v) == "uint64" {
+			return new(big.Int).SetUint64(1<<64 - 1)
+		}
+		return big.NewInt(-1)
 	}
-	if s.Name != "" {
-		return 0, false
-	}
-	ones := func(j int) bool {
-		v := c(j)
-		if v == nil {
-			return false
-		}
-		if p.typeOf(s.Args[1-j]) == "uint64" {
-			return v.Cmp(new(big.Int).SetUint64(1<<64-1)) == 0
-		}
-		return v.Sign() < 0 && v.Cmp(big.NewInt(-1)) == 0
-	}
-	if p.typeOf(s.Args[0]) != p.typeOf(s.Res[0]) || p.typeOf(s.Args[1]) != p.typeOf(s.Res[0]) {
-		return 0, false
-	}
-	switch s.Op {
-	case ir.OAdd, ir.OOr, ir.OXor:
-		if is(1, 0) {
-			return s.Args[0], true
-		}
-		if is(0, 0) {
-			return s.Args[1], true
-		}
-	case ir.OSub:
-		if is(1, 0) {
-			return s.Args[0], true
-		}
-	case ir.OMul:
-		if is(1, 1) {
-			return s.Args[0], true
-		}
-		if is(0, 1) {
-			return s.Args[1], true
-		}
-	case ir.OAnd:
-		if ones(1) {
-			return s.Args[0], true
-		}
-		if ones(0) {
-			return s.Args[1], true
-		}
-	}
-	return 0, false
+	same := func(a, res ir.V) bool { return p.typeOf(a) == p.typeOf(res) }
+	return plan.Identity(s, p.constOf, same, ones, false)
 }
 
 // constOf is v's integer where it is a constant or a folded value.

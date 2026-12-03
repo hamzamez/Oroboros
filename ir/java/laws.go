@@ -8,6 +8,7 @@ import (
 
 	"oroboros/core"
 	"oroboros/ir"
+	"oroboros/ir/plan"
 )
 
 // THE JVM PRINTER'S LAWS, the Go printer's (ir/golang: readonce-2026-12-03, printerlaws-2026-12-03), each an algebra's: a closed
@@ -64,71 +65,21 @@ func longLit(c *big.Int, ty string) string {
 // in a Java long is its residue's 64 bits; one held in an int is folded only where it lies in the int. A value of the double word
 // is the printer's own (double.go), and stays.
 func (p *printer) fold() map[ir.V]*big.Int {
-	out := map[ir.V]*big.Int{}
 	if PlantJavaNoFold {
-		return out
+		return map[ir.V]*big.Int{}
 	}
-	val := func(a ir.V) *big.Int {
-		a = p.pl.Res(a)
-		if x, ok := out[a]; ok {
-			return x
+	// the JVM's residues: a long's 64 bits read signed, an int only where the value lies in it
+	return p.pl.Fold(func(v ir.V, x *big.Int) (*big.Int, bool) {
+		switch p.tyOf(v) {
+		case "long":
+			return signed(x), true
+		case "int":
+			if x.IsInt64() && x.Int64() >= math.MinInt32 && x.Int64() <= math.MaxInt32 {
+				return x, true
+			}
 		}
-		if d := p.pl.Const[a]; d != nil && d.Kind == core.KInt {
-			return big.NewInt(d.Int)
-		}
-		return nil
-	}
-	p.f.Walk(func(r *ir.Region) {
-		for i := range r.Stmts {
-			s := &r.Stmts[i]
-			if len(s.Res) != 1 || len(s.Sub) > 0 || p.pl.Res(s.Res[0]) != s.Res[0] || p.isDbl(s.Res[0]) || p.readsDouble(s) {
-				continue
-			}
-			args := make([]*big.Int, len(s.Args))
-			ok := len(s.Args) > 0
-			for j, a := range s.Args {
-				args[j] = val(a)
-				ok = ok && args[j] != nil
-			}
-			if !ok {
-				continue
-			}
-			var x *big.Int
-			op := s.Op
-			switch {
-			case s.Op == ir.OCall && len(args) == 2 && (s.Name == "u64+" || s.Name == "u64-" || s.Name == "u64*"):
-				op = map[string]ir.Op{"u64+": ir.OAdd, "u64-": ir.OSub, "u64*": ir.OMul}[s.Name]
-			case s.Op == ir.OCall && len(args) == 1 && (s.Name == "u64-of" || s.Name == "int-of-u64"):
-				x = new(big.Int).Set(args[0])
-			case s.Name != "" || len(args) != 2 || s.Mode == ir.MDouble || s.Mode == ir.MTrap:
-				continue
-			}
-			if x == nil {
-				switch op {
-				case ir.OAdd:
-					x = new(big.Int).Add(args[0], args[1])
-				case ir.OSub:
-					x = new(big.Int).Sub(args[0], args[1])
-				case ir.OMul:
-					x = new(big.Int).Mul(args[0], args[1])
-				default:
-					continue
-				}
-			}
-			switch p.tyOf(s.Res[0]) {
-			case "long":
-				x = signed(x)
-			case "int":
-				if !x.IsInt64() || x.Int64() < math.MinInt32 || x.Int64() > math.MaxInt32 {
-					continue
-				}
-			default:
-				continue
-			}
-			out[s.Res[0]] = x
-		}
-	})
-	return out
+		return nil, false
+	}, func(s *ir.Stmt) bool { return p.isDbl(s.Res[0]) || p.readsDouble(s) })
 }
 
 // constOf is v's integer where it is a constant or a folded value.
@@ -151,64 +102,21 @@ func (p *printer) identity(s *ir.Stmt) (ir.V, bool) {
 	if len(s.Res) != 1 || PlantJavaNoIdentity || p.isDbl(s.Res[0]) || p.readsDouble(s) {
 		return 0, false
 	}
-	same := func(j int) bool { return j < len(s.Args) && p.tyOf(s.Args[j]) == p.tyOf(s.Res[0]) }
-	if s.Op == ir.OCall && len(s.Args) == 1 && (s.Name == "u64-of" || s.Name == "int-of-u64") && same(0) {
+	same := func(a, res ir.V) bool { return p.tyOf(a) == p.tyOf(res) }
+	// A ROW'S CONVERSION BETWEEN ONE JAVA TYPE is the identity: a long read signed or unsigned is the same 64 bits
+	if s.Op == ir.OCall && len(s.Args) == 1 && (s.Name == "u64-of" || s.Name == "int-of-u64") && same(s.Args[0], s.Res[0]) {
 		return s.Args[0], true
 	}
-	if len(s.Args) != 2 {
+	if s.Op != ir.OCall && s.Mode == ir.MTrap {
 		return 0, false
 	}
-	is := func(j int, x int64) bool {
-		v := p.constOf(s.Args[j])
-		return v != nil && signed(v).Cmp(big.NewInt(x)) == 0
+	// all ones in a Java long or int: −1
+	ones := func(ir.V) *big.Int { return big.NewInt(-1) }
+	constOf := func(v ir.V) *big.Int {
+		if c := p.constOf(v); c != nil {
+			return signed(c)
+		}
+		return nil
 	}
-	op := s.Op
-	if s.Op == ir.OCall {
-		m := map[string]ir.Op{"u64+": ir.OAdd, "u64-": ir.OSub, "u64*": ir.OMul, "u64&": ir.OAnd, "u64|": ir.OOr, "u64^": ir.OXor,
-			"u64<<": ir.OShl, "u64>>": ir.OShr}
-		var ok bool
-		if op, ok = m[s.Name]; !ok {
-			return 0, false
-		}
-	} else if s.Name != "" || s.Mode == ir.MTrap {
-		return 0, false
-	}
-	switch op {
-	case ir.OShl, ir.OShr:
-		if is(1, 0) && same(0) {
-			return s.Args[0], true
-		}
-		return 0, false
-	}
-	if !same(0) || !same(1) {
-		return 0, false
-	}
-	switch op {
-	case ir.OAdd, ir.OOr, ir.OXor:
-		if is(1, 0) {
-			return s.Args[0], true
-		}
-		if is(0, 0) {
-			return s.Args[1], true
-		}
-	case ir.OSub:
-		if is(1, 0) {
-			return s.Args[0], true
-		}
-	case ir.OMul:
-		if is(1, 1) {
-			return s.Args[0], true
-		}
-		if is(0, 1) {
-			return s.Args[1], true
-		}
-	case ir.OAnd:
-		if is(1, -1) {
-			return s.Args[0], true
-		}
-		if is(0, -1) {
-			return s.Args[1], true
-		}
-	}
-	return 0, false
+	return plan.Identity(s, constOf, same, ones, true)
 }

@@ -332,9 +332,11 @@ export fn total(t ∈ Array(0..1000)) (Int) {
 note: tables-total: 2 operation(s) in arbitrary precision
 …
         if (v8 < len(v0)) {
-…
             v21l, v21c := bits.Add64(v10, uint64(int(v0[v8])), 0)
-…
+            v21h := v21c
+            v24 := int(v9)
+            v26 := int(v21h)
+            v27 := (v24 + v26)
             v9, v10 = uint64(v27), v21l
             continue
         }
@@ -345,8 +347,8 @@ note: tables-total: 2 operation(s) in arbitrary precision
 
 A table could in principle have 2⁶³ − 1 positions, and that many values of up to 1000 do
 not fit in a word: the sum can reach 1000 · (2⁶³ − 1), about 2⁷³. It does fit in two words, the
-double word of chapter 7, so the loop carries `s` as two of them, `v9` and `v10`, and each
-step is an addition with its carry. The result is claimed `Int`, every integer, so at the end
+double word of chapter 7, so the loop carries `s` as two of them, `v9` the high one and `v10` the low,
+and each step is an addition with its carry, the carry then added to the high word. The result is claimed `Int`, every integer, so at the end
 the sum becomes Go's `*big.Int` once, from its digits: the *2 operations in arbitrary precision*
 the note counts are that last multiplication and addition. `where len(t) <= 10^6` makes the
 sum one word and each step one machine addition. Nobody has a table of 2⁶³ − 1 positions, so

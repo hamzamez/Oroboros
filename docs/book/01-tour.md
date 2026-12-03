@@ -1559,7 +1559,6 @@ func TourClock(v0 int) string {
     v10 := (v0 / 60)
     v12 := (v10 / 60)
     v14 := (v10 % 60)
-…
     return (((((string(rune((48 + (v12 / 10))))) + (string(rune((48 + (v12 % 10)))))) + ":") + (string(rune((48 + (v14 / 10)))))) + (string(rune((48 + (v14 % 10))))))
 }
 ```

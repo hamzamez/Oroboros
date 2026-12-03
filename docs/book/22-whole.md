@@ -487,7 +487,7 @@ func WholeMain() string {
         for ; ; v32 = (v32 + 1) {
 ```
 
-The first twenty lines of the Go, and every source construct can be found in them.
+The first seventeen lines of the Go, and every source construct can be found in them.
 
 - `os.ReadFile(…)` is Go's own, returning its own `(bytes, error)`, and the `case` on the
   result is `v3 == nil`. The `result` variant is nowhere.
@@ -503,7 +503,7 @@ allocated except the strings that are printed, and no check runs that the source
 write. The note above that function reads *71 of 71 integer operations bounded; 7 of 7
 loops proven terminating*.
 
-It is also long: about 400 lines of Go from 74 of source, because `num.decimal` is unfolded at each of
+It is also long: about 270 lines of Go from 74 of source, because `num.decimal` is unfolded at each of
 its three uses. That is the price of unfolding everything, it
 is the kind of cost this project measures and has not finished reducing, and it should be
 said.

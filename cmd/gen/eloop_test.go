@@ -37,10 +37,10 @@ func TestALoopVariableInEIsTheDoubleWords(t *testing.T) {
 	if err == nil && !strings.Contains(code, "math/big") {
 		t.Errorf("with E off the joins, the sum is still no *big.Int:\n%s", code)
 	}
+	// W14 on the JVM, whose printer holds a join of the double word itself (on Go the expansion takes it)
 	ir.PlantW14JoinsUnread = true
-	ir.DoubleExpansionOff = true // a join of E is the printer's where the expansion does not take the function
-	_, err = gen(back)
-	ir.PlantW14JoinsUnread, ir.DoubleExpansionOff = false, false
+	_, err = surfaceGen(t, "java", map[string]string{"p.oro": back})
+	ir.PlantW14JoinsUnread = false
 	if err == nil || !strings.Contains(err.Error(), "W14") {
 		t.Errorf("with W14 refusing a double word at a loop's exit: want W14, got %v", err)
 	}

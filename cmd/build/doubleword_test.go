@@ -4,7 +4,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
 	"oroboros/ir/golang"
 	"oroboros/ir/java"
 )
@@ -50,17 +49,16 @@ func TestTheDoubleWordOnEveryHost(t *testing.T) {
 	for _, c := range []struct {
 		tg    string
 		plant *bool
-	}{{"go", &golang.PlantDoubleCarryDropped}, {"java", &java.PlantDoubleCarryDropped},
-		{"go", &golang.PlantRemOneDivision}, {"java", &java.PlantRemOneDivision}} {
+	}{{"go", &golang.PlantDoubleCarryDropped}, {"java", &java.PlantDoubleCarryDropped}, {"java", &java.PlantRemOneDivision}} {
 		tg, plant := c.tg, c.plant
 		run := runOn // the JVM's faults answer wrongly; Go's Div64 panics, a run's failure
 		if tg == "go" {
 			run = runOnMayFail
 		}
+		// on Go the kernel's sum, the theory's add's low digits and their carry (the remainder is the theory's Horner, remq)
 		*plant = true
-		ir.DoubleExpansionOff = true // the printer's own code for E, which the expansion bypasses on Go
 		got, err := run(t, src, tg)
-		*plant, ir.DoubleExpansionOff = false, false
+		*plant = false
 		if err == nil && strings.Join(strings.Fields(got), " ") == want {
 			t.Errorf("%s with a planted fault: still %s, so the witness cannot fail", tg, want)
 		}

@@ -41,6 +41,10 @@ func Func(tg *emit.Target, f *ir.Func) (string, error) {
 	p.dbl = ir.Doubles(f)
 	p.highs = p.pl.DoubleHighs(p.dbl)
 	p.lows = p.pl.DoubleLows(p.dbl, p.highs)
+	// THE DOUBLE WORD IS ITS THEORY'S KERNEL HERE (double.go): anything else of E is ir.ExpandDouble's, never printed
+	if err := p.kernel(); err != nil {
+		return "", fmt.Errorf("%s: %w", f.Name, err)
+	}
 	out, err := p.function()
 	if err != nil {
 		return "", fmt.Errorf("%s: %w", f.Name, err)
@@ -120,7 +124,6 @@ type printer struct {
 	// dbl are the values held in the double word (ADR 0103, double.go), highs
 	// and lows those whose high and low digits some use reads
 	dbl, highs, lows map[ir.V]bool
-	dblJoin          map[string][2]bool // an `if`'s result of the double word, the digits its uses read (declare)
 }
 
 // variadicWords are the table literals a variadic call's list reads and
@@ -488,8 +491,7 @@ func (p *printer) region(r *ir.Region, lp *loopCtx, top bool) {
 		p.line("continue")
 	case ir.TBreak:
 		if lp != nil {
-			p.assignDigits(lp.result, lp.op.Res, r.Args)
-			p.assign(lp.result, p.notDbl(lp.op.Res, r.Args))
+			p.assign(lp.result, r.Args)
 		}
 		p.line("break")
 	case ir.TBranch:
@@ -525,18 +527,6 @@ func (p *printer) region(r *ir.Region, lp *loopCtx, top bool) {
 func (p *printer) assign(dst []string, vs []ir.V) {
 	var lhs, rhs []string
 	for j, v := range vs {
-		if j < len(dst) && dst[j] != "" && v >= 0 {
-			if need, ok := p.dblJoin[dst[j]]; ok {
-				h, l := p.halves(v)
-				if need[0] {
-					lhs, rhs = append(lhs, dst[j]+"h"), append(rhs, h)
-				}
-				if need[1] {
-					lhs, rhs = append(lhs, dst[j]+"l"), append(rhs, l)
-				}
-				continue
-			}
-		}
 		if v >= 0 && j < len(dst) && dst[j] != "" && dst[j] != p.ref(v) {
 			lhs, rhs = append(lhs, dst[j]), append(rhs, p.ref(v))
 		}
@@ -552,12 +542,6 @@ func (p *printer) again(lp *loopCtx, vs []ir.V) {
 		if lp.post[j] {
 			continue
 		}
-		if pq := lp.op.Sub[0].Params[j]; p.isDbl(pq) {
-			h, l := p.halves(v)
-			n := p.name(pq)
-			lhs, rhs = append(lhs, n+"h", n+"l"), append(rhs, h, l)
-			continue
-		}
 		q := p.name(lp.op.Sub[0].Params[j])
 		if s := p.ref(v); s != q {
 			lhs, rhs = append(lhs, q), append(rhs, s)
@@ -571,32 +555,6 @@ func (p *printer) again(lp *loopCtx, vs []ir.V) {
 	if len(lhs) > 0 {
 		p.line("%s = %s", strings.Join(lhs, ", "), strings.Join(rhs, ", "))
 	}
-}
-
-// assignDigits assigns each double-word join of into, named in dst, both
-// digits of its value (ADR 0153); notDbl is vs with those positions left out,
-// for assign.
-func (p *printer) assignDigits(dst []string, into, vs []ir.V) {
-	var lhs, rhs []string
-	for j, v := range vs {
-		if j < len(dst) && j < len(into) && dst[j] != "" && p.isDbl(into[j]) {
-			h, l := p.halves(v)
-			lhs, rhs = append(lhs, dst[j]+"h", dst[j]+"l"), append(rhs, h, l)
-		}
-	}
-	if len(lhs) > 0 {
-		p.line("%s = %s", strings.Join(lhs, ", "), strings.Join(rhs, ", "))
-	}
-}
-
-func (p *printer) notDbl(into, vs []ir.V) []ir.V {
-	out := append([]ir.V(nil), vs...)
-	for j := range out {
-		if j < len(into) && p.isDbl(into[j]) {
-			out[j] = -1
-		}
-	}
-	return out
 }
 
 // define binds a value to an expression.
@@ -659,10 +617,6 @@ func (p *printer) stmt(s *ir.Stmt) {
 	case ir.OCall:
 		p.call(s)
 	case ir.OIndex:
-		if p.dblTab(s.Args[0]) {
-			p.dblRead(s)
-			return
-		}
 		p.define(s.Res[0], p.outOf(s.Args[0], s.Res[0], fmt.Sprintf("%s[%s]", p.ref(s.Args[0]), p.ref(s.Args[1]))))
 	case ir.OLen:
 		p.define(s.Res[0], p.Len(s.Args[0], p.ref(s.Args[0])))
@@ -676,10 +630,6 @@ func (p *printer) stmt(s *ir.Stmt) {
 		if p.words[s.Res[0]] != nil {
 			return // printed as the variadic call's arguments (variadicWords)
 		}
-		if p.dblTab(s.Res[0]) {
-			p.define(s.Res[0], "[]uint64{"+strings.Join(p.digits(s.Args), ", ")+"}")
-			return
-		}
 		p.define(s.Res[0], fmt.Sprintf("%s{%s}", p.typeOf(s.Res[0]), strings.Join(p.elements(s), ", ")))
 	case ir.OMap:
 		rows := make([]string, 0, len(s.Args)/2)
@@ -692,12 +642,6 @@ func (p *printer) stmt(s *ir.Stmt) {
 	case ir.OKeys:
 		p.keys(s)
 	case ir.OSet:
-		if p.dblTab(s.Args[0]) {
-			t, i := p.ref(s.Args[0]), p.ref(s.Args[1])
-			d := p.digits(s.Args[2:])
-			p.line("%s[2*%s], %s[2*%s+1] = %s, %s", t, i, t, i, d[0], d[1])
-			return
-		}
 		p.line("%s[%s] = %s", p.ref(s.Args[0]), p.ref(s.Args[1]), p.into(s.Args[0], s.Args[2], p.ref(s.Args[2])))
 	case ir.OInsert:
 		if len(s.Args) > 3 {
@@ -726,10 +670,6 @@ func (p *printer) stmt(s *ir.Stmt) {
 	case ir.ORestrict:
 		// Go's slice expression is the restriction (L13): the same array, a
 		// shorter view, which is what lets the host's prover share one bound.
-		if p.dblTab(s.Args[0]) {
-			p.define(s.Res[0], fmt.Sprintf("%s[:2*%s]", p.ref(s.Args[0]), p.ref(s.Args[1])))
-			return
-		}
 		p.define(s.Res[0], fmt.Sprintf("%s[:%s]", p.ref(s.Args[0]), p.ref(s.Args[1])))
 	case ir.OAssume:
 		// An assumption: its caller guarantees it (ADR 0028). Nothing to run.
@@ -952,27 +892,6 @@ func (p *printer) declare(res []ir.V) []string {
 		if p.pl.Uses[p.pl.Res(v)] == 0 {
 			continue
 		}
-		// AN `if`'S RESULT OF THE DOUBLE WORD (eshapes-research §1): the digits its uses read, Go refusing a variable unread
-		if p.isDbl(v) {
-			r := p.pl.Res(v)
-			n := p.name(v)
-			need := [2]bool{p.highs[r], p.lows[r]}
-			if !need[0] && !need[1] {
-				continue
-			}
-			if p.dblJoin == nil {
-				p.dblJoin = map[string][2]bool{}
-			}
-			p.dblJoin[n] = need
-			if need[0] {
-				p.line("var %sh uint64", n)
-			}
-			if need[1] {
-				p.line("var %sl uint64", n)
-			}
-			dst[j] = n
-			continue
-		}
 		dst[j] = p.name(v)
 		p.line("var %s %s", dst[j], p.typeOf(v))
 	}
@@ -1030,9 +949,6 @@ func (p *printer) newBuf(s *ir.Stmt, buf ir.V) {
 
 func (p *printer) make(s *ir.Stmt, buf ir.V) {
 	size := p.ref(s.Args[0])
-	if p.dblTab(buf) {
-		size = "2*" + size
-	}
 	p.line("%s := make(%s, %s)", p.name(buf), p.typeOf(buf), size)
 }
 
@@ -1098,15 +1014,6 @@ func (p *printer) loop(s *ir.Stmt) {
 	body := s.Sub[0]
 	lp := &loopCtx{op: s, post: map[int]bool{}}
 	for j, q := range body.Params {
-		// A VARIABLE OF THE DOUBLE WORD is its two digits (ADR 0153), each a
-		// uint64 set from its initial value's
-		if p.isDbl(q) {
-			h, l := p.halves(s.Args[j])
-			n := p.name(q)
-			p.line("var %sh, %sl uint64 = %s, %s", n, n, h, l)
-			p.line("_, _ = %sh, %sl", n, n)
-			continue
-		}
 		init := p.ref(s.Args[j])
 		if p.f.Types[q] != "" && (p.pl.Const[p.pl.Res(s.Args[j])] != nil || strings.HasPrefix(p.typeOf(q), "int")) {
 			p.line("var %s %s = %s", p.name(q), p.typeOf(q), init)
@@ -1127,17 +1034,13 @@ func (p *printer) loop(s *ir.Stmt) {
 		}
 		if p.pl.Uses[p.pl.Res(rv)] > 0 {
 			lp.result[j] = p.name(rv)
-			if p.isDbl(rv) {
-				p.line("var %sh, %sl uint64", lp.result[j], lp.result[j])
-				continue
-			}
 			p.line("var %s %s", lp.result[j], p.typeOf(rv))
 		}
 	}
 	// PostVars: the stepped parameters, in the post clause.
 	var postL, postR []string
 	for j, q := range body.Params {
-		if step, ok := d.Post[j]; ok && !p.isDbl(q) {
+		if step, ok := d.Post[j]; ok {
 			lp.post[j] = true
 			postL = append(postL, p.name(q))
 			postR = append(postR, fmt.Sprintf("(%s + %s)", p.name(q), p.lit(step)))
@@ -1159,9 +1062,6 @@ func (p *printer) loop(s *ir.Stmt) {
 		}
 		p.spare[sb.Build] = sp
 		size := sb.Len
-		if p.dblTab(q) {
-			size *= 2
-		}
 		p.line("%s := make(%s, %d)", sp, p.typeOf(q), size)
 	}
 	if len(postL) > 0 {
@@ -1196,9 +1096,6 @@ func (p *printer) Index(s *ir.Stmt, t, i string) string {
 }
 
 func (p *printer) Len(v ir.V, t string) string {
-	if p.dblTab(v) {
-		return "(len(" + t + ") / 2)"
-	}
 	return "len(" + t + ")"
 }
 

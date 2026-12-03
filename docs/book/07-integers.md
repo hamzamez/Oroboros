@@ -1051,7 +1051,7 @@ export fn compare(a ∈ -2^63..2^63-1, b ∈ -2^63..2^63-1) (-1..1) {
 func IntegersCompare(v0 int, v1 int) int {
 …
     v31l, v31c := bits.Sub64(v23, v27, 0)
-    v31h := uint64(0) - v31c
+    v31h := 0 - v31c
 …
     v53 := (int(v38))
     v54 := (v53 + -9223372036854775808)
@@ -1379,7 +1379,7 @@ export fn scaled(n ∈ 0..2^40) (0..2^40) { square(n) / 2^40 }
 <!-- gen go docs/book/code/integers/down.oro -->
 ```go
 …
-    v15h0, v15l := bits.Mul64(v9, v12)
+    v15h, v15l := bits.Mul64(v9, v12)
 …
     v39 := ((v36 >> 40))
 …

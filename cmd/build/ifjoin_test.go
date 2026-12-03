@@ -3,8 +3,6 @@ package main
 import (
 	"strings"
 	"testing"
-
-	"oroboros/ir"
 )
 
 // AN `if` WHOSE VALUE IS IN THE DOUBLE WORD IS A JOIN (docs/eshapes-research.md §1): r : ℤ → ℤ/2^128 commutes with the
@@ -41,8 +39,5 @@ func TestAnIfInTheDoubleWordIsAJoin(t *testing.T) {
 	for _, tg := range []string{"go", "java", "windows"} {
 		run(tg, tg)
 	}
-	ir.DoubleExpansionOff = true // the Go printer's own code for the join
-	run("go, the printer's", "go")
-	ir.DoubleExpansionOff = false
 	// its planted fault, the export refused again, is cmd/gen's TestAnIfInTheDoubleWordIsAJoinAtAnExport
 }

@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"oroboros/ir"
-	"oroboros/ir/golang"
 	"oroboros/ir/llvm"
 	"oroboros/planted"
 )
@@ -286,17 +285,10 @@ func TestADoubleWordTable(t *testing.T) {
 	if errWin == nil {
 		t.Error("no double word: windows should refuse the table")
 	}
-	// the Go printer's own table of the double word and W14's, which the expansion bypasses where it takes the function
-	ir.DoubleExpansionOff = true
-	defer func() { ir.DoubleExpansionOff = false }()
-	golang.PlantTableDigitsSwapped = true
-	out, err = runOn(t, doubleTable, "go")
-	golang.PlantTableDigitsSwapped = false
-	if err == nil && out == want {
-		t.Error("the digits stored swapped should print otherwise")
-	}
+	// on Go the table is the theory's stride (PlantStrideSwapped, TestTheDoubleWordIsItsTheoryOnGo); W14 on the JVM, whose
+	// printer holds a table of the double word itself
 	ir.PlantW14TableUnread = true
-	_, err = runOn(t, doubleTable, "go")
+	_, err = runOn(t, doubleTable, "java")
 	ir.PlantW14TableUnread = false
 	if err == nil {
 		t.Error("W14 reading no table of double words should refuse the store into one")

@@ -26,13 +26,9 @@ var PlantDoubleDigitsSwapped bool
 // digitType is a digit's type, the unsigned word's range.
 const digitType = "int 0 18446744073709551615"
 
-// DoubleExpansionOff leaves E to the Go printer whole, for a test of the printer's own code for it, which the expansion
-// otherwise bypasses where it takes a function (TestTheDoubleWordOnEveryHost's planted printer faults). Not a fault.
-var DoubleExpansionOff bool
-
 // ExpandDouble expands f's double word into its theory, where the target's printer is Go's: whether it did.
 func ExpandDouble(tg *emit.Target, f *Func, leg *Legality) (bool, error) {
-	if b, err := tg.ResolveBackend(); err != nil || b != "go" || tg.DoubleWidth != 128 || DoubleExpansionOff {
+	if b, err := tg.ResolveBackend(); err != nil || b != "go" || tg.DoubleWidth != 128 {
 		return false, nil
 	}
 	// NOT THE THEORY'S OWN INSTANCES, inside which E is its kernel, the printer's
@@ -606,7 +602,7 @@ func (x *dexp) digits(out []Stmt, a V) ([]Stmt, V, V) {
 		return x.emit(out, Stmt{Op: OCall, Name: rowConv[[2]int{rowS, rowU}], Args: []V{v}, Res: []V{x.fresh(core.U64Type)}})
 	}
 	out, l := u(out, a)
-	nat := x.uRow(x.f.Types[a]) || int(a) < len(x.fs) && !x.fs[a].v.lo.lt(ei(0)) && !x.fs[a].v.nlo
+	nat := PlantSignedReadNatural || x.uRow(x.f.Types[a]) || int(a) < len(x.fs) && !x.fs[a].v.lo.lt(ei(0)) && !x.fs[a].v.nlo
 	var h V
 	if nat {
 		var z V

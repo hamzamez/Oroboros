@@ -289,8 +289,7 @@ func GenMain() string {
 	v424 := (uint64(v423))
 	v425 := (uint64(46656000000))
 	v427 := (uint64(0))
-	v428h0, v428l := bits.Mul64(v421, v425)
-	v428h := v428h0
+	v428h, v428l := bits.Mul64(v421, v425)
 	v430sl := v428h >> 0
 	v430 := v430sl
 	v431 := (int(v421))
@@ -315,7 +314,7 @@ func GenMain() string {
 	v456 := (uint64(v455))
 	v457 := ((v449 ^ v456))
 	v458l, v458c := bits.Sub64(v457, v456, 0)
-	v458h := uint64(0) - v458c
+	v458h := 0 - v458c
 	v459 := (int(v440))
 	v460 := (int(v456))
 	v461 := (v459 ^ v460)
@@ -333,11 +332,10 @@ func GenMain() string {
 	v476 := (v458l & v475)
 	v477 := (int(v467))
 	v479l := uint64(0)
-	v479h := (uint64(v477) << 0)
+	v479h := uint64(v477)
 	v480l := (v479l | v476)
 	v480h := (v479h | uint64(0))
-	_, v482r1 := bits.Div64(0, v480h, uint64(46656000000))
-	_, v482r := bits.Div64(v482r1, v480l, uint64(46656000000))
+	_, v482r := bits.Div64(v480h, v480l, uint64(46656000000))
 	v482 := int(v482r)
 	v485 := (uint64(9223000000000000000))
 	v486 := (uint64(372036854775808))
@@ -354,7 +352,7 @@ func GenMain() string {
 	v502 := (uint64(v499))
 	v504 := (uint64(0))
 	v505l, v505c := bits.Sub64(v449, v502, 0)
-	v505h := uint64(0) - v505c
+	v505h := 0 - v505c
 	v506 := (int(v440))
 	v507 := (int(v504))
 	v508 := (v506 - v507)
@@ -374,7 +372,7 @@ func GenMain() string {
 	v527 := (uint64(v526))
 	v528 := ((v521 ^ v527))
 	v529l, v529c := bits.Sub64(v528, v527, 0)
-	v529h := uint64(0) - v529c
+	v529h := 0 - v529c
 	v530 := (int(v512))
 	v531 := (int(v527))
 	v532 := (v530 ^ v531)
@@ -392,7 +390,7 @@ func GenMain() string {
 	v547 := (v529l & v546)
 	v548 := (int(v538))
 	v550l := uint64(0)
-	v550h := (uint64(v548) << 0)
+	v550h := uint64(v548)
 	v551l := (v550l | v547)
 	v551h := (v550h | uint64(0))
 	v553q, _ := bits.Div64(v551h, v551l, uint64(46656000000))

@@ -6690,3 +6690,15 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - `gauntlet/differential/cases/read-loop.oro windows` 328 → 949 ms; paired 500 → 500 ms, 1.00x
 - `gauntlet/differential/cases/text-of.oro windows` 328 → 773 ms; paired 468 → 500 ms, 1.07x
 - `lib/os.oro windows` 420 → 691 ms; paired 453 → 468 ms, 1.03x
+
+## 2026-12-03 — on 617b9a80, with uncommitted changes
+
+**Reason:** the Go printer holds only the double word's kernel: Mul64 into its digits, the carry and borrow as the high digit, one Div64 per remainder (the theory's precondition h < d)
+
+1087 runs: 728 emitted, 359 refused; 14488 of 14540 integer operations bounded, 2139 of 2457 loops proven. compiler pass, differential pass, tooling pass.
+
+3 change(s):
+
+- emitted text changed — `examples/num/ybc7289.oro go`
+- emitted text changed — `gauntlet/differential/cases/ascription-double.oro go`
+- emitted text changed — `gauntlet/differential/cases/double-word.oro go`

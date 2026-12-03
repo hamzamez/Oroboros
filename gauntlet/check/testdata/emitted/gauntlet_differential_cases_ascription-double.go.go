@@ -9,8 +9,7 @@ func GenRun(v0 int) int {
 	v11 := (uint64(0))
 	v12 := (uint64(v0))
 	v14 := (uint64(0))
-	v15h0, v15l := bits.Mul64(v9, v12)
-	v15h := v15h0
+	v15h, v15l := bits.Mul64(v9, v12)
 	v17sl := v15h >> 0
 	v17 := v17sl
 	v18 := (int(v9))

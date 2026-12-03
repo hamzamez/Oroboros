@@ -342,6 +342,20 @@ func (w *words) call(s *Stmt, name string, args []V) {
 
 func (w *words) put(s Stmt) { w.stmts = append(w.stmts, s) }
 
+func (w *words) into(v V, r int, where string) V { return w.conv(v, []int{rowS, rowU}[r], true, where) }
+
+// declares: U a 64-bit unsigned type's; S a word's, or a range with a negative end inside the signed word (a C int's), the
+// value converted where it is proven there, refused otherwise
+func (w *words) declares(ty string) (int, bool) {
+	switch {
+	case w.isU(ty):
+		return upper, true
+	case ty == "int" || w.tg.ValueType(ty) == "int" || w.signedRange(ty) && !PlantCStmtUnconverted:
+		return lower, true
+	}
+	return 0, false
+}
+
 // lowerRing is the words' ring operation in S (rows.go's ring): its operands by the residue map.
 func (w *words) lowerRing(s *Stmt) {
 	// AN OPERAND CONVERTED BY r CHANGES ITS INTEGER where it lies outside the row (a value of U past 2^63 into S): r is a
@@ -538,13 +552,9 @@ func (w *words) stmt(s *Stmt) {
 				case p.CSym != "" && w.signedRange(ty) && !PlantCStmtUnconverted:
 					s.Args[j] = w.conv(a, rowS, true, fmt.Sprintf("argument %d of %s", j+1, s.Name))
 				}
-			case w.isU(ty):
-				s.Args[j] = w.conv(a, rowU, true, fmt.Sprintf("argument %d of %s", j+1, s.Name))
-			case ty == "int" || w.tg.ValueType(ty) == "int" || w.signedRange(ty) && !PlantCStmtUnconverted:
-				// a range with a negative end inside the signed word, a C
-				// int's: the value converted where it is proven there,
-				// refused otherwise
-				s.Args[j] = w.conv(a, rowS, true, fmt.Sprintf("argument %d of %s", j+1, s.Name))
+			default:
+				// §6's DECLARED POSITION, once (rows.go)
+				s.Args[j] = declared(w, a, ty, fmt.Sprintf("argument %d of %s", j+1, s.Name))
 			}
 		}
 		for j, v := range s.Res {
@@ -594,7 +604,7 @@ func (w *words) stmt(s *Stmt) {
 		body := s.Sub[0]
 		for j, a := range s.Args {
 			if j < len(body.Params) {
-				s.Args[j] = w.conv(a, rowOf((w.at[body.Params[j]] == rowU)), true, "a loop's initial value")
+				s.Args[j] = received(w, a, body.Params[j], "a loop's initial value")
 			}
 		}
 		for _, p := range body.Params {

@@ -25,9 +25,23 @@ type chain interface {
 	call(s *Stmt, name string, args []V) // s, rewritten as the upper row's operation name on args, appended
 	fresh(ty string) V
 	put(s Stmt)
-	asConstant(s *Stmt) bool // s written as its constant before anything moves (the rung's closed term, ADR 0157)
-	lowerRing(s *Stmt)       // s computed in the lower row: the words by the residue map, the rung by the retraction
+	asConstant(s *Stmt) bool         // s written as its constant before anything moves (the rung's closed term, ADR 0157)
+	lowerRing(s *Stmt)               // s computed in the lower row: the words by the residue map, the rung by the retraction
+	into(v V, r int, where string) V // v into row r at a declared position: its fact owed there, refused by name if not
+	declares(ty string) (int, bool)  // the row a host's parameter of type ty declares, if one of the chain's
 }
+
+// declared is §6's third rule at a host's argument a of type ty: the value in the row the position declares, an obligation
+// discharged by its fact or refused naming it; a type the chain does not declare takes the value as it is.
+func declared(c chain, a V, ty, where string) V {
+	if r, ok := c.declares(ty); ok {
+		return c.into(a, r, where)
+	}
+	return a
+}
+
+// received is the same rule where the position is a value of the program's own, a loop's variable: its row is the variable's.
+func received(c chain, a, recv V, where string) V { return c.into(a, c.held(recv), where) }
 
 // ring is §6's ring rule at s, + − · or −, a homomorphism ℤ → ℤ/2ⁿ for every n a carrier has: computed in its result's row,
 // each operand taken there. In the upper row it is the row's operation (−a its 0 − a); in the lower, the instance's.

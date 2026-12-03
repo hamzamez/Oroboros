@@ -1043,6 +1043,24 @@ func (g *bigs) lowerRing(s *Stmt) {
 
 func (g *bigs) put(s Stmt) { g.stmts = append(g.stmts, s) }
 
+func (g *bigs) into(v V, r int, where string) V {
+	if r == upper {
+		return g.widen(v, where)
+	}
+	return g.word(v, where)
+}
+
+// declares: ℤ the host's big integer type's; the word a word's or the unsigned word's (held as a word by the rung)
+func (g *bigs) declares(ty string) (int, bool) {
+	switch {
+	case g.bigType(ty):
+		return upper, true
+	case ty == "int" || g.tg.ValueType(ty) == "int" || g.tg.ValueType(ty) == core.U64Type:
+		return lower, true
+	}
+	return 0, false
+}
+
 // widen returns v held exactly: v itself when it is in B, otherwise
 // `big-of v`, the inclusion S ↪ ℤ, whose premise is that v lies in S.
 func (g *bigs) widen(v V, where string) V {
@@ -1375,10 +1393,9 @@ func (g *bigs) stmt(s *Stmt) {
 				box := g.fresh(g.tg.Prims["big-box"].Result)
 				g.stmts = append(g.stmts, Stmt{Op: OCall, Name: "big-box", Args: []V{a}, Res: []V{box}})
 				s.Args[j] = box
-			case g.bigType(ty):
-				s.Args[j] = g.widen(a, what)
-			case ty == "int" || g.tg.ValueType(ty) == "int" || g.tg.ValueType(ty) == core.U64Type:
-				s.Args[j] = g.word(a, what)
+			default:
+				// §6's DECLARED POSITION, once (rows.go)
+				s.Args[j] = declared(g, a, ty, what)
 			}
 		}
 		for _, v := range s.Res {
@@ -1402,11 +1419,7 @@ func (g *bigs) stmt(s *Stmt) {
 		body := s.Sub[0]
 		for j, a := range s.Args {
 			if j < len(body.Params) {
-				if g.isB(body.Params[j]) {
-					s.Args[j] = g.widen(a, "a loop's initial value")
-				} else {
-					s.Args[j] = g.word(a, "a loop's initial value")
-				}
+				s.Args[j] = received(g, a, body.Params[j], "a loop's initial value")
 			}
 		}
 		for _, p := range body.Params {

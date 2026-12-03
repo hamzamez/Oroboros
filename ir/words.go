@@ -129,9 +129,14 @@ func (w *words) inU(v V) bool { return w.fs[v].v.within(ep{}, u64Max) }
 // one, ρ of its fact otherwise, a π's source's for a π.
 func (w *words) choose() {
 	f := w.f
+	// §8's SUPPLY RULE, the words' one: ρ(v) ≥ U where v's fact lies in U ∖ S or a declaration fixes U (a parameter's type, a
+	// host's result), stated into the one system (rho.go) at its level; nothing flows or is demanded here, the rewrite's
+	// conversions are the demand
+	sys := &rhoSystem{root: func(v V) V { return v }, b: map[V]bool{}, d: map[V]bool{}}
+	supply := func(v V) { sys.take(v, func() bool { return true }) }
 	for _, p := range f.Params {
 		if w.isU(f.Types[p]) || f.Types[p] == "u64" {
-			w.at[p] = rowU
+			supply(p)
 		}
 	}
 	pis := map[V]V{}
@@ -149,25 +154,29 @@ func (w *words) choose() {
 						ty = p.Results[j]
 					}
 					if w.isU(ty) {
-						w.at[v] = rowU
+						supply(v)
 					}
 				}
 				continue
 			}
 			for _, v := range s.Res {
 				if w.integer(v) && !w.inS(v) && w.inU(v) {
-					w.at[v] = rowU
+					supply(v)
 				}
 			}
 			if s.Op == OLoop {
 				for _, p := range s.Sub[0].Params {
 					if w.integer(p) && !w.inS(p) && w.inU(p) {
-						w.at[p] = rowU
+						supply(p)
 					}
 				}
 			}
 		}
 	})
+	sys.solve()
+	for v := range sys.b {
+		w.at[v] = rowU
+	}
 	for v, of := range pis {
 		for {
 			if o, ok := pis[of]; ok {

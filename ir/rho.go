@@ -54,12 +54,14 @@ func (f *Func) Fact(v V) string {
 	return lo + ".." + hi
 }
 
-// rhoRule is one rule, applied in the order the pass states them.
+// rhoRule is one rule, applied in the order the pass states them, at a level of the chain of rows (rho-research §8): ρ(x) ≥ at
+// is what it reads and raises. A pass that decides one row states its rules at level 1, the row above the one its values start in.
 type rhoRule struct {
 	kind rhoKind
 	v    V
 	on   []V
 	when func() bool // a guard, or nil
+	at   int         // the rule's level, 1 for a pass deciding one row
 }
 
 type rhoKind uint8
@@ -71,34 +73,61 @@ const (
 	rhoPair                // both of on demanded when one is in B (a comparison)
 )
 
-// rhoSystem is the rules and the two sets they close, each keyed by what a value renames (root).
+// rhoSystem is the rules and what they close, each keyed by what a value renames (root): ρ, each value's row in the chain
+// S < U < E < ℤ read as levels 0, 1, 2, …, and each value's demanded level. A pass deciding one row reads its set b, the values at
+// level 1 or above, and d, the values demanded there: §8's graded system, each pass one level of it.
 type rhoSystem struct {
 	rules []rhoRule
 	root  func(V) V
 	b, d  map[V]bool
+	rho   map[V]int // ρ(v) ≥ rho[v]; absent, 0
+	dem   map[V]int // demanded at dem[v] or above
 }
 
-func (s *rhoSystem) in(v V) bool { return v >= 0 && s.b[s.root(v)] }
+// in says v's row is at the level of the rule being applied or above.
+func (s *rhoSystem) in(v V) bool { return s.at(v, 1) }
+
+func (s *rhoSystem) at(v V, k int) bool { return v >= 0 && s.rho[s.root(v)] >= k }
 
 func (s *rhoSystem) flow(v V, on []V, when func() bool) {
-	s.rules = append(s.rules, rhoRule{kind: rhoFlow, v: v, on: on, when: when})
+	s.rules = append(s.rules, rhoRule{kind: rhoFlow, v: v, on: on, when: when, at: 1})
 }
 func (s *rhoSystem) take(v V, when func() bool) {
-	s.rules = append(s.rules, rhoRule{kind: rhoTake, v: v, when: when})
+	s.rules = append(s.rules, rhoRule{kind: rhoTake, v: v, when: when, at: 1})
 }
 func (s *rhoSystem) need(v V, on []V) {
-	s.rules = append(s.rules, rhoRule{kind: rhoNeed, v: v, on: on})
+	s.rules = append(s.rules, rhoRule{kind: rhoNeed, v: v, on: on, at: 1})
 }
-func (s *rhoSystem) pair(a, b V) { s.rules = append(s.rules, rhoRule{kind: rhoPair, on: []V{a, b}}) }
+func (s *rhoSystem) pair(a, b V) {
+	s.rules = append(s.rules, rhoRule{kind: rhoPair, on: []V{a, b}, at: 1})
+}
 
-// solve iterates the rules until neither set grows.
+// solve iterates the rules until no value's row or demand rises: Kleene's iteration from the supply, each rule monotone in
+// ρ and the demand, so it ends at the least ρ closing them. A pass's sets b and d, given and read back, are its level, 1.
 func (s *rhoSystem) solve() {
+	if s.rho == nil {
+		s.rho, s.dem = map[V]int{}, map[V]int{}
+	}
+	for v, in := range s.b {
+		if in && s.rho[v] < 1 {
+			s.rho[v] = 1
+		}
+	}
+	for v, in := range s.d {
+		if in && s.dem[v] < 1 {
+			s.dem[v] = 1
+		}
+	}
 	for changed := true; changed; {
 		changed = false
-		add := func(set map[V]bool, v V) {
+		// each raise writes the pass's level into its set at once, as a guard reads it while the iteration runs
+		raise := func(m map[V]int, set map[V]bool, v V, k int) {
 			v = s.root(v)
-			if !set[v] {
-				set[v], changed = true, true
+			if m[v] < k {
+				m[v], changed = k, true
+			}
+			if k >= 1 && set != nil {
+				set[v] = true
 			}
 		}
 		for i := range s.rules {
@@ -106,24 +135,24 @@ func (s *rhoSystem) solve() {
 			switch r.kind {
 			case rhoFlow:
 				for _, a := range r.on {
-					if s.in(a) && (r.when == nil || r.when()) {
-						add(s.b, r.v)
+					if s.at(a, r.at) && (r.when == nil || r.when()) {
+						raise(s.rho, s.b, r.v, r.at)
 					}
 				}
 			case rhoTake:
 				if r.when() {
-					add(s.b, r.v)
+					raise(s.rho, s.b, r.v, r.at)
 				}
 			case rhoNeed:
-				if s.in(r.v) {
+				if s.at(r.v, r.at) {
 					for _, a := range r.on {
-						add(s.d, a)
+						raise(s.dem, s.d, a, r.at)
 					}
 				}
 			case rhoPair:
-				if s.in(r.on[0]) || s.in(r.on[1]) {
-					add(s.d, r.on[0])
-					add(s.d, r.on[1])
+				if s.at(r.on[0], r.at) || s.at(r.on[1], r.at) {
+					raise(s.dem, s.d, r.on[0], r.at)
+					raise(s.dem, s.d, r.on[1], r.at)
 				}
 			}
 		}

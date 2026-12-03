@@ -193,3 +193,25 @@ engine is run twice. Deleting the order is a renumbering, accepted once, and a s
 5. the passes' remaining code (`choose`, `collect`, `solve`) reached through §8's constraint system, ρ's one choice, taken from
    §9's measurement.
 Each move's witness is the emission itself; each pass's planted faults stay where their rules land.
+
+## 11. The graded system (2026-12-03)
+
+§8's system is now graded (`rhoSystem`): ρ(v) is a level of the chain S < U < E < ℤ (0, 1, 2, 3), each rule stated at a level
+k and reading ρ ≥ k, and each pass that decides one row reads its level as the set it decided before. The words' choice is in it
+too, as the supply rule alone: ρ(v) ≥ U where v's fact lies in U ∖ S or a declaration fixes U, nothing flowing or demanded (the
+rewrite's conversions are the demand). Both moves byte-identical (rowsonce-2026-12-03).
+
+What one system over the whole chain adds is the levels meeting, which the passes' order hides. Run in sequence, the rung types
+its values big before the double word looks, and the double word looks only at words. In one system a rule at level k reads
+ρ ≥ k, so E's flow ("y ≥ E when an operand is") fires on an operand in ℤ too. The algebra says what that means: an operation of
+E has a realization only on words and values of E. So E's admission is stated over the chain:
+
+    ρ(y) = E only if every operand x has ρ(x) ≤ E and every use of y has a realization at E; otherwise ρ(y) ≥ ℤ,
+
+monotone (it only raises), and with it the levels are one least fixed point. Where the passes would refuse (a value of E meeting
+one of ℤ), the one system raises it to ℤ instead. That is §8's claim that it accepts where the passes refuse, and never the
+reverse.
+
+**The measurement before any pass reads it** (5c): the one system stated at the rung's input, its levels {ρ = ℤ}, {ρ = E} and
+{ρ = U} compared, value by value through `Origin`, with the rung's B, the double word's selection and the words' U on every
+program of the emission sweep. Each difference is either a program the passes refuse or a finding.

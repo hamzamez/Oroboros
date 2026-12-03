@@ -127,6 +127,9 @@ func (s *Sig) Stated() *Term {
 
 type SigParam struct {
 	Name, Type string
+	// Unstated is a parameter its header states no set for: Type `any`, no claim, where a stated `Any` claims the host's whole
+	// set of values (ADR 0045). An entry point's may not be (ADR 0206)
+	Unstated bool
 	// Arrow is the parameter's set when it is an arrow (ADR 0178), (#arrow
 	// (#params S₁ … Sₙ) R pure): a set of functions, which no type string
 	// spells. As a value the parameter claims nothing, Type `any`, as before;
@@ -482,6 +485,8 @@ func toForm(t *Term) (Form, error) {
 		if t.Kids[2].Kind == KApp {
 			for _, a := range t.Kids[2].Kids {
 				switch {
+				case a.Kind == KName && a.Name == UnstatedResult:
+					sig.Params = append(sig.Params, SigParam{Type: "any", Unstated: true})
 				case a.Kind == KName:
 					// A bare type, positional — the same shape a target file's
 					// (prim …) uses today.
@@ -493,6 +498,9 @@ func toForm(t *Term) (Form, error) {
 					// `(name TYPE)` by shape alone, so `array` wins — which is
 					// why a parameter may not be named `array`, checked below.
 					sig.Params = append(sig.Params, SigParam{Type: TypeName(a)})
+				case a.Kind == KApp && len(a.Kids) == 2 &&
+					a.Kids[0].Kind == KName && a.Kids[1].Kind == KName && a.Kids[1].Name == UnstatedResult:
+					sig.Params = append(sig.Params, SigParam{Name: a.Kids[0].Name, Type: "any", Unstated: true})
 				case a.Kind == KApp && len(a.Kids) == 2 &&
 					a.Kids[0].Kind == KName && a.Kids[1].Kind == KName:
 					sig.Params = append(sig.Params, SigParam{Name: a.Kids[0].Name, Type: a.Kids[1].Name})

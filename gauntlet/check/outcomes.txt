@@ -2146,17 +2146,17 @@
    note: gen-run: 21 of 21 integer operations bounded; 4 of 4 loop(s) proven terminating
    note: 1 definition(s) kept as functions, 1 inlined by their contracts
    note: word (kept): 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
-== gauntlet/differential/cases/limb-subdiv.oro go emitted bfc83dd81f2512745549fd51462aa4abac2b4df6b75e87f000db113e2f3ac55f
-   note: gen-run: 14 of 15 integer operations bounded; 4 of 4 loop(s) proven terminating
+== gauntlet/differential/cases/limb-subdiv.oro go emitted 5152d8607a5dcbb9dac6e9c2a4a7781db418a4bafb22f0b7a026c1a5acbf1f19
+   note: gen-run: 15 of 15 integer operations bounded; 4 of 4 loop(s) proven terminating
    note: gen-run: 4 division(s) became a shift or a mask
-== gauntlet/differential/cases/limb-subdiv.oro browser emitted 42686712295d98e86ccb4efa1f9f5c634a01db2bd7c4bf3ed827f3b27d87343f
-   note: gen-run: 14 of 15 integer operations bounded; 4 of 4 loop(s) proven terminating
+== gauntlet/differential/cases/limb-subdiv.oro browser emitted 15c75598f9f9f68951a42cc9f4f6b1d5da9fabf7115b103fa83f7a29d50b8c40
+   note: gen-run: 15 of 15 integer operations bounded; 4 of 4 loop(s) proven terminating
    note: gen-run: 2 division(s) became a shift or a mask
-== gauntlet/differential/cases/limb-subdiv.oro java emitted 0cfdea85a1f78e9bd3aa4aeca29731c938d77005edcddb4e2b90a9a0f2f10b71
-   note: gen-run: 14 of 15 integer operations bounded; 4 of 4 loop(s) proven terminating
+== gauntlet/differential/cases/limb-subdiv.oro java emitted ab713b673f6c0bd7c8cce497d3e5a148ec92d2b282277078169f2600f167c965
+   note: gen-run: 15 of 15 integer operations bounded; 4 of 4 loop(s) proven terminating
    note: gen-run: 4 division(s) became a shift or a mask
-== gauntlet/differential/cases/limb-subdiv.oro windows emitted de07983c13ddf3ab67406a51cef1b5e7fcb303d95c6030b1c2e543e1faef6334
-   note: gen-run: 14 of 15 integer operations bounded; 4 of 4 loop(s) proven terminating
+== gauntlet/differential/cases/limb-subdiv.oro windows emitted e76259dc8581516f1277d936908b3c2f359a1eee1cf69cfd7e4ff5b32e2201a7
+   note: gen-run: 15 of 15 integer operations bounded; 4 of 4 loop(s) proven terminating
 == gauntlet/differential/cases/local-case.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == gauntlet/differential/cases/local-case.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/local-case.oro java emitted 419646ec8df770890c95e00e066a07519f38c1fbe8a3affa1b9fbd09225423d8
@@ -2371,24 +2371,24 @@
 == gauntlet/differential/cases/segment-lent.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/segment-lent.oro java emitted 1d929761353e7e08e819fd14780a7e7d4c3893b0d22870efc68822661f955c58
 == gauntlet/differential/cases/segment-lent.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== gauntlet/differential/cases/shift-div.oro go emitted 339ebc11ac5ee0f265f4f8e8d66f1c0128c42e8e567557a56b4ef7fc7d7bde07
-   note: gen-run: 0 of 9 integer operations bounded; 0 of 0 loop(s) proven terminating
-== gauntlet/differential/cases/shift-div.oro browser emitted 57f387e11cd4aca3e311fb7fc555a9662df2f6a60c5237c72f3a32ed51d9eaf0
-   note: gen-run: 2 of 9 integer operations bounded; 0 of 0 loop(s) proven terminating
-== gauntlet/differential/cases/shift-div.oro java emitted 04b8a481f531b2aeac9d15917a7ca46aa70f59814e5d9da9c04711e0488542c8
-   note: gen-run: 0 of 9 integer operations bounded; 0 of 0 loop(s) proven terminating
-== gauntlet/differential/cases/shift-div.oro windows emitted b601c0bba2023293ff15fd6d4778fa802549aebd0eb1618d46438bf9d5c46233
-   note: gen-run: 0 of 9 integer operations bounded; 0 of 0 loop(s) proven terminating
+== gauntlet/differential/cases/shift-div.oro go emitted 10d191ca0ba39afd06448978ed60a0f88a0d7b7f5f9a75f4ccfbe0aa8d7b9712
+   note: gen-run: 9 of 9 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: gen-run: 1 division(s) became a shift or a mask
+== gauntlet/differential/cases/shift-div.oro browser emitted 9257f4a09e1805d371d33ede8b80a33b8950d27a256527b717ffd596670ea73c
+   note: gen-run: 9 of 9 integer operations bounded; 0 of 0 loop(s) proven terminating
+== gauntlet/differential/cases/shift-div.oro java emitted 679e35fdb607970a28d7fbaad26b3932e3bc2ac2e70cb2f4d77619f5275c88f7
+   note: gen-run: 9 of 9 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: gen-run: 1 division(s) became a shift or a mask
+== gauntlet/differential/cases/shift-div.oro windows emitted 73a975feeeb3bbc8f5dd8b353218f67be0b35a788af7839d6d07ddb12e912d7b
+   note: gen-run: 9 of 9 integer operations bounded; 0 of 0 loop(s) proven terminating
 == gauntlet/differential/cases/sort-by.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == gauntlet/differential/cases/sort-by.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/sort-by.oro java emitted 8693289173fcbd3a9aeb86ecb4bf88bc24422193e742dc23200c22eeffab607d
 == gauntlet/differential/cases/sort-by.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== gauntlet/differential/cases/string-escapes.oro go refused
-   gen: gen-run: cannot determine a type for parameter 1: no header declares it, and it is never passed to an operation or a primitive whose header would fix it
+== gauntlet/differential/cases/string-escapes.oro go emitted 4da560c87cbd174debd2d49eb6cbdbe977983184dddbfd91d2f7dda0793f691b
 == gauntlet/differential/cases/string-escapes.oro browser emitted 96d99197e25f9d7a33fc43659933cc19fe49ea27d6296314f9902ede9c0503d5
-== gauntlet/differential/cases/string-escapes.oro java refused
-   gen: gen-run: cannot determine a type for parameter 1: no header declares it, and it is never passed to an operation or a primitive whose header would fix it
-== gauntlet/differential/cases/string-escapes.oro windows emitted db9b260182a2b6016f851f2f4d1828ecab70be3829b8a818fb9e22bce387da7f
+== gauntlet/differential/cases/string-escapes.oro java emitted cd1b6e4fab96d8a75033e23a94f42e9070365fc2087d1cb1f5a6b42d19e8147d
+== gauntlet/differential/cases/string-escapes.oro windows emitted c151111f78f8da45789291144ad114828e0526749784f0c7ac98740e16b0bc33
 == gauntlet/differential/cases/sum-case.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == gauntlet/differential/cases/sum-case.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/sum-case.oro java emitted 48c7cd49194dafa3d9f891efb57f239b571cc88458da96372d52e0f7a4c0aa6e
@@ -2486,12 +2486,10 @@
 == gauntlet/differential/cases/unit.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/unit.oro java emitted 756ce9760fec9ce5907c4372fca93ed2948489c8c83c72b3b044ddf426e29363
 == gauntlet/differential/cases/unit.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== gauntlet/differential/cases/utf8-widths.oro go refused
-   gen: gen-run: cannot determine a type for parameter 1: no header declares it, and it is never passed to an operation or a primitive whose header would fix it
+== gauntlet/differential/cases/utf8-widths.oro go emitted 9e07cdf0edc09c7ef021c36c0d604102cbb8e755281fc83a046dbd7b56394291
 == gauntlet/differential/cases/utf8-widths.oro browser emitted bd762ee9206343a8f523229909223dd749d5453b69d67d46f07f3854173f53c0
-== gauntlet/differential/cases/utf8-widths.oro java refused
-   gen: gen-run: cannot determine a type for parameter 1: no header declares it, and it is never passed to an operation or a primitive whose header would fix it
-== gauntlet/differential/cases/utf8-widths.oro windows emitted fc228072bf1b6d45ae4bf71a2141bbdbe80c787de66bf9b86519168646fafaa0
+== gauntlet/differential/cases/utf8-widths.oro java emitted 3f0c2ecd2ee259fc10eaf2b918bdd12437ba53870f9990b29b783baea79ba21d
+== gauntlet/differential/cases/utf8-widths.oro windows emitted 7d947ebb336203a2b5d3a485b231c3f4910a0d1cf15f2e3e598bac62dbe61c87
    note: gen-run: 0 of 0 integer operations bounded; 4 of 4 loop(s) proven terminating
 == gauntlet/differential/cases/values-product.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == gauntlet/differential/cases/values-product.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0

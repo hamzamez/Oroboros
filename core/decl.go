@@ -150,13 +150,22 @@ func (d *desugarer) sig(name string, c *Claim) *Term {
 		}
 		return d.term(e)
 	}
+	// AN UNSTATED PARAMETER IS NO CLAIM, not the claim `Any`, as a result is (below): `x ∈ Any` states the host's whole set of
+	// values (ADR 0045), and `x` states nothing, which an entry point may not (ADR 0206). The core spells it `_`, read as `any`
+	// marked Unstated, so every reader of the type sees what it did and the entry point's check sees the difference
+	pset := func(e Expr) *Term {
+		if e == nil && !PlantUnstatedParamIsAny {
+			return Name(UnstatedResult)
+		}
+		return set(e)
+	}
 	params := &Term{Kind: KApp}
 	for _, p := range c.Params {
 		if p.Name == "" {
-			params.Kids = append(params.Kids, set(p.Set))
+			params.Kids = append(params.Kids, pset(p.Set))
 			continue
 		}
-		params.Kids = append(params.Kids, &Term{Kind: KApp, Kids: []*Term{Name(p.Name), set(p.Set)}})
+		params.Kids = append(params.Kids, &Term{Kind: KApp, Kids: []*Term{Name(p.Name), pset(p.Set)}})
 	}
 	// AN UNSTATED RESULT IS NO CLAIM, not the claim `Any`: `(Any)` states one
 	// result of any set, and a header that states none leaves the arity to
@@ -174,6 +183,10 @@ func (d *desugarer) sig(name string, c *Claim) *Term {
 	}
 	return t
 }
+
+// PlantUnstatedParamIsAny spells an unstated parameter `any`, as before: a stated `Any` and no set are one again
+// (TestAnEntryPointsAnyIsAStatedSet).
+var PlantUnstatedParamIsAny bool
 
 // variant is D of a variant declaration.
 func (d *desugarer) variant(v *VariantDecl) *Term {

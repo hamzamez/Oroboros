@@ -6951,3 +6951,34 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `gauntlet/differential/cases/fnv64-fold.oro java`
 - emitted text changed — `gauntlet/differential/cases/fnv64.oro java`
 - emitted text changed — `gauntlet/differential/cases/pairs.oro java`
+
+## 2026-12-03 — on 840288ee, with uncommitted changes
+
+**Reason:** step 5(a): the differential's limb-subdiv, shift-div, string-escapes and utf8-widths state their entry points' sets (ADR 0206): 38 more operations proven (14,468 -> 14,506 of 14,520), string-escapes and utf8-widths now emit on Go and the JVM; the texts their typed parameters'
+
+1087 runs: 732 emitted, 355 refused; 14506 of 14520 integer operations bounded, 2128 of 2446 loops proven. compiler pass, differential pass, tooling pass.
+
+22 change(s):
+
+- emitted text changed — `gauntlet/differential/cases/limb-subdiv.oro browser`
+- compiler output changed — `gauntlet/differential/cases/limb-subdiv.oro browser`
+- emitted text changed — `gauntlet/differential/cases/limb-subdiv.oro go`
+- compiler output changed — `gauntlet/differential/cases/limb-subdiv.oro go`
+- emitted text changed — `gauntlet/differential/cases/limb-subdiv.oro java`
+- compiler output changed — `gauntlet/differential/cases/limb-subdiv.oro java`
+- emitted text changed — `gauntlet/differential/cases/limb-subdiv.oro windows`
+- compiler output changed — `gauntlet/differential/cases/limb-subdiv.oro windows`
+- emitted text changed — `gauntlet/differential/cases/shift-div.oro browser`
+- compiler output changed — `gauntlet/differential/cases/shift-div.oro browser`
+- emitted text changed — `gauntlet/differential/cases/shift-div.oro go`
+- compiler output changed — `gauntlet/differential/cases/shift-div.oro go`
+- emitted text changed — `gauntlet/differential/cases/shift-div.oro java`
+- compiler output changed — `gauntlet/differential/cases/shift-div.oro java`
+- emitted text changed — `gauntlet/differential/cases/shift-div.oro windows`
+- compiler output changed — `gauntlet/differential/cases/shift-div.oro windows`
+- now emits — `gauntlet/differential/cases/string-escapes.oro go`
+- now emits — `gauntlet/differential/cases/string-escapes.oro java`
+- emitted text changed — `gauntlet/differential/cases/string-escapes.oro windows`
+- now emits — `gauntlet/differential/cases/utf8-widths.oro go`
+- now emits — `gauntlet/differential/cases/utf8-widths.oro java`
+- emitted text changed — `gauntlet/differential/cases/utf8-widths.oro windows`

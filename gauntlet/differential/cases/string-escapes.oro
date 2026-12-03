@@ -25,4 +25,4 @@
 // the general escape is exercised on a value every host must agree about.
 // inputs: 0
 // expect: A	"\z
-export fn run(n) { "\u{41}\t\"\\\u{7A}" }
+export fn run(n ∈ 0..0) { "\u{41}\t\"\\\u{7A}" }

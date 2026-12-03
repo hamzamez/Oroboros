@@ -3,70 +3,7 @@
 package gauntlet
 
 func GenRun(v0 int) int {
-	v3 := int(v0 + 1)
-	var v9 int
-	if (((v3 ^ v0) & (v3 ^ 1)) < 0) {
-		panic("int overflow")
-	} else {
-		v9 = v3
-	}
-	v11 := int(0 - v9)
-	var v17 int
-	if ((v9 & v11) < 0) {
-		panic("int overflow")
-	} else {
-		v17 = v11
-	}
-	v31 := (2 == -1)
-	var v38 int
-	if (v31 && (v17 == -9223372036854775808)) {
-		panic("int overflow")
-	} else {
-		v38 = int(v17 / 2)
-	}
-	v44 := int(v38 * 100)
-	var v71 int
-	if ((!(v38 == 0)) && ((!(int(v44 / v38) == 100)) || ((v38 == -1) && (100 == -9223372036854775808)))) {
-		panic("int overflow")
-	} else {
-		v71 = v44
-	}
-	v74 := (v17 % 8)
-	v75 := int(v71 + v74)
-	var v81 int
-	if (((v75 ^ v71) & (v75 ^ v74)) < 0) {
-		panic("int overflow")
-	} else {
-		v81 = v75
-	}
-	v84 := int(v0 * 300000000)
-	var v111 int
-	if ((!(v0 == 0)) && ((!(int(v84 / v0) == 300000000)) || ((v0 == -1) && (300000000 == -9223372036854775808)))) {
-		panic("int overflow")
-	} else {
-		v111 = v84
-	}
-	v124 := (4 == -1)
-	var v131 int
-	if (v124 && (v111 == -9223372036854775808)) {
-		panic("int overflow")
-	} else {
-		v131 = int(v111 / 4)
-	}
-	v136 := int(v81 + v131)
-	var v142 int
-	if (((v136 ^ v81) & (v136 ^ v131)) < 0) {
-		panic("int overflow")
-	} else {
-		v142 = v136
-	}
-	v144 := int(1000000 + v142)
-	var v150 int
-	if (((v144 ^ 1000000) & (v144 ^ v142)) < 0) {
-		panic("int overflow")
-	} else {
-		v150 = v144
-	}
-	return v150
+	v12 := (0 - (v0 + 1))
+	return (1000000 + ((((v12 / 2) * 100) + (v12 % 8)) + ((v0 * 300000000) >> 2)))
 }
 

@@ -83,7 +83,7 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 		}
 		if s := r.Sigs[q]; s != nil {
 			for _, x := range s.Params {
-				if x.Type == "" || x.Type == "any" {
+				if x.Type == "" || x.Unstated || x.Type == "any" && PlantAnyIsUnstated {
 					return nil, fmt.Errorf("%s: its parameter %s states no set: a compiled entry point is called from outside the program, which cannot see what is asked of it (ADR 0206)", u.Name, core.ShowName(x.Name))
 				}
 			}
@@ -154,3 +154,6 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out, nil
 }
+
+// PlantAnyIsUnstated reads a stated `Any` as no set, as before (TestAnEntryPointsAnyIsAStatedSet).
+var PlantAnyIsUnstated bool

@@ -64,7 +64,7 @@ fn bn_div_small(n, a, k) {
     }
 }
 
-export fn run(k) {
+export fn run(k ∈ 0..2) {
     q = bn_div_small(3, bn_sub(3, bn_of(3, 999999999999999), bn_of(3, 14000000)), 7)
     at(q, k) + at(q, k + 1) * 100000000
 }

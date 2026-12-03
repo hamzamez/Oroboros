@@ -925,9 +925,9 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
-- **Provability**: **14,468 of 14,520** integer operations proven inside their target's word, the 52 left
-  meant to be refused (`examples/int/`, `kara`) or in a case whose `run` takes an unbounded parameter
-  (`shift-div`, `limb-subdiv`) or a host map's count (`wordcount`); **2,128 of 2,446** loops proven to
+- **Provability**: **14,506 of 14,520** integer operations proven inside their target's word, the 14 left
+  meant to be refused (`examples/int/`, `kara`) or a host map's count (`wordcount`; `shift-div` and `limb-subdiv`
+  state their sets since step 5, stepfive-2026-12-03); **2,128 of 2,446** loops proven to
   terminate (size-change termination; of the 318 left, one is TinyRetroPad's loop over its messages, whose end is Windows', twelve are `words`' (`examples/map/words.oro`: its scans, and on windows its map's heap and slots), two are `pe`'s on windows, which compiles there since ADR 0176, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 38 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21, shortcircuit-win's since disjuncts-2026-11-27), among
   them `wc`'s and `wc-nested`'s read loops and fourteen windows `os` cell loops whose progress is a
   count the host returns; 252 are Stein's and popcount's loops over numerals (stein's five on JavaScript counted proven until [rhotrace](gauntlet/results/rhotrace-2026-12-02.md), on facts a wrong ascription had made ⊥), whose measures, a

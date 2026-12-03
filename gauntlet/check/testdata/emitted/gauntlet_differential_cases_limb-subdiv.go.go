@@ -3,133 +3,127 @@
 package gauntlet
 
 func GenRun(v0 int) int {
-	v3 := make([]uint32, 3)
-	var v2 []uint32
-	v7 := v3
-	var v8 int = 0
-	var v9 int = 999999999999999
-	for ; ; v8 = (v8 + 1) {
-		if (v8 >= 3) {
+	v11 := make([]uint32, 3)
+	var v10 []uint32
+	v15 := v11
+	var v16 int = 0
+	var v17 int = 999999999999999
+	for ; ; v16 = (v16 + 1) {
+		if (v16 >= 3) {
 			break
 		}
-		v7[v8] = uint32((v9 & 16777215))
-		v9 = (v9 >> 24)
+		v15[v16] = uint32((v17 & 16777215))
+		v17 = (v17 >> 24)
 		continue
 	}
-	v2 = v7
-	v23 := make([]uint32, 3)
-	var v22 []uint32
-	v27 := v23
-	var v28 int = 0
-	var v29 int = 14000000
-	for ; ; v28 = (v28 + 1) {
-		if (v28 >= 3) {
+	v10 = v15
+	v31 := make([]uint32, 3)
+	var v30 []uint32
+	v35 := v31
+	var v36 int = 0
+	var v37 int = 14000000
+	for ; ; v36 = (v36 + 1) {
+		if (v36 >= 3) {
 			break
 		}
-		v27[v28] = uint32((v29 & 16777215))
-		v29 = (v29 >> 24)
+		v35[v36] = uint32((v37 & 16777215))
+		v37 = (v37 >> 24)
 		continue
 	}
-	v22 = v27
-	v43 := make([]uint32, 3)
-	var v42 []uint32
-	v47 := v43
-	var v48 int = 0
-	var v49 int = 0
-	for ; ; v48 = (v48 + 1) {
-		if (v48 >= 3) {
+	v30 = v35
+	v51 := make([]uint32, 3)
+	var v50 []uint32
+	v55 := v51
+	var v56 int = 0
+	var v57 int = 0
+	for ; ; v56 = (v56 + 1) {
+		if (v56 >= 3) {
 			break
 		}
-		var v56 int
-		if (v48 < 0) {
-			v56 = 0
+		var v64 int
+		if (v56 < 0) {
+			v64 = 0
 		} else {
-			if (v48 >= len(v2)) {
-				v56 = 0
+			if (v56 >= len(v10)) {
+				v64 = 0
 			} else {
-				v56 = int(v2[v48])
+				v64 = int(v10[v56])
 			}
 		}
-		var v70 int
-		if (v48 < 0) {
-			v70 = 0
+		var v78 int
+		if (v56 < 0) {
+			v78 = 0
 		} else {
-			if (v48 >= len(v22)) {
-				v70 = 0
+			if (v56 >= len(v30)) {
+				v78 = 0
 			} else {
-				v70 = int(v22[v48])
+				v78 = int(v30[v56])
 			}
 		}
-		v83 := ((v56 - v70) - v49)
-		var v86 int
-		if (v83 < 0) {
-			v86 = (v83 + 16777216)
+		v91 := ((v64 - v78) - v57)
+		var v94 int
+		if (v91 < 0) {
+			v94 = (v91 + 16777216)
 		} else {
-			v86 = v83
+			v94 = v91
 		}
-		v47[v48] = uint32(v86)
-		var v96 int
-		if (v83 < 0) {
-			v96 = 1
+		v55[v56] = uint32(v94)
+		var v104 int
+		if (v91 < 0) {
+			v104 = 1
 		} else {
-			v96 = 0
+			v104 = 0
 		}
-		v49 = v96
+		v57 = v104
 		continue
 	}
-	v42 = v47
-	v103 := make([]uint32, 3)
-	var v102 []uint32
-	v107 := v103
-	var v108 int = 2
-	var v109 int = 0
+	v50 = v55
+	v111 := make([]uint32, 3)
+	var v110 []uint32
+	v115 := v111
+	var v116 int = 2
+	var v117 int = 0
 	for {
-		if (v108 < 0) {
+		if (v116 < 0) {
 			break
 		}
-		var v118 int
-		if (v108 < 0) {
-			v118 = 0
+		var v126 int
+		if (v116 < 0) {
+			v126 = 0
 		} else {
-			if (v108 >= len(v42)) {
-				v118 = 0
+			if (v116 >= len(v50)) {
+				v126 = 0
 			} else {
-				v118 = int(v42[v108])
+				v126 = int(v50[v116])
 			}
 		}
-		v130 := ((v109 * 16777216) + v118)
-		v107[v108] = uint32((v130 / 7))
-		v108, v109 = (v108 - 1), (v130 % 7)
+		v138 := ((v117 * 16777216) + v126)
+		v115[v116] = uint32((v138 / 7))
+		v116, v117 = (v116 - 1), (v138 % 7)
 		continue
 	}
-	v102 = v107
-	var v140 int
+	v110 = v115
+	var v148 int
 	if (v0 < 0) {
-		v140 = 0
+		v148 = 0
 	} else {
-		if (v0 >= len(v102)) {
-			v140 = 0
+		if (v0 >= len(v110)) {
+			v148 = 0
 		} else {
-			v140 = int(v102[v0])
+			v148 = int(v110[v0])
 		}
 	}
-	v153 := int(v0 + 1)
-	var v159 int
-	if (((v153 ^ v0) & (v153 ^ 1)) < 0) {
-		panic("int overflow")
+	v161 := (v0 + 1)
+	var v164 int
+	if (v161 < 0) {
+		v164 = 0
 	} else {
-		v159 = v153
-	}
-	var v163 int
-	if (v159 < 0) {
-		v163 = 0
-	} else {
-		if (v159 >= len(v102)) {
-			v163 = 0
+		if (v161 >= len(v110)) {
+			v164 = 0
 		} else {
-			v163 = int(v102[v159])
+			v164 = int(v110[v161])
 		}
 	}
-	return (v140 + (v163 * 100000000))
+	return (v148 + (v164 * 100000000))
 }
 

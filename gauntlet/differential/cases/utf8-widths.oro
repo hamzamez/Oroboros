@@ -19,4 +19,4 @@
 // `Character.toChars`.
 // inputs: 0
 // expect: Aé日🙂
-export fn run(n) { string_of(65) ++ string_of(233) ++ (string_of(26085) ++ string_of(128578)) }
+export fn run(n ∈ 0..0) { string_of(65) ++ string_of(233) ++ (string_of(26085) ++ string_of(128578)) }

@@ -99,6 +99,9 @@ In the order hamza set (a wrong answer first, then what a program needs), and th
 
 1. **Step 4's exit, for hamza** (§6 below). Step 5 begins with whichever he decides.
 2. **Step 5, the evaluator the compiler**, in sub-steps each with its check:
+   - *(a) done for the corpus, (c) read* ([stepfive](../gauntlet/results/stepfive-2026-12-03.md)): three natives were misread
+     (`Any` is a set), four cases state their sets (+38 operations proven), the book's seven sent to the book session (L29); the
+     LESS a count per instance, no site lost.
    - (a) **the 25 LOST**: each program states its entry point's sets (ADR 0206), in the corpus and the book. A program's change,
      not the compiler's.
    - (b) **the 10 GAINED**: the book's chapters say what the evaluator proves and accepts (the book session, through the

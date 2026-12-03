@@ -1,25 +1,10 @@
 # The evaluator's differences from the compiler it replaces (ADR 0207), each with its reason: kind, target, program, why.
 # eval/gate_test.go fails on a difference not here and on one here that is gone.
-LOST	go	gauntlet/differential/cases/limb-subdiv.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
-LOST	go	gauntlet/differential/cases/shift-div.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
-LOST	java	gauntlet/differential/cases/limb-subdiv.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
-LOST	java	gauntlet/differential/cases/shift-div.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
-LOST	browser	examples/native/generic-js.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
-LOST	browser	examples/native/smooth-js.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
-LOST	browser	examples/native/wordcount-js.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
-LOST	browser	gauntlet/differential/cases/limb-subdiv.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
-LOST	browser	gauntlet/differential/cases/shift-div.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
-LOST	browser	gauntlet/differential/cases/string-escapes.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
-LOST	browser	gauntlet/differential/cases/utf8-widths.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
 LESS	windows	examples/io/cmp.oro	step 3: a definition inlined at each call, each copy counted
 LESS	windows	examples/io/roundtrip.oro	step 3: a definition inlined at each call, each copy counted
 LESS	windows	examples/logic/bsearch.oro	step 3: a definition inlined at each call, each copy counted
 LESS	windows	examples/map/twosum.oro	step 3: a definition inlined at each call, each copy counted
 LESS	windows	examples/pe/pe.oro	step 3: a definition inlined at each call, each copy counted
-LOST	windows	gauntlet/differential/cases/limb-subdiv.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
-LOST	windows	gauntlet/differential/cases/shift-div.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
-LOST	windows	gauntlet/differential/cases/string-escapes.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
-LOST	windows	gauntlet/differential/cases/utf8-widths.oro	ADR 0206: a compiled entry point states its sets; the program states them at step 5's baseline
 LOST	go	docs/book/code/choice/chain.oro	ADR 0206: a compiled entry point states its sets
 LOST	go	docs/book/code/choice/clamp.oro	ADR 0206: a compiled entry point states its sets
 LOST	go	docs/book/code/choice/connectives.oro	ADR 0206: a compiled entry point states its sets

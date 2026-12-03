@@ -717,17 +717,31 @@ export fn sum_to(n ∈ 0..2^40) (Int) {
 <!-- gen go docs/book/code/loop/wide-sum.oro -->
 ```go
 …
+    v17 := uint64(0)
+    v18 := uint64(0)
+    for ; ; v16 = (v16 + 1) {
+        if (v16 <= v0) {
             v27l, v27c := bits.Add64(v18, uint64(v16), 0)
             v27h := v27c
-…
+            v30 := int(v17)
+            v32 := int(v27h)
+            v33 := (v30 + v32)
             v17, v18 = uint64(v33), v27l
+            continue
+        }
+        break
+    }
 …
+    v75 := (big.NewInt(int64(4294967296)))
     return (new(big.Int).Add((new(big.Int).Mul((big.NewInt(int64(((int(((v17 >> 0))) * 4294967296) + v64)))), v75)), (big.NewInt(int64((int(v18) & 4294967295))))))
 }
 ```
 
-The end takes the two words apart into three pieces of 32 bits and puts them together as an
-integer, `h·2⁶⁴ + m·2³² + l`, which is the same number written in base 2³².
+`v17` is the high word and `v18` the low one. Each trip adds `i` to the low word with
+`bits.Add64`, which hands back the carry, and adds the carry to the high word. The end takes the
+two words apart into three pieces (the high word, and the low word's two halves of 32 bits) and
+puts them together as an integer, `(h·2³² + m)·2³² + l`, which is the same number written in
+base 2³².
 
 It works for products too, by an argument of its own. Claim more than is true, and see it:
 

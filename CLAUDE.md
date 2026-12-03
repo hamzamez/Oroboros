@@ -135,7 +135,7 @@ division is emulated, `repr divide emulated`, [reciprocal](gauntlet/results/reci
 by the theory with its printer's laws Go's, [jvmlaws](gauntlet/results/jvmlaws-2026-12-03.md), its seven exports 0.85–1.04×; ~~the JVM
 printer's double word deleted but the kernel~~ done, [jvmkernel](gauntlet/results/jvmkernel-2026-12-03.md), `ir` −183 lines);
 5. ~~step 1's open items~~ measured ([random10k](gauntlet/results/random10k-2026-12-03.md): 10,000 random programs through the
-evaluator, none refused, none wrong; a callback writing two buffers refused by its reason, waiting for its program); 5′. the words' row of a residue by a minimum cut; 6. step 3's 16 KB, step 5; Q. `-timing` for readonce and rowsonce, the tree's clock, the JVM tokenizer's
+evaluator, none refused, none wrong; a callback writing two buffers refused by its reason, waiting for its program); 5′. the words' row of a residue by a minimum cut; 6. step 3's 16 KB measured ([trpsize](gauntlet/results/trpsize-2026-12-03.md): the text the program's own code, sharing done), step 5; Q. `-timing` for readonce and rowsonce, the tree's clock, the JVM tokenizer's
 mid-run slowdown. **The plan of [assessment-2026-12-01.md](docs/assessment-2026-12-01.md), §5, waits for the rewrite** (the rule hamza's, 2026-11-28: a wrong answer first, then what a
 program needs, a linear extension of what is stated over what): 1. ~~the book's 308, 301, 302, then 304 (a tail under the guarded choice and
 `if`)~~ done, with finding 224 ([tails](gauntlet/results/tails-2026-12-01.md), ADR 0202); 2. Win32's agreed four (a search as a scope, the global heap the target's, FindTextEx's zero; a dialog as a value, its surface first); 3. the book's

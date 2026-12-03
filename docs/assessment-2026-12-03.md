@@ -159,10 +159,15 @@ or its change accepted with its reason:
 5. *Measured* ([random10k](../gauntlet/results/random10k-2026-12-03.md)): 10,000 random programs through the evaluator, none
    refused, none wrong; the two-buffer callback refused by its reason and waiting for a program; sets as data and resolution
    with lines asked for by nothing yet. As planned: **Step 1's open items**, each with its program: sets as data, resolution with lines, a callback writing two buffers.
-5′. **The words' row of a residue by a minimum cut** (B11's third observation). A value computed modulo 2⁶⁴ (`wrap`) has the
+5′. *Settled by the algebra, moved to "deliberately not next"*: on every host the words pass runs on (Go, the JVM, LLVM) S and U
+   are the same 64 bits and a conversion between them is no instruction, so the cut's objective is the text alone; JavaScript,
+   where U is a pair and a conversion costs, does not run the words pass. As planned: **The words' row of a residue by a minimum
+   cut** (B11's third observation). A value computed modulo 2⁶⁴ (`wrap`) has the
    same integer in S and in U, so its row is a choice. The choice that converts least is a minimum s-t cut, Potts' cost, as the
    JVM's `int` and `long` already are (jvmint-2026-12-03). It is judged by Go's machine code, then a clock for windows.
-6. Step 3's 16 KB; step 5.
+6. Step 3's 16 KB: *measured* ([trpsize](../gauntlet/results/trpsize-2026-12-03.md)): the 28 KB of text is TinyRetroPad's own
+   code; identical folding finds one pair, LLVM already merges the field copies, `-Oz` is an objective and no law; step 3 at its
+   end by hamza's criterion. Then step 5.
 
 Q. **For a quiet machine**, in this order:
 - `-timing` for readonce and rowsonce;
@@ -172,7 +177,8 @@ Q. **For a quiet machine**, in this order:
 
 ### Deliberately not next
 
-- JavaScript's pair as a theory, until the JVM's is taken.
+- JavaScript's pair as a theory (the JVM's is taken now, jvmkernel-2026-12-03): the next printer's deletion, when its turn comes.
+- The words' row of a residue by a minimum cut (item 5′): no host's conversion between S and U is an instruction.
 - E′ read off P ∖ Z by origins instead of decided again. It saves the solve alone, and the second decision checks the theorem on
   every compile.
 - Any language feature.

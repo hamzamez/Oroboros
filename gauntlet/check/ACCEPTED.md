@@ -6982,3 +6982,19 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - now emits — `gauntlet/differential/cases/utf8-widths.oro go`
 - now emits — `gauntlet/differential/cases/utf8-widths.oro java`
 - emitted text changed — `gauntlet/differential/cases/utf8-widths.oro windows`
+
+## 2026-12-03 — on e8b53adf, with uncommitted changes
+
+**Reason:** Go's package-level names carry the program's name (oroGenBig0, the unit's tables): two programs in one package no longer collide; a renaming alone (α)
+
+1087 runs: 732 emitted, 355 refused; 14506 of 14520 integer operations bounded, 2128 of 2446 loops proven. compiler pass, differential pass, tooling pass.
+
+7 change(s), 7 of them a renaming alone, α-equivalent to the baseline (alpha.go):
+
+- emitted text renamed (α) — `examples/big/popcount.oro go`
+- emitted text renamed (α) — `gauntlet/differential/cases/big-bits.oro go`
+- emitted text renamed (α) — `gauntlet/differential/cases/big-negmid.oro go`
+- emitted text renamed (α) — `gauntlet/differential/cases/big-popcount.oro go`
+- emitted text renamed (α) — `gauntlet/differential/cases/big-sign.oro go`
+- emitted text renamed (α) — `gauntlet/differential/cases/big-signed-ops.oro go`
+- emitted text renamed (α) — `gauntlet/differential/cases/big-subdiv.oro go`

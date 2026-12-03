@@ -18,7 +18,7 @@ import (
 //
 // The classes are each printer's names for its values, which no host or program name shares:
 //   - Go, the JVM and JavaScript: `v`N with its digits' suffixes (`v12h`, `v12l`, `v19c`), and a package-level constant
-//     `oroBig`N, numbered in the order the printer meets it;
+//     `oro`[unit]`Big`N, numbered in the order the printer meets it, its unit the program's name in a package of several;
 //   - LLVM: a local `%`name, a value's, a join's, a block's (`%v3`, `%.join7`, `%.then12`), with a block's definition `.then12:`
 //     its own name without the `%`; and a metadata node `!`N.
 //
@@ -30,7 +30,7 @@ var alphaClasses = map[string][]alphaClass{
 	},
 	"": {
 		{"v", regexp.MustCompile(`\bv[0-9]+[a-z]*\b`)},
-		{"oroBig", regexp.MustCompile(`\boroBig[0-9]+\b`)},
+		{"oroBig", regexp.MustCompile(`\boro[A-Za-z0-9]*Big[0-9]+\b`)},
 	},
 }
 

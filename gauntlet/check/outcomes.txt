@@ -61,7 +61,7 @@
 == examples/big/pair.oro windows emitted ff7c1f0d18f905859cebc88650ed60f5d473b50ca4dd7f344c774410faf230fd
    note: gen-pair: 4 operation(s) in arbitrary precision
    note: gen-pair: 15 of 15 integer operations bounded; 3 of 3 loop(s) proven terminating
-== examples/big/popcount.oro go emitted 7b39740d923864590379083f6b6765a7e4fea08b36b7a1a16d83ab63ed132470
+== examples/big/popcount.oro go emitted a5ef3459b6d3690446dea33c67cb863fb9ecf09d3d85970eb8807a930542c862
    note: gen-main: 7 operation(s) in arbitrary precision
    note: gen-main: 1 of 1 integer operations bounded; 1 of 3 loop(s) proven terminating
    note: gen-run: 8 operation(s) in arbitrary precision
@@ -1820,7 +1820,7 @@
    note: gen-run: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
 == gauntlet/differential/cases/ascription-double.oro windows emitted 0c09ebdec3eaf0919722957759ce1696b70429a9ba19278499a0fe961631ce3b
    note: gen-run: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
-== gauntlet/differential/cases/big-bits.oro go emitted 7526324ed054b6a92d2b1310a3ce779d2b947677527d6cfa0177dbc159b66f4b
+== gauntlet/differential/cases/big-bits.oro go emitted e7c21f0af0c68f4a5c65d13715f9f0ae2ca30d6bb003f9116f62b66203328e16
 == gauntlet/differential/cases/big-bits.oro browser emitted 48c993c77f31b49d8dc2bb2a1694f729e4ac2902168e2fc01c4c6826d3b8b6a8
    note: gen-calc: 2 operation(s) in arbitrary precision
 == gauntlet/differential/cases/big-bits.oro java emitted 50d2820555a79c0adaf88103dcea9d56065ab216983643de5c191465c1237673
@@ -1864,7 +1864,7 @@
 == gauntlet/differential/cases/big-nat-ops.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/big-nat-ops.oro java emitted eb02e1b06b7d29cfdfc76be12ee718854d6ca4064e4207ebb599d31ac7903dc6
 == gauntlet/differential/cases/big-nat-ops.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== gauntlet/differential/cases/big-negmid.oro go emitted 800d3866d2ac2a0a99c929d888199a15a6f90d00d9884f4418751af9b31e0a9d
+== gauntlet/differential/cases/big-negmid.oro go emitted 6968d8d8c78ccef8542d83c4efae98aa648020bbc0bf24a0b59a01c8e379f280
    note: gen-calc: 3 operation(s) in arbitrary precision
 == gauntlet/differential/cases/big-negmid.oro browser emitted 9d7793de4fdaeb8b531cfa0922c995acd0cd4d56a29c08c34120c63b6f4fdfa1
    note: gen-calc: 3 operation(s) in arbitrary precision
@@ -1873,7 +1873,7 @@
 == gauntlet/differential/cases/big-negmid.oro windows emitted b10b461e534597d28dd2f8a35c10691fa7b0feedaef92240cbef11e8c7d5fb47
    note: gen-calc: 9 operation(s) in arbitrary precision
    note: gen-calc: 51 of 51 integer operations bounded; 11 of 11 loop(s) proven terminating
-== gauntlet/differential/cases/big-popcount.oro go emitted ed01ff19ba3ed64aadad134c48997afaaa074851b787d0c9308ab6134c0e9f33
+== gauntlet/differential/cases/big-popcount.oro go emitted 411050372b757cbdf87aff3f9389765ca2b8c2bf4b2b699e051ab531432a055c
    note: gen-calc: 14 operation(s) in arbitrary precision
    note: gen-calc: 10 of 10 integer operations bounded; 5 of 9 loop(s) proven terminating
 == gauntlet/differential/cases/big-popcount.oro browser emitted 8a11666cc6f40f3a9fa8c5523dd5ab60aaf2df0361abf0e4ca7d5e54fac44384
@@ -1895,7 +1895,7 @@
 == gauntlet/differential/cases/big-select.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/big-select.oro java emitted eff2aa0dc26f15d2b0e12b23289904112725fe2766d30fa48b489cf1df9946f4
 == gauntlet/differential/cases/big-select.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== gauntlet/differential/cases/big-sign.oro go emitted 82ebc62db946aed918a2e78591a0046ecdf3f945708751c0799732cf7c4eea22
+== gauntlet/differential/cases/big-sign.oro go emitted 6eb220fb2ac7c706a92fd4e846c42c740c348339f814c675d60df53cac487f8e
    note: gen-calc: 1 operation(s) in arbitrary precision
 == gauntlet/differential/cases/big-sign.oro browser emitted 0c4e46a427e04ebd4a09a0e660f3bff83ea96dda482df6761a634961a80b0415
    note: gen-calc: 1 operation(s) in arbitrary precision
@@ -1904,7 +1904,7 @@
 == gauntlet/differential/cases/big-sign.oro windows emitted 3b4d9415117c51587831c1b9a954cb9396e271923104fc444bb24746c0f6a86a
    note: gen-calc: 19 operation(s) in arbitrary precision
    note: gen-calc: 160 of 160 integer operations bounded; 34 of 34 loop(s) proven terminating
-== gauntlet/differential/cases/big-signed-ops.oro go emitted b56a9537ade6146764b1c39da111fb7d2ca2f0da8713da18b6534b16bd97ad3d
+== gauntlet/differential/cases/big-signed-ops.oro go emitted 9dc8e8b8f41e05e6b1c52fcca2506fc38e651a8f0a0fa1164c9867f3e7d94ad5
    note: gen-calc: 2 operation(s) in arbitrary precision
    note: gen-calc: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 == gauntlet/differential/cases/big-signed-ops.oro browser emitted 5dc300ea7ecca2b7f3dadae793f8e6ae6e69a9a2097b4612c2659b8205b3e3d7
@@ -1935,7 +1935,7 @@
    note: gen-calc: 245 operation(s) in arbitrary precision
    note: gen-calc: 1057 operation(s) or conversion(s) in the unsigned word
    note: gen-calc: 1113 of 1113 integer operations bounded; 126 of 161 loop(s) proven terminating
-== gauntlet/differential/cases/big-subdiv.oro go emitted d9792fd5096d9e480579396ca426b8876c116068e26c2bda5e37bc07457ab1d7
+== gauntlet/differential/cases/big-subdiv.oro go emitted cbb2f82b7b91da0f6331a534daf0a1078f12afdfef04aa66370cc047cc8c4530
    note: gen-calc: 4 operation(s) in arbitrary precision
    note: gen-calc: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
 == gauntlet/differential/cases/big-subdiv.oro browser emitted fa194b12b56a9db1706665b39428404f3e1e73a106154de318c7089567955a2c

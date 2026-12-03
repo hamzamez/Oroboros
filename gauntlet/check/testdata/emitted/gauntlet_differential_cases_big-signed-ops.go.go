@@ -4,35 +4,35 @@ package gauntlet
 
 import "math/big"
 
-var oroBig0, _ = new(big.Int).SetString("515376653370273342632913923803380576748738381376", 10)
-var oroBig1, _ = new(big.Int).SetString("-515379255455487307843555541690102664608845803251", 10)
-var oroBig2, _ = new(big.Int).SetString("-3607642645124079317255227908359348908914752654007", 10)
-var oroBig3, _ = new(big.Int).SetString("-515375974604087518773904808051197119110750", 10)
-var oroBig4, _ = new(big.Int).SetString("-515377520732011331036461129765621272702107522001", 10)
-var oroBig5, _ = new(big.Int).SetString("-867361737988403547205962240695953369140625", 10)
-var oroBig6, _ = new(big.Int).SetString("-112134671628500858351345486069873246208", 10)
+var oroGenBig0, _ = new(big.Int).SetString("515376653370273342632913923803380576748738381376", 10)
+var oroGenBig1, _ = new(big.Int).SetString("-515379255455487307843555541690102664608845803251", 10)
+var oroGenBig2, _ = new(big.Int).SetString("-3607642645124079317255227908359348908914752654007", 10)
+var oroGenBig3, _ = new(big.Int).SetString("-515375974604087518773904808051197119110750", 10)
+var oroGenBig4, _ = new(big.Int).SetString("-515377520732011331036461129765621272702107522001", 10)
+var oroGenBig5, _ = new(big.Int).SetString("-867361737988403547205962240695953369140625", 10)
+var oroGenBig6, _ = new(big.Int).SetString("-112134671628500858351345486069873246208", 10)
 
 func GenCalc(v0 int) *big.Int {
 	var v31 *big.Int
 	if (v0 == 0) {
-		v31 = new(big.Int).Set(oroBig0)
+		v31 = new(big.Int).Set(oroGenBig0)
 	} else {
 		if (v0 == 1) {
-			v31 = new(big.Int).Set(oroBig1)
+			v31 = new(big.Int).Set(oroGenBig1)
 		} else {
 			if (v0 == 2) {
-				v31 = new(big.Int).Set(oroBig2)
+				v31 = new(big.Int).Set(oroGenBig2)
 			} else {
 				if (v0 == 3) {
-					v31 = new(big.Int).Set(oroBig3)
+					v31 = new(big.Int).Set(oroGenBig3)
 				} else {
 					if (v0 == 4) {
-						v62 := (int(new(big.Int).Rem(oroBig4, big.NewInt(int64(1000003))).Int64()))
+						v62 := (int(new(big.Int).Rem(oroGenBig4, big.NewInt(int64(1000003))).Int64()))
 						v63 := (big.NewInt(int64(v62)))
 						v31 = v63
 					} else {
 						if (v0 == 5) {
-							v70 := (oroBig4.Cmp(oroBig5) < 0)
+							v70 := (oroGenBig4.Cmp(oroGenBig5) < 0)
 							if v70 {
 								v72 := (big.NewInt(int64(1)))
 								v31 = v72
@@ -41,7 +41,7 @@ func GenCalc(v0 int) *big.Int {
 								v31 = v74
 							}
 						} else {
-							v31 = new(big.Int).Set(oroBig6)
+							v31 = new(big.Int).Set(oroGenBig6)
 						}
 					}
 				}

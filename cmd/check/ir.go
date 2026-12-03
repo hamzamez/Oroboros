@@ -192,6 +192,9 @@ func printText(targets map[string]*emit.Target, source, target string, p *ir.Pro
 		return "", err
 	}
 	emit.ResetImports()
+	// the unit gen printed the sweep's files under, which names none (emit.GoUnit)
+	emit.GoUnit = emit.GoUnitOf("")
+	defer func() { emit.GoUnit = "" }()
 	funcs := map[string]string{}
 	for _, f := range p.Funcs {
 		var code string

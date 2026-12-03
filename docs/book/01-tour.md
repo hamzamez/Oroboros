@@ -473,9 +473,9 @@ of that same limit.) Here the product is 10²⁰, exactly, on every host:
 func TourMain() *big.Int {
     v1 := (strconv.Itoa(144))
     fmt.Println(v1)
-    v9 := (oroBig0.String())
+    v9 := (oroTourBig0.String())
     fmt.Println(v9)
-    return new(big.Int).Set(oroBig0)
+    return new(big.Int).Set(oroTourBig0)
 }
 
 func TourSquare(v0 *big.Int) *big.Int {
@@ -487,7 +487,7 @@ func TourSquare(v0 *big.Int) *big.Int {
 proves about it.
 `square(12)` is 144, which fits a word, so it is the constant 144. `square(10000000000)` is
 computed while compiling too, exactly, since an integer is an integer at any size, and 10²⁰ does not fit a
-word, so it is a constant of Go's `*big.Int`, `oroBig0`, made once when the program starts; returned, it is a copy, since a
+word, so it is a constant of Go's `*big.Int`, `oroTourBig0`, made once when the program starts; returned, it is a copy, since a
 `*big.Int` can be written into. And `square` itself, which a host may call with any integer, takes
 and returns a `*big.Int`, because nothing bounds its `n`.
 

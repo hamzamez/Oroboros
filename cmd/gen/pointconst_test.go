@@ -73,13 +73,13 @@ func TestAConstantIsTheHostsOwn(t *testing.T) {
 	// *big.Int is mutable, so a shared constant leaves a function as a copy;
 	// PlantSharedConstantMoved hands the caller the constant itself
 	const ret = "export fn k() (Int) { 18446744073709551616 }\n"
-	if code, err := surfaceGen(t, "go", map[string]string{"p.oro": ret}); err != nil || !strings.Contains(code, "return new(big.Int).Set(oroBig0)") {
+	if code, err := surfaceGen(t, "go", map[string]string{"p.oro": ret}); err != nil || !strings.Contains(code, "return new(big.Int).Set(oroGenBig0)") {
 		t.Errorf("Go should return a copy of the shared constant: %v\n%s", err, code)
 	}
 	ir.PlantSharedConstantMoved = true
 	code, err = surfaceGen(t, "go", map[string]string{"p.oro": ret})
 	ir.PlantSharedConstantMoved = false
-	if err != nil || !strings.Contains(code, "return oroBig0") {
+	if err != nil || !strings.Contains(code, "return oroGenBig0") {
 		t.Errorf("with the shared constant moved, Go should return it itself: %v", err)
 	}
 }

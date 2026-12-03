@@ -4,11 +4,11 @@ package gauntlet
 
 import "math/big"
 
-var oroBig0, _ = new(big.Int).SetString("123456789012345678901234567890", 10)
-var oroBig1, _ = new(big.Int).SetString("98765432109876543210", 10)
+var oroGenBig0, _ = new(big.Int).SetString("123456789012345678901234567890", 10)
+var oroGenBig1, _ = new(big.Int).SetString("98765432109876543210", 10)
 
 func GenCalc(v0 int) *big.Int {
 	v29 := (big.NewInt(int64(4)))
-	return (new(big.Int).Quo((new(big.Int).Sub((new(big.Int).Mul(oroBig0, (big.NewInt(int64((v0 + 7)))))), (new(big.Int).Mul(oroBig1, (big.NewInt(int64((v0 + 3)))))))), v29))
+	return (new(big.Int).Quo((new(big.Int).Sub((new(big.Int).Mul(oroGenBig0, (big.NewInt(int64((v0 + 7)))))), (new(big.Int).Mul(oroGenBig1, (big.NewInt(int64((v0 + 3)))))))), v29))
 }
 

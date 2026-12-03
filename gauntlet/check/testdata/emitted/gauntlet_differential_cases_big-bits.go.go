@@ -4,114 +4,114 @@ package gauntlet
 
 import "math/big"
 
-var oroBig0, _ = new(big.Int).SetString("515377520732011331036461129765621272702107522001", 10)
-var oroBig1, _ = new(big.Int).SetString("-867361737988403547205962240695953369140625", 10)
-var oroBig2, _ = new(big.Int).SetString("-1798465042647412146620280340569649349251249", 10)
-var oroBig3, _ = new(big.Int).SetString("867361737988403547205962240695953369140625", 10)
-var oroBig4, _ = new(big.Int).SetString("-16492080663424362593166756152499880726467440704032", 10)
+var oroGenBig0, _ = new(big.Int).SetString("515377520732011331036461129765621272702107522001", 10)
+var oroGenBig1, _ = new(big.Int).SetString("-867361737988403547205962240695953369140625", 10)
+var oroGenBig2, _ = new(big.Int).SetString("-1798465042647412146620280340569649349251249", 10)
+var oroGenBig3, _ = new(big.Int).SetString("867361737988403547205962240695953369140625", 10)
+var oroGenBig4, _ = new(big.Int).SetString("-16492080663424362593166756152499880726467440704032", 10)
 
 func GenCalc(v0 int) *big.Int {
 	var v42 *big.Int
 	if (v0 == 0) {
-		v44 := (new(big.Int).And(oroBig0, oroBig1))
+		v44 := (new(big.Int).And(oroGenBig0, oroGenBig1))
 		v42 = v44
 	} else {
 		if (v0 == 1) {
-			v49 := (new(big.Int).Or(oroBig0, oroBig1))
+			v49 := (new(big.Int).Or(oroGenBig0, oroGenBig1))
 			v42 = v49
 		} else {
 			if (v0 == 2) {
-				v54 := (new(big.Int).Xor(oroBig0, oroBig1))
+				v54 := (new(big.Int).Xor(oroGenBig0, oroGenBig1))
 				v42 = v54
 			} else {
 				if (v0 == 3) {
-					v59 := (new(big.Int).And(oroBig1, oroBig2))
+					v59 := (new(big.Int).And(oroGenBig1, oroGenBig2))
 					v42 = v59
 				} else {
 					if (v0 == 4) {
-						v64 := (new(big.Int).Or(oroBig1, oroBig2))
+						v64 := (new(big.Int).Or(oroGenBig1, oroGenBig2))
 						v42 = v64
 					} else {
 						if (v0 == 5) {
-							v69 := (new(big.Int).Xor(oroBig1, oroBig2))
+							v69 := (new(big.Int).Xor(oroGenBig1, oroGenBig2))
 							v42 = v69
 						} else {
 							if (v0 == 6) {
-								v74 := (new(big.Int).Not(oroBig0))
+								v74 := (new(big.Int).Not(oroGenBig0))
 								v42 = v74
 							} else {
 								if (v0 == 7) {
-									v79 := (new(big.Int).Not(oroBig1))
+									v79 := (new(big.Int).Not(oroGenBig1))
 									v42 = v79
 								} else {
 									if (v0 == 8) {
-										v85 := (new(big.Int).Lsh(oroBig0, uint(77)))
+										v85 := (new(big.Int).Lsh(oroGenBig0, uint(77)))
 										v42 = v85
 									} else {
 										if (v0 == 9) {
-											v91 := (new(big.Int).Lsh(oroBig1, uint(77)))
+											v91 := (new(big.Int).Lsh(oroGenBig1, uint(77)))
 											v42 = v91
 										} else {
 											if (v0 == 10) {
-												v97 := (new(big.Int).Rsh(oroBig0, uint(70)))
+												v97 := (new(big.Int).Rsh(oroGenBig0, uint(70)))
 												v42 = v97
 											} else {
 												if (v0 == 11) {
-													v103 := (new(big.Int).Rsh(oroBig1, uint(70)))
+													v103 := (new(big.Int).Rsh(oroGenBig1, uint(70)))
 													v42 = v103
 												} else {
 													if (v0 == 12) {
-														v109 := (new(big.Int).Rsh(oroBig1, uint(1000)))
+														v109 := (new(big.Int).Rsh(oroGenBig1, uint(1000)))
 														v110 := (int(v109.Int64()))
 														v111 := (big.NewInt(int64(v110)))
 														v42 = v111
 													} else {
 														if (v0 == 13) {
-															v117 := (new(big.Int).Rsh(oroBig0, uint(1000)))
+															v117 := (new(big.Int).Rsh(oroGenBig0, uint(1000)))
 															v118 := (int(v117.Int64()))
 															v119 := (big.NewInt(int64(v118)))
 															v42 = v119
 														} else {
 															if (v0 == 14) {
 																v125 := (big.NewInt(int64(1000003)))
-																v126 := (new(big.Int).Mod(oroBig1, v125))
+																v126 := (new(big.Int).Mod(oroGenBig1, v125))
 																v127 := (int(v126.Int64()))
 																v128 := (big.NewInt(int64(v127)))
 																v42 = v128
 															} else {
 																if (v0 == 15) {
-																	v133 := (new(big.Int).Mod(oroBig1, oroBig0))
+																	v133 := (new(big.Int).Mod(oroGenBig1, oroGenBig0))
 																	v42 = v133
 																} else {
 																	if (v0 == 16) {
-																		v140 := (new(big.Int).Mod(oroBig0, oroBig3))
+																		v140 := (new(big.Int).Mod(oroGenBig0, oroGenBig3))
 																		v42 = v140
 																	} else {
 																		if (v0 == 17) {
 																			v146 := (big.NewInt(int64(255)))
-																			v147 := (new(big.Int).And(oroBig0, v146))
+																			v147 := (new(big.Int).And(oroGenBig0, v146))
 																			v148 := (int(v147.Int64()))
 																			v149 := (big.NewInt(int64(v148)))
 																			v42 = v149
 																		} else {
 																			if (v0 == 18) {
 																				v155 := (big.NewInt(int64(65535)))
-																				v156 := (new(big.Int).And(oroBig1, v155))
+																				v156 := (new(big.Int).And(oroGenBig1, v155))
 																				v157 := (int(v156.Int64()))
 																				v158 := (big.NewInt(int64(v157)))
 																				v42 = v158
 																			} else {
 																				if (v0 == 19) {
-																					v164 := (new(big.Int).Lsh(oroBig0, uint(5)))
-																					v169 := (new(big.Int).And(v164, oroBig4))
+																					v164 := (new(big.Int).Lsh(oroGenBig0, uint(5)))
+																					v169 := (new(big.Int).And(v164, oroGenBig4))
 																					v42 = v169
 																				} else {
 																					if (v0 == 20) {
-																						v174 := (new(big.Int).Or(oroBig0, oroBig2))
+																						v174 := (new(big.Int).Or(oroGenBig0, oroGenBig2))
 																						v176 := (new(big.Int).Rsh(v174, uint(3)))
 																						v42 = v176
 																					} else {
-																						v178 := (new(big.Int).Xor(oroBig1, oroBig0))
+																						v178 := (new(big.Int).Xor(oroGenBig1, oroGenBig0))
 																						v180 := (new(big.Int).Lsh(v178, uint(64)))
 																						v42 = v180
 																					}

@@ -56,12 +56,26 @@ var (
 	JavaTableDecls = map[string]bool{}
 )
 
+// GoUnit is the program's name in a Go package that may hold several programs' files (cmd/gen's -name, exported): a
+// package-level declaration of the program is named by it as well as by its contents, so two programs of one package declare
+// two names (the gauntlet's jsontok and jsontree each declared the one table of constants they share, stepfive-2026-12-03).
+// Empty where the program is its package (cmd/build's main).
+var GoUnit string
+
+// GoUnitOf is the unit of a program named name, gen's default `gen` where it is named nothing.
+func GoUnitOf(name string) string {
+	if name == "" {
+		name = "gen"
+	}
+	return ExportName(name)
+}
+
 // GoBigConst is the name of the package-level *big.Int holding dec.
 func GoBigConst(dec string) string {
 	if n, ok := GoBigConsts[dec]; ok {
 		return n
 	}
-	n := fmt.Sprintf("oroBig%d", len(GoBigConsts))
+	n := fmt.Sprintf("oro%sBig%d", GoUnit, len(GoBigConsts))
 	GoBigConsts[dec] = n
 	Imports["math/big"] = true
 	return n

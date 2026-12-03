@@ -821,7 +821,7 @@ func (p *printer) stmt(s *ir.Stmt) {
 			for i, x := range xs {
 				el[i] = strconv.FormatInt(x, 10)
 			}
-			n := "oro" + s.Name + "_" + ir.Ident(ty)
+			n := "oro" + emit.GoUnit + s.Name + "_" + ir.Ident(ty) // the program's, in a package of several (emit.GoUnit)
 			emit.GoTableDecls[fmt.Sprintf("var %s = %s{%s}", n, ty, strings.Join(el, ", "))] = true
 			p.define(s.Res[0], n)
 			return

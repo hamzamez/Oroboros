@@ -4,9 +4,9 @@ package gauntlet
 
 import "math/big"
 
-var oroBig0, _ = new(big.Int).SetString("1606938044258990275541962092341162602522202993782792835301375", 10)
-var oroBig1, _ = new(big.Int).SetString("1606938044258990275541962092341162602522202993782792835301376", 10)
-var oroBig2, _ = new(big.Int).SetString("-1606938044258990275541962092341162602522202993782792835301376", 10)
+var oroGenBig0, _ = new(big.Int).SetString("1606938044258990275541962092341162602522202993782792835301375", 10)
+var oroGenBig1, _ = new(big.Int).SetString("1606938044258990275541962092341162602522202993782792835301376", 10)
+var oroGenBig2, _ = new(big.Int).SetString("-1606938044258990275541962092341162602522202993782792835301376", 10)
 
 func GenCalc(v0 int) *big.Int {
 	var v26 *big.Int
@@ -15,11 +15,11 @@ func GenCalc(v0 int) *big.Int {
 		v26 = v29
 	} else {
 		if (v0 == 1) {
-			v26 = new(big.Int).Set(oroBig0)
+			v26 = new(big.Int).Set(oroGenBig0)
 		} else {
-			v26 = new(big.Int).Set(oroBig1)
+			v26 = new(big.Int).Set(oroGenBig1)
 		}
 	}
-	return (new(big.Int).Sub(oroBig2, v26))
+	return (new(big.Int).Sub(oroGenBig2, v26))
 }
 

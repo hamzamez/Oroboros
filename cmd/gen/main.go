@@ -84,6 +84,9 @@ func run(targetDir, src, target, out, name, path string, checked bool, bigRepr s
 	// after printing a function left its packages for the next in the same
 	// process (a test's), an unused `fmt` and `math/big` in a later program
 	emit.ResetImports()
+	// A PACKAGE-LEVEL NAME IS THE PROGRAM'S: gen writes a file into a package that may hold others (the gauntlet's)
+	emit.GoUnit = emit.GoUnitOf(name)
+	defer func() { emit.GoUnit = "" }()
 	layers, err := emit.SearchPath(src, targetDir)
 	if err != nil {
 		return err

@@ -158,3 +158,35 @@ once per pass (`words.stmt`, `bigs.stmt`) over §6's three rules. The next step 
 S, U, ℤ with each row's signature a row of one table, the words and the rung its two instances, each move held byte-identical.
 And the several-component carriers (the double word, JavaScript's pair, the limbs): their operations as terms in the language,
 as K(ℕ\*)'s are, [iota-research.md](iota-research.md).
+
+## 10. The rewrite once: one engine, two instances (2026-12-03)
+
+Read off the two rewrites §9 names (`words.stmt` and `conv` in ir/words.go, `bigs.stmt`, `widen`, `word` and `back` in
+ir/big.go), each is §6's three rules over two rows with the conversions between them:
+
+| | the words (S, U) | the rung (word, ℤ) |
+|---|---|---|
+| a ring operation | computed in its result's row, operands by the residue map (`conv` free), a residue changed made `wrap` and ascribed (ADR 0210) | computed in ℤ when the result is held there, operands by the inclusion (`widen`); a closed term its constant (ADR 0157) |
+| an order operation | the row holding both: S, else U (a quotient taken back), else decided by the facts, else refused | ℤ when either operand is held there, else the word |
+| a declared position | `conv` with its obligation, refused by name | `word` (the retraction, its fact stated by `back`), refused by name |
+| up the chain | S → U, `u64-of` | S → ℤ, `big-of`, a constant past the word its spine or the host's constant, U on a pair `pair-bigint` |
+| down the chain | U → S, `int-of-u64` | ℤ → S, `big-word` and the ascription of its fact |
+
+So the engine is: a chain of rows r₀ < r₁ (each with its IR type and signature, `intRows`), `up(v)` and `down(v, obligation)`
+between them, and `stmt` as the three rules, each rule a function of the rows of its values and the row's signature. The words
+are its instance on (S, U), the rung on (S, ℤ); each keeps its own `up` and `down`, which is where the rows differ (spines,
+pairs, the retraction's fact).
+
+**Why two instances and not one pass**: the passes run in an order (the rung, then the double word, then the words), and every
+emitted value is numbered by when it is made. One walk over {S, U, ℤ} would make the conversions in another order and renumber
+every program the check compares. The order is not a choice of ρ (§9: one set of facts, one choice), only of the rewrite, so the
+engine is run twice. Deleting the order is a renumbering, accepted once, and a step after this one.
+
+**The moves**, each byte-identical on the whole sweep, the differential and the book:
+1. the engine's type and the order rule (the simplest, the same structure in both), both passes calling it;
+2. the ring rule, the words' `residue` and the rung's closed constant as each instance's hooks;
+3. the declared position, `conv`'s and `word`'s obligations one function over `down`;
+4. the remaining cases of each `stmt` (bits, shifts, calls) moved under the rules or named as an instance's own;
+5. the passes' remaining code (`choose`, `collect`, `solve`) reached through §8's constraint system, ρ's one choice, taken from
+   §9's measurement.
+Each move's witness is the emission itself; each pass's planted faults stay where their rules land.

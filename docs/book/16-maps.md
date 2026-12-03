@@ -125,8 +125,7 @@ func StateLookup(v0 int) int {
     if ok16 {
         v16 = 0
     }
-    v19 := (v16 == 0)
-    if v19 {
+    if (v16 == 0) {
         return v17
     }
     return 0
@@ -295,15 +294,11 @@ func StateDistinct(v0 []uint32) int {
     var v10 int = 0
     var v8 int
     for ; ; v10 = (v10 + 1) {
-        v11 := len(v0)
-        v12 := (v10 >= v11)
-        if v12 {
-            v15 := len(v9)
-            v8 = v15
+        if (v10 >= len(v0)) {
+            v8 = len(v9)
             break
         }
-        v18 := int(v0[v10])
-        v9[v18] = 1
+        v9[int(v0[v10])] = 1
         continue
     }
     v5 = v8

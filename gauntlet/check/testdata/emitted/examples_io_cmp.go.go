@@ -16,14 +16,10 @@ func GenMain() int {
 	v2 := make([]string, n2)
 	for v3 := 0; v3 < n2; v3++ {
 		var e2 string
-		v4 := v0[v3]
-		v5 := (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v4))
-		e2 = v5
+		e2 = (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v0[v3]))
 		v2[v3] = e2
 	}
-	v6 := len(v2)
-	v8 := (v6 < 3)
-	if v8 {
+	if (len(v2) < 3) {
 		fmt.Println("usage: cmp FILE1 FILE2")
 		return 2
 	}
@@ -34,8 +30,7 @@ func GenMain() int {
 	var v26 int = 0
 	v27 := v23
 	for ; ; v26 = (v26 + 1) {
-		v29 := (v26 >= 4096)
-		if v29 {
+		if (v26 >= 4096) {
 			break
 		}
 		v27[v26] = byte(0)
@@ -46,8 +41,7 @@ func GenMain() int {
 	var v41 int = 0
 	v42 := v38
 	for ; ; v41 = (v41 + 1) {
-		v44 := (v41 >= 4096)
-		if v44 {
+		if (v41 >= 4096) {
 			break
 		}
 		v42[v41] = byte(0)
@@ -63,58 +57,38 @@ func GenMain() int {
 	var v65 int = 0
 	var v57 int
 	for ; ; v65 = (v65 + 1) {
-		v68 := (v65 > 0)
-		v69 := (v68 && ((v64 < v62) && (v64 < v63)))
-		if v69 {
-			v86 := (v18 + " ")
-			v87 := (v86 + v20)
-			v89 := (v87 + " differ: byte ")
-			fmt.Print(v89)
-			v93 := (v61 + v64)
-			v95 := (v93 + 1)
-			v96 := (strconv.Itoa(v95))
-			fmt.Println(v96)
+		if ((v65 > 0) && ((v64 < v62) && (v64 < v63))) {
+			fmt.Print((((v18 + " ") + v20) + " differ: byte "))
+			fmt.Println((strconv.Itoa(((v61 + v64) + 1))))
 			v57 = 1
 			break
 		}
-		v103 := (v65 > 0)
-		v104 := (v103 && (v62 < v63))
-		if v104 {
-			v113 := ("cmp: EOF on " + v18)
-			fmt.Println(v113)
+		if ((v65 > 0) && (v62 < v63)) {
+			fmt.Println(("cmp: EOF on " + v18))
 			v57 = 1
 			break
 		}
-		v120 := (v65 > 0)
-		v121 := (v120 && (v63 < v62))
-		if v121 {
-			v130 := ("cmp: EOF on " + v20)
-			fmt.Println(v130)
+		if ((v65 > 0) && (v63 < v62)) {
+			fmt.Println(("cmp: EOF on " + v20))
 			v57 = 1
 			break
 		}
-		v138 := (v65 > 0)
-		v139 := (v138 && (v62 == 0))
-		if v139 {
+		if ((v65 > 0) && (v62 == 0)) {
 			v57 = 0
 			break
 		}
-		v151 := (v65 >= 1000000)
-		v152 := (v151 || (v60 >= 1125899906842624))
-		if v152 {
+		if ((v65 >= 1000000) || (v60 >= 1125899906842624)) {
 			fmt.Println("cmp: too long")
 			v57 = 2
 			break
 		}
 		v166, v167 := os.Open(v18)
-		v168 := (v167 == nil)
-		if v168 {
+		if (v167 == nil) {
 			v169h, v170 := v166.ReadAt(v58, int64(v60))
 			v169 := int(v169h)
 			v166.Close()
-			v172 := (v170 == nil)
 			var v173 error
-			if v172 {
+			if (v170 == nil) {
 				v174 := (io.EOF)
 				v173 = v174
 			} else {
@@ -124,14 +98,12 @@ func GenMain() int {
 			v176 := (errors.Is(v173, v175))
 			if v176 {
 				v177, v178 := os.Open(v20)
-				v179 := (v178 == nil)
-				if v179 {
+				if (v178 == nil) {
 					v180h, v181 := v177.ReadAt(v59, int64(v60))
 					v180 := int(v180h)
 					v177.Close()
-					v183 := (v181 == nil)
 					var v184 error
-					if v183 {
+					if (v181 == nil) {
 						v185 := (io.EOF)
 						v184 = v185
 					} else {
@@ -140,165 +112,98 @@ func GenMain() int {
 					v186 := (io.EOF)
 					v187 := (errors.Is(v184, v186))
 					if v187 {
-						v188 := (v60 + v169)
-						v189 := (v169 < v180)
 						var v190 int
-						if v189 {
+						if (v169 < v180) {
 							v190 = v169
 						} else {
 							v190 = v180
 						}
 						var v197 int = 0
 						for ; ; v197 = (v197 + 1) {
-							v198 := (v197 >= v190)
-							v199 := (v198 || ((v197 >= len(v58)) || (v197 >= len(v59))))
-							if v199 {
+							if ((v197 >= v190) || ((v197 >= len(v58)) || (v197 >= len(v59)))) {
 								break
 							}
-							v216 := int(v58[v197])
-							v217 := int(v59[v197])
-							v218 := (v216 == v217)
-							if v218 {
+							if (int(v58[v197]) == int(v59[v197])) {
 								continue
 							}
 							break
 						}
-						v60, v61, v62, v63, v64 = v188, v60, v169, v180, v197
+						v60, v61, v62, v63, v64 = (v60 + v169), v60, v169, v180, v197
 						continue
 					}
-					v223 := (os.IsNotExist(v184))
-					if v223 {
-						v225 := ("cmp: " + v20)
-						v227 := (v225 + ": ")
-						v229 := (v227 + "not-found")
-						fmt.Println(v229)
+					if (os.IsNotExist(v184)) {
+						fmt.Println(((("cmp: " + v20) + ": ") + "not-found"))
 						v57 = 2
 						break
 					}
-					v234 := (os.IsExist(v184))
-					if v234 {
-						v236 := ("cmp: " + v20)
-						v238 := (v236 + ": ")
-						v240 := (v238 + "exists")
-						fmt.Println(v240)
+					if (os.IsExist(v184)) {
+						fmt.Println(((("cmp: " + v20) + ": ") + "exists"))
 						v57 = 2
 						break
 					}
-					v245 := (os.IsPermission(v184))
-					if v245 {
-						v247 := ("cmp: " + v20)
-						v249 := (v247 + ": ")
-						v251 := (v249 + "permission")
-						fmt.Println(v251)
+					if (os.IsPermission(v184)) {
+						fmt.Println(((("cmp: " + v20) + ": ") + "permission"))
 						v57 = 2
 						break
 					}
-					v257 := ("cmp: " + v20)
-					v259 := (v257 + ": ")
-					v261 := (v259 + "other")
-					fmt.Println(v261)
+					fmt.Println(((("cmp: " + v20) + ": ") + "other"))
 					v57 = 2
 					break
 				}
-				v266 := (os.IsNotExist(v178))
-				if v266 {
-					v268 := ("cmp: " + v20)
-					v270 := (v268 + ": ")
-					v272 := (v270 + "not-found")
-					fmt.Println(v272)
+				if (os.IsNotExist(v178)) {
+					fmt.Println(((("cmp: " + v20) + ": ") + "not-found"))
 					v57 = 2
 					break
 				}
-				v277 := (os.IsExist(v178))
-				if v277 {
-					v279 := ("cmp: " + v20)
-					v281 := (v279 + ": ")
-					v283 := (v281 + "exists")
-					fmt.Println(v283)
+				if (os.IsExist(v178)) {
+					fmt.Println(((("cmp: " + v20) + ": ") + "exists"))
 					v57 = 2
 					break
 				}
-				v288 := (os.IsPermission(v178))
-				if v288 {
-					v290 := ("cmp: " + v20)
-					v292 := (v290 + ": ")
-					v294 := (v292 + "permission")
-					fmt.Println(v294)
+				if (os.IsPermission(v178)) {
+					fmt.Println(((("cmp: " + v20) + ": ") + "permission"))
 					v57 = 2
 					break
 				}
-				v300 := ("cmp: " + v20)
-				v302 := (v300 + ": ")
-				v304 := (v302 + "other")
-				fmt.Println(v304)
+				fmt.Println(((("cmp: " + v20) + ": ") + "other"))
 				v57 = 2
 				break
 			}
-			v309 := (os.IsNotExist(v173))
-			if v309 {
-				v311 := ("cmp: " + v18)
-				v313 := (v311 + ": ")
-				v315 := (v313 + "not-found")
-				fmt.Println(v315)
+			if (os.IsNotExist(v173)) {
+				fmt.Println(((("cmp: " + v18) + ": ") + "not-found"))
 				v57 = 2
 				break
 			}
-			v320 := (os.IsExist(v173))
-			if v320 {
-				v322 := ("cmp: " + v18)
-				v324 := (v322 + ": ")
-				v326 := (v324 + "exists")
-				fmt.Println(v326)
+			if (os.IsExist(v173)) {
+				fmt.Println(((("cmp: " + v18) + ": ") + "exists"))
 				v57 = 2
 				break
 			}
-			v331 := (os.IsPermission(v173))
-			if v331 {
-				v333 := ("cmp: " + v18)
-				v335 := (v333 + ": ")
-				v337 := (v335 + "permission")
-				fmt.Println(v337)
+			if (os.IsPermission(v173)) {
+				fmt.Println(((("cmp: " + v18) + ": ") + "permission"))
 				v57 = 2
 				break
 			}
-			v343 := ("cmp: " + v18)
-			v345 := (v343 + ": ")
-			v347 := (v345 + "other")
-			fmt.Println(v347)
+			fmt.Println(((("cmp: " + v18) + ": ") + "other"))
 			v57 = 2
 			break
 		}
-		v352 := (os.IsNotExist(v167))
-		if v352 {
-			v354 := ("cmp: " + v18)
-			v356 := (v354 + ": ")
-			v358 := (v356 + "not-found")
-			fmt.Println(v358)
+		if (os.IsNotExist(v167)) {
+			fmt.Println(((("cmp: " + v18) + ": ") + "not-found"))
 			v57 = 2
 			break
 		}
-		v363 := (os.IsExist(v167))
-		if v363 {
-			v365 := ("cmp: " + v18)
-			v367 := (v365 + ": ")
-			v369 := (v367 + "exists")
-			fmt.Println(v369)
+		if (os.IsExist(v167)) {
+			fmt.Println(((("cmp: " + v18) + ": ") + "exists"))
 			v57 = 2
 			break
 		}
-		v374 := (os.IsPermission(v167))
-		if v374 {
-			v376 := ("cmp: " + v18)
-			v378 := (v376 + ": ")
-			v380 := (v378 + "permission")
-			fmt.Println(v380)
+		if (os.IsPermission(v167)) {
+			fmt.Println(((("cmp: " + v18) + ": ") + "permission"))
 			v57 = 2
 			break
 		}
-		v386 := ("cmp: " + v18)
-		v388 := (v386 + ": ")
-		v390 := (v388 + "other")
-		fmt.Println(v390)
+		fmt.Println(((("cmp: " + v18) + ": ") + "other"))
 		v57 = 2
 		break
 	}

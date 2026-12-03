@@ -10,17 +10,11 @@ func NativeCentroid(v0 []float64, v1 []float64) float64 {
 	var v13 int = 0
 	var v10 float64
 	for ; ; v13 = (v13 + 1) {
-		v14 := (v13 >= v5)
-		if v14 {
-			v18 := (v11 + v12)
-			v10 = v18
+		if (v13 >= v5) {
+			v10 = (v11 + v12)
 			break
 		}
-		v22 := v0[v13]
-		v23 := (v11 + v22)
-		v24 := v9[v13]
-		v25 := (v12 + v24)
-		v11, v12 = v23, v25
+		v11, v12 = (v11 + v0[v13]), (v12 + v9[v13])
 		continue
 	}
 	return v10

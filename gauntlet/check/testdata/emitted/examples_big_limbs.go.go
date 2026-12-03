@@ -9,14 +9,11 @@ func GenLimb(v0 int) int {
 	var v16 int = 0
 	var v17 int = 1
 	for ; ; v16 = (v16 + 1) {
-		v19 := (v16 >= 64)
-		if v19 {
+		if (v16 >= 64) {
 			break
 		}
-		v23 := (v17 & 16777215)
-		v15[v16] = uint32(v23)
-		v28 := (v17 >> 24)
-		v17 = v28
+		v15[v16] = uint32((v17 & 16777215))
+		v17 = (v17 >> 24)
 		continue
 	}
 	v10 = v15
@@ -24,8 +21,7 @@ func GenLimb(v0 int) int {
 	var v32 int = 2
 	sp31 := make([]uint32, 64)
 	for ; ; v32 = (v32 + 1) {
-		v34 := (v32 > 200)
-		if v34 {
+		if (v32 > 200) {
 			break
 		}
 		clear(sp31)
@@ -35,24 +31,18 @@ func GenLimb(v0 int) int {
 		var v44 int = 0
 		var v45 int = 0
 		for ; ; v44 = (v44 + 1) {
-			v47 := (v44 >= 64)
-			if v47 {
+			if (v44 >= 64) {
 				break
 			}
-			v50 := int(v31[v44])
-			v51 := (v50 * v32)
-			v52 := (v51 + v45)
-			v54 := (v52 & 16777215)
-			v43[v44] = uint32(v54)
-			v59 := (v52 >> 24)
-			v45 = v59
+			v52 := ((int(v31[v44]) * v32) + v45)
+			v43[v44] = uint32((v52 & 16777215))
+			v45 = (v52 >> 24)
 			continue
 		}
 		v38 = v43
 		v31, sp31 = v38, v31
 		continue
 	}
-	v62 := int(v31[v0])
-	return v62
+	return int(v31[v0])
 }
 

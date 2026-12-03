@@ -7,13 +7,10 @@ func GenSumOf(v0 []float64) float64 {
 	var v5 float64 = 0.0
 	var v6 int = 0
 	for ; ; v6 = (v6 + 1) {
-		v7 := (v6 >= v1)
-		if v7 {
+		if (v6 >= v1) {
 			break
 		}
-		v14 := v0[v6]
-		v15 := (v5 + v14)
-		v5 = v15
+		v5 = (v5 + v0[v6])
 		continue
 	}
 	return v5

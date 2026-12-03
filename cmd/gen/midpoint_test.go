@@ -67,7 +67,8 @@ func TestBlochsMidpointIsProven(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Bloch's midpoint on Go: %v", err)
 	}
-	for _, want := range []string{"(uint64(v1))", "(uint64(v0))", "int(v36)", "v0 + v37"} {
+	// Bloch's correction as one expression (its values each read once, written where read): lo + int((hi − lo as U) / 2)
+	for _, want := range []string{"uint64(v1) - uint64(v0)", "/ uint64(2)", "(v0 + int("} {
 		if !strings.Contains(code, want) {
 			t.Errorf("on Go, want the unsigned difference and the signed sum, %q, in\n%s", want, code)
 		}

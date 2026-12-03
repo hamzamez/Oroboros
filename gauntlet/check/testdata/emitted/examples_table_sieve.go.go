@@ -8,24 +8,18 @@ func GenCountPrimes(v0 int) int {
 	v13 := v10
 	var v14 int = 2
 	for ; ; v14 = (v14 + 1) {
-		v15 := (v14 * v14)
-		v16 := (v15 >= v0)
-		if v16 {
+		if ((v14 * v14) >= v0) {
 			break
 		}
-		v19 := v13[v14]
-		if v19 {
+		if v13[v14] {
 			continue
 		}
-		v22 := (v14 * v14)
 		v24 := v13
-		var v25 int = v22
+		var v25 int = (v14 * v14)
 		for {
-			v26 := (v25 < v0)
-			if v26 {
+			if (v25 < v0) {
 				v24[v25] = true
-				v31 := (v25 + v14)
-				v25 = v31
+				v25 = (v25 + v14)
 				continue
 			}
 			break
@@ -37,16 +31,13 @@ func GenCountPrimes(v0 int) int {
 	var v39 int = 0
 	var v40 int = 2
 	for ; ; v40 = (v40 + 1) {
-		v41 := (v40 >= v0)
-		if v41 {
+		if (v40 >= v0) {
 			break
 		}
-		v46 := v9[v40]
-		if v46 {
+		if v9[v40] {
 			continue
 		}
-		v50 := (v39 + 1)
-		v39 = v50
+		v39 = (v39 + 1)
 		continue
 	}
 	return v39

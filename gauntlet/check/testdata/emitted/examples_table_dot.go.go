@@ -3,21 +3,14 @@
 package gauntlet
 
 func GenDot(v0 []float64, v1 []float64) float64 {
-	v16 := len(v0)
-	v17 := v1[:v16]
+	v17 := v1[:len(v0)]
 	var v19 float64 = 0.0
 	var v20 int = 0
 	for ; ; v20 = (v20 + 1) {
-		v21 := len(v0)
-		v22 := (v20 >= v21)
-		if v22 {
+		if (v20 >= len(v0)) {
 			break
 		}
-		v27 := v0[v20]
-		v28 := v17[v20]
-		v29 := (v27 * v28)
-		v30 := (v19 + v29)
-		v19 = v30
+		v19 = (v19 + (v0[v20] * v17[v20]))
 		continue
 	}
 	return v19

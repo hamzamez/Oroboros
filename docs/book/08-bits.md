@@ -399,13 +399,11 @@ note: bits-scale: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven termi
 note: bits-shrink: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func BitsScale(v0 int, v1 int) int {
-    v23 := (v0 << v1)
-    return v23
+    return (v0 << v1)
 }
 
 func BitsShrink(v0 int, v1 int) int {
-    v23 := (v0 >> v1)
-    return v23
+    return (v0 >> v1)
 }
 ```
 
@@ -445,13 +443,11 @@ note: bits-low-mod: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven ter
 note: bits-top: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func BitsLow(v0 int) int {
-    v10 := (v0 & 255)
-    return v10
+    return (v0 & 255)
 }
 
 func BitsLowMod(v0 int) int {
-    v10 := (v0 & 255)
-    return v10
+    return (v0 & 255)
 }
 …
 ```
@@ -641,17 +637,11 @@ export fn middle(c ∈ Colour) (Byte) { green(c) }
 ```go
 …
 func BitsMiddle(v0 int) int {
-    v10 := (v0 >> 8)
-    v12 := (v10 & 255)
-    return v12
+    return ((v0 >> 8) & 255)
 }
 
 func BitsPack(v0 int, v1 int, v2 int) int {
-    v42 := (v0 << 16)
-    v44 := (v1 << 8)
-    v45 := (v42 | v44)
-    v46 := (v45 | v2)
-    return v46
+    return (((v0 << 16) | (v1 << 8)) | v2)
 }
 ```
 
@@ -720,21 +710,18 @@ note: bits-sub32: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven termi
 …
 func BitsAdd32(v0 int, v1 int) int {
     v23 := (v0 + v1)
-    v25 := (v23 & 4294967295)
-    return v25
+    return (v23 & 4294967295)
 }
 
 func BitsStep(v0 int, v1 int) int {
     v23 := (v0 ^ v1)
     v25 := (v23 * 16777619)
-    v27 := (v25 & 4294967295)
-    return v27
+    return (v25 & 4294967295)
 }
 
 func BitsSub32(v0 int, v1 int) int {
     v23 := (v0 - v1)
-    v25 := (v23 & 4294967295)
-    return v25
+    return (v23 & 4294967295)
 }
 ```
 
@@ -894,11 +881,9 @@ export fn step(h ∈ U64, b ∈ 0..255) (U64) { ((h ⊕ b) * 1099511628211) mod 
 note: bits-step: 2 operation(s) or conversion(s) in the unsigned word
 …
 func BitsStep(v0 uint64, v1 int) uint64 {
-    v10 := (int(v0))
-    v11 := (v10 ^ v1)
+    v11 := (int(v0) ^ v1)
     v13 := (v11 * 1099511628211)
-    v14 := (uint64(v13))
-    return v14
+    return uint64(v13)
 }
 ```
 
@@ -985,8 +970,7 @@ note: bits-low: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven termina
 …
 func BitsLow(v0 int, v1 int) int {
     v23 := (v0 * v1)
-    v25 := (v23 & 4294967295)
-    return v25
+    return (v23 & 4294967295)
 }
 ```
 
@@ -1081,10 +1065,8 @@ export fn turn(x ∈ U32) (U32) { rotl8(x) }
 …
 func BitsTurn(v0 int) int {
     v10 := (v0 << 8)
-    v12 := (v0 >> 24)
-    v13 := (v10 | v12)
-    v15 := (v13 & 4294967295)
-    return v15
+    v13 := (v10 | (v0 >> 24))
+    return (v13 & 4294967295)
 }
 ```
 
@@ -1365,15 +1347,12 @@ export fn half(n ∈ Nat) (Nat) { n >> 1 }
 <!-- gen go docs/book/code/bits/hugemask.oro -->
 ```go
 func BitsHalf(v0 *big.Int) *big.Int {
-    v2 := (new(big.Int).Rsh(v0, uint(1)))
-    return v2
+    return (new(big.Int).Rsh(v0, uint(1)))
 }
 
 func BitsLow(v0 *big.Int) int {
     v2 := (big.NewInt(int64(255)))
-    v3 := (new(big.Int).And(v0, v2))
-    v4 := (int(v3.Int64()))
-    return v4
+    return (int((new(big.Int).And(v0, v2)).Int64()))
 }
 ```
 

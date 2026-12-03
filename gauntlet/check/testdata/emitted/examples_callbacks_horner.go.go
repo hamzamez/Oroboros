@@ -11,16 +11,10 @@ func GenMain() int {
 	var v11 int = 0
 	for ; ; v11 = (v11 + 1) {
 		v12 := len(v6)
-		v13 := (v11 < v12)
-		if v13 {
-			v19 := (-1000000000 < v10)
-			v20 := (v19 && (v10 < 1000000000))
+		if (v11 < v12) {
 			var v26 int
-			if v20 {
-				v30 := (v10 * 2)
-				v31 := int(v6[v11])
-				v32 := (v30 + v31)
-				v26 = v32
+			if ((-1000000000 < v10) && (v10 < 1000000000)) {
+				v26 = ((v10 * 2) + int(v6[v11]))
 			} else {
 				v26 = v10
 			}
@@ -29,27 +23,19 @@ func GenMain() int {
 		}
 		break
 	}
-	v37 := (strconv.Itoa(v10))
-	fmt.Println(v37)
+	fmt.Println((strconv.Itoa(v10)))
 	var v44 int = 0
 	var v45 int = 0
 	for ; ; v44 = (v44 + 1) {
-		v47 := (v44 <= 9)
-		if v47 {
+		if (v44 <= 9) {
 			var v55 int = 0
 			var v56 int = 0
 			for ; ; v56 = (v56 + 1) {
 				v57 := len(v6)
-				v58 := (v56 < v57)
-				if v58 {
-					v64 := (-1000000000 < v55)
-					v65 := (v64 && (v55 < 1000000000))
+				if (v56 < v57) {
 					var v71 int
-					if v65 {
-						v74 := (v55 * v44)
-						v75 := int(v6[v56])
-						v76 := (v74 + v75)
-						v71 = v76
+					if ((-1000000000 < v55) && (v55 < 1000000000)) {
+						v71 = ((v55 * v44) + int(v6[v56]))
 					} else {
 						v71 = v55
 					}
@@ -62,46 +48,33 @@ func GenMain() int {
 			var v85 int = 0
 			for ; ; v84 = (v84 + 1) {
 				v87 := len(v6)
-				v88 := (v84 < v87)
-				v89 := (v88 && (v84 < 9))
-				if v89 {
-					v100 := int(v6[v84])
+				if ((v84 < v87) && (v84 < 9)) {
 					var v104 int = 0
 					var v105 int = 1
 					for ; ; v104 = (v104 + 1) {
 						v107 := len(v6)
 						v109 := (v107 - 1)
-						v110 := (v109 - v84)
-						v111 := (v104 < v110)
-						v112 := (v111 && (v105 < 1000000))
-						if v112 {
-							v121 := (v105 * v44)
-							v105 = v121
+						if ((v104 < (v109 - v84)) && (v105 < 1000000)) {
+							v105 = (v105 * v44)
 							continue
 						}
 						break
 					}
-					v122 := (v100 * v105)
-					v123 := (v85 + v122)
-					v85 = v123
+					v85 = (v85 + (int(v6[v84]) * v105))
 					continue
 				}
 				break
 			}
-			v124 := (v55 == v85)
-			v125 := (v124 && (v45 < 10))
 			var v129 int
-			if v125 {
-				v132 := (v45 + 1)
-				v129 = v132
+			if ((v55 == v85) && (v45 < 10)) {
+				v129 = (v45 + 1)
 			} else {
 				v129 = v45
 			}
 			v45 = v129
 			continue
 		}
-		v134 := (strconv.Itoa(v45))
-		fmt.Println(v134)
+		fmt.Println((strconv.Itoa(v45)))
 		break
 	}
 	v139 := (strconv.Itoa(7))

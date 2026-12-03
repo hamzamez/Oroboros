@@ -126,20 +126,17 @@ export fn snapshot(n ∈ 0..100) (Int) {
 <!-- gen go docs/book/code/state/cells.oro -->
 ```go
 func StateBonus(v0 int) int {
-    v10 := (v0 > 50)
     var v11 int
-    if v10 {
+    if (v0 > 50) {
         v11 = 100
     } else {
         v11 = 0
     }
-    v16 := (v11 + v0)
-    return v16
+    return (v11 + v0)
 }
 
 func StateSnapshot(v0 int) int {
-    v10 := (1 + v0)
-    return v10
+    return (1 + v0)
 }
 ```
 
@@ -178,10 +175,8 @@ func StateSumTo(v0 int) int {
     var v12 int = 0
     var v13 int = 1
     for ; ; v13 = (v13 + 1) {
-        v14 := (v13 <= v0)
-        if v14 {
-            v17 := (v12 + v13)
-            v12 = v17
+        if (v13 <= v0) {
+            v12 = (v12 + v13)
             continue
         }
         break
@@ -447,10 +442,8 @@ func StateSquares(v0 int) []int {
     v13 := v10
     var v14 int = 0
     for ; ; v14 = (v14 + 1) {
-        v15 := (v14 < v0)
-        if v15 {
-            v18 := (v14 * v14)
-            v13[v14] = v18
+        if (v14 < v0) {
+            v13[v14] = (v14 * v14)
             continue
         }
         break
@@ -764,8 +757,7 @@ export fn seven(n ∈ 1..100) (Int) {
 func StateSeven(v0 int) int {
     v10 := make([]byte, v0)
     v10[0] = byte(7)
-    v15 := int(v10[0])
-    return v15
+    return int(v10[0])
 }
 ```
 
@@ -1388,11 +1380,8 @@ func StateSquares(v0 []uint16) []uint16 {
     v6 := v0
     var v7 int = 0
     for ; ; v7 = (v7 + 1) {
-        v8 := len(v6)
-        v9 := (v7 < v8)
-        if v9 {
-            v12 := (v7 * v7)
-            v6[v7] = uint16(v12)
+        if (v7 < len(v6)) {
+            v6[v7] = uint16((v7 * v7))
             continue
         }
         break

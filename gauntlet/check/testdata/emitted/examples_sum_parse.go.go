@@ -3,16 +3,12 @@
 package gauntlet
 
 func GenStep(v0 int, v1 int) (int, int) {
-	v24 := (v1 == 0)
-	if v24 {
+	if (v1 == 0) {
 		return 1, 1
 	}
-	v29 := (v0 % v1)
-	v31 := (v29 > 0)
-	if v31 {
+	if ((v0 % v1) > 0) {
 		return 1, 2
 	}
-	v34 := (v0 / v1)
-	return 0, v34
+	return 0, (v0 / v1)
 }
 

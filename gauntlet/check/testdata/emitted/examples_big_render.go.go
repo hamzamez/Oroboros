@@ -6,8 +6,7 @@ import "math/big"
 
 func GenRender(v0 *big.Int) string {
 	v2 := (big.NewInt(int64(0)))
-	v3 := (v0.Cmp(v2) == 0)
-	if v3 {
+	if (v0.Cmp(v2) == 0) {
 		return "0"
 	}
 	var v8 string = ""
@@ -15,42 +14,30 @@ func GenRender(v0 *big.Int) string {
 	var v10 int = 0
 	for ; ; v10 = (v10 + 1) {
 		v12 := (big.NewInt(int64(0)))
-		v13 := (v9.Cmp(v12) == 0)
-		if v13 {
+		if (v9.Cmp(v12) == 0) {
 			break
 		}
-		v15 := (v10 >= 32)
-		if v15 {
+		if (v10 >= 32) {
 			break
 		}
 		v19 := (big.NewInt(int64(100000000)))
 		v20 := (new(big.Int).Quo(v9, v19))
 		v22 := (big.NewInt(int64(0)))
 		v23 := (v20.Cmp(v22) > 0)
-		v27 := (int(new(big.Int).Rem(v9, big.NewInt(int64(100000000))).Int64()))
 		var v29 string = ""
 		var v30 int = 0
-		var v31 int = v27
+		var v31 int = (int(new(big.Int).Rem(v9, big.NewInt(int64(100000000))).Int64()))
 		for ; ; v30 = (v30 + 1) {
-			v33 := (v30 >= 8)
-			if v33 {
+			if (v30 >= 8) {
 				break
 			}
-			v38 := (!v23)
-			v41 := (v38 && ((v31 == 0) && (v30 > 0)))
-			if v41 {
+			if ((!v23) && ((v31 == 0) && (v30 > 0))) {
 				break
 			}
-			v54 := (v31 % 10)
-			v55 := (48 + v54)
-			v56 := (string(rune(v55)))
-			v57 := (v56 + v29)
-			v61 := (v31 / 10)
-			v29, v31 = v57, v61
+			v29, v31 = ((string(rune((48 + (v31 % 10))))) + v29), (v31 / 10)
 			continue
 		}
-		v62 := (v29 + v8)
-		v8, v9 = v62, v20
+		v8, v9 = (v29 + v8), v20
 		continue
 	}
 	return v8

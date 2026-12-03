@@ -107,9 +107,7 @@ go run ./cmd/gen -name compile docs/book/code/compile/twice.oro go twice.go
 note: compile-twice-plus: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func CompileTwicePlus(v0 int) int {
-    v10 := (v0 * 2)
-    v12 := (v10 + 1)
-    return v12
+    return ((v0 * 2) + 1)
 }
 ```
 

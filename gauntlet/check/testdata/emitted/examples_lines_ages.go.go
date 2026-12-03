@@ -21,8 +21,7 @@ func GenMain() int {
 	for ; ; v14 = (v14 + 1) {
 		v15 := (v1.Scan())
 		if v15 {
-			v17 := (v14 >= 16777216)
-			if v17 {
+			if (v14 >= 16777216) {
 				fmt.Println("ages: more than 16777216 lines")
 				v8 = 1
 				break
@@ -35,24 +34,19 @@ func GenMain() int {
 			_, v30 := fmt.Sscan(v25, v26, v27)
 			v31 := *v26
 			v32 := *v27
-			v36 := (v30 == nil)
-			v39 := (v36 && ((v32 >= 0) && ((v32 <= 150) && (v9 < 16777216))))
-			if v39 {
+			if ((v30 == nil) && ((v32 >= 0) && ((v32 <= 150) && (v9 < 16777216)))) {
 				v57 := (v9 + 1)
 				v58 := (v10 + v32)
-				v59 := (v32 > v12)
-				if v59 {
+				if (v32 > v12) {
 					v9, v10, v11, v12 = v57, v58, v31, v32
 					continue
 				}
 				v9, v10 = v57, v58
 				continue
 			}
-			v65 := (v13 < 16777216)
 			var v66 int
-			if v65 {
-				v69 := (v13 + 1)
-				v66 = v69
+			if (v13 < 16777216) {
+				v66 = (v13 + 1)
 			} else {
 				v66 = v13
 			}
@@ -62,12 +56,10 @@ func GenMain() int {
 		v71 := (v1.Err())
 		v72 := (v71 == nil)
 		if v72 {
-			v74 := (v9 == 0)
-			if v74 {
+			if (v9 == 0) {
 				fmt.Println("no people")
 			} else {
-				v83 := (v10 / v9)
-				fmt.Printf("%d people, mean age %d, oldest %s (%d)\n", v9, v83, v11, v12)
+				fmt.Printf("%d people, mean age %d, oldest %s (%d)\n", v9, (v10 / v9), v11, v12)
 			}
 			fmt.Printf("%d lines skipped\n", v13)
 			v8 = 0

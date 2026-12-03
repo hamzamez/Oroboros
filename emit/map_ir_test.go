@@ -31,7 +31,7 @@ func TestAMapReadEmitsCommaOk(t *testing.T) {
 
 	for _, want := range []string{
 		`make\(map\[int\]int, 8\)`,    // build-map, with the capacity
-		`v\d+\[v\d+\] = v\d+`,         // insert, Go's own in-place store
+		`v\d+\[v\d+\] = `,             // insert, Go's own in-place store (its value written where it is read)
 		`v\d+, ok\d+ := v\d+\[v\d+\]`, // the comma-ok read
 	} {
 		if !regexp.MustCompile(want).MatchString(out) {

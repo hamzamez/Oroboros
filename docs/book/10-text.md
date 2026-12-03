@@ -101,9 +101,7 @@ func TextAnswer(v0 bool) string {
 }
 
 func TextGreet(v0 string) string {
-    v2 := ("hello, " + v0)
-    v4 := (v2 + "!")
-    return v4
+    return (("hello, " + v0) + "!")
 }
 ```
 
@@ -558,9 +556,7 @@ export fn letter(i ∈ 0..25) (String) { string_of(97 + i) }
 <!-- gen go docs/book/code/text/letter.oro -->
 ```go
 func TextLetter(v0 int) string {
-    v10 := (97 + v0)
-    v11 := (string(rune(v10)))
-    return v11
+    return (string(rune((97 + v0))))
 }
 ```
 
@@ -603,15 +599,11 @@ export fn wide(n ∈ 0..70000) (String) {
 <!-- gen go docs/book/code/text/hole.oro -->
 ```go
 func TextWide(v0 int) string {
-    v10 := (v0 < 55296)
-    if v10 {
-        v12 := (string(rune(v0)))
-        return v12
+    if (v0 < 55296) {
+        return (string(rune(v0)))
     }
-    v15 := (v0 > 57343)
-    if v15 {
-        v17 := (string(rune(v0)))
-        return v17
+    if (v0 > 57343) {
+        return (string(rune(v0)))
     }
     return "?"
 }
@@ -777,8 +769,7 @@ export fn same(a ∈ String, b ∈ String) (Bool) { a == b }
 <!-- gen go docs/book/code/text/equal.oro -->
 ```go
 func TextSame(v0 string, v1 string) bool {
-    v2 := ((v0 == v1))
-    return v2
+    return ((v0 == v1))
 }
 ```
 
@@ -1098,10 +1089,8 @@ export fn checked(s ∈ String) (String) {
 <!-- gen go docs/book/code/text/cname.oro -->
 ```go
 func TextChecked(v0 string) string {
-    v1 := ((strings.IndexByte(v0, 0) < 0))
-    if v1 {
-        v3 := (v0 + ".txt")
-        return v3
+    if ((strings.IndexByte(v0, 0) < 0)) {
+        return (v0 + ".txt")
     }
     return ""
 }

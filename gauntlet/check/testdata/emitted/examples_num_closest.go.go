@@ -12,27 +12,17 @@ func GenMain() int {
 	var v18 int = 9007199254740991
 	for ; ; v17 = (v17 + 1) {
 		v19 := len(v6)
-		v20 := (v17 < v19)
-		if v20 {
-			v26 := (v17 + 1)
-			var v28 int = v26
+		if (v17 < v19) {
+			var v28 int = (v17 + 1)
 			var v29 int = v18
 			for ; ; v28 = (v28 + 1) {
 				v30 := len(v6)
-				v31 := (v28 < v30)
-				if v31 {
-					v36 := int(v6[v17])
-					v37 := int(v6[v28])
-					v38 := (v36 - v37)
-					v39 := int(v13[v17])
-					v40 := int(v13[v28])
-					v41 := (v39 - v40)
-					v42 := (v38 * v38)
-					v43 := (v41 * v41)
-					v44 := (v42 + v43)
-					v45 := (v29 < v44)
+				if (v28 < v30) {
+					v38 := (int(v6[v17]) - int(v6[v28]))
+					v41 := (int(v13[v17]) - int(v13[v28]))
+					v44 := ((v38 * v38) + (v41 * v41))
 					var v46 int
-					if v45 {
+					if (v29 < v44) {
 						v46 = v29
 					} else {
 						v46 = v44
@@ -45,8 +35,7 @@ func GenMain() int {
 			v18 = v29
 			continue
 		}
-		v55 := (strconv.Itoa(v18))
-		fmt.Println(v55)
+		fmt.Println((strconv.Itoa(v18)))
 		break
 	}
 	return v18

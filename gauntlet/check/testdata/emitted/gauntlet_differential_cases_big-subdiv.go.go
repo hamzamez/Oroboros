@@ -8,15 +8,7 @@ var oroBig0, _ = new(big.Int).SetString("123456789012345678901234567890", 10)
 var oroBig1, _ = new(big.Int).SetString("98765432109876543210", 10)
 
 func GenCalc(v0 int) *big.Int {
-	v15 := (v0 + 7)
-	v16 := (big.NewInt(int64(v15)))
-	v17 := (new(big.Int).Mul(oroBig0, v16))
-	v24 := (v0 + 3)
-	v25 := (big.NewInt(int64(v24)))
-	v26 := (new(big.Int).Mul(oroBig1, v25))
-	v27 := (new(big.Int).Sub(v17, v26))
 	v29 := (big.NewInt(int64(4)))
-	v30 := (new(big.Int).Quo(v27, v29))
-	return v30
+	return (new(big.Int).Quo((new(big.Int).Sub((new(big.Int).Mul(oroBig0, (big.NewInt(int64((v0 + 7)))))), (new(big.Int).Mul(oroBig1, (big.NewInt(int64((v0 + 3)))))))), v29))
 }
 

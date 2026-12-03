@@ -6,8 +6,7 @@ import "math/bits"
 import "strconv"
 
 func GenAdd(v0 uint64, v1 uint64, v2 uint64, v3 uint64) (uint64, uint64, uint64) {
-	v5 := (uint64(0))
-	v6h, v7h := bits.Add64(uint64(v1), uint64(v3), uint64(v5))
+	v6h, v7h := bits.Add64(uint64(v1), uint64(v3), uint64(uint64(0)))
 	v6 := uint64(v6h)
 	v7 := uint64(v7h)
 	v8h, v9h := bits.Add64(uint64(v0), uint64(v2), uint64(v7))
@@ -22,55 +21,34 @@ func GenDecimal(v0 uint64, v1 uint64) string {
 	var v6 string = ""
 	var v3 string
 	for {
-		v10 := (uint64(0))
-		v11 := ((v4 == v10))
-		v12 := (v11 && ((v5 < (uint64(1000000000000000000)))))
-		if v12 {
-			v22 := (strconv.FormatUint(uint64(v5), 10))
-			v23 := (v22 + v6)
-			v3 = v23
+		if (((v4 == uint64(0))) && ((v5 < (uint64(1000000000000000000))))) {
+			v3 = ((strconv.FormatUint(uint64(v5), 10)) + v6)
 			break
 		}
-		v25 := (uint64(1000000000000000000))
-		v26 := ((v4 / v25))
-		v29 := (uint64(1000000000000000000))
-		v30 := ((v4 % v29))
-		v33 := (uint64(1000000000000000000))
-		v34h, _ := bits.Div64(uint64(v30), uint64(v5), uint64(v33))
+		v26 := ((v4 / uint64(1000000000000000000)))
+		v30 := ((v4 % uint64(1000000000000000000)))
+		v34h, _ := bits.Div64(uint64(v30), uint64(v5), uint64(uint64(1000000000000000000)))
 		v34 := uint64(v34h)
-		v38 := (uint64(1000000000000000000))
-		v39 := (bits.Rem64(uint64(v4), uint64(v5), uint64(v38)))
-		v41 := (int(v39))
 		var v43 int = 0
-		var v44 int = v41
+		var v44 int = int((bits.Rem64(uint64(v4), uint64(v5), uint64(uint64(1000000000000000000)))))
 		var v45 string = ""
 		for ; ; v43 = (v43 + 1) {
-			v47 := (v43 >= 18)
-			if v47 {
+			if (v43 >= 18) {
 				break
 			}
-			v53 := (v44 / 10)
-			v56 := (v44 % 10)
-			v57 := (48 + v56)
-			v58 := (string(rune(v57)))
-			v59 := (v58 + v45)
-			v44, v45 = v53, v59
+			v44, v45 = (v44 / 10), ((string(rune((48 + (v44 % 10))))) + v45)
 			continue
 		}
-		v60 := (v45 + v6)
-		v4, v5, v6 = v26, v34, v60
+		v4, v5, v6 = v26, v34, (v45 + v6)
 		continue
 	}
 	return v3
 }
 
 func GenDivw(v0 uint64, v1 uint64, v2 uint64) (uint64, uint64, uint64) {
-	v4 := (uint64(0))
-	v5h, _ := bits.Div64(uint64(v4), uint64(v0), uint64(v2))
+	v5h, _ := bits.Div64(uint64(uint64(0)), uint64(v0), uint64(v2))
 	v5 := uint64(v5h)
-	v8 := (uint64(0))
-	v9 := (bits.Rem64(uint64(v8), uint64(v0), uint64(v2)))
-	v10h, v11h := bits.Div64(uint64(v9), uint64(v1), uint64(v2))
+	v10h, v11h := bits.Div64(uint64((bits.Rem64(uint64(uint64(0)), uint64(v0), uint64(v2)))), uint64(v1), uint64(v2))
 	v10 := uint64(v10h)
 	v11 := uint64(v11h)
 	return v5, v10, v11
@@ -83,15 +61,11 @@ func GenMulw(v0 uint64, v1 uint64, v2 uint64) (uint64, uint64, int) {
 	v5h, v6h := bits.Mul64(uint64(v0), uint64(v2))
 	v5 := uint64(v5h)
 	v6 := uint64(v6h)
-	v8 := (uint64(0))
-	v9h, v10h := bits.Add64(uint64(v6), uint64(v3), uint64(v8))
+	v9h, v10h := bits.Add64(uint64(v6), uint64(v3), uint64(uint64(0)))
 	v9 := uint64(v9h)
 	v10 := uint64(v10h)
-	v14 := (uint64(0))
-	v15 := ((v5 == v14))
-	v16 := (v15 && ((int(v10)) == 0))
 	var v23 int
-	if v16 {
+	if (((v5 == uint64(0))) && ((int(v10)) == 0)) {
 		v23 = 0
 	} else {
 		v23 = 1

@@ -8,13 +8,11 @@ func GenMain() int {
 	var v2 int = 0
 	var v1 int
 	for ; ; v2 = (v2 + 1) {
-		v4 := (v2 >= 2)
-		if v4 {
+		if (v2 >= 2) {
 			v1 = 0
 			break
 		}
-		v11 := (v2 != 0)
-		v12 := (v11 && ((10 / v2) < 20))
+		v12 := ((v2 != 0) && ((10 / v2) < 20))
 		var v20 int
 		if v12 {
 			v20 = 111

@@ -14,10 +14,8 @@ func GenMain() int {
 	v19 := &v19c
 	v20 := func(v21 int, v22 int) bool {
 		v23 := *v19
-		v24 := (strconv.Itoa(v21))
-		fmt.Println(v24)
-		v28 := (strconv.Itoa(v22))
-		fmt.Println(v28)
+		fmt.Println((strconv.Itoa(v21)))
+		fmt.Println((strconv.Itoa(v22)))
 		v33 := (v23 < 1000000)
 		var v34 int
 		if v33 {
@@ -27,8 +25,7 @@ func GenMain() int {
 			v34 = v23
 		}
 		*v19 = v34
-		v40 := (v21 == v22)
-		return v40
+		return (v21 == v22)
 	}
 	v41 := (slices.EqualFunc(v8, v17, v20))
 	v42 := *v19
@@ -44,24 +41,19 @@ func GenMain() int {
 	var v55 int = 0
 	for ; ; v55 = (v55 + 1) {
 		v56 := len(v8)
-		v57 := (v55 < v56)
-		v58 := (v57 && (v8[v55] == v17[v55]))
-		if v58 {
+		if ((v55 < v56) && (v8[v55] == v17[v55])) {
 			continue
 		}
 		break
 	}
 	v69 := len(v8)
-	v70 := (v55 < v69)
 	var v71 int
-	if v70 {
-		v75 := (v55 + 1)
-		v71 = v75
+	if (v55 < v69) {
+		v71 = (v55 + 1)
 	} else {
 		v71 = v55
 	}
-	v78 := (strconv.Itoa(v71))
-	fmt.Println(v78)
+	fmt.Println((strconv.Itoa(v71)))
 	return v71
 }
 

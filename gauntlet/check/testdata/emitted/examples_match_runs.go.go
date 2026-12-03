@@ -7,27 +7,18 @@ func GenRuns(v0 int) int {
 	var v13 int = v0
 	var v14 int = 0
 	for {
-		v16 := (v13 == 0)
-		if v16 {
+		if (v13 == 0) {
 			break
 		}
-		v22 := (v12 == 0)
-		v23 := (v22 && ((v13 & 1) == 1))
-		if v23 {
-			v34 := (v13 >> 1)
-			v36 := (v14 + 1)
-			v12, v13, v14 = 1, v34, v36
+		if ((v12 == 0) && ((v13 & 1) == 1)) {
+			v12, v13, v14 = 1, (v13 >> 1), (v14 + 1)
 			continue
 		}
-		v38 := (v13 & 1)
-		v40 := (v38 == 1)
-		if v40 {
-			v43 := (v13 >> 1)
-			v12, v13 = 1, v43
+		if ((v13 & 1) == 1) {
+			v12, v13 = 1, (v13 >> 1)
 			continue
 		}
-		v46 := (v13 >> 1)
-		v12, v13 = 0, v46
+		v12, v13 = 0, (v13 >> 1)
 		continue
 	}
 	return v14

@@ -506,9 +506,7 @@ export fn safe(a ∈ 0..100, b ∈ 0..100) (Bool) { b != 0 && a / b > 2 }
 <!-- gen go docs/book/code/choice/guard.oro -->
 ```go
 func ChoiceSafe(v0 int, v1 int) bool {
-    v24 := (v1 == 0)
-    v25 := (!v24)
-    return (v25 && ((v0 / v1) > 2))
+    return ((!(v1 == 0)) && ((v0 / v1) > 2))
 }
 ```
 
@@ -566,8 +564,7 @@ export fn implies(p ∈ Bool, q ∈ Bool) (Bool) { !p || q }
 <!-- gen go docs/book/code/choice/equal.oro -->
 ```go
 func ChoiceDiffer(v0 bool, v1 bool) bool {
-    v2 := ((v0 == v1))
-    return (!v2)
+    return (!((v0 == v1)))
 }
 ```
 
@@ -684,16 +681,13 @@ export fn wrong_order(score ∈ 0..100) (String) {
 <!-- gen go docs/book/code/choice/grade.oro -->
 ```go
 func ChoiceGrade(v0 int) string {
-    v10 := (v0 >= 90)
-    if v10 {
+    if (v0 >= 90) {
         return "A"
     }
-    v15 := (v0 >= 80)
-    if v15 {
+    if (v0 >= 80) {
         return "B"
     }
-    v20 := (v0 >= 70)
-    if v20 {
+    if (v0 >= 70) {
         return "C"
     }
     return "F"
@@ -923,13 +917,8 @@ export fn leap(y ∈ 1..9999) (Bool) { y % 4 == 0 && (y % 100 != 0 || y % 400 ==
 <!-- gen go docs/book/code/choice/leap.oro -->
 ```go
 func ChoiceLeap(v0 int) bool {
-    v10 := (v0 & 3)
-    v12 := (v10 == 0)
-    if v12 {
-        v14 := (v0 % 100)
-        v16 := (v14 == 0)
-        v17 := (!v16)
-        return (v17 || ((v0 % 400) == 0))
+    if ((v0 & 3) == 0) {
+        return ((!((v0 % 100) == 0)) || ((v0 % 400) == 0))
     }
     return false
 }

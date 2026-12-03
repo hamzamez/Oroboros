@@ -13,69 +13,29 @@ func GenMain() int {
 	v2 := make([]string, n2)
 	for v3 := 0; v3 < n2; v3++ {
 		var e2 string
-		v4 := v0[v3]
-		v5 := (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v4))
-		e2 = v5
+		e2 = (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v0[v3]))
 		v2[v3] = e2
 	}
-	v6 := len(v2)
-	v8 := (v6 < 2)
-	if v8 {
+	if (len(v2) < 2) {
 		fmt.Println("usage: crc32 FILE")
 		return 0
 	}
-	v18 := v2[1]
-	v19, v20 := os.ReadFile(v18)
-	v21 := (v20 == nil)
-	if v21 {
+	v19, v20 := os.ReadFile(v2[1])
+	if (v20 == nil) {
 		v24 := make([]uint32, 256)
 		var v23 []uint32
 		v27 := v24
 		var v28 int = 0
 		for ; ; v28 = (v28 + 1) {
-			v30 := (v28 < 256)
-			if v30 {
-				v33 := (v28 >> 1)
-				v37 := (v28 & 1)
-				v38 := (0 - v37)
-				v39 := (3988292384 & v38)
-				v40 := (v33 ^ v39)
-				v42 := (v40 >> 1)
-				v46 := (v40 & 1)
-				v47 := (0 - v46)
-				v48 := (3988292384 & v47)
-				v49 := (v42 ^ v48)
-				v51 := (v49 >> 1)
-				v55 := (v49 & 1)
-				v56 := (0 - v55)
-				v57 := (3988292384 & v56)
-				v58 := (v51 ^ v57)
-				v60 := (v58 >> 1)
-				v64 := (v58 & 1)
-				v65 := (0 - v64)
-				v66 := (3988292384 & v65)
-				v67 := (v60 ^ v66)
-				v69 := (v67 >> 1)
-				v73 := (v67 & 1)
-				v74 := (0 - v73)
-				v75 := (3988292384 & v74)
-				v76 := (v69 ^ v75)
-				v78 := (v76 >> 1)
-				v82 := (v76 & 1)
-				v83 := (0 - v82)
-				v84 := (3988292384 & v83)
-				v85 := (v78 ^ v84)
-				v87 := (v85 >> 1)
-				v91 := (v85 & 1)
-				v92 := (0 - v91)
-				v93 := (3988292384 & v92)
-				v94 := (v87 ^ v93)
-				v96 := (v94 >> 1)
-				v100 := (v94 & 1)
-				v101 := (0 - v100)
-				v102 := (3988292384 & v101)
-				v103 := (v96 ^ v102)
-				v27[v28] = uint32(v103)
+			if (v28 < 256) {
+				v40 := ((v28 >> 1) ^ (3988292384 & (0 - (v28 & 1))))
+				v49 := ((v40 >> 1) ^ (3988292384 & (0 - (v40 & 1))))
+				v58 := ((v49 >> 1) ^ (3988292384 & (0 - (v49 & 1))))
+				v67 := ((v58 >> 1) ^ (3988292384 & (0 - (v58 & 1))))
+				v76 := ((v67 >> 1) ^ (3988292384 & (0 - (v67 & 1))))
+				v85 := ((v76 >> 1) ^ (3988292384 & (0 - (v76 & 1))))
+				v94 := ((v85 >> 1) ^ (3988292384 & (0 - (v85 & 1))))
+				v27[v28] = uint32(((v94 >> 1) ^ (3988292384 & (0 - (v94 & 1)))))
 				continue
 			}
 			break
@@ -84,46 +44,24 @@ func GenMain() int {
 		var v111 int = 0
 		var v112 int = 4294967295
 		for ; ; v111 = (v111 + 1) {
-			v113 := len(v19)
-			v114 := (v111 < v113)
-			if v114 {
-				v119 := int(v19[v111])
-				v120 := (v112 ^ v119)
-				v122 := (v120 & 255)
-				v123 := int(v23[v122])
-				v125 := (v112 >> 8)
-				v126 := (v123 ^ v125)
-				v112 = v126
+			if (v111 < len(v19)) {
+				v112 = (int(v23[((v112 ^ int(v19[v111])) & 255)]) ^ (v112 >> 8))
 				continue
 			}
 			break
 		}
-		v130 := (v112 ^ 4294967295)
 		var v134 int = 0
-		var v135 int = v130
+		var v135 int = (v112 ^ 4294967295)
 		var v136 string = ""
 		for ; ; v134 = (v134 + 1) {
-			v138 := (v134 >= 8)
-			if v138 {
+			if (v134 >= 8) {
 				break
 			}
-			v142 := (v135 & 15)
-			v144 := (v142 < 10)
-			if v144 {
-				v148 := (v135 >> 4)
-				v151 := (v135 & 15)
-				v152 := (48 + v151)
-				v153 := (string(rune(v152)))
-				v154 := (v153 + v136)
-				v135, v136 = v148, v154
+			if ((v135 & 15) < 10) {
+				v135, v136 = (v135 >> 4), ((string(rune((48 + (v135 & 15))))) + v136)
 				continue
 			}
-			v158 := (v135 >> 4)
-			v161 := (v135 & 15)
-			v162 := (87 + v161)
-			v163 := (string(rune(v162)))
-			v164 := (v163 + v136)
-			v135, v136 = v158, v164
+			v135, v136 = (v135 >> 4), ((string(rune((87 + (v135 & 15))))) + v136)
 			continue
 		}
 		fmt.Println(v136)

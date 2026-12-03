@@ -10,37 +10,26 @@ func GenRun(v0 int) int {
 		e10 = 5
 		v10[v11] = byte(e10)
 	}
-	v14 := (v0 & 1)
-	v16 := (v14 == 0)
 	var v17 string
-	if v16 {
+	if ((v0 & 1) == 0) {
 		v17 = "ab"
 	} else {
 		v21 := ("a" + "b")
 		v17 = v21
 	}
-	v23 := (v0 == 2)
-	v24 := (!v23)
-	v29 := (!v24)
-	v33 := (v0 % 10)
-	v35 := []byte{byte(v33), 1}
-	v37 := ((v17 == "ab"))
-	v38 := (v37 && (!(v0 == 2)))
+	v35 := []byte{byte((v0 % 10)), 1}
 	var v46 int
-	if v38 {
+	if (((v17 == "ab")) && (!(v0 == 2))) {
 		v46 = 10
 	} else {
 		v46 = 0
 	}
 	var v49 int
-	if v29 {
+	if (!(!(v0 == 2))) {
 		v49 = 100
 	} else {
 		v49 = 0
 	}
-	v52 := (v46 + v49)
-	v54 := int(v35[0])
-	v55 := (v52 + v54)
-	return v55
+	return ((v46 + v49) + int(v35[0]))
 }
 

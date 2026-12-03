@@ -8,15 +8,10 @@ func NativeDot(v0 []float64, v1 []float64) float64 {
 	var v10 float64 = 0.0
 	var v11 int = 0
 	for ; ; v11 = (v11 + 1) {
-		v12 := (v11 >= v5)
-		if v12 {
+		if (v11 >= v5) {
 			break
 		}
-		v19 := v0[v11]
-		v20 := v8[v11]
-		v21 := (float64(v19 * v20))
-		v22 := (v10 + v21)
-		v10 = v22
+		v10 = (v10 + (float64(v0[v11] * v8[v11])))
 		continue
 	}
 	return v10

@@ -435,10 +435,7 @@ export fn share(total ∈ 0..1000, people ∈ 1..20) (Bool) {
 <!-- gen go docs/book/code/numbers/each.oro -->
 ```go
 func NumbersShare(v0 int, v1 int) bool {
-    v24 := (232792560 / v1)
-    v25 := (v0 * v24)
-    v28 := (v25 < 2909907000)
-    return v28
+    return ((v0 * (232792560 / v1)) < 2909907000)
 }
 ```
 
@@ -959,13 +956,7 @@ Two amounts arrive as whole cents. `money` turns cents into the number they mean
 <!-- gen go docs/book/code/numbers/dearer.oro -->
 ```go
 func NumbersDearer(v0 int, v1 int) bool {
-    v24 := (v0 * 1)
-    v27 := (v24 * 2)
-    v28 := (v27 + 1)
-    v30 := (v1 * 1)
-    v32 := (v30 * 3)
-    v33 := (v28 < v32)
-    return v33
+    return (((v0 * 2) + 1) < (v1 * 3))
 }
 ```
 
@@ -999,10 +990,7 @@ export fn tax(cents ∈ 0..10^9) (0..10^9) {
 ```go
 func NumbersTax(v0 int) int {
     v10 := (v0 * 2)
-    v12 := (v10 % 25)
-    v13 := (v10 - v12)
-    v14 := (v13 / 25)
-    return v14
+    return ((v10 - (v10 % 25)) / 25)
 }
 ```
 
@@ -1075,10 +1063,7 @@ export fn over(cents ∈ 0..1000) (Bool) {
 <!-- gen go docs/book/code/numbers/money.oro -->
 ```go
 func NumbersOver(v0 int) bool {
-    v10 := (v0 * 1)
-    v13 := (v10 + 50)
-    v16 := (v13 > 300)
-    return v16
+    return ((v0 + 50) > 300)
 }
 ```
 
@@ -1303,9 +1288,7 @@ export fn mean(x ∈ Small, y ∈ Small) (F64) {
 <!-- gen go docs/book/code/numbers/mean.oro -->
 ```go
 func NumbersMean(v0 float64, v1 float64) float64 {
-    v2 := (v0 + v1)
-    v4 := (v2 / 2.0)
-    return v4
+    return ((v0 + v1) / 2.0)
 }
 ```
 
@@ -1347,8 +1330,7 @@ export fn below(x ∈ Small) (Bool) { x < 0.1 }
 <!-- gen go docs/book/code/numbers/below.oro -->
 ```go
 func NumbersBelow(v0 float64) bool {
-    v2 := (v0 < 0.1)
-    return v2
+    return (v0 < 0.1)
 }
 ```
 
@@ -1374,9 +1356,7 @@ export fn half(n ∈ 0..1000) (F64) {
 <!-- gen go docs/book/code/numbers/half.oro -->
 ```go
 func NumbersHalf(v0 int) float64 {
-    v9 := (float64(v0))
-    v11 := (v9 / 2.0)
-    return v11
+    return ((float64(v0)) / 2.0)
 }
 ```
 
@@ -1467,10 +1447,7 @@ export fn dot2(a ∈ Small, b ∈ Small, c ∈ Small, d ∈ Small) (F64) {
 <!-- gen go docs/book/code/numbers/dot.oro -->
 ```go
 func NumbersDot2(v0 float64, v1 float64, v2 float64, v3 float64) float64 {
-    v4 := (float64(v0 * v1))
-    v5 := (float64(v2 * v3))
-    v6 := (v4 + v5)
-    return v6
+    return ((float64(v0 * v1)) + (float64(v2 * v3)))
 }
 ```
 

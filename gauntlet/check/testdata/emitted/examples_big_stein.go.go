@@ -12,8 +12,7 @@ func GenMain() string {
 	v7 := v3
 	var v8 int = 0
 	for ; ; v8 = (v8 + 1) {
-		v10 := (v8 >= 300)
-		if v10 {
+		if (v8 >= 300) {
 			break
 		}
 		v13 := (v6.Add(v6, v7))
@@ -26,8 +25,7 @@ func GenMain() string {
 	v23 := v19
 	var v24 int = 0
 	for ; ; v24 = (v24 + 1) {
-		v26 := (v24 >= 200)
-		if v26 {
+		if (v24 >= 200) {
 			break
 		}
 		v29 := (v22.Add(v22, v23))
@@ -35,29 +33,22 @@ func GenMain() string {
 		continue
 	}
 	v33 := (big.NewInt(int64(0)))
-	v34 := (v6.Cmp(v33) == 0)
 	var v35 *big.Int
-	if v34 {
+	if (v6.Cmp(v33) == 0) {
 		v35 = v22
 	} else {
 		v37 := (big.NewInt(int64(0)))
-		v38 := (v22.Cmp(v37) == 0)
-		if v38 {
+		if (v22.Cmp(v37) == 0) {
 			v35 = v6
 		} else {
 			v39 := (new(big.Int).Or(v6, v22))
 			v41 := (big.NewInt(int64(0)))
-			v42 := (new(big.Int).Sub(v41, v39))
-			v43 := (new(big.Int).And(v39, v42))
+			v43 := (new(big.Int).And(v39, (new(big.Int).Sub(v41, v39))))
 			v45 := v6
 			for {
 				v47 := (big.NewInt(int64(1)))
-				v48 := (new(big.Int).And(v45, v47))
-				v49 := (int(v48.Int64()))
-				v51 := (v49 == 0)
-				if v51 {
-					v53 := (new(big.Int).Rsh(v45, uint(1)))
-					v45 = v53
+				if ((int((new(big.Int).And(v45, v47)).Int64())) == 0) {
+					v45 = (new(big.Int).Rsh(v45, uint(1)))
 					continue
 				}
 				break
@@ -65,12 +56,8 @@ func GenMain() string {
 			v55 := v22
 			for {
 				v57 := (big.NewInt(int64(1)))
-				v58 := (new(big.Int).And(v55, v57))
-				v59 := (int(v58.Int64()))
-				v61 := (v59 == 0)
-				if v61 {
-					v63 := (new(big.Int).Rsh(v55, uint(1)))
-					v55 = v63
+				if ((int((new(big.Int).And(v55, v57)).Int64())) == 0) {
+					v55 = (new(big.Int).Rsh(v55, uint(1)))
 					continue
 				}
 				break
@@ -79,24 +66,16 @@ func GenMain() string {
 			v66 := v55
 			var v64 *big.Int
 			for {
-				v67 := (v65.Cmp(v66) == 0)
-				if v67 {
-					v68 := (new(big.Int).Mul(v43, v65))
-					v64 = v68
+				if (v65.Cmp(v66) == 0) {
+					v64 = (new(big.Int).Mul(v43, v65))
 					break
 				}
-				v69 := (v65.Cmp(v66) > 0)
-				if v69 {
-					v70 := (new(big.Int).Sub(v65, v66))
-					v72 := v70
+				if (v65.Cmp(v66) > 0) {
+					v72 := (new(big.Int).Sub(v65, v66))
 					for {
 						v74 := (big.NewInt(int64(1)))
-						v75 := (new(big.Int).And(v72, v74))
-						v76 := (int(v75.Int64()))
-						v78 := (v76 == 0)
-						if v78 {
-							v80 := (new(big.Int).Rsh(v72, uint(1)))
-							v72 = v80
+						if ((int((new(big.Int).And(v72, v74)).Int64())) == 0) {
+							v72 = (new(big.Int).Rsh(v72, uint(1)))
 							continue
 						}
 						break
@@ -104,16 +83,11 @@ func GenMain() string {
 					v65 = v72
 					continue
 				}
-				v81 := (new(big.Int).Sub(v66, v65))
-				v83 := v81
+				v83 := (new(big.Int).Sub(v66, v65))
 				for {
 					v85 := (big.NewInt(int64(1)))
-					v86 := (new(big.Int).And(v83, v85))
-					v87 := (int(v86.Int64()))
-					v89 := (v87 == 0)
-					if v89 {
-						v91 := (new(big.Int).Rsh(v83, uint(1)))
-						v83 = v91
+					if ((int((new(big.Int).And(v83, v85)).Int64())) == 0) {
+						v83 = (new(big.Int).Rsh(v83, uint(1)))
 						continue
 					}
 					break
@@ -124,16 +98,14 @@ func GenMain() string {
 			v35 = v64
 		}
 	}
-	v92 := (v35.String())
-	fmt.Println(v92)
+	fmt.Println((v35.String()))
 	v97 := (big.NewInt(int64(0)))
 	v99 := (big.NewInt(int64(1)))
 	v102 := v97
 	v103 := v99
 	var v104 int = 0
 	for ; ; v104 = (v104 + 1) {
-		v106 := (v104 >= 1000)
-		if v106 {
+		if (v104 >= 1000) {
 			break
 		}
 		v109 := (v102.Add(v102, v103))
@@ -146,8 +118,7 @@ func GenMain() string {
 	v119 := v115
 	var v120 int = 0
 	for ; ; v120 = (v120 + 1) {
-		v122 := (v120 >= 750)
-		if v122 {
+		if (v120 >= 750) {
 			break
 		}
 		v125 := (v118.Add(v118, v119))
@@ -155,29 +126,22 @@ func GenMain() string {
 		continue
 	}
 	v129 := (big.NewInt(int64(0)))
-	v130 := (v102.Cmp(v129) == 0)
 	var v131 *big.Int
-	if v130 {
+	if (v102.Cmp(v129) == 0) {
 		v131 = v118
 	} else {
 		v133 := (big.NewInt(int64(0)))
-		v134 := (v118.Cmp(v133) == 0)
-		if v134 {
+		if (v118.Cmp(v133) == 0) {
 			v131 = v102
 		} else {
 			v135 := (new(big.Int).Or(v102, v118))
 			v137 := (big.NewInt(int64(0)))
-			v138 := (new(big.Int).Sub(v137, v135))
-			v139 := (new(big.Int).And(v135, v138))
+			v139 := (new(big.Int).And(v135, (new(big.Int).Sub(v137, v135))))
 			v141 := v102
 			for {
 				v143 := (big.NewInt(int64(1)))
-				v144 := (new(big.Int).And(v141, v143))
-				v145 := (int(v144.Int64()))
-				v147 := (v145 == 0)
-				if v147 {
-					v149 := (new(big.Int).Rsh(v141, uint(1)))
-					v141 = v149
+				if ((int((new(big.Int).And(v141, v143)).Int64())) == 0) {
+					v141 = (new(big.Int).Rsh(v141, uint(1)))
 					continue
 				}
 				break
@@ -185,12 +149,8 @@ func GenMain() string {
 			v151 := v118
 			for {
 				v153 := (big.NewInt(int64(1)))
-				v154 := (new(big.Int).And(v151, v153))
-				v155 := (int(v154.Int64()))
-				v157 := (v155 == 0)
-				if v157 {
-					v159 := (new(big.Int).Rsh(v151, uint(1)))
-					v151 = v159
+				if ((int((new(big.Int).And(v151, v153)).Int64())) == 0) {
+					v151 = (new(big.Int).Rsh(v151, uint(1)))
 					continue
 				}
 				break
@@ -199,24 +159,16 @@ func GenMain() string {
 			v162 := v151
 			var v160 *big.Int
 			for {
-				v163 := (v161.Cmp(v162) == 0)
-				if v163 {
-					v164 := (new(big.Int).Mul(v139, v161))
-					v160 = v164
+				if (v161.Cmp(v162) == 0) {
+					v160 = (new(big.Int).Mul(v139, v161))
 					break
 				}
-				v165 := (v161.Cmp(v162) > 0)
-				if v165 {
-					v166 := (new(big.Int).Sub(v161, v162))
-					v168 := v166
+				if (v161.Cmp(v162) > 0) {
+					v168 := (new(big.Int).Sub(v161, v162))
 					for {
 						v170 := (big.NewInt(int64(1)))
-						v171 := (new(big.Int).And(v168, v170))
-						v172 := (int(v171.Int64()))
-						v174 := (v172 == 0)
-						if v174 {
-							v176 := (new(big.Int).Rsh(v168, uint(1)))
-							v168 = v176
+						if ((int((new(big.Int).And(v168, v170)).Int64())) == 0) {
+							v168 = (new(big.Int).Rsh(v168, uint(1)))
 							continue
 						}
 						break
@@ -224,16 +176,11 @@ func GenMain() string {
 					v161 = v168
 					continue
 				}
-				v177 := (new(big.Int).Sub(v162, v161))
-				v179 := v177
+				v179 := (new(big.Int).Sub(v162, v161))
 				for {
 					v181 := (big.NewInt(int64(1)))
-					v182 := (new(big.Int).And(v179, v181))
-					v183 := (int(v182.Int64()))
-					v185 := (v183 == 0)
-					if v185 {
-						v187 := (new(big.Int).Rsh(v179, uint(1)))
-						v179 = v187
+					if ((int((new(big.Int).And(v179, v181)).Int64())) == 0) {
+						v179 = (new(big.Int).Rsh(v179, uint(1)))
 						continue
 					}
 					break
@@ -244,16 +191,14 @@ func GenMain() string {
 			v131 = v160
 		}
 	}
-	v188 := (v131.String())
-	fmt.Println(v188)
+	fmt.Println((v131.String()))
 	v193 := (big.NewInt(int64(0)))
 	v195 := (big.NewInt(int64(1)))
 	v198 := v193
 	v199 := v195
 	var v200 int = 0
 	for ; ; v200 = (v200 + 1) {
-		v202 := (v200 >= 97)
-		if v202 {
+		if (v200 >= 97) {
 			break
 		}
 		v205 := (v198.Add(v198, v199))
@@ -266,8 +211,7 @@ func GenMain() string {
 	v215 := v211
 	var v216 int = 0
 	for ; ; v216 = (v216 + 1) {
-		v218 := (v216 >= 89)
-		if v218 {
+		if (v216 >= 89) {
 			break
 		}
 		v221 := (v214.Add(v214, v215))
@@ -275,29 +219,22 @@ func GenMain() string {
 		continue
 	}
 	v225 := (big.NewInt(int64(0)))
-	v226 := (v198.Cmp(v225) == 0)
 	var v227 *big.Int
-	if v226 {
+	if (v198.Cmp(v225) == 0) {
 		v227 = v214
 	} else {
 		v229 := (big.NewInt(int64(0)))
-		v230 := (v214.Cmp(v229) == 0)
-		if v230 {
+		if (v214.Cmp(v229) == 0) {
 			v227 = v198
 		} else {
 			v231 := (new(big.Int).Or(v198, v214))
 			v233 := (big.NewInt(int64(0)))
-			v234 := (new(big.Int).Sub(v233, v231))
-			v235 := (new(big.Int).And(v231, v234))
+			v235 := (new(big.Int).And(v231, (new(big.Int).Sub(v233, v231))))
 			v237 := v198
 			for {
 				v239 := (big.NewInt(int64(1)))
-				v240 := (new(big.Int).And(v237, v239))
-				v241 := (int(v240.Int64()))
-				v243 := (v241 == 0)
-				if v243 {
-					v245 := (new(big.Int).Rsh(v237, uint(1)))
-					v237 = v245
+				if ((int((new(big.Int).And(v237, v239)).Int64())) == 0) {
+					v237 = (new(big.Int).Rsh(v237, uint(1)))
 					continue
 				}
 				break
@@ -305,12 +242,8 @@ func GenMain() string {
 			v247 := v214
 			for {
 				v249 := (big.NewInt(int64(1)))
-				v250 := (new(big.Int).And(v247, v249))
-				v251 := (int(v250.Int64()))
-				v253 := (v251 == 0)
-				if v253 {
-					v255 := (new(big.Int).Rsh(v247, uint(1)))
-					v247 = v255
+				if ((int((new(big.Int).And(v247, v249)).Int64())) == 0) {
+					v247 = (new(big.Int).Rsh(v247, uint(1)))
 					continue
 				}
 				break
@@ -319,24 +252,16 @@ func GenMain() string {
 			v258 := v247
 			var v256 *big.Int
 			for {
-				v259 := (v257.Cmp(v258) == 0)
-				if v259 {
-					v260 := (new(big.Int).Mul(v235, v257))
-					v256 = v260
+				if (v257.Cmp(v258) == 0) {
+					v256 = (new(big.Int).Mul(v235, v257))
 					break
 				}
-				v261 := (v257.Cmp(v258) > 0)
-				if v261 {
-					v262 := (new(big.Int).Sub(v257, v258))
-					v264 := v262
+				if (v257.Cmp(v258) > 0) {
+					v264 := (new(big.Int).Sub(v257, v258))
 					for {
 						v266 := (big.NewInt(int64(1)))
-						v267 := (new(big.Int).And(v264, v266))
-						v268 := (int(v267.Int64()))
-						v270 := (v268 == 0)
-						if v270 {
-							v272 := (new(big.Int).Rsh(v264, uint(1)))
-							v264 = v272
+						if ((int((new(big.Int).And(v264, v266)).Int64())) == 0) {
+							v264 = (new(big.Int).Rsh(v264, uint(1)))
 							continue
 						}
 						break
@@ -344,16 +269,11 @@ func GenMain() string {
 					v257 = v264
 					continue
 				}
-				v273 := (new(big.Int).Sub(v258, v257))
-				v275 := v273
+				v275 := (new(big.Int).Sub(v258, v257))
 				for {
 					v277 := (big.NewInt(int64(1)))
-					v278 := (new(big.Int).And(v275, v277))
-					v279 := (int(v278.Int64()))
-					v281 := (v279 == 0)
-					if v281 {
-						v283 := (new(big.Int).Rsh(v275, uint(1)))
-						v275 = v283
+					if ((int((new(big.Int).And(v275, v277)).Int64())) == 0) {
+						v275 = (new(big.Int).Rsh(v275, uint(1)))
 						continue
 					}
 					break
@@ -376,8 +296,7 @@ func GenRun(v0 int, v1 int) *big.Int {
 	v30 := v26
 	var v31 int = 0
 	for ; ; v31 = (v31 + 1) {
-		v32 := (v31 >= v0)
-		if v32 {
+		if (v31 >= v0) {
 			break
 		}
 		v37 := (v29.Add(v29, v30))
@@ -390,8 +309,7 @@ func GenRun(v0 int, v1 int) *big.Int {
 	v47 := v43
 	var v48 int = 0
 	for ; ; v48 = (v48 + 1) {
-		v49 := (v48 >= v1)
-		if v49 {
+		if (v48 >= v1) {
 			break
 		}
 		v54 := (v46.Add(v46, v47))
@@ -399,29 +317,22 @@ func GenRun(v0 int, v1 int) *big.Int {
 		continue
 	}
 	v58 := (big.NewInt(int64(0)))
-	v59 := (v29.Cmp(v58) == 0)
 	var v60 *big.Int
-	if v59 {
+	if (v29.Cmp(v58) == 0) {
 		v60 = v46
 	} else {
 		v62 := (big.NewInt(int64(0)))
-		v63 := (v46.Cmp(v62) == 0)
-		if v63 {
+		if (v46.Cmp(v62) == 0) {
 			v60 = v29
 		} else {
 			v64 := (new(big.Int).Or(v29, v46))
 			v66 := (big.NewInt(int64(0)))
-			v67 := (new(big.Int).Sub(v66, v64))
-			v68 := (new(big.Int).And(v64, v67))
+			v68 := (new(big.Int).And(v64, (new(big.Int).Sub(v66, v64))))
 			v70 := v29
 			for {
 				v72 := (big.NewInt(int64(1)))
-				v73 := (new(big.Int).And(v70, v72))
-				v74 := (int(v73.Int64()))
-				v76 := (v74 == 0)
-				if v76 {
-					v78 := (new(big.Int).Rsh(v70, uint(1)))
-					v70 = v78
+				if ((int((new(big.Int).And(v70, v72)).Int64())) == 0) {
+					v70 = (new(big.Int).Rsh(v70, uint(1)))
 					continue
 				}
 				break
@@ -429,12 +340,8 @@ func GenRun(v0 int, v1 int) *big.Int {
 			v80 := v46
 			for {
 				v82 := (big.NewInt(int64(1)))
-				v83 := (new(big.Int).And(v80, v82))
-				v84 := (int(v83.Int64()))
-				v86 := (v84 == 0)
-				if v86 {
-					v88 := (new(big.Int).Rsh(v80, uint(1)))
-					v80 = v88
+				if ((int((new(big.Int).And(v80, v82)).Int64())) == 0) {
+					v80 = (new(big.Int).Rsh(v80, uint(1)))
 					continue
 				}
 				break
@@ -443,24 +350,16 @@ func GenRun(v0 int, v1 int) *big.Int {
 			v91 := v80
 			var v89 *big.Int
 			for {
-				v92 := (v90.Cmp(v91) == 0)
-				if v92 {
-					v93 := (new(big.Int).Mul(v68, v90))
-					v89 = v93
+				if (v90.Cmp(v91) == 0) {
+					v89 = (new(big.Int).Mul(v68, v90))
 					break
 				}
-				v94 := (v90.Cmp(v91) > 0)
-				if v94 {
-					v95 := (new(big.Int).Sub(v90, v91))
-					v97 := v95
+				if (v90.Cmp(v91) > 0) {
+					v97 := (new(big.Int).Sub(v90, v91))
 					for {
 						v99 := (big.NewInt(int64(1)))
-						v100 := (new(big.Int).And(v97, v99))
-						v101 := (int(v100.Int64()))
-						v103 := (v101 == 0)
-						if v103 {
-							v105 := (new(big.Int).Rsh(v97, uint(1)))
-							v97 = v105
+						if ((int((new(big.Int).And(v97, v99)).Int64())) == 0) {
+							v97 = (new(big.Int).Rsh(v97, uint(1)))
 							continue
 						}
 						break
@@ -468,16 +367,11 @@ func GenRun(v0 int, v1 int) *big.Int {
 					v90 = v97
 					continue
 				}
-				v106 := (new(big.Int).Sub(v91, v90))
-				v108 := v106
+				v108 := (new(big.Int).Sub(v91, v90))
 				for {
 					v110 := (big.NewInt(int64(1)))
-					v111 := (new(big.Int).And(v108, v110))
-					v112 := (int(v111.Int64()))
-					v114 := (v112 == 0)
-					if v114 {
-						v116 := (new(big.Int).Rsh(v108, uint(1)))
-						v108 = v116
+					if ((int((new(big.Int).And(v108, v110)).Int64())) == 0) {
+						v108 = (new(big.Int).Rsh(v108, uint(1)))
 						continue
 					}
 					break

@@ -5,37 +5,24 @@ package gauntlet
 import "strings"
 
 func GenRun(v0 int) int {
-	v10 := (string(rune(v0)))
-	v11 := ("ab" + v10)
-	v12 := ((strings.IndexByte(v11, 0) < 0))
 	var v13 int
-	if v12 {
+	if ((strings.IndexByte(("ab" + (string(rune(v0)))), 0) < 0)) {
 		v13 = 1
 	} else {
 		v13 = 0
 	}
-	v17 := (955 + v0)
-	v18 := (string(rune(v17)))
-	v20 := (v18 + "x")
-	v21 := ((strings.IndexByte(v20, 0) < 0))
 	var v22 int
-	if v21 {
+	if ((strings.IndexByte(((string(rune((955 + v0)))) + "x"), 0) < 0)) {
 		v22 = 10
 	} else {
 		v22 = 0
 	}
-	v25 := (v13 + v22)
-	v28 := (v0 + 1)
-	v29 := (string(rune(v28)))
-	v30 := ("a\u0000" + v29)
-	v31 := ((strings.IndexByte(v30, 0) < 0))
 	var v32 int
-	if v31 {
+	if ((strings.IndexByte(("a\u0000" + (string(rune((v0 + 1))))), 0) < 0)) {
 		v32 = 100
 	} else {
 		v32 = 0
 	}
-	v35 := (v25 + v32)
-	return v35
+	return ((v13 + v22) + v32)
 }
 

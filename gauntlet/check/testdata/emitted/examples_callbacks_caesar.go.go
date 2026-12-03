@@ -11,23 +11,11 @@ func GenMain() int {
 	v4 := (v2 % 26)
 	v5 := func(v6h int32) int32 {
 		v6 := int(v6h)
-		v10 := (97 <= v6)
-		v11 := (v10 && (v6 <= 122))
-		if v11 {
-			v21 := (v6 - 97)
-			v22 := (v21 + v4)
-			v24 := (v22 % 26)
-			v25 := (97 + v24)
-			return int32(v25)
+		if ((97 <= v6) && (v6 <= 122)) {
+			return int32((97 + (((v6 - 97) + v4) % 26)))
 		}
-		v29 := (65 <= v6)
-		v30 := (v29 && (v6 <= 90))
-		if v30 {
-			v40 := (v6 - 65)
-			v41 := (v40 + v4)
-			v43 := (v41 % 26)
-			v44 := (65 + v43)
-			return int32(v44)
+		if ((65 <= v6) && (v6 <= 90)) {
+			return int32((65 + (((v6 - 65) + v4) % 26)))
 		}
 		return int32(v6)
 	}
@@ -36,92 +24,48 @@ func GenMain() int {
 		v48 := int(v48h)
 		v50 := (26 - v4)
 		v52 := (v50 % 26)
-		v56 := (97 <= v48)
-		v57 := (v56 && (v48 <= 122))
-		if v57 {
-			v67 := (v48 - 97)
-			v68 := (v67 + v52)
-			v70 := (v68 % 26)
-			v71 := (97 + v70)
-			return int32(v71)
+		if ((97 <= v48) && (v48 <= 122)) {
+			return int32((97 + (((v48 - 97) + v52) % 26)))
 		}
-		v75 := (65 <= v48)
-		v76 := (v75 && (v48 <= 90))
-		if v76 {
-			v86 := (v48 - 65)
-			v87 := (v86 + v52)
-			v89 := (v87 % 26)
-			v90 := (65 + v89)
-			return int32(v90)
+		if ((65 <= v48) && (v48 <= 90)) {
+			return int32((65 + (((v48 - 65) + v52) % 26)))
 		}
 		return int32(v48)
 	}
-	v91 := (strings.Map(v47, v46))
 	fmt.Println(v46)
-	fmt.Println(v91)
+	fmt.Println((strings.Map(v47, v46)))
 	v98 := func(v99h int32) int32 {
 		v99 := int(v99h)
-		v103 := (97 <= v99)
-		v104 := (v103 && (v99 <= 122))
-		if v104 {
-			v114 := (v99 - 97)
-			v116 := (v114 + 13)
-			v118 := (v116 % 26)
-			v119 := (97 + v118)
-			return int32(v119)
+		if ((97 <= v99) && (v99 <= 122)) {
+			return int32((97 + (((v99 - 97) + 13) % 26)))
 		}
-		v123 := (65 <= v99)
-		v124 := (v123 && (v99 <= 90))
-		if v124 {
-			v134 := (v99 - 65)
-			v136 := (v134 + 13)
-			v138 := (v136 % 26)
-			v139 := (65 + v138)
-			return int32(v139)
+		if ((65 <= v99) && (v99 <= 90)) {
+			return int32((65 + (((v99 - 65) + 13) % 26)))
 		}
 		return int32(v99)
 	}
 	v140 := func(v141h int32) int32 {
 		v141 := int(v141h)
-		v145 := (97 <= v141)
-		v146 := (v145 && (v141 <= 122))
-		if v146 {
-			v156 := (v141 - 97)
-			v158 := (v156 + 13)
-			v160 := (v158 % 26)
-			v161 := (97 + v160)
-			return int32(v161)
+		if ((97 <= v141) && (v141 <= 122)) {
+			return int32((97 + (((v141 - 97) + 13) % 26)))
 		}
-		v165 := (65 <= v141)
-		v166 := (v165 && (v141 <= 90))
-		if v166 {
-			v176 := (v141 - 65)
-			v178 := (v176 + 13)
-			v180 := (v178 % 26)
-			v181 := (65 + v180)
-			return int32(v181)
+		if ((65 <= v141) && (v141 <= 90)) {
+			return int32((65 + (((v141 - 65) + 13) % 26)))
 		}
 		return int32(v141)
 	}
-	v183 := (strings.Map(v140, "Attack at dawn, said Caesar."))
-	v184 := (strings.Map(v98, v183))
-	fmt.Println(v184)
+	fmt.Println((strings.Map(v98, (strings.Map(v140, "Attack at dawn, said Caesar.")))))
 	v189 := func(v190h int32) bool {
 		v190 := int(v190h)
-		v192 := (v190 == 44)
-		return v192
+		return (v190 == 44)
 	}
-	v193 := int(strings.IndexFunc("Attack at dawn, said Caesar.", v189))
-	v194 := (strconv.Itoa(v193))
-	fmt.Println(v194)
+	fmt.Println((strconv.Itoa(int(strings.IndexFunc("Attack at dawn, said Caesar.", v189)))))
 	v198 := func(v199h int32) bool {
 		v199 := int(v199h)
-		v201 := (v199 == 44)
-		return v201
+		return (v199 == 44)
 	}
 	v202 := int(strings.IndexFunc(v46, v198))
-	v203 := (strconv.Itoa(v202))
-	fmt.Println(v203)
+	fmt.Println((strconv.Itoa(v202)))
 	return v202
 }
 

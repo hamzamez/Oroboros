@@ -6,35 +6,27 @@ import "math/big"
 
 func GenCalc(v0 int) *big.Int {
 	v12 := (big.NewInt(int64(1)))
-	v13 := (big.NewInt(int64(v0)))
 	var v15 int = 0
 	var v16 int = 41
 	v17 := v12
-	v18 := v13
+	v18 := (big.NewInt(int64(v0)))
 	for ; ; v15 = (v15 + 1) {
-		v20 := (v16 == 0)
-		if v20 {
+		if (v16 == 0) {
 			break
 		}
-		v22 := (v15 >= 63)
-		if v22 {
+		if (v15 >= 63) {
 			break
 		}
-		v26 := (v16 & 1)
-		v27 := (v26 == 1)
 		var v28 *big.Int
-		if v27 {
-			v29 := (new(big.Int).Mul(v17, v18))
-			v28 = v29
+		if ((v16 & 1) == 1) {
+			v28 = (new(big.Int).Mul(v17, v18))
 		} else {
 			v28 = v17
 		}
 		v31 := (v16 >> 1)
-		v33 := (v31 > 0)
 		var v34 *big.Int
-		if v33 {
-			v35 := (new(big.Int).Mul(v18, v18))
-			v34 = v35
+		if (v31 > 0) {
+			v34 = (new(big.Int).Mul(v18, v18))
 		} else {
 			v34 = v18
 		}
@@ -42,35 +34,27 @@ func GenCalc(v0 int) *big.Int {
 		continue
 	}
 	v40 := (big.NewInt(int64(1)))
-	v41 := (big.NewInt(int64(v0)))
 	var v43 int = 0
 	var v44 int = 100
 	v45 := v40
-	v46 := v41
+	v46 := (big.NewInt(int64(v0)))
 	for ; ; v43 = (v43 + 1) {
-		v48 := (v44 == 0)
-		if v48 {
+		if (v44 == 0) {
 			break
 		}
-		v50 := (v43 >= 63)
-		if v50 {
+		if (v43 >= 63) {
 			break
 		}
-		v54 := (v44 & 1)
-		v55 := (v54 == 1)
 		var v56 *big.Int
-		if v55 {
-			v57 := (new(big.Int).Mul(v45, v46))
-			v56 = v57
+		if ((v44 & 1) == 1) {
+			v56 = (new(big.Int).Mul(v45, v46))
 		} else {
 			v56 = v45
 		}
 		v59 := (v44 >> 1)
-		v61 := (v59 > 0)
 		var v62 *big.Int
-		if v61 {
-			v63 := (new(big.Int).Mul(v46, v46))
-			v62 = v63
+		if (v59 > 0) {
+			v62 = (new(big.Int).Mul(v46, v46))
 		} else {
 			v62 = v46
 		}
@@ -79,42 +63,33 @@ func GenCalc(v0 int) *big.Int {
 	}
 	v65 := (new(big.Int).Sub(v17, v45))
 	v69 := (big.NewInt(int64(1)))
-	v70 := (big.NewInt(int64(v0)))
 	var v72 int = 0
 	var v73 int = 64
 	v74 := v69
-	v75 := v70
+	v75 := (big.NewInt(int64(v0)))
 	for ; ; v72 = (v72 + 1) {
-		v77 := (v73 == 0)
-		if v77 {
+		if (v73 == 0) {
 			break
 		}
-		v79 := (v72 >= 63)
-		if v79 {
+		if (v72 >= 63) {
 			break
 		}
-		v83 := (v73 & 1)
-		v84 := (v83 == 1)
 		var v85 *big.Int
-		if v84 {
-			v86 := (new(big.Int).Mul(v74, v75))
-			v85 = v86
+		if ((v73 & 1) == 1) {
+			v85 = (new(big.Int).Mul(v74, v75))
 		} else {
 			v85 = v74
 		}
 		v88 := (v73 >> 1)
-		v90 := (v88 > 0)
 		var v91 *big.Int
-		if v90 {
-			v92 := (new(big.Int).Mul(v75, v75))
-			v91 = v92
+		if (v88 > 0) {
+			v91 = (new(big.Int).Mul(v75, v75))
 		} else {
 			v91 = v75
 		}
 		v73, v74, v75 = v88, v85, v91
 		continue
 	}
-	v94 := (new(big.Int).Add(v65, v74))
-	return v94
+	return (new(big.Int).Add(v65, v74))
 }
 

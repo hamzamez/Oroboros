@@ -62,7 +62,8 @@ func TestValuesVanishesWhenConsumed(t *testing.T) {
 		t.Fatal(err)
 	}
 	// Reduced away: a quotient, a remainder and their sum, and one result.
-	for _, want := range []string{`\(v\d+ / v\d+\)`, `\(v\d+ % v\d+\)`, `\(v\d+ \+ v\d+\)`, `\) int \{`} {
+	// (the quotient and the remainder are each read once, so each may be written inside the sum that reads it)
+	for _, want := range []string{`\(v\d+ / v\d+\)`, `\(v\d+ % v\d+\)`, `\(\(?v\d+[^\n]* \+ \(?v\d+`, `\) int \{`} {
 		if !regexp.MustCompile(want).MatchString(code) {
 			t.Errorf("the product must reduce away entirely (%s):\n%s", want, code)
 		}
@@ -204,7 +205,7 @@ func TestSumCrossesEveryBoundary(t *testing.T) {
 		want        []string
 	}{
 		{"go", "use go\nset Result = 'ok(Int) ∪ 'err(Int)\nexport fn d(a ∈ Int, b ∈ Int) (Result) { if b == 0 { 'err(0) } else { 'ok(go.`/`(a, b)) } }",
-			[]string{`\(int, int\)`, `return 1, 0`, `return 0, v\d+`}},
+			[]string{`\(int, int\)`, `return 1, 0`, `return 0, \(?v\d+`}}, // the quotient, or written where it is read
 		{"js", "use js\nset Result = 'ok(Any) ∪ 'err(Any)\nexport fn d(a ∈ Any, b ∈ Any) (Result) { if b == 0 { 'err(0) } else { 'ok(js.`/`(a, b)) } }",
 			[]string{`return \{f0: 1, f1: 0\};`, `return \{f0: 0, f1: \(v\d+ / v\d+\)\};`}},
 		{"java", "use java\nset Result = 'ok(Int) ∪ 'err(Int)\nexport fn d(a ∈ Int, b ∈ Int) (Result) { if b == 0 { 'err(0) } else { 'ok(java.`/`(a, b)) } }",

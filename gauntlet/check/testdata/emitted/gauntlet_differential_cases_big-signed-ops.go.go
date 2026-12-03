@@ -13,31 +13,25 @@ var oroBig5, _ = new(big.Int).SetString("-86736173798840354720596224069595336914
 var oroBig6, _ = new(big.Int).SetString("-112134671628500858351345486069873246208", 10)
 
 func GenCalc(v0 int) *big.Int {
-	v30 := (v0 == 0)
 	var v31 *big.Int
-	if v30 {
+	if (v0 == 0) {
 		v31 = new(big.Int).Set(oroBig0)
 	} else {
-		v36 := (v0 == 1)
-		if v36 {
+		if (v0 == 1) {
 			v31 = new(big.Int).Set(oroBig1)
 		} else {
-			v42 := (v0 == 2)
-			if v42 {
+			if (v0 == 2) {
 				v31 = new(big.Int).Set(oroBig2)
 			} else {
-				v49 := (v0 == 3)
-				if v49 {
+				if (v0 == 3) {
 					v31 = new(big.Int).Set(oroBig3)
 				} else {
-					v57 := (v0 == 4)
-					if v57 {
+					if (v0 == 4) {
 						v62 := (int(new(big.Int).Rem(oroBig4, big.NewInt(int64(1000003))).Int64()))
 						v63 := (big.NewInt(int64(v62)))
 						v31 = v63
 					} else {
-						v66 := (v0 == 5)
-						if v66 {
+						if (v0 == 5) {
 							v70 := (oroBig4.Cmp(oroBig5) < 0)
 							if v70 {
 								v72 := (big.NewInt(int64(1)))

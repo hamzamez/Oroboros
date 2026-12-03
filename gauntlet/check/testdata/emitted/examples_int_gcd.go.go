@@ -6,12 +6,10 @@ func GenGcd(v0 int, v1 int) int {
 	var v24 int = v0
 	var v25 int = v1
 	for {
-		v27 := (v25 == 0)
-		if v27 {
+		if (v25 == 0) {
 			break
 		}
-		v30 := (v24 % v25)
-		v24, v25 = v25, v30
+		v24, v25 = v25, (v24 % v25)
 		continue
 	}
 	return v24

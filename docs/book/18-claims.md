@@ -221,8 +221,7 @@ export fn gap(a ∈ 0..100, b ∈ 0..100) (0..100) where a <= b { b - a }
 <!-- gen go docs/book/code/claims/where-gap.oro -->
 ```go
 func ClaimsGap(v0 int, v1 int) int {
-    v31 := (v1 - v0)
-    return v31
+    return (v1 - v0)
 }
 ```
 
@@ -240,8 +239,7 @@ export fn gap(p ∈ record { lo ∈ 0..100, hi ∈ 0..100 }) (0..100) where p.lo
 <!-- gen go docs/book/code/claims/rec-gap.oro -->
 ```go
 func ClaimsGap(v0 int, v1 int) int {
-    v31 := (v0 - v1)
-    return v31
+    return (v0 - v1)
 }
 ```
 
@@ -301,8 +299,7 @@ export fn gap(a ∈ 0..100, b ∈ 0..100) (0..100) where a <= b {
 <!-- gen go docs/book/code/claims/gap.oro -->
 ```go
 func ClaimsGap(v0 int, v1 int) int {
-    v31 := (v1 - v0)
-    return v31
+    return (v1 - v0)
 }
 ```
 
@@ -359,8 +356,7 @@ export fn chain(i ∈ Int, n ∈ Int, t ∈ Array(Int)) (Int) where 0 <= i && i 
 ```go
 func ClaimsChain(v0 int, v1 int, v2 []*big.Int) *big.Int {
     _ = v1
-    v17 := v2[v0]
-    return v17
+    return v2[v0]
 }
 ```
 
@@ -418,15 +414,11 @@ export fn strict(a ∈ 0..100, b ∈ 0..100) (Int) where a < b { 1000 / (b - a) 
 <!-- gen go docs/book/code/claims/combine.oro -->
 ```go
 func ClaimsCombine(v0 int, v1 int, v2 []*big.Int) *big.Int {
-    v34 := (v0 + v1)
-    v35 := v2[v34]
-    return v35
+    return v2[(v0 + v1)]
 }
 
 func ClaimsStrict(v0 int, v1 int) int {
-    v32 := (v1 - v0)
-    v33 := (1000 / v32)
-    return v33
+    return (1000 / (v1 - v0))
 }
 ```
 
@@ -499,33 +491,23 @@ export fn counted(n ∈ 0..1000) (0..1000) {
 <!-- gen go docs/book/code/claims/sources.oro -->
 ```go
 func ClaimsEither(v0 int, v1 []*big.Int) *big.Int {
-    v17 := (v0 > 50)
-    if v17 {
-        v20 := (v0 - 50)
-        v21 := v1[v20]
-        return v21
+    if (v0 > 50) {
+        return v1[(v0 - 50)]
     }
-    v23 := v1[v0]
-    return v23
+    return v1[v0]
 }
 
 func ClaimsElement(v0 []byte) int {
-    v5 := int(v0[0])
-    v7 := (v5 * 2)
-    return v7
+    return (int(v0[0]) * 2)
 }
 
 func ClaimsEquation(v0 int) int {
     v11 := []byte{10, 20}
-    v13 := (v0 + 1)
-    v14 := (v13 - v0)
-    v15 := int(v11[v14])
-    return v15
+    return int(v11[((v0 + 1) - v0)])
 }
 
 func ClaimsThird(v0 []*big.Int) *big.Int {
-    v5 := v0[2]
-    return v5
+    return v0[2]
 }
 ```
 
@@ -652,19 +634,14 @@ func ClaimsWalk(v0 []byte, v1 int) int {
     var v19 int = 0
     var v20 int = 0
     for ; ; v19 = (v19 + 1) {
-        v23 := (v19 >= v1)
-        if v23 {
+        if (v19 >= v1) {
             break
         }
-        v28 := int(v0[v20])
-        v30 := (v28 > 4)
-        if v30 {
-            v34 := (v20 + 2)
-            v20 = v34
+        if (int(v0[v20]) > 4) {
+            v20 = (v20 + 2)
             continue
         }
-        v38 := (v20 + 1)
-        v20 = v38
+        v20 = (v20 + 1)
         continue
     }
     return v20
@@ -760,8 +737,7 @@ export fn total(n ∈ 0..100, m ∈ 0..100) (Int) {
 <!-- gen go docs/book/code/claims/lemma.oro -->
 ```go
 func ClaimsTotal(v0 int, v1 int) int {
-    v23 := (v0 + v1)
-    return v23
+    return (v0 + v1)
 }
 ```
 

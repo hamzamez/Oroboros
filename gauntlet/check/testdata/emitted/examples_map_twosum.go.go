@@ -16,41 +16,32 @@ func GenMain() int {
 	var v21 int = 0
 	for ; ; v21 = (v21 + 1) {
 		v24 := len(v6)
-		v25 := (v21 < v24)
-		v26 := (v25 && ((v21 < 16) && (v19 < 0)))
-		if v26 {
-			v42 := int(v6[v21])
-			v43 := (9 - v42)
-			v45, ok44 := v18[v43]
+		if ((v21 < v24) && ((v21 < 16) && (v19 < 0))) {
+			v45, ok44 := v18[(9 - int(v6[v21]))]
 			v44 := 1
 			if ok44 {
 				v44 = 0
 			}
-			v47 := (v44 == 0)
 			var v48 int
 			var v49 int
-			if v47 {
+			if (v44 == 0) {
 				v48, v49 = v45, v21
 			} else {
 				v48, v49 = v19, v20
 			}
-			v52 := int(v6[v21])
-			v18[v52] = v21
+			v18[int(v6[v21])] = v21
 			v19, v20 = v48, v49
 			continue
 		}
 		break
 	}
 	v8, v9 = v19, v20
-	v57 := (strconv.Itoa(v8))
-	fmt.Println(v57)
-	v61 := (strconv.Itoa(v9))
-	fmt.Println(v61)
+	fmt.Println((strconv.Itoa(v8)))
+	fmt.Println((strconv.Itoa(v9)))
 	var v68 int = 3
 	var v69 int = 0
 	for ; ; v68 = (v68 + 1) {
-		v71 := (v68 <= 17)
-		if v71 {
+		if (v68 <= 17) {
 			v76 := make(map[int]int, 16)
 			var v74 int
 			var v75 int
@@ -60,26 +51,20 @@ func GenMain() int {
 			var v87 int = 0
 			for ; ; v87 = (v87 + 1) {
 				v90 := len(v6)
-				v91 := (v87 < v90)
-				v92 := (v91 && ((v87 < 16) && (v85 < 0)))
-				if v92 {
-					v107 := int(v6[v87])
-					v108 := (v68 - v107)
-					v110, ok109 := v84[v108]
+				if ((v87 < v90) && ((v87 < 16) && (v85 < 0))) {
+					v110, ok109 := v84[(v68 - int(v6[v87]))]
 					v109 := 1
 					if ok109 {
 						v109 = 0
 					}
-					v112 := (v109 == 0)
 					var v113 int
 					var v114 int
-					if v112 {
+					if (v109 == 0) {
 						v113, v114 = v110, v87
 					} else {
 						v113, v114 = v85, v86
 					}
-					v117 := int(v6[v87])
-					v84[v117] = v87
+					v84[int(v6[v87])] = v87
 					v85, v86 = v113, v114
 					continue
 				}
@@ -91,22 +76,17 @@ func GenMain() int {
 			var v124 int
 			for ; ; v125 = (v125 + 1) {
 				v127 := len(v6)
-				v128 := (v125 < v127)
 				var v129 bool
-				if v128 {
-					v133 := (v125 < 16)
-					if v133 {
+				if (v125 < v127) {
+					if (v125 < 16) {
 						var v137 int = 0
 						for ; ; v137 = (v137 + 1) {
-							v138 := (v137 < v125)
-							v139 := (v138 && ((v137 < len(v6)) && (!((int(v6[v137]) + int(v6[v125])) == v68))))
-							if v139 {
+							if ((v137 < v125) && ((v137 < len(v6)) && (!((int(v6[v137]) + int(v6[v125])) == v68)))) {
 								continue
 							}
 							break
 						}
-						v164 := (v137 < v125)
-						v129 = v164
+						v129 = (v137 < v125)
 					} else {
 						v129 = false
 					}
@@ -116,9 +96,7 @@ func GenMain() int {
 				if v129 {
 					var v173 int = 0
 					for ; ; v173 = (v173 + 1) {
-						v174 := (v173 < v125)
-						v175 := (v174 && ((v173 < len(v6)) && (!((int(v6[v173]) + int(v6[v125])) == v68))))
-						if v175 {
+						if ((v173 < v125) && ((v173 < len(v6)) && (!((int(v6[v173]) + int(v6[v125])) == v68)))) {
 							continue
 						}
 						break
@@ -127,28 +105,22 @@ func GenMain() int {
 					break
 				}
 				v201 := len(v6)
-				v202 := (v125 < v201)
-				v203 := (v202 && (v125 < 16))
-				if v203 {
+				if ((v125 < v201) && (v125 < 16)) {
 					continue
 				}
 				v123, v124 = -1, -1
 				break
 			}
-			v219 := (v74 == v123)
-			v220 := (v219 && ((v75 == v124) && (v69 < 100)))
 			var v234 int
-			if v220 {
-				v241 := (v69 + 1)
-				v234 = v241
+			if ((v74 == v123) && ((v75 == v124) && (v69 < 100))) {
+				v234 = (v69 + 1)
 			} else {
 				v234 = v69
 			}
 			v69 = v234
 			continue
 		}
-		v243 := (strconv.Itoa(v69))
-		fmt.Println(v243)
+		fmt.Println((strconv.Itoa(v69)))
 		break
 	}
 	return v69

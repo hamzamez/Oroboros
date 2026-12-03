@@ -66,7 +66,7 @@ export fn f(sp ∈ Array(0..65535 × 0..65535)) (Int) where len(sp) < 1000 {
 	// AND THE LENGTH IS IN ELEMENTS, NOT SLOTS. A program that asks how many
 	// words there are must not be told how many offsets there are, and getting
 	// this wrong is a loop that runs twice as long over half a table.
-	if !regexp.MustCompile(`\(v\d+ / 2\)|\(v\d+ >> 1\)`).MatchString(got) {
+	if !regexp.MustCompile(`\((v\d+|len\(v\d+\)) / 2\)|\((v\d+|len\(v\d+\)) >> 1\)`).MatchString(got) {
 		t.Errorf("the length must be divided by the arity:\n%s", got)
 	}
 }
@@ -95,7 +95,7 @@ export fn mk(n ∈ 1..100) (Array(Int)) {
 	// field update writes slot 1.
 	for _, want := range []string{
 		`\(2 \* v\d+\)`,
-		`make\(\[\]int, v\d+\)`,
+		`make\(\[\]int, (v\d+|\(2 \* v\d+\))\)`, // the slots' count, or written where it is read
 		`\(v\d+ \+ 1\)`,
 		`\[1\] = 7`,
 	} {
@@ -141,7 +141,7 @@ export fn mk(n ∈ 1..100) (Array(Int)) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !regexp.MustCompile(`:= \(2 \* v\d+\)\n\tv\d+ := make\(\[\]int, v\d+\)`).MatchString(got) {
+	if !regexp.MustCompile(`:= \(2 \* v\d+\)\n\tv\d+ := make\(\[\]int, v\d+\)|make\(\[\]int, \(2 \* v\d+\)\)`).MatchString(got) {
 		t.Errorf("the capacity is in slots, two per element:\n%s", got)
 	}
 }

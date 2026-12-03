@@ -10,31 +10,22 @@ func GenMain() float64 {
 	v5 := v2
 	var v6 int = 0
 	for ; ; v6 = (v6 + 1) {
-		v8 := (v6 >= 1000)
-		if v8 {
+		if (v6 >= 1000) {
 			break
 		}
-		v11 := (float64(v6))
-		v5[v6] = v11
+		v5[v6] = (float64(v6))
 		continue
 	}
 	v1 = v5
 	fmt.Println("report")
-	v18 := len(v1)
-	fmt.Println(v18)
+	fmt.Println(len(v1))
 	var v24 float64 = 0.0
 	var v25 int = 0
 	for ; ; v25 = (v25 + 1) {
-		v26 := len(v1)
-		v27 := (v25 >= v26)
-		if v27 {
+		if (v25 >= len(v1)) {
 			break
 		}
-		v32 := v1[v25]
-		v33 := v1[v25]
-		v34 := (float64(v32 * v33))
-		v35 := (v24 + v34)
-		v24 = v35
+		v24 = (v24 + (float64(v1[v25] * v1[v25])))
 		continue
 	}
 	fmt.Println(v24)

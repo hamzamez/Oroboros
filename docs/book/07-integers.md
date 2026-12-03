@@ -104,14 +104,13 @@ export fn power(n ∈ 0..10) (1..1024) { 2^n }
 ```
 note: integers-power: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
-        if v25 {
-            v27 := (v15 * v16)
-            v26 = v27
+        if ((v14 & 1) == 1) {
+            v26 = (v15 * v16)
         } else {
             v26 = v15
         }
 …
-            v33 := (v16 * v16)
+            v32 = (v16 * v16)
 …
 ```
 
@@ -220,20 +219,14 @@ export fn weekday(day ∈ 0..100000) (0..6) { day mod 7 }
 ```go
 …
 func IntegersBackAgain(v0 int, v1 int) int {
-    v23 := (v0 / v1)
-    v24 := (v23 * v1)
-    v25 := (v0 % v1)
-    v26 := (v24 + v25)
-    return v26
+    return (((v0 / v1) * v1) + (v0 % v1))
 }
 
 func IntegersClock(v0 int) int {
     v10 := (v0 % 24)
-    v12 := (v10 < 0)
     var v13 int
-    if v12 {
-        v14 := (v10 + 24)
-        v13 = v14
+    if (v10 < 0) {
+        v13 = (v10 + 24)
     } else {
         v13 = v10
     }
@@ -241,8 +234,7 @@ func IntegersClock(v0 int) int {
 }
 …
 func IntegersWeekday(v0 int) int {
-    v10 := (v0 % 7)
-    return v10
+    return (v0 % 7)
 }
 …
 ```
@@ -302,13 +294,11 @@ func IntegersAny(v0 *big.Int) *big.Int {
 }
 
 func IntegersComplement(v0 int) int {
-    v10 := (9 - v0)
-    return v10
+    return (9 - v0)
 }
 
 func IntegersHighBit(v0 int) int {
-    v10 := (v0 >> 7)
-    return v10
+    return (v0 >> 7)
 }
 …
 ```
@@ -369,14 +359,11 @@ export fn near_half(n ∈ 0..cap) (Bool) { half - 5 <= n && n <= half + 5 }
 <!-- gen go docs/book/code/integers/limit.oro -->
 ```go
 func IntegersBelowCap(v0 int) int {
-    v10 := (100 - v0)
-    return v10
+    return (100 - v0)
 }
 
 func IntegersNearHalf(v0 int) bool {
-    v11 := (50 - 5)
-    v12 := (v11 <= v0)
-    return (v12 && (v0 <= (50 + 5)))
+    return ((45 <= v0) && (v0 <= (50 + 5)))
 }
 ```
 
@@ -455,8 +442,7 @@ fits a word, since it does not, so it does not use one:
 note: integers-square: 1 operation(s) in arbitrary precision
 …
 func IntegersSquare(v0 *big.Int) *big.Int {
-    v1 := (new(big.Int).Mul(v0, v0))
-    return v1
+    return (new(big.Int).Mul(v0, v0))
 }
 ```
 
@@ -492,8 +478,7 @@ export fn square64(n ∈ -3037000499..3037000499) (-2^63..2^63-1) { n * n }
 note: integers-square64: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func IntegersSquare64(v0 int) int {
-    v9 := (v0 * v0)
-    return v9
+    return (v0 * v0)
 }
 ```
 
@@ -570,8 +555,7 @@ note: integers-quotient: 1 of 1 integer operations bounded; 0 of 0 loop(s) prove
 note: integers-sum: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func IntegersProduct(v0 int, v1 int) int {
-    v23 := (v0 * v1)
-    return v23
+    return (v0 * v1)
 }
 …
 ```
@@ -639,11 +623,8 @@ note: integers-the-other-way: 1 of 1 integer operations bounded; 0 of 0 loop(s) 
 note: integers-through-a-name: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func IntegersBothSides(v0 int) int {
-    v12 := (v0 >= 0)
-    v13 := (v12 && (v0 < 1000))
-    if v13 {
-        v21 := (v0 * v0)
-        return v21
+    if ((v0 >= 0) && (v0 < 1000)) {
+        return (v0 * v0)
     }
     return 0
 }
@@ -678,23 +659,17 @@ export fn teen_or_digit(n ∈ 0..100) (Bool) { n ∈ 0..9 ∪ 13..19 }
 ```go
 …
 func IntegersInRange(v0 int) int {
-    v12 := (0 <= v0)
-    v13 := (v12 && (v0 <= 999))
-    if v13 {
-        v21 := (v0 * v0)
-        return v21
+    if ((0 <= v0) && (v0 <= 999)) {
+        return (v0 * v0)
     }
     return 0
 }
 …
 func IntegersTeenOrDigit(v0 int) bool {
-    v12 := (0 <= v0)
-    v13 := (v12 && (v0 <= 9))
-    if v13 {
+    if ((0 <= v0) && (v0 <= 9)) {
         return true
     }
-    v23 := (13 <= v0)
-    return (v23 && (v0 <= 19))
+    return ((13 <= v0) && (v0 <= 19))
 }
 ```
 
@@ -783,22 +758,18 @@ export fn by_a_where(total ∈ 0..100, people ∈ 0..100) (Int) where people > 0
 ```go
 …
 func IntegersByAWhere(v0 int, v1 int) int {
-    v30 := (v0 / v1)
-    return v30
+    return (v0 / v1)
 }
 
 func IntegersByItsSet(v0 int, v1 int) int {
-    v23 := (v0 / v1)
-    return v23
+    return (v0 / v1)
 }
 
 func IntegersGuarded(v0 int, v1 int) int {
-    v24 := (v1 == 0)
-    if v24 {
+    if (v1 == 0) {
         return 0
     }
-    v28 := (v0 / v1)
-    return v28
+    return (v0 / v1)
 }
 ```
 
@@ -838,8 +809,7 @@ note: integers-small: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven t
 note: integers-wide: 1 operation(s) in arbitrary precision
 …
 func IntegersSmall(v0 int) int {
-    v9 := (v0 * v0)
-    return v9
+    return (v0 * v0)
 }
 
 func IntegersWide(v0 int) *big.Int {
@@ -887,10 +857,7 @@ note: integers-square: 3 operation(s) or conversion(s) in the unsigned word
 note: integers-square: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func IntegersSquare(v0 int) uint64 {
-    v9 := (uint64(v0))
-    v10 := (uint64(v0))
-    v11 := ((v9 * v10))
-    return v11
+    return ((uint64(v0) * uint64(v0)))
 }
 ```
 
@@ -954,13 +921,7 @@ note: integers-mid: 6 operation(s) or conversion(s) in the unsigned word
 note: integers-mid: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func IntegersMid(v0 int, v1 int) int {
-    v23 := (uint64(v0))
-    v24 := (uint64(v1))
-    v25 := ((v23 + v24))
-    v27 := (uint64(2))
-    v28 := ((v25 / v27))
-    v29 := (int(v28))
-    return v29
+    return int(((((uint64(v0) + uint64(v1))) / uint64(2))))
 }
 ```
 
@@ -985,19 +946,12 @@ func IntegersMid(v0 int, v1 int) int {
     v23l, v23c := bits.Add64(uint64(v0), uint64(v1), 0)
     v23h := uint64(v0 >> 63) + uint64(v1 >> 63) + v23c
 …
-    v39 := ((v26 >> 63))
-    v40 := (int(v39))
-    v41 := (0 - v40)
-    v43 := (v41 & 1)
-    v44l, v44c := bits.Add64(v35, uint64(v43), 0)
+    v44l, v44c := bits.Add64(v23l, uint64(((0 - int(((uint64(v25) >> 63)))) & 1)), 0)
 …
-    v55 := ((v53 >> 1))
+    v55 := ((v44l >> 1))
 …
-    v66 := (v65 << 63)
-    v67 := (uint64(v66))
-    v68 := ((v55 | v67))
-    v69 := (int(v68))
-    return v69
+    v66 := (v62 << 63)
+    return int(((v55 | uint64(v66))))
 }
 ```
 
@@ -1007,7 +961,7 @@ Read it as arithmetic on two-digit numbers in base 2⁶⁴, the way you add on p
   h = h₁ + h₂ + c. A word enters as its sign spread over the high digit, `v0 >> 63`, which is 0 for
   a natural and all ones for a negative number.
 - **The half.** `/` rounds toward zero, and a shift right rounds down, so a negative odd sum is
-  first raised by one, (x + [x < 0]) >> 1. [x < 0] is the high digit's top bit, `v26 >> 63`, and
+  first raised by one, (x + [x < 0]) >> 1. [x < 0] is the high digit's top bit, `uint64(v25) >> 63`, and
   the raise is −[x < 0] & 1, with no branch. The result is a word, so only its low digit is
   computed: the low digit's bits shifted down, joined with the high digit's lowest bit.
 
@@ -1048,14 +1002,13 @@ func IntegersCompare(v0 int, v1 int) int {
     v23l, v23c := bits.Sub64(uint64(v0), uint64(v1), 0)
     v23h := uint64(v0 >> 63) - uint64(v1 >> 63) - v23c
 …
-    v41 := (int(v26))
-    v42 := (v41 + -9223372036854775808)
+    v42 := (v25 + -9223372036854775808)
 …
 ```
 
 `d` is never a word, only a pair of digits, and `d < 0` is a comparison of pairs: the high digits
 first, read signed, then the low ones. The low digits are subtracted by `bits.Sub64`, which gives
-the borrow with them, and a high digit is read signed by flipping its top bit, `v41 +
+the borrow with them, and a high digit is read signed by flipping its top bit, `v25 +
 -9223372036854775808`: the order of [−2⁶³, 2⁶³) carried onto the unsigned digits.
 
 **Past the double word, the integer itself.** A product of three words reaches 2¹⁸⁹, past every
@@ -1106,14 +1059,7 @@ note: integers-mid: 6 operation(s) or conversion(s) in the unsigned word
 note: integers-mid: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func IntegersMid(v0 int, v1 int) int {
-    v31 := (uint64(v1))
-    v32 := (uint64(v0))
-    v33 := ((v31 - v32))
-    v35 := (uint64(2))
-    v36 := ((v33 / v35))
-    v37 := (int(v36))
-    v38 := (v0 + v37)
-    return v38
+    return (v0 + int(((((uint64(v1) - uint64(v0))) / uint64(2)))))
 }
 ```
 
@@ -1149,9 +1095,7 @@ export fn next(n ∈ 0..2^63-1) (Int) { n + 1 }
 ```go
 func IntegersNext(v0 int) *big.Int {
     v10 := (big.NewInt(int64(1)))
-    v11 := (big.NewInt(int64(v0)))
-    v12 := (new(big.Int).Add(v11, v10))
-    return v12
+    return (new(big.Int).Add((big.NewInt(int64(v0))), v10))
 }
 ```
 
@@ -1165,10 +1109,7 @@ export fn next(n ∈ 0..2^63-1) (0..2^63) { n + 1 }
 <!-- gen go docs/book/code/integers/next-u.oro -->
 ```go
 func IntegersNext(v0 int) uint64 {
-    v10 := (uint64(v0))
-    v11 := (uint64(1))
-    v12 := ((v10 + v11))
-    return v12
+    return ((uint64(v0) + uint64(1)))
 }
 ```
 
@@ -1314,8 +1255,7 @@ note: integers-natural: 1 operation(s) in arbitrary precision
 …
 func IntegersNatural(v0 *big.Int) *big.Int {
     v2 := (big.NewInt(int64(1)))
-    v3 := (new(big.Int).Add(v0, v2))
-    return v3
+    return (new(big.Int).Add(v0, v2))
 }
 …
 ```
@@ -1330,10 +1270,7 @@ proven, or the program is refused. Nothing about it is left to the run. `wide` o
 ```go
 …
 func IntegersWide(v0 int) *big.Int {
-    v9 := (big.NewInt(int64(v0)))
-    v10 := (big.NewInt(int64(v0)))
-    v11 := (new(big.Int).Mul(v9, v10))
-    return v11
+    return (new(big.Int).Mul((big.NewInt(int64(v0))), (big.NewInt(int64(v0)))))
 }
 ```
 
@@ -1376,13 +1313,10 @@ export fn scaled(n ∈ 0..2^40) (0..2^40) { square(n) / 2^40 }
 …
     v9h, v9l := bits.Mul64(uint64(v0), uint64(v0))
 …
-    v23 := ((v20 >> 40))
+    v23 := ((v9l >> 40))
 …
-    v27 := (v26 << 24)
-    v28 := (uint64(v27))
-    v29 := ((v23 | v28))
-    v30 := (int(v29))
-    return v30
+    v27 := (int(v9h) << 24)
+    return int(((v23 | uint64(v27))))
 }
 ```
 
@@ -1549,10 +1483,8 @@ export fn run(n ∈ 0..100) (Int) {
 <!-- gen go docs/book/code/integers/claims.oro -->
 ```go
 func IntegersRun(v0 int) int {
-    v10 := (v0 < 10)
-    if v10 {
-        v13 := (v0 * 2)
-        return v13
+    if (v0 < 10) {
+        return (v0 * 2)
     }
     return 0
 }
@@ -1588,9 +1520,7 @@ export fn a_group(a ∈ 0..1000, b ∈ 1..1000) (q ∈ Int, m ∈ 0..999) { (a /
 <!-- gen go docs/book/code/integers/results.oro -->
 ```go
 func IntegersAGroup(v0 int, v1 int) (int, int) {
-    v23 := (v0 / v1)
-    v24 := (v0 % v1)
-    return v23, v24
+    return (v0 / v1), (v0 % v1)
 }
 ```
 
@@ -1640,8 +1570,7 @@ export fn grows(a ∈ 0..9, b ∈ 0..9) (r ∈ Int) ensure r >= a { a + b }
 <!-- gen go docs/book/code/integers/grows.oro -->
 ```go
 func IntegersGrows(v0 int, v1 int) int {
-    v23 := (v0 + v1)
-    return v23
+    return (v0 + v1)
 }
 ```
 
@@ -1740,8 +1669,7 @@ export fn run(k ∈ 0..5) (Int) {
 <!-- gen go docs/book/code/integers/lambda.oro -->
 ```go
 func IntegersRun(v0 int) int {
-    v10 := (3 + v0)
-    return v10
+    return (3 + v0)
 }
 ```
 
@@ -1776,9 +1704,7 @@ export fn run(k ∈ 0..5) (Int) {
 <!-- gen go docs/book/code/integers/lambda-context.oro -->
 ```go
 func IntegersRun(v0 int) int {
-    v11 := (v0 + 1)
-    v12 := (3 + v11)
-    return v12
+    return (3 + (v0 + 1))
 }
 ```
 

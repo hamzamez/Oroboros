@@ -15,24 +15,16 @@ func GenMain() string {
 	v2 := make([]string, n2)
 	for v3 := 0; v3 < n2; v3++ {
 		var e2 string
-		v4 := v0[v3]
-		v5 := (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v4))
-		e2 = v5
+		e2 = (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v0[v3]))
 		v2[v3] = e2
 	}
-	v6 := len(v2)
-	v8 := (v6 < 2)
-	if v8 {
+	if (len(v2) < 2) {
 		fmt.Println("usage: words FILE")
 		return "usage: words FILE"
 	}
-	v17 := v2[1]
-	v18, v19 := os.ReadFile(v17)
-	v20 := (v19 == nil)
-	if v20 {
-		v21 := len(v18)
-		v23 := (v21 > 16777216)
-		if v23 {
+	v18, v19 := os.ReadFile(v2[1])
+	if (v19 == nil) {
+		if (len(v18) > 16777216) {
 			fmt.Println("words: file is larger than this tool accepts")
 			return "words: file is larger than this tool accepts"
 		}
@@ -42,14 +34,10 @@ func GenMain() string {
 		for v33 := 0; v33 < n32; v33++ {
 			var e32 int
 			v34 := int(v18[v33])
-			v38 := (v34 >= 65)
-			v39 := (v38 && (v34 <= 90))
-			if v39 {
-				v48 := (v34 + 32)
-				e32 = v48
+			if ((v34 >= 65) && (v34 <= 90)) {
+				e32 = (v34 + 32)
 			} else {
-				v50 := (v34 < 128)
-				if v50 {
+				if (v34 < 128) {
 					e32 = v34
 				} else {
 					e32 = 32
@@ -62,54 +50,39 @@ func GenMain() string {
 		v59 := v56
 		var v60 int = 0
 		for {
-			v64 := (v60 < 0)
-			v65 := (v64 || ((v60 >= v31) || (len(v59) >= 1048576)))
-			if v65 {
+			if ((v60 < 0) || ((v60 >= v31) || (len(v59) >= 1048576))) {
 				break
 			}
 			v83 := int(v18[v60])
-			v87 := (v83 >= 65)
-			v88 := (v87 && (v83 <= 90))
-			v94 := (v88 || ((v83 >= 97) && (v83 <= 122)))
-			if v94 {
-				v106 := (v60 + 1)
-				var v108 int = v106
+			if (((v83 >= 65) && (v83 <= 90)) || ((v83 >= 97) && (v83 <= 122))) {
+				var v108 int = (v60 + 1)
 				for ; ; v108 = (v108 + 1) {
-					v111 := (v108 < 0)
-					v112 := (v111 || (v108 >= len(v18)))
-					if v112 {
+					if ((v108 < 0) || (v108 >= len(v18))) {
 						break
 					}
 					v119 := int(v18[v108])
-					v123 := (v119 >= 65)
-					v124 := (v123 && (v119 <= 90))
-					v130 := (v124 || ((v119 >= 97) && (v119 <= 122)))
-					if v130 {
+					if (((v119 >= 65) && (v119 <= 90)) || ((v119 >= 97) && (v119 <= 122))) {
 						continue
 					}
 					break
 				}
-				v143 := (v108 - v60)
-				v144 := (string(v32[v60:(v60)+(v143)]))
+				v144 := (string(v32[v60:(v60)+((v108 - v60))]))
 				v146, ok145 := v59[v144]
 				v145 := 1
 				if ok145 {
 					v145 = 0
 				}
-				v148 := (v145 == 0)
 				var v149 int
-				if v148 {
+				if (v145 == 0) {
 					v149 = v146
 				} else {
 					v149 = 0
 				}
-				v154 := (v149 + 1)
-				v59[v144] = v154
+				v59[v144] = (v149 + 1)
 				v60 = v108
 				continue
 			}
-			v157 := (v60 + 1)
-			v60 = v157
+			v60 = (v60 + 1)
 			continue
 		}
 		v55 = v59
@@ -123,14 +96,12 @@ func GenMain() string {
 		v160 := make([]uint32, n160)
 		for v161 := 0; v161 < n160; v161++ {
 			var e160 int
-			v162 := v158[v161]
-			v164, ok163 := v55[v162]
+			v164, ok163 := v55[v158[v161]]
 			v163 := 1
 			if ok163 {
 				v163 = 0
 			}
-			v166 := (v163 == 0)
-			if v166 {
+			if (v163 == 0) {
 				e160 = v164
 			} else {
 				e160 = 0
@@ -142,8 +113,7 @@ func GenMain() string {
 		var v174 int = 0
 		v175 := v171
 		for ; ; v174 = (v174 + 1) {
-			v176 := (v174 >= v159)
-			if v176 {
+			if (v174 >= v159) {
 				break
 			}
 			v175[v174] = v174
@@ -155,32 +125,24 @@ func GenMain() string {
 		v191 := v187
 		var v192 int = 1
 		for {
-			v193 := (v192 >= v159)
-			if v193 {
+			if (v192 >= v159) {
 				break
 			}
 			v202 := v191
 			var v203 int = 0
 			for {
-				v204 := (v203 >= v159)
-				if v204 {
+				if (v203 >= v159) {
 					break
 				}
-				v209 := (v159 - v203)
-				v210 := (v192 < v209)
 				var v211 int
-				if v210 {
-					v213 := (v203 + v192)
-					v211 = v213
+				if (v192 < (v159 - v203)) {
+					v211 = (v203 + v192)
 				} else {
 					v211 = v159
 				}
-				v215 := (v159 - v211)
-				v216 := (v192 < v215)
 				var v217 int
-				if v216 {
-					v219 := (v211 + v192)
-					v217 = v219
+				if (v192 < (v159 - v211)) {
+					v217 = (v211 + v192)
 				} else {
 					v217 = v159
 				}
@@ -188,33 +150,19 @@ func GenMain() string {
 				var v223 int = v203
 				var v224 int = v211
 				for {
-					v225 := (v223 < v211)
-					v226 := (v225 && ((v224 < v217) && (int(v160[v190[v223]]) < int(v160[v190[v224]]))))
-					if v226 {
-						v247 := (v224 - v211)
-						v248 := (v223 + v247)
-						v249 := v190[v224]
-						v222[v248] = v249
-						v252 := (v224 + 1)
-						v224 = v252
+					if ((v223 < v211) && ((v224 < v217) && (int(v160[v190[v223]]) < int(v160[v190[v224]])))) {
+						v222[(v223 + (v224 - v211))] = v190[v224]
+						v224 = (v224 + 1)
 						continue
 					}
-					v253 := (v223 < v211)
-					if v253 {
-						v256 := (v224 - v211)
-						v257 := (v223 + v256)
-						v258 := v190[v223]
-						v222[v257] = v258
-						v261 := (v223 + 1)
-						v223 = v261
+					if (v223 < v211) {
+						v222[(v223 + (v224 - v211))] = v190[v223]
+						v223 = (v223 + 1)
 						continue
 					}
-					v264 := (v224 < v217)
-					if v264 {
-						v267 := v190[v224]
-						v222[v224] = v267
-						v270 := (v224 + 1)
-						v224 = v270
+					if (v224 < v217) {
+						v222[v224] = v190[v224]
+						v224 = (v224 + 1)
 						continue
 					}
 					break
@@ -222,12 +170,9 @@ func GenMain() string {
 				v202, v203 = v222, v217
 				continue
 			}
-			v273 := (v159 - v192)
-			v274 := (v192 < v273)
 			var v275 int
-			if v274 {
-				v278 := (2 * v192)
-				v275 = v278
+			if (v192 < (v159 - v192)) {
+				v275 = (2 * v192)
 			} else {
 				v275 = v159
 			}
@@ -238,23 +183,13 @@ func GenMain() string {
 		v170 = v186
 		var v282 int = 0
 		for ; ; v282 = (v282 + 1) {
-			v284 := (v282 >= v159)
-			v285 := (v284 || (v282 >= 20))
-			if v285 {
+			if ((v282 >= v159) || (v282 >= 20)) {
 				break
 			}
-			v299 := v170[v282]
-			v300 := int(v160[v299])
-			v301 := (strconv.Itoa(v300))
-			v303 := (v301 + "\t")
-			v304 := v170[v282]
-			v305 := v158[v304]
-			v306 := (v303 + v305)
-			fmt.Println(v306)
+			fmt.Println((((strconv.Itoa(int(v160[v170[v282]]))) + "\t") + v158[v170[v282]]))
 			continue
 		}
-		v312 := (strconv.Itoa(v159))
-		v314 := (v312 + " distinct words")
+		v314 := ((strconv.Itoa(v159)) + " distinct words")
 		fmt.Println(v314)
 		return v314
 	}

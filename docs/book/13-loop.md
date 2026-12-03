@@ -114,10 +114,8 @@ func LoopSumTo(v0 int) int {
     var v12 int = 1
     var v13 int = 0
     for ; ; v12 = (v12 + 1) {
-        v14 := (v12 <= v0)
-        if v14 {
-            v19 := (v13 + v12)
-            v13 = v19
+        if (v12 <= v0) {
+            v13 = (v13 + v12)
             continue
         }
         break
@@ -197,12 +195,10 @@ func LoopGcd(v0 int, v1 int) int {
     var v24 int = v0
     var v25 int = v1
     for {
-        v27 := (v25 == 0)
-        if v27 {
+        if (v25 == 0) {
             break
         }
-        v30 := (v24 % v25)
-        v24, v25 = v25, v30
+        v24, v25 = v25, (v24 % v25)
         continue
     }
     return v24
@@ -226,7 +222,7 @@ export function loopGcd(v0, v1) {
 }
 ```
 
-Go can assign two variables at once (`v24, v25 = v25, v30`). JavaScript cannot, so there is
+Go can assign two variables at once (`v24, v25 = v25, (v24 % v25)`). JavaScript cannot, so there is
 `u1`, holding the old value across the overwrite.
 
 ---
@@ -721,13 +717,12 @@ export fn sum_to(n ∈ 0..2^40) (Int) {
 <!-- gen go docs/book/code/loop/wide-sum.oro -->
 ```go
 …
-            v27l, v27c := bits.Add64(v18, v24, 0)
+            v27l, v27c := bits.Add64(v18, uint64(v16), 0)
             v27h := v27c
 …
-            v17, v18 = v34, v43
+            v17, v18 = uint64(v33), v27l
 …
-    v77 := (new(big.Int).Add(v76, v71))
-    return v77
+    return (new(big.Int).Add((new(big.Int).Mul((big.NewInt(int64(((int(((v17 >> 0))) * 4294967296) + v64)))), v75)), (big.NewInt(int64((int(v18) & 4294967295))))))
 }
 ```
 
@@ -775,10 +770,8 @@ func LoopFact(v0 int) int {
     var v12 int = 1
     var v13 int = 1
     for ; ; v12 = (v12 + 1) {
-        v14 := (v12 <= v0)
-        if v14 {
-            v19 := (v13 * v12)
-            v13 = v19
+        if (v12 <= v0) {
+            v13 = (v13 * v12)
             continue
         }
         break
@@ -918,8 +911,7 @@ note: loop-stuck: 0 of 0 integer operations bounded; 0 of 1 loop(s) proven termi
 func LoopStuck(v0 int) int {
     var v11 int = 0
     for {
-        v12 := (v11 < v0)
-        if v12 {
+        if (v11 < v0) {
             continue
         }
         break
@@ -1139,21 +1131,17 @@ func LoopPairs(v0 int) int {
     var v12 int = 0
     var v13 int = 0
     for ; ; v12 = (v12 + 1) {
-        v14 := (v12 < v0)
-        if v14 {
+        if (v12 < v0) {
             var v22 int = 0
             var v23 int = 0
             for ; ; v22 = (v22 + 1) {
-                v24 := (v22 < v12)
-                if v24 {
-                    v29 := (v23 + v22)
-                    v23 = v29
+                if (v22 < v12) {
+                    v23 = (v23 + v22)
                     continue
                 }
                 break
             }
-            v32 := (v13 + v23)
-            v13 = v32
+            v13 = (v13 + v23)
             continue
         }
         break
@@ -1235,18 +1223,15 @@ export fn once(n ∈ 0..9) (Int) {
 <!-- gen go docs/book/code/loop/static.oro -->
 ```go
 func LoopOnce(v0 int) int {
-    v10 := (v0 + 1)
-    return v10
+    return (v0 + 1)
 }
 
 func LoopThree() int {
     var v3 int = 0
     var v4 int = 0
     for ; ; v3 = (v3 + 1) {
-        v6 := (v3 < 3)
-        if v6 {
-            v10 := (v4 + v3)
-            v4 = v10
+        if (v3 < 3) {
+            v4 = (v4 + v3)
             continue
         }
         break

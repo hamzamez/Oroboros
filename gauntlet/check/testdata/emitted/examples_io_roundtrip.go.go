@@ -16,45 +16,33 @@ func GenMain() int {
 	v2 := make([]string, n2)
 	for v3 := 0; v3 < n2; v3++ {
 		var e2 string
-		v4 := v0[v3]
-		v5 := (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v4))
-		e2 = v5
+		e2 = (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v0[v3]))
 		v2[v3] = e2
 	}
-	v6 := len(v2)
-	v8 := (v6 < 2)
-	if v8 {
+	if (len(v2) < 2) {
 		fmt.Println("usage: roundtrip FILE")
 		return 1
 	}
 	v18 := v2[1]
 	v26 := []byte{104, 105, 32, 226, 130, 172, 10}
 	v28 := (os.WriteFile(v18, v26, os.FileMode(438)))
-	v29 := (v28 == nil)
-	if v29 {
+	if (v28 == nil) {
 		v30, v31 := os.ReadFile(v18)
-		v32 := (v31 == nil)
-		if v32 {
-			v33 := (string(v30))
-			v34 := (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v33))
-			fmt.Print(v34)
+		if (v31 == nil) {
+			fmt.Print((func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }((string(v30)))))
 			v39 := (os.Getenv("ORO_ROUNDTRIP"))
 			v40 := (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v39))
 			fmt.Println(v40)
-			v44 := len(v30)
-			v45 := (strconv.Itoa(v44))
-			fmt.Println(v45)
+			fmt.Println((strconv.Itoa(len(v30))))
 			v51 := make([]byte, 4)
 			var v50 int
 			v52, v53 := os.Open(v18)
-			v54 := (v53 == nil)
-			if v54 {
+			if (v53 == nil) {
 				v56h, v57 := v52.ReadAt(v51, int64(3))
 				v56 := int(v56h)
 				v52.Close()
-				v59 := (v57 == nil)
 				var v60 error
-				if v59 {
+				if (v57 == nil) {
 					v61 := (io.EOF)
 					v60 = v61
 				} else {
@@ -64,38 +52,15 @@ func GenMain() int {
 				v63 := (errors.Is(v60, v62))
 				var v64 string
 				if v63 {
-					v67 := (v56 % 10)
-					v68 := (48 + v67)
-					v69 := (string(rune(v68)))
-					v71 := (v69 + " ")
-					v74 := int(v51[0])
-					v76 := (v74 / 100)
-					v77 := (48 + v76)
-					v78 := (string(rune(v77)))
-					v79 := (v71 + v78)
-					v82 := int(v51[0])
-					v84 := (v82 / 10)
-					v86 := (v84 % 10)
-					v87 := (48 + v86)
-					v88 := (string(rune(v87)))
-					v89 := (v79 + v88)
-					v92 := int(v51[0])
-					v94 := (v92 % 10)
-					v95 := (48 + v94)
-					v96 := (string(rune(v95)))
-					v97 := (v89 + v96)
-					v64 = v97
+					v64 = (((((string(rune((48 + (v56 % 10))))) + " ") + (string(rune((48 + (int(v51[0]) / 100)))))) + (string(rune((48 + ((int(v51[0]) / 10) % 10)))))) + (string(rune((48 + (int(v51[0]) % 10))))))
 				} else {
-					v98 := (os.IsNotExist(v60))
-					if v98 {
+					if (os.IsNotExist(v60)) {
 						v64 = "not-found"
 					} else {
-						v100 := (os.IsExist(v60))
-						if v100 {
+						if (os.IsExist(v60)) {
 							v64 = "exists"
 						} else {
-							v102 := (os.IsPermission(v60))
-							if v102 {
+							if (os.IsPermission(v60)) {
 								v64 = "permission"
 							} else {
 								v64 = "other"
@@ -104,23 +69,18 @@ func GenMain() int {
 					}
 				}
 				fmt.Println(v64)
-				v109 := (v18 + ".missing")
-				_, v111 := os.ReadFile(v109)
-				v112 := (v111 == nil)
+				_, v111 := os.ReadFile((v18 + ".missing"))
 				var v113 string
-				if v112 {
+				if (v111 == nil) {
 					v113 = "found"
 				} else {
-					v115 := (os.IsNotExist(v111))
-					if v115 {
+					if (os.IsNotExist(v111)) {
 						v113 = "not-found"
 					} else {
-						v117 := (os.IsExist(v111))
-						if v117 {
+						if (os.IsExist(v111)) {
 							v113 = "exists"
 						} else {
-							v119 := (os.IsPermission(v111))
-							if v119 {
+							if (os.IsPermission(v111)) {
 								v113 = "permission"
 							} else {
 								v113 = "other"
@@ -131,17 +91,14 @@ func GenMain() int {
 				fmt.Println(v113)
 				v50 = 0
 			} else {
-				v126 := (os.IsNotExist(v53))
 				var v127 string
-				if v126 {
+				if (os.IsNotExist(v53)) {
 					v127 = "not-found"
 				} else {
-					v129 := (os.IsExist(v53))
-					if v129 {
+					if (os.IsExist(v53)) {
 						v127 = "exists"
 					} else {
-						v131 := (os.IsPermission(v53))
-						if v131 {
+						if (os.IsPermission(v53)) {
 							v127 = "permission"
 						} else {
 							v127 = "other"
@@ -149,23 +106,18 @@ func GenMain() int {
 					}
 				}
 				fmt.Println(v127)
-				v138 := (v18 + ".missing")
-				_, v140 := os.ReadFile(v138)
-				v141 := (v140 == nil)
+				_, v140 := os.ReadFile((v18 + ".missing"))
 				var v142 string
-				if v141 {
+				if (v140 == nil) {
 					v142 = "found"
 				} else {
-					v144 := (os.IsNotExist(v140))
-					if v144 {
+					if (os.IsNotExist(v140)) {
 						v142 = "not-found"
 					} else {
-						v146 := (os.IsExist(v140))
-						if v146 {
+						if (os.IsExist(v140)) {
 							v142 = "exists"
 						} else {
-							v148 := (os.IsPermission(v140))
-							if v148 {
+							if (os.IsPermission(v140)) {
 								v142 = "permission"
 							} else {
 								v142 = "other"
@@ -178,46 +130,38 @@ func GenMain() int {
 			}
 			return v50
 		}
-		v156 := (os.IsNotExist(v31))
 		var v157 string
-		if v156 {
+		if (os.IsNotExist(v31)) {
 			v157 = "not-found"
 		} else {
-			v159 := (os.IsExist(v31))
-			if v159 {
+			if (os.IsExist(v31)) {
 				v157 = "exists"
 			} else {
-				v161 := (os.IsPermission(v31))
-				if v161 {
+				if (os.IsPermission(v31)) {
 					v157 = "permission"
 				} else {
 					v157 = "other"
 				}
 			}
 		}
-		v164 := ("roundtrip: cannot read that file: " + v157)
-		fmt.Println(v164)
+		fmt.Println(("roundtrip: cannot read that file: " + v157))
 		return 1
 	}
-	v170 := (os.IsNotExist(v28))
 	var v171 string
-	if v170 {
+	if (os.IsNotExist(v28)) {
 		v171 = "not-found"
 	} else {
-		v173 := (os.IsExist(v28))
-		if v173 {
+		if (os.IsExist(v28)) {
 			v171 = "exists"
 		} else {
-			v175 := (os.IsPermission(v28))
-			if v175 {
+			if (os.IsPermission(v28)) {
 				v171 = "permission"
 			} else {
 				v171 = "other"
 			}
 		}
 	}
-	v178 := ("roundtrip: cannot write that file: " + v171)
-	fmt.Println(v178)
+	fmt.Println(("roundtrip: cannot write that file: " + v171))
 	return 1
 }
 

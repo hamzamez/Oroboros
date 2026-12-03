@@ -13,24 +13,16 @@ func GenMain() int {
 	v3 := make([]string, n3)
 	for v4 := 0; v4 < n3; v4++ {
 		var e3 string
-		v5 := v1[v4]
-		v6 := (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v5))
-		e3 = v6
+		e3 = (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v1[v4]))
 		v3[v4] = e3
 	}
-	v7 := len(v3)
-	v9 := (v7 < 2)
-	if v9 {
+	if (len(v3) < 2) {
 		fmt.Println("usage: ledger FILE")
 		return 0
 	}
-	v19 := v3[1]
-	v20, v21 := os.ReadFile(v19)
-	v22 := (v21 == nil)
-	if v22 {
-		v23 := len(v20)
-		v25 := (v23 >= 65536)
-		if v25 {
+	v20, v21 := os.ReadFile(v3[1])
+	if (v21 == nil) {
+		if (len(v20) >= 65536) {
 			fmt.Println("ledger: file is larger than this tool accepts")
 			return 0
 		}
@@ -44,9 +36,7 @@ func GenMain() int {
 		var v51 int = 0
 		var v43 int
 		for ; ; v51 = (v51 + 1) {
-			v52 := len(v20)
-			v53 := (v51 > v52)
-			if v53 {
+			if (v51 > len(v20)) {
 				if v50 {
 					fmt.Println("ledger: a line is not PRICE QUANTITY within the limits")
 					v43 = 0
@@ -54,23 +44,18 @@ func GenMain() int {
 				}
 				v63 := (v49 * 33)
 				v65 := (v63 % 400)
-				v66 := (v63 - v65)
-				v67 := (v66 / 400)
+				v67 := ((v63 - v65) / 400)
 				v70 := (v65 * 2)
-				v71 := (v70 > 400)
 				v72 := (v70 == 400)
 				var v73 int
-				if v71 {
-					v74 := (v67 + 1)
-					v73 = v74
+				if (v70 > 400) {
+					v73 = (v67 + 1)
 				} else {
 					var v75 int
 					if v72 {
-						v77 := (v63 >= 0)
 						var v78 int
-						if v77 {
-							v79 := (v67 + 1)
-							v78 = v79
+						if (v63 >= 0) {
+							v78 = (v67 + 1)
 						} else {
 							v78 = v67
 						}
@@ -82,328 +67,207 @@ func GenMain() int {
 				}
 				v82 := (v49 * 100)
 				v84 := (v82 % 100)
-				v85 := (v82 - v84)
-				v86 := (v85 / 100)
+				v86 := ((v82 - v84) / 100)
 				v89 := (v84 * 2)
-				v90 := (v89 > 100)
 				v91 := (v89 == 100)
 				var v92 int
-				if v90 {
-					v93 := (v86 + 1)
-					v92 = v93
+				if (v89 > 100) {
+					v92 = (v86 + 1)
 				} else {
 					var v94 int
 					if v91 {
-						v96 := (v86 & 1)
-						v97 := (v86 + v96)
-						v94 = v97
+						v94 = (v86 + (v86 & 1))
 					} else {
 						v94 = v86
 					}
 					v92 = v94
 				}
-				v99 := (v92 < 0)
 				var v100 int
-				if v99 {
-					v103 := (0 - v92)
-					v100 = v103
+				if (v92 < 0) {
+					v100 = (0 - v92)
 				} else {
 					v100 = v92
 				}
-				v106 := (v92 < 0)
 				var v107 string
-				if v106 {
+				if (v92 < 0) {
 					v107 = "-"
 				} else {
 					v107 = ""
 				}
-				v114 := (v100 / 100)
 				var v117 int = 0
-				var v118 int = v114
+				var v118 int = (v100 / 100)
 				var v119 string = ""
 				for ; ; v117 = (v117 + 1) {
-					v124 := (v117 < 19)
-					v125 := (v124 && ((v117 < 1) || (v118 > 0)))
-					if v125 {
-						v140 := (v118 / 10)
-						v143 := (v118 % 10)
-						v144 := (48 + v143)
-						v145 := (string(rune(v144)))
-						v146 := (v145 + v119)
-						v118, v119 = v140, v146
+					if ((v117 < 19) && ((v117 < 1) || (v118 > 0))) {
+						v118, v119 = (v118 / 10), ((string(rune((48 + (v118 % 10))))) + v119)
 						continue
 					}
 					break
 				}
-				v147 := (v107 + v119)
-				v149 := (v147 + ".")
-				v152 := (v100 % 100)
 				var v155 int = 0
-				var v156 int = v152
+				var v156 int = (v100 % 100)
 				var v157 string = ""
 				for ; ; v155 = (v155 + 1) {
-					v162 := (v155 < 19)
-					v163 := (v162 && ((v155 < 2) || (v156 > 0)))
-					if v163 {
-						v178 := (v156 / 10)
-						v181 := (v156 % 10)
-						v182 := (48 + v181)
-						v183 := (string(rune(v182)))
-						v184 := (v183 + v157)
-						v156, v157 = v178, v184
+					if ((v155 < 19) && ((v155 < 2) || (v156 > 0))) {
+						v156, v157 = (v156 / 10), ((string(rune((48 + (v156 % 10))))) + v157)
 						continue
 					}
 					break
 				}
-				v185 := (v149 + v157)
-				v186 := ("subtotal " + v185)
-				fmt.Println(v186)
+				fmt.Println(("subtotal " + (((v107 + v119) + ".") + v157)))
 				v192 := (v73 * 100)
 				v194 := (v192 % 100)
-				v195 := (v192 - v194)
-				v196 := (v195 / 100)
+				v196 := ((v192 - v194) / 100)
 				v199 := (v194 * 2)
-				v200 := (v199 > 100)
 				v201 := (v199 == 100)
 				var v202 int
-				if v200 {
-					v203 := (v196 + 1)
-					v202 = v203
+				if (v199 > 100) {
+					v202 = (v196 + 1)
 				} else {
 					var v204 int
 					if v201 {
-						v206 := (v196 & 1)
-						v207 := (v196 + v206)
-						v204 = v207
+						v204 = (v196 + (v196 & 1))
 					} else {
 						v204 = v196
 					}
 					v202 = v204
 				}
-				v209 := (v202 < 0)
 				var v210 int
-				if v209 {
-					v213 := (0 - v202)
-					v210 = v213
+				if (v202 < 0) {
+					v210 = (0 - v202)
 				} else {
 					v210 = v202
 				}
-				v216 := (v202 < 0)
 				var v217 string
-				if v216 {
+				if (v202 < 0) {
 					v217 = "-"
 				} else {
 					v217 = ""
 				}
-				v224 := (v210 / 100)
 				var v227 int = 0
-				var v228 int = v224
+				var v228 int = (v210 / 100)
 				var v229 string = ""
 				for ; ; v227 = (v227 + 1) {
-					v234 := (v227 < 19)
-					v235 := (v234 && ((v227 < 1) || (v228 > 0)))
-					if v235 {
-						v250 := (v228 / 10)
-						v253 := (v228 % 10)
-						v254 := (48 + v253)
-						v255 := (string(rune(v254)))
-						v256 := (v255 + v229)
-						v228, v229 = v250, v256
+					if ((v227 < 19) && ((v227 < 1) || (v228 > 0))) {
+						v228, v229 = (v228 / 10), ((string(rune((48 + (v228 % 10))))) + v229)
 						continue
 					}
 					break
 				}
-				v257 := (v217 + v229)
-				v259 := (v257 + ".")
-				v262 := (v210 % 100)
 				var v265 int = 0
-				var v266 int = v262
+				var v266 int = (v210 % 100)
 				var v267 string = ""
 				for ; ; v265 = (v265 + 1) {
-					v272 := (v265 < 19)
-					v273 := (v272 && ((v265 < 2) || (v266 > 0)))
-					if v273 {
-						v288 := (v266 / 10)
-						v291 := (v266 % 10)
-						v292 := (48 + v291)
-						v293 := (string(rune(v292)))
-						v294 := (v293 + v267)
-						v266, v267 = v288, v294
+					if ((v265 < 19) && ((v265 < 2) || (v266 > 0))) {
+						v266, v267 = (v266 / 10), ((string(rune((48 + (v266 % 10))))) + v267)
 						continue
 					}
 					break
 				}
-				v295 := (v259 + v267)
-				v296 := ("tax      " + v295)
-				fmt.Println(v296)
-				v301 := (v49 + v73)
-				v303 := (v301 * 100)
+				fmt.Println(("tax      " + (((v217 + v229) + ".") + v267)))
+				v303 := ((v49 + v73) * 100)
 				v305 := (v303 % 100)
-				v306 := (v303 - v305)
-				v307 := (v306 / 100)
+				v307 := ((v303 - v305) / 100)
 				v310 := (v305 * 2)
-				v311 := (v310 > 100)
 				v312 := (v310 == 100)
 				var v313 int
-				if v311 {
-					v314 := (v307 + 1)
-					v313 = v314
+				if (v310 > 100) {
+					v313 = (v307 + 1)
 				} else {
 					var v315 int
 					if v312 {
-						v317 := (v307 & 1)
-						v318 := (v307 + v317)
-						v315 = v318
+						v315 = (v307 + (v307 & 1))
 					} else {
 						v315 = v307
 					}
 					v313 = v315
 				}
-				v320 := (v313 < 0)
 				var v321 int
-				if v320 {
-					v324 := (0 - v313)
-					v321 = v324
+				if (v313 < 0) {
+					v321 = (0 - v313)
 				} else {
 					v321 = v313
 				}
-				v327 := (v313 < 0)
 				var v328 string
-				if v327 {
+				if (v313 < 0) {
 					v328 = "-"
 				} else {
 					v328 = ""
 				}
-				v335 := (v321 / 100)
 				var v338 int = 0
-				var v339 int = v335
+				var v339 int = (v321 / 100)
 				var v340 string = ""
 				for ; ; v338 = (v338 + 1) {
-					v345 := (v338 < 19)
-					v346 := (v345 && ((v338 < 1) || (v339 > 0)))
-					if v346 {
-						v361 := (v339 / 10)
-						v364 := (v339 % 10)
-						v365 := (48 + v364)
-						v366 := (string(rune(v365)))
-						v367 := (v366 + v340)
-						v339, v340 = v361, v367
+					if ((v338 < 19) && ((v338 < 1) || (v339 > 0))) {
+						v339, v340 = (v339 / 10), ((string(rune((48 + (v339 % 10))))) + v340)
 						continue
 					}
 					break
 				}
-				v368 := (v328 + v340)
-				v370 := (v368 + ".")
-				v373 := (v321 % 100)
 				var v376 int = 0
-				var v377 int = v373
+				var v377 int = (v321 % 100)
 				var v378 string = ""
 				for ; ; v376 = (v376 + 1) {
-					v383 := (v376 < 19)
-					v384 := (v383 && ((v376 < 2) || (v377 > 0)))
-					if v384 {
-						v399 := (v377 / 10)
-						v402 := (v377 % 10)
-						v403 := (48 + v402)
-						v404 := (string(rune(v403)))
-						v405 := (v404 + v378)
-						v377, v378 = v399, v405
+					if ((v376 < 19) && ((v376 < 2) || (v377 > 0))) {
+						v377, v378 = (v377 / 10), ((string(rune((48 + (v377 % 10))))) + v378)
 						continue
 					}
 					break
 				}
-				v406 := (v370 + v378)
-				v407 := ("total    " + v406)
-				fmt.Println(v407)
+				fmt.Println(("total    " + (((v328 + v340) + ".") + v378)))
 				v43 = 0
 				break
 			}
-			v414 := len(v20)
-			v415 := (v51 < v414)
 			var v416 int
-			if v415 {
-				v419 := int(v20[v51])
-				v416 = v419
+			if (v51 < len(v20)) {
+				v416 = int(v20[v51])
 			} else {
 				v416 = 10
 			}
-			v426 := (v416 == 10)
-			if v426 {
-				v431 := (v48 == 1)
-				v432 := (v431 && (v49 < 1000000000000))
+			if (v416 == 10) {
 				var v439 int
-				if v432 {
-					v443 := (v45 == 2)
+				if ((v48 == 1) && (v49 < 1000000000000)) {
 					var v444 int
-					if v443 {
-						v447 := (v44 * 1)
-						v444 = v447
+					if (v45 == 2) {
+						v444 = v44
 					} else {
-						v450 := (v45 == 1)
-						if v450 {
-							v453 := (v44 * 1)
-							v455 := (v453 * 10)
-							v444 = v455
+						if (v45 == 1) {
+							v444 = (v44 * 10)
 						} else {
-							v458 := (v44 * 1)
-							v460 := (v458 * 100)
-							v444 = v460
+							v444 = (v44 * 100)
 						}
 					}
-					v461 := (v444 * v47)
-					v462 := (v49 + v461)
-					v439 = v462
+					v439 = (v49 + (v444 * v47))
 				} else {
 					v439 = v49
 				}
-				v466 := (v48 == 0)
-				v467 := (v466 && (v44 > 0))
-				v473 := (v467 || v50)
-				v44, v45, v46, v47, v48, v49, v50 = 0, 0, false, 0, 0, v439, v473
+				v44, v45, v46, v47, v48, v49, v50 = 0, 0, false, 0, 0, v439, (((v48 == 0) && (v44 > 0)) || v50)
 				continue
 			}
-			v486 := (v416 == 32)
-			v487 := (v486 && (v48 == 0))
-			if v487 {
+			if ((v416 == 32) && (v48 == 0)) {
 				v48 = 1
 				continue
 			}
-			v499 := (v416 == 46)
-			v500 := (v499 && ((v48 == 0) && (!v46)))
-			if v500 {
+			if ((v416 == 46) && ((v48 == 0) && (!v46))) {
 				v46 = true
 				continue
 			}
-			v522 := (v416 >= 48)
-			v523 := (v522 && (v416 <= 57))
-			v529 := (v523 && ((v48 == 0) && ((v44 < 1000000) && (v45 < 2))))
-			if v529 {
-				v551 := (v44 * 10)
-				v553 := (v416 - 48)
-				v554 := (v551 + v553)
+			if (((v416 >= 48) && (v416 <= 57)) && ((v48 == 0) && ((v44 < 1000000) && (v45 < 2)))) {
 				var v555 int
 				if v46 {
-					v557 := (v45 + 1)
-					v555 = v557
+					v555 = (v45 + 1)
 				} else {
 					v555 = v45
 				}
-				v44, v45 = v554, v555
+				v44, v45 = ((v44 * 10) + (v416 - 48)), v555
 				continue
 			}
-			v565 := (v416 >= 48)
-			v566 := (v565 && (v416 <= 57))
-			v572 := (v566 && ((v48 == 1) && (v47 < 100)))
-			if v572 {
-				v588 := (v47 * 10)
-				v590 := (v416 - 48)
-				v591 := (v588 + v590)
-				v47 = v591
+			if (((v416 >= 48) && (v416 <= 57)) && ((v48 == 1) && (v47 < 100))) {
+				v47 = ((v47 * 10) + (v416 - 48))
 				continue
 			}
-			v593 := (v416 == 13)
 			var v594 bool
-			if v593 {
+			if (v416 == 13) {
 				v594 = v50
 			} else {
 				v594 = true

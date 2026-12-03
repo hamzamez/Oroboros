@@ -23,6 +23,8 @@ import (
 	"go/scanner"
 	"go/token"
 	"math"
+	"math/big"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -41,6 +43,16 @@ func Func(tg *emit.Target, f *ir.Func) (string, error) {
 	p.dbl = ir.Doubles(f)
 	p.highs = p.pl.DoubleHighs(p.dbl)
 	p.lows = p.pl.DoubleLows(p.dbl, p.highs)
+	p.defs = map[ir.V]*ir.Stmt{}
+	f.Walk(func(r *ir.Region) {
+		for i := range r.Stmts {
+			for _, v := range r.Stmts[i].Res {
+				p.defs[v] = &r.Stmts[i]
+			}
+		}
+	})
+	p.folded = p.fold()
+	p.inline, p.pending = p.readOnce(), map[ir.V]string{}
 	// THE DOUBLE WORD IS ITS THEORY'S KERNEL HERE (double.go): anything else of E is ir.ExpandDouble's, never printed
 	if err := p.kernel(); err != nil {
 		return "", fmt.Errorf("%s: %w", f.Name, err)
@@ -124,6 +136,12 @@ type printer struct {
 	// dbl are the values held in the double word (ADR 0103, double.go), highs
 	// and lows those whose high and low digits some use reads
 	dbl, highs, lows map[ir.V]bool
+	// inline are the values written where they are read (readOnce), pending their expressions until then
+	inline  map[ir.V]bool
+	pending map[ir.V]string
+	// folded are the closed values computed exactly, each printed as its literal (fold)
+	folded map[ir.V]*big.Int
+	defs   map[ir.V]*ir.Stmt // each value's statement
 }
 
 // variadicWords are the table literals a variadic call's list reads and
@@ -240,9 +258,9 @@ func (p *printer) into(tab, v ir.V, x string) string {
 	h, narrow := p.storage(tab)
 	switch {
 	case narrow:
-		return h + "(" + x + ")"
+		return p.cvt(v, h, x)
 	case h == p.tg.HostType("u64") && !p.isU(v) && p.pl.Const[p.pl.Res(v)] == nil && !PlantUElemUnconverted:
-		return h + "(" + x + ")"
+		return p.cvt(v, h, x)
 	}
 	return x
 }
@@ -278,6 +296,18 @@ func (p *printer) ref(v ir.V) string {
 	v = p.pl.Res(v)
 	if s, ok := p.rename[v]; ok {
 		return s
+	}
+	if e, ok := p.pending[v]; ok {
+		return e
+	}
+	if c, ok := p.folded[v]; ok {
+		if p.typeOf(v) == "uint64" {
+			return "uint64(" + c.String() + ")"
+		}
+		if c.Sign() < 0 {
+			return "(" + c.String() + ")"
+		}
+		return c.String()
 	}
 	if d := p.pl.Const[v]; d != nil {
 		if c, ok := ir.ConstValue(d); ok && ir.IsBigConst(p.tg, p.f, v, d) {
@@ -562,14 +592,299 @@ func (p *printer) define(v ir.V, expr string) {
 	if p.pl.Uses[p.pl.Res(v)] == 0 {
 		return
 	}
+	if p.inline[p.pl.Res(v)] {
+		p.pending[p.pl.Res(v)] = expr // β for let: written where it is read
+		return
+	}
+	// A COPY IS A RENAMING: a value that is another variable is that variable, which nothing reassigns while this one is read
+	// (a loop's variables move at its `continue`, a join's in its arms)
+	if bareName.MatchString(expr) && !PlantCopyBound {
+		p.rename[p.pl.Res(v)] = strings.TrimSuffix(strings.TrimPrefix(expr, "("), ")")
+		return
+	}
 	p.line("%s := %s", p.name(v), expr)
 }
+
+// bareName is a variable's name alone: a value's (v12, its digits v12h and v12l) or a parameter's.
+var bareName = regexp.MustCompile(`^\(?v[0-9]+[hl]?\)?$`)
+
+// PlantCopyBound binds a copy of a variable to a variable of its own, as before (TestAValueReadOnceIsWrittenAtItsRead).
+var PlantCopyBound bool
+
+// fold computes the closed values exactly, by what each operation means on the IR: + − · in ℤ (an exact one proven in its word,
+// a wrapping one the residue map of ℤ's, ADR 0082), U's `u64+ u64- u64*` and the rows' conversions `u64-of`, `int-of-u64` the
+// residue map, each result reduced into its Go type's row, U's [0, 2⁶⁴) or S's [−2⁶³, 2⁶³). A closed value is then one literal,
+// which Go reads as the same integer, where its chain of statements (a constant of U past S is a Horner spine on the IR, 2⁶⁴ − 1
+// three statements) was variables Go's inliner counted. Shifts and the Boolean operations are not folded; their closed values
+// stay variables (readOnce).
+func (p *printer) fold() map[ir.V]*big.Int {
+	out := map[ir.V]*big.Int{}
+	if PlantNoFold {
+		return out
+	}
+	val := func(a ir.V) *big.Int {
+		a = p.pl.Res(a)
+		if x, ok := out[a]; ok {
+			return x
+		}
+		if d := p.pl.Const[a]; d != nil && d.Kind == core.KInt {
+			return big.NewInt(d.Int)
+		}
+		return nil
+	}
+	b64 := new(big.Int).Lsh(big.NewInt(1), 64)
+	t63 := new(big.Int).Lsh(big.NewInt(1), 63)
+	p.f.Walk(func(r *ir.Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if len(s.Res) != 1 || len(s.Sub) > 0 || p.pl.Res(s.Res[0]) != s.Res[0] {
+				continue
+			}
+			args := make([]*big.Int, len(s.Args))
+			ok := len(s.Args) > 0
+			for j, a := range s.Args {
+				args[j] = val(a)
+				ok = ok && args[j] != nil
+			}
+			if !ok {
+				continue
+			}
+			var x *big.Int
+			op := s.Op
+			switch {
+			case s.Op == ir.OCall && len(args) == 2 && (s.Name == "u64+" || s.Name == "u64-" || s.Name == "u64*"):
+				op = map[string]ir.Op{"u64+": ir.OAdd, "u64-": ir.OSub, "u64*": ir.OMul}[s.Name]
+			case s.Op == ir.OCall && len(args) == 1 && (s.Name == "u64-of" || s.Name == "int-of-u64"):
+				x = new(big.Int).Set(args[0])
+			case s.Name != "" || len(args) != 2 || s.Mode == ir.MDouble || s.Mode == ir.MTrap:
+				continue
+			}
+			if x == nil {
+				switch op {
+				case ir.OAdd:
+					x = new(big.Int).Add(args[0], args[1])
+				case ir.OSub:
+					x = new(big.Int).Sub(args[0], args[1])
+				case ir.OMul:
+					x = new(big.Int).Mul(args[0], args[1])
+				default:
+					continue
+				}
+			}
+			switch p.typeOf(s.Res[0]) {
+			case "uint64":
+				x.Mod(x, b64)
+			case p.tg.HostType("int"):
+				x.Mod(x.Add(x, t63), b64)
+				x.Sub(x, t63)
+			default:
+				continue
+			}
+			out[s.Res[0]] = x
+		}
+	})
+	return out
+}
+
+// PlantNoFold leaves every closed value to its statements, as before: Go's inliner counts them (TestAValueReadOnceIsWrittenAtItsRead).
+var PlantNoFold bool
+
+// identity is the other operand where s is a monoid's operation with its identity element: x + 0, 0 + x, x − 0, x | 0, x ⊕ 0,
+// x · 1, and x & m with m all ones in x's row (U's 2⁶⁴ − 1, S's −1). Each is that operand's integer exactly, in either mode,
+// a residue of x being x. Go's compiler applies the same laws, after its inliner has counted the operation.
+func (p *printer) identity(s *ir.Stmt) (ir.V, bool) {
+	if len(s.Args) != 2 || len(s.Res) != 1 || s.Name != "" || PlantNoIdentity {
+		return 0, false
+	}
+	c := func(j int) *big.Int { return p.constOf(s.Args[j]) }
+	is := func(j int, x int64) bool { v := c(j); return v != nil && v.Cmp(big.NewInt(x)) == 0 }
+	ones := func(j int) bool {
+		v := c(j)
+		if v == nil {
+			return false
+		}
+		if p.typeOf(s.Args[1-j]) == "uint64" {
+			return v.Cmp(new(big.Int).SetUint64(1<<64-1)) == 0
+		}
+		return v.Sign() < 0 && v.Cmp(big.NewInt(-1)) == 0
+	}
+	if p.typeOf(s.Args[0]) != p.typeOf(s.Res[0]) || p.typeOf(s.Args[1]) != p.typeOf(s.Res[0]) {
+		return 0, false
+	}
+	switch s.Op {
+	case ir.OAdd, ir.OOr, ir.OXor:
+		if is(1, 0) {
+			return s.Args[0], true
+		}
+		if is(0, 0) {
+			return s.Args[1], true
+		}
+	case ir.OSub:
+		if is(1, 0) {
+			return s.Args[0], true
+		}
+	case ir.OMul:
+		if is(1, 1) {
+			return s.Args[0], true
+		}
+		if is(0, 1) {
+			return s.Args[1], true
+		}
+	case ir.OAnd:
+		if ones(1) {
+			return s.Args[0], true
+		}
+		if ones(0) {
+			return s.Args[1], true
+		}
+	}
+	return 0, false
+}
+
+// constOf is v's integer where it is a constant or a folded value.
+func (p *printer) constOf(v ir.V) *big.Int {
+	v = p.pl.Res(v)
+	if x, ok := p.folded[v]; ok {
+		return x
+	}
+	if d := p.pl.Const[v]; d != nil && d.Kind == core.KInt {
+		return big.NewInt(d.Int)
+	}
+	return nil
+}
+
+// PlantNoIdentity prints an operation with its identity element as written (TestAValueReadOnceIsWrittenAtItsRead).
+var PlantNoIdentity bool
+
+// cvt is x, the value v, converted into the Go integer type to. Go converts a variable by its residue and a constant exactly,
+// refusing one outside the type, so a constant (or a folded value) is written as its residue in to, computed here, which is what
+// the IR means by the conversion (ADR 0082: wrapping is the residue map).
+func (p *printer) cvt(v ir.V, to, x string) string {
+	c := p.constOf(v)
+	w, signed, ok := goIntType(p, to)
+	// only where x is v's own reference: a caller's own variable holding it (a rule's element) is a variable, read as one
+	if c == nil || !ok || x != p.ref(v) || PlantConstantConvertedExactly {
+		return to + "(" + x + ")"
+	}
+	r := new(big.Int).Mod(c, new(big.Int).Lsh(big.NewInt(1), uint(w)))
+	if signed && r.Bit(w-1) == 1 {
+		r.Sub(r, new(big.Int).Lsh(big.NewInt(1), uint(w)))
+	}
+	return to + "(" + r.String() + ")"
+}
+
+// goIntType is a Go integer type's width and signedness.
+func goIntType(p *printer, t string) (int, bool, bool) {
+	switch t {
+	case "uint8", "byte":
+		return 8, false, true
+	case "int8":
+		return 8, true, true
+	case "uint16":
+		return 16, false, true
+	case "int16":
+		return 16, true, true
+	case "uint32":
+		return 32, false, true
+	case "int32", "rune":
+		return 32, true, true
+	case "uint64", "uint":
+		return 64, false, true
+	case "int64", "int":
+		return 64, true, true
+	}
+	return 0, false, false
+}
+
+// PlantConstantConvertedExactly writes a constant's conversion as Go's, exact and refused outside the type
+// (TestAValueReadOnceIsWrittenAtItsRead's differential programs).
+var PlantConstantConvertedExactly bool
+
+// PlantShiftConstantUntyped leaves a constant shifted by a count not constant untyped, its type the context's
+// (TestAValueReadOnceIsWrittenAtItsRead).
+var PlantShiftConstantUntyped bool
+
+// convSource is the first source of a chain of the rows' conversions ending at s (u64-of, int-of-u64), where s is one and its
+// source is itself one (else s prints as it is).
+func (p *printer) convSource(s *ir.Stmt) (ir.V, bool) {
+	conv := func(s *ir.Stmt) bool {
+		return s != nil && s.Op == ir.OCall && (s.Name == "u64-of" || s.Name == "int-of-u64") && len(s.Args) == 1 && len(s.Res) == 1
+	}
+	if !conv(s) || PlantConversionsChained {
+		return 0, false
+	}
+	src, steps := s.Args[0], 0
+	for {
+		d := p.defs[p.pl.Res(src)]
+		if !conv(d) || p.pl.Const[p.pl.Res(src)] != nil || p.folded[p.pl.Res(src)] != nil {
+			break
+		}
+		src, steps = d.Args[0], steps+1
+	}
+	t := p.typeOf(src)
+	if steps == 0 && t != p.typeOf(s.Res[0]) || t != "uint64" && t != p.tg.HostType("int") {
+		return 0, false
+	}
+	return src, true
+}
+
+// rowConv says s is one of the rows' conversions, u64-of or int-of-u64, of a value.
+func (p *printer) rowConv(s *ir.Stmt) bool {
+	return s.Op == ir.OCall && (s.Name == "u64-of" || s.Name == "int-of-u64") && len(s.Args) == 1 && len(s.Res) == 1 &&
+		(p.typeOf(s.Args[0]) == "uint64" || p.typeOf(s.Args[0]) == p.tg.HostType("int")) &&
+		(p.typeOf(s.Res[0]) == "uint64" || p.typeOf(s.Res[0]) == p.tg.HostType("int"))
+}
+
+// PlantConversionsChained prints each of the rows' conversions as written, a round trip U → S → U included
+// (TestAValueReadOnceIsWrittenAtItsRead).
+var PlantConversionsChained bool
+
+// readOnce is the plan's inlinable values (plan.Inlinable: read once, in its own region, no store crossed), less two that Go
+// would read otherwise than the IR means. A closed one, its leaves constants, is a Go constant expression, exact and checked
+// against its type when Go compiles it: `int(…)` of a residue past 2^63, or a wrapping operation's overflow, would not compile.
+// A wrapping operation is the ring's, and Go's constant arithmetic is ℤ's. Each stays a variable, as before.
+func (p *printer) readOnce() map[ir.V]bool {
+	if PlantNoReadOnce {
+		return nil
+	}
+	in := p.pl.Inlinable()
+	closed := map[ir.V]bool{}
+	p.f.Walk(func(r *ir.Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if len(s.Res) != 1 {
+				continue
+			}
+			// closed: every argument a constant; a host's call of none too, its form possibly a constant (a host that lies
+			// about its result, chapter 20's `liar.small()`, is `int(1000)`)
+			c := len(s.Sub) == 0 && (len(s.Args) > 0 || s.Op == ir.OCall)
+			for _, a := range s.Args {
+				a = p.pl.Res(a)
+				c = c && (p.pl.Const[a] != nil || closed[a])
+			}
+			v := p.pl.Res(s.Res[0])
+			if c {
+				closed[v] = true
+			}
+			if c || s.Mode == ir.MWrap || s.Mode == ir.MWrapPair || p.readsDouble(s) {
+				delete(in, v)
+			}
+		}
+	})
+	return in
+}
+
+// PlantNoReadOnce binds every value, as before: Go's inliner then counts each binding (TestAValueReadOnceIsWrittenAtItsRead).
+var PlantNoReadOnce bool
 
 // ---------------------------------------------------------------- statements
 
 func (p *printer) stmt(s *ir.Stmt) {
 	if !p.pl.Live(s) {
 		return
+	}
+	if len(s.Res) == 1 && p.folded[s.Res[0]] != nil {
+		return // a closed value, its literal written where it is read (fold)
 	}
 	switch s.Op {
 	case ir.OConst, ir.OZero:
@@ -595,6 +910,11 @@ func (p *printer) stmt(s *ir.Stmt) {
 			p.dop(s)
 			return
 		}
+		// AN OPERATION WITH ITS IDENTITY ELEMENT IS ITS OTHER OPERAND (identity)
+		if other, ok := p.identity(s); ok {
+			p.define(s.Res[0], p.ref(other))
+			return
+		}
 		form := p.pl.Form(s)
 		f := form[0]
 		if s.Mode == ir.MTrap {
@@ -608,13 +928,43 @@ func (p *printer) stmt(s *ir.Stmt) {
 			p.fail("the target has no spelling for %s", s.Op)
 			return
 		}
-		expr := "(" + emit.Fill(f, p.refs(s.Args)...) + ")"
+		args := p.refs(s.Args)
+		// A CONSTANT SHIFTED BY A COUNT NOT CONSTANT takes its type from the context in Go (the spec's shift rule): written
+		// where it is read, inside byte(…), 3735928559 >> k would be a byte's. It takes the shift's own type
+		if (s.Op == ir.OShl || s.Op == ir.OShr) && len(args) == 2 && p.constOf(s.Args[0]) != nil && p.constOf(s.Args[1]) == nil &&
+			!PlantShiftConstantUntyped {
+			args[0] = p.typeOf(s.Res[0]) + "(" + args[0] + ")"
+		}
+		expr := "(" + emit.Fill(f, args...) + ")"
 		if p.pl.Uses[p.pl.Res(s.Res[0])] == 0 {
 			p.line("_ = %s", expr) // a trap kept for its effect
 			return
 		}
 		p.define(s.Res[0], expr)
 	case ir.OCall:
+		if (s.Name == "u64-of" || s.Name == "int-of-u64") && len(s.Args) == 1 && len(s.Res) == 1 && p.constOf(s.Args[0]) != nil {
+			p.define(s.Res[0], p.cvt(s.Args[0], p.typeOf(s.Res[0]), p.ref(s.Args[0])))
+			return
+		}
+		if src, ok := p.convSource(s); ok || p.rowConv(s) {
+			// A CHAIN OF THE ROWS' CONVERSIONS IS ITS LAST APPLIED TO ITS FIRST SOURCE: each is the residue map mod 2⁶⁴ onto a
+			// system of representatives, U's or S's, and r_A ∘ r_B = r_A; where the source is in the result's row, the identity
+			if !ok {
+				src = s.Args[0]
+			}
+			e := p.typeOf(s.Res[0]) + "(" + p.ref(src) + ")"
+			if p.typeOf(src) == p.typeOf(s.Res[0]) {
+				e = p.ref(src)
+			}
+			// AND A CONVERSION IS THE SAME 64 BITS READ AGAIN, written at each read and never bound, so a chain that skips it
+			// leaves no variable unread; only where its source is a variable or a constant, so no expression is copied
+			if _, pend := p.pending[p.pl.Res(src)]; !pend && !PlantConversionsChained {
+				p.pending[p.pl.Res(s.Res[0])] = e
+				return
+			}
+			p.define(s.Res[0], e)
+			return
+		}
 		p.call(s)
 	case ir.OIndex:
 		p.define(s.Res[0], p.outOf(s.Args[0], s.Res[0], fmt.Sprintf("%s[%s]", p.ref(s.Args[0]), p.ref(s.Args[1]))))

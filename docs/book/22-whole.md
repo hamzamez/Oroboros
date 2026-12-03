@@ -470,11 +470,8 @@ you believe near where you believe it, and the refusal moves there.
 ```go
 func WholeMain() string {
     v2, v3 := os.ReadFile("docs/book/code/whole/purchases.txt")
-    v4 := (v3 == nil)
-    if v4 {
-        v5 := len(v2)
-        v7 := (v5 >= 65536)
-        if v7 {
+    if (v3 == nil) {
+        if (len(v2) >= 65536) {
             fmt.Println("file is too large")
             return "file is too large"
         }

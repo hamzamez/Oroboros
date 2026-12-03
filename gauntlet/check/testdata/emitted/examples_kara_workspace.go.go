@@ -8,14 +8,10 @@ func GenMacFresh(v0 []byte, v1 []byte) []uint16 {
 	v17 := v14
 	var v18 int = 0
 	for ; ; v18 = (v18 + 1) {
-		v20 := (v18 >= 65536)
-		if v20 {
+		if (v18 >= 65536) {
 			break
 		}
-		v23 := int(v0[v18])
-		v24 := int(v1[v18])
-		v25 := (v23 * v24)
-		v17[v18] = uint16(v25)
+		v17[v18] = uint16((int(v0[v18]) * int(v1[v18])))
 		continue
 	}
 	v13 = v17
@@ -26,14 +22,10 @@ func GenMacInto(v0 []uint16, v1 []byte, v2 []byte) []uint16 {
 	v21 := v0
 	var v22 int = 0
 	for ; ; v22 = (v22 + 1) {
-		v24 := (v22 >= 65536)
-		if v24 {
+		if (v22 >= 65536) {
 			break
 		}
-		v27 := int(v1[v22])
-		v28 := int(v2[v22])
-		v29 := (v27 * v28)
-		v21[v22] = uint16(v29)
+		v21[v22] = uint16((int(v1[v22]) * int(v2[v22])))
 		continue
 	}
 	return v21

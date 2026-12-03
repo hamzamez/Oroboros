@@ -6,27 +6,21 @@ import "math/big"
 
 func GenPower(v0 int, v1 int) *big.Int {
 	v24 := (big.NewInt(int64(1)))
-	v25 := (big.NewInt(int64(v0)))
 	v27 := v24
-	v28 := v25
+	v28 := (big.NewInt(int64(v0)))
 	var v29 int = v1
 	for {
-		v31 := (v29 == 0)
-		if v31 {
+		if (v29 == 0) {
 			break
 		}
-		v35 := (v29 & 1)
-		v37 := (v35 == 1)
-		if v37 {
+		if ((v29 & 1) == 1) {
 			v38 := (v27.Mul(v27, v28))
 			v39 := (v28.Mul(v28, v28))
-			v41 := (v29 >> 1)
-			v27, v28, v29 = v38, v39, v41
+			v27, v28, v29 = v38, v39, (v29 >> 1)
 			continue
 		}
 		v42 := (v28.Mul(v28, v28))
-		v44 := (v29 >> 1)
-		v28, v29 = v42, v44
+		v28, v29 = v42, (v29 >> 1)
 		continue
 	}
 	return v27

@@ -52,10 +52,8 @@ export fn abs(n ∈ -1000..1000) (r ∈ Int) ensure r >= 0 {
 <!-- gen go docs/book/code/claims/ensure.oro -->
 ```go
 func ClaimsAbs(v0 int) int {
-    v10 := (v0 < 0)
-    if v10 {
-        v13 := (0 - v0)
-        return v13
+    if (v0 < 0) {
+        return (0 - v0)
     }
     return v0
 }
@@ -77,12 +75,10 @@ export fn clamp(x ∈ Int, lo ∈ Int, hi ∈ Int) (r ∈ Int) where lo <= hi en
 <!-- gen go docs/book/code/claims/clamp.oro -->
 ```go
 func ClaimsClamp(v0 *big.Int, v1 *big.Int, v2 *big.Int) *big.Int {
-    v3 := (v0.Cmp(v1) < 0)
-    if v3 {
+    if (v0.Cmp(v1) < 0) {
         return v1
     }
-    v4 := (v0.Cmp(v2) > 0)
-    if v4 {
+    if (v0.Cmp(v2) > 0) {
         return v2
     }
     return v0
@@ -1046,8 +1042,7 @@ export fn square(n ∈ -1000..1000) (r ∈ Int) ensure r >= 0 { n * n }
 <!-- gen go docs/book/code/claims/square.oro -->
 ```go
 func ClaimsSquare(v0 int) int {
-    v9 := (v0 * v0)
-    return v9
+    return (v0 * v0)
 }
 ```
 
@@ -1086,9 +1081,7 @@ export fn parity(n ∈ -100..100, t ∈ Array(Int)) (Int) where len(t) == 2 { t[
 <!-- gen go docs/book/code/claims/mod.oro -->
 ```go
 func ClaimsParity(v0 int, v1 []*big.Int) *big.Int {
-    v17 := (v0 & 1)
-    v18 := v1[v17]
-    return v18
+    return v1[(v0 & 1)]
 }
 ```
 
@@ -1215,18 +1208,13 @@ gen: claims-sum-text: 1 of 1 integer operation(s) cannot be proven to stay insid
 <!-- gen go docs/book/code/claims/no-add.oro -checked -->
 ```go
 	v2 := int(v0 + v1)
-	v3 := (v2 ^ v0)
-	v4 := (v2 ^ v1)
-	v5 := (v3 & v4)
-	v7 := (v5 < 0)
 	var v8 int
-	if v7 {
+	if (((v2 ^ v0) & (v2 ^ v1)) < 0) {
 		panic("int overflow")
 	} else {
 		v8 = v2
 	}
-	v10 := (strconv.Itoa(v8))
-	return v10
+	return (strconv.Itoa(v8))
 ```
 
 Two words may add to more than a word holds, and Go's `Itoa` takes a word, so without
@@ -1311,8 +1299,7 @@ export fn twice(n ∈ Small) (0..18) { n + n }
 <!-- gen go docs/book/code/claims/types.oro -->
 ```go
 func ClaimsTwice(v0 int) int {
-    v9 := (v0 + v0)
-    return v9
+    return (v0 + v0)
 }
 ```
 

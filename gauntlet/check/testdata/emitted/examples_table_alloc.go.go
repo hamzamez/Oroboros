@@ -7,8 +7,7 @@ func GenSquares(v0 int) []int {
 	v9 := make([]int, n9)
 	for v10 := 0; v10 < n9; v10++ {
 		var e9 int
-		v11 := (v10 * v10)
-		e9 = v11
+		e9 = (v10 * v10)
 		v9[v10] = e9
 	}
 	return v9

@@ -17,33 +17,24 @@ func GenMain() string {
 	v9 := v2
 	var v10 int = 1
 	for ; ; v10 = (v10 + 1) {
-		v12 := (v10 > 200)
-		if v12 {
+		if (v10 > 200) {
 			break
 		}
 		v16 := v9
 		var v17 int = v10
 		for {
-			v19 := (v17 < 1)
-			if v19 {
+			if (v17 < 1) {
 				break
 			}
-			v22 := v16[v17]
-			v24 := (v17 - 1)
-			v25 := v16[v24]
-			v26 := (new(big.Int).Add(v22, v25))
-			v16[v17] = v26
-			v29 := (v17 - 1)
-			v17 = v29
+			v16[v17] = (new(big.Int).Add(v16[v17], v16[(v17 - 1)]))
+			v17 = (v17 - 1)
 			continue
 		}
 		v9 = v16
 		continue
 	}
 	v1 = v9
-	v33 := v1[100]
-	v34 := (v33.String())
-	fmt.Println(v34)
+	fmt.Println((v1[100].String()))
 	v40 := make([]*big.Int, 101)
 	z40 := new(big.Int)
 	for i40 := range v40 {
@@ -55,24 +46,17 @@ func GenMain() string {
 	v47 := v40
 	var v48 int = 1
 	for ; ; v48 = (v48 + 1) {
-		v50 := (v48 > 100)
-		if v50 {
+		if (v48 > 100) {
 			break
 		}
 		v54 := v47
 		var v55 int = v48
 		for {
-			v57 := (v55 < 1)
-			if v57 {
+			if (v55 < 1) {
 				break
 			}
-			v60 := v54[v55]
-			v62 := (v55 - 1)
-			v63 := v54[v62]
-			v64 := (new(big.Int).Add(v60, v63))
-			v54[v55] = v64
-			v67 := (v55 - 1)
-			v55 = v67
+			v54[v55] = (new(big.Int).Add(v54[v55], v54[(v55 - 1)]))
+			v55 = (v55 - 1)
 			continue
 		}
 		v47 = v54
@@ -83,18 +67,14 @@ func GenMain() string {
 	var v74 int = 0
 	v75 := v72
 	for ; ; v74 = (v74 + 1) {
-		v76 := len(v39)
-		v77 := (v74 >= v76)
-		if v77 {
+		if (v74 >= len(v39)) {
 			break
 		}
-		v84 := v39[v74]
-		v85 := (v75.Add(v75, v84))
+		v85 := (v75.Add(v75, v39[v74]))
 		v75 = v85
 		continue
 	}
-	v86 := (v75.String())
-	fmt.Println(v86)
+	fmt.Println((v75.String()))
 	v92 := make([]*big.Int, 201)
 	z92 := new(big.Int)
 	for i92 := range v92 {
@@ -106,30 +86,22 @@ func GenMain() string {
 	v99 := v92
 	var v100 int = 1
 	for ; ; v100 = (v100 + 1) {
-		v102 := (v100 > 200)
-		if v102 {
+		if (v100 > 200) {
 			break
 		}
 		v106 := v99
 		var v107 int = v100
 		for ; ; v107 = (v107 + 1) {
-			v110 := (v107 > 200)
-			v111 := (v110 || (v107 < v100))
-			if v111 {
+			if ((v107 > 200) || (v107 < v100)) {
 				break
 			}
-			v119 := v106[v107]
-			v120 := (v107 - v100)
-			v121 := v106[v120]
-			v122 := (new(big.Int).Add(v119, v121))
-			v106[v107] = v122
+			v106[v107] = (new(big.Int).Add(v106[v107], v106[(v107 - v100)]))
 			continue
 		}
 		v99 = v106
 		continue
 	}
-	v129 := v99[200]
-	v91 = v129
+	v91 = v99[200]
 	v130 := (v91.String())
 	fmt.Println(v130)
 	return v130

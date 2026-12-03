@@ -697,22 +697,18 @@ export fn shown_twice(a ∈ 0..100) (Int) {
 func EffectsReport(v0 int, v1 int) int {
 	fmt.Println("adding")
 	v28 := (v0 + v1)
-	v29 := (strconv.Itoa(v28))
-	fmt.Println(v29)
+	fmt.Println((strconv.Itoa(v28)))
 	fmt.Println("done")
 	return v28
 }
 
 func EffectsShownTwice(v0 int) int {
-	v9 := (strconv.Itoa(v0))
-	fmt.Println(v9)
-	v13 := (v0 + v0)
-	return v13
+	fmt.Println((strconv.Itoa(v0)))
+	return (v0 + v0)
 }
 
 func EffectsWasted(v0 int, v1 int) int {
-	v23 := (strconv.Itoa(v0))
-	fmt.Println(v23)
+	fmt.Println((strconv.Itoa(v0)))
 	return v1
 }
 ```

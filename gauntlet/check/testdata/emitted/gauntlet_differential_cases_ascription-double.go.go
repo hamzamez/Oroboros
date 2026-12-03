@@ -6,20 +6,8 @@ import "math/bits"
 
 func GenRun(v0 int) int {
 	v9h, v9l := bits.Mul64(uint64(v0), uint64(v0))
-	v11sl := v9h >> 0
-	v11 := v11sl
-	v14 := (uint64(18446))
-	v15 := (uint64(1000000000000000))
-	v16 := ((v14 * v15))
-	v18 := (uint64(744073709551615))
-	v19 := ((v16 + v18))
-	v20 := (v9l & v19)
-	v23 := ((v20 >> 40))
-	v26 := (int(v11))
-	v27 := (v26 << 24)
-	v28 := (uint64(v27))
-	v29 := ((v23 | v28))
-	v30 := (int(v29))
-	return v30
+	v23 := ((v9l >> 40))
+	v27 := (int(v9h) << 24)
+	return int(((v23 | uint64(v27))))
 }
 

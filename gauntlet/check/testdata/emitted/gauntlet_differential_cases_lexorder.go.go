@@ -5,41 +5,32 @@ package gauntlet
 import "strings"
 
 func GenRun(v0 int) int {
-	v10 := (v0 == 0)
 	var v11 string
-	if v10 {
+	if (v0 == 0) {
 		v11 = "\uFF61"
 	} else {
-		v16 := (v0 == 1)
-		if v16 {
+		if (v0 == 1) {
 			v11 = "\U0001F600"
 		} else {
-			v21 := (v0 == 2)
-			if v21 {
+			if (v0 == 2) {
 				v11 = "apple"
 			} else {
-				v26 := (v0 == 3)
-				if v26 {
+				if (v0 == 3) {
 					v11 = "apricot"
 				} else {
-					v31 := (v0 == 4)
-					if v31 {
+					if (v0 == 4) {
 						v11 = "caf\u00E9"
 					} else {
-						v36 := (v0 == 5)
-						if v36 {
+						if (v0 == 5) {
 							v11 = "cafe"
 						} else {
-							v41 := (v0 == 6)
-							if v41 {
+							if (v0 == 6) {
 								v11 = "pea"
 							} else {
-								v46 := (v0 == 7)
-								if v46 {
+								if (v0 == 7) {
 									v11 = "pear"
 								} else {
-									v51 := (v0 == 8)
-									if v51 {
+									if (v0 == 8) {
 										v11 = ""
 									} else {
 										v11 = "Zebra"
@@ -52,44 +43,33 @@ func GenRun(v0 int) int {
 			}
 		}
 	}
-	v57 := (v0 * 3)
-	v59 := (v57 + 1)
-	v61 := (v59 % 10)
-	v63 := (v61 == 0)
+	v61 := (((v0 * 3) + 1) % 10)
 	var v64 string
-	if v63 {
+	if (v61 == 0) {
 		v64 = "\uFF61"
 	} else {
-		v69 := (v61 == 1)
-		if v69 {
+		if (v61 == 1) {
 			v64 = "\U0001F600"
 		} else {
-			v74 := (v61 == 2)
-			if v74 {
+			if (v61 == 2) {
 				v64 = "apple"
 			} else {
-				v79 := (v61 == 3)
-				if v79 {
+				if (v61 == 3) {
 					v64 = "apricot"
 				} else {
-					v84 := (v61 == 4)
-					if v84 {
+					if (v61 == 4) {
 						v64 = "caf\u00E9"
 					} else {
-						v89 := (v61 == 5)
-						if v89 {
+						if (v61 == 5) {
 							v64 = "cafe"
 						} else {
-							v94 := (v61 == 6)
-							if v94 {
+							if (v61 == 6) {
 								v64 = "pea"
 							} else {
-								v99 := (v61 == 7)
-								if v99 {
+								if (v61 == 7) {
 									v64 = "pear"
 								} else {
-									v104 := (v61 == 8)
-									if v104 {
+									if (v61 == 8) {
 										v64 = ""
 									} else {
 										v64 = "Zebra"
@@ -102,139 +82,86 @@ func GenRun(v0 int) int {
 			}
 		}
 	}
-	v109 := int(strings.Compare(v11, v64))
-	v111 := (v109 + 1)
 	v113 := ([]byte(v11))
 	v114 := ([]byte(v64))
 	var v117 int = 0
 	var v116 int
 	for ; ; v117 = (v117 + 1) {
-		v118 := len(v113)
-		v119 := (v117 >= v118)
-		if v119 {
-			v122 := len(v114)
-			v123 := (v117 >= v122)
-			if v123 {
+		if (v117 >= len(v113)) {
+			if (v117 >= len(v114)) {
 				v116 = 0
 				break
 			}
 			v116 = -1
 			break
 		}
-		v132 := len(v114)
-		v133 := (v117 >= v132)
-		if v133 {
+		if (v117 >= len(v114)) {
 			v116 = 1
 			break
 		}
-		v139 := int(v113[v117])
-		v140 := int(v114[v117])
-		v141 := (v139 == v140)
-		if v141 {
+		if (int(v113[v117]) == int(v114[v117])) {
 			continue
 		}
-		v144 := int(v113[v117])
-		v145 := int(v114[v117])
-		v146 := (v144 < v145)
-		if v146 {
+		if (int(v113[v117]) < int(v114[v117])) {
 			v116 = -1
 			break
 		}
 		v116 = 1
 		break
 	}
-	v150 := (v116 + 1)
-	v151 := (3 * v150)
-	v152 := (v111 + v151)
-	v155 := (v0 & 3)
-	v158 := (v0 % 3)
-	v159 := []byte{byte(v155), 2, byte(v158)}
-	v161 := (v0 & 1)
-	v164 := []byte{byte(v161), 2, 1}
+	v159 := []byte{byte((v0 & 3)), 2, byte((v0 % 3))}
+	v164 := []byte{byte((v0 & 1)), 2, 1}
 	var v167 int = 0
 	var v166 int
 	for ; ; v167 = (v167 + 1) {
-		v168 := len(v159)
-		v169 := (v167 >= v168)
-		if v169 {
-			v172 := len(v164)
-			v173 := (v167 >= v172)
-			if v173 {
+		if (v167 >= len(v159)) {
+			if (v167 >= len(v164)) {
 				v166 = 0
 				break
 			}
 			v166 = -1
 			break
 		}
-		v182 := len(v164)
-		v183 := (v167 >= v182)
-		if v183 {
+		if (v167 >= len(v164)) {
 			v166 = 1
 			break
 		}
-		v189 := int(v159[v167])
-		v190 := int(v164[v167])
-		v191 := (v189 == v190)
-		if v191 {
+		if (int(v159[v167]) == int(v164[v167])) {
 			continue
 		}
-		v194 := int(v159[v167])
-		v195 := int(v164[v167])
-		v196 := (v194 < v195)
-		if v196 {
+		if (int(v159[v167]) < int(v164[v167])) {
 			v166 = -1
 			break
 		}
 		v166 = 1
 		break
 	}
-	v200 := (v166 + 1)
-	v201 := (9 * v200)
-	v202 := (v152 + v201)
-	v206 := (2 * v0)
-	v208 := (3 * v0)
-	v210 := (v0 & 1)
-	v211 := (v208 + v210)
-	v212 := []byte{0, byte(v0), byte(v206), byte(v211)}
+	v212 := []byte{0, byte(v0), byte((2 * v0)), byte(((3 * v0) + (v0 & 1)))}
 	var v215 int = 0
 	var v214 int
 	for ; ; v215 = (v215 + 1) {
-		v217 := (v215 >= 4)
-		if v217 {
-			v219 := len(v212)
-			v220 := (v215 >= v219)
-			if v220 {
+		if (v215 >= 4) {
+			if (v215 >= len(v212)) {
 				v214 = 0
 				break
 			}
 			v214 = -1
 			break
 		}
-		v228 := len(v212)
-		v229 := (v215 >= v228)
-		if v229 {
+		if (v215 >= len(v212)) {
 			v214 = 1
 			break
 		}
-		v235 := (v215 * v0)
-		v236 := int(v212[v215])
-		v237 := (v235 == v236)
-		if v237 {
+		if ((v215 * v0) == int(v212[v215])) {
 			continue
 		}
-		v240 := (v215 * v0)
-		v241 := int(v212[v215])
-		v242 := (v240 < v241)
-		if v242 {
+		if ((v215 * v0) < int(v212[v215])) {
 			v214 = -1
 			break
 		}
 		v214 = 1
 		break
 	}
-	v246 := (v214 + 1)
-	v247 := (27 * v246)
-	v248 := (v202 + v247)
-	return v248
+	return ((((int(strings.Compare(v11, v64)) + 1) + (3 * (v116 + 1))) + (9 * (v166 + 1))) + (27 * (v214 + 1)))
 }
 

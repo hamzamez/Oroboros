@@ -101,9 +101,7 @@ export fn three(a ∈ 0..9) (Int, Bool, String) { (a, a > 4, "x") }
 <!-- gen go docs/book/code/data/header.oro -->
 ```go
 func DataDivmod(v0 int, v1 int) (int, int) {
-    v23 := (v0 / v1)
-    v24 := (v0 % v1)
-    return v23, v24
+    return (v0 / v1), (v0 % v1)
 }
 
 func DataSwap(v0 *big.Int, v1 *big.Int) (*big.Int, *big.Int) {
@@ -111,8 +109,7 @@ func DataSwap(v0 *big.Int, v1 *big.Int) (*big.Int, *big.Int) {
 }
 
 func DataThree(v0 int) (int, bool, string) {
-    v10 := (v0 > 4)
-    return v0, v10, "x"
+    return v0, (v0 > 4), "x"
 }
 ```
 
@@ -151,9 +148,7 @@ export fn divmod(a ∈ 0..1000, b ∈ 1..1000) (q ∈ 0..1000, r ∈ 0..999) {
 <!-- gen go docs/book/code/data/named.oro -->
 ```go
 func DataDivmod(v0 int, v1 int) (int, int) {
-    v23 := (v0 / v1)
-    v24 := (v0 % v1)
-    return v23, v24
+    return (v0 / v1), (v0 % v1)
 }
 ```
 
@@ -236,11 +231,7 @@ export fn back(a ∈ 0..1000, b ∈ 1..1000) (Int) {
 <!-- gen go docs/book/code/data/back.oro -->
 ```go
 func DataBack(v0 int, v1 int) int {
-    v23 := (v0 / v1)
-    v24 := (v23 * v1)
-    v25 := (v0 % v1)
-    v26 := (v24 + v25)
-    return v26
+    return (((v0 / v1) * v1) + (v0 % v1))
 }
 ```
 
@@ -260,10 +251,7 @@ export fn same(a ∈ 0..1000, b ∈ 1..1000, c ∈ 0..1000) (Bool) { divmod(a, b
 <!-- gen go docs/book/code/data/same.oro -->
 ```go
 func DataSame(v0 int, v1 int, v2 int) bool {
-    v41 := (v0 / v1)
-    v42 := (v2 / v1)
-    v43 := (v41 == v42)
-    return (v43 && ((v0 % v1) == (v2 % v1)))
+    return (((v0 / v1) == (v2 / v1)) && ((v0 % v1) == (v2 % v1)))
 }
 ```
 
@@ -395,8 +383,7 @@ export fn stop(n ∈ 0..2) (Bool) {
 <!-- gen go docs/book/code/data/partial.oro -->
 ```go
 func DataStop(v0 int) bool {
-    v10 := (v0 == 0)
-    return v10
+    return (v0 == 0)
 }
 ```
 
@@ -590,8 +577,7 @@ export fn or_zero(n ∈ 0..9) (Int) {
 <!-- gen go docs/book/code/data/option.oro -->
 ```go
 func DataOrZero(v0 int) int {
-    v10 := (v0 > 4)
-    if v10 {
+    if (v0 > 4) {
         return v0
     }
     return 0
@@ -613,8 +599,7 @@ export fn five(n ∈ 0..9) (Bool) {
 <!-- gen go docs/book/code/data/five.oro -->
 ```go
 func DataFive(v0 int) bool {
-    v10 := (v0 > 4)
-    return (v10 && (v0 == 5))
+    return ((v0 > 4) && (v0 == 5))
 }
 ```
 
@@ -723,8 +708,7 @@ export fn name(n ∈ 0..1000) (Int) {
 <!-- gen go docs/book/code/data/mod7.oro -->
 ```go
 …
-    v37 := (v10 == 5)
-    if v37 {
+    if (v10 == 5) {
         return 60
     }
     return 70
@@ -1067,18 +1051,13 @@ func DataFixed() int {
 }
 
 func DataThrough(v0 int) int {
-    v10 := (v0 == 0)
-    if v10 {
+    if (v0 == 0) {
         return 0
     }
-    v15 := (v0 < 50)
-    if v15 {
-        v18 := (3 * v0)
-        v19 := (v18 * v0)
-        return v19
+    if (v0 < 50) {
+        return ((3 * v0) * v0)
     }
-    v21 := (v0 * v0)
-    return v21
+    return (v0 * v0)
 }
 ```
 
@@ -1122,12 +1101,10 @@ export fn code(n ∈ 0..2) (Int) {
 <!-- gen go docs/book/code/data/nested.oro -->
 ```go
 func DataCode(v0 int) int {
-    v10 := (v0 == 0)
-    if v10 {
+    if (v0 == 0) {
         return 0
     }
-    v15 := (v0 == 1)
-    if v15 {
+    if (v0 == 1) {
         return 1
     }
     return 2
@@ -1154,11 +1131,8 @@ export fn value(c ∈ 0..127) (0..9) {
 <!-- gen go docs/book/code/data/value.oro -->
 ```go
 func DataValue(v0 int) int {
-    v12 := (v0 >= 48)
-    v13 := (v12 && (v0 <= 57))
-    if v13 {
-        v22 := (v0 - 48)
-        return v22
+    if ((v0 >= 48) && (v0 <= 57)) {
+        return (v0 - 48)
     }
     return 0
 }
@@ -1192,24 +1166,20 @@ export fn label(n ∈ 0..10) (Msg) { case { n > 5 -> 'text("big"); n > 2 -> 'cou
 <!-- gen go docs/book/code/data/boundary.oro -->
 ```go
 func DataLabel(v0 int) (int, string, int) {
-    v10 := (v0 > 5)
-    if v10 {
+    if (v0 > 5) {
         return 0, "big", 0
     }
-    v17 := (v0 > 2)
-    if v17 {
+    if (v0 > 2) {
         return 1, "", v0
     }
     return 2, "", 0
 }
 
 func DataMake(v0 int) (int, int) {
-    v10 := (v0 == 0)
-    if v10 {
+    if (v0 == 0) {
         return 2, 0
     }
-    v16 := (v0 < 50)
-    if v16 {
+    if (v0 < 50) {
         return 0, v0
     }
     return 1, v0

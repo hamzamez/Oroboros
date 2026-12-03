@@ -21,10 +21,8 @@ func GenMain() int {
 	}
 	v10h, v11 := strconv.Atoi(v4)
 	v10 := int(v10h)
-	v14 := (v11 == nil)
-	v15 := (v14 && ((v10 >= 1) && (v10 <= 65536)))
 	var v24 int
-	if v15 {
+	if ((v11 == nil) && ((v10 >= 1) && (v10 <= 65536))) {
 		v27 := (os.Stdin)
 		v28 := (bufio.NewScanner(v27))
 		v29 := (os.Stdout)
@@ -36,8 +34,7 @@ func GenMain() int {
 		for ; ; v35 = (v35 + 1) {
 			v38 := (v28.Scan())
 			if v38 {
-				v40 := (v35 >= 16777216)
-				if v40 {
+				if (v35 >= 16777216) {
 					v30.Flush()
 					v43 := (os.Stderr)
 					fmt.Fprintln(v43, "lines: more than 16777216 lines")
@@ -46,35 +43,25 @@ func GenMain() int {
 				}
 				v50 := (v28.Text())
 				v51 := (strings.Fields(v50))
-				v54 := (v35 + 1)
-				fmt.Fprintf(v30, "%6d\t%s\n", v54, v50)
+				fmt.Fprintf(v30, "%6d\t%s\n", (v35 + 1), v50)
 				v58 := len(v51)
-				v59 := (v58 < v10)
 				var v60 string
-				if v59 {
+				if (v58 < v10) {
 					v60 = ""
 				} else {
-					v67 := (v10 - 1)
-					v68 := v51[v67]
-					v60 = v68
+					v60 = v51[(v10 - 1)]
 				}
 				v71h, v72 := strconv.ParseInt(v60, 10, 64)
 				v71 := int(v71h)
-				v77 := (v72 == nil)
-				v78 := (v77 && ((v71 >= -100000000000) && (v71 <= 100000000000)))
 				var v87 int
-				if v78 {
-					v90 := (v36 + v71)
-					v87 = v90
+				if ((v72 == nil) && ((v71 >= -100000000000) && (v71 <= 100000000000))) {
+					v87 = (v36 + v71)
 				} else {
 					v87 = v36
 				}
-				v93 := (v72 == nil)
-				v94 := (v93 && ((v71 >= -100000000000) && (v71 <= 100000000000)))
 				var v103 int
-				if v94 {
-					v107 := (v37 + 1)
-					v103 = v107
+				if ((v72 == nil) && ((v71 >= -100000000000) && (v71 <= 100000000000))) {
+					v103 = (v37 + 1)
 				} else {
 					v103 = v37
 				}

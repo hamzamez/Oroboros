@@ -3,13 +3,6 @@
 package gauntlet
 
 func GenMid(v0 int, v1 int) int {
-	v31 := (uint64(v1))
-	v32 := (uint64(v0))
-	v33 := ((v31 - v32))
-	v35 := (uint64(2))
-	v36 := ((v33 / v35))
-	v37 := (int(v36))
-	v38 := (v0 + v37)
-	return v38
+	return (v0 + int(((((uint64(v1) - uint64(v0))) / uint64(2)))))
 }
 

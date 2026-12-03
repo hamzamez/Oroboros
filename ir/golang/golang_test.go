@@ -96,7 +96,7 @@ var mutateTarget func(*emit.Target)
 // inside float64(…), and the sum after it rounds again. Planted fault: Go's
 // fmul declared without the conversion, which this test sees.
 func TestGoNeverFusesTwoRoundings(t *testing.T) {
-	rounded := regexp.MustCompile(`float64\(v\d+ \* v\d+\)`)
+	rounded := regexp.MustCompile(`float64\(\S+ \* \S+\)`) // its operands written where they are read, or bound
 	if dot := print(t, "examples/native/dot.oro", false); !rounded.MatchString(dot) {
 		t.Fatalf("dot's product is not rounded by a conversion, so Go may fuse it:\n%s", dot)
 	}

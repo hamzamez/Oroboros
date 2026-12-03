@@ -8,16 +8,12 @@ func GenRun(v0 int) int {
 	v14 := v11
 	var v15 int = 0
 	for ; ; v15 = (v15 + 1) {
-		v17 := (v15 < 64)
-		if v17 {
+		if (v15 < 64) {
 			v20 := (v0 * 31)
 			v22 := (v15 * 7)
 			v23 := (v20 + v22)
-			v24 := (v15 * v15)
-			v26 := (v24 % 13)
-			v27 := (v23 + v26)
-			v29 := (v27 & 255)
-			v14[v15] = byte(v29)
+			v27 := (v23 + ((v15 * v15) % 13))
+			v14[v15] = byte((v27 & 255))
 			continue
 		}
 		break
@@ -26,14 +22,10 @@ func GenRun(v0 int) int {
 	var v37 int = 0
 	var v38 int = 2166136261
 	for ; ; v37 = (v37 + 1) {
-		v39 := len(v10)
-		v40 := (v37 < v39)
-		if v40 {
-			v45 := int(v10[v37])
-			v46 := (v38 ^ v45)
+		if (v37 < len(v10)) {
+			v46 := (v38 ^ int(v10[v37]))
 			v48 := (v46 * 16777619)
-			v50 := (v48 & 4294967295)
-			v38 = v50
+			v38 = (v48 & 4294967295)
 			continue
 		}
 		break

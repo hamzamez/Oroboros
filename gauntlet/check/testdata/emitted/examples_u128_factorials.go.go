@@ -7,22 +7,18 @@ import "math/bits"
 import "strconv"
 
 func GenMain() int {
-	v4 := (uint64(0))
-	v5 := (uint64(1))
 	var v7 int = 0
-	v8 := v4
-	v9 := v5
+	v8 := uint64(0)
+	v9 := uint64(1)
 	var v10 int = 0
 	var v6 int
 	for ; ; v7 = (v7 + 1) {
-		v12 := (v10 == 1)
-		if v12 {
+		if (v10 == 1) {
 			fmt.Println(v7, "overflows 128 bits")
 			v6 = v7
 			break
 		}
-		v20 := (v7 > 40)
-		if v20 {
+		if (v7 > 40) {
 			v6 = 0
 			break
 		}
@@ -31,64 +27,40 @@ func GenMain() int {
 		var v28 string = ""
 		var v25 string
 		for {
-			v32 := (uint64(0))
-			v33 := ((v26 == v32))
-			v34 := (v33 && ((v27 < (uint64(1000000000000000000)))))
-			if v34 {
-				v44 := (strconv.FormatUint(uint64(v27), 10))
-				v45 := (v44 + v28)
-				v25 = v45
+			if (((v26 == uint64(0))) && ((v27 < (uint64(1000000000000000000))))) {
+				v25 = ((strconv.FormatUint(uint64(v27), 10)) + v28)
 				break
 			}
-			v47 := (uint64(1000000000000000000))
-			v48 := ((v26 / v47))
-			v51 := (uint64(1000000000000000000))
-			v52 := ((v26 % v51))
-			v55 := (uint64(1000000000000000000))
-			v56h, _ := bits.Div64(uint64(v52), uint64(v27), uint64(v55))
+			v48 := ((v26 / uint64(1000000000000000000)))
+			v52 := ((v26 % uint64(1000000000000000000)))
+			v56h, _ := bits.Div64(uint64(v52), uint64(v27), uint64(uint64(1000000000000000000)))
 			v56 := uint64(v56h)
-			v60 := (uint64(1000000000000000000))
-			v61 := (bits.Rem64(uint64(v26), uint64(v27), uint64(v60)))
-			v63 := (int(v61))
 			var v65 int = 0
-			var v66 int = v63
+			var v66 int = int((bits.Rem64(uint64(v26), uint64(v27), uint64(uint64(1000000000000000000)))))
 			var v67 string = ""
 			for ; ; v65 = (v65 + 1) {
-				v69 := (v65 >= 18)
-				if v69 {
+				if (v65 >= 18) {
 					break
 				}
-				v75 := (v66 / 10)
-				v78 := (v66 % 10)
-				v79 := (48 + v78)
-				v80 := (string(rune(v79)))
-				v81 := (v80 + v67)
-				v66, v67 = v75, v81
+				v66, v67 = (v66 / 10), ((string(rune((48 + (v66 % 10))))) + v67)
 				continue
 			}
-			v82 := (v67 + v28)
-			v26, v27, v28 = v48, v56, v82
+			v26, v27, v28 = v48, v56, (v67 + v28)
 			continue
 		}
 		fmt.Println(v7, v25)
 		v87 := (v7 + 1)
-		v88 := (uint64(v87))
-		v89h, v90h := bits.Mul64(uint64(v9), uint64(v88))
+		v89h, v90h := bits.Mul64(uint64(v9), uint64(uint64(v87)))
 		v89 := uint64(v89h)
 		v90 := uint64(v90h)
-		v91 := (uint64(v87))
-		v92h, v93h := bits.Mul64(uint64(v8), uint64(v91))
+		v92h, v93h := bits.Mul64(uint64(v8), uint64(uint64(v87)))
 		v92 := uint64(v92h)
 		v93 := uint64(v93h)
-		v95 := (uint64(0))
-		v96h, v97h := bits.Add64(uint64(v93), uint64(v89), uint64(v95))
+		v96h, v97h := bits.Add64(uint64(v93), uint64(v89), uint64(uint64(0)))
 		v96 := uint64(v96h)
 		v97 := uint64(v97h)
-		v103 := (uint64(0))
-		v104 := ((v92 == v103))
-		v105 := (v104 && ((int(v97)) == 0))
 		var v112 int
-		if v105 {
+		if (((v92 == uint64(0))) && ((int(v97)) == 0)) {
 			v112 = 0
 		} else {
 			v112 = 1

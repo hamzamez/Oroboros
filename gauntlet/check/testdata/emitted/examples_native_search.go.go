@@ -6,15 +6,11 @@ func GenFindFirst(v0 []float64, v1 float64) int {
 	var v4 int = 0
 	var v3 int
 	for ; ; v4 = (v4 + 1) {
-		v5 := len(v0)
-		v6 := (v4 >= v5)
-		if v6 {
+		if (v4 >= len(v0)) {
 			v3 = -1
 			break
 		}
-		v12 := v0[v4]
-		v13 := (v12 > v1)
-		if v13 {
+		if (v0[v4] > v1) {
 			v3 = v4
 			break
 		}

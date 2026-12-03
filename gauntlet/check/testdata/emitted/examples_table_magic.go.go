@@ -9,51 +9,40 @@ func GenMain() int {
 	var v3 int = 0
 	var v4 int = 0
 	for ; ; v3 = (v3 + 1) {
-		v6 := (v3 < 3)
-		if v6 {
-			v11 := (v3 == 0)
+		if (v3 < 3) {
 			var v12 int
-			if v11 {
+			if (v3 == 0) {
 				v12 = 4
 			} else {
-				v17 := (v3 == 1)
-				if v17 {
+				if (v3 == 1) {
 					v12 = 3
 				} else {
 					v12 = 8
 				}
 			}
-			v23 := (v3 == 0)
 			var v24 int
-			if v23 {
+			if (v3 == 0) {
 				v24 = 9
 			} else {
-				v29 := (v3 == 1)
-				if v29 {
+				if (v3 == 1) {
 					v24 = 5
 				} else {
 					v24 = 1
 				}
 			}
-			v34 := (v12 + v24)
-			v36 := (v3 == 0)
 			var v37 int
-			if v36 {
+			if (v3 == 0) {
 				v37 = 2
 			} else {
-				v42 := (v3 == 1)
-				if v42 {
+				if (v3 == 1) {
 					v37 = 7
 				} else {
 					v37 = 6
 				}
 			}
-			v47 := (v34 + v37)
-			v49 := (v47 == 15)
 			var v50 int
-			if v49 {
-				v52 := (v4 + 1)
-				v50 = v52
+			if (((v12 + v24) + v37) == 15) {
+				v50 = (v4 + 1)
 			} else {
 				v50 = v4
 			}
@@ -65,21 +54,13 @@ func GenMain() int {
 	var v57 int = 0
 	var v58 int = 0
 	for ; ; v57 = (v57 + 1) {
-		v60 := (v57 < 3)
-		if v60 {
+		if (v57 < 3) {
 			v67 := []byte{4, 9, 2}
-			v68 := int(v67[v57])
 			v72 := []byte{3, 5, 7}
-			v73 := int(v72[v57])
-			v74 := (v68 + v73)
 			v78 := []byte{8, 1, 6}
-			v79 := int(v78[v57])
-			v80 := (v74 + v79)
-			v82 := (v80 == 15)
 			var v83 int
-			if v82 {
-				v85 := (v58 + 1)
-				v83 = v85
+			if (((int(v67[v57]) + int(v72[v57])) + int(v78[v57])) == 15) {
+				v83 = (v58 + 1)
 			} else {
 				v83 = v58
 			}
@@ -88,48 +69,32 @@ func GenMain() int {
 		}
 		break
 	}
-	v87 := (v4 + v58)
-	v89 := (v87 + 1)
-	v91 := (v89 + 1)
-	v92 := (strconv.Itoa(v91))
-	fmt.Println(v92)
+	fmt.Println((strconv.Itoa((((v4 + v58) + 1) + 1))))
 	var v99 int = 1
 	var v100 int = 0
 	for ; ; v99 = (v99 + 1) {
-		v102 := (v99 <= 9)
-		if v102 {
+		if (v99 <= 9) {
 			var v109 int = 0
 			var v110 int = 0
 			for ; ; v109 = (v109 + 1) {
-				v112 := (v109 < 9)
-				if v112 {
+				if (v109 < 9) {
 					v117 := (v109 / 3)
-					v119 := (v117 == 0)
 					var v120 int
-					if v119 {
+					if (v117 == 0) {
 						v125 := []byte{4, 9, 2}
-						v127 := (v109 % 3)
-						v128 := int(v125[v127])
-						v120 = v128
+						v120 = int(v125[(v109 % 3)])
 					} else {
-						v131 := (v117 == 1)
-						if v131 {
+						if (v117 == 1) {
 							v136 := []byte{3, 5, 7}
-							v138 := (v109 % 3)
-							v139 := int(v136[v138])
-							v120 = v139
+							v120 = int(v136[(v109 % 3)])
 						} else {
 							v144 := []byte{8, 1, 6}
-							v146 := (v109 % 3)
-							v147 := int(v144[v146])
-							v120 = v147
+							v120 = int(v144[(v109 % 3)])
 						}
 					}
-					v148 := (v120 == v99)
 					var v149 int
-					if v148 {
-						v152 := (v110 + 1)
-						v149 = v152
+					if (v120 == v99) {
+						v149 = (v110 + 1)
 					} else {
 						v149 = v110
 					}
@@ -138,11 +103,9 @@ func GenMain() int {
 				}
 				break
 			}
-			v156 := (v110 == 1)
 			var v157 int
-			if v156 {
-				v159 := (v100 + 1)
-				v157 = v159
+			if (v110 == 1) {
+				v157 = (v100 + 1)
 			} else {
 				v157 = v100
 			}
@@ -151,8 +114,7 @@ func GenMain() int {
 		}
 		break
 	}
-	v161 := (strconv.Itoa(v100))
-	fmt.Println(v161)
+	fmt.Println((strconv.Itoa(v100)))
 	return v100
 }
 

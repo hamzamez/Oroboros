@@ -43,15 +43,13 @@ func GenMain() int {
 		v34 := *v26
 		v35 := *v24
 		v36 := *v22
-		v37 := (v32 == nil)
 		var v38 int
-		if v37 {
+		if (v32 == nil) {
 			v38 = 1
 		} else {
 			v38 = 0
 		}
-		v42 := (v38 == 0)
-		if v42 {
+		if (v38 == 0) {
 			*v22 = v36
 			*v24 = v35
 			*v26 = v34
@@ -66,27 +64,21 @@ func GenMain() int {
 			*v28 = v50
 			return nil
 		}
-		v56 := (v31 == nil)
 		var v57 int
-		if v56 {
+		if (v31 == nil) {
 			v57 = 1
 		} else {
 			v57 = 0
 		}
-		v61 := (v57 == 1)
-		if v61 {
+		if (v57 == 1) {
 			*v22 = v36
 			*v24 = v35
 			*v26 = v34
 			*v28 = v33
 			return nil
 		}
-		v67 := (v31.IsDir())
-		if v67 {
-			v68 := (v31.Name())
-			v69 := int(strings.Compare(v68, v15))
-			v71 := (v69 == 0)
-			if v71 {
+		if (v31.IsDir()) {
+			if (int(strings.Compare((v31.Name()), v15)) == 0) {
 				*v22 = v36
 				*v24 = v35
 				*v26 = v34
@@ -109,28 +101,22 @@ func GenMain() int {
 			return nil
 		}
 		v90, v91 := v31.Info()
-		v92 := (v91 == nil)
-		if v92 {
-			v93 := (v90.Mode())
-			v94 := (v93.IsRegular())
-			if v94 {
+		if (v91 == nil) {
+			if ((v90.Mode()).IsRegular()) {
 				v95 := int(v90.Size())
-				v97 := (v95 < 0)
 				var v98 int
-				if v97 {
+				if (v95 < 0) {
 					v98 = 0
 				} else {
-					v103 := (4611686018427387903 < v95)
-					if v103 {
+					if (4611686018427387903 < v95) {
 						v98 = 4611686018427387903
 					} else {
 						v98 = v95
 					}
 				}
 				v107 := (v36 + v98)
-				v109 := (v107 <= 4611686018427387903)
 				var v110 int
-				if v109 {
+				if (v107 <= 4611686018427387903) {
 					v110 = v107
 				} else {
 					v110 = 4611686018427387903
@@ -149,20 +135,18 @@ func GenMain() int {
 				*v28 = v33
 				return nil
 			}
-			v128 := (v36 + 0)
-			v130 := (v128 <= 4611686018427387903)
+			v130 := (v36 <= 4611686018427387903)
 			var v131 int
 			if v130 {
-				v131 = v128
+				v131 = v36
 			} else {
 				v131 = 4611686018427387903
 			}
 			*v22 = v131
-			v137 := (v35 + 0)
-			v139 := (v137 <= 4611686018427387903)
+			v139 := (v35 <= 4611686018427387903)
 			var v140 int
 			if v139 {
-				v140 = v137
+				v140 = v35
 			} else {
 				v140 = 4611686018427387903
 			}
@@ -171,20 +155,18 @@ func GenMain() int {
 			*v28 = v33
 			return nil
 		}
-		v149 := (v36 + 0)
-		v151 := (v149 <= 4611686018427387903)
+		v151 := (v36 <= 4611686018427387903)
 		var v152 int
 		if v151 {
-			v152 = v149
+			v152 = v36
 		} else {
 			v152 = 4611686018427387903
 		}
 		*v22 = v152
-		v158 := (v35 + 0)
-		v160 := (v158 <= 4611686018427387903)
+		v160 := (v35 <= 4611686018427387903)
 		var v161 int
 		if v160 {
-			v161 = v158
+			v161 = v35
 		} else {
 			v161 = 4611686018427387903
 		}
@@ -198,8 +180,7 @@ func GenMain() int {
 	v171 := *v24
 	v172 := *v26
 	v173 := *v28
-	v174 := (v169 == nil)
-	if v174 {
+	if (v169 == nil) {
 	} else {
 		fmt.Println(v169)
 	}

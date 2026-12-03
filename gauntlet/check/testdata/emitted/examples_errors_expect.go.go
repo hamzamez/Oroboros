@@ -8,15 +8,10 @@ func GenAlwaysCrashes(v0 int) int {
 }
 
 func GenQuarter(v0 int) int {
-	v10 := (v0 & 1)
-	v12 := (v10 == 0)
-	if v12 {
+	if ((v0 & 1) == 0) {
 		v14 := (v0 >> 1)
-		v16 := (v14 & 1)
-		v18 := (v16 == 0)
-		if v18 {
-			v20 := (v14 >> 1)
-			return v20
+		if ((v14 & 1) == 0) {
+			return (v14 >> 1)
 		}
 		panic("a multiple of four is expected")
 	}

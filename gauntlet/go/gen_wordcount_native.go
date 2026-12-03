@@ -10,20 +10,14 @@ func NativeTally(v0 string) map[string]int {
 	v5 := v2
 	var v6 int = 0
 	for ; ; v6 = (v6 + 1) {
-		v7 := len(v1)
-		v8 := (v6 >= v7)
-		if v8 {
+		if (v6 >= len(v1)) {
 			break
 		}
 		v13 := v1[v6]
 		v14 := int(v5[v13])
 		v16 := int(v14 + 1)
-		v17 := (v16 ^ v14)
-		v18 := (v16 ^ 1)
-		v19 := (v17 & v18)
-		v21 := (v19 < 0)
 		var v22 int
-		if v21 {
+		if (((v16 ^ v14) & (v16 ^ 1)) < 0) {
 			panic("int overflow")
 		} else {
 			v22 = v16
@@ -40,13 +34,10 @@ func NativeTallyInc(v0 string) map[string]int {
 	v5 := v2
 	var v6 int = 0
 	for ; ; v6 = (v6 + 1) {
-		v7 := len(v1)
-		v8 := (v6 >= v7)
-		if v8 {
+		if (v6 >= len(v1)) {
 			break
 		}
-		v13 := v1[v6]
-		v5[v13]++
+		v5[v1[v6]]++
 		continue
 	}
 	return v5

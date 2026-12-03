@@ -3,26 +3,21 @@
 package gauntlet
 
 func GenLabel(v0 int) (int, string) {
-	v10 := (v0 > 5)
-	if v10 {
+	if (v0 > 5) {
 		return 0, "big"
 	}
 	return 1, ""
 }
 
 func GenParse(v0 int) (int, int, string) {
-	v10 := (v0 < 50)
-	if v10 {
-		v13 := (v0 * 2)
-		return 0, v13, ""
+	if (v0 < 50) {
+		return 0, (v0 * 2), ""
 	}
 	return 1, 0, "too large"
 }
 
 func GenSave(v0 int) (int, int, int) {
-	v10 := (v0 & 1)
-	v12 := (v10 == 0)
-	if v12 {
+	if ((v0 & 1) == 0) {
 		return 0, 0, 0
 	}
 	return 1, 0, v0

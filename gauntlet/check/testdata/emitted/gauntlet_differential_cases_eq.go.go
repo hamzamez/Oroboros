@@ -6,59 +6,46 @@ import "maps"
 import "slices"
 
 func GenRun(v0 int) int {
-	v10 := (v0 & 1)
-	v12 := (v10 == 0)
 	var v13 string
-	if v12 {
+	if ((v0 & 1) == 0) {
 		v13 = "ab"
 	} else {
 		v17 := ("a" + "b")
 		v19 := (v17 + "c")
 		v13 = v19
 	}
-	v21 := ((v13 == "ab"))
 	var v22 int
-	if v21 {
+	if ((v13 == "ab")) {
 		v22 = 1
 	} else {
 		v22 = 0
 	}
-	v29 := (v0 & 1)
-	v31 := (v29 == 0)
-	v32 := (v31 && ((v0 % 3) == 0))
+	v32 := (((v0 & 1) == 0) && ((v0 % 3) == 0))
 	var v38 int
 	if v32 {
 		v38 = 1
 	} else {
 		v38 = 0
 	}
-	v41 := (2 * v38)
-	v42 := (v22 + v41)
-	v45 := (v0 % 3)
-	v47 := (v45 == 0)
 	var v48 bool
-	if v47 {
+	if ((v0 % 3) == 0) {
 		v51 := make(map[int]int, 4)
 		v51[1] = 7
-		v56 := (v0 % 3)
-		_, ok57 := v51[v56]
+		_, ok57 := v51[(v0 % 3)]
 		v57 := 1
 		if ok57 {
 			v57 = 0
 		}
-		v60 := (1 == v57)
-		v48 = v60
+		v48 = (1 == v57)
 	} else {
 		v63 := make(map[int]int, 4)
 		v63[1] = 7
-		v68 := (v0 % 3)
-		v70, ok69 := v63[v68]
+		v70, ok69 := v63[(v0 % 3)]
 		v69 := 1
 		if ok69 {
 			v69 = 0
 		}
-		v72 := (0 == v69)
-		v48 = (v72 && ((v0 & 3) == v70))
+		v48 = ((0 == v69) && ((v0 & 3) == v70))
 	}
 	var v79 int
 	if v48 {
@@ -66,50 +53,32 @@ func GenRun(v0 int) int {
 	} else {
 		v79 = 0
 	}
-	v82 := (4 * v79)
-	v83 := (v42 + v82)
-	v86 := (v0 % 3)
-	v88 := []byte{byte(v86), 1}
-	v90 := (v0 & 1)
-	v92 := []byte{byte(v90), 1}
-	v93 := (slices.Equal(v88, v92))
+	v88 := []byte{byte((v0 % 3)), 1}
+	v92 := []byte{byte((v0 & 1)), 1}
 	var v94 int
-	if v93 {
+	if (slices.Equal(v88, v92)) {
 		v94 = 1
 	} else {
 		v94 = 0
 	}
-	v97 := (8 * v94)
-	v98 := (v83 + v97)
 	v102 := make(map[int]int, 8)
-	v104 := (v0 % 3)
-	v102[v104] = 1
+	v102[(v0 % 3)] = 1
 	v102[1] = 2
 	v112 := make(map[int]int, 8)
 	v112[1] = 1
-	v117 := (v0 % 3)
-	v112[v117] = 2
-	v120 := (maps.Equal(v102, v112))
+	v112[(v0 % 3)] = 2
 	var v121 int
-	if v120 {
+	if (maps.Equal(v102, v112)) {
 		v121 = 1
 	} else {
 		v121 = 0
 	}
-	v124 := (16 * v121)
-	v125 := (v98 + v124)
-	v128 := (v0 > 4)
-	v130 := (v0 & 1)
-	v132 := (v130 == 1)
-	v133 := ((v128 == v132))
 	var v134 int
-	if v133 {
+	if (((v0 > 4) == ((v0 & 1) == 1))) {
 		v134 = 1
 	} else {
 		v134 = 0
 	}
-	v137 := (32 * v134)
-	v138 := (v125 + v137)
-	return v138
+	return (((((v22 + (2 * v38)) + (4 * v79)) + (8 * v94)) + (16 * v121)) + (32 * v134))
 }
 

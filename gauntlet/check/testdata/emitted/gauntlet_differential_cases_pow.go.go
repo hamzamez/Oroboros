@@ -8,29 +8,22 @@ func GenRun(v0 int) int {
 	var v15 int = 1
 	var v16 int = v0
 	for ; ; v13 = (v13 + 1) {
-		v18 := (v14 == 0)
-		if v18 {
+		if (v14 == 0) {
 			break
 		}
-		v20 := (v13 >= 63)
-		if v20 {
+		if (v13 >= 63) {
 			break
 		}
-		v24 := (v14 & 1)
-		v25 := (v24 == 1)
 		var v26 int
-		if v25 {
-			v27 := (v15 * v16)
-			v26 = v27
+		if ((v14 & 1) == 1) {
+			v26 = (v15 * v16)
 		} else {
 			v26 = v15
 		}
 		v29 := (v14 >> 1)
-		v31 := (v29 > 0)
 		var v32 int
-		if v31 {
-			v33 := (v16 * v16)
-			v32 = v33
+		if (v29 > 0) {
+			v32 = (v16 * v16)
 		} else {
 			v32 = v16
 		}
@@ -42,144 +35,109 @@ func GenRun(v0 int) int {
 	var v42 int = 1
 	var v43 int = v0
 	for ; ; v40 = (v40 + 1) {
-		v45 := (v41 == 0)
-		if v45 {
+		if (v41 == 0) {
 			break
 		}
-		v47 := (v40 >= 63)
-		if v47 {
+		if (v40 >= 63) {
 			break
 		}
-		v51 := (v41 & 1)
-		v52 := (v51 == 1)
 		var v53 int
-		if v52 {
-			v54 := (v42 * v43)
-			v53 = v54
+		if ((v41 & 1) == 1) {
+			v53 = (v42 * v43)
 		} else {
 			v53 = v42
 		}
 		v56 := (v41 >> 1)
-		v58 := (v56 > 0)
 		var v59 int
-		if v58 {
-			v60 := (v43 * v43)
-			v59 = v60
+		if (v56 > 0) {
+			v59 = (v43 * v43)
 		} else {
 			v59 = v43
 		}
 		v41, v42, v43 = v56, v53, v59
 		continue
 	}
-	v62 := (3 * v42)
-	v63 := (v15 + v62)
 	var v69 int = 0
 	var v70 int = 7
 	var v71 int = 1
 	var v72 int = v0
 	for ; ; v69 = (v69 + 1) {
-		v74 := (v70 == 0)
-		if v74 {
+		if (v70 == 0) {
 			break
 		}
-		v76 := (v69 >= 63)
-		if v76 {
+		if (v69 >= 63) {
 			break
 		}
-		v80 := (v70 & 1)
-		v81 := (v80 == 1)
 		var v82 int
-		if v81 {
-			v83 := (v71 * v72)
-			v82 = v83
+		if ((v70 & 1) == 1) {
+			v82 = (v71 * v72)
 		} else {
 			v82 = v71
 		}
 		v85 := (v70 >> 1)
-		v87 := (v85 > 0)
 		var v88 int
-		if v87 {
-			v89 := (v72 * v72)
-			v88 = v89
+		if (v85 > 0) {
+			v88 = (v72 * v72)
 		} else {
 			v88 = v72
 		}
 		v70, v71, v72 = v85, v82, v88
 		continue
 	}
-	v91 := (5 * v71)
-	v92 := (v63 + v91)
 	var v97 int = 0
 	var v98 int = 13
 	var v99 int = 1
 	var v100 int = v0
 	for ; ; v97 = (v97 + 1) {
-		v102 := (v98 == 0)
-		if v102 {
+		if (v98 == 0) {
 			break
 		}
-		v104 := (v97 >= 63)
-		if v104 {
+		if (v97 >= 63) {
 			break
 		}
-		v108 := (v98 & 1)
-		v109 := (v108 == 1)
 		var v110 int
-		if v109 {
-			v111 := (v99 * v100)
-			v110 = v111
+		if ((v98 & 1) == 1) {
+			v110 = (v99 * v100)
 		} else {
 			v110 = v99
 		}
 		v113 := (v98 >> 1)
-		v115 := (v113 > 0)
 		var v116 int
-		if v115 {
-			v117 := (v100 * v100)
-			v116 = v117
+		if (v113 > 0) {
+			v116 = (v100 * v100)
 		} else {
 			v116 = v100
 		}
 		v98, v99, v100 = v113, v110, v116
 		continue
 	}
-	v119 := (v92 + v99)
 	var v125 int = 0
 	var v126 int = 2
 	var v127 int = 1
 	var v128 int = v0
 	for ; ; v125 = (v125 + 1) {
-		v130 := (v126 == 0)
-		if v130 {
+		if (v126 == 0) {
 			break
 		}
-		v132 := (v125 >= 63)
-		if v132 {
+		if (v125 >= 63) {
 			break
 		}
-		v136 := (v126 & 1)
-		v137 := (v136 == 1)
 		var v138 int
-		if v137 {
-			v139 := (v127 * v128)
-			v138 = v139
+		if ((v126 & 1) == 1) {
+			v138 = (v127 * v128)
 		} else {
 			v138 = v127
 		}
 		v141 := (v126 >> 1)
-		v143 := (v141 > 0)
 		var v144 int
-		if v143 {
-			v145 := (v128 * v128)
-			v144 = v145
+		if (v141 > 0) {
+			v144 = (v128 * v128)
 		} else {
 			v144 = v128
 		}
 		v126, v127, v128 = v141, v138, v144
 		continue
 	}
-	v147 := (7 * v127)
-	v148 := (v119 + v147)
-	return v148
+	return ((((v15 + (3 * v42)) + (5 * v71)) + v99) + (7 * v127))
 }
 

@@ -16,10 +16,8 @@ func GenMain() int {
 	}
 	v11 := v0[1]
 	v12, v13 := os.Lstat(v11)
-	v14 := (v13 == nil)
-	if v14 {
-		v15 := (v12.IsDir())
-		if v15 {
+	if (v13 == nil) {
+		if (v12.IsDir()) {
 			v17 := v0[1]
 			v21 := make([]string, 4096)
 			var v19 int
@@ -27,8 +25,7 @@ func GenMain() int {
 			var v24 int = 0
 			v25 := v21
 			for ; ; v24 = (v24 + 1) {
-				v27 := (v24 >= 4096)
-				if v27 {
+				if (v24 >= 4096) {
 					break
 				}
 				v25[v24] = v17
@@ -36,9 +33,8 @@ func GenMain() int {
 			}
 			v33, v34 := os.ReadDir(v17)
 			fmt.Printf("%s:\n", v17)
-			v42 := (v34 == nil)
 			var v43 int
-			if v42 {
+			if (v34 == nil) {
 				v43 = 0
 			} else {
 				v43 = 1
@@ -52,116 +48,75 @@ func GenMain() int {
 			var v55 int = v43
 			var v56 int = 0
 			for {
-				v59 := (v53 == 0)
-				v60 := (v59 && (v52 < len(v51)))
-				if v60 {
+				if ((v53 == 0) && (v52 < len(v51))) {
 					v67 := v51[v52]
 					v68, v69 := v67.Info()
-					v70 := (v69 == nil)
-					if v70 {
-						v73 := (v68.Mode())
-						v74 := (v73.String())
-						v75 := int(v68.Size())
-						v76 := (v68.ModTime())
-						v77 := (v76.UTC())
-						v79 := (v77.Format("2006-01-02 15:04"))
-						v80 := (v67.Name())
-						fmt.Printf("%s %10d %s %s\n", v74, v75, v79, v80)
+					if (v69 == nil) {
+						fmt.Printf("%s %10d %s %s\n", ((v68.Mode()).String()), int(v68.Size()), (((v68.ModTime()).UTC()).Format("2006-01-02 15:04")), (v67.Name()))
 					} else {
-						v85 := (v67.Name())
-						fmt.Println("?", v85)
+						fmt.Println("?", (v67.Name()))
 					}
-					v90 := (v52 + 1)
-					v52, v53 = v90, 0
+					v52, v53 = (v52 + 1), 0
 					continue
 				}
-				v93 := (v53 == 0)
-				if v93 {
-					v95 := len(v51)
-					v52, v53 = v95, 1
+				if (v53 == 0) {
+					v52, v53 = len(v51), 1
 					continue
 				}
-				v101 := (0 < v52)
-				v102 := (v101 && ((v52 <= len(v51)) && ((v51[(v52 - 1)].IsDir()) && (v50 < 4096))))
-				if v102 {
-					v123 := (v52 - 1)
-					v124 := v51[v123]
-					v125 := (v124.Name())
-					v127 := (filepath.Join(v54, v125))
-					v49[v50] = v127
-					v130 := (v50 + 1)
-					v132 := (v52 - 1)
-					v50, v52, v53 = v130, v132, 1
+				if ((0 < v52) && ((v52 <= len(v51)) && ((v51[(v52 - 1)].IsDir()) && (v50 < 4096)))) {
+					v49[v50] = (filepath.Join(v54, (v51[(v52 - 1)].Name())))
+					v50, v52, v53 = (v50 + 1), (v52 - 1), 1
 					continue
 				}
-				v136 := (0 < v52)
-				v137 := (v136 && ((v52 <= len(v51)) && (v51[(v52 - 1)].IsDir())))
-				if v137 {
-					v154 := (v52 - 1)
+				if ((0 < v52) && ((v52 <= len(v51)) && (v51[(v52 - 1)].IsDir()))) {
 					v157 := (v56 + 1)
-					v159 := (v157 <= 4611686018427387903)
 					var v160 int
-					if v159 {
+					if (v157 <= 4611686018427387903) {
 						v160 = v157
 					} else {
 						v160 = 4611686018427387903
 					}
-					v52, v53, v56 = v154, 1, v160
+					v52, v53, v56 = (v52 - 1), 1, v160
 					continue
 				}
-				v165 := (0 < v52)
-				if v165 {
-					v168 := (v52 - 1)
-					v52, v53 = v168, 1
+				if (0 < v52) {
+					v52, v53 = (v52 - 1), 1
 					continue
 				}
-				v172 := (v50 < 1)
-				if v172 {
+				if (v50 < 1) {
 					break
 				}
-				v176 := (v50 - 1)
-				v177 := v49[v176]
+				v177 := v49[(v50 - 1)]
 				v178, v179 := os.ReadDir(v177)
 				fmt.Printf("\n%s:\n", v177)
-				v185 := (v50 - 1)
-				v188 := (v179 == nil)
 				var v189 int
-				if v188 {
+				if (v179 == nil) {
 					v189 = 0
 				} else {
 					v189 = 1
 				}
 				v192 := (v55 + v189)
-				v194 := (v192 <= 4611686018427387903)
 				var v195 int
-				if v194 {
+				if (v192 <= 4611686018427387903) {
 					v195 = v192
 				} else {
 					v195 = 4611686018427387903
 				}
-				v50, v51, v52, v53, v54, v55 = v185, v178, 0, 0, v177, v195
+				v50, v51, v52, v53, v54, v55 = (v50 - 1), v178, 0, 0, v177, v195
 				continue
 			}
 			v19, v20 = v55, v56
-			v200 := (0 < v19)
-			if v200 {
+			if (0 < v19) {
 				fmt.Println(v19, "directories could not be read")
 			}
-			v210 := (0 < v20)
-			if v210 {
+			if (0 < v20) {
 				fmt.Println(v20, "directories were not entered: more than", 4096, "waiting")
 				return 0
 			}
 			return 0
 		}
 		v221 := v0[1]
-		v223 := (v12.Mode())
-		v224 := (v223.String())
-		v225 := int(v12.Size())
-		v226 := (v12.ModTime())
-		v227 := (v226.UTC())
-		v229 := (v227.Format("2006-01-02 15:04"))
-		fmt.Printf("%s %10d %s %s\n", v224, v225, v229, v221)
+		fmt.Printf("%s %10d %s %s\n", ((v12.Mode()).String()), int(v12.Size()), (((v12.ModTime()).UTC()).Format("2006-01-02 15:04")), v221)
 		return 0
 	}
 	fmt.Println("ls:", v13)

@@ -9,14 +9,11 @@ func GenRun(v0 int) int {
 	var v8 int = 0
 	var v9 int = 999999999999999
 	for ; ; v8 = (v8 + 1) {
-		v11 := (v8 >= 3)
-		if v11 {
+		if (v8 >= 3) {
 			break
 		}
-		v15 := (v9 & 16777215)
-		v7[v8] = uint32(v15)
-		v20 := (v9 >> 24)
-		v9 = v20
+		v7[v8] = uint32((v9 & 16777215))
+		v9 = (v9 >> 24)
 		continue
 	}
 	v2 = v7
@@ -26,14 +23,11 @@ func GenRun(v0 int) int {
 	var v28 int = 0
 	var v29 int = 14000000
 	for ; ; v28 = (v28 + 1) {
-		v31 := (v28 >= 3)
-		if v31 {
+		if (v28 >= 3) {
 			break
 		}
-		v35 := (v29 & 16777215)
-		v27[v28] = uint32(v35)
-		v40 := (v29 >> 24)
-		v29 = v40
+		v27[v28] = uint32((v29 & 16777215))
+		v29 = (v29 >> 24)
 		continue
 	}
 	v22 = v27
@@ -43,52 +37,39 @@ func GenRun(v0 int) int {
 	var v48 int = 0
 	var v49 int = 0
 	for ; ; v48 = (v48 + 1) {
-		v51 := (v48 >= 3)
-		if v51 {
+		if (v48 >= 3) {
 			break
 		}
-		v55 := (v48 < 0)
 		var v56 int
-		if v55 {
+		if (v48 < 0) {
 			v56 = 0
 		} else {
-			v60 := len(v2)
-			v61 := (v48 >= v60)
-			if v61 {
+			if (v48 >= len(v2)) {
 				v56 = 0
 			} else {
-				v67 := int(v2[v48])
-				v56 = v67
+				v56 = int(v2[v48])
 			}
 		}
-		v69 := (v48 < 0)
 		var v70 int
-		if v69 {
+		if (v48 < 0) {
 			v70 = 0
 		} else {
-			v74 := len(v22)
-			v75 := (v48 >= v74)
-			if v75 {
+			if (v48 >= len(v22)) {
 				v70 = 0
 			} else {
-				v81 := int(v22[v48])
-				v70 = v81
+				v70 = int(v22[v48])
 			}
 		}
-		v82 := (v56 - v70)
-		v83 := (v82 - v49)
-		v85 := (v83 < 0)
+		v83 := ((v56 - v70) - v49)
 		var v86 int
-		if v85 {
-			v89 := (v83 + 16777216)
-			v86 = v89
+		if (v83 < 0) {
+			v86 = (v83 + 16777216)
 		} else {
 			v86 = v83
 		}
 		v47[v48] = uint32(v86)
-		v95 := (v83 < 0)
 		var v96 int
-		if v95 {
+		if (v83 < 0) {
 			v96 = 1
 		} else {
 			v96 = 0
@@ -103,75 +84,52 @@ func GenRun(v0 int) int {
 	var v108 int = 2
 	var v109 int = 0
 	for {
-		v111 := (v108 < 0)
-		if v111 {
+		if (v108 < 0) {
 			break
 		}
-		v115 := (v109 * 16777216)
-		v117 := (v108 < 0)
 		var v118 int
-		if v117 {
+		if (v108 < 0) {
 			v118 = 0
 		} else {
-			v122 := len(v42)
-			v123 := (v108 >= v122)
-			if v123 {
+			if (v108 >= len(v42)) {
 				v118 = 0
 			} else {
-				v129 := int(v42[v108])
-				v118 = v129
+				v118 = int(v42[v108])
 			}
 		}
-		v130 := (v115 + v118)
-		v132 := (v130 / 7)
-		v107[v108] = uint32(v132)
-		v135 := (v108 - 1)
-		v137 := (v130 % 7)
-		v108, v109 = v135, v137
+		v130 := ((v109 * 16777216) + v118)
+		v107[v108] = uint32((v130 / 7))
+		v108, v109 = (v108 - 1), (v130 % 7)
 		continue
 	}
 	v102 = v107
-	v139 := (v0 < 0)
 	var v140 int
-	if v139 {
+	if (v0 < 0) {
 		v140 = 0
 	} else {
-		v144 := len(v102)
-		v145 := (v0 >= v144)
-		if v145 {
+		if (v0 >= len(v102)) {
 			v140 = 0
 		} else {
-			v151 := int(v102[v0])
-			v140 = v151
+			v140 = int(v102[v0])
 		}
 	}
 	v153 := int(v0 + 1)
-	v154 := (v153 ^ v0)
-	v155 := (v153 ^ 1)
-	v156 := (v154 & v155)
-	v158 := (v156 < 0)
 	var v159 int
-	if v158 {
+	if (((v153 ^ v0) & (v153 ^ 1)) < 0) {
 		panic("int overflow")
 	} else {
 		v159 = v153
 	}
-	v162 := (v159 < 0)
 	var v163 int
-	if v162 {
+	if (v159 < 0) {
 		v163 = 0
 	} else {
-		v167 := len(v102)
-		v168 := (v159 >= v167)
-		if v168 {
+		if (v159 >= len(v102)) {
 			v163 = 0
 		} else {
-			v174 := int(v102[v159])
-			v163 = v174
+			v163 = int(v102[v159])
 		}
 	}
-	v176 := (v163 * 100000000)
-	v177 := (v140 + v176)
-	return v177
+	return (v140 + (v163 * 100000000))
 }
 

@@ -125,8 +125,13 @@ func (p *printer) halves(v ir.V) (h, l string) {
 		n := p.name(v)
 		return n + "h", n + "l"
 	}
-	if d := p.pl.Const[p.pl.Res(v)]; d != nil && d.Kind == core.KInt {
-		return fmt.Sprintf("uint64(%d)", uint64(d.Int>>63)), fmt.Sprintf("uint64(%d)", uint64(d.Int))
+	if c := p.constOf(v); c != nil {
+		// a constant's two digits, computed: its residue mod 2⁶⁴ and its sign's extension
+		hi := "uint64(0)"
+		if c.Sign() < 0 {
+			hi = "uint64(18446744073709551615)"
+		}
+		return hi, p.cvt(v, "uint64", p.ref(v))
 	}
 	x := p.ref(v)
 	if p.typeOf(v) == "uint64" {
@@ -177,6 +182,25 @@ func (p *printer) dop(s *ir.Stmt) {
 			return
 		}
 		p.define(res, p.back(res, lExpr))
+	}
+	// A KERNEL OPERATION OF TWO CONSTANTS IS CLOSED: x = a ∘ b in ℤ, its digits x mod 2⁶⁴ and ⌊x / 2⁶⁴⌋ mod 2⁶⁴ computed here,
+	// where Go would evaluate the literal digits' cross terms as an exact constant expression and refuse its overflow
+	if a, b := p.constOf(s.Args[0]), p.constOf(s.Args[min(1, len(s.Args)-1)]); inter && len(s.Args) == 2 && a != nil && b != nil &&
+		(s.Op == ir.OAdd || s.Op == ir.OSub || s.Op == ir.OMul) && !PlantConstantConvertedExactly {
+		x := new(big.Int)
+		switch s.Op {
+		case ir.OAdd:
+			x.Add(a, b)
+		case ir.OSub:
+			x.Sub(a, b)
+		default:
+			x.Mul(a, b)
+		}
+		b64 := new(big.Int).Lsh(big.NewInt(1), 64)
+		lo := new(big.Int).Mod(x, b64)
+		hi := new(big.Int).Mod(new(big.Int).Rsh(x, 64), b64)
+		put("uint64("+hi.String()+")", "uint64("+lo.String()+")")
+		return
 	}
 	switch s.Op {
 	case ir.OAdd, ir.OSub:
@@ -232,6 +256,14 @@ func (p *printer) dop(s *ir.Stmt) {
 		}
 		p.line("%sh := %s", n, hi)
 	case ir.OAnd:
+		// with U's all ones, 2⁶⁴ − 1, the low digit itself (identity)
+		for j := range 2 {
+			if c := p.constOf(s.Args[1-j]); c != nil && !p.isDbl(s.Args[1-j]) && c.Cmp(new(big.Int).SetUint64(1<<64-1)) == 0 &&
+				p.isDbl(s.Args[j]) && !PlantNoIdentity {
+				put("", l[j])
+				return
+			}
+		}
 		put("", fmt.Sprintf("(%s & %s)", l[0], l[1]))
 	case ir.OOr:
 		// ℤ's 2-adic or, digit by digit
@@ -259,11 +291,13 @@ func (p *printer) shr(s *ir.Stmt, n, xh, xl string) {
 		return fmt.Sprintf("%s >> %d", xh, k)
 	}
 	lo := high(c - 64)
+	if c == 64 && !PlantNoIdentity {
+		lo = xh // the high digit itself, its bits the same in either reading
+	}
 	if c < 64 {
 		lo = fmt.Sprintf("(%s>>%d | %s<<%d)", xl, c, xh, 64-c)
 	}
-	p.line("%ssl := %s", n, lo)
-	p.define(s.Res[0], p.back(s.Res[0], n+"sl"))
+	p.define(s.Res[0], p.back(s.Res[0], lo))
 }
 
 // div is x / d or x % d of a natural, d a positive constant or a run-time word: one 2-by-1 division, its precondition h < d the

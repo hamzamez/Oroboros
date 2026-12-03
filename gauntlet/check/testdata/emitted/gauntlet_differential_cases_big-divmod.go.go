@@ -5,13 +5,10 @@ package gauntlet
 import "math/big"
 
 func GenRun(v0 int) int {
-	v10 := (v0 + 7)
-	v11 := (big.NewInt(int64(v10)))
-	v14 := v11
+	v14 := (big.NewInt(int64((v0 + 7))))
 	var v15 int = 0
 	for ; ; v15 = (v15 + 1) {
-		v17 := (v15 >= 6)
-		if v17 {
+		if (v15 >= 6) {
 			break
 		}
 		v21 := (big.NewInt(int64(999983)))
@@ -20,14 +17,12 @@ func GenRun(v0 int) int {
 		continue
 	}
 	v26 := (big.NewInt(int64(100000000)))
-	v27 := (new(big.Int).Quo(v14, v26))
-	v29 := (int(new(big.Int).Rem(v27, big.NewInt(int64(100000000))).Int64()))
+	v29 := (int(new(big.Int).Rem((new(big.Int).Quo(v14, v26)), big.NewInt(int64(100000000))).Int64()))
 	v31 := (big.NewInt(int64(11)))
 	v34 := v31
 	var v35 int = 0
 	for ; ; v35 = (v35 + 1) {
-		v37 := (v35 >= 6)
-		if v37 {
+		if (v35 >= 6) {
 			break
 		}
 		v41 := (big.NewInt(int64(999983)))
@@ -35,14 +30,12 @@ func GenRun(v0 int) int {
 		v34 = v42
 		continue
 	}
-	v45 := (v14.Cmp(v34) > 0)
 	var v46 int
-	if v45 {
+	if (v14.Cmp(v34) > 0) {
 		v46 = 1000000000000
 	} else {
 		v46 = 0
 	}
-	v49 := (v29 + v46)
-	return v49
+	return (v29 + v46)
 }
 

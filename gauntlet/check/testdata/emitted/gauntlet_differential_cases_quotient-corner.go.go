@@ -5,13 +5,7 @@ package gauntlet
 import "strconv"
 
 func GenRun(v0 int) string {
-	v11 := (v0 & 3)
-	v12 := (-1 - v11)
-	v15 := (v12 - 1)
-	v16 := (-9223372036854775808 / v15)
-	v18 := (-9223372036854775808 % v12)
-	v19 := (v16 - v18)
-	v20 := (strconv.Itoa(v19))
-	return v20
+	v12 := (-1 - (v0 & 3))
+	return (strconv.Itoa(((-9223372036854775808 / (v12 - 1)) - (-9223372036854775808 % v12))))
 }
 

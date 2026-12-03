@@ -3,15 +3,10 @@
 package gauntlet
 
 func GenDivmod(v0 int, v1 int) (int, int) {
-	v30 := (v0 / v1)
-	v31 := (v0 % v1)
-	return v30, v31
+	return (v0 / v1), (v0 % v1)
 }
 
 func GenDivmodSum(v0 int, v1 int) int {
-	v30 := (v0 / v1)
-	v31 := (v0 % v1)
-	v32 := (v30 + v31)
-	return v32
+	return ((v0 / v1) + (v0 % v1))
 }
 

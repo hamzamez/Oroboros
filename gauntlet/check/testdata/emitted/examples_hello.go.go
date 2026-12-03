@@ -6,8 +6,7 @@ import "fmt"
 
 func GenMain() int {
 	fmt.Println("hello from oroboros")
-	v6 := (21 + 21)
-	fmt.Println(v6)
+	fmt.Println(42)
 	return 0
 }
 

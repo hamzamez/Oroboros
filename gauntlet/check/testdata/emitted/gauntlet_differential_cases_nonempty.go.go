@@ -3,31 +3,24 @@
 package gauntlet
 
 func GenRun(v0 int) int {
-	v9 := (string(rune(v0)))
-	v11 := (v9 + "")
-	v13 := ((v11 == ""))
 	var v14 int
-	if v13 {
+	if ((((string(rune(v0))) + "") == "")) {
 		v14 = 0
 	} else {
 		v14 = 1
 	}
-	v19 := (v0 == 0)
 	var v20 string
-	if v19 {
+	if (v0 == 0) {
 		v20 = ""
 	} else {
 		v20 = "x"
 	}
-	v25 := ("" + v20)
-	v27 := ((v25 == ""))
 	var v28 int
-	if v27 {
+	if ((("" + v20) == "")) {
 		v28 = 0
 	} else {
 		v28 = 10
 	}
-	v31 := (v14 + v28)
 	v34 := ("" + "")
 	v36 := ((v34 == ""))
 	var v37 int
@@ -36,7 +29,6 @@ func GenRun(v0 int) int {
 	} else {
 		v37 = 100
 	}
-	v40 := (v31 + v37)
-	return v40
+	return ((v14 + v28) + v37)
 }
 

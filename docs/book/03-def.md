@@ -782,8 +782,7 @@ export fn run() (Int) { limit + 1 }
 <!-- gen go docs/book/code/def/exports-host.oro -->
 ```go
 func DefDouble(v0 int) int {
-    v10 := (v0 * 2)
-    return v10
+    return (v0 * 2)
 }
 
 func DefLimit() int {
@@ -818,16 +817,14 @@ export fn halved(n ∈ 0..1000) (0..100) { clamp(n / 2) }
 ```go
 func DefHalved(v0 int) int {
     v10 := (v0 >> 1)
-    v12 := (v10 > 100)
-    if v12 {
+    if (v10 > 100) {
         return 100
     }
     return v10
 }
 …
 func DefSmall(v0 int) int {
-    v10 := (v0 > 100)
-    if v10 {
+    if (v0 > 100) {
         return 100
     }
     return v0
@@ -858,10 +855,8 @@ func DefBoth(v0 int, v1 int) int {
     var v26 int = 0
     var v27 int = 0
     for ; ; v26 = (v26 + 1) {
-        v28 := (v26 < v0)
-        if v28 {
-            v33 := (v27 + v26)
-            v27 = v33
+        if (v26 < v0) {
+            v27 = (v27 + v26)
             continue
         }
         break
@@ -869,16 +864,13 @@ func DefBoth(v0 int, v1 int) int {
     var v39 int = 0
     var v40 int = 0
     for ; ; v39 = (v39 + 1) {
-        v41 := (v39 < v1)
-        if v41 {
-            v46 := (v40 + v39)
-            v40 = v46
+        if (v39 < v1) {
+            v40 = (v40 + v39)
             continue
         }
         break
     }
-    v49 := (v27 - v40)
-    return v49
+    return (v27 - v40)
 }
 ```
 

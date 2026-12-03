@@ -45,7 +45,7 @@ func TestAVariadicCallIsTheWordItsArgumentsSpell(t *testing.T) {
 		{`fn f(n ∈ 0..100, s ∈ go.bytestring, bs ∈ Array(0..255)) (Int) {
     fmt.Println(go.bytes(bs))
     0
-}`, "fmt.Println(v", true},
+}`, "fmt.Println((v", true},
 		{`fn f(n ∈ 0..100, s ∈ go.bytestring, bs ∈ Array(0..255)) (Int) {
     fmt.Println(bs)
     0

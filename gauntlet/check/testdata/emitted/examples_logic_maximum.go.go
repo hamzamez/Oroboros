@@ -12,14 +12,10 @@ func GenMain() int {
 	var v14 int = v11
 	for ; ; v13 = (v13 + 1) {
 		v15 := len(v8)
-		v16 := (v13 < v15)
-		if v16 {
-			v21 := int(v8[v13])
-			v22 := (v21 > v14)
+		if (v13 < v15) {
 			var v23 int
-			if v22 {
-				v25 := int(v8[v13])
-				v23 = v25
+			if (int(v8[v13]) > v14) {
+				v23 = int(v8[v13])
 			} else {
 				v23 = v14
 			}
@@ -28,8 +24,7 @@ func GenMain() int {
 		}
 		break
 	}
-	v29 := (strconv.Itoa(v14))
-	fmt.Println(v29)
+	fmt.Println((strconv.Itoa(v14)))
 	return v14
 }
 

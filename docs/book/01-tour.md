@@ -104,10 +104,8 @@ func TourSumTo(v0 int) int {
     var v12 int = 0
     var v13 int = 0
     for ; ; v13 = (v13 + 1) {
-        v14 := (v13 < v0)
-        if v14 {
-            v17 := (v12 + v13)
-            v12 = v17
+        if (v13 < v0) {
+            v12 = (v12 + v13)
             continue
         }
         break
@@ -210,22 +208,17 @@ ABC
 <!-- gen go docs/book/code/tour/blocks.oro -->
 ```go
 func TourGrade(v0 int) string {
-    v10 := (v0 >= 90)
-    if v10 {
+    if (v0 >= 90) {
         return "A"
     }
-    v15 := (v0 >= 80)
-    if v15 {
+    if (v0 >= 80) {
         return "B"
     }
     return "C"
 }
 
 func TourHyp2(v0 int, v1 int) int {
-    v23 := (v0 * v0)
-    v24 := (v1 * v1)
-    v25 := (v23 + v24)
-    return v25
+    return ((v0 * v0) + (v1 * v1))
 }
 ```
 
@@ -344,17 +337,14 @@ export fn main() {
 <!-- gen go docs/book/code/tour/clamp.oro -->
 ```go
 func TourAbs(v0 int) int {
-    v10 := (v0 < 0)
-    if v10 {
-        v13 := (0 - v0)
-        return v13
+    if (v0 < 0) {
+        return (0 - v0)
     }
     return v0
 }
 
 func TourClamp(v0 int) int {
-    v10 := (v0 > 255)
-    if v10 {
+    if (v0 > 255) {
         return 255
     }
     return v0
@@ -489,8 +479,7 @@ func TourMain() *big.Int {
 }
 
 func TourSquare(v0 *big.Int) *big.Int {
-    v1 := (new(big.Int).Mul(v0, v0))
-    return v1
+    return (new(big.Int).Mul(v0, v0))
 }
 ```
 
@@ -530,8 +519,7 @@ export fn square64(n ∈ -3037000499..3037000499) (-2^63..2^63-1) { n * n }
 <!-- gen go docs/book/code/tour/word.oro -->
 ```go
 func TourSquare64(v0 int) int {
-    v9 := (v0 * v0)
-    return v9
+    return (v0 * v0)
 }
 ```
 
@@ -567,16 +555,14 @@ func TourMain() *big.Int {
     var v4 int = 0
     v5 := v2
     for ; ; v4 = (v4 + 1) {
-        v7 := (v4 < 7)
-        if v7 {
+        if (v4 < 7) {
             v11 := (v5.Mul(v5, v5))
             v5 = v11
             continue
         }
         break
     }
-    v13 := (v5.String())
-    fmt.Println(v13)
+    fmt.Println((v5.String()))
     return v5
 }
 ```
@@ -719,15 +705,11 @@ hey!!
 <!-- gen go docs/book/code/tour/twice.oro -->
 ```go
 func TourAdd6(v0 int) int {
-    v10 := (v0 + 3)
-    v12 := (v10 + 3)
-    return v12
+    return ((v0 + 3) + 3)
 }
 …
 func TourShout(v0 string) string {
-    v2 := (v0 + "!")
-    v4 := (v2 + "!")
-    return v4
+    return ((v0 + "!") + "!")
 }
 ```
 
@@ -785,29 +767,23 @@ func TourMain() int {
     var v3 int = 0
     var v4 int = 0
     for ; ; v4 = (v4 + 1) {
-        v6 := (v4 < 10)
-        if v6 {
-            v8 := (v3 + v4)
-            v3 = v8
+        if (v4 < 10) {
+            v3 = (v3 + v4)
             continue
         }
         break
     }
-    v12 := (strconv.Itoa(v3))
-    fmt.Println(v12)
+    fmt.Println((strconv.Itoa(v3)))
     var v19 int = 0
     var v20 int = 0
     for ; ; v20 = (v20 + 1) {
-        v22 := (v20 < 100)
-        if v22 {
-            v24 := (v19 + v20)
-            v19 = v24
+        if (v20 < 100) {
+            v19 = (v19 + v20)
             continue
         }
         break
     }
-    v28 := (strconv.Itoa(v19))
-    fmt.Println(v28)
+    fmt.Println((strconv.Itoa(v19)))
     v33 := (strconv.Itoa(10))
     fmt.Println(v33)
     return 10
@@ -966,31 +942,25 @@ func TourMain() *big.Int {
     var v3 int = 1071
     var v4 int = 462
     for {
-        v6 := (v4 == 0)
-        if v6 {
+        if (v4 == 0) {
             break
         }
-        v9 := (v3 % v4)
-        v3, v4 = v4, v9
+        v3, v4 = v4, (v3 % v4)
         continue
     }
-    v10 := (strconv.Itoa(v3))
-    fmt.Println(v10)
+    fmt.Println((strconv.Itoa(v3)))
     v16 := (big.NewInt(int64(1)))
     var v18 int = 1
     v19 := v16
     for ; ; v18 = (v18 + 1) {
-        v21 := (v18 <= 30)
-        if v21 {
-            v25 := (big.NewInt(int64(v18)))
-            v26 := (v19.Mul(v19, v25))
+        if (v18 <= 30) {
+            v26 := (v19.Mul(v19, (big.NewInt(int64(v18)))))
             v19 = v26
             continue
         }
         break
     }
-    v28 := (v19.String())
-    fmt.Println(v28)
+    fmt.Println((v19.String()))
     return v19
 }
 ```
@@ -1004,7 +974,7 @@ arm is `guard -> what happens`, tried in order:
 
 - **`again(e₁, e₂)`** goes round, with the variables' next values, by position. All of them are
   given at once, so there is no half-updated state: `again(y, x % y)` is Euclid's step and needs no
-  temporary. Go got it as `v3, v4 = v4, v9`.
+  temporary. Go got it as `v3, v4 = v4, (v3 % v4)`.
 - **An arm without `again` leaves the loop, and its value is the loop's value.** That is `break`,
   with a result.
 
@@ -1075,16 +1045,10 @@ func TourCountEven(v0 []byte) int {
     var v4 int = 0
     var v5 int = 0
     for ; ; v5 = (v5 + 1) {
-        v6 := len(v0)
-        v7 := (v5 < v6)
-        if v7 {
-            v10 := int(v0[v5])
-            v12 := (v10 & 1)
-            v14 := (v12 == 0)
+        if (v5 < len(v0)) {
             var v15 int
-            if v14 {
-                v17 := (v4 + 1)
-                v15 = v17
+            if ((int(v0[v5]) & 1) == 0) {
+                v15 = (v4 + 1)
             } else {
                 v15 = v4
             }
@@ -1162,11 +1126,8 @@ func TourSumSquares(v0 int) int {
     var v12 int = 0
     var v13 int = 0
     for ; ; v12 = (v12 + 1) {
-        v14 := (v12 < v0)
-        if v14 {
-            v19 := (v12 * v12)
-            v20 := (v13 + v19)
-            v13 = v20
+        if (v12 < v0) {
+            v13 = (v13 + (v12 * v12))
             continue
         }
         break
@@ -1226,16 +1187,12 @@ export fn main() {
 <!-- gen go docs/book/code/tour/index.oro -->
 ```go
 func TourThird(v0 []*big.Int) *big.Int {
-    v5 := v0[2]
-    return v5
+    return v0[2]
 }
 
 func TourThirdOrZero(v0 []*big.Int) *big.Int {
-    v1 := len(v0)
-    v3 := (v1 > 2)
-    if v3 {
-        v6 := v0[2]
-        return v6
+    if (len(v0) > 2) {
+        return v0[2]
     }
     v9 := (big.NewInt(int64(0)))
     return v9
@@ -1456,13 +1413,10 @@ func TourMain() int {
 }
 
 func TourPick(v0 int) int {
-    v10 := (v0 < 10)
-    if v10 {
+    if (v0 < 10) {
         return 0
     }
-    v15 := (v0 * v0)
-    v16 := (3 * v15)
-    return v16
+    return (3 * (v0 * v0))
 }
 ```
 
@@ -1557,15 +1511,10 @@ gen: the result of os.WriteFile is a value of a relevant type (spec/errors.md §
 <!-- gen go docs/book/code/tour/half.oro -->
 ```go
 func TourQuarterOrCrash(v0 int) int {
-    v10 := (v0 & 1)
-    v12 := (v10 == 0)
-    if v12 {
+    if ((v0 & 1) == 0) {
         v14 := (v0 >> 1)
-        v16 := (v14 & 1)
-        v18 := (v16 == 0)
-        if v18 {
-            v20 := (v14 >> 1)
-            return v20
+        if ((v14 & 1) == 0) {
+            return (v14 >> 1)
         }
         panic("a multiple of four is expected")
     }
@@ -1610,11 +1559,8 @@ func TourClock(v0 int) string {
     v10 := (v0 / 60)
     v12 := (v10 / 60)
     v14 := (v10 % 60)
-    v17 := (v12 / 10)
-    v18 := (48 + v17)
-    v19 := (string(rune(v18)))
 …
-    return v39
+    return (((((string(rune((48 + (v12 / 10))))) + (string(rune((48 + (v12 % 10)))))) + ":") + (string(rune((48 + (v14 / 10)))))) + (string(rune((48 + (v14 % 10))))))
 }
 ```
 
@@ -1724,14 +1670,10 @@ func TourFnv32(v0 []byte) int {
     var v4 int = 0
     var v5 int = 2166136261
     for ; ; v4 = (v4 + 1) {
-        v6 := len(v0)
-        v7 := (v4 < v6)
-        if v7 {
-            v12 := int(v0[v4])
-            v13 := (v5 ^ v12)
+        if (v4 < len(v0)) {
+            v13 := (v5 ^ int(v0[v4]))
             v15 := (v13 * 16777619)
-            v17 := (v15 & 4294967295)
-            v5 = v17
+            v5 = (v15 & 4294967295)
             continue
         }
         break
@@ -1859,11 +1801,8 @@ go run ./cmd/build -checked -target=go -o trap.exe docs/book/code/tour/trap.oro
 <!-- gen go docs/book/code/tour/trap.oro -checked -->
 ```go
             v10 := int(v4 * v4)
-            v14 := (v4 == 0)
-            v15 := (!v14)
-            v20 := (v15 && ((!(int(v10 / v4) == v4)) || ((v4 == -1) && (v4 == -9223372036854775808))))
             var v37 int
-            if v20 {
+            if ((!(v4 == 0)) && ((!(int(v10 / v4) == v4)) || ((v4 == -1) && (v4 == -9223372036854775808)))) {
                 panic("int overflow")
             } else {
                 v37 = v10

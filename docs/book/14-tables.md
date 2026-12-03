@@ -102,9 +102,7 @@ export fn days_in(month ∈ 1..12) (28..31) {
 ```go
 func TablesDaysIn(v0 int) int {
     v21 := []byte{31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}
-    v23 := (v0 - 1)
-    v24 := int(v21[v23])
-    return v24
+    return int(v21[(v0 - 1)])
 }
 ```
 
@@ -203,33 +201,24 @@ export fn last(t ∈ Array(Int)) (Int) where len(t) > 0 { t[len(t) - 1] }
 <!-- gen go docs/book/code/tables/at.oro -->
 ```go
 func TablesFirst(v0 []*big.Int) *big.Int {
-    v5 := v0[0]
-    return v5
+    return v0[0]
 }
 
 func TablesLast(v0 []*big.Int) *big.Int {
-    v4 := len(v0)
-    v6 := (v4 - 1)
-    v7 := v0[v6]
-    return v7
+    return v0[(len(v0) - 1)]
 }
 
 func TablesMaybe(v0 []*big.Int, v1 *big.Int) *big.Int {
     v4 := (big.NewInt(int64(0)))
-    v5 := (v4.Cmp(v1) <= 0)
-    v6 := (v5 && (v1.Cmp((big.NewInt(int64(len(v0))))) < 0))
-    if v6 {
-        v11 := (int(v1.Int64()))
-        v12 := v0[v11]
-        return v12
+    if ((v4.Cmp(v1) <= 0) && (v1.Cmp((big.NewInt(int64(len(v0))))) < 0)) {
+        return v0[(int(v1.Int64()))]
     }
     v14 := (big.NewInt(int64(-1)))
     return v14
 }
 
 func TablesPromised(v0 []*big.Int, v1 int) *big.Int {
-    v10 := v0[v1]
-    return v10
+    return v0[v1]
 }
 ```
 
@@ -282,12 +271,8 @@ func TablesTotal(v0 []uint16) int {
     var v7 int = 0
     var v8 int = 0
     for ; ; v7 = (v7 + 1) {
-        v9 := len(v0)
-        v10 := (v7 < v9)
-        if v10 {
-            v15 := int(v0[v7])
-            v16 := (v8 + v15)
-            v8 = v16
+        if (v7 < len(v0)) {
+            v8 = (v8 + int(v0[v7]))
             continue
         }
         break
@@ -346,19 +331,15 @@ export fn total(t ∈ Array(0..1000)) (Int) {
 ```go
 note: tables-total: 2 operation(s) in arbitrary precision
 …
-        if v12 {
-            v17 := int(v0[v8])
-            v18 := (uint64(v17))
+        if (v8 < len(v0)) {
 …
-            v21l, v21c := bits.Add64(v10, v18, 0)
+            v21l, v21c := bits.Add64(v10, uint64(int(v0[v8])), 0)
 …
-            v9, v10 = v28, v37
+            v9, v10 = uint64(v27), v21l
             continue
         }
 …
-    v70 := (new(big.Int).Mul(v68, v69))
-    v71 := (new(big.Int).Add(v70, v65))
-    return v71
+    return (new(big.Int).Add((new(big.Int).Mul((big.NewInt(int64(((int(((v9 >> 0))) * 4294967296) + v58)))), v69)), (big.NewInt(int64((int(v10) & 4294967295))))))
 }
 ```
 
@@ -505,8 +486,7 @@ func TablesSquares(v0 int) []int {
     v9 := make([]int, n9)
     for v10 := 0; v10 < n9; v10++ {
         var e9 int
-        v11 := (v10 * v10)
-        e9 = v11
+        e9 = (v10 * v10)
         v9[v10] = e9
     }
     return v9
@@ -618,11 +598,8 @@ func TablesSumOfSquares(v0 int) int {
     var v12 int = 0
     var v13 int = 0
     for ; ; v12 = (v12 + 1) {
-        v14 := (v12 < v0)
-        if v14 {
-            v19 := (v12 * v12)
-            v20 := (v13 + v19)
-            v13 = v20
+        if (v12 < v0) {
+            v13 = (v13 + (v12 * v12))
             continue
         }
         break
@@ -631,9 +608,7 @@ func TablesSumOfSquares(v0 int) int {
 }
 
 func TablesTwoOfThem(v0 int) int {
-    v9 := (v0 * v0)
-    v11 := (v9 + 9)
-    return v11
+    return ((v0 * v0) + 9)
 }
 ```
 
@@ -665,14 +640,8 @@ func TablesRun(v0 []uint16) int {
     var v7 int = 0
     var v8 int = 0
     for ; ; v7 = (v7 + 1) {
-        v9 := len(v0)
-        v10 := (v7 < v9)
-        if v10 {
-            v16 := int(v0[v7])
-            v17 := (2 * v16)
-            v19 := (v17 + 1)
-            v20 := (v8 + v19)
-            v8 = v20
+        if (v7 < len(v0)) {
+            v8 = (v8 + ((2 * int(v0[v7])) + 1))
             continue
         }
         break
@@ -716,14 +685,12 @@ func TablesBothEnds(v0 int) int {
     v9 := make([]uint32, n9)
     for v10 := 0; v10 < n9; v10++ {
         var e9 int
-        v11 := (v10 * v10)
-        e9 = v11
+        e9 = (v10 * v10)
         v9[v10] = uint32(e9)
     }
 …
-            v22 := int(v9[v15])
+            v16 = (v16 + (int(v9[v15]) * int(v9[((v0 - 1) - v15)])))
 …
-            v26 := int(v9[v25])
 ```
 
 Now there is a `make`, a loop that fills it, and two reads per trip where the rule alone would
@@ -921,19 +888,12 @@ header, and every caller must prove it.
 <!-- gen go docs/book/code/tables/dot.oro -->
 ```go
 func TablesDot(v0 []uint16, v1 []uint16) int {
-    v16 := len(v0)
-    v17 := v1[:v16]
+    v17 := v1[:len(v0)]
     var v19 int = 0
     var v20 int = 0
     for ; ; v19 = (v19 + 1) {
-        v21 := len(v0)
-        v22 := (v19 < v21)
-        if v22 {
-            v27 := int(v0[v19])
-            v28 := int(v17[v19])
-            v29 := (v27 * v28)
-            v30 := (v20 + v29)
-            v20 = v30
+        if (v19 < len(v0)) {
+            v20 = (v20 + (int(v0[v19]) * int(v17[v19])))
             continue
         }
         break
@@ -942,7 +902,7 @@ func TablesDot(v0 []uint16, v1 []uint16) int {
 }
 ```
 
-One odd line: `v17 := v1[:v16]`. Go checks every access at run time, and its compiler removes
+One odd line: `v17 := v1[:len(v0)]`. Go checks every access at run time, and its compiler removes
 a check only when it can see for itself that the index is in range. It can see that for
 `v0[v19]`, from the loop's test. It cannot see it for `v1`, because Go knows nothing of our
 `where`. That line re-cuts `v1` to the length of `v0`, which changes nothing and lets Go's
@@ -973,14 +933,8 @@ func TablesAllButFirst(v0 []uint16) int {
     var v14 int = 0
     var v15 int = 0
     for ; ; v14 = (v14 + 1) {
-        v16 := len(v0)
-        v18 := (v16 - 1)
-        v19 := (v14 < v18)
-        if v19 {
-            v24 := (1 + v14)
-            v25 := int(v0[v24])
-            v26 := (v15 + v25)
-            v15 = v26
+        if (v14 < (len(v0) - 1)) {
+            v15 = (v15 + int(v0[(1 + v14)]))
             continue
         }
         break
@@ -991,7 +945,7 @@ func TablesAllButFirst(v0 []uint16) int {
 
 `rest` is a table in its own right: its positions start at 0 again, and its length is
 `len(t) - 1`. And nothing was copied. A segment is a rule, "position `i` of `rest` is
-position `1 + i` of `t`", and it fused like any rule: the Go reads `v0[1 + v14]` directly.
+position `1 + i` of `t`", and it fused like any rule: the Go reads `v0[(1 + v14)]` directly.
 
 Half-open ranges, "from `lo` up to but not including `hi`", are the convention for the same
 reason counting starts at zero. `t[lo:hi]` has `hi - lo` values, `t[0:k]` and `t[k:]` split
@@ -1080,14 +1034,10 @@ export fn first_space(b ∈ Array(0..255)) (Int) {
 func TablesFirstSpace(v0 []byte) int {
     var v3 int = 0
     for ; ; v3 = (v3 + 1) {
-        v4 := len(v0)
-        v5 := (v3 >= v4)
-        if v5 {
+        if (v3 >= len(v0)) {
             break
         }
-        v10 := int(v0[v3])
-        v12 := (v10 == 32)
-        if v12 {
+        if (int(v0[v3]) == 32) {
             break
         }
         continue
@@ -1381,17 +1331,13 @@ func TablesMain() int {
     var v9 int = 0
     var v10 int = 0
     for ; ; v9 = (v9 + 1) {
-        v12 := (v9 < 10)
-        if v12 {
-            v16 := (v9 * v9)
-            v17 := (v10 + v16)
-            v10 = v17
+        if (v9 < 10) {
+            v10 = (v10 + (v9 * v9))
             continue
         }
         break
     }
-    v19 := (strconv.Itoa(v10))
-    fmt.Println(v19)
+    fmt.Println((strconv.Itoa(v10)))
     return v10
 }
 ```
@@ -1514,13 +1460,9 @@ export fn cell(grid ∈ Array(Int), width ∈ 1..1000, row ∈ 0..999, col ∈ 0
 <!-- gen go docs/book/code/tables/grid.oro -->
 ```go
 func TablesCell(v0 []*big.Int, v1 int, v2 int, v3 int) *big.Int {
-    v42 := (v2 * v1)
-    v43 := (v42 + v3)
-    v46 := (0 <= v43)
-    v47 := (v46 && (v43 < len(v0)))
-    if v47 {
-        v54 := v0[v43]
-        return v54
+    v43 := ((v2 * v1) + v3)
+    if ((0 <= v43) && (v43 < len(v0))) {
+        return v0[v43]
     }
     v56 := (big.NewInt(int64(0)))
     return v56
@@ -1553,18 +1495,8 @@ func TablesArea(v0 []byte) int {
     var v7 int = 0
     var v8 int = 0
     for ; ; v7 = (v7 + 1) {
-        v9 := len(v0)
-        v11 := (v9 >> 1)
-        v12 := (v7 < v11)
-        if v12 {
-            v17 := (2 * v7)
-            v18 := int(v0[v17])
-            v20 := (2 * v7)
-            v22 := (v20 + 1)
-            v23 := int(v0[v22])
-            v24 := (v18 * v23)
-            v25 := (v8 + v24)
-            v8 = v25
+        if (v7 < (len(v0) >> 1)) {
+            v8 = (v8 + (int(v0[(2 * v7)]) * int(v0[((2 * v7) + 1)])))
             continue
         }
         break
@@ -1601,18 +1533,8 @@ func TablesArea(v0 []byte) int {
     var v7 int = 0
     var v8 int = 0
     for ; ; v7 = (v7 + 1) {
-        v9 := len(v0)
-        v11 := (v9 >> 1)
-        v12 := (v7 < v11)
-        if v12 {
-            v15 := (2 * v7)
-            v16 := int(v0[v15])
-            v18 := (2 * v7)
-            v20 := (v18 + 1)
-            v21 := int(v0[v20])
-            v24 := (v16 * v21)
-            v25 := (v8 + v24)
-            v8 = v25
+        if (v7 < (len(v0) >> 1)) {
+            v8 = (v8 + (int(v0[(2 * v7)]) * int(v0[((2 * v7) + 1)])))
             continue
         }
         break
@@ -1693,16 +1615,12 @@ func TablesMain() int {
     var v9 int
     for ; ; v10 = (v10 + 1) {
         v11 := len(v3)
-        v12 := (v10 >= v11)
-        if v12 {
+        if (v10 >= v11) {
             v9 = 0
             break
         }
-        v18 := v3[v10]
-        v19 := int(v7[v10])
-        fmt.Println(v18)
-        v23 := (strconv.Itoa(v19))
-        fmt.Println(v23)
+        fmt.Println(v3[v10])
+        fmt.Println((strconv.Itoa(int(v7[v10]))))
         continue
     }
     return v9

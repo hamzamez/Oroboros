@@ -11,8 +11,7 @@ func GenFib(v0 int) *big.Int {
 	v16 := v12
 	var v17 int = 0
 	for ; ; v17 = (v17 + 1) {
-		v18 := (v17 >= v0)
-		if v18 {
+		if (v17 >= v0) {
 			break
 		}
 		v23 := (v15.Add(v15, v16))

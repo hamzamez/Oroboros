@@ -279,15 +279,10 @@ export fn quarter(n ∈ 0..1000000) (result.Result(Int, Int)) {
 <!-- gen go docs/book/code/fail/quarter.oro -->
 ```go
 func FailQuarter(v0 int) (int, int, int) {
-    v10 := (v0 & 1)
-    v12 := (v10 == 0)
-    if v12 {
+    if ((v0 & 1) == 0) {
         v14 := (v0 >> 1)
-        v16 := (v14 & 1)
-        v18 := (v16 == 0)
-        if v18 {
-            v20 := (v14 >> 1)
-            return 0, v20, 0
+        if ((v14 & 1) == 0) {
+            return 0, (v14 >> 1), 0
         }
         return 1, 0, v14
     }
@@ -501,22 +496,16 @@ export fn or_zero(n ∈ 0..1000000) (Int) {
 <!-- gen go docs/book/code/fail/ignore.oro -->
 ```go
 func FailOrZero(v0 int) int {
-    v10 := (v0 & 1)
-    v12 := (v10 == 0)
-    if v12 {
-        v14 := (v0 >> 1)
-        return v14
+    if ((v0 & 1) == 0) {
+        return (v0 >> 1)
     }
     return 0
 }
 
 func FailQuiet(v0 int, v1 bool) int {
     if v1 {
-        v11 := (v0 & 1)
-        v13 := (v11 == 0)
-        if v13 {
-            v15 := (v0 >> 1)
-            return v15
+        if ((v0 & 1) == 0) {
+            return (v0 >> 1)
         }
         return -1
     }
@@ -558,11 +547,8 @@ export fn must(n ∈ 0..1000000) (Int) {
 <!-- gen go docs/book/code/fail/must.oro -->
 ```go
 func FailMust(v0 int) int {
-    v10 := (v0 & 1)
-    v12 := (v10 == 0)
-    if v12 {
-        v14 := (v0 >> 1)
-        return v14
+    if ((v0 & 1) == 0) {
+        return (v0 >> 1)
     }
     panic("an even number is expected")
 }
@@ -825,8 +811,7 @@ export fn save(path ∈ String, data ∈ Array(0..255)) (Int) {
 ```go
 func FailSave(v0 string, v1 []byte) int {
     v3 := (os.WriteFile(v0, v1, os.FileMode(438)))
-    v4 := (v3 == nil)
-    if v4 {
+    if (v3 == nil) {
         return 0
     }
     return 1
@@ -878,16 +863,11 @@ export fn twice(c ∈ 0..127) (Parsed) {
 <!-- gen go docs/book/code/fail/own.oro -->
 ```go
 func FailTwice(v0 int) (int, int) {
-    v10 := (v0 == 0)
-    if v10 {
+    if (v0 == 0) {
         return 1, 0
     }
-    v18 := (v0 >= 48)
-    v19 := (v18 && (v0 <= 57))
-    if v19 {
-        v29 := (v0 - 48)
-        v30 := (2 * v29)
-        return 0, v30
+    if ((v0 >= 48) && (v0 <= 57)) {
+        return 0, (2 * (v0 - 48))
     }
     return 2, v0
 }
@@ -926,15 +906,11 @@ export fn code(n ∈ 0..1000000) (Int) {
 <!-- gen go docs/book/code/fail/kinds.oro -->
 ```go
 func FailCode(v0 int) int {
-    v10 := (v0 > 1000)
-    if v10 {
+    if (v0 > 1000) {
         return -2
     }
-    v15 := (v0 & 1)
-    v17 := (v15 == 0)
-    if v17 {
-        v19 := (v0 >> 1)
-        return v19
+    if ((v0 & 1) == 0) {
+        return (v0 >> 1)
     }
     return -1
 }

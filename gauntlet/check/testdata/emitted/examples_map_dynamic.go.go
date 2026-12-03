@@ -10,12 +10,10 @@ func GenMain() int {
 	v5 := v2
 	var v6 int = 0
 	for ; ; v6 = (v6 + 1) {
-		v8 := (v6 >= 5)
-		if v8 {
+		if (v6 >= 5) {
 			break
 		}
-		v12 := (v6 * 10)
-		v5[v6] = v12
+		v5[v6] = (v6 * 10)
 		continue
 	}
 	v1 = v5
@@ -24,28 +22,24 @@ func GenMain() int {
 	if ok18 {
 		v18 = 0
 	}
-	v21 := (v18 == 0)
 	var v22 int
-	if v21 {
+	if (v18 == 0) {
 		v22 = v19
 	} else {
 		v22 = -1
 	}
-	v26 := (100 * v22)
 	v29, ok28 := v1[9]
 	v28 := 1
 	if ok28 {
 		v28 = 0
 	}
-	v31 := (v28 == 0)
 	var v32 int
-	if v31 {
+	if (v28 == 0) {
 		v32 = v29
 	} else {
 		v32 = -1
 	}
-	v36 := (v26 + v32)
-	fmt.Println(v36)
+	fmt.Println(((100 * v22) + v32))
 	return 0
 }
 

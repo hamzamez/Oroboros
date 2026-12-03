@@ -23,9 +23,8 @@ func GenMain() int {
 	v10 := ([]byte(v4))
 	v14 := len(v0)
 	v16 := (v14 <= 2)
-	v17 := (v16 && ((len(v10) == 1) && (int(strings.IndexByte(v4, uint8(10))) < 0)))
 	var v31 int
-	if v17 {
+	if (v16 && ((len(v10) == 1) && (int(strings.IndexByte(v4, uint8(10))) < 0))) {
 		v32 := (os.Stdin)
 		v35 := make([]byte, 65536)
 		var v34 int
@@ -44,59 +43,46 @@ func GenMain() int {
 		var v61 bool = false
 		var v48 int
 		for {
-			v62 := (v50 < v51)
-			if v62 {
+			if (v50 < v51) {
 				v66 := int(bytes.IndexByte(v49[v50:v51], uint8(10)))
-				v68 := (v66 >= 0)
 				var v69 int
-				if v68 {
-					v71 := (v50 + v66)
-					v69 = v71
+				if (v66 >= 0) {
+					v69 = (v50 + v66)
 				} else {
 					v69 = v51
 				}
-				v73 := int(bytes.Count(v49[v50:v69], v10))
-				v74 := (v59 + v73)
-				v76 := (v74 <= 4611686018427387903)
+				v74 := (v59 + int(bytes.Count(v49[v50:v69], v10)))
 				var v77 int
-				if v76 {
+				if (v74 <= 4611686018427387903) {
 					v77 = v74
 				} else {
 					v77 = 4611686018427387903
 				}
-				v81 := (v69 - v50)
-				v82 := (v60 + v81)
-				v84 := (v82 <= 4611686018427387903)
+				v82 := (v60 + (v69 - v50))
 				var v85 int
-				if v84 {
+				if (v82 <= 4611686018427387903) {
 					v85 = v82
 				} else {
 					v85 = 4611686018427387903
 				}
 				v90 := (v77 + 1)
-				v92 := (v90 <= 4611686018427387903)
 				var v93 int
-				if v92 {
+				if (v90 <= 4611686018427387903) {
 					v93 = v90
 				} else {
 					v93 = 4611686018427387903
 				}
-				v98 := (v66 >= 0)
-				v99 := (v98 && ((v53 > 0) && (!(v93 == v54))))
-				v116 := (v66 >= 0)
+				v99 := ((v66 >= 0) && ((v53 > 0) && (!(v93 == v54))))
 				var v117 int
-				if v116 {
-					v120 := (v69 + 1)
-					v117 = v120
+				if (v66 >= 0) {
+					v117 = (v69 + 1)
 				} else {
 					v117 = v51
 				}
-				v123 := (v66 >= 0)
 				var v124 int
-				if v123 {
+				if (v66 >= 0) {
 					v127 := (v53 + 1)
-					v129 := (v127 <= 4611686018427387903)
-					if v129 {
+					if (v127 <= 4611686018427387903) {
 						v124 = v127
 					} else {
 						v124 = 4611686018427387903
@@ -104,10 +90,8 @@ func GenMain() int {
 				} else {
 					v124 = v53
 				}
-				v137 := (v66 >= 0)
-				v138 := (v137 && (v53 == 0))
 				var v144 int
-				if v138 {
+				if ((v66 >= 0) && (v53 == 0)) {
 					v144 = v93
 				} else {
 					v144 = v54
@@ -115,8 +99,7 @@ func GenMain() int {
 				var v147 int
 				if v99 {
 					v149 := (v55 + 1)
-					v151 := (v149 <= 4611686018427387903)
-					if v151 {
+					if (v149 <= 4611686018427387903) {
 						v147 = v149
 					} else {
 						v147 = 4611686018427387903
@@ -124,12 +107,10 @@ func GenMain() int {
 				} else {
 					v147 = v55
 				}
-				v156 := (v99 && (v55 == 0))
 				var v160 int
-				if v156 {
+				if (v99 && (v55 == 0)) {
 					v163 := (v53 + 1)
-					v165 := (v163 <= 4611686018427387903)
-					if v165 {
+					if (v163 <= 4611686018427387903) {
 						v160 = v163
 					} else {
 						v160 = 4611686018427387903
@@ -137,57 +118,46 @@ func GenMain() int {
 				} else {
 					v160 = v56
 				}
-				v170 := (v99 && (v55 == 0))
 				var v174 int
-				if v170 {
+				if (v99 && (v55 == 0)) {
 					v174 = v93
 				} else {
 					v174 = v57
 				}
-				v178 := (v66 >= 0)
-				v179 := (v178 && (v85 > v58))
 				var v184 int
-				if v179 {
+				if ((v66 >= 0) && (v85 > v58)) {
 					v184 = v85
 				} else {
 					v184 = v58
 				}
-				v189 := (v66 >= 0)
 				var v190 int
-				if v189 {
+				if (v66 >= 0) {
 					v190 = 0
 				} else {
 					v190 = v77
 				}
-				v195 := (v66 >= 0)
 				var v196 int
-				if v195 {
+				if (v66 >= 0) {
 					v196 = 0
 				} else {
 					v196 = v85
 				}
-				v201 := (v66 < 0)
-				v50, v53, v54, v55, v56, v57, v58, v59, v60, v61 = v117, v124, v144, v147, v160, v174, v184, v190, v196, v201
+				v50, v53, v54, v55, v56, v57, v58, v59, v60, v61 = v117, v124, v144, v147, v160, v174, v184, v190, v196, (v66 < 0)
 				continue
 			}
-			v206 := (v52 == 1)
-			v207 := (v206 && v61)
-			if v207 {
+			if ((v52 == 1) && v61) {
 				v213 := (v59 + 1)
-				v215 := (v213 <= 4611686018427387903)
 				var v216 int
-				if v215 {
+				if (v213 <= 4611686018427387903) {
 					v216 = v213
 				} else {
 					v216 = 4611686018427387903
 				}
-				v221 := (v53 > 0)
-				v222 := (v221 && (!(v216 == v54)))
+				v222 := ((v53 > 0) && (!(v216 == v54)))
 				var v233 int
 				if v222 {
 					v235 := (v55 + 1)
-					v237 := (v235 <= 4611686018427387903)
-					if v237 {
+					if (v235 <= 4611686018427387903) {
 						v233 = v235
 					} else {
 						v233 = 4611686018427387903
@@ -196,29 +166,24 @@ func GenMain() int {
 					v233 = v55
 				}
 				v243 := (v53 + 1)
-				v245 := (v243 <= 4611686018427387903)
 				var v246 int
-				if v245 {
+				if (v243 <= 4611686018427387903) {
 					v246 = v243
 				} else {
 					v246 = 4611686018427387903
 				}
-				v251 := (v53 == 0)
 				var v252 int
-				if v251 {
+				if (v53 == 0) {
 					v252 = v216
 				} else {
 					v252 = v54
 				}
 				fmt.Printf("records %d\nfields %d\n", v246, v252)
-				v259 := (v233 > 0)
-				if v259 {
-					v264 := (v222 && (v55 == 0))
+				if (v233 > 0) {
 					var v268 int
-					if v264 {
+					if (v222 && (v55 == 0)) {
 						v271 := (v53 + 1)
-						v273 := (v271 <= 4611686018427387903)
-						if v273 {
+						if (v271 <= 4611686018427387903) {
 							v268 = v271
 						} else {
 							v268 = 4611686018427387903
@@ -226,9 +191,8 @@ func GenMain() int {
 					} else {
 						v268 = v56
 					}
-					v278 := (v222 && (v55 == 0))
 					var v282 int
-					if v278 {
+					if (v222 && (v55 == 0)) {
 						v282 = v216
 					} else {
 						v282 = v57
@@ -237,9 +201,8 @@ func GenMain() int {
 				} else {
 					fmt.Println("ragged 0")
 				}
-				v293 := (v60 > v58)
 				var v294 int
-				if v293 {
+				if (v60 > v58) {
 					v294 = v60
 				} else {
 					v294 = v58
@@ -249,11 +212,9 @@ func GenMain() int {
 				v48 = 0
 				break
 			}
-			v308 := (v52 == 1)
-			if v308 {
+			if (v52 == 1) {
 				fmt.Printf("records %d\nfields %d\n", v53, v54)
-				v315 := (v55 > 0)
-				if v315 {
+				if (v55 > 0) {
 					fmt.Printf("ragged %d, the first record %d with %d fields\n", v55, v56, v57)
 				} else {
 					fmt.Println("ragged 0")
@@ -262,8 +223,7 @@ func GenMain() int {
 				v48 = 0
 				break
 			}
-			v334 := (v52 == 2)
-			if v334 {
+			if (v52 == 2) {
 				v336 := (os.Stderr)
 				fmt.Fprintln(v336, "shape: cannot read standard input")
 				v48 = 1
@@ -271,9 +231,8 @@ func GenMain() int {
 			}
 			v343h, v344 := v32.Read(v49)
 			v343 := int(v343h)
-			v346 := (v344 == nil)
 			var v347 int
-			if v346 {
+			if (v344 == nil) {
 				v347 = 0
 			} else {
 				v349 := (io.EOF)

@@ -122,7 +122,8 @@ before step 3. What follows below is the old compiler's state and the plan that 
 **The current assessment is [assessment-2026-12-03.md](docs/assessment-2026-12-03.md)**, the double word's kernel, the rows' rules
 once (`ir/rows.go`, [rowsonce](gauntlet/results/rowsonce-2026-12-03.md)) and the levels' theorem E′ = P ∖ Z (rho-research §11), its §5 the
 rewrite's next steps, separate tasks in their place (hamza, 2026-12-03: "put separate tasks in the plan and do them in the appropriate order"):
-1. ~~a Windows export's parameter past the word refused by its reason (finding 113)~~ done ([wideparam](gauntlet/results/wideparam-2026-12-03.md));
+0. correct programs the reducer refuses by its step limit (`TestRandomProgramsAnswer`, `ORO_SEED=729277212142`: five random
+programs with a `build` in a loop's body, and the fixed seed 105); 1. ~~a Windows export's parameter past the word refused by its reason (finding 113)~~ done ([wideparam](gauntlet/results/wideparam-2026-12-03.md));
 2. the representation passes deleted, a renaming judged by α-equivalence of the emission (the check's α built,
 [alpha](gauntlet/results/alpha-2026-12-03.md); the fusion settled and not built, rho-research §12: the rung and the words act on
 disjoint supports, so they commute), with the Go printer's laws completed (the book's B11: ~~`x >> 0`, a closed sum~~ done,
@@ -130,7 +131,9 @@ disjoint supports, so they commute), with the Go printer's laws completed (the b
 loop's body, a release every exit makes the loop's continuation's; the scan the old compiler's loop instruction for instruction,
 its clock owed to Q); 4. the JVM's divisions by the theory (read: both forms divided by Knuth; the reciprocal, `divqr`, chosen where the 2-by-1
 division is emulated, `repr divide emulated`, [reciprocal](gauntlet/results/reciprocal-2026-12-03.md): the JVM by the theory's divisions
-0.86–0.90× the printer's, Go keeping DIVQ; next the JVM printer's laws, then the JVM by the theory);
+0.86–0.90× the printer's, Go keeping DIVQ; the theory's orders S's, [orderlaws](gauntlet/results/orderlaws-2026-12-03.md); and the JVM
+by the theory with its printer's laws Go's, [jvmlaws](gauntlet/results/jvmlaws-2026-12-03.md), its seven exports 0.85–1.04×; next the JVM
+printer's double word deleted but the kernel);
 5. step 1's open items; 5′. the words' row of a residue by a minimum cut; 6. step 3's 16 KB, step 5; Q. `-timing` for readonce and rowsonce, the tree's clock, the JVM tokenizer's
 mid-run slowdown. **The plan of [assessment-2026-12-01.md](docs/assessment-2026-12-01.md), §5, waits for the rewrite** (the rule hamza's, 2026-11-28: a wrong answer first, then what a
 program needs, a linear extension of what is stated over what): 1. ~~the book's 308, 301, 302, then 304 (a tail under the guarded choice and

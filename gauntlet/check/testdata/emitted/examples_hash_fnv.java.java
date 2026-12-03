@@ -63,23 +63,16 @@ public final class examples_hash_fnv.java {
 				continue;
 			}
 			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v38 + "\n");
-			final long v72 = (((long) 14695));
-			final long v73 = (((long) 1000000000000000L));
-			final long v74 = ((v72 * v73));
-			final long v76 = (((long) 981039346656037L));
-			final long v77 = ((v74 + v76));
 			int v79 = 0;
-			long v80 = v77;
+			long v80 = (-3750763034362895579L);
 			for (;; v79 = (v79 + 1)) {
 				final int v81 = v11.length;
 				final boolean v82 = (v79 < v81);
 				if (v82) {
 					final int v87 = (v11[v79] & 0xFF);
-					final long v88 = (v80);
-					final long v89 = (v88 ^ v87);
+					final long v89 = (v80 ^ v87);
 					final long v91 = (v89 * 1099511628211L);
-					final long v92 = (((long) v91));
-					v80 = v92;
+					v80 = v91;
 					continue;
 				}
 				break;
@@ -92,16 +85,12 @@ public final class examples_hash_fnv.java {
 				if (v101) {
 					break;
 				}
-				final long v105 = (((long) 16));
-				final long v106 = (Long.remainderUnsigned(v98, v105));
-				final long v107 = (v106);
-				final boolean v109 = (v107 < 10);
+				final long v106 = (Long.remainderUnsigned(v98, 16));
+				final boolean v109 = (v106 < 10);
 				if (v109) {
 					final long v113 = ((4 >= 64 ? 0L : v98 >>> 4));
-					final long v117 = (((long) 16));
-					final long v118 = (Long.remainderUnsigned(v98, v117));
-					final long v119 = (v118);
-					final long v120 = (48 + v119);
+					final long v118 = (Long.remainderUnsigned(v98, 16));
+					final long v120 = (48 + v118);
 					final String v121 = (new String(Character.toChars((int) v120)));
 					final String v122 = (v121.concat(v99));
 					v98 = v113;
@@ -109,10 +98,8 @@ public final class examples_hash_fnv.java {
 					continue;
 				}
 				final long v126 = ((4 >= 64 ? 0L : v98 >>> 4));
-				final long v130 = (((long) 16));
-				final long v131 = (Long.remainderUnsigned(v98, v130));
-				final long v132 = (v131);
-				final long v133 = (87 + v132);
+				final long v131 = (Long.remainderUnsigned(v98, 16));
+				final long v133 = (87 + v131);
 				final String v134 = (new String(Character.toChars((int) v133)));
 				final String v135 = (v134.concat(v99));
 				v98 = v126;

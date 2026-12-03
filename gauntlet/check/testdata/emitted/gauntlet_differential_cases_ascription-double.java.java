@@ -4,9 +4,12 @@ public final class gauntlet_differential_cases_ascription-double.java {
 	public static long genRun(long v0) {
 		final long v9l = (v0 * v0);
 		final long v9h = Math.multiplyHigh(v0, v0);
-		final long v11ql = (v9l >>> 40) | (v9h << 24);
-		final long v11 = v11ql;
-		return v11;
+		final long v11 = v9h;
+		final long v20 = v9l;
+		final long v23 = ((40 >= 64 ? 0L : v20 >>> 40));
+		final long v27 = (v11 << 24);
+		final long v29 = ((v23 | v27));
+		return v29;
 	}
 
 }

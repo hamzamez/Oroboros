@@ -121,6 +121,12 @@ without one).
 In the order hamza set (2026-11-28: a wrong answer first, then what a program needs; and the algebra's), each item's emission held
 or its change accepted with its reason:
 
+0. **Correct programs the reducer refuses by its step limit** (found 2026-12-03 by the check's fresh seed, on the plan by hamza's
+   rule): `TestRandomProgramsAnswer` with `ORO_SEED=729277212142` meets five random programs whose reduction does not end within
+   the step limit, a `build` inside a loop's body (seeds 729277212145, …149, …154, …155, and the fixed seed 105, refused on every
+   run). Present at 879f4290, before the JVM step. A program's reduction is a measure that should decrease (noend-2026-11-17:
+   every loop of the compile has one), so either a measure is missing or the step limit is below what these programs need: the
+   reduction's work measured on them first, then the cause.
 1. **A Windows export's parameter past the word refused by its reason** (finding 113, ADR 0147). The refusal comes first,
    before any pass meets the parameter, naming the parameter and its set. A test checks the three programs that met it, and a
    planted fault removes the early refusal. A refusal must state its reason, so this comes before any new work.

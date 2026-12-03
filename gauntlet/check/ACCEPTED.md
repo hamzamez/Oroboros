@@ -6930,3 +6930,24 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 1 change(s):
 
 - emitted text changed — `gauntlet/differential/cases/double-word.oro go`
+
+## 2026-12-03 — on 879f4290, with uncommitted changes
+
+**Reason:** the JVM by the theory with its printer's laws (jvmlaws-2026-12-03): double-word's seven exports 0.85-1.04x the printer's own, the divisions faster; the gauntlet's GenJsonTree 0.991x (drift 0.998-1.034); answers by the differential and eval
+
+1087 runs: 728 emitted, 359 refused; 14468 of 14520 integer operations bounded, 2128 of 2446 loops proven. compiler pass, differential pass, tooling pass.
+
+12 change(s):
+
+- emitted text changed — `examples/hash/fnv.oro java`
+- emitted text changed — `examples/json/tree.oro java`
+- emitted text changed — `examples/num/ybc7289.oro java`
+- emitted text changed — `examples/pe/pe.oro java`
+- emitted text changed — `gauntlet/differential/cases/ascription-double.oro java`
+- emitted text changed — `gauntlet/differential/cases/bits-edges.oro java`
+- emitted text changed — `gauntlet/differential/cases/bloch-midpoint.oro java`
+- emitted text changed — `gauntlet/differential/cases/codecs.oro java`
+- emitted text changed — `gauntlet/differential/cases/double-word.oro java`
+- emitted text changed — `gauntlet/differential/cases/fnv64-fold.oro java`
+- emitted text changed — `gauntlet/differential/cases/fnv64.oro java`
+- emitted text changed — `gauntlet/differential/cases/pairs.oro java`

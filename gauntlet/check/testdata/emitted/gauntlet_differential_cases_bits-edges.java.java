@@ -4,8 +4,7 @@ public final class gauntlet_differential_cases_bits-edges.java {
 	public static long genRun(int v0) {
 		final long[] v21 = new long[]{0, 1, -1, 2147483647, -2147483648, 2147483648L, 4294967295L, 12345, -12345, 4503599627370503L, -4503599627370493L, 9007199254740990L};
 		final long v22 = v21[v0];
-		final long v24 = (v22 >> Math.min(0, 63));
-		final long v26 = (v24 % 1000000007);
+		final long v26 = (v22 % 1000000007);
 		final boolean v28 = (v26 < 0);
 		long v29 = 0;
 		if (v28) {

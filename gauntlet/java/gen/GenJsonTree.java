@@ -51,7 +51,6 @@ public final class GenJsonTree {
 			final boolean v89 = (v88 || (v86 == 91));
 			if (v89) {
 				final int v96 = (4 * v24);
-				final int v98 = (v96 + 0);
 				final int v99 = (v0[v23] & 0xFF);
 				final boolean v101 = (v99 == 123);
 				int v102 = 0;
@@ -60,7 +59,7 @@ public final class GenJsonTree {
 				} else {
 					v102 = 4;
 				}
-				v21[v98] = (short) (v102);
+				v21[v96] = (short) (v102);
 				final int v107 = (4 * v24);
 				final int v109 = (v107 + 1);
 				v21[v109] = (short) (0);
@@ -77,8 +76,7 @@ public final class GenJsonTree {
 					if (v125) {
 						final int v130 = (v25 - 1);
 						final int v131 = (2 * v130);
-						final int v133 = (v131 + 0);
-						final int v134 = v22[v133];
+						final int v134 = v22[v131];
 						final int v135 = (4 * v134);
 						final int v137 = (v135 + 2);
 						v21[v137] = (short) (v24);
@@ -102,8 +100,7 @@ public final class GenJsonTree {
 					v147 = v22;
 				}
 				final int v158 = (2 * v25);
-				final int v160 = (v158 + 0);
-				v147[v160] = (short) (v24);
+				v147[v158] = (short) (v24);
 				final int v163 = (2 * v25);
 				final int v165 = (v163 + 1);
 				v147[v165] = (short) (0);
@@ -137,11 +134,9 @@ public final class GenJsonTree {
 				} else {
 					final int v202 = (v25 - 1);
 					final int v203 = (2 * v202);
-					final int v205 = (v203 + 0);
-					final int v206 = v22[v205];
+					final int v206 = v22[v203];
 					final int v207 = (4 * v206);
-					final int v209 = (v207 + 0);
-					final int v210 = v21[v209];
+					final int v210 = v21[v207];
 					final int v211 = (v0[v23] & 0xFF);
 					final boolean v213 = (v211 == 125);
 					int v214 = 0;
@@ -273,8 +268,7 @@ public final class GenJsonTree {
 					}
 				}
 				final int v472 = (4 * v24);
-				final int v474 = (v472 + 0);
-				v21[v474] = (short) (v285);
+				v21[v472] = (short) (v285);
 				final int v477 = (4 * v24);
 				final int v479 = (v477 + 1);
 				final int v480 = (v329 - v23);
@@ -292,8 +286,7 @@ public final class GenJsonTree {
 					if (v495) {
 						final int v500 = (v25 - 1);
 						final int v501 = (2 * v500);
-						final int v503 = (v501 + 0);
-						final int v504 = v22[v503];
+						final int v504 = v22[v501];
 						final int v505 = (4 * v504);
 						final int v507 = (v505 + 2);
 						v21[v507] = (short) (v24);
@@ -364,8 +357,7 @@ public final class GenJsonTree {
 			}
 			final int v574 = (v547 - 1);
 			final int v575 = (2 * v574);
-			final int v577 = (v575 + 0);
-			final int v578 = v546[v577];
+			final int v578 = v546[v575];
 			final int v581 = (v547 - 1);
 			final int v582 = (2 * v581);
 			final int v584 = (v582 + 1);
@@ -383,8 +375,7 @@ public final class GenJsonTree {
 				v600 = v546;
 			} else {
 				final int v604 = (2 * v597);
-				final int v606 = (v604 + 0);
-				v546[v606] = (short) (v590);
+				v546[v604] = (short) (v590);
 				final int v609 = (2 * v597);
 				final int v611 = (v609 + 1);
 				v546[v611] = (short) (v585);
@@ -404,8 +395,7 @@ public final class GenJsonTree {
 				v622 = v600;
 			} else {
 				final int v626 = (2 * v615);
-				final int v628 = (v626 + 0);
-				v600[v628] = (short) (v595);
+				v600[v626] = (short) (v595);
 				final int v631 = (2 * v615);
 				final int v633 = (v631 + 1);
 				final int v635 = (v585 + 1);
@@ -421,8 +411,7 @@ public final class GenJsonTree {
 				v639 = v643;
 			}
 			final int v647 = (4 * v578);
-			final int v649 = (v647 + 0);
-			final int v650 = v5[v649];
+			final int v650 = v5[v647];
 			final int v651 = (v650 * v585);
 			final long v652 = (v549 + v651);
 			v546 = v622;
@@ -503,7 +492,6 @@ public final class GenJsonTree {
 				final boolean v103 = (v102 || (v100 == 91));
 				if (v103) {
 					final int v110 = (4 * v38);
-					final int v112 = (v110 + 0);
 					final int v113 = v17[v37];
 					final boolean v115 = (v113 == 123);
 					int v116 = 0;
@@ -512,7 +500,7 @@ public final class GenJsonTree {
 					} else {
 						v116 = 4;
 					}
-					v35[v112] = (byte) (v116);
+					v35[v110] = (byte) (v116);
 					final int v121 = (4 * v38);
 					final int v123 = (v121 + 1);
 					v35[v123] = (byte) (0);
@@ -529,8 +517,7 @@ public final class GenJsonTree {
 						if (v139) {
 							final int v144 = (v39 - 1);
 							final int v145 = (2 * v144);
-							final int v147 = (v145 + 0);
-							final int v148 = v36[v147];
+							final int v148 = v36[v145];
 							final int v149 = (4 * v148);
 							final int v151 = (v149 + 2);
 							v35[v151] = (byte) (v38);
@@ -554,8 +541,7 @@ public final class GenJsonTree {
 						v161 = v36;
 					}
 					final int v172 = (2 * v39);
-					final int v174 = (v172 + 0);
-					v161[v174] = (byte) (v38);
+					v161[v172] = (byte) (v38);
 					final int v177 = (2 * v39);
 					final int v179 = (v177 + 1);
 					v161[v179] = (byte) (0);
@@ -589,11 +575,9 @@ public final class GenJsonTree {
 					} else {
 						final int v216 = (v39 - 1);
 						final int v217 = (2 * v216);
-						final int v219 = (v217 + 0);
-						final int v220 = v36[v219];
+						final int v220 = v36[v217];
 						final int v221 = (4 * v220);
-						final int v223 = (v221 + 0);
-						final int v224 = v35[v223];
+						final int v224 = v35[v221];
 						final int v225 = v17[v37];
 						final boolean v227 = (v225 == 125);
 						int v228 = 0;
@@ -725,8 +709,7 @@ public final class GenJsonTree {
 						}
 					}
 					final int v486 = (4 * v38);
-					final int v488 = (v486 + 0);
-					v35[v488] = (byte) (v299);
+					v35[v486] = (byte) (v299);
 					final int v491 = (4 * v38);
 					final int v493 = (v491 + 1);
 					final int v494 = (v343 - v37);
@@ -744,8 +727,7 @@ public final class GenJsonTree {
 						if (v509) {
 							final int v514 = (v39 - 1);
 							final int v515 = (2 * v514);
-							final int v517 = (v515 + 0);
-							final int v518 = v36[v517];
+							final int v518 = v36[v515];
 							final int v519 = (4 * v518);
 							final int v521 = (v519 + 2);
 							v35[v521] = (byte) (v38);
@@ -822,8 +804,7 @@ public final class GenJsonTree {
 				}
 				final int v592 = (v565 - 1);
 				final int v593 = (2 * v592);
-				final int v595 = (v593 + 0);
-				final int v596 = v564[v595];
+				final int v596 = v564[v593];
 				final int v599 = (v565 - 1);
 				final int v600 = (2 * v599);
 				final int v602 = (v600 + 1);
@@ -841,8 +822,7 @@ public final class GenJsonTree {
 					v618 = v564;
 				} else {
 					final int v622 = (2 * v615);
-					final int v624 = (v622 + 0);
-					v564[v624] = (short) (v608);
+					v564[v622] = (short) (v608);
 					final int v627 = (2 * v615);
 					final int v629 = (v627 + 1);
 					v564[v629] = (short) (v603);
@@ -862,8 +842,7 @@ public final class GenJsonTree {
 					v640 = v618;
 				} else {
 					final int v644 = (2 * v633);
-					final int v646 = (v644 + 0);
-					v618[v646] = (short) (v613);
+					v618[v644] = (short) (v613);
 					final int v649 = (2 * v633);
 					final int v651 = (v649 + 1);
 					final int v653 = (v603 + 1);
@@ -879,8 +858,7 @@ public final class GenJsonTree {
 					v657 = v661;
 				}
 				final int v665 = (4 * v596);
-				final int v667 = (v665 + 0);
-				final int v668 = v19[v667];
+				final int v668 = v19[v665];
 				final int v669 = (v668 * v603);
 				final int v670 = (v567 + v669);
 				v564 = v640;
@@ -962,7 +940,6 @@ public final class GenJsonTree {
 				final boolean v774 = (v773 || (v771 == 91));
 				if (v774) {
 					final int v781 = (4 * v709);
-					final int v783 = (v781 + 0);
 					final int v784 = v688[v708];
 					final boolean v786 = (v784 == 123);
 					int v787 = 0;
@@ -971,7 +948,7 @@ public final class GenJsonTree {
 					} else {
 						v787 = 4;
 					}
-					v706[v783] = (byte) (v787);
+					v706[v781] = (byte) (v787);
 					final int v792 = (4 * v709);
 					final int v794 = (v792 + 1);
 					v706[v794] = (byte) (0);
@@ -988,8 +965,7 @@ public final class GenJsonTree {
 						if (v810) {
 							final int v815 = (v710 - 1);
 							final int v816 = (2 * v815);
-							final int v818 = (v816 + 0);
-							final int v819 = v707[v818];
+							final int v819 = v707[v816];
 							final int v820 = (4 * v819);
 							final int v822 = (v820 + 2);
 							v706[v822] = (byte) (v709);
@@ -1013,8 +989,7 @@ public final class GenJsonTree {
 						v832 = v707;
 					}
 					final int v843 = (2 * v710);
-					final int v845 = (v843 + 0);
-					v832[v845] = (byte) (v709);
+					v832[v843] = (byte) (v709);
 					final int v848 = (2 * v710);
 					final int v850 = (v848 + 1);
 					v832[v850] = (byte) (0);
@@ -1048,11 +1023,9 @@ public final class GenJsonTree {
 					} else {
 						final int v887 = (v710 - 1);
 						final int v888 = (2 * v887);
-						final int v890 = (v888 + 0);
-						final int v891 = v707[v890];
+						final int v891 = v707[v888];
 						final int v892 = (4 * v891);
-						final int v894 = (v892 + 0);
-						final int v895 = v706[v894];
+						final int v895 = v706[v892];
 						final int v896 = v688[v708];
 						final boolean v898 = (v896 == 125);
 						int v899 = 0;
@@ -1184,8 +1157,7 @@ public final class GenJsonTree {
 						}
 					}
 					final int v1157 = (4 * v709);
-					final int v1159 = (v1157 + 0);
-					v706[v1159] = (byte) (v970);
+					v706[v1157] = (byte) (v970);
 					final int v1162 = (4 * v709);
 					final int v1164 = (v1162 + 1);
 					final int v1165 = (v1014 - v708);
@@ -1203,8 +1175,7 @@ public final class GenJsonTree {
 						if (v1180) {
 							final int v1185 = (v710 - 1);
 							final int v1186 = (2 * v1185);
-							final int v1188 = (v1186 + 0);
-							final int v1189 = v707[v1188];
+							final int v1189 = v707[v1186];
 							final int v1190 = (4 * v1189);
 							final int v1192 = (v1190 + 2);
 							v706[v1192] = (byte) (v709);
@@ -1281,8 +1252,7 @@ public final class GenJsonTree {
 				}
 				final int v1263 = (v1236 - 1);
 				final int v1264 = (2 * v1263);
-				final int v1266 = (v1264 + 0);
-				final int v1267 = v1235[v1266];
+				final int v1267 = v1235[v1264];
 				final int v1270 = (v1236 - 1);
 				final int v1271 = (2 * v1270);
 				final int v1273 = (v1271 + 1);
@@ -1300,8 +1270,7 @@ public final class GenJsonTree {
 					v1289 = v1235;
 				} else {
 					final int v1293 = (2 * v1286);
-					final int v1295 = (v1293 + 0);
-					v1235[v1295] = (short) (v1279);
+					v1235[v1293] = (short) (v1279);
 					final int v1298 = (2 * v1286);
 					final int v1300 = (v1298 + 1);
 					v1235[v1300] = (short) (v1274);
@@ -1321,8 +1290,7 @@ public final class GenJsonTree {
 					v1311 = v1289;
 				} else {
 					final int v1315 = (2 * v1304);
-					final int v1317 = (v1315 + 0);
-					v1289[v1317] = (short) (v1284);
+					v1289[v1315] = (short) (v1284);
 					final int v1320 = (2 * v1304);
 					final int v1322 = (v1320 + 1);
 					final int v1324 = (v1274 + 1);
@@ -1338,8 +1306,7 @@ public final class GenJsonTree {
 					v1328 = v1332;
 				}
 				final int v1336 = (4 * v1267);
-				final int v1338 = (v1336 + 0);
-				final int v1339 = v690[v1338];
+				final int v1339 = v690[v1336];
 				final int v1340 = (v1339 * v1274);
 				final int v1341 = (v1238 + v1340);
 				v1235 = v1311;
@@ -1421,7 +1388,6 @@ public final class GenJsonTree {
 				final boolean v1445 = (v1444 || (v1442 == 91));
 				if (v1445) {
 					final int v1452 = (4 * v1380);
-					final int v1454 = (v1452 + 0);
 					final int v1455 = v1359[v1379];
 					final boolean v1457 = (v1455 == 123);
 					int v1458 = 0;
@@ -1430,7 +1396,7 @@ public final class GenJsonTree {
 					} else {
 						v1458 = 4;
 					}
-					v1377[v1454] = (byte) (v1458);
+					v1377[v1452] = (byte) (v1458);
 					final int v1463 = (4 * v1380);
 					final int v1465 = (v1463 + 1);
 					v1377[v1465] = (byte) (0);
@@ -1447,8 +1413,7 @@ public final class GenJsonTree {
 						if (v1481) {
 							final int v1486 = (v1381 - 1);
 							final int v1487 = (2 * v1486);
-							final int v1489 = (v1487 + 0);
-							final int v1490 = v1378[v1489];
+							final int v1490 = v1378[v1487];
 							final int v1491 = (4 * v1490);
 							final int v1493 = (v1491 + 2);
 							v1377[v1493] = (byte) (v1380);
@@ -1472,8 +1437,7 @@ public final class GenJsonTree {
 						v1503 = v1378;
 					}
 					final int v1514 = (2 * v1381);
-					final int v1516 = (v1514 + 0);
-					v1503[v1516] = (byte) (v1380);
+					v1503[v1514] = (byte) (v1380);
 					final int v1519 = (2 * v1381);
 					final int v1521 = (v1519 + 1);
 					v1503[v1521] = (byte) (0);
@@ -1507,11 +1471,9 @@ public final class GenJsonTree {
 					} else {
 						final int v1558 = (v1381 - 1);
 						final int v1559 = (2 * v1558);
-						final int v1561 = (v1559 + 0);
-						final int v1562 = v1378[v1561];
+						final int v1562 = v1378[v1559];
 						final int v1563 = (4 * v1562);
-						final int v1565 = (v1563 + 0);
-						final int v1566 = v1377[v1565];
+						final int v1566 = v1377[v1563];
 						final int v1567 = v1359[v1379];
 						final boolean v1569 = (v1567 == 125);
 						int v1570 = 0;
@@ -1643,8 +1605,7 @@ public final class GenJsonTree {
 						}
 					}
 					final int v1828 = (4 * v1380);
-					final int v1830 = (v1828 + 0);
-					v1377[v1830] = (byte) (v1641);
+					v1377[v1828] = (byte) (v1641);
 					final int v1833 = (4 * v1380);
 					final int v1835 = (v1833 + 1);
 					final int v1836 = (v1685 - v1379);
@@ -1662,8 +1623,7 @@ public final class GenJsonTree {
 						if (v1851) {
 							final int v1856 = (v1381 - 1);
 							final int v1857 = (2 * v1856);
-							final int v1859 = (v1857 + 0);
-							final int v1860 = v1378[v1859];
+							final int v1860 = v1378[v1857];
 							final int v1861 = (4 * v1860);
 							final int v1863 = (v1861 + 2);
 							v1377[v1863] = (byte) (v1380);
@@ -1740,8 +1700,7 @@ public final class GenJsonTree {
 				}
 				final int v1934 = (v1907 - 1);
 				final int v1935 = (2 * v1934);
-				final int v1937 = (v1935 + 0);
-				final int v1938 = v1906[v1937];
+				final int v1938 = v1906[v1935];
 				final int v1941 = (v1907 - 1);
 				final int v1942 = (2 * v1941);
 				final int v1944 = (v1942 + 1);
@@ -1759,8 +1718,7 @@ public final class GenJsonTree {
 					v1960 = v1906;
 				} else {
 					final int v1964 = (2 * v1957);
-					final int v1966 = (v1964 + 0);
-					v1906[v1966] = (short) (v1950);
+					v1906[v1964] = (short) (v1950);
 					final int v1969 = (2 * v1957);
 					final int v1971 = (v1969 + 1);
 					v1906[v1971] = (short) (v1945);
@@ -1780,8 +1738,7 @@ public final class GenJsonTree {
 					v1982 = v1960;
 				} else {
 					final int v1986 = (2 * v1975);
-					final int v1988 = (v1986 + 0);
-					v1960[v1988] = (short) (v1955);
+					v1960[v1986] = (short) (v1955);
 					final int v1991 = (2 * v1975);
 					final int v1993 = (v1991 + 1);
 					final int v1995 = (v1945 + 1);
@@ -1797,8 +1754,7 @@ public final class GenJsonTree {
 					v1999 = v2003;
 				}
 				final int v2007 = (4 * v1938);
-				final int v2009 = (v2007 + 0);
-				final int v2010 = v1361[v2009];
+				final int v2010 = v1361[v2007];
 				final int v2011 = (v2010 * v1945);
 				final int v2012 = (v1909 + v2011);
 				v1906 = v1982;
@@ -1878,7 +1834,6 @@ public final class GenJsonTree {
 			final boolean v2126 = (v2125 || (v2123 == 91));
 			if (v2126) {
 				final int v2133 = (4 * v2061);
-				final int v2135 = (v2133 + 0);
 				final int v2136 = v2040[v2060];
 				final boolean v2138 = (v2136 == 123);
 				int v2139 = 0;
@@ -1887,7 +1842,7 @@ public final class GenJsonTree {
 				} else {
 					v2139 = 4;
 				}
-				v2058[v2135] = (byte) (v2139);
+				v2058[v2133] = (byte) (v2139);
 				final int v2144 = (4 * v2061);
 				final int v2146 = (v2144 + 1);
 				v2058[v2146] = (byte) (0);
@@ -1904,8 +1859,7 @@ public final class GenJsonTree {
 					if (v2162) {
 						final int v2167 = (v2062 - 1);
 						final int v2168 = (2 * v2167);
-						final int v2170 = (v2168 + 0);
-						final int v2171 = v2059[v2170];
+						final int v2171 = v2059[v2168];
 						final int v2172 = (4 * v2171);
 						final int v2174 = (v2172 + 2);
 						v2058[v2174] = (byte) (v2061);
@@ -1929,8 +1883,7 @@ public final class GenJsonTree {
 					v2184 = v2059;
 				}
 				final int v2195 = (2 * v2062);
-				final int v2197 = (v2195 + 0);
-				v2184[v2197] = (byte) (v2061);
+				v2184[v2195] = (byte) (v2061);
 				final int v2200 = (2 * v2062);
 				final int v2202 = (v2200 + 1);
 				v2184[v2202] = (byte) (0);
@@ -1964,11 +1917,9 @@ public final class GenJsonTree {
 				} else {
 					final int v2239 = (v2062 - 1);
 					final int v2240 = (2 * v2239);
-					final int v2242 = (v2240 + 0);
-					final int v2243 = v2059[v2242];
+					final int v2243 = v2059[v2240];
 					final int v2244 = (4 * v2243);
-					final int v2246 = (v2244 + 0);
-					final int v2247 = v2058[v2246];
+					final int v2247 = v2058[v2244];
 					final int v2248 = v2040[v2060];
 					final boolean v2250 = (v2248 == 125);
 					int v2251 = 0;
@@ -2100,8 +2051,7 @@ public final class GenJsonTree {
 					}
 				}
 				final int v2509 = (4 * v2061);
-				final int v2511 = (v2509 + 0);
-				v2058[v2511] = (byte) (v2322);
+				v2058[v2509] = (byte) (v2322);
 				final int v2514 = (4 * v2061);
 				final int v2516 = (v2514 + 1);
 				final int v2517 = (v2366 - v2060);
@@ -2119,8 +2069,7 @@ public final class GenJsonTree {
 					if (v2532) {
 						final int v2537 = (v2062 - 1);
 						final int v2538 = (2 * v2537);
-						final int v2540 = (v2538 + 0);
-						final int v2541 = v2059[v2540];
+						final int v2541 = v2059[v2538];
 						final int v2542 = (4 * v2541);
 						final int v2544 = (v2542 + 2);
 						v2058[v2544] = (byte) (v2061);
@@ -2197,8 +2146,7 @@ public final class GenJsonTree {
 			}
 			final int v2615 = (v2588 - 1);
 			final int v2616 = (2 * v2615);
-			final int v2618 = (v2616 + 0);
-			final int v2619 = v2587[v2618];
+			final int v2619 = v2587[v2616];
 			final int v2622 = (v2588 - 1);
 			final int v2623 = (2 * v2622);
 			final int v2625 = (v2623 + 1);
@@ -2216,8 +2164,7 @@ public final class GenJsonTree {
 				v2641 = v2587;
 			} else {
 				final int v2645 = (2 * v2638);
-				final int v2647 = (v2645 + 0);
-				v2587[v2647] = (short) (v2631);
+				v2587[v2645] = (short) (v2631);
 				final int v2650 = (2 * v2638);
 				final int v2652 = (v2650 + 1);
 				v2587[v2652] = (short) (v2626);
@@ -2237,8 +2184,7 @@ public final class GenJsonTree {
 				v2663 = v2641;
 			} else {
 				final int v2667 = (2 * v2656);
-				final int v2669 = (v2667 + 0);
-				v2641[v2669] = (short) (v2636);
+				v2641[v2667] = (short) (v2636);
 				final int v2672 = (2 * v2656);
 				final int v2674 = (v2672 + 1);
 				final int v2676 = (v2626 + 1);
@@ -2254,8 +2200,7 @@ public final class GenJsonTree {
 				v2680 = v2684;
 			}
 			final int v2688 = (4 * v2619);
-			final int v2690 = (v2688 + 0);
-			final int v2691 = v2042[v2690];
+			final int v2691 = v2042[v2688];
 			final int v2692 = (v2691 * v2626);
 			final int v2693 = (v2590 + v2692);
 			v2587 = v2663;

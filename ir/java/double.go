@@ -200,7 +200,15 @@ func (p *printer) dop(s *ir.Stmt) {
 		}
 		p.line("final long %sh = %s;", n, hi)
 	case ir.OAnd:
-		put("", fmt.Sprintf("(%s & %s)", l[0], l[1]))
+		// the low digit's read-back by all ones, the mask's identity: the digit itself
+		switch {
+		case !PlantJavaNoIdentity && l[1] == "(-1)":
+			put("", l[0])
+		case !PlantJavaNoIdentity && l[0] == "(-1)":
+			put("", l[1])
+		default:
+			put("", fmt.Sprintf("(%s & %s)", l[0], l[1]))
+		}
 	case ir.OOr:
 		// ℤ's 2-adic or, digit by digit
 		put(fmt.Sprintf("(%s | %s)", h[0], h[1]), fmt.Sprintf("(%s | %s)", l[0], l[1]))
@@ -251,8 +259,15 @@ func (p *printer) shr(s *ir.Stmt, n, xh, xl string, needH bool) {
 			lo, hi = xl, xh
 		case c < 64:
 			lo, hi = fmt.Sprintf("((%s >>> %d) | (%s << %d))", xl, c, xh, 64-c), fmt.Sprintf("(%s %s %d)", xh, sh, c)
+		case c == 64:
+			lo, hi = xh, fill // the high digit itself: a shift by zero is the identity
 		default:
 			lo, hi = fmt.Sprintf("(%s %s %d)", xh, sh, c-64), fill
+		}
+		// a read-back that is a digit itself is that digit, not a copy of it
+		if !inter && lo == xh && !PlantCopyBound {
+			p.define(s.Res[0], p.back(s.Res[0], xh))
+			return
 		}
 		p.line("final long %s = %s;", resL, lo)
 		if inter && needH {

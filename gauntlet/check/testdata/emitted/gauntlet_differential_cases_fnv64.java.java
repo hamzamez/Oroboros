@@ -2,13 +2,8 @@
 
 public final class gauntlet_differential_cases_fnv64.java {
 	public static long genRun(int v0) {
-		final long v12 = (((long) 14695));
-		final long v13 = (((long) 1000000000000000L));
-		final long v14 = ((v12 * v13));
-		final long v16 = (((long) 981039346656037L));
-		final long v17 = ((v14 + v16));
 		long v19 = 0;
-		long v20 = v17;
+		long v20 = (-3750763034362895579L);
 		for (;; v19 = (v19 + 1)) {
 			final boolean v22 = (v19 < 64);
 			if (v22) {
@@ -19,11 +14,9 @@ public final class gauntlet_differential_cases_fnv64.java {
 				final long v33 = (v31 % 13);
 				final long v34 = (v30 + v33);
 				final long v36 = (v34 & 255);
-				final long v37 = (v20);
-				final long v38 = (v37 ^ v36);
+				final long v38 = (v20 ^ v36);
 				final long v40 = (v38 * 1099511628211L);
-				final long v41 = (((long) v40));
-				v20 = v41;
+				v20 = v40;
 				continue;
 			}
 			break;

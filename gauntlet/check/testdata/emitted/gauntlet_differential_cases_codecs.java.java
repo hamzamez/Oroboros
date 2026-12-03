@@ -44,8 +44,7 @@ public final class gauntlet_differential_cases_codecs.java {
 		final int v67 = (v10[15] & 0xFF);
 		final long v69 = (((long) v67));
 		final long v70 = ((v69 << 56));
-		final long v71 = (((long) v65));
-		final long v72 = ((v71 + v70));
+		final long v72 = ((v65 + v70));
 		final int v73 = v10.length;
 		final byte[] v75 = new byte[v73];
 		int v74 = 0;
@@ -85,11 +84,10 @@ public final class gauntlet_differential_cases_codecs.java {
 			for (;; v118 = (v118 + 1)) {
 				final boolean v120 = (v118 < 4);
 				if (v120) {
-					final int v123 = (0 + v118);
 					final int v126 = (8 * v118);
 					final long v127 = (3735928559L >> Math.min(v126, 63));
 					final int v129 = (int) ((v127 & 255));
-					v117[v123] = (byte) v129;
+					v117[v118] = (byte) v129;
 					continue;
 				}
 				break;
@@ -132,10 +130,8 @@ public final class gauntlet_differential_cases_codecs.java {
 		final long v191 = (v186 + v190);
 		final long v192 = (v174 ^ v191);
 		final long v194 = ((32 >= 64 ? 0L : v72 >>> 32));
-		final long v195 = (v194);
-		final long v196 = (v192 ^ v195);
-		final long v198 = (v72);
-		final long v199 = (v198 & 4294967295L);
+		final long v196 = (v192 ^ v194);
+		final long v199 = (v72 & 4294967295L);
 		final long v200 = (v196 ^ v199);
 		final int v202 = (v10[3] & 0xFF);
 		final boolean v206 = (0 <= v202);

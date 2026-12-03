@@ -22,6 +22,7 @@ package java
 import (
 	"fmt"
 	"math"
+	"math/big"
 	"sort"
 	"strconv"
 	"strings"
@@ -41,6 +42,8 @@ func Func(tg *emit.Target, f *ir.Func) (string, error) {
 	p.dbl = ir.Doubles(f)
 	p.highs = p.pl.DoubleHighs(p.dbl)
 	p.wide = p.wideByCut()
+	p.rename = map[ir.V]string{}
+	p.folded = p.fold()
 	out, err := p.function()
 	if err != nil {
 		return "", fmt.Errorf("%s: %w", f.Name, err)
@@ -74,6 +77,10 @@ type printer struct {
 	dbl, highs map[ir.V]bool
 	// wide are the values whose range is `int`'s held in `long` by the cut (narrow.go)
 	wide map[ir.V]bool
+	// folded are the closed values computed exactly, each written as its literal; rename spells a value by another it is equal
+	// to (laws.go: the Go printer's laws, readonce and printerlaws)
+	folded map[ir.V]*big.Int
+	rename map[ir.V]string
 }
 
 type loopCtx struct {
@@ -237,6 +244,12 @@ func (p *printer) name(v ir.V) string { return fmt.Sprintf("v%d", p.pl.Res(v)) }
 
 func (p *printer) ref(v ir.V) string {
 	v = p.pl.Res(v)
+	if e, ok := p.rename[v]; ok {
+		return e
+	}
+	if c, ok := p.folded[v]; ok {
+		return longLit(c, p.tyOf(v))
+	}
 	if d := p.pl.Const[v]; d != nil {
 		if c, ok := ir.ConstValue(d); ok && ir.IsBigConst(p.tg, p.f, v, d) {
 			return emit.JavaBigConst(c.String()) // ADR 0157: the class's constant
@@ -488,6 +501,14 @@ func (p *printer) define(v ir.V, expr string) {
 	if !p.pl.Read(v) {
 		return
 	}
+	// A COPY IS A RENAME: a value equal to a variable of its own type is spelled as that variable (in structured SSA a copy is
+	// read only where its source still holds the value it took)
+	if m := bareName.FindStringSubmatch(expr); m != nil && !PlantCopyBound {
+		if src := ir.V(atoiV(m[1])); p.tyOf(src) == p.tyOf(v) || p.typeNamed(m[1], p.tyOf(v)) {
+			p.rename[p.pl.Res(v)] = "v" + m[1]
+			return
+		}
+	}
 	p.line("final %s %s = %s;", p.tyOf(v), p.name(v), expr)
 }
 
@@ -523,6 +544,13 @@ func (p *printer) arith(s *ir.Stmt, form string) string {
 
 func (p *printer) stmt(s *ir.Stmt) {
 	if !p.pl.Live(s) {
+		return
+	}
+	if len(s.Res) == 1 && p.folded[p.pl.Res(s.Res[0])] != nil {
+		return // a closed value, its literal written where it is read (fold)
+	}
+	if other, ok := p.identity(s); ok {
+		p.define(s.Res[0], p.ref(other))
 		return
 	}
 	switch s.Op {
@@ -1201,7 +1229,8 @@ func (p *printer) fnLambda(s *ir.Stmt) {
 		fc.Results = []string{plan.UnlentResult(d.Result)}
 	}
 	sub := &printer{tg: p.tg, f: &fc, pl: p.pl, ind: p.ind + 1, int32: p.int32, word: p.word,
-		spare: p.spare, names: inner, own: p.own, dbl: p.dbl, highs: p.highs, wide: p.wide, lentRet: lent}
+		spare: p.spare, names: inner, own: p.own, dbl: p.dbl, highs: p.highs, wide: p.wide, lentRet: lent,
+		folded: p.folded, rename: p.rename}
 	sub.region(body, nil, true)
 	if sub.err != nil {
 		p.fail("%v", sub.err)

@@ -28,7 +28,7 @@ const digitType = "int 0 18446744073709551615"
 
 // ExpandDouble expands f's double word into its theory, where the target's printer is Go's: whether it did.
 func ExpandDouble(tg *emit.Target, f *Func, leg *Legality) (bool, error) {
-	if b, err := tg.ResolveBackend(); err != nil || b != "go" || tg.DoubleWidth != 128 {
+	if b, err := tg.ResolveBackend(); err != nil || b != "go" && (b != "java" || PlantJavaByPrinter) || tg.DoubleWidth != 128 {
 		return false, nil
 	}
 	// NOT THE THEORY'S OWN INSTANCES, inside which E is its kernel, the printer's
@@ -303,6 +303,10 @@ func (x *dexp) ascribe(out []Stmt, v V, lo, hi *big.Int) ([]Stmt, V) {
 	}
 	return x.emit(out, Stmt{Op: OThe, Type: "int " + lo.String() + " " + hi.String(), Args: []V{v}, Res: []V{x.fresh(x.f.Types[v])}})
 }
+
+// PlantJavaByPrinter leaves the JVM's double word to its printer, as before the JVM by the theory (jvmlaws-2026-12-03):
+// TestTheJVMPrintersLawsAreGos sees the theory's forms gone.
+var PlantJavaByPrinter bool
 
 // remName is the 2-by-1 remainder by a constant: by its reciprocal where the target's division is emulated (Reciprocal), else the
 // kernel's.

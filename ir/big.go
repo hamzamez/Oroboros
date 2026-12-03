@@ -993,7 +993,52 @@ func (g *bigs) upperRow() intRow         { return intRows[rowZ] }
 
 func (g *bigs) call(s *Stmt, name string, args []V) {
 	g.ops++
-	g.stmts = append(g.stmts, Stmt{Op: OCall, Name: name, Args: args, Res: s.Res, Src: s.Src})
+	if s.Op.IsCmp() {
+		g.stmts = append(g.stmts, Stmt{Op: OCall, Name: name, Args: args, Res: s.Res, Src: s.Src})
+		return
+	}
+	// AN ARITHMETIC RESULT HELD EXACTLY, fitted to the program's one set where the decision did not bound it (ADR 0152)
+	v := s.Res[0]
+	g.f.Types[v] = core.BigType
+	op := Stmt{Op: OCall, Name: name, Args: args, Res: []V{v}, Src: s.Src}
+	if g.fit == "" || g.proven(v) {
+		g.stmts = append(g.stmts, op)
+		return
+	}
+	t := g.fresh(core.BigType)
+	op.Res = []V{t}
+	k := g.fresh("int")
+	g.stmts = append(g.stmts, op,
+		Stmt{Op: OConst, Lit: core.Int(int64(g.bits)), Res: []V{k}},
+		Stmt{Op: OCall, Name: g.fit, Args: []V{t, k}, Res: []V{v}})
+}
+
+// asConstant: A CLOSED TERM HELD EXACTLY IS ITS CONSTANT (ADR 0157): an operation whose fact is one integer is that integer,
+// the host's own constant, not an operation computed where it is read (a point of U on a target with an unsigned word or a
+// pair is a word's constant, held as the unsigned word or the pair hold it)
+func (g *bigs) asConstant(s *Stmt) bool {
+	v := s.Res[0]
+	if c, ok := pointOf(g.fs[v].v); ok && g.closed && g.isB(v) && langOp(s) && !PlantConstantSpined &&
+		!((g.tg.Word.Unsigned || g.tg.Word.Pair) && g.fs[v].v.within(ep{}, u64Max)) {
+		g.f.Types[v] = core.BigType
+		g.stmts = append(g.stmts, Stmt{Op: OConst, Lit: intLit(c), Res: []V{v}})
+		return true
+	}
+	return false
+}
+
+// lowerRing: an arithmetic result in the word, its operands taken down by the retraction; a remainder by a word is a word,
+// |a mod b| < |b|, computed on a dividend held exactly
+func (g *bigs) lowerRing(s *Stmt) {
+	if s.Op == ORem && len(s.Args) == 2 && g.isB(s.Args[0]) && langOp(s) {
+		g.ops++
+		g.stmts = append(g.stmts, Stmt{Op: OCall, Name: "big%-small", Args: s.Args, Res: s.Res, Src: s.Src})
+		return
+	}
+	for k, a := range s.Args {
+		s.Args[k] = g.word(a, "an operand of a target's own operator")
+	}
+	g.stmts = append(g.stmts, *s)
 }
 
 func (g *bigs) put(s Stmt) { g.stmts = append(g.stmts, s) }
@@ -1280,52 +1325,9 @@ func (g *bigs) stmt(s *Stmt) {
 		}
 		g.stmts = append(g.stmts, *s)
 	case s.Op.IsArith() && s.Name == "" && len(s.Res) == 1:
-		v := s.Res[0]
-		// A CLOSED TERM HELD EXACTLY IS ITS CONSTANT (ADR 0157): an operation
-		// whose fact is one integer is that integer, the host's own constant,
-		// not an operation computed where it is read
-		// (a point of U on a target with an unsigned word or a pair is a word's
-		// constant, held as the unsigned word or the pair hold it)
-		if c, ok := pointOf(g.fs[v].v); ok && g.closed && g.isB(v) && langOp(s) && !PlantConstantSpined &&
-			!((g.tg.Word.Unsigned || g.tg.Word.Pair) && g.fs[v].v.within(ep{}, u64Max)) {
-			g.f.Types[v] = core.BigType
-			g.stmts = append(g.stmts, Stmt{Op: OConst, Lit: intLit(c), Res: []V{v}})
-			return
-		}
-		switch {
-		case g.isB(v):
-			args := make([]V, 0, 2)
-			if s.Op == ONeg {
-				zero := g.fresh("int")
-				g.stmts = append(g.stmts, Stmt{Op: OConst, Lit: core.Int(0), Res: []V{zero}})
-				args = append(args, g.widen(zero, "an operand"))
-			}
-			for _, a := range s.Args {
-				args = append(args, g.widen(a, "an operand"))
-			}
-			g.ops++
-			g.f.Types[v] = core.BigType
-			op := Stmt{Op: OCall, Name: intRows[rowZ].ops[s.Op], Args: args, Res: []V{v}, Src: s.Src}
-			if g.fit == "" || g.proven(v) {
-				g.stmts = append(g.stmts, op)
-				return
-			}
-			t := g.fresh(core.BigType)
-			op.Res = []V{t}
-			k := g.fresh("int")
-			g.stmts = append(g.stmts, op,
-				Stmt{Op: OConst, Lit: core.Int(int64(g.bits)), Res: []V{k}},
-				Stmt{Op: OCall, Name: g.fit, Args: []V{t, k}, Res: []V{v}})
-		case s.Op == ORem && len(s.Args) == 2 && g.isB(s.Args[0]) && langOp(s):
-			// THE REMAINDER BY A WORD IS A WORD: |a mod b| < |b|.
-			g.ops++
-			g.stmts = append(g.stmts, Stmt{Op: OCall, Name: "big%-small", Args: s.Args, Res: s.Res, Src: s.Src})
-		default:
-			for k, a := range s.Args {
-				s.Args[k] = g.word(a, "an operand of a target's own operator")
-			}
-			g.stmts = append(g.stmts, *s)
-		}
+		// §6's RING RULE, once (rows.go): in ℤ the row's operation, in the word the retraction (lowerRing); a closed term its
+		// constant (asConstant)
+		ring(g, s)
 	case s.Op.IsCmp() && s.Name == "" && len(s.Args) == 2:
 		// §6's ORDER RULE, once (rows.go): the word where neither is held in ℤ, else ℤ
 		if order(g, s) {

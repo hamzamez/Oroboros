@@ -1,5 +1,7 @@
 package ir
 
+import "oroboros/core"
+
 // THE ROWS' REWRITE, ONCE (rho-research §10). The words (S, U) and the rung (S, ℤ) are each §6's three rules over a chain of two
 // integer rows, lower < upper, with the conversions between them; what differs is each instance's: which values a row admits,
 // how a value goes up and down the chain, and how it writes a call. The rules are written here once and each pass is an
@@ -23,6 +25,30 @@ type chain interface {
 	call(s *Stmt, name string, args []V) // s, rewritten as the upper row's operation name on args, appended
 	fresh(ty string) V
 	put(s Stmt)
+	asConstant(s *Stmt) bool // s written as its constant before anything moves (the rung's closed term, ADR 0157)
+	lowerRing(s *Stmt)       // s computed in the lower row: the words by the residue map, the rung by the retraction
+}
+
+// ring is §6's ring rule at s, + − · or −, a homomorphism ℤ → ℤ/2ⁿ for every n a carrier has: computed in its result's row,
+// each operand taken there. In the upper row it is the row's operation (−a its 0 − a); in the lower, the instance's.
+func ring(c chain, s *Stmt) {
+	if c.asConstant(s) {
+		return
+	}
+	if c.held(s.Res[0]) != upper {
+		c.lowerRing(s)
+		return
+	}
+	args := make([]V, 0, 2)
+	if s.Op == ONeg {
+		zero := c.fresh("int")
+		c.put(Stmt{Op: OConst, Lit: core.Int(0), Res: []V{zero}})
+		args = append(args, c.up(zero, "an operand"))
+	}
+	for _, a := range s.Args {
+		args = append(args, c.up(a, "an operand"))
+	}
+	c.call(s, c.upperRow().ops[s.Op], args)
 }
 
 // order is §6's order rule at s, a quotient, a remainder or a comparison of two values. An order operation is no ring

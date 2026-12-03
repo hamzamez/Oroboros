@@ -37,11 +37,11 @@ func TestALoopVariableInEIsTheDoubleWords(t *testing.T) {
 	if err == nil && !strings.Contains(code, "math/big") {
 		t.Errorf("with E off the joins, the sum is still no *big.Int:\n%s", code)
 	}
-	// W14 on the JVM's printer, which holds a join of the double word itself where the theory is not taken (the theory takes
-	// it on Go and, since jvmlaws-2026-12-03, on the JVM): the printer's own code, kept until it is deleted, is the fault's
-	ir.PlantW14JoinsUnread, ir.PlantJavaByPrinter = true, true
-	_, err = surfaceGen(t, "java", map[string]string{"p.oro": back})
-	ir.PlantW14JoinsUnread, ir.PlantJavaByPrinter = false, false
+	// W14 on windows, whose LLVM holds a join of the double word as its own i128 (the theory takes it on Go and the JVM,
+	// jvmkernel-2026-12-03)
+	ir.PlantW14JoinsUnread = true
+	_, err = surfaceGen(t, "windows", map[string]string{"p.oro": back})
+	ir.PlantW14JoinsUnread = false
 	if err == nil || !strings.Contains(err.Error(), "W14") {
 		t.Errorf("with W14 refusing a double word at a loop's exit: want W14, got %v", err)
 	}

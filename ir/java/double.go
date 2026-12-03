@@ -8,11 +8,10 @@ import (
 	"oroboros/ir"
 )
 
-// THE DOUBLE WORD ON THE JVM (ADR 0103 on every host; sets-are-claims-research
-// §6; the book's finding 118), the same algebra as ir/golang/double.go's: an
-// element of E is two longs (h, l), x = h·2⁶⁴ + l mod 2¹²⁸, each read by its
-// fact. The JVM has no carry and no 128-by-64 division, so each is derived
-// from Java's own operations:
+// THE DOUBLE WORD ON THE JVM IS ITS THEORY'S KERNEL (jvmkernel-2026-12-03, gokernel-2026-12-03's on Go): the expansion
+// (ir.ExpandDouble) writes every operation of E as emit/double.oro's theory, and the printer realizes the kernel alone, the
+// operations the theory cannot write without E. An element of E is two longs (h, l), x = h·2⁶⁴ + l mod 2¹²⁸. The JVM has no carry
+// and no 128-by-64 division, so each kernel form is derived from Java's own operations:
 //
 //   - the carry of l = a + b, unsigned, is the majority function's top bit,
 //     ((a ∧ b) ∨ ((a ∨ b) ∧ ¬l)) >>> 63; the borrow of l = a − b is
@@ -60,6 +59,74 @@ const divlu = `    // THE QUOTIENT OF A 128-BIT NATURAL BY A 64-BIT ONE, u1 < v 
     }
 `
 
+// kernel states the contract: a value of E is a statement's result, made by + − · of two words, << 64 and | (the digits
+// composed), and read back by >> k and &, or divided by a word; anything else is refused by name. A program the expansion does
+// not take is one the decision refused, so nothing correct reaches the refusal: it is what a fault in the expansion meets.
+func (p *printer) kernel() error {
+	var err error
+	bad := func(format string, a ...any) {
+		if err == nil {
+			err = fmt.Errorf("the double word reaches the JVM only as its theory's kernel (ir.ExpandDouble): "+format, a...)
+		}
+	}
+	p.f.Walk(func(r *ir.Region) {
+		for _, q := range r.Params {
+			if p.dbl[q] || ir.DoubleTable(p.f.Types[q]) {
+				bad("%%%d, a region's parameter of E", q)
+			}
+		}
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			for _, v := range append(append([]ir.V(nil), s.Args...), s.Res...) {
+				if v >= 0 && int(v) < len(p.f.Types) && ir.DoubleTable(p.f.Types[v]) {
+					bad("%%%d, a table of E", v)
+				}
+			}
+			resE := false
+			for _, v := range s.Res {
+				resE = resE || p.dbl[v]
+			}
+			if !resE && !p.readsDouble(s) {
+				continue
+			}
+			if len(s.Res) != 1 || s.Name != "" || len(s.Sub) > 0 || len(s.Args) != 2 {
+				bad("(%s %s) of E", s.Op, s.Name)
+				continue
+			}
+			e := func(j int) bool { return p.isDbl(s.Args[j]) }
+			c := func(j int) (int64, bool) {
+				d := p.pl.Const[p.pl.Res(s.Args[j])]
+				if d == nil || d.Kind != core.KInt {
+					return 0, false
+				}
+				return d.Int, true
+			}
+			ok := false
+			switch s.Op {
+			case ir.OAdd, ir.OSub, ir.OMul:
+				ok = resE && !e(0) && !e(1)
+			case ir.OShl:
+				k, kc := c(1)
+				ok = resE && !e(0) && p.nat(s.Args[0]) && kc && k == 64
+			case ir.OOr:
+				ok = resE && e(0) && !e(1) && p.nat(s.Args[1])
+			case ir.OShr:
+				k, kc := c(1)
+				ok = !resE && e(0) && kc && k >= 1 && k <= 127
+			case ir.OAnd:
+				ok = !resE && e(0) != e(1)
+			case ir.ODiv, ir.ORem:
+				d, dc := c(1)
+				ok = !resE && e(0) && !e(1) && p.nat(s.Args[0]) && (!dc || d >= 1)
+			}
+			if !ok {
+				bad("(%s %s) is not the kernel's", s.Op, s.Mode)
+			}
+		}
+	})
+	return err
+}
+
 func (p *printer) isDbl(v ir.V) bool           { return p.dbl[v] || p.dbl[p.pl.Res(v)] }
 func (p *printer) readsDouble(s *ir.Stmt) bool { return p.pl.ReadsDouble(s, p.dbl) }
 
@@ -92,37 +159,6 @@ func (p *printer) halves(v ir.V) (h, l string) {
 		return "0L", x // the unsigned word's value, read unsigned
 	}
 	return "(" + x + " >> 63)", x
-}
-
-// A TABLE OF THE DOUBLE WORD (ADR 0189 item 1) is one long[] of 2n, t(i) the digits at 2i and
-// 2i + 1, low first: [0, n) → (W × W) curried as [0, 2n) → W.
-func (p *printer) dblTab(t ir.V) bool { return ir.DoubleTable(p.f.Types[p.pl.Res(t)]) }
-
-// digits are the values' digits, low first, in the table's order.
-func (p *printer) digits(vs []ir.V) []string {
-	out := make([]string, 0, 2*len(vs))
-	for _, v := range vs {
-		h, l := p.halves(v)
-		out = append(out, l, h)
-	}
-	return out
-}
-
-// asIndex is an index as the JVM's int, in parentheses where it is cast.
-func (p *printer) asIndex(i ir.V) string {
-	if p.tyOf(i) != p.int32 {
-		return "(int) " + p.ref(i)
-	}
-	return p.ref(i)
-}
-
-// dblRead reads an element's two digits.
-func (p *printer) dblRead(s *ir.Stmt) {
-	n, t, i := p.name(s.Res[0]), p.ref(s.Args[0]), p.asIndex(s.Args[1])
-	p.line("final long %sl = %s[2 * %s];", n, t, i)
-	if p.highs[p.pl.Res(s.Res[0])] {
-		p.line("final long %sh = %s[2 * %s + 1];", n, t, i)
-	}
 }
 
 // back is a long expression of a read-back's result, in its Java type.
@@ -162,13 +198,8 @@ func (p *printer) dop(s *ir.Stmt) {
 			return
 		}
 		p.line("final long %sh = %s + %s + (((%s & %s) | ((%s | %s) & ~%sl)) >>> 63);", n, h[0], h[1], l[0], l[1], l[0], l[1], n)
-	case ir.OSub, ir.ONeg:
-		a0, a1, b0, b1 := h[0], l[0], "", ""
-		if s.Op == ir.ONeg {
-			a0, a1, b0, b1 = "0L", "0L", h[0], l[0]
-		} else {
-			b0, b1 = h[1], l[1]
-		}
+	case ir.OSub:
+		a0, a1, b0, b1 := h[0], l[0], h[1], l[1]
 		lE := fmt.Sprintf("(%s - %s)", a1, b1)
 		if !needH {
 			put("", lE)
@@ -225,10 +256,8 @@ func (p *printer) dop(s *ir.Stmt) {
 		}
 	case ir.OShr:
 		p.shr(s, n, h[0], l[0], needH)
-	case ir.ODiv, ir.ORem, ir.OMod:
-		p.divConst(s, n, h[0], l[0])
-	case ir.OEq, ir.ONe, ir.OLt, ir.OLe, ir.OGt, ir.OGe:
-		p.define(res, p.cmp(s.Op, p.nat(s.Args[0]) && p.nat(s.Args[1]), h, l))
+	case ir.ODiv, ir.ORem:
+		p.divide(s, n, h[0], l[0])
 	default:
 		p.fail("(%s …) of the double word is not printed on the JVM", s.Op)
 	}
@@ -250,8 +279,8 @@ func (p *printer) shr(s *ir.Stmt, n, xh, xl string, needH bool) {
 	if !inter {
 		resL = n + "sl"
 	}
-	k := s.Args[1]
-	if d := p.pl.Const[p.pl.Res(k)]; d != nil && d.Kind == core.KInt {
+	// a read-back's count is a constant (kernel)
+	if d := p.pl.Const[p.pl.Res(s.Args[1])]; d != nil && d.Kind == core.KInt {
 		c := d.Int
 		var lo, hi string
 		switch {
@@ -273,173 +302,30 @@ func (p *printer) shr(s *ir.Stmt, n, xh, xl string, needH bool) {
 		if inter && needH {
 			p.line("final long %s = %s;", resH, hi)
 		}
-	} else {
-		kk := "((int) " + p.ref(k) + ")"
-		p.line("final long %s;", resL)
-		if inter && needH {
-			p.line("final long %s;", resH)
-		}
-		p.line("if (%s == 0) {", kk)
-		p.ind++
-		p.line("%s = %s;", resL, xl)
-		if inter && needH {
-			p.line("%s = %s;", resH, xh)
-		}
-		p.ind--
-		p.line("} else if (%s < 64) {", kk)
-		p.ind++
-		p.line("%s = (%s >>> %s) | (%s << (64 - %s));", resL, xl, kk, xh, kk)
-		if inter && needH {
-			p.line("%s = %s %s %s;", resH, xh, sh, kk)
-		}
-		p.ind--
-		p.line("} else {")
-		p.ind++
-		p.line("%s = %s %s (%s - 64);", resL, xh, sh, kk)
-		if inter && needH {
-			p.line("%s = %s;", resH, fill)
-		}
-		p.ind--
-		p.line("}")
 	}
 	if !inter {
 		p.define(s.Res[0], p.back(s.Res[0], resL))
 	}
 }
 
-// divConst is x / d, x % d or x mod d for a positive constant d, the quotient
-// proven in a word.
-func (p *printer) divConst(s *ir.Stmt, n, xh, xl string) {
-	d := p.pl.Const[p.pl.Res(s.Args[1])]
-	if d == nil || d.Kind != core.KInt {
-		// BY A WORD: a natural dividend, the quotient proven in the word
-		// (ir/double.go's byWord), so its high digit is below the divisor
-		emit.JavaRecords["oroDivlu"] = divlu
-		dv := p.ref(s.Args[1])
-		if p.tyOf(s.Args[1]) != "long" {
-			dv = "((long) " + dv + ")"
-		}
-		q := n + "q"
-		p.line("final long %s = oroDivlu(%s, %s, %s);", q, xh, xl, dv)
-		if s.Op == ir.ODiv {
-			p.define(s.Res[0], p.back(s.Res[0], q))
-		} else {
-			p.define(s.Res[0], p.back(s.Res[0], fmt.Sprintf("(%s - %s * %s)", xl, q, dv)))
-		}
-		return
-	}
-	if d.Int <= 0 {
-		p.fail("a quotient of the double word by %d", d.Int)
-		return
-	}
-	D := fmt.Sprintf("%dL", d.Int)
-	if k := log2(d.Int); k > 0 {
-		mask := fmt.Sprintf("%dL", d.Int-1)
-		if s.Op == ir.OMod {
-			p.define(s.Res[0], p.back(s.Res[0], "("+xl+" & "+mask+")"))
-			return
-		}
-		ql := n + "ql"
-		if p.nat(s.Args[0]) {
-			p.line("final long %s = (%s >>> %d) | (%s << %d);", ql, xl, k, xh, 64-k)
-		} else {
-			bias, bl := n+"bp", n+"bl"
-			p.line("final long %s = (%s >> 63) & %s;", bias, xh, mask)
-			p.line("final long %s = %s + %s;", bl, xl, bias)
-			p.line("final long %s = (%s >>> %d) | ((%s + (((%s & %s) | ((%s | %s) & ~%s)) >>> 63)) << %d);",
-				ql, bl, k, xh, xl, bias, xl, bias, bl, 64-k)
-		}
-		if s.Op == ir.ODiv {
-			p.define(s.Res[0], p.back(s.Res[0], ql))
-		} else {
-			p.define(s.Res[0], p.back(s.Res[0], fmt.Sprintf("(%s - (%s << %d))", xl, ql, k)))
-		}
-		return
-	}
+// divide is x / w or x % w of a natural x whose high digit is below w, the kernel's 2-by-1 division (the theory's divq, remq,
+// divw and remw): one oroDivlu, the remainder x − q·w on the low digit. A quotient by a constant comes here only under
+// ir.PlantDivisionByKernel: the theory divides by a constant's reciprocal where the division is emulated, as on the JVM.
+func (p *printer) divide(s *ir.Stmt, n, xh, xl string) {
 	emit.JavaRecords["oroDivlu"] = divlu
-	// a remainder's quotient need not be a word, and divlu's precondition is
-	// u1 < v: Horner in base 2⁶⁴, x mod d = ((h mod d)·2⁶⁴ + l) mod d
-	reduce := func(hi string) string {
-		if s.Op == ir.ODiv || PlantRemOneDivision {
-			return hi
-		}
-		return "Long.remainderUnsigned(" + hi + ", " + D + ")"
+	dv := p.ref(s.Args[1])
+	if p.tyOf(s.Args[1]) != "long" {
+		dv = "((long) " + dv + ")"
 	}
-	if p.nat(s.Args[0]) {
-		q := n + "q"
-		p.line("final long %s = oroDivlu(%s, %s, %s);", q, reduce(xh), xl, D)
-		switch s.Op {
-		case ir.ODiv:
-			p.define(s.Res[0], p.back(s.Res[0], q))
-		default:
-			p.define(s.Res[0], p.back(s.Res[0], fmt.Sprintf("(%s - %s * %s)", xl, q, D)))
-		}
-		return
+	q := n + "q"
+	p.line("final long %s = oroDivlu(%s, %s, %s);", q, xh, xl, dv)
+	if s.Op == ir.ODiv {
+		p.define(s.Res[0], p.back(s.Res[0], q))
+	} else {
+		p.define(s.Res[0], p.back(s.Res[0], fmt.Sprintf("(%s - %s * %s)", xl, q, dv)))
 	}
-	// the magnitude, divided, the sign put back
-	sg, mh, ml, q := n+"s", n+"mh", n+"ml", n+"q"
-	p.line("final boolean %s = %s < 0;", sg, xh)
-	p.line("final long %s = %s ? -%s : %s;", ml, sg, xl, xl)
-	p.line("final long %s = %s ? -%s - (%s != 0 ? 1L : 0L) : %s;", mh, sg, xh, xl, xh)
-	p.line("final long %s = oroDivlu(%s, %s, %s);", q, reduce(mh), ml, D)
-	switch s.Op {
-	case ir.ODiv:
-		p.define(s.Res[0], p.back(s.Res[0], fmt.Sprintf("(%s ? -%s : %s)", sg, q, q)))
-	case ir.ORem:
-		r := fmt.Sprintf("(%s - %s * %s)", ml, q, D)
-		p.define(s.Res[0], p.back(s.Res[0], fmt.Sprintf("(%s ? -%s : %s)", sg, r, r)))
-	case ir.OMod:
-		r := n + "r"
-		p.line("final long %s = %s - %s * %s;", r, ml, q, D)
-		p.define(s.Res[0], p.back(s.Res[0], fmt.Sprintf("(%s && %s != 0 ? %s - %s : %s)", sg, r, D, r, r)))
-	}
-}
-
-// cmp is a comparison of two elements of E, lexicographic on their digits.
-func (p *printer) cmp(op ir.Op, unsigned bool, h, l []string) string {
-	hiLess := func(a, b string) string {
-		if unsigned {
-			return "Long.compareUnsigned(" + a + ", " + b + ") < 0"
-		}
-		return a + " < " + b
-	}
-	less := func(a, b int) string {
-		return fmt.Sprintf("(%s || %s == %s && Long.compareUnsigned(%s, %s) < 0)", hiLess(h[a], h[b]), h[a], h[b], l[a], l[b])
-	}
-	eq := fmt.Sprintf("(%s == %s && %s == %s)", h[0], h[1], l[0], l[1])
-	switch op {
-	case ir.OEq:
-		return eq
-	case ir.ONe:
-		return "(!" + eq + ")"
-	case ir.OLt:
-		return less(0, 1)
-	case ir.OGt:
-		return less(1, 0)
-	case ir.OLe:
-		return "(!" + less(1, 0) + ")"
-	}
-	return "(!" + less(0, 1) + ")"
-}
-
-// log2 is k where d = 2ᵏ, and 0 for any other d.
-func log2(d int64) int {
-	if d <= 1 || d&(d-1) != 0 {
-		return 0
-	}
-	k := 0
-	for d > 1 {
-		d >>= 1
-		k++
-	}
-	return k
 }
 
 // PlantDoubleCarryDropped leaves the majority function's carry out of the high
 // digit of a sum: (−2⁶³ + −2⁶³)/2 is then not −2⁶³ (TestTheDoubleWordOnEveryHost).
 var PlantDoubleCarryDropped bool
-
-// PlantRemOneDivision divides a remainder's dividend in one divlu, whose
-// precondition, the quotient a word's, a remainder does not give
-// (TestTheDoubleWordOnEveryHost).
-var PlantRemOneDivision bool

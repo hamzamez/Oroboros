@@ -132,8 +132,8 @@ loop's body, a release every exit makes the loop's continuation's; the scan the 
 its clock owed to Q); 4. the JVM's divisions by the theory (read: both forms divided by Knuth; the reciprocal, `divqr`, chosen where the 2-by-1
 division is emulated, `repr divide emulated`, [reciprocal](gauntlet/results/reciprocal-2026-12-03.md): the JVM by the theory's divisions
 0.86–0.90× the printer's, Go keeping DIVQ; the theory's orders S's, [orderlaws](gauntlet/results/orderlaws-2026-12-03.md); and the JVM
-by the theory with its printer's laws Go's, [jvmlaws](gauntlet/results/jvmlaws-2026-12-03.md), its seven exports 0.85–1.04×; next the JVM
-printer's double word deleted but the kernel);
+by the theory with its printer's laws Go's, [jvmlaws](gauntlet/results/jvmlaws-2026-12-03.md), its seven exports 0.85–1.04×; ~~the JVM
+printer's double word deleted but the kernel~~ done, [jvmkernel](gauntlet/results/jvmkernel-2026-12-03.md), `ir` −183 lines);
 5. step 1's open items; 5′. the words' row of a residue by a minimum cut; 6. step 3's 16 KB, step 5; Q. `-timing` for readonce and rowsonce, the tree's clock, the JVM tokenizer's
 mid-run slowdown. **The plan of [assessment-2026-12-01.md](docs/assessment-2026-12-01.md), §5, waits for the rewrite** (the rule hamza's, 2026-11-28: a wrong answer first, then what a
 program needs, a linear extension of what is stated over what): 1. ~~the book's 308, 301, 302, then 304 (a tail under the guarded choice and

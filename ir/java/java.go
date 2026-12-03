@@ -44,6 +44,9 @@ func Func(tg *emit.Target, f *ir.Func) (string, error) {
 	p.wide = p.wideByCut()
 	p.rename = map[ir.V]string{}
 	p.folded = p.fold()
+	if err := p.kernel(); err != nil {
+		return "", fmt.Errorf("%s: %w", f.Name, err)
+	}
 	out, err := p.function()
 	if err != nil {
 		return "", fmt.Errorf("%s: %w", f.Name, err)
@@ -392,18 +395,7 @@ func (p *printer) region(r *ir.Region, lp *loopCtx, top bool) {
 		p.line("continue;")
 	case ir.TBreak:
 		if lp != nil {
-			// a result of the double word takes both digits (ADR 0153)
-			var dst, src, tys []string
-			rest := append([]string(nil), lp.result...)
-			for j, v := range r.Args {
-				if j < len(rest) && rest[j] != "" && p.isDbl(lp.op.Res[j]) {
-					h, l := p.halves(v)
-					dst, src, tys = append(dst, rest[j]+"h", rest[j]+"l"), append(src, h, l), append(tys, "long", "long")
-					rest[j] = ""
-				}
-			}
-			p.moves(dst, src, tys)
-			p.move(rest, lp.resTy, r.Args)
+			p.move(lp.result, lp.resTy, r.Args)
 		}
 		p.line("break;")
 	case ir.TBranch:
@@ -443,18 +435,10 @@ func (p *printer) move(dst, tys []string, vs []ir.V) {
 		if j >= len(vs) || dst[j] == "" {
 			continue
 		}
-		if tys[j] == dblJoin {
-			h, l := p.halves(vs[j])
-			d, src, ts = append(d, dst[j]+"h", dst[j]+"l"), append(src, h, l), append(ts, "long", "long")
-			continue
-		}
 		d, src, ts = append(d, dst[j]), append(src, p.refAs(vs[j], tys[j])), append(ts, tys[j])
 	}
 	p.moves(d, src, ts)
 }
-
-// dblJoin marks a destination holding a value of the double word, its two digits.
-const dblJoin = "<double word>"
 
 func (p *printer) moves(dst, src, tys []string) {
 	tyOf := map[string]string{}
@@ -479,12 +463,6 @@ func (p *printer) again(lp *loopCtx, vs []ir.V) {
 	params := lp.op.Sub[0].Params
 	for j, v := range vs {
 		if lp.post[j] {
-			continue
-		}
-		if p.isDbl(params[j]) {
-			h, l := p.halves(v)
-			n := p.name(params[j])
-			dst, src, tys = append(dst, n+"h", n+"l"), append(src, h, l), append(tys, "long", "long")
 			continue
 		}
 		q := p.name(params[j])
@@ -602,10 +580,6 @@ func (p *printer) stmt(s *ir.Stmt) {
 	case ir.OCall:
 		p.call(s)
 	case ir.OIndex:
-		if p.dblTab(s.Args[0]) {
-			p.dblRead(s)
-			return
-		}
 		// AN ELEMENT HELD UNDER A SECOND READING (ADR 0083) is read through it:
 		// a `byte` holding 0..255 is `(b[i] & 0xFF)`, an int.
 		if r, ok := p.reading(s.Args[0]); ok && r.Read != "" {
@@ -616,10 +590,6 @@ func (p *printer) stmt(s *ir.Stmt) {
 	case ir.OLen:
 		p.define(s.Res[0], p.Len(s.Args[0], p.ref(s.Args[0])))
 	case ir.OArray:
-		if p.dblTab(s.Res[0]) {
-			p.define(s.Res[0], "new long[] {"+strings.Join(p.digits(s.Args), ", ")+"}")
-			return
-		}
 		e := p.elemTy(s.Res[0])
 		out := make([]string, len(s.Args))
 		r, written := p.reading(s.Res[0])
@@ -657,12 +627,6 @@ func (p *printer) stmt(s *ir.Stmt) {
 		}
 		p.define(s.Res[0], fmt.Sprintf("%s.keySet().stream().sorted().mapToLong(Long::longValue).toArray()", p.ref(s.Args[0])))
 	case ir.OSet:
-		if p.dblTab(s.Args[0]) {
-			d := p.digits(s.Args[2:])
-			p.line("%s[2 * %s] = %s;", p.ref(s.Args[0]), p.asIndex(s.Args[1]), d[0])
-			p.line("%s[2 * %s + 1] = %s;", p.ref(s.Args[0]), p.asIndex(s.Args[1]), d[1])
-			return
-		}
 		if r, ok := p.reading(s.Args[0]); ok && r.Write != "" {
 			p.line("%s = %s;", p.index(s.Args[0], s.Args[1]), p.written(r, s.Args[2]))
 			return
@@ -930,14 +894,6 @@ func (p *printer) declare(res []ir.V) ([]string, []string) {
 	dst := make([]string, len(res))
 	tys := make([]string, len(res))
 	for j, v := range res {
-		// AN `if`'S RESULT OF THE DOUBLE WORD (eshapes-research §1) is its two digits, as a loop's is
-		if p.isDbl(v) {
-			if p.pl.Read(v) {
-				dst[j], tys[j] = p.name(v), dblJoin
-				p.line("long %sh = 0L, %sl = 0L;", dst[j], dst[j])
-			}
-			continue
-		}
 		tys[j] = p.tyOf(v)
 		if p.pl.Read(v) {
 			dst[j] = p.name(v)
@@ -1004,9 +960,6 @@ func (p *printer) newBuf(s *ir.Stmt, buf ir.V) {
 		p.line("final %s %s = %s;", ty, p.name(buf), sp)
 	} else {
 		size := p.asInt32(s.Args[0])
-		if p.dblTab(buf) {
-			size = "2 * (" + size + ")"
-		}
 		p.line("final %s %s = new %s[%s];", ty, p.name(buf), p.elemTy(buf), size)
 		if ir.ExactElems(p.f.Types[buf]) && !ir.PlantZeroFillNil && !ir.FillDead(p.f, s) {
 			p.line("java.util.Arrays.fill(%s, %s);", p.name(buf), bigZero)
@@ -1051,13 +1004,6 @@ func (p *printer) loop(s *ir.Stmt) {
 	body := s.Sub[0]
 	lp := &loopCtx{op: s, post: map[int]bool{}}
 	for j, q := range body.Params {
-		// A VARIABLE OF THE DOUBLE WORD is its two digits (ADR 0153), each a
-		// long, set from its initial value's
-		if p.isDbl(q) {
-			h, l := p.halves(s.Args[j])
-			p.line("long %sh = %s, %sl = %s;", p.name(q), h, p.name(q), l)
-			continue
-		}
 		p.line("%s %s = %s;", p.tyOf(q), p.name(q), p.refAs(s.Args[j], p.tyOf(q)))
 	}
 	d := p.pl.DecideLoop(s)
@@ -1071,16 +1017,12 @@ func (p *printer) loop(s *ir.Stmt) {
 		}
 		if p.pl.Read(rv) {
 			lp.result[j] = p.name(rv)
-			if p.isDbl(rv) {
-				p.line("long %sh = 0L, %sl = 0L;", lp.result[j], lp.result[j])
-				continue
-			}
 			p.line("%s %s = %s;", lp.resTy[j], lp.result[j], zeroOf(lp.resTy[j]))
 		}
 	}
 	var ups []string
 	for j, q := range body.Params {
-		if step, ok := d.Post[j]; ok && !p.isDbl(q) {
+		if step, ok := d.Post[j]; ok {
 			lp.post[j] = true
 			// The step is computed in the parameter's own representation: its
 			// range, which includes every stepped value, proves no overflow.
@@ -1103,9 +1045,6 @@ func (p *printer) loop(s *ir.Stmt) {
 			}
 			p.spare[sb.Build] = sp
 			size := sb.Len
-			if p.dblTab(q) {
-				size *= 2
-			}
 			p.line("%s %s = new %s[%d];", p.tyOf(q), sp, p.elemTy(q), size)
 		}
 	}
@@ -1144,9 +1083,6 @@ func (p *printer) Index(s *ir.Stmt, t, i string) string { return "" }
 func (p *printer) Len(v ir.V, t string) string {
 	if strings.HasPrefix(p.f.Types[p.pl.Res(v)], "map ") {
 		return t + ".size()"
-	}
-	if p.dblTab(v) {
-		return "(" + t + ".length / 2)"
 	}
 	return t + ".length"
 }

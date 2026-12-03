@@ -152,8 +152,9 @@ or its change accepted with its reason:
    checked by its machine code and `llvm-mca`; the clock is in Q. As planned: **the windows `tree`, without a clock**: the dynamic instruction count block by block, the optimized code's instructions
    times the instrumented profile's counts (`prof-old`, `prof-new`), old against `llexp4`. Counts are deterministic.
 4. *Read and built* ([reciprocal](../gauntlet/results/reciprocal-2026-12-03.md)): a quotient by a constant is the reciprocal's
-   product where the division is emulated; the JVM by the theory then wins its divisions, and `cmp` waits on the JVM printer's
-   laws. As planned: **the JVM's divisions by the theory**: why `q7`, `m7` and `three_quarters` stay 1.11–1.20×, read by the algebra first (the
+   product where the division is emulated; the theory's orders S's ([orderlaws](../gauntlet/results/orderlaws-2026-12-03.md)); the
+   JVM by the theory with its printer's laws ([jvmlaws](../gauntlet/results/jvmlaws-2026-12-03.md)); and the JVM printer's double
+   word deleted down to its kernel ([jvmkernel](../gauntlet/results/jvmkernel-2026-12-03.md)), `ir` −183 lines. As planned: **the JVM's divisions by the theory**: why `q7`, `m7` and `three_quarters` stay 1.11–1.20×, read by the algebra first (the
    2-by-1 division's form against `Math.multiplyHigh` and `divideUnsigned`), then measured in one window.
 5. **Step 1's open items**, each with its program: sets as data, resolution with lines, a callback writing two buffers.
 5′. **The words' row of a residue by a minimum cut** (B11's third observation). A value computed modulo 2⁶⁴ (`wrap`) has the

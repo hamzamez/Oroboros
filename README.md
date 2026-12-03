@@ -154,7 +154,7 @@ them and checked against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-03.* The latest assessment is [docs/assessment-2026-12-03.md](docs/assessment-2026-12-03.md);
+*Updated 2026-12-03.* The latest assessment is [docs/assessment-2026-12-03b.md](docs/assessment-2026-12-03b.md);
 each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
 
 **The compiler is being rewritten** (agreed 2026-12-01): how a program is compiled becomes an evaluator of the language, as its own algebra states it, where it was a rewriting of terms
@@ -168,9 +168,9 @@ which found two old defects and a rule (ADR 0208). A table of constants is now s
 speed or better; following it found correct programs refused once the compiler had chosen a representation, now never (ADR 0210). Since (2026-12-03): the Go printer holds the double
 word's kernel alone, 325 lines fewer; Java chooses `int` or `long` for each value by a minimum cut; Go's output writes a value read once where it is read, so Go
 inlines small functions again; and the rules choosing an integer's representation are written once, with a theorem that the passes in their order make the one
-choice ([rowsonce](gauntlet/results/rowsonce-2026-12-03.md)). Next ([assessment-2026-12-03](docs/assessment-2026-12-03.md)): a Windows export's parameter too
-large for a word refused with its reason; the representation passes deleted, their renaming accepted as the same program; the Windows JSON tree's 1.10× by
-instruction counts; the JVM's divisions; the evaluator's open items; then the size of TinyRetroPad and the old compiler deleted.
+choice ([rowsonce](gauntlet/results/rowsonce-2026-12-03.md)). Since: the Java output takes the double word's theory too, with its divisions by a constant twice as fast, and its own double-word
+code deleted; 10,000 random programs compile by the evaluator, none refused, none answering wrong. Next ([assessment-2026-12-03b](docs/assessment-2026-12-03b.md)):
+the old compiler deleted, the evaluator the compiler, after a word from hamza on step 4's exit.
 
 **The plan of the latest assessment**, a wrong answer first, then what a program needs first:
 1. **Done** ([tails](gauntlet/results/tails-2026-12-01.md), with a program that read before a table's first element and compiled): correct programs refused, found writing the book: a record handed from one function to another, an assumption that does not prove itself, and a choice

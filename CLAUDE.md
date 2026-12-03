@@ -119,24 +119,20 @@ integer rows' choices rules of one system (`ir/rho.go`), measured to be one choi
 no representation), findings 240 and 241 fixed; ι as data begun ([iota-research](docs/iota-research.md), [iota](gauntlet/results/iota-2026-12-02.md)): E a theory in the language (`emit/double.oro`), its kernel a sum, difference or product of two digits read back as its two digits, inlined on Go where a function's E is its operations and quotients by any constant ([divisor](gauntlet/results/divisor-2026-12-02.md): the 2-by-1 division over the digits composed, `(h << 64) | l`), a table of E its stride and E's shifts and masks read back ([etables](gauntlet/results/etables-2026-12-02.md)), every function of the corpus holding E, and the Go printer holding E's kernel alone ([gokernel](gauntlet/results/gokernel-2026-12-03.md), [heldcopy](gauntlet/results/heldcopy-2026-12-03.md): an inlined callee's verdicts decided at the site), the theory at constant digits partially evaluated ([dspec](gauntlet/results/dspec-2026-12-03.md)), the JVM's `int` and `long` by a minimum cut ([jvmint](gauntlet/results/jvmint-2026-12-03.md)); the kernel's product of two words in their rows ([krow](gauntlet/results/krow-2026-12-03.md)), the JVM by the theory still 1.1–1.2× on its divisions; the Go printer's value read once written at its read, a closed value folded and a constant's conversion its residue (hamza, 2026-12-03, option (a); [readonce](gauntlet/results/readonce-2026-12-03.md), the book's 19 chapters regenerated, exchange L24–L25). Until then the old compiler ships and its baseline holds; the new one is judged by answers, proofs, time and size (ADR 0207); no language feature
 before step 3. What follows below is the old compiler's state and the plan that waits for the rewrite.
 
-**The current assessment is [assessment-2026-12-03.md](docs/assessment-2026-12-03.md)**, the double word's kernel, the rows' rules
-once (`ir/rows.go`, [rowsonce](gauntlet/results/rowsonce-2026-12-03.md)) and the levels' theorem E′ = P ∖ Z (rho-research §11), its §5 the
-rewrite's next steps, separate tasks in their place (hamza, 2026-12-03: "put separate tasks in the plan and do them in the appropriate order"):
-0. ~~correct programs the reducer refuses by its step limit~~ settled ([stepbound](gauntlet/results/stepbound-2026-12-03.md): the old
-reducer's work superlinear on them, the evaluator answering all; the random test holds the evaluator to every program); 1. ~~a Windows export's parameter past the word refused by its reason (finding 113)~~ done ([wideparam](gauntlet/results/wideparam-2026-12-03.md));
-2. the representation passes deleted, a renaming judged by α-equivalence of the emission (the check's α built,
-[alpha](gauntlet/results/alpha-2026-12-03.md); the fusion settled and not built, rho-research §12: the rung and the words act on
-disjoint supports, so they commute), with the Go printer's laws completed (the book's B11: ~~`x >> 0`, a closed sum~~ done,
-[printerlaws](gauntlet/results/printerlaws-2026-12-03.md), judged by Go's machine code; U's round trip item 5′); 3. ~~the windows `tree`~~ by its machine code ([treeshape](gauntlet/results/treeshape-2026-12-03.md): a case of a case kept in a
-loop's body, a release every exit makes the loop's continuation's; the scan the old compiler's loop instruction for instruction,
-its clock owed to Q); 4. the JVM's divisions by the theory (read: both forms divided by Knuth; the reciprocal, `divqr`, chosen where the 2-by-1
-division is emulated, `repr divide emulated`, [reciprocal](gauntlet/results/reciprocal-2026-12-03.md): the JVM by the theory's divisions
-0.86–0.90× the printer's, Go keeping DIVQ; the theory's orders S's, [orderlaws](gauntlet/results/orderlaws-2026-12-03.md); and the JVM
-by the theory with its printer's laws Go's, [jvmlaws](gauntlet/results/jvmlaws-2026-12-03.md), its seven exports 0.85–1.04×; ~~the JVM
-printer's double word deleted but the kernel~~ done, [jvmkernel](gauntlet/results/jvmkernel-2026-12-03.md), `ir` −183 lines);
-5. ~~step 1's open items~~ measured ([random10k](gauntlet/results/random10k-2026-12-03.md): 10,000 random programs through the
-evaluator, none refused, none wrong; a callback writing two buffers refused by its reason, waiting for its program); 5′. the words' row of a residue by a minimum cut; 6. step 3's 16 KB measured ([trpsize](gauntlet/results/trpsize-2026-12-03.md): the text the program's own code, sharing done), step 5; Q. `-timing` for readonce and rowsonce, the tree's clock, the JVM tokenizer's
-mid-run slowdown. **The plan of [assessment-2026-12-01.md](docs/assessment-2026-12-01.md), §5, waits for the rewrite** (the rule hamza's, 2026-11-28: a wrong answer first, then what a
+**The current assessment is [assessment-2026-12-03b.md](docs/assessment-2026-12-03b.md)**: the plan of assessment-2026-12-03
+(separate tasks in their place, hamza: "put separate tasks in the plan and do them in the appropriate order") done, settled or
+measured: a Windows export's integers C's ([wideparam](gauntlet/results/wideparam-2026-12-03.md)), α in the check
+([alpha](gauntlet/results/alpha-2026-12-03.md)), the passes commuting (rho-research §12), the printers' laws
+([printerlaws](gauntlet/results/printerlaws-2026-12-03.md)), the windows tree's scan the old loop
+([treeshape](gauntlet/results/treeshape-2026-12-03.md)), the reciprocal, the theory's orders, the JVM by the theory and its printer's
+double word deleted to the kernel ([reciprocal](gauntlet/results/reciprocal-2026-12-03.md), [orderlaws](gauntlet/results/orderlaws-2026-12-03.md),
+[jvmlaws](gauntlet/results/jvmlaws-2026-12-03.md), [jvmkernel](gauntlet/results/jvmkernel-2026-12-03.md)), the old reducer's step limit
+named ([stepbound](gauntlet/results/stepbound-2026-12-03.md)), 10,000 random programs through the evaluator
+([random10k](gauntlet/results/random10k-2026-12-03.md)), TinyRetroPad's size its own code ([trpsize](gauntlet/results/trpsize-2026-12-03.md)).
+Its §5: 1. step 4's exit, for hamza (§6: the passes commute, fusion not built, recommended); 2. step 5, the evaluator the compiler,
+(a) the 25 LOST programs state their sets, (b) the 10 GAINED in the book, (c) the 5 LESS, (d) the evaluator by default, (e) the old
+reducer deleted; 3. the printers' laws shared in `ir/plan`; 4. JavaScript's pair as a theory; Q. `-timing` for readonce and rowsonce,
+the windows tree's clock, the JVM tokenizer. **The plan of [assessment-2026-12-01.md](docs/assessment-2026-12-01.md), §5, waits for the rewrite** (the rule hamza's, 2026-11-28: a wrong answer first, then what a
 program needs, a linear extension of what is stated over what): 1. ~~the book's 308, 301, 302, then 304 (a tail under the guarded choice and
 `if`)~~ done, with finding 224 ([tails](gauntlet/results/tails-2026-12-01.md), ADR 0202); 2. Win32's agreed four (a search as a scope, the global heap the target's, FindTextEx's zero; a dialog as a value, its surface first); 3. the book's
 300, 303, 309, 307, 305, 306; 4. a cell's `x'` (branch `cell-prime`), finding 137; 5. the gauntlet's G4 and G3's tally on windows; 6. the run table, then

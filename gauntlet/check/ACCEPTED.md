@@ -6649,3 +6649,44 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 1 change(s):
 
 - emitted text changed — `gauntlet/differential/cases/double-word.oro go`
+
+## 2026-12-03 — on 1cde2cd7, with uncommitted changes
+
+**Reason:** a quiet machine, 2026-12-03 (calibration 718 ms, its reference): no compile slower (26 suspects of the second sweep each cleared by its serial pair against a5df87b), 24 compiles faster than their entries, the table moved to them
+
+1087 runs: 728 emitted, 359 refused; 14488 of 14540 integer operations bounded, 2139 of 2457 loops proven. compiler pass, differential pass, tooling skip.
+
+
+31 compile-time entr(ies) corrected, each cleared by a pair:
+
+- `examples/big/popcount.oro go` 265 → 1104 ms; paired 500 → 500 ms, 1.00x
+- `examples/big/popcount.oro java` 109 → 612 ms; paired 265 → 296 ms, 1.12x
+- `examples/errors/discard.oro windows` 328 → 903 ms; paired 468 → 484 ms, 1.03x
+- `examples/errors/ignore.oro windows` 468 → 824 ms; paired 531 → 515 ms, 0.97x
+- `examples/io/cmp.oro windows` 5765 → 8885 ms; paired 4562 → 4562 ms, 1.00x
+- `examples/io/count.oro windows` 4296 → 8978 ms; paired 4500 → 4515 ms, 1.00x
+- `examples/io/jsonfmt.oro windows` 5937 → 10759 ms; paired 5640 → 5718 ms, 1.01x
+- `examples/logic/maximum.oro windows` 468 → 715 ms; paired 328 → 296 ms, 0.90x
+- `examples/logic/midpoint.oro windows` 453 → 700 ms; paired 296 → 296 ms, 1.00x
+- `examples/logic/segment.oro windows` 703 → 1058 ms; paired 406 → 406 ms, 1.00x
+- `examples/num/ledger.oro windows` 8359 → 37472 ms; paired 19109 → 19156 ms, 1.00x
+- `examples/table/sieve-win.oro windows` 421 → 731 ms; paired 328 → 328 ms, 1.00x
+- `examples/tally/tally.oro windows` 125 → 1820 ms; paired 1218 → 1218 ms, 1.00x
+- `examples/trp/window.oro go` 250 → 513 ms; paired 359 → 343 ms, 0.96x
+- `examples/trp/window.oro windows` 1312 → 1978 ms; paired 1062 → 1078 ms, 1.01x
+- `gauntlet/differential/cases/big-kara.oro go` 140 → 2303 ms; paired 1218 → 1218 ms, 1.00x
+- `gauntlet/differential/cases/big-kara.oro java` 62 → 2022 ms; paired 937 → 921 ms, 0.98x
+- `gauntlet/differential/cases/big-kara.oro windows` 203 → 2163 ms; paired 1140 → 1109 ms, 0.97x
+- `gauntlet/differential/cases/big-popcount.oro go` 218 → 1854 ms; paired 1031 → 1046 ms, 1.02x
+- `gauntlet/differential/cases/big-popcount.oro java` 109 → 1649 ms; paired 906 → 890 ms, 0.98x
+- `gauntlet/differential/cases/big-render.oro go` 125 → 389 ms; paired 187 → 171 ms, 0.92x
+- `gauntlet/differential/cases/big-sqr.oro go` 156 → 1882 ms; paired 984 → 968 ms, 0.98x
+- `gauntlet/differential/cases/big-sqr.oro java` 46 → 1874 ms; paired 734 → 750 ms, 1.02x
+- `gauntlet/differential/cases/big-sqr.oro windows` 125 → 2054 ms; paired 921 → 921 ms, 1.00x
+- `gauntlet/differential/cases/loopcarry.oro go` 359 → 1384 ms; paired 1000 → 1000 ms, 1.00x
+- `gauntlet/differential/cases/loopcarry.oro browser` 140 → 1505 ms; paired 921 → 953 ms, 1.03x
+- `gauntlet/differential/cases/loopcarry.oro java` 125 → 1556 ms; paired 937 → 906 ms, 0.97x
+- `gauntlet/differential/cases/loopcarry.oro windows` 156 → 1613 ms; paired 984 → 1015 ms, 1.03x
+- `gauntlet/differential/cases/read-loop.oro windows` 328 → 949 ms; paired 500 → 500 ms, 1.00x
+- `gauntlet/differential/cases/text-of.oro windows` 328 → 773 ms; paired 468 → 500 ms, 1.07x
+- `lib/os.oro windows` 420 → 691 ms; paired 453 → 468 ms, 1.03x

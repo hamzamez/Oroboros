@@ -405,7 +405,9 @@ func main() {
 	memo := map[string]bool{}
 	if c.incremental {
 		for _, s := range steps {
-			if isBaseStep(s.name) && reusedStep(prior, s.name, keys.of(s.name)) {
+			// a -timing run judges the emission step's sweep, so that step is never a verdict reused: reused, a timing
+			// accept of a tree that had passed was refused, "the emission step did not run" (timing-2026-12-03)
+			if isBaseStep(s.name) && reusedStep(prior, s.name, keys.of(s.name)) && !(*timing && s.name == "emission") {
 				memo[s.name] = true
 			}
 		}

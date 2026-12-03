@@ -156,7 +156,9 @@ or its change accepted with its reason:
    JVM by the theory with its printer's laws ([jvmlaws](../gauntlet/results/jvmlaws-2026-12-03.md)); and the JVM printer's double
    word deleted down to its kernel ([jvmkernel](../gauntlet/results/jvmkernel-2026-12-03.md)), `ir` −183 lines. As planned: **the JVM's divisions by the theory**: why `q7`, `m7` and `three_quarters` stay 1.11–1.20×, read by the algebra first (the
    2-by-1 division's form against `Math.multiplyHigh` and `divideUnsigned`), then measured in one window.
-5. **Step 1's open items**, each with its program: sets as data, resolution with lines, a callback writing two buffers.
+5. *Measured* ([random10k](../gauntlet/results/random10k-2026-12-03.md)): 10,000 random programs through the evaluator, none
+   refused, none wrong; the two-buffer callback refused by its reason and waiting for a program; sets as data and resolution
+   with lines asked for by nothing yet. As planned: **Step 1's open items**, each with its program: sets as data, resolution with lines, a callback writing two buffers.
 5′. **The words' row of a residue by a minimum cut** (B11's third observation). A value computed modulo 2⁶⁴ (`wrap`) has the
    same integer in S and in U, so its row is a choice. The choice that converts least is a minimum s-t cut, Potts' cost, as the
    JVM's `int` and `long` already are (jvmint-2026-12-03). It is judged by Go's machine code, then a clock for windows.

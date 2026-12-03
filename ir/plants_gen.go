@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 274 planted faults, registered so that a memo can key on the active ones.
+// 277 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddressInferred":              &PlantAddressInferred,
@@ -61,6 +61,7 @@ func init() {
 		"PlantDiagonalIsAWords":             &PlantDiagonalIsAWords,
 		"PlantDiagonalOfReferences":         &PlantDiagonalOfReferences,
 		"PlantDigitFactsDropped":            &PlantDigitFactsDropped,
+		"PlantDigitRowBySpelling":           &PlantDigitRowBySpelling,
 		"PlantDivisorUnproven":              &PlantDivisorUnproven,
 		"PlantDoubleDigitsSwapped":          &PlantDoubleDigitsSwapped,
 		"PlantDoubleEscape":                 &PlantDoubleEscape,
@@ -101,6 +102,7 @@ func init() {
 		"PlantHeldTrapProven":               &PlantHeldTrapProven,
 		"PlantHostProductFirst":             &PlantHostProductFirst,
 		"PlantInlineAll":                    &PlantInlineAll,
+		"PlantInlinedHeld":                  &PlantInlinedHeld,
 		"PlantInstanceKeyNoPlants":          &PlantInstanceKeyNoPlants,
 		"PlantInvariantUnassumed":           &PlantInvariantUnassumed,
 		"PlantJoinMovesTwice":               &PlantJoinMovesTwice,
@@ -221,6 +223,7 @@ func init() {
 		"PlantSecondClassUnchecked":         &PlantSecondClassUnchecked,
 		"PlantSharedConstantMoved":          &PlantSharedConstantMoved,
 		"PlantSignFault":                    &PlantSignFault,
+		"PlantSignSignedOnly":               &PlantSignSignedOnly,
 		"PlantSignedReadNatural":            &PlantSignedReadNatural,
 		"PlantSinkNothing":                  &PlantSinkNothing,
 		"PlantSinkReads":                    &PlantSinkReads,

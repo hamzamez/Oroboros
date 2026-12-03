@@ -76,7 +76,10 @@ relational. That precondition is exactly the theorem's left side, the program's 
 
 ## 3. Before the deletion: the expansion total over the selection
 
-**Built** ([eshift](../gauntlet/results/eshift-2026-12-03.md)): `eshl`, `eshru`, `eshrs` and `eor`, the expansion taking each.
+**Built** ([eshift](../gauntlet/results/eshift-2026-12-03.md)): `eshl`, `eshru`, `eshrs` and `eor`, the expansion taking each. Then
+([heldcopy](../gauntlet/results/heldcopy-2026-12-03.md)) a signed quotient reaching −2⁶³ by `sgnr`, an unsigned parameter its own
+low digit, and an inlined callee's verdicts decided again at the site: no corpus function is left to the printer
+(`ORO_EXPANDWHY` over the emission corpus).
 
 Measured on 2026-12-03 by a probe in the Go printer over the emission sweep, the differential and the book: the printer's code for
 the double word is reached only by kernel forms. Those are a sum, difference or product of two words, the digits' composition,

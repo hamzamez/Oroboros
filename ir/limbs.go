@@ -451,6 +451,12 @@ func inlineInto(f *Func, out []Stmt, callee *Func, args, res []V, ren map[V]V) [
 		return m[v]
 	}
 	body := copyRegion(callee.Body, mv)
+	// THE CALLEE'S VERDICTS STAY WITH THE CALLEE: Held is the program's own operation proven before ρ chose (ADR 0210), and a
+	// callee compiled alone was proven under its parameters' sets, which nothing at this site has checked. Its copy is decided
+	// under the site's facts, as before ADR 0210 (a theory's sgn took a magnitude 2^63 and its 0 − q went unchecked)
+	if !PlantInlinedHeld {
+		unhold(body)
+	}
 	out = append(out, body.Stmts...)
 	switch body.T {
 	case TYield:
@@ -466,6 +472,25 @@ func inlineInto(f *Func, out []Stmt, callee *Func, args, res []V, ren map[V]V) [
 	}
 	return out
 }
+
+// unhold clears Held on every statement of r.
+func unhold(r *Region) {
+	if r == nil {
+		return
+	}
+	for i := range r.Stmts {
+		r.Stmts[i].Held = false
+		for _, sub := range r.Stmts[i].Sub {
+			unhold(sub)
+		}
+	}
+	unhold(r.Then)
+	unhold(r.Else)
+}
+
+// PlantInlinedHeld keeps an inlined callee's Held: its statements keep the verdicts they had under its own parameters' sets,
+// and the site decides none of them (TestASignedQuotientReachingTheWordsEndIsTheTheorys).
+var PlantInlinedHeld bool
 
 // copyRegion is a deep copy of r with every value mapped by m.
 func copyRegion(r *Region, m func(V) V) *Region {

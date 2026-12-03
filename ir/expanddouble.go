@@ -160,21 +160,49 @@ func (x *dexp) magnitude(v V) (m *big.Int, nat, ok bool) {
 	return m, lo.Sign() >= 0, true
 }
 
-// byConst says a quotient or remainder of the value of E a by the constant d is the 2-by-1 division's. A value of E proven in
-// [lo, hi] has its magnitude's high digit in [0, ⌊max(−lo, hi) / 2⁶⁴⌋]: a quotient needs it below d, one division, and a signed
-// one its magnitude below 2^63, the sign put back in the word; a remainder takes Horner's rule where its digit is not below d.
-func (x *dexp) byConst(op Op, a V, d int64) bool {
-	m, nat, ok := x.magnitude(a)
-	if !ok {
+// byConst says a quotient or remainder of the value of E x by the constant d is the 2-by-1 division's: a remainder always
+// (Horner's rule where the digit is not below d), a quotient where its bounds read (quotient).
+func (x *dexp) byConst(s *Stmt, d int64) bool {
+	if _, _, ok := x.magnitude(s.Args[0]); !ok {
 		return false
 	}
-	if op != ODiv {
+	if s.Op != ODiv {
 		return true
 	}
-	hmax := new(big.Int).Rsh(m, 64)
-	qmax := new(big.Int).Quo(m, big.NewInt(d))
-	return hmax.Cmp(big.NewInt(d)) < 0 && (nat || qmax.Cmp(big.NewInt(math.MaxInt64)) <= 0)
+	_, _, ok := x.quotient(s, big.NewInt(d))
+	return ok
 }
+
+// quotient is what bounds the 2-by-1 division of x's magnitude M = |x| = h·B + l by the constant d: by x's box, M ≤ m, the high
+// digit h ≤ ⌊m / B⌋ and the magnitude's quotient Q = ⌊M / d⌋ ≤ ⌊m / d⌋. The division needs h < d, which is Q < B (the theorem of
+// eshapes-research §2); a natural's Q is the quotient, in U; a signed one's sign is put back on Q ≤ 2^63, S's −2^63 included.
+// (The quotient's own fact is no tighter: the decision's quotient by a constant is the box's, [⌈lo / d⌉, ⌊hi / d⌋].)
+func (x *dexp) quotient(s *Stmt, d *big.Int) (hmax, qmax *big.Int, ok bool) {
+	m, nat, ok := x.magnitude(s.Args[0])
+	if !ok {
+		return nil, nil, false
+	}
+	hmax, qmax = new(big.Int).Rsh(m, 64), new(big.Int).Quo(m, d)
+	if hmax.Cmp(d) >= 0 || !nat && qmax.Cmp(twoTo63) > 0 {
+		return nil, nil, false
+	}
+	return hmax, qmax, true
+}
+
+var twoTo63 = new(big.Int).Lsh(big.NewInt(1), 63)
+
+// sign is the theory's operation putting the sign back on a magnitude's quotient below qmax: sgn where it is below 2^63, both
+// arms then words; sgnr, −Q's residue read signed, where it may be 2^63 (a quotient −2^63, in S, its magnitude in no S).
+func sign(qmax *big.Int) string {
+	if qmax.Cmp(big.NewInt(math.MaxInt64)) <= 0 || PlantSignSignedOnly {
+		return "sgn"
+	}
+	return "sgnr"
+}
+
+// PlantSignSignedOnly puts the sign back by sgn alone, whose magnitude is below 2^63: a quotient −2^63 is then refused where
+// the theory is inlined, its 0 − q decided under the site's facts (TestASignedQuotientReachingTheWordsEndIsTheTheorys).
+var PlantSignSignedOnly bool
 
 // uRow says a type is the unsigned word's row: `u64`, or a range the target holds there (an instance's digit, 0..2^64-1).
 func (x *dexp) uRow(ty string) bool { return ty == core.U64Type || x.tg.ValueType(ty) == core.U64Type }
@@ -256,8 +284,11 @@ func (x *dexp) byDivisor(out []Stmt, s *Stmt, d int64) []Stmt {
 		mh, ml = ds[0], ds[1]
 	}
 	zero := new(big.Int)
-	hmax := new(big.Int).Rsh(m, 64)
 	D := big.NewInt(d)
+	hmax, qmaxM := new(big.Int).Rsh(m, 64), new(big.Int).Quo(m, D)
+	if s.Op == ODiv {
+		hmax, qmaxM, _ = x.quotient(s, D) // byConst read them
+	}
 	var r []V
 	if hmax.Cmp(D) < 0 {
 		out, mh = x.ascribe(out, mh, zero, hmax)
@@ -268,7 +299,7 @@ func (x *dexp) byDivisor(out []Stmt, s *Stmt, d int64) []Stmt {
 		out, r = x.callTo(out, fmt.Sprintf("%s~%d", fn, d), []V{mh, ml}, []V{-1})
 		if s.Op == ODiv {
 			var q V
-			out, q = x.ascribe(out, r[0], zero, new(big.Int).Quo(m, D))
+			out, q = x.ascribe(out, r[0], zero, qmaxM)
 			r = []V{q}
 		}
 	} else {
@@ -286,7 +317,7 @@ func (x *dexp) byDivisor(out []Stmt, s *Stmt, d int64) []Stmt {
 	case s.Op == OMod:
 		out, _ = x.callTo(out, fmt.Sprintf("mods~%d", d), []V{h, r[0]}, s.Res)
 	default:
-		out, _ = x.callTo(out, "sgn", []V{h, r[0]}, s.Res)
+		out, _ = x.callTo(out, sign(qmaxM), []V{h, r[0]}, s.Res)
 	}
 	return out
 }
@@ -353,7 +384,7 @@ func (x *dexp) byWord(s *Stmt) bool {
 	if nat {
 		return q.within(ep{}, u64Max)
 	}
-	return q.within(ei(-(1<<63 - 1)), wordTop)
+	return q.within(ei(-1<<63), wordTop)
 }
 
 // PlantDoubleShiftsPrinted leaves a shift or an or kept in E to the printer, as before: a function holding one is not expanded
@@ -379,13 +410,15 @@ func (x *dexp) byWordDivisor(out []Stmt, s *Stmt) []Stmt {
 		mh, ml = ds[0], ds[1]
 	}
 	zero := new(big.Int)
+	qmax := big.NewInt(math.MaxInt64)
 	var r []V
 	if s.Op == ODiv {
 		out, r = x.callTo(out, "divw", []V{mh, ml, w}, []V{-1})
 		if !nat {
-			// the magnitude's quotient is |q|, below 2^63 by the site's fact
+			// the magnitude's quotient is |q|, at most 2^63 by the site's fact
 			var q V
-			out, q = x.ascribe(out, r[0], zero, big.NewInt(1<<63-1))
+			qmax, _ = x.quotientMax(s)
+			out, q = x.ascribe(out, r[0], zero, qmax)
 			r = []V{q}
 		}
 	} else {
@@ -407,9 +440,22 @@ func (x *dexp) byWordDivisor(out []Stmt, s *Stmt) []Stmt {
 	case s.Op == OMod:
 		out, _ = x.callTo(out, "modw", []V{h, r[0], w}, s.Res)
 	default:
-		out, _ = x.callTo(out, "sgn", []V{h, r[0]}, s.Res)
+		out, _ = x.callTo(out, sign(qmax), []V{h, r[0]}, s.Res)
 	}
 	return out
+}
+
+// quotientMax is |q|'s largest value by the quotient's own fact.
+func (x *dexp) quotientMax(s *Stmt) (*big.Int, bool) {
+	q := x.fs[s.Res[0]].v
+	if !q.finite() {
+		return nil, false
+	}
+	qm := new(big.Int).Abs(q.hi.big())
+	if a := new(big.Int).Abs(q.lo.big()); a.Cmp(qm) > 0 {
+		qm = a
+	}
+	return qm, true
 }
 
 // split gives a value of E its digits. (Its fact carried to the high digit, ⌊hi / 2⁶⁴⌋, waits for the quotient by a general
@@ -512,7 +558,7 @@ func (x *dexp) expandable(r *Region) bool {
 					return false // 2^63 is no word: a signed truncated remainder by it is no word's
 				}
 			} else if d, ok := x.divisor(s.Args[1]); ok {
-				if !x.byConst(s.Op, s.Args[0], d) {
+				if !x.byConst(s, d) {
 					return false // a quotient whose digit the facts do not put below d: the printer's
 				}
 			} else if !x.byWord(s) {
@@ -554,13 +600,13 @@ func (x *dexp) digits(out []Stmt, a V) ([]Stmt, V, V) {
 		return out, d[0], d[1]
 	}
 	u := func(out []Stmt, v V) ([]Stmt, V) {
-		if x.f.Types[v] == core.U64Type {
+		if x.uRow(x.f.Types[v]) && !PlantDigitRowBySpelling || x.f.Types[v] == core.U64Type {
 			return out, v
 		}
 		return x.emit(out, Stmt{Op: OCall, Name: rowConv[[2]int{rowS, rowU}], Args: []V{v}, Res: []V{x.fresh(core.U64Type)}})
 	}
 	out, l := u(out, a)
-	nat := x.f.Types[a] == core.U64Type || int(a) < len(x.fs) && !x.fs[a].v.lo.lt(ei(0)) && !x.fs[a].v.nlo
+	nat := x.uRow(x.f.Types[a]) || int(a) < len(x.fs) && !x.fs[a].v.lo.lt(ei(0)) && !x.fs[a].v.nlo
 	var h V
 	if nat {
 		var z V
@@ -577,6 +623,11 @@ func (x *dexp) digits(out []Stmt, a V) ([]Stmt, V, V) {
 	}
 	return out, h, l
 }
+
+// PlantDigitRowBySpelling reads a value's row by its type's spelling, `u64`, as before: a parameter typed by its range
+// 0..2^64-1, the unsigned word's row on Go, then goes through the signed row's conversion and IR_P does not verify
+// (TestAnUnsignedParameterIsItsOwnLowDigit).
+var PlantDigitRowBySpelling bool
 
 // call inlines the theory's fn on args, its results res.
 func (x *dexp) call(out []Stmt, fn string, args, res []V) []Stmt {

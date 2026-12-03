@@ -133,6 +133,12 @@ pub fn sgn(h, q) {
     if h >= t { 0 - q } else { q }
 }
 
+// the sign put back on a magnitude q ≤ 2^63 as a residue: −q mod B where x < 0, read signed by σ. A quotient −2^63 has the
+// magnitude 2^63, no word's, which sgn cannot take; the program proved q in S, and σ ∘ r is the identity on S (ADR 0210)
+pub fn sgnr(h, q) {
+    sread(if h >= t { (0 - q) mod b } else { q })
+}
+
 // x mod d from the magnitude's remainder r ∈ [0, d − 1]: d − r where x < 0 and r ≠ 0, the residue in [0, d)
 pub fn mods(d, h, r) {
     if h >= t && r != 0 { d - r } else { r }

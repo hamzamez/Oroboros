@@ -692,12 +692,23 @@ var PlantNoFold bool
 // identity is the other operand where s is a monoid's operation with its identity element: x + 0, 0 + x, x − 0, x | 0, x ⊕ 0,
 // x · 1, and x & m with m all ones in x's row (U's 2⁶⁴ − 1, S's −1). Each is that operand's integer exactly, in either mode,
 // a residue of x being x. Go's compiler applies the same laws, after its inliner has counted the operation.
+//
+// A SHIFT BY ZERO IS THE IDENTITY: a shift is the action of (ℕ, +) on a word, x·2ᵏ and ⌊x/2ᵏ⌋, and the action of 0 is the identity,
+// x·2⁰ = x = ⌊x/2⁰⌋, on the IR's shifts and on U's `u64<<` and `u64>>`; the count's type is the count's own, so only the shifted
+// operand's is the result's (the book's wide sum read back its high digit as `(v17 >> 0)`, B11).
 func (p *printer) identity(s *ir.Stmt) (ir.V, bool) {
-	if len(s.Args) != 2 || len(s.Res) != 1 || s.Name != "" || PlantNoIdentity {
+	if len(s.Args) != 2 || len(s.Res) != 1 || PlantNoIdentity {
 		return 0, false
 	}
 	c := func(j int) *big.Int { return p.constOf(s.Args[j]) }
 	is := func(j int, x int64) bool { v := c(j); return v != nil && v.Cmp(big.NewInt(x)) == 0 }
+	shift := s.Name == "" && (s.Op == ir.OShl || s.Op == ir.OShr) || s.Op == ir.OCall && (s.Name == "u64<<" || s.Name == "u64>>")
+	if shift && is(1, 0) && p.typeOf(s.Args[0]) == p.typeOf(s.Res[0]) && !PlantShiftByZeroKept {
+		return s.Args[0], true
+	}
+	if s.Name != "" {
+		return 0, false
+	}
 	ones := func(j int) bool {
 		v := c(j)
 		if v == nil {
@@ -755,6 +766,9 @@ func (p *printer) constOf(v ir.V) *big.Int {
 
 // PlantNoIdentity prints an operation with its identity element as written (TestAValueReadOnceIsWrittenAtItsRead).
 var PlantNoIdentity bool
+
+// PlantShiftByZeroKept prints a shift by zero as written (TestAPrintersLawsAreItsAlgebras).
+var PlantShiftByZeroKept bool
 
 // cvt is x, the value v, converted into the Go integer type to. Go converts a variable by its residue and a constant exactly,
 // refusing one outside the type, so a constant (or a folded value) is written as its residue in to, computed here, which is what
@@ -942,6 +956,10 @@ func (p *printer) stmt(s *ir.Stmt) {
 		}
 		p.define(s.Res[0], expr)
 	case ir.OCall:
+		if other, ok := p.identity(s); ok {
+			p.define(s.Res[0], p.ref(other))
+			return
+		}
 		if (s.Name == "u64-of" || s.Name == "int-of-u64") && len(s.Args) == 1 && len(s.Res) == 1 && p.constOf(s.Args[0]) != nil {
 			p.define(s.Res[0], p.cvt(s.Args[0], p.typeOf(s.Res[0]), p.ref(s.Args[0])))
 			return
@@ -1461,7 +1479,18 @@ func (p *printer) Call(s *ir.Stmt, args []string) string {
 
 func (p *printer) Or(a, b string) string  { return "(" + a + " || " + b + ")" }
 func (p *printer) And(a, b string) string { return "(" + a + " && " + b + ")" }
-func (p *printer) Not(c string) string    { return "(!" + c + ")" }
+
+// Folded says v is a closed value the printer writes as its literal (fold): to an expression tree it is a constant (plan.Folder).
+func (p *printer) Folded(v ir.V) bool {
+	_, ok := p.folded[p.pl.Res(v)]
+	return ok && !PlantFoldedArmExpanded
+}
+
+// PlantFoldedArmExpanded spells a folded value in an arm's expression from its definition, as before: chapter 7's `(v0 <= (50 +
+// 5))` (TestAPrintersLawsAreItsAlgebras).
+var PlantFoldedArmExpanded bool
+
+func (p *printer) Not(c string) string { return "(!" + c + ")" }
 
 // Cond: Go has no conditional expression.
 func (p *printer) Cond(c, a, b string) string { return "" }

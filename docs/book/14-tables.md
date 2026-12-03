@@ -341,7 +341,7 @@ note: tables-total: 2 operation(s) in arbitrary precision
             continue
         }
 …
-    return (new(big.Int).Add((new(big.Int).Mul((big.NewInt(int64(((int(((v9 >> 0))) * 4294967296) + v58)))), v69)), (big.NewInt(int64((int(v10) & 4294967295))))))
+    return (new(big.Int).Add((new(big.Int).Mul((big.NewInt(int64(((int(v9) * 4294967296) + v58)))), v69)), (big.NewInt(int64((int(v10) & 4294967295))))))
 }
 ```
 

@@ -27,7 +27,7 @@ func GenMain() int {
 		var v28 string = ""
 		var v25 string
 		for {
-			if (((v26 == uint64(0))) && ((v27 < (uint64(1000000000000000000))))) {
+			if (((v26 == uint64(0))) && ((v27 < uint64(1000000000000000000)))) {
 				v25 = ((strconv.FormatUint(uint64(v27), 10)) + v28)
 				break
 			}

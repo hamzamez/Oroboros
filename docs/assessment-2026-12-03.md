@@ -136,14 +136,18 @@ or its change accepted with its reason:
      commute. Their fusion changes only the numbering, buys one walk's driver, and is not built.
    - **With it, the Go printer's laws completed** (the book session's B11 observations, 2026-12-03): a shift by zero is the
      identity (`(v17 >> 0)` in chapter 13's wide sum, `(v9 >> 0)` in chapter 14's), a closed sum folded on both sides of a
-     conjunction (chapter 7's `(v0 <= (50 + 5))`), and the high word's `uint64 → int → + → uint64` each trip read as one
-     operation of U. Each is a law the printer applies, so it changes emitted text only. Since Go's compiler already applies
+     conjunction (chapter 7's `(v0 <= (50 + 5))`). Each is a law the printer applies, so it changes emitted text only. The
+     third, the high word's `uint64 → int → + → uint64` each trip, is no printer law: the words compute that residue in S
+     because their choice is by supply alone, and a residue's row is free. It is item 5′. Since Go's compiler already applies
      each, each is judged without a clock, by Go's machine code being the same (`go build -gcflags=-S`).
 3. **The windows `tree`, without a clock**: the dynamic instruction count block by block, the optimized code's instructions
    times the instrumented profile's counts (`prof-old`, `prof-new`), old against `llexp4`. Counts are deterministic.
 4. **The JVM's divisions by the theory**: why `q7`, `m7` and `three_quarters` stay 1.11–1.20×, read by the algebra first (the
    2-by-1 division's form against `Math.multiplyHigh` and `divideUnsigned`), then measured in one window.
 5. **Step 1's open items**, each with its program: sets as data, resolution with lines, a callback writing two buffers.
+5′. **The words' row of a residue by a minimum cut** (B11's third observation). A value computed modulo 2⁶⁴ (`wrap`) has the
+   same integer in S and in U, so its row is a choice. The choice that converts least is a minimum s-t cut, Potts' cost, as the
+   JVM's `int` and `long` already are (jvmint-2026-12-03). It is judged by Go's machine code, then a clock for windows.
 6. Step 3's 16 KB; step 5.
 
 Q. **For a quiet machine**, in this order:

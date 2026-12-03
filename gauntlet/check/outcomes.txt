@@ -1776,7 +1776,7 @@
    gen: examples/trp/window.oro: in command: `windows/richedit`.window is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
 == examples/trp/window.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== examples/u128/factorials.oro go emitted 88e4ad4759f9c10a89887466a661635a006689e1dd71fd9902db11c692fa177b
+== examples/u128/factorials.oro go emitted 0ff1bc9fee7cb015bab24e8b09e86392e178a04ae560f006dde32bd19806d50b
    note: gen-main: 21 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 5 of 5 integer operations bounded; 2 of 3 loop(s) proven terminating
 == examples/u128/factorials.oro browser refused
@@ -1947,7 +1947,7 @@
 == gauntlet/differential/cases/big-subdiv.oro windows emitted 8f1f76899535f7c27d3f7a3c0ea746a53222236e3658c1fa991c3d7115068fb1
    note: gen-calc: 13 operation(s) in arbitrary precision
    note: gen-calc: 60 of 60 integer operations bounded; 14 of 14 loop(s) proven terminating
-== gauntlet/differential/cases/bits-edges.oro go emitted accb437fc6552eaee6aa11fea10ab9464cff0bd83867fa2e0dd86973f56f8fbd
+== gauntlet/differential/cases/bits-edges.oro go emitted f29cf7dbc1bd3cdef91f829dd32e5b666bff4bb9a4bb4bcfbb3a759a97fdc6ec
    note: gen-run: 47 of 47 integer operations bounded; 0 of 0 loop(s) proven terminating
 == gauntlet/differential/cases/bits-edges.oro browser emitted f036ab4e9086d34cdbdfcaa5c521fb59d5068f7cf395b83a67329f0f7dfd9f3f
    note: gen-run: 47 of 47 integer operations bounded; 0 of 0 loop(s) proven terminating
@@ -2017,7 +2017,7 @@
 == gauntlet/differential/cases/component-write.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/component-write.oro java emitted 69ea8e847477eeeb3e3783a63bc4647e71e436a80864840c41c7b942a6a1981b
 == gauntlet/differential/cases/component-write.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== gauntlet/differential/cases/double-word.oro go emitted 96ddbd40415fea162d7a8692f8f4d5ada2f9e47ba434b6c04fe1e78aa21acf8a
+== gauntlet/differential/cases/double-word.oro go emitted 7b18a8dccfda0f06c436c0bdbb0c4d5b4965a143fa4c59c6423c4ce104220a5a
    note: gen-cmp: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: gen-fits: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: gen-m7: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
@@ -2557,7 +2557,7 @@
 == lib/num.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == lib/num.oro java emitted 7ee875b9aaefa008f6b40ad47d54fed65cba07d29e0e51acac58d24fe131b61b
 == lib/num.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== lib/num/u128.oro go emitted 3a94d20b5587b6fac9df7cf3d805ec6c252091fd738de3bb33b861f0665ea001
+== lib/num/u128.oro go emitted 07ef0e02e7ba6bdc293dec3a91e2bd3e321e42e61a2fd21ea6afef1ccc878b89
    note: gen-add: 1 operation(s) or conversion(s) in the unsigned word
    note: gen-decimal: 13 operation(s) or conversion(s) in the unsigned word
    note: gen-decimal: 3 of 3 integer operations bounded; 1 of 2 loop(s) proven terminating

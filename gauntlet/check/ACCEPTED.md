@@ -6907,3 +6907,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 1 change(s):
 
 - compiler output changed — `examples/big/render.oro windows`
+
+## 2026-12-03 — on 901447a6, with uncommitted changes
+
+**Reason:** the Go printer's laws (printerlaws-2026-12-03): a shift by zero is the identity, a folded value a constant in an arm's expression. Go's machine code: factorials, double-word and u128 the same; bits-edges, a differential case no benchmark covers, the same multiset of 221 instructions in another order
+
+1087 runs: 728 emitted, 359 refused; 14468 of 14520 integer operations bounded, 2128 of 2446 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- emitted text changed — `examples/u128/factorials.oro go`
+- emitted text changed — `gauntlet/differential/cases/bits-edges.oro go`
+- emitted text changed — `gauntlet/differential/cases/double-word.oro go`
+- emitted text changed — `lib/num/u128.oro go`

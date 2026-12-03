@@ -21,7 +21,7 @@ func GenDecimal(v0 uint64, v1 uint64) string {
 	var v6 string = ""
 	var v3 string
 	for {
-		if (((v4 == uint64(0))) && ((v5 < (uint64(1000000000000000000))))) {
+		if (((v4 == uint64(0))) && ((v5 < uint64(1000000000000000000)))) {
 			v3 = ((strconv.FormatUint(uint64(v5), 10)) + v6)
 			break
 		}

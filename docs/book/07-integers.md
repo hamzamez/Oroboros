@@ -363,12 +363,12 @@ func IntegersBelowCap(v0 int) int {
 }
 
 func IntegersNearHalf(v0 int) bool {
-    return ((45 <= v0) && (v0 <= (50 + 5)))
+    return ((45 <= v0) && (v0 <= 55))
 }
 ```
 
 `cap` is written once and the three ranges follow it. `half ∈ 0..cap = cap / 2` says what
-`half` is and which set it must be in, and the Go shows it was computed: 50. Change the
+`half` is and which set it must be in, and the Go shows it was computed: 45 and 55 are 50 ∓ 5. Change the
 definition to `cap * 2` and the program is refused at the constant, under its name, whether or
 not anything reads it:
 

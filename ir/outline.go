@@ -51,13 +51,16 @@ func Final(tg *emit.Target, f *Func) error {
 func ForgetBlocked(tg *emit.Target) { regOf(tg).blocked = nil }
 
 // Outline replaces the blocks of every function Final took since the last Outline: a block of fewer than small statements, one
-// whose last mark is not in its region, or one that chooses by a truth value made outside it, is left in its place, and every other
-// is a call. It answers the functions it made.
+// whose last mark is not in its region, one that chooses by a truth value made outside it, or one that makes the truth value its
+// region then chooses by (chosenAfter), is left in its place, and every other is a call. It answers the functions it made.
 func Outline(tg *emit.Target, small int) ([]*Func, error) {
 	reg := regOf(tg)
 	fs := reg.blocked
 	reg.blocked = nil
-	o := &outliner{tg: tg, small: small, def: map[*Func]map[V]*Stmt{}}
+	o := &outliner{tg: tg, small: small, def: map[*Func]map[V]*Stmt{}, inLoop: map[*Region]bool{}}
+	for _, f := range fs {
+		o.loops(f.Body, false)
+	}
 	for {
 		var bs []*block
 		for _, f := range fs {
@@ -90,6 +93,8 @@ type outliner struct {
 	of    map[*Func]map[V]V // a π's source, a value's another renames
 	made  []*Func
 	byKey map[string][]*shared
+	// inLoop holds the regions inside a loop's body, where a block runs once an iteration (chosenAfter)
+	inLoop map[*Region]bool
 }
 
 // guard says a statement is a comparison: the language's, or a host's the verifier reads as one (callRel), pure, so made again where
@@ -214,7 +219,7 @@ func (o *outliner) innermost(f *Func, r *Region) []*block {
 			if marked(body) {
 				continue // a block below it is a call first
 			}
-			if n := size(body); n < o.small || o.guardedIn(f, body) {
+			if n := size(body); n < o.small || o.guardedIn(f, body) || o.chosenAfter(f, r, end, body) {
 				r.Stmts = append(append(r.Stmts[:at:at], r.Stmts[at+1:end]...), r.Stmts[end+1:]...)
 				again = true
 				break
@@ -303,6 +308,60 @@ func (o *outliner) guardedIn(f *Func, body []Stmt) bool {
 	walk(&Region{Stmts: body, T: TYield})
 	return found
 }
+
+// chosenAfter says a truth value the block makes is what its region chooses by after it: the block introduces a sum,
+// 𝔹 = 1 + 1, and the choice eliminates it. Kept together they are a case of a case, which fuses (the choice's arms reached from
+// the block's own, case-of-known-constructor); a call between them makes the truth value a value, materialized by the callee and
+// tested again by the caller. The windows JSON tree's scan tested `space?`'s outlined disjunction as one range and bit test before
+// the jump table its other arms share, where the old compiler's one switch dispatched every byte (tree-2026-12-03). So the block
+// stays where it is. The dual of guardedIn: there the truth value is made before the block and chosen by inside it.
+//
+// WHERE IT RUNS ONCE AN ITERATION. Outlining shares a block's code, which is space, paid once a copy; fusing the case of a case
+// saves a materialized truth value and its second test, which is time, paid once an execution. Only a block in a loop's body runs
+// more than once a call, so there the time is the cost and the block stays; elsewhere the space is, and it is outlined.
+// TinyRetroPad's choices outside any loop, kept, made `trp.exe` 1 KB larger (treeshape-2026-12-03).
+func (o *outliner) chosenAfter(f *Func, r *Region, end int, body []Stmt) bool {
+	if PlantCaseOfCaseOutlined || !o.inLoop[r] {
+		return false
+	}
+	made := map[V]bool{}
+	for i := range body {
+		for _, v := range body[i].Res {
+			if f.Types[v] == "bool" {
+				made[v] = true
+			}
+		}
+	}
+	if len(made) == 0 {
+		return false
+	}
+	for i := end + 1; i < len(r.Stmts); i++ {
+		if s := &r.Stmts[i]; s.Op == OIf && len(s.Args) > 0 && made[s.Args[0]] {
+			return true
+		}
+	}
+	return r.T == TBranch && made[r.Cond]
+}
+
+// loops marks the regions inside a loop's body, in is whether r is.
+func (o *outliner) loops(r *Region, in bool) {
+	if r == nil {
+		return
+	}
+	if in {
+		o.inLoop[r] = true
+	}
+	for i := range r.Stmts {
+		for _, sub := range r.Stmts[i].Sub {
+			o.loops(sub, in || r.Stmts[i].Op == OLoop)
+		}
+	}
+	o.loops(r.Then, in)
+	o.loops(r.Else, in)
+}
+
+// PlantCaseOfCaseOutlined outlines a block whose truth value its region then chooses by, as before (TestACaseOfACaseStaysTogether).
+var PlantCaseOfCaseOutlined bool
 
 // shape is a block's function, its arguments and results, its constants and its key.
 func (o *outliner) shape(f *Func, r *Region, at, end int, name string) *block {

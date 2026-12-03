@@ -805,10 +805,7 @@ func Release(tg *emit.Target, f *Func) int {
 	}
 	c := newRelCtx(tg, f)
 	owned := c.ownership()
-	type ins struct {
-		v V
-		i int
-	}
+	type ins = relIns
 	plan := map[*Region][]ins{}
 	for v := range owned {
 		if !c.table(v) {
@@ -828,6 +825,9 @@ func Release(tg *emit.Target, f *Func) int {
 		v := V(len(f.Types))
 		f.Types = append(f.Types, ty)
 		return v
+	}
+	if !PlantReleasePerExit {
+		joinExitReleases(c, plan, fresh)
 	}
 	// a build's buffer frozen into none of its results, released right after
 	// the build by its allocation's own (n, w)
@@ -882,6 +882,164 @@ func Release(tg *emit.Target, f *Func) int {
 		r.Stmts = out
 	}
 	return n
+}
+
+// relIns is a release planned in a region: of v, before its statement i (after the last where i is its length).
+type relIns struct {
+	v V
+	i int
+}
+
+// A RELEASE EVERY EXIT OF A LOOP MAKES IS THE LOOP'S CONTINUATION'S. Where each break of a loop ends by releasing a table of one
+// type, the releases factor through the loop's join: each break moves its table into one more result of the loop, which is
+// owned (a join's result whose every incoming value is owned and moved in), and it is released once, after the loop. On every
+// path the same table is released, at the same point of the program's order, since nothing runs between a break and its join;
+// what changes is that one release stands where k did. The windows JSON tree's parser released its stack's table in each of
+// its four exits, each an inlined `lang.release` with alias scopes of its own, so LLVM merged none of the exits' arms and kept
+// three loop-invariant tests in the loop over the bytes (tree-2026-12-03). The old compiler's state translation had carried
+// the table out of the loop, and released it there.
+//
+// Two cases, as a value's scope says. A table made before the loop is in scope after it: the same one released at every exit is
+// released once after the loop, the loop unchanged (moved into the loop's result it would no longer be owned, a loop lying
+// between its definition and the move, W11). A table made inside the loop is not: it is carried out as one more result.
+func joinExitReleases(c *relCtx, plan map[*Region][]relIns, fresh func(string) V) {
+	f := c.f
+	type site struct {
+		r *Region
+		i int
+	}
+	var loops []site
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if r.Stmts[i].Op == OLoop && len(r.Stmts[i].Sub) == 1 {
+				loops = append(loops, site{r, i})
+			}
+		}
+	})
+	for _, l := range loops {
+		s := &l.r.Stmts[l.i]
+		exits := breakRegions(s.Sub[0])
+		if len(exits) < 2 {
+			continue // one exit: one release already
+		}
+		// a release an exit makes after which nothing allocates (no call, no table made, no nested region): carried to the join,
+		// it frees the same storage before any allocation could have reused it
+		late := func(e *Region, i int) bool {
+			for _, t := range e.Stmts[i:] {
+				if t.Op == OCall || t.Op == ONew || t.Op == OArray || len(t.Sub) > 0 {
+					return false
+				}
+			}
+			return true
+		}
+		// the types every exit releases late
+		endOf := func(e *Region, ty string) (V, int) {
+			for k, x := range plan[e] {
+				if late(e, x.i) && f.Types[x.v] == ty {
+					return x.v, k
+				}
+			}
+			return -1, -1
+		}
+		var types []string
+		seen := map[string]bool{}
+		for _, x := range plan[exits[0]] {
+			if late(exits[0], x.i) && !seen[f.Types[x.v]] {
+				seen[f.Types[x.v]] = true
+				types = append(types, f.Types[x.v])
+			}
+		}
+		for _, ty := range types {
+			vs := make([]V, len(exits))
+			ks := make([]int, len(exits))
+			all := true
+			for j, e := range exits {
+				vs[j], ks[j] = endOf(e, ty)
+				if vs[j] < 0 {
+					all = false
+					break
+				}
+			}
+			if !all {
+				continue
+			}
+			outside := true
+			for _, v := range vs {
+				outside = outside && v == vs[0] && !c.within(v, s.Sub[0])
+			}
+			// carried out, a table is moved into the loop's result at each break, k moves each on a path of its own: owned only for
+			// the evaluator's buffers, whose moves may be several where none follows another (oneJoin, W11); the old compiler's
+			// table may be moved once, so one made in its loop is left to each exit
+			inside := c.news
+			for _, v := range vs {
+				inside = inside && c.within(v, s.Sub[0])
+			}
+			if !outside && !inside {
+				continue // some made before the loop and some in it: left to each exit
+			}
+			for j, e := range exits {
+				if inside {
+					e.Args = append(append([]V(nil), e.Args...), vs[j])
+				}
+				plan[e] = append(plan[e][:ks[j]:ks[j]], plan[e][ks[j]+1:]...)
+			}
+			if outside {
+				plan[l.r] = append(plan[l.r], relIns{vs[0], l.i + 1})
+				continue
+			}
+			out := fresh(ty)
+			s.Res = append(append([]V(nil), s.Res...), out)
+			plan[l.r] = append(plan[l.r], relIns{out, l.i + 1})
+		}
+	}
+}
+
+// within says v is made in root or a region nested in it: a statement's result there, or one of their parameters (a loop
+// body's own included).
+func (c *relCtx) within(v V, root *Region) bool {
+	d, ok := c.def[v]
+	if !ok {
+		return false
+	}
+	for r := d.r; r != nil; {
+		if r == root {
+			return true
+		}
+		p, ok := c.parent[r]
+		if !ok {
+			return false
+		}
+		r = p.r
+	}
+	return false
+}
+
+// PlantReleasePerExit releases a loop's table in each of its exits, as before (TestALoopsExitsReleaseOnce).
+var PlantReleasePerExit bool
+
+// breakRegions is the regions of a loop body that break out of it: its own, not a nested loop's.
+func breakRegions(r *Region) []*Region {
+	var out []*Region
+	var walk func(r *Region)
+	walk = func(r *Region) {
+		if r.T == TBreak {
+			out = append(out, r)
+		}
+		if r.T == TBranch {
+			walk(r.Then)
+			walk(r.Else)
+		}
+		for i := range r.Stmts {
+			if r.Stmts[i].Op == OLoop {
+				continue
+			}
+			for _, sub := range r.Stmts[i].Sub {
+				walk(sub)
+			}
+		}
+	}
+	walk(r)
+	return out
 }
 
 func sortedVs(vs []V) []V {

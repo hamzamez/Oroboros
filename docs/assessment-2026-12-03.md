@@ -140,7 +140,8 @@ or its change accepted with its reason:
      third, the high word's `uint64 → int → + → uint64` each trip, is no printer law: the words compute that residue in S
      because their choice is by supply alone, and a residue's row is free. It is item 5′. Since Go's compiler already applies
      each, each is judged without a clock, by Go's machine code being the same (`go build -gcflags=-S`).
-3. **The windows `tree`, without a clock**: the dynamic instruction count block by block, the optimized code's instructions
+3. *Done* ([treeshape](../gauntlet/results/treeshape-2026-12-03.md)): the scan's loop made the old compiler's by two laws,
+   checked by its machine code and `llvm-mca`; the clock is in Q. As planned: **the windows `tree`, without a clock**: the dynamic instruction count block by block, the optimized code's instructions
    times the instrumented profile's counts (`prof-old`, `prof-new`), old against `llexp4`. Counts are deterministic.
 4. **The JVM's divisions by the theory**: why `q7`, `m7` and `three_quarters` stay 1.11–1.20×, read by the algebra first (the
    2-by-1 division's form against `Math.multiplyHigh` and `divideUnsigned`), then measured in one window.

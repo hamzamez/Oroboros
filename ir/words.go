@@ -132,7 +132,8 @@ func (w *words) choose() {
 	// §8's SUPPLY RULE, the words' one: ρ(v) ≥ U where v's fact lies in U ∖ S or a declaration fixes U (a parameter's type, a
 	// host's result), stated into the one system (rho.go) at its level; nothing flows or is demanded here, the rewrite's
 	// conversions are the demand
-	sys := &rhoSystem{root: func(v V) V { return v }, b: map[V]bool{}, d: map[V]bool{}}
+	inU := map[V]bool{} // the words' view of the system, level U
+	sys := &rhoSystem{root: func(v V) V { return v }, b: inU, d: map[V]bool{}}
 	supply := func(v V) { sys.take(v, func() bool { return true }) }
 	for _, p := range f.Params {
 		if w.isU(f.Types[p]) || f.Types[p] == "u64" {
@@ -174,7 +175,7 @@ func (w *words) choose() {
 		}
 	})
 	sys.solve()
-	for v := range sys.b {
+	for v := range inU {
 		w.at[v] = rowU
 	}
 	for v, of := range pis {

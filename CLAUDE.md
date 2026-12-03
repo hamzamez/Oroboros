@@ -122,8 +122,8 @@ before step 3. What follows below is the old compiler's state and the plan that 
 **The current assessment is [assessment-2026-12-03.md](docs/assessment-2026-12-03.md)**, the double word's kernel, the rows' rules
 once (`ir/rows.go`, [rowsonce](gauntlet/results/rowsonce-2026-12-03.md)) and the levels' theorem E′ = P ∖ Z (rho-research §11), its §5 the
 rewrite's next steps, separate tasks in their place (hamza, 2026-12-03: "put separate tasks in the plan and do them in the appropriate order"):
-0. correct programs the reducer refuses by its step limit (`TestRandomProgramsAnswer`, `ORO_SEED=729277212142`: five random
-programs with a `build` in a loop's body, and the fixed seed 105); 1. ~~a Windows export's parameter past the word refused by its reason (finding 113)~~ done ([wideparam](gauntlet/results/wideparam-2026-12-03.md));
+0. ~~correct programs the reducer refuses by its step limit~~ settled ([stepbound](gauntlet/results/stepbound-2026-12-03.md): the old
+reducer's work superlinear on them, the evaluator answering all; the random test holds the evaluator to every program); 1. ~~a Windows export's parameter past the word refused by its reason (finding 113)~~ done ([wideparam](gauntlet/results/wideparam-2026-12-03.md));
 2. the representation passes deleted, a renaming judged by α-equivalence of the emission (the check's α built,
 [alpha](gauntlet/results/alpha-2026-12-03.md); the fusion settled and not built, rho-research §12: the rung and the words act on
 disjoint supports, so they commute), with the Go printer's laws completed (the book's B11: ~~`x >> 0`, a closed sum~~ done,

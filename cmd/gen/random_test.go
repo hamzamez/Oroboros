@@ -728,6 +728,27 @@ func TestRandomProgramsAnswer(t *testing.T) {
 	for seed, w := range wrong {
 		t.Errorf("seed %d: %s", seed, w)
 	}
+	// THE EVALUATOR ANSWERS EVERY ONE (rewrite-research §6; stepbound-2026-12-03): the compiler the rewrite builds reads the same
+	// programs, and each must answer what it means and be refused by nothing. The old reducer's step limit refuses a program whose
+	// reduction is superlinear in its size (cells written under λs and nested choices: up to 18,000 steps a line, where most take
+	// 1,000 to 3,000), which the evaluator compiles in half a second; step 5 deletes that reducer. Such a refusal hides no answer,
+	// since the evaluator's is checked, so it is named and not counted as the old compiler reading too few.
+	useEval = true
+	eRefused, eWrong := runRandom(t, seeds)
+	useEval = false
+	for seed, w := range eWrong {
+		t.Errorf("seed %d, by the evaluator: %s", seed, w)
+	}
+	for seed, m := range eRefused {
+		t.Errorf("seed %d, by the evaluator: refused, %.200s", seed, m)
+	}
+	for seed, m := range refused {
+		if _, byEval := eRefused[seed]; !byEval && strings.Contains(m, "reduction did not terminate within the step limit") &&
+			!PlantStepLimitCounted {
+			t.Logf("seed %d: the old reducer's step limit, which the evaluator passes", seed)
+			delete(refused, seed)
+		}
+	}
 	if len(refused) > len(seeds)/8 {
 		for seed, m := range refused {
 			t.Logf("seed %d: %.200s", seed, m)
@@ -756,3 +777,6 @@ func TestRandomProgramsAnswer(t *testing.T) {
 		}
 	}
 }
+
+// PlantStepLimitCounted counts the old reducer's step-limit refusals as the test reading too few, as before (stepbound-2026-12-03).
+var PlantStepLimitCounted bool

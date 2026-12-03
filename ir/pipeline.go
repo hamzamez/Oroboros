@@ -336,10 +336,10 @@ func entry(tg *emit.Target, name, irName string, sig *core.Sig, nf *core.Term, a
 	if plan.Holds() {
 		rhoTrace("rung", f)
 		if RhoTrace != nil && RhoPredictedE != nil {
-			RhoPredictedE[f] = doublesAfterTheRung(tg, f)
+			RhoPredictedE[f] = predictedDoubles(tg, f)
 		}
 		n, err := SelectRung(tg, f, sig, plan)
-		f.exactDemand = nil
+		f.exactDemand, f.predictedE = nil, nil
 		if err != nil {
 			return nil, nil, fmt.Errorf("%s: %v", name, err)
 		}
@@ -362,6 +362,7 @@ func entry(tg *emit.Target, name, irName string, sig *core.Sig, nf *core.Term, a
 			}
 		}
 	}
+	f.predictedE = nil // the prediction is the rung's input's
 	leg, err = afterRung(tg, f, name, sig, checked, leg, note)
 	if err != nil {
 		return nil, nil, err

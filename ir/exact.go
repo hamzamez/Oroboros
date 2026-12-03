@@ -98,7 +98,7 @@ func exactDemand(tg *emit.Target, f *Func, sig *core.Sig) (map[V]bool, exactRepo
 		}
 		ofU := leaving[v] && x.within(ei(0), u64Max)
 		if e == nil && !ofU { // E's selection, on a clone: nothing marked
-			e = doublesAfterTheRung(tg, f)
+			e = predictedDoubles(tg, f)
 		}
 		if !ofU && e[v] {
 			return

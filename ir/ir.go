@@ -358,6 +358,9 @@ type Func struct {
 	// origin is, while RhoTrace is set, each value's number at the rung's input (−1 for one made since), carried through every
 	// renumbering (Canonicalize). In memory only.
 	origin []V
+	// predictedE is the double word's selection predicted at the rung's input (doublesAfterTheRung), one solution read by D_A and
+	// by the rung's demand alike; nil until asked, and dropped wherever the function changes before the rung. In memory only.
+	predictedE map[V]bool
 	// ResultTok is a token variant's two last parameters, (tok, k_tok): a dead
 	// region its caller hands it and that region's element count, which its
 	// result's storage takes by fit (ADR 0125). Empty for every other function.

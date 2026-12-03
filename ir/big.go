@@ -115,7 +115,7 @@ func selectBig(tg *emit.Target, f *Func, sig *core.Sig, bits int, signed, closed
 	if inlined, err := g.exactDiagonals(); err != nil {
 		return 0, fmt.Errorf("Δ at a table of integers past the word: %w", err)
 	} else if inlined {
-		f.facts = nil
+		f.facts, f.predictedE = nil, nil
 		return selectBig(tg, f, sig, bits, signed, closed)
 	}
 	// Nothing held exactly and nothing demanded: no widening either. A demand
@@ -161,7 +161,6 @@ func selectBig(tg *emit.Target, f *Func, sig *core.Sig, bits int, signed, closed
 }
 
 type bigs struct {
-	inE      map[V]bool // the double word's selection at the rung's input (heldInE)
 	tg       *emit.Target
 	f        *Func
 	closed   bool // a closed term held exactly is its constant (selectBig)
@@ -372,16 +371,29 @@ func (g *bigs) heldInE(v V) bool {
 	if g.tg.DoubleWidth != 128 || !inDouble(g.fs[v].v) {
 		return false
 	}
-	if g.inE == nil {
-		g.inE = doublesAfterTheRung(g.tg, g.f)
-	}
-	return g.inE[v]
+	return predictedDoubles(g.tg, g.f)[v]
 }
 
 // doublesAfterTheRung is the double word's selection as the pipeline takes it after the rung, read at the rung's input: on a
 // copy of f with its keeping ascriptions erased (eraseTheKeeping's, here without renumbering, so a value is the copy's too).
 // The rung's demand (heldInE) and D_A (exact.go) both read it, so a value the double word holds is demanded by neither.
+// predictedDoubles is doublesAfterTheRung taken once per function at the rung's input, so D_A and the rung read one solution.
+func predictedDoubles(tg *emit.Target, f *Func) map[V]bool {
+	if f.predictedE == nil || PlantPredictedTwice {
+		f.predictedE = doublesAfterTheRung(tg, f)
+	}
+	return f.predictedE
+}
+
+// PlantPredictedTwice predicts the double word's selection again at each reader, as before move 5d; the emission is the same,
+// which is what makes the prediction one solution (TestTheDoubleWordIsPredictedOnce counts).
+var PlantPredictedTwice bool
+
+// RhoPredictions counts doublesAfterTheRung's runs, for TestTheDoubleWordIsPredictedOnce.
+var RhoPredictions int
+
 func doublesAfterTheRung(tg *emit.Target, f *Func) map[V]bool {
+	RhoPredictions++
 	c := f.Clone()
 	c.facts = f.facts
 	if !PlantAscriptionDemands {
@@ -746,6 +758,10 @@ func ownExits(r *Region, t Term) [][]V {
 // promotable is a value that CAN be computed exactly: a language operation or
 // a join. Any other integer value is a word by its definition (a word-typed
 // parameter or primitive result, a constant, a length) and is widened.
+// PlantRungNeedsNothing drops the need of an exact operation for its operands, the premise of E′ = P ∖ Z
+// (TestTheDoubleWordAfterTheRungIsThePredictionLessZ).
+var PlantRungNeedsNothing bool
+
 func (g *bigs) solve() {
 	promotable := map[V]bool{}
 	for _, s := range g.ariths {
@@ -775,7 +791,9 @@ func (g *bigs) solve() {
 			sys.flow(v, s.Args, nil)
 		}
 		sys.take(v, demanded(v))
-		sys.need(v, s.Args)
+		if !PlantRungNeedsNothing {
+			sys.need(v, s.Args)
+		}
 	}
 	// THE BIT OPERATIONS (ADR 0082): exact when an operand is, and held exactly unless the fact of the result lies in S, where r
 	// brings it back (rewrite's bit). A shift's count is a word, never demanded.

@@ -32,7 +32,7 @@ func TestRhoDoubleWordPredicted(t *testing.T) {
 		}
 	}
 	fh.Close()
-	var funcs, predicted, actual, onlyPredicted, onlyActual, inZ int
+	var funcs, predicted, actual, onlyPredicted, onlyActual, inZ, since int
 	var examples []string
 	ir.RhoPredictedE = map[*ir.Func]map[ir.V]bool{}
 	ir.RhoTrace = func(stage string, f *ir.Func) {
@@ -45,6 +45,8 @@ func TestRhoDoubleWordPredicted(t *testing.T) {
 		for v := range ir.Doubles(f) {
 			if o := f.Origin(v); o >= 0 {
 				got[o] = true
+			} else {
+				since++ // made since the rung's input: E′ = P ∖ Z says none
 			}
 		}
 		big := map[ir.V]bool{}
@@ -88,7 +90,12 @@ func TestRhoDoubleWordPredicted(t *testing.T) {
 		}
 	}
 	t.Logf("%d cases, %d functions through the rung; %d values predicted in E, %d selected", len(cases), funcs, predicted, actual)
-	t.Logf("predicted and not selected: %d (and %d the rung held in ℤ); selected and not predicted: %d", onlyPredicted, inZ, onlyActual)
+	t.Logf("predicted and not selected: %d (and %d the rung held in ℤ); selected and not predicted: %d; selected, made since: %d",
+		onlyPredicted, inZ, onlyActual, since)
+	// E′ = P ∖ Z (TestTheDoubleWordAfterTheRungIsThePredictionLessZ): the measurement is the theorem's check on the corpus
+	if onlyPredicted+onlyActual+since > 0 {
+		t.Errorf("E′ is not P ∖ Z on the corpus")
+	}
 	for _, e := range examples {
 		t.Logf("    %s", e)
 	}

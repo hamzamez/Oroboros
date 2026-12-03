@@ -221,6 +221,37 @@ graded system): 554 cases, 217 functions through the rung; 3 values predicted in
 none predicted and not selected, none the rung held in ℤ, none selected and not predicted. Across 728 cases and 77,896 integer
 values the facts agree pass to pass (80 differ, none in its cheapest row). So on the corpus the levels never meet: no value E
 would hold has an operand in ℤ. The algebra says why it cannot happen through an exact operation: the rung's flow rule takes a
-language operation with an operand in ℤ into ℤ itself, so such a value is the rung's before the double word looks. The coupling
-§11 names is left only to operations that are not the language's (a host's), and the corpus has none. Three values is thin
-coverage: the random programs (cmd/gen/random_test.go) are the place to widen it.
+language operation with an operand in ℤ into ℤ itself, so such a value is the rung's before the double word looks. Three values
+is thin coverage; the theorem below makes it whole, and a host's operation adds no case (E realizes no use by a host's call, and
+a host's result held in ℤ is the rung's by flow like any other).
+
+**The theorem behind it** (5d, 2026-12-03). The measurement is no accident of the corpus, and the levels do meet; the passes'
+order already resolves the meeting as the one system would. Write C for E's candidates at the rung's input (operations and joins
+whose fact lies in E and neither word), P = gfp(C) for its selection there (`doublesAfterTheRung`, the double word's greatest
+set, §8), Z for the rung's least set, and E′ for the double word's selection after the rung. Then
+
+    E′ = P ∖ Z.
+
+*Proof.* (⊆) After the rung a value of Z is typed `big` and defined by the rung's call, no ring operation, so E′'s candidates are
+C ∖ Z, with the same facts (a representation changes no value; measured, rhotrace-2026-12-02). E's rules are the same, so E′ is
+the greatest fixed point over fewer candidates, and gfp is monotone in them: E′ ⊆ P, and E′ ∩ Z = ∅.
+(⊇) P ∖ Z is closed under E's rules after the rung. Take y ∈ P ∖ Z. Each operand x of y was a word or in P; were x in Z, the rung's
+flow (an exact operation's result is exact where an operand is; a join's where an input is) would put y in Z. Each use of y was
+realizable at E; were that use's result in Z, the rung's need would demand y, and y, a language operation past both words, is
+taken (`demanded`: promotable, and its fact fits no word); were the use a comparison with an operand in Z, the pair demands y the
+same way; a join's input likewise. So no edge of E's leaves P ∖ Z into Z, P ∖ Z is a post-fixed point among C ∖ Z, and it lies
+in the greatest one, E′. ∎
+
+So the edges of E's graph are edges of the rung's closure, and every connected component of P either meets Z and is wholly the
+rung's, or lies in E′ untouched. The prediction is exact where the rung does not reach (the corpus's three values), and where it
+does, the component goes to ℤ whole: never a value of E with an operand or a use in ℤ, which no row could hold. The witness is
+`TestTheDoubleWordAfterTheRungIsThePredictionLessZ`: x·x and x·x + y lie in E by their facts, y = p / 2⁵⁰ is held in ℤ because
+p is, and the rung takes the sum by flow and x·x by need, P = {x·x, x·x + y} ⊆ Z, E′ = ∅. Without need (`PlantRungNeedsNothing`,
+the premise) x·x is left with no row and the program is refused. `TestRhoDoubleWordPredicted` checks E′ = P ∖ Z on the corpus,
+counting a selected value made since the rung's input as a failure too.
+
+What this settles for move 5d: the passes in their order compute the graded system's least solution, ρ = ℤ on Z and ρ = E on
+P ∖ Z, so one solution is what they read; the prediction is taken once per function (`predictedDoubles`, read by D_A and by the
+rung's ascription demand, where each took its own). Reading E′ off P ∖ Z after the rung instead of deciding it again is not built:
+the double word's statements still need the facts after the rung for their types, so it saves the solve alone, which no
+measurement names, and its second decision is the theorem's check on every compile.

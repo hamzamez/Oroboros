@@ -168,7 +168,7 @@ func TestEveryPlantIsRegistered(t *testing.T) {
 		t.Fatalf("the scan should find the planted declarations and the registry lack them: %v", got)
 	}
 	missing := 0
-	for _, pkg := range []string{"core", "emit", "ir", "presburger"} {
+	for _, pkg := range []string{"core", "emit", "ir", "presburger"} { // eval's in eval, which links it (TestEveryEvalPlantIsRegistered)
 		files, _ := filepath.Glob(filepath.Join("..", pkg, "*.go"))
 		for _, f := range files {
 			if strings.HasSuffix(f, "_test.go") {

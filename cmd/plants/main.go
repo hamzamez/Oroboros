@@ -2,7 +2,7 @@
 // PKG/plants_gen.go, from the package's own declarations: every package-level
 // variable whose name begins Plant or plant, in a file that is not a test.
 //
-//	go run ./cmd/plants        # write core, emit, ir and presburger's registries
+//	go run ./cmd/plants        # write core, emit, eval, ir and presburger's registries
 //	go run ./cmd/plants -check # report a registry that is not what it would write
 //
 // THE ACTIVE SWITCHES ARE AN INPUT OF A COMPILE (natmemo-2026-11-28). A memo of
@@ -28,7 +28,7 @@ import (
 )
 
 // Packages are the compiler's: the code that runs while a program compiles.
-var Packages = []string{"core", "emit", "ir", "presburger"}
+var Packages = []string{"core", "emit", "eval", "ir", "presburger"}
 
 // Plants are dir's planted faults: the package's name and its switches' names.
 func Plants(dir string) (string, []string, error) {

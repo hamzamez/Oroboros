@@ -1,0 +1,9 @@
+// a table of str.Clone's strings, sorted by the host and printed: []string, one host value
+use go
+use go/strings as str
+use go/sort
+use go/fmt
+export fn main() {
+    w = { var t := array { str.Clone("pear"), str.Clone("apple"), str.Clone("fig") }; sort.Strings(t); t }
+    fmt.Println(w)
+}

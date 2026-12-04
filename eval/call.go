@@ -56,6 +56,7 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 			e.refuse("argument %d of %s is a buffer it is lent, and takes a `var`; %s is none", i+1, core.ShowName(name), kind(args[i]))
 		}
 		places[k] = p
+		e.own(p)
 		args[i] = e.read(p)
 	}
 	type ref struct {
@@ -174,6 +175,13 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 		parts = p.vs
 	}
 	for k, p := range places {
+		if o, ok := e.read(p).(tab); ok && len(o.cols) == 1 {
+			if c, ok := o.cols[0].(dyn); ok {
+				if d, ok := parts[k].(dyn); ok && e.elemOf[c.v] != "" {
+					e.elemOf[d.v] = e.elemOf[c.v] // the version a host hands back holds what it was lent (ADR 0191)
+				}
+			}
+		}
 		e.write(p, e.version(e.read(p), e.later(e.read(p), parts[k])))
 	}
 	for _, r := range refs {
@@ -200,6 +208,33 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 	}
 	return tup{val}
 }
+
+// A HOST WRITES A PLACE'S OWN STORAGE (ADR 0048: a host writes a cell through a reference to a fresh copy). What a place lent to
+// a host holds is written in place, so it must be storage the place owns: a buffer's live version. A cell holds a value, and a
+// value's storage is not the place's: a literal table is static data (ADR 0209), the program's one copy, read by every statement
+// that names it, which P3 (ADR 0205) cannot see apart, its reads being statements apart. So a lent place that holds a value is
+// given its copy first, once: the call's version is then the place's own. crypto's ConstantTimeCopy into `var d :=
+// b("......")` wrote the global, and every later "......" read "abcdef" (step 5(d)'s acceptance programs). PlantLentValueShared
+// lends the value itself.
+func (e *ev) own(p place) {
+	whole := place{l: p.l, path: p.path}
+	switch w := e.read(whole).(type) {
+	case tab:
+		if w.live || PlantLentValueShared {
+			return
+		}
+	case graph, rule, dyn:
+		if PlantLentValueShared {
+			return
+		}
+	default:
+		return
+	}
+	e.write(whole, e.adopt(e.read(whole)))
+}
+
+// PlantLentValueShared lends a cell's value itself to a host that writes it (TestALentValueIsCopied).
+var PlantLentValueShared bool
 
 // version is a buffer's next version, as the buffer the place holds.
 func (e *ev) version(old, v Val) Val {
@@ -309,6 +344,7 @@ func (e *ev) applyThreaded(f Val, as []Val, n int) Val {
 		return absent{}
 	}
 	if len(res) == 1 {
+		e.made_(g.name, p, as, dyn{res[0]})
 		return dyn{res[0]}
 	}
 	var out []Val
@@ -652,6 +688,7 @@ func (e *ev) prim(name string, as []Val) Val {
 		if p.Result != "" { // a coercion's declared host type, go.ints's Ints, what a box reads
 			e.hostTy[d.v] = p.Result
 		}
+		e.made_(name, p, as, d)
 		if o.IsCmp() {
 			e.sayCompare(d.v, o, as, vs)
 		}
@@ -665,6 +702,7 @@ func (e *ev) prim(name string, as []Val) Val {
 		return unit()
 	}
 	v := e.reflect(p, res)
+	e.made_(name, p, as, v)
 	e.ensures(name, p, as, v)
 	if d, ok := v.(dyn); ok && len(as) == 2 {
 		if o, ok := cmpOf(name); ok {
@@ -672,6 +710,13 @@ func (e *ev) prim(name string, as []Val) Val {
 		}
 	}
 	return v
+}
+
+// made_ notes what a pure host function of one argument made v of, for a law of the host's to undo in a claim (logic.go).
+func (e *ev) made_(name string, p emit.Prim, as []Val, v Val) {
+	if d, ok := v.(dyn); ok && len(as) == 1 && p.Pure {
+		e.madeOf[d.v] = made{name, as[0]}
+	}
 }
 
 // said_ is an application as a message shows it.

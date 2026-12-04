@@ -1,0 +1,12 @@
+// ReadUvarint's 'ok payload, in U: the 'err arm's slot is U's zero, 0, joined with it
+use go
+use go/encoding/binary as bin
+use go/strings as gstr
+use go/fmt
+use result
+export fn main() {
+    case bin.ReadUvarint(gstr.NewReader("\u{AC}\u{2}")) {
+        result.'ok(x) -> { fmt.Println(x); fmt.Println(true) }
+        result.'err(e) -> { fmt.Println(e); fmt.Println(false) }
+    }
+}

@@ -1,0 +1,9 @@
+use go
+use go/crypto/subtle
+use go/fmt
+fn b(s) { utf8_encode(s) }
+export fn main() {
+    x = b("abcdef")
+    c = { var d := b("......"); n = loop i = 0 { i < 2 -> { ignore(subtle.ConstantTimeCopy(1, d, x)); again(i + 1) }; else -> i }; d }
+    fmt.Println(go.string_of_bytes(c), go.string_of_bytes(b("......")))
+}

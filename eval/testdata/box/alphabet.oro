@@ -1,0 +1,11 @@
+use go
+use go/encoding/base64 as b64
+use go/fmt
+
+// an alphabet a rule makes: NewEncoding's `where` reads bytes_of_string of string_of_bytes(rule), which the host's law
+// b ∘ s = id makes the rule itself, 64 distinct bytes below 128
+export fn main() {
+    rule = alloc(array { 64 + k : k ∈ 0..63 })
+    e = b64.NewEncoding(go.string_of_bytes(rule))
+    fmt.Println(2)
+}

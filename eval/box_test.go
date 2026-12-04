@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"oroboros/emit"
 	"oroboros/eval"
 	"oroboros/ir"
 )
@@ -71,5 +72,70 @@ func TestTheUnsignedWordIsAnIntegerToTheLogic(t *testing.T) {
 	ir.PlantU64NoInteger = false
 	if err == nil || !strings.Contains(err.Error(), reason) {
 		t.Errorf("PlantU64NoInteger: the runtime %v, so this test cannot see U read as an integer", err)
+	}
+}
+
+// A HOST'S ANSWER IS IN ITS DECLARED SET (ADR 0123), so a claim on it is that set's inclusion in the claimed one: bytes.Join of
+// bytes.Split's parts owes ∀ i, j : parts[i][j] ∈ 0..255, Split's Array(Array(0..255)) itself, which the decision's element
+// intervals do not reach below one table (bytes and regexp's acceptance programs, the evaluator by default). PlantHostSetUnread
+// owes it of the formula.
+func TestAHostsAnswerIsInItsSet(t *testing.T) {
+	const reason = "Join requires"
+	if _, err := compileWith("go", "testdata/box/join.oro", "", "gen", false, nil); err != nil {
+		t.Errorf("join.oro: %v; want it compiled, the parts in Split's set", err)
+	}
+	eval.PlantHostSetUnread = true
+	_, err := compileWith("go", "testdata/box/join.oro", "", "gen", false, nil)
+	eval.PlantHostSetUnread = false
+	if err == nil || !strings.Contains(err.Error(), reason) {
+		t.Errorf("PlantHostSetUnread: join.oro %v, so this test cannot see the host's set read", err)
+	}
+}
+
+// A LAW OF THE HOST'S IS READ IN A CLAIM (emit/hostlaw.go): string_of_bytes' `ensure bytes_of_string(s) == b` is g ∘ f = id, so
+// NewEncoding's `where` over bytes_of_string(encoder) of string_of_bytes(rule) is a claim over the rule (encoding's acceptance
+// program, the evaluator by default). emit.PlantHostLawUnread leaves it an opaque term.
+func TestAHostsLawIsReadInAClaim(t *testing.T) {
+	const reason = "NewEncoding requires"
+	if _, err := compileWith("go", "testdata/box/alphabet.oro", "", "gen", false, nil); err != nil {
+		t.Errorf("alphabet.oro: %v; want it compiled, the alphabet the rule", err)
+	}
+	emit.PlantHostLawUnread = true
+	_, err := compileWith("go", "testdata/box/alphabet.oro", "", "gen", false, nil)
+	emit.PlantHostLawUnread = false
+	if err == nil || !strings.Contains(err.Error(), reason) {
+		t.Errorf("emit.PlantHostLawUnread: alphabet.oro %v, so this test cannot see the law read", err)
+	}
+}
+
+// THE ZERO OF THE UNSIGNED WORD IS 0 (0 ∈ U): a sum's slot no constructor selected holds its type's zero (Theorem R), and the
+// evaluator types ReadUvarint's 'ok payload u64, whose zero stayed an OZero of fact ⊤; joined with the payload the slot was ⊤, kept
+// in S and refused (encoding-binary's acceptance program, the evaluator by default). ir.PlantUZeroOpen leaves it open.
+func TestTheZeroOfTheUnsignedWordIsZero(t *testing.T) {
+	const reason = "held in the UNSIGNED word"
+	if _, err := compileWith("go", "testdata/box/uzero.oro", "", "gen", false, nil); err != nil {
+		t.Errorf("uzero.oro: %v; want it compiled, the slot in U", err)
+	}
+	ir.PlantUZeroOpen = true
+	_, err := compileWith("go", "testdata/box/uzero.oro", "", "gen", false, nil)
+	ir.PlantUZeroOpen = false
+	if err == nil || !strings.Contains(err.Error(), reason) {
+		t.Errorf("ir.PlantUZeroOpen: uzero.oro %v, so this test cannot see U's zero", err)
+	}
+}
+
+// A TABLE OF HOST VALUES IS ONE HOST VALUE (ADR 0190 item 4): a table whose every element a host gave of one type T is the host's
+// []T, and enters the host's empty interface as a table the host gave does. sort-rand's table of str.Clone's strings, sorted by
+// sort.Strings and printed, was refused at fmt.Println (the evaluator by default). PlantProgramTableUnboxed refuses it again.
+func TestATableOfHostValuesIsBoxed(t *testing.T) {
+	const reason = "go.Value is required here"
+	if _, err := compileWith("go", "testdata/box/strings.oro", "", "gen", false, nil); err != nil {
+		t.Errorf("strings.oro: %v; want it compiled, a []string", err)
+	}
+	eval.PlantProgramTableUnboxed = true
+	_, err := compileWith("go", "testdata/box/strings.oro", "", "gen", false, nil)
+	eval.PlantProgramTableUnboxed = false
+	if err == nil || !strings.Contains(err.Error(), reason) {
+		t.Errorf("PlantProgramTableUnboxed: strings.oro %v, so this test cannot see the table boxed", err)
 	}
 }

@@ -1,0 +1,10 @@
+use go
+use go/bytes
+use go/fmt
+
+fn b(s) { utf8_encode(s) }
+
+// the parts bytes.Split answers are in its declared set, Array(Array(0..255)), which bytes.Join's parameter claims
+export fn main() {
+    fmt.Println(go.string_of_bytes(bytes.Join(bytes.Split(b("a,b,c"), b(",")), b(";"))))
+}

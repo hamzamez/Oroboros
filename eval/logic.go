@@ -188,6 +188,16 @@ func (e *ev) logicPrim(name string, as []Val) Val {
 	case local == "!" && len(as) == 1:
 		return prop{ir.Neg(e.propOf(as[0]))}
 	}
+	// A LAW OF THE HOST'S, g(f(x)) = x (emit/hostlaw.go): bytes_of_string of what string_of_bytes made of t is t, as t was then.
+	// The laws are read in a claim and nowhere else; in the program b(s(t)) is a copy. encoding's NewEncoding of
+	// string_of_bytes(rule) owed its alphabet's 64 distinct bytes of an opaque term.
+	if len(as) == 1 {
+		if f := e.tg.LawInverse(name); f != "" {
+			if d, ok := e.read(as[0]).(dyn); ok && e.madeOf[d.v].f == f {
+				return e.madeOf[d.v].x
+			}
+		}
+	}
 	if (strings.HasSuffix(name, "bytes_of_string") || strings.HasSuffix(name, "bytes-of-string")) && len(as) == 1 || name == "utf8-encode" {
 		if l, ok := as[0].(lit); ok && l.t.Kind == core.KStr {
 			return bytesOf(l.t.Str)
@@ -468,4 +478,10 @@ func (e *ev) each(name string, as []Val) (*ir.Prop, bool) {
 		return ir.True, true
 	}
 	return ir.False, true
+}
+
+// made is a pure host function f and the argument x it was applied to.
+type made struct {
+	f string
+	x Val
 }

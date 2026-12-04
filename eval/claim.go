@@ -353,6 +353,9 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 			}
 		}
 		if core.ArrayElem(ty) != "" && saysOf(ty) && !e.hostWide(ty) {
+			if e.hostIn(e.read(a), ty) {
+				continue
+			}
 			switch w := e.read(a).(type) {
 			case tab, rule, graph, seg:
 				e.tableIn(w, ty, name, "")
@@ -558,22 +561,67 @@ func (e *ev) boxed(x Val, el string) bool {
 	if PlantNoHostTableBoxed {
 		return false
 	}
+	ty, ok := e.hostGiven(x)
+	if !ok && !PlantProgramTableUnboxed {
+		if t, isTab := x.(tab); isTab && !t.live && len(t.cols) == 1 {
+			if d, isDyn := t.cols[0].(dyn); isDyn && e.elemOf[d.v] != "" {
+				ty, ok = "array "+e.elemOf[d.v], true
+			}
+		}
+	}
+	return ok && e.tg.Subsumes(ty, el)
+}
+
+// PlantProgramTableUnboxed refuses a program's table of host values at the host's empty interface (TestATableOfHostValuesIsBoxed).
+var PlantProgramTableUnboxed bool
+
+// hostGiven is the set a host's declaration gives a value it answered, a value of a host type (go.ints's Ints) or a frozen table
+// whose one column the host gave.
+func (e *ev) hostGiven(x Val) (string, bool) {
 	var d dyn
 	switch t := x.(type) {
-	case dyn: // a value of a host type, go.ints's Ints
+	case dyn:
 		d = t
 	case tab:
 		c, ok := t.cols[0].(dyn)
 		if len(t.cols) != 1 || t.live || !ok {
-			return false
+			return "", false
 		}
 		d = c
 	default:
-		return false
+		return "", false
 	}
 	ty, ok := e.hostTy[d.v]
-	return ok && e.tg.Subsumes(ty, el)
+	return ty, ok
 }
+
+// A HOST'S ANSWER IS IN ITS DECLARED SET (ADR 0123: a host result's set is a refinement fact), so a claim on it is the inclusion
+// of that set in the claimed one: T ⊆ S, decided on the sets' construction, Array(A) ⊆ Array(B) iff A ⊆ B and lo..hi ⊆ lo'..hi'
+// iff lo' ≤ lo and hi ≤ hi'. bytes.Join of bytes.Split's parts owed ∀ i, j : parts[i][j] ∈ 0..255, which the decision's element
+// intervals do not reach below one table. PlantHostSetUnread owes it of the formula instead.
+func (e *ev) hostIn(x Val, ty string) bool {
+	got, ok := e.hostGiven(x)
+	return ok && !PlantHostSetUnread && within(e.tg.UnfoldType("", got), e.tg.UnfoldType("", ty))
+}
+
+// within says the set a is included in b, by their construction.
+func within(a, b string) bool {
+	if a == b {
+		return true
+	}
+	if ea, eb := core.ArrayElem(a), core.ArrayElem(b); ea != "" && eb != "" {
+		return within(ea, eb)
+	}
+	la, ha, oka := core.RangeEnds(a)
+	lb, hb, okb := core.RangeEnds(b)
+	if !oka || !okb {
+		return false
+	}
+	return (lb == nil || la != nil && lb.Cmp(la) <= 0) && (hb == nil || ha != nil && ha.Cmp(hb) <= 0)
+}
+
+// PlantHostSetUnread owes a claim on a host's answer of its formula, its declared set unread (TestAHostsAnswerIsInItsSet).
+var PlantHostSetUnread bool
 
 // PlantNoHostTableBoxed refuses every table at the host's empty interface, as before (TestAHostTableEntersTheEmptyInterface).
 var PlantNoHostTableBoxed bool

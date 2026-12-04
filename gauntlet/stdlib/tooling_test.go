@@ -895,8 +895,9 @@ func TestAcceptanceProgramsRun(t *testing.T) {
 // THE HAND LAYER IS NEARER THAN THE GENERATED ONE (golibos-2026-11-28): under the
 // old order the generated os replaces the hand one that lib/os's Go cells are
 // written against (WriteFile's mode an fs_FileMode where the cell passes an
-// integer, File.ReadAt's results another shape), and hand-nearer is refused in
-// an os/host cell; in the hand-first order it builds and runs.
+// integer, File.ReadAt's results another shape, WriteFile no promise to leave its
+// data as it was), and hand-nearer is refused in an os/host cell; in the
+// hand-first order it builds and runs.
 func TestTheHandLayerIsNearerThanTheGenerated(t *testing.T) {
 	a, ok := acceptance()["hand-nearer"]
 	if !ok {
@@ -904,7 +905,9 @@ func TestTheHandLayerIsNearerThanTheGenerated(t *testing.T) {
 	}
 	plantGeneratedNearer = true
 	defer func() { plantGeneratedNearer = false }()
-	a.refuse, a.want = "os/host.", nil
+	// the old compiler meets os/host.ReadAt's results of another shape first; the evaluator, which decides a claim at its
+	// calls, the generated WriteFile, which does not say it leaves its data as it was (ADR 0191) where the hand one does
+	a.refuse, a.want = "os/host.|`go/os`.WriteFile is a table the call may write", nil
 	runAccept(t, "hand-nearer", a)
 }
 
@@ -1010,7 +1013,11 @@ func runAccept(t *testing.T, name string, a accept) {
 			argv = append(argv, "-target="+a.target, "-targets", layers, "-o", out, src)
 			_, err := command(root, argv...)
 			if a.refuse != "" {
-				if err == nil || !strings.Contains(err.Error(), a.refuse) {
+				named := false
+				for _, r := range strings.Split(a.refuse, "|") { // one reason per compiler until step 5(e) deletes the old one
+					named = named || err != nil && strings.Contains(err.Error(), r)
+				}
+				if !named {
 					t.Fatalf("want the build refused naming %q, got %v", a.refuse, err)
 				}
 				return

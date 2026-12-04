@@ -194,7 +194,7 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 
 // ev is an evaluator of the program, of a function of its own.
 func (p *Program) ev(sig *core.Sig) *ev {
-	return &ev{tg: p.Target, p: p.Resolved, prog: p, rd: p.rd, b: ir.NewBuilder(p.Target, sig), store: map[int]Val{}, ren: map[ir.V]ir.V{}, hostTy: map[ir.V]string{},
+	return &ev{tg: p.Target, p: p.Resolved, prog: p, rd: p.rd, b: ir.NewBuilder(p.Target, sig), store: map[int]Val{}, ren: map[ir.V]ir.V{}, hostTy: map[ir.V]string{}, madeOf: map[ir.V]made{},
 		said: map[ir.V]says{}, lenOf: map[ir.V]ir.V{}, shape: map[int]Val{}, names: map[ir.V]*core.Term{}, conds: map[string]clo{},
 		sorts: map[ir.V]string{}, tagsOf: map[ir.V]string{}}
 }

@@ -81,6 +81,14 @@ func (tg *Target) readLaws() {
 	}
 }
 
+// LawInverse is f where the target's declarations state g(f(x)) = x (string_of_bytes for bytes_of_string), or "".
+func (tg *Target) LawInverse(g string) string {
+	if PlantHostLawUnread {
+		return ""
+	}
+	return tg.laws.inverse[g]
+}
+
 // mentionsLaw says whether t applies a conversion with a law.
 func (tg *Target) mentionsLaw(mod string, t *core.Term) bool {
 	if t == nil {

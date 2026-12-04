@@ -150,6 +150,19 @@ func (e *ev) loop(t Loop, en *env) Val {
 			e.again = func(vs []Val) { e.invariant(inv, vs, true) }
 			e.tail(t.Body, &env{now.(tup).vs, en}, &xs, &cs)
 		})
+		// A PLACE THE BODY MAKES ITS OWN IS ITS OWN AT THE ENTRY: where a place enters holding a value and a back edge brings a
+		// buffer's version of it (a host it was lent to wrote its copy, own), every round after the first would copy it again;
+		// the copy is the entry's, once, and the loop carries the place's storage (lp: ConstantTimeCopy in a loop copied six
+		// bytes a round). PlantOwnEachRound leaves the copy in the body.
+		if ids := e.ownAtEntry(store, outer, cs); len(ids) > 0 {
+			e.undo(snap)
+			e.forget(gone)
+			for _, id := range ids {
+				e.store[id] = e.adopt(e.store[id])
+			}
+			state, store, mark = Val(tup{inits}), copyStore(e.store), e.b.Next()
+			continue
+		}
 		changed := false
 		state2, store2 := state, copyStore(store)
 		for _, c := range cs {
@@ -233,6 +246,38 @@ func (e *ev) loop(t Loop, en *env) Val {
 		return v
 	}
 }
+
+// ownAtEntry are the places that enter the loop holding a value and that a back edge brings back as a buffer's version: each is
+// given its own copy in front of the loop.
+func (e *ev) ownAtEntry(store map[int]Val, outer int, cs []exit) (ids []int) {
+	if PlantOwnEachRound {
+		return nil
+	}
+	for id := 1; id <= outer; id++ {
+		switch v := e.store[id].(type) {
+		case tab:
+			if v.live {
+				continue
+			}
+		case graph, rule:
+		default:
+			continue
+		}
+		if _, ok := store[id]; !ok {
+			continue
+		}
+		for _, c := range cs {
+			if t, ok := c.store[id].(tab); ok && t.live && !c.r.closed {
+				ids = append(ids, id)
+				break
+			}
+		}
+	}
+	return ids
+}
+
+// PlantOwnEachRound leaves a lent place's copy in the loop's body, made every round (TestALentValueIsCopied).
+var PlantOwnEachRound bool
 
 // widen is the assumed state over what a back edge brings: a leaf it changes is a variable.
 func (e *ev) widen(assumed, now, got Val, changed *bool) Val {

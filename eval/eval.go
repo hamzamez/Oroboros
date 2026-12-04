@@ -27,6 +27,10 @@ type ev struct {
 	said  map[ir.V]says // what each truth value says
 	// hostTy is the type a host declared of a value it gave, the one a box reads (ADR 0045, 0190 item 4)
 	hostTy map[ir.V]string
+	// madeOf is what a pure host function of one argument made a value of, which a law of the host's undoes in a claim
+	madeOf map[ir.V]made
+	// elemOf is the set a table's elements are in where each is a value a host gave of it, "" for a new table none is stored in
+	elemOf map[ir.V]string
 	lenOf  map[ir.V]ir.V // a length's table
 	shape  map[int]Val   // the shape of the buffer a tree makes, once a store has said it
 	depth  int
@@ -109,6 +113,7 @@ func (e *ev) emit(s ir.Stmt) {
 	}
 	e.sortStmt(&s)
 	e.sizes(&s)
+	e.elems(&s)
 	if !e.cur.closed {
 		e.cur.Stmts = append(e.cur.Stmts, s)
 	}
@@ -1507,6 +1512,47 @@ func (e *ev) madeLen(t tab) Val {
 		}
 	}
 	return nil
+}
+
+// A TABLE OF HOST VALUES IS ONE HOST VALUE (ADR 0190 item 4, emit's oneHostValue): a table whose every element a host gave of one
+// type T is the host's []T, so it enters the host's empty interface as a table the host gave does (boxed). elems follows T
+// through what makes a table of one: a new table, each store of a host's T, an array of them, a freeze, a version. sort-rand's
+// table of str.Clone's strings, sorted by sort.Strings and printed, was refused at fmt.Println (the evaluator by default).
+func (e *ev) elems(s *ir.Stmt) {
+	if len(s.Res) != 1 {
+		return
+	}
+	if e.elemOf == nil {
+		e.elemOf = map[ir.V]string{}
+	}
+	r := s.Res[0]
+	switch s.Op {
+	case ir.ONew:
+		e.elemOf[r] = ""
+	case ir.OSet:
+		was, ok := e.elemOf[s.Args[0]]
+		if x := e.hostTy[s.Args[2]]; ok && x != "" && (was == "" || was == x) {
+			e.elemOf[r] = x
+		}
+	case ir.OArray:
+		t := ""
+		for i, a := range s.Args {
+			x := e.hostTy[a]
+			if x == "" || i > 0 && x != t {
+				return
+			}
+			t = x
+		}
+		if t != "" {
+			e.elemOf[r] = t
+		}
+	case ir.OFreeze, ir.OThe:
+		if len(s.Args) == 1 && (s.Op == ir.OFreeze || s.Type == "") {
+			if t := e.elemOf[s.Args[0]]; t != "" {
+				e.elemOf[r] = t
+			}
+		}
+	}
 }
 
 // sizes notes how long what a statement makes is, where that is a constant.

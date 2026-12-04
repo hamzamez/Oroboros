@@ -1874,6 +1874,10 @@ func settleZeros(f *Func, declared []string) {
 					f.Types[v] = "int"
 				}
 				s.Op, s.Lit = OConst, &core.Term{Kind: core.KInt}
+			case ty == core.U64Type && !PlantUZeroOpen:
+				// 0 ∈ U: the unsigned word's zero is the integer 0, a fact [0, 0] that a join with the slot's selected value
+				// leaves that value's (ReadUvarint's 'ok payload, typed u64 by the evaluator, was ⊤ and refused in S)
+				s.Op, s.Lit = OConst, &core.Term{Kind: core.KInt}
 			case ty == "bool":
 				s.Op, s.Lit = OConst, core.Bool(false)
 			case ty == "f64":
@@ -1884,6 +1888,9 @@ func settleZeros(f *Func, declared []string) {
 		}
 	})
 }
+
+// PlantUZeroOpen leaves the unsigned word's zero an OZero, its fact ⊤ (TestTheZeroOfTheUnsignedWordIsZero).
+var PlantUZeroOpen bool
 
 // opName is the name an application's head calls, or "".
 func opName(t *core.Term) string {

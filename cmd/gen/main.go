@@ -184,6 +184,17 @@ func run(targetDir, src, target, out, name, path string, checked bool, bigRepr s
 				}
 			}
 			text = llvm.FileOf(tg, funcs, "", inner)
+			// A TRIPLE'S RUNTIME (ADR 0123): each export also at the symbol the code generator calls, by its convention. The
+			// evaluator's path wrote none, and windows32's print_int linked no __alldiv (stepfive, (d)(iii))
+			if runtimeCC != "" {
+				for _, u := range us {
+					e, err := llvm.RuntimeEntry(funcs[u.Name], strings.ReplaceAll(u.Local, "-", "_"), runtimeCC)
+					if err != nil {
+						return err
+					}
+					text += "\n" + e
+				}
+			}
 		default:
 			return fmt.Errorf("no code generator for backend %q", backend)
 		}

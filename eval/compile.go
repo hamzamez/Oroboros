@@ -19,6 +19,8 @@ type Unit struct {
 	Name string
 	Func *ir.Func
 	Code string
+	// Local is the export's own name, a triple's runtime entry's symbol (ADR 0123)
+	Local string
 }
 
 // outlineAt is the size below which a block is spliced back: every block where the printer is not LLVM's, for now.
@@ -81,7 +83,7 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	}
 	for _, q := range r.Exports {
 		local := strings.TrimSuffix(q[strings.LastIndex(q, ".")+1:], core.OwnSuffix)
-		u := Unit{Name: prefix + "-" + local}
+		u := Unit{Name: prefix + "-" + local, Local: local}
 		if d := r.Defs[q]; r.Sigs[q] == nil && d != nil && d.Kind == core.KFn && len(d.Params) > 0 && !core.IsTupleBinder(d.Params[0]) {
 			return nil, fmt.Errorf("%s: its parameter %s states no set: a compiled entry point is called from outside the program, which cannot see what is asked of it (ADR 0206)", u.Name, core.ShowName(d.Params[0]))
 		}

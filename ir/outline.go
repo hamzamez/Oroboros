@@ -401,11 +401,27 @@ func (o *outliner) shape(f *Func, r *Region, at, end int, name string) *block {
 	body := append([]Stmt(nil), r.Stmts[at+1:end]...)
 	blk := &Region{Stmts: body, T: TYield}
 	free := freeIn(blk)
-	// a comparison a π inside reads is made again inside, where the π's guard is (W6), and a length it compares
+	// a comparison a π inside reads is made again inside, where the π's guard is (W6), and a length it compares. A STATEMENT MADE
+	// AGAIN READS ITS ARGUMENTS AT THE BLOCK: pure as a function of values, but on LLVM `len t`, or a comparison of strings, reads
+	// t's storage, which may be released by then. So it is made again only where each argument with storage already lives at the
+	// block, free in it as written: words' `decimal(n)`, n = len(ks) taken before ks's release, outlined as a function of ks
+	// called after it, printed a freed header (stepfive, (d)(iii)). PlantLenCopiedFree makes every one again.
+	lives := map[V]bool{}
+	for _, v := range free {
+		lives[o.root(f, v)] = true
+	}
+	alive := func(d *Stmt) bool {
+		for _, a := range d.Args {
+			if (isSized(f.Types[a]) || f.Types[a] == "string" || f.Types[a] == "ptr") && !lives[o.root(f, a)] && !PlantLenCopiedFree {
+				return false
+			}
+		}
+		return true
+	}
 	for again := true; again; {
 		again = false
 		for _, v := range free {
-			if d := o.def[f][v]; d != nil && (o.guard(f, d) || d.Op == OLen || d.Op == OConst) {
+			if d := o.def[f][v]; d != nil && (o.guard(f, d) || d.Op == OLen || d.Op == OConst) && alive(d) {
 				c := *d
 				c.Args, c.Res = append([]V(nil), d.Args...), append([]V(nil), d.Res...)
 				blk.Stmts = append([]Stmt{c}, blk.Stmts...)
@@ -967,3 +983,7 @@ func renumber(r *Region, num func(V) V) *Region {
 // PlantOutlineSlashDot spells a path's "/" as "." in an outlined function's name, as first built: a module under llvm/ then names
 // an LLVM intrinsic (TestAnOutlinedNameIsNoIntrinsics).
 var PlantOutlineSlashDot bool
+
+// PlantLenCopiedFree makes every length a block reads again inside it, as first built: a table's length read after its release
+// (TestALengthIsNotReadAfterItsTable).
+var PlantLenCopiedFree bool

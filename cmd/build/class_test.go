@@ -122,3 +122,34 @@ func TestAnOutlinedNameIsNoIntrinsics(t *testing.T) {
 		t.Error("PlantOutlineSlashDot: built, so this test cannot see an intrinsic's name")
 	}
 }
+
+// A LENGTH IS NOT READ AFTER ITS TABLE (ir/outline.go, shape): a statement the outliner makes again inside a block reads its
+// arguments there, and on LLVM `len t` reads t's storage. words' report took n = len(ks) before ks's release and printed
+// decimal(n) after it; outlined as a function of ks, the length was read from freed memory, an address printed as the count
+// (the book's tale, stepfive (d)(iii)). PlantLenCopiedFree makes every length again.
+func TestALengthIsNotReadAfterItsTable(t *testing.T) {
+	defer newPath()()
+	dir := t.TempDir()
+	exe := filepath.Join(dir, "t.exe")
+	last := func() string {
+		if err := run("../../targets", "../../docs/book/code/words/tale.oro", "windows", exe, "../../lib", false, false, ""); err != nil {
+			t.Fatal(err)
+		}
+		cmd := program(exe)
+		cmd.Dir = "../.." // the program reads its text by the repository's path
+		out, err := cmd.Output()
+		if err != nil {
+			t.Fatal(err)
+		}
+		ls := strings.Split(strings.TrimSpace(string(out)), "\n")
+		return strings.TrimSpace(ls[len(ls)-1])
+	}
+	if got := last(); got != "58 distinct words" {
+		t.Errorf("tale on windows: %q, want 58 distinct words", got)
+	}
+	ir.PlantLenCopiedFree = true
+	defer func() { ir.PlantLenCopiedFree = false }()
+	if got := last(); got == "58 distinct words" {
+		t.Error("PlantLenCopiedFree: 58 still, so this test cannot see a length read after its table's release")
+	}
+}

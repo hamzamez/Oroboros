@@ -244,6 +244,12 @@ func (e *ev) merge(xs []exit, mark ir.V, outer map[int]Val) (Val, map[int]Val, [
 		}
 	}
 	v := e.join(vals, mark, &cols, &res)
+	// THE EMPTY JOIN (ADR 0090): where every other edge crashes, what follows is the open arm's, so a value it knows under a π
+	// leaves it through a φ of that one edge, and the decision gives the φ the arm's fact (room's c ≤ ml after its abandon)
+	crashed := len(open) == 1 && len(open) < len(xs) && !PlantCrashJoinForgets
+	if crashed {
+		v = e.refined(v, open[0].ren, &cols, &res)
+	}
 	st := make(map[int]Val, len(outer))
 	for id := 1; id <= e.nloc; id++ {
 		if _, ok := outer[id]; !ok {
@@ -253,6 +259,9 @@ func (e *ev) merge(xs []exit, mark ir.V, outer map[int]Val) (Val, map[int]Val, [
 			vals[k] = x.store[id]
 		}
 		st[id] = e.join(vals, mark, &cols, &res)
+		if crashed {
+			st[id] = e.refined(st[id], open[0].ren, &cols, &res)
+		}
 	}
 	ren := e.ren
 	defer func() { e.ren = ren }()
@@ -498,3 +507,45 @@ func (e *ev) sayJoin(v Val, c ir.V, xs []exit) {
 		e.said[d.v] = says{no: append(append([]guard{}, e.said[c].no...), outer(of(xs[1].val, false), c+1)...)}
 	}
 }
+
+// refined is v with each leaf an arm renames by a π made a φ of that arm's one edge, its argument the π's name there.
+func (e *ev) refined(v Val, ren map[ir.V]ir.V, cols *[][]Val, res *[]ir.V) Val {
+	switch w := v.(type) {
+	case dyn:
+		if r, ok := ren[w.v]; !ok || r == w.v {
+			return v
+		}
+		for i, c := range *cols {
+			if len(c) == 1 && same(c[0], w, 1<<30) {
+				return dyn{(*res)[i]}
+			}
+		}
+		*cols = append(*cols, []Val{w})
+		f := e.b.Fresh()
+		if s, ok := e.sorts[w.v]; ok {
+			e.sorts[f] = s
+		}
+		if t, ok := e.tagsOf[w.v]; ok {
+			e.tagsOf[f] = t
+		}
+		*res = append(*res, f)
+		return dyn{f}
+	case tup:
+		vs := make([]Val, len(w.vs))
+		for i, x := range w.vs {
+			vs[i] = e.refined(x, ren, cols, res)
+		}
+		return tup{vs}
+	case rec:
+		vs := make([]Val, len(w.vs))
+		for i, x := range w.vs {
+			vs[i] = e.refined(x, ren, cols, res)
+		}
+		return rec{w.labels, vs}
+	}
+	return v
+}
+
+// PlantCrashJoinForgets returns a leaf itself where every other edge crashed, as the evaluator did: K(ℕ*)'s room loses c ≤ ml
+// after its abandon (TestACrashLeavesTheOpenArmsFacts).
+var PlantCrashJoinForgets bool

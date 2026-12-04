@@ -183,35 +183,66 @@ func buildNatCallee(tg *emit.Target, fn, name string) (*Func, error) {
 	if PlantNatFault && fn == "sub" {
 		of = "add" // the planted fault, where the difference is now built
 	}
-	inst, err := emit.NatFunc(tg, of)
-	if err != nil {
-		return nil, err
-	}
-	sig := *inst.Sig
-	sig.Params = append([]core.SigParam(nil), inst.Sig.Params...)
-	for i := range sig.Params {
-		switch {
-		case sig.Params[i].Type == "array int" && PlantNarrowNumeral:
-			sig.Params[i].Type = "array int 0 1"
-		case sig.Params[i].Type == "array int":
-			sig.Params[i].Type = NumeralType(tg)
-		// THE WORD OPERAND'S SET is the one the plan chose the one-pass form for
-		// (limbs.go): a product's any digit, below B, a divisor's [1, 2²⁸)
-		case sig.Params[i].Type == "int" && fn == "mul-small":
-			sig.Params[i].Type = strings.Replace(NumeralType(tg), "array int", "int", 1)
-		case sig.Params[i].Type == "int" && fn == "div-small":
-			sig.Params[i].Type = fmt.Sprintf("int 1 %d", 1<<28-1)
+	// numeral is a header's sets as the plan reads them: a numeral's table its digits', a word operand the one-pass form's
+	numeral := func(in *core.Sig) core.Sig {
+		sig := *in
+		sig.Params = append([]core.SigParam(nil), in.Params...)
+		for i := range sig.Params {
+			switch {
+			case sig.Params[i].Type == "array int" && PlantNarrowNumeral:
+				sig.Params[i].Type = "array int 0 1"
+			case sig.Params[i].Type == "array int":
+				sig.Params[i].Type = NumeralType(tg)
+			// THE WORD OPERAND'S SET is the one the plan chose the one-pass form for
+			// (limbs.go): a product's any digit, below B, a divisor's [1, 2²⁸)
+			case sig.Params[i].Type == "int" && fn == "mul-small":
+				sig.Params[i].Type = strings.Replace(NumeralType(tg), "array int", "int", 1)
+			case sig.Params[i].Type == "int" && fn == "div-small":
+				sig.Params[i].Type = fmt.Sprintf("int 1 %d", 1<<28-1)
+			}
 		}
+		return sig
 	}
-	term := inst.Term
-	if variant {
-		sig.Params = append(sig.Params, core.SigParam{Name: "#tok", Type: "ptr"},
-			core.SigParam{Name: "#ktok", Type: fmt.Sprintf("int 0 %d", tg.MaxLenOf())})
-		term = core.FnClosed(append(append([]string(nil), inst.Term.Params...), "#tok", "#ktok"), inst.Term.Closed())
-	}
-	f, err := Lower(tg, name, &sig, term, Options{Decided: true})
-	if err != nil {
-		return nil, fmt.Errorf("the built-in K(ℕ*)'s %s as a function: %v", fn, err)
+	tok := []core.SigParam{{Name: "#tok", Type: "ptr"}, {Name: "#ktok", Type: fmt.Sprintf("int 0 %d", tg.MaxLenOf())}}
+	var f *Func
+	var sig core.Sig
+	var err error
+	if StageEntry != nil && !PlantTheoryByReducer && NatByEvaluator {
+		// AN INSTANCE IS ITS THEORY MODULE'S ENTRY POINT (step 5(e2), as the double word's): λx̄. fn max_len x̄ under the numeral's
+		// sets, staged by the evaluator; a token variant's two parameters, which its body does not read, are the function's after
+		r, t, s, e := emit.NatEntry(tg, of)
+		if e != nil {
+			return nil, e
+		}
+		sig = numeral(s)
+		r.Defs[theoryEntry], r.Sigs[theoryEntry] = t, &sig
+		if f, err = StageEntry(tg, r, theoryEntry, name); err != nil {
+			return nil, fmt.Errorf("the built-in K(ℕ*)'s %s as a function: %v", fn, err)
+		}
+		if err = decideClaims(tg, f, false); err != nil {
+			return nil, fmt.Errorf("the built-in K(ℕ*)'s %s does not check: %v", fn, err)
+		}
+		if variant {
+			sig.Params = append(sig.Params, tok...)
+			for _, p := range tok {
+				f.Params = append(f.Params, V(len(f.Types)))
+				f.Types = append(f.Types, p.Type)
+			}
+		}
+	} else {
+		inst, e := emit.NatFunc(tg, of)
+		if e != nil {
+			return nil, e
+		}
+		sig = numeral(inst.Sig)
+		term := inst.Term
+		if variant {
+			sig.Params = append(sig.Params, tok...)
+			term = core.FnClosed(append(append([]string(nil), inst.Term.Params...), "#tok", "#ktok"), inst.Term.Closed())
+		}
+		if f, err = Lower(tg, name, &sig, term, Options{Decided: true}); err != nil {
+			return nil, fmt.Errorf("the built-in K(ℕ*)'s %s as a function: %v", fn, err)
+		}
 	}
 	if variant {
 		f.ResultTok = append([]V(nil), f.Params[len(f.Params)-2:]...)
@@ -241,6 +272,10 @@ func buildNatCallee(tg *emit.Target, fn, name string) (*Func, error) {
 	SelectShifts(tg, f)
 	return f, nil
 }
+
+// NatByEvaluator stages K(ℕ*)'s instances by the evaluator (step 5(e2), theoryentry-2026-12-04), off until its instances count
+// as the theory's and their tables have storage. ORO_NATEVAL sets it.
+var NatByEvaluator = os.Getenv("ORO_NATEVAL") != ""
 
 // PlantResultUnproven declares a program function's result a numeral's
 // without asking its body.
@@ -712,3 +747,6 @@ var PlantWidthAtKeptCall bool
 // PlantWidthConflictUnseen compares a class's fixed representations by host type
 // alone, which on LLVM is `ptr` for every table.
 var PlantWidthConflictUnseen bool
+
+// NatCallee is K(ℕ*)'s fn as a program function on tg, built: for the evaluator's test that its staging builds every instance.
+func NatCallee(tg *emit.Target, fn string) (string, error) { return natCallee(tg, fn) }

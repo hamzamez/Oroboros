@@ -1,0 +1,8 @@
+// THE EMPTY JOIN (ADR 0090): room's other edge crashes, so what follows it is its open arm's, m ≤ 1000, and m * m is a
+// word (eval/join_test.go's TestACrashLeavesTheOpenArmsFacts; K(ℕ*)'s room, natnum.oro).
+fn room(ml, n) { if n > ml { abandon("out of memory") } else { n } }
+
+export fn f(n ∈ 0..2^62) (Int) {
+    m = room(1000, n)
+    m * m
+}

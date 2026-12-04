@@ -593,7 +593,7 @@ func runCase(w *strings.Builder, c, work string, keep bool) bool {
 		switch {
 		case failure == "":
 			stale = append(stale, fmt.Sprintf("  %s: skipped because %q, and it builds, runs and agrees: a stale skip. Remove it.", t, why))
-		case !strings.Contains(failure, why):
+		case !anyOf(failure, why):
 			var lines []string
 			for _, l := range strings.Split(strings.TrimSpace(failure), "\n") {
 				if l = strings.TrimSpace(l); l != "" && len(lines) < 4 {
@@ -621,6 +621,16 @@ func runCase(w *strings.Builder, c, work string, keep bool) bool {
 	fmt.Fprintf(w, "ok   %-22s %s  [%s]\n", name,
 		strings.ReplaceAll(ref, "\n", " "), strings.Join(ran, " "))
 	return true
+}
+
+// anyOf says failure states one of why's reasons, `A|B`: one per compiler until step 5(e) deletes the old one.
+func anyOf(failure, why string) bool {
+	for _, r := range strings.Split(why, "|") {
+		if strings.Contains(failure, r) {
+			return true
+		}
+	}
+	return false
 }
 
 // skipRe is a skip with its reason: `// skip: T because "TEXT"`.

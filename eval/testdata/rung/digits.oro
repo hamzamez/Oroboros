@@ -1,0 +1,8 @@
+// a digit sum of 2^64 - 1, printed: print_int's arm above the words is dead, s in 0..180
+use win/print
+fn digitsum(x ∈ 0..2^64-1) (Int) {
+    loop v = x, s = 0 { v == 0 -> s; else -> again(v / 10, s + v % 10) }
+}
+export fn main() {
+    print.print_int(digitsum(2^64-1))
+}

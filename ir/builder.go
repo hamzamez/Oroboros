@@ -199,26 +199,50 @@ func Complete(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked 
 	return f, leg, nil
 }
 
-// holdsWide is a term that asks for an integer above the word where the function does: what PlanBig reads.
+// holdsWide is a term that asks for an integer above the word where the function does: what PlanBig reads. A statement the
+// decision proves never runs (its result ⊥, a region whose guard is empty) asks nothing (ADR 0090): windows' print_int, inlined
+// by the evaluator, has an arm above the words whose `decimal` took a digit sum's loop to K(ℕ*) where its value is a word
+// (u64-digits). PlantDeadArmAsks reads that arm too.
 func holdsWide(tg *emit.Target, f *Func) *core.Term {
-	out := core.Int(0)
+	// the statements that ask, read off their syntax; the facts are computed only where one does
+	var asks []*Stmt
+	var terms []*core.Term
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
+			var t *core.Term
 			switch s.Op {
 			case OCall:
-				if t := core.App(core.Name(s.Name)); emit.MentionsBig(tg.Word, t) {
-					out = t
-				}
+				t = core.App(core.Name(s.Name))
 			case OThe:
-				if t := core.App(core.Name(core.AscribeName), core.Str(s.Type), core.Int(0)); emit.MentionsBig(tg.Word, t) {
-					out = t
-				}
+				t = core.App(core.Name(core.AscribeName), core.Str(s.Type), core.Int(0))
+			default:
+				continue
+			}
+			if emit.MentionsBig(tg.Word, t) {
+				asks, terms = append(asks, s), append(terms, t)
 			}
 		}
 	})
+	if len(asks) == 0 {
+		return core.Int(0)
+	}
+	fs := f.facts
+	if len(fs) != f.NV() && !PlantDeadArmAsks {
+		fs = analyse(tg, f)
+	}
+	out := core.Int(0)
+	for i, s := range asks {
+		if len(s.Res) > 0 && int(s.Res[0]) < len(fs) && fs[s.Res[0]].v.bot && !PlantDeadArmAsks {
+			continue
+		}
+		out = terms[i]
+	}
 	return out
 }
+
+// PlantDeadArmAsks reads a statement the decision proves never runs as asking for the rung (TestADeadArmAsksForNoRung).
+var PlantDeadArmAsks bool
 
 // eraseWide removes the claims above the word of a function that holds nothing there: a range inside it stays a fact.
 func eraseWide(tg *emit.Target, f *Func) {

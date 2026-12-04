@@ -285,9 +285,9 @@ func TestKNStarsInstancesByTheEvaluator(t *testing.T) {
 	for fn, why := range map[string]string{
 		"of":            "is not decided under its parameters' sets", // an operation the reducer's staging proved
 		"div-small":     "is not decided under its parameters' sets",
-		"rem-small":     "requires k != 0",     // the divisor's `where` not assumed at the entry
-		"render":        "`an index` requires", // a fact of the field's length
-		"fit":           "W13",                 // the identity on a fitting numeral returns its parameter
+		"rem-small":     "is not decided under its parameters' sets", // r · 2⁶⁴ read [0, 2¹²⁷]: r one past 2⁶³ − 1, its loop's widening
+		"render":        "`an index` requires",                       // a fact of the field's length
+		"fit":           "W13",                                       // the identity on a fitting numeral returns its parameter
 		"fit-signed":    "W13",
 		"add~tok":       "no token serves its result (ADR 0125)", // the token analysis reads the reducer's returns
 		"sub~tok":       "no token serves its result (ADR 0125)",

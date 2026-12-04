@@ -51,7 +51,9 @@ func libEntry(defs map[string]*core.Term, prefix, fn string, ty struct {
 		sig.Params = append(sig.Params, core.SigParam{Name: p, Type: ty.params[i]})
 	}
 	if ty.divisor {
+		// the divisor's obligation, assumed at the entry as a header's `where` is (the evaluator reads it as written)
 		sig.Where = core.App(core.Name("!="), core.Name(xs[1]), core.Int(0))
+		sig.Written = sig.Where
 	}
 	return t, sig, nil
 }

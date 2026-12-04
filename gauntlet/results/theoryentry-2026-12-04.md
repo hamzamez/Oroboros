@@ -121,8 +121,12 @@ from scratch (`planted.Due`).
   decided by the evaluator (`TestKNStarsInstancesByTheEvaluator`, behind `ir.NatByEvaluator`). The other 10 are pinned by
   their reasons:
   - `of` and `div-small`: an operation not proven;
-  - `rem-small`: the divisor's `where` not assumed at the entry;
-  - `render`: an index;
+  - `rem-small`: its divisor's `where` is now assumed at the entry (`libEntry` sets it as written, as a header's is read). What
+    remains is r · 2⁶⁴ read as [0, 2¹²⁷], one past E, so r's bound is 2⁶³ where r = cur % k is at most 2⁶³ − 1. The two
+    instances' IR_A is the same but for the line claims and one tail choice, and decided from its text alone both read r ⊤.
+    So the reducer's instance is decided by something after staging that the text does not carry; not localized;
+  - `render`: an index claim the claims' prover does not prove (with the claims erased it builds), where the reducer's
+    refinement layer did;
   - `fit` and `fit-signed`: W13, returning their parameter;
   - the four token variants: ADR 0125's analysis does not read the evaluator's returns.
 

@@ -203,8 +203,20 @@ func (e *ev) loop(t Loop, en *env) Val {
 			c.r.Args = nil
 			each(c.val, c.store, func(w Val) { c.r.Args = append(c.r.Args, e.lift(w, c.r)) })
 		}
+		// P3 is of places: what a loop's back edge carries is written over only where it is a buffer's version (a live table or
+		// map, or a dead scope's table, which may be reused in place); a value entering a loop variable is rebound, not written
+		// (render1's q = a, its numeral read again after the loop)
+		live := map[ir.V]bool{}
+		liveAtoms(tup{inits}, live)
+		for id := 1; id <= outer; id++ {
+			if v, ok := e.store[id]; ok {
+				liveAtoms(v, live)
+			}
+		}
 		for _, a := range args {
-			e.writes(dyn{a}, "the loop")
+			if live[a] || PlantLoopWritesValues {
+				e.writes(dyn{a}, "the loop")
+			}
 		}
 		v, st, res := e.merge(xs, mark, e.store)
 		e.store = st
@@ -347,3 +359,37 @@ func (e *ev) undo(s snap) {
 	e.cur.Stmts = e.cur.Stmts[:s.stmts]
 	e.nloc = s.nloc
 }
+
+// liveAtoms are the atoms of v that are a buffer's version: a live table's or map's, or a fresh table's, whose storage the
+// evaluator may write in place.
+func liveAtoms(v Val, out map[ir.V]bool) {
+	mark := func(x Val) {
+		if d, ok := x.(dyn); ok {
+			out[d.v] = true
+		}
+	}
+	switch v := v.(type) {
+	case tup:
+		for _, x := range v.vs {
+			liveAtoms(x, out)
+		}
+	case rec:
+		for _, x := range v.vs {
+			liveAtoms(x, out)
+		}
+	case tab:
+		if v.live || len(v.fresh) > 0 {
+			for _, c := range v.cols {
+				mark(c)
+			}
+		}
+	case mapv:
+		if v.live {
+			mark(v.v)
+		}
+	}
+}
+
+// PlantLoopWritesValues marks every atom a loop's back edge changes as written over, values too: K(ℕ*)'s render1, which reads its
+// numeral after a loop that began with it, is refused (TestATheoryInstanceIsStagedByTheEvaluator's K(ℕ*)).
+var PlantLoopWritesValues bool

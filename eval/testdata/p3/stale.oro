@@ -1,0 +1,10 @@
+// P3 (ADR 0205): x is b's value when it is bound, and the loop writes b over, so x's read after it is refused.
+export fn stale(n ∈ 0..4) (Int) {
+    var b := array { 0 : _ ∈ 0..3 }
+    x = b
+    loop i = 0 {
+        i >= n -> ()
+        else -> { b[i] := 1; again(i + 1) }
+    }
+    x[0]
+}

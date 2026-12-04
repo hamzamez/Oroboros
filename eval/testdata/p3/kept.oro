@@ -1,0 +1,9 @@
+// P3 is of places: t is a value, rebound to q and replaced by the loop, never written over, so its read after the loop stands
+// (K(ℕ*)'s render1, its numeral read after a loop that began with it).
+export fn kept(t ∈ Array(0..9)) (Int) where len(t) >= 1 {
+    r = loop k = 0, q = t {
+        k >= 2 -> q[0]
+        else -> again(k + 1, array { q[0], 0 })
+    }
+    r + t[0]
+}

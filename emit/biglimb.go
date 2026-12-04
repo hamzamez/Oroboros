@@ -162,6 +162,23 @@ var PlantNatBase64 bool
 
 // loadNatLib is K(ℕ*)'s library, as loadLimbLib.
 func loadNatLib(tgt *Target) (*limbLib, error) {
+	forms, err := natForms(tgt)
+	if err != nil {
+		return nil, err
+	}
+	prog, _, err := core.Load(forms)
+	if err != nil {
+		return nil, fmt.Errorf("the built-in K(ℕ*) does not load: %w", err)
+	}
+	env, err := tgt.Env(prog)
+	if err != nil {
+		return nil, fmt.Errorf("the built-in K(ℕ*) does not cover on %s: %w", tgt.Name, err)
+	}
+	return &limbLib{prog: prog, env: env}, nil
+}
+
+// natForms is K(ℕ*)'s library read, at the target's digit and with its planted faults.
+func natForms(tgt *Target) ([]core.Form, error) {
 	src, err := natSource(tgt)
 	if err != nil {
 		return nil, err
@@ -193,15 +210,7 @@ func loadNatLib(tgt *Target) (*limbLib, error) {
 	if err != nil {
 		return nil, fmt.Errorf("the built-in K(ℕ*) does not parse: %w", err)
 	}
-	prog, _, err := core.Load(forms)
-	if err != nil {
-		return nil, fmt.Errorf("the built-in K(ℕ*) does not load: %w", err)
-	}
-	env, err := tgt.Env(prog)
-	if err != nil {
-		return nil, fmt.Errorf("the built-in K(ℕ*) does not cover on %s: %w", tgt.Name, err)
-	}
-	return &limbLib{prog: prog, env: env}, nil
+	return forms, nil
 }
 
 // limbBits is the base's exponent. See bignum.oro: a limb product plus its

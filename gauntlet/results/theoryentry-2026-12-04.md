@@ -85,9 +85,25 @@ from scratch (`planted.Due`).
 
 ## Not built
 
-- **The other theories**: fixed limbs (`emit/limbfunc.go`), K(ℕ\*) (`emit/natnum.oro`, its token variants, ADR 0125) and the
-  limb library (`emit/biglimb.go`). Their instances hold tables and loops, so each is the evaluator's table and loop staging
-  at a theory's entry; the hook is the same.
+- **The other theories**: fixed limbs (`emit/limbfunc.go`) and K(ℕ\*) (`emit/natnum.oro`, its token variants, ADR 0125). K(ℕ\*)
+  was tried the same night, with `emit.NatEntry` (kept) and the hook in `buildNatCallee` (taken back out):
+  - **What stood.** Every one of its 17 operations stages as its module's entry point on windows, in IR within 15% of the
+    reducer's lowering (`band` 631 KB against 601, `mul` 115 against 124). The evaluator stages all of them in 0.4 s,
+    where the reducer takes 3.9.
+  - **What it found.** `render1` was refused by P3 (ADR 0205): its loop begins `q = a` with its numeral, and reads `a` after
+    the loop. The evaluator marked every atom a loop's back edge changes as written over, values too; P3 is of places, so a
+    loop now writes over only a buffer's version, a live table or map, or a fresh one it may reuse in place
+    (`eval/loop.go`). This is a correct program refused, fixed with its witness, which P3 had none of: `stale.oro` refused
+    by its reason, `kept.oro` compiled, and `PlantLoopWritesValues` seen (`TestAPlacesVersionIsNotReadOnceWrittenOver`).
+  - **What failed**, in the full check:
+    - the proof counts went to 20,077 of 20,091 and 2,425 of 2,828: the instances' operations were counted as the programs',
+      where the reducer's were the theory's, counted once per target;
+    - eight programs' instances hold a table with no storage (ADR 0092), so the IR's text did not reprint them;
+    - the check's memory reached its budget, 9.7 GB, and ended it;
+    - the median compile was 1.52× (not judged).
+
+  Each is the next step's: the instances' statements the theory's in the counts, `ir.Storage` on an instance's tables, and
+  the memory measured on one compile first.
 - **The realizations** (`ir/realize.go`): a term over the host's operations, substituted after the decision.
 - **Why a branch inside an expression decides less**: (val x (if c A B)) (yield x) and (branch c A B) are one choice, so where
   the decision proves less of the second (`examples/logic/merge.oro`'s invariant, `examples/map/words.oro`'s capacity, by the

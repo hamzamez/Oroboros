@@ -154,10 +154,11 @@ func TestAClaimIsAFactBesideZ(t *testing.T) {
 			t.Errorf("%s: %q, %v; want 0 4 0 12 0 0 11 0 4", target, got, err)
 		}
 	}
-	emit.PlantClaimErasedBesideZ = true
+	// each compiler's fault while both exist: the old erases the claim at term level, the evaluator's rung at IR level
+	emit.PlantClaimErasedBesideZ, ir.PlantClaimErasedAtTheRung = true, true
 	_, err = runOnMayFail(t, src, "windows")
-	emit.PlantClaimErasedBesideZ = false
-	if err == nil || !strings.Contains(err.Error(), "is held in arbitrary precision") {
+	emit.PlantClaimErasedBesideZ, ir.PlantClaimErasedAtTheRung = false, false
+	if !says(err, "is held in arbitrary precision|cannot be proven to stay inside the word") {
 		t.Errorf("the claim erased: want the program refused, the fault seen, got %v", err)
 	}
 }

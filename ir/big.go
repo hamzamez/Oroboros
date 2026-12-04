@@ -122,7 +122,7 @@ func selectBig(tg *emit.Target, f *Func, sig *core.Sig, bits int, signed, closed
 	// only a result declared `Int` made, with nothing held exactly, is met by
 	// the word: every yield fits.
 	if len(g.b) == 0 && (len(g.dem) == 0 || g.onlyResultDemands()) {
-		eraseTheKeeping(f)
+		eraseTheIf(f, g.erasable, true) // a claim inside the word stays (below)
 		return 0, nil
 	}
 	g.uses = useCounts(f)
@@ -145,7 +145,10 @@ func selectBig(tg *emit.Target, f *Func, sig *core.Sig, bits int, signed, closed
 	if PlantAscribeRenumbered {
 		eraseTheKeeping(f)
 	} else {
-		eraseTheIf(f, keeping, false)
+		// A CLAIM INSIDE THE WORD IS A FACT BESIDE ℤ (the book's finding 152, emit's claimInWord): proven or refused where it is
+		// written, every pass may read it; erased here, a program printing an integer through ℤ's renderer lost every claim it
+		// had proven, tail's n ∈ 0..cap among them. PlantClaimErasedAtTheRung erases it.
+		eraseTheIf(f, g.erasable, false)
 	}
 	if len(f.exactDemand) > 0 && tg.BigRepr == "host" && !PlantRungFactsForgotten {
 		g.ascribe()
@@ -346,6 +349,20 @@ func (g *bigs) fits(v V) bool { return g.fact(v).v.within(g.sLo, g.sHi) }
 func (g *bigs) uLiteral(c *big.Int) bool {
 	return !PlantUConstantSupply && (g.tg.Word.Unsigned || g.tg.Word.Pair) && c.Sign() >= 0 && c.BitLen() <= 64
 }
+
+// erasable is an ascription the rung erases: one that only kept a fact, unless the fact is a claim inside the word (finding 152).
+func (g *bigs) erasable(s *Stmt) bool {
+	return keeping(s) && (!claimInWordIR(g.tg, s.Type) || PlantClaimErasedAtTheRung)
+}
+
+// claimInWordIR says an ascription's set is a range inside the word, a fact every pass may read.
+func claimInWordIR(tg *emit.Target, ty string) bool {
+	lo, hi, ok := core.IntRangeBig(ty)
+	return ok && lo.IsInt64() && hi.IsInt64() && tg.Word.Contains(lo, hi)
+}
+
+// PlantClaimErasedAtTheRung erases a claim inside the word at the rung, as before (TestAClaimInsideTheWordIsKeptByTheRung).
+var PlantClaimErasedAtTheRung bool
 
 // PlantUNoInclusion widens no value of U into ℤ, as before ι_U was built (TestTheUnsignedWordIsIncludedInZ).
 var PlantUNoInclusion bool

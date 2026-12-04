@@ -276,7 +276,16 @@ func (e *ev) where(t Where, en *env) {
 	if p == nil {
 		e.refuse("%s is not decided: %s", t.Def, why)
 	}
-	e.require(p, args, t.Def, e.what(p, args))
+	// as the language says each claim a program writes (emit/requires.go): a case's coverage, an assertion
+	say := ""
+	switch t.Def {
+	case core.CaseCoverDef:
+		say = "a case is not proven exhaustive: what its other arms leave is not inside its last arm: " +
+			core.ShowCaseCover(e.what(p, args)) + " does not follow"
+	case core.AssertDef:
+		say = "an `assert` does not follow at its point: " + e.what(p, args)
+	}
+	e.requireSaying(p, args, t.Def, e.what(p, args), say, "")
 }
 
 // invariant owes a loop's invariant at a state, or assumes it of the head's.

@@ -22,13 +22,13 @@ func TestAPatternsRefusals(t *testing.T) {
 		{"a string", "export fn f(n ∈ 0..100) (Int) {\n    case n {\n        \"x\" -> 1\n        else -> 2\n    }\n}\n", "is no literal pattern"},
 		{"an expression", "export fn f(n ∈ 0..100) (Int) {\n    case n {\n        n + 1 -> 1\n        else -> 2\n    }\n}\n", "is no pattern"},
 		{"integers and Booleans", "export fn f(n ∈ 0..100) (Int) {\n    case n {\n        1 -> 1\n        true -> 2\n        else -> 3\n    }\n}\n", "do not mix"},
-		{"a product the arms do not cover", "export fn f(n ∈ 0..1000) (Int) {\n    case (n % 2, n % 3) {\n        (0, 0) -> 1\n        (0, 1) -> 2\n        (1, 0) -> 4\n        (1, 1) -> 5\n        (1, 2) -> 6\n    }\n}\n", "part 1 == 1 && part 2 == 2 does not follow"},
+		{"a product the arms do not cover", "export fn f(n ∈ 0..1000) (Int) {\n    case (n % 2, n % 3) {\n        (0, 0) -> 1\n        (0, 1) -> 2\n        (1, 0) -> 4\n        (1, 1) -> 5\n        (1, 2) -> 6\n    }\n}\n", "part 1 == 1 && part 2 == 2 does not follow|n % 2 = 1 && n % 3 = 2) does not follow"},
 		{"a box the arms above cover", "export fn f(a ∈ 0..9, b ∈ 0..9) (Int) {\n    case (a, b) {\n        (0, _) -> 1\n        (_, 0) -> 2\n        (0, 0) -> 3\n        _ -> 4\n    }\n}\n", "the arm (0, 0) can never be chosen"},
 		{"`else` after a full product", "export fn f(p ∈ Bool, q ∈ Bool) (1..4) {\n    case (p, q) {\n        (true, _) -> 1\n        (false, _) -> 2\n        else -> 3\n    }\n}\n", "`else` is dead code"},
 		{"two arities", "export fn f(a ∈ 0..9, b ∈ 0..9) (Int) {\n    case (a, b) {\n        (0, 0) -> 1\n        (x, y, z) -> 2\n    }\n}\n", "one case takes one tuple apart"},
 		{"a last arm that jumps, unproven here", "export fn f(n ∈ 0..100) (Int) {\n    loop i = 0 {\n        i < n -> case i % 2 {\n            0 -> again(i + 1)\n            1 -> again(i + 2)\n        }\n        else -> i\n    }\n}\n", "write it as `else`"},
 	} {
-		if _, err := onGo(t, c.src); err == nil || !strings.Contains(err.Error(), c.why) {
+		if _, err := onGo(t, c.src); !says(err, c.why) {
 			t.Errorf("%s: want %q, got %v", c.name, c.why, err)
 		}
 	}

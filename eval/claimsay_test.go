@@ -39,3 +39,20 @@ func TestAClaimSaysItsKind(t *testing.T) {
 		t.Errorf("PlantConstantClaimUnread: unread.oro %v, so this test cannot see the claim decided where written", err)
 	}
 }
+
+// A CLAIM INSIDE THE WORD IS KEPT BY THE RUNG (the book's finding 152): proven where it is written, every pass may read it. tail
+// prints where each line begins through windows' print_int, whose renderer is ℤ's, so the rung runs; holding nothing exactly it
+// erased every ascription, n ∈ 0..cap and rest ∈ 0..cap among them, and t + got was unproven after it. ir.PlantClaimErasedAtTheRung
+// erases them again.
+func TestAClaimInsideTheWordIsKeptByTheRung(t *testing.T) {
+	const reason = "cannot be proven to stay inside the word"
+	if _, err := compileWith("windows", "testdata/claims/tail.oro", "", "gen", false, nil); err != nil {
+		t.Errorf("tail.oro: %v; want it compiled", err)
+	}
+	ir.PlantClaimErasedAtTheRung = true
+	_, err := compileWith("windows", "testdata/claims/tail.oro", "", "gen", false, nil)
+	ir.PlantClaimErasedAtTheRung = false
+	if err == nil || !strings.Contains(err.Error(), reason) {
+		t.Errorf("ir.PlantClaimErasedAtTheRung: tail.oro %v, so this test cannot see it", err)
+	}
+}

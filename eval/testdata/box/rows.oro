@@ -1,0 +1,14 @@
+// A host's table at the host's empty interface (ADR 0045, 0190): csv's ReadAll gives [][]string, one host value, so it enters
+// fmt.Println's any as it is (eval/box_test.go's TestAHostTableEntersTheEmptyInterface).
+use go/encoding/csv
+use go/encoding/csv/Reader as cr
+use go/strings as str
+use go/fmt
+use result
+
+export fn main() {
+    case cr.ReadAll(csv.NewReader(str.NewReader("a,b\nc,d\n"))) {
+        result.'ok(rows) -> fmt.Println(len(rows), rows)
+        result.'err(e) -> fmt.Println("err", e)
+    }
+}

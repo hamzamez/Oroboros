@@ -326,6 +326,7 @@ func (e *ev) applyThreaded(f Val, as []Val, n int) Val {
 func (e *ev) known(v ir.V, ty string) Val {
 	ty = e.tg.UnfoldType("", ty)
 	e.sorts[v] = e.kindOf(ty)
+	e.hostTy[v] = ty
 	live := strings.HasPrefix(ty, "buffer ")
 	if el := core.ArrayElem(ty); el != "" || live {
 		if live {
@@ -648,6 +649,9 @@ func (e *ev) prim(name string, as []Val) Val {
 		vs := e.atoms(as)
 		d := e.one(ir.Stmt{Op: o, Mode: m, Args: vs, Via: v, Src: e.said_(name, as)})
 		e.names[d.v] = e.said_(name, as)
+		if p.Result != "" { // a coercion's declared host type, go.ints's Ints, what a box reads
+			e.hostTy[d.v] = p.Result
+		}
 		if o.IsCmp() {
 			e.sayCompare(d.v, o, as, vs)
 		}

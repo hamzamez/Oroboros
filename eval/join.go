@@ -161,7 +161,17 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 			e.refuse("which function a choice gives is not known before the program runs, and a function is a value of staging " +
 				"(closures-direction.md): apply it in each arm")
 		case tab, graph, rule:
-			return e.join(tables(vs), mark, cols, res)
+			ts := tables(vs)
+			// what is no table beside a table is a disagreement of kinds, refused by its reason: the join's fixed point is a
+			// table on every edge, and a literal it cannot make one recursed here without end
+			for _, t := range ts {
+				switch t.(type) {
+				case tab, graph, rule, absent:
+				default:
+					e.refuse("one arm of a choice gives a table and another %s", kind(t))
+				}
+			}
+			return e.join(ts, mark, cols, res)
 		default:
 			e.refuse("a choice gives %s", kind(v))
 		}
@@ -196,21 +206,46 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 	if tag != "" {
 		e.tagsOf[r] = tag
 	}
+	// A φ OF ONE HOST TYPE IS OF IT: the host's types of its arguments that have one, the rest a constant or an unselected slot's
+	// zero, which has none of its own (a host's result built by its error's test, its payload joined across the two arms)
+	ht, one := "", true
+	for _, v := range vs {
+		if d, ok := v.(dyn); ok {
+			if t, ok := e.hostTy[d.v]; ok {
+				if ht != "" && ht != t {
+					one = false
+				}
+				ht = t
+			}
+		}
+	}
+	if one && ht != "" {
+		e.hostTy[r] = ht
+	}
 	*res = append(*res, r)
 	return dyn{r}
 }
 
-// tables reads an unknown beside a table as one of one column.
+// tables reads an unknown beside a table as one of one column, and a text as its UTF-8, the table a host's string is
+// (ADR 0190 item 3; utf8_encode, ADR 0187): a table of texts read at an unknown index, where an entry was already its bytes.
 func tables(vs []Val) []Val {
 	out := make([]Val, len(vs))
 	for i, v := range vs {
 		out[i] = v
-		if d, ok := v.(dyn); ok {
-			out[i] = tab{shape: dyn{-1}, cols: []Val{d}}
+		switch w := v.(type) {
+		case dyn:
+			out[i] = tab{shape: dyn{-1}, cols: []Val{w}}
+		case lit:
+			if w.t.Kind == core.KStr && !PlantTextNoTable {
+				out[i] = bytesOf(w.t.Str)
+			}
 		}
 	}
 	return out
 }
+
+// PlantTextNoTable leaves a text beside a table as it is: the choice is refused as two kinds (TestATextBesideATableIsItsBytes).
+var PlantTextNoTable bool
 
 // frozen is a live buffer's column at a join with a table, column a static table's, each made where its edge leaves.
 type frozen struct{ c Val }

@@ -346,7 +346,7 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 			for k, x := range g.vs {
 				switch s := e.sortOf(x); s {
 				case "table", "map", "record", "function":
-					if core.ArrayElem(e.tg.UnfoldType("", core.ArrayElem(ty))) == "" {
+					if core.ArrayElem(e.tg.UnfoldType("", core.ArrayElem(ty))) == "" && !e.boxed(x, core.ArrayElem(ty)) {
 						e.refuse("in argument %d of %s: in entry %d of a table: %s is a %s, but %s is required here", i+1, core.ShowName(name), k+1, kind(x), s, core.ShowSet(core.ArrayElem(ty)))
 					}
 				}
@@ -550,3 +550,30 @@ func (e *ev) ensured(f Val, given, as, outs, val []Val) {
 		e.holds(e.over(fmt.Sprintf("%s#ensured%d", g.name, i), c, ns), vs, g.name, true)
 	}
 }
+
+// boxed says a table the host gave enters the set el as one host value: el the host's empty interface, Σ_T T (ADR 0045, 0190), and
+// the table's own host type below it (Subsumes: a frozen table of strings by construction, one of integers by a declared host type,
+// item 4). A table the program made has no host type yet, and stays refused.
+func (e *ev) boxed(x Val, el string) bool {
+	if PlantNoHostTableBoxed {
+		return false
+	}
+	var d dyn
+	switch t := x.(type) {
+	case dyn: // a value of a host type, go.ints's Ints
+		d = t
+	case tab:
+		c, ok := t.cols[0].(dyn)
+		if len(t.cols) != 1 || t.live || !ok {
+			return false
+		}
+		d = c
+	default:
+		return false
+	}
+	ty, ok := e.hostTy[d.v]
+	return ok && e.tg.Subsumes(ty, el)
+}
+
+// PlantNoHostTableBoxed refuses every table at the host's empty interface, as before (TestAHostTableEntersTheEmptyInterface).
+var PlantNoHostTableBoxed bool

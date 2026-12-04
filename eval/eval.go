@@ -25,10 +25,12 @@ type ev struct {
 	nloc  int
 	ren   map[ir.V]ir.V // what the arms around here rename
 	said  map[ir.V]says // what each truth value says
-	lenOf map[ir.V]ir.V // a length's table
-	shape map[int]Val   // the shape of the buffer a tree makes, once a store has said it
-	depth int
-	steps int
+	// hostTy is the type a host declared of a value it gave, the one a box reads (ADR 0045, 0190 item 4)
+	hostTy map[ir.V]string
+	lenOf  map[ir.V]ir.V // a length's table
+	shape  map[int]Val   // the shape of the buffer a tree makes, once a store has said it
+	depth  int
+	steps  int
 	// logic is the formula being made, where a tree means one (logic.go)
 	logic *claimant
 	// inv is the invariant of the loop about to begin, and again what the innermost loop's back edges owe

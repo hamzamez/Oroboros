@@ -71,8 +71,8 @@ type printer struct {
 	own     map[ir.V]bool   // references no host receives (ir.OwnReferences)
 	held    map[ir.V]string // a kept λ's captured variables, each held where it was made
 
-	defs   map[ir.V]*ir.Stmt   // each value's statement
-	folded map[ir.V]*big.Int   // the closed values, each written as its literal (laws.go)
+	defs   map[ir.V]*ir.Stmt // each value's statement
+	folded map[ir.V]*big.Int // the closed values, each written as its literal (laws.go)
 }
 
 // loopCtx is what a loop's body needs at its exits.

@@ -160,6 +160,102 @@ func DoubleFunc(tgt *Target, fn string) (*LimbInstance, error) {
 }
 
 func doubleFunc(tgt *Target, fn string) (*LimbInstance, error) {
+	d, err := prepDouble(tgt, fn)
+	if err != nil {
+		return nil, err
+	}
+	prog, _, err := core.Load(d.forms)
+	if err != nil {
+		return nil, fmt.Errorf("the double word's theory does not load: %w", err)
+	}
+	env, err := tgt.Env(prog)
+	if err != nil {
+		return nil, fmt.Errorf("the double word's theory does not cover on %s: %w", tgt.Name, err)
+	}
+	t, err := d.term(prog.Defs[doublePrefix+d.fn])
+	if err != nil {
+		return nil, err
+	}
+	fail := func(err error) error { return fmt.Errorf("the double word's %s does not check: %w", d.fn, err) }
+	nf, err := core.Normalize(t, env, core.DefaultFuel)
+	if err != nil {
+		return nil, fail(err)
+	}
+	sig := d.sig(nf.Params)
+	if err := Check(tgt, d.name, nf); err != nil {
+		return nil, fail(err)
+	}
+	if err := CheckAgainstSig(tgt, d.name, sig, nf); err != nil {
+		return nil, fail(err)
+	}
+	return &LimbInstance{Name: d.fn, Term: nf, Sig: sig}, nil
+}
+
+// DoubleEntry is the theory's operation fn on tgt as an entry point of its module, for the evaluator to stage (step 5(e2)): the
+// module resolved, the entry's term (fn η-expanded at its constants, as DoubleFunc has it) and its header, whose parameters'
+// sets the staging assumes and whose results' sets it decides as claims, as CheckAgainstSig does on the old path.
+func DoubleEntry(tgt *Target, fn string) (*core.Resolved, *core.Term, *core.Sig, error) {
+	d, err := prepDouble(tgt, fn)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	r, err := core.LoadResolved(d.forms, core.SearchPath(nil), tgt)
+	if err != nil {
+		return nil, nil, nil, fmt.Errorf("the double word's theory does not load: %w", err)
+	}
+	t, err := d.term(r.Defs[doublePrefix+d.fn])
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	return r, t, d.sig(t.Params), nil
+}
+
+// doublePrep is an instance's text and header, read off its name, before either staging.
+type doublePrep struct {
+	fn, name string
+	forms    []core.Form
+	pre      []*core.Term // the constants it is specialized to, in front
+	konst    []*core.Term // per digit parameter: its constant, or nil
+	params   []string     // the free digits' sets
+	results  []string
+}
+
+// term is the instance as a function of its free digits: def itself, or λx̄. def pre x̄ with each constant digit in its place.
+func (d *doublePrep) term(def *core.Term) (*core.Term, error) {
+	if def == nil || def.Kind != core.KFn || len(def.Params) != len(d.pre)+max(len(d.params), len(d.konst)) {
+		return nil, fmt.Errorf("the double word's %s is not a function of %d parameter(s)", d.fn, len(d.pre)+len(d.params))
+	}
+	if len(d.pre) == 0 && d.konst == nil {
+		return def, nil
+	}
+	var xs []string
+	app := append([]*core.Term{core.Name(doublePrefix + d.fn)}, d.pre...)
+	for i, x := range def.Params[len(d.pre):] {
+		if d.konst != nil && d.konst[i] != nil {
+			app = append(app, d.konst[i])
+			continue
+		}
+		xs = append(xs, x)
+		app = append(app, core.Name(x))
+	}
+	return core.Fn(xs, &core.Term{Kind: core.KApp, Kids: app}), nil
+}
+
+// sig is the instance's header over its parameters' names.
+func (d *doublePrep) sig(names []string) *core.Sig {
+	sig := &core.Sig{}
+	if len(d.results) == 1 {
+		sig.Result = d.results[0]
+	} else {
+		sig.Results = d.results
+	}
+	for i, p := range names {
+		sig.Params = append(sig.Params, core.SigParam{Name: p, Type: d.params[i]})
+	}
+	return sig
+}
+
+func prepDouble(tgt *Target, fn string) (*doublePrep, error) {
 	whole := fn
 	fn, mask, masked := strings.Cut(fn, "@")
 	fn, kArg, special := strings.Cut(fn, "~")
@@ -218,7 +314,6 @@ func doubleFunc(tgt *Target, fn string) (*LimbInstance, error) {
 		}
 		ty.params = free
 	}
-	fail := func(err error) error { return fmt.Errorf("the double word's %s does not check: %w", fn, err) }
 	src := doubleSrc
 	// THE INSTANCE AT THE TARGET'S DIGIT: the theory's parameter, its width, and whether the host multiplies two digits into two
 	if w != 64 {
@@ -237,46 +332,6 @@ func doubleFunc(tgt *Target, fn string) (*LimbInstance, error) {
 	if err != nil {
 		return nil, fmt.Errorf("the double word's theory does not parse: %w", err)
 	}
-	prog, _, err := core.Load(forms)
-	if err != nil {
-		return nil, fmt.Errorf("the double word's theory does not load: %w", err)
-	}
-	env, err := tgt.Env(prog)
-	if err != nil {
-		return nil, fmt.Errorf("the double word's theory does not cover on %s: %w", tgt.Name, err)
-	}
-	def, ok := prog.Defs[doublePrefix+fn]
-	if !ok || def.Kind != core.KFn || len(def.Params) != len(pre)+max(len(ty.params), len(konst)) {
-		return nil, fmt.Errorf("the double word's %s is not a function of %d parameter(s)", fn, len(pre)+len(ty.params))
-	}
-	// THE SPECIALIZATION IS AN η-EXPANSION, λx̄. f pre x̄, normalized, as K(ℕ*)'s is (libFunc), a constant digit in its place
-	t := def
-	if len(pre) > 0 || konst != nil {
-		var xs []string
-		app := append([]*core.Term{core.Name(doublePrefix + fn)}, pre...)
-		for i, x := range def.Params[len(pre):] {
-			if konst != nil && konst[i] != nil {
-				app = append(app, konst[i])
-				continue
-			}
-			xs = append(xs, x)
-			app = append(app, core.Name(x))
-		}
-		t = core.Fn(xs, &core.Term{Kind: core.KApp, Kids: app})
-	}
-	nf, err := core.Normalize(t, env, core.DefaultFuel)
-	if err != nil {
-		return nil, fail(err)
-	}
-	sig := &core.Sig{}
-	if len(ty.results) == 1 {
-		sig.Result = ty.results[0]
-	} else {
-		sig.Results = ty.results
-	}
-	for i, p := range nf.Params {
-		sig.Params = append(sig.Params, core.SigParam{Name: p, Type: ty.params[i]})
-	}
 	name := "dbl-" + fn
 	if special {
 		name += "~" + kArg
@@ -284,11 +339,5 @@ func doubleFunc(tgt *Target, fn string) (*LimbInstance, error) {
 	if masked {
 		name += "@" + mask
 	}
-	if err := Check(tgt, name, nf); err != nil {
-		return nil, fail(err)
-	}
-	if err := CheckAgainstSig(tgt, name, sig, nf); err != nil {
-		return nil, fail(err)
-	}
-	return &LimbInstance{Name: fn, Term: nf, Sig: sig}, nil
+	return &doublePrep{fn: fn, name: name, forms: forms, pre: pre, konst: konst, params: ty.params, results: ty.results}, nil
 }

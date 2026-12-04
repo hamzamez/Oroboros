@@ -139,7 +139,7 @@ func (p *printer) halves(v ir.V) (h, l string) {
 	}
 	// A NATURAL'S SIGN EXTENSION IS ITS ZERO EXTENSION: x >> 63 is 0 for x ≥ 0, which the facts prove and the host's compiler
 	// does not know, so the digit is the constant and a product's corrections fold away (ADR 0088)
-	if p.nat(v) {
+	if p.nat(v) || ir.PlantSignedReadNatural {
 		return "uint64(0)", "uint64(" + x + ")"
 	}
 	return "uint64(" + x + " >> 63)", "uint64(" + x + ")"

@@ -948,10 +948,10 @@ func IntegersMid(v0 int, v1 int) int {
 …
     v44l, v44c := bits.Add64(v23l, uint64(((0 - int(((uint64(v25) >> 63)))) & 1)), 0)
 …
-    v55 := ((v44l >> 1))
+    v62 := ((v44l >> 1))
 …
-    v66 := (v62 << 63)
-    return int(((v55 | uint64(v66))))
+    v66 := (v50 << 63)
+    return int(((v62 | uint64(v66))))
 }
 ```
 

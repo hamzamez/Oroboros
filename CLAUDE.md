@@ -135,7 +135,10 @@ leads": step 4 done as the algebra has it, the passes commuting, their fusion no
 reducer deleted; 3. ~~the printers' laws shared in `ir/plan`~~ done (`ir/plan/laws.go`, byte-identical); 4. ~~JavaScript's pair as a theory~~ done ([pairtheory](gauntlet/results/pairtheory-2026-12-04.md): E at a digit of 32 bits, its kernel
 the schoolbook product, 0.94–0.99× the pass; the printers' laws on JavaScript); Q. ~~`-timing`, the windows tree's clock, the JVM tokenizer~~ measured
 (stepfive-2026-12-03 §(d) by the clock: the evaluator no slower on any gauntlet but by layout, the tree 1.025×, the tokenizer 1.06×; `-timing`'s sweep loaded, its
-pairs 1.00×). Step 5(d) waits on the book's seven LOST (exchange L29). **The plan of [assessment-2026-12-01.md](docs/assessment-2026-12-01.md), §5, waits for the rewrite** (the rule hamza's, 2026-11-28: a wrong answer first, then what a
+pairs 1.00×). Step 5(d) waits on the book's seven LOST (exchange L29). **Step 5(e2) begun** ([theoryentry](gauntlet/results/theoryentry-2026-12-04.md)):
+the double word's instances staged by the evaluator as entry points of `emit/double.oro` (`ir.StageEntry`, set by `eval`), with two laws on its IR,
+a difference read only by comparisons with 0 compared by its terms (`ir/difference.go`) and a choice in a function's tail a branch (`ir/tailbranch.go`);
+next the limbs, K(ℕ\*) and the realizations, then e1. **The plan of [assessment-2026-12-01.md](docs/assessment-2026-12-01.md), §5, waits for the rewrite** (the rule hamza's, 2026-11-28: a wrong answer first, then what a
 program needs, a linear extension of what is stated over what): 1. ~~the book's 308, 301, 302, then 304 (a tail under the guarded choice and
 `if`)~~ done, with finding 224 ([tails](gauntlet/results/tails-2026-12-01.md), ADR 0202); 2. Win32's agreed four (a search as a scope, the global heap the target's, FindTextEx's zero; a dialog as a value, its surface first); 3. the book's
 300, 303, 309, 307, 305, 306; 4. a cell's `x'` (branch `cell-prime`), finding 137; 5. the gauntlet's G4 and G3's tally on windows; 6. the run table, then

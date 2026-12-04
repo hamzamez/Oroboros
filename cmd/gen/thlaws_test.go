@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -32,7 +33,7 @@ func TestTheTheorysOrdersAreS(t *testing.T) {
 	if strings.Contains(cmp, translated) || strings.Contains(cmp, decided) {
 		t.Errorf("cmp keeps U's translated or decided order:\n%s", cmp)
 	}
-	if !strings.Contains(cmp, "(v25 < 0)") {
+	if !regexp.MustCompile(`if \(v\d+ < 0\)`).MatchString(cmp) { // the high digit read signed, whatever its name
 		t.Errorf("cmp does not read the signed order:\n%s", cmp)
 	}
 	ir.PlantTheoryOrdersKept = true

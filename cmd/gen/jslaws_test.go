@@ -30,8 +30,8 @@ func TestJavaScriptHasThePrintersLaws(t *testing.T) {
 	}
 	cases := []struct {
 		what, src, target string
-		gone      *regexp.Regexp
-		plant     *bool
+		gone              *regexp.Regexp
+		plant             *bool
 	}{
 		// heron's x · 0, the product's absorbing element
 		{"x · 0", "examples/num/heron.oro", "browser", regexp.MustCompile(`\* 0\)`), &plan.PlantNoAbsorbing},

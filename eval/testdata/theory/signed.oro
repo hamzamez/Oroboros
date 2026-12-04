@@ -1,0 +1,3 @@
+// A product past the word compared with 0: lts at the constant digits (0, 0), the double word's signed order at its site
+// (eval/theory_test.go's TestTheSignedOrderOfTheDoubleWordIsTheWords).
+export fn opposite(x ∈ -2^63..2^63-1, y ∈ -2^63..2^63-1) (Bool) { x * y < 0 }

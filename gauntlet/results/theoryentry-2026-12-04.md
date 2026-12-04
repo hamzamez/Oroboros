@@ -1,0 +1,97 @@
+# A theory's instance is its module's entry point: the double word staged by the evaluator (2026-12-04)
+
+Step 5(e2) of the rewrite ([stepfive](stepfive-2026-12-03.md) §(e)): the targets' own terms through the evaluator, so that the old
+reducer, `core.Normalize`, can go. This step does the double word, the theory every 64-bit host and JavaScript's pair use.
+
+## The algebra
+
+An instance of a theory is the theory module's operation fn at its digits' sets, specialized to its constants:
+λx̄. fn pre x̄, with each constant digit in its place. That is an **entry point of the module**: its parameters' sets the
+header's, its results' sets claims, and its constants static arguments. The evaluator stages entry points (ADR 0203), so the
+partial evaluation at a constant digit, which the reducer did by β, is the evaluator's own: a constant is a static value, and
+what it decides folds.
+
+`ir` cannot import the evaluator, which imports `ir`. So `ir.StageEntry` is a hook, which `eval` sets when it is loaded
+(`eval/theory.go`). `emit.DoubleEntry` gives the module resolved, the term and the header. `ir.buildDoubleCallee` stages
+them, then decides the instance's line claims (`decideClaims`, which does CheckAgainstSig's work on the old path), then takes
+the same passes as before: fusion, the decision, the stages after the rung. Every program a binary that imports `eval`
+compiles, `cmd/gen` and `cmd/build` on either path, now takes its double word's instances from the evaluator. An `ir` test,
+which cannot import `eval`, still takes the reducer's.
+
+## What failed first, and the two laws it found
+
+The instances agreed with the reducer's in meaning at once (the test below), but `double-word`'s `d < 0` printed
+`(v25 + −2⁶³) − (−2⁶³) < 0` where it had printed `v25 < 0`. The reducer had staged σ(h) < 0, ((h + 2⁶³) mod B) − 2⁶³ < 0, by a
+law the evaluator did not have: **ℤ's order is invariant under translation**, so x − y R 0 ⇔ x R y. The orders' laws
+(thlaws) then read (h + 2⁶³) mod B < 2⁶³ as h's sign.
+
+Stated first where the evaluator compares, it refused a correct program, `freq` on Go: a table's size was a difference read
+after its guard. An arm's π of d is a fact of d itself, and x R y gives no interval of d. A π of d stated beside the terms'
+comparison is refused by W6 (Theorem E: a π follows from its own arm's guard). So the law holds where the algebra makes it
+free, **where every reader of the difference is a comparison with 0**. The difference then need not exist, and its names go
+with it: its ascriptions, and its πs against 0 in the arms, whose readers must be such comparisons too. That condition is
+about all of d's readers, so the law is an IR rewrite after staging (`ir/difference.go`), not a step at the comparison.
+`double-word`'s `cmp` by the evaluator is now `v0 < v1`, with no double word at all.
+
+The JVM printed a join variable inside its enclosing one for each `||` and `&&` of the theory, an `if` staged as a value and
+then yielded. **A choice in a tail is a tail** (ADR 0202), so a region that yields exactly its last `if`'s results ends in
+that `if` as its branch (`ir/tailbranch.go`). That is applied where a region's yield is the function's answer: its body and,
+recursively, its branch's arms, the tails the lowerer wrote. Applied first to every `if`'s arms as well, it lost four programs
+on Go (two merges' loop invariants, two maps' capacity) and grew TinyRetroPad by 512 bytes. Inside an expression a branch is
+not what was written, and the decision joins a value's facts differently there; why is not localized.
+
+Two witnesses were found blind on the way, both older than this step. Their planted-fault checks run only in the daily run
+from scratch (`planted.Due`).
+- `TestANaturalsHighDigitIsZero` was blind since 35ab6ad1 (krow): a word's high digit is read in the Go printer's kernel now,
+  so `PlantSignedReadNatural` acts in `halves` too.
+- `TestADoubleWordTable` was blind since 762eb265 (the JVM by the theory): W14's table rules hold where a printer keeps a
+  table of E itself, LLVM's i128 on windows, so that is where its fault is now looked for.
+
+## What was measured
+
+- **Meaning** (`TestATheoryInstanceIsStagedByTheEvaluator`):
+  - 16 operations at both of the theory's widths (Go's 64-bit digit, the browser's 32), the shifts and remainders at five
+    counts each;
+  - each staged by the evaluator, run over ℤ at IR_A by the claims' runner on 19 values (each pair for a binary operation),
+    and compared with ℤ/B² and with the reducer's instance: all equal;
+  - `PlantDoubleNoCarry` is seen.
+- **Answers**: the differential, every case on four targets, passes.
+- **Proofs**: unchanged, 14,335 of 14,349 operations and 2,128 of 2,446 loops. The eval gate passes on four targets: `freq`
+  is not lost, and nothing else moved.
+- **Emitted text**: four files changed, `ybc7289` and `double-word` on Go and the JVM. Each is the same statements, modulo
+  names, in another order: the evaluator stages `abs`'s high digit's xor before the low digit's borrow, and the reducer
+  after.
+- **Book**: chapter 7's `mid-signed` listing, three lines reordered (`v55` is `v62`, the shift reads `v50`); no prose names
+  them (exchange L32).
+
+## Paid and bought
+
+- **Compiler lines**:
+  - `emit/doublefunc.go` +74: the instance's preparation is shared, and `DoubleEntry` is new;
+  - `ir/doubletheory.go` +44: the hook and the evaluator's branch;
+  - `ir/difference.go` 142 and `ir/tailbranch.go` 56, new;
+  - `eval/theory.go` 29, new.
+
+  Nothing is deleted yet: the reducer's branch stays for `ir`'s own tests and for `PlantTheoryByReducer`, until the old
+  program path goes (e1).
+- **Tests**: `eval/theory_test.go`, three tests (the instances' meaning, the signed order at its site, the tail) with their
+  faults: `PlantDoubleNoCarry`, `PlantDifferenceKept` (the reducer's own, now the IR's law's too), `PlantTailIfKept`.
+- **Run time**: not measured. The changed files hold the same operations in another order, which the hosts' compilers
+  schedule; nothing a benchmark covers changed text but `double-word` and `ybc7289`, which no gauntlet times.
+- **Compile time**: not measured on a quiet machine (owed). The 35 instances of the meaning test stage in 1.1 s by both paths
+  together.
+- **Refusals**: none changed.
+- **Rules made less general**: none.
+
+## Not built
+
+- **The other theories**: fixed limbs (`emit/limbfunc.go`), K(ℕ\*) (`emit/natnum.oro`, its token variants, ADR 0125) and the
+  limb library (`emit/biglimb.go`). Their instances hold tables and loops, so each is the evaluator's table and loop staging
+  at a theory's entry; the hook is the same.
+- **The realizations** (`ir/realize.go`): a term over the host's operations, substituted after the decision.
+- **Why a branch inside an expression decides less**: (val x (if c A B)) (yield x) and (branch c A B) are one choice, so where
+  the decision proves less of the second (`examples/logic/merge.oro`'s invariant, `examples/map/words.oro`'s capacity, by the
+  rewrite applied to every `if`'s arms) it is weaker than its algebra. Localized, it is either a defect of the decision's join
+  or a premise of the IR's; owed.
+- **The reducer's branch deleted**: it waits for `ir`'s tests to take the evaluator, which they can only from outside the
+  package (`ir_test` importing `eval`), with e1.

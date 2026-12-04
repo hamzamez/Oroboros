@@ -182,6 +182,10 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 	e.top(body.Region)
 	ir.Prune(p.Target, body.Region, params)
 	f, err = e.b.Finish(irName, params, body.Region)
+	if f != nil {
+		ir.DifferenceCompared(f) // what the reducer's staging did, a law of ℤ's order (ir/difference.go)
+		ir.TailBranches(f)       // a choice in a tail is a tail (ADR 0202, ir/tailbranch.go)
+	}
 	if w := os.Getenv("ORO_IRA"); w != "" && f != nil {
 		os.WriteFile(w, []byte(ir.Print(&ir.Program{Target: p.Target.Name, Stage: ir.StageA, Funcs: []*ir.Func{f}})), 0o644)
 	}

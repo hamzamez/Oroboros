@@ -7025,3 +7025,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `gauntlet/differential/cases/fnv64.oro browser`
 - emitted text changed — `gauntlet/differential/cases/pairs.oro browser`
 - compiler output changed — `gauntlet/differential/cases/pairs.oro browser`
+
+## 2026-12-04 — on 63bb9197, with uncommitted changes
+
+**Reason:** step 5(e2): the double word's instances staged by the evaluator as entry points of emit/double.oro (theoryentry-2026-12-04); a difference read only by comparisons with 0 compared by its terms, and a choice in a function's tail a branch, on the evaluator's IR; the changes are the order of independent pure statements (ybc7289, double-word on Go and the JVM)
+
+1087 runs: 732 emitted, 355 refused; 14335 of 14349 integer operations bounded, 2128 of 2446 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- emitted text changed — `examples/num/ybc7289.oro go`
+- emitted text changed — `examples/num/ybc7289.oro java`
+- emitted text changed — `gauntlet/differential/cases/double-word.oro go`
+- emitted text changed — `gauntlet/differential/cases/double-word.oro java`

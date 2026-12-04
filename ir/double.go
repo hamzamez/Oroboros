@@ -415,8 +415,8 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 }
 
 // PlantSignedReadNatural reads every word entering the double word as a natural, its high digit 0, where the printers read so
-// only a word the facts prove non-negative (the expansion's digits on Go, ir/java's halves): a negative operand's product is then wrong
-// (TestANaturalsHighDigitIsZero, cmd/build).
+// only a word the facts prove non-negative (the Go printer's kernel, its halves, since krow; the expansion's digits; ir/java's
+// halves): a negative operand's product is then wrong (TestANaturalsHighDigitIsZero, cmd/build).
 var PlantSignedReadNatural bool
 
 // inDouble says an interval is the double word's: inside one of i128's two

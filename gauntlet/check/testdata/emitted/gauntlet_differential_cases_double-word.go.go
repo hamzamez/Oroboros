@@ -27,25 +27,25 @@ func GenM7(v0 int) int {
 	v10h := v10h0 + uint64(v0 >> 63)*uint64(3)
 	v12 := int(v10h)
 	v28 := (0 - int(((uint64(v12) >> 63))))
-	v31l, v31c := bits.Sub64(((v10l ^ uint64(v28))), uint64(v28), 0)
-	v31h := 0 - v31c
-	v34 := (v12 ^ v28)
-	v36 := (v34 - v28)
-	v38 := int(v31h)
+	v32 := (v12 ^ v28)
+	v34l, v34c := bits.Sub64(((v10l ^ uint64(v28))), uint64(v28), 0)
+	v34h := 0 - v34c
+	v36 := (v32 - v28)
+	v38 := int(v34h)
 	v39 := (v36 + v38)
 	v52l := uint64(0)
 	v52h := uint64(v39)
-	v53l := (v52l | v31l)
+	v53l := (v52l | v34l)
 	v53h := (v52h | uint64(0))
 	_, v55r := bits.Div64(v53h, v53l, uint64(7))
 	v55 := int(v55r)
-	var v72 int
+	var v74 int
 	if (((uint64(v12) >= uint64(9223372036854775808))) && (!(v55 == 0))) {
-		v72 = (7 - v55)
+		v74 = (7 - v55)
 	} else {
-		v72 = v55
+		v74 = v55
 	}
-	return v72
+	return v74
 }
 
 func GenMid(v0 int, v1 int) int {
@@ -54,11 +54,11 @@ func GenMid(v0 int, v1 int) int {
 	v25 := int(v23h)
 	v44l, v44c := bits.Add64(v23l, uint64(((0 - int(((uint64(v25) >> 63)))) & 1)), 0)
 	v44h := v44c
-	v55 := ((v44l >> 1))
-	v61 := int(v44h)
-	v62 := (v25 + v61)
-	v66 := (v62 << 63)
-	return int(((v55 | uint64(v66))))
+	v49 := int(v44h)
+	v50 := (v25 + v49)
+	v62 := ((v44l >> 1))
+	v66 := (v50 << 63)
+	return int(((v62 | uint64(v66))))
 }
 
 func GenOverflows(v0 int, v1 int) bool {
@@ -73,15 +73,15 @@ func GenQ7(v0 int) int {
 	v10h := v10h0 + uint64(v0 >> 63)*uint64(5)
 	v12 := int(v10h)
 	v28 := (0 - int(((uint64(v12) >> 63))))
-	v31l, v31c := bits.Sub64(((v10l ^ uint64(v28))), uint64(v28), 0)
-	v31h := 0 - v31c
-	v34 := (v12 ^ v28)
-	v36 := (v34 - v28)
-	v38 := int(v31h)
+	v32 := (v12 ^ v28)
+	v34l, v34c := bits.Sub64(((v10l ^ uint64(v28))), uint64(v28), 0)
+	v34h := 0 - v34c
+	v36 := (v32 - v28)
+	v38 := int(v34h)
 	v39 := (v36 + v38)
 	v52l := uint64(0)
 	v52h := uint64(v39)
-	v53l := (v52l | v31l)
+	v53l := (v52l | v34l)
 	v53h := (v52h | uint64(0))
 	v55q, _ := bits.Div64(v53h, v53l, uint64(7))
 	v55 := v55q
@@ -100,10 +100,10 @@ func GenThreeQuarters(v0 int) int {
 	v12 := int(v10h)
 	v31l, v31c := bits.Add64(v10l, uint64(((0 - int(((uint64(v12) >> 63)))) & 3)), 0)
 	v31h := v31c
-	v42 := ((v31l >> 2))
-	v48 := int(v31h)
-	v49 := (v12 + v48)
-	v53 := (v49 << 62)
-	return int(((v42 | uint64(v53))))
+	v36 := int(v31h)
+	v37 := (v12 + v36)
+	v49 := ((v31l >> 2))
+	v53 := (v37 << 62)
+	return int(((v49 | uint64(v53))))
 }
 

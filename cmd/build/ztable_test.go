@@ -285,10 +285,10 @@ func TestADoubleWordTable(t *testing.T) {
 	if errWin == nil {
 		t.Error("no double word: windows should refuse the table")
 	}
-	// on Go the table is the theory's stride (PlantStrideSwapped, TestTheDoubleWordIsItsTheoryOnGo); W14 on the JVM, whose
-	// printer holds a table of the double word itself
+	// on Go and the JVM the table is the theory's stride (PlantStrideSwapped, TestTheDoubleWordIsItsTheoryOnGo, since jvmlaws);
+	// W14 where a printer holds a table of the double word itself, LLVM's i128 on windows
 	ir.PlantW14TableUnread = true
-	_, err = runOn(t, doubleTable, "java")
+	_, err = runOn(t, doubleTable, "windows")
 	ir.PlantW14TableUnread = false
 	if err == nil {
 		t.Error("W14 reading no table of double words should refuse the store into one")

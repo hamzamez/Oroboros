@@ -162,8 +162,10 @@ from scratch (`planted.Due`).
     counts are the baseline's, 14,335 of 14,349 and 2,128 of 2,446. Eight windows texts change by 14 to 512 lines, out of
     800 to 13,600. `TestTheLimbsInstancesByTheEvaluator` holds the counts on fact-limbs and big-divmod against the
     reducer's.
-  - **Owed before the switch is on**: the differential with it on, and the run time of the eight, pow-big's 1.7% more
-    lines first.
+  - **Answers**: the differential with `ORO_LIMBEVAL=1` passes, every case on four targets. With `ORO_NATEVAL=1` as well,
+    11 cases are refused at their build, each by `render`'s known gap, now reached through `LowerLimbs`' callee; no answer
+    is wrong.
+  - **Owed before the limbs' switch is on**: the run time of the eight, pow-big's 1.7% more lines first.
 - **The realizations** (`ir/realize.go`): a term over the host's operations, substituted after the decision.
 - **Why a branch inside an expression decides less**: (val x (if c A B)) (yield x) and (branch c A B) are one choice, so where
   the decision proves less of the second (`examples/logic/merge.oro`'s invariant, `examples/map/words.oro`'s capacity, by the

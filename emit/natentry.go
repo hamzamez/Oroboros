@@ -57,3 +57,27 @@ func libEntry(defs map[string]*core.Term, prefix, fn string, ty struct {
 	}
 	return t, sig, nil
 }
+
+// LimbEntry is the fixed limbs' definition fn at n limbs under the top limb's ceiling lim, as an entry point of its module for
+// the evaluator to stage (LimbFunc's η-expansion at (n, lim), as NatEntry's at the machine's bound).
+func LimbEntry(tgt *Target, fn string, n int, lim int64) (*core.Resolved, *core.Term, *core.Sig, error) {
+	ty, ok := limbSigs[fn]
+	if !ok {
+		return nil, nil, nil, fmt.Errorf("the limb library has no %s", fn)
+	}
+	forms, err := limbForms(tgt)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	// A COMPILER LIBRARY IS THE TARGET'S OWN THEORY, no program: it reads the names the target realizes (the carry check
+	// `trap_if`), which a program's scope hides (ADR 0161), as the old load, which left them to the environment, did
+	r, err := core.LoadResolved(forms, core.SearchPath(nil), core.PlainTheory(tgt.Library()))
+	if err != nil {
+		return nil, nil, nil, fmt.Errorf("the built-in bignum does not load: %w", err)
+	}
+	t, sig, err := libEntry(r.Defs, limbPrefix, fn, ty, []*core.Term{core.Int(int64(n)), core.Int(lim)})
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	return r, t, sig, nil
+}

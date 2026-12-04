@@ -140,7 +140,8 @@ the double word's instances staged by the evaluator as entry points of `emit/dou
 a difference read only by comparisons with 0 compared by its terms (`ir/difference.go`) and a choice in a function's tail a branch (`ir/tailbranch.go`);
 K(ℕ\*)'s instances by the evaluator behind `ir.NatByEvaluator`, every one the reducer builds but `render` (an index claim;
 `TestKNStarsInstancesByTheEvaluator`), found on the way: the empty join on the evaluator's values (ADR 0090) and P3 of places only (ADR 0205);
-next `render`, the counts and storage of its instances, the limbs and the realizations, then e1. **The plan of [assessment-2026-12-01.md](docs/assessment-2026-12-01.md), §5, waits for the rewrite** (the rule hamza's, 2026-11-28: a wrong answer first, then what a
+the fixed limbs' instances likewise behind `ir.LimbByEvaluator`, the counts the reducer's; next `render` (with e1),
+the differential and run time of both switches on, the realizations, then e1. **The plan of [assessment-2026-12-01.md](docs/assessment-2026-12-01.md), §5, waits for the rewrite** (the rule hamza's, 2026-11-28: a wrong answer first, then what a
 program needs, a linear extension of what is stated over what): 1. ~~the book's 308, 301, 302, then 304 (a tail under the guarded choice and
 `if`)~~ done, with finding 224 ([tails](gauntlet/results/tails-2026-12-01.md), ADR 0202); 2. Win32's agreed four (a search as a scope, the global heap the target's, FindTextEx's zero; a dialog as a value, its surface first); 3. the book's
 300, 303, 309, 307, 305, 306; 4. a cell's `x'` (branch `cell-prime`), finding 137; 5. the gauntlet's G4 and G3's tally on windows; 6. the run table, then

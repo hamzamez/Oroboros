@@ -377,13 +377,9 @@ type limbLib struct {
 }
 
 func loadLimbLib(tgt *Target) (*limbLib, error) {
-	src := bigLimbSrc
-	if tgt.HasBig() {
-		src += "\n" + bigLimbHostSrc
-	}
-	forms, err := core.ReadModule(src, "emit/bignum.oro", "big/limb")
+	forms, err := limbForms(tgt)
 	if err != nil {
-		return nil, fmt.Errorf("the built-in bignum does not parse: %w", err)
+		return nil, err
 	}
 	prog, _, err := core.Load(forms)
 	if err != nil {
@@ -394,4 +390,17 @@ func loadLimbLib(tgt *Target) (*limbLib, error) {
 		return nil, fmt.Errorf("the built-in bignum does not cover on %s: %w", tgt.Name, err)
 	}
 	return &limbLib{prog: prog, env: env}, nil
+}
+
+// limbForms is the fixed limbs' library read, with the host's conversions where the target has a bignum.
+func limbForms(tgt *Target) ([]core.Form, error) {
+	src := bigLimbSrc
+	if tgt.HasBig() {
+		src += "\n" + bigLimbHostSrc
+	}
+	forms, err := core.ReadModule(src, "emit/bignum.oro", "big/limb")
+	if err != nil {
+		return nil, fmt.Errorf("the built-in bignum does not parse: %w", err)
+	}
+	return forms, nil
 }

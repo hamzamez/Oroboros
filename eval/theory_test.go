@@ -314,3 +314,28 @@ func TestKNStarsInstancesByTheEvaluator(t *testing.T) {
 		t.Errorf("PlantTokHeldApart: add~tok %v, so this test cannot see the token renumbered", err)
 	}
 }
+
+// THE FIXED LIMBS' INSTANCES BY THE EVALUATOR (step 5(e2)), behind ir.LimbByEvaluator: windows' limb programs compile through
+// them, each operation decided as the reducer's instances' were (the same counts), the library loaded as the target's own
+// theory, which reads the names the target realizes (`trap_if`), where a program's scope hides them (ADR 0161).
+func TestTheLimbsInstancesByTheEvaluator(t *testing.T) {
+	counts := func(src string, by bool) string {
+		t.Helper()
+		ir.LimbByEvaluator = by
+		defer func() { ir.LimbByEvaluator = false }()
+		var b strings.Builder
+		if _, err := compileWith("windows", src, "", "gen", false, func(n string) {
+			if strings.Contains(n, "integer operations bounded") {
+				b.WriteString(n + "\n")
+			}
+		}); err != nil {
+			t.Fatalf("%s (evaluator %v): %v", src, by, err)
+		}
+		return b.String()
+	}
+	for _, src := range []string{"../examples/big/fact-limbs.oro", "../gauntlet/differential/cases/big-divmod.oro"} {
+		if a, b := counts(src, true), counts(src, false); a != b {
+			t.Errorf("%s: by the evaluator\n%s\nby the reducer\n%s", src, a, b)
+		}
+	}
+}

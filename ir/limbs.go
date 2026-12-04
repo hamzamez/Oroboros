@@ -277,15 +277,42 @@ func LowerLimbs(tg *emit.Target, f *Func, rung emit.BigPlan) (int, error) {
 		if c, ok := callees[fn]; ok {
 			return c, nil
 		}
-		inst, err := emit.LimbFunc(tg, fn, n, lim)
-		prefix := "limb-"
+		prefix, nf := "limb-", fn
 		if nat {
-			nf := fn
+			prefix = "nat-"
 			if PlantNatFault && fn == "sub" {
 				nf = "add"
 			}
+		}
+		// AN INSTANCE IS ITS THEORY MODULE'S ENTRY POINT (step 5(e2)), staged by the evaluator where its switch is on, as
+		// buildNatCallee's and the double word's are
+		if StageEntry != nil && !PlantTheoryByReducer && (nat && NatByEvaluator || !nat && LimbByEvaluator) {
+			var r *core.Resolved
+			var t *core.Term
+			var sig *core.Sig
+			var err error
+			if nat {
+				r, t, sig, err = emit.NatEntry(tg, nf)
+			} else {
+				r, t, sig, err = emit.LimbEntry(tg, fn, n, lim)
+			}
+			if err != nil {
+				return nil, err
+			}
+			r.Defs[theoryEntry], r.Sigs[theoryEntry] = t, sig
+			c, err := StageEntry(tg, r, theoryEntry, prefix+fn)
+			if err != nil {
+				return nil, fmt.Errorf("staging the library's %s: %v", fn, err)
+			}
+			if err := decideClaims(tg, c, false); err != nil {
+				return nil, fmt.Errorf("the library's %s does not check: %v", fn, err)
+			}
+			callees[fn] = c
+			return c, nil
+		}
+		inst, err := emit.LimbFunc(tg, fn, n, lim)
+		if nat {
 			inst, err = emit.NatFunc(tg, nf)
-			prefix = "nat-"
 		}
 		if err != nil {
 			return nil, err

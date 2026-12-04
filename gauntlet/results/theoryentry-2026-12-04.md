@@ -151,6 +151,19 @@ from scratch (`planted.Due`).
   written); an earlier reading of this list as ten gaps took the five that fail on both paths for the evaluator's.
   Each is the next step's, with the counts (the instances' statements the theory's), `ir.Storage` on an instance's tables,
   and the memory, measured on one compile first.
+- **The fixed limbs** (`emit/limbfunc.go`), the same night, behind `ir.LimbByEvaluator` (`ORO_LIMBEVAL`): `emit.LimbEntry`, and
+  the hook in `LowerLimbs`' callee. That callee is a second place K(ℕ\*)'s instances were built by `NatFunc` and `Lower`,
+  outside `buildNatCallee`, and it now takes `NatByEvaluator` too.
+  - **What failed first**: every windows limb program was refused, `trap_if` not bound. The carry check is a name the target
+    realizes (R_T), and a program's scope hides those (ADR 0161). A compiler library is no program: it is the target's own
+    theory, read where the old load left such names to the environment. So its load sees the target as `core.PlainTheory` of
+    its library, which hides nothing.
+  - **What was measured**: with the switch on (the emission step alone, from scratch), every program compiles and the proof
+    counts are the baseline's, 14,335 of 14,349 and 2,128 of 2,446. Eight windows texts change by 14 to 512 lines, out of
+    800 to 13,600. `TestTheLimbsInstancesByTheEvaluator` holds the counts on fact-limbs and big-divmod against the
+    reducer's.
+  - **Owed before the switch is on**: the differential with it on, and the run time of the eight, pow-big's 1.7% more
+    lines first.
 - **The realizations** (`ir/realize.go`): a term over the host's operations, substituted after the decision.
 - **Why a branch inside an expression decides less**: (val x (if c A B)) (yield x) and (branch c A B) are one choice, so where
   the decision proves less of the second (`examples/logic/merge.oro`'s invariant, `examples/map/words.oro`'s capacity, by the

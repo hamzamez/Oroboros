@@ -277,6 +277,9 @@ func buildNatCallee(tg *emit.Target, fn, name string) (*Func, error) {
 // as the theory's and their tables have storage. ORO_NATEVAL sets it.
 var NatByEvaluator = os.Getenv("ORO_NATEVAL") != ""
 
+// LimbByEvaluator stages the fixed limbs' instances by the evaluator (step 5(e2)), off until they are its own: ORO_LIMBEVAL.
+var LimbByEvaluator = os.Getenv("ORO_LIMBEVAL") != ""
+
 // PlantResultUnproven declares a program function's result a numeral's
 // without asking its body.
 var PlantResultUnproven bool

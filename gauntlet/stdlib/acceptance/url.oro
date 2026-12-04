@@ -37,9 +37,14 @@ export fn main() {
         }
         result.'err(e) -> fmt.Println(e)
     }
-    case (url.Parse("http://h/a/b/c"), url.Parse("../../x")) {
-        (result.'ok(base), result.'ok(ref)) -> fmt.Println(u.String(u.ResolveReference(base, ref)), u.IsAbs(ref))
-        _ -> fmt.Println("parse failed")
+    // each parse's error read where it fails (errors.md §7.2: a pattern's `_` is the program's binder, and a result's error
+    // is relevant, so `_ -> …` over two results discarded both)
+    case url.Parse("http://h/a/b/c") {
+        result.'ok(base) -> case url.Parse("../../x") {
+            result.'ok(ref) -> fmt.Println(u.String(u.ResolveReference(base, ref)), u.IsAbs(ref))
+            result.'err(e) -> fmt.Println("parse failed", e)
+        }
+        result.'err(e) -> fmt.Println("parse failed", e)
     }
     show(url.Parse("http://[::1"))
     show(url.JoinPath("https://h/a/", "b", "../c"))

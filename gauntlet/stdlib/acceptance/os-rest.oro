@@ -61,9 +61,13 @@ fn body(dir) {
     }
     case os.OpenFile(p, os.`O_TRUNC`() | os.`O_WRONLY`, 0) { result.'ok(f) -> ignore(file.Close(f)); result.'err(e) -> fmt.Println(e) }
     fmt.Println(size(p), size(fp.Join(dir, "missing")))
-    case (os.Stat(p), os.Lstat(p)) {
-        (result.'ok(a), result.'ok(b)) -> fmt.Println(os.SameFile(a, b), mode.IsRegular(fi.Mode(a)))
-        _ -> fmt.Println("stat failed")
+    // each call's error read where it fails (errors.md §7.2: `_ -> …` over two results discarded both relevant errors)
+    case os.Stat(p) {
+        result.'ok(a) -> case os.Lstat(p) {
+            result.'ok(b) -> fmt.Println(os.SameFile(a, b), mode.IsRegular(fi.Mode(a)))
+            result.'err(e) -> fmt.Println("stat failed", e)
+        }
+        result.'err(e) -> fmt.Println("stat failed", e)
     }
     case os.Stat(dir) { result.'ok(d) -> fmt.Println(fi.IsDir(d), mode.IsDir(fi.Mode(d))); result.'err(e) -> fmt.Println(e) }
     fmt.Println(st(os.Chmod(p, 292)), st(os.Truncate(p, 3)), size(p))

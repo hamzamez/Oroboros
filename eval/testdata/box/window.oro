@@ -1,0 +1,15 @@
+// A host's window copied by alloc (ADR 0191): a Buffer's bytes are its memory until the next call that may write it, and
+// alloc is how a program asks for them as a value, so the read after Reset is of the copy (eval/box_test.go's
+// TestAnAllocCopiesAHostsWindow; tally-java's lines).
+use go
+use go/bytes
+use go/bytes/Buffer
+use go/fmt
+
+export fn main() {
+    b = bytes.NewBufferString("first")
+    v = alloc(Buffer.Bytes(b))
+    ignore(Buffer.Reset(b))
+    ignore(Buffer.WriteString(b, "SECOND"))
+    fmt.Println(len(v), bytes.Equal(v, utf8_encode("first")))
+}

@@ -39,3 +39,19 @@ func TestATextBesideATableIsItsBytes(t *testing.T) {
 		t.Errorf("PlantTextNoTable: path-filepath.oro %v, so this test cannot see a text joined as its bytes", err)
 	}
 }
+
+// AN ALLOC COPIES A HOST'S WINDOW (ADR 0191): a table a host gave is a part of its memory until the next call that may write
+// it, a place, and alloc is how a program asks for its value. The evaluator read alloc of any frozen table as the table, so
+// tally-java's lines, copied as ADR 0191 asks, was still a window read after the next call. PlantAllocKeepsWindow reads it so.
+func TestAnAllocCopiesAHostsWindow(t *testing.T) {
+	const reason = "is a window into the host's memory"
+	if _, err := compileWith("go", "testdata/box/window.oro", "", "gen", false, nil); err != nil {
+		t.Errorf("window.oro: %v; want it compiled, its bytes copied", err)
+	}
+	eval.PlantAllocKeepsWindow = true
+	_, err := compileWith("go", "testdata/box/window.oro", "", "gen", false, nil)
+	eval.PlantAllocKeepsWindow = false
+	if err == nil || !strings.Contains(err.Error(), reason) {
+		t.Errorf("PlantAllocKeepsWindow: window.oro %v, so this test cannot see the copy", err)
+	}
+}

@@ -764,7 +764,9 @@ func (e *ev) alloc(v Val) Val {
 	case rule, graph, seg:
 		return e.table(t)
 	case tab:
-		if !t.live {
+		// a frozen table is a value, and its copy is itself; a table a host gave is a window into memory the host may write
+		// (ADR 0191), a place, and alloc is how a program asks for its value: copied, as the old compiler did (tally's lines)
+		if !t.live && !e.hostGave(t) {
 			return t
 		}
 		n := e.length(t)
@@ -1054,3 +1056,20 @@ func keptAt(d core.CellDecl, i int) string {
 	}
 	return ""
 }
+
+// hostGave says a table's one column is a value a host gave (hostTy records it where the host's declaration typed it).
+func (e *ev) hostGave(t tab) bool {
+	if len(t.cols) != 1 || PlantAllocKeepsWindow {
+		return false
+	}
+	d, ok := t.cols[0].(dyn)
+	if !ok {
+		return false
+	}
+	_, ok = e.hostTy[d.v]
+	return ok
+}
+
+// PlantAllocKeepsWindow reads alloc of a host's table as the table itself, as before: tally-java's lines then is a window read
+// after the next call (TestAnAllocCopiesAHostsWindow).
+var PlantAllocKeepsWindow bool

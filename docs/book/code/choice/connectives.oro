@@ -4,6 +4,6 @@ fn or(p, q) { if p { true } else { q } }
 
 fn not(p) { if p { false } else { true } }
 
-export fn written_out(p, q, r) { and(p, or(q, not(r))) }
+export fn written_out(p ∈ Bool, q ∈ Bool, r ∈ Bool) { and(p, or(q, not(r))) }
 
-export fn built_in(p, q, r) { p && (q || !r) }
+export fn built_in(p ∈ Bool, q ∈ Bool, r ∈ Bool) { p && (q || !r) }

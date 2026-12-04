@@ -76,12 +76,12 @@ go	docs/book/code/c/write.oro	1	gen: docs/book/code/c/write.oro: in main: `windo
 go	docs/book/code/choice/chain.oro	0	
 go	docs/book/code/choice/clamp.oro	0	
 go	docs/book/code/choice/connectives.oro	0	
-go	docs/book/code/choice/decided.oro	1	gen: gen-both: cannot determine a type for parameter 2: no header declares it, and it is never passed to an operation or a primitive whose header would fix it
+go	docs/book/code/choice/decided.oro	0	
 go	docs/book/code/choice/equal.oro	0	
 go	docs/book/code/choice/grade.oro	0	
 go	docs/book/code/choice/guard.oro	0	
 go	docs/book/code/choice/if.oro	1	gen: docs/book/code/choice/if.oro: in computed: f is not bound — it is not a parameter, not a definition, and not a primitive on this target
-go	docs/book/code/choice/known.oro	1	gen: gen-first-is-true: cannot determine a type for parameter 1: no header declares it, and it is never passed to an operation or a primitive whose header would fix it
+go	docs/book/code/choice/known.oro	0	
 go	docs/book/code/choice/laws.oro	1	gen: docs/book/code/choice/laws.oro: in same_branches: f is not bound — it is not a parameter, not a definition, and not a primitive on this target
 go	docs/book/code/choice/lazy.oro	1	gen: docs/book/code/choice/lazy.oro: in pure_arguments: f is not bound — it is not a parameter, not a definition, and not a primitive on this target
 go	docs/book/code/choice/leap-years.oro	0	
@@ -253,7 +253,7 @@ go	docs/book/code/def/order.oro	1	gen: docs/book/code/def/order.oro: in inner: h
 go	docs/book/code/def/override.oro	0	
 go	docs/book/code/def/own-decimal.oro	0	
 go	docs/book/code/def/own-name.oro	0	
-go	docs/book/code/def/pair.oro	1	gen: gen-first: cannot determine a type for parameter 1: no header declares it, and it is never passed to an operation or a primitive whose header would fix it
+go	docs/book/code/def/pair.oro	0	
 go	docs/book/code/def/pred.oro	1	gen: docs/book/code/def/pred.oro: in run: g is not bound — it is not a parameter, not a definition, and not a primitive on this target
 go	docs/book/code/def/shadow.oro	1	gen: docs/book/code/def/shadow.oro: in a_binding: f is not bound — it is not a parameter, not a definition, and not a primitive on this target
 go	docs/book/code/def/share.oro	1	gen: docs/book/code/def/share.oro: in at_the_top: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
@@ -304,7 +304,7 @@ go	docs/book/code/fn/capture.oro	1	gen: docs/book/code/fn/capture.oro: in run: h
 go	docs/book/code/fn/claimed.oro	0	
 go	docs/book/code/fn/curry.oro	1	gen: docs/book/code/fn/curry.oro: in both: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
 go	docs/book/code/fn/effects.oro	1	gen: docs/book/code/fn/effects.oro: in in_order: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
-go	docs/book/code/fn/empty.oro	1	gen: gen-nothing-of: cannot determine a type for parameter 1: no header declares it, and it is never passed to an operation or a primitive whose header would fix it
+go	docs/book/code/fn/empty.oro	0	
 go	docs/book/code/fn/fold.oro	1	gen: docs/book/code/fn/fold.oro: in unknown: x is not bound — it is not a parameter, not a definition, and not a primitive on this target
 go	docs/book/code/fn/free.oro	1	gen: docs/book/code/fn/free.oro: in run: y is not bound — it is not a parameter, not a definition, and not a primitive on this target
 go	docs/book/code/fn/helper.oro	0	

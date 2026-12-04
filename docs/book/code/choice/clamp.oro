@@ -6,4 +6,4 @@ fn clamp(v, lo, hi) { max(lo, min(v, hi)) }
 
 export fn all_known() { clamp(15, 0, 10) }
 
-export fn one_unknown(v) { clamp(v, 0, 10) }
+export fn one_unknown(v ∈ Int) { clamp(v, 0, 10) }

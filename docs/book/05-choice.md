@@ -276,9 +276,9 @@ fn or(p, q) { if p { true } else { q } }
 
 fn not(p) { if p { false } else { true } }
 
-export fn written_out(p, q, r) { and(p, or(q, not(r))) }
+export fn written_out(p ∈ Bool, q ∈ Bool, r ∈ Bool) { and(p, or(q, not(r))) }
 
-export fn built_in(p, q, r) { p && (q || !r) }
+export fn built_in(p ∈ Bool, q ∈ Bool, r ∈ Bool) { p && (q || !r) }
 ```
 
 <!-- oro tutorial docs/book/code/choice/connectives.oro -->
@@ -294,7 +294,7 @@ so `q || !p` is `q` there.
 
 <!-- file docs/book/code/choice/decided.oro -->
 ```go
-export fn both(p, q) { p && (q || !p) }
+export fn both(p ∈ Bool, q ∈ Bool) { p && (q || !p) }
 ```
 
 <!-- oro tutorial docs/book/code/choice/decided.oro -->
@@ -619,11 +619,11 @@ A choice among several things is a choice inside a choice:
 
 <!-- file docs/book/code/choice/chain.oro -->
 ```go
-export fn nested(c, d) { if c { 1 } else { if d { 2 } else { 3 } } }
+export fn nested(c ∈ Bool, d ∈ Bool) { if c { 1 } else { if d { 2 } else { 3 } } }
 
-export fn else_if(c, d) { if c { 1 } else if d { 2 } else { 3 } }
+export fn else_if(c ∈ Bool, d ∈ Bool) { if c { 1 } else if d { 2 } else { 3 } }
 
-export fn guards(c, d) {
+export fn guards(c ∈ Bool, d ∈ Bool) {
     case {
         c    -> 1
         d    -> 2
@@ -631,7 +631,7 @@ export fn guards(c, d) {
     }
 }
 
-export fn on_one_line(c, d) { case { c -> 1; d -> 2; else -> 3 } }
+export fn on_one_line(c ∈ Bool, d ∈ Bool) { case { c -> 1; d -> 2; else -> 3 } }
 ```
 
 <!-- oro tutorial docs/book/code/choice/chain.oro -->
@@ -741,9 +741,9 @@ Guards the compiler can decide disappear, as an `if`'s condition does:
 
 <!-- file docs/book/code/choice/known.oro -->
 ```go
-export fn first_is_true(c) { case { true -> 1; c -> 2; else -> 3 } }
+export fn first_is_true(c ∈ Bool) { case { true -> 1; c -> 2; else -> 3 } }
 
-export fn first_is_false(c) { case { false -> 1; c -> 2; else -> 3 } }
+export fn first_is_false(c ∈ Bool) { case { false -> 1; c -> 2; else -> 3 } }
 
 export fn only_else() { case { else -> 3 } }
 
@@ -757,7 +757,7 @@ fn sign(n) {
 
 export fn sign_of_five() { sign(5) }
 
-export fn sign_of(n) { sign(n) }
+export fn sign_of(n ∈ Int) { sign(n) }
 ```
 
 <!-- oro tutorial docs/book/code/choice/known.oro -->
@@ -881,7 +881,7 @@ fn clamp(v, lo, hi) { max(lo, min(v, hi)) }
 
 export fn all_known() { clamp(15, 0, 10) }
 
-export fn one_unknown(v) { clamp(v, 0, 10) }
+export fn one_unknown(v ∈ Int) { clamp(v, 0, 10) }
 ```
 
 <!-- oro tutorial docs/book/code/choice/clamp.oro -->

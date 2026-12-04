@@ -1,6 +1,6 @@
-export fn first_is_true(c) { case { true -> 1; c -> 2; else -> 3 } }
+export fn first_is_true(c ∈ Bool) { case { true -> 1; c -> 2; else -> 3 } }
 
-export fn first_is_false(c) { case { false -> 1; c -> 2; else -> 3 } }
+export fn first_is_false(c ∈ Bool) { case { false -> 1; c -> 2; else -> 3 } }
 
 export fn only_else() { case { else -> 3 } }
 
@@ -14,4 +14,4 @@ fn sign(n) {
 
 export fn sign_of_five() { sign(5) }
 
-export fn sign_of(n) { sign(n) }
+export fn sign_of(n ∈ Int) { sign(n) }

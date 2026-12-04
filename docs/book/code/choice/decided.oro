@@ -1,1 +1,1 @@
-export fn both(p, q) { p && (q || !p) }
+export fn both(p ∈ Bool, q ∈ Bool) { p && (q || !p) }

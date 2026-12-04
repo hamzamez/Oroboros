@@ -5,23 +5,13 @@ LESS	windows	examples/io/roundtrip.oro	step 3: a definition inlined at each call
 LESS	windows	examples/logic/bsearch.oro	step 3: a definition inlined at each call, each copy counted
 LESS	windows	examples/map/twosum.oro	step 3: a definition inlined at each call, each copy counted
 LESS	windows	examples/pe/pe.oro	step 3: a definition inlined at each call, each copy counted
-LOST	go	docs/book/code/choice/chain.oro	ADR 0206: a compiled entry point states its sets
-LOST	go	docs/book/code/choice/clamp.oro	ADR 0206: a compiled entry point states its sets
-LOST	go	docs/book/code/choice/connectives.oro	ADR 0206: a compiled entry point states its sets
 GAINED	go	docs/book/code/claims/no-unequal.oro	proven by the decision on the IR (a guard's difference, a walk's invariant): the chapter to say so
 GAINED	go	docs/book/code/claims/no-walk.oro	proven by the decision on the IR (a guard's difference, a walk's invariant): the chapter to say so
 GAINED	go	docs/book/code/state/no-closure.oro	ADR 0205: a place is a static value, so a λ that writes one is legal
 GAINED	go	docs/book/code/state/no-count.oro	ADR 0205: a place is a static value, so a λ that writes one is legal
 GAINED	go	docs/book/code/state/no-lambda-writes.oro	ADR 0205: a place is a static value, so a λ that writes one is legal
-LOST	windows	docs/book/code/choice/chain.oro	ADR 0206: a compiled entry point states its sets
-LOST	windows	docs/book/code/choice/clamp.oro	ADR 0206: a compiled entry point states its sets
-LOST	windows	docs/book/code/choice/connectives.oro	ADR 0206: a compiled entry point states its sets
-LOST	windows	docs/book/code/choice/decided.oro	ADR 0206: a compiled entry point states its sets
-LOST	windows	docs/book/code/choice/known.oro	ADR 0206: a compiled entry point states its sets
 GAINED	windows	docs/book/code/claims/no-unequal.oro	proven by the decision on the IR (a guard's difference, a walk's invariant): the chapter to say so
 GAINED	windows	docs/book/code/claims/no-walk.oro	proven by the decision on the IR (a guard's difference, a walk's invariant): the chapter to say so
-LOST	windows	docs/book/code/def/pair.oro	ADR 0206: a compiled entry point states its sets
-LOST	windows	docs/book/code/fn/empty.oro	ADR 0206: a compiled entry point states its sets
 GAINED	windows	docs/book/code/state/no-closure.oro	ADR 0205: a place is a static value, so a λ that writes one is legal
 GAINED	windows	docs/book/code/state/no-count.oro	ADR 0205: a place is a static value, so a λ that writes one is legal
 GAINED	windows	docs/book/code/state/no-lambda-writes.oro	ADR 0205: a place is a static value, so a λ that writes one is legal

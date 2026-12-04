@@ -351,6 +351,10 @@ type Func struct {
 	// the target, and its address is the primitive `NAME~addr`. Empty for
 	// every other function.
 	Callback string
+	// Internal marks a function its module keeps to itself in a library, beside the entry points that call it: a program
+	// function the evaluator's entries call, an outlined block, named by its text, which another library may hold too
+	// (llvm.FileOf's inner). In the text as `(internal)`, since the printer reads it (ADR 0038).
+	Internal bool
 	// final says f is IR_P, taken there with its facts (Final): ToP leaves it as it is. In memory only.
 	final bool
 	// same says a parameter is another renamed at every call (Outline), as a π is its source: the verifier reads them as one. In memory only.

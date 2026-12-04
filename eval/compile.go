@@ -42,6 +42,10 @@ func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	return us, err
 }
 
+// PlantUncanonical prints an entry as the outlining left its numbers: the check's ir step then finds its file no print of its
+// text (step 5(d)'s item 1).
+var PlantUncanonical bool
+
 // PlantGeneralVerdict lets the size dial refuse a program that its specialized code would compile.
 var PlantGeneralVerdict bool
 
@@ -132,6 +136,11 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	}
 	for i := range out {
 		f := out[i].Func
+		// THE FILE IS ITS TEXT'S PRINT (ADR 0038): numbered as the text is, in definition order, once the outlining has made its
+		// calls, so printing the text read back writes this file (the old path's lowering ends so)
+		if !PlantUncanonical {
+			ir.Canonicalize(f)
+		}
 		switch backend {
 		case "go":
 			out[i].Code, err = golang.FromFunc(tg, f)

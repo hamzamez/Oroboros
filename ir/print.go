@@ -119,6 +119,9 @@ func funcLines(f *Func) []string {
 	if f.Callback != "" {
 		head += fmt.Sprintf(" (callback %q)", f.Callback)
 	}
+	if f.Internal {
+		head += " (internal)"
+	}
 	return wrap(head, pr.region(f.Body))
 }
 
@@ -428,7 +431,25 @@ func Canonicalize(f *Func) {
 		f.origin = origin
 	}
 	f.Types = types
+	// THE FACTS ARE RENUMBERED WITH THE VALUES: the printer reads them where they are kept (a flag only where the IR proved it), and
+	// a fact left at its old number would speak of another value, dropping a flag it proves or claiming one it does not
+	if f.facts != nil && !PlantFactsUnrenumbered {
+		facts := make([]fact, pr.n)
+		for i := range facts {
+			facts[i] = topFact
+		}
+		for v, n := range pr.num {
+			if n >= 0 && v < len(f.facts) {
+				facts[n] = f.facts[v]
+			}
+		}
+		f.facts = facts
+	}
 }
+
+// PlantFactsUnrenumbered leaves the facts at the old numbers, as before (TestTheFileIsItsTextsPrint: a callee's flags then are another
+// value's).
+var PlantFactsUnrenumbered bool
 
 // PlantNewStoreUnprinted drops a new buffer's storage from the text, as before: TestATablesStorageIsInTheText must see it.
 var PlantNewStoreUnprinted bool

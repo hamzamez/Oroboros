@@ -1899,6 +1899,8 @@ func Callees(tg *emit.Target, f *ir.Func) (map[string]string, []*ir.Func, error)
 	var funcs []*ir.Func
 	for _, c := range ir.Callees(tg, f) {
 		cl := c.Clone()
+		// numbered as its text is (ADR 0038): printing the text read back writes this code
+		ir.Canonicalize(cl)
 		code, err := FromFunc(tg, cl)
 		if err != nil {
 			return nil, nil, err

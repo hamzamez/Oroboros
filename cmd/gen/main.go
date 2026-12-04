@@ -171,7 +171,12 @@ func run(targetDir, src, target, out, name, path string, checked bool, bigRepr s
 				for n, c := range cs {
 					funcs[n], inner[n] = c, true
 				}
-				irFuncs = append(append(irFuncs, u.Func), fs...)
+				irFuncs = append(irFuncs, u.Func)
+				for _, g := range fs { // in the text as the file has them, kept to the module (ADR 0038)
+					g = g.Clone()
+					g.Internal = inner[g.Name]
+					irFuncs = append(irFuncs, g)
+				}
 			}
 			if irOut != "" {
 				if err := os.WriteFile(irOut, []byte(ir.Print(&ir.Program{Target: target, Stage: ir.StageP, Funcs: irFuncs})), 0o644); err != nil {

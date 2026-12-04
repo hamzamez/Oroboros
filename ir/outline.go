@@ -95,6 +95,8 @@ type outliner struct {
 	byKey map[string][]*shared
 	// inLoop holds the regions inside a loop's body, where a block runs once an iteration (chosenAfter)
 	inLoop map[*Region]bool
+	// erased is, of each function, each π erased and its source: a block shaped before the erasure names it among its arguments
+	erased map[*Func]map[V]V
 }
 
 // guard says a statement is a comparison: the language's, or a host's the verifier reads as one (callRel), pure, so made again where
@@ -360,6 +362,36 @@ func (o *outliner) loops(r *Region, in bool) {
 	o.loops(r.Else, in)
 }
 
+// PlantPiKept keeps a π whose justification an outlined call carried away: the text's choice then has πs its guard does not
+// imply (TestTheFileIsItsTextsPrint).
+var PlantPiKept bool
+
+// PlantSameUnread leaves a shared parameter's uses its own, as before: the text then has a π another name's guard justifies
+// (TestTheFileIsItsTextsPrint).
+var PlantSameUnread bool
+
+// renameUses renames every value r and the regions in it read, by to: π sources, operands, storage, exits and conditions.
+func renameUses(r *Region, to func(V) V) {
+	vs := func(xs []V) {
+		for i, x := range xs {
+			xs[i] = to(x)
+		}
+	}
+	(&Func{Body: r}).Walk(func(q *Region) {
+		for i := range q.Pis {
+			q.Pis[i].Of, q.Pis[i].Other = to(q.Pis[i].Of), to(q.Pis[i].Other)
+		}
+		for i := range q.Stmts {
+			vs(q.Stmts[i].Args)
+			vs(q.Stmts[i].Store)
+		}
+		vs(q.Args)
+		if q.T == TBranch {
+			q.Cond = to(q.Cond)
+		}
+	})
+}
+
 // PlantCaseOfCaseOutlined outlines a block whose truth value its region then chooses by, as before (TestACaseOfACaseStaysTogether).
 var PlantCaseOfCaseOutlined bool
 
@@ -382,6 +414,64 @@ func (o *outliner) shape(f *Func, r *Region, at, end int, name string) *block {
 			}
 		}
 		free = freeIn(blk)
+	}
+	// A π WHOSE JUSTIFICATION THE CALL CARRIES AWAY IS ERASED: a truth value the block makes and returns, not one comparison made
+	// again after it (a disjunction, a host's test), may choose what follows, and that choice's πs then have a guard the text does
+	// not show to imply them (W6, Theorem E). At IR_P the decision is done, and a π is the identity on its value: its readers read
+	// its source, and nothing the text says is unjustified (os.classify's not-found?, step 5(d)'s item 1). Keeping the block in
+	// place instead cost TinyRetroPad a kilobyte. It is done before the block's results are chosen, so a π's source the arms now read
+	// is one of them.
+	if !PlantPiKept {
+		// the truth values the block makes, not one comparison, that what follows reads: its results-to-be
+		made := map[V]bool{}
+		after := map[V]bool{}
+		for _, v := range freeIn(&Region{Stmts: r.Stmts[end+1:], T: r.T, Args: r.Args, Cond: r.Cond, Then: r.Then, Else: r.Else}) {
+			after[v] = true
+		}
+		for i := range body {
+			for _, v := range body[i].Res {
+				if after[v] && f.Types[v] == "bool" && !o.guard(f, &body[i]) {
+					made[v] = true
+				}
+			}
+		}
+		erase := func(arm *Region) {
+			if len(arm.Pis) == 0 {
+				return
+			}
+			of := map[V]V{}
+			if o.erased == nil {
+				o.erased = map[*Func]map[V]V{}
+			}
+			if o.erased[f] == nil {
+				o.erased[f] = map[V]V{}
+			}
+			for _, p := range arm.Pis {
+				of[p.V] = p.Of
+				o.erased[f][p.V] = p.Of
+			}
+			arm.Pis = nil
+			renameUses(arm, func(v V) V {
+				for i := 0; i < 8; i++ {
+					w, ok := of[v]
+					if !ok {
+						return v
+					}
+					v = w
+				}
+				return v
+			})
+		}
+		for i := end + 1; i < len(r.Stmts); i++ {
+			if st := &r.Stmts[i]; st.Op == OIf && len(st.Args) > 0 && made[st.Args[0]] && len(st.Sub) == 2 {
+				erase(st.Sub[0])
+				erase(st.Sub[1])
+			}
+		}
+		if r.T == TBranch && made[r.Cond] {
+			erase(r.Then)
+			erase(r.Else)
+		}
 	}
 	// its results, what it makes that what follows reads; a comparison what follows reads is made after the call, where a π's guard
 	// is (W6)
@@ -408,6 +498,7 @@ func (o *outliner) shape(f *Func, r *Region, at, end int, name string) *block {
 			}
 		}
 	}
+
 	blk.Args = b.res
 	b.free = free
 	fn := &Func{}
@@ -566,6 +657,22 @@ func (o *outliner) group(bs []*block) {
 				}
 			}
 		}
+		// AND THE BODY READS THEM AS ONE: a parameter every call gives another's value is that value, so its uses are the other's.
+		// The text then says it (ADR 0038): a π the guard of another name justifies (len %2 beside len %0) is W6's again, where
+		// same alone, in memory, had told the verifier and the text did not (sort.pass, step 5(d)'s item 1)
+		if len(g.same) > 0 && !PlantSameUnread {
+			to := func(v V) V {
+				for i := 0; i < 8; i++ {
+					w, ok := g.same[v]
+					if !ok {
+						return v
+					}
+					v = w
+				}
+				return v
+			}
+			renameUses(g.Body, to)
+		}
 		g.Params = append(g.Params, extra...)
 		if len(g.Results) == 0 { // a call has a value: what does only effects answers 0, which nothing reads
 			z := V(len(g.Types))
@@ -657,6 +764,16 @@ func (o *outliner) callOf(b *block, g *Func, varies map[int]bool) {
 	{
 		{
 			args := append([]V(nil), b.free...)
+			for i, v := range args { // a π erased since the block was shaped is its source (shape's erasure)
+				for k := 0; k < 8; k++ {
+					w, ok := o.erased[b.f][v]
+					if !ok {
+						break
+					}
+					v = w
+				}
+				args[i] = v
+			}
 			var call []Stmt
 			for i, v := range b.consts {
 				if varies[i] {

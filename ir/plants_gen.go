@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 292 planted faults, registered so that a memo can key on the active ones.
+// 295 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddressInferred":              &PlantAddressInferred,
@@ -87,6 +87,7 @@ func init() {
 		"PlantEntryParamUnseeded":           &PlantEntryParamUnseeded,
 		"PlantExactDemandOff":               &PlantExactDemandOff,
 		"PlantExpansionRedecided":           &PlantExpansionRedecided,
+		"PlantFactsUnrenumbered":            &PlantFactsUnrenumbered,
 		"PlantFieldCopyEscapes":             &PlantFieldCopyEscapes,
 		"PlantFieldReadTwice":               &PlantFieldReadTwice,
 		"PlantFillDead":                     &PlantFillDead,
@@ -183,6 +184,7 @@ func init() {
 		"PlantPathSpelled":                  &PlantPathSpelled,
 		"PlantPendingAllRoots":              &PlantPendingAllRoots,
 		"PlantPiFault":                      &PlantPiFault,
+		"PlantPiKept":                       &PlantPiKept,
 		"PlantPiOfAnInteger":                &PlantPiOfAnInteger,
 		"PlantPointUndecided":               &PlantPointUndecided,
 		"PlantPowBoundClipped":              &PlantPowBoundClipped,
@@ -228,6 +230,7 @@ func init() {
 		"PlantRungFactsForgotten":           &PlantRungFactsForgotten,
 		"PlantRungNeedsNothing":             &PlantRungNeedsNothing,
 		"PlantRungOpaque":                   &PlantRungOpaque,
+		"PlantSameUnread":                   &PlantSameUnread,
 		"PlantScopeNoJoin":                  &PlantScopeNoJoin,
 		"PlantSecondClassUnchecked":         &PlantSecondClassUnchecked,
 		"PlantSharedConstantMoved":          &PlantSharedConstantMoved,

@@ -221,7 +221,14 @@ func printText(targets map[string]*emit.Target, source, target string, p *ir.Pro
 	case "java":
 		return emit.JavaFile(strings.TrimSuffix(emittedName(source, target), ".java"), funcs), nil
 	case "llvm":
-		return llvm.File(tg, funcs, ""), nil
+		// the functions the text marks internal stay so, as the file has them (the evaluator's callees)
+		inner := map[string]bool{}
+		for _, f := range p.Funcs {
+			if f.Internal {
+				inner[f.Name] = true
+			}
+		}
+		return llvm.FileOf(tg, funcs, "", inner), nil
 	}
 	return emit.File("gauntlet", funcs), nil
 }

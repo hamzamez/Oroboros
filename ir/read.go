@@ -100,6 +100,12 @@ func (rd *reader) program(t *core.Term) (*Program, error) {
 }
 
 func (rd *reader) function(t *core.Term) (*Func, error) {
+	// a function its module keeps internal, `(internal)`, last before the body
+	internal := false
+	if n := len(t.Kids); n >= 6 && head(t.Kids[n-2]) == "internal" && len(t.Kids[n-2].Kids) == 1 {
+		internal = true
+		t = &core.Term{Kind: t.Kind, Kids: append(append([]*core.Term(nil), t.Kids[:n-2]...), t.Kids[n-1])}
+	}
 	// a callback's claim, `(callback "Q")`, between the results and the body
 	callback := ""
 	if len(t.Kids) == 6 && head(t.Kids[4]) == "callback" && len(t.Kids[4].Kids) == 2 && t.Kids[4].Kids[1].Kind == core.KStr {
@@ -110,9 +116,9 @@ func (rd *reader) function(t *core.Term) (*Func, error) {
 		t = &core.Term{Kind: t.Kind, Kids: append([]*core.Term{t.Kids[0], core.Name(t.Kids[1].Str)}, t.Kids[2:]...)}
 	}
 	if len(t.Kids) != 5 || t.Kids[1].Kind != core.KName || head(t.Kids[2]) != "params" || head(t.Kids[3]) != "results" {
-		return nil, fmt.Errorf("(func NAME (params …) (results …) [(callback \"Q\")] (region …))")
+		return nil, fmt.Errorf("(func NAME (params …) (results …) [(callback \"Q\")] [(internal)] (region …))")
 	}
-	f := &Func{Name: t.Kids[1].Name, Callback: callback}
+	f := &Func{Name: t.Kids[1].Name, Callback: callback, Internal: internal}
 	rd.f = f
 	for _, pt := range t.Kids[2].Kids[1:] {
 		v, err := rd.param(pt)

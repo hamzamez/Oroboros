@@ -37,3 +37,28 @@ func TestATablesStorageIsInTheText(t *testing.T) {
 		t.Error("PlantNewStoreUnprinted: the storage is printed still, so this test cannot see it")
 	}
 }
+
+// AN INTERNAL FUNCTION IS IN THE TEXT (ADR 0038): which functions a module keeps to itself in a library is the LLVM printer's
+// input (llvm.FileOf's inner), the evaluator's callees and outlined blocks, so the text carries it, `(internal)`, read back as
+// it was written.
+func TestAnInternalFunctionIsInTheText(t *testing.T) {
+	const text = `(ir 1
+  (target windows)
+  (stage P)
+  (ops const yield)
+  (func g (params) (results (int 1 1)) (internal)
+    (region
+      (val (%0 (int 1 1)) (const 1))
+      (yield %0))))
+`
+	p, err := Read(text)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !p.Funcs[0].Internal {
+		t.Error("(internal) is not read")
+	}
+	if again := Print(p); again != text {
+		t.Errorf("print ∘ read is not the text:\n%s", again)
+	}
+}

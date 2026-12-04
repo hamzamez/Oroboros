@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"oroboros/eval"
+	"oroboros/ir"
 )
 
 // A HOST'S TABLE ENTERS THE HOST'S EMPTY INTERFACE (ADR 0045, 0190): Σ_T T takes every type whose value is one host value
@@ -53,5 +54,22 @@ func TestAnAllocCopiesAHostsWindow(t *testing.T) {
 	eval.PlantAllocKeepsWindow = false
 	if err == nil || !strings.Contains(err.Error(), reason) {
 		t.Errorf("PlantAllocKeepsWindow: window.oro %v, so this test cannot see the copy", err)
+	}
+}
+
+// THE UNSIGNED WORD IS AN INTEGER TO THE LOGIC: U = [0, 2⁶⁴) ⊂ ℤ, its operations ℤ's exact ones while claims are decided, so a
+// guard's π bounds it there as it bounds a range. The evaluator types a parameter of 0..2⁶⁴−1 as U at its entry, and the claims'
+// prover read U as no integer, so windows32's runtime, __aulldiv dividing by a y below 2³² under `y < 4294967296`, was refused
+// (step 5(d)'s item 2). PlantU64NoInteger reads it so again.
+func TestTheUnsignedWordIsAnIntegerToTheLogic(t *testing.T) {
+	const reason = "udiv_2by1_32 requires"
+	if _, err := compileWith("windows32", "../lib/rt/i686.oro", "", "rt", false, nil); err != nil {
+		t.Errorf("lib/rt/i686.oro: %v; want it compiled, each divisor bounded by its guard", err)
+	}
+	ir.PlantU64NoInteger = true
+	_, err := compileWith("windows32", "../lib/rt/i686.oro", "", "rt", false, nil)
+	ir.PlantU64NoInteger = false
+	if err == nil || !strings.Contains(err.Error(), reason) {
+		t.Errorf("PlantU64NoInteger: the runtime %v, so this test cannot see U read as an integer", err)
 	}
 }

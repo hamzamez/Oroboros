@@ -505,7 +505,15 @@ func (x *prover) valueName(v V) string {
 	return fmt.Sprintf("v%d", v)
 }
 
-func isInt(t string) bool { return strings.HasPrefix(t, "int") }
+// isInt says a value of type t is an integer to the logic: a range, the word, and the unsigned word U = [0, 2⁶⁴), a set of
+// integers whose operations are ℤ's exact ones while claims are decided (fusion's wrapping comes after them). U read as no
+// integer left a π's bound on it unread, windows32's __aulldiv dividing by a y below 2³² refused (step 5(d)'s item 2).
+func isInt(t string) bool {
+	return strings.HasPrefix(t, "int") || t == core.U64Type && !PlantU64NoInteger
+}
+
+// PlantU64NoInteger reads U as no integer, as before (TestTheUnsignedWordIsAnIntegerToTheLogic).
+var PlantU64NoInteger bool
 
 // arith is a product, a quotient or a bit operation: exact by a constant, and a variable with what is known of it.
 func (x *prover) arith(o Op, a, b presburger.Lin) presburger.Lin {

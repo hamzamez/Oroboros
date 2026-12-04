@@ -757,7 +757,7 @@ fn sign(n) {
 
 export fn sign_of_five() { sign(5) }
 
-export fn sign_of(n ∈ Int) { sign(n) }
+export fn sign_of(n ∈ -2^63..2^63-1) { sign(n) }
 ```
 
 <!-- oro tutorial docs/book/code/choice/known.oro -->
@@ -881,7 +881,7 @@ fn clamp(v, lo, hi) { max(lo, min(v, hi)) }
 
 export fn all_known() { clamp(15, 0, 10) }
 
-export fn one_unknown(v ∈ Int) { clamp(v, 0, 10) }
+export fn one_unknown(v ∈ -2^63..2^63-1) { clamp(v, 0, 10) }
 ```
 
 <!-- oro tutorial docs/book/code/choice/clamp.oro -->

@@ -1021,11 +1021,11 @@ fn snd(p) { p(fn(a, b) { b }) }
 
 fn swap(p) { pair(snd(p), fst(p)) }
 
-export fn first(u ∈ Int, v ∈ Int) { fst(pair(u, v)) }
+export fn first(u ∈ -2^63..2^63-1, v ∈ -2^63..2^63-1) { fst(pair(u, v)) }
 
-export fn second(u ∈ Int, v ∈ Int) { snd(pair(u, v)) }
+export fn second(u ∈ -2^63..2^63-1, v ∈ -2^63..2^63-1) { snd(pair(u, v)) }
 
-export fn swapped(u ∈ Int, v ∈ Int) { fst(swap(pair(u, v))) }
+export fn swapped(u ∈ -2^63..2^63-1, v ∈ -2^63..2^63-1) { fst(swap(pair(u, v))) }
 ```
 
 <!-- oro tutorial docs/book/code/def/pair.oro -->

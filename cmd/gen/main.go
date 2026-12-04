@@ -36,7 +36,8 @@ func main() {
 	checked := flag.Bool("checked", false,
 		"rewrite integer operations the compiler cannot bound to the target's checked form")
 	flag.StringVar(&runtimeCC, "runtime", "", "print each export also at its own name, with this LLVM calling convention (`x86_stdcallcc`): the module is a triple's runtime, what its code generator calls (ADR 0123)")
-	flag.BoolVar(&useEval, "eval", false, "stage the program by the evaluator (docs/spec/eval.md), while it is built beside the old compiler")
+	flag.BoolVar(&useEval, "eval", false, "stage the program by the evaluator (docs/spec/eval.md), beside the old compiler until step 5(d) makes it the default")
+	flag.BoolFunc("reducer", "stage the program by the old reducer, until step 5(e) deletes it (rewrite-research §6)", func(string) error { useEval = false; return nil })
 	cpuprofile := flag.String("cpuprofile", "", "write a CPU profile of this compile to `FILE` (go tool pprof)")
 	flag.StringVar(&irOut, "ir", "", "also lower what the backend receives to the IR (docs/spec/ir.md), verify it, and write its canonical text to `FILE`; a lowering or verification failure is written to FILE.err and changes nothing that is emitted")
 	flag.StringVar(&goPackage, "package", "gauntlet", "the Go package the emitted file declares, on a target whose backend is Go: an identifier, not `_` and not a keyword")
@@ -77,7 +78,7 @@ func main() {
 	}
 }
 
-var useEval bool
+var useEval = false // the evaluator by -eval; the default at step 5(d) (stepfive-2026-12-03, its list), -reducer the old one until 5(e)
 
 func run(targetDir, src, target, out, name, path string, checked bool, bigRepr string) error {
 	// each file its own imports, as cmd/build has them: a compile refused
@@ -181,7 +182,22 @@ func run(targetDir, src, target, out, name, path string, checked bool, bigRepr s
 		default:
 			return fmt.Errorf("no code generator for backend %q", backend)
 		}
-		return os.WriteFile(out, []byte(text), 0o644)
+		// THE IR'S TEXT on every backend, the printers' whole input (ADR 0038): the entry points as printed, which the check's
+		// ir step reprints each program from; LLVM's above, with the functions each calls
+		if irOut != "" && backend != "llvm" {
+			var irFuncs []*ir.Func
+			for _, u := range us {
+				irFuncs = append(irFuncs, u.Func)
+			}
+			if err := os.WriteFile(irOut, []byte(ir.Print(&ir.Program{Target: target, Stage: ir.StageP, Funcs: irFuncs})), 0o644); err != nil {
+				return err
+			}
+		}
+		if err := os.WriteFile(out, []byte(text), 0o644); err != nil {
+			return err
+		}
+		fmt.Printf("wrote %s\n", out)
+		return nil
 	}
 	prog, terms, err := core.LoadWithDefs(forms, core.SearchPath(libDirs(src, path)), tg)
 	if err != nil {

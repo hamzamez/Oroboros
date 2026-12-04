@@ -43,7 +43,8 @@ func main() {
 		fmt.Fprintf(os.Stderr, "usage: build [-target=NAME] [-o ARTIFACT] SRC.oro\n\n")
 		flag.PrintDefaults()
 	}
-	flag.BoolVar(&useEval, "eval", false, "stage the program by the evaluator (docs/spec/eval.md), while it is built beside the old compiler")
+	flag.BoolVar(&useEval, "eval", false, "stage the program by the evaluator (docs/spec/eval.md), beside the old compiler until step 5(d) makes it the default")
+	flag.BoolFunc("reducer", "stage the program by the old reducer, until step 5(e) deletes it (rewrite-research §6)", func(string) error { useEval = false; return nil })
 	flag.Parse()
 	if flag.NArg() != 1 {
 		flag.Usage()
@@ -373,7 +374,7 @@ func firstLine(s string) string {
 var lastCode string
 
 // useEval takes the program through the evaluator (docs/spec/eval.md).
-var useEval bool
+var useEval = false // the evaluator by -eval; the default at step 5(d) (stepfive-2026-12-03, its list), -reducer the old one until 5(e)
 
 // reduced is the old compiler's way to the entry point's function: the residual, its definitions kept, the pipeline.
 func reduced(tg *emit.Target, forms []core.Form, src, target, path string, checked bool) (*ir.Func, *ir.Legality, string, error) {

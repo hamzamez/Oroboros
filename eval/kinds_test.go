@@ -1,0 +1,41 @@
+package eval_test
+
+import (
+	"strings"
+	"testing"
+
+	"oroboros/eval"
+)
+
+// A VALUE OF ANOTHER KIND IS REFUSED BY ITS KIND, WHERE IT IS MET, AT ITS CALL (ADR 0084 item 3, 0195). The evaluator let three
+// through to the IR's verifier (W5), each found with the evaluator by default: an integer at an address, a string at +'s
+// operand, and its message placed nowhere. Each fault brings one back:
+//   - PlantAddressNoKind: an address has no kind, and 'some(1234567) reaches SetFilePointerEx's ptr;
+//   - PlantArithAnyKind: an operand of + − · may be anything, and `2 + "x"` reaches the IR;
+//   - PlantArgumentUnplaced: the error is not named by g, the innermost call whose argument it is in;
+//   - PlantTwoSortsEqual: `k == word` reaches the IR as (eq string int) (ADR 0186);
+//   - PlantFalseUnsaid: a `where` its arguments break is said only not to hold, its formula and their values unnamed.
+func TestAValueOfAnotherKindIsRefusedAtItsCall(t *testing.T) {
+	cases := []struct {
+		target, src, why string
+		plant            *bool
+		name             string
+	}{
+		{"windows", "testdata/kinds/addr.oro", "an integer literal is Int, but ptr is required here", &eval.PlantAddressNoKind, "PlantAddressNoKind"},
+		{"go", "testdata/kinds/plus.oro", "in argument 2 of `+`: a string literal is String, but Int is required here", &eval.PlantArithAnyKind, "PlantArithAnyKind"},
+		{"go", "testdata/kinds/plus.oro", "in argument 1 of g: in argument 2 of `+`", &eval.PlantArgumentUnplaced, "PlantArgumentUnplaced"},
+		{"go", "testdata/kinds/sorts.oro", "these are an integer and a String", &eval.PlantTwoSortsEqual, "PlantTwoSortsEqual"},
+		{"go", "testdata/kinds/where.oro", "g requires n <= 2, which is false here: n = 3", &eval.PlantFalseUnsaid, "PlantFalseUnsaid"},
+	}
+	for _, c := range cases {
+		if _, err := compileWith(c.target, c.src, "", "gen", false, nil); err == nil || !strings.Contains(err.Error(), c.why) {
+			t.Errorf("%s: %v; want it refused, %q", c.src, err, c.why)
+		}
+		*c.plant = true
+		_, err := compileWith(c.target, c.src, "", "gen", false, nil)
+		*c.plant = false
+		if err != nil && strings.Contains(err.Error(), c.why) {
+			t.Errorf("%s: %s, and %v, so this test cannot see it", c.src, c.name, err)
+		}
+	}
+}

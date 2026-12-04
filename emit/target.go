@@ -5344,6 +5344,19 @@ func (tg *Target) JoinSameRepr(a, b string) (string, bool) {
 	return "", false
 }
 
+// IsEmptyInterface says ty is the host's empty interface, Σ_T T (ADR 0045, 0190): every type that is one host value is below it.
+func (tg *Target) IsEmptyInterface(ty string) bool {
+	if tg == nil || ty == "" {
+		return false
+	}
+	for _, i := range tg.Implements["any"] {
+		if i == ty || tg.SameHostType(i, ty) {
+			return true
+		}
+	}
+	return false
+}
+
 func (tg *Target) Subsumes(got, want string) bool {
 	if tg == nil || got == "" || want == "" || got == want {
 		return got == want && got != ""

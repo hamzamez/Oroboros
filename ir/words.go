@@ -287,7 +287,8 @@ type intRow struct {
 
 var intRows = []intRow{{ty: "int"}, {ty: "u64", ops: wordOp, bits: wordBit}, {ty: core.BigType, ops: zOp, bits: zBit}}
 
-var rowConv = map[[2]int]string{{rowS, rowU}: "u64-of", {rowU, rowS}: "int-of-u64", {rowS, rowZ}: "big-of", {rowZ, rowS}: "big-word"}
+var rowConv = map[[2]int]string{{rowS, rowU}: "u64-of", {rowU, rowS}: "int-of-u64", {rowS, rowZ}: "big-of", {rowZ, rowS}: "big-word",
+	{rowU, rowZ}: "big-of-u64"}
 
 // zOp is ℤ's ring, its quotient and remainder, and its order; − of one operand is 0 − a. zBit is ℤ's 2-adic and, or, xor and not,
 // the shifts a·2ᵏ and ⌊a/2ᵏ⌋ with k a word, and the Euclidean remainder.

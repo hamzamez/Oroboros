@@ -7038,3 +7038,15 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/num/ybc7289.oro java`
 - emitted text changed — `gauntlet/differential/cases/double-word.oro go`
 - emitted text changed — `gauntlet/differential/cases/double-word.oro java`
+
+## 2026-12-04 — on 82a95a94, with uncommitted changes
+
+**Reason:** U64 into Z built (big-of-u64): examples/u128/inz.oro, refused until the inclusion existed, now compiles on go, java and windows, the trigger its header names
+
+1087 runs: 732 emitted, 355 refused; 14335 of 14349 integer operations bounded, 2128 of 2446 loops proven. compiler pass, differential pass, tooling pass.
+
+3 change(s):
+
+- compiler output changed — `examples/u128/inz.oro go`
+- compiler output changed — `examples/u128/inz.oro java`
+- compiler output changed — `examples/u128/inz.oro windows`

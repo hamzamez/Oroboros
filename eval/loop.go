@@ -1,6 +1,7 @@
 package eval
 
 import (
+	"oroboros/core"
 	"oroboros/ir"
 )
 
@@ -135,6 +136,19 @@ func (e *ev) loop(t Loop, en *env) Val {
 			return with(v, out)
 		}
 		now := gen(state)
+		// a loop variable is shown by its binder's name in a message (`p * p`, not `… * …`)
+		if vs, ok := now.(tup); ok && len(vs.vs) == len(t.Params) {
+			for i, x := range vs.vs {
+				if d, ok := x.(dyn); ok && d.v >= 0 && t.Params[i] != "" {
+					if e.names == nil {
+						e.names = map[ir.V]*core.Term{}
+					}
+					if _, named := e.names[d.v]; !named {
+						e.names[d.v] = core.Name(t.Params[i])
+					}
+				}
+			}
+		}
 		held := make(map[int]Val, len(store))
 		outer := e.nloc
 		for id := 1; id <= outer; id++ {

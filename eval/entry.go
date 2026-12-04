@@ -154,6 +154,9 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 			lent := e.modes(name, v)
 			e.given(name, as)
 			v = e.apply(v, as)
+			if s := p.Sigs[name]; s != nil && s.Result == core.UnitType && !e.cur.closed {
+				e.in(v, core.UnitType, "", "") // the entry's own `()`, 1 = {()} (claim.go)
+			}
 			var back []Val
 			for i := range as {
 				if lent != nil && lent(i) {
@@ -316,10 +319,17 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), gen
 	if def.Kind != core.KFn || len(def.Params) != 0 {
 		return nil, nil, "", fmt.Errorf("main takes no arguments")
 	}
+	program := entry // what a message calls the entry: the program's, not its wrapper's
 	if b, _ := tg.ResolveBackend(); b == "llvm" {
 		r.Defs["#run"] = core.Fn(nil, core.App(core.Fn([]string{"_"}, core.App(core.Name("llvm/os.exit"), core.Int(0))), core.App(core.Name(entry))))
 		r.Sigs["#run"] = r.Sigs[entry]
 		entry = "#run"
+	}
+	named := func(err error) error {
+		if err != nil && entry != program && strings.HasPrefix(err.Error(), core.ShowName(entry)+": ") {
+			return fmt.Errorf("%s: %s", core.ShowName(program), strings.TrimPrefix(err.Error(), core.ShowName(entry)+": "))
+		}
+		return err
 	}
 	var sigs []*core.Sig
 	for _, s := range r.Sigs {
@@ -331,7 +341,7 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), gen
 	}
 	f, sig, err := p.Entry(entry, "oro-main")
 	if err != nil {
-		return nil, nil, "", err
+		return nil, nil, "", named(err)
 	}
 	f, leg, err := ir.Complete(tg, f, sig, sigs, checked, func(n ir.Note) {
 		if note != nil && n.Text != "" {
@@ -342,7 +352,7 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), gen
 		return nil, nil, "", err
 	}
 	if err := leg.RefusalUnder(entry, tg, checked); err != nil {
-		return nil, nil, "", err
+		return nil, nil, "", named(err)
 	}
 	if err := p.Kinds(); err != nil {
 		return nil, nil, "", err

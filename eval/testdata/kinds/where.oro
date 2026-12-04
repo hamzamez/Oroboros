@@ -1,0 +1,11 @@
+// a where a constant breaks: said as written, with the value that breaks it
+use io
+few = 3
+fn g(n ∈ Int) where n <= 2 { io.print_int(n) }
+fn h(m) { g(m) }
+export fn main() {
+    loop k = 0 {
+        k < 5 -> { h(k * 0 + few); again(k + 1) }
+        else -> ()
+    }
+}

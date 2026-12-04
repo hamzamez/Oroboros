@@ -44,12 +44,13 @@ func TestAConstantInAClaimsCopyIsItsValue(t *testing.T) {
 	}
 	for _, c := range []struct{ name, src, says string }{
 		{"a constant of another sort", prog(show, "show(k == word)"), "an integer and a String"},
-		{"a where the constant breaks", prog("fn g(n ∈ Int) where n <= 2 { io.print_int(n) }\nfn h(m) { g(m) }", "h(k * 0 + few)"), "g requires m <= 2"},
+		{"a where the constant breaks", prog("fn g(n ∈ Int) where n <= 2 { io.print_int(n) }\nfn h(m) { g(m) }", "h(k * 0 + few)"), "g requires m <= 2|g requires n <= 2, which is false here: n = 3"},
 	} {
-		if _, err := buildAndRunNoExec(t, c.src, "go"); err == nil || !strings.Contains(err.Error(), c.says) {
+		if _, err := buildAndRunNoExec(t, c.src, "go"); !says(err, c.says) {
 			t.Errorf("%s: want a refusal saying %q, got %v", c.name, c.says, err)
 		}
 	}
+	defer oldPath()() // the old reducer's fault
 	core.PlantClaimConstantStuck = true
 	for _, c := range cases[:4] {
 		if _, err := buildAndRunNoExec(t, c.src, "go"); err == nil || !strings.Contains(err.Error(), "not in normal form") {

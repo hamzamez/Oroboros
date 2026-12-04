@@ -997,7 +997,7 @@ func (a *intervals) stmt(s *Stmt) {
 				}
 			}
 			switch s.Name {
-			case "big-of", "big-word":
+			case "big-of", "big-word", "big-of-u64":
 				// the inclusion ι : S ↪ ℤ and its retraction r on S: each the
 				// identity on the integer, so the result's fact is the
 				// argument's (ADR 0079 item 4; r is placed only where that

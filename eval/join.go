@@ -173,6 +173,17 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 			}
 			return e.join(ts, mark, cols, res)
 		default:
+			// THE UNIT IS NO INTEGER (findings 19, 10): 1 = {()} is the terminal object, disjoint from every other set, so a
+			// one-armed `if c { 1 }` is Int ∨ 1, no Int
+			if u, ok := v.(tup); ok && len(u.vs) == 0 {
+				for _, w := range vs {
+					if t, ok := w.(tup); !ok || len(t.vs) != 0 {
+						if _, gone := w.(absent); !gone {
+							e.refuse("one arm of a choice gives the unit () and another %s: 1 = {()} is disjoint from every other set", kind(w))
+						}
+					}
+				}
+			}
 			e.refuse("a choice gives %s", kind(v))
 		}
 	}

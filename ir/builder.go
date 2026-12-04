@@ -109,7 +109,8 @@ func (b *Builder) Finish(name string, params []V, body *Region) (f *Func, err er
 	}
 	if sig != nil {
 		n := len(sig.Results)
-		if n == 0 && sig.Result != "" && !sig.Unstated {
+		// 1 = {()} IS THE EMPTY PRODUCT, no component (ADR 0198): a declared `()` yields none, its claim the result's kind's
+		if n == 0 && sig.Result != "" && !sig.Unstated && (sig.Result != core.UnitType || PlantUnitOneComponent) {
 			n = 1
 		}
 		if n > 0 && len(f.Results) == 0 && yieldArity(f.Body) < 0 {
@@ -199,47 +200,32 @@ func Complete(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked 
 	return f, leg, nil
 }
 
-// holdsWide is a term that asks for an integer above the word where the function does: what PlanBig reads. A statement the
-// decision proves never runs (its result ⊥, a region whose guard is empty) asks nothing (ADR 0090): windows' print_int, inlined
-// by the evaluator, has an arm above the words whose `decimal` took a digit sum's loop to K(ℕ*) where its value is a word
-// (u64-digits). PlantDeadArmAsks reads that arm too.
+// holdsWide is a term that asks for an integer above the word where the function does: what PlanBig reads. A statement in an
+// arm the decision proves dead asks it for nothing it then holds: its values are ⊥, inside S (no demand), and a closed
+// constant in U is U's literal (ADR 0211), so the rung it runs holds nothing (stepfive-2026-12-03, the dead-arm rule removed).
 func holdsWide(tg *emit.Target, f *Func) *core.Term {
-	// the statements that ask, read off their syntax; the facts are computed only where one does
-	var asks []*Stmt
-	var terms []*core.Term
+	out := core.Int(0)
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
-			var t *core.Term
 			switch s.Op {
 			case OCall:
-				t = core.App(core.Name(s.Name))
+				if t := core.App(core.Name(s.Name)); emit.MentionsBig(tg.Word, t) {
+					out = t
+				}
 			case OThe:
-				t = core.App(core.Name(core.AscribeName), core.Str(s.Type), core.Int(0))
-			default:
-				continue
-			}
-			if emit.MentionsBig(tg.Word, t) {
-				asks, terms = append(asks, s), append(terms, t)
+				if t := core.App(core.Name(core.AscribeName), core.Str(s.Type), core.Int(0)); emit.MentionsBig(tg.Word, t) {
+					out = t
+				}
 			}
 		}
 	})
-	if len(asks) == 0 {
-		return core.Int(0)
-	}
-	fs := f.facts
-	if len(fs) != f.NV() && !PlantDeadArmAsks {
-		fs = analyse(tg, f)
-	}
-	out := core.Int(0)
-	for i, s := range asks {
-		if len(s.Res) > 0 && int(s.Res[0]) < len(fs) && fs[s.Res[0]].v.bot && !PlantDeadArmAsks {
-			continue
-		}
-		out = terms[i]
-	}
 	return out
 }
+
+// PlantUnitOneComponent reads a declared `()` as one result, which the evaluator's unit, no component, does not yield
+// (TestTheUnitIsNoInteger).
+var PlantUnitOneComponent bool
 
 // PlantDeadArmAsks reads a statement the decision proves never runs as asking for the rung (TestADeadArmAsksForNoRung).
 var PlantDeadArmAsks bool

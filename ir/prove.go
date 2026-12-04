@@ -1816,10 +1816,14 @@ func decideClaims(tg *emit.Target, f *Func, checked bool) error {
 	if n == 0 {
 		return nil
 	}
-	was := map[*Stmt]Mode{}
+	type verdict struct {
+		mode Mode
+		held bool
+	}
+	was := map[*Stmt]verdict{} // the decision's verdicts are the program's to take, after the claims (a trap held with them)
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
-			was[&r.Stmts[i]] = r.Stmts[i].Mode
+			was[&r.Stmts[i]] = verdict{r.Stmts[i].Mode, r.Stmts[i].Held}
 		}
 	})
 	Decide(tg, f, checked)
@@ -1840,7 +1844,7 @@ func decideClaims(tg *emit.Target, f *Func, checked bool) error {
 		ProveHook(tg, f)
 	}
 	for s, m := range was {
-		s.Mode = m
+		s.Mode, s.Held = m.mode, m.held
 	}
 	EraseClaims(f)
 	Prune(tg, f.Body, f.Params)

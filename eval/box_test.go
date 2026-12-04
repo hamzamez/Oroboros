@@ -139,3 +139,19 @@ func TestATableOfHostValuesIsBoxed(t *testing.T) {
 		t.Errorf("PlantProgramTableUnboxed: strings.oro %v, so this test cannot see the table boxed", err)
 	}
 }
+
+// A TABLE OF INTEGERS IS NO BOX (ADR 0190 item 4): a value enters the host's empty interface as one host value, and which of
+// Go's integer slices holds a table of integers is the compiler's choice, so it enters by the declaration that names it
+// (go.ints). The evaluator let it through to the IR's verifier (W5). PlantBoxTakesAnyTable lets it through again.
+func TestATableOfIntegersIsNoBox(t *testing.T) {
+	const reason = "go.Value is required here"
+	if _, err := compileWith("go", "testdata/box/ints.oro", "", "gen", false, nil); err == nil || !strings.Contains(err.Error(), reason) {
+		t.Errorf("ints.oro: %v; want it refused, %q", err, reason)
+	}
+	eval.PlantBoxTakesAnyTable = true
+	_, err := compileWith("go", "testdata/box/ints.oro", "", "gen", false, nil)
+	eval.PlantBoxTakesAnyTable = false
+	if err != nil && strings.Contains(err.Error(), reason) {
+		t.Errorf("PlantBoxTakesAnyTable: ints.oro %v, so this test cannot see the box refused", err)
+	}
+}

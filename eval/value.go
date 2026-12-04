@@ -51,6 +51,8 @@ type (
 		lam Lam
 		env *env
 		def string
+		src *core.Term // a condition's as written, and its names (over), for a message
+		ns  []string
 	}
 	// part is a primitive or a definition applied to some of its arguments.
 	glob struct{ name string }

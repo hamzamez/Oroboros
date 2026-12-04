@@ -1,0 +1,10 @@
+use go
+use go/encoding/json
+use io
+use result
+
+// a table of integers at json.Marshal's `any`: which of Go's slices holds it is the compiler's, so it enters only by go.ints
+export fn main() {
+    t = array { 97, 98, 99 }
+    io.print_line(case json.Marshal(t) { result.'ok(b) -> go.text(go.string_of_bytes(b)); result.'err(e) -> "error" })
+}

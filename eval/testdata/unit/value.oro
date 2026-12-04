@@ -1,0 +1,2 @@
+// a () result whose body yields n: 1 = {()} holds one value, and n is not it
+export fn nothing(n ∈ 0..9) () { n }

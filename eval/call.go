@@ -639,6 +639,7 @@ func (e *ev) prim(name string, as []Val) Val {
 	}
 	if len(as) == 2 && (name == "=" || name == "==") {
 		e.oneSet(as[0], as[1])
+		e.oneSort(as[0], as[1])
 	}
 	if v, ok := fold(name, as); ok {
 		return v
@@ -718,6 +719,24 @@ func (e *ev) made_(name string, p emit.Prim, as []Val, v Val) {
 		e.madeOf[d.v] = made{name, as[0]}
 	}
 }
+
+// EQUALITY IS THE DIAGONAL OF ONE SORT (ADR 0186): Δ_S relates two values of S, so an equality of two known sorts, an integer
+// and a String, is refused by that reason; ℤ and N are one order (numbers.md §1). `k == word` reached the IR's verifier as
+// (eq string int) (the evaluator by default). PlantTwoSortsEqual lets it through.
+func (e *ev) oneSort(a, b Val) {
+	if PlantTwoSortsEqual || e.logic != nil || e.tagOf(a) != "" || e.tagOf(b) != "" {
+		return
+	}
+	name := map[string]string{"int": "an integer", "num": "a number", "string": "a String", "bool": "a Bool", "table": "a table", "map": "a map"}
+	x, y := e.sortOf(a), e.sortOf(b)
+	if name[x] == "" || name[y] == "" || x == y || (x == "int" || x == "num") && (y == "int" || y == "num") {
+		return
+	}
+	e.refuse("Δ_S is a relation on one sort S, and these are %s and %s, which no value is both of (ADR 0186)", name[x], name[y])
+}
+
+// PlantTwoSortsEqual lets an equality of two sorts through (TestAValueOfAnotherKindIsRefusedAtItsCall).
+var PlantTwoSortsEqual bool
 
 // said_ is an application as a message shows it.
 func (e *ev) said_(name string, as []Val) *core.Term {

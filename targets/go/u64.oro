@@ -61,6 +61,8 @@ module go {
     // a result spelled by a range is received with a conversion (int64 is the
     // word's set too), and this one is Go's int already
     fn int_of_u64(x ∈ u64) (Int) pure { host expr "int(${x})" }
+    // ι_U : U ↪ ℤ, the inclusion, the identity on the integer
+    fn big_of_u64(x ∈ u64) (big) pure { host expr "new(big.Int).SetUint64(${x})" import "math/big" }
     // ⌊a/2ᵏ⌋ on U (ADR 0082): Go's `>>` on a uint64 is logical, and a count of
     // 64 or more gives 0.
     fn `u64>>`(a ∈ u64, b ∈ Int) (u64) pure where b >= 0 { host expr "(${a} >> ${b})" }

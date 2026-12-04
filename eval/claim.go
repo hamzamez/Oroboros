@@ -61,6 +61,9 @@ func (e *ev) before(f clo, as []Val) []Val {
 // answers is what a definition gives, in the set its header says.
 func (e *ev) answers(f clo, as, before []Val, v Val) Val {
 	sig := e.p.Sigs[f.def]
+	if f.def != "" && sig != nil && sig.Result == core.UnitType && !e.cur.closed && e.logic == nil {
+		e.in(v, core.UnitType, "", "") // 1 = {()}, a claim with no formula: its value's kind
+	}
 	if f.def == "" || sig == nil || e.cur.closed || e.logic != nil || !claims(sig) {
 		return v
 	}
@@ -88,6 +91,14 @@ func (e *ev) answers(f clo, as, before []Val, v Val) Val {
 
 // in is v as a value of a set, at def's parameter.
 func (e *ev) in(v Val, ty, def, param string) Val {
+	// 1 = {()} HOLDS ONE VALUE (ADR 0072, the book's finding 10): a declared `()` claims the value is the empty product, and a
+	// body yielding n is refused. The evaluator yielded nothing for a `()` result whatever the body's value, so `fn nothing(n)
+	// () { n }` compiled. PlantUnitClaimUnread reads no claim there.
+	if ty == core.UnitType && !PlantUnitClaimUnread {
+		if t, ok := e.read(v).(tup); !ok || len(t.vs) != 0 {
+			e.refuse("%s is %s, but () is required here", e.showVal(v), e.setOfVal(v))
+		}
+	}
 	if def != "" && e.logic == nil {
 		if _, raw := e.tg.Prims[emit.RawName(def)]; !raw || e.sortOf(v) != "table" {
 			e.fits(v, e.tg.UnfoldType("", ty), core.ShowName(def)+"'s "+core.ShowName(param))
@@ -196,7 +207,7 @@ func (e *ev) over(key string, t *core.Term, names []string) clo {
 	for _, n := range names {
 		bound[n] = core.Name(n)
 	}
-	c := clo{lam: e.rd.exp(core.Fn(names, core.ProjectBound(core.Unspec(t, e.tg.Spec), bound))).(Lam)}
+	c := clo{lam: e.rd.exp(core.Fn(names, core.ProjectBound(core.Unspec(t, e.tg.Spec), bound))).(Lam), src: t, ns: names}
 	e.conds[key] = c
 	return c
 }
@@ -220,6 +231,16 @@ func (e *ev) holds(c clo, as []Val, of string, assumed bool) {
 		e.assumeThat(p, args, of)
 	default:
 		if p.K == ir.PFalse {
+			// FALSE AT ITS ARGUMENTS: the condition as written, and what its names are here
+			if c.src != nil && !PlantFalseUnsaid {
+				var at []string
+				for i, n := range c.ns {
+					if i < len(as) && core.Occurs(c.src, n) {
+						at = append(at, n+" = "+e.showVal(as[i]))
+					}
+				}
+				e.refuse("%s requires %s, which is false here: %s", core.ShowName(of), core.ShowTerm(c.src), strings.Join(at, ", "))
+			}
 			e.refuse("%s requires what does not hold here", core.ShowName(of))
 		}
 		e.require(p, args, of, e.what(p, args))
@@ -327,7 +348,13 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 			ty = p.Args[i]
 		}
 		if _, cmp := cmpOf(name); !cmp && name != "+" && name != "-" && name != "*" && name != "=" {
-			e.fits(a, ty, fmt.Sprintf("argument %d of %s", i+1, core.ShowName(name)))
+			e.fits(a, ty, fmt.Sprintf("in argument %d of %s", i+1, core.ShowName(name)))
+		} else if name == "+" || name == "-" || name == "*" {
+			// AN OPERAND OF + − · IS A NUMBER, Int or N (numbers.md §1): which of the two is the operation's to read; anything else
+			// is refused by its kind, where it reached the IR's verifier (`1 + "x"`)
+			if s := e.sortOf(a); s != "" && s != "int" && s != "num" && e.tagOf(a) == "" && !PlantArithAnyKind {
+				e.fits(a, "int", fmt.Sprintf("in argument %d of %s", i+1, core.ShowName(name)))
+			}
 		}
 		if strings.Contains(ty, "|") { // a union of ranges
 			f, args, _ := e.formula(func() Val {
@@ -341,6 +368,18 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 				e.require(f, args, name, e.what(f, args))
 			}
 			continue
+		}
+		// A VALUE ENTERS THE EMPTY INTERFACE AS ONE HOST VALUE (ADR 0190 item 4): a table is one where its host type is known, a
+		// host's or a table of host values (boxed); a table of integers is not, its host type being the compiler's choice, and
+		// enters by the declaration that names it (go.ints). It reached the IR's verifier (W5) at json.Marshal of `array { 97,
+		// 98, 99 }` (the evaluator by default). PlantBoxTakesAnyTable lets it through.
+		if e.tg.IsEmptyInterface(ty) && !PlantBoxTakesAnyTable {
+			switch s := e.sortOf(a); s {
+			case "table", "map", "record", "function":
+				if !e.boxed(e.read(a), ty) && !e.tg.Subsumes(e.tableType(e.read(a)), ty) {
+					e.refuse("argument %d of %s: %s is %s, but %s is required here", i+1, core.ShowName(name), kind(a), map[string]string{"table": "a table", "map": "a map", "record": "a record", "function": "a function"}[s], core.ShowSet(ty))
+				}
+			}
 		}
 		if g, ok := a.(graph); ok && core.ArrayElem(ty) != "" && sortIn(core.ArrayElem(ty)) == "" {
 			for k, x := range g.vs {
@@ -571,6 +610,61 @@ func (e *ev) boxed(x Val, el string) bool {
 	}
 	return ok && e.tg.Subsumes(ty, el)
 }
+
+// tableType is a table's set by its elements' sort, `array int` or `array string`, where they have one: what oneHostValue reads.
+func (e *ev) tableType(x Val) string {
+	var el Val
+	switch t := x.(type) {
+	case graph:
+		if len(t.vs) == 0 {
+			return ""
+		}
+		el = t.vs[0]
+	case tab:
+		el = t.shape
+		if d, ok := t.shape.(dyn); ok && d.v < 0 {
+			return ""
+		}
+	default:
+		return ""
+	}
+	switch s := e.sortOf(el); s {
+	case "int", "string", "bool":
+		return "array " + s
+	}
+	return ""
+}
+
+// showVal is a value as a message shows it.
+func (e *ev) showVal(v Val) string {
+	switch w := e.read(v).(type) {
+	case lit:
+		return core.ShowTerm(w.t)
+	case num:
+		return w.n.String()
+	case dyn:
+		return core.ShowTerm(e.shown(w.v))
+	}
+	return kind(v)
+}
+
+// setOfVal is the set a message gives a value, by its kind.
+func (e *ev) setOfVal(v Val) string {
+	return map[string]string{"int": "Int", "string": "String", "bool": "Bool", "num": "N", "table": "a table", "map": "a map",
+		"record": "a record", "tuple": "a tuple", "function": "a function"}[e.sortOf(v)]
+}
+
+// PlantUnitClaimUnread reads no claim at a declared `()` (TestAUnitResultIsAClaim).
+var PlantUnitClaimUnread bool
+
+// PlantFalseUnsaid says only that a condition does not hold, as before (TestAFalseConditionIsSaid).
+var PlantFalseUnsaid bool
+
+// PlantArithAnyKind lets a value of any kind be an operand of + − ·, as before (TestAnArgumentsErrorIsItsCalls).
+var PlantArithAnyKind bool
+
+// PlantBoxTakesAnyTable lets any table into the host's empty interface, as before (TestATableOfIntegersIsNoBox).
+var PlantBoxTakesAnyTable bool
 
 // PlantProgramTableUnboxed refuses a program's table of host values at the host's empty interface (TestATableOfHostValuesIsBoxed).
 var PlantProgramTableUnboxed bool

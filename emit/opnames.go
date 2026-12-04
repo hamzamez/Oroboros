@@ -76,10 +76,12 @@ var wordOps = []string{
 	// a pair's digits leaving it (ADR 0083, ir/pairs.go), and entering them
 	// from an entry point's BigInt (pairsel-2026-11-21's gap 1)
 	"pair-box", "pair-bigint", "pair-hi", "pair-lo",
+	// ι_U : U ↪ ℤ, the inclusion of the unsigned word, where the host's bignum takes one (U ↪ ℤ, assessment-2026-12-04)
+	"big-of-u64",
 }
 
 func wordOpArity(op string) int {
-	if op == "u64-of" || op == "int-of-u64" || op == "u64-box" || op == "pair-hi" || op == "pair-lo" {
+	if op == "u64-of" || op == "int-of-u64" || op == "u64-box" || op == "pair-hi" || op == "pair-lo" || op == "big-of-u64" {
 		return 1
 	}
 	return 2

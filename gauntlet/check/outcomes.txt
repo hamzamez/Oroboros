@@ -1789,7 +1789,8 @@
    gen: examples/u128/factorials.oro: in main: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
 == examples/u128/inz.oro go refused
-   gen: add: an operand is [0, 18446744073709551615], which is not inside target go's signed word [-9223372036854775808, 9223372036854775807], and only a value in the signed word widens into arbitrary precision (`big-of`); compute it exactly, or prove it inside the word
+   gen: add: a result is held in arbitrary precision, which is WIDER than the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615], so on this target it is not an `int` — it is a rung above the host's word (ADR 0026, docs/unbounded-rung.md).
+     A range above the word is a WIDENING, not a refinement: a value that may leave the machine word cannot silently be used where an `int` is required, and this refusal is where that is said. Widen the destination, or take the value to a string with `decimal`.
 == examples/u128/inz.oro browser emitted 97b50a2941da748f8efdc00d940d00cc5e3b270664105287a63f1549f7d966c6
    note: gen-add: 13 operation(s) in arbitrary precision
    note: gen-decimal: 12 operation(s) in arbitrary precision
@@ -1797,9 +1798,11 @@
    note: gen-divw: 9 operation(s) in arbitrary precision
    note: gen-mulw: 10 operation(s) in arbitrary precision
 == examples/u128/inz.oro java refused
-   gen: add: an operand is [0, 18446744073709551615], which is not inside target java's signed word [-9223372036854775808, 9223372036854775807], and only a value in the signed word widens into arbitrary precision (`big-of`); compute it exactly, or prove it inside the word
+   gen: add: a result is held in arbitrary precision, which is WIDER than the word of target java, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615], so on this target it is not an `int` — it is a rung above the host's word (ADR 0026, docs/unbounded-rung.md).
+     A range above the word is a WIDENING, not a refinement: a value that may leave the machine word cannot silently be used where an `int` is required, and this refusal is where that is said. Widen the destination, or take the value to a string with `decimal`.
 == examples/u128/inz.oro windows refused
-   gen: add: an operand is [0, 18446744073709551615], which is not inside target windows's signed word [-9223372036854775808, 9223372036854775807], and only a value in the signed word widens into arbitrary precision (`big-of`); compute it exactly, or prove it inside the word
+   gen: add: a result is held in arbitrary precision, which is WIDER than the word of target windows, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615], so on this target it is not an `int` — it is a rung above the host's word (ADR 0026, docs/unbounded-rung.md).
+     A range above the word is a WIDENING, not a refinement: a value that may leave the machine word cannot silently be used where an `int` is required, and this refusal is where that is said. Widen the destination, or take the value to a string with `decimal`.
 == gauntlet/differential/cases/alloc-copies.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == gauntlet/differential/cases/alloc-copies.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/alloc-copies.oro java emitted 17fccb28f88bfaffa84cf9cd2b352ac93f4d563bde297cdf765ed7a7a90fa599

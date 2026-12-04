@@ -1,0 +1,10 @@
+use io
+
+// an integer compared with a String: Δ_S is a relation on one sort (ADR 0186)
+word = "ab"
+export fn main() {
+    loop k = 0 {
+        k < 5 -> { io.print_int(if k == word { 1 } else { 0 }); again(k + 1) }
+        else -> ()
+    }
+}

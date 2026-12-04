@@ -1,0 +1,2 @@
+// a () result yielding (): the empty product, no component
+export fn nothing(n ∈ 0..9) () { () }

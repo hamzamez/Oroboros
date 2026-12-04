@@ -60,9 +60,11 @@ func TestTheUnitIsNoInteger(t *testing.T) {
 	if err := bookCase(t, value); err == nil || !strings.Contains(err.Error(), "() is required") {
 		t.Errorf("a () result yielding n: %v; want it refused", err)
 	}
+	restore := oldPath() // the old checker's fault
 	emit.PlantUnitUnknown = true
 	err := bookCase(t, oneArm)
 	emit.PlantUnitUnknown = false
+	restore()
 	if err != nil {
 		t.Errorf("with the unit typed unknown: %v; want if c { 1 } accepted", err)
 	}

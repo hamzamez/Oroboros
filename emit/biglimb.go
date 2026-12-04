@@ -243,6 +243,7 @@ const limbPrefix = "big/limb."
 var limbOf = map[string]string{
 	"big-of":       limbPrefix + "of",
 	"big-of-small": limbPrefix + "of",
+	"big-of-u64":   limbPrefix + "of", // K(ℕ*)'s of is total on S ∪ U: a natural below 2⁶⁴ is one digit at 64 bits, two at 32
 	"big+":         limbPrefix + "add",
 	"big-":         limbPrefix + "sub",
 	"big*":         limbPrefix + "mul",

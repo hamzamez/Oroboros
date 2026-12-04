@@ -64,8 +64,9 @@ type ev struct {
 
 // refusal is a program staging has no value for.
 type refusal struct {
-	msg  string
-	sort bool // of a value's kind, which no argument changes
+	msg    string
+	sort   bool // of a value's kind, which no argument changes
+	placed bool // named by the innermost call whose argument it is in (ADR 0195)
 }
 
 // reshape restarts a buffer whose first store says its elements have another shape.
@@ -76,10 +77,27 @@ type reshape struct {
 
 func (e *ev) refuse(f string, a ...any) { panic(refusal{msg: fmt.Sprintf(f, a...)}) }
 
+// PlantArgumentUnplaced reports a kind's error where it is met alone, its calls unnamed (TestAnArgumentsErrorIsItsCalls).
+var PlantArgumentUnplaced bool
+
 // kind is what a message calls a value.
 func kind(v Val) string {
 	switch v := v.(type) {
-	case dyn, lit, num:
+	case lit: // as the checker names one (emit/check.go): the program wrote it
+		switch v.t.Kind {
+		case core.KInt:
+			return "an integer literal"
+		case core.KStr:
+			return "a string literal"
+		case core.KBool:
+			return "a boolean literal"
+		case core.KDec:
+			return "a float literal"
+		}
+		return "a value"
+	case num:
+		return "an integer literal"
+	case dyn:
 		return "a value"
 	case absent:
 		return "nothing"
@@ -631,7 +649,7 @@ func (e *ev) eval(t Exp, en *env) Val {
 	case Glob:
 		return e.global(t.Name)
 	case Lam:
-		return clo{t, en, ""}
+		return clo{lam: t, env: en}
 	case Tuple:
 		v := tup{e.evals(t.Xs, &env{[]Val{nil}, en})}
 		if t.rel {
@@ -1110,11 +1128,26 @@ func (e *ev) call(t App, en *env) (Val, []Val) {
 	modes := e.modes(g.Name, f)
 	as := make([]Val, len(t.Args))
 	for i, a := range t.Args {
-		if modes != nil && modes(i) {
-			as[i] = e.lent(a, en)
-		} else {
-			as[i] = e.eval(a, en)
-		}
+		func() {
+			// AN ARGUMENT'S ERROR IS REPORTED AT ITS CALL (ADR 0195): a value of another kind met while an argument is evaluated is
+			// that argument's, of the innermost call it is an argument of, `in argument 1 of f: in argument 2 of concat: …`
+			if named && !PlantArgumentUnplaced {
+				defer func() {
+					if x := recover(); x != nil {
+						if r, ok := x.(refusal); ok && r.sort && !r.placed {
+							r.msg, r.placed = fmt.Sprintf("in argument %d of %s: %s", i+1, core.ShowName(g.Name), r.msg), true
+							panic(r)
+						}
+						panic(x)
+					}
+				}()
+			}
+			if modes != nil && modes(i) {
+				as[i] = e.lent(a, en)
+			} else {
+				as[i] = e.eval(a, en)
+			}
+		}()
 	}
 	e.apart(g.Name, as)
 	if p, ok := e.tg.Prims[g.Name]; ok && named && e.logic == nil {

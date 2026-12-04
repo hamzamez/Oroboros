@@ -71,8 +71,16 @@ func (e *ev) kindOf(ty string) string {
 	if e.tg.HandleKind(ty) {
 		return ty
 	}
+	// AN ADDRESS IS A KIND OF ITS OWN (ADR 0084 item 3, noaddress-2026-12-01): no value of another set is one, an integer's
+	// included. 'some(1234567) at SetFilePointerEx's Option(ptr) reached the IR's verifier (W5). PlantAddressNoKind reads it so.
+	if ty == "ptr" && !PlantAddressNoKind {
+		return "ptr"
+	}
 	return sortIn(ty)
 }
+
+// PlantAddressNoKind gives an address no kind, as before: an integer passes for one to the IR (TestAProgramHasNoAddresses).
+var PlantAddressNoKind bool
 
 // fits refuses a value of another kind than a set's.
 func (e *ev) fits(v Val, ty, where string) {
@@ -88,7 +96,7 @@ func (e *ev) fits(v Val, ty, where string) {
 	if show[have] == "" { // a handle's kind
 		show[have] = core.ShowSet(have)
 	}
-	panic(refusal{fmt.Sprintf("%s: %s is %s, but %s is required here", where, kind(v), show[have], core.ShowSet(ty)), true})
+	panic(refusal{fmt.Sprintf("%s: %s is %s, but %s is required here", where, kind(v), show[have], core.ShowSet(ty)), true, false})
 }
 
 // sortStmt gives what a statement makes its kind.

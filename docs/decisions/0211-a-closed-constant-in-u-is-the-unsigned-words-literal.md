@@ -28,8 +28,9 @@ the constant to ℤ, and the digit sum's loop with it, losing its bound (u64-dig
 2. **Where an exact value demands it**, it is widened as a point, spelled exactly in the rung (`bigConst`), never through
    U ↪ ℤ: a constant needs no conversion, being its own value in every representation.
 3. The four exceptions are removed. The first three are this rule's instances: each constant they spared, the spine's
-   hi·10¹⁵ included, is a point of U. The fourth is the dead arm's (holdsWide, the same day): print_int's `decimal` arms are
-   dead for a value of U, their π ⊥ and inside S, and a statement that never runs asks for no rung.
+   hi·10¹⁵ included, is a point of U. The fourth is the facts' own: print_int's `decimal` arms are dead for a value of U,
+   their π ⊥ and inside S, so no demand. (A rule written the same day, that a dead arm asks for no rung, was removed once
+   ι_U : U ↪ ℤ was built: the rung such an arm runs holds nothing, and no output changed under its fault.)
 
 ## Why not
 
@@ -45,8 +46,7 @@ the constant to ℤ, and the digit sum's loop with it, losing its bound (u64-dig
 `ir/big.go` loses three exception blocks and one clause for one predicate (`uLiteral`); `PlantResidueSpineExact` and
 `PlantDecimalDemandsU` are gone with their rules. `PlantUConstantSupply` restores the old supply rule: σ printed
 (`TestTheSignedReadingOfAnUnsignedWordCompiles`) and chapter 7's hash64 on Go (`TestIntIsTheIntegersAtTheBoundary`) are
-refused under it, and windows' printed hash (`TestPrintIntIsTotalOnTheIntegers`) under it with `PlantDeadArmAsks`, the two
-rules that each hold it.
+refused under it.
 
 A constant of U had been ℤ wherever the rung ran, and one program leaned on it: the book's `square(4000000000)` printed, whose
 main yields io.print_int's n, 1.6·10¹⁹, into a result that claims nothing, typed `int`. Such a result is held as its yields are

@@ -347,6 +347,9 @@ func (g *bigs) uLiteral(c *big.Int) bool {
 	return !PlantUConstantSupply && (g.tg.Word.Unsigned || g.tg.Word.Pair) && c.Sign() >= 0 && c.BitLen() <= 64
 }
 
+// PlantUNoInclusion widens no value of U into ℤ, as before ι_U was built (TestTheUnsignedWordIsIncludedInZ).
+var PlantUNoInclusion bool
+
 // PlantUConstantSupply supplies ℤ with every closed constant outside S again, U's among them (ADR 0211's fault): σ printed by
 // io.print_int is refused (TestTheSignedReadingOfAnUnsignedWordCompiles).
 var PlantUConstantSupply bool
@@ -1039,6 +1042,17 @@ func (g *bigs) widen(v V, where string) V {
 		out := g.fresh(core.BigType)
 		g.stmts = append(g.stmts, Stmt{Op: OCall, Name: rowConv[[2]int{rowS, rowZ}], Args: []V{v}, Res: []V{out}})
 		return out
+	}
+	// A VALUE OF U IS WIDENED BY ι_U : U ↪ ℤ, the inclusion (assessment-2026-12-04's item 2): the host's bignum from the
+	// unsigned word (Go's SetUint64, the JVM's unsigned BigInteger), or K(ℕ*)'s numeral, whose `of` is total on S ∪ U. Only
+	// S ↪ ℤ was built, so io.print_int of a hash on Go, and windows' checked squares, were refused here.
+	// PlantUNoInclusion refuses it again.
+	if c := g.fs[v].v; !g.fits(v) && c.within(ep{}, u64Max) && g.err == nil && !PlantUNoInclusion {
+		if _, ok := g.tg.Prims["big-of-u64"]; ok || !g.tg.HasBig() || g.tg.BigRepr == "limbs" {
+			out := g.fresh(core.BigType)
+			g.stmts = append(g.stmts, Stmt{Op: OCall, Name: rowConv[[2]int{rowU, rowZ}], Args: []V{v}, Res: []V{out}})
+			return out
+		}
 	}
 	if !g.fits(v) && g.err == nil {
 		g.err = fmt.Errorf("%s is %s, which is not inside target %s's signed word [%d, %d], and only a "+

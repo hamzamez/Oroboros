@@ -1,0 +1,7 @@
+use windows/fileapi
+use windows/processenv
+
+// an integer as an optional pointer: no value of another set is an address (ADR 0084 item 3)
+export fn main() {
+    ignore(fileapi.SetFilePointerEx(processenv.GetStdHandle(1), 0, 'some(1234567), 0))
+}

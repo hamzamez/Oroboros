@@ -1,0 +1,5 @@
+use io
+
+// a string as an operand of +: an operand of + − · is a number, and the error is its call's (ADR 0195)
+fn g(n ∈ Int) (Int) { n * n }
+export fn main() { io.print_int(g(2 + "x")) }

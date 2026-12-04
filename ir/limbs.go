@@ -151,7 +151,7 @@ func LowerLimbs(tg *emit.Target, f *Func, rung emit.BigPlan) (int, error) {
 				continue
 			}
 			switch s.Name {
-			case "big-of":
+			case "big-of", "big-of-u64":
 				widenings = append(widenings, s)
 			case "big-word":
 				// r onto the word (ADR 0079 item 4): K(ℕ*)'s one digit and its
@@ -440,7 +440,7 @@ func LowerLimbs(tg *emit.Target, f *Func, rung emit.BigPlan) (int, error) {
 }
 
 func isBigName(name string) bool {
-	if name == "big-of" || name == "big%-small" || name == "decimal" {
+	if name == "big-of" || name == "big-of-u64" || name == "big%-small" || name == "decimal" {
 		return true
 	}
 	for _, x := range intRows[rowZ].ops {

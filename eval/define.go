@@ -232,12 +232,29 @@ func (e *ev) ofResult(name string, sig *core.Sig, t *core.Term, as, before []Val
 	}
 	ns, vs = append(ns, core.ResultName), append(vs, r)
 	if t, ok := r.(tup); ok {
-		for j, x := range t.vs {
+		// A SUM AMONG THE RESULTS IS ITS TAG AND ITS SLOTS (the book's finding 150): the signature's results are flattened so
+		// (core/reduce.go), its `ensure` naming the places, and the value, a sum one component of it, is flattened to match
+		comps := t.vs
+		if len(sig.Results) > len(comps) && !PlantSumComponentWhole {
+			var flat []Val
+			for _, x := range comps {
+				if u, ok := x.(tup); ok && len(u.vs) > 0 {
+					flat = append(flat, u.vs...)
+				} else {
+					flat = append(flat, x)
+				}
+			}
+			comps = flat
+		}
+		for j, x := range comps {
 			ns, vs = append(ns, core.ResultComponent(j)), append(vs, x)
 		}
 	}
 	e.holds(e.over(name+"#ensure", t, ns), vs, name, assumed)
 }
+
+// PlantSumComponentWhole numbers a sum among the results as one component (TestAnEnsureNamesAComponent).
+var PlantSumComponentWhole bool
 
 // Claims decides every definition's claim, its program's and its libraries', whether anything calls it or not (ADR 0204).
 func (p *Program) Claims() (err error) {

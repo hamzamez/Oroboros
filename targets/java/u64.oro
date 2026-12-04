@@ -36,4 +36,6 @@ module java {
     fn `u64^`(a ∈ u64, b ∈ u64) (u64) pure { host expr "(${a} ^ ${b})" }
     fn `u64<<`(a ∈ u64, b ∈ Int) (u64) pure where b >= 0 { host expr "(${a} << ${b})" }
     fn u64_box(x ∈ u64) (big) pure { host expr "new java.math.BigInteger(Long.toUnsignedString(${x}))" }
+    // ι_U : U ↪ ℤ, the inclusion: the long read unsigned, as a BigInteger
+    fn big_of_u64(x ∈ u64) (big) pure { host expr "new java.math.BigInteger(Long.toUnsignedString(${x}))" }
 }

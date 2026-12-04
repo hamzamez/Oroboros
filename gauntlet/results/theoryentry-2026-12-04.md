@@ -122,7 +122,13 @@ from scratch (`planted.Due`).
   its token variant each, 25 build on both paths, 5 on the reducer's alone, and 22 on neither (`of`, the small divisions, `fit`
   and `mul~tok` among them, none a callee the plan makes). The five are:
   - `render`: an index claim the claims' prover does not prove (with the claims only erased it builds), which the reducer's
-    refinement layer did;
+    refinement layer did. It is `kdlevel`'s add-back, `o[sb + jq + k]` in `render2`'s tree of divisions. Its proof is the
+    loop invariant the library's own comment states, jq ≤ k − 1 with sb + w2 ≤ n, so sb + jq + k ≤ sb + w2 − 2 < len(o).
+    The reducer's refinement layer inferred it, as a Houdini invariant; the prover on the evaluator's IR does not. Either the
+    prover infers it, or the library states it, `invariant jq <= k - 1`, a claim the logic proves. That is the next step,
+    and it touches the decision procedure. With `render` failing as a callee it is inlined into the program that prints, so
+    with `ORO_NATEVAL=1` (the emission step alone, from scratch) popcount's and stein's counts grow by about 1,100 and
+    1,700 operations; the check's memory, 3.2 GB, is within its budget now;
   - `add~tok`, `sub~tok`, `mul-small~tok`, `bnot~tok`: ADR 0125's token analysis did not read the evaluator's returns. A
     returned table's origin is now traced (`resultAlloc`): a new buffer, which a store, a freeze or a π passes through, an
     `if`'s value from its arms' yields, a loop's from its breaks, its variables from their initial values and continues

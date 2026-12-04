@@ -329,6 +329,118 @@ func (x *prover) terms(p *Prop, args []V, f func(presburger.Lin)) {
 	}
 }
 
+// sliced is the loops whose invariants an open claim can use: those its backward slice reaches (a loop variable, a result, a value
+// made in a body), and the loops nested in them, whose results make their state. A hypothesis over variables none of the sequent's,
+// and satisfiable, as an invariant that holds is, changes no verdict (Γ₁ ∪ Γ₂ ⊢ φ iff Γ₁ ⊢ φ when vars(Γ₂) ∩ vars(Γ₁, φ) = ∅), so
+// the other loops' candidates are work and memory alone: the JSON tree's 20 loops, 950 of its compile's 1,500 MB, for an open claim
+// in one of them (step 5(d)'s item 4). nil is every loop (PlantEveryLoopSearched).
+func (x *prover) sliced(open []*Stmt) map[*Stmt]bool {
+	if PlantEveryLoopSearched {
+		return nil
+	}
+	def := map[V]*Stmt{}
+	type at struct {
+		s *Stmt
+		j int
+	}
+	param := map[V]at{}
+	pi := map[V][2]V{}
+	x.f.Walk(func(r *Region) {
+		for _, p := range r.Pis {
+			pi[p.V] = [2]V{p.Of, p.Other}
+		}
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			for _, v := range s.Res {
+				def[v] = s
+			}
+			if s.Op == OLoop && len(s.Sub) == 1 {
+				for j, p := range s.Sub[0].Params {
+					param[p] = at{s, j}
+				}
+			}
+		}
+	})
+	need := map[*Stmt]bool{}
+	seen := map[V]bool{}
+	var work []V
+	visit := func(v V) {
+		if v >= 0 && !seen[v] {
+			seen[v] = true
+			work = append(work, v)
+		}
+	}
+	nested := func(l *Stmt) {
+		(&Func{Body: l.Sub[0]}).Walk(func(r *Region) {
+			for i := range r.Stmts {
+				if s := &r.Stmts[i]; s.Op == OLoop && !need[s] {
+					need[s] = true
+					for _, a := range s.Args {
+						visit(a)
+					}
+				}
+			}
+		})
+		for _, v := range freeIn(l.Sub[0]) {
+			visit(v)
+		}
+	}
+	take := func(l *Stmt) {
+		if !need[l] {
+			need[l] = true
+			for _, a := range l.Args {
+				visit(a)
+			}
+			nested(l)
+		}
+	}
+	for _, s := range open {
+		for _, a := range s.Args {
+			visit(a)
+		}
+	}
+	for len(work) > 0 {
+		v := work[len(work)-1]
+		work = work[:len(work)-1]
+		if p, ok := pi[v]; ok {
+			visit(p[0])
+			visit(p[1])
+		}
+		if p, ok := param[v]; ok {
+			take(p.s)
+			continue
+		}
+		d := def[v]
+		if d == nil {
+			continue
+		}
+		switch d.Op {
+		case OLoop:
+			take(d)
+		default:
+			for _, a := range d.Args {
+				visit(a)
+			}
+			for _, sub := range d.Sub {
+				for _, w := range freeIn(sub) {
+					visit(w)
+				}
+				(&Func{Body: sub}).Walk(func(r *Region) {
+					for i := range r.Stmts {
+						for _, w := range r.Stmts[i].Res {
+							visit(w)
+						}
+					}
+				})
+			}
+		}
+	}
+	return need
+}
+
+// PlantEveryLoopSearched searches every loop's invariants for every open claim, as before (TestTheSearchIsTheClaimsSlice).
+var PlantEveryLoopSearched bool
+
 // houdini keeps of every loop's candidates the greatest inductive set.
 func (x *prover) houdini(open []*Stmt) {
 	var goals []presburger.Lin
@@ -336,9 +448,10 @@ func (x *prover) houdini(open []*Stmt) {
 		x.terms(s.Claim.P, s.Args, func(l presburger.Lin) { goals = append(goals, l) })
 	}
 	var loops []*Stmt
+	need := x.sliced(open)
 	x.f.Walk(func(r *Region) {
 		for i := range r.Stmts {
-			if s := &r.Stmts[i]; s.Op == OLoop {
+			if s := &r.Stmts[i]; s.Op == OLoop && (need == nil || need[s]) {
 				loops = append(loops, s)
 			}
 		}

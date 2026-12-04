@@ -33,7 +33,8 @@ func TestADefinitionOfARealizationsNameIsFresh(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out, `define`) || !strings.Contains(out, `big_mod#own`) {
+	// kept by the old compiler as big_mod#own; outlined by the evaluator as big_mod~own~<its hash>, the fresh symbol's # spelled ~
+	if !strings.Contains(out, `define`) || !strings.Contains(out, `big_mod#own`) && !strings.Contains(out, `big_mod~own~`) {
 		t.Errorf("big_mod should be kept under its fresh symbol:\n%s", out)
 	}
 	const entry = "export fn big_mod(a ∈ 0..100) (0..100) { a }\n"

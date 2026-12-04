@@ -48,7 +48,12 @@ func (e *ev) tableIn(w Val, ty, def, param string) {
 			e.refuse("%s's %s in %s is not decided: %s", core.ShowName(def), core.ShowName(param), core.ShowSet(ty), why)
 		}
 	}
-	e.require(p, args, def, e.what(p, args)+" at "+core.ShowName(param))
+	// said by its sentence (ADR 0204): a host's argument by its place, a definition's parameter by its name
+	said := fmt.Sprintf("%s's parameter %s is in %s", core.ShowName(def), core.ShowName(param), core.ShowSet(ty))
+	if strings.HasPrefix(param, "argument ") {
+		said = fmt.Sprintf("%s of %s is in %s", param, core.ShowName(def), core.ShowSet(ty))
+	}
+	e.requireSaying(p, args, def, e.what(p, args)+" at "+core.ShowName(param), said+", which is not proven here", said+", and is given a value outside it")
 }
 
 // before is what a definition is given, as it is before it is run.
@@ -107,6 +112,24 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 	}
 	switch w := v.(type) {
 	case tup:
+		// AN OPTION OWES ITS PAYLOAD'S SET UNDER ITS TAG (ADR 0165, 0170, 0204): m ∈ Option(Array(0..9)) at a call is, where m is
+		// 'some(t), t ∈ Array(0..9), owed there as any argument's set is; a definition proven at its unknowns assumes it. The
+		// evaluator owed nothing past the tag (TestATableOfProductsOwesItsElements). A tag known only at run time is the general
+		// variant's set, owed (stepfive §(d)(i)). PlantPayloadUnowed owes nothing again.
+		if f, args, ok := core.Applied(ty); ok && f == "option" && len(args) == 1 && len(w.vs) == 2 && def != "" && e.logic == nil && !PlantPayloadUnowed {
+			if t, known := intOf(w.vs[0]); known {
+				if s, isSome := intOf(e.global("some#tag")); isSome && t.Cmp(s) == 0 {
+					pay := e.in(w.vs[1], args[0], def, param)
+					if core.ArrayElem(args[0]) != "" && saysOf(args[0]) {
+						switch tv := e.read(pay).(type) {
+						case tab, rule, graph, seg:
+							e.tableIn(tv, args[0], def, param)
+						}
+					}
+					return tup{[]Val{w.vs[0], pay}}
+				}
+			}
+		}
 		if cs := core.ProdTypes(ty); len(cs) == len(w.vs) && cs != nil {
 			vs := make([]Val, len(cs))
 			for i := range cs {
@@ -423,7 +446,7 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 			}
 			switch w := e.read(a).(type) {
 			case tab, rule, graph, seg:
-				e.tableIn(w, ty, name, "")
+				e.tableIn(w, ty, name, fmt.Sprintf("argument %d", i+1))
 			}
 			continue
 		}
@@ -715,8 +738,22 @@ func (e *ev) setOfVal(v Val) string {
 		"record": "a record", "tuple": "a tuple", "function": "a function"}[e.sortOf(v)]
 }
 
+// hostSetOfVal is the set a message gives a value, its host's declared set where it is a host's answer.
+func (e *ev) hostSetOfVal(v Val) string {
+	if s := e.setOfVal(v); s != "" {
+		return s
+	}
+	if ty, ok := e.hostGiven(e.read(v)); ok {
+		return core.ShowSet(ty)
+	}
+	return kind(v)
+}
+
 // PlantUnitClaimUnread reads no claim at a declared `()` (TestAUnitResultIsAClaim).
 var PlantUnitClaimUnread bool
+
+// PlantPayloadUnowed owes nothing of an option's payload at a call (TestAnOptionOwesItsPayloadsSet).
+var PlantPayloadUnowed bool
 
 // PlantFalseUnsaid says only that a condition does not hold, as before (TestAFalseConditionIsSaid).
 var PlantFalseUnsaid bool

@@ -17,6 +17,7 @@ import (
 //   - PlantFunctionStatementDropped: `io.print_line` as a statement is dropped (ADR 0116);
 //   - ir.PlantConjunctUnnamed: an index's domain named whole, `0 <= x + 200 && x + 200 < 3`, the conjunct that fails unnamed;
 //   - PlantStringIndexed: `s[0]` of a String reaches the decision (state.md §3);
+//   - PlantTailSortsUnchecked: a loop's tails giving a String and an Int joined as the first's, `v3 = 3` into a Go string;
 //   - PlantTwoSortsEqual: `k == word` reaches the IR as (eq string int) (ADR 0186);
 //   - PlantFalseUnsaid: a `where` its arguments break is said only not to hold, its formula and their values unnamed.
 func TestAValueOfAnotherKindIsRefusedAtItsCall(t *testing.T) {
@@ -31,6 +32,7 @@ func TestAValueOfAnotherKindIsRefusedAtItsCall(t *testing.T) {
 		{"go", "testdata/kinds/stmt.oro", "a statement's value is a function, io.print_line", &eval.PlantFunctionStatementDropped, "PlantFunctionStatementDropped"},
 		{"go", "testdata/kinds/conjunct.oro", "an index requires x + 200 < 3, which does not follow", &ir.PlantConjunctUnnamed, "ir.PlantConjunctUnnamed"},
 		{"go", "testdata/kinds/strindex.oro", "an index is a table's, and a String is text", &eval.PlantStringIndexed, "PlantStringIndexed"},
+		{"go", "testdata/kinds/tails.oro", "and another an integer literal, Int: a value is of one sort", &eval.PlantTailSortsUnchecked, "PlantTailSortsUnchecked"},
 		{"go", "testdata/kinds/sorts.oro", "these are an integer and a String", &eval.PlantTwoSortsEqual, "PlantTwoSortsEqual"},
 		{"go", "testdata/kinds/where.oro", "g's `where` is false at a call: g requires n <= 2, which does not hold, with n = 3", &eval.PlantFalseUnsaid, "PlantFalseUnsaid"},
 	}

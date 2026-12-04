@@ -212,7 +212,7 @@ func (e *ev) owed(v Val) bool {
 
 // bound refuses a relevant value its binder does not use on every path.
 func (e *ev) bound(x string, v Val, body Exp, i int) {
-	if !e.owed(v) || everyPath(body, 0, i) {
+	if !e.owed(v) || everyPath(body, 0, i, e.unrun) {
 		return
 	}
 	// said as the checker says it (core/reduce.go): what the value is, and how it is lost
@@ -228,10 +228,10 @@ func (e *ev) bound(x string, v Val, body Exp, i int) {
 }
 
 // everyPath is whether every path through a tree that ends uses the variable (d, i).
-func everyPath(x Exp, d, i int) bool {
+func everyPath(x Exp, d, i int, unrun func(App, int) bool) bool {
 	any := func(ts ...Exp) bool {
 		for _, t := range ts {
-			if t != nil && everyPath(t, d, i) {
+			if t != nil && everyPath(t, d, i, unrun) {
 				return true
 			}
 		}
@@ -243,19 +243,30 @@ func everyPath(x Exp, d, i int) bool {
 	case Glob:
 		return t.Name == "abandon"
 	case Lam:
-		return everyPath(t.Body, d+1, i)
+		return everyPath(t.Body, d+1, i, unrun)
 	case Tuple:
 		for _, y := range t.Xs {
-			if everyPath(y, d+1, i) {
+			if everyPath(y, d+1, i, unrun) {
 				return true
 			}
 		}
 	case App:
-		return any(t.F) || any(t.Args...)
+		if any(t.F) {
+			return true
+		}
+		for j, y := range t.Args { // a λ a host may never call is no use on every path (ADR 0143, 𝒰's k · 𝒰(e) at k ∋ 0)
+			if _, isLam := y.(Lam); isLam && unrun != nil && unrun(t, j) {
+				continue
+			}
+			if any(y) {
+				return true
+			}
+		}
+		return false
 	case If:
 		return any(t.C) || any(t.A) && any(t.B)
 	case Loop:
-		return any(t.Inits...) || everyPath(t.Body, d+1, i)
+		return any(t.Inits...) || everyPath(t.Body, d+1, i, unrun)
 	case Again:
 		return true // a path that goes round ends at another's
 	case Rec:
@@ -265,13 +276,13 @@ func everyPath(x Exp, d, i int) bool {
 	case With:
 		return any(t.X, t.V)
 	case Cell:
-		return any(t.Init) || everyPath(t.Body, d+1, i)
+		return any(t.Init) || everyPath(t.Body, d+1, i, unrun)
 	case Borrow:
-		return any(t.Xs...) || everyPath(t.Body, d+1, i)
+		return any(t.Xs...) || everyPath(t.Body, d+1, i, unrun)
 	case Build:
-		return any(t.N) || everyPath(t.Body, d+1, i)
+		return any(t.N) || everyPath(t.Body, d+1, i, unrun)
 	case Adopt:
-		return any(t.X) || everyPath(t.Body, d+1, i)
+		return any(t.X) || everyPath(t.Body, d+1, i, unrun)
 	case Assign:
 		return any(t.P, t.X)
 	case Ignore:
@@ -360,3 +371,20 @@ func (e *ev) ofVariant(def string, v Val) Val {
 	}
 	return v
 }
+
+// unrun is whether argument j of a call is a function its host may never call: a callback whose count's lower end is 0 (ADR 0143).
+func (e *ev) unrun(a App, j int) bool {
+	g, ok := a.F.(Glob)
+	if !ok || PlantCallbackUseCountedEval {
+		return false
+	}
+	p, ok := e.tg.Prims[g.Name]
+	if !ok || j >= len(p.Args) || !ir.CallbackParams(p)[j] {
+		return false
+	}
+	d, _, ok := e.tg.CallbackDecl(strings.TrimPrefix(p.Args[j], core.CallbackPrefix))
+	return ok && !d.AtLeastOnce
+}
+
+// PlantCallbackUseCountedEval counts a use in a callback a host may never call (TestACallbackDuringACallIsDecidedUnderItsClaim).
+var PlantCallbackUseCountedEval bool

@@ -1,0 +1,7 @@
+// a loop whose tails give a String and an Int in one component: a value is of one sort
+use io
+export fn f(n ∈ 0..9) (Int) {
+    (a, s) = loop i = 0 { i >= 10 -> (i, "x"); i > n -> (i, 3); else -> again(i + 1) }
+    io.print_line(s)
+    a
+}

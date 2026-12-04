@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"oroboros/emit"
+	"oroboros/eval"
 	"oroboros/ir"
 	"oroboros/ir/golang"
 )
@@ -175,6 +176,19 @@ export fn main() {
 	refused("an Option of another set", head+"'some(3)"+tail, "error is required here")
 	refused("an Option of another variant", head+"result.'ok(())"+tail, "two variants are two sets")
 	refused("too few parameters", strings.Replace(head, "fn(p, d, err)", "fn(p, d)", 1)+"'none"+tail, "")
+	// the evaluator's faults: a case's eliminator given what it cannot take apart, the arities said alone; the answer unread
+	restoreEval := newPath()
+	eval.PlantCaseShapeUnsaid = true
+	if _, err := buildAndRunNoExec(t, head+"fs.SkipAll()"+tail, "go"); says(err, "written as such") {
+		t.Error("with a case's shape unsaid the refusal should not name the variant, the fault seen")
+	}
+	eval.PlantCaseShapeUnsaid = false
+	eval.PlantCallbackAnswerUnread = true
+	if _, err := buildAndRunNoExec(t, head+"'some(3)"+tail, "go"); says(err, "error is required here") {
+		t.Error("with the answer unread 'some(3) should pass the evaluator, the fault seen")
+	}
+	eval.PlantCallbackAnswerUnread = false
+	restoreEval()
 
 	emit.PlantCallbackUnencoded = true
 	if _, err := buildAndRunNoExec(t, prog, "go"); err == nil {
@@ -186,11 +200,13 @@ export fn main() {
 		t.Error("with a claim's set unread the function should be given uncomposed, the fault seen")
 	}
 	emit.PlantClaimSetUnread = false
+	restore := oldPath() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	ir.PlantClaimResultUndemanded = true
 	if _, err := buildAndRunNoExec(t, prog, "go"); err == nil {
 		t.Error("with the result undemanded the 'none should be 0 and Go refuse it, the fault seen")
 	}
 	ir.PlantClaimResultUndemanded = false
+	restore()
 	// a type named and nothing of its package called
 	const named = `use io
 use go/path/filepath as fp
@@ -254,7 +270,7 @@ export fn main() {
 		t.Errorf("the first five entries: %q, %v; want 1 1 1 2 2 2 5", out, err)
 	}
 	emit.PlantNoRetractedLend = true
-	if _, err := buildAndRunNoExec(t, src, "go"); err == nil || !strings.Contains(err.Error(), "R3: the buffer kept") {
+	if _, err := buildAndRunNoExec(t, src, "go"); !says(err, "R3: the buffer kept|the call cannot be lent one") { // the evaluator lends by the variant's presence
 		t.Errorf("with no variant over the raw call the buffer should be refused, the fault seen: %v", err)
 	}
 	emit.PlantNoRetractedLend = false

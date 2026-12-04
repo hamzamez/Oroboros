@@ -43,7 +43,8 @@ func TestASCIIsDomainIsDecided(t *testing.T) {
 		t.Errorf("ι of [48, 57, 48, 48]: %q, %v", out, err)
 	}
 	bad := plantOnce(t, ok, "b[1] := 57", "b[1] := 200")
-	if _, err := buildAndRun(t, bad, "windows", ""); err == nil || !strings.Contains(err.Error(), "0..127") || !strings.Contains(err.Error(), "[0, 200]") {
+	if _, err := buildAndRun(t, bad, "windows", ""); !says(err, "0..127") || !says(err, "[0, 200]|is in Array(0..127), and is given a value outside it") {
+		// the old said the facts' interval; the evaluator the claim's sentence, false since the store of 200 refutes it
 		t.Errorf("ι of a table that may hold 200: want its domain 0..127 refused against [0, 200]; got %v", err)
 	}
 }

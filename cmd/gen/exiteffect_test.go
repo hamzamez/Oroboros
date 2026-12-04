@@ -54,6 +54,9 @@ func TestAnExitsComponentIsEvaluated(t *testing.T) {
 // read as a call, whose arguments are evaluated, so both arms of `(a, b) = if c { o := 2; (7, 2) } else { (1, 2) }` wrote o, and a loop or a case that
 // wrote a cell there was refused with no reason.
 func TestAPatternsValueIsEvaluatedOnce(t *testing.T) {
+	// the old reducer's text and fault (finding 229, a term read as a call); the evaluator evaluates an arm once by construction,
+	// its code read 2026-12-04: `if v0 > 3 { v4, v5 = 7, 2 } else { v4, v5 = 1, 1 }; return v4 + 2 + v5`, 11 and 4
+	defer oldPath()()
 	f := func(b string) string {
 		return "export fn f(n ∈ 0..9) (Int) {\n    var o := 1\n    var p := 'none\n    if n > 100 { p := 'some(n) }\n" + b + "\n}\n"
 	}

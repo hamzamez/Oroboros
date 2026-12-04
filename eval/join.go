@@ -55,6 +55,21 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 	if all {
 		return first
 	}
+	// A CHOICE'S VALUE IS OF ONE SORT: two arms giving a String and an Int are no one value (emit/check.go's tails agree). The
+	// evaluator joined them as the first's, `v3 = 3` into a Go string. PlantTailSortsUnchecked joins them so again.
+	if !PlantTailSortsUnchecked && e.logic == nil && e.shaping == 0 {
+		names := map[string]string{"int": "Int", "num": "N", "string": "String", "bool": "Bool"}
+		a := e.sortOf(first)
+		for _, v := range vs {
+			if _, gone := v.(absent); gone || e.tagOf(v) != "" || e.tagOf(first) != "" {
+				continue
+			}
+			b := e.sortOf(v)
+			if names[a] != "" && names[b] != "" && a != b && !(a == "int" && b == "num" || a == "num" && b == "int") {
+				e.refuse("one arm of a choice gives %s, %s, and another %s, %s: a value is of one sort", kind(first), names[a], kind(v), names[b])
+			}
+		}
+	}
 	parts := func(n int, part func(v Val, i int) Val) []Val {
 		o := make([]Val, n)
 		for i := range o {
@@ -387,6 +402,9 @@ func (e *ev) pi(a Val, rel string, b Val, bv ir.V) {
 	e.cur.Pis = append(e.cur.Pis, p)
 	e.ren[of] = p.V
 }
+
+// PlantTailSortsUnchecked joins a choice's values of two sorts as the first's (TestAChoiceIsOfOneSort).
+var PlantTailSortsUnchecked bool
 
 // piOf notes a π's value: the identity on it, shown by its name in a message.
 func (e *ev) piOf(p, of ir.V) {

@@ -574,6 +574,15 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 		}
 		e.overTables(c, i, args)
 		v := e.apply(f, args)
+		// ITS ANSWER IS IN THE CLAIM'S RESULT (ADR 0053, 0190): the host is given s ∘ f ∘ r, and s's payload is the host's own
+		// value, of the claim's result set. 'some(3) where WalkDirFunc answers Option(error) reached go build.
+		if res := d.Result; res != "" && res != core.UnitType && !e.cur.closed && !PlantCallbackAnswerUnread {
+			where := "the function given to " + core.ShowName(strings.TrimSuffix(c.name, emit.LendSuffix)) + " answers"
+			e.fits(v, res, where)
+			if e.opaqueHost(res) && e.setOfVal(v) != "" && e.tagOf(v) == "" {
+				e.refuse("%s: %s is %s, but %s is required here", where, e.showVal(v), e.setOfVal(v), core.ShowSet(res))
+			}
+		}
 		if e.cur.closed {
 			body.T = ir.TUnreachable
 			return
@@ -1191,3 +1200,20 @@ func (e *ev) hostGave(t tab) bool {
 // PlantAllocKeepsWindow reads alloc of a host's table as the table itself, as before: tally-java's lines then is a window read
 // after the next call (TestAnAllocCopiesAHostsWindow).
 var PlantAllocKeepsWindow bool
+
+// PlantCallbackAnswerUnread takes a callback's answer of any kind (TestACallbacksOptionIsItsHostsPoint).
+var PlantCallbackAnswerUnread bool
+
+// opaqueHost is whether a set is a host's type of its own, no integer, Boolean, number, string or address: go's `error`. No value
+// a program makes is one; only a host's answer, or its declared constructor, is.
+func (e *ev) opaqueHost(ty string) bool {
+	ty = e.tg.UnfoldType("", ty)
+	if _, host := e.tg.Types[ty]; !host {
+		return false
+	}
+	switch e.tg.ValueType(ty) {
+	case "int", "bool", "f64", "string", "ptr":
+		return false
+	}
+	return true
+}

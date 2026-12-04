@@ -56,3 +56,38 @@ func TestAClaimInsideTheWordIsKeptByTheRung(t *testing.T) {
 		t.Errorf("ir.PlantClaimErasedAtTheRung: tail.oro %v, so this test cannot see it", err)
 	}
 }
+
+// AN OPTION OWES ITS PAYLOAD'S SET UNDER ITS TAG (ADR 0165, 0170, 0204): m ∈ Option(Array(0..9)) at a call is, where m is 'some(t),
+// t ∈ Array(0..9), owed where it is written. The evaluator owed nothing past the tag, so a definition proven at its unknowns
+// assumed what no call owed. PlantPayloadUnowed owes nothing again: the program is refused later, at the index, or not at all.
+func TestAnOptionOwesItsPayloadsSet(t *testing.T) {
+	const reason = "f requires ∀"
+	if _, err := compileWith("go", "testdata/claims/payload.oro", "", "gen", false, nil); err == nil || !strings.Contains(err.Error(), reason) {
+		t.Errorf("payload.oro: %v; want it refused at the call, %q", err, reason)
+	}
+	eval.PlantPayloadUnowed = true
+	_, err := compileWith("go", "testdata/claims/payload.oro", "", "gen", false, nil)
+	eval.PlantPayloadUnowed = false
+	if err != nil && strings.Contains(err.Error(), reason) {
+		t.Errorf("PlantPayloadUnowed: payload.oro %v, so this test cannot see it", err)
+	}
+}
+
+// AN OPTION'S UNKNOWN IS A VARIANT (ADR 0042, 0072): a definition's claim is decided at unknowns of its sets, and an unknown of
+// Option(T) is a tag of 'some or 'none and an unknown of T. A plain value there was applied to a `case`'s arms, so the claim
+// fell back to each call's own argument, and f(m ∈ Option(0..9)) (1..9), answering 0 for 'none, was accepted at f('some(n)).
+// PlantUnknownSumPlain makes the unknown plain again.
+func TestAnOptionsUnknownIsAVariant(t *testing.T) {
+	for file, reason := range map[string]string{"option.oro": "the body does not establish 1 <= result && result <= 9",
+		"variant.oro": "the body does not establish 0 <= result && result <= 9"} {
+		if _, err := compileWith("go", "testdata/claims/"+file, "", "gen", false, nil); err == nil || !strings.Contains(err.Error(), reason) {
+			t.Errorf("%s: %v; want %q", file, err, reason)
+		}
+		eval.PlantUnknownSumPlain = true
+		_, err := compileWith("go", "testdata/claims/"+file, "", "gen", false, nil)
+		eval.PlantUnknownSumPlain = false
+		if err != nil {
+			t.Errorf("PlantUnknownSumPlain: %s %v, so this test cannot see it", file, err)
+		}
+	}
+}

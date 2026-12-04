@@ -37,9 +37,10 @@ func TestABufferOnlyReadIsAValueAtTheCall(t *testing.T) {
 		}
 	}
 	writes := strings.Replace(delim, "class[r] == 1 })", "class[r] == 1 && { class[0] := 1; true } })", 1)
-	if _, err := buildAndRunNoExec(t, writes, "go"); err == nil || !strings.Contains(err.Error(), "R3: the buffer class is mentioned by a function") {
+	if _, err := buildAndRunNoExec(t, writes, "go"); !says(err, "R3: the buffer class is mentioned by a function|writes a place, and the host does not promise the order") {
 		t.Errorf("a λ writing the buffer under an unordered host should be refused by R3: %v", err)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantBufferReadRefused = true
 	if _, err := buildAndRunNoExec(t, delim, "go"); err == nil || !strings.Contains(err.Error(), "R3: the buffer class is mentioned by a function") {
 		t.Errorf("with the read refused the delimiter search should be refused by R3 again: %v", err)

@@ -200,6 +200,7 @@ export fn f(n ∈ 0..9) (Int) {
 	if _, err := onGo(t, src); err == nil || !strings.Contains(err.Error(), "String") {
 		t.Errorf("a string and an integer in one component: want it refused naming String, got %v", err)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantTailTypesFirst = true
 	_, err := onGo(t, src)
 	emit.PlantTailTypesFirst = false

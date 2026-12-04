@@ -33,10 +33,12 @@ func TestALentBufferIsNoalias(t *testing.T) {
 		"    var b := array { (k * 37 + n) mod 256 : k ∈ 0..255 }\n    MAIN\n" +
 		"    print.print_int(b[200] + b[100] + z + w)\n}\n"
 	aliased := plantOnce(t, src, "MAIN", "z = shift(b, b)\n    w = shift(b, b)")
-	if _, err := buildAndRunNoExec(t, aliased, "windows"); err == nil || !strings.Contains(err.Error(), "R2") {
+	// the evaluator: a lent buffer read in the same call is read as it was before a store, P3 (ADR 0205)
+	if _, err := buildAndRunNoExec(t, aliased, "windows"); !says(err, "R2|ADR 0205, P3") {
 		t.Errorf("R2 should refuse a buffer handed to one call twice, got %v", err)
 	}
 	if planted.Due(t) {
+		defer oldPath()() // the old compiler's faults: their rules and this witness go at step 5(e1)
 		core.PlantR2Off = true
 		_, err := buildAndRunNoExec(t, aliased, "windows")
 		core.PlantR2Off = false
@@ -55,17 +57,20 @@ func TestALentBufferIsNoalias(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	line := ""
+	// kept by the old compiler as shift~lent, outlined by the evaluator as shift~<its hash>, once per shape
+	var lines []string
 	for _, l := range strings.Split(code, "\n") {
-		if strings.HasPrefix(l, "define") && strings.Contains(l, "shift~lent") {
-			line = l
+		if strings.HasPrefix(l, "define") && strings.Contains(l, "shift~") {
+			lines = append(lines, l)
 		}
 	}
-	if line == "" {
+	if len(lines) == 0 {
 		t.Fatalf("shift is not kept, so it has no parameters to mark:\n%s", code)
 	}
-	if strings.Count(line, "noalias") != 1 || !strings.Contains(line, "ptr noalias nonnull") {
-		t.Errorf("the lent buffer, and only it, should be noalias: %s", line)
+	for _, line := range lines {
+		if strings.Count(line, "noalias") != 1 || !strings.Contains(line, "ptr noalias nonnull") {
+			t.Errorf("the lent buffer, and only it, should be noalias: %s", line)
+		}
 	}
 }
 

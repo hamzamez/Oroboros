@@ -62,6 +62,9 @@ func TestACallOfAnUnknownFunctionIsMade(t *testing.T) {
 // AN EXPANDED DEFINITION CAPTURES NOTHING (the book's finding 234): a definition applied to a λ that reads or writes a cell is put where its
 // call stands (ADR 0144), its own names apart from all the λ's. `n = m + 5; f(n) + n` read its n for the caller's cell n.
 func TestAnExpandedDefinitionCapturesNothing(t *testing.T) {
+	// the old reducer's text and fault (finding 234, names captured on expansion); the evaluator's environments are positional,
+	// its code read 2026-12-04: `v2 := 1 + v0; v4 := v0 + 5; return (v2 + v4 + v4) * 100 + v2`, the cell's n beside search's
+	defer oldPath()()
 	const src = "fn search(m, f) { n = m + 5\n  f(n) + n }\nexport fn main(m ∈ 0..9) (Int) { var n := 1\n  n := n + m\n  x = search(m, fn(d) { n + d })\n  x * 100 + n }\n"
 	const right = "v10 := (1 + v0)"
 	code, err := onGo(t, src)

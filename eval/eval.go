@@ -29,6 +29,7 @@ type ev struct {
 	claimPart int
 	// unknownN numbers an impure arrow's applications in the logic, each its own unknown
 	unknownN int
+	shaping  int // inside joinShape: a literal's elements, joined for their shape, are no choice's arms
 	// placeName is each place's binder, for a message
 	placeName map[int]string
 	// piSrc is the value a π narrows, for a message
@@ -265,7 +266,9 @@ func (e *ev) joinShape(vs []Val) Val {
 		if len(w) == 1 {
 			w = append(w, w[0])
 		}
+		e.shaping++ // a literal's elements are no choice's arms: `fmt.Println(len(v), b)`'s table of any
 		out = shapeOf(e.join(w, 0, &cols, &res))
+		e.shaping--
 	})
 	return out
 }
@@ -1467,6 +1470,12 @@ func (e *ev) apply(f Val, as []Val) Val {
 		return e.cellCall(f, as)
 	case tup:
 		if len(as) == 1 {
+			// A `case` TAKES APART ONE VARIANT (ADR 0196): its eliminator's arity is the variant's tag and slots, so a value of
+			// another shape is of another set, whatever the arms say. The evaluator said only the arities (stepfive §(d)(i)).
+			if k, ok := as[0].(clo); ok && eliminator(k) && len(k.lam.Params) != len(f.vs) && !PlantCaseShapeUnsaid {
+				e.refuse("a `case` takes apart a value of one variant, and this one is given %s, of another variant's shape: two "+
+					"variants are two sets, whatever their shapes (ADR 0196)", e.showVal(f))
+			}
 			if l, ok := as[0].(lit); ok && l.t.Kind == core.KInt { // a component by its place
 				if l.t.Int < 0 || l.t.Int >= int64(len(f.vs)) {
 					e.refuse("a tuple of %d has no component %d", len(f.vs), l.t.Int)
@@ -1483,6 +1492,11 @@ func (e *ev) apply(f Val, as []Val) Val {
 		}
 	case rule, graph, tab, seg, shifted, mapv, mapLit, dyn:
 		if len(as) == 1 {
+			// a `case` on what is no variant: a host's value, a table (emit/check.go's caseOnNoVariant, ADR 0040, 0146)
+			if k, ok := as[0].(clo); ok && eliminator(k) && !PlantCaseShapeUnsaid {
+				e.refuse("a `case` reads a variant's tag and its payload, and %s is %s, which is no variant: a value of `Option(T)` "+
+					"is 'some(x) or 'none, written as such (ADR 0040, 0146)", e.showVal(f), e.hostSetOfVal(f))
+			}
 			return e.index(f, as[0])
 		}
 	case lit:
@@ -1708,3 +1722,12 @@ func (e *ev) sizes(s *ir.Stmt) {
 		}
 	}
 }
+
+// eliminator is whether a function is a `case`'s, its first parameter the tag (core's #t).
+func eliminator(k clo) bool {
+	return len(k.lam.Params) >= 2 && strings.HasPrefix(k.lam.Params[0], "#t")
+}
+
+// PlantCaseShapeUnsaid applies a `case`'s eliminator to whatever it is given, the arities said alone
+// (TestACallbacksOptionIsItsHostsPoint's evaluator witness, eval/kinds_test.go).
+var PlantCaseShapeUnsaid bool

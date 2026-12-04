@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"oroboros/core"
+	"oroboros/ir"
 )
 
 // A REGION IS ANSWERED BY ITS CAPACITY CLASS (ADR 0107): class(b') = class(b)
@@ -102,5 +103,22 @@ func TestARegionIsAnsweredByItsCapacityClass(t *testing.T) {
 	}
 	if strings.TrimSpace(string(out)) == "0" {
 		t.Errorf("with exact-size blocks under power-of-two classes the law still holds: the witness cannot fail")
+	}
+}
+
+// AN OUTLINED NAME IS NO INTRINSIC'S (ir/outline.go): LLVM reserves llvm.*, and the allocator's terms, of the module llvm/os,
+// outlined by the evaluator were named llvm.os.class~…, which clang refuses to define. PlantOutlineSlashDot names them so again.
+func TestAnOutlinedNameIsNoIntrinsics(t *testing.T) {
+	defer newPath()()
+	core.PlantAddressesNamed = true
+	defer func() { core.PlantAddressesNamed = false }()
+	if out, err := buildAndRun(t, classSrc, "windows", ""); err != nil || strings.TrimSpace(out) != "0" {
+		t.Fatalf("the capacity law on windows: %q, %v; want 0", out, err)
+	}
+	ir.PlantOutlineSlashDot = true
+	_, err := buildAndRun(t, classSrc, "windows", "")
+	ir.PlantOutlineSlashDot = false
+	if err == nil {
+		t.Error("PlantOutlineSlashDot: built, so this test cannot see an intrinsic's name")
 	}
 }

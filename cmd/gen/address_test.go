@@ -3,7 +3,6 @@ package main
 import (
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 
 	"oroboros/ir"
@@ -23,13 +22,14 @@ func TestAnUnclaimedParameterIsNoAddress(t *testing.T) {
 		return run("../../targets", p, "windows", filepath.Join(dir, "p.ll"), "", "../../lib", false, "")
 	}
 	for h, why := range map[string]string{
-		"p":       "its parameter 1 is used as an address (ptr), and a program has none",
+		"p":       "its parameter 1 is used as an address (ptr), and a program has none|its parameter p states no set", // the evaluator: ADR 0206
 		"p ∈ Any": "is used as an address (ptr), and a program has none",
 	} {
-		if err := build(h); err == nil || !strings.Contains(err.Error(), why) {
+		if err := build(h); !says(err, why) {
 			t.Errorf("f(%s): want refused (%s), got %v", h, why, err)
 		}
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	ir.PlantAddressInferred = true
 	defer func() { ir.PlantAddressInferred = false }()
 	if err := build("p"); err != nil {

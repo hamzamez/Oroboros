@@ -270,12 +270,81 @@ func (e *ev) unknown(ty string, params *[]ir.V) Val {
 	if strings.HasPrefix(ty, "cell ") {
 		return e.unknown(ty[5:], params)
 	}
+	// AN UNKNOWN OF Option(T) IS A VARIANT (ADR 0042): its tag one of 'some's and 'none's, its slot an unknown of T. A plain value
+	// there was applied to a `case`'s arms, so the definition was not decided at its unknowns and its claim fell back to each
+	// call's own argument: `f(m ∈ Option(0..9)) (1..9)` answering 0 for 'none was accepted. PlantUnknownSumPlain makes it plain.
+	if f, args, ok := core.Applied(ty); ok && f == "option" && len(args) == 1 && !PlantUnknownSumPlain {
+		some, ok1 := intOf(e.global("some#tag"))
+		none, ok2 := intOf(e.global("none#tag"))
+		if ok1 && ok2 {
+			lo, hi := some, none
+			if lo.Cmp(hi) > 0 {
+				lo, hi = hi, lo
+			}
+			t := e.b.Fresh()
+			*params = append(*params, t)
+			e.b.Declare(t, "int "+lo.String()+" "+hi.String())
+			e.sorts[t] = "int"
+			e.tagsOf[t] = e.prog.tagSets()["some#tag"]
+			return tup{[]Val{dyn{t}, e.unknown(args[0], params)}}
+		}
+	}
+	// AN UNKNOWN OF A PROGRAM'S VARIANT IS ITS TAG AND ITS SLOTS (ADR 0042, 0196): the tag one of its constructors', each slot an
+	// unknown of its type. `f(s ∈ S, n ∈ 0..9) (0..9)` answering 10 − n for 'c was accepted at f('b, n), decided per call.
+	if v, ok := e.unknownSum(ty, params); ok {
+		return v
+	}
 	v := e.b.Fresh()
 	*params = append(*params, v)
 	e.b.Declare(v, flatTable(e.tg.UnfoldType("", ty), ty))
 	e.sorts[v] = sortIn(e.tg.UnfoldType("", ty))
 	return e.known(v, ty)
 }
+
+// unknownSum is an unknown of a declared variant's set: a tag over its constructors' and an unknown per slot.
+func (e *ev) unknownSum(ty string, params *[]ir.V) (Val, bool) {
+	if PlantUnknownSumPlain {
+		return nil, false
+	}
+	name, args := ty, []string(nil)
+	if f, as, ok := core.Applied(ty); ok {
+		name, args = f, as
+	}
+	s := e.p.Sums[name]
+	if s == nil || len(s.Variants) == 0 {
+		return nil, false
+	}
+	path := ""
+	if i := strings.LastIndex(name, "."); i >= 0 {
+		path = name[:i+1]
+	}
+	var lo, hi *big.Int
+	for _, v := range s.Variants {
+		t, ok := intOf(e.global(path + v.Name + "#tag"))
+		if !ok {
+			return nil, false
+		}
+		if lo == nil || t.Cmp(lo) < 0 {
+			lo = t
+		}
+		if hi == nil || t.Cmp(hi) > 0 {
+			hi = t
+		}
+	}
+	t := e.b.Fresh()
+	*params = append(*params, t)
+	e.b.Declare(t, "int "+lo.String()+" "+hi.String())
+	e.sorts[t] = "int"
+	e.tagsOf[t] = name
+	vs := []Val{dyn{t}}
+	for _, st := range s.SlotTypes(args) {
+		vs = append(vs, e.unknown(st, params))
+	}
+	return tup{vs}, true
+}
+
+// PlantUnknownSumPlain makes an unknown of Option(T) a plain value, as before (TestAnOptionsUnknownIsAVariant).
+var PlantUnknownSumPlain bool
 
 // Run is the program's run as a function: its entry point `main`, and on a target printed as LLVM IR the process's end after it
 // (ADR 0093), decided.

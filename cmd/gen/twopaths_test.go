@@ -25,3 +25,10 @@ func oldPath() func() {
 	useEval = false
 	return func() { useEval = was }
 }
+
+// newPath runs what follows by the evaluator, so a fault of its own is seen whatever the default: `defer newPath()()`.
+func newPath() func() {
+	was := useEval
+	useEval = true
+	return func() { useEval = was }
+}

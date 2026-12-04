@@ -1,0 +1,3 @@
+// a claim over an Option decided at its unknowns: 'none answers 0, outside 1..9
+fn f(m ∈ Option(0..9)) (1..9) { case m { 'some(x) -> if x > 0 { x } else { 1 }; 'none -> 0 } }
+export fn g(n ∈ 0..9) (Int) { f('some(n)) }

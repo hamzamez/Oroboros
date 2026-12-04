@@ -34,6 +34,7 @@ export fn main() {
 		}
 	}
 	emit.ResetEntailMemo()
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantCombinationWraps = true
 	defer func() { emit.PlantCombinationWraps = false; emit.ResetEntailMemo() }()
 	if _, err := surfaceGen(t, "windows", map[string]string{"p.oro": src("ignore(print.print_int(if k >= 0 { t[k] } else { 0 }))")}); err != nil {

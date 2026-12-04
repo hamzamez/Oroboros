@@ -683,7 +683,14 @@ func (o *outliner) group(bs []*block) {
 		}
 		text := Print(&Program{Target: o.tg.Name, Stage: StageP, Funcs: []*Func{g}})
 		sum := sha256.Sum256([]byte(text))
-		g.Name = strings.NewReplacer("/", ".", "#", "~", ":", ".").Replace(fmt.Sprintf("%s~%x", cl[0].name, sum[:5]))
+		// A SYMBOL IS NO INTRINSIC'S: LLVM reserves the names llvm.*, and a module under llvm/ spelled with "." for "/" was in
+		// it (`llvm.os.class~…`: "llvm intrinsics cannot be defined"); "$" is no character of a path or a name of ours.
+		// PlantOutlineSlashDot spells "/" as "." again.
+		slash := "$"
+		if PlantOutlineSlashDot {
+			slash = "."
+		}
+		g.Name = strings.NewReplacer("/", slash, "#", "~", ":", ".").Replace(fmt.Sprintf("%s~%x", cl[0].name, sum[:5]))
 		o.made = append(o.made, g)
 		calleeMu.Lock()
 		regOf(o.tg).callees[calleeKey{g.Name, false}] = g
@@ -956,3 +963,7 @@ func renumber(r *Region, num func(V) V) *Region {
 	}
 	return out
 }
+
+// PlantOutlineSlashDot spells a path's "/" as "." in an outlined function's name, as first built: a module under llvm/ then names
+// an LLVM intrinsic (TestAnOutlinedNameIsNoIntrinsics).
+var PlantOutlineSlashDot bool

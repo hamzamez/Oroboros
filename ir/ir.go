@@ -367,6 +367,23 @@ type Func struct {
 	ResultTok []V
 }
 
+// Tok is a token variant's token and its count, its two last parameters as they are numbered now: ResultTok marks the
+// variant, and a pass that renumbers the function renumbers its parameters, where a pair held apart from them would name two
+// other values (an instance the evaluator stages, its token's parameters appended after its body's values, step 5(e2)).
+func (f *Func) Tok() (tok, k V, ok bool) {
+	if len(f.ResultTok) != 2 || len(f.Params) < 2 {
+		return 0, 0, false
+	}
+	if PlantTokHeldApart {
+		return f.ResultTok[0], f.ResultTok[1], true
+	}
+	return f.Params[len(f.Params)-2], f.Params[len(f.Params)-1], true
+}
+
+// PlantTokHeldApart reads the token from ResultTok as it was set, as before: an instance whose values were renumbered then
+// names two other values (TestKNStarsInstancesByTheEvaluator's token variants).
+var PlantTokHeldApart bool
+
 // NV is the number of values the function defines.
 func (f *Func) NV() int { return len(f.Types) }
 

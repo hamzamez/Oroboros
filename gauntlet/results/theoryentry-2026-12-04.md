@@ -126,8 +126,12 @@ from scratch (`planted.Due`).
   - `add~tok`, `sub~tok`, `mul-small~tok`, `bnot~tok`: ADR 0125's token analysis did not read the evaluator's returns. A
     returned table's origin is now traced (`resultAlloc`): a new buffer, which a store, a freeze or a π passes through, an
     `if`'s value from its arms' yields, a loop's from its breaks, its variables from their initial values and continues
-    (`PlantTokenBuildsOnly`). The token is found and taken; W12 then counts it named three times. After the token is
-    taken, two products read the token's number as an operand. Not localized.
+    (`PlantTokenBuildsOnly`). The token is found and taken, and W12 then counted it named three times. The cause was the token
+    held apart from the parameters (`Func.ResultTok`): a pass renumbers a function's values, its parameters first, and the
+    reducer's tokens, numbered first already, kept their numbers, where an instance the evaluator stages has its token's
+    parameters appended after its body's values. So the token is its two last parameters as numbered now (`Func.Tok`,
+    `PlantTokHeldApart`), and **the four token variants build** by the evaluator: every K(ℕ\*) instance the reducer builds
+    but `render`.
 
   On the way, **a new buffer's storage was missing from the IR's text** (ADR 0038, 0092). The printer wrote ` store %p` for a
   build, a tabulation and an array literal, but not for a `new`, which the reader reads. No program on the reducer's path

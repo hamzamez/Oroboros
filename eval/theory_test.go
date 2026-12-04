@@ -268,8 +268,8 @@ func TestATailChoiceIsABranch(t *testing.T) {
 
 // K(ℕ*)'S INSTANCES BY THE EVALUATOR (step 5(e2), theoryentry-2026-12-04), behind ir.NatByEvaluator until all of them stage:
 // each instance the reducer builds (whose callers the plan makes; of, the small divisions, fit and mul~tok are no callee on
-// either path) is its module's entry point staged and decided under the numeral's sets, as the double word's are. The five the
-// evaluator does not yet build are pinned by their reasons, each the next step's; one that builds says to move it.
+// either path) is its module's entry point staged and decided under the numeral's sets, as the double word's are. The one the
+// evaluator does not yet build, render, is pinned by its reason; built, it says to move it.
 func TestKNStarsInstancesByTheEvaluator(t *testing.T) {
 	ir.NatByEvaluator = true
 	defer func() { ir.NatByEvaluator = false }()
@@ -278,17 +278,13 @@ func TestKNStarsInstancesByTheEvaluator(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, fn := range []string{"add", "sub", "mul", "sqr", "mul-small", "lt", "le", "gt", "ge", "eq", "div", "rem", "band", "bor",
-		"bxor", "bnot", "bshl", "bshr", "bmod", "word"} {
+		"bxor", "bnot", "bshl", "bshr", "bmod", "word", "add~tok", "sub~tok", "mul-small~tok", "bnot~tok"} {
 		if _, err := ir.NatCallee(tg, fn); err != nil {
 			t.Errorf("%s: %v", fn, err)
 		}
 	}
 	for fn, why := range map[string]string{
-		"render":        "`an index` requires",                   // an index claim the claims' prover does not prove, the refinement layer did
-		"add~tok":       "W12: a token variant's token is named", // its origin found (resultAlloc), the token then read by two products
-		"sub~tok":       "W12: a token variant's token is named", // its origin found (resultAlloc), the token then read by two products
-		"mul-small~tok": "W12: a token variant's token is named", // its origin found (resultAlloc), the token then read by two products
-		"bnot~tok":      "W12: a token variant's token is named", // its origin found (resultAlloc), the token then read by two products
+		"render": "`an index` requires", // an index claim the claims' prover does not prove, the refinement layer did
 	} {
 		if _, err := ir.NatCallee(tg, fn); err == nil {
 			t.Errorf("%s builds by the evaluator now: move it to the built", fn)
@@ -305,5 +301,16 @@ func TestKNStarsInstancesByTheEvaluator(t *testing.T) {
 	}
 	if _, err := ir.NatCallee(tg, "add~tok"); err == nil || !strings.Contains(err.Error(), "no token serves its result") {
 		t.Errorf("PlantTokenBuildsOnly: add~tok %v, so this test cannot see a new buffer's origin", err)
+	}
+	ir.PlantTokenBuildsOnly = false
+	// the token its two last parameters as numbered now (Func.Tok): held apart from them, it names two other values
+	ir.PlantTokHeldApart = true
+	defer func() { ir.PlantTokHeldApart = false }()
+	tg, err = emit.LoadTarget(filepath.Join("..", "targets", "windows"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ir.NatCallee(tg, "add~tok"); err == nil || !strings.Contains(err.Error(), "W12") {
+		t.Errorf("PlantTokHeldApart: add~tok %v, so this test cannot see the token renumbered", err)
 	}
 }

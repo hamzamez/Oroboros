@@ -553,8 +553,8 @@ func CheckReuse(tg *emit.Target, f *Func) error {
 			return nil
 		// A TOKEN VARIANT'S OWN PARAMETERS (ADR 0125 item 4): the caller's W12
 		// proved the pair it hands; here they must travel together
-		case len(f.ResultTok) == 2 && v == f.ResultTok[0]:
-			if k != f.ResultTok[1] {
+		case isTok(f, v):
+			if _, kt, _ := f.Tok(); k != kt {
 				return fmt.Errorf("W12: a token variant's token is taken with a count not its own")
 			}
 			return nil
@@ -780,7 +780,7 @@ var PlantTokenAnyBuild bool
 // k_tok, n, w). An instance whose returns yield more than one table, or a
 // table built in a loop, has no variant.
 func TakeResultToken(tg *emit.Target, f *Func) error {
-	tok, k := f.ResultTok[0], f.ResultTok[1]
+	tok, k, _ := f.Tok()
 	a, err := resultAlloc(f)
 	if err != nil {
 		return err
@@ -964,10 +964,10 @@ func tokCall(s *Stmt) bool {
 // every return yields, outside any loop, so it is consumed once on every path
 // that returns. A path into ∅ returns nothing.
 func checkResultToken(f *Func) error {
-	if len(f.ResultTok) != 2 {
+	tok, _, ok := f.Tok()
+	if !ok {
 		return nil
 	}
-	tok := f.ResultTok[0]
 	var uses []*Stmt
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
@@ -1014,4 +1014,10 @@ func hasTokVariant(tg *emit.Target, name string) bool {
 	}
 	_, err := natCallee(tg, fn+TokSuffix)
 	return err == nil
+}
+
+// isTok says v is f's token, if f is a token variant.
+func isTok(f *Func, v V) bool {
+	tok, _, ok := f.Tok()
+	return ok && v == tok
 }

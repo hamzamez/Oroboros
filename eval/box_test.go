@@ -80,7 +80,7 @@ func TestTheUnsignedWordIsAnIntegerToTheLogic(t *testing.T) {
 // intervals do not reach below one table (bytes and regexp's acceptance programs, the evaluator by default). PlantHostSetUnread
 // owes it of the formula.
 func TestAHostsAnswerIsInItsSet(t *testing.T) {
-	const reason = "Join requires"
+	const reason = "argument 1 of `go/bytes`.Join is in Array(Array(0..255))" // its sentence (stepfive, (d)(iii))
 	if _, err := compileWith("go", "testdata/box/join.oro", "", "gen", false, nil); err != nil {
 		t.Errorf("join.oro: %v; want it compiled, the parts in Split's set", err)
 	}

@@ -1884,7 +1884,7 @@ func decideClaims(tg *emit.Target, f *Func, checked bool) error {
 				return fmt.Errorf("%s: %s", f.Name, c.False)
 			}
 		}
-		return fmt.Errorf("%s: %s", f.Name, c.Say)
+		return fmt.Errorf("%s: %s%s", f.Name, c.Say, resultSaid(f, open[0]))
 	}
 	if ProveHook != nil {
 		ProveHook(tg, f)
@@ -2074,3 +2074,27 @@ func (x *prover) cellRead(s *Stmt) string {
 	}
 	return fmt.Sprintf("c%d", r)
 }
+
+// resultSaid is what a result's claim not established says of the result: its interval, as the decision has it, where the
+// claim reads one integer ("; its result is [0, 200]", as the old compiler said it). PlantResultIntervalUnsaid says nothing.
+func resultSaid(f *Func, s *Stmt) string {
+	c := s.Claim
+	if PlantResultIntervalUnsaid || !strings.HasPrefix(c.Say, "the body does not establish") || len(s.Args) != 1 ||
+		len(f.facts) != f.NV() || !strings.HasPrefix(f.Types[s.Args[0]], "int") {
+		return ""
+	}
+	r := f.facts[s.Args[0]].v
+	if r.bot {
+		return ""
+	}
+	if strings.HasPrefix(c.Say, "the body does not establish that component") {
+		return "; it is " + termShow(r)
+	}
+	if strings.HasPrefix(c.Say, "the body does not establish its") {
+		return ""
+	}
+	return "; its result is " + termShow(r)
+}
+
+// PlantResultIntervalUnsaid says no interval at a result's claim (TestAResultsIntervalIsSaid).
+var PlantResultIntervalUnsaid bool

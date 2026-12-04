@@ -107,6 +107,12 @@ func (rd *reader) function(t *core.Term) (*Func, error) {
 		t = &core.Term{Kind: t.Kind, Kids: append(append([]*core.Term(nil), t.Kids[:n-2]...), t.Kids[n-1])}
 	}
 	// a callback's claim, `(callback "Q")`, between the results and the body
+	// a function taken to IR_P with its caller's facts, `(final)` (ToP finalizes it no further, ADR 0038: the text is all a printer has)
+	final := false
+	if n := len(t.Kids); n >= 6 && head(t.Kids[n-2]) == "final" && len(t.Kids[n-2].Kids) == 1 {
+		final = true
+		t = &core.Term{Kind: t.Kind, Kids: append(append([]*core.Term(nil), t.Kids[:n-2]...), t.Kids[n-1])}
+	}
 	callback := ""
 	if len(t.Kids) == 6 && head(t.Kids[4]) == "callback" && len(t.Kids[4].Kids) == 2 && t.Kids[4].Kids[1].Kind == core.KStr {
 		callback = t.Kids[4].Kids[1].Str
@@ -116,9 +122,9 @@ func (rd *reader) function(t *core.Term) (*Func, error) {
 		t = &core.Term{Kind: t.Kind, Kids: append([]*core.Term{t.Kids[0], core.Name(t.Kids[1].Str)}, t.Kids[2:]...)}
 	}
 	if len(t.Kids) != 5 || t.Kids[1].Kind != core.KName || head(t.Kids[2]) != "params" || head(t.Kids[3]) != "results" {
-		return nil, fmt.Errorf("(func NAME (params …) (results …) [(callback \"Q\")] [(internal)] (region …))")
+		return nil, fmt.Errorf("(func NAME (params …) (results …) [(callback \"Q\")] [(final)] [(internal)] (region …))")
 	}
-	f := &Func{Name: t.Kids[1].Name, Callback: callback, Internal: internal}
+	f := &Func{Name: t.Kids[1].Name, Callback: callback, Internal: internal, final: final}
 	rd.f = f
 	for _, pt := range t.Kids[2].Kids[1:] {
 		v, err := rd.param(pt)

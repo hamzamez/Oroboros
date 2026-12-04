@@ -119,6 +119,9 @@ func funcLines(f *Func) []string {
 	if f.Callback != "" {
 		head += fmt.Sprintf(" (callback %q)", f.Callback)
 	}
+	if f.final && !PlantFinalUnprinted { // IR_P already, its facts its caller's (Outline): not finalized again where it is read
+		head += " (final)"
+	}
 	if f.Internal {
 		head += " (internal)"
 	}
@@ -453,3 +456,7 @@ var PlantFactsUnrenumbered bool
 
 // PlantNewStoreUnprinted drops a new buffer's storage from the text, as before: TestATablesStorageIsInTheText must see it.
 var PlantNewStoreUnprinted bool
+
+// PlantFinalUnprinted prints no `(final)`, as before: a function outlined with its caller's facts is finalized again where its
+// text is read, and refused without them (TestTheFileIsItsTextsPrint, words.oro).
+var PlantFinalUnprinted bool

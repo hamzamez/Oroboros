@@ -110,7 +110,7 @@ func (e *ev) loop(t Loop, en *env) Val {
 	if !t.Body.jumps() {
 		return e.eval(t.Body, &env{inits, en})
 	}
-	e.invariant(inv, inits, true)
+	e.invariant(inv, inits, true, true)
 	was := e.again
 	defer func() { e.again = was }()
 	state := Val(tup{inits})
@@ -160,8 +160,8 @@ func (e *ev) loop(t Loop, en *env) Val {
 		gone := len(e.log)
 		e.within(body, func() {
 			e.store = copyStore(held)
-			e.invariant(inv, now.(tup).vs, false)
-			e.again = func(vs []Val) { e.invariant(inv, vs, true) }
+			e.invariant(inv, now.(tup).vs, false, false)
+			e.again = func(vs []Val) { e.invariant(inv, vs, true, false) }
 			e.tail(t.Body, &env{now.(tup).vs, en}, &xs, &cs)
 		})
 		// A PLACE THE BODY MAKES ITS OWN IS ITS OWN AT THE ENTRY: where a place enters holding a value and a back edge brings a

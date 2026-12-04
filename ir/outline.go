@@ -700,9 +700,11 @@ func (o *outliner) group(bs []*block) {
 		text := Print(&Program{Target: o.tg.Name, Stage: StageP, Funcs: []*Func{g}})
 		sum := sha256.Sum256([]byte(text))
 		// A SYMBOL IS NO INTRINSIC'S: LLVM reserves the names llvm.*, and a module under llvm/ spelled with "." for "/" was in
-		// it (`llvm.os.class~…`: "llvm intrinsics cannot be defined"); "$" is no character of a path or a name of ours.
+		// it (`llvm.os.class~…`: "llvm intrinsics cannot be defined"), and a/b.c and a.b.c were one symbol. "/" is an identifier
+		// character of the IR's text (core's symbolChars) and LLVM quotes a name holding it, so a path keeps its "/": the map is
+		// injective and its image misses llvm.*. "$" was tried first, and is no character of the IR's text (ADR 0038).
 		// PlantOutlineSlashDot spells "/" as "." again.
-		slash := "$"
+		slash := "/"
 		if PlantOutlineSlashDot {
 			slash = "."
 		}

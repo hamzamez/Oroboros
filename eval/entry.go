@@ -352,7 +352,11 @@ func Run(tg *emit.Target, r *core.Resolved, checked bool, note func(string)) (*i
 	f, leg, entry, err := run(tg, r, checked, note, true)
 	if err != nil && byBlocks(tg) && !PlantGeneralVerdict { // the size dial never changes a verdict (general)
 		ir.ForgetBlocked(tg)
-		return run(tg, r, checked, note, false)
+		f, leg, entry, err = run(tg, r, checked, note, false)
+	}
+	// the IR's name for the entry, `oro-main`, is the program's `main` in what it says (its claims, decided there)
+	if err != nil && strings.HasPrefix(err.Error(), "oro-main: ") {
+		err = fmt.Errorf("main: %s", strings.TrimPrefix(err.Error(), "oro-main: "))
 	}
 	return f, leg, entry, err
 }

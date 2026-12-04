@@ -283,7 +283,15 @@ func (e *ev) apart(name string, as []Val) {
 						return prop{ir.Any(a, b)}
 					})
 					if f != nil {
-						e.require(f, args, name, e.what(f, args)+", two parts of one buffer lent at once")
+						// said as the old compiler said it: the call, the two parts, and the apartness they owe (ADR 0084 item 6)
+						b := e.placeName[p.l]
+						part := func(q place) string {
+							return fmt.Sprintf("%s[%s:%s]", b, e.showVal(q.of.lo), e.showVal(q.of.hi))
+						}
+						said := fmt.Sprintf("%s is lent two parts of one buffer, %s and %s, and a call owns what it is lent separately, so "+
+							"they must be apart: %s <= %s or %s <= %s", core.ShowName(name), part(q), part(p), e.showVal(q.of.hi), e.showVal(p.of.lo),
+							e.showVal(p.of.hi), e.showVal(q.of.lo))
+						e.requireSaying(f, args, name, e.what(f, args)+", two parts of one buffer lent at once", said+", which does not follow", said+", which is false")
 						continue
 					}
 				}
@@ -326,7 +334,11 @@ func (e *ev) readApart(name string, as []Val) {
 				return prop{ir.Any(e.propOf(e.logicPrim("<=", []Val{p.of.hi, lo})), e.propOf(e.logicPrim("<=", []Val{hi, p.of.lo})))}
 			})
 			if f != nil {
-				e.require(f, args, name, e.what(f, args)+", two parts of one buffer lent at once")
+				b := e.placeName[p.l]
+				said := fmt.Sprintf("%s is lent two parts of one buffer, %s[%s:%s] and %s[%s:%s], and a call owns what it is lent separately, "+
+					"so they must be apart: %s <= %s or %s <= %s", core.ShowName(name), b, e.showVal(p.of.lo), e.showVal(p.of.hi), b,
+					e.showVal(lo), e.showVal(hi), e.showVal(p.of.hi), e.showVal(lo), e.showVal(hi), e.showVal(p.of.lo))
+				e.requireSaying(f, args, name, e.what(f, args)+", two parts of one buffer lent at once", said+", which does not follow", said+", which is false")
 			}
 		}
 	}
@@ -441,8 +453,27 @@ func (e *ev) host(name string, p emit.Prim, as []Val) []ir.V {
 	if e.tg.IsBottom(name) {
 		e.cur.closed = true
 	}
+	// a host's answer is named in messages by its call, `strings.Repeat("ab", 3)`, as the program wrote it
+	if len(res) == 1 && !PlantHostAnswerUnnamed {
+		if _, named := e.names[res[0]]; !named {
+			args := make([]*core.Term, len(as))
+			for i, a := range as {
+				args[i] = core.Name("…")
+				switch w := e.read(a).(type) {
+				case lit:
+					args[i] = w.t
+				case dyn:
+					args[i] = e.shown(w.v)
+				}
+			}
+			e.names[res[0]] = core.App(core.Name(name), args...)
+		}
+	}
 	return res
 }
+
+// PlantHostAnswerUnnamed names no host's answer (TestAHostsStringIsTheHosts).
+var PlantHostAnswerUnnamed bool
 
 // applied is a host call being made: lent is the buffer a function given to it writes, and after what is read when it is done.
 type applied struct {
@@ -814,6 +845,12 @@ func (e *ev) shown(v ir.V) *core.Term {
 		}
 		v = src
 	}
+	// a length by its table's name, `len(h)`
+	if t, ok := e.lenOf[v]; ok && t != v {
+		if n := e.shown(t); n.Kind != core.KName || n.Name != "…" {
+			return core.App(core.Name("len"), n)
+		}
+	}
 	// what a place holds now is shown by the place's name (a cell's value after a join, `k`)
 	for id, w := range e.store {
 		if n := e.placeName[id]; n != "" {
@@ -989,12 +1026,12 @@ func (e *ev) equal(a, b Val) (Val, bool) {
 		if y, ok := b.(tup); ok && len(x.vs) == len(y.vs) {
 			return all(x.vs, y.vs), true
 		}
-		e.refuse("= of %s and %s", kind(a), kind(b))
+		e.refuse("`==` between %s and %s: Δ_S is a relation on one sort S (ADR 0186)", e.nameOf(a), e.nameOf(b))
 	case rec:
 		if y, ok := b.(rec); ok && len(x.vs) == len(y.vs) {
 			return all(x.vs, y.vs), true
 		}
-		e.refuse("= of %s and %s", kind(a), kind(b))
+		e.refuse("`==` between %s and %s: Δ_S is a relation on one sort S (ADR 0186)", e.nameOf(a), e.nameOf(b))
 	case clo, glob:
 		e.refuse("two functions are compared, which nothing decides (ADR 0186)")
 	case graph:
@@ -1021,7 +1058,7 @@ func (e *ev) equal(a, b Val) (Val, bool) {
 	case rule:
 		return e.pointwise(y, a), true
 	case tup, rec:
-		e.refuse("= of %s and %s", kind(a), kind(b))
+		e.refuse("`==` between %s and %s: Δ_S is a relation on one sort S (ADR 0186)", e.nameOf(a), e.nameOf(b))
 	}
 	if x, ok := a.(tab); ok && len(x.cols) > 1 {
 		return e.pointwise(rule{e.length(x), x}, b), true
@@ -1216,4 +1253,17 @@ func (e *ev) opaqueHost(ty string) bool {
 		return false
 	}
 	return true
+}
+
+// shownVal is a value's term in a message, a literal's own or a value's name, nil where it has none.
+func (e *ev) shownVal(v Val) *core.Term {
+	switch w := e.read(v).(type) {
+	case lit:
+		return w.t
+	case dyn:
+		if t := e.shown(w.v); t.Kind != core.KName || t.Name != "…" {
+			return t
+		}
+	}
+	return nil
 }

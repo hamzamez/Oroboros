@@ -4,7 +4,7 @@ package eval
 
 import "oroboros/core"
 
-// 38 planted faults, registered so that a memo can key on the active ones.
+// 44 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAddressNoKind":            &PlantAddressNoKind,
@@ -13,11 +13,14 @@ func init() {
 		"PlantArgPurityUnowed":          &PlantArgPurityUnowed,
 		"PlantArgumentUnplaced":         &PlantArgumentUnplaced,
 		"PlantArithAnyKind":             &PlantArithAnyKind,
+		"PlantAssertUnwritten":          &PlantAssertUnwritten,
 		"PlantBoxTakesAnyTable":         &PlantBoxTakesAnyTable,
 		"PlantCallbackAnswerUnread":     &PlantCallbackAnswerUnread,
 		"PlantCallbackUseCountedEval":   &PlantCallbackUseCountedEval,
 		"PlantCaseShapeUnsaid":          &PlantCaseShapeUnsaid,
+		"PlantClaimSaidAsParameter":     &PlantClaimSaidAsParameter,
 		"PlantClaimUnsaid":              &PlantClaimUnsaid,
+		"PlantConditionAnyKind":         &PlantConditionAnyKind,
 		"PlantConstTableAtTop":          &PlantConstTableAtTop,
 		"PlantConstantClaimUnread":      &PlantConstantClaimUnread,
 		"PlantCrashJoinForgets":         &PlantCrashJoinForgets,
@@ -26,7 +29,9 @@ func init() {
 		"PlantFalseUnsaid":              &PlantFalseUnsaid,
 		"PlantFunctionStatementDropped": &PlantFunctionStatementDropped,
 		"PlantGeneralVerdict":           &PlantGeneralVerdict,
+		"PlantHostAnswerUnnamed":        &PlantHostAnswerUnnamed,
 		"PlantHostSetUnread":            &PlantHostSetUnread,
+		"PlantHostStringTaken":          &PlantHostStringTaken,
 		"PlantImpureArrowUndecided":     &PlantImpureArrowUndecided,
 		"PlantLentValueShared":          &PlantLentValueShared,
 		"PlantLoopWritesValues":         &PlantLoopWritesValues,
@@ -45,5 +50,6 @@ func init() {
 		"PlantUncanonical":              &PlantUncanonical,
 		"PlantUnitClaimUnread":          &PlantUnitClaimUnread,
 		"PlantUnknownSumPlain":          &PlantUnknownSumPlain,
+		"PlantWhereByParameters":        &PlantWhereByParameters,
 	})
 }

@@ -96,7 +96,7 @@ func (e *ev) fits(v Val, ty, where string) {
 	if show[have] == "" { // a handle's kind
 		show[have] = core.ShowSet(have)
 	}
-	panic(refusal{fmt.Sprintf("%s: %s is %s, but %s is required here", where, kind(v), show[have], core.ShowSet(ty)), true, false})
+	panic(refusal{fmt.Sprintf("%s: %s is %s, but %s is required here", where, e.nameOf(v), show[have], core.ShowSet(ty)), true, false})
 }
 
 // sortStmt gives what a statement makes its kind.

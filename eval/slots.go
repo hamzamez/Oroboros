@@ -181,7 +181,8 @@ func (e *ev) save(s slot, v Val) {
 			n := core.SlotTables(s.name)[k]
 			p, args, _ := e.formula(func() Val { return e.logicCompare("eq", e.length(x), integer(n)) })
 			if p != nil {
-				e.require(p, args, core.ClaimDef, e.what(p, args)+" at "+what)
+				said := fmt.Sprintf("a callback's state keeps %s's table at its length, %d (ADR 0199)", what, n) // its claim's sentence
+				e.requireSaying(p, args, core.ClaimDef, e.what(p, args)+" at "+what, said+", which is not proven here", said+", and is given one of another")
 			}
 			e.tableIn(e.table(x), lf.Type, core.ClaimDef, what)
 			h = x

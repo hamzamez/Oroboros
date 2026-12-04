@@ -13,7 +13,7 @@ import (
 // McCarthy's read over write gives j < i, and j = i needs i·i = j·j. Keyed by its text, the product was two atoms and the
 // invariant was refused (TestABuffersInvariantIsItsVersionAtTheHead, the evaluator by default). ir.PlantProductOpaque.
 func TestAProductOfUnknownsIsAFunction(t *testing.T) {
-	const reason = "a loop's invariant requires"
+	const reason = "a loop's invariant does not hold at every iteration"
 	if _, err := compileWith("go", "testdata/logic/squares.oro", "", "gen", false, nil); err != nil {
 		t.Errorf("squares.oro: %v; want it compiled", err)
 	}

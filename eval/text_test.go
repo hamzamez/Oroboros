@@ -85,7 +85,9 @@ func TestTheFileIsItsTextsPrint(t *testing.T) {
 		return differ || strings.Contains(err.Error(), "W6")
 	}
 	for _, c := range cases {
-		if err := holds(c.src); breaks(err) {
+		// any error is a failure here, not only what a fault breaks: a name the IR's text cannot read ("$", lenafter-2026-12-04)
+		// failed every case, and this test, asking only for W6 or a difference, saw nothing
+		if err := holds(c.src); err != nil {
 			t.Errorf("%s: %v", c.src, err)
 		}
 		*c.plant = true
@@ -94,6 +96,14 @@ func TestTheFileIsItsTextsPrint(t *testing.T) {
 		if !breaks(err) {
 			t.Errorf("%s: %s, and the file is its text's print still (%v), so this test cannot see it", c.src, c.name, err)
 		}
+	}
+	// AN OUTLINED FUNCTION IS FINAL IN ITS TEXT (lenafter-2026-12-04): its facts are its caller's, so read back without `(final)`
+	// it is finalized again without them, and words' report owes its map's counts a bound nothing gives
+	ir.PlantFinalUnprinted = true
+	err := holds("../examples/map/words.oro")
+	ir.PlantFinalUnprinted = false
+	if err == nil {
+		t.Error("PlantFinalUnprinted: words.oro is its text's print still, so this test cannot see `(final)` read")
 	}
 }
 

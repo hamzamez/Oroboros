@@ -301,7 +301,8 @@ func (e *ev) merge(xs []exit, mark ir.V, outer map[int]Val) (Val, map[int]Val, [
 		a, b := e.sortOf(vals[0]), e.sortOf(v)
 		scalar := func(s string) bool { return s == "int" || s == "string" || s == "bool" }
 		if k > 0 && a != b && scalar(a) && scalar(b) && e.tagOf(v) == "" {
-			e.refuse("the branches of a conditional are %s and %s", a, b)
+			named := map[string]string{"int": "Int", "string": "String", "bool": "Bool"}
+			e.refuse("the branches of a conditional are %s and %s", named[a], named[b])
 		}
 	}
 	v := e.join(vals, mark, &cols, &res)
@@ -498,6 +499,11 @@ func (e *ev) branch(c Val, a, b func() Val) Val {
 	if e.logic != nil {
 		return e.logicIf(c, a, b)
 	}
+	// A CONDITION IS A TRUTH VALUE (ADR 0017): an integer or a string chooses nothing, where it reached the IR's verifier (W5).
+	// PlantConditionAnyKind takes it so again.
+	if s := e.sortOf(c); s != "" && s != "bool" && e.tagOf(c) == "" && !PlantConditionAnyKind {
+		e.refuse("in a condition: %s is %s, but Bool is required here", e.nameOf(c), e.setShownOf(c))
+	}
 	cv := e.atom(c)
 	mark := e.b.Next()
 	var xs []exit
@@ -623,3 +629,6 @@ func (e *ev) refined(v Val, ren map[ir.V]ir.V, cols *[][]Val, res *[]ir.V) Val {
 // PlantCrashJoinForgets returns a leaf itself where every other edge crashed, as the evaluator did: K(ℕ*)'s room loses c ≤ ml
 // after its abandon (TestACrashLeavesTheOpenArmsFacts).
 var PlantCrashJoinForgets bool
+
+// PlantConditionAnyKind takes a value of any kind as a condition, as before (TestAConditionIsATruthValue).
+var PlantConditionAnyKind bool

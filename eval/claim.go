@@ -166,7 +166,12 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 			p, args, _ := e.formula(func() Val { return prop{e.inSet(w, ty)} })
 			if p != nil {
 				said := fmt.Sprintf("%s's parameter %s is in %s", core.ShowName(def), core.ShowName(param), core.ShowSet(ty))
-				e.requireSaying(p, args, def, e.what(p, args)+" at "+core.ShowName(param), said+", which is not proven here", said+", and is given a value outside it")
+				say, false_ := said+", which is not proven here", said+", and is given a value outside it"
+				if def == core.ClaimDef && !PlantClaimSaidAsParameter { // a binding's claim, `d ∈ 0..100 = b - a`: the claim's own sentence
+					said = "the claim " + claimName(param) + " ∈ " + core.ShowSet(ty)
+					say, false_ = said+" is not proven: "+e.what(p, args)+" does not follow", said+" is false"
+				}
+				e.requireSaying(p, args, def, e.what(p, args)+" at "+core.ShowName(param), say, false_)
 			}
 		}
 		return e.one(ir.Stmt{Op: ir.OThe, Type: ty, Args: []ir.V{e.atom(w)}})
@@ -175,8 +180,8 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 		lo, hi, ok := core.RangeEnds(ty)
 		n, isInt := intOf(v)
 		if ok && isInt && (lo != nil && n.Cmp(lo) < 0 || hi != nil && n.Cmp(hi) > 0) && def != "" {
-			if def == core.ClaimDef { // a binding's claim, `k ∈ 0..5 = n`: the claim's own sentence
-				e.refuse("the claim %s ∈ %s is false (ADR 0049)", core.ShowName(param), core.ShowSet(ty))
+			if def == core.ClaimDef { // a binding's claim, `k ∈ 0..5 = n`: the claim's own sentence, and the value that breaks it
+				e.refuse("the claim %s ∈ %s is false: its value is %s", claimName(param), core.ShowSet(ty), n)
 			}
 			e.refuse("%s's parameter %s is declared in %s, and a call passes %s", core.ShowName(def), core.ShowName(param), core.ShowSet(ty), n)
 		}
@@ -194,14 +199,23 @@ func (e *ev) zero(ty string) Val {
 		ls, ts := core.RecordFields(ty)
 		vs := make([]Val, len(ts))
 		for i, t := range ts {
+			was := e.zeroAt
+			if was == "" { // said by the record and the component that has none, as the old compiler said it
+				e.zeroAt = fmt.Sprintf("zero(%s): its component %s ∈ %s", core.ShowSet(ty), ls[i], core.ShowSet(t))
+			}
 			vs[i] = e.zero(t)
+			e.zeroAt = was
 		}
 		return rec{ls, vs}
+	}
+	at := e.zeroAt
+	if at == "" {
+		at = "zero(" + core.ShowSet(ty) + "): " + core.ShowSet(ty)
 	}
 	switch {
 	case strings.HasPrefix(ty, "int"):
 		if lo, hi, ok := core.RangeEnds(ty); ok && (lo != nil && lo.Sign() > 0 || hi != nil && hi.Sign() < 0) {
-			e.refuse("zero(T): %s has no zero (data.md §4.6, X11): 0 is not in it", core.ShowSet(ty))
+			e.refuse("%s has no zero (data.md §4.6, X11): 0 is not in %s", at, core.ShowSet(ty))
 		}
 		return integer(0)
 	case strings.HasPrefix(ty, "option"):
@@ -214,7 +228,7 @@ func (e *ev) zero(ty string) Val {
 	if core.ArrayElem(ty) != "" {
 		return graph{}
 	}
-	e.refuse("zero(T) is a record set's zero (data.md §4.6), and %s has none", core.ShowSet(ty))
+	e.refuse("%s has no zero (data.md §4.6, X11): only an integer set holding 0, an Option and a record have one", at)
 	return nil
 }
 
@@ -261,10 +275,22 @@ func (e *ev) holds(c clo, as []Val, of string, assumed bool) {
 		say, false_ := "", ""
 		switch k := c.key[strings.LastIndex(c.key, "#")+1:]; {
 		case k == "where" && c.src != nil:
-			say = fmt.Sprintf("%s requires %s, which does not follow here", core.ShowName(of), core.ShowTerm(c.src))
-			false_ = fmt.Sprintf("%s's `where` is false at a call: %s requires %s, which does not hold", core.ShowName(of), core.ShowName(of), core.ShowTerm(c.src))
+			at := core.ShowTerm(e.saidAt(c, as))
+			say = fmt.Sprintf("%s requires %s, which does not follow here", core.ShowName(of), at)
+			false_ = fmt.Sprintf("%s's `where` is false at a call: %s requires %s, which does not hold", core.ShowName(of), core.ShowName(of), at)
 		case k == "ensure" && c.src != nil:
 			say = fmt.Sprintf("the body does not establish its `ensure`, %s", core.ShowTerm(c.src))
+		case (k == "invariant" || k == "entry") && c.src != nil && !PlantAssertUnwritten:
+			// A LOOP'S INVARIANT is owed on entry and by every `again` (Hoare's rule): said by which, and as written
+			if k == "entry" { // at the initial values, as the old compiler said it (`1 <= 0 && 0 <= 2 * 0`)
+				say = "a loop's invariant does not hold on entry: " + core.ShowTerm(e.saidAt(c, as))
+			} else {
+				say = "a loop's invariant does not hold at every iteration: it is not kept by every `again`, " + core.ShowTerm(c.src)
+			}
+			false_ = say
+		}
+		if p.K == ir.PFalse && strings.HasPrefix(say, "a loop's invariant") {
+			e.refuse("%s", say)
 		}
 		if p.K == ir.PFalse {
 			// FALSE AT ITS ARGUMENTS: the condition as written, and what its names are here
@@ -289,7 +315,7 @@ func (e *ev) holds(c clo, as []Val, of string, assumed bool) {
 // where is a claim the program writes: an assertion, a case's coverage, a loop's invariant.
 func (e *ev) where(t Where, en *env) {
 	if l, ok := t.Cond.(Lam); ok && (t.Def == core.LoopInvariantDef || t.Def == core.LoopInvariantProven) {
-		e.inv = &clo{lam: l, env: en}
+		e.inv = &clo{lam: l, env: en, src: t.Src, key: "#invariant"}
 		return
 	}
 	if e.logic != nil {
@@ -306,20 +332,30 @@ func (e *ev) where(t Where, en *env) {
 		say = "a case is not proven exhaustive: what its other arms leave is not inside its last arm: " +
 			core.ShowCaseCover(e.what(p, args)) + " does not follow"
 	case core.AssertDef:
-		say = "an `assert` does not follow at its point: " + e.what(p, args)
+		// said as written (`2 * 6 == 3 + 10`), where its value folds (`false`); false where its negation follows
+		at := e.what(p, args)
+		if t.Src != nil && !PlantAssertUnwritten {
+			at = core.ShowTerm(t.Src)
+		}
+		e.requireSaying(p, args, t.Def, e.what(p, args), "an `assert` does not follow at its point: "+at, "an `assert` is false: "+at)
+		return
 	}
 	e.requireSaying(p, args, t.Def, e.what(p, args), say, "")
 }
 
 // invariant owes a loop's invariant at a state, or assumes it of the head's.
-func (e *ev) invariant(inv *clo, vs []Val, owed bool) {
+func (e *ev) invariant(inv *clo, vs []Val, owed, entry bool) {
 	if inv == nil || e.cur.closed {
 		return
 	}
 	if len(inv.lam.Params) != len(vs) {
 		e.refuse("an invariant of %d variable(s) for a loop of %d", len(inv.lam.Params), len(vs))
 	}
-	e.holds(*inv, vs, core.LoopInvariantDef, !owed)
+	c := *inv
+	if entry {
+		c.key = "#entry"
+	}
+	e.holds(c, vs, core.LoopInvariantDef, !owed)
 	if !owed {
 		for _, c := range conjuncts(inv.lam.Body) {
 			e.assumed(clo{lam: Lam{id: inv.lam.id, Params: inv.lam.Params, Body: c}, env: inv.env}, vs)
@@ -339,6 +375,9 @@ func (e *ev) claimed(t Claim, en *env) Val {
 	}
 	said := "the claim " + core.ShowName(t.Name) + " ∈ " + e.showSet(t.Src)
 	if p.K == ir.PFalse {
+		if n, ok := intOf(v); ok { // the value that breaks it
+			e.refuse("%s is false: its value is %s", said, n)
+		}
 		e.refuse("%s is false (ADR 0049)", said)
 	}
 	e.requireSaying(p, args, core.ClaimDef, e.what(p, args), said+" is not proven", said+" is false")
@@ -398,9 +437,19 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 		}
 		if _, cmp := cmpOf(name); !cmp && name != "+" && name != "-" && name != "*" && name != "=" {
 			e.fits(a, ty, fmt.Sprintf("in argument %d of %s", i+1, core.ShowName(name)))
-		} else if name == "+" || name == "-" || name == "*" {
+			// A HOST'S STRING IS THE HOST'S (ADR 0030): go.bytestring is entered as a String only by its decode, go.text, so where
+			// the language's String is wanted a host's is another set, where it reached the IR's verifier (W5, `strings.Repeat`
+			// given to ++). PlantHostStringTaken takes it so again.
+			if ty == "string" && !PlantHostStringTaken {
+				// String ↪ the host's type by a declared edge, `(implements string go.bytestring)`, and not back: the way back is a decode
+				if got, ok := e.hostGiven(e.read(a)); ok && e.tg.Subsumes("string", e.tg.UnfoldType("", got)) && !e.tg.Subsumes(e.tg.UnfoldType("", got), "string") {
+					e.refuse("in argument %d of %s: %s is %s, but String is required here", i+1, core.ShowName(name), e.nameOf(a), core.ShowSet(got))
+				}
+			}
+		} else if name == "+" || name == "-" || name == "*" || name == "<" || name == "<=" || name == ">" || name == ">=" {
 			// AN OPERAND OF + − · IS A NUMBER, Int or N (numbers.md §1): which of the two is the operation's to read; anything else
-			// is refused by its kind, where it reached the IR's verifier (`1 + "x"`)
+			// is refused by its kind, where it reached the IR's verifier (`1 + "x"`). An order's likewise: `a < b < c` compares
+			// a truth value with c
 			if s := e.sortOf(a); s != "" && s != "int" && s != "num" && e.tagOf(a) == "" && !PlantArithAnyKind {
 				e.fits(a, "int", fmt.Sprintf("in argument %d of %s", i+1, core.ShowName(name)))
 			}
@@ -817,3 +866,86 @@ var PlantHostSetUnread bool
 
 // PlantNoHostTableBoxed refuses every table at the host's empty interface, as before (TestAHostTableEntersTheEmptyInterface).
 var PlantNoHostTableBoxed bool
+
+// nameOf is a value as a message names it: a literal by its kind, as the checker names one; another by what the program wrote
+// where it is known, `n` or `a < b`, and by its kind where not.
+func (e *ev) nameOf(v Val) string {
+	if d, ok := e.read(v).(dyn); ok {
+		if s := core.ShowTerm(e.shown(d.v)); s != "" && s != "…" && s != "`…`" {
+			return s
+		}
+	}
+	return kind(v)
+}
+
+// setShownOf is the set a message gives a value: a parameter's declared range where it has one, its kind's set otherwise.
+func (e *ev) setShownOf(v Val) string {
+	if d, ok := e.read(v).(dyn); ok {
+		if f := strings.Fields(e.b.Declared(d.v)); len(f) == 3 && f[0] == "int" {
+			return f[1] + ".." + f[2]
+		}
+	}
+	return e.hostSetOfVal(v)
+}
+
+// saidAt is a condition as written, each parameter's name replaced by its argument as the program wrote it, where that is known:
+// `/` requires people != 0, where it said b != 0, the primitive's own parameter (the old compiler's words). A name the argument
+// has none for stays the parameter's. PlantWhereByParameters keeps every name the parameter's.
+func (e *ev) saidAt(c clo, as []Val) *core.Term {
+	m := map[string]*core.Term{}
+	ns := c.ns
+	if len(ns) == 0 { // a loop's invariant: a λ of the loop's variables
+		ns = c.lam.Params
+	}
+	for i, n := range ns {
+		if i >= len(as) || PlantWhereByParameters {
+			continue
+		}
+		switch a := e.read(as[i]).(type) {
+		case lit:
+			m[n] = a.t
+		case dyn:
+			if t := e.shown(a.v); t != nil && core.ShowTerm(t) != "…" {
+				m[n] = t
+			}
+		}
+	}
+	var sub func(t *core.Term) *core.Term
+	sub = func(t *core.Term) *core.Term {
+		switch t.Kind {
+		case core.KName:
+			if r, ok := m[t.Name]; ok {
+				return r
+			}
+		case core.KApp:
+			kids := make([]*core.Term, len(t.Kids))
+			for i, k := range t.Kids {
+				kids[i] = sub(k)
+			}
+			return core.App(kids[0], kids[1:]...)
+		}
+		return t
+	}
+	return sub(c.src)
+}
+
+// PlantWhereByParameters says a `where` by its parameters' names at a call (TestAWhereIsSaidByItsArguments).
+var PlantWhereByParameters bool
+
+// claimName is what a binding's claim is said of: its name, or a record's field by its label alone where the binding's name is
+// not known (`the value`.lat was said).
+func claimName(param string) string {
+	if l, ok := strings.CutPrefix(param, "the value."); ok {
+		return l
+	}
+	return core.ShowName(param)
+}
+
+// PlantClaimSaidAsParameter says a binding's claim as a parameter's, `#claim's parameter d` (TestAClaimSaysItsKind).
+var PlantClaimSaidAsParameter bool
+
+// PlantAssertUnwritten says an assertion and a loop's invariant by their values, not as written (TestAClaimSaysItsKind).
+var PlantAssertUnwritten bool
+
+// PlantHostStringTaken takes a host's string where the language's is wanted, as before (TestAHostsStringIsTheHosts).
+var PlantHostStringTaken bool

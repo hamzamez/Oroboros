@@ -32,6 +32,9 @@ func (b *Builder) FreshN(n int) []V { return b.l.freshN(n) }
 func (b *Builder) Next() V { return V(b.l.nv) }
 
 // Declare gives v the set it is known to be in: a parameter's, a result's.
+// Declared is v's declared type, "" where it has none.
+func (b *Builder) Declared(v V) string { return b.decl[v] }
+
 func (b *Builder) Declare(v V, ty string) {
 	if ty != "" {
 		b.decl[v] = ty

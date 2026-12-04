@@ -212,6 +212,9 @@ func (x *Expr) show(arg func(int) string) string {
 	case EAt:
 		return x.L.show(arg) + "[" + x.R.show(arg) + "]"
 	case ESym:
+		if len(x.Args) == 0 { // a constant, a string literal among them: `""`, not `""()`
+			return x.X
+		}
 		var as []string
 		for _, a := range x.Args {
 			as = append(as, a.show(arg))

@@ -29,7 +29,8 @@ type ev struct {
 	claimPart int
 	// unknownN numbers an impure arrow's applications in the logic, each its own unknown
 	unknownN int
-	shaping  int // inside joinShape: a literal's elements, joined for their shape, are no choice's arms
+	zeroAt   string // a record's zero being made: what a component with none is said as
+	shaping  int    // inside joinShape: a literal's elements, joined for their shape, are no choice's arms
 	// placeName is each place's binder, for a message
 	placeName map[int]string
 	// piSrc is the value a π narrows, for a message
@@ -481,7 +482,13 @@ func (e *ev) at(t tab, i Val) Val {
 	iv := e.atom(i)
 	var vs []Val
 	for _, c := range t.cols {
-		vs = append(vs, e.one(ir.Stmt{Op: ir.OIndex, Args: []ir.V{e.atom(c), iv}}))
+		d := e.one(ir.Stmt{Op: ir.OIndex, Args: []ir.V{e.atom(c), iv}})
+		if len(t.cols) == 1 { // a read named by its table and index, `t(i)`, as a formula writes it
+			if tn, in := e.shownVal(c), e.shownVal(i); tn != nil && in != nil {
+				e.names[d.v] = core.App(tn, in)
+			}
+		}
+		vs = append(vs, d)
 	}
 	return with(t.shape, vs)
 }
@@ -566,7 +573,8 @@ func (e *ev) read(v Val) Val {
 func (e *ev) write(v Val, x Val) {
 	p, ok := v.(place)
 	if !ok {
-		e.refuse("a write into %s, which is no `var`", kind(v))
+		e.refuse("`:=` writes a `var`, and the place written here, %s, is none: a name bound with `=` is a value, which never changes "+
+			"(ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name", e.nameOf(v))
 	}
 	if _, ok := e.store[p.l]; !ok {
 		e.refuse("a place is written out of its scope (ADR 0205, P1)")
@@ -604,7 +612,7 @@ func (e *ev) get(v Val, l string) Val {
 				return r.vs[i]
 			}
 		}
-		e.refuse("a record of %v has no %s", r.labels, l)
+		e.refuse("a record of %s has no %s (data.md §4.2, X3)", strings.Join(r.labels, ", "), l)
 	case absent:
 		return r
 	case slot:
@@ -626,7 +634,7 @@ func (e *ev) override(v Val, l string, x Val) Val {
 			return rec{r.labels, vs}
 		}
 	}
-	e.refuse("a record of %v has no %s", r.labels, l)
+	e.refuse("a record of %s has no %s (data.md §4.2, X3)", strings.Join(r.labels, ", "), l)
 	return nil
 }
 

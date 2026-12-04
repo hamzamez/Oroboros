@@ -55,7 +55,8 @@ func (e *ev) leaf(x Val, lf core.Leaf, set string, copied bool) Val {
 		n := e.length(x)
 		if set != "" {
 			if p, args, _ := e.formula(func() Val { return prop{e.inSet(n, set)} }); p != nil {
-				e.require(p, args, core.ClaimDef, e.what(p, args)+" at len("+path+")")
+				said := "the claim len(" + path + ") ∈ " + core.ShowSet(set) // the field's length, said as its claim
+				e.requireSaying(p, args, core.ClaimDef, e.what(p, args)+" at len("+path+")", said+" is not proven", said+" is false")
 			}
 		}
 		if !copied {

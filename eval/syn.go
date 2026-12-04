@@ -123,6 +123,7 @@ type (
 		Def  string
 		Cond Exp
 		Body Exp
+		Src  *core.Term // the condition as written, its names the program's: what a refusal says it is
 	}
 	Claim struct {
 		jump
@@ -201,8 +202,25 @@ func (r *reader) named(t *core.Term, inner int) *core.Term {
 			kids[i] = r.named(k, inner)
 		}
 		return core.App(kids[0], kids[1:]...)
+	case core.KFn: // a quantifier's body, `∀ j ∈ … : a(j) <= m`: opened by its own parameters, for showing only
+		if len(t.Kids) == 1 {
+			r.scope = append(r.scope, t.Params)
+			b := r.named(t.Kids[0], inner)
+			r.scope = r.scope[:len(r.scope)-1]
+			return &core.Term{Kind: core.KFn, Params: t.Params, Kids: []*core.Term{b}}
+		}
 	}
 	return t
+}
+
+// opened is a term named, a λ's body by its own parameters: a loop's invariant is a function of the loop's variables.
+func (r *reader) opened(t *core.Term) *core.Term {
+	if t.Kind == core.KFn && len(t.Kids) == 1 {
+		r.scope = append(r.scope, t.Params)
+		defer func() { r.scope = r.scope[:len(r.scope)-1] }()
+		return r.named(t.Kids[0], 0)
+	}
+	return r.named(t, 0)
 }
 
 func (r *reader) id() int { r.n++; return r.n }
@@ -360,7 +378,7 @@ func (r *reader) read(t *core.Term) Exp {
 	case core.RequireWhereName:
 		if len(args) == 3 {
 			b := r.exp(args[2])
-			return Where{any_(b), args[0].Str, r.exp(args[1]), b}
+			return Where{any_(b), args[0].Str, r.exp(args[1]), b, r.opened(args[1])}
 		}
 	case core.ClaimName:
 		if len(args) >= 3 {

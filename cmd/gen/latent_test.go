@@ -50,6 +50,7 @@ func TestACallOfAnUnknownFunctionIsMade(t *testing.T) {
 	if a, b := strings.Index(code, "(100)"), strings.Index(code, "(200)"); err != nil || a < 0 || a > b {
 		t.Errorf("two calls in order: %v\n%s", err, code)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantLatentUnread = true
 	code, _ = onGo(t, "use io\n"+progs["in a loop"].src)
 	core.PlantLatentUnread = false

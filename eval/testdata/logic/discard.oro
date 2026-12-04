@@ -1,0 +1,5 @@
+use io
+
+// a codomain owed at a call, of a λ that prints and answers w: the print is the program's, the value the claim's
+fn rep(f ∈ fn(w ∈ 0..9) (0..9)) (Int) { f(1); f(2); 6 }
+export fn main(m ∈ 0..9) (Int) { rep(fn(w) { ignore(io.print_int(w)); w }) }

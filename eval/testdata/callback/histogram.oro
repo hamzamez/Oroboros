@@ -1,0 +1,14 @@
+use io
+use js/Array
+
+// a histogram over forEach: x is an element of t, bounded by the where alone (ADR 0172, 0175)
+fn histogram(t ∈ Array(Int)) where ∀ k ∈ 0..len(t) - 1 : 0 <= t[k] && t[k] <= 15 {
+    var h := array { 0 : _ ∈ 0..15 }
+    Array.forEach(t, fn(x) { h[x] := h[x] + 1 })
+    h
+}
+
+export fn run(t ∈ Array(Int)) (Int) where ∀ k ∈ 0..len(t) - 1 : 0 <= t[k] && t[k] <= 15 {
+    h = histogram(t)
+    h[3]
+}

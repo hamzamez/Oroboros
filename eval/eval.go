@@ -91,6 +91,9 @@ func (e *ev) refuse(f string, a ...any) { panic(refusal{msg: fmt.Sprintf(f, a...
 // evaluator witness, arrow_test.go in eval).
 var PlantOpenEndUnbound bool
 
+// PlantDiscardInClaim evaluates a discard in a formula, its effect undecided there (TestADiscardInAClaimIsTheUnit).
+var PlantDiscardInClaim bool
+
 // PlantStringIndexed lets a String be indexed as a table (TestAStringIsNoTable's evaluator witness, kinds_test.go).
 var PlantStringIndexed bool
 
@@ -709,6 +712,12 @@ func (e *ev) eval(t Exp, en *env) Val {
 		e.write(p, e.eval(t.X, en))
 		return unit()
 	case Ignore:
+		// IN A FORMULA A DISCARD IS THE UNIT (ignore is !_A): its value is nothing the claim reads, and its effect is the
+		// program's, made where the program runs it. A codomain owed at a call, ∀ w ∈ 0..9 : f(w) ∈ 0..9, of a λ that prints
+		// and answers w, was undecided for the print (TestACallOfAnUnknownFunctionIsMade). PlantDiscardInClaim evaluates it.
+		if e.logic != nil && !PlantDiscardInClaim {
+			return unit()
+		}
 		e.eval(t.X, en)
 		return unit()
 	case Require:

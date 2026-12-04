@@ -1,6 +1,7 @@
 package eval
 
 import (
+	"fmt"
 	"math/big"
 	"strings"
 
@@ -446,6 +447,7 @@ func (e *ev) host(name string, p emit.Prim, as []Val) []ir.V {
 // applied is a host call being made: lent is the buffer a function given to it writes, and after what is read when it is done.
 type applied struct {
 	name   string
+	args   []Val // the call's arguments, a callback's tables among them
 	p      emit.Prim
 	lent   *place
 	before ir.V
@@ -460,6 +462,7 @@ func (e *ev) hostArgs(c *applied, as []Val) []ir.V {
 		e.refuse("%s takes %d argument(s), given %d", core.ShowName(c.name), len(p.Args), len(as))
 	}
 	vs := make([]ir.V, len(as))
+	c.args = as
 	for i, a := range as {
 		if !cb[i] {
 			if pl, ok := a.(place); ok {
@@ -569,6 +572,7 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 		if c.lent != nil {
 			e.write(*c.lent, e.version(e.read(*c.lent), dyn{body.Params[len(body.Params)-1]}))
 		}
+		e.overTables(c, i, args)
 		v := e.apply(f, args)
 		if e.cur.closed {
 			body.T = ir.TUnreachable
@@ -595,6 +599,39 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 	}
 	return r.v
 }
+
+// A CALLBACK OVER A TABLE IS CALLED ON ITS ELEMENTS (ADR 0172, 0175, `x ∈ elems(a)`): the host's j-th call is on a(j), so each
+// claim parameter over a table is one of its elements, ∃ j ∈ 0..len(a) − 1 : x = a(j), a hypothesis at the region's head the
+// logic Skolemizes (ADR 0168). The IR's intervals read a table's element facts; a table bounded only by a `where` ∀ is the
+// logic's, and x was nothing to it: a histogram over forEach, its h[x] refused (TestACountIsAtMostBMinusOneWhenRead).
+// PlantElemsUnassumed assumes nothing.
+func (e *ev) overTables(c *applied, i int, params []Val) {
+	if PlantElemsUnassumed || e.logic != nil {
+		return
+	}
+	for j, k := range c.p.Over[i] {
+		if k < 0 || k >= len(c.args) || j >= len(params) {
+			continue
+		}
+		t := e.read(c.args[k])
+		x := params[j]
+		p, args, _ := e.formula(func() Val {
+			e.logic.n++
+			name := fmt.Sprintf("x%d", e.logic.n)
+			v := term{&ir.Expr{K: ir.EVar, X: name}}
+			dom := e.member(v, tup{[]Val{integer(0), e.logicPrim("-", []Val{e.length(t), integer(1)})}})
+			body := e.propOf(e.logicCompare("eq", x, e.apply(t, []Val{v})))
+			return prop{&ir.Prop{K: ir.PExists, X: name, Subs: []*ir.Prop{dom, body}}}
+		})
+		if p != nil {
+			e.assumeThat(p, args, c.name)
+		}
+	}
+}
+
+// PlantElemsUnassumed assumes nothing of a callback's parameter over a table (TestACountIsAtMostBMinusOneWhenRead's evaluator
+// witness, eval/callback_test.go).
+var PlantElemsUnassumed bool
 
 // prim is a primitive's value at arguments.
 func (e *ev) prim(name string, as []Val) Val {

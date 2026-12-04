@@ -27,7 +27,8 @@ func TestACountIsAtMostBMinusOneWhenRead(t *testing.T) {
 	ir.PlantRegionTripsLoose = true
 	_, err := surfaceGen(t, "js", map[string]string{"p.oro": src})
 	ir.PlantRegionTripsLoose = false
-	if err == nil || !strings.Contains(err.Error(), "+ [1, 9007199254740992] in #lp1[x] + 1") {
+	// the old compiler shows the operand #lp1[x], the evaluator the read it does not name; the interval is the fact
+	if !says(err, "+ [1, 9007199254740992] in #lp1[x] + 1|+ [1, 9007199254740992] in") {
 		t.Errorf("with the read bounded by B the count's + 1 should leave the word: %v", err)
 	}
 }

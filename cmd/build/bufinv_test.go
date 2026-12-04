@@ -55,6 +55,7 @@ func TestABuffersInvariantIsItsVersionAtTheHead(t *testing.T) {
 		!strings.Contains(err.Error(), "does not establish") {
 		t.Errorf("a false ensure over the filled table should be refused: %v", err)
 	}
+	defer oldPath()() // the old compiler's faults; the evaluator's product congruence is TestAProductOfUnknownsIsAFunction's
 	for _, f := range []struct {
 		name string
 		on   *bool

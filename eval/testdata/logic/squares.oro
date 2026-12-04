@@ -1,0 +1,15 @@
+use io
+
+// the squares: the back edge owes i * i = j * j where j = i, a product of unknowns, one function of them
+fn squares(n ∈ 1..1000) (Array(Int)) {
+    var b := array { 0 : _ ∈ 0..n - 1 }
+    loop i = 0 invariant ∀ j ∈ 0..i - 1 : b[j] == j * j {
+        i < n -> { b[i] := i * i; again(i + 1) }
+        else -> b
+    }
+}
+
+export fn main() {
+    b = squares(5)
+    io.print_int(1)
+}

@@ -562,6 +562,15 @@ func (x *prover) arith(o Op, a, b presburger.Lin) presburger.Lin {
 		}
 	}
 	n := fmt.Sprintf("%s(%s,%s)", o, a, b)
+	// A PRODUCT OF UNKNOWNS IS A FUNCTION OF THEM (sorted-research §3.1, the squares' invariant): no linear procedure interprets
+	// it, but at equal arguments it is one value, so it is a symbol of the logic's congruence (content.go's symbols), i·i = j·j
+	// where i = j. Keyed by its text alone, the squares' back edge owed i·i = x1·x1 under x1 = i and could not.
+	// PlantProductOpaque keys it by its text alone.
+	defer func() {
+		if o == OMul && !PlantProductOpaque {
+			x.symAt(n, "#mul", []presburger.Lin{a, b})
+		}
+	}()
 	return x.compound(n, []presburger.Lin{a, b}, func(l presburger.Lin) []*presburger.Formula {
 		var out []*presburger.Formula
 		pos := presburger.Ge(b.Add(presburger.Const(1), -1))
@@ -1888,6 +1897,10 @@ func decideClaims(tg *emit.Target, f *Func, checked bool) error {
 	f.facts = nil
 	return nil
 }
+
+// PlantProductOpaque keeps a product of unknowns out of the congruence (TestABuffersInvariantIsItsVersionAtTheHead's evaluator
+// witness).
+var PlantProductOpaque bool
 
 // PlantConjunctUnnamed names a conjunction whole in a refusal, the conjunct that fails unnamed (TestAValueOfAnotherKindIsRefusedAtItsCall).
 var PlantConjunctUnnamed bool

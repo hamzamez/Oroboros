@@ -124,9 +124,12 @@ from scratch (`planted.Due`).
   - `render`: an index claim the claims' prover does not prove (with the claims only erased it builds), which the reducer's
     refinement layer did. It is `kdlevel`'s add-back, `o[sb + jq + k]` in `render2`'s tree of divisions. Its proof is the
     loop invariant the library's own comment states, jq ≤ k − 1 with sb + w2 ≤ n, so sb + jq + k ≤ sb + w2 − 2 < len(o).
-    The reducer's refinement layer inferred it, as a Houdini invariant; the prover on the evaluator's IR does not. Either the
-    prover infers it, or the library states it, `invariant jq <= k - 1`, a claim the logic proves. That is the next step,
-    and it touches the decision procedure. With `render` failing as a callee it is inlined into the program that prints, so
+    The reducer's refinement layer inferred it, as a Houdini invariant; the prover on the evaluator's IR does not. Stated in the
+    library, `invariant jq <= k - 1 && sb >= 0` on that loop, `render` builds by the evaluator, the logic proving it, with
+    the test taking 23.6 s against 14. But the reducer then refuses it: its logic cannot split the case of `kst`'s `if`
+    inside the entry's formula. It still refuses with `kst`'s own `ensure r <= k - 1` stated, since it inlines `kst` and
+    never reads the `ensure`. Two programs on windows were lost. So the two paths cannot both be served by the library's
+    text. The invariant waits for e1, when the reducer's path goes, unless the prover learns to infer it first. With `render` failing as a callee it is inlined into the program that prints, so
     with `ORO_NATEVAL=1` (the emission step alone, from scratch) popcount's and stein's counts grow by about 1,100 and
     1,700 operations; the check's memory, 3.2 GB, is within its budget now;
   - `add~tok`, `sub~tok`, `mul-small~tok`, `bnot~tok`: ADR 0125's token analysis did not read the evaluator's returns. A

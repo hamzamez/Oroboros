@@ -125,7 +125,7 @@ to the claims' prover, memory, the Go library's acceptance programs with one wro
 copied, ADR 0048; the differential; [ADR 0211](docs/decisions/0211-a-closed-constant-in-u-is-the-unsigned-words-literal.md)).
 Its §5: 1. 5(d)'s switch, (i) the compiler's tests by the evaluator, (ii) the switch, (iii) the gauntlet's files and the book's
 listings regenerated, (iv) the baseline by ADR 0207's gate; 2. U ↪ ℤ, the inclusion, on every target holding U; 3. 5(e1);
-4. 5(e2)'s remainder; 5. 5(c); 6. `balance.py` counts `eval/`; Q. `-timing` on this round's tree.
+4. 5(e2)'s remainder; 5. 5(c); 6. `balance.py` counts `eval/`; Q. `-timing` on this round's tree. Item 2 ~~done~~ (a6dc5b9c, `big-of-u64`), which unblocked `inz.oro` replacing `lib/num/u128.oro` and the u128 cases' skips (after item 1). Item 1(i) begun, its list in stepfive §(d)(i).
 **The one before, [assessment-2026-12-03b.md](docs/assessment-2026-12-03b.md)**: the plan of assessment-2026-12-03
 (separate tasks in their place, hamza: "put separate tasks in the plan and do them in the appropriate order") done, settled or
 measured: a Windows export's integers C's ([wideparam](gauntlet/results/wideparam-2026-12-03.md)), α in the check
@@ -508,7 +508,7 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
    `lib/order.oro`; decisions 1–3 for hamza; then the run table (item 4), binary search. ~~finding 140, a valid assertion refused after a proven one~~ fixed on the way
    ([factors](gauntlet/results/factors-2026-11-25.md)): Γ ∧ ¬φ decided factor by factor;
 5. **TinyRetroPad's body in J** (the 11-18 plan's item 1), module by module; then
-   `lib/num/u128.oro` in the language's own operations (blocked on U₆₄ ↪ ℤ);
+   `lib/num/u128.oro` in the language's own operations (U₆₄ ↪ ℤ built 2026-12-04, `examples/u128/inz.oro` compiles; its replacement next);
 6. **a table of integers of any size, a research note first** (hamza, 2026-11-22: "put the
    research note on the plan", the book's finding 119): `Array(Int)` is [0, n) → ℤ, and
    integers.md §1a makes a table's element and a map's value words by storage, so a store is a sink
@@ -565,7 +565,7 @@ ADR 0135, 0139, the pairs, windows32's tier, 0138, 0137; ADR 0140 and 0141 built
    - ~~two segments of one buffer lent at once when proven disjoint~~ done ([segments](gauntlet/results/segments-2026-11-29.md)), wc's tail on Go with ADR 0190 item 1;
    - P4, a pointer the host keeps, the mode `kept` (hamza), §14.18's protocol over ADR 0133's slot;
      TinyRetroPad's find and replace;
-2. **`lib/num/u128.oro` in the language's own operations**: blocked on U₆₄ ↪ ℤ, the unsigned word
+2. **`lib/num/u128.oro` in the language's own operations**: U₆₄ ↪ ℤ built (2026-12-04, `big-of-u64`), so `inz.oro` replaces it next; was blocked on U₆₄ ↪ ℤ, the unsigned word
    widened into the rung above (u128-2026-11-19), four realizations owed;
 3. **ADR 0136's struct forms**, with TinyRetroPad's modules (plan item 1).
 
@@ -663,7 +663,7 @@ proven, trapped or closed on the word (Lemma C), or the program is refused.
 throws `java.nio.file`'s exceptions, as the kinds read.
 ~~windows' `print_int` printing the low 20 digits of a value above the words~~ fail-stop
 ([print](gauntlet/results/print-2026-11-19.md)): 25! printed 10043330985984000000; the body's 20-digit
-field now stops the program with its reason; total on ℤ waits on U₆₄ ↪ ℤ, as u128 does.
+field now stops the program with its reason; total on ℤ since U₆₄ ↪ ℤ (2026-12-04).
 ~~a λ bound to a name writing a cell~~ refused
 ([callbacks-derivation](gauntlet/results/callbacks-derivation-2026-11-20.md)):
 `add = fn(x) { n := n + x }; add(1); add(2)` printed n as 0, and `get = fn() { n }` a stale value;
@@ -815,7 +815,7 @@ and what a message's lParam is the address of, with what a program sends, asked 
   rule at a host's argument), affine templates, instances for U, per-call fallback; a rule inside a
   record's field at a C call (ADR 0176);
 - harness: `u128-fact` and `u128-ops` run everywhere once `lib/num/u128.oro` is rewritten in the
-  language (hamza, 2026-11-19), which waits on U₆₄ ↪ ℤ (u128-2026-11-19);
+  language (hamza, 2026-11-19), which waited on U₆₄ ↪ ℤ (u128-2026-11-19), built 2026-12-04: next;
 - u128: a constant above the word, unclaimed, under `-checked` reached Go's printer as an `int`
   (Lemma C's gap, no wrong answer); print: ~~an exit into ∅ under a tuple pattern refused by
   `CheckJoins`' arity rule~~ built (crashstore-2026-11-24: the crash its own component, the joined

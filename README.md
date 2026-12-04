@@ -154,7 +154,7 @@ them and checked against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-04.* The latest assessment is [docs/assessment-2026-12-03b.md](docs/assessment-2026-12-03b.md);
+*Updated 2026-12-04.* The latest assessment is [docs/assessment-2026-12-04.md](docs/assessment-2026-12-04.md);
 each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
 
 **The compiler is being rewritten** (agreed 2026-12-01): how a program is compiled becomes an evaluator of the language, as its own algebra states it, where it was a rewriting of terms
@@ -171,8 +171,10 @@ inlines small functions again; and the rules choosing an integer's representatio
 choice ([rowsonce](gauntlet/results/rowsonce-2026-12-03.md)). Since: the Java output takes the double word's theory too, with its divisions by a constant twice as fast, and its own double-word
 code deleted; 10,000 random programs compile by the evaluator, none refused, none answering wrong. Since (2026-12-04): JavaScript's 64-bit unsigned word is the same
 theory at 32-bit digits, as fast or faster ([pairtheory](gauntlet/results/pairtheory-2026-12-04.md)), and on a quiet machine the evaluator's code is no slower than the old
-compiler's on any of the four targets. Next ([assessment-2026-12-03b](docs/assessment-2026-12-03b.md), step 4's exit decided): the evaluator the compiler, once the book's seven
-programs state their parameters' sets, and the old compiler deleted.
+compiler's on any of the four targets. The book's seven programs now state their parameters' sets, and the evaluator was tried as the default: what it met outside
+the corpus it is checked against is closed, one wrong answer among it, caught before it shipped (a literal table a host wrote in place, now copied), and a rule
+replacing four exceptions (ADR 0211). Next ([assessment-2026-12-04](docs/assessment-2026-12-04.md)): the compiler's own tests with the evaluator as the default, then the
+switch, the regenerated outputs judged by answers, proofs, time and size; printing an unsigned 64-bit value on every target; and the old compiler deleted.
 
 **The plan of the latest assessment**, a wrong answer first, then what a program needs first:
 1. **Done** ([tails](gauntlet/results/tails-2026-12-01.md), with a program that read before a table's first element and compiled): correct programs refused, found writing the book: a record handed from one function to another, an assumption that does not prove itself, and a choice

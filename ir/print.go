@@ -263,7 +263,10 @@ func (pr *printer) op(s *Stmt) []string {
 		}
 		return wrap(head, pr.region(s.Sub[0]))
 	}
-	if s.Op == OArray && len(s.Store) > 0 {
+	// A TABLE'S STORAGE (ADR 0092) is in the text wherever the reader reads it: an array literal's and a new buffer's, as a
+	// build's and a tabulation's above. A new buffer's had been dropped, which no program on the reducer's path met (the
+	// evaluator's tables are new buffers, step 5(e2)).
+	if (s.Op == OArray || s.Op == ONew && !PlantNewStoreUnprinted) && len(s.Store) > 0 {
 		return []string{"(" + name + pr.store(s) + " " + pr.vs(s.Args) + ")"}
 	}
 	if len(s.Args) == 0 {
@@ -426,3 +429,6 @@ func Canonicalize(f *Func) {
 	}
 	f.Types = types
 }
+
+// PlantNewStoreUnprinted drops a new buffer's storage from the text, as before: TestATablesStorageIsInTheText must see it.
+var PlantNewStoreUnprinted bool

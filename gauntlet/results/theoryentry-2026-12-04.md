@@ -123,7 +123,16 @@ from scratch (`planted.Due`).
   and `mul~tok` among them, none a callee the plan makes). The five are:
   - `render`: an index claim the claims' prover does not prove (with the claims only erased it builds), which the reducer's
     refinement layer did;
-  - `add~tok`, `sub~tok`, `mul-small~tok`, `bnot~tok`: ADR 0125's token analysis does not read the evaluator's returns.
+  - `add~tok`, `sub~tok`, `mul-small~tok`, `bnot~tok`: ADR 0125's token analysis did not read the evaluator's returns. A
+    returned table's origin is now traced (`resultAlloc`): a new buffer, which a store, a freeze or a π passes through, an
+    `if`'s value from its arms' yields, a loop's from its breaks, its variables from their initial values and continues
+    (`PlantTokenBuildsOnly`). The token is found and taken; W12 then counts it named three times. After the token is
+    taken, two products read the token's number as an operand. Not localized.
+
+  On the way, **a new buffer's storage was missing from the IR's text** (ADR 0038, 0092). The printer wrote ` store %p` for a
+  build, a tabulation and an array literal, but not for a `new`, which the reader reads. No program on the reducer's path
+  makes a `new` with storage, and the evaluator's tables are new buffers. This was the full check's "a table has no storage"
+  for K(ℕ\*)'s instances. Now printed (`TestATablesStorageIsInTheText`, `PlantNewStoreUnprinted`).
 
   The divisor's `where` (`rem-small`, `div-small`) is assumed at the entry now, as a header's is (`libEntry` sets it as
   written); an earlier reading of this list as ten gaps took the five that fail on both paths for the evaluator's.

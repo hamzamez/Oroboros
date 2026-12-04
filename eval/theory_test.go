@@ -285,15 +285,25 @@ func TestKNStarsInstancesByTheEvaluator(t *testing.T) {
 	}
 	for fn, why := range map[string]string{
 		"render":        "`an index` requires",                   // an index claim the claims' prover does not prove, the refinement layer did
-		"add~tok":       "no token serves its result (ADR 0125)", // the token analysis reads the reducer's returns
-		"sub~tok":       "no token serves its result (ADR 0125)",
-		"mul-small~tok": "no token serves its result (ADR 0125)",
-		"bnot~tok":      "no token serves its result (ADR 0125)",
+		"add~tok":       "W12: a token variant's token is named", // its origin found (resultAlloc), the token then read by two products
+		"sub~tok":       "W12: a token variant's token is named", // its origin found (resultAlloc), the token then read by two products
+		"mul-small~tok": "W12: a token variant's token is named", // its origin found (resultAlloc), the token then read by two products
+		"bnot~tok":      "W12: a token variant's token is named", // its origin found (resultAlloc), the token then read by two products
 	} {
 		if _, err := ir.NatCallee(tg, fn); err == nil {
 			t.Errorf("%s builds by the evaluator now: move it to the built", fn)
 		} else if !strings.Contains(err.Error(), why) {
 			t.Errorf("%s: %v; its known reason was %q", fn, err, why)
 		}
+	}
+	// a returned table's origin through the evaluator's buffers (resultAlloc): read as a build only, no token is found
+	ir.PlantTokenBuildsOnly = true
+	defer func() { ir.PlantTokenBuildsOnly = false }()
+	tg, err = emit.LoadTarget(filepath.Join("..", "targets", "windows"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ir.NatCallee(tg, "add~tok"); err == nil || !strings.Contains(err.Error(), "no token serves its result") {
+		t.Errorf("PlantTokenBuildsOnly: add~tok %v, so this test cannot see a new buffer's origin", err)
 	}
 }

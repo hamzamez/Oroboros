@@ -766,6 +766,10 @@ func CheckReuse(tg *emit.Target, f *Func) error {
 	return err
 }
 
+// PlantTokenBuildsOnly reads a returned table's origin as a build only, as before: a new buffer's token variant then has none
+// (TestKNStarsInstancesByTheEvaluator's token variants).
+var PlantTokenBuildsOnly bool
+
 // PlantTokenAnyBuild takes the first build a return yields as the result's,
 // without asking that every return yields it: W12 must refuse the variant whose
 // token is then consumed on some paths only.
@@ -827,6 +831,91 @@ func resultAlloc(f *Func) (*Stmt, error) {
 			v = a
 		}
 	}
+	// A RETURNED TABLE'S ORIGINS, the statements that make it: a build or a tabulation, or a new buffer, which a store, a
+	// freeze or a π passes through, an `if`'s value from its arms' yields, a loop's from its breaks, and a loop's variable from
+	// its initial value and its continues (the evaluator's tables are new buffers, step 5(e2)). nil is an origin unknown.
+	type at struct {
+		s *Stmt
+		j int
+	}
+	param := map[V]at{}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OLoop && len(s.Sub) == 1 {
+				for j, p := range s.Sub[0].Params {
+					param[p] = at{s, j}
+				}
+			}
+		}
+	})
+	exits := func(r *Region, t Term, j int) []V {
+		var out []V
+		var tree func(x *Region)
+		tree = func(x *Region) {
+			switch {
+			case x.T == TBranch:
+				tree(x.Then)
+				tree(x.Else)
+			case x.T == t && j < len(x.Args):
+				out = append(out, x.Args[j])
+			}
+		}
+		tree(r)
+		return out
+	}
+	seen := map[V]bool{}
+	var origins func(v V) []*Stmt
+	origins = func(v V) []*Stmt {
+		v = root(v)
+		if seen[v] {
+			return nil
+		}
+		seen[v] = true
+		if p, ok := param[v]; ok {
+			var out []*Stmt
+			if p.j < len(p.s.Args) {
+				out = append(out, origins(p.s.Args[p.j])...)
+			}
+			for _, c := range exits(p.s.Sub[0], TContinue, p.j) {
+				out = append(out, origins(c)...)
+			}
+			return out
+		}
+		s := def[v]
+		if s == nil {
+			return []*Stmt{nil}
+		}
+		j := 0
+		for k, r := range s.Res {
+			if r == v {
+				j = k
+			}
+		}
+		switch s.Op {
+		case OBuild, OTabulate, ONew:
+			return []*Stmt{s}
+		case OFreeze, OSet:
+			if PlantTokenBuildsOnly || len(s.Args) == 0 {
+				return []*Stmt{nil}
+			}
+			return origins(s.Args[0])
+		case OIf:
+			var out []*Stmt
+			for _, sub := range s.Sub {
+				for _, y := range exits(sub, TYield, j) {
+					out = append(out, origins(y)...)
+				}
+			}
+			return out
+		case OLoop:
+			var out []*Stmt
+			for _, b := range exits(s.Sub[0], TBreak, j) {
+				out = append(out, origins(b)...)
+			}
+			return out
+		}
+		return []*Stmt{nil}
+	}
 	var build *Stmt
 	ok := true
 	var leaves func(r *Region)
@@ -837,14 +926,15 @@ func resultAlloc(f *Func) (*Stmt, error) {
 			leaves(r.Else)
 		case TYield:
 			for _, y := range r.Args {
-				s := def[root(y)]
-				switch {
-				case s == nil || (s.Op != OBuild && s.Op != OTabulate) || len(s.Store) != 1:
-					ok = false
-				case build == nil:
-					build = s
-				case build != s && !PlantTokenAnyBuild:
-					ok = false
+				for _, s := range origins(y) {
+					switch {
+					case s == nil || len(s.Store) != 1:
+						ok = false
+					case build == nil:
+						build = s
+					case build != s && !PlantTokenAnyBuild:
+						ok = false
+					}
 				}
 			}
 		}

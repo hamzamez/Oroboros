@@ -1055,7 +1055,7 @@ windows	docs/book/code/integers/2038.oro	0
 windows	docs/book/code/integers/above.oro	0	
 windows	docs/book/code/integers/bloch.oro	0	
 windows	docs/book/code/integers/chain.oro	0	
-windows	docs/book/code/integers/chessboard.oro	1	gen: gen-main: a result is [0, 18446744073709551615], which is outside target windows's signed word [-9223372036854775808, 9223372036854775807] and inside [0, 18446744073709551615], so it is held in t
+windows	docs/book/code/integers/chessboard.oro	0	
 windows	docs/book/code/integers/claims.oro	0	
 windows	docs/book/code/integers/clamp.oro	0	
 windows	docs/book/code/integers/compare.oro	0	

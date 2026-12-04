@@ -32,9 +32,9 @@ import (
 //  5. a big integer in a function's type imports its package
 //     (finding 109): `any(n ∈ Int) (Int) { n }` names `*big.Int` and computes
 //     nothing; checked by its text;
-//  6. a residue's spine is a literal, not an exact value: with
-//     PlantResidueSpineExact, chapter 7's hash64 is refused at the target's `+`
-//     once a print makes the rung run.
+//  6. a residue's spine is a literal, not an exact value, its constant
+//     hi·10¹⁵ a point of U (ADR 0211): with PlantUConstantSupply, chapter 7's
+//     hash64 is refused at the target's `+` once a print makes the rung run.
 func TestIntIsTheIntegersAtTheBoundary(t *testing.T) {
 	const square = "export fn square(n ∈ Int) (Int) { n * n }\n"
 	if code, err := onGo(t, square); err != nil || !strings.Contains(code, "func GenSquare(v0 *big.Int) *big.Int") {
@@ -94,11 +94,11 @@ func TestIntIsTheIntegersAtTheBoundary(t *testing.T) {
 	if _, err := onGo(t, hash); err != nil {
 		t.Fatalf("hash64 on Go: %v", err)
 	}
-	ir.PlantResidueSpineExact = true
+	ir.PlantUConstantSupply = true
 	if _, err := onGo(t, hash); err == nil || !strings.Contains(err.Error(), "target's own operator") {
 		t.Errorf("with the residue's spine exact: %v; want the target's + to refuse it", err)
 	}
-	ir.PlantResidueSpineExact = false
+	ir.PlantUConstantSupply = false
 }
 
 // AN INDEX BOUNDED BY A TABLE'S LENGTH IS IN THE WORD, AND A TABLE'S ELEMENT IS

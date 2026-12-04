@@ -1436,6 +1436,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | An ascription chooses no representation: a value the double word holds is E's (`square(n) / 2^40` in two words); completes 0150, amends 0034's (D) | [0208](docs/decisions/0208-an-ascription-chooses-no-representation.md) |
 | A table of integer constants is static data: the program's one copy in read-only data, borrowed by every read, made never and released never, its facts its literal's; written once by each printer | [0209](docs/decisions/0209-a-table-of-constants-is-static-data.md) |
 | Legality is decided before a representation is chosen: an operation the decision proved is Held through ρ (the double word, the unsigned word, the theory's expansion); an operation whose operand a residue changed is the ring's, `wrap`, ascribed its proven fact; a closed constant of U beside a residue or a value of U is U's literal; extends 0089 | [0210](docs/decisions/0210-legality-is-decided-before-a-representation-is-chosen.md) |
+| A closed constant in U is the unsigned word's literal where the target realizes U: no supply to the rung, spelled exactly where an exact value demands it; the four exceptions beside the old rule removed; amends 0210 | [0211](docs/decisions/0211-a-closed-constant-in-u-is-the-unsigned-words-literal.md) |
 
 ## Build commands
 

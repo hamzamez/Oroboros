@@ -58,13 +58,16 @@ func TestPrintIntIsTotalOnTheIntegers(t *testing.T) {
 		if want := "18446744073709551615 9519443742921688584 -9223372036854775808 0"; err != nil || got != want {
 			t.Errorf("%s: the words' ends: got %q, %v; want %q", target, got, err, want)
 		}
-		// THE PLANTED FAULT: a value in U demanded at windows' `decimal`, and a
-		// constant in U exact, as before; the hash is then refused at its loop
-		ir.PlantDecimalDemandsU = true
+		// THE PLANTED FAULTS: the hash prints by the field because print_int's
+		// arms above the words are dead for a value of U and ask for no rung
+		// (ir.PlantDeadArmAsks), and because the constant it starts from is U's
+		// literal where the rung runs (ADR 0211, ir.PlantUConstantSupply); with
+		// both faulted, as before, it is refused at its loop
+		ir.PlantDeadArmAsks, ir.PlantUConstantSupply = true, true
 		if _, err := runOnMayFail(t, ends, target); err == nil {
-			t.Errorf("%s: with U demanded at decimal, the hash should be refused", target)
+			t.Errorf("%s: with the dead arm asking and U's constant supplied, the hash should be refused", target)
 		}
-		ir.PlantDecimalDemandsU = false
+		ir.PlantDeadArmAsks, ir.PlantUConstantSupply = false, false
 		// A U LITERAL THROUGH A CLAIM prints by the field as well (it was refused
 		// while a constant in U was taken for the word's literal everywhere)
 		claimed := "use win/print\n" +

@@ -341,8 +341,14 @@ func (g *bigs) integer(v V) bool {
 
 func (g *bigs) fits(v V) bool { return g.fact(v).v.within(g.sLo, g.sHi) }
 
-// PlantUConstantSupply supplies ℤ with a closed constant of U beside a residue again: σ printed by io.print_int is refused
-// (TestTheSignedReadingOfAnUnsignedWordCompiles).
+// uLiteral says the closed constant c is a point of U on a target that realizes U (its own unsigned word or a pair of digits):
+// U's literal, no supply to the rung (ADR 0211).
+func (g *bigs) uLiteral(c *big.Int) bool {
+	return !PlantUConstantSupply && (g.tg.Word.Unsigned || g.tg.Word.Pair) && c.Sign() >= 0 && c.BitLen() <= 64
+}
+
+// PlantUConstantSupply supplies ℤ with every closed constant outside S again, U's among them (ADR 0211's fault): σ printed by
+// io.print_int is refused (TestTheSignedReadingOfAnUnsignedWordCompiles).
 var PlantUConstantSupply bool
 
 // langOp reports whether an integer operation is the LANGUAGE's. A target's own
@@ -484,7 +490,10 @@ func (g *bigs) collect(sig *core.Sig) {
 							v.Mul(a, b)
 						}
 						consts[s.Res[0]] = v
-						if e, ok := fromBig(v); (!ok || !(iv{lo: e, hi: e}).within(g.sLo, g.sHi)) && langOp(s) {
+						// A CLOSED CONSTANT IN U IS THE UNSIGNED WORD'S LITERAL (ADR 0211) where the target realizes U: ρ of
+						// a point is the least row holding it, and widened where an exact value demands it, a point is
+						// spelled exactly (bigConst), never through U ↪ ℤ
+						if e, ok := fromBig(v); (!ok || !(iv{lo: e, hi: e}).within(g.sLo, g.sHi)) && langOp(s) && !g.uLiteral(v) {
 							g.b[s.Res[0]] = true
 							constB[s.Res[0]] = s
 						}
@@ -509,13 +518,10 @@ func (g *bigs) collect(sig *core.Sig) {
 				// keyed by root, so an argument whose own fact keeps it in S,
 				// a π under its arm's guard, is no demand: a dead arm's
 				// `decimal(n)` would take an unsigned hash with it
-				// On a target with no bignum a value in U is rendered by the
-				// word (windows' print_int, its field), so it is no demand
-				// either: an unsigned hash in print_int's dead arm above the
-				// words would need U₆₄ ↪ ℤ, not built
-				if s.Name == "decimal" && len(s.Args) == 1 && !g.fits(s.Args[0]) &&
-					!(!g.tg.HasBig() && (g.tg.Word.Unsigned || g.tg.Word.Pair) &&
-						g.fs[s.Args[0]].v.within(ep{}, u64Max) && !PlantDecimalDemandsU) {
+				// (a dead arm's π is ⊥, inside S: windows' print_int sends a
+				// value of U to its field, its `decimal` arms dead for it, and
+				// the dead arm asks for no rung, holdsWide)
+				if s.Name == "decimal" && len(s.Args) == 1 && !g.fits(s.Args[0]) {
 					g.dem[s.Args[0]] = true
 				}
 				for j, v := range s.Res {
@@ -611,83 +617,6 @@ func (g *bigs) collect(sig *core.Sig) {
 						}
 					}
 					g.dem[args[j]] = true
-				}
-			}
-		}
-	}
-	// A CONSTANT JOINED WITH A RESIDUE IS THE RESIDUE'S LITERAL: a join one of
-	// whose inputs is a residue mod 2⁶⁴, `u64-of` or a fused operation (ADR
-	// 0082), holds the unsigned word, and a closed constant in U entering it
-	// (FNV-1a's offset basis, the loop's first value) is that word's literal,
-	// not an exact value that would make the join exact and refuse the residue
-	// (windows32's fnv64, printed: `decimal` made the rung run)
-	if !PlantDecimalDemandsU {
-		var unmark func(v V)
-		unmark = func(v V) {
-			st, ok := constB[v]
-			if !ok {
-				return
-			}
-			delete(g.b, v)
-			delete(constB, v)
-			for _, a := range st.Args {
-				unmark(a)
-			}
-		}
-		isResidue := func(u V) bool {
-			d := def[u]
-			return d != nil && (d.Op == OCall && d.Name == "u64-of" || d.Op.IsArith() && !langOp(d))
-		}
-		for _, j := range g.joins {
-			residue := false
-			for _, u := range j.in {
-				residue = residue || isResidue(u)
-			}
-			if !residue {
-				continue
-			}
-			for _, u := range j.in {
-				if c, ok := consts[u]; ok && c.Sign() >= 0 && c.BitLen() <= 64 {
-					unmark(u)
-				}
-			}
-		}
-		// AND AN OPERAND BESIDE ONE, OR BESIDE A VALUE OF U PAST S: a closed constant in U that the language's + − · combines
-		// with a residue, or with a value proven in U and outside S, is the unsigned word's literal (residue-2026-12-02). Exact,
-		// 2^63 took σ's difference, ((u + 2^63) mod 2^64) − 2^63, proven in S, into ℤ, and the value of U beside it could not
-		// widen (U ↪ ℤ is not built), so an exact constant there can only make a refusal
-		uOnly := func(u V) bool {
-			x := g.fact(u).v
-			return (g.tg.Word.Unsigned || g.tg.Word.Pair) && x.within(ep{}, u64Max) && !g.fits(u)
-		}
-		for _, s := range g.ariths {
-			if !langOp(s) || len(s.Args) != 2 || PlantUConstantSupply {
-				continue
-			}
-			for j, u := range s.Args {
-				other := s.Args[1-j]
-				if c, ok := consts[u]; ok && c.Sign() >= 0 && c.BitLen() <= 64 && (isResidue(other) || uOnly(other)) {
-					unmark(u)
-				}
-			}
-		}
-	}
-	// A RESIDUE'S SPINE IS A LITERAL, NOT AN EXACT VALUE: Fuse writes `t mod 2ⁿ`
-	// of a closed term as its residue, and one past int64 as hi·10¹⁵ + lo, the
-	// core's spelling of a literal (ir/fuse.go), whose `+` is the residue's, a
-	// target's own operator (its source the `mod`). The product hi·10¹⁵ leaves
-	// S and is a closed constant term, so the rule above took it as exact, and
-	// the target's `+` then refused it, wherever a print made the rung run
-	// (book chapter 7's hash64, `decimal` of a 64-bit FNV-1a): ρ of a literal in
-	// U is the unsigned word's, which the words pass chooses
-	if !PlantResidueSpineExact {
-		for _, s := range g.ariths {
-			if langOp(s) {
-				continue
-			}
-			for _, a := range s.Args {
-				if c, ok := consts[a]; ok && c.Sign() >= 0 && c.BitLen() <= 64 {
-					delete(g.b, a)
 				}
 			}
 		}
@@ -1638,17 +1567,6 @@ func resultIsZ(sig *core.Sig, j int) bool {
 	}
 	return j == 0 && sig.Result == "int"
 }
-
-// PlantDecimalDemandsU demands a value in U at windows' `decimal`, and takes a
-// closed constant in U joined with a residue as exact, as before: differential
-// case fnv64's printed hash is then refused at its loop variable
-// (TestPrintIntIsTotalOnTheIntegers).
-var PlantDecimalDemandsU bool
-
-// PlantResidueSpineExact takes a residue's spine hi·10¹⁵ as an exact value, as
-// before: chapter 7's hash64 is then refused at the target's `+`
-// (TestAResiduesSpineIsALiteral).
-var PlantResidueSpineExact bool
 
 // PlantResultIntIsTheWord leaves a result declared `Int` undemanded, as before
 // ADR 0147: finding 27's product, in the unsigned word, is then refused at its

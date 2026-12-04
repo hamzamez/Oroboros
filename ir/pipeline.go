@@ -478,6 +478,7 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 	rhoTrace("double", f)
 	doubled := SelectDouble(tg, f) > 0
 	rhoTrace("words", f)
+	resultsInU(tg, f, sig)
 	// THE UNSIGNED WORD: each integer value's realization is ρ of its fact;
 	// the decision is taken again on the selected function.
 	if changed, err := SelectWords(tg, f); err != nil {
@@ -600,3 +601,40 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 // PlantParamSortFromUse types an entry point's parameter by its uses alone, as before: one
 // whose one use is `s == ""` is an integer, and the program refused (TestEqualityTypesWhatItCompares).
 var PlantParamSortFromUse bool
+
+// A RESULT THAT CLAIMS NOTHING IS HELD AS ITS YIELDS ARE (ADR 0062 item 8; the rung's rule, big.go, one row down): where every
+// yield is proven in U and one is outside S, the result is the unsigned word's, on a target whose U is its own (a pair's is
+// the rung's, ADR 0151). A program's main, whose value is io.print_int's n, yielded 1.6·10¹⁹ into an `int` result once a
+// constant of U was U's literal (ADR 0211), refused where its value is no one's. PlantUnclaimedResultInS types it S again.
+func resultsInU(tg *emit.Target, f *Func, sig *core.Sig) {
+	if !tg.Word.Unsigned || tg.Word.Pair || PlantUnclaimedResultInS {
+		return
+	}
+	fs := f.facts
+	if len(fs) != f.NV() {
+		fs = analyse(tg, f)
+	}
+	s := iv{lo: ei(tg.Word.Lo), hi: ei(tg.Word.Hi)}
+	for j, ty := range f.Results {
+		if tg.ValueType(ty) != "int" || !resultUnclaimed(sig, j) {
+			continue
+		}
+		inU, past := true, false
+		for _, args := range ownExits(f.Body, TYield) {
+			if j >= len(args) || int(args[j]) >= len(fs) {
+				inU = false
+				break
+			}
+			x := fs[args[j]].v
+			inU = inU && x.within(ep{}, u64Max)
+			past = past || !x.bot && !x.within(s.lo, s.hi)
+		}
+		if inU && past {
+			f.Results[j] = core.U64Type
+		}
+	}
+}
+
+// PlantUnclaimedResultInS keeps a result that claims nothing in the signed word whatever its yields
+// (TestAnUnclaimedResultIsHeldAsItsYields).
+var PlantUnclaimedResultInS bool

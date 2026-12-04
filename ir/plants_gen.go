@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 298 planted faults, registered so that a memo can key on the active ones.
+// 297 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddressInferred":              &PlantAddressInferred,
@@ -58,7 +58,6 @@ func init() {
 		"PlantDeadArmAsks":                  &PlantDeadArmAsks,
 		"PlantDecidedFault":                 &PlantDecidedFault,
 		"PlantDecimalAlwaysBig":             &PlantDecimalAlwaysBig,
-		"PlantDecimalDemandsU":              &PlantDecimalDemandsU,
 		"PlantDiagonalAsInteger":            &PlantDiagonalAsInteger,
 		"PlantDiagonalIsAWords":             &PlantDiagonalIsAWords,
 		"PlantDiagonalOfReferences":         &PlantDiagonalOfReferences,
@@ -220,7 +219,6 @@ func init() {
 		"PlantReportFirstFour":              &PlantReportFirstFour,
 		"PlantRepresentationRedecided":      &PlantRepresentationRedecided,
 		"PlantResidueRedecided":             &PlantResidueRedecided,
-		"PlantResidueSpineExact":            &PlantResidueSpineExact,
 		"PlantResultIntIsTheWord":           &PlantResultIntIsTheWord,
 		"PlantResultUnproven":               &PlantResultUnproven,
 		"PlantReuseKeepRelease":             &PlantReuseKeepRelease,
@@ -278,6 +276,7 @@ func init() {
 		"PlantUClassWord":                   &PlantUClassWord,
 		"PlantUConstantSupply":              &PlantUConstantSupply,
 		"PlantUZeroOpen":                    &PlantUZeroOpen,
+		"PlantUnclaimedResultInS":           &PlantUnclaimedResultInS,
 		"PlantUnitUneliminated":             &PlantUnitUneliminated,
 		"PlantUnstatedResultFixes":          &PlantUnstatedResultFixes,
 		"PlantUntrappedAccepted":            &PlantUntrappedAccepted,

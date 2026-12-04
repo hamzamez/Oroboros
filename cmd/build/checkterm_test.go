@@ -8,11 +8,14 @@ import (
 
 // checkedProducts stores four products into a table, a sink, so each is a
 // word and, unproven, trapped under -checked; the operands are read from a
-// table, so nothing folds.
+// table at a loop's counter, so nothing folds. A loop is the dynamic level, which no compiler unrolls; read at literal
+// indices, the evaluator folds the product, exact at every size (ADR 0009, 0156), and nothing runs to trap.
 func checkedProducts(a, b string) string {
 	return "use io\n\nexport fn main() {\n    xs = array { " + a + ", " + b + ", 3, 4 }\n" +
-		"    var t := array { 0, 0 }\n    t[1] := xs[2] * xs[3]\n    io.print_int(t[1])\n" +
-		"    t[0] := xs[0] * xs[1]\n    io.print_int(t[0])\n}\n"
+		"    var t := array { 0, 0 }\n" +
+		"    loop k = 0 {\n        k < 1 -> { t[1] := xs[k + 2] * xs[k + 3]; t[0] := xs[k] * xs[k + 1]; again(k + 1) }\n" +
+		"        else -> ()\n    }\n" +
+		"    io.print_int(t[1])\n    io.print_int(t[0])\n}\n"
 }
 
 // A CHECKED FORM FOUND BY SPELLING IS A TERM (templates-research §3, ADR 0089):

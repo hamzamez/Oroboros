@@ -325,7 +325,8 @@ func TestACellWrittenInACallbackOnEveryTarget(t *testing.T) {
 	ir.PlantCallbackWidenedPlainly = true
 	_, err = buildOnly(t, string(src), "windows")
 	ir.PlantCallbackWidenedPlainly = false
-	if err == nil || !strings.Contains(err.Error(), "[0, +inf]") {
+	// the old names the count's interval; the evaluator what the unbounded count reaches, print_int's arm past the word
+	if !says(err, "[0, +inf]|, +inf], which is not inside target windows's signed word") {
 		t.Errorf("with the λ widened plainly the count is [0, +inf] and the program should be refused: %v", err)
 	}
 }

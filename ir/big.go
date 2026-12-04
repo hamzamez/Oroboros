@@ -1071,7 +1071,12 @@ func (g *bigs) widen(v V, where string) V {
 			return out
 		}
 	}
-	if !g.fits(v) && g.err == nil {
+	// A VALUE HELD IN A WORD UNDER -checked IS IN THE WORD (Lemma C, checked-2026-11-18): every operation the rung leaves a word
+	// is proven, trapped or closed on it, so the premise of S ↪ ℤ holds of what is held, whatever the decision's fact, which
+	// it took before ρ chose (a trapped square ⊤). Met with W there it would be the arm's: print_int's arm above the word,
+	// reached through a word table's read, is then empty, and widening its value is dead code. Met at the decision instead,
+	// before ρ, it took ℤ's choice away (3¹²⁸ printed then trapped, stepfive §(d)(i)). PlantTrapWordUnmet refuses it again.
+	if !g.fits(v) && g.err == nil && !(g.trapped() && !PlantTrapWordUnmet) {
 		g.err = fmt.Errorf("%s is %s, which is not inside target %s's signed word [%d, %d], and only a "+
 			"value in the signed word widens into arbitrary precision (`big-of`); compute it exactly, "+
 			"or prove it inside the word", where, termShow(g.fs[v].v), g.tg.Name, g.tg.Word.Lo, g.tg.Word.Hi)
@@ -1672,3 +1677,18 @@ var PlantConstantInTheWord bool
 // as before: S₆₄'s ends claimed `∈ Int` are then refused on JavaScript
 // (TestAConstantPastTheWordIsHeldExactly).
 var PlantConstantNotSpined bool
+
+// trapped says f holds a trap: it was decided under -checked, so Lemma C holds of what stays a word.
+func (g *bigs) trapped() bool {
+	found := false
+	g.f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			found = found || r.Stmts[i].Mode == MTrap
+		}
+	})
+	return found
+}
+
+// PlantTrapWordUnmet refuses to widen a word-held value whose decided fact leaves the word under -checked, as before
+// (TestCheckedStopsOnEveryTarget's windows cases).
+var PlantTrapWordUnmet bool

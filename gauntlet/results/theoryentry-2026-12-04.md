@@ -165,7 +165,12 @@ from scratch (`planted.Due`).
   - **Answers**: the differential with `ORO_LIMBEVAL=1` passes, every case on four targets. With `ORO_NATEVAL=1` as well,
     11 cases are refused at their build, each by `render`'s known gap, now reached through `LowerLimbs`' callee; no answer
     is wrong.
-  - **Owed before the limbs' switch is on**: the run time of the eight, pow-big's 1.7% more lines first.
+  - **Run time**: the differential's six limb cases on windows, built with the switch off and on (`run.go -keep`), each
+    binary its own process pinned to one P-core, ten rounds alternated. Medians 0.97–1.06×, each inside its own spread
+    (big-divmod 11.9 against 12.6 ms, spread 11.6–28.9 against 11.7–22.2). The processes are 12–18 ms, mostly start-up, so
+    this says the cases do too little work to show the limbs, not that the limbs cost the same.
+  - **Owed before the limbs' switch is on**: a program that loops the limbs' operations, measured old against new (pow-big's
+    1.7% more lines first; it skips windows today, by its own reason).
 - **The realizations** (`ir/realize.go`): a term over the host's operations, substituted after the decision.
 - **Why a branch inside an expression decides less**: (val x (if c A B)) (yield x) and (branch c A B) are one choice, so where
   the decision proves less of the second (`examples/logic/merge.oro`'s invariant, `examples/map/words.oro`'s capacity, by the

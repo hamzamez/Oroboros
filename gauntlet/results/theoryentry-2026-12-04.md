@@ -78,8 +78,20 @@ from scratch (`planted.Due`).
   faults: `PlantDoubleNoCarry`, `PlantDifferenceKept` (the reducer's own, now the IR's law's too), `PlantTailIfKept`.
 - **Run time**: not measured. The changed files hold the same operations in another order, which the hosts' compilers
   schedule; nothing a benchmark covers changed text but `double-word` and `ybc7289`, which no gauntlet times.
-- **Compile time**: not measured on a quiet machine (owed). The 35 instances of the meaning test stage in 1.1 s by both paths
-  together.
+- **Compile time** (the quiet machine, 2026-12-04 ~05:00; `gen` built at 63bb9197 and at ce8eca48, each compile its own
+  process pinned to one P-core, five rounds alternated, the median):
+
+  | program | before | after | ratio |
+  |---|---|---|---|
+  | double-word, Go | 279 ms | 234 ms | 0.84 |
+  | ybc7289, Go | 707 | 673 | 0.95 |
+  | ybc7289, the JVM | 480 | 458 | 0.95 |
+  | fnv64, the browser | 69 | 64 | 0.93 |
+  | the JSON tree, Go (no E) | 2,008 | 2,015 | 1.00 |
+  | freq, Go | 8,002 | 7,804 | 0.98 |
+
+  The evaluator stages an instance faster than the reducer normalizes it. The plain check's 1.41–1.66× notes the night's runs
+  were their own load, as -timing's pairs said of the sweep before.
 - **Refusals**: none changed.
 - **Rules made less general**: none.
 
@@ -102,8 +114,20 @@ from scratch (`planted.Due`).
     - the check's memory reached its budget, 9.7 GB, and ended it;
     - the median compile was 1.52× (not judged).
 
-  Each is the next step's: the instances' statements the theory's in the counts, `ir.Storage` on an instance's tables, and
-  the memory measured on one compile first.
+  Then, the same night, **the empty join** (ADR 0090) on the evaluator's values (`eval/join.go`): where every other edge
+  crashes, what follows is the open arm's, so a value it knows under a π leaves it through a φ of that one edge. The
+  evaluator had returned the leaf itself, and `room`'s c ≤ ml was lost after its abandon. Its witness is
+  `TestACrashLeavesTheOpenArmsFacts`, `PlantCrashJoinForgets` seen. With it, 20 of K(ℕ\*)'s 30 instances stage and are
+  decided by the evaluator (`TestKNStarsInstancesByTheEvaluator`, behind `ir.NatByEvaluator`). The other 10 are pinned by
+  their reasons:
+  - `of` and `div-small`: an operation not proven;
+  - `rem-small`: the divisor's `where` not assumed at the entry;
+  - `render`: an index;
+  - `fit` and `fit-signed`: W13, returning their parameter;
+  - the four token variants: ADR 0125's analysis does not read the evaluator's returns.
+
+  Each is the next step's, with the counts (the instances' statements the theory's), `ir.Storage` on an instance's tables,
+  and the memory, measured on one compile first.
 - **The realizations** (`ir/realize.go`): a term over the host's operations, substituted after the decision.
 - **Why a branch inside an expression decides less**: (val x (if c A B)) (yield x) and (branch c A B) are one choice, so where
   the decision proves less of the second (`examples/logic/merge.oro`'s invariant, `examples/map/words.oro`'s capacity, by the

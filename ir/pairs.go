@@ -3,6 +3,7 @@ package ir
 import (
 	"fmt"
 	"math/big"
+	"strings"
 
 	"oroboros/core"
 	"oroboros/emit"
@@ -51,7 +52,8 @@ import (
 // parameter past the word arrives (`pair-hi`, `pair-lo`, entryParams); a value
 // of U held exactly leaves the same way (`big-box`, the BigInt itself).
 func SelectPairs(tg *emit.Target, f *Func, sig *core.Sig) (bool, error) {
-	if !tg.Word.Pair {
+	// NOT THE THEORY'S OWN INSTANCES, whose values are digits: a value there past the word is refused, never a pair
+	if !tg.Word.Pair || strings.HasPrefix(f.Name, doublePrefix) {
 		return false, nil
 	}
 	fs := f.facts
@@ -625,12 +627,71 @@ func (p *pairs) shr(a V, k int64) V {
 	return p.emit(OShr, MExact, a, p.k(k))
 }
 
-// shl32 is (a·2ʲ) mod B, by the target's 32-bit wrapping shift and a mask.
-func (p *pairs) shl32(a V, j int64) V {
-	if j == 0 || p.isK(a, 0) {
-		return a
+// theory inlines the pair's theory's operation fn on the digits args, its nres results' digits: the double word's theory at the
+// target's digit (emit/double.oro, emit.DigitWidth), checked once as a theory. A constant digit is static: the instance at it,
+// fn partially evaluated (fn@x_0_x_x), as the double word's expansion has it (dexp.call), its free digits the arguments.
+func (p *pairs) theory(fn string, args []V, nres int) []V {
+	var callee *Func
+	if !PlantDoubleUnspecialized {
+		mask, free, any := make([]string, len(args)), []V(nil), false
+		for j, a := range args {
+			if c, ok := p.konOf(a); ok && c >= 0 && c <= pairMask {
+				mask[j], any = fmt.Sprint(c), true
+				continue
+			}
+			mask[j], free = "x", append(free, p.get(a))
+		}
+		if any {
+			if c, err := doubleCallee(p.tg, fn+"@"+strings.Join(mask, "_")); err == nil {
+				callee, args = c, free
+			}
+		}
 	}
-	return p.emit(OAnd, MExact, p.emit(OShl, MWrap, a, p.k(j)), p.k(pairMask))
+	if callee == nil {
+		c, err := doubleCallee(p.tg, fn)
+		if err != nil {
+			p.fail("the pair's theory: %v", err)
+			return make([]V, nres)
+		}
+		callee = c
+		for j := range args {
+			args[j] = p.get(args[j])
+		}
+	}
+	res := make([]V, nres)
+	for j := range res {
+		res[j] = p.fresh()
+		if j < len(callee.Results) {
+			p.f.Types[res[j]] = callee.Results[j] // a digit's, or the order's Boolean
+		}
+	}
+	ren := map[V]V{}
+	n := len(p.out)
+	p.out = inlineInto(p.f, p.out, callee, args, res, ren)
+	for len(p.fs) < len(p.f.Types) {
+		p.fs = append(p.fs, fact{v: ivTop})
+	}
+	// the theory's statements are its term's (FromTerm), decided under the site's facts and counted only if unproven; a constant
+	// it defines is known to the operations after it, which specialize on it in turn
+	var mark func(ss []Stmt)
+	mark = func(ss []Stmt) {
+		for i := range ss {
+			ss[i].FromTerm = true
+			if ss[i].Op == OConst && len(ss[i].Res) == 1 && ss[i].Lit != nil && ss[i].Lit.Kind == core.KInt {
+				p.kon[ss[i].Res[0]] = big.NewInt(ss[i].Lit.Int)
+			}
+			for _, sub := range ss[i].Sub {
+				mark(sub.Stmts)
+			}
+		}
+	}
+	mark(p.out[n:])
+	for j, v := range res {
+		if y, ok := ren[v]; ok {
+			res[j] = y
+		}
+	}
+	return res
 }
 
 // lohi is a digit pair's value, a big constant's digits included.
@@ -953,40 +1014,34 @@ func (p *pairs) stmt(s *Stmt, region func(r *Region, yield, brk, cont []bool, fn
 	p.arith(s)
 }
 
-// compare is a comparison of two values of U, each its digits: the order of U
-// is the lexicographic order of (h, l), since d(h, l) = h·B + l with l < B, so
-// x ⋈ y is xₗ ⋈ yₗ where xₕ = yₕ and xₕ ⋈′ yₕ elsewhere, ⋈′ the strict order ⋈
-// refines (= and ≠ answer false and true there). Each digit comparison is the
-// word's, on integers below 2³².
+// compare is a comparison of two values of U, each its digits: the order of U is the lexicographic order of (h, l), since
+// d(h, l) = h·B + l with l < B, the theory's ltu, leu, eq and ne (emit/double.oro), x > y being y < x and x ≥ y being y ≤ x.
 func (p *pairs) compare(s *Stmt) {
 	xh, xl := p.toPair(s.Args[0], false, "an operand of "+s.Op.String())
 	yh, yl := p.toPair(s.Args[1], false, "an operand of "+s.Op.String())
 	if p.err != nil {
 		return
 	}
-	boolean := func() V {
-		v := p.fresh()
-		p.f.Types[v] = "bool"
-		return v
-	}
-	eq, lo := boolean(), boolean()
-	p.out = append(p.out, Stmt{Op: OEq, Args: []V{xh, yh}, Res: []V{eq}})
-	then := &Region{T: TYield, Stmts: []Stmt{{Op: s.Op, Args: []V{xl, yl}, Res: []V{lo}}}, Args: []V{lo}}
-	hi := boolean()
-	var at Stmt
-	switch s.Op {
-	case OEq, ONe:
-		at = Stmt{Op: OConst, Lit: core.Bool(s.Op == ONe), Res: []V{hi}}
-	case OLt, OLe:
-		at = Stmt{Op: OLt, Args: []V{xh, yh}, Res: []V{hi}}
-	default:
-		at = Stmt{Op: OGt, Args: []V{xh, yh}, Res: []V{hi}}
-	}
 	if PlantPairCompareLowOnly {
-		at = Stmt{Op: s.Op, Args: []V{xl, yl}, Res: []V{hi}}
+		p.out = append(p.out, Stmt{Op: s.Op, Args: []V{xl, yl}, Res: s.Res})
+		return
 	}
-	els := &Region{T: TYield, Stmts: []Stmt{at}, Args: []V{hi}}
-	p.out = append(p.out, Stmt{Op: OIf, Args: []V{eq}, Sub: []*Region{then, els}, Res: s.Res})
+	fn, args := "", []V{xh, xl, yh, yl}
+	switch s.Op {
+	case OEq:
+		fn = "eq"
+	case ONe:
+		fn = "ne"
+	case OLt:
+		fn = "ltu"
+	case OLe:
+		fn = "leu"
+	case OGt:
+		fn, args = "ltu", []V{yh, yl, xh, xl}
+	default:
+		fn, args = "leu", []V{yh, yl, xh, xl}
+	}
+	p.sub[s.Res[0]] = p.theory(fn, args, 1)[0]
 }
 
 // PlantPairCompareLowOnly compares two pairs by their low digits alone, where
@@ -1071,74 +1126,45 @@ func (p *pairs) arith(s *Stmt) {
 		}
 		return c.Int64(), true
 	}
-	switch s.Op {
-	case OAdd, OSub:
+	// EACH RING AND BIT OPERATION IS THE THEORY'S (emit/double.oro at the digit's width, 32): ℤ/2⁶⁴ over two digits of ℤ/2³², the
+	// double word's theory one width down, its instance inlined here (iota-research §5 item 3). A wrapped operation's digits are
+	// its residue's, an exact one's its value's, proven in U
+	two := func(fn string) {
 		aH, aL := operand(a)
 		bH, bL := operand(s.Args[1])
-		var t, h V
-		if s.Op == OAdd {
-			t = p.add(aL, bL)
-			h = p.add(p.add(aH, bH), p.shr(t, 32))
-		} else {
-			t = p.subt(aL, bL)
-			h = p.add(p.subt(aH, bH), p.shr(t, 32))
-		}
-		// the high digit masked in either mode: wrapped, it is the residue; exact,
-		// the result is proven in U, so the mask is the identity on it, and gives
-		// the analysis the digit's bound
-		p.setResult(r, p.and(h, pairMask), p.and(t, pairMask))
+		d := p.theory(fn, []V{aH, aL, bH, bL}, 2)
+		p.setResult(r, d[0], d[1])
+	}
+	switch s.Op {
+	case OAdd:
+		two("add")
 		return
-	case ONeg:
-		if !wrap {
-			break
-		}
-		aH, aL := operand(a)
-		t := p.subt(p.k(0), aL)
-		h := p.and(p.add(p.subt(p.k(0), aH), p.shr(t, 32)), pairMask)
-		p.setResult(r, h, p.and(t, pairMask))
+	case OSub:
+		two("sub")
 		return
 	case OMul:
-		aH, aL := operand(a)
-		bH, bL := operand(s.Args[1])
-		a0, a1 := p.and(aL, 0xFFFF), p.shr(aL, 16)
-		b0, b1 := p.and(bL, 0xFFFF), p.shr(bL, 16)
-		mid := p.add(p.mul(a0, b1), p.mul(a1, b0))
-		t := p.add(p.mul(a0, b0), p.mul(p.and(mid, 0xFFFF), p.k(1<<16)))
-		lo := p.and(t, pairMask)
-		hiLL := p.add(p.add(p.mul(a1, b1), p.shr(mid, 16)), p.shr(t, 32))
-		// the cross terms mod B, by the target's 32-bit wrapping multiply
-		cross := hiLL
-		for _, xy := range [][2]V{{aH, bL}, {aL, bH}} {
-			if p.isK(xy[0], 0) || p.isK(xy[1], 0) {
-				continue
-			}
-			m := p.emit(OMul, MWrap, xy[0], xy[1])
-			cross = p.emit(OAdd, MWrap, cross, m)
-		}
-		p.setResult(r, p.and(cross, pairMask), lo)
+		two("mul")
 		return
-	case OAnd, OOr, OXor:
-		aH, aL := operand(a)
-		bH, bL := operand(s.Args[1])
-		dig := func(x, y V) V {
-			switch {
-			case s.Op == OAnd && (p.isK(x, 0) || p.isK(y, 0)):
-				return p.k(0)
-			case s.Op != OAnd && p.isK(x, 0):
-				return y
-			case s.Op != OAnd && p.isK(y, 0):
-				return x
-			}
-			return p.emit(s.Op, MExact, x, y)
-		}
-		p.setResult(r, dig(aH, bH), dig(aL, bL))
+	case OAnd:
+		two("eand")
 		return
-	case ONot:
+	case OOr:
+		two("eor")
+		return
+	case OXor:
+		two("exor")
+		return
+	case ONeg, ONot:
 		if !wrap {
 			break
 		}
 		aH, aL := operand(a)
-		p.setResult(r, p.subt(p.k(pairMask), aH), p.subt(p.k(pairMask), aL))
+		fn := "neg"
+		if s.Op == ONot {
+			fn = "enot"
+		}
+		d := p.theory(fn, []V{aH, aL}, 2)
+		p.setResult(r, d[0], d[1])
 		return
 	case ODiv, ORem, OMod:
 		if p.smallByLarge(s) {
@@ -1172,42 +1198,24 @@ func (p *pairs) arith(s *Stmt) {
 				k++
 			}
 		}
-		switch op {
-		case OShl:
-			switch {
-			case k >= 64:
-				p.setResult(r, p.k(0), p.k(0))
-			case k >= 32:
-				p.setResult(r, p.shl32(aL, k-32), p.k(0))
-			default:
-				hi := aH
-				if k > 0 {
-					hi = p.and(p.emit(OOr, MExact, p.shl32(aH, k), p.shr(aL, 32-k)), pairMask)
-				}
-				p.setResult(r, hi, p.shl32(aL, k))
+		// by 2⁶⁴ or more a shift is 0 and a remainder the value itself, the theory's instances being for k below 2·32;
+		// otherwise each is its instance at k: the digits' shifts, the bits crossing the boundary carried between them, or the
+		// remainder's mask, on a non-negative value Euclidean and truncating alike
+		switch {
+		case k >= 64 && op == ORem || k >= 64 && op == OMod || k == 0 && op != ORem && op != OMod:
+			p.setResult(r, aH, aL) // and a shift by 0, ⌊x / 1⌋ = x, the identity the theory's 1 <= k leaves out
+		case k >= 64:
+			p.setResult(r, p.k(0), p.k(0))
+		default:
+			fn := "eshru"
+			switch op {
+			case OShl:
+				fn = "eshl"
+			case ORem, OMod:
+				fn = "erem"
 			}
-		case OShr, ODiv:
-			switch {
-			case k >= 64:
-				p.setResult(r, p.k(0), p.k(0))
-			case k >= 32:
-				p.setResult(r, p.k(0), p.shr(aH, k-32))
-			default:
-				lo := aL
-				if k > 0 {
-					lo = p.and(p.emit(OOr, MExact, p.shr(aL, k), p.shl32(aH, 32-k)), pairMask)
-				}
-				p.setResult(r, p.shr(aH, k), lo)
-			}
-		default: // the remainder by 2ᵏ, on a non-negative value Euclidean and truncating alike
-			switch {
-			case k >= 64:
-				p.setResult(r, aH, aL)
-			case k >= 32:
-				p.setResult(r, p.and(aH, 1<<(k-32)-1), aL)
-			default:
-				p.setResult(r, p.k(0), p.and(aL, 1<<k-1))
-			}
+			d := p.theory(fmt.Sprintf("%s~%d", fn, k), []V{aH, aL}, 2)
+			p.setResult(r, d[0], d[1])
 		}
 		return
 	}

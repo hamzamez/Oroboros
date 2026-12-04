@@ -6998,3 +6998,30 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text renamed (α) — `gauntlet/differential/cases/big-sign.oro go`
 - emitted text renamed (α) — `gauntlet/differential/cases/big-signed-ops.oro go`
 - emitted text renamed (α) — `gauntlet/differential/cases/big-subdiv.oro go`
+
+## 2026-12-04 — on 4c2b7c19, with uncommitted changes
+
+**Reason:** the pair is its theory: JavaScript's U pair is emit/double.oro at a digit of 32 bits, its kernel the schoolbook product (pairtheory-2026-12-04); the printers' laws on the third printer, and the absorbing element and a realization's laws on all three; proof counts 14,506/14,520 -> 14,335/14,349, the pass's operations now the theory's; measured no slower on the quiet machine
+
+1087 runs: 732 emitted, 355 refused; 14335 of 14349 integer operations bounded, 2128 of 2446 loops proven. compiler pass, differential pass, tooling pass.
+
+18 change(s):
+
+- emitted text changed — `examples/hash/fnv.oro node`
+- compiler output changed — `examples/hash/fnv.oro node`
+- emitted text changed — `examples/json/tree.oro browser`
+- emitted text changed — `examples/num/heron.oro browser`
+- emitted text changed — `examples/num/heron.oro go`
+- emitted text changed — `examples/num/heron.oro java`
+- emitted text changed — `examples/num/ledger.oro node`
+- emitted text changed — `examples/pe/pe.oro node`
+- compiler output changed — `examples/pe/pe.oro node`
+- emitted text changed — `gauntlet/differential/cases/bits-edges.oro browser`
+- emitted text changed — `gauntlet/differential/cases/codecs.oro browser`
+- compiler output changed — `gauntlet/differential/cases/codecs.oro browser`
+- emitted text changed — `gauntlet/differential/cases/fnv64-fold.oro browser`
+- compiler output changed — `gauntlet/differential/cases/fnv64-fold.oro browser`
+- emitted text changed — `gauntlet/differential/cases/fnv64.oro browser`
+- compiler output changed — `gauntlet/differential/cases/fnv64.oro browser`
+- emitted text changed — `gauntlet/differential/cases/pairs.oro browser`
+- compiler output changed — `gauntlet/differential/cases/pairs.oro browser`

@@ -107,7 +107,7 @@ rejected and why.
 | | how | the numbers |
 |---|---|---|
 | **as fast as hand-written code** | seven benchmark programs against hand-written Go, JavaScript, Java, and C on Windows compiled by the same compiler | generated over hand-written: **1.001** on Go, **0.965** on JavaScript, **1.012** on Java, **0.978** on Windows (geometric means, 45 comparisons from 0.85× to 1.18×, each above 1.05× explained) ([gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md)) |
-| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused where a word is required | **14,506 of 14,520** integer operations in the corpus proven; the rest are meant to be refused, or are proven where the test harness builds them |
+| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused where a word is required | **14,335 of 14,349** integer operations in the corpus proven; the rest are meant to be refused, or are proven where the test harness builds them |
 | **loops stop** | size-change termination | **2,128 of 2,446** loops proven; the rest read input or the file system, count through numbers past the word (a halving, a bit cleared), or shrink a range from both ends (binary search), in a way the check does not see |
 | **every platform agrees** | 91 test programs built and run on every platform that accepts them, each required to print the same, correct answer | 89 on all four (2026-11-22), every one on 32-bit Windows ([gauntlet/differential/](gauntlet/differential/)) |
 | **each rule is tested broken** | a fault is planted in every rule that decides what is legal, and its test must fail | listed with each result in [gauntlet/results/](gauntlet/results/) |
@@ -154,7 +154,7 @@ them and checked against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-03.* The latest assessment is [docs/assessment-2026-12-03b.md](docs/assessment-2026-12-03b.md);
+*Updated 2026-12-04.* The latest assessment is [docs/assessment-2026-12-03b.md](docs/assessment-2026-12-03b.md);
 each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
 
 **The compiler is being rewritten** (agreed 2026-12-01): how a program is compiled becomes an evaluator of the language, as its own algebra states it, where it was a rewriting of terms
@@ -169,8 +169,10 @@ speed or better; following it found correct programs refused once the compiler h
 word's kernel alone, 325 lines fewer; Java chooses `int` or `long` for each value by a minimum cut; Go's output writes a value read once where it is read, so Go
 inlines small functions again; and the rules choosing an integer's representation are written once, with a theorem that the passes in their order make the one
 choice ([rowsonce](gauntlet/results/rowsonce-2026-12-03.md)). Since: the Java output takes the double word's theory too, with its divisions by a constant twice as fast, and its own double-word
-code deleted; 10,000 random programs compile by the evaluator, none refused, none answering wrong. Next ([assessment-2026-12-03b](docs/assessment-2026-12-03b.md)):
-the old compiler deleted, the evaluator the compiler, after a word from hamza on step 4's exit.
+code deleted; 10,000 random programs compile by the evaluator, none refused, none answering wrong. Since (2026-12-04): JavaScript's 64-bit unsigned word is the same
+theory at 32-bit digits, as fast or faster ([pairtheory](gauntlet/results/pairtheory-2026-12-04.md)), and on a quiet machine the evaluator's code is no slower than the old
+compiler's on any of the four targets. Next ([assessment-2026-12-03b](docs/assessment-2026-12-03b.md), step 4's exit decided): the evaluator the compiler, once the book's seven
+programs state their parameters' sets, and the old compiler deleted.
 
 **The plan of the latest assessment**, a wrong answer first, then what a program needs first:
 1. **Done** ([tails](gauntlet/results/tails-2026-12-01.md), with a program that read before a table's first element and compiled): correct programs refused, found writing the book: a record handed from one function to another, an assumption that does not prove itself, and a choice

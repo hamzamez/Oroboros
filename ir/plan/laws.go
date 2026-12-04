@@ -44,11 +44,21 @@ func (p *Plan) Fold(residue Residue, keep func(s *ir.Stmt) bool) map[ir.V]*big.I
 				args[j] = val(a)
 				ok = ok && args[j] != nil
 			}
-			if !ok {
-				continue
-			}
 			var x *big.Int
 			op := s.Op
+			if !ok {
+				// THE ABSORBING ELEMENT: x · 0 = 0 and x & 0 = 0 for every x, closed or not, an operation of the IR's (or its
+				// realization's) whatever its mode, 0 being every residue system's representative of 0
+				zero := func(j int) bool { return args[j] != nil && args[j].Sign() == 0 }
+				if len(args) != 2 || s.Op != ir.OMul && s.Op != ir.OAnd || s.Mode == ir.MDouble || PlantNoAbsorbing || !zero(0) && !zero(1) {
+					continue
+				}
+				x = new(big.Int)
+				if y, ok := residue(s.Res[0], x); ok {
+					out[s.Res[0]] = y
+				}
+				continue
+			}
 			switch {
 			case s.Op == ir.OCall && len(args) == 2 && (s.Name == "u64+" || s.Name == "u64-" || s.Name == "u64*"):
 				op = map[string]ir.Op{"u64+": ir.OAdd, "u64-": ir.OSub, "u64*": ir.OMul}[s.Name]
@@ -78,7 +88,9 @@ func (p *Plan) Fold(residue Residue, keep func(s *ir.Stmt) bool) map[ir.V]*big.I
 }
 
 // Identity is the other operand where s is a monoid's operation with its identity element: x + 0, 0 + x, x − 0, x | 0, x ⊕ 0,
-// x · 1, x & m with m all ones in x's type (ones), and a shift by zero, the identity action of (ℕ, +); for the IR's operations
+// x · 1, x & m with m all ones in x's type (ones), and a shift by zero, the identity action of (ℕ, +); and the absorbing element
+// itself where it is one operand: x · 0 = 0 and x & 0 = 0, ℤ's 0 being absorbing for its product and for & (which
+// PlantNoAbsorbing leaves to the operation); for the IR's operations
 // and, where calls says, U's (u64+ … u64>>). constOf is an operand's integer where it is closed; same says an operand's
 // representation is the result's, which a shift asks of its shifted operand alone.
 func Identity(s *ir.Stmt, constOf func(ir.V) *big.Int, same func(a, res ir.V) bool, ones func(v ir.V) *big.Int, calls bool) (ir.V, bool) {
@@ -98,7 +110,9 @@ func Identity(s *ir.Stmt, constOf func(ir.V) *big.Int, same func(a, res ir.V) bo
 		if op, ok = u[s.Name]; !ok || !calls && op != ir.OShl && op != ir.OShr {
 			return 0, false
 		}
-	} else if s.Name != "" {
+	} else if s.Name != "" && PlantRealizedNoLaw {
+		// AN OPERATION'S REALIZATION IS THE OPERATION on its proven domain (ADR 0088: js.xor-u32 is ℤ's ⊕ on [0, 2³²)), so its laws
+		// are the operation's
 		return 0, false
 	}
 	switch op {
@@ -130,13 +144,37 @@ func Identity(s *ir.Stmt, constOf func(ir.V) *big.Int, same func(a, res ir.V) bo
 		if is(0, 1) {
 			return s.Args[1], true
 		}
+		if z, ok := absorbing(is); ok {
+			return s.Args[z], true
+		}
 	case ir.OAnd:
+		if z, ok := absorbing(is); ok {
+			return s.Args[z], true
+		}
 		if all(1) {
 			return s.Args[0], true
 		}
 		if all(0) {
 			return s.Args[1], true
 		}
+	}
+	return 0, false
+}
+
+// PlantRealizedNoLaw keeps an operation with a realization's name from the identity laws, as before (TestJavaScriptHasThePrintersLaws).
+var PlantRealizedNoLaw bool
+
+// PlantNoAbsorbing leaves x · 0 and x & 0 to their operation (TestJavaScriptHasThePrintersLaws).
+var PlantNoAbsorbing bool
+
+// absorbing is the operand that is 0, the absorbing element of ℤ's product and of &.
+func absorbing(is func(j int, x int64) bool) (int, bool) {
+	switch {
+	case PlantNoAbsorbing:
+	case is(1, 0):
+		return 1, true
+	case is(0, 0):
+		return 0, true
 	}
 	return 0, false
 }

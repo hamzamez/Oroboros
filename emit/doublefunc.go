@@ -32,6 +32,8 @@ var doubleSigs = map[string]struct{ params, results []string }{
 	"ltu":  {[]string{digitSet, digitSet, digitSet, digitSet}, []string{"bool"}},
 	"lts":  {[]string{digitSet, digitSet, digitSet, digitSet}, []string{"bool"}},
 	"eq":   {[]string{digitSet, digitSet, digitSet, digitSet}, []string{"bool"}},
+	"leu":  {[]string{digitSet, digitSet, digitSet, digitSet}, []string{"bool"}},
+	"ne":   {[]string{digitSet, digitSet, digitSet, digitSet}, []string{"bool"}},
 	"shrq": {[]string{digitSet, digitSet}, []string{digitSet}}, // shrq~k, k its constant first parameter
 	"remp": {[]string{digitSet, digitSet}, []string{digitSet}},
 	"shrs": {[]string{digitSet, digitSet}, []string{digitSet}},
@@ -54,7 +56,60 @@ var doubleSigs = map[string]struct{ params, results []string }{
 	"eshru": {[]string{digitSet, digitSet}, []string{digitSet, digitSet}},
 	"eshrs": {[]string{digitSet, digitSet}, []string{digitSet, digitSet}},
 	"eor":   {[]string{digitSet, digitSet, digitSet, digitSet}, []string{digitSet, digitSet}},
+	"eand":  {[]string{digitSet, digitSet, digitSet, digitSet}, []string{digitSet, digitSet}},
+	"exor":  {[]string{digitSet, digitSet, digitSet, digitSet}, []string{digitSet, digitSet}},
+	"enot":  {[]string{digitSet, digitSet}, []string{digitSet, digitSet}},
+	"erem":  {[]string{digitSet, digitSet}, []string{digitSet, digitSet}}, // erem~k
 	"modw":  {[]string{digitSet, "int 0 9223372036854775806", "int 1 9223372036854775807"}, []string{"int 0 9223372036854775806"}},
+}
+
+// DigitWidth is the width of the theory's digit on tgt, its parameter: the unsigned word's 64 where the target holds it as one
+// word (E over U), the browser's 32 where it holds U itself as a pair of digits (ADR 0151), the theory then U's own.
+func DigitWidth(tgt *Target) int {
+	if tgt.Word.Pair {
+		return 32
+	}
+	return 64
+}
+
+// atWidth is a set of the theory's signature, written at width 64, at width w: each bound near 2^64 or ±2^63 moved by the same
+// distance from 2^w or ±2^(w−1), so a digit's set, a signed digit's and a magnitude's below the top keep their place.
+func atWidth(set string, w int) string {
+	if w == 64 {
+		return set
+	}
+	two64, two63 := new(big.Int).Lsh(big.NewInt(1), 64), new(big.Int).Lsh(big.NewInt(1), 63)
+	tw, tw1 := new(big.Int).Lsh(big.NewInt(1), uint(w)), new(big.Int).Lsh(big.NewInt(1), uint(w-1))
+	near := big.NewInt(16)
+	fs := strings.Fields(set)
+	for i, f := range fs {
+		x, ok := new(big.Int).SetString(f, 10)
+		if !ok {
+			continue
+		}
+		ax := new(big.Int).Abs(x)
+		for _, top := range []struct{ from, to *big.Int }{{two64, tw}, {two63, tw1}} {
+			d := new(big.Int).Sub(top.from, ax)
+			if d.Sign() >= 0 && d.Cmp(near) <= 0 {
+				y := new(big.Int).Sub(top.to, d)
+				if x.Sign() < 0 {
+					y.Neg(y)
+				}
+				fs[i] = y.String()
+				break
+			}
+		}
+	}
+	return strings.Join(fs, " ")
+}
+
+// mapSets is sets at width w.
+func mapSets(sets []string, w int) []string {
+	out := make([]string, len(sets))
+	for i, s := range sets {
+		out[i] = atWidth(s, w)
+	}
+	return out
 }
 
 // bySpecial fills a signature's sets that depend on the instance's constant d: the high digit below d, a remainder in [0, d − 1].
@@ -80,6 +135,10 @@ var PlantRecipOneCorrection bool
 var PlantDoubleNoCarry bool
 
 type doubleKey struct{ fn string }
+
+// PlantPairKernelHost multiplies two of the pair's digits as the host's product, as the theory at width 64 does: on JavaScript a
+// product of two 32-bit digits passes the word, 2^53, so the decision refuses it (TestThePairIsItsTheory).
+var PlantPairKernelHost bool
 
 // DoubleFunc is the theory's operation fn on tgt, checked once: its term and signature. fn~k is fn specialized to its first
 // parameter k, a constant at every site (shrq~40).
@@ -114,13 +173,15 @@ func doubleFunc(tgt *Target, fn string) (*LimbInstance, error) {
 		// A NORMALIZED DIVISOR'S SHIFT, s = clz(d), the instance's second constant: no operation of the language counts a
 		// word's leading zeros, and s is a constant wherever d is
 		if (fn == "divqr" || fn == "remqr") && k > 0 {
-			pre = append(pre, core.Int(int64(bits.LeadingZeros64(uint64(k)))))
+			pre = append(pre, core.Int(int64(bits.LeadingZeros64(uint64(k))-(64-DigitWidth(tgt)))))
 		}
 	}
 	ty, ok := doubleSigs[fn]
 	if !ok {
 		return nil, fmt.Errorf("the double word's theory has no %s", fn)
 	}
+	w := DigitWidth(tgt)
+	ty.params, ty.results = mapSets(ty.params, w), mapSets(ty.results, w)
 	if special {
 		if d := pre[0].Int; d > 0 {
 			ty.params, ty.results = bySpecial(ty.params, d), bySpecial(ty.results, d)
@@ -159,8 +220,15 @@ func doubleFunc(tgt *Target, fn string) (*LimbInstance, error) {
 	}
 	fail := func(err error) error { return fmt.Errorf("the double word's %s does not check: %w", fn, err) }
 	src := doubleSrc
+	// THE INSTANCE AT THE TARGET'S DIGIT: the theory's parameter, its width, and whether the host multiplies two digits into two
+	if w != 64 {
+		src = strings.Replace(src, "\nwidth = 64\n", fmt.Sprintf("\nwidth = %d\n", w), 1)
+		if !PlantPairKernelHost {
+			src = strings.Replace(src, "\nkernel = true\n", "\nkernel = false\n", 1)
+		}
+	}
 	if PlantDoubleNoCarry {
-		src = strings.Replace(src, "(ah + bh + (s >> 64))", "(ah + bh)", 1)
+		src = strings.Replace(src, "(ah + bh + (s >> width))", "(ah + bh)", 1)
 	}
 	if PlantRecipOneCorrection {
 		src = strings.Replace(src, "q2 = (q1 + c) mod b\n    r2 = (r1 + (c & n)) mod b", "q2 = q1\n    r2 = r1", 1)

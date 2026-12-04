@@ -132,8 +132,10 @@ named ([stepbound](gauntlet/results/stepbound-2026-12-03.md)), 10,000 random pro
 Its §5: 1. ~~step 4's exit~~ decided (hamza, 2026-12-03: "(a) for step 4, and go ahead with step 5, follow the algebra where it
 leads": step 4 done as the algebra has it, the passes commuting, their fusion not built); 2. step 5, the evaluator the compiler,
 (a) the 25 LOST programs state their sets, (b) the 10 GAINED in the book, (c) the 5 LESS, (d) the evaluator by default, (e) the old
-reducer deleted; 3. ~~the printers' laws shared in `ir/plan`~~ done (`ir/plan/laws.go`, byte-identical); 4. JavaScript's pair as a theory; Q. `-timing` for readonce and rowsonce,
-the windows tree's clock, the JVM tokenizer. **The plan of [assessment-2026-12-01.md](docs/assessment-2026-12-01.md), §5, waits for the rewrite** (the rule hamza's, 2026-11-28: a wrong answer first, then what a
+reducer deleted; 3. ~~the printers' laws shared in `ir/plan`~~ done (`ir/plan/laws.go`, byte-identical); 4. ~~JavaScript's pair as a theory~~ done ([pairtheory](gauntlet/results/pairtheory-2026-12-04.md): E at a digit of 32 bits, its kernel
+the schoolbook product, 0.94–0.99× the pass; the printers' laws on JavaScript); Q. ~~`-timing`, the windows tree's clock, the JVM tokenizer~~ measured
+(stepfive-2026-12-03 §(d) by the clock: the evaluator no slower on any gauntlet but by layout, the tree 1.025×, the tokenizer 1.06×; `-timing`'s sweep loaded, its
+pairs 1.00×). Step 5(d) waits on the book's seven LOST (exchange L29). **The plan of [assessment-2026-12-01.md](docs/assessment-2026-12-01.md), §5, waits for the rewrite** (the rule hamza's, 2026-11-28: a wrong answer first, then what a
 program needs, a linear extension of what is stated over what): 1. ~~the book's 308, 301, 302, then 304 (a tail under the guarded choice and
 `if`)~~ done, with finding 224 ([tails](gauntlet/results/tails-2026-12-01.md), ADR 0202); 2. Win32's agreed four (a search as a scope, the global heap the target's, FindTextEx's zero; a dialog as a value, its surface first); 3. the book's
 300, 303, 309, 307, 305, 306; 4. a cell's `x'` (branch `cell-prime`), finding 137; 5. the gauntlet's G4 and G3's tally on windows; 6. the run table, then
@@ -925,7 +927,8 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
-- **Provability**: **14,506 of 14,520** integer operations proven inside their target's word, the 14 left
+- **Provability**: **14,335 of 14,349** integer operations proven inside their target's word (the browser's pair the double word's theory since
+  [pairtheory](gauntlet/results/pairtheory-2026-12-04.md), its 171 operations counted as E's are, only if unproven), the 14 left
   meant to be refused (`examples/int/`, `kara`) or a host map's count (`wordcount`; `shift-div` and `limb-subdiv`
   state their sets since step 5, stepfive-2026-12-03); **2,128 of 2,446** loops proven to
   terminate (size-change termination; of the 318 left, one is TinyRetroPad's loop over its messages, whose end is Windows', twelve are `words`' (`examples/map/words.oro`: its scans, and on windows its map's heap and slots), two are `pe`'s on windows, which compiles there since ADR 0176, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 38 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21, shortcircuit-win's since disjuncts-2026-11-27), among

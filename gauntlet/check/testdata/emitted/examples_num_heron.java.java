@@ -72,8 +72,7 @@ public final class examples_num_heron.java {
 					final double v76 = (v24 * v24);
 					final double v77 = ((double) v75);
 					final double v78 = (v76 - v77);
-					final long v80 = (v75 * 0);
-					final double v81 = ((double) v80);
+					final double v81 = ((double) 0);
 					final boolean v82 = (v78 <= v81);
 					if (v82) {
 						final double v86 = (0.0 - v81);

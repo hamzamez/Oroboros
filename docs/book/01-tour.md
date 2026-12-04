@@ -654,7 +654,7 @@ set `S`. `tax` is 8.25% of an amount in cents, rounded to the cent, a tie going 
 <!-- gen browser docs/book/code/tour/exact.oro -->
 ```javascript
 export function tourExact() {
-    return ((1 + 2) === 3);
+    return (3 === 3);
 }
 …
 export function tourTax(v0) {

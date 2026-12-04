@@ -1437,8 +1437,8 @@ it in, a `BigInt`, both ways. §7.9's `next` takes one and returns one:
 ```javascript
 …
 export function integersNext(v0) {
-	const v6 = ((Number(v0 & 4294967295n)) + 1);
-	return ((BigInt((((((Number(v0 >> 32n)) + (Math.floor(v6 / 2 ** Math.min(32, 64)))) & 4294967295) >>> 0))) * 4294967296n + BigInt((((v6 & 4294967295) >>> 0)))));
+	const v7 = ((Number(v0 & 4294967295n)) + 1);
+	return ((BigInt(((((((((Number(v0 >> 32n)) | 0) + ((Math.floor(v7 / 2 ** Math.min(32, 64))) | 0)) | 0)) & 4294967295) >>> 0))) * 4294967296n + BigInt((((v7 & 4294967295) >>> 0)))));
 }
 ```
 

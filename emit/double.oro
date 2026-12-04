@@ -17,24 +17,30 @@
 // Each operation is a function of the program, decided once under its digits' set (ADR 0035, 0101), and checked against ℤ by the
 // IR's interpreter (ir/double_test.go).
 
-// B, which is no word: a constant of ℤ, read only by `mod` (fusion makes every `mod B` U's residue map)
-b = 18446744073709551616
+// THE THEORY'S PARAMETER, a digit's width: B = 2^width. The theory is ℤ/B² over digits of ℤ/B for any width, each operation a law
+// of arithmetic in base B; E is its instance at 64 over the unsigned word (Go, the JVM), and JavaScript's U its instance at 32 over
+// the browser's 32-bit digits (ADR 0151's pair, iota-research §5 item 3). An instance is the theory with this one definition
+// replaced (emit/doublefunc.go), every constant below folded from it exactly (ADR 0156)
+width = 64
 
-// 2^63, the top bit of a digit
-t = 9223372036854775808
+// B, which is no word: a constant of ℤ, read only by `mod` (fusion makes every `mod B` the digit's residue map)
+b = 1 << width
 
-// 2^64 − 1, a digit's every bit: s & m is s mod B whatever s's sign (ℤ's & is 2-adic), the read-back of s's low digit, which
+// 2^(width − 1), the top bit of a digit
+t = 1 << (width - 1)
+
+// B − 1, a digit's every bit: s & m is s mod B whatever s's sign (ℤ's & is 2-adic), the read-back of s's low digit, which
 // needs no divisor past the word
-m = 18446744073709551615
+m = b - 1
 
 pub fn add(ah, al, bh, bl) {
     s = al + bl
-    ((ah + bh + (s >> 64)) mod b, s & m)
+    ((ah + bh + (s >> width)) mod b, s & m)
 }
 
 pub fn sub(ah, al, bh, bl) {
     s = al - bl
-    ((ah - bh + (s >> 64)) mod b, s & m)
+    ((ah - bh + (s >> width)) mod b, s & m)
 }
 
 pub fn neg(h, l) {
@@ -42,8 +48,36 @@ pub fn neg(h, l) {
 }
 
 pub fn mul(ah, al, bh, bl) {
-    q = al * bl
-    (((q >> 64) + al * bh + ah * bl) mod b, q & m)
+    (qh, ql) = mulw(al, bl)
+    ((qh + al * bh + ah * bl) mod b, ql)
+}
+
+// THE KERNEL'S PRODUCT, a product of two digits as its two digits, (⌊a·c / B⌋, a·c mod B). Where the host multiplies two digits
+// into two (Go's bits.Mul64, the JVM's multiplyHigh, LLVM's i128: `kernel`, the instance's second parameter), it is the product
+// read back; where it does not, since a·c passes every word it has (JavaScript's, 2^53, at width 32), it is the schoolbook product
+// in base H = 2^(width/2), each partial product below B and the middle sum below 2B, exact in that word, and the high digit
+// a₁c₁ + ⌊mid / H⌋ + ⌊lo / B⌋ below B by the decision's own bounds
+kernel = true
+
+fn mulw(a, c) {
+    if kernel {
+        q = a * c
+        (q >> width, q & m)
+    } else {
+        mulh(a, c)
+    }
+}
+
+fn mulh(a, c) {
+    hw = width / 2
+    hm = (1 << hw) - 1
+    a0 = a & hm
+    a1 = a >> hw
+    c0 = c & hm
+    c1 = c >> hw
+    mid = a0 * c1 + a1 * c0
+    lo = a0 * c0 + ((mid & hm) << hw)
+    (a1 * c1 + (mid >> hw) + (lo >> width), lo & m)
 }
 
 // the unsigned reading's order, lexicographic
@@ -61,11 +95,20 @@ pub fn eq(ah, al, bh, bl) {
     ah == bh && al == bl
 }
 
+// the unsigned reading's ≤ and ≠, the order's other two relations: x > y is y < x and x ≥ y is y ≤ x, the arguments swapped
+pub fn leu(ah, al, bh, bl) {
+    ah < bh || ah == bh && al <= bl
+}
+
+pub fn ne(ah, al, bh, bl) {
+    ah != bh || al != bl
+}
+
 // ⌊x / 2^k⌋ for a natural x and 1 <= k <= 63, its low digit: the low digit's high bits and the high digit's low bits, which share
 // no bit, so `|` joins them; the quotient is the site's, proven in a word, so its low digit is it. k is the instance's constant,
 // a divisor's exponent at every site, so each shift is by a constant and fuses under `mod b`
 pub fn shrq(k, h, l) {
-    (l >> k) | ((h << (64 - k)) mod b)
+    (l >> k) | ((h << (width - k)) mod b)
 }
 
 // x mod 2^k for a natural x and 1 <= k <= 63: the low digit's low bits, k the instance's constant
@@ -77,7 +120,7 @@ pub fn remp(k, h, l) {
 // digit of the floor division of the 128-bit two's complement by 2^k is the natural's formula whatever the sign. The raise is
 // (2^k − 1)·[x < 0] = −[h ≥ 2^63] & (2^k − 1), ℤ's & being 2-adic (−1 & m = m), and [h ≥ 2^63] = h >> 63: no branch
 pub fn shrs(k, h, l) {
-    a = (0 - (h >> 63)) & ((1 << k) - 1)
+    a = (0 - (h >> (width - 1))) & ((1 << k) - 1)
     (h2, l2) = add(h, l, 0, a)
     shrq(k, h2, l2)
 }
@@ -91,7 +134,7 @@ pub fn rems(k, h, l) {
 // |x| for a signed x: (x ⊕ s) − s for s = −[x < 0], all ones on both digits where x < 0 (ℤ's ⊕ is 2-adic, so x ⊕ −1 = −1 − x),
 // nothing otherwise; −2^127's magnitude 2^127 is its own residue, read unsigned
 pub fn abs(h, l) {
-    s = (0 - (h >> 63)) mod b
+    s = (0 - (h >> (width - 1))) mod b
     (mh, ml) = sub(h ⊕ s, l ⊕ s, s, s)
     (mh, ml)
 }
@@ -102,11 +145,11 @@ pub fn abs(h, l) {
 // digits composed, h·B + l = (h << 64) | l, the read-backs' inverse (U × U ≅ E): a renaming on two digits, where h * b + l is a
 // product and a sum (measured: q7 2.98 ns against 2.45, the whole difference); a | b ≤ a + b keeps its bound exact
 pub fn divq(d, h, l) {
-    ((h << 64) | l) / d
+    ((h << width) | l) / d
 }
 
 pub fn remq(d, h, l) {
-    ((h << 64) | l) % d
+    ((h << width) | l) % d
 }
 
 // THE 2-BY-1 DIVISION BY AN INVARIANT d IS A MULTIPLICATION BY ITS RECIPROCAL (Granlund and Montgomery 1994; Möller and Granlund
@@ -130,10 +173,10 @@ pub fn remqr(d, s, h, l) {
 fn qrr(d, s, h, l) {
     n = d * (1 << s)
     v = (b * b - 1) / n - b
-    u1 = ((h << s) mod b) | (l >> (64 - s))
+    u1 = ((h << s) mod b) | (l >> (width - s))
     u0 = (l << s) mod b
     p = v * u1
-    (p1, q0) = add(p >> 64, p & m, u1, u0)
+    (p1, q0) = add(p >> width, p & m, u1, u0)
     q1 = (p1 + 1) mod b
     r1 = (u0 - q1 * n) mod b
     // THE FIRST CORRECTION BY ITS BORROW, no branch: [r1 > q0] is the borrow of the digits' difference q0 − r1, the kernel's high
@@ -141,7 +184,7 @@ fn qrr(d, s, h, l) {
     // about two dividends in three (exhaustively at β = 2^8), so as a branch it was mispredicted, and q7 took 5.3 ns against the
     // hardware division's 2.4 (reciprocal-2026-12-03); the second correction is rare, and stays a choice
     w = q0 - r1
-    c = w >> 64
+    c = w >> width
     q2 = (q1 + c) mod b
     r2 = (r1 + (c & n)) mod b
     if r2 >= n { ((q2 + 1) mod b, (r2 - n) >> s) } else { (q2, r2 >> s) }
@@ -152,7 +195,7 @@ fn qrr(d, s, h, l) {
 // quotient is a digit. At every site it is true by the theorem ⌊x / w⌋ < B ⇔ h < w, the site's quotient proven a word, or by
 // Horner's rule's own digits; the guard is the lemma's π, its other arm unreachable
 pub fn divw(h, l, w) {
-    if h < w { ((h << 64) | l) / w } else { abandon("the double word's division by a word: its high digit is not below the divisor") }
+    if h < w { ((h << width) | l) / w } else { abandon("the double word's division by a word: its high digit is not below the divisor") }
 }
 
 // x mod w = x − ⌊x / w⌋·w, below w and so below B: it is l − q·w taken mod B, U's ring operations, no second division
@@ -200,26 +243,45 @@ pub fn sread(u) {
 // <= 127, the instance's constant: below 64 each digit's bits move up, the low digit's top bits into the high one; from 64 on
 // the low digit becomes the high one, shifted on
 pub fn eshl(k, h, l) {
-    if k < 64 { (((h << k) | (l >> (64 - k))) mod b, (l << k) mod b) } else { ((l << (k - 64)) mod b, 0) }
+    if k < width { (((h << k) | (l >> (width - k))) mod b, (l << k) mod b) } else { ((l << (k - width)) mod b, 0) }
 }
 
 // ⌊x / 2^k⌋ of a natural x: the bits move down, the high digit's low bits into the low one
 pub fn eshru(k, h, l) {
-    if k < 64 { (h >> k, (l >> k) | ((h << (64 - k)) mod b)) } else { (0, h >> (k - 64)) }
+    if k < width { (h >> k, (l >> k) | ((h << (width - k)) mod b)) } else { (0, h >> (k - width)) }
 }
 
 // ⌊x / 2^k⌋ of a signed x, the floor: the high digit read signed (sread) and shifted by S's >>, which keeps the sign, its residue
 // the new high digit, taken by & m, the residue of a word (a shift right stops fusion, so `mod B` has no word to take it); from
 // 64 on both digits are the high one's, shifted
 pub fn eshrs(k, h, l) {
-    if k < 64 {
-        ((sread(h) >> k) & m, (l >> k) | ((h << (64 - k)) mod b))
+    if k < width {
+        ((sread(h) >> k) & m, (l >> k) | ((h << (width - k)) mod b))
     } else {
-        ((sread(h) >> 63) & m, (sread(h) >> (k - 64)) & m)
+        ((sread(h) >> (width - 1)) & m, (sread(h) >> (k - width)) & m)
     }
 }
 
 // ℤ's 2-adic or on two values of E, digit by digit
 pub fn eor(ah, al, bh, bl) {
     (ah | bh, al | bl)
+}
+
+// ℤ's 2-adic and, exclusive or and complement on two values of E, digit by digit: the bits of a residue are the integer's low bits
+pub fn eand(ah, al, bh, bl) {
+    (ah & bh, al & bl)
+}
+
+pub fn exor(ah, al, bh, bl) {
+    (ah ⊕ bh, al ⊕ bl)
+}
+
+pub fn enot(h, l) {
+    (m - h, m - l)
+}
+
+// x mod 2^k for 1 <= k <= 2·width − 1, k the instance's constant, both digits: below the width the low digit's low bits, from it the
+// high digit's low bits beside the whole low digit
+pub fn erem(k, h, l) {
+    if k < width { (0, l & ((1 << k) - 1)) } else { (h & ((1 << (k - width)) - 1), l) }
 }

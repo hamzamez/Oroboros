@@ -25,7 +25,7 @@ export function genMain() {
 			if (((v24 * v24) === ((v11 + 1)))) {
 				const v75 = (v11 + 1);
 				const v78 = ((v24 * v24) - (v75));
-				const v81 = ((v75 * 0));
+				const v81 = (0);
 				if ((v78 <= v81)) {
 					v73 = (v78 >= (0 - v81));
 				} else {

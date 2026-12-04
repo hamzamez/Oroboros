@@ -22,6 +22,7 @@ package js
 import (
 	"fmt"
 	"math"
+	"math/big"
 	"strconv"
 	"strings"
 
@@ -34,7 +35,15 @@ import (
 // Func prints one IR_P function. Imports go to emit.JSImports, which the file
 // writer reads, as the term backend does.
 func Func(tg *emit.Target, f *ir.Func) (string, error) {
-	p := &printer{tg: tg, f: f, pl: plan.New(tg, f), pending: map[ir.V]string{}, own: ir.OwnReferences(f)}
+	p := &printer{tg: tg, f: f, pl: plan.New(tg, f), pending: map[ir.V]string{}, own: ir.OwnReferences(f), defs: map[ir.V]*ir.Stmt{}}
+	f.Walk(func(r *ir.Region) {
+		for i := range r.Stmts {
+			for _, v := range r.Stmts[i].Res {
+				p.defs[v] = &r.Stmts[i]
+			}
+		}
+	})
+	p.folded = p.fold()
 	p.inline = p.pl.Inlinable()
 	out, err := p.function()
 	if err != nil {
@@ -61,6 +70,9 @@ type printer struct {
 	pending map[ir.V]string // their expressions, until the use reads them
 	own     map[ir.V]bool   // references no host receives (ir.OwnReferences)
 	held    map[ir.V]string // a kept λ's captured variables, each held where it was made
+
+	defs   map[ir.V]*ir.Stmt   // each value's statement
+	folded map[ir.V]*big.Int   // the closed values, each written as its literal (laws.go)
 }
 
 // loopCtx is what a loop's body needs at its exits.
@@ -108,6 +120,9 @@ func (p *printer) ref(v ir.V) string {
 		// may spell a read more than once while it tries alternatives (the
 		// connective, then the ternary); only one spelling is kept.
 		return e
+	}
+	if c, ok := p.folded[v]; ok {
+		return literal(c)
 	}
 	if d := p.pl.Const[v]; d != nil {
 		if c, ok := ir.ConstValue(d); ok && ir.IsBigConst(p.tg, p.f, v, d) {
@@ -359,6 +374,9 @@ func (p *printer) stmt(s *ir.Stmt) {
 	if !p.pl.Live(s) {
 		return
 	}
+	if len(s.Res) == 1 && p.folded[s.Res[0]] != nil {
+		return // a closed value, its literal written where it is read (laws.go)
+	}
 	switch s.Op {
 	case ir.OConst, ir.OAssume, ir.OZero:
 	case ir.OGlobal:
@@ -380,6 +398,11 @@ func (p *printer) stmt(s *ir.Stmt) {
 		p.define(s.Res[0], emit.JSMangle(s.Name))
 	case ir.OAdd, ir.OSub, ir.OMul, ir.ONeg, ir.ODiv, ir.ORem, ir.OEq, ir.ONe, ir.OLt, ir.OLe, ir.OGt, ir.OGe,
 		ir.OAnd, ir.OOr, ir.OXor, ir.ONot, ir.OShl, ir.OShr, ir.OMod:
+		// AN OPERATION WITH ITS IDENTITY OR ABSORBING ELEMENT IS THAT OPERAND (laws.go)
+		if other, ok := p.identity(s); ok {
+			p.define(s.Res[0], p.ref(other))
+			return
+		}
 		form := p.pl.Form(s)
 		f := form[0]
 		if s.Mode == ir.MTrap {
@@ -809,6 +832,13 @@ func (p *printer) loop(s *ir.Stmt) {
 // ---------------------------------------------------------------- the Speller (ir/plan)
 
 func (p *printer) Op(s *ir.Stmt, args []string) string {
+	if other, ok := p.identity(s); ok {
+		for j, a := range s.Args {
+			if a == other {
+				return args[j]
+			}
+		}
+	}
 	f := p.pl.Spell[s.Op][0]
 	if f == "" {
 		return ""

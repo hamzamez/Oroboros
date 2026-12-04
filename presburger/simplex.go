@@ -361,6 +361,9 @@ type Context struct {
 	used  []int
 }
 
+// MemoBound is how many formulas a context's conversion memo holds before it starts afresh; 0 holds every one, as before.
+var MemoBound = 4096
+
 // NewContext is one with nothing read.
 func NewContext() *Context {
 	return &Context{vars: map[string]int{}, forms: map[string]int{}, ps: map[string]int{}, memo: map[*Formula][2]*qf{}}
@@ -507,6 +510,12 @@ func (q *Context) conv(f *Formula, neg bool) *qf {
 	}
 	if m := q.memo[f]; m[k] != nil {
 		return m[k]
+	}
+	// A BOUNDED MEMO: conversion is a function of its formula, so a cache cleared changes no answer, only time; keyed by a
+	// formula's identity, and each query making its formulas afresh, it otherwise kept every formula a prover ever converted
+	// alive, 280 MB of the evaluator's JSON tree (step 5(d)'s item 4)
+	if len(q.memo) >= MemoBound && MemoBound > 0 {
+		q.memo = map[*Formula][2]*qf{}
 	}
 	out := q.read(f, neg)
 	m := q.memo[f]

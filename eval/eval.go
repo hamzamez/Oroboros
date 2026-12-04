@@ -27,6 +27,8 @@ type ev struct {
 	said  map[ir.V]says // what each truth value says
 	// component is the result's component a claim is of, 1 and up, for a message; 0 the whole
 	claimPart int
+	// unknownN numbers an impure arrow's applications in the logic, each its own unknown
+	unknownN int
 	// placeName is each place's binder, for a message
 	placeName map[int]string
 	// piSrc is the value a π narrows, for a message
@@ -84,6 +86,13 @@ type reshape struct {
 }
 
 func (e *ev) refuse(f string, a ...any) { panic(refusal{msg: fmt.Sprintf(f, a...)}) }
+
+// PlantOpenEndUnbound leaves a quantifier's open end unbound, so a codomain over ℕ is dropped (TestAComparatorIsAPureArrow's
+// evaluator witness, arrow_test.go in eval).
+var PlantOpenEndUnbound bool
+
+// PlantStringIndexed lets a String be indexed as a table (TestAStringIsNoTable's evaluator witness, kinds_test.go).
+var PlantStringIndexed bool
 
 // PlantFunctionStatementDropped drops a statement whose value is a function (TestAFunctionStatementIsRefused).
 var PlantFunctionStatementDropped bool
@@ -1111,6 +1120,10 @@ func (e *ev) global(n string) Val {
 	switch n {
 	case core.QuoName, "inf", "sup", "..", "array", "map", "table", "len", "alloc", "abandon":
 		return glob{n}
+	case "+inf", "-inf": // a quantifier's open end, ℕ's +inf (core.quantifierSet), which the logic reads (openEnd)
+		if !PlantOpenEndUnbound {
+			return glob{n}
+		}
 	}
 	if d := e.p.Defs[n]; d != nil {
 		e.depth++
@@ -1376,6 +1389,10 @@ func (e *ev) gather(as []Val, k int) []Val {
 func (e *ev) apply(f Val, as []Val) Val {
 	if e.steps++; e.steps > 20_000_000 {
 		e.refuse("staging does not end: the step limit")
+	}
+	// A STRING IS TEXT, NO TABLE (state.md §3, the book's finding 1): its indexing, as its length, is not in the language
+	if len(as) == 1 && e.sortOf(f) == "string" && !PlantStringIndexed {
+		e.refuse("an index is a table's, and a String is text, the free monoid over Unicode scalars, not a table: its length and its indexing are not in the language: utf8_encode gives its bytes (docs/spec/strings.md)")
 	}
 	switch f := f.(type) {
 	case clo:

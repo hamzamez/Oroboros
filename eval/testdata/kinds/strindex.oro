@@ -1,0 +1,2 @@
+// a String indexed: text has no index in the language (state.md §3)
+export fn n(s ∈ String) (Int) { s[0] }

@@ -93,6 +93,7 @@ func TestAStringIsNoTable(t *testing.T) {
 			t.Errorf("%s: %v; want it refused, a String being no table", strings.TrimSpace(src), err)
 		}
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantStringIsTable = true
 	defer func() { emit.PlantStringIsTable = false }()
 	if err := bookCase(t, length); err != nil {

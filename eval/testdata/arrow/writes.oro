@@ -1,0 +1,13 @@
+use io
+
+// a pure arrow given a λ that counts its calls: no function (ADR 0178)
+fn max3(x ∈ Int, y ∈ Int, z ∈ Int, c ∈ fn(u ∈ Int, v ∈ Int) (Int) pure) (r ∈ Int) {
+    m = if c(x, y) >= 0 { x } else { y }
+    if c(m, z) >= 0 { m } else { z }
+}
+
+export fn main() {
+    var k := 0
+    io.print_int(max3(3, 7, 5, fn(u, v) { k := k + 1; v - u }))
+    io.print_int(k)
+}

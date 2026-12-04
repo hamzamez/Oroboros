@@ -1,0 +1,8 @@
+use io
+
+// a claim resting on an impure arrow's value: not proven at the definition, each application an unknown of its own
+fn twice(x ∈ 0..9, f ∈ fn(u ∈ Int) (Int)) (r ∈ Int) ensure r == f(x) + f(x) {
+    f(x) + f(x)
+}
+
+export fn main() { io.print_int(twice(3, fn(u) { u + 1 })) }

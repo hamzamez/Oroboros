@@ -1,0 +1,10 @@
+use io
+
+// a codomain over ℕ, assumed in the body: the result 0..18 follows
+fn twice(x ∈ 0..1000, f ∈ fn(u ∈ Nat) (0..9) pure) (r ∈ 0..18) {
+    f(x) + f(x + 1)
+}
+
+export fn main() {
+    io.print_int(twice(3, fn(u) { u % 10 }))
+}

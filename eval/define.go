@@ -351,10 +351,12 @@ func (p *Program) arrows(name string) func() {
 			continue
 		}
 		sets, res, pure := core.ArrowParts(q.Arrow)
-		if !pure || !overInts(res) {
+		if !overInts(res) || !pure && PlantImpureArrowUndecided {
 			continue
 		}
-		pr := emit.Prim{Result: "int", Pure: true, Form: "#"}
+		// an arrow without `pure` is a symbol too, of no law: each application an unknown of its own (logic.go), so a claim that
+		// rests on its value is not proven at the definition, and one that does not is (the old compiler's IR route)
+		pr := emit.Prim{Result: "int", Pure: pure, Form: "#"}
 		ok := true
 		for range sets {
 			pr.Args = append(pr.Args, "int")
@@ -374,6 +376,10 @@ func (p *Program) arrows(name string) func() {
 		}
 	}
 }
+
+// PlantImpureArrowUndecided leaves an arrow without `pure` no symbol, so its definition's claim is decided at each call's own λ
+// (TestAnImpureArrowsClaimIsDecidedAtItsDefinition).
+var PlantImpureArrowUndecided bool
 
 func overInts(t *core.Term) bool {
 	return t.Kind == core.KName && (t.Name == "Int" || t.Name == "int" || t.Name == core.NatSet) ||

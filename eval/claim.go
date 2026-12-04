@@ -22,6 +22,7 @@ func (e *ev) header(f clo, as []Val) []Val {
 		if pl, ok := as[i].(place); ok {
 			e.lentAt(pl, p.Type)
 		}
+		e.owesPurity(f.def, i, p, as[i])
 		out[i] = e.in(as[i], p.Type, f.def, p.Name)
 		if e.logic == nil && !e.cur.closed && saysOf(p.Type) {
 			switch w := e.read(as[i]).(type) {
@@ -238,7 +239,7 @@ func (e *ev) holds(c clo, as []Val, of string, assumed bool) {
 		switch k := c.key[strings.LastIndex(c.key, "#")+1:]; {
 		case k == "where" && c.src != nil:
 			say = fmt.Sprintf("%s requires %s, which does not follow here", core.ShowName(of), core.ShowTerm(c.src))
-			false_ = fmt.Sprintf("%s's `where` is false at a call: %s does not hold", core.ShowName(of), core.ShowTerm(c.src))
+			false_ = fmt.Sprintf("%s's `where` is false at a call: %s requires %s, which does not hold", core.ShowName(of), core.ShowName(of), core.ShowTerm(c.src))
 		case k == "ensure" && c.src != nil:
 			say = fmt.Sprintf("the body does not establish its `ensure`, %s", core.ShowTerm(c.src))
 		}
@@ -252,7 +253,7 @@ func (e *ev) holds(c clo, as []Val, of string, assumed bool) {
 					}
 				}
 				if strings.HasSuffix(c.key, "#where") {
-					e.refuse("%s's `where` is false at a call: %s does not hold, with %s", core.ShowName(of), core.ShowTerm(c.src), strings.Join(at, ", "))
+					e.refuse("%s's `where` is false at a call: %s requires %s, which does not hold, with %s", core.ShowName(of), core.ShowName(of), core.ShowTerm(c.src), strings.Join(at, ", "))
 				}
 				e.refuse("%s requires %s, which is false here: %s", core.ShowName(of), core.ShowTerm(c.src), strings.Join(at, ", "))
 			}

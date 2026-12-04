@@ -241,6 +241,15 @@ func (e *ev) logicPrim(name string, as []Val) Val {
 	if known && p.Kind == "array" {
 		return graph{as}
 	}
+	if known && !p.Pure && p.Form == "#" && strings.HasPrefix(name, "#arrow:") {
+		// an impure arrow's application: an unknown of its own, equal to no other (no congruence)
+		e.unknownN++
+		var xs []*ir.Expr
+		for _, a := range as {
+			xs = append(xs, e.termOf(e.read(a)))
+		}
+		return term{&ir.Expr{K: ir.ESym, X: fmt.Sprintf("%s#%d", name, e.unknownN), Args: xs}}
+	}
 	if known && !p.Pure && !p.Spec {
 		panic(undecided{core.ShowName(name) + " has an effect, and a claim has none"})
 	}

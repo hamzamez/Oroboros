@@ -77,12 +77,12 @@ func TestAComparatorIsAPureArrow(t *testing.T) {
 			"fn(u, v) { v - u }", "down", 1), "runs an effect, down"},
 		{"an impure arrow", strings.Replace(max3Src, "(Int) pure) (r ∈ Int)", "(Int)) (r ∈ Int)", 1), "does not establish its `ensure`"},
 		// and a fact over c is shown as the program writes it (shownApps)
-		{"without the laws", strings.Replace(max3Src, arrowLaws, "", 1), "known: assumed -c(m, z) <= 0"},
+		{"without the laws", strings.Replace(max3Src, arrowLaws, "", 1), "known: assumed -c(m, z) <= 0|does not establish its `ensure`, c(result, x) >= 0"},
 		{"outside the codomain", strings.Replace(codomainSrc, "fn(u) { u % 10 }", "fn(u) { u }", 1), "twice requires ∀ u"},
 		{"a codomain over Int", strings.Replace(codomainSrc, "fn(u ∈ Nat)", "fn(u ∈ Int)", 1), "twice requires ∀ u ∈ `Int`"},
 	}
 	for _, c := range refused {
-		if _, err := buildAndRunNoExec(t, c.src, "go"); err == nil || !strings.Contains(err.Error(), c.says) {
+		if _, err := buildAndRunNoExec(t, c.src, "go"); !says(err, c.says) {
 			t.Errorf("%s: want a refusal saying %q, got %v", c.name, c.says, err)
 		}
 	}
@@ -98,6 +98,7 @@ func TestAComparatorIsAPureArrow(t *testing.T) {
 	if out, err := runOn(t, pickSrc, "go"); err != nil || out != "7" {
 		t.Errorf("a claim over an impure arrow: %q, %v; want 7", out, err)
 	}
+	defer oldPath()() // the old checker's faults; the evaluator's are TestAPureArrowsArgumentIsAFunction's
 	for _, f := range []struct {
 		name string
 		on   *bool

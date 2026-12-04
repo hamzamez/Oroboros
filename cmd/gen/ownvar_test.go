@@ -67,15 +67,18 @@ export fn f(x ∈ 0..100) (Int) {
 }
 `, "does not follow at its point", &emit.PlantNameKeptItsPast},
 	} {
-		if _, err := onGo(t, c.src); err == nil || !strings.Contains(err.Error(), c.want) {
+		// the old refinement layer's words, or the evaluator's for an obligation that does not follow
+		if _, err := onGo(t, c.src); !says(err, c.want+"|, which does not follow") {
 			t.Errorf("%s: want it refused, %q, got %v", c.name, c.want, err)
 		}
 		if c.plant == nil {
 			continue
 		}
+		restore := oldPath() // the old checker's fault: its rule and this witness go at step 5(e1)
 		*c.plant = true
 		_, err := onGo(t, c.src)
 		*c.plant = false
+		restore()
 		if err != nil {
 			t.Errorf("%s: as before it is refused too, so the case cannot fail: %v", c.name, err)
 		}
@@ -119,6 +122,7 @@ export fn f(n ∈ 1..100, p ∈ Array(0..255)) (Int) where len(p) > 100 {
 	if _, err := onGo(t, src("7")); err == nil || !strings.Contains(err.Error(), "holds requires ∃") {
 		t.Errorf("a 7 stored: want it refused, got %v", err)
 	}
+	defer oldPath()() // the old checker's fault: its rule and this witness go at step 5(e1)
 	emit.PlantBlocksStoreUnread = true
 	_, err := onGo(t, src("0"))
 	emit.PlantBlocksStoreUnread = false

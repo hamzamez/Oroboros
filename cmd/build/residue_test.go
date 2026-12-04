@@ -71,12 +71,14 @@ func TestTheSignedReadingOfAnUnsignedWordCompiles(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for name, c := range map[string]struct {
 		plant *bool
 		src   string
 	}{
 		// the residue's own rule, its mode, is cmd/gen's TestAnOperationOverResiduesIsTheRings
-		"PlantUConstantSupply":         {&ir.PlantUConstantSupply, printed},
+		// PlantUConstantSupply no longer refuses σ printed: since U ↪ ℤ (big-of-u64) the value of U beside the constant
+		// widens, so the fault costs representation only; it is witnessed by hash64 (TestIntIsTheIntegersAtTheBoundary)
 		"PlantRepresentationRedecided": {&ir.PlantRepresentationRedecided, into},
 	} {
 		*c.plant = true

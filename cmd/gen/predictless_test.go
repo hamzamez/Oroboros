@@ -16,6 +16,7 @@ import (
 // C ∖ Z, so E′ ⊆ gfp(C) ∖ Z = P ∖ Z. The witness is a program where P ∩ Z is not empty: x·x and x·x + y lie in E by their facts and (x·x + y) / 2⁶² back in the word, and
 // y = p / 2⁵⁰ is held in ℤ (p is), so the rung takes the sum by flow and x·x by need. The fault drops need, the theorem's premise.
 func TestTheDoubleWordAfterTheRungIsThePredictionLessZ(t *testing.T) {
+	defer oldPath()() // the old pipeline's rung, read by its function names: the test goes with it at step 5(e1)
 	src := filepath.Join(t.TempDir(), "meet.oro")
 	if err := os.WriteFile(src, []byte(`export fn meet(p ∈ 0..2^100, x ∈ 0..2^62) (Nat) {
   y = p / 2^50

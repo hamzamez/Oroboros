@@ -41,6 +41,7 @@ func TestAnExitsComponentIsEvaluated(t *testing.T) {
 		t.Errorf("a store's value prints first: %v\n%s", err, code)
 	}
 	src := f("    (a, b) = loop i = 0 { i >= 10 -> (4, 1); n == i -> ({ " + pr + "; 7 }, 2); else -> again(i + 1) }\n    b")
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantSelectedEffectDropped = true
 	code, _ = onGo(t, src)
 	core.PlantSelectedEffectDropped = false
@@ -94,6 +95,7 @@ func TestAGuardOfSeveralConditionsIsTheJoins(t *testing.T) {
 		if _, err := onGo(t, src); err != nil {
 			t.Errorf("%s: %v", what, err)
 		}
+		defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 		core.PlantPhiGuardPushed = true
 		_, err := onGo(t, src)
 		core.PlantPhiGuardPushed = false
@@ -110,6 +112,7 @@ func TestAPhisComponentsHaveTheirShapes(t *testing.T) {
 	if _, err := onGo(t, src); err != nil {
 		t.Error(err)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantPhiUnshaped = true
 	_, err := onGo(t, src)
 	core.PlantPhiUnshaped = false

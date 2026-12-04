@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"oroboros/core"
+	"oroboros/eval"
 	"oroboros/ir"
 )
 
@@ -53,6 +54,7 @@ func TestEveryClaimIsDecidedWhereWritten(t *testing.T) {
 			}
 		}
 	}
+	defer oldPath()() // the old reducer's faults
 	for name, c := range map[string]struct {
 		plant *bool
 		src   string
@@ -89,9 +91,10 @@ func TestAClaimedConstantIsDecidedWhereWritten(t *testing.T) {
 			t.Errorf("%s, a true claimed constant: %q, %v; want 50", target, out, err)
 		}
 	}
-	ir.PlantConstantClaimUndecided = true
+	// each compiler's fault, while both exist
+	ir.PlantConstantClaimUndecided, eval.PlantConstantClaimUnread = true, true
 	_, err := buildAndRunNoExec(t, unread, "go")
-	ir.PlantConstantClaimUndecided = false
+	ir.PlantConstantClaimUndecided, eval.PlantConstantClaimUnread = false, false
 	if err != nil {
 		t.Errorf("with a constant decided only where read, the unread false claim should build; got %v", err)
 	}
@@ -117,6 +120,7 @@ func TestAnUnreadCallOwesItsContract(t *testing.T) {
 			t.Errorf("%s: unread calls whose contracts hold: %q, %v; want 7", target, out, err)
 		}
 	}
+	defer oldPath()() // the old reducer's fault
 	core.PlantDeadCallContractDropped = true
 	for _, src := range []string{range_, where} {
 		if _, err := buildAndRunNoExec(t, src, "go"); err != nil {

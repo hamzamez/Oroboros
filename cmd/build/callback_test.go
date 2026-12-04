@@ -105,6 +105,7 @@ func TestACellWrittenInACallbackIsThreadedInTheHostsOrder(t *testing.T) {
 	if err != nil || strings.TrimSpace(got) != want {
 		t.Errorf("prefix: want %q, got %q, %v", want, got, err)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantCallbackCellRefused = true
 	_, err = buildOnly(t, string(src), "go")
 	core.PlantCallbackCellRefused = false
@@ -350,6 +351,7 @@ func TestADefinitionAppliedToALambdaThatWritesACellIsExpanded(t *testing.T) {
 			t.Errorf("horner on %s: want 89 10 7 2, got %q, %v", tg, got, err)
 		}
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantHigherNotExpanded = true
 	_, err = buildOnly(t, string(src), "go")
 	core.PlantHigherNotExpanded = false

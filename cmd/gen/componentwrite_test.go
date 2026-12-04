@@ -61,6 +61,7 @@ func TestAComponentsWriteIsItsOwn(t *testing.T) {
 		{"a dropped claim of what a loop left", "var r := record { a : 3, b : 4 }\nloop i = 0 { i >= 3 -> (); else -> { r.a := n mod 97; again(i + 1) } }\nr.a := bump(r, 1)\nr.a", "5", &core.PlantHoistedClaimByLogic, "does not follow"},
 		{"a lent record's components", "var s := record { a : 0, b : 0 }\nz = bump(s, n)\nz * 100 + s.b", "573", &core.PlantRecordClaimedWhole, "is not proven"},
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for _, c := range cases {
 		src := head + c.body + "\n}\n"
 		if got, err := onNode(t, src); err != nil || got != c.want {

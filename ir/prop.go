@@ -144,6 +144,11 @@ type Claim struct {
 	Of, What string
 	// Assumed is a fact, and not an obligation: proven elsewhere, or a host's word.
 	Assumed bool
+	// Say is what the claim's kind says where it is not proven, False where its negation is (a binding's `the claim k ∈ S
+	// is false`, a call's `g's `where` is false`, a result's `the body does not establish φ`); "" says it by What
+	Say, False string
+	// Parts are a conjunction's conjuncts as What says them, for a refusal to name the one that does not follow alone
+	Parts []string
 }
 
 // String is the claim's formula, its operands by their values.

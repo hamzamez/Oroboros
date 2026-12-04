@@ -40,6 +40,7 @@ func TestAClaimReadsARecordsField(t *testing.T) {
 		if _, err := onGo(t, c.no); err == nil || !strings.Contains(err.Error(), "does not") {
 			t.Errorf("%s, false: want it refused, got %v", c.what, err)
 		}
+		restore := oldPath() // the old reducer's faults: their rules and these witnesses go at step 5(e1)
 		core.PlantClaimsFieldName = true
 		_, err := onGo(t, c.yes)
 		core.PlantClaimsFieldName = false
@@ -55,6 +56,7 @@ func TestAClaimReadsARecordsField(t *testing.T) {
 				t.Errorf("%s: with the projection left it is accepted: the case cannot fail", c.what)
 			}
 		}
+		restore()
 	}
 	// a parameter's name is the parameter's, whatever a module is called beside it
 	const shadow = "use io\nfn f(io ∈ " + set + ") (Int) where io.x < io.y { io.y - io.x }\nexport fn g(n ∈ 0..8) (Int) { f(record { x : n, y : 9 }) }\n"

@@ -120,6 +120,7 @@ func TestADefinitionsRelevantResultIsNotDropped(t *testing.T) {
 			t.Errorf("half's Result dropped: %v; want it refused", err)
 		}
 	}
+	defer oldPath()() // the old reducer's fault: its rule and this witness go at step 5(e1)
 	core.PlantRelevanceShallow = true
 	defer func() { core.PlantRelevanceShallow = false }()
 	if err := bookCase(t, dropped); err != nil {

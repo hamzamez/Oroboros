@@ -26,6 +26,9 @@ func TestTheDoubleWordIsPredictedOnce(t *testing.T) {
 		}
 		return string(b), ir.RhoPredictions
 	}
+	// the old pipeline's count: two functions compile there, the definition decided under its own sets and its entry; the
+	// evaluator decides `scaled`'s claim apart (eval/define.go) and compiles one function through ir.Complete
+	defer oldPath()()
 	text, n := gen()
 	ir.PlantPredictedTwice = true
 	twice, m := gen()

@@ -215,10 +215,16 @@ func (e *ev) bound(x string, v Val, body Exp, i int) {
 	if !e.owed(v) || everyPath(body, 0, i) {
 		return
 	}
+	// said as the checker says it (core/reduce.go): what the value is, and how it is lost
+	what := "the value bound to " + core.ShowName(x)
+	how := "the binder " + core.ShowName(x) + " is not used on every path"
 	if strings.HasPrefix(x, "#") || x == "_" {
-		e.refuse("a value of a relevant type (spec/errors.md §7) is discarded: use it, or discard it with ignore(…)")
+		what, how = "a value", "it is discarded"
 	}
-	e.refuse("a value of a relevant type (spec/errors.md §7), and the binder %s is not used on every path: use it, or discard it with ignore(…)", core.ShowName(x))
+	if t, ok := v.(tup); ok && e.relFrom[&t.vs[0]] != "" {
+		what = "the result of " + core.ShowName(e.relFrom[&t.vs[0]])
+	}
+	e.refuse("%s is a value of a relevant type (spec/errors.md §7), and %s: use it, or discard it with ignore(…)", what, how)
 }
 
 // everyPath is whether every path through a tree that ends uses the variable (d, i).

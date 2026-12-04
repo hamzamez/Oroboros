@@ -66,11 +66,31 @@ func (e *ev) formula(t func() Val) (p *ir.Prop, args []ir.V, why string) {
 
 // require claims p where the program is.
 func (e *ev) require(p *ir.Prop, args []ir.V, of, what string) {
+	e.requireSaying(p, args, of, what, "", "")
+}
+
+// requireSaying owes p, saying say where it is not proven and false where its negation is (ir.Claim).
+func (e *ev) requireSaying(p *ir.Prop, args []ir.V, of, what, say, false_ string) {
 	if p.K == ir.PTrue {
 		return
 	}
-	e.emit(ir.Stmt{Op: ir.ORequire, Args: args, Claim: &ir.Claim{P: p, Of: of, What: what, Assumed: e.given_}})
+	if PlantClaimUnsaid {
+		say, false_ = "", ""
+	}
+	// A CONJUNCTION IS OWED WHOLE, AND NAMED BY THE CONJUNCT THAT FAILS: owed apart, φ ∧ ψ loses the strength induction draws
+	// from the whole (freq's store, 0 <= d ∧ d < len(dt), inductive where d < len(dt) alone is not), so each conjunct's text
+	// goes with it for the refusal to name (ir.Claim.Parts)
+	var parts []string
+	if p.K == ir.PAnd && say == "" {
+		for _, q := range p.Subs {
+			parts = append(parts, e.what(q, args))
+		}
+	}
+	e.emit(ir.Stmt{Op: ir.ORequire, Args: args, Claim: &ir.Claim{P: p, Of: of, What: what, Assumed: e.given_, Say: say, False: false_, Parts: parts}})
 }
+
+// PlantClaimUnsaid says every claim by its formula alone, its kind unsaid (TestAClaimSaysItsKind).
+var PlantClaimUnsaid bool
 
 // assumeThat states p, proven elsewhere or a host's word.
 func (e *ev) assumeThat(p *ir.Prop, args []ir.V, of string) {

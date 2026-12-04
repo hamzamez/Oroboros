@@ -1,0 +1,7 @@
+use io
+
+// a claimed constant nothing reads, false: decided where written (ADR 0204)
+cap = 100
+half ∈ 0..cap = cap * 2
+
+export fn main() { io.print_int(cap) }

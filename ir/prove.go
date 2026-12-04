@@ -1838,7 +1838,44 @@ func decideClaims(tg *emit.Target, f *Func, checked bool) error {
 	}
 	if len(open) > 0 {
 		c := open[0].Claim
-		return fmt.Errorf("%s: %s requires %s, which is not proven", f.Name, core.ShowName(c.Of), c.What)
+		if c.Say == "" {
+			// as the decision says one (intervals, the refinement layer): what requires it, a label as it is (`an index`), and
+			// that it does not follow from the facts at its point
+			of := core.ShowName(c.Of)
+			if strings.Contains(c.Of, " ") {
+				of = c.Of
+			}
+			// the conjunct that does not follow alone, where one is the whole's failure (x + 200 < len(p))
+			if c.P.K == PAnd && len(c.Parts) == len(c.P.Subs) && !PlantConjunctUnnamed {
+				p := c.P
+				for i, q := range p.Subs {
+					c.P = q
+					_, again := Prove(tg, f)
+					c.P = p
+					for _, s := range again {
+						if s == open[0] {
+							return fmt.Errorf("%s: %s requires %s, which does not follow", f.Name, of, c.Parts[i])
+						}
+					}
+				}
+			}
+			return fmt.Errorf("%s: %s requires %s, which does not follow", f.Name, of, c.What)
+		}
+		// A CLAIM REFUTED IS FALSE, ONE NOT PROVEN IS OPEN (ADR 0049): its negation decided under the same hypotheses
+		if c.False != "" && !PlantRefutationUntried {
+			p := c.P
+			c.P = Neg(p)
+			_, again := Prove(tg, f)
+			c.P = p
+			refuted := true
+			for _, s := range again {
+				refuted = refuted && s != open[0]
+			}
+			if refuted {
+				return fmt.Errorf("%s: %s", f.Name, c.False)
+			}
+		}
+		return fmt.Errorf("%s: %s", f.Name, c.Say)
 	}
 	if ProveHook != nil {
 		ProveHook(tg, f)
@@ -1851,6 +1888,12 @@ func decideClaims(tg *emit.Target, f *Func, checked bool) error {
 	f.facts = nil
 	return nil
 }
+
+// PlantConjunctUnnamed names a conjunction whole in a refusal, the conjunct that fails unnamed (TestAValueOfAnotherKindIsRefusedAtItsCall).
+var PlantConjunctUnnamed bool
+
+// PlantRefutationUntried says every claim not proven is open, its negation untried (TestAClaimSaysItsKind).
+var PlantRefutationUntried bool
 
 // Why traces the decision of f's n-th claim that is not proven.
 var ProveWhy func(string)

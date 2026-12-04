@@ -76,6 +76,7 @@ func TestAClaimAboveTheWordIsDecided(t *testing.T) {
 		t.Errorf("fact claimed under 2^200 should be refused: %v", err)
 	}
 
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for _, f := range []struct {
 		name   string
 		on     *bool

@@ -71,6 +71,7 @@ func TestATableOfUIsHeldInU(t *testing.T) {
 	if err != nil || out != uTableWant {
 		t.Errorf("printed %q, %v; want %s", out, err, uTableWant)
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for _, plant := range []*bool{&ir.PlantUClassWord, &golang.PlantUElemUnconverted} {
 		*plant = true
 		_, err = runOn(t, uTableProgram, "go")

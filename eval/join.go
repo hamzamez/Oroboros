@@ -376,14 +376,24 @@ func (e *ev) pi(a Val, rel string, b Val, bv ir.V) {
 	if t, ok := e.lenOf[d.v]; ok {
 		of := e.name(t)
 		p := ir.Pi{V: e.b.Fresh(), Of: of, Rel: rel, Other: o, Len: true}
+		e.piOf(p.V, of)
 		e.cur.Pis = append(e.cur.Pis, p)
 		e.ren[of] = p.V
 		return
 	}
 	of := e.name(d.v)
 	p := ir.Pi{V: e.b.Fresh(), Of: of, Rel: rel, Other: o}
+	e.piOf(p.V, of)
 	e.cur.Pis = append(e.cur.Pis, p)
 	e.ren[of] = p.V
+}
+
+// piOf notes a π's value: the identity on it, shown by its name in a message.
+func (e *ev) piOf(p, of ir.V) {
+	if e.piSrc == nil {
+		e.piSrc = map[ir.V]ir.V{}
+	}
+	e.piSrc[p] = of
 }
 
 // name is v's name here: what the arms around it know of it.

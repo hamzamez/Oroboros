@@ -94,6 +94,7 @@ func TestIntIsTheIntegersAtTheBoundary(t *testing.T) {
 	if _, err := onGo(t, hash); err != nil {
 		t.Fatalf("hash64 on Go: %v", err)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	ir.PlantUConstantSupply = true
 	if _, err := onGo(t, hash); err == nil || !strings.Contains(err.Error(), "target's own operator") {
 		t.Errorf("with the residue's spine exact: %v; want the target's + to refuse it", err)
@@ -117,6 +118,7 @@ func TestATablesElementIsAWord(t *testing.T) {
 	if code, err := onGo(t, promised); err != nil || !strings.Contains(code, "func GenPromised(v0 []int, v1 int) int") {
 		t.Fatalf("promised: %v\n%s", err, code)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantNoLenBound = true
 	if _, err := onGo(t, promised); err == nil {
 		t.Errorf("with no bound by a length, promised should be refused at its index")
@@ -183,6 +185,7 @@ func TestAWheresWordConjunctsAreAssumed(t *testing.T) {
 	if code, err := onGo(t, sq); err != nil || !strings.Contains(code, "func GenSq(v0 int, v1 *big.Int) int") {
 		t.Fatalf("sq with n bounded by its conjuncts: %v\n%s", err, code)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	ir.PlantWhereDroppedWhole = true
 	defer func() { ir.PlantWhereDroppedWhole = false }()
 	if _, err := onGo(t, sq); err == nil {

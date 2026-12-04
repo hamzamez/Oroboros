@@ -51,6 +51,7 @@ func TestAMapsCapacityIsAClaimOnLen(t *testing.T) {
 			}
 		}
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for name, plant := range map[string]*bool{
 		"the empty map forgotten": &emit.PlantMapNotEmpty,
 		"an insert unbounded":     &emit.PlantInsertUnbounded,

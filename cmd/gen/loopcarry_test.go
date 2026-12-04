@@ -109,6 +109,7 @@ export fn f(n ∈ 0..9) (Int) {
 }
 `, &ir.PlantAscriptionNoThreshold, &ir.PlantRepresentationRedecided},
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for _, c := range cases {
 		if _, err := onGo(t, c.src); err != nil {
 			t.Errorf("%s: %v", c.what, err)
@@ -171,6 +172,7 @@ func TestALoopsConstantVariableIsItsValue(t *testing.T) {
 	if same != changed-1 {
 		t.Errorf("with k passed on by both %d variables, with one halving it %d: want one fewer", same, changed)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantConstantVariable = true
 	kept := params("k")
 	core.PlantConstantVariable = false

@@ -92,6 +92,7 @@ func planting(t *testing.T, fault *bool, src, why string) {
 	if !planted.Due(t) {
 		return
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	*fault = true
 	_, err := runOnMayFail(t, src, "go")
 	*fault = false

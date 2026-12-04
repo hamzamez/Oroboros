@@ -1,0 +1,8 @@
+use io
+
+// a function as a statement: it does nothing until applied (ADR 0116)
+export fn main() {
+    io.print_line("a")
+    io.print_line
+    io.print_line("b")
+}

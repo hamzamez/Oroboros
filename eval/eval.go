@@ -25,6 +25,14 @@ type ev struct {
 	nloc  int
 	ren   map[ir.V]ir.V // what the arms around here rename
 	said  map[ir.V]says // what each truth value says
+	// component is the result's component a claim is of, 1 and up, for a message; 0 the whole
+	claimPart int
+	// placeName is each place's binder, for a message
+	placeName map[int]string
+	// piSrc is the value a π narrows, for a message
+	piSrc map[ir.V]ir.V
+	// relFrom is the definition whose result a relevant value is, for a message
+	relFrom map[*Val]string
 	// hostTy is the type a host declared of a value it gave, the one a box reads (ADR 0045, 0190 item 4)
 	hostTy map[ir.V]string
 	// madeOf is what a pure host function of one argument made a value of, which a law of the host's undoes in a claim
@@ -76,6 +84,9 @@ type reshape struct {
 }
 
 func (e *ev) refuse(f string, a ...any) { panic(refusal{msg: fmt.Sprintf(f, a...)}) }
+
+// PlantFunctionStatementDropped drops a statement whose value is a function (TestAFunctionStatementIsRefused).
+var PlantFunctionStatementDropped bool
 
 // PlantArgumentUnplaced reports a kind's error where it is met alone, its calls unnamed (TestAnArgumentsErrorIsItsCalls).
 var PlantArgumentUnplaced bool
@@ -724,6 +735,29 @@ func (e *ev) eval(t Exp, en *env) Val {
 		return e.eval(t.X, en)
 	case App:
 		f, as := e.call(t, en)
+		// A STATEMENT WHOSE VALUE IS A FUNCTION (ADR 0116): a statement is a binding whose name is discarded, and a function does
+		// nothing until it is applied, so discarding one is dead code no program means (`io.print_line` on a line of its own).
+		// The evaluator dropped it. PlantFunctionStatementDropped drops it again.
+		if l, ok := t.F.(Lam); ok && !PlantFunctionStatementDropped {
+			for i, p := range l.Params {
+				if i < len(as) && strings.HasPrefix(p, "#_") {
+					var name string
+					switch g := as[i].(type) {
+					case glob:
+						name = core.ShowName(g.name)
+					case clo:
+						name = "a λ"
+						if g.def != "" {
+							name = core.ShowName(g.def)
+						}
+					default:
+						continue
+					}
+					e.refuse("a statement's value is a function, %s, which does nothing until it is applied: call it, `f(…)`, or "+
+						"discard it on purpose with ignore(…) (ADR 0116)", name)
+				}
+			}
+		}
 		return e.apply(f, as)
 	}
 	e.refuse("a tree the evaluator does not know: %T", t)
@@ -734,6 +768,12 @@ func (e *ev) eval(t Exp, en *env) Val {
 func (e *ev) cell(t Cell, en *env) *env {
 	v := e.eval(t.Init, en)
 	e.nloc++
+	if t.Name != "" {
+		if e.placeName == nil {
+			e.placeName = map[int]string{}
+		}
+		e.placeName[e.nloc] = t.Name
+	}
 	e.store[e.nloc] = v
 	e.whole(e.nloc)
 	if s, ok := e.prog.staticAt[e.nloc]; ok && e.logic == nil && !e.given_ {
@@ -1354,8 +1394,20 @@ func (e *ev) apply(f Val, as []Val) Val {
 			}
 		}
 		for i, a := range as {
-			if d, ok := a.(dyn); ok && e.names[d.v] == nil && !strings.HasPrefix(f.lam.Params[i], "#") {
-				e.names[d.v] = core.Name(f.lam.Params[i])
+			if strings.HasPrefix(f.lam.Params[i], "#") {
+				continue
+			}
+			switch w := a.(type) {
+			case dyn:
+				if e.names[w.v] == nil {
+					e.names[w.v] = core.Name(f.lam.Params[i])
+				}
+			case tab: // a table by its binder's name, `len(p)`
+				if len(w.cols) == 1 {
+					if d, ok := w.cols[0].(dyn); ok && d.v >= 0 && e.names[d.v] == nil {
+						e.names[d.v] = core.Name(f.lam.Params[i])
+					}
+				}
 			}
 		}
 		if f.def != "" && f.def != e.entryOf {
@@ -1373,6 +1425,13 @@ func (e *ev) apply(f Val, as []Val) Val {
 			v = e.eval(f.lam.Body, &env{as, f.env})
 		}
 		e.depth--
+		// a relevant value a definition gives is that definition's result, as a message names it (the innermost)
+		if t, ok := v.(tup); ok && f.def != "" && e.owed(v) && e.relFrom[&t.vs[0]] == "" {
+			if e.relFrom == nil {
+				e.relFrom = map[*Val]string{}
+			}
+			e.relFrom[&t.vs[0]] = f.def
+		}
 		return e.answers(f, as, before, e.ofVariant(f.def, v))
 	case glob:
 		return e.prim(f.name, as)

@@ -60,6 +60,7 @@ export fn f(n ∈ 0..9) (Int) {
 }
 `, "3 9", &ir.PlantClaimUnflattened, "2 values where one is wanted"},
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for _, c := range cases {
 		if got, err := onNode(t, c.src); err != nil || got != c.want {
 			t.Errorf("%s: %q, %v; want %s", c.what, got, err, c.want)

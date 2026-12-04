@@ -60,6 +60,7 @@ func TestASCIIObservesALiveBuffer(t *testing.T) {
 	if out, err := buildAndRun(t, src, "windows", ""); err != nil || strings.TrimSpace(out) != "-00" {
 		t.Errorf("two ι of one live buffer: %q, %v", out, err)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantObserverFault = true
 	defer func() { emit.PlantObserverFault = false }()
 	if _, err := buildAndRun(t, src, "windows", ""); err == nil || !strings.Contains(err.Error(), "handed on") {

@@ -87,6 +87,7 @@ func TestBlochsMidpointIsProven(t *testing.T) {
 	if _, err := surfaceGen(t, "go", map[string]string{"p.oro": narrow}); err != nil {
 		t.Fatalf("the midpoint of 0..2^62 claimed in it: %v", err)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantRangeClaimUnread = true
 	_, err = surfaceGen(t, "go", map[string]string{"p.oro": narrow})
 	emit.PlantRangeClaimUnread = false
@@ -195,6 +196,7 @@ func TestConstantsPastInt64(t *testing.T) {
 	if _, err := surfaceGen(t, "go", map[string]string{"p.oro": call}); err != nil {
 		t.Fatalf("an obligation at S₆₄'s ends: %v", err)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantObligationLinearOnly = true
 	_, err := surfaceGen(t, "go", map[string]string{"p.oro": call})
 	emit.PlantObligationLinearOnly = false

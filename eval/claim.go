@@ -141,7 +141,8 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 		if def != "" {
 			p, args, _ := e.formula(func() Val { return prop{e.inSet(w, ty)} })
 			if p != nil {
-				e.require(p, args, def, e.what(p, args)+" at "+core.ShowName(param))
+				said := fmt.Sprintf("%s's parameter %s is in %s", core.ShowName(def), core.ShowName(param), core.ShowSet(ty))
+				e.requireSaying(p, args, def, e.what(p, args)+" at "+core.ShowName(param), said+", which is not proven here", said+", and is given a value outside it")
 			}
 		}
 		return e.one(ir.Stmt{Op: ir.OThe, Type: ty, Args: []ir.V{e.atom(w)}})
@@ -150,7 +151,10 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 		lo, hi, ok := core.RangeEnds(ty)
 		n, isInt := intOf(v)
 		if ok && isInt && (lo != nil && n.Cmp(lo) < 0 || hi != nil && n.Cmp(hi) > 0) && def != "" {
-			e.refuse("%s's parameter %s is in %s, and is given %s", core.ShowName(def), core.ShowName(param), core.ShowSet(ty), n)
+			if def == core.ClaimDef { // a binding's claim, `k ∈ 0..5 = n`: the claim's own sentence
+				e.refuse("the claim %s ∈ %s is false (ADR 0049)", core.ShowName(param), core.ShowSet(ty))
+			}
+			e.refuse("%s's parameter %s is declared in %s, and a call passes %s", core.ShowName(def), core.ShowName(param), core.ShowSet(ty), n)
 		}
 	}
 	return v
@@ -207,7 +211,7 @@ func (e *ev) over(key string, t *core.Term, names []string) clo {
 	for _, n := range names {
 		bound[n] = core.Name(n)
 	}
-	c := clo{lam: e.rd.exp(core.Fn(names, core.ProjectBound(core.Unspec(t, e.tg.Spec), bound))).(Lam), src: t, ns: names}
+	c := clo{lam: e.rd.exp(core.Fn(names, core.ProjectBound(core.Unspec(t, e.tg.Spec), bound))).(Lam), src: t, ns: names, key: key}
 	e.conds[key] = c
 	return c
 }
@@ -230,6 +234,14 @@ func (e *ev) holds(c clo, as []Val, of string, assumed bool) {
 	case assumed:
 		e.assumeThat(p, args, of)
 	default:
+		say, false_ := "", ""
+		switch k := c.key[strings.LastIndex(c.key, "#")+1:]; {
+		case k == "where" && c.src != nil:
+			say = fmt.Sprintf("%s requires %s, which does not follow here", core.ShowName(of), core.ShowTerm(c.src))
+			false_ = fmt.Sprintf("%s's `where` is false at a call: %s does not hold", core.ShowName(of), core.ShowTerm(c.src))
+		case k == "ensure" && c.src != nil:
+			say = fmt.Sprintf("the body does not establish its `ensure`, %s", core.ShowTerm(c.src))
+		}
 		if p.K == ir.PFalse {
 			// FALSE AT ITS ARGUMENTS: the condition as written, and what its names are here
 			if c.src != nil && !PlantFalseUnsaid {
@@ -239,11 +251,14 @@ func (e *ev) holds(c clo, as []Val, of string, assumed bool) {
 						at = append(at, n+" = "+e.showVal(as[i]))
 					}
 				}
+				if strings.HasSuffix(c.key, "#where") {
+					e.refuse("%s's `where` is false at a call: %s does not hold, with %s", core.ShowName(of), core.ShowTerm(c.src), strings.Join(at, ", "))
+				}
 				e.refuse("%s requires %s, which is false here: %s", core.ShowName(of), core.ShowTerm(c.src), strings.Join(at, ", "))
 			}
 			e.refuse("%s requires what does not hold here", core.ShowName(of))
 		}
-		e.require(p, args, of, e.what(p, args))
+		e.requireSaying(p, args, of, e.what(p, args), say, false_)
 	}
 }
 
@@ -289,10 +304,11 @@ func (e *ev) claimed(t Claim, en *env) Val {
 	if p == nil {
 		e.refuse("the claim on %s is not decided: %s", core.ShowName(t.Name), why)
 	}
+	said := "the claim " + core.ShowName(t.Name) + " ∈ " + e.showSet(t.Src)
 	if p.K == ir.PFalse {
-		e.refuse("the claim on %s is false (ADR 0049)", core.ShowName(t.Name))
+		e.refuse("%s is false (ADR 0049)", said)
 	}
-	e.require(p, args, core.ClaimDef, e.what(p, args))
+	e.requireSaying(p, args, core.ClaimDef, e.what(p, args), said+" is not proven", said+" is false")
 	// its ends that are constants are the intervals' too
 	var s Val
 	e.formula(func() Val { s = e.eval(t.Set, en); return prop{ir.True} })
@@ -633,6 +649,41 @@ func (e *ev) tableType(x Val) string {
 		return "array " + s
 	}
 	return ""
+}
+
+// showSet is a claim's set as written, each name of a constant of the program by its value (`0..cap` is `0..100`).
+func (e *ev) showSet(t *core.Term) string {
+	if t == nil {
+		return "its set"
+	}
+	// a range as J writes it, lo..hi, an omitted end omitted
+	if t.Kind == core.KApp && len(t.Kids) == 3 && t.Kids[0].Kind == core.KName && t.Kids[0].Name == "int" {
+		end := func(x *core.Term) string {
+			if x.Kind == core.KName && (x.Name == "inf" || x.Name == "sup") {
+				return ""
+			}
+			return e.showSet(x)
+		}
+		return end(t.Kids[1]) + ".." + end(t.Kids[2])
+	}
+	var sub func(t *core.Term) *core.Term
+	sub = func(t *core.Term) *core.Term {
+		switch t.Kind {
+		case core.KName:
+			if d := e.p.Defs[t.Name]; d != nil && d.Kind == core.KInt {
+				return d
+			}
+			return t
+		case core.KApp:
+			kids := make([]*core.Term, len(t.Kids))
+			for i, k := range t.Kids {
+				kids[i] = sub(k)
+			}
+			return core.App(kids[0], kids[1:]...)
+		}
+		return t
+	}
+	return core.ShowTerm(sub(t))
 }
 
 // showVal is a value as a message shows it.

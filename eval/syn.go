@@ -84,6 +84,7 @@ type (
 	Cell struct {
 		jump
 		Init, Body Exp
+		Name       string // the binder's, for a message
 	}
 	// Borrow is a definition's body under the places its caller lends.
 	Borrow struct {
@@ -128,6 +129,7 @@ type (
 		Name string
 		Set  Exp
 		X    Exp
+		Src  *core.Term // the set as written, for a message
 	}
 	// The is a claim already proven or believed: X's value is in Set.
 	The struct {
@@ -172,8 +174,35 @@ type (
 
 // reader reads a core term as a tree.
 type reader struct {
-	memo map[*core.Term]Exp
-	n    int
+	memo  map[*core.Term]Exp
+	n     int
+	scope [][]string // the binders' names the term being read is inside, innermost last: what a message names a variable by
+}
+
+// in reads under a binder of the names ps.
+func (r *reader) in(ps []string, f func() Exp) Exp {
+	r.scope = append(r.scope, ps)
+	defer func() { r.scope = r.scope[:len(r.scope)-1] }()
+	return f()
+}
+
+// named is t with each variable bound outside it by its binder's name, for a message (`lo..hi - 1`, not `#0.0..#0.1 - 1`).
+func (r *reader) named(t *core.Term, inner int) *core.Term {
+	switch t.Kind {
+	case core.KBound:
+		if d := t.Depth - inner; d >= 0 && d < len(r.scope) {
+			if ps := r.scope[len(r.scope)-1-d]; t.Index < len(ps) {
+				return core.Name(ps[t.Index])
+			}
+		}
+	case core.KApp:
+		kids := make([]*core.Term, len(t.Kids))
+		for i, k := range t.Kids {
+			kids[i] = r.named(k, inner)
+		}
+		return core.App(kids[0], kids[1:]...)
+	}
+	return t
 }
 
 func (r *reader) id() int { r.n++; return r.n }
@@ -224,6 +253,14 @@ func tupleParts(t *core.Term) ([]*core.Term, bool) {
 	return nil, false
 }
 
+// binderName is the name a body binds first, for a message.
+func binderName(t *core.Term) string {
+	if t.Kind == core.KFn && len(t.Params) > 0 && !strings.HasPrefix(t.Params[0], "#") {
+		return t.Params[0]
+	}
+	return ""
+}
+
 func setText(t *core.Term) string {
 	if t.Kind == core.KStr {
 		return t.Str
@@ -244,10 +281,12 @@ func (r *reader) read(t *core.Term) Exp {
 		return Glob{Name: t.Name}
 	case core.KFn:
 		if parts, ok := tupleParts(t); ok {
-			xs, j := r.all(parts)
+			var xs []Exp
+			var j jump
+			r.in(t.Params, func() Exp { xs, j = r.all(parts); return nil })
 			return Tuple{j, xs, core.IsRelevantBinder(t.Params[0])}
 		}
-		return Lam{id: r.id(), Params: t.Params, Body: r.exp(t.Closed())}
+		return Lam{id: r.id(), Params: t.Params, Body: r.in(t.Params, func() Exp { return r.exp(t.Closed()) })}
 	}
 	if len(t.Kids) == 0 {
 		return Tuple{}
@@ -255,7 +294,7 @@ func (r *reader) read(t *core.Term) Exp {
 	args := t.Kids[1:]
 	body := func(i int) (Exp, bool) {
 		if i < len(args) && args[i].Kind == core.KFn && len(args[i].Params) >= 1 {
-			return r.exp(args[i].Closed()), true
+			return r.in(args[i].Params, func() Exp { return r.exp(args[i].Closed()) }), true
 		}
 		return nil, false
 	}
@@ -269,7 +308,7 @@ func (r *reader) read(t *core.Term) Exp {
 	case "loop":
 		if len(args) >= 1 && args[0].Kind == core.KFn {
 			in, j := r.all(args[1:])
-			return Loop{j, args[0].Params, in, r.exp(args[0].Closed())}
+			return Loop{j, args[0].Params, in, r.in(args[0].Params, func() Exp { return r.exp(args[0].Closed()) })}
 		}
 	case "again":
 		xs, _ := r.all(args)
@@ -286,7 +325,7 @@ func (r *reader) read(t *core.Term) Exp {
 	case core.CellName, core.PlaceName, core.MapPlaceName:
 		if b, ok := body(1); ok {
 			x := r.exp(args[0])
-			return Cell{any_(x, b), x, b}
+			return Cell{any_(x, b), x, b, binderName(args[1])}
 		}
 	case core.BorrowName:
 		xs, _ := r.all(args[:len(args)-1])
@@ -326,7 +365,7 @@ func (r *reader) read(t *core.Term) Exp {
 	case core.ClaimName:
 		if len(args) >= 3 {
 			x := r.exp(args[2])
-			return Claim{any_(x), args[0].Str, r.exp(args[1]), x}
+			return Claim{any_(x), args[0].Str, r.exp(args[1]), x, r.named(args[1], 0)}
 		}
 	case core.AscribeName:
 		if len(args) == 2 {

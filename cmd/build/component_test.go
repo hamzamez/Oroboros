@@ -92,6 +92,7 @@ func TestAStatedInvariantTakesNothingAway(t *testing.T) {
 			}
 		}
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantInvariantHidesLoop = true
 	_, err := runOnMayFail(t, src("invariant from <= i "), "go")
 	emit.PlantInvariantHidesLoop = false
@@ -123,6 +124,7 @@ export fn main() { io.print_int(f(5)) }
 			t.Errorf("%s: %q, %v; want 1", target, got, err)
 		}
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantSecondComponentForgotten = true
 	_, err := runOnMayFail(t, src, "go")
 	emit.PlantSecondComponentForgotten = false
@@ -182,6 +184,7 @@ export fn main() {
 	if _, err := runOnMayFail(t, src("499"), "go"); err == nil || !strings.Contains(err.Error(), says) {
 		t.Errorf("a set one too small: want it refused, got %v", err)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	ir.PlantComponentSetByIntervals = true
 	_, err := runOnMayFail(t, src("500"), "go")
 	ir.PlantComponentSetByIntervals = false
@@ -219,6 +222,7 @@ export fn main() {
 			t.Errorf("%s: want the false claim refused, got %v", claim, err)
 		}
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantConditionalLetsUnread = true
 	_, err := runOnMayFail(t, src("lo <= hi"), "go")
 	emit.PlantConditionalLetsUnread = false

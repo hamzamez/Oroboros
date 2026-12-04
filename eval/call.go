@@ -758,8 +758,25 @@ func (e *ev) said_(name string, as []Val) *core.Term {
 
 // shown is a value as a message shows it: by the name that binds it, or by what computes it.
 func (e *ev) shown(v ir.V) *core.Term {
-	if t, ok := e.names[v]; ok {
-		return t
+	for i := 0; i < 64; i++ { // a π is shown by its value's name
+		if t, ok := e.names[v]; ok {
+			return t
+		}
+		src, ok := e.piSrc[v]
+		if !ok {
+			break
+		}
+		v = src
+	}
+	// what a place holds now is shown by the place's name (a cell's value after a join, `k`)
+	for id, w := range e.store {
+		if n := e.placeName[id]; n != "" {
+			for _, a := range atoms(w) {
+				if d, ok := a.(dyn); ok && d.v == v {
+					return core.Name(n)
+				}
+			}
+		}
 	}
 	return core.Name("…")
 }

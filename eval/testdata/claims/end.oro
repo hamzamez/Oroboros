@@ -1,0 +1,9 @@
+use io
+
+// a variable end at a call that breaks it: the claim is refuted, so it is false, said as the claim
+fn f(n ∈ 0..10, i ∈ 0..100) (Int) {
+    k ∈ 0..n = i
+    k
+}
+
+export fn main() { io.print_int(f(3, 50)) }

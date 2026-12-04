@@ -83,7 +83,8 @@ func (p *Program) claim(name string) status {
 	}
 	if err == nil {
 		if why := ir.ProveDefinition(p.Target, f); why != nil {
-			panic(refusal{msg: fmt.Sprintf("%s: %v", core.ShowLifted(name), why)})
+			// the definition's name, once: the claim's function is its own (claim-f), which the message need not name again
+			panic(refusal{msg: fmt.Sprintf("%s: %s", core.ShowLifted(name), strings.TrimPrefix(why.Error(), f.Name+": "))})
 		}
 		p.claimed[name] = proven
 	}
@@ -195,8 +196,10 @@ func (e *ev) owesOwn(name string, sig *core.Sig, as, before []Val, r Val) {
 	if len(sig.Results) > 1 {
 		if t, ok := r.(tup); ok && len(t.vs) == len(sig.Results) {
 			for i, x := range t.vs {
+				e.claimPart = i + 1
 				e.owesSet(name, x, sig.Results[i])
 			}
+			e.claimPart = 0
 		}
 	} else {
 		e.owesSet(name, r, sig.Result)
@@ -219,7 +222,7 @@ func (e *ev) owesSet(name string, v Val, ty string) {
 	if p == nil {
 		e.refuse("%s's result in %s is not decided: %s", core.ShowName(name), core.ShowSet(ty), why)
 	}
-	e.require(p, args, name, e.what(p, args)+" of its result")
+	e.requireSaying(p, args, name, e.what(p, args)+" of its result", "the body does not establish "+resultIn(ty, e.claimPart), "")
 }
 
 // ofResult owes or assumes a header's `ensure`: over its parameters, each a lent one's value before it, and what it gives.
@@ -253,6 +256,26 @@ func (e *ev) ofResult(name string, sig *core.Sig, t *core.Term, as, before []Val
 	e.holds(e.over(name+"#ensure", t, ns), vs, name, assumed)
 }
 
+// resultIn is a result's set as a formula over `result`, as the checker says it: `0 <= result && result <= 9`, or, for a
+// component of several results, `that component 2 of its result is in 0..9`.
+func resultIn(ty string, component int) string {
+	if component > 0 {
+		return fmt.Sprintf("that component %d of its result is in %s", component, core.ShowSet(ty))
+	}
+	lo, hi, ok := core.RangeEnds(ty)
+	if !ok {
+		return "its result in " + core.ShowSet(ty)
+	}
+	var ps []string
+	if lo != nil {
+		ps = append(ps, lo.String()+" <= result")
+	}
+	if hi != nil {
+		ps = append(ps, "result <= "+hi.String())
+	}
+	return strings.Join(ps, " && ")
+}
+
 // PlantSumComponentWhole numbers a sum among the results as one component (TestAnEnsureNamesAComponent).
 var PlantSumComponentWhole bool
 
@@ -277,8 +300,45 @@ func (p *Program) Claims() (err error) {
 	for _, n := range ns {
 		p.claim(n)
 	}
+	// A CLAIMED CONSTANT IS DECIDED WHERE IT IS WRITTEN (ADR 0072, 0204; the book's finding 45): `half ∈ 0..cap = cap * 2` is
+	// false whether or not anything reads half. Its value is closed, so evaluating it decides it. PlantConstantClaimUnread
+	// decides it only where it is read.
+	if !PlantConstantClaimUnread {
+		var cs []string
+		for n, d := range p.Defs {
+			if d != nil && d.Kind != core.KFn && claimedConstant(d) {
+				cs = append(cs, n)
+			}
+		}
+		sort.Strings(cs)
+		for _, n := range cs {
+			e := p.ev(nil)
+			e.cur = &region{Region: &ir.Region{T: ir.TYield}}
+			e.eval(p.rd.exp(p.Defs[n]), nil)
+		}
+	}
 	return nil
 }
+
+// claimedConstant says a constant's term is its claim: `the(S, #req("#claim", x, S, e))`, as the reader holds `x ∈ S = e`.
+func claimedConstant(t *core.Term) bool {
+	for t.Kind == core.KApp && len(t.Kids) > 0 && t.Kids[0].Kind == core.KName {
+		switch t.Kids[0].Name {
+		case core.ClaimName:
+			return true
+		case core.RequireName:
+			return len(t.Kids) > 1 && t.Kids[1].Kind == core.KStr && t.Kids[1].Str == core.ClaimDef
+		case core.AscribeName:
+			t = t.Kids[len(t.Kids)-1]
+			continue
+		}
+		return false
+	}
+	return false
+}
+
+// PlantConstantClaimUnread decides a claimed constant only where it is read (TestAClaimSaysItsKind).
+var PlantConstantClaimUnread bool
 
 // A PURE ARROW'S PARAMETER IS A SYMBOL (ADR 0178): a function of integers nothing is known of but what the header says.
 func arrowName(param string) string { return "#arrow:" + param }

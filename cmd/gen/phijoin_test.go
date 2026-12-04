@@ -116,6 +116,7 @@ func TestAMapWrittenInBothArmsHasASize(t *testing.T) {
 	if _, err := onGo(t, src(2, "; m[4] := 5")); err == nil || !strings.Contains(err.Error(), "a map's capacity requires") {
 		t.Errorf("one and two, then one, in a map of two: want it refused for its capacity, got %v", err)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantMapJoinOneArm = true
 	_, err := onGo(t, src(2, "; m[4] := 5"))
 	emit.PlantMapJoinOneArm = false
@@ -143,6 +144,7 @@ func TestARecordsCellIsHandedBackByALoop(t *testing.T) {
 	if _, err := onGo(t, src); err != nil {
 		t.Error(err)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantExitsRecordWhole = true
 	_, err := onGo(t, src)
 	core.PlantExitsRecordWhole = false
@@ -168,6 +170,7 @@ func TestAStoreAfterALoopThatFills(t *testing.T) {
 	if _, err := onGo(t, src("n + 1")); err == nil || !strings.Contains(err.Error(), "does not follow") {
 		t.Errorf("one past its end: want it refused, got %v", err)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantTermsTableUnmeasured = true
 	_, err := onGo(t, src("n"))
 	emit.PlantTermsTableUnmeasured = false

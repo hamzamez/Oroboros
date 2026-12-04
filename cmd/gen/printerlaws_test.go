@@ -26,6 +26,7 @@ func TestAPrintersLawsAreItsAlgebras(t *testing.T) {
 		}
 		return string(b)
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for _, c := range []struct {
 		src, name, law, form string
 		plant                *bool

@@ -28,6 +28,7 @@ func TestATableOfASCIIIsValidUTF8(t *testing.T) {
 	if _, err := buildAndRunNoExec(t, bytes, "go"); err == nil || !strings.Contains(err.Error(), "utf8_valid") {
 		t.Errorf("a table of bytes known only in 0..255 should still be refused at utf8_decode: %v", err)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantASCIINotInV = true
 	_, err := buildAndRunNoExec(t, src, "go")
 	emit.PlantASCIINotInV = false

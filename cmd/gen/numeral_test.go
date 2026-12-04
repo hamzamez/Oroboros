@@ -52,6 +52,7 @@ func TestARefusalCarriesTheIntervalRoutesError(t *testing.T) {
 	if _, err := onGo(t, src); err != nil {
 		t.Fatalf("the rule allocated at the boundary: %v", err)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantRuleAtBoundary = true
 	defer func() { emit.PlantRuleAtBoundary = false }()
 	_, err := onGo(t, src)

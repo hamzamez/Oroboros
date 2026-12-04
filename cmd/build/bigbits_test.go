@@ -38,6 +38,7 @@ func TestTheBitOperationsAboveTheWordRun(t *testing.T) {
 			}
 		}
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantClaimBothEnds = true
 	_, err := buildOnly(t, stein, "go")
 	emit.PlantClaimBothEnds = false

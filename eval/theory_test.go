@@ -267,8 +267,9 @@ func TestATailChoiceIsABranch(t *testing.T) {
 }
 
 // K(ℕ*)'S INSTANCES BY THE EVALUATOR (step 5(e2), theoryentry-2026-12-04), behind ir.NatByEvaluator until all of them stage:
-// each operation built is its module's entry point staged and decided under the numeral's sets, as the double word's are.
-// The ones that do not yet are pinned by their reasons, each the next step's; one that builds says to move it.
+// each instance the reducer builds (whose callers the plan makes; of, the small divisions, fit and mul~tok are no callee on
+// either path) is its module's entry point staged and decided under the numeral's sets, as the double word's are. The five the
+// evaluator does not yet build are pinned by their reasons, each the next step's; one that builds says to move it.
 func TestKNStarsInstancesByTheEvaluator(t *testing.T) {
 	ir.NatByEvaluator = true
 	defer func() { ir.NatByEvaluator = false }()
@@ -283,16 +284,11 @@ func TestKNStarsInstancesByTheEvaluator(t *testing.T) {
 		}
 	}
 	for fn, why := range map[string]string{
-		"of":            "is not decided under its parameters' sets", // an operation the reducer's staging proved
-		"div-small":     "is not decided under its parameters' sets",
-		"rem-small":     "is not decided under its parameters' sets", // r · 2⁶⁴ read [0, 2¹²⁷]: r one past 2⁶³ − 1, its loop's widening
-		"render":        "`an index` requires",                       // a fact of the field's length
-		"fit":           "W13",                                       // the identity on a fitting numeral returns its parameter
-		"fit-signed":    "W13",
+		"render":        "`an index` requires",                   // an index claim the claims' prover does not prove, the refinement layer did
 		"add~tok":       "no token serves its result (ADR 0125)", // the token analysis reads the reducer's returns
 		"sub~tok":       "no token serves its result (ADR 0125)",
-		"mul~tok":       "no token serves its result (ADR 0125)",
 		"mul-small~tok": "no token serves its result (ADR 0125)",
+		"bnot~tok":      "no token serves its result (ADR 0125)",
 	} {
 		if _, err := ir.NatCallee(tg, fn); err == nil {
 			t.Errorf("%s builds by the evaluator now: move it to the built", fn)

@@ -117,19 +117,16 @@ from scratch (`planted.Due`).
   Then, the same night, **the empty join** (ADR 0090) on the evaluator's values (`eval/join.go`): where every other edge
   crashes, what follows is the open arm's, so a value it knows under a π leaves it through a φ of that one edge. The
   evaluator had returned the leaf itself, and `room`'s c ≤ ml was lost after its abandon. Its witness is
-  `TestACrashLeavesTheOpenArmsFacts`, `PlantCrashJoinForgets` seen. With it, 20 of K(ℕ\*)'s 30 instances stage and are
-  decided by the evaluator (`TestKNStarsInstancesByTheEvaluator`, behind `ir.NatByEvaluator`). The other 10 are pinned by
-  their reasons:
-  - `of` and `div-small`: an operation not proven;
-  - `rem-small`: its divisor's `where` is now assumed at the entry (`libEntry` sets it as written, as a header's is read). What
-    remains is r · 2⁶⁴ read as [0, 2¹²⁷], one past E, so r's bound is 2⁶³ where r = cur % k is at most 2⁶³ − 1. The two
-    instances' IR_A is the same but for the line claims and one tail choice, and decided from its text alone both read r ⊤.
-    So the reducer's instance is decided by something after staging that the text does not carry; not localized;
-  - `render`: an index claim the claims' prover does not prove (with the claims erased it builds), where the reducer's
+  `TestACrashLeavesTheOpenArmsFacts`, `PlantCrashJoinForgets` seen. With it, **the evaluator builds every K(ℕ\*) instance the
+  reducer builds but five** (`TestKNStarsInstancesByTheEvaluator`, behind `ir.NatByEvaluator`). Of the 52 names, an operation and
+  its token variant each, 25 build on both paths, 5 on the reducer's alone, and 22 on neither (`of`, the small divisions, `fit`
+  and `mul~tok` among them, none a callee the plan makes). The five are:
+  - `render`: an index claim the claims' prover does not prove (with the claims only erased it builds), which the reducer's
     refinement layer did;
-  - `fit` and `fit-signed`: W13, returning their parameter;
-  - the four token variants: ADR 0125's analysis does not read the evaluator's returns.
+  - `add~tok`, `sub~tok`, `mul-small~tok`, `bnot~tok`: ADR 0125's token analysis does not read the evaluator's returns.
 
+  The divisor's `where` (`rem-small`, `div-small`) is assumed at the entry now, as a header's is (`libEntry` sets it as
+  written); an earlier reading of this list as ten gaps took the five that fail on both paths for the evaluator's.
   Each is the next step's, with the counts (the instances' statements the theory's), `ir.Storage` on an instance's tables,
   and the memory, measured on one compile first.
 - **The realizations** (`ir/realize.go`): a term over the host's operations, substituted after the decision.

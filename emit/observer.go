@@ -83,6 +83,10 @@ func (tg *Target) observes(p Prim, i int) bool {
 	return tg.Observer(p) || p.givesBack(i)
 }
 
+// Observes is observes: the call reads the table at argument i and keeps no part of it, a pure observer's or one that gives
+// it back (ADR 0069, 0191), so a live buffer there is the program's still after the call.
+func (tg *Target) Observes(p Prim, i int) bool { return tg.observes(p, i) }
+
 // observesAny reports a call that observes one of its tables.
 func (tg *Target) observesAny(p Prim) bool {
 	for i := range p.Args {

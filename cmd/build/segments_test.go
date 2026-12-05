@@ -298,11 +298,16 @@ export fn main() {
 }
 `
 	kept := strings.Replace(strings.ReplaceAll(win, "fileapi.WriteFile", "mv.Keep"), "use windows/fileapi", "use windows/mv", 1)
-	// OWED, a soundness rule the evaluator lacks (step 5(e1), the old compiler's pin lifted): Keep states s' == s and not
-	// s' ↦ _, so by ADR 0191 the host may keep the table and the store after the call should be refused ("after it has already
-	// been handed on"); the evaluator reads no ↦ and compiles it. Harmless here, Keep's realization a synchronous WriteFile;
-	// built, this asserts the refusal again.
-	if _, err := bothTriples(t, keeps, kept, "windows"); err != nil {
-		t.Errorf("a call that may keep the table: refused now (%v): state the refusal, and record the gap closed", err)
+	// Keep states s' == s and not s' ↦ _, so by ADR 0191 the host may keep the table, and the store after the call is refused;
+	// the evaluator read no ↦ and compiled it until step 5(e2) (eval.PlantHandedOnUsed, the rule's fault)
+	for _, plant := range []bool{true, false} {
+		eval.PlantHandedOnUsed = plant
+		_, err := bothTriples(t, keeps, kept, "windows")
+		eval.PlantHandedOnUsed = false
+		refused := err != nil && strings.Contains(err.Error(), "the buffer b is used after it has already been handed on, to `windows/mv`.Keep") &&
+			strings.Contains(err.Error(), "s' ↦ _")
+		if refused == plant {
+			t.Errorf("planted %v: a store after a call that may keep the table: %v", plant, err)
+		}
 	}
 }

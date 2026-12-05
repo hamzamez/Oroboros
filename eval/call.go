@@ -357,6 +357,7 @@ func (e *ev) applyThreaded(f Val, as []Val, n int) Val {
 	g.name = e.byBuffer(g.name, as)
 	p := e.tg.Prims[g.name]
 	res := e.host(g.name, p, as)
+	defer e.handOn()
 	if e.cur.closed {
 		return absent{}
 	}
@@ -454,6 +455,7 @@ func (e *ev) host(name string, p emit.Prim, as []Val) []ir.V {
 	for _, f := range c.after {
 		f()
 	}
+	e.handing = c.handing // marked by the caller once the call's answer and `ensure` are read
 	if e.tg.IsBottom(name) {
 		e.cur.closed = true
 	}
@@ -481,12 +483,13 @@ var PlantHostAnswerUnnamed bool
 
 // applied is a host call being made: lent is the buffer a function given to it writes, and after what is read when it is done.
 type applied struct {
-	name   string
-	args   []Val // the call's arguments, a callback's tables among them
-	p      emit.Prim
-	lent   *place
-	before ir.V
-	after  []func()
+	handing []handing // the buffers it is given and may keep
+	name    string
+	args    []Val // the call's arguments, a callback's tables among them
+	p       emit.Prim
+	lent    *place
+	before  ir.V
+	after   []func()
 }
 
 // hostArgs reifies a call's arguments, a function the host applies during it a region of it (ADR 0143).
@@ -502,6 +505,12 @@ func (e *ev) hostArgs(c *applied, as []Val) []ir.V {
 		if !cb[i] {
 			if pl, ok := a.(place); ok {
 				a = e.read(pl)
+			}
+			// a buffer at a table parameter the call does not give back (no `x' ↦ _`) is handed on (ADR 0191)
+			if i < len(p.Args) && strings.HasPrefix(p.Args[i], "array ") && !e.tg.Observes(p, i) {
+				for _, v := range storage(a) {
+					c.handing = append(c.handing, handing{v, c.name, at(p.Names, i)})
+				}
 			}
 			vs[i] = e.atom(a)
 			continue
@@ -782,6 +791,7 @@ func (e *ev) prim(name string, as []Val) Val {
 		return d
 	}
 	res := e.host(name, p, as)
+	defer e.handOn()
 	if e.cur.closed {
 		return absent{}
 	}

@@ -69,9 +69,11 @@ type ev struct {
 	leafSets map[string]int    // each slot leaf's writes so far
 	hostN    int
 	entryOf  string
-	defs     int          // how many definitions the point is in, the entry point not counted
-	run      map[int]bool // the places that are for the whole run
-	slotOK   map[int]bool // the places bound where the code runs once per run, a staged definition's body among them
+	defs     int              // how many definitions the point is in, the entry point not counted
+	run      map[int]bool     // the places that are for the whole run
+	slotOK   map[int]bool     // the places bound where the code runs once per run, a staged definition's body among them
+	handed   map[ir.V]handing // a buffer's storage handed on to a host's call that may keep it (ADR 0191): the call
+	handing  []handing        // what the host call being made hands on, marked when it is done
 	consts   map[ir.V]Val
 	lens     map[ir.V]Val        // how long a table is, where it was made of a known length
 	fname    string              // the function being made
@@ -576,6 +578,18 @@ func (e *ev) read(v Val) Val {
 	if !ok {
 		e.refuse("a place is read out of its scope (ADR 0205, P1)")
 	}
+	// A BUFFER HANDED ON IS THE HOST'S (ADR 0191): given to a call that may keep it, x ↦ _ taken and not given back, the storage
+	// the place holds is no longer the program's to read or write; a claim may still name it (an `ensure`'s x'). A new table in
+	// the place is storage of its own, so the mark is on the storage, the version handed on, and not on the place.
+	if e.logic == nil && !PlantHandedOnUsed {
+		for _, v := range storage(w) {
+			if by, handed := e.handed[v]; handed {
+				e.refuse("the buffer %s is used after it has already been handed on, to %s, whose declaration does not give it "+
+					"back (`ensure %s' ↦ _`): the host may keep it (ADR 0191). Give the call a copy, or a table the program does not "+
+					"use after", e.bufName(p.l), core.ShowName(strings.SplitN(by.call, "#", 2)[0]), by.param)
+			}
+		}
+	}
 	e.touch(p.l)
 	for _, l := range p.path {
 		w = e.get(w, l)
@@ -608,6 +622,7 @@ func (e *ev) write(v Val, x Val) {
 	if _, ok := e.store[p.l]; !ok {
 		e.refuse("a place is written out of its scope (ADR 0205, P1)")
 	}
+
 	if p.of != nil { // a window's writes are its buffer's
 		s, ok := x.(seg)
 		if !ok {
@@ -1861,3 +1876,64 @@ func (e *ev) segOwes(b, lo, hi Val) {
 
 // PlantSegmentUnowed owes a segment nothing of its ends (TestASegmentIsLentToADefinition).
 var PlantSegmentUnowed bool
+
+// handing is a buffer a host's call is given and may keep: its storage, the call, and the parameter's name in its declaration.
+type handing struct {
+	v     ir.V
+	call  string
+	param string
+}
+
+// storage is the storage a buffer's version is, its columns. A rule, a graph or a segment has none of the program's: a host
+// given one is given its extension, made for the call (ADR 0176, `lift`), and a host that reads a segment where it is is given
+// the table itself with the segment's ends (its `#seg` variant, ADR 0132), whose storage is the table's.
+func storage(v Val) []ir.V {
+	switch w := v.(type) {
+	case tab:
+		if !w.live {
+			return nil
+		}
+		var vs []ir.V
+		for _, c := range w.cols {
+			if d, ok := c.(dyn); ok {
+				vs = append(vs, d.v)
+			}
+		}
+		return vs
+	}
+	return nil
+}
+
+// handOn marks what the call just made was given and may keep (ADR 0191): read after the call's own reads of its arguments
+// (its answer's name, its `ensure`), a later use of each is refused.
+func (e *ev) handOn() {
+	if len(e.handing) == 0 {
+		return
+	}
+	if e.handed == nil {
+		e.handed = map[ir.V]handing{}
+	}
+	for _, h := range e.handing {
+		e.handed[h.v] = h
+	}
+	e.handing = nil
+}
+
+// PlantHandedOnUsed lets a buffer handed on be read and written after, as before (TestAKeptTableIsHandedOn).
+var PlantHandedOnUsed bool
+
+// at is the i-th name, or "" past them.
+func at(ns []string, i int) string {
+	if i < len(ns) {
+		return ns[i]
+	}
+	return ""
+}
+
+// bufName is a buffer by its binder, as the program wrote it.
+func (e *ev) bufName(l int) string {
+	if n := e.placeName[l]; n != "" {
+		return n
+	}
+	return "`…`"
+}

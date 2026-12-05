@@ -21,6 +21,7 @@ type (
 type claimant struct {
 	args []ir.V
 	n    int
+	base int // the places that were before the formula: what it may read and never write (ADR 0049)
 }
 
 func (c *claimant) arg(v ir.V) *ir.Expr {
@@ -39,7 +40,10 @@ type undecided struct{ what string }
 // formula is t as a formula, and its operands; ok is false where the logic has no form for it.
 func (e *ev) formula(t func() Val) (p *ir.Prop, args []ir.V, why string) {
 	was := e.logic
-	e.logic = &claimant{}
+	e.logic = &claimant{base: e.nloc}
+	if was != nil { // a formula inside a formula writes none of the outer's places either
+		e.logic.base = was.base
+	}
 	cur, st, outer, depth, defs, n := e.cur, e.store, len(e.outer), e.depth, e.defs, len(e.cur.Stmts)
 	closed := e.cur.closed
 	defer func() {

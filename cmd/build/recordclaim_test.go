@@ -45,6 +45,7 @@ func TestAClaimOnARecordKeepsItsLabels(t *testing.T) {
 			t.Errorf("%s: want %q, got %q", c.name, c.want, got)
 		}
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantClaimHidesRecord = true
 	got := result(cases[0].src)
 	core.PlantClaimHidesRecord = false
@@ -93,6 +94,7 @@ func TestAClaimThroughAnImportNamesItsSet(t *testing.T) {
 	if got, err := runOnMayFail(t, src, "windows"); err != nil || got != "1 0" {
 		t.Errorf("a claimed RECT at PtInRect: want 1 0, got %q, %v", got, err)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantClaimAliasUnresolved = true
 	_, err := buildOnly(t, src, "windows")
 	core.PlantClaimAliasUnresolved = false

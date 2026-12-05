@@ -30,6 +30,7 @@ export fn main() { var b := true; p(b); io.print_line(if b { "yes" } else { "no"
 				t.Errorf("%s: %q, %v; want %q\n%s", target, got, err, c.want, c.src)
 			}
 		}
+		defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 		core.PlantCellClaimIsARange = true
 		_, err := buildAndRunNoExec(t, c.src, "go")
 		core.PlantCellClaimIsARange = false

@@ -129,6 +129,7 @@ func TestANestedLoopKeepsItsBuffersLength(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantTupleNoLength, core.PlantExitsRecordWhole = true, true // with the loop's values all handed back
 	_, err := runOn(t, pascal, "go")
 	emit.PlantTupleNoLength, core.PlantExitsRecordWhole = false, false
@@ -212,6 +213,7 @@ func TestATableIsNamedBeforeItIsRead(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantAppliedTableLeft = true
 	_, err := runOn(t, readWhereMade, "go")
 	emit.PlantAppliedTableLeft = false

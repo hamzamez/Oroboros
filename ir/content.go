@@ -458,6 +458,14 @@ func (q *query) symbols() []sym {
 // the function's arguments there are; every index where neither is seen.
 func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[string]bool) []presburger.Lin {
 	tables := map[V]bool{}
+	// A READ AT AN OFFSET, a(c + x) or a(x − c): the instance a read a(t) asks for is x := t − c or t + c, Bradley and Manna's
+	// fragment with its offsets, each still a term of the read set's. Only x := t was made, so a host's claim on a segment
+	// lent at b[4:7], b'(4 + i) == s(i), never met b(4) (TestTwoSegmentsOfOneBuffer). PlantOffsetUninstantiated.
+	type offset struct {
+		c    *Expr
+		sign int64
+	}
+	offs := map[V][]offset{}
 	fs := map[string]map[int]bool{}
 	other := false
 	var ex func(e *Expr)
@@ -471,7 +479,20 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 		case EAt:
 			if mentions(e.R) {
 				if e.L.K == EArg {
-					tables[x.rep(s.args[e.L.I])] = true
+					t := x.rep(s.args[e.L.I])
+					tables[t] = true
+					if r := e.R; (r.K == EAdd || r.K == ESub) && !PlantOffsetUninstantiated {
+						switch {
+						case r.R.K == EVar && r.R.X == s.x && !mentions(r.L) && r.K == EAdd: // c + x
+							offs[t] = append(offs[t], offset{r.L, 1})
+						case r.L.K == EVar && r.L.X == s.x && !mentions(r.R): // x + c, x − c
+							sign := int64(1)
+							if r.K == ESub {
+								sign = -1
+							}
+							offs[t] = append(offs[t], offset{r.R, sign})
+						}
+					}
 				} else {
 					other = true
 				}
@@ -517,9 +538,34 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 			out = append(out, l)
 		}
 	}
+	// A TABLE OF CONSTANTS OF KNOWN LENGTH is read at each of its indices (consttables-research; ADR 0168's witness): its entries
+	// are facts at a read, and a ∀ over it, an ∃ goal's negation among them, has every index 0..n − 1 for its instances. With
+	// none read, a literal path holding its 0 did not prove ∃ i : p(i) == 0 at CreateFileA (TinyRetroPad's load_file).
+	// PlantConstantIndicesUnread.
+	for t := range tables {
+		if d := x.def[t]; d != nil && !PlantConstantIndicesUnread {
+			n := 0
+			switch d.Op {
+			case OGlobal:
+				if xs, ok := GlobalInts(d); ok {
+					n = len(xs)
+				}
+			case OArray:
+				n = len(d.Args)
+			}
+			for k := 0; k < n && k < 32; k++ {
+				add(presburger.Const(int64(k)))
+			}
+		}
+	}
 	for _, r := range rs {
 		if tables[r.t] {
 			add(r.i)
+			for _, o := range offs[r.t] {
+				if cs := x.term(o.c, s.args, s.env); len(cs) == 1 && len(cs[0].when) == 0 && len(cs[0].ex) == 0 {
+					add(r.i.Add(cs[0].l, -o.sign))
+				}
+			}
 		}
 	}
 	var from func(t V, n int) // what a join's table is
@@ -596,3 +642,10 @@ func (e *Expr) mentions(v string) bool {
 	}
 	return false
 }
+
+// PlantOffsetUninstantiated instantiates a quantified hypothesis read at an offset only at the read indices themselves
+// (TestTwoSegmentsOfOneBuffer's claim on what is handed back).
+var PlantOffsetUninstantiated bool
+
+// PlantConstantIndicesUnread instantiates a ∀ over a table of constants only at the indices read (TestTinyRetroPadLoadsAFile).
+var PlantConstantIndicesUnread bool

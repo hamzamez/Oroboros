@@ -7,6 +7,8 @@ import (
 	"testing"
 
 	"oroboros/emit"
+	"oroboros/eval"
+	"oroboros/ir"
 )
 
 // bothTriples builds and runs a program on each windows triple, with declarations of
@@ -58,14 +60,15 @@ func over16(body string) string {
 // assertion about its first byte is proven.
 func TestTwoSegmentsOfOneBuffer(t *testing.T) {
 	const apart = "they must be apart"
-	// k is whatever the process's last error is: what is printed is relative to it
+	// k is whatever the process's last error is, below 100: what is printed is relative to it. It may be below 3, so only the guard
+	// separates b[0:t] from b[k:n]; with k ≥ 10 the evaluator proved them apart unguarded, rightly (5(d)(ii))
 	guarded := func(guard string) string {
 		return `use win/print
 use windows/winnt
 use windows/errhandlingapi
 export fn main() {
     var b := array { k % 200 : k ∈ 0..4095 }
-    k = errhandlingapi.GetLastError() % 100 + 10
+    k = errhandlingapi.GetLastError() % 100
     n = k + 3
     t = n - k
     if ` + guard + ` { winnt.RtlMoveMemory(b[0:t], b[k:n]) }
@@ -120,6 +123,7 @@ export fn main() {
 	}
 
 	two := over16("    winnt.RtlMoveMemory(b[0:3], b[10:13])\n    print.print_int(b[0] * 10000 + b[2] * 100 + b[3])")
+	restore := oldPath() // the old compiler's faults, the variants' derivation read and its overlap check: they go at 5(e1)
 	emit.PlantNoSegmentPair = true
 	_, err := bothTriples(t, "", two, "windows")
 	emit.PlantNoSegmentPair = false
@@ -132,6 +136,7 @@ export fn main() {
 	if err != nil {
 		t.Errorf("the disjointness left out: want two segments that meet accepted, the fault seen, got %v", err)
 	}
+	restore()
 	// A CLAIM ON WHAT IS HANDED BACK is of the segment: ∀ i : d'[i] == s[i] over
 	// b[4:7] is b'[4 + i] == s[i], so b[4] is the source's first byte and b[0] is not
 	const claimed = `module windows/mv {
@@ -159,11 +164,23 @@ export fn main() {
 	if _, err := bothTriples(t, claimed, at("0"), "windows"); err == nil || !strings.Contains(err.Error(), "does not follow") {
 		t.Errorf("a claim of another byte: want it refused, got %v", err)
 	}
+	restore = oldPath()
 	emit.PlantSegmentBackUnrestricted = true
 	_, err = bothTriples(t, claimed, at("0"), "windows")
 	emit.PlantSegmentBackUnrestricted = false
 	if err != nil {
 		t.Errorf("the claim read as the whole buffer's: want a false assertion accepted, the fault seen, got %v", err)
+	}
+	restore()
+	// the evaluator's: a statement's result is its written buffer, and a hypothesis read at an offset is instantiated there
+	defer newPath()()
+	for name, plant := range map[string]*bool{"the result unbound": &eval.PlantStmtResultUnbound, "the offset uninstantiated": &ir.PlantOffsetUninstantiated} {
+		*plant = true
+		_, err := bothTriples(t, claimed, at("4"), "windows")
+		*plant = false
+		if err == nil {
+			t.Errorf("%s: the claim on what is handed back is still proven, so this test cannot see it", name)
+		}
 	}
 }
 
@@ -182,6 +199,7 @@ func TestALineIsCarriedToTheFront(t *testing.T) {
 			t.Errorf("%s: %q, %v; want %q", target, got, err, want)
 		}
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for name, plant := range map[string]*bool{
 		"a write in place without its length":    &emit.PlantInPlaceNoLength,
 		"a value under a mark without a length":  &emit.PlantMarkNoLength,
@@ -248,6 +266,7 @@ export fn main() {
 		t.Errorf("a statement handing back a buffer: want it refused, got %v", err)
 	}
 	twice := over16("    winnt.RtlMoveMemory(b[0:3], b[10:13])\n    winnt.RtlMoveMemory(b[4:8], b[0:4])\n    print.print_int(b[0] * 1000 + b[4])")
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	emit.PlantNestedVersionUnread = true
 	_, err = bothTriples(t, "", twice, "windows")
 	emit.PlantNestedVersionUnread = false
@@ -295,6 +314,7 @@ export fn main() {
 		t.Errorf("go: %q, %v; want ABCD 10", got, err)
 	}
 	for target, src := range map[string]string{"windows": win, "go": gosrc} {
+		defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 		emit.PlantGivenBackConsumed = true
 		_, err := runOnMayFail(t, src, target)
 		emit.PlantGivenBackConsumed = false

@@ -58,6 +58,7 @@ func TestTinyRetroPadsStatusLine(t *testing.T) {
 			t.Errorf("%s: %q, %v (%q); want Ln 2, Col 3", target, f, err, text)
 		}
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	emit.PlantNumeralOpaque = true
 	_, err := besideTRP(t, trpStatus, "windows")
 	emit.PlantNumeralOpaque = false

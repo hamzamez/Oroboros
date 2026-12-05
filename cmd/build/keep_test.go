@@ -54,6 +54,7 @@ export fn main() {
 			t.Fatalf("buf[3] after os.ReadAt on %s: %q, %v; want f", target, out, err)
 		}
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantInPlaceNoLength = true
 	defer func() { emit.PlantInPlaceNoLength = false }()
 	if _, err := buildAndRunNoExec(t, src, "windows"); err == nil || !strings.Contains(err.Error(), "indexing") {
@@ -193,6 +194,7 @@ export fn main() {
 	if !planted.Due(t) {
 		return
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	ir.PlantTypingResult = true
 	got, err = buildAndRun(t, unstated, "windows", "")
 	ir.PlantTypingResult = false
@@ -243,6 +245,7 @@ func TestAKeptCallCarriesItsWhere(t *testing.T) {
 	if _, err := buildAndRunNoExec(t, spanSrc("7", "3"), "windows"); err == nil || !strings.Contains(err.Error(), "where") {
 		t.Fatalf("span(7, 3): %v; want its where refused", err)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantKeptNoWhere = true
 	defer func() { core.PlantKeptNoWhere = false }()
 	if _, err := buildAndRunNoExec(t, spanSrc("7", "3"), "windows"); err != nil {
@@ -322,6 +325,7 @@ export fn main() {
 // holds, and c[9] is refused. THE PLANTED FAULT accepts every candidate
 // unchecked: the false len(r) = n then proves c[9], past the table's end.
 func TestAKeptResultCarriesItsPostcondition(t *testing.T) {
+	defer oldPath()() // the old compiler's keeping (ADR 0113), which the evaluator's outlining by shape replaces (step 3): it goes at 5(e1)
 	if out, err := buildAndRun(t, mkSrc("n - 1", "9"), "windows", ""); err != nil || strings.TrimSpace(out) == "" {
 		t.Fatalf("c[9] after mk(10) over 0..n - 1: %q, %v", out, err)
 	}
@@ -331,6 +335,7 @@ func TestAKeptResultCarriesItsPostcondition(t *testing.T) {
 	if _, err := buildAndRunNoExec(t, mkSrc("n - 2", "9"), "windows"); err == nil {
 		t.Fatalf("c[9] after mk(10) over 0..n - 2: accepted; want the index refused")
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantPostUnchecked = true
 	defer func() { emit.PlantPostUnchecked = false }()
 	if _, err := buildAndRunNoExec(t, mkSrc("n - 2", "9"), "windows"); err != nil {
@@ -348,6 +353,7 @@ func TestAKeptResultCarriesItsPostcondition(t *testing.T) {
 // completeness, the soundness being those two checks' own witnesses: THE
 // PLANTED FAULT leaves ℤ unnarrowed, and print_int is no longer kept.
 func TestAnUnboundedParameterIsTheWordsAtItsInstance(t *testing.T) {
+	defer oldPath()() // the old compiler's keeping (ADR 0113), which the evaluator's outlining by shape replaces (step 3): it goes at 5(e1)
 	const word = "use win/print\n\nexport fn main() {\n    ignore(print.print_int(len(array { 1, 2, 3 }) * 7))\n}\n"
 	if out, err := buildAndRun(t, word, "windows", ""); err != nil || strings.TrimSpace(out) != "21" {
 		t.Fatalf("print_int(21): %q, %v", out, err)
@@ -388,6 +394,7 @@ export fn main() {
 // inlined. THE PLANTED FAULT leaves the call opaque: its caller knows only its
 // result's hull, 1..8, the index is refused with K, and P4's net empties K.
 func TestAKeptCallOnLiteralsIsItsValue(t *testing.T) {
+	defer oldPath()() // the old compiler's keeping (ADR 0113), which the evaluator's outlining by shape replaces (step 3): it goes at 5(e1)
 	const src = `use win/print
 
 fn width(lo, hi) (1..8) {

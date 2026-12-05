@@ -49,6 +49,7 @@ func runFit(t *testing.T, src, target string) (stopped bool, err error) {
 // THE PLANTED FAULT: the declared form printed for the checked one, and f(7)
 // returns past its set.
 func TestAFitsCheckIsItsMeaning(t *testing.T) {
+	defer oldPath()() // the old compiler's run-time fit (ADR 0029, a claim decided since ADR 0179): it goes at step 5(e1)
 	ir.PlantClaimAtRunTime = true
 	defer func() { ir.PlantClaimAtRunTime = false }()
 	for _, target := range []string{"go", "js", "java"} {

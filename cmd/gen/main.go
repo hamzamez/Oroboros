@@ -145,8 +145,8 @@ func run(targetDir, src, target, out, name, path string, checked bool, bigRepr s
 			prefix = "gen"
 		}
 		us, err := eval.Compile(tg, r, prefix, checked, func(n string) { fmt.Fprintln(os.Stderr, "note:", n) })
-		if err != nil {
-			return fmt.Errorf("%s: %w", src, err)
+		if err != nil { // a refusal says the definition it is in, as the old path's does; a loading error says the file
+			return err
 		}
 		funcs := map[string]string{}
 		for _, u := range us {

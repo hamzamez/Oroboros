@@ -102,8 +102,8 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 			return nil, err
 		}
 		f, leg, err := ir.Complete(tg, f, sig, sigs, checked, func(n ir.Note) {
-			if note != nil && n.Text != "" {
-				note(n.Text)
+			if s := n.Say(f.Name); note != nil && s != "" {
+				note(s)
 			}
 		})
 		if err != nil {

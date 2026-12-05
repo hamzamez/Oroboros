@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"oroboros/emit"
+	"oroboros/eval"
 	"oroboros/ir"
 )
 
@@ -78,7 +79,18 @@ func TestAHandleIsAHostTypeAndItsFailureANiche(t *testing.T) {
 		"use windows/fileapi\n", "use windows/fileapi\nuse windows/processenv\n", 1)
 	refuse("a handle where an Option is wanted", nullOpt, "which is no variant")
 
+	// the evaluator's: two kinds of handle compared, by a definition nothing calls (Kinds, ADR 0204)
+	func() {
+		defer newPath()()
+		eval.PlantHandleKindsEqual = true
+		defer func() { eval.PlantHandleKindsEqual = false }()
+		if _, err := buildOnly(t, "use windows/windef\nuse win/print\nfn cmp(w ∈ windef.HWND, d ∈ windef.HDC) (Bool) { w == d }\n"+
+			"export fn main() { ignore(print.print_int(0)) }\n", "windows"); err != nil {
+			t.Errorf("eval.PlantHandleKindsEqual: still refused (%v), so this test cannot see it", err)
+		}
+	}()
 	// the faults
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantNicheSwapped = true
 	got, err := runOnMayFail(t, missing, "windows")
 	emit.PlantNicheSwapped = false

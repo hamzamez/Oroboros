@@ -28,6 +28,7 @@ func TestADefinitionIsABuffersHost(t *testing.T) {
 	if out, err := buildAndRun(t, src, "go", ""); err != nil || strings.Join(strings.Fields(out), " ") != want {
 		t.Errorf("counting sort: %q, %v; want %s", out, err, want)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantBufferHigherNotExpanded = true
 	if _, err := buildAndRunNoExec(t, src, "go"); err == nil || !strings.Contains(err.Error(), "R3: the buffer h is mentioned by a function") {
 		t.Errorf("with the expansion after the check the histogram should be refused by R3: %v", err)

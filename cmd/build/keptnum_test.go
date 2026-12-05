@@ -26,6 +26,7 @@ import (
 //  3. a definition on fixed limbs calling a kept numeral leaves them for
 //     K(ℕ*) (TestAKeptNumeralIsReadByItsAbstractionFunction).
 func TestAKeptNumeralIsAnIntegerAtItsCallers(t *testing.T) {
+	defer oldPath()() // the old compiler's keeping (ADR 0113), which the evaluator's outlining by shape replaces (step 3): it goes at 5(e1)
 	const numeral = "use win/print\n\n" +
 		"fn calc(n ∈ 0..1) (0..2^300) {\n" +
 		"    a = 3^100\n" +
@@ -92,6 +93,7 @@ func TestAKeptNumeralIsAnIntegerAtItsCallers(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	ir.PlantKeepFixedLimbs, core.PlantExitsRecordWhole = true, true
 	got, err = runOnMayFail(t, limbs, "windows")
 	ir.PlantKeepFixedLimbs, core.PlantExitsRecordWhole = false, false
@@ -104,6 +106,7 @@ func TestAKeptNumeralIsAnIntegerAtItsCallers(t *testing.T) {
 // A DEFINITION ON FIXED LIMBS READS A KEPT NUMERAL BY K(ℕ*)'s d
 // (keptnum-2026-11-22), the third case of the one above.
 func TestAKeptNumeralIsReadByItsAbstractionFunction(t *testing.T) {
+	defer oldPath()() // the old compiler's keeping (ADR 0113), which the evaluator's outlining by shape replaces (step 3): it goes at 5(e1)
 	defer func(k int) { ir.KeepThreshold = k }(ir.KeepThreshold)
 	ir.KeepThreshold = 1
 	// 3. a definition on fixed limbs by its own claim, calling a kept numeral,
@@ -148,6 +151,7 @@ func TestAKeptNumeralIsReadByItsAbstractionFunction(t *testing.T) {
 	if keptHere("outer") {
 		t.Error("with calc's range out of its post, outer is still kept: the witness cannot fail")
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	ir.PlantNumeralOnFixedLimbs = true
 	got, err = runOnMayFail(t, outer, "windows")
 	ir.PlantNumeralOnFixedLimbs = false

@@ -190,6 +190,7 @@ export fn main() {
 			t.Errorf("%s: %q, %v, want Go's %q", target, got, err, want)
 		}
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	ir.PlantPathSpelled = true
 	defer func() { ir.PlantPathSpelled = false }()
 	got, err := build("windows")

@@ -24,6 +24,7 @@ export fn main() {
 			t.Errorf("%s: %q, %v; want 7 8 708", target, got, err)
 		}
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantRecordsUnhygienic = true
 	defer func() { core.PlantRecordsUnhygienic = false }()
 	if got, err := runOn(t, src, "go"); err != nil || got != "7 8 808" {

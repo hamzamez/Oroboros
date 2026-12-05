@@ -99,6 +99,7 @@ func TestASegmentIsLentToADefinition(t *testing.T) {
 	if err == nil || strings.Contains(err.Error(), "f takes a table in") {
 		t.Errorf("with the premises unowed the read past h should compile and fail: %v", err)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantMarkEndsChain, core.PlantExitsRecordWhole = true, true // with the loop's values all handed back
 	_, err = runOnMayFail(t, lentSegments, "go")
 	emit.PlantMarkEndsChain, core.PlantExitsRecordWhole = false, false
@@ -190,6 +191,7 @@ export fn main() {
 	if !planted.Due(t) {
 		return
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantNoHostSegment = true
 	refused := refusedFor(t, sorted, "go", "writes what it is lent there")
 	emit.PlantNoHostSegment = false

@@ -24,7 +24,24 @@ const (
 )
 
 // claims is whether a header says anything of what its definition gives.
-func claims(sig *core.Sig) bool {
+func claims(sig *core.Sig) bool { return claimsBy(sig, func(ty string) string { return ty }) }
+
+// claimsBy is claims with each set read through unfold, what a set's name denotes on the target (ADR 0073): `(go.Word)` is
+// -2^63..2^63-1, a claim, where read as written it was none and `fn f(n ∈ Int) (go.Word) { n }` returned 2^70 (finding 176).
+func (p *Program) claimsOf(sig *core.Sig) bool {
+	if PlantSetNameUnfolded {
+		return claims(sig)
+	}
+	return claimsBy(sig, func(ty string) string {
+		if u := p.Target.UnfoldType("", ty); u != "" && strings.HasPrefix(u, "int") {
+			return u
+		}
+		return ty
+	})
+}
+
+func claimsBy(sig *core.Sig, unfold func(string) string) bool {
+	saysOf := func(ty string) bool { return saysOf(unfold(ty)) }
 	if sig == nil || sig.Derived {
 		return false
 	}
@@ -67,6 +84,9 @@ func saysOf(ty string) bool {
 	if el := core.ArrayElem(ty); el != "" {
 		return saysOf(el)
 	}
+	if _, x, ok := core.MapTypes(ty); ok && !PlantMapResultUnclaimed { // a map's values, as a table's elements
+		return saysOf(x)
+	}
 	return false
 }
 
@@ -100,6 +120,21 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 	for _, q := range sig.Params {
 		if q.Arrow != nil && p.Target.Prims[arrowName(q.Name)].Form == "" {
 			return nil, fmt.Errorf("a function")
+		}
+		// A MAP'S VALUES ARE A PREMISE NO CALL OWES HERE (ADR 0197): the logic has no formula of a map's values, so a definition
+		// proven at its unknowns would assume them of every call, and `f(m ∈ Map(Int, 0..9)) ensure r <= 9` given 500 was
+		// believed in 0..9, a read past a table proven by it. Decided at each call instead, its claim is owed of what the call
+		// gives (TestAParametersSetIsOwedAtTheCall). PlantMapValuesAssumed.
+		if _, x, ok := core.MapTypes(p.Target.UnfoldType("", q.Type)); ok && saysOf(x) && !PlantMapValuesAssumed {
+			return nil, fmt.Errorf("a map's values")
+		}
+		// A PARAMETER WITH NO SET has no unknowns to range over: the claim is of each call's argument, decided at each instance
+		// (ADR 0101), as the old compiler decided it. At an unbounded unknown, `fn r(x) (0..255) { round(0..255, x) }` was refused
+		// for r(7.25) (TestAClaimOnARoundingIsDecided). PlantUnstatedAtUnknowns. Not a lifted λ (ADR 0158): its free locals are
+		// parameters of no set by the ADR, a claimed λ decided for every value of them, so `j = k + 1; fn(n ∈ 0..9) (0..15)
+		// { n + j }` stays refused (the book's no-lambda-context).
+		if q.Arrow == nil && !core.IsLifted(name) && (q.Type == "" || q.Type == "any" || q.Type == core.UnstatedResult) && !PlantUnstatedAtUnknowns { // an arrow's set is its arrow
+			return nil, fmt.Errorf("a parameter with no set")
 		}
 	}
 	e := p.ev(&core.Sig{Params: sig.Params, Result: "any", Unstated: true})
@@ -215,7 +250,31 @@ func (e *ev) owesOwn(name string, sig *core.Sig, as, before []Val, r Val) {
 }
 
 func (e *ev) owesSet(name string, v Val, ty string) {
+	if u := e.tg.UnfoldType("", ty); u != "" && strings.HasPrefix(u, "int") && !PlantSetNameUnfolded { // a set's name, its range
+		ty = u
+	}
 	if !saysOf(ty) {
+		return
+	}
+	// A MAP'S VALUES ARE CLAIMED OF EACH VALUE PUT IN IT (ADR 0072, the book's finding 177): the logic has no formula of a map's
+	// values, so where the map was built here each inserted value owes the claim; built elsewhere, the claim is not decided, and
+	// refused rather than believed: `fn f(n ∈ 0..1000) (Map(Int, 0..9))` putting n in compiled. PlantMapResultUnclaimed.
+	if _, vt, ok := core.MapTypes(ty); ok && !PlantMapResultUnclaimed {
+		m, isMap := e.read(v).(mapv)
+		xs, known := []Val(nil), false
+		if isMap {
+			xs, known = e.inserted(m)
+		}
+		if !known {
+			e.refuse("%s: the body does not establish that its result is in %s: its values are not known where it is made",
+				core.ShowName(name), core.ShowSet(ty))
+		}
+		say := "the body does not establish that its result is in " + core.ShowSet(ty)
+		for _, x := range xs {
+			if p, args, _ := e.formula(func() Val { return prop{e.inSet(e.read(x), vt)} }); p != nil {
+				e.requireSaying(p, args, name, e.what(p, args)+" of its result's values", say, "")
+			}
+		}
 		return
 	}
 	p, args, why := e.formula(func() Val { return prop{e.inSet(e.read(v), ty)} })
@@ -262,9 +321,12 @@ func resultIn(ty string, component int) string {
 	if component > 0 {
 		return fmt.Sprintf("that component %d of its result is in %s", component, core.ShowSet(ty))
 	}
+	if el, ok := strings.CutPrefix(ty, "buffer "); ok { // a lent buffer's, what the call leaves there (ADR 0197)
+		return "that what it leaves in the buffer it is lent is in " + core.ShowSet("array "+el)
+	}
 	lo, hi, ok := core.RangeEnds(ty)
 	if !ok {
-		return "its result in " + core.ShowSet(ty)
+		return "that its result is in " + core.ShowSet(ty)
 	}
 	var ps []string
 	if lo != nil {
@@ -283,7 +345,7 @@ var PlantSumComponentWhole bool
 func (p *Program) Claims() (err error) {
 	var ns []string
 	for n, sig := range p.Sigs {
-		if _, host := p.Target.Prims[n]; !host && p.Defs[n] != nil && claims(sig) {
+		if _, host := p.Target.Prims[n]; !host && p.Defs[n] != nil && p.claimsOf(sig) {
 			ns = append(ns, n)
 		}
 	}
@@ -386,3 +448,13 @@ func overInts(t *core.Term) bool {
 		t.Kind == core.KApp && len(t.Kids) == 3 && t.Kids[0].Kind == core.KName && t.Kids[0].Name == "int" ||
 		t.Kind == core.KStr && (t.Str == "int" || len(t.Str) > 4 && t.Str[:4] == "int ")
 }
+
+// PlantMapValuesAssumed decides a definition over a map of claimed values at its unknowns, assuming them of every call
+// (TestAParametersSetIsOwedAtTheCall).
+var PlantMapValuesAssumed bool
+
+// PlantUnstatedAtUnknowns decides a definition with an unstated parameter at an unbounded unknown (TestAClaimOnARoundingIsDecided).
+var PlantUnstatedAtUnknowns bool
+
+// PlantMapResultUnclaimed decides no claim of a map result's values (TestATablesSetIsClaimedOfAResult).
+var PlantMapResultUnclaimed bool

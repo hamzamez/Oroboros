@@ -64,6 +64,7 @@ func TestAWindowProcedureReadsWhatItIsLent(t *testing.T) {
 		t.Errorf("not stated in the header: want %s, got %q, %v", want, got, err)
 	}
 	// THE FAULTS
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for _, p := range []struct {
 		name  string
 		plant *bool
@@ -94,6 +95,7 @@ func TestAWindowProcedureReadsWhatItIsLent(t *testing.T) {
 			t.Errorf("with %s the refusal should not be this one: %v", p.name, err)
 		}
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantSpecOwesRange = true
 	_, err = buildOnly(t, kept, "windows")
 	emit.PlantSpecOwesRange = false
@@ -136,6 +138,7 @@ func TestAMessageIsDispatchedWhereItCameFrom(t *testing.T) {
 			t.Errorf("%s: want refused (%s), got %v", c.name, c.why, err)
 		}
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for _, p := range []struct {
 		name  string
 		plant *bool

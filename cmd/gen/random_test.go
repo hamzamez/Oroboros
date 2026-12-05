@@ -712,6 +712,8 @@ func runRandom(t *testing.T, seeds []int64) (refused, wrong map[int64]string) {
 // The programs of a fixed range of seeds, and of a fresh one's: every one accepted answers what it means, and most are accepted. Under
 // the faults that name a binder by its hint some answer wrongly, so the test can fail. ORO_SEED repeats a run.
 func TestRandomProgramsAnswer(t *testing.T) {
+	was := useEval // the switch as this test found it, restored at its end (5(d)(ii))
+	defer func() { useEval = was }()
 	if _, err := exec.LookPath("node"); err != nil {
 		t.Skip("no node")
 	}

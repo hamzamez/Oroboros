@@ -89,12 +89,14 @@ func TestAClaimWithQuantifiersIsDecided(t *testing.T) {
 		t.Errorf("x·x ∈ 0.. from lang's square fact: want accepted, got %v", err)
 	}
 	var err error
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	core.PlantOpenEndUnbound = true
 	_, err = buildOnly(t, square, "go")
 	core.PlantOpenEndUnbound = false
 	if err == nil {
 		t.Error("with the open end a name nothing binds the program builds: the case cannot fail")
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantFormulaHypsDropped = true
 	_, err = buildOnly(t, square, "go")
 	emit.PlantFormulaHypsDropped = false
@@ -195,6 +197,7 @@ func TestATablesPropertyIsDecided(t *testing.T) {
 		"export fn main() { io.print_int(at(array { 4, 7, 2 }, 1)) }\n"
 	accept("a read at an index proven equal", congruent)
 	// each fault, and the program it fails on
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for _, p := range []struct {
 		name  string
 		plant *bool
@@ -257,6 +260,7 @@ func TestAHostsQuantifiedPromiseIsBelieved(t *testing.T) {
 	if _, err := buildOnly(t, unshifted, "windows"); err == nil || !strings.Contains(err.Error(), "an `assert` does not follow") {
 		t.Errorf("the NUL claimed at t[n] of t[8:40]'s text should be refused: %v", err)
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for _, p := range []struct {
 		name  string
 		plant *bool

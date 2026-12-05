@@ -39,3 +39,42 @@ func TestARefusalSaysWhatTheOldSaid(t *testing.T) {
 		}
 	}
 }
+
+// A SET THAT IS A RANGE IS DECLARED AS ITS RANGE (eval/entry.go, flatTable): `go.Word` is -2^63..2^63-1, and an entry point's
+// parameter in it, declared by the name, reached the IR's verifier as a host type under -checked (the book's no-add, W5 at
+// go.wadd). PlantRangeByName declares it by the name again.
+func TestARangeByNameIsItsRange(t *testing.T) {
+	const src = "../docs/book/code/claims/no-add.oro"
+	if _, err := compileWith("go", src, "", "gen", true, nil); err != nil {
+		t.Errorf("%s -checked: %v; want it compiled, its sum trapped", src, err)
+	}
+	eval.PlantRangeByName = true
+	_, err := compileWith("go", src, "", "gen", true, nil)
+	eval.PlantRangeByName = false
+	if err == nil {
+		t.Errorf("PlantRangeByName: %s compiled, so this test cannot see it", src)
+	}
+}
+
+// ADR 0150'S REPORT IS PRINTED (hamza, "report is enough"): an operation held in ℤ is said, each kind of note as the old
+// path phrased it (ir.Note.Say). The evaluator printed only the notes with a text, and "3 operation(s) in arbitrary
+// precision" was lost, past-e's in chapter 7 among them.
+func TestTheReportIsPrinted(t *testing.T) {
+	var said []string
+	if _, err := compileWith("go", "../docs/book/code/integers/past-e.oro", "", "integers", false, func(n string) { said = append(said, n) }); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"2 operation(s) past every word and the double word, held exactly: a * b; a * b * c",
+		"integers-volume: 3 operation(s) in arbitrary precision"} {
+		found := false
+		for _, s := range said {
+			found = found || strings.Contains(s, want)
+		}
+		if !found {
+			t.Errorf("past-e: the notes %q do not say %q", said, want)
+		}
+	}
+	if (ir.Note{Kind: ir.NoteBig, N: 3}).Say("f") != "f: 3 operation(s) in arbitrary precision" {
+		t.Error("a note with no text says nothing: the report is lost")
+	}
+}

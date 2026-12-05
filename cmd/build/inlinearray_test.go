@@ -119,6 +119,7 @@ func TestAnInlineArraysLengthIsClaimed(t *testing.T) {
 	if _, err := buildOnly(t, short, "windows"); err == nil || !strings.Contains(err.Error(), "lfFaceName") {
 		t.Errorf("a face name of 31 bytes: %v", err)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantInStructLengthUnclaimed = true
 	defer func() { core.PlantInStructLengthUnclaimed = false }()
 	if _, err := buildOnly(t, short, "windows"); err != nil {

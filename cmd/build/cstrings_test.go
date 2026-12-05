@@ -101,6 +101,7 @@ func TestAFilterIsAListOfPairs(t *testing.T) {
 			t.Errorf("%s: GetOpenFileNameA answered %d, error %d, a filter of %d pairs", target, n[0], n[1], n[2])
 		}
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantChoicesUnread = true
 	defer func() { emit.PlantChoicesUnread = false }()
 	_, err := buildAndRunNoExec(t, ok, "windows")

@@ -224,6 +224,7 @@ func TestAHostResultBoundsAWhere(t *testing.T) {
 	if want := "2147483648\n1073741824\n1073741824"; err != nil || strings.ReplaceAll(strings.TrimSpace(out), "\r\n", "\n") != want {
 		t.Errorf("the shift by a count of leading zeros: %q, %v; want %q", out, err, want)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantHostResultUnassumed = true
 	_, err = buildAndRunNoExec(t, src, "windows32")
 	emit.PlantHostResultUnassumed = false

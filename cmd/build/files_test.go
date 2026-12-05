@@ -47,6 +47,7 @@ func TestAFileReadIsReleasedByItsOwnLayout(t *testing.T) {
 	if out, err := build(); err != nil || out != string(want) {
 		t.Fatalf("8 191 bytes read and printed: %v, %d bytes back; want the file", err, len(out))
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	ir.PlantStorageWidthIRA = true
 	defer func() { ir.PlantStorageWidthIRA = false }()
 	// The fault shows as a crash (HeapFree on VirtualAlloc's region) or, since

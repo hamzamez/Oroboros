@@ -58,7 +58,7 @@ func (e *ev) tableIn(w Val, ty, def, param string) {
 
 // before is what a definition is given, as it is before it is run.
 func (e *ev) before(f clo, as []Val) []Val {
-	if f.def == "" || e.logic != nil || !claims(e.p.Sigs[f.def]) {
+	if f.def == "" || e.logic != nil || !e.prog.claimsOf(e.p.Sigs[f.def]) {
 		return nil
 	}
 	return e.reads(as)
@@ -70,7 +70,7 @@ func (e *ev) answers(f clo, as, before []Val, v Val) Val {
 	if f.def != "" && sig != nil && sig.Result == core.UnitType && !e.cur.closed && e.logic == nil {
 		e.in(v, core.UnitType, "", "") // 1 = {()}, a claim with no formula: its value's kind
 	}
-	if f.def == "" || sig == nil || e.cur.closed || e.logic != nil || !claims(sig) {
+	if f.def == "" || sig == nil || e.cur.closed || e.logic != nil || !e.prog.claimsOf(sig) {
 		return v
 	}
 	if e.prog.claim(f.def) == each && !e.given_ {
@@ -109,6 +109,11 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 		if _, raw := e.tg.Prims[emit.RawName(def)]; !raw || e.sortOf(v) != "table" {
 			e.fits(v, e.tg.UnfoldType("", ty), core.ShowName(def)+"'s "+core.ShowName(param))
 		}
+	}
+	// A SET'S NAME DENOTES ITS SET (ADR 0073; the book's finding 176): `go.Word` is -2^63..2^63-1, owed at a call as the range
+	// written out is. Read as written, its name had no range, and `g(2^63 + n)` at `v ∈ go.Word` owed nothing.
+	if u := e.tg.UnfoldType("", ty); u != "" && u != ty && strings.HasPrefix(u, "int") && !PlantSetNameUnfolded {
+		ty = u
 	}
 	switch w := v.(type) {
 	case tup:
@@ -331,6 +336,9 @@ func (e *ev) where(t Where, en *env) {
 	case core.CaseCoverDef:
 		say = "a case is not proven exhaustive: what its other arms leave is not inside its last arm: " +
 			core.ShowCaseCover(e.what(p, args)) + " does not follow"
+		// FALSE AT ITS VALUE: the arms the value can meet leave it out, `case n % 7` at n = 3 (the old compiler's sentence)
+		e.requireSaying(p, args, t.Def, e.what(p, args), say, "a case has no arm for its value: what its other arms leave is not inside its last arm")
+		return
 	case core.AssertDef:
 		// said as written (`2 * 6 == 3 + 10`), where its value folds (`false`); false where its negation follows
 		at := e.what(p, args)
@@ -640,6 +648,15 @@ func (e *ev) ensured(f Val, given, as, outs, val []Val) {
 	for _, ip := range p.InPlace {
 		in[ip.Result] = ip.Arg
 	}
+	// A STATEMENT'S RESULT IS THE BUFFER IT WRITES WHERE IT IS (emit's lentInPlace): a host statement lent a buffer hands it
+	// back, its result that buffer's next version, so `result` in its ensure is what the call left there. A segment's
+	// variant states its claim so (Move#seg0-1's d'[i] == s[i] over b[4:7] is result(4 + i)), and with no result bound the
+	// claim was dropped: an assertion of b[4] after it did not follow (TestTwoSegmentsOfOneBuffer). PlantStmtResultUnbound.
+	if p.Kind == "stmt" && core.IsBuffer(p.Result) && p.Value < len(p.Args) && core.IsBuffer(p.Args[p.Value]) && !PlantStmtResultUnbound {
+		if _, ok := in[0]; !ok {
+			in[0] = p.Value
+		}
+	}
 	lent := map[int]bool{}
 	for _, a := range in {
 		lent[a] = true
@@ -669,7 +686,12 @@ func (e *ev) ensured(f Val, given, as, outs, val []Val) {
 		k := 0
 		for j := 0; j < n; j++ {
 			if i, ok := in[j]; ok && i < len(as) {
-				all = append(all, e.read(as[i]))
+				a := as[i]
+				if pl, isPlace := a.(place); isPlace && pl.of != nil { // the whole buffer's version, which the claim indexes
+					pl.of = nil
+					a = pl
+				}
+				all = append(all, e.read(a))
 			} else if k < len(val) {
 				all = append(all, val[k])
 				k++
@@ -949,3 +971,9 @@ var PlantAssertUnwritten bool
 
 // PlantHostStringTaken takes a host's string where the language's is wanted, as before (TestAHostsStringIsTheHosts).
 var PlantHostStringTaken bool
+
+// PlantStmtResultUnbound binds no result of a host statement's that writes a buffer where it is (TestTwoSegmentsOfOneBuffer).
+var PlantStmtResultUnbound bool
+
+// PlantSetNameUnfolded reads a parameter's set by its name, as written, where its range is owed (TestAWholeWordIsAClaimAtTheCall).
+var PlantSetNameUnfolded bool

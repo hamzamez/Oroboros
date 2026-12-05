@@ -58,6 +58,7 @@ func TestAScalarCellIsTheHostsCell(t *testing.T) {
 			t.Errorf("%s: a cell of −2^31 − 1 at a LONG's cell: %v, want the claim refused", target, err)
 		}
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	core.PlantCellSetUnclaimed = true
 	_, err := runOnMayFail(t, once("0 - 2147483649"), "windows")
 	core.PlantCellSetUnclaimed = false

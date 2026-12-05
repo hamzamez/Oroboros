@@ -7,6 +7,7 @@ import (
 
 	"oroboros/core"
 	"oroboros/emit"
+	"oroboros/eval"
 	"oroboros/ir"
 	"oroboros/planted"
 )
@@ -15,7 +16,7 @@ import (
 func refusedFor(t *testing.T, src, target, why string) bool {
 	t.Helper()
 	_, err := runOnMayFail(t, src, target)
-	return err != nil && strings.Contains(err.Error(), why)
+	return says(err, why) // each compiler's words, `A|B`, while both exist
 }
 
 // A SET WHOLE AS THE WORD IS A CLAIM (the book's finding 176): `Int` is ℤ (ADR 0147), so a
@@ -39,7 +40,7 @@ export fn main() { io.print_int(h(array { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 }, 3)) }
 		if out, err := runOn(t, prog(set, "2^63 - 1 - n"), "go"); err != nil || out != "6" {
 			t.Errorf("%s: a word in the word's set is accepted: %q, %v", set, out, err)
 		}
-		if !refusedFor(t, prog(set, "2^63 + n"), "go", "g's parameter v, declared in -2^63..2^63-1, requires") {
+		if !refusedFor(t, prog(set, "2^63 + n"), "go", "g's parameter v, declared in -2^63..2^63-1, requires|g's parameter v is declared in -2^63..2^63-1, and a call passes|g's parameter v is in -2^63..2^63-1") {
 			t.Errorf("%s: 2^63 + n is in no word's set, and the call is refused", set)
 		}
 	}
@@ -55,6 +56,15 @@ export fn main() { io.print_line(decimal(f(2^70))) }
 	if !planted.Due(t) {
 		return
 	}
+	func() { // the evaluator's: a set's name read as written, so go.Word owes nothing at the call or of the result
+		defer newPath()()
+		eval.PlantSetNameUnfolded = true
+		defer func() { eval.PlantSetNameUnfolded = false }()
+		if refusedFor(t, result, "go", why) {
+			t.Error("eval.PlantSetNameUnfolded: the result in go.Word is still a claim, so this test cannot see it")
+		}
+	}()
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	core.PlantWholeWordUnowed = true
 	out, err := runOnMayFail(t, prog("-2^63..2^63-1", "2^63 + n"), "go")
 	core.PlantWholeWordUnowed = false
@@ -96,14 +106,25 @@ func TestATablesSetIsClaimedOfAResult(t *testing.T) {
 			t.Errorf("%s: a false claim should be refused with %q, got %v", c.name, c.what, err)
 		}
 		if planted.Due(t) {
+			restore := oldPath() // the old compiler's table claims, which this fault is of: it goes at step 5(e1)
 			ir.PlantTableResultUnclaimed = true
 			accepted := !refusedFor(t, prog(c.body, c.use, "1000"), "go", why)
 			ir.PlantTableResultUnclaimed = false
+			restore()
 			if !accepted {
 				t.Errorf("%s: unclaimed, the false claim should be accepted", c.name)
 			}
 		}
 	}
+	func() { // the evaluator's: a claim of a map result's values decided by nothing
+		defer newPath()()
+		eval.PlantMapResultUnclaimed = true
+		defer func() { eval.PlantMapResultUnclaimed = false }()
+		m := prog("fn f(n ∈ 0..N) (Map(Int, 0..9)) { var m := map(4); m[1] := n; m }", "io.print_int(case f(5)[1] { 'some(x) -> x; 'none -> 0 })", "1000")
+		if refusedFor(t, m, "go", why) {
+			t.Error("eval.PlantMapResultUnclaimed: the map's claim still decided, so this test cannot see it")
+		}
+	}()
 	// what the intervals do not bound the logic decides: the elements are k's
 	if _, err := runOn(t, prog("fn f(n ∈ 0..N) (Array(0..9)) { array { n + k : k ∈ 0..4 } }", "t = f(5)\n io.print_int(t[0])", "5"), "go"); err != nil {
 		t.Errorf("n + k in 0..9 is proven: %v", err)
@@ -130,8 +151,8 @@ func TestAParametersSetIsOwedAtTheCall(t *testing.T) {
 		why   string
 		plant *bool
 	}{
-		{"a lent buffer", lent, "f takes a table in Array(0..9), and an element of", &emit.PlantLentElementsUnowed},
-		{"a map", valued, "f takes a map whose values are in 0..9, and a value of", &emit.PlantMapValuesUnowed},
+		{"a lent buffer", lent, "f takes a table in Array(0..9), and an element of|f's parameter b is in buffer(0..9)|f's parameter b is in Array(0..9)", &emit.PlantLentElementsUnowed},
+		{"a map", valued, "f takes a map whose values are in 0..9, and a value of|the body does not establish its `ensure`, result <= 9", &emit.PlantMapValuesUnowed},
 	} {
 		for _, target := range []string{"go", "node", "java", "windows"} {
 			if out, err := runOn(t, c.prog("5"), target); err != nil || out != "5" {
@@ -142,13 +163,22 @@ func TestAParametersSetIsOwedAtTheCall(t *testing.T) {
 			}
 		}
 		if planted.Due(t) {
+			restore := oldPath() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 			*c.plant = true
 			out, err := runOnMayFail(t, c.prog("500"), "go")
 			*c.plant = false
+			restore()
 			if err == nil || strings.Contains(err.Error(), c.why) {
 				t.Errorf("%s unowed: the read past h should compile and fail, got %q, %v", c.name, out, err)
 			}
 		}
+	}
+	// the evaluator's: a map's values assumed of every call by a definition proven at its unknowns
+	defer newPath()()
+	eval.PlantMapValuesAssumed = true
+	defer func() { eval.PlantMapValuesAssumed = false }()
+	if out, err := runOnMayFail(t, valued("500"), "go"); err != nil && strings.Contains(err.Error(), "does not establish") {
+		t.Errorf("eval.PlantMapValuesAssumed: refused (%q, %v), so this test cannot see the values assumed", out, err)
 	}
 }
 
@@ -169,6 +199,7 @@ export fn main() {
 	if !planted.Due(t) {
 		return
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantHoistedRangeByLogic = true
 	refused := refusedFor(t, src, "windows", "'s parameter e, declared in 0..2^32-1, requires")
 	core.PlantHoistedRangeByLogic = false

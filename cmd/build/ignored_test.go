@@ -33,6 +33,7 @@ export fn main() {
 			t.Errorf("%q: want it refused as %s, got %v", use, reason, err)
 		}
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantIgnoredUnmarked = true
 	defer func() { core.PlantIgnoredUnmarked = false }()
 	if _, err := buildAndRunNoExec(t, src("ignore(r)"), "go"); err == nil || !strings.Contains(err.Error(), reason) {

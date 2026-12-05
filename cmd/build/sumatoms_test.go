@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"oroboros/core"
+	"oroboros/eval"
 )
 
 // A SUM OF ATOMS IS ITS USES (core/sumatoms.go): k results bound and then read
@@ -93,6 +94,7 @@ export fn main() {
 			t.Errorf("%s: %q, %v; want x", what, got, err)
 		}
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	core.PlantLetTupleWhole = true
 	defer func() { core.PlantLetTupleWhole = false }()
 	if _, err := build(expanded); err == nil {
@@ -121,6 +123,7 @@ export fn main() {
 		}
 	}
 	// and not read again at the end (putorder-2026-12-01)
+	defer oldPath()() // the old compiler's faults (core's reducer): they go at step 5(e1)
 	core.PlantClaimEqualityStuck, core.PlantHoistedUnread = true, true
 	defer func() { core.PlantClaimEqualityStuck, core.PlantHoistedUnread = false, false }()
 	if _, err := buildAndRunNoExec(t, src, "go"); err == nil || !strings.Contains(err.Error(), "Δ_S is a relation on one sort") {
@@ -150,6 +153,15 @@ export fn main() {
 	if strings.Contains(lastCode, "(nil)") {
 		t.Error("the program should have no dead branch reading nil")
 	}
+	func() { // the evaluator's: the case's parts owed as binders, and the `_` arm read as their discard
+		defer newPath()()
+		eval.PlantCasePartsOwed = true
+		defer func() { eval.PlantCasePartsOwed = false }()
+		if _, err := buildAndRunNoExec(t, src, "go"); err == nil {
+			t.Error("eval.PlantCasePartsOwed: accepted, so this test cannot see a case's parts owed")
+		}
+	}()
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantTestForgotten = true
 	defer func() { core.PlantTestForgotten = false }()
 	// the dead branch reads the placeholder of an unselected slot, a typed nil

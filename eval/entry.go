@@ -369,8 +369,12 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), gen
 			break
 		}
 	}
-	if entry == "" {
-		return nil, nil, "", fmt.Errorf("the program has no entry point: it needs `export fn main() { … }`")
+	// A PROGRAM WITH NO ENTRY POINT still says what its lines owe (ADR 0204): its claims and its definitions' sorts are decided
+	// first, as the old compiler checked every definition, and its want of a `main` is said after. `export fn same(…) { f == g }`
+	// was refused for its missing main where its comparison of two functions is the error. PlantNoEntryFirst says it first.
+	noEntry := func() error { return fmt.Errorf("the program has no entry point: it needs `export fn main() { … }`") }
+	if entry == "" && PlantNoEntryFirst {
+		return nil, nil, "", noEntry()
 	}
 	env, err := tg.EnvResolved(r)
 	if err != nil {
@@ -388,6 +392,20 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), gen
 	p := New(tg, r)
 	p.env = env
 	p.general = p.general && general
+	if entry == "" {
+		var sigs []*core.Sig
+		for _, s := range r.Sigs {
+			sigs = append(sigs, s)
+		}
+		p.keeping(sigs, note)
+		if err := p.Claims(); err != nil {
+			return nil, nil, "", err
+		}
+		if err := p.Kinds(); err != nil {
+			return nil, nil, "", err
+		}
+		return nil, nil, "", noEntry()
+	}
 	def := r.Defs[entry]
 	if def.Kind != core.KFn || len(def.Params) != 0 {
 		return nil, nil, "", fmt.Errorf("main takes no arguments")
@@ -417,8 +435,8 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), gen
 		return nil, nil, "", named(err)
 	}
 	f, leg, err := ir.Complete(tg, f, sig, sigs, checked, func(n ir.Note) {
-		if note != nil && n.Text != "" {
-			note(n.Text)
+		if s := n.Say(f.Name); note != nil && s != "" {
+			note(s)
 		}
 	})
 	if err != nil {
@@ -469,5 +487,16 @@ func flatTable(unfolded, ty string) string {
 		}
 		return p + "int " + lo.String() + " " + hi.String()
 	}
+	// A SET THAT IS A RANGE IS DECLARED AS ITS RANGE: `go.Word` is -2^63..2^63-1, no host type, and declared by its name it
+	// reached the IR's verifier under -checked as one (W5 at go.wadd, the book's no-add). A host type keeps its name.
+	if strings.HasPrefix(unfolded, "int") && unfolded != ty && !PlantRangeByName {
+		return unfolded
+	}
 	return ty
 }
+
+// PlantRangeByName declares a parameter whose set names a range by the name, as before (TestARefusalSaysWhatTheOldSaid).
+var PlantRangeByName bool
+
+// PlantNoEntryFirst says a program's want of a main before deciding what it says (TestEqualityIsTheDiagonal).
+var PlantNoEntryFirst bool

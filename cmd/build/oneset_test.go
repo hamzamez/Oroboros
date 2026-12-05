@@ -100,6 +100,7 @@ func TestTheOneSetIsCheckedWhereItClaims(t *testing.T) {
 	if _, err := runJSRepr(t, claim, ""); err == nil || !strings.Contains(err.Error(), "does not establish") {
 		t.Errorf("calc's false claim should be refused at its definition: %v", err)
 	}
+	defer oldPath()() // the old compiler's run-time fit and its reducer's ends: they go at step 5(e1)
 	ir.PlantClaimAtRunTime, core.PlantResultEndsDropped = true, true
 	got, err = runJSRepr(t, claim, "")
 	ir.PlantClaimAtRunTime, core.PlantResultEndsDropped = false, false

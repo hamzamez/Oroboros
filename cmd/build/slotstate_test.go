@@ -85,6 +85,7 @@ export fn main() {
 // A WINDOW'S STATE HOLDS AN OPTION AND A TABLE (ADR 0199), on both triples; a component read is that component's, a table a copy; a
 // definition lent the state is specialized to it and kept.
 func TestAWindowKeepsATable(t *testing.T) {
+	defer oldPath()() // the old compiler's keeping (ADR 0113), which the evaluator's outlining by shape replaces (step 3): it goes at 5(e1)
 	const want = "0 0 6 -1 106 1 302 1 107 1 3 -1"
 	for _, target := range []string{"windows", "windows32"} {
 		exe, err := buildIn(t, slotState, target, nil)
@@ -104,6 +105,7 @@ func TestAWindowKeepsATable(t *testing.T) {
 		t.Errorf("show, lent the window's state, is kept nowhere: %v", ir.LastKept())
 	}
 	// the faults
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantKeptTableShared = true
 	exe, err := buildIn(t, slotState, "windows", nil)
 	core.PlantKeptTableShared = false
@@ -210,6 +212,7 @@ export fn main() {
 // once; an argument with an effect is bound; a unit in an arm is the unit; a formula's constant is its value; a parameter's sort chooses
 // a C string's variant. Each was a definition inlined, and the first the whole program.
 func TestAKeptCallIsTested(t *testing.T) {
+	defer oldPath()() // the old compiler's keeping (ADR 0113), which the evaluator's outlining by shape replaces (step 3): it goes at 5(e1)
 	defer func(k int) { ir.KeepThreshold = k }(ir.KeepThreshold)
 	ir.KeepThreshold = 1
 	mods := map[string]string{"mm.oro": keptModule}

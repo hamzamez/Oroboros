@@ -95,6 +95,7 @@ func TestAPureArrowsDefinitionWithNoEnsureIsDecided(t *testing.T) {
 	if _, err := buildAndRunNoExec(t, weak, "go"); err == nil || !strings.Contains(err.Error(), "not kept by every `again`") {
 		t.Errorf("a false invariant with no ensure should be refused at the definition: %v", err)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantArrowBodyPerInstance = true
 	_, err := buildAndRunNoExec(t, weak, "go")
 	emit.PlantArrowBodyPerInstance = false

@@ -24,6 +24,7 @@ func TestACallbacksClaimIsCheckedAtACallOfSeveralResults(t *testing.T) {
 	if _, err := runOnMayFail(t, overflow, "go"); err == nil || !strings.Contains(err.Error(), "the claim's result") {
 		t.Errorf("a comparison that can leave the word: want its claim refused, got %v", err)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantMultiCallbackUnchecked = true
 	defer func() { emit.PlantMultiCallbackUnchecked = false }()
 	if _, err := runOnMayFail(t, ok, "go"); err == nil || !strings.Contains(err.Error(), "is required here") {

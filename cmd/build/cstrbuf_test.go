@@ -85,8 +85,8 @@ func TestABufferHoldingACStringIsOne(t *testing.T) {
 		}
 	}
 	_, err := buildAndRunNoExec(t, unguarded, "windows")
-	if err == nil || !strings.Contains(err.Error(), "argument 1 is a table where a C string is wanted") ||
-		!strings.Contains(err.Error(), "CreateFileA") {
+	// the old names the argument; the evaluator the variant's claim, `CreateFileA#nul1` requires ∃ i : p(i) == 0
+	if !says(err, "argument 1 is a table where a C string is wanted|requires ∃ i ∈ 0..len(p) - 1 : p(i) == 0") || !strings.Contains(err.Error(), "CreateFileA") {
 		t.Fatalf("the buffer with no promised NUL: want the refusal naming CreateFileA's argument 1, got %v", err)
 	}
 	emit.PlantNulUnclaimed = true
@@ -357,9 +357,11 @@ export fn main() {
 	if _, err := besideTRP(t, picked, "windows32"); err != nil {
 		t.Errorf("the open dialog's path loaded: %v", err)
 	}
+	restore := oldPath() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantCResultUnbounded = true
 	_, err := besideTRP(t, trpLoad, "windows")
 	emit.PlantCResultUnbounded = false
+	restore()
 	if err == nil || !strings.Contains(err.Error(), "ReadFile") {
 		t.Errorf("with a C result unbounded the read's segment should be refused, got %v", err)
 	}

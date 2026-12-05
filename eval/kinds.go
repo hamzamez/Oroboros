@@ -215,6 +215,12 @@ func (e *ev) bound(x string, v Val, body Exp, i int) {
 	if !e.owed(v) || everyPath(body, 0, i, e.unrun) {
 		return
 	}
+	// A CASE IS ITS SCRUTINEE'S USE (ADR 0043, 0162): the parts a pattern's expansion binds (core/pattern.go's #v, #q) are taken
+	// apart by the case whatever arm is chosen, an arm `_` the program's own, so (url.Parse(a), url.Parse(b)) matched with a `_`
+	// arm is used, where the expansion tests the second only when the first succeeds. PlantCasePartsOwed.
+	if (strings.HasPrefix(x, "#v") || strings.HasPrefix(x, "#q")) && !PlantCasePartsOwed {
+		return
+	}
 	// said as the checker says it (core/reduce.go): what the value is, and how it is lost
 	what := "the value bound to " + core.ShowName(x)
 	how := "the binder " + core.ShowName(x) + " is not used on every path"
@@ -388,3 +394,6 @@ func (e *ev) unrun(a App, j int) bool {
 
 // PlantCallbackUseCountedEval counts a use in a callback a host may never call (TestACallbackDuringACallIsDecidedUnderItsClaim).
 var PlantCallbackUseCountedEval bool
+
+// PlantCasePartsOwed owes the parts a case's pattern binds as any binder (TestADecidedTestIsDecidedInItsArm).
+var PlantCasePartsOwed bool

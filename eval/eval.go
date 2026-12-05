@@ -30,6 +30,9 @@ type ev struct {
 	// unknownN numbers an impure arrow's applications in the logic, each its own unknown
 	unknownN int
 	zeroAt   string // a record's zero being made: what a component with none is said as
+	// mapIns is, of a map buffer's version made here, the values inserted into it since map(cap): what a claim of its values is
+	// owed of. A version made anywhere else is absent, and such a claim is not decided (owesSet)
+	mapIns map[ir.V][]Val
 	shaping  int    // inside joinShape: a literal's elements, joined for their shape, are no choice's arms
 	// placeName is each place's binder, for a message
 	placeName map[int]string
@@ -576,6 +579,16 @@ func (e *ev) write(v Val, x Val) {
 		e.refuse("`:=` writes a `var`, and the place written here, %s, is none: a name bound with `=` is a value, which never changes "+
 			"(ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name", e.nameOf(v))
 	}
+	// A CLAIM IS NEVER RUN (ADR 0049): a condition that writes a place it did not make is refused, as the old compiler refused
+	// it; decided as a formula, the write was lost and `assert w(n) == 5` passed with n unwritten. A definition's own local cell,
+	// made inside the formula, it may write. PlantClaimWriteTaken takes it again.
+	if e.logic != nil && p.l <= e.logic.base && !PlantClaimWriteTaken {
+		name := "a place"
+		if n := e.placeName[p.l]; n != "" {
+			name = core.ShowName(n)
+		}
+		e.refuse("a claim writes a place, %s, and a claim is never run (ADR 0049): what it would write is the program's to write", name)
+	}
 	if _, ok := e.store[p.l]; !ok {
 		e.refuse("a place is written out of its scope (ADR 0205, P1)")
 	}
@@ -845,7 +858,11 @@ func (e *ev) leave(v Val, first int) Val {
 		return e.freeze(v)
 	case mapv:
 		if v.live {
-			return mapv{v.shape, e.one(ir.Stmt{Op: ir.OFreeze, Args: []ir.V{e.atom(v.v)}}), false, v.cap}
+			m := mapv{v.shape, e.one(ir.Stmt{Op: ir.OFreeze, Args: []ir.V{e.atom(v.v)}}), false, v.cap}
+			if xs, ok := e.inserted(v); ok {
+				e.insertedInto(m, xs, nil)
+			}
+			return m
 		}
 		return v
 	case tup:
@@ -1021,7 +1038,9 @@ func (e *ev) newBuffer(t Build, en *env) Val {
 	n := e.eval(t.N, en)
 	shape, ok := e.shape[t.id]
 	if t.Map {
-		return mapv{shape, e.one(ir.Stmt{Op: ir.ONewMap, Args: []ir.V{e.atom(n)}}), true, n}
+		m := mapv{shape, e.one(ir.Stmt{Op: ir.ONewMap, Args: []ir.V{e.atom(n)}}), true, n}
+		e.insertedInto(m, nil, nil)
+		return m
 	}
 	if !ok {
 		shape = dyn{-1}
@@ -1739,3 +1758,6 @@ func eliminator(k clo) bool {
 // PlantCaseShapeUnsaid applies a `case`'s eliminator to whatever it is given, the arities said alone
 // (TestACallbacksOptionIsItsHostsPoint's evaluator witness, eval/kinds_test.go).
 var PlantCaseShapeUnsaid bool
+
+// PlantClaimWriteTaken lets a claim's condition write a place it did not make, as before (TestAnAssertionIsNeverRun).
+var PlantClaimWriteTaken bool

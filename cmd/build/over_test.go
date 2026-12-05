@@ -71,6 +71,7 @@ func TestACallbackOverATable(t *testing.T) {
 	if out, err := runOn(t, twice, "go"); err != nil || out != "9223372036854775808" {
 		t.Errorf("two a call times 2^60: %q, %v; want 9223372036854775808", out, err)
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	ir.PlantCellStepUnit = true
 	out, err := runOn(t, twice, "go")
 	ir.PlantCellStepUnit = false

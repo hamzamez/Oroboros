@@ -51,6 +51,7 @@ func TestADoubleBesideARoundedDecimalIsRefused(t *testing.T) {
 			t.Errorf("%s: want the comparison refused for its reason, got %v", target, err)
 		}
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	ir.PlantSrcUnguarded = true
 	defer func() { ir.PlantSrcUnguarded = false }()
 	panicked := func() (p bool) {

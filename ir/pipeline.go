@@ -65,6 +65,20 @@ type Note struct {
 	Text string
 }
 
+// Say is the note as a driver prints it, of the unit name: each kind as cmd/gen's old path phrased it, so a driver that prints
+// only what has a text loses none (the evaluator printed no "in arbitrary precision", ADR 0150's report, 5(d)(iii)).
+func (n Note) Say(name string) string {
+	switch n.Kind {
+	case NoteFlattened:
+		return fmt.Sprintf("%s: %d product access(es) flattened", name, n.N)
+	case NoteBig:
+		return fmt.Sprintf("%s: %d operation(s) in arbitrary precision", name, n.N)
+	case NoteWord:
+		return fmt.Sprintf("%s: %d operation(s) or conversion(s) in the unsigned word", name, n.N)
+	}
+	return n.Text
+}
+
 // Entry takes one entry point through the pipeline. name is the unit's name,
 // for messages and the checks; irName is the lowered function's. note receives
 // each note as it is made, so a refusal later still follows the notes before it.

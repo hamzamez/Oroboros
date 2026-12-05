@@ -247,6 +247,11 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 				union(s.Res[0], s.Args[0]) // a restriction is a view: one representation
 			case OCall:
 				p := tg.Prims[s.Name]
+				// Δ'S SIDES ARE ONE CLASS (Theorem D): compared position by position, a literal table in read-only data and a
+				// host's []byte took two widths, and slices.Equal of an []int and a []byte did not build (ztable.go's the same)
+				if isTableDiagonal(tg, s) && !PlantDiagonalSidesApart {
+					union(s.Args[0], s.Args[1])
+				}
 				// A LENDING VARIANT (emit/lend.go): b′ is its lent buffer's last
 				// version, one class with it, which the λ writes and no
 				// declaration fixes; the host's own results follow

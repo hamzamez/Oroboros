@@ -71,6 +71,15 @@ func TestARationalOfAnySize(t *testing.T) {
 		t.Error("with PlantW5DoubleJoinRange, windows' rationals should be refused, so the witness can fail")
 	}
 	ir.PlantW5DoubleJoinRange = false
+	// the outliner's: a block whose loop yields a double word made a function, handing E across its boundary (W14)
+	func() {
+		defer newPath()()
+		ir.PlantDoubleOutlined = true
+		defer func() { ir.PlantDoubleOutlined = false }()
+		if _, err := runOnMayFail(t, rationals, "windows"); err == nil {
+			t.Error("ir.PlantDoubleOutlined: windows' rationals still build, so this test cannot see E outlined")
+		}
+	}()
 	ir.WordsOnly = true
 	defer func() { ir.WordsOnly = false }()
 	if out, err := runOn(t, rationals, "go"); err == nil {

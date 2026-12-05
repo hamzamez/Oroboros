@@ -13,6 +13,8 @@ import (
 // is at most its bound. The old compiler's emission is held byte for byte; the evaluator's was held by nothing, and TinyRetroPad
 // grew from 36,864 to 45,056 bytes unseen for a day.
 func TestTheEvaluatorsSizeIsHeld(t *testing.T) {
+	was := useEval
+	defer func() { useEval = was }()
 	f, err := os.Open(filepath.Join("..", "..", "gauntlet", "check", "evalsize.txt"))
 	if err != nil {
 		t.Fatal(err)
@@ -33,7 +35,7 @@ func TestTheEvaluatorsSizeIsHeld(t *testing.T) {
 		useEval = true
 		exe := filepath.Join(t.TempDir(), "p.exe")
 		err = run("../../targets", filepath.Join("..", "..", filepath.FromSlash(w[0])), w[1], exe, "../../lib", false, false, "")
-		useEval = false
+		useEval = was // the switch as this test found it (5(d)(ii): a reset to false ran the rest on the old path)
 		if err != nil {
 			t.Errorf("%s on %s: %v", w[0], w[1], err)
 			continue

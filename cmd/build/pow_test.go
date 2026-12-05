@@ -30,15 +30,20 @@ func TestAPowerPastTheWordIsHeldInZ(t *testing.T) {
 			t.Errorf("%s: %q, %v; want %s", target, out, err, powBigWant)
 		}
 	}
+	restore := oldPath() // the old compiler's lowering of ^, which this fault is of: it goes at step 5(e1)
 	ir.PlantPowBoundClipped = true
 	out, err := runOn(t, powBig, "go")
 	ir.PlantPowBoundClipped = false
+	restore()
 	if err == nil && out == powBigWant {
 		t.Error("the bound clipped to the word: 3^100 should wrap")
 	}
 	checked := "use io\n\nfn p(x ∈ -10..10, n ∈ 0..30) {\n" +
 		"    t = { var t := array { 0 }; t[0] := x ^ n; t }\n    t[0]\n}\n\n" +
-		"export fn main() {\n    xs = array { 3, 10 }\n    io.print_int(p(xs[0], 30))\n    io.print_int(p(xs[1], 19))\n}\n"
+		// the operands read at a loop's counter, the dynamic level: read at literal indices the evaluator folds 10^19 exactly
+		// (ADR 0009, 0156), and no power runs to trap
+		"export fn main() {\n    xs = array { 3, 10 }\n    loop k = 0 {\n        k < 1 -> { io.print_int(p(xs[k], 30)); io.print_int(p(xs[k + 1], 19)); again(k + 1) }\n" +
+		"        else -> ()\n    }\n}\n"
 	wordTables(t)
 	for _, target := range []string{"go", "js", "java", "windows"} {
 		out, trapped, err := runChecked(t, checked, target)

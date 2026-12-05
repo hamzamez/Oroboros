@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 308 planted faults, registered so that a memo can key on the active ones.
+// 313 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddressInferred":              &PlantAddressInferred,
@@ -55,6 +55,7 @@ func init() {
 		"PlantConjunctUnnamed":              &PlantConjunctUnnamed,
 		"PlantConstantClaimUndecided":       &PlantConstantClaimUndecided,
 		"PlantConstantInTheWord":            &PlantConstantInTheWord,
+		"PlantConstantIndicesUnread":        &PlantConstantIndicesUnread,
 		"PlantConstantNotSpined":            &PlantConstantNotSpined,
 		"PlantConstantSpined":               &PlantConstantSpined,
 		"PlantDeadArmAsks":                  &PlantDeadArmAsks,
@@ -63,6 +64,7 @@ func init() {
 		"PlantDiagonalAsInteger":            &PlantDiagonalAsInteger,
 		"PlantDiagonalIsAWords":             &PlantDiagonalIsAWords,
 		"PlantDiagonalOfReferences":         &PlantDiagonalOfReferences,
+		"PlantDiagonalSidesApart":           &PlantDiagonalSidesApart,
 		"PlantDigitFactsDropped":            &PlantDigitFactsDropped,
 		"PlantDigitRowBySpelling":           &PlantDigitRowBySpelling,
 		"PlantDivisionByKernel":             &PlantDivisionByKernel,
@@ -72,6 +74,7 @@ func init() {
 		"PlantDoubleNoCompose":              &PlantDoubleNoCompose,
 		"PlantDoubleNoIfJoins":              &PlantDoubleNoIfJoins,
 		"PlantDoubleNoJoins":                &PlantDoubleNoJoins,
+		"PlantDoubleOutlined":               &PlantDoubleOutlined,
 		"PlantDoubleShiftsPrinted":          &PlantDoubleShiftsPrinted,
 		"PlantDoubleUnbounded":              &PlantDoubleUnbounded,
 		"PlantDoubleUnspecialized":          &PlantDoubleUnspecialized,
@@ -127,6 +130,7 @@ func init() {
 		"PlantKeptTypingResult":             &PlantKeptTypingResult,
 		"PlantKernelWordsExpanded":          &PlantKernelWordsExpanded,
 		"PlantLastProductIsTheLargest":      &PlantLastProductIsTheLargest,
+		"PlantLatentCallPruned":             &PlantLatentCallPruned,
 		"PlantLcmAsMax":                     &PlantLcmAsMax,
 		"PlantLcmOneShort":                  &PlantLcmOneShort,
 		"PlantLemmaNoThreshold":             &PlantLemmaNoThreshold,
@@ -172,6 +176,7 @@ func init() {
 		"PlantNumberReturned":               &PlantNumberReturned,
 		"PlantNumeralOnFixedLimbs":          &PlantNumeralOnFixedLimbs,
 		"PlantNumeralResultInt":             &PlantNumeralResultInt,
+		"PlantOffsetUninstantiated":         &PlantOffsetUninstantiated,
 		"PlantOneVersion":                   &PlantOneVersion,
 		"PlantOutlineSlashDot":              &PlantOutlineSlashDot,
 		"PlantOverIgnored":                  &PlantOverIgnored,

@@ -46,9 +46,11 @@ func TestARuleAtAHostsArgumentIsItsExtension(t *testing.T) {
 		{"the claim read only unfolded", &core.PlantElementsUnfolded, hist, "0 <= x does not follow"},
 		{"the rule left at the host's argument", &emit.PlantRuleAtHostArg, rule, "never allocated"},
 	} {
+		restore := oldPath() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 		*f.on = true
 		_, err := buildAndRunNoExec(t, f.src, "js")
 		*f.on = false
+		restore()
 		if err == nil || !strings.Contains(err.Error(), f.says) {
 			t.Errorf("%s: want a refusal saying %q, got %v", f.name, f.says, err)
 		}

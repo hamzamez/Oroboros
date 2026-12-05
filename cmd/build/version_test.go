@@ -84,6 +84,7 @@ func TestAVersionIsOneValueOfItsTargetWhichIsFreed(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	emit.PlantPrimNoVersion = true
 	_, _, twice, _ = build(corpus[1:2])
 	emit.PlantPrimNoVersion = false

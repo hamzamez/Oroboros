@@ -32,6 +32,7 @@ export fn main() {
 			t.Errorf("%s: %q, %v; want %s", target, got, err, want)
 		}
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantOpenedByHint = true
 	defer func() { core.PlantOpenedByHint = false }()
 	if got, err := runOn(t, src, "go"); err != nil || got != "256272 16020 20756880 1297332" {

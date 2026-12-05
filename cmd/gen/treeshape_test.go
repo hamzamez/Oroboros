@@ -21,8 +21,9 @@ import (
 //
 // Each fault puts its form back: `space?` a function again, and four releases in the measured parser.
 func TestTheTreesScanIsOneSwitch(t *testing.T) {
+	was := useEval // the switch as this test found it, restored (5(d)(ii))
 	useEval = true
-	defer func() { useEval = false }()
+	defer func() { useEval = was }()
 	gen := func() string {
 		out := filepath.Join(t.TempDir(), "o.ll")
 		if err := run("../../targets", filepath.Join("..", "..", "examples", "json", "tree.oro"), "windows", out, "tree", "../../lib", false, ""); err != nil {

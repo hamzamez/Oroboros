@@ -49,9 +49,21 @@ func TestUTF8IsAnIsomorphism(t *testing.T) {
 			t.Errorf("%s: printed %q, %v; want %s", target, out, err, want)
 		}
 	}
+	// Δ's sides one class (ir/ztable.go, ir/final.go): apart, e("abc") in read-only data was an []int beside e("ab" ++ "c")'s
+	// []byte, and slices.Equal of the two did not build, on the evaluator
+	func() {
+		defer newPath()()
+		ir.PlantDiagonalSidesApart = true
+		defer func() { ir.PlantDiagonalSidesApart = false }()
+		if _, err := runOn(t, utf8Program, "go"); err == nil {
+			t.Error("PlantDiagonalSidesApart: the program built, so this test cannot see two widths compared")
+		}
+	}()
+	restore := oldPath() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantEncodeUnfolded = true
 	_, err := runOn(t, utf8Program, "go")
 	core.PlantEncodeUnfolded = false
+	restore()
 	if err == nil {
 		t.Error("e of a literal unfolded: b[3] should owe a length nothing states")
 	}
@@ -62,6 +74,7 @@ func TestUTF8IsAnIsomorphism(t *testing.T) {
 	if out, err := runOn(t, given, "go"); err != nil || out != "-1" {
 		t.Errorf("given strings: printed %q, %v; want -1", out, err)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantTableInvariant = true
 	_, err = runOn(t, given, "go")
 	emit.PlantTableInvariant = false

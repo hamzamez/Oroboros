@@ -129,6 +129,7 @@ func TestTinyRetroPadsMenus(t *testing.T) {
 		{`(0, ""), (57877`, `(0 - 1, ""), (57877`},               // a command below 0
 		{`"&Save"), (57859`, `"&Save" ++ string_of(0)), (57859`}, // a text with a NUL
 	})
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for name, p := range map[string]*bool{"PlantMixedTupleInterleaved": &emit.PlantMixedTupleInterleaved, "PlantRangesUnflattened": &ir.PlantRangesUnflattened} {
 		*p = true
 		_, err := besideTRP(t, trpMenus, "windows")
@@ -207,9 +208,11 @@ func trpModule(t *testing.T, src, want string, plant *bool, falses []struct{ fro
 		}
 	}
 	if plant != nil {
+		restore := oldPath() // the modules' faults are the old compiler's (core's): they go at step 5(e1)
 		*plant = true
 		_, err := besideTRP(t, src, "windows")
 		*plant = false
+		restore()
 		if err == nil {
 			t.Error("under its fault the module is accepted: the case cannot fail")
 		}

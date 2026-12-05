@@ -806,11 +806,21 @@ func (e *ev) oneSort(a, b Val) {
 	}
 	name := map[string]string{"int": "an integer", "num": "a number", "string": "a String", "bool": "a Bool", "table": "a table", "map": "a map"}
 	x, y := e.sortOf(a), e.sortOf(b)
+	// A HANDLE'S ONE OPERATION IS == WITHIN ITS KIND (ADR 0146): a window and a device context are two sets, as an integer and
+	// a String are. The kinds were read by no rule here, so `w == d` compiled. A refusal of sort, which no argument changes, so
+	// a definition nothing calls owes it too (Kinds, ADR 0204). PlantHandleKindsEqual.
+	if x != y && e.tg.HandleKind(x) && e.tg.HandleKind(y) && !PlantHandleKindsEqual {
+		panic(refusal{fmt.Sprintf("a handle's one operation is equality with a handle of its own kind, and these are %s and %s (ADR 0146)",
+			core.ShowSet(x), core.ShowSet(y)), true, false})
+	}
 	if name[x] == "" || name[y] == "" || x == y || (x == "int" || x == "num") && (y == "int" || y == "num") {
 		return
 	}
-	e.refuse("Δ_S is a relation on one sort S, and these are %s and %s, which no value is both of (ADR 0186)", name[x], name[y])
+	panic(refusal{fmt.Sprintf("Δ_S is a relation on one sort S, and these are %s and %s, which no value is both of (ADR 0186)", name[x], name[y]), true, false})
 }
+
+// PlantHandleKindsEqual lets an equality of two kinds of handle through (TestAHandleIsAHostTypeAndItsFailureANiche).
+var PlantHandleKindsEqual bool
 
 // PlantTwoSortsEqual lets an equality of two sorts through (TestAValueOfAnotherKindIsRefusedAtItsCall).
 var PlantTwoSortsEqual bool
@@ -984,7 +994,37 @@ func (e *ev) insert(m, k, x Val) Val {
 	}
 	args := append([]ir.V{e.atom(t.v), e.atom(k)}, e.atoms(xs)...)
 	e.writes(t.v, "an insert")
-	return mapv{shapeOf(x), e.one(ir.Stmt{Op: ir.OInsert, Args: args}), true, t.cap}
+	out := mapv{shapeOf(x), e.one(ir.Stmt{Op: ir.OInsert, Args: args}), true, t.cap}
+	if was, ok := e.inserted(t); ok {
+		e.insertedInto(out, was, x)
+	}
+	return out
+}
+
+// inserted is what was put into a map version made here since map(cap), and whether it is known.
+func (e *ev) inserted(m mapv) ([]Val, bool) {
+	d, ok := m.v.(dyn)
+	if !ok {
+		return nil, false
+	}
+	xs, known := e.mapIns[d.v]
+	return xs, known
+}
+
+// insertedInto records a map version made here: what was in it, and x put in it now.
+func (e *ev) insertedInto(m mapv, was []Val, x Val) {
+	d, ok := m.v.(dyn)
+	if !ok {
+		return
+	}
+	if e.mapIns == nil {
+		e.mapIns = map[ir.V][]Val{}
+	}
+	xs := append([]Val(nil), was...)
+	if x != nil {
+		xs = append(xs, x)
+	}
+	e.mapIns[d.v] = xs
 }
 
 // end is a range's least or greatest element.
@@ -1033,7 +1073,9 @@ func (e *ev) equal(a, b Val) (Val, bool) {
 		}
 		e.refuse("`==` between %s and %s: Δ_S is a relation on one sort S (ADR 0186)", e.nameOf(a), e.nameOf(b))
 	case clo, glob:
-		e.refuse("two functions are compared, which nothing decides (ADR 0186)")
+		// a refusal of sort, which no argument changes, so a definition nothing calls owes it too (Kinds, ADR 0204)
+		panic(refusal{"two functions are compared, and equality of functions is extensional, f = g iff f(x) = g(x) for every x, " +
+			"which no procedure decides (Rice): `==` is the diagonal of every first-order sort, and a function's is not computable (ADR 0186)", true, false})
 	case graph:
 		if y, ok := b.(graph); ok {
 			if len(x.vs) != len(y.vs) {

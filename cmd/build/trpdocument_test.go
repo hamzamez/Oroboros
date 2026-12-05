@@ -127,6 +127,7 @@ func TestTinyRetroPadsDocument(t *testing.T) {
 	}
 	// what the module needs: a value under an obligation has its body's type
 	// (seen where the definitions are inlined, which a kept call marked again makes them, trpwindow-2026-12-01)
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	emit.PlantMarkUntyped, core.PlantKeptMarkedAgain = true, true
 	_, err := besideTRP(t, trpDocument, "windows")
 	emit.PlantMarkUntyped, core.PlantKeptMarkedAgain = false, false

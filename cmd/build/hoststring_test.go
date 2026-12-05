@@ -93,6 +93,7 @@ export fn main() {
 		t.Errorf("the isomorphism's laws: %q, %v; want true true 10", out, err)
 	}
 
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for _, fault := range []struct {
 		name string
 		on   *bool

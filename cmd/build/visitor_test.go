@@ -54,6 +54,7 @@ func TestACountedIndexNeedsNoClamp(t *testing.T) {
 		}
 	}
 	lowers := "    ignore(winuser.EnumWindows(fn(h) { if k < 1 { k := 0 - 1; 1 } else { 0 } }))\n"
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for _, c := range []struct{ name, src string }{
 		{"a first value below 0", prog("0 - 1", "k + 1", "")},
 		{"a write that lowers it", prog("0", "k - 1", "")},

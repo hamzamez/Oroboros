@@ -181,6 +181,12 @@ func classesOf(tg *emit.Target, f *Func, resultFixed func(j int) bool, freeDiago
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
 			if freeDiagonal && isTableDiagonal(tg, s) {
+				// Δ's two sides are compared position by position, so they are one class (Theorem D): apart, a literal table
+				// folded to static data and a table made at run time took two widths, and Go's slices.Equal of an []int and a
+				// []byte did not build (TestUTF8IsAnIsomorphism, the evaluator by default). PlantDiagonalSidesApart.
+				if !PlantDiagonalSidesApart {
+					union(s.Args[0], s.Args[1])
+				}
 				continue
 			}
 			switch s.Op {
@@ -384,3 +390,6 @@ func (c *tclassOf) elements(s *Stmt) (eps V, put []V, read V) {
 	}
 	return -1, nil, -1
 }
+
+// PlantDiagonalSidesApart leaves Δ's two sides in classes of their own (TestUTF8IsAnIsomorphism).
+var PlantDiagonalSidesApart bool

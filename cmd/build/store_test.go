@@ -47,6 +47,7 @@ func TestAStoreIsDefinedOnItsTablesDomain(t *testing.T) {
 
 	// THE PLANTED FAULT, nothing owed at a store: the hole returns, and the
 	// program one past the end builds again.
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantStoreUnchecked = true
 	defer func() { emit.PlantStoreUnchecked = false }()
 	if _, err := buildAndRunNoExec(t, refused["one past the end"], "go"); err != nil {

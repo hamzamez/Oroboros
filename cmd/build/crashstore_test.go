@@ -71,6 +71,7 @@ export fn main() {
 			t.Errorf("%s: the loop should print 30: %q, %v", target, got, err)
 		}
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantCrashAtHeadStuck = true
 	_, err := runOnMayFail(t, put, "go")
 	core.PlantCrashAtHeadStuck = false

@@ -69,7 +69,18 @@ func (p *pruner) effect(s *Stmt) bool {
 	switch s.Op {
 	case OCall:
 		q, ok := p.tg.Prims[s.Name]
-		return !ok || !q.Pure
+		if !ok || !q.Pure {
+			return true
+		}
+		// A LATENT EFFECT IS ITS CALL'S (finding 139, ADR 0143): a pure host applying a λ that writes a cell has the λ's
+		// effect, so the call stays when its answer is unread. Dropped, its λ was left used 0 times (W16), EqualFunc's count.
+		// PlantLatentCallPruned drops it again.
+		for _, a := range s.Args {
+			if d := p.def[a]; d != nil && d.Op == OFn && len(d.Sub) == 1 && p.acts(d.Sub[0]) && !PlantLatentCallPruned {
+				return true
+			}
+		}
+		return false
 	case ORequire, OAssume, OCellSet, OCellRef, OCellFresh, OCellGet:
 		return true
 	case OAdd, OSub, OMul, ONeg:
@@ -287,3 +298,6 @@ func (p *pruner) sweep(r *Region) {
 		p.sweep(r.Else)
 	}
 }
+
+// PlantLatentCallPruned drops an unread pure call whose λ acts (TestALatentEffectKeepsTheCall).
+var PlantLatentCallPruned bool

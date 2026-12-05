@@ -24,6 +24,7 @@ func TestAnUnfoldingIsAFunctionOfItsDefinition(t *testing.T) {
 		}
 	}
 	core.DeltaStats()
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantDeltaChecked = true
 	defer func() { core.PlantDeltaChecked = false }()
 	for _, c := range [][2]string{{"examples/io/freq.oro", "go"}, {"examples/pe/pe.oro", "go"}, {"examples/io/wc.oro", "windows"},

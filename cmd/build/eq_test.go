@@ -6,6 +6,7 @@ import (
 
 	"oroboros/core"
 	"oroboros/emit"
+	"oroboros/eval"
 	"oroboros/ir"
 	"oroboros/ir/js"
 )
@@ -100,6 +101,15 @@ func TestEqualityIsTheDiagonal(t *testing.T) {
 			t.Errorf("%q: refused %v, want the reason %q", src.prog, err, src.why)
 		}
 	}
+	func() { // the evaluator's: a program with no main refused for that before what it says is decided
+		defer newPath()()
+		eval.PlantNoEntryFirst = true
+		defer func() { eval.PlantNoEntryFirst = false }()
+		if _, err := runOnMayFail(t, "export fn same(s ∈ String, n ∈ 0..9) (Bool) { s == n }\n", "go"); err != nil && strings.Contains(err.Error(), "one sort") {
+			t.Error("eval.PlantNoEntryFirst: the sort still said, so this test cannot see the order")
+		}
+	}()
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantDiagonalRefused = true
 	_, err := runOn(t, eqProgram, "go")
 	emit.PlantDiagonalRefused = false
@@ -128,6 +138,7 @@ func TestEqualityIsTheDiagonal(t *testing.T) {
 // their arity unread (the refinement layer reads one as a table's indexing);
 // every `=` typed as ℤ's (a string flows into an integer comparison).
 func TestEqualityFaultsAreRefused(t *testing.T) {
+	defer oldPath()() // the old compiler's faults (core's, and IR rules its lowering reaches): they go at step 5(e1)
 	for _, c := range []struct {
 		plant *bool
 		src   string
@@ -180,6 +191,7 @@ func TestAMapsLengthComparedIsItsDomains(t *testing.T) {
 	if out, err := runOn(t, mapLenProgram, "windows"); err != nil || out != want {
 		t.Errorf("printed %q, %v; want %s", out, err, want)
 	}
+	defer oldPath()() // the old compiler's lowering, which these faults are of: they go at step 5(e1)
 	for _, plant := range []*bool{&ir.PlantMapLenPiKept, &ir.PlantMapResultKept} {
 		*plant = true
 		out, err := runOn(t, mapLenProgram, "windows")

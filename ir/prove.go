@@ -2080,7 +2080,27 @@ func (x *prover) cellRead(s *Stmt) string {
 func resultSaid(f *Func, s *Stmt) string {
 	c := s.Claim
 	if PlantResultIntervalUnsaid || !strings.HasPrefix(c.Say, "the body does not establish") || len(s.Args) != 1 ||
-		len(f.facts) != f.NV() || !strings.HasPrefix(f.Types[s.Args[0]], "int") {
+		len(f.facts) != f.NV() {
+		return ""
+	}
+	// a table's: its elements' interval, as the old compiler said it (": its elements are [0, 1000]")
+	if isTable(f.Types[s.Args[0]]) {
+		if x := f.facts[s.Args[0]]; x.hasEl && !x.el.bot && (strings.HasPrefix(c.Say, "the body does not establish that its result is in") ||
+			strings.HasPrefix(c.Say, "the body does not establish that what it leaves")) {
+			return ": its elements are " + termShow(x.el)
+		}
+		return ""
+	}
+	if !strings.HasPrefix(f.Types[s.Args[0]], "int") {
+		return ""
+	}
+	if strings.HasPrefix(c.Say, "the body does not establish that its result is in") { // one of a table's or a map's
+		if r := f.facts[s.Args[0]].v; !r.bot {
+			if strings.HasSuffix(c.What, "of its result's values") {
+				return ": its values are " + termShow(r)
+			}
+			return ": its elements are " + termShow(r)
+		}
 		return ""
 	}
 	r := f.facts[s.Args[0]].v

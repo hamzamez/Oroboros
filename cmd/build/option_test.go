@@ -65,6 +65,7 @@ func TestAnOptionAtAPointerFieldIsANicheAtNull(t *testing.T) {
 	if n := numbers(t, noHandle, "windows", 2); n[0] != 1 || n[1] != -1 {
 		t.Errorf("without the mask ShellExecuteExA %d, hProcess %d, want 'none (-1)", n[0], n[1])
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	core.PlantOptionReadSome = true
 	defer func() { core.PlantOptionReadSome = false }()
 	exe, err := buildAndRunNoExec(t, noHandle, "windows")
@@ -75,6 +76,7 @@ func TestAnOptionAtAPointerFieldIsANicheAtNull(t *testing.T) {
 	if out, err := program(exe).CombinedOutput(); err == nil && strings.Join(strings.Fields(string(out)), " ") == "1 -1" {
 		t.Errorf("with the retraction's niche dropped a NULL handle still reads 'none: the case cannot fail")
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	core.PlantOptionNoneNotNull = true
 	defer func() { core.PlantOptionNoneNotNull = false }()
 	exe, err = buildAndRunNoExec(t, run, "windows")
@@ -88,6 +90,7 @@ func TestAnOptionAtAPointerFieldIsANicheAtNull(t *testing.T) {
 	if _, err := buildAndRunNoExec(t, bad, "windows"); err == nil || !strings.Contains(err.Error(), "nulfree") {
 		t.Errorf("an optional string holding a NUL: %v, want a refusal naming nulfree", err)
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	core.PlantOptionStringUnclaimed = true
 	defer func() { core.PlantOptionStringUnclaimed = false }()
 	_, err = buildAndRunNoExec(t, bad, "windows")
@@ -95,6 +98,7 @@ func TestAnOptionAtAPointerFieldIsANicheAtNull(t *testing.T) {
 	if err != nil {
 		t.Errorf("with the optional string unclaimed it is still refused (%v): the case cannot fail", err)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantRefUnresolved = true
 	defer func() { emit.PlantRefUnresolved = false }()
 	_, err = buildAndRunNoExec(t, run, "windows")
@@ -134,6 +138,7 @@ export fn main() {
 			t.Errorf("%s: RegisterClassA %d, UnregisterClassA under the instance %d, under none %d, want 1 1 0", target, n[0], n[1], n[2])
 		}
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantOptionSomeNull = true
 	defer func() { core.PlantOptionSomeNull = false }()
 	n := numbers(t, src, "windows", 3)

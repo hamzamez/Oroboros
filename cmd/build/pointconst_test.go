@@ -99,6 +99,7 @@ func TestAStaticNumeralIsNeverReleased(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	ir.PlantStaticNumeralEscapes = true
 	got, err := runOnMayFail(t, src, "windows")
 	ir.PlantStaticNumeralEscapes = false

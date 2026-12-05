@@ -97,6 +97,8 @@ type outliner struct {
 	inLoop map[*Region]bool
 	// erased is, of each function, each π erased and its source: a block shaped before the erasure names it among its arguments
 	erased map[*Func]map[V]V
+	// dbl is, of each function, the double word's values, which no block hands across its boundary (doubleCrosses)
+	dbl map[*Func]map[V]bool
 }
 
 // guard says a statement is a comparison: the language's, or a host's the verifier reads as one (callRel), pure, so made again where
@@ -221,7 +223,7 @@ func (o *outliner) innermost(f *Func, r *Region) []*block {
 			if marked(body) {
 				continue // a block below it is a call first
 			}
-			if n := size(body); n < o.small || o.guardedIn(f, body) || o.chosenAfter(f, r, end, body) {
+			if n := size(body); n < o.small || o.guardedIn(f, body) || o.chosenAfter(f, r, end, body) || o.doubleCrosses(f, r, end, body) {
 				r.Stmts = append(append(r.Stmts[:at:at], r.Stmts[at+1:end]...), r.Stmts[end+1:]...)
 				again = true
 				break
@@ -989,3 +991,43 @@ var PlantOutlineSlashDot bool
 // PlantLenCopiedFree makes every length a block reads again inside it, as first built: a table's length read after its release
 // (TestALengthIsNotReadAfterItsTable).
 var PlantLenCopiedFree bool
+
+// doubleCrosses says a block would hand a value of the double word across its function's boundary, as an argument or a
+// result: E is a term computed in place (ADR 0103, 0153; W14), never a function's value, so the block stays where it is.
+// rational's halves, its loop's double-word value yielded out of the outlined block, did not verify. PlantDoubleOutlined.
+func (o *outliner) doubleCrosses(f *Func, r *Region, end int, body []Stmt) bool {
+	if PlantDoubleOutlined {
+		return false
+	}
+	if o.dbl == nil {
+		o.dbl = map[*Func]map[V]bool{}
+	}
+	d, ok := o.dbl[f]
+	if !ok {
+		d = Doubles(f)
+		o.dbl[f] = d
+	}
+	if len(d) == 0 {
+		return false
+	}
+	for _, v := range freeIn(&Region{Stmts: body, T: TYield}) {
+		if d[v] {
+			return true
+		}
+	}
+	made := map[V]bool{}
+	for i := range body {
+		for _, v := range body[i].Res {
+			made[v] = true
+		}
+	}
+	for _, v := range freeIn(&Region{Stmts: r.Stmts[end+1:], T: r.T, Args: r.Args, Cond: r.Cond, Then: r.Then, Else: r.Else}) {
+		if made[v] && d[v] {
+			return true
+		}
+	}
+	return false
+}
+
+// PlantDoubleOutlined outlines a block whatever of the double word crosses it (TestARationalOfAnySize).
+var PlantDoubleOutlined bool

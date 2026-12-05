@@ -56,6 +56,7 @@ export fn main() {
 			t.Errorf("%s: GetMenuItemInfoA's text read back as %v, want %v", target, n, want)
 		}
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	core.PlantTableFieldUncopied = true
 	defer func() { core.PlantTableFieldUncopied = false }()
 	n := numbers(t, src, "windows", 6)
@@ -121,6 +122,7 @@ export fn main() {
 	if _, err := buildAndRunNoExec(t, src, "windows"); err == nil || !strings.Contains(err.Error(), "len(dwTypeData)") {
 		t.Errorf("a table whose length may pass a UINT: %v, want a refusal naming len(dwTypeData)", err)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantTableLengthUnclaimed = true
 	defer func() { core.PlantTableLengthUnclaimed = false }()
 	_, err := buildAndRunNoExec(t, src, "windows")

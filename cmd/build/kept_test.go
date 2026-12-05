@@ -72,6 +72,7 @@ fn show(n ∈ 0..1000) () {
 // or a buffer captured; a definition's block taken for main's; the handing on unread; the
 // loop's variable captured and not its value.
 func TestAKeptFunctionsStateIsTheEntryPoints(t *testing.T) {
+	defer oldPath()() // the old compiler's keeping (ADR 0113), which the evaluator's outlining by shape replaces (step 3): it goes at 5(e1)
 	counter := keptHead + `
 export fn main() {
     var n := 0
@@ -136,6 +137,7 @@ export fn main() {
 			t.Errorf("%s: %q, %v; want %s", what, got, err, c[2])
 		}
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for what, c := range map[string]struct {
 		plant     *bool
 		src, want string
@@ -178,6 +180,7 @@ export fn main() {
 			t.Errorf("%s: want it refused (%s), got %v", what, c[1], err)
 		}
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantKeptCaptures = true
 	for _, what := range []string{"a loop's cell", "a lent cell", "a buffer"} {
 		_, err := onPage(t, refused[what][0], "")
@@ -253,6 +256,7 @@ export fn main() {
 	if got, err := onPage(t, src, ""); err != nil || got != "x" {
 		t.Errorf("%q, %v; want x", got, err)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantUnitIsArgument = true
 	_, err := onPage(t, src, "")
 	emit.PlantUnitIsArgument = false

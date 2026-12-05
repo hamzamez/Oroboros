@@ -86,6 +86,7 @@ export fn main() {
 		{&emit.PlantNoLiteralProduct, "the literal of tuples unflattened", 3},
 		{&ir.PlantReadShapeLoose, "any application read as a map", 4},
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for _, f := range faults {
 		*f.plant = true
 		_, err := buildOnly(t, progs[f.prog].src, "go")

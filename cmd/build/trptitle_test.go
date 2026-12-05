@@ -54,6 +54,7 @@ func TestTinyRetroPadsTitle(t *testing.T) {
 	}
 	// what the module's claims need: its parameter's set a premise of its ensure, a join's component its arms' values, the length of a
 	// table that is a term, and where a table was stored
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for name, p := range map[string]*bool{"PlantParamSetNoPremise": &emit.PlantParamSetNoPremise, "PlantJoinsValueUnread": &emit.PlantJoinsValueUnread,
 		"PlantTermsLengthOpaque": &emit.PlantTermsLengthOpaque, "PlantStoreNoWitness": &emit.PlantStoreNoWitness} {
 		*p = true
@@ -63,12 +64,14 @@ func TestTinyRetroPadsTitle(t *testing.T) {
 			t.Errorf("%s: the module is accepted, so the case cannot fail", name)
 		}
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	core.PlantUnwrittenCellHandedBack = true
 	_, err := besideTRP(t, trpTitle, "windows")
 	core.PlantUnwrittenCellHandedBack = false
 	if err == nil {
 		t.Error("with a cell a loop does not write a value of its own the module is accepted: the case cannot fail")
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	core.PlantArgumentsEnsureForgotten = true
 	_, err = besideTRP(t, trpTitle, "windows")
 	core.PlantArgumentsEnsureForgotten = false

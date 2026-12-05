@@ -29,6 +29,7 @@ func TestAStructTheHostKeeps(t *testing.T) {
 	if err != nil || got != "1" {
 		t.Errorf("with its size unwritten: %q, %v; want CDERR_STRUCTSIZE, 1: the case cannot fail", got, err)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantCbFnMarkedTwice = true
 	_, err = buildAndRunNoExec(t, find, "windows")
 	core.PlantCbFnMarkedTwice = false

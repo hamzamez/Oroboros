@@ -40,6 +40,7 @@ func TestACallsSortClaimIsDecidedAtTheCall(t *testing.T) {
 		if got, err := runOnMayFail(t, holds, target); err != nil || got != "12" {
 			t.Errorf("%s: true claims at calls should build and print 12, got %q, %v", target, got, err)
 		}
+		defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 		core.PlantSortClaimDropped = true
 		for _, s := range []string{unread, dead} {
 			if _, err := runOnMayFail(t, s, target); err != nil {
@@ -68,6 +69,7 @@ func TestADiscardedCallOwesItsContract(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), "declared in 0..9") {
 			t.Errorf("%s: a discarded call's range should be refused, got %v", target, err)
 		}
+		defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 		core.PlantDeadClaimDropped = true
 		got, err := runOnMayFail(t, src, target)
 		core.PlantDeadClaimDropped = false
@@ -91,6 +93,7 @@ func TestAClaimsCopyIsNoUse(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "`array`(2, 3, 5, 7, 11)[5] is an indexing") {
 		t.Errorf("the table read once should be substituted, its index refused as the literal's; got %v", err)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantClaimCounted = true
 	_, err = runOnMayFail(t, src, "go")
 	core.PlantClaimCounted = false
@@ -143,6 +146,7 @@ func TestAWhereMarkStaysUnderItsBinder(t *testing.T) {
 	if got, err := runOnMayFail(t, src, "go"); err != nil || got != "usage" {
 		t.Errorf("with the claim reduced as a where, the binder rule should keep it right: got %q, %v", got, err)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantWhereLeavesItsBinder = true
 	_, err := runOnMayFail(t, src, "go")
 	core.PlantWhereLeavesItsBinder, core.PlantSortClaimReducedAsWhere = false, false

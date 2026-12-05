@@ -209,6 +209,9 @@ func termMentions(t *Term, name string) bool {
 	return false
 }
 
+// IsLifted is whether a definition's name is a λ lifted by ADR 0158, whose free locals carry no set.
+func IsLifted(n string) bool { return strings.Contains(n, lambdaMark) }
+
 // showLifted is a lifted λ's name as a message writes it: `the λ at line 3`.
 func showLifted(n string) (string, bool) {
 	i := strings.Index(n, lambdaMark)

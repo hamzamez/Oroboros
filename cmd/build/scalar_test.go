@@ -38,6 +38,7 @@ func TestAScalarIsHeldWhereItsRangeIsRun(t *testing.T) {
 	if err != nil || got != want {
 		t.Fatalf("windows32: %q, %v; want windows's %q", got, err, want)
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	llvm.PlantScalarWide = true
 	exe, err := buildAndRunNoExec(t, wideSrc, "windows32")
 	llvm.PlantScalarWide = false

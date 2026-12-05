@@ -73,6 +73,7 @@ export fn main() { io.print_int(width(array { 195, 169, 33 }, 0)) }
 	if out == want {
 		t.Error("a view given to a host whose answer is a part of it should read what was stored after")
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantHostRuleMoved = true
 	_, err := runOnMayFail(t, once, "go")
 	core.PlantHostRuleMoved = false

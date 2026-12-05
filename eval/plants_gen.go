@@ -4,7 +4,7 @@ package eval
 
 import "oroboros/core"
 
-// 44 planted faults, registered so that a memo can key on the active ones.
+// 54 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAddressNoKind":            &PlantAddressNoKind,
@@ -17,9 +17,11 @@ func init() {
 		"PlantBoxTakesAnyTable":         &PlantBoxTakesAnyTable,
 		"PlantCallbackAnswerUnread":     &PlantCallbackAnswerUnread,
 		"PlantCallbackUseCountedEval":   &PlantCallbackUseCountedEval,
+		"PlantCasePartsOwed":            &PlantCasePartsOwed,
 		"PlantCaseShapeUnsaid":          &PlantCaseShapeUnsaid,
 		"PlantClaimSaidAsParameter":     &PlantClaimSaidAsParameter,
 		"PlantClaimUnsaid":              &PlantClaimUnsaid,
+		"PlantClaimWriteTaken":          &PlantClaimWriteTaken,
 		"PlantConditionAnyKind":         &PlantConditionAnyKind,
 		"PlantConstTableAtTop":          &PlantConstTableAtTop,
 		"PlantConstantClaimUnread":      &PlantConstantClaimUnread,
@@ -29,19 +31,26 @@ func init() {
 		"PlantFalseUnsaid":              &PlantFalseUnsaid,
 		"PlantFunctionStatementDropped": &PlantFunctionStatementDropped,
 		"PlantGeneralVerdict":           &PlantGeneralVerdict,
+		"PlantHandleKindsEqual":         &PlantHandleKindsEqual,
 		"PlantHostAnswerUnnamed":        &PlantHostAnswerUnnamed,
 		"PlantHostSetUnread":            &PlantHostSetUnread,
 		"PlantHostStringTaken":          &PlantHostStringTaken,
 		"PlantImpureArrowUndecided":     &PlantImpureArrowUndecided,
 		"PlantLentValueShared":          &PlantLentValueShared,
 		"PlantLoopWritesValues":         &PlantLoopWritesValues,
+		"PlantMapResultUnclaimed":       &PlantMapResultUnclaimed,
+		"PlantMapValuesAssumed":         &PlantMapValuesAssumed,
+		"PlantNoEntryFirst":             &PlantNoEntryFirst,
 		"PlantNoHostTableBoxed":         &PlantNoHostTableBoxed,
 		"PlantNoStaticTables":           &PlantNoStaticTables,
 		"PlantOpenEndUnbound":           &PlantOpenEndUnbound,
 		"PlantOwnEachRound":             &PlantOwnEachRound,
 		"PlantPayloadUnowed":            &PlantPayloadUnowed,
 		"PlantProgramTableUnboxed":      &PlantProgramTableUnboxed,
+		"PlantRangeByName":              &PlantRangeByName,
+		"PlantSetNameUnfolded":          &PlantSetNameUnfolded,
 		"PlantStampBlindToHosts":        &PlantStampBlindToHosts,
+		"PlantStmtResultUnbound":        &PlantStmtResultUnbound,
 		"PlantStringIndexed":            &PlantStringIndexed,
 		"PlantSumComponentWhole":        &PlantSumComponentWhole,
 		"PlantTailSortsUnchecked":       &PlantTailSortsUnchecked,
@@ -50,6 +59,7 @@ func init() {
 		"PlantUncanonical":              &PlantUncanonical,
 		"PlantUnitClaimUnread":          &PlantUnitClaimUnread,
 		"PlantUnknownSumPlain":          &PlantUnknownSumPlain,
+		"PlantUnstatedAtUnknowns":       &PlantUnstatedAtUnknowns,
 		"PlantWhereByParameters":        &PlantWhereByParameters,
 	})
 }

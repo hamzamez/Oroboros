@@ -108,6 +108,7 @@ func TestAHandleThatIsAnAddressIsAKind(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	emit.PlantRefFieldOpaque = true
 	_, err = buildOnly(t, string(once), "windows")
 	emit.PlantRefFieldOpaque = false

@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"oroboros/core"
+	"oroboros/eval"
 	"oroboros/emit"
 	"oroboros/ir"
 )
@@ -107,6 +108,7 @@ export fn main() {
 	core.PlantEnsureAnyValue = true
 	got, err := runOnMayFail(t, lent, "go")
 	core.PlantEnsureAnyValue = false
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantLentResultWhole = true
 	_, lerr := runOnMayFail(t, strings.Replace(lent, "assert r == b[0]", "", 1), "go")
 	emit.PlantLentResultWhole = false
@@ -158,6 +160,7 @@ export fn main() {
 			t.Errorf("%s, false: want it refused, got %v", what, err)
 		}
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantLentAscribedWhole = true
 	_, herr := runOnMayFail(t, good["a half-line"], "go")
 	core.PlantLentAscribedWhole = false
@@ -224,6 +227,7 @@ fn both(a ∈ Array(0..9) linear, b ∈ Array(0..9) linear) () where len(a) > 0 
 			t.Errorf("%s: want it refused", what)
 		}
 		if what == "one taken for the other" {
+			defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 			emit.PlantPrimedComponentShifted = true
 			_, err := runOnMayFail(t, s, "go")
 			emit.PlantPrimedComponentShifted = false
@@ -289,12 +293,22 @@ export fn main() {
 	if _, err := runOnMayFail(t, src, "go"); err == nil || !strings.Contains(err.Error(), "writes a place") {
 		t.Errorf("an assertion that writes: want it refused, got %v", err)
 	}
+	restore := oldPath() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	core.PlantAssertedWriteLost = true
 	_, err := runOnMayFail(t, src, "go")
 	core.PlantAssertedWriteLost = false
+	restore()
 	if err != nil && strings.Contains(err.Error(), "writes a place") {
 		t.Errorf("the plant unseen: %v", err)
 	}
+	func() { // the evaluator's: a claim decided as a formula, its write taken and lost
+		defer newPath()()
+		eval.PlantClaimWriteTaken = true
+		defer func() { eval.PlantClaimWriteTaken = false }()
+		if _, err := runOnMayFail(t, src, "go"); err != nil && strings.Contains(err.Error(), "writes a place") {
+			t.Errorf("eval.PlantClaimWriteTaken: still refused, so this test cannot see it: %v", err)
+		}
+	}()
 	stale := head + "    assert b[1] == 2\n    b[1] := 7\n    assert b[1] == 2\n    io.print_int(b[1] + n)\n}\n"
 	if _, err := runOnMayFail(t, stale, "go"); err == nil || !strings.Contains(err.Error(), "assert") {
 		t.Errorf("an assertion of the value before a write, after it: want it refused, got %v", err)

@@ -98,6 +98,7 @@ func TestAPreorderIsReadThroughItsRank(t *testing.T) {
 	if err == nil {
 		t.Error("with no rank reading, the chain of sixteen should pass the budget and be refused")
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantRankUnlicensed = true
 	_, err = buildAndRunNoExec(t, antisym, "go")
 	emit.PlantRankUnlicensed = false
@@ -158,6 +159,7 @@ func TestARankOverARangeIsGuarded(t *testing.T) {
 	if err == nil {
 		t.Error("the rank over ℤ only: the chain over 0..9 should pass the budget and be refused")
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantRankUnguarded = true
 	_, err = buildAndRunNoExec(t, outside, "go")
 	emit.PlantRankUnguarded = false

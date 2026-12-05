@@ -12,6 +12,8 @@ import (
 // wrong answer is listed, by either compiler; refusals are counted by their first words. A measurement: ORO_RANDOM=N (10000) runs
 // N seeds from ORO_SEED (or 1).
 func TestRandomProgramsAtScale(t *testing.T) {
+	was := useEval // the switch as this test found it, restored at its end (5(d)(ii))
+	defer func() { useEval = was }()
 	n, _ := strconv.Atoi(os.Getenv("ORO_RANDOM"))
 	if n == 0 {
 		t.Skip("a measurement: ORO_RANDOM=10000")

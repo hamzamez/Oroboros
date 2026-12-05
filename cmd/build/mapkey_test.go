@@ -97,6 +97,7 @@ func TestAMapOfEveryKeyWithAnEquality(t *testing.T) {
 	if err == nil && out == mapKeysWant {
 		t.Error("a plain object should answer for toString")
 	}
+	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantKeysMove = true
 	_, err = runOn(t, mapKeys, "go")
 	emit.PlantKeysMove = false

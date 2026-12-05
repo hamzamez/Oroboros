@@ -83,6 +83,7 @@ func TestABufferWrittenInAnOrderedHost(t *testing.T) {
 	if out, err := runOn(t, js, "js"); err != nil || out != "2 3 0" || !strings.Contains(lastCode, "new Uint32Array(16)") {
 		t.Errorf("the histogram's table by its fixpoint should be a Uint32Array: %v", err)
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	ir.PlantLentFactFromOperand = true
 	if out, err := runOn(t, js, "js"); err != nil || out != "2 3 0" || strings.Contains(lastCode, "new Uint32Array(16)") {
 		t.Errorf("with the region's fixpoint off the table should lose its representation, the fault seen: %v", err)

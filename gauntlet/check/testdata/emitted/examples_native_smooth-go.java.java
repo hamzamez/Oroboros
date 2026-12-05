@@ -4,52 +4,50 @@ public final class examples_native_smooth-go.java {
 	public static double[] genSmooth(double[] v0) {
 		final int v4 = v0.length;
 		final int v6 = (v4 - 2);
-		final double[] v8 = new double[v6];
-		double[] v7 = null;
-		double[] v11 = v8;
-		int v12 = 0;
-		for (;; v12 = (v12 + 1)) {
-			final boolean v13 = (v12 >= v6);
-			if (v13) {
+		final double[] v7 = new double[v6];
+		int v10 = 0;
+		double[] v11 = v7;
+		for (;; v10 = (v10 + 1)) {
+			final boolean v12 = (v10 >= v6);
+			if (v12) {
 				break;
 			}
-			final double v18 = v0[v12];
-			final int v20 = (v12 + 1);
-			final double v21 = v0[v20];
-			final double v22 = (v18 + v21);
-			final int v24 = (v12 + 2);
-			final double v25 = v0[v24];
-			final double v26 = (v22 + v25);
-			final double v28 = (v26 / 3.0);
-			v11[v12] = v28;
+			final double v17 = v0[v10];
+			final int v19 = (v10 + 1);
+			final double v20 = v0[v19];
+			final double v21 = (v17 + v20);
+			final int v23 = (v10 + 2);
+			final double v24 = v0[v23];
+			final double v25 = (v21 + v24);
+			final double v27 = (v25 / 3.0);
+			v11[v10] = v27;
 			continue;
 		}
-		v7 = v11;
-		return v7;
+		return v11;
 	}
 
 	public static double[] genSmoothInto(double[] v0, double[] v1) {
-		final int v12 = v1.length;
-		final int v14 = (v12 - 2);
-		double[] v17 = v0;
-		int v18 = 0;
-		for (;; v18 = (v18 + 1)) {
-			final boolean v19 = (v18 >= v14);
-			if (v19) {
+		final int v8 = v1.length;
+		final int v10 = (v8 - 2);
+		int v13 = 0;
+		double[] v14 = v0;
+		for (;; v13 = (v13 + 1)) {
+			final boolean v15 = (v13 >= v10);
+			if (v15) {
 				break;
 			}
-			final double v24 = v1[v18];
-			final int v26 = (v18 + 1);
+			final double v20 = v1[v13];
+			final int v22 = (v13 + 1);
+			final double v23 = v1[v22];
+			final double v24 = (v20 + v23);
+			final int v26 = (v13 + 2);
 			final double v27 = v1[v26];
 			final double v28 = (v24 + v27);
-			final int v30 = (v18 + 2);
-			final double v31 = v1[v30];
-			final double v32 = (v28 + v31);
-			final double v34 = (v32 / 3.0);
-			v17[v18] = v34;
+			final double v30 = (v28 / 3.0);
+			v14[v13] = v30;
 			continue;
 		}
-		return v17;
+		return v14;
 	}
 
 }

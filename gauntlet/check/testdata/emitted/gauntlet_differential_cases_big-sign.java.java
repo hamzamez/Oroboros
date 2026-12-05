@@ -6,21 +6,23 @@ public final class gauntlet_differential_cases_big-sign.java {
     private static final java.math.BigInteger oroBig2 = new java.math.BigInteger("-1606938044258990275541962092341162602522202993782792835301376");
 
 	public static java.math.BigInteger genCalc(int v0) {
-		final boolean v25 = (v0 == 0);
-		java.math.BigInteger v26 = null;
-		if (v25) {
-			final java.math.BigInteger v29 = (java.math.BigInteger.valueOf(0));
-			v26 = v29;
+		final boolean v2 = (v0 == 0);
+		java.math.BigInteger v3 = null;
+		if (v2) {
+			final java.math.BigInteger v6 = (java.math.BigInteger.valueOf(0));
+			v3 = v6;
 		} else {
-			final boolean v32 = (v0 == 1);
-			if (v32) {
-				v26 = oroBig0;
+			final boolean v9 = (v0 == 1);
+			java.math.BigInteger v10 = null;
+			if (v9) {
+				v10 = oroBig0;
 			} else {
-				v26 = oroBig1;
+				v10 = oroBig1;
 			}
+			v3 = v10;
 		}
-		final java.math.BigInteger v37 = (oroBig2.subtract(v26));
-		return v37;
+		final java.math.BigInteger v54 = (oroBig2.subtract(v3));
+		return v54;
 	}
 
 }

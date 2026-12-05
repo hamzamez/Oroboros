@@ -10,9 +10,9 @@ public final class examples_native_generic-win.java {
 			if (v7) {
 				break;
 			}
-			final double v14 = v0[v6];
-			final double v15 = (v5 + v14);
-			v5 = v15;
+			final double v12 = v0[v6];
+			final double v13 = (v5 + v12);
+			v5 = v13;
 			continue;
 		}
 		return v5;

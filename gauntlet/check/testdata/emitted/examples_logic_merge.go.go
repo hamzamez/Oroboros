@@ -5,102 +5,118 @@ package gauntlet
 import "fmt"
 import "strconv"
 
-func GenMain() int {
-	v3 := []byte{1, 4, 9}
-	v8 := []byte{2, 3, 10, 11}
-	v9 := len(v3)
-	v10 := len(v8)
-	v11 := (v9 + v10)
-	v13 := make([]byte, v11)
-	var v12 []byte
-	v17 := v13
-	var v18 int = 0
-	var v19 int = 0
+var oroGentbl17b4253eecaebccd___int = []int{10, 21, 31}
+var oroGentbl31e966dc63b80795___int = []int{1, 4, 9}
+var oroGentbld5ffa43fd64b09b3___int = []int{2, 3, 10, 11}
+var oroGentble698b87fb0382aff___int = []int{11, 2}
+
+func GenMain() {
+	v1 := make([]byte, 7)
+	var v5 int = 0
+	var v6 int = 0
+	v7 := v1
 	for {
-		v24 := len(v3)
-		if ((v18 < v24) && ((v19 < len(v8)) && (int(v3[v18]) <= int(v8[v19])))) {
-			v17[(v18 + v19)] = byte(int(v3[v18]))
-			v18 = (v18 + 1)
+		var v18 bool
+		if (v5 < 3) {
+			var v22 bool
+			if (v6 < 4) {
+				v24 := oroGentbl31e966dc63b80795___int
+				v26 := oroGentbld5ffa43fd64b09b3___int
+				v22 = (v24[v5] <= v26[v6])
+			} else {
+				v22 = false
+			}
+			v18 = v22
+		} else {
+			v18 = false
+		}
+		if v18 {
+			v38 := oroGentbl31e966dc63b80795___int
+			v7[(v5 + v6)] = byte(v38[v5])
+			v5 = (v5 + 1)
 			continue
 		}
-		v47 := len(v3)
-		if ((v18 < v47) && (v19 < len(v8))) {
-			v17[(v18 + v19)] = byte(int(v8[v19]))
-			v19 = (v19 + 1)
+		if ((v5 < 3) && (v6 < 4)) {
+			v55 := oroGentbld5ffa43fd64b09b3___int
+			v7[(v5 + v6)] = byte(v55[v6])
+			v6 = (v6 + 1)
 			continue
 		}
-		v62 := len(v3)
-		if (v18 < v62) {
-			v17[(v18 + v19)] = byte(int(v3[v18]))
-			v18 = (v18 + 1)
+		if (v5 < 3) {
+			v64 := oroGentbl31e966dc63b80795___int
+			v7[(v5 + v6)] = byte(v64[v5])
+			v5 = (v5 + 1)
 			continue
 		}
-		v73 := len(v8)
-		if (v19 < v73) {
-			v17[(v18 + v19)] = byte(int(v8[v19]))
-			v19 = (v19 + 1)
+		if (v6 < 4) {
+			v74 := oroGentbld5ffa43fd64b09b3___int
+			v7[(v5 + v6)] = byte(v74[v6])
+			v6 = (v6 + 1)
 			continue
 		}
 		break
 	}
-	v12 = v17
-	var v86 int = 0
-	for ; ; v86 = (v86 + 1) {
-		if (v86 < len(v12)) {
-			fmt.Println((strconv.Itoa(int(v12[v86]))))
+	var v82 int = 0
+	for ; ; v82 = (v82 + 1) {
+		if (v82 < len(v7)) {
+			fmt.Println((strconv.Itoa(int(v7[v82]))))
 			continue
 		}
 		break
 	}
-	v104 := []byte{10, 21, 31}
-	v107 := []byte{11, 2}
-	v108 := len(v104)
-	v109 := len(v107)
-	v110 := (v108 + v109)
-	v112 := make([]byte, v110)
-	var v111 []byte
-	v116 := v112
-	var v117 int = 0
-	var v118 int = 0
+	v96 := make([]byte, 5)
+	var v100 int = 0
+	var v101 int = 0
+	v102 := v96
 	for {
-		v123 := len(v104)
-		v125 := ((v117 < v123) && ((v118 < len(v107)) && ((int(v104[v117]) % 10) <= (int(v107[v118]) % 10))))
-		if v125 {
-			v116[(v117 + v118)] = byte(int(v104[v117]))
-			v117 = (v117 + 1)
+		var v113 bool
+		if (v100 < 3) {
+			var v117 bool
+			if (v101 < 2) {
+				v119 := oroGentbl17b4253eecaebccd___int
+				v121 := oroGentble698b87fb0382aff___int
+				v117 = ((v119[v100] % 10) <= (v121[v101] % 10))
+			} else {
+				v117 = false
+			}
+			v113 = v117
+		} else {
+			v113 = false
+		}
+		if v113 {
+			v137 := oroGentbl17b4253eecaebccd___int
+			v102[(v100 + v101)] = byte(v137[v100])
+			v100 = (v100 + 1)
 			continue
 		}
-		v150 := len(v104)
-		if ((v117 < v150) && (v118 < len(v107))) {
-			v116[(v117 + v118)] = byte(int(v107[v118]))
-			v118 = (v118 + 1)
+		if ((v100 < 3) && (v101 < 2)) {
+			v154 := oroGentble698b87fb0382aff___int
+			v102[(v100 + v101)] = byte(v154[v101])
+			v101 = (v101 + 1)
 			continue
 		}
-		v165 := len(v104)
-		if (v117 < v165) {
-			v116[(v117 + v118)] = byte(int(v104[v117]))
-			v117 = (v117 + 1)
+		if (v100 < 3) {
+			v163 := oroGentbl17b4253eecaebccd___int
+			v102[(v100 + v101)] = byte(v163[v100])
+			v100 = (v100 + 1)
 			continue
 		}
-		v176 := len(v107)
-		if (v118 < v176) {
-			v116[(v117 + v118)] = byte(int(v107[v118]))
-			v118 = (v118 + 1)
+		if (v101 < 2) {
+			v173 := oroGentble698b87fb0382aff___int
+			v102[(v100 + v101)] = byte(v173[v101])
+			v101 = (v101 + 1)
 			continue
 		}
 		break
 	}
-	v111 = v116
-	var v189 int = 0
-	var v188 int
-	for ; ; v189 = (v189 + 1) {
-		if (v189 < len(v111)) {
-			fmt.Println((strconv.Itoa(int(v111[v189]))))
+	var v181 int = 0
+	for ; ; v181 = (v181 + 1) {
+		if (v181 < len(v102)) {
+			fmt.Println((strconv.Itoa(int(v102[v181]))))
 			continue
 		}
-		v188 = 0
 		break
 	}
-	return v188
+	return 
 }
 

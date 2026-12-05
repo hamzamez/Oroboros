@@ -2,22 +2,22 @@
 
 public final class examples_big_fib.java {
 	public static java.math.BigInteger genFib(int v0) {
-		final java.math.BigInteger v10 = (java.math.BigInteger.valueOf(0));
-		final java.math.BigInteger v12 = (java.math.BigInteger.valueOf(1));
-		java.math.BigInteger v15 = v10;
-		java.math.BigInteger v16 = v12;
-		int v17 = 0;
-		for (;; v17 = (v17 + 1)) {
-			final boolean v18 = (v17 >= v0);
-			if (v18) {
+		final java.math.BigInteger v2 = (java.math.BigInteger.valueOf(0));
+		final java.math.BigInteger v4 = (java.math.BigInteger.valueOf(1));
+		java.math.BigInteger v7 = v2;
+		java.math.BigInteger v8 = v4;
+		int v9 = 0;
+		for (;; v9 = (v9 + 1)) {
+			final boolean v10 = (v9 >= v0);
+			if (v10) {
 				break;
 			}
-			final java.math.BigInteger v23 = (v15.add(v16));
-			v15 = v16;
-			v16 = v23;
+			final java.math.BigInteger v15 = (v7.add(v8));
+			v7 = v8;
+			v8 = v15;
 			continue;
 		}
-		return v15;
+		return v7;
 	}
 
 }

@@ -2,40 +2,38 @@
 
 public final class examples_kara_workspace.java {
 	public static int[] genMacFresh(byte[] v0, byte[] v1) {
-		final int[] v14 = new int[65536];
-		int[] v13 = null;
-		int[] v17 = v14;
-		int v18 = 0;
-		for (;; v18 = (v18 + 1)) {
-			final boolean v20 = (v18 >= 65536);
-			if (v20) {
+		final int[] v9 = new int[65536];
+		int v12 = 0;
+		int[] v13 = v9;
+		for (;; v12 = (v12 + 1)) {
+			final boolean v15 = (v12 >= 65536);
+			if (v15) {
 				break;
 			}
-			final int v23 = (v0[v18] & 0xFF);
-			final int v24 = (v1[v18] & 0xFF);
-			final int v25 = (v23 * v24);
-			v17[v18] = v25;
+			final int v18 = (v0[v12] & 0xFF);
+			final int v19 = (v1[v12] & 0xFF);
+			final int v20 = (v18 * v19);
+			v13[v12] = v20;
 			continue;
 		}
-		v13 = v17;
 		return v13;
 	}
 
 	public static int[] genMacInto(int[] v0, byte[] v1, byte[] v2) {
-		int[] v21 = v0;
-		int v22 = 0;
-		for (;; v22 = (v22 + 1)) {
-			final boolean v24 = (v22 >= 65536);
-			if (v24) {
+		int v14 = 0;
+		int[] v15 = v0;
+		for (;; v14 = (v14 + 1)) {
+			final boolean v17 = (v14 >= 65536);
+			if (v17) {
 				break;
 			}
-			final int v27 = (v1[v22] & 0xFF);
-			final int v28 = (v2[v22] & 0xFF);
-			final int v29 = (v27 * v28);
-			v21[v22] = v29;
+			final int v20 = (v1[v14] & 0xFF);
+			final int v21 = (v2[v14] & 0xFF);
+			final int v22 = (v20 * v21);
+			v15[v14] = v22;
 			continue;
 		}
-		return v21;
+		return v15;
 	}
 
 }

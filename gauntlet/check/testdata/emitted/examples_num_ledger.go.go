@@ -18,266 +18,279 @@ func GenMain() int {
 	}
 	if (len(v3) < 2) {
 		fmt.Println("usage: ledger FILE")
-		return 0
-	}
-	v20, v21 := os.ReadFile(v3[1])
-	if (v21 == nil) {
-		if (len(v20) >= 65536) {
-			fmt.Println("ledger: file is larger than this tool accepts")
-			return 0
+	} else {
+		v17, v18 := os.ReadFile(v3[1])
+		var v20 int
+		var v21 []byte
+		if (v18 == nil) {
+			v20, v21 = 0, v17
+		} else {
+			v20, v21 = 1, nil
 		}
-		var v44 int = 0
-		var v45 int = 0
-		var v46 bool = false
-		var v47 int = 0
-		var v48 int = 0
-		var v49 int = 0
-		var v50 bool = false
-		var v51 int = 0
-		var v43 int
-		for ; ; v51 = (v51 + 1) {
-			if (v51 > len(v20)) {
-				if v50 {
-					fmt.Println("ledger: a line is not PRICE QUANTITY within the limits")
-					v43 = 0
-					break
-				}
-				v63 := (v49 * 33)
-				v65 := (v63 % 400)
-				v67 := ((v63 - v65) / 400)
-				v70 := (v65 * 2)
-				v72 := (v70 == 400)
-				var v73 int
-				if (v70 > 400) {
-					v73 = (v67 + 1)
-				} else {
-					var v75 int
-					if v72 {
-						var v78 int
-						if (v63 >= 0) {
-							v78 = (v67 + 1)
-						} else {
-							v78 = v67
-						}
-						v75 = v78
-					} else {
-						v75 = v67
-					}
-					v73 = v75
-				}
-				v82 := (v49 * 100)
-				v84 := (v82 % 100)
-				v86 := ((v82 - v84) / 100)
-				v89 := (v84 * 2)
-				v91 := (v89 == 100)
-				var v92 int
-				if (v89 > 100) {
-					v92 = (v86 + 1)
-				} else {
-					var v94 int
-					if v91 {
-						v94 = (v86 + (v86 & 1))
-					} else {
-						v94 = v86
-					}
-					v92 = v94
-				}
-				var v100 int
-				if (v92 < 0) {
-					v100 = (0 - v92)
-				} else {
-					v100 = v92
-				}
-				var v107 string
-				if (v92 < 0) {
-					v107 = "-"
-				} else {
-					v107 = ""
-				}
-				var v117 int = 0
-				var v118 int = (v100 / 100)
-				var v119 string = ""
-				for ; ; v117 = (v117 + 1) {
-					if ((v117 < 19) && ((v117 < 1) || (v118 > 0))) {
-						v118, v119 = (v118 / 10), ((string(rune((48 + (v118 % 10))))) + v119)
-						continue
-					}
-					break
-				}
-				var v155 int = 0
-				var v156 int = (v100 % 100)
-				var v157 string = ""
-				for ; ; v155 = (v155 + 1) {
-					if ((v155 < 19) && ((v155 < 2) || (v156 > 0))) {
-						v156, v157 = (v156 / 10), ((string(rune((48 + (v156 % 10))))) + v157)
-						continue
-					}
-					break
-				}
-				fmt.Println(("subtotal " + (((v107 + v119) + ".") + v157)))
-				v192 := (v73 * 100)
-				v194 := (v192 % 100)
-				v196 := ((v192 - v194) / 100)
-				v199 := (v194 * 2)
-				v201 := (v199 == 100)
-				var v202 int
-				if (v199 > 100) {
-					v202 = (v196 + 1)
-				} else {
-					var v204 int
-					if v201 {
-						v204 = (v196 + (v196 & 1))
-					} else {
-						v204 = v196
-					}
-					v202 = v204
-				}
-				var v210 int
-				if (v202 < 0) {
-					v210 = (0 - v202)
-				} else {
-					v210 = v202
-				}
-				var v217 string
-				if (v202 < 0) {
-					v217 = "-"
-				} else {
-					v217 = ""
-				}
-				var v227 int = 0
-				var v228 int = (v210 / 100)
-				var v229 string = ""
-				for ; ; v227 = (v227 + 1) {
-					if ((v227 < 19) && ((v227 < 1) || (v228 > 0))) {
-						v228, v229 = (v228 / 10), ((string(rune((48 + (v228 % 10))))) + v229)
-						continue
-					}
-					break
-				}
-				var v265 int = 0
-				var v266 int = (v210 % 100)
-				var v267 string = ""
-				for ; ; v265 = (v265 + 1) {
-					if ((v265 < 19) && ((v265 < 2) || (v266 > 0))) {
-						v266, v267 = (v266 / 10), ((string(rune((48 + (v266 % 10))))) + v267)
-						continue
-					}
-					break
-				}
-				fmt.Println(("tax      " + (((v217 + v229) + ".") + v267)))
-				v303 := ((v49 + v73) * 100)
-				v305 := (v303 % 100)
-				v307 := ((v303 - v305) / 100)
-				v310 := (v305 * 2)
-				v312 := (v310 == 100)
-				var v313 int
-				if (v310 > 100) {
-					v313 = (v307 + 1)
-				} else {
-					var v315 int
-					if v312 {
-						v315 = (v307 + (v307 & 1))
-					} else {
-						v315 = v307
-					}
-					v313 = v315
-				}
-				var v321 int
-				if (v313 < 0) {
-					v321 = (0 - v313)
-				} else {
-					v321 = v313
-				}
-				var v328 string
-				if (v313 < 0) {
-					v328 = "-"
-				} else {
-					v328 = ""
-				}
-				var v338 int = 0
-				var v339 int = (v321 / 100)
-				var v340 string = ""
-				for ; ; v338 = (v338 + 1) {
-					if ((v338 < 19) && ((v338 < 1) || (v339 > 0))) {
-						v339, v340 = (v339 / 10), ((string(rune((48 + (v339 % 10))))) + v340)
-						continue
-					}
-					break
-				}
-				var v376 int = 0
-				var v377 int = (v321 % 100)
-				var v378 string = ""
-				for ; ; v376 = (v376 + 1) {
-					if ((v376 < 19) && ((v376 < 2) || (v377 > 0))) {
-						v377, v378 = (v377 / 10), ((string(rune((48 + (v377 % 10))))) + v378)
-						continue
-					}
-					break
-				}
-				fmt.Println(("total    " + (((v328 + v340) + ".") + v378)))
-				v43 = 0
-				break
-			}
-			var v416 int
-			if (v51 < len(v20)) {
-				v416 = int(v20[v51])
-			} else {
-				v416 = 10
-			}
-			if (v416 == 10) {
-				var v439 int
-				if ((v48 == 1) && (v49 < 1000000000000)) {
-					var v444 int
-					if (v45 == 2) {
-						v444 = v44
-					} else {
-						if (v45 == 1) {
-							v444 = (v44 * 10)
-						} else {
-							v444 = (v44 * 100)
-						}
-					}
-					v439 = (v49 + (v444 * v47))
-				} else {
-					v439 = v49
-				}
-				v44, v45, v46, v47, v48, v49, v50 = 0, 0, false, 0, 0, v439, (((v48 == 0) && (v44 > 0)) || v50)
-				continue
-			}
-			if ((v416 == 32) && (v48 == 0)) {
-				v48 = 1
-				continue
-			}
-			if ((v416 == 46) && ((v48 == 0) && (!v46))) {
-				v46 = true
-				continue
-			}
-			if (((v416 >= 48) && (v416 <= 57)) && ((v48 == 0) && ((v44 < 1000000) && (v45 < 2)))) {
-				var v555 int
-				if v46 {
-					v555 = (v45 + 1)
-				} else {
-					v555 = v45
-				}
-				v44, v45 = ((v44 * 10) + (v416 - 48)), v555
-				continue
-			}
-			if (((v416 >= 48) && (v416 <= 57)) && ((v48 == 1) && (v47 < 100))) {
-				v47 = ((v47 * 10) + (v416 - 48))
-				continue
-			}
-			var v594 bool
-			if (v416 == 13) {
-				v594 = v50
-			} else {
-				v594 = true
-			}
-			v50 = v594
-			continue
+		var v27 int
+		var v28 []byte
+		if (v20 == 0) {
+			v27, v28 = 0, v21
+		} else {
+			v27, v28 = 1, nil
 		}
-		return v43
+		if (v27 == 1) {
+			fmt.Println("ledger: cannot read that file")
+		} else {
+			if (len(v28) >= 65536) {
+				fmt.Println("ledger: file is larger than this tool accepts")
+			} else {
+				var v60 int = 0
+				var v61 int = 0
+				var v62 int = 0
+				var v63 bool = false
+				var v64 int = 0
+				var v65 int = 0
+				var v66 int = 0
+				var v67 bool = false
+				for ; ; v60 = (v60 + 1) {
+					if (v60 > len(v28)) {
+						if v67 {
+							fmt.Println("ledger: a line is not PRICE QUANTITY within the limits")
+						} else {
+							v74 := (v66 * 33)
+							v76 := (v74 % 400)
+							v78 := ((v74 - v76) / 400)
+							v81 := (v76 * 2)
+							v83 := (v81 == 400)
+							var v84 int
+							if (v81 > 400) {
+								v84 = (v78 + 1)
+							} else {
+								var v86 int
+								if v83 {
+									var v89 int
+									if (v74 >= 0) {
+										v89 = (v78 + 1)
+									} else {
+										v89 = v78
+									}
+									v86 = v89
+								} else {
+									v86 = v78
+								}
+								v84 = v86
+							}
+							v92 := (v66 * 100)
+							v94 := (v92 % 100)
+							v96 := ((v92 - v94) / 100)
+							v99 := (v94 * 2)
+							v101 := (v99 == 100)
+							var v102 int
+							if (v99 > 100) {
+								v102 = (v96 + 1)
+							} else {
+								var v104 int
+								if v101 {
+									v104 = (v96 + (v96 & 1))
+								} else {
+									v104 = v96
+								}
+								v102 = v104
+							}
+							var v110 int
+							if (v102 < 0) {
+								v110 = (0 - v102)
+							} else {
+								v110 = v102
+							}
+							var v117 string
+							if (v102 < 0) {
+								v117 = "-"
+							} else {
+								v117 = ""
+							}
+							var v127 int = 0
+							var v128 int = (v110 / 100)
+							var v129 string = ""
+							for ; ; v127 = (v127 + 1) {
+								if ((v127 < 19) && ((v127 < 1) || (v128 > 0))) {
+									v128, v129 = (v128 / 10), ((string(rune((48 + (v128 % 10))))) + v129)
+									continue
+								}
+								break
+							}
+							var v163 int = 0
+							var v164 int = (v110 % 100)
+							var v165 string = ""
+							for ; ; v163 = (v163 + 1) {
+								if ((v163 < 19) && ((v163 < 2) || (v164 > 0))) {
+									v164, v165 = (v164 / 10), ((string(rune((48 + (v164 % 10))))) + v165)
+									continue
+								}
+								break
+							}
+							fmt.Println(("subtotal " + (((v117 + v129) + ".") + v165)))
+							v197 := (v84 * 100)
+							v199 := (v197 % 100)
+							v201 := ((v197 - v199) / 100)
+							v204 := (v199 * 2)
+							v206 := (v204 == 100)
+							var v207 int
+							if (v204 > 100) {
+								v207 = (v201 + 1)
+							} else {
+								var v209 int
+								if v206 {
+									v209 = (v201 + (v201 & 1))
+								} else {
+									v209 = v201
+								}
+								v207 = v209
+							}
+							var v215 int
+							if (v207 < 0) {
+								v215 = (0 - v207)
+							} else {
+								v215 = v207
+							}
+							var v222 string
+							if (v207 < 0) {
+								v222 = "-"
+							} else {
+								v222 = ""
+							}
+							var v232 int = 0
+							var v233 int = (v215 / 100)
+							var v234 string = ""
+							for ; ; v232 = (v232 + 1) {
+								if ((v232 < 19) && ((v232 < 1) || (v233 > 0))) {
+									v233, v234 = (v233 / 10), ((string(rune((48 + (v233 % 10))))) + v234)
+									continue
+								}
+								break
+							}
+							var v268 int = 0
+							var v269 int = (v215 % 100)
+							var v270 string = ""
+							for ; ; v268 = (v268 + 1) {
+								if ((v268 < 19) && ((v268 < 2) || (v269 > 0))) {
+									v269, v270 = (v269 / 10), ((string(rune((48 + (v269 % 10))))) + v270)
+									continue
+								}
+								break
+							}
+							fmt.Println(("tax      " + (((v222 + v234) + ".") + v270)))
+							v303 := ((v66 + v84) * 100)
+							v305 := (v303 % 100)
+							v307 := ((v303 - v305) / 100)
+							v310 := (v305 * 2)
+							v312 := (v310 == 100)
+							var v313 int
+							if (v310 > 100) {
+								v313 = (v307 + 1)
+							} else {
+								var v315 int
+								if v312 {
+									v315 = (v307 + (v307 & 1))
+								} else {
+									v315 = v307
+								}
+								v313 = v315
+							}
+							var v321 int
+							if (v313 < 0) {
+								v321 = (0 - v313)
+							} else {
+								v321 = v313
+							}
+							var v328 string
+							if (v313 < 0) {
+								v328 = "-"
+							} else {
+								v328 = ""
+							}
+							var v338 int = 0
+							var v339 int = (v321 / 100)
+							var v340 string = ""
+							for ; ; v338 = (v338 + 1) {
+								if ((v338 < 19) && ((v338 < 1) || (v339 > 0))) {
+									v339, v340 = (v339 / 10), ((string(rune((48 + (v339 % 10))))) + v340)
+									continue
+								}
+								break
+							}
+							var v374 int = 0
+							var v375 int = (v321 % 100)
+							var v376 string = ""
+							for ; ; v374 = (v374 + 1) {
+								if ((v374 < 19) && ((v374 < 2) || (v375 > 0))) {
+									v375, v376 = (v375 / 10), ((string(rune((48 + (v375 % 10))))) + v376)
+									continue
+								}
+								break
+							}
+							fmt.Println(("total    " + (((v328 + v340) + ".") + v376)))
+						}
+						break
+					}
+					var v411 int
+					if (v60 < len(v28)) {
+						v411 = int(v28[v60])
+					} else {
+						v411 = 10
+					}
+					if (v411 == 10) {
+						var v433 int
+						if ((v65 == 1) && (v66 < 1000000000000)) {
+							var v438 int
+							if (v62 == 2) {
+								v438 = v61
+							} else {
+								var v445 int
+								if (v62 == 1) {
+									v445 = v61
+								} else {
+									v445 = (v61 * 10)
+								}
+								v438 = (v445 * 10)
+							}
+							v433 = (v66 + (v438 * v64))
+						} else {
+							v433 = v66
+						}
+						v61, v62, v63, v64, v65, v66, v67 = 0, 0, false, 0, 0, v433, (((v65 == 0) && (v61 > 0)) || v67)
+						continue
+					}
+					if ((v411 == 32) && (v65 == 0)) {
+						v65 = 1
+						continue
+					}
+					if ((v411 == 46) && ((v65 == 0) && (!v63))) {
+						v63 = true
+						continue
+					}
+					if (((v411 >= 48) && (v411 <= 57)) && ((v65 == 0) && ((v61 < 1000000) && (v62 < 2)))) {
+						var v549 int
+						if v63 {
+							v549 = (v62 + 1)
+						} else {
+							v549 = v62
+						}
+						v61, v62 = ((v61 * 10) + (v411 - 48)), v549
+						continue
+					}
+					if (((v411 >= 48) && (v411 <= 57)) && ((v65 == 1) && (v64 < 100))) {
+						v64 = ((v64 * 10) + (v411 - 48))
+						continue
+					}
+					var v587 bool
+					if (v411 == 13) {
+						v587 = v67
+					} else {
+						v587 = true
+					}
+					v67 = v587
+					continue
+				}
+			}
+		}
 	}
-	fmt.Println("ledger: cannot read that file")
 	return 0
 }
 

@@ -3,21 +3,21 @@
 package gauntlet
 
 func GenRun(v0 int) int {
-	var v12 int = 0
-	var v13 int = 2166136261
-	for ; ; v12 = (v12 + 1) {
-		if (v12 < 64) {
-			v20 := (v0 * 31)
-			v22 := (v12 * 7)
-			v23 := (v20 + v22)
-			v27 := (v23 + ((v12 * v12) % 13))
-			v30 := (v13 ^ (v27 & 255))
-			v32 := (v30 * 16777619)
-			v13 = (v32 & 4294967295)
+	var v4 int = 0
+	var v5 int = 2166136261
+	for ; ; v4 = (v4 + 1) {
+		if (v4 < 64) {
+			v12 := (v0 * 31)
+			v14 := (v4 * 7)
+			v15 := (v12 + v14)
+			v19 := (v15 + ((v4 * v4) % 13))
+			v22 := (v5 ^ (v19 & 255))
+			v24 := (v22 * 16777619)
+			v5 = (v24 & 4294967295)
 			continue
 		}
 		break
 	}
-	return v13
+	return v5
 }
 

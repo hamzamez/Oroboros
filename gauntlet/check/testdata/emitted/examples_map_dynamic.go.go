@@ -4,31 +4,29 @@ package gauntlet
 
 import "fmt"
 
-func GenMain() int {
-	v2 := make(map[int]int, 8)
-	var v1 map[int]int
-	v5 := v2
-	var v6 int = 0
-	for ; ; v6 = (v6 + 1) {
-		if (v6 >= 5) {
+func GenMain() {
+	v1 := make(map[int]int, 8)
+	var v4 int = 0
+	v5 := v1
+	for ; ; v4 = (v4 + 1) {
+		if (v4 >= 5) {
 			break
 		}
-		v5[v6] = (v6 * 10)
+		v5[v4] = (v4 * 10)
 		continue
 	}
-	v1 = v5
-	v19, ok18 := v1[3]
-	v18 := 1
-	if ok18 {
-		v18 = 0
+	v18, ok17 := v5[3]
+	v17 := 1
+	if ok17 {
+		v17 = 0
 	}
-	var v22 int
-	if (v18 == 0) {
-		v22 = v19
+	var v21 int
+	if (v17 == 0) {
+		v21 = v18
 	} else {
-		v22 = -1
+		v21 = -1
 	}
-	v29, ok28 := v1[9]
+	v29, ok28 := v5[9]
 	v28 := 1
 	if ok28 {
 		v28 = 0
@@ -39,7 +37,7 @@ func GenMain() int {
 	} else {
 		v32 = -1
 	}
-	fmt.Println(((100 * v22) + v32))
-	return 0
+	fmt.Println(((100 * v21) + v32))
+	return 
 }
 

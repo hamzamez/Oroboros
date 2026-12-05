@@ -251,7 +251,9 @@ export fn same(a ∈ 0..1000, b ∈ 1..1000, c ∈ 0..1000) (Bool) { divmod(a, b
 <!-- gen go docs/book/code/data/same.oro -->
 ```go
 func DataSame(v0 int, v1 int, v2 int) bool {
-    return (((v0 / v1) == (v2 / v1)) && ((v0 % v1) == (v2 % v1)))
+    v4 := (v0 % v1)
+    v6 := (v2 % v1)
+    return (((v0 / v1) == (v2 / v1)) && (v4 == v6))
 }
 ```
 
@@ -383,7 +385,19 @@ export fn stop(n ∈ 0..2) (Bool) {
 <!-- gen go docs/book/code/data/partial.oro -->
 ```go
 func DataStop(v0 int) bool {
-    return (v0 == 0)
+    var v3 int
+    if (v0 == 0) {
+        v3 = 0
+    } else {
+        var v9 int
+        if (v0 == 1) {
+            v9 = 1
+        } else {
+            v9 = 2
+        }
+        v3 = v9
+    }
+    return ((v3 == 0) || false)
 }
 ```
 
@@ -425,7 +439,7 @@ export fn main() { io.print_int(seconds('on)) }
 
 <!-- build go docs/book/code/data/no-switch.oro -->
 ```
-build: a `case` takes apart a value of one variant, and this one tests a value of switch ('off, 'on) for a constructor of light ('red, 'green, 'amber): two variants are two sets, whatever their shapes (ADR 0196). Match its own constructors, or rebuild it as the other's
+build: main: in argument 1 of io.print_int: a `case` takes apart a value of one variant, and this one tests a value of switch for a constructor of light: two variants are two sets, whatever their shapes (ADR 0196)
 ```
 
 It is worth asking how the compiler could get this wrong. A light is held as a number, 0 for
@@ -577,8 +591,15 @@ export fn or_zero(n ∈ 0..9) (Int) {
 <!-- gen go docs/book/code/data/option.oro -->
 ```go
 func DataOrZero(v0 int) int {
+    var v3 int
+    var v4 int
     if (v0 > 4) {
-        return v0
+        v3, v4 = 0, v0
+    } else {
+        v3, v4 = 1, 0
+    }
+    if (v3 == 0) {
+        return v4
     }
     return 0
 }
@@ -599,7 +620,14 @@ export fn five(n ∈ 0..9) (Bool) {
 <!-- gen go docs/book/code/data/five.oro -->
 ```go
 func DataFive(v0 int) bool {
-    return ((v0 > 4) && (v0 == 5))
+    var v3 int
+    var v4 int
+    if (v0 > 4) {
+        v3, v4 = 0, v0
+    } else {
+        v3, v4 = 1, 0
+    }
+    return ((v3 == 0) && (v4 == 5))
 }
 ```
 
@@ -682,9 +710,7 @@ export fn name(n ∈ 0..1000) (Int) {
 
 <!-- gen go docs/book/code/data/no-cover.oro -->
 ```
-gen: data-name: a case is not proven exhaustive: what its other arms leave is not inside its last arm: the value == 5 does not follow
-…
-  The last arm has no test, so the arms must cover the value (ADR 0162). Add the missing arm, an `else`, or narrow the value's set.
+gen: data-name: a case is not proven exhaustive: what its other arms leave is not inside its last arm: n % 7 = 5 does not follow
 ```
 
 Write all seven and it compiles, with no `else`, because a remainder by 7 *is* one of 0 to 6. Look
@@ -708,11 +734,11 @@ export fn name(n ∈ 0..1000) (Int) {
 <!-- gen go docs/book/code/data/mod7.oro -->
 ```go
 …
-    if (v10 == 5) {
-        return 60
+    if (v2 == 0) {
+        return 10
     }
-    return 70
-}
+    if (v2 == 1) {
+        return 20
 ```
 
 There are six comparisons for seven arms. The last arm has no test, because the compiler has
@@ -908,8 +934,7 @@ export fn six(n ∈ 0..1000) (0..5) {
 
 <!-- gen go docs/book/code/data/no-crt.oro -->
 ```
-gen: data-six: a case is not proven exhaustive: what its other arms leave is not inside its last arm: part 1 == 1 && part 2 == 2 does not follow
-…
+gen: data-six: a case is not proven exhaustive: what its other arms leave is not inside its last arm: (n % 2 = 1 && n % 3 = 2) does not follow
 ```
 
 That the six pairs and the six remainders correspond one to one is the **Chinese remainder theorem**:
@@ -1049,16 +1074,6 @@ export fn through(n ∈ 0..100) (Int) { area(make(n)) }
 func DataFixed() int {
     return 16
 }
-
-func DataThrough(v0 int) int {
-    if (v0 == 0) {
-        return 0
-    }
-    if (v0 < 50) {
-        return ((3 * v0) * v0)
-    }
-    return (v0 * v0)
-}
 ```
 
 `fixed` is chapter 2's rule: a `case` on a value that is known picks its arm while compiling.
@@ -1101,13 +1116,29 @@ export fn code(n ∈ 0..2) (Int) {
 <!-- gen go docs/book/code/data/nested.oro -->
 ```go
 func DataCode(v0 int) int {
+    var v3 int
+    var v4 int
     if (v0 == 0) {
+        v3, v4 = 1, 0
+    } else {
+        var v11 int
+        if (v0 == 1) {
+            v11 = 0
+        } else {
+            v11 = 1
+        }
+        v3, v4 = 0, v11
+    }
+    if (v3 == 1) {
         return 0
     }
-    if (v0 == 1) {
+    if (v4 == 0) {
         return 1
     }
-    return 2
+    if (v4 == 1) {
+        return 2
+    }
+    return 3
 }
 ```
 
@@ -1131,8 +1162,15 @@ export fn value(c ∈ 0..127) (0..9) {
 <!-- gen go docs/book/code/data/value.oro -->
 ```go
 func DataValue(v0 int) int {
+    var v10 int
+    var v11 int
     if ((v0 >= 48) && (v0 <= 57)) {
-        return (v0 - 48)
+        v10, v11 = 0, (v0 - 48)
+    } else {
+        v10, v11 = 1, 0
+    }
+    if (v10 == 0) {
+        return v11
     }
     return 0
 }
@@ -1169,20 +1207,14 @@ func DataLabel(v0 int) (int, string, int) {
     if (v0 > 5) {
         return 0, "big", 0
     }
+    var v10 int
+    var v11 int
     if (v0 > 2) {
-        return 1, "", v0
+        v10, v11 = 1, v0
+    } else {
+        v10, v11 = 2, 0
     }
-    return 2, "", 0
-}
-
-func DataMake(v0 int) (int, int) {
-    if (v0 == 0) {
-        return 2, 0
-    }
-    if (v0 < 50) {
-        return 0, v0
-    }
-    return 1, v0
+    return v10, "", v11
 }
 ```
 

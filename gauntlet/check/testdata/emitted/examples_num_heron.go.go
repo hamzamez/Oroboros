@@ -22,51 +22,53 @@ func GenMain() int {
 					if (v32 < 0.5) {
 						v36 = 0.5
 					} else {
+						var v41 float64
 						if (v32 > 128.0) {
-							v36 = 128.0
+							v41 = 128.0
 						} else {
-							v36 = v32
+							v41 = v32
 						}
+						v36 = v41
 					}
 					v24 = v36
 					continue
 				}
 				break
 			}
-			v48 := (v11 + 1)
-			v51 := ((float64(v24 * v24)) - (float64(v48)))
-			v54 := (float64((float64(v48)) * 8.881784197001252e-16))
-			var v65 int
-			if ((v51 <= v54) && (v51 >= (0.0 - v54))) {
-				v65 = (v12 + 1)
+			v49 := (v11 + 1)
+			v52 := ((float64(v24 * v24)) - (float64(v49)))
+			v55 := (float64((float64(v49)) * 8.881784197001252e-16))
+			var v66 int
+			if ((v52 <= v55) && (v52 >= (0.0 - v55))) {
+				v66 = (v12 + 1)
 			} else {
-				v65 = v12
+				v66 = v12
 			}
-			var v73 bool
+			var v76 bool
 			if ((float64(v24 * v24)) == (float64((v11 + 1)))) {
-				v75 := (v11 + 1)
-				v78 := ((float64(v24 * v24)) - (float64(v75)))
-				v81 := (float64(0))
-				v73 = ((v78 <= v81) && (v78 >= (0.0 - v81)))
+				v78 := (v11 + 1)
+				v81 := ((float64(v24 * v24)) - (float64(v78)))
+				v84 := (float64(0))
+				v76 = ((v81 <= v84) && (v81 >= (0.0 - v84)))
 			} else {
-				v73 = false
+				v76 = false
 			}
-			var v92 int
-			if v73 {
-				v92 = (v13 + 1)
+			var v96 int
+			if v76 {
+				v96 = (v13 + 1)
 			} else {
-				v92 = v13
+				v96 = v13
 			}
-			v96 := (v11 + 1)
-			v99 := ((float64(v24 * v24)) - (float64(v96)))
-			v102 := (float64((float64(v96)) * 8.673617379884035e-19))
-			var v113 int
-			if ((v99 <= v102) && (v99 >= (0.0 - v102))) {
-				v113 = (v14 + 1)
+			v100 := (v11 + 1)
+			v103 := ((float64(v24 * v24)) - (float64(v100)))
+			v106 := (float64((float64(v100)) * 8.673617379884035e-19))
+			var v117 int
+			if ((v103 <= v106) && (v103 >= (0.0 - v106))) {
+				v117 = (v14 + 1)
 			} else {
-				v113 = v14
+				v117 = v14
 			}
-			v12, v13, v14 = v65, v92, v113
+			v12, v13, v14 = v66, v96, v117
 			continue
 		}
 		fmt.Println((strconv.Itoa(v12)))

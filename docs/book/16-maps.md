@@ -119,14 +119,14 @@ export fn lookup(k ∈ 0..1000) (Int) {
 <!-- gen go docs/book/code/state/lookup.oro -->
 ```go
 func StateLookup(v0 int) int {
-    v15 := map[int]int{1: 10, 2: 20, 5: 50}
-    v17, ok16 := v15[v0]
-    v16 := 1
-    if ok16 {
-        v16 = 0
+    v7 := map[int]int{1: 10, 2: 20, 5: 50}
+    v9, ok8 := v7[v0]
+    v8 := 1
+    if ok8 {
+        v8 = 0
     }
-    if (v16 == 0) {
-        return v17
+    if (v8 == 0) {
+        return v9
     }
     return 0
 }
@@ -135,12 +135,12 @@ func StateLookup(v0 int) int {
 <!-- gen browser docs/book/code/state/lookup.oro -->
 ```js
 export function stateLookup(v0) {
-    const v15 = {1: 10, 2: 20, 5: 50};
-    const r1 = v15[v0];
-    const v16 = r1 === undefined ? 1 : 0;
-    const v17 = r1 ?? 0;
-    if ((v16 === 0)) {
-        return v17;
+    const v7 = {1: 10, 2: 20, 5: 50};
+    const r1 = v7[v0];
+    const v8 = r1 === undefined ? 1 : 0;
+    const v9 = r1 ?? 0;
+    if ((v8 === 0)) {
+        return v9;
     }
     return 0;
 }
@@ -261,7 +261,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/state/no-full.oro -->
 ```
-gen: state-main: a map's capacity requires len(#vm1) < 2 at a call, which does not follow
+gen: state-main: a map's capacity requires len(m) < 2, which does not follow
 ```
 
 (`#vm1` is the compiler's name for the map as it stands after the second store.) Before each
@@ -288,21 +288,19 @@ export fn distinct(t ∈ Array(0..10^6)) (Int) where len(t) <= 16 {
 note: state-distinct: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
 func StateDistinct(v0 []uint32) int {
-    v6 := make(map[int]int, 16)
-    var v5 int
-    v9 := v6
-    var v10 int = 0
-    var v8 int
-    for ; ; v10 = (v10 + 1) {
-        if (v10 >= len(v0)) {
-            v8 = len(v9)
+    v5 := make(map[int]int, 16)
+    var v8 int = 0
+    v9 := v5
+    var v7 int
+    for ; ; v8 = (v8 + 1) {
+        if (v8 >= len(v0)) {
+            v7 = len(v9)
             break
         }
-        v9[int(v0[v10])] = 1
+        v9[int(v0[v8])] = 1
         continue
     }
-    v5 = v8
-    return v5
+    return v7
 }
 ```
 
@@ -328,7 +326,7 @@ export fn distinct(t ∈ Array(0..10^6)) (Int) where len(t) <= 17 {
 
 <!-- gen go docs/book/code/state/no-distinct.oro -->
 ```
-gen: state-distinct: a map's capacity requires len(#vm) < 16 at a call, which does not follow
+gen: state-distinct: a map's capacity requires len(m) < 16, which does not follow
 ```
 
 Seventeen different values would be seventeen keys. When nothing bounds the input, ask the

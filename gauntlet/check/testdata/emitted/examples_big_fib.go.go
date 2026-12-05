@@ -5,19 +5,19 @@ package gauntlet
 import "math/big"
 
 func GenFib(v0 int) *big.Int {
-	v10 := (big.NewInt(int64(0)))
-	v12 := (big.NewInt(int64(1)))
-	v15 := v10
-	v16 := v12
-	var v17 int = 0
-	for ; ; v17 = (v17 + 1) {
-		if (v17 >= v0) {
+	v2 := (big.NewInt(int64(0)))
+	v4 := (big.NewInt(int64(1)))
+	v7 := v2
+	v8 := v4
+	var v9 int = 0
+	for ; ; v9 = (v9 + 1) {
+		if (v9 >= v0) {
 			break
 		}
-		v23 := (v15.Add(v15, v16))
-		v15, v16 = v16, v23
+		v15 := (v7.Add(v7, v8))
+		v7, v8 = v8, v15
 		continue
 	}
-	return v15
+	return v7
 }
 

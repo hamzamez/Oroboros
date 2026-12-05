@@ -15,7 +15,7 @@ export function genRender(v0) {
 			break;
 		}
 		const v20 = ((v9 / (BigInt(100000000))));
-		const v23 = ((v20 > (BigInt(0))));
+		const v25 = ((v20 > (BigInt(0))));
 		let v29 = "";
 		let v30 = 0;
 		let v31 = (Number(v9 % BigInt(100000000)));
@@ -23,7 +23,7 @@ export function genRender(v0) {
 			if ((v30 >= 8)) {
 				break;
 			}
-			if (((!v23) && ((v31 === 0) && (v30 > 0)))) {
+			if (((!v25) && ((v31 === 0) && (v30 > 0)))) {
 				break;
 			}
 			v29 = ((String.fromCodePoint((48 + (((v31 % 10) + 0))))) + v29);

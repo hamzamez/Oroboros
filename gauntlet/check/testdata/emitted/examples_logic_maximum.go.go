@@ -5,26 +5,27 @@ package gauntlet
 import "fmt"
 import "strconv"
 
+var oroGentbl911ffed8f0b744f2___int = []int{3, 1, 4, 1, 5, 9, 2, 6}
+
 func GenMain() int {
-	v8 := []byte{3, 1, 4, 1, 5, 9, 2, 6}
-	v11 := int(v8[0])
-	var v13 int = 1
-	var v14 int = v11
-	for ; ; v13 = (v13 + 1) {
-		v15 := len(v8)
-		if (v13 < v15) {
-			var v23 int
-			if (int(v8[v13]) > v14) {
-				v23 = int(v8[v13])
+	var v3 int = 1
+	var v4 int = 3
+	for ; ; v3 = (v3 + 1) {
+		if (v3 < 8) {
+			v10 := oroGentbl911ffed8f0b744f2___int
+			var v13 int
+			if (v10[v3] > v4) {
+				v16 := oroGentbl911ffed8f0b744f2___int
+				v13 = v16[v3]
 			} else {
-				v23 = v14
+				v13 = v4
 			}
-			v14 = v23
+			v4 = v13
 			continue
 		}
 		break
 	}
-	fmt.Println((strconv.Itoa(v14)))
-	return v14
+	fmt.Println((strconv.Itoa(v4)))
+	return v4
 }
 

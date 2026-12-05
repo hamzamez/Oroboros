@@ -97,8 +97,7 @@ export fn main() {
 
 <!-- build go docs/book/code/records/no-place.oro -->
 ```
-build: main: the claim lat ∈ -90..90 is false: -90 <= 151 && 151 <= 90
-…
+build: main: the claim lat ∈ -90..90 is false: its value is 151
 ```
 
 Sydney is 34 degrees south and 151 east. Written the wrong way round, 151 is no latitude, and the
@@ -203,7 +202,7 @@ export fn main() {
 
 <!-- build go docs/book/code/records/no-missing.oro -->
 ```
-build: a value of record { x ∈ Int, y ∈ Int } gives no y (data.md §4.2, X2): a record is total on its labels; a default is `zero(T) with { … }`
+build: main: a value of record { x ∈ Int, y ∈ Int } gives no y (data.md §4.2, X2): a record is total on its labels; a default is `zero(T) with { … }`
 ```
 
 `p ∈ Point = …` is chapter 7's claim on a binding, used on a record. Without the claim,
@@ -224,7 +223,7 @@ export fn main() {
 
 <!-- build go docs/book/code/records/no-extra.oro -->
 ```
-build: a value of record { x ∈ Int, y ∈ Int } gives z, which is not among its labels (data.md §4.2, X3)
+build: main: a value of record { x ∈ Int, y ∈ Int } gives z, which is not among its labels (data.md §4.2, X3)
 ```
 
 **And a function is not applied outside its domain**, so reading a label a record does not have
@@ -241,7 +240,7 @@ export fn main() {
 
 <!-- build go docs/book/code/records/no-label.oro -->
 ```
-build: projection of z from a record whose labels are x, y (data.md §4.2, X3): application outside its domain
+build: main: a record of x, y has no z (data.md §4.2, X3)
 ```
 
 In a language where a record is a dictionary underneath, `p.z` is a question asked at run time,
@@ -263,9 +262,7 @@ export fn main() {
 
 <!-- build go docs/book/code/records/no-claim-part.oro -->
 ```
-build: main: the claim ink ∈ 0..255 is false: 0 <= 300 && 300 <= 255
-  A binder's claim, `b ∈ S = e`, is an obligation: proven of e, or the program is refused
-  (ADR 0049), whoever reads b.
+build: main: the claim ink ∈ 0..255 is false: its value is 300
 ```
 
 "Whoever reads b": the program reads only `p.width`, and the claim on `p.ink` is refused anyway.
@@ -510,7 +507,7 @@ export fn main() {
 
 <!-- build go docs/book/code/records/no-zero-range.oro -->
 ```
-build: zero(record { ink ∈ 0..255, width ∈ 1..9 }): its component width ∈ 1..9 has no zero (data.md §4.6, X11): 0 is not in 1..9
+build: main: zero(record { ink ∈ 0..255, width ∈ 1..9 }): its component width ∈ 1..9 has no zero (data.md §4.6, X11): 0 is not in 1..9
 ```
 
 A pen of width 0 is not a `Pen`, so there is no zero `Pen`. In C, `Pen p = {0};` would compile and
@@ -530,7 +527,7 @@ export fn main() {
 
 <!-- build go docs/book/code/records/no-zero.oro -->
 ```
-build: zero(record { age ∈ 0..150, name ∈ String }): its component name ∈ String has no zero (data.md §4.6, X11): only an integer set holding 0, an Option and a record have one
+build: main: zero(record { age ∈ 0..150, name ∈ String }): its component name ∈ String has no zero (data.md §4.6, X11): only an integer set holding 0, an Option and a record have one
 ```
 
 <!-- file docs/book/code/records/no-zero-bool.oro -->
@@ -545,7 +542,7 @@ export fn main() {
 
 <!-- build go docs/book/code/records/no-zero-bool.oro -->
 ```
-build: zero(record { on ∈ Bool, watts ∈ 0..100 }): its component on ∈ Bool has no zero (data.md §4.6, X11): only an integer set holding 0, an Option and a record have one
+build: main: zero(record { on ∈ Bool, watts ∈ 0..100 }): its component on ∈ Bool has no zero (data.md §4.6, X11): only an integer set holding 0, an Option and a record have one
 ```
 
 Why not `false`, and `""`? Because a zero is a choice somebody made, and the language makes none it
@@ -721,7 +718,7 @@ export fn main() {
 
 <!-- build go docs/book/code/records/no-equal.oro -->
 ```
-build: main: in argument 1 of io.print_line: in a condition: in argument 1 of `==`: (1, 2) is a tuple or a record, several values, and the other side is one value: Δ_S is a relation on one sort S (ADR 0186)
+build: main: `==` between a record and an integer literal: Δ_S is a relation on one sort S (ADR 0186)
 ```
 
 The refusal says `(1, 2)`: by the time `==` is checked, the record has already become its parts,
@@ -758,7 +755,7 @@ export fn first(c ∈ Bool) (Int) { pick(c).x }
 
 <!-- gen go docs/book/code/records/no-arms.oro -->
 ```
-gen: the projection x reads a term whose record labels are not known where it is a value (ADR 0128, data.md §4.7): if c { record { x : 1 } } else { record { y : 2 } }
+gen: first: one arm of a choice gives a record of x and another of y (data.md §4.7)
 ```
 
 Which labels does `pick(c)` have? It depends on `c`, which is known only when the program runs, and

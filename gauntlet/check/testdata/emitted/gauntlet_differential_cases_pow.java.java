@@ -2,194 +2,194 @@
 
 public final class gauntlet_differential_cases_pow.java {
 	public static long genRun(int v0) {
-		long v13 = 0;
-		long v14 = 0;
-		long v15 = 1;
-		long v16 = v0;
-		for (;; v13 = (v13 + 1)) {
-			final boolean v18 = (v14 == 0);
-			if (v18) {
+		long v5 = 0;
+		long v6 = 0;
+		long v7 = 1;
+		long v8 = v0;
+		for (;; v5 = (v5 + 1)) {
+			final boolean v10 = (v6 == 0);
+			if (v10) {
 				break;
 			}
-			final boolean v20 = (v13 >= 63);
-			if (v20) {
+			final boolean v12 = (v5 >= 63);
+			if (v12) {
 				break;
 			}
-			final long v24 = (v14 & 1);
-			final boolean v25 = (v24 == 1);
-			long v26 = 0;
-			if (v25) {
-				final long v27 = (v15 * v16);
-				v26 = v27;
+			final long v16 = (v6 & 1);
+			final boolean v17 = (v16 == 1);
+			long v18 = 0;
+			if (v17) {
+				final long v19 = (v7 * v8);
+				v18 = v19;
 			} else {
-				v26 = v15;
+				v18 = v7;
 			}
-			final long v29 = (v14 >> 1);
-			final boolean v31 = (v29 > 0);
-			long v32 = 0;
-			if (v31) {
-				final long v33 = (v16 * v16);
-				v32 = v33;
+			final long v21 = (v6 >> 1);
+			final boolean v23 = (v21 > 0);
+			long v24 = 0;
+			if (v23) {
+				final long v25 = (v8 * v8);
+				v24 = v25;
 			} else {
-				v32 = v16;
+				v24 = v8;
 			}
-			v14 = v29;
-			v15 = v26;
-			v16 = v32;
+			v6 = v21;
+			v7 = v18;
+			v8 = v24;
 			continue;
 		}
-		int v40 = 0;
-		long v41 = 1;
-		long v42 = 1;
-		long v43 = v0;
-		for (;; v40 = (v40 + 1)) {
-			final boolean v45 = (v41 == 0);
-			if (v45) {
+		int v31 = 0;
+		long v32 = 1;
+		long v33 = 1;
+		long v34 = v0;
+		for (;; v31 = (v31 + 1)) {
+			final boolean v36 = (v32 == 0);
+			if (v36) {
 				break;
 			}
-			final boolean v47 = (v40 >= 63);
-			if (v47) {
+			final boolean v38 = (v31 >= 63);
+			if (v38) {
 				break;
 			}
-			final long v51 = (v41 & 1);
-			final boolean v52 = (v51 == 1);
-			long v53 = 0;
-			if (v52) {
-				final long v54 = (v42 * v43);
-				v53 = v54;
+			final long v42 = (v32 & 1);
+			final boolean v43 = (v42 == 1);
+			long v44 = 0;
+			if (v43) {
+				final long v45 = (v33 * v34);
+				v44 = v45;
 			} else {
-				v53 = v42;
+				v44 = v33;
 			}
-			final long v56 = (v41 >> 1);
-			final boolean v58 = (v56 > 0);
-			long v59 = 0;
-			if (v58) {
-				final long v60 = (v43 * v43);
-				v59 = v60;
+			final long v47 = (v32 >> 1);
+			final boolean v49 = (v47 > 0);
+			long v50 = 0;
+			if (v49) {
+				final long v51 = (v34 * v34);
+				v50 = v51;
 			} else {
-				v59 = v43;
+				v50 = v34;
 			}
-			v41 = v56;
-			v42 = v53;
-			v43 = v59;
+			v32 = v47;
+			v33 = v44;
+			v34 = v50;
 			continue;
 		}
-		final long v62 = (3 * v42);
-		final long v63 = (v15 + v62);
-		int v69 = 0;
-		long v70 = 7;
-		int v71 = 1;
-		int v72 = v0;
-		for (;; v69 = (v69 + 1)) {
-			final boolean v74 = (v70 == 0);
-			if (v74) {
+		final long v54 = (3 * v33);
+		final long v55 = (v7 + v54);
+		int v60 = 0;
+		long v61 = 7;
+		int v62 = 1;
+		int v63 = v0;
+		for (;; v60 = (v60 + 1)) {
+			final boolean v65 = (v61 == 0);
+			if (v65) {
 				break;
 			}
-			final boolean v76 = (v69 >= 63);
-			if (v76) {
+			final boolean v67 = (v60 >= 63);
+			if (v67) {
 				break;
 			}
-			final long v80 = (v70 & 1);
-			final boolean v81 = (v80 == 1);
-			int v82 = 0;
-			if (v81) {
-				final int v83 = (v71 * v72);
-				v82 = v83;
+			final long v71 = (v61 & 1);
+			final boolean v72 = (v71 == 1);
+			int v73 = 0;
+			if (v72) {
+				final int v74 = (v62 * v63);
+				v73 = v74;
 			} else {
-				v82 = v71;
+				v73 = v62;
 			}
-			final long v85 = (v70 >> 1);
-			final boolean v87 = (v85 > 0);
-			int v88 = 0;
-			if (v87) {
-				final int v89 = (v72 * v72);
-				v88 = v89;
+			final long v76 = (v61 >> 1);
+			final boolean v78 = (v76 > 0);
+			int v79 = 0;
+			if (v78) {
+				final int v80 = (v63 * v63);
+				v79 = v80;
 			} else {
-				v88 = v72;
+				v79 = v63;
 			}
-			v70 = v85;
-			v71 = v82;
-			v72 = v88;
+			v61 = v76;
+			v62 = v73;
+			v63 = v79;
 			continue;
 		}
-		final int v91 = (5 * v71);
-		final long v92 = (v63 + v91);
-		int v97 = 0;
-		long v98 = 13;
-		long v99 = 1;
-		long v100 = v0;
-		for (;; v97 = (v97 + 1)) {
-			final boolean v102 = (v98 == 0);
-			if (v102) {
+		final int v83 = (5 * v62);
+		final long v84 = (v55 + v83);
+		int v89 = 0;
+		long v90 = 13;
+		long v91 = 1;
+		long v92 = v0;
+		for (;; v89 = (v89 + 1)) {
+			final boolean v94 = (v90 == 0);
+			if (v94) {
 				break;
 			}
-			final boolean v104 = (v97 >= 63);
-			if (v104) {
+			final boolean v96 = (v89 >= 63);
+			if (v96) {
 				break;
 			}
-			final long v108 = (v98 & 1);
-			final boolean v109 = (v108 == 1);
-			long v110 = 0;
-			if (v109) {
-				final long v111 = (v99 * v100);
-				v110 = v111;
+			final long v100 = (v90 & 1);
+			final boolean v101 = (v100 == 1);
+			long v102 = 0;
+			if (v101) {
+				final long v103 = (v91 * v92);
+				v102 = v103;
 			} else {
-				v110 = v99;
+				v102 = v91;
 			}
-			final long v113 = (v98 >> 1);
-			final boolean v115 = (v113 > 0);
-			long v116 = 0;
-			if (v115) {
-				final long v117 = (v100 * v100);
-				v116 = v117;
+			final long v105 = (v90 >> 1);
+			final boolean v107 = (v105 > 0);
+			long v108 = 0;
+			if (v107) {
+				final long v109 = (v92 * v92);
+				v108 = v109;
 			} else {
-				v116 = v100;
+				v108 = v92;
 			}
-			v98 = v113;
-			v99 = v110;
-			v100 = v116;
+			v90 = v105;
+			v91 = v102;
+			v92 = v108;
 			continue;
 		}
-		final long v119 = (v92 + v99);
-		int v125 = 0;
-		long v126 = 2;
-		int v127 = 1;
-		int v128 = v0;
-		for (;; v125 = (v125 + 1)) {
-			final boolean v130 = (v126 == 0);
-			if (v130) {
+		final long v111 = (v84 + v91);
+		int v116 = 0;
+		long v117 = 2;
+		int v118 = 1;
+		int v119 = v0;
+		for (;; v116 = (v116 + 1)) {
+			final boolean v121 = (v117 == 0);
+			if (v121) {
 				break;
 			}
-			final boolean v132 = (v125 >= 63);
-			if (v132) {
+			final boolean v123 = (v116 >= 63);
+			if (v123) {
 				break;
 			}
-			final long v136 = (v126 & 1);
-			final boolean v137 = (v136 == 1);
-			int v138 = 0;
-			if (v137) {
-				final int v139 = (v127 * v128);
-				v138 = v139;
+			final long v127 = (v117 & 1);
+			final boolean v128 = (v127 == 1);
+			int v129 = 0;
+			if (v128) {
+				final int v130 = (v118 * v119);
+				v129 = v130;
 			} else {
-				v138 = v127;
+				v129 = v118;
 			}
-			final long v141 = (v126 >> 1);
-			final boolean v143 = (v141 > 0);
-			int v144 = 0;
-			if (v143) {
-				final int v145 = (v128 * v128);
-				v144 = v145;
+			final long v132 = (v117 >> 1);
+			final boolean v134 = (v132 > 0);
+			int v135 = 0;
+			if (v134) {
+				final int v136 = (v119 * v119);
+				v135 = v136;
 			} else {
-				v144 = v128;
+				v135 = v119;
 			}
-			v126 = v141;
-			v127 = v138;
-			v128 = v144;
+			v117 = v132;
+			v118 = v129;
+			v119 = v135;
 			continue;
 		}
-		final int v147 = (7 * v127);
-		final long v148 = (v119 + v147);
-		return v148;
+		final int v139 = (7 * v118);
+		final long v140 = (v111 + v139);
+		return v140;
 	}
 
 }

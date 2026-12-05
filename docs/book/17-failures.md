@@ -279,14 +279,21 @@ export fn quarter(n ∈ 0..1000000) (result.Result(Int, Int)) {
 <!-- gen go docs/book/code/fail/quarter.oro -->
 ```go
 func FailQuarter(v0 int) (int, int, int) {
+    var v5 int
+    var v6 int
+    var v7 int
     if ((v0 & 1) == 0) {
-        v14 := (v0 >> 1)
-        if ((v14 & 1) == 0) {
-            return 0, (v14 >> 1), 0
-        }
-        return 1, 0, v14
+        v5, v6, v7 = 0, (v0 >> 1), 0
+    } else {
+        v5, v6, v7 = 1, 0, v0
     }
-    return 1, 0, v0
+    if (v5 == 0) {
+        if ((v6 & 1) == 0) {
+            return 0, (v6 >> 1), 0
+        }
+        return 1, 0, v6
+    }
+    return 1, 0, v7
 }
 ```
 
@@ -431,7 +438,7 @@ export fn f(n ∈ 0..1000000) (Int) {
 
 <!-- gen go docs/book/code/fail/no-dropped.oro -->
 ```
-gen: the result of half is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
+gen: f: the result of half is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
 ```
 
 Giving it a name and then not reading the name is the same thing:
@@ -450,7 +457,7 @@ export fn f(n ∈ 0..1000000) (Int) {
 
 <!-- gen go docs/book/code/fail/no-unread.oro -->
 ```
-gen: the result of half is a value of a relevant type (spec/errors.md §7), and the binder r is not used on every path: use it, or discard it with ignore(…)
+gen: f: the result of half is a value of a relevant type (spec/errors.md §7), and the binder r is not used on every path: use it, or discard it with ignore(…)
 ```
 
 "On every path." Looking at the result in one branch of an `if` and not the other leaves a
@@ -470,7 +477,7 @@ export fn f(n ∈ 0..1000000, loud ∈ Bool) (Int) {
 
 <!-- gen go docs/book/code/fail/no-one-path.oro -->
 ```
-gen: the result of half is a value of a relevant type (spec/errors.md §7), and the binder r is not used on every path: use it, or discard it with ignore(…)
+gen: f: the result of half is a value of a relevant type (spec/errors.md §7), and the binder r is not used on every path: use it, or discard it with ignore(…)
 ```
 
 Sometimes you really do not care whether it worked: a log message that could not be written,
@@ -496,18 +503,15 @@ export fn or_zero(n ∈ 0..1000000) (Int) {
 <!-- gen go docs/book/code/fail/ignore.oro -->
 ```go
 func FailOrZero(v0 int) int {
+    var v5 int
+    var v6 int
     if ((v0 & 1) == 0) {
-        return (v0 >> 1)
+        v5, v6 = 0, (v0 >> 1)
+    } else {
+        v5, v6 = 1, 0
     }
-    return 0
-}
-
-func FailQuiet(v0 int, v1 bool) int {
-    if v1 {
-        if ((v0 & 1) == 0) {
-            return (v0 >> 1)
-        }
-        return -1
+    if (v5 == 0) {
+        return v6
     }
     return 0
 }
@@ -547,20 +551,38 @@ export fn must(n ∈ 0..1000000) (Int) {
 <!-- gen go docs/book/code/fail/must.oro -->
 ```go
 func FailMust(v0 int) int {
+    var v5 int
+    var v6 int
     if ((v0 & 1) == 0) {
-        return (v0 >> 1)
+        v5, v6 = 0, (v0 >> 1)
+    } else {
+        v5, v6 = 1, 0
     }
-    panic("an even number is expected")
+    if (v5 == 0) {
+    } else {
+        panic("an even number is expected")
+    }
+    return v6
 }
 ```
 
 <!-- gen browser docs/book/code/fail/must.oro -->
 ```js
 export function failMust(v0) {
+    let v5;
+    let v6;
     if (((v0 & 1) === 0)) {
-        return (v0 >> 1);
+        v5 = 0;
+        v6 = (v0 >> 1);
+    } else {
+        v5 = 1;
+        v6 = 0;
     }
-    throw new Error("an even number is expected");
+    if ((v5 === 0)) {
+    } else {
+        throw new Error("an even number is expected");
+    }
+    return v6;
 }
 ```
 
@@ -791,7 +813,7 @@ export fn save(path ∈ String, data ∈ Array(0..255)) (Int) {
 
 <!-- gen go docs/book/code/fail/no-save.oro -->
 ```
-gen: the result of os.WriteFile is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
+gen: save: the result of result.err_map is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
 ```
 
 This is the fifty-year-old C bug, refused. The program believed it had saved the user's
@@ -811,7 +833,19 @@ export fn save(path ∈ String, data ∈ Array(0..255)) (Int) {
 ```go
 func FailSave(v0 string, v1 []byte) int {
     v3 := (os.WriteFile(v0, v1, os.FileMode(438)))
+    var v5 int
     if (v3 == nil) {
+        v5 = 0
+    } else {
+        v5 = 1
+    }
+    var v10 int
+    if (v5 == 0) {
+        v10 = 0
+    } else {
+        v10 = 1
+    }
+    if (v10 == 0) {
         return 0
     }
     return 1
@@ -823,7 +857,7 @@ func FailSave(v0 string, v1 []byte) int {
 export function failSave(v0, v1) {
     let v2;
     try { fs.writeFileSync(v0, Buffer.from(v1)); v2 = null; } catch (e) { v2 = e; }
-    if ((v2 === null)) {
+    if ((((((v2 === null) ? 0 : 1) === 0) ? 0 : 1) === 0)) {
         return 0;
     }
     return 1;
@@ -863,13 +897,24 @@ export fn twice(c ∈ 0..127) (Parsed) {
 <!-- gen go docs/book/code/fail/own.oro -->
 ```go
 func FailTwice(v0 int) (int, int) {
+    var v3 int
+    var v4 int
     if (v0 == 0) {
+        v3, v4 = 1, 0
+    } else {
+        if ((v0 >= 48) && (v0 <= 57)) {
+            v3, v4 = 0, (v0 - 48)
+        } else {
+            v3, v4 = 2, v0
+        }
+    }
+    if (v3 == 0) {
+        return 0, (2 * v4)
+    }
+    if (v3 == 1) {
         return 1, 0
     }
-    if ((v0 >= 48) && (v0 <= 57)) {
-        return 0, (2 * (v0 - 48))
-    }
-    return 2, v0
+    return 2, v4
 }
 ```
 
@@ -906,13 +951,40 @@ export fn code(n ∈ 0..1000000) (Int) {
 <!-- gen go docs/book/code/fail/kinds.oro -->
 ```go
 func FailCode(v0 int) int {
+    var v3 int
+    var v4 int
+    var v5 int
     if (v0 > 1000) {
-        return -2
+        v3, v4, v5 = 1, 0, 1
+    } else {
+        v3, v4, v5 = 0, v0, 0
     }
-    if ((v0 & 1) == 0) {
-        return (v0 >> 1)
+    var v15 int
+    var v16 int
+    var v17 int
+    if (v3 == 0) {
+        var v23 int
+        var v24 int
+        if ((v4 & 1) == 0) {
+            v23, v24 = 0, (v4 >> 1)
+        } else {
+            v23, v24 = 1, 0
+        }
+        if (v23 == 0) {
+            v15, v16, v17 = 0, v24, 0
+        } else {
+            v15, v16, v17 = 1, 0, 0
+        }
+    } else {
+        v15, v16, v17 = 1, 0, v5
     }
-    return -1
+    if (v15 == 0) {
+        return v16
+    }
+    if (v17 == 0) {
+        return -1
+    }
+    return -2
 }
 ```
 

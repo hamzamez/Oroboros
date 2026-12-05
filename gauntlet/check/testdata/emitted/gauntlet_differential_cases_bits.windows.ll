@@ -5,51 +5,39 @@ target triple = "x86_64-pc-windows-msvc"
 
 define i64 @gen_run(i64 range(i64 -1000, 1001) %v0) #0 {
 entry:
-  %.s6 = alloca i1
-  %.s28 = alloca i64
-  %v2 = icmp sle i64 -1000, %v0
-  br i1 %v2, label %.then2, label %.else3
-.then2:
-  %v6 = icmp sle i64 %v0, 1000
-  store i1 %v6, ptr %.s6
-  br label %.join4
-.else3:
-  store i1 false, ptr %.s6
-  br label %.join4
-.join4:
-  %v3 = load i1, ptr %.s6
-  %v10 = mul nsw i64 %v0, 1000003
-  %v12 = sub nsw i64 2000000000, %v0
-  %v13 = xor i64 %v10, %v12
-  %v15 = and i64 %v10, 255
-  %v17 = or i64 %v10, 4096
-  %v18 = add nsw i64 %v15, %v17
-  %v19 = add nsw i64 %v18, %v13
-  %v21 = xor i64 %v10, -1
-  %v22 = add nsw i64 %v19, %v21
-  %v24 = add nsw i64 %v0, 1000
-  %v26 = shl nuw nsw i64 %v24, 20
-  %v27 = add nsw i64 %v22, %v26
-  %v29 = ashr i64 %v10, 3
-  %v30 = add nsw i64 %v27, %v29
-  %v33 = icmp samesign sgt i64 1000, 0
-  %v34 = srem i64 %v10, 1000
-  %v36 = icmp slt i64 %v34, 0
-  br i1 %v36, label %.then24, label %.else25
-.then24:
-  %v39 = add nsw i64 %v34, 1000
-  store i64 %v39, ptr %.s28
-  br label %.join26
-.else25:
-  store i64 %v34, ptr %.s28
-  br label %.join26
-.join26:
-  %v37 = load i64, ptr %.s28
-  %v41 = add nsw i64 %v30, %v37
-  %v43 = and i64 %v13, 65535
-  %v45 = xor i64 %v43, 4294967295
-  %v46 = add nsw i64 %v41, %v45
-  ret i64 %v46
+  %.s17 = alloca i64
+  %v2 = mul nsw i64 %v0, 1000003
+  %v4 = sub nsw i64 2000000000, %v0
+  %v6 = and i64 %v2, 255
+  %v8 = or i64 %v2, 4096
+  %v9 = xor i64 %v2, %v4
+  %v11 = xor i64 %v2, -1
+  %v13 = add nsw i64 %v0, 1000
+  %v15 = shl nuw nsw i64 %v13, 20
+  %v17 = ashr i64 %v2, 3
+  %v20 = icmp samesign sgt i64 1000, 0
+  %v21 = srem i64 %v2, 1000
+  %v23 = icmp slt i64 %v21, 0
+  br i1 %v23, label %.then13, label %.else14
+.then13:
+  %v26 = add nsw i64 %v21, 1000
+  store i64 %v26, ptr %.s17
+  br label %.join15
+.else14:
+  store i64 %v21, ptr %.s17
+  br label %.join15
+.join15:
+  %v24 = load i64, ptr %.s17
+  %v29 = and i64 %v9, 65535
+  %v31 = xor i64 %v29, 4294967295
+  %v32 = add nsw i64 %v6, %v8
+  %v33 = add nsw i64 %v32, %v9
+  %v34 = add nsw i64 %v33, %v11
+  %v35 = add nsw i64 %v34, %v15
+  %v36 = add nsw i64 %v35, %v17
+  %v37 = add nsw i64 %v36, %v24
+  %v38 = add nsw i64 %v37, %v31
+  ret i64 %v38
 }
 
 attributes #0 = { nounwind "no-builtins" }

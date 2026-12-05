@@ -3,226 +3,211 @@
 import java.nio.charset.StandardCharsets;
 
 public final class examples_callbacks_csort.java {
+    private static final long[] orotbl40461d5e14fc0ab5_long__ = new long[]{3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5};
+
 	public static long genMain() {
-		final byte[] v11 = new byte[]{3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5};
-		final byte[] v14 = new byte[16];
-		byte[] v13 = null;
-		byte[] v17 = v14;
-		int v18 = 0;
-		for (;; v18 = (v18 + 1)) {
-			final int v19 = v11.length;
-			final boolean v20 = (v18 < v19);
-			if (v20) {
-				final int v23 = v11[v18];
-				final int v24 = v17[v23];
-				final int v26 = (v24 + 1);
-				v17[v23] = (byte) (v26);
+		final byte[] v1 = new byte[16];
+		int v4 = 0;
+		byte[] v5 = v1;
+		for (;; v4 = (v4 + 1)) {
+			final boolean v7 = (v4 < 11);
+			if (v7) {
+				final long[] v9 = orotbl40461d5e14fc0ab5_long__;
+				final int v10 = (int) (v9[v4]);
+				final int v11 = v5[v10];
+				final int v13 = (v11 + 1);
+				v5[v10] = (byte) (v13);
 				continue;
 			}
 			break;
 		}
-		v13 = v17;
-		final int v32 = v11.length;
-		final byte[] v34 = new byte[v32];
-		byte[] v33 = null;
-		byte[] v39 = v34;
-		int v40 = 0;
-		int v41 = 0;
-		int v42 = 0;
+		final byte[] v20 = new byte[11];
+		int v25 = 0;
+		int v26 = 0;
+		int v27 = 0;
+		byte[] v28 = v20;
 		for (;;) {
-			final boolean v44 = (v40 >= 16);
-			if (v44) {
+			final boolean v30 = (v25 >= 16);
+			if (v30) {
 				break;
 			}
-			final int v47 = v13[v40];
-			final boolean v48 = (v42 < v47);
-			final boolean v49 = (v48 && (v41 < v39.length));
-			if (v49) {
-				v39[v41] = (byte) (v40);
-				final int v57 = (v41 + 1);
-				final int v59 = (v42 + 1);
-				v41 = v57;
-				v42 = v59;
+			final int v33 = v5[v25];
+			final boolean v34 = (v27 < v33);
+			final boolean v35 = (v34 && (v26 < v28.length));
+			if (v35) {
+				v28[v26] = (byte) (v25);
+				final int v47 = (v26 + 1);
+				final int v49 = (v27 + 1);
+				v26 = v47;
+				v27 = v49;
 				continue;
 			}
-			final int v61 = (v40 + 1);
-			v40 = v61;
-			v42 = 0;
+			final int v51 = (v25 + 1);
+			v25 = v51;
+			v27 = 0;
 			continue;
 		}
-		v33 = v39;
-		int v65 = 0;
-		for (;; v65 = (v65 + 1)) {
-			final int v66 = v33.length;
-			final boolean v67 = (v65 < v66);
-			if (v67) {
-				final int v70 = v33[v65];
-				final String v71 = (Long.toString(v70));
-				((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v71 + "\n");
+		int v55 = 0;
+		for (;; v55 = (v55 + 1)) {
+			final int v56 = v28.length;
+			final boolean v57 = (v55 < v56);
+			if (v57) {
+				final int v60 = v28[v55];
+				final String v61 = (Long.toString(v60));
+				((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v61 + "\n");
 				continue;
 			}
 			break;
 		}
-		int v81 = 0;
-		long v82 = 0;
-		int v80 = 0;
-		for (;; v81 = (v81 + 1)) {
-			final boolean v84 = (v81 < 100);
-			if (v84) {
+		int v70 = 0;
+		long v71 = 0;
+		int v69 = 0;
+		for (;; v70 = (v70 + 1)) {
+			final boolean v73 = (v70 < 100);
+			if (v73) {
 				final int n1 = 20;
-				final byte[] v87 = new byte[n1];
-				for (int v88 = 0; v88 < n1; v88++) {
+				final byte[] v76 = new byte[n1];
+				for (int v77 = 0; v77 < n1; v77++) {
 					long e2 = 0;
-					final int v90 = (v88 * 7);
-					final int v92 = (v81 * 13);
-					final int v93 = (v90 + v92);
-					final long v95 = (v93 & 15);
-					e2 = v95;
-					v87[v88] = (byte) (e2);
+					final int v79 = (v77 * 7);
+					final int v81 = (v70 * 13);
+					final int v82 = (v79 + v81);
+					final long v84 = (v82 & 15);
+					e2 = v84;
+					v76[v77] = (byte) (e2);
 				}
-				final byte[] v98 = new byte[16];
-				byte[] v97 = null;
-				byte[] v101 = v98;
-				int v102 = 0;
-				for (;; v102 = (v102 + 1)) {
-					final int v103 = v87.length;
-					final boolean v104 = (v102 < v103);
-					if (v104) {
-						final int v107 = v87[v102];
-						final int v108 = v101[v107];
-						final int v110 = (v108 + 1);
-						v101[v107] = (byte) (v110);
+				final byte[] v86 = new byte[16];
+				int v89 = 0;
+				byte[] v90 = v86;
+				for (;; v89 = (v89 + 1)) {
+					final boolean v92 = (v89 < 20);
+					if (v92) {
+						final int v94 = v76[v89];
+						final int v95 = v90[v94];
+						final int v97 = (v95 + 1);
+						v90[v94] = (byte) (v97);
 						continue;
 					}
 					break;
 				}
-				v97 = v101;
-				final int v116 = v87.length;
-				final byte[] v118 = new byte[v116];
-				byte[] v117 = null;
-				byte[] v123 = v118;
-				int v124 = 0;
-				long v125 = 0;
-				int v126 = 0;
+				final byte[] v104 = new byte[20];
+				int v109 = 0;
+				long v110 = 0;
+				int v111 = 0;
+				byte[] v112 = v104;
 				for (;;) {
-					final boolean v128 = (v124 >= 16);
-					if (v128) {
+					final boolean v114 = (v109 >= 16);
+					if (v114) {
 						break;
 					}
-					final int v131 = v97[v124];
-					final boolean v132 = (v126 < v131);
-					final boolean v133 = (v132 && (v125 < v123.length));
-					if (v133) {
-						v123[(int) v125] = (byte) (v124);
-						final long v141 = (v125 + 1);
-						final int v143 = (v126 + 1);
-						v125 = v141;
-						v126 = v143;
+					final int v117 = v90[v109];
+					final boolean v118 = (v111 < v117);
+					final boolean v119 = (v118 && (v110 < v112.length));
+					if (v119) {
+						v112[(int) v110] = (byte) (v109);
+						final long v131 = (v110 + 1);
+						final int v133 = (v111 + 1);
+						v110 = v131;
+						v111 = v133;
 						continue;
 					}
-					final int v145 = (v124 + 1);
-					v124 = v145;
-					v126 = 0;
+					final int v135 = (v109 + 1);
+					v109 = v135;
+					v111 = 0;
 					continue;
 				}
-				v117 = v123;
-				int v150 = 1;
-				boolean v151 = true;
-				for (;; v150 = (v150 + 1)) {
-					final int v152 = v117.length;
-					final boolean v153 = (v150 >= v152);
-					if (v153) {
+				int v141 = 1;
+				boolean v142 = true;
+				for (;; v141 = (v141 + 1)) {
+					final int v143 = v112.length;
+					final boolean v144 = (v141 >= v143);
+					if (v144) {
 						break;
 					}
-					boolean v160 = false;
-					if (v151) {
-						final int v162 = (v150 - 1);
-						final int v163 = v117[v162];
-						final int v164 = v117[v150];
-						final boolean v165 = (v163 <= v164);
-						v160 = v165;
+					boolean v151 = false;
+					if (v142) {
+						final int v153 = (v141 - 1);
+						final int v154 = v112[v153];
+						final int v155 = v112[v141];
+						final boolean v156 = (v154 <= v155);
+						v151 = v156;
 					} else {
-						v160 = false;
+						v151 = false;
 					}
-					v151 = v160;
+					v142 = v151;
 					continue;
 				}
-				boolean v167 = false;
-				if (v151) {
-					final byte[] v170 = new byte[16];
-					byte[] v169 = null;
-					byte[] v173 = v170;
-					int v174 = 0;
-					for (;; v174 = (v174 + 1)) {
-						final int v175 = v87.length;
-						final boolean v176 = (v174 < v175);
-						if (v176) {
-							final int v179 = v87[v174];
-							final int v180 = v173[v179];
-							final int v182 = (v180 + 1);
-							v173[v179] = (byte) (v182);
+				boolean v158 = false;
+				if (v142) {
+					final byte[] v160 = new byte[16];
+					int v163 = 0;
+					byte[] v164 = v160;
+					for (;; v163 = (v163 + 1)) {
+						final boolean v166 = (v163 < 20);
+						if (v166) {
+							final int v168 = v76[v163];
+							final int v169 = v164[v168];
+							final int v171 = (v169 + 1);
+							v164[v168] = (byte) (v171);
 							continue;
 						}
 						break;
 					}
-					v169 = v173;
-					final byte[] v190 = new byte[16];
-					byte[] v189 = null;
-					byte[] v193 = v190;
-					int v194 = 0;
-					for (;; v194 = (v194 + 1)) {
-						final int v195 = v117.length;
-						final boolean v196 = (v194 < v195);
-						if (v196) {
-							final int v199 = v117[v194];
-							final int v200 = v193[v199];
-							final int v202 = (v200 + 1);
-							v193[v199] = (byte) (v202);
+					final byte[] v178 = new byte[16];
+					int v181 = 0;
+					byte[] v182 = v178;
+					for (;; v181 = (v181 + 1)) {
+						final int v183 = v112.length;
+						final boolean v184 = (v181 < v183);
+						if (v184) {
+							final int v187 = v112[v181];
+							final int v188 = v182[v187];
+							final int v190 = (v188 + 1);
+							v182[v187] = (byte) (v190);
 							continue;
 						}
 						break;
 					}
-					v189 = v193;
-					int v211 = 0;
-					boolean v212 = true;
-					for (;; v211 = (v211 + 1)) {
-						final boolean v214 = (v211 >= 16);
-						if (v214) {
+					int v200 = 0;
+					boolean v201 = true;
+					for (;; v200 = (v200 + 1)) {
+						final boolean v203 = (v200 >= 16);
+						if (v203) {
 							break;
 						}
-						boolean v219 = false;
-						if (v212) {
-							final int v220 = v169[v211];
-							final int v221 = v189[v211];
-							final boolean v222 = (v220 == v221);
-							v219 = v222;
+						boolean v208 = false;
+						if (v201) {
+							final int v209 = v164[v200];
+							final int v210 = v182[v200];
+							final boolean v211 = (v209 == v210);
+							v208 = v211;
 						} else {
-							v219 = false;
+							v208 = false;
 						}
-						v212 = v219;
+						v201 = v208;
 						continue;
 					}
-					v167 = v212;
+					v158 = v201;
 				} else {
-					v167 = false;
+					v158 = false;
 				}
-				final boolean v228 = (v167 && (v82 < 100));
-				long v232 = 0;
-				if (v228) {
-					final long v235 = (v82 + 1);
-					v232 = v235;
+				final boolean v216 = (v158 && (v71 < 100));
+				long v221 = 0;
+				if (v216) {
+					final long v224 = (v71 + 1);
+					v221 = v224;
 				} else {
-					v232 = v82;
+					v221 = v71;
 				}
-				v82 = v232;
+				v71 = v221;
 				continue;
 			}
-			final String v237 = (Long.toString(v82));
-			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v237 + "\n");
-			v80 = (int) (v82);
+			final String v226 = (Long.toString(v71));
+			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v226 + "\n");
+			v69 = (int) (v71);
 			break;
 		}
-		return v80;
+		return v69;
 	}
 
 }

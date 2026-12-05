@@ -2,231 +2,215 @@
 
 public final class gauntlet_differential_cases_double-word.java {
 	public static long genCmp(long v0, long v1) {
-		final long v23l = (v0 - v1);
-		final long v23h = (v0 >> 63) - (v1 >> 63) - (((~v0 & v1) | (~(v0 ^ v1) & v23l)) >>> 63);
-		final long v25 = v23h;
-		final long v35 = v23l;
-		final boolean v51 = (v25 < 0);
-		if (v51) {
+		final boolean v3 = (v0 < v1);
+		if (v3) {
 			return -1;
 		}
-		final boolean v68 = (0 < v25);
-		boolean v69 = false;
-		if (v68) {
-			v69 = true;
-		} else {
-			final boolean v73 = ((0 == v25));
-			if (v73) {
-				final boolean v77 = ((Long.compareUnsigned(0, v35) < 0));
-				v69 = v77;
-			} else {
-				v69 = false;
-			}
-		}
-		if (v69) {
+		final boolean v6 = (v0 > v1);
+		if (v6) {
 			return 1;
 		}
 		return 0;
 	}
 
 	public static boolean genFits(long v0, long v1) {
-		final long v23l = (v0 * v1);
-		final long v23h = Math.multiplyHigh(v0, v1);
-		final long v25 = v23h;
-		final long v34 = v23l;
-		final boolean v41 = ((Long.compareUnsigned(0, v25) < 0));
-		boolean v42 = false;
-		if (v41) {
-			v42 = true;
+		final long v2l = (v0 * v1);
+		final long v2h = Math.multiplyHigh(v0, v1);
+		final long v4 = v2h;
+		final long v13 = v2l;
+		final boolean v20 = ((Long.compareUnsigned(0, v4) < 0));
+		boolean v21 = false;
+		if (v20) {
+			v21 = true;
 		} else {
-			final boolean v48 = (0 == v25);
-			if (v48) {
-				final boolean v52 = ((Long.compareUnsigned(1000000, v34) < 0));
-				v42 = v52;
+			final boolean v27 = (0 == v4);
+			if (v27) {
+				final boolean v31 = ((Long.compareUnsigned(1000000, v13) < 0));
+				v21 = v31;
 			} else {
-				v42 = false;
+				v21 = false;
 			}
 		}
-		final boolean v55 = (!v42);
-		return v55;
+		final boolean v34 = (!v21);
+		return v34;
 	}
 
 	public static long genM7(long v0) {
-		final long v10l = (v0 * 3L);
-		final long v10h = Math.multiplyHigh(v0, 3L);
-		final long v12 = v10h;
-		final long v22 = v10l;
-		final long v25 = ((63 >= 64 ? 0L : v12 >>> 63));
-		final long v28 = (0 - v25);
-		final long v32 = (v12 ^ v28);
-		final long v33 = ((v22 ^ v28));
-		final long v34l = (v33 - v28);
-		final long v34h = 0L - 0L - (((~v33 & v28) | (~(v33 ^ v28) & v34l)) >>> 63);
-		final long v36 = (v32 - v28);
-		final long v38 = v34h;
-		final long v39 = (v36 + v38);
-		final long v49 = v34l;
-		final long v52 = (v39 << 61);
-		final long v55 = ((3 >= 64 ? 0L : v49 >>> 3));
-		final long v57 = ((v52 | v55));
-		final long v60 = (v49 << 61);
-		final long v63l = (2635249153387078802L * v57);
-		final long v63h = Math.multiplyHigh(2635249153387078802L, v57) + ((2635249153387078802L >> 63) & v57) + ((v57 >> 63) & 2635249153387078802L);
-		final long v65 = v63h;
-		final long v74 = v63l;
-		final long v75l = (v74 + v60);
-		final long v75h = 0L + 0L + (((v74 & v60) | ((v74 | v60) & ~v75l)) >>> 63);
-		final long v77 = (v65 + v57);
-		final long v79 = v75h;
-		final long v80 = (v77 + v79);
-		final long v90 = v75l;
-		final long v93 = (v80 + 1);
-		final long v97 = (v93 * -2305843009213693952L);
-		final long v99 = (v60 - v97);
-		final long v101l = (v90 - v99);
-		final long v101h = 0L - 0L - (((~v90 & v99) | (~(v90 ^ v99) & v101l)) >>> 63);
-		final long v103 = v101h;
-		final long v108 = (v103 & -2305843009213693952L);
-		final long v110 = (v99 + v108);
-		final boolean v120 = ((Long.compareUnsigned(v110, (-2305843009213693952L)) >= 0));
-		int v121 = 0;
-		if (v120) {
-			final long v137 = (v110 - (-2305843009213693952L));
-			final int v139 = (int) ((v137 >> Math.min(61, 63)));
-			v121 = v139;
+		final long v2l = (v0 * 3L);
+		final long v2h = Math.multiplyHigh(v0, 3L);
+		final long v4 = v2h;
+		final long v14 = v2l;
+		final long v17 = ((63 >= 64 ? 0L : v4 >>> 63));
+		final long v20 = (0 - v17);
+		final long v24 = (v4 ^ v20);
+		final long v25 = ((v14 ^ v20));
+		final long v26l = (v25 - v20);
+		final long v26h = 0L - 0L - (((~v25 & v20) | (~(v25 ^ v20) & v26l)) >>> 63);
+		final long v28 = (v24 - v20);
+		final long v30 = v26h;
+		final long v31 = (v28 + v30);
+		final long v41 = v26l;
+		final long v44 = (v31 << 61);
+		final long v47 = ((3 >= 64 ? 0L : v41 >>> 3));
+		final long v49 = ((v44 | v47));
+		final long v52 = (v41 << 61);
+		final long v55l = (2635249153387078802L * v49);
+		final long v55h = Math.multiplyHigh(2635249153387078802L, v49) + ((2635249153387078802L >> 63) & v49) + ((v49 >> 63) & 2635249153387078802L);
+		final long v57 = v55h;
+		final long v66 = v55l;
+		final long v67l = (v66 + v52);
+		final long v67h = 0L + 0L + (((v66 & v52) | ((v66 | v52) & ~v67l)) >>> 63);
+		final long v69 = (v57 + v49);
+		final long v71 = v67h;
+		final long v72 = (v69 + v71);
+		final long v82 = v67l;
+		final long v85 = (v72 + 1);
+		final long v89 = (v85 * -2305843009213693952L);
+		final long v91 = (v52 - v89);
+		final long v93l = (v82 - v91);
+		final long v93h = 0L - 0L - (((~v82 & v91) | (~(v82 ^ v91) & v93l)) >>> 63);
+		final long v95 = v93h;
+		final long v100 = (v95 & -2305843009213693952L);
+		final long v102 = (v91 + v100);
+		final boolean v112 = ((Long.compareUnsigned(v102, (-2305843009213693952L)) >= 0));
+		int v113 = 0;
+		if (v112) {
+			final long v129 = (v102 - (-2305843009213693952L));
+			final int v131 = (int) ((v129 >> Math.min(61, 63)));
+			v113 = v131;
 		} else {
-			final long v142 = ((61 >= 64 ? 0L : v110 >>> 61));
-			final int v143 = (int) (v142);
-			v121 = v143;
+			final long v134 = ((61 >= 64 ? 0L : v102 >>> 61));
+			final int v135 = (int) (v134);
+			v113 = v135;
 		}
-		final boolean v149 = ((Long.compareUnsigned(v12, (-9223372036854775808L)) >= 0));
-		final boolean v150 = (v149 && (!(v121 == 0)));
-		int v162 = 0;
-		if (v150) {
-			final int v166 = (7 - v121);
-			v162 = v166;
+		final boolean v141 = ((Long.compareUnsigned(v4, (-9223372036854775808L)) >= 0));
+		final boolean v142 = (v141 && (!(v113 == 0)));
+		int v154 = 0;
+		if (v142) {
+			final int v158 = (7 - v113);
+			v154 = v158;
 		} else {
-			v162 = v121;
+			v154 = v113;
 		}
-		return v162;
+		return v154;
 	}
 
 	public static long genMid(long v0, long v1) {
-		final long v23l = (v0 + v1);
-		final long v23h = (v0 >> 63) + (v1 >> 63) + (((v0 & v1) | ((v0 | v1) & ~v23l)) >>> 63);
-		final long v25 = v23h;
-		final long v35 = v23l;
-		final long v38 = ((63 >= 64 ? 0L : v25 >>> 63));
-		final long v41 = (0 - v38);
-		final long v43 = (v41 & 1);
-		final long v44l = (v35 + v43);
-		final long v44h = 0L + (v43 >> 63) + (((v35 & v43) | ((v35 | v43) & ~v44l)) >>> 63);
-		final long v47 = (v25 + 0);
-		final long v49 = v44h;
-		final long v50 = (v47 + v49);
-		final long v60 = v44l;
-		final long v62 = ((1 >= 64 ? 0L : v60 >>> 1));
-		final long v66 = (v50 << 63);
-		final long v68 = ((v62 | v66));
-		return v68;
+		final long v2l = (v0 + v1);
+		final long v2h = (v0 >> 63) + (v1 >> 63) + (((v0 & v1) | ((v0 | v1) & ~v2l)) >>> 63);
+		final long v4 = v2h;
+		final long v14 = v2l;
+		final long v17 = ((63 >= 64 ? 0L : v4 >>> 63));
+		final long v20 = (0 - v17);
+		final long v22 = (v20 & 1);
+		final long v23l = (v14 + v22);
+		final long v23h = 0L + (v22 >> 63) + (((v14 & v22) | ((v14 | v22) & ~v23l)) >>> 63);
+		final long v26 = (v4 + 0);
+		final long v28 = v23h;
+		final long v29 = (v26 + v28);
+		final long v39 = v23l;
+		final long v41 = ((1 >= 64 ? 0L : v39 >>> 1));
+		final long v45 = (v29 << 63);
+		final long v47 = ((v41 | v45));
+		return v47;
 	}
 
 	public static boolean genOverflows(long v0, long v1) {
-		final long v23l = (v0 + v1);
-		final long v23h = (v0 >> 63) + (v1 >> 63) + (((v0 & v1) | ((v0 | v1) & ~v23l)) >>> 63);
-		final long v25 = v23h;
-		final long v35 = v23l;
-		final boolean v51 = (0 < v25);
-		boolean v52 = false;
-		if (v51) {
-			v52 = true;
+		final long v2l = (v0 + v1);
+		final long v2h = (v0 >> 63) + (v1 >> 63) + (((v0 & v1) | ((v0 | v1) & ~v2l)) >>> 63);
+		final long v4 = v2h;
+		final long v14 = v2l;
+		final boolean v30 = (0 < v4);
+		boolean v31 = false;
+		if (v30) {
+			v31 = true;
 		} else {
-			final boolean v56 = ((0 == v25));
-			if (v56) {
-				final boolean v60 = ((Long.compareUnsigned(9223372036854775807L, v35) < 0));
-				v52 = v60;
+			final boolean v35 = ((0 == v4));
+			if (v35) {
+				final boolean v39 = ((Long.compareUnsigned(9223372036854775807L, v14) < 0));
+				v31 = v39;
 			} else {
-				v52 = false;
+				v31 = false;
 			}
 		}
-		return v52;
+		return v31;
 	}
 
 	public static long genQ7(long v0) {
-		final long v10l = (v0 * 5L);
-		final long v10h = Math.multiplyHigh(v0, 5L);
-		final long v12 = v10h;
-		final long v22 = v10l;
-		final long v25 = ((63 >= 64 ? 0L : v12 >>> 63));
-		final long v28 = (0 - v25);
-		final long v32 = (v12 ^ v28);
-		final long v33 = ((v22 ^ v28));
-		final long v34l = (v33 - v28);
-		final long v34h = 0L - 0L - (((~v33 & v28) | (~(v33 ^ v28) & v34l)) >>> 63);
-		final long v36 = (v32 - v28);
-		final long v38 = v34h;
-		final long v39 = (v36 + v38);
-		final long v49 = v34l;
-		final long v52 = (v39 << 61);
-		final long v55 = ((3 >= 64 ? 0L : v49 >>> 3));
-		final long v57 = ((v52 | v55));
-		final long v60 = (v49 << 61);
-		final long v63l = (2635249153387078802L * v57);
-		final long v63h = Math.multiplyHigh(2635249153387078802L, v57) + ((2635249153387078802L >> 63) & v57) + ((v57 >> 63) & 2635249153387078802L);
-		final long v65 = v63h;
-		final long v74 = v63l;
-		final long v75l = (v74 + v60);
-		final long v75h = 0L + 0L + (((v74 & v60) | ((v74 | v60) & ~v75l)) >>> 63);
-		final long v77 = (v65 + v57);
-		final long v79 = v75h;
-		final long v80 = (v77 + v79);
-		final long v90 = v75l;
-		final long v93 = (v80 + 1);
-		final long v97 = (v93 * -2305843009213693952L);
-		final long v99 = (v60 - v97);
-		final long v101l = (v90 - v99);
-		final long v101h = 0L - 0L - (((~v90 & v99) | (~(v90 ^ v99) & v101l)) >>> 63);
-		final long v103 = v101h;
-		final long v105 = (v93 + v103);
-		final long v108 = (v103 & -2305843009213693952L);
-		final long v110 = (v99 + v108);
-		final boolean v120 = ((Long.compareUnsigned(v110, (-2305843009213693952L)) >= 0));
-		long v121 = 0;
-		if (v120) {
-			final long v125 = (v105 + 1);
-			v121 = v125;
+		final long v2l = (v0 * 5L);
+		final long v2h = Math.multiplyHigh(v0, 5L);
+		final long v4 = v2h;
+		final long v14 = v2l;
+		final long v17 = ((63 >= 64 ? 0L : v4 >>> 63));
+		final long v20 = (0 - v17);
+		final long v24 = (v4 ^ v20);
+		final long v25 = ((v14 ^ v20));
+		final long v26l = (v25 - v20);
+		final long v26h = 0L - 0L - (((~v25 & v20) | (~(v25 ^ v20) & v26l)) >>> 63);
+		final long v28 = (v24 - v20);
+		final long v30 = v26h;
+		final long v31 = (v28 + v30);
+		final long v41 = v26l;
+		final long v44 = (v31 << 61);
+		final long v47 = ((3 >= 64 ? 0L : v41 >>> 3));
+		final long v49 = ((v44 | v47));
+		final long v52 = (v41 << 61);
+		final long v55l = (2635249153387078802L * v49);
+		final long v55h = Math.multiplyHigh(2635249153387078802L, v49) + ((2635249153387078802L >> 63) & v49) + ((v49 >> 63) & 2635249153387078802L);
+		final long v57 = v55h;
+		final long v66 = v55l;
+		final long v67l = (v66 + v52);
+		final long v67h = 0L + 0L + (((v66 & v52) | ((v66 | v52) & ~v67l)) >>> 63);
+		final long v69 = (v57 + v49);
+		final long v71 = v67h;
+		final long v72 = (v69 + v71);
+		final long v82 = v67l;
+		final long v85 = (v72 + 1);
+		final long v89 = (v85 * -2305843009213693952L);
+		final long v91 = (v52 - v89);
+		final long v93l = (v82 - v91);
+		final long v93h = 0L - 0L - (((~v82 & v91) | (~(v82 ^ v91) & v93l)) >>> 63);
+		final long v95 = v93h;
+		final long v97 = (v85 + v95);
+		final long v100 = (v95 & -2305843009213693952L);
+		final long v102 = (v91 + v100);
+		final boolean v112 = ((Long.compareUnsigned(v102, (-2305843009213693952L)) >= 0));
+		long v113 = 0;
+		if (v112) {
+			final long v117 = (v97 + 1);
+			v113 = v117;
 		} else {
-			v121 = v105;
+			v113 = v97;
 		}
-		final boolean v139 = ((Long.compareUnsigned(v12, (-9223372036854775808L)) >= 0));
-		long v140 = 0;
-		if (v139) {
-			final long v143 = (0 - v121);
-			v140 = v143;
+		final boolean v131 = ((Long.compareUnsigned(v4, (-9223372036854775808L)) >= 0));
+		long v132 = 0;
+		if (v131) {
+			final long v135 = (0 - v113);
+			v132 = v135;
 		} else {
-			v140 = v121;
+			v132 = v113;
 		}
-		return v140;
+		return v132;
 	}
 
 	public static long genThreeQuarters(long v0) {
-		final long v10l = (v0 * 3L);
-		final long v10h = Math.multiplyHigh(v0, 3L);
-		final long v12 = v10h;
-		final long v22 = v10l;
-		final long v25 = ((63 >= 64 ? 0L : v12 >>> 63));
-		final long v28 = (0 - v25);
-		final long v30 = (v28 & 3);
-		final long v31l = (v22 + v30);
-		final long v31h = 0L + (v30 >> 63) + (((v22 & v30) | ((v22 | v30) & ~v31l)) >>> 63);
-		final long v34 = (v12 + 0);
-		final long v36 = v31h;
-		final long v37 = (v34 + v36);
-		final long v47 = v31l;
-		final long v49 = ((2 >= 64 ? 0L : v47 >>> 2));
-		final long v53 = (v37 << 62);
-		final long v55 = ((v49 | v53));
-		return v55;
+		final long v2l = (v0 * 3L);
+		final long v2h = Math.multiplyHigh(v0, 3L);
+		final long v4 = v2h;
+		final long v14 = v2l;
+		final long v17 = ((63 >= 64 ? 0L : v4 >>> 63));
+		final long v20 = (0 - v17);
+		final long v22 = (v20 & 3);
+		final long v23l = (v14 + v22);
+		final long v23h = 0L + (v22 >> 63) + (((v14 & v22) | ((v14 | v22) & ~v23l)) >>> 63);
+		final long v26 = (v4 + 0);
+		final long v28 = v23h;
+		final long v29 = (v26 + v28);
+		final long v39 = v23l;
+		final long v41 = ((2 >= 64 ? 0L : v39 >>> 2));
+		final long v45 = (v29 << 62);
+		final long v47 = ((v41 | v45));
+		return v47;
 	}
 
 }

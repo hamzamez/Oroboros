@@ -13,9 +13,9 @@ public final class examples_num_heron.java {
 			final boolean v16 = (v11 < 100);
 			if (v16) {
 				final long v19 = (v11 + 1);
-				final double v21 = ((double) v19);
+				final double v20 = ((double) v19);
 				int v23 = 0;
-				double v24 = v21;
+				double v24 = v20;
 				for (;; v23 = (v23 + 1)) {
 					final boolean v26 = (v23 < 12);
 					if (v26) {
@@ -29,101 +29,105 @@ public final class examples_num_heron.java {
 							v36 = 0.5;
 						} else {
 							final boolean v40 = (v32 > 128.0);
+							double v41 = 0.0;
 							if (v40) {
-								v36 = 128.0;
+								v41 = 128.0;
 							} else {
-								v36 = v32;
+								v41 = v32;
 							}
+							v36 = v41;
 						}
 						v24 = v36;
 						continue;
 					}
 					break;
 				}
-				final long v48 = (v11 + 1);
-				final double v49 = (v24 * v24);
-				final double v50 = ((double) v48);
-				final double v51 = (v49 - v50);
-				final double v52 = ((double) v48);
-				final double v54 = (v52 * 8.881784197001252e-16);
-				final boolean v55 = (v51 <= v54);
-				boolean v56 = false;
-				if (v55) {
-					final double v60 = (0.0 - v54);
-					final boolean v61 = (v51 >= v60);
-					v56 = v61;
-				} else {
-					v56 = false;
-				}
-				long v65 = 0;
+				final long v49 = (v11 + 1);
+				final double v50 = (v24 * v24);
+				final double v51 = ((double) v49);
+				final double v52 = (v50 - v51);
+				final double v53 = ((double) v49);
+				final double v55 = (v53 * 8.881784197001252e-16);
+				final boolean v56 = (v52 <= v55);
+				boolean v57 = false;
 				if (v56) {
-					final long v67 = (v12 + 1);
-					v65 = v67;
+					final double v61 = (0.0 - v55);
+					final boolean v62 = (v52 >= v61);
+					v57 = v62;
 				} else {
-					v65 = v12;
+					v57 = false;
 				}
-				final double v68 = (v24 * v24);
-				final long v70 = (v11 + 1);
-				final double v71 = ((double) v70);
-				final boolean v72 = (v68 == v71);
-				boolean v73 = false;
-				if (v72) {
-					final long v75 = (v11 + 1);
-					final double v76 = (v24 * v24);
-					final double v77 = ((double) v75);
-					final double v78 = (v76 - v77);
-					final double v81 = ((double) 0);
-					final boolean v82 = (v78 <= v81);
-					if (v82) {
-						final double v86 = (0.0 - v81);
-						final boolean v87 = (v78 >= v86);
-						v73 = v87;
+				long v66 = 0;
+				if (v57) {
+					final long v70 = (v12 + 1);
+					v66 = v70;
+				} else {
+					v66 = v12;
+				}
+				final double v71 = (v24 * v24);
+				final long v73 = (v11 + 1);
+				final double v74 = ((double) v73);
+				final boolean v75 = (v71 == v74);
+				boolean v76 = false;
+				if (v75) {
+					final long v78 = (v11 + 1);
+					final double v79 = (v24 * v24);
+					final double v80 = ((double) v78);
+					final double v81 = (v79 - v80);
+					final double v84 = ((double) 0);
+					final boolean v85 = (v81 <= v84);
+					boolean v86 = false;
+					if (v85) {
+						final double v90 = (0.0 - v84);
+						final boolean v91 = (v81 >= v90);
+						v86 = v91;
 					} else {
-						v73 = false;
+						v86 = false;
 					}
+					v76 = v86;
 				} else {
-					v73 = false;
+					v76 = false;
 				}
-				long v92 = 0;
-				if (v73) {
-					final long v94 = (v13 + 1);
-					v92 = v94;
+				long v96 = 0;
+				if (v76) {
+					final long v98 = (v13 + 1);
+					v96 = v98;
 				} else {
-					v92 = v13;
+					v96 = v13;
 				}
-				final long v96 = (v11 + 1);
-				final double v97 = (v24 * v24);
-				final double v98 = ((double) v96);
-				final double v99 = (v97 - v98);
-				final double v100 = ((double) v96);
-				final double v102 = (v100 * 8.673617379884035e-19);
-				final boolean v103 = (v99 <= v102);
-				boolean v104 = false;
-				if (v103) {
-					final double v108 = (0.0 - v102);
-					final boolean v109 = (v99 >= v108);
-					v104 = v109;
+				final long v100 = (v11 + 1);
+				final double v101 = (v24 * v24);
+				final double v102 = ((double) v100);
+				final double v103 = (v101 - v102);
+				final double v104 = ((double) v100);
+				final double v106 = (v104 * 8.673617379884035e-19);
+				final boolean v107 = (v103 <= v106);
+				boolean v108 = false;
+				if (v107) {
+					final double v112 = (0.0 - v106);
+					final boolean v113 = (v103 >= v112);
+					v108 = v113;
 				} else {
-					v104 = false;
+					v108 = false;
 				}
-				long v113 = 0;
-				if (v104) {
-					final long v115 = (v14 + 1);
-					v113 = v115;
+				long v117 = 0;
+				if (v108) {
+					final long v121 = (v14 + 1);
+					v117 = v121;
 				} else {
-					v113 = v14;
+					v117 = v14;
 				}
-				v12 = v65;
-				v13 = v92;
-				v14 = v113;
+				v12 = v66;
+				v13 = v96;
+				v14 = v117;
 				continue;
 			}
-			final String v117 = (Long.toString(v12));
-			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v117 + "\n");
-			final String v119 = (Long.toString(v13));
-			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v119 + "\n");
-			final String v121 = (Long.toString(v14));
-			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v121 + "\n");
+			final String v123 = (Long.toString(v12));
+			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v123 + "\n");
+			final String v125 = (Long.toString(v13));
+			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v125 + "\n");
+			final String v127 = (Long.toString(v14));
+			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v127 + "\n");
 			v10 = (int) (v14);
 			break;
 		}

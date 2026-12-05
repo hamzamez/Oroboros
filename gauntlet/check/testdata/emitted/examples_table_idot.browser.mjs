@@ -21,21 +21,20 @@ export function genMain() {
 		if ((v17 >= 2000)) {
 			break;
 		}
-		const v25 = v1.length;
+		let v28 = 0;
 		let v29 = 0;
-		let v30 = 0;
-		for (;; v30 = (v30 + 1)) {
-			if ((v30 >= v25)) {
+		for (;; v29 = (v29 + 1)) {
+			if ((v29 >= 65536)) {
 				break;
 			}
-			v29 = (v29 + (v1[v30] * v8[v30]));
+			v28 = (v28 + (v1[v29] * v8[v29]));
 			continue;
 		}
-		v18 = (((((v18 + v29) + v17) % 1000000007) + 0));
+		v18 = (((((v18 + v28) + v17) % 1000000007) + 0));
 		continue;
 	}
-	const v48 = (String(v18));
-	console.log(v48);
-	return v48;
+	const v44 = (String(v18));
+	console.log(v44);
+	return v44;
 }
 

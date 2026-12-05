@@ -29,30 +29,29 @@ public final class examples_table_idot.java {
 			if (v20) {
 				break;
 			}
-			final int v25 = v1.length;
-			long v29 = 0;
-			int v30 = 0;
-			for (;; v30 = (v30 + 1)) {
-				final boolean v31 = (v30 >= v25);
+			long v28 = 0;
+			int v29 = 0;
+			for (;; v29 = (v29 + 1)) {
+				final boolean v31 = (v29 >= 65536);
 				if (v31) {
 					break;
 				}
-				final int v38 = v1[v30];
-				final int v39 = v8[v30];
-				final long v40 = (((long) v38) * v39);
-				final long v41 = (v29 + v40);
-				v29 = v41;
+				final int v34 = v1[v29];
+				final int v35 = v8[v29];
+				final long v36 = (((long) v34) * v35);
+				final long v37 = (v28 + v36);
+				v28 = v37;
 				continue;
 			}
-			final long v44 = (v18 + v29);
-			final long v45 = (v44 + v17);
-			final long v47 = (v45 % 1000000007);
-			v18 = v47;
+			final long v40 = (v18 + v28);
+			final long v41 = (v40 + v17);
+			final long v43 = (v41 % 1000000007);
+			v18 = v43;
 			continue;
 		}
-		final String v48 = (Long.toString(v18));
-		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v48 + "\n");
-		return v48;
+		final String v44 = (Long.toString(v18));
+		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v44 + "\n");
+		return v44;
 	}
 
 }

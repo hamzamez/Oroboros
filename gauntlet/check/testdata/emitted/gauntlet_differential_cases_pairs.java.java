@@ -2,47 +2,47 @@
 
 public final class gauntlet_differential_cases_pairs.java {
 	public static long genRun(int v0) {
-		final int v11 = (v0 + 1);
-		final long v12 = (((long) v11));
-		long v14 = 0;
-		long v15 = v12;
-		for (;; v14 = (v14 + 1)) {
-			final boolean v17 = (v14 < 4);
-			if (v17) {
-				final long v23 = (v15 * -7046029254386353131L);
-				final long v24 = (v23 + v14);
-				final long v28 = (v24 << 13);
-				final long v30 = (v24 ^ v28);
-				final long v34 = (v30 + 8589934591L);
-				final long v38 = (v34 - v24);
-				final long v41 = (~v38);
-				final long v44 = ((7 >= 64 ? 0L : v41 >>> 7));
-				final long v47 = (v41 ^ v44);
-				final long v49 = ((33 >= 64 ? 0L : v41 >>> 33));
-				final long v51 = (v47 ^ v49);
-				final long v54 = (v24 << 32);
-				final long v57 = (v51 ^ v54);
-				final long v60 = (Long.divideUnsigned(v41, 1024));
-				final long v63 = (v60 & 65535);
-				final long v64 = (v57 ^ v63);
-				final long v67 = (v41 & 65535);
-				final long v68 = (v64 ^ v67);
-				final long v71 = (v24 * v24);
-				final long v74 = (v68 ^ v71);
-				final long v77 = (v24 | v30);
-				final long v79 = (v77 & 1085102592571150095L);
-				final long v80 = (v74 ^ v79);
-				final long v82 = ((63 >= 64 ? 0L : v38 >>> 63));
-				final long v84 = (v80 ^ v82);
-				v15 = v84;
+		final int v2 = (v0 + 1);
+		final long v4 = (((long) v2));
+		long v6 = 0;
+		long v7 = v4;
+		for (;; v6 = (v6 + 1)) {
+			final boolean v9 = (v6 < 4);
+			if (v9) {
+				final long v15 = (v7 * -7046029254386353131L);
+				final long v16 = (v15 + v6);
+				final long v20 = (v16 << 13);
+				final long v22 = (v16 ^ v20);
+				final long v26 = (v22 + 8589934591L);
+				final long v30 = (v26 - v16);
+				final long v33 = (~v30);
+				final long v37 = (v16 << 32);
+				final long v41 = (v16 * v16);
+				final long v45 = (v16 | v22);
+				final long v47 = (v45 & 1085102592571150095L);
+				final long v49 = ((7 >= 64 ? 0L : v33 >>> 7));
+				final long v52 = (v33 ^ v49);
+				final long v54 = ((33 >= 64 ? 0L : v33 >>> 33));
+				final long v56 = (v52 ^ v54);
+				final long v58 = (v56 ^ v37);
+				final long v61 = (Long.divideUnsigned(v33, 1024));
+				final long v64 = (v61 & 65535);
+				final long v65 = (v58 ^ v64);
+				final long v68 = (v33 & 65535);
+				final long v69 = (v65 ^ v68);
+				final long v71 = (v69 ^ v41);
+				final long v72 = (v71 ^ v47);
+				final long v74 = ((63 >= 64 ? 0L : v30 >>> 63));
+				final long v76 = (v72 ^ v74);
+				v7 = v76;
 				continue;
 			}
 			break;
 		}
-		final long v88 = ((32 >= 64 ? 0L : v15 >>> 32));
-		final long v92 = (v15 & 4294967295L);
-		final long v93 = (v88 ^ v92);
-		return v93;
+		final long v80 = ((32 >= 64 ? 0L : v7 >>> 32));
+		final long v84 = (v7 & 4294967295L);
+		final long v85 = (v80 ^ v84);
+		return v85;
 	}
 
 }

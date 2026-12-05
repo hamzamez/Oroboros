@@ -10,106 +10,126 @@ public final class examples_hash_fnv.java {
 		final boolean v3 = (v1 < 2);
 		if (v3) {
 			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept("usage: fnv FILE" + "\n");
-			return 0;
-		}
-		final String v10 = v0[1];
-		byte[] v11;
-		Exception v12;
-		try { v11 = Files.readAllBytes(Path.of(v10)); v12 = null; } catch (Exception $oroE) { v11 = null; v12 = $oroE; }
-		final boolean v13 = (v12 == null);
-		if (v13) {
-			int v18 = 0;
-			long v19 = 2166136261L;
-			for (;; v18 = (v18 + 1)) {
-				final int v20 = v11.length;
-				final boolean v21 = (v18 < v20);
-				if (v21) {
-					final int v26 = (v11[v18] & 0xFF);
-					final long v27 = (v19 ^ v26);
-					final long v29 = (v27 * 16777619);
-					final long v31 = (v29 & 4294967295L);
-					v19 = v31;
-					continue;
-				}
-				break;
+		} else {
+			final String v9 = v0[1];
+			byte[] v10;
+			Exception v11;
+			try { v10 = Files.readAllBytes(Path.of(v9)); v11 = null; } catch (Exception $oroE) { v10 = null; v11 = $oroE; }
+			final boolean v12 = (v11 == null);
+			int v13 = 0;
+			byte[] v14 = null;
+			if (v12) {
+				v13 = 0;
+				v14 = v10;
+			} else {
+				v13 = 1;
+				v14 = null;
 			}
-			int v36 = 0;
-			long v37 = v19;
-			String v38 = "";
-			for (;; v36 = (v36 + 1)) {
-				final boolean v40 = (v36 >= 8);
-				if (v40) {
+			final boolean v19 = (v13 == 0);
+			int v20 = 0;
+			byte[] v21 = null;
+			if (v19) {
+				v20 = 0;
+				v21 = v14;
+			} else {
+				v20 = 1;
+				v21 = null;
+			}
+			final boolean v28 = (v20 == 1);
+			if (v28) {
+				((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept("fnv: cannot read that file" + "\n");
+			} else {
+				int v36 = 0;
+				long v37 = 2166136261L;
+				for (;; v36 = (v36 + 1)) {
+					final int v38 = v21.length;
+					final boolean v39 = (v36 < v38);
+					if (v39) {
+						final int v44 = (v21[v36] & 0xFF);
+						final long v45 = (v37 ^ v44);
+						final long v47 = (v45 * 16777619);
+						final long v49 = (v47 & 4294967295L);
+						v37 = v49;
+						continue;
+					}
 					break;
 				}
-				final long v44 = (v37 & 15);
-				final boolean v46 = (v44 < 10);
-				if (v46) {
-					final long v50 = (v37 >> Math.min(4, 63));
-					final long v53 = (v37 & 15);
-					final long v54 = (48 + v53);
-					final String v55 = (new String(Character.toChars((int) v54)));
-					final String v56 = (v55.concat(v38));
-					v37 = v50;
-					v38 = v56;
+				int v55 = 0;
+				long v56 = v37;
+				String v57 = "";
+				for (;; v55 = (v55 + 1)) {
+					final boolean v59 = (v55 >= 8);
+					if (v59) {
+						break;
+					}
+					final long v63 = (v56 & 15);
+					final boolean v65 = (v63 < 10);
+					if (v65) {
+						final long v70 = (v56 >> Math.min(4, 63));
+						final long v72 = (v56 & 15);
+						final long v74 = (48 + v72);
+						final String v75 = (new String(Character.toChars((int) v74)));
+						final String v76 = (v75.concat(v57));
+						v56 = v70;
+						v57 = v76;
+						continue;
+					}
+					final long v81 = (v56 >> Math.min(4, 63));
+					final long v83 = (v56 & 15);
+					final long v85 = (87 + v83);
+					final String v86 = (new String(Character.toChars((int) v85)));
+					final String v87 = (v86.concat(v57));
+					v56 = v81;
+					v57 = v87;
 					continue;
 				}
-				final long v60 = (v37 >> Math.min(4, 63));
-				final long v63 = (v37 & 15);
-				final long v64 = (87 + v63);
-				final String v65 = (new String(Character.toChars((int) v64)));
-				final String v66 = (v65.concat(v38));
-				v37 = v60;
-				v38 = v66;
-				continue;
-			}
-			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v38 + "\n");
-			int v79 = 0;
-			long v80 = (-3750763034362895579L);
-			for (;; v79 = (v79 + 1)) {
-				final int v81 = v11.length;
-				final boolean v82 = (v79 < v81);
-				if (v82) {
-					final int v87 = (v11[v79] & 0xFF);
-					final long v89 = (v80 ^ v87);
-					final long v91 = (v89 * 1099511628211L);
-					v80 = v91;
-					continue;
-				}
-				break;
-			}
-			int v97 = 0;
-			long v98 = v80;
-			String v99 = "";
-			for (;; v97 = (v97 + 1)) {
-				final boolean v101 = (v97 >= 16);
-				if (v101) {
+				((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v57 + "\n");
+				int v99 = 0;
+				long v100 = (-3750763034362895579L);
+				for (;; v99 = (v99 + 1)) {
+					final int v101 = v21.length;
+					final boolean v102 = (v99 < v101);
+					if (v102) {
+						final int v107 = (v21[v99] & 0xFF);
+						final long v109 = (v100 ^ v107);
+						final long v111 = (v109 * 1099511628211L);
+						v100 = v111;
+						continue;
+					}
 					break;
 				}
-				final long v106 = (Long.remainderUnsigned(v98, 16));
-				final boolean v109 = (v106 < 10);
-				if (v109) {
-					final long v113 = ((4 >= 64 ? 0L : v98 >>> 4));
-					final long v118 = (Long.remainderUnsigned(v98, 16));
-					final long v120 = (48 + v118);
-					final String v121 = (new String(Character.toChars((int) v120)));
-					final String v122 = (v121.concat(v99));
-					v98 = v113;
-					v99 = v122;
+				int v118 = 0;
+				long v119 = v100;
+				String v120 = "";
+				for (;; v118 = (v118 + 1)) {
+					final boolean v122 = (v118 >= 16);
+					if (v122) {
+						break;
+					}
+					final long v127 = (Long.remainderUnsigned(v119, 16));
+					final boolean v130 = (v127 < 10);
+					if (v130) {
+						final long v135 = ((4 >= 64 ? 0L : v119 >>> 4));
+						final long v139 = (Long.remainderUnsigned(v119, 16));
+						final long v142 = (48 + v139);
+						final String v143 = (new String(Character.toChars((int) v142)));
+						final String v144 = (v143.concat(v120));
+						v119 = v135;
+						v120 = v144;
+						continue;
+					}
+					final long v149 = ((4 >= 64 ? 0L : v119 >>> 4));
+					final long v153 = (Long.remainderUnsigned(v119, 16));
+					final long v156 = (87 + v153);
+					final String v157 = (new String(Character.toChars((int) v156)));
+					final String v158 = (v157.concat(v120));
+					v119 = v149;
+					v120 = v158;
 					continue;
 				}
-				final long v126 = ((4 >= 64 ? 0L : v98 >>> 4));
-				final long v131 = (Long.remainderUnsigned(v98, 16));
-				final long v133 = (87 + v131);
-				final String v134 = (new String(Character.toChars((int) v133)));
-				final String v135 = (v134.concat(v99));
-				v98 = v126;
-				v99 = v135;
-				continue;
+				((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v120 + "\n");
 			}
-			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v99 + "\n");
-			return 0;
 		}
-		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept("fnv: cannot read that file" + "\n");
 		return 0;
 	}
 

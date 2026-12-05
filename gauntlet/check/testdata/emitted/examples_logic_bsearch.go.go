@@ -5,104 +5,80 @@ package gauntlet
 import "fmt"
 import "strconv"
 
+var oroGentbl522d20cb2a249e41___int = []int{1, 3, 5, 8, 13, 21}
+
 func GenMain() int {
-	v6 := []byte{1, 3, 5, 8, 13, 21}
-	v8 := len(v6)
-	v9 := len(v6)
-	v11 := (v9 >> 1)
-	var v13 int = 0
-	var v14 int = v8
-	var v15 int = v11
-	var v12 int
+	v1 := (strconv.Itoa(3))
+	fmt.Println(v1)
+	var v8 int = 0
+	var v9 int = 6
+	var v10 int = 3
+	var v7 int
 	for {
-		if ((v13 < 0) || ((v13 >= v14) || ((v14 > len(v6)) || ((v15 < v13) || (v15 >= v14))))) {
-			v12 = -1
+		if ((v8 < 0) || ((v8 >= v9) || ((v9 > 6) || ((v10 < v8) || (v10 >= v9))))) {
+			v7 = -1
 			break
 		}
-		if (int(v6[v15]) < 8) {
-			v13, v15 = (v15 + 1), ((v15 + 1) + ((v14 - (v15 + 1)) / 2))
+		v58 := oroGentbl522d20cb2a249e41___int
+		if (v58[v10] < 1) {
+			v8, v10 = (v10 + 1), ((v10 + 1) + ((v9 - (v10 + 1)) >> 1))
 			continue
 		}
-		if (int(v6[v15]) > 8) {
-			v14, v15 = v15, (v13 + ((v15 - v13) >> 1))
+		v74 := oroGentbl522d20cb2a249e41___int
+		if (v74[v10] > 1) {
+			v9, v10 = v10, (v8 + ((v10 - v8) >> 1))
 			continue
 		}
-		v12 = v15
+		v7 = v10
 		break
 	}
-	fmt.Println((strconv.Itoa(v12)))
-	v79 := len(v6)
-	v80 := len(v6)
-	v82 := (v80 >> 1)
-	var v84 int = 0
-	var v85 int = v79
-	var v86 int = v82
-	var v83 int
+	fmt.Println((strconv.Itoa(v7)))
+	var v91 int = 0
+	var v92 int = 6
+	var v93 int = 3
+	var v90 int
 	for {
-		if ((v84 < 0) || ((v84 >= v85) || ((v85 > len(v6)) || ((v86 < v84) || (v86 >= v85))))) {
-			v83 = -1
+		if ((v91 < 0) || ((v91 >= v92) || ((v92 > 6) || ((v93 < v91) || (v93 >= v92))))) {
+			v90 = -1
 			break
 		}
-		if (int(v6[v86]) < 1) {
-			v84, v86 = (v86 + 1), ((v86 + 1) + ((v85 - (v86 + 1)) >> 1))
+		v141 := oroGentbl522d20cb2a249e41___int
+		if (v141[v93] < 21) {
+			v91, v93 = (v93 + 1), ((v93 + 1) + ((v92 - (v93 + 1)) >> 1))
 			continue
 		}
-		if (int(v6[v86]) > 1) {
-			v85, v86 = v86, (v84 + ((v86 - v84) >> 1))
+		v157 := oroGentbl522d20cb2a249e41___int
+		if (v157[v93] > 21) {
+			v92, v93 = v93, (v91 + ((v93 - v91) >> 1))
 			continue
 		}
-		v83 = v86
+		v90 = v93
 		break
 	}
-	fmt.Println((strconv.Itoa(v83)))
-	v150 := len(v6)
-	v151 := len(v6)
-	v153 := (v151 >> 1)
-	var v155 int = 0
-	var v156 int = v150
-	var v157 int = v153
-	var v154 int
+	fmt.Println((strconv.Itoa(v90)))
+	var v174 int = 0
+	var v175 int = 6
+	var v176 int = 3
+	var v173 int
 	for {
-		if ((v155 < 0) || ((v155 >= v156) || ((v156 > len(v6)) || ((v157 < v155) || (v157 >= v156))))) {
-			v154 = -1
+		if ((v174 < 0) || ((v174 >= v175) || ((v175 > 6) || ((v176 < v174) || (v176 >= v175))))) {
+			v173 = -1
 			break
 		}
-		if (int(v6[v157]) < 21) {
-			v155, v157 = (v157 + 1), ((v157 + 1) + ((v156 - (v157 + 1)) >> 1))
+		v224 := oroGentbl522d20cb2a249e41___int
+		if (v224[v176] < 4) {
+			v174, v176 = (v176 + 1), ((v176 + 1) + ((v175 - (v176 + 1)) / 2))
 			continue
 		}
-		if (int(v6[v157]) > 21) {
-			v156, v157 = v157, (v155 + ((v157 - v155) >> 1))
+		v240 := oroGentbl522d20cb2a249e41___int
+		if (v240[v176] > 4) {
+			v175, v176 = v176, (v174 + ((v176 - v174) >> 1))
 			continue
 		}
-		v154 = v157
+		v173 = v176
 		break
 	}
-	fmt.Println((strconv.Itoa(v154)))
-	v221 := len(v6)
-	v222 := len(v6)
-	v224 := (v222 >> 1)
-	var v226 int = 0
-	var v227 int = v221
-	var v228 int = v224
-	var v225 int
-	for {
-		if ((v226 < 0) || ((v226 >= v227) || ((v227 > len(v6)) || ((v228 < v226) || (v228 >= v227))))) {
-			v225 = -1
-			break
-		}
-		if (int(v6[v228]) < 4) {
-			v226, v228 = (v228 + 1), ((v228 + 1) + ((v227 - (v228 + 1)) / 2))
-			continue
-		}
-		if (int(v6[v228]) > 4) {
-			v227, v228 = v228, (v226 + ((v228 - v226) >> 1))
-			continue
-		}
-		v225 = v228
-		break
-	}
-	fmt.Println((strconv.Itoa(v225)))
-	return v225
+	fmt.Println((strconv.Itoa(v173)))
+	return v173
 }
 

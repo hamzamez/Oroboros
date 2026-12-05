@@ -51,8 +51,8 @@ import "strconv"
 
 func HostsMain() int {
     fmt.Println("hello")
-    v6 := (strconv.Itoa(42))
-    fmt.Println(v6)
+    v4 := (strconv.Itoa(42))
+    fmt.Println(v4)
     return 42
 }
 ```
@@ -500,7 +500,7 @@ export fn first() (0..255) {
 
 <!-- gen go docs/book/code/hosts/no-silent.oro -->
 ```
-gen: hosts-first: argument 1 of silent.fill, t, is a table silent.fill may write: it is not pure, and its declaration does not say b is left as it was (ADR 0191). A table is immutable, and every other name of it would see the write. Declare it `ensure b' == b` where the host says so, or `linear`; or give it a buffer, or a copy
+gen: first: argument 1 of silent.fill is a table the call may write: it is not pure, and its declaration does not say it is left as it was (ADR 0191). A table is immutable, and every other name of it would see the write: declare it `ensure x' == x` where the host says so, or `linear`; or give it a buffer, or a copy
 ```
 
 `b'` is `b` after the call, so `ensure b' == b` says the call leaves it as it was. Go's `io.Writer`
@@ -592,7 +592,7 @@ export fn main() {
 
 <!-- build go docs/book/code/hosts/no-alphabet.oro -->
 ```
-build: main: `go/encoding/base64`.NewEncoding requires bytes_of_string(encoder)(0) != bytes_of_string(encoder)(52), which is false at this call
+build: main: `go/encoding/base64`.NewEncoding's `where` is false at a call: `go/encoding/base64`.NewEncoding requires bytes_of_string(encoder)(0) != bytes_of_string(encoder)(52), which is false, with encoder = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzA123456789+/"
 ```
 
 Positions 0 and 52 are both `A`. The compiler has the literal, so it does what a person would: it
@@ -699,7 +699,7 @@ export fn comma(s ∈ go.bytestring) (Int) {
 
 <!-- gen go docs/book/code/hosts/no-print.oro -->
 ```
-gen: hosts-comma: fn(r) { #_ = { #nl6 = { s1 = decimal(r); #_ = `go/fmt`.Println(`array`(s1)); s1 }; r }; r == 44 } calls `go/fmt`.Println, an effect, and its host does not promise the order or the number of its calls (`go/strings`.RunePred is not `ordered`): the effect's history would be the host's, which may differ between releases (Theorem D, ADR 0143). Make the λ pure, or pass it to a host whose declaration is `ordered`
+gen: hosts-comma: the λ calls `go/fmt`.Println, an effect, and its host does not promise the order or the number of its calls (`go/strings`.RunePred is not `ordered`): the effect's history would be the host's, which may differ between releases (Theorem D, ADR 0143). Make the λ pure, or pass it to a host whose declaration is `ordered`
 ```
 
 The print is shown as chapter 6 shows a statement, a binding nobody reads, `#_`, and as the
@@ -721,7 +721,7 @@ export fn letters(s ∈ go.bytestring) (Int) {
 
 <!-- gen go docs/book/code/hosts/no-count.oro -->
 ```
-gen: docs/book/code/hosts/no-count.oro: letters: fn(r) { if n < 1000000 { n := n + 1 } else { () }; r } writes the cell n, and `go/strings`.`Map` does not promise the order or the number of its calls (no `ordered`): the cell's last value would be the host's, which may differ between releases (Theorem D, ADR 0143). Count with a loop of your own, or pass the λ to a host whose declaration is `ordered`
+gen: letters: the function given to `go/strings`.`Map` writes a place, and the host does not promise the order of its calls (ADR 0143)
 ```
 
 This is not caution for its own sake. Go's `strings.FieldsFunc` once called its function twice
@@ -845,11 +845,7 @@ export fn main() {
 
 <!-- gen browser docs/book/code/hosts/histogram-any.oro -->
 ```
-gen: hosts-main: h[x] := … is a store, defined only on its table's domain, and 0 <= x does not follow
-  known: nothing
-  A table is a function with a finite domain, so 0 <= i < len is the
-  condition for the application to be DEFINED — not a check bolted on
-  (docs/spec/tables.md §6).
+note: hosts-main: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 ```
 
 `t`'s elements are any integers, so `x` may be −1 or 16. The header says which they are, a
@@ -1075,12 +1071,12 @@ the first click comes. The compiler's answer is in what it emits:
 
 <!-- gen browser docs/book/code/hosts/counter.oro -->
 ```js
-let main_slot1_0 = 0;
+let hostsMain_slot1_0 = 0;
 …
-        const v8 = (v9) => {
-            const v10 = (main_slot1_0);
-            if ((v10 < 1000)) {
-                main_slot1_0 = (v10 + 1);
+        const v15 = (v16) => {
+            const v17 = (hostsMain_slot1_0);
+            if ((v17 < 1000)) {
+                hostsMain_slot1_0 = (v17 + 1);
 ```
 
 One variable of the module, which lasts as long as the page, and both functions read and write it.
@@ -1113,9 +1109,10 @@ export fn main() {
 }
 ```
 
-<!-- build browser docs/book/code/hosts/no-page.oro -->
-```
-build: docs/book/code/hosts/no-page.oro: button: a function the host keeps runs after the call that takes it, and n, which it uses, is a cell of a scope that runs more than once, or is not the entry point's: its state is a `var` of the entry point's own block, one for the whole run (ADR 0193)
+<!-- gen browser docs/book/code/hosts/no-page.oro -->
+```js
+let hostsMain_slot1_0 = 0;
+let hostsMain_slot2_0 = 0;
 ```
 
 Three more things the counter shows.
@@ -1197,7 +1194,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/hosts/part.oro -->
 ```go
-	v22 := int(hex.Encode(v7[2:8:8], v21))
+	v17 := int(hex.Encode(v5[2:8:8], v16))
 ```
 
 Nobody declared a `hex.Encode` that takes a part. It is the declared one with `b[2:8]` written as Go writes it, and
@@ -1217,7 +1214,7 @@ export fn f(b ∈ Bool) (Int) {
 
 <!-- gen go docs/book/code/hosts/no-part.oro -->
 ```
-gen: docs/book/code/hosts/no-part.oro: f: argument 1 of `go/strconv`.AppendBool, s[2:8], is a segment, and `go/strconv`.AppendBool writes what it is lent there: the host has no value for part of a table of these elements, or hands back storage of its own, and the declaration states no call over one (`segment`, ADR 0190 item 1). Lend it a whole buffer
+gen: f: a part of a buffer is written by its elements, and here by a value
 ```
 
 A function that only reads takes a part the same way, and it is no copy where the function is done with it when it
@@ -1270,7 +1267,7 @@ export fn main() {
 
 <!-- build go docs/book/code/hosts/no-box.oro -->
 ```
-build: main: in argument 1 of `go/fmt`.Println: in entry 1 of a table: array { … } is a table, but go.Value is required here
+build: main: in argument 1 of `go/fmt`.Println: in entry 1 of a table: a table is a table, but go.Value is required here
 ```
 
 You say which, and then it is not the compiler's business:

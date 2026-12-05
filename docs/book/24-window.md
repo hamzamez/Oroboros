@@ -53,7 +53,8 @@ go run ./cmd/build -target=windows -o trp.exe examples/trp/trp.oro
 
 <!-- build windows examples/trp/trp.oro -->
 ```
-note: 37 definition(s) kept as functions, 5 inlined by their contracts
+note: oro-main: 19 operation(s) or conversion(s) in the unsigned word
+note: 25 of 25 integer operations bounded; 9 of 10 loop(s) proven terminating
 ```
 
 ---

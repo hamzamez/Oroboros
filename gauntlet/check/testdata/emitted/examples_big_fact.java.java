@@ -2,20 +2,20 @@
 
 public final class examples_big_fact.java {
 	public static java.math.BigInteger genFact(int v0) {
-		final java.math.BigInteger v10 = (java.math.BigInteger.valueOf(1));
-		java.math.BigInteger v13 = v10;
-		int v14 = 2;
-		for (;; v14 = (v14 + 1)) {
-			final boolean v15 = (v14 > v0);
-			if (v15) {
+		final java.math.BigInteger v2 = (java.math.BigInteger.valueOf(1));
+		java.math.BigInteger v5 = v2;
+		int v6 = 2;
+		for (;; v6 = (v6 + 1)) {
+			final boolean v7 = (v6 > v0);
+			if (v7) {
 				break;
 			}
-			final java.math.BigInteger v20 = (java.math.BigInteger.valueOf(v14));
-			final java.math.BigInteger v21 = (v13.multiply(v20));
-			v13 = v21;
+			final java.math.BigInteger v12 = (java.math.BigInteger.valueOf(v6));
+			final java.math.BigInteger v13 = (v5.multiply(v12));
+			v5 = v13;
 			continue;
 		}
-		return v13;
+		return v5;
 	}
 
 }

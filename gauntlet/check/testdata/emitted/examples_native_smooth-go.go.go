@@ -4,32 +4,30 @@ package gauntlet
 
 func GenSmooth(v0 []float64) []float64 {
 	v6 := (len(v0) - 2)
-	v8 := make([]float64, v6)
-	var v7 []float64
-	v11 := v8
-	var v12 int = 0
-	for ; ; v12 = (v12 + 1) {
-		if (v12 >= v6) {
+	v7 := make([]float64, v6)
+	var v10 int = 0
+	v11 := v7
+	for ; ; v10 = (v10 + 1) {
+		if (v10 >= v6) {
 			break
 		}
-		v11[v12] = (((v0[v12] + v0[(v12 + 1)]) + v0[(v12 + 2)]) / 3.0)
+		v11[v10] = (((v0[v10] + v0[(v10 + 1)]) + v0[(v10 + 2)]) / 3.0)
 		continue
 	}
-	v7 = v11
-	return v7
+	return v11
 }
 
 func GenSmoothInto(v0 []float64, v1 []float64) []float64 {
-	v14 := (len(v1) - 2)
-	v17 := v0
-	var v18 int = 0
-	for ; ; v18 = (v18 + 1) {
-		if (v18 >= v14) {
+	v10 := (len(v1) - 2)
+	var v13 int = 0
+	v14 := v0
+	for ; ; v13 = (v13 + 1) {
+		if (v13 >= v10) {
 			break
 		}
-		v17[v18] = (((v1[v18] + v1[(v18 + 1)]) + v1[(v18 + 2)]) / 3.0)
+		v14[v13] = (((v1[v13] + v1[(v13 + 1)]) + v1[(v13 + 2)]) / 3.0)
 		continue
 	}
-	return v17
+	return v14
 }
 

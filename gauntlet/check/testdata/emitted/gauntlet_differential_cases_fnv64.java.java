@@ -2,26 +2,26 @@
 
 public final class gauntlet_differential_cases_fnv64.java {
 	public static long genRun(int v0) {
-		long v19 = 0;
-		long v20 = (-3750763034362895579L);
-		for (;; v19 = (v19 + 1)) {
-			final boolean v22 = (v19 < 64);
-			if (v22) {
-				final long v27 = (((long) v0) * 31);
-				final long v29 = (v19 * 7);
-				final long v30 = (v27 + v29);
-				final long v31 = (v19 * v19);
-				final long v33 = (v31 % 13);
-				final long v34 = (v30 + v33);
-				final long v36 = (v34 & 255);
-				final long v38 = (v20 ^ v36);
-				final long v40 = (v38 * 1099511628211L);
-				v20 = v40;
+		long v11 = 0;
+		long v12 = (-3750763034362895579L);
+		for (;; v11 = (v11 + 1)) {
+			final boolean v14 = (v11 < 64);
+			if (v14) {
+				final long v19 = (((long) v0) * 31);
+				final long v21 = (v11 * 7);
+				final long v22 = (v19 + v21);
+				final long v23 = (v11 * v11);
+				final long v25 = (v23 % 13);
+				final long v26 = (v22 + v25);
+				final long v28 = (v26 & 255);
+				final long v30 = (v12 ^ v28);
+				final long v32 = (v30 * 1099511628211L);
+				v12 = v32;
 				continue;
 			}
 			break;
 		}
-		return v20;
+		return v12;
 	}
 
 }

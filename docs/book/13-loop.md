@@ -111,16 +111,16 @@ What does a machine do with it?
 <!-- gen go docs/book/code/loop/sum.oro -->
 ```go
 func LoopSumTo(v0 int) int {
-    var v12 int = 1
-    var v13 int = 0
-    for ; ; v12 = (v12 + 1) {
-        if (v12 <= v0) {
-            v13 = (v13 + v12)
+    var v4 int = 1
+    var v5 int = 0
+    for ; ; v4 = (v4 + 1) {
+        if (v4 <= v0) {
+            v5 = (v5 + v4)
             continue
         }
         break
     }
-    return v13
+    return v5
 }
 ```
 
@@ -192,31 +192,31 @@ export fn gcd(a ∈ 0..10^9, b ∈ 0..10^9) (Int) {
 <!-- gen go docs/book/code/loop/gcd-gen.oro -->
 ```go
 func LoopGcd(v0 int, v1 int) int {
-    var v24 int = v0
-    var v25 int = v1
+    var v3 int = v0
+    var v4 int = v1
     for {
-        if (v25 == 0) {
+        if (v4 == 0) {
             break
         }
-        v24, v25 = v25, (v24 % v25)
+        v3, v4 = v4, (v3 % v4)
         continue
     }
-    return v24
+    return v3
 }
 ```
 
 <!-- gen browser docs/book/code/loop/gcd-gen.oro -->
 ```js
 export function loopGcd(v0, v1) {
-    let v24 = v0;
-    let v25 = v1;
+    let v3 = v0;
+    let v4 = v1;
     for (;;) {
-        if ((v25 === 0)) {
-            return v24;
+        if ((v4 === 0)) {
+            return v3;
         }
-        const u1 = v24;
-        v24 = v25;
-        v25 = (((u1 % v25) + 0));
+        const u1 = v3;
+        v3 = v4;
+        v4 = (((u1 % v4) + 0));
         continue;
     }
 }
@@ -488,6 +488,7 @@ export fn run(n ∈ 0..9) (Int) { count(n) }
 <!-- gen go docs/book/code/loop/no-recursion.oro -->
 ```
 gen: docs/book/code/loop/no-recursion.oro: count is recursive: it is defined in terms of itself, and recursion is not in the language, since δ unfolds a definition and a cycle has no normal form (ADR 0014). Iteration is `loop` with `again` (ADR 0015).
+  If the self-reference was not deliberate, this definition is shadowing the count you meant.
 ```
 
 A function that calls itself has to *remember* what to do when the call returns: here, "add
@@ -717,23 +718,23 @@ export fn sum_to(n ∈ 0..2^40) (Int) {
 <!-- gen go docs/book/code/loop/wide-sum.oro -->
 ```go
 …
-    v17 := uint64(0)
-    v18 := uint64(0)
-    for ; ; v16 = (v16 + 1) {
-        if (v16 <= v0) {
-            v27l, v27c := bits.Add64(v18, uint64(v16), 0)
-            v27h := v27c
-            v30 := int(v17)
-            v32 := int(v27h)
-            v33 := (v30 + v32)
-            v17, v18 = uint64(v33), v27l
+    v9 := uint64(0)
+    v10 := uint64(0)
+    for ; ; v8 = (v8 + 1) {
+        if (v8 <= v0) {
+            v19l, v19c := bits.Add64(v10, uint64(v8), 0)
+            v19h := v19c
+            v22 := int(v9)
+            v24 := int(v19h)
+            v25 := (v22 + v24)
+            v9, v10 = uint64(v25), v19l
             continue
         }
         break
     }
 …
-    v75 := (big.NewInt(int64(4294967296)))
-    return (new(big.Int).Add((new(big.Int).Mul((big.NewInt(int64(((int(v17) * 4294967296) + v64)))), v75)), (big.NewInt(int64((int(v18) & 4294967295))))))
+    v67 := (big.NewInt(int64(4294967296)))
+    return (new(big.Int).Add((new(big.Int).Mul((big.NewInt(int64(((int(v9) * 4294967296) + v56)))), v67)), (big.NewInt(int64((int(v10) & 4294967295))))))
 }
 ```
 
@@ -781,16 +782,16 @@ export fn fact(n ∈ 0..20) (-2^63..2^63-1) {
 note: loop-fact: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
 func LoopFact(v0 int) int {
-    var v12 int = 1
-    var v13 int = 1
-    for ; ; v12 = (v12 + 1) {
-        if (v12 <= v0) {
-            v13 = (v13 * v12)
+    var v4 int = 1
+    var v5 int = 1
+    for ; ; v4 = (v4 + 1) {
+        if (v4 <= v0) {
+            v5 = (v5 * v4)
             continue
         }
         break
     }
-    return v13
+    return v5
 }
 ```
 
@@ -884,11 +885,10 @@ export fn meet(n ∈ 0..100) (Int) {
 
 <!-- gen go docs/book/code/loop/stops.oro -->
 ```
+note: loop-up: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
 note: loop-down: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
 note: loop-halvings: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
-note: loop-halvings: 1 division(s) became a shift or a mask
 note: loop-meet: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
-note: loop-up: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
 ```
 
 The argument is the same each time, and it is the only argument there is for a loop ending:
@@ -920,17 +920,16 @@ export fn stuck(n ∈ 0..9) (Int) {
 
 <!-- gen go docs/book/code/loop/stuck.oro -->
 ```go
-note: loop-stuck: 0 of 0 integer operations bounded; 0 of 1 loop(s) proven terminating
+note: loop-stuck: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
 func LoopStuck(v0 int) int {
-    var v11 int = 0
     for {
-        if (v11 < v0) {
+        if (0 < v0) {
             continue
         }
         break
     }
-    return v11
+    return 0
 }
 ```
 
@@ -1022,7 +1021,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/loop/zune-fixed.oro -->
 ```
-note: loop-main: 20 of 20 integer operations bounded; 5 of 5 loop(s) proven terminating
+note: loop-main: 12 of 12 integer operations bounded; 3 of 3 loop(s) proven terminating
 …
 ```
 
@@ -1142,25 +1141,25 @@ export fn pairs(n ∈ 0..100) (Int) {
 note: loop-pairs: 4 of 4 integer operations bounded; 2 of 2 loop(s) proven terminating
 …
 func LoopPairs(v0 int) int {
-    var v12 int = 0
-    var v13 int = 0
-    for ; ; v12 = (v12 + 1) {
-        if (v12 < v0) {
-            var v22 int = 0
-            var v23 int = 0
-            for ; ; v22 = (v22 + 1) {
-                if (v22 < v12) {
-                    v23 = (v23 + v22)
+    var v4 int = 0
+    var v5 int = 0
+    for ; ; v4 = (v4 + 1) {
+        if (v4 < v0) {
+            var v12 int = 0
+            var v13 int = 0
+            for ; ; v12 = (v12 + 1) {
+                if (v12 < v4) {
+                    v13 = (v13 + v12)
                     continue
                 }
                 break
             }
-            v13 = (v13 + v23)
+            v5 = (v5 + v13)
             continue
         }
         break
     }
-    return v13
+    return v5
 }
 ```
 

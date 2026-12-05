@@ -6,15 +6,10 @@ import "fmt"
 import "strconv"
 
 func GenMain() int {
-	v4 := []byte{1, 3, 5, 8}
-	v6 := int(v4[0])
-	v7 := (strconv.Itoa(v6))
-	fmt.Println(v7)
-	v11 := len(v4)
-	v13 := (v11 - 1)
-	v14 := int(v4[v13])
-	v15 := (strconv.Itoa(v14))
-	fmt.Println(v15)
-	return v14
+	v1 := (strconv.Itoa(1))
+	fmt.Println(v1)
+	v5 := (strconv.Itoa(8))
+	fmt.Println(v5)
+	return 8
 }
 

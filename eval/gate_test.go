@@ -14,9 +14,10 @@ import (
 	"oroboros/ir"
 )
 
-// THE GATE WHILE THE COMPILER IS REWRITTEN (ADR 0207): the evaluator against what the compiler it replaces answered, by answers and
-// proofs, and what it proves run and found true. Every program of the outcomes and every example of the book is compiled for a target
-// (ORO_GATE); each difference from the old compiler's outcome is one of gauntlet/check/eval.txt's, with its reason, or the gate fails;
+// THE GATE WHILE THE COMPILER IS REWRITTEN (ADR 0207): the evaluator against the accepted baseline (the old compiler's until the
+// switch, 2026-12-05, the evaluator's own since), by answers and proofs, and what it proves run and found true. Every program of the
+// outcomes and every example of the book is compiled for a target (ORO_GATE); each difference from the baseline's outcome is one of
+// gauntlet/check/eval.txt's, with its reason, or the gate fails;
 // a listed difference that is gone fails it too, so the list says what is. Every function whose claims are proven is run, and a proven
 // claim found false fails it.
 func TestGate(t *testing.T) {

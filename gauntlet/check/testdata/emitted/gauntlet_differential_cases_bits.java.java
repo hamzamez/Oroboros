@@ -2,34 +2,34 @@
 
 public final class gauntlet_differential_cases_bits.java {
 	public static long genRun(int v0) {
-		final long v10 = (((long) v0) * 1000003);
-		final int v12 = (2000000000 - v0);
-		final long v13 = (v10 ^ v12);
-		final long v15 = (v10 & 255);
-		final long v17 = (v10 | 4096);
-		final long v18 = (v15 + v17);
-		final long v19 = (v18 + v13);
-		final long v20 = (~v10);
-		final long v21 = (v19 + v20);
-		final int v23 = (v0 + 1000);
-		final int v25 = (v23 << 20);
-		final long v26 = (v21 + v25);
-		final long v28 = (v10 >> Math.min(3, 63));
-		final long v29 = (v26 + v28);
-		final long v31 = (v10 % 1000);
-		final boolean v33 = (v31 < 0);
-		long v34 = 0;
-		if (v33) {
-			final long v35 = (v31 + 1000);
-			v34 = v35;
+		final long v2 = (((long) v0) * 1000003);
+		final int v4 = (2000000000 - v0);
+		final long v6 = (v2 & 255);
+		final long v8 = (v2 | 4096);
+		final long v9 = (v2 ^ v4);
+		final long v10 = (~v2);
+		final int v12 = (v0 + 1000);
+		final int v14 = (v12 << 20);
+		final long v16 = (v2 >> Math.min(3, 63));
+		final long v18 = (v2 % 1000);
+		final boolean v20 = (v18 < 0);
+		long v21 = 0;
+		if (v20) {
+			final long v22 = (v18 + 1000);
+			v21 = v22;
 		} else {
-			v34 = v31;
+			v21 = v18;
 		}
-		final long v36 = (v29 + v34);
-		final long v38 = (v13 & 65535);
-		final long v40 = (v38 ^ 4294967295L);
-		final long v41 = (v36 + v40);
-		return v41;
+		final long v24 = (v9 & 65535);
+		final long v26 = (v24 ^ 4294967295L);
+		final long v27 = (v6 + v8);
+		final long v28 = (v27 + v9);
+		final long v29 = (v28 + v10);
+		final long v30 = (v29 + v14);
+		final long v31 = (v30 + v16);
+		final long v32 = (v31 + v21);
+		final long v33 = (v32 + v26);
+		return v33;
 	}
 
 }

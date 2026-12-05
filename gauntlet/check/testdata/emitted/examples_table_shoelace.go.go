@@ -5,94 +5,72 @@ package gauntlet
 import "fmt"
 import "strconv"
 
+var oroGentbl31b3e61344c3e4d___int = []int{0, 0, 5, 5}
+var oroGentbl500d6036e6fe0c5d___int = []int{0, 5, 5, 0}
+var oroGentbl6d453723f37f50bd___int = []int{0, 4, 0}
+var oroGentbla8121502736b4c4a___int = []int{0, 0, 3}
+
 func GenMain() int {
-	v6 := []byte{0, 0, 4, 0, 0, 3}
-	var v10 int = 0
-	var v11 int = 0
-	for ; ; v10 = (v10 + 1) {
-		v13 := len(v6)
-		v15 := (v13 >> 1)
-		if ((v10 < v15) && (v10 < 1000)) {
-			v35 := len(v6)
-			v37 := (v35 >> 1)
-			var v39 int
-			if ((v10 + 1) < v37) {
-				v39 = (v10 + 1)
+	var v3 int = 0
+	var v4 int = 0
+	for ; ; v3 = (v3 + 1) {
+		if ((v3 < 3) && (v3 < 1000)) {
+			var v20 int
+			if ((v3 + 1) < 3) {
+				v20 = (v3 + 1)
 			} else {
-				v39 = 0
+				v20 = 0
 			}
-			v48 := len(v6)
-			v50 := (v48 >> 1)
-			var v52 int
-			if ((v10 + 1) < v50) {
-				v52 = (v10 + 1)
-			} else {
-				v52 = 0
-			}
-			v11 = ((v11 + (int(v6[(2 * v10)]) * int(v6[((2 * v52) + 1)]))) - (int(v6[(2 * v39)]) * int(v6[((2 * v10) + 1)])))
+			v26 := oroGentbl6d453723f37f50bd___int
+			v27 := oroGentbla8121502736b4c4a___int
+			v30 := oroGentbl6d453723f37f50bd___int
+			v31 := oroGentbla8121502736b4c4a___int
+			v4 = ((v4 + (v26[v3] * v31[v20])) - (v30[v20] * v27[v3]))
 			continue
 		}
 		break
 	}
-	fmt.Println((strconv.Itoa(v11)))
-	v78 := []byte{0, 0, 5, 0, 5, 5, 0, 5}
-	var v82 int = 0
-	var v83 int = 0
-	for ; ; v82 = (v82 + 1) {
-		v85 := len(v78)
-		v87 := (v85 >> 1)
-		if ((v82 < v87) && (v82 < 1000)) {
-			v107 := len(v78)
-			v109 := (v107 >> 1)
-			var v111 int
-			if ((v82 + 1) < v109) {
-				v111 = (v82 + 1)
+	fmt.Println((strconv.Itoa(v4)))
+	var v46 int = 0
+	var v47 int = 0
+	for ; ; v46 = (v46 + 1) {
+		if ((v46 < 4) && (v46 < 1000)) {
+			var v63 int
+			if ((v46 + 1) < 4) {
+				v63 = (v46 + 1)
 			} else {
-				v111 = 0
+				v63 = 0
 			}
-			v120 := len(v78)
-			v122 := (v120 >> 1)
-			var v124 int
-			if ((v82 + 1) < v122) {
-				v124 = (v82 + 1)
-			} else {
-				v124 = 0
-			}
-			v83 = ((v83 + (int(v78[(2 * v82)]) * int(v78[((2 * v124) + 1)]))) - (int(v78[(2 * v111)]) * int(v78[((2 * v82) + 1)])))
+			v69 := oroGentbl500d6036e6fe0c5d___int
+			v70 := oroGentbl31b3e61344c3e4d___int
+			v73 := oroGentbl500d6036e6fe0c5d___int
+			v74 := oroGentbl31b3e61344c3e4d___int
+			v47 = ((v47 + (v69[v46] * v74[v63])) - (v73[v63] * v70[v46]))
 			continue
 		}
 		break
 	}
-	fmt.Println((strconv.Itoa(v83)))
-	v150 := []byte{0, 0, 0, 5, 5, 5, 5, 0}
-	var v154 int = 0
-	var v155 int = 0
-	for ; ; v154 = (v154 + 1) {
-		v157 := len(v150)
-		v159 := (v157 >> 1)
-		if ((v154 < v159) && (v154 < 1000)) {
-			v179 := len(v150)
-			v181 := (v179 >> 1)
-			var v183 int
-			if ((v154 + 1) < v181) {
-				v183 = (v154 + 1)
+	fmt.Println((strconv.Itoa(v47)))
+	var v89 int = 0
+	var v90 int = 0
+	for ; ; v89 = (v89 + 1) {
+		if ((v89 < 4) && (v89 < 1000)) {
+			var v106 int
+			if ((v89 + 1) < 4) {
+				v106 = (v89 + 1)
 			} else {
-				v183 = 0
+				v106 = 0
 			}
-			v192 := len(v150)
-			v194 := (v192 >> 1)
-			var v196 int
-			if ((v154 + 1) < v194) {
-				v196 = (v154 + 1)
-			} else {
-				v196 = 0
-			}
-			v155 = ((v155 + (int(v150[(2 * v154)]) * int(v150[((2 * v196) + 1)]))) - (int(v150[(2 * v183)]) * int(v150[((2 * v154) + 1)])))
+			v112 := oroGentbl31b3e61344c3e4d___int
+			v113 := oroGentbl500d6036e6fe0c5d___int
+			v116 := oroGentbl31b3e61344c3e4d___int
+			v117 := oroGentbl500d6036e6fe0c5d___int
+			v90 = ((v90 + (v112[v89] * v117[v106])) - (v116[v106] * v113[v89]))
 			continue
 		}
 		break
 	}
-	fmt.Println((strconv.Itoa(v155)))
-	return v155
+	fmt.Println((strconv.Itoa(v90)))
+	return v90
 }
 

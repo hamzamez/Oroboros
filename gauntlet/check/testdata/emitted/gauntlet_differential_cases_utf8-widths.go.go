@@ -4,13 +4,13 @@ package gauntlet
 
 func GenRun(v0 int) string {
 	_ = v0
-	v10 := (string(rune(65)))
-	v12 := (string(rune(233)))
-	v13 := (v10 + v12)
-	v15 := (string(rune(26085)))
-	v17 := (string(rune(128578)))
-	v18 := (v15 + v17)
-	v19 := (v13 + v18)
-	return v19
+	v2 := (string(rune(65)))
+	v4 := (string(rune(233)))
+	v5 := (v2 + v4)
+	v7 := (string(rune(26085)))
+	v9 := (string(rune(128578)))
+	v10 := (v7 + v9)
+	v11 := (v5 + v10)
+	return v11
 }
 

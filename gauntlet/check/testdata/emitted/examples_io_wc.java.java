@@ -17,41 +17,61 @@ public final class examples_io_wc.java {
 		Exception v12;
 		try { v11 = Files.readAllBytes(Path.of(v10)); v12 = null; } catch (Exception $oroE) { v11 = null; v12 = $oroE; }
 		final boolean v13 = (v12 == null);
+		int v14 = 0;
+		byte[] v15 = null;
 		if (v13) {
-			final int v14 = v11.length;
-			final boolean v16 = (v14 >= 16777216);
-			if (v16) {
-				((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept("wc: file is larger than this tool accepts" + "\n");
-				return 0;
-			}
-			int v25 = 0;
-			long v26 = 0;
-			int v24 = 0;
-			for (;; v25 = (v25 + 1)) {
-				final int v27 = v11.length;
-				final boolean v28 = (v25 >= v27);
-				if (v28) {
-					final String v31 = (Long.toString(v26));
-					((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v31 + "\n");
-					v24 = (int) (v26);
-					break;
-				}
-				final int v37 = (v11[v25] & 0xFF);
-				final boolean v39 = (v37 == 10);
-				long v40 = 0;
-				if (v39) {
-					final long v42 = (v26 + 1);
-					v40 = v42;
-				} else {
-					v40 = v26;
-				}
-				v26 = v40;
-				continue;
-			}
-			return v24;
+			v14 = 0;
+			v15 = v11;
+		} else {
+			v14 = 1;
+			v15 = null;
 		}
-		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept("wc: cannot read that file" + "\n");
-		return 0;
+		final boolean v20 = (v14 == 0);
+		int v21 = 0;
+		byte[] v22 = null;
+		if (v20) {
+			v21 = 0;
+			v22 = v15;
+		} else {
+			v21 = 1;
+			v22 = null;
+		}
+		final boolean v29 = (v21 == 1);
+		if (v29) {
+			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept("wc: cannot read that file" + "\n");
+			return 0;
+		}
+		final int v35 = v22.length;
+		final boolean v37 = (v35 >= 16777216);
+		if (v37) {
+			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept("wc: file is larger than this tool accepts" + "\n");
+			return 0;
+		}
+		int v46 = 0;
+		long v47 = 0;
+		int v45 = 0;
+		for (;; v46 = (v46 + 1)) {
+			final int v48 = v22.length;
+			final boolean v49 = (v46 >= v48);
+			if (v49) {
+				final String v52 = (Long.toString(v47));
+				((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v52 + "\n");
+				v45 = (int) (v47);
+				break;
+			}
+			final int v58 = (v22[v46] & 0xFF);
+			final boolean v60 = (v58 == 10);
+			long v61 = 0;
+			if (v60) {
+				final long v64 = (v47 + 1);
+				v61 = v64;
+			} else {
+				v61 = v47;
+			}
+			v47 = v61;
+			continue;
+		}
+		return v45;
 	}
 
 }

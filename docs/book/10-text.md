@@ -541,7 +541,7 @@ export fn any(n ∈ Int) (String) { string_of(n) }
 
 <!-- gen go docs/book/code/text/no-any.oro -->
 ```
-gen: text-any: string_of's parameter c, declared in 0..1114111, requires 0 <= n && n <= 1114111 at a call, which does not follow
+gen: text-any: string_of requires ((n >= 0 && n <= 55295) || (n >= 57344 && n <= 1114111)), which does not follow
 ```
 
 There is no character number −5 and none at ten million; 1114111 is 0x10FFFF. With the
@@ -576,7 +576,7 @@ export fn wide(n ∈ 0..70000) (String) { string_of(n) }
 
 <!-- gen go docs/book/code/text/no-hole.oro -->
 ```
-gen: text-wide: `string_of` requires n <= 55295 || n >= 57344 at a call, which does not follow
+gen: text-wide: string_of requires ((n >= 0 && n <= 55295) || (n >= 57344 && n <= 1114111)), which does not follow
 ```
 
 **There is a hole in the characters.** The 2048 numbers from 55296 to 57343 (0xD800 to 0xDFFF)
@@ -739,7 +739,7 @@ export fn count(s ∈ String) (Int) { len(s) }
 
 <!-- gen go docs/book/code/text/no-len.oro -->
 ```
-gen: count: len(…) is a table's, and a String is text, the free monoid over Unicode scalars, not a table: its length and its indexing are not in the language, because Go counts bytes and JavaScript and the JVM UTF-16 units (state.md §3, strings.md). Read its bytes with a declaration that says which encoding, or keep the text whole
+gen: count: len(…) is a table's, and a String is text, the free monoid over Unicode scalars, not a table: its length and its indexing are not in the language: utf8_encode gives its bytes (docs/spec/strings.md)
 ```
 
 Nor is "the character at position i", which has the same three answers:
@@ -751,7 +751,7 @@ export fn first(s ∈ String) (Int) { s[0] }
 
 <!-- gen go docs/book/code/text/no-index.oro -->
 ```
-gen: first: indexing, s[…], is a table's, and a String is text, the free monoid over Unicode scalars, not a table: its length and its indexing are not in the language, because Go counts bytes and JavaScript and the JVM UTF-16 units (state.md §3, strings.md). Read its bytes with a declaration that says which encoding, or keep the text whole
+gen: first: an index is a table's, and a String is text, the free monoid over Unicode scalars, not a table: its length and its indexing are not in the language: utf8_encode gives its bytes (docs/spec/strings.md)
 ```
 
 Equality is another matter. Two strings are equal when they hold the same characters in the
@@ -1130,7 +1130,7 @@ export fn hidden() (String) { open_name("report\u{0}.txt") }
 
 <!-- gen go docs/book/code/text/no-cname.oro -->
 ```
-gen: text-hidden: open_name requires nulfree("report\u{0}.txt") at a call, which is false there: "report\u{0}.txt" holds U+0000 after 6 byte(s), and a C string ends at its first NUL (ADR 0091)
+gen: text-hidden: open_name's `where` is false at a call: open_name requires nulfree("report\u{0}.txt"), which does not hold
 ```
 
 and a string nobody tested is not assumed good:
@@ -1144,7 +1144,7 @@ export fn unknown(s ∈ String) (String) { open_name(s) }
 
 <!-- gen go docs/book/code/text/no-unknown.oro -->
 ```
-gen: text-unknown: open_name requires nulfree(s) at a call, which does not follow
+gen: text-unknown: open_name requires nulfree(s), which does not follow here
 ```
 
 There is a second homomorphism of the same kind, and you can already write it. **`s != ""`** says `s`
@@ -1171,7 +1171,7 @@ export fn blank() (String) { part("") }
 
 <!-- gen go docs/book/code/text/no-empty.oro -->
 ```
-gen: text-blank: part's `where` is false at a call: nulfree("") && "" != "": the string is empty
+gen: text-blank: part's `where` is false at a call: part requires "" != "", which does not hold
 ```
 
 A piece built from a non-empty one, or read from a table whose every entry is non-empty, is
@@ -1254,7 +1254,7 @@ export fn main() {
 
 <!-- build go docs/book/code/text/no-host.oro -->
 ```
-build: main: in argument 1 of io.print_line: in argument 1 of concat: `go/strings`.Repeat is go.bytestring, but String is required here
+build: main: in argument 1 of concat: `go/strings`.Repeat("ab", 3) is go.bytestring, but String is required here
 ```
 
 `strings.Repeat` hands back whatever bytes it was given, repeated, so its result is typed as

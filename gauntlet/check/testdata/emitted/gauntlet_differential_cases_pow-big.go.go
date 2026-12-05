@@ -5,91 +5,91 @@ package gauntlet
 import "math/big"
 
 func GenCalc(v0 int) *big.Int {
-	v12 := (big.NewInt(int64(1)))
-	var v15 int = 0
-	var v16 int = 41
-	v17 := v12
-	v18 := (big.NewInt(int64(v0)))
-	for ; ; v15 = (v15 + 1) {
-		if (v16 == 0) {
+	v4 := (big.NewInt(int64(1)))
+	var v7 int = 0
+	var v8 int = 41
+	v9 := v4
+	v10 := (big.NewInt(int64(v0)))
+	for ; ; v7 = (v7 + 1) {
+		if (v8 == 0) {
 			break
 		}
-		if (v15 >= 63) {
+		if (v7 >= 63) {
 			break
 		}
-		var v28 *big.Int
-		if ((v16 & 1) == 1) {
-			v28 = (new(big.Int).Mul(v17, v18))
+		var v20 *big.Int
+		if ((v8 & 1) == 1) {
+			v20 = (new(big.Int).Mul(v9, v10))
 		} else {
-			v28 = v17
+			v20 = v9
 		}
-		v31 := (v16 >> 1)
-		var v34 *big.Int
-		if (v31 > 0) {
-			v34 = (new(big.Int).Mul(v18, v18))
+		v23 := (v8 >> 1)
+		var v26 *big.Int
+		if (v23 > 0) {
+			v26 = (new(big.Int).Mul(v10, v10))
 		} else {
-			v34 = v18
+			v26 = v10
 		}
-		v16, v17, v18 = v31, v28, v34
+		v8, v9, v10 = v23, v20, v26
 		continue
 	}
-	v40 := (big.NewInt(int64(1)))
-	var v43 int = 0
-	var v44 int = 100
-	v45 := v40
-	v46 := (big.NewInt(int64(v0)))
-	for ; ; v43 = (v43 + 1) {
-		if (v44 == 0) {
+	v32 := (big.NewInt(int64(1)))
+	var v35 int = 0
+	var v36 int = 100
+	v37 := v32
+	v38 := (big.NewInt(int64(v0)))
+	for ; ; v35 = (v35 + 1) {
+		if (v36 == 0) {
 			break
 		}
-		if (v43 >= 63) {
+		if (v35 >= 63) {
 			break
 		}
-		var v56 *big.Int
-		if ((v44 & 1) == 1) {
-			v56 = (new(big.Int).Mul(v45, v46))
+		var v48 *big.Int
+		if ((v36 & 1) == 1) {
+			v48 = (new(big.Int).Mul(v37, v38))
 		} else {
-			v56 = v45
+			v48 = v37
 		}
-		v59 := (v44 >> 1)
-		var v62 *big.Int
-		if (v59 > 0) {
-			v62 = (new(big.Int).Mul(v46, v46))
+		v51 := (v36 >> 1)
+		var v54 *big.Int
+		if (v51 > 0) {
+			v54 = (new(big.Int).Mul(v38, v38))
 		} else {
-			v62 = v46
+			v54 = v38
 		}
-		v44, v45, v46 = v59, v56, v62
+		v36, v37, v38 = v51, v48, v54
 		continue
 	}
-	v65 := (new(big.Int).Sub(v17, v45))
-	v69 := (big.NewInt(int64(1)))
-	var v72 int = 0
-	var v73 int = 64
-	v74 := v69
-	v75 := (big.NewInt(int64(v0)))
-	for ; ; v72 = (v72 + 1) {
-		if (v73 == 0) {
+	v57 := (new(big.Int).Sub(v9, v37))
+	v61 := (big.NewInt(int64(1)))
+	var v64 int = 0
+	var v65 int = 64
+	v66 := v61
+	v67 := (big.NewInt(int64(v0)))
+	for ; ; v64 = (v64 + 1) {
+		if (v65 == 0) {
 			break
 		}
-		if (v72 >= 63) {
+		if (v64 >= 63) {
 			break
 		}
-		var v85 *big.Int
-		if ((v73 & 1) == 1) {
-			v85 = (new(big.Int).Mul(v74, v75))
+		var v77 *big.Int
+		if ((v65 & 1) == 1) {
+			v77 = (new(big.Int).Mul(v66, v67))
 		} else {
-			v85 = v74
+			v77 = v66
 		}
-		v88 := (v73 >> 1)
-		var v91 *big.Int
-		if (v88 > 0) {
-			v91 = (new(big.Int).Mul(v75, v75))
+		v80 := (v65 >> 1)
+		var v83 *big.Int
+		if (v80 > 0) {
+			v83 = (new(big.Int).Mul(v67, v67))
 		} else {
-			v91 = v75
+			v83 = v67
 		}
-		v73, v74, v75 = v88, v85, v91
+		v65, v66, v67 = v80, v77, v83
 		continue
 	}
-	return (new(big.Int).Add(v65, v74))
+	return (new(big.Int).Add(v57, v66))
 }
 

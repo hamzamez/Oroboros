@@ -5,9 +5,9 @@ package gauntlet
 import "math/bits"
 
 func GenRun(v0 int) int {
-	v9h, v9l := bits.Mul64(uint64(v0), uint64(v0))
-	v23 := ((v9l >> 40))
-	v27 := (int(v9h) << 24)
-	return int(((v23 | uint64(v27))))
+	v1h, v1l := bits.Mul64(uint64(v0), uint64(v0))
+	v15 := ((v1l >> 40))
+	v19 := (int(v1h) << 24)
+	return int(((v15 | uint64(v19))))
 }
 

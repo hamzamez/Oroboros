@@ -4,164 +4,179 @@ export function genMain() {
 	const v1 = (process.argv.slice(1));
 	if ((v1.length < 2)) {
 		console.log("usage: ledger FILE");
-		return 0;
-	}
-	let v12, v13;
-	try { v12 = fs.readFileSync(v1[1]); v13 = null; } catch (e) { v12 = null; v13 = e; }
-	if ((v13 === null)) {
-		if ((v12.length >= 65536)) {
-			console.log("ledger: file is larger than this tool accepts");
-			return 0;
+	} else {
+		let v11, v12;
+		try { v11 = fs.readFileSync(v1[1]); v12 = null; } catch (e) { v11 = null; v12 = e; }
+		let v14;
+		let v15;
+		if ((v12 === null)) {
+			v14 = 0;
+			v15 = v11;
+		} else {
+			v14 = 1;
+			v15 = null;
 		}
-		let v33 = 0;
-		let v34 = 0;
-		let v35 = false;
-		let v36 = 0;
-		let v37 = 0;
-		let v38 = 0;
-		let v39 = false;
-		let v40 = 0;
-		let v32;
-		for (;; v40 = (v40 + 1)) {
-			if ((v40 > v12.length)) {
-				if (v39) {
-					console.log("ledger: a line is not PRICE QUANTITY within the limits");
-					v32 = 0;
-					break;
-				}
-				const v49 = (v38 * 33);
-				const v51 = (((v49 % 400) + 0));
-				const v53 = ((Math.trunc((v49 - v51) / 400) + 0));
-				const v56 = (v51 * 2);
-				const v58 = (v56 === 400);
-				const v59 = ((v56 > 400) ? (v53 + 1) : (v58 ? ((v49 >= 0) ? (v53 + 1) : v53) : v53));
-				const v68 = (v38 * 100);
-				const v70 = (((v68 % 100) + 0));
-				const v72 = ((Math.trunc((v68 - v70) / 100) + 0));
-				const v75 = (v70 * 2);
-				const v77 = (v75 === 100);
-				const v78 = ((v75 > 100) ? (v72 + 1) : (v77 ? (v72 + ((v72 & 1))) : v72));
-				const v86 = ((v78 < 0) ? (0 - v78) : v78);
-				let v103 = 0;
-				let v104 = ((Math.trunc(v86 / 100) + 0));
-				let v105 = "";
-				for (;; v103 = (v103 + 1)) {
-					if (((v103 < 19) && ((v103 < 1) || (v104 > 0)))) {
-						v105 = ((String.fromCodePoint((48 + (((v104 % 10) + 0))))) + v105);
-						v104 = ((Math.trunc(v104 / 10) + 0));
-						continue;
-					}
-					break;
-				}
-				let v141 = 0;
-				let v142 = (((v86 % 100) + 0));
-				let v143 = "";
-				for (;; v141 = (v141 + 1)) {
-					if (((v141 < 19) && ((v141 < 2) || (v142 > 0)))) {
-						v143 = ((String.fromCodePoint((48 + (((v142 % 10) + 0))))) + v143);
-						v142 = ((Math.trunc(v142 / 10) + 0));
-						continue;
-					}
-					break;
-				}
-				console.log(("subtotal " + (((((v78 < 0) ? "-" : "") + v105) + ".") + v143)));
-				const v176 = (v59 * 100);
-				const v178 = (((v176 % 100) + 0));
-				const v180 = ((Math.trunc((v176 - v178) / 100) + 0));
-				const v183 = (v178 * 2);
-				const v185 = (v183 === 100);
-				const v186 = ((v183 > 100) ? (v180 + 1) : (v185 ? (v180 + ((v180 & 1))) : v180));
-				const v194 = ((v186 < 0) ? (0 - v186) : v186);
-				let v211 = 0;
-				let v212 = ((Math.trunc(v194 / 100) + 0));
-				let v213 = "";
-				for (;; v211 = (v211 + 1)) {
-					if (((v211 < 19) && ((v211 < 1) || (v212 > 0)))) {
-						v213 = ((String.fromCodePoint((48 + (((v212 % 10) + 0))))) + v213);
-						v212 = ((Math.trunc(v212 / 10) + 0));
-						continue;
-					}
-					break;
-				}
-				let v249 = 0;
-				let v250 = (((v194 % 100) + 0));
-				let v251 = "";
-				for (;; v249 = (v249 + 1)) {
-					if (((v249 < 19) && ((v249 < 2) || (v250 > 0)))) {
-						v251 = ((String.fromCodePoint((48 + (((v250 % 10) + 0))))) + v251);
-						v250 = ((Math.trunc(v250 / 10) + 0));
-						continue;
-					}
-					break;
-				}
-				console.log(("tax      " + (((((v186 < 0) ? "-" : "") + v213) + ".") + v251)));
-				const v285 = ((v38 + v59) * 100);
-				const v287 = (((v285 % 100) + 0));
-				const v289 = ((Math.trunc((v285 - v287) / 100) + 0));
-				const v292 = (v287 * 2);
-				const v294 = (v292 === 100);
-				const v295 = ((v292 > 100) ? (v289 + 1) : (v294 ? (v289 + ((v289 & 1))) : v289));
-				const v303 = ((v295 < 0) ? (0 - v295) : v295);
-				let v320 = 0;
-				let v321 = ((Math.trunc(v303 / 100) + 0));
-				let v322 = "";
-				for (;; v320 = (v320 + 1)) {
-					if (((v320 < 19) && ((v320 < 1) || (v321 > 0)))) {
-						v322 = ((String.fromCodePoint((48 + (((v321 % 10) + 0))))) + v322);
-						v321 = ((Math.trunc(v321 / 10) + 0));
-						continue;
-					}
-					break;
-				}
-				let v358 = 0;
-				let v359 = (((v303 % 100) + 0));
-				let v360 = "";
-				for (;; v358 = (v358 + 1)) {
-					if (((v358 < 19) && ((v358 < 2) || (v359 > 0)))) {
-						v360 = ((String.fromCodePoint((48 + (((v359 % 10) + 0))))) + v360);
-						v359 = ((Math.trunc(v359 / 10) + 0));
-						continue;
-					}
-					break;
-				}
-				console.log(("total    " + (((((v295 < 0) ? "-" : "") + v322) + ".") + v360)));
-				v32 = 0;
-				break;
-			}
-			const v396 = ((v40 < v12.length) ? v12[v40] : 10);
-			if ((v396 === 10)) {
-				v35 = false;
-				v38 = (((v37 === 1) && (v38 < 1000000000000)) ? (v38 + (((v34 === 2) ? v33 : ((v34 === 1) ? (v33 * 10) : (v33 * 100))) * v36)) : v38);
-				v34 = 0;
-				v36 = 0;
-				v39 = (((v37 === 0) && (v33 > 0)) || v39);
-				v33 = 0;
-				v37 = 0;
-				continue;
-			}
-			if (((v396 === 32) && (v37 === 0))) {
-				v37 = 1;
-				continue;
-			}
-			if (((v396 === 46) && ((v37 === 0) && (!v35)))) {
-				v35 = true;
-				continue;
-			}
-			if ((((v396 >= 48) && (v396 <= 57)) && ((v37 === 0) && ((v33 < 1000000) && (v34 < 2))))) {
-				v33 = ((v33 * 10) + (v396 - 48));
-				v34 = (v35 ? (v34 + 1) : v34);
-				continue;
-			}
-			if ((((v396 >= 48) && (v396 <= 57)) && ((v37 === 1) && (v36 < 100)))) {
-				v36 = ((v36 * 10) + (v396 - 48));
-				continue;
-			}
-			v39 = ((v396 === 13) ? v39 : true);
-			continue;
+		let v21;
+		let v22;
+		if ((v14 === 0)) {
+			v21 = 0;
+			v22 = v15;
+		} else {
+			v21 = 1;
+			v22 = null;
 		}
-		return v32;
+		if ((v21 === 1)) {
+			console.log("ledger: cannot read that file");
+		} else {
+			if ((v22.length >= 65536)) {
+				console.log("ledger: file is larger than this tool accepts");
+			} else {
+				let v50 = 0;
+				let v51 = 0;
+				let v52 = 0;
+				let v53 = false;
+				let v54 = 0;
+				let v55 = 0;
+				let v56 = 0;
+				let v57 = false;
+				for (;; v50 = (v50 + 1)) {
+					if ((v50 > v22.length)) {
+						if (v57) {
+							console.log("ledger: a line is not PRICE QUANTITY within the limits");
+						} else {
+							const v65 = (v56 * 33);
+							const v67 = (((v65 % 400) + 0));
+							const v69 = ((Math.trunc((v65 - v67) / 400) + 0));
+							const v72 = (v67 * 2);
+							const v74 = (v72 === 400);
+							const v75 = ((v72 > 400) ? (v69 + 1) : (v74 ? ((v65 >= 0) ? (v69 + 1) : v69) : v69));
+							const v83 = (v56 * 100);
+							const v85 = (((v83 % 100) + 0));
+							const v87 = ((Math.trunc((v83 - v85) / 100) + 0));
+							const v90 = (v85 * 2);
+							const v92 = (v90 === 100);
+							const v93 = ((v90 > 100) ? (v87 + 1) : (v92 ? (v87 + ((v87 & 1))) : v87));
+							const v101 = ((v93 < 0) ? (0 - v93) : v93);
+							let v118 = 0;
+							let v119 = ((Math.trunc(v101 / 100) + 0));
+							let v120 = "";
+							for (;; v118 = (v118 + 1)) {
+								if (((v118 < 19) && ((v118 < 1) || (v119 > 0)))) {
+									v120 = ((String.fromCodePoint((48 + (((v119 % 10) + 0))))) + v120);
+									v119 = ((Math.trunc(v119 / 10) + 0));
+									continue;
+								}
+								break;
+							}
+							let v154 = 0;
+							let v155 = (((v101 % 100) + 0));
+							let v156 = "";
+							for (;; v154 = (v154 + 1)) {
+								if (((v154 < 19) && ((v154 < 2) || (v155 > 0)))) {
+									v156 = ((String.fromCodePoint((48 + (((v155 % 10) + 0))))) + v156);
+									v155 = ((Math.trunc(v155 / 10) + 0));
+									continue;
+								}
+								break;
+							}
+							console.log(("subtotal " + (((((v93 < 0) ? "-" : "") + v120) + ".") + v156)));
+							const v187 = (v75 * 100);
+							const v189 = (((v187 % 100) + 0));
+							const v191 = ((Math.trunc((v187 - v189) / 100) + 0));
+							const v194 = (v189 * 2);
+							const v196 = (v194 === 100);
+							const v197 = ((v194 > 100) ? (v191 + 1) : (v196 ? (v191 + ((v191 & 1))) : v191));
+							const v205 = ((v197 < 0) ? (0 - v197) : v197);
+							let v222 = 0;
+							let v223 = ((Math.trunc(v205 / 100) + 0));
+							let v224 = "";
+							for (;; v222 = (v222 + 1)) {
+								if (((v222 < 19) && ((v222 < 1) || (v223 > 0)))) {
+									v224 = ((String.fromCodePoint((48 + (((v223 % 10) + 0))))) + v224);
+									v223 = ((Math.trunc(v223 / 10) + 0));
+									continue;
+								}
+								break;
+							}
+							let v258 = 0;
+							let v259 = (((v205 % 100) + 0));
+							let v260 = "";
+							for (;; v258 = (v258 + 1)) {
+								if (((v258 < 19) && ((v258 < 2) || (v259 > 0)))) {
+									v260 = ((String.fromCodePoint((48 + (((v259 % 10) + 0))))) + v260);
+									v259 = ((Math.trunc(v259 / 10) + 0));
+									continue;
+								}
+								break;
+							}
+							console.log(("tax      " + (((((v197 < 0) ? "-" : "") + v224) + ".") + v260)));
+							const v292 = ((v56 + v75) * 100);
+							const v294 = (((v292 % 100) + 0));
+							const v296 = ((Math.trunc((v292 - v294) / 100) + 0));
+							const v299 = (v294 * 2);
+							const v301 = (v299 === 100);
+							const v302 = ((v299 > 100) ? (v296 + 1) : (v301 ? (v296 + ((v296 & 1))) : v296));
+							const v310 = ((v302 < 0) ? (0 - v302) : v302);
+							let v327 = 0;
+							let v328 = ((Math.trunc(v310 / 100) + 0));
+							let v329 = "";
+							for (;; v327 = (v327 + 1)) {
+								if (((v327 < 19) && ((v327 < 1) || (v328 > 0)))) {
+									v329 = ((String.fromCodePoint((48 + (((v328 % 10) + 0))))) + v329);
+									v328 = ((Math.trunc(v328 / 10) + 0));
+									continue;
+								}
+								break;
+							}
+							let v363 = 0;
+							let v364 = (((v310 % 100) + 0));
+							let v365 = "";
+							for (;; v363 = (v363 + 1)) {
+								if (((v363 < 19) && ((v363 < 2) || (v364 > 0)))) {
+									v365 = ((String.fromCodePoint((48 + (((v364 % 10) + 0))))) + v365);
+									v364 = ((Math.trunc(v364 / 10) + 0));
+									continue;
+								}
+								break;
+							}
+							console.log(("total    " + (((((v302 < 0) ? "-" : "") + v329) + ".") + v365)));
+						}
+						break;
+					}
+					const v399 = ((v50 < v22.length) ? v22[v50] : 10);
+					if ((v399 === 10)) {
+						v53 = false;
+						v56 = (((v55 === 1) && (v56 < 1000000000000)) ? (v56 + (((v52 === 2) ? v51 : (((v52 === 1) ? v51 : (v51 * 10)) * 10)) * v54)) : v56);
+						v52 = 0;
+						v54 = 0;
+						v57 = (((v55 === 0) && (v51 > 0)) || v57);
+						v51 = 0;
+						v55 = 0;
+						continue;
+					}
+					if (((v399 === 32) && (v55 === 0))) {
+						v55 = 1;
+						continue;
+					}
+					if (((v399 === 46) && ((v55 === 0) && (!v53)))) {
+						v53 = true;
+						continue;
+					}
+					if ((((v399 >= 48) && (v399 <= 57)) && ((v55 === 0) && ((v51 < 1000000) && (v52 < 2))))) {
+						v51 = ((v51 * 10) + (v399 - 48));
+						v52 = (v53 ? (v52 + 1) : v52);
+						continue;
+					}
+					if ((((v399 >= 48) && (v399 <= 57)) && ((v55 === 1) && (v54 < 100)))) {
+						v54 = ((v54 * 10) + (v399 - 48));
+						continue;
+					}
+					v57 = ((v399 === 13) ? v57 : true);
+					continue;
+				}
+			}
+		}
 	}
-	console.log("ledger: cannot read that file");
 	return 0;
 }
 

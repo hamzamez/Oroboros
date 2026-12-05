@@ -4,124 +4,118 @@ import java.nio.charset.StandardCharsets;
 
 public final class examples_table_pascal.java {
 	public static String genMain() {
-		final java.math.BigInteger[] v2 = new java.math.BigInteger[201];
-		java.util.Arrays.fill(v2, java.math.BigInteger.ZERO);
-		java.math.BigInteger[] v1 = null;
-		final java.math.BigInteger v5 = (java.math.BigInteger.valueOf(1));
-		v2[0] = v5;
-		java.math.BigInteger[] v9 = v2;
-		int v10 = 1;
-		for (;; v10 = (v10 + 1)) {
-			final boolean v12 = (v10 > 200);
-			if (v12) {
+		final java.math.BigInteger[] v1 = new java.math.BigInteger[201];
+		java.util.Arrays.fill(v1, java.math.BigInteger.ZERO);
+		final java.math.BigInteger v4 = (java.math.BigInteger.valueOf(1));
+		v1[0] = v4;
+		int v8 = 1;
+		java.math.BigInteger[] v9 = v1;
+		for (;; v8 = (v8 + 1)) {
+			final boolean v11 = (v8 > 200);
+			if (v11) {
 				break;
 			}
+			int v15 = v8;
 			java.math.BigInteger[] v16 = v9;
-			int v17 = v10;
 			for (;;) {
-				final boolean v19 = (v17 < 1);
-				if (v19) {
+				final boolean v18 = (v15 < 1);
+				if (v18) {
 					break;
 				}
-				final java.math.BigInteger v22 = v16[v17];
-				final int v24 = (v17 - 1);
-				final java.math.BigInteger v25 = v16[v24];
-				final java.math.BigInteger v26 = (v22.add(v25));
-				v16[v17] = v26;
-				final int v29 = (v17 - 1);
-				v17 = v29;
+				final java.math.BigInteger v21 = v16[v15];
+				final int v23 = (v15 - 1);
+				final java.math.BigInteger v24 = v16[v23];
+				final java.math.BigInteger v25 = (v21.add(v24));
+				v16[v15] = v25;
+				final int v28 = (v15 - 1);
+				v15 = v28;
 				continue;
 			}
 			v9 = v16;
 			continue;
 		}
-		v1 = v9;
-		final java.math.BigInteger v33 = v1[100];
+		final java.math.BigInteger v33 = v9[100];
 		final String v34 = (v33.toString());
 		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v34 + "\n");
-		final java.math.BigInteger[] v38 = new java.math.BigInteger[101];
-		java.util.Arrays.fill(v38, java.math.BigInteger.ZERO);
-		java.math.BigInteger[] v37 = null;
-		final java.math.BigInteger v41 = (java.math.BigInteger.valueOf(1));
-		v38[0] = v41;
-		java.math.BigInteger[] v45 = v38;
-		int v46 = 1;
-		for (;; v46 = (v46 + 1)) {
-			final boolean v48 = (v46 > 100);
-			if (v48) {
+		final java.math.BigInteger[] v37 = new java.math.BigInteger[101];
+		java.util.Arrays.fill(v37, java.math.BigInteger.ZERO);
+		final java.math.BigInteger v40 = (java.math.BigInteger.valueOf(1));
+		v37[0] = v40;
+		int v44 = 1;
+		java.math.BigInteger[] v45 = v37;
+		for (;; v44 = (v44 + 1)) {
+			final boolean v47 = (v44 > 100);
+			if (v47) {
 				break;
 			}
+			int v51 = v44;
 			java.math.BigInteger[] v52 = v45;
-			int v53 = v46;
 			for (;;) {
-				final boolean v55 = (v53 < 1);
-				if (v55) {
+				final boolean v54 = (v51 < 1);
+				if (v54) {
 					break;
 				}
-				final java.math.BigInteger v58 = v52[v53];
-				final int v60 = (v53 - 1);
-				final java.math.BigInteger v61 = v52[v60];
-				final java.math.BigInteger v62 = (v58.add(v61));
-				v52[v53] = v62;
-				final int v65 = (v53 - 1);
-				v53 = v65;
+				final java.math.BigInteger v57 = v52[v51];
+				final int v59 = (v51 - 1);
+				final java.math.BigInteger v60 = v52[v59];
+				final java.math.BigInteger v61 = (v57.add(v60));
+				v52[v51] = v61;
+				final int v64 = (v51 - 1);
+				v51 = v64;
 				continue;
 			}
 			v45 = v52;
 			continue;
 		}
-		v37 = v45;
 		final java.math.BigInteger v70 = (java.math.BigInteger.valueOf(0));
 		int v72 = 0;
 		java.math.BigInteger v73 = v70;
 		for (;; v72 = (v72 + 1)) {
-			final int v74 = v37.length;
+			final int v74 = v45.length;
 			final boolean v75 = (v72 >= v74);
 			if (v75) {
 				break;
 			}
-			final java.math.BigInteger v82 = v37[v72];
+			final java.math.BigInteger v82 = v45[v72];
 			final java.math.BigInteger v83 = (v73.add(v82));
 			v73 = v83;
 			continue;
 		}
 		final String v84 = (v73.toString());
 		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v84 + "\n");
-		final java.math.BigInteger[] v88 = new java.math.BigInteger[201];
-		java.util.Arrays.fill(v88, java.math.BigInteger.ZERO);
-		java.math.BigInteger v87 = null;
-		final java.math.BigInteger v91 = (java.math.BigInteger.valueOf(1));
-		v88[0] = v91;
-		java.math.BigInteger[] v95 = v88;
-		int v96 = 1;
-		for (;; v96 = (v96 + 1)) {
-			final boolean v98 = (v96 > 200);
-			if (v98) {
+		final java.math.BigInteger[] v87 = new java.math.BigInteger[201];
+		java.util.Arrays.fill(v87, java.math.BigInteger.ZERO);
+		final java.math.BigInteger v90 = (java.math.BigInteger.valueOf(1));
+		v87[0] = v90;
+		int v94 = 1;
+		java.math.BigInteger[] v95 = v87;
+		for (;; v94 = (v94 + 1)) {
+			final boolean v97 = (v94 > 200);
+			if (v97) {
 				break;
 			}
+			int v101 = v94;
 			java.math.BigInteger[] v102 = v95;
-			int v103 = v96;
-			for (;; v103 = (v103 + 1)) {
-				final boolean v106 = (v103 > 200);
-				final boolean v107 = (v106 || (v103 < v96));
-				if (v107) {
+			for (;; v101 = (v101 + 1)) {
+				final boolean v104 = (v101 > 200);
+				final boolean v105 = (v104 || (v101 < v94));
+				if (v105) {
 					break;
 				}
-				final java.math.BigInteger v115 = v102[v103];
-				final int v116 = (v103 - v96);
-				final java.math.BigInteger v117 = v102[v116];
-				final java.math.BigInteger v118 = (v115.add(v117));
-				v102[v103] = v118;
+				final java.math.BigInteger v113 = v102[v101];
+				final int v114 = (v101 - v94);
+				final java.math.BigInteger v115 = v102[v114];
+				final java.math.BigInteger v116 = (v113.add(v115));
+				v102[v101] = v116;
 				continue;
 			}
 			v95 = v102;
 			continue;
 		}
-		final java.math.BigInteger v125 = v95[200];
-		v87 = v125;
-		final String v126 = (v87.toString());
-		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v126 + "\n");
-		return v126;
+		final java.math.BigInteger v123 = v95[200];
+		final String v124 = (v123.toString());
+		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v124 + "\n");
+		return v124;
 	}
 
 }

@@ -6,18 +6,6 @@ target triple = "x86_64-pc-windows-msvc"
 
 define nonnull dereferenceable(8) align 8 ptr @gen_run(i64 range(i64 0, 1) %v0) #0 {
 entry:
-  %.s6 = alloca i1
-  %v2 = icmp samesign sle i64 0, %v0
-  br i1 %v2, label %.then2, label %.else3
-.then2:
-  %v6 = icmp samesign sle i64 %v0, 0
-  store i1 %v6, ptr %.s6
-  br label %.join4
-.else3:
-  store i1 false, ptr %.s6
-  br label %.join4
-.join4:
-  %v3 = load i1, ptr %.s6
   ret ptr @.str.0
 }
 

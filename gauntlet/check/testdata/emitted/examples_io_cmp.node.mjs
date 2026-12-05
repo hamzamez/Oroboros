@@ -8,127 +8,129 @@ export function genMain() {
 	}
 	const v10 = v0[1];
 	const v12 = v0[2];
-	const v15 = new Uint8Array(4096);
-	let v14;
-	let v18 = 0;
-	let v19 = v15;
-	for (;; v18 = (v18 + 1)) {
-		if ((v18 >= 4096)) {
+	const v14 = new Uint8Array(4096);
+	let v17 = 0;
+	let v18 = v14;
+	for (;; v17 = (v17 + 1)) {
+		if ((v17 >= 4096)) {
 			break;
 		}
-		v19[v18] = 0;
+		v18[v17] = 0;
 		continue;
 	}
-	const v30 = new Uint8Array(4096);
-	let v29;
-	let v33 = 0;
-	let v34 = v30;
-	for (;; v33 = (v33 + 1)) {
-		if ((v33 >= 4096)) {
+	const v28 = new Uint8Array(4096);
+	let v31 = 0;
+	let v32 = v28;
+	for (;; v31 = (v31 + 1)) {
+		if ((v31 >= 4096)) {
 			break;
 		}
-		v34[v33] = 0;
+		v32[v31] = 0;
 		continue;
 	}
-	let v50 = v19;
-	let v51 = v34;
-	let v52 = 0;
+	let v48 = 0;
+	let v49 = 0;
+	let v50 = 4096;
+	let v51 = 4096;
+	let v52 = 4096;
 	let v53 = 0;
-	let v54 = 4096;
-	let v55 = 4096;
-	let v56 = 4096;
-	let v57 = 0;
-	let v49;
-	for (;; v57 = (v57 + 1)) {
-		if (((v57 > 0) && ((v56 < v54) && (v56 < v55)))) {
+	let v54 = v18;
+	let v55 = v32;
+	let v47;
+	for (;; v53 = (v53 + 1)) {
+		if (((v53 > 0) && ((v52 < v50) && (v52 < v51)))) {
 			process.stdout.write((((v10 + " ") + v12) + " differ: byte "));
-			console.log((String(((v53 + v56) + 1))));
-			v49 = 1;
+			console.log((String(((v49 + v52) + 1))));
+			v47 = 1;
 			break;
 		}
-		if (((v57 > 0) && (v54 < v55))) {
+		if (((v53 > 0) && (v50 < v51))) {
 			console.log(("cmp: EOF on " + v10));
-			v49 = 1;
+			v47 = 1;
 			break;
 		}
-		if (((v57 > 0) && (v55 < v54))) {
+		if (((v53 > 0) && (v51 < v50))) {
 			console.log(("cmp: EOF on " + v12));
-			v49 = 1;
+			v47 = 1;
 			break;
 		}
-		if (((v57 > 0) && (v54 === 0))) {
-			v49 = 0;
+		if (((v53 > 0) && (v50 === 0))) {
+			v47 = 0;
 			break;
 		}
-		if (((v57 >= 1000000) || (v52 >= 1125899906842624))) {
+		if (((v53 >= 1000000) || (v48 >= 1125899906842624))) {
 			console.log("cmp: too long");
-			v49 = 2;
+			v47 = 2;
 			break;
 		}
-		let v147, v148;
-		try { const $oroF = fs.openSync(v10, "r"); try { let $oroN = 0; while ($oroN < v50.length) { const $oroK = fs.readSync($oroF, v50, $oroN, v50.length - $oroN, v52 + $oroN); if ($oroK === 0) break; $oroN += $oroK; } v147 = $oroN; } finally { fs.closeSync($oroF); } v148 = null; } catch (e) { v147 = 0; v148 = e; }
-		if ((v148 === null)) {
-			let v150, v151;
-			try { const $oroF = fs.openSync(v12, "r"); try { let $oroN = 0; while ($oroN < v51.length) { const $oroK = fs.readSync($oroF, v51, $oroN, v51.length - $oroN, v52 + $oroN); if ($oroK === 0) break; $oroN += $oroK; } v150 = $oroN; } finally { fs.closeSync($oroF); } v151 = null; } catch (e) { v150 = 0; v151 = e; }
-			if ((v151 === null)) {
-				const v155 = ((v147 < v150) ? v147 : v150);
-				let v162 = 0;
-				for (;; v162 = (v162 + 1)) {
-					if (((v162 >= v155) || ((v162 >= v50.length) || (v162 >= v51.length)))) {
-						break;
-					}
-					if ((v50[v162] === v51[v162])) {
-						continue;
-					}
-					break;
-				}
-				v53 = v52;
-				v52 = (v52 + v147);
-				v54 = v147;
-				v55 = v150;
-				v56 = v162;
+		let v141, v142;
+		try { const $oroF = fs.openSync(v10, "r"); try { let $oroN = 0; while ($oroN < v54.length) { const $oroK = fs.readSync($oroF, v54, $oroN, v54.length - $oroN, v48 + $oroN); if ($oroK === 0) break; $oroN += $oroK; } v141 = $oroN; } finally { fs.closeSync($oroF); } v142 = null; } catch (e) { v141 = 0; v142 = e; }
+		let v144;
+		let v145;
+		if ((v142 === null)) {
+			v144 = 0;
+			v145 = null;
+		} else {
+			v144 = 1;
+			v145 = v142;
+		}
+		let v151;
+		let v152;
+		if ((v144 === 0)) {
+			v151 = 0;
+			v152 = 0;
+		} else {
+			v151 = 1;
+			v152 = (((v145.code === "ENOENT")) ? 0 : (((v145.code === "EEXIST")) ? 1 : ((["EACCES", "EPERM"].includes(v145.code)) ? 2 : 3)));
+		}
+		if ((v151 === 1)) {
+			console.log(((("cmp: " + v10) + ": ") + ((v152 === 0) ? "not-found" : ((v152 === 1) ? "exists" : ((v152 === 2) ? "permission" : "other")))));
+			v47 = 2;
+			break;
+		}
+		let v198, v199;
+		try { const $oroF = fs.openSync(v12, "r"); try { let $oroN = 0; while ($oroN < v55.length) { const $oroK = fs.readSync($oroF, v55, $oroN, v55.length - $oroN, v48 + $oroN); if ($oroK === 0) break; $oroN += $oroK; } v198 = $oroN; } finally { fs.closeSync($oroF); } v199 = null; } catch (e) { v198 = 0; v199 = e; }
+		let v201;
+		let v202;
+		if ((v199 === null)) {
+			v201 = 0;
+			v202 = null;
+		} else {
+			v201 = 1;
+			v202 = v199;
+		}
+		let v208;
+		let v209;
+		if ((v201 === 0)) {
+			v208 = 0;
+			v209 = 0;
+		} else {
+			v208 = 1;
+			v209 = (((v202.code === "ENOENT")) ? 0 : (((v202.code === "EEXIST")) ? 1 : ((["EACCES", "EPERM"].includes(v202.code)) ? 2 : 3)));
+		}
+		if ((v208 === 1)) {
+			console.log(((("cmp: " + v12) + ": ") + ((v209 === 0) ? "not-found" : ((v209 === 1) ? "exists" : ((v209 === 2) ? "permission" : "other")))));
+			v47 = 2;
+			break;
+		}
+		const v257 = ((v141 < v198) ? v141 : v198);
+		let v264 = 0;
+		for (;; v264 = (v264 + 1)) {
+			if (((v264 >= v257) || ((v264 >= v54.length) || (v264 >= v55.length)))) {
+				break;
+			}
+			if ((v54[v264] === v55[v264])) {
 				continue;
 			}
-			if (((v151.code === "ENOENT"))) {
-				console.log(((("cmp: " + v12) + ": ") + "not-found"));
-				v49 = 2;
-				break;
-			}
-			if (((v151.code === "EEXIST"))) {
-				console.log(((("cmp: " + v12) + ": ") + "exists"));
-				v49 = 2;
-				break;
-			}
-			if ((["EACCES", "EPERM"].includes(v151.code))) {
-				console.log(((("cmp: " + v12) + ": ") + "permission"));
-				v49 = 2;
-				break;
-			}
-			console.log(((("cmp: " + v12) + ": ") + "other"));
-			v49 = 2;
 			break;
 		}
-		if (((v148.code === "ENOENT"))) {
-			console.log(((("cmp: " + v10) + ": ") + "not-found"));
-			v49 = 2;
-			break;
-		}
-		if (((v148.code === "EEXIST"))) {
-			console.log(((("cmp: " + v10) + ": ") + "exists"));
-			v49 = 2;
-			break;
-		}
-		if ((["EACCES", "EPERM"].includes(v148.code))) {
-			console.log(((("cmp: " + v10) + ": ") + "permission"));
-			v49 = 2;
-			break;
-		}
-		console.log(((("cmp: " + v10) + ": ") + "other"));
-		v49 = 2;
-		break;
+		v49 = v48;
+		v48 = (v48 + v141);
+		v50 = v141;
+		v51 = v198;
+		v52 = v264;
+		continue;
 	}
-	v29 = v49;
-	v14 = v29;
-	return v14;
+	return v47;
 }
 

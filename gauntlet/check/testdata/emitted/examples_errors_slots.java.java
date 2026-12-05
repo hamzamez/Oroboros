@@ -6,26 +6,26 @@ public final class examples_errors_slots.java {
 	public record Tup_long_long_long(long f0, long f1, long f2) {}
 
 	public static Tup_long_String genLabel(int v0) {
-		final boolean v10 = (v0 > 5);
-		if (v10) {
+		final boolean v2 = (v0 > 5);
+		if (v2) {
 			return new Tup_long_String(0, "big");
 		}
 		return new Tup_long_String(1, "");
 	}
 
 	public static Tup_long_long_String genParse(int v0) {
-		final boolean v10 = (v0 < 50);
-		if (v10) {
-			final int v13 = (v0 * 2);
-			return new Tup_long_long_String(0, v13, "");
+		final boolean v2 = (v0 < 50);
+		if (v2) {
+			final int v5 = (v0 * 2);
+			return new Tup_long_long_String(0, v5, "");
 		}
 		return new Tup_long_long_String(1, 0, "too large");
 	}
 
 	public static Tup_long_long_long genSave(int v0) {
-		final long v10 = (v0 & 1);
-		final boolean v12 = (v10 == 0);
-		if (v12) {
+		final long v2 = (v0 & 1);
+		final boolean v5 = (v2 == 0);
+		if (v5) {
 			return new Tup_long_long_long(0, 0, 0);
 		}
 		return new Tup_long_long_long(1, 0, v0);

@@ -29,104 +29,99 @@ export function genMain() {
 	if (((v6 === (BigInt(0))))) {
 		v35 = v22;
 	} else {
+		let v39;
 		if (((v22 === (BigInt(0))))) {
-			v35 = v6;
+			v39 = v6;
 		} else {
-			const v39 = ((v6 | v22));
-			const v43 = ((v39 & (((BigInt(0)) - v39))));
-			let v45 = v6;
+			const v40 = ((v6 | v22));
+			const v44 = ((v40 & (((BigInt(0)) - v40))));
+			let v46 = v6;
 			for (;;) {
-				if (((Number(((v45 & (BigInt(1)))))) === 0)) {
-					v45 = ((v45 >> BigInt(1)));
+				if (((Number(((v46 & (BigInt(1)))))) === 0)) {
+					v46 = ((v46 >> BigInt(1)));
 					continue;
 				}
 				break;
 			}
-			let v55 = v22;
+			let v58 = v22;
 			for (;;) {
-				if (((Number(((v55 & (BigInt(1)))))) === 0)) {
-					v55 = ((v55 >> BigInt(1)));
+				if (((Number(((v58 & (BigInt(1)))))) === 0)) {
+					v58 = ((v58 >> BigInt(1)));
 					continue;
 				}
 				break;
 			}
-			let v65 = v45;
-			let v66 = v55;
-			let v64;
+			let v70 = v46;
+			let v71 = v58;
+			let v69;
 			for (;;) {
-				if (((v65 === v66))) {
-					v64 = ((v43 * v65));
+				if (((v70 === v71))) {
+					v69 = ((v44 * v70));
 					break;
 				}
-				if (((v65 > v66))) {
-					let v72 = ((v65 - v66));
+				if (((v70 > v71))) {
+					let v77 = ((v70 - v71));
 					for (;;) {
-						if (((Number(((v72 & (BigInt(1)))))) === 0)) {
-							v72 = ((v72 >> BigInt(1)));
+						if (((Number(((v77 & (BigInt(1)))))) === 0)) {
+							v77 = ((v77 >> BigInt(1)));
 							continue;
 						}
 						break;
 					}
-					v65 = v72;
+					v70 = v77;
 					continue;
 				}
-				let v83 = ((v66 - v65));
+				let v90 = ((v71 - v70));
 				for (;;) {
-					if (((Number(((v83 & (BigInt(1)))))) === 0)) {
-						v83 = ((v83 >> BigInt(1)));
+					if (((Number(((v90 & (BigInt(1)))))) === 0)) {
+						v90 = ((v90 >> BigInt(1)));
 						continue;
 					}
 					break;
 				}
-				v66 = v83;
+				v71 = v90;
 				continue;
 			}
-			v35 = v64;
+			v39 = v69;
 		}
+		v35 = v39;
 	}
 	console.log((String(v35)));
-	let v100 = (BigInt(0));
-	let v101 = (BigInt(1));
-	let v102 = 0;
-	for (;; v102 = (v102 + 1)) {
-		if ((v102 >= 1000)) {
+	let v109 = (BigInt(0));
+	let v110 = (BigInt(1));
+	let v111 = 0;
+	for (;; v111 = (v111 + 1)) {
+		if ((v111 >= 1000)) {
 			break;
 		}
-		const u3 = v100;
-		v100 = v101;
-		v101 = ((u3 + v101));
+		const u3 = v109;
+		v109 = v110;
+		v110 = ((u3 + v110));
 		continue;
 	}
-	let v116 = (BigInt(0));
-	let v117 = (BigInt(1));
-	let v118 = 0;
-	for (;; v118 = (v118 + 1)) {
-		if ((v118 >= 750)) {
+	let v125 = (BigInt(0));
+	let v126 = (BigInt(1));
+	let v127 = 0;
+	for (;; v127 = (v127 + 1)) {
+		if ((v127 >= 750)) {
 			break;
 		}
-		const u4 = v116;
-		v116 = v117;
-		v117 = ((u4 + v117));
+		const u4 = v125;
+		v125 = v126;
+		v126 = ((u4 + v126));
 		continue;
 	}
-	let v129;
-	if (((v100 === (BigInt(0))))) {
-		v129 = v116;
+	let v138;
+	if (((v109 === (BigInt(0))))) {
+		v138 = v125;
 	} else {
-		if (((v116 === (BigInt(0))))) {
-			v129 = v100;
+		let v142;
+		if (((v125 === (BigInt(0))))) {
+			v142 = v109;
 		} else {
-			const v133 = ((v100 | v116));
-			const v137 = ((v133 & (((BigInt(0)) - v133))));
-			let v139 = v100;
-			for (;;) {
-				if (((Number(((v139 & (BigInt(1)))))) === 0)) {
-					v139 = ((v139 >> BigInt(1)));
-					continue;
-				}
-				break;
-			}
-			let v149 = v116;
+			const v143 = ((v109 | v125));
+			const v147 = ((v143 & (((BigInt(0)) - v143))));
+			let v149 = v109;
 			for (;;) {
 				if (((Number(((v149 & (BigInt(1)))))) === 0)) {
 					v149 = ((v149 >> BigInt(1)));
@@ -134,213 +129,226 @@ export function genMain() {
 				}
 				break;
 			}
-			let v159 = v139;
-			let v160 = v149;
-			let v158;
+			let v161 = v125;
 			for (;;) {
-				if (((v159 === v160))) {
-					v158 = ((v137 * v159));
+				if (((Number(((v161 & (BigInt(1)))))) === 0)) {
+					v161 = ((v161 >> BigInt(1)));
+					continue;
+				}
+				break;
+			}
+			let v173 = v149;
+			let v174 = v161;
+			let v172;
+			for (;;) {
+				if (((v173 === v174))) {
+					v172 = ((v147 * v173));
 					break;
 				}
-				if (((v159 > v160))) {
-					let v166 = ((v159 - v160));
+				if (((v173 > v174))) {
+					let v180 = ((v173 - v174));
 					for (;;) {
-						if (((Number(((v166 & (BigInt(1)))))) === 0)) {
-							v166 = ((v166 >> BigInt(1)));
+						if (((Number(((v180 & (BigInt(1)))))) === 0)) {
+							v180 = ((v180 >> BigInt(1)));
 							continue;
 						}
 						break;
 					}
-					v159 = v166;
+					v173 = v180;
 					continue;
 				}
-				let v177 = ((v160 - v159));
+				let v193 = ((v174 - v173));
 				for (;;) {
-					if (((Number(((v177 & (BigInt(1)))))) === 0)) {
-						v177 = ((v177 >> BigInt(1)));
+					if (((Number(((v193 & (BigInt(1)))))) === 0)) {
+						v193 = ((v193 >> BigInt(1)));
 						continue;
 					}
 					break;
 				}
-				v160 = v177;
+				v174 = v193;
 				continue;
 			}
-			v129 = v158;
+			v142 = v172;
 		}
+		v138 = v142;
 	}
-	console.log((String(v129)));
-	let v194 = (BigInt(0));
-	let v195 = (BigInt(1));
-	let v196 = 0;
-	for (;; v196 = (v196 + 1)) {
-		if ((v196 >= 97)) {
+	console.log((String(v138)));
+	let v212 = (BigInt(0));
+	let v213 = (BigInt(1));
+	let v214 = 0;
+	for (;; v214 = (v214 + 1)) {
+		if ((v214 >= 97)) {
 			break;
 		}
-		const u5 = v194;
-		v194 = v195;
-		v195 = ((u5 + v195));
+		const u5 = v212;
+		v212 = v213;
+		v213 = ((u5 + v213));
 		continue;
 	}
-	let v210 = (BigInt(0));
-	let v211 = (BigInt(1));
-	let v212 = 0;
-	for (;; v212 = (v212 + 1)) {
-		if ((v212 >= 89)) {
+	let v228 = (BigInt(0));
+	let v229 = (BigInt(1));
+	let v230 = 0;
+	for (;; v230 = (v230 + 1)) {
+		if ((v230 >= 89)) {
 			break;
 		}
-		const u6 = v210;
-		v210 = v211;
-		v211 = ((u6 + v211));
+		const u6 = v228;
+		v228 = v229;
+		v229 = ((u6 + v229));
 		continue;
 	}
-	let v223;
-	if (((v194 === (BigInt(0))))) {
-		v223 = v210;
+	let v241;
+	if (((v212 === (BigInt(0))))) {
+		v241 = v228;
 	} else {
-		if (((v210 === (BigInt(0))))) {
-			v223 = v194;
+		let v245;
+		if (((v228 === (BigInt(0))))) {
+			v245 = v212;
 		} else {
-			const v227 = ((v194 | v210));
-			const v231 = ((v227 & (((BigInt(0)) - v227))));
-			let v233 = v194;
+			const v246 = ((v212 | v228));
+			const v250 = ((v246 & (((BigInt(0)) - v246))));
+			let v252 = v212;
 			for (;;) {
-				if (((Number(((v233 & (BigInt(1)))))) === 0)) {
-					v233 = ((v233 >> BigInt(1)));
+				if (((Number(((v252 & (BigInt(1)))))) === 0)) {
+					v252 = ((v252 >> BigInt(1)));
 					continue;
 				}
 				break;
 			}
-			let v243 = v210;
+			let v264 = v228;
 			for (;;) {
-				if (((Number(((v243 & (BigInt(1)))))) === 0)) {
-					v243 = ((v243 >> BigInt(1)));
+				if (((Number(((v264 & (BigInt(1)))))) === 0)) {
+					v264 = ((v264 >> BigInt(1)));
 					continue;
 				}
 				break;
 			}
-			let v253 = v233;
-			let v254 = v243;
-			let v252;
+			let v276 = v252;
+			let v277 = v264;
+			let v275;
 			for (;;) {
-				if (((v253 === v254))) {
-					v252 = ((v231 * v253));
+				if (((v276 === v277))) {
+					v275 = ((v250 * v276));
 					break;
 				}
-				if (((v253 > v254))) {
-					let v260 = ((v253 - v254));
+				if (((v276 > v277))) {
+					let v283 = ((v276 - v277));
 					for (;;) {
-						if (((Number(((v260 & (BigInt(1)))))) === 0)) {
-							v260 = ((v260 >> BigInt(1)));
+						if (((Number(((v283 & (BigInt(1)))))) === 0)) {
+							v283 = ((v283 >> BigInt(1)));
 							continue;
 						}
 						break;
 					}
-					v253 = v260;
+					v276 = v283;
 					continue;
 				}
-				let v271 = ((v254 - v253));
+				let v296 = ((v277 - v276));
 				for (;;) {
-					if (((Number(((v271 & (BigInt(1)))))) === 0)) {
-						v271 = ((v271 >> BigInt(1)));
+					if (((Number(((v296 & (BigInt(1)))))) === 0)) {
+						v296 = ((v296 >> BigInt(1)));
 						continue;
 					}
 					break;
 				}
-				v254 = v271;
+				v277 = v296;
 				continue;
 			}
-			v223 = v252;
+			v245 = v275;
 		}
+		v241 = v245;
 	}
-	const v280 = (String(v223));
-	console.log(v280);
-	return v280;
+	const v307 = (String(v241));
+	console.log(v307);
+	return v307;
 }
 
 export function genRun(v0, v1) {
-	let v29 = (BigInt(0));
-	let v30 = (BigInt(1));
-	let v31 = 0;
-	for (;; v31 = (v31 + 1)) {
-		if ((v31 >= v0)) {
+	let v8 = (BigInt(0));
+	let v9 = (BigInt(1));
+	let v10 = 0;
+	for (;; v10 = (v10 + 1)) {
+		if ((v10 >= v0)) {
 			break;
 		}
-		const u1 = v29;
-		v29 = v30;
-		v30 = ((u1 + v30));
+		const u1 = v8;
+		v8 = v9;
+		v9 = ((u1 + v9));
 		continue;
 	}
-	let v46 = (BigInt(0));
-	let v47 = (BigInt(1));
-	let v48 = 0;
-	for (;; v48 = (v48 + 1)) {
-		if ((v48 >= v1)) {
+	let v25 = (BigInt(0));
+	let v26 = (BigInt(1));
+	let v27 = 0;
+	for (;; v27 = (v27 + 1)) {
+		if ((v27 >= v1)) {
 			break;
 		}
-		const u2 = v46;
-		v46 = v47;
-		v47 = ((u2 + v47));
+		const u2 = v25;
+		v25 = v26;
+		v26 = ((u2 + v26));
 		continue;
 	}
-	let v60;
-	if (((v29 === (BigInt(0))))) {
-		v60 = v46;
+	let v39;
+	if (((v8 === (BigInt(0))))) {
+		v39 = v25;
 	} else {
-		if (((v46 === (BigInt(0))))) {
-			v60 = v29;
+		let v43;
+		if (((v25 === (BigInt(0))))) {
+			v43 = v8;
 		} else {
-			const v64 = ((v29 | v46));
-			const v68 = ((v64 & (((BigInt(0)) - v64))));
-			let v70 = v29;
+			const v44 = ((v8 | v25));
+			const v48 = ((v44 & (((BigInt(0)) - v44))));
+			let v50 = v8;
 			for (;;) {
-				if (((Number(((v70 & (BigInt(1)))))) === 0)) {
-					v70 = ((v70 >> BigInt(1)));
+				if (((Number(((v50 & (BigInt(1)))))) === 0)) {
+					v50 = ((v50 >> BigInt(1)));
 					continue;
 				}
 				break;
 			}
-			let v80 = v46;
+			let v62 = v25;
 			for (;;) {
-				if (((Number(((v80 & (BigInt(1)))))) === 0)) {
-					v80 = ((v80 >> BigInt(1)));
+				if (((Number(((v62 & (BigInt(1)))))) === 0)) {
+					v62 = ((v62 >> BigInt(1)));
 					continue;
 				}
 				break;
 			}
-			let v90 = v70;
-			let v91 = v80;
-			let v89;
+			let v74 = v50;
+			let v75 = v62;
+			let v73;
 			for (;;) {
-				if (((v90 === v91))) {
-					v89 = ((v68 * v90));
+				if (((v74 === v75))) {
+					v73 = ((v48 * v74));
 					break;
 				}
-				if (((v90 > v91))) {
-					let v97 = ((v90 - v91));
+				if (((v74 > v75))) {
+					let v81 = ((v74 - v75));
 					for (;;) {
-						if (((Number(((v97 & (BigInt(1)))))) === 0)) {
-							v97 = ((v97 >> BigInt(1)));
+						if (((Number(((v81 & (BigInt(1)))))) === 0)) {
+							v81 = ((v81 >> BigInt(1)));
 							continue;
 						}
 						break;
 					}
-					v90 = v97;
+					v74 = v81;
 					continue;
 				}
-				let v108 = ((v91 - v90));
+				let v94 = ((v75 - v74));
 				for (;;) {
-					if (((Number(((v108 & (BigInt(1)))))) === 0)) {
-						v108 = ((v108 >> BigInt(1)));
+					if (((Number(((v94 & (BigInt(1)))))) === 0)) {
+						v94 = ((v94 >> BigInt(1)));
 						continue;
 					}
 					break;
 				}
-				v91 = v108;
+				v75 = v94;
 				continue;
 			}
-			v60 = v89;
+			v43 = v73;
 		}
+		v39 = v43;
 	}
-	return v60;
+	return v39;
 }
 

@@ -5,16 +5,16 @@ public final class gauntlet_differential_cases_big-subdiv.java {
     private static final java.math.BigInteger oroBig1 = new java.math.BigInteger("98765432109876543210");
 
 	public static java.math.BigInteger genCalc(int v0) {
-		final int v15 = (v0 + 7);
-		final java.math.BigInteger v16 = (java.math.BigInteger.valueOf(v15));
-		final java.math.BigInteger v17 = (oroBig0.multiply(v16));
-		final int v24 = (v0 + 3);
-		final java.math.BigInteger v25 = (java.math.BigInteger.valueOf(v24));
-		final java.math.BigInteger v26 = (oroBig1.multiply(v25));
-		final java.math.BigInteger v27 = (v17.subtract(v26));
-		final java.math.BigInteger v29 = (java.math.BigInteger.valueOf(4));
-		final java.math.BigInteger v30 = (v27.divide(v29));
-		return v30;
+		final int v2 = (v0 + 7);
+		final java.math.BigInteger v3 = (java.math.BigInteger.valueOf(v2));
+		final java.math.BigInteger v9 = (oroBig0.multiply(v3));
+		final int v11 = (v0 + 3);
+		final java.math.BigInteger v12 = (java.math.BigInteger.valueOf(v11));
+		final java.math.BigInteger v18 = (oroBig1.multiply(v12));
+		final java.math.BigInteger v19 = (v9.subtract(v18));
+		final java.math.BigInteger v21 = (java.math.BigInteger.valueOf(4));
+		final java.math.BigInteger v22 = (v19.divide(v21));
+		return v22;
 	}
 
 }

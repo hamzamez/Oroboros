@@ -378,16 +378,16 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), gen
 	}
 	env, err := tg.EnvResolved(r)
 	if err != nil {
-		return nil, nil, "", err
+		return nil, nil, "", loading(err)
 	}
 	if err := env.CheckProgram(nil); err != nil {
-		return nil, nil, "", err
+		return nil, nil, "", loading(err)
 	}
 	if err := r.CheckAddresses(tg); err != nil {
-		return nil, nil, "", err
+		return nil, nil, "", loading(err)
 	}
 	if err := r.CheckSpread(); err != nil {
-		return nil, nil, "", err
+		return nil, nil, "", loading(err)
 	}
 	p := New(tg, r)
 	p.env = env

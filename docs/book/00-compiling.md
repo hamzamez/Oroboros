@@ -244,15 +244,14 @@ go run ./cmd/gen -ir twice.ir -name compile docs/book/code/compile/twice.oro go 
 (ir 1
   (target go)
   (stage P)
-  (ops const add mul le if assume yield)
+  (ops const add mul yield)
   (func compile-twice-plus (params (%0 (int 0 100))) (results int)
 …
-      (do (assume %3))
-      (val (%9 (int 2 2)) (const 2))
-      (val (%10 (int 0 200)) (mul exact %0 %9))
-      (val (%11 (int 1 1)) (const 1))
-      (val (%12 (int 1 201)) (add exact %10 %11))
-      (yield %12))))
+      (val (%1 (int 2 2)) (const 2))
+      (val (%2 (int 0 200)) (mul exact %0 %1))
+      (val (%3 (int 1 1)) (const 1))
+      (val (%4 (int 1 201)) (add exact %2 %3))
+      (yield %4))))
 ```
 
 A function still left over after reduction has no form in the IR, since a host would have to build
@@ -267,7 +266,7 @@ export fn make(k ∈ 0..10) { scale(k) }
 
 <!-- gen go docs/book/code/compile/no-closure.oro -->
 ```
-gen: compile-make: lowering: a λ in value position is a closure (callbacks.md): fn(v) { v * k }
+gen: make: a function is a value of staging, and here the program would hold one (closures-direction.md)
 ```
 
 **6. Deciding.** Each integer operation is proven to stay inside the machine word, or held as an
@@ -290,9 +289,9 @@ export function compileTwicePlus(v0) {
 <!-- gen java docs/book/code/compile/twice.oro -->
 ```java
     public static long compileTwicePlus(int v0) {
-        final int v10 = (v0 * 2);
-        final int v12 = (v10 + 1);
-        return v12;
+        final int v2 = (v0 * 2);
+        final int v4 = (v2 + 1);
+        return v4;
     }
 ```
 
@@ -393,7 +392,7 @@ export fn twice_plus(n ∈ 0..100) (Int) { n * 2 + 1 }
 
 <!-- build go docs/book/code/compile/no-main.oro -->
 ```
-build: docs/book/code/compile/no-main.oro has no entry point: a program needs `export fn main() { … }`
+build: the program has no entry point: it needs `export fn main() { … }`
 ```
 
 A function used only inside the program is not exported, and leaves nothing behind. Reduction puts

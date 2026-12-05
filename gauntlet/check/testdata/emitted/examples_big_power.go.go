@@ -5,24 +5,24 @@ package gauntlet
 import "math/big"
 
 func GenPower(v0 int, v1 int) *big.Int {
-	v24 := (big.NewInt(int64(1)))
-	v27 := v24
-	v28 := (big.NewInt(int64(v0)))
-	var v29 int = v1
+	v3 := (big.NewInt(int64(1)))
+	v6 := v3
+	v7 := (big.NewInt(int64(v0)))
+	var v8 int = v1
 	for {
-		if (v29 == 0) {
+		if (v8 == 0) {
 			break
 		}
-		if ((v29 & 1) == 1) {
-			v38 := (v27.Mul(v27, v28))
-			v39 := (v28.Mul(v28, v28))
-			v27, v28, v29 = v38, v39, (v29 >> 1)
+		if ((v8 & 1) == 1) {
+			v18 := (v6.Mul(v6, v7))
+			v19 := (v7.Mul(v7, v7))
+			v6, v7, v8 = v18, v19, (v8 >> 1)
 			continue
 		}
-		v42 := (v28.Mul(v28, v28))
-		v28, v29 = v42, (v29 >> 1)
+		v23 := (v7.Mul(v7, v7))
+		v7, v8 = v23, (v8 >> 1)
 		continue
 	}
-	return v27
+	return v6
 }
 

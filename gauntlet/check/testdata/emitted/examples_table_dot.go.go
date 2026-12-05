@@ -3,16 +3,17 @@
 package gauntlet
 
 func GenDot(v0 []float64, v1 []float64) float64 {
-	v17 := v1[:len(v0)]
-	var v19 float64 = 0.0
-	var v20 int = 0
-	for ; ; v20 = (v20 + 1) {
-		if (v20 >= len(v0)) {
+	v8 := len(v0)
+	v11 := v1[:v8]
+	var v13 float64 = 0.0
+	var v14 int = 0
+	for ; ; v14 = (v14 + 1) {
+		if (v14 >= v8) {
 			break
 		}
-		v19 = (v19 + (v0[v20] * v17[v20]))
+		v13 = (v13 + (v0[v14] * v11[v14]))
 		continue
 	}
-	return v19
+	return v13
 }
 

@@ -22,33 +22,33 @@ public final class examples_big_render.java {
 			}
 			final java.math.BigInteger v19 = (java.math.BigInteger.valueOf(100000000));
 			final java.math.BigInteger v20 = (v9.divide(v19));
-			final java.math.BigInteger v22 = (java.math.BigInteger.valueOf(0));
-			final boolean v23 = (v20.compareTo(v22) > 0);
-			final long v27 = (v9.remainder(java.math.BigInteger.valueOf(100000000)).longValue());
+			final long v22 = (v9.remainder(java.math.BigInteger.valueOf(100000000)).longValue());
+			final java.math.BigInteger v24 = (java.math.BigInteger.valueOf(0));
+			final boolean v25 = (v20.compareTo(v24) > 0);
 			String v29 = "";
 			int v30 = 0;
-			long v31 = v27;
+			long v31 = v22;
 			for (;; v30 = (v30 + 1)) {
 				final boolean v33 = (v30 >= 8);
 				if (v33) {
 					break;
 				}
-				final boolean v38 = (!v23);
-				final boolean v41 = (v38 && ((v31 == 0) && (v30 > 0)));
-				if (v41) {
+				final boolean v36 = (!v25);
+				final boolean v39 = (v36 && ((v31 == 0) && (v30 > 0)));
+				if (v39) {
 					break;
 				}
 				final long v54 = (v31 % 10);
-				final long v55 = (48 + v54);
-				final String v56 = (new String(Character.toChars((int) v55)));
-				final String v57 = (v56.concat(v29));
-				final long v61 = (v31 / 10);
-				v29 = v57;
-				v31 = v61;
+				final long v56 = (48 + v54);
+				final String v57 = (new String(Character.toChars((int) v56)));
+				final String v58 = (v57.concat(v29));
+				final long v62 = (v31 / 10);
+				v29 = v58;
+				v31 = v62;
 				continue;
 			}
-			final String v62 = (v29.concat(v8));
-			v8 = v62;
+			final String v63 = (v29.concat(v8));
+			v8 = v63;
 			v9 = v20;
 			continue;
 		}

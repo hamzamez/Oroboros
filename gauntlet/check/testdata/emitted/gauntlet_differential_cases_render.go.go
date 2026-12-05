@@ -5,53 +5,53 @@ package gauntlet
 import "math/big"
 
 func GenRun(v0 int) string {
-	v10 := (25 + v0)
-	v12 := (big.NewInt(int64(1)))
-	v15 := v12
-	var v16 int = 2
-	for ; ; v16 = (v16 + 1) {
-		if (v16 > v10) {
+	v2 := (25 + v0)
+	v4 := (big.NewInt(int64(1)))
+	v7 := v4
+	var v8 int = 2
+	for ; ; v8 = (v8 + 1) {
+		if (v8 > v2) {
 			break
 		}
-		v23 := (v15.Mul(v15, (big.NewInt(int64(v16)))))
-		v15 = v23
+		v15 := (v7.Mul(v7, (big.NewInt(int64(v8)))))
+		v7 = v15
 		continue
 	}
-	v27 := (big.NewInt(int64(0)))
-	if (v15.Cmp(v27) == 0) {
+	v19 := (big.NewInt(int64(0)))
+	if (v7.Cmp(v19) == 0) {
 		return "0"
 	}
-	var v33 string = ""
-	v34 := v15
-	var v35 int = 0
-	for ; ; v35 = (v35 + 1) {
-		v37 := (big.NewInt(int64(0)))
-		if (v34.Cmp(v37) == 0) {
+	var v25 string = ""
+	v26 := v7
+	var v27 int = 0
+	for ; ; v27 = (v27 + 1) {
+		v29 := (big.NewInt(int64(0)))
+		if (v26.Cmp(v29) == 0) {
 			break
 		}
-		if (v35 >= 32) {
+		if (v27 >= 32) {
 			break
 		}
-		v44 := (big.NewInt(int64(100000000)))
-		v45 := (new(big.Int).Quo(v34, v44))
-		v47 := (big.NewInt(int64(0)))
-		v48 := (v45.Cmp(v47) > 0)
-		var v54 string = ""
-		var v55 int = 0
-		var v56 int = (int(new(big.Int).Rem(v34, big.NewInt(int64(100000000))).Int64()))
-		for ; ; v55 = (v55 + 1) {
-			if (v55 >= 8) {
+		v36 := (big.NewInt(int64(100000000)))
+		v37 := (new(big.Int).Quo(v26, v36))
+		v41 := (big.NewInt(int64(0)))
+		v42 := (v37.Cmp(v41) > 0)
+		var v46 string = ""
+		var v47 int = 0
+		var v48 int = (int(new(big.Int).Rem(v26, big.NewInt(int64(100000000))).Int64()))
+		for ; ; v47 = (v47 + 1) {
+			if (v47 >= 8) {
 				break
 			}
-			if ((!v48) && ((v56 == 0) && (v55 > 0))) {
+			if ((!v42) && ((v48 == 0) && (v47 > 0))) {
 				break
 			}
-			v54, v56 = ((string(rune((48 + (v56 % 10))))) + v54), (v56 / 10)
+			v46, v48 = ((string(rune((48 + (v48 % 10))))) + v46), (v48 / 10)
 			continue
 		}
-		v33, v34 = (v54 + v33), v45
+		v25, v26 = (v46 + v25), v37
 		continue
 	}
-	return v33
+	return v25
 }
 

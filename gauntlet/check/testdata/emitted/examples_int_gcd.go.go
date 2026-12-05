@@ -3,15 +3,15 @@
 package gauntlet
 
 func GenGcd(v0 int, v1 int) int {
-	var v24 int = v0
-	var v25 int = v1
+	var v11 int = v0
+	var v12 int = v1
 	for {
-		if (v25 == 0) {
+		if (v12 == 0) {
 			break
 		}
-		v24, v25 = v25, (v24 % v25)
+		v11, v12 = v12, (v11 % v12)
 		continue
 	}
-	return v24
+	return v11
 }
 

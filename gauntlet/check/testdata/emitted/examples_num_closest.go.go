@@ -5,39 +5,42 @@ package gauntlet
 import "fmt"
 import "strconv"
 
+var oroGentbl446ceaa8763b872b___int = []int{9, 30000000, -20, -33554432, 5, -700}
+var oroGentblf04cb1f58d8a463___int = []int{3, -30000000, 17, 33554431, -4, 600}
+
 func GenMain() int {
-	v6 := []int32{3, -30000000, 17, 33554431, -4, 600}
-	v13 := []int32{9, 30000000, -20, -33554432, 5, -700}
-	var v17 int = 0
-	var v18 int = 9007199254740991
-	for ; ; v17 = (v17 + 1) {
-		v19 := len(v6)
-		if (v17 < v19) {
-			var v28 int = (v17 + 1)
-			var v29 int = v18
-			for ; ; v28 = (v28 + 1) {
-				v30 := len(v6)
-				if (v28 < v30) {
-					v38 := (int(v6[v17]) - int(v6[v28]))
-					v41 := (int(v13[v17]) - int(v13[v28]))
-					v44 := ((v38 * v38) + (v41 * v41))
-					var v46 int
-					if (v29 < v44) {
-						v46 = v29
+	var v3 int = 0
+	var v4 int = 9007199254740991
+	for ; ; v3 = (v3 + 1) {
+		if (v3 < 6) {
+			var v11 int = (v3 + 1)
+			var v12 int = v4
+			for ; ; v11 = (v11 + 1) {
+				if (v11 < 6) {
+					v18 := oroGentblf04cb1f58d8a463___int
+					v20 := oroGentbl446ceaa8763b872b___int
+					v22 := oroGentblf04cb1f58d8a463___int
+					v24 := oroGentbl446ceaa8763b872b___int
+					v26 := (v18[v3] - v22[v11])
+					v27 := (v20[v3] - v24[v11])
+					v30 := ((v26 * v26) + (v27 * v27))
+					var v32 int
+					if (v12 < v30) {
+						v32 = v12
 					} else {
-						v46 = v44
+						v32 = v30
 					}
-					v29 = v46
+					v12 = v32
 					continue
 				}
 				break
 			}
-			v18 = v29
+			v4 = v12
 			continue
 		}
-		fmt.Println((strconv.Itoa(v18)))
+		fmt.Println((strconv.Itoa(v4)))
 		break
 	}
-	return v18
+	return v4
 }
 

@@ -4,9 +4,9 @@ package gauntlet
 
 import "fmt"
 
-func GenMain() int {
+func GenMain() {
 	fmt.Println("hello from oroboros")
 	fmt.Println(42)
-	return 0
+	return 
 }
 

@@ -5,116 +5,137 @@ package gauntlet
 import "fmt"
 import "strconv"
 
+var oroGentbl6dff3dd9040ca0ce___int = []int{8, 1, 6}
+var oroGentblacb947d2f8865f0e___int = []int{4, 9, 2}
+var oroGentblb9c83266a9af3e80___int = []int{3, 5, 7}
+
 func GenMain() int {
 	var v3 int = 0
 	var v4 int = 0
 	for ; ; v3 = (v3 + 1) {
 		if (v3 < 3) {
-			var v12 int
+			var v10 []int
 			if (v3 == 0) {
-				v12 = 4
+				v12 := oroGentblacb947d2f8865f0e___int
+				v10 = v12
 			} else {
+				var v16 []int
 				if (v3 == 1) {
-					v12 = 3
+					v18 := oroGentblb9c83266a9af3e80___int
+					v16 = v18
 				} else {
-					v12 = 8
+					v20 := oroGentbl6dff3dd9040ca0ce___int
+					v16 = v20
 				}
+				v10 = v16
 			}
-			var v24 int
+			var v25 []int
 			if (v3 == 0) {
-				v24 = 9
+				v27 := oroGentblacb947d2f8865f0e___int
+				v25 = v27
 			} else {
+				var v31 []int
 				if (v3 == 1) {
-					v24 = 5
+					v33 := oroGentblb9c83266a9af3e80___int
+					v31 = v33
 				} else {
-					v24 = 1
+					v35 := oroGentbl6dff3dd9040ca0ce___int
+					v31 = v35
 				}
+				v25 = v31
 			}
-			var v37 int
+			var v41 []int
 			if (v3 == 0) {
-				v37 = 2
+				v43 := oroGentblacb947d2f8865f0e___int
+				v41 = v43
 			} else {
+				var v47 []int
 				if (v3 == 1) {
-					v37 = 7
+					v49 := oroGentblb9c83266a9af3e80___int
+					v47 = v49
 				} else {
-					v37 = 6
+					v51 := oroGentbl6dff3dd9040ca0ce___int
+					v47 = v51
 				}
+				v41 = v47
 			}
-			var v50 int
-			if (((v12 + v24) + v37) == 15) {
-				v50 = (v4 + 1)
+			var v59 int
+			if (((v10[0] + v25[1]) + v41[2]) == 15) {
+				v59 = (v4 + 1)
 			} else {
-				v50 = v4
+				v59 = v4
 			}
-			v4 = v50
+			v4 = v59
 			continue
 		}
 		break
 	}
-	var v57 int = 0
-	var v58 int = 0
-	for ; ; v57 = (v57 + 1) {
-		if (v57 < 3) {
-			v67 := []byte{4, 9, 2}
-			v72 := []byte{3, 5, 7}
-			v78 := []byte{8, 1, 6}
-			var v83 int
-			if (((int(v67[v57]) + int(v72[v57])) + int(v78[v57])) == 15) {
-				v83 = (v58 + 1)
+	var v68 int = 0
+	var v69 int = 0
+	for ; ; v68 = (v68 + 1) {
+		if (v68 < 3) {
+			v73 := oroGentblacb947d2f8865f0e___int
+			v75 := oroGentblb9c83266a9af3e80___int
+			v78 := oroGentbl6dff3dd9040ca0ce___int
+			var v85 int
+			if (((v73[v68] + v75[v68]) + v78[v68]) == 15) {
+				v85 = (v69 + 1)
 			} else {
-				v83 = v58
+				v85 = v69
 			}
-			v58 = v83
+			v69 = v85
 			continue
 		}
 		break
 	}
-	fmt.Println((strconv.Itoa((((v4 + v58) + 1) + 1))))
-	var v99 int = 1
-	var v100 int = 0
-	for ; ; v99 = (v99 + 1) {
-		if (v99 <= 9) {
-			var v109 int = 0
+	fmt.Println((strconv.Itoa((((v4 + v69) + 1) + 1))))
+	var v102 int = 1
+	var v103 int = 0
+	for ; ; v102 = (v102 + 1) {
+		if (v102 <= 9) {
 			var v110 int = 0
-			for ; ; v109 = (v109 + 1) {
-				if (v109 < 9) {
-					v117 := (v109 / 3)
-					var v120 int
-					if (v117 == 0) {
-						v125 := []byte{4, 9, 2}
-						v120 = int(v125[(v109 % 3)])
+			var v111 int = 0
+			for ; ; v110 = (v110 + 1) {
+				if (v110 < 9) {
+					v118 := (v110 / 3)
+					var v121 []int
+					if (v118 == 0) {
+						v123 := oroGentblacb947d2f8865f0e___int
+						v121 = v123
 					} else {
-						if (v117 == 1) {
-							v136 := []byte{3, 5, 7}
-							v120 = int(v136[(v109 % 3)])
+						var v127 []int
+						if (v118 == 1) {
+							v129 := oroGentblb9c83266a9af3e80___int
+							v127 = v129
 						} else {
-							v144 := []byte{8, 1, 6}
-							v120 = int(v144[(v109 % 3)])
+							v131 := oroGentbl6dff3dd9040ca0ce___int
+							v127 = v131
 						}
+						v121 = v127
 					}
-					var v149 int
-					if (v120 == v99) {
-						v149 = (v110 + 1)
+					var v136 int
+					if (v121[(v110 % 3)] == v102) {
+						v136 = (v111 + 1)
 					} else {
-						v149 = v110
+						v136 = v111
 					}
-					v110 = v149
+					v111 = v136
 					continue
 				}
 				break
 			}
-			var v157 int
-			if (v110 == 1) {
-				v157 = (v100 + 1)
+			var v148 int
+			if (v111 == 1) {
+				v148 = (v103 + 1)
 			} else {
-				v157 = v100
+				v148 = v103
 			}
-			v100 = v157
+			v103 = v148
 			continue
 		}
 		break
 	}
-	fmt.Println((strconv.Itoa(v100)))
-	return v100
+	fmt.Println((strconv.Itoa(v103)))
+	return v103
 }
 

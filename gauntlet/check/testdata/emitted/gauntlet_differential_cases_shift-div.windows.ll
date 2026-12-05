@@ -5,29 +5,17 @@ target triple = "x86_64-pc-windows-msvc"
 
 define i64 @gen_run(i64 range(i64 0, 35) %v0) #0 {
 entry:
-  %.s6 = alloca i1
-  %v2 = icmp samesign sle i64 0, %v0
-  br i1 %v2, label %.then2, label %.else3
-.then2:
-  %v6 = icmp samesign sle i64 %v0, 34
-  store i1 %v6, ptr %.s6
-  br label %.join4
-.else3:
-  store i1 false, ptr %.s6
-  br label %.join4
-.join4:
-  %v3 = load i1, ptr %.s6
-  %v11 = add nuw nsw i64 %v0, 1
-  %v12 = sub nsw i64 0, %v11
-  %v15 = sdiv i64 %v12, 2
-  %v17 = mul nsw i64 %v15, 100
-  %v19 = srem i64 %v12, 8
-  %v20 = add nsw i64 %v17, %v19
-  %v22 = mul nuw nsw i64 %v0, 300000000
-  %v24 = udiv i64 %v22, 4
-  %v25 = add nsw i64 %v20, %v24
-  %v26 = add nsw i64 1000000, %v25
-  ret i64 %v26
+  %v2 = add nuw nsw i64 %v0, 1
+  %v4 = sub nsw i64 0, %v2
+  %v6 = sdiv i64 %v4, 2
+  %v8 = mul nsw i64 %v6, 100
+  %v10 = srem i64 %v4, 8
+  %v11 = add nsw i64 %v8, %v10
+  %v13 = mul nuw nsw i64 %v0, 300000000
+  %v15 = udiv i64 %v13, 4
+  %v16 = add nsw i64 %v11, %v15
+  %v18 = add nsw i64 1000000, %v16
+  ret i64 %v18
 }
 
 attributes #0 = { nounwind "no-builtins" }

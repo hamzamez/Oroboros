@@ -3,24 +3,24 @@
 package gauntlet
 
 func GenRuns(v0 int) int {
-	var v12 int = 0
-	var v13 int = v0
-	var v14 int = 0
+	var v8 int = 0
+	var v9 int = v0
+	var v10 int = 0
 	for {
-		if (v13 == 0) {
+		if (v9 == 0) {
 			break
 		}
-		if ((v12 == 0) && ((v13 & 1) == 1)) {
-			v12, v13, v14 = 1, (v13 >> 1), (v14 + 1)
+		if ((v8 == 0) && ((v9 & 1) == 1)) {
+			v8, v9, v10 = 1, (v9 >> 1), (v10 + 1)
 			continue
 		}
-		if ((v13 & 1) == 1) {
-			v12, v13 = 1, (v13 >> 1)
+		if ((v9 & 1) == 1) {
+			v8, v9 = 1, (v9 >> 1)
 			continue
 		}
-		v12, v13 = 0, (v13 >> 1)
+		v8, v9 = 0, (v9 >> 1)
 		continue
 	}
-	return v14
+	return v10
 }
 

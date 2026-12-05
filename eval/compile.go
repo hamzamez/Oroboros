@@ -44,6 +44,24 @@ func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	return us, err
 }
 
+// A LOADING REFUSAL IS THE FILE'S: what the program's environment and the checks before staging refuse (a name no module
+// binds, an address, a spread) is said with the file the program is, as the old route's loading said it; a refusal staging
+// finds says the definition it is in. cmd/gen and cmd/build put the file before a FileError. PlantLoadingUnfiled.
+type FileError struct{ Err error }
+
+func (e *FileError) Error() string { return e.Err.Error() }
+func (e *FileError) Unwrap() error { return e.Err }
+
+func loading(err error) error {
+	if err == nil || PlantLoadingUnfiled {
+		return err
+	}
+	return &FileError{err}
+}
+
+// PlantLoadingUnfiled says a loading refusal without its file (TestALoadingRefusalSaysTheFile).
+var PlantLoadingUnfiled bool
+
 // PlantUncanonical prints an entry as the outlining left its numbers: the check's ir step then finds its file no print of its
 // text (step 5(d)'s item 1).
 var PlantUncanonical bool
@@ -58,16 +76,16 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	}
 	env, err := tg.EnvResolved(r)
 	if err != nil {
-		return nil, err
+		return nil, loading(err)
 	}
 	if err := env.CheckProgram(r.Terms); err != nil {
-		return nil, err
+		return nil, loading(err)
 	}
 	if err := r.CheckAddresses(tg); err != nil {
-		return nil, err
+		return nil, loading(err)
 	}
 	if err := r.CheckSpread(); err != nil {
-		return nil, err
+		return nil, loading(err)
 	}
 	p := New(tg, r)
 	p.env = env

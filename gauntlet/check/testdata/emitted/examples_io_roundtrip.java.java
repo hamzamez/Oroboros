@@ -4,6 +4,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 
 public final class examples_io_roundtrip.java {
+    private static final byte[] orotbla01866170374b0ae_byte__ = new byte[]{(byte) 104, (byte) 105, (byte) 32, (byte) 226, (byte) 130, (byte) 172, (byte) 10};
+
 	public static long genMain() {
 		final String[] v0 = (oroArgs);
 		final int v1 = v0.length;
@@ -13,142 +15,330 @@ public final class examples_io_roundtrip.java {
 			return 1;
 		}
 		final String v10 = v0[1];
-		final byte[] v18 = new byte[]{(byte) 104, (byte) 105, (byte) 32, (byte) 226, (byte) 130, (byte) 172, (byte) 10};
-		Exception v19;
-		try { final Path $oroP = Path.of(v10); Files.write($oroP, v18); v19 = null; } catch (Exception $oroE) { v19 = $oroE; }
-		final boolean v20 = (v19 == null);
+		final byte[] v11 = orotbla01866170374b0ae_byte__;
+		Exception v12;
+		try { final Path $oroP = Path.of(v10); Files.write($oroP, v11); v12 = null; } catch (Exception $oroE) { v12 = $oroE; }
+		final boolean v13 = (v12 == null);
+		int v14 = 0;
+		Exception v15 = null;
+		if (v13) {
+			v14 = 0;
+			v15 = null;
+		} else {
+			v14 = 1;
+			v15 = v12;
+		}
+		final boolean v20 = (v14 == 0);
+		int v21 = 0;
+		int v22 = 0;
 		if (v20) {
-			byte[] v21;
-			Exception v22;
-			try { v21 = Files.readAllBytes(Path.of(v10)); v22 = null; } catch (Exception $oroE) { v21 = null; v22 = $oroE; }
-			final boolean v23 = (v22 == null);
-			if (v23) {
-				final String v24 = (((java.util.function.Function<byte[],String>) ($oroA) -> { final byte[] $oroB = $oroA; final String $oroT = new String($oroB, StandardCharsets.UTF_8); if ($oroT.indexOf('\uFFFD') < 0) return $oroT; { final StringBuilder $oroS = new StringBuilder(); final int $oroN = $oroB.length; for (int $oroI = 0; $oroI < $oroN; ) { final int $oroC = $oroB[$oroI] & 0xFF; if ($oroC < 0x80) { $oroS.append((char) $oroC); $oroI++; continue; } int $oroK = 0, $oroLo = 0x80, $oroHi = 0xBF; if ($oroC >= 0xC2 && $oroC <= 0xDF) $oroK = 1; else if ($oroC == 0xE0) { $oroK = 2; $oroLo = 0xA0; } else if ($oroC == 0xED) { $oroK = 2; $oroHi = 0x9F; } else if ($oroC >= 0xE1 && $oroC <= 0xEF) $oroK = 2; else if ($oroC == 0xF0) { $oroK = 3; $oroLo = 0x90; } else if ($oroC == 0xF4) { $oroK = 3; $oroHi = 0x8F; } else if ($oroC >= 0xF1 && $oroC <= 0xF3) $oroK = 3; int $oroJ = $oroI + 1; int $oroCp = $oroC & (0x3F >> $oroK); boolean $oroOk = $oroK > 0; for (int $oroM = 0; $oroOk && $oroM < $oroK; $oroM++) { if ($oroJ >= $oroN) { $oroOk = false; break; } final int $oroD = $oroB[$oroJ] & 0xFF; if ($oroD < $oroLo || $oroD > $oroHi) { $oroOk = false; break; } $oroCp = ($oroCp << 6) | ($oroD & 0x3F); $oroJ++; $oroLo = 0x80; $oroHi = 0xBF; } if ($oroOk) $oroS.appendCodePoint($oroCp); else $oroS.append('\uFFFD'); $oroI = $oroJ; } return $oroS.toString(); } }).apply(v21));
-				((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v24);
-				final String v27 = (System.getenv().getOrDefault("ORO_ROUNDTRIP", ""));
-				((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v27 + "\n");
-				final int v29 = v21.length;
-				final String v30 = (Long.toString(v29));
-				((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v30 + "\n");
-				final byte[] v34 = new byte[4];
-				int v33 = 0;
-				int v36;
-				Exception v37;
-				try (java.nio.channels.FileChannel $oroF = java.nio.channels.FileChannel.open(java.nio.file.Paths.get(v10), java.nio.file.StandardOpenOption.READ)) { java.nio.ByteBuffer $oroB = java.nio.ByteBuffer.wrap(v34); int $oroN = 0; while ($oroB.hasRemaining()) { int $oroK = $oroF.read($oroB, 3 + $oroN); if ($oroK < 0) break; $oroN += $oroK; } v36 = $oroN; v37 = null; } catch (Exception $oroE) { v36 = 0; v37 = $oroE; }
-				final boolean v38 = (v37 == null);
-				String v39 = "";
-				if (v38) {
-					final int v42 = (v36 % 10);
-					final int v43 = (48 + v42);
-					final String v44 = (new String(Character.toChars((int) v43)));
-					final String v46 = (v44.concat(" "));
-					final int v49 = (v34[0] & 0xFF);
-					final int v51 = (v49 / 100);
-					final int v52 = (48 + v51);
-					final String v53 = (new String(Character.toChars((int) v52)));
-					final String v54 = (v46.concat(v53));
-					final int v57 = (v34[0] & 0xFF);
-					final int v59 = (v57 / 10);
-					final int v61 = (v59 % 10);
-					final int v62 = (48 + v61);
-					final String v63 = (new String(Character.toChars((int) v62)));
-					final String v64 = (v54.concat(v63));
-					final int v67 = (v34[0] & 0xFF);
-					final int v69 = (v67 % 10);
-					final int v70 = (48 + v69);
-					final String v71 = (new String(Character.toChars((int) v70)));
-					final String v72 = (v64.concat(v71));
-					v39 = v72;
-				} else {
-					final boolean v73 = ((v37 instanceof java.nio.file.NoSuchFileException));
-					if (v73) {
-						v39 = "not-found";
-					} else {
-						final boolean v75 = ((v37 instanceof java.nio.file.FileAlreadyExistsException));
-						if (v75) {
-							v39 = "exists";
-						} else {
-							final boolean v77 = ((v37 instanceof java.nio.file.AccessDeniedException));
-							if (v77) {
-								v39 = "permission";
-							} else {
-								v39 = "other";
-							}
-						}
-					}
-				}
-				((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v39 + "\n");
-				final String v82 = (v10.concat(".missing"));
-				byte[] v83;
-				Exception v84;
-				try { v83 = Files.readAllBytes(Path.of(v82)); v84 = null; } catch (Exception $oroE) { v83 = null; v84 = $oroE; }
-				final boolean v85 = (v84 == null);
-				String v86 = "";
-				if (v85) {
-					v86 = "found";
-				} else {
-					final boolean v88 = ((v84 instanceof java.nio.file.NoSuchFileException));
-					if (v88) {
-						v86 = "not-found";
-					} else {
-						final boolean v90 = ((v84 instanceof java.nio.file.FileAlreadyExistsException));
-						if (v90) {
-							v86 = "exists";
-						} else {
-							final boolean v92 = ((v84 instanceof java.nio.file.AccessDeniedException));
-							if (v92) {
-								v86 = "permission";
-							} else {
-								v86 = "other";
-							}
-						}
-					}
-				}
-				((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v86 + "\n");
-				v33 = 0;
-				return v33;
-			}
-			final boolean v98 = ((v22 instanceof java.nio.file.NoSuchFileException));
-			String v99 = "";
-			if (v98) {
-				v99 = "not-found";
+			v21 = 0;
+			v22 = 0;
+		} else {
+			final boolean v27 = ((v15 instanceof java.nio.file.NoSuchFileException));
+			int v28 = 0;
+			if (v27) {
+				v28 = 0;
 			} else {
-				final boolean v101 = ((v22 instanceof java.nio.file.FileAlreadyExistsException));
-				if (v101) {
-					v99 = "exists";
+				final boolean v30 = ((v15 instanceof java.nio.file.FileAlreadyExistsException));
+				int v31 = 0;
+				if (v30) {
+					v31 = 1;
 				} else {
-					final boolean v103 = ((v22 instanceof java.nio.file.AccessDeniedException));
-					if (v103) {
-						v99 = "permission";
+					final boolean v33 = ((v15 instanceof java.nio.file.AccessDeniedException));
+					int v34 = 0;
+					if (v33) {
+						v34 = 2;
 					} else {
-						v99 = "other";
+						v34 = 3;
 					}
+					v31 = v34;
 				}
+				v28 = v31;
 			}
-			final String v106 = ("roundtrip: cannot read that file: ".concat(v99));
-			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v106 + "\n");
+			v21 = 1;
+			v22 = v28;
+		}
+		final boolean v39 = (v21 == 1);
+		if (v39) {
+			final boolean v42 = (v22 == 0);
+			String v43 = "";
+			if (v42) {
+				v43 = "not-found";
+			} else {
+				final boolean v48 = (v22 == 1);
+				String v49 = "";
+				if (v48) {
+					v49 = "exists";
+				} else {
+					final boolean v54 = (v22 == 2);
+					String v55 = "";
+					if (v54) {
+						v55 = "permission";
+					} else {
+						v55 = "other";
+					}
+					v49 = v55;
+				}
+				v43 = v49;
+			}
+			final String v61 = ("roundtrip: cannot write that file: ".concat(v43));
+			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v61 + "\n");
 			return 1;
 		}
-		final boolean v110 = ((v19 instanceof java.nio.file.NoSuchFileException));
-		String v111 = "";
-		if (v110) {
-			v111 = "not-found";
+		byte[] v65;
+		Exception v66;
+		try { v65 = Files.readAllBytes(Path.of(v10)); v66 = null; } catch (Exception $oroE) { v65 = null; v66 = $oroE; }
+		final boolean v67 = (v66 == null);
+		int v68 = 0;
+		byte[] v69 = null;
+		Exception v70 = null;
+		if (v67) {
+			v68 = 0;
+			v69 = v65;
+			v70 = null;
 		} else {
-			final boolean v113 = ((v19 instanceof java.nio.file.FileAlreadyExistsException));
-			if (v113) {
-				v111 = "exists";
-			} else {
-				final boolean v115 = ((v19 instanceof java.nio.file.AccessDeniedException));
-				if (v115) {
-					v111 = "permission";
-				} else {
-					v111 = "other";
-				}
-			}
+			v68 = 1;
+			v69 = null;
+			v70 = v66;
 		}
-		final String v118 = ("roundtrip: cannot write that file: ".concat(v111));
-		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v118 + "\n");
-		return 1;
+		final boolean v76 = (v68 == 0);
+		int v77 = 0;
+		byte[] v78 = null;
+		int v79 = 0;
+		if (v76) {
+			v77 = 0;
+			v78 = v69;
+			v79 = 0;
+		} else {
+			final boolean v84 = ((v70 instanceof java.nio.file.NoSuchFileException));
+			int v85 = 0;
+			if (v84) {
+				v85 = 0;
+			} else {
+				final boolean v87 = ((v70 instanceof java.nio.file.FileAlreadyExistsException));
+				int v88 = 0;
+				if (v87) {
+					v88 = 1;
+				} else {
+					final boolean v90 = ((v70 instanceof java.nio.file.AccessDeniedException));
+					int v91 = 0;
+					if (v90) {
+						v91 = 2;
+					} else {
+						v91 = 3;
+					}
+					v88 = v91;
+				}
+				v85 = v88;
+			}
+			v77 = 1;
+			v78 = null;
+			v79 = v85;
+		}
+		final boolean v97 = (v77 == 1);
+		if (v97) {
+			final boolean v100 = (v79 == 0);
+			String v101 = "";
+			if (v100) {
+				v101 = "not-found";
+			} else {
+				final boolean v106 = (v79 == 1);
+				String v107 = "";
+				if (v106) {
+					v107 = "exists";
+				} else {
+					final boolean v112 = (v79 == 2);
+					String v113 = "";
+					if (v112) {
+						v113 = "permission";
+					} else {
+						v113 = "other";
+					}
+					v107 = v113;
+				}
+				v101 = v107;
+			}
+			final String v119 = ("roundtrip: cannot read that file: ".concat(v101));
+			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v119 + "\n");
+			return 1;
+		}
+		final String v123 = (((java.util.function.Function<byte[],String>) ($oroA) -> { final byte[] $oroB = $oroA; final String $oroT = new String($oroB, StandardCharsets.UTF_8); if ($oroT.indexOf('\uFFFD') < 0) return $oroT; { final StringBuilder $oroS = new StringBuilder(); final int $oroN = $oroB.length; for (int $oroI = 0; $oroI < $oroN; ) { final int $oroC = $oroB[$oroI] & 0xFF; if ($oroC < 0x80) { $oroS.append((char) $oroC); $oroI++; continue; } int $oroK = 0, $oroLo = 0x80, $oroHi = 0xBF; if ($oroC >= 0xC2 && $oroC <= 0xDF) $oroK = 1; else if ($oroC == 0xE0) { $oroK = 2; $oroLo = 0xA0; } else if ($oroC == 0xED) { $oroK = 2; $oroHi = 0x9F; } else if ($oroC >= 0xE1 && $oroC <= 0xEF) $oroK = 2; else if ($oroC == 0xF0) { $oroK = 3; $oroLo = 0x90; } else if ($oroC == 0xF4) { $oroK = 3; $oroHi = 0x8F; } else if ($oroC >= 0xF1 && $oroC <= 0xF3) $oroK = 3; int $oroJ = $oroI + 1; int $oroCp = $oroC & (0x3F >> $oroK); boolean $oroOk = $oroK > 0; for (int $oroM = 0; $oroOk && $oroM < $oroK; $oroM++) { if ($oroJ >= $oroN) { $oroOk = false; break; } final int $oroD = $oroB[$oroJ] & 0xFF; if ($oroD < $oroLo || $oroD > $oroHi) { $oroOk = false; break; } $oroCp = ($oroCp << 6) | ($oroD & 0x3F); $oroJ++; $oroLo = 0x80; $oroHi = 0xBF; } if ($oroOk) $oroS.appendCodePoint($oroCp); else $oroS.append('\uFFFD'); $oroI = $oroJ; } return $oroS.toString(); } }).apply(v78));
+		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v123);
+		final String v126 = (System.getenv().getOrDefault("ORO_ROUNDTRIP", ""));
+		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v126 + "\n");
+		final int v128 = v78.length;
+		final String v129 = (Long.toString(v128));
+		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v129 + "\n");
+		final byte[] v132 = new byte[4];
+		int v134;
+		Exception v135;
+		try (java.nio.channels.FileChannel $oroF = java.nio.channels.FileChannel.open(java.nio.file.Paths.get(v10), java.nio.file.StandardOpenOption.READ)) { java.nio.ByteBuffer $oroB = java.nio.ByteBuffer.wrap(v132); int $oroN = 0; while ($oroB.hasRemaining()) { int $oroK = $oroF.read($oroB, 3 + $oroN); if ($oroK < 0) break; $oroN += $oroK; } v134 = $oroN; v135 = null; } catch (Exception $oroE) { v134 = 0; v135 = $oroE; }
+		final boolean v136 = (v135 == null);
+		int v137 = 0;
+		Exception v138 = null;
+		if (v136) {
+			v137 = 0;
+			v138 = null;
+		} else {
+			v137 = 1;
+			v138 = v135;
+		}
+		final boolean v143 = (v137 == 0);
+		int v144 = 0;
+		int v145 = 0;
+		if (v143) {
+			v144 = 0;
+			v145 = 0;
+		} else {
+			final boolean v150 = ((v138 instanceof java.nio.file.NoSuchFileException));
+			int v151 = 0;
+			if (v150) {
+				v151 = 0;
+			} else {
+				final boolean v153 = ((v138 instanceof java.nio.file.FileAlreadyExistsException));
+				int v154 = 0;
+				if (v153) {
+					v154 = 1;
+				} else {
+					final boolean v156 = ((v138 instanceof java.nio.file.AccessDeniedException));
+					int v157 = 0;
+					if (v156) {
+						v157 = 2;
+					} else {
+						v157 = 3;
+					}
+					v154 = v157;
+				}
+				v151 = v154;
+			}
+			v144 = 1;
+			v145 = v151;
+		}
+		final boolean v162 = (v144 == 0);
+		String v163 = "";
+		if (v162) {
+			final int v166 = (v134 % 10);
+			final int v168 = (48 + v166);
+			final String v169 = (new String(Character.toChars((int) v168)));
+			final String v171 = (v169.concat(" "));
+			final int v173 = (v132[0] & 0xFF);
+			final int v175 = (v173 / 100);
+			final int v177 = (48 + v175);
+			final String v178 = (new String(Character.toChars((int) v177)));
+			final String v179 = (v171.concat(v178));
+			final int v181 = (v132[0] & 0xFF);
+			final int v183 = (v181 / 10);
+			final int v185 = (v183 % 10);
+			final int v187 = (48 + v185);
+			final String v188 = (new String(Character.toChars((int) v187)));
+			final String v189 = (v179.concat(v188));
+			final int v191 = (v132[0] & 0xFF);
+			final int v193 = (v191 % 10);
+			final int v195 = (48 + v193);
+			final String v196 = (new String(Character.toChars((int) v195)));
+			final String v197 = (v189.concat(v196));
+			v163 = v197;
+		} else {
+			final boolean v200 = (v145 == 0);
+			String v201 = "";
+			if (v200) {
+				v201 = "not-found";
+			} else {
+				final boolean v206 = (v145 == 1);
+				String v207 = "";
+				if (v206) {
+					v207 = "exists";
+				} else {
+					final boolean v212 = (v145 == 2);
+					String v213 = "";
+					if (v212) {
+						v213 = "permission";
+					} else {
+						v213 = "other";
+					}
+					v207 = v213;
+				}
+				v201 = v207;
+			}
+			v163 = v201;
+		}
+		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v163 + "\n");
+		final String v220 = (v10.concat(".missing"));
+		byte[] v221;
+		Exception v222;
+		try { v221 = Files.readAllBytes(Path.of(v220)); v222 = null; } catch (Exception $oroE) { v221 = null; v222 = $oroE; }
+		final boolean v223 = (v222 == null);
+		int v224 = 0;
+		Exception v225 = null;
+		if (v223) {
+			v224 = 0;
+			v225 = null;
+		} else {
+			v224 = 1;
+			v225 = v222;
+		}
+		final boolean v230 = (v224 == 0);
+		int v231 = 0;
+		int v232 = 0;
+		if (v230) {
+			v231 = 0;
+			v232 = 0;
+		} else {
+			final boolean v237 = ((v225 instanceof java.nio.file.NoSuchFileException));
+			int v238 = 0;
+			if (v237) {
+				v238 = 0;
+			} else {
+				final boolean v240 = ((v225 instanceof java.nio.file.FileAlreadyExistsException));
+				int v241 = 0;
+				if (v240) {
+					v241 = 1;
+				} else {
+					final boolean v243 = ((v225 instanceof java.nio.file.AccessDeniedException));
+					int v244 = 0;
+					if (v243) {
+						v244 = 2;
+					} else {
+						v244 = 3;
+					}
+					v241 = v244;
+				}
+				v238 = v241;
+			}
+			v231 = 1;
+			v232 = v238;
+		}
+		final boolean v249 = (v231 == 0);
+		String v250 = "";
+		if (v249) {
+			v250 = "found";
+		} else {
+			final boolean v255 = (v232 == 0);
+			String v256 = "";
+			if (v255) {
+				v256 = "not-found";
+			} else {
+				final boolean v261 = (v232 == 1);
+				String v262 = "";
+				if (v261) {
+					v262 = "exists";
+				} else {
+					final boolean v267 = (v232 == 2);
+					String v268 = "";
+					if (v267) {
+						v268 = "permission";
+					} else {
+						v268 = "other";
+					}
+					v262 = v268;
+				}
+				v256 = v262;
+			}
+			v250 = v256;
+		}
+		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v250 + "\n");
+		return 0;
 	}
 
 }

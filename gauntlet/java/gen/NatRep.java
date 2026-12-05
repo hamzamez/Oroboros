@@ -11,21 +11,19 @@ public final class NatRep {
 			v1[v2] = e2;
 		}
 		System.out.println("report");
-		final int v6 = v1.length;
-		System.out.println(v6);
+		System.out.println(1000);
 		double v11 = 0.0;
 		int v12 = 0;
 		for (;; v12 = (v12 + 1)) {
-			final int v13 = v1.length;
-			final boolean v14 = (v12 >= v13);
+			final boolean v14 = (v12 >= 1000);
 			if (v14) {
 				break;
 			}
-			final double v19 = v1[v12];
-			final double v20 = v1[v12];
-			final double v21 = (v19 * v20);
-			final double v22 = (v11 + v21);
-			v11 = v22;
+			final double v17 = v1[v12];
+			final double v18 = v1[v12];
+			final double v19 = (v17 * v18);
+			final double v20 = (v11 + v19);
+			v11 = v20;
 			continue;
 		}
 		System.out.println(v11);

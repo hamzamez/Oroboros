@@ -521,7 +521,7 @@ export fn unsafe(a ∈ 0..100, b ∈ 0..100) (Bool) { a / b > 2 && b != 0 }
 
 <!-- gen go docs/book/code/choice/no-guard.oro -->
 ```
-gen: choice-unsafe: `/` requires b != 0, which does not follow
+gen: choice-unsafe: `/` requires b != 0, which does not follow here
 ```
 
 `&&` is commutative in Boole's algebra: `p && q` and `q && p` have the same table. In a program
@@ -543,7 +543,7 @@ export fn same(p ∈ Bool, n ∈ 0..1) (Bool) { p == n }
 
 <!-- gen go docs/book/code/choice/no-equal.oro -->
 ```
-gen: same: `==` between p and n: Δ_S is a relation on one sort S, and these are a Bool and an integer, which no value is both of (ADR 0186)
+gen: same: Δ_S is a relation on one sort S, and these are a Bool and an integer, which no value is both of (ADR 0186)
 ```
 
 (`Δ_S` is the diagonal of a set `S`, and a *sort* is a kind of value.) Many languages answer
@@ -589,7 +589,7 @@ export fn same(a ∈ Int) (Bool) {
 
 <!-- gen go docs/book/code/choice/no-fn-equal.oro -->
 ```
-gen: same: in argument 1 of `==`: fn(x) { x + a } is a function, and equality of functions is extensional, f = g iff f(x) = g(x) for every x, which no procedure decides (Rice): `==` is the diagonal of every first-order sort, and a function's is not computable
+gen: same: two functions are compared, and equality of functions is extensional, f = g iff f(x) = g(x) for every x, which no procedure decides (Rice): `==` is the diagonal of every first-order sort, and a function's is not computable (ADR 0186)
 ```
 
 `f` and `g` are the same function: each adds `a`. But to know that, a compiler would have to
@@ -606,7 +606,7 @@ export fn between(a ∈ 0..9, b ∈ 0..9, c ∈ 0..9) (Bool) { a < b < c }
 
 <!-- gen go docs/book/code/choice/no-chain.oro -->
 ```
-gen: between: in argument 1 of `<`: `<` is Bool, but Int is required here
+gen: between: in argument 1 of `<`: a < b is Bool, but Int is required here
 ```
 
 Write `a < b && b < c`. (C accepts the chain, and compares 0 or 1 with `c`.) `<` is the integers'
@@ -810,7 +810,7 @@ export fn sometimes(c ∈ Bool) (Int) { if c { 1 } }
 
 <!-- gen go docs/book/code/choice/no-one-arm.oro -->
 ```
-gen: sometimes: the unit () is (), but Int is required here
+gen: sometimes: one arm of a choice gives the unit () and another an integer literal: 1 = {()} is disjoint from every other set
 ```
 
 C would return whatever was lying in a register, and Go refuses with *missing return*. The reason

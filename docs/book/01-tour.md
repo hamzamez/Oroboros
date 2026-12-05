@@ -101,16 +101,16 @@ go run ./cmd/gen -name tour docs/book/code/tour/sum.oro go sum.go
 note: tour-sum-to: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
 func TourSumTo(v0 int) int {
-    var v12 int = 0
-    var v13 int = 0
-    for ; ; v13 = (v13 + 1) {
-        if (v13 < v0) {
-            v12 = (v12 + v13)
+    var v4 int = 0
+    var v5 int = 0
+    for ; ; v5 = (v5 + 1) {
+        if (v5 < v0) {
+            v4 = (v4 + v5)
             continue
         }
         break
     }
-    return v12
+    return v4
 }
 ```
 
@@ -120,14 +120,14 @@ the other three targets:
 <!-- gen browser docs/book/code/tour/sum.oro -->
 ```javascript
 export function tourSumTo(v0) {
-    let v12 = 0;
-    let v13 = 0;
-    for (;; v13 = (v13 + 1)) {
-        if ((v13 < v0)) {
-            v12 = (v12 + v13);
+    let v4 = 0;
+    let v5 = 0;
+    for (;; v5 = (v5 + 1)) {
+        if ((v5 < v0)) {
+            v4 = (v4 + v5);
             continue;
         }
-        return v12;
+        return v4;
     }
 }
 ```
@@ -135,16 +135,16 @@ export function tourSumTo(v0) {
 <!-- gen java docs/book/code/tour/sum.oro -->
 ```java
     public static long tourSumTo(int v0) {
-        long v12 = 0;
-        int v13 = 0;
+        long v4 = 0;
+        int v5 = 0;
 ```
 
 <!-- gen windows docs/book/code/tour/sum.oro -->
 ```llvm
 define i64 @tour_sum_to(i64 range(i64 0, 65537) %v0) #0 {
 …
-  %v17 = add nuw nsw i64 %v12, %v13
-  %v19 = add nuw nsw i64 %v13, 1
+  %v9 = add nuw nsw i64 %v4, %v5
+  %v11 = add nuw nsw i64 %v5, 1
 ```
 
 **Like:** the output. Each host gets its own idiom: Go's three-clause `for`, JavaScript's `let`,
@@ -382,7 +382,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/tour/no-mid.oro -->
 ```
-gen: tour-main: an `assert` is false: 2 * 6 == 3 + 10
+gen: tour-main: an `assert` is false: 2 * m == lo + hi
 ```
 
 The claim is false when `lo + hi` is odd, and the compiler found the call where it is. What is
@@ -422,8 +422,8 @@ export fn main() {
 func TourMain() int {
     v1 := (strconv.Itoa(6))
     fmt.Println(v1)
-    v7 := (strconv.Itoa(995))
-    fmt.Println(v7)
+    v5 := (strconv.Itoa(995))
+    fmt.Println(v5)
     return 995
 }
 ```
@@ -473,8 +473,8 @@ of that same limit.) Here the product is 10²⁰, exactly, on every host:
 func TourMain() *big.Int {
     v1 := (strconv.Itoa(144))
     fmt.Println(v1)
-    v9 := (oroTourBig0.String())
-    fmt.Println(v9)
+    v7 := (oroTourBig0.String())
+    fmt.Println(v7)
     return new(big.Int).Set(oroTourBig0)
 }
 
@@ -658,12 +658,12 @@ export function tourExact() {
 }
 …
 export function tourTax(v0) {
-    const v10 = (v0 * 33);
-    const v12 = (((v10 % 400) + 0));
-    const v14 = ((Math.trunc((v10 - v12) / 400) + 0));
-    const v17 = (v12 * 2);
-    const v19 = (v17 === 400);
-    return ((v17 > 400) ? (v14 + 1) : (v19 ? ((v10 >= 0) ? (v14 + 1) : v14) : v14));
+    const v2 = (v0 * 33);
+    const v4 = (((v2 % 400) + 0));
+    const v6 = ((Math.trunc((v2 - v4) / 400) + 0));
+    const v9 = (v4 * 2);
+    const v11 = (v9 === 400);
+    return ((v9 > 400) ? (v6 + 1) : (v11 ? ((v2 >= 0) ? (v6 + 1) : v6) : v6));
 }
 ```
 
@@ -774,18 +774,18 @@ func TourMain() int {
         break
     }
     fmt.Println((strconv.Itoa(v3)))
+    var v18 int = 0
     var v19 int = 0
-    var v20 int = 0
-    for ; ; v20 = (v20 + 1) {
-        if (v20 < 100) {
-            v19 = (v19 + v20)
+    for ; ; v19 = (v19 + 1) {
+        if (v19 < 100) {
+            v18 = (v18 + v19)
             continue
         }
         break
     }
-    fmt.Println((strconv.Itoa(v19)))
-    v33 := (strconv.Itoa(10))
-    fmt.Println(v33)
+    fmt.Println((strconv.Itoa(v18)))
+    v31 := (strconv.Itoa(10))
+    fmt.Println(v31)
     return 10
 }
 ```
@@ -799,14 +799,14 @@ integer into digits and hands them to the system, and this program uses it three
 
 <!-- gen windows docs/book/code/tour/kept.oro -->
 ```llvm
-note: 3 definition(s) kept as functions, 0 inlined by their contracts
+note: tour-main: 43 of 43 integer operations bounded; 17 of 17 loop(s) proven terminating
 …
-  %v12 = call i1 @"win/print.print_int"(i64 %v2)
+  %v14 = call i64 @"win/print.print_int~daa6a6921a"(i64 %v3)
 …
-  %v25 = call i1 @"win/print.print_int"(i64 %v15)
-  %v27 = call i1 @"win/print.print_int"(i64 10)
+  %v29 = call i64 @"win/print.print_int~daa6a6921a"(i64 %v18)
+  %v31 = call i64 @"win/print.print_int~4a7f48941e"()
 …
-define i1 @"win/print.print_int"(i64 %v0) #0 {
+define internal i64 @"win/print.print_int~4a7f48941e"() #0 {
 ```
 
 One function, three calls. `triangle` is still two loops and `twice` is still 10: they are
@@ -835,7 +835,7 @@ export fn adder(n ∈ 0..10) { fn(x) { x + n } }
 
 <!-- gen go docs/book/code/tour/no-closure.oro -->
 ```
-gen: tour-adder: lowering: a λ in value position is a closure (callbacks.md): fn(x) { x + n }
+gen: adder: a function is a value of staging, and here the program would hold one (closures-direction.md)
 ```
 
 Returning a function to the host, or storing one in a table, would need a closure, a hidden
@@ -900,6 +900,7 @@ export fn fact(n ∈ 0..20) (Int) {
 <!-- gen go docs/book/code/tour/no-fact.oro -->
 ```
 gen: docs/book/code/tour/no-fact.oro: fact is recursive: it is defined in terms of itself, and recursion is not in the language, since δ unfolds a definition and a cycle has no normal form (ADR 0014). Iteration is `loop` with `again` (ADR 0015).
+  If the self-reference was not deliberate, this definition is shadowing the fact you meant.
 ```
 
 §1.6 is why: a definition is unfolded into its uses, and a definition that mentions itself has no
@@ -949,19 +950,19 @@ func TourMain() *big.Int {
         continue
     }
     fmt.Println((strconv.Itoa(v3)))
-    v16 := (big.NewInt(int64(1)))
-    var v18 int = 1
-    v19 := v16
-    for ; ; v18 = (v18 + 1) {
-        if (v18 <= 30) {
-            v26 := (v19.Mul(v19, (big.NewInt(int64(v18)))))
-            v19 = v26
+    v15 := (big.NewInt(int64(1)))
+    var v17 int = 1
+    v18 := v15
+    for ; ; v17 = (v17 + 1) {
+        if (v17 <= 30) {
+            v25 := (v18.Mul(v18, (big.NewInt(int64(v17)))))
+            v18 = v25
             continue
         }
         break
     }
-    fmt.Println((v19.String()))
-    return v19
+    fmt.Println((v18.String()))
+    return v18
 }
 ```
 
@@ -1044,20 +1045,20 @@ export fn main() {
 func TourCountEven(v0 []byte) int {
     var v4 int = 0
     var v5 int = 0
-    for ; ; v5 = (v5 + 1) {
-        if (v5 < len(v0)) {
+    for ; ; v4 = (v4 + 1) {
+        if (v4 < len(v0)) {
             var v15 int
-            if ((int(v0[v5]) & 1) == 0) {
-                v15 = (v4 + 1)
+            if ((int(v0[v4]) & 1) == 0) {
+                v15 = (v5 + 1)
             } else {
-                v15 = v4
+                v15 = v5
             }
-            v4 = v15
+            v5 = v15
             continue
         }
         break
     }
-    return v4
+    return v5
 }
 ```
 
@@ -1078,7 +1079,7 @@ export fn first_one(t ∈ Array(Int)) (Int) where len(t) > 0 {
 
 <!-- gen go docs/book/code/tour/no-store.oro -->
 ```
-gen: tour-first-one: a store writes into t, which is a frozen table, not a buffer.
+gen: first_one: `:=` writes a `var`, and the place written here, a table, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
 ```
 
 A parameter of set `Array(Int)` is somebody's table, and nobody who holds a table ever sees it
@@ -1123,16 +1124,16 @@ export fn main() {
 <!-- gen go docs/book/code/tour/squares.oro -->
 ```go
 func TourSumSquares(v0 int) int {
-    var v12 int = 0
-    var v13 int = 0
-    for ; ; v12 = (v12 + 1) {
-        if (v12 < v0) {
-            v13 = (v13 + (v12 * v12))
+    var v4 int = 0
+    var v5 int = 0
+    for ; ; v4 = (v4 + 1) {
+        if (v4 < v0) {
+            v5 = (v5 + (v4 * v4))
             continue
         }
         break
     }
-    return v13
+    return v5
 }
 ```
 
@@ -1150,7 +1151,6 @@ export fn third(t ∈ Array(Int)) (Int) { t[2] }
 <!-- gen go docs/book/code/tour/no-index.oro -->
 ```
 gen: tour-third: t[2] is an indexing, and 2 < len(t) does not follow
-  known: nothing
 ```
 
 There is no index-out-of-range at run time, because a read that might be one does not compile.
@@ -1194,8 +1194,7 @@ func TourThirdOrZero(v0 []*big.Int) *big.Int {
     if (len(v0) > 2) {
         return v0[2]
     }
-    v9 := (big.NewInt(int64(0)))
-    return v9
+    return new(big.Int).Set(oroTourBig0)
 }
 ```
 
@@ -1265,8 +1264,8 @@ export fn main() {
 <!-- gen go docs/book/code/tour/maps.oro -->
 ```go
 func TourKnown(v0 int) int {
-    v15 := map[int]int{200: 1, 404: 2, 500: 3}
-    v17, ok16 := v15[v0]
+    v7 := map[int]int{200: 1, 404: 2, 500: 3}
+    v9, ok8 := v7[v0]
 …
     return 0
 }
@@ -1405,18 +1404,11 @@ export fn main() {
 func TourMain() int {
     v1 := (strconv.Itoa(144))
     fmt.Println(v1)
-    v7 := (strconv.Itoa(0))
-    fmt.Println(v7)
-    v13 := (strconv.Itoa(1200))
-    fmt.Println(v13)
+    v5 := (strconv.Itoa(0))
+    fmt.Println(v5)
+    v9 := (strconv.Itoa(1200))
+    fmt.Println(v9)
     return 1200
-}
-
-func TourPick(v0 int) int {
-    if (v0 < 10) {
-        return 0
-    }
-    return (3 * (v0 * v0))
 }
 ```
 
@@ -1502,7 +1494,7 @@ the program with its reason.
 
 <!-- gen go examples/errors/discard.oro -->
 ```
-gen: the result of os.WriteFile is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
+gen: save: the result of result.err_map is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
 ```
 
   Dropping it on purpose is written down, `ignore(e)`, where a reader will see it.
@@ -1511,14 +1503,29 @@ gen: the result of os.WriteFile is a value of a relevant type (spec/errors.md §
 <!-- gen go docs/book/code/tour/half.oro -->
 ```go
 func TourQuarterOrCrash(v0 int) int {
+    var v5 int
+    var v6 int
     if ((v0 & 1) == 0) {
-        v14 := (v0 >> 1)
-        if ((v14 & 1) == 0) {
-            return (v14 >> 1)
+        v5, v6 = 0, (v0 >> 1)
+    } else {
+        v5, v6 = 1, 0
+    }
+    var v16 int
+    var v17 int
+    if (v5 == 0) {
+        if ((v6 & 1) == 0) {
+            v16, v17 = 0, (v6 >> 1)
+        } else {
+            v16, v17 = 1, 0
         }
+    } else {
+        v16, v17 = 1, 0
+    }
+    if (v16 == 0) {
+    } else {
         panic("a multiple of four is expected")
     }
-    panic("a multiple of four is expected")
+    return v17
 }
 ```
 
@@ -1556,10 +1563,10 @@ export fn main() {
 <!-- gen go docs/book/code/tour/tuples.oro -->
 ```go
 func TourClock(v0 int) string {
-    v10 := (v0 / 60)
-    v12 := (v10 / 60)
-    v14 := (v10 % 60)
-    return (((((string(rune((48 + (v12 / 10))))) + (string(rune((48 + (v12 % 10)))))) + ":") + (string(rune((48 + (v14 / 10)))))) + (string(rune((48 + (v14 % 10))))))
+    v2 := (v0 / 60)
+    v5 := (v2 / 60)
+    v7 := (v2 % 60)
+    return (((((string(rune((48 + (v5 / 10))))) + (string(rune((48 + (v5 % 10)))))) + ":") + (string(rune((48 + (v7 / 10)))))) + (string(rune((48 + (v7 % 10))))))
 }
 ```
 
@@ -1606,10 +1613,10 @@ export fn main() {
 func TourMain() int {
     v1 := (strconv.Itoa(2))
     fmt.Println(v1)
-    v7 := (strconv.Itoa(1))
-    fmt.Println(v7)
-    v13 := (strconv.Itoa(0))
-    fmt.Println(v13)
+    v5 := (strconv.Itoa(1))
+    fmt.Println(v5)
+    v9 := (strconv.Itoa(0))
+    fmt.Println(v9)
     return 0
 }
 ```
@@ -1799,12 +1806,12 @@ go run ./cmd/build -checked -target=go -o trap.exe docs/book/code/tour/trap.oro
 
 <!-- gen go docs/book/code/tour/trap.oro -checked -->
 ```go
-            v10 := int(v4 * v4)
-            var v37 int
-            if ((!(v4 == 0)) && ((!(int(v10 / v4) == v4)) || ((v4 == -1) && (v4 == -9223372036854775808)))) {
+            v9 := int(v3 * v3)
+            var v36 int
+            if ((!(v3 == 0)) && ((!(int(v9 / v3) == v3)) || ((v3 == -1) && (v3 == -9223372036854775808)))) {
                 panic("int overflow")
             } else {
-                v37 = v10
+                v36 = v9
             }
 ```
 

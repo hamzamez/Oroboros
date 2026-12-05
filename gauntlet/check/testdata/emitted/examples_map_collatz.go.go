@@ -6,138 +6,112 @@ import "fmt"
 import "strconv"
 
 func GenMain() int {
-	v2 := make(map[int]int, 64)
-	var v1 int
-	v2[1] = 0
-	v10 := v2
-	var v11 int = 2
-	var v12 int = 0
-	for ; ; v11 = (v11 + 1) {
-		if (v11 <= 40) {
-			if ((v11 & 1) == 0) {
-				v23, ok22 := v10[(v11 >> 1)]
-				v22 := 1
-				if ok22 {
-					v22 = 0
+	v1 := make(map[int]int, 64)
+	v1[1] = 0
+	var v9 int = 2
+	var v10 int = 0
+	v11 := v1
+	for ; ; v9 = (v9 + 1) {
+		if (v9 <= 40) {
+			var v19 int
+			if ((v9 & 1) == 0) {
+				v24, ok23 := v11[(v9 >> 1)]
+				v23 := 1
+				if ok23 {
+					v23 = 0
 				}
-				var v26 int
-				if (v22 == 0) {
-					if (v23 < 1000) {
-						v26 = (v23 + 1)
+				var v27 int
+				if (v23 == 0) {
+					var v31 int
+					if (v24 < 1000) {
+						v31 = (v24 + 1)
 					} else {
-						v26 = v23
+						v31 = v24
 					}
+					v27 = v31
 				} else {
-					var v37 int = v11
-					var v38 int = 0
-					for ; ; v38 = (v38 + 1) {
-						if ((v37 > 1) && ((v38 < 1000) && (v37 < 100000000))) {
-							var v62 int
-							if ((v37 & 1) == 0) {
-								v62 = (v37 >> 1)
+					var v39 int = v9
+					var v40 int = 0
+					for ; ; v40 = (v40 + 1) {
+						if ((v39 > 1) && ((v40 < 1000) && (v39 < 100000000))) {
+							var v64 int
+							if ((v39 & 1) == 0) {
+								v64 = (v39 >> 1)
 							} else {
-								v62 = ((3 * v37) + 1)
+								v64 = ((3 * v39) + 1)
 							}
-							v37 = v62
+							v39 = v64
 							continue
 						}
 						break
 					}
-					v26 = v38
+					v27 = v40
 				}
-				v10[v11] = v26
-				var v80 bool
-				if ((v11 & 1) == 0) {
-					var v83 int = v11
-					var v84 int = 0
-					for ; ; v84 = (v84 + 1) {
-						if ((v83 > 1) && ((v84 < 1000) && (v83 < 100000000))) {
-							var v108 int
-							if ((v83 & 1) == 0) {
-								v108 = (v83 >> 1)
-							} else {
-								v108 = ((3 * v83) + 1)
-							}
-							v83 = v108
-							continue
-						}
-						break
-					}
-					v80 = ((v26 == v84) && (v12 < 100))
-				} else {
-					v80 = false
-				}
-				var v124 int
-				if v80 {
-					v124 = (v12 + 1)
-				} else {
-					v124 = v12
-				}
-				v12 = v124
-				continue
-			}
-			var v130 int = v11
-			var v131 int = 0
-			for ; ; v131 = (v131 + 1) {
-				if ((v130 > 1) && ((v131 < 1000) && (v130 < 100000000))) {
-					var v155 int
-					if ((v130 & 1) == 0) {
-						v155 = (v130 >> 1)
-					} else {
-						v155 = ((3 * v130) + 1)
-					}
-					v130 = v155
-					continue
-				}
-				break
-			}
-			v10[v11] = v131
-			var v173 bool
-			if ((v11 & 1) == 0) {
-				var v176 int = v11
-				var v177 int = 0
-				for ; ; v177 = (v177 + 1) {
-					if ((v176 > 1) && ((v177 < 1000) && (v176 < 100000000))) {
-						var v201 int
-						if ((v176 & 1) == 0) {
-							v201 = (v176 >> 1)
+				v19 = v27
+			} else {
+				var v78 int = v9
+				var v79 int = 0
+				for ; ; v79 = (v79 + 1) {
+					if ((v78 > 1) && ((v79 < 1000) && (v78 < 100000000))) {
+						var v103 int
+						if ((v78 & 1) == 0) {
+							v103 = (v78 >> 1)
 						} else {
-							v201 = ((3 * v176) + 1)
+							v103 = ((3 * v78) + 1)
 						}
-						v176 = v201
+						v78 = v103
 						continue
 					}
 					break
 				}
-				v173 = ((v131 == v177) && (v12 < 100))
-			} else {
-				v173 = false
+				v19 = v79
 			}
-			var v217 int
-			if v173 {
-				v217 = (v12 + 1)
+			v11[v9] = v19
+			var v121 bool
+			if ((v9 & 1) == 0) {
+				var v125 int = v9
+				var v126 int = 0
+				for ; ; v126 = (v126 + 1) {
+					if ((v125 > 1) && ((v126 < 1000) && (v125 < 100000000))) {
+						var v150 int
+						if ((v125 & 1) == 0) {
+							v150 = (v125 >> 1)
+						} else {
+							v150 = ((3 * v125) + 1)
+						}
+						v125 = v150
+						continue
+					}
+					break
+				}
+				v121 = ((v19 == v126) && (v10 < 100))
 			} else {
-				v217 = v12
+				v121 = false
 			}
-			v12 = v217
+			var v173 int
+			if v121 {
+				v173 = (v10 + 1)
+			} else {
+				v173 = v10
+			}
+			v10 = v173
 			continue
 		}
 		break
 	}
-	v224, ok223 := v10[27]
-	v223 := 1
-	if ok223 {
-		v223 = 0
+	v181, ok180 := v11[27]
+	v180 := 1
+	if ok180 {
+		v180 = 0
 	}
-	var v227 int
-	if (v223 == 0) {
-		v227 = v224
+	var v184 int
+	if (v180 == 0) {
+		v184 = v181
 	} else {
-		v227 = -1
+		v184 = -1
 	}
-	fmt.Println((strconv.Itoa(v227)))
-	fmt.Println((strconv.Itoa(v12)))
-	v1 = v12
-	return v1
+	fmt.Println((strconv.Itoa(v184)))
+	fmt.Println((strconv.Itoa(v10)))
+	return v10
 }
 

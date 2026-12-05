@@ -3,109 +3,108 @@
 import java.nio.charset.StandardCharsets;
 
 public final class examples_callbacks_horner.java {
+    private static final long[] orotblcef1671a06574f07_long__ = new long[]{3, -2, 0, 5, -1, 7};
+
 	public static long genMain() {
-		final byte[] v6 = new byte[]{3, -2, 0, 5, -1, 7};
-		long v10 = 0;
-		int v11 = 0;
-		for (;; v11 = (v11 + 1)) {
-			final int v12 = v6.length;
-			final boolean v13 = (v11 < v12);
-			if (v13) {
-				final boolean v19 = (-1000000000 < v10);
-				final boolean v20 = (v19 && (v10 < 1000000000));
-				long v26 = 0;
-				if (v20) {
-					final long v30 = (v10 * 2);
-					final int v31 = v6[v11];
-					final long v32 = (v30 + v31);
-					v26 = v32;
+		int v3 = 0;
+		long v4 = 0;
+		for (;; v3 = (v3 + 1)) {
+			final boolean v6 = (v3 < 6);
+			if (v6) {
+				final long[] v8 = orotblcef1671a06574f07_long__;
+				final long v9 = v8[v3];
+				final boolean v11 = (-1000000000 < v4);
+				final boolean v12 = (v11 && (v4 < 1000000000));
+				long v19 = 0;
+				if (v12) {
+					final long v23 = (v4 * 2);
+					final long v24 = (v23 + v9);
+					v19 = v24;
 				} else {
-					v26 = v10;
+					v19 = v4;
 				}
-				v10 = v26;
+				v4 = v19;
 				continue;
 			}
 			break;
 		}
-		final String v37 = (Long.toString(v10));
-		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v37 + "\n");
-		long v42 = 0;
-		long v43 = 0;
-		for (;; v42 = (v42 + 1)) {
-			final boolean v45 = (v42 <= 9);
-			if (v45) {
-				long v53 = 0;
-				int v54 = 0;
-				for (;; v54 = (v54 + 1)) {
-					final int v55 = v6.length;
-					final boolean v56 = (v54 < v55);
-					if (v56) {
-						final boolean v62 = (-1000000000 < v53);
-						final boolean v63 = (v62 && (v53 < 1000000000));
-						long v69 = 0;
-						if (v63) {
-							final long v72 = (v53 * v42);
-							final int v73 = v6[v54];
-							final long v74 = (v72 + v73);
-							v69 = v74;
+		final String v28 = (Long.toString(v4));
+		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v28 + "\n");
+		long v32 = 0;
+		long v33 = 0;
+		for (;; v32 = (v32 + 1)) {
+			final boolean v35 = (v32 <= 9);
+			if (v35) {
+				int v42 = 0;
+				long v43 = 0;
+				for (;; v42 = (v42 + 1)) {
+					final boolean v45 = (v42 < 6);
+					if (v45) {
+						final long[] v47 = orotblcef1671a06574f07_long__;
+						final long v48 = v47[v42];
+						final boolean v50 = (-1000000000 < v43);
+						final boolean v51 = (v50 && (v43 < 1000000000));
+						long v58 = 0;
+						if (v51) {
+							final long v61 = (v43 * v32);
+							final long v62 = (v61 + v48);
+							v58 = v62;
 						} else {
-							v69 = v53;
+							v58 = v43;
 						}
-						v53 = v69;
+						v43 = v58;
 						continue;
 					}
 					break;
 				}
-				int v82 = 0;
-				long v83 = 0;
-				for (;; v82 = (v82 + 1)) {
-					final int v85 = v6.length;
-					final boolean v86 = (v82 < v85);
-					final boolean v87 = (v86 && (v82 < 9));
-					if (v87) {
-						final int v98 = v6[v82];
-						int v102 = 0;
-						long v103 = 1;
-						for (;; v102 = (v102 + 1)) {
-							final int v105 = v6.length;
-							final int v107 = (v105 - 1);
-							final int v108 = (v107 - v82);
-							final boolean v109 = (v102 < v108);
-							final boolean v110 = (v109 && (v103 < 1000000));
-							if (v110) {
-								final long v119 = (v103 * v42);
-								v103 = v119;
+				int v69 = 0;
+				long v70 = 0;
+				for (;; v69 = (v69 + 1)) {
+					final boolean v72 = (v69 < 6);
+					final boolean v73 = (v72 && (v69 < 9));
+					if (v73) {
+						int v85 = 0;
+						long v86 = 1;
+						for (;; v85 = (v85 + 1)) {
+							final int v88 = (5 - v69);
+							final boolean v89 = (v85 < v88);
+							final boolean v90 = (v89 && (v86 < 1000000));
+							if (v90) {
+								final long v104 = (v86 * v32);
+								v86 = v104;
 								continue;
 							}
 							break;
 						}
-						final long v120 = (v98 * v103);
-						final long v121 = (v83 + v120);
-						v83 = v121;
+						final long[] v107 = orotblcef1671a06574f07_long__;
+						final long v108 = v107[v69];
+						final long v109 = (v108 * v86);
+						final long v110 = (v70 + v109);
+						v70 = v110;
 						continue;
 					}
 					break;
 				}
-				final boolean v122 = (v53 == v83);
-				final boolean v123 = (v122 && (v43 < 10));
-				long v127 = 0;
-				if (v123) {
-					final long v130 = (v43 + 1);
-					v127 = v130;
+				final boolean v111 = (v43 == v70);
+				final boolean v112 = (v111 && (v33 < 10));
+				long v121 = 0;
+				if (v112) {
+					final long v126 = (v33 + 1);
+					v121 = v126;
 				} else {
-					v127 = v43;
+					v121 = v33;
 				}
-				v43 = v127;
+				v33 = v121;
 				continue;
 			}
-			final String v132 = (Long.toString(v43));
-			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v132 + "\n");
+			final String v128 = (Long.toString(v33));
+			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v128 + "\n");
 			break;
 		}
-		final String v135 = (Long.toString(7));
-		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v135 + "\n");
-		final String v139 = (Long.toString(2));
-		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v139 + "\n");
+		final String v131 = (Long.toString(7));
+		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v131 + "\n");
+		final String v134 = (Long.toString(2));
+		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v134 + "\n");
 		return 2;
 	}
 

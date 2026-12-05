@@ -7050,3 +7050,573 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `examples/u128/inz.oro go`
 - compiler output changed — `examples/u128/inz.oro java`
 - compiler output changed — `examples/u128/inz.oro windows`
+
+## 2026-12-05 — on 6546b9e9, with uncommitted changes
+
+**Reason:** Step 5(d): the evaluator is the compiler by default (hamza, 2026-12-05: accept and commit). ADR 0207's gate: outcomes identical, 732 emitted and 355 refused; unproven operations 14 -> 2; loops 318 -> 321 only by per-instance counting, five windows programs whose kept function's unprovable loop is now inlined at each call (eval.txt's LESS, 5(c)); six book programs gained (eval.txt); run time no slower on any gauntlet beyond layout (stepfive-2026-12-03, measured 2026-12-04, owed again on a quiet machine); TinyRetroPad 73,216 -> 34,816 bytes. 561 texts, 77 a renaming alone.
+
+1087 runs: 732 emitted, 355 refused; 17770 of 17772 integer operations bounded, 2564 of 2885 loops proven. compiler pass, differential pass, tooling pass.
+
+561 change(s), 77 of them a renaming alone, α-equivalent to the baseline (alpha.go):
+
+- emitted text renamed (α) — `examples/big/fact-limbs.oro browser`
+- emitted text renamed (α) — `examples/big/fact-limbs.oro go`
+- emitted text renamed (α) — `examples/big/fact-limbs.oro java`
+- emitted text changed — `examples/big/fact-limbs.oro windows`
+- emitted text renamed (α) — `examples/big/fact.oro browser`
+- emitted text renamed (α) — `examples/big/fact.oro go`
+- emitted text renamed (α) — `examples/big/fact.oro java`
+- emitted text changed — `examples/big/fact.oro windows`
+- emitted text renamed (α) — `examples/big/fib.oro browser`
+- emitted text renamed (α) — `examples/big/fib.oro go`
+- emitted text renamed (α) — `examples/big/fib.oro java`
+- emitted text changed — `examples/big/fib.oro windows`
+- emitted text changed — `examples/big/limbs.oro browser`
+- compiler output changed — `examples/big/limbs.oro browser`
+- emitted text changed — `examples/big/limbs.oro go`
+- compiler output changed — `examples/big/limbs.oro go`
+- emitted text changed — `examples/big/limbs.oro java`
+- compiler output changed — `examples/big/limbs.oro java`
+- emitted text changed — `examples/big/limbs.oro windows`
+- emitted text renamed (α) — `examples/big/pair.oro browser`
+- emitted text renamed (α) — `examples/big/pair.oro go`
+- emitted text renamed (α) — `examples/big/pair.oro java`
+- emitted text changed — `examples/big/pair.oro windows`
+- emitted text changed — `examples/big/popcount.oro browser`
+- compiler output changed — `examples/big/popcount.oro browser`
+- emitted text changed — `examples/big/popcount.oro go`
+- compiler output changed — `examples/big/popcount.oro go`
+- emitted text changed — `examples/big/popcount.oro java`
+- compiler output changed — `examples/big/popcount.oro java`
+- emitted text changed — `examples/big/popcount.oro windows`
+- compiler output changed — `examples/big/popcount.oro windows`
+- emitted text renamed (α) — `examples/big/power.oro browser`
+- compiler output changed — `examples/big/power.oro browser`
+- emitted text renamed (α) — `examples/big/power.oro go`
+- compiler output changed — `examples/big/power.oro go`
+- emitted text renamed (α) — `examples/big/power.oro java`
+- compiler output changed — `examples/big/power.oro java`
+- emitted text changed — `examples/big/power.oro windows`
+- emitted text renamed (α) — `examples/big/render.oro browser`
+- compiler output changed — `examples/big/render.oro browser`
+- emitted text renamed (α) — `examples/big/render.oro go`
+- compiler output changed — `examples/big/render.oro go`
+- emitted text changed — `examples/big/render.oro java`
+- compiler output changed — `examples/big/render.oro java`
+- compiler output changed — `examples/big/render.oro windows`
+- emitted text changed — `examples/big/stein.oro browser`
+- compiler output changed — `examples/big/stein.oro browser`
+- emitted text changed — `examples/big/stein.oro go`
+- compiler output changed — `examples/big/stein.oro go`
+- emitted text changed — `examples/big/stein.oro java`
+- compiler output changed — `examples/big/stein.oro java`
+- emitted text changed — `examples/big/stein.oro windows`
+- compiler output changed — `examples/big/stein.oro windows`
+- emitted text changed — `examples/browser/counter.oro browser`
+- compiler output changed — `examples/browser/counter.oro go`
+- compiler output changed — `examples/browser/counter.oro java`
+- compiler output changed — `examples/browser/counter.oro windows`
+- emitted text changed — `examples/callbacks/allwindows.oro windows`
+- compiler output changed — `examples/callbacks/allwindows.oro windows`
+- emitted text changed — `examples/callbacks/caesar.oro go`
+- emitted text changed — `examples/callbacks/csort.oro browser`
+- compiler output changed — `examples/callbacks/csort.oro browser`
+- emitted text changed — `examples/callbacks/csort.oro go`
+- compiler output changed — `examples/callbacks/csort.oro go`
+- emitted text changed — `examples/callbacks/csort.oro java`
+- compiler output changed — `examples/callbacks/csort.oro java`
+- emitted text changed — `examples/callbacks/csort.oro windows`
+- compiler output changed — `examples/callbacks/csort.oro windows`
+- emitted text changed — `examples/callbacks/dyck.oro browser`
+- emitted text changed — `examples/callbacks/horner.oro browser`
+- compiler output changed — `examples/callbacks/horner.oro browser`
+- emitted text changed — `examples/callbacks/horner.oro go`
+- compiler output changed — `examples/callbacks/horner.oro go`
+- emitted text changed — `examples/callbacks/horner.oro java`
+- compiler output changed — `examples/callbacks/horner.oro java`
+- emitted text changed — `examples/callbacks/horner.oro windows`
+- compiler output changed — `examples/callbacks/horner.oro windows`
+- emitted text changed — `examples/callbacks/kadane.oro java`
+- emitted text changed — `examples/callbacks/once.oro windows`
+- compiler output changed — `examples/callbacks/once.oro windows`
+- emitted text changed — `examples/callbacks/prefix.oro go`
+- emitted text changed — `examples/callbacks/quantifiers.oro browser`
+- emitted text changed — `examples/callbacks/semilattice.oro java`
+- emitted text changed — `examples/callbacks/visitor.oro windows`
+- compiler output changed — `examples/callbacks/visitor.oro windows`
+- emitted text renamed (α) — `examples/case/calendar.oro browser`
+- compiler output changed — `examples/case/calendar.oro browser`
+- emitted text changed — `examples/case/calendar.oro go`
+- compiler output changed — `examples/case/calendar.oro go`
+- emitted text changed — `examples/case/calendar.oro java`
+- compiler output changed — `examples/case/calendar.oro java`
+- emitted text changed — `examples/case/calendar.oro windows`
+- compiler output changed — `examples/case/calendar.oro windows`
+- compiler output changed — `examples/errors/discard.oro go`
+- compiler output changed — `examples/errors/discard.oro java`
+- compiler output changed — `examples/errors/discard.oro windows`
+- emitted text changed — `examples/errors/expect.oro browser`
+- compiler output changed — `examples/errors/expect.oro browser`
+- emitted text changed — `examples/errors/expect.oro go`
+- compiler output changed — `examples/errors/expect.oro go`
+- emitted text changed — `examples/errors/expect.oro java`
+- compiler output changed — `examples/errors/expect.oro java`
+- emitted text changed — `examples/errors/expect.oro windows`
+- emitted text changed — `examples/errors/ignore.oro windows`
+- compiler output changed — `examples/errors/ignore.oro windows`
+- compiler output changed — `examples/errors/slots.oro browser`
+- compiler output changed — `examples/errors/slots.oro go`
+- emitted text changed — `examples/errors/slots.oro java`
+- compiler output changed — `examples/errors/slots.oro java`
+- emitted text changed — `examples/errors/slots.oro windows`
+- emitted text changed — `examples/hash/crc32.oro go`
+- compiler output changed — `examples/hash/crc32.oro go`
+- emitted text changed — `examples/hash/crc32.oro java`
+- compiler output changed — `examples/hash/crc32.oro java`
+- emitted text changed — `examples/hash/crc32.oro node`
+- emitted text changed — `examples/hash/crc32.oro windows`
+- compiler output changed — `examples/hash/crc32.oro windows`
+- emitted text changed — `examples/hash/fnv.oro go`
+- compiler output changed — `examples/hash/fnv.oro go`
+- emitted text changed — `examples/hash/fnv.oro java`
+- compiler output changed — `examples/hash/fnv.oro java`
+- emitted text changed — `examples/hash/fnv.oro node`
+- emitted text changed — `examples/hash/fnv.oro windows`
+- compiler output changed — `examples/hash/fnv.oro windows`
+- emitted text changed — `examples/hello.oro go`
+- compiler output changed — `examples/int/collatz.oro go`
+- emitted text renamed (α) — `examples/int/digit-sum.oro go`
+- compiler output changed — `examples/int/fib.oro go`
+- emitted text renamed (α) — `examples/int/gcd.oro go`
+- compiler output changed — `examples/int/power.oro go`
+- emitted text renamed (α) — `examples/int/sum-range.oro go`
+- emitted text changed — `examples/io/cmp.oro go`
+- emitted text changed — `examples/io/cmp.oro java`
+- emitted text changed — `examples/io/cmp.oro node`
+- emitted text changed — `examples/io/cmp.oro windows`
+- compiler output changed — `examples/io/cmp.oro windows`
+- emitted text changed — `examples/io/count.oro go`
+- emitted text changed — `examples/io/count.oro java`
+- emitted text changed — `examples/io/count.oro node`
+- emitted text changed — `examples/io/count.oro windows`
+- compiler output changed — `examples/io/count.oro windows`
+- emitted text changed — `examples/io/freq.oro go`
+- compiler output changed — `examples/io/freq.oro go`
+- emitted text changed — `examples/io/freq.oro java`
+- compiler output changed — `examples/io/freq.oro java`
+- emitted text changed — `examples/io/freq.oro node`
+- compiler output changed — `examples/io/freq.oro node`
+- emitted text changed — `examples/io/freq.oro windows`
+- compiler output changed — `examples/io/freq.oro windows`
+- emitted text changed — `examples/io/jsonfmt.oro go`
+- emitted text changed — `examples/io/jsonfmt.oro java`
+- emitted text changed — `examples/io/jsonfmt.oro node`
+- emitted text changed — `examples/io/jsonfmt.oro windows`
+- compiler output changed — `examples/io/jsonfmt.oro windows`
+- emitted text changed — `examples/io/roundtrip.oro go`
+- emitted text changed — `examples/io/roundtrip.oro java`
+- emitted text changed — `examples/io/roundtrip.oro node`
+- emitted text changed — `examples/io/roundtrip.oro windows`
+- compiler output changed — `examples/io/roundtrip.oro windows`
+- emitted text changed — `examples/io/wc.oro go`
+- emitted text changed — `examples/io/wc.oro java`
+- emitted text changed — `examples/io/wc.oro node`
+- emitted text changed — `examples/io/wc.oro windows`
+- compiler output changed — `examples/io/wc.oro windows`
+- emitted text changed — `examples/json/tokenize.oro browser`
+- compiler output changed — `examples/json/tokenize.oro browser`
+- emitted text changed — `examples/json/tokenize.oro go`
+- compiler output changed — `examples/json/tokenize.oro go`
+- emitted text changed — `examples/json/tokenize.oro java`
+- compiler output changed — `examples/json/tokenize.oro java`
+- emitted text changed — `examples/json/tokenize.oro windows`
+- compiler output changed — `examples/json/tokenize.oro windows`
+- emitted text changed — `examples/json/tree.oro browser`
+- compiler output changed — `examples/json/tree.oro browser`
+- emitted text changed — `examples/json/tree.oro go`
+- compiler output changed — `examples/json/tree.oro go`
+- emitted text changed — `examples/json/tree.oro java`
+- compiler output changed — `examples/json/tree.oro java`
+- emitted text changed — `examples/json/tree.oro windows`
+- compiler output changed — `examples/json/tree.oro windows`
+- compiler output changed — `examples/kara/core.oro go`
+- emitted text changed — `examples/kara/workspace.oro browser`
+- compiler output changed — `examples/kara/workspace.oro browser`
+- emitted text changed — `examples/kara/workspace.oro go`
+- compiler output changed — `examples/kara/workspace.oro go`
+- emitted text changed — `examples/kara/workspace.oro java`
+- compiler output changed — `examples/kara/workspace.oro java`
+- emitted text changed — `examples/kara/workspace.oro windows`
+- compiler output changed — `examples/kara/workspace.oro windows`
+- emitted text changed — `examples/lines/ages.oro go`
+- emitted text changed — `examples/lines/lines.oro go`
+- emitted text changed — `examples/lines/shape.oro go`
+- emitted text changed — `examples/logic/bsearch.oro browser`
+- compiler output changed — `examples/logic/bsearch.oro browser`
+- emitted text changed — `examples/logic/bsearch.oro go`
+- compiler output changed — `examples/logic/bsearch.oro go`
+- emitted text changed — `examples/logic/bsearch.oro java`
+- compiler output changed — `examples/logic/bsearch.oro java`
+- emitted text changed — `examples/logic/bsearch.oro windows`
+- compiler output changed — `examples/logic/bsearch.oro windows`
+- emitted text renamed (α) — `examples/logic/leap.oro go`
+- emitted text renamed (α) — `examples/logic/leap.oro java`
+- emitted text changed — `examples/logic/leap.oro windows`
+- compiler output changed — `examples/logic/leap.oro windows`
+- emitted text changed — `examples/logic/maximum.oro browser`
+- emitted text changed — `examples/logic/maximum.oro go`
+- emitted text changed — `examples/logic/maximum.oro java`
+- emitted text changed — `examples/logic/maximum.oro windows`
+- compiler output changed — `examples/logic/maximum.oro windows`
+- emitted text changed — `examples/logic/merge.oro browser`
+- compiler output changed — `examples/logic/merge.oro browser`
+- emitted text changed — `examples/logic/merge.oro go`
+- compiler output changed — `examples/logic/merge.oro go`
+- emitted text changed — `examples/logic/merge.oro java`
+- compiler output changed — `examples/logic/merge.oro java`
+- emitted text changed — `examples/logic/merge.oro windows`
+- compiler output changed — `examples/logic/merge.oro windows`
+- emitted text renamed (α) — `examples/logic/midpoint.oro go`
+- emitted text renamed (α) — `examples/logic/midpoint.oro java`
+- emitted text changed — `examples/logic/midpoint.oro windows`
+- compiler output changed — `examples/logic/midpoint.oro windows`
+- emitted text changed — `examples/logic/segment.oro windows`
+- compiler output changed — `examples/logic/segment.oro windows`
+- emitted text changed — `examples/logic/sorted.oro browser`
+- compiler output changed — `examples/logic/sorted.oro browser`
+- emitted text changed — `examples/logic/sorted.oro go`
+- compiler output changed — `examples/logic/sorted.oro go`
+- emitted text changed — `examples/logic/sorted.oro java`
+- compiler output changed — `examples/logic/sorted.oro java`
+- emitted text changed — `examples/logic/sorted.oro windows`
+- compiler output changed — `examples/logic/sorted.oro windows`
+- emitted text changed — `examples/logic/windowtext.oro windows`
+- compiler output changed — `examples/logic/windowtext.oro windows`
+- emitted text changed — `examples/map/collatz.oro browser`
+- compiler output changed — `examples/map/collatz.oro browser`
+- emitted text changed — `examples/map/collatz.oro go`
+- compiler output changed — `examples/map/collatz.oro go`
+- emitted text changed — `examples/map/collatz.oro java`
+- compiler output changed — `examples/map/collatz.oro java`
+- emitted text changed — `examples/map/collatz.oro windows`
+- compiler output changed — `examples/map/collatz.oro windows`
+- emitted text changed — `examples/map/dynamic.oro go`
+- emitted text changed — `examples/map/twosum.oro browser`
+- emitted text changed — `examples/map/twosum.oro go`
+- emitted text changed — `examples/map/twosum.oro java`
+- emitted text changed — `examples/map/twosum.oro windows`
+- compiler output changed — `examples/map/twosum.oro windows`
+- emitted text changed — `examples/map/words.oro go`
+- emitted text changed — `examples/map/words.oro java`
+- emitted text changed — `examples/map/words.oro node`
+- emitted text changed — `examples/map/words.oro windows`
+- compiler output changed — `examples/map/words.oro windows`
+- emitted text renamed (α) — `examples/match/runs.oro go`
+- compiler output changed — `examples/match/runs.oro go`
+- emitted text renamed (α) — `examples/native/centroid.oro java`
+- emitted text renamed (α) — `examples/native/centroid.oro windows`
+- emitted text renamed (α) — `examples/native/divmod-java.oro java`
+- emitted text renamed (α) — `examples/native/dot.oro java`
+- emitted text changed — `examples/native/dot.oro windows`
+- compiler output changed — `examples/native/find-win.oro browser`
+- compiler output changed — `examples/native/find-win.oro go`
+- compiler output changed — `examples/native/find-win.oro java`
+- emitted text changed — `examples/native/find-win.oro windows`
+- compiler output changed — `examples/native/find-win.oro windows`
+- emitted text renamed (α) — `examples/native/generic-java.oro java`
+- emitted text renamed (α) — `examples/native/generic-js.oro browser`
+- emitted text renamed (α) — `examples/native/generic-win.oro java`
+- emitted text changed — `examples/native/generic-win.oro windows`
+- emitted text changed — `examples/native/header-win.oro windows`
+- compiler output changed — `examples/native/header-win.oro windows`
+- emitted text changed — `examples/native/hello-win.oro windows`
+- compiler output changed — `examples/native/hello-win.oro windows`
+- emitted text changed — `examples/native/listview-win.oro windows`
+- compiler output changed — `examples/native/listview-win.oro windows`
+- emitted text changed — `examples/native/report-go.oro go`
+- emitted text changed — `examples/native/report-java.oro java`
+- emitted text changed — `examples/native/report-js.oro browser`
+- emitted text changed — `examples/native/save-win.oro windows`
+- compiler output changed — `examples/native/save-win.oro windows`
+- emitted text renamed (α) — `examples/native/search.oro windows`
+- emitted text changed — `examples/native/shortcircuit-go.oro go`
+- emitted text changed — `examples/native/shortcircuit-win.oro windows`
+- compiler output changed — `examples/native/shortcircuit-win.oro windows`
+- emitted text changed — `examples/native/sieve-java.oro java`
+- emitted text changed — `examples/native/sieve-js.oro browser`
+- compiler output changed — `examples/native/sieve-js.oro browser`
+- emitted text changed — `examples/native/smooth-go.oro browser`
+- emitted text changed — `examples/native/smooth-go.oro go`
+- emitted text changed — `examples/native/smooth-go.oro java`
+- emitted text changed — `examples/native/smooth-go.oro windows`
+- emitted text changed — `examples/native/smooth-java.oro java`
+- compiler output changed — `examples/native/smooth-java.oro java`
+- emitted text changed — `examples/native/smooth-js.oro browser`
+- emitted text changed — `examples/native/status-win.oro windows`
+- compiler output changed — `examples/native/status-win.oro windows`
+- emitted text changed — `examples/native/tail-win.oro windows`
+- compiler output changed — `examples/native/tail-win.oro windows`
+- emitted text changed — `examples/native/wndproc-win.oro windows`
+- compiler output changed — `examples/native/wndproc-win.oro windows`
+- emitted text changed — `examples/num/closest.oro browser`
+- emitted text changed — `examples/num/closest.oro go`
+- emitted text changed — `examples/num/closest.oro java`
+- emitted text changed — `examples/num/closest.oro windows`
+- compiler output changed — `examples/num/closest.oro windows`
+- emitted text changed — `examples/num/heron.oro browser`
+- emitted text changed — `examples/num/heron.oro go`
+- emitted text changed — `examples/num/heron.oro java`
+- emitted text changed — `examples/num/heron.oro windows`
+- compiler output changed — `examples/num/heron.oro windows`
+- emitted text changed — `examples/num/ledger.oro go`
+- emitted text changed — `examples/num/ledger.oro java`
+- emitted text changed — `examples/num/ledger.oro node`
+- emitted text changed — `examples/num/ledger.oro windows`
+- compiler output changed — `examples/num/ledger.oro windows`
+- emitted text changed — `examples/num/ybc7289.oro browser`
+- compiler output changed — `examples/num/ybc7289.oro browser`
+- emitted text changed — `examples/num/ybc7289.oro go`
+- emitted text changed — `examples/num/ybc7289.oro java`
+- emitted text changed — `examples/num/ybc7289.oro windows`
+- compiler output changed — `examples/num/ybc7289.oro windows`
+- emitted text changed — `examples/os/du.oro go`
+- compiler output changed — `examples/os/du.oro go`
+- emitted text changed — `examples/os/ls.oro go`
+- compiler output changed — `examples/os/tree.oro browser`
+- emitted text changed — `examples/os/tree.oro go`
+- compiler output changed — `examples/os/tree.oro go`
+- compiler output changed — `examples/os/tree.oro java`
+- compiler output changed — `examples/os/tree.oro windows`
+- emitted text changed — `examples/os/wc-nested.oro go`
+- compiler output changed — `examples/os/wc-nested.oro go`
+- emitted text changed — `examples/os/wc.oro go`
+- compiler output changed — `examples/os/wc.oro go`
+- emitted text changed — `examples/pe/pe.oro go`
+- compiler output changed — `examples/pe/pe.oro go`
+- emitted text changed — `examples/pe/pe.oro java`
+- compiler output changed — `examples/pe/pe.oro java`
+- emitted text changed — `examples/pe/pe.oro node`
+- compiler output changed — `examples/pe/pe.oro node`
+- emitted text changed — `examples/pe/pe.oro windows`
+- compiler output changed — `examples/pe/pe.oro windows`
+- emitted text changed — `examples/table/alloc.oro go`
+- emitted text changed — `examples/table/dot.oro go`
+- emitted text changed — `examples/table/idot.oro browser`
+- compiler output changed — `examples/table/idot.oro browser`
+- emitted text changed — `examples/table/idot.oro go`
+- compiler output changed — `examples/table/idot.oro go`
+- emitted text changed — `examples/table/idot.oro java`
+- compiler output changed — `examples/table/idot.oro java`
+- emitted text changed — `examples/table/idot.oro windows`
+- compiler output changed — `examples/table/idot.oro windows`
+- emitted text changed — `examples/table/magic.oro browser`
+- emitted text changed — `examples/table/magic.oro go`
+- emitted text changed — `examples/table/magic.oro java`
+- emitted text changed — `examples/table/magic.oro windows`
+- compiler output changed — `examples/table/magic.oro windows`
+- emitted text changed — `examples/table/pascal.oro browser`
+- compiler output changed — `examples/table/pascal.oro browser`
+- emitted text changed — `examples/table/pascal.oro go`
+- compiler output changed — `examples/table/pascal.oro go`
+- emitted text changed — `examples/table/pascal.oro java`
+- compiler output changed — `examples/table/pascal.oro java`
+- compiler output changed — `examples/table/pascal.oro windows`
+- emitted text changed — `examples/table/shoelace.oro browser`
+- compiler output changed — `examples/table/shoelace.oro browser`
+- emitted text changed — `examples/table/shoelace.oro go`
+- compiler output changed — `examples/table/shoelace.oro go`
+- emitted text changed — `examples/table/shoelace.oro java`
+- compiler output changed — `examples/table/shoelace.oro java`
+- emitted text changed — `examples/table/shoelace.oro windows`
+- compiler output changed — `examples/table/shoelace.oro windows`
+- emitted text changed — `examples/table/sieve-win.oro windows`
+- compiler output changed — `examples/table/sieve-win.oro windows`
+- emitted text changed — `examples/table/sieve.oro go`
+- compiler output changed — `examples/trp/trp.oro browser`
+- compiler output changed — `examples/trp/trp.oro go`
+- compiler output changed — `examples/trp/trp.oro java`
+- emitted text changed — `examples/trp/trp.oro windows`
+- compiler output changed — `examples/trp/trp.oro windows`
+- emitted text renamed (α) — `examples/u128/factorials.oro go`
+- emitted text renamed (α) — `examples/u128/inz.oro browser`
+- compiler output changed — `examples/u128/inz.oro browser`
+- compiler output changed — `examples/u128/inz.oro go`
+- compiler output changed — `examples/u128/inz.oro java`
+- compiler output changed — `examples/u128/inz.oro windows`
+- emitted text renamed (α) — `gauntlet/differential/cases/ascription-double.oro go`
+- emitted text renamed (α) — `gauntlet/differential/cases/ascription-double.oro java`
+- emitted text changed — `gauntlet/differential/cases/ascription-double.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-bits.oro browser`
+- compiler output changed — `gauntlet/differential/cases/big-bits.oro browser`
+- emitted text changed — `gauntlet/differential/cases/big-bits.oro go`
+- emitted text changed — `gauntlet/differential/cases/big-bits.oro java`
+- emitted text changed — `gauntlet/differential/cases/big-bits.oro windows`
+- compiler output changed — `gauntlet/differential/cases/big-bits.oro windows`
+- emitted text renamed (α) — `gauntlet/differential/cases/big-divmod.oro browser`
+- compiler output changed — `gauntlet/differential/cases/big-divmod.oro browser`
+- emitted text renamed (α) — `gauntlet/differential/cases/big-divmod.oro go`
+- compiler output changed — `gauntlet/differential/cases/big-divmod.oro go`
+- emitted text renamed (α) — `gauntlet/differential/cases/big-divmod.oro java`
+- compiler output changed — `gauntlet/differential/cases/big-divmod.oro java`
+- emitted text changed — `gauntlet/differential/cases/big-divmod.oro windows`
+- compiler output changed — `gauntlet/differential/cases/big-divmod.oro windows`
+- emitted text renamed (α) — `gauntlet/differential/cases/big-negmid.oro browser`
+- emitted text renamed (α) — `gauntlet/differential/cases/big-negmid.oro go`
+- emitted text renamed (α) — `gauntlet/differential/cases/big-negmid.oro java`
+- emitted text changed — `gauntlet/differential/cases/big-negmid.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-popcount.oro browser`
+- compiler output changed — `gauntlet/differential/cases/big-popcount.oro browser`
+- emitted text changed — `gauntlet/differential/cases/big-popcount.oro go`
+- compiler output changed — `gauntlet/differential/cases/big-popcount.oro go`
+- emitted text changed — `gauntlet/differential/cases/big-popcount.oro java`
+- compiler output changed — `gauntlet/differential/cases/big-popcount.oro java`
+- emitted text changed — `gauntlet/differential/cases/big-popcount.oro windows`
+- compiler output changed — `gauntlet/differential/cases/big-popcount.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-sign.oro go`
+- emitted text changed — `gauntlet/differential/cases/big-sign.oro java`
+- emitted text changed — `gauntlet/differential/cases/big-sign.oro windows`
+- compiler output changed — `gauntlet/differential/cases/big-sign.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-signed-ops.oro browser`
+- compiler output changed — `gauntlet/differential/cases/big-signed-ops.oro browser`
+- emitted text changed — `gauntlet/differential/cases/big-signed-ops.oro go`
+- compiler output changed — `gauntlet/differential/cases/big-signed-ops.oro go`
+- emitted text changed — `gauntlet/differential/cases/big-signed-ops.oro java`
+- compiler output changed — `gauntlet/differential/cases/big-signed-ops.oro java`
+- emitted text changed — `gauntlet/differential/cases/big-signed-ops.oro windows`
+- compiler output changed — `gauntlet/differential/cases/big-signed-ops.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-stein.oro browser`
+- emitted text changed — `gauntlet/differential/cases/big-stein.oro go`
+- emitted text changed — `gauntlet/differential/cases/big-stein.oro java`
+- emitted text changed — `gauntlet/differential/cases/big-stein.oro windows`
+- compiler output changed — `gauntlet/differential/cases/big-stein.oro windows`
+- emitted text renamed (α) — `gauntlet/differential/cases/big-subdiv.oro go`
+- emitted text renamed (α) — `gauntlet/differential/cases/big-subdiv.oro java`
+- emitted text changed — `gauntlet/differential/cases/big-subdiv.oro windows`
+- emitted text changed — `gauntlet/differential/cases/bits-edges.oro browser`
+- emitted text changed — `gauntlet/differential/cases/bits-edges.oro go`
+- emitted text changed — `gauntlet/differential/cases/bits-edges.oro java`
+- emitted text changed — `gauntlet/differential/cases/bits-edges.oro windows`
+- emitted text renamed (α) — `gauntlet/differential/cases/bits.oro browser`
+- emitted text renamed (α) — `gauntlet/differential/cases/bits.oro go`
+- emitted text changed — `gauntlet/differential/cases/bits.oro java`
+- emitted text changed — `gauntlet/differential/cases/bits.oro windows`
+- compiler output changed — `gauntlet/differential/cases/bloch-midpoint.oro browser`
+- emitted text renamed (α) — `gauntlet/differential/cases/bloch-midpoint.oro java`
+- emitted text changed — `gauntlet/differential/cases/bloch-midpoint.oro windows`
+- emitted text changed — `gauntlet/differential/cases/bytes-table.oro browser`
+- emitted text changed — `gauntlet/differential/cases/bytes-table.oro go`
+- emitted text changed — `gauntlet/differential/cases/bytes-table.oro java`
+- emitted text changed — `gauntlet/differential/cases/bytes-table.oro windows`
+- compiler output changed — `gauntlet/differential/cases/bytes-table.oro windows`
+- emitted text changed — `gauntlet/differential/cases/codecs.oro browser`
+- compiler output changed — `gauntlet/differential/cases/codecs.oro browser`
+- emitted text changed — `gauntlet/differential/cases/codecs.oro go`
+- compiler output changed — `gauntlet/differential/cases/codecs.oro go`
+- emitted text changed — `gauntlet/differential/cases/codecs.oro java`
+- compiler output changed — `gauntlet/differential/cases/codecs.oro java`
+- emitted text changed — `gauntlet/differential/cases/codecs.oro windows`
+- compiler output changed — `gauntlet/differential/cases/codecs.oro windows`
+- emitted text changed — `gauntlet/differential/cases/double-word.oro browser`
+- compiler output changed — `gauntlet/differential/cases/double-word.oro browser`
+- emitted text changed — `gauntlet/differential/cases/double-word.oro go`
+- compiler output changed — `gauntlet/differential/cases/double-word.oro go`
+- emitted text changed — `gauntlet/differential/cases/double-word.oro java`
+- compiler output changed — `gauntlet/differential/cases/double-word.oro java`
+- emitted text changed — `gauntlet/differential/cases/double-word.oro windows`
+- compiler output changed — `gauntlet/differential/cases/double-word.oro windows`
+- compiler output changed — `gauntlet/differential/cases/eq.oro browser`
+- emitted text changed — `gauntlet/differential/cases/eq.oro go`
+- compiler output changed — `gauntlet/differential/cases/eq.oro go`
+- emitted text changed — `gauntlet/differential/cases/eq.oro java`
+- compiler output changed — `gauntlet/differential/cases/eq.oro java`
+- compiler output changed — `gauntlet/differential/cases/eq.oro windows`
+- emitted text renamed (α) — `gauntlet/differential/cases/fnv32.oro browser`
+- emitted text renamed (α) — `gauntlet/differential/cases/fnv32.oro go`
+- emitted text renamed (α) — `gauntlet/differential/cases/fnv32.oro java`
+- emitted text changed — `gauntlet/differential/cases/fnv32.oro windows`
+- emitted text renamed (α) — `gauntlet/differential/cases/fnv64-fold.oro browser`
+- emitted text renamed (α) — `gauntlet/differential/cases/fnv64-fold.oro go`
+- emitted text renamed (α) — `gauntlet/differential/cases/fnv64-fold.oro java`
+- emitted text changed — `gauntlet/differential/cases/fnv64-fold.oro windows`
+- emitted text renamed (α) — `gauntlet/differential/cases/fnv64.oro browser`
+- emitted text renamed (α) — `gauntlet/differential/cases/fnv64.oro go`
+- emitted text renamed (α) — `gauntlet/differential/cases/fnv64.oro java`
+- emitted text changed — `gauntlet/differential/cases/fnv64.oro windows`
+- emitted text changed — `gauntlet/differential/cases/lent-cell.oro browser`
+- compiler output changed — `gauntlet/differential/cases/lent-cell.oro browser`
+- emitted text changed — `gauntlet/differential/cases/lent-cell.oro go`
+- compiler output changed — `gauntlet/differential/cases/lent-cell.oro go`
+- emitted text changed — `gauntlet/differential/cases/lent-cell.oro java`
+- compiler output changed — `gauntlet/differential/cases/lent-cell.oro java`
+- emitted text changed — `gauntlet/differential/cases/lent-cell.oro windows`
+- emitted text changed — `gauntlet/differential/cases/lexorder.oro browser`
+- compiler output changed — `gauntlet/differential/cases/lexorder.oro browser`
+- emitted text changed — `gauntlet/differential/cases/lexorder.oro go`
+- compiler output changed — `gauntlet/differential/cases/lexorder.oro go`
+- emitted text changed — `gauntlet/differential/cases/lexorder.oro java`
+- compiler output changed — `gauntlet/differential/cases/lexorder.oro java`
+- emitted text changed — `gauntlet/differential/cases/lexorder.oro windows`
+- compiler output changed — `gauntlet/differential/cases/lexorder.oro windows`
+- emitted text changed — `gauntlet/differential/cases/limb-subdiv.oro browser`
+- compiler output changed — `gauntlet/differential/cases/limb-subdiv.oro browser`
+- emitted text changed — `gauntlet/differential/cases/limb-subdiv.oro go`
+- compiler output changed — `gauntlet/differential/cases/limb-subdiv.oro go`
+- emitted text changed — `gauntlet/differential/cases/limb-subdiv.oro java`
+- compiler output changed — `gauntlet/differential/cases/limb-subdiv.oro java`
+- emitted text changed — `gauntlet/differential/cases/limb-subdiv.oro windows`
+- emitted text changed — `gauntlet/differential/cases/nonempty.oro go`
+- emitted text changed — `gauntlet/differential/cases/nonempty.oro java`
+- emitted text changed — `gauntlet/differential/cases/nonempty.oro windows`
+- emitted text renamed (α) — `gauntlet/differential/cases/nulfree.oro go`
+- emitted text changed — `gauntlet/differential/cases/nulfree.oro java`
+- emitted text changed — `gauntlet/differential/cases/nulfree.oro windows`
+- emitted text renamed (α) — `gauntlet/differential/cases/pairs.oro browser`
+- emitted text changed — `gauntlet/differential/cases/pairs.oro go`
+- emitted text changed — `gauntlet/differential/cases/pairs.oro java`
+- emitted text changed — `gauntlet/differential/cases/pairs.oro windows`
+- compiler output changed — `gauntlet/differential/cases/pairs.oro windows`
+- emitted text renamed (α) — `gauntlet/differential/cases/pow-big.oro browser`
+- compiler output changed — `gauntlet/differential/cases/pow-big.oro browser`
+- emitted text renamed (α) — `gauntlet/differential/cases/pow-big.oro go`
+- compiler output changed — `gauntlet/differential/cases/pow-big.oro go`
+- emitted text renamed (α) — `gauntlet/differential/cases/pow-big.oro java`
+- compiler output changed — `gauntlet/differential/cases/pow-big.oro java`
+- emitted text changed — `gauntlet/differential/cases/pow-big.oro windows`
+- emitted text renamed (α) — `gauntlet/differential/cases/pow.oro browser`
+- compiler output changed — `gauntlet/differential/cases/pow.oro browser`
+- emitted text renamed (α) — `gauntlet/differential/cases/pow.oro go`
+- compiler output changed — `gauntlet/differential/cases/pow.oro go`
+- emitted text renamed (α) — `gauntlet/differential/cases/pow.oro java`
+- compiler output changed — `gauntlet/differential/cases/pow.oro java`
+- emitted text changed — `gauntlet/differential/cases/pow.oro windows`
+- emitted text renamed (α) — `gauntlet/differential/cases/quotient-corner.oro browser`
+- compiler output changed — `gauntlet/differential/cases/quotient-corner.oro browser`
+- emitted text renamed (α) — `gauntlet/differential/cases/quotient-corner.oro go`
+- compiler output changed — `gauntlet/differential/cases/quotient-corner.oro go`
+- emitted text renamed (α) — `gauntlet/differential/cases/quotient-corner.oro java`
+- compiler output changed — `gauntlet/differential/cases/quotient-corner.oro java`
+- emitted text changed — `gauntlet/differential/cases/quotient-corner.oro windows`
+- emitted text renamed (α) — `gauntlet/differential/cases/render.oro browser`
+- compiler output changed — `gauntlet/differential/cases/render.oro browser`
+- emitted text renamed (α) — `gauntlet/differential/cases/render.oro go`
+- compiler output changed — `gauntlet/differential/cases/render.oro go`
+- emitted text changed — `gauntlet/differential/cases/render.oro java`
+- compiler output changed — `gauntlet/differential/cases/render.oro java`
+- emitted text changed — `gauntlet/differential/cases/render.oro windows`
+- compiler output changed — `gauntlet/differential/cases/render.oro windows`
+- emitted text renamed (α) — `gauntlet/differential/cases/shift-div.oro browser`
+- emitted text renamed (α) — `gauntlet/differential/cases/shift-div.oro go`
+- compiler output changed — `gauntlet/differential/cases/shift-div.oro go`
+- emitted text renamed (α) — `gauntlet/differential/cases/shift-div.oro java`
+- compiler output changed — `gauntlet/differential/cases/shift-div.oro java`
+- emitted text changed — `gauntlet/differential/cases/shift-div.oro windows`
+- emitted text changed — `gauntlet/differential/cases/string-escapes.oro windows`
+- compiler output changed — `gauntlet/differential/cases/table-eq.oro go`
+- compiler output changed — `gauntlet/differential/cases/table-eq.oro java`
+- emitted text renamed (α) — `gauntlet/differential/cases/utf8-widths.oro go`
+- emitted text renamed (α) — `gauntlet/differential/cases/utf8-widths.oro java`
+- emitted text changed — `gauntlet/differential/cases/utf8-widths.oro windows`
+- emitted text renamed (α) — `lib/num/u128.oro go`
+- compiler output changed — `lib/num/u128.oro go`
+- emitted text changed — `lib/win/print.oro windows`
+- compiler output changed — `lib/win/print.oro windows`

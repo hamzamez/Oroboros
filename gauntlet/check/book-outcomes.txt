@@ -152,8 +152,8 @@ go	docs/book/code/claims/no-strict.oro	1	gen: gen-strict: `/` requires b - a != 
 go	docs/book/code/claims/no-table.oro	1	gen: bump: in argument 1 of `+`: t is Array(Int), but Int is required here
 go	docs/book/code/claims/no-text.oro	1	gen: plus: in argument 2 of `+`: a string literal is String, but Int is required here
 go	docs/book/code/claims/no-third.oro	1	gen: gen-third: at requires 2 <= len(t) - 1 at a call, which does not follow   known: assumed -len(t) + +2 <= 0, assumed -len(t) <= 0 (fact len-nonneg)   A definition's declared parameter range and `w
-go	docs/book/code/claims/no-unequal.oro	1	gen: gen-ratio: `/` requires a - b != 0, which does not follow   known: assumed ne(a,b), assumed -a <= 0, assumed a + -9 <= 0, assumed -b <= 0, assumed b + -9 <= 0
-go	docs/book/code/claims/no-walk.oro	1	gen: gen-walk: board[s] is an indexing, and s < len(board) does not follow   known: assumed -turns <= 0, assumed turns + -100 <= 0, 0 <= i, 0 <= s, assumed i + -turns <= 0, assumed i + -s <= 0, assume
+go	docs/book/code/claims/no-unequal.oro	0	
+go	docs/book/code/claims/no-walk.oro	0	
 go	docs/book/code/claims/no-word.oro	1	gen: gen-top: grade's parameter v, declared in -2^63..2^63-1, requires 9223372036854775808 + n <= 9223372036854775807 at a call, which does not follow   known: assumed -n <= 0, assumed n + -9 <= 0   A
 go	docs/book/code/claims/no-zero.oro	1	gen: gen-main: an `assert` does not follow at its point: ∃ i ∈ 0..len(a) - 2 : a(i) == 0   known: assumed -len(a) <= 0 (fact len-nonneg), assumed (utf8-valid a)   An assertion is a claim the program m
 go	docs/book/code/claims/pmax.oro	0	
@@ -537,15 +537,15 @@ go	docs/book/code/state/mapped.oro	0
 go	docs/book/code/state/memo.oro	0	
 go	docs/book/code/state/no-alias.oro	1	gen: docs/book/code/state/no-alias.oro: two-names: R1: the buffer b is bound to another name (a buffer is named only by its binder; spec/local.md §2.1, ADR 0052): { d = b; b := store(b, 0, 7); d(0) }
 go	docs/book/code/state/no-bool-key.oro	1	gen: gen-flags: a map's key is an integer or a string, and this one's is Bool: a lookup needs a dictionary whose equality is the key's on every target, built for the two alone (maps.md §2, ADR 0189)
-go	docs/book/code/state/no-closure.oro	1	gen: docs/book/code/state/no-closure.oro: main: a function that mentions a cell (n): fn(x) { n := n + x } may run any number of times, or later, so the cell's order would not be the program's. A cell 
-go	docs/book/code/state/no-count.oro	1	gen: docs/book/code/state/no-count.oro: main: R3: the buffer h is mentioned by a function (no closure over a buffer; spec/local.md §2.1, ADR 0052): fn(x) { h := store(h, x, h(x) + 1) }
+go	docs/book/code/state/no-closure.oro	0	
+go	docs/book/code/state/no-count.oro	0	
 go	docs/book/code/state/no-digit-call.oro	1	gen: gen-main: histogram takes a table in Array(0..9), and an element of `array`(3, 10) is not proven in 0..9 at a call   A table's set is a claim on every element: t ∈ Array(S) is ∀ k ∈ 0..len(t) - 1
 go	docs/book/code/state/no-digits.oro	1	gen: gen-main: #vh[t(i)] := … is a store, defined only on its table's domain, and t(i) < len(#vh) does not follow   known: assumed -len(t) <= 0 (fact len-nonneg), assumed (utf8-valid t), 0 <= i, assum
 go	docs/book/code/state/no-distinct.oro	1	gen: gen-distinct: a map's capacity requires len(#vm) < 16 at a call, which does not follow   known: assumed len(t) + -17 <= 0, assumed -len(t) <= 0 (fact len-nonneg), assumed -len(#vm) <= 0 (fact len
 go	docs/book/code/state/no-frozen.oro	1	gen: gen-seven: a store writes into t, which is a frozen table, not a buffer.   A store writes a LIVE buffer, one a scope such as `var b := array { 0 : _ ∈ 0..n-1 }` is still filling. A frozen   table
 go	docs/book/code/state/no-full.oro	1	gen: gen-main: a map's capacity requires len(#vm1) < 2 at a call, which does not follow   known: assumed -len(m) <= 0 (fact len-nonneg), assumed -len(#vm) <= 0 (fact len-nonneg), assumed -len(#vm1) <=
 go	docs/book/code/state/no-handed.oro	1	gen: docs/book/code/state/no-handed.oro: run: inc takes a place (`inout`), and a mode is read at a call: it is called by its name, and not bound to another or handed on, where its write would reach no
-go	docs/book/code/state/no-lambda-writes.oro	1	gen: docs/book/code/state/no-lambda-writes.oro: run: the λ that is argument 2 of inc writes m, and inc lends a place: such a call is not expanded (ADR 0144), so the write would reach nothing (spec/loc
+go	docs/book/code/state/no-lambda-writes.oro	0	
 go	docs/book/code/state/no-param.oro	1	gen: gen-zero-first: a store writes into t, which is a frozen table, not a buffer.   A store writes a LIVE buffer, one a scope such as `var b := array { 0 : _ ∈ 0..n-1 }` is still filling. A frozen   
 go	docs/book/code/state/no-part.oro	1	gen: gen-f: first_two requires (0 <= k && k <= len(b) && len(b) <= len(b)) && len(b) - k >= 2 at a call, which does not follow   known: assumed -k <= 0, assumed k + -4 <= 0, assumed -len(b) <= 0 (fact
 go	docs/book/code/state/no-past.oro	1	gen: gen-seven: b[n] := … is a store, defined only on its table's domain, and n < len(b) does not follow   known: assumed -n + +1 <= 0, assumed n + -100 <= 0   A table is a function with a finite doma
@@ -848,8 +848,8 @@ windows	docs/book/code/claims/no-strict.oro	1	gen: gen-strict: `/` requires b - 
 windows	docs/book/code/claims/no-table.oro	1	gen: bump: in argument 1 of `+`: t is Array(Int), but Int is required here
 windows	docs/book/code/claims/no-text.oro	1	gen: plus: in argument 2 of `+`: a string literal is String, but Int is required here
 windows	docs/book/code/claims/no-third.oro	1	gen: gen-third: at requires 2 <= len(t) - 1 at a call, which does not follow   known: assumed -len(t) + +2 <= 0, assumed -len(t) <= 0 (fact len-nonneg)   A definition's declared parameter range and `w
-windows	docs/book/code/claims/no-unequal.oro	1	gen: gen-ratio: `/` requires a - b != 0, which does not follow   known: assumed ne(a,b), assumed -a <= 0, assumed a + -9 <= 0, assumed -b <= 0, assumed b + -9 <= 0
-windows	docs/book/code/claims/no-walk.oro	1	gen: gen-walk: board[s] is an indexing, and s < len(board) does not follow   known: assumed -turns <= 0, assumed turns + -100 <= 0, 0 <= i, 0 <= s, assumed i + -turns <= 0, assumed i + -s <= 0, assume
+windows	docs/book/code/claims/no-unequal.oro	0	
+windows	docs/book/code/claims/no-walk.oro	0	
 windows	docs/book/code/claims/no-word.oro	1	gen: gen-top: grade's parameter v, declared in -2^63..2^63-1, requires 9223372036854775808 + n <= 9223372036854775807 at a call, which does not follow   known: assumed -n <= 0, assumed n + -9 <= 0   A
 windows	docs/book/code/claims/no-zero.oro	1	gen: gen-main: an `assert` does not follow at its point: ∃ i ∈ 0..len(a) - 2 : a(i) == 0   known: assumed -len(a) <= 0 (fact len-nonneg), assumed -len(u) <= 0 (fact len-nonneg), assumed -len(b) <= 0 (
 windows	docs/book/code/claims/pmax.oro	0	
@@ -1233,15 +1233,15 @@ windows	docs/book/code/state/mapped.oro	0
 windows	docs/book/code/state/memo.oro	0	
 windows	docs/book/code/state/no-alias.oro	1	gen: docs/book/code/state/no-alias.oro: two-names: R1: the buffer b is bound to another name (a buffer is named only by its binder; spec/local.md §2.1, ADR 0052): { d = b; b := store(b, 0, 7); d(0) }
 windows	docs/book/code/state/no-bool-key.oro	1	gen: gen-flags: a map's key is an integer or a string, and this one's is Bool: a lookup needs a dictionary whose equality is the key's on every target, built for the two alone (maps.md §2, ADR 0189)
-windows	docs/book/code/state/no-closure.oro	1	gen: docs/book/code/state/no-closure.oro: main: a function that mentions a cell (n): fn(x) { n := n + x } may run any number of times, or later, so the cell's order would not be the program's. A cell 
-windows	docs/book/code/state/no-count.oro	1	gen: docs/book/code/state/no-count.oro: main: R3: the buffer h is mentioned by a function (no closure over a buffer; spec/local.md §2.1, ADR 0052): fn(x) { h := store(h, x, h(x) + 1) }
+windows	docs/book/code/state/no-closure.oro	0	
+windows	docs/book/code/state/no-count.oro	0	
 windows	docs/book/code/state/no-digit-call.oro	1	gen: gen-main: histogram takes a table in Array(0..9), and an element of `array`(3, 10) is not proven in 0..9 at a call   A table's set is a claim on every element: t ∈ Array(S) is ∀ k ∈ 0..len(t) - 1
 windows	docs/book/code/state/no-digits.oro	1	gen: gen-main: #vh[t(i)] := … is a store, defined only on its table's domain, and t(i) < len(#vh) does not follow   known: assumed -len(t) <= 0 (fact len-nonneg), assumed -len(u) <= 0 (fact len-nonneg
 windows	docs/book/code/state/no-distinct.oro	1	gen: gen-distinct: a map's capacity requires len(#vm) < 16 at a call, which does not follow   known: assumed len(t) + -17 <= 0, assumed -len(t) <= 0 (fact len-nonneg), assumed -len(#vm) <= 0 (fact len
 windows	docs/book/code/state/no-frozen.oro	1	gen: gen-seven: a store writes into t, which is a frozen table, not a buffer.   A store writes a LIVE buffer, one a scope such as `var b := array { 0 : _ ∈ 0..n-1 }` is still filling. A frozen   table
 windows	docs/book/code/state/no-full.oro	1	gen: gen-main: a map's capacity requires len(#vm1) < 2 at a call, which does not follow   known: assumed -len(m) <= 0 (fact len-nonneg), assumed -len(#vm) <= 0 (fact len-nonneg), assumed -len(#vm1) <=
 windows	docs/book/code/state/no-handed.oro	1	gen: docs/book/code/state/no-handed.oro: run: inc takes a place (`inout`), and a mode is read at a call: it is called by its name, and not bound to another or handed on, where its write would reach no
-windows	docs/book/code/state/no-lambda-writes.oro	1	gen: docs/book/code/state/no-lambda-writes.oro: run: the λ that is argument 2 of inc writes m, and inc lends a place: such a call is not expanded (ADR 0144), so the write would reach nothing (spec/loc
+windows	docs/book/code/state/no-lambda-writes.oro	0	
 windows	docs/book/code/state/no-param.oro	1	gen: gen-zero-first: its parameter t ∈ Array(Int) is a table of any integers, and an entry point of target windows takes none above its word: its callers are C's, and C has none. Give its elements a r
 windows	docs/book/code/state/no-part.oro	1	gen: gen-f: first_two requires (0 <= k && k <= len(b) && len(b) <= len(b)) && len(b) - k >= 2 at a call, which does not follow   known: assumed -k <= 0, assumed k + -4 <= 0, assumed -len(b) <= 0 (fact
 windows	docs/book/code/state/no-past.oro	1	gen: gen-seven: b[n] := … is a store, defined only on its table's domain, and n < len(b) does not follow   known: assumed -n + +1 <= 0, assumed n + -100 <= 0   A table is a function with a finite doma

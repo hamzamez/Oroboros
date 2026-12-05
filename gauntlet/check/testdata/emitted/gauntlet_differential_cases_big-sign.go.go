@@ -9,17 +9,19 @@ var oroGenBig1, _ = new(big.Int).SetString("160693804425899027554196209234116260
 var oroGenBig2, _ = new(big.Int).SetString("-1606938044258990275541962092341162602522202993782792835301376", 10)
 
 func GenCalc(v0 int) *big.Int {
-	var v26 *big.Int
+	var v3 *big.Int
 	if (v0 == 0) {
-		v29 := (big.NewInt(int64(0)))
-		v26 = v29
+		v6 := (big.NewInt(int64(0)))
+		v3 = v6
 	} else {
+		var v10 *big.Int
 		if (v0 == 1) {
-			v26 = new(big.Int).Set(oroGenBig0)
+			v10 = new(big.Int).Set(oroGenBig0)
 		} else {
-			v26 = new(big.Int).Set(oroGenBig1)
+			v10 = new(big.Int).Set(oroGenBig1)
 		}
+		v3 = v10
 	}
-	return (new(big.Int).Sub(oroGenBig2, v26))
+	return (new(big.Int).Sub(oroGenBig2, v3))
 }
 

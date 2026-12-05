@@ -5,163 +5,215 @@ package gauntlet
 import "strings"
 
 func GenRun(v0 int) int {
-	var v11 string
+	var v3 string
 	if (v0 == 0) {
-		v11 = "\uFF61"
+		v3 = "\uFF61"
 	} else {
+		var v9 string
 		if (v0 == 1) {
-			v11 = "\U0001F600"
+			v9 = "\U0001F600"
 		} else {
+			var v15 string
 			if (v0 == 2) {
-				v11 = "apple"
+				v15 = "apple"
 			} else {
+				var v21 string
 				if (v0 == 3) {
-					v11 = "apricot"
+					v21 = "apricot"
 				} else {
+					var v27 string
 					if (v0 == 4) {
-						v11 = "caf\u00E9"
+						v27 = "caf\u00E9"
 					} else {
+						var v33 string
 						if (v0 == 5) {
-							v11 = "cafe"
+							v33 = "cafe"
 						} else {
+							var v39 string
 							if (v0 == 6) {
-								v11 = "pea"
+								v39 = "pea"
 							} else {
+								var v45 string
 								if (v0 == 7) {
-									v11 = "pear"
+									v45 = "pear"
 								} else {
+									var v51 string
 									if (v0 == 8) {
-										v11 = ""
+										v51 = ""
 									} else {
-										v11 = "Zebra"
+										v51 = "Zebra"
 									}
+									v45 = v51
 								}
+								v39 = v45
 							}
+							v33 = v39
 						}
+						v27 = v33
 					}
+					v21 = v27
 				}
+				v15 = v21
 			}
+			v9 = v15
 		}
+		v3 = v9
 	}
 	v61 := (((v0 * 3) + 1) % 10)
 	var v64 string
 	if (v61 == 0) {
 		v64 = "\uFF61"
 	} else {
+		var v70 string
 		if (v61 == 1) {
-			v64 = "\U0001F600"
+			v70 = "\U0001F600"
 		} else {
+			var v76 string
 			if (v61 == 2) {
-				v64 = "apple"
+				v76 = "apple"
 			} else {
+				var v82 string
 				if (v61 == 3) {
-					v64 = "apricot"
+					v82 = "apricot"
 				} else {
+					var v88 string
 					if (v61 == 4) {
-						v64 = "caf\u00E9"
+						v88 = "caf\u00E9"
 					} else {
+						var v94 string
 						if (v61 == 5) {
-							v64 = "cafe"
+							v94 = "cafe"
 						} else {
+							var v100 string
 							if (v61 == 6) {
-								v64 = "pea"
+								v100 = "pea"
 							} else {
+								var v106 string
 								if (v61 == 7) {
-									v64 = "pear"
+									v106 = "pear"
 								} else {
+									var v112 string
 									if (v61 == 8) {
-										v64 = ""
+										v112 = ""
 									} else {
-										v64 = "Zebra"
+										v112 = "Zebra"
 									}
+									v106 = v112
 								}
+								v100 = v106
 							}
+							v94 = v100
 						}
+						v88 = v94
 					}
+					v82 = v88
 				}
+				v76 = v82
 			}
+			v70 = v76
 		}
+		v64 = v70
 	}
-	v113 := ([]byte(v11))
-	v114 := ([]byte(v64))
-	var v117 int = 0
-	var v116 int
-	for ; ; v117 = (v117 + 1) {
-		if (v117 >= len(v113)) {
-			if (v117 >= len(v114)) {
-				v116 = 0
-				break
+	v118 := ([]byte(v3))
+	v119 := ([]byte(v64))
+	var v122 int = 0
+	var v121 int
+	for ; ; v122 = (v122 + 1) {
+		if (v122 >= len(v118)) {
+			var v129 int
+			if (v122 >= len(v119)) {
+				v129 = 0
+			} else {
+				v129 = -1
 			}
-			v116 = -1
+			v121 = v129
 			break
 		}
-		if (v117 >= len(v114)) {
-			v116 = 1
+		if (v122 >= len(v119)) {
+			v121 = 1
 			break
 		}
-		if (int(v113[v117]) == int(v114[v117])) {
+		if (int(v118[v122]) == int(v119[v122])) {
 			continue
 		}
-		if (int(v113[v117]) < int(v114[v117])) {
-			v116 = -1
-			break
+		var v157 int
+		if (int(v118[v122]) < int(v119[v122])) {
+			v157 = -1
+		} else {
+			v157 = 1
 		}
-		v116 = 1
+		v121 = v157
 		break
 	}
-	v159 := []byte{byte((v0 & 3)), 2, byte((v0 % 3))}
-	v164 := []byte{byte((v0 & 1)), 2, 1}
-	var v167 int = 0
-	var v166 int
-	for ; ; v167 = (v167 + 1) {
-		if (v167 >= len(v159)) {
-			if (v167 >= len(v164)) {
-				v166 = 0
-				break
+	v165 := (v0 & 3)
+	v167 := (v0 % 3)
+	v169 := (v0 & 1)
+	var v172 int = 0
+	var v171 int
+	for ; ; v172 = (v172 + 1) {
+		if (v172 >= 3) {
+			var v178 int
+			if (v172 >= 3) {
+				v178 = 0
+			} else {
+				v178 = -1
 			}
-			v166 = -1
+			v171 = v178
 			break
 		}
-		if (v167 >= len(v164)) {
-			v166 = 1
+		if (v172 >= 3) {
+			v171 = 1
 			break
 		}
-		if (int(v159[v167]) == int(v164[v167])) {
+		v190 := []byte{byte(v165), 2, byte(v167)}
+		v194 := []byte{byte(v169), 2, 1}
+		if (int(v190[v172]) == int(v194[v172])) {
 			continue
 		}
-		if (int(v159[v167]) < int(v164[v167])) {
-			v166 = -1
-			break
+		v204 := []byte{byte(v165), 2, byte(v167)}
+		v208 := []byte{byte(v169), 2, 1}
+		var v211 int
+		if (int(v204[v172]) < int(v208[v172])) {
+			v211 = -1
+		} else {
+			v211 = 1
 		}
-		v166 = 1
+		v171 = v211
 		break
 	}
-	v212 := []byte{0, byte(v0), byte((2 * v0)), byte(((3 * v0) + (v0 & 1)))}
-	var v215 int = 0
-	var v214 int
-	for ; ; v215 = (v215 + 1) {
-		if (v215 >= 4) {
-			if (v215 >= len(v212)) {
-				v214 = 0
-				break
+	v219 := (2 * v0)
+	v224 := ((3 * v0) + (v0 & 1))
+	var v227 int = 0
+	var v226 int
+	for ; ; v227 = (v227 + 1) {
+		if (v227 >= 4) {
+			var v233 int
+			if (v227 >= 4) {
+				v233 = 0
+			} else {
+				v233 = -1
 			}
-			v214 = -1
+			v226 = v233
 			break
 		}
-		if (v215 >= len(v212)) {
-			v214 = 1
+		if (v227 >= 4) {
+			v226 = 1
 			break
 		}
-		if ((v215 * v0) == int(v212[v215])) {
+		v246 := []byte{0, byte(v0), byte(v219), byte(v224)}
+		if ((v227 * v0) == int(v246[v227])) {
 			continue
 		}
-		if ((v215 * v0) < int(v212[v215])) {
-			v214 = -1
-			break
+		v257 := []byte{0, byte(v0), byte(v219), byte(v224)}
+		var v260 int
+		if ((v227 * v0) < int(v257[v227])) {
+			v260 = -1
+		} else {
+			v260 = 1
 		}
-		v214 = 1
+		v226 = v260
 		break
 	}
-	return ((((int(strings.Compare(v11, v64)) + 1) + (3 * (v116 + 1))) + (9 * (v166 + 1))) + (27 * (v214 + 1)))
+	return ((((int(strings.Compare(v3, v64)) + 1) + (3 * (v121 + 1))) + (9 * (v171 + 1))) + (27 * (v226 + 1)))
 }
 

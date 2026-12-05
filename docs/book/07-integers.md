@@ -85,7 +85,7 @@ export fn power(n ∈ -2..10) (Int) { 2^n }
 
 <!-- gen go docs/book/code/integers/no-power.oro -->
 ```
-gen: integers-power: `^` requires -n <= 0, which does not follow
+gen: integers-power: `^` requires n >= 0, which does not follow here
 ```
 
 There is no digit separator (the long literals measured were powers): a million
@@ -104,13 +104,11 @@ export fn power(n ∈ 0..10) (1..1024) { 2^n }
 ```
 note: integers-power: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
-        if ((v14 & 1) == 1) {
-            v26 = (v15 * v16)
-        } else {
-            v26 = v15
+        if (v6 == 0) {
+            break
         }
 …
-            v32 = (v16 * v16)
+            v24 = (v8 * v8)
 …
 ```
 
@@ -223,14 +221,14 @@ func IntegersBackAgain(v0 int, v1 int) int {
 }
 
 func IntegersClock(v0 int) int {
-    v10 := (v0 % 24)
-    var v13 int
-    if (v10 < 0) {
-        v13 = (v10 + 24)
+    v2 := (v0 % 24)
+    var v5 int
+    if (v2 < 0) {
+        v5 = (v2 + 24)
     } else {
-        v13 = v10
+        v5 = v2
     }
-    return v13
+    return v5
 }
 …
 func IntegersWeekday(v0 int) int {
@@ -256,7 +254,7 @@ export fn between(a ∈ 0..9, b ∈ 0..9, c ∈ 0..9) (Bool) { a < b < c }
 
 <!-- gen go docs/book/code/integers/no-chain.oro -->
 ```
-gen: between: in argument 1 of `<`: `<` is Bool, but Int is required here
+gen: between: in argument 1 of `<`: a < b is Bool, but Int is required here
 ```
 
 `a < b` is a `Bool` (§5.1), and a `Bool` is not less than anything. C accepts this line and
@@ -374,7 +372,7 @@ not anything reads it:
 
 <!-- gen go docs/book/code/integers/no-limit.oro -->
 ```
-gen: half: the claim half ∈ 0..100 is false: its value is 200
+gen: the claim half ∈ 0..100 is false: its value is 200
 ```
 
 ## 7.4 The machine's integer
@@ -549,10 +547,10 @@ export fn remainder(a ∈ 0..100, b ∈ 1..50) (0..49) { a % b }
 
 <!-- gen go docs/book/code/integers/intervals.oro -->
 ```go
+note: integers-sum: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 note: integers-difference: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 note: integers-product: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 note: integers-quotient: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
-note: integers-sum: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func IntegersProduct(v0 int, v1 int) int {
     return (v0 * v1)
@@ -617,8 +615,6 @@ export fn through_a_name(n ∈ -2^63..2^63-1) (Int) { small = n >= 0 && n < 1000
 <!-- gen go docs/book/code/integers/facts.oro -->
 ```go
 note: integers-both-sides: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
-note: integers-distance: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
-note: integers-magnitude: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 note: integers-the-other-way: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 note: integers-through-a-name: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
@@ -709,8 +705,7 @@ export fn share(total ∈ 0..100, people ∈ 0..100) (Int) { total / people }
 
 <!-- gen go docs/book/code/integers/no-zero.oro -->
 ```
-gen: integers-share: `/` requires people != 0, which does not follow
-  known: assumed -total <= 0, assumed total + -100 <= 0, assumed -people <= 0, assumed people + -100 <= 0
+gen: integers-share: `/` requires people != 0, which does not follow here
 ```
 
 On 21 September 1997 the cruiser USS *Yorktown*, a test ship for the Navy's new computerised
@@ -738,7 +733,7 @@ export fn one_over_nothing() (Int) { 1 / 0 }
 
 <!-- gen go docs/book/code/integers/no-zero-literal.oro -->
 ```
-gen: integers-one-over-nothing: `/` requires 0 != 0, which is false at this call
+gen: integers-one-over-nothing: `/`'s `where` is false at a call: `/` requires 0 != 0, which does not hold
 ```
 
 Three ways to supply the fact:
@@ -943,15 +938,14 @@ export fn mid(lo ∈ -2^63..2^63-1, hi ∈ -2^63..2^63-1) (-2^63..2^63-1) { (lo 
 note: integers-mid: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func IntegersMid(v0 int, v1 int) int {
-    v23l, v23c := bits.Add64(uint64(v0), uint64(v1), 0)
-    v23h := uint64(v0 >> 63) + uint64(v1 >> 63) + v23c
+    v2l, v2c := bits.Add64(uint64(v0), uint64(v1), 0)
+    v2h := uint64(v0 >> 63) + uint64(v1 >> 63) + v2c
 …
-    v44l, v44c := bits.Add64(v23l, uint64(((0 - int(((uint64(v25) >> 63)))) & 1)), 0)
+    v23l, v23c := bits.Add64(v2l, uint64(((0 - int(((uint64(v4) >> 63)))) & 1)), 0)
 …
-    v62 := ((v44l >> 1))
-…
-    v66 := (v50 << 63)
-    return int(((v62 | uint64(v66))))
+    v41 := ((v23l >> 1))
+    v45 := (v29 << 63)
+    return int(((v41 | uint64(v45))))
 }
 ```
 
@@ -999,11 +993,11 @@ export fn compare(a ∈ -2^63..2^63-1, b ∈ -2^63..2^63-1) (-1..1) {
 <!-- gen go docs/book/code/integers/compare.oro -->
 ```go
 func IntegersCompare(v0 int, v1 int) int {
-    v23l, v23c := bits.Sub64(uint64(v0), uint64(v1), 0)
-    v23h := uint64(v0 >> 63) - uint64(v1 >> 63) - v23c
-    v25 := int(v23h)
-    if (v25 < 0) {
+    if (v0 < v1) {
         return -1
+    }
+    if (v0 > v1) {
+        return 1
     }
 …
 ```
@@ -1097,8 +1091,8 @@ export fn next(n ∈ 0..2^63-1) (Int) { n + 1 }
 <!-- gen go docs/book/code/integers/next-int.oro -->
 ```go
 func IntegersNext(v0 int) *big.Int {
-    v10 := (big.NewInt(int64(1)))
-    return (new(big.Int).Add((big.NewInt(int64(v0))), v10))
+    v2 := (big.NewInt(int64(1)))
+    return (new(big.Int).Add((big.NewInt(int64(v0))), v2))
 }
 ```
 
@@ -1146,8 +1140,8 @@ export fn remainder(a ∈ -2^63..2^63-1, b ∈ -9..-1) (Int) { a % b }
 
 <!-- gen go docs/book/code/integers/corner.oro -->
 ```go
-note: integers-one-less: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 note: integers-positive-divisor: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: integers-one-less: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 ```
 
@@ -1314,12 +1308,10 @@ export fn scaled(n ∈ 0..2^40) (0..2^40) { square(n) / 2^40 }
 <!-- gen go docs/book/code/integers/down.oro -->
 ```go
 …
-    v9h, v9l := bits.Mul64(uint64(v0), uint64(v0))
-…
-    v23 := ((v9l >> 40))
-…
-    v27 := (int(v9h) << 24)
-    return int(((v23 | uint64(v27))))
+    v1h, v1l := bits.Mul64(uint64(v0), uint64(v0))
+    v15 := ((v1l >> 40))
+    v19 := (int(v1h) << 24)
+    return int(((v15 | uint64(v19))))
 }
 ```
 
@@ -1335,7 +1327,7 @@ export fn doubled() (-2^63..2^63-1) { 2^62 + 2^62 }
 
 <!-- gen go docs/book/code/integers/no-fold.oro -->
 ```
-gen: doubled: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [9223372036854775808, 9223372036854775808]
+gen: doubled: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807
 ```
 
 2⁶² + 2⁶² is 2⁶³, one past the signed word. A compiler that folded this in 64-bit arithmetic
@@ -1415,7 +1407,7 @@ export fn last(a ∈ 0..2^32-1) (0..999) { a * a / 3 % 1000 }
 note: integers-last: 2 operation(s) of the unsigned word that its pair does not compute, held exactly: a * a; a * a / 3
 …
 export function integersHigh(v0) {
-	const v12 = ((v0 & 65535));
+	const v4 = ((v0 & 65535));
 …
 export function integersLast(v0) {
 	return (Number((((((BigInt(v0)) * (BigInt(v0)))) / (BigInt(3)))) % BigInt(1000)));
@@ -1465,8 +1457,7 @@ export fn run(n ∈ 0..100) (Int) { digit(n) }
 
 <!-- gen go docs/book/code/integers/no-digit.oro -->
 ```
-gen: integers-run: digit's parameter d, declared in 0..9, requires n <= 9 at a call, which does not follow
-  known: assumed -n <= 0, assumed n + -100 <= 0
+gen: integers-run: digit's parameter d is in 0..9, which is not proven here
 ```
 
 `digit` is still reduced into its caller, as every function is. Its claim goes with it: at the
@@ -1504,7 +1495,7 @@ export fn run(a ∈ 0..10, b ∈ 0..10) (Int) { span(a, b) }
 
 <!-- gen go docs/book/code/integers/no-where.oro -->
 ```
-gen: integers-run: span requires a <= b at a call, which does not follow
+gen: integers-run: span requires a <= b, which does not follow here
 ```
 
 **The result has four forms**, and each is a claim checked against the body:
@@ -1559,8 +1550,7 @@ export fn grows(a ∈ 0..9, b ∈ 0..9) (r ∈ Int) ensure r > a { a + b }
 
 <!-- gen go docs/book/code/integers/no-ensure.oro -->
 ```
-gen: grows: grows: the body does not establish its `ensure`: (0 <= a && a <= 9) && 0 <= b && b <= 9 ⇒ a + b > a does not follow from the parameters' sets and its `where`
-…
+gen: grows: the body does not establish its `ensure`, result > a
 ```
 
 The true promise is proven, and costs nothing:
@@ -1590,7 +1580,7 @@ export fn inc(n) { n + 1 }
 
 <!-- gen go docs/book/code/integers/no-untyped.oro -->
 ```
-  + [-inf, +inf] in n + 1
+gen: integers-inc: its parameter n states no set: a compiled entry point is called from outside the program, which cannot see what is asked of it (ADR 0206)
 ```
 
 **A function with no header is used at whatever fits its body**, each use on its own:
@@ -1626,7 +1616,7 @@ export fn of_strings(s ∈ String) (String) { double(s) }
 
 <!-- gen go docs/book/code/integers/no-mixed.oro -->
 ```
-gen: of-strings: in argument 1 of `+`: s is String, but Int is required here
+gen: of_strings: in argument 1 of `+`: s is String, but Int is required here
 ```
 
 **A λ carries a header too**, and it means what the same header means on a definition: a λ and a
@@ -1654,8 +1644,7 @@ export fn run() (Int) { fn(d ∈ 0..9) (Int) { d * 2 }(10) }
 
 <!-- gen go docs/book/code/integers/no-lambda-arg.oro -->
 ```
-gen: integers-run: the λ at line 1's parameter d is declared in 0..9, and a call passes 10
-…
+gen: run: the λ at line 1's parameter d is declared in 0..9, and a call passes 10
 ```
 
 A λ sees the names around it. A name it sees is, for its claim, a parameter it did not write, and

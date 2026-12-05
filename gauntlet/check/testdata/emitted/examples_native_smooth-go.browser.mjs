@@ -2,31 +2,30 @@
 
 export function genSmooth(v0) {
 	const v6 = (v0.length - 2);
-	const v8 = new Array(v6).fill(0);
-	let v7;
-	let v11 = v8;
-	let v12 = 0;
-	for (;; v12 = (v12 + 1)) {
-		if ((v12 >= v6)) {
+	const v7 = new Array(v6).fill(0);
+	let v10 = 0;
+	let v11 = v7;
+	for (;; v10 = (v10 + 1)) {
+		if ((v10 >= v6)) {
 			break;
 		}
-		v11[v12] = (((v0[v12] + v0[(v12 + 1)]) + v0[(v12 + 2)]) / 3);
+		v11[v10] = (((v0[v10] + v0[(v10 + 1)]) + v0[(v10 + 2)]) / 3);
 		continue;
 	}
-	v7 = v11;
-	return v7;
+	return v11;
 }
 
 export function genSmoothInto(v0, v1) {
-	const v14 = (v1.length - 2);
-	let v17 = v0;
-	let v18 = 0;
-	for (;; v18 = (v18 + 1)) {
-		if ((v18 >= v14)) {
-			return v17;
+	const v10 = (v1.length - 2);
+	let v13 = 0;
+	let v14 = v0;
+	for (;; v13 = (v13 + 1)) {
+		if ((v13 >= v10)) {
+			break;
 		}
-		v17[v18] = (((v1[v18] + v1[(v18 + 1)]) + v1[(v18 + 2)]) / 3);
+		v14[v13] = (((v1[v13] + v1[(v13 + 1)]) + v1[(v13 + 2)]) / 3);
 		continue;
 	}
+	return v14;
 }
 

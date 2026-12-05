@@ -5,37 +5,37 @@ package gauntlet
 import "math/big"
 
 func GenRun(v0 int) int {
-	v14 := (big.NewInt(int64((v0 + 7))))
-	var v15 int = 0
-	for ; ; v15 = (v15 + 1) {
-		if (v15 >= 6) {
+	v6 := (big.NewInt(int64((v0 + 7))))
+	var v7 int = 0
+	for ; ; v7 = (v7 + 1) {
+		if (v7 >= 6) {
 			break
 		}
-		v21 := (big.NewInt(int64(999983)))
-		v22 := (v14.Mul(v14, v21))
-		v14 = v22
+		v13 := (big.NewInt(int64(999983)))
+		v14 := (v6.Mul(v6, v13))
+		v6 = v14
 		continue
 	}
-	v26 := (big.NewInt(int64(100000000)))
-	v29 := (int(new(big.Int).Rem((new(big.Int).Quo(v14, v26)), big.NewInt(int64(100000000))).Int64()))
-	v31 := (big.NewInt(int64(11)))
-	v34 := v31
-	var v35 int = 0
-	for ; ; v35 = (v35 + 1) {
-		if (v35 >= 6) {
+	v18 := (big.NewInt(int64(100000000)))
+	v21 := (int(new(big.Int).Rem((new(big.Int).Quo(v6, v18)), big.NewInt(int64(100000000))).Int64()))
+	v23 := (big.NewInt(int64(11)))
+	v26 := v23
+	var v27 int = 0
+	for ; ; v27 = (v27 + 1) {
+		if (v27 >= 6) {
 			break
 		}
-		v41 := (big.NewInt(int64(999983)))
-		v42 := (v34.Mul(v34, v41))
-		v34 = v42
+		v33 := (big.NewInt(int64(999983)))
+		v34 := (v26.Mul(v26, v33))
+		v26 = v34
 		continue
 	}
-	var v46 int
-	if (v14.Cmp(v34) > 0) {
-		v46 = 1000000000000
+	var v38 int
+	if (v6.Cmp(v26) > 0) {
+		v38 = 1000000000000
 	} else {
-		v46 = 0
+		v38 = 0
 	}
-	return (v29 + v46)
+	return (v21 + v38)
 }
 

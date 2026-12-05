@@ -5,27 +5,25 @@ package gauntlet
 import "fmt"
 
 func GenMain() float64 {
-	v2 := make([]float64, 1000)
-	var v1 []float64
-	v5 := v2
-	var v6 int = 0
-	for ; ; v6 = (v6 + 1) {
-		if (v6 >= 1000) {
+	v1 := make([]float64, 1000)
+	var v4 int = 0
+	v5 := v1
+	for ; ; v4 = (v4 + 1) {
+		if (v4 >= 1000) {
 			break
 		}
-		v5[v6] = (float64(v6))
+		v5[v4] = (float64(v4))
 		continue
 	}
-	v1 = v5
 	fmt.Println("report")
-	fmt.Println(len(v1))
+	fmt.Println(len(v5))
 	var v24 float64 = 0.0
 	var v25 int = 0
 	for ; ; v25 = (v25 + 1) {
-		if (v25 >= len(v1)) {
+		if (v25 >= len(v5)) {
 			break
 		}
-		v24 = (v24 + (float64(v1[v25] * v1[v25])))
+		v24 = (v24 + (float64(v5[v25] * v5[v25])))
 		continue
 	}
 	fmt.Println(v24)

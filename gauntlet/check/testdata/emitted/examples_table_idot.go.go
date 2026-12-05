@@ -26,21 +26,20 @@ func GenMain() string {
 		if (v17 >= 2000) {
 			break
 		}
-		v25 := len(v1)
+		var v28 int = 0
 		var v29 int = 0
-		var v30 int = 0
-		for ; ; v30 = (v30 + 1) {
-			if (v30 >= v25) {
+		for ; ; v29 = (v29 + 1) {
+			if (v29 >= 65536) {
 				break
 			}
-			v29 = (v29 + (int(v1[v30]) * int(v8[v30])))
+			v28 = (v28 + (int(v1[v29]) * int(v8[v29])))
 			continue
 		}
-		v18 = (((v18 + v29) + v17) % 1000000007)
+		v18 = (((v18 + v28) + v17) % 1000000007)
 		continue
 	}
-	v48 := (strconv.Itoa(v18))
-	fmt.Println(v48)
-	return v48
+	v44 := (strconv.Itoa(v18))
+	fmt.Println(v44)
+	return v44
 }
 

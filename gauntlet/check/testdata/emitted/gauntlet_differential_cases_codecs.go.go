@@ -3,87 +3,101 @@
 package gauntlet
 
 func GenRun(v0 int) int {
-	v11 := make([]byte, 16)
-	var v10 []byte
-	v14 := v11
-	var v15 int = 0
-	for ; ; v15 = (v15 + 1) {
-		if (v15 < 16) {
-			v20 := (v0 * 31)
-			v22 := (v15 * 7)
-			v23 := (v20 + v22)
-			v27 := (v23 + ((v15 * v15) % 13))
-			v14[v15] = byte((v27 & 255))
+	v2 := make([]byte, 16)
+	var v5 int = 0
+	v6 := v2
+	for ; ; v5 = (v5 + 1) {
+		if (v5 < 16) {
+			v11 := (v0 * 31)
+			v13 := (v5 * 7)
+			v14 := (v11 + v13)
+			v18 := (v14 + ((v5 * v5) % 13))
+			v6[v5] = byte((v18 & 255))
 			continue
 		}
 		break
 	}
-	v10 = v14
-	v72 := ((uint64(((((((int(v10[8]) + (int(v10[9]) << 8)) + (int(v10[10]) << 16)) + (int(v10[11]) << 24)) + (int(v10[12]) << 32)) + (int(v10[13]) << 40)) + (int(v10[14]) << 48))) + ((uint64(int(v10[15])) << 56))))
-	v73 := len(v10)
-	v75 := make([]byte, v73)
-	var v74 int
-	var v78 int = 0
-	v79 := v75
-	for ; ; v78 = (v78 + 1) {
-		if (v78 >= v73) {
-			break
-		}
-		v79[v78] = byte(int(v10[v78]))
-		continue
-	}
-	v91 := len(v10)
-	v93 := make([]byte, v91)
-	var v92 []byte
-	var v96 int = 0
-	v97 := v93
-	for ; ; v96 = (v96 + 1) {
-		if (v96 >= v91) {
-			break
-		}
-		v97[v96] = byte(int(v10[v96]))
-		continue
-	}
-	v92 = v97
-	if (len(v10) < 4) {
-		v74 = 0
+	v40 := ((int(v6[0]) + (int(v6[1]) << 8)) ^ ((int(v6[1]) << 8) + int(v6[2])))
+	v53 := ((((int(v6[2]) + (int(v6[3]) << 8)) ^ 32768) - 32768) + 32768)
+	v54 := (v40 ^ v53)
+	v72 := (v54 ^ (((int(v6[4]) + (int(v6[5]) << 8)) + (int(v6[6]) << 16)) + (int(v6[7]) << 24)))
+	v111 := ((uint64(((((((int(v6[8]) + (int(v6[9]) << 8)) + (int(v6[10]) << 16)) + (int(v6[11]) << 24)) + (int(v6[12]) << 32)) + (int(v6[13]) << 40)) + (int(v6[14]) << 48))) + ((uint64(int(v6[15])) << 56))))
+	v113 := int(v6[3])
+	var v123 int
+	var v124 int
+	if ((0 <= v113) && (v113 <= 9)) {
+		v123, v124 = 0, v113
 	} else {
-		v117 := v79
-		var v118 int = 0
-		for ; ; v118 = (v118 + 1) {
-			if (v118 < 4) {
-				v117[v118] = byte(((int(3735928559) >> (8 * v118)) & 255))
+		v123, v124 = 1, 0
+	}
+	var v132 int
+	if (v123 == 0) {
+		v132 = v124
+	} else {
+		v132 = 77
+	}
+	var v139 int = 0
+	var v140 int = 0
+	for ; ; v139 = (v139 + 1) {
+		if ((v139 < 8) && (v139 < 256)) {
+			v140 = (v140 + int(v6[(4 + v139)]))
+			continue
+		}
+		break
+	}
+	v158 := len(v6)
+	v159 := make([]byte, v158)
+	var v162 int = 0
+	v163 := v159
+	for ; ; v162 = (v162 + 1) {
+		if (v162 >= v158) {
+			break
+		}
+		v163[v162] = byte(int(v6[v162]))
+		continue
+	}
+	v174 := len(v6)
+	v175 := make([]byte, v174)
+	var v178 int = 0
+	v179 := v175
+	for ; ; v178 = (v178 + 1) {
+		if (v178 >= v174) {
+			break
+		}
+		v179[v178] = byte(int(v6[v178]))
+		continue
+	}
+	var v193 int
+	if (len(v6) < 4) {
+		v193 = 0
+	} else {
+		v197 := len(v163)
+		v198 := make([]byte, v197)
+		var v201 int = 0
+		v202 := v198
+		for ; ; v201 = (v201 + 1) {
+			if (v201 >= v197) {
+				break
+			}
+			v202[v201] = byte(int(v163[v201]))
+			continue
+		}
+		var v214 int = 0
+		v215 := v202
+		for ; ; v214 = (v214 + 1) {
+			if (v214 < 4) {
+				v215[v214] = byte(((int(3735928559) >> (8 * v214)) & 255))
 				continue
 			}
 			break
 		}
-		v74 = ((int(v117[0]) + (int(v117[3]) * 256)) + (int(v92[0]) * 65536))
+		v193 = ((int(v215[0]) + (int(v215[3]) * 256)) + (int(v179[0]) * 65536))
 	}
-	v160 := ((int(v10[0]) + (int(v10[1]) << 8)) ^ ((int(v10[1]) << 8) + int(v10[2])))
-	v173 := ((((int(v10[2]) + (int(v10[3]) << 8)) ^ 32768) - 32768) + 32768)
-	v174 := (v160 ^ v173)
-	v192 := (v174 ^ (((int(v10[4]) + (int(v10[5]) << 8)) + (int(v10[6]) << 16)) + (int(v10[7]) << 24)))
-	v196 := (v192 ^ int(((v72 >> 32))))
-	v200 := (v196 ^ (int(v72) & 4294967295))
-	v202 := int(v10[3])
-	var v213 int
-	if ((0 <= v202) && (v202 <= 9)) {
-		v213 = v202
-	} else {
-		v213 = 77
-	}
-	v217 := (v200 ^ v213)
-	var v221 int = 0
-	var v222 int = 0
-	for ; ; v221 = (v221 + 1) {
-		if ((v221 < 8) && (v221 < 256)) {
-			v222 = (v222 + int(v10[(4 + v221)]))
-			continue
-		}
-		break
-	}
-	v241 := (v217 ^ v222)
-	v242 := (v241 ^ v74)
-	return (v242 & 4294967295)
+	v246 := (v72 ^ int(((v111 >> 32))))
+	v250 := (v246 ^ (int(v111) & 4294967295))
+	v251 := (v250 ^ v132)
+	v252 := (v251 ^ v140)
+	v253 := (v252 ^ v193)
+	return (v253 & 4294967295)
 }
 

@@ -5,82 +5,83 @@ package gauntlet
 import "fmt"
 import "strconv"
 
+var oroGentblcef1671a06574f07___int = []int{3, -2, 0, 5, -1, 7}
+
 func GenMain() int {
-	v6 := []int8{3, -2, 0, 5, -1, 7}
-	var v10 int = 0
-	var v11 int = 0
-	for ; ; v11 = (v11 + 1) {
-		v12 := len(v6)
-		if (v11 < v12) {
-			var v26 int
-			if ((-1000000000 < v10) && (v10 < 1000000000)) {
-				v26 = ((v10 * 2) + int(v6[v11]))
+	var v3 int = 0
+	var v4 int = 0
+	for ; ; v3 = (v3 + 1) {
+		if (v3 < 6) {
+			v8 := oroGentblcef1671a06574f07___int
+			v9 := v8[v3]
+			var v19 int
+			if ((-1000000000 < v4) && (v4 < 1000000000)) {
+				v19 = ((v4 * 2) + v9)
 			} else {
-				v26 = v10
+				v19 = v4
 			}
-			v10 = v26
+			v4 = v19
 			continue
 		}
 		break
 	}
-	fmt.Println((strconv.Itoa(v10)))
-	var v44 int = 0
-	var v45 int = 0
-	for ; ; v44 = (v44 + 1) {
-		if (v44 <= 9) {
-			var v55 int = 0
-			var v56 int = 0
-			for ; ; v56 = (v56 + 1) {
-				v57 := len(v6)
-				if (v56 < v57) {
-					var v71 int
-					if ((-1000000000 < v55) && (v55 < 1000000000)) {
-						v71 = ((v55 * v44) + int(v6[v56]))
+	fmt.Println((strconv.Itoa(v4)))
+	var v33 int = 0
+	var v34 int = 0
+	for ; ; v33 = (v33 + 1) {
+		if (v33 <= 9) {
+			var v43 int = 0
+			var v44 int = 0
+			for ; ; v43 = (v43 + 1) {
+				if (v43 < 6) {
+					v48 := oroGentblcef1671a06574f07___int
+					v49 := v48[v43]
+					var v59 int
+					if ((-1000000000 < v44) && (v44 < 1000000000)) {
+						v59 = ((v44 * v33) + v49)
 					} else {
-						v71 = v55
+						v59 = v44
 					}
-					v55 = v71
+					v44 = v59
 					continue
 				}
 				break
 			}
-			var v84 int = 0
-			var v85 int = 0
-			for ; ; v84 = (v84 + 1) {
-				v87 := len(v6)
-				if ((v84 < v87) && (v84 < 9)) {
-					var v104 int = 0
-					var v105 int = 1
-					for ; ; v104 = (v104 + 1) {
-						v107 := len(v6)
-						v109 := (v107 - 1)
-						if ((v104 < (v109 - v84)) && (v105 < 1000000)) {
-							v105 = (v105 * v44)
+			var v70 int = 0
+			var v71 int = 0
+			for ; ; v70 = (v70 + 1) {
+				if ((v70 < 6) && (v70 < 9)) {
+					var v86 int = 0
+					var v87 int = 1
+					for ; ; v86 = (v86 + 1) {
+						if ((v86 < (5 - v70)) && (v87 < 1000000)) {
+							v87 = (v87 * v33)
 							continue
 						}
 						break
 					}
-					v85 = (v85 + (int(v6[v84]) * v105))
+					v108 := oroGentblcef1671a06574f07___int
+					v71 = (v71 + (v108[v70] * v87))
 					continue
 				}
 				break
 			}
-			var v129 int
-			if ((v55 == v85) && (v45 < 10)) {
-				v129 = (v45 + 1)
+			var v122 int
+			if ((v44 == v71) && (v34 < 10)) {
+				v122 = (v34 + 1)
 			} else {
-				v129 = v45
+				v122 = v34
 			}
-			v45 = v129
+			v34 = v122
 			continue
 		}
-		fmt.Println((strconv.Itoa(v45)))
+		fmt.Println((strconv.Itoa(v34)))
 		break
 	}
-	v139 := (strconv.Itoa(7))
-	fmt.Println(v139)
-	v145 := (strconv.Itoa(2))
-	fmt.Println(v145)
+	v133 := (strconv.Itoa(7))
+	fmt.Println(v133)
+	v137 := (strconv.Itoa(2))
+	fmt.Println(v137)
 	return 2
 }
 

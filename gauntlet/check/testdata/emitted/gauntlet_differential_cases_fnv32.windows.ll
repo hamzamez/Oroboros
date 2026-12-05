@@ -5,50 +5,38 @@ target triple = "x86_64-pc-windows-msvc"
 
 define i64 @gen_run(i64 range(i64 0, 256) %v0) #0 {
 entry:
-  %.s6 = alloca i1
-  %.s9 = alloca i64
-  %.s10 = alloca i64
-  %.s25 = alloca i64
-  %v2 = icmp samesign sle i64 0, %v0
-  br i1 %v2, label %.then2, label %.else3
-.then2:
-  %v6 = icmp samesign sle i64 %v0, 255
-  store i1 %v6, ptr %.s6
-  br label %.join4
-.else3:
-  store i1 false, ptr %.s6
-  br label %.join4
-.join4:
-  %v3 = load i1, ptr %.s6
-  store i64 0, ptr %.s9
-  store i64 2166136261, ptr %.s10
-  br label %.head7
-.head7:
-  %v12 = load i64, ptr %.s9
-  %v13 = load i64, ptr %.s10
-  %v15 = icmp samesign slt i64 %v12, 64
-  br i1 %v15, label %.then12, label %.else13
-.then12:
-  %v18 = add nuw nsw i64 %v12, 1
-  %v20 = mul i64 %v0, 31
-  %v22 = mul i64 %v12, 7
-  %v23 = add i64 %v20, %v22
-  %v24 = mul nuw nsw i64 %v12, %v12
-  %v26 = srem i64 %v24, 13
-  %v27 = add i64 %v23, %v26
-  %v29 = and i64 %v27, 255
-  %v30 = xor i64 %v13, %v29
-  %v32 = mul i64 %v30, 16777619
-  %v34 = and i64 %v32, 4294967295
-  store i64 %v18, ptr %.s9
-  store i64 %v34, ptr %.s10
-  br label %.head7
-.else13:
-  store i64 %v13, ptr %.s25
-  br label %.exit8
-.exit8:
-  %v11 = load i64, ptr %.s25
-  ret i64 %v11
+  %.s3 = alloca i64
+  %.s4 = alloca i64
+  %.s19 = alloca i64
+  store i64 0, ptr %.s3
+  store i64 2166136261, ptr %.s4
+  br label %.head1
+.head1:
+  %v4 = load i64, ptr %.s3
+  %v5 = load i64, ptr %.s4
+  %v7 = icmp samesign slt i64 %v4, 64
+  br i1 %v7, label %.then6, label %.else7
+.then6:
+  %v10 = add nuw nsw i64 %v4, 1
+  %v12 = mul i64 %v0, 31
+  %v14 = mul i64 %v4, 7
+  %v15 = add i64 %v12, %v14
+  %v16 = mul nuw nsw i64 %v4, %v4
+  %v18 = srem i64 %v16, 13
+  %v19 = add i64 %v15, %v18
+  %v21 = and i64 %v19, 255
+  %v22 = xor i64 %v5, %v21
+  %v24 = mul i64 %v22, 16777619
+  %v26 = and i64 %v24, 4294967295
+  store i64 %v10, ptr %.s3
+  store i64 %v26, ptr %.s4
+  br label %.head1
+.else7:
+  store i64 %v5, ptr %.s19
+  br label %.exit2
+.exit2:
+  %v3 = load i64, ptr %.s19
+  ret i64 %v3
 }
 
 attributes #0 = { nounwind "no-builtins" }

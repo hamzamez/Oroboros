@@ -5,40 +5,47 @@ target triple = "x86_64-pc-windows-msvc"
 
 define double @native_dot(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
-  %.s4 = alloca double
-  %.s5 = alloca i64
-  %.s9 = alloca double
   %v2 = load i64, ptr %v0
   %v3 = load i64, ptr %v1
   %v4 = icmp eq i64 %v2, %v3
   %v5 = load i64, ptr %v0
-  store double 0x0000000000000000, ptr %.s4
-  store i64 0, ptr %.s5
-  br label %.head2
-.head2:
-  %v9 = load double, ptr %.s4
-  %v10 = load i64, ptr %.s5
-  %v11 = icmp samesign sge i64 %v10, %v5
-  br i1 %v11, label %.then7, label %.else8
-.then7:
-  store double %v9, ptr %.s9
-  br label %.exit3
-.else8:
-  %.d10 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e11 = getelementptr inbounds double, ptr %.d10, i64 %v10
-  %v18 = load double, ptr %.e11
-  %.d12 = getelementptr inbounds i8, ptr %v1, i64 8
-  %.e13 = getelementptr inbounds double, ptr %.d12, i64 %v10
-  %v19 = load double, ptr %.e13
-  %v20 = fmul double %v18, %v19
-  %v21 = fadd double %v9, %v20
-  %v23 = add nuw nsw i64 %v10, 1
-  store double %v21, ptr %.s4
-  store i64 %v23, ptr %.s5
-  br label %.head2
-.exit3:
-  %v8 = load double, ptr %.s9
-  ret double %v8
+  %v6 = call double @"sum~fd770a44eb"(ptr %v0, ptr %v1)
+  ret double %v6
+}
+
+define internal double @"sum~fd770a44eb"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+entry:
+  %.s3 = alloca double
+  %.s4 = alloca i64
+  %.s8 = alloca double
+  %v2 = load i64, ptr %v0
+  store double 0x0000000000000000, ptr %.s3
+  store i64 0, ptr %.s4
+  br label %.head1
+.head1:
+  %v6 = load double, ptr %.s3
+  %v7 = load i64, ptr %.s4
+  %v8 = icmp samesign sge i64 %v7, %v2
+  br i1 %v8, label %.then6, label %.else7
+.then6:
+  store double %v6, ptr %.s8
+  br label %.exit2
+.else7:
+  %.d9 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e10 = getelementptr inbounds double, ptr %.d9, i64 %v7
+  %v13 = load double, ptr %.e10
+  %.d11 = getelementptr inbounds i8, ptr %v1, i64 8
+  %.e12 = getelementptr inbounds double, ptr %.d11, i64 %v7
+  %v14 = load double, ptr %.e12
+  %v15 = fmul double %v13, %v14
+  %v16 = fadd double %v6, %v15
+  %v18 = add nuw nsw i64 %v7, 1
+  store double %v16, ptr %.s3
+  store i64 %v18, ptr %.s4
+  br label %.head1
+.exit2:
+  %v5 = load double, ptr %.s8
+  ret double %v5
 }
 
 attributes #0 = { nounwind "no-builtins" }

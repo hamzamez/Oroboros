@@ -3,31 +3,29 @@
 package gauntlet
 
 func GenMacFresh(v0 []byte, v1 []byte) []uint16 {
-	v14 := make([]uint16, 65536)
-	var v13 []uint16
-	v17 := v14
-	var v18 int = 0
-	for ; ; v18 = (v18 + 1) {
-		if (v18 >= 65536) {
+	v9 := make([]uint16, 65536)
+	var v12 int = 0
+	v13 := v9
+	for ; ; v12 = (v12 + 1) {
+		if (v12 >= 65536) {
 			break
 		}
-		v17[v18] = uint16((int(v0[v18]) * int(v1[v18])))
+		v13[v12] = uint16((int(v0[v12]) * int(v1[v12])))
 		continue
 	}
-	v13 = v17
 	return v13
 }
 
 func GenMacInto(v0 []uint16, v1 []byte, v2 []byte) []uint16 {
-	v21 := v0
-	var v22 int = 0
-	for ; ; v22 = (v22 + 1) {
-		if (v22 >= 65536) {
+	var v14 int = 0
+	v15 := v0
+	for ; ; v14 = (v14 + 1) {
+		if (v14 >= 65536) {
 			break
 		}
-		v21[v22] = uint16((int(v1[v22]) * int(v2[v22])))
+		v15[v14] = uint16((int(v1[v14]) * int(v2[v14])))
 		continue
 	}
-	return v21
+	return v15
 }
 

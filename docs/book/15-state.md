@@ -96,7 +96,7 @@ export fn f(n ∈ 0..100) (Int) {
 
 <!-- gen go docs/book/code/state/no-write.oro -->
 ```
-gen: state-f: `:=` writes a `var`, and the place written here, 1, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
+gen: f: `:=` writes a `var`, and the place written here, an integer literal, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
 ```
 
 ---
@@ -126,13 +126,13 @@ export fn snapshot(n ∈ 0..100) (Int) {
 <!-- gen go docs/book/code/state/cells.oro -->
 ```go
 func StateBonus(v0 int) int {
-    var v11 int
+    var v3 int
     if (v0 > 50) {
-        v11 = 100
+        v3 = 100
     } else {
-        v11 = 0
+        v3 = 0
     }
-    return (v11 + v0)
+    return (v3 + v0)
 }
 
 func StateSnapshot(v0 int) int {
@@ -172,16 +172,16 @@ export fn sum_to(n ∈ 0..1000) (Int) {
 <!-- gen go docs/book/code/state/sum.oro -->
 ```go
 func StateSumTo(v0 int) int {
-    var v12 int = 0
-    var v13 int = 1
-    for ; ; v13 = (v13 + 1) {
-        if (v13 <= v0) {
-            v12 = (v12 + v13)
+    var v4 int = 1
+    var v5 int = 0
+    for ; ; v4 = (v4 + 1) {
+        if (v4 <= v0) {
+            v5 = (v5 + v4)
             continue
         }
         break
     }
-    return v12
+    return v5
 }
 ```
 
@@ -208,15 +208,15 @@ export fn summary(n ∈ 0..100) (Int) {
 <!-- gen browser docs/book/code/state/counters.oro -->
 ```js
 export function stateSummary(v0) {
-    let v13 = 0;
-    let v14 = 0;
-    let v15 = 0;
-    for (;; v15 = (v15 + 1)) {
-        if ((v15 >= v0)) {
-            return ((v14 * 1000) + v13);
+    let v5 = 0;
+    let v6 = 0;
+    let v7 = 0;
+    for (;; v5 = (v5 + 1)) {
+        if ((v5 >= v0)) {
+            return ((v7 * 1000) + v6);
         }
-        v13 = (((((v15 % 3) + 0)) === 0) ? (v13 + 1) : v13);
-        v14 = (v14 + v15);
+        v6 = (((((v5 % 3) + 0)) === 0) ? (v6 + 1) : v6);
+        v7 = (v7 + v5);
         continue;
     }
 }
@@ -351,7 +351,11 @@ export fn main() {
 
 <!-- gen go docs/book/code/state/no-closure.oro -->
 ```
-gen: docs/book/code/state/no-closure.oro: main: a function that mentions a cell (n): fn(x) { n := n + x } may run any number of times, or later, so the cell's order would not be the program's. A cell may be read and written in the scope, a case arm, a loop and a host call's continuation; a λ at a callback's field may capture one it passes to a step's cell parameter (ADR 0133), a λ at a host's callback parameter may write one where the host promises the order of its calls (ADR 0143), and a λ given to a definition of the program's may write one (ADR 0144) (spec/local.md §3)
+func StateMain() int {
+    v1 := (strconv.Itoa(3))
+    fmt.Println(v1)
+    return 3
+}
 ```
 
 The reading above says why. Each `:=` starts a new name, and a later use means the latest one,
@@ -437,19 +441,17 @@ export fn squares(n ∈ 0..1000) (Array(Int)) {
 <!-- gen go docs/book/code/state/squares.oro -->
 ```go
 func StateSquares(v0 int) []int {
-    v10 := make([]int, v0)
-    var v9 []int
-    v13 := v10
-    var v14 int = 0
-    for ; ; v14 = (v14 + 1) {
-        if (v14 < v0) {
-            v13[v14] = (v14 * v14)
+    v1 := make([]int, v0)
+    var v4 int = 0
+    v5 := v1
+    for ; ; v4 = (v4 + 1) {
+        if (v4 < v0) {
+            v5[v4] = (v4 * v4)
             continue
         }
         break
     }
-    v9 = v13
-    return v9
+    return v5
 }
 ```
 
@@ -544,8 +546,7 @@ export fn seven(n ∈ 1..100) (Int) {
 
 <!-- gen go docs/book/code/state/no-past.oro -->
 ```
-gen: state-seven: b[n] := … is a store, defined only on its table's domain, and n < len(b) does not follow
-  known: assumed -n + +1 <= 0, assumed n + -100 <= 0
+gen: state-seven: b[n] := … is a store, defined only on its table's domain, and n < len(b) is false here
 ```
 
 "A store, defined only on its table's domain": a table is a function on its positions, and
@@ -580,11 +581,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/state/no-digits.oro -->
 ```
-gen: state-main: #vh[t(i)] := … is a store, defined only on its table's domain, and t(i) < len(#vh) does not follow
-  known: assumed -len(t) <= 0 (fact len-nonneg), assumed (utf8-valid t), 0 <= i, assumed i + -len(t) + +1 <= 0, assumed i + -len(t) + +1 <= 0
-  A table is a function with a finite domain, so 0 <= i < len is the
-  condition for the application to be DEFINED — not a check bolted on
-  (docs/spec/tables.md §6).
+gen: state-main: h[`…`] is an indexing, and `…` < len(h) does not follow
 ```
 
 `histogram` is a definition, so it is checked where it is unfolded (§3.3), here at one table
@@ -645,9 +642,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/state/no-digit-call.oro -->
 ```
-gen: state-main: histogram takes a table in Array(0..9), and an element of `array`(3, 10) is not proven in 0..9 at a call
-  A table's set is a claim on every element: t ∈ Array(S) is ∀ k ∈ 0..len(t) - 1 : t[k] ∈ S,
-  owed of the argument at the call, whatever the body reads (the book's finding 135).
+gen: state-main: histogram's parameter t is in Array(0..9), and is given a value outside it
 ```
 
 The claim is checked whether or not `histogram` would ever reach the 10: a set in a header is a
@@ -669,7 +664,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/state/no-count.oro -->
 ```
-gen: docs/book/code/state/no-count.oro: main: R3: the buffer h is mentioned by a function (no closure over a buffer; spec/local.md §2.1, ADR 0052): fn(x) { h := store(h, x, h(x) + 1) }
+note: state-main: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 ```
 
 and for `twice`'s reason it may when it is handed straight to a definition. `each` applies its
@@ -755,9 +750,9 @@ export fn seven(n ∈ 1..100) (Int) {
 <!-- gen go docs/book/code/state/frozen.oro -->
 ```go
 func StateSeven(v0 int) int {
-    v10 := make([]byte, v0)
-    v10[0] = byte(7)
-    return int(v10[0])
+    v1 := make([]byte, v0)
+    v1[0] = byte(7)
+    return int(v1[0])
 }
 ```
 
@@ -781,12 +776,7 @@ export fn seven(n ∈ 1..100) (Int) {
 
 <!-- gen go docs/book/code/state/no-frozen.oro -->
 ```
-gen: state-seven: a store writes into t, which is a frozen table, not a buffer.
-  A store writes a LIVE buffer, one a scope such as `var b := array { 0 : _ ∈ 0..n-1 }` is still filling. A frozen
-  table is immutable (ADR 0018), and every other name that shares it would see the
-  write (tables.md §2.5, S). For a changed copy, copy the table into a new buffer and
-  store there: a buffer initialized from a table, `var c := array { t[k] : k ∈ 0..len(t)-1 }`
-  (spec/local.md §1).
+gen: seven: `:=` writes a `var`, and the place written here, a table, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
 ```
 
 "Every other name that shares it would see the write." A table can be passed to ten
@@ -804,7 +794,7 @@ export fn zero_first(t ∈ Array(Int)) (Array(Int)) where len(t) > 0 {
 
 <!-- gen go docs/book/code/state/no-param.oro -->
 ```
-gen: state-zero-first: a store writes into t, which is a frozen table, not a buffer.
+gen: zero_first: `:=` writes a `var`, and the place written here, a table, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
 ```
 
 The caller still has `t`, and did not ask for it to be altered. The message says what to do
@@ -823,20 +813,18 @@ export fn zero_first(t ∈ Array(Int)) (Array(Int)) where len(t) > 0 {
 ```js
 export function stateZeroFirst(v0) {
     const v4 = v0.length;
-    const v6 = new Array(v4).fill(0n);
-    let v5;
-    let v9 = 0;
-    let v10 = v6;
-    for (;; v9 = (v9 + 1)) {
-        if ((v9 >= v4)) {
+    const v5 = new Array(v4).fill(0n);
+    let v8 = 0;
+    let v9 = v5;
+    for (;; v8 = (v8 + 1)) {
+        if ((v8 >= v4)) {
             break;
         }
-        v10[v9] = v0[v9];
+        v9[v8] = v0[v8];
         continue;
     }
-    v10[0] = (BigInt(0));
-    v5 = v10;
-    return v5;
+    v9[0] = (BigInt(0));
+    return v9;
 }
 ```
 
@@ -866,7 +854,7 @@ export fn two_names(n ∈ 1..100) (Int) {
 
 <!-- gen go docs/book/code/state/no-alias.oro -->
 ```
-gen: docs/book/code/state/no-alias.oro: two-names: R1: the buffer b is bound to another name (a buffer is named only by its binder; spec/local.md §2.1, ADR 0052): { d = b; b := store(b, 0, 7); d(0) }
+gen: two_names: a buffer's contents are read here as they were before a store: keep what is needed of them first, or copy it with alloc (ADR 0205, P3)
 ```
 
 What should `d[0]` be? If `d = b` means "`d` is the table `b` held at that moment", it is 0.
@@ -1077,7 +1065,7 @@ export fn both(n ∈ 0..100) (Int) {
 
 <!-- gen go docs/book/code/state/no-twice.oro -->
 ```
-gen: docs/book/code/state/no-twice.oro: both: R2: the buffer b is handed to one call twice (a call borrows a buffer once; spec/local.md §2.1, ADR 0052): mix(b, b)
+gen: both: one place is lent to one call of mix twice (ADR 0205, P2)
 ```
 
 Inside `mix`, `a` and `c` would be two names for one buffer: §15.5's alias, arriving through
@@ -1184,7 +1172,7 @@ export fn f(k ∈ 0..4) (Int) {
 
 <!-- gen go docs/book/code/state/no-part.oro -->
 ```
-gen: state-f: first_two requires (0 <= k && k <= len(b) && len(b) <= len(b)) && len(b) - k >= 2 at a call, which does not follow
+gen: state-f: first_two requires len(b) >= 2, which does not follow here
 ```
 
 **Some history.** Ken Thompson's text editor moved lines this way in 1971, and he said the trick was folklore then. Jon
@@ -1269,7 +1257,7 @@ export fn run() (Int) {
 
 <!-- gen go docs/book/code/state/no-twice-cell.oro -->
 ```
-gen: docs/book/code/state/no-twice-cell.oro: run: R2: one cell is lent to one call twice, as arguments 1 and 2 of both (a call is lent a place once; spec/local.md §5, ADR 0052)
+gen: run: one place is lent to one call of both twice (ADR 0205, P2)
 ```
 
 A function given beside the cell may read another cell, and may write none: the call's own body would
@@ -1290,7 +1278,9 @@ export fn run() (Int) {
 
 <!-- gen go docs/book/code/state/no-lambda-writes.oro -->
 ```
-gen: docs/book/code/state/no-lambda-writes.oro: run: the λ that is argument 2 of inc writes m, and inc lends a place: such a call is not expanded (ADR 0144), so the write would reach nothing (spec/local.md §5). Write m after the call, from its result, or lend it too
+func StateRun() int {
+    return 6
+}
 ```
 
 And the mode is read where the call is written, by the function's name. Handed to another function,
@@ -1307,7 +1297,7 @@ export fn run() (Int) { apply(inc, 7) }
 
 <!-- gen go docs/book/code/state/no-handed.oro -->
 ```
-gen: docs/book/code/state/no-handed.oro: run: inc takes a place (`inout`), and a mode is read at a call: it is called by its name, and not bound to another or handed on, where its write would reach nothing (spec/local.md §5)
+gen: run: inc's parameter x takes a cell in scope, and is given an integer literal: a definition with a mode is called by its name, with a `var` (spec/local.md §5)
 ```
 
 This is also how a function that writes a cell carries a claim. §15.2's `twice` was handed a
@@ -1377,16 +1367,16 @@ export fn squares(dst ∈ Array(0..10000) linear) (dst' ∈ Array(0..10000) line
 <!-- gen go docs/book/code/state/handback.oro -->
 ```go
 func StateSquares(v0 []uint16) []uint16 {
-    v6 := v0
-    var v7 int = 0
-    for ; ; v7 = (v7 + 1) {
-        if (v7 < len(v6)) {
-            v6[v7] = uint16((v7 * v7))
+    var v6 int = 0
+    v7 := v0
+    for ; ; v6 = (v6 + 1) {
+        if (v6 < len(v7)) {
+            v7[v6] = uint16((v6 * v6))
             continue
         }
         break
     }
-    return v6
+    return v7
 }
 ```
 

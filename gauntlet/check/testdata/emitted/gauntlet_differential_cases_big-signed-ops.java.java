@@ -5,53 +5,36 @@ public final class gauntlet_differential_cases_big-signed-ops.java {
     private static final java.math.BigInteger oroBig1 = new java.math.BigInteger("-515379255455487307843555541690102664608845803251");
     private static final java.math.BigInteger oroBig2 = new java.math.BigInteger("-3607642645124079317255227908359348908914752654007");
     private static final java.math.BigInteger oroBig3 = new java.math.BigInteger("-515375974604087518773904808051197119110750");
-    private static final java.math.BigInteger oroBig4 = new java.math.BigInteger("-515377520732011331036461129765621272702107522001");
-    private static final java.math.BigInteger oroBig5 = new java.math.BigInteger("-867361737988403547205962240695953369140625");
-    private static final java.math.BigInteger oroBig6 = new java.math.BigInteger("-112134671628500858351345486069873246208");
+    private static final java.math.BigInteger oroBig4 = new java.math.BigInteger("-112134671628500858351345486069873246208");
 
 	public static java.math.BigInteger genCalc(int v0) {
-		final boolean v30 = (v0 == 0);
-		java.math.BigInteger v31 = null;
-		if (v30) {
-			v31 = oroBig0;
-		} else {
-			final boolean v36 = (v0 == 1);
-			if (v36) {
-				v31 = oroBig1;
-			} else {
-				final boolean v42 = (v0 == 2);
-				if (v42) {
-					v31 = oroBig2;
-				} else {
-					final boolean v49 = (v0 == 3);
-					if (v49) {
-						v31 = oroBig3;
-					} else {
-						final boolean v57 = (v0 == 4);
-						if (v57) {
-							final long v62 = (oroBig4.remainder(java.math.BigInteger.valueOf(1000003)).longValue());
-							final java.math.BigInteger v63 = (java.math.BigInteger.valueOf(v62));
-							v31 = v63;
-						} else {
-							final boolean v66 = (v0 == 5);
-							if (v66) {
-								final boolean v70 = (oroBig4.compareTo(oroBig5) < 0);
-								if (v70) {
-									final java.math.BigInteger v72 = (java.math.BigInteger.valueOf(1));
-									v31 = v72;
-								} else {
-									final java.math.BigInteger v74 = (java.math.BigInteger.valueOf(0));
-									v31 = v74;
-								}
-							} else {
-								v31 = oroBig6;
-							}
-						}
-					}
-				}
-			}
+		final boolean v2 = (v0 == 0);
+		if (v2) {
+			return oroBig0;
 		}
-		return v31;
+		final boolean v15 = (v0 == 1);
+		if (v15) {
+			return oroBig1;
+		}
+		final boolean v30 = (v0 == 2);
+		if (v30) {
+			return oroBig2;
+		}
+		final boolean v46 = (v0 == 3);
+		if (v46) {
+			return oroBig3;
+		}
+		final boolean v61 = (v0 == 4);
+		if (v61) {
+			final java.math.BigInteger v64 = (java.math.BigInteger.valueOf(-189751));
+			return v64;
+		}
+		final boolean v67 = (v0 == 5);
+		if (v67) {
+			final java.math.BigInteger v70 = (java.math.BigInteger.valueOf(1));
+			return v70;
+		}
+		return oroBig4;
 	}
 
 }

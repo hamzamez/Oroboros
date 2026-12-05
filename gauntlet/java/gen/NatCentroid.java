@@ -10,16 +10,16 @@ public final class NatCentroid {
 		for (;; v12 = (v12 + 1)) {
 			final boolean v13 = (v12 >= v5);
 			if (v13) {
-				final double v17 = (v10 + v11);
-				v9 = v17;
+				final double v16 = (v10 + v11);
+				v9 = v16;
 				break;
 			}
-			final double v21 = v0[v12];
-			final double v22 = (v10 + v21);
-			final double v23 = v1[v12];
-			final double v24 = (v11 + v23);
-			v10 = v22;
-			v11 = v24;
+			final double v19 = v0[v12];
+			final double v20 = (v10 + v19);
+			final double v21 = v1[v12];
+			final double v22 = (v11 + v21);
+			v10 = v20;
+			v11 = v22;
 			continue;
 		}
 		return v9;

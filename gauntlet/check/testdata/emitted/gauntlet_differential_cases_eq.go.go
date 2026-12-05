@@ -3,82 +3,74 @@
 package gauntlet
 
 import "maps"
-import "slices"
 
 func GenRun(v0 int) int {
-	var v13 string
+	var v5 string
 	if ((v0 & 1) == 0) {
-		v13 = "ab"
+		v5 = "ab"
 	} else {
-		v17 := ("a" + "b")
-		v19 := (v17 + "c")
-		v13 = v19
+		v11 := ("a" + "b")
+		v13 := (v11 + "c")
+		v5 = v13
 	}
-	var v22 int
-	if ((v13 == "ab")) {
-		v22 = 1
+	var v16 int
+	if ((v5 == "ab")) {
+		v16 = 1
 	} else {
-		v22 = 0
+		v16 = 0
 	}
-	v32 := (((v0 & 1) == 0) && ((v0 % 3) == 0))
-	var v38 int
-	if v32 {
-		v38 = 1
+	v22 := (v0 % 3)
+	var v32 int
+	if (((v0 & 1) == 0) && (v22 == 0)) {
+		v32 = 1
 	} else {
-		v38 = 0
+		v32 = 0
 	}
-	var v48 bool
+	var v44 int
+	var v45 int
 	if ((v0 % 3) == 0) {
-		v51 := make(map[int]int, 4)
-		v51[1] = 7
-		_, ok57 := v51[(v0 % 3)]
-		v57 := 1
-		if ok57 {
-			v57 = 0
-		}
-		v48 = (1 == v57)
+		v44, v45 = 1, 0
 	} else {
-		v63 := make(map[int]int, 4)
-		v63[1] = 7
-		v70, ok69 := v63[(v0 % 3)]
-		v69 := 1
-		if ok69 {
-			v69 = 0
-		}
-		v48 = ((0 == v69) && ((v0 & 3) == v70))
+		v44, v45 = 0, (v0 & 3)
 	}
-	var v79 int
-	if v48 {
-		v79 = 1
+	v56 := make(map[int]int, 4)
+	v56[1] = 7
+	v62, ok61 := v56[(v0 % 3)]
+	v61 := 1
+	if ok61 {
+		v61 = 0
+	}
+	var v71 int
+	if ((v44 == v61) && (v45 == v62)) {
+		v71 = 1
 	} else {
-		v79 = 0
+		v71 = 0
 	}
-	v88 := []byte{byte((v0 % 3)), 1}
-	v92 := []byte{byte((v0 & 1)), 1}
-	var v94 int
-	if (slices.Equal(v88, v92)) {
-		v94 = 1
+	var v93 int
+	if (((v0 % 3) == (v0 & 1)) || false) {
+		v93 = 1
 	} else {
-		v94 = 0
+		v93 = 0
 	}
-	v102 := make(map[int]int, 8)
-	v102[(v0 % 3)] = 1
-	v102[1] = 2
-	v112 := make(map[int]int, 8)
-	v112[1] = 1
-	v112[(v0 % 3)] = 2
-	var v121 int
-	if (maps.Equal(v102, v112)) {
-		v121 = 1
+	v106 := make(map[int]int, 8)
+	v106[(v0 % 3)] = 1
+	v106[1] = 2
+	v116 := make(map[int]int, 8)
+	v116[1] = 1
+	v116[(v0 % 3)] = 2
+	v123 := (maps.Equal(v106, v116))
+	var v124 int
+	if v123 {
+		v124 = 1
 	} else {
-		v121 = 0
+		v124 = 0
 	}
-	var v134 int
+	var v137 int
 	if (((v0 > 4) == ((v0 & 1) == 1))) {
-		v134 = 1
+		v137 = 1
 	} else {
-		v134 = 0
+		v137 = 0
 	}
-	return (((((v22 + (2 * v38)) + (4 * v79)) + (8 * v94)) + (16 * v121)) + (32 * v134))
+	return (((((v16 + (2 * v32)) + (4 * v71)) + (8 * v93)) + (16 * v124)) + (32 * v137))
 }
 

@@ -816,11 +816,11 @@ export fn halved(n ∈ 0..1000) (0..100) { clamp(n / 2) }
 <!-- gen go docs/book/code/def/emitted.oro -->
 ```go
 func DefHalved(v0 int) int {
-    v10 := (v0 >> 1)
-    if (v10 > 100) {
+    v2 := (v0 >> 1)
+    if (v2 > 100) {
         return 100
     }
-    return v10
+    return v2
 }
 …
 func DefSmall(v0 int) int {
@@ -852,25 +852,25 @@ export fn both(a ∈ 0..65536, b ∈ 0..65536) (Int) { sum_below(a) - sum_below(
 <!-- gen go docs/book/code/def/copies.oro -->
 ```go
 func DefBoth(v0 int, v1 int) int {
-    var v26 int = 0
-    var v27 int = 0
-    for ; ; v26 = (v26 + 1) {
-        if (v26 < v0) {
-            v27 = (v27 + v26)
+    var v5 int = 0
+    var v6 int = 0
+    for ; ; v5 = (v5 + 1) {
+        if (v5 < v0) {
+            v6 = (v6 + v5)
             continue
         }
         break
     }
-    var v39 int = 0
-    var v40 int = 0
-    for ; ; v39 = (v39 + 1) {
-        if (v39 < v1) {
-            v40 = (v40 + v39)
+    var v18 int = 0
+    var v19 int = 0
+    for ; ; v18 = (v18 + 1) {
+        if (v18 < v1) {
+            v19 = (v19 + v18)
             continue
         }
         break
     }
-    return (v27 - v40)
+    return (v6 - v19)
 }
 ```
 
@@ -902,17 +902,9 @@ export fn four(a ∈ 0..65536, b ∈ 0..65536, c ∈ 0..65536, d ∈ 0..65536) (
 
 <!-- gen windows docs/book/code/def/kept.oro -->
 ```llvm
-note: 1 definition(s) kept as functions, 0 inlined by their contracts
-note: sum-below (kept): 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: def-four: 11 of 11 integer operations bounded; 4 of 4 loop(s) proven terminating
 …
-  %v63 = call i64 @sum_below(i64 %v0)
-  %v64 = call i64 @sum_below(i64 %v1)
-  %v65 = add nuw nsw i64 %v63, %v64
-  %v66 = call i64 @sum_below(i64 %v2)
-  %v67 = add nuw nsw i64 %v65, %v66
-  %v68 = call i64 @sum_below(i64 %v3)
-…
-define range(i64 0, 4294901761) i64 @sum_below(i64 range(i64 0, 65537) %v0) #0 {
+define i64 @def_four(i64 range(i64 0, 65537) %v0, i64 range(i64 0, 65537) %v1, i64 range(i64 0, 65537) %v2, i64 range(i64 0, 65537) %v3) #0 {
 ```
 
 One function, four calls. Its header states what was proven of it, an argument in `0..65536` and a

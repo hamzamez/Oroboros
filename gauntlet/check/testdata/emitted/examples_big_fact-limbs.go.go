@@ -5,17 +5,17 @@ package gauntlet
 import "math/big"
 
 func GenFactLimbs(v0 int) *big.Int {
-	v10 := (big.NewInt(int64(1)))
-	v13 := v10
-	var v14 int = 2
-	for ; ; v14 = (v14 + 1) {
-		if (v14 > v0) {
+	v2 := (big.NewInt(int64(1)))
+	v5 := v2
+	var v6 int = 2
+	for ; ; v6 = (v6 + 1) {
+		if (v6 > v0) {
 			break
 		}
-		v21 := (v13.Mul(v13, (big.NewInt(int64(v14)))))
-		v13 = v21
+		v13 := (v5.Mul(v5, (big.NewInt(int64(v6)))))
+		v5 = v13
 		continue
 	}
-	return v13
+	return v5
 }
 

@@ -3,43 +3,41 @@
 package gauntlet
 
 func GenCountPrimes(v0 int) int {
-	v10 := make([]bool, v0)
-	var v9 []bool
-	v13 := v10
-	var v14 int = 2
-	for ; ; v14 = (v14 + 1) {
-		if ((v14 * v14) >= v0) {
+	v5 := make([]bool, v0)
+	var v8 int = 2
+	v9 := v5
+	for ; ; v8 = (v8 + 1) {
+		if ((v8 * v8) >= v0) {
 			break
 		}
-		if v13[v14] {
+		if v9[v8] {
 			continue
 		}
-		v24 := v13
-		var v25 int = (v14 * v14)
+		var v21 int = (v8 * v8)
+		v22 := v9
 		for {
-			if (v25 < v0) {
-				v24[v25] = true
-				v25 = (v25 + v14)
+			if (v21 < v0) {
+				v22[v21] = true
+				v21 = (v21 + v8)
 				continue
 			}
 			break
 		}
-		v13 = v24
+		v9 = v22
 		continue
 	}
-	v9 = v13
-	var v39 int = 0
-	var v40 int = 2
-	for ; ; v40 = (v40 + 1) {
-		if (v40 >= v0) {
+	var v37 int = 0
+	var v38 int = 2
+	for ; ; v38 = (v38 + 1) {
+		if (v38 >= v0) {
 			break
 		}
-		if v9[v40] {
+		if v9[v38] {
 			continue
 		}
-		v39 = (v39 + 1)
+		v37 = (v37 + 1)
 		continue
 	}
-	return v39
+	return v37
 }
 

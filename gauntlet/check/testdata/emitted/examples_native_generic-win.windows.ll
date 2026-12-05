@@ -5,6 +5,13 @@ target triple = "x86_64-pc-windows-msvc"
 
 define double @gen_sum_of(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
+  %v1 = load i64, ptr %v0
+  %v2 = call double @"reduce_over~55c00b365e"(ptr %v0)
+  ret double %v2
+}
+
+define internal double @"reduce_over~55c00b365e"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+entry:
   %.s3 = alloca double
   %.s4 = alloca i64
   %.s8 = alloca double
@@ -23,11 +30,11 @@ entry:
 .else7:
   %.d9 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e10 = getelementptr inbounds double, ptr %.d9, i64 %v6
-  %v14 = load double, ptr %.e10
-  %v15 = fadd double %v5, %v14
-  %v17 = add nuw nsw i64 %v6, 1
-  store double %v15, ptr %.s3
-  store i64 %v17, ptr %.s4
+  %v12 = load double, ptr %.e10
+  %v13 = fadd double %v5, %v12
+  %v15 = add nuw nsw i64 %v6, 1
+  store double %v13, ptr %.s3
+  store i64 %v15, ptr %.s4
   br label %.head1
 .exit2:
   %v4 = load double, ptr %.s8

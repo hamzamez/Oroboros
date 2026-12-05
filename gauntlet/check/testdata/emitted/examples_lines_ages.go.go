@@ -7,69 +7,83 @@ import "fmt"
 import "os"
 
 func GenMain() int {
-	var v26c string
-	var v27c int
+	var v29c string
+	var v30c int
 	v0 := (os.Stdin)
 	v1 := (bufio.NewScanner(v0))
-	var v9 int = 0
-	var v10 int = 0
-	var v11 string = ""
-	var v12 int = -1
-	var v13 int = 0
-	var v14 int = 0
-	var v8 int
-	for ; ; v14 = (v14 + 1) {
-		v15 := (v1.Scan())
-		if v15 {
-			if (v14 >= 16777216) {
+	var v15 int = 0
+	var v16 int = 0
+	var v17 int = 0
+	var v18 string = ""
+	var v19 int = -1
+	var v20 int = 0
+	var v14 int
+	for ; ; v15 = (v15 + 1) {
+		v21 := (v1.Scan())
+		if v21 {
+			if (v15 >= 16777216) {
 				fmt.Println("ages: more than 16777216 lines")
-				v8 = 1
+				v14 = 1
 				break
 			}
-			v25 := (v1.Text())
-			v26c = ""
-			v26 := &v26c
-			v27c = 0
-			v27 := &v27c
-			_, v30 := fmt.Sscan(v25, v26, v27)
-			v31 := *v26
-			v32 := *v27
-			if ((v30 == nil) && ((v32 >= 0) && ((v32 <= 150) && (v9 < 16777216)))) {
-				v57 := (v9 + 1)
-				v58 := (v10 + v32)
-				if (v32 > v12) {
-					v9, v10, v11, v12 = v57, v58, v31, v32
+			v28 := (v1.Text())
+			v29c = ""
+			v29 := &v29c
+			v30c = 0
+			v30 := &v30c
+			_, v33 := fmt.Sscan(v28, v29, v30)
+			var v35 int
+			if (v33 == nil) {
+				v35 = 0
+			} else {
+				v35 = 1
+			}
+			v38 := *v29
+			v39 := *v30
+			if (((v35 == 0) || false) && ((v39 >= 0) && ((v39 <= 150) && (v16 < 16777216)))) {
+				v75 := (v16 + 1)
+				v76 := (v17 + v39)
+				if (v39 > v19) {
+					v16, v17, v18, v19 = v75, v76, v38, v39
 					continue
 				}
-				v9, v10 = v57, v58
+				v16, v17 = v75, v76
 				continue
 			}
-			var v66 int
-			if (v13 < 16777216) {
-				v66 = (v13 + 1)
+			var v84 int
+			if (v20 < 16777216) {
+				v84 = (v20 + 1)
 			} else {
-				v66 = v13
+				v84 = v20
 			}
-			v13 = v66
+			v20 = v84
 			continue
 		}
-		v71 := (v1.Err())
-		v72 := (v71 == nil)
-		if v72 {
-			if (v9 == 0) {
+		v89 := (v1.Err())
+		v90 := (v89 == nil)
+		var v91 int
+		if v90 {
+			v91 = 0
+		} else {
+			v91 = 1
+		}
+		var v96 int
+		if (v91 == 1) {
+			fmt.Println("ages: cannot read standard input")
+			v96 = 1
+		} else {
+			if (v16 == 0) {
 				fmt.Println("no people")
 			} else {
-				fmt.Printf("%d people, mean age %d, oldest %s (%d)\n", v9, (v10 / v9), v11, v12)
+				fmt.Printf("%d people, mean age %d, oldest %s (%d)\n", v16, (v17 / v16), v18, v19)
 			}
-			fmt.Printf("%d lines skipped\n", v13)
-			v8 = 0
-			break
+			fmt.Printf("%d lines skipped\n", v20)
+			v96 = 0
 		}
-		fmt.Println("ages: cannot read standard input")
-		v8 = 1
+		v14 = v96
 		break
 	}
-	os.Exit(v8)
-	return v8
+	os.Exit(v14)
+	return v14
 }
 

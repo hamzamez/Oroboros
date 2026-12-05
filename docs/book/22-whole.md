@@ -405,7 +405,7 @@ Chapter 11: a `case` answers for every tag.
 
 <!-- gen go docs/book/code/whole/no-end.oro -->
 ```
-gen: whole-main: #nl67[i] is an indexing, and i < len(#nl67) does not follow
+gen: whole-main: src[i] is an indexing, and i < len(src) does not follow
 ```
 
 Chapter 14. The loop runs while `i <= len(src)`, and at `i == len(src)` there is no byte.
@@ -417,7 +417,7 @@ own, which is a wart.)
 
 <!-- gen go docs/book/code/whole/no-places.oro -->
 ```
-gen: whole-main: price's parameter places, declared in 0..2, requires places <= 2 at a call, which does not follow
+gen: whole-main: price's parameter places is in 0..2, which is not proven here
 ```
 
 Chapter 7: a parameter's set is an obligation at the call. Without the guard, `places` can
@@ -470,21 +470,21 @@ you believe near where you believe it, and the refusal moves there.
 ```go
 func WholeMain() string {
     v2, v3 := os.ReadFile("docs/book/code/whole/purchases.txt")
+    var v5 int
+    var v6 []byte
     if (v3 == nil) {
-        if (len(v2) >= 65536) {
-            fmt.Println("file is too large")
-            return "file is too large"
-        }
-        var v25 int = 0
-        var v26 int = 0
-        var v27 bool = false
-        var v28 int = 0
-        var v29 int = 0
-        var v30 int = 0
-        var v31 bool = false
-        var v32 int = 0
-        var v24 string
-        for ; ; v32 = (v32 + 1) {
+        v5, v6 = 0, v2
+    } else {
+        v5, v6 = 1, nil
+    }
+    var v12 int
+    var v13 []byte
+    if (v5 == 0) {
+        v12, v13 = 0, v6
+    } else {
+        v12, v13 = 1, nil
+    }
+    if (v12 == 1) {
 ```
 
 The first seventeen lines of the Go, and every source construct can be found in them.

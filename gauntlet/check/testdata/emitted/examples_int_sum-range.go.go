@@ -3,15 +3,15 @@
 package gauntlet
 
 func GenSumRange(v0 int) int {
-	var v12 int = 0
-	var v13 int = 0
-	for ; ; v12 = (v12 + 1) {
-		if (v12 >= v0) {
+	var v8 int = 0
+	var v9 int = 0
+	for ; ; v8 = (v8 + 1) {
+		if (v8 >= v0) {
 			break
 		}
-		v13 = (v13 + v12)
+		v9 = (v9 + v8)
 		continue
 	}
-	return v13
+	return v9
 }
 

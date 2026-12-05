@@ -25,21 +25,21 @@ func GenDecimal(v0 uint64, v1 uint64) string {
 			v3 = ((strconv.FormatUint(uint64(v5), 10)) + v6)
 			break
 		}
-		v26 := ((v4 / uint64(1000000000000000000)))
-		v30 := ((v4 % uint64(1000000000000000000)))
-		v34h, _ := bits.Div64(uint64(v30), uint64(v5), uint64(uint64(1000000000000000000)))
-		v34 := uint64(v34h)
-		var v43 int = 0
-		var v44 int = int((bits.Rem64(uint64(v4), uint64(v5), uint64(uint64(1000000000000000000)))))
-		var v45 string = ""
-		for ; ; v43 = (v43 + 1) {
-			if (v43 >= 18) {
+		v25 := ((v4 / uint64(1000000000000000000)))
+		v29 := ((v4 % uint64(1000000000000000000)))
+		v33h, _ := bits.Div64(uint64(v29), uint64(v5), uint64(uint64(1000000000000000000)))
+		v33 := uint64(v33h)
+		var v42 int = 0
+		var v43 int = int((bits.Rem64(uint64(v4), uint64(v5), uint64(uint64(1000000000000000000)))))
+		var v44 string = ""
+		for ; ; v42 = (v42 + 1) {
+			if (v42 >= 18) {
 				break
 			}
-			v44, v45 = (v44 / 10), ((string(rune((48 + (v44 % 10))))) + v45)
+			v43, v44 = (v43 / 10), ((string(rune((48 + (v43 % 10))))) + v44)
 			continue
 		}
-		v4, v5, v6 = v26, v34, (v45 + v6)
+		v4, v5, v6 = v25, v33, (v44 + v6)
 		continue
 	}
 	return v3
@@ -64,12 +64,12 @@ func GenMulw(v0 uint64, v1 uint64, v2 uint64) (uint64, uint64, int) {
 	v9h, v10h := bits.Add64(uint64(v6), uint64(v3), uint64(uint64(0)))
 	v9 := uint64(v9h)
 	v10 := uint64(v10h)
-	var v23 int
+	var v22 int
 	if (((v5 == uint64(0))) && ((int(v10)) == 0)) {
-		v23 = 0
+		v22 = 0
 	} else {
-		v23 = 1
+		v22 = 1
 	}
-	return v9, v4, v23
+	return v9, v4, v22
 }
 

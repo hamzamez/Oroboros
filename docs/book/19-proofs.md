@@ -109,7 +109,7 @@ export fn main() {
 
 <!-- build go docs/book/code/claims/no-split.oro -->
 ```
-build: split: split: the body does not establish its `ensure`: 0 <= n && n <= 1000 ⇒ n - n / 2 <= n / 2 && n - n / 2 + n / 2 == n does not follow from the parameters' sets and its `where`
+build: split: the body does not establish its `ensure`, `result#0` <= `result#1` && `result#0` + `result#1` == n
 ```
 
 The two came in the wrong order, and the claim says so: with `a` the rest and `b` the half, `a <= b` would be
@@ -165,7 +165,7 @@ export fn main() { io.print_int(if leap(2024) { 1 } else { 0 }) }
 
 <!-- gen go docs/book/code/claims/no-leap.oro -->
 ```
-gen: leap: leap: the body does not establish its `ensure`: 1 <= y && y <= 9999 ⇒ (y % 400 == 0 ⇔ (∃ k ∈ `Int` : y == 4 * k) && !(∃ k ∈ `Int` : y == 200 * k) || (∃ k ∈ `Int` : y == 400 * k)) does not follow from the parameters' sets and its `where`
+gen: leap: the body does not establish its `ensure`, result ⇔ (∃ k ∈ `Int` : y == 4 * k) && !(∃ k ∈ `Int` : y == 200 * k) || (∃ k ∈ `Int` : y == 400 * k)
 ```
 
 The year that shows the mistake is 1900: 100 divides it and 200 does not, so the body says "not a
@@ -231,7 +231,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/claims/no-assert.oro -->
 ```
-gen: claims-main: an `assert` does not follow at its point: 2 * m == k + 10
+gen: claims-main: an `assert` does not follow at its point: 2 * m == lo + hi
 ```
 
 For k = 1, `lo + hi` is 11, and no m has 2m = 11: the midpoint is 5. What does hold is that m is between the two,
@@ -293,11 +293,7 @@ export fn main() { io.print_int(least(array { 3, 1, 2 })) }
 
 <!-- gen go docs/book/code/claims/no-least.oro -->
 ```
-gen: claims-main: least requires ∀ i ∈ 0..2 : ∀ j ∈ 0..2 : i <= j ⇒ `array`(3, 1, 2)(i) <= `array`(3, 1, 2)(j) at a call, which does not follow
-  known: nothing
-  A definition's declared parameter range and `where` are obligations at every call it is
-  inlined into (ADR 0028). Prove the argument in range — narrow it, or declare the range of
-  what it comes from — or widen the declaration if the definition is right outside it.
+gen: main: least's `where` is false at a call: least requires 0 <= 1 ⇒ a(0) <= a(1), which is false, with a = a table
 ```
 
 In a message a read `a[i]` shows as `a(i)`, since a table is a function of its positions (chapter
@@ -353,11 +349,7 @@ export fn main() { io.print_int(max(array { 3, 1, 4, 1, 5, 9, 2, 6 })) }
 
 <!-- gen go docs/book/code/claims/no-max.oro -->
 ```
-gen: max: max: a loop's invariant does not hold at every iteration: it is not kept by every `again`, ∀ j ∈ 0..i - 1 : a(j) <= m
-  known: assumed -len(a) + +1 <= 0, assumed -len(a) <= 0 (fact len-nonneg)
-  `invariant I` is Hoare's rule (j.md §2.8): I holds on entry and is kept by every `again`,
-  assuming I; then it holds at every iteration. Prove it, strengthen it until it is kept, or
-  drop it.
+gen: main: a loop's invariant does not hold at every iteration: it is not kept by every `again`, ∀ j ∈ 0..i - 1 : a(j) <= m
 ```
 
 With the greater one kept:
@@ -457,8 +449,7 @@ hi, …)`: keep the midpoint in the part still to search, although it has just b
 
 <!-- gen go docs/book/code/claims/no-bsearch.oro -->
 ```
-gen: search: search: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= lo && lo <= hi && hi <= len(a) && m == lo + (hi - lo) / 2 && (∀ k ∈ 0..lo - 1 : a(k) < t) && (∀ k ∈ hi..len(a) - 1 : t < a(k))
-…
+gen: main: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= lo && lo <= hi && hi <= len(a) && m == lo + (hi - lo) / 2 && (∀ k ∈ 0..lo - 1 : a(k) < t) && (∀ k ∈ hi..len(a) - 1 : t < a(k))
 ```
 
 Refused. The third value handed to `again` is still the midpoint of `m + 1` and `hi`, which is
@@ -517,7 +508,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/claims/no-pmax.oro -->
 ```
-gen: pmax: pmax: a loop's invariant does not hold at every iteration: it is not kept by every `again`, ∀ j ∈ 0..i - 1 : m(j) >= t(j)
+gen: claims-main: a loop's invariant does not hold at every iteration: it is not kept by every `again`, ∀ j ∈ 0..i - 1 : m(j) >= t(j)
 ```
 
 With the greater one stored:
@@ -586,9 +577,7 @@ export fn main() { io.print_int(last_zero(array { 3, 1, 0 })) }
 
 <!-- gen go docs/book/code/claims/no-zero.oro -->
 ```
-gen: claims-main: an `assert` does not follow at its point: ∃ i ∈ 0..len(a) - 2 : a(i) == 0
-  known: assumed -len(a) <= 0 (fact len-nonneg), assumed (utf8-valid a)
-  An assertion is a claim the program makes there (ADR 0062, 0145), decided from the facts in scope, every quantifier by its polarity: proven, or the program is refused.
+gen: claims-main: an `assert` is false: ∃ i ∈ 0..len(a) - 2 : a(i) == 0
 ```
 
 Over the whole table, the last position is the range's end, and there the `where` gives the 0:
@@ -639,7 +628,7 @@ export fn main() {
 
 <!-- build go docs/book/code/claims/no-fill.oro -->
 ```
-build: fill: fill: the body does not establish its `ensure`: 0 <= v && v <= 9 ⇒ (∀ i ∈ 0..len(b) - 1 : #vb(i) == v) does not follow from the parameters' sets and its `where`
+build: fill: the body does not establish its `ensure`, ∀ i ∈ 0..len(b) - 1 : `b'`(i) == v
 ```
 
 The loop begins at 1, so `b[0]` is whatever it was. Begun at 0, the invariant at the loop's end is the claim:
@@ -689,7 +678,7 @@ export fn first(a ∈ 0..1000) (Int) { digits(a, 4)[0] }
 
 <!-- gen go docs/book/code/claims/no-digits.oro -->
 ```
-gen: digits: the body does not establish that its result is in Array(0..9): its elements are [0, 1000]
+gen: digits: the body does not establish that its result is in Array(0..9)
 ```
 
 `a / 111` is at most 9, and `b` may be anything up to 1000. The last digit of `b` is one:
@@ -725,7 +714,7 @@ export fn pair(n ∈ 0..1000) (Int) {
 
 <!-- gen go docs/book/code/claims/no-lend.oro -->
 ```
-gen: claims-pair: total takes a table in Array(0..9), and an element of t1 is not proven in 0..9 at a call
+gen: claims-pair: total's parameter b is in buffer(0..9), which is not proven here
 ```
 
 and the function owes it of what it leaves there. A buffer of nines is in `Array(0..9)`, and one element more than
@@ -779,8 +768,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/claims/no-larger.oro -->
 ```
-gen: larger: larger: the body does not establish its `ensure`: c(x, x) >= 0 && c(x, y) >= 0 does not follow from the parameters' sets and its `where`
-  known: assumed -c(x, y) <= 0, assumed -c(x, y) <= 0
+gen: larger: the body does not establish its `ensure`, c(result, x) >= 0 && c(result, y) >= 0
 ```
 
 The `ensure` is decided once, at the definition, for every function the set holds, so the compiler
@@ -838,7 +826,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/claims/no-larger-call.oro -->
 ```
-gen: claims-main: larger requires ∀ u ∈ `Int` : ∀ v ∈ `Int` : u == 0 - v at a call, which does not follow
+gen: claims-main: larger's `where` is false at a call: larger requires ∀ u ∈ `Int` : ∀ v ∈ `Int` : c(u, v) == 0 - c(v, u), which does not hold
 ```
 
 The call also owes `pure`: a λ that writes a cell, or prints, is refused there, since its two answers
@@ -875,9 +863,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/claims/no-before3.oro -->
 ```
-gen: before3: before3: the body does not establish its `ensure`: (∀ u ∈ `Int` : ∀ v ∈ `Int` : c(u, v) == 0 - c(v, u)) && c(a, b) <= 0 && c(b, d) <= 0 ⇒ c(a, d) <= 0 does not follow from the parameters' sets and its `where`
-  known: assumed c(a, b) <= 0, assumed c(b, d) <= 0
-  A declared result is a claim decided at its definition (ADR 0072), a formula by the logic's own procedures (ADR 0145): every quantifier taken by its polarity, the rest by the Omega test. Fix the body, or the claim, or narrow a parameter's set.
+gen: before3: the body does not establish its `ensure`, c(a, d) <= 0
 ```
 
 The message shows the name unfolded: the set is its law. And the law is not enough, since "a is
@@ -941,9 +927,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/claims/no-outside.oro -->
 ```
-gen: before3: before3: the body does not establish its `ensure`: ((((∀ u ∈ 0..9 : ∀ v ∈ 0..9 : c(u, v) == 0 - c(v, u)) && (∀ u ∈ 0..9 : ∀ v ∈ 0..9 : ∀ w ∈ 0..9 : c(u, v) <= 0 && c(v, w) <= 0 ⇒ c(u, w) <= 0)) && c(a, b) <= 0 && c(b, d) <= 0) && 0 <= a && a <= 9) && 0 <= d && d <= 9 ⇒ c(a, d) <= 0 does not follow from the parameters' sets and its `where`
-  known: assumed c(a, b) <= 0, assumed c(b, d) <= 0, assumed -a <= 0, assumed a + -9 <= 0, assumed -d <= 0, assumed d + -9 <= 0
-  A declared result is a claim decided at its definition (ADR 0072), a formula by the logic's own procedures (ADR 0145): every quantifier taken by its polarity, the rest by the Omega test. Fix the body, or the claim, or narrow a parameter's set.
+gen: before3: the body does not establish its `ensure`, c(a, d) <= 0
 ```
 
 With `b ∈ 0..9` it is proven, as `before3` was over `Int`.
@@ -1095,7 +1079,7 @@ export fn parity(n ∈ -100..100, t ∈ Array(Int)) (Int) where len(t) == 2 { t[
 
 <!-- gen go docs/book/code/claims/no-rem.oro -->
 ```
-gen: claims-parity: t[n % 2] is an indexing, and 0 <= n % 2 does not follow
+gen: claims-parity: t[n % 2] is an indexing, and 0 <= n %% 2 does not follow
 ```
 
 <!-- file docs/book/code/claims/no-unequal.oro -->
@@ -1105,8 +1089,7 @@ export fn ratio(a ∈ 0..9, b ∈ 0..9) (Int) where a != b { 100 / (a - b) }
 
 <!-- gen go docs/book/code/claims/no-unequal.oro -->
 ```
-gen: claims-ratio: `/` requires a - b != 0, which does not follow
-  known: assumed ne(a,b), assumed -a <= 0, assumed a + -9 <= 0, assumed -b <= 0, assumed b + -9 <= 0
+note: claims-ratio: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
 ```
 
 The fact is right there in the list, `ne(a,b)`, and the goal is the same statement moved
@@ -1129,9 +1112,7 @@ export fn main() { io.print_int(if ends(array { 1, 2, 3 }) { 1 } else { 0 }) }
 
 <!-- gen go docs/book/code/claims/no-steps.oro -->
 ```
-gen: ends: ends: the body does not establish its `ensure`: len(a) >= 1 && (∀ i ∈ 0..len(a) - 2 : a(i) <= a(i + 1)) ⇒ a(0) <= a(len(a) - 1) does not follow from the parameters' sets and its `where`
-  known: assumed -len(a) + +1 <= 0, assumed -len(a) <= 0 (fact len-nonneg)
-  A declared result is a claim decided at its definition (ADR 0072), a formula by the logic's own procedures (ADR 0145): every quantifier taken by its polarity, the rest by the Omega test. Fix the body, or the claim, or narrow a parameter's set.
+gen: ends: the body does not establish its `ensure`, result
 ```
 
 "Each element at most the next" is a true way to say *sorted*, and from it the first is at most
@@ -1257,7 +1238,7 @@ export fn name(n ∈ 0..9) (String) { n }
 
 <!-- gen go docs/book/code/claims/no-number.oro -->
 ```
-gen: name: n is 0..9, but String is required here
+gen: claims_name: its header declares result String, and the body yields 0..9
 ```
 
 <!-- file docs/book/code/claims/no-table.oro -->
@@ -1267,7 +1248,7 @@ export fn bump(t ∈ Array(Int)) (Int) { t + 1 }
 
 <!-- gen go docs/book/code/claims/no-table.oro -->
 ```
-gen: bump: in argument 1 of `+`: t is Array(Int), but Int is required here
+gen: bump: in argument 1 of `+`: a table is a table, but Int is required here
 ```
 
 "`n` is 0..9, but String is required": a number is not a member of the set of strings. That

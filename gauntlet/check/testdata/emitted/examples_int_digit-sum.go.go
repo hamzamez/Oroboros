@@ -3,15 +3,15 @@
 package gauntlet
 
 func GenDigitSum(v0 int) int {
-	var v11 int = v0
-	var v12 int = 0
+	var v7 int = v0
+	var v8 int = 0
 	for {
-		if (v11 <= 0) {
+		if (v7 <= 0) {
 			break
 		}
-		v11, v12 = (v11 / 10), (v12 + (v11 % 10))
+		v7, v8 = (v7 / 10), (v8 + (v7 % 10))
 		continue
 	}
-	return v12
+	return v8
 }
 

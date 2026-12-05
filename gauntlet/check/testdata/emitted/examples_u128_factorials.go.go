@@ -22,50 +22,50 @@ func GenMain() int {
 			v6 = 0
 			break
 		}
-		v26 := v8
-		v27 := v9
-		var v28 string = ""
-		var v25 string
+		v25 := v8
+		v26 := v9
+		var v27 string = ""
+		var v24 string
 		for {
-			if (((v26 == uint64(0))) && ((v27 < uint64(1000000000000000000)))) {
-				v25 = ((strconv.FormatUint(uint64(v27), 10)) + v28)
+			if (((v25 == uint64(0))) && ((v26 < uint64(1000000000000000000)))) {
+				v24 = ((strconv.FormatUint(uint64(v26), 10)) + v27)
 				break
 			}
-			v48 := ((v26 / uint64(1000000000000000000)))
-			v52 := ((v26 % uint64(1000000000000000000)))
-			v56h, _ := bits.Div64(uint64(v52), uint64(v27), uint64(uint64(1000000000000000000)))
-			v56 := uint64(v56h)
-			var v65 int = 0
-			var v66 int = int((bits.Rem64(uint64(v26), uint64(v27), uint64(uint64(1000000000000000000)))))
-			var v67 string = ""
-			for ; ; v65 = (v65 + 1) {
-				if (v65 >= 18) {
+			v46 := ((v25 / uint64(1000000000000000000)))
+			v50 := ((v25 % uint64(1000000000000000000)))
+			v54h, _ := bits.Div64(uint64(v50), uint64(v26), uint64(uint64(1000000000000000000)))
+			v54 := uint64(v54h)
+			var v63 int = 0
+			var v64 int = int((bits.Rem64(uint64(v25), uint64(v26), uint64(uint64(1000000000000000000)))))
+			var v65 string = ""
+			for ; ; v63 = (v63 + 1) {
+				if (v63 >= 18) {
 					break
 				}
-				v66, v67 = (v66 / 10), ((string(rune((48 + (v66 % 10))))) + v67)
+				v64, v65 = (v64 / 10), ((string(rune((48 + (v64 % 10))))) + v65)
 				continue
 			}
-			v26, v27, v28 = v48, v56, (v67 + v28)
+			v25, v26, v27 = v46, v54, (v65 + v27)
 			continue
 		}
-		fmt.Println(v7, v25)
-		v87 := (v7 + 1)
-		v89h, v90h := bits.Mul64(uint64(v9), uint64(uint64(v87)))
+		fmt.Println(v7, v24)
+		v84 := (v7 + 1)
+		v86h, v87h := bits.Mul64(uint64(v9), uint64(uint64(v84)))
+		v86 := uint64(v86h)
+		v87 := uint64(v87h)
+		v89h, v90h := bits.Mul64(uint64(v8), uint64(uint64(v84)))
 		v89 := uint64(v89h)
 		v90 := uint64(v90h)
-		v92h, v93h := bits.Mul64(uint64(v8), uint64(uint64(v87)))
-		v92 := uint64(v92h)
+		v93h, v94h := bits.Add64(uint64(v90), uint64(v86), uint64(uint64(0)))
 		v93 := uint64(v93h)
-		v96h, v97h := bits.Add64(uint64(v93), uint64(v89), uint64(uint64(0)))
-		v96 := uint64(v96h)
-		v97 := uint64(v97h)
-		var v112 int
-		if (((v92 == uint64(0))) && ((int(v97)) == 0)) {
-			v112 = 0
+		v94 := uint64(v94h)
+		var v106 int
+		if (((v89 == uint64(0))) && ((int(v94)) == 0)) {
+			v106 = 0
 		} else {
-			v112 = 1
+			v106 = 1
 		}
-		v8, v9, v10 = v96, v90, v112
+		v8, v9, v10 = v93, v87, v106
 		continue
 	}
 	return v6

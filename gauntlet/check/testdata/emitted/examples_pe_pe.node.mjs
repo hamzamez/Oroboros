@@ -4,396 +4,413 @@ export function genMain() {
 	const v0 = (process.argv.slice(1));
 	if ((v0.length < 2)) {
 		console.log("usage: pe FILE [OUT]");
-		return 0;
-	}
-	const v11 = new Uint8Array(4096);
-	let v10;
-	let v15, v16;
-	try { const $oroF = fs.openSync(v0[1], "r"); try { let $oroN = 0; while ($oroN < v11.length) { const $oroK = fs.readSync($oroF, v11, $oroN, v11.length - $oroN, 0 + $oroN); if ($oroK === 0) break; $oroN += $oroK; } v15 = $oroN; } finally { fs.closeSync($oroF); } v16 = null; } catch (e) { v15 = 0; v16 = e; }
-	if ((v16 === null)) {
-		if (((v15 < 64) || (!((v11[0] + ((v11[1] * 2 ** 8))) === 23117)))) {
-			console.log("pe: not an MZ file");
-			v10 = 0;
+	} else {
+		const v9 = new Uint8Array(4096);
+		let v13, v14;
+		try { const $oroF = fs.openSync(v0[1], "r"); try { let $oroN = 0; while ($oroN < v9.length) { const $oroK = fs.readSync($oroF, v9, $oroN, v9.length - $oroN, 0 + $oroN); if ($oroK === 0) break; $oroN += $oroK; } v13 = $oroN; } finally { fs.closeSync($oroF); } v14 = null; } catch (e) { v13 = 0; v14 = e; }
+		if ((((((v14 === null) ? 0 : 1) === 0) ? 0 : 1) === 1)) {
+			console.log("pe: cannot read that file");
 		} else {
-			const v55 = (((v11[60] + ((v11[61] * 2 ** 8))) + ((v11[62] * 2 ** 16))) + ((v11[63] * 2 ** 24)));
-			if ((((v55 + 24) > v15) || (!((((v11[v55] + ((v11[(v55 + 1)] * 2 ** 8))) + ((v11[(v55 + 2)] * 2 ** 16))) + ((v11[(v55 + 3)] * 2 ** 24))) === 17744)))) {
-				console.log("pe: no PE header");
-				v10 = 0;
+			if (((v13 < 64) || (!((v9[0] + ((v9[1] * 2 ** 8))) === 23117)))) {
+				console.log("pe: not an MZ file");
 			} else {
-				const v98 = (v55 + 6);
-				const v109 = (v11[v98] + ((v11[(v98 + 1)] * 2 ** 8)));
-				const v111 = (v55 + 20);
-				const v122 = (v11[v111] + ((v11[(v111 + 1)] * 2 ** 8)));
-				const v124 = (v55 + 24);
-				const v125 = (v124 + v122);
-				const v129 = (v55 + 4);
-				let v143 = 0;
-				let v144 = (v11[v129] + ((v11[(v129 + 1)] * 2 ** 8)));
-				let v145 = "";
-				for (;; v143 = (v143 + 1)) {
-					if ((v143 >= 4)) {
-						break;
-					}
-					if (((v144 & 15) < 10)) {
-						v145 = ((String.fromCodePoint((48 + (v144 & 15)))) + v145);
-						v144 = ((v144 >> 4));
-						continue;
-					}
-					v145 = ((String.fromCodePoint((87 + (v144 & 15)))) + v145);
-					v144 = ((v144 >> 4));
-					continue;
-				}
-				console.log(("machine " + v145));
-				let v180 = 0;
-				let v181 = v109;
-				let v182 = "";
-				for (;; v180 = (v180 + 1)) {
-					if ((v180 >= 4)) {
-						break;
-					}
-					if (((v181 & 15) < 10)) {
-						v182 = ((String.fromCodePoint((48 + (v181 & 15)))) + v182);
-						v181 = ((v181 >> 4));
-						continue;
-					}
-					v182 = ((String.fromCodePoint((87 + (v181 & 15)))) + v182);
-					v181 = ((v181 >> 4));
-					continue;
-				}
-				console.log(("sections " + v182));
-				const v216 = (v55 + 8);
-				let v246 = 0;
-				let v247 = (((v11[v216] + ((v11[(v216 + 1)] * 2 ** 8))) + ((v11[(v216 + 2)] * 2 ** 16))) + ((v11[(v216 + 3)] * 2 ** 24)));
-				let v248 = "";
-				for (;; v246 = (v246 + 1)) {
-					if ((v246 >= 8)) {
-						break;
-					}
-					if (((((v247 % 16) + 0)) < 10)) {
-						v248 = ((String.fromCodePoint((48 + (((v247 % 16) + 0))))) + v248);
-						v247 = ((v247 >>> 4));
-						continue;
-					}
-					v248 = ((String.fromCodePoint((87 + (((v247 % 16) + 0))))) + v248);
-					v247 = ((v247 >>> 4));
-					continue;
-				}
-				console.log(("timestamp " + v248));
-				const v282 = (v55 + 22);
-				let v296 = 0;
-				let v297 = (v11[v282] + ((v11[(v282 + 1)] * 2 ** 8)));
-				let v298 = "";
-				for (;; v296 = (v296 + 1)) {
-					if ((v296 >= 4)) {
-						break;
-					}
-					if (((v297 & 15) < 10)) {
-						v298 = ((String.fromCodePoint((48 + (v297 & 15)))) + v298);
-						v297 = ((v297 >> 4));
-						continue;
-					}
-					v298 = ((String.fromCodePoint((87 + (v297 & 15)))) + v298);
-					v297 = ((v297 >> 4));
-					continue;
-				}
-				console.log(("characteristics " + v298));
-				if (((v122 < 72) || ((v125 + (40 * v109)) > v15))) {
-					console.log("pe: truncated headers");
-					v10 = 0;
+				const v73 = (((v9[60] + ((v9[61] * 2 ** 8))) + ((v9[62] * 2 ** 16))) + ((v9[63] * 2 ** 24)));
+				if ((((v73 + 24) > v13) || (!((((v9[v73] + ((v9[(v73 + 1)] * 2 ** 8))) + ((v9[(v73 + 2)] * 2 ** 16))) + ((v9[(v73 + 3)] * 2 ** 24))) === 17744)))) {
+					console.log("pe: no PE header");
 				} else {
-					const v356 = (v11[v124] + ((v11[(v124 + 1)] * 2 ** 8)));
-					let v361 = 0;
-					let v362 = v356;
-					let v363 = "";
-					for (;; v361 = (v361 + 1)) {
-						if ((v361 >= 4)) {
+					const v124 = (v73 + 6);
+					const v135 = (v9[v124] + ((v9[(v124 + 1)] * 2 ** 8)));
+					const v137 = (v73 + 20);
+					const v148 = (v9[v137] + ((v9[(v137 + 1)] * 2 ** 8)));
+					const v150 = (v73 + 24);
+					const v151 = (v150 + v148);
+					const v153 = (v73 + 4);
+					let v168 = 0;
+					let v169 = (v9[v153] + ((v9[(v153 + 1)] * 2 ** 8)));
+					let v170 = "";
+					for (;; v168 = (v168 + 1)) {
+						if ((v168 >= 4)) {
 							break;
 						}
-						if (((v362 & 15) < 10)) {
-							v363 = ((String.fromCodePoint((48 + (v362 & 15)))) + v363);
-							v362 = ((v362 >> 4));
+						if (((v169 & 15) < 10)) {
+							v170 = ((String.fromCodePoint((48 + (v169 & 15)))) + v170);
+							v169 = ((v169 >> 4));
 							continue;
 						}
-						v363 = ((String.fromCodePoint((87 + (v362 & 15)))) + v363);
-						v362 = ((v362 >> 4));
+						v170 = ((String.fromCodePoint((87 + (v169 & 15)))) + v170);
+						v169 = ((v169 >> 4));
 						continue;
 					}
-					console.log(("magic " + v363));
-					const v397 = (v124 + 16);
-					let v427 = 0;
-					let v428 = (((v11[v397] + ((v11[(v397 + 1)] * 2 ** 8))) + ((v11[(v397 + 2)] * 2 ** 16))) + ((v11[(v397 + 3)] * 2 ** 24)));
-					let v429 = "";
-					for (;; v427 = (v427 + 1)) {
-						if ((v427 >= 8)) {
+					console.log(("machine " + v170));
+					let v207 = 0;
+					let v208 = v135;
+					let v209 = "";
+					for (;; v207 = (v207 + 1)) {
+						if ((v207 >= 4)) {
 							break;
 						}
-						if (((((v428 % 16) + 0)) < 10)) {
-							v429 = ((String.fromCodePoint((48 + (((v428 % 16) + 0))))) + v429);
-							v428 = ((v428 >>> 4));
+						if (((v208 & 15) < 10)) {
+							v209 = ((String.fromCodePoint((48 + (v208 & 15)))) + v209);
+							v208 = ((v208 >> 4));
 							continue;
 						}
-						v429 = ((String.fromCodePoint((87 + (((v428 % 16) + 0))))) + v429);
-						v428 = ((v428 >>> 4));
+						v209 = ((String.fromCodePoint((87 + (v208 & 15)))) + v209);
+						v208 = ((v208 >> 4));
 						continue;
 					}
-					console.log(("entry " + v429));
-					if ((v356 === 523)) {
-						const v467 = (v124 + 24);
-						const v510 = (((((v11[v467] + ((v11[(v467 + 1)] * 2 ** 8))) + ((v11[(v467 + 2)] * 2 ** 16))) + ((v11[(v467 + 3)] * 2 ** 24))) + ((v11[(v467 + 4)] * 2 ** 32))) + ((v11[(v467 + 5)] * 2 ** 40)));
-						const v528 = (((v510 & 4294967295) >>> 0));
-						const v550 = (((v528 & 4294967295) >>> 0));
-						let v561 = 0;
-						let v562 = (((((((((((((((((((((((Math.floor(v510 / 2 ** Math.min(32, 64))) | 0) + ((((((v11[(v467 + 6)] << 16)) & 4294967295) >>> 0)) | 0)) | 0)) | 0) + ((Math.floor(v528 / 2 ** Math.min(32, 64))) | 0)) | 0)) & 4294967295) >>> 0)) | 0) + ((((((v11[(v467 + 7)] << 24)) & 4294967295) >>> 0)) | 0)) | 0)) | 0) + ((Math.floor(v550 / 2 ** Math.min(32, 64))) | 0)) | 0)) & 4294967295) >>> 0));
-						let v563 = (((v550 & 4294967295) >>> 0));
-						let v564 = "";
-						for (;; v561 = (v561 + 1)) {
-							if ((v561 >= 16)) {
-								break;
-							}
-							if ((((v563 & 15)) < 10)) {
-								v564 = ((String.fromCodePoint((48 + ((v563 & 15))))) + v564);
-								v563 = (((((v563 >>> 4)) | (((((v562 << 28)) & 4294967295) >>> 0))) >>> 0));
-								v562 = ((v562 >>> 4));
-								continue;
-							}
-							v564 = ((String.fromCodePoint((87 + ((v563 & 15))))) + v564);
-							v563 = (((((v563 >>> 4)) | (((((v562 << 28)) & 4294967295) >>> 0))) >>> 0));
-							v562 = ((v562 >>> 4));
+					console.log(("sections " + v209));
+					const v244 = (v73 + 8);
+					let v275 = 0;
+					let v276 = (((v9[v244] + ((v9[(v244 + 1)] * 2 ** 8))) + ((v9[(v244 + 2)] * 2 ** 16))) + ((v9[(v244 + 3)] * 2 ** 24)));
+					let v277 = "";
+					for (;; v275 = (v275 + 1)) {
+						if ((v275 >= 8)) {
+							break;
+						}
+						if (((((v276 % 16) + 0)) < 10)) {
+							v277 = ((String.fromCodePoint((48 + (((v276 % 16) + 0))))) + v277);
+							v276 = ((v276 >>> 4));
 							continue;
 						}
-						const v615 = ("imagebase " + v564);
-						console.log(v615);
+						v277 = ((String.fromCodePoint((87 + (((v276 % 16) + 0))))) + v277);
+						v276 = ((v276 >>> 4));
+						continue;
+					}
+					console.log(("timestamp " + v277));
+					const v312 = (v73 + 22);
+					let v327 = 0;
+					let v328 = (v9[v312] + ((v9[(v312 + 1)] * 2 ** 8)));
+					let v329 = "";
+					for (;; v327 = (v327 + 1)) {
+						if ((v327 >= 4)) {
+							break;
+						}
+						if (((v328 & 15) < 10)) {
+							v329 = ((String.fromCodePoint((48 + (v328 & 15)))) + v329);
+							v328 = ((v328 >> 4));
+							continue;
+						}
+						v329 = ((String.fromCodePoint((87 + (v328 & 15)))) + v329);
+						v328 = ((v328 >> 4));
+						continue;
+					}
+					console.log(("characteristics " + v329));
+					if (((v148 < 72) || ((v151 + (40 * v135)) > v13))) {
+						console.log("pe: truncated headers");
 					} else {
-						const v621 = (v124 + 28);
-						let v651 = 0;
-						let v652 = (((v11[v621] + ((v11[(v621 + 1)] * 2 ** 8))) + ((v11[(v621 + 2)] * 2 ** 16))) + ((v11[(v621 + 3)] * 2 ** 24)));
-						let v653 = "";
-						for (;; v651 = (v651 + 1)) {
-							if ((v651 >= 16)) {
+						const v388 = (v9[v150] + ((v9[(v150 + 1)] * 2 ** 8)));
+						let v392 = 0;
+						let v393 = v388;
+						let v394 = "";
+						for (;; v392 = (v392 + 1)) {
+							if ((v392 >= 4)) {
 								break;
 							}
-							if (((((v652 % 16) + 0)) < 10)) {
-								v653 = ((String.fromCodePoint((48 + (((v652 % 16) + 0))))) + v653);
-								v652 = ((v652 >>> 4));
+							if (((v393 & 15) < 10)) {
+								v394 = ((String.fromCodePoint((48 + (v393 & 15)))) + v394);
+								v393 = ((v393 >> 4));
 								continue;
 							}
-							v653 = ((String.fromCodePoint((87 + (((v652 % 16) + 0))))) + v653);
-							v652 = ((v652 >>> 4));
+							v394 = ((String.fromCodePoint((87 + (v393 & 15)))) + v394);
+							v393 = ((v393 >> 4));
 							continue;
 						}
-						const v682 = ("imagebase " + v653);
-						console.log(v682);
-					}
-					let v686 = 0;
-					for (;; v686 = (v686 + 1)) {
-						if ((v686 < v109)) {
-							const v692 = (v125 + (40 * v686));
-							let v697 = 0;
-							let v698 = "";
-							for (;; v697 = (v697 + 1)) {
-								if (((v697 < ((v692 + 8) - v692)) && (!(v11[(v692 + v697)] === 0)))) {
-									v698 = (v698 + (String.fromCodePoint(v11[(v692 + v697)])));
-									continue;
-								}
+						console.log(("magic " + v394));
+						const v429 = (v150 + 16);
+						let v460 = 0;
+						let v461 = (((v9[v429] + ((v9[(v429 + 1)] * 2 ** 8))) + ((v9[(v429 + 2)] * 2 ** 16))) + ((v9[(v429 + 3)] * 2 ** 24)));
+						let v462 = "";
+						for (;; v460 = (v460 + 1)) {
+							if ((v460 >= 8)) {
 								break;
 							}
-							const v728 = (v692 + 8);
-							let v758 = 0;
-							let v759 = (((v11[v728] + ((v11[(v728 + 1)] * 2 ** 8))) + ((v11[(v728 + 2)] * 2 ** 16))) + ((v11[(v728 + 3)] * 2 ** 24)));
-							let v760 = "";
-							for (;; v758 = (v758 + 1)) {
-								if ((v758 >= 8)) {
-									break;
-								}
-								if (((((v759 % 16) + 0)) < 10)) {
-									v760 = ((String.fromCodePoint((48 + (((v759 % 16) + 0))))) + v760);
-									v759 = ((v759 >>> 4));
-									continue;
-								}
-								v760 = ((String.fromCodePoint((87 + (((v759 % 16) + 0))))) + v760);
-								v759 = ((v759 >>> 4));
+							if (((((v461 % 16) + 0)) < 10)) {
+								v462 = ((String.fromCodePoint((48 + (((v461 % 16) + 0))))) + v462);
+								v461 = ((v461 >>> 4));
 								continue;
 							}
-							const v794 = (v692 + 12);
-							let v824 = 0;
-							let v825 = (((v11[v794] + ((v11[(v794 + 1)] * 2 ** 8))) + ((v11[(v794 + 2)] * 2 ** 16))) + ((v11[(v794 + 3)] * 2 ** 24)));
-							let v826 = "";
-							for (;; v824 = (v824 + 1)) {
-								if ((v824 >= 8)) {
-									break;
-								}
-								if (((((v825 % 16) + 0)) < 10)) {
-									v826 = ((String.fromCodePoint((48 + (((v825 % 16) + 0))))) + v826);
-									v825 = ((v825 >>> 4));
-									continue;
-								}
-								v826 = ((String.fromCodePoint((87 + (((v825 % 16) + 0))))) + v826);
-								v825 = ((v825 >>> 4));
-								continue;
-							}
-							const v860 = (v692 + 16);
-							let v890 = 0;
-							let v891 = (((v11[v860] + ((v11[(v860 + 1)] * 2 ** 8))) + ((v11[(v860 + 2)] * 2 ** 16))) + ((v11[(v860 + 3)] * 2 ** 24)));
-							let v892 = "";
-							for (;; v890 = (v890 + 1)) {
-								if ((v890 >= 8)) {
-									break;
-								}
-								if (((((v891 % 16) + 0)) < 10)) {
-									v892 = ((String.fromCodePoint((48 + (((v891 % 16) + 0))))) + v892);
-									v891 = ((v891 >>> 4));
-									continue;
-								}
-								v892 = ((String.fromCodePoint((87 + (((v891 % 16) + 0))))) + v892);
-								v891 = ((v891 >>> 4));
-								continue;
-							}
-							const v926 = (v692 + 20);
-							let v956 = 0;
-							let v957 = (((v11[v926] + ((v11[(v926 + 1)] * 2 ** 8))) + ((v11[(v926 + 2)] * 2 ** 16))) + ((v11[(v926 + 3)] * 2 ** 24)));
-							let v958 = "";
-							for (;; v956 = (v956 + 1)) {
-								if ((v956 >= 8)) {
-									break;
-								}
-								if (((((v957 % 16) + 0)) < 10)) {
-									v958 = ((String.fromCodePoint((48 + (((v957 % 16) + 0))))) + v958);
-									v957 = ((v957 >>> 4));
-									continue;
-								}
-								v958 = ((String.fromCodePoint((87 + (((v957 % 16) + 0))))) + v958);
-								v957 = ((v957 >>> 4));
-								continue;
-							}
-							const v992 = (v692 + 36);
-							let v1022 = 0;
-							let v1023 = (((v11[v992] + ((v11[(v992 + 1)] * 2 ** 8))) + ((v11[(v992 + 2)] * 2 ** 16))) + ((v11[(v992 + 3)] * 2 ** 24)));
-							let v1024 = "";
-							for (;; v1022 = (v1022 + 1)) {
-								if ((v1022 >= 8)) {
-									break;
-								}
-								if (((((v1023 % 16) + 0)) < 10)) {
-									v1024 = ((String.fromCodePoint((48 + (((v1023 % 16) + 0))))) + v1024);
-									v1023 = ((v1023 >>> 4));
-									continue;
-								}
-								v1024 = ((String.fromCodePoint((87 + (((v1023 % 16) + 0))))) + v1024);
-								v1023 = ((v1023 >>> 4));
-								continue;
-							}
-							console.log(((((((((((("section " + v698) + " ") + v760) + " ") + v826) + " ") + v892) + " ") + v958) + " ") + v1024));
+							v462 = ((String.fromCodePoint((87 + (((v461 % 16) + 0))))) + v462);
+							v461 = ((v461 >>> 4));
 							continue;
 						}
-						break;
-					}
-					const v1061 = (v124 + 64);
-					let v1064, v1065;
-					try { v1064 = fs.readFileSync(v0[1]); v1065 = null; } catch (e) { v1064 = null; v1065 = e; }
-					if ((v1065 === null)) {
-						const v1069 = ((Math.trunc(v1064.length / 2) + 0));
-						let v1073 = 0;
-						let v1074 = 0;
-						for (;; v1073 = (v1073 + 1)) {
-							if ((v1073 >= v1069)) {
-								break;
-							}
-							if ((((2 * v1073) === v1061) || ((2 * v1073) === (v1061 + 2)))) {
+						console.log(("entry " + v462));
+						if ((v388 === 523)) {
+							const v500 = (v150 + 24);
+							const v543 = (((((v9[v500] + ((v9[(v500 + 1)] * 2 ** 8))) + ((v9[(v500 + 2)] * 2 ** 16))) + ((v9[(v500 + 3)] * 2 ** 24))) + ((v9[(v500 + 4)] * 2 ** 32))) + ((v9[(v500 + 5)] * 2 ** 40)));
+							const v561 = (((v543 & 4294967295) >>> 0));
+							const v583 = (((v561 & 4294967295) >>> 0));
+							let v595 = 0;
+							let v596 = (((((((((((((((((((((((Math.floor(v543 / 2 ** Math.min(32, 64))) | 0) + ((((((v9[(v500 + 6)] << 16)) & 4294967295) >>> 0)) | 0)) | 0)) | 0) + ((Math.floor(v561 / 2 ** Math.min(32, 64))) | 0)) | 0)) & 4294967295) >>> 0)) | 0) + ((((((v9[(v500 + 7)] << 24)) & 4294967295) >>> 0)) | 0)) | 0)) | 0) + ((Math.floor(v583 / 2 ** Math.min(32, 64))) | 0)) | 0)) & 4294967295) >>> 0));
+							let v597 = (((v583 & 4294967295) >>> 0));
+							let v598 = "";
+							for (;; v595 = (v595 + 1)) {
+								if ((v595 >= 16)) {
+									break;
+								}
+								if ((((v597 & 15)) < 10)) {
+									v598 = ((String.fromCodePoint((48 + ((v597 & 15))))) + v598);
+									v597 = (((((v597 >>> 4)) | (((((v596 << 28)) & 4294967295) >>> 0))) >>> 0));
+									v596 = ((v596 >>> 4));
+									continue;
+								}
+								v598 = ((String.fromCodePoint((87 + ((v597 & 15))))) + v598);
+								v597 = (((((v597 >>> 4)) | (((((v596 << 28)) & 4294967295) >>> 0))) >>> 0));
+								v596 = ((v596 >>> 4));
 								continue;
 							}
-							const v1097 = (2 * v1073);
-							const v1105 = (v1074 + (v1064[v1097] + ((v1064[(v1097 + 1)] * 2 ** 8))));
-							v1074 = (((v1105 & 65535)) + ((v1105 >> 16)));
-							continue;
-						}
-						let v1116;
-						if (((((v1064.length % 2) + 0)) === 1)) {
-							const v1121 = (v1074 + v1064[(v1064.length - 1)]);
-							v1116 = (((v1121 & 65535)) + ((v1121 >> 16)));
+							console.log(("imagebase " + v598));
 						} else {
-							v1116 = v1074;
-						}
-						const v1135 = (((((((((((((v1116 & 65535)) | 0) + (((v1116 >> 16)) | 0)) | 0)) | 0) + (v1064.length | 0)) | 0)) & 4294967295) >>> 0));
-						const v1139 = (v124 + 64);
-						let v1169 = 0;
-						let v1170 = (((v11[v1139] + ((v11[(v1139 + 1)] * 2 ** 8))) + ((v11[(v1139 + 2)] * 2 ** 16))) + ((v11[(v1139 + 3)] * 2 ** 24)));
-						let v1171 = "";
-						for (;; v1169 = (v1169 + 1)) {
-							if ((v1169 >= 8)) {
-								break;
-							}
-							if (((((v1170 % 16) + 0)) < 10)) {
-								v1171 = ((String.fromCodePoint((48 + (((v1170 % 16) + 0))))) + v1171);
-								v1170 = ((v1170 >>> 4));
-								continue;
-							}
-							v1171 = ((String.fromCodePoint((87 + (((v1170 % 16) + 0))))) + v1171);
-							v1170 = ((v1170 >>> 4));
-							continue;
-						}
-						let v1206 = 0;
-						let v1207 = v1135;
-						let v1208 = "";
-						for (;; v1206 = (v1206 + 1)) {
-							if ((v1206 >= 8)) {
-								break;
-							}
-							if (((((v1207 % 16) + 0)) < 10)) {
-								v1208 = ((String.fromCodePoint((48 + (((v1207 % 16) + 0))))) + v1208);
-								v1207 = ((v1207 >>> 4));
-								continue;
-							}
-							v1208 = ((String.fromCodePoint((87 + (((v1207 % 16) + 0))))) + v1208);
-							v1207 = ((v1207 >>> 4));
-							continue;
-						}
-						console.log(((("checksum " + v1171) + " ") + v1208));
-						if (((v0.length < 3) || ((v1061 + 4) > v1064.length))) {
-							v10 = 0;
-						} else {
-							const v1252 = v1064.length;
-							const v1254 = new Uint8Array(v1252);
-							let v1253;
-							let v1257 = 0;
-							let v1258 = v1254;
-							for (;; v1257 = (v1257 + 1)) {
-								if ((v1257 >= v1252)) {
+							const v656 = (v150 + 28);
+							let v687 = 0;
+							let v688 = (((v9[v656] + ((v9[(v656 + 1)] * 2 ** 8))) + ((v9[(v656 + 2)] * 2 ** 16))) + ((v9[(v656 + 3)] * 2 ** 24)));
+							let v689 = "";
+							for (;; v687 = (v687 + 1)) {
+								if ((v687 >= 16)) {
 									break;
 								}
-								v1258[v1257] = v1064[v1257];
-								continue;
-							}
-							const v1271 = (((v1135 & 4294967295) >>> 0));
-							let v1274 = v1258;
-							let v1275 = 0;
-							for (;; v1275 = (v1275 + 1)) {
-								if ((v1275 < 4)) {
-									v1274[(v1061 + v1275)] = ((((v1271 >>> (8 * v1275))) & 255));
+								if (((((v688 % 16) + 0)) < 10)) {
+									v689 = ((String.fromCodePoint((48 + (((v688 % 16) + 0))))) + v689);
+									v688 = ((v688 >>> 4));
 									continue;
 								}
-								break;
+								v689 = ((String.fromCodePoint((87 + (((v688 % 16) + 0))))) + v689);
+								v688 = ((v688 >>> 4));
+								continue;
 							}
-							let v1291;
-							try { fs.writeFileSync(v0[2], Buffer.from(v1274)); v1291 = null; } catch (e) { v1291 = e; }
-							if ((v1291 === null)) {
-								v1253 = 0;
+							console.log(("imagebase " + v689));
+						}
+						let v724 = 0;
+						for (;; v724 = (v724 + 1)) {
+							if ((v724 < v135)) {
+								const v730 = (v151 + (40 * v724));
+								const v732 = (v730 + 8);
+								let v736 = 0;
+								let v737 = "";
+								for (;; v736 = (v736 + 1)) {
+									if (((v736 < (v732 - v730)) && (!(v9[(v730 + v736)] === 0)))) {
+										v737 = (v737 + (String.fromCodePoint(v9[(v730 + v736)])));
+										continue;
+									}
+									break;
+								}
+								const v772 = (v730 + 8);
+								let v803 = 0;
+								let v804 = (((v9[v772] + ((v9[(v772 + 1)] * 2 ** 8))) + ((v9[(v772 + 2)] * 2 ** 16))) + ((v9[(v772 + 3)] * 2 ** 24)));
+								let v805 = "";
+								for (;; v803 = (v803 + 1)) {
+									if ((v803 >= 8)) {
+										break;
+									}
+									if (((((v804 % 16) + 0)) < 10)) {
+										v805 = ((String.fromCodePoint((48 + (((v804 % 16) + 0))))) + v805);
+										v804 = ((v804 >>> 4));
+										continue;
+									}
+									v805 = ((String.fromCodePoint((87 + (((v804 % 16) + 0))))) + v805);
+									v804 = ((v804 >>> 4));
+									continue;
+								}
+								const v840 = (v730 + 12);
+								let v871 = 0;
+								let v872 = (((v9[v840] + ((v9[(v840 + 1)] * 2 ** 8))) + ((v9[(v840 + 2)] * 2 ** 16))) + ((v9[(v840 + 3)] * 2 ** 24)));
+								let v873 = "";
+								for (;; v871 = (v871 + 1)) {
+									if ((v871 >= 8)) {
+										break;
+									}
+									if (((((v872 % 16) + 0)) < 10)) {
+										v873 = ((String.fromCodePoint((48 + (((v872 % 16) + 0))))) + v873);
+										v872 = ((v872 >>> 4));
+										continue;
+									}
+									v873 = ((String.fromCodePoint((87 + (((v872 % 16) + 0))))) + v873);
+									v872 = ((v872 >>> 4));
+									continue;
+								}
+								const v908 = (v730 + 16);
+								let v939 = 0;
+								let v940 = (((v9[v908] + ((v9[(v908 + 1)] * 2 ** 8))) + ((v9[(v908 + 2)] * 2 ** 16))) + ((v9[(v908 + 3)] * 2 ** 24)));
+								let v941 = "";
+								for (;; v939 = (v939 + 1)) {
+									if ((v939 >= 8)) {
+										break;
+									}
+									if (((((v940 % 16) + 0)) < 10)) {
+										v941 = ((String.fromCodePoint((48 + (((v940 % 16) + 0))))) + v941);
+										v940 = ((v940 >>> 4));
+										continue;
+									}
+									v941 = ((String.fromCodePoint((87 + (((v940 % 16) + 0))))) + v941);
+									v940 = ((v940 >>> 4));
+									continue;
+								}
+								const v976 = (v730 + 20);
+								let v1007 = 0;
+								let v1008 = (((v9[v976] + ((v9[(v976 + 1)] * 2 ** 8))) + ((v9[(v976 + 2)] * 2 ** 16))) + ((v9[(v976 + 3)] * 2 ** 24)));
+								let v1009 = "";
+								for (;; v1007 = (v1007 + 1)) {
+									if ((v1007 >= 8)) {
+										break;
+									}
+									if (((((v1008 % 16) + 0)) < 10)) {
+										v1009 = ((String.fromCodePoint((48 + (((v1008 % 16) + 0))))) + v1009);
+										v1008 = ((v1008 >>> 4));
+										continue;
+									}
+									v1009 = ((String.fromCodePoint((87 + (((v1008 % 16) + 0))))) + v1009);
+									v1008 = ((v1008 >>> 4));
+									continue;
+								}
+								const v1044 = (v730 + 36);
+								let v1075 = 0;
+								let v1076 = (((v9[v1044] + ((v9[(v1044 + 1)] * 2 ** 8))) + ((v9[(v1044 + 2)] * 2 ** 16))) + ((v9[(v1044 + 3)] * 2 ** 24)));
+								let v1077 = "";
+								for (;; v1075 = (v1075 + 1)) {
+									if ((v1075 >= 8)) {
+										break;
+									}
+									if (((((v1076 % 16) + 0)) < 10)) {
+										v1077 = ((String.fromCodePoint((48 + (((v1076 % 16) + 0))))) + v1077);
+										v1076 = ((v1076 >>> 4));
+										continue;
+									}
+									v1077 = ((String.fromCodePoint((87 + (((v1076 % 16) + 0))))) + v1077);
+									v1076 = ((v1076 >>> 4));
+									continue;
+								}
+								console.log(((((((((((("section " + v737) + " ") + v805) + " ") + v873) + " ") + v941) + " ") + v1009) + " ") + v1077));
+								continue;
+							}
+							break;
+						}
+						const v1115 = (v150 + 64);
+						const v1117 = (v150 + 64);
+						const v1144 = (((v9[v1117] + ((v9[(v1117 + 1)] * 2 ** 8))) + ((v9[(v1117 + 2)] * 2 ** 16))) + ((v9[(v1117 + 3)] * 2 ** 24)));
+						let v1147, v1148;
+						try { v1147 = fs.readFileSync(v0[1]); v1148 = null; } catch (e) { v1147 = null; v1148 = e; }
+						let v1150;
+						let v1151;
+						if ((v1148 === null)) {
+							v1150 = 0;
+							v1151 = v1147;
+						} else {
+							v1150 = 1;
+							v1151 = null;
+						}
+						let v1157;
+						let v1158;
+						if ((v1150 === 0)) {
+							v1157 = 0;
+							v1158 = v1151;
+						} else {
+							v1157 = 1;
+							v1158 = null;
+						}
+						if ((v1157 === 1)) {
+							console.log("pe: cannot read that file");
+						} else {
+							const v1172 = ((Math.trunc(v1158.length / 2) + 0));
+							let v1176 = 0;
+							let v1177 = 0;
+							for (;; v1176 = (v1176 + 1)) {
+								if ((v1176 >= v1172)) {
+									break;
+								}
+								if ((((2 * v1176) === v1115) || ((2 * v1176) === (v1115 + 2)))) {
+									continue;
+								}
+								const v1204 = (2 * v1176);
+								const v1212 = (v1177 + (v1158[v1204] + ((v1158[(v1204 + 1)] * 2 ** 8))));
+								v1177 = (((v1212 & 65535)) + ((v1212 >> 16)));
+								continue;
+							}
+							let v1223;
+							if (((((v1158.length % 2) + 0)) === 1)) {
+								const v1229 = (v1177 + v1158[(v1158.length - 1)]);
+								v1223 = (((v1229 & 65535)) + ((v1229 >> 16)));
 							} else {
-								console.log(("pe: cannot write " + v0[2]));
-								v1253 = 0;
+								v1223 = v1177;
 							}
-							v10 = v1253;
+							const v1244 = ((((((((((v1223 & 65535)) + ((v1223 >> 16))) | 0) + (v1158.length | 0)) | 0)) & 4294967295) >>> 0));
+							let v1248 = 0;
+							let v1249 = v1144;
+							let v1250 = "";
+							for (;; v1248 = (v1248 + 1)) {
+								if ((v1248 >= 8)) {
+									break;
+								}
+								if (((((v1249 % 16) + 0)) < 10)) {
+									v1250 = ((String.fromCodePoint((48 + (((v1249 % 16) + 0))))) + v1250);
+									v1249 = ((v1249 >>> 4));
+									continue;
+								}
+								v1250 = ((String.fromCodePoint((87 + (((v1249 % 16) + 0))))) + v1250);
+								v1249 = ((v1249 >>> 4));
+								continue;
+							}
+							let v1288 = 0;
+							let v1289 = v1244;
+							let v1290 = "";
+							for (;; v1288 = (v1288 + 1)) {
+								if ((v1288 >= 8)) {
+									break;
+								}
+								if (((((v1289 % 16) + 0)) < 10)) {
+									v1290 = ((String.fromCodePoint((48 + (((v1289 % 16) + 0))))) + v1290);
+									v1289 = ((v1289 >>> 4));
+									continue;
+								}
+								v1290 = ((String.fromCodePoint((87 + (((v1289 % 16) + 0))))) + v1290);
+								v1289 = ((v1289 >>> 4));
+								continue;
+							}
+							console.log(((("checksum " + v1250) + " ") + v1290));
+							if (((v0.length < 3) || ((v1115 + 4) > v1158.length))) {
+							} else {
+								const v1335 = v1158.length;
+								const v1336 = new Uint8Array(v1335);
+								let v1339 = 0;
+								let v1340 = v1336;
+								for (;; v1339 = (v1339 + 1)) {
+									if ((v1339 >= v1335)) {
+										break;
+									}
+									v1340[v1339] = v1158[v1339];
+									continue;
+								}
+								const v1352 = (((v1244 & 4294967295) >>> 0));
+								const v1353 = v1340.length;
+								const v1354 = new Uint8Array(v1353);
+								let v1357 = 0;
+								let v1358 = v1354;
+								for (;; v1357 = (v1357 + 1)) {
+									if ((v1357 >= v1353)) {
+										break;
+									}
+									v1358[v1357] = v1340[v1357];
+									continue;
+								}
+								let v1370 = 0;
+								let v1371 = v1358;
+								for (;; v1370 = (v1370 + 1)) {
+									if ((v1370 < 4)) {
+										v1371[(v1115 + v1370)] = ((((v1352 >>> (8 * v1370))) & 255));
+										continue;
+									}
+									break;
+								}
+								let v1387;
+								try { fs.writeFileSync(v0[2], Buffer.from(v1371)); v1387 = null; } catch (e) { v1387 = e; }
+								if ((((((v1387 === null) ? 0 : 1) === 0) ? 0 : 1) === 1)) {
+									console.log(("pe: cannot write " + v0[2]));
+								}
+							}
 						}
-					} else {
-						console.log("pe: cannot read that file");
-						v10 = 0;
 					}
 				}
 			}
 		}
-	} else {
-		console.log("pe: cannot read that file");
-		v10 = 0;
 	}
-	return v10;
+	return 0;
 }
 

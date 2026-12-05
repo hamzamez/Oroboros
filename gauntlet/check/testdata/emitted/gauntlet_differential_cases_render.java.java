@@ -2,71 +2,71 @@
 
 public final class gauntlet_differential_cases_render.java {
 	public static String genRun(int v0) {
-		final long v10 = (((long) 25) + v0);
-		final java.math.BigInteger v12 = (java.math.BigInteger.valueOf(1));
-		java.math.BigInteger v15 = v12;
-		long v16 = 2;
-		for (;; v16 = (v16 + 1)) {
-			final boolean v17 = (v16 > v10);
-			if (v17) {
+		final long v2 = (((long) 25) + v0);
+		final java.math.BigInteger v4 = (java.math.BigInteger.valueOf(1));
+		java.math.BigInteger v7 = v4;
+		long v8 = 2;
+		for (;; v8 = (v8 + 1)) {
+			final boolean v9 = (v8 > v2);
+			if (v9) {
 				break;
 			}
-			final java.math.BigInteger v22 = (java.math.BigInteger.valueOf(v16));
-			final java.math.BigInteger v23 = (v15.multiply(v22));
-			v15 = v23;
+			final java.math.BigInteger v14 = (java.math.BigInteger.valueOf(v8));
+			final java.math.BigInteger v15 = (v7.multiply(v14));
+			v7 = v15;
 			continue;
 		}
-		final java.math.BigInteger v27 = (java.math.BigInteger.valueOf(0));
-		final boolean v28 = (v15.compareTo(v27) == 0);
-		if (v28) {
+		final java.math.BigInteger v19 = (java.math.BigInteger.valueOf(0));
+		final boolean v20 = (v7.compareTo(v19) == 0);
+		if (v20) {
 			return "0";
 		}
-		String v33 = "";
-		java.math.BigInteger v34 = v15;
-		int v35 = 0;
-		for (;; v35 = (v35 + 1)) {
-			final java.math.BigInteger v37 = (java.math.BigInteger.valueOf(0));
-			final boolean v38 = (v34.compareTo(v37) == 0);
-			if (v38) {
+		String v25 = "";
+		java.math.BigInteger v26 = v7;
+		int v27 = 0;
+		for (;; v27 = (v27 + 1)) {
+			final java.math.BigInteger v29 = (java.math.BigInteger.valueOf(0));
+			final boolean v30 = (v26.compareTo(v29) == 0);
+			if (v30) {
 				break;
 			}
-			final boolean v40 = (v35 >= 32);
-			if (v40) {
+			final boolean v32 = (v27 >= 32);
+			if (v32) {
 				break;
 			}
-			final java.math.BigInteger v44 = (java.math.BigInteger.valueOf(100000000));
-			final java.math.BigInteger v45 = (v34.divide(v44));
-			final java.math.BigInteger v47 = (java.math.BigInteger.valueOf(0));
-			final boolean v48 = (v45.compareTo(v47) > 0);
-			final long v52 = (v34.remainder(java.math.BigInteger.valueOf(100000000)).longValue());
-			String v54 = "";
-			int v55 = 0;
-			long v56 = v52;
-			for (;; v55 = (v55 + 1)) {
-				final boolean v58 = (v55 >= 8);
-				if (v58) {
+			final java.math.BigInteger v36 = (java.math.BigInteger.valueOf(100000000));
+			final java.math.BigInteger v37 = (v26.divide(v36));
+			final long v39 = (v26.remainder(java.math.BigInteger.valueOf(100000000)).longValue());
+			final java.math.BigInteger v41 = (java.math.BigInteger.valueOf(0));
+			final boolean v42 = (v37.compareTo(v41) > 0);
+			String v46 = "";
+			int v47 = 0;
+			long v48 = v39;
+			for (;; v47 = (v47 + 1)) {
+				final boolean v50 = (v47 >= 8);
+				if (v50) {
 					break;
 				}
-				final boolean v63 = (!v48);
-				final boolean v66 = (v63 && ((v56 == 0) && (v55 > 0)));
-				if (v66) {
+				final boolean v53 = (!v42);
+				final boolean v56 = (v53 && ((v48 == 0) && (v47 > 0)));
+				if (v56) {
 					break;
 				}
-				final long v79 = (v56 % 10);
-				final long v80 = (48 + v79);
-				final String v81 = (new String(Character.toChars((int) v80)));
-				final String v82 = (v81.concat(v54));
-				final long v86 = (v56 / 10);
-				v54 = v82;
-				v56 = v86;
+				final long v71 = (v48 % 10);
+				final long v73 = (48 + v71);
+				final String v74 = (new String(Character.toChars((int) v73)));
+				final String v75 = (v74.concat(v46));
+				final long v79 = (v48 / 10);
+				v46 = v75;
+				v48 = v79;
 				continue;
 			}
-			final String v87 = (v54.concat(v33));
-			v33 = v87;
-			v34 = v45;
+			final String v80 = (v46.concat(v25));
+			v25 = v80;
+			v26 = v37;
 			continue;
 		}
-		return v33;
+		return v25;
 	}
 
 }

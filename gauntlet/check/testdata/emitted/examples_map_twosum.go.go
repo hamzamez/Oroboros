@@ -5,124 +5,149 @@ package gauntlet
 import "fmt"
 import "strconv"
 
+var oroGentbl6438c6476a663ead___int = []int{2, 7, 11, 15, 1, 8}
+
 func GenMain() int {
-	v6 := []byte{2, 7, 11, 15, 1, 8}
-	v10 := make(map[int]int, 16)
-	var v8 int
-	var v9 int
-	v18 := v10
-	var v19 int = -1
-	var v20 int = -1
-	var v21 int = 0
-	for ; ; v21 = (v21 + 1) {
-		v24 := len(v6)
-		if ((v21 < v24) && ((v21 < 16) && (v19 < 0))) {
-			v45, ok44 := v18[(9 - int(v6[v21]))]
-			v44 := 1
-			if ok44 {
-				v44 = 0
+	v1 := make(map[int]int, 16)
+	var v7 int = 0
+	v8 := v1
+	var v9 int = -1
+	var v10 int = -1
+	for ; ; v7 = (v7 + 1) {
+		if ((v7 < 6) && ((v7 < 16) && (v9 < 0))) {
+			v30 := oroGentbl6438c6476a663ead___int
+			v35, ok34 := v8[(9 - v30[v7])]
+			v34 := 1
+			if ok34 {
+				v34 = 0
 			}
-			var v48 int
-			var v49 int
-			if (v44 == 0) {
-				v48, v49 = v45, v21
+			var v38 int
+			var v39 int
+			if (v34 == 0) {
+				v38, v39 = v35, v7
 			} else {
-				v48, v49 = v19, v20
+				v38, v39 = v9, v10
 			}
-			v18[int(v6[v21])] = v21
-			v19, v20 = v48, v49
+			v42 := oroGentbl6438c6476a663ead___int
+			v8[v42[v7]] = v7
+			v9, v10 = v38, v39
 			continue
 		}
 		break
 	}
-	v8, v9 = v19, v20
-	fmt.Println((strconv.Itoa(v8)))
 	fmt.Println((strconv.Itoa(v9)))
-	var v68 int = 3
-	var v69 int = 0
-	for ; ; v68 = (v68 + 1) {
-		if (v68 <= 17) {
-			v76 := make(map[int]int, 16)
-			var v74 int
-			var v75 int
-			v84 := v76
-			var v85 int = -1
-			var v86 int = -1
-			var v87 int = 0
-			for ; ; v87 = (v87 + 1) {
-				v90 := len(v6)
-				if ((v87 < v90) && ((v87 < 16) && (v85 < 0))) {
-					v110, ok109 := v84[(v68 - int(v6[v87]))]
-					v109 := 1
-					if ok109 {
-						v109 = 0
+	fmt.Println((strconv.Itoa(v10)))
+	var v56 int = 3
+	var v57 int = 0
+	for ; ; v56 = (v56 + 1) {
+		if (v56 <= 17) {
+			v62 := make(map[int]int, 16)
+			var v68 int = 0
+			v69 := v62
+			var v70 int = -1
+			var v71 int = -1
+			for ; ; v68 = (v68 + 1) {
+				if ((v68 < 6) && ((v68 < 16) && (v70 < 0))) {
+					v91 := oroGentbl6438c6476a663ead___int
+					v95, ok94 := v69[(v56 - v91[v68])]
+					v94 := 1
+					if ok94 {
+						v94 = 0
 					}
-					var v113 int
-					var v114 int
-					if (v109 == 0) {
-						v113, v114 = v110, v87
+					var v98 int
+					var v99 int
+					if (v94 == 0) {
+						v98, v99 = v95, v68
 					} else {
-						v113, v114 = v85, v86
+						v98, v99 = v70, v71
 					}
-					v84[int(v6[v87])] = v87
-					v85, v86 = v113, v114
+					v102 := oroGentbl6438c6476a663ead___int
+					v69[v102[v68]] = v68
+					v70, v71 = v98, v99
 					continue
 				}
 				break
 			}
-			v74, v75 = v85, v86
-			var v125 int = 0
-			var v123 int
-			var v124 int
-			for ; ; v125 = (v125 + 1) {
-				v127 := len(v6)
-				var v129 bool
-				if (v125 < v127) {
-					if (v125 < 16) {
-						var v137 int = 0
-						for ; ; v137 = (v137 + 1) {
-							if ((v137 < v125) && ((v137 < len(v6)) && (!((int(v6[v137]) + int(v6[v125])) == v68)))) {
+			var v110 int = 0
+			var v108 int
+			var v109 int
+			for ; ; v110 = (v110 + 1) {
+				var v113 bool
+				if (v110 < 6) {
+					var v117 bool
+					if (v110 < 16) {
+						var v121 int = 0
+						for ; ; v121 = (v121 + 1) {
+							var v123 bool
+							if (v121 < v110) {
+								var v128 bool
+								if (v121 < 6) {
+									v130 := oroGentbl6438c6476a663ead___int
+									v132 := oroGentbl6438c6476a663ead___int
+									v128 = (!((v130[v121] + v132[v110]) == v56))
+								} else {
+									v128 = false
+								}
+								v123 = v128
+							} else {
+								v123 = false
+							}
+							if v123 {
 								continue
 							}
 							break
 						}
-						v129 = (v137 < v125)
+						v117 = (v121 < v110)
 					} else {
-						v129 = false
+						v117 = false
 					}
+					v113 = v117
 				} else {
-					v129 = false
+					v113 = false
 				}
-				if v129 {
-					var v173 int = 0
-					for ; ; v173 = (v173 + 1) {
-						if ((v173 < v125) && ((v173 < len(v6)) && (!((int(v6[v173]) + int(v6[v125])) == v68)))) {
+				if v113 {
+					var v164 int = 0
+					for ; ; v164 = (v164 + 1) {
+						var v166 bool
+						if (v164 < v110) {
+							var v171 bool
+							if (v164 < 6) {
+								v173 := oroGentbl6438c6476a663ead___int
+								v175 := oroGentbl6438c6476a663ead___int
+								v171 = (!((v173[v164] + v175[v110]) == v56))
+							} else {
+								v171 = false
+							}
+							v166 = v171
+						} else {
+							v166 = false
+						}
+						if v166 {
 							continue
 						}
 						break
 					}
-					v123, v124 = v173, v125
+					v108, v109 = v164, v110
 					break
 				}
-				v201 := len(v6)
-				if ((v125 < v201) && (v125 < 16)) {
+				if ((v110 < 6) && (v110 < 16)) {
 					continue
 				}
-				v123, v124 = -1, -1
+				v108, v109 = -1, -1
 				break
 			}
-			var v234 int
-			if ((v74 == v123) && ((v75 == v124) && (v69 < 100))) {
-				v234 = (v69 + 1)
+			var v231 int
+			if ((v70 == v108) && ((v71 == v109) && (v57 < 100))) {
+				v231 = (v57 + 1)
 			} else {
-				v234 = v69
+				v231 = v57
 			}
-			v69 = v234
+			v57 = v231
 			continue
 		}
-		fmt.Println((strconv.Itoa(v69)))
+		fmt.Println((strconv.Itoa(v57)))
 		break
 	}
-	return v69
+	return v57
 }
 

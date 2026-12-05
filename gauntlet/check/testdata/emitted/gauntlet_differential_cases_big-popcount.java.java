@@ -2,173 +2,142 @@
 
 public final class gauntlet_differential_cases_big-popcount.java {
     private static final java.math.BigInteger oroBig0 = new java.math.BigInteger("285542542228279613901563566102164008326164238644702889199247456602284400390600653875954571505539843239754513915896150297878399377056071435169747221107988791198200988477531339214282772016059009904586686254989084815735422480409022344297588352526004383890632616124076317387416881148592486188361873904175783145696016919574390765598280188599035578448591077683677175520434074287726578006266759615970759521327828555662781678385691581844436444812511562428136742490459363212810180276096088111401003377570363545725120924073646921576797146199387619296560302680261790118132925012323046444438622308877924609373773012481681672424493674474488537770155783006880852648161513067144814790288366664062257274665275787127374649231096375001170901890786263324619578795731425693805073056119677580338084333381987500902968831935913095269821311141322393356490178488728982288156282600813831296143663845945431144043753821542871277745606447858564159213328443580206422714694913091762716447041689678070096773590429808909616750452927258000843500344831628297089902728649981994387647234574276263729694848304750917174186181130688518792748622612293341368928056634384466646326572476167275660839105650528975713899320211121495795311427946254553305387067821067601768750977866100460014602138408448021225053689054793742003095722096732954750721718115531871310231057902608580607");
-    private static final java.math.BigInteger oroBig1 = new java.math.BigInteger("141246703213942603683520966701614733366889617518454111681368808585711816984270751255808912631671152637335603208431366082764203838069979338335971185726639923431051777851865399011877999645131707069373498212631323752553111215372844035950900535954860733418453405575566736801565587405464699640499050849699472357900905617571376618228216434213181520991556677126498651782204174061830939239176861341383294018240225838692725596147005144243281075275629495339093813198966735633606329691023842454125835888656873133981287240980008838073668221804264432910894030789020219440578198488267339768238872279902157420307247570510423845868872596735891805818727796435753018518086641356012851302546726823009250218328018251907340245449863183265637987862198511046362985461949587281119139907228004385942880953958816554567625296086916885774828934449941362416588675326940332561103664556982622206834474219811081872404929503481991376740379825998791411879802717583885498575115299471743469241117070230398103378615232793710290992656444842895511830355733152020804157920090041811951880456705515468349446182731742327685989277607620709525878318766488368348965015474997864119765441433356928012344111765735336393557879214937004347568208665958717764059293592887514292843557047089164876483116615691886203812997555690171892169733755224469032475078797830901321579940127337210694377283439922280274060798234786740434893458120198341101033812506720046609891160700284002100980452964039788704335302619337597862052192280371481132164147186514169090917191909375");
+    private static final java.math.BigInteger oroBig1 = new java.math.BigInteger("141246703213942603683520966701614733366889617518454111681368808585711816984270751255808912631671152637335603208431366082764203838069979338335971185726639923431051777851865398726335457416852093167809932110467315426388872570669954836703443933670460342817799529620995231261722347650950783744348752971300095301829470447824155510239425236012193043460217462843726635723194269475144684250092045605960813609217881541104373070142621253610664951199312107922212664606480547271732425515240696758108916314266107535701098641944430389482590538127088912476819743062442213173818582517507818440410316617120479034615665726073979033357310168599149315359364583625572742421998529955009473732183181097888326144681096675110194046062243886705335307600408392913437973138903142842496831029303395012169868472277144130073950821598379115619045927569088714255075608182125542272737000494725347541558687092436432641308554502311089485954116501379212616148377023778812442455437719133659135859129569327429271442702137523888979851334051486405333341626750863864521557106258745668288034511274371424595624639860464582079541419043461496197434738560065653654051923712281417078075763363260154421914302856118585940630621214093504002736580368868815035409311598499867058269280783359470028178365698517700022682309036897423269557440413855540975840694331184574749103772851676371588726754464208380953849676738991429006947203566892954033212744904951295632025060240269399962572004942814735015280508877334502139955459325620759414048615315203938033014583328768");
 
 	public static java.math.BigInteger genCalc(int v0) {
-		final boolean v764 = (v0 == 0);
-		java.math.BigInteger v765 = null;
-		if (v764) {
-			final java.math.BigInteger v768 = (java.math.BigInteger.valueOf(1));
-			java.math.BigInteger v771 = v768;
-			int v772 = 0;
-			for (;; v772 = (v772 + 1)) {
-				final boolean v774 = (v772 >= 1000);
-				if (v774) {
+		final boolean v2 = (v0 == 0);
+		if (v2) {
+			final java.math.BigInteger v5 = (java.math.BigInteger.valueOf(1));
+			java.math.BigInteger v8 = v5;
+			int v9 = 0;
+			for (;; v9 = (v9 + 1)) {
+				final boolean v11 = (v9 >= 1000);
+				if (v11) {
 					break;
 				}
-				final java.math.BigInteger v778 = (java.math.BigInteger.valueOf(3));
-				final java.math.BigInteger v779 = (v771.multiply(v778));
-				v771 = v779;
+				final java.math.BigInteger v15 = (java.math.BigInteger.valueOf(3));
+				final java.math.BigInteger v16 = (v8.multiply(v15));
+				v8 = v16;
 				continue;
 			}
-			final java.math.BigInteger v783 = (java.math.BigInteger.valueOf(0));
-			java.math.BigInteger v785 = v771;
-			java.math.BigInteger v786 = v783;
+			final java.math.BigInteger v20 = (java.math.BigInteger.valueOf(0));
+			java.math.BigInteger v22 = v8;
+			java.math.BigInteger v23 = v20;
 			for (;;) {
-				final java.math.BigInteger v788 = (java.math.BigInteger.valueOf(0));
-				final boolean v789 = (v785.compareTo(v788) == 0);
-				if (v789) {
+				final java.math.BigInteger v25 = (java.math.BigInteger.valueOf(0));
+				final boolean v26 = (v22.compareTo(v25) == 0);
+				if (v26) {
 					break;
 				}
-				final java.math.BigInteger v791 = (java.math.BigInteger.valueOf(1));
-				final java.math.BigInteger v792 = (v785.subtract(v791));
-				final java.math.BigInteger v793 = (v785.and(v792));
-				final java.math.BigInteger v795 = (java.math.BigInteger.valueOf(1));
-				final java.math.BigInteger v796 = (v786.add(v795));
-				v785 = v793;
-				v786 = v796;
+				final java.math.BigInteger v28 = (java.math.BigInteger.valueOf(1));
+				final java.math.BigInteger v29 = (v22.subtract(v28));
+				final java.math.BigInteger v30 = (v22.and(v29));
+				final java.math.BigInteger v32 = (java.math.BigInteger.valueOf(1));
+				final java.math.BigInteger v33 = (v23.add(v32));
+				v22 = v30;
+				v23 = v33;
 				continue;
 			}
-			v765 = v786;
-		} else {
-			final boolean v799 = (v0 == 1);
-			if (v799) {
-				final java.math.BigInteger v802 = (java.math.BigInteger.valueOf(0));
-				java.math.BigInteger v804 = oroBig0;
-				java.math.BigInteger v805 = v802;
-				for (;;) {
-					final java.math.BigInteger v807 = (java.math.BigInteger.valueOf(0));
-					final boolean v808 = (v804.compareTo(v807) == 0);
-					if (v808) {
-						break;
-					}
-					final java.math.BigInteger v810 = (java.math.BigInteger.valueOf(1));
-					final java.math.BigInteger v811 = (v804.subtract(v810));
-					final java.math.BigInteger v812 = (v804.and(v811));
-					final java.math.BigInteger v814 = (java.math.BigInteger.valueOf(1));
-					final java.math.BigInteger v815 = (v805.add(v814));
-					v804 = v812;
-					v805 = v815;
-					continue;
-				}
-				v765 = v805;
-			} else {
-				final boolean v818 = (v0 == 2);
-				if (v818) {
-					long v823 = 0;
-					long v824 = 0;
-					for (;; v824 = (v824 + 1)) {
-						final boolean v826 = (v823 == 0);
-						if (v826) {
-							break;
-						}
-						final long v830 = (v823 - 1);
-						final long v831 = (v823 & v830);
-						v823 = v831;
-						continue;
-					}
-					final java.math.BigInteger v834 = (java.math.BigInteger.valueOf(v824));
-					v765 = v834;
-				} else {
-					final boolean v837 = (v0 == 3);
-					if (v837) {
-						long v842 = 1;
-						long v843 = 0;
-						for (;; v843 = (v843 + 1)) {
-							final boolean v845 = (v843 >= 0);
-							if (v845) {
-								break;
-							}
-							final long v849 = (v842 * 3);
-							v842 = v849;
-							continue;
-						}
-						long v854 = v842;
-						long v855 = 0;
-						for (;; v855 = (v855 + 1)) {
-							final boolean v857 = (v854 == 0);
-							if (v857) {
-								break;
-							}
-							final long v861 = (v854 - 1);
-							final long v862 = (v854 & v861);
-							v854 = v862;
-							continue;
-						}
-						final java.math.BigInteger v865 = (java.math.BigInteger.valueOf(v855));
-						v765 = v865;
-					} else {
-						final boolean v868 = (v0 == 4);
-						if (v868) {
-							final java.math.BigInteger v871 = (java.math.BigInteger.valueOf(1));
-							java.math.BigInteger v874 = v871;
-							int v875 = 0;
-							for (;; v875 = (v875 + 1)) {
-								final boolean v877 = (v875 >= 4999);
-								if (v877) {
-									break;
-								}
-								final java.math.BigInteger v881 = (java.math.BigInteger.valueOf(3));
-								final java.math.BigInteger v882 = (v874.multiply(v881));
-								v874 = v882;
-								continue;
-							}
-							final java.math.BigInteger v886 = (java.math.BigInteger.valueOf(0));
-							java.math.BigInteger v888 = v874;
-							java.math.BigInteger v889 = v886;
-							for (;;) {
-								final java.math.BigInteger v891 = (java.math.BigInteger.valueOf(0));
-								final boolean v892 = (v888.compareTo(v891) == 0);
-								if (v892) {
-									break;
-								}
-								final java.math.BigInteger v894 = (java.math.BigInteger.valueOf(1));
-								final java.math.BigInteger v895 = (v888.subtract(v894));
-								final java.math.BigInteger v896 = (v888.and(v895));
-								final java.math.BigInteger v898 = (java.math.BigInteger.valueOf(1));
-								final java.math.BigInteger v899 = (v889.add(v898));
-								v888 = v896;
-								v889 = v899;
-								continue;
-							}
-							v765 = v889;
-						} else {
-							final java.math.BigInteger v901 = (oroBig0.xor(oroBig1));
-							final java.math.BigInteger v903 = (java.math.BigInteger.valueOf(0));
-							java.math.BigInteger v905 = v901;
-							java.math.BigInteger v906 = v903;
-							for (;;) {
-								final java.math.BigInteger v908 = (java.math.BigInteger.valueOf(0));
-								final boolean v909 = (v905.compareTo(v908) == 0);
-								if (v909) {
-									break;
-								}
-								final java.math.BigInteger v911 = (java.math.BigInteger.valueOf(1));
-								final java.math.BigInteger v912 = (v905.subtract(v911));
-								final java.math.BigInteger v913 = (v905.and(v912));
-								final java.math.BigInteger v915 = (java.math.BigInteger.valueOf(1));
-								final java.math.BigInteger v916 = (v906.add(v915));
-								v905 = v913;
-								v906 = v916;
-								continue;
-							}
-							v765 = v906;
-						}
-					}
-				}
-			}
+			return v23;
 		}
-		return v765;
+		final boolean v36 = (v0 == 1);
+		if (v36) {
+			final java.math.BigInteger v392 = (java.math.BigInteger.valueOf(0));
+			java.math.BigInteger v394 = oroBig0;
+			java.math.BigInteger v395 = v392;
+			for (;;) {
+				final java.math.BigInteger v397 = (java.math.BigInteger.valueOf(0));
+				final boolean v398 = (v394.compareTo(v397) == 0);
+				if (v398) {
+					break;
+				}
+				final java.math.BigInteger v400 = (java.math.BigInteger.valueOf(1));
+				final java.math.BigInteger v401 = (v394.subtract(v400));
+				final java.math.BigInteger v402 = (v394.and(v401));
+				final java.math.BigInteger v404 = (java.math.BigInteger.valueOf(1));
+				final java.math.BigInteger v405 = (v395.add(v404));
+				v394 = v402;
+				v395 = v405;
+				continue;
+			}
+			return v395;
+		}
+		final boolean v408 = (v0 == 2);
+		if (v408) {
+			final java.math.BigInteger v411 = (java.math.BigInteger.valueOf(0));
+			return v411;
+		}
+		final boolean v414 = (v0 == 3);
+		if (v414) {
+			int v419 = 1;
+			long v420 = 0;
+			for (;; v420 = (v420 + 1)) {
+				final boolean v422 = (v419 == 0);
+				if (v422) {
+					break;
+				}
+				final int v426 = (v419 - 1);
+				final int v427 = (v419 & v426);
+				v419 = v427;
+				continue;
+			}
+			final java.math.BigInteger v430 = (java.math.BigInteger.valueOf(v420));
+			return v430;
+		}
+		final boolean v433 = (v0 == 4);
+		if (v433) {
+			final java.math.BigInteger v436 = (java.math.BigInteger.valueOf(1));
+			java.math.BigInteger v439 = v436;
+			int v440 = 0;
+			for (;; v440 = (v440 + 1)) {
+				final boolean v442 = (v440 >= 4999);
+				if (v442) {
+					break;
+				}
+				final java.math.BigInteger v446 = (java.math.BigInteger.valueOf(3));
+				final java.math.BigInteger v447 = (v439.multiply(v446));
+				v439 = v447;
+				continue;
+			}
+			final java.math.BigInteger v451 = (java.math.BigInteger.valueOf(0));
+			java.math.BigInteger v453 = v439;
+			java.math.BigInteger v454 = v451;
+			for (;;) {
+				final java.math.BigInteger v456 = (java.math.BigInteger.valueOf(0));
+				final boolean v457 = (v453.compareTo(v456) == 0);
+				if (v457) {
+					break;
+				}
+				final java.math.BigInteger v459 = (java.math.BigInteger.valueOf(1));
+				final java.math.BigInteger v460 = (v453.subtract(v459));
+				final java.math.BigInteger v461 = (v453.and(v460));
+				final java.math.BigInteger v463 = (java.math.BigInteger.valueOf(1));
+				final java.math.BigInteger v464 = (v454.add(v463));
+				v453 = v461;
+				v454 = v464;
+				continue;
+			}
+			return v454;
+		}
+		final java.math.BigInteger v868 = (java.math.BigInteger.valueOf(0));
+		java.math.BigInteger v870 = oroBig1;
+		java.math.BigInteger v871 = v868;
+		for (;;) {
+			final java.math.BigInteger v873 = (java.math.BigInteger.valueOf(0));
+			final boolean v874 = (v870.compareTo(v873) == 0);
+			if (v874) {
+				break;
+			}
+			final java.math.BigInteger v876 = (java.math.BigInteger.valueOf(1));
+			final java.math.BigInteger v877 = (v870.subtract(v876));
+			final java.math.BigInteger v878 = (v870.and(v877));
+			final java.math.BigInteger v880 = (java.math.BigInteger.valueOf(1));
+			final java.math.BigInteger v881 = (v871.add(v880));
+			v870 = v878;
+			v871 = v881;
+			continue;
+		}
+		return v871;
 	}
 
 }

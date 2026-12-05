@@ -8,86 +8,50 @@ target triple = "x86_64-pc-windows-msvc"
 
 define { i64, ptr } @gen_label(i64 range(i64 0, 11) %v0) #0 {
 entry:
-  %.s6 = alloca i1
-  %v2 = icmp samesign sle i64 0, %v0
+  %v2 = icmp samesign sgt i64 %v0, 5
   br i1 %v2, label %.then2, label %.else3
 .then2:
-  %v6 = icmp samesign sle i64 %v0, 10
-  store i1 %v6, ptr %.s6
-  br label %.join4
+  %.r4 = insertvalue { i64, ptr } undef, i64 0, 0
+  %.r5 = insertvalue { i64, ptr } %.r4, ptr @.str.0, 1
+  ret { i64, ptr } %.r5
 .else3:
-  store i1 false, ptr %.s6
-  br label %.join4
-.join4:
-  %v3 = load i1, ptr %.s6
-  %v10 = icmp samesign sgt i64 %v0, 5
-  br i1 %v10, label %.then8, label %.else9
-.then8:
-  %.r10 = insertvalue { i64, ptr } undef, i64 0, 0
-  %.r11 = insertvalue { i64, ptr } %.r10, ptr @.str.0, 1
-  ret { i64, ptr } %.r11
-.else9:
-  %.r12 = insertvalue { i64, ptr } undef, i64 1, 0
-  %.r13 = insertvalue { i64, ptr } %.r12, ptr @.str.1, 1
-  ret { i64, ptr } %.r13
+  %.r6 = insertvalue { i64, ptr } undef, i64 1, 0
+  %.r7 = insertvalue { i64, ptr } %.r6, ptr @.str.1, 1
+  ret { i64, ptr } %.r7
 }
 
 define { i64, i64, ptr } @gen_parse(i64 range(i64 0, 101) %v0) #0 {
 entry:
-  %.s6 = alloca i1
-  %v2 = icmp samesign sle i64 0, %v0
+  %v2 = icmp samesign slt i64 %v0, 50
   br i1 %v2, label %.then2, label %.else3
 .then2:
-  %v6 = icmp samesign sle i64 %v0, 100
-  store i1 %v6, ptr %.s6
-  br label %.join4
+  %v5 = mul nuw nsw i64 %v0, 2
+  %.r5 = insertvalue { i64, i64, ptr } undef, i64 0, 0
+  %.r6 = insertvalue { i64, i64, ptr } %.r5, i64 %v5, 1
+  %.r7 = insertvalue { i64, i64, ptr } %.r6, ptr @.str.1, 2
+  ret { i64, i64, ptr } %.r7
 .else3:
-  store i1 false, ptr %.s6
-  br label %.join4
-.join4:
-  %v3 = load i1, ptr %.s6
-  %v10 = icmp samesign slt i64 %v0, 50
-  br i1 %v10, label %.then8, label %.else9
-.then8:
-  %v13 = mul nuw nsw i64 %v0, 2
-  %.r11 = insertvalue { i64, i64, ptr } undef, i64 0, 0
-  %.r12 = insertvalue { i64, i64, ptr } %.r11, i64 %v13, 1
-  %.r13 = insertvalue { i64, i64, ptr } %.r12, ptr @.str.1, 2
-  ret { i64, i64, ptr } %.r13
-.else9:
-  %.r14 = insertvalue { i64, i64, ptr } undef, i64 1, 0
-  %.r15 = insertvalue { i64, i64, ptr } %.r14, i64 0, 1
-  %.r16 = insertvalue { i64, i64, ptr } %.r15, ptr @.str.2, 2
-  ret { i64, i64, ptr } %.r16
+  %.r8 = insertvalue { i64, i64, ptr } undef, i64 1, 0
+  %.r9 = insertvalue { i64, i64, ptr } %.r8, i64 0, 1
+  %.r10 = insertvalue { i64, i64, ptr } %.r9, ptr @.str.2, 2
+  ret { i64, i64, ptr } %.r10
 }
 
 define { i64, i64, i64 } @gen_save(i64 range(i64 0, 101) %v0) #0 {
 entry:
-  %.s6 = alloca i1
-  %v2 = icmp samesign sle i64 0, %v0
-  br i1 %v2, label %.then2, label %.else3
-.then2:
-  %v6 = icmp samesign sle i64 %v0, 100
-  store i1 %v6, ptr %.s6
-  br label %.join4
-.else3:
-  store i1 false, ptr %.s6
-  br label %.join4
-.join4:
-  %v3 = load i1, ptr %.s6
-  %v10 = urem i64 %v0, 2
-  %v12 = icmp eq i64 %v10, 0
-  br i1 %v12, label %.then9, label %.else10
-.then9:
-  %.r11 = insertvalue { i64, i64, i64 } undef, i64 0, 0
-  %.r12 = insertvalue { i64, i64, i64 } %.r11, i64 0, 1
-  %.r13 = insertvalue { i64, i64, i64 } %.r12, i64 0, 2
-  ret { i64, i64, i64 } %.r13
-.else10:
-  %.r14 = insertvalue { i64, i64, i64 } undef, i64 1, 0
-  %.r15 = insertvalue { i64, i64, i64 } %.r14, i64 0, 1
-  %.r16 = insertvalue { i64, i64, i64 } %.r15, i64 %v0, 2
-  ret { i64, i64, i64 } %.r16
+  %v2 = urem i64 %v0, 2
+  %v5 = icmp eq i64 %v2, 0
+  br i1 %v5, label %.then3, label %.else4
+.then3:
+  %.r5 = insertvalue { i64, i64, i64 } undef, i64 0, 0
+  %.r6 = insertvalue { i64, i64, i64 } %.r5, i64 0, 1
+  %.r7 = insertvalue { i64, i64, i64 } %.r6, i64 0, 2
+  ret { i64, i64, i64 } %.r7
+.else4:
+  %.r8 = insertvalue { i64, i64, i64 } undef, i64 1, 0
+  %.r9 = insertvalue { i64, i64, i64 } %.r8, i64 0, 1
+  %.r10 = insertvalue { i64, i64, i64 } %.r9, i64 %v0, 2
+  ret { i64, i64, i64 } %.r10
 }
 
 attributes #0 = { nounwind "no-builtins" }

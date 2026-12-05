@@ -364,8 +364,7 @@ export fn scale(n ∈ 0..255, k ∈ -1..8) (Int) { n << k }
 
 <!-- gen go docs/book/code/bits/no-count.oro -->
 ```
-gen: bits-scale: `<<` requires -k <= 0, which does not follow
-  known: assumed -n <= 0, assumed n + -255 <= 0, assumed -k + -1 <= 0, assumed k + -8 <= 0
+gen: bits-scale: `<<` requires k >= 0, which does not follow here
 ```
 
 "`-k <= 0`" is `k >= 0`, in the form the prover keeps it. And since `<<` is a multiplication,
@@ -436,11 +435,11 @@ export fn differ(a ∈ 0..255, b ∈ 0..255) (0..255) { a ⊕ b }
 
 <!-- gen go docs/book/code/bits/facts.oro -->
 ```go
-note: bits-differ: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
-note: bits-join: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 note: bits-low: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 note: bits-low-mod: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 note: bits-top: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: bits-join: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: bits-differ: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func BitsLow(v0 int) int {
     return (v0 & 255)
@@ -485,7 +484,6 @@ export fn join(a ∈ 0..200, b ∈ 0..200) (0..200) { a | b }
 <!-- gen go docs/book/code/bits/no-join.oro -->
 ```
 gen: join: the body does not establish 0 <= result && result <= 200; its result is [0, 255]
-  A definition's declared result is a claim about every argument its parameters' sets admit (ADR 0072): narrow a parameter's set, state a `where`, or widen the result's set if the definition is right outside it
 ```
 
 The refusal is right: `128 | 100` is 228. Two numbers up to 200 can light any of the low eight
@@ -682,7 +680,6 @@ export fn step(h ∈ U32, b ∈ 0..255) (U32) { (h ⊕ b) * 16777619 }
 <!-- gen go docs/book/code/bits/no-wrap.oro -->
 ```
 gen: step: the body does not establish 0 <= result && result <= 4294967295; its result is [0, 72059324892970605]
-  A definition's declared result is a claim about every argument its parameters' sets admit (ADR 0072): narrow a parameter's set, state a `where`, or widen the result's set if the definition is right outside it
 ```
 
 A 32-bit number times 16777619 is a 56-bit number; it is not in `U32`. In C, with `uint32_t`,
@@ -705,23 +702,22 @@ export fn sub32(a ∈ U32, b ∈ U32) (U32) { (a - b) mod 2^32 }
 <!-- gen go docs/book/code/bits/wrap.oro -->
 ```go
 note: bits-add32: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
-note: bits-step: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 note: bits-sub32: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func BitsAdd32(v0 int, v1 int) int {
-    v23 := (v0 + v1)
-    return (v23 & 4294967295)
+    v2 := (v0 + v1)
+    return (v2 & 4294967295)
 }
 
 func BitsStep(v0 int, v1 int) int {
-    v23 := (v0 ^ v1)
-    v25 := (v23 * 16777619)
-    return (v25 & 4294967295)
+    v2 := (v0 ^ v1)
+    v4 := (v2 * 16777619)
+    return (v4 & 4294967295)
 }
 
 func BitsSub32(v0 int, v1 int) int {
-    v23 := (v0 - v1)
-    return (v23 & 4294967295)
+    v2 := (v0 - v1)
+    return (v2 & 4294967295)
 }
 ```
 
@@ -878,12 +874,11 @@ export fn step(h ∈ U64, b ∈ 0..255) (U64) { ((h ⊕ b) * 1099511628211) mod 
 
 <!-- gen go docs/book/code/bits/wrap64.oro -->
 ```go
-note: bits-step: 2 operation(s) or conversion(s) in the unsigned word
 …
 func BitsStep(v0 uint64, v1 int) uint64 {
-    v11 := (int(v0) ^ v1)
-    v13 := (v11 * 1099511628211)
-    return uint64(v13)
+    v3 := (int(v0) ^ v1)
+    v5 := (v3 * 1099511628211)
+    return uint64(v5)
 }
 ```
 
@@ -898,8 +893,8 @@ On Windows the same function is two instructions of LLVM's:
 <!-- gen windows docs/book/code/bits/wrap64.oro -->
 ```llvm
 …
-  %v11 = xor i64 %v10, %v1
-  %v13 = mul i64 %v11, 1099511628211
+  %v3 = xor i64 %v2, %v1
+  %v5 = mul i64 %v3, 1099511628211
 …
 ```
 
@@ -969,8 +964,8 @@ export fn third(a ∈ 0..2^40, b ∈ 0..2^40) (U32) { (a * b / 3) mod 2^32 }
 note: bits-low: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func BitsLow(v0 int, v1 int) int {
-    v23 := (v0 * v1)
-    return (v23 & 4294967295)
+    v2 := (v0 * v1)
+    return (v2 & 4294967295)
 }
 ```
 
@@ -1002,7 +997,6 @@ export fn flip(a ∈ 0..2^32-1) (0..2^32-1) { ~a }
 <!-- gen go docs/book/code/bits/no-not.oro -->
 ```
 gen: flip: the body does not establish 0 <= result && result <= 4294967295; its result is [-4294967296, -1]
-  A definition's declared result is a claim about every argument its parameters' sets admit (ADR 0072): narrow a parameter's set, state a `where`, or widen the result's set if the definition is right outside it
 ```
 
 There are two ways to say "of 32 bits", and they are the same function:
@@ -1064,9 +1058,9 @@ export fn turn(x ∈ U32) (U32) { rotl8(x) }
 ```go
 …
 func BitsTurn(v0 int) int {
-    v10 := (v0 << 8)
-    v13 := (v10 | (v0 >> 24))
-    return (v13 & 4294967295)
+    v2 := (v0 << 8)
+    v5 := (v2 | (v0 >> 24))
+    return (v5 & 4294967295)
 }
 ```
 

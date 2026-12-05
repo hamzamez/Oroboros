@@ -3,51 +3,54 @@
 import java.nio.charset.StandardCharsets;
 
 public final class examples_num_closest.java {
+    private static final long[] orotbl446ceaa8763b872b_long__ = new long[]{9, 30000000, -20, -33554432, 5, -700};
+    private static final long[] orotblf04cb1f58d8a463_long__ = new long[]{3, -30000000, 17, 33554431, -4, 600};
+
 	public static long genMain() {
-		final int[] v6 = new int[]{3, -30000000, 17, 33554431, -4, 600};
-		final int[] v13 = new int[]{9, 30000000, -20, -33554432, 5, -700};
-		int v17 = 0;
-		long v18 = 9007199254740991L;
-		for (;; v17 = (v17 + 1)) {
-			final int v19 = v6.length;
-			final boolean v20 = (v17 < v19);
-			if (v20) {
-				final int v26 = (v17 + 1);
-				int v28 = v26;
-				long v29 = v18;
-				for (;; v28 = (v28 + 1)) {
-					final int v30 = v6.length;
-					final boolean v31 = (v28 < v30);
-					if (v31) {
-						final int v36 = v6[v17];
-						final int v37 = v6[v28];
-						final int v38 = (v36 - v37);
-						final int v39 = v13[v17];
-						final int v40 = v13[v28];
-						final int v41 = (v39 - v40);
-						final long v42 = (((long) v38) * v38);
-						final long v43 = (((long) v41) * v41);
-						final long v44 = (v42 + v43);
-						final boolean v45 = (v29 < v44);
-						long v46 = 0;
-						if (v45) {
-							v46 = v29;
+		int v3 = 0;
+		long v4 = 9007199254740991L;
+		for (;; v3 = (v3 + 1)) {
+			final boolean v6 = (v3 < 6);
+			if (v6) {
+				final int v9 = (v3 + 1);
+				int v11 = v9;
+				long v12 = v4;
+				for (;; v11 = (v11 + 1)) {
+					final boolean v14 = (v11 < 6);
+					if (v14) {
+						final long[] v18 = orotblf04cb1f58d8a463_long__;
+						final long v19 = v18[v3];
+						final long[] v20 = orotbl446ceaa8763b872b_long__;
+						final long v21 = v20[v3];
+						final long[] v22 = orotblf04cb1f58d8a463_long__;
+						final long v23 = v22[v11];
+						final long[] v24 = orotbl446ceaa8763b872b_long__;
+						final long v25 = v24[v11];
+						final long v26 = (v19 - v23);
+						final long v27 = (v21 - v25);
+						final long v28 = (v26 * v26);
+						final long v29 = (v27 * v27);
+						final long v30 = (v28 + v29);
+						final boolean v31 = (v12 < v30);
+						long v32 = 0;
+						if (v31) {
+							v32 = v12;
 						} else {
-							v46 = v44;
+							v32 = v30;
 						}
-						v29 = v46;
+						v12 = v32;
 						continue;
 					}
 					break;
 				}
-				v18 = v29;
+				v4 = v12;
 				continue;
 			}
-			final String v55 = (Long.toString(v18));
-			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v55 + "\n");
+			final String v41 = (Long.toString(v4));
+			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v41 + "\n");
 			break;
 		}
-		return v18;
+		return v4;
 	}
 
 }

@@ -18,56 +18,68 @@ func GenMain() int {
 	}
 	if (len(v2) < 2) {
 		fmt.Println("usage: crc32 FILE")
-		return 0
-	}
-	v19, v20 := os.ReadFile(v2[1])
-	if (v20 == nil) {
-		v24 := make([]uint32, 256)
-		var v23 []uint32
-		v27 := v24
-		var v28 int = 0
-		for ; ; v28 = (v28 + 1) {
-			if (v28 < 256) {
-				v40 := ((v28 >> 1) ^ (3988292384 & (0 - (v28 & 1))))
-				v49 := ((v40 >> 1) ^ (3988292384 & (0 - (v40 & 1))))
-				v58 := ((v49 >> 1) ^ (3988292384 & (0 - (v49 & 1))))
-				v67 := ((v58 >> 1) ^ (3988292384 & (0 - (v58 & 1))))
-				v76 := ((v67 >> 1) ^ (3988292384 & (0 - (v67 & 1))))
-				v85 := ((v76 >> 1) ^ (3988292384 & (0 - (v76 & 1))))
-				v94 := ((v85 >> 1) ^ (3988292384 & (0 - (v85 & 1))))
-				v27[v28] = uint32(((v94 >> 1) ^ (3988292384 & (0 - (v94 & 1)))))
-				continue
-			}
-			break
+	} else {
+		v16, v17 := os.ReadFile(v2[1])
+		var v19 int
+		var v20 []byte
+		if (v17 == nil) {
+			v19, v20 = 0, v16
+		} else {
+			v19, v20 = 1, nil
 		}
-		v23 = v27
-		var v111 int = 0
-		var v112 int = 4294967295
-		for ; ; v111 = (v111 + 1) {
-			if (v111 < len(v19)) {
-				v112 = (int(v23[((v112 ^ int(v19[v111])) & 255)]) ^ (v112 >> 8))
-				continue
-			}
-			break
+		var v26 int
+		var v27 []byte
+		if (v19 == 0) {
+			v26, v27 = 0, v20
+		} else {
+			v26, v27 = 1, nil
 		}
-		var v134 int = 0
-		var v135 int = (v112 ^ 4294967295)
-		var v136 string = ""
-		for ; ; v134 = (v134 + 1) {
-			if (v134 >= 8) {
+		if (v26 == 1) {
+			fmt.Println("crc32: cannot read that file")
+		} else {
+			v41 := make([]uint32, 256)
+			var v44 int = 0
+			v45 := v41
+			for ; ; v44 = (v44 + 1) {
+				if (v44 < 256) {
+					v57 := ((v44 >> 1) ^ (3988292384 & (0 - (v44 & 1))))
+					v66 := ((v57 >> 1) ^ (3988292384 & (0 - (v57 & 1))))
+					v75 := ((v66 >> 1) ^ (3988292384 & (0 - (v66 & 1))))
+					v84 := ((v75 >> 1) ^ (3988292384 & (0 - (v75 & 1))))
+					v93 := ((v84 >> 1) ^ (3988292384 & (0 - (v84 & 1))))
+					v102 := ((v93 >> 1) ^ (3988292384 & (0 - (v93 & 1))))
+					v111 := ((v102 >> 1) ^ (3988292384 & (0 - (v102 & 1))))
+					v45[v44] = uint32(((v111 >> 1) ^ (3988292384 & (0 - (v111 & 1)))))
+					continue
+				}
 				break
 			}
-			if ((v135 & 15) < 10) {
-				v135, v136 = (v135 >> 4), ((string(rune((48 + (v135 & 15))))) + v136)
+			var v129 int = 0
+			var v130 int = 4294967295
+			for ; ; v129 = (v129 + 1) {
+				if (v129 < len(v27)) {
+					v130 = (int(v45[((v130 ^ int(v27[v129])) & 255)]) ^ (v130 >> 8))
+					continue
+				}
+				break
+			}
+			var v152 int = 0
+			var v153 int = (v130 ^ 4294967295)
+			var v154 string = ""
+			for ; ; v152 = (v152 + 1) {
+				if (v152 >= 8) {
+					break
+				}
+				if ((v153 & 15) < 10) {
+					v153, v154 = (v153 >> 4), ((string(rune((48 + (v153 & 15))))) + v154)
+					continue
+				}
+				v153, v154 = (v153 >> 4), ((string(rune((87 + (v153 & 15))))) + v154)
 				continue
 			}
-			v135, v136 = (v135 >> 4), ((string(rune((87 + (v135 & 15))))) + v136)
-			continue
+			fmt.Println(v154)
 		}
-		fmt.Println(v136)
-		return 0
 	}
-	fmt.Println("crc32: cannot read that file")
 	return 0
 }
 

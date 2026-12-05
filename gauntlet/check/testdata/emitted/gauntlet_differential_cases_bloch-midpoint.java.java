@@ -2,10 +2,10 @@
 
 public final class gauntlet_differential_cases_bloch-midpoint.java {
 	public static long genMid(long v0, long v1) {
-		final long v33 = ((v1 - v0));
-		final long v36 = (Long.divideUnsigned(v33, 2));
-		final long v38 = (v0 + v36);
-		return v38;
+		final long v5 = ((v1 - v0));
+		final long v8 = (Long.divideUnsigned(v5, 2));
+		final long v10 = (v0 + v8);
+		return v10;
 	}
 
 }

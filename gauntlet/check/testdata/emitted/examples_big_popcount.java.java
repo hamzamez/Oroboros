@@ -63,66 +63,63 @@ public final class examples_big_popcount.java {
 	}
 
 	public static java.math.BigInteger genRun(int v0, boolean v1) {
-		java.math.BigInteger v10 = null;
 		if (v1) {
-			final java.math.BigInteger v12 = (java.math.BigInteger.valueOf(1));
-			final java.math.BigInteger v13 = (v12.shiftLeft((int) Math.min(v0, 2147483647L)));
-			final java.math.BigInteger v15 = (java.math.BigInteger.valueOf(1));
-			final java.math.BigInteger v16 = (v13.subtract(v15));
-			final java.math.BigInteger v18 = (java.math.BigInteger.valueOf(0));
-			java.math.BigInteger v20 = v16;
-			java.math.BigInteger v21 = v18;
+			final java.math.BigInteger v3 = (java.math.BigInteger.valueOf(1));
+			final java.math.BigInteger v4 = (v3.shiftLeft((int) Math.min(v0, 2147483647L)));
+			final java.math.BigInteger v6 = (java.math.BigInteger.valueOf(1));
+			final java.math.BigInteger v7 = (v4.subtract(v6));
+			final java.math.BigInteger v9 = (java.math.BigInteger.valueOf(0));
+			java.math.BigInteger v11 = v7;
+			java.math.BigInteger v12 = v9;
 			for (;;) {
-				final java.math.BigInteger v23 = (java.math.BigInteger.valueOf(0));
-				final boolean v24 = (v20.compareTo(v23) == 0);
-				if (v24) {
+				final java.math.BigInteger v14 = (java.math.BigInteger.valueOf(0));
+				final boolean v15 = (v11.compareTo(v14) == 0);
+				if (v15) {
 					break;
 				}
-				final java.math.BigInteger v26 = (java.math.BigInteger.valueOf(1));
-				final java.math.BigInteger v27 = (v20.subtract(v26));
-				final java.math.BigInteger v28 = (v20.and(v27));
-				final java.math.BigInteger v30 = (java.math.BigInteger.valueOf(1));
-				final java.math.BigInteger v31 = (v21.add(v30));
-				v20 = v28;
-				v21 = v31;
+				final java.math.BigInteger v17 = (java.math.BigInteger.valueOf(1));
+				final java.math.BigInteger v18 = (v11.subtract(v17));
+				final java.math.BigInteger v19 = (v11.and(v18));
+				final java.math.BigInteger v21 = (java.math.BigInteger.valueOf(1));
+				final java.math.BigInteger v22 = (v12.add(v21));
+				v11 = v19;
+				v12 = v22;
 				continue;
 			}
-			v10 = v21;
-		} else {
-			final java.math.BigInteger v33 = (java.math.BigInteger.valueOf(1));
-			java.math.BigInteger v36 = v33;
-			int v37 = 0;
-			for (;; v37 = (v37 + 1)) {
-				final boolean v38 = (v37 >= v0);
-				if (v38) {
-					break;
-				}
-				final java.math.BigInteger v44 = (java.math.BigInteger.valueOf(3));
-				final java.math.BigInteger v45 = (v36.multiply(v44));
-				v36 = v45;
-				continue;
-			}
-			final java.math.BigInteger v49 = (java.math.BigInteger.valueOf(0));
-			java.math.BigInteger v51 = v36;
-			java.math.BigInteger v52 = v49;
-			for (;;) {
-				final java.math.BigInteger v54 = (java.math.BigInteger.valueOf(0));
-				final boolean v55 = (v51.compareTo(v54) == 0);
-				if (v55) {
-					break;
-				}
-				final java.math.BigInteger v57 = (java.math.BigInteger.valueOf(1));
-				final java.math.BigInteger v58 = (v51.subtract(v57));
-				final java.math.BigInteger v59 = (v51.and(v58));
-				final java.math.BigInteger v61 = (java.math.BigInteger.valueOf(1));
-				final java.math.BigInteger v62 = (v52.add(v61));
-				v51 = v59;
-				v52 = v62;
-				continue;
-			}
-			v10 = v52;
+			return v12;
 		}
-		return v10;
+		final java.math.BigInteger v24 = (java.math.BigInteger.valueOf(1));
+		java.math.BigInteger v27 = v24;
+		int v28 = 0;
+		for (;; v28 = (v28 + 1)) {
+			final boolean v29 = (v28 >= v0);
+			if (v29) {
+				break;
+			}
+			final java.math.BigInteger v35 = (java.math.BigInteger.valueOf(3));
+			final java.math.BigInteger v36 = (v27.multiply(v35));
+			v27 = v36;
+			continue;
+		}
+		final java.math.BigInteger v40 = (java.math.BigInteger.valueOf(0));
+		java.math.BigInteger v42 = v27;
+		java.math.BigInteger v43 = v40;
+		for (;;) {
+			final java.math.BigInteger v45 = (java.math.BigInteger.valueOf(0));
+			final boolean v46 = (v42.compareTo(v45) == 0);
+			if (v46) {
+				break;
+			}
+			final java.math.BigInteger v48 = (java.math.BigInteger.valueOf(1));
+			final java.math.BigInteger v49 = (v42.subtract(v48));
+			final java.math.BigInteger v50 = (v42.and(v49));
+			final java.math.BigInteger v52 = (java.math.BigInteger.valueOf(1));
+			final java.math.BigInteger v53 = (v43.add(v52));
+			v42 = v50;
+			v43 = v53;
+			continue;
+		}
+		return v43;
 	}
 
 }

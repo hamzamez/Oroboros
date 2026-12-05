@@ -5,73 +5,61 @@ target triple = "x86_64-pc-windows-msvc"
 
 define i64 @gen_run(i64 range(i64 0, 256) %v0) #0 {
 entry:
-  %.s6 = alloca i1
-  %.s14 = alloca i64
-  %.s15 = alloca i64
+  %.s8 = alloca i64
+  %.s9 = alloca i64
+  %.s25 = alloca i64
   %.s31 = alloca i64
-  %.s37 = alloca i64
-  %v2 = icmp samesign sle i64 0, %v0
-  br i1 %v2, label %.then2, label %.else3
-.then2:
-  %v6 = icmp samesign sle i64 %v0, 255
-  store i1 %v6, ptr %.s6
-  br label %.join4
-.else3:
-  store i1 false, ptr %.s6
-  br label %.join4
-.join4:
-  %v3 = load i1, ptr %.s6
-  %v12 = or i64 14695, 0
-  %v13 = or i64 1000000000000000, 0
-  %v14 = mul i64 %v12, %v13
-  %v16 = or i64 981039346656037, 0
-  %v17 = add i64 %v14, %v16
-  store i64 0, ptr %.s14
-  store i64 %v17, ptr %.s15
-  br label %.head12
-.head12:
-  %v19 = load i64, ptr %.s14
-  %v20 = load i64, ptr %.s15
-  %v22 = icmp samesign slt i64 %v19, 64
-  br i1 %v22, label %.then17, label %.else18
-.then17:
-  %v25 = add nuw nsw i64 %v19, 1
-  %v27 = mul i64 %v0, 31
-  %v29 = mul i64 %v19, 7
-  %v30 = add i64 %v27, %v29
-  %v31 = mul nuw nsw i64 %v19, %v19
-  %v33 = srem i64 %v31, 13
-  %v34 = add i64 %v30, %v33
-  %v36 = and i64 %v34, 255
-  %v37 = or i64 %v20, 0
-  %v38 = xor i64 %v37, %v36
-  %v40 = mul i64 %v38, 1099511628211
-  %v41 = or i64 %v40, 0
-  store i64 %v25, ptr %.s14
-  store i64 %v41, ptr %.s15
-  br label %.head12
-.else18:
-  store i64 %v20, ptr %.s31
-  br label %.exit13
-.exit13:
-  %v18 = load i64, ptr %.s31
-  %v45 = icmp samesign sle i64 32, 63
-  br i1 %v45, label %.then33, label %.else34
-.then33:
-  %v48 = lshr i64 %v18, 32
-  store i64 %v48, ptr %.s37
-  br label %.join35
-.else34:
-  %v51 = or i64 0, 0
-  store i64 %v51, ptr %.s37
-  br label %.join35
-.join35:
-  %v46 = load i64, ptr %.s37
-  %v52 = or i64 %v46, 0
-  %v54 = or i64 %v18, 0
-  %v55 = and i64 %v54, 4294967295
-  %v56 = xor i64 %v52, %v55
-  ret i64 %v56
+  %v4 = or i64 14695, 0
+  %v5 = or i64 1000000000000000, 0
+  %v6 = mul i64 %v4, %v5
+  %v8 = or i64 981039346656037, 0
+  %v9 = add i64 %v6, %v8
+  store i64 0, ptr %.s8
+  store i64 %v9, ptr %.s9
+  br label %.head6
+.head6:
+  %v11 = load i64, ptr %.s8
+  %v12 = load i64, ptr %.s9
+  %v14 = icmp samesign slt i64 %v11, 64
+  br i1 %v14, label %.then11, label %.else12
+.then11:
+  %v17 = add nuw nsw i64 %v11, 1
+  %v19 = mul i64 %v0, 31
+  %v21 = mul i64 %v11, 7
+  %v22 = add i64 %v19, %v21
+  %v23 = mul nuw nsw i64 %v11, %v11
+  %v25 = srem i64 %v23, 13
+  %v26 = add i64 %v22, %v25
+  %v28 = and i64 %v26, 255
+  %v29 = or i64 %v12, 0
+  %v30 = xor i64 %v29, %v28
+  %v32 = mul i64 %v30, 1099511628211
+  %v33 = or i64 %v32, 0
+  store i64 %v17, ptr %.s8
+  store i64 %v33, ptr %.s9
+  br label %.head6
+.else12:
+  store i64 %v12, ptr %.s25
+  br label %.exit7
+.exit7:
+  %v10 = load i64, ptr %.s25
+  %v37 = icmp samesign sle i64 32, 63
+  br i1 %v37, label %.then27, label %.else28
+.then27:
+  %v40 = lshr i64 %v10, 32
+  store i64 %v40, ptr %.s31
+  br label %.join29
+.else28:
+  %v43 = or i64 0, 0
+  store i64 %v43, ptr %.s31
+  br label %.join29
+.join29:
+  %v38 = load i64, ptr %.s31
+  %v44 = or i64 %v38, 0
+  %v46 = or i64 %v10, 0
+  %v47 = and i64 %v46, 4294967295
+  %v48 = xor i64 %v44, %v47
+  ret i64 %v48
 }
 
 attributes #0 = { nounwind "no-builtins" }

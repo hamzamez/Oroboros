@@ -2,42 +2,40 @@
 
 public final class gauntlet_differential_cases_bytes-table.java {
 	public static long genRun(int v0) {
-		final byte[] v11 = new byte[64];
-		byte[] v10 = null;
-		byte[] v14 = v11;
-		long v15 = 0;
-		for (;; v15 = (v15 + 1)) {
-			final boolean v17 = (v15 < 64);
-			if (v17) {
-				final long v20 = (((long) v0) * 31);
-				final long v22 = (v15 * 7);
-				final long v23 = (v20 + v22);
-				final long v24 = (v15 * v15);
-				final long v26 = (v24 % 13);
-				final long v27 = (v23 + v26);
-				final int v29 = (int) ((v27 & 255));
-				v14[(int) v15] = (byte) v29;
+		final byte[] v2 = new byte[64];
+		long v5 = 0;
+		byte[] v6 = v2;
+		for (;; v5 = (v5 + 1)) {
+			final boolean v8 = (v5 < 64);
+			if (v8) {
+				final long v11 = (((long) v0) * 31);
+				final long v13 = (v5 * 7);
+				final long v14 = (v11 + v13);
+				final long v15 = (v5 * v5);
+				final long v17 = (v15 % 13);
+				final long v18 = (v14 + v17);
+				final int v20 = (int) ((v18 & 255));
+				v6[(int) v5] = (byte) v20;
 				continue;
 			}
 			break;
 		}
-		v10 = v14;
-		int v37 = 0;
-		long v38 = 2166136261L;
-		for (;; v37 = (v37 + 1)) {
-			final int v39 = v10.length;
-			final boolean v40 = (v37 < v39);
-			if (v40) {
-				final int v45 = (v10[v37] & 0xFF);
-				final long v46 = (v38 ^ v45);
-				final long v48 = (v46 * 16777619);
-				final long v50 = (v48 & 4294967295L);
-				v38 = v50;
+		int v29 = 0;
+		long v30 = 2166136261L;
+		for (;; v29 = (v29 + 1)) {
+			final int v31 = v6.length;
+			final boolean v32 = (v29 < v31);
+			if (v32) {
+				final int v37 = (v6[v29] & 0xFF);
+				final long v38 = (v30 ^ v37);
+				final long v40 = (v38 * 16777619);
+				final long v42 = (v40 & 4294967295L);
+				v30 = v42;
 				continue;
 			}
 			break;
 		}
-		return v38;
+		return v30;
 	}
 
 }

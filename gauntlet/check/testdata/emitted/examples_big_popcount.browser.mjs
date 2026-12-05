@@ -37,41 +37,38 @@ export function genMain() {
 }
 
 export function genRun(v0, v1) {
-	let v10;
 	if (v1) {
-		let v20 = (((((BigInt(1)) << BigInt(v0))) - (BigInt(1))));
-		let v21 = (BigInt(0));
+		let v11 = (((((BigInt(1)) << BigInt(v0))) - (BigInt(1))));
+		let v12 = (BigInt(0));
 		for (;;) {
-			if (((v20 === (BigInt(0))))) {
+			if (((v11 === (BigInt(0))))) {
 				break;
 			}
-			v20 = ((v20 & ((v20 - (BigInt(1))))));
-			v21 = ((v21 + (BigInt(1))));
+			v11 = ((v11 & ((v11 - (BigInt(1))))));
+			v12 = ((v12 + (BigInt(1))));
 			continue;
 		}
-		v10 = v21;
-	} else {
-		let v36 = (BigInt(1));
-		let v37 = 0;
-		for (;; v37 = (v37 + 1)) {
-			if ((v37 >= v0)) {
-				break;
-			}
-			v36 = ((v36 * (BigInt(3))));
-			continue;
-		}
-		let v51 = v36;
-		let v52 = (BigInt(0));
-		for (;;) {
-			if (((v51 === (BigInt(0))))) {
-				break;
-			}
-			v51 = ((v51 & ((v51 - (BigInt(1))))));
-			v52 = ((v52 + (BigInt(1))));
-			continue;
-		}
-		v10 = v52;
+		return v12;
 	}
-	return v10;
+	let v27 = (BigInt(1));
+	let v28 = 0;
+	for (;; v28 = (v28 + 1)) {
+		if ((v28 >= v0)) {
+			break;
+		}
+		v27 = ((v27 * (BigInt(3))));
+		continue;
+	}
+	let v42 = v27;
+	let v43 = (BigInt(0));
+	for (;;) {
+		if (((v42 === (BigInt(0))))) {
+			break;
+		}
+		v42 = ((v42 & ((v42 - (BigInt(1))))));
+		v43 = ((v43 + (BigInt(1))));
+		continue;
+	}
+	return v43;
 }
 

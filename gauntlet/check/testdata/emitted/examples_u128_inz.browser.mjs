@@ -24,19 +24,19 @@ export function genDecimal(v0, v1) {
 			}
 			return (v23 + v14);
 		}
-		let v63 = 0;
-		let v64 = ((v13 % 1000000000000000000n));
-		let v65 = "";
-		for (;; v63 = (v63 + 1)) {
-			if (((v63 < 18) && ((v63 < 18) || ((v64 > (BigInt(0))))))) {
-				v65 = ((String.fromCodePoint((48 + (Number(v64 % BigInt(10)))))) + v65);
-				v64 = ((v64 / (BigInt(10))));
+		let v61 = 0;
+		let v62 = ((v13 % 1000000000000000000n));
+		let v63 = "";
+		for (;; v61 = (v61 + 1)) {
+			if (((v61 < 18) && ((v61 < 18) || ((v62 > (BigInt(0))))))) {
+				v63 = ((String.fromCodePoint((48 + (Number(v62 % BigInt(10)))))) + v63);
+				v62 = ((v62 / (BigInt(10))));
 				continue;
 			}
 			break;
 		}
 		v13 = ((v13 / 1000000000000000000n));
-		v14 = (v65 + v14);
+		v14 = (v63 + v14);
 		continue;
 	}
 }

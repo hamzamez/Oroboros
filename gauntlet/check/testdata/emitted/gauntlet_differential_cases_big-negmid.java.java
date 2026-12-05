@@ -5,11 +5,11 @@ public final class gauntlet_differential_cases_big-negmid.java {
     private static final java.math.BigInteger oroBig1 = new java.math.BigInteger("5000000000000000000000000000000");
 
 	public static java.math.BigInteger genCalc(int v0) {
-		final java.math.BigInteger v12 = (java.math.BigInteger.valueOf(v0));
-		final java.math.BigInteger v13 = (oroBig0.multiply(v12));
-		final java.math.BigInteger v17 = (oroBig1.subtract(v13));
-		final java.math.BigInteger v18 = (v17.add(v13));
-		return v18;
+		final java.math.BigInteger v4 = (java.math.BigInteger.valueOf(v0));
+		final java.math.BigInteger v5 = (oroBig0.multiply(v4));
+		final java.math.BigInteger v9 = (oroBig1.subtract(v5));
+		final java.math.BigInteger v10 = (v9.add(v5));
+		return v10;
 	}
 
 }

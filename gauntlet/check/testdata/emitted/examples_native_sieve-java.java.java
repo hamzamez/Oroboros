@@ -2,48 +2,48 @@
 
 public final class examples_native_sieve-java.java {
 	public static long genSieveCount(long v0) {
-		final boolean[] v9 = (new boolean[(int) v0]);
-		long v12 = 2;
-		for (;; v12 = (v12 + 1)) {
-			final long v13 = (v12 * v12);
-			final boolean v14 = (v13 >= v0);
-			if (v14) {
+		final boolean[] v5 = (new boolean[(int) v0]);
+		long v7 = 2;
+		for (;; v7 = (v7 + 1)) {
+			final long v8 = (v7 * v7);
+			final boolean v9 = (v8 >= v0);
+			if (v9) {
 				break;
 			}
-			final boolean v17 = v9[(int) v12];
-			if (v17) {
+			final boolean v14 = (v5[(int) v7]);
+			if (v14) {
 				continue;
 			}
-			final long v20 = (v12 * v12);
-			long v22 = v20;
+			final long v17 = (v7 * v7);
+			long v18 = v17;
 			for (;;) {
-				final boolean v23 = (v22 < v0);
-				if (v23) {
-					v9[(int) v22] = true;
-					final long v28 = (v22 + v12);
-					v22 = v28;
+				final boolean v19 = (v18 < v0);
+				if (v19) {
+					v5[(int) v18] = true;
+					final long v24 = (v18 + v7);
+					v18 = v24;
 					continue;
 				}
 				break;
 			}
 			continue;
 		}
-		int v36 = 0;
-		int v37 = 2;
-		for (;; v37 = (v37 + 1)) {
-			final boolean v38 = (v37 >= v0);
-			if (v38) {
+		int v32 = 0;
+		long v33 = 2;
+		for (;; v33 = (v33 + 1)) {
+			final boolean v34 = (v33 >= v0);
+			if (v34) {
 				break;
 			}
-			final boolean v43 = v9[v37];
-			if (v43) {
+			final boolean v39 = (v5[(int) v33]);
+			if (v39) {
 				continue;
 			}
-			final int v47 = (v36 + 1);
-			v36 = v47;
+			final int v43 = (v32 + 1);
+			v32 = v43;
 			continue;
 		}
-		return v36;
+		return v32;
 	}
 
 }

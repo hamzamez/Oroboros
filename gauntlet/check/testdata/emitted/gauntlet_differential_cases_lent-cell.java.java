@@ -2,45 +2,36 @@
 
 public final class gauntlet_differential_cases_lent-cell.java {
 	public static long genRun(int v0) {
-		final int n1 = 3;
-		final byte[] v10 = new byte[n1];
-		for (int v11 = 0; v11 < n1; v11++) {
-			int e2 = 0;
-			e2 = 5;
-			v10[v11] = (byte) (e2);
-		}
-		final long v14 = (v0 & 1);
-		final boolean v16 = (v14 == 0);
-		String v17 = "";
-		if (v16) {
-			v17 = "ab";
+		final boolean v2 = (v0 == 2);
+		final long v5 = (v0 & 1);
+		final boolean v7 = (v5 == 0);
+		String v8 = "";
+		if (v7) {
+			v8 = "ab";
 		} else {
-			final String v21 = ("a".concat("b"));
-			v17 = v21;
+			final String v14 = ("a".concat("b"));
+			v8 = v14;
 		}
-		final boolean v23 = (v0 == 2);
-		final boolean v24 = (!v23);
-		final boolean v29 = (!v24);
-		final int v33 = (v0 % 10);
-		final byte[] v35 = new byte[]{(byte) (v33), 1};
-		final boolean v37 = (v17.equals("ab"));
-		final boolean v38 = (v37 && (!(v0 == 2)));
-		int v46 = 0;
-		if (v38) {
-			v46 = 10;
-		} else {
-			v46 = 0;
-		}
-		int v49 = 0;
+		final boolean v15 = (!v2);
+		final boolean v20 = (!v15);
+		final int v26 = (v0 % 10);
+		final boolean v28 = (v8.equals("ab"));
+		final boolean v29 = (v28 && (!(v0 == 2)));
+		int v39 = 0;
 		if (v29) {
-			v49 = 100;
+			v39 = 10;
 		} else {
-			v49 = 0;
+			v39 = 0;
 		}
-		final int v52 = (v46 + v49);
-		final int v54 = v35[0];
-		final int v55 = (v52 + v54);
-		return v55;
+		int v43 = 0;
+		if (v20) {
+			v43 = 100;
+		} else {
+			v43 = 0;
+		}
+		final int v48 = (v39 + v43);
+		final int v49 = (v48 + v26);
+		return v49;
 	}
 
 }

@@ -22,8 +22,8 @@ func GenRender(v0 *big.Int) string {
 		}
 		v19 := (big.NewInt(int64(100000000)))
 		v20 := (new(big.Int).Quo(v9, v19))
-		v22 := (big.NewInt(int64(0)))
-		v23 := (v20.Cmp(v22) > 0)
+		v24 := (big.NewInt(int64(0)))
+		v25 := (v20.Cmp(v24) > 0)
 		var v29 string = ""
 		var v30 int = 0
 		var v31 int = (int(new(big.Int).Rem(v9, big.NewInt(int64(100000000))).Int64()))
@@ -31,7 +31,7 @@ func GenRender(v0 *big.Int) string {
 			if (v30 >= 8) {
 				break
 			}
-			if ((!v23) && ((v31 == 0) && (v30 > 0))) {
+			if ((!v25) && ((v31 == 0) && (v30 > 0))) {
 				break
 			}
 			v29, v31 = ((string(rune((48 + (v31 % 10))))) + v29), (v31 / 10)

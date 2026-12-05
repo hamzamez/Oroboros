@@ -10,11 +10,11 @@ public final class NatDot {
 			if (v11) {
 				break;
 			}
-			final double v18 = v0[v10];
-			final double v19 = v1[v10];
-			final double v20 = (v18 * v19);
-			final double v21 = (v9 + v20);
-			v9 = v21;
+			final double v16 = v0[v10];
+			final double v17 = v1[v10];
+			final double v18 = (v16 * v17);
+			final double v19 = (v9 + v18);
+			v9 = v19;
 			continue;
 		}
 		return v9;

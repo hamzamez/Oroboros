@@ -107,8 +107,8 @@ rejected and why.
 | | how | the numbers |
 |---|---|---|
 | **as fast as hand-written code** | seven benchmark programs against hand-written Go, JavaScript, Java, and C on Windows compiled by the same compiler | generated over hand-written: **1.001** on Go, **0.965** on JavaScript, **1.012** on Java, **0.978** on Windows (geometric means, 45 comparisons from 0.85× to 1.18×, each above 1.05× explained) ([gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md)) |
-| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused where a word is required | **14,335 of 14,349** integer operations in the corpus proven; the rest are meant to be refused, or are proven where the test harness builds them |
-| **loops stop** | size-change termination | **2,128 of 2,446** loops proven; the rest read input or the file system, count through numbers past the word (a halving, a bit cleared), or shrink a range from both ends (binary search), in a way the check does not see |
+| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused where a word is required | **17,770 of 17,772** integer operations in the corpus proven, each instance counted (2026-12-05, the evaluator the compiler); the two left are a host map's count |
+| **loops stop** | size-change termination | **2,564 of 2,885** loops proven, each instance counted; the rest read input or the file system, count through numbers past the word (a halving, a bit cleared), or shrink a range from both ends (binary search), in a way the check does not see |
 | **every platform agrees** | 91 test programs built and run on every platform that accepts them, each required to print the same, correct answer | 89 on all four (2026-11-22), every one on 32-bit Windows ([gauntlet/differential/](gauntlet/differential/)) |
 | **each rule is tested broken** | a fault is planted in every rule that decides what is legal, and its test must fail | listed with each result in [gauntlet/results/](gauntlet/results/) |
 | **nothing drifts by accident** | every emitted file, proof count and error message, on five platform targets, compared with a committed baseline | `go run ./cmd/check` |
@@ -154,13 +154,13 @@ them and checked against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-04.* The latest assessment is [docs/assessment-2026-12-04.md](docs/assessment-2026-12-04.md);
+*Updated 2026-12-05.* The latest assessment is [docs/assessment-2026-12-04.md](docs/assessment-2026-12-04.md);
 each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
 
 **The compiler is being rewritten** (agreed 2026-12-01): how a program is compiled becomes an evaluator of the language, as its own algebra states it, where it was a rewriting of terms
 ([why, measured, with the case against](docs/rewrite-research.md); [the specification](docs/spec/eval.md)). Six steps: the specification (done), the evaluator, the proofs moved onto what it
-makes, functions, the machine representations as data, the old compiler deleted. The language's syntax does not change; what it accepts changes in four ways (ADR 0204 to 0206). The old compiler
-is the one that ships until the last step, and the plan below waits for it. **Where it is** (2026-12-02): the evaluator and the proofs on what it makes stand beside the old compiler,
+makes, functions, the machine representations as data, the old compiler deleted. The language's syntax does not change; what it accepts changes in four ways (ADR 0204 to 0206). Since 2026-12-05 the evaluator is the compiler that ships; the old one stays behind `-reducer` until the
+last step deletes it, and the plan below waits for that. **Where it is** (2026-12-02): the evaluator and the proofs on what it makes stand beside the old compiler,
 checked against it on every target by the check's `eval` step ([rewrite12](gauntlet/results/rewrite12-2026-12-02.md)); functions by shape are begun, and TinyRetroPad's
 executable is half the size the evaluator first made it, now a little below the old compiler's, not yet the 16 KB aimed at ([shapes](gauntlet/results/shapes-2026-12-02.md),
 [getput](gauntlet/results/getput-2026-12-02.md)). The machine representations of integers are measured to be one choice from one set of facts ([rhotrace](gauntlet/results/rhotrace-2026-12-02.md)),
@@ -173,8 +173,10 @@ code deleted; 10,000 random programs compile by the evaluator, none refused, non
 theory at 32-bit digits, as fast or faster ([pairtheory](gauntlet/results/pairtheory-2026-12-04.md)), and on a quiet machine the evaluator's code is no slower than the old
 compiler's on any of the four targets. The book's seven programs now state their parameters' sets, and the evaluator was tried as the default: what it met outside
 the corpus it is checked against is closed, one wrong answer among it, caught before it shipped (a literal table a host wrote in place, now copied), and a rule
-replacing four exceptions (ADR 0211). Next ([assessment-2026-12-04](docs/assessment-2026-12-04.md)): the compiler's own tests with the evaluator as the default, then the
-switch, the regenerated outputs judged by answers, proofs, time and size; printing an unsigned 64-bit value on every target; and the old compiler deleted.
+replacing four exceptions (ADR 0211). Since (2026-12-05): printing an unsigned 64-bit value works on every target; every test of the compiler's commands passes with
+the evaluator as the default, and the evaluator **is now the default** ([stepfive](gauntlet/results/stepfive-2026-12-03.md)): every program the old compiler
+compiled still compiles, and every one it refused is still refused but six of the book's, which compile now, rightly; fewer operations are left unproven (2 where there were 14);
+the outputs were regenerated and accepted. Next ([assessment-2026-12-04](docs/assessment-2026-12-04.md)): the old compiler deleted.
 
 **The plan of the latest assessment**, a wrong answer first, then what a program needs first:
 1. **Done** ([tails](gauntlet/results/tails-2026-12-01.md), with a program that read before a table's first element and compiled): correct programs refused, found writing the book: a record handed from one function to another, an assumption that does not prove itself, and a choice

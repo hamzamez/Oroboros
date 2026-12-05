@@ -2,14 +2,14 @@
 
 public final class gauntlet_differential_cases_quotient-corner.java {
 	public static String genRun(int v0) {
-		final long v11 = (v0 & 3);
-		final long v12 = (-1 - v11);
-		final long v15 = (v12 - 1);
-		final long v16 = (-9223372036854775808L / v15);
-		final long v18 = (-9223372036854775808L % v12);
-		final long v19 = (v16 - v18);
-		final String v20 = (Long.toString(v19));
-		return v20;
+		final long v2 = (v0 & 3);
+		final long v4 = (-1 - v2);
+		final long v6 = (v4 - 1);
+		final long v8 = (-9223372036854775808L / v6);
+		final long v10 = (-9223372036854775808L % v4);
+		final long v11 = (v8 - v10);
+		final String v12 = (Long.toString(v11));
+		return v12;
 	}
 
 }

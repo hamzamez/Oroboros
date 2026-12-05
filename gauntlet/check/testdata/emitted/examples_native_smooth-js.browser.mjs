@@ -15,14 +15,14 @@ export function genSmooth(v0) {
 }
 
 export function genSmoothInto(v0, v1) {
-	const v16 = (v1.length - 2);
-	let v19 = v0;
-	let v20 = 0;
-	for (;; v20 = (v20 + 1)) {
-		if ((v20 >= v16)) {
-			return v19;
+	const v10 = (v1.length - 2);
+	let v13 = v0;
+	let v14 = 0;
+	for (;; v14 = (v14 + 1)) {
+		if ((v14 >= v10)) {
+			return v13;
 		}
-		v19[v20] = (((v1[v20] + v1[(v20 + 1)]) + v1[(v20 + 2)]) / 3);
+		v13[v14] = (((v1[v14] + v1[(v14 + 1)]) + v1[(v14 + 2)]) / 3);
 		continue;
 	}
 }

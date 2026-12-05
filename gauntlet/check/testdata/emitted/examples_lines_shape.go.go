@@ -21,239 +21,256 @@ func GenMain() int {
 		v4 = v9
 	}
 	v10 := ([]byte(v4))
-	v14 := len(v0)
-	v16 := (v14 <= 2)
-	var v31 int
-	if (v16 && ((len(v10) == 1) && (int(strings.IndexByte(v4, uint8(10))) < 0))) {
-		v32 := (os.Stdin)
-		v35 := make([]byte, 65536)
-		var v34 int
-		v49 := v35
-		var v50 int = 0
-		var v51 int = 0
-		var v52 int = 0
-		var v53 int = 0
-		var v54 int = 0
+	v11 := len(v0)
+	v13 := (v11 <= 2)
+	var v29 int
+	if (v13 && ((len(v10) == 1) && (int(strings.IndexByte(v4, uint8(10))) < 0))) {
+		v31 := (os.Stdin)
+		v33 := make([]byte, 65536)
 		var v55 int = 0
 		var v56 int = 0
 		var v57 int = 0
 		var v58 int = 0
 		var v59 int = 0
 		var v60 int = 0
-		var v61 bool = false
-		var v48 int
+		var v61 int = 0
+		var v62 int = 0
+		var v63 int = 0
+		var v64 int = 0
+		var v65 int = 0
+		var v66 bool = false
+		v67 := v33
+		var v54 int
 		for {
-			if (v50 < v51) {
-				v66 := int(bytes.IndexByte(v49[v50:v51], uint8(10)))
-				var v69 int
-				if (v66 >= 0) {
-					v69 = (v50 + v66)
+			if (v55 < v56) {
+				v72 := int(bytes.IndexByte(v67[v55:v56], uint8(10)))
+				var v75 int
+				if (v72 >= 0) {
+					v75 = (v55 + v72)
 				} else {
-					v69 = v51
+					v75 = v56
 				}
-				v74 := (v59 + int(bytes.Count(v49[v50:v69], v10)))
-				var v77 int
-				if (v74 <= 4611686018427387903) {
-					v77 = v74
+				v80 := (v64 + int(bytes.Count(v67[v55:v75], v10)))
+				var v83 int
+				if (v80 <= 4611686018427387903) {
+					v83 = v80
 				} else {
-					v77 = 4611686018427387903
+					v83 = 4611686018427387903
 				}
-				v82 := (v60 + (v69 - v50))
-				var v85 int
-				if (v82 <= 4611686018427387903) {
-					v85 = v82
+				v88 := (v65 + (v75 - v55))
+				var v91 int
+				if (v88 <= 4611686018427387903) {
+					v91 = v88
 				} else {
-					v85 = 4611686018427387903
+					v91 = 4611686018427387903
 				}
-				v90 := (v77 + 1)
-				var v93 int
-				if (v90 <= 4611686018427387903) {
-					v93 = v90
+				v96 := (v83 + 1)
+				var v99 int
+				if (v96 <= 4611686018427387903) {
+					v99 = v96
 				} else {
-					v93 = 4611686018427387903
+					v99 = 4611686018427387903
 				}
-				v99 := ((v66 >= 0) && ((v53 > 0) && (!(v93 == v54))))
-				var v117 int
-				if (v66 >= 0) {
-					v117 = (v69 + 1)
+				v105 := ((v72 >= 0) && ((v58 > 0) && (!(v99 == v59))))
+				var v125 int
+				if (v72 >= 0) {
+					v125 = (v75 + 1)
 				} else {
-					v117 = v51
+					v125 = v56
 				}
-				var v124 int
-				if (v66 >= 0) {
-					v127 := (v53 + 1)
-					if (v127 <= 4611686018427387903) {
-						v124 = v127
+				var v132 int
+				if (v72 >= 0) {
+					v135 := (v58 + 1)
+					var v138 int
+					if (v135 <= 4611686018427387903) {
+						v138 = v135
 					} else {
-						v124 = 4611686018427387903
+						v138 = 4611686018427387903
 					}
+					v132 = v138
 				} else {
-					v124 = v53
+					v132 = v58
 				}
-				var v144 int
-				if ((v66 >= 0) && (v53 == 0)) {
-					v144 = v93
+				var v152 int
+				if ((v72 >= 0) && (v58 == 0)) {
+					v152 = v99
 				} else {
-					v144 = v54
+					v152 = v59
 				}
-				var v147 int
-				if v99 {
-					v149 := (v55 + 1)
-					if (v149 <= 4611686018427387903) {
-						v147 = v149
+				var v156 int
+				if v105 {
+					v162 := (v60 + 1)
+					var v165 int
+					if (v162 <= 4611686018427387903) {
+						v165 = v162
 					} else {
-						v147 = 4611686018427387903
+						v165 = 4611686018427387903
 					}
+					v156 = v165
 				} else {
-					v147 = v55
+					v156 = v60
 				}
-				var v160 int
-				if (v99 && (v55 == 0)) {
-					v163 := (v53 + 1)
-					if (v163 <= 4611686018427387903) {
-						v160 = v163
+				var v180 int
+				if (v105 && (v60 == 0)) {
+					v187 := (v58 + 1)
+					var v190 int
+					if (v187 <= 4611686018427387903) {
+						v190 = v187
 					} else {
-						v160 = 4611686018427387903
+						v190 = 4611686018427387903
 					}
+					v180 = v190
 				} else {
-					v160 = v56
+					v180 = v61
 				}
-				var v174 int
-				if (v99 && (v55 == 0)) {
-					v174 = v93
+				var v205 int
+				if (v105 && (v60 == 0)) {
+					v205 = v99
 				} else {
-					v174 = v57
+					v205 = v62
 				}
-				var v184 int
-				if ((v66 >= 0) && (v85 > v58)) {
-					v184 = v85
+				var v218 int
+				if ((v72 >= 0) && (v91 > v63)) {
+					v218 = v91
 				} else {
-					v184 = v58
+					v218 = v63
 				}
-				var v190 int
-				if (v66 >= 0) {
-					v190 = 0
+				var v224 int
+				if (v72 >= 0) {
+					v224 = 0
 				} else {
-					v190 = v77
+					v224 = v83
 				}
-				var v196 int
-				if (v66 >= 0) {
-					v196 = 0
+				var v230 int
+				if (v72 >= 0) {
+					v230 = 0
 				} else {
-					v196 = v85
+					v230 = v91
 				}
-				v50, v53, v54, v55, v56, v57, v58, v59, v60, v61 = v117, v124, v144, v147, v160, v174, v184, v190, v196, (v66 < 0)
+				v55, v58, v59, v60, v61, v62, v63, v64, v65, v66 = v125, v132, v152, v156, v180, v205, v218, v224, v230, (v72 < 0)
 				continue
 			}
-			if ((v52 == 1) && v61) {
-				v213 := (v59 + 1)
-				var v216 int
-				if (v213 <= 4611686018427387903) {
-					v216 = v213
+			if ((v57 == 1) && v66) {
+				v246 := (v64 + 1)
+				var v249 int
+				if (v246 <= 4611686018427387903) {
+					v249 = v246
 				} else {
-					v216 = 4611686018427387903
+					v249 = 4611686018427387903
 				}
-				v222 := ((v53 > 0) && (!(v216 == v54)))
-				var v233 int
-				if v222 {
-					v235 := (v55 + 1)
-					if (v235 <= 4611686018427387903) {
-						v233 = v235
+				v255 := ((v58 > 0) && (!(v249 == v59)))
+				v268 := (v58 + 1)
+				var v271 int
+				if (v268 <= 4611686018427387903) {
+					v271 = v268
+				} else {
+					v271 = 4611686018427387903
+				}
+				var v277 int
+				if (v58 == 0) {
+					v277 = v249
+				} else {
+					v277 = v59
+				}
+				var v280 int
+				if v255 {
+					v285 := (v60 + 1)
+					var v288 int
+					if (v285 <= 4611686018427387903) {
+						v288 = v285
 					} else {
-						v233 = 4611686018427387903
+						v288 = 4611686018427387903
 					}
+					v280 = v288
 				} else {
-					v233 = v55
+					v280 = v60
 				}
-				v243 := (v53 + 1)
-				var v246 int
-				if (v243 <= 4611686018427387903) {
-					v246 = v243
-				} else {
-					v246 = 4611686018427387903
-				}
-				var v252 int
-				if (v53 == 0) {
-					v252 = v216
-				} else {
-					v252 = v54
-				}
-				fmt.Printf("records %d\nfields %d\n", v246, v252)
-				if (v233 > 0) {
-					var v268 int
-					if (v222 && (v55 == 0)) {
-						v271 := (v53 + 1)
-						if (v271 <= 4611686018427387903) {
-							v268 = v271
-						} else {
-							v268 = 4611686018427387903
-						}
+				var v300 int
+				if (v255 && (v60 == 0)) {
+					v306 := (v58 + 1)
+					var v309 int
+					if (v306 <= 4611686018427387903) {
+						v309 = v306
 					} else {
-						v268 = v56
+						v309 = 4611686018427387903
 					}
-					var v282 int
-					if (v222 && (v55 == 0)) {
-						v282 = v216
-					} else {
-						v282 = v57
-					}
-					fmt.Printf("ragged %d, the first record %d with %d fields\n", v233, v268, v282)
+					v300 = v309
+				} else {
+					v300 = v61
+				}
+				var v321 int
+				if (v255 && (v60 == 0)) {
+					v321 = v249
+				} else {
+					v321 = v62
+				}
+				var v327 int
+				if (v65 > v63) {
+					v327 = v65
+				} else {
+					v327 = v63
+				}
+				fmt.Printf("records %d\nfields %d\n", v271, v277)
+				if (v280 > 0) {
+					fmt.Printf("ragged %d, the first record %d with %d fields\n", v280, v300, v321)
 				} else {
 					fmt.Println("ragged 0")
 				}
-				var v294 int
-				if (v60 > v58) {
-					v294 = v60
-				} else {
-					v294 = v58
-				}
-				fmt.Printf("longest %d\n", v294)
+				fmt.Printf("longest %d\n", v327)
 				fmt.Println("the last record has no final LF")
-				v48 = 0
+				v54 = 0
 				break
 			}
-			if (v52 == 1) {
-				fmt.Printf("records %d\nfields %d\n", v53, v54)
-				if (v55 > 0) {
-					fmt.Printf("ragged %d, the first record %d with %d fields\n", v55, v56, v57)
+			if (v57 == 1) {
+				fmt.Printf("records %d\nfields %d\n", v58, v59)
+				if (v60 > 0) {
+					fmt.Printf("ragged %d, the first record %d with %d fields\n", v60, v61, v62)
 				} else {
 					fmt.Println("ragged 0")
 				}
-				fmt.Printf("longest %d\n", v58)
-				v48 = 0
+				fmt.Printf("longest %d\n", v63)
+				v54 = 0
 				break
 			}
-			if (v52 == 2) {
-				v336 := (os.Stderr)
-				fmt.Fprintln(v336, "shape: cannot read standard input")
-				v48 = 1
+			if (v57 == 2) {
+				v370 := (os.Stderr)
+				fmt.Fprintln(v370, "shape: cannot read standard input")
+				v54 = 1
 				break
 			}
-			v343h, v344 := v32.Read(v49)
-			v343 := int(v343h)
-			var v347 int
-			if (v344 == nil) {
-				v347 = 0
+			v375h, v376 := v31.Read(v67)
+			v375 := int(v375h)
+			var v378 int
+			var v379 error
+			if (v376 == nil) {
+				v378, v379 = 0, nil
 			} else {
-				v349 := (io.EOF)
-				v350 := (errors.Is(v344, v349))
-				if v350 {
-					v347 = 1
-				} else {
-					v347 = 2
-				}
+				v378, v379 = 1, v376
 			}
-			v50, v51, v52 = 0, v343, v347
+			var v385 int
+			if (v378 == 0) {
+				v385 = 0
+			} else {
+				v389 := (io.EOF)
+				v390 := (errors.Is(v379, v389))
+				var v391 int
+				if v390 {
+					v391 = 1
+				} else {
+					v391 = 2
+				}
+				v385 = v391
+			}
+			v55, v56, v57 = 0, v375, v385
 			continue
 		}
-		v34 = v48
-		v31 = v34
+		v29 = v54
 	} else {
-		v353 := (os.Stderr)
-		fmt.Fprintln(v353, "usage: shape [SEP] < FILE    (SEP is one byte, not LF; TAB when absent)")
-		v31 = 2
+		v395 := (os.Stderr)
+		fmt.Fprintln(v395, "usage: shape [SEP] < FILE    (SEP is one byte, not LF; TAB when absent)")
+		v29 = 2
 	}
-	os.Exit(v31)
-	return v31
+	os.Exit(v29)
+	return v29
 }
 

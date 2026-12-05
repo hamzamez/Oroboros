@@ -36,7 +36,7 @@ func main() {
 	checked := flag.Bool("checked", false,
 		"rewrite integer operations the compiler cannot bound to the target's checked form")
 	flag.StringVar(&runtimeCC, "runtime", "", "print each export also at its own name, with this LLVM calling convention (`x86_stdcallcc`): the module is a triple's runtime, what its code generator calls (ADR 0123)")
-	flag.BoolVar(&useEval, "eval", false, "stage the program by the evaluator (docs/spec/eval.md), beside the old compiler until step 5(d) makes it the default")
+	flag.BoolVar(&useEval, "eval", true, "stage the program by the evaluator (docs/spec/eval.md), the default since step 5(d); -reducer the old compiler until 5(e) deletes it")
 	flag.BoolFunc("reducer", "stage the program by the old reducer, until step 5(e) deletes it (rewrite-research §6)", func(string) error { useEval = false; return nil })
 	cpuprofile := flag.String("cpuprofile", "", "write a CPU profile of this compile to `FILE` (go tool pprof)")
 	flag.StringVar(&irOut, "ir", "", "also lower what the backend receives to the IR (docs/spec/ir.md), verify it, and write its canonical text to `FILE`; a lowering or verification failure is written to FILE.err and changes nothing that is emitted")
@@ -78,7 +78,7 @@ func main() {
 	}
 }
 
-var useEval = false // the evaluator by -eval; the default at step 5(d) (stepfive-2026-12-03, its list), -reducer the old one until 5(e)
+var useEval = true // the evaluator, the default since step 5(d) (stepfive-2026-12-03, its list); -reducer the old one until 5(e)
 
 func run(targetDir, src, target, out, name, path string, checked bool, bigRepr string) error {
 	// each file its own imports, as cmd/build has them: a compile refused
@@ -145,7 +145,9 @@ func run(targetDir, src, target, out, name, path string, checked bool, bigRepr s
 			prefix = "gen"
 		}
 		us, err := eval.Compile(tg, r, prefix, checked, func(n string) { fmt.Fprintln(os.Stderr, "note:", n) })
-		if err != nil { // a refusal says the definition it is in, as the old path's does; a loading error says the file
+		if fe := (*eval.FileError)(nil); errors.As(err, &fe) { // a loading refusal says the file, as the old path's does
+			return fmt.Errorf("%s: %w", src, err)
+		} else if err != nil { // a refusal staging finds says the definition it is in
 			return err
 		}
 		funcs := map[string]string{}

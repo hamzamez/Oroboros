@@ -2,41 +2,41 @@
 
 public final class gauntlet_differential_cases_nonempty.java {
 	public static long genRun(int v0) {
-		final String v9 = (new String(Character.toChars((int) v0)));
-		final String v11 = (v9.concat(""));
-		final boolean v13 = (v11.equals(""));
-		int v14 = 0;
-		if (v13) {
-			v14 = 0;
+		final boolean v2 = (v0 == 0);
+		String v3 = "";
+		if (v2) {
+			v3 = "";
 		} else {
-			v14 = 1;
+			v3 = "x";
 		}
-		final boolean v19 = (v0 == 0);
-		String v20 = "";
+		final String v8 = (new String(Character.toChars((int) v0)));
+		final String v10 = (v8.concat(""));
+		final boolean v12 = (v10.equals(""));
+		int v13 = 0;
+		if (v12) {
+			v13 = 0;
+		} else {
+			v13 = 1;
+		}
+		final String v17 = ("".concat(v3));
+		final boolean v19 = (v17.equals(""));
+		int v20 = 0;
 		if (v19) {
-			v20 = "";
+			v20 = 0;
 		} else {
-			v20 = "x";
+			v20 = 10;
 		}
-		final String v25 = ("".concat(v20));
+		final String v25 = ("".concat(""));
 		final boolean v27 = (v25.equals(""));
 		int v28 = 0;
 		if (v27) {
 			v28 = 0;
 		} else {
-			v28 = 10;
+			v28 = 100;
 		}
-		final int v31 = (v14 + v28);
-		final String v34 = ("".concat(""));
-		final boolean v36 = (v34.equals(""));
-		int v37 = 0;
-		if (v36) {
-			v37 = 0;
-		} else {
-			v37 = 100;
-		}
-		final int v40 = (v31 + v37);
-		return v40;
+		final int v31 = (v13 + v20);
+		final int v32 = (v31 + v28);
+		return v32;
 	}
 
 }

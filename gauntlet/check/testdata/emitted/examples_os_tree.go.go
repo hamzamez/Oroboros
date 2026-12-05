@@ -8,188 +8,172 @@ import "os"
 import "path/filepath"
 import "strings"
 
-func GenMain() int {
-	var v22c int
-	var v24c int
-	var v26c int
-	var v28c int
+func GenMain() {
+	var v21c int
+	var v23c int
+	var v25c int
+	var v27c int
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 < 2)
 	if v3 {
 		fmt.Println("usage: tree DIR [NAME-SKIPPED]")
-		return 0
-	}
-	v11 := v0[1]
-	v12 := len(v0)
-	v14 := (v12 > 2)
-	var v15 string
-	if v14 {
-		v18 := v0[2]
-		v15 = v18
 	} else {
-		v15 = ""
-	}
-	v22c = 0
-	v22 := &v22c
-	v24c = 0
-	v24 := &v24c
-	v26c = 0
-	v26 := &v26c
-	v28c = 0
-	v28 := &v28c
-	v29 := func(_ string, v31 fs.DirEntry, v32 error) error {
-		v33 := *v28
-		v34 := *v26
-		v35 := *v24
-		v36 := *v22
-		var v38 int
-		if (v32 == nil) {
-			v38 = 1
+		v10 := v0[1]
+		v11 := len(v0)
+		v13 := (v11 > 2)
+		var v14 string
+		if v13 {
+			v17 := v0[2]
+			v14 = v17
 		} else {
-			v38 = 0
+			v14 = ""
 		}
-		if (v38 == 0) {
-			*v22 = v36
-			*v24 = v35
-			*v26 = v34
-			v47 := (v33 + 1)
-			v49 := (v47 <= 4611686018427387903)
+		v21c = 0
+		v21 := &v21c
+		v23c = 0
+		v23 := &v23c
+		v25c = 0
+		v25 := &v25c
+		v27c = 0
+		v27 := &v27c
+		v28 := func(_ string, v30 fs.DirEntry, v31 error) error {
+			v32 := *v21
+			v33 := *v23
+			v34 := *v25
+			v35 := *v27
+			var v37 int
+			if (v30 == nil) {
+				v37 = 1
+			} else {
+				v37 = 0
+			}
+			var v41 int
+			if (v31 == nil) {
+				v41 = 1
+			} else {
+				v41 = 0
+			}
+			var v46 int
+			var v47 error
+			var v48 int
+			var v49 int
 			var v50 int
-			if v49 {
-				v50 = v47
-			} else {
-				v50 = 4611686018427387903
-			}
-			*v28 = v50
-			return nil
-		}
-		var v57 int
-		if (v31 == nil) {
-			v57 = 1
-		} else {
-			v57 = 0
-		}
-		if (v57 == 1) {
-			*v22 = v36
-			*v24 = v35
-			*v26 = v34
-			*v28 = v33
-			return nil
-		}
-		if (v31.IsDir()) {
-			if (int(strings.Compare((v31.Name()), v15)) == 0) {
-				*v22 = v36
-				*v24 = v35
-				*v26 = v34
-				*v28 = v33
-				v76 := (fs.SkipDir)
-				return v76
-			}
-			*v22 = v36
-			*v24 = v35
-			v80 := (v34 + 1)
-			v82 := (v80 <= 4611686018427387903)
-			var v83 int
-			if v82 {
-				v83 = v80
-			} else {
-				v83 = 4611686018427387903
-			}
-			*v26 = v83
-			*v28 = v33
-			return nil
-		}
-		v90, v91 := v31.Info()
-		if (v91 == nil) {
-			if ((v90.Mode()).IsRegular()) {
-				v95 := int(v90.Size())
-				var v98 int
-				if (v95 < 0) {
-					v98 = 0
+			var v51 int
+			if (v41 == 0) {
+				v54 := (v35 + 1)
+				v56 := (v54 <= 4611686018427387903)
+				var v57 int
+				if v56 {
+					v57 = v54
 				} else {
-					if (4611686018427387903 < v95) {
-						v98 = 4611686018427387903
+					v57 = 4611686018427387903
+				}
+				v46, v47, v48, v49, v50, v51 = 1, nil, v32, v33, v34, v57
+			} else {
+				if (v37 == 1) {
+					v46, v47, v48, v49, v50, v51 = 1, nil, v32, v33, v34, v35
+				} else {
+					if (v30.IsDir()) {
+						if (int(strings.Compare((v30.Name()), v14)) == 0) {
+							v76 := (fs.SkipDir)
+							v46, v47, v48, v49, v50, v51 = 0, v76, v32, v33, v34, v35
+						} else {
+							v80 := (v34 + 1)
+							v82 := (v80 <= 4611686018427387903)
+							var v83 int
+							if v82 {
+								v83 = v80
+							} else {
+								v83 = 4611686018427387903
+							}
+							v46, v47, v48, v49, v50, v51 = 1, nil, v32, v33, v83, v35
+						}
 					} else {
-						v98 = v95
+						v89, v90 := v30.Info()
+						var v92 int
+						var v93 fs.FileInfo
+						if (v90 == nil) {
+							v92, v93 = 0, v89
+						} else {
+							v92, v93 = 1, *new(fs.FileInfo)
+						}
+						var v99 int
+						var v100 int
+						if (v92 == 1) {
+							v99, v100 = 0, 0
+						} else {
+							if ((v93.Mode()).IsRegular()) {
+								v107 := int(v93.Size())
+								var v110 int
+								if (v107 < 0) {
+									v110 = 0
+								} else {
+									var v116 int
+									if (4611686018427387903 < v107) {
+										v116 = 4611686018427387903
+									} else {
+										v116 = v107
+									}
+									v110 = v116
+								}
+								v99, v100 = v110, 1
+							} else {
+								v99, v100 = 0, 0
+							}
+						}
+						v123 := (v32 + v99)
+						var v126 int
+						if (v123 <= 4611686018427387903) {
+							v126 = v123
+						} else {
+							v126 = 4611686018427387903
+						}
+						v130 := (v33 + v100)
+						var v133 int
+						if (v130 <= 4611686018427387903) {
+							v133 = v130
+						} else {
+							v133 = 4611686018427387903
+						}
+						v46, v47, v48, v49, v50, v51 = 1, nil, v126, v133, v34, v35
 					}
 				}
-				v107 := (v36 + v98)
-				var v110 int
-				if (v107 <= 4611686018427387903) {
-					v110 = v107
-				} else {
-					v110 = 4611686018427387903
-				}
-				*v22 = v110
-				v116 := (v35 + 1)
-				v118 := (v116 <= 4611686018427387903)
-				var v119 int
-				if v118 {
-					v119 = v116
-				} else {
-					v119 = 4611686018427387903
-				}
-				*v24 = v119
-				*v26 = v34
-				*v28 = v33
-				return nil
 			}
-			v130 := (v36 <= 4611686018427387903)
-			var v131 int
-			if v130 {
-				v131 = v36
+			var v141 error
+			if (v46 == 0) {
+				v141 = v47
 			} else {
-				v131 = 4611686018427387903
+				v141 = nil
 			}
-			*v22 = v131
-			v139 := (v35 <= 4611686018427387903)
-			var v140 int
-			if v139 {
-				v140 = v35
-			} else {
-				v140 = 4611686018427387903
-			}
-			*v24 = v140
-			*v26 = v34
-			*v28 = v33
-			return nil
+			*v21 = v48
+			*v23 = v49
+			*v25 = v50
+			*v27 = v51
+			return v141
 		}
-		v151 := (v36 <= 4611686018427387903)
-		var v152 int
-		if v151 {
-			v152 = v36
+		v145 := (filepath.WalkDir(v10, v28))
+		v146 := *v21
+		v147 := *v23
+		v148 := *v25
+		v149 := *v27
+		var v151 int
+		var v152 error
+		if (v145 == nil) {
+			v151, v152 = 0, nil
 		} else {
-			v152 = 4611686018427387903
+			v151, v152 = 1, v145
 		}
-		*v22 = v152
-		v160 := (v35 <= 4611686018427387903)
-		var v161 int
-		if v160 {
-			v161 = v35
+		if (v151 == 0) {
 		} else {
-			v161 = 4611686018427387903
+			fmt.Println(v152)
 		}
-		*v24 = v161
-		*v26 = v34
-		*v28 = v33
-		return nil
+		fmt.Println(v146, "bytes in", v147, "files and", v148, "directories")
+		v168 := (0 < v149)
+		if v168 {
+			fmt.Println(v149, "directories could not be read")
+		}
 	}
-	v169 := (filepath.WalkDir(v11, v29))
-	v170 := *v22
-	v171 := *v24
-	v172 := *v26
-	v173 := *v28
-	if (v169 == nil) {
-	} else {
-		fmt.Println(v169)
-	}
-	fmt.Println(v170, "bytes in", v171, "files and", v172, "directories")
-	v188 := (0 < v173)
-	if v188 {
-		fmt.Println(v173, "directories could not be read")
-		return 0
-	}
-	return 0
+	return 
 }
 

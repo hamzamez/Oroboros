@@ -3,13 +3,13 @@
 package gauntlet
 
 func GenSquares(v0 int) []int {
-	var n9 int = v0
-	v9 := make([]int, n9)
-	for v10 := 0; v10 < n9; v10++ {
-		var e9 int
-		e9 = (v10 * v10)
-		v9[v10] = e9
+	var n5 int = v0
+	v5 := make([]int, n5)
+	for v6 := 0; v6 < n5; v6++ {
+		var e5 int
+		e5 = (v6 * v6)
+		v5[v6] = e5
 	}
-	return v9
+	return v5
 }
 

@@ -392,7 +392,7 @@ fn unused() { lib_main.k(1) }
 
 <!-- build go docs/book/code/no-entry.oro -->
 ```
-build: docs/book/code/no-entry.oro has no entry point: a program needs `export fn main() { … }`
+build: the program has no entry point: it needs `export fn main() { … }`
 ```
 
 Otherwise adding a dependency could change where your program begins.

@@ -2,14 +2,14 @@
 
 public final class gauntlet_differential_cases_utf8-widths.java {
 	public static String genRun(int v0) {
-		final String v10 = (new String(Character.toChars((int) 65)));
-		final String v12 = (new String(Character.toChars((int) 233)));
-		final String v13 = (v10.concat(v12));
-		final String v15 = (new String(Character.toChars((int) 26085)));
-		final String v17 = (new String(Character.toChars((int) 128578)));
-		final String v18 = (v15.concat(v17));
-		final String v19 = (v13.concat(v18));
-		return v19;
+		final String v2 = (new String(Character.toChars((int) 65)));
+		final String v4 = (new String(Character.toChars((int) 233)));
+		final String v5 = (v2.concat(v4));
+		final String v7 = (new String(Character.toChars((int) 26085)));
+		final String v9 = (new String(Character.toChars((int) 128578)));
+		final String v10 = (v7.concat(v9));
+		final String v11 = (v5.concat(v10));
+		return v11;
 	}
 
 }

@@ -2,45 +2,45 @@
 
 public final class gauntlet_differential_cases_big-divmod.java {
 	public static long genRun(int v0) {
-		final int v10 = (v0 + 7);
-		final java.math.BigInteger v11 = (java.math.BigInteger.valueOf(v10));
-		java.math.BigInteger v14 = v11;
-		int v15 = 0;
-		for (;; v15 = (v15 + 1)) {
-			final boolean v17 = (v15 >= 6);
-			if (v17) {
+		final int v2 = (v0 + 7);
+		final java.math.BigInteger v3 = (java.math.BigInteger.valueOf(v2));
+		java.math.BigInteger v6 = v3;
+		int v7 = 0;
+		for (;; v7 = (v7 + 1)) {
+			final boolean v9 = (v7 >= 6);
+			if (v9) {
 				break;
 			}
-			final java.math.BigInteger v21 = (java.math.BigInteger.valueOf(999983));
-			final java.math.BigInteger v22 = (v14.multiply(v21));
-			v14 = v22;
+			final java.math.BigInteger v13 = (java.math.BigInteger.valueOf(999983));
+			final java.math.BigInteger v14 = (v6.multiply(v13));
+			v6 = v14;
 			continue;
 		}
-		final java.math.BigInteger v26 = (java.math.BigInteger.valueOf(100000000));
-		final java.math.BigInteger v27 = (v14.divide(v26));
-		final long v29 = (v27.remainder(java.math.BigInteger.valueOf(100000000)).longValue());
-		final java.math.BigInteger v31 = (java.math.BigInteger.valueOf(11));
-		java.math.BigInteger v34 = v31;
-		int v35 = 0;
-		for (;; v35 = (v35 + 1)) {
-			final boolean v37 = (v35 >= 6);
-			if (v37) {
+		final java.math.BigInteger v18 = (java.math.BigInteger.valueOf(100000000));
+		final java.math.BigInteger v19 = (v6.divide(v18));
+		final long v21 = (v19.remainder(java.math.BigInteger.valueOf(100000000)).longValue());
+		final java.math.BigInteger v23 = (java.math.BigInteger.valueOf(11));
+		java.math.BigInteger v26 = v23;
+		int v27 = 0;
+		for (;; v27 = (v27 + 1)) {
+			final boolean v29 = (v27 >= 6);
+			if (v29) {
 				break;
 			}
-			final java.math.BigInteger v41 = (java.math.BigInteger.valueOf(999983));
-			final java.math.BigInteger v42 = (v34.multiply(v41));
-			v34 = v42;
+			final java.math.BigInteger v33 = (java.math.BigInteger.valueOf(999983));
+			final java.math.BigInteger v34 = (v26.multiply(v33));
+			v26 = v34;
 			continue;
 		}
-		final boolean v45 = (v14.compareTo(v34) > 0);
-		long v46 = 0;
-		if (v45) {
-			v46 = 1000000000000L;
+		final boolean v37 = (v6.compareTo(v26) > 0);
+		long v38 = 0;
+		if (v37) {
+			v38 = 1000000000000L;
 		} else {
-			v46 = 0;
+			v38 = 0;
 		}
-		final long v49 = (v29 + v46);
-		return v49;
+		final long v41 = (v21 + v38);
+		return v41;
 	}
 
 }

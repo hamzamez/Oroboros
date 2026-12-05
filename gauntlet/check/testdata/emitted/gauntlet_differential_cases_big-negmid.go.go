@@ -8,7 +8,7 @@ var oroGenBig0, _ = new(big.Int).SetString("1000000000000000000000000000000", 10
 var oroGenBig1, _ = new(big.Int).SetString("5000000000000000000000000000000", 10)
 
 func GenCalc(v0 int) *big.Int {
-	v13 := (new(big.Int).Mul(oroGenBig0, (big.NewInt(int64(v0)))))
-	return (new(big.Int).Add((new(big.Int).Sub(oroGenBig1, v13)), v13))
+	v5 := (new(big.Int).Mul(oroGenBig0, (big.NewInt(int64(v0)))))
+	return (new(big.Int).Add((new(big.Int).Sub(oroGenBig1, v5)), v5))
 }
 

@@ -6,17 +6,38 @@ public final class examples_errors_expect.java {
 	}
 
 	public static long genQuarter(int v0) {
-		final long v10 = (v0 & 1);
-		final boolean v12 = (v10 == 0);
-		if (v12) {
-			final long v14 = (v0 >> 1);
-			final long v16 = (v14 & 1);
-			final boolean v18 = (v16 == 0);
-			if (v18) {
-				final int v20 = (int) (v14 >> 1);
-				return v20;
+		final long v2 = (v0 & 1);
+		final boolean v4 = (v2 == 0);
+		int v5 = 0;
+		long v6 = 0;
+		if (v4) {
+			final long v9 = (v0 >> 1);
+			v5 = 0;
+			v6 = v9;
+		} else {
+			v5 = 1;
+			v6 = 0;
+		}
+		final boolean v15 = (v5 == 0);
+		if (v15) {
+			final long v18 = (v6 & 1);
+			final boolean v20 = (v18 == 0);
+			int v21 = 0;
+			int v22 = 0;
+			if (v20) {
+				final int v25 = (int) (v6 >> 1);
+				v21 = 0;
+				v22 = v25;
+			} else {
+				v21 = 1;
+				v22 = 0;
 			}
-			throw new IllegalStateException("a multiple of four is expected");
+			final boolean v31 = (v21 == 0);
+			if (v31) {
+			} else {
+				throw new IllegalStateException("a multiple of four is expected");
+			}
+			return v22;
 		}
 		throw new IllegalStateException("an even number is expected");
 	}

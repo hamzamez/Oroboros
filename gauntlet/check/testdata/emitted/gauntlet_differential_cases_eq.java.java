@@ -2,119 +2,105 @@
 
 public final class gauntlet_differential_cases_eq.java {
 	public static long genRun(int v0) {
-		final long v10 = (v0 & 1);
-		final boolean v12 = (v10 == 0);
-		String v13 = "";
-		if (v12) {
-			v13 = "ab";
+		final long v2 = (v0 & 1);
+		final boolean v4 = (v2 == 0);
+		String v5 = "";
+		if (v4) {
+			v5 = "ab";
 		} else {
-			final String v17 = ("a".concat("b"));
-			final String v19 = (v17.concat("c"));
-			v13 = v19;
+			final String v11 = ("a".concat("b"));
+			final String v13 = (v11.concat("c"));
+			v5 = v13;
 		}
-		final boolean v21 = (v13.equals("ab"));
-		int v22 = 0;
-		if (v21) {
-			v22 = 1;
+		final boolean v15 = (v5.equals("ab"));
+		int v16 = 0;
+		if (v15) {
+			v16 = 1;
 		} else {
-			v22 = 0;
+			v16 = 0;
 		}
-		final long v29 = (v0 & 1);
-		final boolean v31 = (v29 == 0);
-		boolean v32 = false;
-		if (v31) {
-			final int v34 = (v0 % 3);
-			final boolean v36 = (v34 == 0);
-			v32 = v36;
+		final long v20 = (v0 & 1);
+		final int v22 = (v0 % 3);
+		final boolean v24 = (v20 == 0);
+		final boolean v25 = (v24 && (v22 == 0));
+		int v32 = 0;
+		if (v25) {
+			v32 = 1;
 		} else {
-			v32 = false;
+			v32 = 0;
 		}
-		int v38 = 0;
-		if (v32) {
-			v38 = 1;
+		final int v38 = (2 * v32);
+		final int v39 = (v16 + v38);
+		final int v41 = (v0 % 3);
+		final boolean v43 = (v41 == 0);
+		int v44 = 0;
+		int v45 = 0;
+		if (v43) {
+			v44 = 1;
+			v45 = 0;
 		} else {
-			v38 = 0;
+			final int v51 = (int) (v0 & 3);
+			v44 = 0;
+			v45 = v51;
 		}
-		final int v41 = (2 * v38);
-		final int v42 = (v22 + v41);
-		final int v45 = (v0 % 3);
-		final boolean v47 = (v45 == 0);
-		boolean v48 = false;
-		if (v47) {
-			final java.util.Map<Long,Long> v51 = new java.util.HashMap<>((int) 4);
-			v51.put((long) 1, (long) 7);
-			final int v56 = (v0 % 3);
-			final Long b1 = v51.get((long) v56);
-			final int v57 = b1 == null ? 1 : 0;
-			final boolean v60 = (1 == v57);
-			v48 = v60;
+		final int v54 = (v0 % 3);
+		final java.util.Map<Long,Long> v56 = new java.util.HashMap<>((int) 4);
+		v56.put((long) 1, (long) 7);
+		final Long b1 = v56.get((long) v54);
+		final int v61 = b1 == null ? 1 : 0;
+		final int v62 = b1 == null ? 0 : (int) ((long) b1);
+		final boolean v63 = (v44 == v61);
+		final boolean v64 = (v63 && (v45 == v62));
+		int v71 = 0;
+		if (v64) {
+			v71 = (int) (1);
 		} else {
-			final java.util.Map<Long,Long> v63 = new java.util.HashMap<>((int) 4);
-			v63.put((long) 1, (long) 7);
-			final int v68 = (v0 % 3);
-			final Long b2 = v63.get((long) v68);
-			final int v69 = b2 == null ? 1 : 0;
-			final int v70 = b2 == null ? 0 : (int) ((long) b2);
-			final boolean v72 = (0 == v69);
-			if (v72) {
-				final int v75 = (int) (v0 & 3);
-				final boolean v76 = (v75 == v70);
-				v48 = v76;
-			} else {
-				v48 = false;
-			}
+			v71 = 0;
 		}
-		int v79 = 0;
-		if (v48) {
-			v79 = 1;
+		final int v79 = (4 * v71);
+		final int v80 = (v39 + v79);
+		final int v82 = (v0 % 3);
+		final int v84 = (int) (v0 & 1);
+		final boolean v85 = (v82 == v84);
+		final boolean v86 = (v85 || false);
+		int v93 = 0;
+		if (v86) {
+			v93 = 1;
 		} else {
-			v79 = 0;
+			v93 = 0;
 		}
-		final int v82 = (4 * v79);
-		final int v83 = (v42 + v82);
-		final int v86 = (v0 % 3);
-		final byte[] v88 = new byte[]{(byte) (v86), 1};
-		final int v90 = (int) (v0 & 1);
-		final byte[] v92 = new byte[]{(byte) (v90), 1};
-		final boolean v93 = (java.util.Arrays.equals(v88, v92));
-		int v94 = 0;
-		if (v93) {
-			v94 = 1;
-		} else {
-			v94 = 0;
-		}
-		final int v97 = (8 * v94);
-		final int v98 = (v83 + v97);
-		final java.util.Map<Long,Long> v102 = new java.util.HashMap<>((int) 8);
+		final int v101 = (8 * v93);
+		final int v102 = (v80 + v101);
 		final int v104 = (v0 % 3);
-		v102.put((long) v104, (long) 1);
-		v102.put((long) 1, (long) 2);
-		final java.util.Map<Long,Long> v112 = new java.util.HashMap<>((int) 8);
-		v112.put((long) 1, (long) 1);
-		final int v117 = (v0 % 3);
-		v112.put((long) v117, (long) 2);
-		final boolean v120 = (v102.equals(v112));
-		int v121 = 0;
-		if (v120) {
-			v121 = 1;
+		final java.util.Map<Long,Long> v106 = new java.util.HashMap<>((int) 8);
+		v106.put((long) v104, (long) 1);
+		v106.put((long) 1, (long) 2);
+		final int v114 = (v0 % 3);
+		final java.util.Map<Long,Long> v116 = new java.util.HashMap<>((int) 8);
+		v116.put((long) 1, (long) 1);
+		v116.put((long) v114, (long) 2);
+		final boolean v123 = (v106.equals(v116));
+		int v124 = 0;
+		if (v123) {
+			v124 = 1;
 		} else {
-			v121 = 0;
+			v124 = 0;
 		}
-		final int v124 = (16 * v121);
-		final int v125 = (v98 + v124);
-		final boolean v128 = (v0 > 4);
-		final long v130 = (v0 & 1);
-		final boolean v132 = (v130 == 1);
-		final boolean v133 = ((v128 == v132));
-		int v134 = 0;
-		if (v133) {
-			v134 = 1;
+		final int v128 = (16 * v124);
+		final int v129 = (v102 + v128);
+		final boolean v131 = (v0 > 4);
+		final long v133 = (v0 & 1);
+		final boolean v135 = (v133 == 1);
+		final boolean v136 = ((v131 == v135));
+		int v137 = 0;
+		if (v136) {
+			v137 = 1;
 		} else {
-			v134 = 0;
+			v137 = 0;
 		}
-		final int v137 = (32 * v134);
-		final int v138 = (v125 + v137);
-		return v138;
+		final int v141 = (32 * v137);
+		final int v142 = (v129 + v141);
+		return v142;
 	}
 
 }

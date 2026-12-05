@@ -107,7 +107,7 @@ export fn main() {
 
 <!-- build go docs/book/code/claims/unread.oro -->
 ```
-build: main: in argument 1 of label: 3 is Int, but String is required here
+build: main: in argument 1 of io.print_int: label's s: an integer literal is Int, but String is required here
 ```
 
 The message names the call you wrote, `label`, and its argument. `ignore(label(4))` owes the
@@ -142,7 +142,7 @@ export fn top(n ∈ 0..9) (Int) { grade(2^63 + n) }
 
 <!-- gen go docs/book/code/claims/no-word.oro -->
 ```
-gen: claims-top: grade's parameter v, declared in -2^63..2^63-1, requires 9223372036854775808 + n <= 9223372036854775807 at a call, which does not follow
+gen: claims-top: grade's parameter v is in -2^63..2^63-1, and is given a value outside it
 ```
 
 ---
@@ -320,8 +320,7 @@ export fn gap(a ∈ 0..100, b ∈ 0..100) (0..100) {
 
 <!-- gen go docs/book/code/claims/no-gap-fact.oro -->
 ```
-gen: claims-gap: the claim d ∈ 0..100 is not proven: 0 <= b - a does not follow
-  known: assumed -a <= 0, assumed a + -100 <= 0, assumed -b <= 0, assumed b + -100 <= 0
+gen: claims-gap: the claim d ∈ 0..100 is not proven: (b - a >= 0 && b - a <= 100) does not follow
 ```
 
 That is the `known:` line, and now it can be read. It lists the facts in force, each
@@ -394,7 +393,6 @@ export fn chain(i ∈ Int, n ∈ Int, t ∈ Array(Int)) (Int) where 0 <= i && i 
 <!-- gen go docs/book/code/claims/no-chain.oro -->
 ```
 gen: claims-chain: t[i] is an indexing, and i < len(t) does not follow
-  known: assumed -i <= 0, assumed i + -n <= 0, assumed -len(t) + n <= 0
 ```
 
 With `i <= n` the sum of the two facts gives only `i <= len(t)`, which allows `i == len(t)`,
@@ -438,7 +436,6 @@ export fn combine(x ∈ 0..100, y ∈ 0..100, t ∈ Array(Int)) (Int) where x + 
 <!-- gen go docs/book/code/claims/no-combine.oro -->
 ```
 gen: claims-combine: t[2 * x] is an indexing, and 2 * x < len(t) does not follow
-  known: assumed -len(t) + x + y + +1 <= 0, assumed -x <= 0, assumed x + -100 <= 0, assumed -y <= 0, assumed y + -100 <= 0
 ```
 
 <!-- file docs/book/code/claims/no-strict.oro -->
@@ -448,8 +445,7 @@ export fn strict(a ∈ 0..100, b ∈ 0..100) (Int) where a <= b { 1000 / (b - a)
 
 <!-- gen go docs/book/code/claims/no-strict.oro -->
 ```
-gen: claims-strict: `/` requires b - a != 0, which does not follow
-  known: assumed a + -b <= 0, assumed -a <= 0, assumed a + -100 <= 0, assumed -b <= 0, assumed b + -100 <= 0
+gen: claims-strict: `/` requires b - a != 0, which does not follow here
 ```
 
 `x + y < len` says nothing about `2 * x` when `y` is 0 and `x` is large. And `a <= b` allows
@@ -502,8 +498,8 @@ func ClaimsElement(v0 []byte) int {
 }
 
 func ClaimsEquation(v0 int) int {
-    v11 := []byte{10, 20}
-    return int(v11[((v0 + 1) - v0)])
+    v4 := oroClaimstbledd3ceb7c8489272___int
+    return v4[((v0 + 1) - v0)]
 }
 
 func ClaimsThird(v0 []*big.Int) *big.Int {
@@ -527,8 +523,7 @@ export fn third(t ∈ Array(Int)) (Int) where len(t) >= 2 { at(t, 2) }
 
 <!-- gen go docs/book/code/claims/no-third.oro -->
 ```
-gen: claims-third: at requires 2 <= len(t) - 1 at a call, which does not follow
-  known: assumed -len(t) + +2 <= 0, assumed -len(t) <= 0 (fact len-nonneg)
+gen: claims-third: at requires 2 <= len(t) - 1, which does not follow here
 ```
 
 **Conditions.** In `either`, the `if` splits the facts. In the first branch `n > 50`, so
@@ -574,8 +569,7 @@ export fn walk(board ∈ Array(0..9), turns ∈ 0..100) (Int) where len(board) =
 
 <!-- gen go docs/book/code/claims/no-walk.oro -->
 ```
-gen: claims-walk: board[s] is an indexing, and s < len(board) does not follow
-  known: assumed -turns <= 0, assumed turns + -100 <= 0, 0 <= i, 0 <= s, assumed i + -turns <= 0, assumed i + -s <= 0, assumed i + -turns + +1 <= 0, assumed i + -turns + +1 <= 0
+note: claims-walk: 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
 ```
 
 You can see why it is safe. The counter moves at most two squares a turn, so after `i` turns
@@ -627,24 +621,24 @@ at most 198, and `board[s]` is inside.
 
 <!-- gen go docs/book/code/claims/walk.oro -->
 ```go
-note: claims-main: 8 of 8 integer operations bounded; 2 of 2 loop(s) proven terminating
 note: claims-walk: 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: claims-main: 8 of 8 integer operations bounded; 2 of 2 loop(s) proven terminating
 …
 func ClaimsWalk(v0 []byte, v1 int) int {
-    var v19 int = 0
-    var v20 int = 0
-    for ; ; v19 = (v19 + 1) {
-        if (v19 >= v1) {
+    var v8 int = 0
+    var v9 int = 0
+    for ; ; v8 = (v8 + 1) {
+        if (v8 >= v1) {
             break
         }
-        if (int(v0[v20]) > 4) {
-            v20 = (v20 + 2)
+        if (int(v0[v9]) > 4) {
+            v9 = (v9 + 2)
             continue
         }
-        v20 = (v20 + 1)
+        v9 = (v9 + 1)
         continue
     }
-    return v20
+    return v9
 }
 ```
 
@@ -670,7 +664,7 @@ export fn walk(board ∈ Array(0..9), turns ∈ 0..100) (Int) where len(board) =
 
 <!-- gen go docs/book/code/claims/no-kept.oro -->
 ```
-gen: claims-walk: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= s && s <= i
+gen: walk: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= s && s <= i
 ```
 
 It holds on entry, and the arm that adds 2 breaks it. Or claim something false from the
@@ -689,7 +683,7 @@ export fn walk(board ∈ Array(0..9), turns ∈ 0..100) (Int) where len(board) =
 
 <!-- gen go docs/book/code/claims/no-entry.oro -->
 ```
-gen: claims-walk: a loop's invariant does not hold on entry: 1 <= 0 && 0 <= 2 * 0
+gen: walk: a loop's invariant does not hold on entry: 1 <= 0 && 0 <= 2 * 0
 ```
 
 The message has put the starting values in for you: `s` is 0, and 1 is not at most 0.
@@ -754,8 +748,7 @@ export fn total(n ∈ 0..100, m ∈ 0..100) (Int) {
 
 <!-- gen go docs/book/code/claims/no-lemma.oro -->
 ```
-gen: claims-total: the claim s ∈ 0..150 is not proven: n + m <= 150 does not follow
-  known: assumed -n <= 0, assumed n + -100 <= 0, assumed -m <= 0, assumed m + -100 <= 0
+gen: claims-total: the claim s ∈ 0..150 is not proven: (n + m >= 0 && n + m <= 150) does not follow
 ```
 
 When a refusal deep in a function puzzles you, this is the tool. Somewhere above it, write
@@ -780,8 +773,7 @@ export fn pick(t ∈ Array(Int), lo ∈ Int, hi ∈ Int, i ∈ Int) (Int) where 
 
 <!-- gen go docs/book/code/claims/no-between.oro -->
 ```
-gen: claims-pick: the claim k ∈ lo..hi - 1 is not proven: lo <= i && i <= hi - 1 does not follow
-  known: assumed -lo <= 0, assumed -hi + lo <= 0, assumed hi + -len(t) <= 0
+gen: claims-pick: the claim k ∈ lo..hi - 1 is not proven
 ```
 
 The message turns the set into the two inequalities it stands for. Add `lo <= i && i < hi`
@@ -799,8 +791,7 @@ export fn f(n ∈ 0..100) (Int) {
 
 <!-- gen go docs/book/code/claims/no-idle.oro -->
 ```
-gen: claims-f: the claim k ∈ 0..5 is not proven: 0 <= n && n <= 5 does not follow
-  known: assumed -n <= 0, assumed n + -100 <= 0
+gen: claims-f: the claim k ∈ 0..5 is not proven: (n >= 0 && n <= 5) does not follow
 ```
 
 `k` is never read, and the answer is 0 whatever `n` is. The program is refused anyway,

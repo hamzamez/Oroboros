@@ -3,33 +3,25 @@
 package gauntlet
 
 func GenRun(v0 int) int {
-	var n10 int = 3
-	v10 := make([]byte, n10)
-	for v11 := 0; v11 < n10; v11++ {
-		var e10 int
-		e10 = 5
-		v10[v11] = byte(e10)
-	}
-	var v17 string
+	var v8 string
 	if ((v0 & 1) == 0) {
-		v17 = "ab"
+		v8 = "ab"
 	} else {
-		v21 := ("a" + "b")
-		v17 = v21
+		v14 := ("a" + "b")
+		v8 = v14
 	}
-	v35 := []byte{byte((v0 % 10)), 1}
-	var v46 int
-	if (((v17 == "ab")) && (!(v0 == 2))) {
-		v46 = 10
+	var v39 int
+	if (((v8 == "ab")) && (!(v0 == 2))) {
+		v39 = 10
 	} else {
-		v46 = 0
+		v39 = 0
 	}
-	var v49 int
+	var v43 int
 	if (!(!(v0 == 2))) {
-		v49 = 100
+		v43 = 100
 	} else {
-		v49 = 0
+		v43 = 0
 	}
-	return ((v46 + v49) + int(v35[0]))
+	return ((v39 + v43) + (v0 % 10))
 }
 

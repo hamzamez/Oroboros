@@ -23,8 +23,8 @@ export function nativeWordTally(v0) {
 		if ((v7 >= v2)) {
 			return v6;
 		}
-		const v15 = (v1[v7]);
-		v6[v15] = (((v6[v15]) ?? 0) + 1);
+		const v13 = (v1[v7]);
+		v6[v13] = (((v6[v13]) ?? 0) + 1);
 		continue;
 	}
 }

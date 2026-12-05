@@ -6,54 +6,63 @@ import "fmt"
 import "slices"
 import "strconv"
 
+var oroGentbl311f1f779b764a8b___int = []int{3, 1, 4, 1, 5, 8, 2, 6}
+var oroGentbl911ffed8f0b744f2___int = []int{3, 1, 4, 1, 5, 9, 2, 6}
+
 func GenMain() int {
-	var v19c int
-	v8 := []int{3, 1, 4, 1, 5, 9, 2, 6}
-	v17 := []int{3, 1, 4, 1, 5, 8, 2, 6}
-	v19c = 0
-	v19 := &v19c
-	v20 := func(v21 int, v22 int) bool {
-		v23 := *v19
-		fmt.Println((strconv.Itoa(v21)))
-		fmt.Println((strconv.Itoa(v22)))
-		v33 := (v23 < 1000000)
-		var v34 int
-		if v33 {
-			v37 := (v23 + 1)
-			v34 = v37
+	var v3c int
+	v0 := oroGentbl911ffed8f0b744f2___int
+	v1 := oroGentbl311f1f779b764a8b___int
+	v3c = 0
+	v3 := &v3c
+	v4 := func(v5 int, v6 int) bool {
+		v7 := *v3
+		fmt.Println((strconv.Itoa(v5)))
+		fmt.Println((strconv.Itoa(v6)))
+		v15 := (v7 < 1000000)
+		var v16 int
+		if v15 {
+			v19 := (v7 + 1)
+			v16 = v19
 		} else {
-			v34 = v23
+			v16 = v7
 		}
-		*v19 = v34
-		return (v21 == v22)
+		*v3 = v16
+		return (v5 == v6)
 	}
-	v41 := (slices.EqualFunc(v8, v17, v20))
-	v42 := *v19
-	var v43 string
-	if v41 {
-		v43 = "equal"
+	v22 := (slices.EqualFunc(v0, v1, v4))
+	v23 := *v3
+	var v24 string
+	if v22 {
+		v24 = "equal"
 	} else {
-		v43 = "different"
+		v24 = "different"
 	}
-	fmt.Println(v43)
-	v49 := (strconv.Itoa(v42))
-	fmt.Println(v49)
-	var v55 int = 0
-	for ; ; v55 = (v55 + 1) {
-		v56 := len(v8)
-		if ((v55 < v56) && (v8[v55] == v17[v55])) {
+	fmt.Println(v24)
+	v29 := (strconv.Itoa(v23))
+	fmt.Println(v29)
+	var v34 int = 0
+	for ; ; v34 = (v34 + 1) {
+		var v37 bool
+		if (v34 < 8) {
+			v39 := oroGentbl911ffed8f0b744f2___int
+			v41 := oroGentbl311f1f779b764a8b___int
+			v37 = (v39[v34] == v41[v34])
+		} else {
+			v37 = false
+		}
+		if v37 {
 			continue
 		}
 		break
 	}
-	v69 := len(v8)
-	var v71 int
-	if (v55 < v69) {
-		v71 = (v55 + 1)
+	var v51 int
+	if (v34 < 8) {
+		v51 = (v34 + 1)
 	} else {
-		v71 = v55
+		v51 = v34
 	}
-	fmt.Println((strconv.Itoa(v71)))
-	return v71
+	fmt.Println((strconv.Itoa(v51)))
+	return v51
 }
 

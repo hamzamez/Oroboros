@@ -4,137 +4,95 @@ package gauntlet
 
 import "math/big"
 
-var oroGenBig0, _ = new(big.Int).SetString("515377520732011331036461129765621272702107522001", 10)
-var oroGenBig1, _ = new(big.Int).SetString("-867361737988403547205962240695953369140625", 10)
-var oroGenBig2, _ = new(big.Int).SetString("-1798465042647412146620280340569649349251249", 10)
-var oroGenBig3, _ = new(big.Int).SetString("867361737988403547205962240695953369140625", 10)
-var oroGenBig4, _ = new(big.Int).SetString("-16492080663424362593166756152499880726467440704032", 10)
+var oroGenBig0, _ = new(big.Int).SetString("515377368154985038575986701343748760417517703745", 10)
+var oroGenBig1, _ = new(big.Int).SetString("-714784711695943072777540368183668779322369", 10)
+var oroGenBig10, _ = new(big.Int).SetString("436541740334249833235548125", 10)
+var oroGenBig11, _ = new(big.Int).SetString("-734683969263929692481", 10)
+var oroGenBig12, _ = new(big.Int).SetString("515376653370273342632913923803380576748738381376", 10)
+var oroGenBig13, _ = new(big.Int).SetString("716998419815725697631928733436245808693876", 10)
+var oroGenBig14, _ = new(big.Int).SetString("-45132690822446262115766062704469207988229", 10)
+var oroGenBig15, _ = new(big.Int).SetString("-9507047597187640505507758796167974528205115121395369420657182900224", 10)
+var oroGenBig2, _ = new(big.Int).SetString("-515378082939696734519059478884116944086297026114", 10)
+var oroGenBig3, _ = new(big.Int).SetString("-2609953749490114557037994983127014753295793", 10)
+var oroGenBig4, _ = new(big.Int).SetString("-55873031145701136788247598138587965096081", 10)
+var oroGenBig5, _ = new(big.Int).SetString("2554080718344413420249747384988426788199712", 10)
+var oroGenBig6, _ = new(big.Int).SetString("515377520732011331036461129765621272702107522001", 10)
+var oroGenBig7, _ = new(big.Int).SetString("-867361737988403547205962240695953369140625", 10)
+var oroGenBig8, _ = new(big.Int).SetString("77881648957737792265020640749699809615271533784026488249668117328822272", 10)
+var oroGenBig9, _ = new(big.Int).SetString("-131072000000000000000000000000000000000000000000000000000000000000", 10)
 
 func GenCalc(v0 int) *big.Int {
-	var v42 *big.Int
 	if (v0 == 0) {
-		v44 := (new(big.Int).And(oroGenBig0, oroGenBig1))
-		v42 = v44
-	} else {
-		if (v0 == 1) {
-			v49 := (new(big.Int).Or(oroGenBig0, oroGenBig1))
-			v42 = v49
-		} else {
-			if (v0 == 2) {
-				v54 := (new(big.Int).Xor(oroGenBig0, oroGenBig1))
-				v42 = v54
-			} else {
-				if (v0 == 3) {
-					v59 := (new(big.Int).And(oroGenBig1, oroGenBig2))
-					v42 = v59
-				} else {
-					if (v0 == 4) {
-						v64 := (new(big.Int).Or(oroGenBig1, oroGenBig2))
-						v42 = v64
-					} else {
-						if (v0 == 5) {
-							v69 := (new(big.Int).Xor(oroGenBig1, oroGenBig2))
-							v42 = v69
-						} else {
-							if (v0 == 6) {
-								v74 := (new(big.Int).Not(oroGenBig0))
-								v42 = v74
-							} else {
-								if (v0 == 7) {
-									v79 := (new(big.Int).Not(oroGenBig1))
-									v42 = v79
-								} else {
-									if (v0 == 8) {
-										v85 := (new(big.Int).Lsh(oroGenBig0, uint(77)))
-										v42 = v85
-									} else {
-										if (v0 == 9) {
-											v91 := (new(big.Int).Lsh(oroGenBig1, uint(77)))
-											v42 = v91
-										} else {
-											if (v0 == 10) {
-												v97 := (new(big.Int).Rsh(oroGenBig0, uint(70)))
-												v42 = v97
-											} else {
-												if (v0 == 11) {
-													v103 := (new(big.Int).Rsh(oroGenBig1, uint(70)))
-													v42 = v103
-												} else {
-													if (v0 == 12) {
-														v109 := (new(big.Int).Rsh(oroGenBig1, uint(1000)))
-														v110 := (int(v109.Int64()))
-														v111 := (big.NewInt(int64(v110)))
-														v42 = v111
-													} else {
-														if (v0 == 13) {
-															v117 := (new(big.Int).Rsh(oroGenBig0, uint(1000)))
-															v118 := (int(v117.Int64()))
-															v119 := (big.NewInt(int64(v118)))
-															v42 = v119
-														} else {
-															if (v0 == 14) {
-																v125 := (big.NewInt(int64(1000003)))
-																v126 := (new(big.Int).Mod(oroGenBig1, v125))
-																v127 := (int(v126.Int64()))
-																v128 := (big.NewInt(int64(v127)))
-																v42 = v128
-															} else {
-																if (v0 == 15) {
-																	v133 := (new(big.Int).Mod(oroGenBig1, oroGenBig0))
-																	v42 = v133
-																} else {
-																	if (v0 == 16) {
-																		v140 := (new(big.Int).Mod(oroGenBig0, oroGenBig3))
-																		v42 = v140
-																	} else {
-																		if (v0 == 17) {
-																			v146 := (big.NewInt(int64(255)))
-																			v147 := (new(big.Int).And(oroGenBig0, v146))
-																			v148 := (int(v147.Int64()))
-																			v149 := (big.NewInt(int64(v148)))
-																			v42 = v149
-																		} else {
-																			if (v0 == 18) {
-																				v155 := (big.NewInt(int64(65535)))
-																				v156 := (new(big.Int).And(oroGenBig1, v155))
-																				v157 := (int(v156.Int64()))
-																				v158 := (big.NewInt(int64(v157)))
-																				v42 = v158
-																			} else {
-																				if (v0 == 19) {
-																					v164 := (new(big.Int).Lsh(oroGenBig0, uint(5)))
-																					v169 := (new(big.Int).And(v164, oroGenBig4))
-																					v42 = v169
-																				} else {
-																					if (v0 == 20) {
-																						v174 := (new(big.Int).Or(oroGenBig0, oroGenBig2))
-																						v176 := (new(big.Int).Rsh(v174, uint(3)))
-																						v42 = v176
-																					} else {
-																						v178 := (new(big.Int).Xor(oroGenBig1, oroGenBig0))
-																						v180 := (new(big.Int).Lsh(v178, uint(64)))
-																						v42 = v180
-																					}
-																				}
-																			}
-																		}
-																	}
-																}
-															}
-														}
-													}
-												}
-											}
-										}
-									}
-								}
-							}
-						}
-					}
-				}
-			}
-		}
+		return new(big.Int).Set(oroGenBig0)
 	}
-	return v42
+	if (v0 == 1) {
+		return new(big.Int).Set(oroGenBig1)
+	}
+	if (v0 == 2) {
+		return new(big.Int).Set(oroGenBig2)
+	}
+	if (v0 == 3) {
+		return new(big.Int).Set(oroGenBig3)
+	}
+	if (v0 == 4) {
+		return new(big.Int).Set(oroGenBig4)
+	}
+	if (v0 == 5) {
+		return new(big.Int).Set(oroGenBig5)
+	}
+	if (v0 == 6) {
+		v99 := (new(big.Int).Not(oroGenBig6))
+		return v99
+	}
+	if (v0 == 7) {
+		v115 := (new(big.Int).Not(oroGenBig7))
+		return v115
+	}
+	if (v0 == 8) {
+		return new(big.Int).Set(oroGenBig8)
+	}
+	if (v0 == 9) {
+		return new(big.Int).Set(oroGenBig9)
+	}
+	if (v0 == 10) {
+		return new(big.Int).Set(oroGenBig10)
+	}
+	if (v0 == 11) {
+		return new(big.Int).Set(oroGenBig11)
+	}
+	if (v0 == 12) {
+		v177 := (big.NewInt(int64(-1)))
+		return v177
+	}
+	if (v0 == 13) {
+		v183 := (big.NewInt(int64(0)))
+		return v183
+	}
+	if (v0 == 14) {
+		v189 := (big.NewInt(int64(453249)))
+		return v189
+	}
+	if (v0 == 15) {
+		return new(big.Int).Set(oroGenBig12)
+	}
+	if (v0 == 16) {
+		return new(big.Int).Set(oroGenBig13)
+	}
+	if (v0 == 17) {
+		v221 := (big.NewInt(int64(209)))
+		return v221
+	}
+	if (v0 == 18) {
+		v227 := (big.NewInt(int64(62063)))
+		return v227
+	}
+	if (v0 == 19) {
+		v233 := (big.NewInt(int64(32)))
+		return v233
+	}
+	if (v0 == 20) {
+		return new(big.Int).Set(oroGenBig14)
+	}
+	return new(big.Int).Set(oroGenBig15)
 }
 

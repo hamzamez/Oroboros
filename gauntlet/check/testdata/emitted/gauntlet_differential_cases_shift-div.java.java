@@ -2,17 +2,17 @@
 
 public final class gauntlet_differential_cases_shift-div.java {
 	public static long genRun(int v0) {
-		final int v11 = (v0 + 1);
-		final int v12 = (0 - v11);
-		final int v15 = (v12 / 2);
-		final int v17 = (v15 * 100);
-		final int v19 = (v12 % 8);
-		final int v20 = (v17 + v19);
-		final long v22 = (((long) v0) * 300000000);
-		final long v24 = (v22 >> 2);
-		final long v25 = (v20 + v24);
-		final long v26 = (1000000 + v25);
-		return v26;
+		final int v2 = (v0 + 1);
+		final int v4 = (0 - v2);
+		final int v6 = (v4 / 2);
+		final int v8 = (v6 * 100);
+		final int v10 = (v4 % 8);
+		final int v11 = (v8 + v10);
+		final long v13 = (((long) v0) * 300000000);
+		final long v15 = (v13 >> 2);
+		final long v16 = (v11 + v15);
+		final long v18 = (1000000 + v16);
+		return v18;
 	}
 
 }

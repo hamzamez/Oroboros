@@ -5,23 +5,21 @@ package gauntlet
 import "fmt"
 
 func GenMain() int {
-	var v2 int = 0
-	var v1 int
-	for ; ; v2 = (v2 + 1) {
-		if (v2 >= 2) {
-			v1 = 0
+	var v1 int = 0
+	for ; ; v1 = (v1 + 1) {
+		if (v1 >= 2) {
 			break
 		}
-		v12 := ((v2 != 0) && ((10 / v2) < 20))
-		var v20 int
-		if v12 {
-			v20 = 111
+		v8 := ((v1 != 0) && ((10 / v1) < 20))
+		var v16 int
+		if v8 {
+			v16 = 111
 		} else {
-			v20 = 222
+			v16 = 222
 		}
-		fmt.Println(v20)
+		fmt.Println(v16)
 		continue
 	}
-	return v1
+	return 0
 }
 

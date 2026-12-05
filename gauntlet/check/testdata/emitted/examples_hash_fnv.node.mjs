@@ -4,76 +4,94 @@ export function genMain() {
 	const v0 = (process.argv.slice(1));
 	if ((v0.length < 2)) {
 		console.log("usage: fnv FILE");
-		return 0;
-	}
-	let v11, v12;
-	try { v11 = fs.readFileSync(v0[1]); v12 = null; } catch (e) { v11 = null; v12 = e; }
-	if ((v12 === null)) {
-		let v18 = 0;
-		let v19 = 2166136261;
-		for (;; v18 = (v18 + 1)) {
-			if ((v18 < v11.length)) {
-				v19 = ((((Math.imul(((v19 ^ v11[v18])), 16777619)) & 4294967295) >>> 0));
-				continue;
-			}
-			break;
+	} else {
+		let v10, v11;
+		try { v10 = fs.readFileSync(v0[1]); v11 = null; } catch (e) { v10 = null; v11 = e; }
+		let v13;
+		let v14;
+		if ((v11 === null)) {
+			v13 = 0;
+			v14 = v10;
+		} else {
+			v13 = 1;
+			v14 = null;
 		}
-		let v36 = 0;
-		let v37 = v19;
-		let v38 = "";
-		for (;; v36 = (v36 + 1)) {
-			if ((v36 >= 8)) {
+		let v20;
+		let v21;
+		if ((v13 === 0)) {
+			v20 = 0;
+			v21 = v14;
+		} else {
+			v20 = 1;
+			v21 = null;
+		}
+		if ((v20 === 1)) {
+			console.log("fnv: cannot read that file");
+		} else {
+			let v36 = 0;
+			let v37 = 2166136261;
+			for (;; v36 = (v36 + 1)) {
+				if ((v36 < v21.length)) {
+					v37 = ((((Math.imul(((v37 ^ v21[v36])), 16777619)) & 4294967295) >>> 0));
+					continue;
+				}
 				break;
 			}
-			if (((((v37 % 16) + 0)) < 10)) {
-				v38 = ((String.fromCodePoint((48 + (((v37 % 16) + 0))))) + v38);
-				v37 = ((v37 >>> 4));
+			let v55 = 0;
+			let v56 = v37;
+			let v57 = "";
+			for (;; v55 = (v55 + 1)) {
+				if ((v55 >= 8)) {
+					break;
+				}
+				if (((((v56 % 16) + 0)) < 10)) {
+					v57 = ((String.fromCodePoint((48 + (((v56 % 16) + 0))))) + v57);
+					v56 = ((v56 >>> 4));
+					continue;
+				}
+				v57 = ((String.fromCodePoint((87 + (((v56 % 16) + 0))))) + v57);
+				v56 = ((v56 >>> 4));
 				continue;
 			}
-			v38 = ((String.fromCodePoint((87 + (((v37 % 16) + 0))))) + v38);
-			v37 = ((v37 >>> 4));
-			continue;
-		}
-		console.log(v38);
-		let v79 = 0;
-		let v80 = 3421674724;
-		let v81 = 2216829733;
-		for (;; v79 = (v79 + 1)) {
-			if ((v79 < v11.length)) {
-				const v92 = (((v81 ^ v11[v79]) >>> 0));
-				const v97 = ((v92 & 65535));
-				const v99 = ((v92 >>> 16));
-				const v104 = (v99 * 435);
-				const v111 = ((v97 * 435) + ((((v104 & 65535)) * 2 ** 16)));
-				v80 = (((((((((((((((((v104 >> 16)) | 0) + ((Math.floor(v111 / 2 ** Math.min(32, 64))) | 0)) | 0)) | 0) + ((Math.imul(v92, 256)) | 0)) | 0)) | 0) + ((Math.imul(v80, 435)) | 0)) | 0)) & 4294967295) >>> 0));
-				v81 = (((v111 & 4294967295) >>> 0));
-				continue;
-			}
-			break;
-		}
-		let v134 = 0;
-		let v135 = v80;
-		let v136 = v81;
-		let v137 = "";
-		for (;; v134 = (v134 + 1)) {
-			if ((v134 >= 16)) {
+			console.log(v57);
+			let v99 = 0;
+			let v100 = 3421674724;
+			let v101 = 2216829733;
+			for (;; v99 = (v99 + 1)) {
+				if ((v99 < v21.length)) {
+					const v112 = (((v101 ^ v21[v99]) >>> 0));
+					const v117 = ((v112 & 65535));
+					const v119 = ((v112 >>> 16));
+					const v124 = (v119 * 435);
+					const v131 = ((v117 * 435) + ((((v124 & 65535)) * 2 ** 16)));
+					v100 = (((((((((((((((((v124 >> 16)) | 0) + ((Math.floor(v131 / 2 ** Math.min(32, 64))) | 0)) | 0)) | 0) + ((Math.imul(v112, 256)) | 0)) | 0)) | 0) + ((Math.imul(v100, 435)) | 0)) | 0)) & 4294967295) >>> 0));
+					v101 = (((v131 & 4294967295) >>> 0));
+					continue;
+				}
 				break;
 			}
-			if ((((v136 & 15)) < 10)) {
-				v137 = ((String.fromCodePoint((48 + ((v136 & 15))))) + v137);
-				v136 = (((((v136 >>> 4)) | (((((v135 << 28)) & 4294967295) >>> 0))) >>> 0));
-				v135 = ((v135 >>> 4));
+			let v155 = 0;
+			let v156 = v100;
+			let v157 = v101;
+			let v158 = "";
+			for (;; v155 = (v155 + 1)) {
+				if ((v155 >= 16)) {
+					break;
+				}
+				if ((((v157 & 15)) < 10)) {
+					v158 = ((String.fromCodePoint((48 + ((v157 & 15))))) + v158);
+					v157 = (((((v157 >>> 4)) | (((((v156 << 28)) & 4294967295) >>> 0))) >>> 0));
+					v156 = ((v156 >>> 4));
+					continue;
+				}
+				v158 = ((String.fromCodePoint((87 + ((v157 & 15))))) + v158);
+				v157 = (((((v157 >>> 4)) | (((((v156 << 28)) & 4294967295) >>> 0))) >>> 0));
+				v156 = ((v156 >>> 4));
 				continue;
 			}
-			v137 = ((String.fromCodePoint((87 + ((v136 & 15))))) + v137);
-			v136 = (((((v136 >>> 4)) | (((((v135 << 28)) & 4294967295) >>> 0))) >>> 0));
-			v135 = ((v135 >>> 4));
-			continue;
+			console.log(v158);
 		}
-		console.log(v137);
-		return 0;
 	}
-	console.log("fnv: cannot read that file");
 	return 0;
 }
 

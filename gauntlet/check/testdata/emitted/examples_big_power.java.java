@@ -2,34 +2,34 @@
 
 public final class examples_big_power.java {
 	public static java.math.BigInteger genPower(int v0, int v1) {
-		final java.math.BigInteger v24 = (java.math.BigInteger.valueOf(1));
-		final java.math.BigInteger v25 = (java.math.BigInteger.valueOf(v0));
-		java.math.BigInteger v27 = v24;
-		java.math.BigInteger v28 = v25;
-		long v29 = v1;
+		final java.math.BigInteger v3 = (java.math.BigInteger.valueOf(1));
+		final java.math.BigInteger v4 = (java.math.BigInteger.valueOf(v0));
+		java.math.BigInteger v6 = v3;
+		java.math.BigInteger v7 = v4;
+		long v8 = v1;
 		for (;;) {
-			final boolean v31 = (v29 == 0);
-			if (v31) {
+			final boolean v10 = (v8 == 0);
+			if (v10) {
 				break;
 			}
-			final long v35 = (v29 & 1);
-			final boolean v37 = (v35 == 1);
-			if (v37) {
-				final java.math.BigInteger v38 = (v27.multiply(v28));
-				final java.math.BigInteger v39 = (v28.multiply(v28));
-				final long v41 = (v29 >> 1);
-				v27 = v38;
-				v28 = v39;
-				v29 = v41;
+			final long v14 = (v8 & 1);
+			final boolean v16 = (v14 == 1);
+			if (v16) {
+				final java.math.BigInteger v18 = (v6.multiply(v7));
+				final java.math.BigInteger v19 = (v7.multiply(v7));
+				final long v21 = (v8 >> 1);
+				v6 = v18;
+				v7 = v19;
+				v8 = v21;
 				continue;
 			}
-			final java.math.BigInteger v42 = (v28.multiply(v28));
-			final long v44 = (v29 >> 1);
-			v28 = v42;
-			v29 = v44;
+			final java.math.BigInteger v23 = (v7.multiply(v7));
+			final long v25 = (v8 >> 1);
+			v7 = v23;
+			v8 = v25;
 			continue;
 		}
-		return v27;
+		return v6;
 	}
 
 }

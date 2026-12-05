@@ -5,20 +5,20 @@ package gauntlet
 import "math/big"
 
 func GenPair(v0 int) *big.Int {
-	v10 := (big.NewInt(int64(2)))
-	v12 := (big.NewInt(int64(1)))
-	v15 := v10
-	v16 := v12
-	var v17 int = 0
-	for ; ; v17 = (v17 + 1) {
-		if (v17 >= v0) {
+	v2 := (big.NewInt(int64(2)))
+	v4 := (big.NewInt(int64(1)))
+	v7 := v2
+	v8 := v4
+	var v9 int = 0
+	for ; ; v9 = (v9 + 1) {
+		if (v9 >= v0) {
 			break
 		}
-		v23 := (new(big.Int).Mul(v15, v16))
-		v24 := (v15.Add(v16, v15))
-		v15, v16 = v23, v24
+		v15 := (new(big.Int).Mul(v7, v8))
+		v16 := (v7.Add(v8, v7))
+		v7, v8 = v15, v16
 		continue
 	}
-	return v16
+	return v8
 }
 

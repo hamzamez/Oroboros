@@ -2,58 +2,51 @@
 
 public final class examples_big_limbs.java {
 	public static long genLimb(int v0) {
-		final int[] v11 = new int[64];
-		int[] v10 = null;
-		int[] v15 = v11;
-		int v16 = 0;
-		long v17 = 1;
-		for (;; v16 = (v16 + 1)) {
-			final boolean v19 = (v16 >= 64);
-			if (v19) {
+		final int[] v2 = new int[64];
+		int v6 = 0;
+		long v7 = 1;
+		int[] v8 = v2;
+		for (;; v6 = (v6 + 1)) {
+			final boolean v10 = (v6 >= 64);
+			if (v10) {
 				break;
 			}
-			final int v23 = (int) (v17 & 16777215);
-			v15[v16] = v23;
-			final long v28 = (v17 >> 24);
-			v17 = v28;
+			final int v14 = (int) (v7 & 16777215);
+			v8[v6] = v14;
+			final long v19 = (v7 >> 24);
+			v7 = v19;
 			continue;
 		}
-		v10 = v15;
-		int[] v31 = v10;
-		long v32 = 2;
-		int[] sp31 = new int[64];
-		for (;; v32 = (v32 + 1)) {
-			final boolean v34 = (v32 > 200);
-			if (v34) {
+		int[] v23 = v8;
+		long v24 = 2;
+		for (;; v24 = (v24 + 1)) {
+			final boolean v26 = (v24 > 200);
+			if (v26) {
 				break;
 			}
-			java.util.Arrays.fill(sp31, (int) 0);
-			final int[] v39 = sp31;
-			int[] v38 = null;
-			int[] v43 = v39;
-			int v44 = 0;
-			long v45 = 0;
-			for (;; v44 = (v44 + 1)) {
-				final boolean v47 = (v44 >= 64);
-				if (v47) {
+			final int[] v30 = new int[64];
+			int v34 = 0;
+			long v35 = 0;
+			int[] v36 = v30;
+			for (;; v34 = (v34 + 1)) {
+				final boolean v38 = (v34 >= 64);
+				if (v38) {
 					break;
 				}
-				final int v50 = v31[v44];
-				final long v51 = (v50 * v32);
-				final long v52 = (v51 + v45);
-				final int v54 = (int) (v52 & 16777215);
-				v43[v44] = v54;
-				final long v59 = (v52 >> 24);
-				v45 = v59;
+				final int v41 = v23[v34];
+				final long v42 = (v41 * v24);
+				final long v43 = (v42 + v35);
+				final int v45 = (int) (v43 & 16777215);
+				v36[v34] = v45;
+				final long v50 = (v43 >> 24);
+				v35 = v50;
 				continue;
 			}
-			v38 = v43;
-			sp31 = v31;
-			v31 = v38;
+			v23 = v36;
 			continue;
 		}
-		final int v62 = v31[v0];
-		return v62;
+		final int v54 = v23[v0];
+		return v54;
 	}
 
 }

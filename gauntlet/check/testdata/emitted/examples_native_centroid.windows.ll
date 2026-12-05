@@ -24,22 +24,22 @@ entry:
   %v13 = icmp samesign sge i64 %v12, %v5
   br i1 %v13, label %.then8, label %.else9
 .then8:
-  %v17 = fadd double %v10, %v11
-  store double %v17, ptr %.s11
+  %v16 = fadd double %v10, %v11
+  store double %v16, ptr %.s11
   br label %.exit3
 .else9:
   %.d12 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e13 = getelementptr inbounds double, ptr %.d12, i64 %v12
-  %v21 = load double, ptr %.e13
-  %v22 = fadd double %v10, %v21
+  %v19 = load double, ptr %.e13
+  %v20 = fadd double %v10, %v19
   %.d15 = getelementptr inbounds i8, ptr %v1, i64 8
   %.e16 = getelementptr inbounds double, ptr %.d15, i64 %v12
-  %v23 = load double, ptr %.e16
-  %v24 = fadd double %v11, %v23
-  %v26 = add nuw nsw i64 %v12, 1
-  store double %v22, ptr %.s4
-  store double %v24, ptr %.s5
-  store i64 %v26, ptr %.s6
+  %v21 = load double, ptr %.e16
+  %v22 = fadd double %v11, %v21
+  %v24 = add nuw nsw i64 %v12, 1
+  store double %v20, ptr %.s4
+  store double %v22, ptr %.s5
+  store i64 %v24, ptr %.s6
   br label %.head2
 .exit3:
   %v9 = load double, ptr %.s11

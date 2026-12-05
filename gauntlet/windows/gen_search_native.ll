@@ -27,8 +27,8 @@ entry:
   store i64 %v4, ptr %.s7
   br label %.exit2
 .else12:
-  %v17 = add nuw nsw i64 %v4, 1
-  store i64 %v17, ptr %.s3
+  %v19 = add nuw nsw i64 %v4, 1
+  store i64 %v19, ptr %.s3
   br label %.head1
 .exit2:
   %v3 = load i64, ptr %.s7

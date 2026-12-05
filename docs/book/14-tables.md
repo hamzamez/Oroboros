@@ -101,8 +101,8 @@ export fn days_in(month ∈ 1..12) (28..31) {
 <!-- gen go docs/book/code/tables/month.oro -->
 ```go
 func TablesDaysIn(v0 int) int {
-    v21 := []byte{31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}
-    return int(v21[(v0 - 1)])
+    v3 := oroTablestbl4471b1b48894c63f___int
+    return v3[(v0 - 1)]
 }
 ```
 
@@ -131,11 +131,7 @@ export fn main() {
 
 <!-- build go docs/book/code/tables/no-outside.oro -->
 ```
-build: main: `array`(2, 3, 5, 7, 11)[5] is an indexing, and 5 < len(`array`(2, 3, 5, 7, 11)) does not follow
-  known: nothing
-  A table is a function with a finite domain, so 0 <= i < len is the
-  condition for the application to be DEFINED — not a check bolted on
-  (docs/spec/tables.md §6).
+build: main: `array`(2, 3, 5, 7, 11)[5] is an indexing, and its index is outside it
 ```
 
 The message says it the way this chapter does: a table is a function with a finite domain,
@@ -209,16 +205,18 @@ func TablesLast(v0 []*big.Int) *big.Int {
 }
 
 func TablesMaybe(v0 []*big.Int, v1 *big.Int) *big.Int {
-    v4 := (big.NewInt(int64(0)))
-    if ((v4.Cmp(v1) <= 0) && (v1.Cmp((big.NewInt(int64(len(v0))))) < 0)) {
-        return v0[(int(v1.Int64()))]
+    v3 := (big.NewInt(int64(0)))
+    var v10 int
+    var v11 *big.Int
+    if ((v3.Cmp(v1) <= 0) && (v1.Cmp((big.NewInt(int64(len(v0))))) < 0)) {
+        v10, v11 = 0, v0[(int(v1.Int64()))]
+    } else {
+        v10, v11 = 1, new(big.Int).Set(oroTablesBig0)
     }
-    v14 := (big.NewInt(int64(-1)))
-    return v14
-}
-
-func TablesPromised(v0 []*big.Int, v1 int) *big.Int {
-    return v0[v1]
+    if (v10 == 0) {
+        return v11
+    }
+    return new(big.Int).Set(oroTablesBig1)
 }
 ```
 
@@ -484,14 +482,14 @@ says how many there are. The part before it is any expression in that name.
 <!-- gen go docs/book/code/tables/rule.oro -->
 ```go
 func TablesSquares(v0 int) []int {
-    var n9 int = v0
-    v9 := make([]int, n9)
-    for v10 := 0; v10 < n9; v10++ {
-        var e9 int
-        e9 = (v10 * v10)
-        v9[v10] = e9
+    var n1 int = v0
+    v1 := make([]int, n1)
+    for v2 := 0; v2 < n1; v2++ {
+        var e1 int
+        e1 = (v2 * v2)
+        v1[v2] = e1
     }
-    return v9
+    return v1
 }
 ```
 
@@ -597,16 +595,16 @@ export fn two_of_them(n ∈ 0..99) (Int) {
 <!-- gen go docs/book/code/tables/fused.oro -->
 ```go
 func TablesSumOfSquares(v0 int) int {
-    var v12 int = 0
-    var v13 int = 0
-    for ; ; v12 = (v12 + 1) {
-        if (v12 < v0) {
-            v13 = (v13 + (v12 * v12))
+    var v4 int = 0
+    var v5 int = 0
+    for ; ; v4 = (v4 + 1) {
+        if (v4 < v0) {
+            v5 = (v5 + (v4 * v4))
             continue
         }
         break
     }
-    return v13
+    return v5
 }
 
 func TablesTwoOfThem(v0 int) int {
@@ -639,16 +637,17 @@ export fn run(t ∈ Array(0..1000)) (Int) where len(t) <= 10^6 {
 <!-- gen go docs/book/code/tables/chain.oro -->
 ```go
 func TablesRun(v0 []uint16) int {
-    var v7 int = 0
+    v4 := len(v0)
     var v8 int = 0
-    for ; ; v7 = (v7 + 1) {
-        if (v7 < len(v0)) {
-            v8 = (v8 + ((2 * int(v0[v7])) + 1))
+    var v9 int = 0
+    for ; ; v8 = (v8 + 1) {
+        if (v8 < v4) {
+            v9 = (v9 + ((2 * int(v0[v8])) + 1))
             continue
         }
         break
     }
-    return v8
+    return v9
 }
 ```
 
@@ -683,15 +682,15 @@ export fn both_ends(n ∈ 0..1000) (Int) {
 <!-- gen go docs/book/code/tables/stored.oro -->
 ```go
 func TablesBothEnds(v0 int) int {
-    var n9 int = v0
-    v9 := make([]uint32, n9)
-    for v10 := 0; v10 < n9; v10++ {
-        var e9 int
-        e9 = (v10 * v10)
-        v9[v10] = uint32(e9)
+    var n1 int = v0
+    v1 := make([]uint32, n1)
+    for v2 := 0; v2 < n1; v2++ {
+        var e1 int
+        e1 = (v2 * v2)
+        v1[v2] = uint32(e1)
     }
 …
-            v16 = (v16 + (int(v9[v15]) * int(v9[((v0 - 1) - v15)])))
+            v8 = (v8 + (int(v1[v7]) * int(v1[((v0 - 1) - v7)])))
 …
 ```
 
@@ -890,17 +889,17 @@ header, and every caller must prove it.
 <!-- gen go docs/book/code/tables/dot.oro -->
 ```go
 func TablesDot(v0 []uint16, v1 []uint16) int {
-    v17 := v1[:len(v0)]
-    var v19 int = 0
-    var v20 int = 0
-    for ; ; v19 = (v19 + 1) {
-        if (v19 < len(v0)) {
-            v20 = (v20 + (int(v0[v19]) * int(v17[v19])))
+    v11 := v1[:len(v0)]
+    var v13 int = 0
+    var v14 int = 0
+    for ; ; v13 = (v13 + 1) {
+        if (v13 < len(v0)) {
+            v14 = (v14 + (int(v0[v13]) * int(v11[v13])))
             continue
         }
         break
     }
-    return v20
+    return v14
 }
 ```
 
@@ -932,16 +931,17 @@ export fn all_but_first(t ∈ Array(0..1000)) (Int) where 0 < len(t) && len(t) <
 <!-- gen go docs/book/code/tables/segment.oro -->
 ```go
 func TablesAllButFirst(v0 []uint16) int {
-    var v14 int = 0
-    var v15 int = 0
-    for ; ; v14 = (v14 + 1) {
-        if (v14 < (len(v0) - 1)) {
-            v15 = (v15 + int(v0[(1 + v14)]))
+    v7 := len(v0)
+    var v11 int = 0
+    var v12 int = 0
+    for ; ; v11 = (v11 + 1) {
+        if (v11 < (v7 - 1)) {
+            v12 = (v12 + int(v0[(1 + v11)]))
             continue
         }
         break
     }
-    return v15
+    return v12
 }
 ```
 
@@ -1330,17 +1330,17 @@ export fn main() {
 func TablesMain() int {
     v1 := (strconv.Itoa(49))
     fmt.Println(v1)
-    var v9 int = 0
-    var v10 int = 0
-    for ; ; v9 = (v9 + 1) {
-        if (v9 < 10) {
-            v10 = (v10 + (v9 * v9))
+    var v7 int = 0
+    var v8 int = 0
+    for ; ; v7 = (v7 + 1) {
+        if (v7 < 10) {
+            v8 = (v8 + (v7 * v7))
             continue
         }
         break
     }
-    fmt.Println((strconv.Itoa(v10)))
-    return v10
+    fmt.Println((strconv.Itoa(v8)))
+    return v8
 }
 ```
 
@@ -1462,12 +1462,11 @@ export fn cell(grid ∈ Array(Int), width ∈ 1..1000, row ∈ 0..999, col ∈ 0
 <!-- gen go docs/book/code/tables/grid.oro -->
 ```go
 func TablesCell(v0 []*big.Int, v1 int, v2 int, v3 int) *big.Int {
-    v43 := ((v2 * v1) + v3)
-    if ((0 <= v43) && (v43 < len(v0))) {
-        return v0[v43]
+    v5 := ((v2 * v1) + v3)
+    if ((0 <= v5) && (v5 < len(v0))) {
+        return v0[v5]
     }
-    v56 := (big.NewInt(int64(0)))
-    return v56
+    return new(big.Int).Set(oroTablesBig0)
 }
 ```
 
@@ -1493,17 +1492,33 @@ export fn area(sides ∈ Array(0..100 × 0..100)) (Int) where len(sides) <= 1000
 
 <!-- gen go docs/book/code/tables/pairs.oro -->
 ```go
-func TablesArea(v0 []byte) int {
-    var v7 int = 0
-    var v8 int = 0
-    for ; ; v7 = (v7 + 1) {
-        if (v7 < (len(v0) >> 1)) {
-            v8 = (v8 + (int(v0[(2 * v7)]) * int(v0[((2 * v7) + 1)])))
+func TablesArea(v0 []byte) *big.Int {
+    var v13 int = 0
+    v14 := uint64(0)
+    v15 := uint64(0)
+    for ; ; v13 = (v13 + 1) {
+        if (v13 < (len(v0) >> 1)) {
+            v42l, v42c := bits.Add64(v15, uint64((int(v0[(2 * v13)]) * int(v0[((2 * v13) + 1)]))), 0)
+            v42h := v42c
+            v45 := int(v14)
+            v47 := int(v42h)
+            v48 := (v45 + v47)
+            v14, v15 = uint64(v48), v42l
             continue
         }
         break
     }
-    return v8
+    v68 := ((v15 >> 32))
+    v72 := (int(v14) << 32)
+    v76 := (int(((v68 | uint64(v72)))) % 4294967296)
+    var v79 int
+    if (v76 < 0) {
+        v79 = (v76 + 4294967296)
+    } else {
+        v79 = v76
+    }
+    v90 := (big.NewInt(int64(4294967296)))
+    return (new(big.Int).Add((new(big.Int).Mul((big.NewInt(int64(((int(v14) * 4294967296) + v79)))), v90)), (big.NewInt(int64((int(v15) & 4294967295))))))
 }
 ```
 
@@ -1527,21 +1542,37 @@ export fn area(sides ∈ Array(0..100 × 0..100)) (Int) where len(sides) <= 1000
 
 <!-- gen go docs/book/code/tables/pairs-named.oro -->
 ```go
-note: tables-area: 3 product access(es) flattened
-note: tables-area: 7 of 7 integer operations bounded; 1 of 1 loop(s) proven terminating
-note: tables-area: 1 division(s) became a shift or a mask
+note: tables-area: 2 operation(s) past every word and the double word, held exactly: mul in s + `…` * `…`; add in s + `…` * `…`
+note: tables-area: 2 operation(s) in arbitrary precision
+note: tables-area: 14 of 14 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
-func TablesArea(v0 []byte) int {
-    var v7 int = 0
-    var v8 int = 0
-    for ; ; v7 = (v7 + 1) {
-        if (v7 < (len(v0) >> 1)) {
-            v8 = (v8 + (int(v0[(2 * v7)]) * int(v0[((2 * v7) + 1)])))
+func TablesArea(v0 []byte) *big.Int {
+    var v13 int = 0
+    v14 := uint64(0)
+    v15 := uint64(0)
+    for ; ; v13 = (v13 + 1) {
+        if (v13 < (len(v0) >> 1)) {
+            v38l, v38c := bits.Add64(v15, uint64((int(v0[(2 * v13)]) * int(v0[((2 * v13) + 1)]))), 0)
+            v38h := v38c
+            v41 := int(v14)
+            v43 := int(v38h)
+            v44 := (v41 + v43)
+            v14, v15 = uint64(v44), v38l
             continue
         }
         break
     }
-    return v8
+    v64 := ((v15 >> 32))
+    v68 := (int(v14) << 32)
+    v72 := (int(((v64 | uint64(v68)))) % 4294967296)
+    var v75 int
+    if (v72 < 0) {
+        v75 = (v72 + 4294967296)
+    } else {
+        v75 = v72
+    }
+    v86 := (big.NewInt(int64(4294967296)))
+    return (new(big.Int).Add((new(big.Int).Mul((big.NewInt(int64(((int(v14) * 4294967296) + v75)))), v86)), (big.NewInt(int64((int(v15) & 4294967295))))))
 }
 ```
 
@@ -1610,22 +1641,19 @@ export fn main() {
 
 <!-- gen go docs/book/code/tables/planets.oro -->
 ```go
-func TablesMain() int {
-    v3 := []string{"Mars", "Jupiter", "Saturn"}
-    v7 := []byte{2, 95, 146}
-    var v10 int = 0
-    var v9 int
-    for ; ; v10 = (v10 + 1) {
-        v11 := len(v3)
-        if (v10 >= v11) {
-            v9 = 0
+func TablesMain() {
+    v4 := []string{"Mars", "Jupiter", "Saturn"}
+    v5 := oroTablestblb8403e8c7de7a078___int
+    var v6 int = 0
+    for ; ; v6 = (v6 + 1) {
+        if (v6 >= 3) {
             break
         }
-        fmt.Println(v3[v10])
-        fmt.Println((strconv.Itoa(int(v7[v10]))))
+        fmt.Println(v4[v6])
+        fmt.Println((strconv.Itoa(v5[v6])))
         continue
     }
-    return v9
+    return
 }
 ```
 

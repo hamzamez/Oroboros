@@ -268,8 +268,9 @@ func TestATailChoiceIsABranch(t *testing.T) {
 
 // K(ℕ*)'S INSTANCES BY THE EVALUATOR (step 5(e2), theoryentry-2026-12-04), behind ir.NatByEvaluator until all of them stage:
 // each instance the reducer builds (whose callers the plan makes; of, the small divisions, fit and mul~tok are no callee on
-// either path) is its module's entry point staged and decided under the numeral's sets, as the double word's are. The one the
-// evaluator does not yet build, render, is pinned by its reason; built, it says to move it.
+// either path) is its module's entry point staged and decided under the numeral's sets, as the double word's are. render built
+// last: kdlevel's o[sb + jq + k] owes jq <= k − 1, the bound of an arm of jq's start that every back edge keeps (ir/invariant.go,
+// PlantArmBoundUnproposed refuses it again).
 func TestKNStarsInstancesByTheEvaluator(t *testing.T) {
 	ir.NatByEvaluator = true
 	defer func() { ir.NatByEvaluator = false }()
@@ -278,20 +279,19 @@ func TestKNStarsInstancesByTheEvaluator(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, fn := range []string{"add", "sub", "mul", "sqr", "mul-small", "lt", "le", "gt", "ge", "eq", "div", "rem", "band", "bor",
-		"bxor", "bnot", "bshl", "bshr", "bmod", "word", "add~tok", "sub~tok", "mul-small~tok", "bnot~tok"} {
+		"bxor", "bnot", "bshl", "bshr", "bmod", "word", "add~tok", "sub~tok", "mul-small~tok", "bnot~tok", "render"} {
 		if _, err := ir.NatCallee(tg, fn); err != nil {
 			t.Errorf("%s: %v", fn, err)
 		}
 	}
-	for fn, why := range map[string]string{
-		"render": "is an indexing", // kdlevel's o[sb + jq + k]: its loop invariant jq ≤ k − 1, which the refinement layer inferred
-	} {
-		if _, err := ir.NatCallee(tg, fn); err == nil {
-			t.Errorf("%s builds by the evaluator now: move it to the built", fn)
-		} else if !strings.Contains(err.Error(), why) {
-			t.Errorf("%s: %v; its known reason was %q", fn, err, why)
-		}
+	ir.PlantArmBoundUnproposed = true
+	if tg, err = emit.LoadTarget(filepath.Join("..", "targets", "windows")); err != nil { // the instances are memoized by the target
+		t.Fatal(err)
 	}
+	if _, err := ir.NatCallee(tg, "render"); err == nil || !strings.Contains(err.Error(), "is an indexing") {
+		t.Errorf("PlantArmBoundUnproposed: render %v, so this test cannot see jq's bound", err)
+	}
+	ir.PlantArmBoundUnproposed = false
 	// a returned table's origin through the evaluator's buffers (resultAlloc): read as a build only, no token is found
 	ir.PlantTokenBuildsOnly = true
 	defer func() { ir.PlantTokenBuildsOnly = false }()

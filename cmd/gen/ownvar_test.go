@@ -68,7 +68,7 @@ export fn f(x ∈ 0..100) (Int) {
 `, "does not follow at its point", &emit.PlantNameKeptItsPast},
 	} {
 		// the old refinement layer's words, or the evaluator's for an obligation that does not follow
-		if _, err := onGo(t, c.src); !says(err, c.want+"|, which does not follow") {
+		if _, err := onGo(t, c.src); !says(err, c.want+"|, which does not follow| is false here") { // open, or refuted
 			t.Errorf("%s: want it refused, %q, got %v", c.name, c.want, err)
 		}
 		if c.plant == nil {

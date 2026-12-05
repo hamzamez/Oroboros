@@ -1097,7 +1097,7 @@ func (e *ev) saidAt(c clo, as []Val) *core.Term {
 				case lit:
 					m[n+"."+l] = f.t
 				case dyn:
-					if t := e.shown(f.v); t != nil && core.ShowTerm(t) != "…" {
+					if t := e.shown(f.v); t != nil && core.ShowTerm(t) != "…" && core.ShowTerm(t) != "`…`" {
 						m[n+"."+l] = t
 					}
 				}

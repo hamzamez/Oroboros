@@ -135,7 +135,7 @@ func TestAMessageIsDispatchedWhereItCameFrom(t *testing.T) {
 			"requires `windows/winuser`.queued(78, 0, 1234567)"},
 	} {
 		// the evaluator says the fields by their names, the old by their values (owed: a record's fields substituted at a `where`)
-		if _, err := buildOnly(t, strings.Replace(src, call, "winuser.DispatchMessageA("+c.arg+")", 1), "windows"); !says(err, c.why+"|DispatchMessageA requires `windows/winuser`.queued(msg.message, msg.wParam, msg.lParam) == 1, which does not follow") {
+		if _, err := buildOnly(t, strings.Replace(src, call, "winuser.DispatchMessageA("+c.arg+")", 1), "windows"); !says(err, c.why+"|DispatchMessageA requires `windows/winuser`.queued(msg.message, msg.wParam, 1234567) == 1, which does not follow|DispatchMessageA requires `windows/winuser`.queued(78, 0, 1234567) == 1") {
 			t.Errorf("%s: want refused (%s), got %v", c.name, c.why, err)
 		}
 	}

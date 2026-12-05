@@ -167,7 +167,7 @@ func TestAStoreAfterALoopThatFills(t *testing.T) {
 	if _, err := onGo(t, src("n")); err != nil {
 		t.Error(err)
 	}
-	if _, err := onGo(t, src("n + 1")); err == nil || !strings.Contains(err.Error(), "does not follow") {
+	if _, err := onGo(t, src("n + 1")); !says(err, "does not follow| is false here") { // open, or refuted
 		t.Errorf("one past its end: want it refused, got %v", err)
 	}
 	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)

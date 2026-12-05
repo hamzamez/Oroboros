@@ -37,7 +37,7 @@ func TestAClaimReadsARecordsField(t *testing.T) {
 		if _, err := onGo(t, c.yes); err != nil {
 			t.Errorf("%s: %v", c.what, err)
 		}
-		if _, err := onGo(t, c.no); err == nil || !strings.Contains(err.Error(), "does not") {
+		if _, err := onGo(t, c.no); !says(err, "does not|, which is false") { // open, or refuted
 			t.Errorf("%s, false: want it refused, got %v", c.what, err)
 		}
 		restore := oldPath() // the old reducer's faults: their rules and these witnesses go at step 5(e1)

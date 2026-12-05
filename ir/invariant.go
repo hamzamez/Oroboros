@@ -248,6 +248,29 @@ func (x *prover) candidates(s *Stmt, goals []presburger.Lin) []*cand {
 			}
 		}
 	}
+	// A VARIABLE BOUNDED BY AN ARM OF ITS START: p = z at the head, z a choice; each arm's yield y, a term of what stands
+	// before the loop, gives y − p ≥ 0 and p − y ≥ 0, which Houdini keeps where every back edge does. render2's jq starts at
+	// kst(sz, 0, k) = min(k − 1, s) and steps to jq, jq − 1 or kst again, so jq ≤ k − 1, the window's index inside the
+	// buffer, which the reducer's refinement layer inferred and this search did not (theoryentry-2026-12-04, `render`).
+	// PlantArmBoundUnproposed.
+	for k, p := range body.Params {
+		if k >= len(s.Args) || !isInt(x.f.Types[p]) || PlantArmBoundUnproposed {
+			continue
+		}
+		z := x.rep(s.Args[k])
+		d := x.def[z]
+		if d == nil || d.Op != OIf {
+			continue
+		}
+		for _, r := range d.Sub {
+			if r.T != TYield || x.nth[z] >= len(r.Args) || !isInt(x.f.Types[r.Args[x.nth[z]]]) {
+				continue
+			}
+			y := x.lin(r.Args[x.nth[z]])
+			add(y.Add(x.lin(p), -1), false)
+			add(x.lin(p).Add(y, -1), false)
+		}
+	}
 	// the octagon's differences (Miné 2006): one variable at most another, wherever both stand
 	for i, a := range ms {
 		for j, b := range ms {
@@ -680,3 +703,6 @@ func moving(m move) (up, ok bool) {
 	}
 	return up, m.known && len(m.d) > 0
 }
+
+// PlantArmBoundUnproposed proposes no bound of a loop variable by an arm of its start (TestKNStarsInstancesByTheEvaluator's render).
+var PlantArmBoundUnproposed bool

@@ -44,7 +44,7 @@ func TestAConstantInAClaimsCopyIsItsValue(t *testing.T) {
 	}
 	for _, c := range []struct{ name, src, says string }{
 		{"a constant of another sort", prog(show, "show(k == word)"), "an integer and a String"},
-		{"a where the constant breaks", prog("fn g(n ∈ Int) where n <= 2 { io.print_int(n) }\nfn h(m) { g(m) }", "h(k * 0 + few)"), "g requires m <= 2|g's `where` is false at a call: g requires n <= 2, which does not hold, with n = 3"},
+		{"a where the constant breaks", prog("fn g(n ∈ Int) where n <= 2 { io.print_int(n) }\nfn h(m) { g(m) }", "h(k * 0 + few)"), "g requires m <= 2|g's `where` is false at a call: g requires n <= 2, which does not hold, with n = 3|g requires n <= 2, which is false, with n = 3"},
 	} {
 		if _, err := buildAndRunNoExec(t, c.src, "go"); !says(err, c.says) {
 			t.Errorf("%s: want a refusal saying %q, got %v", c.name, c.says, err)

@@ -1,0 +1,46 @@
+package main
+
+import (
+	"strings"
+	"testing"
+
+	"oroboros/ir"
+	"oroboros/planted"
+)
+
+// A WORD'S CUBE IS PRINTED ON WINDOWS (K(ℕ*), ADR 0099): a = 2⁶³ − 1 − i, a·a·a past every word and the double word, held
+// exactly. A one-pass mul-small(X, k) leaves unread only the widening it replaced by its word k, not X = big-of(k) beside it,
+// which it still reads as limbs (PlantBothWideningsDead: X's widening dropped, big-of left a call, and the program refused at
+// nat.mul-small's parameter, a table whose elements have no fact; the message had printed the unset fact as [0, 0]). Refused
+// on both routes since 2026-12-03, set aside as `ifjoin`'s; its value is Python's.
+func TestACubeIsPrintedOnWindows(t *testing.T) {
+	const src = `use io
+export fn main() {
+    loop i = 0 {
+        i < 3 -> {
+            a = 2^63 - 1 - i
+            io.print_int(a * a * a)
+            again(i + 1)
+        }
+        else -> ()
+    }
+}
+`
+	const want = "784637716923335095224261902710254454442933591094742482943 " +
+		"784637716923335094969050127519550606928412983852609306616 " +
+		"784637716923335094713838352328846759469232608831604785125"
+	for _, target := range []string{"windows", "windows32", "go"} {
+		if got, err := runOn(t, src, target); err != nil || strings.Join(strings.Fields(got), " ") != want {
+			t.Errorf("%s: %q, %v; want %s", target, got, err, want)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantBothWideningsDead = true
+	_, err := runOn(t, src, "windows")
+	ir.PlantBothWideningsDead = false
+	if err == nil || !strings.Contains(err.Error(), "argument 1 of nat.mul-small~tok is a table whose elements have no fact") {
+		t.Errorf("planted: %v", err)
+	}
+}

@@ -728,8 +728,13 @@ func CheckCallSets(tg *emit.Target, f *Func) error {
 					continue
 				}
 				if !x.hasEl || !x.el.within(lo, hi) {
-					err = &CallSetError{s.Name, fmt.Sprintf("argument %d of %s is a table whose elements are %s, not inside its parameter's %v..%v "+
-						"(ADR 0101: a program function is decided under its parameters' sets)", j+1, s.Name, termShow(x.el), lo, hi)}
+					// no fact is no interval: [0, 0] was the unset fact printed as one
+					els := "are " + termShow(x.el)
+					if !x.hasEl {
+						els = "have no fact"
+					}
+					err = &CallSetError{s.Name, fmt.Sprintf("argument %d of %s is a table whose elements %s, not inside its parameter's %v..%v "+
+						"(ADR 0101: a program function is decided under its parameters' sets)", j+1, s.Name, els, lo, hi)}
 					return
 				}
 			}

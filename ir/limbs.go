@@ -232,11 +232,19 @@ func LowerLimbs(tg *emit.Target, f *Func, rung emit.BigPlan) (int, error) {
 	// one whose every reader became a one-pass instance, which takes the word
 	// itself, is dead.
 	uses := useCounts(f)
+	// Only the operand the instance replaced by its word is unread: in a·a·a both operands may be big-of(a), and the one
+	// the instance keeps, u.args[0], is still read as limbs (PlantBothWideningsDead)
 	for p, u := range plan {
 		if u.fn == "mul-small" || u.fn == "div-small" {
 			for _, a := range p.Args {
+				if a == u.args[0] && !PlantBothWideningsDead {
+					continue
+				}
 				if d := def[a]; d != nil && d.Name == "big-of" && d.Args[0] == u.args[1] {
 					uses[a]--
+					if !PlantBothWideningsDead {
+						break
+					}
 				}
 			}
 		}
@@ -1270,3 +1278,7 @@ var PlantClaimRuleLeft bool
 // PlantProductResultUnclaimed decides nothing of what a definition answers, or leaves in a buffer it is lent, where its elements are
 // products, as before (TestATableOfProductsOwesItsElements).
 var PlantProductResultUnclaimed bool
+
+// PlantBothWideningsDead takes every operand widened from the word a one-pass instance takes as unread, as before: a·a·a on
+// windows left big-of in IR_P, no primitive of windows (TestACubeIsPrintedOnWindows).
+var PlantBothWideningsDead bool

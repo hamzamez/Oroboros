@@ -246,3 +246,4 @@ What the decisions below left unbuilt or partly built, and what blocks each: [no
 | [0209](0209-a-table-of-constants-is-static-data.md) | A table of constants is static data: the program's one copy, made never, released never, its facts its literal's |
 | [0210](0210-legality-is-decided-before-a-representation-is-chosen.md) | Legality is decided before a representation is chosen: a proven operation Held through ρ, an operation over residues the ring's, what a pass writes decided after it |
 | [0211](0211-a-closed-constant-in-u-is-the-unsigned-words-literal.md) | A closed constant in U is the unsigned word's literal where the target realizes U, spelled exactly where demanded; four exceptions removed |
+| [0212](0212-a-normal-form-is-the-evaluators-residual-read-back-in-j.md) | A normal form is the evaluator's residual, read back in J: `cmd/oro` stages a definition by the evaluator and prints its IR_A as J; the old reducer deleted |

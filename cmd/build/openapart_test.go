@@ -2,8 +2,6 @@ package main
 
 import (
 	"testing"
-
-	"oroboros/core"
 )
 
 // TWO BINDERS OF ONE HINT, the outer read under the inner, stay two: a block's `p` bound again, its first version read by the second
@@ -31,11 +29,5 @@ export fn main() {
 		if got, err := runOn(t, src, target); err != nil || got != want {
 			t.Errorf("%s: %q, %v; want %s", target, got, err, want)
 		}
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	core.PlantOpenedByHint = true
-	defer func() { core.PlantOpenedByHint = false }()
-	if got, err := runOn(t, src, "go"); err != nil || got != "256272 16020 20756880 1297332" {
-		t.Errorf("each opened by its hint: %q, %v; want the wrong 256272 16020 20756880 1297332: the case cannot fail", got, err)
 	}
 }

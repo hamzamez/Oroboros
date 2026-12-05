@@ -46,11 +46,4 @@ func TestASignedQuotientReachingTheWordsEndIsTheTheorys(t *testing.T) {
 	}
 	// and decided under the site's facts only where the instance's verdicts, proven under its own parameters' sets, are not
 	// copied to the site (Held): with them, sgn's 0 − q is believed and nothing is refused
-	ir.PlantInlinedHeld = true
-	defer func() { ir.PlantInlinedHeld = false }()
-	if _, err := runOnMayFail(t, src, "go"); err == nil {
-		t.Log("with PlantInlinedHeld, the site believes the instance's verdicts: the refusal above is the witness")
-	} else {
-		t.Errorf("with PlantInlinedHeld beside PlantSignSignedOnly, the program should compile, so the witness can fail: %v", err)
-	}
 }

@@ -4,9 +4,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/ir"
 	"oroboros/ir/plan"
 	"oroboros/planted"
 )
@@ -81,18 +78,6 @@ func TestAMapsLengthIsReadWhereItIsWritten(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	core.PlantMapLengthMoved = true
-	_, err := runOn(t, mapLengthProgram, "go")
-	ir.PlantMapLengthNoUse = true
-	out, err2 := runOn(t, mapLengthProgram, "go")
-	core.PlantMapLengthMoved, ir.PlantMapLengthNoUse = false, false
-	if err == nil {
-		t.Error("a map's length moved past an insert should be refused by W7")
-	}
-	if err2 != nil || out != "3 3 3" {
-		t.Errorf("both faults: printed %q, %v; the wrong answer is 3 3 3", out, err2)
-	}
 }
 
 // pascal is Pascal's triangle in place, a row written by an inner loop.
@@ -130,13 +115,6 @@ func TestANestedLoopKeepsItsBuffersLength(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	defer oldPath()()                                                // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantTupleNoLength, core.PlantExitsRecordWhole = true, true // with the loop's values all handed back
-	_, err := runOn(t, pascal, "go")
-	emit.PlantTupleNoLength, core.PlantExitsRecordWhole = false, false
-	if err == nil {
-		t.Error("with no length for the tuple's components the store should be refused")
-	}
 }
 
 // computedThenStored takes a sum, a copy and a map's keys, then stores over what they read.
@@ -172,15 +150,6 @@ func TestAValueComputedFromABufferIsBoundWhereItIsWritten(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	for name, p := range map[string]*bool{"PlantLoopReadMoved": &core.PlantLoopReadMoved, "PlantRuleMove": &emit.PlantRuleMove} {
-		*p = true
-		_, err := runOn(t, computedThenStored, "go")
-		*p = false
-		if err == nil {
-			t.Errorf("%s: the program should be refused by linearity", name)
-		}
-	}
 }
 
 // readWhereMade reads a definition's table where the call is.
@@ -214,12 +183,5 @@ func TestATableIsNamedBeforeItIsRead(t *testing.T) {
 	}
 	if !planted.Due(t) {
 		return
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantAppliedTableLeft = true
-	_, err := runOn(t, readWhereMade, "go")
-	emit.PlantAppliedTableLeft = false
-	if err == nil {
-		t.Error("a table read where it is made, unnamed, should be refused at lowering")
 	}
 }

@@ -4,7 +4,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
 	"oroboros/eval"
 	"oroboros/ir"
 )
@@ -52,21 +51,6 @@ func TestEveryClaimIsDecidedWhereWritten(t *testing.T) {
 			if out, err := buildAndRun(t, c.src, target, ""); err != nil || strings.TrimSpace(out) != c.out {
 				t.Errorf("%s, %s: %q, %v; want %s", target, what, out, err, c.out)
 			}
-		}
-	}
-	defer oldPath()() // the old reducer's faults
-	for name, c := range map[string]struct {
-		plant *bool
-		src   string
-	}{
-		"a variable end dropped":         {&core.PlantClaimEndsDropped, false_["a variable end, at a call"].src},
-		"a dead binding's claim dropped": {&core.PlantDeadClaimDropped, false_["a claim nothing reads"].src},
-	} {
-		*c.plant = true
-		_, err := buildAndRunNoExec(t, c.src, "go")
-		*c.plant = false
-		if err != nil {
-			t.Errorf("with %s the false claim should build again, so the test reaches the rule; got %v", name, err)
 		}
 	}
 }
@@ -120,12 +104,4 @@ func TestAnUnreadCallOwesItsContract(t *testing.T) {
 			t.Errorf("%s: unread calls whose contracts hold: %q, %v; want 7", target, out, err)
 		}
 	}
-	defer oldPath()() // the old reducer's fault
-	core.PlantDeadCallContractDropped = true
-	for _, src := range []string{range_, where} {
-		if _, err := buildAndRunNoExec(t, src, "go"); err != nil {
-			t.Errorf("with an unread call's contract dropped the false program should build; got %v", err)
-		}
-	}
-	core.PlantDeadCallContractDropped = false
 }

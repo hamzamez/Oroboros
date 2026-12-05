@@ -104,15 +104,4 @@ func TestAHandleThatIsAnAddressIsAKind(t *testing.T) {
 			}
 		}
 	}
-	once, err := os.ReadFile("../../examples/callbacks/once.oro")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	emit.PlantRefFieldOpaque = true
-	_, err = buildOnly(t, string(once), "windows")
-	emit.PlantRefFieldOpaque = false
-	if err == nil {
-		t.Error("with a field read through a reference opaque, once should be refused, so the witness can fail")
-	}
 }

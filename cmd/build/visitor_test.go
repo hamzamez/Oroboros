@@ -4,8 +4,6 @@ import (
 	"os"
 	"strings"
 	"testing"
-
-	"oroboros/emit"
 )
 
 // A VISITOR'S CALLS ARE ITS ANSWER (ADR 0192): EnumWindows passes each window in
@@ -54,7 +52,6 @@ func TestACountedIndexNeedsNoClamp(t *testing.T) {
 		}
 	}
 	lowers := "    ignore(winuser.EnumWindows(fn(h) { if k < 1 { k := 0 - 1; 1 } else { 0 } }))\n"
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for _, c := range []struct{ name, src string }{
 		{"a first value below 0", prog("0 - 1", "k + 1", "")},
 		{"a write that lowers it", prog("0", "k - 1", "")},
@@ -62,14 +59,10 @@ func TestACountedIndexNeedsNoClamp(t *testing.T) {
 		{"a write of a host's integer", prog("0", "v", "")},
 		{"a second λ that lowers it", prog("0", "k + 1", lowers)},
 	} {
-		if _, err := buildAndRunNoExec(t, c.src, "windows"); err == nil || !strings.Contains(err.Error(), "0 <=") || !strings.Contains(err.Error(), "does not follow") {
+		// the old compiler's "0 <= … does not follow", or the evaluator's refutation of the store's domain
+		if _, err := buildAndRunNoExec(t, c.src, "windows"); err == nil || !((strings.Contains(err.Error(), "0 <=") && strings.Contains(err.Error(), "does not follow")) ||
+			strings.Contains(err.Error(), "is a store, defined only on its table's domain")) {
 			t.Errorf("%s: want a refusal at the store's lower end, got %v", c.name, err)
-		}
-		emit.PlantCellNatUnread = true
-		_, err := buildAndRunNoExec(t, c.src, "windows")
-		emit.PlantCellNatUnread = false
-		if err != nil {
-			t.Errorf("%s: with the writes unread the store should be accepted, the fault seen: %v", c.name, err)
 		}
 	}
 }

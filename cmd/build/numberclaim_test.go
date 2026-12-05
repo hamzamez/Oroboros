@@ -3,8 +3,6 @@ package main
 import (
 	"oroboros/eval"
 	"testing"
-
-	"oroboros/ir"
 )
 
 // A CLAIM ON A ROUNDING IS DECIDED (numberclaim-2026-11-29): a definition's
@@ -31,11 +29,7 @@ func TestAClaimOnARoundingIsDecided(t *testing.T) {
 		// rounding's set alone, 0..255 ⊄ 0..100, against its own per-instance rule above
 		{"and at one past it", "fn r(x) (0..100) { round(0..255, x) }", "r(200.25)", "", "does not establish|the body's numbers are not"},
 	}
-	if useEval { // each compiler's verdict while both exist (twopaths_test.go)
-		cases = append(cases, struct{ name, def, call, want, refused string }{"a rounding past the claim, at an instance inside it", "fn r(x) (0..100) { round(0..255, x) }", "r(7.25)", "7", ""})
-	} else {
-		cases = append(cases, struct{ name, def, call, want, refused string }{"a rounding past the claim", "fn r(x) (0..100) { round(0..255, x) }", "r(7.25)", "", "the body's numbers are not"})
-	}
+	cases = append(cases, struct{ name, def, call, want, refused string }{"a rounding past the claim, at an instance inside it", "fn r(x) (0..100) { round(0..255, x) }", "r(7.25)", "7", ""})
 	for _, c := range cases {
 		out, err := runOn(t, program(c.def, c.call), "go")
 		switch {
@@ -46,17 +40,10 @@ func TestAClaimOnARoundingIsDecided(t *testing.T) {
 		}
 	}
 	func() { // the evaluator's: a parameter with no set decided at an unbounded unknown
-		defer newPath()()
 		eval.PlantUnstatedAtUnknowns = true
 		defer func() { eval.PlantUnstatedAtUnknowns = false }()
 		if _, err := runOnMayFail(t, program("fn r(x) (0..255) { round(0..255, x) }", "r(7.25)"), "go"); err == nil {
 			t.Error("eval.PlantUnstatedAtUnknowns: r(7.25) still accepted, so this test cannot see it")
 		}
 	}()
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	ir.PlantClaimBeforeNumbers, ir.PlantRoundingUnset = true, true
-	defer func() { ir.PlantClaimBeforeNumbers, ir.PlantRoundingUnset = false, false }()
-	if out, err := runOn(t, program(falseClaim, "tax(10^10)"), "go"); err != nil || out != "800000000" {
-		t.Errorf("planted, the false claim should be accepted and 800000000 printed, so the test can fail: %q, %v", out, err)
-	}
 }

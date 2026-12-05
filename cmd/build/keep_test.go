@@ -8,9 +8,7 @@ import (
 	"testing"
 
 	"oroboros/core"
-	"oroboros/emit"
 	"oroboros/ir"
-	"oroboros/planted"
 )
 
 // fillSrc is a kept definition that lends its buffer: |fill| ≥ T, called once.
@@ -54,12 +52,6 @@ export fn main() {
 			t.Fatalf("buf[3] after os.ReadAt on %s: %q, %v; want f", target, out, err)
 		}
 	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantInPlaceNoLength = true
-	defer func() { emit.PlantInPlaceNoLength = false }()
-	if _, err := buildAndRunNoExec(t, src, "windows"); err == nil || !strings.Contains(err.Error(), "indexing") {
-		t.Errorf("with the length forgotten: %v; want buf[3] refused", err)
-	}
 }
 
 // A LENT BUFFER IS WRITTEN BY ITS CALL (ADR 0113, Proposition C): a kept
@@ -87,12 +79,9 @@ export fn main() {
 	if err == nil || !strings.Contains(err.Error(), "show") {
 		t.Fatalf("show(2^63 - 11 + b[0] + n) after a call that wrote b: %v; want its argument refused", err)
 	}
-	// each path's own fault: the old keeping's call read as pure; the evaluator's loop exit read inside its body, a
-	// contradiction from which the buffer's elements were believed below the loop's own result
-	plant := &ir.PlantLentPure
-	if useEval {
-		plant = &ir.PlantLoopExitInside
-	}
+	// its fault: the loop's exit read inside its body, a contradiction from which the buffer's elements were believed below
+	// the loop's own result
+	plant := &ir.PlantLoopExitInside
 	*plant = true
 	defer func() { *plant = false }()
 	exe, err := buildAndRunNoExec(t, src, "windows")
@@ -164,9 +153,7 @@ export fn main() {
 	if strings.TrimSpace(want) != "w\nr\nhi\n\n2\n1" {
 		t.Fatalf("on Go: %q", want)
 	}
-	core.MostSteps()
 	got, err := buildAndRun(t, src, "windows", "")
-	kept := core.MostSteps()
 	if err != nil || got != want {
 		t.Fatalf("on windows: %q, %v; want Go's %q", got, err, want)
 	}
@@ -197,25 +184,6 @@ export fn main() {
 	if err != nil || strings.Count(right, "1") != 12 {
 		t.Errorf("the unstated result's witness: %q, %v; want twelve 1s", right, err)
 	}
-	if !planted.Due(t) {
-		return
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	ir.PlantTypingResult = true
-	got, err = buildAndRun(t, unstated, "windows", "")
-	ir.PlantTypingResult = false
-	if err == nil && got == right {
-		t.Errorf("with an unstated result typed by unification: %q; want it refused or wrong", got)
-	}
-	ir.PlantKeepNothing = true
-	defer func() { ir.PlantKeepNothing = false }()
-	core.MostSteps()
-	_, err = buildAndRunNoExec(t, src, "windows")
-	inlined := core.MostSteps()
-	if inlined < 3*kept {
-		t.Errorf("with K = ∅ a reduction takes %d steps (%v) and with K %d: K should cost a third or less", inlined, err, kept)
-	}
-	t.Logf("the most steps of one reduction: %d with K, %d with K = ∅", kept, inlined)
 }
 
 // spanSrc is a kept definition with a relational `where`, called at x, y.
@@ -250,12 +218,6 @@ func TestAKeptCallCarriesItsWhere(t *testing.T) {
 	}
 	if _, err := buildAndRunNoExec(t, spanSrc("7", "3"), "windows"); err == nil || !strings.Contains(err.Error(), "where") {
 		t.Fatalf("span(7, 3): %v; want its where refused", err)
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	core.PlantKeptNoWhere = true
-	defer func() { core.PlantKeptNoWhere = false }()
-	if _, err := buildAndRunNoExec(t, spanSrc("7", "3"), "windows"); err != nil {
-		t.Errorf("with the kept call unmarked: %v; want span(7, 3) accepted", err)
 	}
 }
 
@@ -296,12 +258,6 @@ func TestALiftedPreconditionIsDecidedAtTheCall(t *testing.T) {
 	if _, err := buildAndRunNoExec(t, getSrc("7"), "windows"); err == nil {
 		t.Fatalf("get(t, 7) on a table of five: accepted; want it refused")
 	}
-	defer oldPath()() // the old compiler's keeping (ADR 0113), whose fault this is: it goes at step 5(e1)
-	ir.PlantLiftUnmarked = true
-	defer func() { ir.PlantLiftUnmarked = false }()
-	if _, err := buildAndRunNoExec(t, getSrc("7"), "windows"); err != nil {
-		t.Errorf("with the lift unmarked at the call: %v; want get(t, 7) accepted", err)
-	}
 }
 
 // mkSrc is a kept definition returning a table over 0..hi, indexed at k.
@@ -332,21 +288,11 @@ export fn main() {
 // holds, and c[9] is refused. THE PLANTED FAULT accepts every candidate
 // unchecked: the false len(r) = n then proves c[9], past the table's end.
 func TestAKeptResultCarriesItsPostcondition(t *testing.T) {
-	defer oldPath()() // the old compiler's keeping (ADR 0113), which the evaluator's outlining by shape replaces (step 3): it goes at 5(e1)
 	if out, err := buildAndRun(t, mkSrc("n - 1", "9"), "windows", ""); err != nil || strings.TrimSpace(out) == "" {
 		t.Fatalf("c[9] after mk(10) over 0..n - 1: %q, %v", out, err)
 	}
-	if !ir.LastKept()["mk"] {
-		t.Errorf("mk over 0..n - 1: not kept; kept %v", ir.LastKept())
-	}
 	if _, err := buildAndRunNoExec(t, mkSrc("n - 2", "9"), "windows"); err == nil {
 		t.Fatalf("c[9] after mk(10) over 0..n - 2: accepted; want the index refused")
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantPostUnchecked = true
-	defer func() { emit.PlantPostUnchecked = false }()
-	if _, err := buildAndRunNoExec(t, mkSrc("n - 2", "9"), "windows"); err != nil {
-		t.Errorf("with every candidate unchecked: %v; want c[9] accepted", err)
 	}
 }
 
@@ -360,13 +306,9 @@ func TestAKeptResultCarriesItsPostcondition(t *testing.T) {
 // completeness, the soundness being those two checks' own witnesses: THE
 // PLANTED FAULT leaves ℤ unnarrowed, and print_int is no longer kept.
 func TestAnUnboundedParameterIsTheWordsAtItsInstance(t *testing.T) {
-	defer oldPath()() // the old compiler's keeping (ADR 0113), which the evaluator's outlining by shape replaces (step 3): it goes at 5(e1)
 	const word = "use win/print\n\nexport fn main() {\n    ignore(print.print_int(len(array { 1, 2, 3 }) * 7))\n}\n"
 	if out, err := buildAndRun(t, word, "windows", ""); err != nil || strings.TrimSpace(out) != "21" {
 		t.Fatalf("print_int(21): %q, %v", out, err)
-	}
-	if !ir.LastKept()["win/print.print-int"] {
-		t.Errorf("print_int at a word value: not kept; kept %v", ir.LastKept())
 	}
 	const src = `use win/print
 
@@ -401,7 +343,6 @@ export fn main() {
 // inlined. THE PLANTED FAULT leaves the call opaque: its caller knows only its
 // result's hull, 1..8, the index is refused with K, and P4's net empties K.
 func TestAKeptCallOnLiteralsIsItsValue(t *testing.T) {
-	defer oldPath()() // the old compiler's keeping (ADR 0113), which the evaluator's outlining by shape replaces (step 3): it goes at 5(e1)
 	const src = `use win/print
 
 fn width(lo, hi) (1..8) {
@@ -427,9 +368,6 @@ export fn main() {
 `
 	if out, err := buildAndRun(t, src, "windows", ""); err != nil || strings.TrimSpace(out) != "30" {
 		t.Fatalf("t[width(0, 300)]: %q, %v; want 30", out, err)
-	}
-	if !ir.LastKept()["width"] {
-		t.Fatalf("width: not kept; kept %v", ir.LastKept())
 	}
 	core.PlantKeptNoFold = true
 	defer func() { core.PlantKeptNoFold = false }()

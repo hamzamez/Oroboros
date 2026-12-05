@@ -11,7 +11,6 @@ import (
 // refusal begins with the program's file, as the old route's loading said it; the book's `portable` blocks read it so
 // (00-compiling's upper.oro). A refusal staging finds says its definition, and no file.
 func TestALoadingRefusalSaysTheFile(t *testing.T) {
-	defer newPath()()
 	const src = "use io\nuse go/strings\n\nexport fn main() {\n    io.print_line(strings.ToUpper(\"hello\"))\n}\n"
 	gen := func() error {
 		_, err := surfaceGen(t, "java", map[string]string{"p.oro": src})

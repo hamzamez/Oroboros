@@ -4,8 +4,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/emit"
 	"oroboros/ir"
 )
 
@@ -76,18 +74,14 @@ func TestAClaimAboveTheWordIsDecided(t *testing.T) {
 		t.Errorf("fact claimed under 2^200 should be refused: %v", err)
 	}
 
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for _, f := range []struct {
 		name   string
 		on     *bool
 		src    string
 		refuse bool // the fault refuses what is proven; else it accepts what is refused
 	}{
-		{"the claim's far end dropped", &core.PlantResultEndsDropped, square, false},
-		{"the claim left to the run time", &ir.PlantClaimAtRunTime, square, false},
 		{"the ends saturating at 2^190", &ir.PlantEndsSaturate, sq, true},
 		{"no product bound", &ir.PlantNoProductBound, fact("2^300"), true},
-		{"a linear term wrapping", &emit.PlantLinearWraps, letBound, false},
 	} {
 		*f.on = true
 		_, err := buildAndRunNoExec(t, f.src, "go")

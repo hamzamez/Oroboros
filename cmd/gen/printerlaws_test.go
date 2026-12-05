@@ -26,16 +26,19 @@ func TestAPrintersLawsAreItsAlgebras(t *testing.T) {
 		}
 		return string(b)
 	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for _, c := range []struct {
 		src, name, law, form string
 		plant                *bool
 	}{
 		{"loop/wide-sum.oro", "loop", "a shift by zero", ">> 0)", &golang.PlantShiftByZeroKept},
-		{"integers/limit.oro", "integers", "a closed value in an arm", "(50 + 5)", &golang.PlantFoldedArmExpanded},
+		// the evaluator folds a closed value in an arm before the printer: limit.oro's `(50 + 5)` meets no fault there (5(e1))
+		{"integers/limit.oro", "integers", "a closed value in an arm", "(50 + 5)", nil},
 	} {
 		if text := gen(c.src, c.name); strings.Contains(text, c.form) {
 			t.Errorf("%s: %s still prints %q", c.src, c.law, c.form)
+		}
+		if c.plant == nil {
+			continue
 		}
 		*c.plant = true
 		text := gen(c.src, c.name)

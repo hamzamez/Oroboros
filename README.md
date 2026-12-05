@@ -159,8 +159,9 @@ each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
 
 **The compiler is being rewritten** (agreed 2026-12-01): how a program is compiled becomes an evaluator of the language, as its own algebra states it, where it was a rewriting of terms
 ([why, measured, with the case against](docs/rewrite-research.md); [the specification](docs/spec/eval.md)). Six steps: the specification (done), the evaluator, the proofs moved onto what it
-makes, functions, the machine representations as data, the old compiler deleted. The language's syntax does not change; what it accepts changes in four ways (ADR 0204 to 0206). Since 2026-12-05 the evaluator is the compiler that ships; the old one stays behind `-reducer` until the
-last step deletes it, and the plan below waits for that. **Where it is** (2026-12-02): the evaluator and the proofs on what it makes stand beside the old compiler,
+makes, functions, the machine representations as data, the old compiler deleted. The language's syntax does not change; what it accepts changes in four ways (ADR 0204 to 0206). Since 2026-12-05 the evaluator is the compiler that ships, and the old compiler's program path is
+deleted; its reducer stays only for the book's normal forms and the theories' instances until the last step, and the plan
+below waits for that. **Where it is** (2026-12-02): the evaluator and the proofs on what it makes stand beside the old compiler,
 checked against it on every target by the check's `eval` step ([rewrite12](gauntlet/results/rewrite12-2026-12-02.md)); functions by shape are begun, and TinyRetroPad's
 executable is half the size the evaluator first made it, now a little below the old compiler's, not yet the 16 KB aimed at ([shapes](gauntlet/results/shapes-2026-12-02.md),
 [getput](gauntlet/results/getput-2026-12-02.md)). The machine representations of integers are measured to be one choice from one set of facts ([rhotrace](gauntlet/results/rhotrace-2026-12-02.md)),

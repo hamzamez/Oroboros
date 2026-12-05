@@ -3,8 +3,6 @@ package main
 import (
 	"strings"
 	"testing"
-
-	"oroboros/core"
 )
 
 // A DISCARD IS A USE, whatever reduces it first (the book's finding 181). The scope's continuation is reduced
@@ -32,11 +30,5 @@ export fn main() {
 		if _, err := buildAndRunNoExec(t, src(use), "go"); err == nil || !strings.Contains(err.Error(), reason) {
 			t.Errorf("%q: want it refused as %s, got %v", use, reason, err)
 		}
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	core.PlantIgnoredUnmarked = true
-	defer func() { core.PlantIgnoredUnmarked = false }()
-	if _, err := buildAndRunNoExec(t, src("ignore(r)"), "go"); err == nil || !strings.Contains(err.Error(), reason) {
-		t.Errorf("with the discard unmarked, want it refused as %s, got %v: the case cannot fail", reason, err)
 	}
 }

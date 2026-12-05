@@ -16,9 +16,6 @@ import (
 // faults put each reading back: `Any` read as unstated refuses the first program, and an unstated parameter spelled `any`
 // accepts the second.
 func TestAnEntryPointsAnyIsAStatedSet(t *testing.T) {
-	was := useEval // the switch as this test found it, restored (5(d)(ii))
-	useEval = true
-	defer func() { useEval = was }()
 	dir := t.TempDir()
 	gen := func(src string) error {
 		f := filepath.Join(dir, "p.oro")

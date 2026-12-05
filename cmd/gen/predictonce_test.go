@@ -26,17 +26,15 @@ func TestTheDoubleWordIsPredictedOnce(t *testing.T) {
 		}
 		return string(b), ir.RhoPredictions
 	}
-	// the old pipeline's count: two functions compile there, the definition decided under its own sets and its entry; the
-	// evaluator decides `scaled`'s claim apart (eval/define.go) and compiles one function through ir.Complete
-	defer oldPath()()
+	// one function compiles through ir.Complete, the evaluator deciding `scaled`'s claim apart (eval/define.go): one prediction
+	// (the old pipeline compiled two, the definition under its own sets and its entry, until 5(e1))
 	text, n := gen()
 	ir.PlantPredictedTwice = true
 	twice, m := gen()
 	ir.PlantPredictedTwice = false
-	// two functions compile, `scaled` decided under its own sets and its entry `gen-scaled`: one prediction each
 	t.Logf("predictions: %d once, %d with the fault", n, m)
-	if n != 2 {
-		t.Errorf("%d predictions for two functions", n)
+	if n != 1 {
+		t.Errorf("%d predictions for one function", n)
 	}
 	if text != twice {
 		t.Errorf("predicting again changed the text: the readers read two solutions")

@@ -73,7 +73,6 @@ func TestARationalOfAnySize(t *testing.T) {
 	ir.PlantW5DoubleJoinRange = false
 	// the outliner's: a block whose loop yields a double word made a function, handing E across its boundary (W14)
 	func() {
-		defer newPath()()
 		ir.PlantDoubleOutlined = true
 		defer func() { ir.PlantDoubleOutlined = false }()
 		if _, err := runOnMayFail(t, rationals, "windows"); err == nil {

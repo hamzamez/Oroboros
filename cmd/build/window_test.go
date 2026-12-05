@@ -131,13 +131,6 @@ export fn main() {
 	if err != nil || out != "SECON" {
 		t.Errorf("planted, no window: %q, %v; want SECON, the next write's bytes", out, err)
 	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	emit.PlantWindowReadMoved = true
-	_, err = buildOnly(t, prog(first+"    k = go.string_of_bytes(v)\n"+reset+"    fmt.Println(k)\n"), "go")
-	emit.PlantWindowReadMoved = false
-	if err == nil {
-		t.Error("planted, a copy made in time is moved past the write, and should be refused")
-	}
 	for _, p := range []struct {
 		plant *bool
 		body  string

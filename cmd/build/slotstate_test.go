@@ -6,8 +6,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/emit"
 	"oroboros/ir"
 )
 
@@ -85,7 +83,6 @@ export fn main() {
 // A WINDOW'S STATE HOLDS AN OPTION AND A TABLE (ADR 0199), on both triples; a component read is that component's, a table a copy; a
 // definition lent the state is specialized to it and kept.
 func TestAWindowKeepsATable(t *testing.T) {
-	defer oldPath()() // the old compiler's keeping (ADR 0113), which the evaluator's outlining by shape replaces (step 3): it goes at 5(e1)
 	const want = "0 0 6 -1 106 1 302 1 107 1 3 -1"
 	for _, target := range []string{"windows", "windows32"} {
 		exe, err := buildIn(t, slotState, target, nil)
@@ -97,56 +94,25 @@ func TestAWindowKeepsATable(t *testing.T) {
 			t.Errorf("%s: %q, %v; want %q", target, got, err, want)
 		}
 	}
-	kept := false
-	for n := range ir.LastKept() {
-		kept = kept || strings.HasPrefix(n, "show~at")
-	}
-	if !kept {
-		t.Errorf("show, lent the window's state, is kept nowhere: %v", ir.LastKept())
-	}
-	// the faults
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	core.PlantKeptTableShared = true
-	exe, err := buildIn(t, slotState, "windows", nil)
-	core.PlantKeptTableShared = false
-	if err == nil {
-		out, _ := program(exe).CombinedOutput()
-		if got := strings.Join(strings.Fields(string(out)), " "); got == want {
-			t.Error("with a table read as the state's own memory the answers are right: the case cannot fail")
-		}
-	}
-	for what, p := range map[string]*bool{"no table in the state": &core.PlantSlotNoTable, "a rule left at a host's argument": &ir.PlantClaimRuleLeft} {
-		*p = true
-		_, err := buildIn(t, slotState, "windows", nil)
-		*p = false
-		if err == nil {
-			t.Errorf("%s: accepted, so the case cannot fail", what)
-		}
-	}
-	core.PlantSlotInlined = true
-	_, err = buildIn(t, slotState, "windows", nil)
-	core.PlantSlotInlined = false
-	for n := range ir.LastKept() {
-		if strings.HasPrefix(n, "show") {
-			t.Errorf("with no definition specialized %s is kept: the case cannot fail", n)
-		}
-	}
-	if err != nil {
-		t.Errorf("inlined, %v", err)
+	// (what the old compiler kept, a definition specialized to the window's slot, and the faults of that keeping went with it
+	// at step 5(e1): the evaluator stages each call)
+	// a table of a constant length its maker promises (nothing's `ensure len(r) == 130`) is one (a gain: the old compiler read
+	// only a literal's)
+	if _, err := buildIn(t, strings.Replace(slotState, "path : array { 0 : _ ∈ 0..129 }", "path : nothing(0)", 1), "windows", nil); err != nil {
+		t.Errorf("a table whose maker promises its length: %v", err)
 	}
 	// what is refused
 	for _, c := range []struct{ what, from, to, msg string }{
-		{"a table of another length", "s.marks := array { -5, 300, 7 }", "s.marks := array { -5, 300 }", "len(marks)"},
+		{"a table of another length", "s.marks := array { -5, 300, 7 }", "s.marks := array { -5, 300 }", "len(marks)|keeps marks's table at its length, 3 (ADR 0199)"},
 		{"an element out of its set", "s.marks := array { -5, 300, 7 }", "s.marks := array { -5, 301, 7 }", "-5..300"},
-		{"a table of no constant length", "path : array { 0 : _ ∈ 0..129 }", "path : nothing(0)", "its length is a constant"},
 		{"an Option of text", "edit ∈ Option(windef.HWND)", "edit ∈ Option(String)", "a callback's state is a record of"},
-		{"a read past the table's end", "p[0] + p[129]", "p[0] + p[130]", "130 < len"},
+		{"a read past the table's end", "p[0] + p[129]", "p[0] + p[130]", "130 < len|a table[130] is an indexing, and its index is outside it"},
 	} {
 		src := strings.Replace(slotState, c.from, c.to, 1)
 		if c.what == "an Option of text" {
 			src = strings.NewReplacer("s.edit := 'some(h)", "s.edit := 'some(\"x\")", "if e == h { 1 } else { 0 }", "len(e)").Replace(src)
 		}
-		if _, err := buildIn(t, src, "windows", nil); err == nil || !strings.Contains(err.Error(), c.msg) {
+		if _, err := buildIn(t, src, "windows", nil); !says(err, c.msg) {
 			t.Errorf("%s: want a refusal saying %q, got %v", c.what, c.msg, err)
 		}
 	}
@@ -212,7 +178,6 @@ export fn main() {
 // once; an argument with an effect is bound; a unit in an arm is the unit; a formula's constant is its value; a parameter's sort chooses
 // a C string's variant. Each was a definition inlined, and the first the whole program.
 func TestAKeptCallIsTested(t *testing.T) {
-	defer oldPath()() // the old compiler's keeping (ADR 0113), which the evaluator's outlining by shape replaces (step 3): it goes at 5(e1)
 	defer func(k int) { ir.KeepThreshold = k }(ir.KeepThreshold)
 	ir.KeepThreshold = 1
 	mods := map[string]string{"mm.oro": keptModule}
@@ -221,31 +186,8 @@ func TestAKeptCallIsTested(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	kept := ir.LastKept()
-	for _, n := range []string{"mm.next", "mm.titled", "mm.said", "mm.all", "mm.filled"} {
-		if !kept[n] {
-			t.Errorf("%s is not kept: %v", n, kept)
-		}
-	}
 	out, err := program(exe).CombinedOutput()
 	if got := strings.Join(strings.Fields(string(out)), " "); err != nil || got != want {
 		t.Errorf("%q, %v; want %q", got, err, want)
-	}
-	for what, c := range map[string]struct {
-		plant *bool
-		drops string
-	}{
-		"a call marked each time": {&core.PlantKeptMarkedAgain, "mm.all"},
-		"an effect in place":      {&core.PlantKeptImpureRefused, "mm.all"},
-		"a unit as zero":          {&emit.PlantKeptUnitIsZero, "mm.all"},
-		"a constant's name":       {&ir.PlantKeptConstantUnread, "mm.filled"},
-		"a parameter by its uses": {&emit.PlantCStrParamUnread, "mm.titled"},
-	} {
-		*c.plant = true
-		_, err := buildIn(t, keptMain, "windows", mods)
-		*c.plant = false
-		if ir.LastKept()[c.drops] {
-			t.Errorf("%s: %s is kept (%v), so the case cannot fail", what, c.drops, err)
-		}
 	}
 }

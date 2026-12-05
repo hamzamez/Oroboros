@@ -2178,6 +2178,9 @@ func resultSaid(f *Func, s *Stmt) string {
 	if strings.HasPrefix(c.Say, "the body does not establish that component") {
 		return "; it is " + termShow(r)
 	}
+	if strings.HasPrefix(c.Say, "the body does not establish that what it leaves in the cell") { // a lent cell's (ADR 0197)
+		return "; it leaves " + termShow(r)
+	}
 	if strings.HasPrefix(c.Say, "the body does not establish its") {
 		return ""
 	}

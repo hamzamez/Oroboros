@@ -5,7 +5,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
 	"oroboros/emit"
 	"oroboros/presburger"
 )
@@ -89,20 +88,6 @@ func TestAClaimWithQuantifiersIsDecided(t *testing.T) {
 		t.Errorf("x·x ∈ 0.. from lang's square fact: want accepted, got %v", err)
 	}
 	var err error
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	core.PlantOpenEndUnbound = true
-	_, err = buildOnly(t, square, "go")
-	core.PlantOpenEndUnbound = false
-	if err == nil {
-		t.Error("with the open end a name nothing binds the program builds: the case cannot fail")
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantFormulaHypsDropped = true
-	_, err = buildOnly(t, square, "go")
-	emit.PlantFormulaHypsDropped = false
-	if err == nil {
-		t.Error("with the facts dropped, x·x ∈ 0.. should not be proven, so the witness can fail")
-	}
 	// a let-bound pure name is its definition, x ≐ e: the book's assertion over
 	// m = lo + (hi − lo) / 2 in a loop, proven, and refused with the
 	// definitions ignored (emit.PlantLetDefsIgnored)
@@ -112,12 +97,6 @@ func TestAClaimWithQuantifiersIsDecided(t *testing.T) {
 	}
 	if _, err := buildOnly(t, string(book), "go"); err != nil {
 		t.Errorf("the book's assertion over a let-bound midpoint: want accepted, got %v", err)
-	}
-	emit.PlantLetDefsIgnored = true
-	_, err = buildOnly(t, string(book), "go")
-	emit.PlantLetDefsIgnored = false
-	if err == nil {
-		t.Error("with let definitions ignored, the assertion over m should be refused, so the witness can fail")
 	}
 	// and the procedure's own faults reach the programs: Cooper without its
 	// bounds' instances cannot prove the leap year's rule
@@ -179,7 +158,7 @@ func TestATablesPropertyIsDecided(t *testing.T) {
 			t.Errorf("%s: want accepted, got %v", name, err)
 		}
 	}
-	sorted, maximum, bsearch := read("sorted"), read("maximum"), read("bsearch")
+	sorted, maximum := read("sorted"), read("maximum")
 	unsorted := strings.Replace(sorted, "array { 1, 3, 5, 8 }", "array { 1, 5, 3, 8 }", 1)
 	if unsorted == sorted {
 		t.Fatal("the unsorted table's edit did not apply")
@@ -196,30 +175,6 @@ func TestATablesPropertyIsDecided(t *testing.T) {
 		"    ensure ∀ k ∈ 0..len(a)-1 : k == i ⇒ a[k] == r\n{\n    a[i]\n}\n" +
 		"export fn main() { io.print_int(at(array { 4, 7, 2 }, 1)) }\n"
 	accept("a read at an index proven equal", congruent)
-	// each fault, and the program it fails on
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	for _, p := range []struct {
-		name  string
-		plant *bool
-		src   string
-		bad   bool // the fault accepts what is false, rather than refusing what is true
-	}{
-		{"the index set without the reads' indices", &emit.PlantIndexSetShort, sorted, false},
-		{"reads not congruent", &emit.PlantReadsNotCongruent, congruent, false},
-		{"tables' properties bypassed", &emit.PlantArraysBypassed, sorted, false},
-		{"guards' terms unkept", &emit.PlantGuardsUnkept, bsearch, false},
-		{"a formula invariant unchecked", &emit.PlantFormulaInvUnchecked, broken, true},
-	} {
-		*p.plant = true
-		_, err := buildOnly(t, p.src, "go")
-		*p.plant = false
-		if p.bad && err != nil {
-			t.Errorf("with %s the false program should be accepted, so the witness can fail: %v", p.name, err)
-		}
-		if !p.bad && err == nil {
-			t.Errorf("with %s the program should be refused, so the witness can fail", p.name)
-		}
-	}
 }
 
 // A HOST'S QUANTIFIED PROMISE (ADR 0145's L5): GetWindowTextA's, that the text
@@ -259,21 +214,6 @@ func TestAHostsQuantifiedPromiseIsBelieved(t *testing.T) {
 	}
 	if _, err := buildOnly(t, unshifted, "windows"); err == nil || !strings.Contains(err.Error(), "an `assert` does not follow") {
 		t.Errorf("the NUL claimed at t[n] of t[8:40]'s text should be refused: %v", err)
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	for _, p := range []struct {
-		name  string
-		plant *bool
-	}{
-		{"the written buffer read before the call", &emit.PlantInPlaceEnsureOld},
-		{"an invariant by linear facts alone", &emit.PlantInvariantLinearWithFormulas},
-	} {
-		*p.plant = true
-		_, err := buildOnly(t, text, "windows")
-		*p.plant = false
-		if err == nil {
-			t.Errorf("with %s windowtext should be refused, so the witness can fail", p.name)
-		}
 	}
 	emit.PlantSegmentReadsUnshifted = true
 	_, err := buildOnly(t, unshifted, "windows")

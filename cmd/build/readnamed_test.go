@@ -1,10 +1,7 @@
 package main
 
 import (
-	"strings"
 	"testing"
-
-	"oroboros/emit"
 )
 
 // A READ NAMED BEFORE A STORE IS ITS COMPONENTS (the book's finding 175). What is read is a product, a map's
@@ -44,21 +41,6 @@ export fn main() {
 			if got, err := runOn(t, c.src, target); err != nil || got != c.want {
 				t.Errorf("%s: %q, %v; want %q\n%s", target, got, err, c.want, c.src)
 			}
-		}
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	for _, c := range []struct {
-		src, reason string
-		plant       *bool
-	}{
-		{option, "5 < len", &emit.PlantReadNamedWhole},
-		{tuple, "after it has already been handed on", &emit.PlantRedexBodyFirst},
-	} {
-		*c.plant = true
-		_, err := buildAndRunNoExec(t, c.src, "go")
-		*c.plant = false
-		if err == nil || !strings.Contains(err.Error(), c.reason) {
-			t.Errorf("want it refused with %q, got %v: the case cannot fail", c.reason, err)
 		}
 	}
 }

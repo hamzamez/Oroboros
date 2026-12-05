@@ -71,13 +71,12 @@ func TestATableOfUIsHeldInU(t *testing.T) {
 	if err != nil || out != uTableWant {
 		t.Errorf("printed %q, %v; want %s", out, err, uTableWant)
 	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	for _, plant := range []*bool{&ir.PlantUClassWord, &golang.PlantUElemUnconverted} {
+	for i, plant := range []*bool{&ir.PlantUClassWord} { // golang.PlantUElemUnconverted, the old compiler's, went at 5(e1)
 		*plant = true
 		_, err = runOn(t, uTableProgram, "go")
 		*plant = false
 		if err == nil {
-			t.Error("a table of U at the word's element or unconverted: Go should refuse it")
+			t.Errorf("a table of U at the word's element or unconverted (%d): Go should refuse it", i)
 		}
 	}
 }

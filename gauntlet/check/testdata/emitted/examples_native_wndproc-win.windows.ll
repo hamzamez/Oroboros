@@ -250,9 +250,8 @@ entry:
 define internal i64 @"gen_main~1~cb"(ptr %v0, i64 range(i64 0, 4294967296) %v1, i64 %v2, i64 %v3) #0 {
 entry:
   %v4 = load i64, ptr @"gen-main~slot1~0"
-  %v5 = load i64, ptr @"gen-main~slot1~0"
-  %v6 = call i64 @"step~e63b55696f"(i64 %v1, ptr %v0, i64 %v2, i64 %v3)
-  ret i64 %v6
+  %v5 = call i64 @"step~e63b55696f"(i64 %v1, ptr %v0, i64 %v2, i64 %v3)
+  ret i64 %v5
 }
 
 define internal i64 @"gen_main~1~cb~c"(ptr %a0, i32 %a1, i64 %a2, i64 %a3) #0 {

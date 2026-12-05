@@ -5,9 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
 	"oroboros/eval"
-	"oroboros/ir"
 )
 
 // A SCALAR CELL AT A HOST'S CELL OF A RANGE (ADR 0048, 0126): SetFilePointer's
@@ -59,33 +57,14 @@ func TestAScalarCellIsTheHostsCell(t *testing.T) {
 			t.Errorf("%s: a cell of −2^31 − 1 at a LONG's cell: %v, want the claim refused", target, err)
 		}
 	}
-	if useEval { // the evaluator's: a literal map of products lifted whole, refused at its run-time read
-		eval.PlantMapLitFlat = true
-		_, err := runOnMayFail(t, literal, "windows")
-		eval.PlantMapLitFlat = false
-		if err == nil {
-			t.Error("eval.PlantMapLitFlat: the literal map of products read at a run-time key should be refused")
-		}
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	core.PlantCellSetUnclaimed = true
-	_, err := runOnMayFail(t, once("0 - 2147483649"), "windows")
-	core.PlantCellSetUnclaimed = false
-	if err != nil && strings.Contains(err.Error(), "claim") {
-		t.Errorf("with the claim dropped the cell of −2^31 − 1 should build, so the case reaches the rule; got %v", err)
+	eval.PlantMapLitFlat = true
+	_, err := runOnMayFail(t, literal, "windows")
+	eval.PlantMapLitFlat = false
+	if err == nil {
+		t.Error("eval.PlantMapLitFlat: the literal map of products read at a run-time key should be refused")
 	}
 	// the unit's witness is the literal read in `main`'s loop, before
 	// ExitProcess: the seek loop ends in a CloseHandle, so its claim does not
 	// need the unit's elimination. The reducer takes a unit loop's elimination
 	// first (core/phi.go, loopcarry-2026-12-01), so it is left to the lowering here
-	core.PlantExitsRecordWhole = true
-	if got, err := runOnMayFail(t, literal, "windows"); err != nil || got != "0 6 0 0 30 0" {
-		t.Errorf("with the unit's loop left to the lowering: %q, %v", got, err)
-	}
-	ir.PlantUnitUneliminated = true
-	_, errLit := runOnMayFail(t, literal, "windows")
-	ir.PlantUnitUneliminated, core.PlantExitsRecordWhole = false, false
-	if errLit == nil {
-		t.Errorf("with the unit uneliminated the literal read in main's loop should be refused")
-	}
 }

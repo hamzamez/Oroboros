@@ -120,7 +120,6 @@ func TestCheckedStopsOnEveryTarget(t *testing.T) {
 	// LEMMA C AT THE RUNG (ir/big.go, widen): a value held in a word under -checked is in the word, so print_int's arm above it,
 	// read through the word table, widens dead code. Refused without it, on the evaluator, which inlines print_int over ℤ.
 	func() {
-		defer newPath()()
 		ir.PlantTrapWordUnmet = true
 		defer func() { ir.PlantTrapWordUnmet = false }()
 		if _, _, err := runChecked(t, cases[0].src, "windows"); err == nil || !strings.Contains(err.Error(), "widens into arbitrary precision") {
@@ -199,12 +198,5 @@ func TestAKeptParameterIsNoSink(t *testing.T) {
 		if _, trapped, err := runChecked(t, sunk, target); err != nil || !trapped {
 			t.Errorf("%s: the squares stored into a table's word should trap under -checked, got trapped %v, %v", target, trapped, err)
 		}
-	}
-	defer oldPath()() // the old compiler's keeping, and this fault of it: both go at step 5(e1)
-	ir.PlantKeptCallSink = true
-	_, trapped, err := runChecked(t, grow, "windows")
-	ir.PlantKeptCallSink = false
-	if err != nil || !trapped {
-		t.Errorf("with the kept parameter a sink windows should stop on 3^128, got trapped %v, %v", trapped, err)
 	}
 }

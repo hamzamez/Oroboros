@@ -4,10 +4,6 @@ import (
 	"os"
 	"strings"
 	"testing"
-
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/ir"
 )
 
 // THE BOOK'S FINDINGS 100 AND 101: a map read and then stored to, and a table
@@ -32,6 +28,8 @@ import (
 //     A literal table of tuples flattened by currying (emit.PlantNoLiteralProduct).
 //   - and a case on a read whose arms write a cell, then an insert: 51. The
 //     lowering's map read is a variable's (ir.PlantReadShapeLoose).
+//
+// The faults named are the old compiler's, and went with it at step 5(e1): the evaluator meets none of them here.
 func TestTheBooksFindings100And101(t *testing.T) {
 	const caseThenInsert = `use io
 export fn main() {
@@ -71,28 +69,6 @@ export fn main() {
 			if got, err := run(t, p.src, tg); err != nil || strings.Join(strings.Fields(got), " ") != p.want {
 				t.Errorf("%s on %s: want %s, got %q, %v", p.name, tg, p.want, got, err)
 			}
-		}
-	}
-	faults := []struct {
-		plant *bool
-		name  string
-		prog  int
-	}{
-		{&core.PlantElimThreaded, "the elimination threaded", 0},
-		{&core.PlantStateElimOutside, "the pattern outside the read", 1},
-		{&emit.PlantMapReadNoContinuation, "the read no continuation", 1},
-		{&emit.PlantJoinTailUnread, "the join point's tail unread", 1},
-		{&core.PlantTableOfTablesStuck, "the table of tables stuck", 2},
-		{&emit.PlantNoLiteralProduct, "the literal of tuples unflattened", 3},
-		{&ir.PlantReadShapeLoose, "any application read as a map", 4},
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	for _, f := range faults {
-		*f.plant = true
-		_, err := buildOnly(t, progs[f.prog].src, "go")
-		*f.plant = false
-		if err == nil {
-			t.Errorf("with %s, %s should be refused, so the witness can fail", f.name, progs[f.prog].name)
 		}
 	}
 	// THE DOMAIN STAYS AN OBLIGATION: a row chosen at an index the program

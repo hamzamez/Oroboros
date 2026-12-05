@@ -4,8 +4,6 @@ import (
 	"fmt"
 	"strings"
 	"testing"
-
-	"oroboros/emit"
 )
 
 // trpStatus shows a caret's line and column in another window's text.
@@ -57,13 +55,6 @@ func TestTinyRetroPadsStatusLine(t *testing.T) {
 		if err != nil || len(f) < 2 || f[0] != "1" || f[1] != "1" || text != "Ln 2, Col 3" {
 			t.Errorf("%s: %q, %v (%q); want Ln 2, Col 3", target, f, err, text)
 		}
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	emit.PlantNumeralOpaque = true
-	_, err := besideTRP(t, trpStatus, "windows")
-	emit.PlantNumeralOpaque = false
-	if err == nil {
-		t.Error("with a numeral known nothing of the module is accepted: the case cannot fail")
 	}
 	for _, c := range []struct{ from, to string }{
 		{`decimal(l) ++ ", Col "`, "decimal(l) ++ string_of(0)"}, // a NUL in the text

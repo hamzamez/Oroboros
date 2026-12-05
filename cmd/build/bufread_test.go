@@ -3,8 +3,6 @@ package main
 import (
 	"strings"
 	"testing"
-
-	"oroboros/core"
 )
 
 // A BUFFER ONLY READ IS A VALUE AT THE CALL (callbacks-buffer-research §3.6,
@@ -40,10 +38,4 @@ func TestABufferOnlyReadIsAValueAtTheCall(t *testing.T) {
 	if _, err := buildAndRunNoExec(t, writes, "go"); !says(err, "R3: the buffer class is mentioned by a function|writes a place, and the host does not promise the order") {
 		t.Errorf("a λ writing the buffer under an unordered host should be refused by R3: %v", err)
 	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	core.PlantBufferReadRefused = true
-	if _, err := buildAndRunNoExec(t, delim, "go"); err == nil || !strings.Contains(err.Error(), "R3: the buffer class is mentioned by a function") {
-		t.Errorf("with the read refused the delimiter search should be refused by R3 again: %v", err)
-	}
-	core.PlantBufferReadRefused = false
 }

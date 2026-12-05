@@ -3,8 +3,6 @@ package main
 import (
 	"strings"
 	"testing"
-
-	"oroboros/ir"
 )
 
 // powBig prints three powers past the word, held in ℤ (Int results), the
@@ -29,14 +27,6 @@ func TestAPowerPastTheWordIsHeldInZ(t *testing.T) {
 		if err != nil || out != powBigWant {
 			t.Errorf("%s: %q, %v; want %s", target, out, err, powBigWant)
 		}
-	}
-	restore := oldPath() // the old compiler's lowering of ^, which this fault is of: it goes at step 5(e1)
-	ir.PlantPowBoundClipped = true
-	out, err := runOn(t, powBig, "go")
-	ir.PlantPowBoundClipped = false
-	restore()
-	if err == nil && out == powBigWant {
-		t.Error("the bound clipped to the word: 3^100 should wrap")
 	}
 	checked := "use io\n\nfn p(x ∈ -10..10, n ∈ 0..30) {\n" +
 		"    t = { var t := array { 0 }; t[0] := x ^ n; t }\n    t[0]\n}\n\n" +

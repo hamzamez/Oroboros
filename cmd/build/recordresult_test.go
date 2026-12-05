@@ -3,8 +3,6 @@ package main
 import (
 	"strings"
 	"testing"
-
-	"oroboros/core"
 )
 
 // A RECORD IS A RESULT BESIDE OTHERS, AND BESIDE A PLACE (ADR 0128 item 7, the book's
@@ -141,28 +139,6 @@ export fn main() {
 		src := strings.Replace(progs[name].src, c.was, c.now, 1)
 		if _, err := runOnMayFail(t, src, "go"); err == nil || !strings.Contains(err.Error(), "does not establish its `ensure`") {
 			t.Errorf("%s: a false claim on a leaf: want it refused, got %v", name, err)
-		}
-	}
-	defer oldPath()() // the old reducer's faults: their rules and these witnesses go at step 5(e1)
-	for _, c := range []struct {
-		plant *bool
-		what  string
-		prog  string
-	}{
-		{&core.PlantLentBesideRecord, "the isomorphism outside the borrow", "a record and a lent buffer"},
-		{&core.PlantCellParamUnlowered, "a cell's operations unread", "a cell and a declared number"},
-		{&core.PlantPatternsValueACall, "what a pattern takes apart read as a call", "a cell and several results"},
-		{&core.PlantViewKeepsPlace, "a view of the cell", "a cell and a record"},
-		{&core.PlantLeafRedexKept, "the leaf a redex", "a cell and a record parameter"},
-		{&core.PlantVariantHidesLent, "the buffer's scope inside the variant", "a cell and a buffer"},
-		{&core.PlantLeafSetNoPremise, "a leaf's set no premise", "all of them"},
-	} {
-		// a claim's condition is reduced where it is made, and again at the end (trpdocument-2026-12-01, putorder-2026-12-01)
-		*c.plant, core.PlantHoistedUnread, core.PlantClaimsFieldStuck = true, true, true
-		_, err := runOnMayFail(t, progs[c.prog].src, "go")
-		*c.plant, core.PlantHoistedUnread, core.PlantClaimsFieldStuck = false, false, false
-		if err == nil {
-			t.Errorf("%s: want %q refused, the fault seen", c.what, c.prog)
 		}
 	}
 }

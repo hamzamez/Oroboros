@@ -3,8 +3,6 @@ package main
 import (
 	"strings"
 	"testing"
-
-	"oroboros/core"
 )
 
 // A CONSTANT IN A CLAIM'S COPY IS ITS VALUE (the book's 145). A definition's
@@ -50,12 +48,4 @@ func TestAConstantInAClaimsCopyIsItsValue(t *testing.T) {
 			t.Errorf("%s: want a refusal saying %q, got %v", c.name, c.says, err)
 		}
 	}
-	defer oldPath()() // the old reducer's fault
-	core.PlantClaimConstantStuck = true
-	for _, c := range cases[:4] {
-		if _, err := buildAndRunNoExec(t, c.src, "go"); err == nil || !strings.Contains(err.Error(), "not in normal form") {
-			t.Errorf("%s: with the constant stuck the refusal it shipped with should be seen, got %v", c.name, err)
-		}
-	}
-	core.PlantClaimConstantStuck = false
 }

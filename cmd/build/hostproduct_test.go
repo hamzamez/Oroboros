@@ -3,8 +3,6 @@ package main
 import (
 	"strings"
 	"testing"
-
-	"oroboros/ir"
 )
 
 // A HOST'S PRODUCT IS SEVERAL VALUES (ADR 0090, golib-2026-11-28): a call into
@@ -23,11 +21,5 @@ func TestAHostsProductIsSeveralValues(t *testing.T) {
 		"export fn main() {\n    fmt.Println(1, utf16.EncodeRune(128578))\n}\n"
 	if _, err := runOn(t, one, "go"); err == nil || !strings.Contains(err.Error(), "is 2 values where one is wanted") {
 		t.Errorf("the pair where one value is wanted: want it refused as 2 values, got %v", err)
-	}
-	defer oldPath()() // the old lowering's fault, which the evaluator's refusal comes before: it goes at step 5(e1)
-	ir.PlantHostProductFirst = true
-	defer func() { ir.PlantHostProductFirst = false }()
-	if out, err := runOn(t, one, "go"); err != nil || strings.TrimSpace(out) != "1 55357" {
-		t.Errorf("under the fault the pair should print its first unit alone: %q, %v", out, err)
 	}
 }

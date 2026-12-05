@@ -785,7 +785,7 @@
 == examples/native/find-win.oro java refused
    gen: examples/native/find-win.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
-== examples/native/find-win.oro windows emitted ab8392a7f65195288379623bbd19e2a1441fbcf17eb7d12b090e7b0513c6b8c4
+== examples/native/find-win.oro windows emitted 55f54c582bd78a677df4efec84bf5d9cd6cb433be32cc1f1cae22832a85b2767
    note: gen-main: 5 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 68 of 68 integer operations bounded; 26 of 26 loop(s) proven terminating
 == examples/native/generic-go.oro go emitted 7e1dcd8a1cd307319107d1808d55929216e9801aa31730c7c774dbf1d805f5d1
@@ -863,7 +863,7 @@
 == examples/native/listview-win.oro java refused
    gen: examples/native/listview-win.oro: in fill: `windows/commctrl`.SetItemState is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/commctrl` matched no file on the search path and this target provides no module windows/commctrl either, so every name from it is unbound. Check the path.
-== examples/native/listview-win.oro windows emitted 07a30556671b64883eb2e57569e2ab317ab20293cf77e208baa2bc02112deb67
+== examples/native/listview-win.oro windows emitted e3df3395c09638ed9dec4fdc3a4ef44e0af9c8305e7ab9949e59211364694523
    note: gen-main: 2 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 28 of 28 integer operations bounded; 10 of 10 loop(s) proven terminating
 == examples/native/report-go.oro go emitted d07a2e7493b5a89669e16d8efe8482f2c4c3a4a3e94c7e0f163019b2fc42ce86
@@ -1032,7 +1032,7 @@
 == examples/native/wndproc-win.oro java refused
    gen: examples/native/wndproc-win.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
-== examples/native/wndproc-win.oro windows emitted 510195c966e609b5c11b2eeab931ff9b0e39390643428ee2ba2dc8726c0d255c
+== examples/native/wndproc-win.oro windows emitted 8a0f13edf121aa4a3cb1c2b12cc6138ce8d0f384008452ec6867ba436051b094
    note: gen-main: 7 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 28 of 28 integer operations bounded; 11 of 11 loop(s) proven terminating
 == examples/native/wordcount-go.oro go emitted 9c093f241a6c9deaf584dee3b829aeef2a7bd176a30847a6423b9abc7d4ef995
@@ -1419,7 +1419,7 @@
 == examples/trp/trp.oro java refused
    gen: examples/trp/trp.oro: in dialogs.open_with: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
-== examples/trp/trp.oro windows emitted 26696450a5e48b385d3b3760571d4eef7d80c7899cd008ccfbe404e4f358b8a6
+== examples/trp/trp.oro windows emitted 5844b2c38cff96b80b556a051b674a02d9f960adbeaa909b3b2e98d92efb6e31
    note: gen-main: 19 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 25 of 25 integer operations bounded; 9 of 10 loop(s) proven terminating
 == examples/trp/window.oro go refused

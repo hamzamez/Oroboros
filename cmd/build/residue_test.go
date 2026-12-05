@@ -71,7 +71,6 @@ func TestTheSignedReadingOfAnUnsignedWordCompiles(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for name, c := range map[string]struct {
 		plant *bool
 		src   string

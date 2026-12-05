@@ -106,13 +106,6 @@ func TestACellWrittenInACallbackIsThreadedInTheHostsOrder(t *testing.T) {
 	if err != nil || strings.TrimSpace(got) != want {
 		t.Errorf("prefix: want %q, got %q, %v", want, got, err)
 	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	core.PlantCallbackCellRefused = true
-	_, err = buildOnly(t, string(src), "go")
-	core.PlantCallbackCellRefused = false
-	if err == nil || !strings.Contains(err.Error(), "a function that mentions a cell") {
-		t.Errorf("with the translation off, prefix should be refused as a closure: %v", err)
-	}
 	const mapCount = `use io
 use go/strings
 export fn main() {
@@ -121,14 +114,8 @@ export fn main() {
     io.print_int(n)
 }
 `
-	if _, err := buildOnly(t, mapCount, "go"); err == nil || !strings.Contains(err.Error(), "writes the cell n") {
+	if _, err := buildOnly(t, mapCount, "go"); !says(err, "writes the cell n|writes a place, and the host does not promise the order of its calls") {
 		t.Errorf("a count under strings.Map: want the Theorem D refusal, got %v", err)
-	}
-	core.PlantCallbackCellOrderUnchecked = true
-	_, err = buildOnly(t, mapCount, "go")
-	core.PlantCallbackCellOrderUnchecked = false
-	if err != nil {
-		t.Errorf("with Theorem D unchecked the count should build, so the witness can fail: %v", err)
 	}
 	wordTables(t)
 	const joined = `use io
@@ -352,12 +339,5 @@ func TestADefinitionAppliedToALambdaThatWritesACellIsExpanded(t *testing.T) {
 		if got, err := run(t, string(src), tg); err != nil || strings.Join(strings.Fields(got), " ") != "89 10 7 2" {
 			t.Errorf("horner on %s: want 89 10 7 2, got %q, %v", tg, got, err)
 		}
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	core.PlantHigherNotExpanded = true
-	_, err = buildOnly(t, string(src), "go")
-	core.PlantHigherNotExpanded = false
-	if err == nil || !strings.Contains(err.Error(), "a function that mentions a cell") {
-		t.Errorf("with the definition unexpanded the λ should be refused as a closure: %v", err)
 	}
 }

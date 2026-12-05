@@ -1,13 +1,9 @@
 package main
 
 import (
-	"fmt"
-	"strings"
 	"testing"
 
-	"oroboros/core"
 	"oroboros/ir"
-	"oroboros/planted"
 )
 
 // A KEPT DEFINITION'S RESULT ABOVE THE WORD IS AN INTEGER AT ITS CALLERS
@@ -25,8 +21,11 @@ import (
 //     its caller read a table where an integer was meant, and it stopped;
 //  3. a definition on fixed limbs calling a kept numeral leaves them for
 //     K(ℕ*) (TestAKeptNumeralIsReadByItsAbstractionFunction).
+//
+// The evaluator decides a call inlined or outlined by its shape (step 3), not by
+// ADR 0113's keeping: the answers stand, and what kept which, with the faults of
+// the old compiler's keeping, went with it at step 5(e1).
 func TestAKeptNumeralIsAnIntegerAtItsCallers(t *testing.T) {
-	defer oldPath()() // the old compiler's keeping (ADR 0113), which the evaluator's outlining by shape replaces (step 3): it goes at 5(e1)
 	const numeral = "use win/print\n\n" +
 		"fn calc(n ∈ 0..1) (0..2^300) {\n" +
 		"    a = 3^100\n" +
@@ -51,19 +50,6 @@ func TestAKeptNumeralIsAnIntegerAtItsCallers(t *testing.T) {
 	if err != nil || got != want {
 		t.Errorf("a numeral returned by a kept definition on windows: want %s, got %q, %v", want, got, err)
 	}
-	if !keptHere("calc") {
-		t.Error("calc was not kept: the witness does not reach a kept definition's numeral")
-	}
-	if planted.Due(t) {
-		// with main's loop of the unit left to the lowering, as it was: taken apart first (loopcarry-2026-12-01) the kept call is
-		// refused and the program inlined, which answers
-		ir.PlantKeptNumeralAsTable, core.PlantExitsRecordWhole = true, true
-		got, err = runOnMayFail(t, numeral, "windows")
-		ir.PlantKeptNumeralAsTable, core.PlantExitsRecordWhole = false, false
-		if err == nil || !strings.Contains(err.Error(), "W5") {
-			t.Errorf("with the numeral registered by its carrier, want W5's refusal, got %q, %v", got, err)
-		}
-	}
 
 	const limbs = "use win/print\n\n" +
 		"fn calc(n ∈ 0..1) (-2^300..2^300) {\n" +
@@ -87,26 +73,11 @@ func TestAKeptNumeralIsAnIntegerAtItsCallers(t *testing.T) {
 	if err != nil || got != wantL {
 		t.Errorf("fixed limbs behind a definition on windows: want %s, got %q, %v", wantL, got, err)
 	}
-	if keptHere("calc") {
-		t.Error("calc, its result on fixed limbs, was kept")
-	}
-	if !planted.Due(t) {
-		return
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	ir.PlantKeepFixedLimbs, core.PlantExitsRecordWhole = true, true
-	got, err = runOnMayFail(t, limbs, "windows")
-	ir.PlantKeepFixedLimbs, core.PlantExitsRecordWhole = false, false
-	t.Logf("kept on fixed limbs: %q, %v", got, firstLine(fmt.Sprint(err)))
-	if err == nil && got == wantL {
-		t.Error("kept on fixed limbs, calc still answers: the witness cannot fail")
-	}
 }
 
 // A DEFINITION ON FIXED LIMBS READS A KEPT NUMERAL BY K(ℕ*)'s d
 // (keptnum-2026-11-22), the third case of the one above.
 func TestAKeptNumeralIsReadByItsAbstractionFunction(t *testing.T) {
-	defer oldPath()() // the old compiler's keeping (ADR 0113), which the evaluator's outlining by shape replaces (step 3): it goes at 5(e1)
 	defer func(k int) { ir.KeepThreshold = k }(ir.KeepThreshold)
 	ir.KeepThreshold = 1
 	// 3. a definition on fixed limbs by its own claim, calling a kept numeral,
@@ -137,31 +108,4 @@ func TestAKeptNumeralIsReadByItsAbstractionFunction(t *testing.T) {
 	if err != nil || got != wantO {
 		t.Errorf("a definition on fixed limbs over a kept numeral: want %s, got %q, %v", wantO, got, err)
 	}
-	if !keptHere("calc") || !keptHere("outer") {
-		t.Errorf("calc and outer are not both kept: %v", ir.LastKept())
-	}
-	if !planted.Due(t) {
-		return
-	}
-	// calc's declared set is its kept post (ADR 0179): without it the call is
-	// [−∞, +∞] and outer's claim, decided at its definition, does not hold kept
-	ir.PlantKeptRangeDropped = true
-	_, _ = runOnMayFail(t, outer, "windows")
-	ir.PlantKeptRangeDropped = false
-	if keptHere("outer") {
-		t.Error("with calc's range out of its post, outer is still kept: the witness cannot fail")
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	ir.PlantNumeralOnFixedLimbs = true
-	got, err = runOnMayFail(t, outer, "windows")
-	ir.PlantNumeralOnFixedLimbs = false
-	t.Logf("a numeral read on fixed limbs: %q, %v", got, firstLine(fmt.Sprint(err)))
-	if err == nil && got == wantO {
-		t.Error("a numeral read on fixed limbs still answers: the witness cannot fail")
-	}
-}
-
-// keptHere says the last build kept n.
-func keptHere(n string) bool {
-	return ir.LastKept()[n]
 }

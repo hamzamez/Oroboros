@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"oroboros/core"
-	"oroboros/emit"
 	"oroboros/ir"
 	"oroboros/presburger"
 )
@@ -86,13 +85,6 @@ func TestBlochsMidpointIsProven(t *testing.T) {
 	const narrow = "export fn mid(lo ∈ 0..2^62, hi ∈ 0..2^62) (0..2^62) where lo <= hi { lo + (hi - lo) / 2 }\n"
 	if _, err := surfaceGen(t, "go", map[string]string{"p.oro": narrow}); err != nil {
 		t.Fatalf("the midpoint of 0..2^62 claimed in it: %v", err)
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantRangeClaimUnread = true
-	_, err = surfaceGen(t, "go", map[string]string{"p.oro": narrow})
-	emit.PlantRangeClaimUnread = false
-	if err == nil || !strings.Contains(err.Error(), "does not establish") {
-		t.Errorf("with the claim left to the intervals, 0..2^62 should not be established: %v", err)
 	}
 	// The relation not read refuses it at the first decision. The words' operations read as atoms refuse it only where the
 	// program's operations are decided again after ρ chooses, which legality held before ρ no longer does (holdProven,
@@ -196,20 +188,12 @@ func TestConstantsPastInt64(t *testing.T) {
 	if _, err := surfaceGen(t, "go", map[string]string{"p.oro": call}); err != nil {
 		t.Fatalf("an obligation at S₆₄'s ends: %v", err)
 	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantObligationLinearOnly = true
-	_, err := surfaceGen(t, "go", map[string]string{"p.oro": call})
-	emit.PlantObligationLinearOnly = false
-	if err == nil || !strings.Contains(err.Error(), "does not follow") {
-		t.Errorf("with the linear fragment alone, the obligation should not follow: %v", err)
-	}
-
 	ensure := "export fn mid(lo ∈ " + s64 + ", hi ∈ " + s64 + ") (m ∈ " + s64 + ") where lo <= hi ensure lo <= m && m <= hi {\n    lo + (hi - lo) / 2\n}\n"
 	if _, err := surfaceGen(t, "go", map[string]string{"p.oro": ensure}); err != nil {
 		t.Fatalf("lo <= m <= hi of Bloch's form: %v", err)
 	}
 	presburger.PlantConstantWord = true
-	_, err = surfaceGen(t, "go", map[string]string{"p.oro": ensure})
+	_, err := surfaceGen(t, "go", map[string]string{"p.oro": ensure})
 	presburger.PlantConstantWord = false
 	if err == nil {
 		t.Error("with the Omega test's constants int64, lo <= m <= hi should be refused, so the witness can fail")

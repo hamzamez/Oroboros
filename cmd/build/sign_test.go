@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"oroboros/emit"
-	"oroboros/ir"
 	"oroboros/planted"
 )
 
@@ -28,13 +27,6 @@ func TestASignedSumIsTheGroupCompletions(t *testing.T) {
 	out, err := buildAndRun(t, src, "windows", "")
 	if err != nil || strings.Join(strings.Fields(out), " ") != want {
 		t.Errorf("signed sums on windows: %q, %v; want %s", out, err, want)
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	ir.PlantSignFault = true
-	defer func() { ir.PlantSignFault = false }()
-	out, err = buildAndRun(t, src, "windows", "")
-	if err == nil && strings.Join(strings.Fields(out), " ") == want {
-		t.Errorf("with the magnitude's sum for a signed one, the numerals are still right: the witness cannot fail")
 	}
 }
 
@@ -62,13 +54,6 @@ func TestAnUnboundedDifferenceIsTheNumeralsOfAnyLength(t *testing.T) {
 	}
 	if !planted.Due(t) {
 		return
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	ir.PlantNatFault = true
-	defer func() { ir.PlantNatFault = false }()
-	out, err = buildAndRun(t, src, "windows", "")
-	if err == nil && strings.Join(strings.Fields(out), " ") == want {
-		t.Errorf("with the sum for the difference, the numerals are still right: the witness cannot fail")
 	}
 }
 
@@ -103,13 +88,6 @@ func TestAQuotientByANumeralIsAlgorithmDs(t *testing.T) {
 	// y = 3.1·10⁵⁷ + z is not 0, which `/` owes: its exact form is past the
 	// linear fragment's int64, so the fragment holds its weakening, y ≥ 2⁶³ − 1
 	// (assumeBigOffset, ADR 0179); without it the division is refused
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantBigOffsetDropped = true
-	_, err = buildAndRunNoExec(t, src, "windows")
-	emit.PlantBigOffsetDropped = false
-	if err == nil || !strings.Contains(err.Error(), "y != 0") {
-		t.Errorf("with no weakening of y, its division should be refused: %v", err)
-	}
 	emit.PlantNoAddBack = true
 	defer func() { emit.PlantNoAddBack = false }()
 	out, err = buildAndRun(t, src, "windows", "")
@@ -147,12 +125,6 @@ func TestABoundedQuotientMovesToTheNumeralsOfAnyLength(t *testing.T) {
 	if _, err := buildAndRunNoExec(t, strings.Replace(src, "(0..2^460)", "(0..2^300)", 1), "windows"); err == nil ||
 		!strings.Contains(err.Error(), "does not establish") {
 		t.Errorf("the claim 0..2^300, false at n = 2, should be refused at the definition: %v", err)
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	ir.PlantNoNatFallback = true
-	defer func() { ir.PlantNoNatFallback = false }()
-	if out, built, _ := buildAndCrash(t, src); built && strings.Join(strings.Fields(out), " ") == want {
-		t.Errorf("kept on the fixed limbs, the quotient still runs: the witness cannot fail")
 	}
 }
 

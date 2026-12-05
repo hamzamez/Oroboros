@@ -3,8 +3,6 @@ package main
 import (
 	"strings"
 	"testing"
-
-	"oroboros/ir/llvm"
 )
 
 // wideSrc holds 3·10⁹, a natural in [2³¹, 2³²): outside S₃₂, so in the word on
@@ -37,16 +35,5 @@ func TestAScalarIsHeldWhereItsRangeIsRun(t *testing.T) {
 	got, err := buildAndRun(t, wideSrc, "windows32", "")
 	if err != nil || got != want {
 		t.Fatalf("windows32: %q, %v; want windows's %q", got, err, want)
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	llvm.PlantScalarWide = true
-	exe, err := buildAndRunNoExec(t, wideSrc, "windows32")
-	llvm.PlantScalarWide = false
-	if err != nil {
-		t.Fatalf("with the fault planted the program should still build: %v", err)
-	}
-	out, err := program(exe).CombinedOutput()
-	if err == nil && string(out) == want {
-		t.Errorf("with naturals below 2^32 taken for S32 the program still printed %q", out)
 	}
 }

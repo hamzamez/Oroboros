@@ -4,8 +4,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/emit"
 	"oroboros/ir"
 )
 
@@ -64,12 +62,6 @@ func TestAnUnstatedResultIsTheBodys(t *testing.T) {
 	if code, err := onGo(t, src); err != nil || !strings.Contains(code, "(int, int)") {
 		t.Fatalf("a computed pair: %v\n%s", err, code)
 	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	ir.PlantAnyIsOneResult = true
-	defer func() { ir.PlantAnyIsOneResult = false }()
-	if _, err := onGo(t, src); err == nil || !strings.Contains(err.Error(), "declares 1 result(s)") {
-		t.Errorf("with the unstated result one: %v; want its arity refused", err)
-	}
 }
 
 // A CLAIM IS IN ITS SET (finding 23, ADR 0049): square's result is
@@ -81,12 +73,6 @@ func TestAClaimIsInItsSet(t *testing.T) {
 	const src = "fn square(n ∈ Nat) (Nat) { n * n }\n\nexport fn big() (Nat) { square(square(10^20)) }\n"
 	if _, err := onGo(t, src); err != nil {
 		t.Fatalf("square(square(10^20)): %v", err)
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantClaimOpaque = true
-	defer func() { emit.PlantClaimOpaque = false }()
-	if _, err := onGo(t, src); err == nil || !strings.Contains(err.Error(), "does not follow") {
-		t.Errorf("with the claim opaque: %v; want the obligation unproven", err)
 	}
 }
 
@@ -102,12 +88,6 @@ func TestAFunctionStatementIsRefused(t *testing.T) {
 	}
 	if _, err := onGo(t, bare); err == nil || !strings.Contains(err.Error(), "a statement's value is a function, io.print_line") {
 		t.Fatalf("io.print_line as a statement: %v; want it refused, named", err)
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	core.PlantFunctionStatement = true
-	defer func() { core.PlantFunctionStatement = false }()
-	if _, err := onGo(t, bare); err != nil {
-		t.Errorf("with the statement accepted: %v; want it dropped", err)
 	}
 }
 

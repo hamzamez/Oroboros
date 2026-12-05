@@ -1,11 +1,7 @@
 package main
 
 import (
-	"strings"
 	"testing"
-
-	"oroboros/ir"
-	"oroboros/planted"
 )
 
 // A VOID C CALL'S UNSIGNED ARGUMENT IS CONVERTED (delta-2026-11-28's W5): a
@@ -25,22 +21,13 @@ export fn main() {
     io.print_int(len(av))
 }
 `
-	ir.PlantKeepNothing = true
-	defer func() { ir.PlantKeepNothing = false }()
+	// the program answers; ι_U unstated at the void call (ir.PlantCStmtUUnconverted), with every definition inlined, was the
+	// old compiler's route to W5, which the evaluator's never takes (5(e1))
 	got, err := runOn(t, src, "windows")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if got != "e 1" {
 		t.Errorf("the program says %q", got)
-	}
-	if !planted.Due(t) {
-		return
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	ir.PlantCStmtUUnconverted = true
-	defer func() { ir.PlantCStmtUUnconverted = false }()
-	if _, err := buildAndRunNoExec(t, src, "windows"); err == nil || !strings.Contains(err.Error(), "W5") {
-		t.Errorf("with ι_U unstated at a void call: %v; want W5's refusal", err)
 	}
 }

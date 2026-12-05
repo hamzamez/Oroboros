@@ -3,9 +3,6 @@ package main
 import (
 	"strings"
 	"testing"
-
-	"oroboros/core"
-	"oroboros/emit"
 )
 
 const squaresInv = "use io\n\nfn squares(n ∈ 1..1000) (Array(Int)) {\n" +
@@ -54,24 +51,5 @@ func TestABuffersInvariantIsItsVersionAtTheHead(t *testing.T) {
 	if _, err := buildAndRunNoExec(t, strings.Replace(pmaxInv, "r[j] >= t[j])", "r[j] > t[j])", 1), "go"); err == nil ||
 		!strings.Contains(err.Error(), "does not establish") {
 		t.Errorf("a false ensure over the filled table should be refused: %v", err)
-	}
-	defer oldPath()() // the old compiler's faults; the evaluator's product congruence is TestAProductOfUnknownsIsAFunction's
-	for _, f := range []struct {
-		name string
-		on   *bool
-		src  string
-		says string
-	}{
-		{"the buffer kept out of its invariant", &core.PlantBufferInvariantRefused, squaresInv, "other than through its length"},
-		{"a store's read an unknown", &emit.PlantStoreReadOpaque, squaresInv, "not kept by every `again`"},
-		{"products not congruent", &emit.PlantProductsNotCongruent, squaresInv, "not kept by every `again`"},
-		{"the buffer's scope opaque to the claim", &emit.PlantBuildTailsOpaque, pmaxInv, "does not establish"},
-	} {
-		*f.on = true
-		_, err := buildAndRunNoExec(t, f.src, "go")
-		*f.on = false
-		if err == nil || !strings.Contains(err.Error(), f.says) {
-			t.Errorf("%s: want a refusal saying %q, got %v", f.name, f.says, err)
-		}
 	}
 }

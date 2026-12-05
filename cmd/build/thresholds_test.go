@@ -1,10 +1,7 @@
 package main
 
 import (
-	"strings"
 	"testing"
-
-	"oroboros/ir"
 )
 
 const mergeNoClaims = "use io\n\n" +
@@ -32,14 +29,6 @@ func TestALoopsThresholdsReadATablesLength(t *testing.T) {
 			t.Errorf("%s: the merge: %q, %v; want 1 2 3 4 9 10 11", target, out, err)
 		}
 	}
-	// the evaluator proves i + j by its claims' prover too, so the intervals' fault does not show there: a witness on its path owed
-	defer oldPath()()
-	ir.PlantTableEndsUnread = true
-	_, err := buildAndRunNoExec(t, mergeNoClaims, "go")
-	ir.PlantTableEndsUnread = false
-	// its upper end past the word (its lower end the arms' own, 4 since a
-	// guard's difference is the zone's, disjuncts-2026-11-27)
-	if err == nil || !strings.Contains(err.Error(), "9223372036854775809], which is outside target go's signed word") {
-		t.Errorf("the length's ends unread: the index i + j should leave the word: %v", err)
-	}
+	// the evaluator proves i + j by its claims' prover too, so the intervals' fault (ir.PlantTableEndsUnread) does not show
+	// there: a witness on its path owed (5(e1))
 }

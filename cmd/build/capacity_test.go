@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"oroboros/core"
-	"oroboros/emit"
 )
 
 // A MAP'S CAPACITY IS A CLAIM ON ITS len (maps.md §6, hamza's B′). A map of
@@ -49,28 +48,6 @@ func TestAMapsCapacityIsAClaimOnLen(t *testing.T) {
 			if err == nil || !strings.Contains(err.Error(), core.MapCapacityDef) {
 				t.Errorf("%s, %s: want it refused for the map's capacity, got %v", target, what, err)
 			}
-		}
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	for name, plant := range map[string]*bool{
-		"the empty map forgotten": &emit.PlantMapNotEmpty,
-		"an insert unbounded":     &emit.PlantInsertUnbounded,
-		"no |dom m| ≤ i template": &emit.PlantNoMapTemplate,
-		"a split inside a length": &emit.PlantSplitInsideLen,
-		"no capacity mark at all": &core.PlantCapacityUnmarked,
-	} {
-		*plant = true
-		_, errTally := buildAndRunNoExec(t, tally, "go")
-		_, errOver := buildAndRunNoExec(t, over["nine keys into map(8)"], "go")
-		*plant = false
-		if plant == &core.PlantCapacityUnmarked {
-			if errOver != nil {
-				t.Errorf("with no capacity mark the nine keys should build again, so the test reaches the rule; got %v", errOver)
-			}
-			continue
-		}
-		if errTally == nil {
-			t.Errorf("with %s the tally should be refused, so the test reaches the rule", name)
 		}
 	}
 }

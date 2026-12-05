@@ -64,13 +64,11 @@ func TestASegmentIsLentToADefinition(t *testing.T) {
 			t.Errorf("%s, [%s:%s]: want refused with %q, got %v", c.v, c.lo, c.hi, c.why, err)
 		}
 	}
-	if useEval { // the evaluator's: a segment owed nothing of its ends, refused only at a read inside the callee
-		eval.PlantSegmentUnowed = true
-		_, err := runOnMayFail(t, prog("5", "3", "5"), "go")
-		eval.PlantSegmentUnowed = false
-		if err != nil && strings.Contains(err.Error(), "is a segment") {
-			t.Errorf("eval.PlantSegmentUnowed: still said of the segment, so this test cannot see it: %v", err)
-		}
+	eval.PlantSegmentUnowed = true
+	_, err := runOnMayFail(t, prog("5", "3", "5"), "go")
+	eval.PlantSegmentUnowed = false
+	if err != nil && strings.Contains(err.Error(), "is a segment") {
+		t.Errorf("eval.PlantSegmentUnowed: still said of the segment, so this test cannot see it: %v", err)
 	}
 	// what it ensures of b' is its caller's of the segment after, and of nothing beside it
 	const fill = "use io\nfn fill(b ∈ Array(0..9) linear, v ∈ 0..9) () ensure ∀ i ∈ 0..len(b) - 1 : b'[i] == v {\n" +
@@ -90,31 +88,11 @@ func TestASegmentIsLentToADefinition(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	core.PlantSegmentDefUnrestricted = true
-	_, err := runOnMayFail(t, lentSegments, "go")
-	core.PlantSegmentDefUnrestricted = false
-	if err == nil || !strings.Contains(err.Error(), "is a segment, and") {
-		t.Errorf("with no definition restricted the segment should be refused where it is written: %v", err)
-	}
-	core.PlantSegmentStoreAtStart = true
-	out, _ := runOnMayFail(t, lentSegments, "go")
-	core.PlantSegmentStoreAtStart = false
-	if out == want {
-		t.Error("with a store at p's own index the buffer should be another")
-	}
 	core.PlantSegmentDefUnowed = true
 	_, err = runOnMayFail(t, prog("500", "1", "3"), "go")
 	core.PlantSegmentDefUnowed = false
 	if err == nil || strings.Contains(err.Error(), "f takes a table in") {
 		t.Errorf("with the premises unowed the read past h should compile and fail: %v", err)
-	}
-	defer oldPath()()                                                // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantMarkEndsChain, core.PlantExitsRecordWhole = true, true // with the loop's values all handed back
-	_, err = runOnMayFail(t, lentSegments, "go")
-	emit.PlantMarkEndsChain, core.PlantExitsRecordWhole = false, false
-	if err == nil || !strings.Contains(err.Error(), "takes apart a `build` or a `loop`") {
-		t.Errorf("a mark read as a loop's exit should refuse the pattern over it: %v", err)
 	}
 }
 
@@ -202,23 +180,10 @@ export fn main() {
 	if !planted.Due(t) {
 		return
 	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantNoHostSegment = true
-	refused := refusedFor(t, sorted, "go", "writes what it is lent there")
-	emit.PlantNoHostSegment = false
-	if !refused {
-		t.Error("with no call over a segment derived, sort.Ints should refuse one")
-	}
 	emit.PlantSegmentBackByResults = true
 	_, err := runOnMayFail(t, past, "go")
 	emit.PlantSegmentBackByResults = false
 	if err == nil || strings.Contains(err.Error(), "is an indexing") {
 		t.Errorf("with the whole buffer as long as its segment, the read past h should compile and fail: %v", err)
-	}
-	core.PlantLentSegmentUnnamed = true
-	unnamed := refusedFor(t, appended, "go", why)
-	core.PlantLentSegmentUnnamed = false
-	if unnamed {
-		t.Error("unnamed, the segment should reach the residual, and another refusal")
 	}
 }

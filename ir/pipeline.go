@@ -405,32 +405,8 @@ func entry(tg *emit.Target, name, irName string, sig *core.Sig, nf *core.Term, a
 	// decided function's facts; decided again after, where no operation held
 	// exactly is counted.
 	if plan.Holds() {
-		rhoTrace("rung", f)
-		if RhoTrace != nil && RhoPredictedE != nil {
-			RhoPredictedE[f] = predictedDoubles(tg, f)
-		}
-		n, err := SelectRung(tg, f, sig, plan)
-		f.exactDemand, f.predictedE = nil, nil
-		if err != nil {
-			return nil, nil, fmt.Errorf("%s: %v", name, err)
-		}
-		if n > 0 {
-			note(Note{Kind: NoteBig, N: n})
-		}
-		// decided again even where nothing is held exactly: the rung erases
-		// the ascriptions and renames what they named, and every pass after
-		// reads the facts (a results-only plan skipping this gave SelectShifts
-		// stale facts, TestTheLoopRulesAreSound's case 6)
-		leg = Decide(tg, f, checked)
-		// A NUMERAL'S RESULT IS A CLAIM ITS BODY PROVES (ADR 0072, on a
-		// table): every returned table's digits in [0, B), by its stores
-		for _, r := range f.Results {
-			if r == NumeralType(tg) {
-				if err := proveResultElems(tg, f, ei(0), digitMax(tg)); err != nil {
-					return nil, nil, fmt.Errorf("%s: a result held as a numeral: %v", name, err)
-				}
-				break
-			}
+		if leg, err = theRung(tg, f, name, sig, plan, checked, note); err != nil {
+			return nil, nil, err
 		}
 	}
 	f.predictedE = nil // the prediction is the rung's input's
@@ -652,3 +628,36 @@ func resultsInU(tg *emit.Target, f *Func, sig *core.Sig) {
 // PlantUnclaimedResultInS keeps a result that claims nothing in the signed word whatever its yields
 // (TestAnUnclaimedResultIsHeldAsItsYields).
 var PlantUnclaimedResultInS bool
+
+// theRung is the rung above the word (ADR 0034, 0079), one step for both pipelines, Entry's and the evaluator's Complete: the
+// least set of values held exactly, on the decided function's facts, then decided again, with what it proves of a numeral
+// result. Written twice, the evaluator's copy had lost the numeral result's claim and the traces of the rung's input.
+func theRung(tg *emit.Target, f *Func, name string, sig *core.Sig, plan emit.BigPlan, checked bool, note func(Note)) (*Legality, error) {
+	rhoTrace("rung", f)
+	if RhoTrace != nil && RhoPredictedE != nil {
+		RhoPredictedE[f] = predictedDoubles(tg, f)
+	}
+	n, err := SelectRung(tg, f, sig, plan)
+	f.exactDemand, f.predictedE = nil, nil
+	if err != nil {
+		return nil, fmt.Errorf("%s: %v", name, err)
+	}
+	if n > 0 {
+		note(Note{Kind: NoteBig, N: n})
+	}
+	// decided again even where nothing is held exactly: the rung erases the ascriptions and renames what they named, and every
+	// pass after reads the facts (a results-only plan skipping this gave SelectShifts stale facts, TestTheLoopRulesAreSound's
+	// case 6)
+	leg := Decide(tg, f, checked)
+	// A NUMERAL'S RESULT IS A CLAIM ITS BODY PROVES (ADR 0072, on a table): every returned table's digits in [0, B), by its
+	// stores
+	for _, r := range f.Results {
+		if r == NumeralType(tg) {
+			if err := proveResultElems(tg, f, ei(0), digitMax(tg)); err != nil {
+				return nil, fmt.Errorf("%s: a result held as a numeral: %v", name, err)
+			}
+			break
+		}
+	}
+	return leg, nil
+}

@@ -3,8 +3,6 @@ package main
 import (
 	"strings"
 	"testing"
-
-	"oroboros/emit"
 )
 
 // A λ AT A CALLBACK PARAMETER IS CHECKED UNDER ITS CLAIM AT A CALL OF SEVERAL
@@ -23,11 +21,5 @@ func TestACallbacksClaimIsCheckedAtACallOfSeveralResults(t *testing.T) {
 	overflow := strings.Replace(ok, "if i > 7 { -1 } else { if i < 0 { 1 } else { 7 - i } }", "7 - i", 1)
 	if _, err := runOnMayFail(t, overflow, "go"); err == nil || !strings.Contains(err.Error(), "the claim's result") {
 		t.Errorf("a comparison that can leave the word: want its claim refused, got %v", err)
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantMultiCallbackUnchecked = true
-	defer func() { emit.PlantMultiCallbackUnchecked = false }()
-	if _, err := runOnMayFail(t, ok, "go"); err == nil || !strings.Contains(err.Error(), "is required here") {
-		t.Errorf("under the fault the correct program should be refused as before: %v", err)
 	}
 }

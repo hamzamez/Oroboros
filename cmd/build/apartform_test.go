@@ -1,12 +1,7 @@
 package main
 
 import (
-	"strings"
 	"testing"
-
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/planted"
 )
 
 // THREE FORMS A PROGRAM WRITES AND THE STATE TRANSLATION REFUSED (the book's findings 183,
@@ -31,8 +26,6 @@ export fn main() {
 }
 `
 	everyTarget(t, src, "54 9 4 2 3 1 0")
-	planting(t, &core.PlantTupleRedexKept, src, "is mentioned by a function")
-	planting(t, &emit.PlantUnitIsAClosure, src, "this one is a function term")
 }
 
 func TestABlockWithABufferEndsInALoop(t *testing.T) {
@@ -44,7 +37,6 @@ export fn main() {
 }
 `
 	everyTarget(t, src, "7 4")
-	planting(t, &emit.PlantUnitIsAClosure, src, "this one is a function term")
 }
 
 func TestACallsResultIsTakenApartWhereItIsMade(t *testing.T) {
@@ -73,8 +65,6 @@ export fn main() {
 }
 `
 	everyTarget(t, lent, "2 46")
-	planting(t, &core.PlantOneResultUnbound, cell, "and the λ it is applied to takes 3")
-	planting(t, &core.PlantOneResultUnbound, lent, "the λ it is applied to takes 2")
 }
 
 func everyTarget(t *testing.T, src, want string) {
@@ -83,20 +73,5 @@ func everyTarget(t *testing.T, src, want string) {
 		if out, err := runOn(t, src, target); err != nil || out != want {
 			t.Errorf("%s: %q, %v; want %q", target, out, err, want)
 		}
-	}
-}
-
-// planting is the program refused with the fault, where the planted faults run.
-func planting(t *testing.T, fault *bool, src, why string) {
-	t.Helper()
-	if !planted.Due(t) {
-		return
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	*fault = true
-	_, err := runOnMayFail(t, src, "go")
-	*fault = false
-	if err == nil || !strings.Contains(err.Error(), why) {
-		t.Errorf("with the fault, want refused with %q, got %v", why, err)
 	}
 }

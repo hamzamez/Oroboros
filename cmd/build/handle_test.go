@@ -81,7 +81,6 @@ func TestAHandleIsAHostTypeAndItsFailureANiche(t *testing.T) {
 
 	// the evaluator's: two kinds of handle compared, by a definition nothing calls (Kinds, ADR 0204)
 	func() {
-		defer newPath()()
 		eval.PlantHandleKindsEqual = true
 		defer func() { eval.PlantHandleKindsEqual = false }()
 		if _, err := buildOnly(t, "use windows/windef\nuse win/print\nfn cmp(w ∈ windef.HWND, d ∈ windef.HDC) (Bool) { w == d }\n"+
@@ -90,7 +89,6 @@ func TestAHandleIsAHostTypeAndItsFailureANiche(t *testing.T) {
 		}
 	}()
 	// the faults
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantNicheSwapped = true
 	got, err := runOnMayFail(t, missing, "windows")
 	emit.PlantNicheSwapped = false
@@ -102,11 +100,7 @@ func TestAHandleIsAHostTypeAndItsFailureANiche(t *testing.T) {
 		plant *bool
 		src   string
 	}{
-		{"== on a kind refused", &emit.PlantHandleEqualityRefused, equal},
 		{"== on a kind left ℤ's", &ir.PlantHandleEqAsInteger, equal},
-		{"the block's tail unread", &emit.PlantProducerTailUnread, string(save)},
-		{"a conjunction with a formula kept whole", &emit.PlantFormulaConjunctionWhole, string(save)},
-		{"an _Out_ result's ensure unread", &emit.PlantOutEnsureUnread, string(save)},
 	} {
 		*p.plant = true
 		_, err := buildOnly(t, p.src, "windows")
@@ -114,11 +108,5 @@ func TestAHandleIsAHostTypeAndItsFailureANiche(t *testing.T) {
 		if err == nil {
 			t.Errorf("with %s the program should be refused, so the witness can fail", p.name)
 		}
-	}
-	emit.PlantCaseOnNoVariant = true
-	_, err = buildOnly(t, nullOpt, "windows")
-	emit.PlantCaseOnNoVariant = false
-	if err == nil || strings.Contains(err.Error(), "which is no variant") {
-		t.Errorf("with a case on a scalar left to the lowering, the refusal should be the lowering's, so the witness can fail: %v", err)
 	}
 }

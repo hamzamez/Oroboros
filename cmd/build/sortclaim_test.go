@@ -3,8 +3,6 @@ package main
 import (
 	"strings"
 	"testing"
-
-	"oroboros/core"
 )
 
 // A CALL'S SORT CLAIM IS DECIDED AT THE CALL (ADR 0154). A definition's header
@@ -44,17 +42,6 @@ func TestACallsSortClaimIsDecidedAtTheCall(t *testing.T) {
 		if got, err := runOnMayFail(t, holds, target); err != nil || got != "12" {
 			t.Errorf("%s: true claims at calls should build and print 12, got %q, %v", target, got, err)
 		}
-		defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-		core.PlantSortClaimDropped = true
-		for _, s := range []string{unread, dead} {
-			if _, err := runOnMayFail(t, s, target); err != nil {
-				t.Errorf("%s: with the claim dropped the unread false claim should build again, got %v", target, err)
-			}
-		}
-		if _, err := runOnMayFail(t, read, target); err == nil || strings.Contains(err.Error(), "of io.print_int") {
-			t.Errorf("%s: with the claim dropped the read claim should be refused inside the body, got %v", target, err)
-		}
-		core.PlantSortClaimDropped = false
 	}
 }
 
@@ -73,13 +60,6 @@ func TestADiscardedCallOwesItsContract(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), "declared in 0..9") {
 			t.Errorf("%s: a discarded call's range should be refused, got %v", target, err)
 		}
-		defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-		core.PlantDeadClaimDropped = true
-		got, err := runOnMayFail(t, src, target)
-		core.PlantDeadClaimDropped = false
-		if err != nil || got != "7" {
-			t.Errorf("%s: with the claims dropped the discarded calls should build and print 7, got %q, %v", target, got, err)
-		}
 	}
 }
 
@@ -96,13 +76,6 @@ func TestAClaimsCopyIsNoUse(t *testing.T) {
 	_, err := runOnMayFail(t, src, "go")
 	if err == nil || !strings.Contains(err.Error(), "`array`(2, 3, 5, 7, 11)[5] is an indexing") {
 		t.Errorf("the table read once should be substituted, its index refused as the literal's; got %v", err)
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	core.PlantClaimCounted = true
-	_, err = runOnMayFail(t, src, "go")
-	core.PlantClaimCounted = false
-	if err == nil || !strings.Contains(err.Error(), "primes[5] is an indexing") {
-		t.Errorf("with the claim's copy counted the binding should stay, its index refused as primes[5]; got %v", err)
 	}
 }
 
@@ -146,15 +119,4 @@ func TestAWhereMarkStaysUnderItsBinder(t *testing.T) {
 	}
 	// the claim's condition reduced as a `where`'s reaches hoistWheres, and the
 	// binder rule alone keeps the program right
-	core.PlantSortClaimReducedAsWhere = true
-	if got, err := runOnMayFail(t, src, "go"); err != nil || got != "usage" {
-		t.Errorf("with the claim reduced as a where, the binder rule should keep it right: got %q, %v", got, err)
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	core.PlantWhereLeavesItsBinder = true
-	_, err := runOnMayFail(t, src, "go")
-	core.PlantWhereLeavesItsBinder, core.PlantSortClaimReducedAsWhere = false, false
-	if err == nil || !strings.Contains(err.Error(), "a segment b[lo:hi]") {
-		t.Errorf("with the marks hoisted out of their binders the segment's bound should read the pair and be refused, got %v", err)
-	}
 }

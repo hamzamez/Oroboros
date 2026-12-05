@@ -288,9 +288,6 @@ func build(caseName, src, target, bigRepr, work string, keep bool) (string, bool
 	// IR's totality on these programs is checked. A case whose IR is refused
 	// fails, naming the rule.
 	args := []string{"-checked", "-target=" + target, "-ir", out + ".ir"}
-	if evalFlag {
-		args = append(args, "-eval")
-	}
 	if bigRepr != "" {
 		args = append(args, "-big-repr="+bigRepr)
 	}
@@ -664,8 +661,6 @@ func main() {
 	filter, keep, jobs := "", false, max(runtime.NumCPU()/2, 1)
 	for i := 1; i < len(os.Args); i++ {
 		switch a := os.Args[i]; {
-		case a == "-eval":
-			evalFlag = true
 		case a == "-keep":
 			keep = true
 		case a == "-j" && i+1 < len(os.Args):
@@ -795,5 +790,3 @@ func main() {
 	exit(0)
 }
 
-// evalFlag builds each case by the evaluator (docs/spec/eval.md): `-eval`.
-var evalFlag bool

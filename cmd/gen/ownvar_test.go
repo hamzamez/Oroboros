@@ -74,14 +74,6 @@ export fn f(x ∈ 0..100) (Int) {
 		if c.plant == nil {
 			continue
 		}
-		restore := oldPath() // the old checker's fault: its rule and this witness go at step 5(e1)
-		*c.plant = true
-		_, err := onGo(t, c.src)
-		*c.plant = false
-		restore()
-		if err != nil {
-			t.Errorf("%s: as before it is refused too, so the case cannot fail: %v", c.name, err)
-		}
 	}
 	// and what a name is, it still is: the block's own, read through the pattern
 	if _, err := onGo(t, `use io
@@ -121,12 +113,5 @@ export fn f(n ∈ 1..100, p ∈ Array(0..255)) (Int) where len(p) > 100 {
 	}
 	if _, err := onGo(t, src("7")); err == nil || !strings.Contains(err.Error(), "holds requires ∃") {
 		t.Errorf("a 7 stored: want it refused, got %v", err)
-	}
-	defer oldPath()() // the old checker's fault: its rule and this witness go at step 5(e1)
-	emit.PlantBlocksStoreUnread = true
-	_, err := onGo(t, src("0"))
-	emit.PlantBlocksStoreUnread = false
-	if err == nil {
-		t.Error("with the block's store unread the program is accepted: the case cannot fail")
 	}
 }

@@ -4,7 +4,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
 	"oroboros/eval"
 )
 
@@ -47,7 +46,6 @@ func TestAStoreIsDefinedOnItsTablesDomain(t *testing.T) {
 	}
 
 	func() { // the evaluator's: the domain said by its formula alone, `a store requires false`
-		defer newPath()()
 		eval.PlantDomainUnsaid = true
 		defer func() { eval.PlantDomainUnsaid = false }()
 		if _, err := buildAndRunNoExec(t, refused["one past the end"], "go"); err == nil || strings.Contains(err.Error(), "is a store, defined only") {
@@ -56,10 +54,4 @@ func TestAStoreIsDefinedOnItsTablesDomain(t *testing.T) {
 	}()
 	// THE PLANTED FAULT, nothing owed at a store: the hole returns, and the
 	// program one past the end builds again.
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantStoreUnchecked = true
-	defer func() { emit.PlantStoreUnchecked = false }()
-	if _, err := buildAndRunNoExec(t, refused["one past the end"], "go"); err != nil {
-		t.Errorf("with the store's domain unowed the program should build, so the test reaches the rule; got %v", err)
-	}
 }

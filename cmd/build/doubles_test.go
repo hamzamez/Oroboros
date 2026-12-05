@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"strings"
 	"testing"
 
@@ -50,20 +49,5 @@ func TestADoubleBesideARoundedDecimalIsRefused(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), "compares a double with an exact term of N") {
 			t.Errorf("%s: want the comparison refused for its reason, got %v", target, err)
 		}
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	ir.PlantSrcUnguarded = true
-	defer func() { ir.PlantSrcUnguarded = false }()
-	panicked := func() (p bool) {
-		defer func() {
-			if r := recover(); r != nil {
-				p = fmt.Sprint(r) != ""
-			}
-		}()
-		buildAndRunNoExec(t, src, "go")
-		return false
-	}()
-	if !panicked {
-		t.Error("with the absent term shown the build should crash again, so the test reaches the rule")
 	}
 }

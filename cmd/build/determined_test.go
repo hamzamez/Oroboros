@@ -6,7 +6,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
 	"oroboros/emit"
 	"oroboros/ir/llvm"
 )
@@ -93,23 +92,6 @@ func TestACellAfterAnOutCallIsACell(t *testing.T) {
 	if n := numbers(t, src, "windows", 3); n[0] < 2026 || n[1] != 0 || n[2] != 0 {
 		t.Errorf("the year %d, the position %d, its high half %d", n[0], n[1], n[2])
 	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	for _, c := range []struct {
-		name  string
-		plant *bool
-	}{
-		{"the scope's call translated twice", &core.PlantCellCallTwice},
-		{"the two passes' names clashing", &core.PlantCellNamesClash},
-	} {
-		*c.plant = true
-		out, err := buildAndRunNoExec(t, src, "windows")
-		*c.plant = false
-		if err == nil && !strings.Contains(out, "error") {
-			// built: it must at least not answer the desktop's width
-			t.Logf("%s built: %s", c.name, out)
-			t.Errorf("%s still builds: the case cannot fail", c.name)
-		}
-	}
 }
 
 // A C STRING FIELD IS LENT FOR THE CALL (Theorem P′, llvm.md §6b): WNDCLASSA's
@@ -142,13 +124,6 @@ func TestACStringFieldIsLent(t *testing.T) {
 	llvm.PlantCStringHeader = false
 	if n[1] != 0 {
 		t.Errorf("with the string's length passed first the class is still found: the case cannot fail")
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantWhereProjectionUnread = true
-	_, err := buildAndRunNoExec(t, ok, "windows")
-	emit.PlantWhereProjectionUnread = false
-	if err == nil {
-		t.Errorf("with the where's projection unread the program still builds: the case cannot fail")
 	}
 	// a name whose scalar may be U+0000: string_of(d.wDay - 1) is "\x00" on the first
 	if _, err := buildAndRunNoExec(t, src("string_of(d.wMonth % 128)"), "windows"); err == nil ||

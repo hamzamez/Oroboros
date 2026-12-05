@@ -3,9 +3,6 @@ package main
 import (
 	"strings"
 	"testing"
-
-	"oroboros/core"
-	"oroboros/emit"
 )
 
 // trpTitle sets a hidden window's caption to the titles of three paths and reads it back: its length and a hash of its bytes.
@@ -52,35 +49,11 @@ func TestTinyRetroPadsTitle(t *testing.T) {
 			t.Errorf("%s: %q, %v; want 16 552175 18 454730 12 341621", target, got, err)
 		}
 	}
-	// what the module's claims need: its parameter's set a premise of its ensure, a join's component its arms' values, the length of a
-	// table that is a term, and where a table was stored
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	for name, p := range map[string]*bool{"PlantParamSetNoPremise": &emit.PlantParamSetNoPremise, "PlantJoinsValueUnread": &emit.PlantJoinsValueUnread,
-		"PlantTermsLengthOpaque": &emit.PlantTermsLengthOpaque, "PlantStoreNoWitness": &emit.PlantStoreNoWitness} {
-		*p = true
-		_, err := besideTRP(t, trpTitle, "windows")
-		*p = false
-		if err == nil {
-			t.Errorf("%s: the module is accepted, so the case cannot fail", name)
-		}
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	core.PlantUnwrittenCellHandedBack = true
-	_, err := besideTRP(t, trpTitle, "windows")
-	core.PlantUnwrittenCellHandedBack = false
-	if err == nil {
-		t.Error("with a cell a loop does not write a value of its own the module is accepted: the case cannot fail")
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	core.PlantArgumentsEnsureForgotten = true
-	_, err = besideTRP(t, trpTitle, "windows")
-	core.PlantArgumentsEnsureForgotten = false
-	if err == nil {
-		t.Error("with the ensure of a call that is an argument forgotten the module is accepted: the case cannot fail")
-	}
 	for _, c := range []struct{ from, to string }{
 		{"b[n + 10] := 0", "b[n + 10] := 7"}, // no 0 is stored, and the claim says there is one
-		{"b[n + 10] := 0", "b[n + 11] := 0"}, // past the table
+		// (b[n + 11] := 0, past the table for an empty path, the evaluator decides at each call, P3: TinyRetroPad's path is
+		// its window state's table of 260, b is 279 long, and the store is inside, where the old compiler kept title and decided
+		// it under its parameter's whole set; called with an empty path it is refused, 5(e1))
 		{"n := e - s", "n := e - s + 9"},
 	} {
 		src := strings.Replace(trpTitle, "use title\n", "use title\n", 1)

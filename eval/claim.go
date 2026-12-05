@@ -90,13 +90,22 @@ func (e *ev) tableIn(w Val, ty, def, param string) {
 	e.requireSaying(p, args, def, e.what(p, args)+" at "+core.ShowName(param), said+", which is not proven here", said+", and is given a value outside it")
 }
 
-// before is what a definition is given, as it is before it is run.
+// before is what a definition is given, as it is before it is run: read only where its header states an `ensure`, the one claim
+// that names a place's value before the call beside the one after (x and x'); read for a set alone, a callback's slot was loaded
+// and the load left unread (`up(n ∈ 0..1000 inout)` in the browser's counter once its cell's set was a claim). PlantBeforeAlways.
 func (e *ev) before(f clo, as []Val) []Val {
 	if f.def == "" || e.logic != nil || !e.prog.claimsOf(e.p.Sigs[f.def]) {
 		return nil
 	}
+	if e.p.Sigs[f.def].Stated() == nil && !PlantBeforeAlways {
+		return nil
+	}
 	return e.reads(as)
 }
+
+// PlantBeforeAlways reads what a claimed definition is lent before its call whether an `ensure` names it or not
+// (TestAClaimedCallReadsOnlyWhatItsEnsureNames).
+var PlantBeforeAlways bool
 
 // answers is what a definition gives, in the set its header says.
 func (e *ev) answers(f clo, as, before []Val, v Val) Val {

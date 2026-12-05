@@ -94,12 +94,6 @@ func TestIntIsTheIntegersAtTheBoundary(t *testing.T) {
 	if _, err := onGo(t, hash); err != nil {
 		t.Fatalf("hash64 on Go: %v", err)
 	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	ir.PlantUConstantSupply = true
-	if _, err := onGo(t, hash); err == nil || !strings.Contains(err.Error(), "target's own operator") {
-		t.Errorf("with the residue's spine exact: %v; want the target's + to refuse it", err)
-	}
-	ir.PlantUConstantSupply = false
 }
 
 // AN INDEX BOUNDED BY A TABLE'S LENGTH IS IN THE WORD, AND A TABLE'S ELEMENT IS
@@ -118,12 +112,6 @@ func TestATablesElementIsAWord(t *testing.T) {
 	if code, err := onGo(t, promised); err != nil || !strings.Contains(code, "func GenPromised(v0 []int, v1 int) int") {
 		t.Fatalf("promised: %v\n%s", err, code)
 	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantNoLenBound = true
-	if _, err := onGo(t, promised); err == nil {
-		t.Errorf("with no bound by a length, promised should be refused at its index")
-	}
-	emit.PlantNoLenBound = false
 
 	// THROUGH ANOTHER PARAMETER: i < n && n <= len(t), the difference bounds'
 	// closure (chapter 16's chain); PlantNoDiffBound reads none
@@ -144,20 +132,8 @@ func TestATablesElementIsAWord(t *testing.T) {
 			t.Fatalf("position on %s: %v", target, err)
 		}
 	}
-	// THE ELEMENT'S FACT is the word's where its class holds words, a kept definition's
-	// parameter: read so at an entry point and in its claim, by their two faults, t[0] / 2 is
-	// proven in the word, and with the element ⊤ (PlantElementTop) it is refused
-	emit.PlantEntryTableIsWords, ir.PlantClaimOverWords = true, true
-	defer func() { emit.PlantEntryTableIsWords, ir.PlantClaimOverWords = false, false }()
-	const half = "export fn half(t ∈ Array(Int)) (-2^62..2^62) where len(t) >= 1 { t[0] / 2 }\n"
-	if _, err := onGo(t, half); err != nil {
-		t.Fatalf("half of an element: %v", err)
-	}
-	ir.PlantElementTop = true
-	if _, err := onGo(t, half); err == nil {
-		t.Errorf("with an element ⊤, half should be refused at its quotient")
-	}
-	ir.PlantElementTop = false
+	// (an entry point's Array(Int) holds ℤ's elements on the evaluator, ADR 0147: half of one is not proven in ±2^62, as
+	// ztable_test.go says; the old compiler's words there, and their faults, went with it at 5(e1))
 }
 
 // A WHERE'S CONJUNCTS ON WORD PARAMETERS ARE ASSUMED WITH ONE ABOVE THE WORD
@@ -184,12 +160,6 @@ func TestAWheresWordConjunctsAreAssumed(t *testing.T) {
 	const sq = "export fn sq(n ∈ Int, x ∈ Int) (0..1000000) where 0 <= n && n <= 1000 && x > 0 { n * n }\n"
 	if code, err := onGo(t, sq); err != nil || !strings.Contains(code, "func GenSq(v0 int, v1 *big.Int) int") {
 		t.Fatalf("sq with n bounded by its conjuncts: %v\n%s", err, code)
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	ir.PlantWhereDroppedWhole = true
-	defer func() { ir.PlantWhereDroppedWhole = false }()
-	if _, err := onGo(t, sq); err == nil {
-		t.Errorf("with the whole where dropped, sq should be refused")
 	}
 }
 

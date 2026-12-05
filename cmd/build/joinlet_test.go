@@ -5,8 +5,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"oroboros/emit"
 )
 
 // AN `again` AFTER A JOIN POINT IS A BACK EDGE OF THE ENCLOSING LOOP (ADR 0139):
@@ -62,13 +60,6 @@ export fn main() { fmt.Println(run(5)) }
 `
 	if _, err := runOnMayFail(t, negative, "go"); err == nil || !strings.Contains(err.Error(), "0 <= k") {
 		t.Errorf("an index the join body drives below 0 should be refused naming 0 <= k, got %v", err)
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantJoinLetUnread = true
-	_, err := buildOnly(t, negative, "go")
-	emit.PlantJoinLetUnread = false
-	if err != nil {
-		t.Errorf("with the pattern unread the walkers should mis-prove 0 <= k and build it, which is the fault; got %v", err)
 	}
 }
 

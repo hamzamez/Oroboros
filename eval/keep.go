@@ -34,7 +34,7 @@ func (p *Program) keeping(sigs []*core.Sig, note func(string)) {
 				panic(x)
 			}
 		}()
-		body := &region{Region: &ir.Region{T: ir.TYield}}
+		body := &region{Region: &ir.Region{T: ir.TYield}, kept: true} // a function the host keeps: it runs at each of its calls
 		e.cur = body
 		e.nloc = o.nloc
 		for l, s := range held {

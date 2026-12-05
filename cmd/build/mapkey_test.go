@@ -4,7 +4,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
 	"oroboros/ir"
 	"oroboros/ir/js"
 	"oroboros/planted"
@@ -96,13 +95,6 @@ func TestAMapOfEveryKeyWithAnEquality(t *testing.T) {
 	js.PlantStringKeysInherit = false
 	if err == nil && out == mapKeysWant {
 		t.Error("a plain object should answer for toString")
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantKeysMove = true
-	_, err = runOn(t, mapKeys, "go")
-	emit.PlantKeysMove = false
-	if err == nil {
-		t.Error("`keys(m)` a move: the map's read after it should be refused")
 	}
 	ir.PlantMapKeyUnchecked = true
 	_, err = runOnMayFail(t, boolean, "windows")

@@ -1,0 +1,44 @@
+package main
+
+import (
+	"strings"
+	"testing"
+
+	"oroboros/eval"
+)
+
+// A PLACE A KEPT FUNCTION TOUCHES IS ONE FOR EACH RUN OF WHAT BINDS IT (ADR 0133, 0205): the host keeps the function, and the
+// places it reads and writes become static slots, one for the whole run. A `var` bound in the body of a function the host
+// keeps is a fresh cell at each of its calls, so no one slot can stand for it: a listener that made `var n` and gave it to
+// another listener at each click shared one slot among all the inner listeners, every click resetting it, a wrong answer the
+// old compiler had refused and the evaluator compiled (found when step 5(e1) unpinned kept_test's refusals). A definition's
+// `var` is staged at each call, each its own slot (ADR 0205's gain, the book's no-page), and stays.
+func TestAKeptPlaceIsOnePerRun(t *testing.T) {
+	const head = "use browser\nuse browser/document\nuse browser/Node\nuse browser/EventTarget\n\n" +
+		"fn up(n ∈ 0..1000 inout) () { x = n; if x < 1000 { n := x + 1 } else { () } }\n" +
+		"fn show(n ∈ 0..1000) () {\n    case document.getElementById(\"count\") {\n        'none -> ()\n" +
+		"        'some(e) -> Node.set_textContent(e, decimal(n))\n    }\n}\n"
+	on := func(body string) string {
+		return "    case document.getElementById(\"up\") {\n        'none -> ()\n" +
+			"        'some(b) -> EventTarget.addEventListener(b, \"click\", fn(e) { " + body + " })\n    }\n"
+	}
+	const says = "a `var` of a scope that runs more than once"
+	nested := head + "export fn main() {\n" + on("\nvar n := 0\n"+on("up(n); show(n)")) + "}\n"
+	inLoop := head + "export fn main() {\n  loop i = 0 {\n    i < 2 -> again(i + 1)\n    else -> {\n      var n := 0\n" +
+		on("up(n); show(n)") + "    }\n  }\n}\n"
+	perCall := head + "fn make() () {\n  var n := 0\n" + on("up(n); show(n)") + "}\nexport fn main() { make(); make() }\n"
+	for what, src := range map[string]string{"a listener's own var, kept by another": nested, "a loop's var": inLoop} {
+		if _, err := surfaceGen(t, "browser", map[string]string{"p.oro": src}); err == nil || !strings.Contains(err.Error(), says) {
+			t.Errorf("%s: want it refused, %q, got %v", what, says, err)
+		}
+	}
+	if _, err := surfaceGen(t, "browser", map[string]string{"p.oro": perCall}); err != nil {
+		t.Errorf("a definition's var, staged at each call: %v", err)
+	}
+	eval.PlantKeptPlaceAnywhere = true
+	_, err := surfaceGen(t, "browser", map[string]string{"p.oro": nested})
+	eval.PlantKeptPlaceAnywhere = false
+	if err != nil {
+		t.Errorf("PlantKeptPlaceAnywhere: still refused, so this test cannot see the rule: %v", err)
+	}
+}

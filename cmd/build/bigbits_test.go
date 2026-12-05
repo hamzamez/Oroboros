@@ -2,10 +2,7 @@ package main
 
 import (
 	"os"
-	"strings"
 	"testing"
-
-	"oroboros/emit"
 )
 
 // ADR 0082'S OPERATIONS ABOVE THE WORD, BY TWO PROGRAMS (bigbits-2026-11-19):
@@ -38,23 +35,10 @@ func TestTheBitOperationsAboveTheWordRun(t *testing.T) {
 			}
 		}
 	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantClaimBothEnds = true
-	_, err := buildOnly(t, stein, "go")
-	emit.PlantClaimBothEnds = false
-	if err == nil || !strings.Contains(err.Error(), "odd requires 0 <=") {
-		t.Errorf("with a half-line claim unread, Stein's odd(x) should owe 0 <= x unproven, got %v", err)
-	}
 	// a is read twice, so β binds it rather than substituting 3^100 into the
 	// divisor, where the closed comparison alone would decide 0 < a
 	mod := "use io\nexport fn main() {\n    a = 3^100\n    b = 0 - 5^60\n    c ∈ Nat = b mod a + a\n    io.print_line(decimal(c))\n}\n"
 	if got, err := runOnMayFail(t, mod, "go"); err != nil || got != "1030754174102284673669375053569001849450845903377" {
 		t.Errorf("(−5^60) mod 3^100 + 3^100: got %q, %v", got, err)
-	}
-	emit.PlantClosedLetOpaque = true
-	_, err = buildOnly(t, mod, "go")
-	emit.PlantClosedLetOpaque = false
-	if err == nil || !strings.Contains(err.Error(), "mod requires") {
-		t.Errorf("with a closed binder opaque, `mod a` should owe 0 < a unproven, got %v", err)
 	}
 }

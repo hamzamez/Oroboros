@@ -3,8 +3,6 @@ package main
 import (
 	"strings"
 	"testing"
-
-	"oroboros/emit"
 )
 
 // A TUPLE PATTERN ON A TABLE'S ELEMENT IS ITS PROJECTIONS (the book's finding
@@ -40,11 +38,5 @@ func TestATuplePatternOnAnElementIsItsProjections(t *testing.T) {
 		if err != nil || strings.TrimSpace(out) != "70" {
 			t.Errorf("%s: Σ 10x + y over (k, k + 1), k < 4: %q, %v; want 70", target, out, err)
 		}
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	emit.PlantNoProductElim = true
-	defer func() { emit.PlantNoProductElim = false }()
-	if _, err := buildAndRunNoExec(t, src, "go"); err == nil {
-		t.Error("with the eliminator's case dropped the program should fail to build again")
 	}
 }

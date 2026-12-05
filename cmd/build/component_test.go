@@ -92,13 +92,6 @@ func TestAStatedInvariantTakesNothingAway(t *testing.T) {
 			}
 		}
 	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantInvariantHidesLoop = true
-	_, err := runOnMayFail(t, src("invariant from <= i "), "go")
-	emit.PlantInvariantHidesLoop = false
-	if err == nil || !strings.Contains(err.Error(), "k <= ") {
-		t.Errorf("the mark read as no loop: want the assertion refused, the fault seen, got %v", err)
-	}
 }
 
 // EACH COMPONENT OF A LOOP'S TUPLE HAS ITS FACTS: a tuple from a loop is taken apart
@@ -123,13 +116,6 @@ export fn main() { io.print_int(f(5)) }
 		if got, err := runOn(t, src, target); err != nil || got != "1" {
 			t.Errorf("%s: %q, %v; want 1", target, got, err)
 		}
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantSecondComponentForgotten = true
-	_, err := runOnMayFail(t, src, "go")
-	emit.PlantSecondComponentForgotten = false
-	if err == nil || !strings.Contains(err.Error(), "k <= ") {
-		t.Errorf("the second component's facts forgotten: want the assertion refused, the fault seen, got %v", err)
 	}
 }
 
@@ -185,13 +171,6 @@ export fn main() {
 	if _, err := runOnMayFail(t, src("499"), "go"); err == nil || !strings.Contains(err.Error(), says) {
 		t.Errorf("a set one too small: want it refused, got %v", err)
 	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	ir.PlantComponentSetByIntervals = true
-	_, err := runOnMayFail(t, src("500"), "go")
-	ir.PlantComponentSetByIntervals = false
-	if err == nil || !strings.Contains(err.Error(), says) {
-		t.Errorf("by the intervals alone: want the true set refused, the fault seen, got %v", err)
-	}
 }
 
 // A FORMULA READS A NAME A CONDITIONAL DEFINES: x ≐ (c ? a : b) is a hypothesis, 𝒪's let
@@ -222,12 +201,5 @@ export fn main() {
 		if _, err := runOnMayFail(t, src(claim), "go"); err == nil || !strings.Contains(err.Error(), "does not establish its `ensure`") {
 			t.Errorf("%s: want the false claim refused, got %v", claim, err)
 		}
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantConditionalLetsUnread = true
-	_, err := runOnMayFail(t, src("lo <= hi"), "go")
-	emit.PlantConditionalLetsUnread = false
-	if err == nil {
-		t.Errorf("the conditional's name unconstrained: want the true claim refused, the fault seen")
 	}
 }

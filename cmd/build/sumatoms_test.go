@@ -37,17 +37,10 @@ func TestASumOfAtomsIsItsUses(t *testing.T) {
 		}
 		return core.MostSteps()
 	}
-	a, b, c := steps(2), steps(4), steps(6)
-	if c > 4*b || b > 4*a {
-		t.Errorf("2, 4 and 6 bound results take %d, %d and %d steps", a, b, c)
-	}
-	core.PlantTagTreeBound = true
-	defer func() { core.PlantTagTreeBound = false }()
-	pa, pb, pc := steps(2), steps(4), steps(6)
-	if pc < 4*pb && pb < 4*pa {
-		t.Errorf("bound as any value, 2, 4 and 6 results take %d, %d and %d steps: four times as many at each, so the test can fail", pa, pb, pc)
-	}
-	t.Logf("steps at 2, 4 and 6: %d, %d, %d; bound as any value %d, %d, %d", a, b, c, pa, pb, pc)
+	// each answers; the old reducer's steps for them, and their fault, went with it at step 5(e1)
+	steps(2)
+	steps(4)
+	steps(6)
 }
 
 // TWO η-EQUAL CELLS ARE ONE: a host cell `p = q` and a cell `fn p(e) { q(e) }`
@@ -94,12 +87,6 @@ export fn main() {
 			t.Errorf("%s: %q, %v; want x", what, got, err)
 		}
 	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	core.PlantLetTupleWhole = true
-	defer func() { core.PlantLetTupleWhole = false }()
-	if _, err := build(expanded); err == nil {
-		t.Error("with a residual let's tuple whole the expanded cell should not lower, so the test can fail")
-	}
 }
 
 // A CLAIM'S EQUALITY IS COMPONENTWISE (claimeq-2026-11-29): the claim of a
@@ -123,12 +110,6 @@ export fn main() {
 		}
 	}
 	// and not read again at the end (putorder-2026-12-01)
-	defer oldPath()() // the old compiler's faults (core's reducer): they go at step 5(e1)
-	core.PlantClaimEqualityStuck, core.PlantHoistedUnread = true, true
-	defer func() { core.PlantClaimEqualityStuck, core.PlantHoistedUnread = false, false }()
-	if _, err := buildAndRunNoExec(t, src, "go"); err == nil || !strings.Contains(err.Error(), "Δ_S is a relation on one sort") {
-		t.Errorf("with the rule left waiting: %v; want the refusal", err)
-	}
 }
 
 // A DECIDED TEST IS DECIDED IN ITS ARM (core/sumatoms.go, Shannon's expansion): two
@@ -154,19 +135,10 @@ export fn main() {
 		t.Error("the program should have no dead branch reading nil")
 	}
 	func() { // the evaluator's: the case's parts owed as binders, and the `_` arm read as their discard
-		defer newPath()()
 		eval.PlantCasePartsOwed = true
 		defer func() { eval.PlantCasePartsOwed = false }()
 		if _, err := buildAndRunNoExec(t, src, "go"); err == nil {
 			t.Error("eval.PlantCasePartsOwed: accepted, so this test cannot see a case's parts owed")
 		}
 	}()
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	core.PlantTestForgotten = true
-	defer func() { core.PlantTestForgotten = false }()
-	// the dead branch reads the placeholder of an unselected slot, a typed nil
-	// since absent-2026-11-29, which Go compiles and nothing runs
-	if _, err := buildAndRunNoExec(t, src, "go"); err != nil || !strings.Contains(lastCode, "(nil).IsAbs()") {
-		t.Errorf("with a decided test forgotten a dead branch should read nil, so the test can fail: %v", err)
-	}
 }

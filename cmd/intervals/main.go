@@ -4,9 +4,9 @@
 // (ir.Decide, docs/spec/ir.md §7). With -v it lists each operation it could not
 // prove, by its source application and its interval.
 //
-// It runs the pipeline the drivers run up to the decision: reduction, the
-// contracts, the product flattening, the rung above the word and the unsigned
-// word. A main-only program reports its top-level terms.
+// It runs what cmd/gen runs, the evaluator (docs/spec/eval.md) through the
+// decision and the representations, and reports each entry point's verdict,
+// every instance counted.
 package main
 
 import (
@@ -14,10 +14,11 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"oroboros/core"
 	"oroboros/emit"
-	"oroboros/ir"
+	"oroboros/eval"
 )
 
 func main() {
@@ -57,55 +58,23 @@ func run(targetDir, src, target, path string, verbose bool) error {
 	if err != nil {
 		return err
 	}
-	prog, terms, err := core.LoadWithDefs(forms, core.SearchPath(ds), tg)
+	r, err := core.LoadResolved(forms, core.SearchPath(ds), tg)
 	if err != nil {
 		return err
 	}
-	env, err := tg.Env(prog)
+	us, err := eval.Compile(tg, r, "intervals", false, nil)
 	if err != nil {
 		return err
-	}
-	reqs := emit.InstallRequires(env, prog)
-	var all []*core.Sig
-	for _, s := range prog.Sigs {
-		all = append(all, s)
-	}
-	type unit struct {
-		name string
-		sig  *core.Sig
-		term *core.Term
-	}
-	var units []unit
-	for _, q := range prog.Exports {
-		units = append(units, unit{q, prog.Sigs[q], prog.Defs[q]})
-	}
-	if len(units) == 0 {
-		for i, t := range terms {
-			units = append(units, unit{fmt.Sprintf("%s#%d", filepath.Base(src), i), nil, t})
-		}
 	}
 	total, proven, loops, halts := 0, 0, 0, 0
-	for _, u := range units {
-		nf, err := core.NormalizeUnder(u.sig, u.term, env, core.DefaultFuel)
-		if err != nil {
-			return fmt.Errorf("%s: %w", u.name, err)
-		}
-		sig := u.sig
-		nf = emit.EtaTails(tg, nf)
-		if nf, err = emit.DischargeRequires(reqs, tg, u.name, sig, nf,
-			func(x *core.Term) (*core.Term, error) { return ir.DischargeRanges(tg, sig, x) }); err != nil {
-			return err
-		}
-		_, leg, err := ir.Entry(tg, u.name, u.name, sig, nf, all, false, nil)
-		if err != nil {
-			return err
-		}
+	for _, u := range us {
+		leg := u.Leg
 		total += leg.Ops
 		proven += leg.Proven
 		loops += leg.Loops
 		halts += leg.Halts
 		if verbose {
-			fmt.Printf("  %-24s %3d/%-3d ops  %d/%d loops\n", u.name, leg.Proven, leg.Ops, leg.Halts, leg.Loops)
+			fmt.Printf("  %-24s %3d/%-3d ops  %d/%d loops\n", strings.TrimPrefix(u.Name, "intervals-"), leg.Proven, leg.Ops, leg.Halts, leg.Loops)
 			for _, m := range leg.Unproven {
 				fmt.Printf("      %s\n", m)
 			}

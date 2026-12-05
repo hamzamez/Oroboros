@@ -4,8 +4,6 @@ import (
 	"os"
 	"strings"
 	"testing"
-
-	"oroboros/core"
 )
 
 // A DEFINITION OF THE PROGRAM'S IS A BUFFER'S HOST (ADR 0144 for a buffer,
@@ -28,15 +26,4 @@ func TestADefinitionIsABuffersHost(t *testing.T) {
 	if out, err := buildAndRun(t, src, "go", ""); err != nil || strings.Join(strings.Fields(out), " ") != want {
 		t.Errorf("counting sort: %q, %v; want %s", out, err, want)
 	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	core.PlantBufferHigherNotExpanded = true
-	if _, err := buildAndRunNoExec(t, src, "go"); err == nil || !strings.Contains(err.Error(), "R3: the buffer h is mentioned by a function") {
-		t.Errorf("with the expansion after the check the histogram should be refused by R3: %v", err)
-	}
-	core.PlantBufferHigherNotExpanded = false
-	core.PlantElementFactErased = true
-	if _, err := buildAndRunNoExec(t, src, "go"); err == nil || !strings.Contains(err.Error(), "is a store, defined only on its table's domain") {
-		t.Errorf("with the decided claim erased the histogram's store should be refused: %v", err)
-	}
-	core.PlantElementFactErased = false
 }

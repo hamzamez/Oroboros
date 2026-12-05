@@ -7,9 +7,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"oroboros/core"
-	"oroboros/emit"
 )
 
 // trpDocument saves a window's text to the first argument of a command line, and asks the document what each answer to "Save changes?"
@@ -127,13 +124,6 @@ func TestTinyRetroPadsDocument(t *testing.T) {
 	}
 	// what the module needs: a value under an obligation has its body's type
 	// (seen where the definitions are inlined, which a kept call marked again makes them, trpwindow-2026-12-01)
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	emit.PlantMarkUntyped, core.PlantKeptMarkedAgain = true, true
-	_, err := besideTRP(t, trpDocument, "windows")
-	emit.PlantMarkUntyped, core.PlantKeptMarkedAgain = false, false
-	if err == nil {
-		t.Error("with a marked value untyped the module is accepted: the case cannot fail")
-	}
 	// its claims, each falsified
 	for _, c := range []struct{ from, to string }{
 		{"    b[dialogs.cap - 1] := 0\n    b\n}\n\n// a document that has no file", "    b\n}\n\n// a document that has no file"}, // no 0 is stored, and the claim says there is one

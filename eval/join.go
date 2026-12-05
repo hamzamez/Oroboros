@@ -14,6 +14,7 @@ type region struct {
 	over   []ir.V // what was written over in it
 	many   bool   // it may run more than once
 	fn     bool   // a function a host is given: its own top
+	kept   bool   // the body of a function the host keeps: it runs at each of its calls, as a loop's body does (slotOK)
 	// pending is what constTable made for a read in this region, when it is the outermost one around the read that may run more
 	// than once: placed in front of its loop, once
 	pending []ir.Stmt

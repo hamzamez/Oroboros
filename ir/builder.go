@@ -185,15 +185,9 @@ func Complete(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked 
 		}
 	}
 	if plan.Holds() {
-		n, err := SelectRung(tg, f, sig, plan)
-		f.exactDemand, f.predictedE = nil, nil
-		if err != nil {
-			return nil, nil, fmt.Errorf("%s: %v", f.Name, err)
+		if leg, err = theRung(tg, f, f.Name, sig, plan, checked, note); err != nil {
+			return nil, nil, err
 		}
-		if n > 0 {
-			note(Note{Kind: NoteBig, N: n})
-		}
-		leg = Decide(tg, f, checked)
 	}
 	f.predictedE = nil // the prediction is the rung's input's
 	leg, err = afterRung(tg, f, f.Name, sig, checked, leg, note)

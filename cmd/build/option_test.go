@@ -3,9 +3,6 @@ package main
 import (
 	"strings"
 	"testing"
-
-	"oroboros/core"
-	"oroboros/emit"
 )
 
 // shellExecute is a program that starts `cmd.exe` hidden through
@@ -65,46 +62,9 @@ func TestAnOptionAtAPointerFieldIsANicheAtNull(t *testing.T) {
 	if n := numbers(t, noHandle, "windows", 2); n[0] != 1 || n[1] != -1 {
 		t.Errorf("without the mask ShellExecuteExA %d, hProcess %d, want 'none (-1)", n[0], n[1])
 	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	core.PlantOptionReadSome = true
-	defer func() { core.PlantOptionReadSome = false }()
-	exe, err := buildAndRunNoExec(t, noHandle, "windows")
-	core.PlantOptionReadSome = false
-	if err != nil {
-		t.Fatalf("with the retraction's niche dropped: %v", err)
-	}
-	if out, err := program(exe).CombinedOutput(); err == nil && strings.Join(strings.Fields(string(out)), " ") == "1 -1" {
-		t.Errorf("with the retraction's niche dropped a NULL handle still reads 'none: the case cannot fail")
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	core.PlantOptionNoneNotNull = true
-	defer func() { core.PlantOptionNoneNotNull = false }()
-	exe, err = buildAndRunNoExec(t, run, "windows")
-	core.PlantOptionNoneNotNull = false
-	if err == nil {
-		if out, err := program(exe).CombinedOutput(); err == nil && strings.Join(strings.Fields(string(out)), " ") == "1 0 1 3 1" {
-			t.Errorf("with none encoded as the unset slot the call still answers as with NULL: the case cannot fail")
-		}
-	}
 	bad := shellExecute("1344", `'some("/c exit 3\u{0}x")`)
 	if _, err := buildAndRunNoExec(t, bad, "windows"); err == nil || !strings.Contains(err.Error(), "nulfree") {
 		t.Errorf("an optional string holding a NUL: %v, want a refusal naming nulfree", err)
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	core.PlantOptionStringUnclaimed = true
-	defer func() { core.PlantOptionStringUnclaimed = false }()
-	_, err = buildAndRunNoExec(t, bad, "windows")
-	core.PlantOptionStringUnclaimed = false
-	if err != nil {
-		t.Errorf("with the optional string unclaimed it is still refused (%v): the case cannot fail", err)
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantRefUnresolved = true
-	defer func() { emit.PlantRefUnresolved = false }()
-	_, err = buildAndRunNoExec(t, run, "windows")
-	emit.PlantRefUnresolved = false
-	if err == nil || !strings.Contains(err.Error(), "lpFile") {
-		t.Errorf("with the reference unresolved the `where nulfree(e.lpFile)` is still decided: %v", err)
 	}
 }
 
@@ -137,20 +97,5 @@ export fn main() {
 		if n := numbers(t, src, target, 3); n[0] != 1 || n[1] != 1 || n[2] != 0 {
 			t.Errorf("%s: RegisterClassA %d, UnregisterClassA under the instance %d, under none %d, want 1 1 0", target, n[0], n[1], n[2])
 		}
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	core.PlantOptionSomeNull = true
-	defer func() { core.PlantOptionSomeNull = false }()
-	n := numbers(t, src, "windows", 3)
-	core.PlantOptionSomeNull = false
-	if n[1] == 1 {
-		t.Errorf("with some written as NULL the class is still found under its instance (%v): the case cannot fail", n)
-	}
-	core.PlantInStructOptionRaw = true
-	defer func() { core.PlantInStructOptionRaw = false }()
-	_, err := buildAndRunNoExec(t, src, "windows")
-	core.PlantInStructOptionRaw = false
-	if err == nil {
-		t.Errorf("with the copy's Option passed raw the program still builds: the case cannot fail")
 	}
 }

@@ -4,7 +4,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
 	"oroboros/emit"
 )
 
@@ -159,13 +158,6 @@ func TestTinyRetroPadFindsAndReplaces(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "a callback's state is a record of") {
 		t.Errorf("with no handle in a callback's state, want it refused, got %v: the case cannot fail", err)
 	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	core.PlantPlaceReadWhereLent = true
-	_, err = run(trpReplace, "windows")
-	core.PlantPlaceReadWhereLent = false
-	if err == nil || !strings.Contains(err.Error(), "takes a cell in scope") {
-		t.Errorf("with a place read where it is lent on, want it refused, got %v: the case cannot fail", err)
-	}
 }
 
 // A constant of the program in a definition's `ensure` is its value: r[cap - 1] is r[127].
@@ -188,11 +180,5 @@ export fn main() {
 	if _, err := buildAndRunNoExec(t, strings.Replace(src, "r[cap - 1] == 0", "r[cap - 2] == 0", 1), "go"); err == nil ||
 		!strings.Contains(err.Error(), "does not establish its `ensure`") {
 		t.Errorf("a claim of the entry before: want it refused, got %v", err)
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	emit.PlantClaimConstantByName = true
-	defer func() { emit.PlantClaimConstantByName = false }()
-	if _, err := buildAndRunNoExec(t, src, "go"); err == nil || !strings.Contains(err.Error(), "does not establish its `ensure`") {
-		t.Errorf("with the constant a name, want it refused, got %v: the case cannot fail", err)
 	}
 }

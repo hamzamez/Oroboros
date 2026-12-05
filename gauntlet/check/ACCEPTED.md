@@ -7620,3 +7620,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `lib/num/u128.oro go`
 - emitted text changed — `lib/win/print.oro windows`
 - compiler output changed — `lib/win/print.oro windows`
+
+## 2026-12-05 — on ada09134, with uncommitted changes
+
+**Reason:** 5(e1): a claimed call reads what it is lent only for an ensure (eval/claim.go's before): four windows programs lose an unread load of their window procedure's state slot, step(s ∈ S inout, …)'s call (TinyRetroPad 15 lines out and 2 in, wndproc, find, listview 3 to 10); correct and no slower
+
+1087 runs: 732 emitted, 355 refused; 17770 of 17772 integer operations bounded, 2564 of 2885 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- emitted text changed — `examples/native/find-win.oro windows`
+- emitted text changed — `examples/native/listview-win.oro windows`
+- emitted text changed — `examples/native/wndproc-win.oro windows`
+- emitted text changed — `examples/trp/trp.oro windows`

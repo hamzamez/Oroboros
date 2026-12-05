@@ -4,7 +4,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
 	"oroboros/eval"
 )
 
@@ -85,7 +84,6 @@ func TestAVariantsTagIsNoOthers(t *testing.T) {
 		t.Errorf("a header declaring another variant: want it refused, got %v", err)
 	}
 	func() { // the evaluator's faults, each with its witness
-		defer newPath()()
 		called := v + "fn get(m ∈ Map(Int, Int), i ∈ Int) (Int) { case m[i] " + own + " }\n" +
 			"export fn main() { var m := map(4); m[1] := 3; io.print_int(get(m, 1)) }\n"
 		if _, err := buildAndRunNoExec(t, called, "go"); err == nil || !strings.Contains(err.Error(), clash) {
@@ -111,24 +109,4 @@ func TestAVariantsTagIsNoOthers(t *testing.T) {
 		}
 	}()
 
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	core.PlantTagSetsForgotten = true
-	if out, err := runOn(t, cases[1].src, "go"); err != nil || out != "0 7 7" {
-		t.Errorf("with the sets forgotten pick's value should be read by its place, the fault seen: %q, %v", out, err)
-	}
-	if out, err := runOn(t, falseHeader, "go"); err != nil || out != "7 1 2" {
-		t.Errorf("with the sets forgotten a false header should compile, the fault seen: %q, %v", out, err)
-	}
-	core.PlantTagSetsForgotten = false
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	core.PlantResidualTagsUnread = true
-	if out, err := runOn(t, cases[4].src, "go"); err != nil || out == "4 7 6" {
-		t.Errorf("with the residual's tests undecided the table's element should be read wrongly, the fault seen: %q, %v", out, err)
-	}
-	core.PlantResidualTagsUnread = false
-	core.PlantResultTagsUnclaimed = true
-	if out, err := runOn(t, falseHeader, "go"); err != nil || out != "7 1 2" {
-		t.Errorf("with a result's variant undecided a false header should compile, the fault seen: %q, %v", out, err)
-	}
-	core.PlantResultTagsUnclaimed = false
 }

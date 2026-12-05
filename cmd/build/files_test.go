@@ -5,8 +5,6 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
-
-	"oroboros/ir"
 )
 
 // A TABLE'S STORAGE IS ITS FINAL LAYOUT, across a kept function's boundary
@@ -46,15 +44,6 @@ func TestAFileReadIsReleasedByItsOwnLayout(t *testing.T) {
 	}
 	if out, err := build(); err != nil || out != string(want) {
 		t.Fatalf("8 191 bytes read and printed: %v, %d bytes back; want the file", err, len(out))
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	ir.PlantStorageWidthIRA = true
-	defer func() { ir.PlantStorageWidthIRA = false }()
-	// The fault shows as a crash (HeapFree on VirtualAlloc's region) or, since
-	// the strings are the language's (strings-2026-11-16), as the file not read
-	// back: either way the program does not give the file.
-	if out, err := build(); err == nil && out == string(want) {
-		t.Errorf("with the width taken before the classes the program gave the file back; want the fault")
 	}
 }
 

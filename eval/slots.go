@@ -312,7 +312,10 @@ func (e *ev) hold(ids []int, held map[int]slot) {
 func (e *ev) statics(f Val, d core.CallbackDecl) ([]int, map[int]slot) {
 	// what it touches, and the sets it is lent at
 	w := &seen{below: e.nloc, at: map[int]bool{}, sets: map[int]string{}, hosts: map[int]string{}}
-	e.scratch(func() {
+	// its body read here is a function the host keeps, run at each of its calls (kept): a `var` it binds is no slot's
+	sn := e.nloc
+	defer func() { e.nloc = sn }()
+	e.within(&region{Region: &ir.Region{}, kept: !PlantKeptPlaceAnywhere}, func() {
 		was := e.watch
 		e.watch = w
 		defer func() { e.watch = was }()
@@ -329,6 +332,17 @@ func (e *ev) statics(f Val, d core.CallbackDecl) ([]int, map[int]slot) {
 		ids = append(ids, l)
 	}
 	sort.Ints(ids)
+	// A PLACE THE HOST'S FUNCTION KEEPS IS ONE FOR EACH RUN OF WHAT BINDS IT (ADR 0133, 0205): its slot is static, one for the
+	// whole run, so it may stand only for a `var` bound where the code runs once per run, a staged definition's body included
+	// (each call its own). A `var` in the body of a function the host keeps is a fresh cell at each of its calls: a listener
+	// that made one and gave it to another listener at each click shared one slot among them all, every click resetting it, a
+	// wrong answer (found when step 5(e1) unpinned kept_test's refusals). PlantKeptPlaceAnywhere.
+	for _, l := range ids {
+		if _, static := e.store[l].(slot); !static && !e.slotOK[l] && !PlantKeptPlaceAnywhere && e.logic == nil && !e.given_ {
+			e.refuse("a function the host keeps touches %s, a `var` of a scope that runs more than once (a function the host "+
+				"keeps, or a loop's body): its one place cannot hold a value for each run (ADR 0133, 0205)", e.placeName[l])
+		}
+	}
 	held := map[int]slot{}
 	for _, l := range ids {
 		set := w.sets[l]
@@ -424,3 +438,6 @@ func (e *ev) address(p place, ctype string) Val {
 
 // restart begins an entry point again, knowing which of its places the host keeps.
 type restart struct{}
+
+// PlantKeptPlaceAnywhere makes a slot of any place a function the host keeps touches, as before (TestAKeptPlaceIsOnePerRun).
+var PlantKeptPlaceAnywhere bool

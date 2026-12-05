@@ -102,20 +102,12 @@ func TestEqualityIsTheDiagonal(t *testing.T) {
 		}
 	}
 	func() { // the evaluator's: a program with no main refused for that before what it says is decided
-		defer newPath()()
 		eval.PlantNoEntryFirst = true
 		defer func() { eval.PlantNoEntryFirst = false }()
 		if _, err := runOnMayFail(t, "export fn same(s ∈ String, n ∈ 0..9) (Bool) { s == n }\n", "go"); err != nil && strings.Contains(err.Error(), "one sort") {
 			t.Error("eval.PlantNoEntryFirst: the sort still said, so this test cannot see the order")
 		}
 	}()
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantDiagonalRefused = true
-	_, err := runOn(t, eqProgram, "go")
-	emit.PlantDiagonalRefused = false
-	if err == nil {
-		t.Error("the sorts but ℤ refused: the program should be refused")
-	}
 	js.PlantAbsentUndefined = true
 	out, err := runOn(t, eqProgram, "js")
 	js.PlantAbsentUndefined = false
@@ -138,13 +130,10 @@ func TestEqualityIsTheDiagonal(t *testing.T) {
 // their arity unread (the refinement layer reads one as a table's indexing);
 // every `=` typed as ℤ's (a string flows into an integer comparison).
 func TestEqualityFaultsAreRefused(t *testing.T) {
-	defer oldPath()() // the old compiler's faults (core's, and IR rules its lowering reaches): they go at step 5(e1)
 	for _, c := range []struct {
 		plant *bool
 		src   string
 	}{
-		{&core.PlantProductEqualityUnexpanded, "use io\nexport fn main() { io.print_line(if (1, \"a\") == (1, \"a\") { \"T\" } else { \"F\" }) }\n"},
-		{&core.PlantMapReadOpaque, eqProgram},
 		{&ir.PlantDiagonalAsInteger, "use io\nexport fn main() { s = \"a\" ++ \"b\"; io.print_line(if s == \"ab\" { \"T\" } else { \"F\" }) }\n"},
 	} {
 		if out, err := runOn(t, c.src, "go"); err != nil || out == "" {
@@ -191,13 +180,12 @@ func TestAMapsLengthComparedIsItsDomains(t *testing.T) {
 	if out, err := runOn(t, mapLenProgram, "windows"); err != nil || out != want {
 		t.Errorf("printed %q, %v; want %s", out, err, want)
 	}
-	defer oldPath()() // the old compiler's lowering, which these faults are of: they go at step 5(e1)
-	for _, plant := range []*bool{&ir.PlantMapLenPiKept, &ir.PlantMapResultKept} {
+	for i, plant := range []*bool{&ir.PlantMapLenPiKept} { // ir.PlantMapResultKept, of the old keeping, went at 5(e1)
 		*plant = true
 		out, err := runOn(t, mapLenProgram, "windows")
 		*plant = false
 		if err == nil && out == want {
-			t.Error("under its fault the program should be refused or print otherwise")
+			t.Errorf("under its fault (%d) the program should be refused or print otherwise", i)
 		}
 	}
 }

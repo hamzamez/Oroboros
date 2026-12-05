@@ -6,8 +6,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/emit"
 	"oroboros/ir"
 )
 
@@ -44,22 +42,6 @@ func TestASetValuedFunctionIsUnfolded(t *testing.T) {
 			t.Errorf("%s: max3 over order.Preorder(Int): %q, %v; want 7 3", target, out, err)
 		}
 	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	for _, f := range []struct {
-		name string
-		on   *bool
-		src  string
-	}{
-		{"the application left as it is", &core.PlantSetFnUnfolded, antisymLarger},
-		{"the imported one not read", &core.PlantSetFnsUnimported, preorderMax3},
-	} {
-		*f.on = true
-		_, err := buildAndRunNoExec(t, f.src, "go")
-		*f.on = false
-		if err == nil {
-			t.Errorf("%s: the fault should refuse the program", f.name)
-		}
-	}
 }
 
 // A PREORDER IS READ THROUGH ITS RANK (ADR 0180, preorder-research §1–2). A
@@ -94,10 +76,7 @@ func TestAPreorderIsReadThroughItsRank(t *testing.T) {
 	if _, err := buildAndRunNoExec(t, antisym, "go"); err == nil || !strings.Contains(err.Error(), "does not establish its `ensure`") {
 		t.Errorf("antisymmetry alone is no preorder: the chain of two should be refused: %v", err)
 	}
-	unread, unlicensed := &emit.PlantRankUnread, &emit.PlantRankUnlicensed // each path's own: the old's rewriting, the evaluator's axiom
-	if useEval {
-		unread, unlicensed = &ir.PlantRankAxiomUnread, &ir.PlantRankLicenseUnproven
-	}
+	unread, unlicensed := &ir.PlantRankAxiomUnread, &ir.PlantRankLicenseUnproven
 	*unread = true
 	_, err := buildAndRunNoExec(t, chain, "go")
 	*unread = false
@@ -158,18 +137,7 @@ func TestARankOverARangeIsGuarded(t *testing.T) {
 	if _, err := buildAndRunNoExec(t, outside, "go"); err == nil || !strings.Contains(err.Error(), "does not establish its `ensure`") {
 		t.Errorf("a chain through a value outside S should be refused: %v", err)
 	}
-	if !useEval { // the old's: its rank over ℤ alone; the evaluator's reads the laws' own domain, and has no such rule to plant
-		emit.PlantRankOverZOnly = true
-		_, err := buildAndRunNoExec(t, chain, "go")
-		emit.PlantRankOverZOnly = false
-		if err == nil {
-			t.Error("the rank over ℤ only: the chain over 0..9 should pass the budget and be refused")
-		}
-	}
-	unguarded := &emit.PlantRankUnguarded
-	if useEval {
-		unguarded = &ir.PlantRankUnguardedIR
-	}
+	unguarded := &ir.PlantRankUnguardedIR
 	*unguarded = true
 	_, err := buildAndRunNoExec(t, outside, "go")
 	*unguarded = false

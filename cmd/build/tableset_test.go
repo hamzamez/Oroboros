@@ -3,8 +3,6 @@ package main
 import (
 	"strings"
 	"testing"
-
-	"oroboros/core"
 )
 
 // THE HISTOGRAM RUNS (callbacks-buffer-research §2): a store indexed by an
@@ -59,17 +57,4 @@ func TestADroppedArgumentKeepsItsMarks(t *testing.T) {
 			t.Errorf("%s: a fill read at an element: %q, %v; want 21", target, out, err)
 		}
 	}
-	defer oldPath()() // the old reducer's marks and fills, which the evaluator does not make: they go at step 5(e1)
-	core.PlantDeadMarkDropped = true
-	for _, src := range []string{claim, rule} {
-		if _, err := buildAndRunNoExec(t, src, "go"); err != nil {
-			t.Errorf("with a dropped argument's marks dropped the false program should build: %v", err)
-		}
-	}
-	core.PlantDeadMarkDropped = false
-	core.PlantFillApplied = true
-	if _, err := buildAndRunNoExec(t, fills, "go"); err == nil || !strings.Contains(err.Error(), "an application of 7") {
-		t.Errorf("with a fill read as a rule the lowering should fail again: %v", err)
-	}
-	core.PlantFillApplied = false
 }

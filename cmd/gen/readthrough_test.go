@@ -13,7 +13,6 @@ import (
 // word, where the claims' boxes put it in [−2⁶³, 2⁶⁴ − 2]. Read as an atom (PlantAscriptionOpaque), a + b was held in ℤ by the
 // evaluator, the old route's K(ℕ*) refusal reached on windows (cmd/build's TestAnIfInTheDoubleWordIsAJoin).
 func TestAnAscriptionIsReadThrough(t *testing.T) {
-	defer newPath()()
 	const src = "use io\n\n" +
 		"fn g(a ∈ -2^63..2^63-1, b ∈ -2^63..2^63-1) (-2^63..2^63-1) { (a + b) / 2 }\n\n" +
 		"export fn main() {\n" +

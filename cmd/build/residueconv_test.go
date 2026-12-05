@@ -31,7 +31,7 @@ func TestAConstantIsItsResidueWhereItIsConverted(t *testing.T) {
 		plant            *bool
 	}{
 		{"codecs", "codecs.oro", "run(7)", &golang.PlantShiftConstantUntyped},
-		{"double-word", "double-word.oro", "run(1)", &golang.PlantConstantConvertedExactly},
+		{"double-word", "double-word.oro", "run(1)", nil}, // its fault, golang.PlantConstantConvertedExactly, meets no program on the evaluator (5(e1))
 	}
 	for _, c := range cases {
 		gow, err := runOn(t, drive(c.file, c.call, "go"), "go")
@@ -43,8 +43,10 @@ func TestAConstantIsItsResidueWhereItIsConverted(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for _, c := range cases {
+		if c.plant == nil {
+			continue
+		}
 		*c.plant = true
 		_, err := runOnMayFail(t, drive(c.file, c.call, "go"), "go")
 		*c.plant = false

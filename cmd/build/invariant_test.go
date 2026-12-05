@@ -5,9 +5,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"oroboros/core"
-	"oroboros/emit"
 )
 
 // A LOOP'S INVARIANT IS HOARE'S RULE (j.md §2.8, the book's finding 60):
@@ -44,9 +41,9 @@ func TestALoopsInvariantIsHoaresRule(t *testing.T) {
 		if err != nil || strings.Join(strings.Fields(out), " ") != "142 9" {
 			t.Errorf("%s: s <= 2 * i proves t[s]: %q, %v; want 142 9", target, out, err)
 		}
-		// the evaluator's search for invariants finds s <= 2 * i itself (a gain): the stated one is then no premise
-		if _, err := buildAndRunNoExec(t, loop(""), target); err == nil && !useEval {
-			t.Errorf("%s: with no invariant t[s] should be unproven, so the invariant is what proves it", target)
+		// the search for invariants finds s <= 2 * i itself (a gain over the old compiler): the stated one is no premise
+		if _, err := buildAndRunNoExec(t, loop(""), target); err != nil {
+			t.Errorf("%s: with no invariant the search should find s <= 2 * i: %v", target, err)
 		}
 	}
 	// A BUFFER'S ELEMENT (ADR 0177 item 3): b starts as the zero fill, the
@@ -63,17 +60,6 @@ func TestALoopsInvariantIsHoaresRule(t *testing.T) {
 			t.Errorf("%s: b[0] == 0 over the zero fill: %q, %v; want 0", target, out, err)
 		}
 	}
-	func() {
-		defer oldPath()() // the refinement layer's faults, the old compiler's: they go at step 5(e1)
-		for _, plant := range []*bool{&emit.PlantZeroFillUnread, &emit.PlantVersionReadLinear} {
-			*plant = true
-			_, err := buildAndRunNoExec(t, elem, "go")
-			*plant = false
-			if err == nil || !strings.Contains(err.Error(), "on entry") {
-				t.Errorf("a planted fault should refuse b[0] == 0 on entry: %v", err)
-			}
-		}
-	}()
 	refused := map[string]struct{ src, says string }{
 		"not inductive": {loop(" invariant 0 <= s && s <= i"), "at every iteration"},
 		"false on entry": {"use io\n\nexport fn main() {\n    loop i = 0, s = 1 invariant s == 0 {\n" +
@@ -125,26 +111,5 @@ func TestALoopsInvariantIsHoaresRule(t *testing.T) {
 		"        i >= 5 -> io.print_int(s)\n        else -> again(i + 1, s + 2)\n    }\n}\n"
 	if _, err := buildAndRunNoExec(t, twice, "go"); err == nil || !strings.Contains(err.Error(), "at every iteration") {
 		t.Errorf("s <= i with s rising by 2 should be refused as not kept, got %v", err)
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	for name, c := range map[string]struct {
-		plant  *bool
-		src    string
-		target string
-		builds bool // with the fault planted
-	}{
-		"the invariant unchecked":            {&emit.PlantInvariantUnchecked, twice, "go", true},
-		"the decided invariant erased":       {&core.PlantInvariantErased, held, "go", false},
-		"the mark read as a closure":         {&core.PlantMarkIsAClosure, lent, "go", false},
-		"a version without its length":       {&emit.PlantInPlaceNoLength, reader, "windows", false},
-		"a cell's value unbounded":           {&emit.PlantCellValueUnbounded, reader, "windows", false},
-		"an allocated rule without a length": {&emit.PlantRuleNoLength, held, "go", false},
-	} {
-		*c.plant = true
-		_, err := buildAndRunNoExec(t, c.src, c.target)
-		*c.plant = false
-		if (err == nil) != c.builds {
-			t.Errorf("with %s the program should build: %v, but got %v, so the test does not reach the rule", name, c.builds, err)
-		}
 	}
 }

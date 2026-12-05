@@ -3,8 +3,6 @@ package main
 import (
 	"strings"
 	"testing"
-
-	"oroboros/emit"
 )
 
 // A TABLE OF ASCII IS VALID UTF-8 (the words audit's item 2): every byte below
@@ -27,12 +25,5 @@ func TestATableOfASCIIIsValidUTF8(t *testing.T) {
 		"export fn main() { io.print_line(text(array { 200, 1 })) }\n"
 	if _, err := buildAndRunNoExec(t, bytes, "go"); err == nil || !strings.Contains(err.Error(), "utf8_valid") {
 		t.Errorf("a table of bytes known only in 0..255 should still be refused at utf8_decode: %v", err)
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantASCIINotInV = true
-	_, err := buildAndRunNoExec(t, src, "go")
-	emit.PlantASCIINotInV = false
-	if err == nil || !strings.Contains(err.Error(), "utf8_valid") {
-		t.Errorf("with a table of ASCII left to the atom the segment should be refused: %v", err)
 	}
 }

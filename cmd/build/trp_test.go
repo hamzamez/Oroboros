@@ -8,7 +8,6 @@ import (
 	"testing"
 
 	"oroboros/core"
-	"oroboros/ir"
 )
 
 // A DEFINITION TAKES AN OPTION (ADR 0165): a sum at a definition's parameter
@@ -189,13 +188,5 @@ export fn main() {
 		if got, err := build(target); err != nil || got != want {
 			t.Errorf("%s: %q, %v, want Go's %q", target, got, err, want)
 		}
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	ir.PlantPathSpelled = true
-	defer func() { ir.PlantPathSpelled = false }()
-	got, err := build("windows")
-	ir.PlantPathSpelled = false
-	if err == nil && got == want {
-		t.Errorf("with the path spelled by σ_J windows still answers Go's %q: the case cannot fail", want)
 	}
 }

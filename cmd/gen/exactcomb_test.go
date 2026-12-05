@@ -3,8 +3,6 @@ package main
 import (
 	"strings"
 	"testing"
-
-	"oroboros/emit"
 )
 
 // A WINDOW MESSAGE'S ANSWER IS ANY WORD, and no program knows more of it: an assertion below 5 and a read of a table at it are refused. Each
@@ -32,12 +30,5 @@ export fn main() {
 		if err == nil || !strings.Contains(err.Error(), "does not follow") {
 			t.Errorf("%s: want it refused, got %v", use, err)
 		}
-	}
-	emit.ResetEntailMemo()
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantCombinationWraps = true
-	defer func() { emit.PlantCombinationWraps = false; emit.ResetEntailMemo() }()
-	if _, err := surfaceGen(t, "windows", map[string]string{"p.oro": src("ignore(print.print_int(if k >= 0 { t[k] } else { 0 }))")}); err != nil {
-		t.Errorf("with the sums wrapped the read past the table's end is refused too (%v): the case cannot fail", err)
 	}
 }

@@ -5,8 +5,6 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
-
-	"oroboros/ir"
 )
 
 // fitProgram claims f's result in 0..2^200, whose one set by bit length (ADR
@@ -39,35 +37,4 @@ func runFit(t *testing.T, src, target string) (stopped bool, err error) {
 		return program("java", "-cp", art, "Main").Run() != nil, nil
 	}
 	return program(art).Run() != nil, nil
-}
-
-// A FIT IS THE PARTIAL IDENTITY (templates-research §2): fit_k = id on the
-// program's one set, ⊥ elsewhere, its declaration's form the identity and its
-// checked form the restriction, a term over the bignum's own sign and length
-// (or, on JavaScript, its floor shift), inlined where the fit stands
-// (ir/realize.go). On every host with a bignum, f(3) returns and f(7) stops.
-// THE PLANTED FAULT: the declared form printed for the checked one, and f(7)
-// returns past its set.
-func TestAFitsCheckIsItsMeaning(t *testing.T) {
-	defer oldPath()() // the old compiler's run-time fit (ADR 0029, a claim decided since ADR 0179): it goes at step 5(e1)
-	ir.PlantClaimAtRunTime = true
-	defer func() { ir.PlantClaimAtRunTime = false }()
-	for _, target := range []string{"go", "js", "java"} {
-		for i, want := range []bool{false, true} {
-			stopped, err := runFit(t, fitProgram(i), target)
-			if err != nil {
-				t.Errorf("%s, xs[%d]: refused: %v", target, i, err)
-				continue
-			}
-			if stopped != want {
-				t.Errorf("%s, xs[%d]: stopped %v, want %v", target, i, stopped, want)
-			}
-		}
-	}
-	ir.PlantCallCheckUnread = true
-	stopped, err := runFit(t, fitProgram(1), "go")
-	ir.PlantCallCheckUnread = false
-	if err != nil || stopped {
-		t.Errorf("the declared form printed: f(7) should return past its set; stopped %v, %v", stopped, err)
-	}
 }

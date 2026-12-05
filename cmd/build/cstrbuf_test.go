@@ -115,42 +115,24 @@ export fn main() {
 `
 	besideDialogs(t, dialog, "windows32", false)
 	func() { // the evaluator's: a schema over the payload sees nothing of the join that made it, and the dialog's 0 is not known
-		defer newPath()()
 		ir.PlantSchemaTableUnseen = true
 		defer func() { ir.PlantSchemaTableUnseen = false }()
 		if err := besideDialogsErr(t, dialog, "windows32"); err == nil {
 			t.Error("ir.PlantSchemaTableUnseen: the dialog's path at CreateFileA should be refused with the fault planted")
 		}
 	}()
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for _, f := range []struct {
 		name  string
 		plant *bool
 		src   string
 	}{
 		{"no variant", &emit.PlantNoCStringVariant, guarded},
-		{"the quantified where unread", &emit.PlantHostFormulaUnread, guarded},
-		{"no witness for an ∃ goal", &emit.PlantGoalExistsUninstantiated, guarded},
 	} {
 		*f.plant = true
 		_, err := buildAndRunNoExec(t, f.src, "windows")
 		*f.plant = false
 		if err == nil {
 			t.Errorf("%s: the window's text at CreateFileA should be refused with the fault planted", f.name)
-		}
-	}
-	for _, f := range []struct {
-		name  string
-		plant *bool
-	}{
-		{"the dialog's promise unread", &emit.PlantStructEnsureUnread},
-		{"a hypothesis's ∃ kept whole", &emit.PlantHypExistsKept},
-	} {
-		*f.plant = true
-		err := besideDialogsErr(t, dialog, "windows32")
-		*f.plant = false
-		if err == nil {
-			t.Errorf("%s: the dialog's path at CreateFileA should be refused with the fault planted", f.name)
 		}
 	}
 }
@@ -215,24 +197,14 @@ export fn main() { io.print_int(f(array { 7, 8, 0 })) }
 	for _, c := range []struct {
 		name  string
 		build func() error
-		plant *bool
 	}{
-		{"a common 0", func() error { return besideDialogsErr(t, common, "windows32") }, &emit.PlantSkolemShared},
-		{"a 0 past the claim's set", func() error { _, err := buildAndRunNoExec(t, past, "go"); return err }, &emit.PlantWitnessUnbounded},
+		{"a common 0", func() error { return besideDialogsErr(t, common, "windows32") }},
+		{"a 0 past the claim's set", func() error { _, err := buildAndRunNoExec(t, past, "go"); return err }},
 	} {
 		err := c.build()
 		if err == nil || !strings.Contains(err.Error(), "assert") {
 			t.Errorf("%s: want the assert refused, got %v", c.name, err)
 		}
-		func() {
-			defer oldPath()() // the refinement layer's Skolem constants and witnesses, the old compiler's: they go at step 5(e1)
-			*c.plant = true
-			err = c.build()
-			*c.plant = false
-			if err != nil {
-				t.Errorf("%s: with the fault planted the false claim should be accepted, so the rule is what refuses it: %v", c.name, err)
-			}
-		}()
 	}
 }
 
@@ -369,13 +341,5 @@ export fn main() {
 `
 	if _, err := besideTRP(t, picked, "windows32"); err != nil {
 		t.Errorf("the open dialog's path loaded: %v", err)
-	}
-	restore := oldPath() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantCResultUnbounded = true
-	_, err := besideTRP(t, trpLoad, "windows")
-	emit.PlantCResultUnbounded = false
-	restore()
-	if err == nil || !strings.Contains(err.Error(), "ReadFile") {
-		t.Errorf("with a C result unbounded the read's segment should be refused, got %v", err)
 	}
 }

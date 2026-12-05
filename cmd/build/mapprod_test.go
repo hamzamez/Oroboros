@@ -8,7 +8,6 @@ import (
 	"testing"
 
 	"oroboros/core"
-	"oroboros/emit"
 	"oroboros/ir"
 )
 
@@ -91,14 +90,11 @@ func TestAProductIsAMapsValue(t *testing.T) {
 			}
 		}
 	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for _, c := range []struct {
 		name, src, says string
 		plant           *bool
 	}{
-		{"the map left to lowering", tuples, "values where one is wanted", &emit.PlantMapProductsUnflattened},
 		{"the binder renamed without its projections", records, "is not imported", &core.PlantCaseBinderUnbound},
-		{"the payload given no shape", records, "record labels are not known", &core.PlantMapRecordUnshaped},
 		{"the value typed by its first slot", tuples, "W4", &ir.PlantSlotsUntyped},
 	} {
 		*c.plant = true

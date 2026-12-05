@@ -8,9 +8,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/ir"
 	"oroboros/planted"
 )
 
@@ -70,19 +67,6 @@ export fn main() {
 		if got, err := run(t, loop, target); err != nil || got != "30" {
 			t.Errorf("%s: the loop should print 30: %q, %v", target, got, err)
 		}
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	core.PlantCrashAtHeadStuck = true
-	_, err := runOnMayFail(t, put, "go")
-	core.PlantCrashAtHeadStuck = false
-	if err == nil || !strings.Contains(err.Error(), "frozen table") {
-		t.Errorf("with a crash at the head left stuck, put should be refused again: %v", err)
-	}
-	emit.PlantCrashExitHasNoComponents = true
-	_, err = runOnMayFail(t, loop, "go")
-	emit.PlantCrashExitHasNoComponents = false
-	if err == nil || !strings.Contains(err.Error(), "tuple pattern") {
-		t.Errorf("with a crash exit given no components, the loop should be refused again: %v", err)
 	}
 }
 
@@ -166,13 +150,6 @@ export fn main() {
 	}
 	if !planted.Due(t) {
 		return
-	}
-	defer oldPath()() // the evaluator's empty join gives the loop ⊥ itself (ADR 0090): the decision's fault shows on the old path
-	ir.PlantNeverIsTop = true
-	_, err = crashOn(t, sum, "windows")
-	ir.PlantNeverIsTop = false
-	if _, built := err.(*exec.ExitError); built || err == nil {
-		t.Errorf("with a loop that never exits read as ⊤, windows should refuse it again: %v", err)
 	}
 }
 

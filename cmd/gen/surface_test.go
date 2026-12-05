@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"oroboros/core"
-	"oroboros/emit"
 	"oroboros/ir"
 )
 
@@ -115,13 +114,6 @@ func TestATelescopeIsASeparation(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "is not a type") {
 		t.Errorf("with the range as written: %v; want no type", err)
 	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	emit.PlantNoTelescopeHull = true
-	_, err = onGo(t, src)
-	emit.PlantNoTelescopeHull = false
-	if err == nil || !strings.Contains(err.Error(), "arbitrary precision") {
-		t.Errorf("with the end left open: %v; want i above the word", err)
-	}
 }
 
 // A MODULE FILE MAY HOLD AN UNDERSCORE (finding 16): a path is a file's name,
@@ -154,12 +146,6 @@ func TestARuleAtTheBoundaryIsItsExtension(t *testing.T) {
 		if _, err := surfaceGen(t, tg, map[string]string{"p.oro": src}); err != nil {
 			t.Fatalf("a rule returned on %s: %v", tg, err)
 		}
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	emit.PlantRuleAtBoundary = true
-	defer func() { emit.PlantRuleAtBoundary = false }()
-	if _, err := onGo(t, src); err == nil || !strings.Contains(err.Error(), "never allocated") {
-		t.Errorf("with the rule unallocated: %v; want it refused", err)
 	}
 }
 

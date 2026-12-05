@@ -40,12 +40,4 @@ func TestAKeptCallIsNoOperationOfTheTarget(t *testing.T) {
 	if got, err := runOnMayFail(t, src, "windows"); !says(err, want+"|[i] is an indexing, and i < 5 is false here") {
 		t.Errorf("with lt kept, the read past the table must be refused as it is inlined: got %q, %v", got, err)
 	}
-	defer oldPath()() // the old compiler's keeping (ADR 0113), whose fault this is: it goes at step 5(e1)
-	ir.PlantKeptCallByName = true
-	got, err := runOnMayFail(t, src, "windows")
-	ir.PlantKeptCallByName = false
-	if err != nil {
-		t.Errorf("with the kept call read by its name, lt is taken for <, and the program compiles: the witness cannot fail: %v", err)
-	}
-	_ = got
 }

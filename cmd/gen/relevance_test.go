@@ -3,8 +3,6 @@ package main
 import (
 	"strings"
 	"testing"
-
-	"oroboros/presburger"
 )
 
 // A PROVEN ASSERTION COSTS NOTHING (presburger.Valid's component): an `assert`
@@ -33,12 +31,5 @@ func TestAProvenAssertionCostsNothing(t *testing.T) {
 	if _, err := surfaceGen(t, "go", map[string]string{"p.oro": law("(x - y) % 10")}); err == nil ||
 		!strings.Contains(err.Error(), "does not follow") {
 		t.Errorf("(x − y) %% 10 is not transitive, and its law should be refused: %v", err)
-	}
-	defer oldPath()() // the fault is in Valid, the old compiler's route; the evaluator's prover factors by SatisfiesAll itself
-	presburger.PlantRelevanceOff = true
-	_, err := surfaceGen(t, "go", map[string]string{"p.oro": law("x % 10 - y % 10")})
-	presburger.PlantRelevanceOff = false
-	if err == nil {
-		t.Error("with every hypothesis decided with the goal the second law should be refused: the witness cannot fail")
 	}
 }

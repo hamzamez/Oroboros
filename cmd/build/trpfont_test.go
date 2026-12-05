@@ -3,10 +3,6 @@ package main
 import (
 	"strings"
 	"testing"
-
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/ir"
 )
 
 // trpFont gives a control's text a font and asks for it back; the dialog is not opened.
@@ -83,7 +79,7 @@ export fn main() {
 
 // TINYRETROPAD'S FONT IN J (examples/trp/font.oro), on both triples: Courier, bold and slanted, 15.5 points, and a size no font has refused.
 func TestTinyRetroPadsFont(t *testing.T) {
-	trpModule(t, trpFont, "1 0 310 3 67 114 0", &core.PlantProductsMarkKept, []struct{ from, to string }{
+	trpModule(t, trpFont, "1 0 310 3 67 114 0", nil, []struct{ from, to string }{ // its fault, core.PlantProductsMarkKept, the old compiler's
 		{"where len(lf.lfFaceName) == 32 {\n    heavy", "where len(lf.lfFaceName) == 33 {\n    heavy"}, // the control's face is 32 bytes
 		{"if points < 0 || points > 2^30 - 1", "if points > 2^30 - 1"},                                 // a size below 0
 	})
@@ -129,15 +125,6 @@ func TestTinyRetroPadsMenus(t *testing.T) {
 		{`(0, ""), (57877`, `(0 - 1, ""), (57877`},               // a command below 0
 		{`"&Save"), (57859`, `"&Save" ++ string_of(0)), (57859`}, // a text with a NUL
 	})
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	for name, p := range map[string]*bool{"PlantMixedTupleInterleaved": &emit.PlantMixedTupleInterleaved, "PlantRangesUnflattened": &ir.PlantRangesUnflattened} {
-		*p = true
-		_, err := besideTRP(t, trpMenus, "windows")
-		*p = false
-		if err == nil {
-			t.Errorf("%s: the module is accepted: the case cannot fail", name)
-		}
-	}
 }
 
 // trpGoTo runs the Go To dialog three times, each ended by the program itself as it begins, and moves a control's caret to a line.
@@ -208,11 +195,9 @@ func trpModule(t *testing.T, src, want string, plant *bool, falses []struct{ fro
 		}
 	}
 	if plant != nil {
-		restore := oldPath() // the modules' faults are the old compiler's (core's): they go at step 5(e1)
 		*plant = true
 		_, err := besideTRP(t, src, "windows")
 		*plant = false
-		restore()
 		if err == nil {
 			t.Error("under its fault the module is accepted: the case cannot fail")
 		}

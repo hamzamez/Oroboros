@@ -66,6 +66,9 @@ func claimsBy(sig *core.Sig, unfold func(string) string) bool {
 		if strings.HasPrefix(p.Type, "buffer ") && saysOf(p.Type) {
 			return true
 		}
+		if el := core.CellElem(p.Type); el != "" && saysOf(el) && !PlantCellLeftUnclaimed {
+			return true
+		}
 	}
 	says := func(ty string) bool { return saysOf(ty) }
 	for _, r := range sig.Results {
@@ -282,6 +285,27 @@ func (e *ev) owesOwn(name string, sig *core.Sig, as, before []Val, r Val) {
 		if _, ok := as[i].(place); ok && core.ArrayElem(p.Type) != "" && saysOf(p.Type) {
 			e.owesSet(name, as[i], p.Type)
 		}
+		// AND IN A CELL (ADR 0197; spec/local.md §5): `x ∈ S inout` lends a place whose every value is in S, the caller's
+		// after the call as before, so what the body leaves there owes S, as a buffer's elements do. `fn bump(x ∈ 0..5 inout,
+		// k ∈ 0..9) { x := k }` compiled, and its caller believed x in 0..5. PlantCellLeftUnclaimed.
+		// (a cell held in a callback's static slot owes its set at every write already, leaf by leaf: save)
+		if pl, ok := as[i].(place); ok && !PlantCellLeftUnclaimed {
+
+			if _, held := e.store[pl.l].(slot); held {
+				continue
+			}
+			if el := core.CellElem(p.Type); el != "" && saysOf(el) {
+				if u := e.tg.UnfoldType("", el); u != "" && strings.HasPrefix(u, "int") {
+					el = u
+				}
+				x := as[i]
+				f, args, why := e.formula(func() Val { return prop{e.inSet(e.read(x), el)} })
+				if f == nil {
+					e.refuse("%s: what it leaves in %s, in %s, is not decided: %s", core.ShowName(name), p.Name, core.ShowSet(el), why)
+				}
+				e.requireSaying(f, args, name, e.what(f, args)+" of what it leaves in "+p.Name, "the body does not establish "+resultIn("cell "+el, 0), "")
+			}
+		}
 	}
 	if t := sig.Stated(); t != nil {
 		e.ofResult(name, sig, t, as, before, r, false)
@@ -363,6 +387,9 @@ func resultIn(ty string, component int) string {
 	if el, ok := strings.CutPrefix(ty, "buffer "); ok { // a lent buffer's, what the call leaves there (ADR 0197)
 		return "that what it leaves in the buffer it is lent is in " + core.ShowSet("array "+el)
 	}
+	if el, ok := strings.CutPrefix(ty, "cell "); ok { // and a lent cell's
+		return "that what it leaves in the cell it is lent is in " + core.ShowSet(el)
+	}
 	lo, hi, ok := core.RangeEnds(ty)
 	if !ok {
 		return "that its result is in " + core.ShowSet(ty)
@@ -376,6 +403,9 @@ func resultIn(ty string, component int) string {
 	}
 	return strings.Join(ps, " && ")
 }
+
+// PlantCellLeftUnclaimed owes nothing of what a definition leaves in a cell it is lent (TestWhatACellIsLeftHoldingIsClaimed).
+var PlantCellLeftUnclaimed bool
 
 // PlantSumComponentWhole numbers a sum among the results as one component (TestAnEnsureNamesAComponent).
 var PlantSumComponentWhole bool

@@ -4,8 +4,6 @@ import (
 	"fmt"
 	"strings"
 	"testing"
-
-	"oroboros/core"
 )
 
 // AN EXIT'S COMPONENT IS EVALUATED (the book's finding 227), whether or not what takes the exit apart reads it: a selection of a loop's
@@ -40,36 +38,22 @@ func TestAnExitsComponentIsEvaluated(t *testing.T) {
 	if a, b, c := strings.Index(code, "100"), strings.Index(code, "200"), strings.Index(code, "300"); err != nil || a < 0 || a > b || b > c {
 		t.Errorf("a store's value prints first: %v\n%s", err, code)
 	}
-	src := f("    (a, b) = loop i = 0 { i >= 10 -> (4, 1); n == i -> ({ " + pr + "; 7 }, 2); else -> again(i + 1) }\n    b")
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	core.PlantSelectedEffectDropped = true
-	code, _ = onGo(t, src)
-	core.PlantSelectedEffectDropped = false
-	if strings.Contains(code, "Println") {
-		t.Error("with a selection taking what it reads alone the exit still prints: the case cannot fail")
-	}
 }
 
 // WHAT A TUPLE PATTERN TAKES APART IS EVALUATED ONCE (the book's finding 229): a conditional's one arm, a loop's body, a case's arm. Each was
 // read as a call, whose arguments are evaluated, so both arms of `(a, b) = if c { o := 2; (7, 2) } else { (1, 2) }` wrote o, and a loop or a case that
 // wrote a cell there was refused with no reason.
 func TestAPatternsValueIsEvaluatedOnce(t *testing.T) {
-	// the old reducer's text and fault (finding 229, a term read as a call); the evaluator evaluates an arm once by construction,
-	// its code read 2026-12-04: `if v0 > 3 { v4, v5 = 7, 2 } else { v4, v5 = 1, 1 }; return v4 + 2 + v5`, 11 and 4
-	defer oldPath()()
+	// the evaluator evaluates an arm once by construction: run at n = 3, the arm not taken writes nothing (4), and with the
+	// threshold below 3 the arm taken writes o (11)
 	f := func(b string) string {
 		return "export fn f(n ∈ 0..9) (Int) {\n    var o := 1\n    var p := 'none\n    if n > 100 { p := 'some(n) }\n" + b + "\n}\n"
 	}
 	pair := f("    (a, b) = if n > 3 { o := 2; (7, 2) } else { (1, 2) }\n    a + b + o")
-	code, err := onGo(t, pair)
-	if err != nil || !strings.Contains(code, "return 11") || !strings.Contains(code, "return 4") {
-		t.Errorf("a conditional: want 11 and 4, got %v\n%s", err, code)
-	}
-	core.PlantPatternsValueACall = true
-	code, _ = onGo(t, pair)
-	core.PlantPatternsValueACall = false
-	if strings.Contains(code, "return 4") {
-		t.Error("with the conditional read as a call it still answers right: the case cannot fail")
+	for cond, want := range map[string]string{"n > 3": "4", "n > 2": "11"} {
+		if got, err := onNode(t, strings.Replace(pair, "n > 3", cond, 1)); err != nil || got != want {
+			t.Errorf("a conditional at %s: %q, %v; want %s", cond, got, err, want)
+		}
 	}
 	for what, b := range map[string]string{
 		"a loop":        "    (a, b) = loop i = 0 { i >= 10 -> (4, 1); n == i -> { o := 2; (7, 2) }; else -> again(i + 1) }\n    a + b + o",
@@ -98,13 +82,6 @@ func TestAGuardOfSeveralConditionsIsTheJoins(t *testing.T) {
 		if _, err := onGo(t, src); err != nil {
 			t.Errorf("%s: %v", what, err)
 		}
-		defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-		core.PlantPhiGuardPushed = true
-		_, err := onGo(t, src)
-		core.PlantPhiGuardPushed = false
-		if err == nil || !strings.Contains(err.Error(), "step limit") {
-			t.Errorf("%s: with a guard taken apart as a product it should pass the step limit, got %v", what, err)
-		}
 	}
 }
 
@@ -114,12 +91,5 @@ func TestAPhisComponentsHaveTheirShapes(t *testing.T) {
 		"    if 3 < 4 { if n < 8 { qs[6].x := 1; r.x := 2 } }\n    qs[n].x + r.x\n}\n"
 	if _, err := onGo(t, src); err != nil {
 		t.Error(err)
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	core.PlantPhiUnshaped = true
-	_, err := onGo(t, src)
-	core.PlantPhiUnshaped = false
-	if err == nil || !strings.Contains(err.Error(), "record labels are not") {
-		t.Errorf("with a φ's components unshaped: want it refused, got %v", err)
 	}
 }

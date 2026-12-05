@@ -26,14 +26,13 @@ import (
 // collected once they end. Planted: a global that keeps a registry's target.
 func TestAVersionIsOneValueOfItsTargetWhichIsFreed(t *testing.T) {
 	corpus := [][2]string{{"examples/io/freq.oro", "windows"}, {"examples/io/wc.oro", "windows"}, {"examples/io/wc.oro", "go"}}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	build := func(corpus [][2]string) (analyses, states, twice int, freed bool) {
 		emit.PlantDigestWholeTarget = true
 		seen := map[int64]string{}
 		bad := map[int64]bool{}
 		var collected atomic.Int64
 		var last *emit.Target
-		of, kept := 0, 0
+		of := 0
 		ir.AnalysisVersionLog = func(tg *emit.Target) {
 			if !tg.Sealed() {
 				return
@@ -61,10 +60,6 @@ func TestAVersionIsOneValueOfItsTargetWhichIsFreed(t *testing.T) {
 			if err := run("../../targets", "../../"+c[0], c[1], exe, "../../lib", false, false, ""); err != nil {
 				t.Fatalf("%s on %s: %v", c[0], c[1], err)
 			}
-			kept += len(ir.LastKept())
-		}
-		if kept == 0 {
-			t.Fatal("no build kept a definition, so the test cannot see Keep's writes")
 		}
 		last, ir.AnalysisVersionLog = nil, nil
 		for i := 0; i < 40 && collected.Load() < int64(of); i++ {
@@ -85,9 +80,10 @@ func TestAVersionIsOneValueOfItsTargetWhichIsFreed(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
+	// a write the evaluator makes in a compile: a callback the host keeps, its address a primitive of the target (ir/callback.go);
+	// the old compiler's keeping wrote in every build, the evaluator only here (5(e1))
 	emit.PlantPrimNoVersion = true
-	_, _, twice, _ = build(corpus[1:2])
+	_, _, twice, _ = build([][2]string{{"examples/native/wndproc-win.oro", "windows"}})
 	emit.PlantPrimNoVersion = false
 	if twice == 0 {
 		t.Error("with writes taking no version some version should have two values, so the witness can fail")

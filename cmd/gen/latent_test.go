@@ -3,8 +3,6 @@ package main
 import (
 	"strings"
 	"testing"
-
-	"oroboros/core"
 )
 
 // A CALL OF A FUNCTION NOT YET KNOWN IS MADE (the book's finding 235), once, where it is written: a definition's parameter, what hands one on, a
@@ -50,32 +48,16 @@ func TestACallOfAnUnknownFunctionIsMade(t *testing.T) {
 	if a, b := strings.Index(code, "(100)"), strings.Index(code, "(200)"); err != nil || a < 0 || a > b {
 		t.Errorf("two calls in order: %v\n%s", err, code)
 	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	core.PlantLatentUnread = true
-	code, _ = onGo(t, "use io\n"+progs["in a loop"].src)
-	core.PlantLatentUnread = false
-	if strings.Contains(code, "Println") {
-		t.Error("with an unknown function's call pure it is still made: the case cannot fail")
-	}
 }
 
 // AN EXPANDED DEFINITION CAPTURES NOTHING (the book's finding 234): a definition applied to a λ that reads or writes a cell is put where its
 // call stands (ADR 0144), its own names apart from all the λ's. `n = m + 5; f(n) + n` read its n for the caller's cell n.
 func TestAnExpandedDefinitionCapturesNothing(t *testing.T) {
-	// the old reducer's text and fault (finding 234, names captured on expansion); the evaluator's environments are positional,
-	// its code read 2026-12-04: `v2 := 1 + v0; v4 := v0 + 5; return (v2 + v4 + v4) * 100 + v2`, the cell's n beside search's
-	defer oldPath()()
+	// the evaluator's environments are positional: at m = 3 the cell's n is 4 and search's own is 8, so f(n) + n is 12 + 8 and
+	// main answers 2004 (a capture would read search's n in the λ, 2404)
 	const src = "fn search(m, f) { n = m + 5\n  f(n) + n }\nexport fn main(m ∈ 0..9) (Int) { var n := 1\n  n := n + m\n  x = search(m, fn(d) { n + d })\n  x * 100 + n }\n"
-	const right = "v10 := (1 + v0)"
-	code, err := onGo(t, src)
-	if err != nil || !strings.Contains(code, right) {
-		t.Errorf("a cell read: %v\n%s", err, code)
-	}
-	core.PlantExpandedCaptures = true
-	code, _ = onGo(t, src)
-	core.PlantExpandedCaptures = false
-	if strings.Contains(code, right) {
-		t.Error("with the definition's names kept the cell is still read: the case cannot fail")
+	if got, err := onNode(t, src); err != nil || got != "2004" {
+		t.Errorf("a cell read: %q, %v; want 2004", got, err)
 	}
 	for what, c := range map[string]string{
 		"a written cell":        "fn search(f) () { n = 5\n ignore(f(n)) }\nexport fn main(m ∈ 0..9) (Int) { var n := 0\n search(fn(d) { n := n + d; true })\n n }\n",

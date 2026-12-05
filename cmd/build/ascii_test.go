@@ -6,7 +6,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
 	"oroboros/ir"
 )
 
@@ -60,12 +59,6 @@ func TestASCIIObservesALiveBuffer(t *testing.T) {
 		"    print.print_str(ascii(b, 0, 1) ++ ascii(b, 2, 2))\n}\n"
 	if out, err := buildAndRun(t, src, "windows", ""); err != nil || strings.TrimSpace(out) != "-00" {
 		t.Errorf("two ι of one live buffer: %q, %v", out, err)
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantObserverFault = true
-	defer func() { emit.PlantObserverFault = false }()
-	if _, err := buildAndRun(t, src, "windows", ""); err == nil || !strings.Contains(err.Error(), "handed on") {
-		t.Errorf("with ι not an observer, want the second refused as a use after handing on; got %v", err)
 	}
 }
 

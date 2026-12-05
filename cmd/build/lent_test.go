@@ -5,9 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
 	"oroboros/emit"
-	"oroboros/planted"
 )
 
 // WHAT A WINDOW PROCEDURE IS LENT (ADR 0200). message(m, w, l) is a symbol of the logic that only Windows gives, in the
@@ -64,14 +62,12 @@ func TestAWindowProcedureReadsWhatItIsLent(t *testing.T) {
 		t.Errorf("not stated in the header: want %s, got %q, %v", want, got, err)
 	}
 	// THE FAULTS
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for _, p := range []struct {
 		name  string
 		plant *bool
 	}{
 		{"the claim's where unread", &emit.PlantClaimWhereUnread},
 		{"a spec's name in a claim as written", &emit.PlantSpecNameBare},
-		{"a promise about a struct answered unread", &emit.PlantFreshStructEnsureUnread},
 	} {
 		*p.plant = true
 		_, err := buildOnly(t, src, "windows")
@@ -79,31 +75,6 @@ func TestAWindowProcedureReadsWhatItIsLent(t *testing.T) {
 		if err == nil {
 			t.Errorf("with %s the program should be refused, so the witness can fail", p.name)
 		}
-	}
-	for _, p := range []struct {
-		name  string
-		plant *bool
-		src   string
-	}{
-		{"a spec let stand in a computation", &core.PlantSpecComputed, with("m == wm_create ->", "m == wm_create && winuser.message(m, w, l) ->")},
-		{"a spec let stand in an invariant", &core.PlantSpecInvariant, with("            say(c.cx)\n", "            say(loop i = 0 invariant winuser.message(m, w, l) { i > 3 -> i; else -> again(i + 1) })\n")},
-	} {
-		*p.plant = true
-		_, err := buildOnly(t, p.src, "windows")
-		*p.plant = false
-		if err != nil && strings.Contains(err.Error(), "is the logic's") {
-			t.Errorf("with %s the refusal should not be this one: %v", p.name, err)
-		}
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantSpecOwesRange = true
-	_, err = buildOnly(t, kept, "windows")
-	emit.PlantSpecOwesRange = false
-	if err == nil || !strings.Contains(err.Error(), "`step~at1` requires") {
-		t.Errorf("with a spec's arguments marked, the claim on step's own call should not follow: %v", err)
-	}
-	if !planted.Due(t) {
-		return
 	}
 	// a pointer carried by an integer passed as the integer is two arguments on i686
 	emit.PlantAddressUncarried = true
@@ -137,21 +108,6 @@ func TestAMessageIsDispatchedWhereItCameFrom(t *testing.T) {
 		// the evaluator says the fields by their names, the old by their values (owed: a record's fields substituted at a `where`)
 		if _, err := buildOnly(t, strings.Replace(src, call, "winuser.DispatchMessageA("+c.arg+")", 1), "windows"); !says(err, c.why+"|DispatchMessageA requires `windows/winuser`.queued(msg.message, msg.wParam, 1234567) == 1, which does not follow|DispatchMessageA requires `windows/winuser`.queued(78, 0, 1234567) == 1") {
 			t.Errorf("%s: want refused (%s), got %v", c.name, c.why, err)
-		}
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	for _, p := range []struct {
-		name  string
-		plant *bool
-	}{
-		{"a field read through a reference opaque", &emit.PlantRefFieldOpaque},
-		{"a promise over one leaf alone", &emit.PlantOneLeafPromise},
-	} {
-		*p.plant = true
-		_, err := buildOnly(t, src, "windows")
-		*p.plant = false
-		if err == nil {
-			t.Errorf("with %s the loop should be refused, so the witness can fail", p.name)
 		}
 	}
 }

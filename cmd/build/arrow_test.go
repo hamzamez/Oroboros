@@ -5,8 +5,6 @@ import (
 	"testing"
 
 	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/ir"
 )
 
 const arrowLaws = "    where (∀ u ∈ Int : ∀ v ∈ Int : c(u, v) == -c(v, u)) &&\n" +
@@ -98,22 +96,13 @@ func TestAComparatorIsAPureArrow(t *testing.T) {
 	if out, err := runOn(t, pickSrc, "go"); err != nil || out != "7" {
 		t.Errorf("a claim over an impure arrow: %q, %v; want 7", out, err)
 	}
-	defer oldPath()() // the old checker's faults; the evaluator's are TestAPureArrowsArgumentIsAFunction's
 	for _, f := range []struct {
 		name string
 		on   *bool
 		src  string
 		says string // "" when the fault accepts what is refused
 	}{
-		{"the arrow's purity ignored", &emit.PlantArrowPurityIgnored, max3Src, "does not establish its `ensure`"},
-		{"a symbol's let unread", &emit.PlantSymbolLetsUnread, max3Src, "does not establish its `ensure`"},
-		{"the symbol's applications opaque", &emit.PlantUninterpretedOpaque, max3Src, "does not establish its `ensure`"},
-		{"the claim refused as over an unclaimed function", &ir.PlantArrowClaimRefused, pickSrc, "no set to decide it over"},
 		{"the codomain dropped", &core.PlantArrowCodomainDropped, codomainSrc, "does not establish"},
-		{"the argument's purity unowed", &core.PlantArrowArgPurityUnowed, refused[3].src, ""},
-		// accepted at its definition, and false where its caller's value is computed
-		{"a pure arrow's bounds left to the intervals", &emit.PlantArrowBoundsToIntervals, falseBound, "a proven claim's `where` is false"},
-		{"a fact over c shown raw", &emit.PlantAppsShownRaw, strings.Replace(max3Src, arrowLaws, "", 1), "app(c m z)"},
 	} {
 		*f.on = true
 		_, err := buildAndRunNoExec(t, f.src, "go")

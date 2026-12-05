@@ -4,10 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/emit"
 	"oroboros/eval"
-	"oroboros/ir"
 )
 
 // A DEFINITION'S `ensure` IS A FACT OF ITS CALLER (core/ensured.go, the book's 159), and
@@ -76,17 +73,6 @@ fn p(n ∈ 0..100) (r ∈ P) ensure r.l <= r.h {
 			}
 		}
 	}
-	func() {
-		defer oldPath()() // the old reducer's faults: their rules and these witnesses go at step 5(e1)
-		for what, plant := range map[string]*bool{"forgotten": &core.PlantEnsureForgotten, "erased": &core.PlantProvenErased} {
-			*plant = true
-			_, err := runOnMayFail(t, block, "go")
-			*plant = false
-			if err == nil || !strings.Contains(err.Error(), "does not follow") {
-				t.Errorf("%s: want the index refused, got %v", what, err)
-			}
-		}
-	}()
 	// a claim false of one argument is refused at its definition, whoever calls it
 	bad := strings.Replace(block, "ensure r > n", "ensure r > n + 1", 1)
 	if _, err := runOnMayFail(t, bad, "go"); err == nil || !strings.Contains(err.Error(), "ensure") {
@@ -107,19 +93,6 @@ export fn main() {
 `
 	if _, err := runOnMayFail(t, lent, "go"); err == nil {
 		t.Error("a lent buffer's old value read as its new one: want the assertion refused")
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	core.PlantEnsureAnyValue = true
-	got, err := runOnMayFail(t, lent, "go")
-	core.PlantEnsureAnyValue = false
-	emit.PlantLentResultWhole = true
-	_, lerr := runOnMayFail(t, strings.Replace(lent, "assert r == b[0]", "", 1), "go")
-	emit.PlantLentResultWhole = false
-	if lerr == nil || !strings.Contains(lerr.Error(), "does not establish") {
-		t.Errorf("a claim on the one result beside a buffer, read of the tuple: want it refused, got %v", lerr)
-	}
-	if err != nil {
-		t.Errorf("a lent buffer's value after the call taken for the one before: want the false assertion accepted, got %q, %v", got, err)
 	}
 }
 
@@ -162,19 +135,6 @@ export fn main() {
 		if _, err := runOnMayFail(t, s, "go"); err == nil || !strings.Contains(err.Error(), "establish") {
 			t.Errorf("%s, false: want it refused, got %v", what, err)
 		}
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	core.PlantLentAscribedWhole = true
-	_, herr := runOnMayFail(t, good["a half-line"], "go")
-	core.PlantLentAscribedWhole = false
-	if herr == nil || !strings.Contains(herr.Error(), "2 values where one is wanted") {
-		t.Errorf("the ascription of the whole tuple: want it refused, got %v", herr)
-	}
-	ir.PlantLentResultAlone = true
-	_, err := runOnMayFail(t, good["a set"], "go")
-	ir.PlantLentResultAlone = false
-	if err == nil || !strings.Contains(err.Error(), "declares 1 result(s)") {
-		t.Errorf("lowered with its one result: want it refused, got %v", err)
 	}
 }
 
@@ -230,13 +190,6 @@ fn both(a ∈ Array(0..9) linear, b ∈ Array(0..9) linear) () where len(a) > 0 
 			t.Errorf("%s: want it refused", what)
 		}
 		if what == "one taken for the other" {
-			defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-			emit.PlantPrimedComponentShifted = true
-			_, err := runOnMayFail(t, s, "go")
-			emit.PlantPrimedComponentShifted = false
-			if err != nil {
-				t.Errorf("one lent buffer's value for another's: want the false claim accepted, got %v", err)
-			}
 		}
 	}
 	// a store after a call that hands the buffer back beside its answer
@@ -244,32 +197,14 @@ fn both(a ∈ Array(0..9) linear, b ∈ Array(0..9) linear) () where len(a) > 0 
 	if got, err := runOn(t, after, "go"); err != nil || got != "10" {
 		t.Errorf("a store after: %q, %v; want 10", got, err)
 	}
-	for what, p := range map[string]struct {
-		plant *bool
-		src   string
-		want  string
-	}{
-		"a loop's tuple frozen":    {&emit.PlantLoopsTupleFrozen, after, "a frozen table"},
-		"a version's store unread": {&emit.PlantStoreLetUnread, prog("    both(b, c)\n    io.print_int(b[0])\n"), "does not establish"},
-		"a claim a closure":        {&core.PlantClaimIsAClosure, prog("    fill(b, 4)\n    c[0] := 1\n    b[1] := 0\n    io.print_int(b[0] + c[0])\n"), "a function that mentions a cell"},
+	// each compiles (the old compiler's three faults beside them went at 5(e1))
+	for what, src := range map[string]string{
+		"a loop's tuple frozen": after,
+		"a claim a closure":     prog("    fill(b, 4)\n    c[0] := 1\n    b[1] := 0\n    io.print_int(b[0] + c[0])\n"),
 	} {
-		if what != "a version's store unread" {
-			if _, err := runOn(t, p.src, "go"); err != nil {
-				t.Errorf("%s: %v", what, err)
-			}
+		if _, err := runOn(t, src, "go"); err != nil {
+			t.Errorf("%s: %v", what, err)
 		}
-		*p.plant = true
-		_, err := runOnMayFail(t, p.src, "go")
-		*p.plant = false
-		if err == nil || !strings.Contains(err.Error(), p.want) {
-			t.Errorf("%s: want it refused (%s), got %v", what, p.want, err)
-		}
-	}
-	core.PlantPrimedIsTheOld = true
-	_, err := runOnMayFail(t, prog("    fill(b, 4)\n    assert b[3] == 4\n    io.print_int(b[0])\n"), "go")
-	core.PlantPrimedIsTheOld = false
-	if err == nil || !strings.Contains(err.Error(), "assert") {
-		t.Errorf("no value at the caller: want the assertion refused, got %v", err)
 	}
 }
 
@@ -296,16 +231,7 @@ export fn main() {
 	if _, err := runOnMayFail(t, src, "go"); err == nil || !strings.Contains(err.Error(), "writes a place") {
 		t.Errorf("an assertion that writes: want it refused, got %v", err)
 	}
-	restore := oldPath() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	core.PlantAssertedWriteLost = true
-	_, err := runOnMayFail(t, src, "go")
-	core.PlantAssertedWriteLost = false
-	restore()
-	if err != nil && strings.Contains(err.Error(), "writes a place") {
-		t.Errorf("the plant unseen: %v", err)
-	}
 	func() { // the evaluator's: a claim decided as a formula, its write taken and lost
-		defer newPath()()
 		eval.PlantClaimWriteTaken = true
 		defer func() { eval.PlantClaimWriteTaken = false }()
 		if _, err := runOnMayFail(t, src, "go"); err != nil && strings.Contains(err.Error(), "writes a place") {

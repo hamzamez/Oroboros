@@ -1,10 +1,7 @@
 package main
 
 import (
-	"strings"
 	"testing"
-
-	"oroboros/ir"
 )
 
 // A KEPT PARAMETER OF NO SET IS INLINED (ADR 0113's P4 net). The book's chapter
@@ -21,12 +18,5 @@ func TestAKeptParameterOfNoSetIsInlined(t *testing.T) {
 	src := "../../docs/book/code/state/insertion.oro"
 	if err := run("../../targets", src, "windows", t.TempDir()+"/p.exe", "../../lib", false, false, ""); err != nil {
 		t.Fatalf("sort on windows: %v", err)
-	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	ir.PlantKeepAnyParam = true
-	defer func() { ir.PlantKeepAnyParam = false }()
-	if err := run("../../targets", src, "windows", t.TempDir()+"/p.exe", "../../lib", false, false, ""); err == nil ||
-		!strings.Contains(err.Error(), "ptr where i64") {
-		t.Errorf("with the parameter kept as any: %v; want the printer's refusal", err)
 	}
 }

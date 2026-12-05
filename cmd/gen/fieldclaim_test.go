@@ -1,10 +1,7 @@
 package main
 
 import (
-	"strings"
 	"testing"
-
-	"oroboros/core"
 )
 
 // A CLAIM READS A RECORD PARAMETER'S FIELD (the book's finding 202): `p.x` in a header is p's projection, as it is in the body (ADR 0128
@@ -40,23 +37,6 @@ func TestAClaimReadsARecordsField(t *testing.T) {
 		if _, err := onGo(t, c.no); !says(err, "does not|, which is false") { // open, or refuted
 			t.Errorf("%s, false: want it refused, got %v", c.what, err)
 		}
-		restore := oldPath() // the old reducer's faults: their rules and these witnesses go at step 5(e1)
-		core.PlantClaimsFieldName = true
-		_, err := onGo(t, c.yes)
-		core.PlantClaimsFieldName = false
-		if err == nil {
-			t.Errorf("%s: with the field a name of its own it is accepted: the case cannot fail", c.what)
-		}
-		if strings.Contains(c.what, "nested") {
-			// and not read again at the end (putorder-2026-12-01), where it is hoisted
-			core.PlantClaimsFieldStuck, core.PlantHoistedUnread = true, true
-			_, err = onGo(t, c.yes)
-			core.PlantClaimsFieldStuck, core.PlantHoistedUnread = false, false
-			if err == nil {
-				t.Errorf("%s: with the projection left it is accepted: the case cannot fail", c.what)
-			}
-		}
-		restore()
 	}
 	// a parameter's name is the parameter's, whatever a module is called beside it
 	const shadow = "use io\nfn f(io ∈ " + set + ") (Int) where io.x < io.y { io.y - io.x }\nexport fn g(n ∈ 0..8) (Int) { f(record { x : n, y : 9 }) }\n"

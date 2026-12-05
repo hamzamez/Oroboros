@@ -4,7 +4,7 @@ package eval
 
 import "oroboros/core"
 
-// 71 planted faults, registered so that a memo can key on the active ones.
+// 74 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAddressNoKind":            &PlantAddressNoKind,
@@ -16,12 +16,14 @@ func init() {
 		"PlantArrowDomainUnread":        &PlantArrowDomainUnread,
 		"PlantAscribedConstantUnread":   &PlantAscribedConstantUnread,
 		"PlantAssertUnwritten":          &PlantAssertUnwritten,
+		"PlantBeforeAlways":             &PlantBeforeAlways,
 		"PlantBinderMarkUnread":         &PlantBinderMarkUnread,
 		"PlantBoxTakesAnyTable":         &PlantBoxTakesAnyTable,
 		"PlantCallbackAnswerUnread":     &PlantCallbackAnswerUnread,
 		"PlantCallbackUseCountedEval":   &PlantCallbackUseCountedEval,
 		"PlantCasePartsOwed":            &PlantCasePartsOwed,
 		"PlantCaseShapeUnsaid":          &PlantCaseShapeUnsaid,
+		"PlantCellLeftUnclaimed":        &PlantCellLeftUnclaimed,
 		"PlantClaimSaidAsParameter":     &PlantClaimSaidAsParameter,
 		"PlantClaimUnsaid":              &PlantClaimUnsaid,
 		"PlantClaimWriteTaken":          &PlantClaimWriteTaken,
@@ -41,6 +43,7 @@ func init() {
 		"PlantHostStringTaken":          &PlantHostStringTaken,
 		"PlantImpureArrowUndecided":     &PlantImpureArrowUndecided,
 		"PlantInstanceUnsaid":           &PlantInstanceUnsaid,
+		"PlantKeptPlaceAnywhere":        &PlantKeptPlaceAnywhere,
 		"PlantLentValueShared":          &PlantLentValueShared,
 		"PlantLoadingUnfiled":           &PlantLoadingUnfiled,
 		"PlantLoopWritesValues":         &PlantLoopWritesValues,

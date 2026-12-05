@@ -48,27 +48,8 @@ func TestATableOfProductsOwesItsElements(t *testing.T) {
 		if _, err := onGo(t, at("1000")); !says(err, c.msg+"|requires ∀|the body does not establish its result in|the body does not establish that|, which is not proven here") {
 			t.Errorf("%s, false: want a refusal saying %q, got %v", c.what, c.msg, err)
 		}
-		restore := oldPath() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-		*c.plant = true
-		_, err := onGo(t, at("1000"))
-		*c.plant = false
-		restore()
-		if err != nil {
-			t.Errorf("%s: under its fault it is refused (%v), so the case cannot fail", c.what, err)
-		}
 	}
 	// what a header says of a table of records, or of products, is read flat
-	for what, p := range map[string]*bool{"records": &emit.PlantRecordTableKept, "a result": &emit.PlantResultUnflattened} {
-		restore := oldPath() // the old compiler's fault: its rule and this witness go at step 5(e1)
-		*p = true
-		_, err := onGo(t, "fn mk(n ∈ 0..9) (Array(record { x ∈ 0..9, y ∈ 0..9 })) { var b := array { record { x : 0, y : 0 } : _ ∈ 0..3 }\n"+
-			" b[0] := record { x : n, y : 1 }\n b }\nexport fn g(n ∈ 0..9) (Int) { t = mk(n)\n len(t) }\n")
-		*p = false
-		restore()
-		if err == nil {
-			t.Errorf("%s unflattened at a header: accepted, so the case cannot fail", what)
-		}
-	}
 }
 
 // A CLAIM OVER A SUM IS ITS CASES' (the book's finding 180): ∀ m ∈ 1 + X : R(f(m)) is R(f('none)) ∧ ∀ p ∈ X : R(f('some(p))), the sum
@@ -93,21 +74,6 @@ func TestAClaimOverASumIsItsCases(t *testing.T) {
 		if _, err := onGo(t, c.no); !says(err, c.msg+"|the body does not establish") {
 			t.Errorf("%s, false: want a refusal saying %q, got %v", c.what, c.msg, err)
 		}
-		restore := oldPath() // the old compiler's fault: its rule and this witness go at step 5(e1)
-		emit.PlantSumClaimRefused = true
-		_, err := onGo(t, c.yes)
-		emit.PlantSumClaimRefused = false
-		restore()
-		if err == nil || !strings.Contains(err.Error(), "a function has no set") {
-			t.Errorf("%s: with no case taken %v; want the refusal as it was", c.what, err)
-		}
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantVariantNoSet = true
-	_, err := onGo(t, "set S = 'a ∪ 'b\nfn f(s ∈ S, n ∈ 0..9) (0..9) { case s { 'a -> 1; 'b -> n } }\nexport fn g(n ∈ 0..9) (Int) { f('b, n) }\n")
-	emit.PlantVariantNoSet = false
-	if err == nil {
-		t.Error("with a program's variant no set it is accepted: the case cannot fail")
 	}
 	// a payload past its set is refused at the call
 	if _, err := onGo(t, "fn f(m ∈ Option(Option(0..9))) (0..9) { case m { 'some(o) -> case o { 'some(x) -> x; 'none -> 1 }; 'none -> 0 } }\n"+

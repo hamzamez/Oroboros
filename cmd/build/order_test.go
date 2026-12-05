@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"oroboros/core"
-	"oroboros/emit"
 	"oroboros/ir"
 	"oroboros/planted"
 )
@@ -52,34 +51,18 @@ func TestUTF8IsAnIsomorphism(t *testing.T) {
 	// Δ's sides one class (ir/ztable.go, ir/final.go): apart, e("abc") in read-only data was an []int beside e("ab" ++ "c")'s
 	// []byte, and slices.Equal of the two did not build, on the evaluator
 	func() {
-		defer newPath()()
 		ir.PlantDiagonalSidesApart = true
 		defer func() { ir.PlantDiagonalSidesApart = false }()
 		if _, err := runOn(t, utf8Program, "go"); err == nil {
 			t.Error("PlantDiagonalSidesApart: the program built, so this test cannot see two widths compared")
 		}
 	}()
-	restore := oldPath() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	core.PlantEncodeUnfolded = true
-	_, err := runOn(t, utf8Program, "go")
-	core.PlantEncodeUnfolded = false
-	restore()
-	if err == nil {
-		t.Error("e of a literal unfolded: b[3] should owe a length nothing states")
-	}
 	// strings an entry point is given: their encodings are byte tables, which
 	// no literal folds away
 	const given = "use io\nuse order\n\nexport fn cmp(s ∈ String, t ∈ String) (-1..1) { order.compare(utf8_encode(s), utf8_encode(t)) }\n\n" +
 		"export fn main() { io.print_int(cmp(\"a\", \"b\")) }\n"
 	if out, err := runOn(t, given, "go"); err != nil || out != "-1" {
 		t.Errorf("given strings: printed %q, %v; want -1", out, err)
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantTableInvariant = true
-	_, err = runOn(t, given, "go")
-	emit.PlantTableInvariant = false
-	if err == nil {
-		t.Error("tables invariant: a string's bytes should be refused at compare's Array(Int)")
 	}
 }
 
@@ -136,21 +119,9 @@ func TestAKeptFunctionReadsItsTablesAtItsWidths(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	ir.PlantWidthAtKeptCall = true
-	_, err := runOn(t, orderProgram, "windows")
-	if err == nil {
-		t.Error("the width unchecked at the call: the class's two widths should be refused")
-	}
-	ir.PlantWidthConflictUnseen = true
-	out, err := runOn(t, orderProgram, "windows")
-	ir.PlantWidthAtKeptCall, ir.PlantWidthConflictUnseen = false, false
-	if err == nil && out == want {
-		t.Error("both unchecked: a byte table read as words should print otherwise")
-	}
 	// freq's comparator, order.compare of two words' rules, on windows
 	core.PlantKeptRule = true
-	err = run("../../targets", "../../examples/io/freq.oro", "windows", filepath.Join(t.TempDir(), "freq.exe"), "../../lib", false, false, "")
+	err := run("../../targets", "../../examples/io/freq.oro", "windows", filepath.Join(t.TempDir(), "freq.exe"), "../../lib", false, false, "")
 	core.PlantKeptRule = false
 	// the definition is not kept then, and the program is inlined whole, which compiles since the IR decides
 	// what it could not (putorder-2026-12-01)

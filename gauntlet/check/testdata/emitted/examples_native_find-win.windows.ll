@@ -502,16 +502,8 @@ entry:
   %v8 = load ptr, ptr getelementptr (i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128", i64 8), align 1
   %v9 = getelementptr i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128~2~buf", i64 0
   %v11 = getelementptr i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128~3~buf", i64 0
-  %v13 = load i64, ptr @"gen-main~slot1~0"
-  %v14 = load i64, ptr @"gen-main~slot1~1"
-  %v15 = load i64, ptr @"gen-main~slot1~2"
-  %c.11 = load i32, ptr getelementptr (i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128", i64 24), align 1
-  %v16 = zext i32 %c.11 to i64
-  %v17 = load ptr, ptr getelementptr (i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128", i64 8), align 1
-  %v18 = getelementptr i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128~2~buf", i64 0
-  %v20 = getelementptr i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128~3~buf", i64 0
-  %v22 = call i64 @"step~813106aa28"(i64 %v1, ptr %v0, i64 %v2, i64 %v3)
-  ret i64 %v22
+  %v13 = call i64 @"step~813106aa28"(i64 %v1, ptr %v0, i64 %v2, i64 %v3)
+  ret i64 %v13
 }
 
 define internal i64 @"gen_main~1~cb~c"(ptr %a0, i32 %a1, i64 %a2, i64 %a3) #0 {

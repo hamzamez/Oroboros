@@ -21,6 +21,8 @@ type Unit struct {
 	Code string
 	// Local is the export's own name, a triple's runtime entry's symbol (ADR 0123)
 	Local string
+	// Leg is what the decision proved of the entry, every instance counted (cmd/intervals reads it)
+	Leg *ir.Legality
 }
 
 // outlineAt is the size below which a block is spliced back: every block where the printer is not LLVM's, for now.
@@ -145,7 +147,7 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 				return nil, err
 			}
 		}
-		u.Func = f
+		u.Func, u.Leg = f, leg
 		out = append(out, u)
 	}
 	// the blocks of every entry point are calls, then each is printed

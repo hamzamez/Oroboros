@@ -71,6 +71,7 @@ type ev struct {
 	entryOf  string
 	defs     int          // how many definitions the point is in, the entry point not counted
 	run      map[int]bool // the places that are for the whole run
+	slotOK   map[int]bool // the places bound where the code runs once per run, a staged definition's body among them
 	consts   map[ir.V]Val
 	lens     map[ir.V]Val        // how long a table is, where it was made of a known length
 	fname    string              // the function being made
@@ -844,16 +845,24 @@ func (e *ev) cell(t Cell, en *env) *env {
 	return &env{[]Val{place{l: e.nloc}}, en}
 }
 
-// whole notes a place that is for the whole run: of a block of the entry point's own that runs once.
+// whole notes a place that is for the whole run: of a block of the entry point's own that runs once. And whether it is bound
+// where the code runs once per run at all, staging aside (slotOK): no loop's or rule's body around it (many), and no function a
+// host is given (fn) or keeps (kept), whose body runs at each of its calls; a definition's body is staged at each call, each its
+// own.
 func (e *ev) whole(l int) {
 	if e.run == nil {
-		e.run = map[int]bool{}
+		e.run, e.slotOK = map[int]bool{}, map[int]bool{}
 	}
-	once := e.defs == 0 && !e.cur.many && len(e.cur.Params) == 0
+	ok := !e.cur.many && !e.cur.fn && !e.cur.kept
 	for _, r := range e.outer {
-		once = once && !r.many && (len(r.Params) == 0 || r == e.outer[0])
+		ok = ok && !r.many && !r.fn && !r.kept
+	}
+	once := ok && e.defs == 0 && len(e.cur.Params) == 0
+	for _, r := range e.outer {
+		once = once && (len(r.Params) == 0 || r == e.outer[0])
 	}
 	e.run[l] = once
+	e.slotOK[l] = ok
 }
 
 // scoped evaluates a scope: at its end its places are gone, and a buffer in its value is the table it holds.

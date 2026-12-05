@@ -46,19 +46,6 @@ func TestAClaimOnARecordKeepsItsLabels(t *testing.T) {
 			t.Errorf("%s: want %q, got %q", c.name, c.want, got)
 		}
 	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	core.PlantClaimHidesRecord = true
-	got := result(cases[0].src)
-	core.PlantClaimHidesRecord = false
-	if got == "2" {
-		t.Error("with a record's claim left unsplit, p.x should be refused again: the witness cannot fail")
-	}
-	core.PlantRecordClaimUnmarked = true
-	got = result(cases[1].src)
-	core.PlantRecordClaimUnmarked = false
-	if strings.Contains(got, "is false") {
-		t.Error("with a component's claim left a typing claim, ink = 300 should compile: the witness cannot fail")
-	}
 	// A SET MAY NOT MENTION ITSELF (type-algebra.md §3.1), refused where it is
 	// defined; the fault reads it, and it compiles unused
 	self := "use io\nset Node = record { value ∈ Int, next ∈ Node }\nexport fn main() { io.print_int(1) }\n"
@@ -66,7 +53,7 @@ func TestAClaimOnARecordKeepsItsLabels(t *testing.T) {
 		t.Errorf("a record set mentioning itself: want it refused at its definition, got %q", got)
 	}
 	core.PlantSelfSetAccepted = true
-	got = result(self)
+	got := result(self)
 	core.PlantSelfSetAccepted = false
 	if got != "1" {
 		t.Errorf("with a set mentioning itself read, the unused definition should compile: got %q", got)
@@ -94,12 +81,5 @@ func TestAClaimThroughAnImportNamesItsSet(t *testing.T) {
 		"    print.print_int(winuser.PtInRect(box, record { x : 10, y : 4 }))\n}\n"
 	if got, err := runOnMayFail(t, src, "windows"); err != nil || got != "1 0" {
 		t.Errorf("a claimed RECT at PtInRect: want 1 0, got %q, %v", got, err)
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	core.PlantClaimAliasUnresolved = true
-	_, err := buildOnly(t, src, "windows")
-	core.PlantClaimAliasUnresolved = false
-	if err == nil {
-		t.Error("with the claim's alias unresolved the program should be refused again: the witness cannot fail")
 	}
 }

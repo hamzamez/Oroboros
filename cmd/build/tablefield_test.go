@@ -5,8 +5,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/emit"
 	"oroboros/ir"
 	"oroboros/ir/llvm"
 )
@@ -56,17 +54,9 @@ export fn main() {
 			t.Errorf("%s: GetMenuItemInfoA's text read back as %v, want %v", target, n, want)
 		}
 	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	core.PlantTableFieldUncopied = true
-	defer func() { core.PlantTableFieldUncopied = false }()
-	n := numbers(t, src, "windows", 6)
-	core.PlantTableFieldUncopied = false
-	if n[4] == 0 {
-		t.Errorf("with the table passed uncopied the program's own table is still %d: the case cannot fail", n[4])
-	}
 	ir.PlantTableFieldWide = true
 	defer func() { ir.PlantTableFieldWide = false }()
-	n = numbers(t, src, "windows", 6)
+	n := numbers(t, src, "windows", 6)
 	ir.PlantTableFieldWide = false
 	if n[1] == 'O' {
 		t.Errorf("with the copy laid out at the word the first byte still reads %d: the case cannot fail", n[1])
@@ -92,13 +82,6 @@ export fn main() {
 		strings.Join(strings.Fields(string(out)), " ") == fmt.Sprint(n[0], " ", n[1], " ", n[2], " ", n[3], " ", n[4], " ", n[5]) {
 		t.Errorf("with the table read through the field's pointer the program still answers %q: the case cannot fail", out)
 	}
-	emit.PlantTableFieldLengthLost = true
-	defer func() { emit.PlantTableFieldLengthLost = false }()
-	_, err = buildAndRunNoExec(t, src, "windows")
-	emit.PlantTableFieldLengthLost = false
-	if err == nil || !strings.Contains(err.Error(), "does not follow") {
-		t.Errorf("with the length forgotten at the read the program still builds: %v", err)
-	}
 }
 
 // A DETERMINED LENGTH IS CLAIMED IN ITS FIELD'S C TYPE (ADR 0136 item 1): the
@@ -121,14 +104,6 @@ export fn main() {
 `
 	if _, err := buildAndRunNoExec(t, src, "windows"); err == nil || !strings.Contains(err.Error(), "len(dwTypeData)") {
 		t.Errorf("a table whose length may pass a UINT: %v, want a refusal naming len(dwTypeData)", err)
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	core.PlantTableLengthUnclaimed = true
-	defer func() { core.PlantTableLengthUnclaimed = false }()
-	_, err := buildAndRunNoExec(t, src, "windows")
-	core.PlantTableLengthUnclaimed = false
-	if err != nil {
-		t.Errorf("with the length unclaimed the program is still refused (%v): the case cannot fail", err)
 	}
 }
 

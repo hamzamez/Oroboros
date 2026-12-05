@@ -5,8 +5,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"testing"
-
-	"oroboros/ir"
 )
 
 // A STATEMENT'S VALUE IS ITS ARGUMENT (ir.md), so the rung holds both in one row (finding 241). A `main` whose last statement
@@ -20,10 +18,7 @@ func TestAStatementsValueIsItsArgumentsRow(t *testing.T) {
 	}
 	dir := t.TempDir()
 	src := filepath.Join(dir, "p.oro")
-	main := "export fn main() {\n    sys.out_println(sq(1099511627776) / 1099511627776)\n}\n"
-	if useEval {
-		main = "export fn main(k ∈ 1..2) {\n    sys.out_println(sq(1099511627776 * k) / 1099511627776)\n}\n"
-	}
+	main := "export fn main(k ∈ 1..2) {\n    sys.out_println(sq(1099511627776 * k) / 1099511627776)\n}\n"
 	if err := os.WriteFile(src, []byte("use java/System as sys\n\nfn sq(n ∈ Nat) (Nat) { n * n }\n\n"+main), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -39,18 +34,7 @@ func TestAStatementsValueIsItsArgumentsRow(t *testing.T) {
 		}
 		return err
 	}
-	if useEval { // the evaluator's main answers what its header says, (): no statement's value is its result, and the fault has none to reach
-		if err := builds(); err != nil {
-			t.Errorf("a main printing a value of ℤ last does not build on the JVM: %v", err)
-		}
-		return
-	}
-	ir.PlantStmtValueApart = true
-	planted := builds()
-	ir.PlantStmtValueApart = false
-	if planted == nil {
-		t.Fatal("PlantStmtValueApart: the program builds, so this test cannot see the fault")
-	}
+	// the evaluator's main answers what its header says, (): no statement's value is its result
 	if err := builds(); err != nil {
 		t.Errorf("a main printing a value of ℤ last does not build on the JVM: %v", err)
 	}

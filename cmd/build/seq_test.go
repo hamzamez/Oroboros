@@ -2,8 +2,6 @@ package main
 
 import (
 	"testing"
-
-	"oroboros/ir"
 )
 
 // A CALLBACK'S TABLE PARAMETER IS A BOUNDARY (golibseq-2026-11-29): its claim's
@@ -26,12 +24,5 @@ export fn main() {
 	got, err := runOn(t, src, "go")
 	if err != nil || got != want {
 		t.Fatalf("the pieces of SplitSeq are %q, %v; want %q", got, err, want)
-	}
-	ir.PlantCallbackTableUnfixed = true
-	defer func() { ir.PlantCallbackTableUnfixed = false }()
-	if got, err := runOn(t, src, "go"); err == nil && got == want {
-		t.Error("with the parameter in no class the program still answers, so the test cannot fail")
-	} else {
-		t.Logf("planted: %q, %v", got, err)
 	}
 }

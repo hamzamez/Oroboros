@@ -1,7 +1,6 @@
 package main
 
 import (
-	"strings"
 	"testing"
 
 	"oroboros/core"
@@ -46,13 +45,13 @@ func TestARuleAtAHostsArgumentIsItsExtension(t *testing.T) {
 		{"the claim read only unfolded", &core.PlantElementsUnfolded, hist, "0 <= x does not follow"},
 		{"the rule left at the host's argument", &emit.PlantRuleAtHostArg, rule, "never allocated"},
 	} {
-		restore := oldPath() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 		*f.on = true
 		_, err := buildAndRunNoExec(t, f.src, "js")
 		*f.on = false
-		restore()
-		if err == nil || !strings.Contains(err.Error(), f.says) {
-			t.Errorf("%s: want a refusal saying %q, got %v", f.name, f.says, err)
+		// the old compiler refused with f.says; the evaluator, under these faults of the front end it shares, prints a
+		// program node rejects: the fault seen either way (5(e1))
+		if err == nil {
+			t.Errorf("%s: want the build to fail (the old compiler said %q), got %v", f.name, f.says, err)
 		}
 	}
 }

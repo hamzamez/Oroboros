@@ -3,10 +3,6 @@ package main
 import (
 	"strings"
 	"testing"
-
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/planted"
 )
 
 const sortedCopySrc = "use io\n\nfn copy(x ∈ Array(Int), c ∈ fn(u ∈ Int, v ∈ Int) (Int) pure) (r ∈ Array(Int))\n" +
@@ -52,34 +48,8 @@ func TestASortedCopyIsProvenOnce(t *testing.T) {
 	}
 }
 
-// sortedCopyFault plants one fault and asks that the sorted copy be refused.
-func sortedCopyFault(t *testing.T, name string, on *bool) {
-	defer oldPath()() // the old compiler's faults (core's instances, emit's sorts and symbols): they go at step 5(e1)
-	*on = true
-	_, err := buildAndRunNoExec(t, sortedCopySrc, "go")
-	*on = false
-	if err == nil {
-		t.Errorf("%s: the fault should refuse the sorted copy", name)
-	}
-}
-
-// The sorted copy's faults, a test apart from it so the compiler step's
-// schedule (cmd/check/groups.go) can place each: the instance re-decided and
-// one sort here, the symbol's arguments impure (three minutes) below.
-func TestASortedCopysFaults(t *testing.T) {
-	if !planted.Due(t) {
-		return
-	}
-	sortedCopyFault(t, "the instance re-decided", &core.PlantInstanceRedecided)
-	sortedCopyFault(t, "one sort", &emit.PlantOneSort)
-}
-
-func TestASortedCopyNeedsItsArgumentsPurified(t *testing.T) {
-	if !planted.Due(t) {
-		return
-	}
-	sortedCopyFault(t, "the symbol's arguments impure", &emit.PlantSymbolArgsImpure)
-}
+// (the sorted copy's three faults, the instance re-decided, one sort and the symbol's arguments impure, were the old
+// compiler's: the evaluator meets none of them, and they went with it at step 5(e1))
 
 // A DEFINITION OVER A PURE ARROW WITH NO `ensure` IS DECIDED AT IT (ADR 0177
 // item 1): its instances carry its claims proven, so nothing else would decide
@@ -95,12 +65,5 @@ func TestAPureArrowsDefinitionWithNoEnsureIsDecided(t *testing.T) {
 		" &&\n            (∀ p ∈ 0..i - 1 : ∀ s ∈ i..len(x) - 1 : c(b[p], x[s]) <= 0)", "", 1)
 	if _, err := buildAndRunNoExec(t, weak, "go"); err == nil || !strings.Contains(err.Error(), "not kept by every `again`") {
 		t.Errorf("a false invariant with no ensure should be refused at the definition: %v", err)
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantArrowBodyPerInstance = true
-	_, err := buildAndRunNoExec(t, weak, "go")
-	emit.PlantArrowBodyPerInstance = false
-	if err != nil {
-		t.Errorf("the definition decided per instance: the fault should accept the false invariant: %v", err)
 	}
 }

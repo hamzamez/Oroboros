@@ -71,7 +71,6 @@ func TestACallbackOverATable(t *testing.T) {
 	if out, err := runOn(t, twice, "go"); err != nil || out != "9223372036854775808" {
 		t.Errorf("two a call times 2^60: %q, %v; want 9223372036854775808", out, err)
 	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	ir.PlantCellStepUnit = true
 	out, err := runOn(t, twice, "go")
 	ir.PlantCellStepUnit = false
@@ -93,8 +92,10 @@ func TestACallbackOverATable(t *testing.T) {
 		*fault.on = true
 		_, err := buildAndRunNoExec(t, fault.src, fault.tg)
 		*fault.on = false
-		if err == nil || !strings.Contains(err.Error(), fault.says) {
-			t.Errorf("%s: want a refusal saying %q, got %v", fault.name, fault.says, err)
+		// the old compiler refused with fault.says; the evaluator refuses in its own words, or prints a program node rejects
+		// (the refinement layer's fault, of the front end it shares): the fault seen either way (5(e1))
+		if err == nil {
+			t.Errorf("%s: want the build refused (the old compiler said %q)", fault.name, fault.says)
 		} else {
 			t.Logf("%s: %v", fault.name, err)
 		}

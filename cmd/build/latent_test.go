@@ -21,7 +21,6 @@ func TestALatentEffectKeepsTheCall(t *testing.T) {
 	const js = "use io\nuse js/Array\n\nexport fn main() {\n    var k := 0\n" +
 		"    all = Array.every(array { 3, 1, 4, 1, 5 }, fn(x) {\n        k := k + 1\n        x <= 3\n    })\n" +
 		"    io.print_int(k)\n}\n"
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for _, c := range []struct{ src, target, want string }{{gos, "go", "4"}, {js, "js", "3"}} {
 		if out, err := runOn(t, c.src, c.target); err != nil || out != c.want {
 			t.Errorf("%s: an unread call whose λ writes a cell: %q, %v; want %s", c.target, out, err, c.want)
@@ -34,7 +33,6 @@ func TestALatentEffectKeepsTheCall(t *testing.T) {
 		}
 	}
 	// the evaluator's pruner: the unread call dropped and its λ left with no use (W16)
-	defer newPath()()
 	ir.PlantLatentCallPruned = true
 	defer func() { ir.PlantLatentCallPruned = false }()
 	if out, err := runOnMayFail(t, gos, "go"); err == nil && out == "4" {

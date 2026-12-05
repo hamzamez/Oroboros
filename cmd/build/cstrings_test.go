@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"oroboros/core"
-	"oroboros/emit"
 )
 
 // A LIST OF C STRINGS IS A PREFIX CODE'S CONCATENATION (ADR 0163):
@@ -100,23 +99,5 @@ func TestAFilterIsAListOfPairs(t *testing.T) {
 		if n := numbers(t, ok, target, 3); n[0] != 0 || n[1] != 8 || n[2] != 2 {
 			t.Errorf("%s: GetOpenFileNameA answered %d, error %d, a filter of %d pairs", target, n[0], n[1], n[2])
 		}
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantChoicesUnread = true
-	defer func() { emit.PlantChoicesUnread = false }()
-	_, err := buildAndRunNoExec(t, ok, "windows")
-	emit.PlantChoicesUnread = false
-	if err == nil {
-		t.Errorf("with the table's entries unread the filter's parts are still proven: the case cannot fail")
-	}
-	core.PlantConstFieldReadBack = true
-	defer func() { core.PlantConstFieldReadBack = false }()
-	_, err = buildAndRunNoExec(t, ok, "windows")
-	core.PlantConstFieldReadBack = false
-	if err == nil {
-		t.Errorf("with the filter read back from the host's copy the program still builds: the case cannot fail")
-	}
-	if _, err := buildAndRunNoExec(t, src(`("", "*.*")`), "windows"); err == nil || !strings.Contains(err.Error(), `!= ""`) {
-		t.Errorf("an empty description: %v, want a refusal naming its claim", err)
 	}
 }

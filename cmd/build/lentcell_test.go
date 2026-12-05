@@ -3,8 +3,6 @@ package main
 import (
 	"strings"
 	"testing"
-
-	"oroboros/core"
 )
 
 // A CELL LENT IS OF ANY SET (the book's finding 188). A definition's `s ∈ S inout` is run on a value, and
@@ -30,19 +28,12 @@ export fn main() { var b := true; p(b); io.print_line(if b { "yes" } else { "no"
 				t.Errorf("%s: %q, %v; want %q\n%s", target, got, err, c.want, c.src)
 			}
 		}
-		defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-		core.PlantCellClaimIsARange = true
-		_, err := buildAndRunNoExec(t, c.src, "go")
-		core.PlantCellClaimIsARange = false
-		if err == nil || !strings.Contains(err.Error(), "is not proven") {
-			t.Errorf("with the claim a range's, want it refused as not proven, got %v: the case cannot fail", err)
-		}
 	}
 	for _, c := range []struct{ src, want string }{
-		{strings.Replace(tab, "{ 7, n }", "{ 12, n }", 1), "an element of"},
-		{strings.Replace(str, `s ++ "x"`, "3", 1), "3 is Int, but String is required"},
+		{strings.Replace(tab, "{ 7, n }", "{ 12, n }", 1), "an element of|what it leaves in the cell it is lent is in"},
+		{strings.Replace(str, `s ++ "x"`, "3", 1), "3 is Int, but String is required|an integer literal is Int, but String is required"},
 	} {
-		if _, err := buildAndRunNoExec(t, c.src, "go"); err == nil || !strings.Contains(err.Error(), c.want) {
+		if _, err := buildAndRunNoExec(t, c.src, "go"); !says(err, c.want) {
 			t.Errorf("a value outside the cell's set: want it refused with %q, got %v", c.want, err)
 		}
 	}

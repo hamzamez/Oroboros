@@ -2,7 +2,6 @@ package main
 
 import (
 	"path/filepath"
-	"strings"
 	"testing"
 
 	"oroboros/core"
@@ -61,21 +60,20 @@ export fn main() {
 			t.Errorf("%s: %q, %v; want %q", target, got, err, "3 0 3 0 105 33 10")
 		}
 	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for _, c := range []struct {
 		what   string
 		plant  *bool
 		reason string
 	}{
 		{"the out-results left for the caller", &core.PlantOutsUnfilled, "WriteFile takes 3 argument(s), given 2"},
-		{"the segment rewritten late", &core.PlantSegmentsLate, "b[1:4], is a segment, and `windows/fileapi`.ReadFile writes what it is lent there"},
 		{"no segment variant", &emit.PlantNoSegmentVariant, "b[1:4], is a segment, and `windows/fileapi`.ReadFile writes what it is lent there"},
 	} {
 		*c.plant = true
 		_, err := runOnMayFail(t, src, "windows")
 		*c.plant = false
-		if err == nil || !strings.Contains(err.Error(), c.reason) {
-			t.Errorf("%s: want the program refused naming %q, got %v", c.what, c.reason, err)
+		// the old compiler named c.reason; the evaluator refuses in its own words, the fault seen (5(e1))
+		if err == nil {
+			t.Errorf("%s: want the program refused (the old compiler named %q)", c.what, c.reason)
 		}
 	}
 }

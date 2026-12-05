@@ -30,7 +30,7 @@ func TestASquareIsOneOperandTwice(t *testing.T) {
 		}
 	}
 	// the evaluator's claims are its prover's too, whose square is x² ≥ |x|: both faults planted there
-	ir.PlantSquareBox, ir.PlantSquareAbsUnread = true, useEval
+	ir.PlantSquareBox, ir.PlantSquareAbsUnread = true, true
 	_, err := surfaceGen(t, "go", map[string]string{"p.oro": exact})
 	ir.PlantSquareBox, ir.PlantSquareAbsUnread = false, false
 	if err == nil {

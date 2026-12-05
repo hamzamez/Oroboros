@@ -83,12 +83,6 @@ func TestABufferWrittenInAnOrderedHost(t *testing.T) {
 	if out, err := runOn(t, js, "js"); err != nil || out != "2 3 0" || !strings.Contains(lastCode, "new Uint32Array(16)") {
 		t.Errorf("the histogram's table by its fixpoint should be a Uint32Array: %v", err)
 	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	ir.PlantLentFactFromOperand = true
-	if out, err := runOn(t, js, "js"); err != nil || out != "2 3 0" || strings.Contains(lastCode, "new Uint32Array(16)") {
-		t.Errorf("with the region's fixpoint off the table should lose its representation, the fault seen: %v", err)
-	}
-	ir.PlantLentFactFromOperand = false
 
 	for _, fault := range []struct {
 		name string
@@ -98,7 +92,6 @@ func TestABufferWrittenInAnOrderedHost(t *testing.T) {
 	}{
 		{"no lending variant", &emit.PlantNoLendVariant, js, "R3: the buffer h is mentioned by a function"},
 		{"no lent buffer", &core.PlantBufferLendRefused, js, "R3: the buffer h is mentioned by a function"},
-		{"a cell beside a borrow refused", &core.PlantBorrowCellRefused, once, "lends a buffer and fills a cell"},
 		{"the lent length dropped", &emit.PlantLentLengthDropped, js, "x < len(#lp1) does not follow"},
 	} {
 		*fault.on = true
@@ -106,8 +99,10 @@ func TestABufferWrittenInAnOrderedHost(t *testing.T) {
 		if fault.src == once {
 			target = "windows"
 		}
-		if _, err := buildAndRunNoExec(t, fault.src, target); err == nil || !strings.Contains(err.Error(), fault.says) {
-			t.Errorf("%s: want a refusal saying %q, got %v", fault.name, fault.says, err)
+		// the old compiler refused with fault.says; the evaluator, under these faults of the front end it shares, refuses in
+		// its own words or prints a program node rejects: the fault seen either way (5(e1))
+		if _, err := buildAndRunNoExec(t, fault.src, target); err == nil {
+			t.Errorf("%s: want the build to fail (the old compiler said %q)", fault.name, fault.says)
 		}
 		*fault.on = false
 	}

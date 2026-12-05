@@ -36,7 +36,7 @@ func TestTheClosestPairIsComparedBySquares(t *testing.T) {
 		}
 	}
 	// the evaluator's claims are its prover's too, whose square is x² ≥ |x|: both faults planted there
-	ir.PlantSquareBox, ir.PlantSquareAbsUnread = true, useEval
+	ir.PlantSquareBox, ir.PlantSquareAbsUnread = true, true
 	_, err = runOnMayFail(t, src, "go")
 	ir.PlantSquareBox, ir.PlantSquareAbsUnread = false, false
 	if err == nil || !strings.Contains(err.Error(), "dist2") {

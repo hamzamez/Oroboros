@@ -4,7 +4,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
 	"oroboros/emit"
 	"oroboros/ir"
 )
@@ -14,7 +13,7 @@ import (
 func TestALoopCarriesAnOption(t *testing.T) {
 	cases := []struct {
 		what, src string
-		plant     *bool
+		plant     *bool // its fault, which the evaluator meets; nil where only the old compiler's did (5(e1))
 		also      *bool // a second fault the first needs to be seen (ADR 0210: a rule read only by the decision after ρ)
 	}{
 		{"an option cell in a loop", `export fn f(n ∈ 0..9) (Int) {
@@ -28,7 +27,7 @@ func TestALoopCarriesAnOption(t *testing.T) {
     }
     case o { 'some(v) -> v; 'none -> 0 }
 }
-`, &core.PlantLoopTupleWhole, nil},
+`, nil, nil},
 		{"an option handed on by a conditional that writes another cell", `export fn f(n ∈ 0..9) (Int) {
     var b := 1
     var r := record { x : 3, y : 4 }
@@ -37,7 +36,7 @@ func TestALoopCarriesAnOption(t *testing.T) {
     if n == 2 { if n > b { r.y := 0; if r.x <= b { o := 'none } } }
     b + r.x + r.y + (case o { 'some(v) -> v; 'none -> 0 })
 }
-`, &core.PlantLetTupleKept, nil},
+`, nil, nil},
 		{"an option handed whole to a loop", `export fn f(n ∈ 0..9) (Int) {
     var o := 'none
     if n > 8 { o := 'some(1) } else { () }
@@ -47,7 +46,7 @@ func TestALoopCarriesAnOption(t *testing.T) {
     }
     w + (case o { 'some(v) -> v; 'none -> 0 })
 }
-`, &core.PlantLetTupleKept, nil},
+`, nil, nil},
 		{"an option read by nothing after an arm that prints", `use io
 export fn f(n ∈ 0..9) (Int) {
     var o := 'none
@@ -58,7 +57,7 @@ export fn f(n ∈ 0..9) (Int) {
     o := 'none
     case o { 'some(v) -> v; 'none -> 0 }
 }
-`, &core.PlantLetTupleKept, nil},
+`, nil, nil},
 		{"a join whose arms each run a loop before they hand the buffer on", `export fn f(n ∈ 0..9) (Int) {
     var b := 1
     var t := array { (k * 7) mod 97 : k ∈ 0..9 }
@@ -83,12 +82,12 @@ export fn f(n ∈ 0..9) (Int) {
     }
     t[n] + r.x + (case o { 'some(v) -> v; 'none -> 0 })
 }
-`, &emit.PlantPatternNoBuffer, nil},
+`, nil, nil},
 		{"a loop's initial value read from the buffer it is handed", `export fn f(n ∈ 0..9) (Int) {
     var t := array { k : k ∈ 0..9 }
     loop i = 0, p = t[n] { i >= 10 -> p; else -> { t[i] := 1; again(i + 1, t[n]) } }
 }
-`, &emit.PlantInitsInOrder, nil},
+`, nil, nil},
 		{"a record and an option, the option written by a loop inside", `export fn f(n ∈ 0..9) (Int) {
     var b := 1
     var r := record { x : 3, y : 4 }
@@ -103,16 +102,18 @@ export fn f(n ∈ 0..9) (Int) {
     }
     b * 100 + r.x * 3 + r.y * 5 + (case o { 'some(v) -> v; 'none -> 0 })
 }
-`, &core.PlantAgainCaptured, nil},
+`, nil, nil},
 		{"a remainder in one arm, the variable itself in the other", `export fn f(n ∈ 0..9) (Int) {
     loop i = 0, a = 0 { i >= 10 -> a + 9; else -> again(i + 1, if n > 0 { ((if n < a { 3 } else { 11 }) + i) mod 97 } else { a }) }
 }
 `, &ir.PlantAscriptionNoThreshold, &ir.PlantRepresentationRedecided},
 	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for _, c := range cases {
 		if _, err := onGo(t, c.src); err != nil {
 			t.Errorf("%s: %v", c.what, err)
+		}
+		if c.plant == nil {
+			continue
 		}
 		*c.plant = true
 		if c.also != nil {
@@ -135,7 +136,7 @@ export fn f(n ∈ 0..9) (Int) {
     t2[0] := 5
     w + t2[0]
 }
-`, "frozen table"},
+`, "frozen table|`:=` writes a `var`, and the place written here, a table, is none"},
 		{`export fn f(n ∈ 0..9) (0..5) {
     var o := 'none
     loop i = 0 { i >= 10 -> (); else -> { o := 'some(i); again(i + 1) } }
@@ -143,7 +144,7 @@ export fn f(n ∈ 0..9) (Int) {
 }
 `, "result <= 5"},
 	} {
-		if _, err := onGo(t, c.src); err == nil || !strings.Contains(err.Error(), c.msg) {
+		if _, err := onGo(t, c.src); !says(err, c.msg) {
 			t.Errorf("want a refusal saying %q, got %v of\n%s", c.msg, err, c.src)
 		}
 	}
@@ -172,19 +173,6 @@ func TestALoopsConstantVariableIsItsValue(t *testing.T) {
 	if same != changed-1 {
 		t.Errorf("with k passed on by both %d variables, with one halving it %d: want one fewer", same, changed)
 	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	core.PlantConstantVariable = true
-	kept := params("k")
-	core.PlantConstantVariable = false
-	if kept != changed {
-		t.Errorf("with the law off %d variables, want %d: the case cannot fail", kept, changed)
-	}
-	core.PlantConstantVariableFirst = true
-	lost := params("k / 2")
-	core.PlantConstantVariableFirst = false
-	if lost == changed {
-		t.Error("with the first `again` alone read the variable is still a loop's: the case cannot fail")
-	}
 }
 
 // A LOOP'S TAILS AGREE (emit/check.go, componentTypes): the types of a product's components are found in one walk, and where two
@@ -200,7 +188,6 @@ export fn f(n ∈ 0..9) (Int) {
 	if _, err := onGo(t, src); err == nil || !strings.Contains(err.Error(), "String") {
 		t.Errorf("a string and an integer in one component: want it refused naming String, got %v", err)
 	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantTailTypesFirst = true
 	_, err := onGo(t, src)
 	emit.PlantTailTypesFirst = false
@@ -223,11 +210,5 @@ export fn main() {
 `
 	if _, err := onGo(t, frozen); err != nil {
 		t.Error(err)
-	}
-	emit.PlantTailNotFrozen = true
-	_, err = onGo(t, frozen)
-	emit.PlantTailNotFrozen = false
-	if err == nil {
-		t.Error("with a scope's component unfrozen the program is accepted: the case cannot fail")
 	}
 }

@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"oroboros/core"
-	"oroboros/emit"
 )
 
 // THE BOOK'S WRONG ANSWERS (docs/book/README.md, plan item 3): programs the
@@ -60,16 +59,8 @@ func TestTheUnitIsNoInteger(t *testing.T) {
 	if err := bookCase(t, value); err == nil || !strings.Contains(err.Error(), "() is required") {
 		t.Errorf("a () result yielding n: %v; want it refused", err)
 	}
-	restore := oldPath() // the old checker's fault
-	emit.PlantUnitUnknown = true
-	err := bookCase(t, oneArm)
-	emit.PlantUnitUnknown = false
-	restore()
-	if err != nil {
-		t.Errorf("with the unit typed unknown: %v; want if c { 1 } accepted", err)
-	}
 	core.PlantUnitNoClaim = true
-	err = bookCase(t, value)
+	err := bookCase(t, value)
 	core.PlantUnitNoClaim = false
 	if err != nil {
 		t.Errorf("with () read as no claim: %v; want the body n accepted", err)
@@ -93,12 +84,6 @@ func TestAStringIsNoTable(t *testing.T) {
 			t.Errorf("%s: %v; want it refused, a String being no table", strings.TrimSpace(src), err)
 		}
 	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantStringIsTable = true
-	defer func() { emit.PlantStringIsTable = false }()
-	if err := bookCase(t, length); err != nil {
-		t.Errorf("with a String a table: %v; want len(s) accepted", err)
-	}
 }
 
 // A DEFINITION'S RELEVANT RESULT IS NOT DROPPED (finding 2, ADR 0043). Relevance
@@ -120,12 +105,6 @@ func TestADefinitionsRelevantResultIsNotDropped(t *testing.T) {
 		if err := bookCase(t, src); err == nil || !strings.Contains(err.Error(), "the result of half is a value of a relevant type") {
 			t.Errorf("half's Result dropped: %v; want it refused", err)
 		}
-	}
-	defer oldPath()() // the old reducer's fault: its rule and this witness go at step 5(e1)
-	core.PlantRelevanceShallow = true
-	defer func() { core.PlantRelevanceShallow = false }()
-	if err := bookCase(t, dropped); err != nil {
-		t.Errorf("with relevance read only off a constructor: %v; want half(n); 0 accepted", err)
 	}
 }
 

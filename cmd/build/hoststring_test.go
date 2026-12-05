@@ -5,8 +5,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/emit"
 	"oroboros/eval"
 )
 
@@ -50,7 +48,7 @@ func TestAHostStringIsATableOfBytes(t *testing.T) {
 	}
 	for _, c := range refused {
 		why := c.says
-		if useEval && strings.HasPrefix(c.name, "a rule") {
+		if strings.HasPrefix(c.name, "a rule") {
 			// a rule's table does not fold at evaluation, and the decision does not search its instances: refused as not
 			// following, its false instance unnamed (owed: the instance search where the evaluation leaves a ∀ open)
 			why += "|NewEncoding requires len(bytes_of_string(go.string_of_bytes("
@@ -101,28 +99,10 @@ export fn main() {
 	}
 
 	func() { // the evaluator's: a false `where` said whole, its false instance unnamed
-		defer newPath()()
 		eval.PlantInstanceUnsaid = true
 		defer func() { eval.PlantInstanceUnsaid = false }()
 		if _, err := buildAndRunNoExec(t, refused[0].src, "go"); err == nil || strings.Contains(err.Error(), refused[0].says) {
 			t.Errorf("eval.PlantInstanceUnsaid: want the call refused without its instance, got %v", err)
 		}
 	}()
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
-	for _, fault := range []struct {
-		name string
-		on   *bool
-		src  string
-	}{
-		{"no law read", &emit.PlantHostLawUnread, accepted[0].src},
-		{"no formula evaluated", &core.PlantFormulaUnevaluated, accepted[2].src}, // a literal is the logic's too
-		{"no rule read", &emit.PlantRuleOpaque, accepted[2].src},
-	} {
-		*fault.on = true
-		_, err := buildAndRunNoExec(t, fault.src, "go")
-		*fault.on = false
-		if err == nil || !strings.Contains(err.Error(), "does not follow") {
-			t.Errorf("%s: the fault seen is a correct alphabet refused, got %v", fault.name, err)
-		}
-	}
 }

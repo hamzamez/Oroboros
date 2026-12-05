@@ -1187,7 +1187,7 @@ it, and the caller sees what was written.
 ```go
 use io
 
-fn bump(c ∈ 0..1000 inout, by ∈ 0..10) { c := c + by }
+fn bump(c ∈ 0..1000 inout, by ∈ 0..10) where c + by <= 1000 { c := c + by }
 
 export fn main() {
     var n := 7
@@ -1205,7 +1205,9 @@ export fn main() {
 `c ∈ 0..1000 inout` is a claim about the cell's value, as `∈` always is, and `inout` says how it
 is passed: in, and back out. It is a *mode*, a word about the relation between `c` and the caller's
 `n`, and not a set: there is no set of cells, only of values. Each call is a value in and a value
-out, so `bump(n, 3)` is `n := n + 3`, and after two calls `n` is 13.
+out, and the claim is of both: what `bump` leaves in `c` is in 0..1000 too, decided where `bump` is
+written, so its `where` says that `c + by` stays there (without it, 995 and 10 would leave 1005, and
+`bump` is refused). So `bump(n, 3)` is `n := n + 3`, and after two calls `n` is 13.
 
 The set may be any, a string's or a table's as well as a range:
 

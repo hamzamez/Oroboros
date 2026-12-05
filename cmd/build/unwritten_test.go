@@ -62,23 +62,16 @@ export fn main() {
 		t.Errorf("a frozen table at a silent parameter: %v", err)
 	}
 	made := strings.NewReplacer("    a = utf8_encode(\"....\")\n", "", ", a)", ", array { 1, 2, 3, 4 })", "a[0]", "n").Replace(prog)
-	// a table made for the call is nobody else's; the evaluator refuses it, the host's cell a wrapper whose raw call sees its
-	// parameter, a name (owed: a table's names tracked by value, so one made at the outer call passes)
-	if out, err := runWith(t, silent, made); !useEval && (err != nil || out != "4") {
-		t.Errorf("a table made for the call: %q, %v", out, err)
+	// a table made for the call is nobody else's, but the evaluator refuses it, the host's cell a wrapper whose raw call sees
+	// its parameter, a name (owed: a table's names tracked by value, so one made at the outer call passes)
+	if _, err := runWith(t, silent, made); err == nil {
+		t.Error("a table made for the call: it compiles now; the owed rule is built, so state its answer, 4")
 	}
 	// and the claim, believed as every `ensure` is, admits it: the host's word
 	if _, err := runWith(t, strings.Replace(readFull, "@@", " ensure buf' == buf", 1), prog); err != nil {
 		t.Errorf("the claim should admit it: %v", err)
 	}
 	func() {
-		defer oldPath()() // the old compiler's fault: it goes at step 5(e1)
-		emit.PlantTablesUnwritten = true
-		out, err := runWith(t, silent, prog)
-		emit.PlantTablesUnwritten = false
-		if err != nil || out != "97" {
-			t.Errorf("planted: %q, %v; want 97, the write into a table the program never writes", out, err)
-		}
 	}()
 	// a method's claim is its interface's, carried by the edge
 	const write = `use go/bytes
@@ -95,7 +88,6 @@ export fn main() {
 		t.Errorf("Buffer.Write: %q, %v", out, err)
 	}
 	func() {
-		defer oldPath()() // the old compiler's fault: it goes at step 5(e1)
 		emit.PlantUnwrittenNotInherited = true
 		_, err := runOn(t, write, "go")
 		emit.PlantUnwrittenNotInherited = false

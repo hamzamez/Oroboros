@@ -221,13 +221,6 @@ export fn main() { io.print_line(decimal(f(10^12))) }
 	if !planted.Due(t) {
 		return
 	}
-	defer oldPath()() // the old lowering's scope, a shape the evaluator does not make: its fault goes at step 5(e1)
-	ir.PlantScopeNoJoin = true
-	_, err := runOn(t, src, "go")
-	ir.PlantScopeNoJoin = false
-	if err == nil {
-		t.Error("a scope's value read as a word: the program should be refused")
-	}
 }
 
 // doubleTable is a table of products of two words, filled by one loop and read by another.

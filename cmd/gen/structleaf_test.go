@@ -3,8 +3,6 @@ package main
 import (
 	"strings"
 	"testing"
-
-	"oroboros/core"
 )
 
 // A STRUCT'S FIELDS ARE IN THEIR SETS where a call encodes it (the book's finding 207): by its address, a nested one, by value, and lent to be
@@ -53,14 +51,5 @@ export fn main() {
 		if err := gen(c.no); err == nil || !strings.Contains(err.Error(), "the claim ") {
 			t.Errorf("%s, outside it: want its claim refused, got %v", c.what, err)
 		}
-		func() {
-			defer oldPath()() // the old reducer's claim on a leaf, which the evaluator owes by the field's set itself: it goes at step 5(e1)
-			core.PlantStructLeafUnclaimed = true
-			err := gen(c.no)
-			core.PlantStructLeafUnclaimed = false
-			if err != nil {
-				t.Errorf("%s: unclaimed it is refused too (%v): the case cannot fail", c.what, err)
-			}
-		}()
 	}
 }

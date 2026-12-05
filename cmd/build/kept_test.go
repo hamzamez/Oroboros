@@ -9,7 +9,6 @@ import (
 	"testing"
 	"time"
 
-	"oroboros/core"
 	"oroboros/emit"
 	"oroboros/ir/js"
 )
@@ -72,7 +71,6 @@ fn show(n ∈ 0..1000) () {
 // or a buffer captured; a definition's block taken for main's; the handing on unread; the
 // loop's variable captured and not its value.
 func TestAKeptFunctionsStateIsTheEntryPoints(t *testing.T) {
-	defer oldPath()() // the old compiler's keeping (ADR 0113), which the evaluator's outlining by shape replaces (step 3): it goes at 5(e1)
 	counter := keptHead + `
 export fn main() {
     var n := 0
@@ -137,15 +135,12 @@ export fn main() {
 			t.Errorf("%s: %q, %v; want %s", what, got, err, c[2])
 		}
 	}
-	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for what, c := range map[string]struct {
 		plant     *bool
 		src, want string
 		clicks    string
 	}{
-		"called during the call": {&core.PlantKeptIgnored, counter, "2", "up up up down"},
-		"the handing on unread":  {&core.PlantKeptNotHandedOn, handed, "6", "up up down"},
-		"the variable captured":  {&js.PlantKeptCapturesVariable, loop, "1", "a"},
+		"the variable captured": {&js.PlantKeptCapturesVariable, loop, "1", "a"},
 	} {
 		*c.plant = true
 		got, err := onPage(t, c.src, c.clicks)
@@ -165,36 +160,28 @@ export fn main() {
 	refused := map[string][2]string{
 		"a loop's cell": {keptHead + "export fn main() {\n  loop i = 0 {\n    i < 2 -> again(i + 1)\n    else -> {\n      var n := 0\n" + on("up(n); show(n)") +
 			"    }\n  }\n}\n", "of a scope that runs more than once"},
-		"a definition's cell": {keptHead + "fn make() () {\n  var n := 0\n" + on("up(n); show(n)") + "}\nexport fn main() { make(); make() }\n",
-			"of a scope that runs more than once"},
-		"a lent cell": {keptHead + "fn make(n ∈ 0..1000 inout) () {\n" + on("up(n); show(n)") + "}\nexport fn main() {\n var n := 0\n make(n)\n}\n",
-			"is a cell its definition is lent"},
-		"a buffer": {keptHead + "export fn main() {\n  var t := array { 1, 2 }\n" + on("show(t[0])") + "  t[0] := 5\n}\n", "is a buffer"},
+		"a buffer": {keptHead + "export fn main() {\n  var t := array { 1, 2 }\n" + on("show(t[0])") + "  t[0] := 5\n}\n",
+			"is a buffer|a callback's state is given a set where it is lent, `s ∈ S inout`, and this one is lent nowhere"},
 		"a lent buffer": {keptHead + "fn make(t ∈ Array(0..9) linear) () where len(t) > 0 {\n" + on("show(t[0])") +
-			"  t[0] := 5\n}\nexport fn main() {\n  var t := array { 1, 2 }\n  make(t)\n}\n", "is a buffer"},
+			"  t[0] := 5\n}\nexport fn main() {\n  var t := array { 1, 2 }\n  make(t)\n}\n",
+			"is a buffer|a callback's state is given a set where it is lent, `s ∈ S inout`, and this one is lent nowhere"},
 		"another kept function's": {keptHead + "export fn main() {\n" + on("\nvar n := 0\n"+on("up(n); show(n)")) + "}\n", "of a scope that runs more than once"},
-		"no stated set":           {keptHead + "export fn main() {\n  var n := 4\n" + on("show(n)") + "}\n", "its set is not stated"},
+		"no stated set":           {keptHead + "export fn main() {\n  var n := 4\n" + on("show(n)") + "}\n", "its set is not stated|show's parameter n is in 0..1000, which is not proven here"},
 	}
 	for what, c := range refused {
-		if _, err := onPage(t, c[0], ""); err == nil || !strings.Contains(err.Error(), c[1]) {
+		if _, err := onPage(t, c[0], ""); !says(err, c[1]) {
 			t.Errorf("%s: want it refused (%s), got %v", what, c[1], err)
 		}
 	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	core.PlantKeptCaptures = true
-	for _, what := range []string{"a loop's cell", "a lent cell", "a buffer"} {
-		_, err := onPage(t, refused[what][0], "")
-		t.Logf("%s, captured: %v", what, err)
-		if err != nil && strings.Contains(err.Error(), refused[what][1]) {
-			t.Errorf("%s: refused still, the plant unseen", what)
+	// THE EVALUATOR'S GAINS (ADR 0205): a definition's cell is staged at each call, each its own slot; a cell the entry point
+	// lends a definition is main's own, one for the whole run
+	for what, src := range map[string]string{
+		"a definition's cell": keptHead + "fn make() () {\n  var n := 0\n" + on("up(n); show(n)") + "}\nexport fn main() { make(); make() }\n",
+		"a lent cell":         keptHead + "fn make(n ∈ 0..1000 inout) () {\n" + on("up(n); show(n)") + "}\nexport fn main() {\n var n := 0\n make(n)\n}\n",
+	} {
+		if _, err := onPage(t, src, ""); err != nil {
+			t.Errorf("%s: %v", what, err)
 		}
-	}
-	core.PlantKeptCaptures = false
-	core.PlantKeptAnywhere = true
-	_, err := onPage(t, refused["a definition's cell"][0], "")
-	core.PlantKeptAnywhere = false
-	if err != nil && strings.Contains(err.Error(), "more than once") {
-		t.Errorf("a definition's block taken for main's: refused still")
 	}
 }
 
@@ -255,13 +242,6 @@ export fn main() {
 `
 	if got, err := onPage(t, src, ""); err != nil || got != "x" {
 		t.Errorf("%q, %v; want x", got, err)
-	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantUnitIsArgument = true
-	_, err := onPage(t, src, "")
-	emit.PlantUnitIsArgument = false
-	if err == nil {
-		t.Error("the value the argument: want it refused")
 	}
 }
 

@@ -109,7 +109,6 @@ func TestARegionIsAnsweredByItsCapacityClass(t *testing.T) {
 // AN OUTLINED NAME IS NO INTRINSIC'S (ir/outline.go): LLVM reserves llvm.*, and the allocator's terms, of the module llvm/os,
 // outlined by the evaluator were named llvm.os.class~…, which clang refuses to define. PlantOutlineSlashDot names them so again.
 func TestAnOutlinedNameIsNoIntrinsics(t *testing.T) {
-	defer newPath()()
 	core.PlantAddressesNamed = true
 	defer func() { core.PlantAddressesNamed = false }()
 	if out, err := buildAndRun(t, classSrc, "windows", ""); err != nil || strings.TrimSpace(out) != "0" {
@@ -128,7 +127,6 @@ func TestAnOutlinedNameIsNoIntrinsics(t *testing.T) {
 // decimal(n) after it; outlined as a function of ks, the length was read from freed memory, an address printed as the count
 // (the book's tale, stepfive (d)(iii)). PlantLenCopiedFree makes every length again.
 func TestALengthIsNotReadAfterItsTable(t *testing.T) {
-	defer newPath()()
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "t.exe")
 	last := func() string {

@@ -4,7 +4,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
 	"oroboros/eval"
 )
 
@@ -45,21 +44,10 @@ func TestAnUnreadTypingClaimIsChecked(t *testing.T) {
 			t.Errorf("%s: true unread claims should build and print 7, got %q, %v", target, got, err)
 		}
 		func() { // the evaluator's: an ascribed constant decided only where it is read
-			defer newPath()()
 			eval.PlantAscribedConstantUnread = true
 			defer func() { eval.PlantAscribedConstantUnread = false }()
 			if _, err := runOnMayFail(t, src(falseTop), target); err != nil {
 				t.Errorf("%s: eval.PlantAscribedConstantUnread: the constant's false claim should build again, got %v", target, err)
-			}
-		}()
-		func() {
-			defer oldPath()() // the old compiler's fault, the typing mark dropped by β: it goes at step 5(e1)
-			core.PlantTypingClaimDropped = true
-			defer func() { core.PlantTypingClaimDropped = false }()
-			for _, s := range []string{falseKept, falseMain, falseTop} {
-				if _, err := runOnMayFail(t, src(s), target); err != nil {
-					t.Errorf("%s: with the claim dropped the unread false claim should build again, got %v", target, err)
-				}
 			}
 		}()
 	}

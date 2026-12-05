@@ -272,8 +272,9 @@ func TestATailChoiceIsABranch(t *testing.T) {
 // last: kdlevel's o[sb + jq + k] owes jq <= k − 1, the bound of an arm of jq's start that every back edge keeps (ir/invariant.go,
 // PlantArmBoundUnproposed refuses it again).
 func TestKNStarsInstancesByTheEvaluator(t *testing.T) {
+	prev := ir.NatByEvaluator
 	ir.NatByEvaluator = true
-	defer func() { ir.NatByEvaluator = false }()
+	defer func() { ir.NatByEvaluator = prev }()
 	tg, err := emit.LoadTarget(filepath.Join("..", "targets", "windows"))
 	if err != nil {
 		t.Fatal(err)
@@ -321,8 +322,9 @@ func TestKNStarsInstancesByTheEvaluator(t *testing.T) {
 func TestTheLimbsInstancesByTheEvaluator(t *testing.T) {
 	counts := func(src string, by bool) string {
 		t.Helper()
+		prev := ir.LimbByEvaluator
 		ir.LimbByEvaluator = by
-		defer func() { ir.LimbByEvaluator = false }()
+		defer func() { ir.LimbByEvaluator = prev }()
 		var b strings.Builder
 		if _, err := compileWith("windows", src, "", "gen", false, func(n string) {
 			if strings.Contains(n, "integer operations bounded") {

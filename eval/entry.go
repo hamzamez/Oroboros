@@ -25,6 +25,7 @@ type Program struct {
 	applied    map[string]bool // the definitions something calls
 	general    bool            // a block's integer arguments are values (general)
 	blocks     bool            // a definition's call a block of its own (ir.Outline)
+	theory     bool            // a theory's instance (theory.go): its header the plan's carrier as written, no host's interface
 	slots, cbs int             // how many there are
 	keep       func(e *ev, name, q string, f Val, d core.CallbackDecl, cs emit.CallbackSig, held map[int]slot) error
 }
@@ -117,7 +118,15 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 	if def == nil {
 		return nil, nil, false, fmt.Errorf("%s is not defined", core.ShowName(name))
 	}
-	sig = emit.EntrySig(p.Target, flat(p.Target, p.Sigs[name]))
+	// AN ENTRY POINT'S HEADER IS ITS HOST'S INTERFACE (ADR 0147, 0189 item 3: an `Array(Int)` from outside a table of ℤ); a
+	// theory's instance has no host, only the plan that calls it, which hands it the representation's own carrier, a table of
+	// digits held in words (tables.md §2.3), so its header is taken as written, as the reducer's instances were
+	// (PlantTheoryHeaderIsHosts: a limb instance's table ℤ's, and its class two types, W5)
+	if p.theory && !PlantTheoryHeaderIsHosts {
+		sig = flat(p.Target, p.Sigs[name])
+	} else {
+		sig = emit.EntrySig(p.Target, flat(p.Target, p.Sigs[name]))
+	}
 	e := p.ev(sig)
 	defer func() {
 		switch x := recover().(type) {
@@ -296,7 +305,11 @@ func (e *ev) unknown(ty string, params *[]ir.V) Val {
 	}
 	v := e.b.Fresh()
 	*params = append(*params, v)
-	e.b.Declare(v, flatTable(e.tg.UnfoldType("", ty), ty))
+	if u := e.tg.UnfoldType("", ty); e.prog.theory && !PlantTheoryHeaderIsHosts && (u == "array int" || u == "buffer int") {
+		e.b.Declare(v, u) // the carrier's table of words, not ℤ's (entry's)
+	} else {
+		e.b.Declare(v, flatTable(u, ty))
+	}
 	e.sorts[v] = sortIn(e.tg.UnfoldType("", ty))
 	return e.known(v, ty)
 }

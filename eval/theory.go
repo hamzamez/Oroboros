@@ -21,9 +21,14 @@ func stageEntry(tg *emit.Target, r *core.Resolved, name, irName string) (*ir.Fun
 	p.env = env
 	// an instance is inlined at its site whole (ir.ExpandDouble, the pair's theory): no block of its own
 	p.blocks, p.general = false, false
+	p.theory = true // its header is the plan's carrier, not a host's interface (entry.go)
 	if err := p.Claims(); err != nil {
 		return nil, err
 	}
 	f, _, err := p.Entry(name, irName)
 	return f, err
 }
+
+// PlantTheoryHeaderIsHosts reads a theory instance's header as an entry point's host interface, as before: a limb instance's
+// `Array(Int)` a table of ℤ, and windows' fixed-limb programs refused by W5 (TestTheLimbsInstancesByTheEvaluator).
+var PlantTheoryHeaderIsHosts bool

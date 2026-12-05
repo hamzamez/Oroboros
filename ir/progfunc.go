@@ -273,12 +273,12 @@ func buildNatCallee(tg *emit.Target, fn, name string) (*Func, error) {
 	return f, nil
 }
 
-// NatByEvaluator stages K(ℕ*)'s instances by the evaluator (step 5(e2), theoryentry-2026-12-04), off until its instances count
-// as the theory's and their tables have storage. ORO_NATEVAL sets it.
-var NatByEvaluator = os.Getenv("ORO_NATEVAL") != ""
+// NatByEvaluator and LimbByEvaluator stage K(ℕ*)'s and the fixed limbs' instances by the evaluator (step 5(e2),
+// theoryentry-2026-12-04), the default since ADR 0207's gate held of them (stepfive §(e2)): answers, proofs, size and time.
+// ORO_THEORYREDUCER stages them by the reducer, for a comparison, until 5(e2) deletes its branch.
+var NatByEvaluator = os.Getenv("ORO_THEORYREDUCER") == ""
 
-// LimbByEvaluator stages the fixed limbs' instances by the evaluator (step 5(e2)), off until they are its own: ORO_LIMBEVAL.
-var LimbByEvaluator = os.Getenv("ORO_LIMBEVAL") != ""
+var LimbByEvaluator = NatByEvaluator
 
 // PlantResultUnproven declares a program function's result a numeral's
 // without asking its body.

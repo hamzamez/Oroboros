@@ -7633,3 +7633,29 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/native/listview-win.oro windows`
 - emitted text changed — `examples/native/wndproc-win.oro windows`
 - emitted text changed — `examples/trp/trp.oro windows`
+
+## 2026-12-05 — on e57f279e, with uncommitted changes
+
+**Reason:** step 5(e2): K(N*)'s and the fixed limbs' instances staged by the evaluator by default; a theory's instance takes its header as written (no host's interface); answers on four targets the same, proof counts the same, binaries the same size or smaller but stein's +1.8%, 20000! 0.999x and fib(100000) 1.006x pinned
+
+1087 runs: 732 emitted, 355 refused; 17770 of 17772 integer operations bounded, 2564 of 2885 loops proven. compiler pass, differential pass, tooling pass.
+
+17 change(s):
+
+- emitted text changed — `examples/big/fact-limbs.oro windows`
+- emitted text changed — `examples/big/fact.oro windows`
+- emitted text changed — `examples/big/fib.oro windows`
+- emitted text changed — `examples/big/pair.oro windows`
+- emitted text changed — `examples/big/popcount.oro windows`
+- emitted text changed — `examples/big/power.oro windows`
+- emitted text changed — `examples/big/stein.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-bits.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-divmod.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-negmid.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-popcount.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-sign.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-signed-ops.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-stein.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-subdiv.oro windows`
+- emitted text changed — `gauntlet/differential/cases/pow-big.oro windows`
+- emitted text changed — `gauntlet/differential/cases/render.oro windows`

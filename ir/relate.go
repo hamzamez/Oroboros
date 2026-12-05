@@ -204,7 +204,7 @@ func (a *intervals) mayRelate(v V) bool {
 			case d.Op == OConst:
 				return
 			case d.Name == "" && (d.Op == OAdd || d.Op == OSub || d.Op == OMul || d.Op == ONeg || d.Op == ODiv),
-				d.Op == OCall && relWord[d.Name]:
+				d.Op == OCall && relWord[d.Name], d.Op == OThe && len(d.Args) == 1 && !PlantAscriptionOpaque:
 				for _, x := range d.Args {
 					walk(x)
 				}
@@ -330,6 +330,15 @@ func (tr *relTr) lin(v V, top bool) presburger.Lin {
 			}
 		}
 	}
+	// AN ASCRIPTION IS THE IDENTITY ON ITS VALUE (ADR 0208: it chooses nothing; ADR 0079: the value is its operand's), so the
+	// term reads through it, and what it says, its own fact, is one more hypothesis on that term. g(a, b) of a parameter
+	// claimed in S at each call, a = c − 2⁶²·i and b = −c + (2⁶³ − 1)·i, made a + b an atom pair over the claims' boxes, past
+	// the word, held in ℤ on the evaluator's route, where (2⁶² − 1)·i is in it (ifjoin). PlantAscriptionOpaque reads it as an atom.
+	if d != nil && d.Op == OThe && len(d.Args) == 1 && len(d.Res) == 1 && !PlantAscriptionOpaque {
+		l := tr.lin(d.Args[0], false)
+		tr.defs = append(tr.defs, boundF(l, a.fs[v].v)...)
+		return l
+	}
 	if d != nil && d.Mode != MWrap && d.Mode != MWrapPair && d.Name == "" && len(d.Res) == 1 {
 		switch d.Op {
 		case OConst:
@@ -390,6 +399,10 @@ func (tr *relTr) constThrough(v V) (int64, bool) {
 // decision after the words pass then loses the relation the first one proved,
 // and Bloch's midpoint is refused there (TestBlochsMidpointIsProven).
 var PlantRelateWordsOpaque bool
+
+// PlantAscriptionOpaque reads an ascription as an atom of the term: a + b over two claimed parameters is then a box past the
+// word again, held in ℤ (TestAnAscriptionIsReadThrough).
+var PlantAscriptionOpaque bool
 
 // atom is v as a variable, named by its place: a π-parameter is its source,
 // renamed on an arm, one value.

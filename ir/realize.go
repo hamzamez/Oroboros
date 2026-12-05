@@ -3,6 +3,7 @@ package ir
 import (
 	"fmt"
 	"math/big"
+	"os"
 
 	"oroboros/core"
 	"oroboros/emit"
@@ -524,6 +525,16 @@ func Instance(tg *emit.Target, def string) (*Func, error) {
 type instanceOf struct{ def string }
 
 func instance(tg *emit.Target, def string) (*Func, error) {
+	// A REALIZATION'S INSTANCE IS ITS MODULE'S ENTRY POINT (step 5(e2), as a theory's is): the term the target makes is staged
+	// by the evaluator, its header as written (no host's interface), and what it owes, a host operation's `where` among it, is
+	// decided as a definition's claims are. PlantRealizationByReducer builds it by the old reducer, as before.
+	if StageEntry != nil && RealizeByEvaluator && !PlantRealizationByReducer {
+		c, err := stagedRealization(tg, def)
+		if err != nil {
+			return nil, err
+		}
+		return c, fromTerm(tg, c)
+	}
 	mod := def[:lastDot(def)]
 	forms, err := core.Read("use " + mod + "\nexport fn realization_probe() { 0 }")
 	if err != nil {
@@ -570,8 +581,38 @@ func instance(tg *emit.Target, def string) (*Func, error) {
 	if err != nil {
 		return nil, err
 	}
-	// ι MAPS INTO T(Σ_H): an operation of the term that is itself realized by
-	// a term would make substitution recursive.
+	return c, fromTerm(tg, c)
+}
+
+// stagedRealization is a realization's term staged by the evaluator: the target's module loaded as the target's own theory,
+// which reads the names the target realizes, and the definition its entry point.
+func stagedRealization(tg *emit.Target, def string) (*Func, error) {
+	mod := def[:lastDot(def)]
+	forms, err := core.Read("use " + mod + "\nexport fn realization_probe() { 0 }")
+	if err != nil {
+		return nil, err
+	}
+	r, err := core.LoadResolved(forms, core.SearchPath(tg.LibDirs), tg) // a term may be a library's, `eq`'s (ADR 0186)
+	if err != nil {
+		return nil, err
+	}
+	if r.Defs[def] == nil {
+		return nil, fmt.Errorf("the target defines no %s", def)
+	}
+	c, err := StageEntry(tg, r, def, "realize-"+def)
+	if err != nil {
+		return nil, err
+	}
+	if err := decideClaims(tg, c, false); err != nil {
+		return nil, err
+	}
+	return c, nil
+}
+
+// fromTerm marks a realization's statements as its term's, and refuses a term one of whose operations is itself realized by
+// a term: ι maps into T(Σ_H), and a term inside a term would make substitution recursive.
+func fromTerm(tg *emit.Target, c *Func) error {
+	var err error
 	c.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
@@ -583,8 +624,16 @@ func instance(tg *emit.Target, def string) (*Func, error) {
 			}
 		}
 	})
-	return c, err
+	return err
 }
+
+// PlantRealizationByReducer builds a realization's instance by the old reducer (TestTheRealizationsByTheEvaluator).
+var PlantRealizationByReducer bool
+
+// RealizeByEvaluator stages the realizations by the evaluator (step 5(e2), stepfive §(e2)'s realizations), off until ADR 0207's
+// gate holds of it: the fixed limbs' programs are refused with it on (a substituted instance's table loses its declared element
+// set). ORO_REALEVAL sets it.
+var RealizeByEvaluator = os.Getenv("ORO_REALEVAL") != ""
 
 func lastDot(s string) int {
 	for i := len(s) - 1; i >= 0; i-- {

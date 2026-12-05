@@ -258,6 +258,12 @@ func (e *ev) results(v Val) []Val {
 		if len(w.cols) > 1 {
 			return []Val{e.interleave(w)}
 		}
+		// A THEORY'S INSTANCE HANDS A LENT BUFFER BACK LIVE: its caller is the plan, which goes on writing the buffer it lent
+		// (a map's cells, ADR 0120), where an entry point's answer is frozen, the program's last word on it. Frozen, a string
+		// map's insert had its cells stored into as a frozen table (W7). PlantTheoryBufferFrozen freezes it again.
+		if w.live && e.prog.theory && !PlantTheoryBufferFrozen {
+			return w.cols
+		}
 		return e.freeze(w).cols
 	}
 	return []Val{v}
@@ -567,3 +573,6 @@ func (e *ev) eta(v Val) Val {
 
 // PlantNormalFormNoEta reads a function-valued definition back as it was, refused as a value of staging (TestANormalForm).
 var PlantNormalFormNoEta bool
+
+// PlantTheoryBufferFrozen freezes a lent buffer a theory's instance hands back (TestTheRealizationsByTheEvaluator).
+var PlantTheoryBufferFrozen bool

@@ -59,6 +59,11 @@ func (x *prover) strPred(name string, v V, depth int) *presburger.Formula {
 		if s != nil && s.Op == OCall && s.Name == "utf8-encode" {
 			return yes
 		}
+		if s != nil && s.Op == OTabulate && depth < 8 && !PlantTableRulesOpaque {
+			if f := x.tableRule(s, depth); f != nil {
+				return f
+			}
+		}
 	} else if s != nil && depth < 8 {
 		switch {
 		case s.Op == OConst && s.Lit.Kind == core.KStr:
@@ -131,3 +136,70 @@ func (x *prover) emptyEq(a, b V) (*presburger.Formula, bool) {
 }
 
 var strName = map[string]bool{"nulfree": true, "utf8-valid": true}
+
+// tableRule is V on a table made by a rule, where the rule is one of the two V's algebra speaks of (ADR 0112, strings.md §11;
+// the old refinement layer's catRule and copyRule): V is a submonoid of B*, so
+//   - t = table(n, i ↦ x(i)) with n = len x is x, extensionally: t ∈ V iff x ∈ V;
+//   - t = table(n, k ↦ if k < len x { x(k) } else { y(k − len x) }) with n = len x + len y is x·y: in V where x and y are.
+//
+// The length's equation is a conjunct of the formula, decided with the rest. Any other rule is no formula (nil).
+func (x *prover) tableRule(s *Stmt, depth int) *presburger.Formula {
+	r := s.Sub[0]
+	if len(r.Params) != 1 || r.T != TYield || len(r.Args) != 1 || len(s.Args) != 1 {
+		return nil
+	}
+	i, n := r.Params[0], s.Args[0]
+	isI := func(v V) bool { return x.rep(v) == i }
+	def := func(v V) *Stmt { return x.def[x.rep(v)] }
+	index := func(v V) (t, at V, ok bool) {
+		if d := def(v); d != nil && d.Op == OIndex && len(d.Args) == 2 {
+			return x.rep(d.Args[0]), d.Args[1], true
+		}
+		return 0, 0, false
+	}
+	lenOf := func(v V) (V, bool) {
+		if d := def(v); d != nil && d.Op == OLen && len(d.Args) == 1 {
+			return x.rep(d.Args[0]), true
+		}
+		return 0, false
+	}
+	// a copy
+	if t, at, ok := index(r.Args[0]); ok && isI(at) {
+		return presburger.And(presburger.EqF(x.lin(n).Add(x.length(t), -1)), x.strPred("utf8-valid", t, depth+1))
+	}
+	// a concatenation
+	d := def(r.Args[0])
+	if d == nil || d.Op != OIf || len(d.Sub) != 2 || d.Sub[0].T != TYield || d.Sub[1].T != TYield || len(d.Sub[0].Args) != 1 ||
+		len(d.Sub[1].Args) != 1 {
+		return nil
+	}
+	c := def(d.Args[0])
+	if c == nil || c.Op != OLt || !isI(c.Args[0]) {
+		return nil
+	}
+	xt, ok := lenOf(c.Args[1])
+	if !ok {
+		return nil
+	}
+	t1, j1, ok := index(d.Sub[0].Args[0])
+	if !ok || t1 != xt || !isI(j1) {
+		return nil
+	}
+	yt, j2, ok := index(d.Sub[1].Args[0])
+	if !ok {
+		return nil
+	}
+	sub := def(j2)
+	if sub == nil || sub.Op != OSub || !isI(sub.Args[0]) {
+		return nil
+	}
+	if l, ok := lenOf(sub.Args[1]); !ok || l != xt {
+		return nil
+	}
+	return presburger.And(presburger.EqF(x.lin(n).Add(x.length(xt), -1).Add(x.length(yt), -1)),
+		x.strPred("utf8-valid", xt, depth+1), x.strPred("utf8-valid", yt, depth+1))
+}
+
+// PlantTableRulesOpaque reads a table made by a rule as an atom of V, as before: the realizations lang.cat and lang.text-v
+// are then refused, str.text's utf8_valid not following (TestTheRealizationsByTheEvaluator).
+var PlantTableRulesOpaque bool

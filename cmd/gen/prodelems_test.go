@@ -45,7 +45,7 @@ func TestATableOfProductsOwesItsElements(t *testing.T) {
 			t.Errorf("%s: %v", c.what, err)
 		}
 		// the old says a table's set by what it takes, the evaluator by its sentence, "f's parameter t is in Array(…)"
-		if _, err := onGo(t, at("1000")); !says(err, c.msg+"|requires ∀|the body does not establish its result in|, which is not proven here") {
+		if _, err := onGo(t, at("1000")); !says(err, c.msg+"|requires ∀|the body does not establish its result in|the body does not establish that|, which is not proven here") {
 			t.Errorf("%s, false: want a refusal saying %q, got %v", c.what, c.msg, err)
 		}
 		restore := oldPath() // the old compiler's faults: their rules and these witnesses go at step 5(e1)

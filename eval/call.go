@@ -118,7 +118,11 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 		}
 		switch a := args[i].(type) {
 		case place:
-			s := ir.Stmt{Op: ir.OCellRef, Args: []ir.V{e.atom(e.in(e.read(a), ty, core.ClaimDef, "a cell"))}}
+			said := "a cell" // the cell by its binder, `the claim hi ∈ …`, as the old compiler said it
+			if n := e.placeName[a.l]; n != "" && len(a.path) == 0 {
+				said = n
+			}
+			s := ir.Stmt{Op: ir.OCellRef, Args: []ir.V{e.atom(e.in(e.read(a), ty, core.ClaimDef, said))}}
 			r := e.one(s)
 			if ty != "" {
 				e.b.Declare(r.v, "cell "+ty)
@@ -683,6 +687,11 @@ func (e *ev) prim(name string, as []Val) Val {
 	}
 	name = e.byBuffer(name, as)
 	p, known := e.tg.Prims[name]
+	// A SPEC IS THE LOGIC'S (ADR 0200 item 1): a symbol with no body, computed by nothing, standing in a `where`, an `ensure` or
+	// an `assert` and nowhere else. In a computation it reached the lowering, which found no template. PlantSpecComputed.
+	if known && p.Spec && !PlantSpecComputed {
+		e.refuse("%s is the logic's: a spec with no body is computed by nothing (ADR 0200)", core.ShowName(name))
+	}
 	if !known {
 		switch name {
 		case core.ZeroName:
@@ -1309,3 +1318,6 @@ func (e *ev) shownVal(v Val) *core.Term {
 	}
 	return nil
 }
+
+// PlantSpecComputed lets a spec into a computation, as before (TestAWindowProcedureReadsWhatItIsLent).
+var PlantSpecComputed bool

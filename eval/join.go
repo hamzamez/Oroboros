@@ -199,6 +199,11 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 					}
 				}
 			}
+			// a table's entries joined for their shape are no choice's arms: a product among them is several values where an entry
+			// is one, `fmt.Println(1, utf16.EncodeRune(r))` (TestAHostsProductIsSeveralValues)
+			if u, ok := v.(tup); ok && len(u.vs) > 1 && e.shaping > 0 {
+				e.refuse("a tuple of %d is %d values where one is wanted: an entry of a table is one value", len(u.vs), len(u.vs))
+			}
 			e.refuse("a choice gives %s", kind(v))
 		}
 	}

@@ -177,7 +177,8 @@ type (
 type reader struct {
 	memo  map[*core.Term]Exp
 	n     int
-	scope [][]string // the binders' names the term being read is inside, innermost last: what a message names a variable by
+	scope [][]string         // the binders' names the term being read is inside, innermost last: what a message names a variable by
+	lams  map[int]*core.Term // each λ's term, by its id, for a message to quote it as written
 }
 
 // in reads under a binder of the names ps.
@@ -304,7 +305,12 @@ func (r *reader) read(t *core.Term) Exp {
 			r.in(t.Params, func() Exp { xs, j = r.all(parts); return nil })
 			return Tuple{j, xs, core.IsRelevantBinder(t.Params[0])}
 		}
-		return Lam{id: r.id(), Params: t.Params, Body: r.in(t.Params, func() Exp { return r.exp(t.Closed()) })}
+		id := r.id()
+		if r.lams == nil {
+			r.lams = map[int]*core.Term{}
+		}
+		r.lams[id] = r.named(t, 0)
+		return Lam{id: id, Params: t.Params, Body: r.in(t.Params, func() Exp { return r.exp(t.Closed()) })}
 	}
 	if len(t.Kids) == 0 {
 		return Tuple{}

@@ -149,6 +149,9 @@ type Claim struct {
 	Say, False string
 	// Parts are a conjunction's conjuncts as What says them, for a refusal to name the one that does not follow alone
 	Parts []string
+	// SayPart and FalsePart say a conjunct of Parts where Say and False say the whole: each a sentence with one %s, the conjunct
+	// (a call's `where`, `g requires %s, which does not follow here`)
+	SayPart, FalsePart string
 }
 
 // String is the claim's formula, its operands by their values.

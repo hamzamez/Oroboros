@@ -73,7 +73,7 @@ var (
 
 // Satisfiable decides whether the conjunction of cs has a solution in ℤ.
 func Satisfiable(cs []Constraint) (r Result) {
-	s := &solver{budget: Budget}
+	s := &solver{budget: Budget, rows: RowBudget}
 	defer func() {
 		if e := recover(); e != nil {
 			if e == errOverflow || e == errBudget {
@@ -123,7 +123,27 @@ func (r row) clone() row {
 
 type solver struct {
 	budget int
+	rows   int // what the shadows may still make
 	fresh  int
+}
+
+// RowBudget bounds the rows one question's shadows make. A step of Fourier–Motzkin makes |lower|·|upper| + |rest| rows, so its work
+// is that, not one: counted by steps, a non-transitive comparator's law under ∀∀∀ ran an hour, its shadows tripling to 9.4 million
+// rows, and the step budget never ran out (relevance_test.go, by the evaluator). Past it the answer is Unknown, as past the steps.
+// PlantShadowUncharged.
+var RowBudget = 2000000
+
+// PlantShadowUncharged charges a shadow's rows to nothing, so a question's work is its steps alone (TestAShadowsRowsAreCharged).
+var PlantShadowUncharged bool
+
+func (s *solver) charge(n int) {
+	if PlantShadowUncharged {
+		return
+	}
+	s.rows -= n
+	if s.rows < 0 {
+		panic(errBudget)
+	}
 }
 
 func (s *solver) tick() {
@@ -319,6 +339,7 @@ func (s *solver) solveInequalities(p []row) bool {
 		}
 	}
 	shadow := func(dark bool) []row {
+		s.charge(len(rest) + len(los)*len(ups))
 		out := append([]row(nil), rest...)
 		for _, lo := range los {
 			a := lo.coef[z]

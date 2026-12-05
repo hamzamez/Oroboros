@@ -41,6 +41,7 @@ func TestATuplePatternOnAnElementIsItsProjections(t *testing.T) {
 			t.Errorf("%s: Σ 10x + y over (k, k + 1), k < 4: %q, %v; want 70", target, out, err)
 		}
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	emit.PlantNoProductElim = true
 	defer func() { emit.PlantNoProductElim = false }()
 	if _, err := buildAndRunNoExec(t, src, "go"); err == nil {

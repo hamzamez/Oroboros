@@ -115,6 +115,7 @@ func TestATelescopeIsASeparation(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "is not a type") {
 		t.Errorf("with the range as written: %v; want no type", err)
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	emit.PlantNoTelescopeHull = true
 	_, err = onGo(t, src)
 	emit.PlantNoTelescopeHull = false
@@ -154,6 +155,7 @@ func TestARuleAtTheBoundaryIsItsExtension(t *testing.T) {
 			t.Fatalf("a rule returned on %s: %v", tg, err)
 		}
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	emit.PlantRuleAtBoundary = true
 	defer func() { emit.PlantRuleAtBoundary = false }()
 	if _, err := onGo(t, src); err == nil || !strings.Contains(err.Error(), "never allocated") {
@@ -195,12 +197,12 @@ func TestTheDiagnosticsAreInJ(t *testing.T) {
 			"fn(v) { v * k }", "#1.0"},
 		"the overflow hint (7)": {"use go\nexport fn sum(t ∈ Array(go.Word)) (Int) {\n    loop i = 0, acc = 0 {\n" +
 			"        i < len(t) -> again(i + 1, go.wadd(acc + t[i], 1))\n        else -> acc\n    }\n}\n", "acc + t[i]", "t(i)"},
-		"the step limit (11)": {"export fn t() (Int) { fn(a) { a(a) }(fn(a) { a(a) }) }\n", "fn() {", "(fn ()"},
+		"the step limit (11)": {"export fn t() (Int) { fn(a) { a(a) }(fn(a) { a(a) }) }\n", "fn() {|applying fn(a) { a(a) }", "(fn ()"}, // the old's words, or the evaluator's
 		// two strings compare since ADR 0186; two sorts are the refusal now
 		"equality (21)": {"export fn eq(a ∈ String, b ∈ 0..9) (Bool) { a == b }\n", "a relation on one sort", "x64"},
 	} {
 		_, err := onGo(t, c.src)
-		if err == nil || !strings.Contains(err.Error(), c.want) || strings.Contains(err.Error(), c.not) {
+		if !says(err, c.want) || strings.Contains(err.Error(), c.not) {
 			t.Errorf("%s: %v\n  want %q and not %q", what, err, c.want, c.not)
 		}
 	}

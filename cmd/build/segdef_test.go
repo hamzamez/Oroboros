@@ -7,6 +7,7 @@ import (
 
 	"oroboros/core"
 	"oroboros/emit"
+	"oroboros/eval"
 	"oroboros/planted"
 )
 
@@ -55,12 +56,20 @@ func TestASegmentIsLentToADefinition(t *testing.T) {
 	}
 	for _, c := range []struct{ v, lo, hi, why string }{
 		{"5", "2", "3", "f's `where` is false at a call"},
-		{"5", "3", "5", "f requires 5 <= len(t1) at a call"},
-		{"500", "1", "3", "f takes a table in Array(0..9), and an element of"},
+		{"5", "3", "5", "f requires 5 <= len(t1) at a call|t[3:5] is a segment, a part of its table, and 5 <= len(t) is false here"},
+		{"500", "1", "3", "f takes a table in Array(0..9), and an element of|f's parameter b is in buffer(0..9), which is not proven here"},
 	} {
 		if !refusedFor(t, prog(c.v, c.lo, c.hi), "go", c.why) {
 			_, err := runOnMayFail(t, prog(c.v, c.lo, c.hi), "go")
 			t.Errorf("%s, [%s:%s]: want refused with %q, got %v", c.v, c.lo, c.hi, c.why, err)
+		}
+	}
+	if useEval { // the evaluator's: a segment owed nothing of its ends, refused only at a read inside the callee
+		eval.PlantSegmentUnowed = true
+		_, err := runOnMayFail(t, prog("5", "3", "5"), "go")
+		eval.PlantSegmentUnowed = false
+		if err != nil && strings.Contains(err.Error(), "is a segment") {
+			t.Errorf("eval.PlantSegmentUnowed: still said of the segment, so this test cannot see it: %v", err)
 		}
 	}
 	// what it ensures of b' is its caller's of the segment after, and of nothing beside it
@@ -81,6 +90,7 @@ func TestASegmentIsLentToADefinition(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	core.PlantSegmentDefUnrestricted = true
 	_, err := runOnMayFail(t, lentSegments, "go")
 	core.PlantSegmentDefUnrestricted = false
@@ -99,7 +109,7 @@ func TestASegmentIsLentToADefinition(t *testing.T) {
 	if err == nil || strings.Contains(err.Error(), "f takes a table in") {
 		t.Errorf("with the premises unowed the read past h should compile and fail: %v", err)
 	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
+	defer oldPath()()                                                // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantMarkEndsChain, core.PlantExitsRecordWhole = true, true // with the loop's values all handed back
 	_, err = runOnMayFail(t, lentSegments, "go")
 	emit.PlantMarkEndsChain, core.PlantExitsRecordWhole = false, false
@@ -162,7 +172,8 @@ export fn main() {
     io.print_int(len(c))
 }
 `
-	const why = "is a segment, and `go/strconv`.AppendBool writes what it is lent there"
+	// the old's words, or the evaluator's: the window b[4:10] lent, which the answer would be written into as a value
+	const why = "is a segment, and `go/strconv`.AppendBool writes what it is lent there|a part of a buffer is written by its elements, and here by a value"
 	if !refusedFor(t, appended, "go", why) {
 		t.Error("an append hands back storage of its own, and takes no segment")
 	}

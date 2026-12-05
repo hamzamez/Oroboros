@@ -42,6 +42,7 @@ export fn main() {
 		return string(b)
 	}
 	whole := text()
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	core.PlantSlotReadWhole = true
 	planted := text()
 	core.PlantSlotReadWhole = false

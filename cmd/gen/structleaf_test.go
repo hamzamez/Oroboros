@@ -53,11 +53,14 @@ export fn main() {
 		if err := gen(c.no); err == nil || !strings.Contains(err.Error(), "the claim ") {
 			t.Errorf("%s, outside it: want its claim refused, got %v", c.what, err)
 		}
-		core.PlantStructLeafUnclaimed = true
-		err := gen(c.no)
-		core.PlantStructLeafUnclaimed = false
-		if err != nil {
-			t.Errorf("%s: unclaimed it is refused too (%v): the case cannot fail", c.what, err)
-		}
+		func() {
+			defer oldPath()() // the old reducer's claim on a leaf, which the evaluator owes by the field's set itself: it goes at step 5(e1)
+			core.PlantStructLeafUnclaimed = true
+			err := gen(c.no)
+			core.PlantStructLeafUnclaimed = false
+			if err != nil {
+				t.Errorf("%s: unclaimed it is refused too (%v): the case cannot fail", c.what, err)
+			}
+		}()
 	}
 }

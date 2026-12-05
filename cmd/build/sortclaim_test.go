@@ -33,7 +33,11 @@ func TestACallsSortClaimIsDecidedAtTheCall(t *testing.T) {
 			{"read", read, "in argument 1 of io.print_int", "0.5 + 0.5 is N, but Int is required here"},
 		} {
 			_, err := runOnMayFail(t, c.src, target)
-			if err == nil || !strings.Contains(err.Error(), c.at+": "+c.why) {
+			alt := "f's s: an integer literal is Int, but String is required here" // the evaluator's: by the parameter whose set it is
+			if c.name == "read" {
+				alt = "io.print_int's n: " + c.why
+			}
+			if !says(err, c.at+": "+c.why+"|"+alt) {
 				t.Errorf("%s: a false claim at a call (%s) should be refused %s: %s; got %v", target, c.name, c.at, c.why, err)
 			}
 		}

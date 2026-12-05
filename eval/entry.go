@@ -462,6 +462,12 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), gen
 
 // flatTable is a table of products as its host gives it: the components beside each other, in the set that holds them all.
 func flatTable(unfolded, ty string) string {
+	// A TABLE OF ANY INTEGERS IS ONE (ADR 0189, ρ position by position): `Array(Int)` is [0, n) → ℤ, its elements no words by
+	// storage. Declared a table of words, half(t ∈ Array(Int)) (-2^62..2^62) was proven of t[0] / 2, and answered past it for
+	// 10^30 (TestAClaimHoldsOfATableOfAnyIntegers); an export's took the host's words. PlantTableOfIntWords.
+	if (unfolded == "array int" || unfolded == "buffer int") && !PlantTableOfIntWords {
+		return strings.TrimSuffix(unfolded, "int") + core.ZRange
+	}
 	for _, p := range []string{"array ", "buffer "} {
 		el := strings.TrimPrefix(unfolded, p)
 		if el == unfolded || core.ProdTypes(el) == nil && !core.IsRecord(el) {
@@ -500,3 +506,6 @@ var PlantRangeByName bool
 
 // PlantNoEntryFirst says a program's want of a main before deciding what it says (TestEqualityIsTheDiagonal).
 var PlantNoEntryFirst bool
+
+// PlantTableOfIntWords declares an unknown table of Int a table of words (TestAClaimHoldsOfATableOfAnyIntegers).
+var PlantTableOfIntWords bool

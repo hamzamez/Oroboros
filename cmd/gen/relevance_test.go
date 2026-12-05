@@ -34,6 +34,7 @@ func TestAProvenAssertionCostsNothing(t *testing.T) {
 		!strings.Contains(err.Error(), "does not follow") {
 		t.Errorf("(x − y) %% 10 is not transitive, and its law should be refused: %v", err)
 	}
+	defer oldPath()() // the fault is in Valid, the old compiler's route; the evaluator's prover factors by SatisfiesAll itself
 	presburger.PlantRelevanceOff = true
 	_, err := surfaceGen(t, "go", map[string]string{"p.oro": law("x % 10 - y % 10")})
 	presburger.PlantRelevanceOff = false

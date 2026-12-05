@@ -35,9 +35,10 @@ func TestTheClosestPairIsComparedBySquares(t *testing.T) {
 			t.Errorf("%s: want %s, got %q, %v", target, want, got, err)
 		}
 	}
-	ir.PlantSquareBox = true
+	// the evaluator's claims are its prover's too, whose square is x² ≥ |x|: both faults planted there
+	ir.PlantSquareBox, ir.PlantSquareAbsUnread = true, useEval
 	_, err = runOnMayFail(t, src, "go")
-	ir.PlantSquareBox = false
+	ir.PlantSquareBox, ir.PlantSquareAbsUnread = false, false
 	if err == nil || !strings.Contains(err.Error(), "dist2") {
 		t.Errorf("with the square boxed, dist2's claim should be refused: %v", err)
 	}

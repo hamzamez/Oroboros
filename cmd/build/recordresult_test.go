@@ -143,6 +143,7 @@ export fn main() {
 			t.Errorf("%s: a false claim on a leaf: want it refused, got %v", name, err)
 		}
 	}
+	defer oldPath()() // the old reducer's faults: their rules and these witnesses go at step 5(e1)
 	for _, c := range []struct {
 		plant *bool
 		what  string

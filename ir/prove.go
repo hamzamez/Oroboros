@@ -50,7 +50,8 @@ type prover struct {
 	cells        map[V]int // how many calls are given a host's cell
 	tables       map[V]V
 	firstOf      map[string]V
-	syms         map[string]sym // a pure function at arguments
+	syms         map[string]sym       // a pure function at arguments
+	ranks        map[string]*rankInfo // a comparator's rank, licensed or not (rank.go)
 	symOrder     []string
 	inside       map[*Stmt]bool // the joins being made
 	ctx          *presburger.Context
@@ -119,7 +120,7 @@ type read struct {
 func newProver(tg *emit.Target, f *Func) *prover {
 	x := &prover{tg: tg, f: f, def: map[V]*Stmt{}, pos: map[V]int{}, home: map[V]*Region{}, pi: map[V]Pi{}, up: map[*Region]rgn{},
 		param: map[V]*Stmt{}, nth: map[V]int{}, lenTo: map[V]V{}, facts: map[*Region][]fct{}, vars: map[string]*pvar{},
-		reads: map[string]*read{}, inv: map[*Stmt][]*cand{}, claimAt: map[*Stmt]step{}, same_: map[V]string{}, texts: map[string]int{}, ctx: presburger.NewContext(), inside: map[*Stmt]bool{}, syms: map[string]sym{}, tables: map[V]V{}, firstOf: map[string]V{}}
+		reads: map[string]*read{}, inv: map[*Stmt][]*cand{}, claimAt: map[*Stmt]step{}, same_: map[V]string{}, texts: map[string]int{}, ctx: presburger.NewContext(), inside: map[*Stmt]bool{}, syms: map[string]sym{}, ranks: map[string]*rankInfo{}, tables: map[V]V{}, firstOf: map[string]V{}}
 	for _, p := range f.Params {
 		x.home[p] = f.Body
 	}
@@ -584,7 +585,7 @@ func (x *prover) arith(o Op, a, b presburger.Lin) presburger.Lin {
 		case OMod:
 			out = append(out, presburger.Implies(pos, presburger.And(presburger.Ge(l), presburger.Ge(b.Add(l, -1).Add(presburger.Const(1), -1)))))
 		case OMul:
-			if a.String() == b.String() { // x² ≥ |x| on the integers
+			if a.String() == b.String() && !PlantSquareAbsUnread { // x² ≥ |x| on the integers
 				return append(out, presburger.Ge(l.Add(a, -1)), presburger.Ge(l.Add(a, 1)))
 			}
 			nnb := presburger.Ge(b)
@@ -982,6 +983,13 @@ func (q *query) add(f *presburger.Formula) {
 				if isTable(q.x.f.Types[a]) {
 					q.seen[tableMark(q.x.rep(a))] = true
 					q.seen["every"+tableMark(q.x.rep(a))] = true
+					// AND THE TABLE ITSELF: its length, whose definition is the join or loop that made it, so what each arm knows
+					// of its table follows (a schema over a table read nowhere else saw nothing of it). PlantSchemaTableUnseen.
+					if !PlantSchemaTableUnseen {
+						for v := range q.x.length(a).Coef {
+							q.see(v)
+						}
+					}
 				}
 			}
 		}
@@ -1031,11 +1039,11 @@ func (q *query) spread(n int) {
 				q.add(f)
 			}
 			for _, s := range p.ss {
-				if _, in := q.way[x_(q, s)]; in && q.hard && !q.x.inside[s] {
+				if _, in := q.way[x_(q, s)]; in && q.hard && !q.x.inside[s] && !q.withinLoop(s) {
 					q.add(q.x.joined(s, q.depth))
 				}
 			}
-			if p.s != nil && q.hard && !q.x.inside[p.s] {
+			if p.s != nil && q.hard && !q.x.inside[p.s] && !q.withinLoop(p.s) {
 				q.add(q.x.joined(p.s, q.depth))
 			}
 		}
@@ -1076,6 +1084,22 @@ func (q *query) spread(n int) {
 		}
 	}
 }
+
+// withinLoop is whether the point is inside loop s's body. A LOOP'S EXIT relates its results to its variables' last values, and a
+// variable is one name for every iteration: read inside the body, where the names are the iteration's, the exit's i >= n met the
+// body's i < n, a contradiction from which every candidate was kept, b[j] <= the loop's own result among them, and a claim past
+// the word was believed (TestALentBufferIsWrittenByItsCall). Outside the loop the names are its last state's, and the exit is true.
+// PlantLoopExitInside.
+func (q *query) withinLoop(s *Stmt) bool {
+	if s == nil || s.Op != OLoop || len(s.Sub) == 0 || PlantLoopExitInside {
+		return false
+	}
+	_, in := q.way[s.Sub[0]]
+	return in
+}
+
+// PlantLoopExitInside reads a loop's exit inside its own body (TestALentBufferIsWrittenByItsCall, by the evaluator).
+var PlantLoopExitInside bool
 
 // regions is the point's regions, the nearest first.
 func (q *query) regions() []*Region {
@@ -1855,20 +1879,64 @@ func decideClaims(tg *emit.Target, f *Func, checked bool) error {
 				of = c.Of
 			}
 			// the conjunct that does not follow alone, where one is the whole's failure (x + 200 < len(p))
-			if c.P.K == PAnd && len(c.Parts) == len(c.P.Subs) && !PlantConjunctUnnamed {
+			// and false where its negation is proven (ADR 0049): `SendMessageA requires 12 >= 32768` is no open question
+			follows := func(q *Prop) bool {
 				p := c.P
-				for i, q := range p.Subs {
-					c.P = q
-					_, again := Prove(tg, f)
-					c.P = p
-					for _, s := range again {
-						if s == open[0] {
-							return fmt.Errorf("%s: %s requires %s, which does not follow", f.Name, of, c.Parts[i])
-						}
+				c.P = q
+				_, again := Prove(tg, f)
+				c.P = p
+				for _, s := range again {
+					if s == open[0] {
+						return false
+					}
+				}
+				return true
+			}
+			said := func(what string, q *Prop) error {
+				if !PlantRefutationUntried && follows(Neg(q)) {
+					return fmt.Errorf("%s: %s requires %s, which is false here", f.Name, of, what)
+				}
+				return fmt.Errorf("%s: %s requires %s, which does not follow", f.Name, of, what)
+			}
+			if c.P.K == PAnd && len(c.Parts) == len(c.P.Subs) && !PlantConjunctUnnamed {
+				for i, q := range c.P.Subs {
+					if !follows(q) {
+						return said(c.Parts[i], q)
 					}
 				}
 			}
-			return fmt.Errorf("%s: %s requires %s, which does not follow", f.Name, of, c.What)
+			return said(c.What, c.P)
+		}
+		// THE CONJUNCT THAT FAILS, said by the claim's kind (a call's `where`): the first not proven alone, false where its own
+		// negation is proven. Said whole, `Notify requires message(m, w, l) == 1 && m == 78` hid which one m == 5 broke.
+		if c.P.K == PAnd && len(c.Parts) == len(c.P.Subs) && c.SayPart != "" && !PlantConjunctUnnamed {
+			p := c.P
+			for i, q := range p.Subs {
+				c.P = q
+				_, again := Prove(tg, f)
+				failed := false
+				for _, s := range again {
+					failed = failed || s == open[0]
+				}
+				if !failed {
+					continue
+				}
+				if c.FalsePart != "" && !PlantRefutationUntried {
+					c.P = Neg(q)
+					_, again = Prove(tg, f)
+					refuted := true
+					for _, s := range again {
+						refuted = refuted && s != open[0]
+					}
+					if refuted {
+						c.P = p
+						return fmt.Errorf("%s: %s", f.Name, fmt.Sprintf(c.FalsePart, c.Parts[i]))
+					}
+				}
+				c.P = p
+				return fmt.Errorf("%s: %s", f.Name, fmt.Sprintf(c.SayPart, c.Parts[i]))
+			}
+			c.P = p
 		}
 		// A CLAIM REFUTED IS FALSE, ONE NOT PROVEN IS OPEN (ADR 0049): its negation decided under the same hypotheses
 		if c.False != "" && !PlantRefutationUntried {
@@ -2118,3 +2186,9 @@ func resultSaid(f *Func, s *Stmt) string {
 
 // PlantResultIntervalUnsaid says no interval at a result's claim (TestAResultsIntervalIsSaid).
 var PlantResultIntervalUnsaid bool
+
+// PlantSquareAbsUnread reads a square as any product, x² ≥ |x| unknown (TestASquareIsOneOperandTwice, by the evaluator).
+var PlantSquareAbsUnread bool
+
+// PlantSchemaTableUnseen leaves a schema's tables unseen but by their marks (TestABufferHoldingACStringIsOne).
+var PlantSchemaTableUnseen bool

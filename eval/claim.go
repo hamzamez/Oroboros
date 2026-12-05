@@ -21,9 +21,43 @@ func (e *ev) header(f clo, as []Val) []Val {
 	for i, p := range sig.Params {
 		if pl, ok := as[i].(place); ok {
 			e.lentAt(pl, p.Type)
+		} else if e.logic == nil && !PlantModeTakesValue {
+			// A MODE IS A PLACE (spec/local.md §5): `x ∈ T inout` takes a cell in scope and `b ∈ Array(V) linear` a buffer, so a
+			// definition with a mode is called by its name, with a `var`. Given a value (bound to a name, handed on, a λ's
+			// parameter), it wrote to a copy, and was refused at the write as a literal that is no place (TestAModeIsKept).
+			if t := strings.TrimPrefix(p.Type, "cell "); t != p.Type {
+				e.refuse("%s's parameter %s takes a cell in scope, and is given %s: a definition with a mode is called by its name, with a `var` (spec/local.md §5)",
+					core.ShowName(f.def), core.ShowName(p.Name), kind(as[i]))
+			}
+			if strings.HasPrefix(p.Type, "buffer ") {
+				e.refuse("%s's parameter %s takes a buffer in scope, and is given %s: a definition with a mode is called by its name, with a `var` (spec/local.md §5)",
+					core.ShowName(f.def), core.ShowName(p.Name), kind(as[i]))
+			}
 		}
 		e.owesPurity(f.def, i, p, as[i])
 		out[i] = e.in(as[i], p.Type, f.def, p.Name)
+		// AN ARROW'S DOMAIN IS OWED WHERE IT IS APPLIED (id_T ∘ f ∘ id_S): a λ given at `g ∈ fn(x ∈ 0..9) (Int)` carries the
+		// domain, and `g(500)` in the body owes 500 ∈ 0..9. Applied bare, the λ took 500 (TestAnArrowsDomainIsOwedWhereItIsApplied).
+		// PlantArrowDomainUnread.
+		if c, ok := out[i].(clo); ok && p.Arrow != nil && core.IsArrowSet(p.Arrow) && !PlantArrowDomainUnread {
+			doms, _, _ := core.ArrowParts(p.Arrow)
+			if len(doms) == len(c.lam.Params) {
+				var ds []string
+				any := false
+				for _, d := range doms {
+					ty := core.TypeTerm(d)
+					if _, _, ok := core.IntRangeBig(ty); !ok {
+						ty = ""
+					}
+					any = any || ty != ""
+					ds = append(ds, ty)
+				}
+				if any {
+					c.dom, c.domOf, c.domParam = ds, f.def, p.Name
+					out[i] = c
+				}
+			}
+		}
 		if e.logic == nil && !e.cur.closed && saysOf(p.Type) {
 			switch w := e.read(as[i]).(type) {
 			case tab, rule, graph, seg:
@@ -107,7 +141,11 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 	}
 	if def != "" && e.logic == nil {
 		if _, raw := e.tg.Prims[emit.RawName(def)]; !raw || e.sortOf(v) != "table" {
-			e.fits(v, e.tg.UnfoldType("", ty), core.ShowName(def)+"'s "+core.ShowName(param))
+			where := core.ShowName(def) + "'s " + core.ShowName(param)
+			if def == core.ClaimDef { // an ascription, `x ∈ S = e`: the claim itself, no definition's parameter
+				where = "the claim ∈ " + core.ShowSet(ty)
+			}
+			e.fits(v, e.tg.UnfoldType("", ty), where)
 		}
 	}
 	// A SET'S NAME DENOTES ITS SET (ADR 0073; the book's finding 176): `go.Word` is -2^63..2^63-1, owed at a call as the range
@@ -124,7 +162,7 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 		if f, args, ok := core.Applied(ty); ok && f == "option" && len(args) == 1 && len(w.vs) == 2 && def != "" && e.logic == nil && !PlantPayloadUnowed {
 			if t, known := intOf(w.vs[0]); known {
 				if s, isSome := intOf(e.global("some#tag")); isSome && t.Cmp(s) == 0 {
-					pay := e.in(w.vs[1], args[0], def, param)
+					pay := e.in(w.vs[1], args[0], def, param+"'some") // the payload, said as the old compiler said it: `o'some`
 					if core.ArrayElem(args[0]) != "" && saysOf(args[0]) {
 						switch tv := e.read(pay).(type) {
 						case tab, rule, graph, seg:
@@ -133,12 +171,23 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 					}
 					return tup{[]Val{w.vs[0], pay}}
 				}
+			} else if s, isSome := intOf(e.global("some#tag")); isSome && s.IsInt64() && saysOf(args[0]) && core.ArrayElem(args[0]) == "" && !PlantPayloadUnowed {
+				// A TAG KNOWN ONLY AT RUN TIME (a map's read): the claim is tag = 'some ⇒ payload ∈ S, a formula as any other.
+				// `f(m[1])` of m ∈ Map(Int, Int) at f(o ∈ Option(0..9)) owed nothing (TestAClaimActsOnItsSetsComponents).
+				p, pargs, _ := e.formula(func() Val {
+					isSome := e.propOf(e.logicPrim("=", []Val{w.vs[0], integer(s.Int64())}))
+					return prop{ir.Any(ir.Neg(isSome), e.inSet(e.read(w.vs[1]), args[0]))}
+				})
+				if p != nil {
+					said := fmt.Sprintf("%s's parameter %s is in %s", core.ShowName(def), core.ShowName(param+"'some"), core.ShowSet(args[0]))
+					e.requireSaying(p, pargs, def, e.what(p, pargs)+" at "+core.ShowName(param), said+", which is not proven here", said+", and is given a value outside it")
+				}
 			}
 		}
 		if cs := core.ProdTypes(ty); len(cs) == len(w.vs) && cs != nil {
 			vs := make([]Val, len(cs))
 			for i := range cs {
-				vs[i] = e.in(w.vs[i], cs[i], def, param)
+				vs[i] = e.in(w.vs[i], cs[i], def, fmt.Sprintf("%s.%d", param, i+1)) // a component, `x.1`
 			}
 			return tup{vs}
 		}
@@ -280,9 +329,21 @@ func (e *ev) holds(c clo, as []Val, of string, assumed bool) {
 		say, false_ := "", ""
 		switch k := c.key[strings.LastIndex(c.key, "#")+1:]; {
 		case k == "where" && c.src != nil:
-			at := core.ShowTerm(e.saidAt(c, as))
+			said := e.saidAt(c, as)
+			at := core.ShowTerm(said)
 			say = fmt.Sprintf("%s requires %s, which does not follow here", core.ShowName(of), at)
 			false_ = fmt.Sprintf("%s's `where` is false at a call: %s requires %s, which does not hold", core.ShowName(of), core.ShowName(of), at)
+			// each conjunct as written at the call, so the refusal names the one that fails (ir.Claim.SayPart)
+			if cs := termConjuncts(said); len(cs) > 1 && p.K == ir.PAnd && len(cs) == len(p.Subs) {
+				var parts []string
+				for _, t := range cs {
+					parts = append(parts, strings.ReplaceAll(core.ShowTerm(t), "%", "%%"))
+				}
+				e.requireParts(p, args, of, e.what(p, args), say, false_, parts,
+					strings.ReplaceAll(core.ShowName(of), "%", "%%")+" requires %s, which does not follow here",
+					strings.ReplaceAll(fmt.Sprintf("%s's `where` is false at a call: %s requires ", core.ShowName(of), core.ShowName(of)), "%", "%%")+"%s, which does not hold")
+				return
+			}
 		case k == "ensure" && c.src != nil:
 			say = fmt.Sprintf("the body does not establish its `ensure`, %s", core.ShowTerm(c.src))
 		case (k == "invariant" || k == "entry") && c.src != nil && !PlantAssertUnwritten:
@@ -307,7 +368,20 @@ func (e *ev) holds(c clo, as []Val, of string, assumed bool) {
 					}
 				}
 				if strings.HasSuffix(c.key, "#where") {
+					// THE INSTANCE THAT IS FALSE: a conjunct, and in a ∀ over a range its first false instance, a witness of ¬∀
+					// (finitely many where the range's ends are known), said by its parameters (the old compiler's words)
+					if inst := e.falseInstance(c.src, c.ns, as, 0); inst != nil && !PlantInstanceUnsaid {
+						with := ""
+						if len(at) > 0 {
+							with = ", with " + strings.Join(at, ", ")
+						}
+						e.refuse("%s's `where` is false at a call: %s requires %s, which is false%s", core.ShowName(of), core.ShowName(of),
+							core.ShowTerm(inst), with) // by its parameters' names, and what they are here
+					}
 					e.refuse("%s's `where` is false at a call: %s requires %s, which does not hold, with %s", core.ShowName(of), core.ShowName(of), core.ShowTerm(c.src), strings.Join(at, ", "))
+				}
+				if strings.HasSuffix(c.key, "#ensure") { // an `ensure` false where it is decided: the body's, by its kind
+					e.refuse("%s: the body does not establish its `ensure`, %s, which is false here: %s", core.ShowName(of), core.ShowTerm(c.src), strings.Join(at, ", "))
 				}
 				e.refuse("%s requires %s, which is false here: %s", core.ShowName(of), core.ShowTerm(c.src), strings.Join(at, ", "))
 			}
@@ -325,6 +399,49 @@ func (e *ev) where(t Where, en *env) {
 	}
 	if e.logic != nil {
 		return
+	}
+	// A BINDER'S TABLE OR MAP CLAIM (ADR 0170, 0197): `x ∈ Array(0..9) = e` is D's typing mark #in(S, x, 1) on the binder, the
+	// formula of x's elements' set, owed as a parameter's is. Read as a call, #in was no name. PlantBinderMarkUnread.
+	if a, ok := t.Cond.(App); ok && strings.HasPrefix(t.Def, core.BinderClaim) && len(a.Args) == 3 {
+		if g, ok := a.F.(Glob); ok && g.Name == core.SortClaimName {
+			if PlantBinderMarkUnread {
+				return
+			}
+			if l, ok := a.Args[0].(Lit); ok && l.T.Kind == core.KStr {
+				x := e.read(e.eval(a.Args[1], en))
+				// a map's values: each value put in it owes the set, the logic having no formula of a map's values (ADR 0197)
+				if _, vt, isMap := core.MapTypes(l.T.Str); isMap {
+					said := t.Def + " ∈ a map of values in " + core.ShowSet(vt)
+					var xs []Val
+					known := false
+					switch m := x.(type) {
+					case mapv:
+						xs, known = e.inserted(m)
+					case mapLit:
+						for _, r := range m.rows {
+							xs = append(xs, r[1])
+						}
+						known = true
+					}
+					if !known {
+						e.refuse("%s is not decided: its values are not known where it is made", said)
+					}
+					for _, v := range xs {
+						if p, args, _ := e.formula(func() Val { return prop{e.inSet(e.read(v), vt)} }); p != nil {
+							e.requireSaying(p, args, t.Def, e.what(p, args), said+" is not proven: "+e.what(p, args)+" does not follow", said+" is false")
+						}
+					}
+					return
+				}
+				p, args, why := e.formula(func() Val { return prop{e.inSet(x, l.T.Str)} })
+				if p == nil {
+					e.refuse("%s ∈ %s is not decided: %s", t.Def, core.ShowSet(l.T.Str), why)
+				}
+				said := t.Def + " ∈ " + core.ShowSet(l.T.Str)
+				e.requireSaying(p, args, t.Def, e.what(p, args), said+" is not proven: "+e.what(p, args)+" does not follow", said+" is false")
+				return
+			}
+		}
 	}
 	p, args, why := e.formula(func() Val { return e.eval(t.Cond, en) })
 	if p == nil {
@@ -363,6 +480,9 @@ func (e *ev) invariant(inv *clo, vs []Val, owed, entry bool) {
 	if entry {
 		c.key = "#entry"
 	}
+	was := e.inInvariant
+	e.inInvariant = true
+	defer func() { e.inInvariant = was }()
 	e.holds(c, vs, core.LoopInvariantDef, !owed)
 	if !owed {
 		for _, c := range conjuncts(inv.lam.Body) {
@@ -431,8 +551,44 @@ func (e *ev) inDomain(t, i Val, what string) {
 	if p == nil {
 		e.refuse("%s is not decided", what)
 	}
-	e.require(p, args, what, e.what(p, args))
+	if PlantDomainUnsaid {
+		e.require(p, args, what, e.what(p, args))
+		return
+	}
+	// SAID BY THE APPLICATION (the old compiler's words, tables.md §6): `t[i] is an indexing, and i < len(t) does not follow`,
+	// a store `b[n] := … is a store, defined only on its table's domain`; where a conjunct is false at its values, false. Said
+	// as `a store requires false`, the store and its index were lost.
+	tn := e.tableName(t)
+	label := fmt.Sprintf("%s[%s] is an indexing", tn, e.showVal(i))
+	if what == "a store" {
+		label = fmt.Sprintf("%s[%s] := … is a store, defined only on its table's domain", tn, e.showVal(i))
+	}
+	esc := strings.ReplaceAll(label, "%", "%%")
+	for _, q := range []func() Val{
+		func() Val { return e.logicPrim("<=", []Val{integer(0), i}) },
+		func() Val { return e.logicPrim("<", []Val{i, e.length(t)}) },
+	} {
+		if c, cargs, _ := e.formula(func() Val { return prop{e.propOf(q())} }); c != nil && c.K == ir.PFalse {
+			_ = cargs
+			e.refuse("%s, and its index is outside it", label)
+		}
+	}
+	if p.K == ir.PFalse {
+		e.refuse("%s, and its index is outside it", label)
+	}
+	w := e.what(p, args)
+	var parts []string
+	if p.K == ir.PAnd {
+		for _, q := range p.Subs {
+			parts = append(parts, strings.ReplaceAll(e.what(q, args), "%", "%%"))
+		}
+	}
+	e.requireParts(p, args, what, w, label+", and "+w+" does not follow", label+", and "+w+" is false here", parts,
+		esc+", and %s does not follow", esc+", and %s is false here")
 }
+
+// PlantDomainUnsaid says an index's or a store's domain by its formula alone, `a store requires false` (TestAStoreIsDefinedOnItsTablesDomain).
+var PlantDomainUnsaid bool
 
 // owes claims what a primitive's declaration states of its arguments.
 func (e *ev) owes(name string, p emit.Prim, as []Val) {
@@ -892,6 +1048,11 @@ var PlantNoHostTableBoxed bool
 // nameOf is a value as a message names it: a literal by its kind, as the checker names one; another by what the program wrote
 // where it is known, `n` or `a < b`, and by its kind where not.
 func (e *ev) nameOf(v Val) string {
+	if c, ok := v.(clo); ok { // a λ as written, `fn(v) { v * k }`
+		if t := e.rd.lams[c.lam.id]; t != nil {
+			return core.ShowTerm(t)
+		}
+	}
 	if d, ok := e.read(v).(dyn); ok {
 		if s := core.ShowTerm(e.shown(d.v)); s != "" && s != "…" && s != "`…`" {
 			return s
@@ -929,6 +1090,17 @@ func (e *ev) saidAt(c clo, as []Val) *core.Term {
 		case dyn:
 			if t := e.shown(a.v); t != nil && core.ShowTerm(t) != "…" {
 				m[n] = t
+			}
+		case rec: // a record's fields, `once.Ptr` by what it holds here (the old compiler's words: block(1234567))
+			for j, l := range a.labels {
+				switch f := e.read(a.vs[j]).(type) {
+				case lit:
+					m[n+"."+l] = f.t
+				case dyn:
+					if t := e.shown(f.v); t != nil && core.ShowTerm(t) != "…" {
+						m[n+"."+l] = t
+					}
+				}
 			}
 		}
 	}
@@ -977,3 +1149,113 @@ var PlantStmtResultUnbound bool
 
 // PlantSetNameUnfolded reads a parameter's set by its name, as written, where its range is owed (TestAWholeWordIsAClaimAtTheCall).
 var PlantSetNameUnfolded bool
+
+// termConjuncts is a formula's conjuncts as the reader holds them, `a && b` being `if a b false`.
+func termConjuncts(t *core.Term) []*core.Term {
+	if t != nil && t.Kind == core.KApp && len(t.Kids) == 4 && t.Kids[0].Kind == core.KName && t.Kids[0].Name == "if" &&
+		t.Kids[3].Kind == core.KBool && !t.Kids[3].IsTrue() {
+		return append(termConjuncts(t.Kids[1]), termConjuncts(t.Kids[2])...)
+	}
+	return []*core.Term{t}
+}
+
+// tableName is a table as a message names it: its binder where the IR shows one, a literal by its entries, its kind otherwise.
+func (e *ev) tableName(t Val) string {
+	switch w := e.read(t).(type) {
+	case tab:
+		if len(w.cols) > 0 {
+			if n := e.nameOf(w.cols[0]); n != kind(w.cols[0]) {
+				return n
+			}
+		}
+	case graph:
+		var ks []*core.Term
+		for _, v := range w.vs {
+			l, ok := e.read(v).(lit)
+			if !ok {
+				return kind(t)
+			}
+			ks = append(ks, l.t)
+		}
+		return core.ShowTerm(core.App(core.Name("array"), ks...))
+	case dyn:
+		return e.nameOf(w)
+	}
+	return kind(t)
+}
+
+// PlantArrowDomainUnread applies a λ given at an arrow's parameter bare, its domain owed nowhere (TestAnArrowsDomainIsOwedWhereItIsApplied).
+var PlantArrowDomainUnread bool
+
+// PlantBinderMarkUnread owes nothing of a binder's table or map claim (TestAClaimActsOnItsSetsComponents).
+var PlantBinderMarkUnread bool
+
+// PlantInstanceUnsaid says a false `where` whole, its false instance unnamed (TestAHostStringIsATableOfBytes).
+var PlantInstanceUnsaid bool
+
+// falseInstance is the first part of a formula false at the arguments: a conjunct, and inside a ∀ over a range whose ends are
+// known, the first instance false there; nil where none is found.
+func (e *ev) falseInstance(t *core.Term, ns []string, as []Val, depth int) *core.Term {
+	if t == nil || depth > 4 {
+		return nil
+	}
+	bound := map[string]*core.Term{}
+	for _, n := range ns {
+		bound[n] = core.Name(n)
+	}
+	value := func(u *core.Term) (Val, bool) {
+		ok := true
+		var v Val
+		func() {
+			defer func() {
+				if r := recover(); r != nil {
+					ok = false
+				}
+			}()
+			c := clo{lam: e.rd.exp(core.Fn(ns, core.ProjectBound(core.Unspec(u, e.tg.Spec), bound))).(Lam)}
+			v = e.read(e.apply(c, as))
+		}()
+		return v, ok
+	}
+	isFalse := func(u *core.Term) bool {
+		p, _, _ := e.formula(func() Val {
+			v, ok := value(u)
+			if !ok {
+				return boolean(true)
+			}
+			return v
+		})
+		return p != nil && p.K == ir.PFalse
+	}
+	for _, conj := range termConjuncts(t) {
+		if !isFalse(conj) {
+			continue
+		}
+		if conj.Kind == core.KApp && len(conj.Kids) == 3 && conj.Kids[0].Kind == core.KName && conj.Kids[0].Name == core.ForallName &&
+			conj.Kids[2].Kind == core.KFn && len(conj.Kids[2].Params) == 1 {
+			set, fn := conj.Kids[1], conj.Kids[2]
+			if set.Kind == core.KApp && len(set.Kids) == 3 && set.Kids[0].Kind == core.KName && set.Kids[0].Name == ".." {
+				lo, ok1 := value(set.Kids[1])
+				hi, ok2 := value(set.Kids[2])
+				l, k1 := intOf(lo)
+				h, k2 := intOf(hi)
+				if ok1 && ok2 && k1 && k2 && l.IsInt64() && h.IsInt64() {
+					for k := l.Int64(); k <= h.Int64() && k <= l.Int64()+4096; k++ {
+						inst := fn.OpenWith([]*core.Term{core.Int(k)})
+						if isFalse(inst) {
+							if deeper := e.falseInstance(inst, ns, as, depth+1); deeper != nil {
+								return deeper
+							}
+							return inst
+						}
+					}
+				}
+			}
+		}
+		return conj
+	}
+	return nil
+}
+
+// PlantModeTakesValue lets a moded parameter take a value, refused only where it is written (TestAModeIsKept).
+var PlantModeTakesValue bool

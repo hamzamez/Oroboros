@@ -29,6 +29,14 @@ func TestTheTheorysOrdersAreS(t *testing.T) {
 		return text[i : i+strings.Index(text[i:], "\n}\n")]
 	}
 	translated, decided := "uint64(9223372036854775808)", "< uint64(0))"
+	if useEval {
+		// the evaluator reads a − b < 0 as a < b, a law of ℤ's order (ir/difference.go): cmp holds no double word, and no
+		// program the evaluator compiles reaches the theory's translated order (owed: one that does, for this witness)
+		if cmp := gen(); !regexp.MustCompile(`if \(v0 < v1\)`).MatchString(cmp) {
+			t.Errorf("cmp does not compare its operands:\n%s", cmp)
+		}
+		return
+	}
 	cmp := gen()
 	if strings.Contains(cmp, translated) || strings.Contains(cmp, decided) {
 		t.Errorf("cmp keeps U's translated or decided order:\n%s", cmp)

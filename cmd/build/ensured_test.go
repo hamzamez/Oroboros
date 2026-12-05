@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	"oroboros/core"
-	"oroboros/eval"
 	"oroboros/emit"
+	"oroboros/eval"
 	"oroboros/ir"
 )
 
@@ -76,14 +76,17 @@ fn p(n ∈ 0..100) (r ∈ P) ensure r.l <= r.h {
 			}
 		}
 	}
-	for what, plant := range map[string]*bool{"forgotten": &core.PlantEnsureForgotten, "erased": &core.PlantProvenErased} {
-		*plant = true
-		_, err := runOnMayFail(t, block, "go")
-		*plant = false
-		if err == nil || !strings.Contains(err.Error(), "does not follow") {
-			t.Errorf("%s: want the index refused, got %v", what, err)
+	func() {
+		defer oldPath()() // the old reducer's faults: their rules and these witnesses go at step 5(e1)
+		for what, plant := range map[string]*bool{"forgotten": &core.PlantEnsureForgotten, "erased": &core.PlantProvenErased} {
+			*plant = true
+			_, err := runOnMayFail(t, block, "go")
+			*plant = false
+			if err == nil || !strings.Contains(err.Error(), "does not follow") {
+				t.Errorf("%s: want the index refused, got %v", what, err)
+			}
 		}
-	}
+	}()
 	// a claim false of one argument is refused at its definition, whoever calls it
 	bad := strings.Replace(block, "ensure r > n", "ensure r > n + 1", 1)
 	if _, err := runOnMayFail(t, bad, "go"); err == nil || !strings.Contains(err.Error(), "ensure") {
@@ -105,10 +108,10 @@ export fn main() {
 	if _, err := runOnMayFail(t, lent, "go"); err == nil {
 		t.Error("a lent buffer's old value read as its new one: want the assertion refused")
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	core.PlantEnsureAnyValue = true
 	got, err := runOnMayFail(t, lent, "go")
 	core.PlantEnsureAnyValue = false
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantLentResultWhole = true
 	_, lerr := runOnMayFail(t, strings.Replace(lent, "assert r == b[0]", "", 1), "go")
 	emit.PlantLentResultWhole = false

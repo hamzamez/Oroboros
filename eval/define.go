@@ -40,6 +40,20 @@ func (p *Program) claimsOf(sig *core.Sig) bool {
 	})
 }
 
+// variantResult is whether a header declares a variant among its results, flattened to its tag and slots (core/reduce.go) and
+// kept as its tag set: a claim on its tag (ADR 0196).
+func (p *Program) variantResult(sig *core.Sig) bool {
+	if sig == nil || sig.Derived || PlantResultTagUnclaimed {
+		return false
+	}
+	for _, t := range sig.Tags {
+		if t != nil {
+			return true
+		}
+	}
+	return false
+}
+
 func claimsBy(sig *core.Sig, unfold func(string) string) bool {
 	saysOf := func(ty string) bool { return saysOf(unfold(ty)) }
 	if sig == nil || sig.Derived {
@@ -100,6 +114,16 @@ func (p *Program) claim(name string) status {
 	f, err := p.atUnknowns(name)
 	if err != nil && os.Getenv("ORO_DEF") != "" {
 		fmt.Println("DEF", name, err)
+	}
+	// A REFUSAL OF SORT AT THE UNKNOWNS IS THE DEFINITION'S (ADR 0204): no argument changes a value's kind, so it is not left to
+	// each call, which may take the value apart by its own variant (a header's false variant read by V's constructors,
+	// TestAVariantsTagIsNoOthers). PlantUnknownsSortLeft leaves it to the calls.
+	if u, ok := err.(unknowns); ok && u.sort && !PlantUnknownsSortLeft {
+		msg := u.msg
+		if s := core.ShowLifted(name); !strings.HasPrefix(msg, s+" ") {
+			msg = s + ": " + msg
+		}
+		panic(refusal{msg: msg, sort: true})
 	}
 	if err == nil {
 		if why := ir.ProveDefinition(p.Target, f); why != nil {
@@ -228,6 +252,21 @@ func (e *ev) reads(as []Val) []Val {
 
 // owesOwn is a definition's claim of what it gives.
 func (e *ev) owesOwn(name string, sig *core.Sig, as, before []Val, r Val) {
+	// A DECLARED VARIANT IS A CLAIM ON ITS TAG (ADR 0196): each tag the body answers is of the variant the header declares,
+	// whoever reads the value. `fn pick(k ∈ Int) (Option(Int))` answering a program's 'y and 'x compiled, its callers taking it
+	// apart by V's constructors (TestAVariantsTagIsNoOthers). PlantResultTagUnclaimed.
+	if len(sig.Tags) == 1 && sig.Tags[0] != nil && !PlantResultTagUnclaimed {
+		want := sig.Tags[0].Key
+		if f, _, ok := core.Applied(want); ok {
+			want = f
+		}
+		if t, ok := e.read(r).(tup); ok && len(t.vs) > 0 {
+			if got := e.tagOf(t.vs[0]); got != "" && got != want {
+				panic(refusal{fmt.Sprintf("%s answers a value of %s, and its header declares %s: two variants are two sets, whatever their shapes (ADR 0196)",
+					core.ShowName(name), core.ShowName(got), sig.Tags[0]), true, false})
+			}
+		}
+	}
 	if len(sig.Results) > 1 {
 		if t, ok := r.(tup); ok && len(t.vs) == len(sig.Results) {
 			for i, x := range t.vs {
@@ -345,7 +384,7 @@ var PlantSumComponentWhole bool
 func (p *Program) Claims() (err error) {
 	var ns []string
 	for n, sig := range p.Sigs {
-		if _, host := p.Target.Prims[n]; !host && p.Defs[n] != nil && p.claimsOf(sig) {
+		if _, host := p.Target.Prims[n]; !host && p.Defs[n] != nil && (p.claimsOf(sig) || p.variantResult(sig)) {
 			ns = append(ns, n)
 		}
 	}
@@ -391,6 +430,11 @@ func claimedConstant(t *core.Term) bool {
 		case core.RequireName:
 			return len(t.Kids) > 1 && t.Kids[1].Kind == core.KStr && t.Kids[1].Str == core.ClaimDef
 		case core.AscribeName:
+			// AN ASCRIPTION IS A CLAIM (ADR 0137, 0204): `s ∈ String = 3` at the top level is `the(String, 3)`, false whoever
+			// reads s, and compiled unread. PlantAscribedConstantUnread.
+			if !PlantAscribedConstantUnread {
+				return true
+			}
 			t = t.Kids[len(t.Kids)-1]
 			continue
 		}
@@ -398,6 +442,9 @@ func claimedConstant(t *core.Term) bool {
 	}
 	return false
 }
+
+// PlantAscribedConstantUnread decides an ascribed constant only where it is read (TestAnUnreadTypingClaimIsChecked).
+var PlantAscribedConstantUnread bool
 
 // PlantConstantClaimUnread decides a claimed constant only where it is read (TestAClaimSaysItsKind).
 var PlantConstantClaimUnread bool
@@ -458,3 +505,9 @@ var PlantUnstatedAtUnknowns bool
 
 // PlantMapResultUnclaimed decides no claim of a map result's values (TestATablesSetIsClaimedOfAResult).
 var PlantMapResultUnclaimed bool
+
+// PlantResultTagUnclaimed leaves a declared variant's result's tag unclaimed (TestAVariantsTagIsNoOthers).
+var PlantResultTagUnclaimed bool
+
+// PlantUnknownsSortLeft leaves a refusal of sort met at a definition's unknowns to each call (TestAVariantsTagIsNoOthers).
+var PlantUnknownsSortLeft bool

@@ -22,6 +22,7 @@ func TestAKeptParameterOfNoSetIsInlined(t *testing.T) {
 	if err := run("../../targets", src, "windows", t.TempDir()+"/p.exe", "../../lib", false, false, ""); err != nil {
 		t.Fatalf("sort on windows: %v", err)
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	ir.PlantKeepAnyParam = true
 	defer func() { ir.PlantKeepAnyParam = false }()
 	if err := run("../../targets", src, "windows", t.TempDir()+"/p.exe", "../../lib", false, false, ""); err == nil ||

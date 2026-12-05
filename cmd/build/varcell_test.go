@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"oroboros/core"
+	"oroboros/eval"
 	"oroboros/ir"
 )
 
@@ -56,6 +57,14 @@ func TestAScalarCellIsTheHostsCell(t *testing.T) {
 		if _, err := runOn(t, once("0 - 2147483649"), target); err == nil ||
 			!strings.Contains(err.Error(), "the claim hi ∈") || !strings.Contains(err.Error(), "is false") {
 			t.Errorf("%s: a cell of −2^31 − 1 at a LONG's cell: %v, want the claim refused", target, err)
+		}
+	}
+	if useEval { // the evaluator's: a literal map of products lifted whole, refused at its run-time read
+		eval.PlantMapLitFlat = true
+		_, err := runOnMayFail(t, literal, "windows")
+		eval.PlantMapLitFlat = false
+		if err == nil {
+			t.Error("eval.PlantMapLitFlat: the literal map of products read at a run-time key should be refused")
 		}
 	}
 	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)

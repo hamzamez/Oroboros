@@ -208,6 +208,8 @@ func (x *irHash) stmt(s *Stmt) {
 		x.b(c.Assumed)
 		x.s(c.Say)
 		x.s(c.False)
+		x.s(c.SayPart)
+		x.s(c.FalsePart)
 		for _, s := range c.Parts {
 			x.s(s)
 		}

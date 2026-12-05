@@ -167,6 +167,7 @@ export fn main() {
 	if !planted.Due(t) {
 		return
 	}
+	defer oldPath()() // the evaluator's empty join gives the loop ⊥ itself (ADR 0090): the decision's fault shows on the old path
 	ir.PlantNeverIsTop = true
 	_, err = crashOn(t, sum, "windows")
 	ir.PlantNeverIsTop = false

@@ -32,8 +32,8 @@ type ev struct {
 	zeroAt   string // a record's zero being made: what a component with none is said as
 	// mapIns is, of a map buffer's version made here, the values inserted into it since map(cap): what a claim of its values is
 	// owed of. A version made anywhere else is absent, and such a claim is not decided (owesSet)
-	mapIns map[ir.V][]Val
-	shaping  int    // inside joinShape: a literal's elements, joined for their shape, are no choice's arms
+	mapIns  map[ir.V][]Val
+	shaping int // inside joinShape: a literal's elements, joined for their shape, are no choice's arms
 	// placeName is each place's binder, for a message
 	placeName map[int]string
 	// piSrc is the value a π narrows, for a message
@@ -52,6 +52,8 @@ type ev struct {
 	steps  int
 	// logic is the formula being made, where a tree means one (logic.go)
 	logic *claimant
+	// inInvariant is whether a loop's invariant is being decided (ADR 0200 item 6)
+	inInvariant bool
 	// inv is the invariant of the loop about to begin, and again what the innermost loop's back edges owe
 	inv      *clo
 	again    func([]Val)
@@ -437,6 +439,19 @@ func (e *ev) fillStrided(b tab, n Val, t tab) tab {
 // put is b with x at i.
 func (e *ev) put(b tab, i, x Val) tab {
 	e.inDomain(b, i, "a store")
+	// A RECORD STORED IN A BUFFER OF BARE VALUES IS ITS SHAPE (data.md §4): a buffer learns its elements' shape from its first
+	// store, and a record of one field has one atom, as a bare value has, so it was stored as its field and read back bare:
+	// `t[n].x` was `.x` of a value (TestARecordOfOneFieldIsItsField). PlantRecordOfOneWhole.
+	if _, leaf := b.shape.(dyn); leaf && !PlantRecordOfOneWhole {
+		switch w := e.read(x).(type) {
+		case rec:
+			panic(reshape{shape: shapeOf(w)})
+		case tup:
+			if len(w.vs) > 0 {
+				panic(reshape{shape: shapeOf(w)})
+			}
+		}
+	}
 	if b.strided {
 		c := b.cols[0]
 		e.writes(c, "a store")
@@ -486,9 +501,9 @@ func (e *ev) at(t tab, i Val) Val {
 	var vs []Val
 	for _, c := range t.cols {
 		d := e.one(ir.Stmt{Op: ir.OIndex, Args: []ir.V{e.atom(c), iv}})
-		if len(t.cols) == 1 { // a read named by its table and index, `t(i)`, as a formula writes it
+		if len(t.cols) == 1 { // a read named by its table and index, `t[i]`, as J writes it (core.IndexShow)
 			if tn, in := e.shownVal(c), e.shownVal(i); tn != nil && in != nil {
-				e.names[d.v] = core.App(tn, in)
+				e.names[d.v] = core.App(core.Name(core.IndexShow), tn, in)
 			}
 		}
 		vs = append(vs, d)
@@ -669,8 +684,10 @@ func (e *ev) lent(t Exp, en *env) Val {
 			if p.of != nil {
 				lo, hi = e.prim("+", []Val{p.of.lo, lo}), e.prim("+", []Val{p.of.lo, hi})
 			}
+			e.segOwes(e.read(place{p.l, p.path, nil}), lo, hi)
 			return place{p.l, p.path, &window{lo, hi}}
 		}
+		e.segOwes(b, lo, hi)
 		return seg{b, lo, hi}
 	}
 	return e.eval(t, en)
@@ -756,7 +773,9 @@ func (e *ev) eval(t Exp, en *env) Val {
 	case Round:
 		return e.round(t, en)
 	case Segment:
-		return seg{e.eval(t.B, en), e.eval(t.Lo, en), e.eval(t.Hi, en)}
+		b, lo, hi := e.eval(t.B, en), e.eval(t.Lo, en), e.eval(t.Hi, en)
+		e.segOwes(b, lo, hi)
+		return seg{b, lo, hi}
 	case MapLit:
 		var rows [][2]Val
 		for _, r := range t.Rows {
@@ -1439,8 +1458,16 @@ func (e *ev) apply(f Val, as []Val) Val {
 			e.refuse("a function of %d argument(s) is given %d", len(f.lam.Params), len(as))
 		}
 		e.depth++
-		if e.depth > 5000 {
-			e.refuse("staging does not end: the depth limit")
+		if e.depth > 5000 { // said by what is applied again and again, as written
+			e.refuse("staging does not end: the depth limit, applying %s", e.nameOf(f))
+		}
+		if f.dom != nil && e.logic == nil {
+			as = append([]Val(nil), as...)
+			for j, ty := range f.dom {
+				if ty != "" {
+					as[j] = e.in(as[j], ty, f.domOf, fmt.Sprintf("%s(%d)", f.domParam, j+1))
+				}
+			}
 		}
 		as = e.header(f, as)
 		before := e.before(f, as)
@@ -1590,6 +1617,13 @@ func (e *ev) index(t, i Val) Val {
 		n := len(atoms(t.shape))
 		res := e.b.FreshN(1 + n)
 		e.emit(ir.Stmt{Op: ir.ORead, Args: []ir.V{e.atom(t.v), e.atom(i)}, Res: res})
+		// A MAP'S READ IS AN OPTION (maps.md, ADR 0196): its tag an element of Option's set, as an unknown Option's is. Of no set,
+		// a `case` of a program's own 'x and 'y took it apart, and get(m, 1) of {1: 3} printed 7, the 'some read as 'y
+		// (TestAVariantsTagIsNoOthers). PlantMapReadTagless.
+		if !PlantMapReadTagless {
+			e.sorts[res[0]] = "int"
+			e.tagsOf[res[0]] = e.prog.tagSets()["some#tag"]
+		}
 		vs := make([]Val, n)
 		for k := range vs {
 			vs[k] = dyn{res[1+k]}
@@ -1611,6 +1645,21 @@ func (e *ev) index(t, i Val) Val {
 			if known {
 				return e.global("none")
 			}
+		}
+		// A LITERAL MAP OF PRODUCTS (mapvalue-2026-11-18): its values' shape is the map's, so it is made as a map buffer of that
+		// shape, row by row, a value's components each a cell of its slot. Lifted whole, a row's (2, 3) was a tuple where one
+		// value is wanted, and `map { 1 : (2, 3) }` read at a run-time key was refused (TestAScalarCellIsTheHostsCell).
+		// PlantMapLitFlat.
+		var vs []Val
+		for _, r := range t.rows {
+			vs = append(vs, r[1])
+		}
+		if shape := e.joinShape(vs); len(atoms(shape)) > 1 && !PlantMapLitFlat {
+			var m Val = mapv{shape, e.one(ir.Stmt{Op: ir.ONewMap, Args: []ir.V{e.atom(integer(int64(len(t.rows))))}}), true, nil}
+			for _, r := range t.rows {
+				m = e.insert(m, r[0], r[1])
+			}
+			return e.index(m, i)
 		}
 		return e.index(mapv{dyn{-1}, e.lit1(t), false, nil}, i)
 	}
@@ -1761,3 +1810,45 @@ var PlantCaseShapeUnsaid bool
 
 // PlantClaimWriteTaken lets a claim's condition write a place it did not make, as before (TestAnAssertionIsNeverRun).
 var PlantClaimWriteTaken bool
+
+// PlantMapReadTagless leaves a map read's tag of no variant's set (TestAVariantsTagIsNoOthers).
+var PlantMapReadTagless bool
+
+// PlantMapLitFlat lifts a literal map's rows whole, a product among them one value (TestAScalarCellIsTheHostsCell).
+var PlantMapLitFlat bool
+
+// segOwes owes a segment its ends (ADR 0074): b[lo:hi] is b restricted to [lo, hi), so 0 <= lo <= hi <= len(b), said by the
+// segment where it is made. Owed nowhere, t[3:5] of a table of four was refused only at a read inside the callee, as t[4]
+// (TestASegmentIsLentToADefinition). PlantSegmentUnowed.
+func (e *ev) segOwes(b, lo, hi Val) {
+	if e.logic != nil || e.cur.closed || PlantSegmentUnowed {
+		return
+	}
+	p, args, _ := e.formula(func() Val {
+		n := e.length(e.read(b))
+		return prop{ir.All(
+			e.propOf(e.logicPrim("<=", []Val{integer(0), lo})),
+			e.propOf(e.logicPrim("<=", []Val{lo, hi})),
+			e.propOf(e.logicPrim("<=", []Val{hi, n})))}
+	})
+	if p == nil {
+		return
+	}
+	label := fmt.Sprintf("%s[%s:%s] is a segment, a part of its table", e.tableName(b), e.showVal(lo), e.showVal(hi))
+	if p.K == ir.PFalse {
+		e.refuse("%s, and its ends are outside it", label)
+	}
+	esc := strings.ReplaceAll(label, "%", "%%")
+	w := e.what(p, args)
+	var parts []string
+	if p.K == ir.PAnd {
+		for _, q := range p.Subs {
+			parts = append(parts, strings.ReplaceAll(e.what(q, args), "%", "%%"))
+		}
+	}
+	e.requireParts(p, args, "a segment", w, label+", and "+w+" does not follow", label+", and "+w+" is false here", parts,
+		esc+", and %s does not follow", esc+", and %s is false here")
+}
+
+// PlantSegmentUnowed owes a segment nothing of its ends (TestASegmentIsLentToADefinition).
+var PlantSegmentUnowed bool

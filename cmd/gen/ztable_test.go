@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"oroboros/emit"
+	"oroboros/eval"
 	"oroboros/ir"
 )
 
@@ -46,9 +47,11 @@ export fn top(a ∈ go.Word, b ∈ go.Word, c ∈ go.Word) (Array(go.Word)) {
 	top := func() (string, error) { return surfaceGen(t, "go", map[string]string{"p.oro": words}) }
 	_, err := top()
 	const unproven = "cannot be proven to stay inside the word of target go"
-	if err == nil || !strings.Contains(err.Error(), unproven) {
+	// the old says it at the operation, the evaluator at the result's sort: the table it makes is ℤ's
+	if !says(err, unproven+"|its header declares result Array(go.Word), and the body yields Array(Int)") {
 		t.Errorf("an export's table of words is the words', and what flows into it stays one: %v", err)
 	}
+	defer oldPath()() // the old rung's boundary, which the evaluator's sort comes before: its faults go at step 5(e1)
 	ir.PlantBoundaryClassFree = true
 	out, ferr := top()
 	ir.PlantBoundaryClassFree = false
@@ -107,6 +110,7 @@ export fn reversed(t ∈ Array(Int)) (Array(Int)) { array { t[len(t) - 1 - i] : 
 	if _, err := gen("windows", words); err != nil {
 		t.Errorf("windows: a table of words: %v", err)
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	emit.PlantEntryTableIsWords = true
 	out, err := gen("go", src)
 	emit.PlantEntryTableIsWords = false
@@ -135,9 +139,13 @@ export fn big() (Int) {
 	if err := gen(any); err == nil || !strings.Contains(err.Error(), "does not establish") {
 		t.Errorf("half of any integer is not in ±2^62: %v", err)
 	}
-	ir.PlantClaimOverWords = true
+	plant := &ir.PlantClaimOverWords // each path's own fault: the old's header, the evaluator's unknown
+	if useEval {
+		plant = &eval.PlantTableOfIntWords
+	}
+	*plant = true
 	err := gen(any)
-	ir.PlantClaimOverWords = false
+	*plant = false
 	if err != nil {
 		t.Errorf("the elements words: the false claim should be accepted: %v", err)
 	}

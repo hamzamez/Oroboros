@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"oroboros/core"
+	"oroboros/eval"
 )
 
 // A MODE IS KEPT (spec/local.md §5): `inout` and `linear` are read at a call, so a
@@ -54,6 +55,21 @@ fn fill(b ∈ Array(0..1000) linear, f) { f(); if len(b) > 0 { b[0] := 7 } }
 export fn main() { var b := array { 0 : _ ∈ 0..3 }; var m := 0; fill(b, fn() { m := 5 }); io.print_int(m) }`,
 			"writes m, and fill lends a place", []*bool{&core.PlantModedLambdaWrites}, ""}, // refused, and not by its rule, since latent-2026-12-01
 	} {
+		if useEval {
+			// THE EVALUATOR'S: a place is a static value (ADR 0205), read and written in program order, so a λ over the cell
+			// lent reads what inc wrote, and a λ writing another cell writes it; these the old refused are right (gains). A
+			// place lent twice is P2's, and a mode given a value is refused at the header for what it takes.
+			if ans, ok := map[string]string{"a λ over the cell lent": "1", "a λ writing another cell": "6", "a λ writing a cell beside a buffer": "5"}[c.name]; ok {
+				if out, err := runOn(t, c.src, "go"); err != nil || out != ans {
+					t.Errorf("%s: %q, %v; want %s", c.name, out, err, ans)
+				}
+				continue
+			}
+			if _, err := buildOnly(t, c.src, "go"); !says(err, c.why+"|is lent to one call of") {
+				t.Errorf("%s: %v; want it refused with %q", c.name, err, c.why)
+			}
+			continue
+		}
 		if _, err := buildOnly(t, c.src, "go"); err == nil || !strings.Contains(err.Error(), c.why) {
 			t.Errorf("%s: %v; want it refused with %q", c.name, err, c.why)
 		}
@@ -72,6 +88,14 @@ export fn main() { var b := array { 0 : _ ∈ 0..3 }; var m := 0; fill(b, fn() {
 		}
 		if err != nil || out != c.lost {
 			t.Errorf("%s, planted: %q, %v; want %q, the write lost", c.name, out, err, c.lost)
+		}
+	}
+	if useEval { // the evaluator's: a mode given a value refused only where it is written, without the sentence
+		eval.PlantModeTakesValue = true
+		_, err := buildOnly(t, inc+"fn app(k) { var n := 0; k(n); n }\nexport fn main() { io.print_int(app(fn(x) { inc(x) })) }", "go")
+		eval.PlantModeTakesValue = false
+		if err == nil || strings.Contains(err.Error(), "takes a cell in scope") {
+			t.Errorf("eval.PlantModeTakesValue: want it refused without the mode's sentence, got %v", err)
 		}
 	}
 	// WHAT STAYS: two cells, a value beside a cell, one cell lent twice in turn, a

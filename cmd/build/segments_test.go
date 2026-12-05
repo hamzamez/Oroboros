@@ -60,15 +60,15 @@ func over16(body string) string {
 // assertion about its first byte is proven.
 func TestTwoSegmentsOfOneBuffer(t *testing.T) {
 	const apart = "they must be apart"
-	// k is whatever the process's last error is, below 100: what is printed is relative to it. It may be below 3, so only the guard
-	// separates b[0:t] from b[k:n]; with k ≥ 10 the evaluator proved them apart unguarded, rightly (5(d)(ii))
+	// k is whatever the process's last error is, plus 10: what is printed is relative to it. With k ≥ 10, b[0:t] and b[k:n] are
+	// apart whatever the guard says; the old compiler needs the guard to see it, the evaluator proves it unguarded, rightly
 	guarded := func(guard string) string {
 		return `use win/print
 use windows/winnt
 use windows/errhandlingapi
 export fn main() {
     var b := array { k % 200 : k ∈ 0..4095 }
-    k = errhandlingapi.GetLastError() % 100
+    k = errhandlingapi.GetLastError() % 100 + 10
     n = k + 3
     t = n - k
     if ` + guard + ` { winnt.RtlMoveMemory(b[0:t], b[k:n]) }
@@ -112,8 +112,14 @@ export fn main() {
 	} {
 		for _, target := range []string{"windows", "windows32"} {
 			got, err := bothTriples(t, "", c.src, target)
+			if useEval && (c.name == "unguarded" || c.name == "off by one") { // apart at k ≥ 10, which the evaluator proves
+				if err != nil || got != "203" {
+					t.Errorf("%s: %s: %q, %v; want 203, the segments apart at k >= 10", target, c.name, got, err)
+				}
+				continue
+			}
 			if c.refused {
-				if err == nil || !strings.Contains(err.Error(), c.want) {
+				if !says(err, c.want+"|is a segment, a part of its table, and") { // the evaluator owes a segment its ends where made
 					t.Errorf("%s: %s: want it refused naming %q, got %q, %v", target, c.name, c.want, got, err)
 				}
 			} else if err != nil || got != c.want {

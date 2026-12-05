@@ -187,8 +187,10 @@ func (e *ev) tagOf(v Val) string {
 func (e *ev) oneSet(a, b Val) {
 	x, y := e.tagOf(a), e.tagOf(b)
 	if x != "" && y != "" && x != y {
-		e.refuse("a `case` takes apart a value of one variant, and this one tests a value of %s for a constructor of %s: two variants are two sets, whatever their shapes (ADR 0196)",
-			core.ShowName(x), core.ShowName(y))
+		// a refusal of sort, which no argument changes, so a definition nothing calls owes it too (Kinds, ADR 0204):
+		// `fn get(m ∈ Map(Int, Int), i ∈ Int) (Int) { case m[i] { 'x(n) -> n; 'y -> 7 } }` was accepted uncalled. PlantTagClashUnsorted.
+		panic(refusal{fmt.Sprintf("a `case` takes apart a value of one variant, and this one tests a value of %s for a constructor of %s: two variants are two sets, whatever their shapes (ADR 0196)",
+			core.ShowName(x), core.ShowName(y)), !PlantTagClashUnsorted, false})
 	}
 }
 
@@ -397,3 +399,7 @@ var PlantCallbackUseCountedEval bool
 
 // PlantCasePartsOwed owes the parts a case's pattern binds as any binder (TestADecidedTestIsDecidedInItsArm).
 var PlantCasePartsOwed bool
+
+// PlantTagClashUnsorted makes a test of two variants' tags a refusal of a value, not of sort, so a definition nothing calls is not
+// refused for it (TestAVariantsTagIsNoOthers).
+var PlantTagClashUnsorted bool

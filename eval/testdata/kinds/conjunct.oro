@@ -1,10 +1,5 @@
 use io
 
-// an index one side of whose domain does not follow: the refusal names that conjunct
+// an index one side of whose domain does not follow: the refusal names that conjunct (its operand a parameter's, so nothing folds)
 fn f(p ∈ Array(0..9), x ∈ 0..10) (Int) { p[x + 200] }
-export fn main() {
-    loop i = 0 {
-        i < 3 -> { io.print_int(f(array { 1, 2, 3 }, i)); again(i + 1) }
-        else -> ()
-    }
-}
+export fn main(n ∈ 0..2) (Int) { f(array { 1, 2, 3 }, n) }

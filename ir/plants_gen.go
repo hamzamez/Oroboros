@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 313 planted faults, registered so that a memo can key on the active ones.
+// 319 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddressInferred":              &PlantAddressInferred,
@@ -141,6 +141,7 @@ func init() {
 		"PlantLentSuccessorStale":           &PlantLentSuccessorStale,
 		"PlantLiftUnmarked":                 &PlantLiftUnmarked,
 		"PlantLimbsBeyondWidth":             &PlantLimbsBeyondWidth,
+		"PlantLoopExitInside":               &PlantLoopExitInside,
 		"PlantLoopThresholdFault":           &PlantLoopThresholdFault,
 		"PlantLowerFramesLeft":              &PlantLowerFramesLeft,
 		"PlantMapElemUnread":                &PlantMapElemUnread,
@@ -211,6 +212,9 @@ func init() {
 		"PlantQuotientWordOnly":             &PlantQuotientWordOnly,
 		"PlantRangeRouteSilent":             &PlantRangeRouteSilent,
 		"PlantRangesUnflattened":            &PlantRangesUnflattened,
+		"PlantRankAxiomUnread":              &PlantRankAxiomUnread,
+		"PlantRankLicenseUnproven":          &PlantRankLicenseUnproven,
+		"PlantRankUnguardedIR":              &PlantRankUnguardedIR,
 		"PlantReadShapeLoose":               &PlantReadShapeLoose,
 		"PlantRealizeUnasked":               &PlantRealizeUnasked,
 		"PlantRecombinePoints":              &PlantRecombinePoints,
@@ -244,6 +248,7 @@ func init() {
 		"PlantRungNeedsNothing":             &PlantRungNeedsNothing,
 		"PlantRungOpaque":                   &PlantRungOpaque,
 		"PlantSameUnread":                   &PlantSameUnread,
+		"PlantSchemaTableUnseen":            &PlantSchemaTableUnseen,
 		"PlantScopeNoJoin":                  &PlantScopeNoJoin,
 		"PlantSecondClassUnchecked":         &PlantSecondClassUnchecked,
 		"PlantSharedConstantMoved":          &PlantSharedConstantMoved,
@@ -255,6 +260,7 @@ func init() {
 		"PlantSlotsUntyped":                 &PlantSlotsUntyped,
 		"PlantSortFault":                    &PlantSortFault,
 		"PlantSpelledTermUnread":            &PlantSpelledTermUnread,
+		"PlantSquareAbsUnread":              &PlantSquareAbsUnread,
 		"PlantSquareBox":                    &PlantSquareBox,
 		"PlantSrcNotInherited":              &PlantSrcNotInherited,
 		"PlantSrcUnguarded":                 &PlantSrcUnguarded,

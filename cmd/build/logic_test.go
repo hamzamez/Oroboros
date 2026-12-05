@@ -58,13 +58,13 @@ func TestAClaimWithQuantifiersIsDecided(t *testing.T) {
 			"export fn main() { loop k = 0 { k <= 100 -> { io.print_int(g(k, 50)); again(k + 1) }; else -> () } }\n",
 			"an `assert` does not follow"},
 		{"a false quantified assert", "use io\nfn f(lo ∈ 0..100, hi ∈ 0..100) (Int) where lo <= hi {\n    m = lo + (hi - lo) / 2\n    assert ∀ j ∈ 0..m : j < lo\n    m\n}\nexport fn main() { io.print_int(f(2, 9)) }\n",
-			"an `assert` does not follow"},
+			"an `assert` does not follow|an `assert` is false"}, // the evaluator refutes it: j = lo <= m
 		{"a quantified claim, false", "use io\nfn h(x ∈ 0..10) (r ∈ Int) ensure ∀ j ∈ 0..r : j <= 9 {\n    x\n}\n" +
 			"export fn main() { io.print_int(h(3)) }\n",
 			"does not establish its `ensure`"},
 	}
 	for _, c := range refused {
-		if _, err := buildOnly(t, c.src, "go"); err == nil || !strings.Contains(err.Error(), c.why) {
+		if _, err := buildOnly(t, c.src, "go"); !says(err, c.why) {
 			t.Errorf("%s: want refused (%s), got %v", c.name, c.why, err)
 		}
 	}

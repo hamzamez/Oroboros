@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"oroboros/core"
+	"oroboros/eval"
 )
 
 // A VARIANT'S TAG IS NO OTHER'S (ADR 0196, core/tagset.go): a tag is an element
@@ -83,6 +84,32 @@ func TestAVariantsTagIsNoOthers(t *testing.T) {
 	if _, err := buildAndRunNoExec(t, falseHeader, "go"); err == nil || !strings.Contains(err.Error(), "its header declares Option") {
 		t.Errorf("a header declaring another variant: want it refused, got %v", err)
 	}
+	func() { // the evaluator's faults, each with its witness
+		defer newPath()()
+		called := v + "fn get(m ∈ Map(Int, Int), i ∈ Int) (Int) { case m[i] " + own + " }\n" +
+			"export fn main() { var m := map(4); m[1] := 3; io.print_int(get(m, 1)) }\n"
+		if _, err := buildAndRunNoExec(t, called, "go"); err == nil || !strings.Contains(err.Error(), clash) {
+			t.Errorf("a called map parameter's read: want the two variants refused, got %v", err)
+		}
+		for _, f := range []struct {
+			name string
+			on   *bool
+			src  string
+			want string
+		}{
+			{"a map read's tag of no set", &eval.PlantMapReadTagless, called, "7"},
+			{"a clash a refusal of a value", &eval.PlantTagClashUnsorted, cases[6].src, "1"},
+			{"a result's tag unclaimed", &eval.PlantResultTagUnclaimed, falseHeader, "7 1 2"},
+			{"a sort refusal left to the calls", &eval.PlantUnknownsSortLeft, falseHeader, "7 1 2"},
+		} {
+			*f.on = true
+			out, err := runOn(t, f.src, "go")
+			*f.on = false
+			if err != nil || out != f.want {
+				t.Errorf("%s: printed %q, %v; want %s, the fault seen", f.name, out, err, f.want)
+			}
+		}
+	}()
 
 	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	core.PlantTagSetsForgotten = true

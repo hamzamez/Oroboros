@@ -87,8 +87,14 @@ export fn main() {
 	if err == nil || !strings.Contains(err.Error(), "show") {
 		t.Fatalf("show(2^63 - 11 + b[0] + n) after a call that wrote b: %v; want its argument refused", err)
 	}
-	ir.PlantLentPure = true
-	defer func() { ir.PlantLentPure = false }()
+	// each path's own fault: the old keeping's call read as pure; the evaluator's loop exit read inside its body, a
+	// contradiction from which the buffer's elements were believed below the loop's own result
+	plant := &ir.PlantLentPure
+	if useEval {
+		plant = &ir.PlantLoopExitInside
+	}
+	*plant = true
+	defer func() { *plant = false }()
 	exe, err := buildAndRunNoExec(t, src, "windows")
 	if err != nil {
 		t.Fatalf("with the lending call pure: %v; want the stale zero fill to prove the sum", err)
@@ -290,6 +296,7 @@ func TestALiftedPreconditionIsDecidedAtTheCall(t *testing.T) {
 	if _, err := buildAndRunNoExec(t, getSrc("7"), "windows"); err == nil {
 		t.Fatalf("get(t, 7) on a table of five: accepted; want it refused")
 	}
+	defer oldPath()() // the old compiler's keeping (ADR 0113), whose fault this is: it goes at step 5(e1)
 	ir.PlantLiftUnmarked = true
 	defer func() { ir.PlantLiftUnmarked = false }()
 	if _, err := buildAndRunNoExec(t, getSrc("7"), "windows"); err != nil {

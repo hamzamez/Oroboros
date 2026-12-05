@@ -54,6 +54,10 @@ type (
 		src *core.Term // a condition's as written, its names and its key (over), for a message
 		ns  []string
 		key string
+		// dom is the arrow a definition's parameter binds it at, `g ∈ fn(x ∈ 0..9) (Int)`: each argument's set, "" where it
+		// says nothing, owed where the λ is applied (id_T ∘ f ∘ id_S), said as domOf's parameter domParam
+		dom             []string
+		domOf, domParam string
 	}
 	// part is a primitive or a definition applied to some of its arguments.
 	glob struct{ name string }
@@ -203,6 +207,9 @@ func like(shape, v Val) []Val {
 	}
 	return []Val{v}
 }
+
+// PlantRecordOfOneWhole stores a record in a buffer of bare values as one, its shape unlearned (TestARecordOfOneFieldIsItsField).
+var PlantRecordOfOneWhole bool
 
 // same is whether a and b are one value wherever either is, made before mark.
 func same(a, b Val, mark ir.V) bool {

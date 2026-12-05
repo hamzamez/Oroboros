@@ -82,7 +82,7 @@ func (q *query) contents() bool {
 			}
 			x.Trace(fmt.Sprint("SCH ", s.proxy, " ", s.x, " args ", s.args, " reads of ", rt, " at ", x.matching(s, rs, syms, old, q.seen)))
 		}
-		if !q.seen["?"+s.proxy] {
+		if !q.seen["?"+s.proxy] || x.lawSchema(s) { // a licensed comparator's law: the rank makes its instances needless
 			continue
 		}
 		for _, i := range x.matching(s, rs, syms, old, q.seen) {
@@ -192,6 +192,9 @@ func (q *query) defined(r *read) {
 		out := presburger.Or(presburger.Ge(r.i.Scale(-1).Add(presburger.Const(1), -1)), presburger.Ge(r.i.Add(presburger.Const(int64(len(xs))), -1)))
 		q.add(presburger.Or(append(ds, out)...))
 	case OIf, OLoop:
+		if q.withinLoop(s) { // a loop's exit is not read inside its body (withinLoop)
+			return
+		}
 		q.add(x.joined(s, q.depth))
 		n := 0
 		x.exits(s, func(e *Region, _ *Region) {
@@ -449,6 +452,17 @@ func (q *query) symbols() []sym {
 				or = append(or, presburger.Not(presburger.EqF(s.as[k].Add(t.as[k], -1))))
 			}
 			q.add(presburger.Or(or...))
+		}
+	}
+	// a comparator's rank (rank.go): each of its applications there is given the axiom, once
+	for _, n := range ns {
+		s := x.syms[n]
+		if len(s.as) != 2 || q.read["rank@"+n] {
+			continue
+		}
+		q.read["rank@"+n] = true
+		if r := x.rank(s.f); r.ok {
+			q.add(x.rankAxiom(r, s.f, n, s.as[0], s.as[1]))
 		}
 	}
 	return out

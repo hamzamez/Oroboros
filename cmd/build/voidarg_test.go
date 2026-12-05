@@ -37,6 +37,7 @@ export fn main() {
 	if !planted.Due(t) {
 		return
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	ir.PlantCStmtUUnconverted = true
 	defer func() { ir.PlantCStmtUUnconverted = false }()
 	if _, err := buildAndRunNoExec(t, src, "windows"); err == nil || !strings.Contains(err.Error(), "W5") {

@@ -284,7 +284,7 @@ func TestKNStarsInstancesByTheEvaluator(t *testing.T) {
 		}
 	}
 	for fn, why := range map[string]string{
-		"render": "an index requires", // kdlevel's o[sb + jq + k]: its loop invariant jq ≤ k − 1, which the refinement layer inferred
+		"render": "is an indexing", // kdlevel's o[sb + jq + k]: its loop invariant jq ≤ k − 1, which the refinement layer inferred
 	} {
 		if _, err := ir.NatCallee(tg, fn); err == nil {
 			t.Errorf("%s builds by the evaluator now: move it to the built", fn)

@@ -145,3 +145,44 @@ func TestAnOverflowIsUnknown(t *testing.T) {
 		t.Fatalf("got %v", got)
 	}
 }
+
+// A SHADOW'S ROWS ARE CHARGED: a step of Fourier–Motzkin does |lower|·|upper| + |rest| rows of work, so a question is bounded by
+// the rows its shadows make, and past RowBudget its answer is Unknown. A dense system of five variables makes more than five hundred
+// rows: under a budget of 500 it is Unknown, and with the shadows charged to nothing it is answered. THE PLANTED FAULT: the rows
+// uncharged, the work its steps alone, as when a law's ∀∀∀ ran an hour (relevance_test.go).
+func TestAShadowsRowsAreCharged(t *testing.T) {
+	dense := func() []Constraint {
+		vars := []string{"a", "b", "c", "d", "e"}
+		var cs []Constraint
+		seed := uint64(7)
+		next := func(n int64) int64 {
+			seed = seed*6364136223846793005 + 1442695040888963407
+			return int64(seed>>33)%n - n/2
+		}
+		for i := 0; i < 16; i++ {
+			c := Constraint{Coef: map[string]int64{}, K: big.NewInt(20 + next(10))}
+			for _, v := range vars {
+				if a := next(7); a != 0 {
+					c.Coef[v] = a
+				}
+			}
+			cs = append(cs, c)
+		}
+		return cs
+	}
+	was := RowBudget
+	defer func() { RowBudget = was }()
+	if r := Satisfiable(dense()); r == Unknown {
+		t.Fatalf("the dense system under the whole budget: %v, want an answer", r)
+	}
+	RowBudget = 500
+	if r := Satisfiable(dense()); r != Unknown {
+		t.Errorf("under 500 rows: %v, want unknown", r)
+	}
+	PlantShadowUncharged = true
+	r := Satisfiable(dense())
+	PlantShadowUncharged = false
+	if r == Unknown {
+		t.Error("PlantShadowUncharged: still unknown, so this test cannot see the charge")
+	}
+}

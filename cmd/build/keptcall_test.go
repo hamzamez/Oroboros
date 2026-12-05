@@ -1,7 +1,6 @@
 package main
 
 import (
-	"strings"
 	"testing"
 
 	"oroboros/ir"
@@ -31,15 +30,17 @@ func TestAKeptCallIsNoOperationOfTheTarget(t *testing.T) {
 		"    }\n" +
 		"}\n"
 	const want = "t[i] is an indexing, and i < len(t) does not follow"
-	if _, err := runOnMayFail(t, src, "go"); err == nil || !strings.Contains(err.Error(), want) {
+	// the old's words, or the evaluator's, which finds it false: under lt(i, 5), i > 5
+	if _, err := runOnMayFail(t, src, "go"); !says(err, want+"|[i] is an indexing, and i < 5 is false here") {
 		t.Fatalf("inlined, the read past the table must be refused: %v", err)
 	}
 	old := ir.KeepThreshold
 	ir.KeepThreshold = 1
 	defer func() { ir.KeepThreshold = old }()
-	if got, err := runOnMayFail(t, src, "windows"); err == nil || !strings.Contains(err.Error(), want) {
+	if got, err := runOnMayFail(t, src, "windows"); !says(err, want+"|[i] is an indexing, and i < 5 is false here") {
 		t.Errorf("with lt kept, the read past the table must be refused as it is inlined: got %q, %v", got, err)
 	}
+	defer oldPath()() // the old compiler's keeping (ADR 0113), whose fault this is: it goes at step 5(e1)
 	ir.PlantKeptCallByName = true
 	got, err := runOnMayFail(t, src, "windows")
 	ir.PlantKeptCallByName = false

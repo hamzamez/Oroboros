@@ -61,6 +61,7 @@ export fn main() {
 			t.Errorf("%s: %q, %v; want %q", target, got, err, "3 0 3 0 105 33 10")
 		}
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for _, c := range []struct {
 		what   string
 		plant  *bool

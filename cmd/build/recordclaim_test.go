@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
@@ -28,7 +29,7 @@ func TestAClaimOnARecordKeepsItsLabels(t *testing.T) {
 		{"equality", "use io\nexport fn main() {\n    a = record { x : 1, y : 2 }\n    b = record { x : 1, y : 2 }\n    io.print_line(if a == b { \"same\" } else { \"different\" })\n}\n",
 			"same"},
 		{"sorts", "use io\nexport fn main() {\n    a = record { x : 1, y : 2 }\n    io.print_line(if a == 3 { \"same\" } else { \"different\" })\n}\n",
-			"is a tuple or a record, several values, and the other side is one value"},
+			"is a tuple or a record, several values, and the other side is one value|`==` between a record and an integer literal: Δ_S is a relation on one sort S"}, // the old's words, or the evaluator's
 		{"payload", "use io\nset Rect = record { width ∈ Int, height ∈ Int }\nset Shape = 'rect(Rect) ∪ 'point\nexport fn main() { io.print_int(1) }\n",
 			"carries a record, and a variant's value is its tag and one slot per payload type"},
 	}
@@ -41,7 +42,7 @@ func TestAClaimOnARecordKeepsItsLabels(t *testing.T) {
 		return got
 	}
 	for _, c := range cases {
-		if got := result(c.src); !strings.Contains(got, c.want) {
+		if got := result(c.src); !says(errors.New(got), c.want) {
 			t.Errorf("%s: want %q, got %q", c.name, c.want, got)
 		}
 	}

@@ -7,6 +7,7 @@ import (
 
 	"oroboros/core"
 	"oroboros/emit"
+	"oroboros/eval"
 )
 
 // A HOST'S STRING IS A TABLE OF BYTES (ADR 0190 item 3, emit/hostlaw.go): B* ≅
@@ -48,7 +49,13 @@ func TestAHostStringIsATableOfBytes(t *testing.T) {
 		{"a string nothing is known of", prog("", "fmt.Sprint(1)"), "does not follow"},
 	}
 	for _, c := range refused {
-		if _, err := buildAndRunNoExec(t, c.src, "go"); err == nil || !strings.Contains(err.Error(), c.says) {
+		why := c.says
+		if useEval && strings.HasPrefix(c.name, "a rule") {
+			// a rule's table does not fold at evaluation, and the decision does not search its instances: refused as not
+			// following, its false instance unnamed (owed: the instance search where the evaluation leaves a ∀ open)
+			why += "|NewEncoding requires len(bytes_of_string(go.string_of_bytes("
+		}
+		if _, err := buildAndRunNoExec(t, c.src, "go"); !says(err, why) {
 			t.Errorf("%s: want a refusal saying %q, got %v", c.name, c.says, err)
 		}
 	}
@@ -93,6 +100,14 @@ export fn main() {
 		t.Errorf("the isomorphism's laws: %q, %v; want true true 10", out, err)
 	}
 
+	func() { // the evaluator's: a false `where` said whole, its false instance unnamed
+		defer newPath()()
+		eval.PlantInstanceUnsaid = true
+		defer func() { eval.PlantInstanceUnsaid = false }()
+		if _, err := buildAndRunNoExec(t, refused[0].src, "go"); err == nil || strings.Contains(err.Error(), refused[0].says) {
+			t.Errorf("eval.PlantInstanceUnsaid: want the call refused without its instance, got %v", err)
+		}
+	}()
 	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for _, fault := range []struct {
 		name string

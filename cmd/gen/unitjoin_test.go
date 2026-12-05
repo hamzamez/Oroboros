@@ -34,6 +34,7 @@ func TestAStatementsConditionalIsAJoin(t *testing.T) {
 	if text, _ := onGo(t, src(2)); strings.Contains(text, "else") {
 		t.Errorf("an arm that does nothing is printed:\n%s", text)
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	core.PlantUnitPushed = true
 	defer func() { core.PlantUnitPushed = false }()
 	if n := lines(8); n < 1000 {

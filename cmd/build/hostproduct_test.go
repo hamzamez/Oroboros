@@ -24,6 +24,7 @@ func TestAHostsProductIsSeveralValues(t *testing.T) {
 	if _, err := runOn(t, one, "go"); err == nil || !strings.Contains(err.Error(), "is 2 values where one is wanted") {
 		t.Errorf("the pair where one value is wanted: want it refused as 2 values, got %v", err)
 	}
+	defer oldPath()() // the old lowering's fault, which the evaluator's refusal comes before: it goes at step 5(e1)
 	ir.PlantHostProductFirst = true
 	defer func() { ir.PlantHostProductFirst = false }()
 	if out, err := runOn(t, one, "go"); err != nil || strings.TrimSpace(out) != "1 55357" {

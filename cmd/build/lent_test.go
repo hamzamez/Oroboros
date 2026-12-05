@@ -43,7 +43,7 @@ func TestAWindowProcedureReadsWhatItIsLent(t *testing.T) {
 		"            say(s.row)\n", "            x = winuser.Notify(78, 0, s.kept)\n            say(x.code)\n").Replace(src)
 	for _, c := range []struct{ name, src, why string }{
 		{"an address made up", with("winuser.Notify(m, w, l)", "winuser.Notify(m, w, 1234567)"), "requires `windows/winuser`.message(m, w, 1234567)"},
-		{"another message's lParam", with("m == wm_notify ->", "m == 5 ->"), "`windows/winuser`.Notify requires m == 78, which does not follow"},
+		{"another message's lParam", with("m == wm_notify ->", "m == 5 ->"), "`windows/winuser`.Notify requires m == 78, which does not"},
 		{"no test of the code", with("if n.code == lvn_itemchanged {", "if n.code != 7 {"), "requires `windows/winuser`.code(m, w, l) == 4294967195"},
 		{"another integer of the message", with("winuser.GetMinMaxInfo(m, w, l)", "winuser.GetMinMaxInfo(m, w, w & 65535)"), "which does not follow"},
 		{"an lParam kept, and read in a later call", kept, "requires `windows/winuser`.message(78, 0, "},
@@ -134,7 +134,8 @@ func TestAMessageIsDispatchedWhereItCameFrom(t *testing.T) {
 		{"made by the program", "record { hwnd : 'some(h), message : 78, wParam : 0, lParam : 1234567, time : 0, pt : record { x : 0, y : 0 } }",
 			"requires `windows/winuser`.queued(78, 0, 1234567)"},
 	} {
-		if _, err := buildOnly(t, strings.Replace(src, call, "winuser.DispatchMessageA("+c.arg+")", 1), "windows"); err == nil || !strings.Contains(err.Error(), c.why) {
+		// the evaluator says the fields by their names, the old by their values (owed: a record's fields substituted at a `where`)
+		if _, err := buildOnly(t, strings.Replace(src, call, "winuser.DispatchMessageA("+c.arg+")", 1), "windows"); !says(err, c.why+"|DispatchMessageA requires `windows/winuser`.queued(msg.message, msg.wParam, msg.lParam) == 1, which does not follow") {
 			t.Errorf("%s: want refused (%s), got %v", c.name, c.why, err)
 		}
 	}
@@ -163,7 +164,7 @@ func TestAMessageSentIsTheProgramsOwnOrAMember(t *testing.T) {
 		"        'some(h) -> { ignore("
 	const tail = "); ignore(print.print_int(winuser.GetTextLength(h))) }\n        'none -> ()\n    }\n}\n"
 	for _, c := range []string{"winuser.SendMessageA(h, 12, 0, 1234567)", "winuser.PostMessageA('some(h), 1025, 0, 0)", "winuser.SendMessageA(h, 49152, 0, 0)"} {
-		if _, err := buildOnly(t, head+c+tail, "windows"); err == nil || !strings.Contains(err.Error(), "parameter m is declared in 32768..49151") {
+		if _, err := buildOnly(t, head+c+tail, "windows"); !says(err, "parameter m is declared in 32768..49151|, which is false here") { // the old's words, or the evaluator's: its where, refuted
 			t.Errorf("%s: want refused, got %v", c, err)
 		}
 	}

@@ -45,11 +45,12 @@ func TestADroppedArgumentKeepsItsMarks(t *testing.T) {
 	const fill = "use io\n\nfn f(i ∈ 0..20) (Int) {\n    h = array { 0 : _ ∈ 0..15 }\n    h[i]\n}\n" + main
 	const fills = "use io\n\nexport fn main() {\n    t = array { 3, 14, 1 }\n    h = array { 7 : _ ∈ 0..15 }\n" +
 		"    loop i = 0, s = 0 {\n        i >= len(t) -> io.print_int(s)\n        else -> again(i + 1, s + h[t[i]])\n    }\n}\n"
-	for src, says := range map[string]string{claim: "g's parameter x, declared in 0..15", rule: "an index into a table given by a rule",
+	for src, why := range map[string]string{claim: "g's parameter x, declared in 0..15", rule: "an index into a table given by a rule",
 		fill: "an index into a table given by a rule"} {
 		for _, target := range []string{"go", "windows"} {
-			if _, err := buildAndRunNoExec(t, src, target); err == nil || !strings.Contains(err.Error(), says) {
-				t.Errorf("%s: an unread argument's mark: %v, want a refusal saying %q", target, err, says)
+			// the old's words, or the evaluator's: the parameter's set, the read and what does not follow of it
+			if _, err := buildAndRunNoExec(t, src, target); !says(err, why+"|g's parameter x is in 0..15, which is not proven here|[i] is an indexing, and i < 16 does not follow") {
+				t.Errorf("%s: an unread argument's mark: %v, want a refusal saying %q", target, err, why)
 			}
 		}
 	}
@@ -58,6 +59,7 @@ func TestADroppedArgumentKeepsItsMarks(t *testing.T) {
 			t.Errorf("%s: a fill read at an element: %q, %v; want 21", target, out, err)
 		}
 	}
+	defer oldPath()() // the old reducer's marks and fills, which the evaluator does not make: they go at step 5(e1)
 	core.PlantDeadMarkDropped = true
 	for _, src := range []string{claim, rule} {
 		if _, err := buildAndRunNoExec(t, src, "go"); err != nil {

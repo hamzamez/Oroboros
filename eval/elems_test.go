@@ -11,7 +11,7 @@ import (
 // `where` bounding t's elements bounds x through j. The evaluator gave x its declared set alone, and h[x] was refused.
 // PlantElemsUnassumed refuses it again.
 func TestACallbacksParameterIsAnElementOfItsTable(t *testing.T) {
-	const reason = "an index requires"
+	const reason = "is an indexing"
 	if _, err := compileWith("browser", "testdata/callback/histogram.oro", "", "gen", false, nil); err != nil {
 		t.Errorf("histogram.oro: %v; want it compiled", err)
 	}

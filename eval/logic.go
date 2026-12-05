@@ -93,6 +93,16 @@ func (e *ev) requireSaying(p *ir.Prop, args []ir.V, of, what, say, false_ string
 	e.emit(ir.Stmt{Op: ir.ORequire, Args: args, Claim: &ir.Claim{P: p, Of: of, What: what, Assumed: e.given_, Say: say, False: false_, Parts: parts}})
 }
 
+// requireParts owes a conjunction said by a sentence, each conjunct with its own text for the sentence to name the one that fails.
+func (e *ev) requireParts(p *ir.Prop, args []ir.V, of, what, say, false_ string, parts []string, sayPart, falsePart string) {
+	if PlantClaimUnsaid {
+		e.requireSaying(p, args, of, what, say, false_)
+		return
+	}
+	e.emit(ir.Stmt{Op: ir.ORequire, Args: args, Claim: &ir.Claim{P: p, Of: of, What: what, Assumed: e.given_, Say: say, False: false_,
+		Parts: parts, SayPart: sayPart, FalsePart: falsePart}})
+}
+
 // PlantClaimUnsaid says every claim by its formula alone, its kind unsaid (TestAClaimSaysItsKind).
 var PlantClaimUnsaid bool
 
@@ -256,6 +266,11 @@ func (e *ev) logicPrim(name string, as []Val) Val {
 	}
 	if known && !p.Pure && !p.Spec {
 		panic(undecided{core.ShowName(name) + " has an effect, and a claim has none"})
+	}
+	// A FACT OF ONE CALL OF A CALLBACK IS NOT KEPT TO THE NEXT (ADR 0200 item 6): a loop's invariant holds past the point it is
+	// proven at, and a spec is a fact of the call it is given in. PlantSpecInInvariant.
+	if known && p.Spec && e.inInvariant && !PlantSpecInInvariant {
+		e.refuse("%s is the logic's, and a loop's `invariant` holds it past the call it is a fact of (ADR 0200)", core.ShowName(name))
 	}
 	var xs []*ir.Expr
 	for _, a := range as {
@@ -518,3 +533,6 @@ type made struct {
 	f string
 	x Val
 }
+
+// PlantSpecInInvariant lets a spec stand in a loop's invariant (TestAWindowProcedureReadsWhatItIsLent).
+var PlantSpecInInvariant bool

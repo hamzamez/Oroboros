@@ -54,6 +54,7 @@ func TestASortedCopyIsProvenOnce(t *testing.T) {
 
 // sortedCopyFault plants one fault and asks that the sorted copy be refused.
 func sortedCopyFault(t *testing.T, name string, on *bool) {
+	defer oldPath()() // the old compiler's faults (core's instances, emit's sorts and symbols): they go at step 5(e1)
 	*on = true
 	_, err := buildAndRunNoExec(t, sortedCopySrc, "go")
 	*on = false

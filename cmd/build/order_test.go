@@ -136,6 +136,7 @@ func TestAKeptFunctionReadsItsTablesAtItsWidths(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	ir.PlantWidthAtKeptCall = true
 	_, err := runOn(t, orderProgram, "windows")
 	if err == nil {

@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"oroboros/emit"
+	"oroboros/ir"
 )
 
 // cbufWindow is the window's text, read by GetWindowTextA, handed back to
@@ -113,6 +114,15 @@ export fn main() {
 }
 `
 	besideDialogs(t, dialog, "windows32", false)
+	func() { // the evaluator's: a schema over the payload sees nothing of the join that made it, and the dialog's 0 is not known
+		defer newPath()()
+		ir.PlantSchemaTableUnseen = true
+		defer func() { ir.PlantSchemaTableUnseen = false }()
+		if err := besideDialogsErr(t, dialog, "windows32"); err == nil {
+			t.Error("ir.PlantSchemaTableUnseen: the dialog's path at CreateFileA should be refused with the fault planted")
+		}
+	}()
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for _, f := range []struct {
 		name  string
 		plant *bool
@@ -214,12 +224,15 @@ export fn main() { io.print_int(f(array { 7, 8, 0 })) }
 		if err == nil || !strings.Contains(err.Error(), "assert") {
 			t.Errorf("%s: want the assert refused, got %v", c.name, err)
 		}
-		*c.plant = true
-		err = c.build()
-		*c.plant = false
-		if err != nil {
-			t.Errorf("%s: with the fault planted the false claim should be accepted, so the rule is what refuses it: %v", c.name, err)
-		}
+		func() {
+			defer oldPath()() // the refinement layer's Skolem constants and witnesses, the old compiler's: they go at step 5(e1)
+			*c.plant = true
+			err = c.build()
+			*c.plant = false
+			if err != nil {
+				t.Errorf("%s: with the fault planted the false claim should be accepted, so the rule is what refuses it: %v", c.name, err)
+			}
+		}()
 	}
 }
 

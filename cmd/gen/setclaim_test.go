@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"oroboros/core"
+	"oroboros/eval"
 )
 
 // A CLAIM ACTS ON ITS SET'S COMPONENTS (core/setclaim.go): a variant's payload where its tag selects it, a tuple's components, a
@@ -41,17 +42,33 @@ func TestAClaimActsOnItsSetsComponents(t *testing.T) {
 		switch {
 		case c.want == "" && err != nil:
 			t.Errorf("refused, and its claim holds:\n%s\n%v", c.src, err)
-		case c.want != "" && (err == nil || !strings.Contains(err.Error(), c.want)):
+		case c.want != "" && !says(err, c.want+"|parameter `o'some` is in 0..9, which is not proven here"): // the old's words, or the evaluator's
 			t.Errorf("want it refused, %q, got %v:\n%s", c.want, err, c.src)
 		}
 		if c.plant == nil {
 			continue
 		}
-		*c.plant = true
-		_, err = onGo(t, c.src+"\n")
-		*c.plant = false
-		if err != nil {
-			t.Errorf("as before it is refused too, so the case cannot fail: %v\n%s", err, c.src)
+		// D's fault drops the binder's mark on both paths; the option's marks are the old reducer's, the evaluator owing a
+		// header's set by itself, its own fault the payload unowed
+		if !useEval || c.plant == &core.PlantBinderTableUnowed {
+			*c.plant = true
+			_, err = onGo(t, c.src+"\n")
+			*c.plant = false
+			if err != nil {
+				t.Errorf("as before it is refused too, so the case cannot fail: %v\n%s", err, c.src)
+			}
+		}
+		if useEval {
+			ev := &eval.PlantPayloadUnowed
+			if c.plant == &core.PlantBinderTableUnowed {
+				ev = &eval.PlantBinderMarkUnread
+			}
+			*ev = true
+			_, err = onGo(t, c.src+"\n")
+			*ev = false
+			if err != nil {
+				t.Errorf("the evaluator's fault: refused too, so the case cannot fail: %v\n%s", err, c.src)
+			}
 		}
 	}
 }
@@ -75,10 +92,14 @@ export fn main(n ∈ 0..1000) (Int) {
 	if _, err := onGo(t, cell); err == nil || !strings.Contains(err.Error(), "declared in 0..9, and a call passes 500") {
 		t.Errorf("f(500) at f ∈ fn(x ∈ 0..9) with a λ that writes a cell: want it refused, got %v", err)
 	}
-	core.PlantArrowDomainUnowed = true
+	plant := &core.PlantArrowDomainUnowed // each path's own fault: the old's rewriting, the evaluator's λ
+	if useEval {
+		plant = &eval.PlantArrowDomainUnread
+	}
+	*plant = true
 	_, err1 := onGo(t, bad)
 	_, err2 := onGo(t, cell)
-	core.PlantArrowDomainUnowed = false
+	*plant = false
 	if err1 != nil || err2 != nil {
 		t.Errorf("with no domain owed they are refused too, so the cases cannot fail: %v %v", err1, err2)
 	}
@@ -148,6 +169,15 @@ export fn f(n ∈ 0..9) (Int) { g(n).x }
 	if _, err := onGo(t, literal); err != nil {
 		t.Error(err)
 	}
+	if useEval { // the evaluator's: a one-field record stored whole in a table of its field
+		eval.PlantRecordOfOneWhole = true
+		_, err := onGo(t, progs[3])
+		eval.PlantRecordOfOneWhole = false
+		if err == nil {
+			t.Error("eval.PlantRecordOfOneWhole: the store accepted, so the case cannot fail")
+		}
+	}
+	defer oldPath()() // the old reducer's faults, its shapes and its products of one: they go at step 5(e1)
 	core.PlantLiteralUnshaped = true
 	_, err := onGo(t, literal)
 	core.PlantLiteralUnshaped = false

@@ -30,11 +30,11 @@ func TestAValueOfAnotherKindIsRefusedAtItsCall(t *testing.T) {
 		{"go", "testdata/kinds/plus.oro", "in argument 2 of `+`: a string literal is String, but Int is required here", &eval.PlantArithAnyKind, "PlantArithAnyKind"},
 		{"go", "testdata/kinds/plus.oro", "in argument 1 of g: in argument 2 of `+`", &eval.PlantArgumentUnplaced, "PlantArgumentUnplaced"},
 		{"go", "testdata/kinds/stmt.oro", "a statement's value is a function, io.print_line", &eval.PlantFunctionStatementDropped, "PlantFunctionStatementDropped"},
-		{"go", "testdata/kinds/conjunct.oro", "an index requires x + 200 < 3, which does not follow", &ir.PlantConjunctUnnamed, "ir.PlantConjunctUnnamed"},
+		{"go", "testdata/kinds/conjunct.oro", ", and x + 200 < 3 is false here", &ir.PlantConjunctUnnamed, "ir.PlantConjunctUnnamed"},
 		{"go", "testdata/kinds/strindex.oro", "an index is a table's, and a String is text", &eval.PlantStringIndexed, "PlantStringIndexed"},
 		{"go", "testdata/kinds/tails.oro", "and another an integer literal, Int: a value is of one sort", &eval.PlantTailSortsUnchecked, "PlantTailSortsUnchecked"},
 		{"go", "testdata/kinds/sorts.oro", "these are an integer and a String", &eval.PlantTwoSortsEqual, "PlantTwoSortsEqual"},
-		{"go", "testdata/kinds/where.oro", "g's `where` is false at a call: g requires n <= 2, which does not hold, with n = 3", &eval.PlantFalseUnsaid, "PlantFalseUnsaid"},
+		{"go", "testdata/kinds/where.oro", "g's `where` is false at a call: g requires n <= 2, which is false, with n = 3", &eval.PlantFalseUnsaid, "PlantFalseUnsaid"},
 	}
 	for _, c := range cases {
 		if _, err := compileWith(c.target, c.src, "", "gen", false, nil); err == nil || !strings.Contains(err.Error(), c.why) {

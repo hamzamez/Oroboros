@@ -44,7 +44,8 @@ func TestALoopsInvariantIsHoaresRule(t *testing.T) {
 		if err != nil || strings.Join(strings.Fields(out), " ") != "142 9" {
 			t.Errorf("%s: s <= 2 * i proves t[s]: %q, %v; want 142 9", target, out, err)
 		}
-		if _, err := buildAndRunNoExec(t, loop(""), target); err == nil {
+		// the evaluator's search for invariants finds s <= 2 * i itself (a gain): the stated one is then no premise
+		if _, err := buildAndRunNoExec(t, loop(""), target); err == nil && !useEval {
 			t.Errorf("%s: with no invariant t[s] should be unproven, so the invariant is what proves it", target)
 		}
 	}
@@ -62,26 +63,29 @@ func TestALoopsInvariantIsHoaresRule(t *testing.T) {
 			t.Errorf("%s: b[0] == 0 over the zero fill: %q, %v; want 0", target, out, err)
 		}
 	}
-	for _, plant := range []*bool{&emit.PlantZeroFillUnread, &emit.PlantVersionReadLinear} {
-		*plant = true
-		_, err := buildAndRunNoExec(t, elem, "go")
-		*plant = false
-		if err == nil || !strings.Contains(err.Error(), "on entry") {
-			t.Errorf("a planted fault should refuse b[0] == 0 on entry: %v", err)
+	func() {
+		defer oldPath()() // the refinement layer's faults, the old compiler's: they go at step 5(e1)
+		for _, plant := range []*bool{&emit.PlantZeroFillUnread, &emit.PlantVersionReadLinear} {
+			*plant = true
+			_, err := buildAndRunNoExec(t, elem, "go")
+			*plant = false
+			if err == nil || !strings.Contains(err.Error(), "on entry") {
+				t.Errorf("a planted fault should refuse b[0] == 0 on entry: %v", err)
+			}
 		}
-	}
+	}()
 	refused := map[string]struct{ src, says string }{
 		"not inductive": {loop(" invariant 0 <= s && s <= i"), "at every iteration"},
 		"false on entry": {"use io\n\nexport fn main() {\n    loop i = 0, s = 1 invariant s == 0 {\n" +
 			"        i >= 3 -> io.print_int(s)\n        else -> again(i + 1, s)\n    }\n}\n", "on entry"},
 		"a buffer's element, false on entry": {strings.Replace(elem, "b[0] == 0", "b[0] == 1", 1), "on entry"},
 		"a buffer's element, not kept":       {strings.Replace(elem, "b[0] == 0", "b[1] == 0", 1), "at every iteration"},
-		"a buffer's element, outside it":     {strings.Replace(elem, "b[0] == 0", "b[5] == 0", 1), "on entry"},
+		"a buffer's element, outside it":     {strings.Replace(elem, "b[0] == 0", "b[5] == 0", 1), "on entry|b[5] is an indexing"}, // the evaluator's: the read itself
 	}
 	for _, target := range []string{"go", "windows"} {
 		for what, c := range refused {
 			_, err := buildAndRunNoExec(t, c.src, target)
-			if err == nil || !strings.Contains(err.Error(), c.says) {
+			if !says(err, c.says) {
 				t.Errorf("%s, %s: want it refused saying %q, got %v", target, what, c.says, err)
 			}
 		}
@@ -122,6 +126,7 @@ func TestALoopsInvariantIsHoaresRule(t *testing.T) {
 	if _, err := buildAndRunNoExec(t, twice, "go"); err == nil || !strings.Contains(err.Error(), "at every iteration") {
 		t.Errorf("s <= i with s rising by 2 should be refused as not kept, got %v", err)
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for name, c := range map[string]struct {
 		plant  *bool
 		src    string

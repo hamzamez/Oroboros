@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"oroboros/core"
+	"oroboros/eval"
 )
 
 // AN UNREAD BINDING'S TYPING CLAIM IS CHECKED (ADR 0137): `s ∈ String = n; 0`
@@ -43,12 +44,23 @@ func TestAnUnreadTypingClaimIsChecked(t *testing.T) {
 		if got, err := runOnMayFail(t, src(holds), target); err != nil || got != "7" {
 			t.Errorf("%s: true unread claims should build and print 7, got %q, %v", target, got, err)
 		}
-		core.PlantTypingClaimDropped = true
-		for _, s := range []string{falseKept, falseMain, falseTop} {
-			if _, err := runOnMayFail(t, src(s), target); err != nil {
-				t.Errorf("%s: with the claim dropped the unread false claim should build again, got %v", target, err)
+		func() { // the evaluator's: an ascribed constant decided only where it is read
+			defer newPath()()
+			eval.PlantAscribedConstantUnread = true
+			defer func() { eval.PlantAscribedConstantUnread = false }()
+			if _, err := runOnMayFail(t, src(falseTop), target); err != nil {
+				t.Errorf("%s: eval.PlantAscribedConstantUnread: the constant's false claim should build again, got %v", target, err)
 			}
-		}
-		core.PlantTypingClaimDropped = false
+		}()
+		func() {
+			defer oldPath()() // the old compiler's fault, the typing mark dropped by β: it goes at step 5(e1)
+			core.PlantTypingClaimDropped = true
+			defer func() { core.PlantTypingClaimDropped = false }()
+			for _, s := range []string{falseKept, falseMain, falseTop} {
+				if _, err := runOnMayFail(t, src(s), target); err != nil {
+					t.Errorf("%s: with the claim dropped the unread false claim should build again, got %v", target, err)
+				}
+			}
+		}()
 	}
 }

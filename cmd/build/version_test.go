@@ -26,6 +26,7 @@ import (
 // collected once they end. Planted: a global that keeps a registry's target.
 func TestAVersionIsOneValueOfItsTargetWhichIsFreed(t *testing.T) {
 	corpus := [][2]string{{"examples/io/freq.oro", "windows"}, {"examples/io/wc.oro", "windows"}, {"examples/io/wc.oro", "go"}}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	build := func(corpus [][2]string) (analyses, states, twice int, freed bool) {
 		emit.PlantDigestWholeTarget = true
 		seen := map[int64]string{}

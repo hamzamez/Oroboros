@@ -81,6 +81,7 @@ func TestAMapsLengthIsReadWhereItIsWritten(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	core.PlantMapLengthMoved = true
 	_, err := runOn(t, mapLengthProgram, "go")
 	ir.PlantMapLengthNoUse = true
@@ -129,7 +130,7 @@ func TestANestedLoopKeepsItsBuffersLength(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
+	defer oldPath()()                                                // the old compiler's fault: its rule and this witness go at step 5(e1)
 	emit.PlantTupleNoLength, core.PlantExitsRecordWhole = true, true // with the loop's values all handed back
 	_, err := runOn(t, pascal, "go")
 	emit.PlantTupleNoLength, core.PlantExitsRecordWhole = false, false
@@ -171,6 +172,7 @@ func TestAValueComputedFromABufferIsBoundWhereItIsWritten(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for name, p := range map[string]*bool{"PlantLoopReadMoved": &core.PlantLoopReadMoved, "PlantRuleMove": &emit.PlantRuleMove} {
 		*p = true
 		_, err := runOn(t, computedThenStored, "go")

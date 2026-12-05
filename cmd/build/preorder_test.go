@@ -8,6 +8,7 @@ import (
 
 	"oroboros/core"
 	"oroboros/emit"
+	"oroboros/ir"
 )
 
 const antisymLarger = "use io\n\n" +
@@ -43,6 +44,7 @@ func TestASetValuedFunctionIsUnfolded(t *testing.T) {
 			t.Errorf("%s: max3 over order.Preorder(Int): %q, %v; want 7 3", target, out, err)
 		}
 	}
+	defer oldPath()() // the old compiler's faults: their rules and these witnesses go at step 5(e1)
 	for _, f := range []struct {
 		name string
 		on   *bool
@@ -92,16 +94,19 @@ func TestAPreorderIsReadThroughItsRank(t *testing.T) {
 	if _, err := buildAndRunNoExec(t, antisym, "go"); err == nil || !strings.Contains(err.Error(), "does not establish its `ensure`") {
 		t.Errorf("antisymmetry alone is no preorder: the chain of two should be refused: %v", err)
 	}
-	emit.PlantRankUnread = true
+	unread, unlicensed := &emit.PlantRankUnread, &emit.PlantRankUnlicensed // each path's own: the old's rewriting, the evaluator's axiom
+	if useEval {
+		unread, unlicensed = &ir.PlantRankAxiomUnread, &ir.PlantRankLicenseUnproven
+	}
+	*unread = true
 	_, err := buildAndRunNoExec(t, chain, "go")
-	emit.PlantRankUnread = false
+	*unread = false
 	if err == nil {
 		t.Error("with no rank reading, the chain of sixteen should pass the budget and be refused")
 	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantRankUnlicensed = true
+	*unlicensed = true
 	_, err = buildAndRunNoExec(t, antisym, "go")
-	emit.PlantRankUnlicensed = false
+	*unlicensed = false
 	if err != nil {
 		t.Errorf("the reading unlicensed: the antisymmetric chain should be accepted, a false proof: %v", err)
 	}
@@ -153,16 +158,21 @@ func TestARankOverARangeIsGuarded(t *testing.T) {
 	if _, err := buildAndRunNoExec(t, outside, "go"); err == nil || !strings.Contains(err.Error(), "does not establish its `ensure`") {
 		t.Errorf("a chain through a value outside S should be refused: %v", err)
 	}
-	emit.PlantRankOverZOnly = true
-	_, err := buildAndRunNoExec(t, chain, "go")
-	emit.PlantRankOverZOnly = false
-	if err == nil {
-		t.Error("the rank over ℤ only: the chain over 0..9 should pass the budget and be refused")
+	if !useEval { // the old's: its rank over ℤ alone; the evaluator's reads the laws' own domain, and has no such rule to plant
+		emit.PlantRankOverZOnly = true
+		_, err := buildAndRunNoExec(t, chain, "go")
+		emit.PlantRankOverZOnly = false
+		if err == nil {
+			t.Error("the rank over ℤ only: the chain over 0..9 should pass the budget and be refused")
+		}
 	}
-	defer oldPath()() // the old compiler's fault: its rule and this witness go at step 5(e1)
-	emit.PlantRankUnguarded = true
-	_, err = buildAndRunNoExec(t, outside, "go")
-	emit.PlantRankUnguarded = false
+	unguarded := &emit.PlantRankUnguarded
+	if useEval {
+		unguarded = &ir.PlantRankUnguardedIR
+	}
+	*unguarded = true
+	_, err := buildAndRunNoExec(t, outside, "go")
+	*unguarded = false
 	if err != nil {
 		t.Errorf("no guard: the chain through y should be believed, a false proof: %v", err)
 	}

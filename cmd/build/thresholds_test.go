@@ -32,6 +32,8 @@ func TestALoopsThresholdsReadATablesLength(t *testing.T) {
 			t.Errorf("%s: the merge: %q, %v; want 1 2 3 4 9 10 11", target, out, err)
 		}
 	}
+	// the evaluator proves i + j by its claims' prover too, so the intervals' fault does not show there: a witness on its path owed
+	defer oldPath()()
 	ir.PlantTableEndsUnread = true
 	_, err := buildAndRunNoExec(t, mergeNoClaims, "go")
 	ir.PlantTableEndsUnread = false

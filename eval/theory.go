@@ -1,6 +1,7 @@
 package eval
 
 import (
+	"fmt"
 	"oroboros/core"
 	"oroboros/emit"
 	"oroboros/ir"
@@ -32,3 +33,60 @@ func stageEntry(tg *emit.Target, r *core.Resolved, name, irName string) (*ir.Fun
 // PlantTheoryHeaderIsHosts reads a theory instance's header as an entry point's host interface, as before: a limb instance's
 // `Array(Int)` a table of ℤ, and windows' fixed-limb programs refused by W5 (TestTheLimbsInstancesByTheEvaluator).
 var PlantTheoryHeaderIsHosts bool
+
+// NormalForms are the program's exported definitions' normal forms against its target (ADR 0212): each staged by the evaluator
+// with its parameters unknowns, their sorts inferred from their uses as for any definition, and stopped at IR_A (nothing decided,
+// nothing represented); its residual read back as a term of the core (ir.Reify), in the order of r.Exports. A refusal ends them:
+// the forms before it are given with it, as each export's form is its own.
+func NormalForms(tg *emit.Target, r *core.Resolved, note func(string)) ([]*core.Term, error) {
+	env, err := tg.EnvResolved(r)
+	if err != nil {
+		return nil, loading(err)
+	}
+	// the checks a compile makes on load (compile.go): every definition's names, no recursion (ADR 0014), addresses, spreads
+	if err := env.CheckProgram(r.Terms); err != nil {
+		return nil, loading(err)
+	}
+	if err := r.CheckAddresses(tg); err != nil {
+		return nil, loading(err)
+	}
+	if err := r.CheckSpread(); err != nil {
+		return nil, loading(err)
+	}
+	for _, n := range env.Shadowed() {
+		if note != nil {
+			note(fmt.Sprintf("%s is defined here and provided natively by target %q; the target's is used", n, tg.Name))
+		}
+	}
+	p := New(tg, r)
+	p.env = env
+	p.blocks, p.general = false, false
+	p.normal = true // staged and read back: no claim decided, no representation chosen (ADR 0212)
+	var out []*core.Term
+	for _, q := range r.Exports {
+		f, _, err := p.Entry(q, "oro")
+		if err != nil {
+			return out, &ExportError{q, err}
+		}
+		var params []string
+		d := r.Defs[q]
+		if d != nil && d.Kind == core.KFn {
+			params = d.Params
+		}
+		t := ir.Reify(tg, f, params)
+		if d != nil && d.Kind != core.KFn && t.Kind == core.KFn && len(t.Params) == 0 {
+			t = t.Body() // a constant's form is its value, `cap = 64`, no function of nothing
+		}
+		out = append(out, t)
+	}
+	return out, nil
+}
+
+// ExportError is an export's own refusal, where the normal forms before it stand.
+type ExportError struct {
+	Export string
+	Err    error
+}
+
+func (x *ExportError) Error() string { return x.Err.Error() }
+func (x *ExportError) Unwrap() error { return x.Err }

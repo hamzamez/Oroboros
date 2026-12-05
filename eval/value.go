@@ -301,3 +301,7 @@ func sameEnv(a, b *env, mark ir.V) bool {
 	}
 	return true
 }
+
+// choice is a choice of two functions on a condition the program computes (the book's 5.10): no value it holds, a value of
+// staging whose one elimination, an application, distributes over it.
+type choice struct{ c, a, b Val }

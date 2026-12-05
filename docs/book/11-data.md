@@ -397,7 +397,7 @@ func DataStop(v0 int) bool {
         }
         v3 = v9
     }
-    return ((v3 == 0) || false)
+    return (v3 == 0)
 }
 ```
 

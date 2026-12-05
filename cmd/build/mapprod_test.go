@@ -12,18 +12,38 @@ import (
 )
 
 // artifact is what a build of target writes in dir, and the program that runs it.
-func artifact(dir, target string) (string, *exec.Cmd) {
+func artifact(dir, target string) (string, func() *exec.Cmd) {
 	switch target {
 	case "js", "node", "browser":
 		art := filepath.Join(dir, "p.mjs")
-		return art, program("node", art)
+		return art, func() *exec.Cmd { return program("node", art) }
 	case "java":
 		art := filepath.Join(dir, "classes")
-		return art, program("java", "-cp", art, "Main")
+		return art, func() *exec.Cmd { return program("java", "-cp", art, "Main") }
 	}
 	art := filepath.Join(dir, "p.exe")
-	return art, program(art)
+	return art, func() *exec.Cmd { return program(art) }
 }
+
+// built is the command that runs what was built, made once the build is done: a program's limit is its run's, from when it
+// starts, and a compile of 50 s under a loaded check (stein on windows) had spent the run's two minutes before it began.
+// PlantLimitFromBuild makes the command before the build, as before (TestAProgramsLimitIsItsRun).
+func built(mk func() *exec.Cmd, build func() error) (*exec.Cmd, error) {
+	var early *exec.Cmd
+	if PlantLimitFromBuild {
+		early = mk()
+	}
+	if err := build(); err != nil {
+		return nil, err
+	}
+	if early != nil {
+		return early, nil
+	}
+	return mk(), nil
+}
+
+// PlantLimitFromBuild starts a program's limit before its build.
+var PlantLimitFromBuild bool
 
 // runOn builds src for target and runs it, answering what it printed, its
 // lines joined by spaces, or the build's error.
@@ -34,8 +54,9 @@ func runOn(t *testing.T, src, target string) (string, error) {
 	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	art, cmd := artifact(dir, target)
-	if err := run("../../targets", path, target, art, "../../lib", false, false, ""); err != nil {
+	art, mk := artifact(dir, target)
+	cmd, err := built(mk, func() error { return run("../../targets", path, target, art, "../../lib", false, false, "") })
+	if err != nil {
 		return "", err
 	}
 	b, err := cmd.Output()

@@ -228,6 +228,9 @@ type Stmt struct {
 	// realization's term. In memory only: the decision counts the program's
 	// operations by them (ADR 0089), and `the` does not reach IR_P.
 	Realized, FromTerm bool
+	// Binder is the name the program bound the statement's first result to, `t` of `t = f(1)`, where the evaluator met one:
+	// what a normal form read back in J calls it (ADR 0212, ir/reify.go). In memory only, never printed or read.
+	Binder string
 	// Held marks the program's operation as the decision proved it before an expansion into a proven theory (ExpandDouble):
 	// the expansion changes no value, so legality, a statement about the program decided before ι is applied (ADR 0089), is
 	// that decision's, and a later one, which reads the theory's digits where the program's term stood, does not undo it. In
@@ -302,6 +305,7 @@ type Pi struct {
 // Region is parameters, π-parameters, statements and a terminator.
 type Region struct {
 	Params     []V
+	Binders    []string // each parameter's source name, a loop's variable's (ADR 0212, reify.go); in memory only
 	Pis        []Pi
 	Stmts      []Stmt
 	T          Term

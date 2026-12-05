@@ -26,6 +26,7 @@ type Program struct {
 	general    bool            // a block's integer arguments are values (general)
 	blocks     bool            // a definition's call a block of its own (ir.Outline)
 	theory     bool            // a theory's instance (theory.go): its header the plan's carrier as written, no host's interface
+	normal     bool            // a normal form (ADR 0212): staged and read back, nothing decided or represented
 	slots, cbs int             // how many there are
 	keep       func(e *ev, name, q string, f Val, d core.CallbackDecl, cs emit.CallbackSig, held map[int]slot) error
 }
@@ -163,6 +164,9 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 			lent := e.modes(name, v)
 			e.given(name, as)
 			v = e.apply(v, as)
+			if p.normal && !PlantNormalFormNoEta {
+				v = e.eta(v)
+			}
 			if s := p.Sigs[name]; s != nil && s.Result == core.UnitType && !e.cur.closed {
 				e.in(v, core.UnitType, "", "") // the entry's own `()`, 1 = {()} (claim.go)
 			}
@@ -192,6 +196,7 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 		}
 	}
 	e.top(body.Region)
+	e.binders(body.Region)
 	ir.Prune(p.Target, body.Region, params)
 	f, err = e.b.Finish(irName, params, body.Region)
 	if f != nil {
@@ -522,3 +527,43 @@ var PlantNoEntryFirst bool
 
 // PlantTableOfIntWords declares an unknown table of Int a table of words (TestAClaimHoldsOfATableOfAnyIntegers).
 var PlantTableOfIntWords bool
+
+// eta is a value read back at its type (ADR 0212): a function, which no residual holds, is λx̄. f(x̄), its body staged with its
+// parameters unknowns in a λ region of its own (the IR's `fn`, as a callback's), η-expansion, NbE's reify at an arrow; a primitive
+// given as a value is its name. Anything else is itself.
+func (e *ev) eta(v Val) Val {
+	if e.cur.closed {
+		return v
+	}
+	switch f := v.(type) {
+	case glob:
+		if _, prim := e.tg.Prims[f.name]; prim {
+			return e.one(ir.Stmt{Op: ir.OGlobal, Name: f.name})
+		}
+	case clo:
+		body := &region{Region: &ir.Region{T: ir.TYield}, many: true, fn: true}
+		e.within(body, func() {
+			var ps []ir.V
+			args := make([]Val, len(f.lam.Params))
+			for i := range args {
+				args[i] = e.unknown("", &ps)
+			}
+			body.Params = ps
+			w := e.eta(e.apply(f, args))
+			if e.cur.closed {
+				body.T = ir.TUnreachable
+				return
+			}
+			for _, a := range e.results(w) {
+				body.Args = append(body.Args, e.atom(a))
+			}
+		})
+		return e.one(ir.Stmt{Op: ir.OFn, Sub: []*ir.Region{body.Region}})
+	case choice:
+		return e.branch(f.c, func() Val { return e.eta(f.a) }, func() Val { return e.eta(f.b) })
+	}
+	return v
+}
+
+// PlantNormalFormNoEta reads a function-valued definition back as it was, refused as a value of staging (TestANormalForm).
+var PlantNormalFormNoEta bool

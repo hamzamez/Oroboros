@@ -62,3 +62,36 @@ func TestAProgramThatStallsIsKilled(t *testing.T) {
 		t.Errorf("with no limit the program should run its 3 s and succeed: err %v after %v", err, took)
 	}
 }
+
+// TestAProgramsLimitIsItsRun: the limit is the program's, from when it starts, not its build's. A build of 500 ms (a sleep)
+// and a program that exits at once (this test binary, asked to) under a 300 ms limit: made after the build the program runs;
+// made before it (the fault), the build spends the limit and the program is killed before it starts.
+func TestAProgramsLimitIsItsRun(t *testing.T) {
+	if os.Getenv("ORO_TEST_EXIT") == "1" {
+		os.Exit(0)
+	}
+	old := programLimit
+	programLimit = 300 * time.Millisecond
+	defer func() { programLimit = old }()
+	try := func() error {
+		mk := func() *exec.Cmd {
+			cmd := program(os.Args[0], "-test.run=^TestAProgramsLimitIsItsRun$")
+			cmd.Env = append(os.Environ(), "ORO_TEST_EXIT=1")
+			return cmd
+		}
+		cmd, err := built(mk, func() error { time.Sleep(500 * time.Millisecond); return nil })
+		if err != nil {
+			return err
+		}
+		return cmd.Run()
+	}
+	if err := try(); err != nil {
+		t.Errorf("a program made after a 500 ms build, under a 300 ms limit: %v", err)
+	}
+	PlantLimitFromBuild = true
+	err := try()
+	PlantLimitFromBuild = false
+	if err == nil {
+		t.Errorf("with the limit started before the 500 ms build, the program should be killed")
+	}
+}

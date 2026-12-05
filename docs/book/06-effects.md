@@ -579,7 +579,7 @@ fn() { h(1, 2) }
 calls_loud =
 fn() { a = shout(5); h(1, 2) }
 calls_deep =
-fn() { a = { n = shout(5); f(n) }; h(1, 2) }
+fn() { n = shout(5); h(1, 2) }
 from_a_module =
 fn() { a = shout(5); h(1, 2) }
 pure_from_a_module =
@@ -632,15 +632,15 @@ export fn forgot_the_call() { shout; 7 }
 <!-- oro tutorial docs/book/code/effects/stmt.oro -->
 ```go
 three =
-fn() { #_ = shout(1); #_1 = whisper(2); tick() }
+fn() { shout(1); whisper(2); tick() }
 pure_statement =
 fn() { h(1, 2) }
 in_a_branch =
-fn(c) { if c { #_ = shout(1); f(2) } else { g(3) } }
+fn(c) { if c { shout(1); f(2) } else { g(3) } }
 one_armed =
-fn(c) { #_ = if c { shout(1) } else { () }; tick() }
+fn(c) { if c { shout(1); () } else { () }; tick() }
 forgot_the_call =
-oro: a statement's value is a function, shout, which does nothing until it is applied: call it, `f(…)`, or discard it on purpose with ignore(…) (ADR 0116)
+oro: docs/book/code/effects/stmt.oro: forgot_the_call: a statement's value is a function, shout, which does nothing until it is applied: call it, `f(…)`, or discard it on purpose with ignore(…) (ADR 0116)
 ```
 
 - `three`: "do this, then that" is two bindings to names nobody reads (printed `#_`, a name no

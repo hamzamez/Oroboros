@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 322 planted faults, registered so that a memo can key on the active ones.
+// 325 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddressInferred":              &PlantAddressInferred,
@@ -15,6 +15,7 @@ func init() {
 		"PlantAnyIsOneResult":               &PlantAnyIsOneResult,
 		"PlantArmBoundUnproposed":           &PlantArmBoundUnproposed,
 		"PlantArmConditionOnce":             &PlantArmConditionOnce,
+		"PlantArmValueBound":                &PlantArmValueBound,
 		"PlantArrowClaimRefused":            &PlantArrowClaimRefused,
 		"PlantAscribeRenumbered":            &PlantAscribeRenumbered,
 		"PlantAscriptionDemands":            &PlantAscriptionDemands,
@@ -25,6 +26,7 @@ func init() {
 		"PlantBodyKeyNoZone":                &PlantBodyKeyNoZone,
 		"PlantBodyMemoOff":                  &PlantBodyMemoOff,
 		"PlantBothWideningsDead":            &PlantBothWideningsDead,
+		"PlantBoundEffectWrittenIn":         &PlantBoundEffectWrittenIn,
 		"PlantBoundaryClassFree":            &PlantBoundaryClassFree,
 		"PlantBoundedAboveTheWordIsTheWord": &PlantBoundedAboveTheWordIsTheWord,
 		"PlantCStmtUUnconverted":            &PlantCStmtUUnconverted,
@@ -81,6 +83,7 @@ func init() {
 		"PlantDoubleShiftsPrinted":          &PlantDoubleShiftsPrinted,
 		"PlantDoubleUnbounded":              &PlantDoubleUnbounded,
 		"PlantDoubleUnspecialized":          &PlantDoubleUnspecialized,
+		"PlantEffectsReordered":             &PlantEffectsReordered,
 		"PlantElemFreshOrStep":              &PlantElemFreshOrStep,
 		"PlantElemUnmemoized":               &PlantElemUnmemoized,
 		"PlantElementTop":                   &PlantElementTop,

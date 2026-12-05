@@ -1,7 +1,7 @@
 # 0212 — A normal form is the evaluator's residual, read back in J
 
 Date: 2026-12-05
-Status: Accepted
+Status: Accepted; built ([normalform-2026-12-05](../../gauntlet/results/normalform-2026-12-05.md)), the reducer's deletion next
 
 ## Context
 

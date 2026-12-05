@@ -4,7 +4,7 @@ package eval
 
 import "oroboros/core"
 
-// 76 planted faults, registered so that a memo can key on the active ones.
+// 84 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAddressNoKind":            &PlantAddressNoKind,
@@ -24,17 +24,23 @@ func init() {
 		"PlantCasePartsOwed":            &PlantCasePartsOwed,
 		"PlantCaseShapeUnsaid":          &PlantCaseShapeUnsaid,
 		"PlantCellLeftUnclaimed":        &PlantCellLeftUnclaimed,
+		"PlantChoiceAppliedWhole":       &PlantChoiceAppliedWhole,
+		"PlantChoiceOfFunctionsRefused": &PlantChoiceOfFunctionsRefused,
+		"PlantChoiceOfTruthKept":        &PlantChoiceOfTruthKept,
 		"PlantClaimSaidAsParameter":     &PlantClaimSaidAsParameter,
 		"PlantClaimUnsaid":              &PlantClaimUnsaid,
 		"PlantClaimWriteTaken":          &PlantClaimWriteTaken,
 		"PlantConditionAnyKind":         &PlantConditionAnyKind,
+		"PlantConditionForgotten":       &PlantConditionForgotten,
 		"PlantConstTableAtTop":          &PlantConstTableAtTop,
 		"PlantConstantClaimUnread":      &PlantConstantClaimUnread,
 		"PlantCrashJoinForgets":         &PlantCrashJoinForgets,
 		"PlantDiscardInClaim":           &PlantDiscardInClaim,
+		"PlantDiscardedChoiceJoined":    &PlantDiscardedChoiceJoined,
 		"PlantDomainUnsaid":             &PlantDomainUnsaid,
 		"PlantElemsUnassumed":           &PlantElemsUnassumed,
 		"PlantFalseUnsaid":              &PlantFalseUnsaid,
+		"PlantFoldImpure":               &PlantFoldImpure,
 		"PlantFunctionStatementDropped": &PlantFunctionStatementDropped,
 		"PlantGeneralVerdict":           &PlantGeneralVerdict,
 		"PlantHandedOnUsed":             &PlantHandedOnUsed,
@@ -56,6 +62,7 @@ func init() {
 		"PlantNoEntryFirst":             &PlantNoEntryFirst,
 		"PlantNoHostTableBoxed":         &PlantNoHostTableBoxed,
 		"PlantNoStaticTables":           &PlantNoStaticTables,
+		"PlantNormalFormNoEta":          &PlantNormalFormNoEta,
 		"PlantOpenEndUnbound":           &PlantOpenEndUnbound,
 		"PlantOwnEachRound":             &PlantOwnEachRound,
 		"PlantPayloadUnowed":            &PlantPayloadUnowed,
@@ -63,6 +70,7 @@ func init() {
 		"PlantRangeByName":              &PlantRangeByName,
 		"PlantRecordOfOneWhole":         &PlantRecordOfOneWhole,
 		"PlantResultTagUnclaimed":       &PlantResultTagUnclaimed,
+		"PlantSameArmsKept":             &PlantSameArmsKept,
 		"PlantSegmentUnowed":            &PlantSegmentUnowed,
 		"PlantSetNameUnfolded":          &PlantSetNameUnfolded,
 		"PlantSpecComputed":             &PlantSpecComputed,

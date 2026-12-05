@@ -1160,7 +1160,8 @@ export fn run() { exp(two, two)(g, 0) }
 
 <!-- oro tutorial docs/book/code/def/no-exp.oro -->
 ```
-oro: arity: a function of 2 parameter(s) is applied to 1 argument(s): (fn(s, z) { s(s(z)) })(two)
+run =
+oro: docs/book/code/def/no-exp.oro: run: a function of 2 argument(s) is given 1
 ```
 
 The application it quotes is `n(m)` with both numerals unfolded: `two`, a function of `s` and `z`,
@@ -1201,7 +1202,8 @@ export fn run() { Y(f) }
 
 <!-- oro tutorial docs/book/code/def/no-y.oro -->
 ```
-oro: reduction did not terminate within the step limit, reducing fn() { Y(f) }
+run =
+oro: docs/book/code/def/no-y.oro: run: staging does not end: the depth limit, applying fn(a) { k(a(a)) }
 ```
 
 No definition there mentions itself, so §3.8's check has nothing to refuse; but `Y(f)` unfolds to

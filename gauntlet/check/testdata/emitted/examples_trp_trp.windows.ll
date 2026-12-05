@@ -769,12 +769,10 @@ entry:
   ret i64 %v12
 }
 
-define internal { i64, ptr } @"document.answered~d683522129"(i64 range(i64 -2147483648, 2147483648) %v0, ptr nonnull dereferenceable(8) align 8 %v1, ptr %v2, ptr %v3) #0 {
+define internal { i64, ptr } @"document.answered~d9f19265b3"(i64 range(i64 -2147483648, 2147483648) %v0, ptr nonnull dereferenceable(8) align 8 %v1, ptr %v2, ptr %v3) #0 {
 entry:
   %.s6 = alloca i64
   %.s7 = alloca ptr
-  %.s20 = alloca i64
-  %.s21 = alloca ptr
   %v5 = icmp eq i64 %v0, 2
   br i1 %v5, label %.then2, label %.else3
 .then2:
@@ -799,42 +797,46 @@ entry:
   %v24 = icmp eq i64 %v22, 0
   br i1 %v24, label %.then15, label %.else16
 .then15:
-  %.agg18 = call { i64, ptr } @"dialogs.save_with~de7a457ddb"(ptr %v1, ptr %v2)
-  %v29 = extractvalue { i64, ptr } %.agg18, 0
-  %v30 = extractvalue { i64, ptr } %.agg18, 1
-  store i64 %v29, ptr %.s20
-  store ptr %v30, ptr %.s21
-  br label %.join17
-.else16:
-  store i64 0, ptr %.s20
-  store ptr %v1, ptr %.s21
-  br label %.join17
-.join17:
-  %v25 = load i64, ptr %.s20
-  %v26 = load ptr, ptr %.s21
-  %v34 = icmp eq i64 %v25, 0
-  br i1 %v34, label %.then23, label %.else24
+  %.agg17 = call { i64, ptr } @"dialogs.save_with~de7a457ddb"(ptr %v1, ptr %v2)
+  %v27 = extractvalue { i64, ptr } %.agg17, 0
+  %v28 = extractvalue { i64, ptr } %.agg17, 1
+  %v30 = icmp eq i64 %v27, 0
+  br i1 %v30, label %.then20, label %.else21
+.then20:
+  %v32 = call i1 @"document.save_file~9bafa6a5f0"(ptr %v3, ptr %v28)
+  br i1 %v32, label %.then23, label %.else24
 .then23:
-  %v36 = call i1 @"document.save_file~9bafa6a5f0"(ptr %v3, ptr %v26)
-  br i1 %v36, label %.then26, label %.else27
-.then26:
   store i64 0, ptr %.s6
-  store ptr %v26, ptr %.s7
+  store ptr %v28, ptr %.s7
   br label %.join4
-.else27:
+.else24:
   store i64 1, ptr %.s6
   store ptr null, ptr %.s7
   br label %.join4
-.else24:
+.else21:
+  store i64 1, ptr %.s6
+  store ptr null, ptr %.s7
+  br label %.join4
+.else16:
+  %v40 = call i1 @"document.save_file~9bafa6a5f0"(ptr %v3, ptr %v1)
+  br i1 %v40, label %.then26, label %.else27
+.then26:
+  store i64 0, ptr %.s6
+  store ptr %v1, ptr %.s7
+  br label %.join4
+.else27:
+  %v42 = getelementptr i8, ptr %v1, i64 0
+  %v43 = load i64, ptr %v1
+  %v45 = call i64 @"lang.release~64cfd0e063"(i64 %v43, ptr %v42)
   store i64 1, ptr %.s6
   store ptr null, ptr %.s7
   br label %.join4
 .join4:
   %v6 = load i64, ptr %.s6
   %v7 = load ptr, ptr %.s7
-  %.r28 = insertvalue { i64, ptr } undef, i64 %v6, 0
-  %.r29 = insertvalue { i64, ptr } %.r28, ptr %v7, 1
-  ret { i64, ptr } %.r29
+  %.r29 = insertvalue { i64, ptr } undef, i64 %v6, 0
+  %.r30 = insertvalue { i64, ptr } %.r29, ptr %v7, 1
+  ret { i64, ptr } %.r30
 }
 
 define internal i64 @"document.insert_time_date~39214a7430"(ptr %v0) #0 {
@@ -2998,7 +3000,7 @@ entry:
   %v14 = load ptr, ptr getelementptr (i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128", i64 8), align 1
   %v15 = getelementptr i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128~2~buf", i64 0
   %v17 = getelementptr i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128~3~buf", i64 0
-  %v19 = call i64 @"window.step~d270adbc23"(i64 %v1, ptr %v0, i64 %v2, i64 %v3)
+  %v19 = call i64 @"window.step~a8425ce654"(i64 %v1, ptr %v0, i64 %v2, i64 %v3)
   ret i64 %v19
 }
 
@@ -8313,7 +8315,7 @@ entry:
   ret ptr %v17
 }
 
-define internal i64 @"window.command~fdc8d5cade"(i64 range(i64 0, 65536) %v0, ptr %v1, ptr %v2) #0 {
+define internal i64 @"window.command~28247209e4"(i64 range(i64 0, 65536) %v0, ptr %v1, ptr %v2) #0 {
 entry:
   %.s16 = alloca i64
   %.s23 = alloca i64
@@ -8370,7 +8372,7 @@ entry:
   %v4 = icmp eq i64 %v0, 57856
   br i1 %v4, label %.then2, label %.else3
 .then2:
-  %v6 = call i1 @"window.left~e9d134a7f8"(ptr %v1, ptr %v2)
+  %v6 = call i1 @"window.left~3f70f883b6"(ptr %v1, ptr %v2)
   br i1 %v6, label %.then6, label %.else7
 .then6:
   %v7 = getelementptr i8, ptr %v1, i64 0
@@ -8659,7 +8661,7 @@ entry:
   %v111 = icmp eq i64 %v0, 57858
   br i1 %v111, label %.then124, label %.else125
 .then124:
-  %v113 = call i1 @"window.left~e9d134a7f8"(ptr %v1, ptr %v2)
+  %v113 = call i1 @"window.left~3f70f883b6"(ptr %v1, ptr %v2)
   br i1 %v113, label %.then128, label %.else129
 .then128:
   %v116 = call ptr @"lang.allocate_raw~204860228d"(i64 128)
@@ -8764,7 +8766,7 @@ entry:
   %v180 = icmp eq i64 %v0, 57857
   br i1 %v180, label %.then194, label %.else195
 .then194:
-  %v182 = call i1 @"window.left~e9d134a7f8"(ptr %v1, ptr %v2)
+  %v182 = call i1 @"window.left~3f70f883b6"(ptr %v1, ptr %v2)
   br i1 %v182, label %.then198, label %.else199
 .then198:
   %.c201 = call i32 @DestroyWindow(ptr %v2)
@@ -10017,7 +10019,7 @@ entry:
   ret i64 0
 }
 
-define internal i1 @"window.left~e9d134a7f8"(ptr %v0, ptr %v1) #0 {
+define internal i1 @"window.left~3f70f883b6"(ptr %v0, ptr %v1) #0 {
 entry:
   %.s8 = alloca i64
   %.s28 = alloca i64
@@ -10057,7 +10059,7 @@ entry:
   %.c24 = trunc i64 35 to i32
   %.c25 = call i32 @MessageBoxA(ptr %v1, ptr %.c22, ptr %.c23, i32 %.c24)
   %v17 = sext i32 %.c25 to i64
-  %.agg26 = call { i64, ptr } @"document.answered~d683522129"(i64 %v17, ptr %v10, ptr %v1, ptr %v2)
+  %.agg26 = call { i64, ptr } @"document.answered~d9f19265b3"(i64 %v17, ptr %v10, ptr %v1, ptr %v2)
   %v18 = extractvalue { i64, ptr } %.agg26, 0
   %v19 = extractvalue { i64, ptr } %.agg26, 1
   store i64 %v18, ptr %.s28
@@ -11063,7 +11065,7 @@ entry:
   ret i64 0
 }
 
-define internal i64 @"window.step~d270adbc23"(i64 range(i64 0, 4294967296) %v0, ptr %v1, i64 %v2, i64 %v3) #0 {
+define internal i64 @"window.step~a8425ce654"(i64 range(i64 0, 4294967296) %v0, ptr %v1, i64 %v2, i64 %v3) #0 {
 entry:
   %.s7 = alloca i64
   %.s17 = alloca i1
@@ -11547,7 +11549,7 @@ entry:
   %v208 = or i64 65536, 0
   %v209 = urem i64 %v2, %v208
   %v210 = or i64 %v209, 0
-  %v211 = call i64 @"window.command~fdc8d5cade"(i64 %v210, ptr %v199, ptr %v1)
+  %v211 = call i64 @"window.command~28247209e4"(i64 %v210, ptr %v199, ptr %v1)
   br label %.join225
 .else224:
   br label %.join225

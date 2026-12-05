@@ -58,8 +58,9 @@ func runOnMayFail(t *testing.T, src, target string) (string, error) {
 	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	art, cmd := artifact(dir, target)
-	if err := run("../../targets", path, target, art, "../../lib", false, false, ""); err != nil {
+	art, mk := artifact(dir, target)
+	cmd, err := built(mk, func() error { return run("../../targets", path, target, art, "../../lib", false, false, "") })
+	if err != nil {
 		return "", err
 	}
 	b, err := cmd.Output()

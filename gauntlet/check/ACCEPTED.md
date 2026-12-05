@@ -7659,3 +7659,17 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `gauntlet/differential/cases/big-subdiv.oro windows`
 - emitted text changed — `gauntlet/differential/cases/pow-big.oro windows`
 - emitted text changed — `gauntlet/differential/cases/render.oro windows`
+
+## 2026-12-05 — on ae74c6d1, with uncommitted changes
+
+**Reason:** ADR 0212's step: the evaluator decides the laws of a Boolean choice (L1 a condition known in its arms, L2 if c true false is c, L3 one arm twice is that arm); 4 texts lose '|| false' (L2), TinyRetroPad's document.answered loses a join (L1); outcomes and proof counts unchanged
+
+1087 runs: 732 emitted, 355 refused; 17770 of 17772 integer operations bounded, 2564 of 2885 loops proven. compiler pass, differential pass, tooling pass.
+
+5 change(s):
+
+- emitted text changed — `examples/lines/ages.oro go`
+- emitted text changed — `examples/lines/lines.oro go`
+- emitted text changed — `examples/trp/trp.oro windows`
+- emitted text changed — `gauntlet/differential/cases/eq.oro go`
+- emitted text changed — `gauntlet/differential/cases/eq.oro java`

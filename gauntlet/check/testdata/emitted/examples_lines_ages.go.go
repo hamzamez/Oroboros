@@ -40,37 +40,37 @@ func GenMain() int {
 			}
 			v38 := *v29
 			v39 := *v30
-			if (((v35 == 0) || false) && ((v39 >= 0) && ((v39 <= 150) && (v16 < 16777216)))) {
-				v75 := (v16 + 1)
-				v76 := (v17 + v39)
+			if ((v35 == 0) && ((v39 >= 0) && ((v39 <= 150) && (v16 < 16777216)))) {
+				v70 := (v16 + 1)
+				v71 := (v17 + v39)
 				if (v39 > v19) {
-					v16, v17, v18, v19 = v75, v76, v38, v39
+					v16, v17, v18, v19 = v70, v71, v38, v39
 					continue
 				}
-				v16, v17 = v75, v76
+				v16, v17 = v70, v71
 				continue
 			}
-			var v84 int
+			var v79 int
 			if (v20 < 16777216) {
-				v84 = (v20 + 1)
+				v79 = (v20 + 1)
 			} else {
-				v84 = v20
+				v79 = v20
 			}
-			v20 = v84
+			v20 = v79
 			continue
 		}
-		v89 := (v1.Err())
-		v90 := (v89 == nil)
-		var v91 int
-		if v90 {
-			v91 = 0
+		v84 := (v1.Err())
+		v85 := (v84 == nil)
+		var v86 int
+		if v85 {
+			v86 = 0
 		} else {
-			v91 = 1
+			v86 = 1
 		}
-		var v96 int
-		if (v91 == 1) {
+		var v91 int
+		if (v86 == 1) {
 			fmt.Println("ages: cannot read standard input")
-			v96 = 1
+			v91 = 1
 		} else {
 			if (v16 == 0) {
 				fmt.Println("no people")
@@ -78,9 +78,9 @@ func GenMain() int {
 				fmt.Printf("%d people, mean age %d, oldest %s (%d)\n", v16, (v17 / v16), v18, v19)
 			}
 			fmt.Printf("%d lines skipped\n", v20)
-			v96 = 0
+			v91 = 0
 		}
-		v14 = v96
+		v14 = v91
 		break
 	}
 	os.Exit(v14)

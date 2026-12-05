@@ -571,7 +571,7 @@
 == examples/kara/workspace.oro windows emitted b35927b8a104f3e48fe0336ccf2a3f946c0ebf6ab57a933778be33e6726273eb
    note: gen-mac-into: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-mac-fresh: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
-== examples/lines/ages.oro go emitted 27719d4d27c73b1aee60ebe2d284da4cba466ddd1bf1c2a38fa4cecd1856293a
+== examples/lines/ages.oro go emitted 45ab2598721f0fbb8e3331c765655423c2c558518483ede8293bfd7cf8f686fe
    note: gen-main: 5 of 5 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/lines/ages.oro browser refused
    gen: examples/lines/ages.oro: in main: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
@@ -582,7 +582,7 @@
 == examples/lines/ages.oro windows refused
    gen: examples/lines/ages.oro: in main: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
-== examples/lines/lines.oro go emitted e6a165560db730c4ffb1100841004b34b9f5da5a3671d89b263c28e8865d1670
+== examples/lines/lines.oro go emitted 40d9c55727da25b8ab954d9513d757a785c89b37a4c802e9c1f85321ff7a55be
    note: gen-main: 5 of 5 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/lines/lines.oro browser refused
    gen: examples/lines/lines.oro: in fail: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
@@ -1419,7 +1419,7 @@
 == examples/trp/trp.oro java refused
    gen: examples/trp/trp.oro: in dialogs.open_with: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
-== examples/trp/trp.oro windows emitted 5844b2c38cff96b80b556a051b674a02d9f960adbeaa909b3b2e98d92efb6e31
+== examples/trp/trp.oro windows emitted 1560beb6ada49e6f96dd3e076c94620b1681891922c9a8e3ab1b8f0dbaaff69b
    note: gen-main: 19 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 25 of 25 integer operations bounded; 9 of 10 loop(s) proven terminating
 == examples/trp/window.oro go refused
@@ -1719,11 +1719,11 @@
 == gauntlet/differential/cases/elem-widths.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/elem-widths.oro java emitted f8f3621683a066f9eb8ab5972ea1b62a1e55aa8b9c4e22fd4074612c9b18f4cb
 == gauntlet/differential/cases/elem-widths.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== gauntlet/differential/cases/eq.oro go emitted 72a98bc16eeb72714dcf736cc492ab5ee095c7c0f9b4375524639051bc891d75
+== gauntlet/differential/cases/eq.oro go emitted d528929f81b4c8d938ce827b828f70e105204eec3f4d720fc7d6525e2e1244e1
    note: gen-run: 10 of 10 integer operations bounded; 0 of 0 loop(s) proven terminating
 == gauntlet/differential/cases/eq.oro browser refused
    gen: gen-run: Δ at map on target browser: the realization eq.of-map: the target defines no eq.of-map
-== gauntlet/differential/cases/eq.oro java emitted 74df0997a232cf449c4f053d1b0d6e4bb3a8fa3bb86340199e5cb0f10cafc980
+== gauntlet/differential/cases/eq.oro java emitted 0d8a7d55eb6996f0bfcd2cde61596096c30958067b71d7aebfcd99369c20d09e
    note: gen-run: 10 of 10 integer operations bounded; 0 of 0 loop(s) proven terminating
 == gauntlet/differential/cases/eq.oro windows refused
    gen: gen-run: Δ at map on target windows: the realization eq.of-map: the target defines no eq.of-map

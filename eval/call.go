@@ -736,7 +736,9 @@ func (e *ev) prim(name string, as []Val) Val {
 		e.oneSet(as[0], as[1])
 		e.oneSort(as[0], as[1])
 	}
-	if v, ok := fold(name, as); ok {
+	// A FOLD IS AN EQUATION BETWEEN PURE TERMS (ADR 0114): an operator folds at constants only where the target's primitive
+	// is pure, as `tutorial-sloppy`'s `*` is not. PlantFoldImpure folds it all the same.
+	if v, ok := fold(name, as); ok && (p.Pure || PlantFoldImpure) {
 		return v
 	}
 	if name == "=" && len(as) == 2 {
@@ -1331,3 +1333,6 @@ func (e *ev) shownVal(v Val) *core.Term {
 
 // PlantSpecComputed lets a spec into a computation, as before (TestAWindowProcedureReadsWhatItIsLent).
 var PlantSpecComputed bool
+
+// PlantFoldImpure folds a language operator at constants whatever its primitive's purity (TestAFoldIsBetweenPureTerms).
+var PlantFoldImpure bool

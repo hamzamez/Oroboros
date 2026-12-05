@@ -72,6 +72,8 @@ type ev struct {
 	defs     int              // how many definitions the point is in, the entry point not counted
 	run      map[int]bool     // the places that are for the whole run
 	slotOK   map[int]bool     // the places bound where the code runs once per run, a staged definition's body among them
+	binder   map[ir.V]string  // the name each value was first bound to (ADR 0212)
+	truthOf  map[ir.V]bool    // a condition's truth in the arm being evaluated (L1, join.go's branch)
 	handed   map[ir.V]handing // a buffer's storage handed on to a host's call that may keep it (ADR 0191): the call
 	handing  []handing        // what the host call being made hands on, marked when it is done
 	consts   map[ir.V]Val
@@ -775,7 +777,7 @@ func (e *ev) eval(t Exp, en *env) Val {
 		if e.logic != nil && !PlantDiscardInClaim {
 			return unit()
 		}
-		e.eval(t.X, en)
+		e.discarding(t.X, en, false)
 		return unit()
 	case Require:
 		return e.in(e.eval(t.X, en), t.Set, t.Def, t.Name)
@@ -811,6 +813,14 @@ func (e *ev) eval(t Exp, en *env) Val {
 	case Owned:
 		return e.eval(t.X, en)
 	case App:
+		// A CHOICE UNDER AN APPLICATION DISTRIBUTES (the book's 5.10): (if c { f } else { g })(x̄) is
+		// if c { f(x̄) } else { g(x̄) }, each path evaluating c, its arm, the arguments and the call once, in that order. A function
+		// is a value of staging, so the choice of one is no value the program holds, and the join refused it.
+		// PlantChoiceAppliedWhole applies the choice whole again.
+		if i, ok := t.F.(If); ok && e.logic == nil && !PlantChoiceAppliedWhole {
+			arm := func(f Exp) func() Val { return func() Val { return e.eval(App{jump: t.jump, F: f, Args: t.Args}, en) } }
+			return e.branch(e.eval(i.C, en), arm(i.A), arm(i.B))
+		}
 		f, as := e.call(t, en)
 		// A STATEMENT WHOSE VALUE IS A FUNCTION (ADR 0116): a statement is a binding whose name is discarded, and a function does
 		// nothing until it is applied, so discarding one is dead code no program means (`io.print_line` on a line of its own).
@@ -1279,6 +1289,8 @@ func (e *ev) call(t App, en *env) (Val, []Val) {
 			}
 			if modes != nil && modes(i) {
 				as[i] = e.lent(a, en)
+			} else if l, ok := t.F.(Lam); ok && i < len(l.Params) && strings.HasPrefix(l.Params[i], "#_") {
+				as[i] = e.discarding(a, en, true) // a statement: its value is discarded (ADR 0054)
 			} else {
 				as[i] = e.eval(a, en)
 			}
@@ -1477,6 +1489,8 @@ func (e *ev) apply(f Val, as []Val) Val {
 		e.refuse("an index is a table's, and a String is text, the free monoid over Unicode scalars, not a table: its length and its indexing are not in the language: utf8_encode gives its bytes (docs/spec/strings.md)")
 	}
 	switch f := f.(type) {
+	case choice:
+		return e.branch(f.c, func() Val { return e.apply(f.a, as) }, func() Val { return e.apply(f.b, as) })
 	case clo:
 		if len(f.lam.Params) != len(as) {
 			e.refuse("a function of %d argument(s) is given %d", len(f.lam.Params), len(as))
@@ -1508,6 +1522,14 @@ func (e *ev) apply(f Val, as []Val) Val {
 			case dyn:
 				if e.names[w.v] == nil {
 					e.names[w.v] = core.Name(f.lam.Params[i])
+				}
+				// the name a value is first bound to, a block's or a definition's parameter's, kept for reading the residual
+				// back (ADR 0212)
+				if _, had := e.binder[e.name(w.v)]; !had {
+					if e.binder == nil {
+						e.binder = map[ir.V]string{}
+					}
+					e.binder[e.name(w.v)] = f.lam.Params[i]
 				}
 			case tab: // a table by its binder's name, `len(p)`
 				if len(w.cols) == 1 {
@@ -1585,6 +1607,11 @@ func (e *ev) apply(f Val, as []Val) Val {
 	}
 	if s, ok := f.(set); ok && e.logic != nil && s.ty == "int" && len(as) == 2 {
 		return tup{as}
+	}
+	// AN UNKNOWN APPLIED IS A NEUTRAL TERM (NbE, ADR 0212): in a normal form a parameter used as a function is reflected at its
+	// arrow, and its application is residual, read back as `plus(1, 2)`
+	if d, ok := f.(dyn); ok && e.prog.normal && e.logic == nil {
+		return e.one(ir.Stmt{Op: ir.OCall, Name: ir.ApplyName, Args: append([]ir.V{e.name(d.v)}, e.atoms(as)...)})
 	}
 	e.refuse("%s is applied to %d argument(s)", kind(f), len(as))
 	return nil
@@ -1713,6 +1740,9 @@ func (e *ev) numeral(n *big.Int) ir.V {
 		}
 		a, b := w(t.Kids[1]), w(t.Kids[2])
 		o, m, v, ok := e.b.Integer(t.Kids[0].Name, 2)
+		if !ok && e.prog.normal {
+			return e.one(ir.Stmt{Op: ir.OConst, Lit: t}).v // a normal form chooses no representation (ADR 0212)
+		}
 		if !ok {
 			e.refuse("an integer past the word has no form on this target")
 		}
@@ -1937,3 +1967,54 @@ func (e *ev) bufName(l int) string {
 	}
 	return "`…`"
 }
+
+// binders writes each statement's source binder onto it (ADR 0212), before the passes renumber the values.
+func (e *ev) binders(r *ir.Region) {
+	if r == nil || len(e.binder) == 0 {
+		return
+	}
+	if len(r.Params) > 0 {
+		r.Binders = make([]string, len(r.Params))
+		for i, p := range r.Params {
+			r.Binders[i] = e.binder[p]
+		}
+	}
+	for i := range r.Stmts {
+		s := &r.Stmts[i]
+		if len(s.Res) > 0 {
+			if n, ok := e.binder[s.Res[0]]; ok {
+				s.Binder = n
+			}
+		}
+		for _, sub := range s.Sub {
+			e.binders(sub)
+		}
+	}
+	e.binders(r.Then)
+	e.binders(r.Else)
+}
+
+// A DISCARDED CHOICE IS ITS ARMS' EFFECTS (the book's 5.9): a statement's value is thrown away, so `if c { shout(1) }; 7`, whose
+// arms give a number and the unit (no set holds both, 1 = {()}), is each arm done for its effect and the two joined at (). A
+// relevant value an arm gives is still owed (ADR 0043) where the program did not ignore it. Anything else is evaluated as it is.
+// PlantDiscardedChoiceJoined joins the arms' values again, refused at the join.
+func (e *ev) discarding(x Exp, en *env, relevance bool) Val {
+	i, ok := x.(If)
+	if !ok || e.logic != nil || PlantDiscardedChoiceJoined {
+		return e.eval(x, en)
+	}
+	arm := func(a Exp) func() Val {
+		return func() Val {
+			v := e.discarding(a, en, relevance)
+			if relevance && e.owed(v) {
+				e.refuse("a value is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)")
+			}
+			return unit()
+		}
+	}
+	return e.branch(e.eval(i.C, en), arm(i.A), arm(i.B))
+}
+
+// PlantChoiceAppliedWhole and PlantDiscardedChoiceJoined undo the two commuting conversions of a choice
+// (TestAChoiceMovesWhereItIsNeeded).
+var PlantChoiceAppliedWhole, PlantDiscardedChoiceJoined bool

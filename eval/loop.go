@@ -140,6 +140,10 @@ func (e *ev) loop(t Loop, en *env) Val {
 		if vs, ok := now.(tup); ok && len(vs.vs) == len(t.Params) {
 			for i, x := range vs.vs {
 				if d, ok := x.(dyn); ok && d.v >= 0 && t.Params[i] != "" {
+					if e.binder == nil {
+						e.binder = map[ir.V]string{}
+					}
+					e.binder[d.v] = t.Params[i] // its source name, for reading the residual back (ADR 0212)
 					if e.names == nil {
 						e.names = map[ir.V]*core.Term{}
 					}

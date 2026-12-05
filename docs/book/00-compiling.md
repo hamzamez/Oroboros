@@ -213,7 +213,8 @@ export fn run() { fn(a, b) { a }(1) }
 
 <!-- oro go docs/book/code/compile/no-arity.oro -->
 ```
-oro: arity: a function of 2 parameter(s) is applied to 1 argument(s): (fn(a, b) { a })(1)
+run =
+oro: docs/book/code/compile/no-arity.oro: run: a function of 2 argument(s) is given 1
 ```
 
 **4. Checking the claims.** A header's sets, `n ∈ 0..100` and the result's `(0..150)`, are claims,

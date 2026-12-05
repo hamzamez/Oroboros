@@ -116,6 +116,9 @@ func (e *ev) answers(f clo, as, before []Val, v Val) Val {
 	if f.def == "" || sig == nil || e.cur.closed || e.logic != nil || !e.prog.claimsOf(sig) {
 		return v
 	}
+	if e.prog.normal { // a normal form decides no claim (ADR 0212): the value is what the call gives
+		return v
+	}
 	if e.prog.claim(f.def) == each && !e.given_ {
 		e.owesOwn(f.def, sig, as, before, v)
 	} else if t := sig.Stated(); t != nil {

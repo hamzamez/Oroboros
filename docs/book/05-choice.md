@@ -790,9 +790,7 @@ export fn then_more(c) { if c { shout(1) }; 7 }
 <!-- oro tutorial docs/book/code/choice/one-arm.oro -->
 ```go
 alone =
-fn(c) { if c { shout(1) } else { () } }
-then_more =
-fn(c) { #_ = if c { shout(1) } else { () }; 7 }
+oro: docs/book/code/choice/one-arm.oro: alone: one arm of a choice gives the unit () and another a value: 1 = {()} is disjoint from every other set
 ```
 
 An `if` with one branch is an `if` whose other branch is `()`, nothing (§2.4). It is for doing

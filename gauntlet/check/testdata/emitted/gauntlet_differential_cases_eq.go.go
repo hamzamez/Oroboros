@@ -46,31 +46,31 @@ func GenRun(v0 int) int {
 	} else {
 		v71 = 0
 	}
-	var v93 int
-	if (((v0 % 3) == (v0 & 1)) || false) {
-		v93 = 1
+	var v86 int
+	if ((v0 % 3) == (v0 & 1)) {
+		v86 = 1
 	} else {
-		v93 = 0
+		v86 = 0
 	}
-	v106 := make(map[int]int, 8)
-	v106[(v0 % 3)] = 1
-	v106[1] = 2
-	v116 := make(map[int]int, 8)
-	v116[1] = 1
-	v116[(v0 % 3)] = 2
-	v123 := (maps.Equal(v106, v116))
-	var v124 int
-	if v123 {
-		v124 = 1
+	v99 := make(map[int]int, 8)
+	v99[(v0 % 3)] = 1
+	v99[1] = 2
+	v109 := make(map[int]int, 8)
+	v109[1] = 1
+	v109[(v0 % 3)] = 2
+	v116 := (maps.Equal(v99, v109))
+	var v117 int
+	if v116 {
+		v117 = 1
 	} else {
-		v124 = 0
+		v117 = 0
 	}
-	var v137 int
+	var v130 int
 	if (((v0 > 4) == ((v0 & 1) == 1))) {
-		v137 = 1
+		v130 = 1
 	} else {
-		v137 = 0
+		v130 = 0
 	}
-	return (((((v16 + (2 * v32)) + (4 * v71)) + (8 * v93)) + (16 * v124)) + (32 * v137))
+	return (((((v16 + (2 * v32)) + (4 * v71)) + (8 * v86)) + (16 * v117)) + (32 * v130))
 }
 

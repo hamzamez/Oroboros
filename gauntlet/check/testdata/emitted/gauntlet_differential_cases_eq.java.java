@@ -62,45 +62,44 @@ public final class gauntlet_differential_cases_eq.java {
 		final int v82 = (v0 % 3);
 		final int v84 = (int) (v0 & 1);
 		final boolean v85 = (v82 == v84);
-		final boolean v86 = (v85 || false);
-		int v93 = 0;
-		if (v86) {
-			v93 = 1;
+		int v86 = 0;
+		if (v85) {
+			v86 = 1;
 		} else {
-			v93 = 0;
+			v86 = 0;
 		}
-		final int v101 = (8 * v93);
-		final int v102 = (v80 + v101);
-		final int v104 = (v0 % 3);
-		final java.util.Map<Long,Long> v106 = new java.util.HashMap<>((int) 8);
-		v106.put((long) v104, (long) 1);
-		v106.put((long) 1, (long) 2);
-		final int v114 = (v0 % 3);
-		final java.util.Map<Long,Long> v116 = new java.util.HashMap<>((int) 8);
-		v116.put((long) 1, (long) 1);
-		v116.put((long) v114, (long) 2);
-		final boolean v123 = (v106.equals(v116));
-		int v124 = 0;
-		if (v123) {
-			v124 = 1;
+		final int v94 = (8 * v86);
+		final int v95 = (v80 + v94);
+		final int v97 = (v0 % 3);
+		final java.util.Map<Long,Long> v99 = new java.util.HashMap<>((int) 8);
+		v99.put((long) v97, (long) 1);
+		v99.put((long) 1, (long) 2);
+		final int v107 = (v0 % 3);
+		final java.util.Map<Long,Long> v109 = new java.util.HashMap<>((int) 8);
+		v109.put((long) 1, (long) 1);
+		v109.put((long) v107, (long) 2);
+		final boolean v116 = (v99.equals(v109));
+		int v117 = 0;
+		if (v116) {
+			v117 = 1;
 		} else {
-			v124 = 0;
+			v117 = 0;
 		}
-		final int v128 = (16 * v124);
-		final int v129 = (v102 + v128);
-		final boolean v131 = (v0 > 4);
-		final long v133 = (v0 & 1);
-		final boolean v135 = (v133 == 1);
-		final boolean v136 = ((v131 == v135));
-		int v137 = 0;
-		if (v136) {
-			v137 = 1;
+		final int v121 = (16 * v117);
+		final int v122 = (v95 + v121);
+		final boolean v124 = (v0 > 4);
+		final long v126 = (v0 & 1);
+		final boolean v128 = (v126 == 1);
+		final boolean v129 = ((v124 == v128));
+		int v130 = 0;
+		if (v129) {
+			v130 = 1;
 		} else {
-			v137 = 0;
+			v130 = 0;
 		}
-		final int v141 = (32 * v137);
-		final int v142 = (v129 + v141);
-		return v142;
+		final int v134 = (32 * v130);
+		final int v135 = (v122 + v134);
+		return v135;
 	}
 
 }

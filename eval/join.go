@@ -496,6 +496,14 @@ func (e *ev) block(name string, f func() Val) Val {
 
 // branch is the choice of c between a and b, each evaluated from here, and their join.
 func (e *ev) branch(c Val, a, b func() Val) Val {
+	// A CONDITION IS KNOWN IN ITS ARMS (L1, the book's 5.10): in `if c { A } else { B }`, c is true throughout A and false
+	// throughout B, so a choice on c again inside an arm is decided, `if c { if c { x } else { y } } else { z }` is
+	// `if c { x } else { z }`, and `p && (q || !p)` is `p && q`. PlantConditionForgotten forgets it.
+	if d, ok := c.(dyn); ok && !PlantConditionForgotten {
+		if t, known := e.truthOf[e.name(d.v)]; known {
+			c = lit{core.Bool(t)}
+		}
+	}
 	if t, ok := truth(c); ok {
 		if t {
 			return a()
@@ -520,6 +528,18 @@ func (e *ev) branch(c Val, a, b func() Val) Val {
 		subs = append(subs, r.Region)
 		e.within(r, func() {
 			e.assume(cv, i == 0)
+			was, had := e.truthOf[cv]
+			if e.truthOf == nil {
+				e.truthOf = map[ir.V]bool{}
+			}
+			e.truthOf[cv] = i == 0
+			defer func() {
+				if had {
+					e.truthOf[cv] = was
+				} else {
+					delete(e.truthOf, cv)
+				}
+			}()
 			v := f()
 			xs = append(xs, exit{r, v, e.store, e.ren})
 		})
@@ -531,8 +551,42 @@ func (e *ev) branch(c Val, a, b func() Val) Val {
 		}
 	}
 	e.again_(over)
+	// A CHOICE OF FUNCTIONS IS A VALUE OF STAGING (the book's 5.10): where both arms give a function and do nothing else (no
+	// statement, and every place left as the other leaves it, their stores' merge needing no φ), the choice is c ? f : g, applied
+	// by applying each arm. PlantChoiceOfFunctionsRefused refuses it at the join, as before.
+	if isFunction(xs[0].val) && isFunction(xs[1].val) && !xs[0].r.closed && !xs[1].r.closed && len(subs[0].Stmts) == 0 &&
+		len(subs[1].Stmts) == 0 && !PlantChoiceOfFunctionsRefused {
+		us := []exit{{xs[0].r, unit(), xs[0].store, xs[0].ren}, {xs[1].r, unit(), xs[1].store, xs[1].ren}}
+		if _, st, res := e.merge(us, mark, e.store); len(res) == 0 {
+			e.store = st
+			return choice{dyn{cv}, xs[0].val, xs[1].val}
+		}
+	}
 	v, st, res := e.merge(xs, mark, e.store)
 	e.store = st
+	// A CHOICE OF TRUE AND FALSE IS ITS CONDITION (L2, the book's 5.10): `if c { true } else { false }` is c, where neither arm
+	// does anything else, no statement and no place written (the value's the one φ); `c && true` and `c || false` are D's such
+	// choices. PlantChoiceOfTruthKept keeps the choice.
+	if t0, ok0 := truth(xs[0].val); ok0 && t0 && !xs[0].r.closed && !xs[1].r.closed && !PlantChoiceOfTruthKept {
+		if t1, ok1 := truth(xs[1].val); ok1 && !t1 && onlyConsts(subs[0]) && onlyConsts(subs[1]) && len(res) == 1 {
+			if d, ok := v.(dyn); ok && d.v == res[0] {
+				return dyn{cv}
+			}
+		}
+	}
+	// A CHOICE OF ONE ARM TWICE IS THAT ARM (L3, the book's 5.10): (if c a a) = a, since c is an atom, evaluated already, and
+	// exactly one arm runs, effects and all. Two arms are one where their residuals are α-equivalent (sameArms) and they leave
+	// no place apart (the value's φ the only one); one arm's statements are then this region's. PlantSameArmsKept keeps both.
+	if !xs[0].r.closed && !xs[1].r.closed && len(res) <= 1 && !PlantSameArmsKept {
+		if d, ok := v.(dyn); len(res) == 0 || ok && d.v == res[0] {
+			if sameArms(subs[0], subs[1], xs[0].val, xs[1].val) {
+				for _, s := range subs[0].Stmts {
+					e.emit(s)
+				}
+				return xs[0].val
+			}
+		}
+	}
 	if len(res) > 0 || len(subs[0].Stmts) > 0 || len(subs[1].Stmts) > 0 {
 		e.emit(ir.Stmt{Op: ir.OIf, Args: []ir.V{cv}, Res: res, Sub: subs})
 	}
@@ -638,3 +692,74 @@ var PlantCrashJoinForgets bool
 
 // PlantConditionAnyKind takes a value of any kind as a condition, as before (TestAConditionIsATruthValue).
 var PlantConditionAnyKind bool
+
+// PlantConditionForgotten and PlantChoiceOfTruthKept undo the laws L1 and L2 of a Boolean choice (TestAChoicesLaws).
+var PlantConditionForgotten, PlantChoiceOfTruthKept bool
+
+// onlyConsts says a region does nothing but make constants, the literals a φ's edges need.
+func onlyConsts(r *ir.Region) bool {
+	for _, s := range r.Stmts {
+		if s.Op != ir.OConst {
+			return false
+		}
+	}
+	return true
+}
+
+// sameArms says two arms' residuals are α-equivalent and give corresponding values: the same statements in order, each value
+// of one matched to the other's, a value from outside the arms the same in both. Flat arms only: no π-parameter (a comparison's
+// arms rename what they compared) and no nested region.
+func sameArms(a, b *ir.Region, va, vb Val) bool {
+	if len(a.Pis) > 0 || len(b.Pis) > 0 || len(a.Stmts) != len(b.Stmts) || a.T != ir.TYield || b.T != ir.TYield {
+		return false
+	}
+	corr := map[ir.V]ir.V{}
+	same := func(x, y ir.V) bool {
+		if w, ok := corr[x]; ok {
+			return w == y
+		}
+		return x == y
+	}
+	for i := range a.Stmts {
+		s, t := &a.Stmts[i], &b.Stmts[i]
+		if s.Op != t.Op || s.Name != t.Name || s.Mode != t.Mode || s.Type != t.Type || len(s.Args) != len(t.Args) ||
+			len(s.Res) != len(t.Res) || len(s.Sub) > 0 || len(t.Sub) > 0 {
+			return false
+		}
+		if (s.Lit == nil) != (t.Lit == nil) || s.Lit != nil && s.Lit.String() != t.Lit.String() {
+			return false
+		}
+		for k := range s.Args {
+			if !same(s.Args[k], t.Args[k]) {
+				return false
+			}
+		}
+		for k := range s.Res {
+			corr[s.Res[k]] = t.Res[k]
+		}
+	}
+	switch x := va.(type) {
+	case dyn:
+		y, ok := vb.(dyn)
+		return ok && same(x.v, y.v)
+	case lit:
+		y, ok := vb.(lit)
+		return ok && x.t.String() == y.t.String()
+	}
+	return false
+}
+
+// PlantSameArmsKept keeps a choice of one arm twice (TestAChoicesLaws).
+var PlantSameArmsKept bool
+
+// isFunction says a value is a function: a λ, a named one, or a choice of them.
+func isFunction(v Val) bool {
+	switch v.(type) {
+	case clo, glob, choice:
+		return true
+	}
+	return false
+}
+
+// PlantChoiceOfFunctionsRefused refuses a choice of functions at the join (TestAChoiceMovesWhereItIsNeeded).
+var PlantChoiceOfFunctionsRefused bool

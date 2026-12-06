@@ -239,6 +239,32 @@ old layer, their faults to the census unless a site is found. What it found:
   candidate) are the old layer's, their rules decided on the shipping path by the IR's own procedures, whose faults for them
   are owed (the census).
 
+## What is left in `emit`'s tests, and why it stays
+
+The internal files not ported test the old layer's own machinery and retire with it at item 4 (the reducer deleted): `memo`
+(the refiner's memos), `entaillog` (its entailment against Presburger), `translation` (its candidates), `tailctx`'s internal half
+(its walkers; the evaluator's witness is `tailctx_staged_test.go`), the `negate`, `scaleTo`, `lengthContract`, `prodTable`,
+`closedComparison`, `pureAtoms` unit tests, and the old route's halves of `hazard` and `variadiccall`/`outcell_ir` (a program
+loaded without its target). `portable_test` (the unprefixed modules' one interface across targets, the templates' holes, a
+concrete type where an interface is wanted) and `golang_test` (mangling) are of the target loader and the printers, which stay.
+
+## The census: faults the old layer alone reached
+
+Each was a planted fault of a rule kept by the old layer; the rule is decided on the shipping path by another procedure, its
+programs' verdicts pinned above, its own fault owed where the shipping procedure has none yet:
+- `emit`: `PlantBoundsUnproven` (a host `where`'s bounds), `PlantRangeMarkFault` (an in-word mark), `PlantNegatedEqFault`,
+  `PlantUnknownArmEmpty`, `PlantTableSetUnassumed` and `PlantTableSetNarrowed` (the old ones), `PlantElementClaimUnowed` (the
+  old one), `PlantNotEmptyUnread`, `PlantChoicesUnread`, `PlantNulFault`, `PlantUTF8Fault`, `PlantAllocOpaque`,
+  `PlantNoUpperFrame`, `plantPeelFault`, `PlantPeeledNameOfTheBody`, `PlantPeeledLetKept`, `plantLenEscapeFault`,
+  `plantRecStoreFault`, `plantRecComponentFault`, `plantReadKeyFault`, `plantSiblingFault`, `plantTranslationFault`,
+  `PlantNoLoopVersion`, `PlantMarkOpaqueToLinearity`;
+- `ir`, the old pipeline's: `PlantElementsByIROff`, `PlantElementsUnflattened`, `PlantRangesUnflattened`, `PlantParamSortFromUse`;
+- and the refusal of a target holding ℤ in nothing (`bigrep`), which no target of the four has.
+Their faults on the shipping path are owed rule by rule; the ones found this round moved (`PlantDisequalityOpaque`,
+`PlantArmLengthUnchecked`, `PlantTableSet*` on the IR, `PlantElementClaimUnowed` in eval, `PlantConcatUnread`,
+`PlantTableEntriesUnread`, `PlantLiteralScalarsUnread`, `PlantLiteralUTF8Valid`, `PlantDiagonalCallOpaque`,
+`PlantWhereTablesUnmade`, `PlantGlobalFactsDeclared` for `alloc`).
+
 ## Owed
 
 - Seen moving `product_ir`, not decided: `var b := array { (0, 0) : _ ∈ 0..n }` is a `make` and then a loop storing 0 into

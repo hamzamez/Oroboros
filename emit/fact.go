@@ -233,80 +233,6 @@ func occursName(t *core.Term, name string) bool {
 	return false
 }
 
-// matchFact is first-order matching of a trigger against a subterm, operators
-// compared as the fragment names them so one fact serves every host's spelling.
-func matchFact(pat, t *core.Term, params map[string]bool, sigma map[string]*core.Term) bool {
-	switch {
-	case pat.Kind == core.KName && params[pat.Name]:
-		if bound, ok := sigma[pat.Name]; ok {
-			return bound.String() == t.String()
-		}
-		sigma[pat.Name] = t
-		return true
-	case pat.Kind == core.KInt:
-		return t.Kind == core.KInt && t.Int == pat.Int
-	case pat.Kind == core.KApp:
-		if t.Kind != core.KApp || len(t.Kids) != len(pat.Kids) || canonOp(pat) == "" ||
-			canonOp(pat) != canonOp(t) {
-			return false
-		}
-		for i := 1; i < len(pat.Kids); i++ {
-			if !matchFact(pat.Kids[i], t.Kids[i], params, sigma) {
-				return false
-			}
-		}
-		return true
-	}
-	return false
-}
-
-// seedFacts instantiates a theory on the terms of t, to a fixpoint.
-func seedFacts(f *facts, t *core.Term, theory []*Fact) {
-	var subterms []*core.Term
-	var walk func(*core.Term)
-	walk = func(x *core.Term) {
-		if x == nil {
-			return
-		}
-		if x.Kind == core.KFn {
-			walk(x.Body())
-			return
-		}
-		if x.Kind == core.KApp {
-			subterms = append(subterms, x)
-		}
-		for _, k := range x.Kids {
-			walk(k)
-		}
-	}
-	walk(t)
-	used := map[string]bool{}
-	for changed := true; changed; {
-		changed = false
-		for _, fact := range theory {
-			for _, s := range subterms {
-				sigma := map[string]*core.Term{}
-				if !matchFact(fact.Trigger, s, fact.Params, sigma) {
-					continue
-				}
-				key := fact.Name + " " + s.String()
-				if used[key] || !instanceHolds(f, fact, sigma) {
-					continue
-				}
-				goals, ok := f.oblig(core.Rename2(fact.Concl, sigma))
-				if !ok {
-					continue // not linear at this instance: assume nothing
-				}
-				used[key] = true
-				changed = true
-				for _, g := range goals {
-					f.assumeLE(g, fmt.Sprintf("assumed %s <= 0 (fact %s)", g, fact.Name))
-				}
-			}
-		}
-	}
-}
-
 // atomName stands for a fact's trigger when its guards and conclusion are read
 // as linear forms. `#` is not an identifier character, so no program term can
 // name it.
@@ -326,20 +252,4 @@ func substTerm(x, from, to *core.Term) *core.Term {
 		out.Kids[i] = substTerm(k, from, to)
 	}
 	return &out
-}
-
-// instanceHolds reports whether every guard of σ(fact) is ENTAILED.
-func instanceHolds(f *facts, fact *Fact, sigma map[string]*core.Term) bool {
-	for _, g := range fact.Guards {
-		goals, ok := f.oblig(core.Rename2(g, sigma))
-		if !ok {
-			return false
-		}
-		for _, goal := range goals {
-			if !f.entails(goal) {
-				return false
-			}
-		}
-	}
-	return true
 }

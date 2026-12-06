@@ -4,7 +4,6 @@ import (
 	"testing"
 
 	"oroboros/core"
-	"oroboros/emit"
 )
 
 // A CLAIM IS READ MODULO ITS FOLDING, AND A RULE AT A HOST'S ARGUMENT IS ITS
@@ -20,9 +19,8 @@ import (
 // parameter fixes the representation as an export's result does, so the rule's
 // only meaning there is its extension: 285, the squares' sum.
 //
-// THE PLANTED FAULTS: the claim read only unfolded, and the literal's histogram
-// is refused (*0 <= x does not follow*); the rule left at the host's argument,
-// and lowering refuses it (*never allocated*).
+// THE PLANTED FAULT: the claim read only unfolded, and the literal's histogram
+// is refused (*0 <= x does not follow*).
 func TestARuleAtAHostsArgumentIsItsExtension(t *testing.T) {
 	const hist = "use io\nuse js/Array\n\n" +
 		"fn histogram(t ∈ Array(Int)) where ∀ k ∈ 0..len(t) - 1 : 0 <= t[k] && t[k] <= 15 {\n" +
@@ -43,7 +41,8 @@ func TestARuleAtAHostsArgumentIsItsExtension(t *testing.T) {
 		says string
 	}{
 		{"the claim read only unfolded", &core.PlantElementsUnfolded, hist, "0 <= x does not follow"},
-		{"the rule left at the host's argument", &emit.PlantRuleAtHostArg, rule, "never allocated"},
+		// the rule left at the host's argument (emit.PlantRuleAtHostArg) was the old compiler's: the evaluator's reify of a
+		// rule is its extension (eval's lift), with no other value to leave there (reducerdel-2026-12-06 §4b)
 	} {
 		*f.on = true
 		_, err := buildAndRunNoExec(t, f.src, "js")

@@ -29,37 +29,3 @@ func TestSubstShiftsAnIndexUnderABinder(t *testing.T) {
 		t.Errorf("a free x under a λ hinted x is substituted: got %s", sh)
 	}
 }
-
-// η FOR PRODUCTS takes a binding apart only when EVERY tail of its value is a
-// tuple of one arity. Each refusal row is a value it must leave bound: taking a
-// non-product apart would bind components that do not exist.
-func TestEtaForProductsNeedsEveryTailATupleOfOneArity(t *testing.T) {
-	e := testEnv(&Program{Defs: map[string]*Term{}}, "if", "loop", "build", "go.f")
-	read := func(src string) *Term {
-		forms, err := Read(src)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return forms[0].Term
-	}
-	for _, c := range []struct {
-		src  string
-		want int
-	}{
-		{`v = (1, 2)`, 2},
-		{`v = if c { (1, 2) } else { (3, 4) }`, 2},
-		{`v = loop i = 0 { c -> (i, 0); else -> again(go.f(i)) }`, 2},
-		{`v = if c { (1, 2) } else { (1, 2, 3) }`, 0},                   // two arities
-		{`v = if c { (1, 2) } else { 7 }`, 0},                           // a tail that is no tuple
-		{`v = go.f((1, 2))`, 0},                                         // a shape it does not know
-		{`v = loop i = 0 { c -> again(go.f(i)); else -> again(i) }`, 0}, // a loop with no exit
-	} {
-		n, ok := e.tupleTails(read(c.src), false)
-		if !ok {
-			n = 0
-		}
-		if n != c.want {
-			t.Errorf("%s: tails of arity %d, want %d", c.src, n, c.want)
-		}
-	}
-}

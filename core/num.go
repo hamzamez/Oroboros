@@ -121,20 +121,11 @@ func Decimal(d *Dec) *Term { return &Term{Kind: KDec, Dec: d} }
 // Rat is the element as a rational.
 func (d *Dec) Rat() *big.Rat { return new(big.Rat).SetFrac(d.P, d.Q) }
 
-// IsInt reports an element of ℤ.
-func (d *Dec) IsInt() bool { return d.Q.IsInt64() && d.Q.Int64() == 1 }
-
 // Float64 is the nearest double, and whether it is the element exactly: whether
 // the element lies in F64, which a double represents (spec/numbers.md §5).
 func (d *Dec) Float64() (float64, bool) {
 	f, exact := d.Rat().Float64()
 	return f, exact && !math.IsInf(f, 0)
-}
-
-// Double is the nearest double: the element itself where it lies in F64.
-func (d *Dec) Double() float64 {
-	f, _ := d.Float64()
-	return f
 }
 
 // Equal is equality of elements, which is of canonical forms.
@@ -520,4 +511,10 @@ func constRat(e Expr) (*big.Rat, bool) {
 		}
 	}
 	return nil, false
+}
+
+// Double is the nearest double: the element itself where it lies in F64.
+func (d *Dec) Double() float64 {
+	f, _ := d.Float64()
+	return f
 }

@@ -2,7 +2,6 @@ package ir
 
 import (
 	"fmt"
-	"math/big"
 
 	"oroboros/core"
 	"oroboros/emit"
@@ -480,141 +479,10 @@ func cloneRegion(r *Region) *Region {
 	return &out
 }
 
-// CheckEnsures decides an exported definition's POSTCONDITION against its body
-// (postconditions.md §2): the caller is outside the program, so the body is
-// the only evidence. The postcondition's constant bounds denote a set S
-// (emit.EnsuresBounds); the body's result fact R is the join of the values the
-// function yields, from the decision's facts (Decide runs first). The
-// obligation is discharged iff R ⊆ S.
-//
-// A postcondition outside that fragment is REFUSED, not noted: an obligation
-// is discharged or the program is refused (refinements.md §3a). The term
-// analysis passed such a claim with "propagated and not proven", which is the
-// shape that rule removed everywhere else.
-func CheckEnsures(tg *emit.Target, f *Func, sig *core.Sig) error {
-	return checkEnsuresAt(tg, f, sig, 0)
-}
-
-// checkEnsuresAt is CheckEnsures of the result that is component j of what f gives: a
-// definition lent buffers gives them first.
-func checkEnsuresAt(tg *emit.Target, f *Func, sig *core.Sig, j int) error {
-	if sig == nil || sig.Ensures == nil {
-		return nil
-	}
-	// EVERY CONJUNCT IS DECIDED HERE, a result above the word included: the
-	// reader made only the range's ends inside the word conjuncts (read.go),
-	// and an end past it is ADR 0029's, enforced at run time through α. Above
-	// the word this decided only what the author wrote, and α of a range with
-	// an infinite end is ℤ, so `Nat` was decided by nothing
-	// (resultclaim-2026-11-02). It names no representation (ADR 0079).
-	ens := sig.Ensures
-	if plantOpenClaimFault && tg.ValueType(sig.Result) == core.BigType {
-		if ens = sig.Stated(); ens == nil { // the planted fault: the old skip
-			return nil
-		}
-	}
-	lo, hi, decided := emit.EnsuresBounds(tg, ens)
-	if !decided {
-		return fmt.Errorf("the postcondition %s is outside what the compiler decides "+
-			"(constant bounds on the result, and their conjunctions); an obligation is "+
-			"discharged or the program is refused (refinements.md §3a)", core.ShowTerm(ens))
-	}
-	if r, ok := resultWithin(tg, f, j, lo, hi); !ok {
-		// A CLAIM IS DECIDED HERE OR REFUSED, past the word as inside it (ADR
-		// 0179): the run-time check this left to ADR 0029 tested the program's
-		// one set by sign and bit length, not the claim, and where the result
-		// was inlined it tested nothing (`(0..2^80)` returned 2⁸²)
-		if !PlantClaimAtRunTime || !signAtRunTime(tg, sig, r) {
-			return fmt.Errorf("the body does not establish %s; its result is %s", core.ShowTerm(ens), termShow(r))
-		}
-		// The range's sign end is ADR 0029's at run time; what the author
-		// stated is still decided here.
-		if st := sig.Stated(); st != nil {
-			slo, shi, ok := emit.EnsuresBounds(tg, st)
-			if !ok {
-				return fmt.Errorf("the postcondition %s is outside what the compiler decides", core.ShowTerm(st))
-			}
-			if r, ok := resultWithin(tg, f, j, slo, shi); !ok {
-				return fmt.Errorf("the body does not establish %s; its result is %s", core.ShowTerm(st), termShow(r))
-			}
-		}
-	}
-	return nil
-}
-
-// signAtRunTime reports a result whose set's one end inside the word, its sign
-// 0, ADR 0029 enforces at run time, exactly, where the facts did not decide it
-// here: a bounded range above the word, [0, b] with b past it, whose α is
-// N_bitlen(b), a sign check and a bit-length check on every operation that can
-// grow the value; and a value whose fact leaves the word, so that it is held
-// above it, where the check runs. A value the facts keep in the word is held
-// in the word and checked by nothing, and a range with an infinite end has
-// α = ℤ, enforced nowhere (ADR 0029 item 2), so both are decided here or
-// refused (resultclaim-2026-11-02).
-func signAtRunTime(tg *emit.Target, sig *core.Sig, r iv) bool {
-	lo, hi, ok := core.RangeEnds(sig.Result)
-	if !ok || lo == nil || lo.Sign() != 0 || hi == nil || !tg.Word.Exceeds(sig.Result) {
-		return false
-	}
-	return plantSignFault || !r.within(ei(tg.Word.Lo), ei(tg.Word.Hi))
-}
-
 // PlantClaimAtRunTime leaves a bounded claim above the word that the facts do
 // not establish to the run time, as before ADR 0179: `(0..2^80)` over n · n,
 // n ∈ Nat, compiles again (TestAClaimAboveTheWordIsDecided).
 var PlantClaimAtRunTime bool
-
-// plantSignFault: the run time taken to check a value the facts keep in the
-// word, where no check runs, so `(0..2^100)` returned −5.
-var plantSignFault = false
-
-// plantOpenClaimFault, for TestAnOpenRangeOnAResultIsAClaim: the rule that
-// shipped, a result above the word decided only by what the author stated.
-var plantOpenClaimFault = false
-
-// resultWithin reports whether the join of the j-th value every exit of f
-// yields lies in [lo, hi] (a nil end is open), with that join: the decision of
-// a result's set, R ⊆ S, from the decision's facts (Decide runs first).
-func resultWithin(tg *emit.Target, f *Func, j int, lo, hi *big.Int) (iv, bool) {
-	fs := f.facts
-	if len(fs) != f.NV() {
-		fs = analyse(tg, f)
-	}
-	r := ivBot
-	for _, y := range exitsOf(f.Body, TYield) {
-		if len(y) > j {
-			r = joinIV(r, fs[y[j]].v)
-		}
-	}
-	return r, withinEnds(r, lo, hi)
-}
-
-// withinEnds is r ⊆ [lo, hi], a nil end infinite.
-func withinEnds(r iv, lo, hi *big.Int) bool {
-	// S's ends, exactly. A bound K past E on its own side is met by every
-	// finite end, so it is E's edge (which still asks R's end to be finite);
-	// one past E on the far side admits no end at all, only R = ⊥.
-	s, empty := ivTop, false
-	if lo != nil {
-		if e, ok := fromBig(lo); ok {
-			s.lo, s.nlo = e, false
-		} else if lo.Sign() < 0 {
-			s.lo, s.nlo = eMax.neg(), false
-		} else {
-			empty = true
-		}
-	}
-	if hi != nil {
-		if e, ok := fromBig(hi); ok {
-			s.hi, s.phi = e, false
-		} else if hi.Sign() > 0 {
-			s.hi, s.phi = eMax, false
-		} else {
-			empty = true
-		}
-	}
-	return r.bot || (!empty && meetIV(r, s) == r)
-}
 
 // SizeRefusal refuses an allocation whose size is not proven in
 // [0, max-len_T]: `build` and `tabulate` make a table whose length is exactly

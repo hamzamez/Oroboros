@@ -3,9 +3,6 @@ package emit_test
 import (
 	"strings"
 	"testing"
-
-	"oroboros/core"
-	"oroboros/emit"
 )
 
 // AN OBSERVER AT A HOST PARAMETER (ADR 0069, emit/observer.go): a pure host call
@@ -101,20 +98,6 @@ export fn main() {
 `)
 	if !strings.Contains(out, "strconv.AppendInt(") {
 		t.Errorf("growth is not printed as the host's append:\n%s", out)
-	}
-}
-
-// LINEARITY KEEPS THE RULE SOUND: an observation of a version a store has
-// already consumed is a read after a move, refused, whatever the reducer did.
-func TestAnObserverAfterAStoreIsAReadAfterAMove(t *testing.T) {
-	tg := goNative(t)
-	term, err := core.ParseTerm(`(build 4 (fn (b) (let (set b 0 1) (fn (c) (go/unicode/utf8.Valid b)))))`)
-	if err != nil {
-		t.Fatal(err)
-	}
-	err = emit.CheckLinear(term, tg, nil)
-	if err == nil || !strings.Contains(err.Error(), "is read after it has already been handed on") {
-		t.Errorf("an observation of a consumed buffer: %v", err)
 	}
 }
 

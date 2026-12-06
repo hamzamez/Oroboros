@@ -502,43 +502,6 @@ func (tg *Target) segmentVariants() {
 	}
 }
 
-// refuseOverlap is the refusal of a call lending two segments of one buffer whose
-// disjointness does not follow, in the program's own terms.
-func refuseOverlap(name string, p Prim, sub map[string]*core.Term, holds bool) error {
-	at := func(x string) string {
-		return core.ShowTerm(sub[x]) + "[" + core.ShowTerm(sub[x+"#lo"]) + ":" + core.ShowTerm(sub[x+"#hi"]) + "]"
-	}
-	base, _, _ := strings.Cut(name, "#seg")
-	// the two ranges, by the ends' names the claim reads
-	var xs []string
-	b := ""
-	for _, n := range p.Names {
-		if x, ok := strings.CutSuffix(n, "#lo"); ok {
-			xs = append(xs, x)
-			if sub[x] != nil {
-				b = x
-			}
-		}
-	}
-	if len(xs) != 2 || b == "" {
-		return nil
-	}
-	for _, x := range xs {
-		if sub[x] == nil {
-			sub[x] = sub[b]
-		}
-	}
-	why := "does not follow"
-	if holds {
-		why = "is false"
-	}
-	lo := func(x string) string { return core.ShowTerm(sub[x+"#lo"]) }
-	hi := func(x string) string { return core.ShowTerm(sub[x+"#hi"]) }
-	return fmt.Errorf("%s is lent two segments of one buffer, %s and %s, and a call owns what it is lent separately, so "+
-		"they must be apart: %s <= %s or %s <= %s, which %s here (ADR 0084 item 6). Guard the call by it, or move the "+
-		"elements one by one", core.ShowName(base), at(xs[0]), at(xs[1]), hi(xs[0]), lo(xs[1]), hi(xs[1]), lo(xs[0]), why)
-}
-
 // foldSetEnds reads `sup(S)` and `inf(S)` in a host's claims, S a set of integers the
 // target names, as the end it is: a C length's `where` states its type's top, and
 // SIZE_T's is the data model's, 2⁶⁴ − 1 or 2³² − 1 (ADR 0126), so `len(s) <=

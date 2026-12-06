@@ -19,8 +19,9 @@ type cand struct {
 	head     *presburger.Formula
 	first    *presburger.Lin // 0 at the first state alone
 	dead     bool
-	tab      V     // the table it is of, where it is of what one holds
-	mod, res int64 // at the indices ≡ res (mod mod) alone, where mod > 1
+	tab      V         // the table it is of, where it is of what one holds
+	mod, res int64     // at the indices ≡ res (mod mod) alone, where mod > 1
+	row      *rowShape // of the rows a loop has written, (R) (rows.go), where it is of a row
 }
 
 func (c *cand) at(sub map[string]presburger.Lin) *presburger.Formula {

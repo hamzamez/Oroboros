@@ -1,6 +1,7 @@
-package llvm
+package llvm_test
 
 import (
+	"oroboros/ir/llvm"
 	"regexp"
 	"strings"
 	"testing"
@@ -33,9 +34,9 @@ const scalarSrc = "fn run(n ∈ 0..300000000) {\n" +
 // is printed at 32 bits; a shift is printed there only where its count lies in
 // [0, 31]; and the boundary is the word's, a parameter narrowed at entry and
 // the result widened at `ret`. The planted faults:
-//   - PlantNoScalar holds every integer in the word, and no i32 is printed, so
+//   - llvm.PlantNoScalar holds every integer in the word, and no i32 is printed, so
 //     the test reaches the rule;
-//   - PlantScalarNoDomain prints the shift by a count up to 40 at 32 bits,
+//   - llvm.PlantScalarNoDomain prints the shift by a count up to 40 at 32 bits,
 //     where it is poison past 31, and the test sees it.
 func TestAScalarIsHeldWhereItsRangeIs(t *testing.T) {
 	tg := loadTarget32(t)
@@ -70,15 +71,15 @@ func TestAScalarIsHeldWhereItsRangeIs(t *testing.T) {
 		t.Errorf("windows prints at 32 bits, and declares no scalar:\n%s", code64)
 	}
 
-	PlantNoScalar = true
+	llvm.PlantNoScalar = true
 	code, err = compileOn(t, loadTarget32(t), scalarSrc)
-	PlantNoScalar = false
+	llvm.PlantNoScalar = false
 	if err != nil || strings.Contains(code, "add nuw nsw i32") {
 		t.Errorf("with every integer in the word: want no i32 arithmetic, got %v\n%s", err, code)
 	}
-	PlantScalarNoDomain = true
+	llvm.PlantScalarNoDomain = true
 	code, err = compileOn(t, loadTarget32(t), scalarSrc)
-	PlantScalarNoDomain = false
+	llvm.PlantScalarNoDomain = false
 	if err != nil || strings.Contains(code, "ashr i64") {
 		t.Errorf("with the 32-bit domain not asked: want the count past 31 shifted at 32 bits, got %v\n%s", err, code)
 	}

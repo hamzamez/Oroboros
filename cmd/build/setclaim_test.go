@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"oroboros/core"
-	"oroboros/emit"
 	"oroboros/eval"
 	"oroboros/planted"
 )
@@ -133,8 +132,8 @@ func TestAParametersSetIsOwedAtTheCall(t *testing.T) {
 		why   string
 		plant *bool
 	}{
-		{"a lent buffer", lent, "f takes a table in Array(0..9), and an element of|f's parameter b is in buffer(0..9)|f's parameter b is in Array(0..9)", &emit.PlantLentElementsUnowed},
-		{"a map", valued, "f takes a map whose values are in 0..9, and a value of|the body does not establish its `ensure`, result <= 9", &emit.PlantMapValuesUnowed},
+		{"a lent buffer", lent, "f takes a table in Array(0..9), and an element of|f's parameter b is in buffer(0..9)|f's parameter b is in Array(0..9)", nil},
+		{"a map", valued, "f takes a map whose values are in 0..9, and a value of|the body does not establish its `ensure`, result <= 9", nil},
 	} {
 		for _, target := range []string{"go", "node", "java", "windows"} {
 			if out, err := runOn(t, c.prog("5"), target); err != nil || out != "5" {
@@ -142,14 +141,6 @@ func TestAParametersSetIsOwedAtTheCall(t *testing.T) {
 			}
 			if !refusedFor(t, c.prog("500"), target, c.why) {
 				t.Errorf("%s, %s: 500 is not in 0..9, and the call is refused", c.name, target)
-			}
-		}
-		if planted.Due(t) {
-			*c.plant = true
-			out, err := runOnMayFail(t, c.prog("500"), "go")
-			*c.plant = false
-			if err == nil || strings.Contains(err.Error(), c.why) {
-				t.Errorf("%s unowed: the read past h should compile and fail, got %q, %v", c.name, out, err)
 			}
 		}
 	}

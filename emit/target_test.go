@@ -209,24 +209,3 @@ func TestRangeDoesNotNarrowAValue(t *testing.T) {
 		t.Error("a plain int must not read as a range: it is the portable window, not a claim")
 	}
 }
-
-// A range too WIDE costs space; a range too NARROW is a silent wrong answer. So
-// where two buffers cannot be told apart the stores merge, which can only
-// widen.
-func TestBufferRootDistinguishesTwoBuffers(t *testing.T) {
-	outer, err := core.ParseTerm(`(fn (a) (fn (b) (set (set a 0 5) 1 500)))`)
-	if err != nil {
-		t.Fatal(err)
-	}
-	inner := outer.Closed()
-	if got := BufferRoot(inner); got != "" {
-		t.Errorf("an unopened lambda body has no nameable root, got %q", got)
-	}
-	stores, err := core.ParseTerm(`(set (set nodes 0 5) 1 500)`)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got := BufferRoot(stores); got != "nodes" {
-		t.Errorf("BufferRoot through a threaded set = %q, want nodes", got)
-	}
-}

@@ -87,16 +87,6 @@ func (tg *Target) observes(p Prim, i int) bool {
 // it back (ADR 0069, 0191), so a live buffer there is the program's still after the call.
 func (tg *Target) Observes(p Prim, i int) bool { return tg.observes(p, i) }
 
-// observesAny reports a call that observes one of its tables.
-func (tg *Target) observesAny(p Prim) bool {
-	for i := range p.Args {
-		if tg.observes(p, i) {
-			return true
-		}
-	}
-	return false
-}
-
 // givesBack reports that a call that is not pure is the triple {x ↦ v} f {x ↦ v} at
 // parameter i, its claims `x' == x && x' ↦ _` (ADR 0191): it leaves the table as it
 // was and keeps no part of it, so what the program owned it owns still, and a live

@@ -714,6 +714,7 @@ func (e *ev) prim(name string, as []Val) Val {
 		case core.QuoName:
 			return e.one(ir.Stmt{Op: ir.OQuo, Args: e.atoms(as), Src: e.said_(name, as)})
 		case "array":
+			e.entriesOneSort(as)
 			return graph{as}
 		case "table":
 			return rule{as[0], as[1]}
@@ -752,6 +753,7 @@ func (e *ev) prim(name string, as []Val) Val {
 	case "len":
 		return e.length(e.read(as[0]))
 	case "array":
+		e.entriesOneSort(as)
 		return graph{as}
 	case "table":
 		return rule{as[0], as[1]}
@@ -841,6 +843,32 @@ func (e *ev) oneSort(a, b Val) {
 	}
 	panic(refusal{fmt.Sprintf("Δ_S is a relation on one sort S, and these are %s and %s, which no value is both of (ADR 0186)", name[x], name[y]), true, false})
 }
+
+// A TABLE'S ENTRIES ARE OF ONE SORT (data.md: a table is a function [0, n) → S): a literal's entries are its values, so they
+// join as a choice's arms do (join.go) and as Δ's sides must (oneSort), ℤ within ℚ. The evaluator let `array { 1.0, "a" }`
+// through to the IR's verifier, which refused it in its own words (W5, emitstaged-2026-12-06); it is the language's refusal,
+// said where the literal is written (rows-2026-12-06). PlantEntriesTwoSorts lets the entries through again.
+func (e *ev) entriesOneSort(as []Val) {
+	if PlantEntriesTwoSorts || e.logic != nil || len(as) < 2 {
+		return
+	}
+	name := map[string]string{"int": "an integer", "num": "a number", "string": "a String", "bool": "a Bool"}
+	x := e.sortOf(as[0])
+	if name[x] == "" || e.tagOf(as[0]) != "" {
+		return
+	}
+	for k, b := range as[1:] {
+		y := e.sortOf(b)
+		if name[y] == "" || e.tagOf(b) != "" || x == y || (x == "int" || x == "num") && (y == "int" || y == "num") {
+			continue
+		}
+		panic(refusal{fmt.Sprintf("a table's elements are of one sort, and its entry 1 is %s and its entry %d %s (data.md: a table "+
+			"is a function [0, n) → S)", name[x], k+2, name[y]), true, false})
+	}
+}
+
+// PlantEntriesTwoSorts lets a literal's entries of two sorts through to the IR (TestATablesEntriesAreOfItsElementsKind).
+var PlantEntriesTwoSorts bool
 
 // PlantHandleKindsEqual lets an equality of two kinds of handle through (TestAHandleIsAHostTypeAndItsFailureANiche).
 var PlantHandleKindsEqual bool

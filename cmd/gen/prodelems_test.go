@@ -5,8 +5,6 @@ import (
 	"testing"
 
 	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/ir"
 )
 
 // A TABLE OF PRODUCTS OWES ITS ELEMENTS (the book's finding 212), at a call, of a buffer lent, of what a definition answers or leaves in
@@ -22,21 +20,21 @@ func TestATableOfProductsOwesItsElements(t *testing.T) {
 		plant          *bool
 	}{
 		{"a table of tuples", mk + "fn f(t ∈ Array((0..9, 0..9))) (r ∈ 0..9) ensure 0 <= r && r <= 9 { if len(t) > 0 { t[0][0] } else { 0 } }\n" +
-			"export fn g(n ∈ 0..TOP) (Int) {\n" + use, elems, &emit.PlantProductElementsUnowed},
+			"export fn g(n ∈ 0..TOP) (Int) {\n" + use, elems, nil},
 		{"a table of records", mkr + "fn f(t ∈ Array(record { x ∈ 0..9, y ∈ 0..9 })) (r ∈ 0..9) ensure 0 <= r && r <= 9 { if len(t) > 0 { t[0].x } else { 0 } }\n" +
-			"export fn g(n ∈ 0..TOP) (Int) {\n" + use, elems, &emit.PlantProductElementsUnowed},
+			"export fn g(n ∈ 0..TOP) (Int) {\n" + use, elems, nil},
 		{"a literal's column", "fn f(t ∈ Array((0..255, 0..9))) (r ∈ 0..255) ensure 0 <= r { if len(t) > 0 { t[0][0] } else { 0 } }\n" +
-			"export fn g(n ∈ 0..TOP) (Int) { f(array { (n * 20, 1), (3, 4) }) }\n", "takes a table in Array(0..255)", &emit.PlantProductElementsUnowed},
+			"export fn g(n ∈ 0..TOP) (Int) { f(array { (n * 20, 1), (3, 4) }) }\n", "takes a table in Array(0..255)", nil},
 		{"a buffer lent", "fn f(t ∈ Array((0..9, 0..9)) linear) (r ∈ 0..9) ensure 0 <= r && r <= 9 { if len(t) > 0 { t[0][0] } else { 0 } }\n" +
-			"export fn g(n ∈ 0..TOP) (Int) { var b := array { (0, 0) : _ ∈ 0..3 }\n b[0] := (n, 1)\n f(b) }\n", elems, &emit.PlantProductElementsUnowed},
+			"export fn g(n ∈ 0..TOP) (Int) { var b := array { (0, 0) : _ ∈ 0..3 }\n b[0] := (n, 1)\n f(b) }\n", elems, nil},
 		{"what is left in one", "fn f(t ∈ Array((0..9, 0..9)) linear, n ∈ 0..TOP) (Int) { if len(t) > 0 { t[0] := (n, 1) }\n 0 }\n" +
-			"export fn g(n ∈ 0..TOP) (Int) { var b := array { (0, 0) : _ ∈ 0..3 }\n f(b, n) }\n", result, &ir.PlantProductResultUnclaimed},
+			"export fn g(n ∈ 0..TOP) (Int) { var b := array { (0, 0) : _ ∈ 0..3 }\n f(b, n) }\n", result, nil},
 		{"and by a record's component", "fn f(t ∈ Array(record { x ∈ 0..9, y ∈ 0..9 }) linear, n ∈ 0..TOP) (Int) { if len(t) > 0 { t[0].x := n }\n 0 }\n" +
 			"export fn g(n ∈ 0..TOP) (Int) { var b := array { record { x : 0, y : 0 } : _ ∈ 0..3 }\n f(b, n) }\n", result, &core.PlantHeaderUnshaped},
 		{"what is answered", "fn mk(n ∈ 0..TOP) (Array((0..9, 0..9))) { var b := array { (0, 0) : _ ∈ 0..3 }\n b[0] := (n, 1)\n b }\n" +
-			"export fn g(n ∈ 0..TOP) (Int) { t = mk(n)\n len(t) }\n", result, &ir.PlantProductResultUnclaimed},
+			"export fn g(n ∈ 0..TOP) (Int) { t = mk(n)\n len(t) }\n", result, nil},
 		{"records answered", "fn mk(n ∈ 0..TOP) (Array(record { x ∈ 0..9, y ∈ 0..9 })) { var b := array { record { x : 0, y : 0 } : _ ∈ 0..3 }\n" +
-			" b[0] := record { x : n, y : 1 }\n b }\nexport fn g(n ∈ 0..TOP) (Int) { t = mk(n)\n len(t) }\n", result, &ir.PlantProductResultUnclaimed},
+			" b[0] := record { x : n, y : 1 }\n b }\nexport fn g(n ∈ 0..TOP) (Int) { t = mk(n)\n len(t) }\n", result, nil},
 		{"a table an option holds", "fn f(m ∈ Option(Array(0..9))) (r ∈ 0..9) ensure 0 <= r { case m { 'some(t) -> if len(t) > 0 { t[0] } else { 0 }; 'none -> 0 } }\n" +
 			"export fn g(n ∈ 0..TOP) (Int) { f('some(array { n, 3 })) }\n", "takes a table in Array(0..9)", &core.PlantPayloadElementsUnowed},
 	} {

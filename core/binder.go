@@ -2,7 +2,6 @@ package core
 
 import (
 	"fmt"
-	"strings"
 )
 
 // NO BINDER OF A LANGUAGE NAME (ADR 0159). Σ_L, the language's signature
@@ -33,11 +32,6 @@ import (
 // KeptCallPrefix starts the fresh symbol a kept call's head becomes for the
 // refinement layer (ADR 0160, ir.opaqueKeptCalls).
 const KeptCallPrefix = "#call:"
-
-// KeptCallName is a kept definition's call renamed apart: `#call:` and the
-// name with each `.` a `·`, so that no reading of the spelling, a module's
-// qualification stripped, finds an operation in it.
-func KeptCallName(n string) string { return KeptCallPrefix + strings.ReplaceAll(n, ".", "·") }
 
 // PlantLanguageBinder skips the check: a binder of `if` captures the construct
 // again (TestNoBinderOfALanguageName).

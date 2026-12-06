@@ -66,9 +66,9 @@ func TestEtaReachesArmsAndLoopExits(t *testing.T) {
 // A PATTERN OF ANOTHER SIZE, OR AN EXIT OF ONE VALUE, IS REFUSED BY NAME: η
 // applies to a call declaring exactly as many results as the pattern has names.
 func TestAnExitThatIsNotAnMTupleIsRefused(t *testing.T) {
-	// the evaluator's words: a pattern of three names a function of three applied to two, one value no tuple to take apart
+	// the evaluator's words: a pattern of three names over a value of two components, one value no tuple to take apart
 	for _, c := range []struct{ pattern, body, says string }{
-		{"(dst, k, j)", `{ var buf := array { 0 : _ ∈ 0..5 }; c = hex.Encode(buf, src); (buf, c) }`, "is given 2"},
+		{"(dst, k, j)", `{ var buf := array { 0 : _ ∈ 0..5 }; c = hex.Encode(buf, src); (buf, c) }`, "a pattern of 3 name(s) takes apart a value of 2 components"},
 		{"(dst, k)", `{ var buf := array { 0 : _ ∈ 0..5 }; buf }`, "a table is applied to a function"},
 	} {
 		src := etaHead + "    " + c.pattern + " = " + c.body + "\n    len(dst)\n}"

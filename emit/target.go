@@ -596,35 +596,6 @@ var structuralKinds = map[string]bool{
 	"iterate": true,
 }
 
-// LoadTarget reads a target from a FILE or a DIRECTORY.
-//
-// A directory holds one `(target NAME …)` form per file, merged — which is what
-// lets a target's surface be organised the way the host organises itself, one
-// file per package, instead of one file that grows without bound. build.md §4
-// and modules.md both recorded "a target is still one file rather than a
-// directory" as not-yet-built; this is it.
-//
-// Merging is a union with no precedence: two files declaring the same primitive
-// is an error, because silently taking one would make a target's meaning depend
-// on filename order.
-func LoadTarget(path string) (*Target, error) {
-	im := core.NewImports() // one load (core.Imports)
-	tg, err := loadFragment(im, path)
-	if err != nil {
-		return nil, err
-	}
-	if err := tg.glueIn(im, filepath.Dir(strings.TrimSuffix(path, string(filepath.Separator))), path,
-		map[string]bool{filepath.Base(strings.TrimSuffix(path, ".oro")): true}); err != nil {
-		return nil, err
-	}
-	tg.LibDirs = siblingLib(path)
-	if err := tg.finish(func(err error) error { return fmt.Errorf("%s: %w", path, err) }); err != nil {
-		return nil, err
-	}
-	tg.sealLoad()
-	return tg, nil
-}
-
 // siblingLib is the library path a target loaded with none is given: the `lib`
 // directory beside the `targets` directory the path lies in, the layout the
 // drivers' own default (`-path lib`, from the repository's root) assumes. A
@@ -773,105 +744,6 @@ func (tg *Target) finish(wrap func(error) error) error {
 	// parameter's variant over a byte table, last, on the raw calls too
 	tg.cstringVariants()
 	return nil
-}
-
-// variadicsRead refuses a program that mentions a variadic declaration whose
-// calls the loader did not read as variadic (spec/variadic.md §3). That is a
-// program loaded without the target's forms, and there a table passed as one
-// value of ...any would be taken for the list and print its elements: a wrong
-// answer where the rule gives a refusal. Every driver loads with the target;
-// this makes forgetting a refusal rather than a convention.
-func (tg *Target) variadicsRead(p *core.Program) error {
-	want := map[string]bool{}
-	for n, q := range tg.Prims {
-		if q.Variadic {
-			if d, ok := DeclaredName(n); ok {
-				n = d
-			}
-			want[n] = true
-		}
-	}
-	if len(want) == 0 {
-		return nil
-	}
-	var missed string
-	var walk func(t *core.Term)
-	walk = func(t *core.Term) {
-		if t == nil || missed != "" {
-			return
-		}
-		if t.Kind == core.KName && want[t.Name] {
-			if _, read := p.Variadic[t.Name]; !read {
-				missed = t.Name
-			}
-			return
-		}
-		for _, k := range t.Kids {
-			walk(k)
-		}
-	}
-	for _, q := range sortedDefs(p.Defs) {
-		walk(p.Defs[q])
-	}
-	if missed != "" {
-		return fmt.Errorf("%s is variadic, and this program was loaded without the target's "+
-			"declarations, so its calls' arguments were never read as the list: load it with the "+
-			"target (core.LoadWithDefs with Target.Defs, or Target.LoadProgram; spec/variadic.md §3)", missed)
-	}
-	return nil
-}
-
-// cellsRead refuses a program that mentions a declaration with cell parameters
-// the loader did not read as one (spec/local.md §5): loaded without the
-// target's forms, a cell passed there was read as its value, and the host's
-// write went into a copy nobody reads.
-func (tg *Target) cellsRead(p *core.Program) error {
-	want := map[string]bool{}
-	for n, q := range tg.Prims {
-		if len(q.CellParams) > 0 || q.CellList >= 0 && q.Arity > 0 {
-			if d, ok := DeclaredName(n); ok {
-				n = d
-			}
-			want[n] = true
-		}
-	}
-	if len(want) == 0 {
-		return nil
-	}
-	var missed string
-	var walk func(t *core.Term)
-	walk = func(t *core.Term) {
-		if t == nil || missed != "" {
-			return
-		}
-		if t.Kind == core.KName && want[t.Name] {
-			if _, read := p.Cells[t.Name]; !read {
-				missed = t.Name
-			}
-			return
-		}
-		for _, k := range t.Kids {
-			walk(k)
-		}
-	}
-	for _, q := range sortedDefs(p.Defs) {
-		walk(p.Defs[q])
-	}
-	if missed != "" {
-		return fmt.Errorf("%s takes cells the host writes, and this program was loaded without the "+
-			"target's declarations, so a cell passed to it was read as its value: load it with the "+
-			"target (core.LoadWithDefs with Target.Defs, or Target.LoadProgram; spec/local.md §5)", missed)
-	}
-	return nil
-}
-
-func sortedDefs(m map[string]*core.Term) []string {
-	out := make([]string, 0, len(m))
-	for k := range m {
-		out = append(out, k)
-	}
-	sort.Strings(out)
-	return out
 }
 
 // cellParams reads each declaration's cell parameters (spec/local.md §5). A
@@ -2379,21 +2251,6 @@ func isBackend(n string) bool {
 
 // Library is D_T, the definitions this target contributes.
 func (tg *Target) Library() core.TargetDefs { return tg.Defs }
-
-// Provides says the target declares q, or defines it (core/unprovided.go).
-func (tg *Target) Provides(q string) bool {
-	if _, ok := tg.Prims[q]; ok || tg.IsDefinition(q) {
-		return true
-	}
-	// a member it has not, or a set, of a module it has: another refusal's
-	mod := q[:strings.LastIndex(q, ".")+1]
-	for n := range tg.Prims {
-		if mod != "" && strings.HasPrefix(n, mod) {
-			return true
-		}
-	}
-	return false
-}
 
 // PlantRealizationCaptures makes no name a target's realization, as before ADR
 // 0161: `fn big_of(x) { x + 1 }` is then captured by the target's inclusion, and
@@ -4456,246 +4313,6 @@ func parseStructural(f *core.Term, path string) (Prim, error) {
 	return p, nil
 }
 
-// Env builds the reduction environment. Which names are primitive is exactly
-// what the target file declares, so this is the whole of ADR 0002's parameter.
-//
-// Purity travels with it, and its default is the point (effects.md §3): a target
-// author who forgets `pure` gets a slower program, where one who forgot an
-// `effect` marker under the opposite default would get a silent miscompilation.
-// The default must be the one whose failure mode is slow, not wrong.
-func (tg *Target) Env(p *core.Program) (*core.Env, error) {
-	for n, sig := range p.Sigs {
-		p.Sigs[n] = hullSig(tg, sig)
-	}
-	e := &core.Env{
-		Defs: p.Defs,
-		Prim: map[string]bool{},
-		Pure: map[string]bool{},
-		Rec:  map[string]bool{},
-		Word: tg.Word,
-	}
-	// A DECLARED WIDENING IS A DIRECTIVE, and whether a range is one is this
-	// target's question: above its word, not above a window (ADR 0026).
-	p.AscribeWide(tg.Word)
-	if err := tg.cellsRead(p); err != nil {
-		return nil, err
-	}
-	if err := tg.variadicsRead(p); err != nil {
-		return nil, err
-	}
-	e.SetUnresolved(p.Unresolved)
-	e.Misplaced = tg.Misplaced
-	// A SEGMENT AT A C CALL (ADR 0132): the variant the reducer takes.
-	for _, sv := range tg.Segments {
-		if e.Segments == nil {
-			e.Segments = map[string][]core.SegmentArg{}
-		}
-		e.Segments[sv.Prim] = append(e.Segments[sv.Prim], core.SegmentArg{Index: sv.Index, Variant: sv.Variant})
-	}
-	tg.envStructs(e)
-	// A CALLBACK'S STATE, ITS SLOT (ADR 0133, core/slot.go): each leaf a
-	// static global of the triple, read by a load and written by a store, in
-	// program order (impure), its set the slot's.
-	slots := make([]string, 0, len(p.Slots))
-	for n := range p.Slots {
-		slots = append(slots, n)
-	}
-	sort.Strings(slots) // what is refused first is the program's, not the map's
-	for _, n := range slots {
-		ty := tg.UnfoldType("", p.Slots[n])
-		if e.Slots == nil {
-			e.Slots = map[string]string{}
-		}
-		e.Slots[n] = ty
-		if core.IsHostSlot(n) {
-			names, err := tg.RegisterHostSlot(n)
-			if err != nil {
-				return nil, err
-			}
-			for _, q := range names {
-				e.Prim[q] = true
-			}
-			continue
-		}
-		for k, lt := range core.SlotLeaves(ty) {
-			if x := core.OptionElem(lt); x == "ptr" || tg.HandleKind(x) {
-				lt = x // NULL its 'none (ADR 0164)
-			}
-			if err := tg.RegisterSlotLeaf(n, k, lt); err != nil {
-				return nil, err
-			}
-			e.Prim[core.SlotLeafName(n, k, "get")], e.Prim[core.SlotLeafName(n, k, "set")] = true, true
-		}
-	}
-	// A CALLBACK TYPE'S CLAIM (ADR 0133): its sets resolved, so the reducer
-	// lifts a λ at its field under them.
-	for q := range tg.Callbacks {
-		if e.Callbacks == nil {
-			e.Callbacks = map[string]core.CallbackDecl{}
-		}
-		d, cs, _ := tg.CallbackDecl(q)
-		if lo, _, ok := core.IntRangeBig(cs.Calls); ok && lo != nil && lo.Sign() > 0 {
-			d.AtLeastOnce = true
-		}
-		e.Callbacks[q] = d
-	}
-	// THE HOST OPERATIONS TAKING A CALLBACK (ADR 0143): the claim at each
-	// argument, so the usage check scales a λ's uses by the host's count.
-	for _, n := range tg.Names {
-		p := tg.Prims[n]
-		var qs []string
-		for _, a := range p.Args {
-			q := ""
-			if strings.HasPrefix(a, CallbackPrefix) {
-				q = strings.TrimPrefix(a, CallbackPrefix)
-			}
-			qs = append(qs, q)
-		}
-		for _, q := range qs {
-			if q != "" {
-				if e.CallbackArgs == nil {
-					e.CallbackArgs = map[string][]string{}
-				}
-				e.CallbackArgs[n] = qs
-				break
-			}
-		}
-	}
-	e.UnfoldSet = func(ty string) string {
-		if _, rec, ok := tg.CStruct(ty); ok {
-			return rec
-		}
-		return tg.UnfoldType("", ty)
-	}
-	e.Observe = map[string]bool{}
-	windows := tg.programWindows(p)
-	e.Bottom = map[string]bool{}
-	for _, n := range tg.Names {
-		e.Prim[n] = true
-		if len(tg.Prims[n].Args) > 0 {
-			if e.Callable == nil {
-				e.Callable = map[string]bool{}
-			}
-			e.Callable[n] = true
-		}
-		e.Pure[n] = tg.Prims[n].Pure
-		e.Observe[n] = tg.Observer(tg.Prims[n]) || windows && tg.readsTables(tg.Prims[n])
-		e.Bottom[n] = tg.IsBottom(n)
-	}
-	// `let` reaches the reducer only in a residual it produced itself, so it is
-	// primitive here without being declared. Its own application does nothing —
-	// whether a let is pure is decided by its value and its body, which the
-	// judgement reads through.
-	e.Prim["let"] = true
-	e.Pure["let"] = true
-	// `inf` and `sup`, a range's least and greatest element (ADR 0084's build):
-	// static, folded by the reducer, so like `let` they are primitive without
-	// being declared, and no target realizes them, because a residual never
-	// holds one (Law S, core.staged).
-	e.Prim["inf"], e.Pure["inf"] = true, true
-	e.Prim["sup"], e.Pure["sup"] = true, true
-	// A range, lo..hi, is a static value and pure, so β substitutes it where
-	// inf and sup can read its ends; Law S keeps it out of a residual.
-	e.Prim[".."], e.Pure[".."] = true, true
-	// A ROUNDING AND THE REAL QUOTIENT AT ITS ROOT (ADR 0086, numbers.md §3):
-	// the language's on every target, pure, a function of their arguments
-	// (Theorem D). The IR realizes them (ir/numbers.go), so no target declares
-	// one, as no target declares `loop`.
-	e.Prim[core.RoundName], e.Pure[core.RoundName] = true, true
-	e.Prim[core.QuoName], e.Pure[core.QuoName] = true, true
-	// `#any`, the value a constructor writes into a slot its tag does not
-	// select (data.md §5.5.5): a pure constant on every target, the zero of the
-	// slot's type, which the IR chooses once the slot is typed.
-	e.Prim[core.AnyName] = true
-	e.Pure[core.AnyName] = true
-	// `ignore`, !_A : A → 1 (spec/errors.md §7.3): the reducer erases it, so
-	// like `let` it is primitive without being declared. Pure: the purity of
-	// `(ignore e)` is e's, which the judgement reads through.
-	e.Prim[core.IgnoreName] = true
-	e.Pure[core.IgnoreName] = true
-	// TYPES ARE STATIC VALUES (spec/typevalues.md, ADR 0063): the target's
-	// types are sets a term may name, and a declaration with static parameters
-	// is instantiated by applying it to them.
-	e.Sets, e.Static = map[string]bool{}, map[string]int{}
-	for n := range tg.Types {
-		e.Sets[n] = true
-	}
-	for _, n := range tg.Names {
-		if k := len(tg.Prims[n].Static); k > 0 {
-			e.Static[n] = k
-		}
-	}
-	e.Instantiate = tg.Instantiate
-	tg.hostRequires(e)
-	installContracts(e, p, tg)
-	// A TARGET WITH NO MAP REALIZES IT BY TERMS AFTER THE DECISION (ADR 0120,
-	// ir/maps.go), so the map reaches the decision as a map on every target.
-	e.Defs = p.Defs
-	consts := map[string]*core.Term{}
-	for n, d := range p.Defs {
-		if d != nil && d.Kind == core.KInt {
-			consts[n] = d
-		}
-	}
-	tg.Cache().Store(constantsKey{}, consts)
-	e.MarkLatent(p)
-	e.MarkRecursive()
-	e.MarkIgnored()
-	return e, e.CheckDefs()
-}
-
-// hostRequires makes a host function's declared parameter ranges obligations at
-// its calls (ADR 0028, refinements.md §6b). A declaration f : A → B with A an
-// integer range claims the host's domain: bits.Len32's argument is a uint32,
-// [0, 2^32 − 1], and its template converts with `uint32(%s)`, which WRAPS
-// anything outside. The range was read as a type and nothing more, so
-// (bits.Len32 x) with x : int compiled to uint32(x) and answered 32 for −1
-// (gotarget-2026-09-30). Each ranged parameter is now marked at every call,
-// exactly as a definition's is, and decided by the same route: a literal, the
-// IR's intervals, the refinement layer. A range holding the whole signed word
-// is the host's integer, whose call is a sink of the word (ADR 0150): what has no
-// word there is refused by the representation, and no mark says it twice.
-func (tg *Target) hostRequires(e *core.Env) {
-	e.Requires, e.ReqParams = map[string][]string{}, map[string][]string{}
-	for _, n := range tg.Names {
-		p := tg.Prims[n]
-		if p.Kind != "expr" && p.Kind != "stmt" {
-			continue
-		}
-		if p.Spec && !PlantSpecOwesRange {
-			continue // a symbol of the logic is total: nothing converts its argument, and a mark there is another term
-		}
-		tys := make([]string, len(p.Args))
-		ranged := false
-		for i, a := range p.Args {
-			if _, _, ok := core.IntRangeBig(a); ok {
-				tys[i] = a
-			}
-			if i < len(p.Bounds) && p.Bounds[i] != "" {
-				tys[i] = p.Bounds[i] // a `where`'s constant bounds, the binder's set
-			}
-			if lo, hi, ok := core.IntRangeBig(tys[i]); ok && lo.IsInt64() && hi.IsInt64() &&
-				lo.Int64() <= tg.Word.Lo && hi.Int64() >= tg.Word.Hi {
-				tys[i] = "" // the host's integer: its call a sink of the word
-			}
-			ranged = ranged || tys[i] != ""
-		}
-		if !ranged {
-			continue
-		}
-		e.Requires[n] = tys
-		names := make([]string, len(p.Args))
-		for i := range names {
-			if i < len(p.Names) && p.Names[i] != "" {
-				names[i] = p.Names[i]
-			} else {
-				names[i] = fmt.Sprintf("argument %d", i+1)
-			}
-		}
-		e.ReqParams[n] = names
-	}
-}
-
 // fill applies a template to operands, cycling them to cover however many holes
 // the template has. `%s[%s]++` names two operands once each; JS's dictionary
 // increment names the same two twice; `fmt.Println(%s)` names its one operand
@@ -5158,40 +4775,6 @@ func sortedSet(m map[string]bool) []string {
 	return out
 }
 
-// openFresh opens an abstraction with names that do not collide with anything
-// already emitted in the enclosing function, and reports both the raw names
-// (which key the type maps) and the mangled ones (which appear in the output).
-//
-// The emitters had been using each parameter's NAME HINT directly. Hints are
-// not unique — chapter 1 §1.6 — so two nested folds whose steps both say `acc`
-// and `i`, which are the obvious names, emitted `for i := …` inside
-// `for i := …` and `acc := acc`. The outer accumulator was then never written
-// and the function returned its initial value: a **silent wrong answer**, found
-// by the first program written against `go/builtin`.
-//
-// Opening through OpenWith rather than Body() is what makes the repair safe.
-// The substitution happens on the CLOSED representation, where the two binders
-// are genuinely distinct, so renaming one cannot capture the other. This is the
-// locally nameless representation earning its keep a second time, in a pass
-// that had quietly assumed names were unique.
-func openFresh(t *core.Term, taken map[string]bool, mangle func(string) string) (
-	body *core.Term, raw []string, out []string) {
-
-	raw = make([]string, len(t.Params))
-	out = make([]string, len(t.Params))
-	args := make([]*core.Term, len(t.Params))
-	for i, p := range t.Params {
-		cand := p
-		for k := 2; taken[mangle(cand)]; k++ {
-			cand = fmt.Sprintf("%s%d", p, k)
-		}
-		taken[mangle(cand)] = true
-		raw[i], out[i] = cand, mangle(cand)
-		args[i] = core.Name(cand)
-	}
-	return t.OpenWith(args), raw, out
-}
-
 // checkKept holds `kept` to a callback parameter, whose function it is of, and to a host
 // whose own closure lives as long as something holds it. On LLVM a function a C call
 // keeps needs its code lifted and its storage static (llvm.md §6c), at a parameter not
@@ -5486,24 +5069,6 @@ func (tg *Target) SameHostType(a, b string) bool {
 	return oka && okb && sa != "" && sa == sb
 }
 
-// BufferRoot follows a threaded buffer back to the name it came from.
-// `(set (set b i v) j w)` writes to `b`, and a program with two live buffers —
-// examples/json/tree.oro is the first — needs them told apart.
-func BufferRoot(t *core.Term) string {
-	for t != nil {
-		if t.Kind == core.KName {
-			return t.Name
-		}
-		if t.Kind == core.KApp && len(t.Kids) == 4 && t.Kids[0].Kind == core.KName &&
-			(t.Kids[0].Name == "set" || strings.HasSuffix(t.Kids[0].Name, ".set")) {
-			t = t.Kids[1]
-			continue
-		}
-		return ""
-	}
-	return ""
-}
-
 // allocSpellings are how a target may spell "give me n bytes", most preferred
 // first. Found the way findEq finds equality — by the LAST SEGMENT of a
 // declared name — so a target that already declares an allocator declares
@@ -5618,15 +5183,6 @@ func (tg *Target) checkExterns() error {
 		}
 	}
 	return nil
-}
-
-// LoadProgram loads a program for this target as the drivers do: its imports
-// resolved in dirs and the target's library directories, and the target's own
-// definitions (D_T) glued in. Since fallible declarations became definitions
-// (retract.go), a program loaded without D_T no longer sees them.
-func (tg *Target) LoadProgram(forms []core.Form, dirs ...string) (*core.Program, []*core.Term, error) {
-	all := append(append([]string(nil), dirs...), tg.LibDirs...)
-	return core.LoadWithDefs(forms, core.SearchPath(all), tg)
 }
 
 // showSets renders a list of sets as J writes them, for a message.
@@ -6470,4 +6026,33 @@ func (tg *Target) envStructs(e *core.Env) {
 			}
 		}
 	}
+}
+
+// LoadTarget reads a target from a FILE or a DIRECTORY.
+//
+// A directory holds one `(target NAME …)` form per file, merged — which is what
+// lets a target's surface be organised the way the host organises itself, one
+// file per package, instead of one file that grows without bound. build.md §4
+// and modules.md both recorded "a target is still one file rather than a
+// directory" as not-yet-built; this is it.
+//
+// Merging is a union with no precedence: two files declaring the same primitive
+// is an error, because silently taking one would make a target's meaning depend
+// on filename order.
+func LoadTarget(path string) (*Target, error) {
+	im := core.NewImports() // one load (core.Imports)
+	tg, err := loadFragment(im, path)
+	if err != nil {
+		return nil, err
+	}
+	if err := tg.glueIn(im, filepath.Dir(strings.TrimSuffix(path, string(filepath.Separator))), path,
+		map[string]bool{filepath.Base(strings.TrimSuffix(path, ".oro")): true}); err != nil {
+		return nil, err
+	}
+	tg.LibDirs = siblingLib(path)
+	if err := tg.finish(func(err error) error { return fmt.Errorf("%s: %w", path, err) }); err != nil {
+		return nil, err
+	}
+	tg.sealLoad()
+	return tg, nil
 }

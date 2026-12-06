@@ -30,52 +30,6 @@ func TestBoolSugarDesugars(t *testing.T) {
 	}
 }
 
-// The conditional folds when its condition is known — which is conditional
-// compilation with no preprocessor, and the first evaluation reduction does.
-func TestStaticConditionFolds(t *testing.T) {
-	env := &Env{Prim: map[string]bool{"if": true, "log": true, "add": true}}
-	for _, c := range []struct{ src, want string }{
-		{`if true { 1 } else { 2 }`, `1`},
-		{`if false { 1 } else { 2 }`, `2`},
-		{`true && p`, `p`},
-		{`false || p`, `p`},
-		{`!!true`, `true`},
-		{`if false { 1 } else if true { 2 } else { 3 }`, `2`},
-		{`if q { 1 } else { 2 }`, `(if q 1 2)`},
-	} {
-		term, err := ReadTerm(c.src)
-		if err != nil {
-			t.Fatalf("%s: %v", c.src, err)
-		}
-		env.Prim["p"], env.Prim["q"] = true, true
-		got, err := Normalize(term, env, DefaultFuel)
-		if err != nil {
-			t.Errorf("%s: %v", c.src, err)
-			continue
-		}
-		if got.String() != c.want {
-			t.Errorf("%s\n got %s\nwant %s", c.src, got, c.want)
-		}
-	}
-}
-
-// An untaken branch is dropped even when it is impure, and that is sound for a
-// different reason than beta's: the branch does not run.
-func TestUntakenBranchIsDroppedEvenWhenImpure(t *testing.T) {
-	env := &Env{Prim: map[string]bool{"if": true, "log": true}} // log is NOT pure
-	term, err := ReadTerm(`if false { log(1) } else { 2 }`)
-	if err != nil {
-		t.Fatal(err)
-	}
-	got, err := Normalize(term, env, DefaultFuel)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got.String() != "2" {
-		t.Errorf("got %s, want 2", got)
-	}
-}
-
 // A NEGATED CONDITION IS A SWAP (booleans.md §4.3).
 //
 //	if (¬c) a b  =  if c b a

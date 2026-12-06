@@ -1015,11 +1015,6 @@ func IsTupleBinder(p string) bool { return p == TupleBinder || IsRelevantBinder(
 // prefix, since hygiene may number a nested one apart.
 func IsRelevantBinder(p string) bool { return strings.HasPrefix(p, RelevantBinder) }
 
-// Unit is the term `(tuple)` reads as: 1's one value (data.md §3.6).
-func Unit() *Term {
-	return Fn([]string{TupleBinder}, &Term{Kind: KApp, Kids: []*Term{Name(TupleBinder)}})
-}
-
 // Slots are a variant's payload slots: one per distinct payload type of the
 // declaration, in declaration order, and at least one, so that every value of
 // every variant is a tuple of at least two components and an enum keeps the
@@ -1777,24 +1772,6 @@ func rangePremise(ty string, n *Term) *Term {
 		}
 	}
 	return out
-}
-
-// RangeClaim is what a range claims of t, nil where ty is none.
-func RangeClaim(ty string, t *Term) *Term { return rangeClaim(ty, t) }
-
-// ClaimRange makes the result's set, a range the reader saw by a name, the claim it is.
-func (s *Sig) ClaimRange(ty string) {
-	if s.ResultRange != nil || len(s.Results) > 1 {
-		return
-	}
-	if c := rangeClaim(ty, Name(ResultName)); c != nil {
-		s.ResultRange = c
-		if s.Ensures == nil {
-			s.Ensures = c
-		} else {
-			s.Ensures = conj(s.Ensures, c)
-		}
-	}
 }
 
 // rangeClaim is what a range CLAIMS of a name: every finite end, each an

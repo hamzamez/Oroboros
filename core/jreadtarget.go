@@ -14,16 +14,6 @@ import (
 // inclusion `implements`, the model's data in its words. A definition inside a
 // fragment is a program's, read by ReadProgram and carried as D's term.
 
-// ReadTarget reads a target file in J into today's raw forms. target is the
-// target its directory names (ADR 0064 item 2), "" for a library's fragment
-// file, whose `provides` names its own.
-// dir is the file's directory and root the repository: an imported module
-// is read from beside the file or from root/lib, to know which of its names are
-// sets.
-func ReadTarget(src, target, dir, root string) ([]*Term, error) {
-	return readTarget(nil, src, target, dir, root)
-}
-
 func readTarget(im *Imports, src, target, dir, root string) ([]*Term, error) {
 	toks, err := lex(src)
 	if err != nil {
@@ -1712,3 +1702,13 @@ func (p *parser) cOutsAhead(params []string) map[string]bool {
 // declWords begin a declaration at a line's start in a target file.
 var declWords = map[string]bool{"fn": true, "set": true, "repr": true, "module": true, "use": true,
 	"provides": true, "realize": true, "fact": true, "}": true}
+
+// ReadTarget reads a target file in J into today's raw forms. target is the
+// target its directory names (ADR 0064 item 2), "" for a library's fragment
+// file, whose `provides` names its own.
+// dir is the file's directory and root the repository: an imported module
+// is read from beside the file or from root/lib, to know which of its names are
+// sets.
+func ReadTarget(src, target, dir, root string) ([]*Term, error) {
+	return readTarget(nil, src, target, dir, root)
+}

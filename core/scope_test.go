@@ -1,7 +1,6 @@
 package core
 
 import (
-	"strings"
 	"testing"
 )
 
@@ -61,23 +60,6 @@ func TestTheCoreFormIsUntouched(t *testing.T) {
 	} {
 		if got := mustRead(t, c.src).String(); got != c.want {
 			t.Errorf("%s read as %s, want %s", c.src, got, c.want)
-		}
-	}
-}
-
-// A STATE NAME IS BOUND ONCE IN ITS REGION (ADR 0054 item 2, spec/j.md §2.6):
-// bound again, it would hide the first; the loader refuses it naming the rule.
-func TestAStateNameIsBoundOncePerRegion(t *testing.T) {
-	for _, src := range []string{
-		`fn f(n) { var a := array { 0 : _ ∈ 0..n-1 }; var a := array { 0 : _ ∈ 0..n-1 }; a }`,
-		`fn f(n) { var c := 0; var c := 1; c }`,
-	} {
-		forms, err := Read(src)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if _, _, err := Load(forms); err == nil || !strings.Contains(err.Error(), "hides") {
-			t.Errorf("%s: want the second binder refused, got %v", src, err)
 		}
 	}
 }

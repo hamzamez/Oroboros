@@ -92,7 +92,6 @@ func TestABufferWrittenInAnOrderedHost(t *testing.T) {
 	}{
 		{"no lending variant", &emit.PlantNoLendVariant, js, "R3: the buffer h is mentioned by a function"},
 		{"no lent buffer", &core.PlantBufferLendRefused, js, "R3: the buffer h is mentioned by a function"},
-		{"the lent length dropped", &emit.PlantLentLengthDropped, js, "x < len(#lp1) does not follow"},
 	} {
 		*fault.on = true
 		target := "js"

@@ -39,39 +39,6 @@ func TestLoopDesugars(t *testing.T) {
 	}
 }
 
-// A loop's `again` is BOUND, so it is not residual.
-//
-// This is the bug that made `build` refuse every program containing a loop
-// while `gen` accepted them: Residual read free names and `again` is not a
-// primitive, so `oro` and `gen` were happy and the one command that produces a
-// binary reported `not in normal form for target "go": again`. ADR 0015 was
-// validated entirely through `gen`, and nothing built a binary until the
-// windows target needed one.
-func TestAgainIsNotResidual(t *testing.T) {
-	body, err := ReadTerm(`fn(n) { loop i = 0 { lt(i, n) -> again(add(i, 1)); else -> i } }`)
-	if err != nil {
-		t.Fatalf("read: %v", err)
-	}
-	env := &Env{Prim: map[string]bool{"lt": true, "add": true, "loop": true, "if": true}}
-	if left := Residual(body, env); len(left) != 0 {
-		t.Errorf("residual should be empty, got %v", left)
-	}
-	// An `again` outside any loop is still free, and still reported.
-	loose, err := ReadTerm(`f(again(1))`)
-	if err != nil {
-		t.Fatalf("read: %v", err)
-	}
-	found := false
-	for _, n := range Residual(loose, env) {
-		if n == "again" {
-			found = true
-		}
-	}
-	if !found {
-		t.Error("an `again` with no enclosing loop should be residual")
-	}
-}
-
 // A NESTED LOOP'S `again` IS ITS OWN. A literal loop bound by a clause that then
 // jumps was refused for the inner loop's `again`, as if it jumped out of the
 // outer clause; an `again` that really is inside an expression still is.

@@ -174,6 +174,11 @@ func codeWords(t *testing.T) map[string]bool {
 	for k := range coreNames {
 		w[k] = true
 	}
+	// Σ_L, the names the language interprets (ADR 0160), every one the evaluator's: since the reducer's deletion its own switches
+	// no longer spell them for the syntactic reading above (reducerdel-2026-12-06 §4d)
+	for k := range core.LanguageSignature {
+		w[k] = true
+	}
 	// An injected name is a word; its KIND (`table-set`, `map-keys`, `ascribe`) is
 	// not, since parseStructural refuses every kind but structuralKinds.
 	for _, p := range coreStructural {

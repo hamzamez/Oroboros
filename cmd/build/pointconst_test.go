@@ -1,6 +1,7 @@
 package main
 
 import (
+	"oroboros/eval"
 	"testing"
 
 	"oroboros/ir"
@@ -90,9 +91,9 @@ func TestAStaticNumeralIsNeverReleased(t *testing.T) {
 		"export fn main() {\n    loop i = 0 {\n        i < 6 -> { print.print_str(decimal(pick(i % 2) + i)); again(i + 1) }\n        else -> ()\n    }\n}\n"
 	const want = "18446744073709551616 -340282366920938463463374607431768211455 18446744073709551618 " +
 		"-340282366920938463463374607431768211453 18446744073709551620 -340282366920938463463374607431768211451"
-	old := ir.KeepThreshold
-	ir.KeepThreshold = 1
-	defer func() { ir.KeepThreshold = old }()
+	old := eval.OutlineAt
+	eval.OutlineAt = 1
+	defer func() { eval.OutlineAt = old }()
 	if got, err := runOnMayFail(t, src, "windows"); err != nil || got != want {
 		t.Errorf("a kept function returning constants should print %s, got %q, %v", want, got, err)
 	}

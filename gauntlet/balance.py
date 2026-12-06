@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """THE BALANCE OF EFFORT, counted as assessment-2026-10-03 §3.1 defines it.
 
-    python gauntlet/balance.py [--nodes] [REV ...]        default: HEAD
+    python gauntlet/balance.py [--nodes] [--before-eval] [REV ...]        default: HEAD
 
 Reads each revision from git, so a past assessment's table can be recounted:
-  compiler            raw lines of .go under core/, emit/, ir/ (subdirectories included), tests included
+  compiler            raw lines of .go under core/, emit/, ir/, eval/ and presburger/ (subdirectories included), tests
+                      included: the compiler that ships, the evaluator its staging and the Omega test and the simplex its
+                      prover's procedures (assessment-2026-12-06 §5 item 5). --before-eval counts core/, emit/ and ir/
+                      alone, the definition every assessment up to 2026-12-06's used.
   of which tests      the same, files ending _test.go
   Oroboros written    lines of code of .oro under examples/ and lib/: no blank lines, no comment-only lines
                       (`;` today's comment, `//` J's)
@@ -40,10 +43,11 @@ def code(text):
             n += 1
     return n
 
-def count(rev):
+def count(rev, before_eval=False):
     fs = files(rev)
-    r = {k: 0 for k in ["compiler", "tests", "core", "emit", "ir", "oroboros", "acceptance", "targets", "survey",
-                        "layer", "extended", "iranalysis"]}
+    tops = ("core", "emit", "ir") if before_eval else ("core", "emit", "ir", "eval", "presburger")
+    r = {k: 0 for k in ["compiler", "tests", "core", "emit", "ir", "eval", "presburger", "oroboros", "acceptance", "targets",
+                        "survey", "layer", "extended", "iranalysis"]}
     largest, lname = 0, ""
     layer = {"emit/interval.go", "emit/refine.go", "emit/linear.go", "emit/monotone.go"}
     extended = layer | {"emit/fact.go", "emit/content.go", "emit/component.go"}
@@ -52,7 +56,7 @@ def count(rev):
         if not f:
             continue
         top = f.split("/")[0]
-        if f.endswith(".go") and top in ("core", "emit", "ir"):
+        if f.endswith(".go") and top in tops:
             n = raw(blob(rev, f))
             r["compiler"] += n
             r[top] += n
@@ -97,11 +101,13 @@ def nodes(rev):
 
 args = sys.argv[1:]
 with_nodes = "--nodes" in args
-args = [a for a in args if a != "--nodes"]
+before_eval = "--before-eval" in args
+args = [a for a in args if a not in ("--nodes", "--before-eval")]
 for rev in args or ["HEAD"]:
-    r = count(rev)
+    r = count(rev, before_eval)
     print(f"== {rev}")
-    print(f"compiler {r['compiler']}  tests {r['tests']}  core {r['core']}  emit {r['emit']}  ir {r['ir']}")
+    print(f"compiler {r['compiler']}  tests {r['tests']}  core {r['core']}  emit {r['emit']}  ir {r['ir']}" +
+          ("" if before_eval else f"  eval {r['eval']}  presburger {r['presburger']}"))
     print(f"emit:core {r['emit']/r['core']:.2f}  (emit+ir):core {(r['emit']+r['ir'])/r['core']:.2f}  overall {r['compiler']/max(r['oroboros'],1):.1f}:1")
     print(f"oroboros {r['oroboros']}  largest {r['largest']} {r['largest_name']}  acceptance {r['acceptance']}")
     print(f"targets {r['targets']}  survey {r['survey']}  layer {r['layer']}  extended {r['extended']}  ir-analysis {r['iranalysis']}")

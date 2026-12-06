@@ -36,62 +36,6 @@ import (
 // ranged parameter must not narrow a counter that reads it, or the counter
 // overflows at 255 while the language says integers do not.
 
-// The type half. This is the refusal ADR 0019 recorded, and it is a refusal of
-// a LEGAL program: the syntax parses and then every use of the parameter is a
-// type error.
-func TestScalarRangeIsAnInt(t *testing.T) {
-	tg, err := LoadTarget("../targets/go")
-	if err != nil {
-		t.Fatal(err)
-	}
-	body := mustRead(t, "fn(n) { go.`*`(n, n) }")
-	if err := CheckAgainstSig(tg, "sq", sigOf(t, "0..1000"), body); err != nil {
-		t.Fatalf("a declared range was refused where `int` is required: %v\n"+
-			"A range IS an int (core.ValueType). It says what the value is, not "+
-			"what operations accept it.", err)
-	}
-}
-
-// EFFECT (1) MUST NOT BECOME EFFECT (3), and the honest version of that claim
-// is narrower than the one this test was first written to make.
-//
-// It first asserted that a buffer storing `n*1000`, for `n` declared 0..255,
-// must NOT narrow. It narrowed to four bytes, and the compiler was right: the
-// premise gives `n*1000 ∈ [0, 255000]`, which fits an int32, and deriving a
-// buffer's element width from what its stores can hold is exactly what
-// elemwidth's write side is for. So a scalar's declared range now propagates
-// through arithmetic into representation selection, which is a gain rather than
-// a leak — and the test was wrong, which is the correct way round.
-//
-// What must NOT happen is the thing `core.ValueType` exists to prevent: the
-// range becoming the width of the value ITSELF. A parameter declared 0..255 is
-// an integer that happens to satisfy a bound, so it is passed in the host's own
-// word and it is `int` to every operation. Both halves are pinned here, and the
-// second half is what stops "normalise a range to int" being implemented as
-// "accept anything".
-func TestAScalarRangeIsAnIntNotAWidth(t *testing.T) {
-	tg, err := LoadTarget("../targets/go")
-	if err != nil {
-		t.Fatal(err)
-	}
-	sig := sigOf(t, "0..255")
-	body := mustRead(t, "fn(n) { go.`*`(n, n) }")
-
-	// It IS an int: an integer operation accepts it.
-	if err := CheckAgainstSig(tg, "sq", sig, body); err != nil {
-		t.Fatalf("a 0..255 parameter was refused by an integer operation: %v", err)
-	}
-
-	// And it is not a licence to accept anything: a float operation must still
-	// refuse it. Without this the check above passes under a `compatible` that
-	// gave up rather than one that normalised.
-	f := mustRead(t, "fn(n) { go.`f*`(n, n) }")
-	if fErr := CheckAgainstSig(tg, "sq", sig, f); fErr == nil {
-		t.Error("a 0..255 parameter was accepted where f64 is required; " +
-			"normalising a range to `int` must not weaken the checker")
-	}
-}
-
 // A RANGE IN THE RESULT POSITION IS THE DUAL, a guarantee: its test is
 // TestARangedResultIsChecked in ensures_ir_test.go, where the IR decides it.
 

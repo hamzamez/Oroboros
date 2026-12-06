@@ -132,6 +132,10 @@ func (q *query) defined(r *read) {
 	v := presburger.Var(r.name)
 	for _, c := range x.tabs[r.t] {
 		if !c.dead && !q.off[c] {
+			if c.row != nil {
+				q.rowAt(c, r)
+				continue
+			}
 			x.assumes(c)
 			q.add(c.of(r.i, v, x.length(r.t), nil))
 		}
@@ -303,7 +307,8 @@ func (x *prover) tableCands(s *Stmt, goals []presburger.Lin, root func(V) V) []*
 			}
 		}
 	}
-	return out
+	// and what each row the loop writes holds (tablerows.go, docs/rows-research.md)
+	return append(out, x.rowCands(s, root)...)
 }
 
 func elemOf(t string) string {
@@ -328,6 +333,9 @@ func (x *prover) keeps(c *cand, r *Region, at int, vs []V) (ok bool) {
 			ok = false
 		}
 	}()
+	if c.row != nil {
+		return x.keepsRow(c, r, at, vs)
+	}
 	k := x.newVar(nil)
 	x.skolems = append(x.skolems, k)
 	i := presburger.Var(k)

@@ -571,24 +571,6 @@ func (tg *Target) cSize(ll string) (int64, error) {
 	return 0, fmt.Errorf("an LLVM %s has no size this layout states", ll)
 }
 
-// FieldLayout is a C type's fields in their C order with each one's offset,
-// and its size and alignment: what clang's layout is compared with.
-func (tg *Target) FieldLayout(name string) ([]string, []int64, int64, int64, error) {
-	k, _, ok := tg.CStruct(name)
-	if !ok {
-		return nil, nil, 0, 0, fmt.Errorf("%s has no C layout", name)
-	}
-	f, err := tg.fold(k)
-	if err != nil {
-		return nil, nil, 0, 0, err
-	}
-	offs := make([]int64, len(f.fields))
-	for i, fl := range f.fields {
-		offs[i] = fl.off
-	}
-	return tg.Layouts[k].Fields, offs, f.size, f.align, nil
-}
-
 // optionPrims registers the loader's primitives an Option leaf of the record
 // rec needs at a C struct (ADR 0164, core/outcell.go): a C string's bytes, NULL
 // at each kind, and NULL's test, the LLVM layer's own `null` and `is_null`
@@ -624,4 +606,22 @@ func (tg *Target) optionLeafPrims(leaves []string) {
 		}
 	}
 	sort.Strings(tg.Names)
+}
+
+// FieldLayout is a C type's fields in their C order with each one's offset,
+// and its size and alignment: what clang's layout is compared with.
+func (tg *Target) FieldLayout(name string) ([]string, []int64, int64, int64, error) {
+	k, _, ok := tg.CStruct(name)
+	if !ok {
+		return nil, nil, 0, 0, fmt.Errorf("%s has no C layout", name)
+	}
+	f, err := tg.fold(k)
+	if err != nil {
+		return nil, nil, 0, 0, err
+	}
+	offs := make([]int64, len(f.fields))
+	for i, fl := range f.fields {
+		offs[i] = fl.off
+	}
+	return tg.Layouts[k].Fields, offs, f.size, f.align, nil
 }

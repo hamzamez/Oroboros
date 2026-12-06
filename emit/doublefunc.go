@@ -134,8 +134,6 @@ var PlantRecipOneCorrection bool
 // PlantDoubleNoCarry drops the theory's carry out of a sum's low digit: TestTheDoubleWordsTheoryIsTheIntegers must see a wrong sum.
 var PlantDoubleNoCarry bool
 
-type doubleKey struct{ fn string }
-
 // PlantPairKernelHost multiplies two of the pair's digits as the host's product, as the theory at width 64 does: on JavaScript a
 // product of two 32-bit digits passes the word, 2^53, so the decision refuses it (TestThePairIsItsTheory).
 var PlantPairKernelHost bool

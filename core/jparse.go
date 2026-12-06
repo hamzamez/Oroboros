@@ -2711,7 +2711,6 @@ const (
 	pPrefix
 	pPow
 	pPost
-	pAtom
 )
 
 // mapGraph reads `map { k : v, … }`, a map given by its graph (spec/j.md §2,

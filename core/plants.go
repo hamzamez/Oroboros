@@ -32,18 +32,6 @@ func RegisterPlants(pkg string, vars map[string]any) {
 	}
 }
 
-// PlantNames are the registered switches' names, sorted.
-func PlantNames() []string {
-	registryMu.Lock()
-	defer registryMu.Unlock()
-	var out []string
-	for n := range registry {
-		out = append(out, n)
-	}
-	sort.Strings(out)
-	return out
-}
-
 // ActivePlants is π's canonical name: the switches not at their zero value,
 // sorted and joined, "" when none is on. A function-valued switch is active
 // when it is set; any other is named with its value.
@@ -66,20 +54,6 @@ func ActivePlants() string {
 	return strings.Join(on, ",")
 }
 
-// SetPlant switches the registered planted fault named pkg.name (`ir.plantFuseFault`) and gives what restores it: for a test
-// in another package, which cannot name an unexported switch.
-func SetPlant(name string, on bool) func() {
-	registryMu.Lock()
-	v, ok := registry[name]
-	registryMu.Unlock()
-	if !ok || v.Kind() != reflect.Bool {
-		panic("no planted fault " + name)
-	}
-	was := v.Bool()
-	v.SetBool(on)
-	return func() { v.SetBool(was) }
-}
-
 // PlantsFromEnv switches on each registered planted fault ORO_PLANTS names, comma-separated as ActivePlants writes them: a
 // test of a process sets the process's switches through its environment (ir's tests run cmd/gen, assessment-2026-12-06 §5
 // item 2). A bool by its name, a string by name=value; a name none registered is skipped; unset, nothing changes.
@@ -100,4 +74,30 @@ func PlantsFromEnv() {
 			v.SetString(value) // a set of names, `;`-separated where a switch holds several (ir.PlantNatCalled)
 		}
 	}
+}
+
+// PlantNames are the registered switches' names, sorted.
+func PlantNames() []string {
+	registryMu.Lock()
+	defer registryMu.Unlock()
+	var out []string
+	for n := range registry {
+		out = append(out, n)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// SetPlant switches the registered planted fault named pkg.name (`ir.plantFuseFault`) and gives what restores it: for a test
+// in another package, which cannot name an unexported switch.
+func SetPlant(name string, on bool) func() {
+	registryMu.Lock()
+	v, ok := registry[name]
+	registryMu.Unlock()
+	if !ok || v.Kind() != reflect.Bool {
+		panic("no planted fault " + name)
+	}
+	was := v.Bool()
+	v.SetBool(on)
+	return func() { v.SetBool(was) }
 }

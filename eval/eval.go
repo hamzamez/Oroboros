@@ -1316,6 +1316,7 @@ func (e *ev) call(t App, en *env) (Val, []Val) {
 		if k, ok := e.p.Variadic[g.Name]; ok && len(as) >= k {
 			as = e.gather(as, k)
 		}
+		e.spreadsTaken(g.Name, as)
 		if d, ok := e.p.Borrows[g.Name]; ok {
 			if _, own := f.(clo); !own || !e.borrowing(f) {
 				return threaded{f, d, g.Name}, as
@@ -1324,9 +1325,34 @@ func (e *ev) call(t App, en *env) (Val, []Val) {
 		if d, ok := e.p.Cells[g.Name]; ok {
 			return celled{f, d, g.Name}, as
 		}
+	} else {
+		e.spreadsTaken(g.Name, as)
 	}
 	return f, as
 }
+
+// A SPREAD IS A VARIADIC CALL'S LIST (spec/variadic.md §3, ADR 0046): `xs...` passes a table as the list of a variadic call,
+// and stands only as the one argument after its fixed ones, which gather takes. One left among a call's arguments was written
+// where no list stands: refused, as the old compiler's loader refused it, where the evaluator had read it as xs (`go.text(s...)`
+// as `go.text(s)`; reducerdel-2026-12-06 §4b). PlantSpreadAnywhere reads it as xs again.
+func (e *ev) spreadsTaken(name string, as []Val) {
+	if PlantSpreadAnywhere {
+		return
+	}
+	for _, a := range as {
+		if _, ok := a.(word); ok {
+			at := "a call"
+			if name != "" {
+				at = core.ShowName(name) + "'s call"
+			}
+			e.refuse("in %s: `xs...` passes a table as a variadic call's list, and stands only as that call's argument after its "+
+				"fixed ones (spec/variadic.md)", at)
+		}
+	}
+}
+
+// PlantSpreadAnywhere reads a spread outside a variadic call's list as its table (TestAVariadicCallIsTheWordItsArgumentsSpell).
+var PlantSpreadAnywhere bool
 
 // component is a store into a component of an element, `t[i][k] := x`: the element with that component x, stored whole.
 func (e *ev) component(t App, en *env) (Val, []Val, bool) {
@@ -1484,6 +1510,11 @@ func (e *ev) gather(as []Val, k int) []Val {
 			return append(out, w.x)
 		}
 	}
+	for _, a := range as[k:] {
+		if _, ok := a.(word); ok && !PlantSpreadAnywhere {
+			e.refuse("`xs...` is the whole list of a variadic call, so it stands alone after the fixed arguments (spec/variadic.md)")
+		}
+	}
 	return append(out, graph{append([]Val(nil), as[k:]...)})
 }
 
@@ -1589,6 +1620,14 @@ func (e *ev) apply(f Val, as []Val) Val {
 					e.refuse("a tuple of %d has no component %d", len(f.vs), l.t.Int)
 				}
 				return f.vs[l.t.Int]
+			}
+			// A PRODUCT IS TAKEN APART BY A PATTERN OF ITS ARITY: (x₁, …, xₙ) is λk. k x₁ … xₙ, and `(a, b) = p` applies p to
+			// λ(a, b), so a pattern of m names over n components is the eliminator at the wrong arity. Said as the pattern it is
+			// (reducerdel-2026-12-06 §4b: `(n, e) = fmt.Sscan(s, out Int)`, three values, was "a function of 2 argument(s) is
+			// given 3"). PlantPatternArityUnsaid says it as the function's arity again.
+			if k, ok := as[0].(clo); ok && len(k.lam.Params) != len(f.vs) && !PlantPatternArityUnsaid {
+				e.refuse("a pattern of %d name(s) takes apart a value of %d components: a product is its components, each "+
+					"named once (products.md)", len(k.lam.Params), len(f.vs))
 			}
 			return e.apply(as[0], f.vs)
 		}
@@ -2026,3 +2065,6 @@ func (e *ev) discarding(x Exp, en *env, relevance bool) Val {
 // PlantChoiceAppliedWhole and PlantDiscardedChoiceJoined undo the two commuting conversions of a choice
 // (TestAChoiceMovesWhereItIsNeeded).
 var PlantChoiceAppliedWhole, PlantDiscardedChoiceJoined bool
+
+// PlantPatternArityUnsaid says a pattern's arity as a function's (TestACellParameterTakesACell).
+var PlantPatternArityUnsaid bool

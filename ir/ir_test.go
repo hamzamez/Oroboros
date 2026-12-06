@@ -454,20 +454,6 @@ func TestLinearityAcrossIterations(t *testing.T) {
 	}
 }
 
-// TestLoweringRefusesWhatItDoesNotKnow: the IR has no opaque operation
-// (spec §8.1), so a closure is a lowering error that names it.
-func TestLoweringRefusesWhatItDoesNotKnow(t *testing.T) {
-	tg, _ := compile(t, "examples/native/dot.oro", "go")
-	term, err := core.ParseTerm("(fn (x) (fn (y) y))")
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, err = Lower(tg, "closure", nil, term, Options{})
-	if err == nil || !strings.Contains(err.Error(), "closure") {
-		t.Fatalf("want a refusal naming the closure, got %v", err)
-	}
-}
-
 // TestRestrictNeedsItsPremise: L13's rewrite fires where an assumption
 // discharges len X ≤ len Y (dot's `where`), and not on the spec §9.4 witness,
 // where every read is proven and nothing relates the two lengths.

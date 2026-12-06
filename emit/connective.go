@@ -25,28 +25,3 @@ type Connective struct {
 	Op   string // "and", "or", or "not"
 	Args []*core.Term
 }
-
-func connective(tgt *Target, t *core.Term) (Connective, bool) {
-	if t.Kind != core.KApp || t.Op().Kind != core.KName {
-		return Connective{}, false
-	}
-	if p, ok := tgt.Prims[t.Op().Name]; !ok || p.Kind != "cond" {
-		return Connective{}, false
-	}
-	a := t.Args()
-	if len(a) != 3 {
-		return Connective{}, false
-	}
-	lit := func(k *core.Term, want bool) bool {
-		return k.Kind == core.KBool && k.IsTrue() == want
-	}
-	switch {
-	case lit(a[1], false) && lit(a[2], true):
-		return Connective{Op: "not", Args: []*core.Term{a[0]}}, true
-	case lit(a[2], false):
-		return Connective{Op: "and", Args: []*core.Term{a[0], a[1]}}, true
-	case lit(a[1], true):
-		return Connective{Op: "or", Args: []*core.Term{a[0], a[2]}}, true
-	}
-	return Connective{}, false
-}

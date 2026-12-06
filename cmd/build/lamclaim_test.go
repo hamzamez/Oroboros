@@ -1,9 +1,8 @@
 package main
 
 import (
+	"oroboros/eval"
 	"testing"
-
-	"oroboros/ir"
 )
 
 // A CLAIMED λ COMPUTES WHAT ITS BODY COMPUTES (ADR 0158): lifting it to a
@@ -41,9 +40,9 @@ func TestAClaimedLambdaComputesItsBody(t *testing.T) {
 	}
 	// KEPT AS A FUNCTION (ADR 0113): the lifted definition is an ordinary one,
 	// printed under its name where windows keeps definitions
-	old := ir.KeepThreshold
-	ir.KeepThreshold = 1
-	defer func() { ir.KeepThreshold = old }()
+	old := eval.OutlineAt
+	eval.OutlineAt = 1
+	defer func() { eval.OutlineAt = old }()
 	if got, err := runOnMayFail(t, src, "windows"); err != nil || got != want {
 		t.Errorf("windows, every definition kept: claimed λs should print %s, got %q, %v", want, got, err)
 	}

@@ -35,11 +35,11 @@ is dispatched on: the token classes, and **comments**, which are gap rather than
 ([comments.md](comments.md), [ADR 0024](../decisions/0024-comments-are-erased.md), j.md §1.2). It is
 tested by `core/comment_test.go` and the J reader's tests.
 
-**Result: 211 words of the core**, and j.md §1.4's keywords.
+**Result: 214 words of the core**, and j.md §1.4's keywords.
 
 | status | count |
 |---|---:|
-| `specified` — a spec states it | 176 |
+| `specified` — a spec states it | 179 |
 | `recorded` — only research, a result document or code comments | 24 |
 | `reserved` — refused, and specified as owed | 3 |
 | `refused` — an old spelling, refused naming the new one | 11 |
@@ -163,6 +163,7 @@ A target may not declare one, and declaring one is an **error**.
 | `=` | specified — the diagonal of every first-order sort (ADR 0186); J's `==` | [match.md](match.md) |
 | `+`, `-`, `*`, `/`, `%`, `<`, `<=`, `>`, `>=` | specified — found per target by spelling | [integers.md](integers.md) |
 | `&`, `\|`, `⊕`, `~`, `<<`, `>>`, `mod` | specified — found per target by spelling; on JavaScript per result window (ADR 0082) | [integers.md](integers.md) §0b |
+| `^`, `÷`, `round` | specified — `^` the power, the monoid homomorphism n ↦ xⁿ of (ℕ, +) into (ℤ, ·) under `where n >= 0` (ADR 0185); `÷` the quotient in ℚ, exact (ADR 0188); `round(S, e, mode)` a number's one lossy operation, onto S (ADR 0086). Words of Σ_L the inventory missed until the reducer's deletion moved their reading to the evaluator (reducerdel-2026-12-06) | [numbers.md](numbers.md), [ADR 0185](../decisions/0185-the-power-is-the-monoid-homomorphism-of-n-into-z.md), [ADR 0188](../decisions/0188-the-numeric-sort-is-the-field-q.md) |
 | `table`, `len` | specified — `table`, a table by its rule, J's `array { e : k ∈ 0..n-1 }`; `len` the same in J | [tables.md](tables.md) |
 | `alloc`, `set` | specified — `set`, a store into a live buffer, J's `b[i] := v` | [tables.md](tables.md), [ADR 0018](../decisions/0018-immutable-values-linear-buffers.md) |
 | `local` | specified — a scope of local state, J's `var x := e` in a block: a binder initialized by a table is a buffer; by anything else, a cell, written in program order and translated into loop variables at load, so nothing below the loader sees one | [local.md](local.md) |

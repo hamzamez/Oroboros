@@ -1,9 +1,8 @@
 package main
 
 import (
+	"oroboros/eval"
 	"testing"
-
-	"oroboros/ir"
 )
 
 // A KEPT CALL IS NO OPERATION OF THE TARGET'S (ADR 0160). A program's
@@ -34,9 +33,9 @@ func TestAKeptCallIsNoOperationOfTheTarget(t *testing.T) {
 	if _, err := runOnMayFail(t, src, "go"); !says(err, want+"|[i] is an indexing, and i < 5 is false here") {
 		t.Fatalf("inlined, the read past the table must be refused: %v", err)
 	}
-	old := ir.KeepThreshold
-	ir.KeepThreshold = 1
-	defer func() { ir.KeepThreshold = old }()
+	old := eval.OutlineAt
+	eval.OutlineAt = 1
+	defer func() { eval.OutlineAt = old }()
 	if got, err := runOnMayFail(t, src, "windows"); !says(err, want+"|[i] is an indexing, and i < 5 is false here") {
 		t.Errorf("with lt kept, the read past the table must be refused as it is inlined: got %q, %v", got, err)
 	}

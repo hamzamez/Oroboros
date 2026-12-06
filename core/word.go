@@ -53,9 +53,6 @@ func (w Word) ContainsU(lo, hi *big.Int) bool {
 	return (w.Unsigned || w.Pair) && lo.Sign() >= 0 && hi.Cmp(maxU64) <= 0
 }
 
-// Has reports v ∈ w.
-func (w Word) Has(v int64) bool { return w.Lo <= v && v <= w.Hi }
-
 func (w Word) String() string {
 	if w.Unsigned {
 		return fmt.Sprintf("[%d, %d] and [0, 18446744073709551615]", w.Lo, w.Hi)

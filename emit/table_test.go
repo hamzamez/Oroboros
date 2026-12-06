@@ -2,7 +2,6 @@ package emit
 
 import (
 	"testing"
-
 )
 
 // docs/spec/tables.md, the emitters' half. INDEXING IS APPLICATION, so `(a i)`

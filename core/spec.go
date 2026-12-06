@@ -1,8 +1,6 @@
 package core
 
 import (
-	"fmt"
-	"sort"
 	"strings"
 )
 
@@ -26,9 +24,6 @@ type Specs interface {
 
 // PlantSpecComputed lets a spec stand in a computation (TestASpecIsTheLogics).
 var PlantSpecComputed bool
-
-// PlantSpecInvariant lets a spec stand in a loop's invariant.
-var PlantSpecInvariant bool
 
 // SpecClaim is the claim t with each spec in Bool its equation.
 func SpecClaim(t *Term, sp func(string) (bool, bool)) *Term {
@@ -105,111 +100,4 @@ func QualifySpecs(t *Term, mod string, uses map[string]string, bound map[string]
 		out.Kids[i] = QualifySpecs(k, mod, uses, bound, sp)
 	}
 	return &out
-}
-
-// specClaims reads the program's claims so, and refuses a spec anywhere else.
-func specClaims(p *Program, terms []*Term, th TargetTheory) error {
-	s, ok := th.(Specs)
-	if !ok {
-		return nil
-	}
-	claim := func(t *Term, mod string) *Term {
-		return SpecClaim(QualifySpecs(t, mod, nil, nil, s.Spec), s.Spec)
-	}
-	var walk func(t *Term, mod string) (*Term, error)
-	walk = func(t *Term, mod string) (*Term, error) {
-		if t == nil {
-			return nil, nil
-		}
-		if t.Kind == KName {
-			if is, _ := s.Spec(t.Name); is && !PlantSpecComputed {
-				return nil, fmt.Errorf("%s is the logic's: a spec with no body is computed by nothing, and stands only in a "+
-					"`where`, an `ensure` or an `assert` (ADR 0200)", ShowName(t.Name))
-			}
-			return t, nil
-		}
-		if len(t.Kids) == 0 {
-			return t, nil
-		}
-		out := *t
-		out.Kids = append([]*Term(nil), t.Kids...)
-		for i, k := range t.Kids {
-			if IsRequireWhere(t) && i == 2 && t.Kids[1].Kind == KStr {
-				switch t.Kids[1].Str {
-				case AssertDef:
-					out.Kids[i] = claim(k, mod)
-					continue
-				case LoopInvariantDef:
-					if n := specIn(k, mod, s); n != "" && !PlantSpecInvariant {
-						return nil, fmt.Errorf("%s is the logic's, and a loop's `invariant` holds it past the call it is a fact of: "+
-							"state it in the header of what reads it (ADR 0200)", ShowName(n))
-					}
-					out.Kids[i] = claim(k, mod)
-					continue
-				}
-			}
-			x, err := walk(k, mod)
-			if err != nil {
-				return nil, err
-			}
-			out.Kids[i] = x
-		}
-		return &out, nil
-	}
-	for _, q := range p.Order {
-		x, err := walk(p.Defs[q], moduleName(q))
-		if err != nil {
-			return fmt.Errorf("%s: %w", ShowName(q), err)
-		}
-		p.Defs[q] = x
-	}
-	for i, t := range terms {
-		x, err := walk(t, "")
-		if err != nil {
-			return err
-		}
-		terms[i] = x
-	}
-	var qs []string
-	for q := range p.Sigs {
-		qs = append(qs, q)
-	}
-	sort.Strings(qs)
-	for _, q := range qs {
-		c := p.Sigs[q] // in place: the header is this program's, and others hold it
-		for _, f := range []**Term{&c.Where, &c.Written, &c.Ensures, &c.Claim} {
-			if specIn(*f, moduleName(q), s) != "" {
-				*f = claim(*f, moduleName(q))
-			}
-		}
-	}
-	return nil
-}
-
-func moduleName(q string) string {
-	if i := strings.LastIndex(q, "."); i > 0 {
-		return q[:i]
-	}
-	return ""
-}
-
-// specIn is a spec t names, or "".
-func specIn(t *Term, mod string, s Specs) string {
-	if t == nil {
-		return ""
-	}
-	if t.Kind == KName {
-		for _, n := range []string{t.Name, qualify(mod, t.Name)} {
-			if is, _ := s.Spec(n); is {
-				return n
-			}
-		}
-		return ""
-	}
-	for _, k := range t.Kids {
-		if n := specIn(k, mod, s); n != "" {
-			return n
-		}
-	}
-	return ""
 }

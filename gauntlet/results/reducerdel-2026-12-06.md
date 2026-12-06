@@ -111,3 +111,81 @@ kept tests of `table`, `multiwhere`, `portable`, `fact`, `golang`, `tally_regres
 - Owed: a correct program refused, found looking for a second witness: `p = case dialogs.pick_open('none) { 'some(q) -> q;
   'none -> array { 65, 0 } }` then `CreateFileA(p, …)` owes ∃ i : p(i) == 0, which holds on each arm (the host's `ensure`, the
   literal's 0) and is not decided of their join.
+
+## Step 4b: the old pipeline deleted, and what nothing that ships reaches
+
+The old pipeline's entry points are deleted: `ir.Entry` and its `entry`, `ir.DecideMarks`, each printer's `FromResidual`,
+`ir.Keep` and the kept-definition builder, `emit.Refine`, `emit.CheckSignatures` and the old type checker (`Check`,
+`CheckAgainstSig`), the old linearity check (`CheckLinear`), `ir.Lower` of a residual, and `gauntlet/factoring` (a
+build-ignored measurement of the reducer's normal forms, its findings in factoring-2026-11-11). The printers' tests moved
+first: Go's, the JVM's and JavaScript's `print` compile by the evaluator (an external test file each, since `eval` imports
+the printers), the LLVM tests that compile a program in an external file too (`ir/llvm/llvm_compile_test.go`), the entry with
+the functions it calls, kept as functions as `gen` writes the module.
+
+Then what nothing reaches, by two instruments: a declaration no non-test file names (a sweep, round by round, to a fixed
+point, the plants' registry regenerated each round and read as no reference), and a function or method no shipping binary
+holds (every `cmd` and every build-ignored script the check runs, 14 binaries built with inlining off, their symbols by
+`go tool nm`: 505 functions and methods held by none). What only tests read was judged one by one: kept where it is test
+API (`LoadTarget`, `NatCallee`, `DoubleInstance`, `LimbInstance`, `FieldLayout`, `Func.Origin`, …), deleted with its test where
+it tested the old route alone.
+
+## What step 4b found
+
+- **A spread anywhere was read as its table**: `go.text(s...)`, a spread at a call that takes no list, compiled as
+  `go.text(s)`. The rule (spec/variadic.md §3, ADR 0046: `xs...` stands only as a variadic call's list) was the old loader's
+  (`core.variadicCalls`), which the evaluator never ran; its test read the loader's verdict (`tg.LoadProgram`), not the
+  compiler's. The evaluator refuses it now where a call leaves a spread untaken, and a spread beside other list arguments
+  (`TestASpreadStandsOnlyAsAVariadicsList`, `eval.PlantSpreadAnywhere`). Of the old loader's other checks the evaluator holds
+  each in its own words: a spec computed and in an invariant (ADR 0200), a segment a host writes (ADR 0132), a pure arrow's
+  argument (ADR 0178), addresses (ADR 0084).
+- **Tests that could not fail**: `ir.LastKept()` was empty since `ir.Keep` had no caller, so five `cmd/build` assertions
+  `!LastKept()[f]` held of anything; `ir.KeepThreshold`, set by five tests to keep every definition, was read by nothing (the
+  evaluator keeps by outlining after IR_P, `ir/outline.go`). The threshold is now the evaluator's own dial, `eval.OutlineAt`
+  (default 8, unchanged), which those five tests set to 1; the `LastKept` assertions are deleted, and the one test made of
+  nothing else (`TestAKeptFunctionReadsItsTablesAtItsWidths`). `setclaim`'s planted block searched the error for its whole
+  alternation, `|` included, which no message holds.
+- **Faults whose rule was gone**: 16 planted faults read by tests alone once their rules were cut (the old route's), and two
+  before it, `ir.PlantDeadArmAsks` (its rule removed at a6dc5b9c, the switch left) and `ir.PlantConstantClaimUndecided`
+  (declared, read by nothing). Each test that planted one beside the evaluator's own fault keeps the evaluator's; a fault
+  alone is deleted with its check, said where. The faults: emit 244 → 88, ir 349 → 314, eval 95 → 96 (the spread's).
+- **Messages the old loader said better**, said now: `fmt.Println(bs..., n)` was "a choice gives eval.word" (the evaluator's
+  own type's name), and is the spread's rule; `(n, e) = fmt.Sscan(s, out Int)`, three values bound to two names, was "a
+  function of 2 argument(s) is given 3", and is a pattern's, "a pattern of 2 name(s) takes apart a value of 3 components": a
+  product is λk. k x₁ … xₙ, so a pattern at another arity is its eliminator at the wrong one (`eval.PlantPatternArityUnsaid`).
+
+## Paid and bought (step 4b)
+
+- Lines: the compiler 24,110 deleted and 140 added (emit 35,902 → 16,363 lines, ir 54,556 → 50,494), the tests 1,377 deleted
+  and 450 added; 26 files deleted. The refinement layer's procedures (`farkas`, the content facts, `monotone`), the old type
+  checker and its linearity, the residual's marks and their discharge, and `ir/lower.go`'s residual lowering are gone; what of
+  `emit` stays is the target loader, its declarations' checks, the theories' sources and the layouts.
+- Emission: unchanged (the check's emission step), proofs and refusals unchanged but the spread's (no corpus program spreads
+  outside a variadic). `gen` 14,340,608 → 14,302,208 bytes: the linker had dropped the dead code already, so compile time does
+  not move; what is bought is a compiler that is what runs.
+
+## Step 4d: core's reducer deleted
+
+With nothing outside `core` calling it, the β/δ reducer (`core.Normalize`, its `normalize`, `Load` and `LoadWith` of a
+program for it, the residual's helpers) and every pass that only it fed (the old loader's `lower`: the state translation into
+the threaded core, the records erased by the lens laws, the cells and slots of kept λs, the variadic rewrite, the specs' and
+segments' checks the evaluator holds in its own words) are deleted. By the same reachability pass, run on `core`: 541
+functions and methods in no shipping binary, of which the trees' 59 methods in `abs.go` are interface markers the linker drops
+and were kept; the other 482 cut at once, and none was needed back by the compiler. Restored for the tests, as test API: the
+readers (`ReadTerm`, `ParseTerm`, `ReadAll`, `ReadTarget`), the faults' switches (`PlantNames`, `SetPlant`), `Dec.Double`.
+Kept whole: `core/usage.go`, 𝒰 on core terms (spec/abstract.md's usage homomorphism, ADR 0043's relevance), reached by no
+shipping path since the evaluator decides relevance by its own walk, and tested on its own; whether the evaluator's relevance
+is 𝒰's is owed. The reducer's own tests went with it: 198 test functions, 14 files whole.
+
+- **The inventory read its words from the reducer's switches** (`emit/inventory_test.go`): with the reducer gone it lost
+  `abandon`, `inf` and `sup`, which the evaluator interprets as before. Its tables now read Σ_L itself
+  (`core.LanguageSignature`, ADR 0160), the names the language interprets, and that showed three words the document had never
+  listed: `^` (ADR 0185), `÷` (ADR 0188) and `round` (ADR 0086), now rows of docs/spec/inventory.md (211 → 214 words).
+
+## Paid and bought (step 4d)
+
+- Lines: `core` 35,140 → 19,184 (16,278 deleted, 474 added, the restored functions moved), its tests 4,424 deleted; the faults
+  228 → 76.
+- With 4b: 46,707 lines deleted and 1,287 added over 185 files; the compiler that ships is what the repository holds.
+- Emission, proofs and refusals: the full check (2026-12-06, after the machine's owner gave it back) passes every step,
+  emission byte-identical on every program and target, 15,533 of 15,535 operations and 2,564 of 2,885 loops; refusals unchanged
+  but the spread's (4b). Compile time 0.99–1.01× serially on eight programs (rows-2026-12-06's table, the same build).

@@ -1,21 +1,19 @@
-package golang
+package golang_test
 
 import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"sort"
 	"strings"
 	"testing"
 
 	"oroboros/core"
 	"oroboros/emit"
-	"oroboros/ir"
+	"oroboros/eval"
 )
 
-// print runs gen's front half on a source and prints every export through the
-// IR (FromResidual), as `gen -printer ir` does. It skips the legality step, so
-// it is for sources that pass it; checked says -checked's rewrite is wanted.
+// print compiles a source by the compiler that ships, as `gen` does, and answers every export's printed Go in order; checked
+// says -checked's traps are wanted. (Until step 4b it lowered the reducer's residual itself, reducerdel-2026-12-06.)
 func print(t *testing.T, src string, checked bool) string {
 	t.Helper()
 	src = filepath.Join("..", "..", src)
@@ -24,6 +22,7 @@ func print(t *testing.T, src string, checked bool) string {
 		t.Fatal(err)
 	}
 	dirs := []string{filepath.Dir(src), filepath.Join("..", "..", "lib")}
+	emit.ResetImports()
 	tg, err := emit.LoadTargetLayers("go", layers, dirs)
 	if err != nil {
 		t.Fatal(err)
@@ -35,56 +34,32 @@ func print(t *testing.T, src string, checked bool) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	forms, err := core.ReadEntry(string(text), src)
+	forms, err := core.ReadModule(string(text), src, core.ModulePath(src, nil))
 	if err != nil {
 		t.Fatal(err)
 	}
-	prog, _, err := core.LoadWithDefs(forms, core.SearchPath(dirs), tg)
+	r, err := core.LoadResolved(forms, core.SearchPath(dirs), tg)
 	if err != nil {
 		t.Fatal(err)
 	}
-	env, err := tg.Env(prog)
+	us, err := eval.Compile(tg, r, "t", checked, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	reqs := emit.InstallRequires(env, prog)
-	exports := append([]string(nil), prog.Exports...)
-	sort.Strings(exports)
 	var out strings.Builder
-	for _, q := range exports {
-		name := "t-" + q[strings.LastIndex(q, ".")+1:]
-		nf, err := core.Normalize(prog.Defs[q], env, core.DefaultFuel)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if nf, err = emit.DischargeRequires(reqs, tg, name, prog.Sigs[q], nf,
-			func(x *core.Term) (*core.Term, error) { return ir.DischargeRanges(tg, prog.Sigs[q], x) }); err != nil {
-			t.Fatal(err)
-		}
-		// THE DECIDED PATH, as the drivers take it: under -checked the decision
-		// writes `trap` where an operation is not proven.
-		f, err := ir.Lower(tg, name, prog.Sigs[q], nf, ir.Options{Decided: true})
-		if err != nil {
-			t.Fatal(err)
-		}
-		if _, err := ir.SelectNumbers(tg, f); err != nil { // as Entry does
-			t.Fatal(err)
-		}
-		ir.Decide(tg, f, checked)
-		// a trapped operation's checked form is a term (templates-research §3),
-		// inlined by the interpretation, as Entry applies it
-		if n, err := ir.RealizeOps(tg, f); err != nil {
-			t.Fatal(err)
-		} else if n > 0 {
-			ir.Decide(tg, f, checked)
-		}
-		code, err := FromFunc(tg, f)
-		if err != nil {
-			t.Fatal(err)
-		}
-		out.WriteString(code)
+	for _, u := range us {
+		out.WriteString(u.Code)
 	}
 	return out.String()
+}
+
+// plantOnce is s with its one occurrence of old replaced by new (plant_test.go's, for this external file).
+func plantOnce(t testing.TB, s, old, new string) string {
+	t.Helper()
+	if n := strings.Count(s, old); n != 1 {
+		t.Fatalf("the planted rewrite's fragment %q occurs %d times, not once: restate the fault", old, n)
+	}
+	return strings.Replace(s, old, new, 1)
 }
 
 // mutateTarget, when set, changes the loaded target: a planted fault's hook.

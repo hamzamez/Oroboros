@@ -1,23 +1,22 @@
-package java
+package java_test
 
 import (
 	"context"
 	"os"
 	"os/exec"
 	"path/filepath"
-	"sort"
 	"strings"
 	"testing"
 	"time"
 
 	"oroboros/core"
 	"oroboros/emit"
-	"oroboros/ir"
+	"oroboros/eval"
 )
 
-// print runs gen's front half on a source and prints every export through the
-// IR, as `gen -printer java` does, into one class.
-func print(t *testing.T, src, class string) string {
+// units compiles a source by the compiler that ships, as `gen` does, and answers every export's printed text by its name.
+// (Until step 4b the test lowered the reducer's residual itself, reducerdel-2026-12-06.)
+func units(t *testing.T, target, src string) map[string]string {
 	t.Helper()
 	src = filepath.Join("..", "..", src)
 	layers, err := emit.SearchPath(src, filepath.Join("..", "..", "targets"))
@@ -25,7 +24,8 @@ func print(t *testing.T, src, class string) string {
 		t.Fatal(err)
 	}
 	dirs := []string{filepath.Dir(src), filepath.Join("..", "..", "lib")}
-	tg, err := emit.LoadTargetLayers("java", layers, dirs)
+	emit.ResetImports()
+	tg, err := emit.LoadTargetLayers(target, layers, dirs)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -33,39 +33,29 @@ func print(t *testing.T, src, class string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	forms, err := core.ReadEntry(string(text), src)
+	forms, err := core.ReadModule(string(text), src, core.ModulePath(src, nil))
 	if err != nil {
 		t.Fatal(err)
 	}
-	prog, _, err := core.LoadWithDefs(forms, core.SearchPath(dirs), tg)
+	r, err := core.LoadResolved(forms, core.SearchPath(dirs), tg)
 	if err != nil {
 		t.Fatal(err)
 	}
-	env, err := tg.Env(prog)
+	us, err := eval.Compile(tg, r, "t", false, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	reqs := emit.InstallRequires(env, prog)
-	exports := append([]string(nil), prog.Exports...)
-	sort.Strings(exports)
 	funcs := map[string]string{}
-	for _, q := range exports {
-		name := q[strings.LastIndex(q, ".")+1:]
-		nf, err := core.Normalize(prog.Defs[q], env, core.DefaultFuel)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if nf, err = emit.DischargeRequires(reqs, tg, name, prog.Sigs[q], nf,
-			func(x *core.Term) (*core.Term, error) { return ir.DischargeRanges(tg, prog.Sigs[q], x) }); err != nil {
-			t.Fatal(err)
-		}
-		code, err := FromResidual(tg, name, prog.Sigs[q], nf)
-		if err != nil {
-			t.Fatal(err)
-		}
-		funcs[name] = code
+	for _, u := range us {
+		funcs[u.Name] = u.Code
 	}
-	return emit.JavaFile(class, funcs)
+	return funcs
+}
+
+// print is every export printed into one class, as `gen` writes a `.java` file.
+func print(t *testing.T, src, class string) string {
+	t.Helper()
+	return emit.JavaFile(class, units(t, "java", src))
 }
 
 func has(t *testing.T, code, want, why string) {
@@ -97,11 +87,11 @@ func TestTheMeasuredShapes(t *testing.T) {
 		t.Errorf("dot's index is not Java's int (a cast at every access):\n%s", dot)
 	}
 	code := print(t, "ir/testdata/java-shapes.oro", "Shapes")
-	sum := method(t, code, "last")
+	sum := method(t, code, "tLast")
 	if strings.Contains(sum, "(int)") {
 		t.Errorf("an index proven below 2³¹ takes a cast:\n%s", sum)
 	}
-	sq := method(t, code, "square")
+	sq := method(t, code, "tSquare")
 	has(t, sq, "int v", "n lies in Java's int, and a parameter is held as its range says")
 	has(t, sq, "(long) ", "n·n leaves int, so it is computed in long")
 }
@@ -123,9 +113,9 @@ func TestTheScalarRepresentationRuns(t *testing.T) {
 	main := `public final class Main {
 	public static void main(String[] args) {
 		StringBuilder b = new StringBuilder();
-		for (int n = 0; n < 4; n++) b.append(Shapes.swapSum(n)).append(' ');
-		b.append(Shapes.square(100000)).append(' ');
-		b.append(Shapes.last(new short[]{5, 6, 7}, 3));
+		for (int n = 0; n < 4; n++) b.append(Shapes.tSwapSum(n)).append(' ');
+		b.append(Shapes.tSquare(100000)).append(' ');
+		b.append(Shapes.tLast(new short[]{5, 6, 7}, 3));
 		System.out.println(b);
 	}
 }

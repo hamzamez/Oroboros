@@ -1,7 +1,6 @@
 package ir
 
 import (
-	"errors"
 	"fmt"
 	"math/big"
 	"strings"
@@ -29,24 +28,6 @@ import (
 // The refusal of an unproven operation, the size refusal and the shift
 // selection follow in the driver, which knows whether `-checked` was asked for
 // and how it reports.
-
-// DecideMarks decides every contract mark in a unit's residual (ADR 0028) and
-// returns the residual without them, or the first obligation nothing proves:
-// a literal by evaluation, a range on the IR's intervals, and what is left in
-// the refinement layer. A residual with no mark is returned as it is.
-//
-// It is the one place the three routes are put together. Every path from a
-// residual to emitted text goes through it: ir.Entry, each backend's
-// FromResidual, and the drivers, which call emit.DischargeRequires themselves
-// to report on the way. all is the program's signatures, for the one set it
-// enforces above the word; nil enforces none, which proves less.
-func DecideMarks(tg *emit.Target, name string, sig *core.Sig, nf *core.Term, all []*core.Sig) (*core.Term, error) {
-	if !emit.HasRequireMarks(nf) {
-		return nf, nil
-	}
-	return emit.DischargeRequires(emit.RequiresOf(tg.Word, all...), tg, name, sig, nf,
-		func(x *core.Term) (*core.Term, error) { return DischargeRanges(tg, sig, x) })
-}
 
 // NoteKind is which step a note comes from, so a driver can phrase it.
 type NoteKind int
@@ -77,37 +58,6 @@ func (n Note) Say(name string) string {
 		return fmt.Sprintf("%s: %d operation(s) or conversion(s) in the unsigned word", name, n.N)
 	}
 	return n.Text
-}
-
-// Entry takes one entry point through the pipeline. name is the unit's name,
-// for messages and the checks; irName is the lowered function's. note receives
-// each note as it is made, so a refusal later still follows the notes before it.
-//
-// WHICH DEFINITIONS ARE KEPT NEVER CHANGES A VERDICT (ADR 0102, P4): a call of
-// a program function whose arguments are not in its parameters' sets inlines
-// that instance, and the entry is taken through the pipeline again, at most
-// once per instance, so the program is accepted wherever inlining accepts it.
-func Entry(tg *emit.Target, name, irName string, sig *core.Sig, nf *core.Term, all []*core.Sig,
-	checked bool, note func(Note)) (*Func, *Legality, error) {
-	if note == nil {
-		note = func(Note) {}
-	}
-	sig, err := EntryHeader(tg, name, sig)
-	if err != nil {
-		return nil, nil, err
-	}
-	inline := map[string]bool{}
-	for {
-		f, leg, err := entry(tg, name, irName, sig, nf, all, checked, note, inline)
-		var cs *CallSetError
-		if err == nil || PlantNoInlineFallback || !errors.As(err, &cs) || inline[cs.instance()] {
-			if err == nil {
-				err = AddressInferred(tg, name, sig, f)
-			}
-			return f, leg, err
-		}
-		inline[cs.instance()] = true
-	}
 }
 
 // EntryHeader is an entry point's header as the target holds it.
@@ -230,191 +180,6 @@ func AddressInferred(tg *emit.Target, name string, sig *core.Sig, f *Func) error
 		}
 	})
 	return bad
-}
-
-func entry(tg *emit.Target, name, irName string, sig *core.Sig, nf *core.Term, all []*core.Sig,
-	checked bool, note func(Note), inline map[string]bool) (*Func, *Legality, error) {
-	// A TYPING MARK (ADR 0137) is the type checker's, and no other pass reads
-	// it: the residual with its marks is kept for the checker below, and every
-	// pass reads it erased.
-	var typed *core.Term
-	tsig := sig // the header before products are flattened, as typed is
-	// A CALL'S SORT CLAIM (ADR 0154) is a typing mark from here on, whoever
-	// reduced the residual: a driver's DischargeRequires made it one already.
-	nf = emit.TypingWheresAsMarks(nf)
-	if emit.HasTypingMarks(nf) {
-		typed, nf = nf, emit.EraseTypingMarks(nf)
-	}
-	// AN OBLIGATION IS DECIDED BEFORE ANYTHING ELSE READS THE RESIDUAL. A driver
-	// that reports on the marks decides them itself, first, and then there are
-	// none here; any other caller's are decided now, by the same routes.
-	nf, err := DecideMarks(tg, name, sig, nf, all)
-	if err != nil {
-		return nil, nil, err
-	}
-	if nfl, fsig, k, err := emit.FlattenProducts(tg, sig, nf); err != nil {
-		return nil, nil, fmt.Errorf("%s: %w", name, err)
-	} else if k > 0 {
-		nf, sig = nfl, fsig
-		note(Note{Kind: NoteFlattened, N: k})
-	}
-	plan, err := emit.PlanBig(tg, sig, nf, all...)
-	if err != nil {
-		return nil, nil, fmt.Errorf("%s: %w", name, err)
-	}
-	plan.Inline = inline
-	// A BUFFER HOLDING A C STRING IS ONE (ADR 0168): a call whose C-string
-	// argument is a byte table is its declaration's buffer variant, chosen by
-	// the argument's sort, before the residual is checked and its obligations
-	// decided; the typing marks' copy alike
-	nf = emit.CStringBuffers(tg, sig, nf)
-	checking := emit.KeepSortAscriptions(tg.Word, plan.Holds(), nf)
-	if plan.Holds() {
-		nf = emit.EraseWordAscriptions(tg.Word, nf)
-	} else {
-		nf = emit.EraseAscriptionsButClaims(tg.Word, nf)
-	}
-	// Check the residual before emitting it (docs/spec/types.md). On Go and
-	// Java the host would catch most of this; on JavaScript nothing would. It
-	// reads the residual with a buffer's declared sort still on it.
-	// A PARAMETER'S SORT IS ITS DECLARED SET'S, not only what its uses demand: at `s == ""` it
-	// was untyped when the operand was read, and an integer after
-	ascribed := checking
-	if !PlantParamSortFromUse {
-		ascribed = emit.AscribeParams(sig, checking)
-	}
-	plain := emit.Check(tg, name, ascribed)
-	// THE TYPING MARKS, each a binding of its claim nothing reads, checked on
-	// the residual as it was before the passes above took it apart. A call's
-	// claim (ADR 0154) stands before the body it is a call of, so where the
-	// first refusal in the program's order is one, it is reported at the call;
-	// any other is the plain check's.
-	if typed != nil {
-		if err := emit.Check(tg, name, emit.CStringBuffers(tg, nil, emit.TypingMarksAsLets(emit.AscribeParams(tsig, emit.KeepSortAscriptions(tg.Word, plan.Holds(), typed))))); err != nil {
-			var at *emit.ClaimAtError
-			switch {
-			case errors.As(err, &at):
-				// the claim alone: the frames around it are the residual's
-				// shape, a library's inside, not what the program wrote
-				return nil, nil, fmt.Errorf("%s: %w", name, at)
-			case plain == nil:
-				return nil, nil, fmt.Errorf("%w (the claim of a binding nothing reads, decided where it is written: ADR 0137)", err)
-			}
-		}
-	}
-	if plain != nil {
-		return nil, nil, plain
-	}
-	// ADR 0018's linearity, checked on the residual rather than by a type.
-	if err := emit.CheckLinear(nf, tg, sig); err != nil {
-		return nil, nil, fmt.Errorf("%s: %w", name, err)
-	}
-	// The refinement layer: every index and divisor obligation
-	// (docs/spec/refinements.md), on the residual with each kept call opaque.
-	notes, err := emit.Refine(tg, name, sig, opaqueKeptCalls(tg, nf, regOf(tg).keptOn))
-	if err != nil {
-		return nil, nil, err
-	}
-	for _, n := range notes {
-		note(Note{Kind: NoteRefine, Text: n})
-	}
-	// THE DECISION (ADR 0032 step 4, spec §7).
-	f, err := Lower(tg, irName, sig, nf, Options{Decided: true})
-	if f != nil {
-		f.unstated = sig == nil || sig.Unstated
-	}
-	if err != nil {
-		return nil, nil, err
-	}
-	if err := checkMapKeys(tg, f); err != nil {
-		return nil, nil, fmt.Errorf("%s: %v", name, err)
-	}
-	// W18, A WINDOW IS NOT READ PAST ITS END (window.go), on the function as it was
-	// lowered, every call where the program wrote it
-	if err := CheckWindows(tg, f); err != nil {
-		return nil, nil, fmt.Errorf("%s: %v", name, err)
-	}
-	// THE NUMBERS OF N (ADR 0086, numbers.go): each value of a decimal grid
-	// held as its numerator, and each operation of N and each rounding
-	// rewritten into integer operations, which the decision below proves.
-	if _, err := SelectNumbers(tg, f); err != nil {
-		return nil, nil, fmt.Errorf("%s: %v", name, err)
-	}
-	// FUSION (ADR 0082 item 3): a term under `mod 2ⁿ` computed wrapping,
-	// before the decision, which would count its intermediates.
-	Fuse(tg, f)
-	leg := DecideExpanded(tg, f, checked)
-	// A POSTCONDITION on an exported definition is an obligation: the caller
-	// is outside the program, so the body is the only evidence there is. It is
-	// decided HERE, on ℤ's facts, before any representation is chosen: a
-	// representation is an abstraction function (ADR 0083), so the value the
-	// claim is about is the same on every one, and past this point a value
-	// held above the word is a host call's, whose fact is ⊤
-	// (resultclaim-2026-11-02).
-	// A CLAIM THE INTERVALS DO NOT STATE, a formula or arithmetic relating the
-	// result to the parameters, is decided on the residual by the logic (ADR
-	// 0145), and the intervals decide the result's range alone. CheckEnsures
-	// itself refuses what it cannot decide, so no caller that skips this step
-	// accepts a claim unchecked.
-	ens := sig
-	if emit.FormulaClaim(tg, sig) {
-		if err := emit.DecideClaim(tg, name, sig, nf); err != nil {
-			return nil, nil, err
-		}
-		s := *sig
-		s.Ensures = sig.ResultRange
-		ens = &s
-	}
-	if err := CheckEnsures(tg, f, ens); err != nil {
-		// THE INTERVALS FORGET RELATIONS: a claim they do not establish is
-		// decided by the logic before it is refused (emit.DecideRangeClaim)
-		if emit.DecideRangeClaim(tg, name, ens, nf) != nil {
-			return nil, nil, fmt.Errorf("%s: %v", name, err)
-		}
-	}
-	// A λ GIVEN TO A HOST ANSWERS IN ITS CLAIM'S RESULT (ADR 0143), decided
-	// here on ℤ's facts, as a postcondition is.
-	if err := CheckCallbackResults(tg, f); err != nil {
-		return nil, nil, fmt.Errorf("%s: %v", name, err)
-	}
-	if err := CheckCallbackEffects(tg, f); err != nil {
-		return nil, nil, fmt.Errorf("%s: %v", name, err)
-	}
-	// A YIELD INTO ℤ OF A VALUE E CAN HOLD is its digits' recombination (ADR
-	// 0153, RecombineYields), so a loop carrying it keeps it in the double word;
-	// decided again, the digits' and the recombination's facts
-	if RecombineYields(tg, f, sig) {
-		leg = Decide(tg, f, checked)
-	}
-	// D_A (exact.go): an operation the machine's readings and the double word
-	// do not hold is held exactly, on the target's own rung where the program
-	// asked for none, and reported; `-words` refuses it instead
-	if d, rep := exactDemand(tg, f, sig); len(d) > 0 {
-		f.exactDemand = d
-		if !plan.Holds() {
-			// THE REPORT where A decided: the program declared nothing above the
-			// word, and its operations past the readings are named; one that did
-			// is reported by the rung's count, as before
-			for _, t := range exactNotes(name, rep) {
-				note(Note{Kind: NoteRefine, Text: t})
-			}
-			plan = emit.BigPlan{Host: tg.HasBig(), Var: !tg.HasBig(), Signed: !tg.HasBig(), Inline: plan.Inline}
-		}
-	}
-	// THE RUNG ABOVE THE WORD: the least set of values held exactly, on the
-	// decided function's facts; decided again after, where no operation held
-	// exactly is counted.
-	if plan.Holds() {
-		if leg, err = theRung(tg, f, name, sig, plan, checked, note); err != nil {
-			return nil, nil, err
-		}
-	}
-	f.predictedE = nil // the prediction is the rung's input's
-	leg, err = afterRung(tg, f, name, sig, checked, leg, note)
-	if err != nil {
-		return nil, nil, err
-	}
-	return f, leg, nil
 }
 
 // PlantNoWordsOnImage leaves the unsigned word unchosen on ι's image, as
@@ -587,10 +352,6 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 	}
 	return leg, nil
 }
-
-// PlantParamSortFromUse types an entry point's parameter by its uses alone, as before: one
-// whose one use is `s == ""` is an integer, and the program refused (TestEqualityTypesWhatItCompares).
-var PlantParamSortFromUse bool
 
 // A RESULT THAT CLAIMS NOTHING IS HELD AS ITS YIELDS ARE (ADR 0062 item 8; the rung's rule, big.go, one row down): where every
 // yield is proven in U and one is outside S, the result is the unsigned word's, on a target whose U is its own (a pair's is

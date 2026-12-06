@@ -7,7 +7,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
 	"oroboros/eval"
 )
 
@@ -26,8 +25,7 @@ func TestASumOfAtomsIsItsUses(t *testing.T) {
 		}
 		return b.String() + "    0\n}\n"
 	}
-	steps := func(k int) int {
-		core.MostSteps()
+	steps := func(k int) {
 		got, err := runOn(t, src(k), "go")
 		if err != nil {
 			t.Fatalf("%d results: %v", k, err)
@@ -35,9 +33,8 @@ func TestASumOfAtomsIsItsUses(t *testing.T) {
 		if strings.Count(got, "n") != k {
 			t.Fatalf("%d results: the program says %q", k, got)
 		}
-		return core.MostSteps()
 	}
-	// each answers; the old reducer's steps for them, and their fault, went with it at step 5(e1)
+	// each answers; the old reducer's steps for them, and their fault, went with it at step 5(e1), its step count at 4d
 	steps(2)
 	steps(4)
 	steps(6)

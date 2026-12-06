@@ -1,12 +1,9 @@
 package main
 
 import (
-	"path/filepath"
 	"testing"
 
-	"oroboros/core"
 	"oroboros/ir"
-	"oroboros/planted"
 )
 
 // utf8Program encodes a string, reads two of its bytes, and checks the
@@ -110,29 +107,5 @@ func TestTheOrderIsLexicographic(t *testing.T) {
 		if out, err := runOn(t, orderProgram, target); err != nil || out != want {
 			t.Errorf("%s: printed %q, %v; want %s", target, out, err, want)
 		}
-	}
-}
-
-// A KEPT FUNCTION READS ITS TABLES AT ITS PARAMETERS' WIDTHS (ADR 0187, on
-// windows, where order/lex's compare is kept): a string's bytes at its
-// Array(Int) are no call it can take, and P4 inlines the call; and a class
-// holding two widths is two representations, refused, though every table is a
-// `ptr`. A call given a rule is inlined too, the rule fused. THE PLANTED
-// FAULTS: the width unchecked at the call, refused by the class; both
-// unchecked, the bytes read eight at a time and a wrong answer; a rule kept, no
-// table to pass.
-func TestAKeptFunctionReadsItsTablesAtItsWidths(t *testing.T) {
-	const want = "-1 1 -1 1 0 -1 -1 0 1 1"
-	if !planted.Due(t) {
-		return
-	}
-	// freq's comparator, order.compare of two words' rules, on windows
-	core.PlantKeptRule = true
-	err := run("../../targets", "../../examples/io/freq.oro", "windows", filepath.Join(t.TempDir(), "freq.exe"), "../../lib", false, false, "")
-	core.PlantKeptRule = false
-	// the definition is not kept then, and the program is inlined whole, which compiles since the IR decides
-	// what it could not (putorder-2026-12-01)
-	if err == nil && len(ir.LastKept()) > 0 {
-		t.Errorf("a rule kept at the call: nothing of freq should be kept, a rule having no table to pass; kept %v", ir.LastKept())
 	}
 }

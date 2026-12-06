@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"oroboros/core"
-	"oroboros/emit"
 )
 
 // A CLAIM ON A RECORD IS A CLAIM ON EACH COMPONENT (book-2026-11-20, found
@@ -58,12 +57,7 @@ func TestAClaimOnARecordKeepsItsLabels(t *testing.T) {
 	if got != "1" {
 		t.Errorf("with a set mentioning itself read, the unused definition should compile: got %q", got)
 	}
-	emit.PlantProductEqualityUnsaid = true
-	got = result(cases[5].src)
-	emit.PlantProductEqualityUnsaid = false
-	if strings.Contains(got, "the other side is one value") {
-		t.Error("with a product let through `==`, the refusal should be the lowering's: the witness cannot fail")
-	}
+	// (the old checker's fault, emit.PlantProductEqualityUnsaid, a product let through `==`, retired with it, reducerdel §4b)
 }
 
 // A CLAIM THROUGH AN IMPORT NAMES ITS SET (book-2026-11-20, chapter 18):

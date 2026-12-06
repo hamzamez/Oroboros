@@ -1,4 +1,4 @@
-package js
+package js_test
 
 import (
 	"context"
@@ -6,19 +6,18 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
-	"sort"
 	"strings"
 	"testing"
 	"time"
 
 	"oroboros/core"
 	"oroboros/emit"
-	"oroboros/ir"
+	"oroboros/eval"
 )
 
-// print runs gen's front half on a source and prints every export through the
-// IR, as `gen -printer go,js` does.
-func print(t *testing.T, src string) string {
+// units compiles a source by the compiler that ships, as `gen` does, and answers every export's printed text by its name.
+// (Until step 4b the test lowered the reducer's residual itself, reducerdel-2026-12-06.)
+func units(t *testing.T, target, src string) map[string]string {
 	t.Helper()
 	src = filepath.Join("..", "..", src)
 	layers, err := emit.SearchPath(src, filepath.Join("..", "..", "targets"))
@@ -26,7 +25,8 @@ func print(t *testing.T, src string) string {
 		t.Fatal(err)
 	}
 	dirs := []string{filepath.Dir(src), filepath.Join("..", "..", "lib")}
-	tg, err := emit.LoadTargetLayers("js", layers, dirs)
+	emit.ResetImports()
+	tg, err := emit.LoadTargetLayers(target, layers, dirs)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -34,39 +34,29 @@ func print(t *testing.T, src string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	forms, err := core.ReadEntry(string(text), src)
+	forms, err := core.ReadModule(string(text), src, core.ModulePath(src, nil))
 	if err != nil {
 		t.Fatal(err)
 	}
-	prog, _, err := core.LoadWithDefs(forms, core.SearchPath(dirs), tg)
+	r, err := core.LoadResolved(forms, core.SearchPath(dirs), tg)
 	if err != nil {
 		t.Fatal(err)
 	}
-	env, err := tg.Env(prog)
+	us, err := eval.Compile(tg, r, "t", false, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	reqs := emit.InstallRequires(env, prog)
-	exports := append([]string(nil), prog.Exports...)
-	sort.Strings(exports)
-	var out strings.Builder
-	for _, q := range exports {
-		name := q[strings.LastIndex(q, ".")+1:]
-		nf, err := core.Normalize(prog.Defs[q], env, core.DefaultFuel)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if nf, err = emit.DischargeRequires(reqs, tg, name, prog.Sigs[q], nf,
-			func(x *core.Term) (*core.Term, error) { return ir.DischargeRanges(tg, prog.Sigs[q], x) }); err != nil {
-			t.Fatal(err)
-		}
-		code, err := FromResidual(tg, name, prog.Sigs[q], nf)
-		if err != nil {
-			t.Fatal(err)
-		}
-		out.WriteString(code)
+	funcs := map[string]string{}
+	for _, u := range us {
+		funcs[u.Name] = u.Code
 	}
-	return out.String()
+	return funcs
+}
+
+// print is every export printed into one module, as `gen` writes a `.mjs` file.
+func print(t *testing.T, src string) string {
+	t.Helper()
+	return emit.JSFile(units(t, "js", src))
 }
 
 func has(t *testing.T, code, want, why string) {
@@ -97,8 +87,8 @@ func TestTheMeasuredShapes(t *testing.T) {
 // truncating form, and JavaScript's own `/`, division in the reals, stays `/`.
 func TestDivisionIsTheTargetsIntegerDivision(t *testing.T) {
 	code := print(t, "ir/testdata/js-shapes.oro")
-	i := strings.Index(code, "function intDiv")
-	j := strings.Index(code, "function realDiv")
+	i := strings.Index(code, "function tIntDiv")
+	j := strings.Index(code, "function tRealDiv")
 	if i < 0 || j < 0 {
 		t.Fatalf("functions not found in\n%s", code)
 	}
@@ -124,7 +114,7 @@ func TestTheSwapIsAParallelMove(t *testing.T) {
 	}
 	dir := t.TempDir()
 	mod := filepath.Join(dir, "m.mjs")
-	if err := os.WriteFile(mod, []byte(code+"\nconsole.log([0,1,2,3].map(swapSum).join(' '), intDiv(7, 2), realDiv(7, 2), zeroFill(0));\n"), 0o644); err != nil {
+	if err := os.WriteFile(mod, []byte(code+"\nconsole.log([0,1,2,3].map(tSwapSum).join(' '), tIntDiv(7, 2), tRealDiv(7, 2), tZeroFill(0));\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	// a time limit, so a stalled program costs this test (timeouts-2026-11-19)

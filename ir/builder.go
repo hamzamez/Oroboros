@@ -81,9 +81,6 @@ func refuse() {
 // CallbackParams are the arguments of p that are functions the host applies during the call.
 func CallbackParams(p emit.Prim) map[int]bool { return callbackParams(p) }
 
-// Realized reports a language name whose stated first realization is a term (ADR 0089).
-func Realized(tg *emit.Target, name string) bool { return termRealized(tg, name) }
-
 // Negate and Flip are a comparison's, as a π spells it, and Rel spells one.
 func Negate(rel string) string { return negate(rel) }
 func Flip(rel string) string   { return flip(rel) }
@@ -262,9 +259,6 @@ func holdsWide(tg *emit.Target, f *Func) *core.Term {
 // PlantUnitOneComponent reads a declared `()` as one result, which the evaluator's unit, no component, does not yield
 // (TestTheUnitIsNoInteger).
 var PlantUnitOneComponent bool
-
-// PlantDeadArmAsks reads a statement the decision proves never runs as asking for the rung (TestADeadArmAsksForNoRung).
-var PlantDeadArmAsks bool
 
 // eraseWide removes the claims above the word of a function that holds nothing there: a range inside it stays a fact.
 func eraseWide(tg *emit.Target, f *Func) {

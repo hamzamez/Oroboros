@@ -1,6 +1,7 @@
-package llvm
+package llvm_test
 
 import (
+	"oroboros/ir/llvm"
 	"strings"
 	"testing"
 )
@@ -36,9 +37,9 @@ func TestSamesignIsProvenOfItsOperands(t *testing.T) {
 			t.Errorf("x ∈ %s, %s: samesign printed %v, want %v:\n%s", c.set, c.cmp, !c.flag, c.flag, got)
 		}
 	}
-	PlantSamesignAlways = true
+	llvm.PlantSamesignAlways = true
 	got, err := compile(t, src("-5..5", "x < 3"))
-	PlantSamesignAlways = false
+	llvm.PlantSamesignAlways = false
 	if err != nil || !strings.Contains(got, "icmp samesign") {
 		t.Errorf("with the fault planted x < 3 over -5..5 should take the flag, so the test reaches the rule: %v\n%s", err, got)
 	}

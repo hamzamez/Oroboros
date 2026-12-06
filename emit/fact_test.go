@@ -27,4 +27,3 @@ func TestFactAdmissionIsTheFBFragment(t *testing.T) {
 		}
 	}
 }
-

@@ -8,7 +8,6 @@ import (
 	"testing"
 
 	"oroboros/core"
-	"oroboros/emit"
 	"oroboros/planted"
 )
 
@@ -38,9 +37,9 @@ func TestALentBufferIsNoalias(t *testing.T) {
 		t.Errorf("R2 should refuse a buffer handed to one call twice, got %v", err)
 	}
 	if planted.Due(t) {
-		core.PlantR2Off, emit.PlantLoopBodyFirst = true, true
+		core.PlantR2Off = true // the old checker's emit.PlantLoopBodyFirst beside it retired with it (reducerdel §4b)
 		_, err := buildAndRunNoExec(t, aliased, "windows")
-		core.PlantR2Off, emit.PlantLoopBodyFirst = false, false
+		core.PlantR2Off = false
 		if err != nil && strings.Contains(err.Error(), "after it has already been handed on") {
 			t.Errorf("a loop's body walked before its initial values: refused still, the plant unseen: %v", err)
 		}

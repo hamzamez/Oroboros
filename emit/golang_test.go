@@ -2,7 +2,6 @@ package emit
 
 import (
 	"testing"
-
 )
 
 func TestMangle(t *testing.T) {

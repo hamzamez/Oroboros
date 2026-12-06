@@ -2,7 +2,6 @@ package core
 
 import (
 	"fmt"
-	"math/big"
 	"strings"
 )
 
@@ -489,125 +488,11 @@ const LoopInvariantDef = "a loop's invariant"
 // as it reads a claim's set, and lowering reads it as its body.
 const LoopInvariantProven = "a loop's invariant, proven"
 
-// IsProvenInvariant says whether t is a decided invariant's mark.
-func IsProvenInvariant(t *Term) bool {
-	return IsRequireWhere(t) && t.Kids[1].Kind == KStr && t.Kids[1].Str == LoopInvariantProven
-}
-
-// IsLoopInvariant says whether t is a loop's invariant's mark, decided or not.
-func IsLoopInvariant(t *Term) bool {
-	return IsProvenInvariant(t) || IsRequireWhere(t) && len(t.Kids) == 4 && t.Kids[1].Kind == KStr && t.Kids[1].Str == LoopInvariantDef
-}
-
-// ProvenFactDef labels a decided claim kept as a fact: an element claim
-// (ElementsOf) proven at a call is assumed in the call's body, as an assertion
-// joins Γ after its point (spec/abstract.md §7), so StripRequires keeps it,
-// the refinement layer reads it, and lowering reads it as its body (ADR 0170).
-const ProvenFactDef = "a proven claim"
-
-// IsProvenFact says whether t is a decided claim kept as a fact: a proven
-// invariant, or a proven element claim.
-func IsProvenFact(t *Term) bool {
-	return IsProvenInvariant(t) || IsRequireWhere(t) && t.Kids[1].Kind == KStr && t.Kids[1].Str == ProvenFactDef
-}
-
-// ElementsOf reads an element claim (ADR 0170), the formula of a ∈
-// Array(lo..hi): (#forall (.. 0 (- (len a) 1)) (fn (k) φ)), φ lo <= a(k),
-// a(k) <= hi, or both conjoined, giving a and the ends, nil where unbounded.
-// The body is read closed, its read (a′ #0.0) with a′ the set's table under
-// one more binder (a residual is locally nameless), and compared exactly,
-// since a program's own `where` of this shape may read another table.
-func ElementsOf(cond *Term) (a *Term, lo, hi *big.Int, ok bool) {
-	if cond == nil || cond.Kind != KApp || len(cond.Kids) != 3 || cond.Kids[0].Kind != KName ||
-		cond.Kids[0].Name != ForallName || cond.Kids[2].Kind != KFn || len(cond.Kids[2].Params) != 1 {
-		return nil, nil, nil, false
-	}
-	set := cond.Kids[1]
-	if set.Kind != KApp || len(set.Kids) != 3 || set.Kids[0].Kind != KName || set.Kids[0].Name != ".." ||
-		set.Kids[1].Kind != KInt || set.Kids[1].Int != 0 {
-		return nil, nil, nil, false
-	}
-	top := set.Kids[2]
-	body := cond.Kids[2].Closed()
-	var under *Term
-	switch {
-	case top.Kind == KApp && len(top.Kids) == 3 && top.Kids[0].Kind == KName && top.Kids[0].Name == "-" &&
-		top.Kids[2].Kind == KInt && top.Kids[2].Int == 1 && len(top.Kids[1].Kids) == 2 &&
-		top.Kids[1].Kind == KApp && top.Kids[1].Kids[0].Kind == KName && top.Kids[1].Kids[0].Name == "len":
-		a = top.Kids[1].Kids[1]
-		under = shift(a, 0, 1)
-	case top.Kind == KInt && !PlantElementsUnfolded:
-		// THE CLAIM MODULO THE REDUCER'S EQUATIONS: β puts a literal table where
-		// the parameter stood and δ folds len(a) − 1 to its constant, so
-		// ∀ k ∈ 0..len(a) − 1 : φ reaches here as ∀ k ∈ 0..c : φ. It is the same
-		// formula exactly when a, the table the body reads at k, is a literal of
-		// c + 1 entries: len((array e₀ … e_c)) = c + 1
-		under = literalReadIn(body)
-		if under == nil || !headIs(under, "array") || int64(len(under.Kids)-1) != top.Int+1 {
-			return nil, nil, nil, false
-		}
-		a = under // a literal table is closed: no binder to shift past
-	default:
-		return nil, nil, nil, false
-	}
-	isRead := func(t *Term) bool {
-		return t.Kind == KApp && len(t.Kids) == 2 && t.Kids[0].Equal(under) &&
-			t.Kids[1].Kind == KBound && t.Kids[1].Depth == 0 && t.Kids[1].Index == 0
-	}
-	parts := []*Term{body}
-	if headIs(body, "if") && len(body.Kids) == 4 && body.Kids[3].Kind == KBool && !body.Kids[3].IsTrue() {
-		parts = []*Term{body.Kids[1], body.Kids[2]}
-	}
-	for _, p := range parts {
-		if p.Kind != KApp || len(p.Kids) != 3 || p.Kids[0].Kind != KName || p.Kids[0].Name != "<=" {
-			return nil, nil, nil, false
-		}
-		l, isLo := closedBig(p.Kids[1])
-		h, isHi := closedBig(p.Kids[2])
-		switch {
-		case isLo && isRead(p.Kids[2]) && lo == nil:
-			lo = l
-		case isRead(p.Kids[1]) && isHi && hi == nil:
-			hi = h
-		default:
-			return nil, nil, nil, false
-		}
-	}
-	return a, lo, hi, lo != nil || hi != nil
-}
-
-// literalReadIn is the table a claim's body reads at its binder, (t #0.0), the
-// first comparison's operand, where that table is a literal; nil otherwise.
-func literalReadIn(body *Term) *Term {
-	parts := []*Term{body}
-	if headIs(body, "if") && len(body.Kids) == 4 {
-		parts = []*Term{body.Kids[1], body.Kids[2]}
-	}
-	for _, p := range parts {
-		if p.Kind != KApp || len(p.Kids) != 3 {
-			continue
-		}
-		for _, side := range p.Kids[1:] {
-			if side.Kind == KApp && len(side.Kids) == 2 && side.Kids[1].Kind == KBound &&
-				side.Kids[1].Depth == 0 && side.Kids[1].Index == 0 && headIs(side.Kids[0], "array") {
-				return side.Kids[0]
-			}
-		}
-	}
-	return nil
-}
-
 // PlantElementsUnfolded reads an element claim only in its unfolded form,
 // 0..len(a) − 1, as before: a literal passed through a definition to a host
 // loses its elements' set, and the book's histogram without its `alloc` is
 // refused again (TestAClaimIsReadModuloItsFolding).
 var PlantElementsUnfolded bool
-
-// IsInvariantMark says whether t is an invariant's mark, decided or not.
-func IsInvariantMark(t *Term) bool {
-	return IsRequireWhere(t) && t.Kids[1].Kind == KStr && t.Kids[2].Kind == KFn &&
-		(t.Kids[1].Str == LoopInvariantDef || t.Kids[1].Str == LoopInvariantProven)
-}
 
 // matchArm is a match arm's guard, its patterns' tests conjoined with its
 // `when`, and the renaming its name patterns make.

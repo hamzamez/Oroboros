@@ -49,10 +49,6 @@ const (
 	CaseCoverDef = "a case's last arm"
 )
 
-// IsAssertion reports a where-mark that is a claim the program makes at its point:
-// decided by the logic from the facts there, and in Γ after it.
-func IsAssertion(def string) bool { return def == AssertDef || def == CaseCoverDef }
-
 // PlantCaseCoverDropped takes the last arm with no obligation: a value no arm
 // matches then runs the last arm's body (TestTheLastArmIsEarned).
 var PlantCaseCoverDropped bool

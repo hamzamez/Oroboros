@@ -155,16 +155,6 @@ func (o Op) IsArith() bool { return o >= OAdd && o <= OPow }
 func (o Op) IsBit() bool { return o >= OAnd && o <= OMod }
 func (o Op) IsCmp() bool { return o >= OEq && o <= OGe }
 
-// Pure reports whether an operation is central (spec §1.1). A call's purity is
-// its primitive's declared bit, which the caller supplies.
-func (o Op) Pure() bool {
-	switch o {
-	case OSet, OInsert, OBuild, OBuildMap, OCellSet, ONew, ONewMap, OFreeze:
-		return false
-	}
-	return true
-}
-
 // Mode is an integer operation's mode (spec §4.4). MNone is IR_A's undecided
 // operation; IR_P has none (W9).
 type Mode uint8

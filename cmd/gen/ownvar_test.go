@@ -3,8 +3,6 @@ package main
 import (
 	"strings"
 	"testing"
-
-	"oroboros/emit"
 )
 
 // A FACT IS OF ITS OWN VARIABLE (the book's findings 194 and 195): two binders of one spelling, in scopes neither of which
@@ -27,7 +25,7 @@ export fn f(x ∈ 0..100, p ∈ Array(0..9)) (Int) where len(p) == 10 {
     ignore(io.print_int(t))
     b[0] + r + p[t]
 }
-`, "< len(p) does not follow", &emit.PlantSpineNamesShared},
+`, "< len(p) does not follow", nil},
 		{"a block's name and a name its continuation's pattern binds", `use io
 export fn f(x ∈ 0..100, p ∈ Array(0..9)) (Int) where len(p) == 10 {
     (b, t) = {
@@ -48,7 +46,7 @@ export fn f(x ∈ 0..100) (Int) {
     assert ∀ k ∈ 0..x : t > k
     u + (if t > 5 { 1 } else { 0 })
 }
-`, "does not follow at its point", &emit.PlantNameKeptItsPast},
+`, "does not follow at its point", nil},
 		{"a name of the value bound and the name it is bound to", `use io
 use go/os
 export fn f(x ∈ 0..100) (Int) {
@@ -56,7 +54,7 @@ export fn f(x ∈ 0..100) (Int) {
     assert ∀ k ∈ 0..x : t > k
     if t > 5 { 1 } else { 0 }
 }
-`, "does not follow at its point", &emit.PlantNameKeptItsPast},
+`, "does not follow at its point", nil},
 		{"a name of a loop's first value and the loop's variable", `use io
 use go/os
 export fn f(x ∈ 0..100) (Int) {
@@ -65,7 +63,7 @@ export fn f(x ∈ 0..100) (Int) {
         else -> again(os.Getpid(), i + 1)
     }
 }
-`, "does not follow at its point", &emit.PlantNameKeptItsPast},
+`, "does not follow at its point", nil},
 	} {
 		// the old refinement layer's words, or the evaluator's for an obligation that does not follow
 		if _, err := onGo(t, c.src); !says(err, c.want+"|, which does not follow| is false here") { // open, or refuted

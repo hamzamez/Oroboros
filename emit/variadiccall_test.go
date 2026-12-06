@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
 	"oroboros/emit"
+	"oroboros/eval"
 )
 
 // A VARIADIC CALL IS ITS DECLARATION APPLIED TO THE WORD ITS ARGUMENTS SPELL
@@ -72,9 +72,13 @@ func TestAVariadicCallIsTheWordItsArgumentsSpell(t *testing.T) {
 		{`fn f(n ∈ 0..100, s ∈ go.bytestring, bs ∈ Array(0..255)) (Int) {
     fmt.Printf()
     0
-}`, "takes 1 argument(s) before its list", false},
+}`, "Printf takes 2 argument(s), given 0", false},
 		{`fn f(n ∈ 0..100, s ∈ go.bytestring, bs ∈ Array(0..255)) (Int) {
     go.text(s...)
+    0
+}`, "stands only as that call's argument", false},
+		{`fn f(n ∈ 0..100, s ∈ go.bytestring, bs ∈ Array(0..255)) (Int) {
+    ignore(go.text(s...))
     0
 }`, "stands only as that call's argument", false},
 	} {
@@ -123,15 +127,22 @@ func TestAVariadicStatementsValueIsTheUnit(t *testing.T) {
 // entryGoLoad is entryGo returning a load error instead of failing on it.
 func entryGoLoad(t *testing.T, src string) (string, error) {
 	t.Helper()
-	tg := goNative(t)
-	forms, err := core.Read(src)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, _, err := tg.LoadProgram(forms); err != nil {
-		return "", err
-	}
-	return entryGo(t, src)
+	return entryGo(t, src) // the compiler that ships returns the load's refusal as its own
 }
 
 var _ = emit.DeclaredName
+
+// A SPREAD STANDS ONLY AS A VARIADIC CALL'S LIST (spec/variadic.md §3, ADR 0046): the old compiler's loader refused `xs...`
+// anywhere else, and the evaluator, which never ran that loader, read it as xs, so `go.text(s...)` compiled as `go.text(s)`
+// (reducerdel-2026-12-06 §4b). THE PLANTED FAULT reads it as its table again, and the call compiles.
+func TestASpreadStandsOnlyAsAVariadicsList(t *testing.T) {
+	const src = "use go\nexport fn f(s ∈ go.bytestring) (Int) {\n    ignore(go.text(s...))\n    0\n}\n"
+	if _, err := entryGo(t, src); err == nil || !strings.Contains(err.Error(), "stands only as that call's argument") {
+		t.Errorf("a spread at a call that takes no list: want it refused, got %v", err)
+	}
+	eval.PlantSpreadAnywhere = true
+	defer func() { eval.PlantSpreadAnywhere = false }()
+	if _, err := entryGo(t, src); err != nil {
+		t.Errorf("with a spread read as its table anywhere, the call should compile, so the test can see the rule: %v", err)
+	}
+}

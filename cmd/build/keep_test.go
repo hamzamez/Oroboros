@@ -7,7 +7,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
 	"oroboros/ir"
 )
 
@@ -303,8 +302,9 @@ func TestAKeptResultCarriesItsPostcondition(t *testing.T) {
 // the unsigned word (ADR 0079), outside W: that call is not the instance's
 // (CheckCallSets and ADR 0033's conversion both refuse it), so P4 inlines
 // print_int, and windows prints the hash as Go computes it. This is the rule's
-// completeness, the soundness being those two checks' own witnesses: THE
-// PLANTED FAULT leaves ℤ unnarrowed, and print_int is no longer kept.
+// completeness, the soundness being those two checks' own witnesses. (Its planted
+// fault, ℤ unnarrowed at the old compiler's kept instance, retired with ir.Keep:
+// the evaluator stages each call, reducerdel-2026-12-06 §4b.)
 func TestAnUnboundedParameterIsTheWordsAtItsInstance(t *testing.T) {
 	const word = "use win/print\n\nexport fn main() {\n    ignore(print.print_int(len(array { 1, 2, 3 }) * 7))\n}\n"
 	if out, err := buildAndRun(t, word, "windows", ""); err != nil || strings.TrimSpace(out) != "21" {
@@ -327,21 +327,14 @@ export fn main() {
 	if got, err := buildAndRun(t, src, "windows", ""); err != nil || strings.TrimSpace(got) != strconv.FormatUint(h, 10) {
 		t.Fatalf("print_int of a hash: %q, %v; want %d", got, err, h)
 	}
-	ir.PlantNoWordInstance = true
-	defer func() { ir.PlantNoWordInstance = false }()
-	if _, err := buildAndRun(t, word, "windows", ""); err != nil {
-		t.Fatal(err)
-	}
-	if ir.LastKept()["win/print.print-int"] {
-		t.Errorf("with ℤ unnarrowed: print_int kept; want it inlined, its body unproven under ℤ")
-	}
 }
 
 // A KEPT CALL ON LITERALS IS ITS VALUE (ADR 0009, 0113): width(lo, hi) is
 // kept, and width(0, 300) is a closed term, which staging evaluates to 2, so
 // t[width(0, 300)] into a table of three is proven at the call as it was
-// inlined. THE PLANTED FAULT leaves the call opaque: its caller knows only its
-// result's hull, 1..8, the index is refused with K, and P4's net empties K.
+// inlined. (Its planted fault, the call opaque under the old compiler's ir.Keep,
+// retired with it: the evaluator stages the call on literals to its value,
+// reducerdel-2026-12-06 §4b.)
 func TestAKeptCallOnLiteralsIsItsValue(t *testing.T) {
 	const src = `use win/print
 
@@ -368,14 +361,6 @@ export fn main() {
 `
 	if out, err := buildAndRun(t, src, "windows", ""); err != nil || strings.TrimSpace(out) != "30" {
 		t.Fatalf("t[width(0, 300)]: %q, %v; want 30", out, err)
-	}
-	core.PlantKeptNoFold = true
-	defer func() { core.PlantKeptNoFold = false }()
-	if _, err := buildAndRunNoExec(t, src, "windows"); err != nil {
-		t.Fatal(err)
-	}
-	if ir.LastKept()["width"] {
-		t.Errorf("with the call on literals opaque: width kept; want the net to inline it")
 	}
 }
 

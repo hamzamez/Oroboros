@@ -4,7 +4,7 @@ package eval
 
 import "oroboros/core"
 
-// 95 planted faults, registered so that a memo can key on the active ones.
+// 98 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAddressNoKind":            &PlantAddressNoKind,
@@ -42,6 +42,7 @@ func init() {
 		"PlantElementClaimUnowed":       &PlantElementClaimUnowed,
 		"PlantElemsUnassumed":           &PlantElemsUnassumed,
 		"PlantEmptyRangeEnd":            &PlantEmptyRangeEnd,
+		"PlantEntriesTwoSorts":          &PlantEntriesTwoSorts,
 		"PlantEntryAnyValue":            &PlantEntryAnyValue,
 		"PlantEntryBackUndeclared":      &PlantEntryBackUndeclared,
 		"PlantFalseUnsaid":              &PlantFalseUnsaid,
@@ -72,6 +73,7 @@ func init() {
 		"PlantNormalFormNoEta":          &PlantNormalFormNoEta,
 		"PlantOpenEndUnbound":           &PlantOpenEndUnbound,
 		"PlantOwnEachRound":             &PlantOwnEachRound,
+		"PlantPatternArityUnsaid":       &PlantPatternArityUnsaid,
 		"PlantPayloadUnowed":            &PlantPayloadUnowed,
 		"PlantProgramTableUnboxed":      &PlantProgramTableUnboxed,
 		"PlantRangeAsPair":              &PlantRangeAsPair,
@@ -84,6 +86,7 @@ func init() {
 		"PlantSetNamesUnchecked":        &PlantSetNamesUnchecked,
 		"PlantSpecComputed":             &PlantSpecComputed,
 		"PlantSpecInInvariant":          &PlantSpecInInvariant,
+		"PlantSpreadAnywhere":           &PlantSpreadAnywhere,
 		"PlantStampBlindToHosts":        &PlantStampBlindToHosts,
 		"PlantStmtResultUnbound":        &PlantStmtResultUnbound,
 		"PlantStringIndexed":            &PlantStringIndexed,

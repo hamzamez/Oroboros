@@ -1,6 +1,7 @@
-package llvm
+package llvm_test
 
 import (
+	"oroboros/ir/llvm"
 	"os"
 	"regexp"
 	"strconv"
@@ -46,9 +47,9 @@ func TestATablesPointerIsARegions(t *testing.T) {
 			t.Errorf("dereferenceable(%d) claims more than a region's length word", n)
 		}
 	}
-	PlantTableAttrWide = true
+	llvm.PlantTableAttrWide = true
 	wide := claims()
-	PlantTableAttrWide = false
+	llvm.PlantTableAttrWide = false
 	over := false
 	for _, n := range wide {
 		over = over || n > 8
@@ -95,9 +96,9 @@ func TestNoaliasIsAParametersNeverAResults(t *testing.T) {
 	if !strings.Contains(h, "ptr noalias nonnull") || resultNoalias.MatchString(h) {
 		t.Errorf("the lent buffer should be noalias and the result not: %s", h)
 	}
-	PlantNoaliasResult = true
+	llvm.PlantNoaliasResult = true
 	h = header()
-	PlantNoaliasResult = false
+	llvm.PlantNoaliasResult = false
 	if !resultNoalias.MatchString(h) {
 		t.Errorf("with the fault planted the result should take noalias, so the test reaches the rule: %s", h)
 	}

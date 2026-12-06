@@ -35,8 +35,12 @@ func (p *Program) outlineAt(backend string) int {
 	if backend != "llvm" {
 		return 1 << 30
 	}
-	return 8
+	return OutlineAt
 }
+
+// OutlineAt is the LLVM printer's size below which a block is spliced back; a test sets 1 to keep every block a function, as the
+// old compiler's ir.KeepThreshold kept every definition (reducerdel-2026-12-06 §4b).
+var OutlineAt = 8
 
 // Compile takes every entry point of a program through staging, the decision, the representations and the target's printer.
 func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, note func(string)) ([]Unit, error) {

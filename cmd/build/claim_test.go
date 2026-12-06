@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"oroboros/eval"
-	"oroboros/ir"
 )
 
 // EVERY CLAIM IS DECIDED WHERE IT IS WRITTEN (ADR 0049; the book's findings
@@ -75,10 +74,10 @@ func TestAClaimedConstantIsDecidedWhereWritten(t *testing.T) {
 			t.Errorf("%s, a true claimed constant: %q, %v; want 50", target, out, err)
 		}
 	}
-	// each compiler's fault, while both exist
-	ir.PlantConstantClaimUndecided, eval.PlantConstantClaimUnread = true, true
+	// the fault (the old compiler's, ir.PlantConstantClaimUndecided, retired with it, reducerdel-2026-12-06 §4b)
+	eval.PlantConstantClaimUnread = true
 	_, err := buildAndRunNoExec(t, unread, "go")
-	ir.PlantConstantClaimUndecided, eval.PlantConstantClaimUnread = false, false
+	eval.PlantConstantClaimUnread = false
 	if err != nil {
 		t.Errorf("with a constant decided only where read, the unread false claim should build; got %v", err)
 	}

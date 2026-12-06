@@ -3,7 +3,6 @@ package main
 import (
 	"testing"
 
-	"oroboros/emit"
 	"oroboros/eval"
 	"oroboros/planted"
 )
@@ -35,10 +34,11 @@ func TestAnArgumentsErrorIsItsCalls(t *testing.T) {
 			}
 		}
 		if planted.Due(t) {
-			// each compiler's fault, while both exist (the evaluator places the error at the call it evaluates)
-			emit.PlantArgumentErrorBare, eval.PlantArgumentUnplaced = true, true
+			// the fault: the evaluator places the error at no call (the old compiler's, emit.PlantArgumentErrorBare, retired with
+			// it, reducerdel-2026-12-06 §4b)
+			eval.PlantArgumentUnplaced = true
 			at := refusedFor(t, "use io\n"+c.src+"\n", "windows", c.why)
-			emit.PlantArgumentErrorBare, eval.PlantArgumentUnplaced = false, false
+			eval.PlantArgumentUnplaced = false
 			if at {
 				t.Errorf("windows, bare: the call should not be named: %s", c.src)
 			}

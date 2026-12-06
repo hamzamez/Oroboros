@@ -4,7 +4,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
 	"oroboros/ir"
 )
 
@@ -188,12 +187,7 @@ export fn f(n ∈ 0..9) (Int) {
 	if _, err := onGo(t, src); err == nil || !strings.Contains(err.Error(), "String") {
 		t.Errorf("a string and an integer in one component: want it refused naming String, got %v", err)
 	}
-	emit.PlantTailTypesFirst = true
-	_, err := onGo(t, src)
-	emit.PlantTailTypesFirst = false
-	if err != nil && strings.Contains(err.Error(), "branches of a conditional") {
-		t.Errorf("with the first tail's types the types still disagree: the case cannot fail (%v)", err)
-	}
+	// (the old checker's fault, emit.PlantTailTypesFirst, retired with it, reducerdel §4b)
 	const frozen = `use go
 use go/encoding/hex
 use io

@@ -33,7 +33,6 @@ func TestATargetIsFreed(t *testing.T) {
 			of++
 			tg = nil
 		}
-		lastKept = nil // one Keep's decisions, the process's only, hold no target
 		for i := 0; i < 40 && n.Load() < int64(of); i++ {
 			runtime.GC()
 			time.Sleep(10 * time.Millisecond)

@@ -268,9 +268,9 @@ export fn f(x ∈ 0..2^64-1, c ∈ 0..2^64-1) (0..1) {
 // and anything followed: the wrong program proven, and the right one, stored (w, w + 1), refuted. PLANTED:
 // ir.PlantHeadedLoopResult lets them in again, and the read of src[−1] compiles.
 //
-// OWED: the (w, w + 1) program is correct, end − beg = 1, and is refused "does not follow": the old layer's record facts related a
-// table of pairs' two components at one index, a candidate over two columns the shipping prover does not make. It had been
-// "proven" only by the ⊥ above.
+// The (w, w + 1) program is correct, end − beg = 1, and was refused "does not follow" until a row's relation was built: the old
+// layer's record facts related a table of pairs' two components at one index; the prover's row candidates do
+// (docs/rows-research.md, TestARowsRelationHolds). It had been "proven" before only by the ⊥ above.
 func TestRecordFactsStaged(t *testing.T) {
 	spans := func(store, extra string) string {
 		return "use go\nexport fn f(n ∈ 1..100, src ∈ Array(0..255)) (Int) where len(src) == n + 1 {\n    sp = {\n" +
@@ -279,7 +279,7 @@ func TestRecordFactsStaged(t *testing.T) {
 			"    src[sp[0][1] - sp[0][0]]\n}"
 	}
 	verdicts(t, []verdictCase{
-		{"stored as (w, w + 1), owed", spans("(w, w + 1)", ""), "does not follow"},
+		{"stored as (w, w + 1)", spans("(w, w + 1)", ""), ""},
 		{"stored as (w + 1, w)", spans("(w + 1, w)", ""), "indexing"},
 		{"component 0 overwritten", spans("(w, w + 1)", "; sp[0][0] := 9"), "indexing"},
 		{"a guard on t[0] bounds no read of t[1]", `use go
@@ -444,11 +444,26 @@ func TestTheOldCheckersProgramsStaged(t *testing.T) {
 // A TABLE'S ENTRIES AND STORES ARE OF ITS ELEMENT'S KIND (ir/verify.go's W5; emitstaged-2026-12-06, found moving check_test):
 // `array { 1.0, "a" }` claimed Array(F64) printed `[]float64{1.0, "a"}`, and `b[0] := "x"` into a buffer of F64 printed
 // `v0[0] = "x"`, which Go and javac refuse: a double was of no kind to the verifier, and a literal's entries were not asked.
-// PLANTED: ir.PlantDoubleKindless, ir.PlantArrayEntryUnchecked.
+// Since rows-2026-12-06 a literal's entries are the language's refusal, said where it is written (eval's entriesOneSort: a
+// table is a function [0, n) → S); a store's value stays the verifier's (a table's element sort is not known while it is
+// staged). PLANTED: eval.PlantEntriesTwoSorts, and the literal reaches the verifier, which refuses it in W5's words;
+// ir.PlantArrayEntryUnchecked beside it, and it compiles; ir.PlantDoubleKindless, and the store compiles.
 func TestATablesEntriesAreOfItsElementsKind(t *testing.T) {
 	const entry = "export fn bad(a ∈ Array(F64)) (Array(F64)) { array { 1.0, \"a\" } }"
 	const store = "export fn put(b ∈ Array(F64) linear) (b' ∈ Array(F64) linear) where 0 < len(b) { b[0] := \"x\" }"
-	verdicts(t, []verdictCase{{"a string among doubles", entry, "W5"}, {"a string stored among doubles", store, "W5"}})
+	verdicts(t, []verdictCase{
+		{"a string among doubles", entry, "a table's elements are of one sort, and its entry 1 is a number and its entry 2 a String"},
+		{"a string stored among doubles", store, "W5"},
+		{"an integer among doubles", "export fn ok(a ∈ Array(F64)) (Array(F64)) { array { 1.0, 2 } }", ""},
+	})
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantEntriesTwoSorts = true
+	defer func() { eval.PlantEntriesTwoSorts = false }()
+	if _, err := compileOn(t, "go", entry); err == nil || !strings.Contains(err.Error(), "W5") {
+		t.Errorf("with the entries let through, the verifier should refuse the literal (W5), so the test sees the language's rule: %v", err)
+	}
 	for _, c := range []struct {
 		plant *bool
 		src   string
@@ -505,9 +520,11 @@ func TestAScopesProductStaged(t *testing.T) {
 }`, "out of its scope"},
 		{"the same buffer twice", "export fn f(n ∈ 0..100) (Int) {\n    (p, q) = {\n        var b := array { 0 : _ ∈ 0..3 }\n" +
 			"        loop i = 0 { i >= 4 -> (b, b); else -> { b[i] := n; again(i + 1) } }\n    }\n    p[0] + q[0]\n}", "twice"},
-		// OWED: b[i] := i makes b[3] = 3 < 6, which the old layer proved by its per-index content facts; the compiler that ships
-		// has b's elements' hull, 0..7, and refuses the read (emitstaged-2026-12-06)
-		{"content through a tuple, owed", content("8"), "b[3] < 6 does not follow"},
+		// b[i] := i makes b[3] = 3 < 6, which the old layer proved by its per-index content facts and the compiler that ships
+		// refused (b's elements' hull, 0..7; emitstaged-2026-12-06) until a row's relation to its index was built
+		// (rows-2026-12-06); b[i] := i past 6 at index 7 is refused
+		{"content through a tuple", content("8"), ""},
+		{"content past the table", strings.Replace(content("8"), "t[b[3]]", "t[b[7]]", 1), "t[b[7]]"},
 	})
 }
 
@@ -786,5 +803,85 @@ axiom rc ⊆ reader ∩ closer` + decls)
 	_, err := compileUnitsOn(t, bare, src)
 	if err == nil || !strings.Contains(err.Error(), "file") || !strings.Contains(err.Error(), "reader") {
 		t.Errorf("without a declared edge the program must be refused naming both types, got %v", err)
+	}
+}
+
+// scalarrange_test.go, asked of the compiler that ships (the old checker's CheckAgainstSig retired with it).
+// The type half. This is the refusal ADR 0019 recorded, and it is a refusal of
+// a LEGAL program: the syntax parses and then every use of the parameter is a
+// type error.
+func TestScalarRangeIsAnInt(t *testing.T) {
+	verdicts(t, []verdictCase{{"a range where `int` is required", "use go\nexport fn sq(n ∈ 0..1000) (Int) { go.`*`(n, n) }\n", ""}})
+}
+
+// EFFECT (1) MUST NOT BECOME EFFECT (3), and the honest version of that claim
+// is narrower than the one this test was first written to make.
+//
+// It first asserted that a buffer storing `n*1000`, for `n` declared 0..255,
+// must NOT narrow. It narrowed to four bytes, and the compiler was right: the
+// premise gives `n*1000 ∈ [0, 255000]`, which fits an int32, and deriving a
+// buffer's element width from what its stores can hold is exactly what
+// elemwidth's write side is for. So a scalar's declared range now propagates
+// through arithmetic into representation selection, which is a gain rather than
+// a leak — and the test was wrong, which is the correct way round.
+//
+// What must NOT happen is the thing `core.ValueType` exists to prevent: the
+// range becoming the width of the value ITSELF. A parameter declared 0..255 is
+// an integer that happens to satisfy a bound, so it is passed in the host's own
+// word and it is `int` to every operation. Both halves are pinned here, and the
+// second half is what stops "normalise a range to int" being implemented as
+// "accept anything".
+func TestAScalarRangeIsAnIntNotAWidth(t *testing.T) {
+	verdicts(t, []verdictCase{
+		// it IS an int: an integer operation accepts it
+		{"0..255 at an integer operation", "use go\nexport fn sq(n ∈ 0..255) (Int) { go.`*`(n, n) }\n", ""},
+		// and no licence to accept anything: a float operation still refuses it
+		{"0..255 at a float operation", "use go\nexport fn sq(n ∈ 0..255) (F64) { go.`f*`(n, n) }\n", "which is f64"},
+	})
+}
+
+// A TABLE'S ROWS HOLD THE AFFINE HULL OF WHAT IS STORED IN THEM (docs/rows-research.md, plan item 7): a loop writing row w of a
+// table of stride s keeps every relation between a row's values and its index that its stores keep, the left kernel of the row
+// map x̄ ↦ (v₀, …, v_{s−1}, w), over the rows written, [lo, w). A table of pairs' columns, (w, w + 1) giving sp[k][1] − sp[k][0]
+// = 1, and a per-index content fact, b[i] := i giving b[3] = 3, are its instances; outside the array property fragment (an
+// offset read, the index in the value), assumed where Houdini keeps them and instantiated at a read's row. THE PLANTED
+// FAULTS: no row candidate, and both correct programs are refused; a row candidate kept unchecked, and a row a later store
+// breaks (sp[0][0] := 9 each step) is believed, src[sp[0][1] − sp[0][0]] = src[−8] compiled.
+func TestARowsRelationHolds(t *testing.T) {
+	spans := func(store, extra string) string {
+		return "use go\nexport fn f(n ∈ 1..100, src ∈ Array(0..255)) (Int) where len(src) == n + 1 {\n    sp = {\n" +
+			"        var sp := array { (0, 0) : _ ∈ 0..n-1 }\n" +
+			"        loop w = 0 { w >= n -> sp; else -> { sp[w] := " + store + extra + "; again(w + 1) } }\n    }\n" +
+			"    src[sp[0][1] - sp[0][0]]\n}"
+	}
+	content := func(v string) string {
+		return "use go\nexport fn f(n ∈ 5..100, a ∈ Array(0..255)) (Int) where len(a) == 4 {\n    b = {\n" +
+			"        var b := array { 0 : _ ∈ 0..n-1 }\n" +
+			"        loop i = 0 { i >= n -> b; else -> { b[i] := " + v + "; again(i + 1) } }\n    }\n" +
+			"    a[b[3]]\n}"
+	}
+	cases := []verdictCase{
+		{"a pair's columns", spans("(w, w + 1)", ""), ""},
+		{"a pair's columns, two apart", spans("(w, w + 2)", ""), "src["},
+		{"a row broken by a later store", spans("(w, w + 1)", "; sp[0][0] := 9"), "src["},
+		{"b[i] := i", content("i"), ""},
+		{"b[i] := i + 1", content("i + 1"), "a[b[3]]"},
+	}
+	verdicts(t, cases)
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantRowHullOff = true
+	for _, c := range []verdictCase{cases[0], cases[3]} {
+		if _, err := compileOn(t, "go", c.src); err == nil {
+			t.Errorf("%s: with no row candidate it was still proven, so the test cannot see the rule", c.what)
+		}
+	}
+	ir.PlantRowHullOff = false
+	ir.PlantRowStoreUnread = true
+	defer func() { ir.PlantRowStoreUnread = false }()
+	if _, err := compileOn(t, "go", cases[2].src); err != nil {
+		t.Errorf("with a row candidate kept unchecked, the broken row should be believed and src[−8] compiled, so the test "+
+			"sees the check: %v", err)
 	}
 }

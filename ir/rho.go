@@ -27,33 +27,6 @@ func rhoTrace(stage string, f *Func) {
 	RhoTrace(stage, f)
 }
 
-// Origin is v's number at the rung's input, or −1 (RhoTrace).
-func (f *Func) Origin(v V) V {
-	if v < 0 || int(v) >= len(f.origin) {
-		return -1
-	}
-	return f.origin[v]
-}
-
-// Fact is v's interval as last decided, as text ("" where none is kept).
-func (f *Func) Fact(v V) string {
-	if int(v) >= len(f.facts) || v < 0 || len(f.facts) != f.NV() {
-		return ""
-	}
-	x := f.facts[v].v
-	if x.bot {
-		return "⊥"
-	}
-	lo, hi := "-inf", "+inf"
-	if !x.nlo {
-		lo = x.lo.String()
-	}
-	if !x.phi {
-		hi = x.hi.String()
-	}
-	return lo + ".." + hi
-}
-
 // rhoRule is one rule, applied in the order the pass states them, at a level of the chain of rows (rho-research §8): ρ(x) ≥ at
 // is what it reads and raises. A pass that decides one row states its rules at level 1, the row above the one its values start in.
 type rhoRule struct {
@@ -101,9 +74,6 @@ func (s *rhoSystem) lvl() int {
 	}
 	return s.level
 }
-
-// in says v's row is at the level of the rule being applied or above.
-func (s *rhoSystem) in(v V) bool { return s.at(v, 1) }
 
 func (s *rhoSystem) at(v V, k int) bool { return v >= 0 && s.rho[s.root(v)] >= k }
 
@@ -245,4 +215,31 @@ func (w *rowWalk) region(r *Region, recv []bool) {
 		w.region(r.Then, recv)
 		w.region(r.Else, recv)
 	}
+}
+
+// Origin is v's number at the rung's input, or −1 (RhoTrace).
+func (f *Func) Origin(v V) V {
+	if v < 0 || int(v) >= len(f.origin) {
+		return -1
+	}
+	return f.origin[v]
+}
+
+// Fact is v's interval as last decided, as text ("" where none is kept).
+func (f *Func) Fact(v V) string {
+	if int(v) >= len(f.facts) || v < 0 || len(f.facts) != f.NV() {
+		return ""
+	}
+	x := f.facts[v].v
+	if x.bot {
+		return "⊥"
+	}
+	lo, hi := "-inf", "+inf"
+	if !x.nlo {
+		lo = x.lo.String()
+	}
+	if !x.phi {
+		hi = x.hi.String()
+	}
+	return lo + ".." + hi
 }

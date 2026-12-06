@@ -1,12 +1,11 @@
 package main
 
 import (
+	"oroboros/eval"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"oroboros/ir"
 )
 
 // buildIn builds src as a program in a directory of its own with the modules given beside it.
@@ -178,8 +177,8 @@ export fn main() {
 // once; an argument with an effect is bound; a unit in an arm is the unit; a formula's constant is its value; a parameter's sort chooses
 // a C string's variant. Each was a definition inlined, and the first the whole program.
 func TestAKeptCallIsTested(t *testing.T) {
-	defer func(k int) { ir.KeepThreshold = k }(ir.KeepThreshold)
-	ir.KeepThreshold = 1
+	defer func(k int) { eval.OutlineAt = k }(eval.OutlineAt)
+	eval.OutlineAt = 1
 	mods := map[string]string{"mm.oro": keptModule}
 	const want = "1 1 0 1 1 5 6 7 8 7 1 0 1 1 1 10"
 	exe, err := buildIn(t, keptMain, "windows", mods)

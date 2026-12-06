@@ -1,9 +1,8 @@
 package main
 
 import (
+	"oroboros/eval"
 	"testing"
-
-	"oroboros/ir"
 )
 
 // A KEPT DEFINITION'S RESULT ABOVE THE WORD IS AN INTEGER AT ITS CALLERS
@@ -44,8 +43,8 @@ func TestAKeptNumeralIsAnIntegerAtItsCallers(t *testing.T) {
 	const want = "515377520732011331036461129765621272702107522001 4026386880718838523722352576293916192985215015"
 	// a body this small is inlined by P2's threshold; lowered, the witness's
 	// definition is kept, as a larger one is by the threshold itself (big-bits)
-	defer func(k int) { ir.KeepThreshold = k }(ir.KeepThreshold)
-	ir.KeepThreshold = 1
+	defer func(k int) { eval.OutlineAt = k }(eval.OutlineAt)
+	eval.OutlineAt = 1
 	got, err := runOnMayFail(t, numeral, "windows")
 	if err != nil || got != want {
 		t.Errorf("a numeral returned by a kept definition on windows: want %s, got %q, %v", want, got, err)
@@ -78,8 +77,8 @@ func TestAKeptNumeralIsAnIntegerAtItsCallers(t *testing.T) {
 // A DEFINITION ON FIXED LIMBS READS A KEPT NUMERAL BY K(ℕ*)'s d
 // (keptnum-2026-11-22), the third case of the one above.
 func TestAKeptNumeralIsReadByItsAbstractionFunction(t *testing.T) {
-	defer func(k int) { ir.KeepThreshold = k }(ir.KeepThreshold)
-	ir.KeepThreshold = 1
+	defer func(k int) { eval.OutlineAt = k }(eval.OutlineAt)
+	eval.OutlineAt = 1
 	// 3. a definition on fixed limbs by its own claim, calling a kept numeral,
 	// reads it by K(ℕ*)'s d: LowerLimbs refuses the numeral on its limbs, and
 	// `outer` leaves them for K(ℕ*) whole, as for an operation with no

@@ -1094,22 +1094,6 @@ func (p *printer) And(a, b string) string     { return "(" + a + " && " + b + ")
 func (p *printer) Not(c string) string        { return "(!" + c + ")" }
 func (p *printer) Cond(c, a, b string) string { return "" }
 
-// FromResidual is the IR's whole path to Java for one definition.
-func FromResidual(tg *emit.Target, name string, sig *core.Sig, nf *core.Term) (string, error) {
-	nf, err := ir.DecideMarks(tg, name, sig, nf, nil)
-	if err != nil {
-		return "", err
-	}
-	f, err := ir.Lower(tg, name, sig, nf, ir.Options{Decided: true})
-	if err != nil {
-		return "", err
-	}
-	if _, err := ir.SelectNumbers(tg, f); err != nil {
-		return "", err
-	}
-	return FromFunc(tg, f)
-}
-
 // FromFunc prints a lowered and DECIDED function (ir.Decide): the step to
 // IR_P, the verifier, and the printer. It is what the pipeline calls, so the
 // modes the IR decided are the ones printed.

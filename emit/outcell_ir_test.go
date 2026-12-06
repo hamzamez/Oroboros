@@ -1,10 +1,10 @@
 package emit_test
 
 import (
+	"oroboros/eval"
 	"regexp"
 	"strings"
 	"testing"
-
 )
 
 // A HOST WRITING A CELL (spec/local.md §5, §6), on Go's Scan family. Inside the
@@ -96,18 +96,18 @@ func TestACellParameterTakesACell(t *testing.T) {
     (n, e) = fmt.Sscan(s, 5)
     ignore(e)
     n
-}`, "takes a cell in scope or `out S`"},
+}`, "is a list of cells the host writes, and one of them is an integer literal"},
 		{`fn f(s ∈ go.bytestring) (Int) {
     y = 5
     (n, e) = fmt.Sscan(s, y)
     ignore(e)
     n
-}`, "takes a cell in scope or `out S`"},
+}`, "is a list of cells the host writes, and one of them is an integer literal"},
 		{`fn f(s ∈ go.bytestring) (Int) {
     (n, e) = fmt.Sscan(s, out Int)
     ignore(e)
     n
-}`, "gives 1 cell value(s) and then its declared result's 2"},
+}`, "a pattern of 2 name(s) takes apart a value of 3 components"}, // the cell's value and the call's two
 	} {
 		_, err := entryGoLoad(t, head+c.body)
 		if err == nil {
@@ -116,6 +116,13 @@ func TestACellParameterTakesACell(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), c.refused) {
 			t.Errorf("%s\n  want a refusal naming %q, got %v", c.body, c.refused, err)
 		}
+	}
+	// THE PLANTED FAULT says a pattern's arity as a function's, the words before (reducerdel-2026-12-06 §4b)
+	eval.PlantPatternArityUnsaid = true
+	defer func() { eval.PlantPatternArityUnsaid = false }()
+	src := head + "fn f(s ∈ go.bytestring) (Int) {\n    (n, e) = fmt.Sscan(s, out Int)\n    ignore(e)\n    n\n}"
+	if _, err := entryGo(t, src); err == nil || strings.Contains(err.Error(), "a pattern of 2 name(s)") {
+		t.Errorf("with the pattern's arity unsaid, the refusal should be the function's, so the test sees the rule: %v", err)
 	}
 }
 
@@ -182,4 +189,3 @@ export fn f(xs ∈ Array(go.bytestring)) (0..100) {
 		t.Errorf("the loop or a call is missing:\n%s", got)
 	}
 }
-

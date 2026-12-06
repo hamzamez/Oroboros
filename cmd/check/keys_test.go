@@ -298,3 +298,23 @@ func TestAnEditedTestRerunsItsPackage(t *testing.T) {
 		t.Errorf("a package keyed on its folder alone should keep cmd/build's key when core moves, got %s", got)
 	}
 }
+
+// THE ENVIRONMENT IS IN THE KEY (keys.go's envSalt): a compiler switch set is another input, so another key; an unrelated
+// variable is none. Planted: no variable keyed, and the two runs share one key.
+func TestTheEnvironmentIsInTheKey(t *testing.T) {
+	plain := envSalt([]string{"PATH=x", "HOME=y"})
+	if envSalt([]string{"PATH=x", "ORO_REALEVAL=1"}) == plain {
+		t.Error("ORO_REALEVAL=1 keyed as its absence")
+	}
+	if envSalt([]string{"PATH=z"}) != plain {
+		t.Error("a variable that is no compiler switch changed the key")
+	}
+	if envSalt([]string{"ORO_B=1", "ORO_A=2"}) != envSalt([]string{"ORO_A=2", "ORO_B=1"}) {
+		t.Error("the key depends on the environment's order")
+	}
+	PlantEnvUnkeyed = true
+	defer func() { PlantEnvUnkeyed = false }()
+	if envSalt([]string{"ORO_REALEVAL=1"}) != envSalt(nil) {
+		t.Error("with the environment unkeyed the switch should key as nothing, so the test can fail")
+	}
+}

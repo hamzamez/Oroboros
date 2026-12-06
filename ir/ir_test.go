@@ -92,9 +92,9 @@ var corpus = []struct{ src, target string }{
 	{"gauntlet/differential/cases/prod-loop.oro", "go"},
 	{"gauntlet/differential/cases/build-zero.oro", "js"},
 	// Three the first full sweep refused, each pinning a fix:
-	{"examples/sum/parse.oro", "go"},       // a variant at a boundary, (fn (#k) (#k tag payload)): a product by structure
-	{"ir/testdata/js-any-dot.oro", "js"},   // JavaScript's `+` over `any`: ℤ's add only on integer operands
-	{"examples/big/render.oro", "java"}, // refused on windows, an entry's 0..2^200 C has no integer for (ADR 0147)
+	{"examples/sum/parse.oro", "go"},     // a variant at a boundary, (fn (#k) (#k tag payload)): a product by structure
+	{"ir/testdata/js-any-dot.oro", "js"}, // JavaScript's `+` over `any`: ℤ's add only on integer operands
+	{"examples/big/render.oro", "java"},  // refused on windows, an entry's 0..2^200 C has no integer for (ADR 0147)
 }
 
 // TestOverloadedOperatorsAreDecidedByTheirOperands: on JavaScript `+` is

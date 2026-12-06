@@ -17,6 +17,10 @@ import (
 //     PlantTableRulesOpaque reads such a table as an atom of V, and the realization is refused.
 //   - A theory's instance hands a lent buffer back live (eval/entry.go's results): a string map's insert writes its cells,
 //     which the plan goes on writing. PlantTheoryBufferFrozen freezes it, and words on windows stores into a frozen table (W7).
+//   - A realization's parameter's set is assumed inside (ir/assumed.go, ADR 0028), and stated where it is substituted:
+//     `decimal` of a value on fixed limbs copies its digits by `ascii_of`, whose size `98 - top` is bounded by lo's set at
+//     the site. PlantParamSetsUnassumed states none, and the copy's size is unbounded (the fixed limbs' five differential
+//     cases, assessment-2026-12-06 §4).
 func TestTheRealizationsByTheEvaluator(t *testing.T) {
 	prev := ir.RealizeByEvaluator
 	ir.RealizeByEvaluator = true
@@ -29,7 +33,20 @@ func TestTheRealizationsByTheEvaluator(t *testing.T) {
 		return map[string]string{"p.oro": string(b)}
 	}
 	crc, words := read("../../examples/hash/crc32.oro"), read("../../examples/map/words.oro")
-	for name, src := range map[string]map[string]string{"crc32": crc, "words": words} {
+	limbs := map[string]string{"p.oro": `use io
+
+fn fact(n ∈ 0..50) (0..2^300) {
+    loop acc = 1, i = 2 { i > n -> acc; else -> again(acc * i, i + 1) }
+}
+
+fn run(n) { decimal(fact(n)) }
+
+export fn main() {
+    io.print_line(run(10))
+    io.print_line(run(50))
+}
+`}
+	for name, src := range map[string]map[string]string{"crc32": crc, "words": words, "limbs": limbs} {
 		if _, err := surfaceGen(t, "windows", src); err != nil {
 			t.Errorf("%s on windows with the realizations by the evaluator: %v", name, err)
 		}
@@ -42,6 +59,13 @@ func TestTheRealizationsByTheEvaluator(t *testing.T) {
 	ir.PlantTableRulesOpaque = false
 	if err == nil || !strings.Contains(err.Error(), "utf8_valid") {
 		t.Errorf("PlantTableRulesOpaque: crc32 %v; want str.text's utf8_valid not to follow", err)
+	}
+	ir.PlantParamSetsUnassumed = true
+	_, err = surfaceGen(t, "windows", limbs)
+	ir.PlantParamSetsUnassumed = false
+	// the argument unbounded: refused at the copy's size under -checked (cmd/build), at an operation on it here
+	if err == nil || !strings.Contains(err.Error(), "size") && !strings.Contains(err.Error(), "inside the word") {
+		t.Errorf("PlantParamSetsUnassumed: limbs %v; want the copy's size, or an operation on the argument, unbounded", err)
 	}
 	eval.PlantTheoryBufferFrozen = true
 	_, err = surfaceGen(t, "windows", words)

@@ -200,9 +200,29 @@ func (c *checker) treeKeys(tier2 bool) (treeKeys, error) {
 		b, err := os.ReadFile(filepath.Join(c.root, filepath.FromSlash(p)))
 		return b, err == nil
 	}
-	salt := fmt.Sprintf("\x00go %s\x00tier2 %v", strings.TrimSpace(string(gv)), tier2)
+	salt := fmt.Sprintf("\x00go %s\x00tier2 %v", strings.TrimSpace(string(gv)), tier2) + envSalt(os.Environ())
 	return keysOf(strings.Split(string(out), "\x00"), read, salt), nil
 }
+
+// envSalt is the compiler's switches in the environment, every ORO_ variable sorted: an input of every step as the tree is
+// (ORO_REALEVAL stages the realizations by the evaluator, ORO_PLANTS sets faults). A run with one set had reused the
+// verdicts of a run without it, the differential's among them (realgap-2026-12-06). PlantEnvUnkeyed reads none.
+func envSalt(env []string) string {
+	if PlantEnvUnkeyed {
+		return ""
+	}
+	var oro []string
+	for _, kv := range env {
+		if strings.HasPrefix(kv, "ORO_") {
+			oro = append(oro, kv)
+		}
+	}
+	sort.Strings(oro)
+	return "\x00env " + strings.Join(oro, "\x00")
+}
+
+// PlantEnvUnkeyed keys no environment variable (TestTheEnvironmentIsInTheKey).
+var PlantEnvUnkeyed bool
 
 // baseSteps are the steps keyed on the base. endings reads every file and runs
 // always; book is keyed chapter by chapter.

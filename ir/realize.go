@@ -603,6 +603,7 @@ func stagedRealization(tg *emit.Target, def string) (*Func, error) {
 	if err != nil {
 		return nil, err
 	}
+	AssumeParams(tg, c) // its parameters' sets, read where it is substituted (assumed.go)
 	if err := decideClaims(tg, c, false); err != nil {
 		return nil, err
 	}

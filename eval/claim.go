@@ -488,6 +488,11 @@ func (e *ev) invariant(inv *clo, vs []Val, owed, entry bool) {
 	if len(inv.lam.Params) != len(vs) {
 		e.refuse("an invariant of %d variable(s) for a loop of %d", len(inv.lam.Params), len(vs))
 	}
+	// A PROVEN INVARIANT IS ASSUMED AT ITS LOOP'S HEAD (Hoare's rule); ir.PlantInvariantUnassumed assumes nothing there
+	// (TestAProvenInvariantIsAssumedAtTheLoopsHead), the fault the old lowering's had
+	if !owed && ir.PlantInvariantUnassumed {
+		return
+	}
 	c := *inv
 	if entry {
 		c.key = "#entry"

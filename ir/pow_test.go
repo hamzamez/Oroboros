@@ -86,22 +86,23 @@ func TestThePowersLemmaBoundsItsProducts(t *testing.T) {
 	}
 }
 
-// A POWER'S CLAIM ABOVE THE WORD IS DECIDED (ADR 0179, 0185): n^41 for
-// n ∈ −10..10 is in −10⁴¹..10⁴¹, its products in the lemma's bound, and the
-// loop's variables, joined from them, stop at that bound in the widening, a
-// threshold the term supplies. THE PLANTED FAULT: the bound no threshold, r
-// widened to ∞, and the export's claim −2^340..2^340 refused.
+// A POWER'S CLAIM ABOVE THE WORD IS DECIDED (ADR 0179, 0185): n^41 for n ∈ −10..10 is in −10⁴¹..10⁴¹, and n^k for
+// k ∈ 0..41 in its hull, so the export's claim −2^340..2^340 is proven. The compiler that ships decides the claim on the
+// power as one operation, by its interval rule, before the expansion (DecideExpanded after decideClaims), so the lemma's
+// bound as a loop threshold, PlantLemmaNoThreshold's site, decides no verdict on this path (viagen-2026-12-06; the census).
 func TestAPowersClaimAboveTheWordIsDecided(t *testing.T) {
-	src := "export fn calc(n ∈ -10..10) (-2^340..2^340) { n ^ 41 }\n"
-	for _, target := range []string{"go", "js", "java"} {
-		if _, err := entryOn(t, target, src); err != nil {
-			t.Errorf("%s: %v", target, err)
+	for _, src := range []string{
+		"export fn calc(n ∈ -10..10) (-2^340..2^340) { n ^ 41 }\n",
+		"export fn calc(n ∈ -10..10, k ∈ 0..41) (-2^340..2^340) { n ^ k }\n",
+	} {
+		for _, target := range []string{"go", "js", "java"} {
+			if _, err := entryOn(t, target, src); err != nil {
+				t.Errorf("%s: %s: %v", target, src, err)
+			}
 		}
 	}
-	PlantLemmaNoThreshold = true
-	_, err := entryOn(t, "go", src)
-	PlantLemmaNoThreshold = false
-	if err == nil {
-		t.Error("the lemma's bound no threshold: the claim should be refused")
+	// and refused where the hull leaves the claim: 10^42 past 2^139
+	if _, err := entryOn(t, "go", "export fn calc(n ∈ -10..10, k ∈ 0..42) (-2^139..2^139) { n ^ k }\n"); err == nil {
+		t.Error("n^k for k up to 42 under -2^139..2^139: want the claim refused")
 	}
 }

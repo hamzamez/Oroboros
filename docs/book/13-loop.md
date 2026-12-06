@@ -920,7 +920,7 @@ export fn stuck(n ∈ 0..9) (Int) {
 
 <!-- gen go docs/book/code/loop/stuck.oro -->
 ```go
-note: loop-stuck: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: loop-stuck: 0 of 0 integer operations bounded; 0 of 1 loop(s) proven terminating
 …
 func LoopStuck(v0 int) int {
     for {

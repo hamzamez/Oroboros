@@ -1563,7 +1563,8 @@ func linearTerm(t *core.Term) bool {
 	return false
 }
 
-// PlantInvariantUnassumed lowers a proven invariant as its body alone, as
+// PlantInvariantUnassumed assumes nothing of a proven invariant at its loop's head: the evaluator's (eval/claim.go), and the
+// old lowering's, which lowers it as its body alone, as
 // before: i − s under 0 ≤ s ≤ i is [−100, 100] at the loop's exit, and
 // repair's k + i − s unbounded below, every windows program that reads text
 // refused (TestAProvenInvariantIsAssumedAtTheLoopsHead).

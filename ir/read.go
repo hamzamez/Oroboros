@@ -444,6 +444,31 @@ func (rd *reader) op(t *core.Term) (Stmt, error) {
 		}
 		s.Type, err = typeOf(args[0])
 		return s, err
+	case ORequire:
+		if len(args) > 1 && args[0].Kind == core.KName && args[0].Name == "name" && args[1].Kind == core.KStr {
+			s.Name, args = args[1].Str, args[2:] // a block's mark (outline.go)
+		}
+		if len(args) > 0 && head(args[0]) == "claim" { // a claim's (claimtext.go)
+			if s.Claim, err = readClaim(args[0]); err != nil {
+				return s, err
+			}
+			args = args[1:]
+		}
+		s.Args, err = rd.values(args)
+		return s, err
+	case ORound:
+		// (round τ "m" [scoped] %a…), print.go's; a bare (round %a…) is read as before, onto no set
+		if len(args) >= 3 && !(args[0].Kind == core.KName && strings.HasPrefix(args[0].Name, "%")) && args[1].Kind == core.KStr {
+			if s.Type, err = typeOf(args[0]); err != nil {
+				return s, err
+			}
+			s.Name, args = args[1].Str, args[2:]
+			if len(args) > 0 && args[0].Kind == core.KName && args[0].Name == "scoped" {
+				s.Scoped, args = true, args[1:]
+			}
+		}
+		s.Args, err = rd.values(args)
+		return s, err
 	case OThe:
 		if len(args) != 2 {
 			return s, fmt.Errorf("(the τ %%a)")

@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -20,26 +21,29 @@ type bigUnit struct {
 	plan emit.BigPlan
 }
 
-// lowerUnselected is compilePath up to the selection: the term keeps its
-// ascriptions above the word, and the IR is decided but not selected.
-func lowerUnselected(src, target string) (*emit.Target, []bigUnit, error) {
-	return lowerUnselectedAs(src, target, "")
+// lowerUnselected is each export as the compiler that ships hands it to the rung above the word under -checked
+// (viagen_test.go): decided, not selected, the decision taken again on the text read back for its facts; its signature is the front end's.
+func lowerUnselected(t testing.TB, src, target string) (*emit.Target, []bigUnit, error) {
+	return lowerUnselectedAs(t, src, target, "")
 }
 
-// lowerUnselectedAs is lowerUnselected with the rung above the word chosen:
-// "host", "limbs", or "" for the target's own.
-func lowerUnselectedAs(src, target, repr string) (*emit.Target, []bigUnit, error) {
-	layers, err := emit.SearchPath(src, filepath.Join("..", "targets"))
-	if err != nil {
-		return nil, nil, err
+// lowerUnselectedAs is lowerUnselected with the rung above the word chosen: "host", "limbs", or "" for the target's own.
+func lowerUnselectedAs(t testing.TB, src, target, repr string) (*emit.Target, []bigUnit, error) {
+	t.Helper()
+	// UNDER -checked, as a claim above the word the facts do not prove is compiled at all (ADR 0179): trapped at its own set
+	flags := []string{"-checked"}
+	if repr != "" {
+		flags = append(flags, "-big-repr", repr)
 	}
-	dirs := []string{filepath.Dir(src), filepath.Join("..", "lib")}
-	tg, err := emit.LoadTargetLayers(target, layers, dirs)
-	if err != nil {
+	c, err := compiledAt(t, target, src, flags...)
+	if c == nil || len(c.B) == 0 {
+		if err == nil {
+			err = errors.New("no export above the word")
+		}
 		return nil, nil, err
 	}
 	if repr != "" {
-		tg.BigRepr = repr
+		c.Target.BigRepr = repr
 	}
 	text, err := os.ReadFile(src)
 	if err != nil {
@@ -49,53 +53,30 @@ func lowerUnselectedAs(src, target, repr string) (*emit.Target, []bigUnit, error
 	if err != nil {
 		return nil, nil, err
 	}
-	prog, _, err := core.LoadWithDefs(forms, resolver(dirs), tg)
+	r, err := core.LoadResolved(forms, core.SearchPath([]string{filepath.Dir(src), filepath.Join("..", "lib")}), c.Target)
 	if err != nil {
 		return nil, nil, err
 	}
-	env, err := tg.Env(prog)
-	if err != nil {
-		return nil, nil, err
-	}
-	reqs := emit.InstallRequires(env, prog)
-	exports := append([]string(nil), prog.Exports...)
-	sort.Strings(exports)
 	var all []*core.Sig
-	for _, s := range prog.Sigs {
+	for _, s := range r.Sigs {
 		all = append(all, s)
 	}
 	var out []bigUnit
-	for _, q := range exports {
-		name := "t-" + q[strings.LastIndex(q, ".")+1:]
-		nf, err := core.Normalize(prog.Defs[q], env, core.DefaultFuel)
+	for _, q := range r.Exports {
+		f, ok := c.B["t-"+q[strings.LastIndex(q, ".")+1:]]
+		if !ok {
+			continue
+		}
+		sig := r.Sigs[q]
+		plan, err := emit.PlanBig(c.Target, sig, holdsWide(c.Target, f), all...)
 		if err != nil {
 			return nil, nil, err
 		}
-		nf = emit.EtaTails(tg, nf)
-		sig := prog.Sigs[q]
-		if nf, err = emit.DischargeRequires(reqs, tg, name, sig, nf,
-			func(x *core.Term) (*core.Term, error) { return DischargeRanges(tg, sig, x) }); err != nil {
-			return nil, nil, err
-		}
-		plan, err := emit.PlanBig(tg, sig, nf, all...)
-		if err != nil {
-			return nil, nil, err
-		}
-		if !plan.Host && !plan.Limbs {
-			return nil, nil, fmt.Errorf("%s: not above the word", name)
-		}
-		nf = emit.EraseWordAscriptions(tg.Word, nf)
-		if err := emit.Check(tg, name, nf); err != nil {
-			return nil, nil, err
-		}
-		f, err := Lower(tg, name, sig, nf, Options{Decided: true})
-		if err != nil {
-			return nil, nil, err
-		}
-		Decide(tg, f, false)
+		Decide(c.Target, f, false)
 		out = append(out, bigUnit{f, sig, plan})
 	}
-	return tg, out, nil
+	sort.Slice(out, func(a, b int) bool { return out[a].f.Name < out[b].f.Name })
+	return c.Target, out, nil
 }
 
 // THE SELECTION KEEPS EVERY ANSWER (ir/big.go, ir/bigreuse.go). The
@@ -185,12 +166,12 @@ func TestTheBigSelectionKeepsEveryAnswer(t *testing.T) {
 	}
 	accepted, dests, fits := 0, 0, 0
 	for c := 0; c < cases; c++ {
-		src := shapes[c%len(shapes)]() + "\n"
+		src := provenInside(shapes[c%len(shapes)](), "0..") + "\n"
 		path := filepath.Join(dir, fmt.Sprintf("b%d.oro", c))
 		if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		tg, units, err := lowerUnselected(path, "go")
+		tg, units, err := lowerUnselected(t, path, "go")
 		if err != nil {
 			t.Fatalf("%v\n%s", err, src)
 		}
@@ -257,7 +238,7 @@ export fn run(x ∈ 0..2^100) (String) { strconv.Itoa(x + 1) }
 	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	tg, units, err := lowerUnselected(path, "go")
+	tg, units, err := lowerUnselected(t, path, "go")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -314,7 +295,7 @@ func TestAnObjectFromBeforeTheLoopIsNotOwned(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	tg, _, err := compilePath(filepath.Join("..", "examples", "big", "fact.oro"), "go", Options{})
+	tg, _, err := compilePath(t, filepath.Join("..", "examples", "big", "fact.oro"), "go", Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -324,37 +305,5 @@ func TestAnObjectFromBeforeTheLoopIsNotOwned(t *testing.T) {
 	after, err := runResult(f, []cval{intv(5)})
 	if err != nil || before.i.Cmp(after.i) != 0 {
 		t.Errorf("an object from before the loop was written into: %v, then %v (%v)\n%s", before.i, after.i, err, printF(f))
-	}
-}
-
-// THE ONE SET IS ENFORCED (ADR 0029): a program declaring (int 0 2^70), whose
-// set is [0, 2^71), traps on the host's bignum when a sum reaches 4·10²¹ >
-// 2^71 ≈ 2.36·10²¹, as it does on fixed limbs; the product, 2·10²¹, is inside.
-// Since ADR 0179 that claim, false for every n, is refused at its definition
-// (cmd/build's TestAClaimAboveTheWordIsDecided), so the trap at the claim is
-// the old rule's, kept under PlantClaimAtRunTime, which this lowering reaches.
-func TestTheDeclaredBoundTrapsOnTheHostsBignum(t *testing.T) {
-	PlantClaimAtRunTime = true
-	defer func() { PlantClaimAtRunTime = false }()
-	dir := t.TempDir()
-	src := `export fn run(n ∈ 0..12) (0..2^70) {
-    a = (n + 1) * 2000000000000000000000
-    a + a
-}
-`
-	path := filepath.Join(dir, "fit.oro")
-	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	tg, units, err := lowerUnselected(path, "go")
-	if err != nil {
-		t.Fatal(err)
-	}
-	u := units[0]
-	if _, err := SelectBig(tg, u.f, u.sig, u.plan.Bits, u.plan.Signed); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := runResult(u.f, []cval{intv(0)}); err == nil || !strings.Contains(err.Error(), "bignum overflow") {
-		t.Errorf("4·10²¹ under a declared 2^70: %v\n%s", err, printF(u.f))
 	}
 }

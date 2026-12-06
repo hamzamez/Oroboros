@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 330 planted faults, registered so that a memo can key on the active ones.
+// 334 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddressInferred":              &PlantAddressInferred,
@@ -52,6 +52,7 @@ func init() {
 		"PlantClaimResultUndemanded":        &PlantClaimResultUndemanded,
 		"PlantClaimRuleLeft":                &PlantClaimRuleLeft,
 		"PlantClaimUnflattened":             &PlantClaimUnflattened,
+		"PlantClaimUnprinted":               &PlantClaimUnprinted,
 		"PlantClosedTermsOnLimbs":           &PlantClosedTermsOnLimbs,
 		"PlantCoercionBorrows":              &PlantCoercionBorrows,
 		"PlantComponentEnsuresIgnored":      &PlantComponentEnsuresIgnored,
@@ -111,6 +112,7 @@ func init() {
 		"PlantFitCount":                     &PlantFitCount,
 		"PlantFitEveryOp":                   &PlantFitEveryOp,
 		"PlantFitUnchecked":                 &PlantFitUnchecked,
+		"PlantFnRegionUnworded":             &PlantFnRegionUnworded,
 		"PlantFnReleasedEarly":              &PlantFnReleasedEarly,
 		"PlantGaloisTwoEnds":                &PlantGaloisTwoEnds,
 		"PlantGlobalFactsDeclared":          &PlantGlobalFactsDeclared,
@@ -202,6 +204,7 @@ func init() {
 		"PlantPairWordUnascribed":           &PlantPairWordUnascribed,
 		"PlantPairsKeepAll":                 &PlantPairsKeepAll,
 		"PlantParamSortFromUse":             &PlantParamSortFromUse,
+		"PlantParamlessLoopHalts":           &PlantParamlessLoopHalts,
 		"PlantPathSpelled":                  &PlantPathSpelled,
 		"PlantPendingAllRoots":              &PlantPendingAllRoots,
 		"PlantPiFault":                      &PlantPiFault,
@@ -252,6 +255,7 @@ func init() {
 		"PlantReuseNoDiscard":               &PlantReuseNoDiscard,
 		"PlantReuseSize":                    &PlantReuseSize,
 		"PlantRoundOfADouble":               &PlantRoundOfADouble,
+		"PlantRoundUnprinted":               &PlantRoundUnprinted,
 		"PlantRoundingUnset":                &PlantRoundingUnset,
 		"PlantRuleElemSigned":               &PlantRuleElemSigned,
 		"PlantRungFactsForgotten":           &PlantRungFactsForgotten,

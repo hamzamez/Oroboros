@@ -1,6 +1,9 @@
 package ir
 
-import "testing"
+import (
+	"path/filepath"
+	"testing"
+)
 
 // ElemOf's memo (checktime-2026-11-27) answers a host alias once per target
 // and spelling. It is sound only if nothing asks before the target is whole
@@ -13,10 +16,19 @@ func TestElemOfsMemoChangesNoProgram(t *testing.T) {
 		{"examples/io/wc.oro", "windows"},
 		{"examples/io/count.oro", "java"},
 	} {
-		run := func(plant bool) string {
+		run := func(plant bool) string { // each entry decided by the compiler that ships, the switch its (viagen_test.go)
 			PlantElemUnmemoized = plant
 			defer func() { PlantElemUnmemoized = false }()
-			_, p := compileOpt(t, c.src, c.target, Options{Decided: true})
+			cp, err := compiledAt(t, c.target, filepath.Join("..", c.src))
+			if err != nil {
+				t.Fatal(err)
+			}
+			p := &Program{Target: c.target, Stage: StageA}
+			for _, n := range cp.Names {
+				if f := cp.C[n]; f != nil {
+					p.Funcs = append(p.Funcs, f)
+				}
+			}
 			return Print(p)
 		}
 		memo, fresh := run(false), run(true)

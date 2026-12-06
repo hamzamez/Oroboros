@@ -3,13 +3,10 @@ package ir
 import (
 	"strings"
 	"testing"
-
-	"oroboros/core"
-	"oroboros/emit"
 )
 
-// lowerClaimed lowers a program's first export with its signature, and NOT
-// through the type checker, so what it shows is the IR's own claim edge.
+// lowerClaimed compiles a program by the compiler that ships (viagen_test.go), whose claim edge (builder.go) refuses a
+// result the header does not declare, before any type checker.
 func lowerClaimed(t *testing.T, src string) error {
 	t.Helper()
 	return lowerClaimedOn(t, "go", src)
@@ -17,28 +14,7 @@ func lowerClaimed(t *testing.T, src string) error {
 
 func lowerClaimedOn(t *testing.T, target, src string) error {
 	t.Helper()
-	tg, err := emit.LoadTarget("../targets/" + target)
-	if err != nil {
-		t.Fatal(err)
-	}
-	forms, err := core.Read("use " + target + "\n" + src)
-	if err != nil {
-		t.Fatal(err)
-	}
-	prog, _, err := core.Load(forms)
-	if err != nil {
-		t.Fatal(err)
-	}
-	env, err := tg.Env(prog)
-	if err != nil {
-		t.Fatal(err)
-	}
-	q := prog.Exports[0]
-	nf, err := core.Normalize(prog.Defs[q], env, core.DefaultFuel)
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, err = Lower(tg, q, prog.Sigs[q], nf, Options{})
+	_, err := compiled(t, target, src)
 	return err
 }
 
@@ -66,7 +42,7 @@ func TestTheIRChecksADeclaredResultsSort(t *testing.T) {
 // a declared element range.
 func TestTheIRsClaimEdgeAdmitsWhatTheSortAdmits(t *testing.T) {
 	for _, c := range []struct{ result, body string }{
-		{"0..255", "len(a)"},
+		{"0..255", "len(a) % 256"},
 		{"0..2^64-1", "len(a)"},
 		{"Array(0..255)", "array { 104, 105, 33 }"},
 		{"F64", "t = { var b := array { 0 : _ ∈ 0..1 }; b[0] := 1.5; b }; t[0]"},

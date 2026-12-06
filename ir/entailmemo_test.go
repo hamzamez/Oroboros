@@ -22,7 +22,7 @@ func TestTheEntailmentMemoChangesNoAnswer(t *testing.T) {
 		t0 := time.Now()
 		for _, src := range srcs {
 			for _, target := range []string{"go", "windows"} {
-				_, _, _ = compilePath(src, target, Options{})
+				_, _, _ = compilePath(t, src, target, Options{})
 			}
 		}
 		for _, tg := range numeralTargets(t) {

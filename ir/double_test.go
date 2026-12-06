@@ -4,40 +4,24 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
 	"oroboros/emit"
 )
 
-// doubleEntry takes src's one export through the pipeline on windows.
-func doubleEntry(t *testing.T, src string) (*emit.Target, *Func, *Legality) {
+// doubleEntry takes src's one export through the compiler that ships on windows (viagen_test.go): the entry decided, its
+// representations chosen, and the compiler's refusal, if any; the entry is kept where the refusal came after it.
+func doubleEntry(t *testing.T, src string) (*emit.Target, *Func, error) {
 	t.Helper()
-	emit.ResetImports()
-	tg, err := emit.LoadTargetLayers("windows", []string{"../targets"}, []string{"../lib"})
-	if err != nil {
-		t.Fatal(err)
+	c, refused := compiledSrc(t, "windows", src)
+	if c == nil {
+		return nil, nil, refused
 	}
-	forms, err := core.Read(src)
-	if err != nil {
-		t.Fatal(err)
+	var f *Func
+	for n, g := range c.C {
+		if strings.HasPrefix(n, "t-") {
+			f = g
+		}
 	}
-	prog, _, err := tg.LoadProgram(forms)
-	if err != nil {
-		t.Fatal(err)
-	}
-	env, err := tg.Env(prog)
-	if err != nil {
-		t.Fatal(err)
-	}
-	q := prog.Exports[0]
-	nf, err := core.Normalize(prog.Defs[q], env, core.DefaultFuel)
-	if err != nil {
-		t.Fatal(err)
-	}
-	f, leg, err := Entry(tg, q, q, prog.Sigs[q], emit.EtaTails(tg, nf), nil, false, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return tg, f, leg
+	return c.Target, f, refused
 }
 
 func verifyOne(tg *emit.Target, f *Func) error {
@@ -48,9 +32,9 @@ func verifyOne(tg *emit.Target, f *Func) error {
 // (ADR 0103): the Mersenne hash's h·x < 2¹²², and its remainder by p. Every
 // operation is proven, two of them in E, and the program verifies.
 func TestADoubleWordIntermediateIsComputedThere(t *testing.T) {
-	tg, f, leg := doubleEntry(t, "export fn f(n ∈ 0..100000) (Int) {\n"+
+	tg, f, refused := doubleEntry(t, "export fn f(n ∈ 0..100000) (Int) {\n"+
 		"    loop i = 0, h = 0 { i >= n -> h; else -> again(i + 1, (h * 1234567890123456789 + i % 251) % (2^61 - 1)) }\n}\n")
-	if err := leg.Refusal("f", tg); err != nil {
+	if err := refused; err != nil {
 		t.Fatalf("refused: %v", err)
 	}
 	if n := len(Doubles(f)); n != 2 {
@@ -71,8 +55,8 @@ func TestADoubleWordNeverLeavesItsTerm(t *testing.T) {
 	WordsOnly = true
 	defer func() { WordsOnly = false }()
 	const src = "export fn f(x ∈ 0..2^62, y ∈ 0..2^62) (Int) { x * y + 1 }\n"
-	tg, f, leg := doubleEntry(t, src)
-	if leg.Refusal("f", tg) == nil || len(Doubles(f)) != 0 {
+	tg, f, refused := doubleEntry(t, src)
+	if refused == nil || len(Doubles(f)) != 0 {
 		t.Fatalf("a product that is the function's result: want it refused and nothing in the double word, got %d values", len(Doubles(f)))
 	}
 	PlantDoubleEscape = true
@@ -94,14 +78,14 @@ func TestAnIntermediateOutsideEIsRefused(t *testing.T) {
 	WordsOnly = true
 	defer func() { WordsOnly = false }()
 	const src = "export fn f(x ∈ 0..2^62, y ∈ 0..2^62, z ∈ 0..2^62) (Int) { if x * y * z > 5 { 1 } else { 0 } }\n"
-	tg, _, leg := doubleEntry(t, src)
-	if leg.Refusal("f", tg) == nil {
+	_, _, refused := doubleEntry(t, src)
+	if refused == nil {
 		t.Fatal("a product of three words: want it refused")
 	}
 	PlantDoubleUnbounded = true
 	defer func() { PlantDoubleUnbounded = false }()
-	tg, _, leg = doubleEntry(t, src)
-	if leg.Refusal("f", tg) != nil {
+	_, _, refused = doubleEntry(t, src)
+	if refused != nil {
 		t.Errorf("with any fact taken into the double word the product is still refused: the witness cannot fail")
 	}
 }
@@ -119,21 +103,21 @@ func TestATwoDigitQuotientNeedsItsTopDigitBelowTheDivisor(t *testing.T) {
 	src := func(guard string) string {
 		return "export fn f(u ∈ 0..2^62, w ∈ 0..2^62, d ∈ 1..2^62) (Int) { if " + guard + " { " + body + " } else { 0 } }\n"
 	}
-	tg, f, leg := doubleEntry(t, src("u < d"))
-	if err := leg.Refusal("f", tg); err != nil {
+	tg, f, refused := doubleEntry(t, src("u < d"))
+	if err := refused; err != nil {
 		t.Fatalf("a window whose top digit is below the divisor: want a one-digit quotient, got %v", err)
 	}
 	if err := verifyOne(tg, f); err != nil {
 		t.Errorf("does not verify: %v", err)
 	}
-	tg, _, leg = doubleEntry(t, src("u <= d"))
-	if leg.Refusal("f", tg) == nil {
+	tg, _, refused = doubleEntry(t, src("u <= d"))
+	if refused == nil {
 		t.Fatal("a top digit that may equal the divisor: want the quotient refused")
 	}
 	PlantQuotientUnasked = true
 	defer func() { PlantQuotientUnasked = false }()
-	tg, _, leg = doubleEntry(t, src("u <= d"))
-	if leg.Refusal("f", tg) != nil {
+	tg, _, refused = doubleEntry(t, src("u <= d"))
+	if refused != nil {
 		t.Errorf("with the premise unasked the quotient is still refused: the witness cannot fail")
 	}
 }

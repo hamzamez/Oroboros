@@ -88,13 +88,24 @@ func TestADivergentLoopIsNotProven(t *testing.T) {
 		if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		tg, p, err := compilePath(path, "go", Options{Decided: true})
+		tg, p, err := compilePath(t, path, "go", Options{Decided: true})
 		if err != nil {
 			t.Fatalf("%s: %v", c.why, err)
 		}
 		f := p.Funcs[0]
 		if leg := Decide(tg, f, true); leg.Loops == 0 || leg.Halts == leg.Loops {
 			t.Errorf("%s: %d of %d loops proven to halt, and one does not\n%s", c.why, leg.Halts, leg.Loops, src)
+		}
+		// THE LOOP STAGING LEFT WITH NO VARIABLE (its constant propagated): PLANTED, its back edge unrecorded, read as dead,
+		// and the loop counted as halting
+		if c.why == "a parameter that does not move on one path" {
+			PlantParamlessLoopHalts = true
+			leg := Decide(tg, f, true)
+			PlantParamlessLoopHalts = false
+			if leg.Halts != leg.Loops {
+				t.Errorf("with a variableless loop's back edge unrecorded, it should be counted as halting, so the witness can fail: %d of %d",
+					leg.Halts, leg.Loops)
+			}
 		}
 	}
 }
@@ -123,7 +134,7 @@ loop v = n, k = 0 {
 		if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		tg, p, err := compilePath(path, "go", Options{Decided: true})
+		tg, p, err := compilePath(t, path, "go", Options{Decided: true})
 		if err != nil {
 			t.Fatalf("%v\n%s", err, src)
 		}

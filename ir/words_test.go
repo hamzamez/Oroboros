@@ -65,7 +65,7 @@ x %% (2^64-1) / %d
 		if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		tg, p, err := compilePath(path, "go", Options{Decided: true})
+		tg, p, err := compilePath(t, path, "go", Options{Decided: true})
 		if err != nil {
 			t.Fatalf("%v\n%s", err, src)
 		}
@@ -121,7 +121,7 @@ func TestAnOrderNoRealizationHoldsIsRefused(t *testing.T) {
 		if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		tg, p, err := compilePath(path, "go", Options{Decided: true})
+		tg, p, err := compilePath(t, path, "go", Options{Decided: true})
 		if err != nil {
 			t.Fatal(err)
 		}

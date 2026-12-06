@@ -108,6 +108,9 @@ var PlantClaimUnsaid bool
 
 // assumeThat states p, proven elsewhere or a host's word.
 func (e *ev) assumeThat(p *ir.Prop, args []ir.V, of string) {
+	if p != nil && ir.PlantEnsureAffineUnread {
+		p = withoutAffine(p)
+	}
 	if p == nil || p.K == ir.PTrue {
 		return
 	}
@@ -536,3 +539,23 @@ type made struct {
 
 // PlantSpecInInvariant lets a spec stand in a loop's invariant (TestAWindowProcedureReadsWhatItIsLent).
 var PlantSpecInInvariant bool
+
+// withoutAffine is p with each conjunct that compares with an affine term, a sum or a difference, read as true: the fault
+// ir.PlantEnsureAffineUnread plants where a host's ensure is assumed, File.Read's n <= hi - lo read as nothing
+// (TestAnEnsuresAffineTermBoundsItsResult).
+func withoutAffine(p *ir.Prop) *ir.Prop {
+	affine := func(x *ir.Expr) bool { return x != nil && (x.K == ir.EAdd || x.K == ir.ESub) }
+	switch p.K {
+	case ir.PAnd:
+		var subs []*ir.Prop
+		for _, q := range p.Subs {
+			subs = append(subs, withoutAffine(q))
+		}
+		return ir.All(subs...)
+	case ir.PCmp:
+		if affine(p.L) || affine(p.R) {
+			return ir.True
+		}
+	}
+	return p
+}

@@ -3,6 +3,8 @@ package ir
 import (
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 
 	"oroboros/core"
 	"oroboros/emit"
@@ -207,6 +209,11 @@ func complete(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked 
 		}
 	}
 	if plan.Holds() {
+		// THE RUNG'S INPUT, decided and not yet selected, a file of its own (ir's tests of the selection, ADR 0038)
+		if d := os.Getenv("ORO_IRB_DIR"); d != "" {
+			os.WriteFile(filepath.Join(d, f.Name+".ir"), []byte(Print(&Program{Target: tg.Name, Stage: StageA,
+				Funcs: []*Func{f}})), 0o644)
+		}
 		if leg, err = theRung(tg, f, f.Name, sig, plan, checked, note); err != nil {
 			return nil, nil, err
 		}

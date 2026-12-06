@@ -51,7 +51,7 @@ func TestAnInstanceIsAFunctionOfItsTargetsValue(t *testing.T) {
 		return tg
 	}
 	fresh := load()
-	compiled, _, err := compilePath(src, "windows", Options{})
+	compiled, _, err := compilePath(t, src, "windows", Options{})
 	if err != nil {
 		t.Fatalf("the numeral program: %v", err)
 	}

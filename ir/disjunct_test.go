@@ -17,7 +17,7 @@ func lowerSrc(t *testing.T, target, src string) (*emit.Target, *Func) {
 	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	tg, p, err := compilePath(path, target, Options{})
+	tg, p, err := compilePath(t, path, target, Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -142,7 +142,22 @@ func TestAnArmsValueIsItsYield(t *testing.T) {
 			t.Errorf("on %s: %v", target, err)
 		}
 	}
-	tg, f := lowerSrc(t, "go", src)
+	// THE WITNESS is on the shape the fault reads, an arm of the condition's `if` that ends in a branch, as the old lowering
+	// staged it; the evaluator stages the inner choice as a statement and yields its value (viagen-2026-12-06), so the
+	// program above no longer meets it, and its text is written here (testdata/arm-branch.ir), read as any IR is
+	tg, _ := lowerSrc(t, "go", src)
+	b, err := os.ReadFile(filepath.Join("testdata", "arm-branch.ir"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := Read(string(b))
+	if err != nil {
+		t.Fatal(err)
+	}
+	f := p.Funcs[0]
+	if err := runsContained(t, f, analyse(tg, f), args); err != nil {
+		t.Errorf("the arm ending in a branch: %v", err)
+	}
 	PlantYieldThroughBranch = true
 	fs := analyse(tg, f)
 	PlantYieldThroughBranch = false
@@ -249,37 +264,18 @@ func TestAClaimUnderAPremiseHoldsWhereItDoes(t *testing.T) {
 	}
 }
 
-// AN ENSURE'S AFFINE TERM BOUNDS ITS RESULT (ir/interval.go, componentEnsures):
-// File.Read's count over a segment, n ≤ hi − lo, is the interval image of the
-// term, + and − being ℤ's, so wc's read after a tail of t ∈ [0, 3] bytes into
-// a buffer of 65536 has n ≤ 65536, and the window's end t + n is in the signed
-// word. THE PLANTED FAULT: the term read as ⊤, n ≤ 2⁶³ − 1.
+// AN ENSURE'S AFFINE TERM BOUNDS ITS RESULT: File.Read's count over a segment, n ≤ hi − lo, is a host's word the
+// evaluator assumes after the call (eval/logic.go), + and − being ℤ's, so wc's read after a tail of t ∈ [0, 3] bytes into a
+// buffer of 65536 has n ≤ 65536, and its loop's invariant, k <= n, is kept: wc compiles. THE PLANTED FAULT: each conjunct
+// over an affine term assumed as nothing, and wc is refused at that invariant.
 func TestAnEnsuresAffineTermBoundsItsResult(t *testing.T) {
-	read := func() iv {
-		tg, p := compile(t, "examples/os/wc.oro", "go")
-		out, found := ivBot, false
-		for _, f := range p.Funcs {
-			fs := analyse(tg, f)
-			f.Walk(func(r *Region) {
-				for i := range r.Stmts {
-					if s := &r.Stmts[i]; s.Op == OCall && strings.HasSuffix(s.Name, "Read#seg1") && len(s.Res) > 0 {
-						out, found = joinIV(out, fs[s.Res[0]].v), true
-					}
-				}
-			})
-		}
-		if !found {
-			t.Fatal("no Read of a segment in wc")
-		}
-		return out
-	}
-	if n := read(); !n.within(ei(0), ei(65536)) {
-		t.Errorf("Read's count is %s, want inside [0, 65536]", show(n))
+	path := filepath.Join("..", "examples", "os", "wc.oro")
+	if _, err := compiledAt(t, "go", path); err != nil {
+		t.Fatalf("wc: %v", err)
 	}
 	PlantEnsureAffineUnread = true
-	n := read()
-	PlantEnsureAffineUnread = false
-	if n.within(ei(0), ei(65536)) {
-		t.Errorf("the affine term read as ⊤: the count is still %s", show(n))
+	defer func() { PlantEnsureAffineUnread = false }()
+	if _, err := compiledAt(t, "go", path); err == nil || !strings.Contains(err.Error(), "invariant") {
+		t.Errorf("the affine term read as nothing: want wc refused at its loop's invariant, got %v", err)
 	}
 }

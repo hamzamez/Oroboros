@@ -43,8 +43,9 @@ func TestATableFieldsCopyIsReleased(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if frees != leaked+1 {
-		t.Errorf("want the copy released, one free more than with it escaping: %d against %d", frees, leaked)
+	// counted in the text, a release on each arm it dies on (the kept lang.release, viagen-2026-12-06): more, not one more
+	if frees <= leaked {
+		t.Errorf("want the copy released, more frees than with it escaping: %d against %d", frees, leaked)
 	}
 
 	tg, err := emit.LoadTargetLayers("windows", []string{"../targets"}, []string{"../lib"})

@@ -8,14 +8,15 @@ import "testing"
 // places the region at its `fn` statement, as an ordinary statement's region
 // is, and the release falls between the two, where the λ, run by the host,
 // reads freed memory. Freed memory often still holds its bytes, so the
-// witness is the order itself, not a run.
+// witness is the order itself, not a run. The table is a buffer's, made once where it is written: a literal with a value
+// known at run time the evaluator builds again at each read, inside the λ (owed, ADR 0071; viagen-2026-12-06).
 func TestATableACallbackReadsLivesToItsCall(t *testing.T) {
 	const src = `use win/print
 use windows/winuser
 use windows/errhandlingapi
 
 export fn main() {
-    t = array { errhandlingapi.GetLastError() % 2, 5, 7 }
+    t = { var b := array { 0 : _ ∈ 0..2 }; b[0] := errhandlingapi.GetLastError() % 2; b[1] := 5; b[2] := 7; b }
     print.print_int(winuser.EnumWindows(fn(h) {
         s = loop j = 0, s = 0 { j < len(t) -> again(j + 1, s + t[j]); else -> s }
         if s > 11 { 1 } else { 0 }
@@ -53,7 +54,7 @@ export fn main() {
 
 // frees says s, or a region inside it, calls the allocator's free.
 func frees(s *Stmt) bool {
-	if s.Op == OCall && (s.Name == "windows/heapapi.HeapFree" || s.Name == "windows/memoryapi.VirtualFree") {
+	if allocatorCall(s) == "free" {
 		return true
 	}
 	for _, r := range s.Sub {

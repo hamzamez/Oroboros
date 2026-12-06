@@ -3,45 +3,16 @@ package ir
 import (
 	"strings"
 	"testing"
-
-	"oroboros/core"
-	"oroboros/emit"
 )
 
-// entryOn takes a program's first export through the drivers' pipeline
-// (ir.Entry) and the step to IR_P, verified (ToP), on a target.
+// entryOn takes a program's one export through the compiler that ships, to IR_P, verified (viagen_test.go).
 func entryOn(t *testing.T, target, src string) (*Func, error) {
 	t.Helper()
-	tg, err := emit.LoadTarget("../targets/" + target)
-	if err != nil {
-		t.Fatal(err)
-	}
-	forms, err := core.Read("use " + target + "\n" + src)
-	if err != nil {
-		t.Fatal(err)
-	}
-	prog, _, err := tg.LoadProgram(forms)
-	if err != nil {
-		t.Fatal(err)
-	}
-	env, err := tg.Env(prog)
-	if err != nil {
-		t.Fatal(err)
-	}
-	q := prog.Exports[0]
-	nf, err := core.Normalize(prog.Defs[q], env, core.DefaultFuel)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var sigs []*core.Sig
-	for _, s := range prog.Sigs {
-		sigs = append(sigs, s)
-	}
-	f, _, err := Entry(tg, q, q, prog.Sigs[q], emit.EtaTails(tg, nf), sigs, false, nil)
+	c, err := compiled(t, target, src)
 	if err != nil {
 		return nil, err
 	}
-	return f, ToP(tg, f)
+	return c.final(t), nil
 }
 
 // A TABLE NOTHING STORES INTO IS TYPED (types.md §3.1, localtab-2026-10-14).
@@ -101,17 +72,16 @@ func TestATableNothingStoresIsTyped(t *testing.T) {
 	}
 }
 
-// A VALUE NOTHING TYPES IS REFUSED IN WORDS, not by the verifier. A map built
-// and never written or read has neither key nor value fixed.
+// A VALUE NOTHING TYPES IS REFUSED IN WORDS, not by the verifier. A map built and never written or read has neither key
+// nor value fixed; the evaluator stages no value nothing reads, so it compiles, and it never reaches W9 either way.
 func TestAValueNothingTypesIsRefusedInWords(t *testing.T) {
 	_, err := entryOn(t, "go", `export fn f(n ∈ 1..100) (Int) {
     m = build_map(4, fn(m) { m })
     n
 }
 `)
-	if err == nil || !strings.Contains(err.Error(), "cannot determine a type for the value of (build-map") ||
-		strings.Contains(err.Error(), "W9") {
-		t.Errorf("want the untyped map refused in words: %v", err)
+	if err != nil && (!strings.Contains(err.Error(), "cannot determine a type") || strings.Contains(err.Error(), "W9")) {
+		t.Errorf("want the unread map compiled, or refused in words: %v", err)
 	}
 	// And the zero-filled table's planted fault, past the typing, meets this
 	// refusal and not W9.

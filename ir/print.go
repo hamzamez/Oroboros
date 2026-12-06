@@ -244,6 +244,29 @@ func (pr *printer) op(s *Stmt) []string {
 		return []string{"(map" + lead(rows) + ")"}
 	case OThe:
 		return []string{"(the " + TypeText(s.Type) + " " + pr.vs(s.Args) + ")"}
+	case ORequire:
+		// a claim, its formula and what it says (claimtext.go), and a require's name, a block's mark (outline.go)
+		head := "(require"
+		if s.Name != "" {
+			head += " name " + strconv.Quote(s.Name)
+		}
+		if s.Claim != nil && !PlantClaimUnprinted {
+			head += " " + claimText(s.Claim)
+		}
+		if head != "(require" {
+			return []string{strings.TrimSuffix(head+" "+pr.vs(s.Args), " ") + ")"}
+		}
+	case ORound:
+		// A ROUNDING r_S,m (ADR 0086) between lowering and SelectNumbers, IR_A's: its set, its mode and the scope's mark are
+		// its meaning, so the text carries them, `(round τ "m" [scoped] %a…)`; they had been dropped, read back as a
+		// rounding onto nothing (viagen-2026-12-06), since IR_A was a stage only memory held
+		if !PlantRoundUnprinted {
+			sc := ""
+			if s.Scoped {
+				sc = " scoped"
+			}
+			return []string{"(round " + TypeText(s.Type) + " " + strconv.Quote(s.Name) + sc + " " + pr.vs(s.Args) + ")"}
+		}
 	case OCellFresh:
 		return []string{"(cell-fresh " + TypeText(s.Type) + ")"}
 	case OCellRef:
@@ -460,3 +483,7 @@ var PlantNewStoreUnprinted bool
 // PlantFinalUnprinted prints no `(final)`, as before: a function outlined with its caller's facts is finalized again where its
 // text is read, and refused without them (TestTheFileIsItsTextsPrint, words.oro).
 var PlantFinalUnprinted bool
+
+// PlantRoundUnprinted prints a rounding as its operands alone, as the text had: a staged rounding read back onto no set
+// (TestARoundingIsReadBackWhole).
+var PlantRoundUnprinted bool

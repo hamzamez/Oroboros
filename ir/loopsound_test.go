@@ -310,7 +310,7 @@ func TestTheLoopRulesAreSound(t *testing.T) {
 		if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		tg, p, err := compilePath(path, "go", Options{})
+		tg, p, err := compilePath(t, path, "go", Options{})
 		if err != nil {
 			continue
 		}

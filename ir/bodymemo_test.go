@@ -46,7 +46,7 @@ func TestTheBodyMemoChangesNoFact(t *testing.T) {
 	srcs := sampleOf(t, all)
 	for _, src := range srcs {
 		for _, target := range []string{"go", "windows"} {
-			tg, p, err := compilePath(src, target, Options{})
+			tg, p, err := compilePath(t, src, target, Options{})
 			if err != nil {
 				continue // a program meant for another target
 			}

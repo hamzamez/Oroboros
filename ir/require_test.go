@@ -56,7 +56,8 @@ func TestAnAllocationsSizeIsAnObligation(t *testing.T) {
 		name, body string
 		refused    map[string]bool
 	}{
-		{"past 2^31", "len({ var b := array { 0 : _ ∈ 0..4294967296 }; b })", map[string]bool{"java": true, "go": false}},
+		// allocated: written and read at a run-time index (a length alone the evaluator answers with no table)
+		{"past 2^31", "t = { var b := array { 0 : _ ∈ 0..4294967296 }; b[n] := 1; b }; t[n] + len(t)", map[string]bool{"java": true, "go": false}},
 		{"a size that may be negative", "len({ var b := array { 0 : _ ∈ 0..n-6-1 }; b })", map[string]bool{"java": true, "go": true}},
 		{"a proven size", "len({ var b := array { 0 : _ ∈ 0..n+1-1 }; b })", map[string]bool{"java": false, "go": false}},
 	}
@@ -67,7 +68,7 @@ func TestAnAllocationsSizeIsAnObligation(t *testing.T) {
 			t.Fatal(err)
 		}
 		for target, want := range c.refused {
-			tg, p, err := compilePath(path, target, Options{Decided: true})
+			tg, p, err := compilePath(t, path, target, Options{Decided: true})
 			if err != nil {
 				t.Fatalf("%s on %s: %v", c.name, target, err)
 			}

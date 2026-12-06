@@ -124,6 +124,10 @@ func typeOf(t *core.Term) (string, error) {
 			words = append(words, fmt.Sprint(k.Int))
 		case core.KName:
 			words = append(words, k.Name)
+		case core.KDec:
+			// a double's range, `f64 LO HI`, its ends decimals as core.F64Type writes them; read as an endpoint's
+			// expression they were refused, which IR_A's text met first (an array of F64 parameter, viagen-2026-12-06)
+			words = append(words, k.Dec.String())
 		default:
 			v, ok := core.EvalEndpoint(k)
 			if !ok {

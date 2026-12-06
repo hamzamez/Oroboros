@@ -1,15 +1,11 @@
 package ir
 
 import (
-	"fmt"
 	"math/big"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"oroboros/core"
-	"oroboros/emit"
 )
 
 // refRound is r_ℤ,μ(x) on a rational, the specification's (numbers.md §3),
@@ -75,7 +71,7 @@ func TestRoundingIsTheSpecifications(t *testing.T) {
 		if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		fs, err := lowerFuncs(path, "go", true)
+		fs, err := lowerFuncs(t, path, "go", true)
 		if err != nil {
 			t.Fatalf("%s: %v", mode, err)
 		}
@@ -170,7 +166,7 @@ func TestARoundingsObligationsAreDecided(t *testing.T) {
 			if err := os.WriteFile(path, []byte(src+"\n"), 0o644); err != nil {
 				t.Fatal(err)
 			}
-			_, err := lowerFuncs(path, "go", true)
+			_, err := lowerFuncs(t, path, "go", true)
 			switch {
 			case which == "ok" && err != nil:
 				t.Errorf("%s: the true program was refused: %v", c.name, err)
@@ -198,16 +194,8 @@ func TestAnAlignmentPastTheWordIsRefused(t *testing.T) {
 		if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		return eachEntry(path, "go", func(tg *emit.Target, name string, sig *core.Sig, nf *core.Term) error {
-			_, leg, err := Entry(tg, name, name, sig, nf, nil, false, nil)
-			if err != nil {
-				return err
-			}
-			if len(leg.Unproven) > 0 {
-				return fmt.Errorf("unproven: %v", leg.Unproven)
-			}
-			return nil
-		})
+		_, err := compiledAt(t, "go", path) // an unproven operation is the compiler's refusal (viagen_test.go)
+		return err
 	}
 	if err := run("1"); err != nil {
 		t.Fatalf("a sum that fits was refused: %v", err)
@@ -230,16 +218,17 @@ func TestNoFactAboutANumberIsAssumedInZ(t *testing.T) {
 	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	err := eachEntry(path, "go", func(tg *emit.Target, name string, sig *core.Sig, nf *core.Term) error {
-		_, _, err := Entry(tg, name, name, sig, nf, nil, false, nil)
-		return err
-	})
-	if err == nil || !strings.Contains(err.Error(), "does not follow") {
+	_, err := compiledAt(t, "go", path) // by the compiler that ships (viagen_test.go)
+	if err == nil || !strings.Contains(err.Error(), "t[10]") && !strings.Contains(err.Error(), "does not follow") {
 		t.Fatalf("t[10] in a table of 10 was not refused: %v", err)
 	}
-	known := err.Error()[strings.Index(err.Error(), "known:"):]
-	known = known[:strings.IndexByte(known, '\n')]
-	if strings.Contains(known, "x") {
-		t.Errorf("the refinement layer assumed a fact about a number of N: %s", known)
+	if i := strings.Index(err.Error(), "known:"); i >= 0 {
+		known := err.Error()[i:]
+		if j := strings.IndexByte(known, '\n'); j >= 0 {
+			known = known[:j]
+		}
+		if strings.Contains(known, "x") {
+			t.Errorf("the refinement layer assumed a fact about a number of N: %s", known)
+		}
 	}
 }

@@ -2,45 +2,21 @@ package ir
 
 import (
 	"testing"
-
-	"oroboros/core"
-	"oroboros/emit"
 )
 
-// fillOf lowers src on windows up to the release and reuse passes and answers,
-// for each build, whether the written-prefix theorem proves its fill dead.
+// fillOf compiles src on windows by the compiler that ships (viagen_test.go), takes its entry decided, before the release
+// and reuse passes, and answers, for each new buffer or build, whether the written-prefix theorem proves its fill dead.
 func fillOf(t *testing.T, src string) []bool {
 	t.Helper()
-	emit.ResetImports()
-	tg, err := emit.LoadTargetLayers("windows", []string{"../targets"}, []string{"../lib"})
+	c, err := compiled(t, "windows", src)
 	if err != nil {
 		t.Fatal(err)
 	}
-	forms, err := core.Read(src)
-	if err != nil {
-		t.Fatal(err)
-	}
-	prog, _, err := tg.LoadProgram(forms)
-	if err != nil {
-		t.Fatal(err)
-	}
-	env, err := tg.Env(prog)
-	if err != nil {
-		t.Fatal(err)
-	}
-	q := prog.Exports[0]
-	nf, err := core.Normalize(prog.Defs[q], env, core.DefaultFuel)
-	if err != nil {
-		t.Fatal(err)
-	}
-	f, err := Lower(tg, q, prog.Sigs[q], emit.EtaTails(tg, nf), Options{Decided: true})
-	if err != nil {
-		t.Fatal(err)
-	}
+	f := c.entry(t, c.C) // decided, its requires gone, as storage.go reads it
 	var out []bool
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
-			if r.Stmts[i].Op == OBuild {
+			if r.Stmts[i].Op == OBuild || r.Stmts[i].Op == ONew {
 				out = append(out, fillDead(f, &r.Stmts[i]))
 			}
 		}

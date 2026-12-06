@@ -282,6 +282,31 @@ func (in *interp) stmt(s *Stmt) {
 		for k, v := range s.Res {
 			in.bind(v, ex.args[k])
 		}
+	case ONew:
+		// A BUFFER AS THE EVALUATOR MAKES ONE (spec/eval.md §7): `new` its birth, zero-filled, each `set` its next version
+		// (OSet above, a copy, sound since a buffer is linear) and `freeze` the table it holds
+		n := a(0).i
+		if !n.IsInt64() || n.Int64() < 0 || n.Int64() > 1<<20 {
+			panic(fmt.Errorf("new of %s", n))
+		}
+		buf := cval{tab: true, arr: make([]*big.Int, n.Int64())}
+		for k := range buf.arr {
+			buf.arr[k] = new(big.Int)
+		}
+		one(buf)
+	case OFreeze:
+		one(a(0))
+	case OGlobal:
+		// A TABLE OF CONSTANTS IS STATIC DATA (ADR 0209): its entries are its literal
+		xs, ok := GlobalInts(s)
+		if !ok {
+			panic(fmt.Errorf("%w: the global %s", errUnsupported, s.Name))
+		}
+		out := cval{tab: true}
+		for _, x := range xs {
+			out.arr = append(out.arr, big.NewInt(x))
+		}
+		one(out)
 	case OTabulate:
 		n := a(0).i
 		if !n.IsInt64() || n.Int64() < 0 || n.Int64() > 1<<20 {
@@ -312,7 +337,7 @@ func (in *interp) stmt(s *Stmt) {
 		}
 		one(in.call(s, a))
 	default:
-		panic(errUnsupported)
+		panic(fmt.Errorf("%w: %s", errUnsupported, s.Op))
 	}
 }
 
@@ -433,7 +458,7 @@ func (in *interp) call(s *Stmt, a func(int) cval) cval {
 			return cval{i: new(big.Int).Rsh(a(0).i, uint(a(1).i.Int64()))}
 		}
 	}
-	panic(errUnsupported)
+	panic(fmt.Errorf("%w: the call %s", errUnsupported, s.Name))
 }
 
 // contained checks every recorded value of f against its fact, and returns

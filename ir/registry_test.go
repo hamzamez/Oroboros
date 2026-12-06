@@ -17,7 +17,7 @@ func TestATargetIsFreed(t *testing.T) {
 	freed := func() (done, of int) {
 		var n atomic.Int64
 		for _, c := range [][2]string{{"../examples/json/tree.oro", "windows"}, {"../examples/json/tree.oro", "go"}} {
-			tg, _, err := compilePath(c[0], c[1], Options{})
+			tg, _, err := compilePath(t, c[0], c[1], Options{})
 			if err != nil {
 				t.Fatal(err)
 			}

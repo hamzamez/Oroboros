@@ -1,9 +1,9 @@
 package ir
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
-	"sort"
 	"strings"
 	"testing"
 
@@ -11,102 +11,68 @@ import (
 	"oroboros/emit"
 )
 
-// compile runs the front half of cmd/gen on a source file and lowers every
-// export: exactly what gen hands a backend, minus the legality step, so modes
-// stay undecided (IR_A).
+// compile is a program's exports as the compiler that ships stages them (IR_A, modes undecided), read through the IR's
+// text (viagen_test.go), the passes the test's own to run.
 func compile(t *testing.T, src, target string) (*emit.Target, *Program) {
 	t.Helper()
 	return compileOpt(t, src, target, Options{})
 }
 
-// compileOpt lowers with the given options: Decided, as gen does after the
-// legality check, gives IR_A with every mode written, ready for Finalize.
+// compileFinal is a program's IR_P as the compiler that ships prints from it (viagen_test.go): the stage it verifies, and
+// whose text the printers read.
+func compileFinal(t *testing.T, src, target string) (*emit.Target, *Program) {
+	t.Helper()
+	c, err := compiledAt(t, target, filepath.Join("..", src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.P == nil {
+		return c.Target, &Program{Target: target, Stage: StageP}
+	}
+	RegisterProgram(c.Target, c.P) // its kept functions, as cmd/check's ir step reads the text
+	return c.Target, c.P
+}
+
+// compileOpt is compile; the options are the old lowering's: IR_A is staged with its modes undecided whatever they say
+// (the decision writes them), and Decided decides its claims and takes them out, as Complete does first.
 func compileOpt(t *testing.T, src, target string, opt Options) (*emit.Target, *Program) {
 	t.Helper()
-	tg, p, err := compilePath(filepath.Join("..", src), target, opt)
+	tg, p, err := compilePath(t, filepath.Join("..", src), target, opt)
 	if err != nil {
 		t.Fatal(err)
 	}
 	return tg, p
 }
 
-// compilePath is compileOpt on a path as given, reporting an error instead of
-// failing: a generated program the front end refuses is skipped, and counted.
-func compilePath(src, target string, opt Options) (*emit.Target, *Program, error) {
-	layers, err := emit.SearchPath(src, filepath.Join("..", "targets"))
-	if err != nil {
+// compilePath is compileOpt on a path as given, reporting an error instead of failing: a program the compiler refuses
+// before it stages any export is skipped, and counted. A program staged and then refused is its staged exports, as the
+// old front half handed them on before any decision, their numbers selected.
+func compilePath(t testing.TB, src, target string, opt Options) (*emit.Target, *Program, error) {
+	t.Helper()
+	c, err := compiledAt(t, target, src)
+	if c == nil || err != nil && len(c.A) == 0 {
+		if err == nil {
+			err = errors.New("no export staged")
+		}
 		return nil, nil, err
 	}
-	dirs := []string{filepath.Dir(src), filepath.Join("..", "lib")}
-	tg, err := emit.LoadTargetLayers(target, layers, dirs)
-	if err != nil {
-		return nil, nil, err
-	}
-	text, err := os.ReadFile(src)
-	if err != nil {
-		return nil, nil, err
-	}
-	forms, err := core.ReadEntry(string(text), src)
-	if err != nil {
-		return nil, nil, err
-	}
-	prog, _, err := core.LoadWithDefs(forms, resolver(dirs), tg)
-	if err != nil {
-		return nil, nil, err
-	}
-	env, err := tg.Env(prog)
-	if err != nil {
-		return nil, nil, err
-	}
-	reqs := emit.InstallRequires(env, prog)
-	exports := append([]string(nil), prog.Exports...)
-	sort.Strings(exports)
 	p := &Program{Target: target}
-	for _, q := range exports {
-		name := "t-" + q[strings.LastIndex(q, ".")+1:]
-		nf, err := core.Normalize(prog.Defs[q], env, core.DefaultFuel)
-		if err != nil {
-			return nil, nil, err
-		}
-		nf = emit.EtaTails(tg, nf)
-		if nf, err = emit.DischargeRequires(reqs, tg, name, prog.Sigs[q], nf,
-			func(x *core.Term) (*core.Term, error) { return DischargeRanges(tg, prog.Sigs[q], x) }); err != nil {
-			return nil, nil, err
-		}
-		sig := prog.Sigs[q]
-		if nfl, fsig, k, err := emit.FlattenProducts(tg, sig, nf); err != nil {
-			return nil, nil, err
-		} else if k > 0 {
-			nf, sig = nfl, fsig
-		}
-		// THE RUNG ABOVE THE WORD, as the drivers take it (cmd/gen): fixed limbs
-		// on the term, the host's bignum on the IR.
-		plan, err := emit.PlanBig(tg, sig, nf)
-		if err != nil {
-			return nil, nil, err
-		}
-		if plan.Host || plan.Limbs {
-			nf = emit.EraseWordAscriptions(tg.Word, nf)
-		} else {
-			nf = emit.EraseAscriptions(nf)
-		}
-		f, err := Lower(tg, name, sig, nf, opt)
-		if err != nil {
-			return nil, nil, err
-		}
-		// THE NUMBERS OF N, as Entry takes them (pipeline.go)
-		if _, err := SelectNumbers(tg, f); err != nil {
-			return nil, nil, err
-		}
-		if plan.Host || plan.Limbs {
-			Decide(tg, f, false)
-			if _, err := SelectRung(tg, f, sig, plan); err != nil {
+	for _, n := range c.Names {
+		if strings.HasPrefix(n, "t-") {
+			// THE NUMBERS OF N selected, as the old front half handed a function on (and Complete's first pass does)
+			if _, err := SelectNumbers(c.Target, c.A[n]); err != nil {
 				return nil, nil, err
 			}
+			// DECIDED, the legality check passed: its claims decided and taken out, as Complete does next
+			if opt.Decided {
+				if err := decideClaims(c.Target, c.A[n], false); err != nil {
+					return nil, nil, err
+				}
+			}
+			p.Funcs = append(p.Funcs, c.A[n])
 		}
-		p.Funcs = append(p.Funcs, f)
 	}
-	return tg, p, nil
+	return c.Target, p, nil
 }
 
 func resolver(dirs []string) core.Resolver { return core.SearchPath(dirs) }
@@ -128,7 +94,7 @@ var corpus = []struct{ src, target string }{
 	// Three the first full sweep refused, each pinning a fix:
 	{"examples/sum/parse.oro", "go"},       // a variant at a boundary, (fn (#k) (#k tag payload)): a product by structure
 	{"ir/testdata/js-any-dot.oro", "js"},   // JavaScript's `+` over `any`: ℤ's add only on integer operands
-	{"examples/big/render.oro", "windows"}, // `len` of a big integer, which the limb representation has
+	{"examples/big/render.oro", "java"}, // refused on windows, an entry's 0..2^200 C has no integer for (ADR 0147)
 }
 
 // TestOverloadedOperatorsAreDecidedByTheirOperands: on JavaScript `+` is
@@ -170,7 +136,7 @@ func TestCorpusLowersAndVerifies(t *testing.T) {
 	t.Parallel() // writes no switch and no package variable (differential-2026-11-13)
 	for _, c := range corpus {
 		t.Run(filepath.Base(c.src)+"/"+c.target, func(t *testing.T) {
-			tg, p := compile(t, c.src, c.target)
+			tg, p := compileFinal(t, c.src, c.target) // IR_P, what the compiler verifies
 			if err := Verify(tg, p); err != nil {
 				t.Fatalf("verify:\n%v\n%s", err, Print(p))
 			}
@@ -195,7 +161,7 @@ func TestRoundTrip(t *testing.T) {
 	t.Parallel() // writes no switch and no package variable (differential-2026-11-13)
 	for _, c := range corpus {
 		t.Run(filepath.Base(c.src)+"/"+c.target, func(t *testing.T) {
-			tg, p := compile(t, c.src, c.target)
+			tg, p := compileFinal(t, c.src, c.target) // IR_P, the printers' input
 			text := Print(p)
 			q, err := Read(text)
 			if err != nil {
@@ -240,26 +206,27 @@ func TestTypeSpellingsAreInverse(t *testing.T) {
 	}
 }
 
-// TestDotIsTheSpecExample checks the parts of spec §10.3 that lowering decides:
-// the loop's shape, its π-parameters, the classification of >= and + on the
-// index as the language's operations, and each rounding realized as the call
-// of the declaration that states it (numbers.md §6.2).
+// TestDotIsTheSpecExample checks the parts of spec §10.3 the compiler decides, on the entry as the compiler that ships
+// decides it (viagen_test.go): the loop's shape, its π-parameters, the classification of >= and + on the index as the
+// language's operations, and each rounding realized as the call of the declaration that states it (numbers.md §6.2).
 func TestDotIsTheSpecExample(t *testing.T) {
-	_, p := compile(t, "examples/native/dot.oro", "go")
-	text := Print(p)
+	c, err := compiledAt(t, "go", filepath.Join("..", "examples", "native", "dot.oro"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := Print(&Program{Target: "go", Stage: StageA, Funcs: []*Func{c.entry(t, c.C)}})
 	for _, want := range []string{
 		"(do (assume %4))",        // the export's `where`, assumed at entry (ADR 0028)
 		"(val (%5 int) (len %0))", // measured once, before the loop (ADR 0071)
 		"(loop (init %6 %7)",
 		"(val (%11 bool) (ge %10 %5))",
-		"(pi %15 int (%10 lt %5))",
-		"(pi %16 int (%5 gt %10))",
-		"(pi %17 (array f64) ((len %0) gt %10))", // a guard on a measured length guards the table
-		"(val (%18 f64) (index %17 %15))",
-		"(val (%20 f64) (call go.fmul %18 %19))", // round(F64, a[i] · b[i]), Go's realization
-		"(val (%21 f64) (call go.fadd %9 %20))",  // round(F64, s + …)
-		"(add %15 %22)",
-		"(continue %21 %23)",
+		"(pi %14 int (%10 lt %5))",
+		"(pi %15 (array f64) ((len %0) gt %14))", // a guard on a measured length guards the table
+		"(val (%16 f64) (index %15 %14))",
+		"(val (%18 f64) (call go.fmul %16 %17))", // round(F64, a[i] · b[i]), Go's realization
+		"(val (%19 f64) (call go.fadd %9 %18))",  // round(F64, s + …)
+		"(add exact %14 %20)",
+		"(continue %19 %21)",
 	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("missing %s in\n%s", want, text)
@@ -506,7 +473,17 @@ func TestLoweringRefusesWhatItDoesNotKnow(t *testing.T) {
 // where every read is proven and nothing relates the two lengths.
 func TestRestrictNeedsItsPremise(t *testing.T) {
 	count := func(src string) int {
-		tg, p := compileOpt(t, src, "go", Options{Decided: true})
+		// the entries decided, as the compiler that ships hands them to the step to IR_P (viagen_test.go)
+		c, err := compiledAt(t, "go", filepath.Join("..", src))
+		if err != nil {
+			t.Fatal(err)
+		}
+		tg, p := c.Target, &Program{Target: "go", Stage: StageA}
+		for _, n := range c.Names {
+			if f := c.C[n]; f != nil && strings.HasPrefix(n, "t-") {
+				p.Funcs = append(p.Funcs, f)
+			}
+		}
 		if err := Finalize(tg, p); err != nil {
 			t.Fatal(err)
 		}
@@ -664,7 +641,7 @@ func TestTheFalseSideOfAConjunctionImpliesNoConjunct(t *testing.T) {
 	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	tg, p, err := compilePath(path, "go", Options{})
+	tg, p, err := compilePath(t, path, "go", Options{})
 	if err != nil {
 		t.Fatal(err)
 	}

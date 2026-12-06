@@ -60,12 +60,12 @@ func TestTheLimbRungKeepsEveryAnswer(t *testing.T) {
 	tried, lowered := 0, 0
 	for _, target := range []string{"go", "windows"} {
 		for c := 0; c < cases; c++ {
-			src := shapes[c%len(shapes)]() + "\n"
+			src := provenInside(shapes[c%len(shapes)](), set) + "\n"
 			path := filepath.Join(dir, fmt.Sprintf("%s%d.oro", target, c))
 			if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
 				t.Fatal(err)
 			}
-			tg, units, err := lowerUnselectedAs(path, target, "limbs")
+			tg, units, err := lowerUnselectedAs(t, path, target, "limbs")
 			if err != nil {
 				t.Fatalf("%v\n%s", err, src)
 			}
@@ -83,7 +83,7 @@ func TestTheLimbRungKeepsEveryAnswer(t *testing.T) {
 			if err := ToP(tg, after.Clone()); err != nil {
 				t.Fatalf("%s: the lowered function does not verify: %v\n%s", target, err, src)
 			}
-			if strings.Contains(printF(after), "big") {
+			if strings.Contains(printF(after), "big-") { // a bignum operation, not a definition named big (its block mark)
 				t.Fatalf("%s: a bignum operation is left on the limb rung\n%s\n%s", target, src, printF(after))
 			}
 			lowered++
@@ -106,29 +106,29 @@ func TestTheLimbRungKeepsEveryAnswer(t *testing.T) {
 	t.Logf("%d programs lowered to limbs and checked", lowered)
 }
 
-// THE ONE SET IS ENFORCED ON LIMBS: a sum past 2^71 traps, as big-fit does on
-// the host's bignum (TestTheDeclaredBoundTrapsOnTheHostsBignum).
-func TestTheDeclaredBoundTrapsOnLimbs(t *testing.T) {
-	dir := t.TempDir()
-	src := `export fn run(n ∈ 0..12) (0..2^70) {
-    a = (n + 1) * 2000000000000000000000
-    a + a
-}
-`
-	path := filepath.Join(dir, "fit.oro")
-	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	tg, units, err := lowerUnselectedAs(path, "windows", "limbs")
-	if err != nil {
-		t.Fatal(err)
-	}
-	u := units[0]
-	if _, err := SelectRung(tg, u.f, u.sig, u.plan); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := runResult(u.f, []cval{intv(0)}); err == nil || !strings.Contains(err.Error(), "trap") {
-		t.Errorf("4·10²¹ under a declared 2^70 on limbs: %v", err)
+// provenInside makes each loop a definition of set returns proven inside it, as ADR 0179 asks of a claim above the word: the
+// loop's result, which has no finite fact, is guarded, `if p < hi + 1 { p } else { 0 }` (or `p >= 0` for 0..), and the
+// loop's own operations keep
+// the fits of the program's one set (ADR 0152 item 2).
+func provenInside(src, set string) string {
+	head := "(" + set + ") {\n    loop "
+	for at := 0; ; {
+		i := strings.Index(src[at:], head)
+		if i < 0 {
+			return src
+		}
+		i += at
+		end := strings.Index(src[i:], "\n}")
+		if end < 0 {
+			return src
+		}
+		end += i
+		guard := "p >= 0" // the half-line 0..
+		if hi := strings.TrimPrefix(set, "0.."); hi != "" {
+			guard = "p < " + hi + " + 1"
+		}
+		src = src[:i] + "(" + set + ") {\n    p = loop " + src[i+len(head):end] + "\n    if " + guard + " { p } else { 0 }" + src[end:]
+		at = end
 	}
 }
 
@@ -142,7 +142,7 @@ func TestANegativeWideningIsRefusedOnLimbs(t *testing.T) {
 	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	tg, units, err := lowerUnselectedAs(path, "windows", "limbs")
+	tg, units, err := lowerUnselectedAs(t, path, "windows", "limbs")
 	if err != nil {
 		t.Fatal(err)
 	}

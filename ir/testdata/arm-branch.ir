@@ -1,0 +1,45 @@
+(ir 1
+  (target go)
+  (stage A)
+  (ops const eq lt gt if yield branch)
+  (func t-f (params (%0 (int 0 2)) (%1 (int 0 255))) (results int)
+    (region
+      (val (%2 int) (const 0))
+      (val (%3 bool) (gt %0 %2))
+      (val (%4 bool)
+        (if %3
+          (region
+            (pi %5 (int 0 2) (%0 gt %2))
+            (val (%6 int) (const 10))
+            (val (%7 bool) (lt %1 %6))
+            (branch %7
+              (region
+                (pi %9 (int 0 255) (%1 lt %6))
+                (val (%10 bool) (const true))
+                (yield %10))
+              (region
+                (pi %11 (int 0 255) (%1 ge %6))
+                (val (%12 int) (const 20))
+                (val (%13 bool) (gt %11 %12))
+                (yield %13))))
+          (region
+            (pi %14 (int 0 2) (%0 le %2))
+            (val (%15 bool) (const false))
+            (yield %15))))
+      (branch %4
+        (region
+          (pi %16 (int 0 2) (%0 gt %2))
+          (val (%17 int) (const 1))
+          (yield %17))
+        (region
+          (val (%18 int) (const 1))
+          (val (%19 bool) (eq %0 %18))
+          (branch %19
+            (region
+              (pi %20 (int 0 2) (%0 eq %18))
+              (val (%21 int) (const 1000))
+              (yield %21))
+            (region
+              (pi %22 (int 0 2) (%0 ne %18))
+              (val (%23 int) (const 2))
+              (yield %23))))))))

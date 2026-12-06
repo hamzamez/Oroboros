@@ -2,9 +2,6 @@ package ir
 
 import (
 	"testing"
-
-	"oroboros/core"
-	"oroboros/emit"
 )
 
 // `mod` IS THE LANGUAGE'S DEFINITION OVER `%` (ADR 0182): after the pipeline no
@@ -59,54 +56,21 @@ func TestModIsExpandedByItsDefinition(t *testing.T) {
 	}
 }
 
-// A TERM'S CLOSED OPERATION IS NOT THE PROGRAM'S (ir/decide.go, Lemma C): Go's
-// checked add is a term whose ⊕ and & take the wrapped sum and the operands;
-// an entry's parameter with no set has the fact ⊤ and, under -checked, a word's
-// value, so ⊕ of it is closed (in W given the traps), not proven, and the
-// program's count is its one addition. THE PLANTED FAULT: the term's closed
-// operations counted as the program's.
+// A TERM'S CLOSED OPERATION IS NOT THE PROGRAM'S (ir/decide.go, Lemma C): Go's checked add is a term whose ⊕ and & take
+// the wrapped sum and the operands; under -checked, a sum of two whole words handed to a host's `int` (strconv.Itoa, a word
+// by its declaration, so not ℤ's, ADR 0150) is that term, and the program's count is its one addition. On the compiler that
+// ships the term is substituted after the decision (ADR 0089), so its operations never reach the count: the pass order is
+// the rule, and PlantTermClosedCounted's site, the old route's, is reached by nothing here (viagen-2026-12-06).
 func TestATermsClosedOperationIsNotTheProgramsTerm(t *testing.T) {
-	src := "export fn f(a, b) {\n" +
-		"    t = { var t := array { 0 }; t[0] := a + b; t }\n    t[0]\n}\n"
-	count := func() int {
-		tg, err := emit.LoadTarget("../targets/go")
-		if err != nil {
-			t.Fatal(err)
-		}
-		forms, err := core.Read("use go\n" + src)
-		if err != nil {
-			t.Fatal(err)
-		}
-		prog, _, err := tg.LoadProgram(forms)
-		if err != nil {
-			t.Fatal(err)
-		}
-		env, err := tg.Env(prog)
-		if err != nil {
-			t.Fatal(err)
-		}
-		q := prog.Exports[0]
-		nf, err := core.Normalize(prog.Defs[q], env, core.DefaultFuel)
-		if err != nil {
-			t.Fatal(err)
-		}
-		var sigs []*core.Sig
-		for _, s := range prog.Sigs {
-			sigs = append(sigs, s)
-		}
-		_, leg, err := Entry(tg, q, q, prog.Sigs[q], emit.EtaTails(tg, nf), sigs, true, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return leg.Ops
+	src := "use go/strconv\n\nexport fn f(a ∈ -2^63..2^63-1, b ∈ -2^63..2^63-1) (String) {\n    strconv.Itoa(a + b)\n}\n"
+	c, err := compiledWith(t, "go", src, "-checked")
+	if err != nil {
+		t.Fatal(err)
 	}
-	if n := count(); n != 1 {
+	if n := c.Counts["t-f"].Ops; n != 1 {
 		t.Errorf("the program's count: %d operations, want 1 (its addition)", n)
 	}
-	PlantTermClosedCounted = true
-	n := count()
-	PlantTermClosedCounted = false
-	if n <= 1 {
-		t.Errorf("the term's closed operations counted: %d, want more than 1", n)
+	if n := c.Counts["t-f"].Proven; n != 0 {
+		t.Errorf("the addition of two whole words is unproven, trapped: %d proven", n)
 	}
 }

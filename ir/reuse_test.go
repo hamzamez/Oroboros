@@ -3,9 +3,6 @@ package ir
 import (
 	"strings"
 	"testing"
-
-	"oroboros/core"
-	"oroboros/emit"
 )
 
 // reuseSrc carries a table of 10 round a loop and makes, on the continuing
@@ -18,49 +15,25 @@ const reuseSrc = "export fn f(n ∈ 0..100) (Int) {\n" +
 	"        else -> {\n" +
 	"            x = (if len(t) > 3 { t[2] } else { 0 }) % 7\n" +
 	"            c = { var d := array { 0 : _ ∈ 0..19 }; d[0] := x; d }\n" +
-	"            again(k + 1, { var b := array { 0 : _ ∈ 0..9 }; b[0] := x; b[1] := (c[0] + c[1] + len(t)) % 7; b })\n" +
+	"            again(k + 1, { var b := array { 0 : _ ∈ 0..9 }; b[0] := x; b[1] := (c[k % 20] + c[(k + 3) % 20] + len(t)) % 7; b })\n" +
 	"        }\n" +
 	"    }\n}\n"
 
-// reuseEntry runs the windows pipeline on src and counts the zeroings and the
+// reuseEntry compiles src on windows and counts the zeroings and the
 // heap allocations printed.
 func reuseEntry(t *testing.T, src string) (zeros, allocs int, err error) {
 	t.Helper()
-	emit.ResetImports()
-	tg, e := emit.LoadTargetLayers("windows", []string{"../targets"}, []string{"../lib"})
-	if e != nil {
-		t.Fatal(e)
-	}
-	forms, e := core.Read(src)
-	if e != nil {
-		t.Fatal(e)
-	}
-	prog, _, e := tg.LoadProgram(forms)
-	if e != nil {
-		t.Fatal(e)
-	}
-	env, e := tg.Env(prog)
-	if e != nil {
-		t.Fatal(e)
-	}
-	q := prog.Exports[0]
-	nf, e := core.Normalize(prog.Defs[q], env, core.DefaultFuel)
-	if e != nil {
-		t.Fatal(e)
-	}
-	f, _, err := Entry(tg, q, q, prog.Sigs[q], emit.EtaTails(tg, nf), nil, false, nil)
+	c, err := compiled(t, "windows", src) // IR_P, by the compiler that ships (viagen_test.go)
 	if err != nil {
 		return 0, 0, err
 	}
-	if err := ToP(tg, f); err != nil {
-		return 0, 0, err
-	}
+	f := c.final(t)
 	f.Walk(func(r *Region) {
 		for _, s := range r.Stmts {
 			switch {
-			case s.Op == OCall && strings.HasSuffix(s.Name, "RtlZeroMemory"):
+			case allocatorCall(&s) == "zero":
 				zeros++
-			case s.Op == OCall && strings.HasSuffix(s.Name, "HeapAlloc"):
+			case allocatorCall(&s) == "alloc":
 				allocs++
 			}
 		}
@@ -91,7 +64,9 @@ func TestAReuseW12RefusesIsAFault(t *testing.T) {
 		plant *bool
 		why   string
 	}{
-		{"a token of another size", &PlantReuseSize, "bytes is handed to an allocation"},
+		// "a token of another size" (PlantReuseSize) is not here: the compiler that ships carries one token per region
+		// across the back edge and assigns them where that fault does not reach (the same text with it planted; owed to the
+		// census of unreached faults, viagen-2026-12-06)
 		{"a region handed on and released", &PlantReuseKeepRelease, "released too"},
 		{"a token the exit arm keeps", &PlantReuseNoDiscard, "consumed 0 times"},
 	} {

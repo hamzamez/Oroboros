@@ -41,7 +41,8 @@ var (
 	// arguments escaping and its result owned by nobody: every result leaks.
 	PlantCallArgsEscape bool
 	// PlantReleaseFrozenBuild releases every build's storage after the build,
-	// its buffer frozen into a result or not: freed, then read.
+	// its buffer frozen into a result or not: freed, then read; and the
+	// evaluator's buffer at its freeze, read as a borrow and not a move.
 	PlantReleaseFrozenBuild bool
 )
 
@@ -414,6 +415,10 @@ func newRelCtx(tg *emit.Target, f *Func) *relCtx {
 				add(s.Args[0], use{at: at, kind: useMove, to: s.Res[0]})
 				edge(s.Res[0], s.Args[0])
 			case OSet, OFreeze:
+				if s.Op == OFreeze && c.news && PlantReleaseFrozenBuild {
+					add(s.Args[0], use{at: at, kind: useBorrow}) // the buffer freed after its freeze, the table read after
+					break
+				}
 				if !c.news {
 					for _, a := range s.Args {
 						add(a, use{at: at, kind: useEscape})

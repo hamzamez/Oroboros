@@ -3,6 +3,7 @@ package ir
 import (
 	"fmt"
 	"math/big"
+	"strings"
 
 	"oroboros/core"
 	"oroboros/emit"
@@ -632,6 +633,21 @@ func (w *words) stmt(s *Stmt) {
 		w.loopParams = append(w.loopParams, body.Params)
 		w.region(body, w.recvOf(s.Res))
 		w.loopParams = w.loopParams[:len(w.loopParams)-1]
+	case s.Op == OFn && len(s.Sub) == 1 && !PlantFnRegionUnworded:
+		// A λ DURING A CALL IS A REGION OF THE CALL (ADR 0143), its statements the program's: every flow in it into a
+		// declared position is converted as anywhere, a host call's SIZE_T included (a release's VirtualFree in a λ had
+		// kept its int, W5, since λs at callbacks were built), and its yield is received by the claim's result
+		w.stmts = append(w.stmts, *s)
+		recv := []bool{false}
+		if d, _, ok := w.tg.CallbackDecl(strings.TrimPrefix(s.Type, core.CallbackPrefix)); ok {
+			if r, ok := w.declares(d.Result); ok {
+				recv = []bool{r == upper}
+			}
+		}
+		outer := w.loopParams
+		w.loopParams = nil
+		w.region(s.Sub[0], recv)
+		w.loopParams = outer
 	default:
 		w.stmts = append(w.stmts, *s)
 	}
@@ -818,3 +834,7 @@ var PlantCStmtUUnconverted bool
 // result through eraseThe as a u64, and W5 refuses the function
 // (TestAProvenAscriptionConvertsItsOperand).
 var PlantTheUnconverted bool
+
+// PlantFnRegionUnworded leaves a λ's region unwalked by the words pass, as before: a release in a λ handed VirtualFree an
+// int where its size is SIZE_T, W5 (TestATableACallbackReadsLivesToItsCall).
+var PlantFnRegionUnworded bool

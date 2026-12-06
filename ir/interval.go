@@ -832,7 +832,10 @@ func (a *intervals) region(r *Region) ([]fact, bool) {
 			lc.brk, lc.hasBrk = joinAll(lc.brk, lc.hasBrk, fs), true
 		} else {
 			lc.cont, lc.hasCont = joinAll(lc.cont, lc.hasCont, fs), true
-			if lc.params != nil {
+			// EVERY EVALUATED BACK EDGE IS RECORDED, a loop's with no variables too: a continue with no record is a dead arm
+			// (sct.go's terminates), and one that staging left with no variable (the evaluator's constants propagated,
+			// `loop i = 0 { …; i % 2 == 0 -> again(i) }`) was read as dead, its loop counted as halting (viagen-2026-12-06)
+			if lc.at != nil && (lc.params != nil || !PlantParamlessLoopHalts) {
 				pre := a.facts(lc.params)
 				lc.pre, lc.hasPre = joinAll(lc.pre, lc.hasPre, pre), true
 				if lc.at != nil {
@@ -3786,7 +3789,12 @@ var PlantAscriptionNoThreshold bool
 // above the word on it is refused (TestAPowersClaimAboveTheWordIsDecided).
 var PlantLemmaNoThreshold bool
 
-// PlantEnsureAffineUnread reads a component ensure's affine term as ⊤, as
+// PlantEnsureAffineUnread reads a component ensure's affine term as ⊤ (and the evaluator, eval/logic.go's withoutAffine,
+// assumes none of a host's ensure's conjuncts over one), as
 // before: Read's count n ≤ len(p′) − lo bounds nothing, and wc's window end on
 // Go is held in the unsigned word (TestAnEnsuresAffineTermBoundsItsResult).
 var PlantEnsureAffineUnread bool
+
+// PlantParamlessLoopHalts records no back edge of a loop with no variables, as before: its continue read as a dead arm and
+// the loop as halting (TestADivergentLoopIsNotProven).
+var PlantParamlessLoopHalts bool

@@ -397,7 +397,7 @@ func (n *numbers) quotients() {
 			b, isConst := value(s.Args[1])
 			switch {
 			case isConst && b.Sign() == 0:
-				n.fail("%s: %s divides by 0 (ADR 0188, numbers.md §3)", n.f.Name, core.ShowTerm(provenance(s)))
+				n.fail("%s: %s divides by 0 (ADR 0188, numbers.md §3)", n.f.Name, provText(s))
 			case isConst:
 				if a, both := value(s.Args[0]); both {
 					q := new(big.Rat).Quo(a, b)
@@ -791,7 +791,7 @@ func (n *numbers) rational(r *Region, s Stmt) {
 		n.is(r, res, n.times2(r, a, b), s)
 		n.is(r, dr, n.times2(r, qa, qb), s)
 	case OQuo:
-		n.nonzero = append(n.nonzero, nonzero{b, "the divisor of " + core.ShowTerm(provenance(&s))})
+		n.nonzero = append(n.nonzero, nonzero{b, "the divisor of " + provText(&s)})
 		p, q := n.times2(r, a, qb), n.times2(r, qa, b)
 		if !PlantPairUnsigned {
 			p, q = n.positive(r, p, q)
@@ -969,7 +969,7 @@ func (n *numbers) stmt(r *Region, s Stmt) {
 			in := n.in[s.Res[0]]
 			if !PlantDivisorUnproven {
 				n.divisors = append(n.divisors, bound{v: s.Args[1], lo: in.lo.big(), hi: in.hi.big(), d: -1,
-					what: "the divisor of " + core.ShowTerm(provenance(&s)) + " inside the set its denominator is chosen for"})
+					what: "the divisor of " + provText(&s) + " inside the set its denominator is chosen for"})
 			}
 			q := n.emit(r, Stmt{Op: ODiv, Args: []V{n.konst(r, l), s.Args[1]}})
 			a := n.emit(r, Stmt{Op: OMul, Args: []V{s.Args[0], q}})
@@ -1414,4 +1414,13 @@ func renameIn(r *Region, from, to V) {
 		renameIn(r.Then, from, to)
 		renameIn(r.Else, from, to)
 	}
+}
+
+// provText is a statement's source term in J, or "a quotient" where it has none: a function read back from its text, whose
+// source terms memory alone held (viagen-2026-12-06).
+func provText(s *Stmt) string {
+	if t := provenance(s); t != nil {
+		return core.ShowTerm(t)
+	}
+	return "a quotient"
 }

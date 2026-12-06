@@ -113,6 +113,25 @@ func (tg *Target) unboundSet(ty string, sums map[string]*core.Sum) string {
 	return ty
 }
 
+// HeaderSets refuses a header that names a set Γ_T does not bind, the compiler that ships's entry to headerSets, as the old
+// checker asked it: the target's manifest sets unfolded first (ADR 0112), a derived header (a variant's, a lifted λ's) not asked,
+// and a callback's named claim a set, the arrow it names (the evaluator reads it so; finding 162's refusal was the old compiler's).
+func (tg *Target) HeaderSets(name string, sig *core.Sig, sums map[string]*core.Sum) error {
+	if sig == nil || sig.Derived {
+		return nil
+	}
+	s := *sig
+	s.Params = append([]core.SigParam(nil), sig.Params...)
+	s.Results = append([]string(nil), sig.Results...)
+	tg.unfoldSig(name, &s)
+	for i, p := range s.Params {
+		if strings.HasPrefix(p.Type, core.CallbackPrefix) {
+			s.Params[i].Type = ""
+		}
+	}
+	return tg.headerSets(name, &s, sums)
+}
+
 // headerSets refuses a header that names a set Γ_T does not bind, saying which
 // position names it.
 func (tg *Target) headerSets(name string, sig *core.Sig, sums map[string]*core.Sum) error {

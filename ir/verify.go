@@ -985,7 +985,7 @@ func (v *verifier) stmt(s *Stmt) {
 	// and printed `v3 = "x"` into a Go int (emitstaged-2026-12-06). PlantConstKindUnchecked.
 	if s.Op == OConst && s.Lit != nil && len(s.Res) == 1 && !PlantConstKindUnchecked {
 		lk := map[core.Kind]string{core.KStr: "string", core.KBool: "bool", core.KInt: "integer"}[s.Lit.Kind]
-		if tk := valueKind(v.ty(s.Res[0])); lk != "" && tk != "" && lk != tk && !(lk == "integer" && tk == "bool") {
+		if tk := valueKind(v.ty(s.Res[0])); lk != "" && tk != "" && lk != tk && !(lk == "integer" && (tk == "bool" || tk == core.F64Name)) {
 			v.add("W5: %%%d is %s and holds the %s literal %s", s.Res[0], v.ty(s.Res[0]), lk, s.Lit)
 		}
 	}
@@ -1009,6 +1009,16 @@ func (v *verifier) stmt(s *Stmt) {
 		v.flow(s.Args[0], "bool", where)
 	case s.Op == ORestrict:
 		v.flow(s.Args[1], "int", where+"'s length")
+	case s.Op == OArray && !PlantArrayEntryUnchecked:
+		// A TABLE LITERAL'S ENTRIES ARE ONE KIND, its element's: `[]float64{1.0, "a"}` was printed for `array { 1.0, "a" }`
+		// claimed Array(F64) (emitstaged-2026-12-06). PlantArrayEntryUnchecked.
+		if el := core.ArrayElem(strings.Replace(v.ty(s.Res[0]), "buffer ", "array ", 1)); el != "" {
+			for _, a := range s.Args {
+				if x, y := valueKind(el), valueKind(v.ty(a)); x != "" && y != "" && x != y {
+					v.add("W5: %%%d is %s and is an entry of %s, whose element is %s", a, v.ty(a), where, el)
+				}
+			}
+		}
 	case s.Op == OIndex, s.Op == OSet:
 		if len(s.Args) >= 2 {
 			v.flow(s.Args[1], "int", where+"'s index")
@@ -1353,6 +1363,8 @@ func valueKind(ty string) string {
 	switch {
 	case ty == "bool", ty == "string":
 		return ty
+	case ty == core.F64Name && !PlantDoubleKindless:
+		return ty // a double is a kind of its own: `v0[0] = "x"` into a []float64 was printed (emitstaged-2026-12-06)
 	case ty == "int", ty == "u64", ty == "big", strings.HasPrefix(ty, "int "):
 		return "integer"
 	}
@@ -1362,3 +1374,7 @@ func valueKind(ty string) string {
 // PlantConstKindUnchecked lets a constant hold a literal of another kind than its type, as before (ir's
 // TestAConstantIsOfItsLiteralsKind).
 var PlantConstKindUnchecked bool
+
+// PlantDoubleKindless reads a double as of no kind, as before, and PlantArrayEntryUnchecked a table literal's entries as
+// unchecked (emit's TestATablesEntriesAreOfItsElementsKind).
+var PlantDoubleKindless, PlantArrayEntryUnchecked bool

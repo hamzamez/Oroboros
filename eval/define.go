@@ -412,6 +412,25 @@ var PlantSumComponentWhole bool
 
 // Claims decides every definition's claim, its program's and its libraries', whether anything calls it or not (ADR 0204).
 func (p *Program) Claims() (err error) {
+	// A SET'S NAME DENOTES A SET (ADR 0073), on every header the program defines, called or not: the old checker asked it and the
+	// compiler that ships did not, so `export fn g(x ∈ Nonesuch)`, `Array(Strng)` and Java's `double_array` on Go compiled
+	// (emitstaged-2026-12-06). PlantSetNamesUnchecked.
+	if !PlantSetNamesUnchecked {
+		var hs []string
+		for n := range p.Sigs {
+			// the program's own: a target's definitions (its realizations, a theory's instances) name the host's sets, which it
+			// declares, as the old checker never asked of them
+			if _, host := p.Target.Prims[n]; !host && p.Defs[n] != nil && !p.theory && !p.Target.IsDefinition(n) {
+				hs = append(hs, n)
+			}
+		}
+		sort.Strings(hs)
+		for _, n := range hs {
+			if err := p.Target.HeaderSets(n, p.Sigs[n], p.Resolved.Sums); err != nil {
+				return err
+			}
+		}
+	}
 	var ns []string
 	for n, sig := range p.Sigs {
 		if _, host := p.Target.Prims[n]; !host && p.Defs[n] != nil && (p.claimsOf(sig) || p.variantResult(sig)) {
@@ -525,6 +544,9 @@ func overInts(t *core.Term) bool {
 		t.Kind == core.KApp && len(t.Kids) == 3 && t.Kids[0].Kind == core.KName && t.Kids[0].Name == "int" ||
 		t.Kind == core.KStr && (t.Str == "int" || len(t.Str) > 4 && t.Str[:4] == "int ")
 }
+
+// PlantSetNamesUnchecked asks no header whether its names denote sets, as before (emit's TestASetsNameDenotesASetStaged).
+var PlantSetNamesUnchecked bool
 
 // PlantMapValuesAssumed decides a definition over a map of claimed values at its unknowns, assuming them of every call
 // (TestAParametersSetIsOwedAtTheCall).

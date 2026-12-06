@@ -215,7 +215,24 @@ old layer, their faults to the census unless a site is found. What it found:
   every result's `Array(Int)` as ℤ's instead was tried and undone, a result's table being ρ of its elements, ADR 0189)
   (`eval/entry.go`, `ir/builder.go`'s holdsWide; `PlantEntryBackUndeclared`, `PlantBoundaryTableUnasked`;
   `TestAnEntrysLentBufferIsHandedBackInItsSet`, each form judged by Go's compiler).
-- `length`, `product`, `table`, `uniqueness` and `postcond` moved likewise; their tests of the old layer's own functions
+- **Two more wrong programs**, found moving `check`: `array { 1.0, "a" }` claimed `Array(F64)` printed `[]float64{1.0, "a"}`,
+  and `b[0] := "x"` into a buffer of F64 printed `v0[0] = "x"`, which Go and javac refuse. A double was of no kind to the
+  verifier's W5 and a table literal's entries were not asked; both are now, an integer literal held as a double allowed
+  (`array { 1, 2.5 }`), `PlantDoubleKindless`, `PlantArrayEntryUnchecked`, `TestATablesEntriesAreOfItsElementsKind`. The
+  refusal is the verifier's, a safety net's words; the evaluator's own sort check at a literal's entries and a store's value
+  of a double is owed.
+- **ADR 0073 had no site on the shipping path**, found moving `setname`: a header naming no set compiled, `export fn g(x ∈
+  Nonesuch)`, `Array(Strng)`, Java's `double_array` on Go, a map's value, a product's factor. The old checker's `headerSets`
+  is asked of every header the program defines now, called or not, before the claims (`eval/define.go`,
+  `PlantSetNamesUnchecked`, `TestASetsNameDenotesASetStaged`).
+- `prodresult`: a second name for a map buffer is the map's value then (ADR 0205's P3), `m2 = m; m[k] := n` leaving
+  `m2[k]` none, where the old layer refused it (R1); a store into a frozen table and a closure out of a scope refused in P3's and
+  P1's words. Owed: `b[i] := i` making `b[3] = 3`, which the old layer's per-index content facts proved and the elements' hull
+  (0..7) does not.
+- `bigrep`'s refusal of a target that holds ℤ in nothing has no site: every target holds ℤ, windows with no limb rung by K(ℕ\*)
+  (ADR 0099); to the census.
+- `length`, `product`, `table`, `uniqueness`, `postcond`, `refine`, `check`, `prodresult`, `setname`, `hoststring` and
+  `bigrep` moved likewise; their tests of the old layer's own functions
   (lengthContract, prodTable, tg.ty, findAlloc, pureAtoms) retire with it.
 - Every other verdict of these files holds on the compiler that ships; their faults (the frame's upper template, the peel's
   first iteration and candidates, the length's binder, the record store and component and read key, the translation's

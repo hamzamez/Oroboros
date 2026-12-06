@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"oroboros/eval"
 	"oroboros/ir"
 )
 
@@ -365,3 +366,187 @@ func TestABufferParameterIsLinearStaged(t *testing.T) {
 		{"a map", "export fn f(x ∈ Map(Int, Int)) (Int) { 0 }", ""},
 	})
 }
+
+// refine_test.go: a loop's index in bounds for the table that bounds it, the stencil window j + 2 < len a, one past the end and one
+// before the start refused, a second table refused unless a `where` relates the lengths, an index under an assumption the
+// arithmetic cannot read refused, a loop's guards discharging its bounds and no guard none, a divisor nonzero by a guard or a
+// positive bound and refused bare, and strided indices bounded by their guards, one stride past refused. (Its tests of negate and
+// scaleTo are the old layer's own functions.) The tables are of bytes, where they were F64 with the host's float addition.
+func TestRefinementsVerdictsStaged(t *testing.T) {
+	sum := func(guard, read string) string {
+		return "export fn f(a ∈ Array(0..255)) (Int) {\n    loop acc = 0, i = 0 { " + guard + " -> acc; else -> again(acc + " + read + ", i + 1) }\n}"
+	}
+	verdicts(t, []verdictCase{
+		{"the loop's own index", sum("i >= len(a)", "a[i]"), ""},
+		{"the stencil window", sum("i >= len(a) - 2", "a[i + 2]"), ""},
+		{"one past the end", sum("i >= len(a)", "a[i + 1]"), "is an indexing"},
+		{"one before the start", sum("i >= len(a)", "a[i - 1]"), "is an indexing"},
+		{"a second table", "export fn two(p ∈ Array(0..255), q ∈ Array(0..255)) (Int) {\n" +
+			"    loop acc = 0, i = 0 { i >= len(p) -> acc; else -> again(acc + q[i], i + 1) }\n}", "is an indexing"},
+		{"a second table under len(p) == len(q)", "export fn two(p ∈ Array(0..255), q ∈ Array(0..255)) (Int) where len(p) == len(q) {\n" +
+			"    loop acc = 0, i = 0 { i >= len(p) -> acc; else -> again(acc + q[i], i + 1) }\n}", ""},
+		{"an index under len(a) < k · m", "export fn f(a ∈ Array(0..255), k ∈ 0..1000, m ∈ 0..1000) (Int) where len(a) < k * m { a[k] }",
+			"is an indexing"},
+		{"a loop's guards", "export fn find(a ∈ Array(0..255), k ∈ 0..255) (Int) {\n    loop i = 0 {\n        i >= len(a) -> -1\n" +
+			"        a[i] > k -> i\n        else -> again(i + 1)\n    }\n}", ""},
+		{"no range guard", "export fn find(a ∈ Array(0..255), k ∈ 0..255) (Int) {\n    loop i = 0 { a[i] > k -> i; else -> again(i + 1) }\n}",
+			"is an indexing"},
+		{"a guarded divisor", "export fn t(a ∈ -1000..1000, b ∈ -1000..1000) (Int) { if b == 0 { 0 } else { a / b } }", ""},
+		{"a positive divisor", "export fn t(a ∈ -1000..1000, b ∈ -1000..1000) (Int) { if b > 0 { a / b } else { 0 } }", ""},
+		{"a bare divisor", "export fn t(a ∈ -1000..1000, b ∈ -1000..1000) (Int) { a / b }", "b != 0"},
+		// 4k at the guard is past the word for a table near 2^63 long, refused rightly where the old layer did not ask
+		{"stride 4", `export fn f(a ∈ Array(0..255)) (Int) where len(a) <= 1000000 {
+    loop k = 0, acc = 0 { 4 * k >= len(a) -> acc; else -> again(k + 1, acc + a[4 * k]) }
+}`, ""},
+		{"stride 4, guard on k", `export fn f(a ∈ Array(0..255), n ∈ 0..1000) (Int) where len(a) == 4 * n {
+    loop k = 0, acc = 0 { k >= n -> acc; else -> again(k + 1, acc + a[4 * k]) }
+}`, ""},
+		{"stride 2, offset 1", `export fn f(a ∈ Array(0..255)) (Int) {
+    loop k = 1, acc = 0 { 2 * k + 1 >= len(a) -> acc; else -> again(k + 1, acc + a[2 * k + 1]) }
+}`, ""},
+		{"one stride past its guard", `export fn f(a ∈ Array(0..255)) (Int) where len(a) <= 1000000 {
+    loop k = 0, acc = 0 { 4 * k >= len(a) -> acc; else -> again(k + 1, acc + a[4 * k + 4]) }
+}`, "is an indexing"},
+	})
+}
+
+// check_test.go, the old type checker's programs: "hello" + 1 refused on every target; a conditional's arms of two sorts; a
+// definition yielding a table, a buffer or a map where its header says a scalar, or a table where a map; a length where a string.
+// (Its tests of CheckSignatures over the blas target and of the old checker's solving are its own.)
+func TestTheOldCheckersProgramsStaged(t *testing.T) {
+	for _, tg := range []string{"go", "js", "java", "windows"} {
+		if _, err := compileOn(t, tg, `export fn t() (Int) { "hello" + 1 }`); err == nil || !strings.Contains(err.Error(), "String, but Int") {
+			t.Errorf("%s: \"hello\" + 1: want it refused naming both sorts, got %v", tg, err)
+		}
+	}
+	verdicts(t, []verdictCase{
+		{"two arms of two sorts", `export fn t(n ∈ 0..9) (Int) { if n > 4 { 2 } else { "no" } }`, "Int and String"},
+		{"a host's bytes where F64", "use go\nexport fn bad(a ∈ Array(F64)) (F64) { go.bytes_of_string(\"x\") }", "yields Array(0..255)"},
+		{"a table where F64", "export fn bad(a ∈ Array(F64)) (F64) { array { 1.0, 2.0 } }", "yields Array(F64)"},
+		{"a buffer where F64", "export fn bad(a ∈ Array(F64)) (F64) { { var b := array { 0 : _ ∈ 0..2 }; b } }", "yields Array(Int)"},
+		{"a map where F64", "export fn bad(a ∈ Array(F64)) (F64) { { var m := map(4); m } }", "yields Map"},
+		{"a table where a map", "export fn bad(a ∈ Array(F64)) (Map(Int, F64)) { array { 1.0 } }", "yields Array(F64)"},
+		{"a length where a string", "export fn f(a ∈ Array(F64)) (String) { len(a) }", "yields Int"},
+		{"a table of doubles", "export fn bad(a ∈ Array(F64)) (Array(F64)) { array { 1.0, 2.0 } }", ""},
+		{"a whole number among doubles", "export fn f() (Array(F64)) { array { 1, 2.5 } }", ""},
+		{"a double stored into a zero-filled buffer", "export fn f() (Array(F64)) { { var b := array { 0 : _ ∈ 0..2 }; b[0] := 1.5; b } }", ""},
+		{"an integer stored into a byte buffer", "export fn f() (Array(0..255)) {\n    var b := array { 0 : _ ∈ 0..1 }\n    b[0] := 104\n    b\n}", ""},
+		{"a length of a table", "export fn bad(a ∈ Array(F64)) (Int) { len(array { 1.0, 2.0 }) }", ""},
+	})
+}
+
+// A TABLE'S ENTRIES AND STORES ARE OF ITS ELEMENT'S KIND (ir/verify.go's W5; emitstaged-2026-12-06, found moving check_test):
+// `array { 1.0, "a" }` claimed Array(F64) printed `[]float64{1.0, "a"}`, and `b[0] := "x"` into a buffer of F64 printed
+// `v0[0] = "x"`, which Go and javac refuse: a double was of no kind to the verifier, and a literal's entries were not asked.
+// PLANTED: ir.PlantDoubleKindless, ir.PlantArrayEntryUnchecked.
+func TestATablesEntriesAreOfItsElementsKind(t *testing.T) {
+	const entry = "export fn bad(a ∈ Array(F64)) (Array(F64)) { array { 1.0, \"a\" } }"
+	const store = "export fn put(b ∈ Array(F64) linear) (b' ∈ Array(F64) linear) where 0 < len(b) { b[0] := \"x\" }"
+	verdicts(t, []verdictCase{{"a string among doubles", entry, "W5"}, {"a string stored among doubles", store, "W5"}})
+	for _, c := range []struct {
+		plant *bool
+		src   string
+	}{{&ir.PlantArrayEntryUnchecked, entry}, {&ir.PlantDoubleKindless, store}} {
+		*c.plant = true
+		if _, err := compileOn(t, "go", c.src); err != nil && strings.Contains(err.Error(), "W5") {
+			t.Errorf("with its rule planted away the verifier still refuses it, so the test cannot see the rule: %v", err)
+		}
+		*c.plant = false
+	}
+}
+
+// prodresult_test.go: A STORE INTO A FROZEN VALUE IS REFUSED, a table's and a map's, and into a live buffer accepted; A MAP BUFFER
+// IS LINEAR, named twice refused and threaded accepted; A FROZEN COMPONENT KEEPS ITS LENGTH and ITS CONTENT through a tuple; a
+// join point and a scope, a variant out of a scope, accepted, a closure out of one refused; the same buffer twice in a tuple
+// refused. Its parameters state their sets (ADR 0206). (Its CheckJoins and the capacity mark's fault are the old layer's.)
+func TestAScopesProductStaged(t *testing.T) {
+	content := func(g string) string {
+		return "export fn f(n ∈ 0..100) (Int) {\n    (b, k) = {\n        var b := array { 0 : _ ∈ 0..7 }\n" +
+			"        loop i = 0 { i >= " + g + " -> (b, i); else -> { b[i] := i; again(i + 1) } }\n    }\n" +
+			"    t = { var c := array { 0 : _ ∈ 0..5 }; c }\n    t[b[3]] + k\n}"
+	}
+	length := func(i string) string {
+		return "export fn f(n ∈ 0..100) (Int) {\n    (b, k) = {\n        var b := array { 0 : _ ∈ 0..7 }\n" +
+			"        loop i = 0 { i >= 8 -> (b, i); else -> { b[i] := n; again(i + 1) } }\n    }\n    b[" + i + "] + k\n}"
+	}
+	verdicts(t, []verdictCase{
+		{"a store into a frozen table", "export fn f(n ∈ 0..100) (Int) {\n    t = { var b := array { 0 : _ ∈ 0..3 }; b[0] := n; b }\n" +
+			"    t2 = store(t, 1, n)\n    t2[0] + t[1]\n}", "as they were before a store"},
+		{"a store into a live buffer", "export fn f(n ∈ 0..100) (Int) {\n    t = { var b := array { 0 : _ ∈ 0..3 }; b[0] := n; b[1] := n; b }\n    t[1]\n}", ""},
+		{"inserts into a live map", "export fn f(n ∈ 0..100) (Int) { len({ var m := map(8); m[1] := n; m[2] := n; m }) }", ""},
+		// A PLACE IS A STATIC VALUE (ADR 0205): `m2 = m` is m's value then, the empty map, and len(m2) is 0, where the old layer
+		// refused a second name (R1); staged, `case m2[k]` after `m[k] := n` is −1 on every target
+		{"a map buffer named twice, its value then", "export fn f(n ∈ 0..100) (Int) { len({ var m := map(8); m2 = m; m[1] := n; m2 }) }", ""},
+		{"a threaded map buffer", "export fn f(n ∈ 0..8) (Int) {\n    len({ var m := map(8); loop i = 0 { i >= n -> m; else -> { m[i] := 1; again(i + 1) } } })\n}", ""},
+		{"b[7] through a tuple", length("7"), ""},
+		{"b[8] through a tuple", length("8"), "is an indexing"},
+		{"a join point with a jump", `export fn f(n ∈ 0..10) (Int) {
+    loop s = 0, j = 0 {
+        j >= n -> s
+        else -> {
+            (a, b) = loop i = 0 { i >= 3 -> (i, j); else -> again(i + 1) }
+            again(s + (a + b), j + 1)
+        }
+    }
+}`, ""},
+		{"a variant out of a scope", `export fn f(n ∈ 0..3) (Int) {
+    o = { var b := array { 0 : _ ∈ 0..3 }; b[0] := n; 'some(b) }
+    case o { 'some(t) -> 7; 'none -> 0 }
+}`, ""},
+		{"a closure out of a scope", `export fn f(n ∈ 0..3) (Int) {
+    g = { var b := array { 0 : _ ∈ 0..3 }; fn(i) { b[i] := n; b } }
+    g[0]
+}`, "out of its scope"},
+		{"the same buffer twice", "export fn f(n ∈ 0..100) (Int) {\n    (p, q) = {\n        var b := array { 0 : _ ∈ 0..3 }\n" +
+			"        loop i = 0 { i >= 4 -> (b, b); else -> { b[i] := n; again(i + 1) } }\n    }\n    p[0] + q[0]\n}", "twice"},
+		// OWED: b[i] := i makes b[3] = 3 < 6, which the old layer proved by its per-index content facts; the compiler that ships
+		// has b's elements' hull, 0..7, and refuses the read (emitstaged-2026-12-06)
+		{"content through a tuple, owed", content("8"), "b[3] < 6 does not follow"},
+	})
+}
+
+// setname_test.go: A SET'S NAME DENOTES A SET (ADR 0073, spec/typevalues.md §1a), on every header, called or not, naming the
+// position: a parameter, an element, a result, a product's factor, a map's value, a misspelling, another target's type; and the
+// names that are sets stay legal. The compiler that ships asked none of it, and all of these compiled (emitstaged-2026-12-06);
+// it asks the old checker's headerSets now, before the claims (eval/define.go). PLANTED: eval.PlantSetNamesUnchecked.
+func TestASetsNameDenotesASetStaged(t *testing.T) {
+	const main = "\nexport fn main() { () }\n"
+	const no = "which is no set"
+	cases := []verdictCase{
+		{"an element", "export fn f(x ∈ Array(Nonesuch)) (Int) { len(x) }\n", "parameter x names Nonesuch, " + no},
+		{"a parameter", "export fn g(x ∈ Nonesuch) (Int) { 0 }\n", "parameter x names Nonesuch, " + no},
+		{"a result", "export fn h(x ∈ 0..9) (Nonesuch) { x }\n", "result names Nonesuch, " + no},
+		{"never called", "fn k(x ∈ Nonesuch) (Int) { 0 }" + main, "parameter x names Nonesuch, " + no},
+		{"a map's value", "fn m(x ∈ Map(Int, Nonesuch)) (Int) { 0 }" + main, "names Nonesuch, " + no},
+		{"a product's factor", "fn p(x ∈ 0..9) (Int × Nonesuch) { (x, x) }" + main, "result's component 2 names Nonesuch, " + no},
+		{"misspelled", "fn q(x ∈ Strng) (Int) { 0 }" + main, "names Strng, " + no},
+		{"a table's product", "fn r(x ∈ Array(Int × Nonesuch)) (Int) { 0 }" + main, "parameter x names Nonesuch, " + no},
+		{"another target's type", "fn j(x ∈ double_array) (Int) { 0 }" + main, "not declared by target go"},
+		{"the base sets", "fn a(x ∈ Int, b ∈ Bool, s ∈ String, f ∈ F64, y ∈ Any) (Int) { 0 }" + main, ""},
+		{"ranges", "fn b(x ∈ 0..255, y ∈ -5..5) (0..) { x }" + main, ""},
+		{"formers", "fn c(x ∈ Array(0..255), y ∈ Array(F64), m ∈ Map(Int, Int)) (Int) { len(x) }" + main, ""},
+		{"a host type", "use go\nuse go/strings\nfn e(s ∈ go.bytestring, r ∈ strings.Replacer) (Int) { 0 }" + main, ""},
+		{"a variant", "use result\nfn g(n ∈ 0..10) (result.Result(Int, Int)) { result.'ok(n) }" + main, ""},
+	}
+	verdicts(t, cases)
+	eval.PlantSetNamesUnchecked = true
+	defer func() { eval.PlantSetNamesUnchecked = false }()
+	if _, err := compileOn(t, "go", cases[1].src); err != nil && strings.Contains(err.Error(), no) {
+		t.Errorf("with the names unchecked the header should pass the rule, so the test can see it: %v", err)
+	}
+}
+
+// hoststring_test.go: AT A HOST BOUNDARY A STRING IS THE HOST'S (ADR 0030): the host's bytes are not ours, refused at `++`; ours is
+// the host's for free, at `valid` and `Quote`; the way back is the decode, `go.text`. (Its test of SameHostType and Subsumes is
+// the target's own relation, which stays.) And bigrep_test.go's refusal of a target holding ℤ in nothing has no site on the
+// compiler that ships: every target holds ℤ, windows with no limb rung by K(ℕ*) (ADR 0099); it joins the census.
+func TestAHostsStringIsTheHostsStaged(t *testing.T) {
+	const unquote = "use go\nuse go/strconv as sc\nuse result\nexport fn t(q ∈ go.bytestring) (String) { case sc.Unquote(q) { result.'ok(s) -> "
+	verdicts(t, []verdictCase{
+		{"the host's bytes at ++", unquote + "s ++ \"x\"; result.'err(e) -> \"\" } }", "go.bytestring, but String is required here"},
+		{"ours at valid", "use go\nexport fn t(q ∈ String) (Bool) { go.valid(\"a\" ++ q) }", ""},
+		{"ours at Quote", "use go\nuse go/strconv as sc\nexport fn t(q ∈ String) (go.bytestring) { sc.Quote(\"a\" ++ q) }", ""},
+		{"the way back is the decode", unquote + "go.text(s) ++ \"x\"; result.'err(e) -> \"\" } }", ""},
+	})
+}
+

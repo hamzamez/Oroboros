@@ -1702,3 +1702,6 @@ func exactDecimals(f *Func) error {
 	})
 	return err
 }
+
+// ForgetRealizations drops tg's realizations' cache, after a test declares a realization of its own on tg.
+func ForgetRealizations(tg *emit.Target) { tg.Cache().Delete(realizationsKey{}) }

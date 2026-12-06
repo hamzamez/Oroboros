@@ -64,3 +64,17 @@ func ActivePlants() string {
 	sort.Strings(on)
 	return strings.Join(on, ",")
 }
+
+// SetPlant switches the registered planted fault named pkg.name (`ir.plantFuseFault`) and gives what restores it: for a test
+// in another package, which cannot name an unexported switch.
+func SetPlant(name string, on bool) func() {
+	registryMu.Lock()
+	v, ok := registry[name]
+	registryMu.Unlock()
+	if !ok || v.Kind() != reflect.Bool {
+		panic("no planted fault " + name)
+	}
+	was := v.Bool()
+	v.SetBool(on)
+	return func() { v.SetBool(was) }
+}

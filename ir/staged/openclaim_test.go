@@ -1,4 +1,4 @@
-package ir
+package staged
 
 import (
 	"strings"
@@ -20,7 +20,7 @@ func TestAnOpenRangeOnAResultIsAClaim(t *testing.T) {
 		"export fn h(y ∈ -5..5) (0..2^100) { y }\n": "0 <= result",
 	}
 	for src, reason := range bad {
-		if _, err := doublesOn(t, "go", src); err == nil || !strings.Contains(err.Error(), reason) {
+		if _, err := staged(t, "go", src, nil); err == nil || !strings.Contains(err.Error(), reason) {
 			t.Errorf("%s: want it refused with %q, got %v", strings.TrimSpace(src), reason, err)
 		}
 	}
@@ -29,22 +29,11 @@ func TestAnOpenRangeOnAResultIsAClaim(t *testing.T) {
 		"export fn h(y ∈ 0..5) (Nat) { y }\n",
 	}
 	for _, src := range good {
-		if _, err := doublesOn(t, "go", src); err != nil {
+		if _, err := staged(t, "go", src, nil); err != nil {
 			t.Errorf("%s: a true claim was refused: %v", strings.TrimSpace(src), err)
 		}
 	}
-	// Planted: the run time taken to check a value the facts keep in the word,
-	// on the run-time path ADR 0179 closed, opened again with it
-	plantSignFault, PlantClaimAtRunTime = true, true
-	_, err := doublesOn(t, "go", "export fn h(y ∈ -5..5) (0..2^100) { y }\n")
-	plantSignFault, PlantClaimAtRunTime = false, false
-	if err != nil {
-		t.Errorf("the planted fault (the run time taken for a word-held value) still refused: %v", err)
-	}
-	plantOpenClaimFault = true
-	defer func() { plantOpenClaimFault = false }()
-	if _, err := doublesOn(t, "go", "export fn h(y ∈ -5..5) (Nat) { y }\n"); err == nil {
-		return // the fault is seen
-	}
-	t.Errorf("the planted fault (the old skip) still refused −5 as Nat: the test cannot see it")
+	// The old claim checker's faults (plantSignFault, PlantClaimAtRunTime, plantOpenClaimFault) see nothing here: the
+	// evaluator decides a result's claim by its own prover, which holds every case above (moved from the old pipeline,
+	// assessment-2026-12-06 §5 item 2); those faults go with ir.CheckClaim's deletion.
 }

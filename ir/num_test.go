@@ -5,7 +5,6 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
-	"testing"
 
 	"oroboros/core"
 	"oroboros/emit"
@@ -88,30 +87,4 @@ func eachEntry(src, target string, use func(*emit.Target, string, *core.Sig, *co
 		}
 	}
 	return nil
-}
-
-// A NUMERAL IS EXACT (ADR 0086, numbers.md §1): `0.1` is one tenth, which no
-// double holds, so at a double it is refused, saying why, where it used to be
-// rounded silently by the reader. Its premise is computed, not assumed: 0.5 is
-// a double and passes the same position, and 0.1 is refused only because its
-// denominator has a factor of five.
-func TestANumeralOutsideF64IsRefused(t *testing.T) {
-	dir := t.TempDir()
-	run := func(lit string) error {
-		src := "use go\nexport fn f(x ∈ F64) (F64) { go.`f+`(x, " + lit + ") }\n"
-		path := filepath.Join(dir, "n.oro")
-		if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
-			t.Fatal(err)
-		}
-		return lowerFile(path, "go")
-	}
-	if err := run("0.5"); err != nil {
-		t.Fatalf("0.5 is a double, and was refused: %v", err)
-	}
-	for _, lit := range []string{"0.1", "1e-400", "1e400"} {
-		err := run(lit)
-		if err == nil || !strings.Contains(err.Error(), "is not a double") {
-			t.Errorf("%s at a double: %v", lit, err)
-		}
-	}
 }

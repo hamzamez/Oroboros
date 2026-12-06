@@ -1673,3 +1673,32 @@ var plantFuseFault, plantGaloisFault, plantHostFault = false, false, false
 // plantChainFault, for the planted fault: a product taken as a link whatever
 // its other factor, so x ← round(F64, x · 2) is bounded by nothing true.
 var plantChainFault = false
+
+// PlantDecimalAtDoubleRounded lets a decimal numeral that is no double stand at one, rounded by the host's literal
+// (TestANumeralOutsideF64IsRefused).
+var PlantDecimalAtDoubleRounded bool
+
+// exactDecimals refuses a decimal numeral held as a double that is no double (ADR 0086, 0188): `0.1` is one tenth, which no
+// double holds, and a printer writing Go's `0.1` rounds it to the nearest behind the program's back, where a rounding is the
+// one lossy operation and is written. It holds whether or not anything rounds onto F64, so it is no part of the doubles' pass,
+// which runs only then. The old lowering refused it; the evaluator's path, which builds no lowering, printed `v0 + 0.1`, a
+// wrong answer since 5(d).
+func exactDecimals(f *Func) error {
+	if PlantDecimalAtDoubleRounded {
+		return nil
+	}
+	var err error
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if err != nil || s.Op != OConst || len(s.Res) != 1 || f.Types[s.Res[0]] != core.F64Name || s.Lit.Kind != core.KDec {
+				continue
+			}
+			if _, exact := s.Lit.Dec.Float64(); !exact {
+				err = fmt.Errorf("%s is not a double, and a numeral is exact (ADR 0086): no representation holds it at a "+
+					"double; round it, round(F64, %s)", s.Lit.Dec, s.Lit.Dec)
+			}
+		}
+	})
+	return err
+}

@@ -5,9 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
 	"oroboros/emit"
-	"oroboros/ir/golang"
 )
 
 // THE DYNAMIC MAP PATH ON GO (maps.md §5.3, §8.1).
@@ -66,25 +64,9 @@ func TestAMapReadHasTheClauseType(t *testing.T) {
 
 func emitMapRun(t *testing.T, tg *emit.Target) string {
 	t.Helper()
-	forms, err := core.Read(mapSrc)
+	out, err := compiledCode(t, "go", mapSrc) // the compiler that ships (staged_ir_test.go)
 	if err != nil {
-		t.Fatalf("read: %v", err)
-	}
-	prog, _, err := core.Load(forms)
-	if err != nil {
-		t.Fatalf("load: %v", err)
-	}
-	env, err := tg.Env(prog)
-	if err != nil {
-		t.Fatalf("env: %v", err)
-	}
-	nf, err := core.Normalize(prog.Defs["run"], env, core.DefaultFuel)
-	if err != nil {
-		t.Fatalf("normalize: %v", err)
-	}
-	out, err := golang.FromResidual(tg, "run", prog.Sigs["run"], nf)
-	if err != nil {
-		t.Fatalf("emit: %v", err)
+		t.Fatalf("compile: %v", err)
 	}
 	return out
 }

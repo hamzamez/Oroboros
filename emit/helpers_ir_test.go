@@ -128,7 +128,9 @@ func takes(l *core.Term) map[string]*core.Term {
 // `((m k) (fn (#t #p) …))` is the shape the backend has to know. Handing the
 // emitter a beta-redex would test a term nothing emits, and the residual cannot
 // simply be pasted in because the reader does not round-trip a desugared loop.
-const mapSrc = "use go\nexport fn run(n ∈ Int, k ∈ Int) (Int) {\n    m = build_map(8,\n        fn(m) {\n            loop m = m, i = 0 {\n                go.`>=`(i, n) -> m\n                else -> again(insert(m, i, go.`*`(i, 10)), go.`+`(i, 1))\n            }\n        })\n    case m[k] { 'some(v) -> v; 'none -> -1 }\n}\n"
+// n ∈ 0..8: at most 8 inserts into a map of capacity 8 (ADR 0121), which the compiler that ships decides; k a word, since an
+// entry's Int is ℤ (ADR 0147) and a map read at a key of any size waits on a trigger (finding 111)
+const mapSrc = "use go\nexport fn run(n ∈ 0..8, k ∈ -2^63..2^63-1) (Int) {\n    m = build_map(8,\n        fn(m) {\n            loop m = m, i = 0 {\n                go.`>=`(i, n) -> m\n                else -> again(insert(m, i, go.`*`(i, 10)), go.`+`(i, 1))\n            }\n        })\n    case m[k] { 'some(v) -> v; 'none -> -1 }\n}\n"
 
 func mustRead(t *testing.T, src string) *core.Term {
 	t.Helper()

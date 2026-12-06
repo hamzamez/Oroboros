@@ -3,8 +3,6 @@ package emit_test
 import (
 	"strings"
 	"testing"
-
-	"oroboros/core"
 )
 
 // reduceGo loads and reduces a program's export on the Go target, returning
@@ -12,19 +10,7 @@ import (
 func reduceGo(t *testing.T, src string) error {
 	t.Helper()
 	tg := goNative(t)
-	forms, err := core.Read(src)
-	if err != nil {
-		t.Fatal(err)
-	}
-	prog, _, err := tg.LoadProgram(forms)
-	if err != nil {
-		t.Fatal(err)
-	}
-	env, err := tg.Env(prog)
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, err = core.Normalize(prog.Defs[prog.Exports[0]], env, core.DefaultFuel)
+	_, err := stagedOn(t, tg, src, "") // staged by the evaluator, where a relevant value is checked (ADR 0043)
 	return err
 }
 

@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
 	"oroboros/emit"
+	"oroboros/ir"
 )
 
 // A READ OF THE ENVIRONMENT STAYS BEFORE A WRITE OF IT (lib/os/go.oro). The
@@ -18,30 +18,18 @@ func TestAnEnvironmentReadStaysBeforeASetenv(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	forms, err := core.Read(`use os
+	f, err := stagedOn(t, tg, `use os
 use go/os as gos
 fn t(k) {
     x = os.Getenv(k)
     ignore(gos.Setenv(k, "v"))
     x
-}`)
+}`, "t") // staged by the evaluator (staged_ir_test.go)
 	if err != nil {
 		t.Fatal(err)
 	}
-	prog, terms, err := tg.LoadProgram(forms)
-	if err != nil {
-		t.Fatal(err)
-	}
-	env, err := tg.Env(prog)
-	if err != nil {
-		t.Fatal(err)
-	}
-	nf, err := core.Normalize(entryTerm(t, prog, terms), env, core.DefaultFuel)
-	if err != nil {
-		t.Fatal(err)
-	}
-	out := nf.String()
-	read, store := strings.Index(out, "host.Getenv"), strings.Index(out, "Setenv")
+	out := ir.Print(&ir.Program{Target: "go", Stage: ir.StageA, Funcs: []*ir.Func{f}})
+	read, store := strings.Index(out, "Getenv"), strings.Index(out, "Setenv")
 	if read < 0 || store < 0 || read > store {
 		t.Errorf("the read must stay before the store:\n%s", out)
 	}

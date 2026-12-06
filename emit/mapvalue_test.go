@@ -3,7 +3,6 @@ package emit_test
 import (
 	"testing"
 
-	"oroboros/core"
 	"oroboros/emit"
 )
 
@@ -61,21 +60,5 @@ func mapIntervals(t *testing.T, ins string) decision {
 		"    t = { var m := map(8); loop i = 0 { i >= n -> m; else -> { " + ins + "; again(i + 1) } } }\n" +
 		"    100 * case t[3] { 'some(v) -> v; 'none -> 0 }\n" +
 		"}\n"
-	forms, err := core.Read(src)
-	if err != nil {
-		t.Fatal(err)
-	}
-	prog, _, err := core.Load(forms)
-	if err != nil {
-		t.Fatal(err)
-	}
-	env, err := tg.Env(prog)
-	if err != nil {
-		t.Fatal(err)
-	}
-	nf, err := core.Normalize(prog.Defs["run"], env, core.DefaultFuel)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return decideOn(t, tg, prog.Sigs["run"], nf)
+	return decideSrc(t, tg, src, "") // staged by the evaluator (staged_ir_test.go)
 }

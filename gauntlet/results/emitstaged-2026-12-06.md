@@ -57,6 +57,15 @@ refusal. The test stays on the old route until it is decided. Its neighbour, a d
 the aliasing the old refusal guarded cannot happen (a program built to show it prints 13 on Go and windows, the table
 unchanged).
 
+## Moved since
+
+`mapvalue`, `partial`, `map_ir`, `libos`, `discard_ir`, `bigreuse_ir` and `booleans_ir`, each by `decideSrc`, `stagedOn` or the
+printed text. Two of their programs were wrong in ways the old route never decided: `mapSrc` inserted up to `n ∈ Int` entries
+into a map of capacity 8 (now `n ∈ 0..8`, ADR 0121) and read it at a key of any size, an entry's `Int` being ℤ (now a word;
+finding 111 waits on a trigger). `bigreuse_ir` could not fail on the evaluator: its element types were a list without the
+unsigned ones the evaluator chooses (ADR 0189), so it matched no allocation and passed; it now fails where it matches none,
+and lists them.
+
 ## Owed
 
 - `ir/plan`'s planted faults are in no registry (`cmd/plants` lists core, emit, eval, ir and presburger), so none crosses a

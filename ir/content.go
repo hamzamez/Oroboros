@@ -564,21 +564,26 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 	// are facts at a read, and a ∀ over it, an ∃ goal's negation among them, has every index 0..n − 1 for its instances. With
 	// none read, a literal path holding its 0 did not prove ∃ i : p(i) == 0 at CreateFileA (TinyRetroPad's load_file).
 	// PlantConstantIndicesUnread.
-	for t := range tables {
-		if d := x.def[t]; d != nil && !PlantConstantIndicesUnread {
-			n := 0
-			switch d.Op {
-			case OGlobal:
-				if xs, ok := GlobalInts(d); ok {
-					n = len(xs)
+	constants := func() {
+		for t := range tables {
+			if d := x.def[t]; d != nil && !PlantConstantIndicesUnread {
+				n := 0
+				switch d.Op {
+				case OGlobal:
+					if xs, ok := GlobalInts(d); ok {
+						n = len(xs)
+					}
+				case OArray:
+					n = len(d.Args)
 				}
-			case OArray:
-				n = len(d.Args)
-			}
-			for k := 0; k < n && k < 32; k++ {
-				add(presburger.Const(int64(k)))
+				for k := 0; k < n && k < 32; k++ {
+					add(presburger.Const(int64(k)))
+				}
 			}
 		}
+	}
+	if PlantArmConstantsUnread {
+		constants()
 	}
 	for _, r := range rs {
 		if tables[r.t] {
@@ -616,6 +621,13 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 	sort.Slice(ts, func(i, j int) bool { return ts[i] < ts[j] })
 	for _, t := range ts {
 		from(t, 0)
+	}
+	// AND A JOIN'S ARMS' CONSTANTS: a join's table is one of its arms', so the index set of a ∀ over it is the union over the arms,
+	// a constant arm's every index among them. Taken before the arms were found, a literal arm holding its 0 was never read at its
+	// index, and `p = case … { 'some(q) -> q; 'none -> array { 65, 0 } }` did not prove ∃ i : p(i) == 0 at CreateFileA
+	// (reducerdel-2026-12-06 §4c's owed program). PlantArmConstantsUnread takes them before the arms, as before.
+	if !PlantArmConstantsUnread {
+		constants()
 	}
 	for _, r := range rs {
 		if tables[r.t] {
@@ -671,3 +683,7 @@ var PlantOffsetUninstantiated bool
 
 // PlantConstantIndicesUnread instantiates a ∀ over a table of constants only at the indices read (TestTinyRetroPadLoadsAFile).
 var PlantConstantIndicesUnread bool
+
+// PlantArmConstantsUnread reads a table of constants' indices before a join's arms are found, as before
+// (TestAJoinsConstantArmIsReadAtItsIndices).
+var PlantArmConstantsUnread bool

@@ -121,11 +121,12 @@ before step 3. Open of the rewrite, each when a program asks: step 3's close (sh
 
 **The current assessment is [assessment-2026-12-06b.md](docs/assessment-2026-12-06b.md)** (due because the rewrite's plan finished; the
 balance 33.0 → 24.5 : 1 by deletion; `-timing` 0.73× with six compiles 2–4× slower than the old compiler, none this round's). Its plan,
-hamza's rule (a wrong answer first, then what a program needs): 1. ∃ over a join (a table holding a 0 on every arm at a C-string
-parameter, the dialog's shape, refused); 2. the six slower compiles, each by a profile first; 3. Win32's agreed four; 4. the book's 300,
+hamza's rule (a wrong answer first, then what a program needs): 1. ~~∃ over a join~~ done ([joinexists](gauntlet/results/joinexists-2026-12-06.md): a join's
+constant arm read at its indices, the index set the union over the arms); 2. the six slower compiles, each by a profile first; 3. Win32's agreed four; 4. the book's 300,
 303, 309, 307, 305, 306; 5. a cell's `x'`, finding 137; 6. G4 and G3's tally on windows; 7. the run table, binary search, the merge's
-`ensure`; 8. further packages by golib's method; 9. `cmd/build`'s test time; Q. 5(c) once decided, the cube's windows compile. For
-hamza: 5(c) (per definition recommended) and whether `core/usage.go` stays.
+`ensure`; 8. further packages by golib's method; 9. `cmd/build`'s test time; Q. 5(c), decided (hamza, 2026-12-06: "I agree to the recommendation, follow the algebra"): proofs counted
+per definition, the quotient of the staged instances by their syntax node, an operation proven iff every instance is; the cube's
+windows compile. For hamza: whether `core/usage.go` stays.
 **The one before, [assessment-2026-12-06.md](docs/assessment-2026-12-06.md)** (due by count; its plan begun at once,
 hamza: "Carry on, I'll review later"): 1. ~~the realizations' last gap, then their switch by ADR 0207's gate~~ done ([realgap](gauntlet/results/realgap-2026-12-06.md): a staged
 realization's parameters' sets assumed inside, ADR 0028; the realizations by the evaluator the default, `ORO_REALREDUCER` the old); 2. ~~`ir`'s tests onto the

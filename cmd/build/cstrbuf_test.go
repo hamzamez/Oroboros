@@ -8,6 +8,7 @@ import (
 
 	"oroboros/emit"
 	"oroboros/ir"
+	"oroboros/planted"
 )
 
 // cbufWindow is the window's text, read by GetWindowTextA, handed back to
@@ -348,5 +349,37 @@ export fn main() {
 `
 	if _, err := besideTRP(t, picked, "windows32"); err != nil {
 		t.Errorf("the open dialog's path loaded: %v", err)
+	}
+}
+
+// A JOIN'S CONSTANT ARM IS READ AT ITS INDICES (reducerdel-2026-12-06 §4c's owed program; assessment-2026-12-06b §5 item 1): the
+// dialog's path or a literal, joined, at CreateFileA's C-string parameter owes ∃ i ∈ 0..len(p) − 1 : p(i) == 0. Its negation is
+// a ∀ over the join's table, instantiated at the index set, which is the union over the join's arms: the host's ∃ gives the
+// first arm's Skolem index, and the literal arm gives each of its indices. The constants were taken before the arms were found,
+// and the literal's index 1, where its 0 is, was never an instance. A literal with no 0 is refused. THE PLANTED FAULT takes
+// the constants before the arms, and the correct program is refused.
+func TestAJoinsConstantArmIsReadAtItsIndices(t *testing.T) {
+	src := func(lit string) string {
+		return "use win/print\nuse windows/fileapi\nuse windows/handleapi\nuse llvm as x\nuse dialogs\n\nexport fn main() {\n" +
+			"    p = case dialogs.pick_open('none) { 'some(q) -> q; 'none -> " + lit + " }\n" +
+			"    case fileapi.CreateFileA(p, 2^31, 1, 'none, 3, 128, 'none) {\n" +
+			"        'some(h) -> ignore(handleapi.CloseHandle(h))\n        'none -> ignore(print.print_int(-2))\n    }\n}\n"
+	}
+	const owes = "requires ∃ i ∈ 0..len(p) - 1 : p(i) == 0"
+	for _, target := range []string{"windows", "windows32"} {
+		if err := besideDialogsErr(t, src("array { 65, 0 }"), target); err != nil {
+			t.Errorf("%s: a literal arm holding its 0: %v", target, err)
+		}
+		if err := besideDialogsErr(t, src("array { 65, 66 }"), target); err == nil || !strings.Contains(err.Error(), owes) {
+			t.Errorf("%s: a literal arm with no 0: want it refused naming the ∃, got %v", target, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantArmConstantsUnread = true
+	defer func() { ir.PlantArmConstantsUnread = false }()
+	if err := besideDialogsErr(t, src("array { 65, 0 }"), "windows"); err == nil {
+		t.Error("with the constants taken before the join's arms, the literal arm's 0 was still found, so the test cannot see the rule")
 	}
 }

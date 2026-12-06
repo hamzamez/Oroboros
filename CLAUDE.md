@@ -105,7 +105,7 @@ ADRs, [spec/state.md](docs/spec/state.md), and the current assessment. Measureme
 [gauntlet/results/](gauntlet/results/) are the authority: every design claim here not measured has been
 wrong about half the time.
 
-**The compiler is being rewritten** (hamza, 2026-12-01: "I agree to everything, go ahead with the rewrite, follow the algebra where it leads"): staging is the evaluator of
+**The compiler has been rewritten**, step 5 done 2026-12-06 ([reducerdel](gauntlet/results/reducerdel-2026-12-06.md): the old compiler deleted, 46,804 lines, emission byte-identical) (hamza, 2026-12-01: "I agree to everything, go ahead with the rewrite, follow the algebra where it leads"): staging is the evaluator of
 [spec/eval.md](docs/spec/eval.md), ADR 0203 to 0207; why, what was measured, the case against and the plan, [rewrite-research.md](docs/rewrite-research.md), its §6 **the order in force**:
 0. ~~the specification~~; 1. sets, trees resolved, the evaluator, every construct and host form, to IR_A; 2. the decision on the IR (the step that may stop the rest); 3. functions by shape;
 4. ρ and ι as data; 5. the old compiler deleted. **Steps 1 and 2 stand** ([rewrite12](gauntlet/results/rewrite12-2026-12-02.md)): `eval/` beside the old compiler, `cmd/build -eval`, the
@@ -117,9 +117,16 @@ four targets, every proven claim run over ℤ (`eval/claimrun_test.go`, a host's
 direction; step 3 closes when sharing is done, what remains being the program's own distinct code). **Step 4 begun** ([rhotrace](gauntlet/results/rhotrace-2026-12-02.md), [rho-research](docs/rho-research.md) §8–9): the
 integer rows' choices rules of one system (`ir/rho.go`), measured to be one choice from one set of facts, one decision for the double word and the words; ADR 0208 (an ascription chooses
 no representation), findings 240 and 241 fixed; ι as data begun ([iota-research](docs/iota-research.md), [iota](gauntlet/results/iota-2026-12-02.md)): E a theory in the language (`emit/double.oro`), its kernel a sum, difference or product of two digits read back as its two digits, inlined on Go where a function's E is its operations and quotients by any constant ([divisor](gauntlet/results/divisor-2026-12-02.md): the 2-by-1 division over the digits composed, `(h << 64) | l`), a table of E its stride and E's shifts and masks read back ([etables](gauntlet/results/etables-2026-12-02.md)), every function of the corpus holding E, and the Go printer holding E's kernel alone ([gokernel](gauntlet/results/gokernel-2026-12-03.md), [heldcopy](gauntlet/results/heldcopy-2026-12-03.md): an inlined callee's verdicts decided at the site), the theory at constant digits partially evaluated ([dspec](gauntlet/results/dspec-2026-12-03.md)), the JVM's `int` and `long` by a minimum cut ([jvmint](gauntlet/results/jvmint-2026-12-03.md)); the kernel's product of two words in their rows ([krow](gauntlet/results/krow-2026-12-03.md)), the JVM by the theory still 1.1–1.2× on its divisions; the Go printer's value read once written at its read, a closed value folded and a constant's conversion its residue (hamza, 2026-12-03, option (a); [readonce](gauntlet/results/readonce-2026-12-03.md), the book's 19 chapters regenerated, exchange L24–L25). Since 2026-12-05 the evaluator ships and the baseline is its emission (5(d), accepted by ADR 0207's gate: answers, proofs, time and size); the old compiler's program path deleted at 5(e1) (stepfive §(e1)), its reducer kept only for `cmd/oro`'s normal forms and the theories' instances until 5(e2); no language feature
-before step 3. What follows below is the old compiler's state and the plan that waits for the rewrite.
+before step 3. Open of the rewrite, each when a program asks: step 3's close (sharing), step 1's items, 5(c) (hamza's decision, assessment-2026-12-06b §6).
 
-**The current assessment is [assessment-2026-12-06.md](docs/assessment-2026-12-06.md)** (due by count; its plan begun at once,
+**The current assessment is [assessment-2026-12-06b.md](docs/assessment-2026-12-06b.md)** (due because the rewrite's plan finished; the
+balance 33.0 → 24.5 : 1 by deletion; `-timing` 0.73× with six compiles 2–4× slower than the old compiler, none this round's). Its plan,
+hamza's rule (a wrong answer first, then what a program needs): 1. ∃ over a join (a table holding a 0 on every arm at a C-string
+parameter, the dialog's shape, refused); 2. the six slower compiles, each by a profile first; 3. Win32's agreed four; 4. the book's 300,
+303, 309, 307, 305, 306; 5. a cell's `x'`, finding 137; 6. G4 and G3's tally on windows; 7. the run table, binary search, the merge's
+`ensure`; 8. further packages by golib's method; 9. `cmd/build`'s test time; Q. 5(c) once decided, the cube's windows compile. For
+hamza: 5(c) (per definition recommended) and whether `core/usage.go` stays.
+**The one before, [assessment-2026-12-06.md](docs/assessment-2026-12-06.md)** (due by count; its plan begun at once,
 hamza: "Carry on, I'll review later"): 1. ~~the realizations' last gap, then their switch by ADR 0207's gate~~ done ([realgap](gauntlet/results/realgap-2026-12-06.md): a staged
 realization's parameters' sets assumed inside, ADR 0028; the realizations by the evaluator the default, `ORO_REALREDUCER` the old); 2. ~~`ir`'s tests onto the
 evaluator~~ done ([viagen](gauntlet/results/viagen-2026-12-06.md), [irtext](gauntlet/results/irtext-2026-12-06.md): every `ir` test reads `cmd/gen`

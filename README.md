@@ -154,42 +154,30 @@ them and checked against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-06.* The latest assessment is [docs/assessment-2026-12-06.md](docs/assessment-2026-12-06.md);
+*Updated 2026-12-06.* The latest assessment is [docs/assessment-2026-12-06b.md](docs/assessment-2026-12-06b.md);
 each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
 
-**The compiler is being rewritten** (agreed 2026-12-01): how a program is compiled becomes an evaluator of the language, as its own algebra states it, where it was a rewriting of terms
-([why, measured, with the case against](docs/rewrite-research.md); [the specification](docs/spec/eval.md)). Six steps: the specification (done), the evaluator, the proofs moved onto what it
-makes, functions, the machine representations as data, the old compiler deleted. The language's syntax does not change; what it accepts changes in four ways (ADR 0204 to 0206). Since 2026-12-05 the evaluator is the compiler that ships, and the old compiler's program path is
-deleted; its reducer stays only for the book's normal forms and the theories' instances until the last step, and the plan
-below waits for that. **Where it is** (2026-12-02): the evaluator and the proofs on what it makes stand beside the old compiler,
-checked against it on every target by the check's `eval` step ([rewrite12](gauntlet/results/rewrite12-2026-12-02.md)); functions by shape are begun, and TinyRetroPad's
-executable is half the size the evaluator first made it, now a little below the old compiler's, not yet the 16 KB aimed at ([shapes](gauntlet/results/shapes-2026-12-02.md),
-[getput](gauntlet/results/getput-2026-12-02.md)). The machine representations of integers are measured to be one choice from one set of facts ([rhotrace](gauntlet/results/rhotrace-2026-12-02.md)),
-which found two old defects and a rule (ADR 0208). A table of constants is now static data (ADR 0209), and on Go the double word is a theory written in the language, at the old code's
-speed or better; following it found correct programs refused once the compiler had chosen a representation, now never (ADR 0210). Since (2026-12-03): the Go printer holds the double
-word's kernel alone, 325 lines fewer; Java chooses `int` or `long` for each value by a minimum cut; Go's output writes a value read once where it is read, so Go
-inlines small functions again; and the rules choosing an integer's representation are written once, with a theorem that the passes in their order make the one
-choice ([rowsonce](gauntlet/results/rowsonce-2026-12-03.md)). Since: the Java output takes the double word's theory too, with its divisions by a constant twice as fast, and its own double-word
-code deleted; 10,000 random programs compile by the evaluator, none refused, none answering wrong. Since (2026-12-04): JavaScript's 64-bit unsigned word is the same
-theory at 32-bit digits, as fast or faster ([pairtheory](gauntlet/results/pairtheory-2026-12-04.md)), and on a quiet machine the evaluator's code is no slower than the old
-compiler's on any of the four targets. The book's seven programs now state their parameters' sets, and the evaluator was tried as the default: what it met outside
-the corpus it is checked against is closed, one wrong answer among it, caught before it shipped (a literal table a host wrote in place, now copied), and a rule
-replacing four exceptions (ADR 0211). Since (2026-12-05): printing an unsigned 64-bit value works on every target; every test of the compiler's commands passes with
-the evaluator as the default, and the evaluator **is now the default** ([stepfive](gauntlet/results/stepfive-2026-12-03.md)): every program the old compiler
-compiled still compiles, and every one it refused is still refused but six of the book's, which compile now, rightly; fewer operations are left unproven (2 where there were 14);
-the outputs were regenerated and accepted. Since (2026-12-06): the old compiler's program path is deleted; the theories' instances
-are built by the evaluator; `oro` prints the evaluator's normal form, read back in J (ADR 0212), and the book's normal forms,
-printed that way, taught the evaluator three laws of a choice and two correct programs it had refused. Next
-([assessment-2026-12-06](docs/assessment-2026-12-06.md)): the realizations' last gap, the old compiler's tests moved onto the
-evaluator, and the old compiler deleted.
+**The compiler has been rewritten** (agreed 2026-12-01, finished 2026-12-06): a program is compiled by an evaluator of the
+language, as its own algebra states it ([why, measured, with the case against](docs/rewrite-research.md);
+[the specification](docs/spec/eval.md)), where it was a rewriting of terms. The old compiler is deleted, 46,804 lines of it
+([reducerdel](gauntlet/results/reducerdel-2026-12-06.md)); every program compiles to the same text it did, with the same
+proofs, and the compiler's code is now 24.5 times the language's programs, where it was 33. Deleting it found a rule the new
+compiler had never run (a list spread outside a call that takes one), tests that could not fail, and two kinds of proof the old
+compiler made and the new one lacked, now built: what the rows of a table written in a loop hold
+([rows](gauntlet/results/rows-2026-12-06.md)). Compiling is 0.73× the time it took before the rewrite, with six programs 2–4×
+slower, owed below.
 
 **The plan of the latest assessment**, a wrong answer first, then what a program needs first:
-1. **Done** ([tails](gauntlet/results/tails-2026-12-01.md), with a program that read before a table's first element and compiled): correct programs refused, found writing the book: a record handed from one function to another, an assumption that does not prove itself, and a choice
-   (`case`, `if`) whose sides go round the loop.
-2. Windows calls a program can still crash: a file search used after it is closed, a block of memory freed twice, a text searched with no
-   zero at its end; and a dialog written as a value, where today it is bytes.
-3. The rest of what the book found. 4. A cell's value after a call; one wrong bound on Windows. 5. The two of the gauntlet's seven programs Windows lacks for want
-   of their C references. 6. The merge sort's own claim. 7. Further Go packages. 8. What the compiler's tests spend their time on.
+1. A correct program refused: a table that ends in a zero on every branch, handed to Windows as a file name after them.
+2. The six programs that compile 2–4× slower than before the rewrite, each read by a profile.
+3. Windows calls a program can still crash: a file search used after it is closed, a block of memory freed twice, a text searched
+   with no zero at its end; and a dialog written as a value, where today it is bytes.
+4. The rest of what the book found. 5. A cell's value after a call; one wrong bound on Windows. 6. The two of the gauntlet's seven
+   programs Windows lacks for want of their C references. 7. The merge sort's own claim. 8. Further Go packages. 9. What the
+   compiler's tests spend their time on.
+
+**The plan before it** (2026-12-06) is done but one item set aside for a decision: the rewrite finished, the old compiler's tests
+moved onto the new one or retired with it, and the old compiler deleted.
 
 **The plan before it** (2026-11-30) is done but what is above: a statement `if` compiled once with what follows it, every claim against what checks it, TinyRetroPad,
 a Notepad in assembly, written in the language whole, on 32- and 64-bit Windows ([trpwindow](gauntlet/results/trpwindow-2026-12-01.md)), and forty

@@ -86,28 +86,33 @@ func TestAnUndecidedObligationIsNotCompiled(t *testing.T) {
 // callback: what the program bounds is proven, and the rest is refused with
 // the obligation's own message.
 func TestEveryPipelineDecidesItsObligations(t *testing.T) {
-	for _, c := range []struct{ body, refused string }{
-		{"bits.Len32(k)", ""},
-		{"digit(k)", ""},
-		{"if n >= 0 { half(n) } else { 0 }", ""},
-		{"digit(7)", ""},
-		{"bits.Len32(n)", "`go/math/bits`.Len32's parameter x, declared in 0..2^32-1, requires"},
-		{"bits.Len32(-1)", "`go/math/bits`.Len32's parameter x is declared in 0..2^32-1, and a call passes -1"},
-		{"digit(n)", "digit's parameter x, declared in 0..9, requires"},
-		{"digit(12)", "digit's parameter x is declared in 0..9, and a call passes 12"},
-		{"half(n)", "half requires n >= 0 at a call"},
-		{"half(-4)", "half's `where` is false at a call: -4 >= 0"},
+	// refused: the old route's words (FromResidual); says: the compiler that ships's (entryGo)
+	for _, c := range []struct{ body, refused, says string }{
+		{"bits.Len32(k)", "", ""},
+		{"digit(k)", "", ""},
+		{"if n >= 0 { half(n) } else { 0 }", "", ""},
+		{"digit(7)", "", ""},
+		{"bits.Len32(n)", "`go/math/bits`.Len32's parameter x, declared in 0..2^32-1, requires", "Len32 requires n >= 0, which does not follow"},
+		{"bits.Len32(-1)", "`go/math/bits`.Len32's parameter x is declared in 0..2^32-1, and a call passes -1", "Len32 requires -1 >= 0"},
+		{"digit(n)", "digit's parameter x, declared in 0..9, requires", "digit's parameter x is in 0..9, which is not proven here"},
+		{"digit(12)", "digit's parameter x is declared in 0..9, and a call passes 12", "digit's parameter x is declared in 0..9, and a call passes 12"},
+		{"half(n)", "half requires n >= 0 at a call", "half requires n >= 0, which does not follow here"},
+		{"half(-4)", "half's `where` is false at a call: -4 >= 0", "half's `where` is false at a call"},
 	} {
 		src := hazardProgram(c.body)
 		_, viaEntry := entryGo(t, src)
 		tg, nf, sig := normGo(t, src)
 		_, viaResidual := golang.FromResidual(tg, "f", sig, nf)
-		for how, err := range map[string]error{"ir.Entry": viaEntry, "FromResidual": viaResidual} {
+		for how, err := range map[string]error{"the compiler that ships": viaEntry, "FromResidual": viaResidual} {
+			want := c.refused
+			if how != "FromResidual" {
+				want = c.says
+			}
 			switch {
-			case c.refused == "" && err != nil:
+			case want == "" && err != nil:
 				t.Errorf("%s through %s: %v", c.body, how, err)
-			case c.refused != "" && (err == nil || !strings.Contains(err.Error(), c.refused)):
-				t.Errorf("%s through %s: want a refusal naming %q, got %v", c.body, how, c.refused, err)
+			case want != "" && (err == nil || !strings.Contains(err.Error(), want)):
+				t.Errorf("%s through %s: want a refusal naming %q, got %v", c.body, how, want, err)
 			}
 		}
 	}

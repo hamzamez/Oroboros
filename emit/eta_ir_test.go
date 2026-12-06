@@ -3,45 +3,12 @@ package emit_test
 import (
 	"strings"
 	"testing"
-
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/ir"
-	"oroboros/ir/golang"
 )
 
-// entryGo takes a program's first export through the drivers' order: reduce,
-// η for products, the joins' check, then ir.Entry, and prints Go.
+// entryGo is a program's Go text as the compiler that ships prints it (staged_ir_test.go), or its refusal.
 func entryGo(t *testing.T, src string) (string, error) {
 	t.Helper()
-	tg := goNative(t)
-	forms, err := core.Read(src)
-	if err != nil {
-		t.Fatal(err)
-	}
-	prog, _, err := tg.LoadProgram(forms)
-	if err != nil {
-		t.Fatal(err)
-	}
-	env, err := tg.Env(prog)
-	if err != nil {
-		t.Fatal(err)
-	}
-	q := prog.Exports[0]
-	nf, err := core.Normalize(prog.Defs[q], env, core.DefaultFuel)
-	if err != nil {
-		t.Fatal(err)
-	}
-	nf = emit.EtaTails(tg, nf)
-	if err := emit.CheckJoins(tg, nf); err != nil {
-		return "", err
-	}
-	f, _, err := ir.Entry(tg, q, q, prog.Sigs[q], nf, allProgSigs(prog), false, nil)
-	if err != nil {
-		return "", err
-	}
-	ir.SelectShifts(tg, f)
-	return golang.FromFunc(tg, f)
+	return compiledCode(t, "go", src)
 }
 
 // etaHead opens f; each case binds (dst, k) and returns.

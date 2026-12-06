@@ -187,6 +187,14 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 				switch t.(type) {
 				case tab, graph, rule, absent:
 				default:
+					// A LIST'S ENTRIES ARE ONE VALUE EACH (ADR 0046, 0190): where only a literal's element shape is asked
+					// (`fmt.Println(true, strs.Fields(s))`, a variadic's list of the host's empty interface), a table beside a
+					// scalar is no choice of shapes but entries of one atom each, each entering the host's type as one value
+					// (claim.go checks it); a run-time value beside a table had passed and a literal had not.
+					// PlantMixedEntriesRefused refuses them, as before.
+					if e.shaping > 0 && !PlantMixedEntriesRefused && oneAtomEach(vs) {
+						return dyn{-1}
+					}
 					e.refuse("one arm of a choice gives a table and another %s", kind(t))
 				}
 			}
@@ -766,3 +774,23 @@ func isFunction(v Val) bool {
 
 // PlantChoiceOfFunctionsRefused refuses a choice of functions at the join (TestAChoiceMovesWhereItIsNeeded).
 var PlantChoiceOfFunctionsRefused bool
+
+// oneAtomEach says every value is one atom: a scalar, or a table of one column, its storage one host value.
+func oneAtomEach(vs []Val) bool {
+	for _, v := range vs {
+		switch w := v.(type) {
+		case dyn, lit, num:
+		case tab:
+			if len(w.cols) != 1 {
+				return false
+			}
+		default:
+			return false
+		}
+	}
+	return true
+}
+
+// PlantMixedEntriesRefused refuses a list whose entries are a table and a scalar, as before
+// (TestEveryOneValueTypeEntersTheEmptyInterface).
+var PlantMixedEntriesRefused bool

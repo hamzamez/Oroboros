@@ -30,10 +30,15 @@ func TestAConditionalJoinsAtTheLarger(t *testing.T) {
 			"the branches of a conditional are"},
 	} {
 		_, err := entryGo(t, head+c.src)
+		// the evaluator's words for the two host types: a File is three atoms, a Writer one, and a value is of one shape
+		says := func(err error) bool {
+			return strings.Contains(err.Error(), c.refused) || strings.Contains(c.refused, "the branches of a conditional are") &&
+				strings.Contains(err.Error(), "several values where one is wanted")
+		}
 		switch {
 		case c.refused == "" && err != nil:
 			t.Errorf("%s: %v", c.src, err)
-		case c.refused != "" && (err == nil || !strings.Contains(err.Error(), c.refused)):
+		case c.refused != "" && (err == nil || !says(err)):
 			t.Errorf("%s\n  want a refusal naming %q, got %v", c.src, c.refused, err)
 		}
 	}
@@ -52,7 +57,8 @@ export fn f(n ∈ 0..5, a ∈ Array(Int)) (Int) where len(a) == 6 {
     a[s]
 }`
 	_, err := entryGo(t, src)
-	if err == nil || !strings.Contains(err.Error(), "is not proven") {
+	// the evaluator knows s = 101 at the read, so it says the read is false there
+	if err == nil || !strings.Contains(err.Error(), "is not proven") && !strings.Contains(err.Error(), "is an indexing") {
 		t.Errorf("an index of 101 into a table of 6 was accepted: %v", err)
 	}
 	// The control: the parameter itself is in range.

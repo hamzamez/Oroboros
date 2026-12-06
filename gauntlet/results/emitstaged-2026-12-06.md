@@ -66,6 +66,28 @@ finding 111 waits on a trigger). `bigreuse_ir` could not fail on the evaluator: 
 unsigned ones the evaluator chooses (ADR 0189), so it matched no allocation and passed; it now fails where it matches none,
 and lists them.
 
+## `entryGo`'s ten files
+
+`entryGo` prints a program's Go by the compiler that ships, and its ten files with it (`bufio`, `buildexit`, `emptyiface`,
+`hazard`, `hexbound`, `hostrange`, `lengtheq`, `local_ir`, `outcell_ir`, `variadiccall`). What they found:
+
+- **Two wrong programs emitted** (since the evaluator): `fmt.Println((n, n))` printed the pair's two components as two
+  arguments, a tuple entering a host's empty interface, which no host value holds; and `io.MultiWriter(7)` printed
+  `[]io.Writer{7}`, which Go refuses. An entry of a host's table was checked only for being a table, map, record or function;
+  it is one value of the host's element type now (`eval/claim.go`, ADR 0046, 0190 item 4): a tuple never, a scalar into the
+  empty interface or a host type that holds it. `eval`'s `TestAnEntryIsOneValueOfItsHostsType`, `PlantEntryAnyValue`.
+- **A correct program refused**: `fmt.Println(true, strs.Fields(s))`, a literal beside a table in a variadic's list, was
+  refused as "one arm of a choice gives a table and another a boolean literal": the join that finds a literal's element shape
+  let a run-time value beside a table through (it may be a table) and not a literal. Where only the shape is asked, entries
+  of one atom each are a list of one value each (`eval/join.go`); `PlantMixedEntriesRefused`.
+- **Refusals in the evaluator's words**, each the same refusal: a host's File (three atoms) beside a Writer (one), a read past
+  a table's end said false where it had been unproven, a host's `where` and a definition's parameter at a call.
+- **What the evaluator rightly does otherwise**: a table of integers spread into `fmt.Println(ws...)` enters the empty
+  interface entry by entry (ADR 0190's "a table of integers is no box" is of a table entering it as one value), accepted; a
+  function declared `(Int)` ending in a print, whose value is the unit, refused (it had been accepted), and one declared `()`
+  accepted; `hexbound`'s program restated in J's buffer form (`build(n, fn(b) …)` lent a table where `hex.Encode` lends a
+  buffer). `emit.PlantBoundsUnproven`, the old layer's, joins the census.
+
 ## Owed
 
 - `ir/plan`'s planted faults are in no registry (`cmd/plants` lists core, emit, eval, ir and presburger), so none crosses a
@@ -78,7 +100,7 @@ and lists them.
 ## Paid and bought
 
 - Lines: `eval.StageNormal` (≈20), `emit/staged_ir_test.go` (≈110), `ir/plan`'s `bufferOrigins` (≈70), the store's W5 (≈10)
-  and its test; the moved test files shorter by ≈180.
+  and its test, the entry's rule and the mixed list's (≈45) and their test; the moved test files shorter by ≈180.
 - Emission: three texts changed, `examples/big/limbs.oro` on Go, JavaScript and Java, each the spare restored (Go: one
   `make` outside the loop, a `clear` and the swap, where a `make` was inside); its loop in the two forms, measured in Go
   (200 steps, 64 limbs, 5 runs each): 12.9 µs a table per iteration, 7.3 µs the spare, 0.57×, the same answer. Accepted.

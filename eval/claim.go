@@ -661,11 +661,24 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 			}
 		}
 		if g, ok := a.(graph); ok && core.ArrayElem(ty) != "" && sortIn(core.ArrayElem(ty)) == "" {
+			el := core.ArrayElem(ty)
 			for k, x := range g.vs {
 				switch s := e.sortOf(x); s {
 				case "table", "map", "record", "function":
-					if core.ArrayElem(e.tg.UnfoldType("", core.ArrayElem(ty))) == "" && !e.boxed(x, core.ArrayElem(ty)) {
-						e.refuse("in argument %d of %s: in entry %d of a table: %s is a %s, but %s is required here", i+1, core.ShowName(name), k+1, kind(x), s, core.ShowSet(core.ArrayElem(ty)))
+					if core.ArrayElem(e.tg.UnfoldType("", el)) == "" && !e.boxed(x, el) {
+						e.refuse("in argument %d of %s: in entry %d of a table: %s is a %s, but %s is required here", i+1, core.ShowName(name), k+1, kind(x), s, core.ShowSet(el))
+					}
+				// AN ENTRY IS ONE VALUE OF THE HOST'S ELEMENT TYPE (ADR 0190 item 4, ADR 0045): a tuple is several values and enters
+				// no host type, and a scalar enters the host's empty interface, Σ_T T, and otherwise only a host type that holds it.
+				// `fmt.Println((n, n))` had printed the pair's two components as two arguments, and `io.MultiWriter(7)` had printed
+				// `[]io.Writer{7}`, which Go refuses (emitstaged-2026-12-06). PlantEntryAnyValue lets them through.
+				case "tuple":
+					if !PlantEntryAnyValue {
+						e.refuse("in argument %d of %s: in entry %d of a table: a tuple is several values, and %s is one host value", i+1, core.ShowName(name), k+1, core.ShowSet(el))
+					}
+				case "int", "bool", "string":
+					if !PlantEntryAnyValue && !e.tg.IsEmptyInterface(el) && !e.tg.Subsumes(s, el) {
+						e.refuse("in argument %d of %s: in entry %d of a table: %s is %s, but %s is required here", i+1, core.ShowName(name), k+1, e.showVal(x), e.setOfVal(x), core.ShowSet(el))
 					}
 				}
 			}
@@ -1276,3 +1289,7 @@ func (e *ev) falseInstance(t *core.Term, ns []string, as []Val, depth int) *core
 
 // PlantModeTakesValue lets a moded parameter take a value, refused only where it is written (TestAModeIsKept).
 var PlantModeTakesValue bool
+
+
+// PlantEntryAnyValue lets a tuple, and a scalar, into any host element type, as before (TestEveryOneValueTypeEntersTheEmptyInterface).
+var PlantEntryAnyValue bool

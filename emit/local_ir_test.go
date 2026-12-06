@@ -54,9 +54,11 @@ export fn f(n ∈ 0..2) (Int) { array { 1, 2, 3 }(n) }`); err != nil {
 // `buffer bool` for the checker alone: a store of an int is refused, as the
 // fill loop's store of false made it before the fast path.
 func TestAZeroTableKeepsItsSort(t *testing.T) {
+	// read, so the store is staged and its value meets the buffer's element (verify.go's W5 by kind); a store into a table
+	// only its length reads is never staged, and its kind is owed to ADR 0204 (emitstaged-2026-12-06)
 	_, err := entryGo(t, `use go
-export fn f() (Int) { len({ var b := array { false : _ ∈ 0..2 }; b[0] := 5; b }) }`)
-	if err == nil || !strings.Contains(err.Error(), "Bool is required here") {
+export fn f(n ∈ 0..2) (Int) { t = { var b := array { false : _ ∈ 0..2 }; b[0] := 5; b }; if t[n] { 1 } else { 0 } }`)
+	if err == nil || !strings.Contains(err.Error(), "Bool is required here") && !strings.Contains(err.Error(), "W5") {
 		t.Errorf("an int stored into a table of false was accepted: %v", err)
 	}
 	if _, err := entryGo(t, `use go

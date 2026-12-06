@@ -52,11 +52,13 @@ func TestAVariadicCallIsTheWordItsArgumentsSpell(t *testing.T) {
 }`, "go.Value is required here", false},
 		// spread hands the table as the list: Go's slices are not covariant,
 		// so a table of bytes is no list of boxes, as Go itself refuses
+		// a table of integers spread: the variadic's list, each integer entering the empty interface as one value (ADR 0046,
+		// 0190); refused by the old route, which held Go's `ws...` to Go's []any
 		{`fn f(n ∈ 0..100, s ∈ go.bytestring, bs ∈ Array(0..255)) (Int) {
     ws = array { 1, 2, 3 }
     fmt.Println(ws...)
     len(ws)
-}`, "go.Value", false},
+}`, "fmt.Println(", true},
 		// a list of one type, handed with spread
 		{`fn f(n ∈ 0..100, s ∈ go.bytestring, bs ∈ Array(0..255)) (Int) {
     strings.NewReplacer("a", s)
@@ -103,15 +105,18 @@ export fn f() (Int) { 0 }`)
 // A VARIADIC STATEMENT'S VALUE IS THE UNIT: the host's results are forgotten,
 // and "its value is argument 0" would make it the list. A function whose value
 // is a print was refused while its list was its value (the table, fixed once as
-// a list of boxes and once as the function's result).
+// a list of boxes and once as the function's result). Its value being the unit, a
+// function declared `()` ending in one is accepted, and one declared `(Int)` is
+// refused, the unit no integer (findings 19, 10).
 func TestAVariadicStatementsValueIsTheUnit(t *testing.T) {
-	if _, err := entryGoLoad(t, `use go
-use go/fmt
-export fn f(n ∈ 0..9) (Int) {
-    fmt.Println(n)
-    fmt.Println(n + 1)
-}`); err != nil {
+	src := func(result string) string {
+		return "use go\nuse go/fmt\nexport fn f(n ∈ 0..9) " + result + " {\n    fmt.Println(n)\n    fmt.Println(n + 1)\n}\n"
+	}
+	if _, err := entryGoLoad(t, src("()")); err != nil {
 		t.Errorf("a function ending in a print: %v", err)
+	}
+	if _, err := entryGoLoad(t, src("(Int)")); err == nil || !strings.Contains(err.Error(), "does not produce") {
+		t.Errorf("a function declared (Int) ending in a print, whose value is the unit: want it refused, got %v", err)
 	}
 }
 

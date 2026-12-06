@@ -19,7 +19,9 @@ func TestAHostsProductIsSeveralValues(t *testing.T) {
 	}
 	const one = "use go\nuse go/fmt\nuse go/unicode/utf16\n" +
 		"export fn main() {\n    fmt.Println(1, utf16.EncodeRune(128578))\n}\n"
-	if _, err := runOn(t, one, "go"); err == nil || !strings.Contains(err.Error(), "is 2 values where one is wanted") {
+	// refused as an entry of the variadic's list too, a tuple being several values (eval/claim.go, emitstaged-2026-12-06)
+	if _, err := runOn(t, one, "go"); err == nil || !strings.Contains(err.Error(), "is 2 values where one is wanted") &&
+		!strings.Contains(err.Error(), "a tuple is several values") {
 		t.Errorf("the pair where one value is wanted: want it refused as 2 values, got %v", err)
 	}
 }

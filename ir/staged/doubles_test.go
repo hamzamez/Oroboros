@@ -192,12 +192,15 @@ func TestAnF64GridIsAnObligationAtACall(t *testing.T) {
 		!strings.Contains(err.Error(), "not proven") {
 		t.Errorf("an argument outside F64 ∩ [0, 1] was not refused: %v", err)
 	}
-	// OWED, a correct program the compiler refuses since 5(d) (found moving this test, assessment-2026-12-06 §5 item 2): the
-	// guarded call fails the IR's verifier, W6 (a π on the arm states y <= 1, which the guard %8 = true does not show it
-	// implies; the doubles' pass changes an F64 comparison after its π was made). The old pipeline compiled it, and this test
-	// held it there. Built, this asserts err == nil again.
-	if _, err := staged(t, "go", g+"export fn f(y ∈ F64) (Bool) { if y >= 0 && y <= 1 { g(y) } else { false } }\n"); err == nil ||
-		!strings.Contains(err.Error(), "W6") {
-		t.Errorf("a guarded argument: %v; the W6 gap closed? state the call compiling, and record it", err)
+	// A NUMERAL IS ONE ELEMENT OF ℚ (ADR 0188): the guard's comparison holds its 1 at the double (1.0) and the π before the
+	// arm restates it as an integer; equal numbers are one operand to the verifier's Theorem E, so the guarded call compiles.
+	// A correct program the compiler refused since 5(d) (W6), found moving this test (assessment-2026-12-06 §5 item 2).
+	guarded := g + "export fn f(y ∈ F64) (Bool) { if y >= 0 && y <= 1 { g(y) } else { false } }\n"
+	if _, err := staged(t, "go", guarded); err != nil {
+		t.Errorf("a guarded argument was refused: %v", err)
+	}
+	defer core.SetPlant("ir.PlantNumeralsApartBySort", true)()
+	if _, err := staged(t, "go", guarded); err == nil || !strings.Contains(err.Error(), "W6") {
+		t.Errorf("PlantNumeralsApartBySort: %v; want the guarded call refused by W6", err)
 	}
 }

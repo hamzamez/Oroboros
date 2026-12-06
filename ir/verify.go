@@ -761,15 +761,43 @@ func (v *verifier) same(a, b V) bool {
 		return true
 	}
 	sa, sb := v.def[a], v.def[b]
-	if sa == nil || sb == nil || sa.Op != OConst || sb.Op != OConst || sa.Lit == nil || sb.Lit == nil ||
-		sa.Lit.String() != sb.Lit.String() {
+	if sa == nil || sb == nil || sa.Op != OConst || sb.Op != OConst || sa.Lit == nil || sb.Lit == nil {
 		return false
+	}
+	if sa.Lit.String() != sb.Lit.String() {
+		// equal numbers spelled apart, `1` and `1.0` (see below)
+		qa, oka := ratOfLit(sa.Lit)
+		qb, okb := ratOfLit(sb.Lit)
+		return oka && okb && qa.Cmp(qb) == 0 && !PlantNumeralsApartBySort
 	}
 	// one literal is one element of its sort: a constant's range type, which
 	// the decision gives it at IR_P, is a fact about the same integer
 	ta, tb := v.f.Types[a], v.f.Types[b]
-	return ta == tb || (isIntegerType(ta) && isIntegerType(tb))
+	if ta == tb || (isIntegerType(ta) && isIntegerType(tb)) {
+		return true
+	}
+	// A NUMERAL IS ONE ELEMENT OF ℚ (ADR 0188) at whatever sort holds it, ℤ ⊂ ℚ: the 1 an F64 comparison holds at N and the
+	// 1 a π restates before its arm as an integer are one number. Apart by sort, `if y >= 0 && y <= 1 { g(y) }` on a double
+	// failed W6 (a correct program refused since 5(d), found moving ir's tests). PlantNumeralsApartBySort keeps them apart.
+	return isNumeralLit(sa.Lit) && isNumeralLit(sb.Lit) && !PlantNumeralsApartBySort
 }
+
+// isNumeralLit says a literal is a number: an integer or a decimal, an element of ℚ.
+func isNumeralLit(t *core.Term) bool { return t.Kind == core.KInt || t.Kind == core.KDec }
+
+// ratOfLit is a numeral's value in ℚ.
+func ratOfLit(t *core.Term) (*big.Rat, bool) {
+	switch t.Kind {
+	case core.KInt:
+		return new(big.Rat).SetInt64(t.Int), true
+	case core.KDec:
+		return t.Dec.Rat(), true
+	}
+	return nil, false
+}
+
+// PlantNumeralsApartBySort compares two equal numerals as two operands where their sorts differ.
+var PlantNumeralsApartBySort bool
 
 func isIntegerType(ty string) bool {
 	if ty == "int" {

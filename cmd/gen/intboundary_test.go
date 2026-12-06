@@ -119,11 +119,12 @@ func TestATablesElementIsAWord(t *testing.T) {
 	if code, err := onGo(t, chain); err != nil || !strings.Contains(code, "func GenChain(v0 int, v1 int, v2 []int) int") {
 		t.Fatalf("chain: %v\n%s", err, code)
 	}
-	emit.PlantNoDiffBound = true
+	// with the conjunction's propagation off too (ir/propagate.go), which bounds i by n and n by len(t) on its own
+	emit.PlantNoDiffBound, ir.PlantAssumedOneAtATime = true, true
 	if _, err := onGo(t, chain); err == nil {
 		t.Errorf("with no bound between parameters, chain should be refused at its index")
 	}
-	emit.PlantNoDiffBound = false
+	emit.PlantNoDiffBound, ir.PlantAssumedOneAtATime = false, false
 
 	const position = "export fn position(t ∈ Array(Int), x ∈ Int) (Int) {\n" +
 		"    loop i = 0 {\n        i >= len(t) -> -1\n        t[i] == x -> i\n        else -> again(i + 1)\n    }\n}\n"

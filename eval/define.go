@@ -112,6 +112,27 @@ func (p *Program) claim(name string) status {
 	if s := p.claimed[name]; s != unasked {
 		return s
 	}
+	// A TARGET DEFINITION'S CLAIM IS A THEOREM OF ITS TARGET (ADR 0035's rule): decided under its header's sets, of names only its
+	// target binds, it is the same for every program staged on that target, the realizations' and the theories' included, so it
+	// is decided once on it, keyed by the planted faults that may change it. A program function registered since (a kept
+	// function, a callback) is a name no target definition reads. A refusal is not kept: each program says its own.
+	// PlantTargetClaimEach decides it at every program again.
+	if p.Target.IsDefinition(name) && !PlantTargetClaimEach {
+		key := targetClaim{name, core.ActivePlants()}
+		if v, ok := p.Target.Cache().Load(key); ok {
+			p.claimed[name] = v.(status)
+			TargetClaimsAnswered++
+			return p.claimed[name]
+		}
+		s := p.decideClaim(name) // a refusal panics past the store
+		p.Target.Cache().Store(key, s)
+		return s
+	}
+	return p.decideClaim(name)
+}
+
+// decideClaim is claim's decision.
+func (p *Program) decideClaim(name string) status {
 	p.claimed[name] = each
 	defer p.arrows(name)()
 	f, err := p.atUnknowns(name)
@@ -563,3 +584,13 @@ var PlantResultTagUnclaimed bool
 
 // PlantUnknownsSortLeft leaves a refusal of sort met at a definition's unknowns to each call (TestAVariantsTagIsNoOthers).
 var PlantUnknownsSortLeft bool
+
+// targetClaim keys a target definition's claim on its target's cache: its name, and the planted faults on.
+type targetClaim struct{ name, plants string }
+
+// TargetClaimsAnswered counts, for a test, the target definitions' claims a target's cache answered.
+var TargetClaimsAnswered int
+
+// PlantTargetClaimEach decides a target definition's claim at every program staged, as before: the same verdicts, decided
+// again by each program a compile stages (TestATargetsClaimIsDecidedOnce).
+var PlantTargetClaimEach bool

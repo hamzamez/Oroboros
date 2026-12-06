@@ -570,8 +570,11 @@ func (x *prover) houdini(open []*Stmt) {
 		ask func() bool
 		by  map[*cand]bool
 	}
-	var todo []*owed
+	var todo, next []*owed
 	owe := func(c *cand, ask func() bool) { todo = append(todo, &owed{c: c, ask: ask}) }
+	// THE FIRST STATE BEFORE THE NEXT: a candidate false where its loop is entered is dropped before any next state's obligation
+	// leans on it, so none is asked again for it; the greatest fixed point is the same in whatever order (Flanagan and Leino 2001)
+	oweNext := func(c *cand, ask func() bool) { next = append(next, &owed{c: c, ask: ask}) }
 	for _, s := range loops {
 		body, in := s.Sub[0], x.up[s.Sub[0]]
 		for _, c := range x.inv[s] {
@@ -579,7 +582,7 @@ func (x *prover) houdini(open []*Stmt) {
 			owe(c, func() bool { return x.follows(in.in, in.at, c.at(x.state(s, s.Args))) })
 			for _, r := range leaves(body, TContinue) {
 				r := r
-				owe(c, func() bool { return x.follows(r, len(r.Stmts), c.at(x.state(s, r.Args))) })
+				oweNext(c, func() bool { return x.follows(r, len(r.Stmts), c.at(x.state(s, r.Args))) })
 			}
 		}
 	}
@@ -589,9 +592,10 @@ func (x *prover) houdini(open []*Stmt) {
 		owe(c, func() bool { return x.keeps(c, in.in, in.at, c.loop.Args) })
 		for _, r := range leaves(body, TContinue) {
 			r := r
-			owe(c, func() bool { return x.keeps(c, r, len(r.Stmts), r.Args) })
+			oweNext(c, func() bool { return x.keeps(c, r, len(r.Stmts), r.Args) })
 		}
 	}
+	todo = append(todo, next...)
 	x.joins = nil
 	done := todo[:0:0]
 	for len(todo) > 0 {

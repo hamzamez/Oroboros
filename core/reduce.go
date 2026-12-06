@@ -813,7 +813,16 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 			// with it, as any value is: its parameter's set is a membership claim
 			// at each call (ADR 0154), and a sum needs no representation there.
 			for _, pm := range sig.Params {
-				if _, _, applied := Applied(pm.Type); applied && (m.Exports[n] || PlantSumParamRefused) {
+				// a program's own variant, `set Light = 'red ∪ 'green`, is one as Option(T) is: the evaluator's unknown of it,
+				// its tag and slots, made it a pair of integers no caller was given (the book's finding 307). PlantOwnSumParam
+				// reads only an applied set as a variant, as before.
+				_, _, applied := Applied(pm.Type)
+				if !applied && !PlantOwnSumParam && m.Exports[n] {
+					if inst, err := m.instance(q, pm.Type, byPath); err == nil && inst != nil {
+						applied = true
+					}
+				}
+				if applied && (m.Exports[n] || PlantSumParamRefused) {
 					return nil, nil, nil, fmt.Errorf("%s's parameter %s ∈ %s is a variant, and %s is an entry point: a "+
 						"variant crosses an entry point as a result, its tag and its slots, and as a parameter it is "+
 						"not built. Inside the program a definition may take one", ShowName(q), ShowName(pm.Name),
@@ -2499,3 +2508,7 @@ var PlantOpenEndUnbound bool
 
 // openEnd is an end of a set that has none there, a name of the logic's.
 func openEnd(n string) bool { return (n == "+inf" || n == "-inf") && !PlantOpenEndUnbound }
+
+// PlantOwnSumParam reads only an applied set at an entry point's parameter as a variant, as before: a program's own variant there
+// compiled to its tag and slot, a representation no caller was given (TestAnEntryPointsVariantIsRefused).
+var PlantOwnSumParam bool

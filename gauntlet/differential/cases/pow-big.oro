@@ -7,9 +7,11 @@
 // definition by the interval rule. The expected values are Python's.
 //
 // prints: string
-// skip: windows because "table allocation(s) cannot be proven to have a size"
-// (windows' own limit, not the power's: a fixed-limb result at a kept export
-// rendered by `decimal`, which plain products meet alike, powers-2026-11-27)
+// skip: windows because "an integer operation is a trap, not a proof"
+// (the fixed limbs' fit at calc's claim above the word: built without -checked
+// every operation is proven and the answers are these, and -checked traps the
+// fit instead; owed, bookfindings-2026-12-06. Its sizes, refused until then,
+// are proven since an invariant's terms bound each other)
 // The inputs reach `calc` unknown (`// opaque`), so the powers are computed,
 // not folded; `run` renders the result, as big-bits' does.
 // opaque

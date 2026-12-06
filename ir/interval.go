@@ -505,6 +505,9 @@ func meetF(a, b fact) fact {
 
 // intervals analyses one function and returns every value's fact.
 type intervals struct {
+	// cur is the region being evaluated, and cmps the comparisons assumed in each (propagate.go)
+	cur  *Region
+	cmps map[*Region][]assumedCmp
 	// roots and written are what hosts write, by buffer (newbuf.go)
 	roots   func(V) V
 	written map[V]iv
@@ -831,9 +834,16 @@ func (a *intervals) region(r *Region) ([]fact, bool) {
 		}
 	}
 	defer a.restore(saved)
+	outer := a.cur
+	a.cur = r
+	// THE COMPARISONS ASSUMED IN THIS PASS ALONE: a loop's body is evaluated once a round, and a comparison of the last round reads
+	// terms whose facts are that round's until this one reaches them (propagate.go)
+	delete(a.cmps, r)
 	for i := range r.Stmts {
 		a.stmt(&r.Stmts[i])
+		a.cur = r
 	}
+	a.cur = outer
 	switch r.T {
 	case TYield:
 		return a.facts(r.Args), true
@@ -1909,6 +1919,7 @@ func (a *intervals) assumeAs(c V, holds bool) {
 		}
 		a.narrowAssumed(d.Args[0], rel, a.fs[d.Args[1]].v)
 		a.narrowAssumed(d.Args[1], flip(rel), a.fs[d.Args[0]].v)
+		a.propagateAssumed(assumedCmp{d.Args[0], d.Args[1], rel})
 		if PlantAssumedDiffUnnegated {
 			rel = relOf(d.Op)
 		}

@@ -81,7 +81,7 @@ func TestATracedPackageStartsNoReader(t *testing.T) {
 			}
 		}
 	}
-	ir := group{pkg: "oroboros/ir", tests: []string{"TestX"}}
+	ir := group{pkg: "oroboros/ir/llvm", tests: []string{"TestX"}}
 	build := group{pkg: "oroboros/cmd/build", tests: []string{"TestY"}}
 	mixed := group{pkgs: []string{"oroboros/ir/plan", "oroboros/core"}}
 	if !cached(ir, true) || cached(ir, false) || cached(build, true) || cached(mixed, true) {

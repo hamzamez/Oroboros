@@ -1009,7 +1009,7 @@ var PlantNoTokenCall bool
 // built and decided (ADR 0125 item 2).
 func hasTokVariant(tg *emit.Target, name string) bool {
 	fn, ok := strings.CutPrefix(name, natPrefix)
-	if !ok || strings.HasSuffix(fn, TokSuffix) || !natCalled[fn] {
+	if !ok || strings.HasSuffix(fn, TokSuffix) || !isNatCalled(fn) {
 		return false
 	}
 	_, err := natCallee(tg, fn+TokSuffix)

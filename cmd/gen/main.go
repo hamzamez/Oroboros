@@ -23,6 +23,7 @@ import (
 )
 
 func main() {
+	core.PlantsFromEnv() // a test's planted faults, through the environment (ir's tests)
 	dir := flag.String("targets", "targets", "search path for target declarations; the source's own directory is always the nearest layer")
 	name := flag.String("name", "", "name for the emitted function (defaults to the source's stem)")
 	path := flag.String("path", "lib", "search path for imported modules")

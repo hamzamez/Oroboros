@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math/big"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"oroboros/core"
@@ -205,6 +206,11 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 	}
 	if w := os.Getenv("ORO_IRA"); w != "" && f != nil {
 		os.WriteFile(w, []byte(ir.Print(&ir.Program{Target: p.Target.Name, Stage: ir.StageA, Funcs: []*ir.Func{f}})), 0o644)
+	}
+	// EACH ENTRY'S IR_A, a file of its own (ir's tests read what the compiler stages through the IR's text, ADR 0038)
+	if d := os.Getenv("ORO_IRA_DIR"); d != "" && f != nil && irName != "" {
+		os.WriteFile(filepath.Join(d, irName+".ir"), []byte(ir.Print(&ir.Program{Target: p.Target.Name, Stage: ir.StageA,
+			Funcs: []*ir.Func{f}})), 0o644)
 	}
 	return f, sig, false, err
 }

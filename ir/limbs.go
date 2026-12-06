@@ -401,7 +401,7 @@ func LowerLimbs(tg *emit.Target, f *Func, rung emit.BigPlan) (int, error) {
 			// refused under its parameters' sets is decided at its sites, as
 			// before ADR 0101, and so is one whose call this program could not
 			// make (rung.Inline).
-			if nat && natCalled[u.fn] && !PlantInlineAll && !rung.Inline[u.fn] {
+			if nat && isNatCalled(u.fn) && !PlantInlineAll && !rung.Inline[u.fn] {
 				name, e := natCallee(tg, u.fn)
 				if e == nil {
 					count++

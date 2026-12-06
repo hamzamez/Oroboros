@@ -4,49 +4,27 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/emit"
 	"oroboros/planted"
 )
 
-// callsOn takes src's one export on windows through the whole pipeline, and
-// returns the program functions its entry calls.
+// callsOn takes src's one export on windows through the compiler that ships (viagen_test.go), and returns the program
+// functions its entry calls, decided.
 func callsOn(t *testing.T, src string) ([]string, error) {
 	t.Helper()
-	emit.ResetImports()
-	tg, err := emit.LoadTargetLayers("windows", []string{"../targets"}, []string{"../lib"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	forms, err := core.Read(src)
-	if err != nil {
-		t.Fatal(err)
-	}
-	prog, _, err := tg.LoadProgram(forms)
-	if err != nil {
-		t.Fatal(err)
-	}
-	env, err := tg.Env(prog)
-	if err != nil {
-		t.Fatal(err)
-	}
-	q := prog.Exports[0]
-	nf, err := core.Normalize(prog.Defs[q], env, core.DefaultFuel)
-	if err != nil {
-		t.Fatal(err)
-	}
-	f, _, err := Entry(tg, q, q, prog.Sigs[q], emit.EtaTails(tg, nf), nil, false, nil)
+	c, err := compiled(t, "windows", src)
 	if err != nil {
 		return nil, err
 	}
 	var calls []string
-	f.Walk(func(r *Region) {
-		for _, s := range r.Stmts {
-			if s.Op == OCall && IsProgramFunc(s.Name) {
-				calls = append(calls, s.Name)
+	for _, n := range c.Names {
+		c.decided(n).Walk(func(r *Region) {
+			for _, s := range r.Stmts {
+				if s.Op == OCall && IsProgramFunc(s.Name) {
+					calls = append(calls, s.Name)
+				}
 			}
-		}
-	})
+		})
+	}
 	return calls, nil
 }
 
@@ -92,8 +70,8 @@ func TestACallOutsideItsContractIsInlined(t *testing.T) {
 func TestAnInstanceItsContractDoesNotProveIsInlined(t *testing.T) {
 	const src = "export fn f(n ∈ 0..100) (String) {\n" +
 		"    decimal(loop a = 0, b = 1, i = 0 { i >= n -> a; else -> again(b, a + b, i + 1) } / 7)\n}\n"
-	natCalled["div-small"] = true
-	defer delete(natCalled, "div-small")
+	PlantNatCalled = "div-small" // a switch, so the compiler the test runs takes it too (viagen_test.go)
+	defer func() { PlantNatCalled = "" }()
 	calls, err := callsOn(t, src)
 	if err != nil {
 		t.Fatalf("an instance its contract does not prove refuses the program: %v", err)

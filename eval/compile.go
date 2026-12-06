@@ -2,6 +2,8 @@ package eval
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 
@@ -128,6 +130,11 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 		})
 		if err != nil {
 			return nil, err
+		}
+		// EACH ENTRY DECIDED, its representations chosen and not yet final, a file of its own (ir's tests, ADR 0038)
+		if d := os.Getenv("ORO_IRC_DIR"); d != "" {
+			os.WriteFile(filepath.Join(d, f.Name+".ir"), []byte(ir.Print(&ir.Program{Target: tg.Name, Stage: ir.StageA,
+				Funcs: []*ir.Func{f}})), 0o644)
 		}
 		if err := ir.AddressInferred(tg, u.Name, r.Sigs[q], f); err != nil {
 			return nil, err

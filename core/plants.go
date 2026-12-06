@@ -2,6 +2,7 @@ package core
 
 import (
 	"fmt"
+	"os"
 	"reflect"
 	"sort"
 	"strings"
@@ -77,4 +78,26 @@ func SetPlant(name string, on bool) func() {
 	was := v.Bool()
 	v.SetBool(on)
 	return func() { v.SetBool(was) }
+}
+
+// PlantsFromEnv switches on each registered planted fault ORO_PLANTS names, comma-separated as ActivePlants writes them: a
+// test of a process sets the process's switches through its environment (ir's tests run cmd/gen, assessment-2026-12-06 §5
+// item 2). A bool by its name, a string by name=value; a name none registered is skipped; unset, nothing changes.
+func PlantsFromEnv() {
+	for _, n := range strings.Split(os.Getenv("ORO_PLANTS"), ",") {
+		if n == "" {
+			continue
+		}
+		name, value, valued := strings.Cut(n, "=")
+		registryMu.Lock()
+		v, ok := registry[name]
+		registryMu.Unlock()
+		switch {
+		case !ok:
+		case !valued && v.Kind() == reflect.Bool:
+			v.SetBool(true)
+		case valued && v.Kind() == reflect.String:
+			v.SetString(value) // a set of names, `;`-separated where a switch holds several (ir.PlantNatCalled)
+		}
+	}
 }

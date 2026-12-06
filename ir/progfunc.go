@@ -758,3 +758,20 @@ var PlantWidthConflictUnseen bool
 
 // NatCallee is K(ℕ*)'s fn as a program function on tg, built: for the evaluator's test that its staging builds every instance.
 func NatCallee(tg *emit.Target, fn string) (string, error) { return natCallee(tg, fn) }
+
+// isNatCalled says K(ℕ*)'s instance fn is called rather than inlined: natCalled's, and those a test makes so.
+func isNatCalled(fn string) bool {
+	if natCalled[fn] {
+		return true
+	}
+	for _, n := range strings.Split(PlantNatCalled, ";") {
+		if n == fn {
+			return true
+		}
+	}
+	return false
+}
+
+// PlantNatCalled makes the K(ℕ*) instances it names, `;`-separated, called rather than inlined: a test's own setting, which
+// crosses to a compiler the test runs as the faults do (TestAnInstanceItsContractDoesNotProveIsInlined).
+var PlantNatCalled string

@@ -74,9 +74,11 @@ type group struct {
 // `git` (the corpus listed by the index). Those are tracedPackages, kept true
 // by TestATracedPackageStartsNoReader; every other package runs with
 // -count=1. A host toolchain run on a test's own temporary file reads nothing
-// of the tree, and the toolchain's version is the daily run's to see.
+// of the tree, and the toolchain's version is the daily run's to see. `ir` left
+// the set when its tests began reading the compiler that ships through cmd/gen,
+// a child process (gauntlet/results/viagen-2026-12-06.md).
 var tracedPackages = map[string]bool{
-	"oroboros/ir": true, "oroboros/ir/llvm": true, "oroboros/ir/golang": true, "oroboros/ir/js": true,
+	"oroboros/ir/llvm": true, "oroboros/ir/golang": true, "oroboros/ir/js": true,
 	"oroboros/ir/java": true, "oroboros/ir/plan": true, "oroboros/cmd/gen": true, "oroboros/cmd/oro": true,
 }
 

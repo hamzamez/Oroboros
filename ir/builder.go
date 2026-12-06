@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"errors"
 	"fmt"
 
 	"oroboros/core"
@@ -144,6 +145,26 @@ func Complete(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked 
 	if note == nil {
 		note = func(Note) {}
 	}
+	// WHICH DEFINITIONS ARE KEPT NEVER CHANGES A VERDICT (ADR 0102, P4): a call of a program function whose arguments are not
+	// in its parameters' sets inlines that instance, and the entry is taken through the passes again, from the function as
+	// staged, at most once per instance, so the program is accepted wherever inlining accepts it. The old Entry did so; the
+	// evaluator's Complete refused instead (found moving ir's factoring tests). PlantNoInlineFallback refuses, as ADR 0101 did.
+	staged := f.Clone()
+	inline := map[string]bool{}
+	for {
+		g, leg, err := complete(tg, f, sig, all, checked, note, inline)
+		var cs *CallSetError
+		if err == nil || PlantNoInlineFallback || !errors.As(err, &cs) || inline[cs.instance()] {
+			return g, leg, err
+		}
+		inline[cs.instance()] = true
+		f = staged.Clone()
+	}
+}
+
+// complete is Complete's one pass, the instances in inline decided at their sites.
+func complete(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked bool, note func(Note),
+	inline map[string]bool) (*Func, *Legality, error) {
 	f.unstated = sig == nil || sig.Unstated
 	if err := checkMapKeys(tg, f); err != nil {
 		return nil, nil, fmt.Errorf("%s: %v", f.Name, err)
@@ -161,6 +182,7 @@ func Complete(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked 
 	if err != nil {
 		return nil, nil, fmt.Errorf("%s: %w", f.Name, err)
 	}
+	plan.Inline = inline
 	if !plan.Holds() {
 		eraseWide(tg, f)
 	}
@@ -178,7 +200,7 @@ func Complete(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked 
 	if d, rep := exactDemand(tg, f, sig); len(d) > 0 {
 		f.exactDemand = d
 		if !plan.Holds() {
-			plan = emit.BigPlan{Host: tg.HasBig(), Var: !tg.HasBig(), Signed: !tg.HasBig()}
+			plan = emit.BigPlan{Host: tg.HasBig(), Var: !tg.HasBig(), Signed: !tg.HasBig(), Inline: inline}
 		}
 		for _, t := range exactNotes(f.Name, rep) {
 			note(Note{Kind: NoteRefine, Text: t})

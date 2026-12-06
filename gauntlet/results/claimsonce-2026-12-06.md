@@ -46,3 +46,18 @@ Measured, against 7ae0cf58 with the Houdini order: twosum 602 → 569 ms, find-w
   of those any claim reads is not measured.
 - The target's claims checked once by a test rather than once a compile (slowcompiles' suggestion); the cache makes them once a
   compile, which is what was measured to cost.
+
+## `-timing`, the night's work together (61965e46)
+
+On a quiet machine (calibration 718 ms on one P-core): compile time **0.76× the baseline**, the old compiler at ae4f4d5, median of
+219 compiles over 300 ms; 82 compiles read faster (merge 0.01–0.02×, freq 0.21–0.47×, bsearch 0.06–0.23×, stein on windows 0.42×,
+popcount 0.51×); 26 suspects swept twice, 8 kept and paired serially, 7 cleared (tree on Go, the JVM and windows 1.19–1.22×, trp
+on windows 1.11×), **one confirmed: ybc7289 on windows, 2.14× paired** (671 → 1,437 ms), one of the six slower compiles still.
+
+Its time is the representation passes deciding the inlined program again, and the factoring keeps nothing of it: its calls take
+numbers of N (`num.decimal`, `num.sexagesimal`, `num.digits`) and strings. Taking strings and constant arguments as a shape's was
+built and measured: ybc kept two definitions and compiled in 1.19× the time it took keeping none, and thirteen other programs
+moved 1.01× together, so it was reverted. Owed: a kept function over numbers of N (their scaled words), the shape ybc needs.
+
+The table is not accepted: its baseline is the old compiler's, which plan item 2 is measured against, and accepting would make
+ybc's time the baseline.

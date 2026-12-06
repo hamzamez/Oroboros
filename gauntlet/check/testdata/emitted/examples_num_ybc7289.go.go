@@ -5,9 +5,9 @@ package gauntlet
 import "fmt"
 import "math/bits"
 
-var oroGentbl289b1ce3f0728f63___int = []int{1, 24, 51, 10}
-var oroGentbl7f89607b4ba0f70___int = []int{1}
-var oroGentblaa8b5870776aa83c___int = []int{42, 25, 35}
+var oroGentbl289b1ce3f0728f63___byte = []byte{1, 24, 51, 10}
+var oroGentbl7f89607b4ba0f70___byte = []byte{1}
+var oroGentblaa8b5870776aa83c___byte = []byte{42, 25, 35}
 
 func GenMain() string {
 	var v6 int = 0
@@ -16,8 +16,8 @@ func GenMain() string {
 		if (v6 >= 4) {
 			break
 		}
-		v16 := oroGentbl289b1ce3f0728f63___int
-		v7 = ((v7 * 60) + v16[v6])
+		v16 := oroGentbl289b1ce3f0728f63___byte
+		v7 = ((v7 * 60) + int(v16[v6]))
 		continue
 	}
 	var v23 int = 0
@@ -26,8 +26,8 @@ func GenMain() string {
 		if (v23 >= 3) {
 			break
 		}
-		v33 := oroGentblaa8b5870776aa83c___int
-		v24 = ((v24 * 60) + v33[v23])
+		v33 := oroGentblaa8b5870776aa83c___byte
+		v24 = ((v24 * 60) + int(v33[v23]))
 		continue
 	}
 	v38 := (v7 * 216000)
@@ -339,8 +339,8 @@ func GenMain() string {
 		if (v763 >= 1) {
 			break
 		}
-		v773 := oroGentbl7f89607b4ba0f70___int
-		v764 = ((v764 * 60) + v773[v763])
+		v773 := oroGentbl7f89607b4ba0f70___byte
+		v764 = ((v764 * 60) + int(v773[v763]))
 		continue
 	}
 	v777 := (v7 + v764)

@@ -2,10 +2,10 @@
 
 package gauntlet
 
-var oroTreetbl26d635090261b8af___int = []int{123, 34, 97, 34, 58, 91, 49, 44, 50, 93, 44, 34, 98, 34, 58, 116, 114, 117, 101, 125}
-var oroTreetbl26f369c9a7d97ec7___int = []int{91, 49, 44, 50, 93}
-var oroTreetbl8e4660a20487bd8d___int = []int{123, 34, 97, 34, 58, 49, 125}
-var oroTreetbl9c90fd2f81f0029f___int = []int{91, 91, 49, 93, 44, 50, 93}
+var oroTreetbl26d635090261b8af___byte = []byte{123, 34, 97, 34, 58, 91, 49, 44, 50, 93, 44, 34, 98, 34, 58, 116, 114, 117, 101, 125}
+var oroTreetbl26f369c9a7d97ec7___byte = []byte{91, 49, 44, 50, 93}
+var oroTreetbl8e4660a20487bd8d___byte = []byte{123, 34, 97, 34, 58, 49, 125}
+var oroTreetbl9c90fd2f81f0029f___byte = []byte{91, 91, 49, 93, 44, 50, 93}
 
 func TreeMeasure(v0 []byte) int {
 	v5 := make([]uint16, 2048)
@@ -289,24 +289,24 @@ func TreeRun(v0 int) int {
 				v14 = 0
 				break
 			}
-			v46 := oroTreetbl26f369c9a7d97ec7___int
-			v47 := v46[v15]
+			v46 := oroTreetbl26f369c9a7d97ec7___byte
+			v47 := int(v46[v15])
 			if ((v47 == 32) || ((v47 == 9) || ((v47 == 10) || (v47 == 13)))) {
 				v15 = (v15 + 1)
 				continue
 			}
-			v77 := oroTreetbl26f369c9a7d97ec7___int
-			v78 := v77[v15]
+			v77 := oroTreetbl26f369c9a7d97ec7___byte
+			v78 := int(v77[v15])
 			if ((v78 == 58) || (v78 == 44)) {
 				v15 = (v15 + 1)
 				continue
 			}
-			v92 := oroTreetbl26f369c9a7d97ec7___int
-			v93 := v92[v15]
+			v92 := oroTreetbl26f369c9a7d97ec7___byte
+			v93 := int(v92[v15])
 			if ((v93 == 123) || (v93 == 91)) {
-				v107 := oroTreetbl26f369c9a7d97ec7___int
+				v107 := oroTreetbl26f369c9a7d97ec7___byte
 				var v111 int
-				if (v107[v15] == 123) {
+				if (int(v107[v15]) == 123) {
 					v111 = 5
 				} else {
 					v111 = 4
@@ -340,8 +340,8 @@ func TreeRun(v0 int) int {
 				v15, v16, v17, v19, v20 = (v15 + 1), (v16 + 1), (v17 + 1), v125, v159
 				continue
 			}
-			v188 := oroTreetbl26f369c9a7d97ec7___int
-			v189 := v188[v15]
+			v188 := oroTreetbl26f369c9a7d97ec7___byte
+			v189 := int(v188[v15])
 			if ((v189 == 125) || (v189 == 93)) {
 				var v203 int
 				if (v17 < 1) {
@@ -353,9 +353,9 @@ func TreeRun(v0 int) int {
 				if (v17 < 1) {
 					v211 = 0
 				} else {
-					v227 := oroTreetbl26f369c9a7d97ec7___int
+					v227 := oroTreetbl26f369c9a7d97ec7___byte
 					var v231 int
-					if (v227[v15] == 125) {
+					if (int(v227[v15]) == 125) {
 						v231 = 5
 					} else {
 						v231 = 4
@@ -371,16 +371,16 @@ func TreeRun(v0 int) int {
 				v15, v17, v18 = (v15 + 1), v203, v211
 				continue
 			}
-			v245 := oroTreetbl26f369c9a7d97ec7___int
-			v246 := v245[v15]
+			v245 := oroTreetbl26f369c9a7d97ec7___byte
+			v246 := int(v245[v15])
 			if ((v246 == 34) || ((((v246 >= 48) && (v246 <= 57)) || ((v246 == 45) || ((v246 == 43) || ((v246 == 46) || ((v246 == 101) || (v246 == 69)))))) || ((v246 >= 97) && (v246 <= 122)))) {
-				v317 := oroTreetbl26f369c9a7d97ec7___int
+				v317 := oroTreetbl26f369c9a7d97ec7___byte
 				var v321 int
-				if (v317[v15] == 34) {
+				if (int(v317[v15]) == 34) {
 					v321 = 2
 				} else {
-					v325 := oroTreetbl26f369c9a7d97ec7___int
-					v326 := v325[v15]
+					v325 := oroTreetbl26f369c9a7d97ec7___byte
+					v326 := int(v325[v15])
 					var v371 int
 					if (((v326 >= 48) && (v326 <= 57)) || ((v326 == 45) || ((v326 == 43) || ((v326 == 46) || ((v326 == 101) || (v326 == 69)))))) {
 						v371 = 1
@@ -389,9 +389,9 @@ func TreeRun(v0 int) int {
 					}
 					v321 = v371
 				}
-				v379 := oroTreetbl26f369c9a7d97ec7___int
+				v379 := oroTreetbl26f369c9a7d97ec7___byte
 				var v383 int
-				if (v379[v15] == 34) {
+				if (int(v379[v15]) == 34) {
 					var v388 int = (v15 + 1)
 					var v387 int
 					for {
@@ -403,13 +403,13 @@ func TreeRun(v0 int) int {
 							v387 = v388
 							break
 						}
-						v397 := oroTreetbl26f369c9a7d97ec7___int
-						if (v397[v388] == 92) {
+						v397 := oroTreetbl26f369c9a7d97ec7___byte
+						if (int(v397[v388]) == 92) {
 							v388 = (v388 + 2)
 							continue
 						}
-						v405 := oroTreetbl26f369c9a7d97ec7___int
-						if (v405[v388] == 34) {
+						v405 := oroTreetbl26f369c9a7d97ec7___byte
+						if (int(v405[v388]) == 34) {
 							v387 = (v388 + 1)
 							break
 						}
@@ -418,8 +418,8 @@ func TreeRun(v0 int) int {
 					}
 					v383 = v387
 				} else {
-					v416 := oroTreetbl26f369c9a7d97ec7___int
-					v417 := v416[v15]
+					v416 := oroTreetbl26f369c9a7d97ec7___byte
+					v417 := int(v416[v15])
 					var v462 int
 					if (((v417 >= 48) && (v417 <= 57)) || ((v417 == 45) || ((v417 == 43) || ((v417 == 46) || ((v417 == 101) || (v417 == 69)))))) {
 						var v466 int = (v15 + 1)
@@ -430,8 +430,8 @@ func TreeRun(v0 int) int {
 							if (v466 >= 5) {
 								break
 							}
-							v475 := oroTreetbl26f369c9a7d97ec7___int
-							v476 := v475[v466]
+							v475 := oroTreetbl26f369c9a7d97ec7___byte
+							v476 := int(v475[v466])
 							if (((v476 >= 48) && (v476 <= 57)) || ((v476 == 45) || ((v476 == 43) || ((v476 == 46) || ((v476 == 101) || (v476 == 69)))))) {
 								continue
 							}
@@ -447,8 +447,8 @@ func TreeRun(v0 int) int {
 							if (v536 >= 5) {
 								break
 							}
-							v545 := oroTreetbl26f369c9a7d97ec7___int
-							v546 := v545[v536]
+							v545 := oroTreetbl26f369c9a7d97ec7___byte
+							v546 := int(v545[v536])
 							if ((v546 >= 97) && (v546 <= 122)) {
 								continue
 							}
@@ -581,24 +581,24 @@ func TreeRun(v0 int) int {
 				v773 = 0
 				break
 			}
-			v805 := oroTreetbl8e4660a20487bd8d___int
-			v806 := v805[v774]
+			v805 := oroTreetbl8e4660a20487bd8d___byte
+			v806 := int(v805[v774])
 			if ((v806 == 32) || ((v806 == 9) || ((v806 == 10) || (v806 == 13)))) {
 				v774 = (v774 + 1)
 				continue
 			}
-			v836 := oroTreetbl8e4660a20487bd8d___int
-			v837 := v836[v774]
+			v836 := oroTreetbl8e4660a20487bd8d___byte
+			v837 := int(v836[v774])
 			if ((v837 == 58) || (v837 == 44)) {
 				v774 = (v774 + 1)
 				continue
 			}
-			v851 := oroTreetbl8e4660a20487bd8d___int
-			v852 := v851[v774]
+			v851 := oroTreetbl8e4660a20487bd8d___byte
+			v852 := int(v851[v774])
 			if ((v852 == 123) || (v852 == 91)) {
-				v866 := oroTreetbl8e4660a20487bd8d___int
+				v866 := oroTreetbl8e4660a20487bd8d___byte
 				var v870 int
-				if (v866[v774] == 123) {
+				if (int(v866[v774]) == 123) {
 					v870 = 5
 				} else {
 					v870 = 4
@@ -632,8 +632,8 @@ func TreeRun(v0 int) int {
 				v774, v775, v776, v778, v779 = (v774 + 1), (v775 + 1), (v776 + 1), v884, v918
 				continue
 			}
-			v947 := oroTreetbl8e4660a20487bd8d___int
-			v948 := v947[v774]
+			v947 := oroTreetbl8e4660a20487bd8d___byte
+			v948 := int(v947[v774])
 			if ((v948 == 125) || (v948 == 93)) {
 				var v962 int
 				if (v776 < 1) {
@@ -645,9 +645,9 @@ func TreeRun(v0 int) int {
 				if (v776 < 1) {
 					v970 = 0
 				} else {
-					v986 := oroTreetbl8e4660a20487bd8d___int
+					v986 := oroTreetbl8e4660a20487bd8d___byte
 					var v990 int
-					if (v986[v774] == 125) {
+					if (int(v986[v774]) == 125) {
 						v990 = 5
 					} else {
 						v990 = 4
@@ -663,16 +663,16 @@ func TreeRun(v0 int) int {
 				v774, v776, v777 = (v774 + 1), v962, v970
 				continue
 			}
-			v1004 := oroTreetbl8e4660a20487bd8d___int
-			v1005 := v1004[v774]
+			v1004 := oroTreetbl8e4660a20487bd8d___byte
+			v1005 := int(v1004[v774])
 			if ((v1005 == 34) || ((((v1005 >= 48) && (v1005 <= 57)) || ((v1005 == 45) || ((v1005 == 43) || ((v1005 == 46) || ((v1005 == 101) || (v1005 == 69)))))) || ((v1005 >= 97) && (v1005 <= 122)))) {
-				v1076 := oroTreetbl8e4660a20487bd8d___int
+				v1076 := oroTreetbl8e4660a20487bd8d___byte
 				var v1080 int
-				if (v1076[v774] == 34) {
+				if (int(v1076[v774]) == 34) {
 					v1080 = 2
 				} else {
-					v1084 := oroTreetbl8e4660a20487bd8d___int
-					v1085 := v1084[v774]
+					v1084 := oroTreetbl8e4660a20487bd8d___byte
+					v1085 := int(v1084[v774])
 					var v1130 int
 					if (((v1085 >= 48) && (v1085 <= 57)) || ((v1085 == 45) || ((v1085 == 43) || ((v1085 == 46) || ((v1085 == 101) || (v1085 == 69)))))) {
 						v1130 = 1
@@ -681,9 +681,9 @@ func TreeRun(v0 int) int {
 					}
 					v1080 = v1130
 				}
-				v1138 := oroTreetbl8e4660a20487bd8d___int
+				v1138 := oroTreetbl8e4660a20487bd8d___byte
 				var v1142 int
-				if (v1138[v774] == 34) {
+				if (int(v1138[v774]) == 34) {
 					var v1147 int = (v774 + 1)
 					var v1146 int
 					for {
@@ -695,13 +695,13 @@ func TreeRun(v0 int) int {
 							v1146 = v1147
 							break
 						}
-						v1156 := oroTreetbl8e4660a20487bd8d___int
-						if (v1156[v1147] == 92) {
+						v1156 := oroTreetbl8e4660a20487bd8d___byte
+						if (int(v1156[v1147]) == 92) {
 							v1147 = (v1147 + 2)
 							continue
 						}
-						v1164 := oroTreetbl8e4660a20487bd8d___int
-						if (v1164[v1147] == 34) {
+						v1164 := oroTreetbl8e4660a20487bd8d___byte
+						if (int(v1164[v1147]) == 34) {
 							v1146 = (v1147 + 1)
 							break
 						}
@@ -710,8 +710,8 @@ func TreeRun(v0 int) int {
 					}
 					v1142 = v1146
 				} else {
-					v1175 := oroTreetbl8e4660a20487bd8d___int
-					v1176 := v1175[v774]
+					v1175 := oroTreetbl8e4660a20487bd8d___byte
+					v1176 := int(v1175[v774])
 					var v1221 int
 					if (((v1176 >= 48) && (v1176 <= 57)) || ((v1176 == 45) || ((v1176 == 43) || ((v1176 == 46) || ((v1176 == 101) || (v1176 == 69)))))) {
 						var v1225 int = (v774 + 1)
@@ -722,8 +722,8 @@ func TreeRun(v0 int) int {
 							if (v1225 >= 7) {
 								break
 							}
-							v1234 := oroTreetbl8e4660a20487bd8d___int
-							v1235 := v1234[v1225]
+							v1234 := oroTreetbl8e4660a20487bd8d___byte
+							v1235 := int(v1234[v1225])
 							if (((v1235 >= 48) && (v1235 <= 57)) || ((v1235 == 45) || ((v1235 == 43) || ((v1235 == 46) || ((v1235 == 101) || (v1235 == 69)))))) {
 								continue
 							}
@@ -739,8 +739,8 @@ func TreeRun(v0 int) int {
 							if (v1295 >= 7) {
 								break
 							}
-							v1304 := oroTreetbl8e4660a20487bd8d___int
-							v1305 := v1304[v1295]
+							v1304 := oroTreetbl8e4660a20487bd8d___byte
+							v1305 := int(v1304[v1295])
 							if ((v1305 >= 97) && (v1305 <= 122)) {
 								continue
 							}
@@ -873,24 +873,24 @@ func TreeRun(v0 int) int {
 				v1532 = 0
 				break
 			}
-			v1564 := oroTreetbl9c90fd2f81f0029f___int
-			v1565 := v1564[v1533]
+			v1564 := oroTreetbl9c90fd2f81f0029f___byte
+			v1565 := int(v1564[v1533])
 			if ((v1565 == 32) || ((v1565 == 9) || ((v1565 == 10) || (v1565 == 13)))) {
 				v1533 = (v1533 + 1)
 				continue
 			}
-			v1595 := oroTreetbl9c90fd2f81f0029f___int
-			v1596 := v1595[v1533]
+			v1595 := oroTreetbl9c90fd2f81f0029f___byte
+			v1596 := int(v1595[v1533])
 			if ((v1596 == 58) || (v1596 == 44)) {
 				v1533 = (v1533 + 1)
 				continue
 			}
-			v1610 := oroTreetbl9c90fd2f81f0029f___int
-			v1611 := v1610[v1533]
+			v1610 := oroTreetbl9c90fd2f81f0029f___byte
+			v1611 := int(v1610[v1533])
 			if ((v1611 == 123) || (v1611 == 91)) {
-				v1625 := oroTreetbl9c90fd2f81f0029f___int
+				v1625 := oroTreetbl9c90fd2f81f0029f___byte
 				var v1629 int
-				if (v1625[v1533] == 123) {
+				if (int(v1625[v1533]) == 123) {
 					v1629 = 5
 				} else {
 					v1629 = 4
@@ -924,8 +924,8 @@ func TreeRun(v0 int) int {
 				v1533, v1534, v1535, v1537, v1538 = (v1533 + 1), (v1534 + 1), (v1535 + 1), v1643, v1677
 				continue
 			}
-			v1706 := oroTreetbl9c90fd2f81f0029f___int
-			v1707 := v1706[v1533]
+			v1706 := oroTreetbl9c90fd2f81f0029f___byte
+			v1707 := int(v1706[v1533])
 			if ((v1707 == 125) || (v1707 == 93)) {
 				var v1721 int
 				if (v1535 < 1) {
@@ -937,9 +937,9 @@ func TreeRun(v0 int) int {
 				if (v1535 < 1) {
 					v1729 = 0
 				} else {
-					v1745 := oroTreetbl9c90fd2f81f0029f___int
+					v1745 := oroTreetbl9c90fd2f81f0029f___byte
 					var v1749 int
-					if (v1745[v1533] == 125) {
+					if (int(v1745[v1533]) == 125) {
 						v1749 = 5
 					} else {
 						v1749 = 4
@@ -955,16 +955,16 @@ func TreeRun(v0 int) int {
 				v1533, v1535, v1536 = (v1533 + 1), v1721, v1729
 				continue
 			}
-			v1763 := oroTreetbl9c90fd2f81f0029f___int
-			v1764 := v1763[v1533]
+			v1763 := oroTreetbl9c90fd2f81f0029f___byte
+			v1764 := int(v1763[v1533])
 			if ((v1764 == 34) || ((((v1764 >= 48) && (v1764 <= 57)) || ((v1764 == 45) || ((v1764 == 43) || ((v1764 == 46) || ((v1764 == 101) || (v1764 == 69)))))) || ((v1764 >= 97) && (v1764 <= 122)))) {
-				v1835 := oroTreetbl9c90fd2f81f0029f___int
+				v1835 := oroTreetbl9c90fd2f81f0029f___byte
 				var v1839 int
-				if (v1835[v1533] == 34) {
+				if (int(v1835[v1533]) == 34) {
 					v1839 = 2
 				} else {
-					v1843 := oroTreetbl9c90fd2f81f0029f___int
-					v1844 := v1843[v1533]
+					v1843 := oroTreetbl9c90fd2f81f0029f___byte
+					v1844 := int(v1843[v1533])
 					var v1889 int
 					if (((v1844 >= 48) && (v1844 <= 57)) || ((v1844 == 45) || ((v1844 == 43) || ((v1844 == 46) || ((v1844 == 101) || (v1844 == 69)))))) {
 						v1889 = 1
@@ -973,9 +973,9 @@ func TreeRun(v0 int) int {
 					}
 					v1839 = v1889
 				}
-				v1897 := oroTreetbl9c90fd2f81f0029f___int
+				v1897 := oroTreetbl9c90fd2f81f0029f___byte
 				var v1901 int
-				if (v1897[v1533] == 34) {
+				if (int(v1897[v1533]) == 34) {
 					var v1906 int = (v1533 + 1)
 					var v1905 int
 					for {
@@ -987,13 +987,13 @@ func TreeRun(v0 int) int {
 							v1905 = v1906
 							break
 						}
-						v1915 := oroTreetbl9c90fd2f81f0029f___int
-						if (v1915[v1906] == 92) {
+						v1915 := oroTreetbl9c90fd2f81f0029f___byte
+						if (int(v1915[v1906]) == 92) {
 							v1906 = (v1906 + 2)
 							continue
 						}
-						v1923 := oroTreetbl9c90fd2f81f0029f___int
-						if (v1923[v1906] == 34) {
+						v1923 := oroTreetbl9c90fd2f81f0029f___byte
+						if (int(v1923[v1906]) == 34) {
 							v1905 = (v1906 + 1)
 							break
 						}
@@ -1002,8 +1002,8 @@ func TreeRun(v0 int) int {
 					}
 					v1901 = v1905
 				} else {
-					v1934 := oroTreetbl9c90fd2f81f0029f___int
-					v1935 := v1934[v1533]
+					v1934 := oroTreetbl9c90fd2f81f0029f___byte
+					v1935 := int(v1934[v1533])
 					var v1980 int
 					if (((v1935 >= 48) && (v1935 <= 57)) || ((v1935 == 45) || ((v1935 == 43) || ((v1935 == 46) || ((v1935 == 101) || (v1935 == 69)))))) {
 						var v1984 int = (v1533 + 1)
@@ -1014,8 +1014,8 @@ func TreeRun(v0 int) int {
 							if (v1984 >= 7) {
 								break
 							}
-							v1993 := oroTreetbl9c90fd2f81f0029f___int
-							v1994 := v1993[v1984]
+							v1993 := oroTreetbl9c90fd2f81f0029f___byte
+							v1994 := int(v1993[v1984])
 							if (((v1994 >= 48) && (v1994 <= 57)) || ((v1994 == 45) || ((v1994 == 43) || ((v1994 == 46) || ((v1994 == 101) || (v1994 == 69)))))) {
 								continue
 							}
@@ -1031,8 +1031,8 @@ func TreeRun(v0 int) int {
 							if (v2054 >= 7) {
 								break
 							}
-							v2063 := oroTreetbl9c90fd2f81f0029f___int
-							v2064 := v2063[v2054]
+							v2063 := oroTreetbl9c90fd2f81f0029f___byte
+							v2064 := int(v2063[v2054])
 							if ((v2064 >= 97) && (v2064 <= 122)) {
 								continue
 							}
@@ -1164,24 +1164,24 @@ func TreeRun(v0 int) int {
 			v2288 = 0
 			break
 		}
-		v2320 := oroTreetbl26d635090261b8af___int
-		v2321 := v2320[v2289]
+		v2320 := oroTreetbl26d635090261b8af___byte
+		v2321 := int(v2320[v2289])
 		if ((v2321 == 32) || ((v2321 == 9) || ((v2321 == 10) || (v2321 == 13)))) {
 			v2289 = (v2289 + 1)
 			continue
 		}
-		v2351 := oroTreetbl26d635090261b8af___int
-		v2352 := v2351[v2289]
+		v2351 := oroTreetbl26d635090261b8af___byte
+		v2352 := int(v2351[v2289])
 		if ((v2352 == 58) || (v2352 == 44)) {
 			v2289 = (v2289 + 1)
 			continue
 		}
-		v2366 := oroTreetbl26d635090261b8af___int
-		v2367 := v2366[v2289]
+		v2366 := oroTreetbl26d635090261b8af___byte
+		v2367 := int(v2366[v2289])
 		if ((v2367 == 123) || (v2367 == 91)) {
-			v2381 := oroTreetbl26d635090261b8af___int
+			v2381 := oroTreetbl26d635090261b8af___byte
 			var v2385 int
-			if (v2381[v2289] == 123) {
+			if (int(v2381[v2289]) == 123) {
 				v2385 = 5
 			} else {
 				v2385 = 4
@@ -1215,8 +1215,8 @@ func TreeRun(v0 int) int {
 			v2289, v2290, v2291, v2293, v2294 = (v2289 + 1), (v2290 + 1), (v2291 + 1), v2399, v2433
 			continue
 		}
-		v2462 := oroTreetbl26d635090261b8af___int
-		v2463 := v2462[v2289]
+		v2462 := oroTreetbl26d635090261b8af___byte
+		v2463 := int(v2462[v2289])
 		if ((v2463 == 125) || (v2463 == 93)) {
 			var v2477 int
 			if (v2291 < 1) {
@@ -1228,9 +1228,9 @@ func TreeRun(v0 int) int {
 			if (v2291 < 1) {
 				v2485 = 0
 			} else {
-				v2501 := oroTreetbl26d635090261b8af___int
+				v2501 := oroTreetbl26d635090261b8af___byte
 				var v2505 int
-				if (v2501[v2289] == 125) {
+				if (int(v2501[v2289]) == 125) {
 					v2505 = 5
 				} else {
 					v2505 = 4
@@ -1246,16 +1246,16 @@ func TreeRun(v0 int) int {
 			v2289, v2291, v2292 = (v2289 + 1), v2477, v2485
 			continue
 		}
-		v2519 := oroTreetbl26d635090261b8af___int
-		v2520 := v2519[v2289]
+		v2519 := oroTreetbl26d635090261b8af___byte
+		v2520 := int(v2519[v2289])
 		if ((v2520 == 34) || ((((v2520 >= 48) && (v2520 <= 57)) || ((v2520 == 45) || ((v2520 == 43) || ((v2520 == 46) || ((v2520 == 101) || (v2520 == 69)))))) || ((v2520 >= 97) && (v2520 <= 122)))) {
-			v2591 := oroTreetbl26d635090261b8af___int
+			v2591 := oroTreetbl26d635090261b8af___byte
 			var v2595 int
-			if (v2591[v2289] == 34) {
+			if (int(v2591[v2289]) == 34) {
 				v2595 = 2
 			} else {
-				v2599 := oroTreetbl26d635090261b8af___int
-				v2600 := v2599[v2289]
+				v2599 := oroTreetbl26d635090261b8af___byte
+				v2600 := int(v2599[v2289])
 				var v2645 int
 				if (((v2600 >= 48) && (v2600 <= 57)) || ((v2600 == 45) || ((v2600 == 43) || ((v2600 == 46) || ((v2600 == 101) || (v2600 == 69)))))) {
 					v2645 = 1
@@ -1264,9 +1264,9 @@ func TreeRun(v0 int) int {
 				}
 				v2595 = v2645
 			}
-			v2653 := oroTreetbl26d635090261b8af___int
+			v2653 := oroTreetbl26d635090261b8af___byte
 			var v2657 int
-			if (v2653[v2289] == 34) {
+			if (int(v2653[v2289]) == 34) {
 				var v2662 int = (v2289 + 1)
 				var v2661 int
 				for {
@@ -1278,13 +1278,13 @@ func TreeRun(v0 int) int {
 						v2661 = v2662
 						break
 					}
-					v2671 := oroTreetbl26d635090261b8af___int
-					if (v2671[v2662] == 92) {
+					v2671 := oroTreetbl26d635090261b8af___byte
+					if (int(v2671[v2662]) == 92) {
 						v2662 = (v2662 + 2)
 						continue
 					}
-					v2679 := oroTreetbl26d635090261b8af___int
-					if (v2679[v2662] == 34) {
+					v2679 := oroTreetbl26d635090261b8af___byte
+					if (int(v2679[v2662]) == 34) {
 						v2661 = (v2662 + 1)
 						break
 					}
@@ -1293,8 +1293,8 @@ func TreeRun(v0 int) int {
 				}
 				v2657 = v2661
 			} else {
-				v2690 := oroTreetbl26d635090261b8af___int
-				v2691 := v2690[v2289]
+				v2690 := oroTreetbl26d635090261b8af___byte
+				v2691 := int(v2690[v2289])
 				var v2736 int
 				if (((v2691 >= 48) && (v2691 <= 57)) || ((v2691 == 45) || ((v2691 == 43) || ((v2691 == 46) || ((v2691 == 101) || (v2691 == 69)))))) {
 					var v2740 int = (v2289 + 1)
@@ -1305,8 +1305,8 @@ func TreeRun(v0 int) int {
 						if (v2740 >= 20) {
 							break
 						}
-						v2749 := oroTreetbl26d635090261b8af___int
-						v2750 := v2749[v2740]
+						v2749 := oroTreetbl26d635090261b8af___byte
+						v2750 := int(v2749[v2740])
 						if (((v2750 >= 48) && (v2750 <= 57)) || ((v2750 == 45) || ((v2750 == 43) || ((v2750 == 46) || ((v2750 == 101) || (v2750 == 69)))))) {
 							continue
 						}
@@ -1322,8 +1322,8 @@ func TreeRun(v0 int) int {
 						if (v2810 >= 20) {
 							break
 						}
-						v2819 := oroTreetbl26d635090261b8af___int
-						v2820 := v2819[v2810]
+						v2819 := oroTreetbl26d635090261b8af___byte
+						v2820 := int(v2819[v2810])
 						if ((v2820 >= 97) && (v2820 <= 122)) {
 							continue
 						}

@@ -3,14 +3,14 @@
 import java.nio.charset.StandardCharsets;
 
 public final class examples_table_shoelace.java {
-    private static final long[] orotbl31b3e61344c3e4d_long__ = new long[]{0, 0, 5, 5};
-    private static final long[] orotbl500d6036e6fe0c5d_long__ = new long[]{0, 5, 5, 0};
-    private static final long[] orotbl6d453723f37f50bd_long__ = new long[]{0, 4, 0};
-    private static final long[] orotbla8121502736b4c4a_long__ = new long[]{0, 0, 3};
+    private static final byte[] orotbl31b3e61344c3e4d_byte__ = new byte[]{0, 0, 5, 5};
+    private static final byte[] orotbl500d6036e6fe0c5d_byte__ = new byte[]{0, 5, 5, 0};
+    private static final byte[] orotbl6d453723f37f50bd_byte__ = new byte[]{0, 4, 0};
+    private static final byte[] orotbla8121502736b4c4a_byte__ = new byte[]{0, 0, 3};
 
 	public static long genMain() {
 		int v3 = 0;
-		long v4 = 0;
+		int v4 = 0;
 		for (;; v3 = (v3 + 1)) {
 			final boolean v6 = (v3 < 3);
 			final boolean v7 = (v6 && (v3 < 1000));
@@ -24,18 +24,18 @@ public final class examples_table_shoelace.java {
 				} else {
 					v20 = 0;
 				}
-				final long[] v26 = orotbl6d453723f37f50bd_long__;
-				final long[] v27 = orotbla8121502736b4c4a_long__;
-				final long v28 = v26[v3];
-				final long v29 = v27[v3];
-				final long[] v30 = orotbl6d453723f37f50bd_long__;
-				final long[] v31 = orotbla8121502736b4c4a_long__;
-				final long v32 = v30[v20];
-				final long v33 = v31[v20];
-				final long v36 = (v28 * v33);
-				final long v37 = (v4 + v36);
-				final long v38 = (v32 * v29);
-				final long v39 = (v37 - v38);
+				final byte[] v26 = orotbl6d453723f37f50bd_byte__;
+				final byte[] v27 = orotbla8121502736b4c4a_byte__;
+				final int v28 = v26[v3];
+				final int v29 = v27[v3];
+				final byte[] v30 = orotbl6d453723f37f50bd_byte__;
+				final byte[] v31 = orotbla8121502736b4c4a_byte__;
+				final int v32 = v30[v20];
+				final int v33 = v31[v20];
+				final int v36 = (v28 * v33);
+				final int v37 = (v4 + v36);
+				final int v38 = (v32 * v29);
+				final int v39 = (v37 - v38);
 				v4 = v39;
 				continue;
 			}
@@ -44,7 +44,7 @@ public final class examples_table_shoelace.java {
 		final String v40 = (Long.toString(v4));
 		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v40 + "\n");
 		int v45 = 0;
-		long v46 = 0;
+		int v46 = 0;
 		for (;; v45 = (v45 + 1)) {
 			final boolean v48 = (v45 < 4);
 			final boolean v49 = (v48 && (v45 < 1000));
@@ -58,18 +58,18 @@ public final class examples_table_shoelace.java {
 				} else {
 					v62 = 0;
 				}
-				final long[] v68 = orotbl500d6036e6fe0c5d_long__;
-				final long[] v69 = orotbl31b3e61344c3e4d_long__;
-				final long v70 = v68[v45];
-				final long v71 = v69[v45];
-				final long[] v72 = orotbl500d6036e6fe0c5d_long__;
-				final long[] v73 = orotbl31b3e61344c3e4d_long__;
-				final long v74 = v72[v62];
-				final long v75 = v73[v62];
-				final long v78 = (v70 * v75);
-				final long v79 = (v46 + v78);
-				final long v80 = (v74 * v71);
-				final long v81 = (v79 - v80);
+				final byte[] v68 = orotbl500d6036e6fe0c5d_byte__;
+				final byte[] v69 = orotbl31b3e61344c3e4d_byte__;
+				final int v70 = v68[v45];
+				final int v71 = v69[v45];
+				final byte[] v72 = orotbl500d6036e6fe0c5d_byte__;
+				final byte[] v73 = orotbl31b3e61344c3e4d_byte__;
+				final int v74 = v72[v62];
+				final int v75 = v73[v62];
+				final int v78 = (v70 * v75);
+				final int v79 = (v46 + v78);
+				final int v80 = (v74 * v71);
+				final int v81 = (v79 - v80);
 				v46 = v81;
 				continue;
 			}
@@ -78,8 +78,7 @@ public final class examples_table_shoelace.java {
 		final String v82 = (Long.toString(v46));
 		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v82 + "\n");
 		int v87 = 0;
-		long v88 = 0;
-		int v86 = 0;
+		int v88 = 0;
 		for (;; v87 = (v87 + 1)) {
 			final boolean v90 = (v87 < 4);
 			final boolean v91 = (v90 && (v87 < 1000));
@@ -93,27 +92,26 @@ public final class examples_table_shoelace.java {
 				} else {
 					v104 = 0;
 				}
-				final long[] v110 = orotbl31b3e61344c3e4d_long__;
-				final long[] v111 = orotbl500d6036e6fe0c5d_long__;
-				final long v112 = v110[v87];
-				final long v113 = v111[v87];
-				final long[] v114 = orotbl31b3e61344c3e4d_long__;
-				final long[] v115 = orotbl500d6036e6fe0c5d_long__;
-				final long v116 = v114[v104];
-				final long v117 = v115[v104];
-				final long v120 = (v112 * v117);
-				final long v121 = (v88 + v120);
-				final long v122 = (v116 * v113);
-				final long v123 = (v121 - v122);
+				final byte[] v110 = orotbl31b3e61344c3e4d_byte__;
+				final byte[] v111 = orotbl500d6036e6fe0c5d_byte__;
+				final int v112 = v110[v87];
+				final int v113 = v111[v87];
+				final byte[] v114 = orotbl31b3e61344c3e4d_byte__;
+				final byte[] v115 = orotbl500d6036e6fe0c5d_byte__;
+				final int v116 = v114[v104];
+				final int v117 = v115[v104];
+				final int v120 = (v112 * v117);
+				final int v121 = (v88 + v120);
+				final int v122 = (v116 * v113);
+				final int v123 = (v121 - v122);
 				v88 = v123;
 				continue;
 			}
-			v86 = (int) (v88);
 			break;
 		}
-		final String v124 = (Long.toString(v86));
+		final String v124 = (Long.toString(v88));
 		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v124 + "\n");
-		return v86;
+		return v88;
 	}
 
 }

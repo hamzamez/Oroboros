@@ -3,7 +3,7 @@
 import java.nio.charset.StandardCharsets;
 
 public final class examples_logic_bsearch.java {
-    private static final long[] orotbl522d20cb2a249e41_long__ = new long[]{1, 3, 5, 8, 13, 21};
+    private static final byte[] orotbl522d20cb2a249e41_byte__ = new byte[]{1, 3, 5, 8, 13, 21};
 
 	public static long genMain() {
 		final String v1 = (Long.toString(3));
@@ -19,8 +19,8 @@ public final class examples_logic_bsearch.java {
 				v6 = -1;
 				break;
 			}
-			final long[] v57 = orotbl522d20cb2a249e41_long__;
-			final long v58 = v57[(int) v9];
+			final byte[] v57 = orotbl522d20cb2a249e41_byte__;
+			final int v58 = v57[(int) v9];
 			final boolean v60 = (v58 < 1);
 			if (v60) {
 				final long v63 = (v9 + 1);
@@ -33,8 +33,8 @@ public final class examples_logic_bsearch.java {
 				v9 = v71;
 				continue;
 			}
-			final long[] v73 = orotbl522d20cb2a249e41_long__;
-			final long v74 = v73[(int) v9];
+			final byte[] v73 = orotbl522d20cb2a249e41_byte__;
+			final int v74 = v73[(int) v9];
 			final boolean v76 = (v74 > 1);
 			if (v76) {
 				final long v78 = (v9 - v7);
@@ -60,8 +60,8 @@ public final class examples_logic_bsearch.java {
 				v88 = -1;
 				break;
 			}
-			final long[] v139 = orotbl522d20cb2a249e41_long__;
-			final long v140 = v139[(int) v91];
+			final byte[] v139 = orotbl522d20cb2a249e41_byte__;
+			final int v140 = v139[(int) v91];
 			final boolean v142 = (v140 < 21);
 			if (v142) {
 				final long v145 = (v91 + 1);
@@ -74,8 +74,8 @@ public final class examples_logic_bsearch.java {
 				v91 = v153;
 				continue;
 			}
-			final long[] v155 = orotbl522d20cb2a249e41_long__;
-			final long v156 = v155[(int) v91];
+			final byte[] v155 = orotbl522d20cb2a249e41_byte__;
+			final int v156 = v155[(int) v91];
 			final boolean v158 = (v156 > 21);
 			if (v158) {
 				final long v160 = (v91 - v89);
@@ -101,8 +101,8 @@ public final class examples_logic_bsearch.java {
 				v170 = -1;
 				break;
 			}
-			final long[] v221 = orotbl522d20cb2a249e41_long__;
-			final long v222 = v221[(int) v173];
+			final byte[] v221 = orotbl522d20cb2a249e41_byte__;
+			final int v222 = v221[(int) v173];
 			final boolean v224 = (v222 < 4);
 			if (v224) {
 				final long v227 = (v173 + 1);
@@ -115,8 +115,8 @@ public final class examples_logic_bsearch.java {
 				v173 = v235;
 				continue;
 			}
-			final long[] v237 = orotbl522d20cb2a249e41_long__;
-			final long v238 = v237[(int) v173];
+			final byte[] v237 = orotbl522d20cb2a249e41_byte__;
+			final int v238 = v237[(int) v173];
 			final boolean v240 = (v238 > 4);
 			if (v240) {
 				final long v242 = (v173 - v171);

@@ -2,9 +2,9 @@
 
 target triple = "x86_64-pc-windows-msvc"
 
-@orotbl446ceaa8763b872b_i64 = private unnamed_addr constant { i64, [6 x i64] } { i64 6, [6 x i64] [i64 9, i64 30000000, i64 -20, i64 -33554432, i64 5, i64 -700] }, align 8
+@orotbl446ceaa8763b872b_i32 = private unnamed_addr constant { i64, [6 x i32] } { i64 6, [6 x i32] [i32 9, i32 30000000, i32 -20, i32 -33554432, i32 5, i32 -700] }, align 8
 @orotbl4568ab18181c7f18_i8 = private unnamed_addr constant { i64, [1 x i8] } { i64 1, [1 x i8] [i8 10] }, align 8
-@orotblf04cb1f58d8a463_i64 = private unnamed_addr constant { i64, [6 x i64] } { i64 6, [6 x i64] [i64 3, i64 -30000000, i64 17, i64 33554431, i64 -4, i64 600] }, align 8
+@orotblf04cb1f58d8a463_i32 = private unnamed_addr constant { i64, [6 x i32] } { i64 6, [6 x i32] [i32 3, i32 -30000000, i32 17, i32 33554431, i32 -4, i32 600] }, align 8
 declare dllimport i32 @HeapFree(ptr, i32, ptr)
 declare dllimport i32 @VirtualFree(ptr, i64, i32)
 declare dllimport i32 @WriteFile(ptr, ptr, i32, ptr, ptr)
@@ -23,9 +23,9 @@ entry:
   %.s4 = alloca i64
   %.s11 = alloca i64
   %.s12 = alloca i64
-  %.s34 = alloca i64
-  %.s35 = alloca i64
   %.s38 = alloca i64
+  %.s39 = alloca i64
+  %.s42 = alloca i64
   store i64 0, ptr %.s3
   store i64 9007199254740991, ptr %.s4
   br label %.head1
@@ -46,51 +46,55 @@ entry:
   br i1 %v14, label %.then14, label %.else15
 .then14:
   %v17 = add nuw nsw i64 %v11, 1
-  %.d17 = getelementptr inbounds i8, ptr @orotblf04cb1f58d8a463_i64, i64 8
-  %.e18 = getelementptr inbounds i64, ptr %.d17, i64 %v3
-  %v19 = load i64, ptr %.e18
-  %.d19 = getelementptr inbounds i8, ptr @orotbl446ceaa8763b872b_i64, i64 8
-  %.e20 = getelementptr inbounds i64, ptr %.d19, i64 %v3
-  %v21 = load i64, ptr %.e20
-  %.d21 = getelementptr inbounds i8, ptr @orotblf04cb1f58d8a463_i64, i64 8
-  %.e22 = getelementptr inbounds i64, ptr %.d21, i64 %v11
-  %v23 = load i64, ptr %.e22
-  %.d23 = getelementptr inbounds i8, ptr @orotbl446ceaa8763b872b_i64, i64 8
-  %.e24 = getelementptr inbounds i64, ptr %.d23, i64 %v11
-  %v25 = load i64, ptr %.e24
+  %.d17 = getelementptr inbounds i8, ptr @orotblf04cb1f58d8a463_i32, i64 8
+  %.e18 = getelementptr inbounds i32, ptr %.d17, i64 %v3
+  %.b19 = load i32, ptr %.e18
+  %v19 = sext i32 %.b19 to i64
+  %.d20 = getelementptr inbounds i8, ptr @orotbl446ceaa8763b872b_i32, i64 8
+  %.e21 = getelementptr inbounds i32, ptr %.d20, i64 %v3
+  %.b22 = load i32, ptr %.e21
+  %v21 = sext i32 %.b22 to i64
+  %.d23 = getelementptr inbounds i8, ptr @orotblf04cb1f58d8a463_i32, i64 8
+  %.e24 = getelementptr inbounds i32, ptr %.d23, i64 %v11
+  %.b25 = load i32, ptr %.e24
+  %v23 = sext i32 %.b25 to i64
+  %.d26 = getelementptr inbounds i8, ptr @orotbl446ceaa8763b872b_i32, i64 8
+  %.e27 = getelementptr inbounds i32, ptr %.d26, i64 %v11
+  %.b28 = load i32, ptr %.e27
+  %v25 = sext i32 %.b28 to i64
   %v26 = sub nsw i64 %v19, %v23
   %v27 = sub nsw i64 %v21, %v25
   %v28 = mul nsw i64 %v26, %v26
   %v29 = mul nsw i64 %v27, %v27
   %v30 = add nuw nsw i64 %v28, %v29
   %v31 = icmp samesign slt i64 %v12, %v30
-  br i1 %v31, label %.then31, label %.else32
-.then31:
-  store i64 %v12, ptr %.s34
-  br label %.join33
-.else32:
-  store i64 %v30, ptr %.s34
-  br label %.join33
-.join33:
-  %v32 = load i64, ptr %.s34
+  br i1 %v31, label %.then35, label %.else36
+.then35:
+  store i64 %v12, ptr %.s38
+  br label %.join37
+.else36:
+  store i64 %v30, ptr %.s38
+  br label %.join37
+.join37:
+  %v32 = load i64, ptr %.s38
   store i64 %v17, ptr %.s11
   store i64 %v32, ptr %.s12
   br label %.head9
 .else15:
-  store i64 %v12, ptr %.s35
+  store i64 %v12, ptr %.s39
   br label %.exit10
 .exit10:
-  %v10 = load i64, ptr %.s35
+  %v10 = load i64, ptr %.s39
   %v39 = add nuw nsw i64 %v3, 1
   store i64 %v39, ptr %.s3
   store i64 %v10, ptr %.s4
   br label %.head1
 .else7:
   %v41 = call i64 @"win/print.print_int~90c0567ace"(i64 %v4)
-  store i64 %v4, ptr %.s38
+  store i64 %v4, ptr %.s42
   br label %.exit2
 .exit2:
-  %v2 = load i64, ptr %.s38
+  %v2 = load i64, ptr %.s42
   ret i64 %v2
 }
 

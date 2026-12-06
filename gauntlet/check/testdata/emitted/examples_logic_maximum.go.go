@@ -5,18 +5,18 @@ package gauntlet
 import "fmt"
 import "strconv"
 
-var oroGentbl911ffed8f0b744f2___int = []int{3, 1, 4, 1, 5, 9, 2, 6}
+var oroGentbl911ffed8f0b744f2___byte = []byte{3, 1, 4, 1, 5, 9, 2, 6}
 
 func GenMain() int {
 	var v3 int = 1
 	var v4 int = 3
 	for ; ; v3 = (v3 + 1) {
 		if (v3 < 8) {
-			v10 := oroGentbl911ffed8f0b744f2___int
+			v10 := oroGentbl911ffed8f0b744f2___byte
 			var v13 int
-			if (v10[v3] > v4) {
-				v16 := oroGentbl911ffed8f0b744f2___int
-				v13 = v16[v3]
+			if (int(v10[v3]) > v4) {
+				v16 := oroGentbl911ffed8f0b744f2___byte
+				v13 = int(v16[v3])
 			} else {
 				v13 = v4
 			}

@@ -3,7 +3,7 @@
 import java.nio.charset.StandardCharsets;
 
 public final class examples_callbacks_csort.java {
-    private static final long[] orotbl40461d5e14fc0ab5_long__ = new long[]{3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5};
+    private static final byte[] orotbl40461d5e14fc0ab5_byte__ = new byte[]{3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5};
 
 	public static long genMain() {
 		final byte[] v1 = new byte[16];
@@ -12,8 +12,8 @@ public final class examples_callbacks_csort.java {
 		for (;; v4 = (v4 + 1)) {
 			final boolean v7 = (v4 < 11);
 			if (v7) {
-				final long[] v9 = orotbl40461d5e14fc0ab5_long__;
-				final int v10 = (int) (v9[v4]);
+				final byte[] v9 = orotbl40461d5e14fc0ab5_byte__;
+				final int v10 = v9[v4];
 				final int v11 = v5[v10];
 				final int v13 = (v11 + 1);
 				v5[v10] = (byte) (v13);

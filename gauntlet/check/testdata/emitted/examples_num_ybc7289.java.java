@@ -3,40 +3,42 @@
 import java.nio.charset.StandardCharsets;
 
 public final class examples_num_ybc7289.java {
-    private static final long[] orotbl289b1ce3f0728f63_long__ = new long[]{1, 24, 51, 10};
-    private static final long[] orotbl7f89607b4ba0f70_long__ = new long[]{1};
-    private static final long[] orotblaa8b5870776aa83c_long__ = new long[]{42, 25, 35};
+    private static final byte[] orotbl289b1ce3f0728f63_byte__ = new byte[]{1, 24, 51, 10};
+    private static final byte[] orotbl7f89607b4ba0f70_byte__ = new byte[]{1};
+    private static final byte[] orotblaa8b5870776aa83c_byte__ = new byte[]{42, 25, 35};
 
 	public static String genMain() {
 		int v6 = 0;
-		long v7 = 0;
+		int v7 = 0;
+		long v5 = 0;
 		for (;; v6 = (v6 + 1)) {
 			final boolean v9 = (v6 >= 4);
 			if (v9) {
+				v5 = v7;
 				break;
 			}
-			final long v15 = (v7 * 60);
-			final long[] v16 = orotbl289b1ce3f0728f63_long__;
-			final long v17 = v16[v6];
-			final long v18 = (v15 + v17);
+			final int v15 = (v7 * 60);
+			final byte[] v16 = orotbl289b1ce3f0728f63_byte__;
+			final int v17 = v16[v6];
+			final int v18 = (v15 + v17);
 			v7 = v18;
 			continue;
 		}
 		int v23 = 0;
-		long v24 = 0;
+		int v24 = 0;
 		for (;; v23 = (v23 + 1)) {
 			final boolean v26 = (v23 >= 3);
 			if (v26) {
 				break;
 			}
-			final long v32 = (v24 * 60);
-			final long[] v33 = orotblaa8b5870776aa83c_long__;
-			final long v34 = v33[v23];
-			final long v35 = (v32 + v34);
+			final int v32 = (v24 * 60);
+			final byte[] v33 = orotblaa8b5870776aa83c_byte__;
+			final int v34 = v33[v23];
+			final int v35 = (v32 + v34);
 			v24 = v35;
 			continue;
 		}
-		final long v38 = (v7 * 216000);
+		final long v38 = (v5 * 216000);
 		final long v40 = (v38 % 216000);
 		final long v41 = (v38 - v40);
 		final long v42 = (v41 / 216000);
@@ -201,7 +203,7 @@ public final class examples_num_ybc7289.java {
 		}
 		final String v273 = (v171.concat(v179));
 		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v273 + "\n");
-		final long v276 = (v7 * 1000000000);
+		final long v276 = (v5 * 1000000000);
 		final long v278 = (v276 % 216000);
 		final long v279 = (v276 - v278);
 		final long v280 = (v279 / 216000);
@@ -280,8 +282,8 @@ public final class examples_num_ybc7289.java {
 		}
 		final String v375 = (v341.concat(v349));
 		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v375 + "\n");
-		final long v378 = (30 * v7);
-		final long v380 = (v24 * 60);
+		final int v378 = (int) ((30 * v5));
+		final int v380 = (v24 * 60);
 		final boolean v381 = (v378 == v380);
 		String v382 = "";
 		if (v381) {
@@ -290,7 +292,7 @@ public final class examples_num_ybc7289.java {
 			v382 = "30 \u00B7 1;24,51,10 is not 42;25,35";
 		}
 		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v382 + "\n");
-		final long v386 = (v7 * v7);
+		final long v386 = (v5 * v5);
 		final long v389 = (93312000000L - v386);
 		final long v391l = (v389 * 46656000000L);
 		final long v391h = Math.multiplyHigh(v389, 46656000000L);
@@ -564,21 +566,21 @@ public final class examples_num_ybc7289.java {
 		final String v919 = (v817.concat(v825));
 		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v919 + "\n");
 		int v924 = 0;
-		long v925 = 0;
+		int v925 = 0;
 		for (;; v924 = (v924 + 1)) {
 			final boolean v927 = (v924 >= 1);
 			if (v927) {
 				break;
 			}
-			final long v933 = (v925 * 60);
-			final long[] v934 = orotbl7f89607b4ba0f70_long__;
-			final long v935 = v934[v924];
-			final long v936 = (v933 + v935);
+			final int v933 = (v925 * 60);
+			final byte[] v934 = orotbl7f89607b4ba0f70_byte__;
+			final int v935 = v934[v924];
+			final int v936 = (v933 + v935);
 			v925 = v936;
 			continue;
 		}
-		final long v938 = (v7 + v925);
-		final long v939 = (v7 * v7);
+		final long v938 = (v5 + v925);
+		final long v939 = (v5 * v5);
 		final boolean v942 = (v939 < 93312000000L);
 		boolean v943 = false;
 		if (v942) {

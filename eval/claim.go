@@ -74,6 +74,9 @@ func (e *ev) header(f clo, as []Val) []Val {
 // tableIn owes a table's set of its elements (ADR 0170): the logic's, and where a rule's element is none of the logic's, of the table
 // the rule makes.
 func (e *ev) tableIn(w Val, ty, def, param string) {
+	if PlantElementClaimUnowed {
+		return
+	}
 	p, args, _ := e.formula(func() Val { return prop{e.inSet(w, ty)} })
 	if p == nil {
 		t := e.table(w)
@@ -89,6 +92,10 @@ func (e *ev) tableIn(w Val, ty, def, param string) {
 	}
 	e.requireSaying(p, args, def, e.what(p, args)+" at "+core.ShowName(param), said+", which is not proven here", said+", and is given a value outside it")
 }
+
+// PlantElementClaimUnowed owes nothing of a table's elements at a call, as the old compiler had it before the book's finding 135
+// (emit's TestATablesSetIsOwedAtACall).
+var PlantElementClaimUnowed bool
 
 // before is what a definition is given, as it is before it is run: read only where its header states an `ensure`, the one claim
 // that names a place's value before the call beside the one after (x and x'); read for a set alone, a callback's slot was loaded
@@ -1289,7 +1296,6 @@ func (e *ev) falseInstance(t *core.Term, ns []string, as []Val, depth int) *core
 
 // PlantModeTakesValue lets a moded parameter take a value, refused only where it is written (TestAModeIsKept).
 var PlantModeTakesValue bool
-
 
 // PlantEntryAnyValue lets a tuple, and a scalar, into any host element type, as before (TestEveryOneValueTypeEntersTheEmptyInterface).
 var PlantEntryAnyValue bool

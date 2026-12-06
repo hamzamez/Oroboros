@@ -3,9 +3,9 @@
 import java.nio.charset.StandardCharsets;
 
 public final class examples_table_magic.java {
-    private static final long[] orotbl6dff3dd9040ca0ce_long__ = new long[]{8, 1, 6};
-    private static final long[] orotblacb947d2f8865f0e_long__ = new long[]{4, 9, 2};
-    private static final long[] orotblb9c83266a9af3e80_long__ = new long[]{3, 5, 7};
+    private static final byte[] orotbl6dff3dd9040ca0ce_byte__ = new byte[]{8, 1, 6};
+    private static final byte[] orotblacb947d2f8865f0e_byte__ = new byte[]{4, 9, 2};
+    private static final byte[] orotblb9c83266a9af3e80_byte__ = new byte[]{3, 5, 7};
 
 	public static long genMain() {
 		int v3 = 0;
@@ -14,61 +14,61 @@ public final class examples_table_magic.java {
 			final boolean v6 = (v3 < 3);
 			if (v6) {
 				final boolean v9 = (v3 == 0);
-				long[] v10 = null;
+				byte[] v10 = null;
 				if (v9) {
-					final long[] v12 = orotblacb947d2f8865f0e_long__;
+					final byte[] v12 = orotblacb947d2f8865f0e_byte__;
 					v10 = v12;
 				} else {
 					final boolean v15 = (v3 == 1);
-					long[] v16 = null;
+					byte[] v16 = null;
 					if (v15) {
-						final long[] v18 = orotblb9c83266a9af3e80_long__;
+						final byte[] v18 = orotblb9c83266a9af3e80_byte__;
 						v16 = v18;
 					} else {
-						final long[] v20 = orotbl6dff3dd9040ca0ce_long__;
+						final byte[] v20 = orotbl6dff3dd9040ca0ce_byte__;
 						v16 = v20;
 					}
 					v10 = v16;
 				}
-				final long v22 = v10[0];
+				final int v22 = v10[0];
 				final boolean v24 = (v3 == 0);
-				long[] v25 = null;
+				byte[] v25 = null;
 				if (v24) {
-					final long[] v27 = orotblacb947d2f8865f0e_long__;
+					final byte[] v27 = orotblacb947d2f8865f0e_byte__;
 					v25 = v27;
 				} else {
 					final boolean v30 = (v3 == 1);
-					long[] v31 = null;
+					byte[] v31 = null;
 					if (v30) {
-						final long[] v33 = orotblb9c83266a9af3e80_long__;
+						final byte[] v33 = orotblb9c83266a9af3e80_byte__;
 						v31 = v33;
 					} else {
-						final long[] v35 = orotbl6dff3dd9040ca0ce_long__;
+						final byte[] v35 = orotbl6dff3dd9040ca0ce_byte__;
 						v31 = v35;
 					}
 					v25 = v31;
 				}
-				final long v37 = v25[1];
-				final long v38 = (v22 + v37);
+				final int v37 = v25[1];
+				final int v38 = (v22 + v37);
 				final boolean v40 = (v3 == 0);
-				long[] v41 = null;
+				byte[] v41 = null;
 				if (v40) {
-					final long[] v43 = orotblacb947d2f8865f0e_long__;
+					final byte[] v43 = orotblacb947d2f8865f0e_byte__;
 					v41 = v43;
 				} else {
 					final boolean v46 = (v3 == 1);
-					long[] v47 = null;
+					byte[] v47 = null;
 					if (v46) {
-						final long[] v49 = orotblb9c83266a9af3e80_long__;
+						final byte[] v49 = orotblb9c83266a9af3e80_byte__;
 						v47 = v49;
 					} else {
-						final long[] v51 = orotbl6dff3dd9040ca0ce_long__;
+						final byte[] v51 = orotbl6dff3dd9040ca0ce_byte__;
 						v47 = v51;
 					}
 					v41 = v47;
 				}
-				final long v53 = v41[2];
-				final long v54 = (v38 + v53);
+				final int v53 = v41[2];
+				final int v54 = (v38 + v53);
 				final boolean v58 = (v54 == 15);
 				long v59 = 0;
 				if (v58) {
@@ -87,14 +87,14 @@ public final class examples_table_magic.java {
 		for (;; v68 = (v68 + 1)) {
 			final boolean v71 = (v68 < 3);
 			if (v71) {
-				final long[] v73 = orotblacb947d2f8865f0e_long__;
-				final long v74 = v73[v68];
-				final long[] v75 = orotblb9c83266a9af3e80_long__;
-				final long v76 = v75[v68];
-				final long v77 = (v74 + v76);
-				final long[] v78 = orotbl6dff3dd9040ca0ce_long__;
-				final long v79 = v78[v68];
-				final long v80 = (v77 + v79);
+				final byte[] v73 = orotblacb947d2f8865f0e_byte__;
+				final int v74 = v73[v68];
+				final byte[] v75 = orotblb9c83266a9af3e80_byte__;
+				final int v76 = v75[v68];
+				final int v77 = (v74 + v76);
+				final byte[] v78 = orotbl6dff3dd9040ca0ce_byte__;
+				final int v79 = v78[v68];
+				final int v80 = (v77 + v79);
 				final boolean v84 = (v80 == 15);
 				long v85 = 0;
 				if (v84) {
@@ -113,7 +113,7 @@ public final class examples_table_magic.java {
 		final long v95 = (v93 + 1);
 		final String v96 = (Long.toString(v95));
 		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v96 + "\n");
-		long v101 = 1;
+		int v101 = 1;
 		int v102 = 0;
 		for (;; v101 = (v101 + 1)) {
 			final boolean v104 = (v101 <= 9);
@@ -125,24 +125,24 @@ public final class examples_table_magic.java {
 					if (v112) {
 						final int v117 = (v109 / 3);
 						final boolean v119 = (v117 == 0);
-						long[] v120 = null;
+						byte[] v120 = null;
 						if (v119) {
-							final long[] v122 = orotblacb947d2f8865f0e_long__;
+							final byte[] v122 = orotblacb947d2f8865f0e_byte__;
 							v120 = v122;
 						} else {
 							final boolean v125 = (v117 == 1);
-							long[] v126 = null;
+							byte[] v126 = null;
 							if (v125) {
-								final long[] v128 = orotblb9c83266a9af3e80_long__;
+								final byte[] v128 = orotblb9c83266a9af3e80_byte__;
 								v126 = v128;
 							} else {
-								final long[] v130 = orotbl6dff3dd9040ca0ce_long__;
+								final byte[] v130 = orotbl6dff3dd9040ca0ce_byte__;
 								v126 = v130;
 							}
 							v120 = v126;
 						}
 						final int v132 = (v109 % 3);
-						final long v133 = v120[v132];
+						final int v133 = v120[v132];
 						final boolean v134 = (v133 == v101);
 						int v135 = 0;
 						if (v134) {

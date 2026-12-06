@@ -694,6 +694,14 @@ func (a *intervals) declared(ty string) fact {
 		if e == "int" && !PlantElementTop {
 			out.el = rangeIV(a.tg.Word.Lo, a.tg.Word.Hi)
 		}
+		switch {
+		case PlantTableSetUnassumed:
+			out.el = ivTop
+		case PlantTableSetNarrowed && out.el.finite():
+			if h, ok := out.el.hi.sub(ei(1)); ok {
+				out.el = rangeE(out.el.lo, h)
+			}
+		}
 	}
 	// AND A MAP'S VALUE, which a map literal's read returns: its cells are
 	// words by storage as a table's are, so an `Int` value lies in the signed
@@ -706,6 +714,10 @@ func (a *intervals) declared(ty string) fact {
 	}
 	return out
 }
+
+// PlantTableSetUnassumed reads a declared table's element as ⊤, its set unassumed; PlantTableSetNarrowed narrows it by one at
+// its top (emit's TestATablesSetIsAFormula, the old layer's faults of the same names moved to the compiler that ships).
+var PlantTableSetUnassumed, PlantTableSetNarrowed bool
 
 // PlantElementTop reads an `Array(Int)`'s element as ⊤, as before: chapter 13's
 // position is then refused at its comparison (TestATablesElementIsAWord).

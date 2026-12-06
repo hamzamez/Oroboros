@@ -3,7 +3,7 @@
 target triple = "x86_64-pc-windows-msvc"
 
 @orotbl4568ab18181c7f18_i8 = private unnamed_addr constant { i64, [1 x i8] } { i64 1, [1 x i8] [i8 10] }, align 8
-@orotbld9bbadeb1cc64d02_i64 = private unnamed_addr constant { i64, [4 x i64] } { i64 4, [4 x i64] [i64 1, i64 3, i64 5, i64 8] }, align 8
+@orotbld9bbadeb1cc64d02_i8 = private unnamed_addr constant { i64, [4 x i8] } { i64 4, [4 x i8] [i8 1, i8 3, i8 5, i8 8] }, align 8
 declare dllimport i32 @HeapFree(ptr, i32, ptr)
 declare dllimport i32 @VirtualFree(ptr, i64, i32)
 declare dllimport i32 @WriteFile(ptr, ptr, i32, ptr, ptr)
@@ -18,13 +18,15 @@ declare void @llvm.trap()
 
 define i64 @gen_main() #0 {
 entry:
-  %.d1 = getelementptr inbounds i8, ptr @orotbld9bbadeb1cc64d02_i64, i64 8
-  %.e2 = getelementptr inbounds i64, ptr %.d1, i64 0
-  %v2 = load i64, ptr %.e2
+  %.d1 = getelementptr inbounds i8, ptr @orotbld9bbadeb1cc64d02_i8, i64 8
+  %.e2 = getelementptr inbounds i8, ptr %.d1, i64 0
+  %.b3 = load i8, ptr %.e2
+  %v2 = zext i8 %.b3 to i64
   %v3 = call i64 @"win/print.print_int~0942cb378e"(i64 %v2)
-  %.d4 = getelementptr inbounds i8, ptr @orotbld9bbadeb1cc64d02_i64, i64 8
-  %.e5 = getelementptr inbounds i64, ptr %.d4, i64 3
-  %v6 = load i64, ptr %.e5
+  %.d5 = getelementptr inbounds i8, ptr @orotbld9bbadeb1cc64d02_i8, i64 8
+  %.e6 = getelementptr inbounds i8, ptr %.d5, i64 3
+  %.b7 = load i8, ptr %.e6
+  %v6 = zext i8 %.b7 to i64
   %v7 = call i64 @"win/print.print_int~0942cb378e"(i64 %v6)
   ret i64 %v6
 }

@@ -48,14 +48,16 @@ func TestALoopBoundProvesItsIndex(t *testing.T) {
 	}
 }
 
-// A rule-table that reaches a backend has no memory and nothing to emit. The
-// refusal is the construct doing its job: the rule form exists to FUSE, and one
-// that survives did not.
-func TestAnUnallocatedTableIsRefused(t *testing.T) {
-	_, err := genOn(t, "go", `use go
-export fn f(n ∈ Int) (Any) { array { i : i ∈ 0..n-1 } }`, "f")
-	if err == nil || !strings.Contains(err.Error(), "never allocated") {
-		t.Errorf("a surviving rule-table must be refused, got %v", err)
+// A RULE AT AN EXPORT'S BOUNDARY IS ITS EXTENSION (ADR 0115): a rule-table that reaches the boundary is allocated there, `make`
+// and a store per position, where the old compiler refused it as "never allocated" (the rule form exists to fuse, and one that
+// survived to a backend had no memory). In the interior a rule fuses, or the author writes `alloc`.
+func TestARuleAtTheBoundaryIsItsExtension(t *testing.T) {
+	code, err := genOn(t, "go", "export fn f(n ∈ 0..100) (Array(Int)) { array { i : i ∈ 0..n-1 } }", "f")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !regexp.MustCompile(`make\(\[\]int, \w+\)`).MatchString(code) || !regexp.MustCompile(`v\d+\[v\d+\] = `).MatchString(code) {
+		t.Errorf("the rule at the boundary must be allocated and filled:\n%s", code)
 	}
 }
 

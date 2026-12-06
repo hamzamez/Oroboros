@@ -341,6 +341,20 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 				sources[s.Res[0]] = tclass{unknown: true, sawAny: true}
 			case OKeys:
 				sources[s.Res[0]] = rangeSource(tg, f.Types[s.Res[0]])
+			case OGlobal:
+				// A TABLE OF CONSTANTS AS STATIC DATA IS ITS LITERAL'S CLASS (ADR 0209 items 2 and 3): its elements at their
+				// width, the hull of its integers, as the `array` it replaces had. Without a source it kept its declared word,
+				// `[]int{104, 105, 33}` where the literal was `[]byte` (emitstaged-2026-12-06). PlantGlobalClassWord.
+				if xs, ok := GlobalInts(s); ok && !PlantGlobalClassWord {
+					c := tclass{sawAny: true}
+					for _, x := range xs {
+						c = joinConst(c, big.NewInt(x))
+					}
+					if len(xs) == 0 {
+						c = joinConst(c, big.NewInt(0))
+					}
+					sources[s.Res[0]] = c
+				}
 			case OArray:
 				c := tclass{sawAny: true}
 				for _, a := range s.Args {
@@ -930,3 +944,7 @@ func selectRealizations(tg *emit.Target, f *Func, fs []fact) error {
 
 // bitName is each of ADR 0082's operations by the language's name.
 var bitName = map[Op]string{OAnd: "&", OOr: "|", OXor: "⊕", ONot: "~", OShl: "<<", OShr: ">>", OMod: "mod"}
+
+// PlantGlobalClassWord gives a table of constants' global no source, so it keeps its declared word (emit's
+// TestALiteralTableTakesTheHullOfItsElements).
+var PlantGlobalClassWord bool

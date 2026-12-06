@@ -3,8 +3,8 @@
 import java.nio.charset.StandardCharsets;
 
 public final class examples_num_closest.java {
-    private static final long[] orotbl446ceaa8763b872b_long__ = new long[]{9, 30000000, -20, -33554432, 5, -700};
-    private static final long[] orotblf04cb1f58d8a463_long__ = new long[]{3, -30000000, 17, 33554431, -4, 600};
+    private static final int[] orotbl446ceaa8763b872b_int__ = new int[]{9, 30000000, -20, -33554432, 5, -700};
+    private static final int[] orotblf04cb1f58d8a463_int__ = new int[]{3, -30000000, 17, 33554431, -4, 600};
 
 	public static long genMain() {
 		int v3 = 0;
@@ -18,18 +18,18 @@ public final class examples_num_closest.java {
 				for (;; v11 = (v11 + 1)) {
 					final boolean v14 = (v11 < 6);
 					if (v14) {
-						final long[] v18 = orotblf04cb1f58d8a463_long__;
-						final long v19 = v18[v3];
-						final long[] v20 = orotbl446ceaa8763b872b_long__;
-						final long v21 = v20[v3];
-						final long[] v22 = orotblf04cb1f58d8a463_long__;
-						final long v23 = v22[v11];
-						final long[] v24 = orotbl446ceaa8763b872b_long__;
-						final long v25 = v24[v11];
-						final long v26 = (v19 - v23);
-						final long v27 = (v21 - v25);
-						final long v28 = (v26 * v26);
-						final long v29 = (v27 * v27);
+						final int[] v18 = orotblf04cb1f58d8a463_int__;
+						final int v19 = v18[v3];
+						final int[] v20 = orotbl446ceaa8763b872b_int__;
+						final int v21 = v20[v3];
+						final int[] v22 = orotblf04cb1f58d8a463_int__;
+						final int v23 = v22[v11];
+						final int[] v24 = orotbl446ceaa8763b872b_int__;
+						final int v25 = v24[v11];
+						final int v26 = (v19 - v23);
+						final int v27 = (v21 - v25);
+						final long v28 = (((long) v26) * v26);
+						final long v29 = (((long) v27) * v27);
 						final long v30 = (v28 + v29);
 						final boolean v31 = (v12 < v30);
 						long v32 = 0;

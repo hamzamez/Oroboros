@@ -5,10 +5,10 @@ package gauntlet
 import "fmt"
 import "strconv"
 
-var oroGentbl31b3e61344c3e4d___int = []int{0, 0, 5, 5}
-var oroGentbl500d6036e6fe0c5d___int = []int{0, 5, 5, 0}
-var oroGentbl6d453723f37f50bd___int = []int{0, 4, 0}
-var oroGentbla8121502736b4c4a___int = []int{0, 0, 3}
+var oroGentbl31b3e61344c3e4d___byte = []byte{0, 0, 5, 5}
+var oroGentbl500d6036e6fe0c5d___byte = []byte{0, 5, 5, 0}
+var oroGentbl6d453723f37f50bd___byte = []byte{0, 4, 0}
+var oroGentbla8121502736b4c4a___byte = []byte{0, 0, 3}
 
 func GenMain() int {
 	var v3 int = 0
@@ -21,11 +21,11 @@ func GenMain() int {
 			} else {
 				v20 = 0
 			}
-			v26 := oroGentbl6d453723f37f50bd___int
-			v27 := oroGentbla8121502736b4c4a___int
-			v30 := oroGentbl6d453723f37f50bd___int
-			v31 := oroGentbla8121502736b4c4a___int
-			v4 = ((v4 + (v26[v3] * v31[v20])) - (v30[v20] * v27[v3]))
+			v26 := oroGentbl6d453723f37f50bd___byte
+			v27 := oroGentbla8121502736b4c4a___byte
+			v30 := oroGentbl6d453723f37f50bd___byte
+			v31 := oroGentbla8121502736b4c4a___byte
+			v4 = ((v4 + (int(v26[v3]) * int(v31[v20]))) - (int(v30[v20]) * int(v27[v3])))
 			continue
 		}
 		break
@@ -41,11 +41,11 @@ func GenMain() int {
 			} else {
 				v63 = 0
 			}
-			v69 := oroGentbl500d6036e6fe0c5d___int
-			v70 := oroGentbl31b3e61344c3e4d___int
-			v73 := oroGentbl500d6036e6fe0c5d___int
-			v74 := oroGentbl31b3e61344c3e4d___int
-			v47 = ((v47 + (v69[v46] * v74[v63])) - (v73[v63] * v70[v46]))
+			v69 := oroGentbl500d6036e6fe0c5d___byte
+			v70 := oroGentbl31b3e61344c3e4d___byte
+			v73 := oroGentbl500d6036e6fe0c5d___byte
+			v74 := oroGentbl31b3e61344c3e4d___byte
+			v47 = ((v47 + (int(v69[v46]) * int(v74[v63]))) - (int(v73[v63]) * int(v70[v46])))
 			continue
 		}
 		break
@@ -61,11 +61,11 @@ func GenMain() int {
 			} else {
 				v106 = 0
 			}
-			v112 := oroGentbl31b3e61344c3e4d___int
-			v113 := oroGentbl500d6036e6fe0c5d___int
-			v116 := oroGentbl31b3e61344c3e4d___int
-			v117 := oroGentbl500d6036e6fe0c5d___int
-			v90 = ((v90 + (v112[v89] * v117[v106])) - (v116[v106] * v113[v89]))
+			v112 := oroGentbl31b3e61344c3e4d___byte
+			v113 := oroGentbl500d6036e6fe0c5d___byte
+			v116 := oroGentbl31b3e61344c3e4d___byte
+			v117 := oroGentbl500d6036e6fe0c5d___byte
+			v90 = ((v90 + (int(v112[v89]) * int(v117[v106]))) - (int(v116[v106]) * int(v113[v89])))
 			continue
 		}
 		break

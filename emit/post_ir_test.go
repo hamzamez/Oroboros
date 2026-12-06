@@ -30,9 +30,9 @@ func TestPostHoistsTheUniformUpdate(t *testing.T) {
 // The update must appear EXACTLY ONCE, on every target.
 func TestTheHoistedUpdateAppearsExactlyOnce(t *testing.T) {
 	cases := []struct{ target, src, want string }{
-		{"go", "use go\nexport fn f(n ∈ Int) (Int) {\n    loop acc = 0, i = 0 {\n        go.`>=`(i, n) -> acc\n        go.`>`(i, 3) -> again(acc, go.`+`(i, 1))\n        else -> again(go.`+`(acc, 1), go.`+`(i, 1))\n    }\n}", "i = (i + 1)"},
-		{"js", "use js\nexport fn f(n ∈ Any) (Any) {\n    loop acc = 0, i = 0 {\n        js.`>=`(i, n) -> acc\n        js.`>`(i, 3) -> again(acc, js.`+`(i, 1))\n        else -> again(js.`+`(acc, 1), js.`+`(i, 1))\n    }\n}", "i = (i + 1)"},
-		{"java", "use java\nexport fn f(n ∈ Int) (Int) {\n    loop acc = 0, i = 0 {\n        java.`>=`(i, n) -> acc\n        java.`>`(i, 3) -> again(acc, java.`+`(i, 1))\n        else -> again(java.`+`(acc, 1), java.`+`(i, 1))\n    }\n}", "i = (i + 1)"},
+		{"go", "export fn f(n ∈ 0..1000) (Int) {\n    loop acc = 0, i = 0 {\n        i >= n -> acc\n        i > 3 -> again(acc, i + 1)\n        else -> again(acc + 1, i + 1)\n    }\n}", "i = (i + 1)"},
+		{"js", "export fn f(n ∈ 0..1000) (Int) {\n    loop acc = 0, i = 0 {\n        i >= n -> acc\n        i > 3 -> again(acc, i + 1)\n        else -> again(acc + 1, i + 1)\n    }\n}", "i = (i + 1)"},
+		{"java", "export fn f(n ∈ 0..1000) (Int) {\n    loop acc = 0, i = 0 {\n        i >= n -> acc\n        i > 3 -> again(acc, i + 1)\n        else -> again(acc + 1, i + 1)\n    }\n}", "i = (i + 1)"},
 	}
 	for _, c := range cases {
 		code, err := genOn(t, c.target, c.src, "f")

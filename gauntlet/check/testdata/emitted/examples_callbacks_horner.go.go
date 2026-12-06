@@ -5,15 +5,15 @@ package gauntlet
 import "fmt"
 import "strconv"
 
-var oroGentblcef1671a06574f07___int = []int{3, -2, 0, 5, -1, 7}
+var oroGentblcef1671a06574f07___int8 = []int8{3, -2, 0, 5, -1, 7}
 
 func GenMain() int {
 	var v3 int = 0
 	var v4 int = 0
 	for ; ; v3 = (v3 + 1) {
 		if (v3 < 6) {
-			v8 := oroGentblcef1671a06574f07___int
-			v9 := v8[v3]
+			v8 := oroGentblcef1671a06574f07___int8
+			v9 := int(v8[v3])
 			var v19 int
 			if ((-1000000000 < v4) && (v4 < 1000000000)) {
 				v19 = ((v4 * 2) + v9)
@@ -34,8 +34,8 @@ func GenMain() int {
 			var v44 int = 0
 			for ; ; v43 = (v43 + 1) {
 				if (v43 < 6) {
-					v48 := oroGentblcef1671a06574f07___int
-					v49 := v48[v43]
+					v48 := oroGentblcef1671a06574f07___int8
+					v49 := int(v48[v43])
 					var v59 int
 					if ((-1000000000 < v44) && (v44 < 1000000000)) {
 						v59 = ((v44 * v33) + v49)
@@ -60,8 +60,8 @@ func GenMain() int {
 						}
 						break
 					}
-					v108 := oroGentblcef1671a06574f07___int
-					v71 = (v71 + (v108[v70] * v87))
+					v108 := oroGentblcef1671a06574f07___int8
+					v71 = (v71 + (int(v108[v70]) * v87))
 					continue
 				}
 				break

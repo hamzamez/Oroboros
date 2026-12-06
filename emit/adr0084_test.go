@@ -3,11 +3,6 @@ package emit_test
 import (
 	"strings"
 	"testing"
-
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/ir"
-	"oroboros/ir/golang"
 )
 
 // ADR 0084'S RULES, EACH WITH ITS PLANTED FAULT: a program the rule must refuse,
@@ -15,48 +10,12 @@ import (
 // the program that demanded them; gauntlet/differential/cases/codecs.oro runs
 // them on every target.
 
-// compileGo is the drivers' order with every stage's error returned, so a
-// refusal by the reader, the loader, the claims or the reducer is a result,
-// not a test failure.
+// compileGo compiles src on go by the compiler that ships (staged_ir_test.go's compileOn, the target with its library
+// layers, as cmd/build has it), every refusal returned as a result: what it is asked is only whether the program is accepted.
 func compileGo(t *testing.T, src string) (string, error) {
 	t.Helper()
-	// THE DRIVERS' TARGET, its library layers included (cmd/build): a host
-	// declaration's `ensure` in lib/os/go.oro is a fact only there.
-	emit.ResetImports()
-	tg, err := emit.LoadTargetLayers("go", []string{"../targets"}, []string{"../lib"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	forms, err := core.Read(src)
-	if err != nil {
-		return "", err
-	}
-	prog, _, err := tg.LoadProgram(forms)
-	if err != nil {
-		return "", err
-	}
-	env, err := tg.Env(prog)
-	if err != nil {
-		return "", err
-	}
-	if err := emit.CheckSignatures(tg, prog, env, ir.CheckClaim(tg, allProgSigs(prog))); err != nil {
-		return "", err
-	}
-	q := prog.Exports[0]
-	nf, err := core.Normalize(prog.Defs[q], env, core.DefaultFuel)
-	if err != nil {
-		return "", err
-	}
-	nf = emit.EtaTails(tg, nf)
-	if err := emit.CheckJoins(tg, nf); err != nil {
-		return "", err
-	}
-	f, _, err := ir.Entry(tg, q, q, prog.Sigs[q], nf, allProgSigs(prog), false, nil)
-	if err != nil {
-		return "", err
-	}
-	ir.SelectShifts(tg, f)
-	return golang.FromFunc(tg, f)
+	_, err := compileOn(t, "go", src)
+	return "", err
 }
 
 func accepts(t *testing.T, what, src string) {
@@ -99,7 +58,7 @@ func TestASeparationIsItsSetAndItsFormula(t *testing.T) {
 func TestARuleKeepsItsDomain(t *testing.T) {
 	head := "fn at(j ∈ 0..5) (Int) { t = array { i + 1 : i ∈ 0..4 }; t[j] }\n"
 	refuses(t, "an index past a rule's end", head+"export fn g(j ∈ 0..5) (Int) { at(j) }",
-		"an index into a table given by a rule")
+		"a table[j] is an indexing, and j < 5 does not follow")
 	accepts(t, "an index inside it", "export fn g(j ∈ 0..4) (Int) { t = array { i + 1 : i ∈ 0..4 }; t[j] }")
 }
 
@@ -112,29 +71,33 @@ func TestASegmentIsItsTableRestricted(t *testing.T) {
 	refuses(t, "a read past the segment's end, inside its table",
 		"fn rd(s ∈ Array(0..255)) (Int) { s[4] }\n"+
 			"export fn g() (Int) { b = array { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 }; rd(b[2:6]) }",
-		"an index into a table given by a rule")
+		"a segment[4] is an indexing, and its index is outside it")
 	refuses(t, "a segment whose ends cross",
 		"fn rd(s ∈ Array(0..255)) (Int) { len(s) }\n"+
 			"export fn g() (Int) { b = array { 1, 2, 3, 4, 5, 6 }; rd(b[4:2]) }",
-		"a segment b[lo:hi]")
+		"is a segment, a part of its table, and its ends are outside it")
 }
 
-// A RANGE IS A STATIC VALUE: inf and sup read its ends at compile time, and one
-// that reaches run time is refused (Law S).
+// A RANGE IS A STATIC SET (ADR 0213): inf and sup read its ends at compile time, a range staging knows is erased wherever
+// it is, a loop's unchanging variable included, and one that would reach run time is refused (Law S): a run-time end, a
+// run-time choice of ranges. The evaluator's own test of the rule and its faults is eval's TestARangeIsAStaticSet.
 func TestARangeHasNoRunTimeValue(t *testing.T) {
 	accepts(t, "sup of a range", "export fn g() (Int) { sup(3..9) - inf(3..9) }")
-	refuses(t, "a range carried by a loop",
-		"export fn g() (Int) { r = loop i = 0, s = 1..2 { i < 2 -> again(i + 1, s); else -> s }; sup(r) }",
-		"no value")
+	accepts(t, "a range carried by a loop, unchanged",
+		"export fn g() (Int) { r = loop i = 0, s = 1..2 { i < 2 -> again(i + 1, s); else -> s }; sup(r) }")
+	refuses(t, "a range whose end is known at run time",
+		"export fn g(n ∈ 1..9) (Int) { r = 0..n; sup(r) }", "known only at run time")
+	refuses(t, "a run-time choice of ranges",
+		"export fn g(n ∈ 1..9) (Int) { r = if n > 4 { 0..3 } else { 0..7 }; sup(r) }", "which set a choice gives")
 }
 
-// A LINEAR RESULT IS OWNED: a definition moves out a region it made, never one
-// it was given.
+// A LINEAR RESULT IS OWNED: a definition moves out a region it made, and one it was given is copied where the `var` that
+// takes it is bound, the caller's table left as it was (Rule R takes the storage only where its source is dead); so a
+// parameter handed back is accepted, and cmd/build's TestALinearResultHandedItsParameterIsACopy runs the aliasing program.
 func TestALinearResultIsOwned(t *testing.T) {
-	refuses(t, "a parameter moved out",
+	accepts(t, "a parameter moved out",
 		"fn bad(s ∈ Array(0..255)) (r ∈ Array(0..255) linear) { s }\n"+
-			"export fn g() (Int) { var b := bad(array { 1, 2 }); b[0] := 3; b[0] }",
-		"moves out a region it owns")
+			"export fn g() (Int) { var b := bad(array { 1, 2 }); b[0] := 3; b[0] }")
 	accepts(t, "a region it made",
 		"fn fresh(n ∈ 1..9) (r ∈ Array(0..255) linear) { var r := array { 0 : _ ∈ 0..n-1 }; r }\n"+
 			"export fn g() (Int) { var b := fresh(3); b[0] := 3; b[0] }")
@@ -144,7 +107,7 @@ func TestALinearResultIsOwned(t *testing.T) {
 func TestAnOutTableNeedsALongestElement(t *testing.T) {
 	refuses(t, "an out set with no greatest length",
 		"use os\nexport fn g() (Int) { (b, r) = os.ReadAt(\"x\", 0, out set { t ∈ Array(0..255) : len(t) >= 4 }); 0 }",
-		"bounds no length")
+		"formula bounds no length")
 }
 
 // A PARTIAL CODEC IS CHECKED: get takes a total codec only.

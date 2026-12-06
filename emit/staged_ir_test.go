@@ -85,7 +85,7 @@ func compileUnits(t *testing.T, target, src string) ([]eval.Unit, error) {
 	}
 	forms, err := core.Read(src)
 	if err != nil {
-		t.Fatal(err)
+		return nil, err // the reader's refusal is the program's
 	}
 	r, err := core.LoadResolved(forms, core.SearchPath([]string{filepath.Join("..", "lib")}), tg)
 	if err != nil {

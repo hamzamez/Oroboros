@@ -202,6 +202,10 @@ func (x *prover) rep(v V) V {
 	}
 }
 
+// PlantArmLengthUnchecked gives a conditional's table its first arm's length without asking the other arms (emit's
+// TestAnArmOfUnknownLengthDecidesNothing).
+var PlantArmLengthUnchecked bool
+
 // lengths finds the tables of one length: a store's, and a loop's where each turn keeps it.
 func (x *prover) lengths() {
 	own := map[V]bool{}
@@ -275,6 +279,9 @@ func (x *prover) lengths() {
 						}
 					}
 				case OIf, OBuild:
+					if PlantArmLengthUnchecked {
+						continue
+					}
 					below(s, inside)
 					for _, q := range s.Sub {
 						for _, e := range exitsOf(q, TYield) {
@@ -817,7 +824,7 @@ func compare(rel string, a, b presburger.Lin) *presburger.Formula {
 	case "eq":
 		return presburger.EqF(a.Add(b, -1))
 	}
-	return presburger.Or(presburger.Ge(a.Add(b, -1).Add(one, -1)), presburger.Ge(b.Add(a, -1).Add(one, -1)))
+	return presburger.Not(presburger.EqF(a.Add(b, -1))) // a ≠ b is ¬(a = b), Presburger's one rule for it
 }
 
 // say collects what a region says: its condition, its π's, and its claims.

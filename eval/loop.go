@@ -315,6 +315,9 @@ func (e *ev) widen(assumed, now, got Val, changed *bool) Val {
 		if len(atoms(got)) != 1 && !gotAbsent {
 			e.refuse("a loop's variable is one value and then %s", kind(got))
 		}
+		if !gotAbsent {
+			e.loopSort(now, got)
+		}
 		return assumed
 	case absent:
 		if gotAbsent {
@@ -398,6 +401,7 @@ func (e *ev) widen(assumed, now, got Val, changed *bool) Val {
 	case dyn, lit, num, mapLit:
 		switch g := got.(type) {
 		case dyn, lit, num:
+			e.loopSort(assumed, g)
 			*changed = true
 			return changes{}
 		case tab:
@@ -412,6 +416,24 @@ func (e *ev) widen(assumed, now, got Val, changed *bool) Val {
 	e.refuse("a loop's state is %s and then %s", kind(assumed), kind(got))
 	return nil
 }
+
+// loopSort refuses a loop's variable whose back edge brings a value of another sort than it holds: a variable is one value, of one
+// sort, as a choice's is (join.go). `loop i = 0 { …; else -> again("x") }` printed `v3 = "x"` into a Go int, since the evaluator
+// (emitstaged-2026-12-06). PlantLoopSortsUnchecked widens them so again.
+func (e *ev) loopSort(was, got Val) {
+	if PlantLoopSortsUnchecked || e.logic != nil || e.shaping != 0 || e.tagOf(was) != "" || e.tagOf(got) != "" {
+		return
+	}
+	names := map[string]string{"int": "Int", "num": "N", "string": "String", "bool": "Bool"}
+	a, b := e.sortOf(was), e.sortOf(got)
+	if names[a] != "" && names[b] != "" && a != b && !(a == "int" && b == "num" || a == "num" && b == "int") {
+		e.refuse("a loop's variable is %s, %s, and a back edge brings %s, %s: a value is of one sort", kind(was), names[a], kind(got), names[b])
+	}
+}
+
+// PlantLoopSortsUnchecked widens a loop's variable over a back edge of another sort, as before (emit's
+// TestALoopsVariableIsOfOneSort).
+var PlantLoopSortsUnchecked bool
 
 // snap and undo forget the code and the places of a round that did not settle.
 type snap struct{ stmts, nloc int }

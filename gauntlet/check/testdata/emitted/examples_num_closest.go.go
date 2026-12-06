@@ -5,8 +5,8 @@ package gauntlet
 import "fmt"
 import "strconv"
 
-var oroGentbl446ceaa8763b872b___int = []int{9, 30000000, -20, -33554432, 5, -700}
-var oroGentblf04cb1f58d8a463___int = []int{3, -30000000, 17, 33554431, -4, 600}
+var oroGentbl446ceaa8763b872b___int32 = []int32{9, 30000000, -20, -33554432, 5, -700}
+var oroGentblf04cb1f58d8a463___int32 = []int32{3, -30000000, 17, 33554431, -4, 600}
 
 func GenMain() int {
 	var v3 int = 0
@@ -17,12 +17,12 @@ func GenMain() int {
 			var v12 int = v4
 			for ; ; v11 = (v11 + 1) {
 				if (v11 < 6) {
-					v18 := oroGentblf04cb1f58d8a463___int
-					v20 := oroGentbl446ceaa8763b872b___int
-					v22 := oroGentblf04cb1f58d8a463___int
-					v24 := oroGentbl446ceaa8763b872b___int
-					v26 := (v18[v3] - v22[v11])
-					v27 := (v20[v3] - v24[v11])
+					v18 := oroGentblf04cb1f58d8a463___int32
+					v20 := oroGentbl446ceaa8763b872b___int32
+					v22 := oroGentblf04cb1f58d8a463___int32
+					v24 := oroGentbl446ceaa8763b872b___int32
+					v26 := (int(v18[v3]) - int(v22[v11]))
+					v27 := (int(v20[v3]) - int(v24[v11]))
 					v30 := ((v26 * v26) + (v27 * v27))
 					var v32 int
 					if (v12 < v30) {

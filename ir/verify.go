@@ -981,6 +981,14 @@ func (v *verifier) stmt(s *Stmt) {
 	for _, a := range s.Args {
 		doubles = doubles && v.f.Types[a] == core.F64Name
 	}
+	// A CONSTANT IS OF ITS LITERAL'S KIND: `(val (%9 int) (const "x"))` was typed by unification with a loop's integer variable
+	// and printed `v3 = "x"` into a Go int (emitstaged-2026-12-06). PlantConstKindUnchecked.
+	if s.Op == OConst && s.Lit != nil && len(s.Res) == 1 && !PlantConstKindUnchecked {
+		lk := map[core.Kind]string{core.KStr: "string", core.KBool: "bool", core.KInt: "integer"}[s.Lit.Kind]
+		if tk := valueKind(v.ty(s.Res[0])); lk != "" && tk != "" && lk != tk && !(lk == "integer" && tk == "bool") {
+			v.add("W5: %%%d is %s and holds the %s literal %s", s.Res[0], v.ty(s.Res[0]), lk, s.Lit)
+		}
+	}
 	switch {
 	case s.Op == ONeg && doubles:
 		v.flow(s.Res[0], core.F64Name, where)
@@ -1350,3 +1358,7 @@ func valueKind(ty string) string {
 	}
 	return ""
 }
+
+// PlantConstKindUnchecked lets a constant hold a literal of another kind than its type, as before (ir's
+// TestAConstantIsOfItsLiteralsKind).
+var PlantConstKindUnchecked bool

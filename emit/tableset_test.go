@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
+	"oroboros/eval"
 	"oroboros/ir"
 )
 
@@ -38,31 +38,39 @@ func TestATablesSetIsAFormula(t *testing.T) {
 		"        else -> { h[u[i]] := 1; again(i + 1) }\n    }\n}\n"
 	goods := []string{param("0..15"), lit("3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5"), host}
 	bads := []string{param("0..16"), lit("3, 16, 4")}
+	// the read h[t[i]] comes before the store, and is refused first: by the old compiler's words or the evaluator's
 	const store = "is a store, defined only on its table's domain"
+	refusedPast := func(err error) bool {
+		return err != nil && (strings.Contains(err.Error(), store) || strings.Contains(err.Error(), "h[") &&
+			strings.Contains(err.Error(), "is an indexing, and") && strings.Contains(err.Error(), "does not follow"))
+	}
 	for _, src := range goods {
 		if _, err := compileGo(t, src); err != nil {
 			t.Errorf("the histogram, its elements in 0..15: %v", err)
 		}
 	}
 	for _, src := range bads {
-		if _, err := compileGo(t, src); err == nil || !strings.Contains(err.Error(), store) {
+		if _, err := compileGo(t, src); !refusedPast(err) {
 			t.Errorf("an element 16 into 16 elements: %v, want the store's refusal", err)
 		}
 	}
-	emit.PlantTableSetUnassumed = true
+	// THE FAULTS are on the IR's declared facts (ir/interval.go's declared), where a parameter's set is read; the literal's hull
+	// and the host's result have their own rules, so the faults are asked of the parameter's programs
+	goods, bads = goods[:1], bads[:1]
+	ir.PlantTableSetUnassumed = true
 	for _, src := range goods {
-		if _, err := compileGo(t, src); err == nil || !strings.Contains(err.Error(), store) {
+		if _, err := compileGo(t, src); !refusedPast(err) {
 			t.Errorf("with the set unassumed the histogram should be refused again: %v", err)
 		}
 	}
-	emit.PlantTableSetUnassumed = false
-	emit.PlantTableSetNarrowed = true
+	ir.PlantTableSetUnassumed = false
+	ir.PlantTableSetNarrowed = true
 	for _, src := range bads {
 		if _, err := compileGo(t, src); err != nil {
 			t.Errorf("with the set narrowed the store past the end should be accepted, the fault seen: %v", err)
 		}
 	}
-	emit.PlantTableSetNarrowed = false
+	ir.PlantTableSetNarrowed = false
 }
 
 // A TABLE'S SET IS OWED AT A CALL (the book's finding 135): f with t ∈
@@ -87,7 +95,7 @@ func TestATablesSetIsOwedAtACall(t *testing.T) {
 		"        loop i = 0 {\n            i < n -> { b[i] := (s + i) % 10; again(i + 1) }\n            else -> b\n        }\n    }\n" +
 		"    g(t)\n}\n"
 	goods := []string{g + "export fn run() (Int) { g(array { 3, 9, 0 }) }\n", built}
-	const says = "g takes a table in Array(0..9)"
+	const says = "g's parameter t is in Array(0..9)"
 	for _, src := range bads {
 		if _, err := compileGo(t, src); err == nil || !strings.Contains(err.Error(), says) {
 			t.Errorf("an element past 9 at the call: %v, want a refusal saying %q\n%s", err, says, src)
@@ -98,30 +106,21 @@ func TestATablesSetIsOwedAtACall(t *testing.T) {
 			t.Errorf("every element in 0..9: %v\n%s", err, src)
 		}
 	}
-	emit.PlantElementClaimUnowed = true
+	eval.PlantElementClaimUnowed = true
 	for _, src := range bads {
 		if _, err := compileGo(t, src); err != nil {
 			t.Errorf("with the element claim unowed the false program should compile, the fault seen: %v", err)
 		}
 	}
-	emit.PlantElementClaimUnowed = false
-	ir.PlantElementsByIROff = true
-	if _, err := compileGo(t, built); err == nil || !strings.Contains(err.Error(), says) {
-		t.Errorf("with the IR's route off the built table should be refused by the logic alone: %v", err)
-	}
-	ir.PlantElementsByIROff = false
-	// A STORE OF A PAIR lowers only after FlattenProducts, so the claim is
-	// decided on the flattened residual and handed back to its mark (freq's
-	// command line on windows); with that off, the logic alone refuses it
+	eval.PlantElementClaimUnowed = false
+	// the old compiler's two routes for the built table (the IR's elements, the flattened residual: ir.PlantElementsByIROff,
+	// ir.PlantElementsUnflattened) are one on the compiler that ships, the claim a statement of IR_A decided with the rest; the
+	// two faults' sites are reached by nothing on its path, and join the census (emitstaged-2026-12-06). A built table beside a
+	// table of pairs is accepted still.
 	flat := strings.Replace(built, "    g(t)\n}\n", "    p = {\n        var q := array { (0, 0) : _ ∈ 0..n - 1 }\n"+
 		"        loop i = 0 {\n            i < n -> { q[i] := (i, s); again(i + 1) }\n            else -> q\n        }\n    }\n"+
 		"    (a, c) = p[0]\n    g(t) + a + c\n}\n", 1)
 	if _, err := compileGo(t, flat); err != nil {
 		t.Errorf("a built table beside a table of pairs: %v", err)
 	}
-	ir.PlantElementsUnflattened = true
-	if _, err := compileGo(t, flat); err == nil || !strings.Contains(err.Error(), says) {
-		t.Errorf("with the flattened route off the claim should be refused: %v", err)
-	}
-	ir.PlantElementsUnflattened = false
 }

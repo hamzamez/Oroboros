@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 336 planted faults, registered so that a memo can key on the active ones.
+// 341 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddressInferred":              &PlantAddressInferred,
@@ -15,6 +15,7 @@ func init() {
 		"PlantAnyIsOneResult":               &PlantAnyIsOneResult,
 		"PlantArmBoundUnproposed":           &PlantArmBoundUnproposed,
 		"PlantArmConditionOnce":             &PlantArmConditionOnce,
+		"PlantArmLengthUnchecked":           &PlantArmLengthUnchecked,
 		"PlantArmValueBound":                &PlantArmValueBound,
 		"PlantArrowClaimRefused":            &PlantArrowClaimRefused,
 		"PlantAscribeRenumbered":            &PlantAscribeRenumbered,
@@ -59,6 +60,7 @@ func init() {
 		"PlantComponentSetByIntervals":      &PlantComponentSetByIntervals,
 		"PlantConeNotClosed":                &PlantConeNotClosed,
 		"PlantConjunctUnnamed":              &PlantConjunctUnnamed,
+		"PlantConstKindUnchecked":           &PlantConstKindUnchecked,
 		"PlantConstantClaimUndecided":       &PlantConstantClaimUndecided,
 		"PlantConstantInTheWord":            &PlantConstantInTheWord,
 		"PlantConstantIndicesUnread":        &PlantConstantIndicesUnread,
@@ -115,6 +117,7 @@ func init() {
 		"PlantFnRegionUnworded":             &PlantFnRegionUnworded,
 		"PlantFnReleasedEarly":              &PlantFnReleasedEarly,
 		"PlantGaloisTwoEnds":                &PlantGaloisTwoEnds,
+		"PlantGlobalClassWord":              &PlantGlobalClassWord,
 		"PlantGlobalFactsDeclared":          &PlantGlobalFactsDeclared,
 		"PlantGlobalNotLifted":              &PlantGlobalNotLifted,
 		"PlantGuardDiffAnyOther":            &PlantGuardDiffAnyOther,
@@ -295,6 +298,8 @@ func init() {
 		"PlantTableResultFixed":             &PlantTableResultFixed,
 		"PlantTableResultUnclaimed":         &PlantTableResultUnclaimed,
 		"PlantTableRulesOpaque":             &PlantTableRulesOpaque,
+		"PlantTableSetNarrowed":             &PlantTableSetNarrowed,
+		"PlantTableSetUnassumed":            &PlantTableSetUnassumed,
 		"PlantTailIfKept":                   &PlantTailIfKept,
 		"PlantTaintIgnored":                 &PlantTaintIgnored,
 		"PlantTaintThroughRem":              &PlantTaintThroughRem,

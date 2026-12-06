@@ -49,11 +49,18 @@ func TestUTF8IsAnIsomorphism(t *testing.T) {
 		}
 	}
 	// Δ's sides one class (ir/ztable.go, ir/final.go): apart, e("abc") in read-only data was an []int beside e("ab" ++ "c")'s
-	// []byte, and slices.Equal of the two did not build, on the evaluator
+	// []byte, and slices.Equal of the two did not build, on the evaluator. Since a constant table's global takes its literal's
+	// hull (ADR 0209 item 3, emitstaged-2026-12-06) those two are both bytes, so the witness compares a buffer of bytes with a
+	// constant table holding 300: one class, uint16, or apart, a []byte beside a []uint16
+	const diag = "use io\nexport fn main() {\n    var b := array { 1, 2, 3 }\n    b[0] := 7\n" +
+		"    io.print_int(if b == array { 7, 2, 300 } { 1 } else { 0 })\n    io.print_int(if b == array { 7, 2, 3 } { 1 } else { 0 })\n}\n"
+	if out, err := runOn(t, diag, "go"); err != nil || out != "0 1" {
+		t.Errorf("two widths compared: printed %q, %v; want 0 1", out, err)
+	}
 	func() {
 		ir.PlantDiagonalSidesApart = true
 		defer func() { ir.PlantDiagonalSidesApart = false }()
-		if _, err := runOn(t, utf8Program, "go"); err == nil {
+		if _, err := runOn(t, diag, "go"); err == nil {
 			t.Error("PlantDiagonalSidesApart: the program built, so this test cannot see two widths compared")
 		}
 	}()

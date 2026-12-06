@@ -3,9 +3,6 @@ package emit_test
 import (
 	"strings"
 	"testing"
-
-	"oroboros/core"
-	"oroboros/ir/golang"
 )
 
 // A RANGE RESULT IS RECEIVED INTO THE LANGUAGE'S INTEGER (target-files.md §3,
@@ -13,47 +10,39 @@ import (
 // a `rune` — and until gostd-utf8-2026-09-13 the Go emitter bound it as that
 // width, so `r, n := utf8.DecodeRuneInString(s)` followed by `r + n` was
 // `int32 + int`, which Go refuses. Printing `r` alone compiled, which is why a
-// program that only printed results could not have found it.
+// program that only printed results could not have found it. Printed by the
+// compiler that ships, and judged by Go's own compiler (goBuilds).
 
 func TestSeveralRangeResultsAreReceivedAsInt(t *testing.T) {
-	tg := receiveTarget(t)
-	// (fn (s) ((x.decode s) (fn (r n) (go.+ r n))))
-	term := core.Fn([]string{"s"},
-		core.App(core.App(core.Name("x.decode"), core.Name("s")),
-			core.Fn([]string{"r", "n"}, core.App(core.Name("go.+"), core.Name("r"), core.Name("n")))))
-	got, err := golang.FromResidual(tg, "f", strSig("s"), term)
+	got, err := compiledCode(t, "go", "use go\nuse go/unicode/utf8\n"+
+		"export fn f(s ∈ go.bytestring) (Int) { (r, n) = utf8.DecodeRuneInString(s); r + n }\n")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(got, ":= int(") {
+	if !strings.Contains(got, "int(") {
 		t.Errorf("the rune result was not received as int; `r + n` is int32 + int in Go:\n%s", got)
 	}
-	if strings.Contains(got, "n := int(") || strings.Contains(got, "nh") {
-		t.Errorf("an `int` result was converted too; only a RANGE is received through a temporary:\n%s", got)
-	}
+	goBuilds(t, map[string]string{"f": got})
 }
 
 func TestASingleRangeResultIsReceivedAsInt(t *testing.T) {
-	tg := receiveTarget(t)
-	// (fn (x) (go.+ (x.rev8 x) 1))
-	term := core.Fn([]string{"x"},
-		core.App(core.Name("go.+"), core.App(core.Name("x.rev8"), core.Name("x")), core.Int(1)))
-	got, err := golang.FromResidual(tg, "f", &core.Sig{Params: []core.SigParam{{Name: "x", Type: "int 0 255"}}, Result: "int"}, term)
+	got, err := compiledCode(t, "go", "use go/math/bits\nexport fn f(x ∈ 0..255) (Int) { bits.Reverse8(x) + 1 }\n")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(got, "int(bits.Reverse8(") {
 		t.Errorf("a uint8 result was not received as int:\n%s", got)
 	}
-	// THE CONTROL: a result declared plain `int` is the host's integer already
-	// and must be emitted exactly as before, or every existing program moves.
-	plain := core.Fn([]string{"s"},
-		core.App(core.Name("go.+"), core.App(core.Name("x.count"), core.Name("s")), core.Int(1)))
-	got, err = golang.FromResidual(tg, "g", strSig("s"), plain)
+	goBuilds(t, map[string]string{"f": got})
+	// THE CONTROL: a result declared in the host's integer is that integer
+	// already. The compiler that ships receives every host integer the same
+	// way, `int(…)`, the identity here, which Go compiles to nothing (the old
+	// emitter printed it bare, and its control said so); what is asked is
+	// that Go accepts it.
+	got, err = compiledCode(t, "go", "use go\nuse go/unicode/utf8\n"+
+		"export fn g(s ∈ go.bytestring) (Int) { utf8.RuneCountInString(s) - 1 }\n")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(got, "int(utf8.RuneCountInString(") {
-		t.Errorf("a plain int result was wrapped:\n%s", got)
-	}
+	goBuilds(t, map[string]string{"g": got})
 }

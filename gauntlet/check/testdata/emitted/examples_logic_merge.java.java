@@ -3,10 +3,10 @@
 import java.nio.charset.StandardCharsets;
 
 public final class examples_logic_merge.java {
-    private static final long[] orotbl17b4253eecaebccd_long__ = new long[]{10, 21, 31};
-    private static final long[] orotbl31e966dc63b80795_long__ = new long[]{1, 4, 9};
-    private static final long[] orotbld5ffa43fd64b09b3_long__ = new long[]{2, 3, 10, 11};
-    private static final long[] orotble698b87fb0382aff_long__ = new long[]{11, 2};
+    private static final byte[] orotbl17b4253eecaebccd_byte__ = new byte[]{10, 21, 31};
+    private static final byte[] orotbl31e966dc63b80795_byte__ = new byte[]{1, 4, 9};
+    private static final byte[] orotbld5ffa43fd64b09b3_byte__ = new byte[]{2, 3, 10, 11};
+    private static final byte[] orotble698b87fb0382aff_byte__ = new byte[]{11, 2};
 
 	public static void genMain() {
 		final byte[] v1 = new byte[7];
@@ -20,10 +20,10 @@ public final class examples_logic_merge.java {
 				final boolean v21 = (v6 < 4);
 				boolean v22 = false;
 				if (v21) {
-					final long[] v24 = orotbl31e966dc63b80795_long__;
-					final long v25 = v24[v5];
-					final long[] v26 = orotbld5ffa43fd64b09b3_long__;
-					final long v27 = v26[v6];
+					final byte[] v24 = orotbl31e966dc63b80795_byte__;
+					final int v25 = v24[v5];
+					final byte[] v26 = orotbld5ffa43fd64b09b3_byte__;
+					final int v27 = v26[v6];
 					final boolean v29 = (v25 <= v27);
 					v22 = v29;
 				} else {
@@ -35,8 +35,8 @@ public final class examples_logic_merge.java {
 			}
 			if (v18) {
 				final int v37 = (v5 + v6);
-				final long[] v38 = orotbl31e966dc63b80795_long__;
-				final int v39 = (int) (v38[v5]);
+				final byte[] v38 = orotbl31e966dc63b80795_byte__;
+				final int v39 = v38[v5];
 				v7[v37] = (byte) (v39);
 				final int v42 = (v5 + 1);
 				v5 = v42;
@@ -46,8 +46,8 @@ public final class examples_logic_merge.java {
 			final boolean v45 = (v44 && (v6 < 4));
 			if (v45) {
 				final int v54 = (v5 + v6);
-				final long[] v55 = orotbld5ffa43fd64b09b3_long__;
-				final int v56 = (int) (v55[v6]);
+				final byte[] v55 = orotbld5ffa43fd64b09b3_byte__;
+				final int v56 = v55[v6];
 				v7[v54] = (byte) (v56);
 				final int v59 = (v6 + 1);
 				v6 = v59;
@@ -56,8 +56,8 @@ public final class examples_logic_merge.java {
 			final boolean v61 = (v5 < 3);
 			if (v61) {
 				final int v63 = (v5 + v6);
-				final long[] v64 = orotbl31e966dc63b80795_long__;
-				final int v65 = (int) (v64[v5]);
+				final byte[] v64 = orotbl31e966dc63b80795_byte__;
+				final int v65 = v64[v5];
 				v7[v63] = (byte) (v65);
 				final int v68 = (v5 + 1);
 				v5 = v68;
@@ -66,8 +66,8 @@ public final class examples_logic_merge.java {
 			final boolean v71 = (v6 < 4);
 			if (v71) {
 				final int v73 = (v5 + v6);
-				final long[] v74 = orotbld5ffa43fd64b09b3_long__;
-				final int v75 = (int) (v74[v6]);
+				final byte[] v74 = orotbld5ffa43fd64b09b3_byte__;
+				final int v75 = v74[v6];
 				v7[v73] = (byte) (v75);
 				final int v78 = (v6 + 1);
 				v6 = v78;
@@ -98,12 +98,12 @@ public final class examples_logic_merge.java {
 				final boolean v115 = (v100 < 2);
 				boolean v116 = false;
 				if (v115) {
-					final long[] v118 = orotbl17b4253eecaebccd_long__;
-					final long v119 = v118[v99];
-					final long[] v120 = orotble698b87fb0382aff_long__;
-					final long v121 = v120[v100];
-					final long v123 = (v119 % 10);
-					final long v125 = (v121 % 10);
+					final byte[] v118 = orotbl17b4253eecaebccd_byte__;
+					final int v119 = v118[v99];
+					final byte[] v120 = orotble698b87fb0382aff_byte__;
+					final int v121 = v120[v100];
+					final int v123 = (v119 % 10);
+					final int v125 = (v121 % 10);
 					final boolean v127 = (v123 <= v125);
 					v116 = v127;
 				} else {
@@ -115,8 +115,8 @@ public final class examples_logic_merge.java {
 			}
 			if (v112) {
 				final int v135 = (v99 + v100);
-				final long[] v136 = orotbl17b4253eecaebccd_long__;
-				final int v137 = (int) (v136[v99]);
+				final byte[] v136 = orotbl17b4253eecaebccd_byte__;
+				final int v137 = v136[v99];
 				v101[v135] = (byte) (v137);
 				final int v140 = (v99 + 1);
 				v99 = v140;
@@ -126,8 +126,8 @@ public final class examples_logic_merge.java {
 			final boolean v143 = (v142 && (v100 < 2));
 			if (v143) {
 				final int v152 = (v99 + v100);
-				final long[] v153 = orotble698b87fb0382aff_long__;
-				final int v154 = (int) (v153[v100]);
+				final byte[] v153 = orotble698b87fb0382aff_byte__;
+				final int v154 = v153[v100];
 				v101[v152] = (byte) (v154);
 				final int v157 = (v100 + 1);
 				v100 = v157;
@@ -136,8 +136,8 @@ public final class examples_logic_merge.java {
 			final boolean v159 = (v99 < 3);
 			if (v159) {
 				final int v161 = (v99 + v100);
-				final long[] v162 = orotbl17b4253eecaebccd_long__;
-				final int v163 = (int) (v162[v99]);
+				final byte[] v162 = orotbl17b4253eecaebccd_byte__;
+				final int v163 = v162[v99];
 				v101[v161] = (byte) (v163);
 				final int v166 = (v99 + 1);
 				v99 = v166;
@@ -146,8 +146,8 @@ public final class examples_logic_merge.java {
 			final boolean v169 = (v100 < 2);
 			if (v169) {
 				final int v171 = (v99 + v100);
-				final long[] v172 = orotble698b87fb0382aff_long__;
-				final int v173 = (int) (v172[v100]);
+				final byte[] v172 = orotble698b87fb0382aff_byte__;
+				final int v173 = v172[v100];
 				v101[v171] = (byte) (v173);
 				final int v176 = (v100 + 1);
 				v100 = v176;

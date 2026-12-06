@@ -5,7 +5,7 @@ package gauntlet
 import "fmt"
 import "strconv"
 
-var oroGentbl6438c6476a663ead___int = []int{2, 7, 11, 15, 1, 8}
+var oroGentbl6438c6476a663ead___byte = []byte{2, 7, 11, 15, 1, 8}
 
 func GenMain() int {
 	v1 := make(map[int]int, 16)
@@ -15,8 +15,8 @@ func GenMain() int {
 	var v10 int = -1
 	for ; ; v7 = (v7 + 1) {
 		if ((v7 < 6) && ((v7 < 16) && (v9 < 0))) {
-			v30 := oroGentbl6438c6476a663ead___int
-			v35, ok34 := v8[(9 - v30[v7])]
+			v30 := oroGentbl6438c6476a663ead___byte
+			v35, ok34 := v8[(9 - int(v30[v7]))]
 			v34 := 1
 			if ok34 {
 				v34 = 0
@@ -28,8 +28,8 @@ func GenMain() int {
 			} else {
 				v38, v39 = v9, v10
 			}
-			v42 := oroGentbl6438c6476a663ead___int
-			v8[v42[v7]] = v7
+			v42 := oroGentbl6438c6476a663ead___byte
+			v8[int(v42[v7])] = v7
 			v9, v10 = v38, v39
 			continue
 		}
@@ -48,8 +48,8 @@ func GenMain() int {
 			var v71 int = -1
 			for ; ; v68 = (v68 + 1) {
 				if ((v68 < 6) && ((v68 < 16) && (v70 < 0))) {
-					v91 := oroGentbl6438c6476a663ead___int
-					v95, ok94 := v69[(v56 - v91[v68])]
+					v91 := oroGentbl6438c6476a663ead___byte
+					v95, ok94 := v69[(v56 - int(v91[v68]))]
 					v94 := 1
 					if ok94 {
 						v94 = 0
@@ -61,8 +61,8 @@ func GenMain() int {
 					} else {
 						v98, v99 = v70, v71
 					}
-					v102 := oroGentbl6438c6476a663ead___int
-					v69[v102[v68]] = v68
+					v102 := oroGentbl6438c6476a663ead___byte
+					v69[int(v102[v68])] = v68
 					v70, v71 = v98, v99
 					continue
 				}
@@ -82,9 +82,9 @@ func GenMain() int {
 							if (v121 < v110) {
 								var v128 bool
 								if (v121 < 6) {
-									v130 := oroGentbl6438c6476a663ead___int
-									v132 := oroGentbl6438c6476a663ead___int
-									v128 = (!((v130[v121] + v132[v110]) == v56))
+									v130 := oroGentbl6438c6476a663ead___byte
+									v132 := oroGentbl6438c6476a663ead___byte
+									v128 = (!((int(v130[v121]) + int(v132[v110])) == v56))
 								} else {
 									v128 = false
 								}
@@ -112,9 +112,9 @@ func GenMain() int {
 						if (v164 < v110) {
 							var v171 bool
 							if (v164 < 6) {
-								v173 := oroGentbl6438c6476a663ead___int
-								v175 := oroGentbl6438c6476a663ead___int
-								v171 = (!((v173[v164] + v175[v110]) == v56))
+								v173 := oroGentbl6438c6476a663ead___byte
+								v175 := oroGentbl6438c6476a663ead___byte
+								v171 = (!((int(v173[v164]) + int(v175[v110])) == v56))
 							} else {
 								v171 = false
 							}

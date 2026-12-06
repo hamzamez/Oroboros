@@ -88,19 +88,102 @@ and lists them.
   accepted; `hexbound`'s program restated in J's buffer form (`build(n, fn(b) …)` lent a table where `hex.Encode` lends a
   buffer). `emit.PlantBoundsUnproven`, the old layer's, joins the census.
 
+## `adr0084` and the four files on its `compileGo`
+
+`compileGo` compiles by the compiler that ships (`compileOn`), and with it `adr0084`, `negatedeq`, `rangemark`, `tableset`
+and `unknownarm`. A reader's refusal is now the program's, returned and not a test's fatal error. What they found:
+
+- **Two verdicts that differ in kind, each right by the algebra.** A range carried unchanged by a loop is accepted: staging
+  knows it, and ADR 0213 erases it wherever it is; the test now refuses the two forms Law S refuses (a run-time end, a
+  run-time choice of ranges). A definition handing back the table it was lent as a `linear` result is accepted: the `var` that
+  takes it begins with a copy wherever a name still holds the table (`eval`'s `adopt`), so the caller's table is unchanged,
+  1·10 + 3 = 13 on Go and windows (`cmd/build`'s `TestALinearResultHandedItsParameterIsACopy`; `PlantAdoptShares` takes
+  the held table as the buffer and the answer changes).
+- **The disequality, one rule.** `a ≠ b` was spelled three times: the prover's `compare` as a < b ∨ a > b, the Omega test's
+  negation normal form and its quick reader each as T > 0 ∨ T < 0 of ¬(T = 0). `compare` now gives ¬(a − b = 0), and the rule
+  is Presburger's, in its two readers (`presburger.PlantDisequalityOpaque`). The witness needs the logic: `where a != b &&
+  a >= b` proving `a - b ∈ 1..9`, which neither the intervals nor the differences give; `b ∈ 1..9` against `b != 0`, the old
+  test's, is decided by the intervals alone and could not see the rule.
+- **Faults moved to where the shipping compiler keeps the rule**: a conditional's table has one arm's length only where every
+  arm's exit is a version of that table (`ir/prove.go`'s `lengths`, `PlantArmLengthUnchecked`); a declared table's element
+  set read from its parameter's type (`ir/interval.go`'s `declared`, `PlantTableSetUnassumed`, `PlantTableSetNarrowed`);
+  a table's elements owed at a call (`eval/claim.go`'s `tableIn`, `eval.PlantElementClaimUnowed`).
+- **Faults with no site on the shipping path**, to the census: `emit.PlantRangeMarkFault` (an in-word mark misread by the
+  refinement layer; a parameter's set is one claim at any width, here decided by the guard's π three ways at once),
+  `ir.PlantElementsByIROff` and `ir.PlantElementsUnflattened` (the old compiler's two routes for an element claim, one
+  statement of IR_A now), and the old layer's `PlantNegatedEqFault`, `PlantUnknownArmEmpty`, `PlantTableSet*`,
+  `PlantElementClaimUnowed` in `emit`.
+- **Refusals in the evaluator's words**: a rule's index (`a table[j] is an indexing, and j < 5 does not follow`), a segment's
+  read and its crossed ends, a table parameter's elements at a call (`g's parameter t is in Array(0..9), and is given a value
+  outside it`), and the histogram's read `h[t[i]]` refused before its store.
+
+## A loop's variable of two sorts (a wrong program emitted)
+
+Moving `tailctx`'s witness found it: `loop i = 0 { i >= n -> i; else -> again("x") }` compiled, and printed `v3 = "x"` into a Go
+`int`, since the evaluator. A choice's join refuses two sorts (join.go, "a value is of one sort"); a loop's back edge did not,
+its widening turning any two scalar leaves into a variable. It is asked now at each back edge (`eval/loop.go`'s `loopSort`), a
+literal, a `let`'s value, a host call's continuation and a host's run-time string alike; `PlantLoopSortsUnchecked`. The old
+layer's own witness asked its type checker (`tailctx_test.go`), which the compiler that ships does not run; the evaluator's is
+`TestALoopsVariableIsOfOneSort`. That test's other rule, the back edge read under a host's continuation
+(`TestAHostContinuationsBackEdgeIsRead`), holds, and its rising control is bounded now: the old one never ended (the carry of
+5 + 6 is 0), and its `v + 1` left the word, which the old layer had accepted. Behind it, the IR's own guard: unification had typed the
+string constant `int`, `(val (%9 int) (const "x"))`, and no verifier rule asked a constant's literal against its type; W5 does
+now (`ir/verify.go`, `PlantConstKindUnchecked`, eval's `TestAConstantIsOfItsLiteralsKind`), so a printer is never the first to
+see it.
+
+## The printers' files
+
+`golang_ir`, `jsonfmt_ir`, `literalelem_ir`, `multiprim_ir`, `receive_ir`, `scalarrange_ir` and `tailctx_ir` printed a
+residual written by hand through `golang.FromResidual` (and `java.FromResidual`), over a target with a hand-added primitive
+where they needed one. Each is now a J program printed by the compiler that ships (`compiledCode`), its host call a declared
+one (`utf8.DecodeRuneInString`, `bits.Reverse8`, `os.ReadFile`, the language's `utf8_valid`), and where the property is Go's
+acceptance, judged by Go's own compiler (`goBuilds`). What they found:
+
+- **A table of constants lost its width.** Since ADR 0209 a table of integer constants read inside a function is static data,
+  and the class pass (`ir/final.go`) gave its global no source, so it kept the word its declaration says: `array { 104, 105, 33 }`
+  read at `t[i]` was `[]int` on Go and `long[]` on the JVM, where the literal it replaced was `[]byte` and `byte[]`, against
+  ADR 0209 item 3 ("its elements at their width"). The global's source is now its integers' hull, as the `array`'s was:
+  `[]byte`, `[]uint16`, `[]int8` again, and `byte[]`, `short[]`. `ir.PlantGlobalClassWord` withholds it. The emission it
+  changes is in this step's accept.
+- **What the compiler that ships rightly does otherwise**: an entry point with no set is refused by ADR 0206 (the old test
+  asked for a parameter "untypeable without a signature"); an escaping closure is refused as "a function is a value of
+  staging"; a literal outside a declared element is refused at the call as any argument outside its set (ADR 0170), not by
+  the printer; every host integer result is received as `int(…)`, the identity where the host's type is `int` already, which
+  Go compiles to nothing (the old control asked for it bare); `acc + len(src)` with `acc` unbounded by the intervals is held
+  in ℤ and reported (ADR 0150), so the narrowing test reads `len(src) - acc`.
+
+`product_ir` asked the old FlattenProducts pass to carry a table of products' arity through `build`, `let` and a renamed loop
+variable. On the compiler that ships a table of products inside a function is its columns, one table per component (ADR 0189),
+and only at an entry point's boundary the host's one strided table; the test asks each now, a column nothing reads made by
+nothing.
+
 ## Owed
 
+- Seen moving `product_ir`, not decided: `var b := array { (0, 0) : _ ∈ 0..n }` is a `make` and then a loop storing 0 into
+  what `make` zeroed (ADR 0097's born-full region asks it not be); and a sum over a strided entry table of `len(sp) < 1000`
+  pairs of `0..65535` is held in ℤ, its accumulator unbounded by the intervals, where the old compiler had it in the word.
 - `ir/plan`'s planted faults are in no registry (`cmd/plants` lists core, emit, eval, ir and presburger), so none crosses a
   process by `ORO_PLANTS`; an in-process test sets them, which these do.
-- The rest of `emit`'s 33 files: `adr0084`'s and the table-set tests compile whole and judge the verdict, and with the
-  evaluator they differ in kind, not only in words (a range carried by a loop accepted, a parameter "moved out" accepted,
-  three planted faults no longer reaching their rules); each needs its rule's witness on the evaluator's path before the
-  test moves or retires.
+- The rest of `emit`'s old-route files: `biglimb_ir`, `ensures_ir`, `hazard`'s residual half, `helpers_ir`'s reducers,
+  `maxlen`, `outcell_ir`, `portable_ir`, `prodresult`, `product_ir`, `requires`, `tailctx`, `typevalues`, `values_ir`; the
+  internal tests of the old checker retire with its layer.
 
 ## Paid and bought
 
 - Lines: `eval.StageNormal` (≈20), `emit/staged_ir_test.go` (≈110), `ir/plan`'s `bufferOrigins` (≈70), the store's W5 (≈10)
-  and its test, the entry's rule and the mixed list's (≈45) and their test; the moved test files shorter by ≈180.
+  and its test, the entry's rule and the mixed list's (≈45) and their test; the moved test files shorter by ≈180; the
+  disequality one rule (≈5 lines fewer in `ir/prove.go`), five faults moved (≈30) and the copy's test (≈30).
+- Emission, the constant tables at their width: 52 texts changed, twelve programs on four targets (`callbacks/csort`,
+  `horner`, `json/tokenize`, `tree`, `logic/bsearch`, `maximum`, `merge`, `map/twosum`, `num/closest`, `ybc7289`,
+  `table/magic`, `shoelace`) and four on one (`trp` on windows, `logic/sorted`, `callbacks/quantifiers`, `prefix`), each a
+  global `[]int`/`long[]`/`i64` table become its hull's `[]byte`, `[]uint16`, `byte[]`, `short[]`, `i8`, and its reads
+  widened where they are read; outcomes, proofs (15,533 of 15,535; 2,564 of 2,885) and refusals unchanged. The gauntlet's
+  eight JSON files regenerated: on Go, JavaScript and the JVM only `GenRun`, the self-test over literal inputs, changed, which
+  no harness times; on windows the timed `tokenize_tokens` and every function it reaches are byte-identical, and its
+  harness read 1.17× (6,330 against 5,420 ns, five pairs alternated), all of it placement: built with functions and loops
+  aligned to 64 bytes, old and new are 1.00× (5,300 ns each, four pairs). The tree, 0.99×. The book's three listings that
+  printed a global table regenerated (14 §14.1's `days_in`, which said "Go was given a `[]byte`" beside a listing of `___int`
+  since ADR 0209, true again; 14's planets; 18's sources).
 - Emission: three texts changed, `examples/big/limbs.oro` on Go, JavaScript and Java, each the spare restored (Go: one
   `make` outside the loop, a `clear` and the swap, where a `make` was inside); its loop in the two forms, measured in Go
   (200 steps, 64 limbs, 5 runs each): 12.9 µs a table per iteration, 7.3 µs the spare, 0.57×, the same answer. Accepted.

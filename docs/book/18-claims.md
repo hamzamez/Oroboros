@@ -498,8 +498,8 @@ func ClaimsElement(v0 []byte) int {
 }
 
 func ClaimsEquation(v0 int) int {
-    v4 := oroClaimstbledd3ceb7c8489272___int
-    return v4[((v0 + 1) - v0)]
+    v4 := oroClaimstbledd3ceb7c8489272___byte
+    return int(v4[((v0 + 1) - v0)])
 }
 
 func ClaimsThird(v0 []*big.Int) *big.Int {

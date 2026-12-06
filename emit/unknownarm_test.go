@@ -3,7 +3,7 @@ package emit_test
 import (
 	"testing"
 
-	"oroboros/emit"
+	"oroboros/ir"
 )
 
 // AN ARM OF UNKNOWN LENGTH DECIDES NOTHING. A conditional's length is its arms' where
@@ -21,7 +21,9 @@ func TestAnArmOfUnknownLengthDecidesNothing(t *testing.T) {
 	}
 	refuses(t, "a host's table in one arm", src(`strings.Fields("x")`), "is an indexing, and i < len(t) does not follow")
 	accepts(t, "the same table in both", src("a"))
-	emit.PlantUnknownArmEmpty = true
-	defer func() { emit.PlantUnknownArmEmpty = false }()
+	// the rule is the prover's (ir/prove.go's lengths): a conditional's table has one arm's length only where every arm's exit
+	// is a version of that table; the fault asks the first arm alone
+	ir.PlantArmLengthUnchecked = true
+	defer func() { ir.PlantArmLengthUnchecked = false }()
 	accepts(t, "the fault, the unknown arm read as none", src(`strings.Fields("x")`))
 }

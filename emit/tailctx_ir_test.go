@@ -3,8 +3,6 @@ package emit_test
 import (
 	"strings"
 	"testing"
-
-	"oroboros/ir/golang"
 )
 
 // A SEVERAL-RESULTS RETURN IN EACH RESULT'S VALUE TYPE. `(int 0 1)` is stored
@@ -13,8 +11,7 @@ import (
 // both hosts, which the return from inside a host continuation first reached.
 func TestASeveralResultsReturnUsesTheValueType(t *testing.T) {
 	const src = `export fn f(a ∈ -1000..1000) (0..1 × Int) { (if a > 0 { 1 } else { 0 }, a) }`
-	tg, nf, sig := normGo(t, src)
-	goSrc, err := golang.FromResidual(tg, "f", sig, nf)
+	goSrc, err := compiledCode(t, "go", src)
 	if err != nil {
 		t.Fatal(err)
 	}

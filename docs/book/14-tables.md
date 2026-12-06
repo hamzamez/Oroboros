@@ -101,8 +101,8 @@ export fn days_in(month ∈ 1..12) (28..31) {
 <!-- gen go docs/book/code/tables/month.oro -->
 ```go
 func TablesDaysIn(v0 int) int {
-    v3 := oroTablestbl4471b1b48894c63f___int
-    return v3[(v0 - 1)]
+    v3 := oroTablestbl4471b1b48894c63f___byte
+    return int(v3[(v0 - 1)])
 }
 ```
 
@@ -1643,14 +1643,14 @@ export fn main() {
 ```go
 func TablesMain() {
     v4 := []string{"Mars", "Jupiter", "Saturn"}
-    v5 := oroTablestblb8403e8c7de7a078___int
+    v5 := oroTablestblb8403e8c7de7a078___byte
     var v6 int = 0
     for ; ; v6 = (v6 + 1) {
         if (v6 >= 3) {
             break
         }
         fmt.Println(v4[v6])
-        fmt.Println((strconv.Itoa(v5[v6])))
+        fmt.Println((strconv.Itoa(int(v5[v6]))))
         continue
     }
     return

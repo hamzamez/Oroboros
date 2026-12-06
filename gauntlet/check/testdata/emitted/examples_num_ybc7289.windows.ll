@@ -2,10 +2,10 @@
 
 target triple = "x86_64-pc-windows-msvc"
 
-@orotbl289b1ce3f0728f63_i64 = private unnamed_addr constant { i64, [4 x i64] } { i64 4, [4 x i64] [i64 1, i64 24, i64 51, i64 10] }, align 8
+@orotbl289b1ce3f0728f63_i8 = private unnamed_addr constant { i64, [4 x i8] } { i64 4, [4 x i8] [i8 1, i8 24, i8 51, i8 10] }, align 8
 @orotbl4568ab18181c7f18_i8 = private unnamed_addr constant { i64, [1 x i8] } { i64 1, [1 x i8] [i8 10] }, align 8
-@orotbl7f89607b4ba0f70_i64 = private unnamed_addr constant { i64, [1 x i64] } { i64 1, [1 x i64] [i64 1] }, align 8
-@orotblaa8b5870776aa83c_i64 = private unnamed_addr constant { i64, [3 x i64] } { i64 3, [3 x i64] [i64 42, i64 25, i64 35] }, align 8
+@orotbl7f89607b4ba0f70_i8 = private unnamed_addr constant { i64, [1 x i8] } { i64 1, [1 x i8] [i8 1] }, align 8
+@orotblaa8b5870776aa83c_i8 = private unnamed_addr constant { i64, [3 x i8] } { i64 3, [3 x i8] [i8 42, i8 25, i8 35] }, align 8
 declare dllimport i32 @WriteFile(ptr, ptr, i32, ptr, ptr)
 declare dllimport ptr @GetProcessHeap()
 declare dllimport ptr @GetStdHandle(i32)
@@ -29,8 +29,8 @@ entry:
   %.s17 = alloca ptr
   %.s36 = alloca i1
   %.s40 = alloca ptr
-  %v6 = call i64 @"num.base~799bc96cd2"(i64 4, ptr @orotbl289b1ce3f0728f63_i64, i64 216000)
-  %v10 = call i64 @"num.base~799bc96cd2"(i64 3, ptr @orotblaa8b5870776aa83c_i64, i64 3600)
+  %v6 = call i64 @"num.base~875d39bb34"(i64 4, ptr @orotbl289b1ce3f0728f63_i8, i64 216000)
+  %v10 = call i64 @"num.base~875d39bb34"(i64 3, ptr @orotblaa8b5870776aa83c_i8, i64 3600)
   %v11 = call ptr @"num.sexagesimal~4c342eb0f4"(i64 %v6)
   %v12 = getelementptr i8, ptr %v11, i64 0
   %v13 = load i64, ptr %v12
@@ -64,7 +64,7 @@ entry:
   %v39 = load i64, ptr %v38
   %v40 = call i64 @"win/print.write~3039689f36"(ptr %v38)
   %v41 = call i64 @"win/print.write~76a6a97a8b"()
-  %v45 = call i64 @"num.base~799bc96cd2"(i64 1, ptr @orotbl7f89607b4ba0f70_i64, i64 216000)
+  %v45 = call i64 @"num.base~875d39bb34"(i64 1, ptr @orotbl7f89607b4ba0f70_i8, i64 216000)
   %v46 = add nuw nsw i64 %v6, %v45
   %v47 = mul nuw nsw i64 %v6, %v6
   %v50 = icmp samesign slt i64 %v47, 93312000000
@@ -1274,7 +1274,7 @@ entry:
   ret ptr %v218
 }
 
-define internal range(i64 0, 11202712) i64 @"num.base~799bc96cd2"(i64 range(i64 1, 5) %v0, ptr nonnull dereferenceable(8) align 8 %v1, i64 range(i64 3600, 216001) %v2) #0 {
+define internal range(i64 0, 11202712) i64 @"num.base~875d39bb34"(i64 range(i64 1, 5) %v0, ptr nonnull dereferenceable(8) align 8 %v1, i64 range(i64 3600, 216001) %v2) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64
@@ -1294,8 +1294,9 @@ entry:
   %v12 = add nuw nsw i64 %v6, 1
   %v14 = mul nuw nsw i64 %v7, 60
   %.d11 = getelementptr inbounds i8, ptr %v1, i64 8
-  %.e12 = getelementptr inbounds i64, ptr %.d11, i64 %v6
-  %v15 = load i64, ptr %.e12
+  %.e12 = getelementptr inbounds i8, ptr %.d11, i64 %v6
+  %.b13 = load i8, ptr %.e12
+  %v15 = zext i8 %.b13 to i64
   %v16 = add nuw nsw i64 %v14, %v15
   store i64 %v12, ptr %.s3
   store i64 %v16, ptr %.s4

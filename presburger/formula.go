@@ -292,6 +292,10 @@ func SatisfiesAll(fs []*Formula) Result {
 	return Sat
 }
 
+// PlantDisequalityOpaque reads ¬(T = 0) as nothing known, not T > 0 ∨ T < 0 (emit's
+// TestTheLanguagesNotEqualIsADisequality).
+var PlantDisequalityOpaque bool
+
 // PlantRelevanceOff decides the conjunction whole: an assertion's ∀ after an
 // earlier one is refused again (TestAProvenAssertionCostsNothing).
 var PlantRelevanceOff bool
@@ -527,7 +531,10 @@ func (d *decider) nnf(f *Formula, neg bool) *Formula {
 		}
 		return f
 	case FEq:
-		if neg {
+		if neg && PlantDisequalityOpaque {
+			return True
+		}
+		if neg { // ¬(T = 0) is T > 0 ∨ T < 0, the disequality every ≠ is
 			return Or(Ge(f.T.Add(Const(-1), 1)), Ge(f.T.Scale(-1).Add(Const(-1), 1)))
 		}
 		return f

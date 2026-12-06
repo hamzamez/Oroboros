@@ -3,9 +3,6 @@ package emit_test
 import (
 	"regexp"
 	"testing"
-
-	"oroboros/emit"
-	"oroboros/ir/golang"
 )
 
 // THE SAME HAZARD AT THE EMITTER, which the checker-level test above cannot
@@ -21,23 +18,13 @@ import (
 // Stated as the theorem rather than as a spelling: a range and the `where` it
 // means are the same declaration, so they must EMIT THE SAME FUNCTION. That is
 // stronger than asserting `int` appears, and it is the property that would have
-// caught this.
+// caught this. Printed by the compiler that ships (compiledCode).
 func TestScalarRangeEmitsWhatTheWhereEmits(t *testing.T) {
-	tg, err := emit.LoadTarget("../targets/go")
-	if err != nil {
-		t.Fatal(err)
-	}
-	body := mustRead(t, "fn(n) { go.`*`(n, n) }")
-
-	ranged := sigOf(t, "0..1000")
-	whered := sigOf(t, "Int")
-	whered.Where = mustRead(t, "0 <= n && n <= 1000")
-
-	a, err := golang.FromResidual(tg, "sq", ranged, body)
+	a, err := compiledCode(t, "go", "export fn sq(n ∈ 0..1000) (Int) { n * n }")
 	if err != nil {
 		t.Fatalf("a declared range failed to emit: %v", err)
 	}
-	b, err := golang.FromResidual(tg, "sq", whered, body)
+	b, err := compiledCode(t, "go", "export fn sq(n ∈ Int) (Int) where 0 <= n && n <= 1000 { n * n }")
 	if err != nil {
 		t.Fatalf("the `where` spelling failed to emit: %v", err)
 	}

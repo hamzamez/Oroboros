@@ -7784,3 +7784,64 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `examples/pe/pe.oro windows`
 - emitted text changed — `gauntlet/differential/cases/codecs.oro windows`
 - compiler output changed — `gauntlet/differential/cases/codecs.oro windows`
+
+## 2026-12-06 — on b38f6016, with uncommitted changes
+
+**Reason:** a table of constants at its width again (ADR 0209 item 3): its global's class is its literal's hull, [] byte where it had been the word; the timed code byte-identical, the windows tokenizer's 1.17x placement alone (1.00x aligned); emitstaged-2026-12-06
+
+1087 runs: 732 emitted, 355 refused; 15533 of 15535 integer operations bounded, 2564 of 2885 loops proven. compiler pass, differential pass, tooling pass.
+
+52 change(s):
+
+- emitted text changed — `examples/callbacks/csort.oro browser`
+- emitted text changed — `examples/callbacks/csort.oro go`
+- emitted text changed — `examples/callbacks/csort.oro java`
+- emitted text changed — `examples/callbacks/csort.oro windows`
+- emitted text changed — `examples/callbacks/horner.oro browser`
+- emitted text changed — `examples/callbacks/horner.oro go`
+- emitted text changed — `examples/callbacks/horner.oro java`
+- emitted text changed — `examples/callbacks/horner.oro windows`
+- emitted text changed — `examples/callbacks/prefix.oro go`
+- emitted text changed — `examples/callbacks/quantifiers.oro browser`
+- emitted text changed — `examples/json/tokenize.oro browser`
+- emitted text changed — `examples/json/tokenize.oro go`
+- emitted text changed — `examples/json/tokenize.oro java`
+- emitted text changed — `examples/json/tokenize.oro windows`
+- emitted text changed — `examples/json/tree.oro browser`
+- emitted text changed — `examples/json/tree.oro go`
+- emitted text changed — `examples/json/tree.oro java`
+- emitted text changed — `examples/json/tree.oro windows`
+- emitted text changed — `examples/logic/bsearch.oro browser`
+- emitted text changed — `examples/logic/bsearch.oro go`
+- emitted text changed — `examples/logic/bsearch.oro java`
+- emitted text changed — `examples/logic/bsearch.oro windows`
+- emitted text changed — `examples/logic/maximum.oro browser`
+- emitted text changed — `examples/logic/maximum.oro go`
+- emitted text changed — `examples/logic/maximum.oro java`
+- emitted text changed — `examples/logic/maximum.oro windows`
+- emitted text changed — `examples/logic/merge.oro browser`
+- emitted text changed — `examples/logic/merge.oro go`
+- emitted text changed — `examples/logic/merge.oro java`
+- emitted text changed — `examples/logic/merge.oro windows`
+- emitted text changed — `examples/logic/sorted.oro windows`
+- emitted text changed — `examples/map/twosum.oro browser`
+- emitted text changed — `examples/map/twosum.oro go`
+- emitted text changed — `examples/map/twosum.oro java`
+- emitted text changed — `examples/map/twosum.oro windows`
+- emitted text changed — `examples/num/closest.oro browser`
+- emitted text changed — `examples/num/closest.oro go`
+- emitted text changed — `examples/num/closest.oro java`
+- emitted text changed — `examples/num/closest.oro windows`
+- emitted text changed — `examples/num/ybc7289.oro browser`
+- emitted text changed — `examples/num/ybc7289.oro go`
+- emitted text changed — `examples/num/ybc7289.oro java`
+- emitted text changed — `examples/num/ybc7289.oro windows`
+- emitted text changed — `examples/table/magic.oro browser`
+- emitted text changed — `examples/table/magic.oro go`
+- emitted text changed — `examples/table/magic.oro java`
+- emitted text changed — `examples/table/magic.oro windows`
+- emitted text changed — `examples/table/shoelace.oro browser`
+- emitted text changed — `examples/table/shoelace.oro go`
+- emitted text changed — `examples/table/shoelace.oro java`
+- emitted text changed — `examples/table/shoelace.oro windows`
+- emitted text changed — `examples/trp/trp.oro windows`

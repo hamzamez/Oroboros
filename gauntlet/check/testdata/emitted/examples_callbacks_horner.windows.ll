@@ -3,7 +3,7 @@
 target triple = "x86_64-pc-windows-msvc"
 
 @orotbl4568ab18181c7f18_i8 = private unnamed_addr constant { i64, [1 x i8] } { i64 1, [1 x i8] [i8 10] }, align 8
-@orotblcef1671a06574f07_i64 = private unnamed_addr constant { i64, [6 x i64] } { i64 6, [6 x i64] [i64 3, i64 -2, i64 0, i64 5, i64 -1, i64 7] }, align 8
+@orotblcef1671a06574f07_i8 = private unnamed_addr constant { i64, [6 x i8] } { i64 6, [6 x i8] [i8 3, i8 -2, i8 0, i8 5, i8 -1, i8 7] }, align 8
 declare dllimport i32 @HeapFree(ptr, i32, ptr)
 declare dllimport i32 @VirtualFree(ptr, i64, i32)
 declare dllimport i32 @WriteFile(ptr, ptr, i32, ptr, ptr)
@@ -16,13 +16,13 @@ declare void @llvm.trap()
 @.str.0 = private unnamed_addr constant { i64, [21 x i8] } { i64 20, [21 x i8] c"-9223372036854775808\00" }, align 8
 @.str.1 = private unnamed_addr constant { i64, [69 x i8] } { i64 68, [69 x i8] c"print_int: more than 20 digits, which the first arm sends to decimal\00" }, align 8
 
-define internal i64 @"each~335ef9068a"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 10) %v1) #0 {
+define internal i64 @"each~2d5f67ac80"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 10) %v1) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64
-  %.s15 = alloca i1
-  %.s21 = alloca i64
-  %.s23 = alloca i64
+  %.s16 = alloca i1
+  %.s22 = alloca i64
+  %.s24 = alloca i64
   store i64 0, ptr %.s3
   store i64 0, ptr %.s4
   br label %.head1
@@ -33,49 +33,50 @@ entry:
   br i1 %v8, label %.then6, label %.else7
 .then6:
   %.d8 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e9 = getelementptr inbounds i64, ptr %.d8, i64 %v5
-  %v10 = load i64, ptr %.e9
+  %.e9 = getelementptr inbounds i8, ptr %.d8, i64 %v5
+  %.b10 = load i8, ptr %.e9
+  %v10 = sext i8 %.b10 to i64
   %v12 = icmp slt i64 -1000000000, %v6
-  br i1 %v12, label %.then11, label %.else12
-.then11:
+  br i1 %v12, label %.then12, label %.else13
+.then12:
   %v16 = icmp slt i64 %v6, 1000000000
-  store i1 %v16, ptr %.s15
-  br label %.join13
-.else12:
-  store i1 false, ptr %.s15
-  br label %.join13
-.join13:
-  %v13 = load i1, ptr %.s15
-  br i1 %v13, label %.then16, label %.else17
-.then16:
+  store i1 %v16, ptr %.s16
+  br label %.join14
+.else13:
+  store i1 false, ptr %.s16
+  br label %.join14
+.join14:
+  %v13 = load i1, ptr %.s16
+  br i1 %v13, label %.then17, label %.else18
+.then17:
   %v23 = mul nsw i64 %v6, %v1
   %v24 = add nsw i64 %v23, %v10
-  store i64 %v24, ptr %.s21
-  br label %.join18
-.else17:
-  store i64 %v6, ptr %.s21
-  br label %.join18
-.join18:
-  %v20 = load i64, ptr %.s21
+  store i64 %v24, ptr %.s22
+  br label %.join19
+.else18:
+  store i64 %v6, ptr %.s22
+  br label %.join19
+.join19:
+  %v20 = load i64, ptr %.s22
   %v26 = add nuw nsw i64 %v5, 1
   store i64 %v26, ptr %.s3
   store i64 %v20, ptr %.s4
   br label %.head1
 .else7:
-  store i64 %v6, ptr %.s23
+  store i64 %v6, ptr %.s24
   br label %.exit2
 .exit2:
-  %v4 = load i64, ptr %.s23
+  %v4 = load i64, ptr %.s24
   ret i64 %v4
 }
 
-define internal range(i64 -2000000000, -9223372036854775808) i64 @"each~e5804ab61c"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal range(i64 -2000000000, -9223372036854775808) i64 @"each~312cd9fa7f"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64
-  %.s15 = alloca i1
-  %.s21 = alloca i64
-  %.s23 = alloca i64
+  %.s16 = alloca i1
+  %.s22 = alloca i64
+  %.s24 = alloca i64
   store i64 0, ptr %.s3
   store i64 0, ptr %.s4
   br label %.head1
@@ -86,39 +87,40 @@ entry:
   br i1 %v8, label %.then6, label %.else7
 .then6:
   %.d8 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e9 = getelementptr inbounds i64, ptr %.d8, i64 %v5
-  %v10 = load i64, ptr %.e9
+  %.e9 = getelementptr inbounds i8, ptr %.d8, i64 %v5
+  %.b10 = load i8, ptr %.e9
+  %v10 = sext i8 %.b10 to i64
   %v12 = icmp slt i64 -1000000000, %v6
-  br i1 %v12, label %.then11, label %.else12
-.then11:
+  br i1 %v12, label %.then12, label %.else13
+.then12:
   %v16 = icmp slt i64 %v6, 1000000000
-  store i1 %v16, ptr %.s15
-  br label %.join13
-.else12:
-  store i1 false, ptr %.s15
-  br label %.join13
-.join13:
-  %v13 = load i1, ptr %.s15
-  br i1 %v13, label %.then16, label %.else17
-.then16:
+  store i1 %v16, ptr %.s16
+  br label %.join14
+.else13:
+  store i1 false, ptr %.s16
+  br label %.join14
+.join14:
+  %v13 = load i1, ptr %.s16
+  br i1 %v13, label %.then17, label %.else18
+.then17:
   %v23 = mul nsw i64 %v6, 2
   %v24 = add nsw i64 %v23, %v10
-  store i64 %v24, ptr %.s21
-  br label %.join18
-.else17:
-  store i64 %v6, ptr %.s21
-  br label %.join18
-.join18:
-  %v20 = load i64, ptr %.s21
+  store i64 %v24, ptr %.s22
+  br label %.join19
+.else18:
+  store i64 %v6, ptr %.s22
+  br label %.join19
+.join19:
+  %v20 = load i64, ptr %.s22
   %v26 = add nuw nsw i64 %v5, 1
   store i64 %v26, ptr %.s3
   store i64 %v20, ptr %.s4
   br label %.head1
 .else7:
-  store i64 %v6, ptr %.s23
+  store i64 %v6, ptr %.s24
   br label %.exit2
 .exit2:
-  %v4 = load i64, ptr %.s23
+  %v4 = load i64, ptr %.s24
   ret i64 %v4
 }
 
@@ -128,7 +130,7 @@ entry:
   %.s6 = alloca i64
   %.s18 = alloca i1
   %.s23 = alloca i64
-  %v2 = call i64 @"each~e5804ab61c"(ptr @orotblcef1671a06574f07_i64)
+  %v2 = call i64 @"each~312cd9fa7f"(ptr @orotblcef1671a06574f07_i8)
   %v3 = call i64 @"win/print.print_int~1ad1726e6e"(i64 %v2)
   store i64 0, ptr %.s5
   store i64 0, ptr %.s6
@@ -140,8 +142,8 @@ entry:
   br i1 %v9, label %.then8, label %.else9
 .then8:
   %v12 = add nuw nsw i64 %v6, 1
-  %v14 = call i64 @"each~335ef9068a"(ptr @orotblcef1671a06574f07_i64, i64 %v6)
-  %v16 = call i64 @"powers~39947e9152"(i64 %v6, ptr @orotblcef1671a06574f07_i64)
+  %v14 = call i64 @"each~2d5f67ac80"(ptr @orotblcef1671a06574f07_i8, i64 %v6)
+  %v16 = call i64 @"powers~794adb4899"(i64 %v6, ptr @orotblcef1671a06574f07_i8)
   %v17 = icmp eq i64 %v14, %v16
   br i1 %v17, label %.then14, label %.else15
 .then14:
@@ -937,7 +939,7 @@ entry:
   ret ptr %v7
 }
 
-define internal range(i64 -708588, 2480059) i64 @"powers~39947e9152"(i64 range(i64 0, 10) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal range(i64 -708588, 2480059) i64 @"powers~794adb4899"(i64 range(i64 0, 10) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64
@@ -946,7 +948,7 @@ entry:
   %.s16 = alloca i64
   %.s23 = alloca i1
   %.s28 = alloca i64
-  %.s34 = alloca i64
+  %.s35 = alloca i64
   store i64 0, ptr %.s3
   store i64 0, ptr %.s4
   br label %.head1
@@ -998,18 +1000,19 @@ entry:
   %v20 = load i64, ptr %.s28
   %v42 = add nuw nsw i64 %v5, 1
   %.d30 = getelementptr inbounds i8, ptr %v1, i64 8
-  %.e31 = getelementptr inbounds i64, ptr %.d30, i64 %v5
-  %v43 = load i64, ptr %.e31
+  %.e31 = getelementptr inbounds i8, ptr %.d30, i64 %v5
+  %.b32 = load i8, ptr %.e31
+  %v43 = sext i8 %.b32 to i64
   %v44 = mul nsw i64 %v43, %v20
   %v45 = add nsw i64 %v6, %v44
   store i64 %v42, ptr %.s3
   store i64 %v45, ptr %.s4
   br label %.head1
 .else12:
-  store i64 %v6, ptr %.s34
+  store i64 %v6, ptr %.s35
   br label %.exit2
 .exit2:
-  %v4 = load i64, ptr %.s34
+  %v4 = load i64, ptr %.s35
   ret i64 %v4
 }
 

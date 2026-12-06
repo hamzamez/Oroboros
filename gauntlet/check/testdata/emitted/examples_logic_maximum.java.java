@@ -3,22 +3,21 @@
 import java.nio.charset.StandardCharsets;
 
 public final class examples_logic_maximum.java {
-    private static final long[] orotbl911ffed8f0b744f2_long__ = new long[]{3, 1, 4, 1, 5, 9, 2, 6};
+    private static final byte[] orotbl911ffed8f0b744f2_byte__ = new byte[]{3, 1, 4, 1, 5, 9, 2, 6};
 
 	public static long genMain() {
 		int v3 = 1;
-		long v4 = 3;
-		int v2 = 0;
+		int v4 = 3;
 		for (;; v3 = (v3 + 1)) {
 			final boolean v6 = (v3 < 8);
 			if (v6) {
-				final long[] v10 = orotbl911ffed8f0b744f2_long__;
-				final long v11 = v10[v3];
+				final byte[] v10 = orotbl911ffed8f0b744f2_byte__;
+				final int v11 = v10[v3];
 				final boolean v12 = (v11 > v4);
-				long v13 = 0;
+				int v13 = 0;
 				if (v12) {
-					final long[] v16 = orotbl911ffed8f0b744f2_long__;
-					final long v17 = v16[v3];
+					final byte[] v16 = orotbl911ffed8f0b744f2_byte__;
+					final int v17 = v16[v3];
 					v13 = v17;
 				} else {
 					v13 = v4;
@@ -26,12 +25,11 @@ public final class examples_logic_maximum.java {
 				v4 = v13;
 				continue;
 			}
-			v2 = (int) (v4);
 			break;
 		}
-		final String v21 = (Long.toString(v2));
+		final String v21 = (Long.toString(v4));
 		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v21 + "\n");
-		return v2;
+		return v4;
 	}
 
 }

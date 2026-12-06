@@ -5,59 +5,20 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
 	"oroboros/emit"
-	"oroboros/ir"
-	"oroboros/ir/golang"
-	"oroboros/ir/java"
-	"oroboros/ir/js"
-	"oroboros/ir/llvm"
 )
 
+// genOn prints src's exports on target by the compiler that ships (compiledCode); name is the old route's, kept for the callers.
 func genOn(t *testing.T, target, src, name string) (string, error) {
 	t.Helper()
-	tg, err := emit.LoadTarget("../targets/" + target)
-	if err != nil {
-		t.Fatal(err)
-	}
-	forms, err := core.Read(src)
-	if err != nil {
-		t.Fatal(err)
-	}
-	prog, _, err := core.Load(forms)
-	if err != nil {
-		t.Fatal(err)
-	}
-	env, err := tg.Env(prog)
-	if err != nil {
-		t.Fatal(err)
-	}
-	q := prog.Exports[0]
-	nf, err := core.Normalize(prog.Defs[q], env, core.DefaultFuel)
-	if err != nil {
-		t.Fatal(err)
-	}
-	switch target {
-	case "js":
-		return js.FromResidual(tg, name, prog.Sigs[q], nf)
-	case "java":
-		return java.FromResidual(tg, name, prog.Sigs[q], nf)
-	case "windows":
-		f, _, err := ir.Entry(tg, name, name, prog.Sigs[q], nf, nil, false, nil)
-		if err != nil {
-			return "", err
-		}
-		return llvm.FromFunc(tg, f)
-	default:
-		return golang.FromResidual(tg, name, prog.Sigs[q], nf)
-	}
+	return compiledCode(t, target, src)
 }
 
 // The half that costs nothing: consumed in the same reduction, the product is
 // gone before any backend sees it — which is why it measured 1.01x with zero
 // allocations (product-2026-08-19) and why `values` is not a tuple.
 func TestValuesVanishesWhenConsumed(t *testing.T) {
-	code, err := genOn(t, "go", "use go\nfn divmod(a, b) { (go.`/`(a, b), go.`%`(a, b)) }\nexport fn f(a ∈ Int, b ∈ Int) (Int) where go.`!=`(b, 0) {\n    (q, r) = divmod(a, b)\n    go.`+`(q, r)\n}", "f")
+	code, err := genOn(t, "go", "fn divmod(a, b) { (a / b, a % b) }\nexport fn f(a ∈ -2^62..2^62, b ∈ 1..1000) (Int) {\n    (q, r) = divmod(a, b)\n    q + r\n}", "f")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -78,11 +39,11 @@ func TestValuesVanishesWhenConsumed(t *testing.T) {
 // on every target and the compiler finds the implementation.
 func TestEveryTargetHasMultipleResults(t *testing.T) {
 	cases := []struct{ target, src, want string }{
-		{"go", "use go\nexport fn d(a ∈ Int, b ∈ Int) (Int × Int) where go.`!=`(b, 0) { (go.`/`(a, b), go.`%`(a, b)) }",
+		{"go", "export fn d(a ∈ -2^62..2^62, b ∈ 1..1000) (Int × Int) { (a / b, a % b) }",
 			`\(v\d+ int, v\d+ int\) \(int, int\)`},
-		{"js", "use js\nexport fn d(a ∈ Any, b ∈ Any) (Any × Any) { (js.`+`(a, b), js.`-`(a, b)) }",
+		{"js", "export fn d(a ∈ -2^40..2^40, b ∈ -2^40..2^40) (Int × Int) { (a + b, a - b) }",
 			`return \{f0: \(v\d+ \+ v\d+\), f1: \(v\d+ - v\d+\)\};`},
-		{"java", "use java\nexport fn d(a ∈ Int, b ∈ Int) (Int × Int) where java.`!=`(b, 0) { (java.`/`(a, b), java.`%`(a, b)) }",
+		{"java", "export fn d(a ∈ -2^62..2^62, b ∈ 1..1000) (Int × Int) { (a / b, a % b) }",
 			`return new Tup_long_long\(`},
 		{"windows", "export fn d(a ∈ -2^63+1..2^63-1, b ∈ -2^63..2^63-1) (Int × Int) where b != 0 { (a / b, a % b) }",
 			`ret \{ i64, i64 \} %`},
@@ -106,7 +67,7 @@ func TestJavaSharesRecordsByShape(t *testing.T) {
 		delete(emit.JavaRecords, k)
 	}
 	for _, n := range []string{"d", "e"} {
-		if _, err := genOn(t, "java", "use java\nexport fn "+n+"(a ∈ Int, b ∈ Int) (Int × Int) { (java.`+`(a, b), java.`-`(a, b)) }", n); err != nil {
+		if _, err := genOn(t, "java", "export fn "+n+"(a ∈ -2^62..2^62, b ∈ 1..1000) (Int × Int) { (a + b, a - b) }", n); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -116,7 +77,7 @@ func TestJavaSharesRecordsByShape(t *testing.T) {
 	}
 }
 
-// The arity is checked against the signature, not guessed from the term.
+// The arity is checked against the signature, not guessed from the term. (`Int` here is ℤ at the boundary, ADR 0147.)
 func TestResultArityMustMatch(t *testing.T) {
 	_, err := genOn(t, "go", `use go
 export fn three(a ∈ Int) (Int × Int × Int) { (a, a) }`, "three")
@@ -146,12 +107,12 @@ export fn pair(a ∈ Int, b ∈ Int) (Any) { (a, b) }`, "pair")
 // scrutinee that is a bare name becomes the loop variable under that name.
 func TestLoopMayShadowAParameter(t *testing.T) {
 	cases := []struct{ target, src, want string }{
-		{"js", "use js\nexport fn f(n ∈ Any) (Any) { loop n = n { js.`===`(n, 0) -> 7; else -> again(js.`-`(n, 1)) } }",
+		{"js", "export fn f(n ∈ 0..1000) (Int) { loop n = n { n == 0 -> 7; else -> again(n - 1) } }",
 			`let (v\d+) = (v\d+);`},
-		{"go", "use go\nexport fn f(n ∈ Int) (Int) { loop n = n { n == 0 -> 7; else -> again(go.`-`(n, 1)) } }",
+		{"go", "export fn f(n ∈ 0..1000) (Int) { loop n = n { n == 0 -> 7; else -> again(n - 1) } }",
 			`var (v\d+) int = (v\d+)`},
-		{"java", "use java\nexport fn f(n ∈ Int) (Int) { loop n = n { n == 0 -> 7; else -> again(java.`-`(n, 1)) } }",
-			`long (v\d+) = (v\d+);`},
+		{"java", "export fn f(n ∈ 0..1000) (Int) { loop n = n { n == 0 -> 7; else -> again(n - 1) } }",
+			`(long|int) (v\d+) = (v\d+);`},
 	}
 	for _, c := range cases {
 		code, err := genOn(t, c.target, c.src, "f")
@@ -178,9 +139,9 @@ func TestLoopMayShadowAParameter(t *testing.T) {
 // of them — the point of desugaring rather than adding a term kind.
 func TestMatchReachesEveryBackend(t *testing.T) {
 	cases := []struct{ target, src, want string }{
-		{"go", "use go\nexport fn g(s ∈ Int, n ∈ Int) (Int) {\n    loop s = s, n = n { s == 0 -> again(1, go.`-`(n, 1)); else -> n }\n}", "for "},
-		{"js", "use js\nexport fn g(s ∈ Any, n ∈ Any) (Any) {\n    loop s = s, n = n { s == 0 -> again(1, js.`-`(n, 1)); else -> n }\n}", "for (;"},
-		{"java", "use java\nexport fn g(s ∈ Int, n ∈ Int) (Int) {\n    loop s = s, n = n { s == 0 -> again(1, java.`-`(n, 1)); else -> n }\n}", "for (;"},
+		{"go", "export fn g(s ∈ 0..1, n ∈ 0..1000) (Int) {\n    loop s = s, n = n { s == 0 -> again(1, n - 1); else -> n }\n}", "for "},
+		{"js", "export fn g(s ∈ 0..1, n ∈ 0..1000) (Int) {\n    loop s = s, n = n { s == 0 -> again(1, n - 1); else -> n }\n}", "for (;"},
+		{"java", "export fn g(s ∈ 0..1, n ∈ 0..1000) (Int) {\n    loop s = s, n = n { s == 0 -> again(1, n - 1); else -> n }\n}", "for (;"},
 		{"windows", "export fn g(s ∈ -2^63..2^63-1, n ∈ -2^63+1..2^63-1) (Int) {\n    loop s = s, n = n { s == 0 -> again(1, n - 1); else -> n }\n}", "br label %.head"},
 	}
 	for _, c := range cases {
@@ -204,11 +165,11 @@ func TestSumCrossesEveryBoundary(t *testing.T) {
 		target, src string
 		want        []string
 	}{
-		{"go", "use go\nset Result = 'ok(Int) ∪ 'err(Int)\nexport fn d(a ∈ Int, b ∈ Int) (Result) { if b == 0 { 'err(0) } else { 'ok(go.`/`(a, b)) } }",
+		{"go", "set Result = 'ok(Int) ∪ 'err(Int)\nexport fn d(a ∈ -2^62..2^62, b ∈ 0..1000) (Result) { if b == 0 { 'err(0) } else { 'ok(a / b) } }",
 			[]string{`\(int, int\)`, `return 1, 0`, `return 0, \(?v\d+`}}, // the quotient, or written where it is read
-		{"js", "use js\nset Result = 'ok(Any) ∪ 'err(Any)\nexport fn d(a ∈ Any, b ∈ Any) (Result) { if b == 0 { 'err(0) } else { 'ok(js.`/`(a, b)) } }",
-			[]string{`return \{f0: 1, f1: 0\};`, `return \{f0: 0, f1: \(v\d+ / v\d+\)\};`}},
-		{"java", "use java\nset Result = 'ok(Int) ∪ 'err(Int)\nexport fn d(a ∈ Int, b ∈ Int) (Result) { if b == 0 { 'err(0) } else { 'ok(java.`/`(a, b)) } }",
+		{"js", "set Result = 'ok(Int) ∪ 'err(Int)\nexport fn d(a ∈ -2^40..2^40, b ∈ 0..1000) (Result) { if b == 0 { 'err(0) } else { 'ok(a / b) } }",
+			[]string{`return \{f0: 1, f1: 0\};`, `return \{f0: 0, f1: \(\(Math\.trunc\(v\d+ / v\d+\) \+ 0\)\)\};`}},
+		{"java", "set Result = 'ok(Int) ∪ 'err(Int)\nexport fn d(a ∈ -2^62..2^62, b ∈ 0..1000) (Result) { if b == 0 { 'err(0) } else { 'ok(a / b) } }",
 			[]string{`Tup_long_long`, `return new Tup_long_long\(1, 0\);`}},
 		{"windows", "set Result = 'ok(Int) ∪ 'err(Int)\nexport fn d(a ∈ -2^63+1..2^63-1, b ∈ -2^63..2^63-1) (Result) { if b == 0 { 'err(0) } else { 'ok(a / b) } }",
 			[]string{`insertvalue \{ i64, i64 \} undef, i64 1, 0`, `insertvalue \{ i64, i64 \} undef, i64 0, 0`}},

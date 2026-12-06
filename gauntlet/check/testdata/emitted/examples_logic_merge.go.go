@@ -5,10 +5,10 @@ package gauntlet
 import "fmt"
 import "strconv"
 
-var oroGentbl17b4253eecaebccd___int = []int{10, 21, 31}
-var oroGentbl31e966dc63b80795___int = []int{1, 4, 9}
-var oroGentbld5ffa43fd64b09b3___int = []int{2, 3, 10, 11}
-var oroGentble698b87fb0382aff___int = []int{11, 2}
+var oroGentbl17b4253eecaebccd___byte = []byte{10, 21, 31}
+var oroGentbl31e966dc63b80795___byte = []byte{1, 4, 9}
+var oroGentbld5ffa43fd64b09b3___byte = []byte{2, 3, 10, 11}
+var oroGentble698b87fb0382aff___byte = []byte{11, 2}
 
 func GenMain() {
 	v1 := make([]byte, 7)
@@ -20,9 +20,9 @@ func GenMain() {
 		if (v5 < 3) {
 			var v22 bool
 			if (v6 < 4) {
-				v24 := oroGentbl31e966dc63b80795___int
-				v26 := oroGentbld5ffa43fd64b09b3___int
-				v22 = (v24[v5] <= v26[v6])
+				v24 := oroGentbl31e966dc63b80795___byte
+				v26 := oroGentbld5ffa43fd64b09b3___byte
+				v22 = (int(v24[v5]) <= int(v26[v6]))
 			} else {
 				v22 = false
 			}
@@ -31,26 +31,26 @@ func GenMain() {
 			v18 = false
 		}
 		if v18 {
-			v38 := oroGentbl31e966dc63b80795___int
-			v7[(v5 + v6)] = byte(v38[v5])
+			v38 := oroGentbl31e966dc63b80795___byte
+			v7[(v5 + v6)] = byte(int(v38[v5]))
 			v5 = (v5 + 1)
 			continue
 		}
 		if ((v5 < 3) && (v6 < 4)) {
-			v55 := oroGentbld5ffa43fd64b09b3___int
-			v7[(v5 + v6)] = byte(v55[v6])
+			v55 := oroGentbld5ffa43fd64b09b3___byte
+			v7[(v5 + v6)] = byte(int(v55[v6]))
 			v6 = (v6 + 1)
 			continue
 		}
 		if (v5 < 3) {
-			v64 := oroGentbl31e966dc63b80795___int
-			v7[(v5 + v6)] = byte(v64[v5])
+			v64 := oroGentbl31e966dc63b80795___byte
+			v7[(v5 + v6)] = byte(int(v64[v5]))
 			v5 = (v5 + 1)
 			continue
 		}
 		if (v6 < 4) {
-			v74 := oroGentbld5ffa43fd64b09b3___int
-			v7[(v5 + v6)] = byte(v74[v6])
+			v74 := oroGentbld5ffa43fd64b09b3___byte
+			v7[(v5 + v6)] = byte(int(v74[v6]))
 			v6 = (v6 + 1)
 			continue
 		}
@@ -73,9 +73,9 @@ func GenMain() {
 		if (v100 < 3) {
 			var v117 bool
 			if (v101 < 2) {
-				v119 := oroGentbl17b4253eecaebccd___int
-				v121 := oroGentble698b87fb0382aff___int
-				v117 = ((v119[v100] % 10) <= (v121[v101] % 10))
+				v119 := oroGentbl17b4253eecaebccd___byte
+				v121 := oroGentble698b87fb0382aff___byte
+				v117 = ((int(v119[v100]) % 10) <= (int(v121[v101]) % 10))
 			} else {
 				v117 = false
 			}
@@ -84,26 +84,26 @@ func GenMain() {
 			v113 = false
 		}
 		if v113 {
-			v137 := oroGentbl17b4253eecaebccd___int
-			v102[(v100 + v101)] = byte(v137[v100])
+			v137 := oroGentbl17b4253eecaebccd___byte
+			v102[(v100 + v101)] = byte(int(v137[v100]))
 			v100 = (v100 + 1)
 			continue
 		}
 		if ((v100 < 3) && (v101 < 2)) {
-			v154 := oroGentble698b87fb0382aff___int
-			v102[(v100 + v101)] = byte(v154[v101])
+			v154 := oroGentble698b87fb0382aff___byte
+			v102[(v100 + v101)] = byte(int(v154[v101]))
 			v101 = (v101 + 1)
 			continue
 		}
 		if (v100 < 3) {
-			v163 := oroGentbl17b4253eecaebccd___int
-			v102[(v100 + v101)] = byte(v163[v100])
+			v163 := oroGentbl17b4253eecaebccd___byte
+			v102[(v100 + v101)] = byte(int(v163[v100]))
 			v100 = (v100 + 1)
 			continue
 		}
 		if (v101 < 2) {
-			v173 := oroGentble698b87fb0382aff___int
-			v102[(v100 + v101)] = byte(v173[v101])
+			v173 := oroGentble698b87fb0382aff___byte
+			v102[(v100 + v101)] = byte(int(v173[v101]))
 			v101 = (v101 + 1)
 			continue
 		}

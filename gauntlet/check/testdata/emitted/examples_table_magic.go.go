@@ -5,62 +5,62 @@ package gauntlet
 import "fmt"
 import "strconv"
 
-var oroGentbl6dff3dd9040ca0ce___int = []int{8, 1, 6}
-var oroGentblacb947d2f8865f0e___int = []int{4, 9, 2}
-var oroGentblb9c83266a9af3e80___int = []int{3, 5, 7}
+var oroGentbl6dff3dd9040ca0ce___byte = []byte{8, 1, 6}
+var oroGentblacb947d2f8865f0e___byte = []byte{4, 9, 2}
+var oroGentblb9c83266a9af3e80___byte = []byte{3, 5, 7}
 
 func GenMain() int {
 	var v3 int = 0
 	var v4 int = 0
 	for ; ; v3 = (v3 + 1) {
 		if (v3 < 3) {
-			var v10 []int
+			var v10 []byte
 			if (v3 == 0) {
-				v12 := oroGentblacb947d2f8865f0e___int
+				v12 := oroGentblacb947d2f8865f0e___byte
 				v10 = v12
 			} else {
-				var v16 []int
+				var v16 []byte
 				if (v3 == 1) {
-					v18 := oroGentblb9c83266a9af3e80___int
+					v18 := oroGentblb9c83266a9af3e80___byte
 					v16 = v18
 				} else {
-					v20 := oroGentbl6dff3dd9040ca0ce___int
+					v20 := oroGentbl6dff3dd9040ca0ce___byte
 					v16 = v20
 				}
 				v10 = v16
 			}
-			var v25 []int
+			var v25 []byte
 			if (v3 == 0) {
-				v27 := oroGentblacb947d2f8865f0e___int
+				v27 := oroGentblacb947d2f8865f0e___byte
 				v25 = v27
 			} else {
-				var v31 []int
+				var v31 []byte
 				if (v3 == 1) {
-					v33 := oroGentblb9c83266a9af3e80___int
+					v33 := oroGentblb9c83266a9af3e80___byte
 					v31 = v33
 				} else {
-					v35 := oroGentbl6dff3dd9040ca0ce___int
+					v35 := oroGentbl6dff3dd9040ca0ce___byte
 					v31 = v35
 				}
 				v25 = v31
 			}
-			var v41 []int
+			var v41 []byte
 			if (v3 == 0) {
-				v43 := oroGentblacb947d2f8865f0e___int
+				v43 := oroGentblacb947d2f8865f0e___byte
 				v41 = v43
 			} else {
-				var v47 []int
+				var v47 []byte
 				if (v3 == 1) {
-					v49 := oroGentblb9c83266a9af3e80___int
+					v49 := oroGentblb9c83266a9af3e80___byte
 					v47 = v49
 				} else {
-					v51 := oroGentbl6dff3dd9040ca0ce___int
+					v51 := oroGentbl6dff3dd9040ca0ce___byte
 					v47 = v51
 				}
 				v41 = v47
 			}
 			var v59 int
-			if (((v10[0] + v25[1]) + v41[2]) == 15) {
+			if (((int(v10[0]) + int(v25[1])) + int(v41[2])) == 15) {
 				v59 = (v4 + 1)
 			} else {
 				v59 = v4
@@ -74,11 +74,11 @@ func GenMain() int {
 	var v69 int = 0
 	for ; ; v68 = (v68 + 1) {
 		if (v68 < 3) {
-			v73 := oroGentblacb947d2f8865f0e___int
-			v75 := oroGentblb9c83266a9af3e80___int
-			v78 := oroGentbl6dff3dd9040ca0ce___int
+			v73 := oroGentblacb947d2f8865f0e___byte
+			v75 := oroGentblb9c83266a9af3e80___byte
+			v78 := oroGentbl6dff3dd9040ca0ce___byte
 			var v85 int
-			if (((v73[v68] + v75[v68]) + v78[v68]) == 15) {
+			if (((int(v73[v68]) + int(v75[v68])) + int(v78[v68])) == 15) {
 				v85 = (v69 + 1)
 			} else {
 				v85 = v69
@@ -98,23 +98,23 @@ func GenMain() int {
 			for ; ; v110 = (v110 + 1) {
 				if (v110 < 9) {
 					v118 := (v110 / 3)
-					var v121 []int
+					var v121 []byte
 					if (v118 == 0) {
-						v123 := oroGentblacb947d2f8865f0e___int
+						v123 := oroGentblacb947d2f8865f0e___byte
 						v121 = v123
 					} else {
-						var v127 []int
+						var v127 []byte
 						if (v118 == 1) {
-							v129 := oroGentblb9c83266a9af3e80___int
+							v129 := oroGentblb9c83266a9af3e80___byte
 							v127 = v129
 						} else {
-							v131 := oroGentbl6dff3dd9040ca0ce___int
+							v131 := oroGentbl6dff3dd9040ca0ce___byte
 							v127 = v131
 						}
 						v121 = v127
 					}
 					var v136 int
-					if (v121[(v110 % 3)] == v102) {
+					if (int(v121[(v110 % 3)]) == v102) {
 						v136 = (v111 + 1)
 					} else {
 						v136 = v111

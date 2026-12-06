@@ -532,7 +532,10 @@ func (q *Context) read(f *Formula, neg bool) *qf {
 		}
 		return q.ge(f.T)
 	case FEq:
-		if neg {
+		if neg && PlantDisequalityOpaque {
+			return qTrue
+		}
+		if neg { // ¬(T = 0) is T > 0 ∨ T < 0, as nnf reads it
 			return &qf{k: qOr, xs: []*qf{q.ge(plusK(f.T, -1)), q.ge(plusK(f.T.Scale(-1), -1))}}
 		}
 		if n, ok := q.even(f.T); ok {

@@ -6,7 +6,9 @@ import "fmt"
 import "slices"
 import "strconv"
 
+var oroGentbl311f1f779b764a8b___byte = []byte{3, 1, 4, 1, 5, 8, 2, 6}
 var oroGentbl311f1f779b764a8b___int = []int{3, 1, 4, 1, 5, 8, 2, 6}
+var oroGentbl911ffed8f0b744f2___byte = []byte{3, 1, 4, 1, 5, 9, 2, 6}
 var oroGentbl911ffed8f0b744f2___int = []int{3, 1, 4, 1, 5, 9, 2, 6}
 
 func GenMain() int {
@@ -45,9 +47,9 @@ func GenMain() int {
 	for ; ; v34 = (v34 + 1) {
 		var v37 bool
 		if (v34 < 8) {
-			v39 := oroGentbl911ffed8f0b744f2___int
-			v41 := oroGentbl311f1f779b764a8b___int
-			v37 = (v39[v34] == v41[v34])
+			v39 := oroGentbl911ffed8f0b744f2___byte
+			v41 := oroGentbl311f1f779b764a8b___byte
+			v37 = (int(v39[v34]) == int(v41[v34]))
 		} else {
 			v37 = false
 		}

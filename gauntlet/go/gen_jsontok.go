@@ -2,10 +2,10 @@
 
 package gauntlet
 
-var oroGentbl26d635090261b8af___int = []int{123, 34, 97, 34, 58, 91, 49, 44, 50, 93, 44, 34, 98, 34, 58, 116, 114, 117, 101, 125}
-var oroGentbl740726b50cf37b2b___int = []int{123, 34, 97, 34, 58, 49}
-var oroGentbl8157b6227eab8cae___int = []int{91, 91, 91, 49, 93, 93, 93}
-var oroGentbl8b987518401e54eb___int = []int{93}
+var oroGentbl26d635090261b8af___byte = []byte{123, 34, 97, 34, 58, 91, 49, 44, 50, 93, 44, 34, 98, 34, 58, 116, 114, 117, 101, 125}
+var oroGentbl740726b50cf37b2b___byte = []byte{123, 34, 97, 34, 58, 49}
+var oroGentbl8157b6227eab8cae___byte = []byte{91, 91, 91, 49, 93, 93, 93}
+var oroGentbl8b987518401e54eb___byte = []byte{93}
 
 func GenRun(v0 int) int {
 	if (v0 == 0) {
@@ -36,18 +36,18 @@ func GenRun(v0 int) int {
 				v11 = (v13 * 1000)
 				break
 			}
-			v45 := oroGentbl26d635090261b8af___int
-			v46 := v45[v12]
+			v45 := oroGentbl26d635090261b8af___byte
+			v46 := int(v45[v12])
 			if ((v46 == 32) || ((v46 == 9) || ((v46 == 10) || (v46 == 13)))) {
 				v12 = (v12 + 1)
 				continue
 			}
-			v76 := oroGentbl26d635090261b8af___int
-			v77 := v76[v12]
+			v76 := oroGentbl26d635090261b8af___byte
+			v77 := int(v76[v12])
 			if ((v77 == 123) || (v77 == 91)) {
-				v87 := oroGentbl26d635090261b8af___int
+				v87 := oroGentbl26d635090261b8af___byte
 				var v91 int
-				if (v87[v12] == 123) {
+				if (int(v87[v12]) == 123) {
 					v91 = 125
 				} else {
 					v91 = 93
@@ -62,8 +62,8 @@ func GenRun(v0 int) int {
 				v12, v13, v14, v15 = (v12 + 1), (v13 + 1), (v14 + 1), v106
 				continue
 			}
-			v115 := oroGentbl26d635090261b8af___int
-			v116 := v115[v12]
+			v115 := oroGentbl26d635090261b8af___byte
+			v116 := int(v115[v12])
 			if ((v116 == 125) || (v116 == 93)) {
 				var v132 int
 				if (v14 < 1) {
@@ -81,9 +81,9 @@ func GenRun(v0 int) int {
 					} else {
 						v146 = (v14 - 1)
 					}
-					v153 := oroGentbl26d635090261b8af___int
+					v153 := oroGentbl26d635090261b8af___byte
 					var v156 int
-					if (int(v17[v146]) == v153[v12]) {
+					if (int(v17[v146]) == int(v153[v12])) {
 						v156 = v16
 					} else {
 						v156 = 0
@@ -93,14 +93,14 @@ func GenRun(v0 int) int {
 				v12, v13, v14, v16 = (v12 + 1), (v13 + 1), v132, v140
 				continue
 			}
-			v164 := oroGentbl26d635090261b8af___int
-			v165 := v164[v12]
+			v164 := oroGentbl26d635090261b8af___byte
+			v165 := int(v164[v12])
 			if ((v165 == 58) || (v165 == 44)) {
 				v12, v13 = (v12 + 1), (v13 + 1)
 				continue
 			}
-			v181 := oroGentbl26d635090261b8af___int
-			if (v181[v12] == 34) {
+			v181 := oroGentbl26d635090261b8af___byte
+			if (int(v181[v12]) == 34) {
 				var v189 int = (v12 + 1)
 				var v188 int
 				for {
@@ -112,13 +112,13 @@ func GenRun(v0 int) int {
 						v188 = v189
 						break
 					}
-					v198 := oroGentbl26d635090261b8af___int
-					if (v198[v189] == 92) {
+					v198 := oroGentbl26d635090261b8af___byte
+					if (int(v198[v189]) == 92) {
 						v189 = (v189 + 2)
 						continue
 					}
-					v206 := oroGentbl26d635090261b8af___int
-					if (v206[v189] == 34) {
+					v206 := oroGentbl26d635090261b8af___byte
+					if (int(v206[v189]) == 34) {
 						v188 = (v189 + 1)
 						break
 					}
@@ -128,8 +128,8 @@ func GenRun(v0 int) int {
 				v12, v13 = v188, (v13 + 1)
 				continue
 			}
-			v219 := oroGentbl26d635090261b8af___int
-			v220 := v219[v12]
+			v219 := oroGentbl26d635090261b8af___byte
+			v220 := int(v219[v12])
 			if (((v220 >= 48) && (v220 <= 57)) || ((v220 == 45) || ((v220 == 43) || ((v220 == 46) || ((v220 == 101) || (v220 == 69)))))) {
 				var v268 int = (v12 + 1)
 				for ; ; v268 = (v268 + 1) {
@@ -139,8 +139,8 @@ func GenRun(v0 int) int {
 					if (v268 >= 20) {
 						break
 					}
-					v277 := oroGentbl26d635090261b8af___int
-					v278 := v277[v268]
+					v277 := oroGentbl26d635090261b8af___byte
+					v278 := int(v277[v268])
 					if (((v278 >= 48) && (v278 <= 57)) || ((v278 == 45) || ((v278 == 43) || ((v278 == 46) || ((v278 == 101) || (v278 == 69)))))) {
 						continue
 					}
@@ -149,8 +149,8 @@ func GenRun(v0 int) int {
 				v12, v13 = v268, (v13 + 1)
 				continue
 			}
-			v337 := oroGentbl26d635090261b8af___int
-			v338 := v337[v12]
+			v337 := oroGentbl26d635090261b8af___byte
+			v338 := int(v337[v12])
 			if ((v338 >= 97) && (v338 <= 122)) {
 				var v353 int = (v12 + 1)
 				for ; ; v353 = (v353 + 1) {
@@ -160,8 +160,8 @@ func GenRun(v0 int) int {
 					if (v353 >= 20) {
 						break
 					}
-					v362 := oroGentbl26d635090261b8af___int
-					v363 := v362[v353]
+					v362 := oroGentbl26d635090261b8af___byte
+					v363 := int(v362[v353])
 					if ((v363 >= 97) && (v363 <= 122)) {
 						continue
 					}
@@ -203,18 +203,18 @@ func GenRun(v0 int) int {
 				v393 = (v395 * 1000)
 				break
 			}
-			v427 := oroGentbl8157b6227eab8cae___int
-			v428 := v427[v394]
+			v427 := oroGentbl8157b6227eab8cae___byte
+			v428 := int(v427[v394])
 			if ((v428 == 32) || ((v428 == 9) || ((v428 == 10) || (v428 == 13)))) {
 				v394 = (v394 + 1)
 				continue
 			}
-			v458 := oroGentbl8157b6227eab8cae___int
-			v459 := v458[v394]
+			v458 := oroGentbl8157b6227eab8cae___byte
+			v459 := int(v458[v394])
 			if ((v459 == 123) || (v459 == 91)) {
-				v469 := oroGentbl8157b6227eab8cae___int
+				v469 := oroGentbl8157b6227eab8cae___byte
 				var v473 int
-				if (v469[v394] == 123) {
+				if (int(v469[v394]) == 123) {
 					v473 = 125
 				} else {
 					v473 = 93
@@ -229,8 +229,8 @@ func GenRun(v0 int) int {
 				v394, v395, v396, v397 = (v394 + 1), (v395 + 1), (v396 + 1), v488
 				continue
 			}
-			v497 := oroGentbl8157b6227eab8cae___int
-			v498 := v497[v394]
+			v497 := oroGentbl8157b6227eab8cae___byte
+			v498 := int(v497[v394])
 			if ((v498 == 125) || (v498 == 93)) {
 				var v514 int
 				if (v396 < 1) {
@@ -248,9 +248,9 @@ func GenRun(v0 int) int {
 					} else {
 						v528 = (v396 - 1)
 					}
-					v535 := oroGentbl8157b6227eab8cae___int
+					v535 := oroGentbl8157b6227eab8cae___byte
 					var v538 int
-					if (int(v399[v528]) == v535[v394]) {
+					if (int(v399[v528]) == int(v535[v394])) {
 						v538 = v398
 					} else {
 						v538 = 0
@@ -260,14 +260,14 @@ func GenRun(v0 int) int {
 				v394, v395, v396, v398 = (v394 + 1), (v395 + 1), v514, v522
 				continue
 			}
-			v546 := oroGentbl8157b6227eab8cae___int
-			v547 := v546[v394]
+			v546 := oroGentbl8157b6227eab8cae___byte
+			v547 := int(v546[v394])
 			if ((v547 == 58) || (v547 == 44)) {
 				v394, v395 = (v394 + 1), (v395 + 1)
 				continue
 			}
-			v563 := oroGentbl8157b6227eab8cae___int
-			if (v563[v394] == 34) {
+			v563 := oroGentbl8157b6227eab8cae___byte
+			if (int(v563[v394]) == 34) {
 				var v571 int = (v394 + 1)
 				var v570 int
 				for {
@@ -279,13 +279,13 @@ func GenRun(v0 int) int {
 						v570 = v571
 						break
 					}
-					v580 := oroGentbl8157b6227eab8cae___int
-					if (v580[v571] == 92) {
+					v580 := oroGentbl8157b6227eab8cae___byte
+					if (int(v580[v571]) == 92) {
 						v571 = (v571 + 2)
 						continue
 					}
-					v588 := oroGentbl8157b6227eab8cae___int
-					if (v588[v571] == 34) {
+					v588 := oroGentbl8157b6227eab8cae___byte
+					if (int(v588[v571]) == 34) {
 						v570 = (v571 + 1)
 						break
 					}
@@ -295,8 +295,8 @@ func GenRun(v0 int) int {
 				v394, v395 = v570, (v395 + 1)
 				continue
 			}
-			v601 := oroGentbl8157b6227eab8cae___int
-			v602 := v601[v394]
+			v601 := oroGentbl8157b6227eab8cae___byte
+			v602 := int(v601[v394])
 			if (((v602 >= 48) && (v602 <= 57)) || ((v602 == 45) || ((v602 == 43) || ((v602 == 46) || ((v602 == 101) || (v602 == 69)))))) {
 				var v650 int = (v394 + 1)
 				for ; ; v650 = (v650 + 1) {
@@ -306,8 +306,8 @@ func GenRun(v0 int) int {
 					if (v650 >= 7) {
 						break
 					}
-					v659 := oroGentbl8157b6227eab8cae___int
-					v660 := v659[v650]
+					v659 := oroGentbl8157b6227eab8cae___byte
+					v660 := int(v659[v650])
 					if (((v660 >= 48) && (v660 <= 57)) || ((v660 == 45) || ((v660 == 43) || ((v660 == 46) || ((v660 == 101) || (v660 == 69)))))) {
 						continue
 					}
@@ -316,8 +316,8 @@ func GenRun(v0 int) int {
 				v394, v395 = v650, (v395 + 1)
 				continue
 			}
-			v719 := oroGentbl8157b6227eab8cae___int
-			v720 := v719[v394]
+			v719 := oroGentbl8157b6227eab8cae___byte
+			v720 := int(v719[v394])
 			if ((v720 >= 97) && (v720 <= 122)) {
 				var v735 int = (v394 + 1)
 				for ; ; v735 = (v735 + 1) {
@@ -327,8 +327,8 @@ func GenRun(v0 int) int {
 					if (v735 >= 7) {
 						break
 					}
-					v744 := oroGentbl8157b6227eab8cae___int
-					v745 := v744[v735]
+					v744 := oroGentbl8157b6227eab8cae___byte
+					v745 := int(v744[v735])
 					if ((v745 >= 97) && (v745 <= 122)) {
 						continue
 					}
@@ -370,18 +370,18 @@ func GenRun(v0 int) int {
 				v775 = (v777 * 1000)
 				break
 			}
-			v809 := oroGentbl740726b50cf37b2b___int
-			v810 := v809[v776]
+			v809 := oroGentbl740726b50cf37b2b___byte
+			v810 := int(v809[v776])
 			if ((v810 == 32) || ((v810 == 9) || ((v810 == 10) || (v810 == 13)))) {
 				v776 = (v776 + 1)
 				continue
 			}
-			v840 := oroGentbl740726b50cf37b2b___int
-			v841 := v840[v776]
+			v840 := oroGentbl740726b50cf37b2b___byte
+			v841 := int(v840[v776])
 			if ((v841 == 123) || (v841 == 91)) {
-				v851 := oroGentbl740726b50cf37b2b___int
+				v851 := oroGentbl740726b50cf37b2b___byte
 				var v855 int
-				if (v851[v776] == 123) {
+				if (int(v851[v776]) == 123) {
 					v855 = 125
 				} else {
 					v855 = 93
@@ -396,8 +396,8 @@ func GenRun(v0 int) int {
 				v776, v777, v778, v779 = (v776 + 1), (v777 + 1), (v778 + 1), v870
 				continue
 			}
-			v879 := oroGentbl740726b50cf37b2b___int
-			v880 := v879[v776]
+			v879 := oroGentbl740726b50cf37b2b___byte
+			v880 := int(v879[v776])
 			if ((v880 == 125) || (v880 == 93)) {
 				var v896 int
 				if (v778 < 1) {
@@ -415,9 +415,9 @@ func GenRun(v0 int) int {
 					} else {
 						v910 = (v778 - 1)
 					}
-					v917 := oroGentbl740726b50cf37b2b___int
+					v917 := oroGentbl740726b50cf37b2b___byte
 					var v920 int
-					if (int(v781[v910]) == v917[v776]) {
+					if (int(v781[v910]) == int(v917[v776])) {
 						v920 = v780
 					} else {
 						v920 = 0
@@ -427,14 +427,14 @@ func GenRun(v0 int) int {
 				v776, v777, v778, v780 = (v776 + 1), (v777 + 1), v896, v904
 				continue
 			}
-			v928 := oroGentbl740726b50cf37b2b___int
-			v929 := v928[v776]
+			v928 := oroGentbl740726b50cf37b2b___byte
+			v929 := int(v928[v776])
 			if ((v929 == 58) || (v929 == 44)) {
 				v776, v777 = (v776 + 1), (v777 + 1)
 				continue
 			}
-			v945 := oroGentbl740726b50cf37b2b___int
-			if (v945[v776] == 34) {
+			v945 := oroGentbl740726b50cf37b2b___byte
+			if (int(v945[v776]) == 34) {
 				var v953 int = (v776 + 1)
 				var v952 int
 				for {
@@ -446,13 +446,13 @@ func GenRun(v0 int) int {
 						v952 = v953
 						break
 					}
-					v962 := oroGentbl740726b50cf37b2b___int
-					if (v962[v953] == 92) {
+					v962 := oroGentbl740726b50cf37b2b___byte
+					if (int(v962[v953]) == 92) {
 						v953 = (v953 + 2)
 						continue
 					}
-					v970 := oroGentbl740726b50cf37b2b___int
-					if (v970[v953] == 34) {
+					v970 := oroGentbl740726b50cf37b2b___byte
+					if (int(v970[v953]) == 34) {
 						v952 = (v953 + 1)
 						break
 					}
@@ -462,8 +462,8 @@ func GenRun(v0 int) int {
 				v776, v777 = v952, (v777 + 1)
 				continue
 			}
-			v983 := oroGentbl740726b50cf37b2b___int
-			v984 := v983[v776]
+			v983 := oroGentbl740726b50cf37b2b___byte
+			v984 := int(v983[v776])
 			if (((v984 >= 48) && (v984 <= 57)) || ((v984 == 45) || ((v984 == 43) || ((v984 == 46) || ((v984 == 101) || (v984 == 69)))))) {
 				var v1032 int = (v776 + 1)
 				for ; ; v1032 = (v1032 + 1) {
@@ -473,8 +473,8 @@ func GenRun(v0 int) int {
 					if (v1032 >= 6) {
 						break
 					}
-					v1041 := oroGentbl740726b50cf37b2b___int
-					v1042 := v1041[v1032]
+					v1041 := oroGentbl740726b50cf37b2b___byte
+					v1042 := int(v1041[v1032])
 					if (((v1042 >= 48) && (v1042 <= 57)) || ((v1042 == 45) || ((v1042 == 43) || ((v1042 == 46) || ((v1042 == 101) || (v1042 == 69)))))) {
 						continue
 					}
@@ -483,8 +483,8 @@ func GenRun(v0 int) int {
 				v776, v777 = v1032, (v777 + 1)
 				continue
 			}
-			v1101 := oroGentbl740726b50cf37b2b___int
-			v1102 := v1101[v776]
+			v1101 := oroGentbl740726b50cf37b2b___byte
+			v1102 := int(v1101[v776])
 			if ((v1102 >= 97) && (v1102 <= 122)) {
 				var v1117 int = (v776 + 1)
 				for ; ; v1117 = (v1117 + 1) {
@@ -494,8 +494,8 @@ func GenRun(v0 int) int {
 					if (v1117 >= 6) {
 						break
 					}
-					v1126 := oroGentbl740726b50cf37b2b___int
-					v1127 := v1126[v1117]
+					v1126 := oroGentbl740726b50cf37b2b___byte
+					v1127 := int(v1126[v1117])
 					if ((v1127 >= 97) && (v1127 <= 122)) {
 						continue
 					}
@@ -536,18 +536,18 @@ func GenRun(v0 int) int {
 			v1154 = (v1156 * 1000)
 			break
 		}
-		v1188 := oroGentbl8b987518401e54eb___int
-		v1189 := v1188[v1155]
+		v1188 := oroGentbl8b987518401e54eb___byte
+		v1189 := int(v1188[v1155])
 		if ((v1189 == 32) || ((v1189 == 9) || ((v1189 == 10) || (v1189 == 13)))) {
 			v1155 = (v1155 + 1)
 			continue
 		}
-		v1219 := oroGentbl8b987518401e54eb___int
-		v1220 := v1219[v1155]
+		v1219 := oroGentbl8b987518401e54eb___byte
+		v1220 := int(v1219[v1155])
 		if ((v1220 == 123) || (v1220 == 91)) {
-			v1230 := oroGentbl8b987518401e54eb___int
+			v1230 := oroGentbl8b987518401e54eb___byte
 			var v1234 int
-			if (v1230[v1155] == 123) {
+			if (int(v1230[v1155]) == 123) {
 				v1234 = 125
 			} else {
 				v1234 = 93
@@ -562,8 +562,8 @@ func GenRun(v0 int) int {
 			v1155, v1156, v1157, v1158 = (v1155 + 1), (v1156 + 1), (v1157 + 1), v1249
 			continue
 		}
-		v1258 := oroGentbl8b987518401e54eb___int
-		v1259 := v1258[v1155]
+		v1258 := oroGentbl8b987518401e54eb___byte
+		v1259 := int(v1258[v1155])
 		if ((v1259 == 125) || (v1259 == 93)) {
 			var v1275 int
 			if (v1157 < 1) {
@@ -581,9 +581,9 @@ func GenRun(v0 int) int {
 				} else {
 					v1289 = (v1157 - 1)
 				}
-				v1296 := oroGentbl8b987518401e54eb___int
+				v1296 := oroGentbl8b987518401e54eb___byte
 				var v1299 int
-				if (int(v1160[v1289]) == v1296[v1155]) {
+				if (int(v1160[v1289]) == int(v1296[v1155])) {
 					v1299 = v1159
 				} else {
 					v1299 = 0
@@ -593,14 +593,14 @@ func GenRun(v0 int) int {
 			v1155, v1156, v1157, v1159 = (v1155 + 1), (v1156 + 1), v1275, v1283
 			continue
 		}
-		v1307 := oroGentbl8b987518401e54eb___int
-		v1308 := v1307[v1155]
+		v1307 := oroGentbl8b987518401e54eb___byte
+		v1308 := int(v1307[v1155])
 		if ((v1308 == 58) || (v1308 == 44)) {
 			v1155, v1156 = (v1155 + 1), (v1156 + 1)
 			continue
 		}
-		v1324 := oroGentbl8b987518401e54eb___int
-		if (v1324[v1155] == 34) {
+		v1324 := oroGentbl8b987518401e54eb___byte
+		if (int(v1324[v1155]) == 34) {
 			var v1332 int = (v1155 + 1)
 			var v1331 int
 			for {
@@ -612,13 +612,13 @@ func GenRun(v0 int) int {
 					v1331 = v1332
 					break
 				}
-				v1341 := oroGentbl8b987518401e54eb___int
-				if (v1341[v1332] == 92) {
+				v1341 := oroGentbl8b987518401e54eb___byte
+				if (int(v1341[v1332]) == 92) {
 					v1332 = (v1332 + 2)
 					continue
 				}
-				v1349 := oroGentbl8b987518401e54eb___int
-				if (v1349[v1332] == 34) {
+				v1349 := oroGentbl8b987518401e54eb___byte
+				if (int(v1349[v1332]) == 34) {
 					v1331 = (v1332 + 1)
 					break
 				}
@@ -628,8 +628,8 @@ func GenRun(v0 int) int {
 			v1155, v1156 = v1331, (v1156 + 1)
 			continue
 		}
-		v1362 := oroGentbl8b987518401e54eb___int
-		v1363 := v1362[v1155]
+		v1362 := oroGentbl8b987518401e54eb___byte
+		v1363 := int(v1362[v1155])
 		if (((v1363 >= 48) && (v1363 <= 57)) || ((v1363 == 45) || ((v1363 == 43) || ((v1363 == 46) || ((v1363 == 101) || (v1363 == 69)))))) {
 			var v1411 int = (v1155 + 1)
 			for ; ; v1411 = (v1411 + 1) {
@@ -639,8 +639,8 @@ func GenRun(v0 int) int {
 				if (v1411 >= 1) {
 					break
 				}
-				v1420 := oroGentbl8b987518401e54eb___int
-				v1421 := v1420[v1411]
+				v1420 := oroGentbl8b987518401e54eb___byte
+				v1421 := int(v1420[v1411])
 				if (((v1421 >= 48) && (v1421 <= 57)) || ((v1421 == 45) || ((v1421 == 43) || ((v1421 == 46) || ((v1421 == 101) || (v1421 == 69)))))) {
 					continue
 				}
@@ -649,8 +649,8 @@ func GenRun(v0 int) int {
 			v1155, v1156 = v1411, (v1156 + 1)
 			continue
 		}
-		v1480 := oroGentbl8b987518401e54eb___int
-		v1481 := v1480[v1155]
+		v1480 := oroGentbl8b987518401e54eb___byte
+		v1481 := int(v1480[v1155])
 		if ((v1481 >= 97) && (v1481 <= 122)) {
 			var v1496 int = (v1155 + 1)
 			for ; ; v1496 = (v1496 + 1) {
@@ -660,8 +660,8 @@ func GenRun(v0 int) int {
 				if (v1496 >= 1) {
 					break
 				}
-				v1505 := oroGentbl8b987518401e54eb___int
-				v1506 := v1505[v1496]
+				v1505 := oroGentbl8b987518401e54eb___byte
+				v1506 := int(v1505[v1496])
 				if ((v1506 >= 97) && (v1506 <= 122)) {
 					continue
 				}

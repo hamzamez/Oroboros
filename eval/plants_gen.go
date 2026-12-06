@@ -4,10 +4,11 @@ package eval
 
 import "oroboros/core"
 
-// 89 planted faults, registered so that a memo can key on the active ones.
+// 92 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAddressNoKind":            &PlantAddressNoKind,
+		"PlantAdoptShares":              &PlantAdoptShares,
 		"PlantAllocKeepsWindow":         &PlantAllocKeepsWindow,
 		"PlantAnyIsUnstated":            &PlantAnyIsUnstated,
 		"PlantArgPurityUnowed":          &PlantArgPurityUnowed,
@@ -38,6 +39,7 @@ func init() {
 		"PlantDiscardInClaim":           &PlantDiscardInClaim,
 		"PlantDiscardedChoiceJoined":    &PlantDiscardedChoiceJoined,
 		"PlantDomainUnsaid":             &PlantDomainUnsaid,
+		"PlantElementClaimUnowed":       &PlantElementClaimUnowed,
 		"PlantElemsUnassumed":           &PlantElemsUnassumed,
 		"PlantEmptyRangeEnd":            &PlantEmptyRangeEnd,
 		"PlantEntryAnyValue":            &PlantEntryAnyValue,
@@ -55,6 +57,7 @@ func init() {
 		"PlantKeptPlaceAnywhere":        &PlantKeptPlaceAnywhere,
 		"PlantLentValueShared":          &PlantLentValueShared,
 		"PlantLoadingUnfiled":           &PlantLoadingUnfiled,
+		"PlantLoopSortsUnchecked":       &PlantLoopSortsUnchecked,
 		"PlantLoopWritesValues":         &PlantLoopWritesValues,
 		"PlantMapLitFlat":               &PlantMapLitFlat,
 		"PlantMapReadTagless":           &PlantMapReadTagless,

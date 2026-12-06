@@ -25,57 +25,73 @@ fn half(x ∈ Int) (Int) where x >= 0 { x / 2 }
 export fn f(n ∈ Int, k ∈ 0..5) (Int) { ` + body + ` }`
 }
 
-// THE RESIDUAL CARRIES THEM. With nothing but Target.Env and reduction: an
-// argument that is not a literal is marked; a literal inside its range is
-// discharged by evaluation and leaves nothing; a literal outside it, and a
-// `where` that reduced to false, stay as marks.
-func TestAResidualCarriesItsObligations(t *testing.T) {
-	for _, c := range []struct{ body, want, why string }{
-		{"bits.Len32(n)", `(#req "go/math/bits.Len32" "x" "int 0 4294967295" n)`, "a host parameter's range"},
-		{"digit(n)", `(#req "digit" "x" "int 0 9" n)`, "a definition's range"},
-		{"half(n)", `(#reqw "half" (>= n 0)`, "a definition's where"},
-		{"digit(12)", `(#req "digit" "x" "int 0 9" 12)`, "a literal outside its range"},
-		{"half(-4)", `(#reqw "half" (#false (>= -4 0))`, "a where that is false at the call"},
+// IR_A CARRIES THEM, on the compiler that ships (ADR 0204: a line owes what it says, where it says it). Staged by the evaluator
+// with nothing decided (stagedOn): an argument that is not a literal leaves a `require` of its claim; a literal at a
+// definition's parameter is decided where it is staged, inside its set leaving nothing and outside it refused there; a literal
+// at a host's parameter leaves its `require`, which the decision proves.
+func TestIRACarriesItsObligations(t *testing.T) {
+	tg, err := emit.LoadTargetLayers("go", []string{"../targets"}, []string{"../lib"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	requires := func(f *ir.Func) map[string]bool {
+		out := map[string]bool{}
+		f.Walk(func(r *ir.Region) {
+			for _, s := range r.Stmts {
+				if s.Op == ir.ORequire && s.Claim != nil {
+					out[s.Claim.Of] = true
+				}
+			}
+		})
+		return out
+	}
+	for _, c := range []struct{ body, of, why string }{
+		{"bits.Len32(n)", "go/math/bits.Len32", "a host parameter's range"},
+		{"digit(n)", "digit", "a definition's range"},
+		{"half(n)", "half", "a definition's where"},
+		{"bits.Len32(9)", "go/math/bits.Len32", "a host's literal, decided by the decision"},
 	} {
-		_, nf, _ := normGo(t, hazardProgram(c.body))
-		if got := nf.String(); !strings.Contains(got, c.want) {
-			t.Errorf("%s: the residual of %s carries no %s\n  %s", c.why, c.body, c.want, got)
+		f, err := stagedOn(t, tg, hazardProgram(c.body), "")
+		if err != nil {
+			t.Fatalf("%s: %v", c.body, err)
+		}
+		if !requires(f)[c.of] {
+			t.Errorf("%s: IR_A of %s carries no require of %s", c.why, c.body, c.of)
 		}
 	}
-	for _, body := range []string{"digit(7)", "half(4)", "bits.Len32(9)"} {
-		_, nf, _ := normGo(t, hazardProgram(body))
-		if emit.HasRequireMarks(nf) {
-			t.Errorf("%s: a literal that satisfies its contract left a mark: %s", body, nf)
+	for _, c := range []struct{ body, says string }{
+		{"digit(12)", "digit's parameter x is declared in 0..9, and a call passes 12"},
+		{"half(-4)", "half's `where` is false at a call"},
+	} {
+		if _, err := stagedOn(t, tg, hazardProgram(c.body), ""); err == nil || !strings.Contains(err.Error(), c.says) {
+			t.Errorf("%s: a literal outside its contract is refused where it is staged, saying %q; got %v", c.body, c.says, err)
+		}
+	}
+	for _, body := range []string{"digit(7)", "half(4)"} {
+		f, err := stagedOn(t, tg, hazardProgram(body), "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(requires(f)) != 0 {
+			t.Errorf("%s: a literal that satisfies a definition's contract left a require: %v", body, requires(f))
 		}
 	}
 }
 
-// NOTHING READS A MARKED RESIDUAL AS IF IT WERE DECIDED. The refinement layer
-// and the printers are transparent to a mark, so each refuses one: Refine at
-// its entrance, and ir.ToP, which all four printers come through.
+// NOTHING READS AN UNDECIDED IR AS IF IT WERE DECIDED: a function printed with its `require`s still in it is refused by the
+// verifier's W9 (IR_P has none) before any printer writes a line.
 func TestAnUndecidedObligationIsNotCompiled(t *testing.T) {
-	tg, nf, sig := normGo(t, hazardProgram("digit(n)"))
-	if _, err := emit.Refine(tg, "f", sig, nf); err == nil || !strings.Contains(err.Error(), "nothing has decided") {
-		t.Errorf("the refinement layer read a marked residual: %v", err)
-	}
-	f, err := ir.Lower(tg, "f", sig, nf, ir.Options{Decided: true})
+	tg, err := emit.LoadTargetLayers("go", []string{"../targets"}, []string{"../lib"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := golang.FromFunc(tg, f); err == nil || !strings.Contains(err.Error(), "reached the printer undecided") {
-		t.Errorf("a function lowered with its marks was printed: %v", err)
-	}
-	// A where-mark leaves no value behind in the IR, and is counted too, where
-	// it is the function's tail and where it is a bound value: lowering meets
-	// the two in different places. (Inside an operator's argument reduction
-	// hoists it to the tail, so `(+ (half n) 1)` would test the first twice.)
-	for _, body := range []string{"half(n)", "x = half(n); x + x"} {
-		tg, nf, sig = normGo(t, hazardProgram(body))
-		if f, err = ir.Lower(tg, "f", sig, nf, ir.Options{Decided: true}); err != nil {
+	for _, body := range []string{"digit(n)", "half(n)", "x = half(n); x + x"} {
+		f, err := stagedOn(t, tg, hazardProgram(body), "")
+		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := golang.FromFunc(tg, f); err == nil || !strings.Contains(err.Error(), "reached the printer undecided") {
-			t.Errorf("%s: a function lowered with a where-mark was printed: %v", body, err)
+		if _, err := golang.FromFunc(tg, f); err == nil || !strings.Contains(err.Error(), "W9: (require …) in IR_P") {
+			t.Errorf("%s: a function with its requires undecided was printed: %v", body, err)
 		}
 	}
 }

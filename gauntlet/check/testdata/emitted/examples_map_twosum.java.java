@@ -3,7 +3,7 @@
 import java.nio.charset.StandardCharsets;
 
 public final class examples_map_twosum.java {
-    private static final long[] orotbl6438c6476a663ead_long__ = new long[]{2, 7, 11, 15, 1, 8};
+    private static final byte[] orotbl6438c6476a663ead_byte__ = new byte[]{2, 7, 11, 15, 1, 8};
 
 	public static long genMain() {
 		final java.util.Map<Long,Long> v1 = new java.util.HashMap<>((int) 16);
@@ -15,8 +15,8 @@ public final class examples_map_twosum.java {
 			final boolean v12 = (v7 < 6);
 			final boolean v13 = (v12 && ((v7 < 16) && (v9 < 0)));
 			if (v13) {
-				final long[] v30 = orotbl6438c6476a663ead_long__;
-				final int v31 = (int) (v30[v7]);
+				final byte[] v30 = orotbl6438c6476a663ead_byte__;
+				final int v31 = v30[v7];
 				final int v33 = (9 - v31);
 				final Long b1 = v8.get((long) v33);
 				final int v34 = b1 == null ? 1 : 0;
@@ -31,8 +31,8 @@ public final class examples_map_twosum.java {
 					v38 = v9;
 					v39 = v10;
 				}
-				final long[] v42 = orotbl6438c6476a663ead_long__;
-				final int v43 = (int) (v42[v7]);
+				final byte[] v42 = orotbl6438c6476a663ead_byte__;
+				final int v43 = v42[v7];
 				v8.put((long) v43, (long) v7);
 				v9 = v38;
 				v10 = v39;
@@ -44,7 +44,7 @@ public final class examples_map_twosum.java {
 		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v47 + "\n");
 		final String v49 = (Long.toString(v10));
 		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v49 + "\n");
-		long v54 = 3;
+		int v54 = 3;
 		long v55 = 0;
 		int v53 = 0;
 		for (;; v54 = (v54 + 1)) {
@@ -59,9 +59,9 @@ public final class examples_map_twosum.java {
 					final boolean v71 = (v66 < 6);
 					final boolean v72 = (v71 && ((v66 < 16) && (v68 < 0)));
 					if (v72) {
-						final long[] v89 = orotbl6438c6476a663ead_long__;
-						final int v90 = (int) (v89[v66]);
-						final int v91 = (int) ((v54 - v90));
+						final byte[] v89 = orotbl6438c6476a663ead_byte__;
+						final int v90 = v89[v66];
+						final int v91 = (v54 - v90);
 						final Long b2 = v67.get((long) v91);
 						final int v92 = b2 == null ? 1 : 0;
 						final int v93 = b2 == null ? 0 : (int) ((long) b2);
@@ -75,8 +75,8 @@ public final class examples_map_twosum.java {
 							v96 = v68;
 							v97 = v69;
 						}
-						final long[] v100 = orotbl6438c6476a663ead_long__;
-						final int v101 = (int) (v100[v66]);
+						final byte[] v100 = orotbl6438c6476a663ead_byte__;
+						final int v101 = v100[v66];
 						v67.put((long) v101, (long) v66);
 						v68 = v96;
 						v69 = v97;
@@ -102,11 +102,11 @@ public final class examples_map_twosum.java {
 									final boolean v125 = (v119 < 6);
 									boolean v126 = false;
 									if (v125) {
-										final long[] v128 = orotbl6438c6476a663ead_long__;
-										final long v129 = v128[v119];
-										final long[] v130 = orotbl6438c6476a663ead_long__;
-										final long v131 = v130[v108];
-										final long v132 = (v129 + v131);
+										final byte[] v128 = orotbl6438c6476a663ead_byte__;
+										final int v129 = v128[v119];
+										final byte[] v130 = orotbl6438c6476a663ead_byte__;
+										final int v131 = v130[v108];
+										final int v132 = (v129 + v131);
 										final boolean v133 = (v132 == v54);
 										final boolean v134 = (!v133);
 										v126 = v134;
@@ -140,11 +140,11 @@ public final class examples_map_twosum.java {
 								final boolean v168 = (v162 < 6);
 								boolean v169 = false;
 								if (v168) {
-									final long[] v171 = orotbl6438c6476a663ead_long__;
-									final long v172 = v171[v162];
-									final long[] v173 = orotbl6438c6476a663ead_long__;
-									final long v174 = v173[v108];
-									final long v175 = (v172 + v174);
+									final byte[] v171 = orotbl6438c6476a663ead_byte__;
+									final int v172 = v171[v162];
+									final byte[] v173 = orotbl6438c6476a663ead_byte__;
+									final int v174 = v173[v108];
+									final int v175 = (v172 + v174);
 									final boolean v176 = (v175 == v54);
 									final boolean v177 = (!v176);
 									v169 = v177;

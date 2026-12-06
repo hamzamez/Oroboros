@@ -4,10 +4,6 @@ import (
 	"regexp"
 	"strings"
 	"testing"
-
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/ir/golang"
 )
 
 // THE BOUNDS-CHECK NARROWING MUST NOT TRUNCATE ITS SOURCE.
@@ -28,27 +24,16 @@ import (
 // string the document was 7 bytes long and the loop exited, printing a truncated
 // file with no diagnostic.
 func TestNarrowingDoesNotTruncateItsSource(t *testing.T) {
-	tg, err := emit.LoadTarget("../targets/go")
-	if err != nil {
-		t.Fatal(err)
-	}
-	// A loop that copies a PREFIX of `src` — the bound is `m`, not `(len src)` —
-	// and then asks for `(len src)` afterwards. If the narrowing wrote back, the
-	// length read after the loop is the prefix's.
-	src := "fn(src, m) {\n" +
-		"    go.`+`(loop acc = 0, k = 0 { go.`>=`(k, m) -> acc; else -> again(go.`+`(acc, src[k]), go.`+`(k, 1)) },\n" +
-		"        go.len(src))\n" +
-		"}"
-	term, err := core.ReadTerm(src)
-	if err != nil {
-		t.Fatalf("read: %v", err)
-	}
-	out, err := golang.FromResidual(tg, "gen-copy", nil, term)
+	// A loop that copies a PREFIX of `src` — the bound is `m`, not `len(src)` —
+	// and then asks for `len(src)` afterwards. If the narrowing wrote back, the
+	// length read after the loop is the prefix's. Printed by the compiler that ships.
+	out, err := compiledCode(t, "go", "export fn copy(src ∈ Array(0..255), m ∈ 0..1000) (Int) where m <= len(src) {\n"+
+		"    loop acc = 0, k = 0 { k >= m -> len(src) - acc; else -> again(src[k], k + 1) }\n}\n")
 	if err != nil {
 		t.Fatal(err)
 	}
 	// The parameter's printed name: the IR numbers its values.
-	m := regexp.MustCompile(`func GenCopy\((v\d+) `).FindStringSubmatch(out)
+	m := regexp.MustCompile(`func TCopy\((v\d+) `).FindStringSubmatch(out)
 	if m == nil {
 		t.Fatalf("no function:\n%s", out)
 	}

@@ -1129,6 +1129,10 @@ func (e *ev) building(t Build, f func() Val) (v Val) {
 	}
 }
 
+// PlantAdoptShares takes a frozen table a name holds as the buffer's storage, no copy (cmd/build's
+// TestALinearResultHandedItsParameterIsACopy).
+var PlantAdoptShares bool
+
 // adopt is a buffer that begins with a table's contents: the table's own storage where nothing else holds it, else a copy.
 func (e *ev) adopt(v Val) Val {
 	switch t := v.(type) {
@@ -1152,6 +1156,10 @@ func (e *ev) adopt(v Val) Val {
 			}
 		}
 		if t.live {
+			return t
+		}
+		if PlantAdoptShares {
+			t.live = true
 			return t
 		}
 	case mapv, mapLit:

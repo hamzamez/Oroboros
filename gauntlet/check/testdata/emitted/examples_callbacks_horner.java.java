@@ -3,7 +3,7 @@
 import java.nio.charset.StandardCharsets;
 
 public final class examples_callbacks_horner.java {
-    private static final long[] orotblcef1671a06574f07_long__ = new long[]{3, -2, 0, 5, -1, 7};
+    private static final byte[] orotblcef1671a06574f07_byte__ = new byte[]{3, -2, 0, 5, -1, 7};
 
 	public static long genMain() {
 		int v3 = 0;
@@ -11,8 +11,8 @@ public final class examples_callbacks_horner.java {
 		for (;; v3 = (v3 + 1)) {
 			final boolean v6 = (v3 < 6);
 			if (v6) {
-				final long[] v8 = orotblcef1671a06574f07_long__;
-				final long v9 = v8[v3];
+				final byte[] v8 = orotblcef1671a06574f07_byte__;
+				final int v9 = v8[v3];
 				final boolean v11 = (-1000000000 < v4);
 				final boolean v12 = (v11 && (v4 < 1000000000));
 				long v19 = 0;
@@ -40,8 +40,8 @@ public final class examples_callbacks_horner.java {
 				for (;; v42 = (v42 + 1)) {
 					final boolean v45 = (v42 < 6);
 					if (v45) {
-						final long[] v47 = orotblcef1671a06574f07_long__;
-						final long v48 = v47[v42];
+						final byte[] v47 = orotblcef1671a06574f07_byte__;
+						final int v48 = v47[v42];
 						final boolean v50 = (-1000000000 < v43);
 						final boolean v51 = (v50 && (v43 < 1000000000));
 						long v58 = 0;
@@ -76,8 +76,8 @@ public final class examples_callbacks_horner.java {
 							}
 							break;
 						}
-						final long[] v107 = orotblcef1671a06574f07_long__;
-						final long v108 = v107[v69];
+						final byte[] v107 = orotblcef1671a06574f07_byte__;
+						final int v108 = v107[v69];
 						final long v109 = (v108 * v86);
 						final long v110 = (v70 + v109);
 						v70 = v110;

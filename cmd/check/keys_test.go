@@ -303,8 +303,8 @@ func TestAnEditedTestRerunsItsPackage(t *testing.T) {
 // variable is none. Planted: no variable keyed, and the two runs share one key.
 func TestTheEnvironmentIsInTheKey(t *testing.T) {
 	plain := envSalt([]string{"PATH=x", "HOME=y"})
-	if envSalt([]string{"PATH=x", "ORO_REALEVAL=1"}) == plain {
-		t.Error("ORO_REALEVAL=1 keyed as its absence")
+	if envSalt([]string{"PATH=x", "ORO_REALREDUCER=1"}) == plain {
+		t.Error("ORO_REALREDUCER=1 keyed as its absence")
 	}
 	if envSalt([]string{"PATH=z"}) != plain {
 		t.Error("a variable that is no compiler switch changed the key")
@@ -314,7 +314,7 @@ func TestTheEnvironmentIsInTheKey(t *testing.T) {
 	}
 	PlantEnvUnkeyed = true
 	defer func() { PlantEnvUnkeyed = false }()
-	if envSalt([]string{"ORO_REALEVAL=1"}) != envSalt(nil) {
+	if envSalt([]string{"ORO_REALREDUCER=1"}) != envSalt(nil) {
 		t.Error("with the environment unkeyed the switch should key as nothing, so the test can fail")
 	}
 }

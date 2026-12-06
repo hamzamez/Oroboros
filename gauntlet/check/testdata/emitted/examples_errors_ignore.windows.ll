@@ -9,11 +9,11 @@ declare dllimport ptr @CreateFileA(ptr, i32, i32, ptr, i32, i32, ptr)
 
 define i64 @gen_save(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
-  %v2 = call i64 @"os.WriteFile~df3f7b69a7"(ptr %v0, ptr %v1)
+  %v2 = call i64 @"os.WriteFile~f1b99ae25c"(ptr %v0, ptr %v1)
   ret i64 0
 }
 
-define internal i1 @"lang.no_nul~c3c51bd34b"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal i1 @"lang.no_nul~97913723f2"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s8 = alloca i1
@@ -39,19 +39,19 @@ entry:
   store i1 false, ptr %.s8
   br label %.exit3
 .else14:
-  %v17 = add nuw nsw i64 %v4, 1
-  store i64 %v17, ptr %.s4
+  %v19 = add nuw nsw i64 %v4, 1
+  store i64 %v19, ptr %.s4
   br label %.head2
 .exit3:
   %v3 = load i1, ptr %.s8
   ret i1 %v3
 }
 
-define internal i64 @"os.WriteFile~df3f7b69a7"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal i64 @"os.WriteFile~f1b99ae25c"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s6 = alloca i64
   %.s7 = alloca i64
-  %v2 = call i64 @"os/host.writefile~6397913f32"(ptr %v0, ptr %v1)
+  %v2 = call i64 @"os/host.writefile~2a40ac67d2"(ptr %v0, ptr %v1)
   %v4 = icmp eq i64 %v2, 0
   br i1 %v4, label %.then3, label %.else4
 .then3:
@@ -244,7 +244,7 @@ entry:
   ret i64 %v5
 }
 
-define internal range(i64 0, 4294967296) i64 @"os/host.writefile~6397913f32"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal range(i64 0, 4294967296) i64 @"os/host.writefile~2a40ac67d2"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s16 = alloca i64
   %.s17 = alloca i64
@@ -252,7 +252,7 @@ entry:
   %.s34 = alloca i64
   %.s35 = alloca i64
   %.s36 = alloca i64
-  %v2 = call i1 @"lang.no_nul~c3c51bd34b"(ptr %v0)
+  %v2 = call i1 @"lang.no_nul~97913723f2"(ptr %v0)
   br i1 %v2, label %.then2, label %.else3
 .then2:
   %.agg5 = call { i64, ptr } @"windows/fileapi.CreateFileA~972a248168"(ptr %v0)

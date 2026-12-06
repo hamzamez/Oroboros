@@ -125,7 +125,9 @@ func TestAnOutlinedNameIsNoIntrinsics(t *testing.T) {
 // A LENGTH IS NOT READ AFTER ITS TABLE (ir/outline.go, shape): a statement the outliner makes again inside a block reads its
 // arguments there, and on LLVM `len t` reads t's storage. words' report took n = len(ks) before ks's release and printed
 // decimal(n) after it; outlined as a function of ks, the length was read from freed memory, an address printed as the count
-// (the book's tale, stepfive (d)(iii)). PlantLenCopiedFree makes every length again.
+// (the book's tale, stepfive (d)(iii)). Since the realizations are the evaluator's (realgap-2026-12-06) tale's compile puts no
+// such length free in a block, so PlantLenCopiedFree is witnessed on the rule's own text, ir's
+// TestALengthIsMadeAgainOnlyWhereItsTableLives; here the answer.
 func TestALengthIsNotReadAfterItsTable(t *testing.T) {
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "t.exe")
@@ -144,10 +146,5 @@ func TestALengthIsNotReadAfterItsTable(t *testing.T) {
 	}
 	if got := last(); got != "58 distinct words" {
 		t.Errorf("tale on windows: %q, want 58 distinct words", got)
-	}
-	ir.PlantLenCopiedFree = true
-	defer func() { ir.PlantLenCopiedFree = false }()
-	if got := last(); got == "58 distinct words" {
-		t.Error("PlantLenCopiedFree: 58 still, so this test cannot see a length read after its table's release")
 	}
 }

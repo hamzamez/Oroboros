@@ -1189,13 +1189,10 @@ gen: claims-sum-text: 1 of 1 integer operation(s) cannot be proven to stay insid
 <!-- gen go docs/book/code/claims/no-add.oro -checked -->
 ```go
 	v2 := int(v0 + v1)
-	var v8 int
 	if (((v2 ^ v0) & (v2 ^ v1)) < 0) {
 		panic("int overflow")
-	} else {
-		v8 = v2
 	}
-	return (strconv.Itoa(v8))
+	return (strconv.Itoa(v2))
 ```
 
 Two words may add to more than a word holds, and Go's `Itoa` takes a word, so without

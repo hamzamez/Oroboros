@@ -120,7 +120,8 @@ no representation), findings 240 and 241 fixed; ι as data begun ([iota-research
 before step 3. What follows below is the old compiler's state and the plan that waits for the rewrite.
 
 **The current assessment is [assessment-2026-12-06.md](docs/assessment-2026-12-06.md)** (due by count; its plan begun at once,
-hamza: "Carry on, I'll review later"): 1. the realizations' last gap, then their switch by ADR 0207's gate; 2. ~~`ir`'s tests onto the
+hamza: "Carry on, I'll review later"): 1. ~~the realizations' last gap, then their switch by ADR 0207's gate~~ done ([realgap](gauntlet/results/realgap-2026-12-06.md): a staged
+realization's parameters' sets assumed inside, ADR 0028; the realizations by the evaluator the default, `ORO_REALREDUCER` the old); 2. ~~`ir`'s tests onto the
 evaluator~~ done ([viagen](gauntlet/results/viagen-2026-12-06.md), [irtext](gauntlet/results/irtext-2026-12-06.md): every `ir` test reads `cmd/gen`
 through the IR's text, IR_A's text whole, P4 on the evaluator's path, a λ's region converted by the words pass, a variableless
 loop no longer counted as halting; owed, the census of faults the shipping path no longer reaches, a literal with a run-time

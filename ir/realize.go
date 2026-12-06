@@ -631,10 +631,10 @@ func fromTerm(tg *emit.Target, c *Func) error {
 // PlantRealizationByReducer builds a realization's instance by the old reducer (TestTheRealizationsByTheEvaluator).
 var PlantRealizationByReducer bool
 
-// RealizeByEvaluator stages the realizations by the evaluator (step 5(e2), stepfive §(e2)'s realizations), off until ADR 0207's
-// gate holds of it: the fixed limbs' programs are refused with it on (a substituted instance's table loses its declared element
-// set). ORO_REALEVAL sets it.
-var RealizeByEvaluator = os.Getenv("ORO_REALEVAL") != ""
+// RealizeByEvaluator stages the realizations by the evaluator (step 5(e2), stepfive §(e2)'s realizations), the default since
+// ADR 0207's gate held of it (realgap-2026-12-06: the differential, the proofs, wc, count and cmp's time, the binaries' size);
+// ORO_REALREDUCER builds them by the old reducer, for a comparison, until the reducer is deleted.
+var RealizeByEvaluator = os.Getenv("ORO_REALREDUCER") == ""
 
 func lastDot(s string) int {
 	for i := len(s) - 1; i >= 0; i-- {

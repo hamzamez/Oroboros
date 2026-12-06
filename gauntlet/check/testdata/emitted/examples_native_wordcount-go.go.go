@@ -16,13 +16,10 @@ func GenTally(v0 string) map[string]int {
 		v13 := v1[v6]
 		v14 := int(v5[v13])
 		v16 := int(v14 + 1)
-		var v22 int
 		if (((v16 ^ v14) & (v16 ^ 1)) < 0) {
 			panic("int overflow")
-		} else {
-			v22 = v16
 		}
-		v5[v13] = v22
+		v5[v13] = v16
 		continue
 	}
 	return v5

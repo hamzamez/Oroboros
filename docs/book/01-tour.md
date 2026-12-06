@@ -801,12 +801,12 @@ integer into digits and hands them to the system, and this program uses it three
 ```llvm
 note: tour-main: 43 of 43 integer operations bounded; 17 of 17 loop(s) proven terminating
 …
-  %v14 = call i64 @"win/print.print_int~daa6a6921a"(i64 %v3)
+  %v14 = call i64 @"win/print.print_int~9914b697f4"(i64 %v3)
 …
-  %v29 = call i64 @"win/print.print_int~daa6a6921a"(i64 %v18)
-  %v31 = call i64 @"win/print.print_int~4a7f48941e"()
+  %v29 = call i64 @"win/print.print_int~9914b697f4"(i64 %v18)
+  %v31 = call i64 @"win/print.print_int~5a666c2a7c"()
 …
-define internal i64 @"win/print.print_int~4a7f48941e"() #0 {
+define internal i64 @"win/print.print_int~5a666c2a7c"() #0 {
 ```
 
 One function, three calls. `triangle` is still two loops and `twice` is still 10: they are
@@ -1807,11 +1807,8 @@ go run ./cmd/build -checked -target=go -o trap.exe docs/book/code/tour/trap.oro
 <!-- gen go docs/book/code/tour/trap.oro -checked -->
 ```go
             v9 := int(v3 * v3)
-            var v36 int
             if ((!(v3 == 0)) && ((!(int(v9 / v3) == v3)) || ((v3 == -1) && (v3 == -9223372036854775808)))) {
                 panic("int overflow")
-            } else {
-                v36 = v9
             }
 ```
 

@@ -10,7 +10,7 @@ import (
 	"oroboros/planted"
 )
 
-// THE REALIZATIONS BY THE EVALUATOR (step 5(e2), behind ir.RealizeByEvaluator until ADR 0207's gate holds of it): two laws the
+// THE REALIZATIONS BY THE EVALUATOR (step 5(e2), ir.RealizeByEvaluator, the default since ADR 0207's gate held, realgap-2026-12-06): laws the
 // staged realizations need, each kept in the default path and seen here with the switch on.
 //   - V's algebra on a table made by a rule (ir/strpred.go's tableRule): a copy of x is x and the concatenation of x and y is
 //     x·y, so lang.cat's and lang.text_v's str.text owes nothing it cannot prove; crc32 on windows prints through both.

@@ -35,7 +35,9 @@ func (e *ev) cellCall(t celled, as []Val) Val {
 
 func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, cd core.CellDecl, cells bool) Val {
 	args := append([]Val(nil), as...)
-	if cells && len(cd.Outs) > 0 && len(args) == cd.NArgs-len(cd.Outs) {
+	// AN OUT PARAMETER IS A RESULT (ADR 0131): a call of the declared arity less its out-results has each filled, `out T`;
+	// core.PlantOutsUnfilled leaves them for the caller, here as in core's fillOuts (TestASegmentIsPassed)
+	if cells && len(cd.Outs) > 0 && len(args) == cd.NArgs-len(cd.Outs) && !core.PlantOutsUnfilled {
 		for _, s := range cd.OutSets {
 			args = append(args, out{s})
 		}

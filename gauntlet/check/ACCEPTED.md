@@ -7771,3 +7771,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/big/limbs.oro browser`
 - emitted text changed — `examples/big/limbs.oro go`
 - emitted text changed — `examples/big/limbs.oro java`
+
+## 2026-12-06 — on d974a967, with uncommitted changes
+
+**Reason:** a range is a static set (ADR 0213): lib/bytes' codec width folds at compile time on windows (pe, codecs), 2,237 operations on it gone, the answers the same; rangeset-2026-12-06
+
+1087 runs: 732 emitted, 355 refused; 15533 of 15535 integer operations bounded, 2564 of 2885 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- emitted text changed — `examples/pe/pe.oro windows`
+- compiler output changed — `examples/pe/pe.oro windows`
+- emitted text changed — `gauntlet/differential/cases/codecs.oro windows`
+- compiler output changed — `gauntlet/differential/cases/codecs.oro windows`

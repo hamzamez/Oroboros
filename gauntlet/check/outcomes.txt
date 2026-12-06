@@ -1172,9 +1172,9 @@
 == examples/pe/pe.oro java emitted 01b6316033079d735388dbb58f6e8fe12deb5b06879bc308152a9571e14f19ff
    note: gen-main: 14 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 344 of 344 integer operations bounded; 21 of 21 loop(s) proven terminating
-== examples/pe/pe.oro windows emitted 4da489a1c0670fa690dc602634548c5c02e92dd32a3a96e1d07c34ec81383ab0
-   note: gen-main: 21 operation(s) or conversion(s) in the unsigned word
-   note: gen-main: 2367 of 2367 integer operations bounded; 61 of 64 loop(s) proven terminating
+== examples/pe/pe.oro windows emitted 090f7858809ee7174c865147fd5d2af9fd743900e0382b77f47373970e30bd00
+   note: gen-main: 14 operation(s) or conversion(s) in the unsigned word
+   note: gen-main: 446 of 446 integer operations bounded; 61 of 64 loop(s) proven terminating
 == examples/pe/pe.oro node emitted f4bfc0632f2fcf514669f48e55ecb75b0242cf77cf6e2b855d08e0befd28c3c2
    note: gen-main: 343 of 343 integer operations bounded; 21 of 21 loop(s) proven terminating
 == examples/smooth.oro go refused
@@ -1672,9 +1672,9 @@
 == gauntlet/differential/cases/codecs.oro java emitted 52f84f577993b47cfc153d2b517352e09d72157f77e43067209789d83ce9bf95
    note: gen-run: 5 operation(s) or conversion(s) in the unsigned word
    note: gen-run: 47 of 47 integer operations bounded; 6 of 6 loop(s) proven terminating
-== gauntlet/differential/cases/codecs.oro windows emitted 844957e82fda306b1bd87383f45c70a74f5c787f50cc19547d115881efe14234
-   note: gen-run: 12 operation(s) or conversion(s) in the unsigned word
-   note: gen-run: 366 of 366 integer operations bounded; 6 of 6 loop(s) proven terminating
+== gauntlet/differential/cases/codecs.oro windows emitted 497a623ba29a12e44e6ef72ebb4db357567f12db52e23778c5ca4ad06dbba7af
+   note: gen-run: 5 operation(s) or conversion(s) in the unsigned word
+   note: gen-run: 50 of 50 integer operations bounded; 6 of 6 loop(s) proven terminating
 == gauntlet/differential/cases/component-write.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == gauntlet/differential/cases/component-write.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/component-write.oro java emitted 69ea8e847477eeeb3e3783a63bc4647e71e436a80864840c41c7b942a6a1981b

@@ -32,6 +32,31 @@ result its breaks', a π its source's), and Rule R reads that `new` as its build
 `new`. `PlantNewNoSpare`, in the test. Windows was not affected (its regions are reused by tokens, ADR 0125, which the gate
 measured); the JVM and JavaScript printers share the plan.
 
+**An integer stored into a table of truth values was printed** (a wrong program emitted, since the evaluator): `var b := array
+{ true : _ ∈ 0..2 }; b[0] := 5` then `if t[n]` compiled on Go to `v6[0] = 5` into a `[]bool`, which Go refuses. The
+verifier's `set` checked the index, not the value; a store's value now flows into its buffer's element by sort, W5, as into
+a declared position (containment would refuse a word into a narrower element range, which the decision proved).
+`TestAStoresValueIsItsBuffersElement`, `PlantSetValueUnchecked`, on IR text. Found moving `local_ir_test`'s
+`TestAZeroTableKeepsItsSort`, whose program, a table of `false` with 5 stored and only its length read, the evaluator
+accepts: the length is answered statically and the store never staged, so nothing checks it. ADR 0204 says a line owes what
+it says, read or not; the evaluator does not check a store's kind (it tracks no element kind, and a fill of the sort's zero
+is elided before it), which is owed.
+
+`eta_ir_test`'s three tests moved too, by the program's printed text (`compiledCode`); its refusals are the evaluator's
+words ("a function of 3 argument(s) is given 2", "a table is applied to a function").
+
+## For hamza (decided: option 2, ADR 0213, rangeset-2026-12-06)
+
+**A range carried at run time** (`adr0084_test`'s `TestARangeHasNoRunTimeValue`): Law S (spec/typevalues.md §1) says a
+residual holds no set, and the old reducer refused `loop i = 0, s = 1..2 { …; again(i + 1, s) }; sup(r)`. The evaluator
+accepts it, and even `again(i + 1, if i == 2 { 3..4 } else { s })` with `n` unknown: it carries the one projection the
+program reads, `sup(s)`, as an integer (the printed Go holds 2, then 4). The answers are right; the question is whether a set
+whose value depends on the run is the language's (a step toward "sets as data", open in the rewrite's step 1) or Law S's
+refusal. The test stays on the old route until it is decided. Its neighbour, a definition returning its parameter as a
+`linear` result (`TestALinearResultIsOwned`), is accepted too, and soundly: a `var` initialised from a table takes a copy, so
+the aliasing the old refusal guarded cannot happen (a program built to show it prints 13 on Go and windows, the table
+unchanged).
+
 ## Owed
 
 - `ir/plan`'s planted faults are in no registry (`cmd/plants` lists core, emit, eval, ir and presburger), so none crosses a
@@ -43,8 +68,8 @@ measured); the JVM and JavaScript printers share the plan.
 
 ## Paid and bought
 
-- Lines: `eval.StageNormal` (≈20), `emit/staged_ir_test.go` (≈80), `ir/plan`'s `bufferOrigins` (≈70); the two test files
-  shorter by ≈180.
+- Lines: `eval.StageNormal` (≈20), `emit/staged_ir_test.go` (≈110), `ir/plan`'s `bufferOrigins` (≈70), the store's W5 (≈10)
+  and its test; the moved test files shorter by ≈180.
 - Emission: three texts changed, `examples/big/limbs.oro` on Go, JavaScript and Java, each the spare restored (Go: one
   `make` outside the loop, a `clear` and the swap, where a `make` was inside); its loop in the two forms, measured in Go
   (200 steps, 64 limbs, 5 runs each): 12.9 µs a table per iteration, 7.3 µs the spare, 0.57×, the same answer. Accepted.

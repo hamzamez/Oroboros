@@ -1005,6 +1005,18 @@ func (v *verifier) stmt(s *Stmt) {
 		if len(s.Args) >= 2 {
 			v.flow(s.Args[1], "int", where+"'s index")
 		}
+		// A STORE'S VALUE FLOWS INTO ITS BUFFER'S ELEMENT, by sort as into a declared position: an integer into a table of
+		// truth values was printed as Go's `v[0] = 5` into a []bool, which Go refuses (emitstaged-2026-12-06).
+		// PlantSetValueUnchecked checks only the index, as before.
+		// By KIND, not representation: an integer held in the word, the unsigned word, a range or above the word is one kind,
+		// which the words pass converts between (ADR 0083); a truth value, a text or a number is another.
+		if s.Op == OSet && len(s.Args) >= 3 && !PlantSetValueUnchecked {
+			if el := core.ArrayElem(strings.Replace(v.ty(s.Args[0]), "buffer ", "array ", 1)); el != "" {
+				if a, b := valueKind(el), valueKind(v.ty(s.Args[2])); a != "" && b != "" && a != b {
+					v.add("W5: %%%d is %s and flows into %s's value, which is %s", s.Args[2], v.ty(s.Args[2]), where, el)
+				}
+			}
+		}
 	}
 	// The regions, and W3/W4 at their exits.
 	switch s.Op {
@@ -1323,3 +1335,18 @@ func (v *verifier) secondClass() {
 // PlantSecondClassUnchecked skips W16: an `fn` value used twice then
 // verifies (TestTheVerifierRefusesAFirstClassCallback).
 var PlantSecondClassUnchecked bool
+
+// PlantSetValueUnchecked checks a store's index and not its value (TestAStoresValueIsItsBuffersElement).
+var PlantSetValueUnchecked bool
+
+// valueKind is a value type's kind for a store's W5: "integer", "bool", "string", or "" where it is none of these (a table,
+// a number, a product), which the rule leaves to the others.
+func valueKind(ty string) string {
+	switch {
+	case ty == "bool", ty == "string":
+		return ty
+	case ty == "int", ty == "u64", ty == "big", strings.HasPrefix(ty, "int "):
+		return "integer"
+	}
+	return ""
+}

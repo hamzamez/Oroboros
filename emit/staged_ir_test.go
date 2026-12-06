@@ -2,6 +2,7 @@ package emit_test
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"oroboros/core"
@@ -50,6 +51,33 @@ func decideSrc(t *testing.T, tg *emit.Target, src, def string) decision {
 // or the compiler's refusal.
 func compileOn(t *testing.T, target, src string) ([]*ir.Func, error) {
 	t.Helper()
+	units, err := compileUnits(t, target, src)
+	var out []*ir.Func
+	for _, u := range units {
+		if u.Func != nil {
+			out = append(out, u.Func)
+		}
+	}
+	return out, err
+}
+
+// compiledCode is the text the compiler prints for src's exports on target, in their order, or its refusal.
+func compiledCode(t *testing.T, target, src string) (string, error) {
+	t.Helper()
+	units, err := compileUnits(t, target, src)
+	if err != nil {
+		return "", err
+	}
+	var b strings.Builder
+	for _, u := range units {
+		b.WriteString(u.Code)
+		b.WriteString("\n")
+	}
+	return b.String(), nil
+}
+
+func compileUnits(t *testing.T, target, src string) ([]eval.Unit, error) {
+	t.Helper()
 	emit.ResetImports()
 	tg, err := emit.LoadTargetLayers(target, []string{filepath.Join("..", "targets")}, []string{filepath.Join("..", "lib")})
 	if err != nil {
@@ -63,15 +91,5 @@ func compileOn(t *testing.T, target, src string) ([]*ir.Func, error) {
 	if err != nil {
 		return nil, err
 	}
-	units, err := eval.Compile(tg, r, "t", false, nil)
-	if err != nil {
-		return nil, err
-	}
-	var out []*ir.Func
-	for _, u := range units {
-		if u.Func != nil {
-			out = append(out, u.Func)
-		}
-	}
-	return out, nil
+	return eval.Compile(tg, r, "t", false, nil)
 }

@@ -91,7 +91,10 @@ is bound, but not to a set, before step 2.
 
 **Law S (staging).** A set has no run-time representation, so ⟦P⟧ does not depend on how a set
 argument is written or bound, and erasing every set from a residual changes nothing it computes.
-Consequently **a residual that holds a set is refused**: it would have no meaning to print.
+Consequently **a residual that holds a set is refused**: it would have no meaning to print. It is a law of what staging
+erases, not of how a program is written (ADR 0213): a set bound, passed, carried by a loop the same at every back edge, or
+chosen by a condition staging decides is erased, and a set a run-time condition chooses, a loop changes, or a host is given
+is refused where it would reach run time. Sets as run-time data, which would give reflection, are not the language.
 
 ### 1b. A range as a static argument: `inf` and `sup` (ADR 0084)
 
@@ -100,11 +103,14 @@ A range `lo..hi` may be an argument in a computation, a static value consumed by
 infimum and supremum, which a finite range attains:
 
 ```
-inf(lo..hi) = lo        sup(lo..hi) = hi        (closed integer ends, compared exactly in ℤ)
+inf(lo..hi) = lo        sup(lo..hi) = hi        (closed integer ends, compared exactly in ℤ; lo ≤ hi)
 ```
 
-They are δ-rules of the reducer, static: no target realizes them, and a residual that still holds a
-range, or an `inf` or `sup` of something that is not one, is refused by Law S below. A range is free to
+A range is the set {k ∈ ℤ : lo ≤ k ≤ hi}, ∅ where lo > hi, and ∅ has no least or greatest element (ADR 0090): `inf` and
+`sup` of an empty range are refused. Its ends are known at compile time, since the set is static; a range with an end
+known only at run time would depend on the run, and is refused where it is written (ADR 0213). They are static: no target
+realizes them, and a residual that still holds a range, or an `inf` or `sup` of something that is not one, is refused by
+Law S. A range is free to
 copy, as a λ is, so β substitutes it where `inf` and `sup` can read it. A comparison of two closed
 integers folds exactly in ℤ, a literal past the word included, since its value is a Boolean every
 target holds (ADR 0009 governs the integers a fold would produce). Only ranges pass: membership on a set of

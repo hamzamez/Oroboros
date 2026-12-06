@@ -40,7 +40,10 @@ export fn main() {
 	ir.PlantBothWideningsDead = true
 	_, err := runOn(t, src, "windows")
 	ir.PlantBothWideningsDead = false
-	if err == nil || !strings.Contains(err.Error(), "argument 1 of nat.mul-small~tok is a table whose elements have no fact") {
+	// the widening's fact lost: named at the limb instance's argument by the old realizations, at the comparison that reads
+	// the unbounded value by the evaluator's (realgap-2026-12-06)
+	if err == nil || !strings.Contains(err.Error(), "argument 1 of nat.mul-small~tok is a table whose elements have no fact") &&
+		!strings.Contains(err.Error(), "of [-inf, +inf] against") {
 		t.Errorf("planted: %v", err)
 	}
 }

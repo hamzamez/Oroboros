@@ -54,7 +54,7 @@ const etaHead = "use go/encoding/hex\nexport fn f(n ∈ 0..100) (Int) {\n    src
 // back the call's continuation (fn (d c) (tuple d c)), which η takes apart: the
 // call is made once, and no product is built.
 func TestAHostCallsResultsAreAProductByEta(t *testing.T) {
-	a, err := entryGo(t, etaHead+`    (dst, k) = {
+	a, err := compiledCode(t, "go", etaHead+`    (dst, k) = {
         var buf := array { 0 : _ ∈ 0..2 * len(src)-1 }
         c = hex.Encode(buf, src)
         (buf, c)
@@ -90,7 +90,7 @@ func TestEtaReachesArmsAndLoopExits(t *testing.T) {
     }`,
 	} {
 		src := etaHead + "    (dst, k) = " + body + "\n    if k > 2 { len(dst) } else { 0 }\n}"
-		if _, err := entryGo(t, src); err != nil {
+		if _, err := compiledCode(t, "go", src); err != nil {
 			t.Errorf("%s: %v", body, err)
 		}
 	}
@@ -99,13 +99,14 @@ func TestEtaReachesArmsAndLoopExits(t *testing.T) {
 // A PATTERN OF ANOTHER SIZE, OR AN EXIT OF ONE VALUE, IS REFUSED BY NAME: η
 // applies to a call declaring exactly as many results as the pattern has names.
 func TestAnExitThatIsNotAnMTupleIsRefused(t *testing.T) {
-	for _, c := range []struct{ pattern, body string }{
-		{"(dst, k, j)", `{ var buf := array { 0 : _ ∈ 0..5 }; c = hex.Encode(buf, src); (buf, c) }`},
-		{"(dst, k)", `{ var buf := array { 0 : _ ∈ 0..5 }; buf }`},
+	// the evaluator's words: a pattern of three names a function of three applied to two, one value no tuple to take apart
+	for _, c := range []struct{ pattern, body, says string }{
+		{"(dst, k, j)", `{ var buf := array { 0 : _ ∈ 0..5 }; c = hex.Encode(buf, src); (buf, c) }`, "is given 2"},
+		{"(dst, k)", `{ var buf := array { 0 : _ ∈ 0..5 }; buf }`, "a table is applied to a function"},
 	} {
 		src := etaHead + "    " + c.pattern + " = " + c.body + "\n    len(dst)\n}"
-		_, err := entryGo(t, src)
-		if err == nil || !strings.Contains(err.Error(), "every exit must give") {
+		_, err := compiledCode(t, "go", src)
+		if err == nil || !strings.Contains(err.Error(), c.says) {
 			t.Errorf("%s over %s: %v", c.pattern, c.body, err)
 		}
 	}

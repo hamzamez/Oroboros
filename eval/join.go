@@ -176,6 +176,9 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 		case clo, glob:
 			e.refuse("which function a choice gives is not known before the program runs, and a function is a value of staging " +
 				"(closures-direction.md): apply it in each arm")
+		case set:
+			e.refuse("which set a choice gives is not known before the program runs, and a set is a static value with no value at " +
+				"run time (Law S, ADR 0213): read what is wanted of it in each arm")
 		case tab, graph, rule:
 			ts := tables(vs)
 			// what is no table beside a table is a disagreement of kinds, refused by its reason: the join's fixed point is a

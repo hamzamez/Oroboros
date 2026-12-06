@@ -722,7 +722,7 @@ func (e *ev) prim(name string, as []Val) Val {
 		case "inf", "sup":
 			return e.end(name, as)
 		case "..":
-			return tup{as}
+			return e.rangeSet(as)
 		case "abandon":
 			e.refuse("this target has no way to stop the program")
 		}
@@ -1050,8 +1050,50 @@ func (e *ev) insertedInto(m mapv, was []Val, x Val) {
 	e.mapIns[d.v] = xs
 }
 
-// end is a range's least or greatest element.
+// rangeSet is lo..hi in a computation (ADR 0213): A RANGE IS A STATIC SET, {k ∈ ℤ : lo ≤ k ≤ hi}, ∅ where lo > hi, the
+// evaluator's static set value, which has no atoms, so nothing carries it to run time: a choice of two ranges by a run-time
+// condition, a loop's range that changes, a range given to a host, each takes a value's atoms and is refused there in Law S's
+// words (spec/typevalues.md §1). An end known only at run time makes a set that depends on the run, refused where it is
+// written. It had been the pair of its ends, which the products' machinery carried to run time, ∅ given ends with it.
+// PlantRangeAsPair makes it the pair again.
+func (e *ev) rangeSet(as []Val) Val {
+	if PlantRangeAsPair || len(as) != 2 {
+		return tup{as}
+	}
+	lo, ok1 := intOf(e.read(as[0]))
+	hi, ok2 := intOf(e.read(as[1]))
+	if !ok1 || !ok2 {
+		e.refuse("%s..%s is a range, a set of integers, a static value: its ends are known at compile time, and %s is known only at "+
+			"run time, so the set would depend on the run (Law S, spec/typevalues.md §1, ADR 0213)",
+			e.showVal(as[0]), e.showVal(as[1]), map[bool]string{true: e.showVal(as[1]), false: e.showVal(as[0])}[ok1])
+	}
+	return set{"int " + lo.String() + " " + hi.String()}
+}
+
+// PlantRangeAsPair reads lo..hi as the pair of its ends, as before ADR 0213 (TestARangeIsAStaticSet).
+var PlantRangeAsPair bool
+
+// end is a range's least or greatest element: a static range's literal ends (ADR 0213), ∅ having none (ADR 0090); and in a
+// formula, where a range is the pair of its ends and they may be terms, the pair's.
 func (e *ev) end(name string, as []Val) Val {
+	// A STATIC RANGE'S ENDS ARE ITS LITERALS, and ∅ has none (ADR 0090, 0213)
+	if s, ok := e.read(as[0]).(set); ok {
+		// the ends as written, `int lo hi`, a reversed pair ∅'s (IntRangeBig reads that as no range)
+		f := strings.Fields(s.ty)
+		lo, ok1 := new(big.Int).SetString(fieldAt(f, 1), 10)
+		hi, ok2 := new(big.Int).SetString(fieldAt(f, 2), 10)
+		if len(f) != 3 || f[0] != "int" || !ok1 || !ok2 {
+			e.refuse("%s takes a range with both ends, and %s is none", name, core.ShowSet(s.ty))
+		}
+		if lo.Cmp(hi) > 0 && !PlantEmptyRangeEnd {
+			e.refuse("%s(%s) is of a range, which has a %s element only where it is not empty, and %s is empty", name,
+				core.ShowSet(s.ty), map[string]string{"inf": "least", "sup": "greatest"}[name], core.ShowSet(s.ty))
+		}
+		if name == "inf" {
+			return num{lo}
+		}
+		return num{hi}
+	}
 	if r, ok := as[0].(tup); ok && len(r.vs) == 2 {
 		if name == "inf" {
 			return r.vs[0]
@@ -1338,3 +1380,13 @@ var PlantSpecComputed bool
 
 // PlantFoldImpure folds a language operator at constants whatever its primitive's purity (TestAFoldIsBetweenPureTerms).
 var PlantFoldImpure bool
+
+// PlantEmptyRangeEnd gives ∅ its written ends, as before: sup(3..1) is 1 (TestARangeIsAStaticSet).
+var PlantEmptyRangeEnd bool
+
+func fieldAt(f []string, i int) string {
+	if i < len(f) {
+		return f[i]
+	}
+	return ""
+}

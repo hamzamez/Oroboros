@@ -948,8 +948,9 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
 - **Provability**, by the evaluator since the switch (2026-12-05), each instance counted, a definition inlined at each call
-  counted at each (5(c), once per definition, is plan item 5): **17,770 of 17,772** integer operations proven inside their
-  target's word, the two left a host map's count (`wordcount` on Go and the JVM); **2,564 of 2,885** loops proven to terminate.
+  counted at each (5(c), once per definition, is plan item 5): **15,533 of 15,535** integer operations proven inside their
+  target's word, the two left a host map's count (`wordcount` on Go and the JVM; 17,770 of 17,772 until a codec's width was static, ADR 0213,
+  the 2,237 operations on it gone, [rangeset](gauntlet/results/rangeset-2026-12-06.md)); **2,564 of 2,885** loops proven to terminate.
   The 321 left are the old compiler's 318 below, four fewer, and seven more counts of five windows programs' kept loops,
   now inlined and counted at each call (`cmp`, `roundtrip`, `bsearch`, `twosum`, `pe`; `eval.txt`'s LESS). The old compiler's, the baseline before the switch: **14,335 of
   14,349** operations (the browser's pair the double word's theory since
@@ -1457,6 +1458,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | Legality is decided before a representation is chosen: an operation the decision proved is Held through ρ (the double word, the unsigned word, the theory's expansion); an operation whose operand a residue changed is the ring's, `wrap`, ascribed its proven fact; a closed constant of U beside a residue or a value of U is U's literal; extends 0089 | [0210](docs/decisions/0210-legality-is-decided-before-a-representation-is-chosen.md) |
 | A closed constant in U is the unsigned word's literal where the target realizes U: no supply to the rung, spelled exactly where an exact value demands it; the four exceptions beside the old rule removed; amends 0210 | [0211](docs/decisions/0211-a-closed-constant-in-u-is-the-unsigned-words-literal.md) |
 | A normal form is the evaluator's residual, read back in J: `cmd/oro` stages each export by the evaluator to IR_A and reifies it into a core term printed by `core.ShowTerm` (NbE); a value bound where the residual needs it (ADR 0071 read backwards); built, normalform-2026-12-05, with the laws of a Boolean choice and its commuting conversions in the evaluator; the old reducer's deletion next | [0212](docs/decisions/0212-a-normal-form-is-the-evaluators-residual-read-back-in-j.md) |
+| A range is a static set, `lo..hi` {k : lo ≤ k ≤ hi}, ∅ where lo > hi: erased by staging wherever it is (bound, passed, a loop's unchanging variable, a choice staging decides), refused where it would reach run time (a run-time choice of ranges, a run-time end) and ∅ has no `inf` or `sup`; Law S as erasure, sets as data (reflection) a maybe | [0213](docs/decisions/0213-a-range-is-a-static-set-and-erased-or-refused.md) |
 
 ## Build commands
 

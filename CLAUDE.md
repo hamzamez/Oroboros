@@ -120,8 +120,11 @@ no representation), findings 240 and 241 fixed; ι as data begun ([iota-research
 before step 3. What follows below is the old compiler's state and the plan that waits for the rewrite.
 
 **The current assessment is [assessment-2026-12-06.md](docs/assessment-2026-12-06.md)** (due by count; its plan begun at once,
-hamza: "Carry on, I'll review later"): 1. the realizations' last gap, then their switch by ADR 0207's gate; 2. `ir`'s tests onto the
-evaluator (`ir_test`); 3. `emit`'s 37 old-layer test files, each rule's witness moved first; 4. the reducer deleted (step 5's exit);
+hamza: "Carry on, I'll review later"): 1. the realizations' last gap, then their switch by ADR 0207's gate; 2. ~~`ir`'s tests onto the
+evaluator~~ done ([viagen](gauntlet/results/viagen-2026-12-06.md), [irtext](gauntlet/results/irtext-2026-12-06.md): every `ir` test reads `cmd/gen`
+through the IR's text, IR_A's text whole, P4 on the evaluator's path, a λ's region converted by the words pass, a variableless
+loop no longer counted as halting; owed, the census of faults the shipping path no longer reaches, a literal with a run-time
+element built again at each read); 3. `emit`'s 37 old-layer test files, each rule's witness moved first; 4. the reducer deleted (step 5's exit);
 5. `balance.py` counts `eval/`; 6. 5(c); Q. `-timing`. **The one before, [assessment-2026-12-04.md](docs/assessment-2026-12-04.md)** (due by count, 30 commits): step 5
 under way, 5(a) done, 5(d) tried and its list closed ([stepfive](gauntlet/results/stepfive-2026-12-03.md) §(d): the IR's text, U
 to the claims' prover, memory, the Go library's acceptance programs with one wrong answer found and fixed, a lent static table

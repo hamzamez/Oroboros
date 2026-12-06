@@ -3,43 +3,18 @@ package emit_test
 import (
 	"strings"
 	"testing"
-
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/ir"
 )
 
-// A DEFINITION'S CONTRACT IS CHECKED AT ITS CALLS (ADR 0028). Each test runs the
-// pipeline's own two steps — reduce with the contracts installed, then
-// DischargeRequires — on the Go target, and each pins one rule with a program
-// whose verdict changes when the rule is removed.
+// A DEFINITION'S CONTRACT IS CHECKED AT ITS CALLS (ADR 0028). Each test pins one rule with a program whose verdict changes when
+// the rule is removed, compiled by the compiler that ships. These ran the old pipeline's two steps, reduce with the contracts
+// marked and DischargeRequires; its test that the marks change nothing they do not check (TestTheMarksLeaveTheResidualUnchanged)
+// was of the reducer's marks, and retired with them: a claim is a statement of IR_A now (ADR 0204), decided with the rest.
 
-// dischargeGo reduces the program's first export with its contracts marked and
-// discharges them, returning the stripped residual or the refusal.
-func dischargeGo(t *testing.T, src string) (*core.Term, error) {
+// dischargeGo is src compiled on Go, answering its refusal (compileOn).
+func dischargeGo(t *testing.T, src string) (struct{}, error) {
 	t.Helper()
-	tg := goNative(t)
-	forms, err := core.Read(src)
-	if err != nil {
-		t.Fatal(err)
-	}
-	prog, _, err := tg.LoadProgram(forms)
-	if err != nil {
-		t.Fatal(err)
-	}
-	env, err := tg.Env(prog)
-	if err != nil {
-		t.Fatal(err)
-	}
-	reqs := emit.InstallRequires(env, prog)
-	q := prog.Exports[0]
-	nf, err := core.Normalize(prog.Defs[q], env, core.DefaultFuel)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return emit.DischargeRequires(reqs, tg, q, prog.Sigs[q], nf, func(x *core.Term) (*core.Term, error) {
-		return ir.DischargeRanges(tg, prog.Sigs[q], x)
-	})
+	_, err := compileOn(t, "go", src)
+	return struct{}{}, err
 }
 
 // A RANGE, AT A CALL: an argument the caller cannot keep inside the declared
@@ -80,11 +55,9 @@ export fn f(h ∈ 0..2^64-1, l ∈ 0..2^64-1) (Int) { d(b.Rem64(h, l, 1000000000
 	}
 }
 
-// ABOVE THE WORD, A RANGE IS ITS BIT LENGTH. `fact`'s declared result is
-// enforced as "at most 201 bits", and the argument it feeds declares the same
-// type: the two are one set only when both are read at bit length. A narrower
-// argument range is not implied, and is refused.
-func TestARangeAboveTheWordIsItsBitLength(t *testing.T) {
+// ABOVE THE WORD, A RANGE IS EXACT (ADR 0179, which replaced ADR 0029's bit length): `fact(25 + n)` is at most 40!, about
+// 2^159, which is in a parameter declared 0..2^200 and not in one declared 0..2^100, which is refused.
+func TestARangeAboveTheWordIsExact(t *testing.T) {
 	const src = `fn fact(n ∈ 0..40) (0..2^200) {
     loop acc = 1, i = 2 { i > n -> acc; else -> again(acc * i, i + 1) }
 }
@@ -96,13 +69,13 @@ export fn f(n ∈ 0..15) (Int) { render(fact(25 + n)) }`
 	if _, err := dischargeGo(t, plantOnce(t, src, "RANGE", "2^100")); err == nil {
 		t.Error("a 201-bit result does not fit a 101-bit parameter")
 	}
-	// Where bit length and exactness DISAGREE: a result declared up to 2^201 − 1
-	// into a parameter declared up to 2^200. Exactly, [0, 2^201 − 1] ⊄ [0, 2^200];
-	// by enforcement both are "at most 201 bits", one set.
+	// Where bit length and exactness DISAGREED: a result declared up to 2^201 − 1 into a parameter declared up to 2^200. ADR
+	// 0029 accepted it as one set of 201 bits; exactly, what the call owes is of the value its argument is, at most 40!, which
+	// is in 0..2^200 whatever fact's header says, so it is accepted for that reason now.
 	wider := plantOnce(t, plantOnce(t, src, "RANGE", "2^200"),
 		"fn fact(n ∈ 0..40) (0..2^200)", "fn fact(n ∈ 0..40) (0..2^201-1)")
 	if _, err := dischargeGo(t, wider); err != nil {
-		t.Errorf("two ranges of one bit length are one set above the word: %v", err)
+		t.Errorf("40! is in 0..2^200, whatever fact's wider claim: %v", err)
 	}
 }
 
@@ -138,41 +111,6 @@ func TestAnInfiniteRangesFiniteSideIsChecked(t *testing.T) {
 	}
 }
 
-// THE MARKS CHANGE NOTHING THEY DO NOT CHECK. A where-mark sits on a call's
-// result, so a result that is a tuple — applied to its eliminator — or a literal
-// a fold must see is hoisted past; once discharged and stripped, the residual is
-// the one reduction gives with no contracts installed.
-func TestTheMarksLeaveTheResidualUnchanged(t *testing.T) {
-	const src = `fn dm(a ∈ Int, b ∈ Int) (Int × Int) where 0 < b { (a / b, a % b) }
-fn two(x ∈ 0..9) (Int) where 0 <= x { 2 }
-export fn f(a ∈ 0..100, b ∈ 1..100) (Int) { ({ (q, r) = dm(a, b); q + r }) + two(3) * two(a % 10) }`
-	tg := goNative(t)
-	forms, err := core.Read(src)
-	if err != nil {
-		t.Fatal(err)
-	}
-	prog, _, err := core.Load(forms)
-	if err != nil {
-		t.Fatal(err)
-	}
-	// The plain residual: the same reduction with no contract in the
-	// environment, so no mark is ever placed.
-	plain, _ := tg.Env(prog)
-	plain.Requires, plain.Wheres, plain.Sorts = nil, nil, nil
-	want, err := core.Normalize(prog.Defs["f"], plain, core.DefaultFuel)
-	if err != nil {
-		t.Fatal(err)
-	}
-	got, err := dischargeGo(t, src)
-	if err != nil {
-		t.Fatal(err)
-	}
-	// the typing marks are the checker's (ADR 0154), and denote their bodies
-	if got = emit.EraseTypingMarks(got); got.String() != want.String() {
-		t.Errorf("the discharged residual differs from the plain one:\n got  %s\n want %s", got, want)
-	}
-}
-
 // THE SIGN IS PART OF A PARAMETER'S SET, as an obligation at a call: a negative
 // value is not in `(int 0 (pow 2 200))`, whether it arrives as a literal or as
 // an interval the analysis found.
@@ -194,30 +132,23 @@ func TestTheSignIsPartOfAParametersSet(t *testing.T) {
 	}
 }
 
-// A DECLARED RESULT ABOVE THE WORD TELLS ONLY WHAT THE PROGRAM ENFORCES. The
-// bound is one per program, so `h`'s declared 2^100 is checked at the program's
-// 2^201, and h may return 2^150: read as its own type, the ascription proved
-// g's obligation falsely, and g received 2^150 (ADR 0028's reading, corrected
-// by ADR 0029). A result as wide as the program's widest type still proves one.
-func TestADeclaredResultIsAFactAboutTheProgramsSet(t *testing.T) {
-	const src = `fn h(n ∈ 0..1) (0..2^100) { (2^150) * (n + 1) }
+// A DECLARED RESULT ABOVE THE WORD IS A CLAIM LIKE ANY OTHER (ADR 0179, amending 0029): every end of its set is decided at the
+// definition, exactly at any size. Under ADR 0029 the bound was one per program, so `h`'s declared 2^100 was checked only at
+// the program's 2^201 and h returned 2^150 into g's 0..2^100; now h's false claim is refused where it is made, whatever the
+// program's widest set, and a true one proves g's obligation.
+func TestADeclaredResultAboveTheWordIsDecidedExactly(t *testing.T) {
+	const src = `fn h(n ∈ 0..1) (0..2^100) { (2^POW) * (n + 1) }
 fn g(x ∈ 0..2^100) (0..2^200) { x + 0 }
-export fn calc(n ∈ 0..1) (0..2^WIDEST) { g(h(n)) }`
-	if _, err := dischargeGo(t, plantOnce(t, src, "WIDEST", "200")); err == nil || !strings.Contains(err.Error(), "g's parameter x") {
-		t.Errorf("h's 2^100 is enforced only at the program's 2^201; got %v", err)
+export fn calc(n ∈ 0..1) (0..2^200) { g(h(n)) }`
+	if _, err := dischargeGo(t, plantOnce(t, src, "POW", "150")); err == nil || !strings.Contains(err.Error(), "result <= 1267650600228229401496703205376") {
+		t.Errorf("h's 2^150 against its 0..2^100 must be refused where it is claimed; got %v", err)
 	}
-	// With nothing wider than 2^100 in the program, E_P = [0, 2^101) = g's set.
-	one := plantOnce(t, plantOnce(t, src, "WIDEST", "100"),
-		"fn g(x ∈ 0..2^100) (0..2^200)", "fn g(x ∈ 0..2^100) (0..2^100)")
-	if _, err := dischargeGo(t, one); err != nil {
-		t.Errorf("one bound in the program: the ascription is its set: %v", err)
+	if _, err := dischargeGo(t, plantOnce(t, src, "POW", "99")); err != nil {
+		t.Errorf("h's 2^99 · (n + 1) is in 0..2^100, which proves g's parameter: %v", err)
 	}
-	// And the sign: once the program enforces (−2^101, 2^101), h's non-negative
-	// declaration is not enforced as non-negative, so it proves nothing about
-	// g's [0, 2^101).
-	signed := plantOnce(t, one, "export fn calc(n ∈ 0..1) (0..2^100)",
-		"export fn calc(n ∈ 0..1) (-2^100..2^100)")
-	if _, err := dischargeGo(t, signed); err == nil || !strings.Contains(err.Error(), "g's parameter x") {
-		t.Errorf("a signed program's ascription does not prove a non-negative set; got %v", err)
+	// and a signed program changes nothing: the claim is h's own
+	signed := plantOnce(t, plantOnce(t, src, "POW", "150"), "export fn calc(n ∈ 0..1) (0..2^200)", "export fn calc(n ∈ 0..1) (-2^200..2^200)")
+	if _, err := dischargeGo(t, signed); err == nil || !strings.Contains(err.Error(), "result <= 1267650600228229401496703205376") {
+		t.Errorf("a signed program's widest set does not make h's false claim true; got %v", err)
 	}
 }

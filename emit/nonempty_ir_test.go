@@ -4,7 +4,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
 	"oroboros/ir"
 )
 
@@ -44,19 +43,23 @@ func TestANonEmptyStringIsDecidedByItsHomomorphism(t *testing.T) {
 			t.Errorf("%s: want it refused naming its claim, got %v", what, err)
 		}
 	}
-	// THE PLANTED FAULT: λ is the equation's negation and nothing reads it so, and a
-	// literal's own text is then no reason
-	emit.PlantNotEmptyUnread = true
-	if err := legalGo(t, g+accepted["one side of a ++"]); err == nil {
-		t.Errorf("with `s != \"\"` read as no homomorphism `s ++ \"a\"` is still proven non-empty: the case cannot fail")
-	}
-	emit.PlantNotEmptyUnread = false
-	// THE PLANTED FAULT: a name's finitely many values forgotten, so the
-	// literal table's read is unknown
-	emit.PlantChoicesUnread = true
-	defer func() { emit.PlantChoicesUnread = false }()
-	if err := legalGo(t, g+accepted["a literal table"]); err == nil {
-		t.Errorf("with the table's entries unread its read is still proven non-empty: the case cannot fail")
+	// THE PLANTED FAULTS, where the compiler that ships keeps each rule (ir/strpred.go, ir/prove.go): a concatenation read as
+	// an atom, not by its sides; a literal table's read as an atom, not one of its entries; and the target's string equality
+	// read as a proposition of its own, not the equation it realizes, which refused every guard above until
+	// emitstaged-2026-12-06 (the old layer's PlantNotEmptyUnread and PlantChoicesUnread join the census)
+	for _, c := range []struct {
+		plant *bool
+		what  string
+	}{
+		{&ir.PlantConcatUnread, "one side of a ++"},
+		{&ir.PlantTableEntriesUnread, "a literal table"},
+		{&ir.PlantDiagonalCallOpaque, "a guard"},
+	} {
+		*c.plant = true
+		if err := legalGo(t, g+accepted[c.what]); err == nil {
+			t.Errorf("%s: with its rule planted away it is still proven non-empty: the case cannot fail", c.what)
+		}
+		*c.plant = false
 	}
 }
 
@@ -75,13 +78,9 @@ func TestEqualityTypesWhatItCompares(t *testing.T) {
 			t.Errorf("%s: want it accepted, got %v", src, err)
 		}
 	}
-	ir.PlantParamSortFromUse = true
-	defer func() { ir.PlantParamSortFromUse = false }()
-	for _, src := range programs {
-		if err := legalGo(t, src); err == nil || !strings.Contains(err.Error(), "Δ_S") {
-			t.Errorf("%s: with a parameter typed by its uses alone, want it refused by its sort, got %v: the case cannot fail", src, err)
-		}
-	}
+	// THE PLANTED FAULT, ir.PlantParamSortFromUse, is the old pipeline's (ir.Entry): the compiler that ships types an entry's
+	// parameter by its declaration twice over (its IR type, b.Declare, and its sort), so a fault in one is masked by the other,
+	// and the site is in the census of faults its path does not reach (emitstaged-2026-12-06)
 }
 
 // alloc(t) IS t, EXTENSIONALLY (ADR 0115; the book's finding 132): a literal's length and entries are the
@@ -100,9 +99,11 @@ func TestAllocIsItsArgument(t *testing.T) {
 			t.Errorf("%s: want it refused by f's `where`, got %v", what, err)
 		}
 	}
-	emit.PlantAllocOpaque = true
-	defer func() { emit.PlantAllocOpaque = false }()
-	if err := legalGo(t, ok); err == nil || !strings.Contains(err.Error(), "f requires ∃") {
-		t.Errorf("with alloc opaque, want it refused by f's `where`, got %v: the case cannot fail", err)
+	// THE PLANTED FAULT: alloc of a literal is its table of constants (eval's alloc, ADR 0209), whose facts are its literal's;
+	// declared instead (ir.PlantGlobalFactsDeclared), nothing is known of its entries and the call is refused
+	ir.PlantGlobalFactsDeclared = true
+	defer func() { ir.PlantGlobalFactsDeclared = false }()
+	if err := legalGo(t, ok); err == nil {
+		t.Errorf("with the literal's facts unread, want it refused, got %v: the case cannot fail", err)
 	}
 }

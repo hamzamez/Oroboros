@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
+	"oroboros/ir"
 )
 
 // A C STRING IS THE KERNEL OF ν (ADR 0091). `where nulfree(s)` is the C-string
@@ -38,8 +38,8 @@ func TestACStringIsTheKernelOfNu(t *testing.T) {
 	}
 
 	// THE PLANTED FAULT: a literal read as NUL-free without its scalars.
-	emit.PlantNulFault = true
-	defer func() { emit.PlantNulFault = false }()
+	ir.PlantLiteralScalarsUnread = true // ir/strpred.go's strLit; the old layer's emit.PlantNulFault joins the census
+	defer func() { ir.PlantLiteralScalarsUnread = false }()
 	if err := legalGo(t, g+refused["a literal holding a NUL"]); err != nil {
 		t.Errorf("with every literal read as NUL-free the program should be accepted, so the test reaches the rule; got %v", err)
 	}

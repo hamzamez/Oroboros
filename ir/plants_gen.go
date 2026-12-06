@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 341 planted faults, registered so that a memo can key on the active ones.
+// 346 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddressInferred":              &PlantAddressInferred,
@@ -58,6 +58,7 @@ func init() {
 		"PlantCoercionBorrows":              &PlantCoercionBorrows,
 		"PlantComponentEnsuresIgnored":      &PlantComponentEnsuresIgnored,
 		"PlantComponentSetByIntervals":      &PlantComponentSetByIntervals,
+		"PlantConcatUnread":                 &PlantConcatUnread,
 		"PlantConeNotClosed":                &PlantConeNotClosed,
 		"PlantConjunctUnnamed":              &PlantConjunctUnnamed,
 		"PlantConstKindUnchecked":           &PlantConstKindUnchecked,
@@ -71,6 +72,7 @@ func init() {
 		"PlantDecimalAlwaysBig":             &PlantDecimalAlwaysBig,
 		"PlantDecimalAtDoubleRounded":       &PlantDecimalAtDoubleRounded,
 		"PlantDiagonalAsInteger":            &PlantDiagonalAsInteger,
+		"PlantDiagonalCallOpaque":           &PlantDiagonalCallOpaque,
 		"PlantDiagonalIsAWords":             &PlantDiagonalIsAWords,
 		"PlantDiagonalOfReferences":         &PlantDiagonalOfReferences,
 		"PlantDiagonalSidesApart":           &PlantDiagonalSidesApart,
@@ -153,6 +155,8 @@ func init() {
 		"PlantLentSuccessorStale":           &PlantLentSuccessorStale,
 		"PlantLiftUnmarked":                 &PlantLiftUnmarked,
 		"PlantLimbsBeyondWidth":             &PlantLimbsBeyondWidth,
+		"PlantLiteralScalarsUnread":         &PlantLiteralScalarsUnread,
+		"PlantLiteralUTF8Valid":             &PlantLiteralUTF8Valid,
 		"PlantLoopExitInside":               &PlantLoopExitInside,
 		"PlantLoopThresholdFault":           &PlantLoopThresholdFault,
 		"PlantLowerFramesLeft":              &PlantLowerFramesLeft,
@@ -292,6 +296,7 @@ func init() {
 		"PlantStrideSwapped":                &PlantStrideSwapped,
 		"PlantStructCellArmsUnread":         &PlantStructCellArmsUnread,
 		"PlantTableEndsUnread":              &PlantTableEndsUnread,
+		"PlantTableEntriesUnread":           &PlantTableEntriesUnread,
 		"PlantTableFieldWide":               &PlantTableFieldWide,
 		"PlantTableIsAWord":                 &PlantTableIsAWord,
 		"PlantTableNoDouble":                &PlantTableNoDouble,

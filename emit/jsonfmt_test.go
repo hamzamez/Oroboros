@@ -3,7 +3,6 @@ package emit_test
 import (
 	"testing"
 
-	"oroboros/core"
 	"oroboros/emit"
 )
 
@@ -19,29 +18,24 @@ import (
 // Same failure mode as bigrep-2026-09-02's, which found bounded-by-default
 // "enforced on three targets and vacuous on the fourth" — arriving at a
 // CONSTRUCT this time instead of at a target. Found by writing a tool
-// (jsonfmt-2026-09-07), one day after the construct shipped.
+// (jsonfmt-2026-09-07), one day after the construct shipped. Staged by the
+// compiler that ships (decideSrc), the file read by the library's `os.ReadFile`.
 func TestBoundedByDefaultReachesIntoAContinuation(t *testing.T) {
-	tg, err := emit.LoadTarget("../targets/go")
+	tg, err := emit.LoadTargetLayers("go", []string{"../targets"}, []string{"../lib"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	// The same loop, once directly and once under `os.ReadFile`'s continuation.
-	// `(go.* a n)` on an unbounded `n` cannot be proven in-window either way.
+	// `a * n` on an unbounded `n` cannot be proven in the word either way.
 	loop := func(n string) string {
-		return "loop a = 1, k = 0 { go.`>=`(k, 40) -> a; else -> again(go.`*`(a, " + n + "), go.`+`(k, 1)) }"
+		return "loop a = 1, k = 0 { k >= 40 -> a; else -> again(a * " + n + ", k + 1) }"
 	}
 	for _, c := range []struct{ what, src string }{
-		{"directly", "fn(n) { " + loop("n") + " }"},
-		{"in a continuation",
-			"fn() { (b, e) = `go/os`.ReadFile(\"f\"); " + loop("go.len(b)") + " }"},
+		{"directly", "fn f(n ∈ Int) (Int) { " + loop("n") + " }"},
+		{"in a continuation", "use os\nuse result\nfn f() (Int) {\n    case os.ReadFile(\"f\") { result.'err(k) -> 0; result.'ok(b) -> " +
+			loop("len(b)") + " }\n}"},
 	} {
-		read, err := core.ReadTerm(c.src)
-		if err != nil {
-			t.Fatalf("%s: read: %v", c.what, err)
-		}
-		// The host call with several results is the raw one (retract.go).
-		term := core.Rename(read, map[string]string{"go/os.ReadFile": emit.RawName("go/os.ReadFile")})
-		rep := decideOn(t, tg, nil, term)
+		rep := decideSrc(t, tg, c.src, "f")
 		if rep.Ops == 0 {
 			t.Fatalf("%s: NOTHING WAS COUNTED. The walk never reached the "+
 				"arithmetic, so ADR 0019 is vacuous here and any program "+

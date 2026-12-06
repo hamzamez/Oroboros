@@ -6,7 +6,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
 	"oroboros/emit"
 )
 
@@ -27,12 +26,9 @@ func TestLengthIsBounded(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		src := "fn(a) { loop i = 0 { " + c.op + ".`>=`(i, len(a)) -> i; else -> again(" + c.op + ".`+`(i, 1)) } }"
-		term, err := core.ReadTerm(src)
-		if err != nil {
-			t.Fatalf("%s: read: %v", c.op, err)
-		}
-		rep := decideOn(t, tg, nil, term)
+		// staged by the evaluator (decideSrc), its table a parameter of no stated length
+		src := "fn f(a ∈ Array(0..255)) (Int) { loop i = 0 { i >= len(a) -> i; else -> again(i + 1) } }"
+		rep := decideSrc(t, tg, src, "f")
 
 		if rep.Ops == 0 {
 			t.Fatalf("%s: nothing was counted, so this test proves nothing", c.op)

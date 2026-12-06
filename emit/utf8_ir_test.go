@@ -4,7 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
+	"oroboros/eval"
+	"oroboros/ir"
 )
 
 // VALID UTF-8 IS RECOGNIZED BY ITS MONOID (ADR 0112, strings.md §11).
@@ -41,10 +42,17 @@ func TestValidUTF8IsRecognizedByItsMonoid(t *testing.T) {
 		}
 	}
 
-	// THE PLANTED FAULT: a literal read as valid without φ.
-	emit.PlantUTF8Fault = true
-	defer func() { emit.PlantUTF8Fault = false }()
+	// THE PLANTED FAULTS, where the compiler that ships keeps each rule: a literal read as valid without φ (ir/strpred.go; the
+	// old layer's emit.PlantUTF8Fault joins the census), and a literal table left the compiler's, no term of the logic, at the
+	// call's condition (eval/claim.go's holds), which refused every literal above until emitstaged-2026-12-06
+	ir.PlantLiteralUTF8Valid = true
 	if err := legalGo(t, g+refused["an overlong"]); err != nil {
 		t.Errorf("with every literal read as valid the overlong should be accepted, so the test reaches φ; got %v", err)
+	}
+	ir.PlantLiteralUTF8Valid = false
+	eval.PlantWhereTablesUnmade = true
+	defer func() { eval.PlantWhereTablesUnmade = false }()
+	if err := legalGo(t, g+accepted["ASCII"]); err == nil || !strings.Contains(err.Error(), "not decided") {
+		t.Errorf("with the literal left unmade its condition should be undecided, so the test sees the rule; got %v", err)
 	}
 }

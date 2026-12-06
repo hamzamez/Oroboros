@@ -6,8 +6,6 @@ import (
 
 	"oroboros/core"
 	"oroboros/emit"
-	"oroboros/ir"
-	"oroboros/ir/golang"
 )
 
 // AN OBSERVER AT A HOST PARAMETER (ADR 0069, emit/observer.go): a pure host call
@@ -120,35 +118,19 @@ func TestAnObserverAfterAStoreIsAReadAfterAMove(t *testing.T) {
 	}
 }
 
-// printsGo runs the drivers' pipeline on src's first export and returns the Go.
+// printsGo is src's Go as the compiler that ships prints it (compiledCode).
 func printsGo(t *testing.T, src string) string {
 	t.Helper()
-	tg := goNative(t)
-	prog, nf, err := normalizeOn(t, tg, src)
-	if err != nil {
-		t.Fatal(err)
-	}
-	name := prog.Exports[0]
-	f, _, err := ir.Entry(tg, name, name, prog.Sigs[name], nf, allProgSigs(prog), false, nil)
+	out, err := compiledCode(t, "go", src)
 	if err != nil {
 		t.Fatalf("refused: %v", err)
-	}
-	out, err := golang.FromFunc(tg, f)
-	if err != nil {
-		t.Fatalf("not printed: %v", err)
 	}
 	return out
 }
 
-// refusedGo is the pipeline's refusal of src, or nil.
+// refusedGo is the compiler's refusal of src on Go, or nil.
 func refusedGo(t *testing.T, src string) error {
 	t.Helper()
-	tg := goNative(t)
-	prog, nf, err := normalizeOn(t, tg, src)
-	if err != nil {
-		return err
-	}
-	name := prog.Exports[0]
-	_, _, err = ir.Entry(tg, name, name, prog.Sigs[name], nf, allProgSigs(prog), false, nil)
+	_, err := compiledCode(t, "go", src)
 	return err
 }

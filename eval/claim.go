@@ -335,6 +335,22 @@ func (e *ev) what(p *ir.Prop, args []ir.V) string {
 // holds owes or assumes a condition at arguments.
 func (e *ev) holds(c clo, as []Val, of string, assumed bool) {
 	p, args, why := e.formula(func() Val { return e.apply(clo{lam: c.lam, env: c.env}, as) })
+	// A TABLE OF THE COMPILER'S IS A TABLE IN A CONDITION, as at a set (tableIn): a literal argument is no term of the logic until
+	// it is made, the table of constants whose facts are its literal's (ADR 0209). `g(array { 104, 105 })` at `where
+	// utf8_valid(b)` was refused as "not decided", a correct program (emitstaged-2026-12-06). PlantWhereTablesUnmade.
+	if p == nil && !assumed && !PlantWhereTablesUnmade {
+		made, any := make([]Val, len(as)), false
+		for i, a := range as {
+			made[i] = a
+			switch t := e.read(a).(type) {
+			case graph, rule, seg:
+				made[i], any = e.table(t), true
+			}
+		}
+		if any {
+			p, args, why = e.formula(func() Val { return e.apply(clo{lam: c.lam, env: c.env}, made) })
+		}
+	}
 	switch {
 	case p == nil && assumed:
 		if os.Getenv("ORO_DEF") != "" {
@@ -1299,3 +1315,7 @@ var PlantModeTakesValue bool
 
 // PlantEntryAnyValue lets a tuple, and a scalar, into any host element type, as before (TestEveryOneValueTypeEntersTheEmptyInterface).
 var PlantEntryAnyValue bool
+
+// PlantWhereTablesUnmade decides a call's condition over a literal table as it is, which the logic cannot read (emit's
+// TestValidUTF8IsRecognizedByItsMonoid).
+var PlantWhereTablesUnmade bool

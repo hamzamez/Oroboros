@@ -8,7 +8,6 @@ import (
 	"oroboros/core"
 	"oroboros/emit"
 	"oroboros/ir"
-	"oroboros/ir/golang"
 	"oroboros/ir/plan"
 )
 
@@ -86,44 +85,26 @@ export fn f(n ∈ 0..20) (Int) {
 	}
 }
 
+// emitGo is src compiled by the compiler that ships on tg as the test has set it (BigRepr, ShiftWidth), every export's Go; name
+// is the old route's, kept for the callers.
 func emitGo(t *testing.T, tg *emit.Target, src, name string) string {
 	t.Helper()
-	forms, err := core.Read(src)
+	units, err := compileUnitsOn(t, tg, src)
 	if err != nil {
 		t.Fatal(err)
 	}
-	prog, _, err := core.Load(forms)
-	if err != nil {
-		t.Fatal(err)
+	var b strings.Builder
+	for _, u := range units {
+		b.WriteString(u.Code + "\n")
 	}
-	env, err := tg.Env(prog)
-	if err != nil {
-		t.Fatal(err)
-	}
-	nf, err := core.Normalize(prog.Defs[name], env, core.DefaultFuel)
-	if err != nil {
-		t.Fatal(err)
-	}
-	// THE DRIVERS' PIPELINE (ir.Entry): the rung above the word, the decision,
-	// and the shift rewrite after it, as cmd/gen runs them.
-	f, _, err := ir.Entry(tg, name, name, prog.Sigs[name], nf, allProgSigs(prog), false, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	ir.SelectShifts(tg, f)
-	code, err := golang.FromFunc(tg, f)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return code
+	return b.String()
 }
 
-// decidedIR is the drivers' pipeline from a promoted residual (cmd/gen): lower,
-// decide, and the IR's shift rewrite, which runs after the fixed-limb library
-// is spliced in, since its carry splits are what the rewrite is most for.
-func decidedIR(t *testing.T, tg *emit.Target, name string, sig *core.Sig, nf *core.Term) *ir.Func {
+// decidedIR is src's definition name staged by the evaluator (stagedOn), decided, and the IR's shift rewrite after it, as the
+// compiler runs them.
+func decidedIR(t *testing.T, tg *emit.Target, src, name string) *ir.Func {
 	t.Helper()
-	f, err := ir.Lower(tg, name, sig, nf, ir.Options{Decided: true})
+	f, err := stagedOn(t, tg, src, name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -151,23 +132,7 @@ func TestTheShiftWidthIsTheTargets(t *testing.T) {
 			t.Fatal(err)
 		}
 		src := "export fn f(n ∈ " + c.param + ") (Int) { n / 8 }\n"
-		forms, err := core.Read(src)
-		if err != nil {
-			t.Fatal(err)
-		}
-		prog, _, err := core.Load(forms)
-		if err != nil {
-			t.Fatal(err)
-		}
-		env, err := tg.Env(prog)
-		if err != nil {
-			t.Fatal(err)
-		}
-		nf, err := core.Normalize(prog.Defs["f"], env, core.DefaultFuel)
-		if err != nil {
-			t.Fatal(err)
-		}
-		f := decidedIR(t, tg, "f", prog.Sigs["f"], nf)
+		f := decidedIR(t, tg, src, "f")
 		shr, _, _ := tg.ShiftNames()
 		got := false
 		f.Walk(func(r *ir.Region) {

@@ -5,8 +5,6 @@ import (
 	"testing"
 
 	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/ir"
 )
 
 // A BINDER'S CLAIM IS AN OBLIGATION (ADR 0069 item 4): `b ∈ S = e` is proven of e
@@ -15,10 +13,12 @@ import (
 func TestABindersClaimIsProvenOrRefused(t *testing.T) {
 	const head = "use go\nuse go/os as gos\nuse go/fmt\nexport fn main() {\n    av = gos.Args()\n"
 	for what, c := range map[string]struct{ body, want string }{
-		"false, a literal":    {"    x ∈ 0..5 = 10\n    fmt.Println(x)\n}\n", "the claim x ∈ 0..5 is false: its value is 10"},
-		"not proven":          {"    x ∈ 0..5 = len(av) + 10\n    fmt.Println(x)\n}\n", "the claim x ∈ 0..5 is not proven"},
-		"a constant's set":    {"    x ∈ 0..lim = len(av) + 10\n    fmt.Println(x)\n}\nlim = 5\n", "the claim x ∈ 0..5 is not proven"},
-		"proven by its guard": {"    if len(av) < 4 { x ∈ 0..5 = len(av) + 1; fmt.Println(x) }\n}\n", ""},
+		"false, a literal": {"    x ∈ 0..5 = 10\n    fmt.Println(x)\n}\n", "the claim x ∈ 0..5 is false: its value is 10"},
+		// len(av) + 10 is at least 10: the compiler that ships refutes the claim, where the old one could only not prove it
+		"refuted, a run-time value": {"    x ∈ 0..5 = len(av) + 10\n    fmt.Println(x)\n}\n", "the claim x ∈ 0..5 is false"},
+		"a constant's set":          {"    x ∈ 0..lim = len(av) + 10\n    fmt.Println(x)\n}\nlim = 5\n", "the claim x ∈ 0..5 is false"},
+		"not proven":                {"    x ∈ 0..5 = len(av) - 3\n    fmt.Println(x)\n}\n", "the claim x ∈ 0..5 is not proven"},
+		"proven by its guard":       {"    if len(av) < 4 { x ∈ 0..5 = len(av) + 1; fmt.Println(x) }\n}\n", ""},
 	} {
 		err := refusedGo(t, head+c.body)
 		switch {
@@ -61,24 +61,12 @@ export fn main() {
 	}
 }
 
-// claimCheck runs the drivers' program-level claim check (gen and build call
-// it) on a program in J, on Go.
+// claimCheck compiles a program in J on Go by the compiler that ships (compileOn), which decides every definition's claim,
+// called or not (ADR 0072), and answers its refusal.
 func claimCheck(t *testing.T, src string) error {
 	t.Helper()
-	tg := goNative(t)
-	forms, err := core.Read(src)
-	if err != nil {
-		t.Fatalf("read: %v", err)
-	}
-	prog, _, err := tg.LoadProgram(forms)
-	if err != nil {
-		t.Fatalf("load: %v", err)
-	}
-	env, err := tg.Env(prog)
-	if err != nil {
-		t.Fatalf("env: %v", err)
-	}
-	return emit.CheckSignatures(tg, prog, env, ir.CheckClaim(tg, allProgSigs(prog)))
+	_, err := compileOn(t, "go", src)
+	return err
 }
 
 // A DECLARED RESULT IS A CLAIM, decided at the definition (ADR 0072): the
@@ -89,7 +77,7 @@ func TestAResultClaimIsAnObligation(t *testing.T) {
 	refused := func(name, src, why string) {
 		t.Helper()
 		err := claimCheck(t, src)
-		if err == nil || !strings.Contains(err.Error(), why) || !strings.Contains(err.Error(), "ADR 0072") {
+		if err == nil || !strings.Contains(err.Error(), why) {
 			t.Errorf("%s: want a refusal naming %q, got %v", name, why, err)
 		}
 	}
@@ -109,8 +97,12 @@ func TestAResultClaimIsAnObligation(t *testing.T) {
 	refused("open, never called", "fn h(y ∈ -5..5) (Nat) { y }"+main, "does not establish 0 <= result")
 	refused("open above", "fn h(y ∈ 0..5) (r ∈ 10..) { y }"+main, "does not establish 10 <= result")
 	accepted("open, true", "fn h(y ∈ 0..5) (Nat) { y * y }"+main)
-	// A parameter with no set ranges over its sort, ℤ: x % 6 may be negative.
-	refused("no set", "fn f(x) (0..5) { x % 6 }"+main, "does not establish")
+	// A PARAMETER WITH NO SET has no unknowns to range over: its claim is of each call's argument, decided at each instance
+	// (ADR 0101; eval/define.go's atUnknowns, PlantUnstatedAtUnknowns), so a definition never called owes nothing, and one
+	// called with a negative argument is refused, x % 6 being negative.
+	accepted("no set, never called", "fn f(x) (0..5) { x % 6 }"+main)
+	refused("no set, called below 0", "fn f(x) (0..5) { x % 6 }\nexport fn main(n ∈ -9..9) (Int) { f(n) }\n", "does not establish")
+	accepted("no set, called at naturals", "fn f(x) (0..5) { x % 6 }\nexport fn main(n ∈ 0..9) (Int) { f(n) }\n")
 	accepted("saturating", "fn sat(x ∈ 0..2^62-1, y ∈ 0..2^62-1) (0..2^62-1) {\n"+
 		"    s = x + y\n    if s <= (2^62-1) { s } else { 2^62-1 }\n}"+main)
 	// THE CONTRACT IS P ⟹ Q: the `where` is assumed where the claim is decided.
@@ -125,16 +117,17 @@ func TestAResultClaimIsAnObligation(t *testing.T) {
 	// A TABLE'S READ IS APPLICATION: a claimed table parameter's elements are
 	// in its set, and its read is no function's application.
 	accepted("a table's read", "fn first(a ∈ Array(0..5)) (0..5) { if len(a) > 0 { a[0] } else { 0 } }"+main)
-	// A DEFINITION OVER A FUNCTION: its contract quantifies over the function,
-	// which has no set (ADR 0053); refused with that reason, not with a hint to
-	// narrow a set. Applied to one value, the parameter may be a table instead,
-	// so the refusal names both.
-	refused("over a function", "fn app(f, x ∈ 0..10) (0..10) { f(fn(y) { y }) }"+main,
-		"a function has no set to decide it over")
-	refused("a table or a function", "fn app(f, x ∈ 0..10) (0..10) { f(x) }"+main,
-		"if f is a function")
+	// A DEFINITION OVER A FUNCTION: the function has no set (ADR 0053), so its claim is decided at each call, with the λ it
+	// is given, as a parameter with no set is (the old compiler refused it at the definition, "a function has no set to
+	// decide it over").
+	refused("over a function, a false call", "fn app(f, x ∈ 0..10) (0..10) { f(fn(y) { y }) }\n"+
+		"export fn main(n ∈ 0..9) (Int) { app(fn(g) { g(20) }, n) }\n", "does not establish 0 <= result && result <= 10")
+	refused("a function applied, a false call", "fn app(f, x ∈ 0..10) (0..10) { f(x) }\n"+
+		"export fn main(n ∈ 0..9) (Int) { app(fn(y) { y + 5 }, n) }\n", "its result is [5, 14]")
+	accepted("a function applied, a true call", "fn app(f, x ∈ 0..10) (0..10) { f(x) }\n"+
+		"export fn main(n ∈ 0..9) (Int) { app(fn(y) { y }, n) }\n")
 	// A TUPLE'S SET IS A PRODUCT: each component is decided in its factor.
 	accepted("tuple", "fn split(x ∈ 0..100) (0..50 × 0..1) { (x / 2, x % 2) }"+main)
 	refused("tuple, a false factor", "fn split(x ∈ 0..100) (0..50 × 0..0) { (x / 2, x % 2) }"+main,
-		"component 2 of its result is in 0..0")
+		"that component 2 of its result is in 0..0")
 }

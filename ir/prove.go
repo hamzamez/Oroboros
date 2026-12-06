@@ -787,6 +787,16 @@ func (x *prover) truth(v V, depth int) *presburger.Formula {
 				}
 			}
 		case OCall:
+			// THE TARGET'S Δ AT STRINGS IS THE EQUATION IT REALIZES (ADR 0186): `s == ""` staged as `go.eq-string(s, "")` was a
+			// proposition of its own, so a guard `if s != "" { g(s) }` gave g's `where s != ""` nothing, and the program was
+			// refused (emitstaged-2026-12-06). Read as `=`, it is ¬nonempty(s) where a side is "", as the claim's is.
+			// PlantDiagonalCallOpaque.
+			if n, _ := x.tg.Diagonal("string"); s.Name == n && len(s.Args) == 2 && len(s.Res) == 1 && !PlantDiagonalCallOpaque {
+				if f, ok := x.emptyEq(s.Args[0], s.Args[1]); ok {
+					return f
+				}
+				return presburger.Prop("eq(" + x.names(s.Args) + ")")
+			}
 			if len(s.Res) == 1 && x.tg.Prims[s.Name].Pure {
 				if s.Name == "!" || s.Name == "not" {
 					return presburger.Not(x.truth(s.Args[0], depth+1))
@@ -2202,3 +2212,7 @@ var PlantSquareAbsUnread bool
 
 // PlantSchemaTableUnseen leaves a schema's tables unseen but by their marks (TestABufferHoldingACStringIsOne).
 var PlantSchemaTableUnseen bool
+
+// PlantDiagonalCallOpaque reads the target's string equality as a proposition of its own, as before (emit's
+// TestANonEmptyStringIsDecidedByItsHomomorphism).
+var PlantDiagonalCallOpaque bool

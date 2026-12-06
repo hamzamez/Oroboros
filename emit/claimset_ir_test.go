@@ -3,25 +3,13 @@ package emit_test
 import (
 	"strings"
 	"testing"
-
-	"oroboros/ir"
 )
 
-// legalGo is the drivers' legality decision on src's first export: the
-// pipeline, then the refusal of an operation not proven inside the word.
+// legalGo is the compiler's refusal of src on Go, an operation not proven inside the word among them, or nil (compiledCode).
 func legalGo(t *testing.T, src string) error {
 	t.Helper()
-	tg := goNative(t)
-	prog, nf, err := normalizeOn(t, tg, src)
-	if err != nil {
-		return err
-	}
-	name := prog.Exports[0]
-	_, leg, err := ir.Entry(tg, name, name, prog.Sigs[name], nf, allProgSigs(prog), false, nil)
-	if err != nil {
-		return err
-	}
-	return leg.Refusal(name, tg)
+	_, err := compiledCode(t, "go", src)
+	return err
 }
 
 // A DECLARED SET IS A CLAIM, AND THE FACTS CHOOSE THE REPRESENTATION (ADR 0079).
@@ -52,12 +40,15 @@ func TestADeclaredSetChoosesNoRepresentation(t *testing.T) {
 	if err := claimCheck(t, incNat+"export fn f(x ∈ 0..100) (0..200) { inc(x) }\n"); err != nil {
 		t.Errorf("a claim above the word against a result in it is the IR's to decide, by facts: %v", err)
 	}
-	// And a claim the facts refute is refused: with no set, n ranges over ℤ, so
-	// inc(−5) = −4 is no Nat (ADR 0072). This case was accepted while an open
-	// range on a result was decided by nothing (resultclaim-2026-11-02).
-	if err := claimCheck(t, "fn inc(n) (Nat) { n + 1 }\nexport fn f(x ∈ 0..100) (0..200) { inc(x) }\n"); err == nil ||
+	// And a claim the facts refute is refused. With no set, n is decided at each call (ADR 0101; eval/define.go's atUnknowns):
+	// at x ∈ 0..100 inc(x) is a Nat, and at x ∈ -10..100 inc(−5) = −4 is none. This case was accepted while an open range on a
+	// result was decided by nothing (resultclaim-2026-11-02).
+	if err := claimCheck(t, "fn inc(n) (Nat) { n + 1 }\nexport fn f(x ∈ 0..100) (0..200) { inc(x) }\n"); err != nil {
+		t.Errorf("a Nat claim over an unconstrained parameter, called at naturals, was refused: %v", err)
+	}
+	if err := claimCheck(t, "fn inc(n) (Nat) { n + 1 }\nexport fn f(x ∈ -10..100) (-9..200) { inc(x) }\n"); err == nil ||
 		!strings.Contains(err.Error(), "0 <= result") {
-		t.Errorf("a Nat claim over an unconstrained parameter was accepted: %v", err)
+		t.Errorf("a Nat claim over an unconstrained parameter, called below 0, was accepted: %v", err)
 	}
 }
 

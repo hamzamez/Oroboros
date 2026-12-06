@@ -93,3 +93,19 @@ func compileUnits(t *testing.T, target, src string) ([]eval.Unit, error) {
 	}
 	return eval.Compile(tg, r, "t", false, nil)
 }
+
+// compileUnitsOn is src compiled by the evaluator on tg as the caller has it (a test that plants a fault in the target's own
+// relations), its units or the compiler's refusal; a reader's refusal is the program's.
+func compileUnitsOn(t *testing.T, tg *emit.Target, src string) ([]eval.Unit, error) {
+	t.Helper()
+	emit.ResetImports()
+	forms, err := core.Read(src)
+	if err != nil {
+		return nil, err
+	}
+	r, err := core.LoadResolved(forms, core.SearchPath([]string{filepath.Join("..", "lib")}), tg)
+	if err != nil {
+		return nil, err
+	}
+	return eval.Compile(tg, r, "t", false, nil)
+}

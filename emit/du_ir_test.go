@@ -2,9 +2,6 @@ package emit_test
 
 import (
 	"testing"
-
-	"oroboros/ir"
-	"oroboros/ir/golang"
 )
 
 // TWO FAULTS examples/os/du.oro found, the first program to reach either.
@@ -31,21 +28,10 @@ export fn main() {
 `)
 }
 
-// compiles runs the drivers' pipeline on src's first export, on Go, and prints it.
+// compiles is src compiled and printed on Go by the compiler that ships (compiledCode): the step to IR_P verifies the types (W5).
 func compiles(t *testing.T, src string) {
 	t.Helper()
-	tg := goNative(t)
-	prog, nf, err := normalizeOn(t, tg, src)
-	if err != nil {
-		t.Fatal(err)
-	}
-	name := prog.Exports[0]
-	f, _, err := ir.Entry(tg, name, name, prog.Sigs[name], nf, allProgSigs(prog), false, nil)
-	if err != nil {
+	if _, err := compiledCode(t, "go", src); err != nil {
 		t.Fatalf("refused: %v", err)
-	}
-	// AND PRINTED, as gen prints it: the step to IR_P verifies the types (W5).
-	if _, err := golang.FromFunc(tg, f); err != nil {
-		t.Fatalf("not printed: %v", err)
 	}
 }

@@ -6,8 +6,6 @@ import (
 	"testing"
 
 	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/ir"
 )
 
 // A HOST WRITING A CELL (spec/local.md §5, §6), on Go's Scan family. Inside the
@@ -146,34 +144,12 @@ export fn f(s ∈ go.bytestring) (-2^63..2^63-1) {
 	}
 }
 
-// entryLegal is entryGo's pipeline with the drivers' refusal of an operation
-// not proven inside the word, which entryGo leaves to its caller.
+// entryLegal is src compiled on Go by the compiler that ships, with every refusal, an operation not proven inside the word
+// among them (compileOn).
 func entryLegal(t *testing.T, src string) error {
 	t.Helper()
-	tg := goNative(t)
-	forms, err := core.Read(src)
-	if err != nil {
-		t.Fatal(err)
-	}
-	prog, _, err := tg.LoadProgram(forms)
-	if err != nil {
-		return err
-	}
-	env, err := tg.Env(prog)
-	if err != nil {
-		return err
-	}
-	q := prog.Exports[0]
-	nf, err := core.Normalize(prog.Defs[q], env, core.DefaultFuel)
-	if err != nil {
-		return err
-	}
-	nf = emit.EtaTails(tg, nf)
-	_, leg, err := ir.Entry(tg, q, q, prog.Sigs[q], nf, allProgSigs(prog), false, nil)
-	if err != nil {
-		return err
-	}
-	return leg.Refusal(q, tg)
+	_, err := compileOn(t, "go", src)
+	return err
 }
 
 // A CELL THE HOST WRITES IN A LOOP is carried by the loop like any other, and a

@@ -7,7 +7,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
 	"oroboros/emit"
 	"oroboros/ir"
 	"oroboros/ir/golang"
@@ -27,40 +26,18 @@ export fn f(e ∈ error) (Bool) {
 }
 `
 
-// loadGo loads src on tg and returns the program and its environment.
-func loadGo(t *testing.T, tg *emit.Target, src string) (*core.Program, *core.Env) {
+// normalizeOn compiles src on tg by the compiler that ships (compileUnitsOn), every export's code and its IR_P, or the
+// compiler's refusal.
+func normalizeOn(t *testing.T, tg *emit.Target, src string) (code string, fs []*ir.Func, err error) {
 	t.Helper()
-	forms, err := core.Read(src)
-	if err != nil {
-		t.Fatal(err)
+	units, err := compileUnitsOn(t, tg, src)
+	for _, u := range units {
+		code += u.Code + "\n"
+		if u.Func != nil {
+			fs = append(fs, u.Func)
+		}
 	}
-	prog, _, err := tg.LoadProgram(forms)
-	if err != nil {
-		t.Fatal(err)
-	}
-	env, err := tg.Env(prog)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return prog, env
-}
-
-// normalizeOn reduces src's export f on tg, giving the reducer's refusal.
-func normalizeOn(t *testing.T, tg *emit.Target, src string) (*core.Program, *core.Term, error) {
-	t.Helper()
-	prog, env := loadGo(t, tg, src)
-	nf, err := core.Normalize(prog.Defs[prog.Exports[0]], env, core.DefaultFuel)
-	return prog, nf, err
-}
-
-// irOf is the drivers' pipeline (ir.Entry) from a residual, as cmd/gen runs it.
-func irOf(t *testing.T, tg *emit.Target, prog *core.Program, name string, nf *core.Term) *ir.Func {
-	t.Helper()
-	f, _, err := ir.Entry(tg, name, name, prog.Sigs[name], nf, allProgSigs(prog), false, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return f
+	return code, fs, err
 }
 
 // AN INSTANCE IS MADE BY APPLICATION (§5): Go's own generic call, its type
@@ -69,12 +46,7 @@ func irOf(t *testing.T, tg *emit.Target, prog *core.Program, name string, nf *co
 // calls nothing in it.
 func TestAnInstanceIsMadeByApplication(t *testing.T) {
 	tg := goNative(t)
-	prog, nf, err := normalizeOn(t, tg, asType)
-	if err != nil {
-		t.Fatal(err)
-	}
-	emit.ResetImports()
-	code, err := golang.FromFunc(tg, irOf(t, tg, prog, "f", nf))
+	code, _, err := normalizeOn(t, tg, asType)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -96,7 +68,7 @@ func TestAnInstanceIsMadeByApplication(t *testing.T) {
 func TestTheBoundIsMembership(t *testing.T) {
 	refusedAt := func(tg *emit.Target, set string) error {
 		_, _, err := normalizeOn(t, tg, plantOnce(t, asType, "sc.NumError", set))
-		return err
+		return err // the compiler that ships, on the target as the test has it
 	}
 	if err := refusedAt(goNative(t), "sc.NumError"); err != nil {
 		t.Fatalf("NumError is below error, and AsType at it is refused: %v", err)
@@ -128,7 +100,7 @@ use go/fmt
 export fn f() { fmt.Println(sc.NumError) }`: "is a set, a static value",
 		`use go/errors
 use go/fmt
-export fn f() { fmt.Println(errors.AsType) }`: "static argument",
+export fn f() { fmt.Println(errors.AsType) }`: "a function is a function, but go.Value is required here",
 		`use go/fmt
 export fn f() { fmt.Println(error) }`: "is a set, a static value",
 	} {
@@ -173,12 +145,8 @@ module main {
     export fn f(x ∈ s.Byte) (Int) { x }
 }`,
 	} {
-		forms, err := core.Read(src)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if _, _, err := goNative(t).LoadProgram(forms); err == nil || !strings.Contains(err.Error(), want) {
-			t.Errorf("%s\n  was not refused at loading for %q: %v", src, want, err)
+		if _, _, err := normalizeOn(t, goNative(t), src); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%s\n  was not refused for %q: %v", src, want, err)
 		}
 	}
 	// A DEFINITION NAMED IN A VALUE POSITION is no claim: the same constant used
@@ -200,12 +168,12 @@ func TestAStaticLambdaPassesASetOn(t *testing.T) {
 }`, `fn is_a(E) { fn(e) { case errors.AsType(E)(e) { 'some(n) -> true; 'none -> false } } }
 export fn f(e ∈ error) (Bool) { is_a(sc.NumError)(e) }`)
 	tg := goNative(t)
-	_, nf, err := normalizeOn(t, tg, src)
+	code, _, err := normalizeOn(t, tg, src)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(nf.String(), "#[go/strconv.NumError]") {
-		t.Errorf("the static λ did not instantiate AsType at NumError: %s", nf)
+	if !strings.Contains(code, "errors.AsType[*strconv.NumError]") {
+		t.Errorf("the static λ did not instantiate AsType at NumError:\n%s", code)
 	}
 }
 
@@ -215,7 +183,7 @@ export fn f(e ∈ error) (Bool) { is_a(sc.NumError)(e) }`)
 // e_T = e_T ∘ read ∘ print).
 func TestAnInstanceIsAFunctionOfItsName(t *testing.T) {
 	tg := goNative(t)
-	prog, nf, err := normalizeOn(t, tg, asType)
+	_, fs, err := normalizeOn(t, tg, asType)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -229,7 +197,7 @@ func TestAnInstanceIsAFunctionOfItsName(t *testing.T) {
 		}
 	}
 	if inst == "" {
-		t.Fatal("reduction made no instance")
+		t.Fatal("staging made no instance")
 	}
 	fresh := goNative(t)
 	if err := fresh.Instances([]string{inst}); err != nil {
@@ -238,8 +206,11 @@ func TestAnInstanceIsAFunctionOfItsName(t *testing.T) {
 	if !reflect.DeepEqual(tg.Prims[inst], fresh.Prims[inst]) {
 		t.Errorf("the name re-derives another primitive:\n reduced %+v\n named   %+v", tg.Prims[inst], fresh.Prims[inst])
 	}
-	f := irOf(t, tg, prog, "f", nf)
-	want, err := golang.FromFunc(tg, f)
+	if len(fs) != 1 {
+		t.Fatalf("%d functions, want f's one", len(fs))
+	}
+	f := fs[0]
+	want, err := golang.Func(tg, f)
 	if err != nil {
 		t.Fatal(err)
 	}

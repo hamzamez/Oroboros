@@ -36,12 +36,10 @@ export fn f(a ∈ Array(F64), i ∈ Int) (F64) where 0 <= i && i < len(a) { a[i]
 // gets its facts.
 func TestALoopBoundProvesItsIndex(t *testing.T) {
 	src := "use go\nexport fn f(a ∈ Array(F64)) (F64) {\n    loop acc = 0.0, i = 0 {\n        go.`>=`(i, len(a)) -> acc\n        else -> again(go.`f+`(acc, a[i]), go.`+`(i, 1))\n    }\n}"
-	if err := refineOn(t, "go", src, "f"); err != nil {
-		t.Fatalf("a loop bounded by len must prove its own index: %v", err)
-	}
+	// the compiler that ships refuses an index it does not prove, so its printing the function is the proof
 	code, err := genOn(t, "go", src, "f")
 	if err != nil {
-		t.Fatal(err)
+		t.Fatalf("a loop bounded by len must prove its own index: %v", err)
 	}
 	if !regexp.MustCompile(`v\d+\[v\d+\]`).MatchString(code) {
 		t.Errorf("expected an indexing:\n%s", code)

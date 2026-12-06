@@ -14,17 +14,17 @@ func TestAHostParametersRangeIsAnObligation(t *testing.T) {
 	for _, c := range []struct{ src, want string }{
 		{`use go/math/bits
 export fn f(x ∈ Int) (Int) { bits.Len32(x) }`,
-			"`go/math/bits`.Len32's parameter x, declared in 0..2^32-1, requires"},
+			"`go/math/bits`.Len32 requires x >= 0, which does not follow"},
 		{`use go/math/bits
 export fn f() (Int) { bits.Len32(-1) }`,
-			"`go/math/bits`.Len32's parameter x is declared in 0..2^32-1, and a call passes -1"},
+			"`go/math/bits`.Len32 requires -1 >= 0, which is false here"},
 		{`use go
 use go/os
 use result
 export fn f(d ∈ Array(0..255)) (Bool) {
     case os.WriteFile("p", d, -1) { result.'ok(u) -> true; result.'err(e) -> false }
 }`,
-			"`go/os`.WriteFile's parameter perm is declared in 0..2^32-1, and a call passes -1"},
+			"`go/os`.WriteFile requires -1 >= 0, which is false here"},
 	} {
 		_, err := dischargeGo(t, c.src)
 		if err == nil || !strings.Contains(err.Error(), c.want) {

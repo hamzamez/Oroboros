@@ -157,6 +157,37 @@ variable. On the compiler that ships a table of products inside a function is it
 and only at an entry point's boundary the host's one strided table; the test asks each now, a column nothing reads made by
 nothing.
 
+## The shared helpers, and the rest of the external files
+
+`printsGo`, `refusedGo`, `compiles`, `legalGo`, `claimCheck`, `dischargeGo`, `entryLegal`, `genOn`, `emitGo` and `decidedIR`, each
+the old route (`tg.Env`, `core.Normalize`, `ir.Entry` or `FromResidual`), are the compiler that ships now (`compiledCode`,
+`compileOn`, `compileUnitsOn` on a target a test has set, `stagedOn` and `decideSrc`), and every test on them with them: the claims
+(`claim_ir`, `claimset_ir`, `ensures_ir`, `requires`), `biglimb_ir`, `typevalues`, `maxlen`, `jsonfmt`, `outcell_ir`, `nonempty_ir`,
+`nulfree_ir`, `utf8_ir`, `hostrange`, `du_ir`, `observer_ir`. What they found:
+
+- **Two kinds of correct program refused**, since the evaluator:
+  - `if s != "" { g(s) } else { 0 }` with `g`'s `where s != ""`: the string `==` is staged as the target's Δ at strings
+    (`go.eq-string`), which the prover read as a proposition of its own, so the guard gave the claim nothing. It reads it as the
+    equation it realizes now, ¬nonempty(s) where a side is "" (`ir/prove.go`'s truth, `PlantDiagonalCallOpaque`).
+  - `g(array { 104, 105 })` at `where utf8_valid(b)`: the logic met the literal as "a table of the compiler's, as a value" and the
+    condition was "not decided". A call's condition over a literal table now makes it first, the table of constants whose facts
+    are its literal's, as a set's claim already did (`eval/claim.go`'s holds, `PlantWhereTablesUnmade`).
+- **Verdicts that changed by an ADR since, each restated by it**: a definition whose parameter has no set (or is a function) is
+  decided at each call (ADR 0101, the evaluator's `PlantUnstatedAtUnknowns`), so one never called owes nothing, and the tests now
+  call it with an argument that breaks the claim; a relational `ensure r >= n` of `n * n` is proven by the logic (ADR 0148), where
+  the old IR could only refuse it as undecided; a result claim above the word is exact (ADR 0179), so `h`'s 2^150 against its
+  0..2^100 is refused at h where ADR 0029's one set per program had let it into g; `x ∈ 0..5 = len(av) + 10` is refuted, "is
+  false", where it had been "not proven".
+- **Faults moved to where the rule is kept**: a concatenation, a literal table's read and a literal's scalars in `strPred`
+  (`ir.PlantConcatUnread`, `PlantTableEntriesUnread`, `PlantLiteralScalarsUnread`, `PlantLiteralUTF8Valid`); `alloc` of a literal
+  is its table of constants, its facts the literal's (`ir.PlantGlobalFactsDeclared`).
+- **To the census**: the old layer's `PlantNotEmptyUnread`, `PlantChoicesUnread`, `PlantNulFault`, `PlantUTF8Fault`,
+  `PlantAllocOpaque`; and `ir.PlantParamSortFromUse`, the old pipeline's: the compiler that ships types an entry's parameter by
+  its declaration twice over (its IR type and its sort), so a fault planted in one is masked by the other, tried and removed.
+- **Retired with the reducer, nothing to move**: `requires`' `TestTheMarksLeaveTheResidualUnchanged` (the reducer's marks; a claim
+  is a statement of IR_A); `usage_agree` (the trees' usage against the reducer's inference); `variadiccall`'s and `outcell_ir`'s
+  programs loaded without their target (the evaluator always loads with it).
+
 ## Owed
 
 - Seen moving `product_ir`, not decided: `var b := array { (0, 0) : _ ∈ 0..n }` is a `make` and then a loop storing 0 into

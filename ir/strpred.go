@@ -39,7 +39,7 @@ func (x *prover) strPred(name string, v V, depth int) *presburger.Formula {
 				b = append(b, byte(constOf(d.Lit).Int64()))
 			}
 			if len(b) == len(s.Args) {
-				return of(utf8.Valid(b))
+				return of(utf8.Valid(b) || PlantLiteralUTF8Valid)
 			}
 		}
 		// a table of constants as static data: its bytes, as the `array`'s above (consttables-research)
@@ -53,7 +53,7 @@ func (x *prover) strPred(name string, v V, depth int) *presburger.Formula {
 				b = append(b, byte(c))
 			}
 			if len(b) == len(xs) {
-				return of(utf8.Valid(b))
+				return of(utf8.Valid(b) || PlantLiteralUTF8Valid)
 			}
 		}
 		if s != nil && s.Op == OCall && s.Name == "utf8-encode" {
@@ -68,7 +68,7 @@ func (x *prover) strPred(name string, v V, depth int) *presburger.Formula {
 		switch {
 		case s.Op == OConst && s.Lit.Kind == core.KStr:
 			return of(strLit(name, s.Lit.Str))
-		case s.Op == OCall && s.Name == "concat":
+		case s.Op == OCall && s.Name == "concat" && !PlantConcatUnread:
 			a, b := x.strPred(name, s.Args[0], depth+1), x.strPred(name, s.Args[1], depth+1)
 			if name == "nonempty" {
 				return presburger.Or(a, b)
@@ -86,7 +86,7 @@ func (x *prover) strPred(name string, v V, depth int) *presburger.Formula {
 			c := x.truthOf(s.Args[0])
 			return presburger.Or(presburger.And(c, x.strPred(name, s.Sub[0].Args[k], depth+1)),
 				presburger.And(presburger.Not(c), x.strPred(name, s.Sub[1].Args[k], depth+1)))
-		case s.Op == OIndex: // one of a literal table's entries, whatever the index is
+		case s.Op == OIndex && !PlantTableEntriesUnread: // one of a literal table's entries, whatever the index is
 			if t := x.def[x.rep(s.Args[0])]; t != nil && t.Op == OArray && len(t.Args) <= 64 {
 				all := []*presburger.Formula{}
 				for _, a := range t.Args {
@@ -102,6 +102,9 @@ func (x *prover) strPred(name string, v V, depth int) *presburger.Formula {
 func strLit(name, s string) bool {
 	if name == "nonempty" {
 		return s != ""
+	}
+	if PlantLiteralScalarsUnread {
+		return true
 	}
 	return !strings.ContainsRune(s, 0)
 }
@@ -203,3 +206,11 @@ func (x *prover) tableRule(s *Stmt, depth int) *presburger.Formula {
 // PlantTableRulesOpaque reads a table made by a rule as an atom of V, as before: the realizations lang.cat and lang.text-v
 // are then refused, str.text's utf8_valid not following (TestTheRealizationsByTheEvaluator).
 var PlantTableRulesOpaque bool
+
+// PlantConcatUnread reads a concatenation as an atom of the predicate, not by its sides (λ(a·b) = λa ∨ λb, ν's the conjunction);
+// PlantTableEntriesUnread a literal table's read as an atom, not one of its entries; PlantLiteralScalarsUnread a literal as NUL-free
+// without its scalars (emit's TestANonEmptyStringIsDecidedByItsHomomorphism and TestACStringIsTheKernelOfNu).
+var PlantConcatUnread, PlantTableEntriesUnread, PlantLiteralScalarsUnread bool
+
+// PlantLiteralUTF8Valid reads every literal's bytes as valid UTF-8 without φ (emit's TestValidUTF8IsRecognizedByItsMonoid).
+var PlantLiteralUTF8Valid bool

@@ -189,3 +189,13 @@ is 𝒰's is owed. The reducer's own tests went with it: 198 test functions, 14 
 - Emission, proofs and refusals: the full check (2026-12-06, after the machine's owner gave it back) passes every step,
   emission byte-identical on every program and target, 15,533 of 15,535 operations and 2,564 of 2,885 loops; refusals unchanged
   but the spread's (4b). Compile time 0.99–1.01× serially on eight programs (rows-2026-12-06's table, the same build).
+
+## After: 𝒰 the evaluator's oracle (hamza, 2026-12-06: "sure I agree to the recommendation")
+
+`core/usage.go`, kept whole at 4d, is now what the evaluator's relevance check is held to: eval's
+`TestTheEvaluatorsRelevanceIsUsages` compares, on 1,149 parameters of 190 programs, 𝒰 on the trees with the evaluator's walk
+(`everyPath`, without the dead arms staging adds). The law: where 𝒰 says a parameter is used on every path, so does the walk
+(none differ); where the parameter is not handed bare to a definition, the walk says no more than 𝒰 (none differ); the 19 that
+differ are all handed on, where 𝒰 reads the callee's use and the evaluator checks the callee's own binder when the value
+arrives. `eval.PlantEveryPathOneArm` (one arm's use counted as every path's) is seen by it.
+

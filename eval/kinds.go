@@ -272,6 +272,9 @@ func everyPath(x Exp, d, i int, unrun func(App, int) bool) bool {
 		}
 		return false
 	case If:
+		if PlantEveryPathOneArm {
+			return any(t.C) || any(t.A) || any(t.B)
+		}
 		return any(t.C) || any(t.A) && any(t.B)
 	case Loop:
 		return any(t.Inits...) || everyPath(t.Body, d+1, i, unrun)
@@ -403,3 +406,6 @@ var PlantCasePartsOwed bool
 // PlantTagClashUnsorted makes a test of two variants' tags a refusal of a value, not of sort, so a definition nothing calls is not
 // refused for it (TestAVariantsTagIsNoOthers).
 var PlantTagClashUnsorted bool
+
+// PlantEveryPathOneArm counts a use in one arm of a choice as a use on every path (TestTheEvaluatorsRelevanceIsUsages).
+var PlantEveryPathOneArm bool

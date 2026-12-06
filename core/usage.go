@@ -17,9 +17,11 @@ import (
 //
 // A RELEVANT name is used on every path that ends normally: its usage is ∅, or
 // its least count is at least 1 (ADR 0043). This file computes that predicate on
-// trees, the specification of what the reducer's relevance check computes on
-// terms (Env.usedOnEveryPath); TestRelevantUsageAgreesOnTheCorpus holds the two
-// to the same answer on every definition's parameters.
+// trees, the specification of what the evaluator's relevance check computes on its
+// own syntax (eval's everyPath, refined by the arms staging proves dead); eval's
+// TestTheEvaluatorsRelevanceIsUsages holds the walk to it on every parameter of the
+// corpus: 𝒰's "used" is the walk's, and the walk says no more than 𝒰 where nothing
+// is handed on (hamza, 2026-12-06: 𝒰 kept as the evaluator's oracle).
 //
 // HANDING ON. A name passed bare to a definition, or to a λ written in place, is
 // used as that parameter is used in the receiver's body: usage inference

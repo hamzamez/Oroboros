@@ -231,6 +231,16 @@ func complete(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked 
 // constant in U is U's literal (ADR 0211), so the rung it runs holds nothing (stepfive-2026-12-03, the dead-arm rule removed).
 func holdsWide(tg *emit.Target, f *Func) *core.Term {
 	out := core.Int(0)
+	// A BOUNDARY'S TABLE HELD IN ℤ asks for the rung (ADR 0189 item 3): an export's `w ∈ Array(Int) linear` written with a word
+	// and read nowhere asked for nothing else, so no rung ran and Go was handed `v0[0] = 1` into a []*big.Int, its import
+	// missing too (emitstaged-2026-12-06). PlantBoundaryTableUnasked.
+	if !PlantBoundaryTableUnasked {
+		for _, p := range f.Params {
+			if ty := f.Types[p]; integerTable(tg, ty) && tg.ValueType(ElemOf(tg, unbuffer(ty))) == core.BigType {
+				out = core.App(core.Name(core.AscribeName), core.Str(ElemOf(tg, unbuffer(ty))), core.Int(0))
+			}
+		}
+	}
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
@@ -307,3 +317,7 @@ func (f *Func) rename(as map[V]V) {
 		}
 	})
 }
+
+// PlantBoundaryTableUnasked reads a boundary's table held in ℤ as asking nothing of the rung, as before (emit's
+// TestAnEntrysLentBufferIsHandedBackInItsSet).
+var PlantBoundaryTableUnasked bool

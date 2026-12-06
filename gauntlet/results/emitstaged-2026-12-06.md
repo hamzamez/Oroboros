@@ -191,7 +191,8 @@ the old route (`tg.Env`, `core.Normalize`, `ir.Entry` or `FromResidual`), are th
 ## The old checker's internal tests, their programs asked of the compiler that ships
 
 `emit/refine_staged_test.go` asks each internal test's programs of the compiler that ships, verdict by verdict (`frame`, `peel`,
-`conjunct`, `noprop`, `localtab`, `sumrep`, `hexlen`, `variadic`, `word`, `recfact` so far); the internal files retire with the
+`conjunct`, `noprop`, `localtab`, `sumrep`, `hexlen`, `variadic`, `word`, `recfact`, `length`, `product`, `table`, `uniqueness`,
+`postcond` so far); the internal files retire with the
 old layer, their faults to the census unless a site is found. What it found:
 
 - **A wrong program, from a contradiction among a loop's candidates.** A table of pairs stored `(w + 1, w)` and read
@@ -205,7 +206,18 @@ old layer, their faults to the census unless a site is found. What it found:
 - **Owed from it**: the `(w, w + 1)` program is correct and is refused "does not follow". The old layer proved it by its record
   facts, a relation between a table of pairs' two components at one index; the shipping prover makes candidates over one table
   at a time and the columns are two tables (ADR 0189). Its earlier "proof" was the ⊥.
-- Every other verdict of these ten files holds on the compiler that ships; their faults (the frame's upper template, the peel's
+- **An export that writes its lent buffer**, found moving `uniqueness`' rule 1: `w ∈ Array(0..255) linear` written under a header
+  `()` was refused (Theorem D′: the buffer the entry hands back took the word's type by inference, beside its parameter's
+  bytes); over `Array(Int)` the primed result `(w' ∈ Array(Int) linear)` was read as the word's where the parameter was ℤ's,
+  D′ again; and over `Array(Int)` with nothing else above the word no rung ran, and Go was handed `v0[0] = 1` into a
+  `[]*big.Int` with no import of math/big, a wrong program. What an entry hands back of a lent buffer is declared as its
+  parameter is, and a boundary's table held in ℤ asks for the rung (the primed case's D′ was the rung not running too; reading
+  every result's `Array(Int)` as ℤ's instead was tried and undone, a result's table being ρ of its elements, ADR 0189)
+  (`eval/entry.go`, `ir/builder.go`'s holdsWide; `PlantEntryBackUndeclared`, `PlantBoundaryTableUnasked`;
+  `TestAnEntrysLentBufferIsHandedBackInItsSet`, each form judged by Go's compiler).
+- `length`, `product`, `table`, `uniqueness` and `postcond` moved likewise; their tests of the old layer's own functions
+  (lengthContract, prodTable, tg.ty, findAlloc, pureAtoms) retire with it.
+- Every other verdict of these files holds on the compiler that ships; their faults (the frame's upper template, the peel's
   first iteration and candidates, the length's binder, the record store and component and read key, the translation's
   candidate) are the old layer's, their rules decided on the shipping path by the IR's own procedures, whose faults for them
   are owed (the census).

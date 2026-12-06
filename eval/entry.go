@@ -184,6 +184,32 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 				} else {
 					v = tup{append(back, v)}
 				}
+				// WHAT AN ENTRY HANDS BACK OF A LENT BUFFER IS OF ITS PARAMETER'S SET, stated or not: a header `()` over a written
+				// `w ∈ Array(0..255) linear` declares no primed result (ADR 0140), and the buffer handed back took the word's type
+				// by inference, one class fixed as bytes and as words (Theorem D′), and over `Array(Int)` a Go store of 1 into a
+				// []*big.Int. Its result is declared as its parameter is (emitstaged-2026-12-06). PlantEntryBackUndeclared.
+				declared := len(sig.Results)
+				if declared == 0 && sig.Result != "" && sig.Result != core.UnitType {
+					declared = 1
+				}
+				if produced := len(e.results(v)); produced == declared+len(back) && !PlantEntryBackUndeclared {
+					var ts []string
+					for i := range as {
+						if lent != nil && lent(i) && i < len(sig.Params) {
+							ts = append(ts, sig.Params[i].Type) // as written: its class is its parameter's, which fixes it
+						}
+					}
+					if len(ts) == len(back) {
+						rest := sig.Results
+						if len(rest) == 0 && declared == 1 {
+							rest = []string{sig.Result}
+						}
+						sig.Result, sig.Results = "", append(ts, rest...)
+						if len(sig.Results) == 1 {
+							sig.Result, sig.Results = sig.Results[0], nil
+						}
+					}
+				}
 			}
 		}
 		val = v
@@ -582,3 +608,7 @@ var PlantNormalFormNoEta bool
 
 // PlantTheoryBufferFrozen freezes a lent buffer a theory's instance hands back (TestTheRealizationsByTheEvaluator).
 var PlantTheoryBufferFrozen bool
+
+// PlantEntryBackUndeclared leaves what an entry hands back of a lent buffer its header does not state to inference, and a result's
+// `Array(Int)` the word's, as before (emit's TestAnEntrysLentBufferIsHandedBackInItsSet).
+var PlantEntryBackUndeclared bool

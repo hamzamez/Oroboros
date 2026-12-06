@@ -287,3 +287,81 @@ export fn f(t ∈ Array(0..2^40), u ∈ Array(0..255)) (Int) where len(u) == 5 {
 	}
 }
 
+// length_test.go: A TABLE MADE OF A COUNT IS THAT LONG, the sieve's proof; A STORE KEEPS ITS TABLE'S LENGTH, the threaded sieve's;
+// A TABLE WHOSE LENGTH NOTHING STATES PROVES NOTHING, a file's bytes read under a bound of 1000 refused; A READ OF A HOST MAP STAYS
+// BEFORE A STORE INTO IT. The host's per-type tables (`go.make_bool`, `go.at_bool`, `go.set_bool`) are gone, their programs the
+// language's tables; the `length` declarations the old layer read (lengthContract) are its own and retire with it.
+func TestALengthIsWhatMakesItStaged(t *testing.T) {
+	verdicts(t, []verdictCase{
+		{"a table of a count", "export fn f(n ∈ 0..999) (Bool) {\n    c = { var c := array { false : _ ∈ 0..n-1 }; c }\n" +
+			"    loop i = 0 {\n        i >= n -> false\n        c[i] -> true\n        else -> again(i + 1)\n    }\n}", ""},
+		{"a store keeps its length", "export fn f(n ∈ 1..999) (Bool) {\n    var c := array { false : _ ∈ 0..n-1 }\n" +
+			"    loop i = 0 {\n        i >= n -> c[0]\n        else -> { c[i] := !c[i]; again(i + 1) }\n    }\n}", ""},
+		{"a file's bytes under a bound of 1000", "use os\nuse result\nexport fn f(n ∈ 0..999) (Int) {\n    case os.ReadFile(\"f\") {\n" +
+			"        result.'ok(c) ->\n            loop i = 0 {\n                i >= n -> 0\n                c[i] != 0 -> 1\n" +
+			"                else -> again(i + 1)\n            }\n        result.'err(e) -> 0\n    }\n}", "is an indexing"},
+	})
+	code, err := compiledCode(t, "go", "use go\nexport fn t(k ∈ go.bytestring) (Int) {\n    m = go.make_map()\n    x = go.at_map(m, k)\n"+
+		"    go.set_map(m, k, 5)\n    x\n}")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if read, store := strings.Index(code, "v1[v0])"), strings.Index(code, "v1[v0] = 5"); read < 0 || store < 0 || read > store {
+		t.Errorf("the read must stay before the store:\n%s", code)
+	}
+}
+
+// product_test.go: A PRODUCT IS AN ELEMENT TYPE AND NOTHING ELSE (products.md): a table of a product of products refused, a bare
+// product parameter refused by name, a tuple inside a tuple result and a map of products refused; as an element, a type. And
+// THE STRIDE IS PROVEN FROM THE GUARD, a table of pairs at an entry point read at 2w and 2w + 1 under w < len(sp). (Its
+// prodTable test is of the old layer's own function.)
+func TestAProductIsAnElementTypeStaged(t *testing.T) {
+	verdicts(t, []verdictCase{
+		{"a product of products as an element", "export fn f(x ∈ Array((0..9 × 0..9) × 0..9)) (Int) { 0 }", "is not a type"},
+		{"a bare product parameter", "export fn f(p ∈ 0..9 × 0..9) (Int) { 0 }", "ELEMENT type"},
+		{"a bare product parameter, inside", "fn g(p ∈ 0..9 × 0..9) (Int) { 0 }\nexport fn f(n ∈ 0..9) (Int) { g((n, n)) }", "ELEMENT type"},
+		{"a tuple inside a tuple result", "export fn f(n ∈ 0..9) ((0..9 × 0..9) × 0..9) { ((n, n), n) }", "is not a type"},
+		{"a map of products", "export fn f(m ∈ Map(Int, 0..9 × 0..9)) (Int) { 0 }", "is not a type"},
+		{"a table of pairs", "export fn f(x ∈ Array(0..9 × 0..9)) (Int) { 0 }", ""},
+		{"a table of triples", "export fn f(x ∈ Array(0..255 × 0..9 × 0..9)) (Int) { 0 }", ""},
+		{"the stride proven from the guard", `export fn f(sp ∈ Array(0..65535 × 0..65535)) (Int) where len(sp) < 1000 {
+    loop acc = 0, w = 0 { w >= len(sp) -> acc; else -> again(acc + (sp[w][1] - sp[w][0]), w + 1) }
+}`, ""},
+	})
+}
+
+// table_test.go: AN UNPROVEN INDEX IS REFUSED, the obligation the form's (tables.md §6); and THE WRITE SIDE (ADR 0018): a buffer
+// read after a store hands it on is refused, in the compiler that ships as P3 (ADR 0205, a place's contents read as they were
+// before a store); a read does not consume; a loop variable that shadows the outer buffer is its own. (Its tests of the target,
+// tg.ty, the injected `len` and findAlloc, are the old layer's own functions.)
+func TestATablesObligationsStaged(t *testing.T) {
+	verdicts(t, []verdictCase{
+		{"an unproven index", "export fn f(a ∈ Array(0..255), i ∈ -2^62..2^62) (Int) { a[i] }", "is an indexing"},
+		{"a buffer read after a store", "export fn f(n ∈ 3..99) (Int) {\n    b = build(n, fn(c) { c2 = store(c, 0, 1); store(c, 1, c[0]); c2 })\n    b[0]\n}",
+			"as they were before a store"},
+		{"a read does not consume", "export fn f(n ∈ 3..99) (Int) {\n    b = build(n, fn(c) {\n        loop c = c, i = 0 {\n" +
+			"            i >= n -> c\n            c[i] -> again(c, i + 1)\n            else -> again(store(c, i, true), i + 1)\n" +
+			"        }\n    })\n    if b[0] { 1 } else { 0 }\n}", ""},
+		{"a shadowing loop variable", "fn inner(c, n) { loop c = c, j = 0 { j >= n -> c; else -> again(store(c, j, true), j + 1) } }\n" +
+			"export fn f(n ∈ 3..99) (Int) {\n    b = build(n, fn(c) {\n        loop c = c, i = 0 {\n            i >= n -> c\n" +
+			"            else -> again(inner(c, n), i + 1)\n        }\n    })\n    if b[0] { 1 } else { 0 }\n}", ""},
+	})
+}
+
+// uniqueness_test.go: ADR 0020's rules. A declared buffer parameter is linear, written and handed back (entryback_test.go asks
+// what it is handed back as); a second name for it, read after a store, refused (P3 on the compiler that ships, ADR 0205); a
+// buffer is no element, of a table or a map, and no set at all (ADR 0135). (Its test of ArrayElem and IsBuffer is of core's own
+// functions, which stay.) And postcond_test.go's rule, a host's `ensure` discharging an obligation downstream, is
+// TestAPureCallsGuaranteeHoldsWhereItIsReadStaged's on the compiler that ships; its tests are of the old layer on hand targets.
+func TestABufferParameterIsLinearStaged(t *testing.T) {
+	verdicts(t, []verdictCase{
+		{"written", "export fn f(w ∈ Array(0..255) linear) () where 4 < len(w) { w[0] := 1 }", ""},
+		{"a second name read after a store", "export fn f(w ∈ Array(0..255) linear) (Int) where 4 < len(w) { x = w; w[0] := 1; x[1] }",
+			"as they were before a store"},
+		{"a table of buffers", "export fn f(x ∈ Array(buffer(Int))) (Int) { 0 }", "is not a type"},
+		{"a buffer of buffers", "export fn f(x ∈ buffer(buffer(Int))) (Int) { 0 }", "a buffer is a place, not a set"},
+		{"a map of buffers", "export fn f(x ∈ Map(Int, buffer(Int))) (Int) { 0 }", "is not a type"},
+		{"a table of tables", "export fn f(x ∈ Array(Array(0..9))) (Int) { 0 }", ""},
+		{"a map", "export fn f(x ∈ Map(Int, Int)) (Int) { 0 }", ""},
+	})
+}

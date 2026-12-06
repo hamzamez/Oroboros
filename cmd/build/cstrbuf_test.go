@@ -114,11 +114,18 @@ export fn main() {
 }
 `
 	besideDialogs(t, dialog, "windows32", false)
-	func() { // the evaluator's: a schema over the payload sees nothing of the join that made it, and the dialog's 0 is not known
+	func() { // the evaluator's: a schema over the payload sees nothing of the join that made it, and the dialog's 0 is not known.
+		// Since a condition on a claim's way is taken whatever it touches (reducerdel-2026-12-06 §4c), the case's tag test sees
+		// the join too, so either rule proves the path alone: with the condition's rule planted away, the schema's is what proves
+		// it, and planted away too, the path is refused.
+		ir.PlantConditionByTouch = true
+		defer func() { ir.PlantConditionByTouch, ir.PlantSchemaTableUnseen = false, false }()
+		if err := besideDialogsErr(t, dialog, "windows32"); err != nil {
+			t.Errorf("ir.PlantConditionByTouch alone: the schema's rule should still prove the dialog's path: %v", err)
+		}
 		ir.PlantSchemaTableUnseen = true
-		defer func() { ir.PlantSchemaTableUnseen = false }()
 		if err := besideDialogsErr(t, dialog, "windows32"); err == nil {
-			t.Error("ir.PlantSchemaTableUnseen: the dialog's path at CreateFileA should be refused with the fault planted")
+			t.Error("ir.PlantSchemaTableUnseen: the dialog's path at CreateFileA should be refused with both faults planted")
 		}
 	}()
 	for _, f := range []struct {

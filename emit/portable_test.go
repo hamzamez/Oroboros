@@ -220,47 +220,6 @@ module x {
 	if tg.Subsumes("closer", "reader") {
 		t.Errorf("a Closer is not a Reader; nothing declared that")
 	}
-
-	prog := func(tg *Target, src string) error {
-		forms, err := core.Read(src)
-		if err != nil {
-			t.Fatal(err)
-		}
-		p, _, err := core.Load(forms)
-		if err != nil {
-			t.Fatal(err)
-		}
-		env, err := tg.Env(p)
-		if err != nil {
-			t.Fatal(err)
-		}
-		nf, err := core.Normalize(p.Defs["f"], env, core.DefaultFuel)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return Check(tg, "f", nf)
-	}
-	const src = `use x
-export fn f() { x.slurp(x.open("go.mod")) }`
-	if err := prog(tg, src); err != nil {
-		t.Errorf("a file where a reader is wanted: %v", err)
-	}
-
-	// THE CONTROL, and it is what makes the test mean anything: with the edges
-	// removed the same program must be REFUSED. A test whose passing and
-	// failing cases look identical proves nothing.
-	bare := load(`backend go
-set file = host "*os.File"
-set reader = host "io.Reader"
-module x {
-    fn open(p ∈ String) (file) { host expr "os.Open(${p})" }
-    fn slurp(r ∈ reader) (Int) { host expr "io.ReadAll(${r})" }
-}`)
-	err := prog(bare, src)
-	if err == nil {
-		t.Fatal("without a declared edge the program must be refused")
-	}
-	if !strings.Contains(err.Error(), "file") || !strings.Contains(err.Error(), "reader") {
-		t.Errorf("the refusal should name both types, got %v", err)
-	}
+	// the program that passes a file where a reader is wanted, and the control without the edges, are asked of the compiler that
+	// ships (emit_test's TestAConcreteTypeGoesWhereAnInterfaceIsWantedStaged)
 }

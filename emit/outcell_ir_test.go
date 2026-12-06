@@ -5,7 +5,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
 )
 
 // A HOST WRITING A CELL (spec/local.md §5, §6), on Go's Scan family. Inside the
@@ -184,24 +183,3 @@ export fn f(xs ∈ Array(go.bytestring)) (0..100) {
 	}
 }
 
-// A PROGRAM LOADED WITHOUT THE TARGET'S cells FORMS IS REFUSED: there a cell
-// passed to Sscan was read as its value, and Go's write went into a copy.
-func TestAProgramLoadedWithoutCellFormsIsRefused(t *testing.T) {
-	tg := goNative(t)
-	forms, err := core.Read(`use go
-use go/fmt
-export fn f(s ∈ go.bytestring) (-2^63..2^63-1) {
-    (n, e) = fmt.Sscan(s, 1)
-    n
-}`)
-	if err != nil {
-		t.Fatal(err)
-	}
-	p, _, err := core.Load(forms)
-	if err != nil {
-		t.Fatalf("the program does not load without its target: %v", err)
-	}
-	if _, err := tg.Env(p); err == nil || !strings.Contains(err.Error(), "takes cells the host writes") {
-		t.Errorf("a program loaded without the cells forms was accepted: %v", err)
-	}
-}

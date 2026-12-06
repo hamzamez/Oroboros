@@ -68,7 +68,7 @@ func pointPowIV(x iv, k *big.Int) iv {
 	}
 	pow := func(e ep) (ep, bool) {
 		b := e.big()
-		if b.CmpAbs(big.NewInt(1)) > 0 && (!k.IsInt64() || int64(b.BitLen())*k.Int64() > endCap) {
+		if b.CmpAbs(big.NewInt(1)) > 0 && (!k.IsInt64() || powBits(b.BitLen(), k).Cmp(big.NewInt(endCap)) > 0) {
 			return ep{}, false
 		}
 		if !k.IsInt64() {

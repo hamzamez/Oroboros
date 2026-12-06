@@ -96,40 +96,28 @@ func TestAnUndecidedObligationIsNotCompiled(t *testing.T) {
 	}
 }
 
-// EVERY WAY FROM A RESIDUAL TO EMITTED TEXT DECIDES THEM. The pipeline
-// (ir.Entry, through entryGo) and a backend's FromResidual each decide the
-// marks they are given, by the routes the drivers use, with no set and no
-// callback: what the program bounds is proven, and the rest is refused with
-// the obligation's own message.
+// THE COMPILER THAT SHIPS DECIDES THEM, with no set and no callback: what the program bounds is proven, and the rest is refused
+// with the obligation's own message. (The old route, a backend's FromResidual over the reducer's residual, decided them in its
+// own words; it retired with the reducer, reducerdel-2026-12-06.)
 func TestEveryPipelineDecidesItsObligations(t *testing.T) {
-	// refused: the old route's words (FromResidual); says: the compiler that ships's (entryGo)
-	for _, c := range []struct{ body, refused, says string }{
-		{"bits.Len32(k)", "", ""},
-		{"digit(k)", "", ""},
-		{"if n >= 0 { half(n) } else { 0 }", "", ""},
-		{"digit(7)", "", ""},
-		{"bits.Len32(n)", "`go/math/bits`.Len32's parameter x, declared in 0..2^32-1, requires", "Len32 requires n >= 0, which does not follow"},
-		{"bits.Len32(-1)", "`go/math/bits`.Len32's parameter x is declared in 0..2^32-1, and a call passes -1", "Len32 requires -1 >= 0"},
-		{"digit(n)", "digit's parameter x, declared in 0..9, requires", "digit's parameter x is in 0..9, which is not proven here"},
-		{"digit(12)", "digit's parameter x is declared in 0..9, and a call passes 12", "digit's parameter x is declared in 0..9, and a call passes 12"},
-		{"half(n)", "half requires n >= 0 at a call", "half requires n >= 0, which does not follow here"},
-		{"half(-4)", "half's `where` is false at a call: -4 >= 0", "half's `where` is false at a call"},
+	for _, c := range []struct{ body, says string }{
+		{"bits.Len32(k)", ""},
+		{"digit(k)", ""},
+		{"if n >= 0 { half(n) } else { 0 }", ""},
+		{"digit(7)", ""},
+		{"bits.Len32(n)", "Len32 requires n >= 0, which does not follow"},
+		{"bits.Len32(-1)", "Len32 requires -1 >= 0"},
+		{"digit(n)", "digit's parameter x is in 0..9, which is not proven here"},
+		{"digit(12)", "digit's parameter x is declared in 0..9, and a call passes 12"},
+		{"half(n)", "half requires n >= 0, which does not follow here"},
+		{"half(-4)", "half's `where` is false at a call"},
 	} {
-		src := hazardProgram(c.body)
-		_, viaEntry := entryGo(t, src)
-		tg, nf, sig := normGo(t, src)
-		_, viaResidual := golang.FromResidual(tg, "f", sig, nf)
-		for how, err := range map[string]error{"the compiler that ships": viaEntry, "FromResidual": viaResidual} {
-			want := c.refused
-			if how != "FromResidual" {
-				want = c.says
-			}
-			switch {
-			case want == "" && err != nil:
-				t.Errorf("%s through %s: %v", c.body, how, err)
-			case want != "" && (err == nil || !strings.Contains(err.Error(), want)):
-				t.Errorf("%s through %s: want a refusal naming %q, got %v", c.body, how, want, err)
-			}
+		_, err := entryGo(t, hazardProgram(c.body))
+		switch {
+		case c.says == "" && err != nil:
+			t.Errorf("%s: %v", c.body, err)
+		case c.says != "" && (err == nil || !strings.Contains(err.Error(), c.says)):
+			t.Errorf("%s: want a refusal naming %q, got %v", c.body, c.says, err)
 		}
 	}
 }

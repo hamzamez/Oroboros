@@ -106,3 +106,21 @@ func TestAPowersClaimAboveTheWordIsDecided(t *testing.T) {
 		t.Error("n^k for k up to 42 under -2^139..2^139: want the claim refused")
 	}
 }
+
+// A POWER'S END PAST THE CAP IS ∞, decided exactly (reducerdel-2026-12-06 §4c): bits·k compared in int64 wrapped for an exponent past
+// 2⁶³ / bits, 63·2⁶² under the cap, and `x ^ y` with both in 0..2^62 computed 2⁶² raised to 2⁶² for ever. The bound's end is ∞,
+// and the product that wrapped is the exact one here.
+func TestAPowersEndPastTheCapIsInfinite(t *testing.T) {
+	k := new(big.Int).Lsh(big.NewInt(1), 62)
+	if got := powBits(63, k); got.Cmp(big.NewInt(endCap)) <= 0 || got.Sign() <= 0 {
+		t.Errorf("63·2⁶² = %v, which is past the cap", got)
+	}
+	if got := powBits(4, k); got.Cmp(big.NewInt(endCap)) <= 0 {
+		t.Errorf("4·2⁶² = %v, which wraps to 0 in int64 and is past the cap", got)
+	}
+	x := iv{lo: ei(0), hi: ep{}}
+	x.hi, _ = fromBig(k)
+	if p := pointPowIV(x, k); !p.phi {
+		t.Errorf("[0, 2⁶²]^(2⁶²) = %+v, want its upper end ∞", p)
+	}
+}

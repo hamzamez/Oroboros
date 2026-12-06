@@ -451,6 +451,19 @@ func (x *prover) sliced(open []*Stmt) map[*Stmt]bool {
 		for _, a := range s.Args {
 			visit(a)
 		}
+		// and the conditions on its way, which the query takes whatever they touch (prove.go's spread)
+		if at, ok := x.claimAt[s]; ok && !PlantConditionByTouch {
+			for r := at.r; r != nil; {
+				g, ok := x.up[r]
+				if !ok {
+					break
+				}
+				if g.sense != 0 {
+					visit(g.cond)
+				}
+				r = g.in
+			}
+		}
 	}
 	for len(work) > 0 {
 		v := work[len(work)-1]

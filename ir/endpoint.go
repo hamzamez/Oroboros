@@ -43,6 +43,13 @@ type ep struct {
 // endCap is 2^(2²⁰) in bits: an end at least that large is ∞.
 const endCap = 1 << 20
 
+// powBits is bits·k exact, the bit length a power of a base of `bits` bits to k reaches within one per factor, compared with
+// endCap by its caller: in int64 the product wraps for k past 2⁶³ / bits, and 63·2⁶² wrapped under the cap, so
+// big.Int.Exp(2⁶², 2⁶²) ran without end on `x ^ y` with both in 0..2^62 (reducerdel-2026-12-06 §4c).
+func powBits(bits int, k *big.Int) *big.Int {
+	return new(big.Int).Mul(big.NewInt(int64(bits)), k)
+}
+
 // ei is an int64 as an end.
 func ei(v int64) ep {
 	if v < 0 {

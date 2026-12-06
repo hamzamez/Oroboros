@@ -80,6 +80,7 @@ type fct struct {
 	at   int
 	hard bool // a disjunction
 	p    *stated
+	cond bool // the condition of the region it is the fact of
 }
 
 // stated is a formula over a statement's operands, not yet taken.
@@ -419,6 +420,10 @@ func (x *prover) lin(v V) presburger.Lin {
 		case OMul, ODiv, ORem, OMod, OAnd, OShl, OShr:
 			a, b := x.lin(s.Args[0]), x.lin(s.Args[1])
 			return x.arith(s.Op, a, b)
+		case OOr, OXor:
+			if !PlantBitTermsApart {
+				return x.arith(s.Op, x.lin(s.Args[0]), x.lin(s.Args[1]))
+			}
 		case OLen:
 			return x.length(s.Args[0])
 		case OIndex:
@@ -520,6 +525,13 @@ func isInt(t string) bool {
 	return strings.HasPrefix(t, "int") || t == core.U64Type && !PlantU64NoInteger
 }
 
+// PlantConditionByTouch takes a region's condition only where it touches what the goal is of (TestALoopsCountIsReadThroughItsJoin).
+var PlantConditionByTouch bool
+
+// PlantBitTermsApart reads each `|` and `⊕` as a value of its own, as before (reducerdel-2026-12-06 §4c): a guard on x | y then says
+// nothing of an index x | y (TestABitOperationIsATermOfItsOperands).
+var PlantBitTermsApart bool
+
 // PlantU64NoInteger reads U as no integer, as before (TestTheUnsignedWordIsAnIntegerToTheLogic).
 var PlantU64NoInteger bool
 
@@ -544,6 +556,10 @@ func (x *prover) arith(o Op, a, b presburger.Lin) presburger.Lin {
 				return l
 			}
 		}
+		if a.String() > b.String() {
+			a, b = b, a
+		}
+	case OOr, OXor: // commutative, so one term for either order
 		if a.String() > b.String() {
 			a, b = b, a
 		}
@@ -603,6 +619,16 @@ func (x *prover) arith(o Op, a, b presburger.Lin) presburger.Lin {
 		case OAnd:
 			out = append(out, presburger.Implies(nn, presburger.And(presburger.Ge(l), presburger.Ge(a.Add(l, -1)))))
 			out = append(out, presburger.Implies(presburger.Ge(b), presburger.And(presburger.Ge(l), presburger.Ge(b.Add(l, -1)))))
+		case OOr, OXor:
+			// ON ℕ, a + b = (a | b) + (a & b) and a ⊕ b = (a | b) − (a & b), with 0 ≤ a & b ≤ min(a, b): so a | b lies in
+			// [max(a, b), a + b] and a ⊕ b in [0, a + b]
+			both := presburger.And(nn, presburger.Ge(b))
+			sum := a.Add(b, 1)
+			if o == OOr {
+				out = append(out, presburger.Implies(both, presburger.And(presburger.Ge(l.Add(a, -1)), presburger.Ge(l.Add(b, -1)), presburger.Ge(sum.Add(l, -1)))))
+			} else {
+				out = append(out, presburger.Implies(both, presburger.And(presburger.Ge(l), presburger.Ge(sum.Add(l, -1)))))
+			}
 		}
 		_ = zero
 		return out
@@ -865,7 +891,7 @@ func (x *prover) say(r *Region) {
 		if g.sense < 0 {
 			c = presburger.Not(c)
 		}
-		add(-1, true, c)
+		out = append(out, fct{f: c, at: -1, hard: true, cond: true})
 	}
 	if g.s != nil && g.s.Op == OTabulate && len(r.Params) == 1 {
 		i := x.lin(r.Params[0])
@@ -879,7 +905,7 @@ func (x *prover) say(r *Region) {
 				continue
 			}
 			switch s.Op {
-			case OMul, ODiv, ORem, OMod, OAnd, OShl, OShr, OIndex, OCall, OIf, OLoop, OCellGet:
+			case OMul, ODiv, ORem, OMod, OAnd, OOr, OXor, OShl, OShr, OIndex, OCall, OIf, OLoop, OCellGet:
 				for _, f := range boundsOf(x.fact(v).v, x.lin(v)) {
 					add(i, false, f)
 				}
@@ -1081,7 +1107,10 @@ func (q *query) spread(n int) {
 					fs[i].f = g
 					f.f = g
 				}
-				if q.touches(f.f) || f.p != nil && q.about(f.p) {
+				// A CONDITION ON THE WAY IS TAKEN WHATEVER IT TOUCHES, in the pass that takes joins: `if nw >= 1 { a[0] }` with nw
+				// a loop's count says nothing of len(a) until the loop's join relates them, and the join is taken only once nw is
+				// seen (reducerdel-2026-12-06 §4c). PlantConditionByTouch takes it only where it touches, as before.
+				if q.touches(f.f) || f.p != nil && q.about(f.p) || f.cond && q.hard && !PlantConditionByTouch {
 					q.used[r][i] = true
 					q.add(f.f)
 				}

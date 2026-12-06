@@ -343,7 +343,7 @@ func (a *intervals) productInterval(body *Region, init []fact, steps []iv, lc *e
 		if PlantFirstFactorIsTheLargest {
 			u = bound(0)
 		}
-		if u == nil || int64(u.BitLen())*best.Int64() >= endCap || !best.IsInt64() {
+		if u == nil || powBits(u.BitLen(), best).Cmp(big.NewInt(endCap)) >= 0 || !best.IsInt64() {
 			return out.norm()
 		}
 		if u.Sign() == 0 {

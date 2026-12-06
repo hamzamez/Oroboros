@@ -1,11 +1,17 @@
 package emit_test
 
 import (
+	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
+	"oroboros/core"
+	"oroboros/emit"
 	"oroboros/eval"
 	"oroboros/ir"
+	"oroboros/planted"
 )
 
 // THE OLD REFINEMENT LAYER'S RULES, ASKED OF THE COMPILER THAT SHIPS (assessment-2026-12-06 §5 item 3). Each internal test of
@@ -548,4 +554,237 @@ func TestAHostsStringIsTheHostsStaged(t *testing.T) {
 		{"ours at Quote", "use go\nuse go/strconv as sc\nexport fn t(q ∈ String) (go.bytestring) { sc.Quote(\"a\" ++ q) }", ""},
 		{"the way back is the decode", unquote + "go.text(s) ++ \"x\"; result.'err(e) -> \"\" } }", ""},
 	})
+}
+
+// multiwhere_test.go, inductive_test.go: A PRECONDITION AT A CALL, AND A LOOP'S BOUNDS BY INDUCTION (refinements.md §3a, §5).
+// The old tests' host primitives are definitions of the program's here, each `where` a claim at its calls (ADR 0028, 0204): a
+// `where` on a definition of two results, an obligation in what follows a call of two results, a scanner's monotone result,
+// both halves of a division by a literal (x ≤ 2·⌊x/2⌋ + 1 for a length x), a let's equation rewriting fact and goal alike, a
+// loop starting at a known natural, a clamp used twice and a clamp of an opaque value, a lower bound inductive jointly with a
+// doubling step, a clamped index branch by branch and under arithmetic. Each with the program that breaks it, refused.
+func TestACallsPreconditionAndALoopsInductionStaged(t *testing.T) {
+	const at = "fn at(k ∈ -2^62..2^62) (Int) where 0 <= k { k }\n"
+	const at10 = "fn at10(k ∈ -2^62..2^62) (Int) where 0 <= k && k + 1 <= 10 { k }\n"
+	const half = "fn half(dst ∈ Array(0..255), src ∈ Array(0..255)) (Int) where len(src) <= 2 * len(dst) + 1 { 0 }\n"
+	const pairW = "fn pair(k ∈ -2^62..2^62) where 0 <= k { (k, k + 1) }\n"
+	const pair = "fn pair2(k ∈ -2^62..2^62) { (k, k + 1) }\nfn need(k ∈ -2^62..2^62) (Int) where 1 <= k { k }\n"
+	const scan = "fn scan(n ∈ -2^40..2^40, i ∈ -2^40..2^40) (Int) { loop j = i + 1 { j >= n -> j%s; else -> again(j + 1) } }\n" +
+		"export fn f(n ∈ 0..1000) (Int) { loop i = 0 { i >= n -> 0; else -> { ni = scan(n, i); u = at(i); again(ni) } } }\n"
+	const doubling = "export fn f(n ∈ 0..2^40) (Int) { loop lo = 0, w = 1 { lo >= n -> 0; else -> { b = lo + w; " +
+		"hi = if n < b { n } else { b }; u = at(lo); again(hi, %s) } } }\n"
+	const strided = "export fn f(k ∈ -2^60..2^60, v ∈ 0..9) (Int) { a = array { v : j ∈ 0..2047 }; a[4 * (%s) + %d] }\n"
+	const clamp = "if k < 0 { 0 } else if k >= 512 { 0 } else { k }"
+	verdicts(t, []verdictCase{
+		{"a where on two results, unproven", pairW + "export fn f(k ∈ -1000..1000) (Int) { (a, b) = pair(k); a }\n", "pair requires 0 <= k"},
+		{"a where on two results, proven", pairW + "export fn f(k ∈ -1000..1000) (Int) { (a, b) = pair(3); a + k }\n", ""},
+		{"an obligation after two results", pair + "export fn f(k ∈ -1000..1000) (Int) { (a, b) = pair2(1); need(k) }\n", "need requires 1 <= k"},
+		{"an obligation after two results, met", pair + "export fn f(k ∈ -1000..1000) (Int) { (a, b) = pair2(1); need(2) + k }\n", ""},
+		{"a scanner's result", at + fmt.Sprintf(scan, ""), ""},
+		{"a scanner whose exit falls", at + fmt.Sprintf(scan, " - 5"), "at requires 0 <= k"},
+		{"⌊x/2⌋ of a length", half + "export fn f(a ∈ Array(0..255)) (Int) { b = array { 0 : k ∈ 0..len(a) / 2 - 1 }; half(b, a) }\n", ""},
+		{"one short of ⌊x/2⌋", half + "export fn f(a ∈ Array(0..255)) (Int) { b = array { 0 : k ∈ 0..len(a) / 2 - 2 }; half(b, a) }\n", "is false at a call"},
+		{"a let's equation", half + "export fn f(a ∈ Array(0..255)) (Int) where len(a) <= 2^40 { enc = array { 0 : k ∈ 0..2 * len(a) - 1 }; " +
+			"b = array { 0 : k ∈ 0..len(enc) / 2 - 1 }; half(b, enc) }\n", ""},
+		{"a let's equation, one short", half + "export fn f(a ∈ Array(0..255)) (Int) where len(a) <= 2^40 { enc = array { 0 : k ∈ 0..2 * len(a) - 1 }; " +
+			"b = array { 0 : k ∈ 0..len(enc) / 2 - 2 }; half(b, enc) }\n", "is false at a call"},
+		{"a loop from a known natural", at + "export fn f(n ∈ -1000..1000, m ∈ -1000..1000) (Int) { if m < 0 { 0 } else { " +
+			"loop k = m { k >= n -> 0; else -> { u = at(k); again(k + 1) } } } }\n", ""},
+		{"a loop from anything", at + "export fn f(n ∈ -1000..1000, m ∈ -1000..1000) (Int) { loop k = m { k >= n -> 0; else -> { u = at(k); again(k + 1) } } }\n",
+			"at requires 0 <= k"},
+		{"a clamp used twice", at10 + "export fn f(i ∈ -1000..1000) (Int) { c = if i < 0 { 0 } else if i >= 10 { 0 } else { i }; u = at10(c); at10(c) }\n", ""},
+		{"a clamp with a branch at 11", at10 + "export fn f(i ∈ -1000..1000) (Int) { c = if i < 0 { 0 } else if i >= 10 { 11 } else { i }; u = at10(c); at10(c) }\n",
+			"at10 requires k + 1 <= 10"},
+		{"a clamp of an opaque value", at10 + "fn cl(i ∈ -2^62..2^62) (Int) { if i < 0 { 0 } else if i >= 10 { 0 } else { i } }\n" +
+			"export fn f(t ∈ Array(-1000..1000), j ∈ 0..2^40) (Int) where j < len(t) { c = cl(t[j]); u = at10(c); at10(c) }\n", ""},
+		{"an opaque value unclamped", at10 + "export fn f(t ∈ Array(-1000..1000), j ∈ 0..2^40) (Int) where j < len(t) { c = t[j]; u = at10(c); at10(c) }\n",
+			"at10 requires 0 <= k"},
+		{"a bound inductive with a doubling", at + fmt.Sprintf(doubling, "2 * w"), ""},
+		{"the step inline", at + "export fn f(n ∈ 0..2^40) (Int) { loop lo = 0, w = 1 { lo >= n -> 0; else -> { u = at(lo); " +
+			"again(if n < lo + w { n } else { lo + w }, 2 * w) } } }\n", ""},
+		{"a step that goes negative", at + fmt.Sprintf(doubling, "w - 3"), "at's parameter k"},
+		{"a variable of a non-inductive one", at + "export fn f(n ∈ 0..2^40) (Int) { loop lo = 0, w = 1, m = 0 { lo >= n -> 0; " +
+			"else -> { u = at(m); again(lo + 1, w - 3, m + w) } } }\n", "at requires 0 <= k"},
+		{"a clamp into a non-empty table", "export fn f(a ∈ Array(0..255), i ∈ -2^62..2^62) (Int) { if len(a) >= 1 { " +
+			"a[if i < 0 { 0 } else if i >= len(a) { 0 } else { i }] } else { 0 } }\n", ""},
+		{"a branch outside the table", "export fn f(a ∈ Array(0..255), i ∈ -2^62..2^62) (Int) { if len(a) >= 1 { a[if i < 0 { 0 } else { 5 }] } else { 0 } }\n",
+			"is an indexing"},
+		{"a clamp into a table maybe empty", "export fn f(a ∈ Array(0..255), i ∈ -2^62..2^62) (Int) { a[if i < 0 { 0 } else if i >= len(a) { 0 } else { i }] }\n",
+			"is an indexing"},
+		{"a strided clamp", fmt.Sprintf(strided, clamp, 2), ""},
+		{"a strided clamp past the table", fmt.Sprintf(strided, clamp, 4), "is an indexing"},
+		{"a let-bound strided clamp", fmt.Sprintf(strided, "{ i = k + 1; if i < 1 { 0 } else if i >= 512 { 0 } else { i } }", 3), ""},
+		{"an unconstrained index (table_test.go)", "export fn f(a ∈ Array(0..255), i ∈ -2^62..2^62) (Int) { a[i] }\n", "is an indexing"},
+	})
+}
+
+// fact_test.go: LANG'S FACTS, THE OLD LAYER'S THEORY, AS VERDICTS (refinements.md §4): the decode's ⌊x/2⌋ (asked above), Bloch's
+// midpoint strict and loose, a square at least its root and at least 0, and `|`, `⊕` of naturals. The facts were axioms of the
+// old layer, each deleted by its test; on the compiler that ships each is a law of its operation in the prover (the quotient's
+// in `divide`, the square's in `arith`, the bit operations' below), and its fault is the prover's.
+func TestLangsFactsAsVerdictsStaged(t *testing.T) {
+	const ab = "export fn f(a ∈ Array(0..255), lo ∈ -2^62..2^62, hi ∈ -2^62..2^62) (Int) { if %s { a[lo + (hi - lo) / 2] } else { 0 } }\n"
+	verdicts(t, []verdictCase{
+		{"the strict midpoint", fmt.Sprintf(ab, "0 <= lo && lo < hi && hi <= len(a)"), ""},
+		{"the loose midpoint", fmt.Sprintf(ab, "0 <= lo && lo <= hi && hi < len(a)"), ""},
+		{"a midpoint with no lower end", fmt.Sprintf(ab, "lo <= hi && hi < len(a)"), "is an indexing"},
+		{"a[i·i]", "export fn f(a ∈ Array(0..255), i ∈ -2^30..2^30) (Int) { if i * i < len(a) { a[i * i] } else { 0 } }\n", ""},
+		{"a[i] under i·i < len", "export fn f(a ∈ Array(0..255), i ∈ -2^30..2^30) (Int) { if 0 <= i && i * i + 1 <= len(a) { a[i] } else { 0 } }\n", ""},
+		{"a[i] with i unbounded below", "export fn f(a ∈ Array(0..255), i ∈ -2^30..2^30) (Int) { if i * i + 1 <= len(a) { a[i] } else { 0 } }\n", "is an indexing"},
+	})
+}
+
+// A BIT OPERATION IS A TERM OF ITS OPERANDS (reducerdel-2026-12-06 §4c; fact_test.go's or-nonneg and xor-nonneg): x | y and x ⊕ y are
+// functions of x and y, so a guard on one says what an index of the other needs, and on ℕ each has its law: a + b = (a | b) +
+// (a & b) and a ⊕ b = (a | b) − (a & b) with 0 ≤ a & b ≤ min(a, b), so a | b ∈ [max(a, b), a + b] and a ⊕ b ∈ [0, a + b]. The
+// prover had read each as a value of its own, and refused all four correct programs below. THE PLANTED FAULT reads them so again.
+func TestABitOperationIsATermOfItsOperands(t *testing.T) {
+	const g = "export fn f(a ∈ Array(0..255), x ∈ -2^62..2^62, y ∈ -2^62..2^62) (Int) { if 0 <= x && 0 <= y && %s { a[%s] } else { 0 } }\n"
+	cases := []verdictCase{
+		{"a guard on x | y", fmt.Sprintf(g, "16 <= len(a) && (x | y) < 16", "x | y"), ""},
+		{"a guard on x ⊕ y", fmt.Sprintf(g, "16 <= len(a) && (x ⊕ y) < 16", "x ⊕ y"), ""},
+		{"x | y within x + y", fmt.Sprintf(g, "x + y < len(a)", "x | y"), ""},
+		{"x within x | y", fmt.Sprintf(g, "(x | y) < len(a)", "x"), ""},
+		{"x ⊕ y one past", fmt.Sprintf(g, "x + y <= len(a)", "x ⊕ y"), "is an indexing"},
+		{"x | y past its guard", fmt.Sprintf(g, "16 <= len(a) && (x | y) < 17", "x | y"), "is an indexing"},
+	}
+	verdicts(t, cases)
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantBitTermsApart = true
+	defer func() { ir.PlantBitTermsApart = false }()
+	for _, c := range cases[:4] {
+		if _, err := compileOn(t, "go", c.src); err == nil {
+			t.Errorf("%s: with each bit operation a value of its own it was still proven, so the test cannot see the rule", c.what)
+		}
+	}
+}
+
+// A LOOP'S COUNT IS READ THROUGH ITS JOIN (reducerdel-2026-12-06 §4c; inductive_test.go's loop result bounded by its exits): `nw =
+// loop n = 0, i = 0 { i >= len(a) -> n; … again(n + 1, i + 1) }` then `if nw >= 1 { a[0] }` needs nw = len(a), which the loop's
+// invariant n = i and its exit's i ≥ len(a) give; but the condition said nothing of len(a), so the query never took it, nor
+// the join it is the result of, and the slice searched no invariant of the loop. A condition on a claim's way is now taken by
+// the query and the slice whatever it touches. A count of two a step (nw = 2·len(a)) still proves a[0] (the old layer refused
+// it: its summary was nw ≤ len(a)), and it is a[nw − 1] that steps past the table. THE PLANTED FAULT takes a condition only
+// where it touches.
+func TestALoopsCountIsReadThroughItsJoin(t *testing.T) {
+	const count = "export fn f(a ∈ Array(0..255)%s) (Int) { nw = loop n = 0, i = 0 { i >= len(a) -> n; else -> again(n + %d, i + 1) }; %s }\n"
+	cases := []verdictCase{
+		{"a count at least 1", fmt.Sprintf(count, "", 1, "if nw >= 1 { a[0] } else { 0 }"), ""},
+		{"0 ≤ u < nw", fmt.Sprintf(count, ", u ∈ -2^62..2^62", 1, "if u >= 0 { if u < nw { a[u] } else { 0 } } else { 0 }"), ""},
+		{"a count of two a step", fmt.Sprintf(count, "", 2, "if nw >= 1 { a[0] } else { 0 }"), ""},
+		{"the last of a count", fmt.Sprintf(count, "", 1, "if nw >= 1 { a[nw - 1] } else { 0 }"), ""},
+		{"the last of a count of two", fmt.Sprintf(count, "", 2, "if nw >= 1 { a[nw - 1] } else { 0 }"), "is an indexing"},
+	}
+	verdicts(t, cases)
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantConditionByTouch = true
+	defer func() { ir.PlantConditionByTouch = false }()
+	if _, err := compileOn(t, "go", cases[0].src); err == nil {
+		t.Error("with a condition taken only where it touches, a[0] was still proven, so the test cannot see the rule")
+	}
+}
+
+// content_test.go: A STORED BOUND HOLDS OF EVERY READ, AND A COMPONENT'S OF ITS RESIDUE CLASS (refinements.md §5c): what every store
+// and the fill put in a table is what a read gets, t[i] := i into a table of n read at a[t[k]] under n ≤ len(a), refused when a
+// store reaches n or the zero fill is unproven; and t[2i] := i beside t[2i + 1] := 10⁶ read at a[t[2k]], refused at 2k + 1. The
+// old test's two buffers swapped at each step is no program J writes (a place is a name, ADR 0205), and the store of unknown
+// residue is asked here with the one class it breaks.
+func TestAStoredBoundHoldsOfEveryReadStaged(t *testing.T) {
+	const stores = `export fn f(a ∈ Array(0..255), n ∈ 0..1000, m ∈ 0..1000) (Int) {
+    if %s <= len(a) {
+        var t := array { 0 : k ∈ 0..%s - 1 }
+        loop i = 0 { i >= n -> (); %s }
+        loop k = 0, s = 0 { k >= %s -> s; else -> again(k + 1, s + a[t[%s]]) }
+    } else { 0 }
+}
+`
+	const every = "else -> { t[i] := %s; again(i + 1) }"
+	const pairs = "else -> { t[2 * i] := i; t[2 * i + 1] := 1000000; %sagain(i + 1) }"
+	verdicts(t, []verdictCase{
+		{"t[i] := i", fmt.Sprintf(stores, "n", "n", fmt.Sprintf(every, "i"), "len(t)", "k"), ""},
+		{"t[i] := i + 1", fmt.Sprintf(stores, "n", "n", fmt.Sprintf(every, "i + 1"), "len(t)", "k"), "a[t["},
+		{"the zero fill", fmt.Sprintf(stores, "m", "n", "m < 1 -> (); "+fmt.Sprintf(every, "m - 1"), "len(t)", "k"), "a[t["},
+		{"component 0", fmt.Sprintf(stores, "n", "2 * n", fmt.Sprintf(pairs, ""), "n", "2 * k"), ""},
+		{"component 1", fmt.Sprintf(stores, "n", "2 * n", fmt.Sprintf(pairs, ""), "n", "2 * k + 1"), "a[t["},
+		{"a residue unknown", fmt.Sprintf(stores, "n", "2 * n", fmt.Sprintf(pairs, ""), "n", "k"), "a[t["},
+		{"a store of unknown residue", fmt.Sprintf(stores, "n", "2 * n", fmt.Sprintf(pairs, "t[m % (2 * n)] := 1000000; "), "n", "2 * k"), "a[t["},
+	})
+}
+
+// outcell_ir_test.go, variadiccall_test.go: A PROGRAM LOADED WITHOUT ITS TARGET'S DECLARATIONS IS REFUSED, NOT MISREAD: there a
+// cell passed to Sscan would be read as its value, and Go's write go into a copy, and `fmt.Println(x)` would hand x as the list.
+// The old tests asked the reducer's environment (`tg.Env`); the compiler that ships, given such a program, refuses both, the cell
+// call unbound and the variadic's argument no table.
+func TestAProgramLoadedWithoutItsTargetIsRefusedStaged(t *testing.T) {
+	for _, c := range []struct{ src, says string }{
+		{"use go\nuse go/fmt\nexport fn f(s ∈ go.bytestring) (-2^63..2^63-1) {\n    var x := 7\n    (n, e) = fmt.Sscan(s, x)\n    ignore(e)\n    ignore(n)\n    x\n}",
+			"Sscan is not bound"},
+		{"use go\nuse go/fmt\nexport fn f(x ∈ 0..9) { fmt.Println(x) }", "x is Int, but Array(go.Value) is required here"},
+	} {
+		emit.ResetImports()
+		tg, err := emit.LoadTargetLayers("go", []string{filepath.Join("..", "targets")}, []string{filepath.Join("..", "lib")})
+		if err != nil {
+			t.Fatal(err)
+		}
+		forms, err := core.Read(c.src)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r, err := core.LoadResolved(forms, core.SearchPath([]string{filepath.Join("..", "lib")}), nil) // no target
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := eval.Compile(tg, r, "t", false, nil); err == nil || !strings.Contains(err.Error(), c.says) {
+			t.Errorf("loaded without its target: want a refusal naming %q, got %v", c.says, err)
+		}
+		if _, err := compileOn(t, "go", c.src); err != nil {
+			t.Errorf("loaded with its target: %v", err)
+		}
+	}
+}
+
+// portable_test.go: A CONCRETE TYPE GOES WHERE AN INTERFACE IS WANTED, by a declared edge (docs/interfaces.md §3): a file where a
+// reader is wanted compiles where `file ⊆ rc ⊆ reader ∩ closer` is declared, and the same program is refused where it is not,
+// naming both types. (The relation's own laws, transitive and antisymmetric, are the target's, emit's internal test.)
+func TestAConcreteTypeGoesWhereAnInterfaceIsWantedStaged(t *testing.T) {
+	load := func(src string) *emit.Target {
+		t.Helper()
+		dir := t.TempDir()
+		if err := os.MkdirAll(filepath.Join(dir, "x"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "x", "x.oro"), []byte("repr -2^63..2^63-1 word\nset Int = host \"int\"\n"+src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		emit.ResetImports()
+		tg, err := emit.LoadTargetLayers("x", []string{dir})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return tg
+	}
+	const decls = `
+module x {
+    fn open(p ∈ String) (file) { host expr "os.Open(${p})" }
+    fn slurp(r ∈ reader) (Int) { host expr "io.ReadAll(${r})" }
+}`
+	const src = "use x\nexport fn f() (Int) { x.slurp(x.open(\"go.mod\")) }"
+	edged := load(`backend go
+set file = host "*os.File"
+set reader = host "io.Reader"
+set closer = host "io.Closer"
+set rc = host "io.ReadCloser"
+axiom file ⊆ rc
+axiom rc ⊆ reader ∩ closer` + decls)
+	if _, err := compileUnitsOn(t, edged, src); err != nil {
+		t.Errorf("a file where a reader is wanted: %v", err)
+	}
+	bare := load("backend go\nset file = host \"*os.File\"\nset reader = host \"io.Reader\"" + decls)
+	_, err := compileUnitsOn(t, bare, src)
+	if err == nil || !strings.Contains(err.Error(), "file") || !strings.Contains(err.Error(), "reader") {
+		t.Errorf("without a declared edge the program must be refused naming both types, got %v", err)
+	}
 }

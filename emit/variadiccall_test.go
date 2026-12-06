@@ -120,35 +120,6 @@ func TestAVariadicStatementsValueIsTheUnit(t *testing.T) {
 	}
 }
 
-// LOADED WITHOUT THE TARGET, A VARIADIC IS REFUSED, NOT MISREAD. The rewrite
-// is the loader's, from the target's forms; a program loaded without them
-// never had its calls read as variadic, and `(fmt.Println xs)` would hand xs
-// as the list. Every environment refuses such a program.
-func TestAProgramLoadedWithoutItsTargetCannotCallAVariadic(t *testing.T) {
-	tg := goNative(t)
-	forms, err := core.Read(`use go
-use go/fmt
-export fn f(x) { fmt.Println(x) }`)
-	if err != nil {
-		t.Fatal(err)
-	}
-	prog, _, err := core.Load(forms) // no target forms
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := tg.Env(prog); err == nil || !strings.Contains(err.Error(), "loaded without the target's declarations") {
-		t.Errorf("want the program refused, got %v", err)
-	}
-	// and with them, it is read
-	prog, _, err = tg.LoadProgram(forms)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := tg.Env(prog); err != nil {
-		t.Errorf("loaded with the target: %v", err)
-	}
-}
-
 // entryGoLoad is entryGo returning a load error instead of failing on it.
 func entryGoLoad(t *testing.T, src string) (string, error) {
 	t.Helper()

@@ -15,11 +15,13 @@ export function genLimb(v0) {
 	}
 	let v23 = v8;
 	let v24 = 2;
+	let sp23 = new Uint32Array(64);
 	for (;; v24 = (v24 + 1)) {
 		if ((v24 > 200)) {
 			break;
 		}
-		const v30 = new Uint32Array(64);
+		sp23.fill(0);
+		const v30 = sp23;
 		let v34 = 0;
 		let v35 = 0;
 		let v36 = v30;
@@ -32,6 +34,7 @@ export function genLimb(v0) {
 			v35 = ((Math.trunc(v43 / 16777216) + 0));
 			continue;
 		}
+		sp23 = v23;
 		v23 = v36;
 		continue;
 	}

@@ -7759,3 +7759,15 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `gauntlet/differential/cases/quotient-corner.oro windows`
 - emitted text changed — `gauntlet/differential/cases/render.oro windows`
 - emitted text changed — `gauntlet/differential/cases/utf8-widths.oro windows`
+
+## 2026-12-06 — on 146ec922, with uncommitted changes
+
+**Reason:** Rule R reads the evaluator's buffer, a new frozen, as its build: the limb loop's spare restored on Go, JavaScript and Java (0.57x the per-iteration table, the same answers; emitstaged-2026-12-06)
+
+1087 runs: 732 emitted, 355 refused; 17770 of 17772 integer operations bounded, 2564 of 2885 loops proven. compiler pass, differential pass, tooling pass.
+
+3 change(s):
+
+- emitted text changed — `examples/big/limbs.oro browser`
+- emitted text changed — `examples/big/limbs.oro go`
+- emitted text changed — `examples/big/limbs.oro java`

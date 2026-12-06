@@ -5,6 +5,7 @@ import (
 	"oroboros/core"
 	"oroboros/emit"
 	"oroboros/ir"
+	"strings"
 )
 
 // A THEORY'S INSTANCE IS ITS MODULE'S ENTRY POINT (step 5(e2), stepfive-2026-12-03 §(e)). The double word's operations are
@@ -80,6 +81,25 @@ func NormalForms(tg *emit.Target, r *core.Resolved, note func(string)) ([]*core.
 		out = append(out, t)
 	}
 	return out, nil
+}
+
+// StageNormal is the definition name staged as NormalForms stages an export, its IR_A: its parameters unknowns whose sorts
+// its uses infer, nothing decided, nothing represented. A definition need not be exported nor state its sets: what the old
+// reducer's normal form of a definition was to a test that lowered it (emit's tests, assessment-2026-12-06 §5 item 3).
+func StageNormal(tg *emit.Target, r *core.Resolved, name string) (*ir.Func, error) {
+	env, err := tg.EnvResolved(r)
+	if err != nil {
+		return nil, loading(err)
+	}
+	if err := env.CheckProgram(r.Terms); err != nil {
+		return nil, loading(err)
+	}
+	p := New(tg, r)
+	p.env = env
+	p.blocks, p.general = false, false
+	p.normal = true
+	f, _, err := p.Entry(name, "t-"+name[strings.LastIndex(name, ".")+1:])
+	return f, err
 }
 
 // ExportError is an export's own refusal, where the normal forms before it stand.

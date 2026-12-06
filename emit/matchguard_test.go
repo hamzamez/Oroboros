@@ -3,8 +3,6 @@ package emit_test
 import (
 	"strings"
 	"testing"
-
-	"oroboros/core"
 )
 
 // A GUARD THAT IS A CONNECTIVE NARROWS, AND A TRIP COUNT HOLDS ON EVERY EDGE
@@ -13,25 +11,7 @@ import (
 
 func reportGo(t *testing.T, src string) decision {
 	t.Helper()
-	tg := goNative(t)
-	forms, err := core.Read(src)
-	if err != nil {
-		t.Fatal(err)
-	}
-	prog, _, err := core.Load(forms)
-	if err != nil {
-		t.Fatal(err)
-	}
-	env, err := tg.Env(prog)
-	if err != nil {
-		t.Fatal(err)
-	}
-	q := prog.Exports[0]
-	nf, err := core.Normalize(prog.Defs[q], env, core.DefaultFuel)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return decideOn(t, tg, prog.Sigs[q], nf)
+	return decideSrc(t, goNative(t), src, "") // its first export, as the compiler that ships stages it (staged_ir_test.go)
 }
 
 // `a ∧ b` HOLDING narrows by both: v ≥ 10 bounds v − 10 from below, and only

@@ -4,7 +4,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
 	"oroboros/emit"
 	"oroboros/ir"
 )
@@ -35,20 +34,7 @@ func TestReadCarriesTheElementRange(t *testing.T) {
 		{"undeclared", "Array(Int)", 1},
 	} {
 		src := "use go\nexport fn f(a ∈ " + c.elem + ") (Int) where go.`<`(len(a), 1024)" + body
-		forms, err := core.Read(src)
-		if err != nil {
-			t.Fatalf("%s: %v", c.name, err)
-		}
-		prog, _, err := core.LoadWith(forms, nil)
-		if err != nil {
-			t.Fatalf("%s: %v", c.name, err)
-		}
-		env, _ := tg.Env(prog)
-		nf, err := core.Normalize(prog.Defs["f"], env, core.DefaultFuel)
-		if err != nil {
-			t.Fatalf("%s: %v", c.name, err)
-		}
-		rep := decideOn(t, tg, prog.Sigs["f"], nf)
+		rep := decideSrc(t, tg, src, "") // staged by the evaluator (staged_ir_test.go)
 		if rep.Proven != c.want {
 			t.Errorf("%s: %d of %d operations proven, want %d — a squared byte is "+
 				"at most 65025 and the analysis should say so", c.name, rep.Proven, rep.Ops, c.want)
@@ -64,17 +50,7 @@ func TestRunningMaximumIsBounded(t *testing.T) {
 		t.Fatal(err)
 	}
 	src := "use go\nfn run(n) {\n    loop i = 0, sp = 0, mx = 0 {\n        go.`>=`(sp, 32) -> mx\n        go.`>=`(i, 100) -> mx\n        else ->\n            again(go.`+`(i, 1), if go.`>`(go.`+`(sp, 1), 4) { 0 } else { go.`+`(sp, 1) },\n                if go.`>`(go.`+`(sp, 1), mx) { go.`+`(sp, 1) } else { mx })\n    }\n}"
-	forms, _ := core.Read(src)
-	prog, _, err := core.LoadWith(forms, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	env, _ := tg.Env(prog)
-	nf, err := core.Normalize(prog.Defs["run"], env, core.DefaultFuel)
-	if err != nil {
-		t.Fatal(err)
-	}
-	rep := decideOn(t, tg, nil, nf)
+	rep := decideSrc(t, tg, src, "run")
 	if rep.Ops != rep.Proven {
 		t.Errorf("a running maximum over a guarded variable must be bounded: "+
 			"%d of %d operations proven", rep.Proven, rep.Ops)
@@ -90,17 +66,15 @@ func TestScalarRangeIsAPremise(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	body := mustRead(t, "fn(n) { go.`*`(n, n) }")
-
 	for _, c := range []struct {
 		what   string
-		sig    *core.Sig
+		decl   string
 		proven int
 	}{
-		{"nothing declared", sigOf(t, "Int"), 0},
-		{"a declared range", sigOf(t, "0..1000"), 1},
+		{"nothing declared", "Int", 0},
+		{"a declared range", "0..1000", 1},
 	} {
-		rep := decideOn(t, tg, c.sig, body)
+		rep := decideSrc(t, tg, "use go\nfn sq(n ∈ "+c.decl+") (Int) { go.`*`(n, n) }\n", "sq")
 		if rep.Ops != 1 {
 			t.Fatalf("%s: %d operations counted, want 1", c.what, rep.Ops)
 		}
@@ -126,14 +100,11 @@ func TestScalarRangeAndWhereAgree(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	body := mustRead(t, "fn(n) { loop i = 0, s = 0 { go.`>=`(i, n) -> s; else -> again(go.`+`(i, 1), go.`+`(s, go.`*`(i, 3))) } }")
+	body := " { loop i = 0, s = 0 { go.`>=`(i, n) -> s; else -> again(go.`+`(i, 1), go.`+`(s, go.`*`(i, 3))) } }\n"
+	src := func(header string) string { return "use go\nfn sq" + header + body }
 
-	ranged := sigOf(t, "0..1000")
-	whered := sigOf(t, "Int")
-	whered.Where = mustRead(t, "0 <= n && n <= 1000")
-
-	a := decideOn(t, tg, ranged, body)
-	b := decideOn(t, tg, whered, body)
+	a := decideSrc(t, tg, src("(n ∈ 0..1000) (Int)"), "sq")
+	b := decideSrc(t, tg, src("(n ∈ Int) (Int) where 0 <= n && n <= 1000"), "sq")
 
 	if a.Ops == 0 || a.Loops == 0 {
 		t.Fatal("nothing was counted, so this test proves nothing")
@@ -149,7 +120,7 @@ func TestScalarRangeAndWhereAgree(t *testing.T) {
 	}
 	// The control: without either, the same program must do WORSE. A test whose
 	// two sides agree because neither learned anything proves nothing.
-	c := decideOn(t, tg, sigOf(t, "Int"), body)
+	c := decideSrc(t, tg, src("(n ∈ Int) (Int)"), "sq")
 	if c.Proven == a.Proven && c.Terminates == a.Terminates {
 		t.Errorf("the undeclared program is as provable as the declared one "+
 			"(%d of %d, %d of %d loops), so this test is vacuous",
@@ -174,8 +145,9 @@ func TestADeclaredResultRangeIsRead(t *testing.T) {
 		t.Fatal(err)
 	}
 	// Two primitives, identical but for the declared result.
-	wide := emit.Prim{Name: "h.wide", Args: []string{"int"}, Result: "int", Kind: "expr", Form: "h(%s)"}
-	narrow := emit.Prim{Name: "h.narrow", Args: []string{"int"}, Result: "int 0 64", Kind: "expr", Form: "h(%s)"}
+	// named in a module the program uses, `go`, as J reads a qualified name
+	wide := emit.Prim{Name: "go.hwide", Args: []string{"int"}, Result: "int", Kind: "expr", Form: "h(%s)"}
+	narrow := emit.Prim{Name: "go.hnarrow", Args: []string{"int"}, Result: "int 0 64", Kind: "expr", Form: "h(%s)"}
 	tg.SetPrim(wide.Name, wide)
 	tg.SetPrim(narrow.Name, narrow)
 	tg.Names = append(tg.Names, wide.Name, narrow.Name)
@@ -183,12 +155,8 @@ func TestADeclaredResultRangeIsRead(t *testing.T) {
 	for _, c := range []struct {
 		name  string
 		bound bool
-	}{{"h.wide", false}, {"h.narrow", true}} {
-		term, err := core.ParseTerm(`(fn (n) (go.+ (` + c.name + ` n) 1))`)
-		if err != nil {
-			t.Fatal(err)
-		}
-		rep := decideOn(t, tg, nil, term)
+	}{{"go.hwide", false}, {"go.hnarrow", true}} {
+		rep := decideSrc(t, tg, "use go\nfn sq(n ∈ Int) { go.`+`("+c.name+"(n), 1) }\n", "sq")
 		got := rep.Proven == rep.Ops && rep.Ops > 0
 		if got != c.bound {
 			t.Errorf("%s: %d of %d operations bounded; want bounded=%v.\n"+
@@ -209,8 +177,7 @@ export fn f(n ∈ Int) (Int) {
     r = loop x = 0 { x == n -> x; else -> { (s, c) = b.Add64(5, 6, 0); again(x + 1) } }
     r * 3037000500
 }`
-	tg, nf, sig := normGo(t, hidden)
-	rep := decideOn(t, tg, sig, nf)
+	rep := decideSrc(t, goNative(t), hidden, "")
 	if rep.Proven == rep.Ops {
 		t.Errorf("x grows without bound, so nothing about it is proven: %d of %d proven", rep.Proven, rep.Ops)
 	}
@@ -223,8 +190,7 @@ export fn f(n ∈ Int) (Int) {
 	if bareSrc == hidden {
 		t.Fatal("the bare control is the same source")
 	}
-	tg, nf, sig = normGo(t, bareSrc)
-	bare := decideOn(t, tg, sig, nf)
+	bare := decideSrc(t, goNative(t), bareSrc, "")
 	if bare.Proven != rep.Proven || bare.Ops != rep.Ops || bare.Terminates != rep.Terminates {
 		t.Errorf("under a continuation %d/%d ops, %d terminating; bare %d/%d, %d",
 			rep.Proven, rep.Ops, rep.Terminates, bare.Proven, bare.Ops, bare.Terminates)
@@ -241,40 +207,12 @@ export fn f(n ∈ Int) (Int) {
 func TestAShadowingLoopGivesTheParameterBack(t *testing.T) {
 	tg := goNative(t)
 	src := `export fn f(h ∈ 0..100) (Int) { loop h = h { h == 0 -> 1; else -> again(h / 10) } + h * h }`
-	forms, err := core.Read(src)
-	if err != nil {
-		t.Fatal(err)
-	}
-	prog, _, err := core.Load(forms)
-	if err != nil {
-		t.Fatal(err)
-	}
-	env, err := tg.Env(prog)
-	if err != nil {
-		t.Fatal(err)
-	}
-	nf, err := core.Normalize(prog.Defs["f"], env, core.DefaultFuel)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if rep := decideOn(t, tg, prog.Sigs["f"], nf); rep.Proven != rep.Ops {
+	if rep := decideSrc(t, tg, src, ""); rep.Proven != rep.Ops {
 		t.Errorf("h ∈ [0, 100] after a loop that shadowed it: %d of %d proven, unproven %v",
 			rep.Proven, rep.Ops, rep.Unproven)
 	}
-	// Through CheckSignatures, where it was met: the claim is checked on the
-	// definition after the representation is chosen, and that pass sweeps the
-	// loop twice.
-	forms, err = core.Read(`export fn f(h ∈ 0..2^64-1) (Int) { loop h = h { h == 0 -> 1; else -> again(h / 10) } }`)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if prog, _, err = core.Load(forms); err != nil {
-		t.Fatal(err)
-	}
-	if env, err = tg.Env(prog); err != nil {
-		t.Fatal(err)
-	}
-	if err := emit.CheckSignatures(tg, prog, env, nil); err != nil {
+	// Compiled whole, where it was met: the claim is checked on the definition after the representation is chosen
+	if _, err := compileOn(t, "go", `export fn f(h ∈ 0..2^64-1) (Int) { loop h = h { h == 0 -> 1; else -> again(h / 10) } }`); err != nil {
 		t.Errorf("a U parameter shadowed by its loop must stay in U: %v", err)
 	}
 }
@@ -303,50 +241,13 @@ func TestEachComponentHasItsOwnFacts(t *testing.T) {
 	}
 }
 
-// rungOn takes a program's first export to its rung above the word, on the
-// IR, without the checks on terms: the refusal a test asks about is the rung's.
-func rungOn(t *testing.T, tg *emit.Target, src string) (*ir.Func, error) {
-	t.Helper()
-	forms, err := core.Read(src)
-	if err != nil {
-		t.Fatal(err)
-	}
-	prog, _, err := core.Load(forms)
-	if err != nil {
-		t.Fatal(err)
-	}
-	env, err := tg.Env(prog)
-	if err != nil {
-		t.Fatal(err)
-	}
-	q := prog.Exports[0]
-	nf, err := core.Normalize(prog.Defs[q], env, core.DefaultFuel)
-	if err != nil {
-		t.Fatal(err)
-	}
-	sig := prog.Sigs[q]
-	plan, err := emit.PlanBig(tg, sig, nf, allProgSigs(prog)...)
-	if err != nil {
-		return nil, err
-	}
-	f, err := ir.Lower(tg, "t", sig, emit.EraseWordAscriptions(tg.Word, nf), ir.Options{Decided: true})
-	if err != nil {
-		t.Fatal(err)
-	}
-	ir.Decide(tg, f, false)
-	if _, err := ir.SelectRung(tg, f, sig, plan); err != nil {
-		return nil, err
-	}
-	return f, nil
-}
-
 func printed(f *ir.Func) string {
 	return ir.Print(&ir.Program{Target: "go", Stage: ir.StageA, Funcs: []*ir.Func{f}})
 }
 
-const signedProgram = `export fn f(n ∈ 0..10) (0 - pow(2, 200)..2^200) { 0 - (2^200) - n }`
+const signedProgram = `export fn f(n ∈ 0..10) (0 - pow(2, 200)..2^200) { 0 - (2^200) + n }`
 
-const naturalProgram = `export fn f(n ∈ 0..10) (0..2^200) { (2^200) + n }`
+const naturalProgram = `export fn f(n ∈ 0..10) (0..2^200) { (2^200) - n }`
 
 // THE ENFORCED SET HAS A SIGN (ADR 0029): the host's bignum checks a signed
 // program with big-fit-signed and a non-negative one with big-fit; the limb
@@ -354,25 +255,12 @@ const naturalProgram = `export fn f(n ∈ 0..10) (0..2^200) { (2^200) + n }`
 // completion over it (ADR 0098). Both are limb tables; the values are
 // TestASignedSumIsTheGroupCompletions' (cmd/build) and the differential's.
 func TestTheLimbsHoldASignedSetByTheGroupCompletion(t *testing.T) {
-	// a claim's fit is the old rule's since ADR 0179 (a claim is decided at
-	// its definition), so the fit's sign is read on the path it is kept on
-	ir.PlantClaimAtRunTime = true
-	defer func() { ir.PlantClaimAtRunTime = false }()
-	f, err := rungOn(t, goNative(t), signedProgram)
-	if err != nil || !strings.Contains(printed(f), "big-fit-signed") {
-		t.Errorf("a signed program is enforced by big-fit-signed: %v", err)
-	}
-	f, err = rungOn(t, goNative(t), naturalProgram)
-	if err != nil || !strings.Contains(printed(f), "(call big-fit ") {
-		t.Errorf("a non-negative program is enforced by big-fit: %v", err)
-	}
-	f, err = rungOn(t, winTarget(t), signedProgram)
-	if err != nil || !strings.Contains(printed(f), "(results (array int))") {
-		t.Errorf("windows takes a signed range above the word on Z(V_n), a limb table: %v", err)
-	}
-	f, err = rungOn(t, winTarget(t), naturalProgram)
-	if err != nil || !strings.Contains(printed(f), "(results (array int))") {
-		t.Errorf("windows takes a non-negative range above the word on V_n, a limb table: %v", err)
+	// the host's bignum's fits at a claim are the rule ADR 0179 removed (realgap's and irtext's census); the limbs' half stands
+	for _, src := range []string{signedProgram, naturalProgram} {
+		fs, err := compileOn(t, "windows", src)
+		if err != nil || len(fs) == 0 || !strings.Contains(printed(fs[0]), "(results (array int))") {
+			t.Errorf("windows takes a range above the word on fixed limbs, a limb table: %v", err)
+		}
 	}
 }
 
@@ -384,9 +272,14 @@ func TestAnUnsupportedLimbOperationIsRefusedByName(t *testing.T) {
 	if tg.HasBig() {
 		t.Fatal("windows declares a host bignum; restate this test")
 	}
+	prog := func(body string) string {
+		// a run-time part to each operand, or the evaluator computes the operation exactly (ADR 0156) and none is left
+		return "use io\nuse windows/errhandlingapi\nfn f(a ∈ 0..2^200, b ∈ 1..2^200) (0..2^200) { " + body + " }\n" +
+			"export fn main() { k = errhandlingapi.GetLastError() % 7; io.print_line(decimal(f(2^150 + k, 2^90 + k))) }\n"
+	}
 	for _, body := range []string{"a % b", "a / b"} {
-		src := "export fn f(a ∈ 0..2^200, b ∈ 1..2^200) (0..2^200) { " + body + " }\n"
-		if _, err := rungOn(t, tg, src); err != nil {
+		src := prog(body)
+		if _, err := compileOn(t, "windows", src); err != nil {
 			t.Errorf("%s: windows does not move it to K(ℕ*): %v", body, err)
 		}
 	}
@@ -396,8 +289,8 @@ func TestAnUnsupportedLimbOperationIsRefusedByName(t *testing.T) {
 		{"a % b", "the remainder by another arbitrary-precision value"},
 		{"a / b", "division by another arbitrary-precision value"},
 	} {
-		src := "export fn f(a ∈ 0..2^200, b ∈ 1..2^200) (0..2^200) { " + c.body + " }\n"
-		_, err := rungOn(t, tg, src)
+		src := prog(c.body)
+		_, err := compileOn(t, "windows", src)
 		if err == nil {
 			t.Errorf("%s was accepted on windows, which cannot do it", c.body)
 			continue
@@ -418,11 +311,12 @@ func TestAnUnsupportedLimbOperationIsRefusedByName(t *testing.T) {
 // 57 · 999983⁶ ≈ 2¹²⁶, a finite fact past the word, the multiply still
 // unproven in it. Under PlantNoProductBound it is unbounded above, as before.
 func TestTheMagnitudeOfAProductAlongALoopIsDerived(t *testing.T) {
-	tg, nf, sig := normGo(t, `export fn run(n ∈ 0..50) (Int) {
+	tg := goNative(t)
+	src := `export fn run(n ∈ 0..50) (Int) {
     loop acc = n + 7, i = 0 { i >= 6 -> acc; else -> again(acc * 999983, i + 1) } % 100000000
 }
-`)
-	rep := decideOn(t, tg, sig, nf)
+`
+	rep := decideSrc(t, tg, src, "")
 	if rep.Proven == rep.Ops {
 		t.Fatal("the multiply was proven in the word; 57 · 999983⁶ is past it")
 	}
@@ -431,7 +325,7 @@ func TestTheMagnitudeOfAProductAlongALoopIsDerived(t *testing.T) {
 		t.Errorf("expected the multiply bounded by 57 · 999983⁶, got %v", rep.Unproven)
 	}
 	ir.PlantNoProductBound = true
-	rep = decideOn(t, tg, sig, nf)
+	rep = decideSrc(t, tg, src, "")
 	ir.PlantNoProductBound = false
 	if !strings.Contains(strings.Join(rep.Unproven, "\n"), ", +inf]") {
 		t.Errorf("with no product bound, the multiply should be unbounded above: %v", rep.Unproven)
@@ -447,20 +341,7 @@ func TestTheMagnitudeOfAProductAlongALoopIsDerived(t *testing.T) {
 // run in the other direction.
 func TestABignumIsRefusedWhereAWordIsRequired(t *testing.T) {
 	src := "use go\nexport fn narrow(n ∈ 0..) (-2^63..2^63-1) { n + 1 }\n"
-	tg, err := emit.LoadTarget("../targets/go")
-	if err != nil {
-		t.Fatal(err)
-	}
-	forms, _ := core.Read(src)
-	prog, _, err := core.Load(forms)
-	if err != nil {
-		t.Fatal(err)
-	}
-	env, err := tg.Env(prog)
-	if err != nil {
-		t.Fatal(err)
-	}
-	err = emit.CheckSignatures(tg, prog, env, ir.CheckClaim(tg, allProgSigs(prog)))
+	_, err := compileOn(t, "go", src)
 	if err == nil {
 		t.Fatal("a value above the portable window was accepted as an `int`")
 	}

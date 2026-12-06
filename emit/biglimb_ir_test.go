@@ -9,6 +9,7 @@ import (
 	"oroboros/emit"
 	"oroboros/ir"
 	"oroboros/ir/golang"
+	"oroboros/ir/plan"
 )
 
 // LOOP-CARRIED BUFFER REUSE (LoopBufferReuse), the back-edge instance of the
@@ -52,6 +53,13 @@ func TestABackEdgeBuildReusesTheLoopsStorage(t *testing.T) {
 	if !regexp.MustCompile(`(\w+), (sp\w+) = \w+, (\w+)`).MatchString(code) ||
 		!swapped(code) {
 		t.Errorf("no swap at the back edge:\n%s", code)
+	}
+	// THE EVALUATOR'S TABLE IS A BUFFER, `new` frozen, and Rule R reads it as a build (ir/plan's decideReuse). PLANTED: a
+	// build alone, and the limb loop allocates at every iteration again, as it had since the theories by the evaluator
+	plan.PlantNewNoSpare = true
+	defer func() { plan.PlantNewNoSpare = false }()
+	if code := emitGo(t, tg, src, "fact"); strings.Contains(code, "clear(") {
+		t.Errorf("with a new buffer read as no build, the spare should be gone, so the test sees the rule:\n%s", code)
 	}
 }
 

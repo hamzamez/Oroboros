@@ -19,12 +19,14 @@ public final class examples_big_limbs.java {
 		}
 		int[] v23 = v8;
 		long v24 = 2;
+		int[] sp23 = new int[64];
 		for (;; v24 = (v24 + 1)) {
 			final boolean v26 = (v24 > 200);
 			if (v26) {
 				break;
 			}
-			final int[] v30 = new int[64];
+			java.util.Arrays.fill(sp23, (int) 0);
+			final int[] v30 = sp23;
 			int v34 = 0;
 			long v35 = 0;
 			int[] v36 = v30;
@@ -42,6 +44,7 @@ public final class examples_big_limbs.java {
 				v35 = v50;
 				continue;
 			}
+			sp23 = v23;
 			v23 = v36;
 			continue;
 		}

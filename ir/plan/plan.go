@@ -674,13 +674,34 @@ func (p *Plan) decideReuse(s *ir.Stmt, out *Loop) {
 		return // (4)
 	}
 	builds := map[ir.V]*ir.Stmt{}
+	defs := map[ir.V]*ir.Stmt{}
 	p.F.Walk(func(r *ir.Region) {
 		for i := range r.Stmts {
-			if b := &r.Stmts[i]; b.Op == ir.OBuild && len(b.Res) == 1 {
+			b := &r.Stmts[i]
+			for _, v := range b.Res {
+				defs[v] = b
+			}
+			if b.Op == ir.OBuild && len(b.Res) == 1 {
 				builds[b.Res[0]] = b
 			}
 		}
 	})
+	// THE EVALUATOR'S TABLE IS A BUFFER (spec/eval.md §7): `new` its birth, each `set` its next version, `freeze` the table,
+	// one storage throughout; so a frozen table is the build of the `new` its set chain starts at, and Rule R reads it as one
+	// (the theories by the evaluator, 5(e2), had lost the spare: a limb loop allocated at every iteration, irtext's emit tests).
+	// PlantNewNoSpare reads a build alone, as before.
+	if !PlantNewNoSpare {
+		origin := bufferOrigins(p.F, defs)
+		for v, d := range defs {
+			if d.Op == ir.OFreeze && len(d.Args) == 1 {
+				if e := origin(d.Args[0]); e != nil {
+					// by the value and by its representative, which may be the buffer the freeze aliases
+					builds[v], builds[p.Res(v)], builds[e.Res[0]], builds[p.Res(e.Res[0])] = e, e, e, e
+				}
+			}
+		}
+	}
+
 	constLen := func(b *ir.Stmt) (int64, bool) {
 		if d := p.Const[p.Res(b.Args[0])]; d != nil && d.Kind == core.KInt {
 			return d.Int, true
@@ -1162,4 +1183,81 @@ func DropEmptyElse(b *strings.Builder, ind int) {
 		b.Reset()
 		b.WriteString(s[:len(s)-len(last)])
 	}
+}
+
+// PlantNewNoSpare reads Rule R's build as a `build` alone, as before: the evaluator's buffer, a `new` frozen, takes no spare,
+// and a loop of fixed limbs allocates at every iteration (TestABackEdgeBuildReusesTheLoopsStorage).
+var PlantNewNoSpare bool
+
+// bufferOrigins is the `new` each buffer value's storage was made by: a buffer is linear, one storage throughout its versions,
+// so a `set` is its operand's, a loop's variable its initial value's, a loop's result its breaks' (all one), and a π its
+// source's. nil where the trace ends elsewhere (a parameter, a host's table) or the versions disagree.
+func bufferOrigins(f *ir.Func, defs map[ir.V]*ir.Stmt) func(ir.V) *ir.Stmt {
+	param := map[ir.V]struct {
+		loop *ir.Stmt
+		i    int
+	}{}
+	pis := map[ir.V]ir.V{}
+	f.Walk(func(r *ir.Region) {
+		for _, pi := range r.Pis {
+			pis[pi.V] = pi.Of
+		}
+		for k := range r.Stmts {
+			l := &r.Stmts[k]
+			if l.Op == ir.OLoop && len(l.Sub) == 1 {
+				for i, q := range l.Sub[0].Params {
+					param[q] = struct {
+						loop *ir.Stmt
+						i    int
+					}{l, i}
+				}
+			}
+		}
+	})
+	memo := map[ir.V]*ir.Stmt{}
+	var origin func(x ir.V, depth int) *ir.Stmt
+	origin = func(x ir.V, depth int) *ir.Stmt {
+		if depth > 64 {
+			return nil
+		}
+		if o, ok := memo[x]; ok {
+			return o
+		}
+		memo[x] = nil // a cycle answers nothing
+		var out *ir.Stmt
+		if src, ok := pis[x]; ok {
+			out = origin(src, depth+1)
+		} else if lp, ok := param[x]; ok && lp.i < len(lp.loop.Args) {
+			out = origin(lp.loop.Args[lp.i], depth+1)
+		} else if e := defs[x]; e != nil {
+			switch {
+			case e.Op == ir.ONew && len(e.Res) == 1 && len(e.Args) == 1:
+				out = e
+			case e.Op == ir.OSet && len(e.Args) > 0:
+				out = origin(e.Args[0], depth+1)
+			case e.Op == ir.OLoop && len(e.Sub) == 1:
+				k := -1
+				for i, r := range e.Res {
+					if r == x {
+						k = i
+					}
+				}
+				for n, b := range Exits(e.Sub[0], ir.TBreak) {
+					if k < 0 || k >= len(b) {
+						out = nil
+						break
+					}
+					o := origin(b[k], depth+1)
+					if o == nil || n > 0 && o != out {
+						out = nil
+						break
+					}
+					out = o
+				}
+			}
+		}
+		memo[x] = out
+		return out
+	}
+	return func(x ir.V) *ir.Stmt { return origin(x, 0) }
 }

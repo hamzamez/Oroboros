@@ -17,11 +17,13 @@ func GenLimb(v0 int) int {
 	}
 	v23 := v8
 	var v24 int = 2
+	sp23 := make([]uint32, 64)
 	for ; ; v24 = (v24 + 1) {
 		if (v24 > 200) {
 			break
 		}
-		v30 := make([]uint32, 64)
+		clear(sp23)
+		v30 := sp23
 		var v34 int = 0
 		var v35 int = 0
 		v36 := v30
@@ -34,7 +36,7 @@ func GenLimb(v0 int) int {
 			v35 = (v43 >> 24)
 			continue
 		}
-		v23 = v36
+		v23, sp23 = v36, v23
 		continue
 	}
 	return int(v23[v0])

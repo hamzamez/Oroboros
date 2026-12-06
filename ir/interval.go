@@ -2804,22 +2804,6 @@ func isqrt(n int64) int64 {
 	return r
 }
 
-func floorDiv(a, b int64) int64 {
-	q := a / b
-	if (a%b != 0) && ((a < 0) != (b < 0)) {
-		q--
-	}
-	return q
-}
-
-func ceilDiv(a, b int64) int64 {
-	q := a / b
-	if (a%b != 0) && ((a < 0) == (b < 0)) {
-		q++
-	}
-	return q
-}
-
 // cond applies what an arm's guard says to the arm: on the true arm the
 // condition holds, on the false arm its negation does, on every execution of
 // the arm. A comparison `x rel y` narrows both operands and propagates backward

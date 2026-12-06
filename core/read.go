@@ -318,20 +318,6 @@ func paramListOf(what string, t *Term, line int) ([]string, error) {
 	return params, nil
 }
 
-// OnlyFragments reports whether a file says nothing but `(provides …)` — a
-// TARGET FRAGMENT rather than a program. It is what lets a command refuse such a
-// file by what it IS, instead of reporting the first name inside it as unbound.
-func OnlyFragments(forms []Form) bool {
-	n := 0
-	for _, f := range forms {
-		if f.Kind != "provides" {
-			return false
-		}
-		n++
-	}
-	return n > 0
-}
-
 // nameOr is the name at position i, or "" — for a form whose meaning belongs to
 // another reader and whose shape is therefore not checked here.
 func nameOr(kids []*Term, i int) string {
@@ -1847,21 +1833,6 @@ func rangeClaim(ty string, n *Term) *Term {
 // (TestAClaimAboveTheWordIsDecided).
 var PlantResultEndsDropped bool
 
-// ShowType renders a type for a human. It exists for exactly one case: a range
-// above the portable window can have hundreds of digits in it, and a diagnostic
-// that prints all of them is a diagnostic nobody reads.
-//
-// The abbreviation keeps the SIZE, which is the thing that matters at this rung
-// — how many digits, not which — and it keeps small endpoints verbatim, so
-// nothing a programmer typed is hidden from them.
-func ShowType(ty string) string {
-	lo, hi, ok := IntRangeBig(ty)
-	if !ok {
-		return ty
-	}
-	return "int " + showEndpoint(lo) + " " + showEndpoint(hi)
-}
-
 func showEndpoint(v *big.Int) string {
 	s := v.String()
 	neg := ""
@@ -2077,31 +2048,6 @@ func at(line int) string {
 		return ""
 	}
 	return fmt.Sprintf("line %d: ", line)
-}
-
-// WhereIsRanges says a header's `where` is no more than its parameters' range
-// premises, the conjunction the reader desugars each named parameter's range
-// into: its contract is then the parameters' sets alone, which a call decides by
-// its arguments (ADR 0028, 0101), and a `where` beyond them is a formula a call
-// must decide as such (ADR 0102's P3).
-func WhereIsRanges(sig *Sig) bool {
-	if sig.Where == nil {
-		return true
-	}
-	var out *Term
-	for _, pm := range sig.Params {
-		if pm.Name == "" {
-			continue
-		}
-		if c := rangePremise(pm.Type, Name(pm.Name)); c != nil {
-			if out == nil {
-				out = c
-			} else {
-				out = conj(out, c)
-			}
-		}
-	}
-	return out != nil && sig.Where.Equal(out)
 }
 
 // PlantUnitNoClaim reads a declared `()` result as no claim, as before: a body

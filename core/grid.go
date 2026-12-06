@@ -44,9 +44,6 @@ var (
 	GridF64 = Grid{Kind: 'f', P: 53, Emin: -1022, Emax: 1023}
 )
 
-// GridD is 10⁻ᵏℤ, the decimal grid D(k, …) restricts.
-func GridD(k int) Grid { return Grid{Kind: 'd', K: k} }
-
 // plantSpacingFault, for TestTheGridIsItsDefinition: the cell's exponent taken
 // as ⌈log₂|x|⌉, the binade above.
 var plantSpacingFault = false
@@ -160,20 +157,4 @@ func pow2(e int) *big.Rat {
 		return new(big.Rat).SetInt(new(big.Int).Lsh(big.NewInt(1), uint(e)))
 	}
 	return new(big.Rat).SetFrac(big.NewInt(1), new(big.Int).Lsh(big.NewInt(1), uint(-e)))
-}
-
-// GridOfSet is the grid a set's canonical type restricts, and its interval's
-// ends when it is one: a range (ℤ), F64 or F64 ∩ [lo, hi].
-func GridOfSet(ty string) (g Grid, lo, hi *big.Rat, ok bool) {
-	if ty == F64Name {
-		m := GridF64.Max()
-		return GridF64, new(big.Rat).Neg(m), m, true
-	}
-	if l, h, isF := F64Range(ty); isF {
-		return GridF64, l.Rat(), h.Rat(), true
-	}
-	if l, h, isZ := IntRangeBig(ty); isZ {
-		return GridZ, new(big.Rat).SetInt(l), new(big.Rat).SetInt(h), true
-	}
-	return Grid{}, nil, nil, false
 }

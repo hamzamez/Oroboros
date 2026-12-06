@@ -114,10 +114,6 @@ type KeptCount struct {
 	*Legality
 }
 
-// KeptCounts are the decisions of the definitions the last Keep on tg kept,
-// callees first.
-func KeptCounts(tg *emit.Target) []KeptCount { return regOf(tg).keptLeg }
-
 // LastKept are the definitions the most recent Keep kept, on any target: what
 // a test of the choice reads.
 func LastKept() map[string]bool {
@@ -1169,24 +1165,3 @@ var PlantKeptTypingResult bool
 // hull, as before p8-2026-11-15: windows' os, kept, must then go wrong
 // (TestASequenceOfKeptCallsTakesTheMaximumDepth).
 var PlantTypingResult bool
-
-// KeptCallee says a call failed its contract at a kept definition: the
-// definition the driver drops from K (P4).
-func KeptCallee(err error, K map[string]bool) (string, bool) {
-	var cs *CallSetError
-	if errors.As(err, &cs) && K[cs.Callee] {
-		return cs.Callee, true
-	}
-	// AN OBLIGATION OF A KEPT DEFINITION'S CONTRACT that does not follow at a
-	// call, its `where` (lifted conjuncts included) or a parameter's range: the
-	// refinement layer names the definition, and P4 inlines that one alone
-	var re *emit.RequireError
-	if errors.As(err, &re) {
-		for _, f := range re.Fails {
-			if K[f.Def] {
-				return f.Def, true
-			}
-		}
-	}
-	return "", false
-}

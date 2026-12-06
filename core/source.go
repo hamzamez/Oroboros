@@ -163,12 +163,6 @@ func Root(dir string) string {
 	return "."
 }
 
-// importFiles are the files a source's `use PATH` is read from, with no memo
-// (Imports.importFiles).
-func importFiles(path, dir, root string) []string {
-	return (*Imports)(nil).importFiles(path, dir, root)
-}
-
 func rootAbove(dir string) (string, bool) {
 	abs, err := filepath.Abs(dir)
 	if err != nil {

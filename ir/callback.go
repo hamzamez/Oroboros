@@ -2,7 +2,6 @@ package ir
 
 import (
 	"fmt"
-	"sort"
 	"strings"
 
 	"oroboros/core"
@@ -73,50 +72,6 @@ func registerCallbackAddr(tg *emit.Target, f *Func) {
 // (TestACallbackIsAFunctionOfOurs).
 var PlantCallbackCdecl bool
 
-// BuildCallbacks builds every λ env lifted at a callback's field, once.
-func BuildCallbacks(tg *emit.Target, env *core.Env, reqs *emit.RequireSet, all []*core.Sig) error {
-	names := make([]string, 0, len(env.Lifted))
-	for n := range env.Lifted {
-		if _, ok := tg.Prims[n]; !ok {
-			names = append(names, n)
-		}
-	}
-	sort.Strings(names)
-	for _, n := range names {
-		l := env.Lifted[n]
-		d, cs, ok := tg.CallbackDecl(l.Claim)
-		if !ok {
-			return fmt.Errorf("%s: %s is a callback type no header declares", n, core.ShowSet(l.Claim))
-		}
-		if len(l.Lam.Params) != len(d.Params) {
-			return fmt.Errorf("%s: a %s takes %d parameter(s)", n, core.ShowSet(l.Claim), len(d.Params))
-		}
-		sig := &core.Sig{Result: d.Result}
-		for i, t := range d.Params {
-			sig.Params = append(sig.Params, core.SigParam{Name: l.Lam.Params[i], Type: t})
-		}
-		// WHAT THE HOST PROMISES OF WHAT IT GIVES (ADR 0200): the claim's `where`,
-		// assumed in the λ as a definition's is in its body
-		sig.Where = cs.Given(l.Lam.Params)
-		if _, err := callbackSig(tg, l.Claim, cs, d); err != nil {
-			return fmt.Errorf("%s: %w", n, err)
-		}
-		f, leg, err := buildCallback(tg, env, reqs, n, sig, l.Lam, all)
-		if err != nil {
-			return fmt.Errorf("the %s at its field: %w", core.ShowSet(l.Claim), err)
-		}
-		f.Callback = l.Claim
-		regOf(tg).keptLeg = append(regOf(tg).keptLeg, KeptCount{n, leg})
-		calleeMu.Lock()
-		regOf(tg).callees[calleeKey{f.Name, false}] = f
-		calleeMu.Unlock()
-		registerProgramFunc(tg, f)
-		registerCallbackAddr(tg, f)
-		regOf(tg).keptOn = append(regOf(tg).keptOn, f.Name, n+core.AddrSuffix)
-	}
-	return nil
-}
-
 // callbackSig is the claim's C signature: its convention, and each parameter
 // and the result a C type, as a prototype's are (ADR 0094, 0126).
 func callbackSig(tg *emit.Target, q string, cs emit.CallbackSig, d core.CallbackDecl) (CallbackInfo, error) {
@@ -180,47 +135,6 @@ func callbackSig(tg *emit.Target, q string, cs emit.CallbackSig, d core.Callback
 	return info, nil
 }
 
-// buildCallback is buildKept's path for a lifted λ: normalized, its
-// obligations discharged under the claim, lowered and decided by ir.Entry,
-// and refused as any entry is.
-func buildCallback(tg *emit.Target, env *core.Env, reqs *emit.RequireSet, n string, sig *core.Sig,
-	lam *core.Term, all []*core.Sig) (*Func, *Legality, error) {
-	nf, err := core.Normalize(lam, env, core.DefaultFuel)
-	if err != nil {
-		return nil, nil, err
-	}
-	nf = emit.EtaTails(tg, nf)
-	if !PlantClaimRuleLeft {
-		nf = emit.MaterializeHostArgs(tg, nf)
-	}
-	if err := emit.CheckJoins(tg, nf); err != nil {
-		return nil, nil, err
-	}
-	nf, err = emit.DischargeRequires(reqs, tg, n, sig, nf,
-		func(x *core.Term) (*core.Term, error) { return DischargeRanges(tg, sig, x) })
-	if err != nil {
-		return nil, nil, err
-	}
-	if left := core.Residual(nf, env); len(left) > 0 {
-		return nil, nil, fmt.Errorf("not in normal form: %s", strings.Join(left, ", "))
-	}
-	f, leg, err := Entry(tg, n, n, sig, nf, all, false, nil)
-	if err != nil {
-		return nil, nil, err
-	}
-	if err := leg.Refusal(n, tg); err != nil {
-		return nil, nil, err
-	}
-	if err := leg.SizeRefusal(n, tg); err != nil {
-		return nil, nil, err
-	}
-	if err := CheckBornIn(tg, f); err != nil {
-		return nil, nil, err
-	}
-	SelectShifts(tg, f)
-	return f, leg, nil
-}
-
 // callbackParams are the positions of p's callback parameters (ADR 0143): a
 // parameter whose set is a callback type's claim, `callback Q`.
 func callbackParams(p emit.Prim) map[int]bool {
@@ -234,18 +148,6 @@ func callbackParams(p emit.Prim) map[int]bool {
 		}
 	}
 	return cb
-}
-
-// CallbackClaims are the claims of p's callback parameters, in order: the
-// claim of the call's region k is CallbackClaims(p)[k].
-func CallbackClaims(p emit.Prim) []string {
-	var qs []string
-	for _, a := range p.Args {
-		if strings.HasPrefix(a, core.CallbackPrefix) {
-			qs = append(qs, strings.TrimPrefix(a, core.CallbackPrefix))
-		}
-	}
-	return qs
 }
 
 // PlantCallbackParamUndeclared leaves a callback region's parameters with no

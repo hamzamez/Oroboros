@@ -295,9 +295,6 @@ const NumType = "num"
 // represents (numbers.md §2, §5).
 const F64Name = "f64"
 
-// F64MaxRat is F64's greatest element, (2 − 2⁻⁵²)·2¹⁰²³.
-func F64MaxRat() *big.Rat { return new(big.Rat).SetFloat64(math.MaxFloat64) }
-
 // F64Type is F64 ∩ [lo, hi]'s canonical type, "f64 LO HI", each end an exact
 // numeral: the grid restricted to an interval (numbers.md §2), which a
 // separation { x ∈ F64 : lo <= x && x <= hi } is.

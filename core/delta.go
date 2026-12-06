@@ -61,14 +61,6 @@ func MostSteps() int {
 	return n
 }
 
-// DeltaStats are the table's hits and, in the checked mode, those whose normal
-// form differs, since the last call.
-func DeltaStats() (hits, differ int) {
-	hits, differ = deltaHits, deltaDiffer
-	deltaHits, deltaDiffer = 0, 0
-	return
-}
-
 // unfold is δ at name: its definition's normal form.
 func (e *Env) unfold(name string, fuel *int) (*Term, error) {
 	if PlantDeltaUnshared || e.delta == nil {

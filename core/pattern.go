@@ -186,12 +186,6 @@ func (p *parser) patternOf(x Expr, root bool, line int) (Expr, error) {
 		line, ShowTerm(Desugar(x)))
 }
 
-// isPatternSub is an application a payload's pattern may be: `x ∈ S`.
-func isPatternSub(a *Apply) bool {
-	v, ok := a.Fn.(*Var)
-	return ok && v.Name == "∈"
-}
-
 // ---- regions: the Boolean algebra the patterns are decided in ----
 
 // region is a finite union of intervals of ℤ, an end nil where it is unbounded,

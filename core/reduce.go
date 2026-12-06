@@ -4754,18 +4754,6 @@ func substAt(t *Term, m map[string]*Term, depth int) *Term {
 	return t
 }
 
-func occupied(name string, danger map[string]bool, params []string) bool {
-	if danger[name] {
-		return true
-	}
-	for _, p := range params {
-		if p == name {
-			return true
-		}
-	}
-	return false
-}
-
 func freeVars(t *Term) map[string]bool {
 	out := map[string]bool{}
 	var walk func(t *Term, bound map[string]bool)
@@ -7776,10 +7764,6 @@ func (e *Env) claimSet(t *Term, fuel *int) (*Term, error) {
 // PlantSigAliasUnresolved leaves an imported name in a signature's formula as
 // written: TestAWhereReadsAnImportedName must see the obligation undecided.
 var PlantSigAliasUnresolved bool
-
-// HoldsClaim says whether t holds a binder's claim, made or still to be: a
-// top-level constant `half ∈ 0..cap = e` is one (ir.DecideConstantClaims).
-func HoldsClaim(t *Term) bool { return holdsClaim(t) }
 
 // SegmentArg is a C declaration's table parameters that segment arguments take to
 // Variant (ADR 0132): one, or two, of one buffer where Same, the written one first

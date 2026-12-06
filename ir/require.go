@@ -61,13 +61,6 @@ type RangeVerdict struct {
 	Proven                     bool
 }
 
-// MeasureRanges reports the verdict DischargeRanges reaches on each range mark,
-// and changes nothing.
-func MeasureRanges(tg *emit.Target, sig *core.Sig, t *core.Term) []RangeVerdict {
-	_, vs, _ := decideMarks(tg, sig, t)
-	return vs
-}
-
 // decideMarks is the decision of DischargeRanges: each decided mark's
 // replacement, and each mark's verdict.
 func decideMarks(tg *emit.Target, sig *core.Sig, t *core.Term) (map[*core.Term]*core.Term, []RangeVerdict, error) {

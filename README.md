@@ -154,7 +154,7 @@ them and checked against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-05.* The latest assessment is [docs/assessment-2026-12-04.md](docs/assessment-2026-12-04.md);
+*Updated 2026-12-06.* The latest assessment is [docs/assessment-2026-12-06.md](docs/assessment-2026-12-06.md);
 each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
 
 **The compiler is being rewritten** (agreed 2026-12-01): how a program is compiled becomes an evaluator of the language, as its own algebra states it, where it was a rewriting of terms
@@ -177,7 +177,11 @@ the corpus it is checked against is closed, one wrong answer among it, caught be
 replacing four exceptions (ADR 0211). Since (2026-12-05): printing an unsigned 64-bit value works on every target; every test of the compiler's commands passes with
 the evaluator as the default, and the evaluator **is now the default** ([stepfive](gauntlet/results/stepfive-2026-12-03.md)): every program the old compiler
 compiled still compiles, and every one it refused is still refused but six of the book's, which compile now, rightly; fewer operations are left unproven (2 where there were 14);
-the outputs were regenerated and accepted. Next ([assessment-2026-12-04](docs/assessment-2026-12-04.md)): the old compiler deleted.
+the outputs were regenerated and accepted. Since (2026-12-06): the old compiler's program path is deleted; the theories' instances
+are built by the evaluator; `oro` prints the evaluator's normal form, read back in J (ADR 0212), and the book's normal forms,
+printed that way, taught the evaluator three laws of a choice and two correct programs it had refused. Next
+([assessment-2026-12-06](docs/assessment-2026-12-06.md)): the realizations' last gap, the old compiler's tests moved onto the
+evaluator, and the old compiler deleted.
 
 **The plan of the latest assessment**, a wrong answer first, then what a program needs first:
 1. **Done** ([tails](gauntlet/results/tails-2026-12-01.md), with a program that read before a table's first element and compiled): correct programs refused, found writing the book: a record handed from one function to another, an assumption that does not prove itself, and a choice

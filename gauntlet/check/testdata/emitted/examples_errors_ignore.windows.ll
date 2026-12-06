@@ -9,7 +9,7 @@ declare dllimport ptr @CreateFileA(ptr, i32, i32, ptr, i32, i32, ptr)
 
 define i64 @gen_save(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
-  %v2 = call i64 @"os.WriteFile~f1b99ae25c"(ptr %v0, ptr %v1)
+  %v2 = call i64 @"os.WriteFile~f35285700a"(ptr %v0, ptr %v1)
   ret i64 0
 }
 
@@ -47,11 +47,11 @@ entry:
   ret i1 %v3
 }
 
-define internal i64 @"os.WriteFile~f1b99ae25c"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal i64 @"os.WriteFile~f35285700a"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s6 = alloca i64
   %.s7 = alloca i64
-  %v2 = call i64 @"os/host.writefile~2a40ac67d2"(ptr %v0, ptr %v1)
+  %v2 = call i64 @"os/host.writefile~755bb9232f"(ptr %v0, ptr %v1)
   %v4 = icmp eq i64 %v2, 0
   br i1 %v4, label %.then3, label %.else4
 .then3:
@@ -130,7 +130,17 @@ entry:
   ret i1 %v5
 }
 
-define internal range(i64 0, 4294967296) i64 @"os/host.writeall~a3edbff84e"(ptr nonnull dereferenceable(8) align 8 %v0, ptr %v1) #0 {
+define internal i64 @"os/host.failed#kept"(i64 range(i64 0, 4294967296) %v0) #0 {
+entry:
+  %v2 = icmp eq i64 %v0, 0
+  br i1 %v2, label %.then2, label %.else3
+.then2:
+  ret i64 31
+.else3:
+  ret i64 %v0
+}
+
+define internal range(i64 0, 4294967296) i64 @"os/host.writeall~02e7f5e7f9"(ptr nonnull dereferenceable(8) align 8 %v0, ptr %v1) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64
@@ -139,9 +149,8 @@ entry:
   %.s21 = alloca i64
   %.s26 = alloca i64
   %.cell28 = alloca i32
-  %.s44 = alloca i64
-  %.s45 = alloca i64
-  %.s50 = alloca i64
+  %.s41 = alloca i64
+  %.s46 = alloca i64
   store i64 0, ptr %.s3
   store i64 1, ptr %.s4
   store i64 0, ptr %.s5
@@ -204,36 +213,27 @@ entry:
 .then36:
   %.c39 = call i32 @GetLastError()
   %v46 = zext i32 %.c39 to i64
-  %v48 = icmp eq i64 %v46, 0
-  br i1 %v48, label %.then41, label %.else42
-.then41:
-  store i64 31, ptr %.s44
-  br label %.join43
-.else42:
-  store i64 %v46, ptr %.s44
-  br label %.join43
-.join43:
-  %v49 = load i64, ptr %.s44
-  store i64 %v49, ptr %.s45
+  %v47 = call i64 @"os/host.failed#kept"(i64 %v46)
+  store i64 %v47, ptr %.s41
   br label %.join38
 .else37:
-  store i64 0, ptr %.s45
+  store i64 0, ptr %.s41
   br label %.join38
 .join38:
-  %v44 = load i64, ptr %.s45
-  %v55 = icmp samesign sgt i64 %v41, %v28
-  br i1 %v55, label %.then47, label %.else48
-.then47:
-  store i64 %v28, ptr %.s50
-  br label %.join49
-.else48:
-  store i64 %v41, ptr %.s50
-  br label %.join49
-.join49:
-  %v56 = load i64, ptr %.s50
-  %v61 = add nuw nsw i64 %v6, %v56
-  store i64 %v61, ptr %.s3
-  store i64 %v56, ptr %.s4
+  %v44 = load i64, ptr %.s41
+  %v50 = icmp samesign sgt i64 %v41, %v28
+  br i1 %v50, label %.then43, label %.else44
+.then43:
+  store i64 %v28, ptr %.s46
+  br label %.join45
+.else44:
+  store i64 %v41, ptr %.s46
+  br label %.join45
+.join45:
+  %v51 = load i64, ptr %.s46
+  %v56 = add nuw nsw i64 %v6, %v51
+  store i64 %v56, ptr %.s3
+  store i64 %v51, ptr %.s4
   store i64 %v44, ptr %.s5
   br label %.head1
 .else8:
@@ -244,14 +244,12 @@ entry:
   ret i64 %v5
 }
 
-define internal range(i64 0, 4294967296) i64 @"os/host.writefile~2a40ac67d2"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal range(i64 0, 4294967296) i64 @"os/host.writefile~755bb9232f"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
-  %.s16 = alloca i64
-  %.s17 = alloca i64
-  %.s33 = alloca i64
-  %.s34 = alloca i64
-  %.s35 = alloca i64
-  %.s36 = alloca i64
+  %.s13 = alloca i64
+  %.s26 = alloca i64
+  %.s27 = alloca i64
+  %.s28 = alloca i64
   %v2 = call i1 @"lang.no_nul~97913723f2"(ptr %v0)
   br i1 %v2, label %.then2, label %.else3
 .then2:
@@ -263,65 +261,47 @@ entry:
 .then8:
   %.c11 = call i32 @GetLastError()
   %v10 = zext i32 %.c11 to i64
-  %v12 = icmp eq i64 %v10, 0
-  br i1 %v12, label %.then13, label %.else14
-.then13:
-  store i64 31, ptr %.s16
-  br label %.join15
-.else14:
-  store i64 %v10, ptr %.s16
-  br label %.join15
-.join15:
-  %v13 = load i64, ptr %.s16
-  store i64 %v13, ptr %.s17
+  %v11 = call i64 @"os/host.failed#kept"(i64 %v10)
+  store i64 %v11, ptr %.s13
   br label %.join10
 .else9:
-  %v18 = call i64 @"os/host.writeall~a3edbff84e"(ptr %v1, ptr %v5)
-  %.c19 = call i32 @CloseHandle(ptr %v5)
-  %v19 = sext i32 %.c19 to i64
-  %v21 = icmp eq i64 %v18, 0
-  br i1 %v21, label %.then21, label %.else22
+  %v13 = call i64 @"os/host.writeall~02e7f5e7f9"(ptr %v1, ptr %v5)
+  %.c15 = call i32 @CloseHandle(ptr %v5)
+  %v14 = sext i32 %.c15 to i64
+  %v16 = icmp eq i64 %v13, 0
+  br i1 %v16, label %.then17, label %.else18
+.then17:
+  %v20 = icmp eq i64 %v14, 0
+  br i1 %v20, label %.then21, label %.else22
 .then21:
-  %v25 = icmp eq i64 %v19, 0
-  br i1 %v25, label %.then25, label %.else26
-.then25:
-  %.c28 = call i32 @GetLastError()
-  %v28 = zext i32 %.c28 to i64
-  %v30 = icmp eq i64 %v28, 0
-  br i1 %v30, label %.then30, label %.else31
-.then30:
-  store i64 31, ptr %.s33
-  br label %.join32
-.else31:
-  store i64 %v28, ptr %.s33
-  br label %.join32
-.join32:
-  %v31 = load i64, ptr %.s33
-  store i64 %v31, ptr %.s34
-  br label %.join27
-.else26:
-  store i64 0, ptr %.s34
-  br label %.join27
-.join27:
-  %v26 = load i64, ptr %.s34
-  store i64 %v26, ptr %.s35
+  %.c24 = call i32 @GetLastError()
+  %v23 = zext i32 %.c24 to i64
+  %v24 = call i64 @"os/host.failed#kept"(i64 %v23)
+  store i64 %v24, ptr %.s26
   br label %.join23
 .else22:
-  store i64 %v18, ptr %.s35
+  store i64 0, ptr %.s26
   br label %.join23
 .join23:
-  %v22 = load i64, ptr %.s35
-  store i64 %v22, ptr %.s17
+  %v21 = load i64, ptr %.s26
+  store i64 %v21, ptr %.s27
+  br label %.join19
+.else18:
+  store i64 %v13, ptr %.s27
+  br label %.join19
+.join19:
+  %v17 = load i64, ptr %.s27
+  store i64 %v17, ptr %.s13
   br label %.join10
 .join10:
-  %v8 = load i64, ptr %.s17
-  store i64 %v8, ptr %.s36
+  %v8 = load i64, ptr %.s13
+  store i64 %v8, ptr %.s28
   br label %.join4
 .else3:
-  store i64 123, ptr %.s36
+  store i64 123, ptr %.s28
   br label %.join4
 .join4:
-  %v3 = load i64, ptr %.s36
+  %v3 = load i64, ptr %.s28
   ret i64 %v3
 }
 

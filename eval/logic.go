@@ -90,7 +90,7 @@ func (e *ev) requireSaying(p *ir.Prop, args []ir.V, of, what, say, false_ string
 			parts = append(parts, e.what(q, args))
 		}
 	}
-	e.emit(ir.Stmt{Op: ir.ORequire, Args: args, Claim: &ir.Claim{P: p, Of: of, What: what, Assumed: e.given_, Say: say, False: false_, Parts: parts}})
+	e.emit(ir.Stmt{Op: ir.ORequire, Args: args, Claim: &ir.Claim{P: p, Of: of, What: what, Assumed: e.given_ || e.decided(), Say: say, False: false_, Parts: parts}})
 }
 
 // requireParts owes a conjunction said by a sentence, each conjunct with its own text for the sentence to name the one that fails.
@@ -99,7 +99,7 @@ func (e *ev) requireParts(p *ir.Prop, args []ir.V, of, what, say, false_ string,
 		e.requireSaying(p, args, of, what, say, false_)
 		return
 	}
-	e.emit(ir.Stmt{Op: ir.ORequire, Args: args, Claim: &ir.Claim{P: p, Of: of, What: what, Assumed: e.given_, Say: say, False: false_,
+	e.emit(ir.Stmt{Op: ir.ORequire, Args: args, Claim: &ir.Claim{P: p, Of: of, What: what, Assumed: e.given_ || e.decided(), Say: say, False: false_,
 		Parts: parts, SayPart: sayPart, FalsePart: falsePart}})
 }
 

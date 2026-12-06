@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"oroboros/eval"
 	"oroboros/ir"
 )
 
@@ -123,8 +124,9 @@ export fn main() {
 			t.Errorf("%s: %q, %v; want 192", target, out, err)
 		}
 	}
-	ir.PlantRungOpaque = true
-	defer func() { ir.PlantRungOpaque = false }()
+	// in the pipeline inlined: factored, a − a mod v is proven where the program was decided inlined, before the rung (ADR 0214)
+	ir.PlantRungOpaque, eval.Factor = true, false
+	defer func() { ir.PlantRungOpaque, eval.Factor = false, true }()
 	for _, target := range []string{"go", "windows"} {
 		if out, err := runOn(t, src, target); err == nil {
 			t.Errorf("%s: with the remainder ⊤ the program should be refused, and answered %q", target, out)

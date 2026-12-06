@@ -1,0 +1,185 @@
+package eval_test
+
+import (
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"testing"
+
+	"oroboros/eval"
+	"oroboros/ir"
+)
+
+// factored compiles src for windows and says how many entries were staged again calling kept definitions, how many fell back,
+// and the emitted code.
+func factored(t *testing.T, src string) (entries, fellBack int, code string, err error) {
+	t.Helper()
+	p := filepath.Join(t.TempDir(), "p.oro")
+	if err := os.WriteFile(p, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	before := eval.Factored
+	units, err := compile("windows", p, "", "gen", false)
+	for _, u := range units {
+		code += u.Code
+		for _, c := range ir.Callees(lastTarget, u.Func) { // the functions it calls, theirs too, by name
+			code += "\n; callee " + c.Name
+		}
+	}
+	return eval.Factored.Entries - before.Entries, eval.Factored.FellBack - before.FellBack, code, err
+}
+
+const halves = `use win/print
+
+fn half(x ∈ Int) (Int) { x / 3 + x % 7 }
+
+export fn main() {
+    loop i = 0 {
+        i < 3 -> { ignore(print.print_int(half(4 + i))); ignore(print.print_int(half(40 + i))); again(i + 1) }
+        else -> ()
+    }
+    loop j = 0 {
+        j < 3 -> { ignore(print.print_int(half(9223372036854775808 + j))); again(j + 1) }
+        else -> ()
+    }
+}
+`
+
+// A KEPT DEFINITION IS CALLED WHERE ITS HULL HOLDS THE CALL (factor-research §2): half's calls in S are one function, decided in
+// 4..42, and its calls in U are not its calls, so each is inlined, decided under its own facts. The planted fault calls the function
+// at every application whose arguments have its shape: the call in U then reaches a function decided in S, which the second
+// staging's typing refuses, so the program falls back to inlining whole.
+func TestAKeptDefinitionIsCalledWhereItsHullHoldsTheCall(t *testing.T) {
+	n, back, code, err := factored(t, halves)
+	if err != nil || n != 1 || back != 0 || !strings.Contains(code, "half#kept") {
+		t.Fatalf("factored %d, fell back %d, half kept %v: %v", n, back, strings.Contains(code, "half#kept"), err)
+	}
+	eval.PlantShapeAnyCall = true
+	n, back, _, err = factored(t, halves)
+	eval.PlantShapeAnyCall = false
+	if err != nil || back == 0 {
+		t.Errorf("a call in U given half's function: factored %d, fell back %d, %v; want a fall back", n, back, err)
+	}
+}
+
+// THE SECOND STAGING'S CLAIMS, OPERATIONS AND CALLS ARE THE FIRST'S, DECIDED (factor-research §2): staged again with its
+// definitions kept, the program computes what it computed inlined, so a claim proven at each instance is believed, an operation
+// proven inside the word at each is proven, and a kept function's call owes nothing. Each planted fault decides them again on the
+// second staging's facts, which forget the relations a call's hull does not hold: twosum's `first` reads a[j] by j < len(a), a
+// relation of its caller's, and is inlined; jsonfmt's operations are bounded only by such relations, and horner's calls' arguments
+// leave their hulls by the second staging's facts, so each falls back to inlining.
+func TestTheSecondStagingDecidesNothing(t *testing.T) {
+	read := func(p string) string {
+		b, err := os.ReadFile(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(b)
+	}
+	kept := func(code string) int { // the kept functions the entries call
+		names := map[string]bool{}
+		for _, m := range regexp.MustCompile(`; callee (\S*#kept)`).FindAllStringSubmatch(code, -1) {
+			names[m[1]] = true
+		}
+		return len(names)
+	}
+	for _, c := range []struct {
+		name, src string
+		plant     *bool
+		byKept    bool // the fault inlines a definition, where the others make the program fall back
+	}{{"its claims owed", "../examples/map/twosum.oro", &eval.PlantFactoredClaimsOwed, true},
+		{"its operations decided anew", "../examples/io/jsonfmt.oro", &ir.PlantFactoredOpsUnheld, false},
+		{"its calls' sets owed", "../examples/callbacks/horner.oro", &ir.PlantFactoredCallsOwed, false}} {
+		src := read(c.src)
+		n, back, code, err := factored(t, src)
+		if err != nil || n == 0 || back != 0 {
+			t.Fatalf("%s: factored %d, fell back %d, %v", c.src, n, back, err)
+		}
+		*c.plant = true
+		n2, back2, code2, err := factored(t, src)
+		*c.plant = false
+		switch {
+		case err != nil:
+			t.Errorf("%s: %v", c.name, err)
+		case c.byKept && kept(code2) >= kept(code):
+			t.Errorf("%s: %d functions, as many as %d; want one inlined", c.name, kept(code2), kept(code))
+		case !c.byKept && back2 == 0:
+			t.Errorf("%s: factored %d, fell back %d; want a fall back", c.name, n2, back2)
+		}
+	}
+}
+
+// ONE CLASS (factor-research §2): a definition whose hull puts an operation in ℤ, which no call did (its table's length known at
+// each, 2·2¹²⁴ folded), is inlined; the planted fault keeps it, computed in arbitrary precision.
+func TestAKeptDefinitionHoldsNothingInZItsCallsDidNot(t *testing.T) {
+	const src = `use win/print
+
+fn g(t ∈ Array(Int)) (Int) { (len(t) * 4611686018427387904 * 4611686018427387904) % 1000 + t[0] % 7 }
+
+export fn main() {
+    ignore(print.print_int(g(array { 8, 9 })))
+    ignore(print.print_int(g(array { 10, 11 })))
+}
+`
+	if _, _, code, err := factored(t, src); err != nil || strings.Contains(code, "g#kept") {
+		t.Fatalf("g kept %v: %v", strings.Contains(code, "g#kept"), err)
+	}
+	ir.PlantShapeOneClassOff = true
+	_, _, code, err := factored(t, src)
+	ir.PlantShapeOneClassOff = false
+	if err != nil || !strings.Contains(code, "g#kept") {
+		t.Errorf("a hull holding ℤ: g kept %v, %v; want it kept", strings.Contains(code, "g#kept"), err)
+	}
+}
+
+// P4's NET (ADR 0102): a definition whose passes refuse at its hull is inlined, and the program is compiled as before; the
+// planted fault takes the refusal for the program's. tokenize's `tokens` holds its count in ℤ at its hull.
+func TestAKeptDefinitionThatRefusesIsInlined(t *testing.T) {
+	src, err := os.ReadFile("../examples/json/tokenize.oro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, _, err := factored(t, string(src)); err != nil {
+		t.Fatalf("tokenize: %v", err)
+	}
+	// the size dial's second compile (Compile's general) would hide the verdict: it is the first compile's here
+	eval.PlantShapeNetOff, eval.PlantGeneralVerdict = true, true
+	_, _, _, err = factored(t, string(src))
+	eval.PlantShapeNetOff, eval.PlantGeneralVerdict = false, false
+	if err == nil {
+		t.Errorf("a kept definition's refusal taken for the program's: tokenize compiled")
+	}
+}
+
+// A SHAPE IS ONE ENTRY'S (ADR 0214): an entry is a host's function of its own, specialized to its own calls, and tree's `walk`,
+// called once by tree_measure and twice by tree_run, is a function of tree_run alone. The planted fault takes both entries' calls
+// together: tree_measure then calls a function decided at tree_run's facts too.
+func TestAShapeIsOneEntrys(t *testing.T) {
+	callsWalk := func() bool {
+		units, err := compile("windows", "../examples/json/tree.oro", "", "tree", false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, u := range units {
+			if u.Name != "tree-measure" {
+				continue
+			}
+			for _, c := range ir.Callees(lastTarget, u.Func) {
+				if strings.HasPrefix(c.Name, "walk#kept") {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	if callsWalk() {
+		t.Fatalf("tree_measure calls a kept walk, decided with tree_run's calls")
+	}
+	eval.PlantShapeAcrossEntries = true
+	got := callsWalk()
+	eval.PlantShapeAcrossEntries = false
+	if !got {
+		t.Errorf("PlantShapeAcrossEntries: tree_measure still calls no kept walk, so the rule is not seen")
+	}
+}

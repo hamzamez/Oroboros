@@ -493,14 +493,26 @@ func literal(g graph) bool {
 // block is a definition's body at a call, between two marks in the region it is in, so that every pass reads it as inlined, which it
 // is, and what the call knows is the body's under the call's. After the representations the statements between the marks are a
 // function's call, one function for the blocks of one text (ir.Outline: facts per instance, code per shape).
-func (e *ev) block(name string, f func() Val) Val {
+func (e *ev) block(name string, f func() Val) Val { return e.blockOf(name, nil, f) }
+
+// blockOf is block, its first mark carrying the call's arguments as is wanted (factor.go).
+func (e *ev) blockOf(name string, as []Val, f func() Val) Val {
 	if e.logic != nil || e.cur.closed || !e.prog.blocks || e.given_ {
 		return f()
 	}
-	e.emit(ir.BlockMark(name))
+	m := ir.BlockMark(name)
+	if e.prog.record && as != nil {
+		m.Args, m.Type = e.markArgs(name, as)
+		m.Node = e.node // the call's application, whose instances a kept function's hull must hold all of (factor.go)
+	}
+	e.emit(m)
 	v := f()
 	if !e.cur.closed {
-		e.emit(ir.BlockMark(""))
+		end := ir.BlockMark("")
+		if e.prog.record && as != nil && m.Type != "" {
+			end.Args, end.Type = e.markResults(v)
+		}
+		e.emit(end)
 	}
 	return v
 }

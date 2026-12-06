@@ -7845,3 +7845,73 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/table/shoelace.oro java`
 - emitted text changed — `examples/table/shoelace.oro windows`
 - emitted text changed — `examples/trp/trp.oro windows`
+
+## 2026-12-06 — on d6c26f9f, with uncommitted changes
+
+**Reason:** ADR 0214, legality per instance and representation per shape: on windows a definition of several calls of one class in one entry is kept as one function at the hull of its calls, the entry staged again deciding nothing; outcomes and refusals unchanged, the differential and the gauntlet's 22 windows cases agree; operations 15533 of 15535 as before, loops 2564 of 2885 -> 2374 of 2694, iota's loops counted once a function (5(c)); G7 tree-gen 1.5-2.5% (layout, its measured entry keeping nothing), i686 runtime division equal; compile times factor-2026-12-06
+
+1087 runs: 732 emitted, 355 refused; 15533 of 15535 integer operations bounded, 2374 of 2694 loops proven. compiler pass, differential pass, tooling pass.
+
+61 change(s):
+
+- emitted text changed — `examples/callbacks/allwindows.oro windows`
+- emitted text changed — `examples/callbacks/csort.oro windows`
+- compiler output changed — `examples/callbacks/csort.oro windows`
+- emitted text changed — `examples/callbacks/horner.oro windows`
+- compiler output changed — `examples/callbacks/horner.oro windows`
+- emitted text changed — `examples/callbacks/once.oro windows`
+- compiler output changed — `examples/callbacks/once.oro windows`
+- emitted text changed — `examples/callbacks/visitor.oro windows`
+- compiler output changed — `examples/callbacks/visitor.oro windows`
+- emitted text changed — `examples/case/calendar.oro windows`
+- compiler output changed — `examples/case/calendar.oro windows`
+- emitted text changed — `examples/errors/ignore.oro windows`
+- emitted text changed — `examples/hash/crc32.oro windows`
+- emitted text changed — `examples/hash/fnv.oro windows`
+- emitted text changed — `examples/io/cmp.oro windows`
+- emitted text changed — `examples/io/count.oro windows`
+- compiler output changed — `examples/io/count.oro windows`
+- emitted text changed — `examples/io/freq.oro windows`
+- emitted text changed — `examples/io/jsonfmt.oro windows`
+- emitted text changed — `examples/io/roundtrip.oro windows`
+- emitted text changed — `examples/io/wc.oro windows`
+- emitted text changed — `examples/json/tree.oro windows`
+- emitted text changed — `examples/logic/bsearch.oro windows`
+- compiler output changed — `examples/logic/bsearch.oro windows`
+- emitted text changed — `examples/logic/leap.oro windows`
+- compiler output changed — `examples/logic/leap.oro windows`
+- emitted text changed — `examples/logic/merge.oro windows`
+- compiler output changed — `examples/logic/merge.oro windows`
+- emitted text changed — `examples/logic/midpoint.oro windows`
+- compiler output changed — `examples/logic/midpoint.oro windows`
+- emitted text changed — `examples/logic/segment.oro windows`
+- compiler output changed — `examples/logic/segment.oro windows`
+- emitted text changed — `examples/logic/sorted.oro windows`
+- compiler output changed — `examples/logic/sorted.oro windows`
+- emitted text changed — `examples/logic/windowtext.oro windows`
+- compiler output changed — `examples/logic/windowtext.oro windows`
+- emitted text changed — `examples/map/collatz.oro windows`
+- compiler output changed — `examples/map/collatz.oro windows`
+- emitted text changed — `examples/map/twosum.oro windows`
+- compiler output changed — `examples/map/twosum.oro windows`
+- emitted text changed — `examples/map/words.oro windows`
+- emitted text changed — `examples/native/find-win.oro windows`
+- compiler output changed — `examples/native/find-win.oro windows`
+- emitted text changed — `examples/native/header-win.oro windows`
+- compiler output changed — `examples/native/header-win.oro windows`
+- emitted text changed — `examples/native/listview-win.oro windows`
+- compiler output changed — `examples/native/listview-win.oro windows`
+- emitted text changed — `examples/native/save-win.oro windows`
+- compiler output changed — `examples/native/save-win.oro windows`
+- emitted text changed — `examples/native/wndproc-win.oro windows`
+- compiler output changed — `examples/native/wndproc-win.oro windows`
+- emitted text changed — `examples/num/heron.oro windows`
+- compiler output changed — `examples/num/heron.oro windows`
+- emitted text changed — `examples/num/ledger.oro windows`
+- emitted text changed — `examples/pe/pe.oro windows`
+- emitted text changed — `examples/table/magic.oro windows`
+- compiler output changed — `examples/table/magic.oro windows`
+- emitted text changed — `examples/table/shoelace.oro windows`
+- compiler output changed — `examples/table/shoelace.oro windows`
+- emitted text changed — `gauntlet/differential/cases/lexorder.oro windows`
+- emitted text changed — `gauntlet/differential/cases/limb-subdiv.oro windows`

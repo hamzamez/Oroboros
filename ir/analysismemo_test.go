@@ -65,7 +65,7 @@ func TestTheAnalysisKeyHashesEveryField(t *testing.T) {
 		n    int
 		what string
 	}{
-		{Stmt{}, 20, "Stmt: irHash.stmt; Binder is the source name a normal form reads back (ADR 0212), which no analysis reads"},
+		{Stmt{}, 21, "Stmt: irHash.stmt; Binder is the source name a normal form reads back (ADR 0212), and Node the application a statement is an instance of (ADR 0214), which no analysis reads"},
 		{Region{}, 9, "Region: irHash.region; Binders are its parameters' source names, a normal form's (ADR 0212), which no analysis reads"},
 		{Pi{}, 5, "Region's π: irHash.region"},
 		{Func{}, 20, "Func: analysisKey hashes Name, Params, Results, Types and Body, the parts the analysis reads; final and same are Outline's, after it; Internal is the LLVM printer's, which no analysis reads; origin is RhoTrace's, a measurement's; predictedE is the rung's input's prediction, read by D_A and the rung, never by the analysis; taken is the decision's count, which the analysis does not read"},

@@ -10,9 +10,9 @@ entry:
   %.s9 = alloca i1
   %.s13 = alloca i1
   %.s19 = alloca i1
-  %v2 = call i64 @"rt/i686.mag~e3721eda56"(i64 %v0)
-  %v3 = call i64 @"rt/i686.mag~e3721eda56"(i64 %v1)
-  %v4 = call i64 @"rt/i686.udiv~4defd50226"(i64 %v3, i64 %v2)
+  %v2 = call i64 @"rt/i686.mag#kept"(i64 %v0)
+  %v3 = call i64 @"rt/i686.mag#kept"(i64 %v1)
+  %v4 = call i64 @"rt/i686.udiv~2fe8eb49a4"(i64 %v3, i64 %v2)
   %v6 = icmp slt i64 %v0, 0
   br i1 %v6, label %.then5, label %.else6
 .then5:
@@ -88,9 +88,9 @@ entry:
 define i64 @rt___allrem(i64 %v0, i64 %v1) #0 {
 entry:
   %.s15 = alloca i1
-  %v2 = call i64 @"rt/i686.mag~e3721eda56"(i64 %v0)
-  %v3 = call i64 @"rt/i686.mag~e3721eda56"(i64 %v1)
-  %v4 = call i64 @"rt/i686.urem~beeab575db"(i64 %v3, i64 %v2)
+  %v2 = call i64 @"rt/i686.mag#kept"(i64 %v0)
+  %v3 = call i64 @"rt/i686.mag#kept"(i64 %v1)
+  %v4 = call i64 @"rt/i686.urem~c2ddbbec8a"(i64 %v3, i64 %v2)
   %v6 = or i64 9223372036854775807, 0
   %v7 = icmp ugt i64 %v4, %v6
   br i1 %v7, label %.then6, label %.else7
@@ -138,27 +138,21 @@ entry:
   ret i64 %v2
 }
 
-define internal i64 @"rt/i686.mag~e3721eda56"(i64 %v0) #0 {
+define internal i64 @"rt/i686.mag#kept"(i64 %v0) #0 {
 entry:
-  %.s8 = alloca i64
   %v2 = icmp slt i64 %v0, 0
   br i1 %v2, label %.then2, label %.else3
 .then2:
-  %v6 = or i64 0, 0
-  %v7 = or i64 %v0, 0
-  %v8 = sub i64 %v6, %v7
-  store i64 %v8, ptr %.s8
-  br label %.join4
+  %v5 = or i64 0, 0
+  %v6 = or i64 %v0, 0
+  %v7 = sub i64 %v5, %v6
+  ret i64 %v7
 .else3:
-  %v10 = or i64 %v0, 0
-  store i64 %v10, ptr %.s8
-  br label %.join4
-.join4:
-  %v3 = load i64, ptr %.s8
-  ret i64 %v3
+  %v9 = or i64 %v0, 0
+  ret i64 %v9
 }
 
-define internal i64 @"rt/i686.udiv~4defd50226"(i64 %v0, i64 %v1) #0 {
+define internal i64 @"rt/i686.udiv~2fe8eb49a4"(i64 %v0, i64 %v1) #0 {
 entry:
   %.s19 = alloca i64
   %.s43 = alloca i64
@@ -388,9 +382,9 @@ entry:
   ret i64 %v5
 }
 
-define internal i64 @"rt/i686.urem~beeab575db"(i64 %v0, i64 %v1) #0 {
+define internal i64 @"rt/i686.urem~c2ddbbec8a"(i64 %v0, i64 %v1) #0 {
 entry:
-  %v2 = call i64 @"rt/i686.udiv~4defd50226"(i64 %v0, i64 %v1)
+  %v2 = call i64 @"rt/i686.udiv~2fe8eb49a4"(i64 %v0, i64 %v1)
   %v3 = or i64 %v2, 0
   %v4 = or i64 %v0, 0
   %v5 = mul i64 %v3, %v4

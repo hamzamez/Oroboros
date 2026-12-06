@@ -68,6 +68,7 @@ func (p *Program) keeping(sigs []*core.Sig, note func(string)) {
 			}
 		}
 		e.top(body.Region)
+		ir.StripBlockArgsIn(body.Region) // a function the host keeps is no entry factored (factor.go): its marks bare
 		ir.Prune(p.Target, body.Region, params)
 		fn, err := e.b.Finish(name, params, body.Region)
 		if err != nil {

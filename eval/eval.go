@@ -13,6 +13,7 @@ import (
 
 // ev evaluates one entry point.
 type ev struct {
+	node int // the application being applied, its node in the program's text (factor.go)
 	tg   *emit.Target
 	p    *core.Resolved
 	prog *Program
@@ -818,7 +819,9 @@ func (e *ev) eval(t Exp, en *env) Val {
 		// is a value of staging, so the choice of one is no value the program holds, and the join refused it.
 		// PlantChoiceAppliedWhole applies the choice whole again.
 		if i, ok := t.F.(If); ok && e.logic == nil && !PlantChoiceAppliedWhole {
-			arm := func(f Exp) func() Val { return func() Val { return e.eval(App{jump: t.jump, F: f, Args: t.Args}, en) } }
+			arm := func(f Exp) func() Val {
+				return func() Val { return e.eval(App{jump: t.jump, F: f, Args: t.Args, node: t.node}, en) }
+			}
 			return e.branch(e.eval(i.C, en), arm(i.A), arm(i.B))
 		}
 		f, as := e.call(t, en)
@@ -845,7 +848,11 @@ func (e *ev) eval(t Exp, en *env) Val {
 				}
 			}
 		}
-		return e.apply(f, as)
+		at := e.node
+		e.node = t.node
+		v := e.apply(f, as)
+		e.node = at
+		return v
 	}
 	e.refuse("a tree the evaluator does not know: %T", t)
 	return nil
@@ -1587,7 +1594,11 @@ func (e *ev) apply(f Val, as []Val) Val {
 		var v Val
 		if f.def != "" && f.def != e.entryOf {
 			as := e.general(f.def, as)
-			v = e.block(f.def, func() Val { return e.eval(f.lam.Body, &env{as, f.env}) })
+			if k, ok := e.keptCall(f.def, as); ok {
+				v = k
+			} else {
+				v = e.blockOf(f.def, as, func() Val { return e.eval(f.lam.Body, &env{as, f.env}) })
+			}
 			e.defs--
 		} else {
 			v = e.eval(f.lam.Body, &env{as, f.env})

@@ -282,8 +282,12 @@ func (e *ev) kept(f Val, q string) Val {
 	if !ok {
 		e.refuse("%s is a callback type no header declares", core.ShowSet(q))
 	}
+	which := ""
 	if g, isGlob := f.(glob); isGlob {
+		which = g.name
 		f = e.etaOf(g, len(d.Params))
+	} else if c, ok := f.(clo); ok {
+		which = fmt.Sprintf("λ%d", c.lam.id)
 	}
 	ids, held := e.statics(f, d)
 	e.prog.cbs++
@@ -291,8 +295,25 @@ func (e *ev) kept(f Val, q string) Val {
 	if e.prog.keep == nil {
 		e.refuse("a function the host keeps is built for a program, and this is a part of one")
 	}
-	if err := e.prog.keep(e, name, q, f, d, cs, held); err != nil {
-		panic(refusal{msg: fmt.Sprintf("the %s at its field: %v", core.ShowSet(q), err)})
+	// ONE FUNCTION THE HOST KEEPS, HOWEVER OFTEN ITS PROGRAM IS STAGED (factor.go stages an entry twice): of one name, one λ and
+	// the same slots, it is the function kept already
+	key := ""
+	if which != "" {
+		key = name + "|" + which + "|" + q
+		for _, l := range ids {
+			key += fmt.Sprintf("|%d=%s/%s/%v", l, held[l].name, held[l].rec, held[l].path)
+		}
+	}
+	if !e.prog.cbKept[key] || key == "" {
+		if err := e.prog.keep(e, name, q, f, d, cs, held); err != nil {
+			panic(refusal{msg: fmt.Sprintf("the %s at its field: %v", core.ShowSet(q), err)})
+		}
+		if key != "" {
+			if e.prog.cbKept == nil {
+				e.prog.cbKept = map[string]bool{}
+			}
+			e.prog.cbKept[key] = true
+		}
 	}
 	e.hold(ids, held)
 	return e.prim(name+core.AddrSuffix, nil)

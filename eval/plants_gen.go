@@ -4,7 +4,7 @@ package eval
 
 import "oroboros/core"
 
-// 99 planted faults, registered so that a memo can key on the active ones.
+// 106 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAddressNoKind":            &PlantAddressNoKind,
@@ -46,6 +46,7 @@ func init() {
 		"PlantEntryAnyValue":            &PlantEntryAnyValue,
 		"PlantEntryBackUndeclared":      &PlantEntryBackUndeclared,
 		"PlantEveryPathOneArm":          &PlantEveryPathOneArm,
+		"PlantFactoredClaimsOwed":       &PlantFactoredClaimsOwed,
 		"PlantFalseUnsaid":              &PlantFalseUnsaid,
 		"PlantFoldImpure":               &PlantFoldImpure,
 		"PlantFunctionStatementDropped": &PlantFunctionStatementDropped,
@@ -76,6 +77,7 @@ func init() {
 		"PlantOwnEachRound":             &PlantOwnEachRound,
 		"PlantPatternArityUnsaid":       &PlantPatternArityUnsaid,
 		"PlantPayloadUnowed":            &PlantPayloadUnowed,
+		"PlantPredicateKept":            &PlantPredicateKept,
 		"PlantProgramTableUnboxed":      &PlantProgramTableUnboxed,
 		"PlantRangeAsPair":              &PlantRangeAsPair,
 		"PlantRangeByName":              &PlantRangeByName,
@@ -85,6 +87,11 @@ func init() {
 		"PlantSegmentUnowed":            &PlantSegmentUnowed,
 		"PlantSetNameUnfolded":          &PlantSetNameUnfolded,
 		"PlantSetNamesUnchecked":        &PlantSetNamesUnchecked,
+		"PlantShapeAcrossEntries":       &PlantShapeAcrossEntries,
+		"PlantShapeAnyCall":             &PlantShapeAnyCall,
+		"PlantShapeNetOff":              &PlantShapeNetOff,
+		"PlantShapeOfOneCall":           &PlantShapeOfOneCall,
+		"PlantShapeOneInstance":         &PlantShapeOneInstance,
 		"PlantSpecComputed":             &PlantSpecComputed,
 		"PlantSpecInInvariant":          &PlantSpecInInvariant,
 		"PlantSpreadAnywhere":           &PlantSpreadAnywhere,

@@ -49,6 +49,7 @@ type (
 		jump
 		F    Exp
 		Args []Exp
+		node int // the application in the program's text, one for all its instances (factor.go)
 	}
 	If struct {
 		jump
@@ -415,7 +416,7 @@ func (r *reader) read(t *core.Term) Exp {
 		}
 	case core.ZeroName:
 		if len(args) == 1 {
-			return Zero{false, core.TypeName(args[0]), App{false, Glob{Name: core.ZeroName}, []Exp{r.exp(args[0])}}}
+			return Zero{false, core.TypeName(args[0]), App{false, Glob{Name: core.ZeroName}, []Exp{r.exp(args[0])}, r.id()}}
 		}
 	case core.SpreadName:
 		if len(args) == 1 {
@@ -437,7 +438,7 @@ func (r *reader) read(t *core.Term) Exp {
 			j = true
 		}
 	}
-	return App{j, f, xs}
+	return App{j, f, xs, r.id()}
 }
 
 func show(t *core.Term) string { return fmt.Sprint(core.ShowTerm(t)) }

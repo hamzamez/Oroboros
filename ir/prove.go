@@ -1895,6 +1895,25 @@ func decideClaims(tg *emit.Target, f *Func, checked bool) error {
 	if n == 0 {
 		return nil
 	}
+	// NOTHING TO PROVE where every claim is assumed (a host's `ensure`, a program staged again whose claims were proven inlined,
+	// factor-research §2): the decision is taken for the prover alone, so it is not taken, and the claims go as they would
+	owed := 0
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == ORequire && s.Claim != nil && !s.Claim.Assumed {
+				owed++
+			}
+		}
+	})
+	if owed == 0 {
+		if ProveHook != nil {
+			ProveHook(tg, f)
+		}
+		EraseClaims(f)
+		Prune(tg, f.Body, f.Params)
+		f.facts = nil
+		return nil
+	}
 	type verdict struct {
 		mode Mode
 		held bool

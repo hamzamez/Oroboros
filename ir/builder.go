@@ -141,6 +141,19 @@ func (b *Builder) Finish(name string, params []V, body *Region) (f *Func, err er
 
 // Complete takes a function made by a Builder through the decision and the representations, as Entry takes a residual's.
 func Complete(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked bool, note func(Note)) (*Func, *Legality, error) {
+	g, _, leg, err := CompleteSplit(tg, f, sig, all, checked, note)
+	return g, leg, err
+}
+
+// CompleteSplit is Complete, answering legality's decision (legal's) beside the last one: what the representations' terms add is
+// their difference (factor-research: counted once a function).
+func CompleteSplit(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked bool, note func(Note)) (*Func, *Legality, *Legality, error) {
+	return CompleteGuarded(tg, f, sig, all, checked, note, nil)
+}
+
+// CompleteGuarded is CompleteSplit, legality's decision first given to guard, whose error stops it before the representations.
+func CompleteGuarded(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked bool, note func(Note),
+	guard func(*Legality) error) (*Func, *Legality, *Legality, error) {
 	if note == nil {
 		note = func(Note) {}
 	}
@@ -151,35 +164,91 @@ func Complete(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked 
 	staged := f.Clone()
 	inline := map[string]bool{}
 	for {
-		g, leg, err := complete(tg, f, sig, all, checked, note, inline)
+		plan, first, err := legal(tg, f, sig, all, checked, note, inline)
+		var g *Func
+		var leg *Legality
+		if err == nil && guard != nil {
+			err = guard(first)
+		}
+		if err == nil {
+			var at Legality
+			at = *first // represent decides again and answers a new one; the first is kept as it was
+			first = &at
+			g, leg, err = represent(tg, f, sig, checked, note, plan, first)
+		}
 		var cs *CallSetError
 		if err == nil || PlantNoInlineFallback || !errors.As(err, &cs) || inline[cs.instance()] {
-			return g, leg, err
+			return g, first, leg, err
 		}
 		inline[cs.instance()] = true
 		f = staged.Clone()
 	}
 }
 
-// complete is Complete's one pass, the instances in inline decided at their sites.
-func complete(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked bool, note func(Note),
-	inline map[string]bool) (*Func, *Legality, error) {
+// Legal is legality alone (ADR 0210, factor-research §2): the claims decided, the decision taken, termination, on f as it is
+// staged; nothing after it decides a verdict of the program. It answers the decision, f's facts left on it.
+func Legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked bool, note func(Note)) (*Legality, error) {
+	if note == nil {
+		note = func(Note) {}
+	}
+	_, leg, err := legal(tg, f, sig, all, checked, note, map[string]bool{})
+	return leg, err
+}
+
+// Legalized is a function whose legality is decided and whose representations are not yet chosen (factor-research): Legal's, to be
+// continued by Represent where nothing is factored.
+type Legalized struct {
+	f       *Func
+	sig     *core.Sig
+	plan    emit.BigPlan
+	leg     *Legality
+	checked bool
+}
+
+// LegalOf is Legal, its function kept to be represented.
+func LegalOf(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked bool, note func(Note)) (*Legalized, error) {
+	if note == nil {
+		note = func(Note) {}
+	}
+	plan, leg, err := legal(tg, f, sig, all, checked, note, map[string]bool{})
+	if err != nil {
+		return nil, err
+	}
+	return &Legalized{f: f, sig: sig, plan: plan, leg: leg, checked: checked}, nil
+}
+
+// Func is the function decided; Leg its legality.
+func (l *Legalized) Func() *Func    { return l.f }
+func (l *Legalized) Leg() *Legality { return l.leg }
+
+// Represent takes the function on through the representations, as Complete would have: its marks' arguments dropped first.
+func (l *Legalized) Represent(tg *emit.Target, note func(Note)) (*Func, *Legality, error) {
+	if note == nil {
+		note = func(Note) {}
+	}
+	at := *l.leg
+	return represent(tg, l.f, l.sig, l.checked, note, l.plan, &at)
+}
+
+// legal is complete's first half: what decides a verdict.
+func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked bool, note func(Note),
+	inline map[string]bool) (emit.BigPlan, *Legality, error) {
 	f.unstated = sig == nil || sig.Unstated
 	if err := checkMapKeys(tg, f); err != nil {
-		return nil, nil, fmt.Errorf("%s: %v", f.Name, err)
+		return emit.BigPlan{}, nil, fmt.Errorf("%s: %v", f.Name, err)
 	}
 	if err := CheckWindows(tg, f); err != nil {
-		return nil, nil, fmt.Errorf("%s: %v", f.Name, err)
+		return emit.BigPlan{}, nil, fmt.Errorf("%s: %v", f.Name, err)
 	}
 	if _, err := SelectNumbers(tg, f); err != nil {
-		return nil, nil, fmt.Errorf("%s: %v", f.Name, err)
+		return emit.BigPlan{}, nil, fmt.Errorf("%s: %v", f.Name, err)
 	}
 	if err := decideClaims(tg, f, checked); err != nil {
-		return nil, nil, err
+		return emit.BigPlan{}, nil, err
 	}
 	plan, err := emit.PlanBig(tg, sig, holdsWide(tg, f), all...)
 	if err != nil {
-		return nil, nil, fmt.Errorf("%s: %w", f.Name, err)
+		return emit.BigPlan{}, nil, fmt.Errorf("%s: %w", f.Name, err)
 	}
 	plan.Inline = inline
 	if !plan.Holds() {
@@ -188,10 +257,10 @@ func complete(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked 
 	Fuse(tg, f)
 	leg := DecideExpanded(tg, f, checked)
 	if err := CheckCallbackResults(tg, f); err != nil {
-		return nil, nil, fmt.Errorf("%s: %v", f.Name, err)
+		return emit.BigPlan{}, nil, fmt.Errorf("%s: %v", f.Name, err)
 	}
 	if err := CheckCallbackEffects(tg, f); err != nil {
-		return nil, nil, fmt.Errorf("%s: %v", f.Name, err)
+		return emit.BigPlan{}, nil, fmt.Errorf("%s: %v", f.Name, err)
 	}
 	if RecombineYields(tg, f, sig) {
 		leg = Decide(tg, f, checked)
@@ -205,6 +274,14 @@ func complete(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked 
 			note(Note{Kind: NoteRefine, Text: t})
 		}
 	}
+	leg.Wide, leg.Exact = plan.Holds(), len(f.exactDemand) > 0
+	return plan, leg, nil
+}
+
+// represent is complete's second half: the rung, the representations and ι, which choose how each value is held and each
+// operation computed, and decide no verdict (ADR 0210).
+func represent(tg *emit.Target, f *Func, sig *core.Sig, checked bool, note func(Note), plan emit.BigPlan, leg *Legality) (*Func, *Legality, error) {
+	var err error
 	if plan.Holds() {
 		// THE RUNG'S INPUT, decided and not yet selected, a file of its own (ir's tests of the selection, ADR 0038)
 		if d := os.Getenv("ORO_IRB_DIR"); d != "" {
@@ -315,3 +392,18 @@ func (f *Func) rename(as map[V]V) {
 // PlantBoundaryTableUnasked reads a boundary's table held in ℤ as asking nothing of the rung, as before (emit's
 // TestAnEntrysLentBufferIsHandedBackInItsSet).
 var PlantBoundaryTableUnasked bool
+
+// Added is what b counts beyond a: the representations' terms, b being a's function after them. What b leaves unproven is the
+// terms' (a's own operations a verdict decided elsewhere, factor-research §2), so the operations added are proven but those.
+func (b *Legality) Added(a *Legality) Legality {
+	d := Legality{Ops: b.Ops - a.Ops, TermCounted: b.TermCounted - a.TermCounted, Trapped: b.Trapped - a.Trapped,
+		Closed: b.Closed - a.Closed, Loops: b.Loops - a.Loops, Halts: b.Halts - a.Halts, Sizes: b.Sizes - a.Sizes}
+	d.Proven = d.Ops - d.Trapped - d.Closed - (b.Ops - b.Proven - b.Trapped - b.Closed)
+	return d
+}
+
+// Add counts d beside l's own.
+func (l *Legality) Add(d Legality) {
+	l.Ops, l.Proven, l.TermCounted, l.Trapped = l.Ops+d.Ops, l.Proven+d.Proven, l.TermCounted+d.TermCounted, l.Trapped+d.Trapped
+	l.Closed, l.Loops, l.Halts, l.Sizes = l.Closed+d.Closed, l.Loops+d.Loops, l.Halts+d.Halts, l.Sizes+d.Sizes
+}

@@ -108,7 +108,7 @@ rejected and why.
 |---|---|---|
 | **as fast as hand-written code** | seven benchmark programs against hand-written Go, JavaScript, Java, and C on Windows compiled by the same compiler | generated over hand-written: **1.001** on Go, **0.965** on JavaScript, **1.012** on Java, **0.978** on Windows (geometric means, 45 comparisons from 0.85× to 1.18×, each above 1.05× explained) ([gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md)) |
 | **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused where a word is required | **15,533 of 15,535** integer operations in the corpus proven, each instance counted (2026-12-06: a codec's width static since ADR 0213); the two left are a host map's count |
-| **loops stop** | size-change termination | **2,564 of 2,885** loops proven, each instance counted; the rest read input or the file system, count through numbers past the word (a halving, a bit cleared), or shrink a range from both ends (binary search), in a way the check does not see |
+| **loops stop** | size-change termination | **2,374 of 2,694** loops proven, each instance counted (the target's own loops once a function where a definition is kept); the rest read input or the file system, count through numbers past the word (a halving, a bit cleared), or shrink a range from both ends (binary search), in a way the check does not see |
 | **every platform agrees** | 91 test programs built and run on every platform that accepts them, each required to print the same, correct answer | 89 on all four (2026-11-22), every one on 32-bit Windows ([gauntlet/differential/](gauntlet/differential/)) |
 | **each rule is tested broken** | a fault is planted in every rule that decides what is legal, and its test must fail | listed with each result in [gauntlet/results/](gauntlet/results/) |
 | **nothing drifts by accident** | every emitted file, proof count and error message, on five platform targets, compared with a committed baseline | `go run ./cmd/check` |
@@ -169,7 +169,10 @@ slower, owed below.
 
 **The plan of the latest assessment**, a wrong answer first, then what a program needs first:
 1. A correct program refused: a table that ends in a zero on every branch, handed to Windows as a file name after them.
-2. The six programs that compile 2–4× slower than before the rewrite, each read by a profile.
+2. The six programs that compile 2–4× slower than before the rewrite, each read by a profile. Four of the five on Windows now
+   compile 1.7–3.4× faster than they did this morning: a definition called several times is decided once as a function, at what
+   its calls pass, after the program was decided whole (2026-12-06, [factor](gauntlet/results/factor-2026-12-06.md)); the sixth,
+   on the JVM, is its prover's.
 3. Windows calls a program can still crash: a file search used after it is closed, a block of memory freed twice, a text searched
    with no zero at its end; and a dialog written as a value, where today it is bytes.
 4. The rest of what the book found. 5. A cell's value after a call; one wrong bound on Windows. 6. The two of the gauntlet's seven

@@ -28,7 +28,7 @@ entry:
   %v8 = call ptr @"word~28adc6af12"(i64 %v7)
   %v9 = getelementptr i8, ptr %v1, i64 0
   %v10 = getelementptr i8, ptr %v8, i64 0
-  %v11 = call i64 @"order/lex.compare~64ea156bc9"(ptr %v9, ptr %v10)
+  %v11 = call i64 @"order/lex.compare#kept"(ptr %v9, ptr %v10)
   %v12 = getelementptr i8, ptr %v1, i64 0
   %v13 = getelementptr i8, ptr %v8, i64 0
   %v14 = call i64 @"order/lex.compare~64ea156bc9"(ptr %v12, ptr %v13)
@@ -478,6 +478,81 @@ entry:
 .join8:
   %v12 = load ptr, ptr %.s98
   ret ptr %v12
+}
+
+define internal i64 @"order/lex.compare#kept"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+entry:
+  %.s3 = alloca i64
+  %.s11 = alloca i64
+  %.s12 = alloca i64
+  %.s36 = alloca i64
+  store i64 0, ptr %.s3
+  br label %.head1
+.head1:
+  %v4 = load i64, ptr %.s3
+  %v5 = load i64, ptr %v0
+  %v6 = icmp samesign sge i64 %v4, %v5
+  br i1 %v6, label %.then5, label %.else6
+.then5:
+  %v9 = load i64, ptr %v1
+  %v10 = icmp samesign sge i64 %v4, %v9
+  br i1 %v10, label %.then8, label %.else9
+.then8:
+  store i64 0, ptr %.s11
+  br label %.join10
+.else9:
+  store i64 -1, ptr %.s11
+  br label %.join10
+.join10:
+  %v11 = load i64, ptr %.s11
+  store i64 %v11, ptr %.s12
+  br label %.exit2
+.else6:
+  %v20 = load i64, ptr %v1
+  %v21 = icmp samesign sge i64 %v4, %v20
+  br i1 %v21, label %.then14, label %.else15
+.then14:
+  store i64 1, ptr %.s12
+  br label %.exit2
+.else15:
+  %.d16 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e17 = getelementptr inbounds i8, ptr %.d16, i64 %v4
+  %.b18 = load i8, ptr %.e17
+  %v27 = zext i8 %.b18 to i64
+  %.d19 = getelementptr inbounds i8, ptr %v1, i64 8
+  %.e20 = getelementptr inbounds i8, ptr %.d19, i64 %v4
+  %.b21 = load i8, ptr %.e20
+  %v28 = zext i8 %.b21 to i64
+  %v29 = icmp eq i64 %v27, %v28
+  br i1 %v29, label %.then23, label %.else24
+.then23:
+  %v33 = add nuw nsw i64 %v4, 1
+  store i64 %v33, ptr %.s3
+  br label %.head1
+.else24:
+  %.d26 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e27 = getelementptr inbounds i8, ptr %.d26, i64 %v4
+  %.b28 = load i8, ptr %.e27
+  %v36 = zext i8 %.b28 to i64
+  %.d29 = getelementptr inbounds i8, ptr %v1, i64 8
+  %.e30 = getelementptr inbounds i8, ptr %.d29, i64 %v4
+  %.b31 = load i8, ptr %.e30
+  %v37 = zext i8 %.b31 to i64
+  %v38 = icmp samesign slt i64 %v36, %v37
+  br i1 %v38, label %.then33, label %.else34
+.then33:
+  store i64 -1, ptr %.s36
+  br label %.join35
+.else34:
+  store i64 1, ptr %.s36
+  br label %.join35
+.join35:
+  %v39 = load i64, ptr %.s36
+  store i64 %v39, ptr %.s12
+  br label %.exit2
+.exit2:
+  %v3 = load i64, ptr %.s12
+  ret i64 %v3
 }
 
 define internal range(i64 -1, 2) i64 @"order/lex.compare~23c63b725c"(i64 range(i64 0, 10) %v0, i64 range(i64 0, 19) %v1, i64 range(i64 0, 29) %v2) #0 {

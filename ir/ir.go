@@ -253,6 +253,9 @@ type Stmt struct {
 	// (langOp reads it), and a derived statement is the language's
 	// operation whatever its source was. provenance reads Src, then Of.
 	Of *core.Term
+	// Node is the application in the program's text a staged operation is an instance of, 0 where none is known: in memory only,
+	// as Src is (eval's factor.go reads an operation's instances by it)
+	Node int
 }
 
 // provenance is the source application a diagnostic names for s: the one it lowers,

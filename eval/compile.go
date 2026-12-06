@@ -107,6 +107,18 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	if err := p.Claims(); err != nil {
 		return nil, err
 	}
+	// LEGALITY PER INSTANCE, REPRESENTATION PER SHAPE (factor.go): every entry's legality decided inlined, then the definitions
+	// its calls make one shape kept as functions at their hulls
+	var legA map[string]*ir.Legality
+	if Factor && p.blocks && backend == "llvm" && !p.normal {
+		var es [][2]string
+		for _, q := range r.Exports {
+			es = append(es, [2]string{q, prefix + "-" + strings.TrimSuffix(q[strings.LastIndex(q, ".")+1:], core.OwnSuffix)})
+		}
+		if legA, err = p.factor(es, sigs, checked); err != nil {
+			return nil, err
+		}
+	}
 	for _, q := range r.Exports {
 		local := strings.TrimSuffix(q[strings.LastIndex(q, ".")+1:], core.OwnSuffix)
 		u := Unit{Name: prefix + "-" + local, Local: local}
@@ -123,40 +135,33 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 		if _, err := ir.EntryHeader(tg, u.Name, r.Sigs[q]); err != nil {
 			return nil, err
 		}
-		f, sig, err := p.Entry(q, u.Name)
+		finish := func(f *ir.Func, leg *ir.Legality, note func(string)) error {
+			// EACH ENTRY DECIDED, its representations chosen and not yet final, a file of its own (ir's tests, ADR 0038)
+			if d := os.Getenv("ORO_IRC_DIR"); d != "" {
+				os.WriteFile(filepath.Join(d, f.Name+".ir"), []byte(ir.Print(&ir.Program{Target: tg.Name, Stage: ir.StageA,
+					Funcs: []*ir.Func{f}})), 0o644)
+			}
+			if err := ir.AddressInferred(tg, u.Name, r.Sigs[q], f); err != nil {
+				return err
+			}
+			if err := leg.RefusalUnder(u.Name, tg, checked); err != nil {
+				return err
+			}
+			if err := leg.SizeRefusal(u.Name, tg); err != nil {
+				return err
+			}
+			if note != nil && (leg.Ops > 0 || leg.Loops > 0) {
+				note(fmt.Sprintf("%s: %d of %d integer operations bounded; %d of %d loop(s) proven terminating", u.Name, leg.Proven, leg.Ops, leg.Halts, leg.Loops))
+			}
+			ir.SelectShifts(tg, f)
+			if p.blocks {
+				return ir.Final(tg, f)
+			}
+			return nil
+		}
+		f, leg, _, err := p.completed(q, u.Name, sigs, checked, note, legA[q], finish)
 		if err != nil {
 			return nil, err
-		}
-		f, leg, err := ir.Complete(tg, f, sig, sigs, checked, func(n ir.Note) {
-			if s := n.Say(f.Name); note != nil && s != "" {
-				note(s)
-			}
-		})
-		if err != nil {
-			return nil, err
-		}
-		// EACH ENTRY DECIDED, its representations chosen and not yet final, a file of its own (ir's tests, ADR 0038)
-		if d := os.Getenv("ORO_IRC_DIR"); d != "" {
-			os.WriteFile(filepath.Join(d, f.Name+".ir"), []byte(ir.Print(&ir.Program{Target: tg.Name, Stage: ir.StageA,
-				Funcs: []*ir.Func{f}})), 0o644)
-		}
-		if err := ir.AddressInferred(tg, u.Name, r.Sigs[q], f); err != nil {
-			return nil, err
-		}
-		if err := leg.RefusalUnder(u.Name, tg, checked); err != nil {
-			return nil, err
-		}
-		if err := leg.SizeRefusal(u.Name, tg); err != nil {
-			return nil, err
-		}
-		if note != nil && (leg.Ops > 0 || leg.Loops > 0) {
-			note(fmt.Sprintf("%s: %d of %d integer operations bounded; %d of %d loop(s) proven terminating", u.Name, leg.Proven, leg.Ops, leg.Halts, leg.Loops))
-		}
-		ir.SelectShifts(tg, f)
-		if p.blocks {
-			if err := ir.Final(tg, f); err != nil {
-				return nil, err
-			}
 		}
 		u.Func, u.Leg = f, leg
 		out = append(out, u)
@@ -199,3 +204,256 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 
 // PlantAnyIsUnstated reads a stated `Any` as no set, as before (TestAnEntryPointsAnyIsAStatedSet).
 var PlantAnyIsUnstated bool
+
+// factor decides each entry's legality with its definitions inlined, and keeps as functions the definitions its calls make one
+// shape (factor.go). It answers each entry's legality, or nil where an entry's is not decided so, the program then compiled as
+// before, whose own answer is the verdict.
+func (p *Program) factor(entries [][2]string, sigs []*core.Sig, checked bool) (map[string]*ir.Legality, error) {
+	legs := map[string]*ir.Legality{}
+	callsOf := map[string][]ir.BlockCall{}
+	in, out := map[int]bool{}, map[int]bool{}
+	p.folded = map[int]bool{}
+	p.counters = map[string][2]int{}
+	p.record = true
+	for _, qn := range entries {
+		q := qn[0]
+		p.counters[q] = [2]int{p.slots, p.cbs}
+		f, sig, err := p.Entry(q, qn[1])
+		if err != nil {
+			p.record = false
+			return nil, nil
+		}
+		// ITS CALLS' FACTS, read off a copy whose marks carry them (entry's); the entry itself decided as it is compiled
+		marked := p.marked
+		if marked == nil {
+			p.record = false
+			return nil, nil
+		}
+		if err := ir.CallFacts(p.Target, marked, checked); err != nil {
+			p.record = false
+			return nil, nil
+		}
+		// ITS LEGALITY, KEPT TO BE CONTINUED where nothing is factored: what it notes said then, in its place
+		var notes []ir.Note
+		l, err := ir.LegalOf(p.Target, f, sig, sigs, checked, func(n ir.Note) { notes = append(notes, n) })
+		if err != nil {
+			p.record = false
+			return nil, nil
+		}
+		if p.phaseA == nil {
+			p.phaseA = map[string]*legalized{}
+		}
+		p.phaseA[q] = &legalized{l, notes}
+		leg := l.Leg()
+		err = leg.RefusalUnder(qn[1], p.Target, checked)
+		// AN OPERATION IN U OR E IS DECIDED WITH ITS WORD, selected after legality (ADR 0033, 0103): counted proven here, it is
+		// proven in the second staging or that staging falls back, and the program is compiled as before, which decides it
+		if err != nil && !checked && len(leg.Unproven) > 0 && leg.Unheld == 0 && leg.Trapped == 0 && leg.Closed == 0 && len(leg.SizeUnproven) == 0 {
+			l := *leg
+			l.Proven += len(l.Unproven)
+			l.Unproven, l.InU = nil, false
+			leg, err = &l, nil
+		}
+		// UNDER -checked A TRAP IS A SITE'S, which the second staging could not find again: such a program is compiled as before
+		if err == nil && (leg.Trapped > 0 || leg.Closed > 0) {
+			err = fmt.Errorf("%d operation(s) trapped", leg.Trapped+leg.Closed)
+		}
+		if err != nil {
+			trace("factor: %s's legality: %v", q, err)
+			p.record = false
+			return nil, nil
+		}
+		legs[q] = leg
+		callsOf[q] = ir.BlockCalls(p.Target, marked)
+		ir.OpNodes(p.Target, marked, in, out)
+	}
+	p.record = false
+	p.proven = map[int]bool{}
+	for n := range in {
+		if !out[n] && !p.folded[n] {
+			p.proven[n] = true
+		}
+	}
+	if os.Getenv("ORO_FACTOR_NOKEEP") != "" { // the first staging continued alone, for a comparison
+		return nil, nil
+	}
+	// A SHAPE IS ONE ENTRY'S (ADR 0214): an entry is a host's function of its own, specialized to its own calls, and a definition
+	// called once in each of two shares nothing within either (examples/json/tree.oro's `walk`, 1.5–3.5% slower kept across its
+	// two entries). PlantShapeAcrossEntries takes the calls of every entry together.
+	p.keptBy = map[string]map[string]keptDef{}
+	if PlantShapeAcrossEntries {
+		var all []ir.BlockCall
+		for _, qn := range entries {
+			all = append(all, callsOf[qn[0]]...)
+		}
+		for _, qn := range entries {
+			callsOf[qn[0]] = all
+		}
+	}
+	any := false
+	for _, qn := range entries {
+		q, calls := qn[0], callsOf[qn[0]]
+		for _, c := range calls {
+			trace("factor: %s: call %s in %q at node %d kinds %q %v res %q %v", q, c.Def, c.In, c.Node, c.Kinds, c.Args, c.ResKinds, c.Res)
+		}
+		if err := p.keepDefs(hulls(p.Target, calls), calleesFirst(calls), sigs, OutlineAt); err != nil {
+			p.forgetKept()
+			return nil, err // PlantShapeNetOff's: a kept definition's refusal taken for the program's
+		}
+		p.keptBy[q] = p.kept
+		any = any || len(p.kept) > 0
+		if PlantShapeAcrossEntries {
+			for _, rest := range entries {
+				p.keptBy[rest[0]] = p.kept
+			}
+			break
+		}
+	}
+	p.kept = nil
+	if !any {
+		return nil, nil
+	}
+	return legs, nil
+}
+
+// PlantShapeAcrossEntries keeps a definition by the calls of every entry together, as the first build did: tree's `walk`, one
+// call in each of its two entries, is then one function, and the measured entry 1.5–3.5% slower (TestAShapeIsOneEntrys).
+var PlantShapeAcrossEntries bool
+
+// completed is an entry staged and taken through the decision and the representations, then finish's checks and IR_P. Where
+// definitions are kept (factor.go), it is staged calling them, and its legality is the one decided with them inlined (legA): a
+// failure there of any kind, finish's included, compiles it as before, with every definition inlined, what it noted unsaid.
+// staging says an error is the staging's.
+func (p *Program) completed(q, name string, sigs []*core.Sig, checked bool, note func(string), legA *ir.Legality,
+	finish func(*ir.Func, *ir.Legality, func(string)) error) (*ir.Func, *ir.Legality, bool, error) {
+	say := func(f *ir.Func, note func(string)) func(ir.Note) {
+		return func(n ir.Note) {
+			if s := n.Say(f.Name); note != nil && s != "" {
+				note(s)
+			}
+		}
+	}
+	pa := p.phaseA[q]
+	delete(p.phaseA, q)
+	p.kept = p.keptBy[q]
+	defer func() { p.kept = nil }()
+	if legA != nil && len(p.kept) > 0 {
+		var said []string
+		held := func(s string) { said = append(said, s) }
+		p.factored = true
+		c := p.counters[q]
+		p.slots, p.cbs = c[0], c[1]
+		f, sig, err := p.Entry(q, name)
+		p.factored = false
+		if err == nil {
+			ir.HoldNodes(f, p.proven)
+		}
+		var g *ir.Func
+		var leg, first *ir.Legality
+		if err == nil {
+			// NOR A WIDER CLASS: a value held above the words where the program decided inlined held none (factor-research §2)
+			g, first, leg, err = ir.CompleteGuarded(p.Target, f, sig, sigs, checked, say(f, held), func(first *ir.Legality) error {
+				if first.Exact && !legA.Exact && !ir.PlantShapeOneClassOff {
+					return fmt.Errorf("%s: holds an operation in ℤ that the program decided inlined does not", name)
+				}
+				return nil
+			})
+		}
+		// ITS OWN DECISION DECIDES NO VERDICT, and a refusal there is no proof's but the hull's: the program is compiled as before
+		if err == nil {
+			err = leg.RefusalUnder(name, p.Target, checked)
+			if err != nil {
+				for _, u := range ir.UnprovenOps(p.Target, g) {
+					trace("  unproven %s", u)
+				}
+			}
+		}
+
+		if err == nil {
+			// THE COUNT: legality as decided inlined, each instance's (legA), and what the representations' terms add, once a
+			// function: the entry's, and each kept definition's at the first entry that calls it
+			out := *legA
+			out.Add(leg.Added(first))
+			var defs []string
+			for _, c := range ir.Callees(p.Target, g) {
+				for def, k := range p.kept {
+					if k.name == c.Name && !p.counted[k.name] {
+						defs = append(defs, def)
+					}
+				}
+			}
+			sort.Strings(defs)
+			for _, def := range defs {
+				out.Add(p.kept[def].added)
+				said = append(said, p.kept[def].said...)
+			}
+			if err = finish(g, &out, held); err == nil {
+				for _, def := range defs {
+					if p.counted == nil {
+						p.counted = map[string]bool{}
+					}
+					p.counted[p.kept[def].name] = true
+				}
+				for _, s := range said {
+					if note != nil {
+						note(s)
+					}
+				}
+				Factored.Entries++
+				trace("factor %s: kept %d; legality inlined %d/%d %d/%d, counted %d/%d %d/%d", name, len(p.kept),
+					legA.Proven, legA.Ops, legA.Halts, legA.Loops, out.Proven, out.Ops, out.Halts, out.Loops)
+				return g, &out, false, nil
+			}
+		}
+		if PlantShapeNetOff {
+			return nil, nil, false, err
+		}
+		trace("factor %s: falls back: %v", name, err)
+		Factored.FellBack++
+		p.kept = nil
+		c = p.counters[q]
+		p.slots, p.cbs = c[0], c[1]
+	}
+	// WHERE NOTHING IS FACTORED, THE FIRST STAGING CONTINUED: its legality decided already, its representations chosen now, as
+	// Complete would have; where they fail, it is staged again, whose answer is the verdict
+	if pa != nil {
+		f := pa.l.Func()
+		var said []string
+		held := func(s string) { said = append(said, s) }
+		for _, n := range pa.notes {
+			say(f, held)(n)
+		}
+		g, leg, err := pa.l.Represent(p.Target, say(f, held))
+		if err == nil {
+			if err = finish(g, leg, held); err == nil {
+				for _, s := range said {
+					if note != nil {
+						note(s)
+					}
+				}
+				return g, leg, false, nil
+			}
+		}
+		trace("factor %s: the first staging continued fails: %v", name, err)
+	}
+	// STAGED AGAIN, NAMED AS FIRST: its places and callbacks are numbered from where its first staging began, a refusal saying
+	// the names the program alone would give them
+	if c, ok := p.counters[q]; ok {
+		p.slots, p.cbs = c[0], c[1]
+	}
+	f, sig, err := p.Entry(q, name)
+	if err != nil {
+		return nil, nil, true, err
+	}
+	g, leg, err := ir.Complete(p.Target, f, sig, sigs, checked, say(f, note))
+	if err == nil {
+		err = finish(g, leg, note)
+	}
+	return g, leg, false, err
+}
+
+// legalized is an entry's first staging, its legality decided, and what that noted.
+type legalized struct {
+	l     *ir.Legalized
+	notes []ir.Note
+}

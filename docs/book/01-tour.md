@@ -799,29 +799,33 @@ integer into digits and hands them to the system, and this program uses it three
 
 <!-- gen windows docs/book/code/tour/kept.oro -->
 ```llvm
-note: tour-main: 43 of 43 integer operations bounded; 17 of 17 loop(s) proven terminating
+note: tour-main: 43 of 43 integer operations bounded; 9 of 9 loop(s) proven terminating
 …
-  %v14 = call i64 @"win/print.print_int~9914b697f4"(i64 %v3)
+define range(i64 0, 9901) i64 @tour_main() #0 {
 …
-  %v29 = call i64 @"win/print.print_int~9914b697f4"(i64 %v18)
-  %v31 = call i64 @"win/print.print_int~5a666c2a7c"()
+  %v1 = call i64 @"triangle#kept"(i64 10)
+  %v2 = call i64 @"io.print_int#kept"(i64 %v1)
+  %v4 = call i64 @"triangle#kept"(i64 100)
+  %v5 = call i64 @"io.print_int#kept"(i64 %v4)
+  %v7 = call i64 @"io.print_int#kept"(i64 10)
 …
-define internal i64 @"win/print.print_int~5a666c2a7c"() #0 {
+define internal i64 @"triangle#kept"(i64 range(i64 10, 101) %v0) #0 {
 ```
 
-One function, three calls. `triangle` is still two loops and `twice` is still 10: they are
-small, and copying them is cheaper than calling them. The rules, in short:
+One function for `io.print_int`, three calls, and one for `triangle`, two. `twice` is still 10:
+it takes a function. The rules, in short:
 
 - **A function that takes or returns a function is never kept.** It is always reduced away,
   which is why higher-order code is free.
-- **A first-order definition is kept where it pays**: it is large, and copying it would cost more
-  than a call.
+- **A first-order definition called more than once is kept**, where what its calls pass are
+  integers or tables of them inside the word, and its value is not a truth value its caller then
+  tests: one function, made under the hull of what its calls pass, `triangle`'s 10..100.
 - **Only where the target prints functions.** That is the Windows target today. On Go,
   JavaScript and Java every definition is still reduced away, and the exports are the only
   functions in the output.
-- **No answer changes and no proof is lost.** A kept definition is proven once, under its
-  header's sets, and each call proves its arguments are in them. If that proof fails where the
-  copies' proofs would succeed, the compiler goes back to copying.
+- **No answer changes and no proof is lost.** Every call is proven as if copied, and only then is
+  the function made. If its passes fail under the hull where the copies' succeed, the compiler goes
+  back to copying.
 
 So write functions for the reader. Whether one is a call is not yours to decide, and you cannot
 get it wrong.

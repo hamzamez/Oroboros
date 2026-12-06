@@ -30,6 +30,29 @@ type Program struct {
 	normal     bool            // a normal form (ADR 0212): staged and read back, nothing decided or represented
 	slots, cbs int             // how many there are
 	keep       func(e *ev, name, q string, f Val, d core.CallbackDecl, cs emit.CallbackSig, held map[int]slot) error
+	// record says a block's first mark carries its call's arguments (factor.go), kept the definitions called as functions, and
+	// typesOf a kept definition's parameters' sets, where it is staged as one
+	record    bool
+	kept      map[string]keptDef
+	keptBy    map[string]map[string]keptDef // each entry's kept definitions, by the entry (factor.go)
+	keptNames map[string]bool               // the names this program's kept functions took
+	keptMade  map[string]keptDef            // each kept function made, by its definition and hull
+	typesOf   map[string][]string
+	counted   map[string]bool // the kept definitions whose terms an entry's count holds
+	// factored says the program is staged a second time, its legality decided the first (factor.go): every claim it makes was
+	// proven at each of its instances, so it is believed
+	factored bool
+	// folded are the applications some instance of which staging folded, and proven those whose every instance staged is an
+	// operation the decision proved inside the signed word, decided inlined (factor.go)
+	folded, proven map[int]bool
+	// cbKept are the functions the host keeps that are kept already, by their name, λ and slots (slots.go's kept)
+	cbKept map[string]bool
+	// counters are the slots' and callbacks' counters each entry's first staging began with, its others' (factor.go): its places
+	// and callbacks named as the first named them, and so the same functions
+	counters map[string][2]int
+	// phaseA are the entries' first stagings, their legality decided, continued where nothing is factored (compile.go)
+	phaseA map[string]*legalized
+	marked *ir.Func // the entry staged last in record, its marks carrying their calls' arguments
 }
 
 // byBlocks says a target's functions are by shape (ir.Outline): LLVM's, where the code is the program's own and its size is the
@@ -124,7 +147,23 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 	// theory's instance has no host, only the plan that calls it, which hands it the representation's own carrier, a table of
 	// digits held in words (tables.md §2.3), so its header is taken as written, as the reducer's instances were
 	// (PlantTheoryHeaderIsHosts: a limb instance's table ℤ's, and its class two types, W5)
-	if p.theory && !PlantTheoryHeaderIsHosts {
+	if ts := p.typesOf[name]; ts != nil {
+		// A KEPT DEFINITION'S HEADER IS ITS CALLS' HULL (factor.go): its callers' representation, no host's interface
+		var s core.Sig
+		if p.Sigs[name] != nil {
+			s = *p.Sigs[name]
+			s.Params = append([]core.SigParam(nil), s.Params...)
+		} else {
+			s = core.Sig{Result: "any", Unstated: true}
+			for _, n := range def.Params {
+				s.Params = append(s.Params, core.SigParam{Name: n})
+			}
+		}
+		for i := range s.Params {
+			s.Params[i].Type, s.Params[i].Unstated = ts[i], false
+		}
+		sig = flat(p.Target, &s)
+	} else if p.theory && !PlantTheoryHeaderIsHosts {
 		sig = flat(p.Target, p.Sigs[name])
 	} else {
 		sig = emit.EntrySig(p.Target, flat(p.Target, p.Sigs[name]))
@@ -158,6 +197,9 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 				ty := ""
 				if orig := p.Sigs[name]; orig != nil && i < len(orig.Params) {
 					ty = orig.Params[i].Type
+				}
+				if ts := p.typesOf[name]; i < len(ts) {
+					ty = ts[i]
 				}
 				as = append(as, e.unknown(ty, &params))
 			}
@@ -224,11 +266,27 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 	}
 	e.top(body.Region)
 	e.binders(body.Region)
+	// THE CALLS' ARGUMENTS ON A COPY (factor.go): the entry itself is staged as it is compiled, its marks bare, since a value a
+	// mark reads is one every pass would see
+	var marked *ir.Region
+	if p.record {
+		marked = ir.CloneRegion(body.Region)
+		ir.StripBlockArgsIn(body.Region)
+	}
 	ir.Prune(p.Target, body.Region, params)
 	f, err = e.b.Finish(irName, params, body.Region)
 	if f != nil {
 		ir.DifferenceCompared(f) // what the reducer's staging did, a law of ℤ's order (ir/difference.go)
 		ir.TailBranches(f)       // a choice in a tail is a tail (ADR 0202, ir/tailbranch.go)
+	}
+	p.marked = nil
+	if marked != nil && err == nil {
+		ir.Prune(p.Target, marked, params)
+		if m, merr := e.b.Finish(irName, params, marked); merr == nil {
+			ir.DifferenceCompared(m)
+			ir.TailBranches(m)
+			p.marked = m
+		}
 	}
 	if w := os.Getenv("ORO_IRA"); w != "" && f != nil {
 		os.WriteFile(w, []byte(ir.Print(&ir.Program{Target: p.Target.Name, Stage: ir.StageA, Funcs: []*ir.Func{f}})), 0o644)
@@ -486,29 +544,38 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), gen
 	if err := p.Claims(); err != nil {
 		return nil, nil, "", err
 	}
-	f, sig, err := p.Entry(entry, "oro-main")
-	if err != nil {
-		return nil, nil, "", named(err)
-	}
-	f, leg, err := ir.Complete(tg, f, sig, sigs, checked, func(n ir.Note) {
-		if s := n.Say(f.Name); note != nil && s != "" {
-			note(s)
-		}
-	})
-	if err != nil {
-		return nil, nil, "", err
-	}
-	if err := leg.RefusalUnder(entry, tg, checked); err != nil {
-		return nil, nil, "", named(err)
-	}
-	if err := p.Kinds(); err != nil {
-		return nil, nil, "", err
-	}
-	ir.SelectShifts(tg, f)
-	if b, _ := tg.ResolveBackend(); p.blocks {
-		if err := ir.Final(tg, f); err != nil {
+	var legA map[string]*ir.Legality
+	if b, _ := tg.ResolveBackend(); Factor && p.blocks && b == "llvm" && !p.normal {
+		if legA, err = p.factor([][2]string{{entry, "oro-main"}}, sigs, checked); err != nil {
 			return nil, nil, "", err
 		}
+	}
+	// what a verdict of its own an error is: a refusal of the entry is said as the program's, a staging error too
+	type said struct{ error }
+	finish := func(f *ir.Func, leg *ir.Legality, _ func(string)) error {
+		if err := leg.RefusalUnder(entry, tg, checked); err != nil {
+			return said{named(err)}
+		}
+		if err := p.Kinds(); err != nil {
+			return err
+		}
+		ir.SelectShifts(tg, f)
+		if p.blocks {
+			return ir.Final(tg, f)
+		}
+		return nil
+	}
+	f, leg, staging, err := p.completed(entry, "oro-main", sigs, checked, note, legA[entry], finish)
+	if err != nil {
+		if s, ok := err.(said); ok {
+			return nil, nil, "", s.error
+		}
+		if staging {
+			return nil, nil, "", named(err)
+		}
+		return nil, nil, "", err
+	}
+	if b, _ := tg.ResolveBackend(); p.blocks {
 		if _, err := ir.Outline(tg, p.outlineAt(b)); err != nil {
 			return nil, nil, "", err
 		}

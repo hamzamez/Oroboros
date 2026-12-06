@@ -634,6 +634,10 @@ func setEndsExact(tg *emit.Target, ty string) (ep, ep, bool) {
 	return lo, hi, ok1 && ok2
 }
 
+// PlantFactoredCallsOwed owes a kept definition's call its parameters' sets again, on the facts of the program with its
+// definitions kept, which are wider than the ones that proved them (factor-research §2): a program then falls back to inlining.
+var PlantFactoredCallsOwed bool
+
 // PlantNoCallSets admits every argument to a program function, its set unasked.
 var PlantNoCallSets bool
 
@@ -670,7 +674,7 @@ func CheckCallSets(tg *emit.Target, f *Func) error {
 	var err error
 	f.Walk(func(r *Region) {
 		for _, s := range r.Stmts {
-			if err != nil || s.Op != OCall || !tg.Prims[s.Name].Program {
+			if err != nil || s.Op != OCall || !tg.Prims[s.Name].Program || tg.Prims[s.Name].Factored && !PlantFactoredCallsOwed {
 				continue
 			}
 			p := tg.Prims[s.Name]

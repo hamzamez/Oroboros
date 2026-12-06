@@ -742,6 +742,10 @@ func (e *ev) prim(name string, as []Val) Val {
 	// A FOLD IS AN EQUATION BETWEEN PURE TERMS (ADR 0114): an operator folds at constants only where the target's primitive
 	// is pure, as `tutorial-sloppy`'s `*` is not. PlantFoldImpure folds it all the same.
 	if v, ok := fold(name, as); ok && (p.Pure || PlantFoldImpure) {
+		// AN INSTANCE FOLDED is one whose value is known: inside the signed word, as good as one proven there (factor.go)
+		if l, ok := v.(lit); e.prog.record && e.node != 0 && !(ok && l.t.Kind == core.KInt) {
+			e.prog.folded[e.node] = true
+		}
 		return v
 	}
 	if name == "=" && len(as) == 2 {
@@ -785,7 +789,7 @@ func (e *ev) prim(name string, as []Val) Val {
 	}
 	if o, m, v, ok := e.b.Integer(name, len(as)); ok {
 		vs := e.atoms(as)
-		d := e.one(ir.Stmt{Op: o, Mode: m, Args: vs, Via: v, Src: e.said_(name, as)})
+		d := e.one(ir.Stmt{Op: o, Mode: m, Args: vs, Via: v, Src: e.said_(name, as), Node: e.node})
 		e.names[d.v] = e.said_(name, as)
 		if p.Result != "" { // a coercion's declared host type, go.ints's Ints, what a box reads
 			e.hostTy[d.v] = p.Result

@@ -39,7 +39,10 @@ type Legality struct {
 	Outside bool
 	// InU: an unproven operation's interval lies in U, which the unsigned word
 	// would hold (wordsel.go): the pipeline selects words and decides again.
-	InU     bool
+	InU bool
+	// Unheld counts the unproven operations whose interval neither the unsigned word nor the double word holds: where it is 0,
+	// those words, selected after the decision, may prove them all (factor.go reads legality so)
+	Unheld  int
 	Trapped int // operations given `trap`
 	// Untrapped: under -checked, an unproven operation the target has no
 	// checked form for, the refusal's lines (CheckedRefusal).
@@ -57,6 +60,10 @@ type Legality struct {
 	// domain of allocation (tables.md §2.3.1): below 0 on either end's side.
 	Sizes        int
 	SizeUnproven []string
+	// Wide says the rung runs over the function (ADR 0034): a term asks for an integer above the word, read off its text, a dead
+	// arm's `decimal` included; Exact that legality holds an operation in ℤ (D_A, ADR 0150), what a function factored at a hull
+	// may not do where its instances did not (factor-research §2)
+	Wide, Exact bool
 }
 
 // Decide analyses f, writes each counted operation's mode, and reports. With
@@ -238,6 +245,8 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 		}
 		if tg.Word.Unsigned && v.within(ep{}, u64Max) {
 			rep.InU = true
+		} else if !inDouble(v) {
+			rep.Unheld++
 		}
 		if arith && checked {
 			// a term's operation has no source of its own: its checked form is

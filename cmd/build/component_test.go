@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"oroboros/core"
+	"oroboros/eval"
 	"oroboros/ir"
 )
 
@@ -139,10 +140,11 @@ func TestAClaimIsAFactBesideZ(t *testing.T) {
 			t.Errorf("%s: %q, %v; want 0 4 0 12 0 0 11 0 4", target, got, err)
 		}
 	}
-	// the fault: the claim erased at the rung (the old compiler's, at term level, retired with it, reducerdel-2026-12-06 §4b)
-	ir.PlantClaimErasedAtTheRung = true
+	// the fault: the claim erased at the rung (the old compiler's, at term level, retired with it, reducerdel-2026-12-06 §4b), in
+	// the pipeline inlined: factored, the operation is proven where the program was decided inlined (ADR 0214), before the rung
+	ir.PlantClaimErasedAtTheRung, eval.Factor = true, false
 	_, err = runOnMayFail(t, src, "windows")
-	ir.PlantClaimErasedAtTheRung = false
+	ir.PlantClaimErasedAtTheRung, eval.Factor = false, true
 	if !says(err, "is held in arbitrary precision|cannot be proven to stay inside the word") {
 		t.Errorf("the claim erased: want the program refused, the fault seen, got %v", err)
 	}

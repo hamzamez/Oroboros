@@ -10,8 +10,8 @@ import (
 	"oroboros/planted"
 )
 
-// THE REALIZATIONS BY THE EVALUATOR (step 5(e2), ir.RealizeByEvaluator, the default since ADR 0207's gate held, realgap-2026-12-06): laws the
-// staged realizations need, each kept in the default path and seen here with the switch on.
+// THE REALIZATIONS BY THE EVALUATOR (step 5(e2), realgap-2026-12-06; the only way since step 4a deleted the reducer's): laws the
+// staged realizations need, each kept in the path and seen here.
 //   - V's algebra on a table made by a rule (ir/strpred.go's tableRule): a copy of x is x and the concatenation of x and y is
 //     x·y, so lang.cat's and lang.text_v's str.text owes nothing it cannot prove; crc32 on windows prints through both.
 //     PlantTableRulesOpaque reads such a table as an atom of V, and the realization is refused.
@@ -22,9 +22,6 @@ import (
 //     the site. PlantParamSetsUnassumed states none, and the copy's size is unbounded (the fixed limbs' five differential
 //     cases, assessment-2026-12-06 §4).
 func TestTheRealizationsByTheEvaluator(t *testing.T) {
-	prev := ir.RealizeByEvaluator
-	ir.RealizeByEvaluator = true
-	defer func() { ir.RealizeByEvaluator = prev }()
 	read := func(p string) map[string]string {
 		b, err := os.ReadFile(p)
 		if err != nil {

@@ -1,7 +1,6 @@
 package emit
 
 import (
-	"fmt"
 	"strings"
 
 	"oroboros/core"
@@ -60,58 +59,6 @@ var limbSigs = map[string]struct {
 	"srender":    {[]string{"array int"}, "string", false},
 }
 
-// LimbInstance is one definition specialised to (n, lim): a closed function of
-// its remaining parameters, with the signature it was checked under.
-type LimbInstance struct {
-	Name string
-	Term *core.Term
-	Sig  *core.Sig
-}
-
-// limbKey names an instance of a target's library in its Cache, a *LimbInstance
-// or an error: fn at width n under the ceiling lim, or K(ℕ*)'s fn.
-type limbKey struct {
-	fn  string
-	nat bool
-	n   int
-	lim int64
-}
-
-// LimbFunc is the library definition fn specialised to width n (limbs) and
-// top-limb ceiling lim, checked as a theory: the type checker, linearity and
-// the refinement layer, under the precondition.
-func LimbFunc(tgt *Target, fn string, n int, lim int64) (*LimbInstance, error) {
-	key := limbKey{fn: fn, n: n, lim: lim}
-	if v, ok := tgt.Cache().Load(key); ok {
-		if err, bad := v.(error); bad {
-			return nil, err
-		}
-		return v.(*LimbInstance), nil
-	}
-	inst, err := limbFunc(tgt, fn, n, lim)
-	if err != nil {
-		tgt.Cache().Store(key, err)
-		return nil, err
-	}
-	tgt.Cache().Store(key, inst)
-	return inst, nil
-}
-
-func limbFunc(tgt *Target, fn string, n int, lim int64) (*LimbInstance, error) {
-	ty, ok := limbSigs[fn]
-	if !ok {
-		return nil, fmt.Errorf("the limb library has no %s", fn)
-	}
-	lib, err := loadLimbLib(tgt)
-	if err != nil {
-		return nil, err
-	}
-	fail := func(err error) error {
-		return fmt.Errorf("the built-in bignum's %s does not check at %d limbs: %w", fn, n, err)
-	}
-	return libFunc(tgt, lib, limbPrefix, "limb-", fn, ty, []*core.Term{core.Int(int64(n)), core.Int(lim)}, fail)
-}
-
 // natSigs is K(ℕ*)'s definitions' types (ADR 0099): limbSigs' shapes, signed
 // by construction, with no width.
 var natSigs = map[string]struct {
@@ -153,102 +100,6 @@ var natSigs = map[string]struct {
 	// r : ℤ ⇀ S onto the signed word, the partial inverse of `of`, called only
 	// where the value is proven in S (ADR 0079 item 4)
 	"word": {[]string{"array int"}, "int", false},
-}
-
-// NatFunc is K(ℕ*)'s definition fn, checked as a theory once per target, as
-// LimbFunc checks the fixed limbs' once per width.
-func NatFunc(tgt *Target, fn string) (*LimbInstance, error) {
-	key := limbKey{fn: fn, nat: true}
-	if v, ok := tgt.Cache().Load(key); ok {
-		if err, bad := v.(error); bad {
-			return nil, err
-		}
-		return v.(*LimbInstance), nil
-	}
-	inst, err := natFunc(tgt, fn)
-	if err != nil {
-		tgt.Cache().Store(key, err)
-		return nil, err
-	}
-	tgt.Cache().Store(key, inst)
-	return inst, nil
-}
-
-func natFunc(tgt *Target, fn string) (*LimbInstance, error) {
-	ty, ok := natSigs[fn]
-	if !ok {
-		return nil, fmt.Errorf("the built-in K(ℕ*) has no %s", fn)
-	}
-	lib, err := loadNatLib(tgt)
-	if err != nil {
-		return nil, err
-	}
-	fail := func(err error) error {
-		return fmt.Errorf("the built-in K(ℕ*)'s %s does not check: %w", fn, err)
-	}
-	// the machine's bound, max_len, is the first argument: a numeral is held
-	// while its table fits (natnum.oro's room)
-	return libFunc(tgt, lib, natPrefix, "nat-", fn, ty, []*core.Term{core.Int(tgt.MaxLenOf())}, fail)
-}
-
-// libFunc specialises a library definition to its leading arguments pre and
-// checks it as a theory: the type checker, a host call's contract, linearity
-// and the refinement layer, under the precondition.
-func libFunc(tgt *Target, lib *limbLib, prefix, inst, fn string, ty struct {
-	params  []string
-	result  string
-	divisor bool
-}, pre []*core.Term, fail func(error) error) (*LimbInstance, error) {
-	name := inst + fn
-	// THE SPECIALISATION IS AN η-EXPANSION, λx̄. f pre x̄, normalised: a
-	// definition takes all its arguments, and pre are literals, so every
-	// loop bound and buffer length that depends only on them is a constant.
-	def, ok := lib.prog.Defs[prefix+fn]
-	if !ok || def.Kind != core.KFn || len(def.Params) != len(pre)+len(ty.params) {
-		return nil, fmt.Errorf("the library's %s is not a function of %d parameter(s)", fn, len(pre)+len(ty.params))
-	}
-	xs := def.Params[len(pre):]
-	app := append([]*core.Term{core.Name(prefix + fn)}, pre...)
-	for _, x := range xs {
-		app = append(app, core.Name(x))
-	}
-	t := core.Fn(xs, &core.Term{Kind: core.KApp, Kids: app})
-	nf, err := core.Normalize(t, lib.env, core.DefaultFuel)
-	if err != nil {
-		return nil, fmt.Errorf("specialising %s: %w", fn, err)
-	}
-	if nf.Kind != core.KFn || len(nf.Params) != len(ty.params) {
-		return nil, fmt.Errorf("specialising %s: not a function of %d parameter(s)", fn, len(ty.params))
-	}
-	sig := &core.Sig{Result: ty.result}
-	for i, p := range nf.Params {
-		sig.Params = append(sig.Params, core.SigParam{Name: p, Type: ty.params[i]})
-	}
-	if ty.divisor {
-		sig.Where = core.App(core.Name("!="), core.Name(nf.Params[1]), core.Int(0))
-	}
-	// THE THEORY IS CHECKED HERE, ONCE. A failure is the library's, and says so.
-	if err := Check(tgt, name, nf); err != nil {
-		return nil, fail(err)
-	}
-	// A HOST CALL'S CONTRACT IN THE BODY (ADR 0028): render's ι carries
-	// lo + n ≤ len(b) and its domain, obligations of the theory like its
-	// indices, decided here once by the refinement layer.
-	if HasRequireMarks(nf) {
-		if nf, err = DischargeRequires(nil, tgt, name, sig, nf, nil); err != nil {
-			return nil, fail(err)
-		}
-	}
-	if err := CheckAgainstSig(tgt, name, sig, nf); err != nil {
-		return nil, fail(err)
-	}
-	if err := CheckLinear(nf, tgt, sig); err != nil {
-		return nil, fail(err)
-	}
-	if _, err := Refine(tgt, name, sig, nf); err != nil {
-		return nil, fail(err)
-	}
-	return &LimbInstance{Name: strings.TrimPrefix(fn, prefix), Term: nf, Sig: sig}, nil
 }
 
 // LimbShape reports how the limb rung takes a host-shaped bignum operation:

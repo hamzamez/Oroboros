@@ -3,7 +3,6 @@ package ir
 import (
 	"fmt"
 	"math/big"
-	"os"
 
 	"oroboros/core"
 	"oroboros/emit"
@@ -527,57 +526,11 @@ type instanceOf struct{ def string }
 func instance(tg *emit.Target, def string) (*Func, error) {
 	// A REALIZATION'S INSTANCE IS ITS MODULE'S ENTRY POINT (step 5(e2), as a theory's is): the term the target makes is staged
 	// by the evaluator, its header as written (no host's interface), and what it owes, a host operation's `where` among it, is
-	// decided as a definition's claims are. PlantRealizationByReducer builds it by the old reducer, as before.
-	if StageEntry != nil && RealizeByEvaluator && !PlantRealizationByReducer {
-		c, err := stagedRealization(tg, def)
-		if err != nil {
-			return nil, err
-		}
-		return c, fromTerm(tg, c)
+	// decided as a definition's claims are.
+	if StageEntry == nil {
+		return nil, fmt.Errorf("the realization %s is staged by the evaluator, and none is linked (ir.StageEntry)", def)
 	}
-	mod := def[:lastDot(def)]
-	forms, err := core.Read("use " + mod + "\nexport fn realization_probe() { 0 }")
-	if err != nil {
-		return nil, err
-	}
-	prog, _, err := tg.LoadProgram(forms)
-	if err != nil {
-		return nil, err
-	}
-	body, ok := prog.Defs[def]
-	if !ok {
-		return nil, fmt.Errorf("the target defines no %s", def)
-	}
-	env, err := tg.Env(prog)
-	if err != nil {
-		return nil, err
-	}
-	nf, err := core.Normalize(body, env, core.DefaultFuel)
-	if err != nil {
-		return nil, err
-	}
-	nf = emit.EtaTails(tg, nf)
-	sig := prog.Sigs[def]
-	var all []*core.Sig
-	for _, s := range prog.Sigs {
-		all = append(all, s)
-	}
-	nf, err = DecideMarks(tg, def, sig, nf, all)
-	if err != nil {
-		return nil, err
-	}
-	// DEFINEDNESS COVERS EVERY HOST OPERATION'S `where`, not only the integer
-	// operations the IR decides (strings-2026-11-16): the refinement layer
-	// decides a host call's condition, `str.text`'s utf8_valid and `ascii`'s
-	// lo + n ≤ len(b) among them, as ir.Entry has it decide a program's. An
-	// instance had skipped it, so a term could call a host operation outside
-	// its domain and be inlined anyway.
-	if !PlantTermWhereUnchecked {
-		if _, err := emit.Refine(tg, def, sig, nf); err != nil {
-			return nil, err
-		}
-	}
-	c, err := Lower(tg, "realize-"+def, sig, nf, Options{Decided: true})
+	c, err := stagedRealization(tg, def)
 	if err != nil {
 		return nil, err
 	}
@@ -628,14 +581,6 @@ func fromTerm(tg *emit.Target, c *Func) error {
 	return err
 }
 
-// PlantRealizationByReducer builds a realization's instance by the old reducer (TestTheRealizationsByTheEvaluator).
-var PlantRealizationByReducer bool
-
-// RealizeByEvaluator stages the realizations by the evaluator (step 5(e2), stepfive §(e2)'s realizations), the default since
-// ADR 0207's gate held of it (realgap-2026-12-06: the differential, the proofs, wc, count and cmp's time, the binaries' size);
-// ORO_REALREDUCER builds them by the old reducer, for a comparison, until the reducer is deleted.
-var RealizeByEvaluator = os.Getenv("ORO_REALREDUCER") == ""
-
 func lastDot(s string) int {
 	for i := len(s) - 1; i >= 0; i-- {
 		if s[i] == '.' {
@@ -644,8 +589,3 @@ func lastDot(s string) int {
 	}
 	return len(s)
 }
-
-// PlantTermWhereUnchecked skips the refinement layer on a realization's
-// instance, as before strings-2026-11-16: a term that calls str.text on bytes
-// nothing proves valid is inlined.
-var PlantTermWhereUnchecked bool

@@ -8,6 +8,7 @@ import (
 
 	"oroboros/core"
 	"oroboros/emit"
+	"oroboros/presburger"
 )
 
 // THE INTERPRETATION AGREES WITH THE LANGUAGE (ADR 0089): for each operation
@@ -419,14 +420,11 @@ func TestATermPastItsHostDomainIsCaught(t *testing.T) {
 	}
 }
 
-// A TERM'S HOST `where` IS DECIDED, and V's SUBMONOID DECIDES `++`
-// (strings-2026-11-16). lang.cat realizes the free monoid's operation as the
-// rule x·y read back by ρ⁻¹ = llvm/str.text, whose `where` is utf8_valid: the
-// refinement layer must decide it on the instance, and does, by V's being a
-// submonoid of B*. THE PLANTED FAULTS: without the submonoid's case the
-// instance is refused, its concatenation unproven; and without the refinement
-// layer on the instance, the hole as it was, the same unproven term is
-// inlined.
+// A TERM'S HOST `where` IS DECIDED, and V's SUBMONOID DECIDES `++` (strings-2026-11-16). lang.cat realizes the free
+// monoid's operation as the rule x·y read back by ρ⁻¹ = llvm/str.text, whose `where` is utf8_valid, decided on the instance as
+// a definition's claims are, by V's being a submonoid of B* (ir/strpred.go's tableRule). THE PLANTED FAULT reads such a table
+// as an atom of V, and the instance is refused, its concatenation unproven. (Until step 4a the faults were the old layer's,
+// emit.PlantCatValid's submonoid and the reducer branch's PlantTermWhereUnchecked; reducerdel-2026-12-06.)
 func TestATermsHostWhereIsDecided(t *testing.T) {
 	load := func() *emit.Target {
 		emit.ResetImports()
@@ -439,15 +437,10 @@ func TestATermsHostWhereIsDecided(t *testing.T) {
 	if _, err := Instance(load(), "lang.cat"); err != nil {
 		t.Fatalf("lang.cat: %v", err)
 	}
-	emit.PlantCatValid = true
-	defer func() { emit.PlantCatValid = false }()
+	PlantTableRulesOpaque = true
+	defer func() { PlantTableRulesOpaque = false }()
 	if _, err := Instance(load(), "lang.cat"); err == nil || !strings.Contains(err.Error(), "utf8_valid") {
 		t.Errorf("without the submonoid: %v; want ρ⁻¹'s utf8_valid refused", err)
-	}
-	PlantTermWhereUnchecked = true
-	defer func() { PlantTermWhereUnchecked = false }()
-	if _, err := Instance(load(), "lang.cat"); err != nil {
-		t.Errorf("with the term's where unchecked the instance should be accepted, the hole: %v", err)
 	}
 }
 
@@ -468,8 +461,10 @@ func TestAGoalDisequalityIsItsAtom(t *testing.T) {
 	if _, err := Instance(load(), "lang.div"); err != nil {
 		t.Fatalf("lang.div: %v", err)
 	}
-	emit.PlantNeGoalUnmatched = true
-	defer func() { emit.PlantNeGoalUnmatched = false }()
+	// the rule is the Omega test's on the compiler that ships, ¬(T = 0) read as T > 0 ∨ T < 0 (presburger's
+	// PlantDisequalityOpaque); the old layer's emit.PlantNeGoalUnmatched is the census's (reducerdel-2026-12-06)
+	presburger.PlantDisequalityOpaque = true
+	defer func() { presburger.PlantDisequalityOpaque = false }()
 	if _, err := Instance(load(), "lang.div"); err == nil || !strings.Contains(err.Error(), "sdiv") {
 		t.Errorf("with a goal ≠ left to its strict sides: %v; want sdiv's where refused", err)
 	}

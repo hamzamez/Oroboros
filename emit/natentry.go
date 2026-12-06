@@ -2,6 +2,7 @@ package emit
 
 import (
 	"fmt"
+	"sort"
 
 	"oroboros/core"
 )
@@ -50,7 +51,7 @@ func libEntry(defs map[string]*core.Term, prefix, fn string, ty struct {
 	for i, p := range xs {
 		sig.Params = append(sig.Params, core.SigParam{Name: p, Type: ty.params[i]})
 	}
-	if ty.divisor {
+	if ty.divisor && !PlantLimbDivisorUnstated {
 		// the divisor's obligation, assumed at the entry as a header's `where` is (the evaluator reads it as written)
 		sig.Where = core.App(core.Name("!="), core.Name(xs[1]), core.Int(0))
 		sig.Written = sig.Where
@@ -80,4 +81,18 @@ func LimbEntry(tgt *Target, fn string, n int, lim int64) (*core.Resolved, *core.
 		return nil, nil, nil, err
 	}
 	return r, t, sig, nil
+}
+
+// PlantLimbDivisorUnstated states no divisor's `where` on a short division, so nothing but the precondition can discharge it
+// (eval's TestTheTheoriesAreCheckedOnceOnTheirTargets).
+var PlantLimbDivisorUnstated bool
+
+// LimbFns are the fixed limbs' library operations, each checked as a theory at every width the corpus uses (ADR 0035).
+func LimbFns() []string {
+	var out []string
+	for fn := range limbSigs {
+		out = append(out, fn)
+	}
+	sort.Strings(out)
+	return out
 }

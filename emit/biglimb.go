@@ -160,23 +160,6 @@ func natSource(tgt *Target) (string, error) {
 // is then refused, and TestKNStarIsInTheTriplesDigit must see it.
 var PlantNatBase64 bool
 
-// loadNatLib is K(ℕ*)'s library, as loadLimbLib.
-func loadNatLib(tgt *Target) (*limbLib, error) {
-	forms, err := natForms(tgt)
-	if err != nil {
-		return nil, err
-	}
-	prog, _, err := core.Load(forms)
-	if err != nil {
-		return nil, fmt.Errorf("the built-in K(ℕ*) does not load: %w", err)
-	}
-	env, err := tgt.Env(prog)
-	if err != nil {
-		return nil, fmt.Errorf("the built-in K(ℕ*) does not cover on %s: %w", tgt.Name, err)
-	}
-	return &limbLib{prog: prog, env: env}, nil
-}
-
 // natForms is K(ℕ*)'s library read, at the target's digit and with its planted faults.
 func natForms(tgt *Target) ([]core.Form, error) {
 	src, err := natSource(tgt)
@@ -367,30 +350,6 @@ func BigRepr(tgt *Target, sigs ...*core.Sig) (limbs bool, w, bits int) {
 // is the right shape for a check that exists to make two representations agree.
 func limbLimit(bits, w int) int64 {
 	return int64(1) << uint(bits-limbBits*(w-1))
-}
-
-// limbLib is the embedded library, loaded once per target.
-type limbLib struct {
-	prog *core.Program
-	env  *core.Env
-	w    int   // limbs
-	lim  int64 // ceiling on the top limb (see limbLimit)
-}
-
-func loadLimbLib(tgt *Target) (*limbLib, error) {
-	forms, err := limbForms(tgt)
-	if err != nil {
-		return nil, err
-	}
-	prog, _, err := core.Load(forms)
-	if err != nil {
-		return nil, fmt.Errorf("the built-in bignum does not load: %w", err)
-	}
-	env, err := tgt.Env(prog)
-	if err != nil {
-		return nil, fmt.Errorf("the built-in bignum does not cover on %s: %w", tgt.Name, err)
-	}
-	return &limbLib{prog: prog, env: env}, nil
 }
 
 // limbForms is the fixed limbs' library read, with the host's conversions where the target has a bignum.

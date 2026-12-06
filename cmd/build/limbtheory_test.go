@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"oroboros/eval"
-	"oroboros/ir"
 	"oroboros/planted"
 )
 
@@ -26,9 +25,6 @@ export fn main() {
 }
 `
 	const want = "265252859812191058636308480000000 30414093201713378043612608166064768844377641568960512000000000000"
-	prev := ir.LimbByEvaluator
-	ir.LimbByEvaluator = true
-	defer func() { ir.LimbByEvaluator = prev }()
 	if got, err := runOn(t, src, "windows"); err != nil || strings.Join(strings.Fields(got), " ") != want {
 		t.Errorf("%q, %v; want %s", got, err, want)
 	}

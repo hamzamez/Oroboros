@@ -16,10 +16,9 @@ import (
 
 // A THEORY'S INSTANCE IS ITS MODULE'S ENTRY POINT (step 5(e2)): the double word's operations staged by the evaluator, at both
 // of the theory's widths (Go's digit of 64 bits, the browser's of 32), each run over ℤ on its digits by the claims' runner and
-// compared with ℤ/B², and with the same instance staged by the old reducer and lowered. The runner reads IR_A, before fusion
-// makes `mod B` a residue map, so what is compared is the staging's meaning, which every later pass shares.
-// PlantTheoryByReducer is no fault of a meaning, so this test's fault is the theory's own: PlantDoubleNoCarry drops the sum's
-// carry, and the run sees it.
+// compared with ℤ/B² (and, until step 4a deleted it, with the same instance staged by the old reducer). The runner reads IR_A,
+// before fusion makes `mod B` a residue map, so what is compared is the staging's meaning, which every later pass shares. The
+// fault is the theory's own: PlantDoubleNoCarry drops the sum's carry, and the run sees it.
 func TestATheoryInstanceIsStagedByTheEvaluator(t *testing.T) {
 	if ir.StageEntry == nil {
 		t.Fatal("the evaluator did not register its staging of a theory's instance (ir.StageEntry)")
@@ -86,27 +85,16 @@ func TestATheoryInstanceIsStagedByTheEvaluator(t *testing.T) {
 		return tg
 	}
 	// staged is fn's instance at IR_A: by the evaluator, or by the old reducer and lowered
-	staged := func(tg *emit.Target, fn string, byEval bool) *ir.Func {
+	staged := func(tg *emit.Target, fn string) *ir.Func {
 		t.Helper()
-		if byEval {
-			r, term, sig, err := emit.DoubleEntry(tg, fn)
-			if err != nil {
-				t.Fatalf("%s: %v", fn, err)
-			}
-			r.Defs["#instance"], r.Sigs["#instance"] = term, sig
-			f, err := ir.StageEntry(tg, r, "#instance", "dbl."+fn)
-			if err != nil {
-				t.Fatalf("%s by the evaluator: %v", fn, err)
-			}
-			return f
-		}
-		inst, err := emit.DoubleFunc(tg, fn)
+		r, term, sig, err := emit.DoubleEntry(tg, fn)
 		if err != nil {
 			t.Fatalf("%s: %v", fn, err)
 		}
-		f, err := ir.Lower(tg, "dbl."+fn, inst.Sig, inst.Term, ir.Options{Decided: true})
+		r.Defs["#instance"], r.Sigs["#instance"] = term, sig
+		f, err := ir.StageEntry(tg, r, "#instance", "dbl."+fn)
 		if err != nil {
-			t.Fatalf("%s by the reducer: %v", fn, err)
+			t.Fatalf("%s by the evaluator: %v", fn, err)
 		}
 		return f
 	}
@@ -155,7 +143,7 @@ func TestATheoryInstanceIsStagedByTheEvaluator(t *testing.T) {
 				if k > 0 {
 					fn = fmt.Sprintf("%s~%d", o.fn, k)
 				}
-				fe, fr := staged(tg, fn, true), staged(tg, fn, false)
+				fe := staged(tg, fn)
 				bs := vals
 				if o.n == 1 {
 					bs = vals[:1]
@@ -168,9 +156,8 @@ func TestATheoryInstanceIsStagedByTheEvaluator(t *testing.T) {
 						}
 						wantN, wantB, isBool := o.want(a, b, k, W)
 						ge, ende := run(tg, fe, args)
-						gr, endr := run(tg, fr, args)
-						if ende != "" || endr != "" {
-							t.Fatalf("%s on %s (%v): the run stopped: evaluator %q, reducer %q", fn, target, args, ende, endr)
+						if ende != "" {
+							t.Fatalf("%s on %s (%v): the run stopped: %q", fn, target, args, ende)
 						}
 						show := func(g []any) string { return fmt.Sprint(g) }
 						var want string
@@ -184,9 +171,6 @@ func TestATheoryInstanceIsStagedByTheEvaluator(t *testing.T) {
 							if !plant {
 								t.Errorf("%s on %s at %v: the evaluator's instance gives %s, ℤ/B² %s", fn, target, args, show(ge), want)
 							}
-						}
-						if show(gr) != show(ge) && !plant {
-							t.Errorf("%s on %s at %v: the evaluator's instance gives %s, the reducer's %s", fn, target, args, show(ge), show(gr))
 						}
 					}
 				}
@@ -266,15 +250,12 @@ func TestATailChoiceIsABranch(t *testing.T) {
 	}
 }
 
-// K(ℕ*)'S INSTANCES BY THE EVALUATOR (step 5(e2), theoryentry-2026-12-04), behind ir.NatByEvaluator until all of them stage:
+// K(ℕ*)'S INSTANCES BY THE EVALUATOR (step 5(e2), theoryentry-2026-12-04), the only way since step 4a:
 // each instance the reducer builds (whose callers the plan makes; of, the small divisions, fit and mul~tok are no callee on
 // either path) is its module's entry point staged and decided under the numeral's sets, as the double word's are. render built
 // last: kdlevel's o[sb + jq + k] owes jq <= k − 1, the bound of an arm of jq's start that every back edge keeps (ir/invariant.go,
 // PlantArmBoundUnproposed refuses it again).
 func TestKNStarsInstancesByTheEvaluator(t *testing.T) {
-	prev := ir.NatByEvaluator
-	ir.NatByEvaluator = true
-	defer func() { ir.NatByEvaluator = prev }()
 	tg, err := emit.LoadTarget(filepath.Join("..", "targets", "windows"))
 	if err != nil {
 		t.Fatal(err)
@@ -316,28 +297,28 @@ func TestKNStarsInstancesByTheEvaluator(t *testing.T) {
 	}
 }
 
-// THE FIXED LIMBS' INSTANCES BY THE EVALUATOR (step 5(e2)), behind ir.LimbByEvaluator: windows' limb programs compile through
-// them, each operation decided as the reducer's instances' were (the same counts), the library loaded as the target's own
-// theory, which reads the names the target realizes (`trap_if`), where a program's scope hides them (ADR 0161).
+// THE FIXED LIMBS' INSTANCES BY THE EVALUATOR (step 5(e2), the only way since step 4a): windows' limb programs compile through
+// them, every operation decided, the library loaded as the target's own theory, which reads the names the target realizes
+// (`trap_if`), where a program's scope hides them (ADR 0161). Until step 4a the counts were compared with the reducer's
+// instances', the same.
 func TestTheLimbsInstancesByTheEvaluator(t *testing.T) {
-	counts := func(src string, by bool) string {
-		t.Helper()
-		prev := ir.LimbByEvaluator
-		ir.LimbByEvaluator = by
-		defer func() { ir.LimbByEvaluator = prev }()
-		var b strings.Builder
+	for _, src := range []string{"../examples/big/fact-limbs.oro", "../gauntlet/differential/cases/big-divmod.oro"} {
+		var notes []string
 		if _, err := compileWith("windows", src, "", "gen", false, func(n string) {
 			if strings.Contains(n, "integer operations bounded") {
-				b.WriteString(n + "\n")
+				notes = append(notes, n)
 			}
 		}); err != nil {
-			t.Fatalf("%s (evaluator %v): %v", src, by, err)
+			t.Fatalf("%s: %v", src, err)
 		}
-		return b.String()
-	}
-	for _, src := range []string{"../examples/big/fact-limbs.oro", "../gauntlet/differential/cases/big-divmod.oro"} {
-		if a, b := counts(src, true), counts(src, false); a != b {
-			t.Errorf("%s: by the evaluator\n%s\nby the reducer\n%s", src, a, b)
+		for _, n := range notes {
+			var a, b int
+			if _, err := fmt.Sscanf(n[strings.LastIndex(n, ": ")+2:], "%d of %d", &a, &b); err == nil && a != b {
+				t.Errorf("%s: %s", src, n)
+			}
+		}
+		if len(notes) == 0 {
+			t.Errorf("%s: no count noted", src)
 		}
 	}
 }

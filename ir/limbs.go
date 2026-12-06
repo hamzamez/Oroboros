@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math/big"
+	"sort"
 	"strings"
 
 	"oroboros/core"
@@ -292,42 +293,9 @@ func LowerLimbs(tg *emit.Target, f *Func, rung emit.BigPlan) (int, error) {
 				nf = "add"
 			}
 		}
-		// AN INSTANCE IS ITS THEORY MODULE'S ENTRY POINT (step 5(e2)), staged by the evaluator where its switch is on, as
-		// buildNatCallee's and the double word's are
-		if StageEntry != nil && !PlantTheoryByReducer && (nat && NatByEvaluator || !nat && LimbByEvaluator) {
-			var r *core.Resolved
-			var t *core.Term
-			var sig *core.Sig
-			var err error
-			if nat {
-				r, t, sig, err = emit.NatEntry(tg, nf)
-			} else {
-				r, t, sig, err = emit.LimbEntry(tg, fn, n, lim)
-			}
-			if err != nil {
-				return nil, err
-			}
-			r.Defs[theoryEntry], r.Sigs[theoryEntry] = t, sig
-			c, err := StageEntry(tg, r, theoryEntry, prefix+fn)
-			if err != nil {
-				return nil, fmt.Errorf("staging the library's %s: %v", fn, err)
-			}
-			if err := decideClaims(tg, c, false); err != nil {
-				return nil, fmt.Errorf("the library's %s does not check: %v", fn, err)
-			}
-			callees[fn] = c
-			return c, nil
-		}
-		inst, err := emit.LimbFunc(tg, fn, n, lim)
-		if nat {
-			inst, err = emit.NatFunc(tg, nf)
-		}
+		c, err := stagedLibrary(tg, nat, fn, nf, prefix, n, lim)
 		if err != nil {
 			return nil, err
-		}
-		c, err := Lower(tg, prefix+fn, inst.Sig, inst.Term, Options{Decided: true})
-		if err != nil {
-			return nil, fmt.Errorf("lowering the library's %s: %v", fn, err)
 		}
 		callees[fn] = c
 		return c, nil
@@ -1282,3 +1250,48 @@ var PlantProductResultUnclaimed bool
 // PlantBothWideningsDead takes every operand widened from the word a one-pass instance takes as unread, as before: a·a·a on
 // windows left big-of in IR_P, no primitive of windows (TestACubeIsPrintedOnWindows).
 var PlantBothWideningsDead bool
+
+// stagedLibrary is a fixed-limb or K(ℕ*) library operation as an instance: its theory module's entry point (step 5(e2)), staged
+// by the evaluator, as buildNatCallee's and the double word's are, and its lines' claims decided under its parameters' sets.
+func stagedLibrary(tg *emit.Target, nat bool, fn, nf, prefix string, n int, lim int64) (*Func, error) {
+	if StageEntry == nil {
+		return nil, fmt.Errorf("the library's %s is staged by the evaluator, and none is linked (ir.StageEntry)", fn)
+	}
+	var r *core.Resolved
+	var t *core.Term
+	var sig *core.Sig
+	var err error
+	if nat {
+		r, t, sig, err = emit.NatEntry(tg, nf)
+	} else {
+		r, t, sig, err = emit.LimbEntry(tg, fn, n, lim)
+	}
+	if err != nil {
+		return nil, err
+	}
+	r.Defs[theoryEntry], r.Sigs[theoryEntry] = t, sig
+	c, err := StageEntry(tg, r, theoryEntry, prefix+fn)
+	if err != nil {
+		return nil, fmt.Errorf("staging the library's %s: %v", fn, err)
+	}
+	if err := decideClaims(tg, c, false); err != nil {
+		return nil, fmt.Errorf("the library's %s does not check: %v", fn, err)
+	}
+	return c, nil
+}
+
+// LimbInstance is the fixed limbs' operation fn at n limbs, the top one below lim, as a program's call stages it: the theory
+// checked once at a width (ADR 0035), by the evaluator's tests.
+func LimbInstance(tg *emit.Target, fn string, n int, lim int64) (*Func, error) {
+	return stagedLibrary(tg, false, fn, fn, "limb-", n, lim)
+}
+
+// NatCalled are K(ℕ*)'s operations a program's plan calls, each decided on every target the theory serves (ADR 0035, 0101).
+func NatCalled() []string {
+	var out []string
+	for fn := range natCalled {
+		out = append(out, fn)
+	}
+	sort.Strings(out)
+	return out
+}

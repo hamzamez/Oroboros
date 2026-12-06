@@ -5,6 +5,7 @@ import (
 	"math/big"
 	"math/rand"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"oroboros/emit"
@@ -193,7 +194,8 @@ func TestTheDoubleWordsTheoryIsTheIntegers(t *testing.T) {
 			}
 		}
 		// the 2-by-1 division by a run-time word w (eshapes-research §2): ⌊x / w⌋ and x mod w of x = h·B + l with h < w, and a
-		// signed x's remainder from its magnitude's
+		// signed x's remainder from its magnitude's, r < w its header's `where` (reducerdel-2026-12-06): stated nowhere, w − r's
+		// set is unprovable and the evaluator refuses the instance (emit.PlantModwUnstated, below)
 		r2 := rand.New(rand.NewSource(2))
 		for _, fn := range []string{"divw", "remw", "modw"} {
 			f, err := doubleCallee(tg, fn)
@@ -349,5 +351,20 @@ func TestTheDoubleWordsTheoryIsTheIntegers(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// MODW OWES r < w (reducerdel-2026-12-06): x mod w from |x|'s remainder r is w − r where x < 0, in its result's set only under
+// r < w. The reducer's instance had not decided the result's set, the evaluator's does: with the `where` planted away
+// (emit.PlantModwUnstated) the instance is refused.
+func TestModwOwesItsRemainderBelowW(t *testing.T) {
+	emit.PlantModwUnstated = true
+	defer func() { emit.PlantModwUnstated = false }()
+	tg, err := emit.LoadTargetLayers("go", []string{"../targets"}, []string{"../lib"}) // the instances are memoized by the target
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := doubleCallee(tg, "modw"); err == nil || !strings.Contains(err.Error(), "does not establish") {
+		t.Errorf("modw with no r < w: want its result's set unproven, got %v", err)
 	}
 }

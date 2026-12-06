@@ -207,7 +207,10 @@ func buildNatCallee(tg *emit.Target, fn, name string) (*Func, error) {
 	var f *Func
 	var sig core.Sig
 	var err error
-	if StageEntry != nil && !PlantTheoryByReducer && NatByEvaluator {
+	if StageEntry == nil {
+		return nil, fmt.Errorf("the built-in K(ℕ*)'s %s is staged by the evaluator, and none is linked (ir.StageEntry)", fn)
+	}
+	{
 		// AN INSTANCE IS ITS THEORY MODULE'S ENTRY POINT (step 5(e2), as the double word's): λx̄. fn max_len x̄ under the numeral's
 		// sets, staged by the evaluator; a token variant's two parameters, which its body does not read, are the function's after
 		r, t, s, e := emit.NatEntry(tg, of)
@@ -228,20 +231,6 @@ func buildNatCallee(tg *emit.Target, fn, name string) (*Func, error) {
 				f.Params = append(f.Params, V(len(f.Types)))
 				f.Types = append(f.Types, p.Type)
 			}
-		}
-	} else {
-		inst, e := emit.NatFunc(tg, of)
-		if e != nil {
-			return nil, e
-		}
-		sig = numeral(inst.Sig)
-		term := inst.Term
-		if variant {
-			sig.Params = append(sig.Params, tok...)
-			term = core.FnClosed(append(append([]string(nil), inst.Term.Params...), "#tok", "#ktok"), inst.Term.Closed())
-		}
-		if f, err = Lower(tg, name, &sig, term, Options{Decided: true}); err != nil {
-			return nil, fmt.Errorf("the built-in K(ℕ*)'s %s as a function: %v", fn, err)
 		}
 	}
 	if variant {
@@ -272,13 +261,6 @@ func buildNatCallee(tg *emit.Target, fn, name string) (*Func, error) {
 	SelectShifts(tg, f)
 	return f, nil
 }
-
-// NatByEvaluator and LimbByEvaluator stage K(ℕ*)'s and the fixed limbs' instances by the evaluator (step 5(e2),
-// theoryentry-2026-12-04), the default since ADR 0207's gate held of them (stepfive §(e2)): answers, proofs, size and time.
-// ORO_THEORYREDUCER stages them by the reducer, for a comparison, until 5(e2) deletes its branch.
-var NatByEvaluator = os.Getenv("ORO_THEORYREDUCER") == ""
-
-var LimbByEvaluator = NatByEvaluator
 
 // PlantResultUnproven declares a program function's result a numeral's
 // without asking its body.

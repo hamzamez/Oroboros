@@ -140,57 +140,6 @@ type doubleKey struct{ fn string }
 // product of two 32-bit digits passes the word, 2^53, so the decision refuses it (TestThePairIsItsTheory).
 var PlantPairKernelHost bool
 
-// DoubleFunc is the theory's operation fn on tgt, checked once: its term and signature. fn~k is fn specialized to its first
-// parameter k, a constant at every site (shrq~40).
-func DoubleFunc(tgt *Target, fn string) (*LimbInstance, error) {
-	key := doubleKey{fn}
-	if v, ok := tgt.Cache().Load(key); ok {
-		if err, bad := v.(error); bad {
-			return nil, err
-		}
-		return v.(*LimbInstance), nil
-	}
-	inst, err := doubleFunc(tgt, fn)
-	if err != nil {
-		tgt.Cache().Store(key, err)
-		return nil, err
-	}
-	tgt.Cache().Store(key, inst)
-	return inst, nil
-}
-
-func doubleFunc(tgt *Target, fn string) (*LimbInstance, error) {
-	d, err := prepDouble(tgt, fn)
-	if err != nil {
-		return nil, err
-	}
-	prog, _, err := core.Load(d.forms)
-	if err != nil {
-		return nil, fmt.Errorf("the double word's theory does not load: %w", err)
-	}
-	env, err := tgt.Env(prog)
-	if err != nil {
-		return nil, fmt.Errorf("the double word's theory does not cover on %s: %w", tgt.Name, err)
-	}
-	t, err := d.term(prog.Defs[doublePrefix+d.fn])
-	if err != nil {
-		return nil, err
-	}
-	fail := func(err error) error { return fmt.Errorf("the double word's %s does not check: %w", d.fn, err) }
-	nf, err := core.Normalize(t, env, core.DefaultFuel)
-	if err != nil {
-		return nil, fail(err)
-	}
-	sig := d.sig(nf.Params)
-	if err := Check(tgt, d.name, nf); err != nil {
-		return nil, fail(err)
-	}
-	if err := CheckAgainstSig(tgt, d.name, sig, nf); err != nil {
-		return nil, fail(err)
-	}
-	return &LimbInstance{Name: d.fn, Term: nf, Sig: sig}, nil
-}
-
 // DoubleEntry is the theory's operation fn on tgt as an entry point of its module, for the evaluator to stage (step 5(e2)): the
 // module resolved, the entry's term (fn η-expanded at its constants, as DoubleFunc has it) and its header, whose parameters'
 // sets the staging assumes and whose results' sets it decides as claims, as CheckAgainstSig does on the old path.
@@ -252,8 +201,18 @@ func (d *doublePrep) sig(names []string) *core.Sig {
 	for i, p := range names {
 		sig.Params = append(sig.Params, core.SigParam{Name: p, Type: d.params[i]})
 	}
+	// modw(h, r, w) IS x mod w FROM |x|'s REMAINDER r, which is below w: w − r is in [1, w − 1] only under r < w, and its
+	// result's set unprovable from the sets alone; the reducer's instance had not decided the result's set, the evaluator's
+	// does (reducerdel-2026-12-06). PlantModwUnstated.
+	if d.fn == "modw" && len(names) == 3 && !PlantModwUnstated {
+		sig.Where = core.App(core.Name("<"), core.Name(names[1]), core.Name(names[2]))
+		sig.Written = sig.Where
+	}
 	return sig
 }
+
+// PlantModwUnstated states no r < w on modw (ir's TestTheDoubleWordsTheoryIsTheIntegers).
+var PlantModwUnstated bool
 
 func prepDouble(tgt *Target, fn string) (*doublePrep, error) {
 	whole := fn

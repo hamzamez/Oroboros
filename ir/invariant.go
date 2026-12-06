@@ -68,13 +68,43 @@ func (x *prover) state(s *Stmt, vs []V) map[string]presburger.Lin {
 func (x *prover) headed(s *Stmt, l presburger.Lin) bool {
 	g := x.up[s.Sub[0]]
 	on := map[*Region]bool{}
+	pos := map[*Region]int{} // where the way to the loop's head passes each region: the statement it is at
 	for _, st := range x.way(g.in, g.at, nil) {
 		on[st.r] = true
+		pos[st.r] = st.at
 	}
 	own := x.state(s, s.Args)
+	// A NAME IS AT THE LOOP'S HEAD ONLY IF IT IS MADE BEFORE THE LOOP on the way to it: a later statement's value, the loop's own
+	// results among them, is in a region on the way and is not there yet. A candidate over one spoke of a value the loop has not
+	// made, `col0[i] ≤ col1′[0]` with col1′ a later loop's result, and two such kept beside each other were ⊥: every later
+	// candidate was kept by it, and a table of pairs stored (w + 1, w) proved src[col1[0] − col0[0]] in range, a read of
+	// src[−1] compiled, while the same table stored (w, w + 1) was refuted (emitstaged-2026-12-06). PlantHeadedLoopResult.
+	before := func(v V) bool {
+		if PlantHeadedLoopResult {
+			return true
+		}
+		home := x.home[v]
+		at, ok := pos[home]
+		d := x.def[v]
+		if !ok || d == nil {
+			return ok || home == nil
+		}
+		for i := range home.Stmts {
+			if &home.Stmts[i] == d {
+				return i < at
+			}
+		}
+		return true // a region's parameter or π
+	}
 	for v := range l.Coef {
 		p := x.vars[v]
 		if p == nil {
+			return false
+		}
+		if _, mine := own[v]; !mine && p.v >= 0 && !before(p.v) {
+			return false
+		}
+		if r := x.reads[v]; r != nil && !before(r.t) {
 			return false
 		}
 		_, mine := own[v]
@@ -584,6 +614,13 @@ func (x *prover) houdini(open []*Stmt) {
 		}
 		done = kept
 	}
+	if ProveWhy != nil {
+		for _, c := range tabs {
+			if !c.dead {
+				ProveWhy(fmt.Sprint("KEPT ", c.loop.Res, " table ", c.tab, " ", c.l, " mod ", c.mod))
+			}
+		}
+	}
 }
 
 // leaves are the regions below r that end in t.
@@ -706,3 +743,7 @@ func moving(m move) (up, ok bool) {
 
 // PlantArmBoundUnproposed proposes no bound of a loop variable by an arm of its start (TestKNStarsInstancesByTheEvaluator's render).
 var PlantArmBoundUnproposed bool
+
+// PlantHeadedLoopResult lets a loop's candidate speak of the loop's own results at its head, as before (emit's
+// TestRecordFactsStaged).
+var PlantHeadedLoopResult bool

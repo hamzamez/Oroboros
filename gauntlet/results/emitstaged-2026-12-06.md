@@ -188,6 +188,28 @@ the old route (`tg.Env`, `core.Normalize`, `ir.Entry` or `FromResidual`), are th
   is a statement of IR_A); `usage_agree` (the trees' usage against the reducer's inference); `variadiccall`'s and `outcell_ir`'s
   programs loaded without their target (the evaluator always loads with it).
 
+## The old checker's internal tests, their programs asked of the compiler that ships
+
+`emit/refine_staged_test.go` asks each internal test's programs of the compiler that ships, verdict by verdict (`frame`, `peel`,
+`conjunct`, `noprop`, `localtab`, `sumrep`, `hexlen`, `variadic`, `word`, `recfact` so far); the internal files retire with the
+old layer, their faults to the census unless a site is found. What it found:
+
+- **A wrong program, from a contradiction among a loop's candidates.** A table of pairs stored `(w + 1, w)` and read
+  `src[sp[0][1] - sp[0][0]]`, `src[−1]`, compiled. A loop's table candidate (`ir/content.go`'s tableCands) may speak only of what
+  the loop's head sees (`ir/invariant.go`'s headed), which asked whether a name's region is on the way to the loop and not
+  whether the name is made before it: a later loop's results passed, and the first loop kept both `col0[i] ≤ col1′[0]` and
+  `col0[i] ≥ col1′[0] + 1`, col1′ the second loop's result. Kept together they are ⊥, and from ⊥ every later candidate was kept
+  and every claim followed, the false one proven and the true `(w, w + 1)` refuted. A name is at a loop's head now only if it is
+  made before the loop on the way to it (`PlantHeadedLoopResult`). Any proof that had leaned on such a ⊥ is a proof no more,
+  which the corpus's counts show (below).
+- **Owed from it**: the `(w, w + 1)` program is correct and is refused "does not follow". The old layer proved it by its record
+  facts, a relation between a table of pairs' two components at one index; the shipping prover makes candidates over one table
+  at a time and the columns are two tables (ADR 0189). Its earlier "proof" was the ⊥.
+- Every other verdict of these ten files holds on the compiler that ships; their faults (the frame's upper template, the peel's
+  first iteration and candidates, the length's binder, the record store and component and read key, the translation's
+  candidate) are the old layer's, their rules decided on the shipping path by the IR's own procedures, whose faults for them
+  are owed (the census).
+
 ## Owed
 
 - Seen moving `product_ir`, not decided: `var b := array { (0, 0) : _ ∈ 0..n }` is a `make` and then a loop storing 0 into

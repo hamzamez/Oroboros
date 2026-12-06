@@ -80,10 +80,10 @@ export fn main() {
 		t.Fatalf("show(2^63 - 11 + b[0] + n) after a call that wrote b: %v; want its argument refused", err)
 	}
 	// its fault: the loop's exit read inside its body, a contradiction from which the buffer's elements were believed below
-	// the loop's own result
-	plant := &ir.PlantLoopExitInside
-	*plant = true
-	defer func() { *plant = false }()
+	// the loop's own result; the candidate that spoke of that result is refused at the loop's head too since
+	// emitstaged-2026-12-06 (ir.PlantHeadedLoopResult), two rules over one hole, so both are planted to see either
+	ir.PlantLoopExitInside, ir.PlantHeadedLoopResult = true, true
+	defer func() { ir.PlantLoopExitInside, ir.PlantHeadedLoopResult = false, false }()
 	exe, err := buildAndRunNoExec(t, src, "windows")
 	if err != nil {
 		t.Fatalf("with the lending call pure: %v; want the stale zero fill to prove the sum", err)

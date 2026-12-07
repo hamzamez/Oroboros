@@ -1,4 +1,4 @@
-// docs/book/20-targets.md §20.6: two pages of a state in a definition's own scope.
+// docs/book/20-targets.md §20.6: a definition called twice, each call with a cell of its own.
 use browser
 use browser/document
 use browser/EventTarget

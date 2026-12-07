@@ -7,8 +7,8 @@ use io
 ```
 
 `io.print_line` is not part of the language. Neither is `io.print_int`, nor `os.ReadFile`,
-nor `num.decimal`. Chapter 2 said a program is reduced until only names the target provides
-are left, and stopped there. Fifteen chapters later it is time to look at the other side of
+nor `num.decimal`. Chapter 2 said the compiler runs a program until only names the target provides
+are left to write down, and stopped there. Fifteen chapters later it is time to look at the other side of
 that sentence. So the question of this chapter is: **where do the names at the bottom come
 from, and how does one program come out as Go, JavaScript, Java and a Windows executable?**
 
@@ -28,7 +28,7 @@ implementations, what happens when a declaration lies, and where the "word" of c
 and the `[]byte` of chapter 14 were actually decided.
 
 The examples are in [code/hosts/](code/hosts/). `go run docs/book/check.go
-docs/book/20-targets.md` re-runs every block. Checked 2026-12-01.
+docs/book/20-targets.md` re-runs every block. Checked 2026-12-07.
 
 ---
 
@@ -93,7 +93,7 @@ Read it a piece at a time.
 
 A function whose body is `host …` is a **declaration**. It does not say how to print. It
 says: *the host can do this; here is how to ask, and here is what I claim about it.*
-Reduction stops at a declared name, because there is nothing to unfold. That is the precise
+The compiler stops at a declared name and writes the call down, because there is no body to run. That is the precise
 meaning of chapter 2's "until only what the target provides is left".
 
 Go's file declares nothing, because Go's `fmt` is already declared, with the rest of Go's library:
@@ -826,26 +826,20 @@ fn forEach(a ∈ Array(Int), f ∈ fn(x ∈ elems(a)) () ordered calls 0..len(a)
 So the function may count into a table of the program's, and its `x` is an element of `t`.
 What is known of `t`'s elements is then known of `x`, and here nothing is:
 
-<!-- file docs/book/code/hosts/histogram-any.oro -->
+<!-- file docs/book/code/hosts/no-histogram-any.oro -->
 ```go
-use io
 use js/Array
 
-fn histogram(t ∈ Array(Int)) {
+export fn ones(t ∈ Array(Int)) (Int) {
     var h := array { 0 : _ ∈ 0..15 }
     Array.forEach(t, fn(x) { h[x] := h[x] + 1 })
-    h
-}
-
-export fn main() {
-    h = histogram(array { 3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5 })
-    io.print_int(h[1])
+    h[1]
 }
 ```
 
-<!-- gen browser docs/book/code/hosts/histogram-any.oro -->
+<!-- gen browser docs/book/code/hosts/no-histogram-any.oro -->
 ```
-note: hosts-main: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+gen: hosts-ones: h[x] is an indexing, and 0 <= x does not follow
 ```
 
 `t`'s elements are any integers, so `x` may be −1 or 16. The header says which they are, a
@@ -1080,12 +1074,12 @@ let hostsMain_slot1_0 = 0;
 ```
 
 One variable of the module, which lasts as long as the page, and both functions read and write it.
-That is sound because `main` runs once. A cell of a scope that runs twice would be two counters, and
-one variable cannot be two, so it is refused:
+A cell in a definition that is called twice is two cells, and gets two variables. The compiler
+runs each call of `button` below, so it knows there are exactly two:
 
-<!-- file docs/book/code/hosts/no-page.oro -->
+<!-- file docs/book/code/hosts/pages.oro -->
 ```go
-// docs/book/20-targets.md §20.6: two pages of a state in a definition's own scope.
+// docs/book/20-targets.md §20.6: a definition called twice, each call with a cell of its own.
 use browser
 use browser/document
 use browser/EventTarget
@@ -1109,11 +1103,15 @@ export fn main() {
 }
 ```
 
-<!-- gen browser docs/book/code/hosts/no-page.oro -->
+<!-- gen browser docs/book/code/hosts/pages.oro -->
 ```js
 let hostsMain_slot1_0 = 0;
 let hostsMain_slot2_0 = 0;
 ```
+
+One counter for the left button and one for the right. What cannot be done is a cell whose
+number of copies only the run would know, one made on each trip of a loop, since no fixed set of
+variables could hold them.
 
 Three more things the counter shows.
 
@@ -1412,7 +1410,7 @@ program, which hosts a given program is native to.
 - **Nothing a program does to the outside world is in the language.** `io`, `os`, `num` are
   libraries.
 - **A declaration is a header with `host` text for a body**: `fn f(x ∈ S) (R) { host expr
-  "F(${x})" import "pkg" }`. Reduction stops at it.
+  "F(${x})" import "pkg" }`. The compiler writes its call down and goes no further.
 - **`host expr`** is text with a value; **`host stmt`** is text done for its effect.
 - **`pure`** says the host function only computes. Unmarked means it has an effect, and it
   is then never dropped, copied or reordered.

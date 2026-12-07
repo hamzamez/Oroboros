@@ -109,6 +109,11 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 			return w.vs[i]
 		})}
 	case tab, graph, rule:
+		// what is no table beside a table, first or not (a join is commutative): a list of the host's empty interface's
+		// entries, one value each, or two sorts, refused by their reason (besideTable)
+		if v, ok := e.besideTable(vs); ok {
+			return v
+		}
 		// a table on every edge: as many columns as an element has atoms
 		ts := make([]Val, len(vs))
 		var t tab
@@ -180,25 +185,10 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 			e.refuse("which set a choice gives is not known before the program runs, and a set is a static value with no value at " +
 				"run time (Law S, ADR 0213): read what is wanted of it in each arm")
 		case tab, graph, rule:
-			ts := tables(vs)
-			// what is no table beside a table is a disagreement of kinds, refused by its reason: the join's fixed point is a
-			// table on every edge, and a literal it cannot make one recursed here without end
-			for _, t := range ts {
-				switch t.(type) {
-				case tab, graph, rule, absent:
-				default:
-					// A LIST'S ENTRIES ARE ONE VALUE EACH (ADR 0046, 0190): where only a literal's element shape is asked
-					// (`fmt.Println(true, strs.Fields(s))`, a variadic's list of the host's empty interface), a table beside a
-					// scalar is no choice of shapes but entries of one atom each, each entering the host's type as one value
-					// (claim.go checks it); a run-time value beside a table had passed and a literal had not.
-					// PlantMixedEntriesRefused refuses them, as before.
-					if e.shaping > 0 && !PlantMixedEntriesRefused && oneAtomEach(vs) {
-						return dyn{-1}
-					}
-					e.refuse("one arm of a choice gives a table and another %s", kind(t))
-				}
+			if v, ok := e.besideTable(vs); ok {
+				return v
 			}
-			return e.join(ts, mark, cols, res)
+			return e.join(tables(vs), mark, cols, res)
 		default:
 			// THE UNIT IS NO INTEGER (findings 19, 10): 1 = {()} is the terminal object, disjoint from every other set, so a
 			// one-armed `if c { 1 }` is Int ∨ 1, no Int
@@ -269,26 +259,60 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 	return dyn{r}
 }
 
-// tables reads an unknown beside a table as one of one column, and a text as its UTF-8, the table a host's string is
-// (ADR 0190 item 3; utf8_encode, ADR 0187): a table of texts read at an unknown index, where an entry was already its bytes.
+// tables reads an unknown beside a table as one of one column.
 func tables(vs []Val) []Val {
 	out := make([]Val, len(vs))
 	for i, v := range vs {
 		out[i] = v
-		switch w := v.(type) {
-		case dyn:
+		if w, ok := v.(dyn); ok {
 			out[i] = tab{shape: dyn{-1}, cols: []Val{w}}
-		case lit:
-			if w.t.Kind == core.KStr && !PlantTextNoTable {
-				out[i] = bytesOf(w.t.Str)
-			}
 		}
 	}
 	return out
 }
 
-// PlantTextNoTable leaves a text beside a table as it is: the choice is refused as two kinds (TestATextBesideATableIsItsBytes).
-var PlantTextNoTable bool
+// besideTable is what a join of arms one of which is a table makes of an arm that is none (a run-time value aside, a table's
+// column): where only a literal's element shape is asked, a variadic's list of the host's empty interface
+// (`fmt.Println("ok", b)`, ADR 0046, 0190), entries of one value each, no choice; else two sorts, refused by their reason. A
+// String and Array(0..255) are two sorts, Σ* and [0, n) → B, related by UTF-8 only where a program says so (ADR 0187): a
+// literal beside a table was read as its bytes where it followed the table and refused where it came first, and read so it
+// printed `[]string{"c", v4}` of a []byte, which Go does not compile (evaltests-2026-12-07, a join is commutative).
+// PlantTextJoinedAsBytes reads it as its bytes again.
+func (e *ev) besideTable(vs []Val) (Val, bool) {
+	for _, v := range vs {
+		switch w := v.(type) {
+		case tab, graph, rule, absent, dyn:
+			continue
+		case lit:
+			if w.t.Kind == core.KStr && PlantTextJoinedAsBytes {
+				continue
+			}
+		}
+		// A LIST'S ENTRIES ARE ONE VALUE EACH (ADR 0046, 0190): `fmt.Println(true, strs.Fields(s))`, each entering the host's
+		// type as one value (claim.go checks it). PlantMixedEntriesRefused refuses them, as before.
+		if e.shaping > 0 && !PlantMixedEntriesRefused && oneAtomEach(vs) {
+			return dyn{-1}, true
+		}
+		if l, ok := v.(lit); ok && l.t.Kind == core.KStr {
+			e.refuse("one arm of a choice gives a table and another a string literal: Array and String are two sorts, related " +
+				"by UTF-8 only where the program says so (utf8_encode, utf8_decode; ADR 0187)")
+		}
+		e.refuse("one arm of a choice gives a table and another %s", kind(v))
+	}
+	if PlantTextJoinedAsBytes {
+		for i, v := range vs {
+			if l, ok := v.(lit); ok && l.t.Kind == core.KStr {
+				vs[i] = bytesOf(l.t.Str)
+			}
+		}
+	}
+	return nil, false
+}
+
+// PlantTextJoinedAsBytes reads a String literal beside a table as its UTF-8 bytes, in either order, as the rule before
+// evaltests-2026-12-07 did where the literal came second: `array { "c", t }` of a byte table is accepted (eval's
+// TestAStringBesideATableIsTwoSorts).
+var PlantTextJoinedAsBytes bool
 
 // frozen is a live buffer's column at a join with a table, column a static table's, each made where its edge leaves.
 type frozen struct{ c Val }

@@ -1,0 +1,6 @@
+use io
+
+export fn pick(i ∈ 0..1, s ∈ String) {
+    x = if i == 0 { utf8_encode(s) } else { "c" }
+    io.print_int(len(x))
+}

@@ -107,7 +107,7 @@ func init() {
 		"PlantTagClashUnsorted":         &PlantTagClashUnsorted,
 		"PlantTailSortsUnchecked":       &PlantTailSortsUnchecked,
 		"PlantTargetClaimEach":          &PlantTargetClaimEach,
-		"PlantTextNoTable":              &PlantTextNoTable,
+		"PlantTextJoinedAsBytes":        &PlantTextJoinedAsBytes,
 		"PlantTheoryBufferFrozen":       &PlantTheoryBufferFrozen,
 		"PlantTheoryHeaderIsHosts":      &PlantTheoryHeaderIsHosts,
 		"PlantTwoSortsEqual":            &PlantTwoSortsEqual,

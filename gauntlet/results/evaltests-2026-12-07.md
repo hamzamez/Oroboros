@@ -35,8 +35,22 @@ A path nothing runs is a path nothing checks (CLAUDE.md's first recurring lesson
 - **Lines**: `cmd/check` +25 and its test 55; three eval tests set `eval.Factor`.
 - **Rule made less general**: none; one test skipped by name until its rule is decided.
 
-## Not built
+## Since: the join's sorts (plan item 2b, the same day)
 
-- The join's sorts and its commutativity, the host string's bytes beside a literal, and a witness for it.
+The conversion was measured first: over the acceptance programs, the examples, the book's code and the differential's cases,
+on Go and windows, one program reached it, path-filepath, at `fmt.Println("ok", b)`: a list of the host's empty interface,
+whose element shape was asked, which the one-value-each rule answers whatever the conversion did. No program needed a String
+literal read as its bytes, and every choice that took it was ill-sorted. So:
+
+- **A join is commutative**: what is no table beside a table, first or second, is a list's entry of one value (`besideTable`,
+  the rule both paths share) or two sorts, refused by its reason: *Array and String are two sorts, related by UTF-8 only where
+  the program says so*. The conversion is gone; `PlantTextJoinedAsBytes` restores it, in either order.
+- **W5 gives a table and a map a kind**: a table literal of a String and a table, whose element shape the list rule joins,
+  was printed `[]string{"c", v4}` and `[][]int{v4, "c"}`; W5 now reads the entry's kind against the element's.
+  `PlantTableKindless` reads them kindless again.
+- Witnesses: eval's `TestAStringBesideATableIsTwoSorts`, four programs (a choice and a literal, each in both orders) refused,
+  each under its fault compiled, and path-filepath compiled; it replaces the skipped `TestATextBesideATableIsItsBytes`.
+
+## Not built
 - The rules the factoring path bypasses, asked with factoring on: whether that path needs its own (a claim kept by the rung,
   a shared parameter's uses) is owed a look.

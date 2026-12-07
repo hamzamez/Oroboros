@@ -26,24 +26,35 @@ func TestAHostTableEntersTheEmptyInterface(t *testing.T) {
 	}
 }
 
-// A TEXT BESIDE A TABLE IS ITS BYTES (ADR 0190 item 3): a table of texts read at an unknown index joins its entries, and where
-// one was already the table a host's string is, a literal beside it is its UTF-8. The join recursed without end there, the
-// evaluator overflowing its stack (path-filepath); what is no table beside a table is now refused by its reason.
-// PlantTextNoTable leaves the literal as it is.
-func TestATextBesideATableIsItsBytes(t *testing.T) {
-	// ITS WITNESS IS LOST, AND THE RULE HAS A DEFECT (storagecall-2026-12-07's follow-up): path-filepath reaches the join no
-	// more, no program of the corpus does, and the join is not commutative, a table before a literal refused and a literal
-	// before a table accepted, which printed `[]string{"c", v4}` of a []byte (invalid Go): String and Array(0..255) are two
-	// sorts. To the plan, ahead of what a program needs; skipped by name until then, as eval's tests join the check.
-	t.Skip("a text beside a table: witness lost and the join's sorts to decide (gauntlet/results/evaltests-2026-12-07.md)")
+// A STRING BESIDE A TABLE IS TWO SORTS (evaltests-2026-12-07): String and Array(0..255) are Σ* and [0, n) → B, related by UTF-8
+// only where the program says so (ADR 0187), so a choice between a table and a String literal, and a table literal holding
+// both, are refused, whichever comes first: a join is commutative. A literal beside a table had been read as its bytes where
+// it came second and refused where it came first, and the literal had printed `[]string{"c", v4}` of a []byte, which Go does
+// not compile. A list of the host's empty interface is no choice (`fmt.Println("ok", b)`, path-filepath), and compiles.
+// THE PLANTED FAULTS: the literal read as its bytes again (the choices pass), and a table of no kind to W5 (the literals pass).
+func TestAStringBesideATableIsTwoSorts(t *testing.T) {
 	if _, err := compileWith("go", "../gauntlet/stdlib/acceptance/path-filepath.oro", "", "gen", true, nil); err != nil {
-		t.Errorf("path-filepath.oro: %v; want it compiled", err)
+		t.Errorf("path-filepath.oro: %v; want it compiled, its lists of any no choice", err)
 	}
-	eval.PlantTextNoTable = true
-	_, err := compileWith("go", "../gauntlet/stdlib/acceptance/path-filepath.oro", "", "gen", true, nil)
-	eval.PlantTextNoTable = false
-	if err == nil || !strings.Contains(err.Error(), "one arm of a choice gives a table") {
-		t.Errorf("PlantTextNoTable: path-filepath.oro %v, so this test cannot see a text joined as its bytes", err)
+	cases := []struct {
+		src, reason string
+		plant       *bool
+	}{
+		{"testdata/sorts/choice-table-first.oro", "two sorts", &eval.PlantTextJoinedAsBytes},
+		{"testdata/sorts/choice-string-first.oro", "two sorts", &eval.PlantTextJoinedAsBytes},
+		{"testdata/sorts/entries-table-first.oro", "W5", &ir.PlantTableKindless},
+		{"testdata/sorts/entries-string-first.oro", "W5", &ir.PlantTableKindless},
+	}
+	for _, c := range cases {
+		if _, err := compileWith("go", c.src, "", "gen", false, nil); err == nil || !strings.Contains(err.Error(), c.reason) {
+			t.Errorf("%s: %v; want it refused, %s", c.src, err, c.reason)
+		}
+		*c.plant = true
+		_, err := compileWith("go", c.src, "", "gen", false, nil)
+		*c.plant = false
+		if err != nil {
+			t.Errorf("%s under its fault: %v, so this test cannot see the rule", c.src, err)
+		}
 	}
 }
 

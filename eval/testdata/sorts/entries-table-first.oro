@@ -1,0 +1,6 @@
+use io
+
+export fn pick(i ∈ 0..1, s ∈ String) {
+    ts = array { utf8_encode(s), "c" }
+    io.print_int(len(ts[i]))
+}

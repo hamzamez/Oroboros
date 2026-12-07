@@ -1372,9 +1372,19 @@ func valueKind(ty string) string {
 		return ty // a double is a kind of its own: `v0[0] = "x"` into a []float64 was printed (emitstaged-2026-12-06)
 	case ty == "int", ty == "u64", ty == "big", strings.HasPrefix(ty, "int "):
 		return "integer"
+	case (strings.HasPrefix(ty, "array ") || strings.HasPrefix(ty, "buffer ")) && !PlantTableKindless:
+		// a table is a kind of its own, a String another (Σ* and [0, n) → B, ADR 0187): `[]string{"c", v4}` of a []byte was
+		// printed for `array { "c", utf8_encode(s) }` (evaltests-2026-12-07)
+		return "table"
+	case strings.HasPrefix(ty, "map ") && !PlantTableKindless:
+		return "map"
 	}
 	return ""
 }
+
+// PlantTableKindless reads a table and a map as of no kind, as before: a String beside a table in a literal passes W5 (eval's
+// TestAStringBesideATableIsTwoSorts).
+var PlantTableKindless bool
 
 // PlantConstKindUnchecked lets a constant hold a literal of another kind than its type, as before (ir's
 // TestAConstantIsOfItsLiteralsKind).

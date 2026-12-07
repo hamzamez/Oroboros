@@ -13,3 +13,68 @@ export function genSumOf(v0) {
 	}
 }
 
+export function genTally(v0) {
+	const v4 = v0.length;
+	const v6 = (v4 + 1);
+	const v7 = new Array(v6).fill(0);
+	let v10 = 0;
+	let v11 = v7;
+	for (;; v10 = (v10 + 1)) {
+		if ((v10 >= v6)) {
+			break;
+		}
+		v11[v10] = "";
+		continue;
+	}
+	let v25 = 0;
+	let v26 = 0;
+	let v27 = v11;
+	for (;;) {
+		if (((v25 < 0) || ((v25 >= v4) || ((v26 < 0) || (v26 >= v4))))) {
+			break;
+		}
+		if ((v0[v25] === 32)) {
+			v25 = (v25 + 1);
+			continue;
+		}
+		let v65 = (v25 + 1);
+		for (;; v65 = (v65 + 1)) {
+			if (((v65 >= v4) || (v0[v65] === 32))) {
+				break;
+			}
+			continue;
+		}
+		v27[v26] = (new TextDecoder().decode(Uint8Array.from(v0.slice(v25, (v25) + ((v65 - v25))))));
+		v25 = v65;
+		v26 = (v26 + 1);
+		continue;
+	}
+	const v87 = new Map();
+	let v91 = 0;
+	let v92 = v87;
+	for (;; v91 = (v91 + 1)) {
+		if ((v91 >= v26)) {
+			break;
+		}
+		const v98 = v27[v91];
+		const r1 = v92.get(v98);
+		const v99 = r1 === undefined ? 1 : 0;
+		const v100 = r1 ?? 0;
+		v92.set(v98, (((v99 === 0) ? v100 : 0) + 1));
+		continue;
+	}
+	const v113 = [...v92.keys()].sort((a, b) => { const n = Math.min(a.length, b.length); for (let i = 0; i < n; i++) { const x = a.charCodeAt(i), y = b.charCodeAt(i); if (x !== y) { const f = c => c < 0xD800 ? c : c < 0xE000 ? c + 0x2000 : c - 0x800; return f(x) - f(y); } } return a.length - b.length; });
+	let v117 = 0;
+	let v118 = 0;
+	for (;; v117 = (v117 + 1)) {
+		if ((v117 >= v113.length)) {
+			return ((v118 * 2097152) + ((v113.length & 2097151)));
+		}
+		const r2 = v92.get(v113[v117]);
+		const v134 = r2 === undefined ? 1 : 0;
+		const v135 = r2 ?? 0;
+		v118 = ((((v118 + ((v134 === 0) ? (v135 * v135) : 0)) % 1000000007) + 0));
+		continue;
+	}
+}
+

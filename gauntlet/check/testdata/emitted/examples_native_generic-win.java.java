@@ -18,4 +18,117 @@ public final class examples_native_generic-win.java {
 		return v5;
 	}
 
+	public static long genTally(byte[] v0) {
+		final int v4 = v0.length;
+		final int v6 = (v4 + 1);
+		final String[] v7 = new String[v6];
+		int v10 = 0;
+		String[] v11 = v7;
+		for (;; v10 = (v10 + 1)) {
+			final boolean v12 = (v10 >= v6);
+			if (v12) {
+				break;
+			}
+			v11[v10] = "";
+			continue;
+		}
+		int v25 = 0;
+		int v26 = 0;
+		String[] v27 = v11;
+		for (;;) {
+			final boolean v29 = (v25 < 0);
+			final boolean v30 = (v29 || ((v25 >= v4) || ((v26 < 0) || (v26 >= v4))));
+			if (v30) {
+				break;
+			}
+			final int v55 = v0[v25];
+			final boolean v57 = (v55 == 32);
+			if (v57) {
+				final int v60 = (v25 + 1);
+				v25 = v60;
+				continue;
+			}
+			final int v63 = (v25 + 1);
+			int v65 = v63;
+			for (;; v65 = (v65 + 1)) {
+				final boolean v66 = (v65 >= v4);
+				boolean v67 = false;
+				if (v66) {
+					v67 = true;
+				} else {
+					final int v73 = v0[v65];
+					final boolean v75 = (v73 == 32);
+					v67 = v75;
+				}
+				if (v67) {
+					break;
+				}
+				continue;
+			}
+			final int v80 = (v65 - v25);
+			final String v81 = (new String(v0, (int) (v25), (int) (v80), java.nio.charset.StandardCharsets.US_ASCII));
+			v27[v26] = v81;
+			final int v84 = (v26 + 1);
+			v25 = v65;
+			v26 = v84;
+			continue;
+		}
+		final java.util.Map<String,Long> v87 = new java.util.HashMap<>((int) 1048576);
+		int v91 = 0;
+		java.util.Map<String,Long> v92 = v87;
+		for (;; v91 = (v91 + 1)) {
+			final boolean v93 = (v91 >= v26);
+			if (v93) {
+				break;
+			}
+			final String v98 = v27[v91];
+			final Long b1 = v92.get((String) v98);
+			final int v99 = b1 == null ? 1 : 0;
+			final int v100 = b1 == null ? 0 : (int) ((long) b1);
+			final boolean v102 = (v99 == 0);
+			int v103 = 0;
+			if (v102) {
+				v103 = v100;
+			} else {
+				v103 = 0;
+			}
+			final int v108 = (v103 + 1);
+			v92.put((String) v98, (long) v108);
+			continue;
+		}
+		final String[] v113 = v92.keySet().stream().sorted((java.util.Comparator<String>) ((String a$, String b$) -> { int n$ = Math.min(a$.length(), b$.length()); for (int i$ = 0; i$ < n$; i$++) { int x$ = a$.charAt(i$), y$ = b$.charAt(i$); if (x$ != y$) { x$ = x$ < 0xD800 ? x$ : x$ < 0xE000 ? x$ + 0x2000 : x$ - 0x800; y$ = y$ < 0xD800 ? y$ : y$ < 0xE000 ? y$ + 0x2000 : y$ - 0x800; return x$ - y$; } } return a$.length() - b$.length(); })).toArray(String[]::new);
+		int v117 = 0;
+		long v118 = 0;
+		long v116 = 0;
+		for (;; v117 = (v117 + 1)) {
+			final int v119 = v113.length;
+			final boolean v120 = (v117 >= v119);
+			if (v120) {
+				final long v124 = (v118 * 2097152);
+				final int v125 = v113.length;
+				final int v127 = (v125 & 2097151);
+				final long v128 = (v124 + v127);
+				v116 = v128;
+				break;
+			}
+			final String v133 = v113[v117];
+			final Long b2 = v92.get((String) v133);
+			final int v134 = b2 == null ? 1 : 0;
+			final int v135 = b2 == null ? 0 : (int) ((long) b2);
+			final boolean v137 = (v134 == 0);
+			long v138 = 0;
+			if (v137) {
+				final long v140 = (((long) v135) * v135);
+				v138 = v140;
+			} else {
+				v138 = 0;
+			}
+			final long v143 = (v118 + v138);
+			final long v145 = (v143 % 1000000007);
+			v118 = v145;
+			continue;
+		}
+		return v116;
+	}
+
 }

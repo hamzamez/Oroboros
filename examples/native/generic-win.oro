@@ -1,11 +1,13 @@
 // Gauntlet program 3 — one generic operation — on the windows target.
 //
 // generic-go.oro's `reduce_over` in the language's operators, its comparison and
-// increment ι⁻¹ of Go's (gauntlet-2026-11-16). On windows it has one instantiation,
-// F64 elements into an F64 accumulator. The second, string elements into a map
-// accumulator, needs a dictionary keyed by strings. The language's maps are keyed
-// by integers (maps.md), and on windows no host has a dictionary, so that
-// instantiation is program 4's wall, measured there and not here.
+// increment ι⁻¹ of Go's (gauntlet-2026-11-16). On windows it has two instantiations, as
+// on every target: F64 elements into an F64 accumulator, and string elements into a
+// tally. The tally is the language's own map keyed by strings (mapstrings-2026-11-30),
+// grown with its contents (ADR 0215). Its accumulator is a count, and the map is a
+// state binder the combining λ writes (ADR 0144): a map is no value to carry through a
+// loop (a map copied into a buffer is not built). Its answer is wordcount-win.oro's, so
+// windows' C reference is the same wordcount_hand.
 
 set Entry = set { x ∈ F64 : -1e100 <= x && x <= 1e100 }
 
@@ -18,3 +20,32 @@ fn reduce_over(n, get, combine, init) {
 
 fn sum_floats(a) { reduce_over(len(a), fn(i) { a[i] }, fn(acc, x) { round(F64, acc + x) }, 0) }
 export fn sum_of(a ∈ Array(Entry)) (F64) { sum_floats(a) }
+
+// Instantiation 2 — string elements, a map tallied by the combining λ.
+// strings.Fields over the text's bytes: its words, each a copy (ι, ADR 0095), and their count.
+fn fields(src ∈ Array(0..127)) where len(src) <= 2^20 {
+    n = len(src)
+    var ws := array { "" : _ ∈ 0..n }
+    loop i = 0, k = 0 {
+        i < 0 || i >= n || k < 0 || k >= n -> (ws, k)
+        src[i] == 32 -> again(i + 1, k)
+        else -> {
+            e = loop j = i + 1 { j >= n || src[j] == 32 -> j; else -> again(j + 1) }
+            ws[k] := ascii(src, i, e - i)
+            again(e, k + 1)
+        }
+    }
+}
+
+// The answer is wordcount-win.oro's: (Σ count² mod 10⁹+7)·2²¹ + the number of distinct words, at most the capacity
+// 2²⁰, so taken mod 2²¹ for a target whose map states no bound on its keys (a host's map, written by the λ).
+export fn tally(src ∈ Array(0..127)) (0..2^61) where len(src) <= 2^20 {
+    (ws, nw) = fields(src)
+    var m := map(2^20)
+    c = reduce_over(nw, fn(i) { ws[i] }, fn(acc, w) { m[w] := (case m[w] { 'some(k) -> k; 'none -> 0 }) + 1; acc + 1 }, 0)
+    ks = keys(m)
+    loop k = 0, s = 0 {
+        k >= len(ks) -> s * 2^21 + len(ks) mod 2^21
+        else -> again(k + 1, (s + (case m[ks[k]] { 'some(x) -> x * x; 'none -> 0 })) mod 1000000007)
+    }
+}

@@ -7992,3 +7992,20 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `examples/map/words.oro windows`
 - emitted text changed — `examples/native/wordcount-win.oro windows`
 - compiler output changed — `examples/native/wordcount-win.oro windows`
+
+## 2026-12-07 — on d4e6966c, with uncommitted changes
+
+**Reason:** G3's tally on windows (g3tally-2026-12-07): generic-win.oro gains reduce_over's second instantiation, a map keyed by strings tallied by the combining λ, on all four targets; its three map probe loops unproven, as wordcount-win's
+
+1091 runs: 735 emitted, 356 refused; 15633 of 15635 integer operations bounded, 2469 of 2795 loops proven. compiler pass, differential pass, tooling pass.
+
+8 change(s):
+
+- emitted text changed — `examples/native/generic-win.oro browser`
+- compiler output changed — `examples/native/generic-win.oro browser`
+- emitted text changed — `examples/native/generic-win.oro go`
+- compiler output changed — `examples/native/generic-win.oro go`
+- emitted text changed — `examples/native/generic-win.oro java`
+- compiler output changed — `examples/native/generic-win.oro java`
+- emitted text changed — `examples/native/generic-win.oro windows`
+- compiler output changed — `examples/native/generic-win.oro windows`

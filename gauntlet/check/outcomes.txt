@@ -824,14 +824,18 @@
 == examples/native/generic-js.oro windows refused
    gen: examples/native/generic-js.oro: in bump: js.put is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js` matched no file on the search path and this target provides no module js either, so every name from it is unbound. Check the path.
-== examples/native/generic-win.oro go emitted 3a45b41296838bce0bdcf464486d7fa11f82614ad357bc35f3ca37be86209c23
+== examples/native/generic-win.oro go emitted 0e3f3ed7218c97f722abf0433f4e731f17e1665e4a1cd9b52da41a3a8f209d69
    note: gen-sum-of: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
-== examples/native/generic-win.oro browser emitted 6226573e5aa33b6f1a8998df087065aa65f3d497f57a7567fdb6c3aaa432170c
+   note: gen-tally: 16 of 16 integer operations bounded; 5 of 5 loop(s) proven terminating
+== examples/native/generic-win.oro browser emitted e49885a138a968816b1dd6069a4a70e49d162dcdd5a99d2b58aecaa86217e66d
    note: gen-sum-of: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
-== examples/native/generic-win.oro java emitted 00001617489a1de77d090a0ddef5e62d8fb37d8fff0773f597ec7de6940b10f3
+   note: gen-tally: 16 of 16 integer operations bounded; 5 of 5 loop(s) proven terminating
+== examples/native/generic-win.oro java emitted b8e84b3aa908eb69bc8e6766abfea976b39ffa5f6bb88c4ebc1b1e5a5577a6b9
    note: gen-sum-of: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
-== examples/native/generic-win.oro windows emitted ee40b5c80f0fc04f3ad4e760d0c295cbef74b9dd35576030780658430cc26762
+   note: gen-tally: 16 of 16 integer operations bounded; 5 of 5 loop(s) proven terminating
+== examples/native/generic-win.oro windows emitted 6fdb5d695d96ca1cfff376a4bd74c24aabfef24d3685b916108915edd8d71439
    note: gen-sum-of: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: gen-tally: 16 of 16 integer operations bounded; 29 of 32 loop(s) proven terminating
 == examples/native/header-win.oro go refused
    gen: examples/native/header-win.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.

@@ -2,6 +2,8 @@
 
 package gauntlet
 
+import "sort"
+
 func GenSumOf(v0 []float64) float64 {
 	v1 := len(v0)
 	var v5 float64 = 0.0
@@ -14,5 +16,92 @@ func GenSumOf(v0 []float64) float64 {
 		continue
 	}
 	return v5
+}
+
+func GenTally(v0 []byte) int {
+	v4 := len(v0)
+	v6 := (v4 + 1)
+	v7 := make([]string, v6)
+	var v10 int = 0
+	v11 := v7
+	for ; ; v10 = (v10 + 1) {
+		if (v10 >= v6) {
+			break
+		}
+		v11[v10] = ""
+		continue
+	}
+	var v25 int = 0
+	var v26 int = 0
+	v27 := v11
+	for {
+		if ((v25 < 0) || ((v25 >= v4) || ((v26 < 0) || (v26 >= v4)))) {
+			break
+		}
+		if (int(v0[v25]) == 32) {
+			v25 = (v25 + 1)
+			continue
+		}
+		var v65 int = (v25 + 1)
+		for ; ; v65 = (v65 + 1) {
+			if ((v65 >= v4) || (int(v0[v65]) == 32)) {
+				break
+			}
+			continue
+		}
+		v27[v26] = (string(v0[v25:(v25)+((v65 - v25))]))
+		v25, v26 = v65, (v26 + 1)
+		continue
+	}
+	v87 := make(map[string]int, 1048576)
+	var v91 int = 0
+	v92 := v87
+	for ; ; v91 = (v91 + 1) {
+		if (v91 >= v26) {
+			break
+		}
+		v98 := v27[v91]
+		v100, ok99 := v92[v98]
+		v99 := 1
+		if ok99 {
+			v99 = 0
+		}
+		var v103 int
+		if (v99 == 0) {
+			v103 = v100
+		} else {
+			v103 = 0
+		}
+		v92[v98] = (v103 + 1)
+		continue
+	}
+	v113 := make([]string, 0, len(v92))
+	for k := range v92 {
+		v113 = append(v113, k)
+	}
+	sort.Slice(v113, func(i, j int) bool { return v113[i] < v113[j] })
+	var v117 int = 0
+	var v118 int = 0
+	var v116 int
+	for ; ; v117 = (v117 + 1) {
+		if (v117 >= len(v113)) {
+			v116 = ((v118 * 2097152) + (len(v113) & 2097151))
+			break
+		}
+		v135, ok134 := v92[v113[v117]]
+		v134 := 1
+		if ok134 {
+			v134 = 0
+		}
+		var v138 int
+		if (v134 == 0) {
+			v138 = (v135 * v135)
+		} else {
+			v138 = 0
+		}
+		v118 = ((v118 + v138) % 1000000007)
+		continue
+	}
+	return v116
 }
 

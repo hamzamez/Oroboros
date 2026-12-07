@@ -12,6 +12,8 @@ export default defineConfig({
   base: process.env.SITE_BASE ?? '/',
   cleanUrls: true,
   lastUpdated: false,
+  // The reader's text size is set before the first paint (theme/TextSize.vue keeps it).
+  head: [['script', {}, "try{var s=localStorage.getItem('book-scale');if(s)document.documentElement.style.setProperty('--book-scale',s)}catch(e){}"]],
   markdown: {
     languages: [{ ...oro, name: 'oro', aliases: ['oroboros'] }, { ...llvm, name: 'llvm' }],
     theme: { light: 'github-light', dark: 'github-dark' },

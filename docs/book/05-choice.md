@@ -18,7 +18,7 @@ The examples are in [code/choice/](code/choice/). Those about the *shape* of a c
 about. Those that compare real integers are compiled for Go, and their headers say which integers
 they take: `score ∈ 0..100` reads *score is one of 0 to 100*, and `p ∈ Bool` reads *p is true or
 false*. Chapter 7 is about that notation; here it is only a label.
-`go run docs/book/check.go docs/book/05-choice.md` re-runs every block. Checked 2026-12-01.
+`go run docs/book/check.go docs/book/05-choice.md` re-runs every block. Checked 2026-12-07.
 
 ---
 
@@ -306,7 +306,7 @@ fn(p, q) { p && q }
 The functions can take the connectives' own names because `&&`, `||` and `!` are not those names:
 each is an `if`, written with a symbol, and a definition of `and` takes nothing from `&&`.
 
-Since each is an `if`, and an `if` on a known condition reduces, the compiler can fill in the
+Since each is an `if`, and an `if` on a known condition takes its branch while compiling, the compiler can fill in the
 **truth tables** itself:
 
 <!-- file docs/book/code/choice/tables.oro -->
@@ -362,7 +362,7 @@ follow from it, are **Boolean algebra**: Boole's discovery that reasoning with "
 circuits obey the same algebra, which is why the thing computing this page is built of *and* and
 *or* gates.
 
-Some of its laws the compiler applies, because they are just `if` reducing:
+Some of its laws the compiler applies, because they are just what running an `if` gives:
 
 <!-- file docs/book/code/choice/laws.oro -->
 ```go
@@ -420,8 +420,8 @@ fn(p, q) { !p || !q }
   says "if it is true then true, otherwise false".
 - An `if` whose branches are the same is that branch: the test decided nothing.
 - **`!!c` stayed `!!c`, and De Morgan's two sides stayed different.** `!(p && q)` and `!p || !q`
-  are *equal*: they have the same truth table. But reduction is not a search for equal things. It
-  takes steps that compute, and stops when there are none left. Nothing here is wrong; the host's
+  are *equal*: they have the same truth table. But staging is not a search for equal things. It
+  runs what can be run and writes the rest down as written. Nothing here is wrong; the host's
   compiler will tidy `!!c`, and you should write whichever side reads better.
 
 `!` binds tightest, then `&&`, then `||`, as in C; parentheses say otherwise:
@@ -782,21 +782,43 @@ and is chapter 11, which also shows it refusing `wrong_order`'s mistake (§11.8)
 
 <!-- file docs/book/code/choice/one-arm.oro -->
 ```go
-export fn alone(c) { if c { shout(1) } }
-
 export fn then_more(c) { if c { shout(1) }; 7 }
+
+export fn quiet(c) { if c { ignore(shout(1)) } }
 ```
 
 <!-- oro tutorial docs/book/code/choice/one-arm.oro -->
 ```go
-alone =
-oro: docs/book/code/choice/one-arm.oro: alone: one arm of a choice gives the unit () and another a value: 1 = {()} is disjoint from every other set
+then_more =
+fn(c) { if c { shout(1); () } else { () }; 7 }
+quiet =
+fn(c) { if c { shout(1); () } else { () }; () }
 ```
 
 An `if` with one branch is an `if` whose other branch is `()`, nothing (§2.4). It is for doing
 something or not, where the something is done for its effect and nobody wants a value: here, to
 shout or stay quiet. `then_more` is how it is used: on a line of its own, followed by what comes
-next.
+next. The printed form shows what that means: on a line of its own the branch's value is thrown
+away, so both sides end in `()`.
+
+Where the `if` is the *last* thing in a body, its value is the function's value, and then the two
+sides must agree. `shout(1)` gives a number and the missing side gives `()`:
+
+<!-- file docs/book/code/choice/no-alone.oro -->
+```go
+export fn alone(c) { if c { shout(1) } }
+```
+
+<!-- oro tutorial docs/book/code/choice/no-alone.oro -->
+```
+alone =
+oro: docs/book/code/choice/no-alone.oro: alone: one arm of a choice gives the unit () and another a value: 1 = {()} is disjoint from every other set
+```
+
+Read the end of the message as arithmetic on sets. The set that holds `()` and nothing else is
+called 1, for its size, and it shares no member with the integers or with any other set, so no
+set can be the answer to "what does `alone` give?". `quiet` says what was meant: `ignore(e)`
+runs `e` and throws its value away on purpose, and now both sides give `()`.
 
 So a one-armed `if` is not a way to produce a number sometimes. Its value is either the branch's
 or `()`, and `()` is not an integer:
@@ -817,7 +839,8 @@ path it has nothing to give.
 
 ## 5.10 A choice moves to where it is needed
 
-Reduction rearranges choices, and each rearrangement is a small theorem about `if`.
+Staging rearranges choices as it writes them down, and each rearrangement is a small theorem
+about `if`. They hold of the compiled code on every target, not only of what `oro` prints.
 
 <!-- file docs/book/code/choice/moves.oro -->
 ```go
@@ -859,10 +882,10 @@ fn(n) { if n < 3 { if n < 3 { f(1) } else { g(1) } } else { g(2) } }
   made once.
 - `same_test_twice` tests `c` again inside a branch where `c` is already known to be true, and the
   inner test is decided: this is §5.5's `p && (q || !p)`, for any two branches. It holds for a
-  `Bool` with a name. A comparison written twice, `same_comparison_twice`, is tested twice: the
-  reducer decides the variable, and does not carry a comparison's answer into its branches. The
-  analysis that proves things does (§5.6), and a host's compiler will remove the second test, but
-  it is still better not to write it.
+  `Bool` with a name. A comparison written twice, `same_comparison_twice`, is tested twice:
+  staging knows a named `Bool` inside its branches, and does not carry a comparison's answer into
+  them. The analysis that proves things does (§5.6), and a host's compiler will remove the second
+  test, but it is still better not to write it.
 
 ## 5.11 A choice made at compile time
 
@@ -899,7 +922,7 @@ before the program exists. With `v` unknown, what is left is exactly the part th
 > rest. The idea is Futamura's (1971); the textbook is Jones, Gomard and Sestoft (1993). Most
 > compilers do a little of it and call the pieces *constant folding*, *inlining* and *dead-code
 > elimination*. Here it is not an optimization laid over the language. It is how the language
-> runs: reduction *is* partial evaluation, and "the branch not taken is removed" is the
+> runs: staging *is* partial evaluation, and "the branch not taken is removed" is the
 > dead-code elimination, with nothing left to eliminate.
 
 It is the reason a general function costs no more than a special one. `clamp` is written once,
@@ -1002,4 +1025,4 @@ owes its domain where it is used, as `/` owes a divisor that is not zero
 ---
 
 Next: [effects](06-effects.md), what it means for an expression to *do* something, and why that
-is the one thing reduction may not move.
+is the one thing staging may not move.

@@ -1,0 +1,6 @@
+export fn count(n ∈ 0..9) (Int) {
+    loop i = 0 {
+        i >= n -> i
+        else -> again("x")
+    }
+}

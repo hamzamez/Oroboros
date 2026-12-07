@@ -179,8 +179,8 @@ slower, owed below.
 4. The rest of what the book found. 5. A cell's value after a call; one wrong bound on Windows. 6. ~~The two of the gauntlet's
    seven programs Windows lacked~~ done (2026-12-07): word frequency in the language's own map, 1.08× the C after the night's
    steps (a map's table released, its words released or copied only where kept, its table grown with what it holds, a read and
-   the insert after it one probe; [upsert](gauntlet/results/upsert-2026-12-07.md)), and the generic tally, 1.72× (4.30× at first,
-   [g3tally](gauntlet/results/g3tally-2026-12-07.md); a C that also makes the table of words first is 1.37×). 7. The merge sort's own claim. 8. Further Go packages. 9. What the
+   the insert after it one probe; [upsert](gauntlet/results/upsert-2026-12-07.md)), and the generic tally, 1.25× the C of the same algorithm,
+   its words first then the table ([g3tally](gauntlet/results/g3tally-2026-12-07.md)). 7. The merge sort's own claim. 8. Further Go packages. 9. What the
    compiler's tests spend their time on. Added 2026-12-07 (decided on [set-aside-2026-12-07](docs/set-aside-2026-12-07.md)):
    10. ~~a target's own declarations hidden from programs by `pub`, the rule every module already has~~ done
    ([targetpub](gauntlet/results/targetpub-2026-12-07.md)); 11. a result typed by its

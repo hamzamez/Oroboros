@@ -141,9 +141,11 @@ GlobalFree and FINDTEXTEXA's raw form to be left the target's own with item 3);
 11. finding 305, an entry point's result typed by its declared set (the IR's text and windows32's export ABI); 12. finding 306,
 a set of tables of a fixed length; 13. a map as a value, as a table is (hamza: "if passed linear you can modify it, if not you
 can't and it will be copied"): read-only where passed plain, written where `linear`, copied into a `var`; 14. ~~a table of
-Strings' drop glue (containment-research §7, G3's 7 MB a call)~~ done ([strtab](gauntlet/results/strtab-2026-12-07.md)); 15. (upsert-2026-12-07, by hamza's rule of the day) G3's tally at 1.24× a C
-that makes the table of words first: the words' segments read back, and the two passes fused, a table written once and read once
-in order by a fold being a hylomorphism (deforestation); G4's 1.08×, the map's representation against C's, to be profiled;
+Strings' drop glue (containment-research §7, G3's 7 MB a call)~~ done ([strtab](gauntlet/results/strtab-2026-12-07.md)); 15. (upsert-2026-12-07, by hamza's rule of the day) G3's tally at 1.25× the C of
+its own algorithm (hamza: "same algorithms are compared. if we can't write the same algorithm then that is something to
+discuss"): the words' segments read back; G4's 1.08×, our map's realization against a person's tuning of the same algorithm
+(a key's length in its slot, the load factor, the start), to be profiled; beyond parity, the two passes fused, a table written
+once and read once in order by a fold being a hylomorphism (deforestation);
 ADR 0215 kept (hamza: "keep it"); Q. 5(c), decided (hamza, 2026-12-06: "I agree to the recommendation, follow the algebra"): proofs counted
 per definition, the quotient of the staged instances by their syntax node, an operation proven iff every instance is; the cube's
 windows compile. `core/usage.go` kept as the evaluator's oracle (hamza, 2026-12-06: "I agree to the recommendation"),
@@ -974,7 +976,8 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   hand-written C by the same clang), each residue above 1.05× explained. Windows runs six of the
   seven: G4 since [g4win](gauntlet/results/g4win-2026-12-07.md), the language's own map against a person's C, **1.08×** since
   [upsert](gauntlet/results/upsert-2026-12-07.md) (a read and the insert after it of one key one probe; 1.32× since [mapgrow](gauntlet/results/mapgrow-2026-12-07.md), a map's table grown with its contents, ADR 0215; a word copied only where the map keeps it, [wordview](gauntlet/results/wordview-2026-12-07.md); its working set flat, [keysrelease](gauntlet/results/keysrelease-2026-12-07.md)), 12.9× at first; G3's tally since
-  [g3tally](gauntlet/results/g3tally-2026-12-07.md), **1.72×** since [upsert](gauntlet/results/upsert-2026-12-07.md), of which a person's C over a table of words pays 1.37× (1.96× since [segtab](gauntlet/results/segtab-2026-12-07.md), a table of words of
+  [g3tally](gauntlet/results/g3tally-2026-12-07.md), **1.25×** a person's C of the same algorithm, the words first then the table (hamza, 2026-12-07: "same algorithms are compared"), since [upsert](gauntlet/results/upsert-2026-12-07.md);
+  against the one-pass C 1.72× then, 1.96× since [segtab](gauntlet/results/segtab-2026-12-07.md) (a table of words of
   one text held as their segments; its working set flat since [strtab](gauntlet/results/strtab-2026-12-07.md), 4.30× at first); G5 on F64's rendering, a wall. The 34
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by

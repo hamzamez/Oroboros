@@ -318,9 +318,9 @@ NOINLINE int64_t wordcount_hand(const unsigned char *src, int n) {
     return (s << 21) + used;
 }
 
-// The same count as Go's G3 and G4 references write it (strings.Fields, then counts[w]++): the words first, each a
-// pointer into the text and a length, then the table over them. A measurement beside wordcount_hand, which has no
-// table of words: the cost of the program's two passes, written by a person (upsert-2026-12-07).
+// G3's tally as a person writes it in C, the program's own algorithm (hamza, 2026-12-07: "same algorithms are compared"):
+// the words first, each a pointer into the text and a length (Go's strings.Fields), then wordcount_hand's table over
+// them (counts[w]++). wordcount_hand counts in one pass, G4's algorithm; this is G3's two.
 typedef struct { const unsigned char *w; int len; } wcword;
 NOINLINE int64_t tally_fields_hand(const unsigned char *src, int n) {
     wcword *ws = malloc(((size_t)n / 2 + 1) * sizeof(wcword));
@@ -455,7 +455,7 @@ static const struct { const char *name; void (*run)(void); } cases[] = {
     {"g7-tok-hand", c_tok_hand}, {"g7-tok-gen", c_tok_gen},
     {"tree-stack-hand", c_tree_stack}, {"tree-calloc-hand", c_tree_calloc}, {"tree-gen", c_tree_gen},
     {"g4-wc-hand", c_wc_hand}, {"g4-wc-gen", c_wc_gen},
-    {"g3-tally-hand", c_wc_hand}, {"g3-tally-fields", c_tally_fields}, {"g3-tally-gen", c_tally_gen},
+    {"g3-tally-hand", c_tally_fields}, {"g3-tally-gen", c_tally_gen},
 };
 #define NCASES (int)(sizeof cases / sizeof cases[0])
 

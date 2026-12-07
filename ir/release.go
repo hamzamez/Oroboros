@@ -241,6 +241,7 @@ type relCtx struct {
 	edges  map[V][]V        // a parameter's or result's incoming values
 	moves  map[V][]use      // each table's moves
 	alias  map[V]V          // a π's name: the reference it renames
+	w11    bool             // W11's context: the pass's planted faults are not its
 }
 
 type use struct {
@@ -607,7 +608,8 @@ func depth(ch []loc, d *Region) int {
 	return -1
 }
 
-// loopBetween reports a loop body entered on the way from region d down to at.
+// loopBetween reports a loop body entered on the way from region d down to at, whose next iteration may follow at: a loop the
+// path from at leaves by its `break` on every way out runs at at most once each time it is entered (leaves).
 func (c *relCtx) loopBetween(d *Region, at loc) bool {
 	ch := c.chain(at)
 	k := depth(ch, d)
@@ -615,8 +617,71 @@ func (c *relCtx) loopBetween(d *Region, at loc) bool {
 		return true
 	}
 	for j := k + 1; j < len(ch); j++ {
-		if c.loopOf[ch[j].r] {
+		if c.loopOf[ch[j].r] && !c.leaves(ch, j) {
 			return true
+		}
+	}
+	return false
+}
+
+// A MOVE A LOOP LEAVES AFTER IS ONE AN ENTRY OF IT (the map's probe, ADR 0120's realization): the move's path reaches that
+// loop's `break` on every way out and its `continue` on none, so no later iteration of the loop follows it, whatever the loop
+// does before. Without this, a table the probe stores into once and leaves was never released, a map's whole storage each call
+// (g4win-2026-12-07). PlantMoveInLoopRefused refuses every move under a loop, as before.
+var PlantMoveInLoopRefused bool
+
+// PlantLeavesByContinue reads a `continue` as leaving its loop too: a move each iteration is taken for one, and W11 refuses
+// the release it places.
+var PlantLeavesByContinue bool
+
+// isLoop says r is a loop statement's body: a λ the host applies (loopOf too) runs 0.. times at its call, and leaves nothing.
+func (c *relCtx) isLoop(r *Region) bool {
+	p, ok := c.parent[r]
+	return ok && c.loopOf[r] && p.i < len(p.r.Stmts) && p.r.Stmts[p.i].Op == OLoop
+}
+
+// leaves says the path from ch's deepest point leaves the loop whose body is ch[kb].r by its break on every way out: the
+// regions from that point up to the body, a loop's statement inside it completing whatever it does, each ending in the body's
+// break, or yielding to the statement around it; a branch's arms each break.
+func (c *relCtx) leaves(ch []loc, kb int) bool {
+	if PlantMoveInLoopRefused && !c.w11 || !c.isLoop(ch[kb].r) {
+		return false
+	}
+	start := len(ch) - 1
+	for j := kb + 1; j < len(ch); j++ { // an inner loop completes: from its statement on
+		if c.isLoop(ch[j].r) || c.loopOf[ch[j].r] {
+			start = j - 1
+			break
+		}
+	}
+	var allBreak func(r *Region) bool
+	allBreak = func(r *Region) bool {
+		switch r.T {
+		case TBreak, TUnreachable:
+			return true
+		case TBranch:
+			return allBreak(r.Then) && allBreak(r.Else)
+		}
+		return false
+	}
+	for j := start; j >= kb; j-- {
+		r := ch[j].r
+		switch r.T {
+		case TBreak, TUnreachable:
+			return true
+		case TContinue:
+			return PlantLeavesByContinue && !c.w11
+		case TBranch:
+			if ch[j].i < len(r.Stmts) { // before the branch: each arm must leave
+				return allBreak(r.Then) && allBreak(r.Else)
+			}
+			// from an arm that yields: the region's value, to the statement around it
+		case TYield:
+		default:
+			return false
+		}
+		if j == kb {
+			return false
 		}
 	}
 	return false
@@ -647,8 +712,8 @@ func (c *relCtx) mayFollow(d *Region, a, b loc) bool {
 		if k+1 == len(ca) || k+1 == len(cb) {
 			return k+1 == len(ca) && k+1 < len(cb)
 		}
-		if c.loopOf[ca[k+1].r] && ca[k+1].r == cb[k+1].r {
-			return true // both in one loop's body: the next iteration follows
+		if c.loopOf[ca[k+1].r] && ca[k+1].r == cb[k+1].r && !c.leaves(ca, k+1) {
+			return true // both in one loop's body: the next iteration follows, unless a leaves the loop
 		}
 	}
 	return false
@@ -1063,6 +1128,7 @@ func sortedVs(vs []V) []V {
 // loop nesting it was defined in.
 func CheckReleases(tg *emit.Target, f *Func) error {
 	c := newRelCtx(tg, f)
+	c.w11 = true
 	var errs []string
 	var rels []loc
 	relOf := map[loc]V{}

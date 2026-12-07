@@ -31,6 +31,14 @@ const loopMoveSrc = "export fn f(n ∈ 0..100) (Int) {\n" +
 	"        else -> again(k + 1, if k == 3 { w } else { { var b := array { 0 : _ ∈ 0..9 }; b[0] := len(t) % 7; b } })\n" +
 	"    }\n}\n"
 
+// loopEachSrc moves a table made before the loop into the carried table on every iteration, by the loop's continue.
+const loopEachSrc = "export fn f(n ∈ 0..100) (Int) {\n" +
+	"    w = { var o := array { n : _ ∈ 0..9 }; o }\n" +
+	"    loop k = 0, t = { var a := array { n + 1 : _ ∈ 0..9 }; a } {\n" +
+	"        k >= n -> len(t) + t[k % 10]\n" +
+	"        else -> again(k + 1, w)\n" +
+	"    }\n}\n"
+
 // releaseEntry runs the windows pipeline on src and counts the frees printed.
 func releaseEntry(t *testing.T, src string) (int, error) {
 	t.Helper()
@@ -92,6 +100,7 @@ func TestAReleaseW11RefusesIsAFault(t *testing.T) {
 		{"released after its first use", &PlantReleaseFirstUse, releaseSrc},
 		{"released where it was moved", &PlantReleaseMoved, releaseSrc},
 		{"moved inside a loop it is defined outside", &PlantReleaseInLoop, loopMoveSrc},
+		{"a continue read as leaving its loop", &PlantLeavesByContinue, loopEachSrc},
 	} {
 		*c.plant = true
 		_, err := releaseEntry(t, c.src)
@@ -175,5 +184,36 @@ func TestAnIdentityCoercionMovesItsTable(t *testing.T) {
 	}
 	if borrowed != moved+1 {
 		t.Errorf("frees with the coercion a move %d, a borrow %d; want the borrow to free the string's table, one more", moved, borrowed)
+	}
+}
+
+// mapSrc counts a table's values in a map: the map's realization (ADR 0120) stores into its table inside the probe's loop and
+// leaves it by `break`, once a call.
+const mapSrc = "export fn count(src ∈ Array(0..127)) (0..2^40) where len(src) <= 2^20 {\n" +
+	"    n = len(src)\n" +
+	"    var m := map(1024)\n" +
+	"    loop i = 0 {\n" +
+	"        i < 0 || i >= n || len(m) >= 1024 -> ()\n" +
+	"        else -> { m[src[i]] := (case m[src[i]] { 'some(k) -> k; 'none -> 0 }) + 1; again(i + 1) }\n" +
+	"    }\n" +
+	"    len(m)\n" +
+	"}\n"
+
+// A MOVE A LOOP LEAVES AFTER IS ONE AN ENTRY OF IT (g4win-2026-12-07): the map's table, stored into inside the probe's loop
+// and left by its break, is released at its death, W11 accepting it. THE PLANTED FAULT refuses every move under a loop, as
+// before, and nothing is released: the map's whole storage leaked each call.
+func TestAMoveTheLoopLeavesIsReleased(t *testing.T) {
+	frees, err := releaseEntry(t, mapSrc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if frees == 0 {
+		t.Errorf("the map's table: want a release, got none")
+	}
+	PlantMoveInLoopRefused = true
+	frees, err = releaseEntry(t, mapSrc)
+	PlantMoveInLoopRefused = false
+	if err != nil || frees != 0 {
+		t.Errorf("under the old rule: want no release, got %d, %v", frees, err)
 	}
 }

@@ -2,6 +2,8 @@
 
 target triple = "x86_64-pc-windows-msvc"
 
+declare dllimport i32 @HeapFree(ptr, i32, ptr)
+declare dllimport i32 @VirtualFree(ptr, i64, i32)
 declare dllimport ptr @GetProcessHeap()
 declare dllimport ptr @HeapAlloc(ptr, i32, i64)
 declare dllimport ptr @VirtualAlloc(ptr, i64, i32, i32)
@@ -240,6 +242,8 @@ entry:
   %.s1595 = alloca i64
   %.s1601 = alloca i1
   %.s1612 = alloca i64
+  %.s1628 = alloca i64
+  %.s1635 = alloca i1
   %v1 = load i64, ptr %v0
   %v3 = icmp samesign sle i64 %v1, 1048576
   %v4 = load i64, ptr %v0
@@ -3164,6 +3168,42 @@ entry:
   br label %.head1436
 .exit1437:
   %v1693 = load i64, ptr %.s1445
+  %v1930 = getelementptr i8, ptr %v140, i64 0
+  %v1931 = load i64, ptr %v140
+  %v1934 = icmp samesign sge i64 %v1931, 0
+  %v1936 = icmp samesign sle i64 %v1931, 140737488355319
+  %v1938 = icmp samesign sge i64 8, 1
+  %v1940 = icmp samesign sle i64 8, 16
+  %v1941 = mul nuw nsw i64 %v1931, 8
+  %v1943 = add nuw nsw i64 %v1941, 9
+  %v1945 = icmp samesign sge i64 %v1943, 65536
+  br i1 %v1945, label %.then1622, label %.else1623
+.then1622:
+  %v1950 = or i64 0, 0
+  %.c1626 = trunc i64 32768 to i32
+  %.c1627 = call i32 @VirtualFree(ptr %v1930, i64 %v1950, i32 %.c1626)
+  %v1951 = sext i32 %.c1627 to i64
+  store i64 %v1951, ptr %.s1628
+  br label %.join1624
+.else1623:
+  %v1953 = call ptr @GetProcessHeap()
+  %.c1629 = trunc i64 0 to i32
+  %.c1630 = call i32 @HeapFree(ptr %v1953, i32 %.c1629, ptr %v1930)
+  %v1955 = sext i32 %.c1630 to i64
+  store i64 %v1955, ptr %.s1628
+  br label %.join1624
+.join1624:
+  %v1946 = load i64, ptr %.s1628
+  %v1957 = icmp eq i64 %v1946, 0
+  br i1 %v1957, label %.then1632, label %.else1633
+.then1632:
+  store i1 false, ptr %.s1635
+  br label %.join1634
+.else1633:
+  store i1 true, ptr %.s1635
+  br label %.join1634
+.join1634:
+  %v1958 = load i1, ptr %.s1635
   ret i64 %v1693
 }
 

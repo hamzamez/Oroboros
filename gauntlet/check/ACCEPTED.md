@@ -7928,3 +7928,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/native/wordcount-win.oro go`
 - new source — `examples/native/wordcount-win.oro java`
 - new source — `examples/native/wordcount-win.oro windows`
+
+## 2026-12-07 — on 0977fea8, with uncommitted changes
+
+**Reason:** a move a loop leaves after is one an entry of it: a map's table released on windows (leaves-2026-12-07), W11 accepting each, answers unchanged
+
+1091 runs: 735 emitted, 356 refused; 15569 of 15571 integer operations bounded, 2402 of 2725 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- emitted text changed — `examples/map/collatz.oro windows`
+- emitted text changed — `examples/map/twosum.oro windows`
+- emitted text changed — `examples/map/words.oro windows`
+- emitted text changed — `examples/native/wordcount-win.oro windows`

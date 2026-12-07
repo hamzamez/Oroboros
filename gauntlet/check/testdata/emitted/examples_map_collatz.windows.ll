@@ -95,7 +95,7 @@ entry:
   %.s534 = alloca i64
   %.s539 = alloca i1
   %.s544 = alloca i64
-  %.s551 = alloca i64
+  %.s552 = alloca i64
   store i64 1, ptr %.s3
   br label %.head1
 .head1:
@@ -1073,19 +1073,22 @@ entry:
 .join532:
   %v677 = load i64, ptr %.s533
   %v678 = load i64, ptr %.s534
-  %v697 = icmp eq i64 %v677, 0
-  br i1 %v697, label %.then548, label %.else549
-.then548:
-  store i64 %v678, ptr %.s551
-  br label %.join550
-.else549:
-  store i64 -1, ptr %.s551
-  br label %.join550
-.join550:
-  %v698 = load i64, ptr %.s551
-  %v702 = call i64 @"io.print_int#kept"(i64 %v698)
-  %v703 = call i64 @"io.print_int#kept"(i64 %v207)
-  ret i64 %v703
+  %v696 = getelementptr i8, ptr %v208, i64 0
+  %v697 = load i64, ptr %v208
+  %v699 = call i64 @"lang.release~21d7c9a23f"(i64 %v697, ptr %v696, i64 8)
+  %v701 = icmp eq i64 %v677, 0
+  br i1 %v701, label %.then549, label %.else550
+.then549:
+  store i64 %v678, ptr %.s552
+  br label %.join551
+.else550:
+  store i64 -1, ptr %.s552
+  br label %.join551
+.join551:
+  %v702 = load i64, ptr %.s552
+  %v706 = call i64 @"io.print_int#kept"(i64 %v702)
+  %v707 = call i64 @"io.print_int#kept"(i64 %v207)
+  ret i64 %v707
 }
 
 define internal range(i64 -1, 1001) i64 @"io.print_int#kept"(i64 range(i64 -1, 1001) %v0) #0 {
@@ -1856,15 +1859,15 @@ entry:
   ret ptr %v20
 }
 
-define internal i64 @"lang.release~4e4965f6d3"(i64 range(i64 22, 23) %v0, ptr %v1) #0 {
+define internal i64 @"lang.release~21d7c9a23f"(i64 range(i64 22, 764) %v0, ptr %v1, i64 range(i64 1, 9) %v2) #0 {
 entry:
   %.s14 = alloca i64
   %.s21 = alloca i1
   %v4 = icmp samesign sge i64 %v0, 0
   %v6 = icmp samesign sle i64 %v0, 140737488355319
-  %v8 = icmp samesign sge i64 1, 1
-  %v10 = icmp samesign sle i64 1, 16
-  %v11 = mul nuw nsw i64 %v0, 1
+  %v8 = icmp samesign sge i64 %v2, 1
+  %v10 = icmp samesign sle i64 %v2, 16
+  %v11 = mul nuw nsw i64 %v0, %v2
   %v13 = add nuw nsw i64 %v11, 9
   %v15 = icmp samesign sge i64 %v13, 65536
   br i1 %v15, label %.then8, label %.else9
@@ -2289,7 +2292,7 @@ entry:
   unreachable
 .else84:
   %v138 = sub nuw nsw i64 22, %v55
-  %v139 = call i1 @"win/print.write~b51ae0af51"(i64 %v55, i64 %v138, ptr %v54)
+  %v139 = call i1 @"win/print.write~c983e59172"(i64 %v55, i64 %v138, ptr %v54)
   ret i1 %v139
 }
 
@@ -2322,7 +2325,7 @@ entry:
   ret i1 %v10
 }
 
-define internal i1 @"win/print.write~b51ae0af51"(i64 range(i64 0, 21) %v0, i64 range(i64 2, 23) %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
+define internal i1 @"win/print.write~c983e59172"(i64 range(i64 0, 21) %v0, i64 range(i64 2, 23) %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
 entry:
   %.s5 = alloca i1
   %.s10 = alloca i1
@@ -2396,7 +2399,7 @@ entry:
   %v19 = load i1, ptr %.s15
   %v45 = getelementptr i8, ptr %v2, i64 0
   %v46 = load i64, ptr %v2
-  %v48 = call i64 @"lang.release~4e4965f6d3"(i64 %v46, ptr %v45)
+  %v48 = call i64 @"lang.release~21d7c9a23f"(i64 %v46, ptr %v45, i64 1)
   ret i1 %v19
 }
 

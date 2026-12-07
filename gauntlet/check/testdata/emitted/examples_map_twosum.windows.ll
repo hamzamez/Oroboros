@@ -74,8 +74,10 @@ entry:
   %.s348 = alloca i64
   %.s365 = alloca i1
   %.s370 = alloca ptr
-  %.s375 = alloca i64
-  %.s376 = alloca i64
+  %.s388 = alloca i64
+  %.s395 = alloca i1
+  %.s396 = alloca i64
+  %.s397 = alloca i64
   store i64 1, ptr %.s3
   br label %.head1
 .head1:
@@ -753,15 +755,51 @@ entry:
   store i64 %v293, ptr %.s107
   br label %.head102
 .else120:
-  store i64 %v137, ptr %.s375
-  store i64 %v138, ptr %.s376
+  %v475 = getelementptr i8, ptr %v136, i64 0
+  %v476 = load i64, ptr %v136
+  %v479 = icmp samesign sge i64 %v476, 0
+  %v481 = icmp samesign sle i64 %v476, 140737488355319
+  %v483 = icmp samesign sge i64 8, 1
+  %v485 = icmp samesign sle i64 8, 16
+  %v486 = mul nuw nsw i64 %v476, 8
+  %v488 = add nuw nsw i64 %v486, 9
+  %v490 = icmp samesign sge i64 %v488, 65536
+  br i1 %v490, label %.then382, label %.else383
+.then382:
+  %v495 = or i64 0, 0
+  %.c386 = trunc i64 32768 to i32
+  %.c387 = call i32 @VirtualFree(ptr %v475, i64 %v495, i32 %.c386)
+  %v496 = sext i32 %.c387 to i64
+  store i64 %v496, ptr %.s388
+  br label %.join384
+.else383:
+  %v498 = call ptr @GetProcessHeap()
+  %.c389 = trunc i64 0 to i32
+  %.c390 = call i32 @HeapFree(ptr %v498, i32 %.c389, ptr %v475)
+  %v500 = sext i32 %.c390 to i64
+  store i64 %v500, ptr %.s388
+  br label %.join384
+.join384:
+  %v491 = load i64, ptr %.s388
+  %v502 = icmp eq i64 %v491, 0
+  br i1 %v502, label %.then392, label %.else393
+.then392:
+  store i1 false, ptr %.s395
+  br label %.join394
+.else393:
+  store i1 true, ptr %.s395
+  br label %.join394
+.join394:
+  %v503 = load i1, ptr %.s395
+  store i64 %v137, ptr %.s396
+  store i64 %v138, ptr %.s397
   br label %.exit103
 .exit103:
-  %v133 = load i64, ptr %.s375
-  %v134 = load i64, ptr %.s376
-  %.r377 = insertvalue { i64, i64 } undef, i64 %v133, 0
-  %.r378 = insertvalue { i64, i64 } %.r377, i64 %v134, 1
-  ret { i64, i64 } %.r378
+  %v133 = load i64, ptr %.s396
+  %v134 = load i64, ptr %.s397
+  %.r398 = insertvalue { i64, i64 } undef, i64 %v133, 0
+  %.r399 = insertvalue { i64, i64 } %.r398, i64 %v134, 1
+  ret { i64, i64 } %.r399
 }
 
 define internal { i64, i64 } @"by_search~5f7f170f83"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 3, 18) %v1) #0 {

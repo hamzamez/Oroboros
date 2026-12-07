@@ -699,7 +699,7 @@
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == examples/map/words.oro java emitted 086de3807c6ff08ced3b2f076862dbfb932709c8ad45d3a2963a2ce8e1397a69
    note: gen-main: 21 of 21 integer operations bounded; 5 of 7 loop(s) proven terminating
-== examples/map/words.oro windows emitted 9a3d23c9fc3063a3daa2a7cf9637fde15afd092a5557c2a9f59f4649ba86479a
+== examples/map/words.oro windows emitted 1eed3687e3dab08680e8bb2ab2b1c6ca3d3a9bb7a5aa397bb278021d28e65cf8
    note: gen-main: 103 of 103 integer operations bounded; 36 of 42 loop(s) proven terminating
 == examples/map/words.oro node emitted 00f0ce4783b835fa318fa294efd5fe665c3e461badfb01916a4a5231c926d6ca
    note: gen-main: 21 of 21 integer operations bounded; 5 of 7 loop(s) proven terminating
@@ -1077,7 +1077,7 @@
    note: gen-wordcount: 14 of 14 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/native/wordcount-win.oro java emitted 8c5ea8da8f345d015cd4f672c7fd3f353c58486f358dc74462380e1123d22781
    note: gen-wordcount: 11 of 11 integer operations bounded; 3 of 3 loop(s) proven terminating
-== examples/native/wordcount-win.oro windows emitted 8a95aa544a0deabbf249eac84efd5250feb73d4bfec83b6e8c5e1405726346b0
+== examples/native/wordcount-win.oro windows emitted 5d7cd04c2d436d2da476d7e9426ed218b1cc1b5160c3b26cdaf6d6e899e19439
    note: gen-wordcount: 11 of 11 integer operations bounded; 23 of 26 loop(s) proven terminating
 == examples/num/closest.oro go emitted 7a09bac39479150653ee564d4b130e0889d97332deb2b4983e7ea0996ae7949e
    note: gen-main: 8 of 8 integer operations bounded; 2 of 2 loop(s) proven terminating

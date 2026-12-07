@@ -334,6 +334,10 @@ const literalKeySrc = "export fn count(src ∈ Array(0..127)) (0..2^40) where le
 // escaped). Those that would free a live key are refused by W11: a drop glue over a literal key, the key read out as
 // no one's (the map released before the keys' last use), a release at the probe's exit that moved the word.
 func TestAMapsKeysAreReleasedWithIt(t *testing.T) {
+	// the word copied where it is made, so that it meets the probe's exits (copysink.go makes the copy only where it is
+	// kept, and the rule for a value moved on some exits has no word to read there)
+	PlantWordCopiesKept = true
+	defer func() { PlantWordCopiesKept = false }()
 	frees, err := releaseEntry(t, keysSrc)
 	if err != nil {
 		t.Fatal(err)

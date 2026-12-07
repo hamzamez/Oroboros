@@ -7964,3 +7964,14 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `examples/native/wordcount-win.oro windows`
 - emitted text changed — `examples/num/ledger.oro windows`
 - emitted text changed — `examples/pe/pe.oro windows`
+
+## 2026-12-07 — on bbff6d9e, with uncommitted changes
+
+**Reason:** a word read through its text and copied only where the map keeps it (wordview-2026-12-07): words and wordcount-win on windows, their answers Go's; G4 13.8x -> 12.2x its C, its working set flat
+
+1091 runs: 735 emitted, 356 refused; 15569 of 15571 integer operations bounded, 2404 of 2727 loops proven. compiler pass, differential pass, tooling pass.
+
+2 change(s):
+
+- emitted text changed — `examples/map/words.oro windows`
+- emitted text changed — `examples/native/wordcount-win.oro windows`

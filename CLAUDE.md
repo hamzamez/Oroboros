@@ -952,8 +952,8 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   parity with hand-written code. Last full benchmark [gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md),
   on four targets: geometric means Go 1.001, JavaScript 0.965, Java 1.012, windows 0.978 (against
   hand-written C by the same clang), each residue above 1.05× explained. Windows runs six of the
-  seven: G4 since [g4win](gauntlet/results/g4win-2026-12-07.md), the language's own map against a person's C, 13.8× explained (a
-  map's storage sized by its capacity claim, a word a copy; its working set flat since [keysrelease](gauntlet/results/keysrelease-2026-12-07.md), the copies freed, 1.10× slower, set aside for review); G3's tally waits on the same
+  seven: G4 since [g4win](gauntlet/results/g4win-2026-12-07.md), the language's own map against a person's C, 12.2× explained (a
+  map's storage sized by its capacity claim, 1.07× at `map(2^12)`; its working set flat since [keysrelease](gauntlet/results/keysrelease-2026-12-07.md), a word copied only where the map keeps it since [wordview](gauntlet/results/wordview-2026-12-07.md)); G3's tally waits on the same
   map; G5 on F64's rendering, a wall. The 34
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by

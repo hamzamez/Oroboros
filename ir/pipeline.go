@@ -278,6 +278,14 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 		return nil, fmt.Errorf("%s: %v", name, err)
 	} else if n > 0 {
 		leg = Decide(tg, f, checked)
+		// A WORD READ THROUGH ITS TEXT, COPIED WHERE IT IS KEPT (copysink.go): its reads are new operations, so the rewrite is
+		// tried on a copy and kept only where the decision proves everything it proved before
+		if g := f.Copy(); SinkWordCopies(tg, g) > 0 {
+			l2 := Decide(tg, g, checked)
+			if noWorse(l2, leg) {
+				*f, leg = *g, l2
+			}
+		}
 	}
 	// `mod` BY ITS DEFINITION OVER `%` (ADR 0182), once the analyses have read
 	// it as the residue map: per instance, the remainder alone where the
@@ -421,4 +429,11 @@ func theRung(tg *emit.Target, f *Func, name string, sig *core.Sig, plan emit.Big
 		}
 	}
 	return leg, nil
+}
+
+// noWorse says a decision b proves everything a proved: no more unproven, trapped or untrapped operations, no more sizes
+// unproven, and as many loops proven to stop.
+func noWorse(b, a *Legality) bool {
+	return len(b.Unproven) <= len(a.Unproven) && b.Trapped <= a.Trapped && len(b.Untrapped) <= len(a.Untrapped) &&
+		len(b.SizeUnproven) <= len(a.SizeUnproven) && b.Loops-b.Halts <= a.Loops-a.Halts && b.Unheld <= a.Unheld
 }

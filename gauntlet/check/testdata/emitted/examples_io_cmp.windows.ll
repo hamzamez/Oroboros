@@ -406,7 +406,7 @@ entry:
 
 define i64 @gen_main() #0 {
 entry:
-  %v0 = call ptr @"os/host.Args~41a1aacde6"()
+  %v0 = call ptr @"os/host.Args~23c16a3d47"()
   %v1 = load i64, ptr %v0
   %v3 = icmp samesign slt i64 %v1, 3
   br i1 %v3, label %.then3, label %.else4
@@ -4034,7 +4034,7 @@ entry:
   ret { i64, i64 } %.r17
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"os/host.Args~41a1aacde6"() #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"os/host.Args~23c16a3d47"() #0 {
 entry:
   %.s6 = alloca i64
   %.s11 = alloca i64
@@ -4087,7 +4087,7 @@ entry:
   %v32 = call i64 @"os/host.arg_lo~57e99cd55d"(i64 %v31, ptr %v27)
   %v33 = call i64 @"os/host.arg_hi~b517c4d3fb"(i64 %v31, ptr %v27)
   %v34 = call ptr @"os/host.slice~9f4bc9c649"(i64 %v33, i64 %v32, ptr %v26)
-  %v35 = call ptr @"os/host.text_of~12b3c28165"(ptr %v34)
+  %v35 = call ptr @"os/host.text_of~acc2fcfe56"(ptr %v34)
   %.d30 = getelementptr inbounds i8, ptr %v29, i64 8
   %.e31 = getelementptr inbounds ptr, ptr %.d30, i64 %v31
   store ptr %v35, ptr %.e31
@@ -4965,7 +4965,7 @@ entry:
   ret { i64, i64, ptr } %.r57
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"os/host.repair~d7a8adbd96"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"os/host.repair~50230c91d3"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.cell11 = alloca i32
   %.cell18 = alloca i32
@@ -4988,7 +4988,7 @@ entry:
   %.s244 = alloca i64
   %.s249 = alloca i64
   %.s255 = alloca i64
-  %.s264 = alloca ptr
+  %.s265 = alloca ptr
   %v1 = load i64, ptr %v0
   %v3 = icmp samesign sgt i64 %v1, 46912496118438
   br i1 %v3, label %.then2, label %.else3
@@ -5475,10 +5475,13 @@ entry:
   store i64 %.k263, ptr %.s255
   br label %.tab251
 .tabdone254:
-  store ptr %v321, ptr %.s264
+  %v325 = getelementptr i8, ptr %v45, i64 0
+  %v326 = load i64, ptr %v45
+  %v328 = call i64 @"lang.release~04b68a72cc"(i64 %v326, ptr %v325)
+  store ptr %v321, ptr %.s265
   br label %.join4
 .join4:
-  %v4 = load ptr, ptr %.s264
+  %v4 = load ptr, ptr %.s265
   ret ptr %v4
 }
 
@@ -5534,7 +5537,7 @@ entry:
   ret ptr %v19
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"os/host.text_of~12b3c28165"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"os/host.text_of~acc2fcfe56"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s6 = alloca ptr
   %.s13 = alloca ptr
@@ -5547,7 +5550,7 @@ entry:
   store ptr %v3, ptr %.s6
   br label %.join4
 .else3:
-  %v4 = call ptr @"os/host.repair~d7a8adbd96"(ptr %v0)
+  %v4 = call ptr @"os/host.repair~50230c91d3"(ptr %v0)
   %v5 = call i1 @"lang.v_accepts~8f2476e9f9"(ptr %v4)
   br i1 %v5, label %.then9, label %.else10
 .then9:

@@ -444,6 +444,15 @@ func Canonicalize(f *Func) {
 			ms[t] = out
 		}
 	}
+	if f.keyStride != nil {
+		ks := map[V]int{}
+		for v, n := range f.keyStride {
+			if v >= 0 && int(v) < len(pr.num) && pr.num[v] >= 0 {
+				ks[V(pr.num[v])] = n
+			}
+		}
+		f.keyStride = ks
+	}
 	if f.origin != nil {
 		origin := make([]V, pr.n)
 		for v, n := range pr.num {

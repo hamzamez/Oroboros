@@ -328,6 +328,7 @@ func (f *Func) Copy() *Func {
 	g := f.Clone()
 	g.facts = append([]fact(nil), f.facts...)
 	g.exactDemand = copyMap(f.exactDemand)
+	g.keyStride = copyMap(f.keyStride)
 	g.exactResults = copyMap(f.exactResults)
 	g.same = copyMap(f.same)
 	g.predictedE = copyMap(f.predictedE)

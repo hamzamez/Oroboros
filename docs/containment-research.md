@@ -1,6 +1,7 @@
 # Research: a string's death, and a value inside another (R1's last step)
 
-Date: 2026-12-07. Status: a derivation for the build. ADR 0096 decided the principle, "a value inside another, borrowed when
+Date: 2026-12-07. Status: steps 1 and 2 built ([wordrelease](../gauntlet/results/wordrelease-2026-12-07.md),
+[keysrelease](../gauntlet/results/keysrelease-2026-12-07.md)); step 3 measured there (G4 flat, 1.10× slower). ADR 0096 decided the principle, "a value inside another, borrowed when
 liveness proves the borrow and copied otherwise", and named this step last in R1's order ("strings and containment"). G4 on
 windows is its trigger: after [leaves-2026-12-07](../gauntlet/results/leaves-2026-12-07.md) it still grows by 6.6 MB a call,
 every byte of it strings (g4win-2026-12-07, causes 2 and 3).

@@ -45,7 +45,7 @@ var CompilerOps = func() map[string]bool {
 		big-mod big-of big-of-small big-word big-box big%-small big-fit big-fit-signed decimal
 		u64+ u64- u64* u64/ u64% u64< u64<= u64> u64>= u64= u64& u64| u64^ u64<< u64>>
 		u64-of int-of-u64 big-of-u64 pair-bigint pair-box pair-hi pair-lo
-		release discard reuse reuse-raw reuse-fit reuse-fit-raw alloc-raw`) {
+		release release-keys discard reuse reuse-raw reuse-fit reuse-fit-raw alloc-raw`) {
 		m[n] = true
 	}
 	return m

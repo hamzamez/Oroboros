@@ -100,6 +100,7 @@ realize trap_if = lang.trap_if
 realize alloc = lang.allocate
 realize alloc_raw = lang.allocate_raw
 realize release = lang.release
+realize release_keys = lang.maps_drop
 realize reuse = lang.reuse
 realize reuse_raw = lang.reuse_raw
 realize reuse_fit = lang.reuse_fit

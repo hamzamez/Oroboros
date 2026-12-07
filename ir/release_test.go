@@ -274,13 +274,103 @@ func TestAWordIsReleasedAtItsDeath(t *testing.T) {
 	}
 }
 
-// AN ESCAPE IS NO OWNER'S: W11 refuses a released key whose address a map holds by reading the escape. THE PLANTED FAULT,
-// W11 as it was, accepts it.
+// addressSrc takes a word's address and computes with it: the address escapes, stored nowhere.
+const addressSrc = "use llvm/str as str\n" +
+	"export fn f(src ∈ Array(0..127)) (Int) where len(src) <= 2^20 {\n" +
+	"    w = ascii(src, 0, if len(src) > 0 { 1 } else { 0 })\n" +
+	"    a = str.address(w)\n" +
+	"    if a > 0 { 1 } else { 0 }\n" +
+	"}\n"
+
+// AN ESCAPE IS NO OWNER'S: W11 refuses the release of a word whose address escapes, by reading the escape. THE PLANTED
+// FAULT, W11 as it was, accepts it.
 func TestW11ReadsAnEscape(t *testing.T) {
-	PlantAddressBorrows, PlantW11EscapeUnread = true, true
-	_, err := releaseEntry(t, wordKeySrc)
+	if _, err := releaseEntry(t, addressSrc); err != nil {
+		t.Fatal(err)
+	}
+	PlantAddressBorrows = true
+	_, err := releaseEntry(t, addressSrc)
+	if err == nil || !strings.Contains(err.Error(), "W11") {
+		t.Errorf("an escaping address read as a borrow: want W11's refusal, got %v", err)
+	}
+	PlantW11EscapeUnread = true
+	_, err = releaseEntry(t, addressSrc)
 	PlantAddressBorrows, PlantW11EscapeUnread = false, false
 	if err != nil {
-		t.Errorf("W11 reading no escape: want the key's release accepted, got %v", err)
+		t.Errorf("W11 reading no escape: want the release accepted, got %v", err)
+	}
+}
+
+// keysSrc counts words in a map keyed by strings and reads keys(m) after the counting, the map dead before the keys'
+// last use. literalKeySrc inserts a literal key, which is static data.
+const keysSrc = "export fn count(src ∈ Array(0..127)) (0..2^40) where len(src) <= 2^20 {\n" +
+	"    n = len(src)\n" +
+	"    var m := map(1024)\n" +
+	"    loop i = 0 {\n" +
+	"        i < 0 || i >= n || len(m) >= 1024 -> ()\n" +
+	"        src[i] == 32 -> again(i + 1)\n" +
+	"        else -> {\n" +
+	"            e = loop j = i + 1 { j >= n || src[j] == 32 -> j; else -> again(j + 1) }\n" +
+	"            w = ascii(src, i, e - i)\n" +
+	"            m[w] := (case m[w] { 'some(k) -> k; 'none -> 0 }) + 1\n" +
+	"            again(e)\n" +
+	"        }\n" +
+	"    }\n" +
+	"    ks = keys(m)\n" +
+	"    loop k = 0, s = 0 { k >= len(ks) -> s; else -> again(k + 1, s + (if ks[k] == \"the\" { 1 } else { 0 })) }\n" +
+	"}\n"
+
+const literalKeySrc = "export fn count(src ∈ Array(0..127)) (0..2^40) where len(src) <= 2^20 {\n" +
+	"    var m := map(8)\n" +
+	"    m[\"a\"] := len(src)\n" +
+	"    m[ascii(src, 0, if len(src) > 0 { 1 } else { 0 })] := 1\n" +
+	"    len(m)\n" +
+	"}\n"
+
+// A MAP'S KEYS ARE RELEASED WITH IT (containment-research §5 step 2): a word found in the map dies on the probe's exit
+// that found it, a new one is moved into its cell, and the map's drop glue releases its keys; the keys read out are
+// borrows the map outlives. THE PLANTED FAULTS that leak each count fewer frees: the address an escape (no key moved),
+// no release at the probe's other exits, the slot's span lost (no drop glue), a π registered late (keys(m)'s table
+// escaped). Those that would free a live key are refused by W11: a drop glue over a literal key, the key read out as
+// no one's (the map released before the keys' last use), a release at the probe's exit that moved the word.
+func TestAMapsKeysAreReleasedWithIt(t *testing.T) {
+	frees, err := releaseEntry(t, keysSrc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		name  string
+		plant *bool
+	}{
+		{"the key's address an escape", &PlantKeyNotMoved},
+		{"no release at the probe's other exits", &PlantLoopExitUnreleased},
+		{"the slot's span lost", &PlantKeyStrideLost},
+		{"a π registered late", &PlantPiLate},
+	} {
+		*c.plant = true
+		n, err := releaseEntry(t, keysSrc)
+		*c.plant = false
+		if err != nil || n >= frees {
+			t.Errorf("%s: want fewer frees than %d and no refusal, got %d, %v", c.name, frees, n, err)
+		}
+	}
+	for _, c := range []struct {
+		name  string
+		plant *bool
+		src   string
+	}{
+		{"a drop glue over a literal key", &PlantDropAnyMap, literalKeySrc},
+		{"a key read out as no one's", &PlantKeyReadUnborrowed, keysSrc},
+		{"a release at the exit that moved the word", &PlantLoopExitAnyRelease, keysSrc},
+	} {
+		if _, err := releaseEntry(t, c.src); err != nil {
+			t.Fatalf("%s, without the fault: %v", c.name, err)
+		}
+		*c.plant = true
+		_, err := releaseEntry(t, c.src)
+		*c.plant = false
+		if err == nil || !strings.Contains(err.Error(), "W11") {
+			t.Errorf("%s: want W11's refusal, got %v", c.name, err)
+		}
 	}
 }

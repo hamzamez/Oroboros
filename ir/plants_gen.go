@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 326 planted faults, registered so that a memo can key on the active ones.
+// 333 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddressBorrows":               &PlantAddressBorrows,
@@ -88,6 +88,7 @@ func init() {
 		"PlantDoubleShiftsPrinted":          &PlantDoubleShiftsPrinted,
 		"PlantDoubleUnbounded":              &PlantDoubleUnbounded,
 		"PlantDoubleUnspecialized":          &PlantDoubleUnspecialized,
+		"PlantDropAnyMap":                   &PlantDropAnyMap,
 		"PlantEffectsReordered":             &PlantEffectsReordered,
 		"PlantElemFreshOrStep":              &PlantElemFreshOrStep,
 		"PlantElemUnmemoized":               &PlantElemUnmemoized,
@@ -135,6 +136,9 @@ func init() {
 		"PlantKeptCallSink":                 &PlantKeptCallSink,
 		"PlantKeptNumeralAsTable":           &PlantKeptNumeralAsTable,
 		"PlantKernelWordsExpanded":          &PlantKernelWordsExpanded,
+		"PlantKeyNotMoved":                  &PlantKeyNotMoved,
+		"PlantKeyReadUnborrowed":            &PlantKeyReadUnborrowed,
+		"PlantKeyStrideLost":                &PlantKeyStrideLost,
 		"PlantLastProductIsTheLargest":      &PlantLastProductIsTheLargest,
 		"PlantLatentCallPruned":             &PlantLatentCallPruned,
 		"PlantLcmAsMax":                     &PlantLcmAsMax,
@@ -148,7 +152,9 @@ func init() {
 		"PlantLimbsBeyondWidth":             &PlantLimbsBeyondWidth,
 		"PlantLiteralScalarsUnread":         &PlantLiteralScalarsUnread,
 		"PlantLiteralUTF8Valid":             &PlantLiteralUTF8Valid,
+		"PlantLoopExitAnyRelease":           &PlantLoopExitAnyRelease,
 		"PlantLoopExitInside":               &PlantLoopExitInside,
+		"PlantLoopExitUnreleased":           &PlantLoopExitUnreleased,
 		"PlantLoopThresholdFault":           &PlantLoopThresholdFault,
 		"PlantMapElemUnread":                &PlantMapElemUnread,
 		"PlantMapKeyUnchecked":              &PlantMapKeyUnchecked,
@@ -205,6 +211,7 @@ func init() {
 		"PlantPendingAllRoots":              &PlantPendingAllRoots,
 		"PlantPiFault":                      &PlantPiFault,
 		"PlantPiKept":                       &PlantPiKept,
+		"PlantPiLate":                       &PlantPiLate,
 		"PlantPiOfAnInteger":                &PlantPiOfAnInteger,
 		"PlantPointUndecided":               &PlantPointUndecided,
 		"PlantPowBoundClipped":              &PlantPowBoundClipped,

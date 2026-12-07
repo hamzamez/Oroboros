@@ -7941,3 +7941,26 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/map/twosum.oro windows`
 - emitted text changed — `examples/map/words.oro windows`
 - emitted text changed — `examples/native/wordcount-win.oro windows`
+
+## 2026-12-07 — on 5d35b132, with uncommitted changes
+
+**Reason:** containment step 2: a map's keys released with it by its drop glue, a word found in it released at the probe's exit, a table yielded through a π released (containment-research, keysrelease-2026-12-07); W11 accepting each, every changed program's output Go's; G4 1.10x slower for a flat working set, set aside for review
+
+1091 runs: 735 emitted, 356 refused; 15569 of 15571 integer operations bounded, 2404 of 2727 loops proven. compiler pass, differential pass, tooling pass.
+
+14 change(s):
+
+- emitted text changed — `examples/hash/crc32.oro windows`
+- emitted text changed — `examples/hash/fnv.oro windows`
+- emitted text changed — `examples/io/cmp.oro windows`
+- emitted text changed — `examples/io/count.oro windows`
+- emitted text changed — `examples/io/freq.oro windows`
+- emitted text changed — `examples/io/jsonfmt.oro windows`
+- emitted text changed — `examples/io/roundtrip.oro windows`
+- emitted text changed — `examples/io/wc.oro windows`
+- emitted text changed — `examples/map/words.oro windows`
+- compiler output changed — `examples/map/words.oro windows`
+- emitted text changed — `examples/native/wordcount-win.oro windows`
+- compiler output changed — `examples/native/wordcount-win.oro windows`
+- emitted text changed — `examples/num/ledger.oro windows`
+- emitted text changed — `examples/pe/pe.oro windows`

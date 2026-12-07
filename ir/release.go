@@ -242,7 +242,29 @@ type relCtx struct {
 	moves  map[V][]use      // each table's moves
 	alias  map[V]V          // a π's name: the reference it renames
 	w11    bool             // W11's context: the pass's planted faults are not its
+	// THE CONTAINMENT (containment-research §3): each String moved into a map's cell, by its address; the tables a
+	// borrow read out of a map is stored into, whose uses are the map's too; and, after ownership, the slot span of each
+	// table released by its drop glue
+	keysIn   []keyMove
+	borrows  []borrowExt
+	dropOf   map[V]int
+	borrowOf map[V]V       // a String read out of a table's cell: its owner, the table
+	stored   []storedAt    // each String stored into a table, a set's element
+	users    map[V][]*Stmt // each value's statement uses
+	defOf    map[V]*Stmt   // each value's defining statement
 }
+
+// keyMove is a String k moved into table tab's cell (its address, ptrtoint, the cell's one use a `set`).
+type keyMove struct{ k, tab V }
+
+// storedAt is a String a stored into a table by the set at at, whose result is via.
+type storedAt struct {
+	a, via V
+	at     loc
+}
+
+// borrowExt is a table via holding a borrow out of owner: owner lives while via's storage is used.
+type borrowExt struct{ owner, via V }
 
 type use struct {
 	at   loc
@@ -293,6 +315,24 @@ func newRelCtx(tg *emit.Target, f *Func) *relCtx { return newRelCtxOf(tg, f, fal
 func newRelCtxOf(tg *emit.Target, f *Func, w11 bool) *relCtx {
 	c := &relCtx{tg: tg, f: f, w11: w11, parent: map[*Region]loc{}, loopOf: map[*Region]bool{}, def: map[V]loc{},
 		uses: map[V][]use{}, births: map[V]bool{}, edges: map[V][]V{}, moves: map[V][]use{}, alias: map[V]V{}}
+	c.users, c.defOf = map[V][]*Stmt{}, map[V]*Stmt{}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			st := &r.Stmts[i]
+			for _, a := range st.Args {
+				c.users[a] = append(c.users[a], st)
+			}
+			for _, v := range st.Res {
+				c.defOf[v] = st
+			}
+		}
+		for _, a := range r.Args {
+			c.users[a] = append(c.users[a], nil) // a terminator's use
+		}
+		if r.T == TBranch {
+			c.users[r.Cond] = append(c.users[r.Cond], nil)
+		}
+	})
 	// A BUFFER AS THE EVALUATOR MAKES ONE (spec/eval.md §7): `new` its birth, each `set` and its `freeze` a move of the one storage
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
@@ -333,6 +373,18 @@ func newRelCtxOf(tg *emit.Target, f *Func, w11 bool) *relCtx {
 				on(r)
 			}
 		}
+	}
+	// A π'S RENAMING IS KNOWN BEFORE ANY USE IS READ: an `if` records its arms' yields as moves before the walk enters the
+	// arms, so a π named in an arm and yielded there was read as a name of its own, and the arm's yield, unrecorded for
+	// the π's source, as the source's escape: a table yielded through a π in an arm was never released.
+	if !PlantPiLate {
+		f.Walk(func(r *Region) {
+			for _, pi := range r.Pis {
+				if c.table(pi.V) {
+					c.alias[pi.V] = root(pi.Of)
+				}
+			}
+		})
 	}
 	var walk func(r *Region)
 	walk = func(r *Region) {
@@ -397,6 +449,15 @@ func newRelCtxOf(tg *emit.Target, f *Func, w11 bool) *relCtx {
 						c.alias[s.Res[0]] = root(s.Args[0])
 						continue
 					}
+					// A KEY READ OUT OF ITS MAP IS A BORROW (containment-research §2): the String at a cell's address,
+					// str.at(llvm.pointer(t[x])), is the map's, so its uses are t's and t lives through them
+					if t, ok := c.cellRead(s.Args[0]); ok && len(s.Res) == 1 && (!PlantKeyReadUnborrowed || c.w11) {
+						if c.borrowOf == nil {
+							c.borrowOf = map[V]V{}
+						}
+						c.borrowOf[s.Res[0]] = root(t)
+						continue
+					}
 					for _, a := range s.Args {
 						add(a, use{at: at, kind: useEscape})
 					}
@@ -407,6 +468,14 @@ func newRelCtxOf(tg *emit.Target, f *Func, w11 bool) *relCtx {
 				// read as the borrow every other call's argument is, the key is released while
 				// the map still holds it.
 				if strings.HasPrefix(strings.TrimSpace(tg.Prims[s.Name].Form), "ptrtoint") && (!PlantAddressBorrows || c.w11) {
+					// A KEY MOVED INTO ITS MAP (containment-research §3 item 2): the address's one use is a `set` of it
+					// into a table's cell, so the String is that table's from here on, moved and never released by
+					// its own name; the table's drop glue releases it, where every key moved into its storage is owned.
+					if tab, ok := c.cellOf(s.Res[0]); ok && len(s.Args) == 1 && (!PlantKeyNotMoved || c.w11) {
+						add(s.Args[0], use{at: at, kind: useMove})
+						c.keysIn = append(c.keysIn, keyMove{root(s.Args[0]), tab})
+						continue
+					}
 					for _, a := range s.Args {
 						add(a, use{at: at, kind: useEscape})
 					}
@@ -469,7 +538,12 @@ func newRelCtxOf(tg *emit.Target, f *Func, w11 bool) *relCtx {
 				}
 				add(s.Args[0], use{at: at, kind: useMove, to: s.Res[0]})
 				edge(s.Res[0], s.Args[0])
-				for _, a := range s.Args[1:] {
+				for j, a := range s.Args[1:] {
+					// A TABLE OF BORROWS (containment-research §2): a key read out of a map stored into a table is still
+					// the map's, so the map lives while the table's storage is used, and the table owns only itself
+					if j == 1 && s.Op == OSet && c.table(root(a)) && isString(f.Types[a]) {
+						c.stored = append(c.stored, storedAt{root(a), s.Res[0], at})
+					}
 					add(a, use{at: at, kind: useEscape})
 				}
 			case OLoop:
@@ -543,7 +617,154 @@ func newRelCtxOf(tg *emit.Target, f *Func, w11 bool) *relCtx {
 		}
 	}
 	walk(f.Body)
+	c.extendBorrows()
 	return c
+}
+
+// cellOf is the table a value is stored into, where its one use is a `set` of it as the element: the set's result.
+func (c *relCtx) cellOf(a V) (V, bool) {
+	us := c.users[a]
+	if len(us) != 1 || us[0] == nil || us[0].Op != OSet || len(us[0].Args) != 3 || us[0].Args[2] != a || us[0].Args[0] == a {
+		return 0, false
+	}
+	return us[0].Res[0], true
+}
+
+// cellRead is the table t of p = llvm.pointer(t[x]): an address read out of a table's cell.
+func (c *relCtx) cellRead(p V) (V, bool) {
+	d := c.defOf[p]
+	if d == nil || d.Op != OCall || d.Name != "llvm.pointer" || len(d.Args) != 1 {
+		return 0, false
+	}
+	x := c.defOf[d.Args[0]]
+	if x == nil || x.Op != OIndex || len(x.Args) != 2 || !c.table(x.Args[0]) {
+		return 0, false
+	}
+	return x.Args[0], true
+}
+
+// classes are the tables joined by the moves' edges, one storage each along its chain (a union-find over edges).
+func (c *relCtx) classes() func(V) V {
+	up := map[V]V{}
+	var find func(V) V
+	find = func(v V) V {
+		for {
+			u, ok := up[v]
+			if !ok || u == v {
+				return v
+			}
+			v = u
+		}
+	}
+	for to, froms := range c.edges {
+		for _, from := range froms {
+			a, b := find(to), find(from)
+			if a != b {
+				up[a] = b
+			}
+		}
+	}
+	return find
+}
+
+// extendBorrows makes each borrow out of a table a use of the table (containment-research §2). A borrow's class, the
+// values the moves' edges join it to (an `if` joining it with a literal, a loop carrying it), is no storage of the owner,
+// so nothing in it moves the owner; each use of it is the owner's use, an escape the owner's escape. A borrow stored into
+// a table makes that table's class a borrower too: the store itself a borrow, and every use of the table's storage the
+// owner's. Repeated until nothing changes, so the owner dies after the last use of anything holding its borrows.
+func (c *relCtx) extendBorrows() {
+	if len(c.borrowOf) == 0 {
+		return
+	}
+	find := c.classes()
+	owner := map[V]V{} // a borrow class: its owner
+	for b, t := range c.borrowOf {
+		owner[find(b)] = t
+	}
+	for _, st := range c.stored {
+		t, ok := owner[find(st.a)]
+		if !ok || PlantKeyReadUnborrowed && !c.w11 {
+			continue
+		}
+		for k, u := range c.uses[st.a] {
+			if u.at == st.at && u.kind == useEscape {
+				c.uses[st.a][k].kind = useBorrow
+			}
+		}
+		c.borrows = append(c.borrows, borrowExt{t, st.via})
+	}
+	vias := map[V][]V{} // each owner's classes of uses: its borrows' and its borrowers'
+	for cls, t := range owner {
+		vias[t] = append(vias[t], cls)
+	}
+	for _, b := range c.borrows {
+		vias[b.owner] = append(vias[b.owner], find(c.rootOf(b.via)))
+	}
+	for changed := true; changed; {
+		changed = false
+		for t, clss := range vias {
+			in := map[V]bool{}
+			for _, cl := range clss {
+				in[cl] = true
+			}
+			for m := range c.uses {
+				if !in[find(m)] || m == t {
+					continue
+				}
+				for _, u := range append([]use(nil), c.uses[m]...) {
+					// a borrower's own release reads its storage, not the borrows in it
+					if st := stmtAt(u.at); st != nil && st.FromTerm && (st.Op == OStorage || st.Op == OLen ||
+						st.Op == OCall && (st.Name == "release" || st.Name == "release-keys" || st.Name == "llvm/str.utf8")) {
+						continue
+					}
+					k := use{at: u.at, kind: useBorrow}
+					if u.kind == useEscape {
+						k.kind = useEscape
+					}
+					if !c.hasUse(t, k) {
+						c.uses[t] = append(c.uses[t], k)
+						changed = true
+					}
+				}
+			}
+		}
+	}
+}
+
+func (c *relCtx) hasUse(v V, u use) bool {
+	for _, x := range c.uses[v] {
+		if x.at == u.at && x.kind == u.kind {
+			return true
+		}
+	}
+	return false
+}
+
+// drops computes, from an ownership, the slot span of each table released by its drop glue: its class has a span
+// recorded (Func.keyStride) and every String moved into the class is owned. Elsewhere a table is released shallow.
+func (c *relCtx) drops(owned func(V) bool) map[V]int {
+	find := c.classes()
+	span := map[V]int{}
+	for v, n := range c.f.keyStride {
+		span[find(c.rootOf(v))] = n
+	}
+	bad := map[V]bool{}
+	has := map[V]bool{}
+	for _, k := range c.keysIn {
+		cls := find(c.rootOf(k.tab))
+		has[cls] = true
+		if !owned(k.k) {
+			bad[cls] = true
+		}
+	}
+	out := map[V]int{}
+	for v := range c.uses {
+		cls := find(v)
+		if n := span[cls]; n > 0 && has[cls] && (!bad[cls] || PlantDropAnyMap && !c.w11) {
+			out[v] = n
+		}
+	}
+	return out
 }
 
 // fieldRead is the one read of leaf j of the struct cell statement i of r
@@ -905,6 +1126,25 @@ func (c *relCtx) place(v V, r *Region, from int, at map[*Region][]int) {
 				c.place(v, sub, 0, at)
 			}
 		}
+		// A LOOP THAT MOVES IT ON SOME EXITS RELEASES IT ON THE OTHERS (containment-research §5 step 2): a move inside a
+		// loop leaves it (moveOK, `leaves`), so an exit no move reaches in its iteration is reached by none, and v, used
+		// by nothing after the loop, dies there: released just before that `break`. A word looked up in a map and found
+		// dies on the probe's exit that found it, and is moved into a cell on the one that claims a slot.
+		if s.Op == OLoop && len(s.Sub) == 1 && !PlantLoopExitUnreleased {
+			d := c.def[v].r
+			for _, e := range breakRegions(s.Sub[0]) {
+				end := loc{e, len(e.Stmts)}
+				moved := false
+				for _, m := range c.moves[v] {
+					if m.at == end || c.mayFollow(d, m.at, end) {
+						moved = true
+					}
+				}
+				if !moved || PlantLoopExitAnyRelease {
+					at[e] = append(at[e], len(e.Stmts))
+				}
+			}
+		}
 		// moved by the statement itself (an init, a `the`): no release
 	default:
 		at[r] = append(at[r], last+1)
@@ -919,6 +1159,7 @@ func Release(tg *emit.Target, f *Func) int {
 	}
 	c := newRelCtx(tg, f)
 	owned := c.ownership()
+	c.dropOf = c.drops(func(v V) bool { return owned[v] })
 	type ins = relIns
 	plan := map[*Region][]ins{}
 	for v := range owned {
@@ -974,6 +1215,12 @@ func Release(tg *emit.Target, f *Func) int {
 		emitAt := func(i int) {
 			for _, v := range sortedVs(at[i]) {
 				// a String is released through its bytes, ρ the identity on its storage (llvm/str.utf8)
+				if n := c.dropOf[v]; n > 0 {
+					sv, ok := fresh(fmt.Sprintf("int %d %d", n, n)), fresh("bool")
+					out = append(out,
+						Stmt{Op: OConst, Lit: core.Int(int64(n)), Res: []V{sv}, FromTerm: true},
+						Stmt{Op: OCall, Name: "release-keys", Args: []V{v, sv}, Res: []V{ok}, FromTerm: true})
+				}
 				if isString(f.Types[v]) {
 					b := fresh("array int 0 255")
 					out = append(out, Stmt{Op: OCall, Name: "llvm/str.utf8", Args: []V{v}, Res: []V{b}, FromTerm: true})
@@ -1055,7 +1302,7 @@ func joinExitReleases(c *relCtx, plan map[*Region][]relIns, fresh func(string) V
 		// the types every exit releases late
 		endOf := func(e *Region, ty string) (V, int) {
 			for k, x := range plan[e] {
-				if late(e, x.i) && f.Types[x.v] == ty {
+				if late(e, x.i) && f.Types[x.v] == ty && c.dropOf[x.v] == 0 {
 					return x.v, k
 				}
 			}
@@ -1064,7 +1311,7 @@ func joinExitReleases(c *relCtx, plan map[*Region][]relIns, fresh func(string) V
 		var types []string
 		seen := map[string]bool{}
 		for _, x := range plan[exits[0]] {
-			if late(exits[0], x.i) && !seen[f.Types[x.v]] {
+			if late(exits[0], x.i) && !seen[f.Types[x.v]] && c.dropOf[x.v] == 0 {
 				seen[f.Types[x.v]] = true
 				types = append(types, f.Types[x.v])
 			}
@@ -1179,12 +1426,16 @@ func sortedVs(vs []V) []V {
 func CheckReleases(tg *emit.Target, f *Func) error {
 	c := newRelCtxOf(tg, f, true)
 	var errs []string
+	var drops []loc
 	var rels []loc
 	relOf := map[loc]V{}
 	var walk func(r *Region)
 	walk = func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
+			if s.Op == OCall && s.Name == "release-keys" {
+				drops = append(drops, loc{r, i})
+			}
 			// release(storage(t), len t, w): the table released is the one
 			// whose storage the first argument is
 			if s.Op == OCall && s.Name == "release" && len(s.Args) == 3 && i >= 1 &&
@@ -1261,6 +1512,24 @@ func CheckReleases(tg *emit.Target, f *Func) error {
 			}
 		}
 		return true
+	}
+	// A DROP GLUE IS ITS TABLE'S RELEASE, re-derived (containment-research §3 item 5): release_keys(t, s) stands right
+	// before t's release, and t's class has span s and owns every String moved into it, so each key it releases is its own.
+	ds := c.drops(func(v V) bool { return owned(v, map[V]bool{}) })
+	for _, at := range drops {
+		s := &at.r.Stmts[at.i]
+		t := c.rootOf(s.Args[0])
+		n := -1
+		if k := c.defOf[s.Args[1]]; k != nil && k.Op == OConst && k.Lit != nil && k.Lit.Kind == core.KInt {
+			n = int(k.Lit.Int)
+		}
+		if at.i+4 >= len(at.r.Stmts) || at.r.Stmts[at.i+1].Op != OStorage || c.rootOf(at.r.Stmts[at.i+1].Args[0]) != t ||
+			at.r.Stmts[at.i+4].Name != "release" {
+			return fmt.Errorf("W11: %%%d's keys are released apart from its own release", t)
+		}
+		if ds[t] == 0 || ds[t] != n {
+			return fmt.Errorf("W11: %%%d's keys are released, and they are not all its own: a key moved into it may have another owner", t)
+		}
 	}
 	for _, at := range rels {
 		v := relOf[at]
@@ -1369,6 +1638,29 @@ func identityCoercion(q emit.Prim) bool {
 	}
 	return strings.TrimSpace(q.Form) == "getelementptr i8, %1, i64 0"
 }
+
+// PlantPiLate registers a π's renaming only when the walk reaches its region, as before: a table an arm yields through a
+// π escapes, and is never released (TestATableYieldedThroughAPiIsReleased).
+var PlantPiLate bool
+
+// PlantLoopExitUnreleased places no release in a loop that moves the value on some exit, as before: a word found in a
+// map is leaked (TestAMapsKeysAreReleasedWithIt).
+var PlantLoopExitUnreleased bool
+
+// PlantLoopExitAnyRelease releases the value at every exit of such a loop, the one that moved it too, and W11 refuses it.
+var PlantLoopExitAnyRelease bool
+
+// PlantKeyNotMoved reads a key's address stored into a cell as an escape, as before containment-research step 2: no map
+// releases its keys (TestAMapsKeysAreReleasedWithIt).
+var PlantKeyNotMoved bool
+
+// PlantKeyReadUnborrowed reads a key read out of its map as no one's: the map is released before the key's last use, and
+// W11, which reads the borrow, refuses it.
+var PlantKeyReadUnborrowed bool
+
+// PlantDropAnyMap gives a map its drop glue whether or not every key moved into it is owned: a literal key is released
+// from static data, and W11 refuses it.
+var PlantDropAnyMap bool
 
 // PlantW11EscapeUnread is W11 as it was, reading no escape of a birth.
 var PlantW11EscapeUnread bool

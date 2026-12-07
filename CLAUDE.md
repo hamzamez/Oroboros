@@ -952,8 +952,8 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   parity with hand-written code. Last full benchmark [gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md),
   on four targets: geometric means Go 1.001, JavaScript 0.965, Java 1.012, windows 0.978 (against
   hand-written C by the same clang), each residue above 1.05× explained. Windows runs six of the
-  seven: G4 since [g4win](gauntlet/results/g4win-2026-12-07.md), the language's own map against a person's C, 12.9× explained (a
-  map's storage sized by its capacity claim, a word a copy, a string inside a table never released, the map's own table since [leaves](gauntlet/results/leaves-2026-12-07.md)); G3's tally waits on the same
+  seven: G4 since [g4win](gauntlet/results/g4win-2026-12-07.md), the language's own map against a person's C, 13.8× explained (a
+  map's storage sized by its capacity claim, a word a copy; its working set flat since [keysrelease](gauntlet/results/keysrelease-2026-12-07.md), the copies freed, 1.10× slower, set aside for review); G3's tally waits on the same
   map; G5 on F64's rendering, a wall. The 34
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
@@ -961,7 +961,7 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
 - **Provability**, by the evaluator since the switch (2026-12-05), each instance counted, a definition inlined at each call
   counted at each (5(c), once per definition, is plan item 5): **15,569 of 15,571** integer operations proven inside their
   target's word, the two left a host map's count (`wordcount` on Go and the JVM; 17,770 of 17,772 until a codec's width was static, ADR 0213,
-  the 2,237 operations on it gone, [rangeset](gauntlet/results/rangeset-2026-12-06.md)); **2,402 of 2,725** loops proven to terminate
+  the 2,237 operations on it gone, [rangeset](gauntlet/results/rangeset-2026-12-06.md)); **2,404 of 2,727** loops proven to terminate (the two the drop glue of a map keyed by strings adds, proven, [keysrelease](gauntlet/results/keysrelease-2026-12-07.md))
   (G4 on windows' wordcount-win.oro, new on four targets, adds 36 operations and 31 loops, [g4win](gauntlet/results/g4win-2026-12-07.md); 2,564 of 2,885 until ADR 0214: on windows ι's loops are counted once a function where a definition is kept, 5(c)'s rule for the
   terms, [factor](gauntlet/results/factor-2026-12-06.md)). The 323 left are 320 and wordcount-win's three, which were 321: the old compiler's 318 below, four fewer, and seven
   more counts of five windows programs' kept loops, inlined and counted at each call (`cmp`, `roundtrip`, `bsearch`, `twosum`, `pe`;

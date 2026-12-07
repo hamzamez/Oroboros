@@ -324,6 +324,11 @@ type Func struct {
 	// exactDemand is D_A (exact.go), the operations past every word and E that
 	// the rung holds exactly, set by the pipeline before it runs. In memory only.
 	exactDemand map[V]bool
+	// keyStride is, for each value that was a map keyed by strings before RealizeMaps made it the table of its cells, the
+	// cells a slot spans, 2 + w: a key's address at slot s's cell (2 + w)·s + 1 (lang.oro's maps_claim). The release pass reads
+	// it for the drop glue of a map that owns its keys (containment-research §3 item 4). In memory only; lost, a map's
+	// release is shallow, a leak.
+	keyStride map[V]int
 	// exactResults are the results LowerLimbs held exactly, each by the rung it
 	// lowered on (numeral says K(ℕ*), whose carrier has no width): what a kept
 	// definition's callers read through (keep.go's keptNumerals). In memory only.

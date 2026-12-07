@@ -351,6 +351,15 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 			r.Pis = out
 		})
 	}
+	// A STRING KEY'S SLOT, recorded before a map's type becomes the table's: the drop glue's stride (Func.keyStride)
+	for v := range f.Types {
+		if isMap(V(v)) && byString(V(v)) && !PlantKeyStrideLost {
+			if f.keyStride == nil {
+				f.keyStride = map[V]int{}
+			}
+			f.keyStride[V(v)] = 2 + stride(V(v))
+		}
+	}
 	// A MAP'S TYPE IS THE TABLE'S from here on, and the literal's two tables
 	// are tables of the word.
 	for v, ty := range f.Types {
@@ -363,6 +372,10 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 	f.facts = nil
 	return count, nil
 }
+
+// PlantKeyStrideLost records no slot's stride: a map keyed by strings is then released shallow, its keys leaked
+// (TestAMapsKeysAreReleasedWithIt).
+var PlantKeyStrideLost bool
 
 // PlantMapsUnrealized leaves the map operations for the printer, which on the
 // LLVM layer has none: TestAMapIsRealizedAfterTheDecision must catch it.

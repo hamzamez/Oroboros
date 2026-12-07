@@ -4,14 +4,19 @@ fn search(a ∈ Array(Int), t ∈ Int) (r ∈ Int)
     where len(a) <= 1000000 && (∀ i ∈ 0..len(a)-1 : ∀ j ∈ 0..len(a)-1 : i <= j ⇒ a[i] <= a[j])
     ensure (r >= 0 ⇒ r < len(a) && a[r] == t) && (r < 0 ⇒ ∀ k ∈ 0..len(a)-1 : a[k] != t)
 {
-    loop lo = 0, hi = len(a), m = len(a) / 2
-        invariant 0 <= lo && lo <= hi && hi <= len(a) && m == lo + (hi - lo) / 2 &&
+    loop lo = 0, hi = len(a)
+        invariant 0 <= lo && lo <= hi && hi <= len(a) &&
             (∀ k ∈ 0..lo-1 : a[k] < t) && (∀ k ∈ hi..len(a)-1 : t < a[k])
     {
-        lo < 0 || lo >= hi || hi > len(a) || m < lo || m >= hi -> -1
-        a[m] < t -> again(m, hi, m + 1 + (hi - (m + 1)) / 2)
-        a[m] > t -> again(lo, m, lo + (m - lo) / 2)
-        else -> m
+        lo >= hi -> -1
+        else -> {
+            m = lo + (hi - lo) / 2
+            case {
+                a[m] < t -> again(m + 1, hi)
+                a[m] > t -> again(lo, m - 1)
+                else -> m
+            }
+        }
     }
 }
 

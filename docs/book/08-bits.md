@@ -21,7 +21,7 @@ a machine writes a negative number, sets as integers, the circuit that adds, clo
 and a hash function used in real systems, in one line.
 
 The examples are in [code/bits/](code/bits/). `go run docs/book/check.go docs/book/08-bits.md`
-re-runs every block. Checked 2026-12-01.
+re-runs every block. Checked 2026-12-07.
 
 ---
 

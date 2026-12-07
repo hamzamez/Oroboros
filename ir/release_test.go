@@ -250,6 +250,9 @@ const wordKeySrc = "export fn count(src ∈ Array(0..127)) (0..2^20) where len(s
 // released), an address read as a borrow (a map's key released under the map) and a program function's String read as a
 // birth (a returned literal released from static data), the last two refused by W11.
 func TestAWordIsReleasedAtItsDeath(t *testing.T) {
+	// the word kept a copy made where it is made, its subject (copysink.go would read it through its text, nothing to release)
+	PlantWordCopiesKept = true
+	defer func() { PlantWordCopiesKept = false }()
 	frees, err := releaseEntry(t, wordSrc)
 	if err != nil {
 		t.Fatal(err)

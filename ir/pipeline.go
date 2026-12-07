@@ -278,15 +278,18 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 		return nil, fmt.Errorf("%s: %v", name, err)
 	} else if n > 0 {
 		leg = Decide(tg, f, checked)
-		// A WORD READ THROUGH ITS TEXT, COPIED WHERE IT IS KEPT (copysink.go): its reads are new operations, so the rewrite is
-		// tried on a copy and kept only where the decision proves everything it proved before
-		if g := f.Copy(); SinkWordCopies(tg, g) > 0 {
-			l2 := Decide(tg, g, checked)
-			if noWorse(l2, leg) {
+	}
+	// A WORD READ THROUGH ITS TEXT, COPIED WHERE IT IS KEPT (copysink.go), and A TABLE OF WORDS OF ONE TEXT THE TABLE OF
+	// THEIR SEGMENTS (segtab.go), wherever a function makes a word: their reads are new operations, so the rewrite is tried on
+	// a copy and kept only where the decision proves everything it proved before
+	if makesWord(f) {
+		if g := f.Copy(); SegmentTables(tg, g)+SinkWordCopies(tg, g) > 0 {
+			if l2 := Decide(tg, g, checked); noWorse(l2, leg) {
 				*f, leg = *g, l2
 			}
 		}
 	}
+
 	// `mod` BY ITS DEFINITION OVER `%` (ADR 0182), once the analyses have read
 	// it as the residue map: per instance, the remainder alone where the
 	// dividend is proven non-negative, else the term
@@ -429,6 +432,19 @@ func theRung(tg *emit.Target, f *Func, name string, sig *core.Sig, plan emit.Big
 		}
 	}
 	return leg, nil
+}
+
+// makesWord says f makes a word, an `ascii` call.
+func makesWord(f *Func) bool {
+	found := false
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if r.Stmts[i].Op == OCall && r.Stmts[i].Name == "ascii" {
+				found = true
+			}
+		}
+	})
+	return found
 }
 
 // noWorse says a decision b proves everything a proved: no more unproven, trapped or untrapped operations, no more sizes

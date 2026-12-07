@@ -64,6 +64,10 @@ program may or may not have, and the compiler computes it.
 - **Every soundness rule gets a planted fault** that fails before its witness is trusted, the bug that
   shipped included; a refusal test states its reason, is checked for it, and computes its premise; a
   check refuses something false before it is trusted to pass something true.
+- **As fast as the target written by a good programmer** (hamza, 2026-12-07): when a program is slower, ask what blocks
+  it, the language or the compiler, and see where the algebra points. If the memory model is the cause, it is discussed
+  again with hamza; if it is something not built yet, it waits for that to be built; if it is compiler optimization, more
+  work reaches it. A gap is classified in its result document by one of the three, after a profile, never left "explained".
 - **Every experiment gets a time limit.**
 - **Every step keeps a ledger** (hamza, 2026-11-15: "if we are going to pay a cost, I would like we
   know what we paid, and what for"): a result document's **Paid and bought** names compile time, run
@@ -963,8 +967,8 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   hand-written C by the same clang), each residue above 1.05× explained. Windows runs six of the
   seven: G4 since [g4win](gauntlet/results/g4win-2026-12-07.md), the language's own map against a person's C, **1.32×** since
   [mapgrow](gauntlet/results/mapgrow-2026-12-07.md) (a map's table grown with its contents, ADR 0215; a word copied only where the map keeps it, [wordview](gauntlet/results/wordview-2026-12-07.md); its working set flat, [keysrelease](gauntlet/results/keysrelease-2026-12-07.md)), 12.9× at first; G3's tally since
-  [g3tally](gauntlet/results/g3tally-2026-12-07.md), 5.39× with its working set flat since [strtab](gauntlet/results/strtab-2026-12-07.md)
-  (a table of Strings releasing its words; 4.30× leaking before, set aside for review, the cure a table of segments of one text); G5 on F64's rendering, a wall. The 34
+  [g3tally](gauntlet/results/g3tally-2026-12-07.md), **1.96×** since [segtab](gauntlet/results/segtab-2026-12-07.md) (a table of words of
+  one text held as their segments; its working set flat since [strtab](gauntlet/results/strtab-2026-12-07.md), 4.30× at first); G5 on F64's rendering, a wall. The 34
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.

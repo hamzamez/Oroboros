@@ -833,7 +833,7 @@
 == examples/native/generic-win.oro java emitted b8e84b3aa908eb69bc8e6766abfea976b39ffa5f6bb88c4ebc1b1e5a5577a6b9
    note: gen-sum-of: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-tally: 16 of 16 integer operations bounded; 5 of 5 loop(s) proven terminating
-== examples/native/generic-win.oro windows emitted 2e23deaaef3c4adb8f15547f635eef7d65f9da894824925255015fe8b8093fa8
+== examples/native/generic-win.oro windows emitted d7b9b7174a14412170cc547a7bd36bf91294fe24f912f34575490e88ecc3dd00
    note: gen-sum-of: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-tally: 16 of 16 integer operations bounded; 30 of 33 loop(s) proven terminating
 == examples/native/header-win.oro go refused

@@ -8030,3 +8030,13 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 
 - emitted text changed — `examples/native/generic-win.oro windows`
 - compiler output changed — `examples/native/generic-win.oro windows`
+
+## 2026-12-07 — on cdeb7020, with uncommitted changes
+
+**Reason:** a table of words of one text is the table of their segments (segtab-2026-12-07): G3's tally on windows 5.39x -> 1.96x its C, 11 MB, all 26 answers Go's
+
+1091 runs: 735 emitted, 356 refused; 15633 of 15635 integer operations bounded, 2470 of 2796 loops proven. compiler pass, differential pass, tooling pass.
+
+1 change(s):
+
+- emitted text changed — `examples/native/generic-win.oro windows`

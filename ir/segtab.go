@@ -1,0 +1,333 @@
+package ir
+
+import (
+	"strings"
+
+	"oroboros/core"
+	"oroboros/emit"
+)
+
+// A TABLE OF WORDS OF ONE TEXT IS THE TABLE OF THEIR SEGMENTS (strtab-2026-12-07's cure; ADR 0189, a table represented
+// position by position, its elements' representation chosen by their facts).
+//
+// Where every String stored into a table's class is `ascii(b, lo, n)` of one table b no store changes, or the empty
+// literal, the element is determined by the pair (lo, n): ascii(b, lo, n) is ι of b's segment [lo, lo + n), and "" is
+// ascii(b, 0, 0). So the table is represented by the pairs, interleaved in a table of integers, [2i] = lo and [2i + 1] = n,
+// its length twice the table's; a store writes the pair, and a read makes the word again from it, w = ascii(b, lo', n').
+// What the word is read for, its bytes and its address kept, is then SinkWordCopies': the reads are b's, the copy is made
+// only where a word is kept. The words a table of copies made and released are made by nobody.
+//
+// It is sound by the representation's abstraction d(t)(i) = ascii(b, t[2i], t[2i + 1]): every store keeps d, a read is d's,
+// and nothing else reads the table (its values are used only by stores, reads, lengths, its loops' carrying and a freeze; a
+// table that escapes keeps its Strings). The pair's reads are inside the new table by its length, 2·len; ascii's
+// precondition at the made word holds since every pair stored met it at its store, (0, 0) included.
+
+// SegmentTables rewrites f's tables of words of one text, and reports how many.
+func SegmentTables(tg *emit.Target, f *Func) int {
+	// where a String is the table of its bytes (the LLVM layer, ADR 0117), as SinkWordCopies reads it; a host's string is
+	// the host's own, whose copy is no allocation this layer makes
+	if _, ok := tg.Prims["llvm/str.utf8"]; !ok || PlantSegmentTablesOff {
+		return 0
+	}
+	n := 0
+	tried := map[V]bool{}
+	for {
+		var at *Stmt
+		f.Walk(func(r *Region) {
+			for i := range r.Stmts {
+				s := &r.Stmts[i]
+				if at == nil && s.Op == ONew && len(s.Res) == 1 && f.Types[s.Res[0]] == "buffer string" && !tried[s.Res[0]] {
+					at = s
+				}
+			}
+		})
+		if at == nil {
+			return n
+		}
+		tried[at.Res[0]] = true
+		if segmentTable(f, at.Res[0]) {
+			n++
+		}
+	}
+}
+
+// segmentTable rewrites the class of born, a table of Strings, where it qualifies.
+func segmentTable(f *Func, born V) bool {
+	type key struct {
+		r *Region
+		i int
+	}
+	defs := map[V]*Stmt{}
+	defAt := map[V]key{}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			for _, v := range r.Stmts[i].Res {
+				defs[v] = &r.Stmts[i]
+				defAt[v] = key{r, i}
+			}
+		}
+	})
+	// THE CLASS: the values the table's storage flows through, by stores, a freeze, π's and its loops' carrying
+	class := map[V]bool{born: true}
+	ok := true
+	for grew := true; grew; {
+		grew = false
+		add := func(v V) {
+			if !class[v] {
+				class[v], grew = true, true
+			}
+		}
+		f.Walk(func(r *Region) {
+			for _, p := range r.Pis {
+				if class[p.Of] {
+					add(p.V)
+				}
+			}
+			for i := range r.Stmts {
+				s := &r.Stmts[i]
+				switch s.Op {
+				case OSet, OFreeze:
+					if len(s.Args) > 0 && class[s.Args[0]] {
+						add(s.Res[0])
+					}
+				case OLoop:
+					for k, a := range s.Args {
+						if class[a] && k < len(s.Sub[0].Params) {
+							add(s.Sub[0].Params[k])
+						}
+					}
+					body := s.Sub[0]
+					var exits func(x *Region)
+					exits = func(x *Region) {
+						for k, a := range x.Args {
+							if !class[a] {
+								continue
+							}
+							switch x.T {
+							case TContinue:
+								if k < len(body.Params) {
+									add(body.Params[k])
+								}
+							case TBreak:
+								if k < len(s.Res) {
+									add(s.Res[k])
+								}
+							}
+						}
+						if x.T == TBranch {
+							exits(x.Then)
+							exits(x.Else)
+						}
+						for j := range x.Stmts {
+							if x.Stmts[j].Op != OLoop {
+								for _, sub := range x.Stmts[j].Sub {
+									exits(sub)
+								}
+							}
+						}
+					}
+					exits(body)
+				case OIf:
+					for _, sub := range s.Sub {
+						var yields func(x *Region)
+						yields = func(x *Region) {
+							if x.T == TYield {
+								for k, a := range x.Args {
+									if class[a] && k < len(s.Res) {
+										add(s.Res[k])
+									}
+								}
+							}
+							if x.T == TBranch {
+								yields(x.Then)
+								yields(x.Else)
+							}
+						}
+						yields(sub)
+					}
+				}
+			}
+		})
+	}
+	// THE USES: each a store, a read, a length, a freeze, or a carrying; and the text the words are of
+	var src V = -1
+	var reads, lens []key
+	var sets []key
+	f.Walk(func(r *Region) {
+		for _, p := range r.Pis {
+			if class[p.Of] && p.Len {
+				ok = false // a fact on its length: the length changes
+			}
+		}
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			for j, a := range s.Args {
+				if !class[a] {
+					continue
+				}
+				switch {
+				case s.Op == OSet && j == 0 && len(s.Args) == 3:
+					sets = append(sets, key{r, i})
+					v := s.Args[2]
+					d := defs[v]
+					switch {
+					case d != nil && d.Op == OConst && d.Lit != nil && d.Lit.Kind == core.KStr && d.Lit.Str == "":
+					case d != nil && d.Op == OCall && d.Name == "ascii" && len(d.Args) == 3:
+						src = d.Args[0]
+					default:
+						ok = false
+					}
+				case s.Op == OIndex && j == 0:
+					reads = append(reads, key{r, i})
+				case s.Op == OLen && j == 0:
+					lens = append(lens, key{r, i})
+				case s.Op == OFreeze, s.Op == OLoop, s.Op == OSet && j == 0:
+				default:
+					ok = false
+				}
+			}
+		}
+		for _, a := range r.Args {
+			// carried by its loops and joins; the function's own result, or any other terminator's, is an escape
+			if class[a] && (r == f.Body || r.T != TContinue && r.T != TBreak && r.T != TYield) {
+				ok = false
+			}
+		}
+	})
+	// the text by its source: a π of it, in scope at a store, is no name at a read elsewhere
+	piOf := map[V]V{}
+	f.Walk(func(r *Region) {
+		for _, p := range r.Pis {
+			piOf[p.V] = p.Of
+		}
+	})
+	srcOf := func(v V) V {
+		for {
+			u, isPi := piOf[v]
+			if !isPi {
+				return v
+			}
+			v = u
+		}
+	}
+
+	if !ok || src < 0 || !strings.HasPrefix(f.Types[src], "array ") {
+		return false
+	}
+	text := srcOf(src)
+	for _, k := range sets { // one text, by its source: a pair says where in the text, not which text
+		if d := defs[k.r.Stmts[k.i].Args[2]]; d != nil && d.Op == OCall && srcOf(d.Args[0]) != text && !PlantSegmentAnyText {
+			return false
+		}
+	}
+	fresh := func(ty string) V {
+		v := V(len(f.Types))
+		f.Types = append(f.Types, ty)
+		return v
+	}
+	konst := func(n int64) (Stmt, V) {
+		v := fresh("int")
+		return Stmt{Op: OConst, Lit: core.Int(n), Res: []V{v}, FromTerm: true}, v
+	}
+	ins := map[key][]Stmt{}
+	del := map[key]bool{}
+	// the length twice
+	if d := defs[born]; d != nil && len(d.Args) == 1 {
+		k2, two := konst(2)
+		l2 := fresh("int")
+		ins[defAt[born]] = append(ins[defAt[born]], k2, Stmt{Op: OMul, Args: []V{d.Args[0], two}, Res: []V{l2}, FromTerm: true})
+		d.Args = []V{l2}
+	} else {
+		return false
+	}
+	// each store, the pair
+	asciiUses := map[V]int{}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			for _, a := range r.Stmts[i].Args {
+				asciiUses[a]++
+			}
+		}
+	})
+	for _, k := range sets {
+		s := &k.r.Stmts[k.i]
+		t, idx, v := s.Args[0], s.Args[1], s.Args[2]
+		var lo, n V
+		d := defs[v]
+		var pre []Stmt
+		if d.Op == OConst {
+			c0, z := konst(0)
+			pre = append(pre, c0)
+			lo, n = z, z
+		} else {
+			lo, n = d.Args[1], d.Args[2]
+			if asciiUses[v] == 1 && !PlantSegmentCopyKept {
+				del[defAt[v]] = true
+			}
+		}
+		k2, two := konst(2)
+		k1, one := konst(1)
+		i2, i3, mid := fresh("int"), fresh("int"), fresh(strings.Replace(f.Types[s.Res[0]], "string", "int", 1))
+		pre = append(pre, k2, k1,
+			Stmt{Op: OMul, Args: []V{idx, two}, Res: []V{i2}, FromTerm: true},
+			Stmt{Op: OSet, Args: []V{t, i2, lo}, Res: []V{mid}, FromTerm: true},
+			Stmt{Op: OAdd, Args: []V{i2, one}, Res: []V{i3}, FromTerm: true})
+		ins[k] = append(ins[k], pre...)
+		s.Args = []V{mid, i3, n}
+	}
+	// each read, the word made again
+	for _, k := range reads {
+		s := &k.r.Stmts[k.i]
+		t, idx, w := s.Args[0], s.Args[1], s.Res[0]
+		k2, two := konst(2)
+		k1, one := konst(1)
+		i2, i3, lo, n := fresh("int"), fresh("int"), fresh("int"), fresh("int")
+		ins[k] = append(ins[k], k2, k1,
+			Stmt{Op: OMul, Args: []V{idx, two}, Res: []V{i2}, FromTerm: true},
+			Stmt{Op: OIndex, Args: []V{t, i2}, Res: []V{lo}, FromTerm: true},
+			Stmt{Op: OAdd, Args: []V{i2, one}, Res: []V{i3}, FromTerm: true},
+			Stmt{Op: OIndex, Args: []V{t, i3}, Res: []V{n}, FromTerm: true})
+		*s = Stmt{Op: OCall, Name: "ascii", Args: []V{text, lo, n}, Res: []V{w}}
+	}
+	// each length, half
+	for _, k := range lens {
+		s := &k.r.Stmts[k.i]
+		k2, two := konst(2)
+		whole := fresh("int")
+		res := s.Res[0]
+		ins[k] = append(ins[k], k2, Stmt{Op: OLen, Args: s.Args, Res: []V{whole}, FromTerm: true})
+		*s = Stmt{Op: ODiv, Args: []V{whole, two}, Res: []V{res}, FromTerm: true}
+	}
+	for v := range class {
+		f.Types[v] = strings.Replace(f.Types[v], "string", "int", 1)
+	}
+	f.Walk(func(q *Region) {
+		var out []Stmt
+		changed := false
+		for k := range q.Stmts {
+			if x := ins[key{q, k}]; len(x) > 0 {
+				out = append(out, x...)
+				changed = true
+			}
+			if del[key{q, k}] {
+				changed = true
+				continue
+			}
+			out = append(out, q.Stmts[k])
+		}
+		if changed {
+			q.Stmts = out
+		}
+	})
+	return true
+}
+
+// PlantSegmentTablesOff keeps every table of words a table of copies, as before: G3's 65,536 words a call made and freed.
+var PlantSegmentTablesOff bool
+
+// PlantSegmentAnyText rewrites a table whose words are of two texts, reading every pair in the first: a word of the second
+// is read in the wrong text, and the answer changes (TestATableOfWordsIsTheTableOfTheirSegments).
+var PlantSegmentAnyText bool
+
+// PlantSegmentCopyKept keeps each word's copy at its store beside its pair: the copies are made and never read.
+var PlantSegmentCopyKept bool

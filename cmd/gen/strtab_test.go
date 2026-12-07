@@ -56,6 +56,9 @@ func genWin(t *testing.T, src string) (string, error) {
 // each element read out a borrow of it. THE PLANTED FAULTS: every element an escape, as before (one release, the table's);
 // an element read out as no one's, and a drop glue over a table holding a literal, static data, each refused by W11.
 func TestATableOfStringsOwnsItsWords(t *testing.T) {
+	// the table kept a table of copies, its subject (segtab.go would hold it as its words' segments, and nothing to drop)
+	ir.PlantSegmentTablesOff = true
+	defer func() { ir.PlantSegmentTablesOff = false }()
 	plain := strings.Replace(wordsTableSrc, "ESCAPE", "()", 1)
 	frees := func() int {
 		ll, err := genWin(t, plain)

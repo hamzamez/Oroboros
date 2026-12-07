@@ -48,7 +48,7 @@ from each word to its count. Knuth did not have one to hand in Pascal, and it is
 was standing in for. McIlroy's `sort | uniq -c` is the same computation done without one.
 
 `go run docs/book/check.go docs/book/23-words.md` re-runs every block. The program is in
-[code/words/](code/words/), adapted from `examples/map/words.oro`. Checked 2026-12-01.
+[code/words/](code/words/), adapted from `examples/map/words.oro`. Checked 2026-12-07.
 
 ---
 
@@ -226,8 +226,7 @@ folding away and cut the word from the raw file instead:
 gen: words-main: argument 1 of ascii is in Array(0..127), which is not proven here
 ```
 
-A file's bytes run to 255, and `ascii` will not have them. (`#nl67` is the compiler's name for
-the file's contents, a value the program did not name.) The decision that "café" is "caf" and the
+A file's bytes run to 255, and `ascii` will not have them. The decision that "café" is "caf" and the
 proof that the text is well formed are the same line.
 
 **`m[w] := (case m[w] { 'some(k) -> k; 'none -> 0 }) + 1`** is the count. A lookup may miss, so

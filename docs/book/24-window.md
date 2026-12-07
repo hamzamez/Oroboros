@@ -35,17 +35,17 @@ Here are the two programs side by side, honestly:
 |---|---|---|
 | written in | x86 assembly, one file | this language, twelve modules |
 | lines | 2,686 | 1,087 |
-| the executable | about 2,500 bytes, compressed by its linker | 36,864 bytes, not compressed |
+| the executable | about 2,500 bytes, compressed by its linker | 33,792 bytes, not compressed |
 | built as | a 32-bit program | a 32-bit or a 64-bit program, from one source |
 | what is checked before it runs | that it assembles | every claim in this chapter |
 
-The original is about fifteen times smaller, and no part of this chapter argues otherwise. Its
+The original is about thirteen times smaller, and no part of this chapter argues otherwise. Its
 author counted bytes, and a compiler that writes ordinary functions and an ordinary linker do
 not. What the translation buys is the last row.
 
 The chapter's excerpts are checked against the files by `go run docs/book/check.go
 docs/book/24-window.md`. The program opens a window, so the check builds it and does not run
-it. Checked 2026-12-01.
+it. Checked 2026-12-07.
 
 ```bash
 go run ./cmd/build -target=windows -o trp.exe examples/trp/trp.oro
